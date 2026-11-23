@@ -17769,6 +17769,10 @@
         "support_ticket_private_check": {
           "name": "support_ticket_private_check",
           "value": "not \"support_ticket\".\"private\" or \"support_ticket\".\"requester_user_id\" is not null"
+        },
+        "support_ticket_source_check": {
+          "name": "support_ticket_source_check",
+          "value": "\"support_ticket\".\"source\" in ('app', 'feedback', 'assistant', 'mcp', 'staff', 'accounts', 'import')"
         }
       },
       "isRLSEnabled": false

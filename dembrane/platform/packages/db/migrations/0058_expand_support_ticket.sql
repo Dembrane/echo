@@ -83,6 +83,11 @@ EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
 --> statement-breakpoint
 DO $$ BEGIN
+	ALTER TABLE "support_ticket" ADD CONSTRAINT "support_ticket_source_check" CHECK ("support_ticket"."source" in ('app', 'feedback', 'assistant', 'mcp', 'staff', 'accounts', 'import'));
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+--> statement-breakpoint
+DO $$ BEGIN
 	ALTER TABLE "support_ticket_message" ADD CONSTRAINT "support_ticket_message_visibility_check" CHECK ("support_ticket_message"."visibility" in ('public', 'internal_note'));
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
@@ -99,8 +104,8 @@ UPDATE "support_ticket" t SET first_response_at = r.at
 FROM (
 	SELECT m.ticket_id, min(m.created_at) AS at
 	FROM "support_ticket_message" m
-	JOIN (SELECT ticket_id, min(created_at) AS asked FROM "support_ticket_message" WHERE NOT from_staff GROUP BY ticket_id) q ON q.ticket_id = m.ticket_id
-	WHERE m.from_staff AND m.created_at > q.asked
+	JOIN (SELECT ticket_id, min(created_at) AS asked FROM "support_ticket_message" WHERE NOT from_staff AND visibility = 'public' GROUP BY ticket_id) q ON q.ticket_id = m.ticket_id
+	WHERE m.from_staff AND m.visibility = 'public' AND m.created_at > q.asked
 	GROUP BY m.ticket_id
 ) r
 WHERE r.ticket_id = t.id AND t.first_response_at IS NULL;

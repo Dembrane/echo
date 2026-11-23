@@ -17,11 +17,19 @@ import { org, workspace } from "./index";
 const created = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
 const updated = () => timestamp("updated_at", { withTimezone: true }).notNull().defaultNow();
 const inList = (xs: readonly string[]) => sql.raw(`(${xs.map((x) => `'${x}'`).join(", ")})`);
-// Mirrors TICKET_STATUSES in @dembrane/support; db is a capability and cannot import it.
-const TICKET_STATUSES = ["waiting_on_dembrane", "waiting_on_customer", "resolved"] as const;
+// Mirrors the lists in @dembrane/support (db cannot import it); a support test pins them.
+export const SUPPORT_TICKET_LISTS = {
+  status: ["waiting_on_dembrane", "waiting_on_customer", "resolved"],
+  kind: ["request", "feedback", "internal"],
+  scope: ["workspace", "account", "unplaced", "internal"],
+  category: ["problem", "question", "billing", "account_access", "idea"],
+  source: ["app", "feedback", "assistant", "mcp", "staff", "accounts", "import"],
+  visibility: ["public", "internal_note"],
+} as const;
+const L = SUPPORT_TICKET_LISTS;
 // The contract migration converts and drops these.
 const LEGACY_TICKET_STATUSES = ["open", "closed"] as const;
-const CATEGORIES = inList(["problem", "question", "billing", "account_access", "idea"]);
+const CATEGORIES = inList(L.category);
 
 export const support_ticket = pgTable(
   "support_ticket",
@@ -62,13 +70,10 @@ export const support_ticket = pgTable(
     }).onDelete("set null"),
     check(
       "support_ticket_status_check",
-      sql`${t.status} in ${inList([...TICKET_STATUSES, ...LEGACY_TICKET_STATUSES])}`,
+      sql`${t.status} in ${inList([...L.status, ...LEGACY_TICKET_STATUSES])}`,
     ),
-    check("support_ticket_kind_check", sql`${t.kind} in ('request', 'feedback', 'internal')`),
-    check(
-      "support_ticket_scope_check",
-      sql`${t.scope} in ('workspace', 'account', 'unplaced', 'internal')`,
-    ),
+    check("support_ticket_kind_check", sql`${t.kind} in ${inList(L.kind)}`),
+    check("support_ticket_scope_check", sql`${t.scope} in ${inList(L.scope)}`),
     check(
       "support_ticket_category_check",
       sql`${t.category} is null or ${t.category} in ${CATEGORIES}`,
@@ -85,6 +90,7 @@ export const support_ticket = pgTable(
       "support_ticket_private_check",
       sql`not ${t.private} or ${t.requesterUserId} is not null`,
     ),
+    check("support_ticket_source_check", sql`${t.source} in ${inList(L.source)}`),
   ],
 );
 
@@ -109,7 +115,7 @@ export const support_ticket_message = pgTable(
     }).onDelete("cascade"),
     check(
       "support_ticket_message_visibility_check",
-      sql`${t.visibility} in ('public', 'internal_note')`,
+      sql`${t.visibility} in ${inList(L.visibility)}`,
     ),
   ],
 );

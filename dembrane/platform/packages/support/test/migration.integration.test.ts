@@ -19,6 +19,7 @@ const T_STAFF = id("71", 2);
 const T_LATE = id("71", 3);
 const T_COMPAT = id("71", 4);
 const T_DEFAULTS = id("71", 5);
+const T_NOTED = id("71", 6);
 const M = (k: number) => id("e1", k);
 const at = (h: number) => new Date(Date.UTC(2026, 10, 1, 9 + h));
 
@@ -78,7 +79,7 @@ run("0058 expand support_ticket", () => {
 
   const tickets = () =>
     sql`select id, requester_user_id, source, first_response_at, kind, scope, private, number, status, resolved_at
-        from support_ticket where id in (${T_CUSTOMER}, ${T_STAFF}, ${T_LATE}) order by id`;
+        from support_ticket where id in (${T_CUSTOMER}, ${T_STAFF}, ${T_LATE}, ${T_NOTED}) order by id`;
 
   test("backfill sets requester, source and first response", async () => {
     const byId = new Map((await tickets()).map((r) => [r.id, r]));
@@ -107,6 +108,19 @@ run("0058 expand support_ticket", () => {
     const before = await tickets();
     await apply58();
     expect(await tickets()).toEqual(before);
+  });
+
+  test("a rerun does not count an internal note as the first response", async () => {
+    await sql`insert into support_ticket (id, org_id, subject, status, opened_by, requester_user_id, created_at, updated_at)
+      values (${T_NOTED}, ${ORG}, 'Noted', 'waiting_on_dembrane', ${U}, ${U}, ${at(0)}, ${at(1)})`;
+    await sql`insert into support_ticket_message (id, ticket_id, author_user_id, from_staff, visibility, body, created_at) values
+      (${M(20)}, ${T_NOTED}, ${U}, false, 'public', 'help', ${at(0)}),
+      (${M(21)}, ${T_NOTED}, ${STAFF}, true, 'internal_note', 'free tier', ${at(1)})`;
+    const before = await tickets();
+    await apply58();
+    expect(await tickets()).toEqual(before);
+    const [row] = await sql`select first_response_at from support_ticket where id = ${T_NOTED}`;
+    expect(row?.first_response_at).toBeNull();
   });
 
   test("compat views accept the old release's writes", async () => {
@@ -159,6 +173,11 @@ run("0058 expand support_ticket", () => {
         sql`insert into support_ticket (id, org_id, subject, category) values (${id("72", 3)}, ${ORG}, 'x', 'nope')`,
       ),
     ).toContain("support_ticket_category_check");
+    expect(
+      await error(
+        sql`insert into support_ticket (id, org_id, subject, source) values (${id("72", 5)}, ${ORG}, 'x', 'nope')`,
+      ),
+    ).toContain("support_ticket_source_check");
     expect(
       await error(
         sql`insert into support_ticket (id, subject, scope, kind, source) values (${id("72", 4)}, 'x', 'internal', 'internal', 'staff')`,
