@@ -1,0 +1,114 @@
+import { sql } from "drizzle-orm";
+import {
+  boolean,
+  check,
+  foreignKey,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+  unique,
+  uuid,
+} from "drizzle-orm/pg-core";
+// Circular on purpose, as in accounts.ts: the foreign key callbacks run after both load.
+import { org, workspace } from "./index";
+
+// Support tickets, owned by @dembrane/support. Renamed from account_ticket* in 0058.
+
+const created = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
+const updated = () => timestamp("updated_at", { withTimezone: true }).notNull().defaultNow();
+const CATEGORIES = sql.raw("('problem', 'question', 'billing', 'account_access', 'idea')");
+
+export const support_ticket = pgTable(
+  "support_ticket",
+  {
+    id: uuid("id").primaryKey(),
+    number: integer("number").generatedByDefaultAsIdentity(),
+    kind: text("kind").notNull().default("request"),
+    scope: text("scope").notNull().default("account"),
+    orgId: uuid("org_id"),
+    workspaceId: uuid("workspace_id"),
+    subject: text("subject").notNull(),
+    status: text("status").notNull().default("waiting_on_dembrane"),
+    category: text("category"),
+    suggestedCategory: text("suggested_category"),
+    private: boolean("private").notNull().default(false),
+    openedBy: uuid("opened_by"),
+    requesterUserId: uuid("requester_user_id"),
+    assigneeUserId: uuid("assignee_user_id"),
+    source: text("source").notNull().default("accounts"),
+    context: jsonb("context").notNull().default({}),
+    firstResponseAt: timestamp("first_response_at", { withTimezone: true }),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+    createdAt: created(),
+    updatedAt: updated(),
+  },
+  (t) => [
+    index("support_ticket_org_id_index").on(t.orgId),
+    unique("support_ticket_number_unique").on(t.number),
+    foreignKey({
+      columns: [t.orgId],
+      foreignColumns: [org.id],
+      name: "support_ticket_org_id_foreign",
+    }).onDelete("cascade"),
+    foreignKey({
+      columns: [t.workspaceId],
+      foreignColumns: [workspace.id],
+      name: "support_ticket_workspace_id_foreign",
+    }).onDelete("set null"),
+    // open and closed are legacy; the contract migration drops them.
+    check(
+      "support_ticket_status_check",
+      sql`${t.status} in ('open', 'waiting_on_customer', 'waiting_on_dembrane', 'closed', 'resolved')`,
+    ),
+    check("support_ticket_kind_check", sql`${t.kind} in ('request', 'feedback', 'internal')`),
+    check(
+      "support_ticket_scope_check",
+      sql`${t.scope} in ('workspace', 'account', 'unplaced', 'internal')`,
+    ),
+    check(
+      "support_ticket_category_check",
+      sql`${t.category} is null or ${t.category} in ${CATEGORIES}`,
+    ),
+    check(
+      "support_ticket_suggested_category_check",
+      sql`${t.suggestedCategory} is null or ${t.suggestedCategory} in ${CATEGORIES}`,
+    ),
+    check(
+      "support_ticket_org_scope_check",
+      sql`${t.orgId} is not null or ${t.scope} in ('unplaced', 'internal')`,
+    ),
+    check(
+      "support_ticket_private_check",
+      sql`not ${t.private} or ${t.requesterUserId} is not null`,
+    ),
+  ],
+);
+
+export const support_ticket_message = pgTable(
+  "support_ticket_message",
+  {
+    id: uuid("id").primaryKey(),
+    ticketId: uuid("ticket_id").notNull(),
+    authorUserId: uuid("author_user_id"),
+    fromStaff: boolean("from_staff").notNull().default(false),
+    visibility: text("visibility").notNull().default("public"),
+    body: text("body").notNull(),
+    attachments: jsonb("attachments").notNull().default([]),
+    createdAt: created(),
+  },
+  (t) => [
+    index("support_ticket_message_ticket_id_index").on(t.ticketId),
+    foreignKey({
+      columns: [t.ticketId],
+      foreignColumns: [support_ticket.id],
+      name: "support_ticket_message_ticket_id_foreign",
+    }).onDelete("cascade"),
+    check(
+      "support_ticket_message_visibility_check",
+      sql`${t.visibility} in ('public', 'internal_note')`,
+    ),
+  ],
+);

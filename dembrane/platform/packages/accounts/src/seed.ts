@@ -394,13 +394,13 @@ export async function seedAccountsDemo(o: SeedOptions): Promise<SeedSummary> {
     if (await store.ticket(tx, account.org_id, DEMO_IDS.ticket)) {
       await store.updateTicket(tx, DEMO_IDS.ticket, { subject: w.ticket.subject });
       await tx
-        .update(schema.account_ticket_message)
+        .update(schema.support_ticket_message)
         .set({ body: w.ticket.ask })
-        .where(eq(schema.account_ticket_message.id, id("ticket-message-1")));
+        .where(eq(schema.support_ticket_message.id, id("ticket-message-1")));
       await tx
-        .update(schema.account_ticket_message)
+        .update(schema.support_ticket_message)
         .set({ body: w.ticket.answer })
-        .where(eq(schema.account_ticket_message.id, id("ticket-message-2")));
+        .where(eq(schema.support_ticket_message.id, id("ticket-message-2")));
     }
     if (!tasks.some((t) => t.id === DEMO_IDS.poTask))
       await createTask(d, tx, {

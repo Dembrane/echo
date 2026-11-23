@@ -29,8 +29,8 @@ const {
   account_signature: signature,
   account_document_field: field,
   account_task: task,
-  account_ticket: ticket,
-  account_ticket_message: message,
+  support_ticket: ticket,
+  support_ticket_message: message,
   account_event: event,
   account_room_person: roomPerson,
   account_room_hint: roomHint,
@@ -1161,7 +1161,7 @@ export const store = {
         waiting_on_us: sql<number>`(select count(*)::int from account_task t where t.org_id = ${orgId} and t.status = 'submitted')`,
         unsigned_documents: sql<number>`(select count(*)::int from account_document d where d.org_id = ${orgId} and d.requires_signature and d.status in ('sent', 'viewed'))`,
         overdue_invoices: sql<number>`(select count(*)::int from account_document d where d.org_id = ${orgId} and d.kind = 'invoice' and (d.invoice_status = 'overdue' or (d.invoice_status = 'open' and d.due_on < current_date)))`,
-        open_tickets: sql<number>`(select count(*)::int from account_ticket k where k.org_id = ${orgId} and k.status <> 'closed')`,
+        open_tickets: sql<number>`(select count(*)::int from support_ticket k where k.org_id = ${orgId} and k.status <> 'closed')`,
       })
       .from(org)
       .where(

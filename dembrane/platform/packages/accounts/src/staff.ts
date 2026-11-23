@@ -1588,7 +1588,7 @@ export async function staffReply(
     });
     await store.updateTicket(tx, ticket.id, {
       status: input.close ? "closed" : "waiting_on_customer",
-      closedAt: input.close ? now : null,
+      resolvedAt: input.close ? now : null,
       updatedAt: now,
     });
     await emit(d, tx, {
@@ -1607,7 +1607,7 @@ export async function closeTicket(d: AccountsDeps, who: Signed, orgId: string, t
   if (!ticket) throw new NotFoundError("question.not_found");
   const now = d.now();
   await d.db.transaction(async (tx) => {
-    await store.updateTicket(tx, ticket.id, { status: "closed", closedAt: now, updatedAt: now });
+    await store.updateTicket(tx, ticket.id, { status: "closed", resolvedAt: now, updatedAt: now });
     await emit(d, tx, {
       orgId: org.id,
       actor: actorOf(who),

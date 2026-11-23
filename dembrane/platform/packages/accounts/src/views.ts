@@ -278,7 +278,7 @@ export function ticketView(t: TicketRow, messages: readonly MessageRow[]) {
     status: t.status,
     created_at: iso(t.createdAt),
     updated_at: iso(t.updatedAt),
-    closed_at: iso(t.closedAt),
+    closed_at: iso(t.resolvedAt),
     messages: messages
       .filter((m) => m.ticketId === t.id)
       .map((m) => ({

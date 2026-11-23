@@ -946,7 +946,7 @@ export async function customerReply(
     });
     await store.updateTicket(tx, ticket.id, {
       status: "waiting_on_dembrane",
-      closedAt: null,
+      resolvedAt: null,
       updatedAt: now,
     });
     await emit(d, tx, {

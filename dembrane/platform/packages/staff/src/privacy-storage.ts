@@ -7,7 +7,6 @@ const {
   account_document,
   account_event,
   account_signature,
-  account_ticket_message,
   agent_audit_event,
   agent_grant,
   agent_memory,
@@ -37,6 +36,7 @@ const {
   staff_audit_event,
   support_access_event,
   support_request,
+  support_ticket_message,
   usage_insight,
   workspace,
   workspace_invite,
@@ -302,10 +302,17 @@ export function privacyStorage(db: Db) {
         )
         .orderBy(asc(account_document.createdAt));
       const tickets = await db
-        .select()
-        .from(account_ticket_message)
-        .where(eq(account_ticket_message.authorUserId, p.id))
-        .orderBy(asc(account_ticket_message.createdAt));
+        .select({
+          id: support_ticket_message.id,
+          ticketId: support_ticket_message.ticketId,
+          authorUserId: support_ticket_message.authorUserId,
+          fromStaff: support_ticket_message.fromStaff,
+          body: support_ticket_message.body,
+          createdAt: support_ticket_message.createdAt,
+        })
+        .from(support_ticket_message)
+        .where(eq(support_ticket_message.authorUserId, p.id))
+        .orderBy(asc(support_ticket_message.createdAt));
       return { signatures, documents, tickets };
     },
 

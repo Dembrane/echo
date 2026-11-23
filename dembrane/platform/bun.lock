@@ -776,6 +776,12 @@
     },
     "packages/support": {
       "name": "@dembrane/support",
+      "dependencies": {
+        "@dembrane/core": "workspace:*",
+        "@dembrane/db": "workspace:*",
+        "drizzle-orm": "^0.45.3",
+        "postgres": "^3.4.9",
+      },
     },
     "packages/tenancy": {
       "name": "@dembrane/tenancy",
