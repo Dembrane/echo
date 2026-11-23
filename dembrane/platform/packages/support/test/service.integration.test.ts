@@ -3,7 +3,13 @@ import { newId } from "@dembrane/core";
 import { createDb, migrate } from "@dembrane/db";
 import postgres from "postgres";
 import type { TicketScope, ViewerFacts } from "../src/model";
-import { getTicket, openTicket, orgTickets, postMessage, resolveTicket } from "../src/service";
+import {
+  getTicketUnchecked,
+  openTicket,
+  orgTickets,
+  postMessage,
+  resolveTicket,
+} from "../src/service";
 
 setDefaultTimeout(60_000);
 
@@ -112,7 +118,7 @@ run("support service", () => {
       [true, "Sent it"],
       [false, "And the next one?"],
     ]);
-    expect(await getTicket(db, opened.id)).toEqual(resolved);
+    expect(await getTicketUnchecked(db, opened.id)).toEqual(resolved);
   });
 
   test("staff-opened ticket gets its first response only after the customer writes", async () => {
@@ -146,7 +152,10 @@ run("support service", () => {
     const id = newId();
     await sql`insert into support_ticket (id, org_id, subject, status, resolved_at, created_at, updated_at)
       values (${id}, ${orgId}, 'Old', 'closed', ${at(5)}, ${at(4)}, ${at(5)})`;
-    expect(await getTicket(db, id)).toMatchObject({ status: "resolved", resolvedAt: at(5) });
+    expect(await getTicketUnchecked(db, id)).toMatchObject({
+      status: "resolved",
+      resolvedAt: at(5),
+    });
     expect((await orgTickets(db, orgId, staff)).map((t) => t.status)).toEqual(["resolved"]);
     const replied = await postMessage(db, {
       ticketId: id,

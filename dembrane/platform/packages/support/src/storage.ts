@@ -1,5 +1,5 @@
 import { type Db, schema } from "@dembrane/db";
-import { and, asc, desc, eq, inArray, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import {
   type Clock,
   MESSAGE_VISIBILITIES,
@@ -55,9 +55,7 @@ export async function writeClock(c: Conn, id: string, k: Clock, now: string): Pr
     .where(eq(ticket.id, id));
 }
 
-async function read(c: Conn, where: SQL | undefined, lock = false): Promise<Ticket[]> {
-  const q = c.select().from(ticket).where(where).orderBy(desc(ticket.updatedAt), desc(ticket.id));
-  const rows = await (lock ? q.for("update") : q);
+async function withMessages(c: Conn, rows: (typeof ticket.$inferSelect)[]): Promise<Ticket[]> {
   if (!rows.length) return [];
   const ms = await c
     .select()
@@ -100,11 +98,21 @@ async function read(c: Conn, where: SQL | undefined, lock = false): Promise<Tick
   }));
 }
 
-/** Locked rows stay locked until the transaction ends. */
-export async function ticketById(c: Conn, id: string, lock = false): Promise<Ticket | null> {
-  return (await read(c, eq(ticket.id, id), lock))[0] ?? null;
+export async function ticketById(c: Conn, id: string): Promise<Ticket | null> {
+  const rows = await c.select().from(ticket).where(eq(ticket.id, id));
+  return (await withMessages(c, rows))[0] ?? null;
 }
 
-export function ticketsOfOrg(c: Conn, orgId: string, scope?: TicketScope): Promise<Ticket[]> {
-  return read(c, and(eq(ticket.orgId, orgId), scope ? eq(ticket.scope, scope) : undefined));
+export async function lockTicket(tx: Tx, id: string): Promise<Ticket | null> {
+  const rows = await tx.select().from(ticket).where(eq(ticket.id, id)).for("update");
+  return (await withMessages(tx, rows))[0] ?? null;
+}
+
+export async function ticketsOfOrg(c: Conn, orgId: string, scope?: TicketScope): Promise<Ticket[]> {
+  const rows = await c
+    .select()
+    .from(ticket)
+    .where(and(eq(ticket.orgId, orgId), scope ? eq(ticket.scope, scope) : undefined))
+    .orderBy(desc(ticket.updatedAt), desc(ticket.id));
+  return withMessages(c, rows);
 }

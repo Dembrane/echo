@@ -13,6 +13,7 @@ import {
   type Conn,
   insertMessage,
   insertTicket,
+  lockTicket,
   ticketById,
   ticketsOfOrg,
   writeClock,
@@ -87,7 +88,7 @@ export function postMessage(
   },
 ): Promise<Ticket> {
   return c.transaction(async (tx) => {
-    const t = found(await ticketById(tx, i.ticketId, true));
+    const t = found(await lockTicket(tx, i.ticketId));
     const m: TicketMessage = {
       id: newId(),
       body: i.body,
@@ -103,16 +104,16 @@ export function postMessage(
     const written = requesterHasWritten([...t.messages, m]);
     const replied = next(t, ev, i.now, written);
     const clock = i.resolve ? next(replied, { type: "resolved" }, i.now, written) : replied;
+    const customerSeesChange = m.visibility === "public" || i.resolve === true;
     await insertMessage(tx, t.id, m);
-    // A bare internal note leaves the ticket row as customers see it, updated time included.
-    if (m.visibility === "public" || i.resolve) await writeClock(tx, t.id, clock, i.now);
+    if (customerSeesChange) await writeClock(tx, t.id, clock, i.now);
     return found(await ticketById(tx, t.id));
   });
 }
 
 export function resolveTicket(c: Conn, i: { ticketId: string; now: string }): Promise<Ticket> {
   return c.transaction(async (tx) => {
-    const t = found(await ticketById(tx, i.ticketId, true));
+    const t = found(await lockTicket(tx, i.ticketId));
     const resolved = next(t, { type: "resolved" }, i.now, requesterHasWritten(t.messages));
     await writeClock(tx, t.id, resolved, i.now);
     return found(await ticketById(tx, t.id));
@@ -131,7 +132,6 @@ export async function orgTickets(
     .map((t) => ({ ...t, messages: visibleMessages(v, t.messages) }));
 }
 
-/** Unfiltered: for callers that already checked access. */
-export function getTicket(c: Conn, id: string): Promise<Ticket | null> {
+export function getTicketUnchecked(c: Conn, id: string): Promise<Ticket | null> {
   return ticketById(c, id);
 }
