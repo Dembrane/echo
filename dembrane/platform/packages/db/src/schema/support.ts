@@ -12,14 +12,16 @@ import {
   unique,
   uuid,
 } from "drizzle-orm/pg-core";
-// Circular on purpose, as in accounts.ts: the foreign key callbacks run after both load.
 import { org, workspace } from "./index";
-
-// Support tickets, owned by @dembrane/support. Renamed from account_ticket* in 0058.
 
 const created = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
 const updated = () => timestamp("updated_at", { withTimezone: true }).notNull().defaultNow();
-const CATEGORIES = sql.raw("('problem', 'question', 'billing', 'account_access', 'idea')");
+const inList = (xs: readonly string[]) => sql.raw(`(${xs.map((x) => `'${x}'`).join(", ")})`);
+// Mirrors TICKET_STATUSES in @dembrane/support; db is a capability and cannot import it.
+const TICKET_STATUSES = ["waiting_on_dembrane", "waiting_on_customer", "resolved"] as const;
+// The contract migration converts and drops these.
+const LEGACY_TICKET_STATUSES = ["open", "closed"] as const;
+const CATEGORIES = inList(["problem", "question", "billing", "account_access", "idea"]);
 
 export const support_ticket = pgTable(
   "support_ticket",
@@ -58,10 +60,9 @@ export const support_ticket = pgTable(
       foreignColumns: [workspace.id],
       name: "support_ticket_workspace_id_foreign",
     }).onDelete("set null"),
-    // open and closed are legacy; the contract migration drops them.
     check(
       "support_ticket_status_check",
-      sql`${t.status} in ('open', 'waiting_on_customer', 'waiting_on_dembrane', 'closed', 'resolved')`,
+      sql`${t.status} in ${inList([...TICKET_STATUSES, ...LEGACY_TICKET_STATUSES])}`,
     ),
     check("support_ticket_kind_check", sql`${t.kind} in ('request', 'feedback', 'internal')`),
     check(

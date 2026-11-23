@@ -1,9 +1,5 @@
--- Support tickets: account_ticket* become support_ticket*, owned by @dembrane/support, with
--- the columns for kinds, scopes, requesters and response times. The previous release keeps
--- reading and writing account_ticket and account_ticket_message through the views below
--- (simple views, so Postgres makes them updatable); the next release's contract migration
--- drops them and the legacy statuses. The views are not in the drizzle schema on purpose.
--- Safe to run twice.
+-- The previous release keeps reading and writing account_ticket and account_ticket_message
+-- through the views below (simple views, so Postgres makes them updatable).
 DO $$ BEGIN
 	IF EXISTS (SELECT 1 FROM pg_class WHERE relname = 'account_ticket' AND relnamespace = 'public'::regnamespace AND relkind = 'r') THEN
 		ALTER TABLE "account_ticket" RENAME TO "support_ticket";
@@ -53,7 +49,7 @@ EXCEPTION WHEN duplicate_table OR duplicate_object THEN NULL;
 END $$;
 --> statement-breakpoint
 DO $$ BEGIN
-	ALTER TABLE "support_ticket" ADD CONSTRAINT "support_ticket_status_check" CHECK ("support_ticket"."status" in ('open', 'waiting_on_customer', 'waiting_on_dembrane', 'closed', 'resolved'));
+	ALTER TABLE "support_ticket" ADD CONSTRAINT "support_ticket_status_check" CHECK ("support_ticket"."status" in ('waiting_on_dembrane', 'waiting_on_customer', 'resolved', 'open', 'closed'));
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
 --> statement-breakpoint
@@ -94,16 +90,12 @@ END $$;
 --> statement-breakpoint
 CREATE OR REPLACE VIEW "account_ticket" AS SELECT id, org_id, subject, status, opened_by, resolved_at AS closed_at, created_at, updated_at FROM "support_ticket";--> statement-breakpoint
 CREATE OR REPLACE VIEW "account_ticket_message" AS SELECT id, ticket_id, author_user_id, from_staff, body, created_at FROM "support_ticket_message";--> statement-breakpoint
--- backfill:start
--- Who asked: the opener, when the ticket's first message is the customer's.
 UPDATE "support_ticket" t SET requester_user_id = t.opened_by
 FROM (SELECT DISTINCT ON (ticket_id) ticket_id, from_staff FROM "support_ticket_message" ORDER BY ticket_id, created_at, id) f
 WHERE f.ticket_id = t.id AND NOT f.from_staff AND t.requester_user_id IS NULL AND t.opened_by IS NOT NULL;--> statement-breakpoint
--- Staff opened it when staff wrote the first message.
 UPDATE "support_ticket" t SET source = 'staff'
 FROM (SELECT DISTINCT ON (ticket_id) ticket_id, from_staff FROM "support_ticket_message" ORDER BY ticket_id, created_at, id) f
 WHERE f.ticket_id = t.id AND f.from_staff AND t.source = 'accounts';--> statement-breakpoint
--- First response: the earliest staff message after the customer's first message.
 UPDATE "support_ticket" t SET first_response_at = r.at
 FROM (
 	SELECT m.ticket_id, min(m.created_at) AS at
@@ -113,4 +105,3 @@ FROM (
 	GROUP BY m.ticket_id
 ) r
 WHERE r.ticket_id = t.id AND t.first_response_at IS NULL;
--- backfill:end

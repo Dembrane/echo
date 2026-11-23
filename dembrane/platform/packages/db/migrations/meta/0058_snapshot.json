@@ -17744,7 +17744,7 @@
       "checkConstraints": {
         "support_ticket_status_check": {
           "name": "support_ticket_status_check",
-          "value": "\"support_ticket\".\"status\" in ('open', 'waiting_on_customer', 'waiting_on_dembrane', 'closed', 'resolved')"
+          "value": "\"support_ticket\".\"status\" in ('waiting_on_dembrane', 'waiting_on_customer', 'resolved', 'open', 'closed')"
         },
         "support_ticket_kind_check": {
           "name": "support_ticket_kind_check",

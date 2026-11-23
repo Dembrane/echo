@@ -4,8 +4,6 @@ import { assetPath } from "@dembrane/core";
 import { readMigrationFiles } from "drizzle-orm/migrator";
 import postgres from "postgres";
 
-// 0058 renames account_ticket* to support_ticket*, backfills, and leaves views under the
-// old names so the previous release keeps working during rollout.
 const admin = process.env.TEST_DATABASE_ADMIN_URL;
 const run = admin ? describe : describe.skip;
 const dbName = `support_migration_${process.pid}`;
@@ -23,7 +21,6 @@ const T_COMPAT = id("71", 4);
 const M = (k: number) => id("e1", k);
 const at = (h: number) => new Date(Date.UTC(2026, 10, 1, 9 + h));
 
-/** Every migration in journal order, split as the migrator splits them. */
 const chain = () => {
   const files = readMigrationFiles({ migrationsFolder: assetPath("db", "migrations") });
   const journal = readFileSync(assetPath("db", "migrations", "meta", "_journal.json"), "utf8");
@@ -55,7 +52,6 @@ run("0058 expand support_ticket", () => {
       });
     };
 
-    // Rows as the release before 0058 left them.
     await sql`insert into org (id, name) values (${ORG}, 'Org')`;
     await sql`insert into account_ticket (id, org_id, subject, status, opened_by, created_at, updated_at) values
       (${T_CUSTOMER}, ${ORG}, 'Customer asks', 'waiting_on_customer', ${U}, ${at(0)}, ${at(2)}),
