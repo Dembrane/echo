@@ -476,7 +476,7 @@ msgstr "Beantwoord de vraag"
 msgid "Answer: {answer}"
 msgstr "Antwoord: {answer}"
 
-#: src/features/accounts/format.ts:100
+#: src/features/accounts/format.ts:99
 msgid "Answered"
 msgstr "Beantwoord"
 
@@ -556,7 +556,7 @@ msgstr "Vóór {due}"
 #~ msgid "Billing"
 #~ msgstr "Facturering"
 
-#: src/features/accounts/format.ts:172
+#: src/features/accounts/format.ts:171
 #: src/features/accounts/staff/AccountsPanel.tsx:164
 #: src/features/accounts/staff/AccountCardRoute.tsx:642
 #: src/features/accounts/staff/AccountCardRoute.tsx:878
@@ -583,7 +583,7 @@ msgstr "Tekst"
 msgid "Book a call"
 msgstr "Plan een gesprek"
 
-#: src/features/accounts/format.ts:192
+#: src/features/accounts/format.ts:191
 msgid "Book a call with us"
 msgstr "Plan een gesprek met ons"
 
@@ -697,7 +697,7 @@ msgstr "Berekend"
 msgid "check IT and security"
 msgstr "IT en beveiliging te checken"
 
-#: src/features/accounts/format.ts:177
+#: src/features/accounts/format.ts:176
 msgid "Check out the demo we made for you"
 msgstr "Bekijk de demo die we voor je hebben gemaakt"
 
@@ -798,7 +798,7 @@ msgstr "Kies wie de DPA ondertekent"
 msgid "Choose who signs the offer"
 msgstr "Kies wie de offerte ondertekent"
 
-#: src/features/accounts/format.ts:124
+#: src/features/accounts/format.ts:123
 msgid "Churned"
 msgstr "Vertrokken"
 
@@ -818,8 +818,8 @@ msgstr "Sluiten"
 
 #: src/features/accounts/format.ts:98
 #: src/features/accounts/customer/Questions.tsx:274
-msgid "Closed"
-msgstr "Gesloten"
+#~ msgid "Closed"
+#~ msgstr "Gesloten"
 
 #: src/features/accounts/staff/LinesEditor.tsx:372
 msgid "Co-development"
@@ -906,7 +906,7 @@ msgstr "Land"
 msgid "Counts as their signature."
 msgstr "Telt als hun handtekening."
 
-#: src/features/accounts/format.ts:187
+#: src/features/accounts/format.ts:186
 msgid "Create a project"
 msgstr "Maak een project"
 
@@ -926,7 +926,7 @@ msgstr "Valuta"
 msgid "Custom"
 msgstr "Maatwerk"
 
-#: src/features/accounts/format.ts:122
+#: src/features/accounts/format.ts:121
 #: src/features/accounts/staff/AccountCardRoute.tsx:1000
 #: src/features/accounts/customer/Questions.tsx:171
 msgid "Customer"
@@ -1500,7 +1500,7 @@ msgstr "Als jullie financiele afdeling er een gebruikt"
 msgid "In instalments"
 msgstr "In termijnen"
 
-#: src/features/accounts/format.ts:107
+#: src/features/accounts/format.ts:106
 msgid "In progress (call booked)"
 msgstr "Loopt (gesprek gepland)"
 
@@ -1570,7 +1570,7 @@ msgid "Invoice"
 msgstr "Factuur"
 
 #. placeholder {0}: doc.invoice.number
-#: src/features/accounts/format.ts:218
+#: src/features/accounts/format.ts:217
 msgid "Invoice {0}"
 msgstr "Factuur {0}"
 
@@ -1589,7 +1589,7 @@ msgstr "Een andere organisatie factureren"
 msgid "Invoice email"
 msgstr "Factuur-e-mail"
 
-#: src/features/accounts/format.ts:108
+#: src/features/accounts/format.ts:107
 msgid "Invoice sent"
 msgstr "Factuur verzonden"
 
@@ -1777,7 +1777,7 @@ msgstr "Inloggen met een ander adres"
 msgid "Log in with the email address the offer was sent to."
 msgstr "Log in met het e-mailadres waar de offerte naartoe is gestuurd."
 
-#: src/features/accounts/format.ts:109
+#: src/features/accounts/format.ts:108
 msgid "Lost"
 msgstr "Verloren"
 
@@ -1894,7 +1894,7 @@ msgstr "Volgende: {next}"
 msgid "No"
 msgstr "Nee"
 
-#: src/features/accounts/format.ts:125
+#: src/features/accounts/format.ts:124
 msgid "No account"
 msgstr "Geen account"
 
@@ -2026,7 +2026,7 @@ msgstr "Niet nodig"
 msgid "Not sent"
 msgstr "Niet verstuurd"
 
-#: src/features/accounts/format.ts:120
+#: src/features/accounts/format.ts:119
 msgid "Not yet a customer"
 msgstr "Nog geen klant"
 
@@ -2059,12 +2059,12 @@ msgstr "Aantal maanden"
 msgid "Offer"
 msgstr "Offerte"
 
-#: src/features/accounts/format.ts:110
+#: src/features/accounts/format.ts:109
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:134
 msgid "Offer accepted"
 msgstr "Offerte geaccepteerd"
 
-#: src/features/accounts/format.ts:111
+#: src/features/accounts/format.ts:110
 msgid "Offer drafted"
 msgstr "Offerte in concept"
 
@@ -2076,7 +2076,7 @@ msgstr "Taal van de offerte"
 msgid "Offer link"
 msgstr "Link naar de offerte"
 
-#: src/features/accounts/format.ts:112
+#: src/features/accounts/format.ts:111
 msgid "Offer sent"
 msgstr "Offerte verzonden"
 
@@ -2147,7 +2147,6 @@ msgid "Only the organisation's admins and billing contacts see this page."
 msgstr "Alleen de beheerders en factuurcontacten van de organisatie zien deze pagina."
 
 #: src/features/accounts/format.ts:91
-#: src/features/accounts/format.ts:99
 msgid "Open"
 msgstr "Open"
 
@@ -2352,11 +2351,11 @@ msgid "Page {0}"
 msgstr "Pagina {0}"
 
 #: src/features/accounts/format.ts:55
-#: src/features/accounts/format.ts:113
+#: src/features/accounts/format.ts:112
 msgid "Paid"
 msgstr "Betaald"
 
-#: src/features/accounts/format.ts:114
+#: src/features/accounts/format.ts:113
 msgid "Parked"
 msgstr "Geparkeerd"
 
@@ -2675,6 +2674,11 @@ msgstr "Verplicht"
 msgid "Research"
 msgstr "Onderzoek"
 
+#: src/features/accounts/format.ts:98
+#: src/features/accounts/customer/Questions.tsx:274
+msgid "Resolved"
+msgstr "Opgelost"
+
 #: src/features/accounts/staff/DemoRoute.tsx:229
 msgid "Retry"
 msgstr "Opnieuw proberen"
@@ -2693,19 +2697,19 @@ msgstr "Bekijken en versturen"
 msgid "Review and sign"
 msgstr "Bekijken en ondertekenen"
 
-#: src/features/accounts/format.ts:146
+#: src/features/accounts/format.ts:145
 msgid "Review and sign {doc}"
 msgstr "{doc} bekijken en ondertekenen"
 
-#: src/features/accounts/format.ts:142
+#: src/features/accounts/format.ts:141
 msgid "Review and sign event offer {number}"
 msgstr "Offerte evenement {number} bekijken en ondertekenen"
 
-#: src/features/accounts/format.ts:147
+#: src/features/accounts/format.ts:146
 msgid "Review and sign the offer"
 msgstr "Offerte bekijken en ondertekenen"
 
-#: src/features/accounts/format.ts:144
+#: src/features/accounts/format.ts:143
 msgid "Review and sign yearly license offer {number}"
 msgstr "Offerte jaarlicentie {number} bekijken en ondertekenen"
 
@@ -2773,11 +2777,11 @@ msgstr "Tweede handtekening"
 msgid "Section"
 msgstr "Sectie"
 
-#: src/features/accounts/format.ts:181
+#: src/features/accounts/format.ts:180
 msgid "See how dembrane works, from setting up a project to reading what people said."
 msgstr "Zie hoe dembrane werkt, van een project opzetten tot teruglezen wat mensen zeiden."
 
-#: src/features/accounts/format.ts:176
+#: src/features/accounts/format.ts:175
 msgid "See popcorn, tensions and the map on sample conversations written for your organisation."
 msgstr "Bekijk popcorn, spanningen en de kaart bij voorbeeldgesprekken die voor jullie organisatie zijn geschreven."
 
@@ -2908,7 +2912,7 @@ msgstr "Verstuurd. De klant heeft een ondertekentaak."
 msgid "Service level agreement"
 msgstr "Service level agreement (SLA)"
 
-#: src/features/accounts/format.ts:186
+#: src/features/accounts/format.ts:185
 msgid "Set up a project of your own for your first real session."
 msgstr "Zet een eigen project op voor je eerste echte sessie."
 
@@ -2967,7 +2971,7 @@ msgstr "Staat op de offerte vóór ondertekening"
 msgid "Sign"
 msgstr "Ondertekenen"
 
-#: src/features/accounts/format.ts:167
+#: src/features/accounts/format.ts:166
 msgid "Sign {doc}"
 msgstr "{doc} ondertekenen"
 
@@ -2989,7 +2993,7 @@ msgstr "Uitloggen en doorgaan"
 #~ msgid "Sign the data processing agreement"
 #~ msgstr "Verwerkersovereenkomst ondertekenen"
 
-#: src/features/accounts/format.ts:167
+#: src/features/accounts/format.ts:166
 msgid "Sign the DPA"
 msgstr "De DPA ondertekenen"
 
@@ -3123,7 +3127,7 @@ msgstr "Iemand anders van uw organisatie ondertekent hierna."
 msgid "Someone new"
 msgstr "Iemand anders uitnodigen"
 
-#: src/features/accounts/format.ts:166
+#: src/features/accounts/format.ts:165
 msgid "Someone who may agree to data processing for your organisation signs it."
 msgstr "Iemand die voor je organisatie verwerkingsafspraken mag maken, ondertekent hem."
 
@@ -3261,15 +3265,15 @@ msgstr "Laat ons weten hoe je organisatie facturen ontvangt"
 msgid "Tell us what works and what does not."
 msgstr "Vertel ons wat werkt en wat niet."
 
-#: src/features/accounts/format.ts:155
+#: src/features/accounts/format.ts:154
 msgid "Tell us who signs event offer {number}"
 msgstr "Laat ons weten wie de offerte evenement {number} ondertekent"
 
-#: src/features/accounts/format.ts:158
+#: src/features/accounts/format.ts:157
 msgid "Tell us who signs the offer"
 msgstr "Laat ons weten wie de offerte ondertekent"
 
-#: src/features/accounts/format.ts:157
+#: src/features/accounts/format.ts:156
 msgid "Tell us who signs yearly license offer {number}"
 msgstr "Laat ons weten wie de offerte jaarlicentie {number} ondertekent"
 
@@ -3810,7 +3814,7 @@ msgstr "Wacht op {assignee}"
 #~ msgstr "Wacht op {who}. We hebben een link gemaild om te ondertekenen."
 
 #: src/features/accounts/format.ts:92
-#: src/features/accounts/format.ts:101
+#: src/features/accounts/format.ts:100
 #: src/features/accounts/customer/AccountPickerRoute.tsx:92
 msgid "Waiting on dembrane"
 msgstr "Wacht op dembrane"
@@ -3823,12 +3827,11 @@ msgstr "Wacht op dembrane"
 msgid "was due {due}"
 msgstr "vervaldatum {due}"
 
-#: src/features/accounts/format.ts:182
+#: src/features/accounts/format.ts:181
 msgid "Watch the tutorial"
 msgstr "Bekijk de tutorial"
 
-#: src/features/accounts/customer/Questions.tsx:275
-#: src/features/accounts/customer/Questions.tsx:277
+#: src/features/accounts/customer/Questions.tsx:276
 msgid "We are on it"
 msgstr "We zijn ermee bezig"
 
@@ -3945,7 +3948,7 @@ msgstr "We hebben geen btw-nummer"
 #~ msgid "We put these on your invoice."
 #~ msgstr "Deze gegevens zetten we op je factuur."
 
-#: src/features/accounts/customer/Questions.tsx:276
+#: src/features/accounts/customer/Questions.tsx:275
 msgid "We replied"
 msgstr "We hebben gereageerd"
 
@@ -3959,7 +3962,7 @@ msgstr "We hebben gereageerd"
 msgid "We sent a new code to {email}."
 msgstr "We hebben een nieuwe code gestuurd naar {email}."
 
-#: src/features/accounts/format.ts:191
+#: src/features/accounts/format.ts:190
 msgid "We walk through your demo with you and plan a first session."
 msgstr "We lopen je demo samen door en plannen een eerste sessie."
 
@@ -4041,7 +4044,7 @@ msgstr "Wie wat leest"
 #~ msgid "Who signs the offer and the data processing agreement, and whether you need your own DPIA."
 #~ msgstr "Wie de offerte en de verwerkersovereenkomst tekent, en of jullie een eigen DPIA nodig hebben."
 
-#: src/features/accounts/format.ts:160
+#: src/features/accounts/format.ts:159
 msgid "Who signs the offer and the DPA, and whether you need your own DPIA."
 msgstr "Wie de offerte en de DPA ondertekent, en of jullie een eigen DPIA nodig hebben."
 
@@ -4049,7 +4052,7 @@ msgstr "Wie de offerte en de DPA ondertekent, en of jullie een eigen DPIA nodig 
 #~ msgid "Who signs the offer?"
 #~ msgstr "Wie tekent de offerte?"
 
-#: src/features/accounts/format.ts:171
+#: src/features/accounts/format.ts:170
 msgid "Who we invoice: legal name, address, VAT or KvK number, invoice email and, if you use one, a PO number."
 msgstr "Aan wie we factureren: juridische naam, adres, btw- of KvK-nummer, factuur-e-mail en, als jullie die gebruiken, het PO-nummer."
 

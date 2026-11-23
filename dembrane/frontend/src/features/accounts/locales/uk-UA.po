@@ -476,7 +476,7 @@ msgstr "Дайте відповідь на питання"
 msgid "Answer: {answer}"
 msgstr "Відповідь: {answer}"
 
-#: src/features/accounts/format.ts:100
+#: src/features/accounts/format.ts:99
 msgid "Answered"
 msgstr "З відповіддю"
 
@@ -556,7 +556,7 @@ msgstr "До {due}"
 #~ msgid "Billing"
 #~ msgstr "Оплата"
 
-#: src/features/accounts/format.ts:172
+#: src/features/accounts/format.ts:171
 #: src/features/accounts/staff/AccountsPanel.tsx:164
 #: src/features/accounts/staff/AccountCardRoute.tsx:642
 #: src/features/accounts/staff/AccountCardRoute.tsx:878
@@ -583,7 +583,7 @@ msgstr "Текст"
 msgid "Book a call"
 msgstr "Запланувати дзвінок"
 
-#: src/features/accounts/format.ts:192
+#: src/features/accounts/format.ts:191
 msgid "Book a call with us"
 msgstr "Заплануйте дзвінок із нами"
 
@@ -697,7 +697,7 @@ msgstr "Нараховано"
 msgid "check IT and security"
 msgstr "перевіряти ІТ і безпеку"
 
-#: src/features/accounts/format.ts:177
+#: src/features/accounts/format.ts:176
 msgid "Check out the demo we made for you"
 msgstr "Перегляньте демо, яке ми підготували для Вас"
 
@@ -798,7 +798,7 @@ msgstr "Вибери, хто підписує DPA"
 msgid "Choose who signs the offer"
 msgstr "Вибери, хто підписує пропозицію"
 
-#: src/features/accounts/format.ts:124
+#: src/features/accounts/format.ts:123
 msgid "Churned"
 msgstr "Втрачено"
 
@@ -818,8 +818,8 @@ msgstr "Закрити"
 
 #: src/features/accounts/format.ts:98
 #: src/features/accounts/customer/Questions.tsx:274
-msgid "Closed"
-msgstr "Закрито"
+#~ msgid "Closed"
+#~ msgstr "Закрито"
 
 #: src/features/accounts/staff/LinesEditor.tsx:372
 msgid "Co-development"
@@ -906,7 +906,7 @@ msgstr "Країна"
 msgid "Counts as their signature."
 msgstr "Зараховується як їхній підпис."
 
-#: src/features/accounts/format.ts:187
+#: src/features/accounts/format.ts:186
 msgid "Create a project"
 msgstr "Створіть проєкт"
 
@@ -926,7 +926,7 @@ msgstr "Валюта"
 msgid "Custom"
 msgstr "Індивідуальний"
 
-#: src/features/accounts/format.ts:122
+#: src/features/accounts/format.ts:121
 #: src/features/accounts/staff/AccountCardRoute.tsx:1000
 #: src/features/accounts/customer/Questions.tsx:171
 msgid "Customer"
@@ -1500,7 +1500,7 @@ msgstr "Якщо ваша фінансова команда використов
 msgid "In instalments"
 msgstr "Частинами"
 
-#: src/features/accounts/format.ts:107
+#: src/features/accounts/format.ts:106
 msgid "In progress (call booked)"
 msgstr "У роботі (дзвінок заплановано)"
 
@@ -1570,7 +1570,7 @@ msgid "Invoice"
 msgstr "Рахунок"
 
 #. placeholder {0}: doc.invoice.number
-#: src/features/accounts/format.ts:218
+#: src/features/accounts/format.ts:217
 msgid "Invoice {0}"
 msgstr "Рахунок {0}"
 
@@ -1589,7 +1589,7 @@ msgstr "Виставити рахунок іншій організації"
 msgid "Invoice email"
 msgstr "Email для рахунків"
 
-#: src/features/accounts/format.ts:108
+#: src/features/accounts/format.ts:107
 msgid "Invoice sent"
 msgstr "Рахунок надіслано"
 
@@ -1777,7 +1777,7 @@ msgstr "Увійти з іншою адресою"
 msgid "Log in with the email address the offer was sent to."
 msgstr "Увійдіть з адресою електронної пошти, на яку надіслали пропозицію."
 
-#: src/features/accounts/format.ts:109
+#: src/features/accounts/format.ts:108
 msgid "Lost"
 msgstr "Втрачено"
 
@@ -1894,7 +1894,7 @@ msgstr "Далі: {next}"
 msgid "No"
 msgstr "Ні"
 
-#: src/features/accounts/format.ts:125
+#: src/features/accounts/format.ts:124
 msgid "No account"
 msgstr "Немає акаунту"
 
@@ -2026,7 +2026,7 @@ msgstr "Не потрібно"
 msgid "Not sent"
 msgstr "Не надіслано"
 
-#: src/features/accounts/format.ts:120
+#: src/features/accounts/format.ts:119
 msgid "Not yet a customer"
 msgstr "Ще не клієнт"
 
@@ -2059,12 +2059,12 @@ msgstr "Кількість місяців"
 msgid "Offer"
 msgstr "Пропозиція"
 
-#: src/features/accounts/format.ts:110
+#: src/features/accounts/format.ts:109
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:134
 msgid "Offer accepted"
 msgstr "Пропозицію прийнято"
 
-#: src/features/accounts/format.ts:111
+#: src/features/accounts/format.ts:110
 msgid "Offer drafted"
 msgstr "Чернетка пропозиції"
 
@@ -2076,7 +2076,7 @@ msgstr "Мова пропозиції"
 msgid "Offer link"
 msgstr "Посилання на пропозицію"
 
-#: src/features/accounts/format.ts:112
+#: src/features/accounts/format.ts:111
 msgid "Offer sent"
 msgstr "Пропозицію надіслано"
 
@@ -2147,7 +2147,6 @@ msgid "Only the organisation's admins and billing contacts see this page."
 msgstr "Цю сторінку бачать лише адміністратори та контакти з оплати організації."
 
 #: src/features/accounts/format.ts:91
-#: src/features/accounts/format.ts:99
 msgid "Open"
 msgstr "Відкрито"
 
@@ -2352,11 +2351,11 @@ msgid "Page {0}"
 msgstr "Сторінка {0}"
 
 #: src/features/accounts/format.ts:55
-#: src/features/accounts/format.ts:113
+#: src/features/accounts/format.ts:112
 msgid "Paid"
 msgstr "Оплачено"
 
-#: src/features/accounts/format.ts:114
+#: src/features/accounts/format.ts:113
 msgid "Parked"
 msgstr "Відкладено"
 
@@ -2675,6 +2674,11 @@ msgstr "Обов'язкове"
 msgid "Research"
 msgstr "Дослідження"
 
+#: src/features/accounts/format.ts:98
+#: src/features/accounts/customer/Questions.tsx:274
+msgid "Resolved"
+msgstr "Вирішено"
+
 #: src/features/accounts/staff/DemoRoute.tsx:229
 msgid "Retry"
 msgstr "Повторити"
@@ -2693,19 +2697,19 @@ msgstr "Переглянути й надіслати"
 msgid "Review and sign"
 msgstr "Переглянути та підписати"
 
-#: src/features/accounts/format.ts:146
+#: src/features/accounts/format.ts:145
 msgid "Review and sign {doc}"
 msgstr "Переглянути та підписати {doc}"
 
-#: src/features/accounts/format.ts:142
+#: src/features/accounts/format.ts:141
 msgid "Review and sign event offer {number}"
 msgstr "Переглянути й підписати пропозицію на захід {number}"
 
-#: src/features/accounts/format.ts:147
+#: src/features/accounts/format.ts:146
 msgid "Review and sign the offer"
 msgstr "Переглянути та підписати пропозицію"
 
-#: src/features/accounts/format.ts:144
+#: src/features/accounts/format.ts:143
 msgid "Review and sign yearly license offer {number}"
 msgstr "Переглянути й підписати пропозицію річної ліцензії {number}"
 
@@ -2773,11 +2777,11 @@ msgstr "Другий підпис"
 msgid "Section"
 msgstr "Розділ"
 
-#: src/features/accounts/format.ts:181
+#: src/features/accounts/format.ts:180
 msgid "See how dembrane works, from setting up a project to reading what people said."
 msgstr "Дізнайтеся, як працює dembrane: від створення проєкту до читання того, що сказали люди."
 
-#: src/features/accounts/format.ts:176
+#: src/features/accounts/format.ts:175
 msgid "See popcorn, tensions and the map on sample conversations written for your organisation."
 msgstr "Перегляньте popcorn, напруги та мапу на прикладах розмов, написаних для Вашої організації."
 
@@ -2908,7 +2912,7 @@ msgstr "Надіслано. Клієнт отримав завдання під�
 msgid "Service level agreement"
 msgstr "Угода про рівень обслуговування"
 
-#: src/features/accounts/format.ts:186
+#: src/features/accounts/format.ts:185
 msgid "Set up a project of your own for your first real session."
 msgstr "Налаштуйте власний проєкт для своєї першої справжньої сесії."
 
@@ -2967,7 +2971,7 @@ msgstr "Видно в пропозиції до підписання"
 msgid "Sign"
 msgstr "Підписати"
 
-#: src/features/accounts/format.ts:167
+#: src/features/accounts/format.ts:166
 msgid "Sign {doc}"
 msgstr "Підписати {doc}"
 
@@ -2997,7 +3001,7 @@ msgstr "Вийти і продовжити"
 #~ msgid "Sign the data processing agreement"
 #~ msgstr "Підписати договір про обробку даних"
 
-#: src/features/accounts/format.ts:167
+#: src/features/accounts/format.ts:166
 msgid "Sign the DPA"
 msgstr "Підписати DPA"
 
@@ -3131,7 +3135,7 @@ msgstr "Далі підписує хтось інший із вашої орга
 msgid "Someone new"
 msgstr "Хтось новий"
 
-#: src/features/accounts/format.ts:166
+#: src/features/accounts/format.ts:165
 msgid "Someone who may agree to data processing for your organisation signs it."
 msgstr "Підписує особа, уповноважена погоджувати обробку даних для вашої організації."
 
@@ -3269,15 +3273,15 @@ msgstr "Розкажіть, як ваша організація отримує 
 msgid "Tell us what works and what does not."
 msgstr "Розкажіть, що працює, а що ні."
 
-#: src/features/accounts/format.ts:155
+#: src/features/accounts/format.ts:154
 msgid "Tell us who signs event offer {number}"
 msgstr "Повідомте, хто підписує пропозицію на захід {number}"
 
-#: src/features/accounts/format.ts:158
+#: src/features/accounts/format.ts:157
 msgid "Tell us who signs the offer"
 msgstr "Повідомте, хто підписує пропозицію"
 
-#: src/features/accounts/format.ts:157
+#: src/features/accounts/format.ts:156
 msgid "Tell us who signs yearly license offer {number}"
 msgstr "Повідомте, хто підписує пропозицію річної ліцензії {number}"
 
@@ -3818,7 +3822,7 @@ msgstr "Очікує: {assignee}"
 #~ msgstr "Очікуємо на {who}. Ми надіслали посилання для підпису."
 
 #: src/features/accounts/format.ts:92
-#: src/features/accounts/format.ts:101
+#: src/features/accounts/format.ts:100
 #: src/features/accounts/customer/AccountPickerRoute.tsx:92
 msgid "Waiting on dembrane"
 msgstr "Очікує на dembrane"
@@ -3831,12 +3835,11 @@ msgstr "Очікує на dembrane"
 msgid "was due {due}"
 msgstr "строк сплати {due}"
 
-#: src/features/accounts/format.ts:182
+#: src/features/accounts/format.ts:181
 msgid "Watch the tutorial"
 msgstr "Перегляньте посібник"
 
-#: src/features/accounts/customer/Questions.tsx:275
-#: src/features/accounts/customer/Questions.tsx:277
+#: src/features/accounts/customer/Questions.tsx:276
 msgid "We are on it"
 msgstr "Ми працюємо над цим"
 
@@ -3953,7 +3956,7 @@ msgstr "У нас немає номера VAT"
 #~ msgid "We put these on your invoice."
 #~ msgstr "Ці дані ми вказуємо у вашому рахунку."
 
-#: src/features/accounts/customer/Questions.tsx:276
+#: src/features/accounts/customer/Questions.tsx:275
 msgid "We replied"
 msgstr "Ми відповіли"
 
@@ -3967,7 +3970,7 @@ msgstr "Ми відповіли"
 msgid "We sent a new code to {email}."
 msgstr "Ми надіслали новий код на {email}."
 
-#: src/features/accounts/format.ts:191
+#: src/features/accounts/format.ts:190
 msgid "We walk through your demo with you and plan a first session."
 msgstr "Ми разом із Вами переглянемо демо й сплануємо першу сесію."
 
@@ -4049,7 +4052,7 @@ msgstr "Хто що читає"
 #~ msgid "Who signs the offer and the data processing agreement, and whether you need your own DPIA."
 #~ msgstr "Хто підписує пропозицію та угоду про обробку даних і чи потрібна вам власна DPIA."
 
-#: src/features/accounts/format.ts:160
+#: src/features/accounts/format.ts:159
 msgid "Who signs the offer and the DPA, and whether you need your own DPIA."
 msgstr "Хто підписує пропозицію і DPA, і чи потрібна тобі власна DPIA."
 
@@ -4057,7 +4060,7 @@ msgstr "Хто підписує пропозицію і DPA, і чи потрі�
 #~ msgid "Who signs the offer?"
 #~ msgstr "Хто підписує пропозицію?"
 
-#: src/features/accounts/format.ts:171
+#: src/features/accounts/format.ts:170
 msgid "Who we invoice: legal name, address, VAT or KvK number, invoice email and, if you use one, a PO number."
 msgstr "Кому виставляти рахунок: юридична назва, адреса, номер VAT або KvK, електронна пошта для рахунків і номер замовлення (PO), якщо ви його використовуєте."
 

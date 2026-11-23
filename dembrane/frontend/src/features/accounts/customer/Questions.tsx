@@ -173,7 +173,7 @@ export function TicketItem({
 							</Text>
 						</Box>
 					))}
-					{ticket.status !== "closed" && (
+					{ticket.status !== "resolved" && (
 						<Stack gap={6}>
 							<Textarea
 								aria-label={t`Reply`}
@@ -271,8 +271,7 @@ export function AskForm({
 /** Whose move it is, from the customer's side. */
 const customerTicketStatus = (status: TicketT["status"]): string =>
 	({
-		closed: t`Closed`,
-		open: t`We are on it`,
+		resolved: t`Resolved`,
 		waiting_on_customer: t`We replied`,
 		waiting_on_dembrane: t`We are on it`,
 	})[status];

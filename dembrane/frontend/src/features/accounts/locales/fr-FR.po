@@ -476,7 +476,7 @@ msgstr "Répondre à la question"
 msgid "Answer: {answer}"
 msgstr "Réponse : {answer}"
 
-#: src/features/accounts/format.ts:100
+#: src/features/accounts/format.ts:99
 msgid "Answered"
 msgstr "Répondu"
 
@@ -556,7 +556,7 @@ msgstr "Avant le {due}"
 #~ msgid "Billing"
 #~ msgstr "Facturation"
 
-#: src/features/accounts/format.ts:172
+#: src/features/accounts/format.ts:171
 #: src/features/accounts/staff/AccountsPanel.tsx:164
 #: src/features/accounts/staff/AccountCardRoute.tsx:642
 #: src/features/accounts/staff/AccountCardRoute.tsx:878
@@ -583,7 +583,7 @@ msgstr "Message"
 msgid "Book a call"
 msgstr "Réserver un appel"
 
-#: src/features/accounts/format.ts:192
+#: src/features/accounts/format.ts:191
 msgid "Book a call with us"
 msgstr "Réservez un appel avec nous"
 
@@ -697,7 +697,7 @@ msgstr "Facturé"
 msgid "check IT and security"
 msgstr "vérifier l’informatique et la sécurité"
 
-#: src/features/accounts/format.ts:177
+#: src/features/accounts/format.ts:176
 msgid "Check out the demo we made for you"
 msgstr "Découvrez la démo que nous avons préparée pour vous"
 
@@ -798,7 +798,7 @@ msgstr "Choisis qui signe le DPA"
 msgid "Choose who signs the offer"
 msgstr "Choisis qui signe l’offre"
 
-#: src/features/accounts/format.ts:124
+#: src/features/accounts/format.ts:123
 msgid "Churned"
 msgstr "Désabonné"
 
@@ -818,8 +818,8 @@ msgstr "Fermer"
 
 #: src/features/accounts/format.ts:98
 #: src/features/accounts/customer/Questions.tsx:274
-msgid "Closed"
-msgstr "Fermé"
+#~ msgid "Closed"
+#~ msgstr "Fermé"
 
 #: src/features/accounts/staff/LinesEditor.tsx:372
 msgid "Co-development"
@@ -906,7 +906,7 @@ msgstr "Pays"
 msgid "Counts as their signature."
 msgstr "Vaut leur signature."
 
-#: src/features/accounts/format.ts:187
+#: src/features/accounts/format.ts:186
 msgid "Create a project"
 msgstr "Créez un projet"
 
@@ -926,7 +926,7 @@ msgstr "Devise"
 msgid "Custom"
 msgstr "Sur mesure"
 
-#: src/features/accounts/format.ts:122
+#: src/features/accounts/format.ts:121
 #: src/features/accounts/staff/AccountCardRoute.tsx:1000
 #: src/features/accounts/customer/Questions.tsx:171
 msgid "Customer"
@@ -1500,7 +1500,7 @@ msgstr "Si votre équipe financière en utilise un"
 msgid "In instalments"
 msgstr "En plusieurs échéances"
 
-#: src/features/accounts/format.ts:107
+#: src/features/accounts/format.ts:106
 msgid "In progress (call booked)"
 msgstr "En cours (appel réservé)"
 
@@ -1570,7 +1570,7 @@ msgid "Invoice"
 msgstr "Facture"
 
 #. placeholder {0}: doc.invoice.number
-#: src/features/accounts/format.ts:218
+#: src/features/accounts/format.ts:217
 msgid "Invoice {0}"
 msgstr "Facture {0}"
 
@@ -1589,7 +1589,7 @@ msgstr "Facturer une autre organisation"
 msgid "Invoice email"
 msgstr "E-mail de facturation"
 
-#: src/features/accounts/format.ts:108
+#: src/features/accounts/format.ts:107
 msgid "Invoice sent"
 msgstr "Facture envoyée"
 
@@ -1777,7 +1777,7 @@ msgstr "Se connecter avec une autre adresse"
 msgid "Log in with the email address the offer was sent to."
 msgstr "Connectez-vous avec l'adresse e-mail à laquelle l'offre a été envoyée."
 
-#: src/features/accounts/format.ts:109
+#: src/features/accounts/format.ts:108
 msgid "Lost"
 msgstr "Perdu"
 
@@ -1894,7 +1894,7 @@ msgstr "Suivant : {next}"
 msgid "No"
 msgstr "Non"
 
-#: src/features/accounts/format.ts:125
+#: src/features/accounts/format.ts:124
 msgid "No account"
 msgstr "Aucun compte"
 
@@ -2026,7 +2026,7 @@ msgstr "Pas nécessaire"
 msgid "Not sent"
 msgstr "Non envoyé"
 
-#: src/features/accounts/format.ts:120
+#: src/features/accounts/format.ts:119
 msgid "Not yet a customer"
 msgstr "Pas encore client"
 
@@ -2059,12 +2059,12 @@ msgstr "Nombre de mois"
 msgid "Offer"
 msgstr "Offre"
 
-#: src/features/accounts/format.ts:110
+#: src/features/accounts/format.ts:109
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:134
 msgid "Offer accepted"
 msgstr "Offre acceptée"
 
-#: src/features/accounts/format.ts:111
+#: src/features/accounts/format.ts:110
 msgid "Offer drafted"
 msgstr "Offre en brouillon"
 
@@ -2076,7 +2076,7 @@ msgstr "Langue de l'offre"
 msgid "Offer link"
 msgstr "Lien vers l'offre"
 
-#: src/features/accounts/format.ts:112
+#: src/features/accounts/format.ts:111
 msgid "Offer sent"
 msgstr "Offre envoyée"
 
@@ -2147,7 +2147,6 @@ msgid "Only the organisation's admins and billing contacts see this page."
 msgstr "Seuls les administrateurs et les contacts de facturation de l'organisation voient cette page."
 
 #: src/features/accounts/format.ts:91
-#: src/features/accounts/format.ts:99
 msgid "Open"
 msgstr "Ouvert"
 
@@ -2352,11 +2351,11 @@ msgid "Page {0}"
 msgstr "Page {0}"
 
 #: src/features/accounts/format.ts:55
-#: src/features/accounts/format.ts:113
+#: src/features/accounts/format.ts:112
 msgid "Paid"
 msgstr "Payé"
 
-#: src/features/accounts/format.ts:114
+#: src/features/accounts/format.ts:113
 msgid "Parked"
 msgstr "En attente"
 
@@ -2675,6 +2674,11 @@ msgstr "Obligatoire"
 msgid "Research"
 msgstr "Recherche"
 
+#: src/features/accounts/format.ts:98
+#: src/features/accounts/customer/Questions.tsx:274
+msgid "Resolved"
+msgstr "Résolu"
+
 #: src/features/accounts/staff/DemoRoute.tsx:229
 msgid "Retry"
 msgstr "Réessayer"
@@ -2693,19 +2697,19 @@ msgstr "Relire et envoyer"
 msgid "Review and sign"
 msgstr "Examiner et signer"
 
-#: src/features/accounts/format.ts:146
+#: src/features/accounts/format.ts:145
 msgid "Review and sign {doc}"
 msgstr "Examiner et signer {doc}"
 
-#: src/features/accounts/format.ts:142
+#: src/features/accounts/format.ts:141
 msgid "Review and sign event offer {number}"
 msgstr "Examiner et signer l'offre événement {number}"
 
-#: src/features/accounts/format.ts:147
+#: src/features/accounts/format.ts:146
 msgid "Review and sign the offer"
 msgstr "Examiner et signer l'offre"
 
-#: src/features/accounts/format.ts:144
+#: src/features/accounts/format.ts:143
 msgid "Review and sign yearly license offer {number}"
 msgstr "Examiner et signer l'offre de licence annuelle {number}"
 
@@ -2773,11 +2777,11 @@ msgstr "Deuxième signature"
 msgid "Section"
 msgstr "Section"
 
-#: src/features/accounts/format.ts:181
+#: src/features/accounts/format.ts:180
 msgid "See how dembrane works, from setting up a project to reading what people said."
 msgstr "Découvrez comment fonctionne dembrane, de la création d'un projet à la lecture de ce que les gens ont dit."
 
-#: src/features/accounts/format.ts:176
+#: src/features/accounts/format.ts:175
 msgid "See popcorn, tensions and the map on sample conversations written for your organisation."
 msgstr "Découvrez popcorn, les tensions et la carte sur des conversations d'exemple écrites pour votre organisation."
 
@@ -2908,7 +2912,7 @@ msgstr "Envoyé. Le client a une tâche de signature."
 msgid "Service level agreement"
 msgstr "Accord de niveau de service"
 
-#: src/features/accounts/format.ts:186
+#: src/features/accounts/format.ts:185
 msgid "Set up a project of your own for your first real session."
 msgstr "Configurez votre propre projet pour votre première vraie session."
 
@@ -2967,7 +2971,7 @@ msgstr "Figure sur l'offre avant la signature"
 msgid "Sign"
 msgstr "Signer"
 
-#: src/features/accounts/format.ts:167
+#: src/features/accounts/format.ts:166
 msgid "Sign {doc}"
 msgstr "Signer {doc}"
 
@@ -2997,7 +3001,7 @@ msgstr "Se déconnecter et continuer"
 #~ msgid "Sign the data processing agreement"
 #~ msgstr "Signer l'accord de traitement des données"
 
-#: src/features/accounts/format.ts:167
+#: src/features/accounts/format.ts:166
 msgid "Sign the DPA"
 msgstr "Signer le DPA"
 
@@ -3131,7 +3135,7 @@ msgstr "Une autre personne de votre organisation signe ensuite."
 msgid "Someone new"
 msgstr "Quelqu’un de nouveau"
 
-#: src/features/accounts/format.ts:166
+#: src/features/accounts/format.ts:165
 msgid "Someone who may agree to data processing for your organisation signs it."
 msgstr "Une personne autorisée à accepter le traitement des données pour votre organisation le signe."
 
@@ -3269,15 +3273,15 @@ msgstr "Dites-nous comment votre organisation reçoit les factures"
 msgid "Tell us what works and what does not."
 msgstr "Dites-nous ce qui fonctionne et ce qui ne fonctionne pas."
 
-#: src/features/accounts/format.ts:155
+#: src/features/accounts/format.ts:154
 msgid "Tell us who signs event offer {number}"
 msgstr "Dites-nous qui signe l’offre événement {number}"
 
-#: src/features/accounts/format.ts:158
+#: src/features/accounts/format.ts:157
 msgid "Tell us who signs the offer"
 msgstr "Dites-nous qui signe l’offre"
 
-#: src/features/accounts/format.ts:157
+#: src/features/accounts/format.ts:156
 msgid "Tell us who signs yearly license offer {number}"
 msgstr "Dites-nous qui signe l’offre de licence annuelle {number}"
 
@@ -3818,7 +3822,7 @@ msgstr "En attente de {assignee}"
 #~ msgstr "En attente de {who}. Nous lui avons envoyé un lien pour signer."
 
 #: src/features/accounts/format.ts:92
-#: src/features/accounts/format.ts:101
+#: src/features/accounts/format.ts:100
 #: src/features/accounts/customer/AccountPickerRoute.tsx:92
 msgid "Waiting on dembrane"
 msgstr "En attente de dembrane"
@@ -3831,12 +3835,11 @@ msgstr "En attente de dembrane"
 msgid "was due {due}"
 msgstr "échéance le {due}"
 
-#: src/features/accounts/format.ts:182
+#: src/features/accounts/format.ts:181
 msgid "Watch the tutorial"
 msgstr "Regardez le tutoriel"
 
-#: src/features/accounts/customer/Questions.tsx:275
-#: src/features/accounts/customer/Questions.tsx:277
+#: src/features/accounts/customer/Questions.tsx:276
 msgid "We are on it"
 msgstr "Nous nous en occupons"
 
@@ -3953,7 +3956,7 @@ msgstr "Nous n’avons pas de numéro de VAT"
 #~ msgid "We put these on your invoice."
 #~ msgstr "Ces informations figurent sur votre facture."
 
-#: src/features/accounts/customer/Questions.tsx:276
+#: src/features/accounts/customer/Questions.tsx:275
 msgid "We replied"
 msgstr "Nous avons répondu"
 
@@ -3967,7 +3970,7 @@ msgstr "Nous avons répondu"
 msgid "We sent a new code to {email}."
 msgstr "Nous avons envoyé un nouveau code à {email}."
 
-#: src/features/accounts/format.ts:191
+#: src/features/accounts/format.ts:190
 msgid "We walk through your demo with you and plan a first session."
 msgstr "Nous parcourons votre démo avec vous et planifions une première session."
 
@@ -4049,7 +4052,7 @@ msgstr "Qui lit quoi"
 #~ msgid "Who signs the offer and the data processing agreement, and whether you need your own DPIA."
 #~ msgstr "Qui signe l’offre et l’accord de traitement des données, et si vous avez besoin de votre propre AIPD."
 
-#: src/features/accounts/format.ts:160
+#: src/features/accounts/format.ts:159
 msgid "Who signs the offer and the DPA, and whether you need your own DPIA."
 msgstr "Qui signe l’offre et le DPA, et si tu as besoin de ta propre DPIA."
 
@@ -4057,7 +4060,7 @@ msgstr "Qui signe l’offre et le DPA, et si tu as besoin de ta propre DPIA."
 #~ msgid "Who signs the offer?"
 #~ msgstr "Qui signe l’offre ?"
 
-#: src/features/accounts/format.ts:171
+#: src/features/accounts/format.ts:170
 msgid "Who we invoice: legal name, address, VAT or KvK number, invoice email and, if you use one, a PO number."
 msgstr "À qui nous facturons : nom légal, adresse, numéro de VAT ou de KvK, e-mail de facturation et, le cas échéant, numéro de bon de commande."
 

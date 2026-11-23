@@ -68,12 +68,7 @@ export const TaskStatus = z.enum([
   "changes_requested",
   "withdrawn",
 ]);
-export const TicketStatus = z.enum([
-  "open",
-  "waiting_on_customer",
-  "waiting_on_dembrane",
-  "closed",
-]);
+export const TicketStatus = z.enum(["waiting_on_customer", "waiting_on_dembrane", "resolved"]);
 export const LegalKind = z.enum(["terms", "sla", "dpa"]);
 export const FieldKind = z.enum([
   "signature",
@@ -665,7 +660,7 @@ export const Ticket = z.object({
   status: TicketStatus,
   created_at: IsoTime,
   updated_at: IsoTime,
-  closed_at: IsoTime.nullable(),
+  resolved_at: IsoTime.nullable(),
   messages: z.array(TicketMessage),
 });
 

@@ -684,7 +684,7 @@ function listItem(s: Store): Out<typeof AccountListItem> {
 		open_tasks: s.tasks.filter(
 			(t) => t.status === "open" || t.status === "changes_requested",
 		).length,
-		open_tickets: s.tickets.filter((t) => t.status !== "closed").length,
+		open_tickets: s.tickets.filter((t) => t.status !== "resolved").length,
 		overdue_invoices: s.docs.filter((d) => d.invoice?.status === "overdue")
 			.length,
 		stage: s.stage,
@@ -1575,12 +1575,12 @@ export async function handle(
 					)
 				) {
 					const t: TicketT = {
-						closed_at: null,
 						created_at: now(),
 						id: uuid(),
 						messages: [
 							{ body: wrote, created_at: now(), from: "customer", id: uuid() },
 						],
+						resolved_at: null,
 						status: "waiting_on_dembrane",
 						subject: "How we receive invoices",
 						updated_at: now(),
@@ -1697,12 +1697,12 @@ export async function handle(
 			case "staffOpenTicket": {
 				const from = name === "openTicket" ? "customer" : "dembrane";
 				const t: TicketT = {
-					closed_at: null,
 					created_at: now(),
 					id: uuid(),
 					messages: [
 						{ body: String(body.body), created_at: now(), from, id: uuid() },
 					],
+					resolved_at: null,
 					status:
 						from === "customer" ? "waiting_on_dembrane" : "waiting_on_customer",
 					subject: String(body.subject),
@@ -1729,15 +1729,15 @@ export async function handle(
 				t.status =
 					from === "customer" ? "waiting_on_dembrane" : "waiting_on_customer";
 				if (body.close === true) {
-					t.status = "closed";
-					t.closed_at = now();
+					t.status = "resolved";
+					t.resolved_at = now();
 				}
 				return t;
 			}
 			case "closeTicket": {
 				const t = ticket();
-				t.status = "closed";
-				t.closed_at = now();
+				t.status = "resolved";
+				t.resolved_at = now();
 				return t;
 			}
 			case "recordBooking":

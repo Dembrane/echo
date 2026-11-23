@@ -129,6 +129,37 @@ describe("the fixture backend, through the client", () => {
 		expect(answered.messages).toHaveLength(2);
 	});
 
+	it("a question staff close is resolved and no longer counts as open", async () => {
+		const openTickets = async () =>
+			(await client.call("listAccounts", { query: {} })).accounts.find(
+				(a) => a.id === org,
+			)?.open_tickets ?? 0;
+		const before = await openTickets();
+		const ticket = await client.call("openTicket", {
+			body: { body: "Waar staat de DPA?", subject: "DPA" },
+			params: { orgId: org },
+		});
+		expect(await openTickets()).toBe(before + 1);
+		const resolved = await client.call("staffReplyTicket", {
+			body: { body: "Onder documenten.", close: true },
+			params: { orgId: org, ticketId: ticket.id },
+		});
+		expect(resolved).toMatchObject({
+			resolved_at: expect.any(String),
+			status: "resolved",
+		});
+		expect(await openTickets()).toBe(before);
+		const other = await client.call("openTicket", {
+			body: { body: "Nog een vraag.", subject: "Vraag" },
+			params: { orgId: org },
+		});
+		expect(
+			await client.call("closeTicket", {
+				params: { orgId: org, ticketId: other.id },
+			}),
+		).toMatchObject({ resolved_at: expect.any(String), status: "resolved" });
+	});
+
 	it("pushes an offer the customer then sees", async () => {
 		const res = await client.call("pushOffer", {
 			body: fx.pushOfferRequest,
