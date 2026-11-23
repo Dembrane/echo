@@ -873,7 +873,6 @@ const asCustomer = (who: Signed): ViewerFacts => ({
   workspaceAdmin: false,
 });
 
-/** The organisation's ticket when this viewer may see it; not found otherwise. */
 export async function visibleTicket(
   d: AccountsDeps,
   orgId: string,

@@ -270,7 +270,6 @@ export function taskView(t: TaskRow, docs: readonly DocumentRow[] = []) {
   };
 }
 
-/** Public messages only: internal notes never reach this view, whoever reads it. */
 export function ticketView(t: Ticket) {
   return {
     id: t.id,

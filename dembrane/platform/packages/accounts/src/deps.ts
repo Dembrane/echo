@@ -52,7 +52,6 @@ export interface AccountsSettings {
    * customer. Off, they are not made, so nothing sam would refuse is queued.
    */
   readonly offerMessages: boolean;
-  /** SUPPORT_FORWARD_CONTENT: pointer keeps a question's text and asker out of sam and Slack. */
   readonly ticketContent: TicketContent;
   readonly reminderIntervalDays: number;
   /** Signs invite links like every other invite (account.inviteHashSecret). */
