@@ -36,6 +36,7 @@ const {
   staff_audit_event,
   support_access_event,
   support_request,
+  support_ticket,
   support_ticket_message,
   usage_insight,
   workspace,
@@ -265,7 +266,7 @@ export function privacyStorage(db: Db) {
       }));
     },
 
-    /** Signatures they made, and documents naming them as the signer. */
+    /** Signatures they made, documents naming them as the signer, and their support tickets. */
     async documents(p: Person) {
       const signatures = await db
         .select()
@@ -303,17 +304,27 @@ export function privacyStorage(db: Db) {
         .orderBy(asc(account_document.createdAt));
       const tickets = await db
         .select({
+          number: support_ticket.number,
+          subject: support_ticket.subject,
+          status: support_ticket.status,
+          created_at: support_ticket.createdAt,
+        })
+        .from(support_ticket)
+        .where(or(eq(support_ticket.requesterUserId, p.id), eq(support_ticket.openedBy, p.id)))
+        .orderBy(asc(support_ticket.createdAt), asc(support_ticket.number));
+      // Only what they wrote: staff replies and internal notes on their tickets are not theirs.
+      const ticketMessages = await db
+        .select({
           id: support_ticket_message.id,
-          ticketId: support_ticket_message.ticketId,
-          authorUserId: support_ticket_message.authorUserId,
-          fromStaff: support_ticket_message.fromStaff,
+          ticket_number: support_ticket.number,
           body: support_ticket_message.body,
-          createdAt: support_ticket_message.createdAt,
+          created_at: support_ticket_message.createdAt,
         })
         .from(support_ticket_message)
+        .innerJoin(support_ticket, eq(support_ticket.id, support_ticket_message.ticketId))
         .where(eq(support_ticket_message.authorUserId, p.id))
-        .orderBy(asc(support_ticket_message.createdAt));
-      return { signatures, documents, tickets };
+        .orderBy(asc(support_ticket_message.createdAt), asc(support_ticket_message.id));
+      return { signatures, documents, tickets, ticketMessages };
     },
 
     async audit(p: Person) {
@@ -520,6 +531,15 @@ export function privacyStorage(db: Db) {
             ),
         ),
         projects_created: projects.length,
+        support_tickets: await n(
+          db.select({ n: c }).from(support_ticket).where(eq(support_ticket.requesterUserId, p.id)),
+        ),
+        support_ticket_messages: await n(
+          db
+            .select({ n: c })
+            .from(support_ticket_message)
+            .where(eq(support_ticket_message.authorUserId, p.id)),
+        ),
         participant_conversations: await n(
           db
             .select({ n: c })
@@ -564,6 +584,20 @@ export function privacyStorage(db: Db) {
           await tx.delete(agent_grant).where(inArray(agent_grant.id, gids));
         }
         await tx.delete(agent_memory).where(eq(agent_memory.directus_user_id, p.id));
+
+        // Their tickets go with every message on them (cascade); elsewhere only their words go.
+        await tx.delete(support_ticket).where(eq(support_ticket.requesterUserId, p.id));
+        await tx
+          .delete(support_ticket_message)
+          .where(eq(support_ticket_message.authorUserId, p.id));
+        await tx
+          .update(support_ticket)
+          .set({ openedBy: null })
+          .where(eq(support_ticket.openedBy, p.id));
+        await tx
+          .update(support_ticket)
+          .set({ assigneeUserId: null })
+          .where(eq(support_ticket.assigneeUserId, p.id));
 
         const ids = [p.id, ...(p.appId ? [p.appId] : [])];
         await tx

@@ -41,6 +41,8 @@ const DOC = n("d1", 1);
 const SIG = n("d2", 1);
 const AVATAR = n("d3", 1);
 const ANN = n("d4", 1);
+const T_ALICE = n("e1", 1);
+const T_BOB = n("e1", 2);
 
 const logger = createLogger(
   { service: "t", release: "r", env: "test", level: "error" },
@@ -176,6 +178,35 @@ run("data subject export and erasure against Postgres", () => {
     expect(documents.signatures[0].typedName).toBe("Alice Owner");
     expect(documents.signatures[0].signedPdfKey).toBeUndefined();
     expect(entries.get(`documents/${DOC}-signed.pdf`)).toBe("%PDF-signed");
+    expect(documents.support_tickets).toEqual([
+      {
+        number: 101,
+        subject: "Invites never arrive",
+        status: "waiting_on_customer",
+        created_at: "2026-09-05T10:00:00.000Z",
+      },
+      {
+        number: 102,
+        subject: "Exports are slow",
+        status: "waiting_on_dembrane",
+        created_at: "2026-09-06T10:00:00.000Z",
+      },
+    ]);
+    expect(documents.support_ticket_messages).toEqual([
+      {
+        id: n("e2", 1),
+        ticket_number: 101,
+        body: "The invite never arrives.",
+        created_at: "2026-09-05T10:00:00.000Z",
+      },
+      {
+        id: n("e2", 5),
+        ticket_number: 102,
+        body: "Same here.",
+        created_at: "2026-09-06T11:00:00.000Z",
+      },
+    ]);
+    expect(documents.account_ticket_messages).toBeUndefined();
     const chats = JSON.parse(entries.get("chats.json") as string);
     expect(chats.map((c: { messages: unknown[] }) => c.messages.length)).toEqual([1, 1]);
     expect(out.counts.signatures).toBe(1);
@@ -191,9 +222,16 @@ run("data subject export and erasure against Postgres", () => {
   test("erase: a dry run by default; refuses staff and the last admin of an organisation", async () => {
     const plan = (await (
       await call("/api/v2/admin/people/erase", { email: ALICE.email })
-    ).json()) as { status: string; keeps: { signatures: number }; sole_admin_orgs: unknown[] };
+    ).json()) as {
+      status: string;
+      removes: { support_tickets: number; support_ticket_messages: number };
+      keeps: { signatures: number };
+      sole_admin_orgs: unknown[];
+    };
     expect(plan.status).toBe("dry_run");
     expect(plan.keeps.signatures).toBe(1);
+    expect(plan.removes.support_tickets).toBe(1);
+    expect(plan.removes.support_ticket_messages).toBe(2);
     expect(plan.sole_admin_orgs).toEqual([]);
     expect(
       await db().select().from(schema.auth_user).where(eq(schema.auth_user.id, ALICE.id)),
@@ -248,6 +286,10 @@ run("data subject export and erasure against Postgres", () => {
       `select count(*) n from announcement_activity where user_id = '${ALICE.id}'`,
       `select count(*) n from directus_files where id = '${AVATAR}'`,
       `select count(*) n from org_invite where email = '${ALICE.email}'`,
+      `select count(*) n from support_ticket where requester_user_id = '${ALICE.id}'`,
+      `select count(*) n from support_ticket where '${ALICE.id}' in (opened_by, assignee_user_id)`,
+      `select count(*) n from support_ticket_message where author_user_id = '${ALICE.id}'`,
+      `select count(*) n from support_ticket_message where ticket_id = '${T_ALICE}'`,
     ];
     for (const q of gone) expect([q, await count(q)]).toEqual([q, 0]);
     const kept = [
@@ -258,6 +300,8 @@ run("data subject export and erasure against Postgres", () => {
       `select count(*) n from conversation where id = '${C_PART}'`,
       `select count(*) n from announcement where id = '${ANN}' and user_created is null`,
       `select count(*) n from staff_audit_event where target_id = '${ALICE.id}'`,
+      `select count(*) n from support_ticket where id = '${T_BOB}' and requester_user_id = '${BOB.id}'`,
+      `select count(*) n from support_ticket_message where ticket_id = '${T_BOB}' and author_user_id = '${BOB.id}'`,
     ];
     for (const q of kept) expect([q, (await count(q)) > 0]).toEqual([q, true]);
     expect(await files.exists(exportKey.key)).toBe(false);
@@ -508,4 +552,67 @@ async function seed(
     signedPdfKey: "signed/doc.pdf",
     signedPdfSha256: "ghi",
   });
+  // Alice raised one ticket and opened one for Bob, which she also holds.
+  await db.insert(s.support_ticket).values([
+    {
+      id: T_ALICE,
+      number: 101,
+      orgId: ORG_A,
+      subject: "Invites never arrive",
+      status: "waiting_on_customer",
+      openedBy: ALICE.id,
+      requesterUserId: ALICE.id,
+      createdAt: new Date("2026-09-05T10:00:00Z"),
+    },
+    {
+      id: T_BOB,
+      number: 102,
+      orgId: ORG_B,
+      subject: "Exports are slow",
+      openedBy: ALICE.id,
+      requesterUserId: BOB.id,
+      assigneeUserId: ALICE.id,
+      createdAt: new Date("2026-09-06T10:00:00Z"),
+    },
+  ]);
+  await db.insert(s.support_ticket_message).values([
+    {
+      id: n("e2", 1),
+      ticketId: T_ALICE,
+      authorUserId: ALICE.id,
+      body: "The invite never arrives.",
+      createdAt: new Date("2026-09-05T10:00:00Z"),
+    },
+    {
+      id: n("e2", 2),
+      ticketId: T_ALICE,
+      authorUserId: STAFF.id,
+      fromStaff: true,
+      body: "Resent it.",
+      createdAt: new Date("2026-09-05T11:00:00Z"),
+    },
+    {
+      id: n("e2", 3),
+      ticketId: T_ALICE,
+      authorUserId: STAFF.id,
+      fromStaff: true,
+      visibility: "internal_note",
+      body: "Alice is on the free tier.",
+      createdAt: new Date("2026-09-05T12:00:00Z"),
+    },
+    {
+      id: n("e2", 4),
+      ticketId: T_BOB,
+      authorUserId: BOB.id,
+      body: "Exports take an hour.",
+      createdAt: new Date("2026-09-06T10:00:00Z"),
+    },
+    {
+      id: n("e2", 5),
+      ticketId: T_BOB,
+      authorUserId: ALICE.id,
+      body: "Same here.",
+      createdAt: new Date("2026-09-06T11:00:00Z"),
+    },
+  ]);
 }

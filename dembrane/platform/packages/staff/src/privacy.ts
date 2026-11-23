@@ -44,7 +44,7 @@ manifest.json.
 - transcripts/: the transcript of each of those conversations, one file each.
 - chats.json: the chats you started, with every message.
 - documents.json and documents/: documents you signed or were asked to sign, your signatures
-  and the signed PDFs.
+  and the signed PDFs, and the support tickets you raised with the messages you wrote.
 - activity.json: the notifications sent to you and the record of actions on your account.
 - assistant.json: assistants you connected, what they remembered, and feedback and support
   requests you sent.
@@ -128,7 +128,8 @@ export async function exportPerson(d: PrivacyDeps, p: Person, exportId: string, 
   add("documents.json", {
     documents: docs.documents,
     signatures: docs.signatures.map((x) => omit(x, STORAGE_KEY_FIELDS)),
-    account_ticket_messages: docs.tickets,
+    support_tickets: docs.tickets,
+    support_ticket_messages: docs.ticketMessages,
   });
   for (const sig of docs.signatures) {
     const pdf = await d.files.get(sig.signedPdfKey);
@@ -197,6 +198,8 @@ export async function erasurePlan(store: PrivacyStorage, p: Person) {
       memberships: counts.memberships,
       private_chats: counts.private_chats,
       connected_assistants: counts.agent_grants,
+      support_tickets: counts.support_tickets,
+      support_ticket_messages: counts.support_ticket_messages,
     },
     keeps: {
       signatures: counts.signatures,
