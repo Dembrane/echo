@@ -48,6 +48,14 @@ test("requester reply reopens without touching first response", () =>
 const done: Clock = { status: "resolved", firstResponseAt: T1, resolvedAt: T4 };
 test("staff reply on a resolved ticket keeps it resolved", () =>
   expect(next(done, { type: "staff_replied" }, T5, true)).toEqual(done));
+test("staff reply on a resolved ticket stamps a missing first response once the requester has written", () => {
+  const unanswered: Clock = { status: "resolved", firstResponseAt: null, resolvedAt: T4 };
+  expect(next(unanswered, { type: "staff_replied" }, T5, true)).toEqual({
+    ...unanswered,
+    firstResponseAt: T5,
+  });
+  expect(next(unanswered, { type: "staff_replied" }, T5, false)).toEqual(unanswered);
+});
 test("resolving a resolved ticket keeps its resolve time", () =>
   expect(next(done, { type: "resolved" }, T5, true)).toEqual(done));
 test("internal note changes nothing", () =>

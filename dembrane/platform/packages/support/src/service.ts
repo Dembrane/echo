@@ -1,5 +1,6 @@
 import { NotFoundError, newId } from "@dembrane/core";
 import type {
+  Clock,
   MessageVisibility,
   Ticket,
   TicketEvent,
@@ -29,6 +30,8 @@ const found = (t: Ticket | null): Ticket => {
 };
 const requesterHasWritten = (ms: readonly TicketMessage[]) =>
   ms.some((m) => !m.fromStaff && m.visibility === "public");
+const sameClock = (a: Clock, b: Clock) =>
+  a.status === b.status && a.firstResponseAt === b.firstResponseAt && a.resolvedAt === b.resolvedAt;
 
 export function openTicket(
   c: Conn,
@@ -75,7 +78,7 @@ export function openTicket(
   });
 }
 
-export function postMessage(
+export async function postMessage(
   c: Conn,
   i: {
     ticketId: string;
@@ -87,6 +90,8 @@ export function postMessage(
     now: string;
   },
 ): Promise<Ticket> {
+  if (i.visibility === "internal_note" && !i.fromStaff)
+    throw new Error("Only staff write internal notes");
   return c.transaction(async (tx) => {
     const t = found(await lockTicket(tx, i.ticketId));
     const m: TicketMessage = {
@@ -115,7 +120,7 @@ export function resolveTicket(c: Conn, i: { ticketId: string; now: string }): Pr
   return c.transaction(async (tx) => {
     const t = found(await lockTicket(tx, i.ticketId));
     const resolved = next(t, { type: "resolved" }, i.now, requesterHasWritten(t.messages));
-    await writeClock(tx, t.id, resolved, i.now);
+    if (!sameClock(resolved, t)) await writeClock(tx, t.id, resolved, i.now);
     return found(await ticketById(tx, t.id));
   });
 }

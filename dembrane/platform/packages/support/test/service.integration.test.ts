@@ -61,6 +61,9 @@ run("support service", () => {
     await sql`insert into org (id, name) values (${id}, 'Org')`;
     return id;
   };
+  const lockWaiters = () =>
+    sql`select l.pid from pg_locks l join pg_stat_activity a using (pid)
+      where not l.granted and a.datname = current_database()`;
   const customerOpens = (orgId: string, subject: string, now: string, who = CUSTOMER) =>
     openTicket(db, {
       orgId,
@@ -119,6 +122,27 @@ run("support service", () => {
       [false, "And the next one?"],
     ]);
     expect(await getTicketUnchecked(db, opened.id)).toEqual(resolved);
+  });
+
+  test("resolving a resolved ticket changes nothing, its update time included", async () => {
+    const opened = await customerOpens(await newOrg(), "Twice", at(0));
+    const resolved = await resolveTicket(db, { ticketId: opened.id, now: at(1) });
+    expect(await resolveTicket(db, { ticketId: opened.id, now: at(2) })).toEqual(resolved);
+  });
+
+  test("only staff write internal notes", async () => {
+    const opened = await customerOpens(await newOrg(), "Note", at(0));
+    await expect(
+      postMessage(db, {
+        ticketId: opened.id,
+        authorUserId: CUSTOMER,
+        fromStaff: false,
+        body: "Hidden",
+        visibility: "internal_note",
+        now: at(1),
+      }),
+    ).rejects.toThrow();
+    expect(await getTicketUnchecked(db, opened.id)).toEqual(opened);
   });
 
   test("staff-opened ticket gets its first response only after the customer writes", async () => {
@@ -251,7 +275,7 @@ run("support service", () => {
       body: "Also this",
       now: at(2),
     });
-    await Bun.sleep(200);
+    while (!(await lockWaiters()).length) await Bun.sleep(10);
     commit();
     await resolving;
     expect(await replying).toMatchObject({ status: "resolved", resolvedAt: at(1) });
