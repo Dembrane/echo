@@ -1,4 +1,4 @@
-import type { Ticket } from "@dembrane/support";
+import { type Ticket, type ViewerFacts, visibleMessages } from "@dembrane/support";
 import type { Delivery } from "./billing-rules";
 import type { Company } from "./deps";
 import type { Language, OfferContent } from "./offer";
@@ -270,7 +270,7 @@ export function taskView(t: TaskRow, docs: readonly DocumentRow[] = []) {
   };
 }
 
-export function ticketView(t: Ticket) {
+export function ticketView(t: Ticket, v: ViewerFacts) {
   return {
     id: t.id,
     subject: t.subject,
@@ -278,14 +278,12 @@ export function ticketView(t: Ticket) {
     created_at: t.createdAt,
     updated_at: t.updatedAt,
     resolved_at: t.resolvedAt,
-    messages: t.messages
-      .filter((m) => m.visibility === "public")
-      .map((m) => ({
-        id: m.id,
-        body: m.body,
-        from: m.fromStaff ? "dembrane" : "customer",
-        created_at: m.createdAt,
-      })),
+    messages: visibleMessages(v, t.messages).map((m) => ({
+      id: m.id,
+      body: m.body,
+      from: m.fromStaff ? "dembrane" : "customer",
+      created_at: m.createdAt,
+    })),
   };
 }
 

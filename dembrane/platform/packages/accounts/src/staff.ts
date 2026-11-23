@@ -227,7 +227,7 @@ export async function accountCard(d: AccountsDeps, who: Signed, orgId: string) {
         })
       : [],
     tasks: tasks.map((t) => taskView(t, docs)),
-    tickets: tickets.map(ticketView),
+    tickets: tickets.map((t) => ticketView(t, asCard(who))),
     timeline: events.map((e) => eventView(e, staffNames)),
     dembrane_signer: await defaultSigner(d),
   };
@@ -1538,6 +1538,8 @@ const asStaff = (who: Signed): ViewerFacts => ({
   accountRole: false,
   workspaceAdmin: false,
 });
+// The card's contract has no visibility field yet, so it shows only what the customer sees.
+const asCard = (who: Signed): ViewerFacts => ({ ...asStaff(who), staff: false });
 
 export async function staffOpenTicket(
   d: AccountsDeps,
@@ -1568,6 +1570,7 @@ export async function staffOpenTicket(
       });
       return opened;
     }),
+    asCard(who),
   );
 }
 
@@ -1598,6 +1601,7 @@ export async function staffReply(
       });
       return replied;
     }),
+    asCard(who),
   );
 }
 
@@ -1615,5 +1619,6 @@ export async function closeTicket(d: AccountsDeps, who: Signed, orgId: string, t
       });
       return resolved;
     }),
+    asCard(who),
   );
 }

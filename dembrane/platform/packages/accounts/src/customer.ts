@@ -111,7 +111,7 @@ export async function accountPage(d: AccountsDeps, who: Signed, orgId: string) {
         ),
       ),
     billing: billingView(billing),
-    tickets: tickets.map(ticketView),
+    tickets: tickets.map((t) => ticketView(t, asCustomer(who))),
     needs_form_reference: pricing?.reference ?? null,
   };
 }
@@ -894,6 +894,7 @@ export async function openTicket(
   const me = await store.identity(d.db, who.directusUserId);
   return ticketView(
     await d.db.transaction((tx) => insertQuestion(d, tx, org, who, me?.email ?? null, input)),
+    asCustomer(who),
   );
 }
 
@@ -971,6 +972,7 @@ export async function customerReply(
       });
       return replied;
     }),
+    asCustomer(who),
   );
 }
 
