@@ -231,7 +231,7 @@ run("data subject export and erasure against Postgres", () => {
     expect(plan.status).toBe("dry_run");
     expect(plan.keeps.signatures).toBe(1);
     expect(plan.removes.support_tickets).toBe(1);
-    expect(plan.removes.support_ticket_messages).toBe(3);
+    expect(plan.removes.support_ticket_messages).toBe(5);
     expect(plan.sole_admin_orgs).toEqual([]);
     expect(
       await db().select().from(schema.auth_user).where(eq(schema.auth_user.id, ALICE.id)),

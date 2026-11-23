@@ -44,7 +44,8 @@ manifest.json.
 - transcripts/: the transcript of each of those conversations, one file each.
 - chats.json: the chats you started, with every message.
 - documents.json and documents/: documents you signed or were asked to sign, your signatures
-  and the signed PDFs, and the support tickets you raised with the messages you wrote.
+  and the signed PDFs, and the support tickets you raised or opened with the messages you
+  wrote.
 - activity.json: the notifications sent to you and the record of actions on your account.
 - assistant.json: assistants you connected, what they remembered, and feedback and support
   requests you sent.

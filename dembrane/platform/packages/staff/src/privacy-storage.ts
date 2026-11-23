@@ -546,11 +546,23 @@ export function privacyStorage(db: Db) {
         support_tickets: await n(
           db.select({ n: c }).from(support_ticket).where(eq(support_ticket.requesterUserId, p.id)),
         ),
+        // Their own messages plus every message on the tickets they requested, which go too.
         support_ticket_messages: await n(
           db
             .select({ n: c })
             .from(support_ticket_message)
-            .where(eq(support_ticket_message.authorUserId, p.id)),
+            .where(
+              or(
+                eq(support_ticket_message.authorUserId, p.id),
+                inArray(
+                  support_ticket_message.ticketId,
+                  db
+                    .select({ id: support_ticket.id })
+                    .from(support_ticket)
+                    .where(eq(support_ticket.requesterUserId, p.id)),
+                ),
+              ),
+            ),
         ),
         participant_conversations: await n(
           db
