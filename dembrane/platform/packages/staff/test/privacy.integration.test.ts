@@ -231,7 +231,7 @@ run("data subject export and erasure against Postgres", () => {
     expect(plan.status).toBe("dry_run");
     expect(plan.keeps.signatures).toBe(1);
     expect(plan.removes.support_tickets).toBe(1);
-    expect(plan.removes.support_ticket_messages).toBe(2);
+    expect(plan.removes.support_ticket_messages).toBe(3);
     expect(plan.sole_admin_orgs).toEqual([]);
     expect(
       await db().select().from(schema.auth_user).where(eq(schema.auth_user.id, ALICE.id)),
@@ -289,6 +289,7 @@ run("data subject export and erasure against Postgres", () => {
       `select count(*) n from support_ticket where requester_user_id = '${ALICE.id}'`,
       `select count(*) n from support_ticket where '${ALICE.id}' in (opened_by, assignee_user_id)`,
       `select count(*) n from support_ticket_message where author_user_id = '${ALICE.id}'`,
+      `select count(*) n from support_ticket_message where id = '${n("e2", 6)}'`,
       `select count(*) n from support_ticket_message where ticket_id = '${T_ALICE}'`,
     ];
     for (const q of gone) expect([q, await count(q)]).toEqual([q, 0]);
@@ -613,6 +614,16 @@ async function seed(
       authorUserId: ALICE.id,
       body: "Same here.",
       createdAt: new Date("2026-09-06T11:00:00Z"),
+    },
+    // A note from when Alice was staff: erased with her, never exported.
+    {
+      id: n("e2", 6),
+      ticketId: T_BOB,
+      authorUserId: ALICE.id,
+      fromStaff: true,
+      visibility: "internal_note",
+      body: "Bob is on the old plan.",
+      createdAt: new Date("2026-09-06T12:00:00Z"),
     },
   ]);
 }

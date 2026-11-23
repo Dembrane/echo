@@ -312,7 +312,7 @@ export function privacyStorage(db: Db) {
         .from(support_ticket)
         .where(or(eq(support_ticket.requesterUserId, p.id), eq(support_ticket.openedBy, p.id)))
         .orderBy(asc(support_ticket.createdAt), asc(support_ticket.number));
-      // Only what they wrote: staff replies and internal notes on their tickets are not theirs.
+      // Their public words only: internal notes are staff notes about customers.
       const ticketMessages = await db
         .select({
           id: support_ticket_message.id,
@@ -322,7 +322,12 @@ export function privacyStorage(db: Db) {
         })
         .from(support_ticket_message)
         .innerJoin(support_ticket, eq(support_ticket.id, support_ticket_message.ticketId))
-        .where(eq(support_ticket_message.authorUserId, p.id))
+        .where(
+          and(
+            eq(support_ticket_message.authorUserId, p.id),
+            eq(support_ticket_message.visibility, "public"),
+          ),
+        )
         .orderBy(asc(support_ticket_message.createdAt), asc(support_ticket_message.id));
       return { signatures, documents, tickets, ticketMessages };
     },
