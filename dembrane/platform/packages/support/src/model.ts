@@ -23,11 +23,41 @@ export type TicketScope = (typeof TICKET_SCOPES)[number];
 export type TicketStatus = (typeof TICKET_STATUSES)[number];
 export type TicketSource = (typeof TICKET_SOURCES)[number];
 export type TicketCategory = (typeof TICKET_CATEGORIES)[number];
+export const MESSAGE_VISIBILITIES = ["public", "internal_note"] as const;
+export type MessageVisibility = (typeof MESSAGE_VISIBILITIES)[number];
 
 export type Clock = {
   status: TicketStatus;
   firstResponseAt: string | null;
   resolvedAt: string | null;
+};
+
+export type TicketMessage = {
+  id: string;
+  body: string;
+  fromStaff: boolean;
+  visibility: MessageVisibility;
+  authorUserId: string | null;
+  createdAt: string;
+};
+
+export type Ticket = Clock & {
+  id: string;
+  number: number;
+  kind: TicketKind;
+  scope: TicketScope;
+  private: boolean;
+  orgId: string | null;
+  workspaceId: string | null;
+  subject: string;
+  requesterUserId: string | null;
+  openedBy: string | null;
+  assigneeUserId: string | null;
+  source: TicketSource;
+  category: TicketCategory | null;
+  createdAt: string;
+  updatedAt: string;
+  messages: TicketMessage[];
 };
 
 export type TicketEvent =

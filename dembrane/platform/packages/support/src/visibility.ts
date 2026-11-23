@@ -1,4 +1,4 @@
-import type { TicketKind, TicketScope, ViewerFacts } from "./model";
+import type { MessageVisibility, TicketKind, TicketScope, ViewerFacts } from "./model";
 
 type Seen = {
   kind: TicketKind;
@@ -17,7 +17,7 @@ export function canSee(v: ViewerFacts, t: Seen): boolean {
   return false;
 }
 
-export function visibleMessages<M extends { visibility: "public" | "internal_note" }>(
+export function visibleMessages<M extends { visibility: MessageVisibility }>(
   v: ViewerFacts,
   ms: readonly M[],
 ): M[] {

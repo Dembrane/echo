@@ -18,6 +18,7 @@ const T_CUSTOMER = id("71", 1);
 const T_STAFF = id("71", 2);
 const T_LATE = id("71", 3);
 const T_COMPAT = id("71", 4);
+const T_DEFAULTS = id("71", 5);
 const M = (k: number) => id("e1", k);
 const at = (h: number) => new Date(Date.UTC(2026, 10, 1, 9 + h));
 
@@ -128,6 +129,15 @@ run("0058 expand support_ticket", () => {
     const [msg] =
       await sql`select visibility, attachments from support_ticket_message where id = ${M(10)}`;
     expect(msg).toMatchObject({ visibility: "public", attachments: [] });
+  });
+
+  test("compat view takes the old release's default-keyword insert", async () => {
+    const [row] =
+      await sql`insert into account_ticket (id, org_id, subject, status, opened_by, closed_at, created_at, updated_at)
+      values (${T_DEFAULTS}, ${ORG}, 'Q', default, ${U}, default, default, default) returning *`;
+    expect(row).toMatchObject({ id: T_DEFAULTS, status: "waiting_on_dembrane", closed_at: null });
+    expect(row?.created_at).toBeInstanceOf(Date);
+    expect(row?.updated_at).toBeInstanceOf(Date);
   });
 
   test("checks hold", async () => {

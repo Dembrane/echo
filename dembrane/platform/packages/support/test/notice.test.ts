@@ -17,9 +17,7 @@ test("pointer notice carries no customer text", () => {
     email: "a@acme.eu",
     link: "https://d/x",
   });
-  expect(s).not.toContain("Jan");
-  expect(s).not.toContain("a@acme.eu");
-  expect(s).toContain("#1042");
+  expect(s).toBe(":speech_balloon: New question from Acme: ticket #1042 https://d/x");
 });
 test("full notice keeps subject and message", () =>
   expect(

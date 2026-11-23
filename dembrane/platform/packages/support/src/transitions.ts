@@ -9,28 +9,30 @@ export function normalizeStatus(stored: string): TicketStatus {
 }
 
 type Ctx = { now: string; requesterHasWritten: boolean };
-type Handler = (c: Clock, ctx: Ctx, ev: TicketEvent) => Clock;
+type Events = { [E in TicketEvent as E["type"]]: E };
+type Handlers = { [K in keyof Events]: (c: Clock, x: Ctx, ev: Events[K]) => Clock };
 
 const fresh: Clock = { status: "waiting_on_dembrane", firstResponseAt: null, resolvedAt: null };
 
-const table: Record<TicketEvent["type"], Handler> = {
+const table: Handlers = {
   opened: (_c, _x, ev) =>
-    ev.type === "opened" && ev.by === "staff"
-      ? { ...fresh, status: "waiting_on_customer" }
-      : { ...fresh },
-  staff_replied: (c, x) => ({
-    status: "waiting_on_customer",
-    firstResponseAt: c.firstResponseAt ?? (x.requesterHasWritten ? x.now : null),
-    resolvedAt: null,
-  }),
+    ev.by === "staff" ? { ...fresh, status: "waiting_on_customer" } : { ...fresh },
+  staff_replied: (c, x) =>
+    c.status === "resolved"
+      ? c
+      : {
+          status: "waiting_on_customer",
+          firstResponseAt: c.firstResponseAt ?? (x.requesterHasWritten ? x.now : null),
+          resolvedAt: null,
+        },
   requester_replied: (c) => ({ ...c, status: "waiting_on_dembrane", resolvedAt: null }),
   resolved: (c, x) => ({ ...c, status: "resolved", resolvedAt: x.now }),
   internal_note: (c) => c,
 };
 
-export function next(
+export function next<K extends keyof Events>(
   clock: Clock | null,
-  ev: TicketEvent,
+  ev: Events[K] & { type: K },
   now: string,
   requesterHasWritten: boolean,
 ): Clock {

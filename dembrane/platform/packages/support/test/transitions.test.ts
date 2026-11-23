@@ -2,12 +2,12 @@ import { expect, test } from "bun:test";
 import type { Clock } from "../src/model";
 import { next, normalizeStatus } from "../src/transitions";
 
-const T0 = "2026-01-00T00:00:00Z";
-const T1 = "2026-01-01T00:00:00Z";
-const T2 = "2026-01-02T00:00:00Z";
-const T3 = "2026-01-03T00:00:00Z";
-const T4 = "2026-01-04T00:00:00Z";
-const T5 = "2026-01-05T00:00:00Z";
+const T0 = "2026-01-01T00:00:00Z";
+const T1 = "2026-01-02T00:00:00Z";
+const T2 = "2026-01-03T00:00:00Z";
+const T3 = "2026-01-04T00:00:00Z";
+const T4 = "2026-01-05T00:00:00Z";
+const T5 = "2026-01-06T00:00:00Z";
 const open: Clock = { status: "waiting_on_dembrane", firstResponseAt: null, resolvedAt: null };
 
 test("requester opens: waits on dembrane, no stamps", () =>
@@ -45,6 +45,10 @@ test("requester reply reopens without touching first response", () =>
     firstResponseAt: T1,
     resolvedAt: null,
   }));
+test("staff reply on a resolved ticket keeps it resolved", () => {
+  const done: Clock = { status: "resolved", firstResponseAt: T1, resolvedAt: T4 };
+  expect(next(done, { type: "staff_replied" }, T5, true)).toEqual(done);
+});
 test("internal note changes nothing", () =>
   expect(next(open, { type: "internal_note" }, T5, true)).toEqual(open));
 test("legacy closed normalizes to resolved", () =>

@@ -1,5 +1,4 @@
--- The previous release keeps reading and writing account_ticket and account_ticket_message
--- through the views below (simple views, so Postgres makes them updatable).
+-- The previous release keeps using account_ticket and account_ticket_message through the updatable views below.
 DO $$ BEGIN
 	IF EXISTS (SELECT 1 FROM pg_class WHERE relname = 'account_ticket' AND relnamespace = 'public'::regnamespace AND relkind = 'r') THEN
 		ALTER TABLE "account_ticket" RENAME TO "support_ticket";
