@@ -1,0 +1,15 @@
+{
+  "name": "@dembrane/support",
+  "description": "Support tickets: lifecycle rules, visibility and notices.",
+  "private": true,
+  "type": "module",
+  "dembrane": {
+    "layer": "namespace"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "bun test"
+  }
+}

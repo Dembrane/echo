@@ -774,6 +774,9 @@
     "packages/storage": {
       "name": "@dembrane/storage",
     },
+    "packages/support": {
+      "name": "@dembrane/support",
+    },
     "packages/tenancy": {
       "name": "@dembrane/tenancy",
       "dependencies": {
@@ -1012,6 +1015,8 @@
     "@dembrane/stats": ["@dembrane/stats@workspace:packages/stats"],
 
     "@dembrane/storage": ["@dembrane/storage@workspace:packages/storage"],
+
+    "@dembrane/support": ["@dembrane/support@workspace:packages/support"],
 
     "@dembrane/tenancy": ["@dembrane/tenancy@workspace:packages/tenancy"],
 

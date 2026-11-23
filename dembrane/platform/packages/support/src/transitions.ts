@@ -1,0 +1,38 @@
+import type { Clock, TicketEvent, TicketStatus } from "./model";
+import { TICKET_STATUSES } from "./model";
+
+export function normalizeStatus(stored: string): TicketStatus {
+  if (stored === "closed") return "resolved";
+  const known = TICKET_STATUSES.find((s) => s === stored);
+  if (!known) throw new Error(`Unknown ticket status: ${stored}`);
+  return known;
+}
+
+type Ctx = { now: string; requesterHasWritten: boolean };
+type Handler = (c: Clock, ctx: Ctx, ev: TicketEvent) => Clock;
+
+const fresh: Clock = { status: "waiting_on_dembrane", firstResponseAt: null, resolvedAt: null };
+
+const table: Record<TicketEvent["type"], Handler> = {
+  opened: (_c, _x, ev) =>
+    ev.type === "opened" && ev.by === "staff"
+      ? { ...fresh, status: "waiting_on_customer" }
+      : { ...fresh },
+  staff_replied: (c, x) => ({
+    status: "waiting_on_customer",
+    firstResponseAt: c.firstResponseAt ?? (x.requesterHasWritten ? x.now : null),
+    resolvedAt: null,
+  }),
+  requester_replied: (c) => ({ ...c, status: "waiting_on_dembrane", resolvedAt: null }),
+  resolved: (c, x) => ({ ...c, status: "resolved", resolvedAt: x.now }),
+  internal_note: (c) => c,
+};
+
+export function next(
+  clock: Clock | null,
+  ev: TicketEvent,
+  now: string,
+  requesterHasWritten: boolean,
+): Clock {
+  return table[ev.type](clock ?? fresh, { now, requesterHasWritten }, ev);
+}
