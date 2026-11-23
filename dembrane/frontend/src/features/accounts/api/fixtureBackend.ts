@@ -91,7 +91,7 @@ const ROOM_MEMBER_ROUTES = new Set<RouteName>([
 	"answerRoomLabels",
 ]);
 
-const KEY = "echo.accounts.fixtures.v2";
+const KEY = "echo.accounts.fixtures.v3";
 const DEMO = fx.accountPage.organisation.id;
 const now = () => new Date().toISOString();
 const uuid = () => crypto.randomUUID();
