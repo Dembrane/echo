@@ -158,6 +158,17 @@ run("support service", () => {
     expect(replied).toMatchObject({ status: "resolved", resolvedAt: at(5) });
   });
 
+  test("an org with a legacy open row still lists", async () => {
+    const orgId = await newOrg();
+    await customerOpens(orgId, "New", at(0));
+    await sql`insert into support_ticket (id, org_id, subject, status, created_at, updated_at)
+      values (${newId()}, ${orgId}, 'Old', 'open', ${at(1)}, ${at(1)})`;
+    expect((await orgTickets(db, orgId, staff)).map((t) => [t.subject, t.status])).toEqual([
+      ["Old", "waiting_on_dembrane"],
+      ["New", "waiting_on_dembrane"],
+    ]);
+  });
+
   test("orgTickets hides internal tickets and other people's private tickets from account roles", async () => {
     const orgId = await newOrg();
     await customerOpens(orgId, "Shared", at(0));

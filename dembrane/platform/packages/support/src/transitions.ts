@@ -1,9 +1,13 @@
 import type { Clock, TicketEvent, TicketStatus } from "./model";
 import { TICKET_STATUSES } from "./model";
 
+const LEGACY = new Map<string, TicketStatus>([
+  ["open", "waiting_on_dembrane"],
+  ["closed", "resolved"],
+]);
+
 export function normalizeStatus(stored: string): TicketStatus {
-  if (stored === "closed") return "resolved";
-  const known = TICKET_STATUSES.find((s) => s === stored);
+  const known = TICKET_STATUSES.find((s) => s === stored) ?? LEGACY.get(stored);
   if (!known) throw new Error(`Unknown ticket status: ${stored}`);
   return known;
 }
@@ -26,7 +30,8 @@ const table: Handlers = {
           resolvedAt: null,
         },
   requester_replied: (c) => ({ ...c, status: "waiting_on_dembrane", resolvedAt: null }),
-  resolved: (c, x) => ({ ...c, status: "resolved", resolvedAt: x.now }),
+  resolved: (c, x) =>
+    c.status === "resolved" ? c : { ...c, status: "resolved", resolvedAt: x.now },
   internal_note: (c) => c,
 };
 

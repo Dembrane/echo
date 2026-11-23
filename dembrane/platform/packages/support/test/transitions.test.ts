@@ -45,12 +45,15 @@ test("requester reply reopens without touching first response", () =>
     firstResponseAt: T1,
     resolvedAt: null,
   }));
-test("staff reply on a resolved ticket keeps it resolved", () => {
-  const done: Clock = { status: "resolved", firstResponseAt: T1, resolvedAt: T4 };
-  expect(next(done, { type: "staff_replied" }, T5, true)).toEqual(done);
-});
+const done: Clock = { status: "resolved", firstResponseAt: T1, resolvedAt: T4 };
+test("staff reply on a resolved ticket keeps it resolved", () =>
+  expect(next(done, { type: "staff_replied" }, T5, true)).toEqual(done));
+test("resolving a resolved ticket keeps its resolve time", () =>
+  expect(next(done, { type: "resolved" }, T5, true)).toEqual(done));
 test("internal note changes nothing", () =>
   expect(next(open, { type: "internal_note" }, T5, true)).toEqual(open));
 test("legacy closed normalizes to resolved", () =>
   expect(normalizeStatus("closed")).toBe("resolved"));
+test("legacy open normalizes to waiting on dembrane", () =>
+  expect(normalizeStatus("open")).toBe("waiting_on_dembrane"));
 test("unknown status throws", () => expect(() => normalizeStatus("weird")).toThrow());
