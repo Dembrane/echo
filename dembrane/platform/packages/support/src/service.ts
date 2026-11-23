@@ -36,6 +36,8 @@ const sameClock = (a: Clock, b: Clock) =>
 export function openTicket(
   c: Conn,
   i: {
+    /** A caller-chosen id, so a seed or an import can find its ticket again. */
+    id?: string;
     orgId: string | null;
     workspaceId?: string | null;
     scope: TicketScope;
@@ -58,7 +60,7 @@ export function openTicket(
       authorUserId: i.openedBy,
       createdAt: i.now,
     };
-    const id = newId();
+    const id = i.id ?? newId();
     await insertTicket(tx, {
       id,
       kind: i.kind,

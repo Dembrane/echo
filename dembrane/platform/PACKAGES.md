@@ -25,7 +25,7 @@ Most namespaces use core, observability, db, http, access, queue, legacy-shape, 
 - **account** (in 4, out 16): The signed-in user's own account: profile, onboarding, settings, invites, transactional email. Used by accounts, reports, api, worker. Uses tenancy, notifications, samples, billing, auth and 4 more.
 - **popcorn** (in 4, out 14): Popcorn: one live deck per project, refreshed on a tick, with demos and translations. Used by accounts, present, api, worker. Uses analysis, analytics, realtime, config, llm.
 - **tenancy** (in 3, out 14): Orgs and workspaces: members, settings, access requests, support access, project shares. Used by account, api, worker. Uses samples, billing, projects, mail, i18n and 1 more.
-- **accounts** (in 3, out 16): Customer accounts as sales runs them: offers, contracts, signing, demos, check-ins. Used by api, migrate, worker. Uses account, popcorn, webhooks, analytics, mail and 4 more.
+- **accounts** (in 3, out 17): Customer accounts as sales runs them: offers, contracts, signing, demos, check-ins. Used by api, migrate, worker. Uses support, account, popcorn, webhooks, analytics and 5 more.
 - **map** (in 3, out 12): Argument maps: saved maps, the graph, generation, titles and fact-checks. Used by present, api, worker. Uses analysis, realtime, llm.
 - **chats** (in 2, out 10): Chat with a project's conversations (the v1 chats and the chat BFF). Used by agentic, api. Uses analytics, llm.
 - **agentic** (in 2, out 16): The assistant: agent runs, their event streams, memory, and its own canvas tools. Used by api, worker. Uses chats, conversations, notifications, projects, analytics and 3 more.
@@ -35,11 +35,11 @@ Most namespaces use core, observability, db, http, access, queue, legacy-shape, 
 - **pricing** (in 2, out 8): The pricing configurator and the bookings it forwards. Used by api, worker. Uses storage.
 - **reports** (in 2, out 13): Report generation and the report timeline. Used by api, worker. Uses account, notifications, projects, webhooks, llm.
 - **verify** (in 2, out 13): Verification topics and artifacts participants see in the portal. Used by api, migrate. Uses conversations, projects, prompts, i18n, llm.
+- **support** (in 1, out 2): Support tickets: lifecycle rules, visibility and notices. Used by accounts. Uses only the common ones.
 - **agent-access** (in 1, out 11): Outside AI agents reaching dembrane: the MCP server, OAuth, and the tools it exposes. Used by api. Uses conversations, webhooks, analytics, realtime.
 - **staff** (in 1, out 13): The staff console: support tools, billing rollups, privacy exports and erasure. Used by api. Uses billing, metering, mail, i18n, storage.
 - **stats** (in 1, out 4): Public usage numbers the website shows. Used by api. Uses only the common ones.
 - **training** (in 1, out 8): Training as its own product: catalog, rosters, licences, staff provisioning. Used by api. Uses billing, mail.
-- **support** (in 0, out 2): Support tickets: lifecycle rules, visibility and notices. Used by nothing yet. Uses only the common ones.
 
 **Capabilities**
 
@@ -73,6 +73,7 @@ Most namespaces use core, observability, db, http, access, queue, legacy-shape, 
 - account uses tenancy: Onboarding creates an org under tenancy's per-user org-create lock.
 - accounts uses account: Sends its emails through account's email job and templates.
 - accounts uses popcorn: A prospect's demo is a seeded popcorn deck.
+- accounts uses support: Questions are support tickets; the support package owns them.
 - accounts uses webhooks: Delivers account events with the webhook sender and its private-address guard.
 - agent-access uses conversations: Agent tools read conversations through the conversation BFF's reads.
 - agent-access uses webhooks: Queues tool requests for sam's inbox with the inbox sender.

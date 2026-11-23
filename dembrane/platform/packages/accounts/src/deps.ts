@@ -4,6 +4,7 @@ import type { Db } from "@dembrane/db";
 import type { Logger } from "@dembrane/observability";
 import type { RateLimiter } from "@dembrane/ratelimit";
 import type { ObjectStorage } from "@dembrane/storage";
+import type { TicketContent } from "@dembrane/support";
 import type { AccountsJobs } from "./sink";
 
 /** A Drizzle transaction handle; storage functions accept it or the pool. */
@@ -51,6 +52,8 @@ export interface AccountsSettings {
    * customer. Off, they are not made, so nothing sam would refuse is queued.
    */
   readonly offerMessages: boolean;
+  /** SUPPORT_FORWARD_CONTENT: pointer keeps a question's text and asker out of sam and Slack. */
+  readonly ticketContent: TicketContent;
   readonly reminderIntervalDays: number;
   /** Signs invite links like every other invite (account.inviteHashSecret). */
   readonly inviteSecret: string;

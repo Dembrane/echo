@@ -166,6 +166,7 @@ export function buildApp(deps: Deps) {
       // The config check sets SAM_INBOX_* together, so the URL stands for all three.
       samInbox: inboxAll,
       offerMessages: deps.config.accounts.offerMessages,
+      ticketContent: deps.config.support.forwardContent,
       reminderIntervalDays: deps.config.accounts.reminderIntervalDays,
       inviteSecret: deps.config.account.inviteHashSecret,
       demo: {

@@ -371,6 +371,7 @@ export function registrations(deps: {
             slackEnabled: Boolean(config.accounts.slackWebhookUrl),
             samInbox: inboxAll,
             offerMessages: config.accounts.offerMessages,
+            ticketContent: config.support.forwardContent,
             reminderIntervalDays: config.accounts.reminderIntervalDays,
             // Demo builds send no invite links; publishing (in the API) does.
             inviteSecret: "",

@@ -1,3 +1,4 @@
+import type { Ticket } from "@dembrane/support";
 import type { Delivery } from "./billing-rules";
 import type { Company } from "./deps";
 import type { Language, OfferContent } from "./offer";
@@ -7,10 +8,8 @@ import type {
   EventRow,
   FieldRow,
   LegalRow,
-  MessageRow,
   SignatureRow,
   TaskRow,
-  TicketRow,
 } from "./storage";
 import { isTaskCode, type TaskCode } from "./task-text";
 
@@ -271,21 +270,22 @@ export function taskView(t: TaskRow, docs: readonly DocumentRow[] = []) {
   };
 }
 
-export function ticketView(t: TicketRow, messages: readonly MessageRow[]) {
+/** Public messages only: internal notes never reach this view, whoever reads it. */
+export function ticketView(t: Ticket) {
   return {
     id: t.id,
     subject: t.subject,
     status: t.status,
-    created_at: iso(t.createdAt),
-    updated_at: iso(t.updatedAt),
-    closed_at: iso(t.resolvedAt),
-    messages: messages
-      .filter((m) => m.ticketId === t.id)
+    created_at: t.createdAt,
+    updated_at: t.updatedAt,
+    resolved_at: t.resolvedAt,
+    messages: t.messages
+      .filter((m) => m.visibility === "public")
       .map((m) => ({
         id: m.id,
         body: m.body,
         from: m.fromStaff ? "dembrane" : "customer",
-        created_at: iso(m.createdAt),
+        created_at: m.createdAt,
       })),
   };
 }

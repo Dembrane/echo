@@ -9,6 +9,17 @@ import {
 import type { Signed } from "@dembrane/http";
 import { localeOfEmail, resolveLocale, translator } from "@dembrane/i18n";
 import {
+  canSee,
+  getTicketUnchecked,
+  openTicket as openSupportTicket,
+  orgTickets,
+  postMessage,
+  type Ticket,
+  ticketSlackLine,
+  ticketWebhookTicket,
+  type ViewerFacts,
+} from "@dembrane/support";
+import {
   ACCOUNT_ROLES,
   assertMayNameSigner,
   bringsInNewPeople,
@@ -21,10 +32,10 @@ import {
 } from "./access";
 import { checkBilling, countryCodeOf, countryName, type Delivery } from "./billing-rules";
 import { customerEmailFor } from "./customer-email";
-import type { AccountsDeps, Tx } from "./deps";
-import { billingPayload, emit, orgPayload, taskPayload, ticketPayload } from "./events";
+import { type AccountsDeps, isUuid, type Tx } from "./deps";
+import { billingPayload, emit, orgPayload, taskPayload } from "./events";
 import { signerInviteUrl } from "./invite";
-import { customerSignUrl, requestInvoices, staffDocumentUrl } from "./invoice";
+import { customerSignUrl, requestInvoices, staffAccountUrl, staffDocumentUrl } from "./invoice";
 import { legalTextPage } from "./legal/page";
 import type { PricedLine } from "./money";
 import type { OfferContent } from "./offer";
@@ -60,11 +71,11 @@ export async function accountPage(d: AccountsDeps, who: Signed, orgId: string) {
   const { org, via, role } = await roomOrg(d, who, orgId);
   const room = via === "room";
   const mayNameSigner = bringsInNewPeople(role);
-  const [allDocs, sigs, allTasks, allTickets, billing, reminded] = await Promise.all([
+  const [allDocs, sigs, allTasks, tickets, billing, reminded] = await Promise.all([
     store.documents(d.db, org.id),
     store.signatures(d.db, org.id),
     store.tasks(d.db, org.id),
-    room ? [] : store.tickets(d.db, org.id),
+    room ? [] : orgTickets(d.db, org.id, asCustomer(who), "account"),
     room ? null : store.billing(d.db, org.id),
     store.lastReminders(d.db, org.id),
   ]);
@@ -74,11 +85,6 @@ export async function accountPage(d: AccountsDeps, who: Signed, orgId: string) {
         (t) => t.kind !== "billing_details" && docs.some((x) => x.id === t.documentId),
       )
     : allTasks;
-  const tickets = room ? [] : allTickets;
-  const messages = await store.messages(
-    d.db,
-    tickets.map((t) => t.id),
-  );
   const pricing =
     !room && org.origin_pricing_configuration_id
       ? await store.pricingById(d.db, org.origin_pricing_configuration_id)
@@ -105,7 +111,7 @@ export async function accountPage(d: AccountsDeps, who: Signed, orgId: string) {
         ),
       ),
     billing: billingView(billing),
-    tickets: tickets.map((t) => ticketView(t, messages)),
+    tickets: tickets.map(ticketView),
     needs_form_reference: pricing?.reference ?? null,
   };
 }
@@ -860,6 +866,25 @@ export async function submitTask(
 
 // ── questions ───────────────────────────────────────────────────────────
 
+const asCustomer = (who: Signed): ViewerFacts => ({
+  userId: who.directusUserId,
+  staff: false,
+  accountRole: true,
+  workspaceAdmin: false,
+});
+
+/** The organisation's ticket when this viewer may see it; not found otherwise. */
+export async function visibleTicket(
+  d: AccountsDeps,
+  orgId: string,
+  ticketId: string,
+  v: ViewerFacts,
+): Promise<Ticket> {
+  const t = isUuid(ticketId) ? await getTicketUnchecked(d.db, ticketId) : null;
+  if (!t || t.orgId !== orgId || !canSee(v, t)) throw new NotFoundError("question.not_found");
+  return t;
+}
+
 export async function openTicket(
   d: AccountsDeps,
   who: Signed,
@@ -868,10 +893,9 @@ export async function openTicket(
 ) {
   const org = await customerOrg(d, who, orgId, "account:support");
   const me = await store.identity(d.db, who.directusUserId);
-  const id = await d.db.transaction((tx) =>
-    insertQuestion(d, tx, org, who, me?.email ?? null, input),
+  return ticketView(
+    await d.db.transaction((tx) => insertQuestion(d, tx, org, who, me?.email ?? null, input)),
   );
-  return ticketOf(d, org.id, id);
 }
 
 /**
@@ -885,43 +909,41 @@ async function insertQuestion(
   who: Signed,
   email: string | null,
   input: { subject: string; body: string },
-): Promise<string> {
-  const now = d.now();
-  const id = newId();
-  await store.insertTicket(tx, {
-    id,
+): Promise<Ticket> {
+  const ticket = await openSupportTicket(tx, {
     orgId: org.id,
+    scope: "account",
+    kind: "request",
+    source: "accounts",
     subject: input.subject,
-    status: "waiting_on_dembrane",
-    openedBy: who.directusUserId,
-    createdAt: now,
-    updatedAt: now,
-  });
-  await store.insertMessage(tx, {
-    id: newId(),
-    ticketId: id,
-    authorUserId: who.directusUserId,
-    fromStaff: false,
     body: input.body,
-    createdAt: now,
+    openedBy: who.directusUserId,
+    by: "requester",
+    requesterUserId: who.directusUserId,
+    now: d.now().toISOString(),
   });
-  const ticket = (await store.ticket(tx, org.id, id)) as NonNullable<
-    Awaited<ReturnType<typeof store.ticket>>
-  >;
+  const content = d.settings.ticketContent;
+  const link = staffAccountUrl(d.settings.dashboardUrl, org.id);
   await emit(d, tx, {
     orgId: org.id,
     actor: { kind: "customer", userId: who.directusUserId },
     type: "ticket.opened",
-    subject: { type: "ticket", id },
+    subject: { type: "ticket", id: ticket.id },
     webhook: {
       event: "account.ticket.opened",
       org: orgPayload(org),
-      ticket: ticketPayload(ticket, input.body),
-      opened_by: email,
+      ticket: ticketWebhookTicket(content, ticket, input.body, link),
+      opened_by: content === "full" ? email : null,
     },
-    slack: `:speech_balloon: New question from ${org.name} (${email ?? "a member"}): ${input.subject}`,
+    slack: ticketSlackLine(content, {
+      orgName: org.name,
+      number: ticket.number,
+      subject: ticket.subject,
+      email,
+      link,
+    }),
   });
-  return id;
+  return ticket;
 }
 
 export async function customerReply(
@@ -932,37 +954,25 @@ export async function customerReply(
   body: string,
 ) {
   const org = await customerOrg(d, who, orgId, "account:support");
-  const ticket = await store.ticket(d.db, org.id, ticketId);
-  if (!ticket) throw new NotFoundError("question.not_found");
-  const now = d.now();
-  await d.db.transaction(async (tx) => {
-    await store.insertMessage(tx, {
-      id: newId(),
-      ticketId: ticket.id,
-      authorUserId: who.directusUserId,
-      fromStaff: false,
-      body,
-      createdAt: now,
-    });
-    await store.updateTicket(tx, ticket.id, {
-      status: "waiting_on_dembrane",
-      resolvedAt: null,
-      updatedAt: now,
-    });
-    await emit(d, tx, {
-      orgId: org.id,
-      actor: { kind: "customer", userId: who.directusUserId },
-      type: "ticket.replied",
-      subject: { type: "ticket", id: ticket.id },
-    });
-  });
-  return ticketOf(d, org.id, ticket.id);
-}
-
-export async function ticketOf(d: AccountsDeps, orgId: string, ticketId: string) {
-  const ticket = await store.ticket(d.db, orgId, ticketId);
-  if (!ticket) throw new NotFoundError("question.not_found");
-  return ticketView(ticket, await store.messages(d.db, [ticket.id]));
+  const ticket = await visibleTicket(d, org.id, ticketId, asCustomer(who));
+  return ticketView(
+    await d.db.transaction(async (tx) => {
+      const replied = await postMessage(tx, {
+        ticketId: ticket.id,
+        authorUserId: who.directusUserId,
+        fromStaff: false,
+        body,
+        now: d.now().toISOString(),
+      });
+      await emit(d, tx, {
+        orgId: org.id,
+        actor: { kind: "customer", userId: who.directusUserId },
+        type: "ticket.replied",
+        subject: { type: "ticket", id: ticket.id },
+      });
+      return replied;
+    }),
+  );
 }
 
 /** A call booked through the cal.com step, on the timeline and on the staff card. */

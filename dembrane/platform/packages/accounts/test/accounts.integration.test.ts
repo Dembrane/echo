@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { sendEmail } from "@dembrane/account";
 import { newId } from "@dembrane/core";
 import { schema } from "@dembrane/db";
+import { postMessage } from "@dembrane/support";
 import { deliverSamMessage } from "@dembrane/webhooks";
 import { and, eq, sql } from "drizzle-orm";
 import { PDFDocument } from "pdf-lib";
@@ -1392,7 +1393,7 @@ run("accounts routes against Postgres", () => {
     expect(
       K.Ticket.parse((await call(w, "POST", `${S()}/tickets/${ticket.id}/close`, "staff")).data)
         .status,
-    ).toBe("closed");
+    ).toBe("resolved");
     const staffOpened = await call(w, "POST", `${S()}/tickets`, "staff", {
       subject: "Logo?",
       body: "Welke kleur?",
@@ -1402,6 +1403,37 @@ run("accounts routes against Postgres", () => {
       (await call(w, "POST", `${C()}/tickets/${ticket.id}/messages`, "outsider", { body: "x" }))
         .status,
     ).toBe(404);
+  });
+
+  test("an internal note shows in no ticket response, customer or staff", async () => {
+    const note = "Internal: their contract renews in March";
+    const ticket = K.Ticket.parse(
+      (await call(w, "POST", `${C()}/tickets`, "admin", { subject: "Renewal?", body: "When?" }))
+        .data,
+    );
+    await postMessage(w.db, {
+      ticketId: ticket.id,
+      authorUserId: w.people.staff.directusUserId,
+      fromStaff: true,
+      body: note,
+      visibility: "internal_note",
+      now: w.clock.now.toISOString(),
+    });
+    const bodies = (t: { messages: { body: string }[] }) => t.messages.map((m) => m.body);
+    const replied = K.Ticket.parse(
+      (await call(w, "POST", `${C()}/tickets/${ticket.id}/messages`, "admin", { body: "And?" }))
+        .data,
+    );
+    expect(bodies(replied)).toEqual(["When?", "And?"]);
+    const answered = K.Ticket.parse(
+      (await call(w, "POST", `${S()}/tickets/${ticket.id}/messages`, "staff", { body: "March." }))
+        .data,
+    );
+    expect(bodies(answered)).not.toContain(note);
+    const page = K.AccountPage.parse((await call(w, "GET", C(), "admin")).data);
+    const card = K.AccountCard.parse((await call(w, "GET", S(), "staff")).data);
+    for (const listed of [page.tickets, card.tickets])
+      expect(listed.flatMap(bodies)).not.toContain(note);
   });
 
   test("a booked call lands on the timeline", async () => {

@@ -355,8 +355,8 @@ export function accountsRoutes(d: AccountsDeps) {
     return c.json(await staffRoom(d, p(c, "orgId")));
   });
   app.get(R.accountCard.path, async (c) => {
-    await staff(c, "accounts.card");
-    return c.json(await accountCard(d, p(c, "orgId")));
+    const who = await staff(c, "accounts.card");
+    return c.json(await accountCard(d, who, p(c, "orgId")));
   });
   app.patch(R.updateAccount.path, async (c) => {
     const who = await staff(c, "accounts.update");

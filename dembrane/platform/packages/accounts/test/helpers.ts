@@ -166,6 +166,7 @@ export async function world(name: string, routes: (d: AccountsDeps) => Hono<Env>
       slackEnabled: true,
       samInbox: false,
       offerMessages: true,
+      ticketContent: "full",
       reminderIntervalDays: 7,
       inviteSecret: "x".repeat(32),
       demo: {

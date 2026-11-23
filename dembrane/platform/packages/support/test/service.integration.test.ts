@@ -250,6 +250,24 @@ run("support service", () => {
     expect(await bodies(staff)).toEqual(["Login?", "Their SSO is misconfigured"]);
   });
 
+  test("a ticket opened with an id keeps it", async () => {
+    const id = newId();
+    const opened = await openTicket(db, {
+      id,
+      orgId: await newOrg(),
+      scope: "account",
+      kind: "request",
+      source: "staff",
+      subject: "Seeded",
+      body: "Hello",
+      openedBy: STAFF,
+      by: "staff",
+      requesterUserId: null,
+      now: at(0),
+    });
+    expect(opened.id).toBe(id);
+  });
+
   test("number increases per ticket", async () => {
     const orgId = await newOrg();
     const first = await customerOpens(orgId, "First", at(0));

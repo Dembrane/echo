@@ -526,7 +526,7 @@ export const ticket: Out<typeof Ticket> = {
   status: "waiting_on_customer",
   created_at: "2026-09-28T09:15:00.000Z",
   updated_at: "2026-09-28T09:16:00.000Z",
-  closed_at: null,
+  resolved_at: null,
   messages: [
     {
       id: "0199a1ba-0000-7000-8000-000000000001",
