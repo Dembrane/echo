@@ -523,7 +523,7 @@ export const schema = defineSchema({
     }),
     forwardContent: key("SUPPORT_FORWARD_CONTENT", z.enum(["full", "pointer"]).default("full"), {
       description:
-        "What sam is told about a support request. full sends the message and page context. pointer sends only the id, environment, source, time and a link where the request is read, never the message or page context, so customer text stays in this deployment.",
+        "What sam is told about a support request or an account question (support ticket), and what the Slack line about a new question says. full sends the message and page context, and for a question its subject, first message and the asker's email. pointer sends only the id, environment, source, time and a link where it is read, and for a question its number and a link to the staff card, never the message, subject, email or page context, so customer text stays in this deployment.",
     }),
     readUrl: key(
       "SUPPORT_READ_URL",
