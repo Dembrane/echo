@@ -553,7 +553,6 @@ async function seed(
     signedPdfKey: "signed/doc.pdf",
     signedPdfSha256: "ghi",
   });
-  // Alice raised one ticket and opened one for Bob, which she also holds.
   await db.insert(s.support_ticket).values([
     {
       id: T_ALICE,
@@ -615,7 +614,6 @@ async function seed(
       body: "Same here.",
       createdAt: new Date("2026-09-06T11:00:00Z"),
     },
-    // A note from when Alice was staff: erased with her, never exported.
     {
       id: n("e2", 6),
       ticketId: T_BOB,

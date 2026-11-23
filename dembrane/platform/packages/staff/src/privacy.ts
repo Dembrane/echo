@@ -80,6 +80,7 @@ export async function exportPerson(d: PrivacyDeps, p: Person, exportId: string, 
   const conversations = await s.conversations([...projectIds], p.email);
   const chats = await s.chats(p.id);
   const docs = await s.documents(p);
+  const support = await s.supportTickets(p);
   const audit = await s.audit(p);
   const other = await s.other(p);
 
@@ -128,8 +129,8 @@ export async function exportPerson(d: PrivacyDeps, p: Person, exportId: string, 
   add("documents.json", {
     documents: docs.documents,
     signatures: docs.signatures.map((x) => omit(x, STORAGE_KEY_FIELDS)),
-    support_tickets: docs.tickets,
-    support_ticket_messages: docs.ticketMessages,
+    support_tickets: support.tickets,
+    support_ticket_messages: support.publicMessages,
   });
   for (const sig of docs.signatures) {
     const pdf = await d.files.get(sig.signedPdfKey);

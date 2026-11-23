@@ -82,6 +82,11 @@ export const AUTHOR_COLUMNS: readonly (readonly [string, string])[] = [
 
 const lowerEq = (col: AnyPgColumn, email: string) => sql`lower(${col}) = ${email}`;
 
+type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
+
+const eraseTicketsWithThreads = (tx: Tx, requesterId: string) =>
+  tx.delete(support_ticket).where(eq(support_ticket.requesterUserId, requesterId));
+
 /** Every query a data subject request needs: find one person, read their rows, erase them. */
 export function privacyStorage(db: Db) {
   return {
@@ -266,7 +271,6 @@ export function privacyStorage(db: Db) {
       }));
     },
 
-    /** Signatures they made, documents naming them as the signer, and their support tickets. */
     async documents(p: Person) {
       const signatures = await db
         .select()
@@ -302,6 +306,10 @@ export function privacyStorage(db: Db) {
           ),
         )
         .orderBy(asc(account_document.createdAt));
+      return { signatures, documents };
+    },
+
+    async supportTickets(p: Person) {
       const tickets = await db
         .select({
           number: support_ticket.number,
@@ -312,8 +320,7 @@ export function privacyStorage(db: Db) {
         .from(support_ticket)
         .where(or(eq(support_ticket.requesterUserId, p.id), eq(support_ticket.openedBy, p.id)))
         .orderBy(asc(support_ticket.createdAt), asc(support_ticket.number));
-      // Their public words only: internal notes are staff notes about customers.
-      const ticketMessages = await db
+      const publicMessages = await db
         .select({
           id: support_ticket_message.id,
           ticket_number: support_ticket.number,
@@ -329,7 +336,7 @@ export function privacyStorage(db: Db) {
           ),
         )
         .orderBy(asc(support_ticket_message.createdAt), asc(support_ticket_message.id));
-      return { signatures, documents, tickets, ticketMessages };
+      return { tickets, publicMessages };
     },
 
     async audit(p: Person) {
@@ -590,8 +597,7 @@ export function privacyStorage(db: Db) {
         }
         await tx.delete(agent_memory).where(eq(agent_memory.directus_user_id, p.id));
 
-        // Their tickets go with every message on them (cascade); elsewhere only their words go.
-        await tx.delete(support_ticket).where(eq(support_ticket.requesterUserId, p.id));
+        await eraseTicketsWithThreads(tx, p.id);
         await tx
           .delete(support_ticket_message)
           .where(eq(support_ticket_message.authorUserId, p.id));
