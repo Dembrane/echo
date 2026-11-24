@@ -1,4 +1,5 @@
 import { t } from "@lingui/core/macro";
+import { stripLanguagePrefix } from "@/lib/language";
 import type { InboxRow, Queue, StaffMessage } from "./api";
 
 export const QUEUES: { value: Queue; label: () => string }[] = [
@@ -28,3 +29,14 @@ export const placeLabel = (row: InboxRow): string =>
 
 export const staffAuthorLabel = (m: StaffMessage): string =>
 	m.mine ? t`You` : (m.author_name ?? t`Former user`);
+
+export function appPath(pageUrl: string | null): string | null {
+	if (!pageUrl) return null;
+	try {
+		const url = new URL(pageUrl, window.location.origin);
+		if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+		return stripLanguagePrefix(url.pathname).replace(/^\/*/, "/");
+	} catch {
+		return null;
+	}
+}

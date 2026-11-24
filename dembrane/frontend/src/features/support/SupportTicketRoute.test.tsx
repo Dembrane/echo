@@ -122,10 +122,26 @@ it("marks an open ticket as solved", async () => {
 	);
 });
 
-it("names the ticket's workspace with its org in the header", async () => {
-	show(ticket());
+it.each([
+	[
+		"Ada Lovelace",
+		"#12 · Gemeente Testdorp (Testdorp) · Support page · by Ada Lovelace",
+	],
+	[null, "#12 · Gemeente Testdorp (Testdorp) · Support page"],
+])(
+	"heads a teammate's ticket with who raised it (%s)",
+	async (name, header) => {
+		show(ticket({ mine: false, requester_name: name }));
+		expect(await screen.findByText(header)).toBeTruthy();
+	},
+);
+
+it("names the ticket's workspace and where it started in the header", async () => {
+	show(ticket({ source: "staff" }));
 	expect(
-		await screen.findByText("#12 · Gemeente Testdorp (Testdorp)"),
+		await screen.findByText(
+			"#12 · Gemeente Testdorp (Testdorp) · From dembrane",
+		),
 	).toBeTruthy();
 });
 

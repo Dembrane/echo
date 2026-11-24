@@ -111,6 +111,7 @@ it("labels each ticket for staff", async () => {
 			org_id: null,
 			org_name: null,
 			scope: "unplaced",
+			source: "accounts",
 			subject: "Cannot log in",
 			workspace_id: null,
 			workspace_name: null,
@@ -124,6 +125,7 @@ it("labels each ticket for staff", async () => {
 			requester_email: null,
 			requester_user_id: null,
 			scope: "internal",
+			source: "staff",
 			status: "waiting_on_customer",
 			subject: "Check the invoices",
 			workspace_id: null,
@@ -135,15 +137,16 @@ it("labels each ticket for staff", async () => {
 		rows.map((r) =>
 			within(r)
 				.getAllByRole("cell")
-				.slice(0, 6)
+				.slice(0, 7)
 				.map((c) => c.textContent),
 		);
-	await waitFor(() => expect(cells()[0][5]).toBe("You"));
+	await waitFor(() => expect(cells()[0][6]).toBe("You"));
 	expect(cells()).toEqual([
 		[
 			"#12 Upload stuck",
 			"Testdorp",
 			"ada@testdorp.example",
+			"Support page",
 			"Answered",
 			"Billing",
 			"You",
@@ -152,13 +155,43 @@ it("labels each ticket for staff", async () => {
 			"#13 Cannot log in",
 			"Unplaced",
 			"ada@testdorp.example",
+			"Talk to us",
 			"Waiting on dembrane",
 			"",
 			"Kim Staff",
 		],
-		["#14 Check the invoices", "Internal", "", "Internal", "", ""],
+		[
+			"#14 Check the invoices",
+			"Internal",
+			"",
+			"From dembrane",
+			"Internal",
+			"",
+			"",
+		],
 	]);
 	expect(within(rows[0]).getByRole("link").getAttribute("href")).toBe(
 		"/en-US/admin/support/t1",
 	);
+});
+
+it("marks a resolved row with a check before Resolved", async () => {
+	show([
+		staffTicket({
+			id: "t1",
+			resolved_at: "2026-11-24T12:00:00.000Z",
+			status: "resolved",
+		}),
+		staffTicket({ id: "t2", number: 13, subject: "Cannot log in" }),
+	]);
+	const rows = await screen.findAllByTestId("support-inbox-row");
+	expect(
+		rows.map((r) => [
+			within(r).getAllByRole("cell")[4].textContent,
+			within(r).queryByTestId("support-resolved-check") !== null,
+		]),
+	).toEqual([
+		["Resolved", true],
+		["Waiting on dembrane", false],
+	]);
 });

@@ -26,7 +26,13 @@ import { I18nLink } from "@/components/common/i18nLink";
 import { StaffOnlyNotice } from "@/components/common/StaffOnlyNotice";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { useV2Me } from "@/hooks/useV2Me";
-import { CATEGORY_ORDER, categoryLabel, workspaceOption } from "../labels";
+import {
+	CATEGORY_ORDER,
+	categoryLabel,
+	sourceLabel,
+	workspaceOption,
+} from "../labels";
+import { ResolvedCheck } from "../parts";
 import {
 	type StaffTicket,
 	usePersonWorkspaces,
@@ -36,7 +42,12 @@ import {
 	useStaffTicket,
 	useStaffUpdate,
 } from "./api";
-import { placeLabel, staffAuthorLabel, staffStatusLabel } from "./labels";
+import {
+	appPath,
+	placeLabel,
+	staffAuthorLabel,
+	staffStatusLabel,
+} from "./labels";
 
 /** Staff: one ticket, internal notes included, with the triage controls. */
 export const StaffTicketRoute = () => {
@@ -78,6 +89,7 @@ function TicketPage() {
 }
 
 function Ticket({ ticket }: { ticket: StaffTicket }) {
+	const cameFrom = appPath(ticket.page_url);
 	return (
 		<Stack gap="lg">
 			<Stack gap="xs">
@@ -85,6 +97,7 @@ function Ticket({ ticket }: { ticket: StaffTicket }) {
 					#{ticket.number} · {placeLabel(ticket)}
 					{ticket.workspace_name && ` · ${ticket.workspace_name}`}
 					{ticket.requester_email && ` · ${ticket.requester_email}`}
+					{` · ${sourceLabel(ticket.source)}`}
 				</Text>
 				<Title order={2}>{ticket.subject}</Title>
 				<Group gap="xs">
@@ -92,6 +105,9 @@ function Ticket({ ticket }: { ticket: StaffTicket }) {
 						size="sm"
 						variant="light"
 						color={ticket.status === "waiting_on_dembrane" ? "primary" : "gray"}
+						leftSection={
+							ticket.status === "resolved" ? <ResolvedCheck /> : undefined
+						}
 					>
 						{staffStatusLabel(ticket)}
 					</Badge>
@@ -105,6 +121,22 @@ function Ticket({ ticket }: { ticket: StaffTicket }) {
 						</Anchor>
 					)}
 				</Group>
+				{cameFrom && (
+					<Text size="sm" c="dimmed">
+						<Trans>
+							Came from:{" "}
+							<Anchor
+								component={I18nLink}
+								to={cameFrom}
+								target="_blank"
+								rel="noreferrer"
+								size="sm"
+							>
+								{cameFrom}
+							</Anchor>
+						</Trans>
+					</Text>
+				)}
 			</Stack>
 			<Grid gutter="xl">
 				<Grid.Col span={{ base: 12, md: 8 }}>

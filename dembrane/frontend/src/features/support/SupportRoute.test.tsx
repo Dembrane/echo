@@ -1,5 +1,11 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import {
+	cleanup,
+	fireEvent,
+	screen,
+	waitFor,
+	within,
+} from "@testing-library/react";
 import { Route, Routes, useLocation } from "react-router";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import type { CustomerTicket } from "./api";
@@ -73,14 +79,84 @@ it("invites a first question when there are no tickets", async () => {
 	expect(
 		await screen.findByText("No tickets yet. Ask us anything, we answer here."),
 	).toBeTruthy();
+	expect(screen.queryByRole("button", { name: /^Resolved/ })).toBeNull();
 });
 
-it("lists each ticket with its number, place and status", async () => {
+it("lists each ticket with its number, place, where it started and status", async () => {
 	list([ticket({ status: "waiting_on_customer" })]);
 	const row = await screen.findByRole("link", { name: /Upload stuck/ });
 	expect(row.getAttribute("href")).toBe(`/en-US/support/${ticket().id}`);
-	for (const text of ["#12", "Gemeente Testdorp (Testdorp)", "We replied"])
+	for (const text of [
+		"#12",
+		"Gemeente Testdorp (Testdorp) · Support page",
+		"We replied",
+	])
 		expect(row.textContent).toContain(text);
+});
+
+it("names who raised a teammate's ticket, and not on your own", async () => {
+	list([
+		ticket({ id: "t1", mine: false, requester_name: "Ada Lovelace" }),
+		ticket({ id: "t2", subject: "My own" }),
+	]);
+	const theirs = await screen.findByRole("link", { name: /Upload stuck/ });
+	expect(theirs.textContent).toContain("Support page · by Ada Lovelace ·");
+	expect(
+		screen.getByRole("link", { name: /My own/ }).textContent,
+	).not.toContain("by ");
+});
+
+const resolved = (over: Partial<CustomerTicket>) =>
+	ticket({
+		resolved_at: "2026-11-24T12:00:00.000Z",
+		status: "resolved",
+		...over,
+	});
+const shown = () =>
+	screen
+		.queryAllByRole("link")
+		.map((a) => a.getAttribute("href"))
+		.filter((href) => href?.startsWith("/en-US/support/"));
+const checked = (subject: string) =>
+	within(screen.getByRole("link", { name: new RegExp(subject) })).queryByTestId(
+		"support-resolved-check",
+	) !== null;
+
+it("puts open tickets first and folds resolved ones away, marked", async () => {
+	list([
+		resolved({ id: "r1", subject: "Old export" }),
+		ticket({ id: "o1", subject: "Upload stuck" }),
+		resolved({ id: "r2", subject: "Login loop" }),
+		ticket({ id: "o2", status: "waiting_on_customer", subject: "No audio" }),
+	]);
+	await screen.findByRole("link", { name: /Upload stuck/ });
+	expect(shown()).toEqual(["/en-US/support/o1", "/en-US/support/o2"]);
+	const fold = screen.getByRole("button", { name: "Resolved (2)" });
+	expect(fold.getAttribute("aria-expanded")).toBe("false");
+	fireEvent.click(fold);
+	expect(fold.getAttribute("aria-expanded")).toBe("true");
+	expect(shown()).toEqual([
+		"/en-US/support/o1",
+		"/en-US/support/o2",
+		"/en-US/support/r1",
+		"/en-US/support/r2",
+	]);
+	expect(
+		["Old export", "Login loop", "Upload stuck", "No audio"].map(checked),
+	).toEqual([true, true, false, false]);
+});
+
+it("says nothing is open when every ticket is resolved", async () => {
+	list([resolved({ id: "r1" })]);
+	expect(
+		await screen.findByText(
+			"No open tickets. Ask us anything, we answer here.",
+		),
+	).toBeTruthy();
+	expect(screen.queryByText(/^No tickets yet/)).toBeNull();
+	expect(shown()).toEqual([]);
+	fireEvent.click(screen.getByRole("button", { name: "Resolved (1)" }));
+	expect(shown()).toEqual(["/en-US/support/r1"]);
 });
 
 const helps = [

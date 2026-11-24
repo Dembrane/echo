@@ -269,4 +269,49 @@ it("offers no Resolve on a resolved ticket", async () => {
 	await screen.findByRole("list", { name: "Messages" });
 	expect(screen.queryByRole("button", { name: "Resolve" })).toBeNull();
 	expect(screen.getByText("Resolved")).toBeTruthy();
+	expect(screen.getByTestId("support-resolved-check")).toBeTruthy();
+});
+
+it("names where the ticket started and opens the page the customer came from", async () => {
+	show(
+		staffTicket({
+			page_url: "https://dash.example/nl-NL/w/ws1/projects/p1/conversations",
+		}),
+	);
+	expect(
+		await screen.findByText(
+			"#12 · Testdorp · Gemeente Testdorp · ada@testdorp.example · Support page",
+		),
+	).toBeTruthy();
+	const link = screen.getByRole("link", {
+		name: "/w/ws1/projects/p1/conversations",
+	});
+	expect(link.parentElement?.textContent).toBe(
+		"Came from: /w/ws1/projects/p1/conversations",
+	);
+	expect([link.getAttribute("href"), link.getAttribute("target")]).toEqual([
+		"/en-US/w/ws1/projects/p1/conversations",
+		"_blank",
+	]);
+});
+
+it("says nothing about a page when the ticket did not start on one", async () => {
+	show(staffTicket({ page_url: null, source: "staff" }));
+	expect(await screen.findByText(/· From dembrane$/)).toBeTruthy();
+	expect(screen.queryByText(/Came from/)).toBeNull();
+});
+
+it.each(["javascript:alert(1)", "foo:javascript:alert(1)"])(
+	"shows no Came from for a page URL that is not a web page: %s",
+	async (page_url) => {
+		show(staffTicket({ page_url }));
+		await screen.findByText(/· Support page$/);
+		expect(screen.queryByText(/Came from/)).toBeNull();
+	},
+);
+
+it("keeps Came from on a single leading slash", async () => {
+	show(staffTicket({ page_url: "https://dash.example/nl-NL//evil.com/x" }));
+	const link = await screen.findByRole("link", { name: "/evil.com/x" });
+	expect(link.getAttribute("href")).toBe("/en-US/evil.com/x");
 });

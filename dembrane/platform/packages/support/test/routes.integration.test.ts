@@ -161,6 +161,7 @@ run("support routes", () => {
       workspace: { id: ws, name: "Research" },
       org: { id: orgId, name: "Acme" },
       suggested_category: "problem",
+      source: "app",
       resolved_at: null,
     });
     expect(t.messages).toEqual([
@@ -244,6 +245,21 @@ run("support routes", () => {
     ]);
   });
 
+  test("a teammate's ticket names who raised it; your own and an erased requester's do not", async () => {
+    const { ws, requester, wsAdmin } = await team();
+    const t = await raised(requester, ws);
+    const listed = async (as: Signed) =>
+      K.CustomerTicketList.parse((await call(as, "GET", T)).data).tickets.find(
+        (x) => x.id === t.id,
+      );
+    expect((await thread(requester, t.id)).requester_name).toBeNull();
+    expect((await listed(requester))?.requester_name).toBeNull();
+    expect((await thread(wsAdmin, t.id)).requester_name).toBe("Ada Lovelace");
+    expect((await listed(wsAdmin))?.requester_name).toBe("Ada Lovelace");
+    await sql`update support_ticket set requester_user_id = ${newId()} where id = ${t.id}`;
+    expect((await thread(wsAdmin, t.id)).requester_name).toBeNull();
+  });
+
   test("a message whose author was erased is nobody's own and has no name", async () => {
     const { ws, requester, wsAdmin } = await team();
     const t = await raised(requester, ws);
@@ -293,6 +309,26 @@ run("support routes", () => {
       ["public", "Fixed, try again", "Sam Staff", true],
     ]);
     expect(full.first_response_at).not.toBeNull();
+  });
+
+  test("staff see the page a ticket was raised from; the customer does not", async () => {
+    const { ws, requester } = await team();
+    const t = await raised(requester, ws);
+    const asStaff = await call(staff, "GET", `${S}/tickets/${t.id}`);
+    expect(K.StaffTicket.parse(asStaff.data).page_url).toBe(
+      "https://dashboard.example/en-US/projects",
+    );
+    expect((await call(requester, "GET", `${T}/${t.id}`)).data).not.toHaveProperty("page_url");
+    const blank = await raised(requester, ws, { page_url: null });
+    const opened = await call(staff, "POST", `${S}/tickets`, {
+      internal: true,
+      subject: "Check the mailer",
+      body: "Bounces are up",
+    });
+    for (const id of [blank.id, K.StaffTicket.parse(opened.data).id])
+      expect(
+        K.StaffTicket.parse((await call(staff, "GET", `${S}/tickets/${id}`)).data).page_url,
+      ).toBeNull();
   });
 
   test("staff routes refuse non-staff and leave an audit row before the body is read", async () => {
@@ -403,7 +439,11 @@ run("support routes", () => {
     );
     expect(placed).toMatchObject({ scope: "workspace", workspace_id: ws, org_id: orgId });
     const seen = await thread(requester, t.id);
-    expect(seen).toMatchObject({ mine: true, workspace: { id: ws, name: "Research" } });
+    expect(seen).toMatchObject({
+      mine: true,
+      source: "staff",
+      workspace: { id: ws, name: "Research" },
+    });
     expect(seen.messages.map((m) => [m.from, m.body])).toEqual([["dembrane", "Want a hand?"]]);
   });
 
@@ -434,5 +474,28 @@ run("support routes", () => {
     const { tickets } = K.CustomerTicketList.parse((await call(requester, "GET", T)).data);
     expect(tickets).toHaveLength(100);
     expect([tickets[0]?.subject, tickets.at(-1)?.subject]).toEqual(["Ticket 100", "Ticket 1"]);
+  });
+
+  test("an open ticket stays on the Support page behind 100 newer resolved ones", async () => {
+    const { ws, requester } = await team();
+    for (let i = 0; i <= 100; i++)
+      await raiseTicket(db, access, requester, {
+        workspaceId: ws,
+        kind: "request",
+        subject: i === 0 ? "Still open" : `Done ${i}`,
+        body: "b",
+        suggestedCategory: null,
+        pageUrl: null,
+        now: new Date(Date.UTC(2026, 9, 1) + i * 60_000).toISOString(),
+      });
+    await sql`update support_ticket set status = 'resolved', resolved_at = now()
+      where requester_user_id = ${requester.directusUserId} and subject <> 'Still open'`;
+    const { tickets } = K.CustomerTicketList.parse((await call(requester, "GET", T)).data);
+    expect(tickets).toHaveLength(100);
+    expect([tickets[0]?.subject, tickets[1]?.subject, tickets.at(-1)?.subject]).toEqual([
+      "Still open",
+      "Done 100",
+      "Done 2",
+    ]);
   });
 });

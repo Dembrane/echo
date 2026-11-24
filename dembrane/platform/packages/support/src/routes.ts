@@ -45,10 +45,10 @@ type Names = Awaited<ReturnType<typeof placeNames>> & { people: Map<string, stri
 
 async function customerNames(db: Conn, ts: readonly Ticket[]): Promise<Names> {
   const authors = ts.flatMap((t) => t.messages.filter((m) => !m.fromStaff));
-  const people = await displayNames(
-    db,
-    authors.map((m) => m.authorUserId),
-  );
+  const people = await displayNames(db, [
+    ...authors.map((m) => m.authorUserId),
+    ...ts.map((t) => t.requesterUserId),
+  ]);
   return { ...(await placeNames(db, ts)), people };
 }
 
@@ -58,6 +58,7 @@ function named(id: string | null, names: Map<string, string>) {
 }
 
 function customerTicket(v: ViewerFacts, t: Ticket, n: Names): K.CustomerTicket {
+  const raisedByViewer = t.requesterUserId === v.userId;
   return {
     id: t.id,
     number: t.number,
@@ -65,7 +66,9 @@ function customerTicket(v: ViewerFacts, t: Ticket, n: Names): K.CustomerTicket {
     status: t.status,
     kind: t.kind,
     scope: t.scope,
-    mine: t.requesterUserId === v.userId,
+    source: t.source,
+    mine: raisedByViewer,
+    requester_name: raisedByViewer ? null : (n.people.get(t.requesterUserId ?? "") ?? null),
     workspace: named(t.workspaceId, n.workspaces),
     org: named(t.orgId, n.orgs),
     suggested_category: t.suggestedCategory,
@@ -121,6 +124,7 @@ async function staffView(db: Conn, me: string, t: StaffRecord): Promise<K.StaffT
   );
   return {
     ...inboxRow(t),
+    page_url: t.pageUrl,
     messages: t.messages.map((m) => ({
       id: m.id,
       body: m.body,

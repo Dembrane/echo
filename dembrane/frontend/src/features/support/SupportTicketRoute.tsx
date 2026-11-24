@@ -26,7 +26,7 @@ import {
 	useReplyTicket,
 	useResolveTicket,
 } from "./api";
-import { authorLabel, ticketWorkspace } from "./labels";
+import { authorLabel, ticketFacts } from "./labels";
 import { StatusBadge } from "./parts";
 
 export const SupportTicketRoute = () => {
@@ -67,7 +67,6 @@ function Thread({ ticket }: { ticket: CustomerTicket }) {
 	const resolve = useResolveTicket(ticket.id);
 	const formatDate = useFormatDate();
 	const resolved = ticket.status === "resolved";
-	const place = ticketWorkspace(ticket);
 	const clearErrors = () => {
 		send.reset();
 		resolve.reset();
@@ -76,8 +75,7 @@ function Thread({ ticket }: { ticket: CustomerTicket }) {
 		<Stack gap="lg">
 			<Stack gap={4}>
 				<Text size="sm" c="dimmed">
-					#{ticket.number}
-					{place && ` · ${place}`}
+					{[`#${ticket.number}`, ...ticketFacts(ticket)].join(" · ")}
 				</Text>
 				<Title order={3}>{ticket.subject}</Title>
 				<StatusBadge ticket={ticket} />

@@ -171,6 +171,9 @@ export async function ticketsOfOrg(c: Conn, orgId: string, scope?: TicketScope):
   return withMessages(c, rows);
 }
 
+const resolved = inArray(ticket.status, storedAs("resolved"));
+
+/** Open first, so the cap drops old resolved tickets before any open one. */
 export async function ticketCandidatesFor(
   c: Conn,
   v: ViewerFacts,
@@ -189,7 +192,7 @@ export async function ticketCandidatesFor(
         ),
       ),
     )
-    .orderBy(desc(ticket.updatedAt), desc(ticket.id))
+    .orderBy(asc(resolved), desc(ticket.updatedAt), desc(ticket.id))
     .limit(limit);
   return withMessages(c, rows);
 }
@@ -220,7 +223,8 @@ export async function staffTicketById(c: Conn, id: string): Promise<StaffTicket 
   if (!hit) return null;
   const { row, ...labels } = hit;
   const [t] = await withMessages(c, [row]);
-  return t ? { ...t, ...labels } : null;
+  const pageUrl = (row.context as { page_url?: unknown }).page_url;
+  return t ? { ...t, ...labels, pageUrl: typeof pageUrl === "string" ? pageUrl : null } : null;
 }
 
 export type InboxSearch =
@@ -234,7 +238,7 @@ const QUEUES: Record<Queue, (me: string) => SQL | undefined> = {
   mine: (me) => and(unresolved, eq(ticket.assigneeUserId, me)),
   waiting_on_dembrane: () => inArray(ticket.status, storedAs("waiting_on_dembrane")),
   all: () => unresolved,
-  resolved: () => inArray(ticket.status, storedAs("resolved")),
+  resolved: () => resolved,
 };
 
 const escapeLike = (s: string) => s.replace(/[\\%_]/g, (m) => `\\${m}`);

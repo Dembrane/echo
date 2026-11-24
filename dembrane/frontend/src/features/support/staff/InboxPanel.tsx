@@ -20,7 +20,8 @@ import { I18nLink } from "@/components/common/i18nLink";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { useV2Me } from "@/hooks/useV2Me";
-import { categoryLabel } from "../labels";
+import { categoryLabel, sourceLabel } from "../labels";
+import { ResolvedCheck } from "../parts";
 import { type InboxRow, type Queue, useInbox } from "./api";
 import { placeLabel, QUEUES, staffStatusLabel } from "./labels";
 import { StaffNewTicketModal } from "./StaffNewTicketModal";
@@ -101,7 +102,7 @@ function InboxTable({ tickets }: { tickets: InboxRow[] }) {
 	const formatDate = useFormatDate();
 	const to = (id: string) => `/admin/support/${id}`;
 	return (
-		<Table.ScrollContainer minWidth={900}>
+		<Table.ScrollContainer minWidth={1000}>
 			<Table highlightOnHover verticalSpacing="xs">
 				<Table.Thead>
 					<Table.Tr>
@@ -113,6 +114,9 @@ function InboxTable({ tickets }: { tickets: InboxRow[] }) {
 						</Table.Th>
 						<Table.Th>
 							<Trans>Requester</Trans>
+						</Table.Th>
+						<Table.Th>
+							<Trans>Source</Trans>
 						</Table.Th>
 						<Table.Th>
 							<Trans>Status</Trans>
@@ -129,41 +133,55 @@ function InboxTable({ tickets }: { tickets: InboxRow[] }) {
 					</Table.Tr>
 				</Table.Thead>
 				<Table.Tbody>
-					{tickets.map((row) => (
-						<Table.Tr
-							key={row.id}
-							style={{ cursor: "pointer" }}
-							onClick={() => navigate(to(row.id), { state: { search } })}
-							data-testid="support-inbox-row"
-						>
-							<Table.Td>
-								<Anchor
-									component={I18nLink}
-									to={to(row.id)}
-									state={{ search }}
-									size="sm"
-									onClick={(e) => e.stopPropagation()}
-								>
-									<Text span c="dimmed" inherit>
-										#{row.number}
-									</Text>{" "}
-									{row.subject}
-								</Anchor>
-							</Table.Td>
-							<Table.Td>{placeLabel(row)}</Table.Td>
-							<Table.Td>{row.requester_email}</Table.Td>
-							<Table.Td>{staffStatusLabel(row)}</Table.Td>
-							<Table.Td>{row.category && categoryLabel(row.category)}</Table.Td>
-							<Table.Td>
-								{me && row.assignee_user_id === me.directus_user_id ? (
-									<Trans>You</Trans>
-								) : (
-									row.assignee_name
-								)}
-							</Table.Td>
-							<Table.Td>{formatDate(row.updated_at)}</Table.Td>
-						</Table.Tr>
-					))}
+					{tickets.map((row) => {
+						const resolved = row.status === "resolved";
+						const muted = resolved ? "dimmed" : undefined;
+						return (
+							<Table.Tr
+								key={row.id}
+								c={muted}
+								style={{ cursor: "pointer" }}
+								onClick={() => navigate(to(row.id), { state: { search } })}
+								data-testid="support-inbox-row"
+							>
+								<Table.Td>
+									<Anchor
+										component={I18nLink}
+										to={to(row.id)}
+										state={{ search }}
+										size="sm"
+										c={muted}
+										onClick={(e) => e.stopPropagation()}
+									>
+										<Text span c="dimmed" inherit>
+											#{row.number}
+										</Text>{" "}
+										{row.subject}
+									</Anchor>
+								</Table.Td>
+								<Table.Td>{placeLabel(row)}</Table.Td>
+								<Table.Td>{row.requester_email}</Table.Td>
+								<Table.Td>{sourceLabel(row.source)}</Table.Td>
+								<Table.Td>
+									<Group gap={4} wrap="nowrap">
+										{resolved && <ResolvedCheck />}
+										{staffStatusLabel(row)}
+									</Group>
+								</Table.Td>
+								<Table.Td>
+									{row.category && categoryLabel(row.category)}
+								</Table.Td>
+								<Table.Td>
+									{me && row.assignee_user_id === me.directus_user_id ? (
+										<Trans>You</Trans>
+									) : (
+										row.assignee_name
+									)}
+								</Table.Td>
+								<Table.Td>{formatDate(row.updated_at)}</Table.Td>
+							</Table.Tr>
+						);
+					})}
 				</Table.Tbody>
 			</Table>
 		</Table.ScrollContainer>

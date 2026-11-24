@@ -13,6 +13,14 @@ export type TicketCategory =
 	| "billing"
 	| "account_access"
 	| "idea";
+export type TicketSource =
+	| "app"
+	| "feedback"
+	| "assistant"
+	| "mcp"
+	| "staff"
+	| "accounts"
+	| "import";
 type Named = { id: string; name: string };
 
 export interface CustomerMessage {
@@ -31,7 +39,9 @@ export interface CustomerTicket {
 	status: TicketStatus;
 	kind: "request" | "feedback" | "internal";
 	scope: "workspace" | "account" | "unplaced" | "internal";
+	source: TicketSource;
 	mine: boolean;
+	requester_name: string | null;
 	workspace: Named | null;
 	org: Named | null;
 	suggested_category: TicketCategory | null;

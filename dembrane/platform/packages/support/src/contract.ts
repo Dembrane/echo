@@ -73,7 +73,10 @@ export const CustomerTicket = z.object({
   status: z.enum(TICKET_STATUSES),
   kind: z.enum(TICKET_KINDS),
   scope: z.enum(TICKET_SCOPES),
+  source: z.enum(TICKET_SOURCES),
   mine: z.boolean(),
+  /** Null on the viewer's own ticket and once the requester is gone. */
+  requester_name: z.string().nullable(),
   workspace: Named.nullable(),
   org: Named.nullable(),
   suggested_category: Category.nullable(),
@@ -111,7 +114,11 @@ export const InboxRow = z.object({
 export const InboxList = z.object({ tickets: z.array(InboxRow) });
 
 export const StaffMessage = CustomerMessage.extend({ visibility: z.enum(MESSAGE_VISIBILITIES) });
-export const StaffTicket = InboxRow.extend({ messages: z.array(StaffMessage) });
+export const StaffTicket = InboxRow.extend({
+  /** The page the customer opened Support from. */
+  page_url: z.string().nullable(),
+  messages: z.array(StaffMessage),
+});
 
 export const WorkspaceChoice = z.object({ id: Id, name: z.string(), org_name: z.string() });
 export const PersonWorkspaces = z.object({ workspaces: z.array(WorkspaceChoice) });

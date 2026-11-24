@@ -4,6 +4,7 @@ import type {
 	CustomerMessage,
 	CustomerTicket,
 	TicketCategory,
+	TicketSource,
 	TicketStatus,
 } from "../api";
 
@@ -21,7 +22,7 @@ export interface InboxRow {
 	status: TicketStatus;
 	kind: CustomerTicket["kind"];
 	scope: CustomerTicket["scope"];
-	source: string;
+	source: TicketSource;
 	org_id: string | null;
 	org_name: string | null;
 	workspace_id: string | null;
@@ -44,6 +45,7 @@ export interface StaffMessage extends CustomerMessage {
 }
 
 export interface StaffTicket extends InboxRow {
+	page_url: string | null;
 	messages: StaffMessage[];
 }
 
