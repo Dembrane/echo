@@ -3,6 +3,7 @@ export * from "./customer";
 export * from "./forward";
 export * from "./model";
 export * from "./notice";
+export * from "./reply-email";
 export * from "./routes";
 export * from "./service";
 export * from "./staff";

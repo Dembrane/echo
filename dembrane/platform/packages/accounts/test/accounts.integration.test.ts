@@ -1405,6 +1405,39 @@ run("accounts routes against Postgres", () => {
     ).toBe(404);
   });
 
+  test("a staff answer on a question emails the customer who asked, and only them", async () => {
+    const ticket = K.Ticket.parse(
+      (await call(w, "POST", `${C()}/tickets`, "admin", { subject: "Logo?", body: "Kleur?" })).data,
+    );
+    w.jobs.jobs.length = 0;
+    await call(w, "POST", `${C()}/tickets/${ticket.id}/messages`, "billing", { body: "Ook?" });
+    const answered = K.Ticket.parse(
+      (
+        await call(w, "POST", `${S()}/tickets/${ticket.id}/messages`, "staff", {
+          body: "Blauw.",
+          close: true,
+        })
+      ).data,
+    );
+    const reply = answered.messages.at(-1);
+    expect(w.jobs.jobs.filter((j) => j.name === sendEmail.name)).toEqual([
+      {
+        name: sendEmail.name,
+        workflowId: `support.replied:${reply?.id}`,
+        payload: expect.objectContaining({
+          to: w.people.admin.email,
+          template: "support_reply",
+          data: expect.objectContaining({
+            content: "full",
+            message: "Blauw.",
+            resolved: "yes",
+            ticket_url: `https://dash.test/en-US/support/${ticket.id}`,
+          }),
+        }),
+      },
+    ]);
+  });
+
   test("an internal note shows in no ticket response, customer or staff", async () => {
     const note = "Internal: their contract renews in March";
     const ticket = K.Ticket.parse(

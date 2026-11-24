@@ -782,9 +782,11 @@
       "name": "@dembrane/support",
       "dependencies": {
         "@dembrane/access": "workspace:*",
+        "@dembrane/account": "workspace:*",
         "@dembrane/core": "workspace:*",
         "@dembrane/db": "workspace:*",
         "@dembrane/http": "workspace:*",
+        "@dembrane/i18n": "workspace:*",
         "@dembrane/observability": "workspace:*",
         "@dembrane/queue": "workspace:*",
         "@dembrane/ratelimit": "workspace:*",

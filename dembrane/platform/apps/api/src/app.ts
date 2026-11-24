@@ -278,7 +278,18 @@ export function buildApp(deps: Deps) {
   app.route("/", responseRoutes(deps));
   app.route("/", pricingRoutes({ ...deps, storage: deps.files }));
   app.route("/", statsRoutes(deps));
-  app.route("/", supportRoutes({ ...deps, now: () => new Date() }));
+  app.route(
+    "/",
+    supportRoutes({
+      ...deps,
+      now: () => new Date(),
+      replyEmail: {
+        jobs: accounts.jobs,
+        dashboardUrl: deps.config.http.dashboardUrl,
+        content: deps.config.support.forwardContent,
+      },
+    }),
+  );
   const conversations: ConversationsDeps = {
     db: deps.db,
     access: deps.access,

@@ -4,7 +4,10 @@
   "private": true,
   "type": "module",
   "dembrane": {
-    "layer": "namespace"
+    "layer": "namespace",
+    "allow": {
+      "account": "Emails the requester each staff reply through account's email job and templates."
+    }
   },
   "exports": {
     ".": "./src/index.ts"
@@ -14,9 +17,11 @@
   },
   "dependencies": {
     "@dembrane/access": "workspace:*",
+    "@dembrane/account": "workspace:*",
     "@dembrane/core": "workspace:*",
     "@dembrane/db": "workspace:*",
     "@dembrane/http": "workspace:*",
+    "@dembrane/i18n": "workspace:*",
     "@dembrane/observability": "workspace:*",
     "@dembrane/queue": "workspace:*",
     "@dembrane/ratelimit": "workspace:*",

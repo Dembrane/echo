@@ -27,6 +27,7 @@ run("support routes", () => {
   let clock = Date.UTC(2026, 10, 1, 9);
   const people = new Map<string, Signed>();
   let staff: Signed;
+  const emails: { to: string; data: Record<string, string> }[] = [];
 
   type Who = Signed & { appUserId: string; email: string };
   const person = async (o: { first?: string; last?: string; staff?: boolean } = {}) => {
@@ -70,6 +71,15 @@ run("support routes", () => {
         now: () => {
           clock += 60_000;
           return new Date(clock);
+        },
+        replyEmail: {
+          jobs: {
+            enqueue: async (_def, p) => {
+              emails.push({ to: p.to, data: p.data });
+            },
+          },
+          dashboardUrl: "https://dash.test",
+          content: "full",
         },
       }),
     );
@@ -336,7 +346,7 @@ run("support routes", () => {
     expect((await thread(requester, t.id)).status).toBe("waiting_on_dembrane");
   });
 
-  test("a staff note never reaches the customer, on the thread or the list", async () => {
+  test("a staff note never reaches the customer, on the thread, the list or by email", async () => {
     const { ws, requester } = await team();
     const t = await raised(requester, ws);
     const say = (body: unknown) => call(staff, "POST", `${S}/tickets/${t.id}/messages`, body);
@@ -356,6 +366,12 @@ run("support routes", () => {
       ["public", "Fixed, try again", "Sam Staff", true],
     ]);
     expect(full.first_response_at).not.toBeNull();
+    expect(emails.filter((e) => e.data.ticket_url?.endsWith(t.id))).toEqual([
+      {
+        to: requester.email,
+        data: expect.objectContaining({ message: "Fixed, try again", author_name: "Sam" }),
+      },
+    ]);
   });
 
   test("staff see the page a ticket was raised from; the customer does not", async () => {
@@ -580,6 +596,9 @@ run("support routes", () => {
       workspace: { id: ws, name: "Research" },
     });
     expect(seen.messages.map((m) => [m.from, m.body])).toEqual([["dembrane", "Want a hand?"]]);
+    expect(emails.filter((e) => e.data.ticket_url?.endsWith(t.id))).toEqual([
+      { to: requester.email, data: expect.objectContaining({ message: "Want a hand?" }) },
+    ]);
   });
 
   test("staff cannot open on behalf or place into a workspace the requester does not reach", async () => {

@@ -155,6 +155,44 @@ const previews: Record<string, Preview> = {
       conversation_name: "Wijkgesprek Overvecht",
     },
   }),
+  support_reply: catalog({
+    template: "support_reply",
+    data: {
+      content: "full",
+      ticket_number: "42",
+      ticket_url: `${D}/en-US/support/1`,
+      resolved: "no",
+      first_name: "Anna",
+      subject: "Export to PDF spins forever",
+      message:
+        "Thanks for the details.\n\nWe found the cause and shipped a fix. Could you try again?",
+      author_name: "Sameer",
+    },
+  }),
+  support_opened: catalog({
+    template: "support_opened",
+    data: {
+      content: "full",
+      ticket_number: "43",
+      ticket_url: `${D}/en-US/support/2`,
+      resolved: "no",
+      first_name: "Anna",
+      subject: "Your export did not finish",
+      message:
+        "We saw your PDF export stop halfway this morning. We restarted it and it finished; the file is in your downloads now.",
+      author_name: "Sameer",
+    },
+  }),
+  support_reply_pointer: catalog({
+    template: "support_reply",
+    data: {
+      content: "pointer",
+      ticket_number: "42",
+      ticket_url: `${D}/en-US/support/1`,
+      resolved: "yes",
+      first_name: "Anna",
+    },
+  }),
   support_request: (l) =>
     supportAccessEmail(
       "Participatie 2027",

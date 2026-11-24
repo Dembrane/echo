@@ -17,6 +17,7 @@ import type {
   ViewerFacts,
   WorkspaceChoice as WorkspaceRecord,
 } from "./model";
+import type { ReplyEmail } from "./reply-email";
 import {
   assign,
   inbox,
@@ -37,6 +38,7 @@ export interface SupportDeps {
   readonly staffAudit: StaffAudit;
   readonly limiter: RateLimiter;
   readonly now: () => Date;
+  readonly replyEmail: ReplyEmail;
 }
 
 /** Per person, far above what anyone typing needs. */
@@ -243,14 +245,19 @@ export function supportRoutes(d: SupportDeps) {
   app.post(`${S}/tickets`, async (c) => {
     const who = await staff(c, "support.ticket.open");
     const b = await body(c, K.StaffOpenRequest);
-    const t = await staffOpen(d.db, who, {
-      requesterEmail: b.requester_email,
-      workspaceId: b.workspace_id,
-      internal: b.internal,
-      subject: b.subject,
-      body: b.body,
-      now: now(),
-    });
+    const t = await staffOpen(
+      d.db,
+      who,
+      {
+        requesterEmail: b.requester_email,
+        workspaceId: b.workspace_id,
+        internal: b.internal,
+        subject: b.subject,
+        body: b.body,
+        now: now(),
+      },
+      d.replyEmail,
+    );
     return c.json(await staffView(d.db, who.directusUserId, t, c.get("logger")), 201);
   });
   app.get(`${S}/tickets/:id`, async (c) => {
@@ -261,7 +268,7 @@ export function supportRoutes(d: SupportDeps) {
   app.post(`${S}/tickets/:id/messages`, async (c) => {
     const who = await staff(c, "support.ticket.message", ticket(c));
     const b = await body(c, K.StaffMessageRequest);
-    const t = await staffMessage(d.db, who, p(c, "id"), { ...b, now: now() });
+    const t = await staffMessage(d.db, who, p(c, "id"), { ...b, now: now() }, d.replyEmail);
     return c.json(await staffView(d.db, who.directusUserId, t, c.get("logger")));
   });
   app.post(`${S}/tickets/:id/resolve`, async (c) => {

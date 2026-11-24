@@ -11,6 +11,7 @@ import {
   personByEmail,
   placeTicket,
   type Queue,
+  type ReplyEmail,
   raiseTicket,
   requesterReply,
   setCategory,
@@ -119,8 +120,13 @@ run("support, staff side", () => {
     });
   const seen = async (who: Person) =>
     (await myTickets(db, await viewerFacts(db, who))).map((t) => t.id);
+  const noEmail: ReplyEmail = {
+    jobs: { enqueue: async () => null },
+    dashboardUrl: "https://dash.test",
+    content: "full",
+  };
   const say = (who: Person, id: string, body: string, now: string, more = {}) =>
-    staffMessage(db, who, id, { body, note: false, resolve: false, now, ...more });
+    staffMessage(db, who, id, { body, note: false, resolve: false, now, ...more }, noEmail);
   const notFound = { code: "support.ticket_not_found", status: 404 };
   const opening = {
     requesterEmail: null,
@@ -304,12 +310,17 @@ run("support, staff side", () => {
 
   test("an internal ticket has no requester or org and reaches no customer", async () => {
     const staff = await person();
-    const t = await staffOpen(db, staff, {
-      ...opening,
-      internal: true,
-      subject: "Renewal risk",
-      body: "They might leave",
-    });
+    const t = await staffOpen(
+      db,
+      staff,
+      {
+        ...opening,
+        internal: true,
+        subject: "Renewal risk",
+        body: "They might leave",
+      },
+      noEmail,
+    );
     expect(t).toMatchObject({
       kind: "internal",
       scope: "internal",
@@ -337,11 +348,16 @@ run("support, staff side", () => {
   test("opening on someone's behalf finds them by email and waits on them", async () => {
     const { orgId, ws, requester, wsAdmin } = await team();
     const staff = await person();
-    const t = await staffOpen(db, staff, {
-      ...opening,
-      requesterEmail: requester.email.toUpperCase(),
-      workspaceId: ws,
-    });
+    const t = await staffOpen(
+      db,
+      staff,
+      {
+        ...opening,
+        requesterEmail: requester.email.toUpperCase(),
+        workspaceId: ws,
+      },
+      noEmail,
+    );
     expect(t).toMatchObject({
       kind: "request",
       scope: "workspace",
@@ -360,7 +376,12 @@ run("support, staff side", () => {
     ]);
     expect(await seen(requester)).toContain(t.id);
     expect(await seen(wsAdmin)).toContain(t.id);
-    const unplaced = await staffOpen(db, staff, { ...opening, requesterEmail: requester.email });
+    const unplaced = await staffOpen(
+      db,
+      staff,
+      { ...opening, requesterEmail: requester.email },
+      noEmail,
+    );
     expect(unplaced).toMatchObject({ scope: "unplaced", orgId: null, workspaceId: null });
   });
 
@@ -369,18 +390,23 @@ run("support, staff side", () => {
     const staff = await person();
     const subject = `Nobody ${wordToken()}`;
     for (const requesterEmail of ["nobody@example.test", null]) {
-      const opened = staffOpen(db, staff, { ...opening, subject, requesterEmail });
+      const opened = staffOpen(db, staff, { ...opening, subject, requesterEmail }, noEmail);
       await expect(opened).rejects.toBeInstanceOf(ValidationError);
       await expect(opened).rejects.toMatchObject({ code: "support.requester_unknown" });
     }
     const gone = await newWorkspace(orgId, "Gone");
     await removeWorkspace(gone);
-    const intoGone = staffOpen(db, staff, {
-      ...opening,
-      subject,
-      requesterEmail: requester.email,
-      workspaceId: gone,
-    });
+    const intoGone = staffOpen(
+      db,
+      staff,
+      {
+        ...opening,
+        subject,
+        requesterEmail: requester.email,
+        workspaceId: gone,
+      },
+      noEmail,
+    );
     await expect(intoGone).rejects.toBeInstanceOf(NotFoundError);
     await expect(intoGone).rejects.toMatchObject({ code: "workspace.not_found" });
     expect(await sql`select id from support_ticket where subject = ${subject}`).toHaveLength(0);
@@ -430,12 +456,17 @@ run("support, staff side", () => {
     const staff = await person();
     const subject = `Stray ${wordToken()}`;
     const refused = { code: "validation.invalid_input", status: 422 };
-    const opened = staffOpen(db, staff, {
-      ...opening,
-      subject,
-      requesterEmail: requester.email,
-      workspaceId: elsewhere,
-    });
+    const opened = staffOpen(
+      db,
+      staff,
+      {
+        ...opening,
+        subject,
+        requesterEmail: requester.email,
+        workspaceId: elsewhere,
+      },
+      noEmail,
+    );
     await expect(opened).rejects.toBeInstanceOf(ValidationError);
     await expect(opened).rejects.toMatchObject(refused);
     expect(await sql`select id from support_ticket where subject = ${subject}`).toHaveLength(0);

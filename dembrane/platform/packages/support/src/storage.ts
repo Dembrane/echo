@@ -331,6 +331,27 @@ export async function displayNames(
   );
 }
 
+type Contact = { email: string | null; firstName: string | null; language: string | null };
+
+/** Address, first name and dashboard language by user id; people who are gone are left out. */
+export async function contacts(
+  c: Conn,
+  userIds: readonly (string | null)[],
+): Promise<Map<string, Contact>> {
+  const want = ids(userIds);
+  if (!want.length) return new Map();
+  const rows = await c
+    .select({
+      id: directus_users.id,
+      email: directus_users.email,
+      firstName: directus_users.first_name,
+      language: directus_users.language,
+    })
+    .from(directus_users)
+    .where(inArray(directus_users.id, want));
+  return new Map(rows.map(({ id, ...contact }) => [id, contact]));
+}
+
 export async function placeNames(
   c: Conn,
   ts: readonly Pick<Ticket, "orgId" | "workspaceId">[],

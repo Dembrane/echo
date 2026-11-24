@@ -997,3 +997,83 @@ msgstr "Offerte lezen:"
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.footer"
 msgstr "Je krijgt deze e-mail omdat {inviter_name} dit adres heeft toegevoegd aan het account van {org_name} op dembrane."
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.subject"
+msgstr "We hebben gereageerd op je ticket #{number}: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.subject_pointer"
+msgstr "Je hebt een reactie op je ticket #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.heading"
+msgstr "We hebben gereageerd op je ticket #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.greeting"
+msgstr "Hoi {first_name},"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.greeting_anonymous"
+msgstr "Hoi,"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.replied"
+msgstr "{name} van dembrane heeft gereageerd:"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.team_replied"
+msgstr "Het dembrane-team heeft gereageerd:"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.pointer"
+msgstr "Je hebt een nieuwe reactie van dembrane op ticket #{number}."
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.read_rest"
+msgstr "Lees de rest op dembrane"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.read_rest_text"
+msgstr "Lees de rest op dembrane:"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.resolved"
+msgstr "We hebben dit ticket gemarkeerd als opgelost. Reageer op dembrane als je toch nog hulp nodig hebt."
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.cta"
+msgstr "Bekijken en reageren"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.text_cta"
+msgstr "Bekijken en reageren:"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.no_reply"
+msgstr "Reacties op deze e-mail worden niet gelezen. Reageer in plaats daarvan op dembrane."
+
+#. js-lingui-explicit-id
+msgid "email.support_opened.subject"
+msgstr "We hebben ticket #{number} voor je geopend: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_opened.subject_pointer"
+msgstr "dembrane heeft een ticket voor je geopend: #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_opened.heading"
+msgstr "We hebben een ticket voor je geopend: #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_opened.wrote"
+msgstr "{name} van dembrane schreef:"
+
+#. js-lingui-explicit-id
+msgid "email.support_opened.team_wrote"
+msgstr "Het dembrane-team schreef:"
+
+#. js-lingui-explicit-id
+msgid "email.support_opened.pointer"
+msgstr "Je hebt een nieuw bericht van dembrane over ticket #{number}."

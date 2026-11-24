@@ -2,6 +2,7 @@ import type { Principal } from "@dembrane/access";
 import { ConflictError, isUuid, NotFoundError, ValidationError } from "@dembrane/core";
 import { fieldErrors } from "@dembrane/http/zod";
 import type { InboxRow, Queue, StaffTicket, TicketCategory, WorkspaceChoice } from "./model";
+import type { ReplyEmail } from "./reply-email";
 import { openTicket, postMessage, resolveTicket } from "./service";
 import {
   type Conn,
@@ -58,6 +59,7 @@ export async function staffMessage(
   who: Principal,
   id: string,
   i: { body: string; note: boolean; resolve: boolean; now: string },
+  replyEmail: ReplyEmail,
 ): Promise<StaffTicket> {
   const t = await staffTicket(c, id);
   await postMessage(c, {
@@ -68,6 +70,7 @@ export async function staffMessage(
     visibility: i.note ? "internal_note" : "public",
     resolve: i.resolve,
     now: i.now,
+    replyEmail,
   });
   return staffTicket(c, t.id);
 }
@@ -109,6 +112,7 @@ export async function staffOpen(
     body: string;
     now: string;
   },
+  replyEmail: ReplyEmail,
 ): Promise<StaffTicket> {
   const opened = {
     source: "staff",
@@ -117,6 +121,7 @@ export async function staffOpen(
     openedBy: who.directusUserId,
     by: "staff",
     now: i.now,
+    replyEmail,
   } as const;
   if (i.internal) {
     const t = await openTicket(c, {

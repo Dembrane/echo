@@ -1590,6 +1590,11 @@ export async function staffReply(
         body: input.body,
         resolve: input.close,
         now: d.now().toISOString(),
+        replyEmail: {
+          jobs: d.jobs,
+          dashboardUrl: d.settings.dashboardUrl,
+          content: d.settings.ticketContent,
+        },
       });
       await emit(d, tx, {
         orgId: org.id,

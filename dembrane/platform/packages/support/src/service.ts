@@ -11,6 +11,7 @@ import type {
   TicketSource,
   ViewerFacts,
 } from "./model";
+import { queueReplyEmail, type ReplyEmail } from "./reply-email";
 import {
   type Conn,
   insertMessage,
@@ -51,6 +52,8 @@ export function openTicket(
     suggestedCategory?: TicketCategory | null;
     context?: Record<string, unknown>;
     now: string;
+    /** Emails the requester a ticket staff opened for them; absent, nobody is emailed. */
+    replyEmail?: ReplyEmail;
   },
 ): Promise<Ticket> {
   return c.transaction(async (tx) => {
@@ -80,7 +83,9 @@ export function openTicket(
       updatedAt: i.now,
     });
     await insertMessage(tx, id, first);
-    return found(await ticketById(tx, id));
+    const t = found(await ticketById(tx, id));
+    if (i.replyEmail) await queueReplyEmail(tx, i.replyEmail, t, first, "opened");
+    return t;
   });
 }
 
@@ -94,6 +99,8 @@ export async function postMessage(
     visibility?: MessageVisibility;
     resolve?: boolean;
     now: string;
+    /** Emails the requester a staff reply; absent, nobody is emailed. */
+    replyEmail?: ReplyEmail;
   },
 ): Promise<Ticket> {
   if (i.visibility === "internal_note" && !i.fromStaff)
@@ -118,6 +125,8 @@ export async function postMessage(
     const customerSeesChange = m.visibility === "public" || i.resolve === true;
     await insertMessage(tx, t.id, m);
     if (customerSeesChange) await writeClock(tx, t.id, clock, i.now);
+    if (i.replyEmail)
+      await queueReplyEmail(tx, i.replyEmail, t, m, i.resolve ? "resolved" : "replied");
     return found(await ticketById(tx, t.id));
   });
 }
