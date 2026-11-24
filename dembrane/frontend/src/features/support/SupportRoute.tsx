@@ -12,7 +12,8 @@ import {
 } from "@mantine/core";
 import { useDisclosure, useDocumentTitle } from "@mantine/hooks";
 import { CaretDownIcon, PlusIcon } from "@phosphor-icons/react";
-import { useLocation } from "react-router";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router";
 import { useFormatDate } from "@/components/announcement/utils/dateUtils";
 import { I18nLink } from "@/components/common/i18nLink";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
@@ -20,12 +21,27 @@ import { PageContainer } from "@/components/layout/PageContainer";
 import { type CustomerTicket, useMyTickets } from "./api";
 import { ticketFacts } from "./labels";
 import { NewTicketModal } from "./NewTicketModal";
+import type { Compose, SupportState } from "./origin";
 import { StatusBadge } from "./parts";
 
 export const SupportRoute = () => {
 	useDocumentTitle(t`Support | dembrane`);
 	const { data: tickets, isLoading, error, refetch } = useMyTickets();
 	const [raising, raise] = useDisclosure(false);
+	const [draft, setDraft] = useState<Compose | null>(null);
+	const location = useLocation();
+	const navigate = useNavigate();
+	const state = location.state as SupportState;
+	// Open once: clear compose so back/refresh does not reopen.
+	useEffect(() => {
+		if (!state?.compose) return;
+		setDraft(state.compose);
+		raise.open();
+		navigate(`${location.pathname}${location.search}`, {
+			replace: true,
+			state: state.from ? { from: state.from } : null,
+		});
+	}, [state, location.pathname, location.search, navigate, raise.open]);
 	return (
 		<PageContainer width="md">
 			<Stack gap="lg">
@@ -35,7 +51,10 @@ export const SupportRoute = () => {
 					</Title>
 					<Button
 						leftSection={<PlusIcon size={16} />}
-						onClick={raise.open}
+						onClick={() => {
+							setDraft(null);
+							raise.open();
+						}}
 						data-testid="support-new-ticket"
 					>
 						<Trans>New ticket</Trans>
@@ -45,7 +64,14 @@ export const SupportRoute = () => {
 				{error && <ErrorNotice error={error} onRetry={() => refetch()} />}
 				{tickets && <TicketList tickets={tickets} />}
 			</Stack>
-			<NewTicketModal opened={raising} onClose={raise.close} />
+			<NewTicketModal
+				opened={raising}
+				draft={draft}
+				onClose={() => {
+					raise.close();
+					setDraft(null);
+				}}
+			/>
 		</PageContainer>
 	);
 };

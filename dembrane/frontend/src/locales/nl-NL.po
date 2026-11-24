@@ -2189,7 +2189,7 @@ msgstr "Een object buiten deze weergave"
 msgid "An optional second screen after the disclosure."
 msgstr "Een optioneel tweede scherm na de disclaimer."
 
-#: src/components/error/ErrorPageContent.tsx:33
+#: src/components/error/ErrorPageContent.tsx:43
 msgid "An unexpected error occurred. Reloading or returning home usually helps."
 msgstr "Er ging iets onverwachts mis. Opnieuw laden of teruggaan naar home helpt meestal."
 
@@ -4119,12 +4119,13 @@ msgid "Consolidated arguments"
 msgstr "Samengevoegde argumenten"
 
 #. js-lingui-explicit-id
-#: src/components/error/actions.ts:23
+#: src/components/error/actions.ts:24
 msgid "error.action.contact_support"
 msgstr "Neem contact op met support"
 
-#~ msgid "Contact support"
-#~ msgstr "Contact met support"
+#: src/components/error/ErrorPageContent.tsx:80
+msgid "Contact support"
+msgstr "Contact met support"
 
 #: src/routes/workspaces/WorkspaceSelectorRoute.tsx:363
 msgid "Contact the admin if this was unexpected."
@@ -5815,7 +5816,7 @@ msgid "Email"
 msgstr "E-mail"
 
 #. js-lingui-explicit-id
-#: src/components/error/actions.ts:19
+#: src/components/error/actions.ts:20
 msgid "error.action.contact_admin_named"
 msgstr "E-mail {name}"
 
@@ -5841,7 +5842,7 @@ msgid "Email verification | dembrane"
 msgstr "E-mailverificatie | dembrane"
 
 #. js-lingui-explicit-id
-#: src/components/error/actions.ts:15
+#: src/components/error/actions.ts:16
 msgid "error.action.contact_admin"
 msgstr "E-mail je beheerder"
 
@@ -7105,7 +7106,7 @@ msgstr "Volledig scherm"
 #~ msgid "Go Fullscreen"
 #~ msgstr "Volledig scherm"
 
-#: src/components/project/ProjectAccessGuard.tsx:121
+#: src/components/project/ProjectAccessGuard.tsx:126
 msgid "Go home"
 msgstr "Ga naar home"
 
@@ -7613,7 +7614,7 @@ msgstr "Inactief"
 
 #: src/features/sidebar/views/InboxView.tsx:142
 #: src/features/sidebar/blocks/InboxBlock.tsx:37
-#: src/components/layout/BaseLayout.tsx:83
+#: src/components/layout/BaseLayout.tsx:85
 #: src/components/inbox/Inbox.tsx:166
 #: src/components/inbox/Inbox.tsx:181
 msgid "Inbox"
@@ -8755,7 +8756,7 @@ msgid "Log in | dembrane"
 msgstr "Inloggen | dembrane"
 
 #. js-lingui-explicit-id
-#: src/components/error/actions.ts:28
+#: src/components/error/actions.ts:29
 msgid "error.action.sign_in"
 msgstr "Opnieuw inloggen"
 
@@ -9574,8 +9575,8 @@ msgstr "Nieuwe projecten voegen dembrane niet meer als standaard transcriptieter
 #~ msgid "New runs"
 #~ msgstr "Nieuwe uitvoeringen"
 
-#: src/features/support/SupportRoute.tsx:41
-#: src/features/support/NewTicketModal.tsx:48
+#: src/features/support/SupportRoute.tsx:60
+#: src/features/support/NewTicketModal.tsx:50
 #: src/features/support/staff/StaffNewTicketModal.tsx:34
 #: src/features/support/staff/InboxPanel.tsx:86
 msgid "New ticket"
@@ -9944,7 +9945,7 @@ msgstr "Niemand met dit e-mailadres"
 msgid "No one's on the workspace yet."
 msgstr "Nog niemand in de werkruimte."
 
-#: src/features/support/SupportRoute.tsx:74
+#: src/features/support/SupportRoute.tsx:100
 msgid "No open tickets. Ask us anything, we answer here."
 msgstr "Geen open tickets. Vraag ons gerust van alles, we antwoorden hier."
 
@@ -10106,7 +10107,7 @@ msgstr "Nog geen spanningen. Die verschijnen na de eerste analyse."
 msgid "No tickets here."
 msgstr "Geen tickets hier."
 
-#: src/features/support/SupportRoute.tsx:58
+#: src/features/support/SupportRoute.tsx:84
 msgid "No tickets yet. Ask us anything, we answer here."
 msgstr "Nog geen tickets. Vraag ons gerust wat, we antwoorden hier."
 
@@ -11056,7 +11057,7 @@ msgstr "Eigenaar-organisatie"
 #~ msgid "Page Content"
 #~ msgstr "Pagina inhoud"
 
-#: src/components/error/ErrorPageContent.tsx:21
+#: src/components/error/ErrorPageContent.tsx:31
 msgid "Page not found"
 msgstr "Pagina niet gevonden"
 
@@ -11246,7 +11247,7 @@ msgstr "Wachtwoord voldoet niet aan de vereisten."
 msgid "Passwords do not match"
 msgstr "Wachtwoorden komen niet overeen"
 
-#: src/features/support/NewTicketModal.tsx:129
+#: src/features/support/NewTicketModal.tsx:142
 msgid "Paste a screenshot here to attach it"
 msgstr "Plak hier een screenshot om het toe te voegen"
 
@@ -11926,6 +11927,11 @@ msgstr "Privéwerkruimtes zijn beschikbaar met een betaald abonnement."
 #: src/components/project/ProjectSharingModal.tsx:256
 msgid "Private. Add people to share it."
 msgstr "Privé. Voeg mensen toe om het te delen."
+
+#. js-lingui-explicit-id
+#: src/components/error/contactSupport.ts:43
+msgid "error.support_subject"
+msgstr "Probleem: {title}"
 
 #: src/components/verify/topics.tsx:63
 msgid "Problems, risks or doubts the group named itself."
@@ -12691,8 +12697,8 @@ msgid "participant.button.reload"
 msgstr "Pagina herladen"
 
 #: src/features/sidebar/AppSidebar.tsx:122
-#: src/components/layout/BaseLayout.tsx:39
-#: src/components/error/ErrorPageContent.tsx:53
+#: src/components/layout/BaseLayout.tsx:40
+#: src/components/error/ErrorPageContent.tsx:63
 #: src/components/error/ErrorBoundary.tsx:54
 msgid "Reload page"
 msgstr "Pagina opnieuw laden"
@@ -13182,7 +13188,7 @@ msgstr "Oplossen"
 msgid "Resolved"
 msgstr "Opgelost"
 
-#: src/features/support/SupportRoute.tsx:92
+#: src/features/support/SupportRoute.tsx:118
 msgid "Resolved ({count})"
 msgstr "Opgelost ({count})"
 
@@ -13313,7 +13319,7 @@ msgstr "Hertranscriptie gestart. Nieuw gesprek wordt binnenkort beschikbaar."
 #~ msgid "Retry Upload"
 #~ msgstr "Opnieuw uploaden"
 
-#: src/components/error/ErrorPageContent.tsx:61
+#: src/components/error/ErrorPageContent.tsx:88
 #: src/components/error/ErrorBoundary.tsx:62
 msgid "Return home"
 msgstr "Terug naar home"
@@ -13902,7 +13908,7 @@ msgid "See audio quality indicators for noise, silence and overlapping speech."
 msgstr "Bekijk audiokwaliteitsindicatoren voor ruis, stilte en overlappende spraak."
 
 #. js-lingui-explicit-id
-#: src/components/error/actions.ts:29
+#: src/components/error/actions.ts:30
 msgid "error.action.upgrade"
 msgstr "Abonnementen bekijken"
 
@@ -14109,7 +14115,7 @@ msgstr "Self-serve"
 #: src/routes/project/chat/ProjectChatRoute.tsx:1001
 #: src/routes/project/chat/NewChatRoute.tsx:656
 #: src/features/support/SupportTicketRoute.tsx:175
-#: src/features/support/NewTicketModal.tsx:143
+#: src/features/support/NewTicketModal.tsx:156
 #: src/components/feedback/ResponseFeedbackControls.tsx:219
 #: src/components/chat/AgenticChatPanel.tsx:2346
 msgid "Send"
@@ -14679,7 +14685,7 @@ msgstr "Wordt getoond in de organisatiekop en in onderwerpregels van e-mails."
 msgid "Side by side"
 msgstr "Naast elkaar"
 
-#: src/components/layout/BaseLayout.tsx:31
+#: src/components/layout/BaseLayout.tsx:32
 msgid "Sidebar couldn't load."
 msgstr "De zijbalk kon niet worden geladen."
 
@@ -14790,8 +14796,9 @@ msgstr "Iets blokkeert je verbinding. Je audio wordt niet opgeslagen tenzij dit 
 #: src/routes/project/conversation/ProjectConversationRoute.tsx:243
 #: src/routes/auth/Login.tsx:286
 #: src/components/report/reportError.ts:22
-#: src/components/project/ProjectAccessGuard.tsx:109
-#: src/components/error/ErrorPageContent.tsx:23
+#: src/components/project/ProjectAccessGuard.tsx:114
+#: src/components/error/ErrorPageContent.tsx:33
+#: src/components/error/ErrorPageContent.tsx:74
 #: src/components/error/ErrorBoundary.tsx:44
 #: src/components/conversation/ConversationEdit.tsx:350
 msgid "Something went wrong"
@@ -15232,7 +15239,7 @@ msgstr "Strategische Planning"
 msgid "Strong password"
 msgstr "Sterk wachtwoord"
 
-#: src/features/support/NewTicketModal.tsx:119
+#: src/features/support/NewTicketModal.tsx:132
 #: src/features/support/staff/StaffNewTicketModal.tsx:114
 msgid "Subject"
 msgstr "Onderwerp"
@@ -15363,7 +15370,7 @@ msgid "Superseded"
 msgstr "Vervangen"
 
 #: src/features/support/SupportTicketRoute.tsx:58
-#: src/features/support/SupportRoute.tsx:34
+#: src/features/support/SupportRoute.tsx:50
 #: src/features/support/staff/StaffTicketRoute.tsx:87
 #: src/features/sidebar/views/HelpView.tsx:28
 #: src/features/sidebar/blocks/HelpBlock.tsx:48
@@ -15371,7 +15378,7 @@ msgid "Support"
 msgstr "Ondersteuning"
 
 #: src/features/support/SupportTicketRoute.tsx:44
-#: src/features/support/SupportRoute.tsx:26
+#: src/features/support/SupportRoute.tsx:28
 #: src/features/support/staff/StaffTicketRoute.tsx:73
 msgid "Support | dembrane"
 msgstr "Ondersteuning | dembrane"
@@ -15558,7 +15565,7 @@ msgstr "Taken"
 msgid "Tell the workspace admins what you need access for. This note is optional."
 msgstr "Vertel de beheerders van de werkruimte waarvoor je toegang nodig hebt. Deze notitie is optioneel."
 
-#: src/features/support/NewTicketModal.tsx:125
+#: src/features/support/NewTicketModal.tsx:138
 msgid "Tell us more"
 msgstr "Vertel ons meer"
 
@@ -16475,7 +16482,7 @@ msgstr "Dit is dringend"
 #~ msgid "This is wrong"
 #~ msgstr ""
 
-#: src/components/project/ProjectAccessGuard.tsx:107
+#: src/components/project/ProjectAccessGuard.tsx:112
 msgid "This isn't available to you"
 msgstr "Dit is niet beschikbaar voor jou"
 
@@ -17268,7 +17275,7 @@ msgid "Try again"
 msgstr "Opnieuw proberen"
 
 #. js-lingui-explicit-id
-#: src/components/error/actions.ts:27
+#: src/components/error/actions.ts:28
 msgid "error.action.retry"
 msgstr "Opnieuw proberen"
 
@@ -18258,7 +18265,7 @@ msgstr "We konden je betaalmethode niet belasten"
 #~ msgid "We couldn’t enable two-factor authentication. Double-check your code and try again."
 #~ msgstr "We konden tweestapsverificatie niet inschakelen. Controleer je code en probeer het opnieuw."
 
-#: src/components/error/ErrorPageContent.tsx:29
+#: src/components/error/ErrorPageContent.tsx:39
 msgid "We couldn't find the page you were looking for. It may have moved."
 msgstr "We konden de pagina die je zocht niet vinden. Misschien is hij verplaatst."
 
@@ -18494,7 +18501,7 @@ msgstr "Wat hier op het spel staat"
 msgid "What is it about, who takes part and where? You can also paste the agenda or the invitation."
 msgstr "Waar gaat het over, wie doet er mee en waar is het? Je kunt ook de agenda of de uitnodiging plakken."
 
-#: src/features/support/NewTicketModal.tsx:99
+#: src/features/support/NewTicketModal.tsx:112
 #: src/components/feedback/ReportIssueModal.tsx:156
 msgid "What is it about?"
 msgstr "Waar gaat het over?"
@@ -18669,7 +18676,7 @@ msgstr "Waar wil je naartoe?"
 msgid "Where would you like to start?"
 msgstr "Waar wil je beginnen?"
 
-#: src/features/support/NewTicketModal.tsx:111
+#: src/features/support/NewTicketModal.tsx:124
 msgid "Where?"
 msgstr "Waar?"
 
@@ -19227,7 +19234,7 @@ msgstr "Je hebt deze run gestopt."
 msgid "You were trying to {action}."
 msgstr "Je wilde {action}."
 
-#: src/features/support/NewTicketModal.tsx:147
+#: src/features/support/NewTicketModal.tsx:160
 msgid "You, your admins and dembrane can see this ticket."
 msgstr "Jij, je beheerders en dembrane kunnen dit ticket zien."
 

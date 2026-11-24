@@ -15,7 +15,7 @@ Help sits at the bottom of the sidebar, in the section "Help". For a problem or 
 | See what changed in dembrane | "What's new" |
 | Read how something works | "Documentation" |
 | Have someone from dembrane look inside your workspace | Allow [support access](#let-dembrane-staff-into-your-workspace) |
-| Reach a person | Email support@dembrane.com |
+| Reach a person | "Support", then "New ticket". Email support@dembrane.com as a fallback |
 
 When the sidebar is collapsed, the Help entries sit behind a question mark.
 
@@ -51,10 +51,17 @@ ones.
 "Documentation" opens this site, docs.dembrane.com. With the interface in Dutch it opens the
 Dutch start page.
 
+## Support
+
+"Support", under "Help", is the way to reach a person: press "New ticket", or open a ticket you
+sent before. When an error message has a "Contact support" button, it opens a new ticket with
+"Something's wrong" and a subject already filled in. The error and the page you were on are
+sent with it.
+
 ## Email
 
-Write to support@dembrane.com when you need a person to answer. It is also the address for
-things that have no button in the dashboard:
+Write to support@dembrane.com when you cannot use "Support", for example when you cannot log
+in. It is also the address for things that have no button in the dashboard:
 
 - deleting an organisation
 - moving the ownership of a workspace to someone else

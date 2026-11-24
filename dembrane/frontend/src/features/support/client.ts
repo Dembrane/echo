@@ -42,9 +42,22 @@ function replayUrl(): string | undefined {
 	}
 }
 
-export function clientContext(locale: string): ClientContext {
+// Prefer the ticket's own error over the latest shown.
+function lastErrorFor(code: string | null | undefined) {
+	const recent = recentError();
+	if (!code) return recent;
+	return {
+		at: recent?.code === code ? recent.at : new Date().toISOString(),
+		code,
+	};
+}
+
+export function clientContext(
+	locale: string,
+	errorCode?: string | null,
+): ClientContext {
 	const browser = browserLabel(navigator.userAgent);
-	const lastError = recentError();
+	const lastError = lastErrorFor(errorCode);
 	const replay = replayUrl();
 	return {
 		...(BUILD_ID !== "unknown" && { release: BUILD_ID }),

@@ -6,7 +6,7 @@ import {
 	waitFor,
 	within,
 } from "@testing-library/react";
-import { Route, Routes, useLocation } from "react-router";
+import { type InitialEntry, Route, Routes, useLocation } from "react-router";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import type { CustomerTicket } from "./api";
 import { fakeApi, renderAt, setupDom, ticket } from "./testing";
@@ -33,6 +33,8 @@ vi.mock("@/features/sidebar/hooks/useSidebarView", () => ({
 }));
 
 const { SupportRoute } = await import("./SupportRoute");
+const { ErrorNotice } = await import("@/components/error/ErrorNotice");
+const { useProvideContactSupport } = await import("./origin");
 const { HelpBlock } = await import("@/features/sidebar/blocks/HelpBlock");
 const { HelpView } = await import("@/features/sidebar/views/HelpView");
 
@@ -46,10 +48,13 @@ beforeEach(() => {
 afterEach(cleanup);
 
 const Location = () => <output>{useLocation().pathname}</output>;
+const State = () => (
+	<output data-testid="state">{JSON.stringify(useLocation().state)}</output>
+);
 
 function list(
 	tickets: CustomerTicket[],
-	url = "/en-US/support",
+	url: InitialEntry = "/en-US/support",
 	Help = HelpBlock,
 ) {
 	const calls = fakeApi((c) =>
@@ -65,6 +70,7 @@ function list(
 					<>
 						<Help />
 						<SupportRoute />
+						<State />
 					</>
 				}
 			/>
@@ -197,3 +203,122 @@ it.each(helps)(
 		);
 	},
 );
+
+const failed = {
+	action: "contact_support",
+	code: "billing.request_failed",
+	params: { reason: "x" },
+};
+const Failing = () => {
+	useProvideContactSupport(true);
+	return <ErrorNotice error={failed} />;
+};
+
+async function sendFilledIn(calls: ReturnType<typeof list>) {
+	fireEvent.change(screen.getByLabelText("Tell us more"), {
+		target: { value: "It broke." },
+	});
+	fireEvent.click(screen.getByRole("button", { name: "Send" }));
+	await waitFor(() =>
+		expect(calls.some((c) => c.method === "POST")).toBe(true),
+	);
+	return calls.find((c) => c.method === "POST")?.body as {
+		client: { last_error?: { code: string } };
+	};
+}
+
+it("opens a new ticket filled in from an error once, then forgets it", async () => {
+	const calls = list([], {
+		pathname: "/en-US/support",
+		state: {
+			compose: {
+				error_code: "billing.request_failed",
+				subject: "Problem: Boom.",
+				topic: "problem",
+			},
+			from: "/en-US/w/ws-a/projects",
+		},
+	});
+	const subject = (await screen.findByLabelText("Subject")) as HTMLInputElement;
+	expect(subject.value).toBe("Problem: Boom.");
+	expect(
+		(
+			screen.getByRole("radio", {
+				name: "Something's wrong",
+			}) as HTMLInputElement
+		).checked,
+	).toBe(true);
+	expect(
+		(screen.getByLabelText("Tell us more") as HTMLTextAreaElement).value,
+	).toBe("");
+	await waitFor(() =>
+		expect(JSON.parse(screen.getByTestId("state").textContent ?? "")).toEqual({
+			from: "/en-US/w/ws-a/projects",
+		}),
+	);
+	const sent = await sendFilledIn(calls);
+	expect(sent).toMatchObject({
+		kind: "request",
+		page_url: `${window.location.origin}/en-US/w/ws-a/projects`,
+		subject: "Problem: Boom.",
+		suggested_category: "problem",
+	});
+	expect(sent.client.last_error?.code).toBe("billing.request_failed");
+});
+
+it("an error's Contact support opens that form from the page it showed on", async () => {
+	const calls = fakeApi((c) =>
+		c.method === "POST" ? ticket({ id: "new-ticket" }) : { tickets: [] },
+	);
+	renderAt(
+		"/en-US/w/ws-a/projects",
+		<Routes>
+			<Route path="/:language/w/:workspaceId/projects" element={<Failing />} />
+			<Route path="/:language/support" element={<SupportRoute />} />
+			<Route path="/:language/support/:ticketId" element={<Location />} />
+		</Routes>,
+	);
+	fireEvent.click(
+		await screen.findByRole("button", { name: "Contact support" }),
+	);
+	const subject = (await screen.findByLabelText("Subject")) as HTMLInputElement;
+	expect(subject.value).toMatch(/^Problem: \S/);
+	const sent = await sendFilledIn(calls);
+	expect(sent).toMatchObject({
+		page_url: `${window.location.origin}/en-US/w/ws-a/projects`,
+		suggested_category: "problem",
+	});
+	expect(sent.client.last_error?.code).toBe("billing.request_failed");
+});
+
+it("a fresh error's form replaces one already open", async () => {
+	fakeApi(() => ({ tickets: [] }));
+	renderAt(
+		"/en-US/support",
+		<Routes>
+			<Route
+				path="/:language/support"
+				element={
+					<>
+						<Failing />
+						<SupportRoute />
+					</>
+				}
+			/>
+		</Routes>,
+	);
+	fireEvent.click(await screen.findByRole("button", { name: "New ticket" }));
+	fireEvent.change(await screen.findByLabelText("Subject"), {
+		target: { value: "Mine" },
+	});
+	const [contact] = await screen.findAllByRole("button", {
+		hidden: true,
+		name: "Contact support",
+	});
+	fireEvent.click(contact as HTMLElement);
+	await waitFor(() =>
+		expect(
+			(screen.getByLabelText("Subject") as HTMLInputElement).value,
+		).toMatch(/^Problem: \S/),
+	);
+});

@@ -32,14 +32,16 @@ import {
 	type Topic,
 	workspaceOption,
 } from "./labels";
-import { pageUrl } from "./origin";
+import { type Compose, pageUrl } from "./origin";
 
 export function NewTicketModal({
 	opened,
 	onClose,
+	draft = null,
 }: {
 	opened: boolean;
 	onClose: () => void;
+	draft?: Compose | null;
 }) {
 	return (
 		<Modal
@@ -48,12 +50,23 @@ export function NewTicketModal({
 			title={<Trans>New ticket</Trans>}
 			size="lg"
 		>
-			<NewTicketForm onRaised={onClose} />
+			{/* A new draft restarts the form, even when it is already open. */}
+			<NewTicketForm
+				key={JSON.stringify(draft)}
+				onRaised={onClose}
+				draft={draft}
+			/>
 		</Modal>
 	);
 }
 
-function NewTicketForm({ onRaised }: { onRaised: () => void }) {
+function NewTicketForm({
+	onRaised,
+	draft,
+}: {
+	onRaised: () => void;
+	draft: Compose | null;
+}) {
 	const { workspaceId, workspaces } = useWorkspace();
 	const { state } = useLocation();
 	const navigate = useI18nNavigate();
@@ -65,8 +78,8 @@ function NewTicketForm({ onRaised }: { onRaised: () => void }) {
 		picked ??
 		(places.find((w) => w.id === workspaceId) ?? places[0])?.id ??
 		null;
-	const [topic, setTopic] = useState<Topic | null>(null);
-	const [subject, setSubject] = useState("");
+	const [topic, setTopic] = useState<Topic | null>(draft?.topic ?? null);
+	const [subject, setSubject] = useState(draft?.subject ?? "");
 	const [body, setBody] = useState("");
 	const images = useImageDrafts();
 	const ready = topic !== null && subject.trim() !== "" && body.trim() !== "";
@@ -76,7 +89,7 @@ function NewTicketForm({ onRaised }: { onRaised: () => void }) {
 		raise.mutate(
 			{
 				body,
-				client: clientContext(language),
+				client: clientContext(language, draft?.error_code),
 				files: images.files,
 				kind: TOPICS[topic].kind,
 				page_url: pageUrl(state),

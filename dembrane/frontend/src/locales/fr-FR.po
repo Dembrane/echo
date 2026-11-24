@@ -2189,7 +2189,7 @@ msgstr "Un élément en dehors de cette vue"
 msgid "An optional second screen after the disclosure."
 msgstr "Un second écran optionnel après la présentation."
 
-#: src/components/error/ErrorPageContent.tsx:33
+#: src/components/error/ErrorPageContent.tsx:43
 msgid "An unexpected error occurred. Reloading or returning home usually helps."
 msgstr "Une erreur inattendue s'est produite. Recharger la page ou revenir à l'accueil aide souvent."
 
@@ -4122,12 +4122,13 @@ msgid "Consolidated arguments"
 msgstr "Arguments consolidés"
 
 #. js-lingui-explicit-id
-#: src/components/error/actions.ts:23
+#: src/components/error/actions.ts:24
 msgid "error.action.contact_support"
 msgstr "Contacter le support"
 
-#~ msgid "Contact support"
-#~ msgstr "Contacter le support"
+#: src/components/error/ErrorPageContent.tsx:80
+msgid "Contact support"
+msgstr "Contacter le support"
 
 #: src/routes/workspaces/WorkspaceSelectorRoute.tsx:363
 msgid "Contact the admin if this was unexpected."
@@ -5818,7 +5819,7 @@ msgid "Email"
 msgstr "E-mail"
 
 #. js-lingui-explicit-id
-#: src/components/error/actions.ts:19
+#: src/components/error/actions.ts:20
 msgid "error.action.contact_admin_named"
 msgstr "Envoyer un e-mail à {name}"
 
@@ -5844,7 +5845,7 @@ msgid "Email verification | dembrane"
 msgstr "Vérification de l'adresse e-mail | dembrane"
 
 #. js-lingui-explicit-id
-#: src/components/error/actions.ts:15
+#: src/components/error/actions.ts:16
 msgid "error.action.contact_admin"
 msgstr "Envoyer un e-mail à votre administrateur"
 
@@ -7108,7 +7109,7 @@ msgstr "Plein écran"
 #~ msgid "Go Fullscreen"
 #~ msgstr "Plein écran"
 
-#: src/components/project/ProjectAccessGuard.tsx:121
+#: src/components/project/ProjectAccessGuard.tsx:126
 msgid "Go home"
 msgstr "Retour à l'accueil"
 
@@ -7616,7 +7617,7 @@ msgstr "Inactif"
 
 #: src/features/sidebar/views/InboxView.tsx:142
 #: src/features/sidebar/blocks/InboxBlock.tsx:37
-#: src/components/layout/BaseLayout.tsx:83
+#: src/components/layout/BaseLayout.tsx:85
 #: src/components/inbox/Inbox.tsx:166
 #: src/components/inbox/Inbox.tsx:181
 msgid "Inbox"
@@ -8758,7 +8759,7 @@ msgid "Log in | dembrane"
 msgstr "Se connecter | dembrane"
 
 #. js-lingui-explicit-id
-#: src/components/error/actions.ts:28
+#: src/components/error/actions.ts:29
 msgid "error.action.sign_in"
 msgstr "Se reconnecter"
 
@@ -9577,8 +9578,8 @@ msgstr "Les nouveaux projets n'ajoutent plus dembrane comme terme de transcripti
 #~ msgid "New runs"
 #~ msgstr "Nouvelles analyses"
 
-#: src/features/support/SupportRoute.tsx:41
-#: src/features/support/NewTicketModal.tsx:48
+#: src/features/support/SupportRoute.tsx:60
+#: src/features/support/NewTicketModal.tsx:50
 #: src/features/support/staff/StaffNewTicketModal.tsx:34
 #: src/features/support/staff/InboxPanel.tsx:86
 msgid "New ticket"
@@ -9947,7 +9948,7 @@ msgstr "Aucun compte avec cette adresse e-mail"
 msgid "No one's on the workspace yet."
 msgstr "Il n'y a encore personne sur cet espace de travail."
 
-#: src/features/support/SupportRoute.tsx:74
+#: src/features/support/SupportRoute.tsx:100
 msgid "No open tickets. Ask us anything, we answer here."
 msgstr "Aucun ticket ouvert. Posez-nous vos questions, nous vous répondrons ici."
 
@@ -10109,7 +10110,7 @@ msgstr "Aucune tension pour l'instant. Elles apparaîtront après la première a
 msgid "No tickets here."
 msgstr "Aucun ticket ici."
 
-#: src/features/support/SupportRoute.tsx:58
+#: src/features/support/SupportRoute.tsx:84
 msgid "No tickets yet. Ask us anything, we answer here."
 msgstr "Aucun ticket pour l'instant. Posez-nous vos questions, nous vous répondons ici."
 
@@ -11059,7 +11060,7 @@ msgstr "Organisation propriétaire"
 #~ msgid "Page Content"
 #~ msgstr "Contenu de la page"
 
-#: src/components/error/ErrorPageContent.tsx:21
+#: src/components/error/ErrorPageContent.tsx:31
 msgid "Page not found"
 msgstr "Page non trouvée"
 
@@ -11249,7 +11250,7 @@ msgstr "Le mot de passe ne respecte pas les critères requis."
 msgid "Passwords do not match"
 msgstr "Les mots de passe ne correspondent pas"
 
-#: src/features/support/NewTicketModal.tsx:129
+#: src/features/support/NewTicketModal.tsx:142
 msgid "Paste a screenshot here to attach it"
 msgstr "Collez une capture d'écran ici pour la joindre"
 
@@ -11929,6 +11930,11 @@ msgstr "Les espaces de travail privés sont inclus dans les forfaits payants."
 #: src/components/project/ProjectSharingModal.tsx:256
 msgid "Private. Add people to share it."
 msgstr "Privé. Ajoutez des personnes pour le partager."
+
+#. js-lingui-explicit-id
+#: src/components/error/contactSupport.ts:43
+msgid "error.support_subject"
+msgstr "Problème : {title}"
 
 #: src/components/verify/topics.tsx:63
 msgid "Problems, risks or doubts the group named itself."
@@ -12694,8 +12700,8 @@ msgid "participant.button.reload"
 msgstr "Recharger la page"
 
 #: src/features/sidebar/AppSidebar.tsx:122
-#: src/components/layout/BaseLayout.tsx:39
-#: src/components/error/ErrorPageContent.tsx:53
+#: src/components/layout/BaseLayout.tsx:40
+#: src/components/error/ErrorPageContent.tsx:63
 #: src/components/error/ErrorBoundary.tsx:54
 msgid "Reload page"
 msgstr "Recharger la page"
@@ -13185,7 +13191,7 @@ msgstr "Résoudre"
 msgid "Resolved"
 msgstr "Résolu"
 
-#: src/features/support/SupportRoute.tsx:92
+#: src/features/support/SupportRoute.tsx:118
 msgid "Resolved ({count})"
 msgstr "Résolus ({count})"
 
@@ -13316,7 +13322,7 @@ msgstr "La rétranscrire a commencé. La nouvelle conversation sera disponible b
 #~ msgid "Retry Upload"
 #~ msgstr "Réessayer le téléchargement"
 
-#: src/components/error/ErrorPageContent.tsx:61
+#: src/components/error/ErrorPageContent.tsx:88
 #: src/components/error/ErrorBoundary.tsx:62
 msgid "Return home"
 msgstr "Retour à l'accueil"
@@ -13905,7 +13911,7 @@ msgid "See audio quality indicators for noise, silence and overlapping speech."
 msgstr "Visualisez les indicateurs de qualité audio pour le bruit, le silence et les chevauchements de voix."
 
 #. js-lingui-explicit-id
-#: src/components/error/actions.ts:29
+#: src/components/error/actions.ts:30
 msgid "error.action.upgrade"
 msgstr "Voir les forfaits"
 
@@ -14112,7 +14118,7 @@ msgstr "En libre-service"
 #: src/routes/project/chat/ProjectChatRoute.tsx:1001
 #: src/routes/project/chat/NewChatRoute.tsx:656
 #: src/features/support/SupportTicketRoute.tsx:175
-#: src/features/support/NewTicketModal.tsx:143
+#: src/features/support/NewTicketModal.tsx:156
 #: src/components/feedback/ResponseFeedbackControls.tsx:219
 #: src/components/chat/AgenticChatPanel.tsx:2346
 msgid "Send"
@@ -14682,7 +14688,7 @@ msgstr "Affiché dans l'en-tête de l'organisation et dans l'objet des e-mails."
 msgid "Side by side"
 msgstr "Côte à côte"
 
-#: src/components/layout/BaseLayout.tsx:31
+#: src/components/layout/BaseLayout.tsx:32
 msgid "Sidebar couldn't load."
 msgstr "Impossible de charger la barre latérale."
 
@@ -14793,8 +14799,9 @@ msgstr "Quelque chose bloque votre connexion. Votre audio ne sera pas sauvegard�
 #: src/routes/project/conversation/ProjectConversationRoute.tsx:243
 #: src/routes/auth/Login.tsx:286
 #: src/components/report/reportError.ts:22
-#: src/components/project/ProjectAccessGuard.tsx:109
-#: src/components/error/ErrorPageContent.tsx:23
+#: src/components/project/ProjectAccessGuard.tsx:114
+#: src/components/error/ErrorPageContent.tsx:33
+#: src/components/error/ErrorPageContent.tsx:74
 #: src/components/error/ErrorBoundary.tsx:44
 #: src/components/conversation/ConversationEdit.tsx:350
 msgid "Something went wrong"
@@ -15235,7 +15242,7 @@ msgstr "Planification Stratégique"
 msgid "Strong password"
 msgstr "Mot de passe robuste"
 
-#: src/features/support/NewTicketModal.tsx:119
+#: src/features/support/NewTicketModal.tsx:132
 #: src/features/support/staff/StaffNewTicketModal.tsx:114
 msgid "Subject"
 msgstr "Objet"
@@ -15366,7 +15373,7 @@ msgid "Superseded"
 msgstr "Remplacé"
 
 #: src/features/support/SupportTicketRoute.tsx:58
-#: src/features/support/SupportRoute.tsx:34
+#: src/features/support/SupportRoute.tsx:50
 #: src/features/support/staff/StaffTicketRoute.tsx:87
 #: src/features/sidebar/views/HelpView.tsx:28
 #: src/features/sidebar/blocks/HelpBlock.tsx:48
@@ -15374,7 +15381,7 @@ msgid "Support"
 msgstr "Support"
 
 #: src/features/support/SupportTicketRoute.tsx:44
-#: src/features/support/SupportRoute.tsx:26
+#: src/features/support/SupportRoute.tsx:28
 #: src/features/support/staff/StaffTicketRoute.tsx:73
 msgid "Support | dembrane"
 msgstr "Support | dembrane"
@@ -15561,7 +15568,7 @@ msgstr "Tâches"
 msgid "Tell the workspace admins what you need access for. This note is optional."
 msgstr "Indiquez aux administrateurs de l'espace de travail la raison de votre demande d'accès. Cette note est facultative."
 
-#: src/features/support/NewTicketModal.tsx:125
+#: src/features/support/NewTicketModal.tsx:138
 msgid "Tell us more"
 msgstr "Dites-nous en plus"
 
@@ -16479,7 +16486,7 @@ msgstr "C'est urgent"
 #~ msgid "This is wrong"
 #~ msgstr ""
 
-#: src/components/project/ProjectAccessGuard.tsx:107
+#: src/components/project/ProjectAccessGuard.tsx:112
 msgid "This isn't available to you"
 msgstr "Vous n'avez pas accès à cet élément"
 
@@ -17271,7 +17278,7 @@ msgid "Try again"
 msgstr "Réessayer"
 
 #. js-lingui-explicit-id
-#: src/components/error/actions.ts:27
+#: src/components/error/actions.ts:28
 msgid "error.action.retry"
 msgstr "Réessayer"
 
@@ -18261,7 +18268,7 @@ msgstr "Nous n'avons pas pu débiter votre moyen de paiement"
 #~ msgid "We couldn’t enable two-factor authentication. Double-check your code and try again."
 #~ msgstr "Nous n'avons pas pu activer l'authentification à deux facteurs. Vérifiez votre code et réessayez."
 
-#: src/components/error/ErrorPageContent.tsx:29
+#: src/components/error/ErrorPageContent.tsx:39
 msgid "We couldn't find the page you were looking for. It may have moved."
 msgstr "Nous n'avons pas trouvé la page que vous cherchiez. Elle a peut-être été déplacée."
 
@@ -18498,7 +18505,7 @@ msgstr "Ce qui est en jeu ici"
 msgid "What is it about, who takes part and where? You can also paste the agenda or the invitation."
 msgstr "De quoi s'agit-il, qui participe et où ? Vous pouvez aussi coller l'ordre du jour ou l'invitation."
 
-#: src/features/support/NewTicketModal.tsx:99
+#: src/features/support/NewTicketModal.tsx:112
 #: src/components/feedback/ReportIssueModal.tsx:156
 msgid "What is it about?"
 msgstr "De quoi s'agit-il ?"
@@ -18673,7 +18680,7 @@ msgstr "Où souhaitez-vous aller ?"
 msgid "Where would you like to start?"
 msgstr "Par quoi souhaitez-vous commencer ?"
 
-#: src/features/support/NewTicketModal.tsx:111
+#: src/features/support/NewTicketModal.tsx:124
 msgid "Where?"
 msgstr "Où ?"
 
@@ -19231,7 +19238,7 @@ msgstr "Vous avez interrompu cette exécution."
 msgid "You were trying to {action}."
 msgstr "Vous vouliez {action}."
 
-#: src/features/support/NewTicketModal.tsx:147
+#: src/features/support/NewTicketModal.tsx:160
 msgid "You, your admins and dembrane can see this ticket."
 msgstr "Vous, vos administrateurs et dembrane pouvez voir ce ticket."
 

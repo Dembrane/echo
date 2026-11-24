@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { useParams } from "react-router";
 import { BeautifulLoading } from "@/components/common/BeautifulLoading";
 import { actionTarget } from "@/components/error/actions";
+import { useContactSupport } from "@/components/error/contactSupport";
 import { useErrorPresentation } from "@/components/error/useErrorPresentation";
 import { API_BASE_URL } from "@/config";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
@@ -59,6 +60,7 @@ export const ProjectAccessGuard = ({ children }: { children: ReactNode }) => {
 	const { projectId } = useParams();
 	const navigate = useI18nNavigate();
 	const { i18n } = useLingui();
+	const contactSupport = useContactSupport();
 
 	const { data, isLoading, refetch } = useQuery({
 		enabled: Boolean(projectId),
@@ -90,7 +92,10 @@ export const ProjectAccessGuard = ({ children }: { children: ReactNode }) => {
 	const is404 = status === 404;
 
 	const target = presented
-		? actionTarget(presented, i18n, { onRetry: () => refetch() })
+		? actionTarget(presented, i18n, {
+				contactSupport,
+				onRetry: () => refetch(),
+			})
 		: null;
 
 	return (
