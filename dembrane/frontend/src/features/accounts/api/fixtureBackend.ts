@@ -708,6 +708,7 @@ function card(s: Store) {
 		invoice_waits: [],
 		members: s.members,
 		needs_form: s.needs_form,
+		open_tickets: s.tickets.filter((t) => t.status !== "resolved").length,
 		organisation: {
 			account_stage: s.stage,
 			created_at: s.created_at,
@@ -720,6 +721,7 @@ function card(s: Store) {
 		tasks: s.tasks.map(publicTask),
 		tickets: s.tickets,
 		timeline: s.timeline,
+		total_tickets: s.tickets.length,
 		usage: {
 			projects: s.id === DEMO ? 2 : 0,
 			workspaces: s.id === DEMO ? 1 : 0,

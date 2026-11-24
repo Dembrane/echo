@@ -1176,4 +1176,37 @@ run("support routes", () => {
       "Done 2",
     ]);
   });
+
+  test("metrics are staff only, audited, and count a new ticket in this month", async () => {
+    const { ws, requester } = await team();
+    const metrics = async () =>
+      K.SupportMetrics.parse((await call(staff, "GET", `${S}/metrics`)).data);
+    expect(refused(await call(requester, "GET", `${S}/metrics`))).toEqual([
+      403,
+      "access.staff_only",
+    ]);
+    const before = await metrics();
+    expect(before.months.map((m) => m.month)).toEqual([
+      "2026-11",
+      "2026-10",
+      "2026-09",
+      "2026-08",
+      "2026-07",
+      "2026-06",
+    ]);
+    await raised(requester, ws);
+    const after = await metrics();
+    expect(after.months[0]?.opened).toBe((before.months[0]?.opened ?? 0) + 1);
+    expect(after.open.all).toBe(before.open.all + 1);
+    const two = K.SupportMetrics.parse((await call(staff, "GET", `${S}/metrics?months=2`)).data);
+    expect(two.months).toHaveLength(2);
+    for (const months of ["0", "25", "x"])
+      expect((await call(staff, "GET", `${S}/metrics?months=${months}`)).status).toBe(422);
+    const audited = await sql`select action from staff_audit_event
+      where staff_user_id = ${staff.directusUserId} and action = 'support.metrics.read'`;
+    expect(audited.length).toBeGreaterThanOrEqual(3);
+    const asked = await sql`select 1 from staff_audit_event
+      where staff_user_id = ${requester.directusUserId}`;
+    expect(asked).toHaveLength(0);
+  });
 });

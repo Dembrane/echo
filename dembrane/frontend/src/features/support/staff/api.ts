@@ -86,12 +86,28 @@ export interface StaffOpenRequest {
 	body: string;
 }
 
+export interface MonthMetrics {
+	/** UTC calendar month, YYYY-MM. */
+	month: string;
+	opened: number;
+	resolved: number;
+	median_first_response_minutes: number | null;
+	median_resolve_minutes: number | null;
+	top_categories: { category: TicketCategory | null; count: number }[];
+}
+
+export interface SupportMetrics {
+	months: MonthMetrics[];
+	open: Record<Exclude<Queue, "resolved">, number>;
+}
+
 const BASE = "/v2/admin/support";
 const inboxKey = ["support", "staff", "inbox"] as const;
 const ticketKey = (id: string) => ["support", "staff", "ticket", id] as const;
 
-export const useInbox = (queue: Queue, q: string) =>
+export const useInbox = (queue: Queue, q: string, enabled = true) =>
 	useQuery({
+		enabled,
 		queryFn: ({ signal }) =>
 			apiJson<{ tickets: InboxRow[] }>(
 				`${BASE}/tickets?${new URLSearchParams(q ? { q, queue } : { queue })}`,
@@ -99,6 +115,13 @@ export const useInbox = (queue: Queue, q: string) =>
 			),
 		queryKey: [...inboxKey, queue, q],
 		select: (d) => d.tickets,
+	});
+
+export const useSupportMetrics = (months = 6) =>
+	useQuery({
+		queryFn: ({ signal }) =>
+			apiJson<SupportMetrics>(`${BASE}/metrics?months=${months}`, { signal }),
+		queryKey: ["support", "staff", "metrics", months],
 	});
 
 export const useStaffTicket = (id: string) =>

@@ -139,6 +139,7 @@ function Card() {
 						</Group>
 						<UpgradeAccount card={data} />
 					</Group>
+					<TicketCounts card={data} />
 				</Stack>
 				<Milestones card={data} />
 				{/* Flex, not Grid: Grid would join the shared Mantine chunk the portal loads. */}
@@ -173,6 +174,24 @@ function Card() {
 				</Flex>
 			</Stack>
 		</Container>
+	);
+}
+
+function TicketCounts({ card }: { card: AccountCardT }) {
+	const q = new URLSearchParams({ q: card.organisation.name });
+	return (
+		<Anchor
+			component={I18nLink}
+			to={`/admin/support?${q}`}
+			size="sm"
+			w="fit-content"
+			data-testid="account-ticket-counts"
+		>
+			<Trans>
+				All support tickets: {card.open_tickets} open · {card.total_tickets}{" "}
+				total
+			</Trans>
+		</Anchor>
 	);
 }
 

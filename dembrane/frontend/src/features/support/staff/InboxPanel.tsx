@@ -24,6 +24,7 @@ import { categoryLabel, sourceLabel } from "../labels";
 import { ResolvedCheck } from "../parts";
 import { type InboxRow, type Queue, useInbox } from "./api";
 import { placeLabel, QUEUES, staffStatusLabel } from "./labels";
+import { MetricsView } from "./MetricsView";
 import { StaffNewTicketModal } from "./StaffNewTicketModal";
 
 const asQueue = (v: string | null): Queue =>
@@ -34,6 +35,7 @@ export function InboxPanel() {
 	const [params, setParams] = useSearchParams();
 	const queue = asQueue(params.get("queue"));
 	const q = params.get("q") ?? "";
+	const metrics = !q && params.get("queue") === "metrics";
 	const [search, setSearch] = useState(q);
 	const write = (key: string, value: string) =>
 		setParams(
@@ -61,7 +63,12 @@ export function InboxPanel() {
 			{ replace: true },
 		);
 	};
-	const { data: tickets, isLoading, error, refetch } = useInbox(queue, q);
+	const {
+		data: tickets,
+		isLoading,
+		error,
+		refetch,
+	} = useInbox(queue, q, !metrics);
 	const [opening, open] = useDisclosure(false);
 	return (
 		<Stack gap="sm">
@@ -86,28 +93,39 @@ export function InboxPanel() {
 					<Trans>New ticket</Trans>
 				</Button>
 			</Group>
-			<Tabs value={q ? null : queue} onChange={(v) => v && pickQueue(v)}>
+			<Tabs
+				value={q ? null : metrics ? "metrics" : queue}
+				onChange={(v) => v && pickQueue(v)}
+			>
 				<Tabs.List>
 					{QUEUES.map((x) => (
 						<Tabs.Tab key={x.value} value={x.value}>
 							{x.label()}
 						</Tabs.Tab>
 					))}
+					<Tabs.Tab value="metrics">
+						<Trans>Metrics</Trans>
+					</Tabs.Tab>
 				</Tabs.List>
 			</Tabs>
+			{metrics && <MetricsView />}
 			{q && (
 				<Text size="sm" c="dimmed">
 					<Trans>Results in all tickets, open and resolved.</Trans>
 				</Text>
 			)}
-			{isLoading && <Loader size="sm" />}
-			{error && <ErrorNotice error={error} onRetry={() => refetch()} />}
-			{tickets?.length === 0 && (
+			{!metrics && isLoading && <Loader size="sm" />}
+			{!metrics && error && (
+				<ErrorNotice error={error} onRetry={() => refetch()} />
+			)}
+			{!metrics && tickets?.length === 0 && (
 				<Text size="sm" c="dimmed">
 					<Trans>No tickets here.</Trans>
 				</Text>
 			)}
-			{tickets && tickets.length > 0 && <InboxTable tickets={tickets} />}
+			{!metrics && tickets && tickets.length > 0 && (
+				<InboxTable tickets={tickets} />
+			)}
 			<StaffNewTicketModal opened={opening} onClose={open.close} />
 		</Stack>
 	);

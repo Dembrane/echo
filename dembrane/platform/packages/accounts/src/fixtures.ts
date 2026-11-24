@@ -839,6 +839,8 @@ export const accountCard: Out<typeof AccountCard> = {
   invoice_waits: [],
   tasks: [signTask, billingTask, poTask, logoTask],
   tickets: [ticket],
+  open_tickets: 1,
+  total_tickets: 1,
   timeline: [
     {
       id: "0199a1bc-0000-7000-8000-000000000003",

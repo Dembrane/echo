@@ -126,16 +126,18 @@ export async function listAccounts(
 /** The organisation card: everything staff and sam need about one account. */
 export async function accountCard(d: AccountsDeps, who: Signed, orgId: string) {
   const org = await staffOrg(d, orgId);
-  const [docs, sigs, tasks, tickets, billing, members, usage, events] = await Promise.all([
-    store.documents(d.db, org.id),
-    store.signatures(d.db, org.id),
-    store.tasks(d.db, org.id),
-    orgTickets(d.db, org.id, STAFF_VIEWER(who.directusUserId), "account"),
-    store.billing(d.db, org.id),
-    store.members(d.db, org.id),
-    store.usage(d.db, org.id),
-    store.events(d.db, org.id, 200),
-  ]);
+  const [docs, sigs, tasks, tickets, ticketCounts, billing, members, usage, events] =
+    await Promise.all([
+      store.documents(d.db, org.id),
+      store.signatures(d.db, org.id),
+      store.tasks(d.db, org.id),
+      orgTickets(d.db, org.id, STAFF_VIEWER(who.directusUserId), "account"),
+      store.ticketCounts(d.db, org.id),
+      store.billing(d.db, org.id),
+      store.members(d.db, org.id),
+      store.usage(d.db, org.id),
+      store.events(d.db, org.id, 200),
+    ]);
   const asked = await store.eventSubjects(d.db, org.id, "invoice.requested");
   const pricing = org.origin_pricing_configuration_id
     ? await store.pricingById(d.db, org.origin_pricing_configuration_id)
@@ -229,6 +231,8 @@ export async function accountCard(d: AccountsDeps, who: Signed, orgId: string) {
       : [],
     tasks: tasks.map((t) => taskView(t, docs)),
     tickets: tickets.map((t) => ticketView(t, asCard(who))),
+    open_tickets: ticketCounts.open,
+    total_tickets: ticketCounts.total,
     timeline: events.map((e) => eventView(e, staffNames)),
     dembrane_signer: await defaultSigner(d),
   };

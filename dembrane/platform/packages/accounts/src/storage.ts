@@ -1,4 +1,5 @@
 import { schema } from "@dembrane/db";
+import { storedAs } from "@dembrane/support";
 import {
   and,
   asc,
@@ -11,6 +12,7 @@ import {
   lte,
   notInArray,
   or,
+  type SQL,
   sql,
 } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
@@ -40,6 +42,13 @@ const {
 
 /** Statuses in which a task still waits on the customer. */
 const OPEN = ["open", "changes_requested"] as const;
+const orgTickets = (orgId: SQL) =>
+  sql`support_ticket k where k.org_id = ${orgId} and k.kind <> 'internal'`;
+const TICKET_OPEN = sql.raw(
+  `k.status not in (${storedAs("resolved")
+    .map((s) => `'${s}'`)
+    .join(", ")})`,
+);
 /**
  * Not a synthetic demo (its popcorn session says so) and not a seeded sample copy: the
  * conversations of both are invented, and neither is a project the customer made.
@@ -1087,6 +1096,14 @@ export const store = {
 
   // ── staff list ────────────────────────────────────────────────────────
 
+  async ticketCounts(c: Conn, orgId: string): Promise<{ open: number; total: number }> {
+    const [row] = await c.execute<{ open: number; total: number }>(
+      sql`select count(*) filter (where ${TICKET_OPEN})::int as open, count(*)::int as total
+        from ${orgTickets(sql`${orgId}`)}`,
+    );
+    return row ?? { open: 0, total: 0 };
+  },
+
   /**
    * Every live organisation with what needs attention, newest first, bounded. `stage`
    * narrows to one stage (`none`: not an account yet); `q` matches the name or a member's
@@ -1117,7 +1134,7 @@ export const store = {
         waiting_on_us: sql<number>`(select count(*)::int from account_task t where t.org_id = ${orgId} and t.status = 'submitted')`,
         unsigned_documents: sql<number>`(select count(*)::int from account_document d where d.org_id = ${orgId} and d.requires_signature and d.status in ('sent', 'viewed'))`,
         overdue_invoices: sql<number>`(select count(*)::int from account_document d where d.org_id = ${orgId} and d.kind = 'invoice' and (d.invoice_status = 'overdue' or (d.invoice_status = 'open' and d.due_on < current_date)))`,
-        open_tickets: sql<number>`(select count(*)::int from support_ticket k where k.org_id = ${orgId} and k.kind <> 'internal' and k.status not in ('closed','resolved'))`,
+        open_tickets: sql<number>`(select count(*)::int from ${orgTickets(orgId)} and ${TICKET_OPEN})`,
       })
       .from(org)
       .where(

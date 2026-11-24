@@ -994,6 +994,9 @@ export const AccountCard = z.object({
   invoice_waits: z.array(z.object({ document_id: Uuid, waits_for: z.array(InvoiceWait) })),
   tasks: z.array(Task),
   tickets: z.array(Ticket),
+  /** Support tickets of the organisation in every scope, internal ones left out. */
+  open_tickets: z.number().int(),
+  total_tickets: z.number().int(),
   timeline: z.array(TimelineEvent),
   /** Who signs a new offer for dembrane unless staff choose another; null: nobody set. */
   dembrane_signer: DembraneSigner.nullable(),

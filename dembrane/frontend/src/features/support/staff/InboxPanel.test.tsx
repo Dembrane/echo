@@ -216,3 +216,82 @@ it("marks a resolved row with a check before Resolved", async () => {
 		["Waiting on dembrane", false],
 	]);
 });
+
+const metrics = {
+	months: [
+		{
+			median_first_response_minutes: 200,
+			median_resolve_minutes: 2880,
+			month: "2026-11",
+			opened: 7,
+			resolved: 4,
+			top_categories: [
+				{ category: null, count: 2 },
+				{ category: "billing", count: 1 },
+			],
+		},
+		{
+			median_first_response_minutes: null,
+			median_resolve_minutes: null,
+			month: "2026-10",
+			opened: 0,
+			resolved: 0,
+			top_categories: [],
+		},
+	],
+	open: { all: 6, mine: 1, unassigned: 4, waiting_on_dembrane: 5 },
+};
+
+it("shows monthly metrics on a tab after Resolved, asking for no queue", async () => {
+	const calls = fakeApi((c) =>
+		c.path === "/v2/me"
+			? staffMe
+			: c.path.startsWith("/v2/admin/support/metrics")
+				? metrics
+				: { tickets: [] },
+	);
+	renderAt(
+		"/en-US/admin/support",
+		<Routes>
+			<Route path="/:language/admin/:tab" element={<InboxPanel />} />
+		</Routes>,
+	);
+	const tabs = await screen.findAllByRole("tab");
+	expect(tabs.map((tab) => tab.textContent).slice(-2)).toEqual([
+		"Resolved",
+		"Metrics",
+	]);
+	fireEvent.click(screen.getByRole("tab", { name: "Metrics" }));
+	const rows = await screen.findAllByTestId("support-metrics-row");
+	expect(
+		rows.map((r) =>
+			within(r)
+				.getAllByRole("cell")
+				.map((c) => c.textContent),
+		),
+	).toEqual([
+		[
+			"November 2026",
+			"7",
+			"4",
+			"3 h 20 min",
+			"2 d",
+			"Not set (2), Billing (1)",
+		],
+		["October 2026", "0", "0", "None", "None", "None"],
+	]);
+	expect(screen.getByTestId("support-metrics-open").textContent).toBe(
+		"Open now: 6 · Unassigned 4 · Mine 1 · Waiting on dembrane 5",
+	);
+	expect(
+		calls.filter((c) => c.path.startsWith("/v2/admin/support/metrics")),
+	).toEqual([
+		{
+			body: undefined,
+			method: "GET",
+			path: "/v2/admin/support/metrics?months=6",
+		},
+	]);
+	expect(inboxQueries(calls)).toEqual([{ queue: "unassigned" }]);
+	expect(selectedTabs()).toEqual(["Metrics"]);
+});

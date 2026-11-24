@@ -726,6 +726,10 @@ msgstr "{counted} conteggiati"
 msgid "{currentCadence} min"
 msgstr "{currentCadence} min"
 
+#: src/features/support/staff/labels.ts:71
+msgid "{d} d"
+msgstr "{d} g"
+
 #: src/routes/settings/AgentConsentRoute.tsx:299
 msgid "{days} days"
 msgstr "{days} giorni"
@@ -759,6 +763,8 @@ msgid "{from} → {to}"
 msgstr "{from} → {to}"
 
 #: src/routes/admin/FreeLimitsPanel.tsx:84
+#: src/features/support/staff/labels.ts:72
+#: src/features/support/staff/labels.ts:76
 msgid "{h} h"
 msgstr "{h} h"
 
@@ -813,6 +819,7 @@ msgstr "{liveProjectCount, plural, one {Elimina il # progetto in questo spazio d
 #. Minutes under an hour, as in 45 min
 #: src/routes/admin/FreeLimitsPanel.tsx:85
 #: src/lib/time.ts:31
+#: src/features/support/staff/labels.ts:77
 msgid "{m} min"
 msgstr "{m} min"
 
@@ -1035,6 +1042,10 @@ msgstr "+ altri {0}"
 #~ msgid "+{hiddenCount} conversations"
 #~ msgstr "+{hiddenCount} conversations"
 
+#: src/features/support/staff/labels.ts:65
+msgid "< 1 min"
+msgstr "< 1 min"
+
 #. placeholder {0}: product.extra_price_eur
 #. placeholder {1}: product.included_participants
 #: src/components/training/RequestTrainingModal.tsx:74
@@ -1239,6 +1250,10 @@ msgstr "Una pagina pubblica richiede un piano superiore. Disattiva Pagina pubbli
 #: src/features/support/labels.ts:34
 msgid "A question"
 msgstr "Una domanda"
+
+#: src/features/support/staff/MetricsView.tsx:90
+msgid "A reopened ticket leaves the month it was resolved in."
+msgstr "Un ticket riaperto esce dal mese in cui era stato risolto."
 
 #: src/components/report/UpdateReportModalButton.tsx:237
 #: src/components/report/CreateReportForm.tsx:152
@@ -2636,7 +2651,7 @@ msgstr "Assegna a me"
 msgid "Assigned to {holder}"
 msgstr "Assegnato a {holder}"
 
-#: src/features/support/staff/InboxPanel.tsx:146
+#: src/features/support/staff/InboxPanel.tsx:164
 msgid "Assignee"
 msgstr "Assegnatario"
 
@@ -3334,7 +3349,7 @@ msgid "Catch up {0}"
 msgstr "Recupero {0}"
 
 #: src/features/support/staff/StaffTicketRoute.tsx:386
-#: src/features/support/staff/InboxPanel.tsx:143
+#: src/features/support/staff/InboxPanel.tsx:161
 msgid "Category"
 msgstr "Categoria"
 
@@ -9066,6 +9081,14 @@ msgstr "URL MCP"
 msgid "MCP: {client}"
 msgstr "MCP: {client}"
 
+#: src/features/support/staff/MetricsView.tsx:58
+msgid "Median first response"
+msgstr "Mediana prima risposta"
+
+#: src/features/support/staff/MetricsView.tsx:61
+msgid "Median time to resolve"
+msgstr "Mediana tempo di risoluzione"
+
 #: src/components/map/renderers/LocalMapGraph.tsx:1279
 msgid "Medium distance threshold (default: 10)"
 msgstr "Soglia per distanze medie (predefinita: 10)"
@@ -9170,6 +9193,10 @@ msgstr "Metodologia salvata"
 msgid "Methodology updated"
 msgstr "Metodologia aggiornata"
 
+#: src/features/support/staff/InboxPanel.tsx:107
+msgid "Metrics"
+msgstr "Metriche"
+
 #: src/portal/components/conversation/audio/PermissionErrorModal.tsx:25
 msgid "Microphone access is still denied. Please check your settings and try again."
 msgstr "Microphone access is still denied. Please check your settings and try again."
@@ -9224,6 +9251,10 @@ msgstr "Momenti in cui la visione del gruppo è cambiata."
 #: src/features/sidebar/views/project/ProjectHomeView.tsx:113
 msgid "Monitor"
 msgstr "Monitor"
+
+#: src/features/support/staff/MetricsView.tsx:49
+msgid "Month"
+msgstr "Mese"
 
 #: src/lib/tiers.ts:85
 msgid "Monthly free allowance"
@@ -9582,7 +9613,7 @@ msgstr "I nuovi progetti non aggiungono più dembrane come termine di trascrizio
 #: src/features/support/SupportRoute.tsx:60
 #: src/features/support/NewTicketModal.tsx:50
 #: src/features/support/staff/StaffNewTicketModal.tsx:34
-#: src/features/support/staff/InboxPanel.tsx:86
+#: src/features/support/staff/InboxPanel.tsx:93
 msgid "New ticket"
 msgstr "Nuovo ticket"
 
@@ -10107,7 +10138,7 @@ msgstr "Nessuna tensione ancora salvata."
 msgid "No tensions yet. They appear after the first analysis."
 msgstr "Ancora nessuna tensione. Appariranno dopo la prima analisi."
 
-#: src/features/support/staff/InboxPanel.tsx:107
+#: src/features/support/staff/InboxPanel.tsx:123
 msgid "No tickets here."
 msgstr "Nessun ticket qui."
 
@@ -10197,6 +10228,8 @@ msgstr "Nessuno spazio di lavoro corrisponde a \"{search}\"."
 msgid "Nodes"
 msgstr "Nodi"
 
+#: src/features/support/staff/MetricsView.tsx:11
+#: src/features/support/staff/MetricsView.tsx:21
 #: src/components/map/attributes.ts:315
 msgid "None"
 msgstr "Nessuno"
@@ -10304,6 +10337,7 @@ msgid "Not scheduled"
 msgstr "Non programmato"
 
 #: src/features/support/staff/StaffTicketRoute.tsx:387
+#: src/features/support/staff/MetricsView.tsx:18
 #: src/components/project/PortalSettingsOverview.tsx:53
 #: src/components/billing/BillingManager.tsx:1397
 msgid "Not set"
@@ -10398,7 +10432,7 @@ msgstr "Non c'è ancora nulla di salvato. L'assistente aggiungerà note man mano
 msgid "Nothing to suggest from this. Names, places and abbreviations help most."
 msgstr "Niente da suggerire da questo testo. Nomi, luoghi e sigle aiutano di più."
 
-#: src/features/support/staff/InboxPanel.tsx:71
+#: src/features/support/staff/InboxPanel.tsx:78
 msgid "Number, subject, organisation or email"
 msgstr "Numero, oggetto, organizzazione o email"
 
@@ -10718,6 +10752,14 @@ msgstr "Apri il menu"
 msgid "Open Mollie dashboard"
 msgstr "Apri dashboard di Mollie"
 
+#. placeholder {0}: open.all
+#. placeholder {1}: open.unassigned
+#. placeholder {2}: open.mine
+#. placeholder {3}: open.waiting_on_dembrane
+#: src/features/support/staff/MetricsView.tsx:39
+msgid "Open now: {0} · Unassigned {1} · Mine {2} · Waiting on dembrane {3}"
+msgstr "Aperti ora: {0} · Non assegnati {1} · Miei {2} · In attesa di dembrane {3}"
+
 #: src/components/settings/MyAccessCard.tsx:177
 msgid "Open organisation"
 msgstr "Apri organizzazione"
@@ -10811,6 +10853,10 @@ msgstr "Apri azioni dello spazio di lavoro"
 msgid "Open your authenticator app and enter the current six-digit code."
 msgstr "Open your authenticator app and enter the current six-digit code."
 
+#: src/features/support/staff/MetricsView.tsx:52
+msgid "Opened"
+msgstr "Aperti"
+
 #: src/components/popcorn/PopcornOpeningSettings.tsx:105
 msgid "Opening and frame"
 msgstr "Apertura e cornice"
@@ -10883,7 +10929,7 @@ msgstr "Solo org"
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:705
 #: src/routes/organisation/OrganisationExternalView.tsx:39
 #: src/routes/onboarding/OnboardingRoute.tsx:151
-#: src/features/support/staff/InboxPanel.tsx:131
+#: src/features/support/staff/InboxPanel.tsx:149
 #: src/features/sidebar/views/org/OrgHomeView.tsx:80
 #: src/features/sidebar/hooks/useSearchHits.ts:136
 #: src/components/training/StaffTrainingPanel.tsx:146
@@ -13085,7 +13131,7 @@ msgstr "Richiesto"
 msgid "Requested and scheduled trainings. Mark a training complete to grant each attendee a one-year license."
 msgstr "Formazioni richieste e programmate. Segna una formazione come completata per assegnare a ogni partecipante una licenza di un anno."
 
-#: src/features/support/staff/InboxPanel.tsx:134
+#: src/features/support/staff/InboxPanel.tsx:152
 #: src/components/training/StaffTrainingPanel.tsx:149
 msgid "Requester"
 msgstr "Richiedente"
@@ -13189,6 +13235,7 @@ msgstr "Risolvi"
 #: src/features/support/labels.ts:12
 #: src/features/support/staff/labels.ts:10
 #: src/features/support/staff/labels.ts:16
+#: src/features/support/staff/MetricsView.tsx:55
 msgid "Resolved"
 msgstr "Risolto"
 
@@ -13249,7 +13296,7 @@ msgstr "Risultati"
 msgid "Results could not be loaded."
 msgstr "Non è stato possibile caricare i risultati."
 
-#: src/features/support/staff/InboxPanel.tsx:100
+#: src/features/support/staff/InboxPanel.tsx:114
 msgid "Results in all tickets, open and resolved."
 msgstr "Risultati in tutti i ticket, aperti e risolti."
 
@@ -13725,7 +13772,7 @@ msgstr "Scroll to bottom"
 msgid "Scrolling to the bottom of a transcript now reaches the very end."
 msgstr "Scorrendo in fondo a una trascrizione ora arrivi fino alla fine."
 
-#: src/features/support/staff/InboxPanel.tsx:70
+#: src/features/support/staff/InboxPanel.tsx:77
 #: src/features/sidebar/blocks/SearchBlock.tsx:95
 #: src/features/sidebar/blocks/SearchBlock.tsx:106
 #: src/features/sidebar/blocks/SearchBlock.tsx:116
@@ -14888,7 +14935,7 @@ msgstr "Sorry, we cannot process this request due to an LLM provider's content p
 msgid "Sort"
 msgstr "Sort"
 
-#: src/features/support/staff/InboxPanel.tsx:137
+#: src/features/support/staff/InboxPanel.tsx:155
 #: src/components/results/curate/TensionsTab.tsx:84
 #: src/components/results/curate/StakeholdersTab.tsx:54
 #: src/components/results/curate/PopcornTab.tsx:53
@@ -15102,7 +15149,7 @@ msgstr "Affermazione"
 
 #: src/routes/admin/AdminSettingsRoute.tsx:1688
 #: src/routes/admin/AdminSettingsRoute.tsx:2630
-#: src/features/support/staff/InboxPanel.tsx:140
+#: src/features/support/staff/InboxPanel.tsx:158
 #: src/components/workspace/OrganisationUsageRollup.tsx:430
 #: src/components/training/StaffTrainingPanel.tsx:167
 #: src/components/results/ResultsList.tsx:283
@@ -16841,7 +16888,7 @@ msgstr "Seleziona tutte le opzioni pertinenti"
 msgid "Tick the ones you want. The rest stay as the template sets them."
 msgstr "Spunta quelli che vuoi. Gli altri restano come li imposta il modello."
 
-#: src/features/support/staff/InboxPanel.tsx:128
+#: src/features/support/staff/InboxPanel.tsx:146
 msgid "Ticket"
 msgstr "Ticket"
 
@@ -17001,6 +17048,10 @@ msgstr "Strumento"
 #: src/components/results/curate/CurateTable.tsx:133
 msgid "Tools"
 msgstr "Strumenti"
+
+#: src/features/support/staff/MetricsView.tsx:64
+msgid "Top categories"
+msgstr "Categorie principali"
 
 #: src/routes/admin/AiCostsPanel.tsx:530
 #: src/routes/admin/AiCostsPanel.tsx:754
@@ -17618,7 +17669,7 @@ msgstr "Frequenza di aggiornamento"
 #~ msgid "updated"
 #~ msgstr "aggiornato"
 
-#: src/features/support/staff/InboxPanel.tsx:149
+#: src/features/support/staff/InboxPanel.tsx:167
 #: src/components/chat/InsightNoteCard.tsx:176
 msgid "Updated"
 msgstr "Aggiornata"
@@ -17960,6 +18011,10 @@ msgstr "Utilizzo di dati di prova."
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:980
 msgid "Using webhooks? We'd love to hear from you"
 msgstr "Using webhooks? We'd love to hear from you"
+
+#: src/features/support/staff/MetricsView.tsx:83
+msgid "UTC months. Medians count requests only; first response leaves out tickets dembrane opened. Internal tickets are left out of the monthly rows, imported ones count only as opened."
+msgstr "Mesi in UTC. Le mediane calcolano solo le richieste; la prima risposta esclude i ticket aperti da dembrane. I ticket interni sono esclusi dalle righe mensili, quelli importati contano solo come aperti."
 
 #: src/components/map/attributes.ts:352
 #: src/components/map/panels/ClusterSummary.tsx:160
@@ -18976,7 +19031,7 @@ msgstr "Sì"
 
 #: src/features/support/labels.ts:77
 #: src/features/support/staff/labels.ts:32
-#: src/features/support/staff/InboxPanel.tsx:194
+#: src/features/support/staff/InboxPanel.tsx:212
 #: src/components/chat/BaseMessage.tsx:34
 msgid "You"
 msgstr "You"

@@ -1,6 +1,7 @@
 export * as contract from "./contract";
 export * from "./customer";
 export * from "./forward";
+export * from "./metrics";
 export * from "./model";
 export * from "./notice";
 export * from "./reply-email";

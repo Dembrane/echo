@@ -187,6 +187,32 @@ export const StaffTicket = InboxRow.extend({
   messages: z.array(StaffMessage),
 });
 
+export const MetricsQuery = z.object({
+  months: z.coerce.number().int().min(1).max(24).default(6),
+});
+const Minutes = z.number().int().nullable();
+/** Newest-first UTC months; medians in minutes, null if none. */
+export const SupportMetrics = z.object({
+  months: z.array(
+    z.object({
+      month: z.string(),
+      opened: z.number().int(),
+      resolved: z.number().int(),
+      median_first_response_minutes: Minutes,
+      median_resolve_minutes: Minutes,
+      /** Staff category, null when not set; at most five. */
+      top_categories: z.array(z.object({ category: Category.nullable(), count: z.number().int() })),
+    }),
+  ),
+  /** Open tickets now, as each inbox queue lists them. */
+  open: z.object({
+    unassigned: z.number().int(),
+    mine: z.number().int(),
+    waiting_on_dembrane: z.number().int(),
+    all: z.number().int(),
+  }),
+});
+
 export const WorkspaceChoice = z.object({ id: Id, name: z.string(), org_name: z.string() });
 export const PersonWorkspaces = z.object({ workspaces: z.array(WorkspaceChoice) });
 export const Person = z.object({ user_id: Id, workspaces: z.array(WorkspaceChoice) });
@@ -197,4 +223,5 @@ export type CustomerTicket = z.infer<typeof CustomerTicket>;
 export type FeedbackReported = z.infer<typeof FeedbackReported>;
 export type InboxRow = z.infer<typeof InboxRow>;
 export type StaffTicket = z.infer<typeof StaffTicket>;
+export type SupportMetrics = z.infer<typeof SupportMetrics>;
 export type WorkspaceChoice = z.infer<typeof WorkspaceChoice>;

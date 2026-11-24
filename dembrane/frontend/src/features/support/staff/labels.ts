@@ -59,3 +59,22 @@ export function crumbLabel({ kind, name }: Crumb): string {
 			return name;
 	}
 }
+
+/** Minutes as "3 h 20 min" or "2 d 2 h"; from a day on, to the nearest hour. */
+export function humanDuration(minutes: number): string {
+	if (minutes < 1) return t`< 1 min`;
+	const parts: string[] = [];
+	if (minutes >= 1440) {
+		const hours = Math.round(minutes / 60);
+		const d = Math.floor(hours / 24);
+		const h = hours % 24;
+		parts.push(t`${d} d`);
+		if (h) parts.push(t`${h} h`);
+	} else {
+		const h = Math.floor(minutes / 60);
+		const m = minutes % 60;
+		if (h) parts.push(t`${h} h`);
+		if (m) parts.push(t`${m} min`);
+	}
+	return parts.join(" ");
+}

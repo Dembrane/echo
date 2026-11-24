@@ -25,6 +25,7 @@ import {
   requesterReply,
   requesterResolve,
 } from "./customer";
+import { supportMetrics } from "./metrics";
 import type {
   InboxRow as InboxRecord,
   StaffTicket as StaffRecord,
@@ -336,6 +337,32 @@ export function supportRoutes(d: SupportDeps) {
     await staff(c, "support.person.workspaces", { type: "user", id: p(c, "userId") });
     const { userId } = parse(K.UserParam, { userId: p(c, "userId") }, "path");
     return c.json({ workspaces: (await workspacesOf(d.db, userId)).map(choice) });
+  });
+
+  app.get(`${S}/metrics`, async (c) => {
+    const who = await staff(c, "support.metrics.read");
+    const q = parse(K.MetricsQuery, { months: c.req.query("months") }, "query");
+    const m = await supportMetrics(d.db, {
+      now: now(),
+      months: q.months,
+      staffUserId: who.directusUserId,
+    });
+    return c.json({
+      months: m.months.map((x) => ({
+        month: x.month,
+        opened: x.opened,
+        resolved: x.resolved,
+        median_first_response_minutes: x.firstResponseMinutes,
+        median_resolve_minutes: x.resolveMinutes,
+        top_categories: x.topCategories,
+      })),
+      open: {
+        unassigned: m.open.unassigned,
+        mine: m.open.mine,
+        waiting_on_dembrane: m.open.waitingOnDembrane,
+        all: m.open.all,
+      },
+    } satisfies K.SupportMetrics);
   });
 
   app.get(`${S}/tickets`, async (c) => {

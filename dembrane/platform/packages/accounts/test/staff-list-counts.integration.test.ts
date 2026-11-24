@@ -73,4 +73,43 @@ run("the staff list counts what is open per organisation", () => {
     });
     expect((await row(w.orgId))?.open_tickets).toBe(before);
   });
+
+  test("the card counts open and total tickets in every scope, internal ones left out", async () => {
+    const card = async () =>
+      K.AccountCard.parse(
+        (await call(w, "GET", `/api/v2/admin/accounts/${w.orgId}`, "staff")).data,
+      );
+    const before = await card();
+    const opened = (scope: "workspace" | "internal") =>
+      openTicket(w.db, {
+        orgId: w.orgId,
+        scope,
+        kind: scope === "internal" ? "internal" : "request",
+        source: scope === "internal" ? "staff" : "app",
+        subject: "Export fails",
+        body: "It spins.",
+        openedBy: w.people.admin.directusUserId,
+        by: scope === "internal" ? "staff" : "requester",
+        requesterUserId: scope === "internal" ? null : w.people.admin.directusUserId,
+        now: w.clock.now.toISOString(),
+      });
+    await opened("workspace");
+    await opened("internal");
+    const asked = K.Ticket.parse(
+      (
+        await call(w, "POST", `/api/v2/orgs/${w.orgId}/account/tickets`, "admin", {
+          subject: "Invoice",
+          body: "Where is it?",
+        })
+      ).data,
+    );
+    await call(w, "POST", `/api/v2/admin/accounts/${w.orgId}/tickets/${asked.id}/close`, "staff");
+    const after = await card();
+    expect([after.open_tickets, after.total_tickets]).toEqual([
+      before.open_tickets + 1,
+      before.total_tickets + 2,
+    ]);
+    const listed = await row(w.orgId);
+    expect(listed?.open_tickets).toBe(after.open_tickets);
+  });
 });
