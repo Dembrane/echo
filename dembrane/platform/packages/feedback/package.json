@@ -1,6 +1,6 @@
 {
   "name": "@dembrane/feedback",
-  "description": "Bug reports, feedback responses and the forward to support.",
+  "description": "Ratings on model output, and the old issue reports: their image links and forward to support.",
   "private": true,
   "type": "module",
   "dembrane": {

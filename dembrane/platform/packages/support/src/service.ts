@@ -1,16 +1,17 @@
 import { NotFoundError, newId } from "@dembrane/core";
 import { type Attach, withImages } from "./attachments";
-import type {
-  Clock,
-  MessageVisibility,
-  Ticket,
-  TicketCategory,
-  TicketEvent,
-  TicketKind,
-  TicketMessage,
-  TicketScope,
-  TicketSource,
-  ViewerFacts,
+import {
+  type Clock,
+  FORWARDED_SOURCES,
+  type MessageVisibility,
+  type Ticket,
+  type TicketCategory,
+  type TicketEvent,
+  type TicketKind,
+  type TicketMessage,
+  type TicketScope,
+  type TicketSource,
+  type ViewerFacts,
 } from "./model";
 import { queueReplyEmail, type ReplyEmail } from "./reply-email";
 import {
@@ -84,6 +85,7 @@ export function openTicket(
         suggestedCategory: i.suggestedCategory ?? null,
         context: i.context ?? {},
         ...next(null, { type: "opened", by: i.by }, i.now, requesterHasWritten([first])),
+        forwardedAt: FORWARDED_SOURCES.includes(i.source) ? null : i.now,
         createdAt: i.now,
         updatedAt: i.now,
       });

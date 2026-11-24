@@ -20,6 +20,7 @@ const dbName = `support_routes_${process.pid}`;
 
 const T = "/api/v2/support/tickets";
 const S = "/api/v2/admin/support";
+const F = "/api/v2/feedback/reports";
 const wordToken = () => `q${newId().slice(-12)}`;
 
 run("support routes", () => {
@@ -219,6 +220,7 @@ run("support routes", () => {
     for (const [method, path] of [
       ["GET", T],
       ["POST", T],
+      ["POST", F],
       ["GET", `${S}/tickets`],
       ["GET", `${S}/people?email=a@example.test`],
     ] as const)
@@ -757,6 +759,138 @@ run("support routes", () => {
       "https://posthog.com.evil.example/replay/abc",
     ])
       expect(await replayOf(bad)).toBeUndefined();
+  });
+
+  test("Give feedback answers the ticket's id and number, images on its first message, and writes no support_request", async () => {
+    const { ws, requester } = await team();
+    const projectId = newId();
+    await sql`insert into project (id, name, workspace_id, is_conversation_allowed)
+      values (${projectId}, 'Census', ${ws}, true)`;
+    const page = `https://dash.test/en-US/w/${ws}/projects/${projectId}/home`;
+    const client = {
+      locale: "nl-NL",
+      browser: "Chrome 131 on Windows",
+      replay_url: "https://eu.posthog.com/project/1/replay/abc?t=12",
+    };
+    const r = await post(
+      requester,
+      F,
+      form(
+        {
+          message: "  Export fails\nIt spins forever.  ",
+          suggested_category: "problem",
+          workspace_id: ws,
+          project_id: projectId,
+          page_url: page,
+          client,
+        },
+        [png("Screen Shot.png")],
+      ),
+    );
+    expect(r.status).toBe(201);
+    expect(r.data).toEqual({ ticket_id: expect.any(String), number: expect.any(Number) });
+    const t = await thread(requester, String(r.data.ticket_id));
+    expect(t).toMatchObject({
+      number: r.data.number,
+      subject: "Export fails",
+      kind: "request",
+      scope: "workspace",
+      source: "feedback",
+      suggested_category: "problem",
+      workspace: { id: ws },
+    });
+    const first = t.messages[0]?.id;
+    expect(t.messages).toHaveLength(1);
+    expect(t.messages[0]).toMatchObject({
+      body: "Export fails\nIt spins forever.",
+      from: "customer",
+      attachments: [{ filename: "Screen_Shot.png", size: 16 }],
+    });
+    expect(storedUnder(t.id)).toEqual([`${first}/0-Screen_Shot.png`]);
+    const asStaff = K.StaffTicket.parse((await call(staff, "GET", `${S}/tickets/${t.id}`)).data);
+    expect(asStaff).toMatchObject({ page_url: page, client });
+    const [row] = await sql`select context from support_ticket where id = ${t.id}`;
+    expect(row?.context.project_id).toBe(projectId);
+    expect(
+      await sql`select id from support_request where directus_user_id = ${requester.directusUserId}`,
+    ).toHaveLength(0);
+  });
+
+  test("Give feedback: an idea is feedback, the previous release's form is a problem, and JSON without images works", async () => {
+    const reporter = await person();
+    const idea = await call(reporter, "POST", F, {
+      message: "Dark mode please",
+      suggested_category: "idea",
+    });
+    expect(idea.status).toBe(201);
+    expect(await thread(reporter, String(idea.data.ticket_id))).toMatchObject({
+      kind: "feedback",
+      suggested_category: "idea",
+      scope: "unplaced",
+      workspace: null,
+    });
+    const old = await post(
+      reporter,
+      F,
+      form({ message: "It broke", user_agent: "UA", session_replay_url: "x", locale: "en-US" }, []),
+    );
+    expect(old.status).toBe(201);
+    expect(await thread(reporter, String(old.data.ticket_id))).toMatchObject({
+      kind: "request",
+      suggested_category: "problem",
+    });
+    expect(
+      refused(await call(reporter, "POST", F, { message: "x", suggested_category: "billing" })),
+    ).toEqual([422, "validation.invalid_input"]);
+  });
+
+  test("a bad id, link or browser detail from the page never refuses feedback; an empty or long message does", async () => {
+    const reporter = await person();
+    const r = await call(reporter, "POST", F, {
+      message: "Hi",
+      workspace_id: "not-a-uuid",
+      project_id: "../x",
+      page_url: "javascript:alert(1)",
+      client: "garbage",
+    });
+    expect(r.status).toBe(201);
+    const asStaff = K.StaffTicket.parse(
+      (await call(staff, "GET", `${S}/tickets/${r.data.ticket_id}`)).data,
+    );
+    expect(asStaff).toMatchObject({ scope: "unplaced", page_url: null, client: null });
+    const [row] =
+      await sql`select context from support_ticket where id = ${String(r.data.ticket_id)}`;
+    expect(row?.context).toEqual({ page_url: null });
+    for (const message of ["   ", "x".repeat(5001)])
+      expect(refused(await call(reporter, "POST", F, { message }))).toEqual([
+        422,
+        "validation.invalid_input",
+      ]);
+  });
+
+  test("line breaks count once, as typed, though multipart sends them as CRLF", async () => {
+    const reporter = await person();
+    const lines = "a\n".repeat(2500).trim();
+    const r = await post(reporter, F, form({ message: lines }, [png("a.png")]));
+    expect(r.status).toBe(201);
+    const t = await thread(reporter, String(r.data.ticket_id));
+    expect(t.messages[0]?.body).toBe(lines);
+  });
+
+  test("five feedback reports per person in ten minutes; a refused one is not counted", async () => {
+    const reporter = await person();
+    const five = [1, 2, 3, 4, 5].map((i) => png(`${i}.png`));
+    expect(refused(await post(reporter, F, form({ message: "x" }, five)))).toEqual([
+      400,
+      "support.too_many_attachments",
+    ]);
+    for (let i = 0; i < 5; i++)
+      expect((await call(reporter, "POST", F, { message: `Report ${i}` })).status).toBe(201);
+    expect(refused(await call(reporter, "POST", F, { message: "One more" }))).toEqual([
+      429,
+      "rate_limit.exceeded",
+    ]);
+    expect((await raise(reporter, null)).status).toBe(201);
   });
 
   test("staff routes refuse non-staff and leave an audit row before the body is read", async () => {

@@ -1,10 +1,13 @@
+import { i18n } from "@lingui/core";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import {
+	Anchor,
 	Box,
 	Button,
 	Group,
 	Modal,
+	Radio,
 	Stack,
 	Text,
 	Textarea,
@@ -19,25 +22,23 @@ import {
 	ImageDraftList,
 	useImageDrafts,
 } from "@/components/common/ImageDrafts";
+import { I18nLink } from "@/components/common/i18nLink";
 import { toast } from "@/components/common/Toaster";
 import { useVoiceTranscription } from "@/components/voice/useVoiceTranscription";
 import { VoiceInputButton } from "@/components/voice/VoiceInputButton";
 import { VoiceInputError } from "@/components/voice/VoiceInputError";
 import { VoiceRecordingBar } from "@/components/voice/VoiceRecordingBar";
 import { mergeTranscriptIntoDraft } from "@/components/voice/voiceInput";
-import { IssueReportError, useSubmitIssueReportMutation } from "./hooks";
+import { type FeedbackReport, useReportFeedback } from "@/features/support/api";
+import { clientContext } from "@/features/support/client";
+import { categoryLabel } from "@/features/support/labels";
+import { ApiRequestError } from "@/lib/errors/read";
 
+type Category = FeedbackReport["suggested_category"];
+const CATEGORIES: Category[] = ["problem", "idea"];
 const MAX_MESSAGE_CHARS = 5000;
 // Past this the field scrolls instead of the modal.
 const MAX_MESSAGE_ROWS = 20;
-
-const getReplayUrl = (): string | undefined => {
-	try {
-		return posthog.get_session_replay_url({ withTimestamp: true });
-	} catch {
-		return undefined;
-	}
-};
 
 export const ReportIssueModal = ({
 	opened,
@@ -52,9 +53,10 @@ export const ReportIssueModal = ({
 	workspaceId?: string;
 	projectId?: string;
 }) => {
+	const [category, setCategory] = useState<Category>("problem");
 	const [message, setMessage] = useState("");
 	const images = useImageDrafts();
-	const mutation = useSubmitIssueReportMutation();
+	const mutation = useReportFeedback();
 	// Dictation lands in the textarea to be read over, never sent on its own.
 	const voice = useVoiceTranscription({
 		language: locale?.split("-")[0],
@@ -80,6 +82,7 @@ export const ReportIssueModal = ({
 
 	// Reset only after the close animation, so the content does not blank mid-fade.
 	const resetForm = () => {
+		setCategory("problem");
 		setMessage("");
 		images.clear();
 	};
@@ -87,18 +90,17 @@ export const ReportIssueModal = ({
 	const handleSubmit = () => {
 		mutation.mutate(
 			{
-				attachments: images.files,
-				locale,
+				client: clientContext(locale ?? i18n.locale),
+				files: images.files,
 				message: message.trim(),
-				pageUrl: window.location.href,
-				projectId,
-				sessionReplayUrl: getReplayUrl(),
-				userAgent: navigator.userAgent,
-				workspaceId,
+				page_url: `${window.location.origin}${window.location.pathname}`,
+				project_id: projectId ?? null,
+				suggested_category: category,
+				workspace_id: workspaceId ?? null,
 			},
 			{
 				onError: (error) => {
-					const status = error instanceof IssueReportError ? error.status : 0;
+					const status = error instanceof ApiRequestError ? error.status : 0;
 					if (status === 429) {
 						toast.error(
 							t`Too much feedback at once. Wait a few minutes and try again`,
@@ -111,13 +113,26 @@ export const ReportIssueModal = ({
 				},
 				onSuccess: (result) => {
 					const attachmentCount = images.files.length;
-					toast.success(t`Feedback sent. Thank you`);
+					// A function, not an element: Sonner shows an element without its icon and title.
+					toast.success(() => (
+						<Trans>
+							Thanks, we got it. Follow it on{" "}
+							<Anchor
+								component={I18nLink}
+								to={`/support/${result.ticket_id}`}
+								inherit
+							>
+								Support
+							</Anchor>
+							.
+						</Trans>
+					));
 					handleClose();
 					try {
 						posthog.capture("issue_report_submitted", {
 							attachment_count: attachmentCount,
-							report_id: result.report_id,
-							support_request_id: result.support_request_id,
+							category,
+							ticket_id: result.ticket_id,
 						});
 					} catch {
 						// analytics must never block the confirmation
@@ -137,6 +152,17 @@ export const ReportIssueModal = ({
 			data-testid="report-issue-modal"
 		>
 			<Stack>
+				<Radio.Group
+					label={<Trans>What is it about?</Trans>}
+					value={category}
+					onChange={(v) => setCategory(v as Category)}
+				>
+					<Group mt="xs">
+						{CATEGORIES.map((k) => (
+							<Radio key={k} value={k} label={categoryLabel(k)} />
+						))}
+					</Group>
+				</Radio.Group>
 				{voice.errorKind && (
 					<VoiceInputError
 						kind={voice.errorKind}
@@ -226,9 +252,7 @@ export const ReportIssueModal = ({
 					<AddImagesButton drafts={images} />
 				</Group>
 				<Text size="sm">
-					<Trans>
-						Your name, email and current page are included so we can follow up.
-					</Trans>
+					<Trans>You, your admins and dembrane can see this.</Trans>
 				</Text>
 			</Stack>
 		</Modal>

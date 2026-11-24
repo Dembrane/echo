@@ -157,10 +157,11 @@ describe("outboxes to sam", () => {
     expect(JSON.parse(seen[0]?.raw ?? "")).toMatchObject({ id: "s1", source: "dashboard" });
   });
 
-  test("a Support page ticket reaches sam's inbox under the dashboard report code", async () => {
+  test("Support page and Give feedback tickets reach sam's inbox under the dashboard report code", async () => {
     const q = new MemorySamQueue();
     const stamped: string[] = [];
-    const ticket = {
+    const replay = "https://eu.posthog.com/project/1/replay/abc";
+    const page = {
       id: "t1",
       number: 7,
       subject: "Export fails",
@@ -171,10 +172,20 @@ describe("outboxes to sam", () => {
       requesterUserId: "d1",
       requesterEmail: "host@example.org",
       pageUrl: null,
+      replayUrl: null,
+    };
+    // As the outbox reads a Give feedback idea: the first line as subject, its replay link.
+    const idea = {
+      ...page,
+      id: "t2",
+      number: 8,
+      subject: "Let me pin a conversation",
+      body: "Let me pin a conversation\nto the top of the list",
+      replayUrl: replay,
     };
     await runForwardTickets({
       outbox: {
-        unforwarded: async () => (stamped.length ? [] : [ticket]),
+        unforwarded: async () => [page, idea].filter((t) => !stamped.includes(t.id)),
         markForwarded: async (id: string) => {
           stamped.push(id);
         },
@@ -185,9 +196,15 @@ describe("outboxes to sam", () => {
       content: "full",
       logger,
     });
-    expect(stamped).toEqual(["t1"]);
+    expect(stamped).toEqual(["t1", "t2"]);
     const queued = q.of<SamEnvelope>(deliverSamMessage.name);
-    expect(queued.map((e) => [e.code, e.id])).toEqual([["echo_support_manual_escalated_v1", "t1"]]);
+    expect(queued.map((e) => [e.code, e.id])).toEqual([
+      ["echo_support_manual_escalated_v1", "t1"],
+      ["echo_support_manual_escalated_v1", "t2"],
+    ]);
+    const sent = queued.map((e) => JSON.parse(e.body).json.message as string);
+    expect(sent[0]).not.toContain("Session replay");
+    expect(sent[1]).toEndWith(`\nSession replay: ${replay}`);
     expect(q.of(quarantineSamMessage.name)).toHaveLength(0);
   });
 

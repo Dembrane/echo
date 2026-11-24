@@ -24,6 +24,26 @@ msgstr ""
 #~ msgstr "Solo la persona che ha aperto questo ticket può modificare chi lo vede."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts:17
+#~ msgid "error.feedback.save_failed"
+#~ msgstr "Non siamo riusciti a inviare la tua segnalazione. Riprova."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts:9
+#~ msgid "error.feedback.message_required"
+#~ msgstr "Scrivi un breve messaggio sul problema."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts:21
+#~ msgid "error.feedback.too_many_attachments"
+#~ msgstr "Puoi aggiungere al massimo {max} screenshot."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts:13
+#~ msgid "error.feedback.message_too_long"
+#~ msgstr "Il tuo messaggio è troppo lungo. Accorcialo e invialo di nuovo."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/request.ts:5
 msgid "error.request.field_empty"
 msgstr "{field} non può essere vuoto. Compilalo o rimuovilo."
@@ -1609,11 +1629,6 @@ msgid "error.pricing.reference_unavailable"
 msgstr "Non siamo riusciti a salvare le tue risposte in questo momento. Riprova tra poco."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts:17
-msgid "error.feedback.save_failed"
-msgstr "Non siamo riusciti a inviare la tua segnalazione. Riprova."
-
-#. js-lingui-explicit-id
 #: src/lib/errors/messages/participant.ts:9
 msgid "error.participant.subscribe_failed"
 msgstr "Non siamo riusciti a registrare tutti gli indirizzi email. Riprova."
@@ -1664,11 +1679,6 @@ msgid "error.participant.token_required"
 msgstr "Abbiamo perso le tracce della tua conversazione. Ricarica la pagina per continuare."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts:9
-msgid "error.feedback.message_required"
-msgstr "Scrivi un breve messaggio sul problema."
-
-#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent.ts:9
 msgid "error.agent.insight_content_required"
 msgstr "Scrivi qualcosa per l'insight."
@@ -1707,11 +1717,6 @@ msgstr "Sei l'unico amministratore. Nomina un altro amministratore prima di usci
 #: src/lib/errors/messages/support.ts:16
 msgid "error.support.too_many_attachments"
 msgstr "Puoi aggiungere al massimo {max} immagini."
-
-#. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts:21
-msgid "error.feedback.too_many_attachments"
-msgstr "Puoi aggiungere al massimo {max} screenshot."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/chat.ts:40
@@ -1827,11 +1832,6 @@ msgstr "La password attuale non è corretta. Controllala e riprova."
 #: src/lib/errors/messages/upload.ts:5
 msgid "error.upload.confirm_failed"
 msgstr "Il tuo file è arrivato, ma non siamo riusciti a salvarlo. Riprova."
-
-#. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts:13
-msgid "error.feedback.message_too_long"
-msgstr "Il tuo messaggio è troppo lungo. Accorcialo e invialo di nuovo."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/organisation.ts:36

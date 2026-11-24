@@ -24,6 +24,26 @@ msgstr ""
 #~ msgstr "Viditelnost tohoto požadavku může změnit jen ten, kdo ho vytvořil."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts:17
+#~ msgid "error.feedback.save_failed"
+#~ msgstr "Vaši zprávu se nepodařilo odeslat. Zkuste to znovu."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts:9
+#~ msgid "error.feedback.message_required"
+#~ msgstr "Napište krátkou zprávu o problému."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts:21
+#~ msgid "error.feedback.too_many_attachments"
+#~ msgstr "Můžete přidat nejvýše {max} snímků obrazovky."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts:13
+#~ msgid "error.feedback.message_too_long"
+#~ msgstr "Vaše zpráva je příliš dlouhá. Zkraťte ji a odešlete znovu."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/request.ts:5
 msgid "error.request.field_empty"
 msgstr "Pole {field} nesmí být prázdné. Vyplňte ho nebo smažte."
@@ -1609,11 +1629,6 @@ msgid "error.pricing.reference_unavailable"
 msgstr "Vaše odpovědi se právě nepodařilo uložit. Zkuste to za chvíli znovu."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts:17
-msgid "error.feedback.save_failed"
-msgstr "Vaši zprávu se nepodařilo odeslat. Zkuste to znovu."
-
-#. js-lingui-explicit-id
 #: src/lib/errors/messages/participant.ts:9
 msgid "error.participant.subscribe_failed"
 msgstr "Nepodařilo se přihlásit všechny e-mailové adresy. Zkuste to znovu."
@@ -1664,11 +1679,6 @@ msgid "error.participant.token_required"
 msgstr "Ztratili jsme spojení s vaším rozhovorem. Chcete-li pokračovat, obnovte stránku."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts:9
-msgid "error.feedback.message_required"
-msgstr "Napište krátkou zprávu o problému."
-
-#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent.ts:9
 msgid "error.agent.insight_content_required"
 msgstr "Napište k postřehu nějaký text."
@@ -1707,11 +1717,6 @@ msgstr "Jste jediným správcem. Než odejdete, jmenujte správcem někoho jiné
 #: src/lib/errors/messages/support.ts:16
 msgid "error.support.too_many_attachments"
 msgstr "Můžete přidat maximálně {max} obrázků."
-
-#. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts:21
-msgid "error.feedback.too_many_attachments"
-msgstr "Můžete přidat nejvýše {max} snímků obrazovky."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/chat.ts:40
@@ -1827,11 +1832,6 @@ msgstr "Vaše současné heslo není správné. Zkontrolujte ho a zkuste to znov
 #: src/lib/errors/messages/upload.ts:5
 msgid "error.upload.confirm_failed"
 msgstr "Váš soubor dorazil, ale nepodařilo se nám ho uložit. Zkuste to znovu."
-
-#. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts:13
-msgid "error.feedback.message_too_long"
-msgstr "Vaše zpráva je příliš dlouhá. Zkraťte ji a odešlete znovu."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/organisation.ts:36

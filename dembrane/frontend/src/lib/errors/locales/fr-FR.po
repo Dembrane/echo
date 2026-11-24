@@ -24,6 +24,26 @@ msgstr ""
 #~ msgstr "Seule la personne qui a créé ce ticket peut modifier sa visibilité."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts:17
+#~ msgid "error.feedback.save_failed"
+#~ msgstr "Impossible d'envoyer votre rapport. Réessayez."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts:9
+#~ msgid "error.feedback.message_required"
+#~ msgstr "Écrivez un court message décrivant le problème."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts:21
+#~ msgid "error.feedback.too_many_attachments"
+#~ msgstr "Vous pouvez ajouter au maximum {max} captures d'écran."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts:13
+#~ msgid "error.feedback.message_too_long"
+#~ msgstr "Votre message est trop long. Raccourcissez-le et renvoyez-le."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/request.ts:5
 msgid "error.request.field_empty"
 msgstr "{field} ne peut pas être vide. Remplissez-le ou supprimez-le."
@@ -1609,11 +1629,6 @@ msgid "error.pricing.reference_unavailable"
 msgstr "Impossible d'enregistrer vos réponses pour le moment. Réessayez dans un instant."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts:17
-msgid "error.feedback.save_failed"
-msgstr "Impossible d'envoyer votre rapport. Réessayez."
-
-#. js-lingui-explicit-id
 #: src/lib/errors/messages/participant.ts:9
 msgid "error.participant.subscribe_failed"
 msgstr "Impossible d'inscrire toutes les adresses e-mail. Réessayez."
@@ -1664,11 +1679,6 @@ msgid "error.participant.token_required"
 msgstr "Nous avons perdu le fil de votre conversation. Rechargez la page pour continuer."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts:9
-msgid "error.feedback.message_required"
-msgstr "Écrivez un court message décrivant le problème."
-
-#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent.ts:9
 msgid "error.agent.insight_content_required"
 msgstr "Écrivez quelque chose pour cet aperçu."
@@ -1707,11 +1717,6 @@ msgstr "Vous êtes le seul administrateur. Désignez un autre administrateur ava
 #: src/lib/errors/messages/support.ts:16
 msgid "error.support.too_many_attachments"
 msgstr "Vous pouvez ajouter au maximum {max} images."
-
-#. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts:21
-msgid "error.feedback.too_many_attachments"
-msgstr "Vous pouvez ajouter au maximum {max} captures d'écran."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/chat.ts:40
@@ -1827,11 +1832,6 @@ msgstr "Votre mot de passe actuel est incorrect. Vérifiez-le et réessayez."
 #: src/lib/errors/messages/upload.ts:5
 msgid "error.upload.confirm_failed"
 msgstr "Votre fichier a bien été reçu, mais nous n'avons pas pu l'enregistrer. Réessayez."
-
-#. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts:13
-msgid "error.feedback.message_too_long"
-msgstr "Votre message est trop long. Raccourcissez-le et renvoyez-le."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/organisation.ts:36

@@ -24,6 +24,26 @@ msgstr ""
 #~ msgstr "Solo la persona que creó este ticket puede cambiar quién lo ve."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts:17
+#~ msgid "error.feedback.save_failed"
+#~ msgstr "No pudimos enviar tu informe. Inténtalo de nuevo."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts:9
+#~ msgid "error.feedback.message_required"
+#~ msgstr "Escribe un mensaje breve sobre el problema."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts:21
+#~ msgid "error.feedback.too_many_attachments"
+#~ msgstr "Puedes añadir como máximo {max} capturas de pantalla."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts:13
+#~ msgid "error.feedback.message_too_long"
+#~ msgstr "Tu mensaje es demasiado largo. Hazlo más corto y envíalo de nuevo."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/request.ts:5
 msgid "error.request.field_empty"
 msgstr "{field} no puede estar vacío. Rellénalo o elimínalo."
@@ -1609,11 +1629,6 @@ msgid "error.pricing.reference_unavailable"
 msgstr "No pudimos guardar tus respuestas en este momento. Inténtalo de nuevo en unos instantes."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts:17
-msgid "error.feedback.save_failed"
-msgstr "No pudimos enviar tu informe. Inténtalo de nuevo."
-
-#. js-lingui-explicit-id
 #: src/lib/errors/messages/participant.ts:9
 msgid "error.participant.subscribe_failed"
 msgstr "No pudimos registrar todas las direcciones de correo. Inténtalo de nuevo."
@@ -1664,11 +1679,6 @@ msgid "error.participant.token_required"
 msgstr "Hemos perdido el rastro de tu conversación. Recarga la página para continuar."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts:9
-msgid "error.feedback.message_required"
-msgstr "Escribe un mensaje breve sobre el problema."
-
-#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent.ts:9
 msgid "error.agent.insight_content_required"
 msgstr "Escribe algo para el insight."
@@ -1707,11 +1717,6 @@ msgstr "Eres el único administrador. Nombra a otro administrador antes de salir
 #: src/lib/errors/messages/support.ts:16
 msgid "error.support.too_many_attachments"
 msgstr "Puedes añadir {max} imágenes como máximo."
-
-#. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts:21
-msgid "error.feedback.too_many_attachments"
-msgstr "Puedes añadir como máximo {max} capturas de pantalla."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/chat.ts:40
@@ -1827,11 +1832,6 @@ msgstr "Tu contraseña actual no es correcta. Compruébala e inténtalo de nuevo
 #: src/lib/errors/messages/upload.ts:5
 msgid "error.upload.confirm_failed"
 msgstr "Tu archivo ha llegado, pero no pudimos guardarlo. Inténtalo de nuevo."
-
-#. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts:13
-msgid "error.feedback.message_too_long"
-msgstr "Tu mensaje es demasiado largo. Hazlo más corto y envíalo de nuevo."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/organisation.ts:36

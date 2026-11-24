@@ -14,13 +14,6 @@ export {
   supportOutbox,
   supportPayload,
 } from "./forward";
-export {
-  attachmentLinkBase,
-  buildReportMessage,
-  buildReportPageContext,
-  safeFilename,
-  safeRelatedId,
-} from "./report";
-export { type ReportDeps, reportRoutes } from "./reports";
+export { type ReportAttachmentDeps, reportAttachmentRoutes } from "./reports";
 export { type ResponseDeps, responseRoutes } from "./responses";
 export { type FeedbackStore, feedbackStorage } from "./storage";

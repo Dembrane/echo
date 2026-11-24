@@ -50,6 +50,7 @@ export type Conn = Db | Tx;
 
 type NewTicket = Omit<Ticket, "number" | "assigneeUserId" | "category" | "messages"> & {
   context: Record<string, unknown>;
+  forwardedAt: string | null;
 };
 
 const iso = (d: Date | null) => d?.toISOString() ?? null;
@@ -66,6 +67,7 @@ export async function insertTicket(c: Conn, t: NewTicket): Promise<void> {
     ...t,
     firstResponseAt: date(t.firstResponseAt),
     resolvedAt: date(t.resolvedAt),
+    forwardedAt: date(t.forwardedAt),
     createdAt: new Date(t.createdAt),
     updatedAt: new Date(t.updatedAt),
   });

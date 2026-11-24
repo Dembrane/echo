@@ -17667,7 +17667,8 @@
           "name": "forwarded_at",
           "type": "timestamp with time zone",
           "primaryKey": false,
-          "notNull": false
+          "notNull": false,
+          "default": "now()"
         },
         "created_at": {
           "name": "created_at",
@@ -17711,7 +17712,7 @@
             }
           ],
           "isUnique": false,
-          "where": "\"support_ticket\".\"forwarded_at\" is null and \"support_ticket\".\"source\" = 'app'",
+          "where": "\"support_ticket\".\"forwarded_at\" is null",
           "concurrently": false,
           "method": "btree",
           "with": {}

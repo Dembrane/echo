@@ -23,7 +23,7 @@ import {
   PARTICIPANT_TOKEN_HEADER,
   ParticipantTokens,
 } from "@dembrane/conversations";
-import { reportRoutes as feedbackReportRoutes, responseRoutes } from "@dembrane/feedback";
+import { reportAttachmentRoutes, responseRoutes } from "@dembrane/feedback";
 import {
   completerConfigOf,
   embedderConfigOf,
@@ -271,10 +271,7 @@ export function buildApp(deps: Deps) {
   app.route("/", mollieWebhookRoutes(deps));
   app.route("/", staffRoutes(deps));
   app.route("/", trainingRoutes(deps));
-  app.route(
-    "/",
-    feedbackReportRoutes({ ...deps, storage: deps.files, apiBaseUrl: deps.config.http.publicUrl }),
-  );
+  app.route("/", reportAttachmentRoutes({ ...deps, storage: deps.files }));
   app.route("/", responseRoutes(deps));
   app.route("/", pricingRoutes({ ...deps, storage: deps.files }));
   app.route("/", statsRoutes(deps));

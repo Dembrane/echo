@@ -3570,7 +3570,7 @@ msgstr "Verificar acceso al micrófono"
 msgid "Check microphone access"
 msgstr "Verificar acceso al micrófono"
 
-#: src/components/feedback/ReportIssueModal.tsx:107
+#: src/components/feedback/ReportIssueModal.tsx:109
 msgid "Check the text and images, then try again"
 msgstr "Revise el texto y las imágenes e inténtelo de nuevo"
 
@@ -4596,7 +4596,7 @@ msgstr "No se pudo enviar el correo de invitación. Comprueba la configuración 
 #~ msgid "Could not send the report. Try again"
 #~ msgstr "No se ha podido enviar el aviso. Inténtelo de nuevo"
 
-#: src/components/feedback/ReportIssueModal.tsx:109
+#: src/components/feedback/ReportIssueModal.tsx:111
 msgid "Could not send your feedback. Try again"
 msgstr "No se pudo enviar tu comentario. Inténtalo de nuevo"
 
@@ -6516,8 +6516,8 @@ msgid "Feedback sent"
 msgstr "Comentario enviado"
 
 #: src/components/feedback/ReportIssueModal.tsx:114
-msgid "Feedback sent. Thank you"
-msgstr "Comentario enviado. Gracias"
+#~ msgid "Feedback sent. Thank you"
+#~ msgstr "Comentario enviado. Gracias"
 
 #: src/components/results/curate/RowTools.tsx:37
 msgid "Felt heard"
@@ -7073,7 +7073,7 @@ msgstr "Vota las respuestas del chat con un pulgar arriba o abajo."
 #: src/features/support/labels.ts:22
 #: src/features/sidebar/views/HelpView.tsx:56
 #: src/features/sidebar/blocks/HelpBlock.tsx:61
-#: src/components/feedback/ReportIssueModal.tsx:135
+#: src/components/feedback/ReportIssueModal.tsx:150
 msgid "Give feedback"
 msgstr "Dar tu opinión"
 
@@ -12451,7 +12451,7 @@ msgid "participant.button.record"
 msgstr "Grabar"
 
 #: src/components/pricing/PricingTextInput.tsx:267
-#: src/components/feedback/ReportIssueModal.tsx:201
+#: src/components/feedback/ReportIssueModal.tsx:227
 #: src/components/chat/AgenticChatPanel.tsx:2285
 msgid "Record a voice message"
 msgstr "Grabar un mensaje de voz"
@@ -14122,7 +14122,7 @@ msgid "Send a new code in {0}s"
 msgstr "Enviar un nuevo código en {0} s"
 
 #: src/components/results/curate/RowTools.tsx:144
-#: src/components/feedback/ReportIssueModal.tsx:224
+#: src/components/feedback/ReportIssueModal.tsx:250
 msgid "Send feedback"
 msgstr "Enviar comentarios"
 
@@ -15143,7 +15143,7 @@ msgstr "¿Sigues con problemas? Escribe a <0>support@dembrane.com</0>."
 
 #: src/routes/project/chat/ProjectChatRoute.tsx:800
 #: src/components/pricing/PricingTextInput.tsx:263
-#: src/components/feedback/ReportIssueModal.tsx:197
+#: src/components/feedback/ReportIssueModal.tsx:223
 #: src/components/chat/AgenticChatPanel.tsx:2280
 msgid "Stop"
 msgstr "Detener"
@@ -15175,7 +15175,7 @@ msgid "Stop live"
 msgstr "Detener directo"
 
 #: src/components/pricing/PricingTextInput.tsx:254
-#: src/components/feedback/ReportIssueModal.tsx:189
+#: src/components/feedback/ReportIssueModal.tsx:215
 #: src/components/chat/AgenticChatPanel.tsx:2271
 msgid "Stop recording and turn it into text"
 msgstr "Detener grabación y pasarla a texto"
@@ -15660,6 +15660,10 @@ msgstr "¡Gracias! Nos pondremos en contacto lo antes posible. También puedes e
 
 #~ msgid "Thanks for filling this in. Check your mail for the confirmation of the call. If you have any questions for us you can always contact us at info@dembrane.com"
 #~ msgstr "Gracias por completar esto. Revisa tu correo para ver la confirmación de la llamada. Si tienes alguna pregunta, siempre puedes escribirnos a info@dembrane.com"
+
+#: src/components/feedback/ReportIssueModal.tsx:118
+msgid "Thanks, we got it. Follow it on <0>Support</0>."
+msgstr "¡Gracias, recibido! Síguelo en <0>Soporte</0>."
 
 #: src/components/results/curate/RowTools.tsx:276
 msgid "Thanks! That helps a lot."
@@ -16963,7 +16967,7 @@ msgstr "Demasiados intentos en poco tiempo. Espera un momento y vuelve a intenta
 msgid "Too many tries. Wait a moment, then request a new code."
 msgstr "Demasiados intentos. Espera un momento y solicita un nuevo código."
 
-#: src/components/feedback/ReportIssueModal.tsx:104
+#: src/components/feedback/ReportIssueModal.tsx:106
 msgid "Too much feedback at once. Wait a few minutes and try again"
 msgstr "Demasiados comentarios a la vez. Espera unos minutos e inténtalo de nuevo"
 
@@ -17570,7 +17574,7 @@ msgstr "Incluye hasta {0} participantes."
 msgid "Up to {MAX_FILES} images"
 msgstr "Hasta {MAX_FILES} imágenes"
 
-#: src/components/feedback/ReportIssueModal.tsx:207
+#: src/components/feedback/ReportIssueModal.tsx:233
 msgid "Up to {MAX_MESSAGE_CHARS} characters"
 msgstr "Hasta {MAX_MESSAGE_CHARS} caracteres"
 
@@ -18485,6 +18489,7 @@ msgid "What is it about, who takes part and where? You can also paste the agenda
 msgstr "¿De qué trata, quién participa y dónde? También puedes pegar el orden del día o la invitación."
 
 #: src/features/support/NewTicketModal.tsx:99
+#: src/components/feedback/ReportIssueModal.tsx:156
 msgid "What is it about?"
 msgstr "¿De qué se trata?"
 
@@ -18499,7 +18504,7 @@ msgstr "¿Qué debería cambiar de esto?"
 msgid "What should ECHO analyse or generate from the conversations?"
 msgstr "¿Qué debe ECHO analizar o generar a partir de las conversaciones?"
 
-#: src/components/feedback/ReportIssueModal.tsx:161
+#: src/components/feedback/ReportIssueModal.tsx:187
 msgid "What should we know? Paste a screenshot here to attach it"
 msgstr "¿Qué deberíamos saber? Pega aquí una captura de pantalla para adjuntarla"
 
@@ -19220,6 +19225,10 @@ msgstr "Intentabas {action}."
 msgid "You, your admins and dembrane can see this ticket."
 msgstr "Tú, tus administradores y dembrane podéis ver esta solicitud."
 
+#: src/components/feedback/ReportIssueModal.tsx:255
+msgid "You, your admins and dembrane can see this."
+msgstr "Tú, tus administradores y dembrane podéis ver esto."
+
 #. placeholder {0}: selectedIds.length
 #: src/components/workspace/DiscoverableWorkspaces.tsx:412
 msgid "You'll be added as an admin to {0} private workspaces. They'll appear in your sidebar right after."
@@ -19449,7 +19458,7 @@ msgstr "Tu correo está verificado. Inicia sesión para continuar."
 msgid "Your email is verified. Taking you to the login page."
 msgstr "Tu correo está verificado. Te redirigimos al inicio de sesión."
 
-#: src/components/feedback/ReportIssueModal.tsx:160
+#: src/components/feedback/ReportIssueModal.tsx:186
 msgid "Your feedback"
 msgstr "Tu comentario"
 
@@ -19509,8 +19518,8 @@ msgid "Your name"
 msgstr "Su nombre"
 
 #: src/components/feedback/ReportIssueModal.tsx:229
-msgid "Your name, email and current page are included so we can follow up."
-msgstr "Se incluyen su nombre, su correo y la página actual para que podamos responderle."
+#~ msgid "Your name, email and current page are included so we can follow up."
+#~ msgstr "Se incluyen su nombre, su correo y la página actual para que podamos responderle."
 
 #: src/routes/organisation/OrganisationRoute.tsx:865
 msgid "Your organisation is on the free plan by default. One plan covers every workspace, billed per seat once you upgrade."

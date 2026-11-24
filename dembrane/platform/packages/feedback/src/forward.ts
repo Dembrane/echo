@@ -10,10 +10,10 @@ const { support_request, workspace } = schema;
 
 /**
  * The support outbox. Every support request (the assistant's reachOutToDembraneSupport,
- * the dashboard's report form, the MCP report_issue tool) is a support_request row with
- * status "new"; this job posts each one to sam, which puts it in #gen-engineering. Without
- * it a host is told "logged for the team" and nobody hears. Every 2 minutes (UTC), one run
- * at a time, so two runs never post the same row at once.
+ * the MCP report_issue tool, and dashboard reports filed before tickets) is a
+ * support_request row with status "new"; this job posts each one to sam, which puts it in
+ * #gen-engineering. Without it a host is told "logged for the team" and nobody hears.
+ * Every 2 minutes (UTC), one run at a time, so two runs never post the same row at once.
  */
 export const forwardSupportRequests = defineJob("feedback.forward-support", z.object({}), {
   policy: "singleton",
@@ -111,7 +111,7 @@ export function supportPayload(
  * source gets its own code and sam its own handler, never a guessed one.
  */
 export const SUPPORT_INBOX_CODES: Readonly<Record<string, string>> = {
-  // The dashboard's Report an issue form (reports.ts).
+  // Support page and Give feedback tickets (support's ticket outbox) and older dashboard reports.
   dashboard: "echo_support_manual_escalated_v1",
   // The in-app chat assistant's reachOutToDembraneSupport (agentic).
   assistant: "echo_support_chat_escalated_v1",

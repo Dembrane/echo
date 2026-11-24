@@ -152,3 +152,33 @@ export const useResolveTicket = (id: string) =>
 	useTicketChange<void>(() =>
 		apiJson<CustomerTicket>(`${TICKETS}/${id}/resolve`, { method: "POST" }),
 	);
+
+export interface FeedbackReport {
+	message: string;
+	suggested_category: "problem" | "idea";
+	workspace_id: string | null;
+	project_id: string | null;
+	page_url: string | null;
+	client: ClientContext;
+}
+
+export interface FeedbackReported {
+	ticket_id: string;
+	number: number;
+}
+
+export const useReportFeedback = () => {
+	const qc = useQueryClient();
+	return useMutation({
+		meta: { errorToast: false },
+		mutationFn: ({
+			files,
+			...r
+		}: FeedbackReport & { files: readonly File[] }) =>
+			apiJson<FeedbackReported>("/v2/feedback/reports", {
+				body: withImages({ ...r }, files),
+				method: "POST",
+			}),
+		onSuccess: () => qc.invalidateQueries({ exact: true, queryKey: listKey }),
+	});
+};

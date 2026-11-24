@@ -24,6 +24,26 @@ msgstr ""
 #~ msgstr "Лише автор цього звернення може змінювати, хто його бачить."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts:17
+#~ msgid "error.feedback.save_failed"
+#~ msgstr "Не вдалося надіслати ваш звіт. Спробуйте ще раз."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts:9
+#~ msgid "error.feedback.message_required"
+#~ msgstr "Опишіть проблему в короткому повідомленні."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts:21
+#~ msgid "error.feedback.too_many_attachments"
+#~ msgstr "Можна додати щонайбільше {max} знімків екрана."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts:13
+#~ msgid "error.feedback.message_too_long"
+#~ msgstr "Ваше повідомлення задовге. Скоротіть його та надішліть знову."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/request.ts:5
 msgid "error.request.field_empty"
 msgstr "Поле «{field}» не може бути порожнім. Заповніть його або видаліть."
@@ -1609,11 +1629,6 @@ msgid "error.pricing.reference_unavailable"
 msgstr "Не вдалося зберегти ваші відповіді. Спробуйте ще раз за мить."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts:17
-msgid "error.feedback.save_failed"
-msgstr "Не вдалося надіслати ваш звіт. Спробуйте ще раз."
-
-#. js-lingui-explicit-id
 #: src/lib/errors/messages/participant.ts:9
 msgid "error.participant.subscribe_failed"
 msgstr "Не вдалося зареєструвати всі адреси електронної пошти. Спробуйте ще раз."
@@ -1664,11 +1679,6 @@ msgid "error.participant.token_required"
 msgstr "Ми втратили зв'язок із вашою розмовою. Оновіть сторінку, щоб продовжити."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts:9
-msgid "error.feedback.message_required"
-msgstr "Опишіть проблему в короткому повідомленні."
-
-#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent.ts:9
 msgid "error.agent.insight_content_required"
 msgstr "Напишіть щось для інсайту."
@@ -1707,11 +1717,6 @@ msgstr "Ви єдиний адміністратор. Призначте інш�
 #: src/lib/errors/messages/support.ts:16
 msgid "error.support.too_many_attachments"
 msgstr "Можна додати щонайбільше {max} зображень."
-
-#. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts:21
-msgid "error.feedback.too_many_attachments"
-msgstr "Можна додати щонайбільше {max} знімків екрана."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/chat.ts:40
@@ -1827,11 +1832,6 @@ msgstr "Поточний пароль неправильний. Перевірт
 #: src/lib/errors/messages/upload.ts:5
 msgid "error.upload.confirm_failed"
 msgstr "Ваш файл надійшов, але нам не вдалося його зберегти. Спробуйте знову."
-
-#. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts:13
-msgid "error.feedback.message_too_long"
-msgstr "Ваше повідомлення задовге. Скоротіть його та надішліть знову."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/organisation.ts:36

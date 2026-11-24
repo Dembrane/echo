@@ -24,6 +24,26 @@ msgstr ""
 #~ msgstr "Nur die Person, die dieses Ticket erstellt hat, kann die Sichtbarkeit ändern."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts:17
+#~ msgid "error.feedback.save_failed"
+#~ msgstr "Wir konnten deinen Bericht nicht senden. Versuche es noch einmal."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts:9
+#~ msgid "error.feedback.message_required"
+#~ msgstr "Schreibe eine kurze Nachricht über das Problem."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts:21
+#~ msgid "error.feedback.too_many_attachments"
+#~ msgstr "Du kannst höchstens {max} Screenshots hinzufügen."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts:13
+#~ msgid "error.feedback.message_too_long"
+#~ msgstr "Deine Nachricht ist zu lang. Kürze sie und sende sie erneut ab."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/request.ts:5
 msgid "error.request.field_empty"
 msgstr "{field} darf nicht leer sein. Fülle es aus oder entferne es."
@@ -1609,11 +1629,6 @@ msgid "error.pricing.reference_unavailable"
 msgstr "Wir konnten deine Antworten gerade nicht speichern. Versuche es gleich noch einmal."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts:17
-msgid "error.feedback.save_failed"
-msgstr "Wir konnten deinen Bericht nicht senden. Versuche es noch einmal."
-
-#. js-lingui-explicit-id
 #: src/lib/errors/messages/participant.ts:9
 msgid "error.participant.subscribe_failed"
 msgstr "Wir konnten nicht jede E-Mail-Adresse anmelden. Versuche es noch einmal."
@@ -1664,11 +1679,6 @@ msgid "error.participant.token_required"
 msgstr "Wir haben die Verbindung zu deinem Gespräch verloren. Lade die Seite neu, um fortzufahren."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts:9
-msgid "error.feedback.message_required"
-msgstr "Schreibe eine kurze Nachricht über das Problem."
-
-#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent.ts:9
 msgid "error.agent.insight_content_required"
 msgstr "Schreibe etwas für die Erkenntnis."
@@ -1707,11 +1717,6 @@ msgstr "Du bist der einzige Administrator. Ernenne jemand anderen zum Administra
 #: src/lib/errors/messages/support.ts:16
 msgid "error.support.too_many_attachments"
 msgstr "Sie können maximal {max} Bilder hinzufügen."
-
-#. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts:21
-msgid "error.feedback.too_many_attachments"
-msgstr "Du kannst höchstens {max} Screenshots hinzufügen."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/chat.ts:40
@@ -1827,11 +1832,6 @@ msgstr "Dein aktuelles Passwort ist nicht korrekt. Prüfe es und versuche es ern
 #: src/lib/errors/messages/upload.ts:5
 msgid "error.upload.confirm_failed"
 msgstr "Deine Datei ist angekommen, konnte aber nicht gespeichert werden. Versuche es erneut."
-
-#. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts:13
-msgid "error.feedback.message_too_long"
-msgstr "Deine Nachricht ist zu lang. Kürze sie und sende sie erneut ab."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/organisation.ts:36

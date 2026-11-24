@@ -3570,7 +3570,7 @@ msgstr "Check microphone access"
 msgid "Check microphone access"
 msgstr "Check microphone access"
 
-#: src/components/feedback/ReportIssueModal.tsx:107
+#: src/components/feedback/ReportIssueModal.tsx:109
 msgid "Check the text and images, then try again"
 msgstr "Перевірте текст і зображення та спробуйте ще раз"
 
@@ -4596,7 +4596,7 @@ msgstr "Не вдалося надіслати лист із запрошенн�
 #~ msgid "Could not send the report. Try again"
 #~ msgstr "Не вдалося надіслати повідомлення. Спробуйте ще раз"
 
-#: src/components/feedback/ReportIssueModal.tsx:109
+#: src/components/feedback/ReportIssueModal.tsx:111
 msgid "Could not send your feedback. Try again"
 msgstr "Не вдалося надіслати відгук. Спробуйте ще раз"
 
@@ -6516,8 +6516,8 @@ msgid "Feedback sent"
 msgstr "Відгук надіслано"
 
 #: src/components/feedback/ReportIssueModal.tsx:114
-msgid "Feedback sent. Thank you"
-msgstr "Відгук надіслано. Дякуємо"
+#~ msgid "Feedback sent. Thank you"
+#~ msgstr "Відгук надіслано. Дякуємо"
 
 #: src/components/results/curate/RowTools.tsx:37
 msgid "Felt heard"
@@ -7073,7 +7073,7 @@ msgstr "Оцінюйте відповіді чату схвально або н�
 #: src/features/support/labels.ts:22
 #: src/features/sidebar/views/HelpView.tsx:56
 #: src/features/sidebar/blocks/HelpBlock.tsx:61
-#: src/components/feedback/ReportIssueModal.tsx:135
+#: src/components/feedback/ReportIssueModal.tsx:150
 msgid "Give feedback"
 msgstr "Надіслати відгук"
 
@@ -12451,7 +12451,7 @@ msgid "participant.button.record"
 msgstr "Record"
 
 #: src/components/pricing/PricingTextInput.tsx:267
-#: src/components/feedback/ReportIssueModal.tsx:201
+#: src/components/feedback/ReportIssueModal.tsx:227
 #: src/components/chat/AgenticChatPanel.tsx:2285
 msgid "Record a voice message"
 msgstr "Записати голосове повідомлення"
@@ -14122,7 +14122,7 @@ msgid "Send a new code in {0}s"
 msgstr "Надіслати новий код через {0} с"
 
 #: src/components/results/curate/RowTools.tsx:144
-#: src/components/feedback/ReportIssueModal.tsx:224
+#: src/components/feedback/ReportIssueModal.tsx:250
 msgid "Send feedback"
 msgstr "Надіслати відгук"
 
@@ -15143,7 +15143,7 @@ msgstr "Усе ще потрібна допомога? Напишіть на <0>
 
 #: src/routes/project/chat/ProjectChatRoute.tsx:800
 #: src/components/pricing/PricingTextInput.tsx:263
-#: src/components/feedback/ReportIssueModal.tsx:197
+#: src/components/feedback/ReportIssueModal.tsx:223
 #: src/components/chat/AgenticChatPanel.tsx:2280
 msgid "Stop"
 msgstr "Stop"
@@ -15175,7 +15175,7 @@ msgid "Stop live"
 msgstr "Зупинити трансляцію"
 
 #: src/components/pricing/PricingTextInput.tsx:254
-#: src/components/feedback/ReportIssueModal.tsx:189
+#: src/components/feedback/ReportIssueModal.tsx:215
 #: src/components/chat/AgenticChatPanel.tsx:2271
 msgid "Stop recording and turn it into text"
 msgstr "Зупинити запис і перетворити на текст"
@@ -15660,6 +15660,10 @@ msgstr "Дякуємо! Ми зв'яжемося з вами якнайшвид�
 
 #~ msgid "Thanks for filling this in. Check your mail for the confirmation of the call. If you have any questions for us you can always contact us at info@dembrane.com"
 #~ msgstr "Дякуємо за заповнення. Перевірте пошту для підтвердження дзвінка. Якщо у вас виникнуть запитання, завжди можете зв'язатися з нами за адресою info@dembrane.com"
+
+#: src/components/feedback/ReportIssueModal.tsx:118
+msgid "Thanks, we got it. Follow it on <0>Support</0>."
+msgstr "Дякуємо, ми все отримали. Слідкуйте за цим у розділі <0>Підтримка</0>."
 
 #: src/components/results/curate/RowTools.tsx:276
 msgid "Thanks! That helps a lot."
@@ -16963,7 +16967,7 @@ msgstr "Забагато спроб за короткий час. Зачекай
 msgid "Too many tries. Wait a moment, then request a new code."
 msgstr "Забагато спроб. Зачекайте хвилинку, а потім надішліть запит на новий код."
 
-#: src/components/feedback/ReportIssueModal.tsx:104
+#: src/components/feedback/ReportIssueModal.tsx:106
 msgid "Too much feedback at once. Wait a few minutes and try again"
 msgstr "Забагато відгуків одночасно. Зачекайте кілька хвилин і спробуйте ще раз"
 
@@ -17570,7 +17574,7 @@ msgstr "Включено до {0} учасників."
 msgid "Up to {MAX_FILES} images"
 msgstr "До {MAX_FILES} зображень"
 
-#: src/components/feedback/ReportIssueModal.tsx:207
+#: src/components/feedback/ReportIssueModal.tsx:233
 msgid "Up to {MAX_MESSAGE_CHARS} characters"
 msgstr "До {MAX_MESSAGE_CHARS} символів"
 
@@ -18485,6 +18489,7 @@ msgid "What is it about, who takes part and where? You can also paste the agenda
 msgstr "Про що вона, хто бере участь і де? Можна також вставити порядок денний або запрошення."
 
 #: src/features/support/NewTicketModal.tsx:99
+#: src/components/feedback/ReportIssueModal.tsx:156
 msgid "What is it about?"
 msgstr "Про що йдеться?"
 
@@ -18499,7 +18504,7 @@ msgstr "Що тут варто змінити?"
 msgid "What should ECHO analyse or generate from the conversations?"
 msgstr "What should ECHO analyse or generate from the conversations?"
 
-#: src/components/feedback/ReportIssueModal.tsx:161
+#: src/components/feedback/ReportIssueModal.tsx:187
 msgid "What should we know? Paste a screenshot here to attach it"
 msgstr "Що нам варто знати? Вставте сюди знімок екрана, щоб додати його"
 
@@ -19220,6 +19225,10 @@ msgstr "Ви намагалися {action}."
 msgid "You, your admins and dembrane can see this ticket."
 msgstr "Ви, ваші адміністратори та dembrane бачать цей запит."
 
+#: src/components/feedback/ReportIssueModal.tsx:255
+msgid "You, your admins and dembrane can see this."
+msgstr "Це бачите ви, ваші адміністратори та dembrane."
+
 #. placeholder {0}: selectedIds.length
 #: src/components/workspace/DiscoverableWorkspaces.tsx:412
 msgid "You'll be added as an admin to {0} private workspaces. They'll appear in your sidebar right after."
@@ -19449,7 +19458,7 @@ msgstr "Вашу електронну пошту підтверджено. Ув�
 msgid "Your email is verified. Taking you to the login page."
 msgstr "Вашу електронну пошту підтверджено. Переходимо на сторінку входу."
 
-#: src/components/feedback/ReportIssueModal.tsx:160
+#: src/components/feedback/ReportIssueModal.tsx:186
 msgid "Your feedback"
 msgstr "Ваш відгук"
 
@@ -19509,8 +19518,8 @@ msgid "Your name"
 msgstr "Your name"
 
 #: src/components/feedback/ReportIssueModal.tsx:229
-msgid "Your name, email and current page are included so we can follow up."
-msgstr "Ваше ім'я, електронна пошта та поточна сторінка додаються, щоб ми могли з вами зв'язатися."
+#~ msgid "Your name, email and current page are included so we can follow up."
+#~ msgstr "Ваше ім'я, електронна пошта та поточна сторінка додаються, щоб ми могли з вами зв'язатися."
 
 #: src/routes/organisation/OrganisationRoute.tsx:865
 msgid "Your organisation is on the free plan by default. One plan covers every workspace, billed per seat once you upgrade."

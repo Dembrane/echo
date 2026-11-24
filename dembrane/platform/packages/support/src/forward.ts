@@ -8,7 +8,6 @@ import type { StaffTicket, TicketContent } from "./model";
 
 const { support_ticket: ticket, support_ticket_message: message, directus_users } = schema;
 
-/** Posts each Support page ticket to sam once; singleton, every 2 minutes UTC. */
 export const forwardTickets = defineJob("support.forward-tickets", z.object({}), {
   policy: "singleton",
   retryLimit: 0,
@@ -32,7 +31,7 @@ export type TicketRow = Pick<
   | "orgId"
   | "requesterUserId"
   | "requesterEmail"
-> & { readonly body: string; readonly pageUrl: string | null };
+> & { readonly body: string; readonly pageUrl: string | null; readonly replayUrl: string | null };
 
 /** Payload for sam's echo_support_manual_escalated_v1 handler; "pointer" content omits ticket text. */
 export function ticketPayload(
@@ -43,12 +42,13 @@ export function ticketPayload(
 ): Record<string, unknown> {
   const link = `${withoutTrailingSlashes(dashboardUrl)}/en-US/admin/support/${row.id}`;
   const from = row.requesterEmail ? `\nFrom: ${row.requesterEmail}` : "";
+  const replay = row.replayUrl ? `\nSession replay: ${row.replayUrl}` : "";
   const p: Record<string, unknown> = {
     id: row.id,
     environment,
     message:
       content === "full"
-        ? `Ticket #${row.number}: ${row.subject}${from}\n\n${row.body}\n\nRead it here: ${link}`
+        ? `Ticket #${row.number}: ${row.subject}${from}\n\n${row.body}\n\nRead it here: ${link}${replay}`
         : `Support ticket #${row.number} in ${environment}. Its text stays in that environment; read it here: ${link}`,
     source: "dashboard",
     created_at: row.createdAt,
@@ -82,10 +82,11 @@ export function ticketOutbox(db: Db) {
           requesterUserId: ticket.requesterUserId,
           requesterEmail: directus_users.email,
           pageUrl: sql<string | null>`${ticket.context}->>'page_url'`,
+          replayUrl: sql<string | null>`${ticket.context}->'client'->>'replay_url'`,
         })
         .from(ticket)
         .leftJoin(directus_users, eq(directus_users.id, ticket.requesterUserId))
-        .where(and(eq(ticket.source, "app"), isNull(ticket.forwardedAt)))
+        .where(isNull(ticket.forwardedAt))
         .orderBy(asc(ticket.createdAt), asc(ticket.id))
         .limit(limit);
       return rows.map((r) => ({ ...r, body: r.body ?? "", createdAt: r.createdAt.toISOString() }));

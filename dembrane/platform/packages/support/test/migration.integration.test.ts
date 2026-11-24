@@ -196,6 +196,7 @@ run("0059 support_ticket forwarded_at", () => {
   const T_NEW = id("73", 3);
   const T_PREVIOUS_RELEASE = id("73", 4);
   const T_RERUN = id("73", 5);
+  const T_RAW = id("73", 6);
   let sql: postgres.Sql;
   let apply59: () => Promise<void>;
 
@@ -228,29 +229,32 @@ run("0059 support_ticket forwarded_at", () => {
     expect(await forwardedAt(T_OLD_VIA_VIEW)).toEqual(at(1));
   });
 
-  test("a ticket opened after 0059 waits to be forwarded", async () => {
-    await sql`insert into support_ticket (id, org_id, subject, source, requester_user_id)
-      values (${T_NEW}, ${ORG}, 'New', 'app', ${U})`;
+  test("after 0059 a ticket counts as forwarded on insert unless its writer leaves it waiting", async () => {
+    await sql`insert into support_ticket (id, org_id, subject, source, requester_user_id, forwarded_at)
+      values (${T_NEW}, ${ORG}, 'New', 'app', ${U}, null)`;
     expect(await forwardedAt(T_NEW)).toBeNull();
+    const [raw] = await sql`insert into support_ticket (id, org_id, subject, requester_user_id)
+      values (${T_RAW}, ${ORG}, 'Raw', ${U}) returning created_at, forwarded_at`;
+    expect(raw?.forwarded_at).toEqual(raw?.created_at);
   });
 
-  test("the previous release still opens tickets through account_ticket", async () => {
+  test("the previous release still opens tickets through account_ticket, never for sam", async () => {
     const [row] =
       await sql`insert into account_ticket (id, org_id, subject, status, opened_by, closed_at, created_at, updated_at)
       values (${T_PREVIOUS_RELEASE}, ${ORG}, 'Q', default, ${U}, default, default, default) returning *`;
     expect(row).toMatchObject({ id: T_PREVIOUS_RELEASE, status: "waiting_on_dembrane" });
-    expect(await forwardedAt(T_PREVIOUS_RELEASE)).toBeNull();
+    expect(await forwardedAt(T_PREVIOUS_RELEASE)).toEqual(row?.created_at);
   });
 
-  test("only Support page tickets waiting to be forwarded sit in the outbox index", async () => {
+  test("the outbox index holds every ticket waiting to be forwarded", async () => {
     const [ix] =
       await sql`select indexdef from pg_indexes where indexname = 'support_ticket_unforwarded_index'`;
-    expect(ix?.indexdef).toEndWith("WHERE ((forwarded_at IS NULL) AND (source = 'app'::text))");
+    expect(ix?.indexdef).toEndWith("WHERE (forwarded_at IS NULL)");
   });
 
   test("running 0059 again leaves waiting tickets waiting", async () => {
-    await sql`insert into support_ticket (id, org_id, subject, source, requester_user_id)
-      values (${T_RERUN}, ${ORG}, 'Waiting', 'app', ${U})`;
+    await sql`insert into support_ticket (id, org_id, subject, source, requester_user_id, forwarded_at)
+      values (${T_RERUN}, ${ORG}, 'Waiting', 'app', ${U}, null)`;
     await apply59();
     expect(await forwardedAt(T_RERUN)).toBeNull();
     expect(await forwardedAt(T_OLD)).toEqual(at(0));

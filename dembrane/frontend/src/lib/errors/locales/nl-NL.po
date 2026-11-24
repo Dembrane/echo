@@ -24,6 +24,26 @@ msgstr ""
 #~ msgstr "Alleen de persoon die dit ticket heeft ingediend, kan aanpassen wie het ziet."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts:17
+#~ msgid "error.feedback.save_failed"
+#~ msgstr "We konden je melding niet verzenden. Probeer het opnieuw."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts:9
+#~ msgid "error.feedback.message_required"
+#~ msgstr "Schrijf een kort bericht over het probleem."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts:21
+#~ msgid "error.feedback.too_many_attachments"
+#~ msgstr "Je kunt maximaal {max} screenshots toevoegen."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts:13
+#~ msgid "error.feedback.message_too_long"
+#~ msgstr "Je bericht is te lang. Maak het korter en verstuur het opnieuw."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/request.ts:5
 msgid "error.request.field_empty"
 msgstr "{field} kan niet leeg zijn. Vul het in of verwijder het."
@@ -1609,11 +1629,6 @@ msgid "error.pricing.reference_unavailable"
 msgstr "We konden je antwoorden op dit moment niet opslaan. Probeer het zo opnieuw."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts:17
-msgid "error.feedback.save_failed"
-msgstr "We konden je melding niet verzenden. Probeer het opnieuw."
-
-#. js-lingui-explicit-id
 #: src/lib/errors/messages/participant.ts:9
 msgid "error.participant.subscribe_failed"
 msgstr "We konden niet elk e-mailadres aanmelden. Probeer het opnieuw."
@@ -1664,11 +1679,6 @@ msgid "error.participant.token_required"
 msgstr "We zijn de verbinding met je gesprek kwijtgeraakt. Vernieuw de pagina om verder te gaan."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts:9
-msgid "error.feedback.message_required"
-msgstr "Schrijf een kort bericht over het probleem."
-
-#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent.ts:9
 msgid "error.agent.insight_content_required"
 msgstr "Schrijf iets voor het inzicht."
@@ -1707,11 +1717,6 @@ msgstr "Je bent de enige beheerder. Maak iemand anders beheerder voordat je vert
 #: src/lib/errors/messages/support.ts:16
 msgid "error.support.too_many_attachments"
 msgstr "Je kunt maximaal {max} afbeeldingen toevoegen."
-
-#. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts:21
-msgid "error.feedback.too_many_attachments"
-msgstr "Je kunt maximaal {max} screenshots toevoegen."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/chat.ts:40
@@ -1827,11 +1832,6 @@ msgstr "Je huidige wachtwoord klopt niet. Controleer het en probeer het opnieuw.
 #: src/lib/errors/messages/upload.ts:5
 msgid "error.upload.confirm_failed"
 msgstr "Je bestand is binnengekomen, maar we konden het niet opslaan. Probeer het opnieuw."
-
-#. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts:13
-msgid "error.feedback.message_too_long"
-msgstr "Je bericht is te lang. Maak het korter en verstuur het opnieuw."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/organisation.ts:36

@@ -23,12 +23,15 @@ When the sidebar is collapsed, the Help entries sit behind a question mark.
 
 1. Open the page where the problem shows. The page you are on is sent with your report.
 2. Press "Give feedback" in the sidebar.
-3. Describe what happened and what you expected. You can paste a screenshot into the text box,
+3. Choose "Something's wrong" or "An idea".
+4. Describe what happened and what you expected. You can paste a screenshot into the text box,
    add up to 4 images with "Add images" (10 MB each), or use "Record a voice message". A voice
    message is turned into text that you can check before sending.
-4. Press "Send feedback".
+5. Press "Send feedback".
 
-Your name and email go along with the report, so the team can follow up.
+Your report becomes a ticket. Follow it on "Support", under "Help". You and dembrane can see
+it. When you send it from a workspace you work in, that workspace's admins can see it too.
+When dembrane replies, you get an email.
 
 Two smaller ways to tell the team something:
 

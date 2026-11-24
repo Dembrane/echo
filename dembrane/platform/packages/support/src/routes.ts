@@ -17,7 +17,14 @@ import {
 } from "./attachments";
 import { cameFrom } from "./came-from";
 import * as K from "./contract";
-import { myTicket, myTickets, raiseTicket, requesterReply, requesterResolve } from "./customer";
+import {
+  myTicket,
+  myTickets,
+  raiseTicket,
+  reportFeedback,
+  requesterReply,
+  requesterResolve,
+} from "./customer";
 import type {
   InboxRow as InboxRecord,
   StaffTicket as StaffRecord,
@@ -55,6 +62,7 @@ export interface SupportDeps {
 /** Per person, far above what anyone typing needs. */
 export const RAISE_LIMIT: Limit = { name: "support.raise", capacity: 10, windowSeconds: 3600 };
 export const REPLY_LIMIT: Limit = { name: "support.reply", capacity: 60, windowSeconds: 3600 };
+export const FEEDBACK_LIMIT: Limit = { name: "feedback.report", capacity: 5, windowSeconds: 600 };
 
 const C = "/api/v2/support/tickets";
 const S = "/api/v2/admin/support";
@@ -266,6 +274,23 @@ export function supportRoutes(d: SupportDeps) {
       attach: attach(c, images),
     });
     return c.json(await customerView(d.db, await viewerFacts(d.db, who), t), 201);
+  });
+  app.post("/api/v2/feedback/reports", messageSize, async (c) => {
+    const who = requireUser(c);
+    const { b, images } = await messageBody(c, K.FeedbackReport, ["client"]);
+    await d.limiter.checkUser(FEEDBACK_LIMIT, who.directusUserId);
+    const t = await reportFeedback(d.db, d.access, who, {
+      category: b.suggested_category,
+      message: b.message,
+      workspaceId: b.workspace_id,
+      projectId: b.project_id,
+      pageUrl: b.page_url,
+      client: b.client,
+      now: now(),
+      attach: attach(c, images),
+      log: c.get("logger"),
+    });
+    return c.json({ ticket_id: t.id, number: t.number } satisfies K.FeedbackReported, 201);
   });
   app.get(`${C}/:id`, async (c) => {
     const v = await viewer(c);

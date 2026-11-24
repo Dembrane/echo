@@ -1,7 +1,9 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
+import { Writable } from "node:stream";
 import { Access, DrizzleAccessStore, type Principal } from "@dembrane/access";
 import { ForbiddenError, NotFoundError, newId } from "@dembrane/core";
 import { createDb, migrate } from "@dembrane/db";
+import { createLogger } from "@dembrane/observability";
 import postgres from "postgres";
 import {
   myTicket,
@@ -9,6 +11,7 @@ import {
   openTicket,
   postMessage,
   raiseTicket,
+  reportFeedback,
   requesterReply,
   requesterResolve,
   ticketOutbox,
@@ -119,6 +122,27 @@ run("support, customer side", () => {
       body: "It spins forever",
       suggestedCategory: "problem",
       pageUrl: "https://dash.test/projects",
+      now: at(0),
+      ...over,
+    });
+  const newProject = async (workspaceId: string) => {
+    const id = newId();
+    await sql`insert into project (id, name, workspace_id, is_conversation_allowed)
+      values (${id}, 'Census', ${workspaceId}, true)`;
+    return id;
+  };
+  const report = (
+    who: Principal,
+    workspaceId: string | null,
+    over: Partial<Parameters<typeof reportFeedback>[3]> = {},
+  ) =>
+    reportFeedback(db, access, who, {
+      category: "problem",
+      message: "The export button does nothing",
+      workspaceId,
+      projectId: null,
+      pageUrl: "https://dash.test/projects",
+      client: null,
       now: at(0),
       ...over,
     });
@@ -234,6 +258,116 @@ run("support, customer side", () => {
     expect(await sql`select id from support_ticket where workspace_id = ${ws}`).toHaveLength(0);
   });
 
+  test("Give feedback: a problem is a request and an idea is feedback, both on the reporter's workspace", async () => {
+    const { orgId, ws, requester, wsAdmin } = await team();
+    const projectId = await newProject(ws);
+    const problem = await report(requester, ws, {
+      message: "Export fails\nIt spins forever.",
+      projectId,
+      client: { locale: "nl-NL", browser: "Chrome 131 on Windows" },
+    });
+    expect(problem).toMatchObject({
+      scope: "workspace",
+      orgId,
+      workspaceId: ws,
+      source: "feedback",
+      kind: "request",
+      suggestedCategory: "problem",
+      subject: "Export fails",
+      requesterUserId: requester.directusUserId,
+      openedBy: requester.directusUserId,
+      status: "waiting_on_dembrane",
+    });
+    expect(problem.messages.map((m) => [m.body, m.fromStaff])).toEqual([
+      ["Export fails\nIt spins forever.", false],
+    ]);
+    const [row] = await sql`select context from support_ticket where id = ${problem.id}`;
+    expect(row?.context).toEqual({
+      page_url: "https://dash.test/projects",
+      project_id: projectId,
+      client: { locale: "nl-NL", browser: "Chrome 131 on Windows" },
+    });
+    const idea = await report(requester, ws, { category: "idea", message: "Dark mode" });
+    expect(idea).toMatchObject({ kind: "feedback", suggestedCategory: "idea", source: "feedback" });
+    expect(await seen(wsAdmin)).toEqual([idea.id, problem.id]);
+  });
+
+  test("a feedback ticket keeps the project only when it lies in the ticket's workspace", async () => {
+    const { orgId, ws, requester } = await team();
+    const elsewhere = await newProject(await newWorkspace(orgId));
+    const projectOf = async (workspaceId: string | null, projectId: string) => {
+      const t = await report(requester, workspaceId, { projectId });
+      const [row] = await sql`select context from support_ticket where id = ${t.id}`;
+      return row?.context.project_id;
+    };
+    const here = await newProject(ws);
+    expect(await projectOf(ws, here)).toBe(here);
+    expect(await projectOf(ws, elsewhere)).toBeUndefined();
+    expect(await projectOf(ws, newId())).toBeUndefined();
+    expect(await projectOf(null, here)).toBeUndefined();
+  });
+
+  test("a failing workspace check costs the placement and logs a warning, never the report", async () => {
+    const { ws, requester } = await team();
+    const lines: string[] = [];
+    const log = createLogger(
+      { service: "t", release: "r", env: "test", level: "warn" },
+      new Writable({
+        write: (chunk, _e, cb) => {
+          lines.push(String(chunk));
+          cb();
+        },
+      }),
+    );
+    const down = {
+      workspace: async () => {
+        throw new Error("connection terminated");
+      },
+    } as unknown as Access;
+    const t = await reportFeedback(db, down, requester, {
+      category: "problem",
+      message: "Still filed",
+      workspaceId: ws,
+      projectId: await newProject(ws),
+      pageUrl: null,
+      client: null,
+      now: at(0),
+      log,
+    });
+    expect(t).toMatchObject({ scope: "unplaced", workspaceId: null, subject: "Still filed" });
+    const [row] = await sql`select context from support_ticket where id = ${t.id}`;
+    expect(row?.context).toEqual({ page_url: null });
+    expect(lines.map((l) => JSON.parse(l).signal)).toEqual(["support.feedback_unplaced"]);
+  });
+
+  test("Give feedback on a workspace the reporter cannot raise on lands unplaced, never refused", async () => {
+    const { orgId, ws } = await team();
+    const stranger = await person();
+    const billing = await person();
+    await join(orgId, billing, "member");
+    await add(ws, billing, "billing");
+    for (const who of [stranger, billing])
+      expect(await report(who, ws)).toMatchObject({
+        scope: "unplaced",
+        orgId: null,
+        workspaceId: null,
+        source: "feedback",
+      });
+    expect((await report(stranger, null)).scope).toBe("unplaced");
+  });
+
+  test("a feedback subject is the message's first line, cut to 80 characters", async () => {
+    const loner = await person();
+    const long = `${"word ".repeat(30)}\nmore`;
+    const t = await report(loner, null, { message: long });
+    expect(t.subject).toBe(`${"word ".repeat(15)}wo...`);
+    expect(t.subject.length).toBeLessThanOrEqual(80);
+    const emoji = await report(loner, null, { message: "😀".repeat(81) });
+    expect(emoji.subject).toBe(`${"😀".repeat(77)}...`);
+    const exact = await report(loner, null, { message: "x".repeat(80) });
+    expect(exact.subject).toBe("x".repeat(80));
+  });
+
   test("myTicket hides a ticket from a member who is not its admin, and every internal note", async () => {
     const { ws, requester, member } = await team();
     const t = await raise(requester, ws);
@@ -314,7 +448,7 @@ run("support, customer side", () => {
     expect(await seen(member)).toEqual([]);
   });
 
-  test("the outbox holds Support page tickets only, oldest first, until each is stamped once", async () => {
+  test("the outbox holds Support page and Give feedback tickets only, oldest first, until each is stamped once", async () => {
     const { orgId, ws, requester } = await team();
     await sql`update directus_users set email = 'host@example.org' where id = ${requester.directusUserId}`;
     const placed = await raise(requester, ws, { now: at(-2) });
@@ -349,8 +483,19 @@ run("support, customer side", () => {
       requesterUserId: null,
       now: at(-5),
     });
+    const replay = "https://eu.posthog.com/project/1/replay/abc";
+    const feedback = await report(requester, null, {
+      category: "idea",
+      message: "Dark mode",
+      pageUrl: null,
+      client: { replay_url: replay },
+      now: at(-1),
+    });
+    const stamped = await sql`select forwarded_at = created_at as at_open from support_ticket
+      where id in ${sql([accounts.id, internal.id])}`;
+    expect(stamped.map((r) => r.at_open)).toEqual([true, true]);
     const outbox = ticketOutbox(db);
-    const mine = new Set([placed.id, unplaced.id, accounts.id, internal.id]);
+    const mine = new Set([placed.id, unplaced.id, accounts.id, internal.id, feedback.id]);
     const pending = async () => (await outbox.unforwarded(1000)).filter((r) => mine.has(r.id));
     expect(await pending()).toEqual([
       {
@@ -364,6 +509,7 @@ run("support, customer side", () => {
         requesterUserId: requester.directusUserId,
         requesterEmail: "host@example.org",
         pageUrl: null,
+        replayUrl: null,
       },
       {
         id: placed.id,
@@ -376,11 +522,25 @@ run("support, customer side", () => {
         requesterUserId: requester.directusUserId,
         requesterEmail: "host@example.org",
         pageUrl: "https://dash.test/projects",
+        replayUrl: null,
+      },
+      {
+        id: feedback.id,
+        number: feedback.number,
+        subject: "Dark mode",
+        body: "Dark mode",
+        createdAt: at(-1),
+        workspaceId: null,
+        orgId: null,
+        requesterUserId: requester.directusUserId,
+        requesterEmail: "host@example.org",
+        pageUrl: null,
+        replayUrl: replay,
       },
     ]);
     await outbox.markForwarded(unplaced.id, new Date(at(5)));
     await outbox.markForwarded(unplaced.id, new Date(at(6)));
-    expect((await pending()).map((r) => r.id)).toEqual([placed.id]);
+    expect((await pending()).map((r) => r.id)).toEqual([placed.id, feedback.id]);
     const [row] = await sql`select forwarded_at from support_ticket where id = ${unplaced.id}`;
     expect(new Date(row?.forwarded_at).toISOString()).toBe(at(5));
   });

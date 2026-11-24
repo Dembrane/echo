@@ -1,10 +1,11 @@
-import type { Access, Policy, Principal } from "@dembrane/access";
+import type { Access, Policy, Principal, WorkspaceAccess } from "@dembrane/access";
 import { ForbiddenError, isUuid, NotFoundError } from "@dembrane/core";
+import type { Logger } from "@dembrane/observability";
 import type { Attach } from "./attachments";
 import type { ClientContext } from "./contract";
 import type { Ticket, TicketCategory, ViewerFacts } from "./model";
 import { openTicket, postMessage, resolveTicket } from "./service";
-import { type Conn, ticketById, ticketCandidatesFor } from "./storage";
+import { type Conn, placesById, ticketById, ticketCandidatesFor } from "./storage";
 import { canSee, visibleMessages } from "./visibility";
 
 const shown = (v: ViewerFacts, t: Ticket): Ticket => ({
@@ -14,6 +15,32 @@ const shown = (v: ViewerFacts, t: Ticket): Ticket => ({
 
 const RAISE_ON_WORKSPACE: Policy = "chat:use";
 const MY_TICKETS_LIMIT = 100;
+
+const SUBJECT_MAX = 80;
+
+type Workspace = WorkspaceAccess["workspace"];
+
+type Raised = {
+  kind: "request" | "feedback";
+  source: "app" | "feedback";
+  subject: string;
+  body: string;
+  suggestedCategory: TicketCategory | null;
+  context: Record<string, unknown>;
+  now: string;
+  attach?: Attach | undefined;
+};
+
+const raise = (c: Conn, who: Principal, ws: Workspace | null, r: Raised) =>
+  openTicket(c, {
+    ...r,
+    orgId: ws?.orgId ?? null,
+    workspaceId: ws?.id ?? null,
+    scope: ws ? "workspace" : "unplaced",
+    openedBy: who.directusUserId,
+    by: "requester",
+    requesterUserId: who.directusUserId,
+  });
 
 export async function raiseTicket(
   c: Conn,
@@ -34,19 +61,77 @@ export async function raiseTicket(
   const ws = i.workspaceId
     ? (await access.workspace(who, i.workspaceId, RAISE_ON_WORKSPACE)).workspace
     : null;
-  return openTicket(c, {
-    orgId: ws?.orgId ?? null,
-    workspaceId: ws?.id ?? null,
-    scope: ws ? "workspace" : "unplaced",
+  return raise(c, who, ws, {
     kind: i.kind,
     source: "app",
     subject: i.subject,
     body: i.body,
-    openedBy: who.directusUserId,
-    by: "requester",
-    requesterUserId: who.directusUserId,
     suggestedCategory: i.suggestedCategory,
     context: { page_url: i.pageUrl, ...(i.client && { client: i.client }) },
+    now: i.now,
+    attach: i.attach,
+  });
+}
+
+function subjectOf(message: string): string {
+  const line = [...(message.trim().split("\n")[0]?.trim() ?? "")];
+  if (line.length <= SUBJECT_MAX) return line.join("") || "Feedback from the dashboard";
+  const cut = line.slice(0, SUBJECT_MAX - 3).join("");
+  return `${cut.trimEnd()}...`;
+}
+
+type Place = { ws: Workspace | null; projectId: string | null };
+const UNPLACED: Place = { ws: null, projectId: null };
+
+async function placeOf(
+  c: Conn,
+  access: Access,
+  who: Principal,
+  workspaceId: string | null,
+  projectId: string | null,
+): Promise<Place> {
+  if (!workspaceId) return UNPLACED;
+  const { workspace: ws } = await access.workspace(who, workspaceId, RAISE_ON_WORKSPACE);
+  if (!projectId) return { ws, projectId: null };
+  const project = (await placesById(c, [{ kind: "project", id: projectId }])).project;
+  return { ws, projectId: project?.get(projectId)?.parentId === ws.id ? projectId : null };
+}
+
+/** Problems become requests, ideas feedback. */
+export async function reportFeedback(
+  c: Conn,
+  access: Access,
+  who: Principal,
+  i: {
+    category: "problem" | "idea";
+    message: string;
+    workspaceId: string | null;
+    projectId: string | null;
+    pageUrl: string | null;
+    client: ClientContext | null;
+    now: string;
+    attach?: Attach;
+    log?: Logger | undefined;
+  },
+): Promise<Ticket> {
+  const { ws, projectId } = await placeOf(c, access, who, i.workspaceId, i.projectId).catch(
+    (err) => {
+      if (!(err instanceof NotFoundError || err instanceof ForbiddenError))
+        i.log?.warn({ err, signal: "support.feedback_unplaced" }, "feedback filed unplaced");
+      return UNPLACED;
+    },
+  );
+  return raise(c, who, ws, {
+    kind: i.category === "idea" ? "feedback" : "request",
+    source: "feedback",
+    subject: subjectOf(i.message),
+    body: i.message,
+    suggestedCategory: i.category,
+    context: {
+      page_url: i.pageUrl,
+      ...(projectId && { project_id: projectId }),
+      ...(i.client && { client: i.client }),
+    },
     now: i.now,
     attach: i.attach,
   });

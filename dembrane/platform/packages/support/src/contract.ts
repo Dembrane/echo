@@ -13,7 +13,12 @@ import {
 
 /** Support API: customer tickets and the staff inbox. Snake_case keys, ISO 8601 timestamps. */
 
-const text = (max: number) => z.string().trim().min(1).max(max);
+// Multipart sends line breaks as CRLF; they are kept and counted as typed.
+const text = (max: number) =>
+  z
+    .string()
+    .transform((v) => v.replace(/\r\n?/g, "\n"))
+    .pipe(z.string().trim().min(1).max(max));
 const nullish = <T extends z.ZodType>(s: T) => s.nullish().transform((v) => v ?? null);
 const IsoTime = z.iso.datetime({ offset: true });
 // As feedback's session replay link.
@@ -40,21 +45,37 @@ export const ClientContext = z.object({
   ),
 });
 
+const PageUrl = z
+  .string()
+  .nullish()
+  .transform((v) => (v && v.length <= MAX_PAGE_URL ? safeHttpUrl(v) : null));
+const Client = ClientContext.nullish()
+  .catch(null)
+  .transform((v) => v ?? null);
+
 export const RaiseRequest = z.object({
   workspace_id: nullish(Id),
   kind: z.enum(["request", "feedback"]),
   subject: text(255),
   body: text(8000),
   suggested_category: nullish(Category),
-  // A link that is not plain http(s), or is too long, is dropped so it never blocks a ticket.
-  page_url: z
-    .string()
-    .nullish()
-    .transform((v) => (v && v.length <= MAX_PAGE_URL ? safeHttpUrl(v) : null)),
-  client: ClientContext.nullish()
-    .catch(null)
-    .transform((v) => v ?? null),
+  page_url: PageUrl,
+  client: Client,
 });
+
+const PageId = Id.nullish()
+  .catch(null)
+  .transform((v) => v ?? null);
+
+export const FeedbackReport = z.object({
+  message: text(5000),
+  suggested_category: z.enum(["problem", "idea"]).default("problem"),
+  workspace_id: PageId,
+  project_id: PageId,
+  page_url: PageUrl,
+  client: Client,
+});
+export const FeedbackReported = z.object({ ticket_id: Id, number: z.number().int() });
 export const ReplyRequest = z.object({ body: text(8000) });
 
 export const InboxQuery = z.object({
@@ -170,6 +191,7 @@ export const Person = z.object({ user_id: Id, workspaces: z.array(WorkspaceChoic
 export type Attachment = z.infer<typeof Attachment>;
 export type ClientContext = z.infer<typeof ClientContext>;
 export type CustomerTicket = z.infer<typeof CustomerTicket>;
+export type FeedbackReported = z.infer<typeof FeedbackReported>;
 export type InboxRow = z.infer<typeof InboxRow>;
 export type StaffTicket = z.infer<typeof StaffTicket>;
 export type WorkspaceChoice = z.infer<typeof WorkspaceChoice>;
