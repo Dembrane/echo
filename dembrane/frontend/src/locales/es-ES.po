@@ -2636,7 +2636,7 @@ msgstr "Asignármelo"
 msgid "Assigned to {holder}"
 msgstr "Asignado a {holder}"
 
-#: src/features/support/staff/InboxPanel.tsx:128
+#: src/features/support/staff/InboxPanel.tsx:146
 msgid "Assignee"
 msgstr "Persona asignada"
 
@@ -3321,7 +3321,7 @@ msgid "Catch up {0}"
 msgstr "Al día en {0}"
 
 #: src/features/support/staff/StaffTicketRoute.tsx:305
-#: src/features/support/staff/InboxPanel.tsx:125
+#: src/features/support/staff/InboxPanel.tsx:143
 msgid "Category"
 msgstr "Categoría"
 
@@ -9547,7 +9547,7 @@ msgstr "Los nuevos proyectos ya no añaden dembrane como término de transcripci
 #: src/features/support/SupportRoute.tsx:41
 #: src/features/support/NewTicketModal.tsx:40
 #: src/features/support/staff/StaffNewTicketModal.tsx:34
-#: src/features/support/staff/InboxPanel.tsx:73
+#: src/features/support/staff/InboxPanel.tsx:86
 msgid "New ticket"
 msgstr "Nueva solicitud"
 
@@ -10072,7 +10072,7 @@ msgstr "Aún no hay tensiones guardadas."
 msgid "No tensions yet. They appear after the first analysis."
 msgstr "Aún no hay tensiones. Aparecerán tras el primer análisis."
 
-#: src/features/support/staff/InboxPanel.tsx:89
+#: src/features/support/staff/InboxPanel.tsx:107
 msgid "No tickets here."
 msgstr "No hay tickets aquí."
 
@@ -10363,7 +10363,7 @@ msgstr "Aún no hay nada guardado. El asistente añade notas aquí a medida que 
 msgid "Nothing to suggest from this. Names, places and abbreviations help most."
 msgstr "No hay nada que sugerir con esto. Los nombres, lugares y siglas son lo que más ayuda."
 
-#: src/features/support/staff/InboxPanel.tsx:58
+#: src/features/support/staff/InboxPanel.tsx:71
 msgid "Number, subject, organisation or email"
 msgstr "Número, asunto, organización o correo"
 
@@ -10848,7 +10848,7 @@ msgstr "Solo organización"
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:705
 #: src/routes/organisation/OrganisationExternalView.tsx:39
 #: src/routes/onboarding/OnboardingRoute.tsx:151
-#: src/features/support/staff/InboxPanel.tsx:113
+#: src/features/support/staff/InboxPanel.tsx:131
 #: src/features/sidebar/views/org/OrgHomeView.tsx:80
 #: src/features/sidebar/hooks/useSearchHits.ts:136
 #: src/components/training/StaffTrainingPanel.tsx:146
@@ -13037,7 +13037,7 @@ msgstr "Solicitada"
 msgid "Requested and scheduled trainings. Mark a training complete to grant each attendee a one-year license."
 msgstr "Formaciones solicitadas y programadas. Marca una formación como completada para conceder a cada asistente una licencia de un año."
 
-#: src/features/support/staff/InboxPanel.tsx:116
+#: src/features/support/staff/InboxPanel.tsx:134
 #: src/components/training/StaffTrainingPanel.tsx:149
 msgid "Requester"
 msgstr "Solicitante"
@@ -13200,6 +13200,10 @@ msgstr "Resultados"
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx:167
 msgid "Results could not be loaded."
 msgstr "No se pudieron cargar los resultados."
+
+#: src/features/support/staff/InboxPanel.tsx:100
+msgid "Results in all tickets, open and resolved."
+msgstr "Resultados en todos los tickets, abiertos y resueltos."
 
 #: src/components/popcorn/PopcornLanguageSettings.tsx:132
 msgid "Results show in the language people spoke. Choose a language to translate every popcorn, quote, tension and stakeholder for this presentation; the originals are kept."
@@ -13673,7 +13677,7 @@ msgstr "Desplazarse al final"
 msgid "Scrolling to the bottom of a transcript now reaches the very end."
 msgstr "Desplazarte hasta abajo en una transcripción ahora llega hasta el final."
 
-#: src/features/support/staff/InboxPanel.tsx:57
+#: src/features/support/staff/InboxPanel.tsx:70
 #: src/features/sidebar/blocks/SearchBlock.tsx:95
 #: src/features/sidebar/blocks/SearchBlock.tsx:106
 #: src/features/sidebar/blocks/SearchBlock.tsx:116
@@ -14831,7 +14835,7 @@ msgstr "Lo sentimos, no podemos procesar esta solicitud debido a la política de
 msgid "Sort"
 msgstr "Ordenar"
 
-#: src/features/support/staff/InboxPanel.tsx:119
+#: src/features/support/staff/InboxPanel.tsx:137
 #: src/components/results/curate/TensionsTab.tsx:84
 #: src/components/results/curate/StakeholdersTab.tsx:54
 #: src/components/results/curate/PopcornTab.tsx:53
@@ -15045,7 +15049,7 @@ msgstr "Declaración"
 
 #: src/routes/admin/AdminSettingsRoute.tsx:1688
 #: src/routes/admin/AdminSettingsRoute.tsx:2630
-#: src/features/support/staff/InboxPanel.tsx:122
+#: src/features/support/staff/InboxPanel.tsx:140
 #: src/components/workspace/OrganisationUsageRollup.tsx:430
 #: src/components/training/StaffTrainingPanel.tsx:167
 #: src/components/results/ResultsList.tsx:283
@@ -16780,7 +16784,7 @@ msgstr "Marca todo lo que sea relevante"
 msgid "Tick the ones you want. The rest stay as the template sets them."
 msgstr "Marca los que quieras. El resto queda como lo configura la plantilla."
 
-#: src/features/support/staff/InboxPanel.tsx:110
+#: src/features/support/staff/InboxPanel.tsx:128
 msgid "Ticket"
 msgstr "Ticket"
 
@@ -17557,7 +17561,7 @@ msgstr "Actualizar ritmo"
 #~ msgid "updated"
 #~ msgstr "actualizado"
 
-#: src/features/support/staff/InboxPanel.tsx:131
+#: src/features/support/staff/InboxPanel.tsx:149
 #: src/components/chat/InsightNoteCard.tsx:176
 msgid "Updated"
 msgstr "Actualizada"
@@ -18914,7 +18918,7 @@ msgstr "Sí"
 
 #: src/features/support/labels.ts:77
 #: src/features/support/staff/labels.ts:31
-#: src/features/support/staff/InboxPanel.tsx:176
+#: src/features/support/staff/InboxPanel.tsx:194
 #: src/components/chat/BaseMessage.tsx:34
 msgid "You"
 msgstr "Tú"

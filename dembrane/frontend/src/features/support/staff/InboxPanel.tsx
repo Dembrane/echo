@@ -48,6 +48,19 @@ export function InboxPanel() {
 		(v: string) => write("q", v.trim()),
 		250,
 	);
+	// A search spans every queue, so picking a queue leaves it (and any pending keystroke).
+	const pickQueue = (v: string) => {
+		setSearch("");
+		writeSearch("");
+		setParams(
+			(p) => {
+				p.set("queue", v);
+				p.delete("q");
+				return p;
+			},
+			{ replace: true },
+		);
+	};
 	const { data: tickets, isLoading, error, refetch } = useInbox(queue, q);
 	const [opening, open] = useDisclosure(false);
 	return (
@@ -73,7 +86,7 @@ export function InboxPanel() {
 					<Trans>New ticket</Trans>
 				</Button>
 			</Group>
-			<Tabs value={queue} onChange={(v) => v && write("queue", v)}>
+			<Tabs value={q ? null : queue} onChange={(v) => v && pickQueue(v)}>
 				<Tabs.List>
 					{QUEUES.map((x) => (
 						<Tabs.Tab key={x.value} value={x.value}>
@@ -82,6 +95,11 @@ export function InboxPanel() {
 					))}
 				</Tabs.List>
 			</Tabs>
+			{q && (
+				<Text size="sm" c="dimmed">
+					<Trans>Results in all tickets, open and resolved.</Trans>
+				</Text>
+			)}
 			{isLoading && <Loader size="sm" />}
 			{error && <ErrorNotice error={error} onRetry={() => refetch()} />}
 			{tickets?.length === 0 && (

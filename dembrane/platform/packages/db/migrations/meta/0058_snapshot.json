@@ -17619,13 +17619,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "private": {
-          "name": "private",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
-        },
         "opened_by": {
           "name": "opened_by",
           "type": "uuid",
@@ -17765,10 +17758,6 @@
         "support_ticket_org_scope_check": {
           "name": "support_ticket_org_scope_check",
           "value": "\"support_ticket\".\"org_id\" is not null or \"support_ticket\".\"scope\" in ('unplaced', 'internal')"
-        },
-        "support_ticket_private_check": {
-          "name": "support_ticket_private_check",
-          "value": "not \"support_ticket\".\"private\" or \"support_ticket\".\"requester_user_id\" is not null"
         },
         "support_ticket_source_check": {
           "name": "support_ticket_source_check",

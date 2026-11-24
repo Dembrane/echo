@@ -1,5 +1,5 @@
 import type { Access, Policy, Principal } from "@dembrane/access";
-import { isUuid, NotFoundError } from "@dembrane/core";
+import { ForbiddenError, isUuid, NotFoundError } from "@dembrane/core";
 import type { Ticket, TicketCategory, ViewerFacts } from "./model";
 import { openTicket, postMessage, resolveTicket } from "./service";
 import { type Conn, ticketById, ticketCandidatesFor } from "./storage";
@@ -85,5 +85,7 @@ export async function requesterResolve(
   now: string,
 ): Promise<Ticket> {
   const t = await myTicket(c, v, id);
+  // Admins who see a member's ticket reply on it; only its requester marks it solved.
+  if (t.requesterUserId !== v.userId) throw new ForbiddenError("access.forbidden");
   return shown(v, await resolveTicket(c, { ticketId: t.id, now }));
 }

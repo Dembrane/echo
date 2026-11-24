@@ -44,7 +44,6 @@ export const support_ticket = pgTable(
     status: text("status").notNull().default("waiting_on_dembrane"),
     category: text("category"),
     suggestedCategory: text("suggested_category"),
-    private: boolean("private").notNull().default(false),
     openedBy: uuid("opened_by"),
     requesterUserId: uuid("requester_user_id"),
     assigneeUserId: uuid("assignee_user_id"),
@@ -58,7 +57,9 @@ export const support_ticket = pgTable(
   },
   (t) => [
     index("support_ticket_org_id_index").on(t.orgId),
-    index("support_ticket_unforwarded_index").on(t.createdAt).where(sql`${t.forwardedAt} is null`),
+    index("support_ticket_unforwarded_index")
+      .on(t.createdAt)
+      .where(sql`${t.forwardedAt} is null and ${t.source} = 'app'`),
     unique("support_ticket_number_unique").on(t.number),
     foreignKey({
       columns: [t.orgId],
@@ -87,10 +88,6 @@ export const support_ticket = pgTable(
     check(
       "support_ticket_org_scope_check",
       sql`${t.orgId} is not null or ${t.scope} in ('unplaced', 'internal')`,
-    ),
-    check(
-      "support_ticket_private_check",
-      sql`not ${t.private} or ${t.requesterUserId} is not null`,
     ),
     check("support_ticket_source_check", sql`${t.source} in ${inList(L.source)}`),
   ],

@@ -131,7 +131,7 @@ function Thread({ ticket }: { ticket: CustomerTicket }) {
 					onChange={(e) => setReply(e.currentTarget.value)}
 				/>
 				<Group justify="space-between">
-					{resolved ? (
+					{resolved || !ticket.mine ? (
 						<span />
 					) : (
 						<Button

@@ -243,8 +243,7 @@ const QUEUES: Record<Queue, (me: string) => SQL | undefined> = {
 
 const escapeLike = (s: string) => s.replace(/[\\%_]/g, (m) => `\\${m}`);
 
-function matching(s: InboxSearch): SQL | undefined {
-  if (!s) return undefined;
+function matching(s: NonNullable<InboxSearch>): SQL | undefined {
   const like = s.text === null ? null : `%${escapeLike(s.text)}%`;
   return or(
     s.number === null ? undefined : eq(ticket.number, s.number),
@@ -259,7 +258,8 @@ export async function inboxRows(
   q: { queue: Queue; staffUserId: string; search: InboxSearch; limit: number },
 ): Promise<InboxRow[]> {
   const rows = await labelled(c)
-    .where(and(QUEUES[q.queue](q.staffUserId), matching(q.search)))
+    // A search looks through every ticket, so a ticket in another queue is never missed.
+    .where(q.search ? matching(q.search) : QUEUES[q.queue](q.staffUserId))
     .orderBy(desc(ticket.updatedAt), desc(ticket.id))
     .limit(q.limit);
   return (await withAssigneeName(c, rows)).map(({ row, ...labels }) => ({

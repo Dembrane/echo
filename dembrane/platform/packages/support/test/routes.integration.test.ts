@@ -3,6 +3,7 @@ import { Access, DrizzleAccessStore, DrizzleStaffAudit } from "@dembrane/access"
 import { errorBody, newId, PlatformError } from "@dembrane/core";
 import { createDb, migrate } from "@dembrane/db";
 import type { Env, Signed } from "@dembrane/http";
+import { MemoryRateCounter, RateLimiter } from "@dembrane/ratelimit";
 import { Hono } from "hono";
 import postgres from "postgres";
 import { contract as K, raiseTicket, supportRoutes } from "../src";
@@ -65,6 +66,7 @@ run("support routes", () => {
         db,
         access,
         staffAudit: new DrizzleStaffAudit(db),
+        limiter: new RateLimiter(new MemoryRateCounter()),
         now: () => {
           clock += 60_000;
           return new Date(clock);
@@ -180,6 +182,21 @@ run("support routes", () => {
     });
   });
 
+  test("one person raises at most 10 tickets and sends at most 60 replies an hour", async () => {
+    const { ws, requester, wsAdmin } = await team();
+    const own = await raised(requester, ws);
+    for (let i = 0; i < 9; i++) expect((await raise(requester, ws)).status).toBe(201);
+    const over = await raise(requester, ws);
+    expect(refused(over)).toEqual([429, "rate_limit.exceeded"]);
+    expect(over.data.params).toEqual({ retry_after_seconds: expect.any(Number) });
+    const t = await raised(wsAdmin, ws);
+    const reply = () => call(wsAdmin, "POST", `${T}/${t.id}/messages`, { body: "Any news?" });
+    for (let i = 0; i < 60; i++) expect((await reply()).status).toBe(200);
+    expect(refused(await reply())).toEqual([429, "rate_limit.exceeded"]);
+    const ownReply = await call(requester, "POST", `${T}/${own.id}/messages`, { body: "Me too" });
+    expect(ownReply.status).toBe(200);
+  });
+
   test("a ticket with no workspace is unplaced and shows no workspace or org", async () => {
     const requester = await person();
     const t = await raised(requester, null);
@@ -289,6 +306,19 @@ run("support routes", () => {
     expect([reopened.status, reopened.resolved_at]).toEqual(["waiting_on_dembrane", null]);
   });
 
+  test("a workspace admin replies on a member's ticket but cannot mark it solved", async () => {
+    const { ws, requester, wsAdmin } = await team();
+    const t = await raised(requester, ws);
+    expect(
+      (await call(wsAdmin, "POST", `${T}/${t.id}/messages`, { body: "Seeing it too" })).status,
+    ).toBe(200);
+    expect(refused(await call(wsAdmin, "POST", `${T}/${t.id}/resolve`))).toEqual([
+      403,
+      "access.forbidden",
+    ]);
+    expect((await thread(requester, t.id)).status).toBe("waiting_on_dembrane");
+  });
+
   test("a staff note never reaches the customer, on the thread or the list", async () => {
     const { ws, requester } = await team();
     const t = await raised(requester, ws);
@@ -331,6 +361,26 @@ run("support routes", () => {
       ).toBeNull();
   });
 
+  test("a page_url that is not an http(s) link is dropped, never refused", async () => {
+    const { ws, requester } = await team();
+    const pageOf = async (page_url: unknown) => {
+      const r = await raise(requester, ws, { page_url });
+      expect(r.status).toBe(201);
+      const id = K.CustomerTicket.parse(r.data).id;
+      return K.StaffTicket.parse((await call(staff, "GET", `${S}/tickets/${id}`)).data).page_url;
+    };
+    for (const bad of [
+      "javascript:alert(1)",
+      "/en-US/projects",
+      "https://dashboard.example/<script>",
+      `https://dashboard.example/${"a".repeat(2048)}`,
+    ])
+      expect(await pageOf(bad)).toBeNull();
+    expect(await pageOf("http://localhost:5173/en-US/projects")).toBe(
+      "http://localhost:5173/en-US/projects",
+    );
+  });
+
   test("staff routes refuse non-staff and leave an audit row before the body is read", async () => {
     const { ws, requester } = await team();
     const t = await raised(requester, ws);
@@ -357,15 +407,9 @@ run("support routes", () => {
     const { ws, requester } = await team();
     const t = await raised(requester, ws);
     const queue = async (q: string) =>
-      K.InboxList.parse(
-        (
-          await call(
-            staff,
-            "GET",
-            `${S}/tickets?queue=${q}&q=${encodeURIComponent(`#${t.number}`)}`,
-          )
-        ).data,
-      ).tickets.map((r) => r.id);
+      K.InboxList.parse((await call(staff, "GET", `${S}/tickets?queue=${q}`)).data)
+        .tickets.map((r) => r.id)
+        .filter((id) => id === t.id);
     const patch = (b: unknown) => call(staff, "PATCH", `${S}/tickets/${t.id}`, b);
     expect([await queue("unassigned"), await queue("mine")]).toEqual([[t.id], []]);
     const mine = K.StaffTicket.parse((await patch({ assignee: "me" })).data);
@@ -390,6 +434,10 @@ run("support routes", () => {
       (await call(staff, "POST", `${S}/tickets/${t.id}/resolve`)).data,
     );
     expect(done.status).toBe("resolved");
+    const found = await call(staff, "GET", `${S}/tickets?queue=unassigned&q=%23${t.number}`);
+    expect(K.InboxList.parse(found.data).tickets.map((r) => [r.id, r.status])).toEqual([
+      [t.id, "resolved"],
+    ]);
   });
 
   test("staff see who took a ticket by name, on the inbox and the ticket", async () => {
@@ -445,6 +493,30 @@ run("support routes", () => {
       workspace: { id: ws, name: "Research" },
     });
     expect(seen.messages.map((m) => [m.from, m.body])).toEqual([["dembrane", "Want a hand?"]]);
+  });
+
+  test("staff cannot open on behalf or place into a workspace the requester does not reach", async () => {
+    const { requester } = await team();
+    const elsewhere = (await team()).ws;
+    const field = (r: { status: number; data: Record<string, unknown> }) => [
+      r.status,
+      r.data.code,
+      (r.data.detail as { loc: string[] }[]).map((i) => i.loc),
+    ];
+    const refusal = [422, "validation.invalid_input", [["body", "workspace_id"]]];
+    const opened = await call(staff, "POST", `${S}/tickets`, {
+      requester_email: requester.email,
+      workspace_id: elsewhere,
+      internal: false,
+      subject: "We saw your export fail",
+      body: "Want a hand?",
+    });
+    expect(field(opened)).toEqual(refusal);
+    const t = await raised(requester, null);
+    const placed = await call(staff, "POST", `${S}/tickets/${t.id}/place`, {
+      workspace_id: elsewhere,
+    });
+    expect(field(placed)).toEqual(refusal);
   });
 
   test("an internal ticket is never on a Support page", async () => {

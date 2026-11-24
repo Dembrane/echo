@@ -1,5 +1,6 @@
 import type { Principal } from "@dembrane/access";
 import { ConflictError, isUuid, NotFoundError, ValidationError } from "@dembrane/core";
+import { fieldErrors } from "@dembrane/http/zod";
 import type { InboxRow, Queue, StaffTicket, TicketCategory, WorkspaceChoice } from "./model";
 import { openTicket, postMessage, resolveTicket } from "./service";
 import {
@@ -26,9 +27,13 @@ function parseSearch(raw: string | null): InboxSearch {
   return { number: Number(m[2]), text: m[1] ? null : s };
 }
 
-async function workspaceToPlace(c: Conn, id: string) {
+/** A live workspace the requester reaches, as the place picker lists them. */
+async function workspaceToPlace(c: Conn, requesterUserId: string | null, id: string) {
   const ws = await liveWorkspace(c, id);
   if (!ws) throw new NotFoundError("workspace.not_found");
+  const reached = requesterUserId ? await workspacesOf(c, requesterUserId) : [];
+  if (!reached.some((w) => w.id === id))
+    throw fieldErrors([{ field: "workspace_id", code: "field.invalid" }]);
   return ws;
 }
 
@@ -125,7 +130,7 @@ export async function staffOpen(
   }
   const requesterUserId = i.requesterEmail ? await userIdByEmail(c, i.requesterEmail) : null;
   if (!requesterUserId) throw new ValidationError("support.requester_unknown");
-  const ws = i.workspaceId ? await workspaceToPlace(c, i.workspaceId) : null;
+  const ws = i.workspaceId ? await workspaceToPlace(c, requesterUserId, i.workspaceId) : null;
   const t = await openTicket(c, {
     ...opened,
     orgId: ws?.orgId ?? null,
@@ -139,7 +144,7 @@ export async function staffOpen(
 
 export async function placeTicket(c: Conn, id: string, workspaceId: string): Promise<StaffTicket> {
   const t = await staffTicket(c, id);
-  const ws = await workspaceToPlace(c, workspaceId);
+  const ws = await workspaceToPlace(c, t.requesterUserId, workspaceId);
   if (!(await writePlacement(c, t.id, ws))) throw new ConflictError("support.only_unplaced");
   return staffTicket(c, t.id);
 }

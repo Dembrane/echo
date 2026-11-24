@@ -189,7 +189,7 @@ run("support service", () => {
       body: "One more thing",
       now: at(6),
     });
-    expect(replied).toMatchObject({ status: "resolved", resolvedAt: at(5) });
+    expect(replied).toMatchObject({ status: "waiting_on_customer", resolvedAt: null });
   });
 
   test("an org with a legacy open row still lists", async () => {
@@ -295,6 +295,6 @@ run("support service", () => {
     while (!(await lockWaiters()).length) await Bun.sleep(10);
     commit();
     await resolving;
-    expect(await replying).toMatchObject({ status: "resolved", resolvedAt: at(1) });
+    expect(await replying).toMatchObject({ status: "waiting_on_customer", resolvedAt: null });
   });
 });

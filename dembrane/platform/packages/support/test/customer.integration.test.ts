@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { Access, DrizzleAccessStore, type Principal } from "@dembrane/access";
-import { NotFoundError, newId } from "@dembrane/core";
+import { ForbiddenError, NotFoundError, newId } from "@dembrane/core";
 import { createDb, migrate } from "@dembrane/db";
 import postgres from "postgres";
 import {
@@ -154,14 +154,6 @@ run("support, customer side", () => {
     expect(await seen(inherited)).toEqual([]);
   });
 
-  test("a ticket stored private before every ticket was shared still reaches the workspace's admin", async () => {
-    const { ws, requester, wsAdmin } = await team();
-    const t = await raise(requester, ws);
-    await sql`update support_ticket set private = true where id = ${t.id}`;
-    expect(await seen(wsAdmin)).toEqual([t.id]);
-    expect((await myTicket(db, await as(wsAdmin), t.id)).id).toBe(t.id);
-  });
-
   test("an org admin sees tickets of open workspaces, not of a private one they are not in", async () => {
     const { orgId, ws, requester } = await team();
     const closed = await newWorkspace(orgId, "private");
@@ -254,7 +246,7 @@ run("support, customer side", () => {
     expect(mine.messages.map((m) => m.body)).toEqual(["It spins forever"]);
   });
 
-  test("a reply after dembrane's answer waits on dembrane again; anyone who sees it may resolve it", async () => {
+  test("a reply after dembrane's answer waits on dembrane again; only the requester resolves it", async () => {
     const { ws, requester, wsAdmin, member } = await team();
     const t = await raise(requester, ws);
     expect((await staffSays(t.id, "Try again", at(1))).status).toBe("waiting_on_customer");
@@ -269,7 +261,10 @@ run("support, customer side", () => {
     await expect(
       requesterReply(db, await as(member), t.id, "Me too", at(4)),
     ).rejects.toBeInstanceOf(NotFoundError);
-    const resolved = await requesterResolve(db, await as(wsAdmin), t.id, at(5));
+    const byAdmin = requesterResolve(db, await as(wsAdmin), t.id, at(4));
+    await expect(byAdmin).rejects.toBeInstanceOf(ForbiddenError);
+    expect((await myTicket(db, await as(wsAdmin), t.id)).status).toBe("waiting_on_dembrane");
+    const resolved = await requesterResolve(db, await as(requester), t.id, at(5));
     expect(resolved).toMatchObject({ status: "resolved", resolvedAt: at(5) });
     expect(resolved.messages.map((m) => m.body)).not.toContain("Their export queue is stuck");
   });

@@ -1,3 +1,4 @@
+import { safeHttpUrl } from "@dembrane/core";
 import { z } from "zod";
 import {
   INBOX_QUEUES,
@@ -14,6 +15,8 @@ import {
 const text = (max: number) => z.string().trim().min(1).max(max);
 const nullish = <T extends z.ZodType>(s: T) => s.nullish().transform((v) => v ?? null);
 const IsoTime = z.iso.datetime({ offset: true });
+// As feedback's session replay link.
+const MAX_PAGE_URL = 2048;
 export const Id = z.guid();
 const Category = z.enum(TICKET_CATEGORIES);
 
@@ -23,7 +26,11 @@ export const RaiseRequest = z.object({
   subject: text(255),
   body: text(8000),
   suggested_category: nullish(Category),
-  page_url: nullish(z.string().max(2000)),
+  // A link that is not plain http(s), or is too long, is dropped so it never blocks a ticket.
+  page_url: z
+    .string()
+    .nullish()
+    .transform((v) => (v && v.length <= MAX_PAGE_URL ? safeHttpUrl(v) : null)),
 });
 export const ReplyRequest = z.object({ body: text(8000) });
 

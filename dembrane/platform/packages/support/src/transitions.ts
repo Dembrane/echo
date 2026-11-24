@@ -27,12 +27,11 @@ const fresh: Clock = { status: "waiting_on_dembrane", firstResponseAt: null, res
 const table: Handlers = {
   opened: (_c, _x, ev) =>
     ev.by === "staff" ? { ...fresh, status: "waiting_on_customer" } : { ...fresh },
-  staff_replied: (c, x) => {
-    const firstResponseAt = c.firstResponseAt ?? (x.requesterHasWritten ? x.now : null);
-    return c.status === "resolved"
-      ? { ...c, firstResponseAt }
-      : { status: "waiting_on_customer", firstResponseAt, resolvedAt: null };
-  },
+  staff_replied: (c, x) => ({
+    status: "waiting_on_customer",
+    firstResponseAt: c.firstResponseAt ?? (x.requesterHasWritten ? x.now : null),
+    resolvedAt: null,
+  }),
   requester_replied: (c) => ({ ...c, status: "waiting_on_dembrane", resolvedAt: null }),
   resolved: (c, x) =>
     c.status === "resolved" ? c : { ...c, status: "resolved", resolvedAt: x.now },

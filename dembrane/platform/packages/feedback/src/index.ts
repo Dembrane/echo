@@ -19,7 +19,6 @@ export {
   buildReportMessage,
   buildReportPageContext,
   safeFilename,
-  safeHttpUrl,
   safeRelatedId,
   safeReplayUrl,
 } from "./report";

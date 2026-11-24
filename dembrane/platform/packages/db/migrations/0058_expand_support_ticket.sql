@@ -29,7 +29,6 @@ ALTER TABLE "support_ticket" ADD COLUMN IF NOT EXISTS "scope" text DEFAULT 'acco
 ALTER TABLE "support_ticket" ADD COLUMN IF NOT EXISTS "workspace_id" uuid;--> statement-breakpoint
 ALTER TABLE "support_ticket" ADD COLUMN IF NOT EXISTS "category" text;--> statement-breakpoint
 ALTER TABLE "support_ticket" ADD COLUMN IF NOT EXISTS "suggested_category" text;--> statement-breakpoint
-ALTER TABLE "support_ticket" ADD COLUMN IF NOT EXISTS "private" boolean DEFAULT false NOT NULL;--> statement-breakpoint
 ALTER TABLE "support_ticket" ADD COLUMN IF NOT EXISTS "requester_user_id" uuid;--> statement-breakpoint
 ALTER TABLE "support_ticket" ADD COLUMN IF NOT EXISTS "assignee_user_id" uuid;--> statement-breakpoint
 ALTER TABLE "support_ticket" ADD COLUMN IF NOT EXISTS "source" text DEFAULT 'accounts' NOT NULL;--> statement-breakpoint
@@ -74,11 +73,6 @@ END $$;
 --> statement-breakpoint
 DO $$ BEGIN
 	ALTER TABLE "support_ticket" ADD CONSTRAINT "support_ticket_org_scope_check" CHECK ("support_ticket"."org_id" is not null or "support_ticket"."scope" in ('unplaced', 'internal'));
-EXCEPTION WHEN duplicate_object THEN NULL;
-END $$;
---> statement-breakpoint
-DO $$ BEGIN
-	ALTER TABLE "support_ticket" ADD CONSTRAINT "support_ticket_private_check" CHECK (not "support_ticket"."private" or "support_ticket"."requester_user_id" is not null);
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
 --> statement-breakpoint

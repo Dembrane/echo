@@ -6,4 +6,4 @@ DO $$ BEGIN
 	END IF;
 END $$;
 --> statement-breakpoint
-CREATE INDEX IF NOT EXISTS "support_ticket_unforwarded_index" ON "support_ticket" USING btree ("created_at") WHERE "support_ticket"."forwarded_at" is null;
+CREATE INDEX IF NOT EXISTS "support_ticket_unforwarded_index" ON "support_ticket" USING btree ("created_at") WHERE "support_ticket"."forwarded_at" is null and "support_ticket"."source" = 'app';

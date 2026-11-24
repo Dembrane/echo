@@ -3,6 +3,7 @@ import { NotFoundError } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
 import { type Ctx, type Env, requireUser } from "@dembrane/http";
 import { body, parse } from "@dembrane/http/zod";
+import type { Limit, RateLimiter } from "@dembrane/ratelimit";
 import { Hono } from "hono";
 import * as K from "./contract";
 import { myTicket, myTickets, raiseTicket, requesterReply, requesterResolve } from "./customer";
@@ -32,8 +33,13 @@ export interface SupportDeps {
   readonly db: Db;
   readonly access: Access;
   readonly staffAudit: StaffAudit;
+  readonly limiter: RateLimiter;
   readonly now: () => Date;
 }
+
+/** Per person, far above what anyone typing needs. */
+export const RAISE_LIMIT: Limit = { name: "support.raise", capacity: 10, windowSeconds: 3600 };
+export const REPLY_LIMIT: Limit = { name: "support.reply", capacity: 60, windowSeconds: 3600 };
 
 const C = "/api/v2/support/tickets";
 const S = "/api/v2/admin/support";
@@ -158,6 +164,7 @@ export function supportRoutes(d: SupportDeps) {
   app.post(C, async (c) => {
     const who = requireUser(c);
     const b = await body(c, K.RaiseRequest);
+    await d.limiter.checkUser(RAISE_LIMIT, who.directusUserId);
     const t = await raiseTicket(d.db, d.access, who, {
       workspaceId: b.workspace_id,
       kind: b.kind,
@@ -176,6 +183,7 @@ export function supportRoutes(d: SupportDeps) {
   app.post(`${C}/:id/messages`, async (c) => {
     const v = await viewer(c);
     const b = await body(c, K.ReplyRequest);
+    await d.limiter.checkUser(REPLY_LIMIT, v.userId);
     const t = await requesterReply(d.db, v, p(c, "id"), b.body, now());
     return c.json(await customerView(d.db, v, t));
   });

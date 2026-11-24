@@ -1,4 +1,4 @@
-import { withoutTrailingSlashes } from "@dembrane/core";
+import { safeHttpUrl, withoutTrailingSlashes } from "@dembrane/core";
 /**
  * The dashboard's issue report: text the support outbox forwards to the team. Server
  * lines come first so free text cannot forge them, and every link is checked before it
@@ -31,18 +31,6 @@ export function attachmentLinkBase(apiBase: string): string {
   let b = withoutTrailingSlashes(apiBase);
   if (b.endsWith("/api")) b = b.slice(0, -4);
   return b;
-}
-
-export function safeHttpUrl(value: string | null | undefined): string | null {
-  if (!value || /[<>|\s]/.test(value)) return null;
-  let u: URL;
-  try {
-    u = new URL(value);
-  } catch {
-    return null;
-  }
-  if ((u.protocol !== "http:" && u.protocol !== "https:") || !u.host) return null;
-  return value;
 }
 
 /** The replay link is shown as a bare label, so it is pinned to PostHog. */

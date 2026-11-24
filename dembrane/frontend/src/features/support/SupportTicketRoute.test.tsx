@@ -122,6 +122,13 @@ it("marks an open ticket as solved", async () => {
 	);
 });
 
+it("lets a teammate reply on a ticket they did not raise, but not mark it solved", async () => {
+	show(ticket({ mine: false, requester_name: "Ada Lovelace" }));
+	await thread();
+	expect(screen.getByLabelText("Reply")).toBeTruthy();
+	expect(screen.queryByRole("button", { name: "Mark as solved" })).toBeNull();
+});
+
 it.each([
 	[
 		"Ada Lovelace",

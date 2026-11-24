@@ -226,6 +226,28 @@ run("support, staff side", () => {
     });
   });
 
+  test("a staff reply reopens a resolved ticket for the customer; reply and resolve and a note keep it resolved", async () => {
+    const [staff, requester] = [await person(), await person()];
+    const v = await viewerFacts(db, requester);
+    const status = async (id: string) => (await myTicket(db, v, id)).status;
+    const t = await raise(requester, null);
+    await say(staff, t.id, "Try again", at(1));
+    await staffResolve(db, t.id, at(2));
+    const noted = await say(staff, t.id, "Asked twice", at(3), { note: true });
+    expect(noted).toMatchObject({ status: "resolved", resolvedAt: at(2), updatedAt: at(2) });
+    const reopened = await say(staff, t.id, "One more thing", at(4));
+    expect(reopened).toMatchObject({
+      status: "waiting_on_customer",
+      resolvedAt: null,
+      firstResponseAt: at(1),
+    });
+    expect(await status(t.id)).toBe("waiting_on_customer");
+    await staffResolve(db, t.id, at(5));
+    const closing = await say(staff, t.id, "Closing note", at(6), { resolve: true });
+    expect(closing).toMatchObject({ status: "resolved", firstResponseAt: at(1) });
+    expect(await status(t.id)).toBe("resolved");
+  });
+
   test("staff read every message, notes included, with org, workspace and requester email", async () => {
     const { orgId, ws, requester } = await team();
     const staff = await person();
@@ -365,8 +387,7 @@ run("support, staff side", () => {
   });
 
   test("placing an unplaced ticket makes it a workspace ticket the workspace admin now sees", async () => {
-    const { orgId, ws, wsAdmin } = await team();
-    const loner = await person();
+    const { orgId, ws, wsAdmin, requester: loner } = await team();
     const t = await raise(loner, null);
     expect(await seen(wsAdmin)).not.toContain(t.id);
     const placed = await placeTicket(db, t.id, ws);
@@ -392,6 +413,7 @@ run("support, staff side", () => {
     });
     expect((await staffTicket(db, other.id)).scope).toBe("unplaced");
     const second = await newWorkspace(orgId, "Second");
+    await add(second, loner, "member");
     const raced = await Promise.allSettled([
       placeTicket(db, other.id, ws),
       placeTicket(db, other.id, second),
@@ -400,6 +422,26 @@ run("support, staff side", () => {
     expect(raced.find((r) => r.status === "rejected")).toMatchObject({
       reason: { code: "support.only_unplaced" },
     });
+  });
+
+  test("opening on behalf or placing into a workspace the requester cannot reach is refused and writes nothing", async () => {
+    const { requester } = await team();
+    const elsewhere = await newWorkspace(await newOrg("Elsewhere"), "Theirs");
+    const staff = await person();
+    const subject = `Stray ${wordToken()}`;
+    const refused = { code: "validation.invalid_input", status: 422 };
+    const opened = staffOpen(db, staff, {
+      ...opening,
+      subject,
+      requesterEmail: requester.email,
+      workspaceId: elsewhere,
+    });
+    await expect(opened).rejects.toBeInstanceOf(ValidationError);
+    await expect(opened).rejects.toMatchObject(refused);
+    expect(await sql`select id from support_ticket where subject = ${subject}`).toHaveLength(0);
+    const t = await raise(requester, null);
+    await expect(placeTicket(db, t.id, elsewhere)).rejects.toMatchObject(refused);
+    expect((await staffTicket(db, t.id)).scope).toBe("unplaced");
   });
 
   test("search finds a ticket by #number, number, subject, org name or requester email", async () => {
@@ -422,11 +464,23 @@ run("support, staff side", () => {
     expect(await hits(`EXPORT ${inSubject.toUpperCase()}`)).toEqual([bySubject.id]);
     expect(await hits(inOrg)).toEqual([byOrg.id]);
     expect(await hits(inEmail)).toEqual([byEmail.id]);
-    expect(await hits(inEmail, "resolved")).toEqual([]);
     expect(await hits("%")).toEqual([]);
     expect(await hits("_")).toEqual([]);
     const everything = await inbox(db, staff.directusUserId, "all", null);
     expect(await inbox(db, staff.directusUserId, "all", "   ")).toEqual(everything);
+  });
+
+  test("a search looks through every ticket, open or resolved, whatever the queue", async () => {
+    const [me, colleague, requester] = [await person(), await person(), await person()];
+    const theirs = await raise(requester, null);
+    await assign(db, theirs.id, colleague.directusUserId);
+    const done = await raise(requester, null);
+    await staffResolve(db, done.id, at(1));
+    for (const queue of ["unassigned", "mine", "waiting_on_dembrane", "all", "resolved"] as const)
+      for (const t of [theirs, done])
+        expect(
+          (await inbox(db, me.directusUserId, queue, `#${t.number}`)).map((r) => r.id),
+        ).toEqual([t.id]);
   });
 
   test("a queue lists at most 200 tickets", async () => {

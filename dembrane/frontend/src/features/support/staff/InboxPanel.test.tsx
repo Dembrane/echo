@@ -61,8 +61,17 @@ it("opens on Unassigned and asks for the queue staff pick", async () => {
 	);
 });
 
-it("searches within the queue", async () => {
+const selectedTabs = () =>
+	screen
+		.getAllByRole("tab")
+		.filter((tab) => tab.getAttribute("aria-selected") === "true")
+		.map((tab) => tab.textContent);
+
+it("searches every ticket, saying so and selecting no queue", async () => {
 	const calls = show([]);
+	expect(
+		screen.queryByText("Results in all tickets, open and resolved."),
+	).toBeNull();
 	fireEvent.change(await screen.findByRole("textbox", { name: "Search" }), {
 		target: { value: " Testdorp " },
 	});
@@ -72,6 +81,10 @@ it("searches within the queue", async () => {
 			queue: "unassigned",
 		}),
 	);
+	expect(
+		await screen.findByText("Results in all tickets, open and resolved."),
+	).toBeTruthy();
+	expect(selectedTabs()).toEqual([]);
 });
 
 it("keeps the queue and search in the address, so coming back restores both", async () => {
@@ -86,13 +99,21 @@ it("keeps the queue and search in the address, so coming back restores both", as
 	await waitFor(() =>
 		expect(inboxQueries(calls)).toEqual([{ q: "Testdorp", queue: "mine" }]),
 	);
-	fireEvent.click(screen.getByRole("tab", { name: "Resolved" }));
+});
+
+it("leaves the search when staff pick a queue", async () => {
+	const calls = show([], "/en-US/admin/support?queue=mine&q=Testdorp");
+	fireEvent.click(await screen.findByRole("tab", { name: "Resolved" }));
 	await waitFor(() =>
-		expect(inboxQueries(calls).at(-1)).toEqual({
-			q: "Testdorp",
-			queue: "resolved",
-		}),
+		expect(inboxQueries(calls).at(-1)).toEqual({ queue: "resolved" }),
 	);
+	expect(
+		(screen.getByRole("textbox", { name: "Search" }) as HTMLInputElement).value,
+	).toBe("");
+	expect(selectedTabs()).toEqual(["Resolved"]);
+	expect(
+		screen.queryByText("Results in all tickets, open and resolved."),
+	).toBeNull();
 });
 
 it("labels each ticket for staff", async () => {

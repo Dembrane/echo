@@ -80,7 +80,7 @@ run("0058 expand support_ticket", () => {
   });
 
   const tickets = () =>
-    sql`select id, requester_user_id, source, first_response_at, kind, scope, private, number, status, resolved_at
+    sql`select id, requester_user_id, source, first_response_at, kind, scope, number, status, resolved_at
         from support_ticket where id in (${T_CUSTOMER}, ${T_STAFF}, ${T_LATE}, ${T_NOTED}) order by id`;
 
   test("backfill sets requester, source and first response", async () => {
@@ -101,7 +101,7 @@ run("0058 expand support_ticket", () => {
       first_response_at: at(5),
     });
     for (const r of byId.values()) {
-      expect(r).toMatchObject({ kind: "request", scope: "account", private: false });
+      expect(r).toMatchObject({ kind: "request", scope: "account" });
       expect(r.number).toBeGreaterThan(0);
     }
   });
@@ -130,12 +130,11 @@ run("0058 expand support_ticket", () => {
     await sql`insert into account_ticket_message (id, ticket_id, author_user_id, from_staff, body, created_at) values (${M(10)}, ${T_COMPAT}, ${U}, false, 'hi', now())`;
     await sql`update account_ticket set status = 'closed', closed_at = now() where id = ${T_COMPAT}`;
     const [row] =
-      await sql`select kind, scope, source, private, number, status, resolved_at from support_ticket where id = ${T_COMPAT}`;
+      await sql`select kind, scope, source, number, status, resolved_at from support_ticket where id = ${T_COMPAT}`;
     expect(row).toMatchObject({
       kind: "request",
       scope: "account",
       source: "accounts",
-      private: false,
       status: "closed",
     });
     expect(row?.number).toBeGreaterThan(0);
@@ -156,6 +155,12 @@ run("0058 expand support_ticket", () => {
     expect(row?.updated_at).toBeInstanceOf(Date);
   });
 
+  test("support_ticket has no private column", async () => {
+    const cols =
+      await sql`select column_name from information_schema.columns where table_name = 'support_ticket'`;
+    expect(cols.map((c) => c.column_name)).not.toContain("private");
+  });
+
   test("checks hold", async () => {
     const error = (q: PromiseLike<unknown>) =>
       Promise.resolve(q).then(
@@ -165,11 +170,6 @@ run("0058 expand support_ticket", () => {
     expect(
       await error(sql`insert into support_ticket (id, subject) values (${id("72", 1)}, 'x')`),
     ).toContain("support_ticket_org_scope_check");
-    expect(
-      await error(
-        sql`insert into support_ticket (id, org_id, subject, private) values (${id("72", 2)}, ${ORG}, 'x', true)`,
-      ),
-    ).toContain("support_ticket_private_check");
     expect(
       await error(
         sql`insert into support_ticket (id, org_id, subject, category) values (${id("72", 3)}, ${ORG}, 'x', 'nope')`,
@@ -240,6 +240,12 @@ run("0059 support_ticket forwarded_at", () => {
       values (${T_PREVIOUS_RELEASE}, ${ORG}, 'Q', default, ${U}, default, default, default) returning *`;
     expect(row).toMatchObject({ id: T_PREVIOUS_RELEASE, status: "waiting_on_dembrane" });
     expect(await forwardedAt(T_PREVIOUS_RELEASE)).toBeNull();
+  });
+
+  test("only Support page tickets waiting to be forwarded sit in the outbox index", async () => {
+    const [ix] =
+      await sql`select indexdef from pg_indexes where indexname = 'support_ticket_unforwarded_index'`;
+    expect(ix?.indexdef).toEndWith("WHERE ((forwarded_at IS NULL) AND (source = 'app'::text))");
   });
 
   test("running 0059 again leaves waiting tickets waiting", async () => {
