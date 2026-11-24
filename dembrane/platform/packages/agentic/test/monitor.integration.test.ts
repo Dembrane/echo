@@ -68,6 +68,9 @@ run("assistant live status", () => {
       access: new Access(new DrizzleAccessStore(database.db)),
       logger: quiet,
       now: () => new Date(),
+      openTicket: async () => {
+        throw new Error("no tickets in this test");
+      },
     };
     // c2 is the seed's unfinished conversation; without its one old chunk it has never sent audio.
     await sql`delete from conversation_chunk where conversation_id = ${c2}`;

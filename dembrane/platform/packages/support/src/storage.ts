@@ -14,7 +14,7 @@ import {
   sql,
 } from "drizzle-orm";
 import { storedAttachments } from "./attachments";
-import type { Place, PlaceRef, Places } from "./came-from";
+import { contextPath, type Place, type PlaceRef, type Places } from "./came-from";
 import { ClientContext } from "./contract";
 import {
   type Clock,
@@ -233,15 +233,19 @@ export async function staffTicketById(c: Conn, id: string): Promise<StaffTicket 
   if (!hit) return null;
   const { row, ...labels } = hit;
   const [t] = await withMessages(c, [row]);
-  const { page_url: pageUrl, client } = row.context as { page_url?: unknown; client?: unknown };
+  const context = row.context as Record<string, unknown>;
+  const str = (v: unknown) => (typeof v === "string" ? v : null);
   return t
     ? {
         ...t,
         ...labels,
-        pageUrl: typeof pageUrl === "string" ? pageUrl : null,
+        pageUrl: str(context.page_url),
         client: ClientContext.nullable()
           .catch(null)
-          .parse(client ?? null),
+          .parse(context.client ?? null),
+        contextPath: contextPath(t.workspaceId, context),
+        pageContext: t.source === "assistant" ? str(context.page_context) : null,
+        mcpClient: t.source === "mcp" ? str(context.client_name) : null,
       }
     : null;
 }

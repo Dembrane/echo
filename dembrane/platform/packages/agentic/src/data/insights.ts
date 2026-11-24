@@ -6,6 +6,15 @@ import { type DataDeps, isUuid, projectRow, type Row, row, sqlOf, text } from ".
 export const INSIGHT_KINDS = ["capability_gap", "friction", "wish", "praise"] as const;
 export type InsightKind = (typeof INSIGHT_KINDS)[number];
 const SOURCE_ASSISTANT = "assistant";
+const MAX_TICKET_CHARS = 4000;
+
+/** MCP's clip, so an assistant ticket is bounded like an outside agent's. */
+const clip = (t: string) => {
+  const chars = Array.from(t.trim());
+  return chars.length <= MAX_TICKET_CHARS
+    ? chars.join("")
+    : `${chars.slice(0, MAX_TICKET_CHARS - 1).join("")}…`;
+};
 
 /**
  * A chat named on a row this project owns must be a live chat of this project (spec L-3:
@@ -22,7 +31,7 @@ export async function requireProjectChat(d: DataDeps, projectId: string, chatId:
   if (!c) throw new NotFoundError("chat.not_found");
 }
 
-/** POST /agentic/projects/{p}/support-request: an outbox row the support forwarder sends on. */
+/** POST /agentic/projects/{p}/support-request. */
 export async function supportRequest(
   d: DataDeps,
   who: Signed,
@@ -34,18 +43,27 @@ export async function supportRequest(
     message_id?: string | null;
   },
 ) {
-  await agentProject(d.access, who, projectId);
-  const project = await projectRow(d, projectId);
+  const { project } = await agentProject(d.access, who, projectId);
   const chatId = body.chat_id ?? null;
   await requireProjectChat(d, projectId, chatId);
-  const id = newId();
-  await sqlOf(d)`
-    insert into support_request (id, source, directus_user_id, app_user_id, workspace_id,
-      project_id, chat_id, message_id, message, page_context, status, created_at)
-    values (${id}, 'assistant', ${who.directusUserId}, ${who.appUserId},
-      ${text(project?.workspace_id)}, ${projectId}, ${chatId}, ${body.message_id ?? null},
-      ${body.message}, ${body.page_context ?? null}, 'new', ${d.now().toISOString()})`;
-  return { id, status: "new" };
+  const message = clip(body.message);
+  const note = text(body.page_context);
+  const t = await d.openTicket({
+    source: "assistant",
+    requesterUserId: who.directusUserId,
+    workspaceId: project.workspaceId,
+    title: message,
+    body: message,
+    suggestedCategory: "question",
+    context: {
+      project_id: projectId,
+      chat_id: chatId,
+      message_id: body.message_id ?? null,
+      page_context: note && clip(note),
+    },
+    now: d.now().toISOString(),
+  });
+  return { id: t.id, number: t.number };
 }
 
 /** POST /agentic/projects/{p}/insight: a quiet product-learning note from an assistant turn. */

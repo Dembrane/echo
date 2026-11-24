@@ -2,7 +2,7 @@ import { NotFoundError, newId } from "@dembrane/core";
 import { type Attach, withImages } from "./attachments";
 import {
   type Clock,
-  FORWARDED_SOURCES,
+  FORWARDED_AS,
   type MessageVisibility,
   type Ticket,
   type TicketCategory,
@@ -85,7 +85,7 @@ export function openTicket(
         suggestedCategory: i.suggestedCategory ?? null,
         context: i.context ?? {},
         ...next(null, { type: "opened", by: i.by }, i.now, requesterHasWritten([first])),
-        forwardedAt: FORWARDED_SOURCES.includes(i.source) ? null : i.now,
+        forwardedAt: FORWARDED_AS[i.source] ? null : i.now,
         createdAt: i.now,
         updatedAt: i.now,
       });

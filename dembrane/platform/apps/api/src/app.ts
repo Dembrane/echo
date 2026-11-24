@@ -56,7 +56,7 @@ import { reportRoutes } from "@dembrane/reports";
 import { privacyRoutes, staffRoutes } from "@dembrane/staff";
 import { statsRoutes } from "@dembrane/stats";
 import { FilesystemStorage, localStorageHandler } from "@dembrane/storage";
-import { supportRoutes } from "@dembrane/support";
+import { openAgentTicket, supportRoutes } from "@dembrane/support";
 import { queueSink, tenancyRoutes } from "@dembrane/tenancy";
 import { trainingRoutes } from "@dembrane/training";
 import { verifyRoutes } from "@dembrane/verify";
@@ -341,10 +341,16 @@ export function buildApp(deps: Deps) {
       app.all(`${store.routePath}/*`, (c) => handle(c.req.raw));
     }
   const capture = posthogCapture(deps.config.http.dashboardUrl, deps.logger);
+  const openTicket = (t: Parameters<typeof openAgentTicket>[1]) => openAgentTicket(deps.db, t);
   app.route("/", chatRoutes({ ...deps, capture }));
   app.route(
     "/",
-    agenticRoutes({ ...deps, capture, participantEmail: deps.config.projects.participantEmail }),
+    agenticRoutes({
+      ...deps,
+      capture,
+      participantEmail: deps.config.projects.participantEmail,
+      openTicket,
+    }),
   );
   const sql = clientOf(deps.db);
   // Popcorn and Present read the deck and the map from the analysis store, and a deck
@@ -416,6 +422,7 @@ export function buildApp(deps: Deps) {
       samInbox: inboxAll
         ? { sink: deps.queue, environment: environmentName(deps.config.http.dashboardUrl) }
         : null,
+      openTicket,
     }),
   );
   app.onError(onError);

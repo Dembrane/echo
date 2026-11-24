@@ -201,7 +201,7 @@ async function staffView(
       t.messages.map((m) => m.authorUserId),
     ),
     cameFrom(
-      t.pageUrl,
+      t.pageUrl ?? t.contextPath,
       (refs) => placesById(db, refs),
       (err) => log?.warn({ err, signal: "support.came_from_failed" }, "came from lookup failed"),
     ),
@@ -211,6 +211,8 @@ async function staffView(
     page_url: t.pageUrl,
     came_from: trail,
     client: t.client,
+    page_context: t.pageContext,
+    mcp_client: t.mcpClient,
     messages: t.messages.map((m) => ({
       id: m.id,
       body: m.body,

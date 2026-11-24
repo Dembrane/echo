@@ -4,7 +4,7 @@ import type { Logger } from "@dembrane/observability";
 import { defineJob, type Queue } from "@dembrane/queue";
 import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
-import type { StaffTicket, TicketContent } from "./model";
+import { FORWARDED_AS, type StaffTicket, type TicketContent, type TicketSource } from "./model";
 
 const { support_ticket: ticket, support_ticket_message: message, directus_users } = schema;
 
@@ -25,6 +25,7 @@ export type TicketRow = Pick<
   StaffTicket,
   | "id"
   | "number"
+  | "source"
   | "subject"
   | "createdAt"
   | "workspaceId"
@@ -33,7 +34,7 @@ export type TicketRow = Pick<
   | "requesterEmail"
 > & { readonly body: string; readonly pageUrl: string | null; readonly replayUrl: string | null };
 
-/** Payload for sam's echo_support_manual_escalated_v1 handler; "pointer" content omits ticket text. */
+/** "pointer" content omits ticket text. */
 export function ticketPayload(
   row: TicketRow,
   environment: string,
@@ -50,7 +51,7 @@ export function ticketPayload(
       content === "full"
         ? `Ticket #${row.number}: ${row.subject}${from}\n\n${row.body}\n\nRead it here: ${link}${replay}`
         : `Support ticket #${row.number} in ${environment}. Its text stays in that environment; read it here: ${link}`,
-    source: "dashboard",
+    source: FORWARDED_AS[row.source],
     created_at: row.createdAt,
   };
   if (row.workspaceId) p.workspace_id = row.workspaceId;
@@ -74,6 +75,7 @@ export function ticketOutbox(db: Db) {
         .select({
           id: ticket.id,
           number: ticket.number,
+          source: ticket.source,
           subject: ticket.subject,
           body: opening,
           createdAt: ticket.createdAt,
@@ -89,7 +91,12 @@ export function ticketOutbox(db: Db) {
         .where(isNull(ticket.forwardedAt))
         .orderBy(asc(ticket.createdAt), asc(ticket.id))
         .limit(limit);
-      return rows.map((r) => ({ ...r, body: r.body ?? "", createdAt: r.createdAt.toISOString() }));
+      return rows.map((r) => ({
+        ...r,
+        source: r.source as TicketSource,
+        body: r.body ?? "",
+        createdAt: r.createdAt.toISOString(),
+      }));
     },
 
     async markForwarded(id: string, at: Date): Promise<void> {

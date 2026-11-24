@@ -283,7 +283,7 @@ msgid "{0, plural, one {Ask about this} other {Ask about these (#)}}"
 msgstr "{0, plural, one {Zeptat se na tento rozhovor} few {Zeptat se na tyto rozhovory (#)} many {Zeptat se na tyto rozhovory (#)} other {Zeptat se na tyto rozhovory (#)}}"
 
 #. placeholder {0}: focusedContextConversations.length
-#: src/components/chat/AgenticChatPanel.tsx:2219
+#: src/components/chat/AgenticChatPanel.tsx:2241
 msgid "{0, plural, one {Focusing on # conversation:} other {Focusing on # conversations:}}"
 msgstr "{0, plural, one {Zaměřeno na # rozhovor:} few {Zaměřeno na # rozhovory:} other {Zaměřeno na # rozhovorů:}}"
 
@@ -835,11 +835,11 @@ msgstr "{name} vyčerpal bezplatné hodiny nahrávání pro tento měsíc. Nahr�
 msgid "{name}: {rowDone} of {rowTotal}"
 msgstr "{name}: {rowDone} z {rowTotal}"
 
-#: src/components/chat/AgenticChatPanel.tsx:280
+#: src/components/chat/AgenticChatPanel.tsx:282
 msgid "{name}'s conversation"
 msgstr "Rozhovor uživatele {name}"
 
-#: src/components/chat/AgenticChatPanel.tsx:279
+#: src/components/chat/AgenticChatPanel.tsx:281
 msgid "{name}'s transcript excerpt"
 msgstr "Úryvek přepisu uživatele {name}"
 
@@ -1602,7 +1602,7 @@ msgstr "Před použitím přidejte text cíle."
 msgid "Add images"
 msgstr "Přidat obrázky"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:315
+#: src/features/support/staff/StaffTicketRoute.tsx:321
 msgid "Add internal note"
 msgstr "Přidat interní poznámku"
 
@@ -1879,7 +1879,7 @@ msgstr "Proti"
 msgid "Agent"
 msgstr "Agent"
 
-#: src/components/chat/AgenticChatPanel.tsx:416
+#: src/components/chat/AgenticChatPanel.tsx:418
 msgid "Agent run failed"
 msgstr "Spuštění agenta se nezdařilo"
 
@@ -2401,7 +2401,7 @@ msgid "Approaching a limit this month"
 msgstr "Approaching a limit this month"
 
 #. placeholder {0}: input.length.toLocaleString()
-#: src/components/chat/AgenticChatPanel.tsx:2374
+#: src/components/chat/AgenticChatPanel.tsx:2396
 msgid "Approaching limit: {0} / 32,000 characters"
 msgstr "Blížíte se k limitu: {0} / 32 000 znaků"
 
@@ -2532,7 +2532,7 @@ msgstr "Ask"
 msgid "Ask | dembrane"
 msgstr "Ask | dembrane"
 
-#: src/components/chat/AgenticChatPanel.tsx:1919
+#: src/components/chat/AgenticChatPanel.tsx:1941
 msgid "Ask a question about the conversations in this project, or get help setting it up. Any change is proposed for review first, and nothing is saved until it's approved."
 msgstr "Zeptejte se na rozhovory v tomto projektu nebo si nechte pomoct s nastavením. Každá změna se nejprve předloží ke kontrole a nic se neuloží bez vašeho schválení."
 
@@ -2557,7 +2557,7 @@ msgid "Ask about these"
 msgstr "Zeptat se na tyto"
 
 #: src/routes/project/chat/NewChatRoute.tsx:682
-#: src/components/chat/AgenticChatPanel.tsx:2350
+#: src/components/chat/AgenticChatPanel.tsx:2372
 msgid "Ask about your conversations..."
 msgstr "Zeptejte se na své rozhovory..."
 
@@ -2628,11 +2628,11 @@ msgstr "Požádejte svého správce"
 msgid "Assign"
 msgstr "Přiřadit"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:362
+#: src/features/support/staff/StaffTicketRoute.tsx:368
 msgid "Assign to me"
 msgstr "Přiřadit mně"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:376
+#: src/features/support/staff/StaffTicketRoute.tsx:382
 msgid "Assigned to {holder}"
 msgstr "Přiřazeno uživateli {holder}"
 
@@ -2658,6 +2658,11 @@ msgstr "Paměť asistenta"
 
 #~ msgid "Assistant turns"
 #~ msgstr "Odpovědi asistenta"
+
+#. placeholder {0}: ticket.page_context
+#: src/features/support/staff/StaffTicketRoute.tsx:134
+msgid "Assistant's note: {0}"
+msgstr "Poznámka asistenta: {0}"
 
 #: src/components/auth/PasswordRequirements.tsx:55
 msgid "At least 8 characters"
@@ -3134,7 +3139,7 @@ msgstr "Volání, ke kterým nebyl přiřazen žádný účet"
 #~ msgid "Calls with no account or internal payer"
 #~ msgstr "Volání bez účtu nebo interního plátce"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:158
+#: src/features/support/staff/StaffTicketRoute.tsx:164
 msgid "Came from:"
 msgstr "Přišel z:"
 
@@ -3195,8 +3200,8 @@ msgstr "Přišel z:"
 #: src/components/common/ImageCropModal.tsx:146
 #: src/components/common/ConfirmModal.tsx:63
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx:675
-#: src/components/chat/AgenticChatPanel.tsx:755
-#: src/components/chat/AgenticChatPanel.tsx:2257
+#: src/components/chat/AgenticChatPanel.tsx:777
+#: src/components/chat/AgenticChatPanel.tsx:2279
 msgid "Cancel"
 msgstr "Cancel"
 
@@ -3234,7 +3239,7 @@ msgstr "Cancel"
 msgid "Cancel anytime. You keep access until the period ends."
 msgstr "Zrušte kdykoli. Přístup vám zůstane až do konce období."
 
-#: src/components/chat/AgenticChatPanel.tsx:743
+#: src/components/chat/AgenticChatPanel.tsx:765
 msgid "Cancel current run"
 msgstr "Zrušit aktuální běh"
 
@@ -3328,7 +3333,7 @@ msgstr "Card"
 msgid "Catch up {0}"
 msgstr "Dohnání {0}"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:380
+#: src/features/support/staff/StaffTicketRoute.tsx:386
 #: src/features/support/staff/InboxPanel.tsx:143
 msgid "Category"
 msgstr "Kategorie"
@@ -3472,7 +3477,7 @@ msgstr "Účtováno na vrub účtů"
 #: src/features/sidebar/hooks/useSearchHits.ts:258
 #: src/features/sidebar/hooks/useSearchHits.ts:259
 #: src/features/sidebar/hooks/useSearchHits.ts:264
-#: src/components/chat/AgenticChatPanel.tsx:1768
+#: src/components/chat/AgenticChatPanel.tsx:1790
 msgid "Chat"
 msgstr "Chat"
 
@@ -3609,7 +3614,7 @@ msgstr "Zkontrolováno {checkedAgo}. První aktualizace se zobrazí, jakmile bud
 msgid "Checked {checkedAgo}. Nothing new since your last conversation. Updated {updatedAgo}."
 msgstr "Zkontrolováno {checkedAgo}. Od vašeho posledního rozhovoru nic nového. Aktualizováno {updatedAgo}."
 
-#: src/components/chat/agenticToolActivity.ts:133
+#: src/components/chat/agenticToolActivity.ts:135
 msgid "Checking live conversations"
 msgstr "Kontrola probíhajících rozhovorů"
 
@@ -4083,7 +4088,7 @@ msgstr "Připojení agenti"
 msgid "participant.modal.s3check.title"
 msgstr "Connection issue"
 
-#: src/components/chat/AgenticChatPanel.tsx:1872
+#: src/components/chat/AgenticChatPanel.tsx:1894
 msgid "Connection lost. Reload for the answer."
 msgstr "Spojení ztraceno. Načtěte znovu pro odpověď."
 
@@ -5193,7 +5198,7 @@ msgstr "dembrane B.V. {0}, všechna práva vyhrazena."
 
 #: src/routes/project/chat/ProjectChatRoute.tsx:1041
 #: src/routes/project/chat/ProjectChatRoute.tsx:1051
-#: src/components/chat/AgenticChatPanel.tsx:2393
+#: src/components/chat/AgenticChatPanel.tsx:2415
 msgid "dembrane can make mistakes. Please double-check responses."
 msgstr "dembrane can make mistakes. Please double-check responses."
 
@@ -5462,7 +5467,7 @@ msgstr "Neaktualizuje se automaticky. Aktualizováno {updatedAgo}."
 #: src/components/conversation/ConversationsMiniList.tsx:108
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx:574
 #: src/components/chat/AgenticPlanCard.tsx:34
-#: src/components/chat/AgenticChatPanel.tsx:435
+#: src/components/chat/AgenticChatPanel.tsx:437
 msgid "Done"
 msgstr "Done"
 
@@ -5548,7 +5553,7 @@ msgstr "Draft next actions and organize them by priority"
 #~ msgid "Draft. It improves when the conversation ends."
 #~ msgstr "Koncept. Zpřesní se po skončení rozhovoru."
 
-#: src/components/chat/agenticToolActivity.ts:160
+#: src/components/chat/agenticToolActivity.ts:162
 msgid "Drafting a note you can send to the dembrane team"
 msgstr "Připravuje se zpráva, kterou můžete poslat týmu dembrane"
 
@@ -6005,8 +6010,8 @@ msgstr "Zadané údaje"
 #: src/components/dropzone/UploadConversationDropzone.tsx:825
 #: src/components/dropzone/UploadConversationDropzone.tsx:943
 #: src/components/conversation/LiveMonitorSection.tsx:274
-#: src/components/chat/AgenticChatPanel.tsx:440
-#: src/components/chat/AgenticChatPanel.tsx:1870
+#: src/components/chat/AgenticChatPanel.tsx:442
+#: src/components/chat/AgenticChatPanel.tsx:1892
 msgid "Error"
 msgstr "Error"
 
@@ -6453,11 +6458,11 @@ msgstr "Failed to retranscribe conversation. Please try again."
 msgid "Failed to stop recording on device change. Please try again."
 msgstr "Failed to stop recording on device change. Please try again."
 
-#: src/components/chat/AgenticChatPanel.tsx:1761
+#: src/components/chat/AgenticChatPanel.tsx:1783
 msgid "Failed to stop run"
 msgstr "Běh se nepodařilo zastavit"
 
-#: src/components/chat/AgenticChatPanel.tsx:1707
+#: src/components/chat/AgenticChatPanel.tsx:1729
 msgid "Failed to submit agentic message"
 msgstr "Zprávu agenta se nepodařilo odeslat"
 
@@ -6686,13 +6691,13 @@ msgstr "Předloha"
 msgid "Focus"
 msgstr "Focus"
 
-#: src/components/chat/AgenticChatPanel.tsx:2261
-#: src/components/chat/AgenticChatPanel.tsx:2262
-#: src/components/chat/AgenticChatPanel.tsx:2403
+#: src/components/chat/AgenticChatPanel.tsx:2283
+#: src/components/chat/AgenticChatPanel.tsx:2284
+#: src/components/chat/AgenticChatPanel.tsx:2425
 msgid "Focus on conversations"
 msgstr "Zaměřit se na rozhovory"
 
-#: src/components/chat/AgenticChatPanel.tsx:253
+#: src/components/chat/AgenticChatPanel.tsx:255
 msgid "Focusing on:"
 msgstr "Zaměřeno na:"
 
@@ -6807,7 +6812,7 @@ msgstr "Nastavení sil"
 msgid "Forecast"
 msgstr "Předpověď"
 
-#: src/components/chat/agenticToolActivity.ts:168
+#: src/components/chat/agenticToolActivity.ts:170
 msgid "Forgetting a saved memory"
 msgstr "Odstraňuje se uložená vzpomínka"
 
@@ -7310,7 +7315,7 @@ msgstr "Hide projects"
 msgid "Hide revision data"
 msgstr "Hide revision data"
 
-#: src/components/chat/AgenticChatPanel.tsx:646
+#: src/components/chat/AgenticChatPanel.tsx:661
 msgid "Hide steps"
 msgstr "Skrýt kroky"
 
@@ -7445,11 +7450,11 @@ msgstr "Napište to vlastními slovy. Datum, roční období nebo že zatím nev
 msgid "https://www.youtube.com/watch?v=XSFAF3uSvMg"
 msgstr "https://www.youtube.com/watch?v=XSFAF3uSvMg"
 
-#: src/components/chat/AgenticChatPanel.tsx:2042
+#: src/components/chat/AgenticChatPanel.tsx:2064
 msgid "I applied the canvas."
 msgstr "Plátno bylo použito."
 
-#: src/components/chat/AgenticChatPanel.tsx:2058
+#: src/components/chat/AgenticChatPanel.tsx:2080
 msgid "I applied the goal."
 msgstr "Cíl byl použit."
 
@@ -7568,7 +7573,7 @@ msgstr "Importováno z dřívější analýzy"
 msgid "Imported from an earlier analysis, {day}"
 msgstr "Importováno z dřívější analýzy, {day}"
 
-#: src/components/chat/AgenticChatPanel.tsx:1939
+#: src/components/chat/AgenticChatPanel.tsx:1961
 msgid "Improve my setup"
 msgstr "Vylepšit nastavení"
 
@@ -7709,7 +7714,7 @@ msgstr "Instructions for generating the verification outcome"
 msgid "Internal"
 msgstr "Interní"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:238
+#: src/features/support/staff/StaffTicketRoute.tsx:244
 msgid "Internal note"
 msgstr "Interní poznámka"
 
@@ -8232,7 +8237,7 @@ msgstr "Poslední zvuk"
 msgid "Last day on this budget"
 msgstr "Poslední den tohoto rozpočtu"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:186
+#: src/features/support/staff/StaffTicketRoute.tsx:192
 msgid "Last error: {code} at {time}"
 msgstr "Poslední chyba: {code} v {time}"
 
@@ -8482,19 +8487,19 @@ msgstr "Odkaz na stránku o něm"
 msgid "Link to the privacy policy shown to participants"
 msgstr "Odkaz na zásady ochrany osobních údajů zobrazené účastníkům"
 
-#: src/components/chat/AgenticChatPanel.tsx:1929
+#: src/components/chat/AgenticChatPanel.tsx:1951
 msgid "List my conversations"
 msgstr "Zobrazit mé rozhovory"
 
-#: src/components/chat/AgenticChatPanel.tsx:1930
+#: src/components/chat/AgenticChatPanel.tsx:1952
 msgid "List the conversations in this project."
 msgstr "Zobrazit rozhovory v tomto projektu."
 
-#: src/components/chat/agenticToolActivity.ts:131
+#: src/components/chat/agenticToolActivity.ts:133
 msgid "Listing conversations"
 msgstr "Načítání rozhovorů"
 
-#: src/components/chat/agenticToolActivity.ts:127
+#: src/components/chat/agenticToolActivity.ts:129
 msgid "Listing documentation pages"
 msgstr "Načítání stránek dokumentace"
 
@@ -8671,7 +8676,7 @@ msgstr "Mapa se načítá."
 msgid "Loading the new scope. The current map stays until then."
 msgstr "Načítá se nový rozsah. Do té doby zůstane stávající mapa."
 
-#: src/components/chat/AgenticChatPanel.tsx:1881
+#: src/components/chat/AgenticChatPanel.tsx:1903
 msgid "Loading this chat..."
 msgstr "Načítání chatu…"
 
@@ -8772,13 +8777,17 @@ msgstr "Odhlásit se"
 msgid "Log out and use the invited email"
 msgstr "Log out and use the invited email"
 
+#: src/components/chat/agenticToolActivity.ts:176
+msgid "Logged as ticket #{n}"
+msgstr "Zaznamenáno jako požadavek #{n}"
+
 #~ msgid "Logging in here logs the other device out."
 #~ msgstr "Přihlášením zde odhlásíte druhé zařízení."
 
 #~ msgid "Logging in here logs the other devices out."
 #~ msgstr "Přihlášením zde se odhlásí ostatní zařízení."
 
-#: src/components/chat/agenticToolActivity.ts:171
+#: src/components/chat/agenticToolActivity.ts:175
 msgid "Logging this with the dembrane team"
 msgstr "Zaznamenává se pro tým dembrane"
 
@@ -9051,6 +9060,10 @@ msgstr "MCP představuje propojení, které umožňuje asistentům AI (jako Clau
 msgid "MCP URL"
 msgstr "MCP URL"
 
+#: src/features/support/staff/StaffTicketRoute.tsx:164
+msgid "MCP: {client}"
+msgstr "MCP: {client}"
+
 #: src/components/map/renderers/LocalMapGraph.tsx:1279
 msgid "Medium distance threshold (default: 10)"
 msgstr "Práh střední vzdálenosti (výchozí: 10)"
@@ -9114,17 +9127,17 @@ msgstr "Paměť"
 msgid "Memory removed"
 msgstr "Paměť odstraněna"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:296
+#: src/features/support/staff/StaffTicketRoute.tsx:302
 #: src/features/support/staff/StaffNewTicketModal.tsx:120
 msgid "Message"
 msgstr "Zpráva"
 
-#: src/components/chat/AgenticChatPanel.tsx:2369
+#: src/components/chat/AgenticChatPanel.tsx:2391
 msgid "Message is too long (maximum 32,000 characters). Please attach conversations or shorten your message."
 msgstr "Zpráva je příliš dlouhá (maximum je 32 000 znaků). Připojte prosím rozhovory jako přílohu nebo zprávu zkraťte."
 
 #: src/features/support/SupportTicketRoute.tsx:91
-#: src/features/support/staff/StaffTicketRoute.tsx:221
+#: src/features/support/staff/StaffTicketRoute.tsx:227
 msgid "Messages"
 msgstr "Zprávy"
 
@@ -10288,7 +10301,7 @@ msgstr "Bez obnovení"
 msgid "Not scheduled"
 msgstr "Nenaplánováno"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:381
+#: src/features/support/staff/StaffTicketRoute.tsx:387
 #: src/components/project/PortalSettingsOverview.tsx:53
 #: src/components/billing/BillingManager.tsx:1397
 msgid "Not set"
@@ -11471,11 +11484,11 @@ msgstr "Pinned projects"
 msgid "Pinned templates"
 msgstr "Pinned templates"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:424
+#: src/features/support/staff/StaffTicketRoute.tsx:430
 msgid "Place"
 msgstr "Umístění"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:412
+#: src/features/support/staff/StaffTicketRoute.tsx:418
 msgid "Place in workspace"
 msgstr "Umístit do pracovního prostoru"
 
@@ -11776,7 +11789,7 @@ msgstr "Připraveno v rámci analýzy, {day}"
 msgid "Preparing"
 msgstr "Připravuje se"
 
-#: src/components/chat/agenticToolActivity.ts:117
+#: src/components/chat/agenticToolActivity.ts:119
 msgid "Preparing a navigation shortcut"
 msgstr "Připravuje se navigační zkratka"
 
@@ -12214,7 +12227,7 @@ msgstr "Citace ({quoteCount})"
 #~ msgstr "Citace ({quotes})"
 
 #. placeholder {0}: items.length
-#: src/components/chat/AgenticChatPanel.tsx:620
+#: src/components/chat/AgenticChatPanel.tsx:632
 msgid "Ran {0} steps at once"
 msgstr "Provedeno {0} kroků najednou"
 
@@ -12303,27 +12316,27 @@ msgid "Read-only steps"
 msgstr "Kroky pouze pro čtení"
 
 #. placeholder {0}: context.participantName
-#: src/components/chat/agenticToolActivity.ts:143
+#: src/components/chat/agenticToolActivity.ts:145
 msgid "Reading {0}'s summary"
 msgstr "Čte se shrnutí uživatele {0}"
 
 #. placeholder {0}: context.participantName
-#: src/components/chat/agenticToolActivity.ts:148
+#: src/components/chat/agenticToolActivity.ts:150
 msgid "Reading {0}'s transcript"
 msgstr "Čte se přepis uživatele {0}"
 
 #~ msgid "Reading {reading} of {0} conversations…"
 #~ msgstr "Čte se {reading} z {0} rozhovorů…"
 
-#: src/components/chat/agenticToolActivity.ts:144
+#: src/components/chat/agenticToolActivity.ts:146
 msgid "Reading a conversation summary"
 msgstr "Čte se shrnutí rozhovoru"
 
-#: src/components/chat/agenticToolActivity.ts:125
+#: src/components/chat/agenticToolActivity.ts:127
 msgid "Reading a skill"
 msgstr "Čte se dovednost"
 
-#: src/components/chat/agenticToolActivity.ts:149
+#: src/components/chat/agenticToolActivity.ts:151
 msgid "Reading a transcript"
 msgstr "Čte se přepis"
 
@@ -12339,11 +12352,11 @@ msgstr "Čtení rozhovorů {done} z {total}"
 msgid "Reading everything again"
 msgstr "Vše se čte znovu"
 
-#: src/components/chat/agenticToolActivity.ts:129
+#: src/components/chat/agenticToolActivity.ts:131
 msgid "Reading project context"
 msgstr "Čte se kontext projektu"
 
-#: src/components/chat/agenticToolActivity.ts:119
+#: src/components/chat/agenticToolActivity.ts:121
 msgid "Reading project settings"
 msgstr "Čte se nastavení projektu"
 
@@ -12351,7 +12364,7 @@ msgstr "Čte se nastavení projektu"
 msgid "Reading the conversations again"
 msgstr "Rozhovory se čtou znovu"
 
-#: src/components/chat/agenticToolActivity.ts:123
+#: src/components/chat/agenticToolActivity.ts:125
 msgid "Reading the documentation"
 msgstr "Čte se dokumentace"
 
@@ -12452,7 +12465,7 @@ msgstr "Record"
 
 #: src/components/pricing/PricingTextInput.tsx:267
 #: src/components/feedback/ReportIssueModal.tsx:227
-#: src/components/chat/AgenticChatPanel.tsx:2285
+#: src/components/chat/AgenticChatPanel.tsx:2307
 msgid "Record a voice message"
 msgstr "Nahrát hlasovou zprávu"
 
@@ -12528,7 +12541,7 @@ msgstr "Nahrávání pozastaveno"
 msgid "Recording started"
 msgstr "Nahrávání začalo"
 
-#: src/components/chat/AgenticChatPanel.tsx:887
+#: src/components/chat/AgenticChatPanel.tsx:909
 msgid "Recording stopped at the five minute limit. Turning what you recorded into text."
 msgstr "Nahrávání se zastavilo na limitu pěti minut. Převádíme nahrávku na text."
 
@@ -12804,7 +12817,7 @@ msgid "project.sidebar.chat.rename"
 msgstr "Rename"
 
 #: src/components/chat/ChatAccordion.tsx:139
-#: src/components/chat/AgenticChatPanel.tsx:1831
+#: src/components/chat/AgenticChatPanel.tsx:1853
 msgid "Rename chat"
 msgstr "Rename chat"
 
@@ -12840,11 +12853,11 @@ msgid "Replies to participants"
 msgstr "Odpovědi účastníkům"
 
 #: src/features/support/SupportTicketRoute.tsx:131
-#: src/features/support/staff/StaffTicketRoute.tsx:333
+#: src/features/support/staff/StaffTicketRoute.tsx:339
 msgid "Reply"
 msgstr "Odpovědět"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:326
+#: src/features/support/staff/StaffTicketRoute.tsx:332
 msgid "Reply and resolve"
 msgstr "Odpovědět a vyřešit"
 
@@ -13162,7 +13175,7 @@ msgstr "Reset to default"
 msgid "Resets on {resets}"
 msgstr "Obnoví se {resets}"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:370
+#: src/features/support/staff/StaffTicketRoute.tsx:376
 msgid "Resolve"
 msgstr "Vyřešit"
 
@@ -13266,7 +13279,7 @@ msgstr "Staženo"
 msgid "retracted for the dembrane team"
 msgstr "staženo pro tým dembrane"
 
-#: src/components/chat/agenticToolActivity.ts:164
+#: src/components/chat/agenticToolActivity.ts:166
 msgid "Retracting a note for the dembrane team"
 msgstr "Stahování poznámky pro tým dembrane"
 
@@ -13339,7 +13352,7 @@ msgstr "Před vytvořením zkontrolujte."
 msgid "Review files before uploading"
 msgstr "Review files before uploading"
 
-#: src/components/chat/AgenticChatPanel.tsx:1940
+#: src/components/chat/AgenticChatPanel.tsx:1962
 msgid "Review my project settings and suggest improvements."
 msgstr "Zkontrolujte nastavení mého projektu a navrhněte vylepšení."
 
@@ -13475,7 +13488,7 @@ msgid "Run transcription again for an existing conversation."
 msgstr "Spustit přepis znovu pro existující rozhovor."
 
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx:103
-#: src/components/chat/AgenticChatPanel.tsx:445
+#: src/components/chat/AgenticChatPanel.tsx:447
 msgid "Running"
 msgstr "Běží"
 
@@ -13831,25 +13844,25 @@ msgstr "Search workspaces"
 msgid "Searched through the most relevant sources"
 msgstr "Searched through the most relevant sources"
 
-#: src/components/chat/agenticToolActivity.ts:139
+#: src/components/chat/agenticToolActivity.ts:141
 msgid "Searching conversations"
 msgstr "Vyhledávání v rozhovorech"
 
 #. placeholder {0}: context.query
-#: src/components/chat/agenticToolActivity.ts:138
+#: src/components/chat/agenticToolActivity.ts:140
 msgid "Searching conversations for \"{0}\""
 msgstr "Vyhledávání výrazu „{0}“ v rozhovorech"
 
-#: src/components/chat/agenticToolActivity.ts:121
+#: src/components/chat/agenticToolActivity.ts:123
 msgid "Searching the documentation"
 msgstr "Vyhledávání v dokumentaci"
 
-#: src/components/chat/agenticToolActivity.ts:154
+#: src/components/chat/agenticToolActivity.ts:156
 msgid "Searching transcripts"
 msgstr "Vyhledávání v přepisech"
 
 #. placeholder {0}: context.query
-#: src/components/chat/agenticToolActivity.ts:153
+#: src/components/chat/agenticToolActivity.ts:155
 msgid "Searching transcripts for \"{0}\""
 msgstr "Vyhledávání výrazu „{0}“ v přepisech"
 
@@ -14101,7 +14114,7 @@ msgstr "Samoobslužné"
 #: src/features/support/SupportTicketRoute.tsx:175
 #: src/features/support/NewTicketModal.tsx:143
 #: src/components/feedback/ResponseFeedbackControls.tsx:219
-#: src/components/chat/AgenticChatPanel.tsx:2324
+#: src/components/chat/AgenticChatPanel.tsx:2346
 msgid "Send"
 msgstr "Send"
 
@@ -14191,7 +14204,7 @@ msgstr "Název setkání"
 #~ msgid "Session Name"
 #~ msgstr "Session Name"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:209
+#: src/features/support/staff/StaffTicketRoute.tsx:215
 msgid "Session replay"
 msgstr "Záznam relace"
 
@@ -14572,7 +14585,7 @@ msgstr "Show references"
 msgid "Show revision data"
 msgstr "Show revision data"
 
-#: src/components/chat/AgenticChatPanel.tsx:646
+#: src/components/chat/AgenticChatPanel.tsx:661
 msgid "Show steps"
 msgstr "Zobrazit kroky"
 
@@ -14801,7 +14814,7 @@ msgstr "Something went wrong generating your latest report."
 msgid "Something went wrong generating your report."
 msgstr "Something went wrong generating your report."
 
-#: src/components/chat/AgenticChatPanel.tsx:219
+#: src/components/chat/AgenticChatPanel.tsx:221
 msgid "Something went wrong on my side. Send your message again and I'll retry."
 msgstr "Na mé straně došlo k chybě. Pošlete zprávu znovu a já to zkusím ještě jednou."
 
@@ -15144,7 +15157,7 @@ msgstr "Still stuck? Email <0>support@dembrane.com</0>."
 #: src/routes/project/chat/ProjectChatRoute.tsx:800
 #: src/components/pricing/PricingTextInput.tsx:263
 #: src/components/feedback/ReportIssueModal.tsx:223
-#: src/components/chat/AgenticChatPanel.tsx:2280
+#: src/components/chat/AgenticChatPanel.tsx:2302
 msgid "Stop"
 msgstr "Stop"
 
@@ -15176,7 +15189,7 @@ msgstr "Zastavit živý přenos"
 
 #: src/components/pricing/PricingTextInput.tsx:254
 #: src/components/feedback/ReportIssueModal.tsx:215
-#: src/components/chat/AgenticChatPanel.tsx:2271
+#: src/components/chat/AgenticChatPanel.tsx:2293
 msgid "Stop recording and turn it into text"
 msgstr "Zastavit nahrávání a převést na text"
 
@@ -15280,27 +15293,27 @@ msgstr "Navrhované zadání pro ověření"
 msgid "Suggested:"
 msgstr "Suggested:"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:382
+#: src/features/support/staff/StaffTicketRoute.tsx:388
 msgid "Suggested: {suggested}"
 msgstr "Navrženo: {suggested}"
 
-#: src/components/chat/agenticToolActivity.ts:113
+#: src/components/chat/agenticToolActivity.ts:115
 msgid "Suggesting a canvas"
 msgstr "Navrhuje se plátno"
 
-#: src/components/chat/agenticToolActivity.ts:115
+#: src/components/chat/agenticToolActivity.ts:117
 msgid "Suggesting a project goal"
 msgstr "Navrhuje se cíl projektu"
 
-#: src/components/chat/agenticToolActivity.ts:111
+#: src/components/chat/agenticToolActivity.ts:113
 msgid "Suggesting a verification prompt"
 msgstr "Navrhuje se zadání pro ověření"
 
-#: src/components/chat/agenticToolActivity.ts:107
+#: src/components/chat/agenticToolActivity.ts:109
 msgid "Suggesting project changes"
 msgstr "Navrhují se změny projektu"
 
-#: src/components/chat/agenticToolActivity.ts:109
+#: src/components/chat/agenticToolActivity.ts:111
 msgid "Suggesting tag changes"
 msgstr "Navrhují se změny štítků"
 
@@ -15564,7 +15577,7 @@ msgstr "Šablona"
 
 #: src/routes/project/chat/ProjectChatRoute.tsx:596
 #: src/routes/project/chat/NewChatRoute.tsx:314
-#: src/components/chat/AgenticChatPanel.tsx:1738
+#: src/components/chat/AgenticChatPanel.tsx:1760
 msgid "Template applied"
 msgstr "Template applied"
 
@@ -16094,7 +16107,7 @@ msgstr "Zpráva končí pozvánkou, abyste přidali svůj hlas."
 msgid "The report may start up to 5 minutes after the chosen time."
 msgstr "The report may start up to 5 minutes after the chosen time."
 
-#: src/features/support/staff/StaffTicketRoute.tsx:406
+#: src/features/support/staff/StaffTicketRoute.tsx:412
 msgid "The requester is not in any workspace"
 msgstr "Žadatel není v žádném pracovním prostoru"
 
@@ -16672,7 +16685,7 @@ msgstr "This report was opened by {0} people"
 msgid "This request has expired"
 msgstr "Platnost této žádosti vypršela"
 
-#: src/components/chat/AgenticChatPanel.tsx:217
+#: src/components/chat/AgenticChatPanel.tsx:219
 msgid "This request took too long, so I stopped it. Send it again and I'll retry."
 msgstr "Tento požadavek trval příliš dlouho, proto jsem ho zastavil. Pošlete ho znovu a zkusím to ještě jednou."
 
@@ -16762,7 +16775,7 @@ msgstr "this workspace"
 msgid "This workspace has reached its recording cap. Upgrade to upload more audio."
 msgstr "This workspace has reached its recording cap. Upgrade to upload more audio."
 
-#: src/components/chat/AgenticChatPanel.tsx:2301
+#: src/components/chat/AgenticChatPanel.tsx:2323
 msgid "This workspace has used its recording hours. Upgrade to keep using voice."
 msgstr "Tento pracovní prostor vyčerpal své nahrávací hodiny. Chcete-li pokračovat v používání hlasu, upgradujte tarif."
 
@@ -16952,7 +16965,7 @@ msgstr "Příliš mnoho pokusů o přihlášení. Chvíli počkejte a pak to zku
 #~ msgid "Too many reports. Wait a few minutes and try again"
 #~ msgstr "Příliš mnoho hlášení. Počkejte několik minut a zkuste to znovu"
 
-#: src/components/chat/AgenticChatPanel.tsx:2235
+#: src/components/chat/AgenticChatPanel.tsx:2257
 msgid "Too many to list here. The assistant reads through them in batches."
 msgstr "Příliš mnoho položek k zobrazení. Asistent je prochází po částech."
 
@@ -16970,8 +16983,8 @@ msgstr "Příliš mnoho pokusů. Chvíli počkejte a pak požádejte o nový kó
 msgid "Too much feedback at once. Wait a few minutes and try again"
 msgstr "Příliš mnoho zpětné vazby najednou. Počkejte pár minut a zkuste to znovu"
 
-#: src/components/chat/agenticToolActivity.ts:92
 #: src/components/chat/agenticToolActivity.ts:93
+#: src/components/chat/agenticToolActivity.ts:94
 #: src/components/agent-access/OrgAgentAccessPanel.tsx:82
 msgid "Tool"
 msgstr "Nástroj"
@@ -17091,7 +17104,7 @@ msgstr "Probíhá přepis"
 msgid "Transcribing..."
 msgstr "Transcribing..."
 
-#: src/components/chat/AgenticChatPanel.tsx:283
+#: src/components/chat/AgenticChatPanel.tsx:285
 msgid "transcript"
 msgstr "přepis"
 
@@ -17111,7 +17124,7 @@ msgstr "Anonymizace přepisů a opětovný přepis používají jednotná nastav
 msgid "Transcript copied to clipboard"
 msgstr "Transcript copied to clipboard"
 
-#: src/components/chat/AgenticChatPanel.tsx:282
+#: src/components/chat/AgenticChatPanel.tsx:284
 msgid "transcript excerpt"
 msgstr "výňatek z přepisu"
 
@@ -17391,7 +17404,7 @@ msgstr "Unable to load the generated outcome. Please try again."
 msgid "Unable to process this chunk"
 msgstr "Unable to process this chunk"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:362
+#: src/features/support/staff/StaffTicketRoute.tsx:368
 msgid "Unassign"
 msgstr "Zrušit přiřazení"
 
@@ -17415,7 +17428,7 @@ msgstr "Pod vaší organizací"
 #: src/routes/project/chat/NewChatRoute.tsx:316
 #: src/components/results/resultEditing.tsx:574
 #: src/components/results/ResultRow.tsx:367
-#: src/components/chat/AgenticChatPanel.tsx:1740
+#: src/components/chat/AgenticChatPanel.tsx:1762
 msgid "Undo"
 msgstr "Undo"
 
@@ -17641,15 +17654,15 @@ msgstr "Aktualizuje se každých {cadenceMinutes} minut."
 msgid "Updates once at {0}"
 msgstr "Jednorázová aktualizace v {0}"
 
-#: src/components/chat/agenticToolActivity.ts:162
+#: src/components/chat/agenticToolActivity.ts:164
 msgid "Updating a note for the dembrane team"
 msgstr "Aktualizuje se poznámka pro tým dembrane"
 
-#: src/components/chat/agenticToolActivity.ts:166
+#: src/components/chat/agenticToolActivity.ts:168
 msgid "Updating a saved memory"
 msgstr "Aktualizuje se uložená vzpomínka"
 
-#: src/components/chat/agenticToolActivity.ts:157
+#: src/components/chat/agenticToolActivity.ts:159
 msgid "Updating project tags"
 msgstr "Aktualizují se štítky projektu"
 
@@ -17868,7 +17881,7 @@ msgstr "Používejte připnuté a uložené šablony otázek z Ask, včetně zkr
 
 #: src/routes/project/chat/ProjectChatRoute.tsx:1038
 #: src/routes/project/chat/ProjectChatRoute.tsx:1048
-#: src/components/chat/AgenticChatPanel.tsx:2389
+#: src/components/chat/AgenticChatPanel.tsx:2411
 msgid "Use Shift + Enter to add a new line"
 msgstr "Use Shift + Enter to add a new line"
 
@@ -18510,11 +18523,11 @@ msgstr "Co bychom měli vědět? Vložte sem snímek obrazovky a připojte ho"
 msgid "What the name box asks for"
 msgstr "Na co se ptá pole pro jméno"
 
-#: src/components/chat/AgenticChatPanel.tsx:1935
+#: src/components/chat/AgenticChatPanel.tsx:1957
 msgid "What themes came up across the conversations in this project?"
 msgstr "Jaká témata se v rozhovorech v tomto projektu objevila?"
 
-#: src/components/chat/AgenticChatPanel.tsx:1934
+#: src/components/chat/AgenticChatPanel.tsx:1956
 msgid "What themes came up?"
 msgstr "Jaká témata se objevila?"
 
@@ -18657,7 +18670,7 @@ msgid "Where would you like to go?"
 msgstr "Where would you like to go?"
 
 #: src/routes/project/chat/NewChatRoute.tsx:574
-#: src/components/chat/AgenticChatPanel.tsx:1916
+#: src/components/chat/AgenticChatPanel.tsx:1938
 msgid "Where would you like to start?"
 msgstr "Kde byste chtěli začít?"
 
@@ -18779,7 +18792,7 @@ msgid "Work with the new conversational assistant."
 msgstr "Pracujte s novým konverzačním asistentem."
 
 #. placeholder {0}: items.length
-#: src/components/chat/AgenticChatPanel.tsx:621
+#: src/components/chat/AgenticChatPanel.tsx:634
 msgid "Worked through {0} steps"
 msgstr "Zpracováno {0} kroků"
 
@@ -18787,7 +18800,7 @@ msgstr "Zpracováno {0} kroků"
 msgid "working"
 msgstr "probíhá"
 
-#: src/components/chat/AgenticChatPanel.tsx:1793
+#: src/components/chat/AgenticChatPanel.tsx:1815
 msgid "Working on your answer..."
 msgstr "Pracujeme na vaší odpovědi..."
 
@@ -18914,7 +18927,7 @@ msgstr "Would you like to add this tag to your current filters?"
 msgid "Write a reply"
 msgstr "Napsat odpověď"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:297
+#: src/features/support/staff/StaffTicketRoute.tsx:303
 msgid "Write a reply or an internal note"
 msgstr "Napište odpověď nebo interní poznámku"
 
@@ -19211,7 +19224,7 @@ msgstr "You need an invitation from a colleague"
 msgid "You seem to be offline, please check your internet connection"
 msgstr "You seem to be offline, please check your internet connection"
 
-#: src/components/chat/AgenticChatPanel.tsx:215
+#: src/components/chat/AgenticChatPanel.tsx:217
 msgid "You stopped this run."
 msgstr "Tento běh jste zastavili."
 

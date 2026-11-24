@@ -67,6 +67,8 @@ export interface StaffTicket extends InboxRow {
 	page_url: string | null;
 	came_from: Crumb[];
 	client: ClientContext | null;
+	page_context: string | null;
+	mcp_client: string | null;
 	messages: StaffMessage[];
 }
 

@@ -129,6 +129,11 @@ function Ticket({ ticket }: { ticket: StaffTicket }) {
 				</Group>
 				<CameFrom ticket={ticket} />
 				<ClientLine client={ticket.client} />
+				{ticket.page_context && (
+					<Text size="sm" c="dimmed" style={{ whiteSpace: "pre-wrap" }}>
+						{t`Assistant's note: ${ticket.page_context}`}
+					</Text>
+				)}
 			</Stack>
 			<Grid gutter="xl">
 				<Grid.Col span={{ base: 12, md: 8 }}>
@@ -152,13 +157,14 @@ function CameFrom({ ticket }: { ticket: StaffTicket }) {
 	});
 	const page = appPath(ticket.page_url);
 	const links = named.length ? named : page ? [{ label: page, to: page }] : [];
-	if (!links.length) return null;
+	const client = ticket.mcp_client;
+	if (!links.length && !client) return null;
 	return (
 		<Text size="sm" c="dimmed">
-			<Trans>Came from:</Trans>{" "}
+			<Trans>Came from:</Trans> {client && t`MCP: ${client}`}
 			{links.map((l, i) => (
 				<Fragment key={`${i}-${l.to}`}>
-					{i > 0 && " › "}
+					{(i > 0 || client) && " › "}
 					<Anchor
 						component={I18nLink}
 						to={l.to}

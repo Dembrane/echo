@@ -98,10 +98,10 @@ function fits(pattern: string[], segs: string[]): boolean {
   return fixed.every((p, i) => p.startsWith(":") || p === segs[i]);
 }
 
-function steps(pageUrl: string): Step[] {
+function steps(page: string): Step[] {
   let segs: string[];
   try {
-    segs = new URL(pageUrl).pathname.split("/").filter(Boolean);
+    segs = new URL(page, "http://dashboard").pathname.split("/").filter(Boolean);
   } catch {
     return [];
   }
@@ -125,11 +125,11 @@ function steps(pageUrl: string): Step[] {
 }
 
 export async function cameFrom(
-  pageUrl: string | null,
+  page: string | null,
   lookup: PlaceLookup,
   onError: (err: unknown) => void,
 ): Promise<Crumb[]> {
-  const plan = pageUrl ? steps(pageUrl) : [];
+  const plan = page ? steps(page) : [];
   const refs = plan.filter(isLooked).map(({ kind, id }) => ({ kind, id }));
   let found: Places = {};
   try {
@@ -154,4 +154,16 @@ export async function cameFrom(
     crumbs.push({ kind: s.kind, name: place.name, path: s.path });
   }
   return crumbs;
+}
+
+export function contextPath(workspaceId: string | null, context: Record<string, unknown>) {
+  const id = (key: string) => {
+    const v = context[key];
+    return typeof v === "string" && isUuid(v) ? v : null;
+  };
+  const [project, chat, conversation] = [id("project_id"), id("chat_id"), id("conversation_id")];
+  if (!workspaceId || !project) return null;
+  const base = `/w/${workspaceId}/projects/${project}`;
+  if (chat) return `${base}/chats/${chat}`;
+  return conversation ? `${base}/conversations/${conversation}` : base;
 }

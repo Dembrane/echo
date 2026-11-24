@@ -283,7 +283,7 @@ msgid "{0, plural, one {Ask about this} other {Ask about these (#)}}"
 msgstr "{0, plural, one {Vraag hierover} other {Vraag over deze (#)}}"
 
 #. placeholder {0}: focusedContextConversations.length
-#: src/components/chat/AgenticChatPanel.tsx:2219
+#: src/components/chat/AgenticChatPanel.tsx:2241
 msgid "{0, plural, one {Focusing on # conversation:} other {Focusing on # conversations:}}"
 msgstr "{0, plural, one {Focus op # gesprek:} other {Focus op # gesprekken:}}"
 
@@ -835,11 +835,11 @@ msgstr "{name} heeft de gratis opname-uren van deze maand verbruikt. Opnemen is 
 msgid "{name}: {rowDone} of {rowTotal}"
 msgstr "{name}: {rowDone} van {rowTotal}"
 
-#: src/components/chat/AgenticChatPanel.tsx:280
+#: src/components/chat/AgenticChatPanel.tsx:282
 msgid "{name}'s conversation"
 msgstr "Gesprek van {name}"
 
-#: src/components/chat/AgenticChatPanel.tsx:279
+#: src/components/chat/AgenticChatPanel.tsx:281
 msgid "{name}'s transcript excerpt"
 msgstr "Transcriptfragment van {name}"
 
@@ -1602,7 +1602,7 @@ msgstr "Voeg doeltekst toe voordat je dit toepast."
 msgid "Add images"
 msgstr "Afbeeldingen toevoegen"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:315
+#: src/features/support/staff/StaffTicketRoute.tsx:321
 msgid "Add internal note"
 msgstr "Interne notitie toevoegen"
 
@@ -1879,7 +1879,7 @@ msgstr "Tegen"
 msgid "Agent"
 msgstr "Agent"
 
-#: src/components/chat/AgenticChatPanel.tsx:416
+#: src/components/chat/AgenticChatPanel.tsx:418
 msgid "Agent run failed"
 msgstr "Agent-run mislukt"
 
@@ -2398,7 +2398,7 @@ msgid "Approaching a limit this month"
 msgstr "Bijna een limiet bereikt deze maand"
 
 #. placeholder {0}: input.length.toLocaleString()
-#: src/components/chat/AgenticChatPanel.tsx:2374
+#: src/components/chat/AgenticChatPanel.tsx:2396
 msgid "Approaching limit: {0} / 32,000 characters"
 msgstr "Bijna aan de limiet: {0} / 32.000 tekens"
 
@@ -2529,7 +2529,7 @@ msgstr "Stel vraag"
 msgid "Ask | dembrane"
 msgstr "Vragen | dembrane"
 
-#: src/components/chat/AgenticChatPanel.tsx:1919
+#: src/components/chat/AgenticChatPanel.tsx:1941
 msgid "Ask a question about the conversations in this project, or get help setting it up. Any change is proposed for review first, and nothing is saved until it's approved."
 msgstr "Stel een vraag over de gesprekken in dit project, of vraag hulp bij het opzetten ervan. Elke wijziging wordt eerst ter beoordeling voorgesteld en er wordt niets opgeslagen totdat je het goedkeurt."
 
@@ -2554,7 +2554,7 @@ msgid "Ask about these"
 msgstr "Hierover vragen"
 
 #: src/routes/project/chat/NewChatRoute.tsx:682
-#: src/components/chat/AgenticChatPanel.tsx:2350
+#: src/components/chat/AgenticChatPanel.tsx:2372
 msgid "Ask about your conversations..."
 msgstr "Vraag iets over je gesprekken..."
 
@@ -2625,11 +2625,11 @@ msgstr "Vraag het je beheerder"
 msgid "Assign"
 msgstr "Toewijzen"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:362
+#: src/features/support/staff/StaffTicketRoute.tsx:368
 msgid "Assign to me"
 msgstr "Aan mij toewijzen"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:376
+#: src/features/support/staff/StaffTicketRoute.tsx:382
 msgid "Assigned to {holder}"
 msgstr "Toegewezen aan {holder}"
 
@@ -2655,6 +2655,11 @@ msgstr "Assistent-geheugen"
 
 #~ msgid "Assistant turns"
 #~ msgstr "Assistent-beurten"
+
+#. placeholder {0}: ticket.page_context
+#: src/features/support/staff/StaffTicketRoute.tsx:134
+msgid "Assistant's note: {0}"
+msgstr "Notitie van assistent: {0}"
 
 #: src/components/auth/PasswordRequirements.tsx:55
 msgid "At least 8 characters"
@@ -3131,7 +3136,7 @@ msgstr "Aanroepen die aan geen enkel account konden worden gekoppeld"
 #~ msgid "Calls with no account or internal payer"
 #~ msgstr "Calls zonder account of interne betaler"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:158
+#: src/features/support/staff/StaffTicketRoute.tsx:164
 msgid "Came from:"
 msgstr "Kwam van:"
 
@@ -3192,8 +3197,8 @@ msgstr "Kwam van:"
 #: src/components/common/ImageCropModal.tsx:146
 #: src/components/common/ConfirmModal.tsx:63
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx:675
-#: src/components/chat/AgenticChatPanel.tsx:755
-#: src/components/chat/AgenticChatPanel.tsx:2257
+#: src/components/chat/AgenticChatPanel.tsx:777
+#: src/components/chat/AgenticChatPanel.tsx:2279
 msgid "Cancel"
 msgstr "Annuleren"
 
@@ -3231,7 +3236,7 @@ msgstr "Annuleren"
 msgid "Cancel anytime. You keep access until the period ends."
 msgstr "Annuleer wanneer je wilt. Je houdt toegang tot het einde van de periode."
 
-#: src/components/chat/AgenticChatPanel.tsx:743
+#: src/components/chat/AgenticChatPanel.tsx:765
 msgid "Cancel current run"
 msgstr "Huidige run stoppen"
 
@@ -3325,7 +3330,7 @@ msgstr "Kaart"
 msgid "Catch up {0}"
 msgstr "Ingehaald in {0}"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:380
+#: src/features/support/staff/StaffTicketRoute.tsx:386
 #: src/features/support/staff/InboxPanel.tsx:143
 msgid "Category"
 msgstr "Categorie"
@@ -3469,7 +3474,7 @@ msgstr "In rekening gebracht bij accounts"
 #: src/features/sidebar/hooks/useSearchHits.ts:258
 #: src/features/sidebar/hooks/useSearchHits.ts:259
 #: src/features/sidebar/hooks/useSearchHits.ts:264
-#: src/components/chat/AgenticChatPanel.tsx:1768
+#: src/components/chat/AgenticChatPanel.tsx:1790
 msgid "Chat"
 msgstr "Chat"
 
@@ -3606,7 +3611,7 @@ msgstr "Gecontroleerd {checkedAgo}. De eerste update verschijnt zodra er genoeg 
 msgid "Checked {checkedAgo}. Nothing new since your last conversation. Updated {updatedAgo}."
 msgstr "Gecontroleerd {checkedAgo}. Niets nieuws sinds je laatste gesprek. Bijgewerkt {updatedAgo}."
 
-#: src/components/chat/agenticToolActivity.ts:133
+#: src/components/chat/agenticToolActivity.ts:135
 msgid "Checking live conversations"
 msgstr "Live gesprekken controleren"
 
@@ -4080,7 +4085,7 @@ msgstr "Gekoppelde agents"
 msgid "participant.modal.s3check.title"
 msgstr "Verbindingsprobleem"
 
-#: src/components/chat/AgenticChatPanel.tsx:1872
+#: src/components/chat/AgenticChatPanel.tsx:1894
 msgid "Connection lost. Reload for the answer."
 msgstr "Verbinding verbroken. Laad opnieuw voor het antwoord."
 
@@ -5190,7 +5195,7 @@ msgstr "dembrane B.V. {0}, alle rechten voorbehouden."
 
 #: src/routes/project/chat/ProjectChatRoute.tsx:1041
 #: src/routes/project/chat/ProjectChatRoute.tsx:1051
-#: src/components/chat/AgenticChatPanel.tsx:2393
+#: src/components/chat/AgenticChatPanel.tsx:2415
 msgid "dembrane can make mistakes. Please double-check responses."
 msgstr "dembrane kan fouten maken. Controleer antwoorden altijd even."
 
@@ -5459,7 +5464,7 @@ msgstr "Wordt niet vanzelf bijgewerkt. Bijgewerkt {updatedAgo}."
 #: src/components/conversation/ConversationsMiniList.tsx:108
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx:574
 #: src/components/chat/AgenticPlanCard.tsx:34
-#: src/components/chat/AgenticChatPanel.tsx:435
+#: src/components/chat/AgenticChatPanel.tsx:437
 msgid "Done"
 msgstr "Klaar"
 
@@ -5545,7 +5550,7 @@ msgstr "Ontwerp volgende acties en organiseer ze op basis van prioriteit"
 #~ msgid "Draft. It improves when the conversation ends."
 #~ msgstr "Concept. Dit verbetert zodra het gesprek is afgelopen."
 
-#: src/components/chat/agenticToolActivity.ts:160
+#: src/components/chat/agenticToolActivity.ts:162
 msgid "Drafting a note you can send to the dembrane team"
 msgstr "Een notitie opstellen die je naar het dembrane-team kunt sturen"
 
@@ -6002,8 +6007,8 @@ msgstr "Gegevens ingevuld"
 #: src/components/dropzone/UploadConversationDropzone.tsx:825
 #: src/components/dropzone/UploadConversationDropzone.tsx:943
 #: src/components/conversation/LiveMonitorSection.tsx:274
-#: src/components/chat/AgenticChatPanel.tsx:440
-#: src/components/chat/AgenticChatPanel.tsx:1870
+#: src/components/chat/AgenticChatPanel.tsx:442
+#: src/components/chat/AgenticChatPanel.tsx:1892
 msgid "Error"
 msgstr "Fout"
 
@@ -6450,11 +6455,11 @@ msgstr "Fout bij het hertranscriptie van het gesprek. Probeer het opnieuw."
 msgid "Failed to stop recording on device change. Please try again."
 msgstr "Fout bij het stoppen van de opname bij wijziging van het apparaat. Probeer het opnieuw."
 
-#: src/components/chat/AgenticChatPanel.tsx:1761
+#: src/components/chat/AgenticChatPanel.tsx:1783
 msgid "Failed to stop run"
 msgstr "De run stoppen is mislukt"
 
-#: src/components/chat/AgenticChatPanel.tsx:1707
+#: src/components/chat/AgenticChatPanel.tsx:1729
 msgid "Failed to submit agentic message"
 msgstr "Bericht versturen is mislukt"
 
@@ -6683,13 +6688,13 @@ msgstr "Fixture"
 msgid "Focus"
 msgstr "Focus"
 
-#: src/components/chat/AgenticChatPanel.tsx:2261
-#: src/components/chat/AgenticChatPanel.tsx:2262
-#: src/components/chat/AgenticChatPanel.tsx:2403
+#: src/components/chat/AgenticChatPanel.tsx:2283
+#: src/components/chat/AgenticChatPanel.tsx:2284
+#: src/components/chat/AgenticChatPanel.tsx:2425
 msgid "Focus on conversations"
 msgstr "Focus op gesprekken"
 
-#: src/components/chat/AgenticChatPanel.tsx:253
+#: src/components/chat/AgenticChatPanel.tsx:255
 msgid "Focusing on:"
 msgstr "Gericht op:"
 
@@ -6804,7 +6809,7 @@ msgstr "Krachtinstellingen"
 msgid "Forecast"
 msgstr "Prognose"
 
-#: src/components/chat/agenticToolActivity.ts:168
+#: src/components/chat/agenticToolActivity.ts:170
 msgid "Forgetting a saved memory"
 msgstr "Een opgeslagen herinnering vergeten"
 
@@ -7307,7 +7312,7 @@ msgstr "Projecten verbergen"
 msgid "Hide revision data"
 msgstr "Revisiegegevens verbergen"
 
-#: src/components/chat/AgenticChatPanel.tsx:646
+#: src/components/chat/AgenticChatPanel.tsx:661
 msgid "Hide steps"
 msgstr "Stappen verbergen"
 
@@ -7442,11 +7447,11 @@ msgstr "Zeg het zoals jij het zou zeggen. Een datum, een seizoen, of dat je het 
 msgid "https://www.youtube.com/watch?v=XSFAF3uSvMg"
 msgstr "https://youtu.be/y6jIf-kAYtQ"
 
-#: src/components/chat/AgenticChatPanel.tsx:2042
+#: src/components/chat/AgenticChatPanel.tsx:2064
 msgid "I applied the canvas."
 msgstr "Ik heb het canvas toegepast."
 
-#: src/components/chat/AgenticChatPanel.tsx:2058
+#: src/components/chat/AgenticChatPanel.tsx:2080
 msgid "I applied the goal."
 msgstr "Ik heb het doel toegepast."
 
@@ -7565,7 +7570,7 @@ msgstr "Overgenomen uit een eerdere analyse"
 msgid "Imported from an earlier analysis, {day}"
 msgstr "Overgenomen uit een eerdere analyse, {day}"
 
-#: src/components/chat/AgenticChatPanel.tsx:1939
+#: src/components/chat/AgenticChatPanel.tsx:1961
 msgid "Improve my setup"
 msgstr "Verbeter mijn instellingen"
 
@@ -7706,7 +7711,7 @@ msgstr "Instructies voor het genereren van het verificatieresultaat"
 msgid "Internal"
 msgstr "Intern"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:238
+#: src/features/support/staff/StaffTicketRoute.tsx:244
 msgid "Internal note"
 msgstr "Interne notitie"
 
@@ -8229,7 +8234,7 @@ msgstr "Laatste audio"
 msgid "Last day on this budget"
 msgstr "Laatste dag met dit budget"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:186
+#: src/features/support/staff/StaffTicketRoute.tsx:192
 msgid "Last error: {code} at {time}"
 msgstr "Laatste foutmelding: {code} om {time}"
 
@@ -8479,19 +8484,19 @@ msgstr "Link naar een pagina erover"
 msgid "Link to the privacy policy shown to participants"
 msgstr "Link naar het privacybeleid dat deelnemers te zien krijgen"
 
-#: src/components/chat/AgenticChatPanel.tsx:1929
+#: src/components/chat/AgenticChatPanel.tsx:1951
 msgid "List my conversations"
 msgstr "Toon mijn gesprekken"
 
-#: src/components/chat/AgenticChatPanel.tsx:1930
+#: src/components/chat/AgenticChatPanel.tsx:1952
 msgid "List the conversations in this project."
 msgstr "Toon de gesprekken in dit project."
 
-#: src/components/chat/agenticToolActivity.ts:131
+#: src/components/chat/agenticToolActivity.ts:133
 msgid "Listing conversations"
 msgstr "Gesprekken op een rij zetten"
 
-#: src/components/chat/agenticToolActivity.ts:127
+#: src/components/chat/agenticToolActivity.ts:129
 msgid "Listing documentation pages"
 msgstr "Documentatiepagina's opzoeken"
 
@@ -8668,7 +8673,7 @@ msgstr "De kaart wordt geladen."
 msgid "Loading the new scope. The current map stays until then."
 msgstr "Nieuw bereik laden. De huidige kaart blijft tot die tijd staan."
 
-#: src/components/chat/AgenticChatPanel.tsx:1881
+#: src/components/chat/AgenticChatPanel.tsx:1903
 msgid "Loading this chat..."
 msgstr "Deze chat laden..."
 
@@ -8769,13 +8774,17 @@ msgstr "Uitloggen"
 msgid "Log out and use the invited email"
 msgstr "Uitloggen en het uitgenodigde e-mailadres gebruiken"
 
+#: src/components/chat/agenticToolActivity.ts:176
+msgid "Logged as ticket #{n}"
+msgstr "Geregistreerd als ticket #{n}"
+
 #~ msgid "Logging in here logs the other device out."
 #~ msgstr "Als je hier inlogt, wordt het andere apparaat uitgelogd."
 
 #~ msgid "Logging in here logs the other devices out."
 #~ msgstr "Als je hier inlogt, worden de andere apparaten uitgelogd."
 
-#: src/components/chat/agenticToolActivity.ts:171
+#: src/components/chat/agenticToolActivity.ts:175
 msgid "Logging this with the dembrane team"
 msgstr "Dit doorgeven aan het dembrane-team"
 
@@ -9048,6 +9057,10 @@ msgstr "MCP is een koppeling waarmee een AI-assistent zoals Claude, ChatGPT of L
 msgid "MCP URL"
 msgstr "MCP-URL"
 
+#: src/features/support/staff/StaffTicketRoute.tsx:164
+msgid "MCP: {client}"
+msgstr "MCP: {client}"
+
 #: src/components/map/renderers/LocalMapGraph.tsx:1279
 msgid "Medium distance threshold (default: 10)"
 msgstr "Drempelwaarde gemiddelde afstand (standaard: 10)"
@@ -9111,17 +9124,17 @@ msgstr "Geheugen"
 msgid "Memory removed"
 msgstr "Herinnering verwijderd"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:296
+#: src/features/support/staff/StaffTicketRoute.tsx:302
 #: src/features/support/staff/StaffNewTicketModal.tsx:120
 msgid "Message"
 msgstr "Bericht"
 
-#: src/components/chat/AgenticChatPanel.tsx:2369
+#: src/components/chat/AgenticChatPanel.tsx:2391
 msgid "Message is too long (maximum 32,000 characters). Please attach conversations or shorten your message."
 msgstr "Bericht is te lang (maximaal 32.000 tekens). Voeg gesprekken toe of maak je bericht korter."
 
 #: src/features/support/SupportTicketRoute.tsx:91
-#: src/features/support/staff/StaffTicketRoute.tsx:221
+#: src/features/support/staff/StaffTicketRoute.tsx:227
 msgid "Messages"
 msgstr "Berichten"
 
@@ -10285,7 +10298,7 @@ msgstr "Wordt niet verlengd"
 msgid "Not scheduled"
 msgstr "Niet ingepland"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:381
+#: src/features/support/staff/StaffTicketRoute.tsx:387
 #: src/components/project/PortalSettingsOverview.tsx:53
 #: src/components/billing/BillingManager.tsx:1397
 msgid "Not set"
@@ -11468,11 +11481,11 @@ msgstr "Vastgezette projecten"
 msgid "Pinned templates"
 msgstr "Vastgepinde sjablonen"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:424
+#: src/features/support/staff/StaffTicketRoute.tsx:430
 msgid "Place"
 msgstr "Plaatsen"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:412
+#: src/features/support/staff/StaffTicketRoute.tsx:418
 msgid "Place in workspace"
 msgstr "In werkruimte plaatsen"
 
@@ -11773,7 +11786,7 @@ msgstr "Voorbereid door een analyse, {day}"
 msgid "Preparing"
 msgstr "Voorbereiden..."
 
-#: src/components/chat/agenticToolActivity.ts:117
+#: src/components/chat/agenticToolActivity.ts:119
 msgid "Preparing a navigation shortcut"
 msgstr "Een navigatiesnelkoppeling voorbereiden"
 
@@ -12211,7 +12224,7 @@ msgstr "Citaten ({quoteCount})"
 #~ msgstr "Citaten ({quotes})"
 
 #. placeholder {0}: items.length
-#: src/components/chat/AgenticChatPanel.tsx:620
+#: src/components/chat/AgenticChatPanel.tsx:632
 msgid "Ran {0} steps at once"
 msgstr "{0} stappen tegelijk uitgevoerd"
 
@@ -12300,27 +12313,27 @@ msgid "Read-only steps"
 msgstr "Alleen-lezen stappen"
 
 #. placeholder {0}: context.participantName
-#: src/components/chat/agenticToolActivity.ts:143
+#: src/components/chat/agenticToolActivity.ts:145
 msgid "Reading {0}'s summary"
 msgstr "Samenvatting van {0} lezen"
 
 #. placeholder {0}: context.participantName
-#: src/components/chat/agenticToolActivity.ts:148
+#: src/components/chat/agenticToolActivity.ts:150
 msgid "Reading {0}'s transcript"
 msgstr "Transcript van {0} lezen"
 
 #~ msgid "Reading {reading} of {0} conversations…"
 #~ msgstr "{reading} van {0} gesprekken lezen…"
 
-#: src/components/chat/agenticToolActivity.ts:144
+#: src/components/chat/agenticToolActivity.ts:146
 msgid "Reading a conversation summary"
 msgstr "Een gesprekssamenvatting lezen"
 
-#: src/components/chat/agenticToolActivity.ts:125
+#: src/components/chat/agenticToolActivity.ts:127
 msgid "Reading a skill"
 msgstr "Een skill lezen"
 
-#: src/components/chat/agenticToolActivity.ts:149
+#: src/components/chat/agenticToolActivity.ts:151
 msgid "Reading a transcript"
 msgstr "Een transcript lezen"
 
@@ -12336,11 +12349,11 @@ msgstr "Gesprekken lezen: {done} van {total}"
 msgid "Reading everything again"
 msgstr "Alles opnieuw lezen"
 
-#: src/components/chat/agenticToolActivity.ts:129
+#: src/components/chat/agenticToolActivity.ts:131
 msgid "Reading project context"
 msgstr "Projectcontext lezen"
 
-#: src/components/chat/agenticToolActivity.ts:119
+#: src/components/chat/agenticToolActivity.ts:121
 msgid "Reading project settings"
 msgstr "Projectinstellingen lezen"
 
@@ -12348,7 +12361,7 @@ msgstr "Projectinstellingen lezen"
 msgid "Reading the conversations again"
 msgstr "De gesprekken opnieuw lezen"
 
-#: src/components/chat/agenticToolActivity.ts:123
+#: src/components/chat/agenticToolActivity.ts:125
 msgid "Reading the documentation"
 msgstr "De documentatie lezen"
 
@@ -12449,7 +12462,7 @@ msgstr "Opname starten"
 
 #: src/components/pricing/PricingTextInput.tsx:267
 #: src/components/feedback/ReportIssueModal.tsx:227
-#: src/components/chat/AgenticChatPanel.tsx:2285
+#: src/components/chat/AgenticChatPanel.tsx:2307
 msgid "Record a voice message"
 msgstr "Spraakbericht opnemen"
 
@@ -12525,7 +12538,7 @@ msgstr "Opname gepauzeerd"
 msgid "Recording started"
 msgstr "Opname gestart"
 
-#: src/components/chat/AgenticChatPanel.tsx:887
+#: src/components/chat/AgenticChatPanel.tsx:909
 msgid "Recording stopped at the five minute limit. Turning what you recorded into text."
 msgstr "De opname is gestopt bij de limiet van vijf minuten. Je opname wordt omgezet naar tekst."
 
@@ -12801,7 +12814,7 @@ msgid "project.sidebar.chat.rename"
 msgstr "Naam wijzigen"
 
 #: src/components/chat/ChatAccordion.tsx:139
-#: src/components/chat/AgenticChatPanel.tsx:1831
+#: src/components/chat/AgenticChatPanel.tsx:1853
 msgid "Rename chat"
 msgstr "Chat hernoemen"
 
@@ -12837,11 +12850,11 @@ msgid "Replies to participants"
 msgstr "Antwoorden aan deelnemers"
 
 #: src/features/support/SupportTicketRoute.tsx:131
-#: src/features/support/staff/StaffTicketRoute.tsx:333
+#: src/features/support/staff/StaffTicketRoute.tsx:339
 msgid "Reply"
 msgstr "Beantwoorden"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:326
+#: src/features/support/staff/StaffTicketRoute.tsx:332
 msgid "Reply and resolve"
 msgstr "Beantwoorden en oplossen"
 
@@ -13159,7 +13172,7 @@ msgstr "Resetten naar standaardinstellingen"
 msgid "Resets on {resets}"
 msgstr "Wordt gereset op {resets}"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:370
+#: src/features/support/staff/StaffTicketRoute.tsx:376
 msgid "Resolve"
 msgstr "Oplossen"
 
@@ -13263,7 +13276,7 @@ msgstr "Ingetrokken"
 msgid "retracted for the dembrane team"
 msgstr "ingetrokken voor het dembrane-team"
 
-#: src/components/chat/agenticToolActivity.ts:164
+#: src/components/chat/agenticToolActivity.ts:166
 msgid "Retracting a note for the dembrane team"
 msgstr "Een notitie voor het dembrane-team intrekken"
 
@@ -13336,7 +13349,7 @@ msgstr "Controleer voordat je aanmaakt."
 msgid "Review files before uploading"
 msgstr "Bestanden bekijken voordat u uploadt"
 
-#: src/components/chat/AgenticChatPanel.tsx:1940
+#: src/components/chat/AgenticChatPanel.tsx:1962
 msgid "Review my project settings and suggest improvements."
 msgstr "Bekijk mijn projectinstellingen en stel verbeteringen voor."
 
@@ -13472,7 +13485,7 @@ msgid "Run transcription again for an existing conversation."
 msgstr "Voer de transcriptie opnieuw uit voor een bestaand gesprek."
 
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx:103
-#: src/components/chat/AgenticChatPanel.tsx:445
+#: src/components/chat/AgenticChatPanel.tsx:447
 msgid "Running"
 msgstr "Bezig"
 
@@ -13828,25 +13841,25 @@ msgstr "Zoek werkruimtes"
 msgid "Searched through the most relevant sources"
 msgstr "Doorzocht de meest relevante bronnen"
 
-#: src/components/chat/agenticToolActivity.ts:139
+#: src/components/chat/agenticToolActivity.ts:141
 msgid "Searching conversations"
 msgstr "Gesprekken doorzoeken"
 
 #. placeholder {0}: context.query
-#: src/components/chat/agenticToolActivity.ts:138
+#: src/components/chat/agenticToolActivity.ts:140
 msgid "Searching conversations for \"{0}\""
 msgstr "Gesprekken doorzoeken op \"{0}\""
 
-#: src/components/chat/agenticToolActivity.ts:121
+#: src/components/chat/agenticToolActivity.ts:123
 msgid "Searching the documentation"
 msgstr "De documentatie doorzoeken"
 
-#: src/components/chat/agenticToolActivity.ts:154
+#: src/components/chat/agenticToolActivity.ts:156
 msgid "Searching transcripts"
 msgstr "Transcripten doorzoeken"
 
 #. placeholder {0}: context.query
-#: src/components/chat/agenticToolActivity.ts:153
+#: src/components/chat/agenticToolActivity.ts:155
 msgid "Searching transcripts for \"{0}\""
 msgstr "Transcripten doorzoeken op \"{0}\""
 
@@ -14098,7 +14111,7 @@ msgstr "Self-serve"
 #: src/features/support/SupportTicketRoute.tsx:175
 #: src/features/support/NewTicketModal.tsx:143
 #: src/components/feedback/ResponseFeedbackControls.tsx:219
-#: src/components/chat/AgenticChatPanel.tsx:2324
+#: src/components/chat/AgenticChatPanel.tsx:2346
 msgid "Send"
 msgstr "Verzenden"
 
@@ -14188,7 +14201,7 @@ msgstr "Sessienaam"
 #~ msgid "Session Name"
 #~ msgstr "Sessienaam"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:209
+#: src/features/support/staff/StaffTicketRoute.tsx:215
 msgid "Session replay"
 msgstr "Sessie-opname"
 
@@ -14569,7 +14582,7 @@ msgstr "Toon referenties"
 msgid "Show revision data"
 msgstr "Revisiegegevens tonen"
 
-#: src/components/chat/AgenticChatPanel.tsx:646
+#: src/components/chat/AgenticChatPanel.tsx:661
 msgid "Show steps"
 msgstr "Stappen tonen"
 
@@ -14798,7 +14811,7 @@ msgstr "Er is iets misgegaan bij het genereren van uw laatste rapport."
 msgid "Something went wrong generating your report."
 msgstr "Er is iets misgegaan bij het genereren van uw rapport."
 
-#: src/components/chat/AgenticChatPanel.tsx:219
+#: src/components/chat/AgenticChatPanel.tsx:221
 msgid "Something went wrong on my side. Send your message again and I'll retry."
 msgstr "Er ging iets mis aan mijn kant. Stuur je bericht opnieuw, dan probeer ik het nog een keer."
 
@@ -15141,7 +15154,7 @@ msgstr "Kom je er nog niet uit? Mail <0>support@dembrane.com</0>."
 #: src/routes/project/chat/ProjectChatRoute.tsx:800
 #: src/components/pricing/PricingTextInput.tsx:263
 #: src/components/feedback/ReportIssueModal.tsx:223
-#: src/components/chat/AgenticChatPanel.tsx:2280
+#: src/components/chat/AgenticChatPanel.tsx:2302
 msgid "Stop"
 msgstr "Stop"
 
@@ -15173,7 +15186,7 @@ msgstr "Live stoppen"
 
 #: src/components/pricing/PricingTextInput.tsx:254
 #: src/components/feedback/ReportIssueModal.tsx:215
-#: src/components/chat/AgenticChatPanel.tsx:2271
+#: src/components/chat/AgenticChatPanel.tsx:2293
 msgid "Stop recording and turn it into text"
 msgstr "Opname stoppen en omzetten naar tekst"
 
@@ -15277,27 +15290,27 @@ msgstr "Voorgestelde verificatievraag"
 msgid "Suggested:"
 msgstr "Aanbevelingen:"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:382
+#: src/features/support/staff/StaffTicketRoute.tsx:388
 msgid "Suggested: {suggested}"
 msgstr "Aanbevolen: {suggested}"
 
-#: src/components/chat/agenticToolActivity.ts:113
+#: src/components/chat/agenticToolActivity.ts:115
 msgid "Suggesting a canvas"
 msgstr "Canvas voorstellen"
 
-#: src/components/chat/agenticToolActivity.ts:115
+#: src/components/chat/agenticToolActivity.ts:117
 msgid "Suggesting a project goal"
 msgstr "Projectdoel voorstellen"
 
-#: src/components/chat/agenticToolActivity.ts:111
+#: src/components/chat/agenticToolActivity.ts:113
 msgid "Suggesting a verification prompt"
 msgstr "Verificatievraag voorstellen"
 
-#: src/components/chat/agenticToolActivity.ts:107
+#: src/components/chat/agenticToolActivity.ts:109
 msgid "Suggesting project changes"
 msgstr "Projectwijzigingen voorstellen"
 
-#: src/components/chat/agenticToolActivity.ts:109
+#: src/components/chat/agenticToolActivity.ts:111
 msgid "Suggesting tag changes"
 msgstr "Tagwijzigingen voorstellen"
 
@@ -15561,7 +15574,7 @@ msgstr "Sjabloon"
 
 #: src/routes/project/chat/ProjectChatRoute.tsx:596
 #: src/routes/project/chat/NewChatRoute.tsx:314
-#: src/components/chat/AgenticChatPanel.tsx:1738
+#: src/components/chat/AgenticChatPanel.tsx:1760
 msgid "Template applied"
 msgstr "Template toegepast"
 
@@ -16091,7 +16104,7 @@ msgstr "Het rapport eindigt met een uitnodiging om je stem toe te voegen."
 msgid "The report may start up to 5 minutes after the chosen time."
 msgstr "Het rapport kan tot 5 minuten na de gekozen tijd starten."
 
-#: src/features/support/staff/StaffTicketRoute.tsx:406
+#: src/features/support/staff/StaffTicketRoute.tsx:412
 msgid "The requester is not in any workspace"
 msgstr "De aanvrager zit niet in een werkruimte"
 
@@ -16669,7 +16682,7 @@ msgstr "Dit rapport werd geopend door {0} mensen"
 msgid "This request has expired"
 msgstr "Dit verzoek is verlopen"
 
-#: src/components/chat/AgenticChatPanel.tsx:217
+#: src/components/chat/AgenticChatPanel.tsx:219
 msgid "This request took too long, so I stopped it. Send it again and I'll retry."
 msgstr "Dit verzoek duurde te lang, dus ik heb het gestopt. Stuur het opnieuw, dan probeer ik het nog een keer."
 
@@ -16759,7 +16772,7 @@ msgstr "deze werkruimte"
 msgid "This workspace has reached its recording cap. Upgrade to upload more audio."
 msgstr "Deze werkruimte heeft de opnamelimiet bereikt. Upgrade om meer audio te uploaden."
 
-#: src/components/chat/AgenticChatPanel.tsx:2301
+#: src/components/chat/AgenticChatPanel.tsx:2323
 msgid "This workspace has used its recording hours. Upgrade to keep using voice."
 msgstr "Deze werkruimte heeft zijn opname-uren gebruikt. Upgrade om spraak te blijven gebruiken."
 
@@ -16949,7 +16962,7 @@ msgstr "Te veel inlogpogingen. Wacht even en probeer het dan opnieuw."
 #~ msgid "Too many reports. Wait a few minutes and try again"
 #~ msgstr "Te veel meldingen. Wacht een paar minuten en probeer het opnieuw"
 
-#: src/components/chat/AgenticChatPanel.tsx:2235
+#: src/components/chat/AgenticChatPanel.tsx:2257
 msgid "Too many to list here. The assistant reads through them in batches."
 msgstr "Te veel om hier te tonen. De assistent leest ze in delen door."
 
@@ -16967,8 +16980,8 @@ msgstr "Te veel pogingen. Wacht even en vraag dan een nieuwe code aan."
 msgid "Too much feedback at once. Wait a few minutes and try again"
 msgstr "Te veel feedback tegelijk. Wacht een paar minuten en probeer het opnieuw"
 
-#: src/components/chat/agenticToolActivity.ts:92
 #: src/components/chat/agenticToolActivity.ts:93
+#: src/components/chat/agenticToolActivity.ts:94
 #: src/components/agent-access/OrgAgentAccessPanel.tsx:82
 msgid "Tool"
 msgstr "Tool"
@@ -17088,7 +17101,7 @@ msgstr "Wordt getranscribeerd"
 msgid "Transcribing..."
 msgstr "Transcriptie wordt uitgevoerd..."
 
-#: src/components/chat/AgenticChatPanel.tsx:283
+#: src/components/chat/AgenticChatPanel.tsx:285
 msgid "transcript"
 msgstr "transcript"
 
@@ -17108,7 +17121,7 @@ msgstr "Transcriptie-anonimisering en opnieuw transcriberen gebruiken dezelfde p
 msgid "Transcript copied to clipboard"
 msgstr "Transcript gekopieerd naar klembord"
 
-#: src/components/chat/AgenticChatPanel.tsx:282
+#: src/components/chat/AgenticChatPanel.tsx:284
 msgid "transcript excerpt"
 msgstr "transcriptfragment"
 
@@ -17386,7 +17399,7 @@ msgstr "Kan het gegenereerde resultaat niet laden. Probeer het opnieuw."
 msgid "Unable to process this chunk"
 msgstr "Kan dit fragment niet verwerken"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:362
+#: src/features/support/staff/StaffTicketRoute.tsx:368
 msgid "Unassign"
 msgstr "Toewijzing opheffen"
 
@@ -17410,7 +17423,7 @@ msgstr "Onder je organisatie"
 #: src/routes/project/chat/NewChatRoute.tsx:316
 #: src/components/results/resultEditing.tsx:574
 #: src/components/results/ResultRow.tsx:367
-#: src/components/chat/AgenticChatPanel.tsx:1740
+#: src/components/chat/AgenticChatPanel.tsx:1762
 msgid "Undo"
 msgstr "Ongedaan maken"
 
@@ -17636,15 +17649,15 @@ msgstr "Werkt elke {cadenceMinutes} minuten bij."
 msgid "Updates once at {0}"
 msgstr "Wordt eenmalig bijgewerkt om {0}"
 
-#: src/components/chat/agenticToolActivity.ts:162
+#: src/components/chat/agenticToolActivity.ts:164
 msgid "Updating a note for the dembrane team"
 msgstr "Notitie voor het dembrane-team bijwerken"
 
-#: src/components/chat/agenticToolActivity.ts:166
+#: src/components/chat/agenticToolActivity.ts:168
 msgid "Updating a saved memory"
 msgstr "Opgeslagen geheugen bijwerken"
 
-#: src/components/chat/agenticToolActivity.ts:157
+#: src/components/chat/agenticToolActivity.ts:159
 msgid "Updating project tags"
 msgstr "Projecttags bijwerken"
 
@@ -17863,7 +17876,7 @@ msgstr "Gebruik vastgepinde en opgeslagen vraagtemplates, inclusief de /-sneltoe
 
 #: src/routes/project/chat/ProjectChatRoute.tsx:1038
 #: src/routes/project/chat/ProjectChatRoute.tsx:1048
-#: src/components/chat/AgenticChatPanel.tsx:2389
+#: src/components/chat/AgenticChatPanel.tsx:2411
 msgid "Use Shift + Enter to add a new line"
 msgstr "Gebruik Shift + Enter om een nieuwe regel toe te voegen"
 
@@ -18505,11 +18518,11 @@ msgstr "Wat moeten we weten? Plak hier een screenshot om die toe te voegen"
 msgid "What the name box asks for"
 msgstr "Waar het naamveld om vraagt"
 
-#: src/components/chat/AgenticChatPanel.tsx:1935
+#: src/components/chat/AgenticChatPanel.tsx:1957
 msgid "What themes came up across the conversations in this project?"
 msgstr "Welke thema's kwamen naar voren in de gesprekken in dit project?"
 
-#: src/components/chat/AgenticChatPanel.tsx:1934
+#: src/components/chat/AgenticChatPanel.tsx:1956
 msgid "What themes came up?"
 msgstr "Welke thema's kwamen naar voren?"
 
@@ -18652,7 +18665,7 @@ msgid "Where would you like to go?"
 msgstr "Waar wil je naartoe?"
 
 #: src/routes/project/chat/NewChatRoute.tsx:574
-#: src/components/chat/AgenticChatPanel.tsx:1916
+#: src/components/chat/AgenticChatPanel.tsx:1938
 msgid "Where would you like to start?"
 msgstr "Waar wil je beginnen?"
 
@@ -18774,7 +18787,7 @@ msgid "Work with the new conversational assistant."
 msgstr "Werk met de nieuwe gespreksassistent."
 
 #. placeholder {0}: items.length
-#: src/components/chat/AgenticChatPanel.tsx:621
+#: src/components/chat/AgenticChatPanel.tsx:634
 msgid "Worked through {0} steps"
 msgstr "{0} stappen doorlopen"
 
@@ -18782,7 +18795,7 @@ msgstr "{0} stappen doorlopen"
 msgid "working"
 msgstr "bezig"
 
-#: src/components/chat/AgenticChatPanel.tsx:1793
+#: src/components/chat/AgenticChatPanel.tsx:1815
 msgid "Working on your answer..."
 msgstr "Bezig met je antwoord..."
 
@@ -18909,7 +18922,7 @@ msgstr "Wil je deze tag aan je huidige filters toevoegen?"
 msgid "Write a reply"
 msgstr "Schrijf een antwoord"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:297
+#: src/features/support/staff/StaffTicketRoute.tsx:303
 msgid "Write a reply or an internal note"
 msgstr "Schrijf een antwoord of een interne notitie"
 
@@ -19206,7 +19219,7 @@ msgstr "Je hebt een uitnodiging van een collega nodig"
 msgid "You seem to be offline, please check your internet connection"
 msgstr "Je lijkt offline te zijn, controleer je internetverbinding"
 
-#: src/components/chat/AgenticChatPanel.tsx:215
+#: src/components/chat/AgenticChatPanel.tsx:217
 msgid "You stopped this run."
 msgstr "Je hebt deze run gestopt."
 

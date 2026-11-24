@@ -8,6 +8,7 @@ import postgres from "postgres";
 import {
   myTicket,
   myTickets,
+  openAgentTicket,
   openTicket,
   postMessage,
   raiseTicket,
@@ -368,6 +369,93 @@ run("support, customer side", () => {
     expect(exact.subject).toBe("x".repeat(80));
   });
 
+  const agent = (
+    who: Principal,
+    workspaceId: string | null,
+    over: Partial<Parameters<typeof openAgentTicket>[1]> = {},
+  ) =>
+    openAgentTicket(db, {
+      source: "assistant",
+      requesterUserId: who.directusUserId,
+      workspaceId,
+      title: "How do I export the report?\nI tried the menu.",
+      body: "How do I export the report?\nI tried the menu.",
+      suggestedCategory: "question",
+      context: { project_id: null },
+      now: at(0),
+      ...over,
+    });
+
+  test("the assistant files a request in the host's name on the workspace, which its admins see", async () => {
+    const { orgId, ws, requester, wsAdmin, member } = await team();
+    const context = {
+      project_id: await newProject(ws),
+      chat_id: newId(),
+      message_id: "m-1",
+      page_context: "On the Report page",
+    };
+    const t = await agent(requester, ws, { context });
+    expect(t).toMatchObject({
+      scope: "workspace",
+      orgId,
+      workspaceId: ws,
+      source: "assistant",
+      kind: "request",
+      suggestedCategory: "question",
+      subject: "How do I export the report?",
+      requesterUserId: requester.directusUserId,
+      openedBy: requester.directusUserId,
+      status: "waiting_on_dembrane",
+    });
+    expect(t.messages.map((m) => [m.body, m.fromStaff, m.visibility])).toEqual([
+      ["How do I export the report?\nI tried the menu.", false, "public"],
+    ]);
+    const [row] = await sql`select context, forwarded_at from support_ticket where id = ${t.id}`;
+    expect(row).toEqual({ context, forwarded_at: null });
+    expect(await seen(requester)).toEqual([t.id]);
+    expect(await seen(wsAdmin)).toEqual([t.id]);
+    expect(await seen(member)).toEqual([]);
+    expect(await sql`select id from support_request`).toHaveLength(0);
+  });
+
+  test("an MCP report is unplaced without a workspace, or when the workspace is gone, and waits for the outbox", async () => {
+    const { ws, requester } = await team();
+    const loose = await agent(requester, null, {
+      source: "mcp",
+      title: `Claude report: ${"x".repeat(90)}\nsecond line`,
+      suggestedCategory: "problem",
+    });
+    expect(loose).toMatchObject({
+      scope: "unplaced",
+      orgId: null,
+      workspaceId: null,
+      source: "mcp",
+      kind: "request",
+      suggestedCategory: "problem",
+      subject: `Claude report: ${"x".repeat(62)}...`,
+    });
+    expect(loose.subject.length).toBe(80);
+    await sql`update workspace set deleted_at = now() where id = ${ws}`;
+    const gone = await agent(requester, ws, {
+      source: "mcp",
+      title: "Claude report: hi",
+      now: at(1),
+    });
+    expect(gone).toMatchObject({
+      scope: "unplaced",
+      workspaceId: null,
+      subject: "Claude report: hi",
+    });
+    const pending = (await ticketOutbox(db).unforwarded(1000)).map((r) => r.id);
+    expect(pending).toEqual(expect.arrayContaining([loose.id, gone.id]));
+    expect(await seen(requester)).toEqual([gone.id, loose.id]);
+  });
+
+  test("an assistant ticket from a blank message still has a subject", async () => {
+    const t = await agent(await person(), null, { title: "  \n ", body: "  \n " });
+    expect(t.subject).toBe("Request from the assistant");
+  });
+
   test("myTicket hides a ticket from a member who is not its admin, and every internal note", async () => {
     const { ws, requester, member } = await team();
     const t = await raise(requester, ws);
@@ -448,7 +536,7 @@ run("support, customer side", () => {
     expect(await seen(member)).toEqual([]);
   });
 
-  test("the outbox holds Support page and Give feedback tickets only, oldest first, until each is stamped once", async () => {
+  test("the outbox holds tickets customers raised, never accounts or staff ones, oldest first, until each is stamped once", async () => {
     const { orgId, ws, requester } = await team();
     await sql`update directus_users set email = 'host@example.org' where id = ${requester.directusUserId}`;
     const placed = await raise(requester, ws, { now: at(-2) });
@@ -501,6 +589,7 @@ run("support, customer side", () => {
       {
         id: unplaced.id,
         number: unplaced.number,
+        source: "app",
         subject: "Login",
         body: "No code",
         createdAt: at(-3),
@@ -514,6 +603,7 @@ run("support, customer side", () => {
       {
         id: placed.id,
         number: placed.number,
+        source: "app",
         subject: "Export fails",
         body: "It spins forever",
         createdAt: at(-2),
@@ -527,6 +617,7 @@ run("support, customer side", () => {
       {
         id: feedback.id,
         number: feedback.number,
+        source: "feedback",
         subject: "Dark mode",
         body: "Dark mode",
         createdAt: at(-1),

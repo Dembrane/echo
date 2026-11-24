@@ -283,7 +283,7 @@ msgid "{0, plural, one {Ask about this} other {Ask about these (#)}}"
 msgstr "{0, plural, one {Preguntar sobre esto} other {Preguntar sobre estas (#)}}"
 
 #. placeholder {0}: focusedContextConversations.length
-#: src/components/chat/AgenticChatPanel.tsx:2219
+#: src/components/chat/AgenticChatPanel.tsx:2241
 msgid "{0, plural, one {Focusing on # conversation:} other {Focusing on # conversations:}}"
 msgstr "{0, plural, one {Centrándose en # conversación:} other {Centrándose en # conversaciones:}}"
 
@@ -835,11 +835,11 @@ msgstr "{name} ha usado las horas de grabación gratuitas de este mes. La grabac
 msgid "{name}: {rowDone} of {rowTotal}"
 msgstr "{name}: {rowDone} de {rowTotal}"
 
-#: src/components/chat/AgenticChatPanel.tsx:280
+#: src/components/chat/AgenticChatPanel.tsx:282
 msgid "{name}'s conversation"
 msgstr "Conversación de {name}"
 
-#: src/components/chat/AgenticChatPanel.tsx:279
+#: src/components/chat/AgenticChatPanel.tsx:281
 msgid "{name}'s transcript excerpt"
 msgstr "Extracto de la transcripción de {name}"
 
@@ -1602,7 +1602,7 @@ msgstr "Añade el texto del objetivo antes de aplicar."
 msgid "Add images"
 msgstr "Añadir imágenes"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:315
+#: src/features/support/staff/StaffTicketRoute.tsx:321
 msgid "Add internal note"
 msgstr "Añadir nota interna"
 
@@ -1879,7 +1879,7 @@ msgstr "En contra"
 msgid "Agent"
 msgstr "Agente"
 
-#: src/components/chat/AgenticChatPanel.tsx:416
+#: src/components/chat/AgenticChatPanel.tsx:418
 msgid "Agent run failed"
 msgstr "Error al ejecutar el agente"
 
@@ -2401,7 +2401,7 @@ msgid "Approaching a limit this month"
 msgstr "Acercándose a un límite este mes"
 
 #. placeholder {0}: input.length.toLocaleString()
-#: src/components/chat/AgenticChatPanel.tsx:2374
+#: src/components/chat/AgenticChatPanel.tsx:2396
 msgid "Approaching limit: {0} / 32,000 characters"
 msgstr "Cerca del límite: {0} / 32.000 caracteres"
 
@@ -2532,7 +2532,7 @@ msgstr "Preguntar"
 msgid "Ask | dembrane"
 msgstr "Preguntar | dembrane"
 
-#: src/components/chat/AgenticChatPanel.tsx:1919
+#: src/components/chat/AgenticChatPanel.tsx:1941
 msgid "Ask a question about the conversations in this project, or get help setting it up. Any change is proposed for review first, and nothing is saved until it's approved."
 msgstr "Haz una pregunta sobre las conversaciones de este proyecto o pide ayuda para configurarlo. Cualquier cambio se propone primero para su revisión y no se guarda nada hasta que se apruebe."
 
@@ -2557,7 +2557,7 @@ msgid "Ask about these"
 msgstr "Preguntar sobre estas"
 
 #: src/routes/project/chat/NewChatRoute.tsx:682
-#: src/components/chat/AgenticChatPanel.tsx:2350
+#: src/components/chat/AgenticChatPanel.tsx:2372
 msgid "Ask about your conversations..."
 msgstr "Pregunta sobre tus conversaciones..."
 
@@ -2628,11 +2628,11 @@ msgstr "Pregunta a tu administrador"
 msgid "Assign"
 msgstr "Asignar"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:362
+#: src/features/support/staff/StaffTicketRoute.tsx:368
 msgid "Assign to me"
 msgstr "Asignármelo"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:376
+#: src/features/support/staff/StaffTicketRoute.tsx:382
 msgid "Assigned to {holder}"
 msgstr "Asignado a {holder}"
 
@@ -2658,6 +2658,11 @@ msgstr "Memoria del asistente"
 
 #~ msgid "Assistant turns"
 #~ msgstr "Turnos del asistente"
+
+#. placeholder {0}: ticket.page_context
+#: src/features/support/staff/StaffTicketRoute.tsx:134
+msgid "Assistant's note: {0}"
+msgstr "Nota del asistente: {0}"
 
 #: src/components/auth/PasswordRequirements.tsx:55
 msgid "At least 8 characters"
@@ -3134,7 +3139,7 @@ msgstr "Llamadas no asociadas a ninguna cuenta"
 #~ msgid "Calls with no account or internal payer"
 #~ msgstr "Llamadas sin cuenta o pagador interno"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:158
+#: src/features/support/staff/StaffTicketRoute.tsx:164
 msgid "Came from:"
 msgstr "Vino de:"
 
@@ -3195,8 +3200,8 @@ msgstr "Vino de:"
 #: src/components/common/ImageCropModal.tsx:146
 #: src/components/common/ConfirmModal.tsx:63
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx:675
-#: src/components/chat/AgenticChatPanel.tsx:755
-#: src/components/chat/AgenticChatPanel.tsx:2257
+#: src/components/chat/AgenticChatPanel.tsx:777
+#: src/components/chat/AgenticChatPanel.tsx:2279
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -3234,7 +3239,7 @@ msgstr "Cancelar"
 msgid "Cancel anytime. You keep access until the period ends."
 msgstr "Cancela cuando quieras. Mantendrás el acceso hasta el final del periodo."
 
-#: src/components/chat/AgenticChatPanel.tsx:743
+#: src/components/chat/AgenticChatPanel.tsx:765
 msgid "Cancel current run"
 msgstr "Cancelar ejecución actual"
 
@@ -3328,7 +3333,7 @@ msgstr "Tarjeta"
 msgid "Catch up {0}"
 msgstr "Al día en {0}"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:380
+#: src/features/support/staff/StaffTicketRoute.tsx:386
 #: src/features/support/staff/InboxPanel.tsx:143
 msgid "Category"
 msgstr "Categoría"
@@ -3472,7 +3477,7 @@ msgstr "Cobrado a las cuentas"
 #: src/features/sidebar/hooks/useSearchHits.ts:258
 #: src/features/sidebar/hooks/useSearchHits.ts:259
 #: src/features/sidebar/hooks/useSearchHits.ts:264
-#: src/components/chat/AgenticChatPanel.tsx:1768
+#: src/components/chat/AgenticChatPanel.tsx:1790
 msgid "Chat"
 msgstr "Chat"
 
@@ -3609,7 +3614,7 @@ msgstr "Comprobado {checkedAgo}. La primera actualización aparecerá cuando hay
 msgid "Checked {checkedAgo}. Nothing new since your last conversation. Updated {updatedAgo}."
 msgstr "Comprobado {checkedAgo}. Nada nuevo desde tu última conversación. Actualizado {updatedAgo}."
 
-#: src/components/chat/agenticToolActivity.ts:133
+#: src/components/chat/agenticToolActivity.ts:135
 msgid "Checking live conversations"
 msgstr "Comprobando conversaciones en directo"
 
@@ -4083,7 +4088,7 @@ msgstr "Agentes conectados"
 msgid "participant.modal.s3check.title"
 msgstr "Problema de conexión"
 
-#: src/components/chat/AgenticChatPanel.tsx:1872
+#: src/components/chat/AgenticChatPanel.tsx:1894
 msgid "Connection lost. Reload for the answer."
 msgstr "Conexión perdida. Recarga para ver la respuesta."
 
@@ -5193,7 +5198,7 @@ msgstr "dembrane B.V. {0}, todos los derechos reservados."
 
 #: src/routes/project/chat/ProjectChatRoute.tsx:1041
 #: src/routes/project/chat/ProjectChatRoute.tsx:1051
-#: src/components/chat/AgenticChatPanel.tsx:2393
+#: src/components/chat/AgenticChatPanel.tsx:2415
 msgid "dembrane can make mistakes. Please double-check responses."
 msgstr "dembrane puede cometer errores. Por favor, revisa las respuestas."
 
@@ -5462,7 +5467,7 @@ msgstr "No se actualiza automáticamente. Se actualizó {updatedAgo}."
 #: src/components/conversation/ConversationsMiniList.tsx:108
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx:574
 #: src/components/chat/AgenticPlanCard.tsx:34
-#: src/components/chat/AgenticChatPanel.tsx:435
+#: src/components/chat/AgenticChatPanel.tsx:437
 msgid "Done"
 msgstr "Listo"
 
@@ -5548,7 +5553,7 @@ msgstr "Borrador de acciones siguientes y organizarlas por prioridad"
 #~ msgid "Draft. It improves when the conversation ends."
 #~ msgstr "Borrador. Mejorará cuando termine la conversación."
 
-#: src/components/chat/agenticToolActivity.ts:160
+#: src/components/chat/agenticToolActivity.ts:162
 msgid "Drafting a note you can send to the dembrane team"
 msgstr "Redactando una nota que puedes enviar al equipo de dembrane"
 
@@ -6005,8 +6010,8 @@ msgstr "Datos introducidos"
 #: src/components/dropzone/UploadConversationDropzone.tsx:825
 #: src/components/dropzone/UploadConversationDropzone.tsx:943
 #: src/components/conversation/LiveMonitorSection.tsx:274
-#: src/components/chat/AgenticChatPanel.tsx:440
-#: src/components/chat/AgenticChatPanel.tsx:1870
+#: src/components/chat/AgenticChatPanel.tsx:442
+#: src/components/chat/AgenticChatPanel.tsx:1892
 msgid "Error"
 msgstr "Error"
 
@@ -6453,11 +6458,11 @@ msgstr "Error al retranscribir la conversación. Por favor, inténtalo de nuevo.
 msgid "Failed to stop recording on device change. Please try again."
 msgstr "Error al detener la grabación al cambiar el dispositivo. Por favor, inténtalo de nuevo."
 
-#: src/components/chat/AgenticChatPanel.tsx:1761
+#: src/components/chat/AgenticChatPanel.tsx:1783
 msgid "Failed to stop run"
 msgstr "Error al detener la ejecución"
 
-#: src/components/chat/AgenticChatPanel.tsx:1707
+#: src/components/chat/AgenticChatPanel.tsx:1729
 msgid "Failed to submit agentic message"
 msgstr "Error al enviar el mensaje del agente"
 
@@ -6686,13 +6691,13 @@ msgstr "Prueba fija"
 msgid "Focus"
 msgstr "Enfoque"
 
-#: src/components/chat/AgenticChatPanel.tsx:2261
-#: src/components/chat/AgenticChatPanel.tsx:2262
-#: src/components/chat/AgenticChatPanel.tsx:2403
+#: src/components/chat/AgenticChatPanel.tsx:2283
+#: src/components/chat/AgenticChatPanel.tsx:2284
+#: src/components/chat/AgenticChatPanel.tsx:2425
 msgid "Focus on conversations"
 msgstr "Centrarse en conversaciones"
 
-#: src/components/chat/AgenticChatPanel.tsx:253
+#: src/components/chat/AgenticChatPanel.tsx:255
 msgid "Focusing on:"
 msgstr "Centrándose en:"
 
@@ -6807,7 +6812,7 @@ msgstr "Ajustes de fuerzas"
 msgid "Forecast"
 msgstr "Previsión"
 
-#: src/components/chat/agenticToolActivity.ts:168
+#: src/components/chat/agenticToolActivity.ts:170
 msgid "Forgetting a saved memory"
 msgstr "Olvidando un recuerdo guardado"
 
@@ -7310,7 +7315,7 @@ msgstr "Ocultar proyectos"
 msgid "Hide revision data"
 msgstr "Ocultar datos de revisión"
 
-#: src/components/chat/AgenticChatPanel.tsx:646
+#: src/components/chat/AgenticChatPanel.tsx:661
 msgid "Hide steps"
 msgstr "Ocultar pasos"
 
@@ -7445,11 +7450,11 @@ msgstr "Como prefieras decirlo: una fecha, una época o que aún no lo sabes."
 msgid "https://www.youtube.com/watch?v=XSFAF3uSvMg"
 msgstr "https://www.youtube.com/watch?v=XSFAF3uSvMg"
 
-#: src/components/chat/AgenticChatPanel.tsx:2042
+#: src/components/chat/AgenticChatPanel.tsx:2064
 msgid "I applied the canvas."
 msgstr "He aplicado el lienzo."
 
-#: src/components/chat/AgenticChatPanel.tsx:2058
+#: src/components/chat/AgenticChatPanel.tsx:2080
 msgid "I applied the goal."
 msgstr "He aplicado el objetivo."
 
@@ -7568,7 +7573,7 @@ msgstr "Importado de un análisis anterior"
 msgid "Imported from an earlier analysis, {day}"
 msgstr "Importado de un análisis anterior, {day}"
 
-#: src/components/chat/AgenticChatPanel.tsx:1939
+#: src/components/chat/AgenticChatPanel.tsx:1961
 msgid "Improve my setup"
 msgstr "Mejorar mi configuración"
 
@@ -7709,7 +7714,7 @@ msgstr "Instrucciones para generar el resultado de la verificación"
 msgid "Internal"
 msgstr "Interno"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:238
+#: src/features/support/staff/StaffTicketRoute.tsx:244
 msgid "Internal note"
 msgstr "Nota interna"
 
@@ -8232,7 +8237,7 @@ msgstr "Último audio"
 msgid "Last day on this budget"
 msgstr "Último día con este presupuesto"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:186
+#: src/features/support/staff/StaffTicketRoute.tsx:192
 msgid "Last error: {code} at {time}"
 msgstr "Último error: {code} a las {time}"
 
@@ -8482,19 +8487,19 @@ msgstr "Enlace a una página sobre ella"
 msgid "Link to the privacy policy shown to participants"
 msgstr "Enlace a la política de privacidad que se muestra a los participantes"
 
-#: src/components/chat/AgenticChatPanel.tsx:1929
+#: src/components/chat/AgenticChatPanel.tsx:1951
 msgid "List my conversations"
 msgstr "Listar mis conversaciones"
 
-#: src/components/chat/AgenticChatPanel.tsx:1930
+#: src/components/chat/AgenticChatPanel.tsx:1952
 msgid "List the conversations in this project."
 msgstr "Muestra las conversaciones de este proyecto."
 
-#: src/components/chat/agenticToolActivity.ts:131
+#: src/components/chat/agenticToolActivity.ts:133
 msgid "Listing conversations"
 msgstr "Listando conversaciones"
 
-#: src/components/chat/agenticToolActivity.ts:127
+#: src/components/chat/agenticToolActivity.ts:129
 msgid "Listing documentation pages"
 msgstr "Listando páginas de documentación"
 
@@ -8671,7 +8676,7 @@ msgstr "Cargando el mapa."
 msgid "Loading the new scope. The current map stays until then."
 msgstr "Cargando el nuevo alcance. El mapa actual se mantendrá hasta entonces."
 
-#: src/components/chat/AgenticChatPanel.tsx:1881
+#: src/components/chat/AgenticChatPanel.tsx:1903
 msgid "Loading this chat..."
 msgstr "Cargando este chat..."
 
@@ -8772,13 +8777,17 @@ msgstr "Cerrar sesión"
 msgid "Log out and use the invited email"
 msgstr "Cerrar sesión y usar el correo invitado"
 
+#: src/components/chat/agenticToolActivity.ts:176
+msgid "Logged as ticket #{n}"
+msgstr "Registrado como ticket #{n}"
+
 #~ msgid "Logging in here logs the other device out."
 #~ msgstr "Al iniciar sesión aquí se cierra la sesión en el otro dispositivo."
 
 #~ msgid "Logging in here logs the other devices out."
 #~ msgstr "Iniciar sesión aquí cierra la sesión en los otros dispositivos."
 
-#: src/components/chat/agenticToolActivity.ts:171
+#: src/components/chat/agenticToolActivity.ts:175
 msgid "Logging this with the dembrane team"
 msgstr "Registrando esto con el equipo de dembrane"
 
@@ -9051,6 +9060,10 @@ msgstr "MCP es un puente que permite a un asistente de IA como Claude, ChatGPT o
 msgid "MCP URL"
 msgstr "URL de MCP"
 
+#: src/features/support/staff/StaffTicketRoute.tsx:164
+msgid "MCP: {client}"
+msgstr "MCP: {client}"
+
 #: src/components/map/renderers/LocalMapGraph.tsx:1279
 msgid "Medium distance threshold (default: 10)"
 msgstr "Umbral de distancia media (predeterminado: 10)"
@@ -9114,17 +9127,17 @@ msgstr "Memoria"
 msgid "Memory removed"
 msgstr "Memoria eliminada"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:296
+#: src/features/support/staff/StaffTicketRoute.tsx:302
 #: src/features/support/staff/StaffNewTicketModal.tsx:120
 msgid "Message"
 msgstr "Mensaje"
 
-#: src/components/chat/AgenticChatPanel.tsx:2369
+#: src/components/chat/AgenticChatPanel.tsx:2391
 msgid "Message is too long (maximum 32,000 characters). Please attach conversations or shorten your message."
 msgstr "El mensaje es demasiado largo (máximo 32 000 caracteres). Adjunta conversaciones o acorta tu mensaje."
 
 #: src/features/support/SupportTicketRoute.tsx:91
-#: src/features/support/staff/StaffTicketRoute.tsx:221
+#: src/features/support/staff/StaffTicketRoute.tsx:227
 msgid "Messages"
 msgstr "Mensajes"
 
@@ -10288,7 +10301,7 @@ msgstr "No se renueva"
 msgid "Not scheduled"
 msgstr "No programado"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:381
+#: src/features/support/staff/StaffTicketRoute.tsx:387
 #: src/components/project/PortalSettingsOverview.tsx:53
 #: src/components/billing/BillingManager.tsx:1397
 msgid "Not set"
@@ -11471,11 +11484,11 @@ msgstr "Proyectos fijados"
 msgid "Pinned templates"
 msgstr "Plantillas fijadas"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:424
+#: src/features/support/staff/StaffTicketRoute.tsx:430
 msgid "Place"
 msgstr "Ubicación"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:412
+#: src/features/support/staff/StaffTicketRoute.tsx:418
 msgid "Place in workspace"
 msgstr "Ubicar en espacio de trabajo"
 
@@ -11776,7 +11789,7 @@ msgstr "Preparado mediante un análisis, {day}"
 msgid "Preparing"
 msgstr "Preparando"
 
-#: src/components/chat/agenticToolActivity.ts:117
+#: src/components/chat/agenticToolActivity.ts:119
 msgid "Preparing a navigation shortcut"
 msgstr "Preparando un atajo de navegación"
 
@@ -12214,7 +12227,7 @@ msgstr "Citas ({quoteCount})"
 #~ msgstr "Citas ({quotes})"
 
 #. placeholder {0}: items.length
-#: src/components/chat/AgenticChatPanel.tsx:620
+#: src/components/chat/AgenticChatPanel.tsx:632
 msgid "Ran {0} steps at once"
 msgstr "Ejecutó {0} pasos a la vez"
 
@@ -12303,27 +12316,27 @@ msgid "Read-only steps"
 msgstr "Pasos de solo lectura"
 
 #. placeholder {0}: context.participantName
-#: src/components/chat/agenticToolActivity.ts:143
+#: src/components/chat/agenticToolActivity.ts:145
 msgid "Reading {0}'s summary"
 msgstr "Leyendo el resumen de {0}"
 
 #. placeholder {0}: context.participantName
-#: src/components/chat/agenticToolActivity.ts:148
+#: src/components/chat/agenticToolActivity.ts:150
 msgid "Reading {0}'s transcript"
 msgstr "Leyendo la transcripción de {0}"
 
 #~ msgid "Reading {reading} of {0} conversations…"
 #~ msgstr "Leyendo {reading} de {0} conversaciones…"
 
-#: src/components/chat/agenticToolActivity.ts:144
+#: src/components/chat/agenticToolActivity.ts:146
 msgid "Reading a conversation summary"
 msgstr "Leyendo el resumen de una conversación"
 
-#: src/components/chat/agenticToolActivity.ts:125
+#: src/components/chat/agenticToolActivity.ts:127
 msgid "Reading a skill"
 msgstr "Leyendo una habilidad"
 
-#: src/components/chat/agenticToolActivity.ts:149
+#: src/components/chat/agenticToolActivity.ts:151
 msgid "Reading a transcript"
 msgstr "Leyendo una transcripción"
 
@@ -12339,11 +12352,11 @@ msgstr "Leyendo conversaciones {done} de {total}"
 msgid "Reading everything again"
 msgstr "Leyendo todo de nuevo"
 
-#: src/components/chat/agenticToolActivity.ts:129
+#: src/components/chat/agenticToolActivity.ts:131
 msgid "Reading project context"
 msgstr "Leyendo el contexto del proyecto"
 
-#: src/components/chat/agenticToolActivity.ts:119
+#: src/components/chat/agenticToolActivity.ts:121
 msgid "Reading project settings"
 msgstr "Leyendo los ajustes del proyecto"
 
@@ -12351,7 +12364,7 @@ msgstr "Leyendo los ajustes del proyecto"
 msgid "Reading the conversations again"
 msgstr "Leyendo las conversaciones de nuevo"
 
-#: src/components/chat/agenticToolActivity.ts:123
+#: src/components/chat/agenticToolActivity.ts:125
 msgid "Reading the documentation"
 msgstr "Leyendo la documentación"
 
@@ -12452,7 +12465,7 @@ msgstr "Grabar"
 
 #: src/components/pricing/PricingTextInput.tsx:267
 #: src/components/feedback/ReportIssueModal.tsx:227
-#: src/components/chat/AgenticChatPanel.tsx:2285
+#: src/components/chat/AgenticChatPanel.tsx:2307
 msgid "Record a voice message"
 msgstr "Grabar un mensaje de voz"
 
@@ -12528,7 +12541,7 @@ msgstr "Grabación pausada"
 msgid "Recording started"
 msgstr "Grabación iniciada"
 
-#: src/components/chat/AgenticChatPanel.tsx:887
+#: src/components/chat/AgenticChatPanel.tsx:909
 msgid "Recording stopped at the five minute limit. Turning what you recorded into text."
 msgstr "La grabación se detuvo al llegar al límite de cinco minutos. Pasando lo grabado a texto."
 
@@ -12804,7 +12817,7 @@ msgid "project.sidebar.chat.rename"
 msgstr "Renombrar"
 
 #: src/components/chat/ChatAccordion.tsx:139
-#: src/components/chat/AgenticChatPanel.tsx:1831
+#: src/components/chat/AgenticChatPanel.tsx:1853
 msgid "Rename chat"
 msgstr "Renombrar chat"
 
@@ -12840,11 +12853,11 @@ msgid "Replies to participants"
 msgstr "Respuestas a los participantes"
 
 #: src/features/support/SupportTicketRoute.tsx:131
-#: src/features/support/staff/StaffTicketRoute.tsx:333
+#: src/features/support/staff/StaffTicketRoute.tsx:339
 msgid "Reply"
 msgstr "Responder"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:326
+#: src/features/support/staff/StaffTicketRoute.tsx:332
 msgid "Reply and resolve"
 msgstr "Responder y resolver"
 
@@ -13162,7 +13175,7 @@ msgstr "Restablecer a valores predeterminados"
 msgid "Resets on {resets}"
 msgstr "Se reinicia el {resets}"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:370
+#: src/features/support/staff/StaffTicketRoute.tsx:376
 msgid "Resolve"
 msgstr "Resolver"
 
@@ -13266,7 +13279,7 @@ msgstr "Retirada"
 msgid "retracted for the dembrane team"
 msgstr "retirada para el equipo de dembrane"
 
-#: src/components/chat/agenticToolActivity.ts:164
+#: src/components/chat/agenticToolActivity.ts:166
 msgid "Retracting a note for the dembrane team"
 msgstr "Retirando una nota para el equipo de dembrane"
 
@@ -13339,7 +13352,7 @@ msgstr "Revisa antes de crear."
 msgid "Review files before uploading"
 msgstr "Revisar archivos antes de subir"
 
-#: src/components/chat/AgenticChatPanel.tsx:1940
+#: src/components/chat/AgenticChatPanel.tsx:1962
 msgid "Review my project settings and suggest improvements."
 msgstr "Revisa la configuración de mi proyecto y sugiere mejoras."
 
@@ -13475,7 +13488,7 @@ msgid "Run transcription again for an existing conversation."
 msgstr "Vuelve a transcribir una conversación existente."
 
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx:103
-#: src/components/chat/AgenticChatPanel.tsx:445
+#: src/components/chat/AgenticChatPanel.tsx:447
 msgid "Running"
 msgstr "En ejecución"
 
@@ -13831,25 +13844,25 @@ msgstr "Buscar espacios de trabajo"
 msgid "Searched through the most relevant sources"
 msgstr "Buscó en las fuentes más relevantes"
 
-#: src/components/chat/agenticToolActivity.ts:139
+#: src/components/chat/agenticToolActivity.ts:141
 msgid "Searching conversations"
 msgstr "Buscando conversaciones"
 
 #. placeholder {0}: context.query
-#: src/components/chat/agenticToolActivity.ts:138
+#: src/components/chat/agenticToolActivity.ts:140
 msgid "Searching conversations for \"{0}\""
 msgstr "Buscando \"{0}\" en las conversaciones"
 
-#: src/components/chat/agenticToolActivity.ts:121
+#: src/components/chat/agenticToolActivity.ts:123
 msgid "Searching the documentation"
 msgstr "Buscando en la documentación"
 
-#: src/components/chat/agenticToolActivity.ts:154
+#: src/components/chat/agenticToolActivity.ts:156
 msgid "Searching transcripts"
 msgstr "Buscando en las transcripciones"
 
 #. placeholder {0}: context.query
-#: src/components/chat/agenticToolActivity.ts:153
+#: src/components/chat/agenticToolActivity.ts:155
 msgid "Searching transcripts for \"{0}\""
 msgstr "Buscando \"{0}\" en las transcripciones"
 
@@ -14101,7 +14114,7 @@ msgstr "Autoservicio"
 #: src/features/support/SupportTicketRoute.tsx:175
 #: src/features/support/NewTicketModal.tsx:143
 #: src/components/feedback/ResponseFeedbackControls.tsx:219
-#: src/components/chat/AgenticChatPanel.tsx:2324
+#: src/components/chat/AgenticChatPanel.tsx:2346
 msgid "Send"
 msgstr "Enviar"
 
@@ -14191,7 +14204,7 @@ msgstr "Nombre de la sesión"
 #~ msgid "Session Name"
 #~ msgstr "Nombre de la Sesión"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:209
+#: src/features/support/staff/StaffTicketRoute.tsx:215
 msgid "Session replay"
 msgstr "Reproducción de la sesión"
 
@@ -14572,7 +14585,7 @@ msgstr "Mostrar referencias"
 msgid "Show revision data"
 msgstr "Mostrar datos de revisión"
 
-#: src/components/chat/AgenticChatPanel.tsx:646
+#: src/components/chat/AgenticChatPanel.tsx:661
 msgid "Show steps"
 msgstr "Mostrar pasos"
 
@@ -14801,7 +14814,7 @@ msgstr "Algo salió mal al generar su último informe."
 msgid "Something went wrong generating your report."
 msgstr "Algo salió mal al generar su informe."
 
-#: src/components/chat/AgenticChatPanel.tsx:219
+#: src/components/chat/AgenticChatPanel.tsx:221
 msgid "Something went wrong on my side. Send your message again and I'll retry."
 msgstr "Algo salió mal por mi parte. Envía tu mensaje de nuevo y volveré a intentarlo."
 
@@ -15144,7 +15157,7 @@ msgstr "¿Sigues con problemas? Escribe a <0>support@dembrane.com</0>."
 #: src/routes/project/chat/ProjectChatRoute.tsx:800
 #: src/components/pricing/PricingTextInput.tsx:263
 #: src/components/feedback/ReportIssueModal.tsx:223
-#: src/components/chat/AgenticChatPanel.tsx:2280
+#: src/components/chat/AgenticChatPanel.tsx:2302
 msgid "Stop"
 msgstr "Detener"
 
@@ -15176,7 +15189,7 @@ msgstr "Detener directo"
 
 #: src/components/pricing/PricingTextInput.tsx:254
 #: src/components/feedback/ReportIssueModal.tsx:215
-#: src/components/chat/AgenticChatPanel.tsx:2271
+#: src/components/chat/AgenticChatPanel.tsx:2293
 msgid "Stop recording and turn it into text"
 msgstr "Detener grabación y pasarla a texto"
 
@@ -15280,27 +15293,27 @@ msgstr "Pregunta de verificación sugerida"
 msgid "Suggested:"
 msgstr "Sugerido:"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:382
+#: src/features/support/staff/StaffTicketRoute.tsx:388
 msgid "Suggested: {suggested}"
 msgstr "Sugerido: {suggested}"
 
-#: src/components/chat/agenticToolActivity.ts:113
+#: src/components/chat/agenticToolActivity.ts:115
 msgid "Suggesting a canvas"
 msgstr "Sugiriendo un lienzo"
 
-#: src/components/chat/agenticToolActivity.ts:115
+#: src/components/chat/agenticToolActivity.ts:117
 msgid "Suggesting a project goal"
 msgstr "Sugiriendo un objetivo para el proyecto"
 
-#: src/components/chat/agenticToolActivity.ts:111
+#: src/components/chat/agenticToolActivity.ts:113
 msgid "Suggesting a verification prompt"
 msgstr "Sugiriendo un prompt de verificación"
 
-#: src/components/chat/agenticToolActivity.ts:107
+#: src/components/chat/agenticToolActivity.ts:109
 msgid "Suggesting project changes"
 msgstr "Sugiriendo cambios en el proyecto"
 
-#: src/components/chat/agenticToolActivity.ts:109
+#: src/components/chat/agenticToolActivity.ts:111
 msgid "Suggesting tag changes"
 msgstr "Sugiriendo cambios en las etiquetas"
 
@@ -15564,7 +15577,7 @@ msgstr "Plantilla"
 
 #: src/routes/project/chat/ProjectChatRoute.tsx:596
 #: src/routes/project/chat/NewChatRoute.tsx:314
-#: src/components/chat/AgenticChatPanel.tsx:1738
+#: src/components/chat/AgenticChatPanel.tsx:1760
 msgid "Template applied"
 msgstr "Plantilla aplicada"
 
@@ -16095,7 +16108,7 @@ msgstr "El informe termina con una invitación a añadir tu voz."
 msgid "The report may start up to 5 minutes after the chosen time."
 msgstr "El informe puede comenzar hasta 5 minutos después de la hora elegida."
 
-#: src/features/support/staff/StaffTicketRoute.tsx:406
+#: src/features/support/staff/StaffTicketRoute.tsx:412
 msgid "The requester is not in any workspace"
 msgstr "La persona solicitante no pertenece a ningún espacio de trabajo"
 
@@ -16673,7 +16686,7 @@ msgstr "Este informe fue abierto por {0} personas"
 msgid "This request has expired"
 msgstr "Esta solicitud ha caducado"
 
-#: src/components/chat/AgenticChatPanel.tsx:217
+#: src/components/chat/AgenticChatPanel.tsx:219
 msgid "This request took too long, so I stopped it. Send it again and I'll retry."
 msgstr "Esta solicitud tardó demasiado, así que la detuve. Envíala de nuevo y lo reintentaré."
 
@@ -16763,7 +16776,7 @@ msgstr "este espacio de trabajo"
 msgid "This workspace has reached its recording cap. Upgrade to upload more audio."
 msgstr "Este espacio de trabajo ha alcanzado su límite de grabación. Mejora tu plan para subir más audio."
 
-#: src/components/chat/AgenticChatPanel.tsx:2301
+#: src/components/chat/AgenticChatPanel.tsx:2323
 msgid "This workspace has used its recording hours. Upgrade to keep using voice."
 msgstr "Este espacio de trabajo ha agotado sus horas de grabación. Mejora tu plan para seguir usando la voz."
 
@@ -16953,7 +16966,7 @@ msgstr "Demasiados intentos de inicio de sesión. Espera un momento y vuelve a i
 #~ msgid "Too many reports. Wait a few minutes and try again"
 #~ msgstr "Demasiados avisos. Espere unos minutos e inténtelo de nuevo"
 
-#: src/components/chat/AgenticChatPanel.tsx:2235
+#: src/components/chat/AgenticChatPanel.tsx:2257
 msgid "Too many to list here. The assistant reads through them in batches."
 msgstr "Demasiados para mostrarlos aquí. El asistente los lee por lotes."
 
@@ -16971,8 +16984,8 @@ msgstr "Demasiados intentos. Espera un momento y solicita un nuevo código."
 msgid "Too much feedback at once. Wait a few minutes and try again"
 msgstr "Demasiados comentarios a la vez. Espera unos minutos e inténtalo de nuevo"
 
-#: src/components/chat/agenticToolActivity.ts:92
 #: src/components/chat/agenticToolActivity.ts:93
+#: src/components/chat/agenticToolActivity.ts:94
 #: src/components/agent-access/OrgAgentAccessPanel.tsx:82
 msgid "Tool"
 msgstr "Herramienta"
@@ -17092,7 +17105,7 @@ msgstr "Transcribiendo"
 msgid "Transcribing..."
 msgstr "Transcribiendo..."
 
-#: src/components/chat/AgenticChatPanel.tsx:283
+#: src/components/chat/AgenticChatPanel.tsx:285
 msgid "transcript"
 msgstr "transcripción"
 
@@ -17112,7 +17125,7 @@ msgstr "La anonimización y la retranscripción usan ajustes de privacidad coher
 msgid "Transcript copied to clipboard"
 msgstr "Transcripción copiada al portapapeles"
 
-#: src/components/chat/AgenticChatPanel.tsx:282
+#: src/components/chat/AgenticChatPanel.tsx:284
 msgid "transcript excerpt"
 msgstr "fragmento de transcripción"
 
@@ -17392,7 +17405,7 @@ msgstr "No se pudo cargar el resultado generado. Por favor, inténtalo de nuevo.
 msgid "Unable to process this chunk"
 msgstr "No se puede procesar este fragmento"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:362
+#: src/features/support/staff/StaffTicketRoute.tsx:368
 msgid "Unassign"
 msgstr "Desasignar"
 
@@ -17416,7 +17429,7 @@ msgstr "Bajo tu organización"
 #: src/routes/project/chat/NewChatRoute.tsx:316
 #: src/components/results/resultEditing.tsx:574
 #: src/components/results/ResultRow.tsx:367
-#: src/components/chat/AgenticChatPanel.tsx:1740
+#: src/components/chat/AgenticChatPanel.tsx:1762
 msgid "Undo"
 msgstr "Deshacer"
 
@@ -17642,15 +17655,15 @@ msgstr "Se actualiza cada {cadenceMinutes} minutos."
 msgid "Updates once at {0}"
 msgstr "Se actualiza una vez a las {0}"
 
-#: src/components/chat/agenticToolActivity.ts:162
+#: src/components/chat/agenticToolActivity.ts:164
 msgid "Updating a note for the dembrane team"
 msgstr "Actualizando una nota para el equipo de dembrane"
 
-#: src/components/chat/agenticToolActivity.ts:166
+#: src/components/chat/agenticToolActivity.ts:168
 msgid "Updating a saved memory"
 msgstr "Actualizando un recuerdo guardado"
 
-#: src/components/chat/agenticToolActivity.ts:157
+#: src/components/chat/agenticToolActivity.ts:159
 msgid "Updating project tags"
 msgstr "Actualizando las etiquetas del proyecto"
 
@@ -17869,7 +17882,7 @@ msgstr "Usa plantillas de preguntas fijadas y guardadas, incluido el atajo /, de
 
 #: src/routes/project/chat/ProjectChatRoute.tsx:1038
 #: src/routes/project/chat/ProjectChatRoute.tsx:1048
-#: src/components/chat/AgenticChatPanel.tsx:2389
+#: src/components/chat/AgenticChatPanel.tsx:2411
 msgid "Use Shift + Enter to add a new line"
 msgstr "Usa Shift + Enter para agregar una nueva línea"
 
@@ -18512,11 +18525,11 @@ msgstr "¿Qué deberíamos saber? Pega aquí una captura de pantalla para adjunt
 msgid "What the name box asks for"
 msgstr "Lo que pide el campo del nombre"
 
-#: src/components/chat/AgenticChatPanel.tsx:1935
+#: src/components/chat/AgenticChatPanel.tsx:1957
 msgid "What themes came up across the conversations in this project?"
 msgstr "¿Qué temas surgieron en las conversaciones de este proyecto?"
 
-#: src/components/chat/AgenticChatPanel.tsx:1934
+#: src/components/chat/AgenticChatPanel.tsx:1956
 msgid "What themes came up?"
 msgstr "¿Qué temas surgieron?"
 
@@ -18659,7 +18672,7 @@ msgid "Where would you like to go?"
 msgstr "¿A dónde te gustaría ir?"
 
 #: src/routes/project/chat/NewChatRoute.tsx:574
-#: src/components/chat/AgenticChatPanel.tsx:1916
+#: src/components/chat/AgenticChatPanel.tsx:1938
 msgid "Where would you like to start?"
 msgstr "¿Por dónde te gustaría empezar?"
 
@@ -18781,7 +18794,7 @@ msgid "Work with the new conversational assistant."
 msgstr "Trabaja con el nuevo asistente conversacional."
 
 #. placeholder {0}: items.length
-#: src/components/chat/AgenticChatPanel.tsx:621
+#: src/components/chat/AgenticChatPanel.tsx:634
 msgid "Worked through {0} steps"
 msgstr "Se procesaron {0} pasos"
 
@@ -18789,7 +18802,7 @@ msgstr "Se procesaron {0} pasos"
 msgid "working"
 msgstr "en curso"
 
-#: src/components/chat/AgenticChatPanel.tsx:1793
+#: src/components/chat/AgenticChatPanel.tsx:1815
 msgid "Working on your answer..."
 msgstr "Preparando tu respuesta..."
 
@@ -18916,7 +18929,7 @@ msgstr "¿Te gustaría añadir esta etiqueta a tus filtros actuales?"
 msgid "Write a reply"
 msgstr "Escribe una respuesta"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:297
+#: src/features/support/staff/StaffTicketRoute.tsx:303
 msgid "Write a reply or an internal note"
 msgstr "Escribe una respuesta o una nota interna"
 
@@ -19213,7 +19226,7 @@ msgstr "Necesitas la invitación de un compañero"
 msgid "You seem to be offline, please check your internet connection"
 msgstr "Pareces estar desconectado, por favor verifica tu conexión a internet"
 
-#: src/components/chat/AgenticChatPanel.tsx:215
+#: src/components/chat/AgenticChatPanel.tsx:217
 msgid "You stopped this run."
 msgstr "Has detenido esta ejecución."
 

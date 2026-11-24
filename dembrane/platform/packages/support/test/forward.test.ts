@@ -17,6 +17,7 @@ const logger = createLogger(
 const row = (id: string, extra: Partial<TicketRow> = {}): TicketRow => ({
   id,
   number: 42,
+  source: "app",
   subject: "Export fails",
   body: "It spins forever",
   createdAt: "2026-11-24T10:00:00.000Z",
@@ -112,6 +113,16 @@ test("full payload: subject, sender, opening message, read link and page, as sam
     created_at: "2026-11-24T10:00:00.000Z",
     read_link: "https://dashboard.dembrane.com/en-US/admin/support/t2",
   });
+});
+
+test("each source goes to sam under the name its inbox code is chosen by", () => {
+  const sourceOf = (source: TicketRow["source"]) =>
+    ticketPayload(row("t", { source }), "production", "https://d.test", "pointer").source;
+  expect(sourceOf("app")).toBe("dashboard");
+  expect(sourceOf("feedback")).toBe("dashboard");
+  expect(sourceOf("assistant")).toBe("assistant");
+  expect(sourceOf("mcp")).toBe("agent_mcp");
+  expect(sourceOf("accounts")).toBeUndefined();
 });
 
 test("full payload carries the session replay link in the message, where sam shows it", () => {

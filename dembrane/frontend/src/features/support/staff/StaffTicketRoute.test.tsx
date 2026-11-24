@@ -350,6 +350,45 @@ it("names chats, canvases and presentations by what they are", async () => {
 		expect(await screen.findByRole("link", { name })).toBeTruthy();
 });
 
+it("shows an assistant ticket's chat in Came from and the assistant's note under it", async () => {
+	show(
+		staffTicket({
+			came_from: [
+				{ kind: "project", name: "Census", path: "/w/ws1/projects/p1/home" },
+				{ kind: "chat", name: "Themes", path: "/w/ws1/projects/p1/chats/h1" },
+			],
+			page_context: "Trying to export the report as PDF",
+			source: "assistant",
+		}),
+	);
+	const chat = await screen.findByRole("link", { name: "Chat: Themes" });
+	expect(chat.getAttribute("href")).toBe("/en-US/w/ws1/projects/p1/chats/h1");
+	expect(
+		screen.getByText("Assistant's note: Trying to export the report as PDF"),
+	).toBeTruthy();
+});
+
+it("names the outside agent an MCP report came from, before its places", async () => {
+	show(
+		staffTicket({
+			came_from: [
+				{ kind: "project", name: "Census", path: "/w/ws1/projects/p1/home" },
+			],
+			mcp_client: "Claude",
+			source: "mcp",
+		}),
+	);
+	const line = (await screen.findByText(/^Came from:/)).textContent;
+	expect(line).toBe("Came from: MCP: Claude › Census");
+	expect(screen.queryByRole("link", { name: "MCP: Claude" })).toBeNull();
+	cleanup();
+	show(staffTicket({ mcp_client: "Claude", source: "mcp" }));
+	expect((await screen.findByText(/^Came from:/)).textContent).toBe(
+		"Came from: MCP: Claude",
+	);
+	expect(screen.queryByText(/Assistant's note/)).toBeNull();
+});
+
 it("keeps a place's link inside the dashboard even when its path points elsewhere", async () => {
 	show(
 		staffTicket({

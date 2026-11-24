@@ -10,7 +10,7 @@ import { MemoryRateCounter, RateLimiter } from "@dembrane/ratelimit";
 import { FilesystemStorage } from "@dembrane/storage";
 import { Hono } from "hono";
 import postgres from "postgres";
-import { contract as K, raiseTicket, supportRoutes } from "../src";
+import { contract as K, openAgentTicket, raiseTicket, supportRoutes } from "../src";
 
 setDefaultTimeout(60_000);
 
@@ -486,6 +486,76 @@ run("support routes", () => {
     await sql`update conversation set deleted_at = now() where id = ${conversation}`;
     expect(await trailOf(`${base}/conversations/${conversation}`)).toEqual(head);
     expect(await trailOf("/projects")).toEqual([]);
+  });
+
+  test("staff see an assistant ticket come from its chat, with the assistant's note; an MCP one names its client", async () => {
+    const { orgId, ws, requester } = await team();
+    const [project, chat, conversation] = [newId(), newId(), newId()];
+    await sql`insert into project (id, name, workspace_id, is_conversation_allowed)
+      values (${project}, 'Council survey', ${ws}, true)`;
+    await sql`insert into project_chat (id, project_id, name) values (${chat}, ${project}, 'Themes')`;
+    await sql`insert into conversation (id, project_id, participant_name)
+      values (${conversation}, ${project}, 'Group 3')`;
+    const filed = (source: "assistant" | "mcp", context: Record<string, unknown>) =>
+      openAgentTicket(db, {
+        source,
+        requesterUserId: requester.directusUserId,
+        workspaceId: ws,
+        title: "Export fails",
+        body: "It spins forever",
+        suggestedCategory: null,
+        context,
+        now: new Date(clock).toISOString(),
+      });
+    const staffSees = async (id: string) =>
+      K.StaffTicket.parse((await call(staff, "GET", `${S}/tickets/${id}`)).data);
+    const base = `/w/${ws}/projects/${project}`;
+    const head: K.StaffTicket["came_from"] = [
+      { kind: "org", name: "Acme", path: `/o/${orgId}/overview` },
+      { kind: "workspace", name: "Research", path: `/w/${ws}/home` },
+      { kind: "project", name: "Council survey", path: `${base}/home` },
+    ];
+    const asked = await filed("assistant", {
+      project_id: project,
+      chat_id: chat,
+      message_id: "m-1",
+      page_context: "Trying to export the report as PDF",
+    });
+    expect(await staffSees(asked.id)).toMatchObject({
+      source: "assistant",
+      page_url: null,
+      came_from: [...head, { kind: "chat", name: "Themes", path: `${base}/chats/${chat}` }],
+      page_context: "Trying to export the report as PDF",
+      mcp_client: null,
+    });
+    const reported = await filed("mcp", {
+      client_name: "Claude",
+      client_id: "client-1",
+      grant_id: "grant-1",
+      project_id: project,
+      conversation_id: conversation,
+      page_context: "Only the assistant's note is shown",
+    });
+    expect(await staffSees(reported.id)).toMatchObject({
+      source: "mcp",
+      came_from: [
+        ...head,
+        { kind: "conversation", name: "Group 3", path: `${base}/conversations/${conversation}` },
+      ],
+      page_context: null,
+      mcp_client: "Claude",
+    });
+    const theirProject = newId();
+    await sql`insert into project (id, name, workspace_id, is_conversation_allowed)
+      values (${theirProject}, 'Their project', ${(await team()).ws}, true)`;
+    const elsewhere = await filed("mcp", { client_name: "Claude", project_id: theirProject });
+    expect((await staffSees(elsewhere.id)).came_from).toEqual(head.slice(0, 2));
+    for (const t of [asked, reported]) {
+      const seen = (await call(requester, "GET", `${T}/${t.id}`)).data;
+      expect(seen).toHaveProperty("id", t.id);
+      for (const key of ["page_context", "mcp_client", "came_from"])
+        expect(seen).not.toHaveProperty(key);
+    }
   });
 
   test("the browser details a ticket was raised with are bounded and shown to staff only", async () => {

@@ -84,7 +84,7 @@ Each tool is also a plain REST call under `/api/v2/agent`, with the same bearer 
 | `dembrane_grep_conversation` | Snippets from one conversation's transcript around the query words. At most 50 matches. | `GET /conversations/:id/grep` |
 | `dembrane_read_transcript` | One conversation's transcript as a page of chunks. At most 200 per page. | `GET /conversations/:id/transcript` |
 | `dembrane_get_conversation` | One conversation's metadata: participant, title, summary, tags, status, duration. Never the transcript. | `GET /conversations/:id` |
-| `dembrane_report_issue` | Files a support ticket in the person's name. | `POST /issues` |
+| `dembrane_report_issue` | Opens a support ticket in the person's name and returns its number and link. The person follows it on "Support"; when a project or conversation is named, that workspace's admins can see it too. | `POST /issues` |
 | `dembrane_request_tool` | Asks the dembrane team for a tool that does not exist yet. | `POST /tool-requests` |
 | `dembrane_read_doc` | Reads one page of this documentation by path, with line numbers. Up to 400 lines per call. | `GET /docs/read` |
 | `dembrane_search_docs` | Searches this documentation with a regular expression (at most 50 results), or lists every page when no pattern is given. | `GET /docs/search` |

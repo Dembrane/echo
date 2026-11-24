@@ -61,7 +61,7 @@ import { PostgresRateCounter, RateLimiter } from "@dembrane/ratelimit";
 import { reportsWorker } from "@dembrane/reports";
 import { MILLBROOK_IDS, samplesWorker } from "@dembrane/samples";
 import type { ObjectStorage } from "@dembrane/storage";
-import { ticketForwardRegistration, ticketOutbox } from "@dembrane/support";
+import { openAgentTicket, ticketForwardRegistration, ticketOutbox } from "@dembrane/support";
 import { type JobSink, tenancyWorker } from "@dembrane/tenancy";
 import {
   dispatchWebhook,
@@ -413,6 +413,7 @@ export function registrations(deps: {
       databaseUrl: deps.databaseUrl,
       models: deps.models,
       participantEmail: config.projects.participantEmail,
+      openTicket: (t) => openAgentTicket(db, t),
     }),
   ];
 }

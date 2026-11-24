@@ -10,7 +10,7 @@ import {
   type PricingRow,
   runForwardBookings,
 } from "@dembrane/pricing";
-import { runForwardTickets } from "@dembrane/support";
+import { runForwardTickets, type TicketRow } from "@dembrane/support";
 import {
   deliverSamMessage,
   httpSamInbox,
@@ -164,6 +164,7 @@ describe("outboxes to sam", () => {
     const page = {
       id: "t1",
       number: 7,
+      source: "app" as const,
       subject: "Export fails",
       body: "It spins forever",
       createdAt: "2026-11-24T09:00:00.000Z",
@@ -179,6 +180,7 @@ describe("outboxes to sam", () => {
       ...page,
       id: "t2",
       number: 8,
+      source: "feedback" as const,
       subject: "Let me pin a conversation",
       body: "Let me pin a conversation\nto the top of the list",
       replayUrl: replay,
@@ -206,6 +208,44 @@ describe("outboxes to sam", () => {
     expect(sent[0]).not.toContain("Session replay");
     expect(sent[1]).toEndWith(`\nSession replay: ${replay}`);
     expect(q.of(quarantineSamMessage.name)).toHaveLength(0);
+  });
+
+  test("assistant and MCP tickets reach sam's inbox under the chat and MCP report codes", async () => {
+    const q = new MemorySamQueue();
+    const ticket = (id: string, source: TicketRow["source"]) => ({
+      id,
+      number: 9,
+      source,
+      subject: "Export fails",
+      body: "It spins forever",
+      createdAt: "2026-11-24T09:00:00.000Z",
+      workspaceId: null,
+      orgId: null,
+      requesterUserId: "d1",
+      requesterEmail: null,
+      pageUrl: null,
+      replayUrl: null,
+    });
+    const stamped: string[] = [];
+    await runForwardTickets({
+      outbox: {
+        unforwarded: async () =>
+          [ticket("t3", "assistant"), ticket("t4", "mcp")].filter((t) => !stamped.includes(t.id)),
+        markForwarded: async (id: string) => {
+          stamped.push(id);
+        },
+      },
+      forwarder: samInboxForwarder(q, supportInboxMessage),
+      environment: "echo-next",
+      dashboardUrl: "https://dashboard.echo-next.dembrane.com",
+      content: "pointer",
+      logger,
+    });
+    expect(stamped).toEqual(["t3", "t4"]);
+    expect(q.of<SamEnvelope>(deliverSamMessage.name).map((e) => [e.code, e.id])).toEqual([
+      ["echo_support_chat_escalated_v1", "t3"],
+      ["echo_support_mcp_issue_reported_v1", "t4"],
+    ]);
   });
 
   test("an overage notice rebuilt with a changed peak resends the first envelope", async () => {

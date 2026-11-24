@@ -181,6 +181,9 @@ export const StaffTicket = InboxRow.extend({
   /** That page as named places, empty when unknown. */
   came_from: z.array(z.object({ kind: z.enum(PLACE_KINDS), name: z.string(), path: z.string() })),
   client: ClientContext.nullable(),
+  /** The assistant's note on what the host was doing. */
+  page_context: z.string().nullable(),
+  mcp_client: z.string().nullable(),
   messages: z.array(StaffMessage),
 });
 

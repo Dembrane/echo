@@ -25,8 +25,13 @@ export type TicketKind = (typeof TICKET_KINDS)[number];
 export type TicketScope = (typeof TICKET_SCOPES)[number];
 export type TicketStatus = (typeof TICKET_STATUSES)[number];
 export type TicketSource = (typeof TICKET_SOURCES)[number];
-// Sent to sam by the ticket outbox; any other ticket is stamped forwarded when opened.
-export const FORWARDED_SOURCES: readonly TicketSource[] = ["app", "feedback"];
+// Sources absent here are stamped forwarded on open.
+export const FORWARDED_AS: Readonly<Partial<Record<TicketSource, string>>> = {
+  app: "dashboard",
+  feedback: "dashboard",
+  assistant: "assistant",
+  mcp: "agent_mcp",
+};
 export type TicketCategory = (typeof TICKET_CATEGORIES)[number];
 export const MESSAGE_VISIBILITIES = ["public", "internal_note"] as const;
 export type MessageVisibility = (typeof MESSAGE_VISIBILITIES)[number];
@@ -73,7 +78,13 @@ export type TicketLabels = {
   assigneeName: string | null;
 };
 export type StaffTicket = Ticket &
-  TicketLabels & { pageUrl: string | null; client: ClientContext | null };
+  TicketLabels & {
+    pageUrl: string | null;
+    client: ClientContext | null;
+    contextPath: string | null;
+    pageContext: string | null;
+    mcpClient: string | null;
+  };
 export type InboxRow = Omit<Ticket, "messages"> & TicketLabels;
 export type WorkspaceChoice = { id: string; name: string; orgName: string };
 

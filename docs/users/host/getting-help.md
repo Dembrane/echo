@@ -37,9 +37,10 @@ Two smaller ways to tell the team something:
 
 - Rate a chat answer with "Good response" or "Poor response", and a finding in a presentation
   with "Good finding" or "Not a good finding".
-- In a chat with [the assistant](./chat-and-ask.md) (Beta), ask it to pass a problem on. You
-  see the step "Logging this with the dembrane team". This logs your request. It does not
-  promise a reply, so write an email when you need an answer.
+- In a chat with [the assistant](./chat-and-ask.md) (Beta), ask it to pass a problem or a
+  question on. It becomes a ticket: the step reads "Logged as ticket #" and the number, and
+  opens the ticket on "Support". Your workspace admins can see it too. When dembrane replies,
+  you get an email.
 
 ## What's new and Documentation
 

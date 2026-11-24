@@ -3,7 +3,7 @@ import { ForbiddenError, isUuid, NotFoundError } from "@dembrane/core";
 import type { Logger } from "@dembrane/observability";
 import type { Attach } from "./attachments";
 import type { ClientContext } from "./contract";
-import type { Ticket, TicketCategory, ViewerFacts } from "./model";
+import type { Ticket, TicketCategory, TicketSource, ViewerFacts } from "./model";
 import { openTicket, postMessage, resolveTicket } from "./service";
 import { type Conn, placesById, ticketById, ticketCandidatesFor } from "./storage";
 import { canSee, visibleMessages } from "./visibility";
@@ -18,11 +18,11 @@ const MY_TICKETS_LIMIT = 100;
 
 const SUBJECT_MAX = 80;
 
-type Workspace = WorkspaceAccess["workspace"];
+type Workspace = Pick<WorkspaceAccess["workspace"], "id" | "orgId">;
 
 type Raised = {
   kind: "request" | "feedback";
-  source: "app" | "feedback";
+  source: TicketSource;
   subject: string;
   body: string;
   suggestedCategory: TicketCategory | null;
@@ -31,15 +31,15 @@ type Raised = {
   attach?: Attach | undefined;
 };
 
-const raise = (c: Conn, who: Principal, ws: Workspace | null, r: Raised) =>
+const raise = (c: Conn, requester: string, ws: Workspace | null, r: Raised) =>
   openTicket(c, {
     ...r,
     orgId: ws?.orgId ?? null,
     workspaceId: ws?.id ?? null,
     scope: ws ? "workspace" : "unplaced",
-    openedBy: who.directusUserId,
+    openedBy: requester,
     by: "requester",
-    requesterUserId: who.directusUserId,
+    requesterUserId: requester,
   });
 
 export async function raiseTicket(
@@ -61,7 +61,7 @@ export async function raiseTicket(
   const ws = i.workspaceId
     ? (await access.workspace(who, i.workspaceId, RAISE_ON_WORKSPACE)).workspace
     : null;
-  return raise(c, who, ws, {
+  return raise(c, who.directusUserId, ws, {
     kind: i.kind,
     source: "app",
     subject: i.subject,
@@ -73,9 +73,9 @@ export async function raiseTicket(
   });
 }
 
-function subjectOf(message: string): string {
+function subjectOf(message: string, fallback: string): string {
   const line = [...(message.trim().split("\n")[0]?.trim() ?? "")];
-  if (line.length <= SUBJECT_MAX) return line.join("") || "Feedback from the dashboard";
+  if (line.length <= SUBJECT_MAX) return line.join("") || fallback;
   const cut = line.slice(0, SUBJECT_MAX - 3).join("");
   return `${cut.trimEnd()}...`;
 }
@@ -121,10 +121,10 @@ export async function reportFeedback(
       return UNPLACED;
     },
   );
-  return raise(c, who, ws, {
+  return raise(c, who.directusUserId, ws, {
     kind: i.category === "idea" ? "feedback" : "request",
     source: "feedback",
-    subject: subjectOf(i.message),
+    subject: subjectOf(i.message, "Feedback from the dashboard"),
     body: i.message,
     suggestedCategory: i.category,
     context: {
@@ -134,6 +134,36 @@ export async function reportFeedback(
     },
     now: i.now,
     attach: i.attach,
+  });
+}
+
+/** Caller must have checked the requester's access. */
+export async function openAgentTicket(
+  c: Conn,
+  i: {
+    source: "assistant" | "mcp";
+    requesterUserId: string;
+    workspaceId: string | null;
+    /** First line (max 80 chars) becomes the subject. */
+    title: string;
+    body: string;
+    suggestedCategory: TicketCategory | null;
+    context: Record<string, unknown>;
+    now: string;
+  },
+): Promise<Ticket> {
+  const id = i.workspaceId;
+  const org = id
+    ? (await placesById(c, [{ kind: "workspace", id }])).workspace?.get(id)?.org
+    : null;
+  return raise(c, i.requesterUserId, id && org ? { id, orgId: org.id } : null, {
+    kind: "request",
+    source: i.source,
+    subject: subjectOf(i.title, "Request from the assistant"),
+    body: i.body,
+    suggestedCategory: i.suggestedCategory,
+    context: i.context,
+    now: i.now,
   });
 }
 

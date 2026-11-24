@@ -19,6 +19,7 @@ export const dataDeps = (deps: AgenticRoutesDeps): DataDeps => ({
   logger: deps.logger,
   now: deps.now ?? (() => new Date()),
   participantEmail: deps.participantEmail ?? false,
+  openTicket: deps.openTicket,
 });
 
 const projectPath = { project_id: required(str()) };
