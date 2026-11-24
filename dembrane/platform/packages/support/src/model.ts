@@ -55,6 +55,7 @@ export type Ticket = Clock & {
   assigneeUserId: string | null;
   source: TicketSource;
   category: TicketCategory | null;
+  suggestedCategory: TicketCategory | null;
   createdAt: string;
   updatedAt: string;
   messages: TicketMessage[];

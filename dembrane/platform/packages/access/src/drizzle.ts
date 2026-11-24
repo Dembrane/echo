@@ -1,7 +1,7 @@
 import type { Db } from "@dembrane/db";
 import { schema } from "@dembrane/db";
 import { and, eq, gt, isNull, or } from "drizzle-orm";
-import type { AccessStore, WorkspaceRow } from "./store";
+import { type AccessStore, isStaffSupport, type WorkspaceRow } from "./store";
 
 const {
   workspace,
@@ -12,6 +12,15 @@ const {
   billing_account,
   support_access_request,
 } = schema;
+
+export const liveWorkspaceMembership = (now: Date) =>
+  and(
+    isNull(workspace_membership.deleted_at),
+    or(
+      isNull(workspace_membership.expires_at),
+      gt(workspace_membership.expires_at, now.toISOString()),
+    ),
+  );
 
 export class DrizzleAccessStore implements AccessStore {
   constructor(private readonly db: Db) {}
@@ -53,17 +62,13 @@ export class DrizzleAccessStore implements AccessStore {
         and(
           eq(workspace_membership.workspace_id, workspaceId),
           eq(workspace_membership.user_id, appUserId),
-          isNull(workspace_membership.deleted_at),
-          or(
-            isNull(workspace_membership.expires_at),
-            gt(workspace_membership.expires_at, now.toISOString()),
-          ),
+          liveWorkspaceMembership(now),
         ),
       )
       .limit(1);
     if (!row) return null;
     const { id, ...membership } = row;
-    if (membership.source !== "staff_support") return membership;
+    if (!isStaffSupport(membership)) return membership;
     // An approval resolved in the last 24 hours is what lets a support session act.
     const since = new Date(now.getTime() - 86_400_000).toISOString();
     const approved = await this.db

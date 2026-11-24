@@ -444,6 +444,11 @@ msgid "error.room.remove_forbidden"
 msgstr "Alleen wie diegene heeft uitgenodigd, een beheerder of Facturering kan diegene eruit halen."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:6
+msgid "error.support.only_requester"
+msgstr "Alleen de persoon die dit ticket heeft ingediend, kan aanpassen wie het ziet."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/invite.ts:44
 msgid "error.invite.revoke_forbidden"
 msgstr "Alleen degene die deze uitnodiging heeft verstuurd of een beheerder kan deze intrekken."
@@ -1512,6 +1517,11 @@ msgstr "We konden deze taak niet vinden. Mogelijk is deze ingetrokken."
 #: src/lib/errors/messages/template.ts:10
 msgid "error.template.not_found"
 msgstr "We konden deze template niet vinden. Mogelijk is deze verwijderd."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:10
+msgid "error.support.ticket_not_found"
+msgstr "We konden dit ticket niet vinden. Het is mogelijk privé of verwijderd."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/verify.ts:32

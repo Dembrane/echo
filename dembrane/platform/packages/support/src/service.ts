@@ -3,6 +3,7 @@ import type {
   Clock,
   MessageVisibility,
   Ticket,
+  TicketCategory,
   TicketEvent,
   TicketKind,
   TicketMessage,
@@ -47,6 +48,9 @@ export function openTicket(
     openedBy: string;
     by: "requester" | "staff";
     requesterUserId: string | null;
+    suggestedCategory?: TicketCategory | null;
+    private?: boolean;
+    context?: Record<string, unknown>;
     now: string;
   },
 ): Promise<Ticket> {
@@ -70,6 +74,9 @@ export function openTicket(
       requesterUserId: i.requesterUserId,
       openedBy: i.openedBy,
       source: i.source,
+      suggestedCategory: i.suggestedCategory ?? null,
+      private: i.private ?? false,
+      context: i.context ?? {},
       ...next(null, { type: "opened", by: i.by }, i.now, requesterHasWritten([first])),
       createdAt: i.now,
       updatedAt: i.now,

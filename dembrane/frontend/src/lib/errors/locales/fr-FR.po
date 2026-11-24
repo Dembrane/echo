@@ -444,6 +444,11 @@ msgid "error.room.remove_forbidden"
 msgstr "Seuls la personne qui l’a invité, un administrateur ou la Facturation peuvent le retirer."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:6
+msgid "error.support.only_requester"
+msgstr "Seule la personne qui a créé ce ticket peut modifier sa visibilité."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/invite.ts:44
 msgid "error.invite.revoke_forbidden"
 msgstr "Seule la personne ayant envoyé cette invitation ou un administrateur peut la retirer."
@@ -1512,6 +1517,11 @@ msgstr "Impossible de trouver cette tâche. Elle a peut-être été retirée."
 #: src/lib/errors/messages/template.ts:10
 msgid "error.template.not_found"
 msgstr "Impossible de trouver ce modèle. Il a peut-être été supprimé."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:10
+msgid "error.support.ticket_not_found"
+msgstr "Nous n'avons pas pu trouver ce ticket. Il est peut-être privé ou a été supprimé."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/verify.ts:32

@@ -444,6 +444,11 @@ msgid "error.room.remove_forbidden"
 msgstr "Nur wer die Person eingeladen hat, ein Admin oder die Abrechnung kann sie entfernen."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:6
+msgid "error.support.only_requester"
+msgstr "Nur die Person, die dieses Ticket erstellt hat, kann die Sichtbarkeit ändern."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/invite.ts:44
 msgid "error.invite.revoke_forbidden"
 msgstr "Nur die Person, die diese Einladung gesendet hat, oder ein Administrator kann sie zurückziehen."
@@ -1512,6 +1517,11 @@ msgstr "Wir konnten diese Aufgabe nicht finden. Sie wurde möglicherweise zurüc
 #: src/lib/errors/messages/template.ts:10
 msgid "error.template.not_found"
 msgstr "Wir konnten diese Vorlage nicht finden. Sie wurde möglicherweise gelöscht."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:10
+msgid "error.support.ticket_not_found"
+msgstr "Wir konnten dieses Ticket nicht finden. Es ist möglicherweise privat oder wurde entfernt."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/verify.ts:32

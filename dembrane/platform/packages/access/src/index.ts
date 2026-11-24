@@ -1,5 +1,10 @@
 export { Access } from "./authorize";
-export { DrizzleAccessStore, stickyRemovedIds, workspaceReach } from "./drizzle";
+export {
+  DrizzleAccessStore,
+  liveWorkspaceMembership,
+  stickyRemovedIds,
+  workspaceReach,
+} from "./drizzle";
 export { MemoryAccessStore } from "./memory";
 export {
   ORG_MANAGERS,
@@ -31,4 +36,10 @@ export {
   type StaffSubject,
   staffPoliciesOf,
 } from "./staff";
-export type { AccessStore, MembershipRow, ProjectRow, WorkspaceRow } from "./store";
+export {
+  type AccessStore,
+  isStaffSupport,
+  type MembershipRow,
+  type ProjectRow,
+  type WorkspaceRow,
+} from "./store";

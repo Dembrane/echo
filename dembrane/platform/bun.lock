@@ -778,6 +778,7 @@
     "packages/support": {
       "name": "@dembrane/support",
       "dependencies": {
+        "@dembrane/access": "workspace:*",
         "@dembrane/core": "workspace:*",
         "@dembrane/db": "workspace:*",
         "drizzle-orm": "^0.45.3",

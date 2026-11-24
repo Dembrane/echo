@@ -36,6 +36,7 @@ import { report } from "./report.gen";
 import { request } from "./request.gen";
 import { room } from "./room.gen";
 import { staff } from "./staff.gen";
+import { support } from "./support.gen";
 import { tag } from "./tag.gen";
 import { task } from "./task.gen";
 import { template } from "./template.gen";
@@ -97,6 +98,7 @@ export const ERROR_CATALOG = {
   ...privacy,
   ...question,
   ...room,
+  ...support,
 } as const;
 
 export type ErrorCatalog = typeof ERROR_CATALOG;

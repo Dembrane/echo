@@ -444,6 +444,11 @@ msgid "error.room.remove_forbidden"
 msgstr "Only the person who invited them, an admin or Billing can take them out."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:6
+msgid "error.support.only_requester"
+msgstr "Only the person who raised this ticket can change who sees it."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/invite.ts:44
 msgid "error.invite.revoke_forbidden"
 msgstr "Only the person who sent this invite or an admin can withdraw it."
@@ -1512,6 +1517,11 @@ msgstr "We could not find this task. It may have been withdrawn."
 #: src/lib/errors/messages/template.ts:10
 msgid "error.template.not_found"
 msgstr "We could not find this template. It may have been deleted."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:10
+msgid "error.support.ticket_not_found"
+msgstr "We could not find this ticket. It may be private or removed."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/verify.ts:32

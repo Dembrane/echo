@@ -1,5 +1,5 @@
 import { type Db, schema } from "@dembrane/db";
-import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, ne, or } from "drizzle-orm";
 import {
   type Clock,
   MESSAGE_VISIBILITIES,
@@ -10,6 +10,7 @@ import {
   type Ticket,
   type TicketMessage,
   type TicketScope,
+  type ViewerFacts,
 } from "./model";
 import { normalizeStatus } from "./transitions";
 
@@ -18,7 +19,9 @@ const { support_ticket: ticket, support_ticket_message: message } = schema;
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 export type Conn = Db | Tx;
 
-type NewTicket = Omit<Ticket, "number" | "private" | "assigneeUserId" | "category" | "messages">;
+type NewTicket = Omit<Ticket, "number" | "assigneeUserId" | "category" | "messages"> & {
+  context: Record<string, unknown>;
+};
 
 const iso = (d: Date | null) => d?.toISOString() ?? null;
 const date = (s: string | null) => (s === null ? null : new Date(s));
@@ -41,6 +44,10 @@ export async function insertTicket(c: Conn, t: NewTicket): Promise<void> {
 
 export async function insertMessage(c: Conn, ticketId: string, m: TicketMessage): Promise<void> {
   await c.insert(message).values({ ...m, ticketId, createdAt: new Date(m.createdAt) });
+}
+
+export async function writePrivate(c: Conn, id: string, priv: boolean) {
+  await c.update(ticket).set({ private: priv }).where(eq(ticket.id, id));
 }
 
 export async function writeClock(c: Conn, id: string, k: Clock, now: string): Promise<void> {
@@ -83,6 +90,8 @@ async function withMessages(c: Conn, rows: (typeof ticket.$inferSelect)[]): Prom
     assigneeUserId: r.assigneeUserId,
     source: oneOf(TICKET_SOURCES, r.source),
     category: r.category === null ? null : oneOf(TICKET_CATEGORIES, r.category),
+    suggestedCategory:
+      r.suggestedCategory === null ? null : oneOf(TICKET_CATEGORIES, r.suggestedCategory),
     createdAt: r.createdAt.toISOString(),
     updatedAt: r.updatedAt.toISOString(),
     firstResponseAt: iso(r.firstResponseAt),
@@ -113,6 +122,32 @@ export async function ticketsOfOrg(c: Conn, orgId: string, scope?: TicketScope):
     .select()
     .from(ticket)
     .where(and(eq(ticket.orgId, orgId), scope ? eq(ticket.scope, scope) : undefined))
+    .orderBy(desc(ticket.updatedAt), desc(ticket.id));
+  return withMessages(c, rows);
+}
+
+export async function ticketCandidatesFor(c: Conn, v: ViewerFacts): Promise<Ticket[]> {
+  const rows = await c
+    .select()
+    .from(ticket)
+    .where(
+      and(
+        ne(ticket.kind, "internal"),
+        or(
+          eq(ticket.requesterUserId, v.userId),
+          and(
+            eq(ticket.private, false),
+            or(
+              and(
+                eq(ticket.scope, "workspace"),
+                inArray(ticket.workspaceId, [...v.adminWorkspaceIds]),
+              ),
+              and(eq(ticket.scope, "account"), inArray(ticket.orgId, [...v.accountOrgIds])),
+            ),
+          ),
+        ),
+      ),
+    )
     .orderBy(desc(ticket.updatedAt), desc(ticket.id));
   return withMessages(c, rows);
 }

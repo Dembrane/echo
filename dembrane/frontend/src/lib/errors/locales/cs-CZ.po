@@ -444,6 +444,11 @@ msgid "error.room.remove_forbidden"
 msgstr "Odebrat ho může jen ten, kdo ho pozval, admin nebo Billing."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:6
+msgid "error.support.only_requester"
+msgstr "Viditelnost tohoto požadavku může změnit jen ten, kdo ho vytvořil."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/invite.ts:44
 msgid "error.invite.revoke_forbidden"
 msgstr "Tuto pozvánku může stáhnout pouze ten, kdo ji odeslal, nebo správce."
@@ -1512,6 +1517,11 @@ msgstr "Tento úkol se nám nepodařilo najít. Možná byl stažen."
 #: src/lib/errors/messages/template.ts:10
 msgid "error.template.not_found"
 msgstr "Tuto šablonu se nám nepodařilo najít. Možná byla smazána."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:10
+msgid "error.support.ticket_not_found"
+msgstr "Tento požadavek se nepodařilo najít. Možná je soukromý nebo byl smazán."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/verify.ts:32

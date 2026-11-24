@@ -1,0 +1,339 @@
+import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
+import { Access, DrizzleAccessStore, type Principal } from "@dembrane/access";
+import { ForbiddenError, NotFoundError, newId } from "@dembrane/core";
+import { createDb, migrate } from "@dembrane/db";
+import postgres from "postgres";
+import {
+  myTicket,
+  myTickets,
+  openTicket,
+  postMessage,
+  raiseTicket,
+  requesterReply,
+  requesterResolve,
+  setPrivate,
+  viewerFacts,
+} from "../src";
+
+setDefaultTimeout(60_000);
+
+const admin = process.env.TEST_DATABASE_ADMIN_URL;
+const run = admin ? describe : describe.skip;
+const dbName = `support_customer_${process.pid}`;
+
+const STAFF = newId();
+const at = (h: number) => new Date(Date.UTC(2026, 10, 1, 9 + h)).toISOString();
+
+run("support, customer side", () => {
+  let database: ReturnType<typeof createDb>;
+  let db: ReturnType<typeof createDb>["db"];
+  let sql: postgres.Sql;
+  let access: Access;
+
+  beforeAll(async () => {
+    const a = postgres(admin as string, { max: 1, onnotice: () => {} });
+    await a.unsafe(`drop database if exists ${dbName} with (force)`);
+    await a.unsafe(`create database ${dbName}`);
+    await a.end();
+    const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${dbName}`;
+    await migrate(url, { appEnv: "test" });
+    database = createDb({ url, poolMax: 4 });
+    db = database.db;
+    sql = database.client;
+    access = new Access(new DrizzleAccessStore(db));
+  });
+
+  afterAll(async () => {
+    await database?.close();
+    const a = postgres(admin as string, { max: 1, onnotice: () => {} });
+    await a.unsafe(`drop database if exists ${dbName} with (force)`);
+    await a.end();
+  });
+
+  const person = async (): Promise<Principal> => {
+    const p = { directusUserId: newId(), appUserId: newId() };
+    await sql`insert into directus_users (id) values (${p.directusUserId})`;
+    await sql`insert into app_user (id, directus_user_id) values (${p.appUserId}, ${p.directusUserId})`;
+    return p;
+  };
+  const newOrg = async () => {
+    const id = newId();
+    await sql`insert into org (id, name) values (${id}, 'Org')`;
+    return id;
+  };
+  const join = (orgId: string, who: Principal, role: string) =>
+    sql`insert into org_membership (id, org_id, user_id, role)
+      values (${newId()}, ${orgId}, ${who.appUserId}, ${role})`;
+  const newWorkspace = async (
+    orgId: string,
+    visibility = "open_to_organisation",
+    settings: Record<string, boolean> = {},
+  ) => {
+    const id = newId();
+    const billing = newId();
+    await sql`insert into billing_account (id, org_id, tier) values (${billing}, ${orgId}, 'free')`;
+    await sql`insert into workspace (id, name, org_id, billing_account_id, visibility, settings)
+      values (${id}, 'W', ${orgId}, ${billing}, ${visibility}, ${JSON.stringify(settings)}::json)`;
+    return id;
+  };
+  const add = (
+    workspaceId: string,
+    who: Principal,
+    role: string,
+    row: { source?: string; expires_at?: string; deleted_at?: string } = {},
+  ) =>
+    sql`insert into workspace_membership (id, workspace_id, user_id, role, source, expires_at, deleted_at)
+      values (${newId()}, ${workspaceId}, ${who.appUserId}, ${role}, ${row.source ?? "direct"},
+        ${row.expires_at ?? null}, ${row.deleted_at ?? null})`;
+
+  /** Org O, open workspace W that org members inherit. */
+  const team = async () => {
+    const orgId = await newOrg();
+    const ws = await newWorkspace(orgId, "open_to_organisation", {
+      inherit_organisation_members: true,
+    });
+    const [requester, wsAdmin, member, inherited, owner] = [
+      await person(),
+      await person(),
+      await person(),
+      await person(),
+      await person(),
+    ];
+    for (const p of [requester, wsAdmin, member, inherited]) await join(orgId, p, "member");
+    await join(orgId, owner, "owner");
+    await add(ws, requester, "member");
+    await add(ws, wsAdmin, "admin");
+    await add(ws, member, "member");
+    return { orgId, ws, requester, wsAdmin, member, inherited, owner };
+  };
+
+  const raise = (
+    who: Principal,
+    workspaceId: string | null,
+    over: Partial<Parameters<typeof raiseTicket>[3]> = {},
+  ) =>
+    raiseTicket(db, access, who, {
+      workspaceId,
+      kind: "request",
+      subject: "Export fails",
+      body: "It spins forever",
+      suggestedCategory: "problem",
+      private: false,
+      pageUrl: "https://dash.test/projects",
+      now: at(0),
+      ...over,
+    });
+  const as = (who: Principal) => viewerFacts(db, who);
+  const seen = async (who: Principal) => (await myTickets(db, await as(who))).map((t) => t.id);
+  const staffSays = (ticketId: string, body: string, now: string, note = false) =>
+    postMessage(db, {
+      ticketId,
+      authorUserId: STAFF,
+      fromStaff: true,
+      body,
+      visibility: note ? "internal_note" : "public",
+      now,
+    });
+
+  test("a shared workspace ticket reaches the workspace's admin and the org owner, not its other members", async () => {
+    const { orgId, ws, requester, wsAdmin, member, inherited, owner } = await team();
+    const t = await raise(requester, ws);
+    expect(t).toMatchObject({
+      scope: "workspace",
+      orgId,
+      workspaceId: ws,
+      source: "app",
+      kind: "request",
+      suggestedCategory: "problem",
+      private: false,
+      requesterUserId: requester.directusUserId,
+      status: "waiting_on_dembrane",
+    });
+    expect(await seen(requester)).toEqual([t.id]);
+    expect(await seen(wsAdmin)).toEqual([t.id]);
+    expect(await seen(owner)).toEqual([t.id]);
+    expect(await seen(member)).toEqual([]);
+    expect(await seen(inherited)).toEqual([]);
+  });
+
+  test("a private workspace ticket is the requester's alone", async () => {
+    const { ws, requester, wsAdmin, owner } = await team();
+    const t = await raise(requester, ws, { private: true });
+    expect(t.private).toBe(true);
+    expect(await seen(requester)).toEqual([t.id]);
+    expect(await seen(wsAdmin)).toEqual([]);
+    expect(await seen(owner)).toEqual([]);
+  });
+
+  test("an org admin sees tickets of open workspaces, not of a private one they are not in", async () => {
+    const { orgId, ws, requester } = await team();
+    const closed = await newWorkspace(orgId, "private");
+    const insider = await person();
+    await add(closed, insider, "member");
+    const orgAdmin = await person();
+    await join(orgId, orgAdmin, "admin");
+    const open = await raise(requester, ws);
+    await raise(insider, closed);
+    expect(await seen(orgAdmin)).toEqual([open.id]);
+  });
+
+  test("only live direct admin rows count: a workspace owner does; expired, removed and support rows do not", async () => {
+    const { ws, requester } = await team();
+    const [creator, expired, removed, support] = [
+      await person(),
+      await person(),
+      await person(),
+      await person(),
+    ];
+    await add(ws, creator, "owner");
+    await add(ws, expired, "admin", { expires_at: "2020-01-01T00:00:00Z" });
+    await add(ws, removed, "admin", { deleted_at: "2020-01-01T00:00:00Z" });
+    await add(ws, support, "admin", { source: "staff_support" });
+    const t = await raise(requester, ws);
+    expect(await seen(creator)).toEqual([t.id]);
+    for (const p of [expired, removed, support]) expect(await seen(p)).toEqual([]);
+  });
+
+  test("a live direct row decides over the org role; an expired one does not", async () => {
+    const { orgId, ws, requester } = await team();
+    const [orgAdmin, owner, session, lapsed] = [
+      await person(),
+      await person(),
+      await person(),
+      await person(),
+    ];
+    await join(orgId, orgAdmin, "admin");
+    await join(orgId, owner, "owner");
+    await join(orgId, session, "owner");
+    await join(orgId, lapsed, "admin");
+    await add(ws, orgAdmin, "member");
+    await add(ws, owner, "member");
+    await add(ws, session, "admin", { source: "staff_support" });
+    await add(ws, lapsed, "member", { expires_at: "2020-01-01T00:00:00Z" });
+    const t = await raise(requester, ws);
+    for (const p of [orgAdmin, owner, session]) expect(await seen(p)).toEqual([]);
+    expect(await seen(lapsed)).toEqual([t.id]);
+  });
+
+  test("someone with no memberships raises an unplaced ticket that waits on dembrane", async () => {
+    const loner = await person();
+    const t = await raise(loner, null, { kind: "feedback", suggestedCategory: "idea" });
+    expect(t).toMatchObject({
+      scope: "unplaced",
+      orgId: null,
+      workspaceId: null,
+      kind: "feedback",
+      suggestedCategory: "idea",
+      source: "app",
+      status: "waiting_on_dembrane",
+    });
+    const [row] = await sql`select forwarded_at, context from support_ticket where id = ${t.id}`;
+    expect(row).toEqual({
+      forwarded_at: null,
+      context: { page_url: "https://dash.test/projects" },
+    });
+    expect(await seen(loner)).toEqual([t.id]);
+    const notOnboarded = { directusUserId: newId(), appUserId: null };
+    const early = await raise(notOnboarded, null);
+    expect(await seen(notOnboarded)).toEqual([early.id]);
+  });
+
+  test("raising on a workspace the person cannot use is not found and writes nothing", async () => {
+    const { ws } = await team();
+    const stranger = await person();
+    await expect(raise(stranger, ws)).rejects.toBeInstanceOf(NotFoundError);
+    expect(await sql`select id from support_ticket where workspace_id = ${ws}`).toHaveLength(0);
+  });
+
+  test("myTicket hides someone else's private ticket and every internal note", async () => {
+    const { ws, requester, wsAdmin } = await team();
+    const t = await raise(requester, ws, { private: true });
+    const notFound = { code: "support.ticket_not_found", status: 404 };
+    await expect(myTicket(db, await as(wsAdmin), t.id)).rejects.toMatchObject(notFound);
+    await expect(myTicket(db, await as(requester), "not-a-uuid")).rejects.toMatchObject(notFound);
+    await expect(myTicket(db, await as(requester), newId())).rejects.toMatchObject(notFound);
+    await staffSays(t.id, "Their SSO is off", at(1), true);
+    const mine = await myTicket(db, await as(requester), t.id);
+    expect(mine.messages.map((m) => m.body)).toEqual(["It spins forever"]);
+  });
+
+  test("a reply after dembrane's answer waits on dembrane again; anyone who sees it may resolve it", async () => {
+    const { ws, requester, wsAdmin, member } = await team();
+    const t = await raise(requester, ws);
+    expect((await staffSays(t.id, "Try again", at(1))).status).toBe("waiting_on_customer");
+    await staffSays(t.id, "Their export queue is stuck", at(2), true);
+    const replied = await requesterReply(db, await as(requester), t.id, "Still spinning", at(3));
+    expect(replied).toMatchObject({ status: "waiting_on_dembrane", resolvedAt: null });
+    expect(replied.messages.map((m) => m.body)).toEqual([
+      "It spins forever",
+      "Try again",
+      "Still spinning",
+    ]);
+    await expect(
+      requesterReply(db, await as(member), t.id, "Me too", at(4)),
+    ).rejects.toBeInstanceOf(NotFoundError);
+    const resolved = await requesterResolve(db, await as(wsAdmin), t.id, at(5));
+    expect(resolved).toMatchObject({ status: "resolved", resolvedAt: at(5) });
+    expect(resolved.messages.map((m) => m.body)).not.toContain("Their export queue is stuck");
+  });
+
+  test("only the requester switches a ticket private or shared, and it is not ticket activity", async () => {
+    const { ws, requester, wsAdmin } = await team();
+    const older = await raise(requester, ws);
+    const newer = await raise(requester, ws, { now: at(1) });
+    const byAdmin = setPrivate(db, await as(wsAdmin), older.id, true);
+    await expect(byAdmin).rejects.toBeInstanceOf(ForbiddenError);
+    await expect(byAdmin).rejects.toMatchObject({ code: "support.only_requester" });
+    expect(await seen(wsAdmin)).toEqual([newer.id, older.id]);
+    const hidden = await setPrivate(db, await as(requester), older.id, true);
+    expect(hidden).toMatchObject({ private: true, updatedAt: older.updatedAt });
+    expect(await seen(wsAdmin)).toEqual([newer.id]);
+    await setPrivate(db, await as(requester), older.id, false);
+    expect(await seen(wsAdmin)).toEqual([newer.id, older.id]);
+  });
+
+  test("account tickets reach the org's account roles, newest updated first; internal tickets reach no customer", async () => {
+    const orgId = await newOrg();
+    const [owner, billing, member] = [await person(), await person(), await person()];
+    await join(orgId, owner, "owner");
+    await join(orgId, billing, "billing");
+    await join(orgId, member, "member");
+    const account = { orgId, scope: "account", kind: "request" } as const;
+    const asked = await openTicket(db, {
+      ...account,
+      source: "accounts",
+      subject: "Invoice",
+      body: "Where is it?",
+      openedBy: owner.directusUserId,
+      by: "requester",
+      requesterUserId: owner.directusUserId,
+      now: at(0),
+    });
+    const offered = await openTicket(db, {
+      ...account,
+      source: "staff",
+      subject: "Renewal",
+      body: "Shall we renew?",
+      openedBy: STAFF,
+      by: "staff",
+      requesterUserId: null,
+      now: at(1),
+    });
+    await openTicket(db, {
+      orgId,
+      scope: "internal",
+      kind: "internal",
+      source: "staff",
+      subject: "Renewal risk",
+      body: "They might leave",
+      openedBy: STAFF,
+      by: "staff",
+      requesterUserId: null,
+      now: at(2),
+    });
+    expect(await seen(billing)).toEqual([offered.id, asked.id]);
+    await requesterReply(db, await as(owner), asked.id, "Found it", at(3));
+    expect(await seen(billing)).toEqual([asked.id, offered.id]);
+    expect(await seen(member)).toEqual([]);
+  });
+});
