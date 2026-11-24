@@ -75,7 +75,7 @@ export async function accountPage(d: AccountsDeps, who: Signed, orgId: string) {
     store.documents(d.db, org.id),
     store.signatures(d.db, org.id),
     store.tasks(d.db, org.id),
-    room ? [] : orgTickets(d.db, org.id, asCustomer(who), "account"),
+    room ? [] : orgTickets(d.db, org.id, asCustomer(who, org.id), "account"),
     room ? null : store.billing(d.db, org.id),
     store.lastReminders(d.db, org.id),
   ]);
@@ -111,7 +111,7 @@ export async function accountPage(d: AccountsDeps, who: Signed, orgId: string) {
         ),
       ),
     billing: billingView(billing),
-    tickets: tickets.map((t) => ticketView(t, asCustomer(who))),
+    tickets: tickets.map((t) => ticketView(t, asCustomer(who, org.id))),
     needs_form_reference: pricing?.reference ?? null,
   };
 }
@@ -866,11 +866,11 @@ export async function submitTask(
 
 // ── questions ───────────────────────────────────────────────────────────
 
-const asCustomer = (who: Signed): ViewerFacts => ({
+const asCustomer = (who: Signed, orgId: string): ViewerFacts => ({
   userId: who.directusUserId,
   staff: false,
-  accountRole: true,
-  workspaceAdmin: false,
+  accountOrgIds: new Set([orgId]),
+  adminWorkspaceIds: new Set(),
 });
 
 export async function visibleTicket(
@@ -894,7 +894,7 @@ export async function openTicket(
   const me = await store.identity(d.db, who.directusUserId);
   return ticketView(
     await d.db.transaction((tx) => insertQuestion(d, tx, org, who, me?.email ?? null, input)),
-    asCustomer(who),
+    asCustomer(who, org.id),
   );
 }
 
@@ -954,7 +954,7 @@ export async function customerReply(
   body: string,
 ) {
   const org = await customerOrg(d, who, orgId, "account:support");
-  const ticket = await visibleTicket(d, org.id, ticketId, asCustomer(who));
+  const ticket = await visibleTicket(d, org.id, ticketId, asCustomer(who, org.id));
   return ticketView(
     await d.db.transaction(async (tx) => {
       const replied = await postMessage(tx, {
@@ -972,7 +972,7 @@ export async function customerReply(
       });
       return replied;
     }),
-    asCustomer(who),
+    asCustomer(who, org.id),
   );
 }
 

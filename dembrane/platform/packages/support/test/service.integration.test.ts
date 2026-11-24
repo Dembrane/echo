@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "
 import { newId } from "@dembrane/core";
 import { createDb, migrate } from "@dembrane/db";
 import postgres from "postgres";
-import type { TicketScope, ViewerFacts } from "../src/model";
+import { STAFF_VIEWER, type TicketScope, type ViewerFacts } from "../src/model";
 import {
   getTicketUnchecked,
   openTicket,
@@ -21,16 +21,17 @@ const CUSTOMER = newId();
 const COLLEAGUE = newId();
 const STAFF = newId();
 const at = (h: number) => new Date(Date.UTC(2026, 10, 1, 9 + h)).toISOString();
-const viewer = (userId: string, facts: Partial<ViewerFacts> = {}): ViewerFacts => ({
-  userId,
-  staff: false,
-  accountRole: false,
-  workspaceAdmin: false,
-  ...facts,
-});
-const customer = viewer(CUSTOMER, { accountRole: true });
-const colleague = viewer(COLLEAGUE, { accountRole: true });
-const staff = viewer(STAFF, { staff: true });
+const accountRole =
+  (userId: string) =>
+  (orgId: string): ViewerFacts => ({
+    userId,
+    staff: false,
+    accountOrgIds: new Set([orgId]),
+    adminWorkspaceIds: new Set(),
+  });
+const customer = accountRole(CUSTOMER);
+const colleague = accountRole(COLLEAGUE);
+const staff = STAFF_VIEWER(STAFF);
 
 run("support service", () => {
   let database: ReturnType<typeof createDb>;
@@ -221,8 +222,8 @@ run("support service", () => {
     });
     const subjects = async (v: ViewerFacts, scope?: TicketScope) =>
       (await orgTickets(db, orgId, v, scope)).map((t) => t.subject);
-    expect(await subjects(colleague)).toEqual(["Shared"]);
-    expect(await subjects(customer)).toEqual(["Private", "Shared"]);
+    expect(await subjects(colleague(orgId))).toEqual(["Shared"]);
+    expect(await subjects(customer(orgId))).toEqual(["Private", "Shared"]);
     expect(await subjects(staff)).toEqual(["Internal", "Private", "Shared"]);
     expect(await subjects(staff, "account")).toEqual(["Private", "Shared"]);
   });
@@ -245,8 +246,8 @@ run("support service", () => {
     });
     const bodies = async (v: ViewerFacts) =>
       (await orgTickets(db, orgId, v)).flatMap((t) => t.messages.map((m) => m.body));
-    expect(await bodies(customer)).toEqual(["Login?"]);
-    expect(await bodies(colleague)).toEqual(["Login?"]);
+    expect(await bodies(customer(orgId))).toEqual(["Login?"]);
+    expect(await bodies(colleague(orgId))).toEqual(["Login?"]);
     expect(await bodies(staff)).toEqual(["Login?", "Their SSO is misconfigured"]);
   });
 

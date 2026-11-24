@@ -13,6 +13,7 @@ import {
   orgTickets,
   postMessage,
   resolveTicket,
+  STAFF_VIEWER,
   type ViewerFacts,
 } from "@dembrane/support";
 import { and, eq, gt, isNull } from "drizzle-orm";
@@ -129,7 +130,7 @@ export async function accountCard(d: AccountsDeps, who: Signed, orgId: string) {
     store.documents(d.db, org.id),
     store.signatures(d.db, org.id),
     store.tasks(d.db, org.id),
-    orgTickets(d.db, org.id, asStaff(who), "account"),
+    orgTickets(d.db, org.id, STAFF_VIEWER(who.directusUserId), "account"),
     store.billing(d.db, org.id),
     store.members(d.db, org.id),
     store.usage(d.db, org.id),
@@ -1532,14 +1533,11 @@ export async function reviewTask(
 
 // ── questions ───────────────────────────────────────────────────────────
 
-const asStaff = (who: Signed): ViewerFacts => ({
-  userId: who.directusUserId,
-  staff: true,
-  accountRole: false,
-  workspaceAdmin: false,
-});
 // The card's contract has no visibility field yet, so it shows only what the customer sees.
-const asCard = (who: Signed): ViewerFacts => ({ ...asStaff(who), staff: false });
+const asCard = (who: Signed): ViewerFacts => ({
+  ...STAFF_VIEWER(who.directusUserId),
+  staff: false,
+});
 
 export async function staffOpenTicket(
   d: AccountsDeps,
@@ -1582,7 +1580,7 @@ export async function staffReply(
   input: { body: string; close: boolean },
 ) {
   const org = await staffOrg(d, orgId);
-  const ticket = await visibleTicket(d, org.id, ticketId, asStaff(who));
+  const ticket = await visibleTicket(d, org.id, ticketId, STAFF_VIEWER(who.directusUserId));
   return ticketView(
     await d.db.transaction(async (tx) => {
       const replied = await postMessage(tx, {
@@ -1607,7 +1605,7 @@ export async function staffReply(
 
 export async function closeTicket(d: AccountsDeps, who: Signed, orgId: string, ticketId: string) {
   const org = await staffOrg(d, orgId);
-  const ticket = await visibleTicket(d, org.id, ticketId, asStaff(who));
+  const ticket = await visibleTicket(d, org.id, ticketId, STAFF_VIEWER(who.directusUserId));
   return ticketView(
     await d.db.transaction(async (tx) => {
       const resolved = await resolveTicket(tx, { ticketId: ticket.id, now: d.now().toISOString() });

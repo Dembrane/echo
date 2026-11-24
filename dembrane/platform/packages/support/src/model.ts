@@ -70,7 +70,13 @@ export type TicketEvent =
 export type ViewerFacts = {
   userId: string;
   staff: boolean;
-  accountRole: boolean;
-  workspaceAdmin: boolean;
+  accountOrgIds: ReadonlySet<string>;
+  adminWorkspaceIds: ReadonlySet<string>;
 };
+export const STAFF_VIEWER = (userId: string): ViewerFacts => ({
+  userId,
+  staff: true,
+  accountOrgIds: new Set(),
+  adminWorkspaceIds: new Set(),
+});
 export type TicketContent = "full" | "pointer";
