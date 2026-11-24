@@ -12,6 +12,12 @@ export function normalizeStatus(stored: string): TicketStatus {
   return known;
 }
 
+/** Every stored value that reads as `s`, legacy ones included. */
+export const storedAs = (s: TicketStatus): string[] => [
+  s,
+  ...[...LEGACY].filter(([, to]) => to === s).map(([from]) => from),
+];
+
 type Ctx = { now: string; requesterHasWritten: boolean };
 type Events = { [E in TicketEvent as E["type"]]: E };
 type Handlers = { [K in keyof Events]: (c: Clock, x: Ctx, ev: Events[K]) => Clock };

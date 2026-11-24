@@ -1,8 +1,24 @@
 import { type Db, schema } from "@dembrane/db";
-import { and, asc, desc, eq, inArray, ne, or } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  ilike,
+  inArray,
+  isNull,
+  ne,
+  notInArray,
+  or,
+  type SQL,
+  sql,
+} from "drizzle-orm";
 import {
   type Clock,
+  type InboxRow,
   MESSAGE_VISIBILITIES,
+  type Queue,
+  type StaffTicket,
   TICKET_CATEGORIES,
   TICKET_KINDS,
   TICKET_SCOPES,
@@ -12,9 +28,15 @@ import {
   type TicketScope,
   type ViewerFacts,
 } from "./model";
-import { normalizeStatus } from "./transitions";
+import { normalizeStatus, storedAs } from "./transitions";
 
-const { support_ticket: ticket, support_ticket_message: message } = schema;
+const {
+  support_ticket: ticket,
+  support_ticket_message: message,
+  org,
+  workspace,
+  directus_users,
+} = schema;
 
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 export type Conn = Db | Tx;
@@ -46,8 +68,26 @@ export async function insertMessage(c: Conn, ticketId: string, m: TicketMessage)
   await c.insert(message).values({ ...m, ticketId, createdAt: new Date(m.createdAt) });
 }
 
-export async function writePrivate(c: Conn, id: string, priv: boolean) {
-  await c.update(ticket).set({ private: priv }).where(eq(ticket.id, id));
+type QuietFields = Partial<
+  Pick<Ticket, "private" | "assigneeUserId" | "category" | "scope" | "orgId" | "workspaceId">
+>;
+
+export async function writeQuietFields(c: Conn, id: string, f: QuietFields): Promise<void> {
+  await c.update(ticket).set(f).where(eq(ticket.id, id));
+}
+
+/** False when the ticket is no longer unplaced. */
+export async function writePlacement(
+  c: Conn,
+  id: string,
+  ws: { id: string; orgId: string },
+): Promise<boolean> {
+  const placed = await c
+    .update(ticket)
+    .set({ scope: "workspace", workspaceId: ws.id, orgId: ws.orgId })
+    .where(and(eq(ticket.id, id), eq(ticket.scope, "unplaced")))
+    .returning({ id: ticket.id });
+  return placed.length > 0;
 }
 
 export async function writeClock(c: Conn, id: string, k: Clock, now: string): Promise<void> {
@@ -62,7 +102,32 @@ export async function writeClock(c: Conn, id: string, k: Clock, now: string): Pr
     .where(eq(ticket.id, id));
 }
 
-async function withMessages(c: Conn, rows: (typeof ticket.$inferSelect)[]): Promise<Ticket[]> {
+type Row = typeof ticket.$inferSelect;
+
+const head = (r: Row): Omit<Ticket, "messages"> => ({
+  id: r.id,
+  number: r.number,
+  kind: oneOf(TICKET_KINDS, r.kind),
+  scope: oneOf(TICKET_SCOPES, r.scope),
+  private: r.private,
+  status: normalizeStatus(r.status),
+  orgId: r.orgId,
+  workspaceId: r.workspaceId,
+  subject: r.subject,
+  requesterUserId: r.requesterUserId,
+  openedBy: r.openedBy,
+  assigneeUserId: r.assigneeUserId,
+  source: oneOf(TICKET_SOURCES, r.source),
+  category: r.category === null ? null : oneOf(TICKET_CATEGORIES, r.category),
+  suggestedCategory:
+    r.suggestedCategory === null ? null : oneOf(TICKET_CATEGORIES, r.suggestedCategory),
+  createdAt: r.createdAt.toISOString(),
+  updatedAt: r.updatedAt.toISOString(),
+  firstResponseAt: iso(r.firstResponseAt),
+  resolvedAt: iso(r.resolvedAt),
+});
+
+async function withMessages(c: Conn, rows: Row[]): Promise<Ticket[]> {
   if (!rows.length) return [];
   const ms = await c
     .select()
@@ -76,26 +141,7 @@ async function withMessages(c: Conn, rows: (typeof ticket.$inferSelect)[]): Prom
     .orderBy(asc(message.createdAt), asc(message.id));
   const byTicket = Map.groupBy(ms, (m) => m.ticketId);
   return rows.map((r) => ({
-    id: r.id,
-    number: r.number,
-    kind: oneOf(TICKET_KINDS, r.kind),
-    scope: oneOf(TICKET_SCOPES, r.scope),
-    private: r.private,
-    status: normalizeStatus(r.status),
-    orgId: r.orgId,
-    workspaceId: r.workspaceId,
-    subject: r.subject,
-    requesterUserId: r.requesterUserId,
-    openedBy: r.openedBy,
-    assigneeUserId: r.assigneeUserId,
-    source: oneOf(TICKET_SOURCES, r.source),
-    category: r.category === null ? null : oneOf(TICKET_CATEGORIES, r.category),
-    suggestedCategory:
-      r.suggestedCategory === null ? null : oneOf(TICKET_CATEGORIES, r.suggestedCategory),
-    createdAt: r.createdAt.toISOString(),
-    updatedAt: r.updatedAt.toISOString(),
-    firstResponseAt: iso(r.firstResponseAt),
-    resolvedAt: iso(r.resolvedAt),
+    ...head(r),
     messages: (byTicket.get(r.id) ?? []).map((m) => ({
       id: m.id,
       body: m.body,
@@ -150,4 +196,84 @@ export async function ticketCandidatesFor(c: Conn, v: ViewerFacts): Promise<Tick
     )
     .orderBy(desc(ticket.updatedAt), desc(ticket.id));
   return withMessages(c, rows);
+}
+
+const labelled = (c: Conn) =>
+  c
+    .select({
+      row: ticket,
+      orgName: org.name,
+      workspaceName: workspace.name,
+      requesterEmail: directus_users.email,
+    })
+    .from(ticket)
+    .leftJoin(org, eq(org.id, ticket.orgId))
+    .leftJoin(workspace, eq(workspace.id, ticket.workspaceId))
+    .leftJoin(directus_users, eq(directus_users.id, ticket.requesterUserId));
+
+export async function staffTicketById(c: Conn, id: string): Promise<StaffTicket | null> {
+  const [hit] = await labelled(c).where(eq(ticket.id, id));
+  if (!hit) return null;
+  const { row, ...labels } = hit;
+  const [t] = await withMessages(c, [row]);
+  return t ? { ...t, ...labels } : null;
+}
+
+export type InboxSearch =
+  | { number: number; text: string | null }
+  | { number: null; text: string }
+  | null;
+
+const unresolved = notInArray(ticket.status, storedAs("resolved"));
+const QUEUES: Record<Queue, (me: string) => SQL | undefined> = {
+  unassigned: () => and(unresolved, isNull(ticket.assigneeUserId)),
+  mine: (me) => and(unresolved, eq(ticket.assigneeUserId, me)),
+  waiting_on_dembrane: () => inArray(ticket.status, storedAs("waiting_on_dembrane")),
+  all: () => unresolved,
+  resolved: () => inArray(ticket.status, storedAs("resolved")),
+};
+
+const escapeLike = (s: string) => s.replace(/[\\%_]/g, (m) => `\\${m}`);
+
+function matching(s: InboxSearch): SQL | undefined {
+  if (!s) return undefined;
+  const like = s.text === null ? null : `%${escapeLike(s.text)}%`;
+  return or(
+    s.number === null ? undefined : eq(ticket.number, s.number),
+    ...(like === null
+      ? []
+      : [ilike(ticket.subject, like), ilike(org.name, like), ilike(directus_users.email, like)]),
+  );
+}
+
+export async function inboxRows(
+  c: Conn,
+  q: { queue: Queue; staffUserId: string; search: InboxSearch; limit: number },
+): Promise<InboxRow[]> {
+  const rows = await labelled(c)
+    .where(and(QUEUES[q.queue](q.staffUserId), matching(q.search)))
+    .orderBy(desc(ticket.updatedAt), desc(ticket.id))
+    .limit(q.limit);
+  return rows.map(({ row, ...labels }) => ({ ...head(row), ...labels }));
+}
+
+export async function liveWorkspace(
+  c: Conn,
+  id: string,
+): Promise<{ id: string; orgId: string } | null> {
+  const [w] = await c
+    .select({ id: workspace.id, orgId: workspace.org_id })
+    .from(workspace)
+    .where(and(eq(workspace.id, id), isNull(workspace.deleted_at)));
+  return w ?? null;
+}
+
+export async function userIdByEmail(c: Conn, email: string): Promise<string | null> {
+  const [u] = await c
+    .select({ id: directus_users.id })
+    .from(directus_users)
+    .where(sql`lower(${directus_users.email}) = ${email.trim().toLowerCase()}`)
+    .orderBy(asc(directus_users.id))
+    .limit(1);
+  return u?.id ?? null;
 }

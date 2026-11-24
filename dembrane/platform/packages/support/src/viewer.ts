@@ -8,18 +8,15 @@ import {
   workspaceReach,
 } from "@dembrane/access";
 import { schema } from "@dembrane/db";
-import { and, eq, inArray, isNull } from "drizzle-orm";
-import type { ViewerFacts } from "./model";
+import { and, asc, eq, inArray, isNull } from "drizzle-orm";
+import type { ViewerFacts, WorkspaceChoice } from "./model";
 import type { Conn } from "./storage";
 
-const { org_membership, workspace, workspace_membership: wm } = schema;
+const { app_user, org, org_membership, workspace, workspace_membership: wm } = schema;
 
 const ADMIN_ROLES: readonly (string | null)[] = ["admin", "owner"];
 
-export async function viewerFacts(c: Conn, who: Principal, now = new Date()): Promise<ViewerFacts> {
-  const me = who.appUserId;
-  const facts = { userId: who.directusUserId, staff: false };
-  if (!me) return { ...facts, accountOrgIds: new Set(), adminWorkspaceIds: new Set() };
+async function workspaceRoles(c: Conn, me: string, now: Date) {
   const orgs = await c
     .select({ orgId: org_membership.org_id, role: org_membership.role })
     .from(org_membership)
@@ -40,19 +37,55 @@ export async function viewerFacts(c: Conn, who: Principal, now = new Date()): Pr
     })
     .from(workspace)
     .where(and(inArray(workspace.org_id, [...roleIn.keys()]), isNull(workspace.deleted_at)));
-  const admin = [
-    ...direct.filter((d) => !isStaffSupport(d) && ADMIN_ROLES.includes(normaliseRole(d.role))),
-    ...ofOrgs.filter(
-      (w) =>
-        !directIn.has(w.id) &&
-        deriveWorkspaceRole(workspaceReach(w), roleIn.get(w.orgId) ?? null, me) === "admin",
-    ),
+  const roles = [
+    ...direct
+      .filter((d) => !isStaffSupport(d))
+      .map((d) => ({ id: d.id, role: normaliseRole(d.role) })),
+    ...ofOrgs
+      .filter((w) => !directIn.has(w.id))
+      .map((w) => ({
+        id: w.id,
+        role: deriveWorkspaceRole(workspaceReach(w), roleIn.get(w.orgId) ?? null, me),
+      })),
   ];
+  return { orgs, roles };
+}
+
+export async function viewerFacts(c: Conn, who: Principal, now = new Date()): Promise<ViewerFacts> {
+  const me = who.appUserId;
+  const facts = { userId: who.directusUserId, staff: false };
+  if (!me) return { ...facts, accountOrgIds: new Set(), adminWorkspaceIds: new Set() };
+  const { orgs, roles } = await workspaceRoles(c, me, now);
   return {
     ...facts,
     accountOrgIds: new Set(
       orgs.filter((o) => orgRoleHas(o.role, "account:support")).map((o) => o.orgId),
     ),
-    adminWorkspaceIds: new Set(admin.map((w) => w.id)),
+    adminWorkspaceIds: new Set(roles.filter((w) => ADMIN_ROLES.includes(w.role)).map((w) => w.id)),
   };
+}
+
+export async function workspacesOf(
+  c: Conn,
+  directusUserId: string,
+  now = new Date(),
+): Promise<WorkspaceChoice[]> {
+  const [user] = await c
+    .select({ id: app_user.id })
+    .from(app_user)
+    .where(eq(app_user.directus_user_id, directusUserId))
+    .limit(1);
+  if (!user) return [];
+  const { roles } = await workspaceRoles(c, user.id, now);
+  return c
+    .select({ id: workspace.id, name: workspace.name, orgName: org.name })
+    .from(workspace)
+    .innerJoin(org, eq(org.id, workspace.org_id))
+    .where(
+      inArray(
+        workspace.id,
+        roles.filter((w) => w.role !== null).map((w) => w.id),
+      ),
+    )
+    .orderBy(asc(org.name), asc(workspace.name), asc(workspace.id));
 }

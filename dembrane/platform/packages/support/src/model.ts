@@ -61,6 +61,24 @@ export type Ticket = Clock & {
   messages: TicketMessage[];
 };
 
+export type TicketLabels = {
+  orgName: string | null;
+  workspaceName: string | null;
+  requesterEmail: string | null;
+};
+export type StaffTicket = Ticket & TicketLabels;
+export type InboxRow = Omit<Ticket, "messages"> & TicketLabels;
+export type WorkspaceChoice = { id: string; name: string; orgName: string };
+
+export const INBOX_QUEUES = [
+  "unassigned",
+  "mine",
+  "waiting_on_dembrane",
+  "all",
+  "resolved",
+] as const;
+export type Queue = (typeof INBOX_QUEUES)[number];
+
 export type TicketEvent =
   | { type: "opened"; by: "requester" | "staff" }
   | { type: "staff_replied" }

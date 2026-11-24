@@ -1,0 +1,476 @@
+import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
+import { Access, DrizzleAccessStore, type Principal } from "@dembrane/access";
+import { ConflictError, NotFoundError, newId, ValidationError } from "@dembrane/core";
+import { createDb, migrate } from "@dembrane/db";
+import postgres from "postgres";
+import {
+  assign,
+  inbox,
+  myTicket,
+  myTickets,
+  personByEmail,
+  placeTicket,
+  type Queue,
+  raiseTicket,
+  requesterReply,
+  setCategory,
+  staffMessage,
+  staffOpen,
+  staffResolve,
+  staffTicket,
+  viewerFacts,
+  workspacesOf,
+} from "../src";
+
+setDefaultTimeout(60_000);
+
+const admin = process.env.TEST_DATABASE_ADMIN_URL;
+const run = admin ? describe : describe.skip;
+const dbName = `support_staff_${process.pid}`;
+
+const at = (h: number) => new Date(Date.UTC(2026, 10, 1, 9 + h)).toISOString();
+const wordToken = () => `q${newId().slice(-12)}`;
+
+run("support, staff side", () => {
+  let database: ReturnType<typeof createDb>;
+  let db: ReturnType<typeof createDb>["db"];
+  let sql: postgres.Sql;
+  let access: Access;
+
+  beforeAll(async () => {
+    const a = postgres(admin as string, { max: 1, onnotice: () => {} });
+    await a.unsafe(`drop database if exists ${dbName} with (force)`);
+    await a.unsafe(`create database ${dbName}`);
+    await a.end();
+    const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${dbName}`;
+    await migrate(url, { appEnv: "test" });
+    database = createDb({ url, poolMax: 4 });
+    db = database.db;
+    sql = database.client;
+    access = new Access(new DrizzleAccessStore(db));
+  });
+
+  afterAll(async () => {
+    await database?.close();
+    const a = postgres(admin as string, { max: 1, onnotice: () => {} });
+    await a.unsafe(`drop database if exists ${dbName} with (force)`);
+    await a.end();
+  });
+
+  type Person = Principal & { appUserId: string; email: string };
+  const person = async (email = `${wordToken()}@example.test`): Promise<Person> => {
+    const p = { directusUserId: newId(), appUserId: newId(), email };
+    await sql`insert into directus_users (id, email) values (${p.directusUserId}, ${email})`;
+    await sql`insert into app_user (id, directus_user_id) values (${p.appUserId}, ${p.directusUserId})`;
+    return p;
+  };
+  const newOrg = async (name = "Org") => {
+    const id = newId();
+    await sql`insert into org (id, name) values (${id}, ${name})`;
+    return id;
+  };
+  const join = (orgId: string, who: Person, role: string) =>
+    sql`insert into org_membership (id, org_id, user_id, role)
+      values (${newId()}, ${orgId}, ${who.appUserId}, ${role})`;
+  const newWorkspace = async (
+    orgId: string,
+    name = "W",
+    visibility = "open_to_organisation",
+    settings: Record<string, boolean> = {},
+  ) => {
+    const id = newId();
+    const billing = newId();
+    await sql`insert into billing_account (id, org_id, tier) values (${billing}, ${orgId}, 'free')`;
+    await sql`insert into workspace (id, name, org_id, billing_account_id, visibility, settings)
+      values (${id}, ${name}, ${orgId}, ${billing}, ${visibility}, ${JSON.stringify(settings)}::json)`;
+    return id;
+  };
+  const add = (workspaceId: string, who: Person, role: string, source = "direct") =>
+    sql`insert into workspace_membership (id, workspace_id, user_id, role, source)
+      values (${newId()}, ${workspaceId}, ${who.appUserId}, ${role}, ${source})`;
+  const removeWorkspace = (id: string) =>
+    sql`update workspace set deleted_at = now() where id = ${id}`;
+
+  const team = async (orgName = "Acme") => {
+    const orgId = await newOrg(orgName);
+    const ws = await newWorkspace(orgId, "Research");
+    const [requester, wsAdmin] = [await person(), await person()];
+    await join(orgId, requester, "member");
+    await join(orgId, wsAdmin, "member");
+    await add(ws, requester, "member");
+    await add(ws, wsAdmin, "admin");
+    return { orgId, ws, requester, wsAdmin };
+  };
+
+  const raise = (
+    who: Person,
+    workspaceId: string | null,
+    over: Partial<Parameters<typeof raiseTicket>[3]> = {},
+  ) =>
+    raiseTicket(db, access, who, {
+      workspaceId,
+      kind: "request",
+      subject: "Export fails",
+      body: "It spins forever",
+      suggestedCategory: "problem",
+      private: false,
+      pageUrl: null,
+      now: at(0),
+      ...over,
+    });
+  const seen = async (who: Person) =>
+    (await myTickets(db, await viewerFacts(db, who))).map((t) => t.id);
+  const say = (who: Person, id: string, body: string, now: string, more = {}) =>
+    staffMessage(db, who, id, { body, note: false, resolve: false, now, ...more });
+  const notFound = { code: "support.ticket_not_found", status: 404 };
+  const opening = {
+    requesterEmail: null,
+    workspaceId: null,
+    internal: false,
+    subject: "We saw your export fail",
+    body: "We are looking into it",
+    now: at(0),
+  };
+
+  test("each queue holds exactly its tickets, newest updated first", async () => {
+    const [me, other, requester] = [await person(), await person(), await person()];
+    const open = await raise(requester, null, { now: at(0) });
+    const answered = await raise(requester, null, { now: at(1) });
+    await assign(db, answered.id, me.directusUserId);
+    await say(me, answered.id, "Try this", at(10));
+    const theirs = await raise(requester, null, { now: at(2) });
+    await assign(db, theirs.id, other.directusUserId);
+    const done = await raise(requester, null, { now: at(3) });
+    expect(await staffResolve(db, done.id, at(11))).toMatchObject({
+      status: "resolved",
+      resolvedAt: at(11),
+    });
+    const doneMine = await raise(requester, null, { now: at(4) });
+    await assign(db, doneMine.id, me.directusUserId);
+    await staffResolve(db, doneMine.id, at(12));
+    const seeded = new Set([open.id, answered.id, theirs.id, done.id, doneMine.id]);
+    const queue = async (q: Queue) =>
+      (await inbox(db, me.directusUserId, q, null)).map((r) => r.id).filter((id) => seeded.has(id));
+    expect(await queue("unassigned")).toEqual([open.id]);
+    expect(await queue("mine")).toEqual([answered.id]);
+    expect(await queue("waiting_on_dembrane")).toEqual([theirs.id, open.id]);
+    expect(await queue("all")).toEqual([answered.id, theirs.id, open.id]);
+    expect(await queue("resolved")).toEqual([doneMine.id, done.id]);
+  });
+
+  test("legacy statuses sort as their new ones: open waits on dembrane, closed is resolved", async () => {
+    const [me, requester] = [await person(), await person()];
+    const [waiting, closed] = [await raise(requester, null), await raise(requester, null)];
+    await sql`update support_ticket set status = 'open' where id = ${waiting.id}`;
+    await sql`update support_ticket set status = 'closed' where id = ${closed.id}`;
+    const ids = new Set([waiting.id, closed.id]);
+    const queue = async (q: Queue) =>
+      (await inbox(db, me.directusUserId, q, null)).filter((r) => ids.has(r.id));
+    const [row] = await queue("waiting_on_dembrane");
+    expect(row).toMatchObject({ id: waiting.id, status: "waiting_on_dembrane" });
+    expect((await queue("all")).map((r) => r.id)).toEqual([waiting.id]);
+    expect(await queue("resolved")).toEqual([expect.objectContaining({ id: closed.id })]);
+  });
+
+  test("someone with no org raises a ticket and staff find it unplaced in Unassigned", async () => {
+    const [staff, loner] = [await person(), await person()];
+    const t = await raise(loner, null);
+    const row = (await inbox(db, staff.directusUserId, "unassigned", null)).find(
+      (r) => r.id === t.id,
+    );
+    expect(row).toMatchObject({
+      number: t.number,
+      subject: "Export fails",
+      status: "waiting_on_dembrane",
+      kind: "request",
+      scope: "unplaced",
+      private: false,
+      category: null,
+      suggestedCategory: "problem",
+      source: "app",
+      orgId: null,
+      orgName: null,
+      workspaceId: null,
+      workspaceName: null,
+      requesterUserId: loner.directusUserId,
+      requesterEmail: loner.email,
+      assigneeUserId: null,
+      createdAt: at(0),
+      updatedAt: at(0),
+      firstResponseAt: null,
+      resolvedAt: null,
+    });
+  });
+
+  test("a note changes neither status nor first response; the first public reply stamps it once", async () => {
+    const [staff, requester] = [await person(), await person()];
+    const t = await raise(requester, null);
+    const noted = await say(staff, t.id, "Their SSO is off", at(1), { note: true });
+    expect(noted).toMatchObject({
+      status: "waiting_on_dembrane",
+      firstResponseAt: null,
+      updatedAt: t.updatedAt,
+    });
+    expect(noted.messages.at(-1)).toMatchObject({
+      body: "Their SSO is off",
+      visibility: "internal_note",
+      fromStaff: true,
+      authorUserId: staff.directusUserId,
+    });
+    const replied = await say(staff, t.id, "Try again", at(2));
+    expect(replied).toMatchObject({ status: "waiting_on_customer", firstResponseAt: at(2) });
+    await requesterReply(db, await viewerFacts(db, requester), t.id, "Still broken", at(3));
+    const again = await say(staff, t.id, "Fixed now", at(4), { resolve: true });
+    expect(again).toMatchObject({
+      status: "resolved",
+      firstResponseAt: at(2),
+      resolvedAt: at(4),
+    });
+  });
+
+  test("staff read every message, notes included, with org, workspace and requester email", async () => {
+    const { orgId, ws, requester } = await team();
+    const staff = await person();
+    const t = await raise(requester, ws);
+    await say(staff, t.id, "Their export queue is stuck", at(1), { note: true });
+    const read = await staffTicket(db, t.id);
+    expect(read).toMatchObject({
+      orgId,
+      orgName: "Acme",
+      workspaceId: ws,
+      workspaceName: "Research",
+      requesterEmail: requester.email,
+    });
+    expect(read.messages.map((m) => [m.body, m.visibility])).toEqual([
+      ["It spins forever", "public"],
+      ["Their export queue is stuck", "internal_note"],
+    ]);
+    await expect(staffTicket(db, newId())).rejects.toMatchObject(notFound);
+    await expect(staffTicket(db, "not-a-uuid")).rejects.toMatchObject(notFound);
+    await expect(say(staff, newId(), "Hello", at(2))).rejects.toMatchObject(notFound);
+  });
+
+  test("assigning to me moves a ticket from Unassigned to Mine without changing status or order", async () => {
+    const [me, requester] = [await person(), await person()];
+    const t = await raise(requester, null);
+    const ids = async (q: Queue) =>
+      (await inbox(db, me.directusUserId, q, null)).map((r) => r.id).filter((id) => id === t.id);
+    expect(await ids("unassigned")).toEqual([t.id]);
+    const mine = await assign(db, t.id, me.directusUserId);
+    expect(mine).toMatchObject({
+      assigneeUserId: me.directusUserId,
+      status: "waiting_on_dembrane",
+      updatedAt: t.updatedAt,
+    });
+    expect(await ids("unassigned")).toEqual([]);
+    expect(await ids("mine")).toEqual([t.id]);
+    await assign(db, t.id, null);
+    expect(await ids("mine")).toEqual([]);
+    expect(await ids("unassigned")).toEqual([t.id]);
+  });
+
+  test("the staff category sits next to the requester's suggestion and is not activity", async () => {
+    const requester = await person();
+    const t = await raise(requester, null, { suggestedCategory: "problem" });
+    expect(await setCategory(db, t.id, "billing")).toMatchObject({
+      category: "billing",
+      suggestedCategory: "problem",
+      status: "waiting_on_dembrane",
+      updatedAt: t.updatedAt,
+    });
+    expect((await setCategory(db, t.id, null)).category).toBeNull();
+    await expect(setCategory(db, newId(), "idea")).rejects.toMatchObject(notFound);
+  });
+
+  test("an internal ticket has no requester or org and reaches no customer", async () => {
+    const staff = await person();
+    const t = await staffOpen(db, staff, {
+      ...opening,
+      internal: true,
+      subject: "Renewal risk",
+      body: "They might leave",
+    });
+    expect(t).toMatchObject({
+      kind: "internal",
+      scope: "internal",
+      orgId: null,
+      workspaceId: null,
+      requesterUserId: null,
+      requesterEmail: null,
+      openedBy: staff.directusUserId,
+      source: "staff",
+      status: "waiting_on_customer",
+      firstResponseAt: null,
+    });
+    const all = await inbox(db, staff.directusUserId, "all", null);
+    expect(all.map((r) => r.id)).toContain(t.id);
+    // Even naming an org and a requester, an internal ticket stays with staff.
+    const orgId = await newOrg();
+    const owner = await person();
+    await join(orgId, owner, "owner");
+    await sql`update support_ticket set org_id = ${orgId}, requester_user_id = ${owner.directusUserId}
+      where id = ${t.id}`;
+    expect(await seen(owner)).not.toContain(t.id);
+    await expect(myTicket(db, await viewerFacts(db, owner), t.id)).rejects.toMatchObject(notFound);
+  });
+
+  test("opening on someone's behalf finds them by email and waits on them", async () => {
+    const { orgId, ws, requester, wsAdmin } = await team();
+    const staff = await person();
+    const t = await staffOpen(db, staff, {
+      ...opening,
+      requesterEmail: requester.email.toUpperCase(),
+      workspaceId: ws,
+    });
+    expect(t).toMatchObject({
+      kind: "request",
+      scope: "workspace",
+      orgId,
+      workspaceId: ws,
+      workspaceName: "Research",
+      requesterUserId: requester.directusUserId,
+      requesterEmail: requester.email,
+      openedBy: staff.directusUserId,
+      source: "staff",
+      status: "waiting_on_customer",
+      firstResponseAt: null,
+    });
+    expect(t.messages).toEqual([
+      expect.objectContaining({ fromStaff: true, visibility: "public" }),
+    ]);
+    expect(await seen(requester)).toContain(t.id);
+    expect(await seen(wsAdmin)).toContain(t.id);
+    const unplaced = await staffOpen(db, staff, { ...opening, requesterEmail: requester.email });
+    expect(unplaced).toMatchObject({ scope: "unplaced", orgId: null, workspaceId: null });
+  });
+
+  test("opening for an unknown person or a removed workspace throws and writes nothing", async () => {
+    const { orgId, requester } = await team();
+    const staff = await person();
+    const subject = `Nobody ${wordToken()}`;
+    for (const requesterEmail of ["nobody@example.test", null]) {
+      const opened = staffOpen(db, staff, { ...opening, subject, requesterEmail });
+      await expect(opened).rejects.toBeInstanceOf(ValidationError);
+      await expect(opened).rejects.toMatchObject({ code: "support.requester_unknown" });
+    }
+    const gone = await newWorkspace(orgId, "Gone");
+    await removeWorkspace(gone);
+    const intoGone = staffOpen(db, staff, {
+      ...opening,
+      subject,
+      requesterEmail: requester.email,
+      workspaceId: gone,
+    });
+    await expect(intoGone).rejects.toBeInstanceOf(NotFoundError);
+    await expect(intoGone).rejects.toMatchObject({ code: "workspace.not_found" });
+    expect(await sql`select id from support_ticket where subject = ${subject}`).toHaveLength(0);
+  });
+
+  test("placing an unplaced ticket makes it a workspace ticket the workspace admin now sees", async () => {
+    const { orgId, ws, wsAdmin } = await team();
+    const loner = await person();
+    const t = await raise(loner, null);
+    expect(await seen(wsAdmin)).not.toContain(t.id);
+    const placed = await placeTicket(db, t.id, ws);
+    expect(placed).toMatchObject({
+      scope: "workspace",
+      workspaceId: ws,
+      workspaceName: "Research",
+      orgId,
+      orgName: "Acme",
+      status: "waiting_on_dembrane",
+      updatedAt: t.updatedAt,
+    });
+    expect(await seen(wsAdmin)).toContain(t.id);
+    expect(await seen(loner)).toContain(t.id);
+    const again = placeTicket(db, t.id, ws);
+    await expect(again).rejects.toBeInstanceOf(ConflictError);
+    await expect(again).rejects.toMatchObject({ code: "support.only_unplaced" });
+    const other = await raise(loner, null);
+    const gone = await newWorkspace(orgId, "Gone");
+    await removeWorkspace(gone);
+    await expect(placeTicket(db, other.id, gone)).rejects.toMatchObject({
+      code: "workspace.not_found",
+    });
+    expect((await staffTicket(db, other.id)).scope).toBe("unplaced");
+    const second = await newWorkspace(orgId, "Second");
+    const raced = await Promise.allSettled([
+      placeTicket(db, other.id, ws),
+      placeTicket(db, other.id, second),
+    ]);
+    expect(raced.map((r) => r.status).sort()).toEqual(["fulfilled", "rejected"]);
+    expect(raced.find((r) => r.status === "rejected")).toMatchObject({
+      reason: { code: "support.only_unplaced" },
+    });
+  });
+
+  test("search finds a ticket by #number, number, subject, org name or requester email", async () => {
+    const staff = await person();
+    const [inSubject, inOrg, inEmail] = [wordToken(), wordToken(), wordToken()];
+    const { ws, requester } = await team(`Acme ${inOrg}`);
+    const bySubject = await raise(await person(), null, { subject: `Export ${inSubject} fails` });
+    const byOrg = await raise(requester, ws);
+    const byEmail = await raise(await person(`${inEmail}@example.test`), null);
+    const mentions = await raise(requester, null, {
+      subject: `Same as #${byOrg.number}`,
+      now: at(1),
+    });
+    const hits = async (q: string, queue: Queue = "all") =>
+      (await inbox(db, staff.directusUserId, queue, q)).map((r) => r.id);
+    expect(await hits(`#${byOrg.number}`)).toEqual([byOrg.id]);
+    expect(await hits(` ${byOrg.number} `)).toEqual(
+      expect.arrayContaining([mentions.id, byOrg.id]),
+    );
+    expect(await hits(`EXPORT ${inSubject.toUpperCase()}`)).toEqual([bySubject.id]);
+    expect(await hits(inOrg)).toEqual([byOrg.id]);
+    expect(await hits(inEmail)).toEqual([byEmail.id]);
+    expect(await hits(inEmail, "resolved")).toEqual([]);
+    expect(await hits("%")).toEqual([]);
+    expect(await hits("_")).toEqual([]);
+    const everything = await inbox(db, staff.directusUserId, "all", null);
+    expect(await inbox(db, staff.directusUserId, "all", "   ")).toEqual(everything);
+  });
+
+  test("a queue lists at most 200 tickets", async () => {
+    const staff = await person();
+    const tag = wordToken();
+    await sql`insert into support_ticket (id, subject, scope, kind, status, source)
+      select gen_random_uuid(), ${`Bulk ${tag}`}, 'unplaced', 'request', 'waiting_on_dembrane', 'app'
+      from generate_series(1, 201)`;
+    expect(await inbox(db, staff.directusUserId, "all", tag)).toHaveLength(200);
+    await sql`delete from support_ticket where subject = ${`Bulk ${tag}`}`;
+  });
+
+  test("the place picker lists the workspaces a person reaches; an unknown email is null", async () => {
+    const orgId = await newOrg("Acme");
+    const p = await person();
+    await join(orgId, p, "member");
+    const direct = await newWorkspace(orgId, "Direct", "private");
+    await add(direct, p, "member");
+    const inherited = await newWorkspace(orgId, "Inherited", "open_to_organisation", {
+      inherit_organisation_members: true,
+    });
+    await newWorkspace(orgId, "Closed", "private");
+    const support = await newWorkspace(await newOrg("Elsewhere"), "Support");
+    await add(support, p, "admin", "staff_support");
+    const gone = await newWorkspace(orgId, "Gone", "private");
+    await add(gone, p, "admin");
+    await removeWorkspace(gone);
+    const reached = [
+      { id: direct, name: "Direct", orgName: "Acme" },
+      { id: inherited, name: "Inherited", orgName: "Acme" },
+    ];
+    expect(await workspacesOf(db, p.directusUserId)).toEqual(reached);
+    expect(await personByEmail(db, p.email.toUpperCase())).toEqual({
+      userId: p.directusUserId,
+      workspaces: reached,
+    });
+    expect(await personByEmail(db, "nobody@example.test")).toBeNull();
+    const notOnboarded = newId();
+    await sql`insert into directus_users (id, email) values (${notOnboarded}, 'early@example.test')`;
+    expect(await personByEmail(db, "early@example.test")).toEqual({
+      userId: notOnboarded,
+      workspaces: [],
+    });
+  });
+});
