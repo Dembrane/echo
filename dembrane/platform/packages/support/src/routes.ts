@@ -116,6 +116,7 @@ const inboxRow = (t: InboxRecord): K.InboxRow => ({
   requester_email: t.requesterEmail,
   opened_by: t.openedBy,
   assignee_user_id: t.assigneeUserId,
+  assignee_name: t.assigneeName,
   category: t.category,
   suggested_category: t.suggestedCategory,
   created_at: t.createdAt,

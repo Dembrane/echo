@@ -1,5 +1,5 @@
 import { t } from "@lingui/core/macro";
-import type { CustomerMessage, TicketStatus } from "./api";
+import type { CustomerMessage, TicketCategory, TicketStatus } from "./api";
 
 export const statusLabel = (s: TicketStatus): string =>
 	({
@@ -8,10 +8,26 @@ export const statusLabel = (s: TicketStatus): string =>
 		waiting_on_dembrane: t`We are on it`,
 	})[s];
 
+export const categoryLabel = (c: TicketCategory): string =>
+	({
+		account_access: t`Account and access`,
+		billing: t`Billing`,
+		idea: t`An idea`,
+		problem: t`Something's wrong`,
+		question: t`A question`,
+	})[c];
+export const CATEGORY_ORDER: TicketCategory[] = [
+	"problem",
+	"question",
+	"billing",
+	"account_access",
+	"idea",
+];
+
 export const TOPICS = {
-	idea: { kind: "feedback", label: () => t`An idea` },
-	problem: { kind: "request", label: () => t`Something's wrong` },
-	question: { kind: "request", label: () => t`A question` },
+	idea: { kind: "feedback" },
+	problem: { kind: "request" },
+	question: { kind: "request" },
 } as const;
 export type Topic = keyof typeof TOPICS;
 export const TOPIC_ORDER: Topic[] = ["problem", "question", "idea"];

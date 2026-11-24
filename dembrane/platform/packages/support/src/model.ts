@@ -65,6 +65,7 @@ export type TicketLabels = {
   orgName: string | null;
   workspaceName: string | null;
   requesterEmail: string | null;
+  assigneeName: string | null;
 };
 export type StaffTicket = Ticket & TicketLabels;
 export type InboxRow = Omit<Ticket, "messages"> & TicketLabels;

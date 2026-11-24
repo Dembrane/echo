@@ -36,6 +36,7 @@ const ADMIN_TAB_LABELS: Record<string, string> = {
 	"ai-costs": "AI costs",
 	"free-tier-limits": "Free tier limits",
 	partners: "Partners",
+	support: "Support",
 	upgrades: "Upgrades",
 	"usage-and-billing": "Usage and billing",
 };

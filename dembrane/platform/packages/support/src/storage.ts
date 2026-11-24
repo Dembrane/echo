@@ -216,8 +216,16 @@ const labelled = (c: Conn) =>
     .leftJoin(workspace, eq(workspace.id, ticket.workspaceId))
     .leftJoin(directus_users, eq(directus_users.id, ticket.requesterUserId));
 
+async function withAssigneeName<T extends { row: Row }>(c: Conn, hits: T[]) {
+  const names = await displayNames(
+    c,
+    hits.map((h) => h.row.assigneeUserId),
+  );
+  return hits.map((h) => ({ ...h, assigneeName: names.get(h.row.assigneeUserId ?? "") ?? null }));
+}
+
 export async function staffTicketById(c: Conn, id: string): Promise<StaffTicket | null> {
-  const [hit] = await labelled(c).where(eq(ticket.id, id));
+  const [hit] = await withAssigneeName(c, await labelled(c).where(eq(ticket.id, id)));
   if (!hit) return null;
   const { row, ...labels } = hit;
   const [t] = await withMessages(c, [row]);
@@ -259,7 +267,10 @@ export async function inboxRows(
     .where(and(QUEUES[q.queue](q.staffUserId), matching(q.search)))
     .orderBy(desc(ticket.updatedAt), desc(ticket.id))
     .limit(q.limit);
-  return rows.map(({ row, ...labels }) => ({ ...head(row), ...labels }));
+  return (await withAssigneeName(c, rows)).map(({ row, ...labels }) => ({
+    ...head(row),
+    ...labels,
+  }));
 }
 
 export async function liveWorkspace(

@@ -100,6 +100,7 @@ export const flows: Record<string, Flow> = {
 				"usage-and-billing",
 				"payments",
 				"accounts",
+				"support",
 				"partners",
 				"managed-billing",
 				"training",
@@ -126,6 +127,9 @@ export const flows: Record<string, Flow> = {
 		roles: ["staff"],
 	},
 	"/admin/accounts/new-demo": { roles: ["staff"] },
+	"/admin/support/:ticketId": {
+		skip: "needs a support ticket; no fixture raises one",
+	},
 	"/check-your-email": { auth: false },
 	"/connect-agent": {},
 	"/invite/accept": TOKEN("invite"),

@@ -371,6 +371,25 @@ run("support routes", () => {
     expect(done.status).toBe("resolved");
   });
 
+  test("staff see who took a ticket by name, on the inbox and the ticket", async () => {
+    const { ws, requester } = await team();
+    const t = await raised(requester, ws);
+    const colleague = await person({ staff: true });
+    const row = async (as: Signed) =>
+      K.InboxList.parse((await call(as, "GET", `${S}/tickets?queue=all&q=%23${t.number}`)).data)
+        .tickets[0];
+    expect((await row(staff))?.assignee_name).toBeNull();
+    const taken = K.StaffTicket.parse(
+      (await call(staff, "PATCH", `${S}/tickets/${t.id}`, { assignee: "me" })).data,
+    );
+    expect(taken.assignee_name).toBe("Sam Staff");
+    expect((await row(colleague))?.assignee_name).toBe("Sam Staff");
+    const seen = K.StaffTicket.parse((await call(colleague, "GET", `${S}/tickets/${t.id}`)).data);
+    expect(seen.assignee_name).toBe("Sam Staff");
+    await sql`update support_ticket set assignee_user_id = ${newId()} where id = ${t.id}`;
+    expect((await row(staff))?.assignee_name).toBeNull();
+  });
+
   test("staff find a person by email, open a ticket on their behalf and place it", async () => {
     const { orgId, ws, requester } = await team();
     expect(refused(await call(staff, "GET", `${S}/people?email=nobody@example.test`))).toEqual([

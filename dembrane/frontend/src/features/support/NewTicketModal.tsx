@@ -16,7 +16,7 @@ import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { canRaiseSupport } from "@/lib/roles";
 import { useRaiseTicket } from "./api";
-import { TOPIC_ORDER, TOPICS, type Topic } from "./labels";
+import { categoryLabel, TOPIC_ORDER, TOPICS, type Topic } from "./labels";
 import { pageUrl } from "./origin";
 import { WhoCanSee } from "./parts";
 
@@ -86,7 +86,7 @@ function NewTicketForm({ onRaised }: { onRaised: () => void }) {
 			>
 				<Group mt="xs">
 					{TOPIC_ORDER.map((k) => (
-						<Radio key={k} value={k} label={TOPICS[k].label()} />
+						<Radio key={k} value={k} label={categoryLabel(k)} />
 					))}
 				</Group>
 			</Radio.Group>

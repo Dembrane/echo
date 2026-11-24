@@ -59,6 +59,7 @@ import { Fragment, lazy, Suspense, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { ConfirmModal } from "@/components/common/ConfirmModal";
 import { I18nLink } from "@/components/common/i18nLink";
+import { StaffOnlyNotice } from "@/components/common/StaffOnlyNotice";
 import { toast } from "@/components/common/Toaster";
 import { UsageFreshness } from "@/components/common/UsageFreshness";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
@@ -3134,6 +3135,12 @@ const AccountsPanel = lazy(() =>
 	})),
 );
 
+const InboxPanel = lazy(() =>
+	import("@/features/support/staff/InboxPanel").then((m) => ({
+		default: m.InboxPanel,
+	})),
+);
+
 const FreeLimitsPanel = lazy(() =>
 	import("./FreeLimitsPanel").then((m) => ({
 		default: m.FreeLimitsPanel,
@@ -3190,23 +3197,7 @@ export const AdminSettingsRoute = () => {
 	const { tab } = useParams();
 	const navigate = useNavigate();
 
-	if (me && me.is_staff !== true) {
-		return (
-			<Container size="sm" py="xl">
-				<Stack align="center" gap="sm" mt="15vh">
-					<Title order={2}>
-						<Trans>Staff only</Trans>
-					</Title>
-					<Text c="dimmed" size="sm" ta="center">
-						<Trans>
-							This area is for dembrane staff. If you think you should have
-							access, email support@dembrane.com.
-						</Trans>
-					</Text>
-				</Stack>
-			</Container>
-		);
-	}
+	if (me && me.is_staff !== true) return <StaffOnlyNotice />;
 
 	const active = (tab as string) || "usage-and-billing";
 
@@ -3255,6 +3246,11 @@ export const AdminSettingsRoute = () => {
 					<Tabs.Panel value="accounts" pt="md">
 						<Suspense fallback={<Skeleton h={240} />}>
 							<AccountsPanel />
+						</Suspense>
+					</Tabs.Panel>
+					<Tabs.Panel value="support" pt="md">
+						<Suspense fallback={<Skeleton h={240} />}>
+							<InboxPanel />
 						</Suspense>
 					</Tabs.Panel>
 					<Tabs.Panel value="partners" pt="md">

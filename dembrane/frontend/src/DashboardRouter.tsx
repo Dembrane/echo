@@ -143,6 +143,10 @@ const SupportTicketRoute = createLazyNamedRoute(
 	() => import("./features/support/SupportTicketRoute"),
 	"SupportTicketRoute",
 );
+const StaffTicketRoute = createLazyNamedRoute(
+	() => import("./features/support/staff/StaffTicketRoute"),
+	"StaffTicketRoute",
+);
 
 const ConnectAgentRoute = createLazyNamedRoute(
 	() => import("./routes/agent-access/ConnectAgentRoute"),
@@ -769,6 +773,7 @@ export const mainRouter = createBrowserRouter([
 				children: [
 					{ element: <Navigate to="usage-and-billing" replace />, index: true },
 					{ element: <AdminSettingsRoute />, path: ":tab" },
+					{ element: <StaffTicketRoute />, path: "support/:ticketId" },
 					{ element: <NewDemoRoute />, path: "accounts/new-demo" },
 					{ element: <DemoRoute />, path: "accounts/demos/:demoId" },
 					{

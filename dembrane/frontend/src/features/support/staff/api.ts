@@ -1,0 +1,156 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { apiJson } from "@/lib/apiJson";
+import type {
+	CustomerMessage,
+	CustomerTicket,
+	TicketCategory,
+	TicketStatus,
+} from "../api";
+
+export type Queue =
+	| "unassigned"
+	| "mine"
+	| "waiting_on_dembrane"
+	| "all"
+	| "resolved";
+
+export interface InboxRow {
+	id: string;
+	number: number;
+	subject: string;
+	status: TicketStatus;
+	kind: CustomerTicket["kind"];
+	scope: CustomerTicket["scope"];
+	source: string;
+	private: boolean;
+	org_id: string | null;
+	org_name: string | null;
+	workspace_id: string | null;
+	workspace_name: string | null;
+	requester_user_id: string | null;
+	requester_email: string | null;
+	opened_by: string | null;
+	assignee_user_id: string | null;
+	assignee_name: string | null;
+	category: TicketCategory | null;
+	suggested_category: TicketCategory | null;
+	created_at: string;
+	updated_at: string;
+	first_response_at: string | null;
+	resolved_at: string | null;
+}
+
+export interface StaffMessage extends CustomerMessage {
+	visibility: "public" | "internal_note";
+}
+
+export interface StaffTicket extends InboxRow {
+	messages: StaffMessage[];
+}
+
+export interface WorkspaceChoice {
+	id: string;
+	name: string;
+	org_name: string;
+}
+
+export interface StaffOpenRequest {
+	internal: boolean;
+	requester_email: string | null;
+	workspace_id: string | null;
+	subject: string;
+	body: string;
+}
+
+const BASE = "/v2/admin/support";
+const inboxKey = ["support", "staff", "inbox"] as const;
+const ticketKey = (id: string) => ["support", "staff", "ticket", id] as const;
+
+export const useInbox = (queue: Queue, q: string) =>
+	useQuery({
+		queryFn: ({ signal }) =>
+			apiJson<{ tickets: InboxRow[] }>(
+				`${BASE}/tickets?${new URLSearchParams(q ? { q, queue } : { queue })}`,
+				{ signal },
+			),
+		queryKey: [...inboxKey, queue, q],
+		select: (d) => d.tickets,
+	});
+
+export const useStaffTicket = (id: string) =>
+	useQuery({
+		queryFn: ({ signal }) =>
+			apiJson<StaffTicket>(`${BASE}/tickets/${id}`, { signal }),
+		queryKey: ticketKey(id),
+	});
+
+export const usePersonWorkspaces = (userId: string | null) =>
+	useQuery({
+		enabled: userId !== null,
+		queryFn: ({ signal }) =>
+			apiJson<{ workspaces: WorkspaceChoice[] }>(
+				`${BASE}/people/${userId}/workspaces`,
+				{ signal },
+			),
+		queryKey: ["support", "staff", "people", userId, "workspaces"],
+		select: (d) => d.workspaces,
+	});
+
+export const usePerson = (email: string) =>
+	useQuery({
+		enabled: email !== "",
+		queryFn: ({ signal }) =>
+			apiJson<{ user_id: string; workspaces: WorkspaceChoice[] }>(
+				`${BASE}/people?${new URLSearchParams({ email })}`,
+				{ signal },
+			),
+		queryKey: ["support", "staff", "people", email],
+		retry: false,
+	});
+
+function useStaffChange<V>(send: (v: V) => Promise<StaffTicket>) {
+	const qc = useQueryClient();
+	return useMutation({
+		meta: { errorToast: false },
+		mutationFn: send,
+		onSuccess: (t) => {
+			qc.setQueryData(ticketKey(t.id), t);
+			qc.invalidateQueries({ queryKey: inboxKey });
+		},
+	});
+}
+
+export const useStaffOpen = () =>
+	useStaffChange((r: StaffOpenRequest) =>
+		apiJson<StaffTicket>(`${BASE}/tickets`, { body: r, method: "POST" }),
+	);
+
+export const useStaffMessage = (id: string) =>
+	useStaffChange((m: { body: string; note: boolean; resolve: boolean }) =>
+		apiJson<StaffTicket>(`${BASE}/tickets/${id}/messages`, {
+			body: m,
+			method: "POST",
+		}),
+	);
+
+export const useStaffResolve = (id: string) =>
+	useStaffChange<void>(() =>
+		apiJson<StaffTicket>(`${BASE}/tickets/${id}/resolve`, { method: "POST" }),
+	);
+
+export const useStaffUpdate = (id: string) =>
+	useStaffChange(
+		(change: { assignee: "me" | null } | { category: TicketCategory | null }) =>
+			apiJson<StaffTicket>(`${BASE}/tickets/${id}`, {
+				body: change,
+				method: "PATCH",
+			}),
+	);
+
+export const usePlaceTicket = (id: string) =>
+	useStaffChange((workspaceId: string) =>
+		apiJson<StaffTicket>(`${BASE}/tickets/${id}/place`, {
+			body: { workspace_id: workspaceId },
+			method: "POST",
+		}),
+	);

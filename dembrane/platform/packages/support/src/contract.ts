@@ -105,6 +105,7 @@ export const InboxRow = z.object({
   requester_email: z.string().nullable(),
   opened_by: Id.nullable(),
   assignee_user_id: Id.nullable(),
+  assignee_name: z.string().nullable(),
   category: Category.nullable(),
   suggested_category: Category.nullable(),
   created_at: IsoTime,

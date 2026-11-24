@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { type InitialEntry, MemoryRouter } from "react-router";
 import { vi } from "vitest";
 import type { CustomerMessage, CustomerTicket } from "./api";
+import type { StaffMessage, StaffTicket } from "./staff/api";
 
 export function setupDom() {
 	i18n.load("en", {});
@@ -21,6 +22,7 @@ export function setupDom() {
 		removeEventListener: () => {},
 		removeListener: () => {},
 	})) as unknown as typeof window.matchMedia;
+	Element.prototype.scrollIntoView ??= () => {};
 	globalThis.ResizeObserver ??= class {
 		disconnect() {}
 		observe() {}
@@ -35,11 +37,11 @@ export function fakeApi(answer: (call: Call) => unknown) {
 	vi.stubGlobal(
 		"fetch",
 		vi.fn(async (url: string, init?: RequestInit) => {
-			const pathname = new URL(url, "http://localhost").pathname;
+			const { pathname, search } = new URL(url, "http://localhost");
 			const call = {
 				body: init?.body ? JSON.parse(String(init.body)) : undefined,
 				method: init?.method ?? "GET",
-				path: pathname.slice(pathname.indexOf("/v2/")),
+				path: pathname.slice(pathname.indexOf("/v2/")) + search,
 			};
 			calls.push(call);
 			const out = answer(call);
@@ -103,3 +105,45 @@ export const ticket = (over: Partial<CustomerTicket> = {}): CustomerTicket => ({
 	},
 	...over,
 });
+
+export const STAFF_ID = "0199a1bd-0000-7000-8000-0000000000e1";
+export const REQUESTER_ID = "0199a1bd-0000-7000-8000-0000000000f1";
+
+export const staffMessage = (
+	over: Partial<StaffMessage> = {},
+): StaffMessage => ({
+	...message({ author_name: "Ada Lovelace", mine: false }),
+	visibility: "public",
+	...over,
+});
+
+export const staffTicket = (over: Partial<StaffTicket> = {}): StaffTicket => ({
+	assignee_name: null,
+	assignee_user_id: null,
+	category: null,
+	created_at: "2026-11-24T10:00:00.000Z",
+	first_response_at: null,
+	id: "0199a1bd-0000-7000-8000-0000000000a1",
+	kind: "request",
+	messages: [staffMessage()],
+	number: 12,
+	opened_by: REQUESTER_ID,
+	org_id: "0199a1bd-0000-7000-8000-0000000000c1",
+	org_name: "Testdorp",
+	private: false,
+	requester_email: "ada@testdorp.example",
+	requester_user_id: REQUESTER_ID,
+	resolved_at: null,
+	scope: "workspace",
+	source: "app",
+	status: "waiting_on_dembrane",
+	subject: "Upload stuck",
+	suggested_category: "problem",
+	updated_at: "2026-11-24T11:00:00.000Z",
+	workspace_id: "0199a1bd-0000-7000-8000-0000000000d1",
+	workspace_name: "Gemeente Testdorp",
+	...over,
+});
+
+/** The signed-in staff member, as /v2/me answers. */
+export const staffMe = { directus_user_id: STAFF_ID, is_staff: true };
