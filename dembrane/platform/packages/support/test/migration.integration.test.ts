@@ -262,11 +262,10 @@ run("0059 support_ticket forwarded_at", () => {
   });
 });
 
-run("0060 import support_request, 0061 drop it", () => {
+run("0060 import support_request", () => {
   setDefaultTimeout(60_000);
   const dbName = `support_migration_60_${process.pid}`;
   const IMPORT = "0060_expand_support_import";
-  const DROP = "0061_contract_support_request";
   const [ORG_A, ORG_B, ORG_DELETED] = [id("0b", 1), id("0b", 2), id("0b", 3)];
   const [WS, WS_GONE] = [id("0c", 1), id("0c", 2)];
   const [BILL_A, BILL_B] = [id("0d", 1), id("0d", 2)];
@@ -591,32 +590,12 @@ run("0060 import support_request, 0061 drop it", () => {
     expect(await count()).toEqual(before);
   });
 
-  test("a ticket erased after the import does not come back when 0061 imports again", async () => {
+  test("a ticket erased after the import does not come back when the import runs again", async () => {
     const t = await ticketOf(R(1));
     await sql`delete from support_ticket where id = ${t.id}`;
     await apply();
     const [n] = await sql`select count(*)::int as n from support_ticket
       where context->>'import_id' = ${R(1)}`;
     expect(n?.n).toBe(0);
-  });
-
-  test("the contract imports rows written since, then drops support_request and the import", async () => {
-    await request({
-      id: R(8),
-      source: "assistant",
-      user: HOST.id,
-      workspace: WS,
-      message: "Written by the previous release during rollout",
-      createdAt: at(9),
-    });
-    await apply(DROP);
-    expect((await ticketOf(R(8))).subject).toBe("Written by the previous release during rollout");
-    const [n] = await sql`select count(*)::int as n from support_ticket where source = 'import'`;
-    const [r1] = await sql`select count(*)::int as n from support_ticket
-      where context->>'import_id' = ${R(1)}`;
-    expect([n?.n, r1?.n]).toEqual([9, 0]);
-    const [gone] = await sql`select to_regclass('public.support_request') is null as table,
-      to_regprocedure('public.support_import_requests()') is null as fn`;
-    expect(gone).toEqual({ table: true, fn: true });
   });
 });

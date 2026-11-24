@@ -270,7 +270,11 @@ export function taskView(t: TaskRow, docs: readonly DocumentRow[] = []) {
   };
 }
 
-export function ticketView(t: Ticket, v: ViewerFacts) {
+export function ticketView(
+  t: Ticket,
+  v: ViewerFacts,
+  names: ReadonlyMap<string, string> = new Map(),
+) {
   return {
     id: t.id,
     subject: t.subject,
@@ -282,6 +286,7 @@ export function ticketView(t: Ticket, v: ViewerFacts) {
       id: m.id,
       body: m.body,
       from: m.fromStaff ? "dembrane" : "customer",
+      author_name: m.fromStaff ? null : (names.get(m.authorUserId ?? "") ?? null),
       created_at: m.createdAt,
     })),
   };

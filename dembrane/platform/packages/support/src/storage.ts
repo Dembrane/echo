@@ -278,17 +278,35 @@ function matching(s: NonNullable<InboxSearch>): SQL | undefined {
 
 export async function inboxRows(
   c: Conn,
-  q: { queue: Queue; staffUserId: string; search: InboxSearch; limit: number },
+  q: {
+    queue: Queue;
+    staffUserId: string;
+    search: InboxSearch;
+    orgId: string | null;
+    limit: number;
+  },
 ): Promise<InboxRow[]> {
+  // A search or an org looks through every ticket, so one in another queue is never missed.
+  const everywhere = q.search !== null || q.orgId !== null;
   const rows = await labelled(c)
-    // A search looks through every ticket, so a ticket in another queue is never missed.
-    .where(q.search ? matching(q.search) : QUEUES[q.queue](q.staffUserId))
+    .where(
+      and(
+        q.orgId === null ? undefined : and(eq(ticket.orgId, q.orgId), ne(ticket.kind, "internal")),
+        q.search ? matching(q.search) : undefined,
+        everywhere ? undefined : QUEUES[q.queue](q.staffUserId),
+      ),
+    )
     .orderBy(desc(ticket.updatedAt), desc(ticket.id))
     .limit(q.limit);
   return (await withAssigneeName(c, rows)).map(({ row, ...labels }) => ({
     ...head(row),
     ...labels,
   }));
+}
+
+export async function orgName(c: Conn, id: string): Promise<string | null> {
+  const [o] = await c.select({ name: org.name }).from(org).where(eq(org.id, id));
+  return o?.name ?? null;
 }
 
 export async function liveWorkspace(

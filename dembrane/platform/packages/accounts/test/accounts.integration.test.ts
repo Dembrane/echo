@@ -1390,6 +1390,16 @@ run("accounts routes against Postgres", () => {
         .data,
     );
     expect(replied.status).toBe("waiting_on_dembrane");
+    // Staff see who wrote each customer message, as the support inbox names them.
+    const authors = (t: K.TicketT | undefined) => t?.messages.map((m) => m.author_name);
+    const card = K.AccountCard.parse((await call(w, "GET", S(), "staff")).data);
+    expect(authors(card.tickets.find((t) => t.id === ticket.id))).toEqual([
+      "admin",
+      null,
+      "billing",
+    ]);
+    const page = K.AccountPage.parse((await call(w, "GET", C(), "admin")).data);
+    expect(authors(page.tickets.find((t) => t.id === ticket.id))).toEqual([null, null, null]);
     expect(
       K.Ticket.parse((await call(w, "POST", `${S()}/tickets/${ticket.id}/close`, "staff")).data)
         .status,

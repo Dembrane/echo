@@ -112,6 +112,12 @@ export const useMyTickets = () =>
 		select: (d) => d.tickets,
 	});
 
+/** Refetch the person's tickets after one was raised elsewhere (accounts, Give feedback). */
+export const useRefreshMyTickets = () => {
+	const qc = useQueryClient();
+	return () => qc.invalidateQueries({ exact: true, queryKey: listKey });
+};
+
 export const useMyTicket = (id: string) =>
 	useQuery({
 		queryFn: ({ signal }) =>

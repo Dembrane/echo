@@ -29,6 +29,9 @@ const row = (id: string, extra: Partial<TicketRow> = {}): TicketRow => ({
   requesterEmail: null,
   pageUrl: null,
   replayUrl: null,
+  projectId: null,
+  chatId: null,
+  note: null,
   ...extra,
 });
 
@@ -148,6 +151,17 @@ test("each forwarded source has its own sam inbox code, the ticket id as message
   expect(supportInboxMessage({ id: "x" })).toBeNull();
 });
 
+test("an assistant ticket carries its project and chat in every mode, its note in full mode only", () => {
+  const note = "note-distinctive-6620: on the Report page";
+  const t = row("t4", { source: "assistant", projectId: "p1", chatId: "c1", note });
+  const full = ticketPayload(t, "production", "https://d.test", "full");
+  expect(full).toMatchObject({ project_id: "p1", chat_id: "c1", page_context: note });
+  const pointer = ticketPayload(t, "production", "https://d.test", "pointer");
+  expect(pointer).toMatchObject({ project_id: "p1", chat_id: "c1" });
+  expect(JSON.stringify(pointer)).not.toContain("note-distinctive-6620");
+  expect(pointer.page_context).toBeUndefined();
+});
+
 test("full payload carries the session replay link in the message, where sam shows it", () => {
   const replay = "https://eu.posthog.com/project/1/replay/abc?t=12";
   const p = ticketPayload(row("t3", { replayUrl: replay }), "production", "https://d.test", "full");
@@ -173,6 +187,7 @@ test("pointer mode: sam gets ids and a read link, never the subject, message, em
         requesterUserId: "d1",
         workspaceId: "w1",
         orgId: "o1",
+        note: "note-distinctive-8841",
       }),
     ],
     [],
@@ -182,7 +197,7 @@ test("pointer mode: sam gets ids and a read link, never the subject, message, em
   expect(stamped).toEqual(["t9"]);
   const [payload] = sent;
   const json = JSON.stringify(payload);
-  for (const secret of [subject, body, email, pageUrl, replayUrl])
+  for (const secret of [subject, body, email, pageUrl, replayUrl, "note-distinctive-8841"])
     expect(json).not.toContain(secret);
   expect(json).not.toContain("page_context");
   expect(payload).toEqual({

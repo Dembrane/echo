@@ -1007,7 +1007,7 @@ run("support routes", () => {
   });
 
   test("the inbox lists by queue; assign takes only me or nobody; category is staff's", async () => {
-    const { ws, requester } = await team();
+    const { orgId, ws, requester } = await team();
     const t = await raised(requester, ws);
     const queue = async (q: string) =>
       K.InboxList.parse((await call(staff, "GET", `${S}/tickets?queue=${q}`)).data)
@@ -1041,6 +1041,16 @@ run("support routes", () => {
     expect(K.InboxList.parse(found.data).tickets.map((r) => [r.id, r.status])).toEqual([
       [t.id, "resolved"],
     ]);
+    expect(K.InboxList.parse(found.data).org).toBeNull();
+    const byOrg = K.InboxList.parse(
+      (await call(staff, "GET", `${S}/tickets?queue=unassigned&org=${orgId}`)).data,
+    );
+    expect(byOrg.org).toEqual({ id: orgId, name: "Acme" });
+    expect(byOrg.tickets.map((r) => [r.id, r.status])).toEqual([[t.id, "resolved"]]);
+    expect((await call(staff, "GET", `${S}/tickets?org=nope`)).status).toBe(422);
+    expect(
+      K.InboxList.parse((await call(staff, "GET", `${S}/tickets?org=${newId()}`)).data),
+    ).toEqual({ tickets: [], org: null });
   });
 
   test("staff see who took a ticket by name, on the inbox and the ticket", async () => {

@@ -726,7 +726,7 @@ msgstr "{counted} counted"
 msgid "{currentCadence} min"
 msgstr "{currentCadence} min"
 
-#: src/features/support/staff/labels.ts:71
+#: src/features/support/staff/labels.ts:79
 msgid "{d} d"
 msgstr "{d} d"
 
@@ -763,8 +763,8 @@ msgid "{from} → {to}"
 msgstr "{from} → {to}"
 
 #: src/routes/admin/FreeLimitsPanel.tsx:84
-#: src/features/support/staff/labels.ts:72
-#: src/features/support/staff/labels.ts:76
+#: src/features/support/staff/labels.ts:80
+#: src/features/support/staff/labels.ts:84
 msgid "{h} h"
 msgstr "{h} h"
 
@@ -819,7 +819,7 @@ msgstr "{liveProjectCount, plural, one {Delete the # project in this workspace b
 #. Minutes under an hour, as in 45 min
 #: src/routes/admin/FreeLimitsPanel.tsx:85
 #: src/lib/time.ts:31
-#: src/features/support/staff/labels.ts:77
+#: src/features/support/staff/labels.ts:85
 msgid "{m} min"
 msgstr "{m} min"
 
@@ -861,6 +861,10 @@ msgstr "{newErrors, plural, one {# conversation could not be transcribed.} other
 #: src/components/chat/CanvasSuggestionCard.tsx:106
 msgid "{nextCadence} min"
 msgstr "{nextCadence} min"
+
+#: src/features/support/staff/labels.ts:29
+msgid "{org} (unplaced)"
+msgstr "{org} (unplaced)"
 
 #: src/components/project/ProjectListItem.tsx:107
 #: src/components/project/PinnedProjectCard.tsx:82
@@ -1042,7 +1046,7 @@ msgstr "+{0} more"
 #~ msgid "+{hiddenCount} conversations"
 #~ msgstr "+{hiddenCount} conversations"
 
-#: src/features/support/staff/labels.ts:65
+#: src/features/support/staff/labels.ts:73
 msgid "< 1 min"
 msgstr "< 1 min"
 
@@ -1617,7 +1621,7 @@ msgstr "Add goal text before applying."
 msgid "Add images"
 msgstr "Add images"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:321
+#: src/features/support/staff/StaffTicketRoute.tsx:318
 msgid "Add internal note"
 msgstr "Add internal note"
 
@@ -2005,7 +2009,7 @@ msgstr "All files were uploaded successfully."
 msgid "All kinds"
 msgstr "All kinds"
 
-#: src/features/support/staff/labels.ts:9
+#: src/features/support/staff/labels.ts:11
 msgid "All open"
 msgstr "All open"
 
@@ -2043,6 +2047,10 @@ msgstr "All templates"
 
 #~ msgid "All Templates"
 #~ msgstr "All Templates"
+
+#: src/features/support/staff/InboxPanel.tsx:150
+msgid "All tickets of this organisation, open and resolved."
+msgstr "All tickets of this organisation, open and resolved."
 
 #: src/routes/admin/AdminSettingsRoute.tsx:2028
 #: src/components/workspace/OrganisationUsageRollup.tsx:561
@@ -2335,7 +2343,7 @@ msgstr "another project"
 msgid "another reason"
 msgstr "another reason"
 
-#: src/features/support/staff/labels.ts:17
+#: src/features/support/staff/labels.ts:19
 msgid "Answered"
 msgstr "Answered"
 
@@ -2643,15 +2651,15 @@ msgstr "Ask your admin"
 msgid "Assign"
 msgstr "Assign"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:368
+#: src/features/support/staff/StaffTicketRoute.tsx:365
 msgid "Assign to me"
 msgstr "Assign to me"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:382
+#: src/features/support/staff/StaffTicketRoute.tsx:379
 msgid "Assigned to {holder}"
 msgstr "Assigned to {holder}"
 
-#: src/features/support/staff/InboxPanel.tsx:164
+#: src/features/support/staff/InboxPanel.tsx:201
 msgid "Assignee"
 msgstr "Assignee"
 
@@ -2675,7 +2683,7 @@ msgstr "Assistant memory"
 #~ msgstr "Assistant turns"
 
 #. placeholder {0}: ticket.page_context
-#: src/features/support/staff/StaffTicketRoute.tsx:134
+#: src/features/support/staff/StaffTicketRoute.tsx:131
 msgid "Assistant's note: {0}"
 msgstr "Assistant's note: {0}"
 
@@ -3154,7 +3162,7 @@ msgstr "Calls no account could be matched to"
 #~ msgid "Calls with no account or internal payer"
 #~ msgstr "Calls with no account or internal payer"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:164
+#: src/features/support/staff/StaffTicketRoute.tsx:161
 msgid "Came from:"
 msgstr "Came from:"
 
@@ -3328,7 +3336,7 @@ msgstr "Canvas settings"
 #~ msgid "Canvas ticks"
 #~ msgstr "Canvas ticks"
 
-#: src/features/support/staff/labels.ts:55
+#: src/features/support/staff/labels.ts:63
 msgid "Canvas: {name}"
 msgstr "Canvas: {name}"
 
@@ -3348,8 +3356,8 @@ msgstr "Card"
 msgid "Catch up {0}"
 msgstr "Catch up {0}"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:386
-#: src/features/support/staff/InboxPanel.tsx:161
+#: src/features/support/staff/StaffTicketRoute.tsx:383
+#: src/features/support/staff/InboxPanel.tsx:198
 msgid "Category"
 msgstr "Category"
 
@@ -3548,7 +3556,7 @@ msgstr "Chat warns before sending a message over the character limit."
 msgid "Chat with individual conversations."
 msgstr "Chat with individual conversations."
 
-#: src/features/support/staff/labels.ts:53
+#: src/features/support/staff/labels.ts:61
 msgid "Chat: {name}"
 msgstr "Chat: {name}"
 
@@ -3747,6 +3755,10 @@ msgstr "Clear all"
 #: src/components/conversation/ConversationsMiniList.tsx:274
 msgid "Clear filters"
 msgstr "Clear filters"
+
+#: src/features/support/staff/InboxPanel.tsx:114
+msgid "Clear organisation"
+msgstr "Clear organisation"
 
 #: src/routes/workspaces/WorkspaceSelectorRoute.tsx:266
 #: src/routes/project/ProjectsHome.tsx:464
@@ -4311,7 +4323,7 @@ msgstr "Conversation tags are easier to read."
 msgid "Conversation transcribed"
 msgstr "Conversation transcribed"
 
-#: src/features/support/staff/labels.ts:51
+#: src/features/support/staff/labels.ts:59
 msgid "Conversation: {name}"
 msgstr "Conversation: {name}"
 
@@ -5194,7 +5206,7 @@ msgstr "Deleted successfully"
 msgid "Deleting an organisation is a support-assisted operation. Email <0>support@dembrane.com</0> and we'll walk through it with you — all workspaces must be empty and deleted first."
 msgstr "Deleting an organisation is a support-assisted operation. Email <0>support@dembrane.com</0> and we'll walk through it with you — all workspaces must be empty and deleted first."
 
-#: src/features/support/staff/labels.ts:34
+#: src/features/support/staff/labels.ts:42
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx:214
 #: src/components/methodology/ProjectMethodologySection.tsx:131
 msgid "dembrane"
@@ -6837,7 +6849,7 @@ msgstr "Forgetting a saved memory"
 msgid "Forgot your password?"
 msgstr "Forgot your password?"
 
-#: src/features/support/staff/labels.ts:34
+#: src/features/support/staff/labels.ts:42
 msgid "Former user"
 msgstr "Former user"
 
@@ -7517,6 +7529,10 @@ msgstr "IBAN"
 msgid "ID"
 msgstr "ID"
 
+#: src/features/support/parts.tsx:41
+msgid "Idea"
+msgstr "Idea"
+
 #: src/routes/project/present/PresentRoute.tsx:221
 msgid "Ideas and how they connect"
 msgstr "Ideas and how they connect"
@@ -7725,13 +7741,13 @@ msgstr "Instructions for generating the verification outcome"
 #~ msgstr "Integrations & Export"
 
 #: src/routes/admin/AiCostsPanel.tsx:679
-#: src/features/support/staff/labels.ts:14
-#: src/features/support/staff/labels.ts:25
+#: src/features/support/staff/labels.ts:16
+#: src/features/support/staff/labels.ts:28
 #: src/features/support/staff/StaffNewTicketModal.tsx:81
 msgid "Internal"
 msgstr "Internal"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:244
+#: src/features/support/staff/StaffTicketRoute.tsx:241
 msgid "Internal note"
 msgstr "Internal note"
 
@@ -8254,7 +8270,7 @@ msgstr "Last audio"
 msgid "Last day on this budget"
 msgstr "Last day on this budget"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:192
+#: src/features/support/staff/StaffTicketRoute.tsx:189
 msgid "Last error: {code} at {time}"
 msgstr "Last error: {code} at {time}"
 
@@ -9077,7 +9093,7 @@ msgstr "MCP is a bridge that lets an AI assistant such as Claude, ChatGPT or Le 
 msgid "MCP URL"
 msgstr "MCP URL"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:164
+#: src/features/support/staff/StaffTicketRoute.tsx:161
 msgid "MCP: {client}"
 msgstr "MCP: {client}"
 
@@ -9152,7 +9168,7 @@ msgstr "Memory"
 msgid "Memory removed"
 msgstr "Memory removed"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:302
+#: src/features/support/staff/StaffTicketRoute.tsx:299
 #: src/features/support/staff/StaffNewTicketModal.tsx:120
 msgid "Message"
 msgstr "Message"
@@ -9162,7 +9178,7 @@ msgid "Message is too long (maximum 32,000 characters). Please attach conversati
 msgstr "Message is too long (maximum 32,000 characters). Please attach conversations or shorten your message."
 
 #: src/features/support/SupportTicketRoute.tsx:91
-#: src/features/support/staff/StaffTicketRoute.tsx:227
+#: src/features/support/staff/StaffTicketRoute.tsx:224
 msgid "Messages"
 msgstr "Messages"
 
@@ -9193,7 +9209,7 @@ msgstr "Methodology saved"
 msgid "Methodology updated"
 msgstr "Methodology updated"
 
-#: src/features/support/staff/InboxPanel.tsx:107
+#: src/features/support/staff/InboxPanel.tsx:138
 msgid "Metrics"
 msgstr "Metrics"
 
@@ -9209,7 +9225,7 @@ msgstr "min"
 msgid "min {minimum}"
 msgstr "min {minimum}"
 
-#: src/features/support/staff/labels.ts:7
+#: src/features/support/staff/labels.ts:9
 msgid "Mine"
 msgstr "Mine"
 
@@ -9610,10 +9626,10 @@ msgstr "New projects no longer add dembrane as a default transcription term."
 #~ msgid "New runs"
 #~ msgstr "New runs"
 
-#: src/features/support/SupportRoute.tsx:60
+#: src/features/support/SupportRoute.tsx:48
 #: src/features/support/NewTicketModal.tsx:50
 #: src/features/support/staff/StaffNewTicketModal.tsx:34
-#: src/features/support/staff/InboxPanel.tsx:93
+#: src/features/support/staff/InboxPanel.tsx:101
 msgid "New ticket"
 msgstr "New ticket"
 
@@ -9980,7 +9996,7 @@ msgstr "No one with this email"
 msgid "No one's on the workspace yet."
 msgstr "No one's on the workspace yet."
 
-#: src/features/support/SupportRoute.tsx:100
+#: src/features/support/parts.tsx:100
 msgid "No open tickets. Ask us anything, we answer here."
 msgstr "No open tickets. Ask us anything, we answer here."
 
@@ -10138,11 +10154,11 @@ msgstr "No tensions saved yet."
 msgid "No tensions yet. They appear after the first analysis."
 msgstr "No tensions yet. They appear after the first analysis."
 
-#: src/features/support/staff/InboxPanel.tsx:123
+#: src/features/support/staff/InboxPanel.tsx:160
 msgid "No tickets here."
 msgstr "No tickets here."
 
-#: src/features/support/SupportRoute.tsx:84
+#: src/features/support/SupportRoute.tsx:57
 msgid "No tickets yet. Ask us anything, we answer here."
 msgstr "No tickets yet. Ask us anything, we answer here."
 
@@ -10336,7 +10352,7 @@ msgstr "Not renewing"
 msgid "Not scheduled"
 msgstr "Not scheduled"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:387
+#: src/features/support/staff/StaffTicketRoute.tsx:384
 #: src/features/support/staff/MetricsView.tsx:18
 #: src/components/project/PortalSettingsOverview.tsx:53
 #: src/components/billing/BillingManager.tsx:1397
@@ -10432,7 +10448,7 @@ msgstr "Nothing saved yet. The assistant adds notes here as you chat."
 msgid "Nothing to suggest from this. Names, places and abbreviations help most."
 msgstr "Nothing to suggest from this. Names, places and abbreviations help most."
 
-#: src/features/support/staff/InboxPanel.tsx:78
+#: src/features/support/staff/InboxPanel.tsx:86
 msgid "Number, subject, organisation or email"
 msgstr "Number, subject, organisation or email"
 
@@ -10674,7 +10690,7 @@ msgstr "Open"
 msgid "Open {label}"
 msgstr "Open {label}"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:126
+#: src/features/support/staff/StaffTicketRoute.tsx:123
 msgid "Open account"
 msgstr "Open account"
 
@@ -10929,7 +10945,8 @@ msgstr "Org only"
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:705
 #: src/routes/organisation/OrganisationExternalView.tsx:39
 #: src/routes/onboarding/OnboardingRoute.tsx:151
-#: src/features/support/staff/InboxPanel.tsx:149
+#: src/features/support/staff/InboxPanel.tsx:122
+#: src/features/support/staff/InboxPanel.tsx:186
 #: src/features/sidebar/views/org/OrgHomeView.tsx:80
 #: src/features/sidebar/hooks/useSearchHits.ts:136
 #: src/components/training/StaffTrainingPanel.tsx:146
@@ -10985,6 +11002,10 @@ msgstr "Organisation only"
 #: src/components/workspace/OrganisationUsageRollup.tsx:518
 msgid "Organisation usage"
 msgstr "Organisation usage"
+
+#: src/features/support/staff/InboxPanel.tsx:120
+msgid "Organisation: {orgName}"
+msgstr "Organisation: {orgName}"
 
 #: src/features/sidebar/views/user/UserHomeView.tsx:97
 #: src/components/agent-access/AgentGrantsCard.tsx:95
@@ -11532,11 +11553,11 @@ msgstr "Pinned projects"
 msgid "Pinned templates"
 msgstr "Pinned templates"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:430
+#: src/features/support/staff/StaffTicketRoute.tsx:427
 msgid "Place"
 msgstr "Place"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:418
+#: src/features/support/staff/StaffTicketRoute.tsx:415
 msgid "Place in workspace"
 msgstr "Place in workspace"
 
@@ -11888,7 +11909,7 @@ msgstr "Presentation update failed"
 msgid "Presentation updated"
 msgstr "Presentation updated"
 
-#: src/features/support/staff/labels.ts:57
+#: src/features/support/staff/labels.ts:65
 msgid "Presentation: {name}"
 msgstr "Presentation: {name}"
 
@@ -12906,11 +12927,11 @@ msgid "Replies to participants"
 msgstr "Replies to participants"
 
 #: src/features/support/SupportTicketRoute.tsx:131
-#: src/features/support/staff/StaffTicketRoute.tsx:339
+#: src/features/support/staff/StaffTicketRoute.tsx:336
 msgid "Reply"
 msgstr "Reply"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:332
+#: src/features/support/staff/StaffTicketRoute.tsx:329
 msgid "Reply and resolve"
 msgstr "Reply and resolve"
 
@@ -13131,7 +13152,7 @@ msgstr "Requested"
 msgid "Requested and scheduled trainings. Mark a training complete to grant each attendee a one-year license."
 msgstr "Requested and scheduled trainings. Mark a training complete to grant each attendee a one-year license."
 
-#: src/features/support/staff/InboxPanel.tsx:152
+#: src/features/support/staff/InboxPanel.tsx:189
 #: src/components/training/StaffTrainingPanel.tsx:149
 msgid "Requester"
 msgstr "Requester"
@@ -13228,18 +13249,18 @@ msgstr "Reset to default"
 msgid "Resets on {resets}"
 msgstr "Resets on {resets}"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:376
+#: src/features/support/staff/StaffTicketRoute.tsx:373
 msgid "Resolve"
 msgstr "Resolve"
 
 #: src/features/support/labels.ts:12
-#: src/features/support/staff/labels.ts:10
-#: src/features/support/staff/labels.ts:16
+#: src/features/support/staff/labels.ts:12
+#: src/features/support/staff/labels.ts:18
 #: src/features/support/staff/MetricsView.tsx:55
 msgid "Resolved"
 msgstr "Resolved"
 
-#: src/features/support/SupportRoute.tsx:118
+#: src/features/support/parts.tsx:118
 msgid "Resolved ({count})"
 msgstr "Resolved ({count})"
 
@@ -13296,7 +13317,7 @@ msgstr "Results"
 msgid "Results could not be loaded."
 msgstr "Results could not be loaded."
 
-#: src/features/support/staff/InboxPanel.tsx:114
+#: src/features/support/staff/InboxPanel.tsx:145
 msgid "Results in all tickets, open and resolved."
 msgstr "Results in all tickets, open and resolved."
 
@@ -13772,7 +13793,7 @@ msgstr "Scroll to bottom"
 msgid "Scrolling to the bottom of a transcript now reaches the very end."
 msgstr "Scrolling to the bottom of a transcript now reaches the very end."
 
-#: src/features/support/staff/InboxPanel.tsx:77
+#: src/features/support/staff/InboxPanel.tsx:85
 #: src/features/sidebar/blocks/SearchBlock.tsx:95
 #: src/features/sidebar/blocks/SearchBlock.tsx:106
 #: src/features/sidebar/blocks/SearchBlock.tsx:116
@@ -14258,7 +14279,7 @@ msgstr "Session name"
 #~ msgid "Session Name"
 #~ msgstr "Session Name"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:215
+#: src/features/support/staff/StaffTicketRoute.tsx:212
 msgid "Session replay"
 msgstr "Session replay"
 
@@ -14935,7 +14956,7 @@ msgstr "Sorry, we cannot process this request due to an LLM provider's content p
 msgid "Sort"
 msgstr "Sort"
 
-#: src/features/support/staff/InboxPanel.tsx:155
+#: src/features/support/staff/InboxPanel.tsx:192
 #: src/components/results/curate/TensionsTab.tsx:84
 #: src/components/results/curate/StakeholdersTab.tsx:54
 #: src/components/results/curate/PopcornTab.tsx:53
@@ -15149,7 +15170,7 @@ msgstr "Statement"
 
 #: src/routes/admin/AdminSettingsRoute.tsx:1688
 #: src/routes/admin/AdminSettingsRoute.tsx:2630
-#: src/features/support/staff/InboxPanel.tsx:158
+#: src/features/support/staff/InboxPanel.tsx:195
 #: src/components/workspace/OrganisationUsageRollup.tsx:430
 #: src/components/training/StaffTrainingPanel.tsx:167
 #: src/components/results/ResultsList.tsx:283
@@ -15348,7 +15369,7 @@ msgstr "Suggested verification prompt"
 msgid "Suggested:"
 msgstr "Suggested:"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:388
+#: src/features/support/staff/StaffTicketRoute.tsx:385
 msgid "Suggested: {suggested}"
 msgstr "Suggested: {suggested}"
 
@@ -15421,16 +15442,16 @@ msgid "Superseded"
 msgstr "Superseded"
 
 #: src/features/support/SupportTicketRoute.tsx:58
-#: src/features/support/SupportRoute.tsx:50
-#: src/features/support/staff/StaffTicketRoute.tsx:87
+#: src/features/support/SupportRoute.tsx:38
+#: src/features/support/staff/StaffTicketRoute.tsx:83
 #: src/features/sidebar/views/HelpView.tsx:28
 #: src/features/sidebar/blocks/HelpBlock.tsx:48
 msgid "Support"
 msgstr "Support"
 
 #: src/features/support/SupportTicketRoute.tsx:44
-#: src/features/support/SupportRoute.tsx:28
-#: src/features/support/staff/StaffTicketRoute.tsx:73
+#: src/features/support/SupportRoute.tsx:16
+#: src/features/support/staff/StaffTicketRoute.tsx:69
 msgid "Support | dembrane"
 msgstr "Support | dembrane"
 
@@ -16162,7 +16183,7 @@ msgstr "The report ends with an invitation to add your voice."
 msgid "The report may start up to 5 minutes after the chosen time."
 msgstr "The report may start up to 5 minutes after the chosen time."
 
-#: src/features/support/staff/StaffTicketRoute.tsx:412
+#: src/features/support/staff/StaffTicketRoute.tsx:409
 msgid "The requester is not in any workspace"
 msgstr "The requester is not in any workspace"
 
@@ -16887,7 +16908,7 @@ msgstr "Tick as many as relevant"
 msgid "Tick the ones you want. The rest stay as the template sets them."
 msgstr "Tick the ones you want. The rest stay as the template sets them."
 
-#: src/features/support/staff/InboxPanel.tsx:146
+#: src/features/support/staff/InboxPanel.tsx:183
 msgid "Ticket"
 msgstr "Ticket"
 
@@ -17463,11 +17484,11 @@ msgstr "Unable to load the generated outcome. Please try again."
 msgid "Unable to process this chunk"
 msgstr "Unable to process this chunk"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:368
+#: src/features/support/staff/StaffTicketRoute.tsx:365
 msgid "Unassign"
 msgstr "Unassign"
 
-#: src/features/support/staff/labels.ts:6
+#: src/features/support/staff/labels.ts:8
 msgid "Unassigned"
 msgstr "Unassigned"
 
@@ -17553,7 +17574,7 @@ msgstr "Unpin a project first (max 3)"
 msgid "Unpin project"
 msgstr "Unpin project"
 
-#: src/features/support/staff/labels.ts:26
+#: src/features/support/staff/labels.ts:29
 msgid "Unplaced"
 msgstr "Unplaced"
 
@@ -17668,7 +17689,7 @@ msgstr "Update rhythm"
 #~ msgid "updated"
 #~ msgstr "updated"
 
-#: src/features/support/staff/InboxPanel.tsx:167
+#: src/features/support/staff/InboxPanel.tsx:204
 #: src/components/chat/InsightNoteCard.tsx:176
 msgid "Updated"
 msgstr "Updated"
@@ -18012,8 +18033,12 @@ msgid "Using webhooks? We'd love to hear from you"
 msgstr "Using webhooks? We'd love to hear from you"
 
 #: src/features/support/staff/MetricsView.tsx:83
-msgid "UTC months. Medians count requests only; first response leaves out tickets dembrane opened. Internal tickets are left out of the monthly rows, imported ones count only as opened."
-msgstr "UTC months. Medians count requests only; first response leaves out tickets dembrane opened. Internal tickets are left out of the monthly rows, imported ones count only as opened."
+msgid "UTC months. Medians count requests only and leave out tickets dembrane opened. Internal tickets are left out of the monthly rows, imported ones count only as opened."
+msgstr "UTC months. Medians count requests only and leave out tickets dembrane opened. Internal tickets are left out of the monthly rows, imported ones count only as opened."
+
+#: src/features/support/staff/MetricsView.tsx:83
+#~ msgid "UTC months. Medians count requests only; first response leaves out tickets dembrane opened. Internal tickets are left out of the monthly rows, imported ones count only as opened."
+#~ msgstr "UTC months. Medians count requests only; first response leaves out tickets dembrane opened. Internal tickets are left out of the monthly rows, imported ones count only as opened."
 
 #: src/components/map/attributes.ts:352
 #: src/components/map/panels/ClusterSummary.tsx:160
@@ -18277,8 +18302,8 @@ msgstr "Waiting for the first conversation with a transcript."
 msgid "Waiting for the next node"
 msgstr "Waiting for the next node"
 
-#: src/features/support/staff/labels.ts:8
-#: src/features/support/staff/labels.ts:18
+#: src/features/support/staff/labels.ts:10
+#: src/features/support/staff/labels.ts:20
 msgid "Waiting on dembrane"
 msgstr "Waiting on dembrane"
 
@@ -18990,7 +19015,7 @@ msgstr "Would you like to add this tag to your current filters?"
 msgid "Write a reply"
 msgstr "Write a reply"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:303
+#: src/features/support/staff/StaffTicketRoute.tsx:300
 msgid "Write a reply or an internal note"
 msgstr "Write a reply or an internal note"
 
@@ -19028,8 +19053,8 @@ msgstr "Yes"
 #~ msgstr "you"
 
 #: src/features/support/labels.ts:77
-#: src/features/support/staff/labels.ts:32
-#: src/features/support/staff/InboxPanel.tsx:212
+#: src/features/support/staff/labels.ts:40
+#: src/features/support/staff/InboxPanel.tsx:255
 #: src/components/chat/BaseMessage.tsx:34
 msgid "You"
 msgstr "You"
@@ -19037,6 +19062,10 @@ msgstr "You"
 #: src/routes/admin/AdminSettingsRoute.tsx:1014
 msgid "You already have access to this workspace."
 msgstr "You already have access to this workspace."
+
+#: src/components/feedback/ReportIssueModal.tsx:258
+msgid "You and dembrane can see this."
+msgstr "You and dembrane can see this."
 
 #: src/portal/routes/ProjectUnsubscribe.tsx:78
 msgid "You are already unsubscribed or your link is invalid."
@@ -19299,7 +19328,7 @@ msgstr "You were trying to {action}."
 msgid "You, your admins and dembrane can see this ticket."
 msgstr "You, your admins and dembrane can see this ticket."
 
-#: src/components/feedback/ReportIssueModal.tsx:255
+#: src/components/feedback/ReportIssueModal.tsx:256
 msgid "You, your admins and dembrane can see this."
 msgstr "You, your admins and dembrane can see this."
 

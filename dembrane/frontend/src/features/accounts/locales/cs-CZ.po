@@ -498,8 +498,7 @@ msgstr "Schválit"
 msgid "Approve and place the offer"
 msgstr "Schválit a umístit nabídku"
 
-#: src/features/accounts/customer/TalkToUs.tsx:59
-#: src/features/accounts/customer/Questions.tsx:55
+#: src/features/accounts/customer/TalkToUs.tsx:58
 msgid "Ask a question"
 msgstr "Položit otázku"
 
@@ -583,7 +582,7 @@ msgstr "Fakturační údaje aktualizovány"
 msgid "Body"
 msgstr "Text"
 
-#: src/features/accounts/customer/TalkToUs.tsx:67
+#: src/features/accounts/customer/TalkToUs.tsx:66
 #: src/features/accounts/customer/NextSteps.tsx:567
 #: src/features/accounts/customer/BookCallModal.tsx:26
 msgid "Book a call"
@@ -645,7 +644,7 @@ msgstr "Hovor domluven"
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:266
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:329
 #: src/features/accounts/customer/WhoSigns.tsx:460
-#: src/features/accounts/customer/Questions.tsx:250
+#: src/features/accounts/customer/Questions.tsx:199
 #: src/features/accounts/customer/BillingForm.tsx:551
 #: src/features/accounts/customer/room/FirstVisitQuestion.tsx:100
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:428
@@ -934,7 +933,7 @@ msgstr "Na míru"
 
 #: src/features/accounts/format.ts:121
 #: src/features/accounts/staff/AccountCardRoute.tsx:1019
-#: src/features/accounts/customer/Questions.tsx:171
+#: src/features/accounts/customer/Questions.tsx:121
 msgid "Customer"
 msgstr "Zákazník"
 
@@ -1088,8 +1087,8 @@ msgstr "Dokument stažen zpět"
 #: src/features/accounts/staff/AccountCardRoute.tsx:332
 #: src/features/accounts/staff/AccountCardRoute.tsx:662
 #: src/features/accounts/customer/DocumentsTable.tsx:37
-#: src/features/accounts/customer/AccountRoute.tsx:123
-#: src/features/accounts/customer/AccountRoute.tsx:123
+#: src/features/accounts/customer/AccountRoute.tsx:122
+#: src/features/accounts/customer/AccountRoute.tsx:122
 msgid "Documents"
 msgstr "Dokumenty"
 
@@ -1401,7 +1400,7 @@ msgstr "Začínáme"
 #~ msgid "Give a VAT, KvK or KBO number."
 #~ msgstr "Uveďte číslo VAT, KvK nebo KBO."
 
-#: src/features/accounts/customer/TalkToUs.tsx:52
+#: src/features/accounts/customer/TalkToUs.tsx:51
 msgid "Give feedback"
 msgstr "Dát zpětnou vazbu"
 
@@ -1799,7 +1798,7 @@ msgstr "Můžete také odsouhlasit zpracování údajů za vaši organizaci?"
 msgid "Members"
 msgstr "Members"
 
-#: src/features/accounts/customer/Questions.tsx:240
+#: src/features/accounts/customer/Questions.tsx:189
 msgid "Message"
 msgstr "Zpráva"
 
@@ -1847,7 +1846,7 @@ msgstr "Nové demo"
 msgid "New demo | dembrane"
 msgstr "Nové demo | dembrane"
 
-#: src/features/accounts/customer/Questions.tsx:57
+#: src/features/accounts/customer/Questions.tsx:44
 msgid "New message"
 msgstr "Nová zpráva"
 
@@ -1940,7 +1939,7 @@ msgstr "Žádné možnosti nevybrány. Celkem {total} vč. DPH."
 msgid "No organisations match."
 msgstr "Žádné odpovídající organizace."
 
-#: src/features/accounts/customer/Questions.tsx:70
+#: src/features/accounts/customer/Questions.tsx:55
 msgid "No questions yet."
 msgstr "Zatím žádné otázky."
 
@@ -2047,7 +2046,7 @@ msgstr "Zatím tu nic není."
 #~ msgid "Nothing needs you right now. We are working on our part."
 #~ msgstr "Teď na vás nic nečeká. Pracujeme na své části."
 
-#: src/features/accounts/customer/AccountRoute.tsx:192
+#: src/features/accounts/customer/AccountRoute.tsx:191
 #: src/features/accounts/customer/AccountPickerRoute.tsx:54
 msgid "Nothing to do right now."
 msgstr "V tuto chvíli není co dělat."
@@ -2148,7 +2147,7 @@ msgstr "Tento koncept vidí jen zaměstnanci. Při odeslání dostane datum toho
 #~ msgid "Only the organisation's admins and billing contacts see the account."
 #~ msgstr "Účet vidí pouze správci a fakturační kontakty organizace."
 
-#: src/features/accounts/customer/AccountRoute.tsx:268
+#: src/features/accounts/customer/AccountRoute.tsx:267
 msgid "Only the organisation's admins and billing contacts see this page."
 msgstr "Tuto stránku vidí jen správci a fakturační kontakty organizace."
 
@@ -2327,7 +2326,7 @@ msgstr "Jiné"
 msgid "Other members"
 msgstr "Ostatní členové"
 
-#: src/features/accounts/customer/TalkToUs.tsx:60
+#: src/features/accounts/customer/TalkToUs.tsx:59
 msgid "Our answer appears here, on this page."
 msgstr "Naše odpověď se zobrazí zde, na této stránce."
 
@@ -2412,7 +2411,7 @@ msgstr "PDF, nebo e-mail jako EML"
 msgid "Peppol ID"
 msgstr "Peppol ID"
 
-#: src/features/accounts/customer/TalkToUs.tsx:68
+#: src/features/accounts/customer/TalkToUs.tsx:67
 msgid "Pick a time that suits you."
 msgstr "Vyberte si čas, který vám vyhovuje."
 
@@ -2544,7 +2543,7 @@ msgstr "Dotaz uzavřen"
 msgid "Question opened"
 msgstr "Dotaz otevřen"
 
-#: src/features/accounts/customer/Questions.tsx:42
+#: src/features/accounts/customer/Questions.tsx:34
 msgid "Questions"
 msgstr "Dotazy"
 
@@ -2653,15 +2652,19 @@ msgstr "Odebrat oddíl"
 msgid "Replaces {now}"
 msgstr "Místo {now}"
 
-#: src/features/accounts/customer/Questions.tsx:179
-#: src/features/accounts/customer/Questions.tsx:204
+#: src/features/accounts/customer/Questions.tsx:130
+#: src/features/accounts/customer/Questions.tsx:153
 #: src/features/accounts/customer/NextSteps.tsx:335
 msgid "Reply"
 msgstr "Odpovědět"
 
 #: src/features/accounts/customer/Questions.tsx:194
-msgid "Reply and close"
-msgstr "Odpovědět a uzavřít"
+#~ msgid "Reply and close"
+#~ msgstr "Odpovědět a uzavřít"
+
+#: src/features/accounts/customer/Questions.tsx:144
+msgid "Reply and resolve"
+msgstr "Odpovědět a vyřešit"
 
 #: src/features/accounts/customer/room/copy.ts:34
 msgid "represent staff or stakeholders"
@@ -2681,7 +2684,6 @@ msgid "Research"
 msgstr "Výzkum"
 
 #: src/features/accounts/format.ts:98
-#: src/features/accounts/customer/Questions.tsx:274
 msgid "Resolved"
 msgstr "Vyřešeno"
 
@@ -2801,7 +2803,7 @@ msgstr "Vyberte pole a nastavte jeho typ, popisek a zda je povinné. Přetažen�
 
 #: src/features/accounts/staff/EmailCustomerModal.tsx:131
 #: src/features/accounts/staff/AccountCardRoute.tsx:262
-#: src/features/accounts/customer/Questions.tsx:263
+#: src/features/accounts/customer/Questions.tsx:212
 #: src/features/accounts/customer/NextSteps.tsx:672
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:289
 msgid "Send"
@@ -2933,7 +2935,7 @@ msgstr "Podíl (%)"
 #: src/features/accounts/signing/SignRoute.tsx:209
 #: src/features/accounts/customer/DocumentsTable.tsx:188
 #: src/features/accounts/customer/DocumentsTable.tsx:193
-#: src/features/accounts/customer/AccountRoute.tsx:146
+#: src/features/accounts/customer/AccountRoute.tsx:145
 msgid "Share with a colleague"
 msgstr "Sdílet s kolegou"
 
@@ -3198,7 +3200,7 @@ msgstr "Krok {count} ze 2"
 
 #: src/features/accounts/staff/SendOfferModals.tsx:144
 #: src/features/accounts/staff/SendOfferModals.tsx:156
-#: src/features/accounts/customer/Questions.tsx:234
+#: src/features/accounts/customer/Questions.tsx:183
 msgid "Subject"
 msgstr "Předmět"
 
@@ -3223,7 +3225,7 @@ msgstr "Systém"
 msgid "Takes the public link down until you publish again."
 msgstr "Veřejný odkaz přestane fungovat, dokud znovu nezveřejníte."
 
-#: src/features/accounts/customer/TalkToUs.tsx:40
+#: src/features/accounts/customer/TalkToUs.tsx:36
 msgid "Talk to us"
 msgstr "Napište nám"
 
@@ -3261,8 +3263,8 @@ msgstr "Úkol stažen"
 
 #: src/features/accounts/staff/AccountCardRoute.tsx:500
 #: src/features/accounts/help/SignPromptBanner/SignPromptBanner.tsx:40
-#: src/features/accounts/customer/AccountRoute.tsx:114
-#: src/features/accounts/customer/AccountRoute.tsx:114
+#: src/features/accounts/customer/AccountRoute.tsx:113
+#: src/features/accounts/customer/AccountRoute.tsx:113
 #: src/features/accounts/customer/AccountPickerRoute.tsx:44
 msgid "Tasks"
 msgstr "Úkoly"
@@ -3275,7 +3277,7 @@ msgstr "Úkoly | dembrane"
 msgid "Tell us how your organisation receives invoices"
 msgstr "Napište nám, jak vaše organizace přijímá faktury"
 
-#: src/features/accounts/customer/TalkToUs.tsx:53
+#: src/features/accounts/customer/TalkToUs.tsx:52
 msgid "Tell us what works and what does not."
 msgstr "Řekněte nám, co funguje a co ne."
 
@@ -3582,7 +3584,7 @@ msgstr "Tento odkaz už nefunguje"
 #~ msgid "This organisation has no account yet"
 #~ msgstr "Tato organizace zatím nemá účet"
 
-#: src/features/accounts/customer/AccountRoute.tsx:273
+#: src/features/accounts/customer/AccountRoute.tsx:272
 msgid "This page could not be loaded. Try again in a moment."
 msgstr "Stránku se nepodařilo načíst. Zkuste to za chvíli znovu."
 
@@ -3850,8 +3852,8 @@ msgid "Watch the tutorial"
 msgstr "Podívejte se na návod"
 
 #: src/features/accounts/customer/Questions.tsx:276
-msgid "We are on it"
-msgstr "Pracujeme na tom"
+#~ msgid "We are on it"
+#~ msgstr "Pracujeme na tom"
 
 #: src/features/accounts/customer/NextSteps.tsx:479
 msgid "We are on it."
@@ -3967,8 +3969,8 @@ msgstr "Nemáme DIČ"
 #~ msgstr "Tyto údaje uvedeme na vaší faktuře."
 
 #: src/features/accounts/customer/Questions.tsx:275
-msgid "We replied"
-msgstr "Odpověděli jsme"
+#~ msgid "We replied"
+#~ msgstr "Odpověděli jsme"
 
 #~ msgid "We send them their own link to this document."
 #~ msgstr "Zašleme jim jejich vlastní odkaz na tento dokument."
@@ -4092,7 +4094,7 @@ msgstr "Vzít zpět"
 msgid "Withdrawn"
 msgstr "Vzato zpět"
 
-#: src/features/accounts/customer/Questions.tsx:180
+#: src/features/accounts/customer/Questions.tsx:131
 msgid "Write a reply"
 msgstr "Napsat odpověď"
 
@@ -4114,8 +4116,8 @@ msgid "you"
 msgstr "ty"
 
 #: src/features/accounts/customer/Questions.tsx:170
-msgid "You"
-msgstr "Vy"
+#~ msgid "You"
+#~ msgstr "Vy"
 
 #: src/features/accounts/signing/SignGate.tsx:683
 msgid "You accepted this invitation"
@@ -4252,7 +4254,7 @@ msgstr "Vlastní řádek (nepovinné)"
 msgid "Your PO number is empty."
 msgstr "Číslo objednávky je prázdné."
 
-#: src/features/accounts/customer/Questions.tsx:240
+#: src/features/accounts/customer/Questions.tsx:189
 msgid "Your question"
 msgstr "Váš dotaz"
 

@@ -9,11 +9,13 @@ import {
 import { schema } from "@dembrane/db";
 import type { Signed } from "@dembrane/http";
 import {
+  customerAuthorNames,
   openTicket,
   orgTickets,
   postMessage,
   resolveTicket,
   STAFF_VIEWER,
+  type Ticket,
   type ViewerFacts,
 } from "@dembrane/support";
 import { and, eq, gt, isNull } from "drizzle-orm";
@@ -160,6 +162,7 @@ export async function accountCard(d: AccountsDeps, who: Signed, orgId: string) {
         gt(schema.org_invite.expires_at, d.now().toISOString()),
       ),
     );
+  const authors = await customerAuthorNames(d.db, tickets);
   const demo = events.find((e) => e.type === "demo.seeded");
   const staffNames = await store.userNames(
     d.db,
@@ -230,7 +233,7 @@ export async function accountCard(d: AccountsDeps, who: Signed, orgId: string) {
         })
       : [],
     tasks: tasks.map((t) => taskView(t, docs)),
-    tickets: tickets.map((t) => ticketView(t, asCard(who))),
+    tickets: tickets.map((t) => ticketView(t, asCard(who), authors)),
     open_tickets: ticketCounts.open,
     total_tickets: ticketCounts.total,
     timeline: events.map((e) => eventView(e, staffNames)),
@@ -1542,6 +1545,8 @@ const asCard = (who: Signed): ViewerFacts => ({
   ...STAFF_VIEWER(who.directusUserId),
   staff: false,
 });
+const cardTicket = async (d: AccountsDeps, who: Signed, t: Ticket) =>
+  ticketView(t, asCard(who), await customerAuthorNames(d.db, [t]));
 
 export async function staffOpenTicket(
   d: AccountsDeps,
@@ -1550,7 +1555,9 @@ export async function staffOpenTicket(
   input: { subject: string; body: string },
 ) {
   const org = await staffOrg(d, orgId);
-  return ticketView(
+  return cardTicket(
+    d,
+    who,
     await d.db.transaction(async (tx) => {
       const opened = await openTicket(tx, {
         orgId: org.id,
@@ -1572,7 +1579,6 @@ export async function staffOpenTicket(
       });
       return opened;
     }),
-    asCard(who),
   );
 }
 
@@ -1585,7 +1591,9 @@ export async function staffReply(
 ) {
   const org = await staffOrg(d, orgId);
   const ticket = await visibleTicket(d, org.id, ticketId, STAFF_VIEWER(who.directusUserId));
-  return ticketView(
+  return cardTicket(
+    d,
+    who,
     await d.db.transaction(async (tx) => {
       const replied = await postMessage(tx, {
         ticketId: ticket.id,
@@ -1608,14 +1616,15 @@ export async function staffReply(
       });
       return replied;
     }),
-    asCard(who),
   );
 }
 
 export async function closeTicket(d: AccountsDeps, who: Signed, orgId: string, ticketId: string) {
   const org = await staffOrg(d, orgId);
   const ticket = await visibleTicket(d, org.id, ticketId, STAFF_VIEWER(who.directusUserId));
-  return ticketView(
+  return cardTicket(
+    d,
+    who,
     await d.db.transaction(async (tx) => {
       const resolved = await resolveTicket(tx, { ticketId: ticket.id, now: d.now().toISOString() });
       await emit(d, tx, {
@@ -1626,6 +1635,5 @@ export async function closeTicket(d: AccountsDeps, who: Signed, orgId: string, t
       });
       return resolved;
     }),
-    asCard(who),
   );
 }

@@ -44,8 +44,15 @@ export function inbox(
   staffUserId: string,
   queue: Queue,
   search: string | null,
+  orgId: string | null = null,
 ): Promise<InboxRow[]> {
-  return inboxRows(c, { queue, staffUserId, search: parseSearch(search), limit: INBOX_LIMIT });
+  return inboxRows(c, {
+    queue,
+    staffUserId,
+    search: parseSearch(search),
+    orgId,
+    limit: INBOX_LIMIT,
+  });
 }
 
 /** Every message, internal notes included. */

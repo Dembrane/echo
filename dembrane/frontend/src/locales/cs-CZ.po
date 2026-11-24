@@ -726,7 +726,7 @@ msgstr "{counted} započteno"
 msgid "{currentCadence} min"
 msgstr "{currentCadence} min"
 
-#: src/features/support/staff/labels.ts:71
+#: src/features/support/staff/labels.ts:79
 msgid "{d} d"
 msgstr "{d} d"
 
@@ -763,8 +763,8 @@ msgid "{from} → {to}"
 msgstr "{from} → {to}"
 
 #: src/routes/admin/FreeLimitsPanel.tsx:84
-#: src/features/support/staff/labels.ts:72
-#: src/features/support/staff/labels.ts:76
+#: src/features/support/staff/labels.ts:80
+#: src/features/support/staff/labels.ts:84
 msgid "{h} h"
 msgstr "{h} h"
 
@@ -819,7 +819,7 @@ msgstr "{liveProjectCount, plural, one {Delete the # project in this workspace b
 #. Minutes under an hour, as in 45 min
 #: src/routes/admin/FreeLimitsPanel.tsx:85
 #: src/lib/time.ts:31
-#: src/features/support/staff/labels.ts:77
+#: src/features/support/staff/labels.ts:85
 msgid "{m} min"
 msgstr "{m} min"
 
@@ -861,6 +861,10 @@ msgstr "{newErrors, plural, one {# konverzaci se nepodařilo přepsat.} few {# k
 #: src/components/chat/CanvasSuggestionCard.tsx:106
 msgid "{nextCadence} min"
 msgstr "{nextCadence} min"
+
+#: src/features/support/staff/labels.ts:29
+msgid "{org} (unplaced)"
+msgstr "{org} (nezařazeno)"
 
 #: src/components/project/ProjectListItem.tsx:107
 #: src/components/project/PinnedProjectCard.tsx:82
@@ -1042,7 +1046,7 @@ msgstr "+{0} more"
 #~ msgid "+{hiddenCount} conversations"
 #~ msgstr "+{hiddenCount} conversations"
 
-#: src/features/support/staff/labels.ts:65
+#: src/features/support/staff/labels.ts:73
 msgid "< 1 min"
 msgstr "< 1 min"
 
@@ -1617,7 +1621,7 @@ msgstr "Před použitím přidejte text cíle."
 msgid "Add images"
 msgstr "Přidat obrázky"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:321
+#: src/features/support/staff/StaffTicketRoute.tsx:318
 msgid "Add internal note"
 msgstr "Přidat interní poznámku"
 
@@ -2005,7 +2009,7 @@ msgstr "All files were uploaded successfully."
 msgid "All kinds"
 msgstr "Všechny druhy"
 
-#: src/features/support/staff/labels.ts:9
+#: src/features/support/staff/labels.ts:11
 msgid "All open"
 msgstr "Všechny otevřené"
 
@@ -2043,6 +2047,10 @@ msgstr "Všechny šablony"
 
 #~ msgid "All Templates"
 #~ msgstr "All Templates"
+
+#: src/features/support/staff/InboxPanel.tsx:150
+msgid "All tickets of this organisation, open and resolved."
+msgstr "Všechny požadavky této organizace, otevřené i vyřešené."
 
 #: src/routes/admin/AdminSettingsRoute.tsx:2028
 #: src/components/workspace/OrganisationUsageRollup.tsx:561
@@ -2335,7 +2343,7 @@ msgstr "jiný projekt"
 msgid "another reason"
 msgstr "jiný důvod"
 
-#: src/features/support/staff/labels.ts:17
+#: src/features/support/staff/labels.ts:19
 msgid "Answered"
 msgstr "Zodpovězeno"
 
@@ -2643,15 +2651,15 @@ msgstr "Požádejte svého správce"
 msgid "Assign"
 msgstr "Přiřadit"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:368
+#: src/features/support/staff/StaffTicketRoute.tsx:365
 msgid "Assign to me"
 msgstr "Přiřadit mně"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:382
+#: src/features/support/staff/StaffTicketRoute.tsx:379
 msgid "Assigned to {holder}"
 msgstr "Přiřazeno uživateli {holder}"
 
-#: src/features/support/staff/InboxPanel.tsx:164
+#: src/features/support/staff/InboxPanel.tsx:201
 msgid "Assignee"
 msgstr "Přiřazeno"
 
@@ -2675,7 +2683,7 @@ msgstr "Paměť asistenta"
 #~ msgstr "Odpovědi asistenta"
 
 #. placeholder {0}: ticket.page_context
-#: src/features/support/staff/StaffTicketRoute.tsx:134
+#: src/features/support/staff/StaffTicketRoute.tsx:131
 msgid "Assistant's note: {0}"
 msgstr "Poznámka asistenta: {0}"
 
@@ -3154,7 +3162,7 @@ msgstr "Volání, ke kterým nebyl přiřazen žádný účet"
 #~ msgid "Calls with no account or internal payer"
 #~ msgstr "Volání bez účtu nebo interního plátce"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:164
+#: src/features/support/staff/StaffTicketRoute.tsx:161
 msgid "Came from:"
 msgstr "Přišel z:"
 
@@ -3328,7 +3336,7 @@ msgstr "Nastavení plátna"
 #~ msgid "Canvas ticks"
 #~ msgstr "Kroky na plátně"
 
-#: src/features/support/staff/labels.ts:55
+#: src/features/support/staff/labels.ts:63
 msgid "Canvas: {name}"
 msgstr "Plátno: {name}"
 
@@ -3348,8 +3356,8 @@ msgstr "Card"
 msgid "Catch up {0}"
 msgstr "Dohnání {0}"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:386
-#: src/features/support/staff/InboxPanel.tsx:161
+#: src/features/support/staff/StaffTicketRoute.tsx:383
+#: src/features/support/staff/InboxPanel.tsx:198
 msgid "Category"
 msgstr "Kategorie"
 
@@ -3548,7 +3556,7 @@ msgstr "Chat před odesláním upozorní na překročení limitu znaků."
 msgid "Chat with individual conversations."
 msgstr "Chat s jednotlivými konverzacemi."
 
-#: src/features/support/staff/labels.ts:53
+#: src/features/support/staff/labels.ts:61
 msgid "Chat: {name}"
 msgstr "Chat: {name}"
 
@@ -3747,6 +3755,10 @@ msgstr "Vymazat vše"
 #: src/components/conversation/ConversationsMiniList.tsx:274
 msgid "Clear filters"
 msgstr "Clear filters"
+
+#: src/features/support/staff/InboxPanel.tsx:114
+msgid "Clear organisation"
+msgstr "Zrušit výběr organizace"
 
 #: src/routes/workspaces/WorkspaceSelectorRoute.tsx:266
 #: src/routes/project/ProjectsHome.tsx:464
@@ -4311,7 +4323,7 @@ msgstr "Štítky rozhovorů jsou lépe čitelné."
 msgid "Conversation transcribed"
 msgstr "Rozhovor přepsán"
 
-#: src/features/support/staff/labels.ts:51
+#: src/features/support/staff/labels.ts:59
 msgid "Conversation: {name}"
 msgstr "Rozhovor: {name}"
 
@@ -5194,7 +5206,7 @@ msgstr "Deleted successfully"
 msgid "Deleting an organisation is a support-assisted operation. Email <0>support@dembrane.com</0> and we'll walk through it with you — all workspaces must be empty and deleted first."
 msgstr "Smazání organizace probíhá s pomocí podpory. Napište na <0>support@dembrane.com</0> a projdeme to s vámi. Všechny pracovní prostory musí být nejprve vyprázdněny a smazány."
 
-#: src/features/support/staff/labels.ts:34
+#: src/features/support/staff/labels.ts:42
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx:214
 #: src/components/methodology/ProjectMethodologySection.tsx:131
 msgid "dembrane"
@@ -6837,7 +6849,7 @@ msgstr "Odstraňuje se uložená vzpomínka"
 msgid "Forgot your password?"
 msgstr "Forgot your password?"
 
-#: src/features/support/staff/labels.ts:34
+#: src/features/support/staff/labels.ts:42
 msgid "Former user"
 msgstr "Bývalý uživatel"
 
@@ -7517,6 +7529,10 @@ msgstr "IBAN"
 msgid "ID"
 msgstr "ID"
 
+#: src/features/support/parts.tsx:41
+msgid "Idea"
+msgstr "Nápad"
+
 #: src/routes/project/present/PresentRoute.tsx:221
 msgid "Ideas and how they connect"
 msgstr "Myšlenky a jejich souvislosti"
@@ -7725,13 +7741,13 @@ msgstr "Instructions for generating the verification outcome"
 #~ msgstr "Integrations & Export"
 
 #: src/routes/admin/AiCostsPanel.tsx:679
-#: src/features/support/staff/labels.ts:14
-#: src/features/support/staff/labels.ts:25
+#: src/features/support/staff/labels.ts:16
+#: src/features/support/staff/labels.ts:28
 #: src/features/support/staff/StaffNewTicketModal.tsx:81
 msgid "Internal"
 msgstr "Interní"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:244
+#: src/features/support/staff/StaffTicketRoute.tsx:241
 msgid "Internal note"
 msgstr "Interní poznámka"
 
@@ -8254,7 +8270,7 @@ msgstr "Poslední zvuk"
 msgid "Last day on this budget"
 msgstr "Poslední den tohoto rozpočtu"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:192
+#: src/features/support/staff/StaffTicketRoute.tsx:189
 msgid "Last error: {code} at {time}"
 msgstr "Poslední chyba: {code} v {time}"
 
@@ -9077,7 +9093,7 @@ msgstr "MCP představuje propojení, které umožňuje asistentům AI (jako Clau
 msgid "MCP URL"
 msgstr "MCP URL"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:164
+#: src/features/support/staff/StaffTicketRoute.tsx:161
 msgid "MCP: {client}"
 msgstr "MCP: {client}"
 
@@ -9152,7 +9168,7 @@ msgstr "Paměť"
 msgid "Memory removed"
 msgstr "Paměť odstraněna"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:302
+#: src/features/support/staff/StaffTicketRoute.tsx:299
 #: src/features/support/staff/StaffNewTicketModal.tsx:120
 msgid "Message"
 msgstr "Zpráva"
@@ -9162,7 +9178,7 @@ msgid "Message is too long (maximum 32,000 characters). Please attach conversati
 msgstr "Zpráva je příliš dlouhá (maximum je 32 000 znaků). Připojte prosím rozhovory jako přílohu nebo zprávu zkraťte."
 
 #: src/features/support/SupportTicketRoute.tsx:91
-#: src/features/support/staff/StaffTicketRoute.tsx:227
+#: src/features/support/staff/StaffTicketRoute.tsx:224
 msgid "Messages"
 msgstr "Zprávy"
 
@@ -9193,7 +9209,7 @@ msgstr "Metodika uložena"
 msgid "Methodology updated"
 msgstr "Metodika aktualizována"
 
-#: src/features/support/staff/InboxPanel.tsx:107
+#: src/features/support/staff/InboxPanel.tsx:138
 msgid "Metrics"
 msgstr "Metriky"
 
@@ -9209,7 +9225,7 @@ msgstr "min"
 msgid "min {minimum}"
 msgstr "min. {minimum}"
 
-#: src/features/support/staff/labels.ts:7
+#: src/features/support/staff/labels.ts:9
 msgid "Mine"
 msgstr "Moje"
 
@@ -9610,10 +9626,10 @@ msgstr "U nových projektů se už dembrane nepřidává jako výchozí termín 
 #~ msgid "New runs"
 #~ msgstr "Nové běhy"
 
-#: src/features/support/SupportRoute.tsx:60
+#: src/features/support/SupportRoute.tsx:48
 #: src/features/support/NewTicketModal.tsx:50
 #: src/features/support/staff/StaffNewTicketModal.tsx:34
-#: src/features/support/staff/InboxPanel.tsx:93
+#: src/features/support/staff/InboxPanel.tsx:101
 msgid "New ticket"
 msgstr "Nový požadavek"
 
@@ -9980,7 +9996,7 @@ msgstr "S tímto e-mailem nikdo neexistuje"
 msgid "No one's on the workspace yet."
 msgstr "No one's on the workspace yet."
 
-#: src/features/support/SupportRoute.tsx:100
+#: src/features/support/parts.tsx:100
 msgid "No open tickets. Ask us anything, we answer here."
 msgstr "Žádné otevřené požadavky. Zeptejte se na cokoliv, odpovíme vám zde."
 
@@ -10138,11 +10154,11 @@ msgstr "Zatím nejsou uložena žádná napětí."
 msgid "No tensions yet. They appear after the first analysis."
 msgstr "Zatím žádná napětí. Objeví se po první analýze."
 
-#: src/features/support/staff/InboxPanel.tsx:123
+#: src/features/support/staff/InboxPanel.tsx:160
 msgid "No tickets here."
 msgstr "Nejsou zde žádné požadavky."
 
-#: src/features/support/SupportRoute.tsx:84
+#: src/features/support/SupportRoute.tsx:57
 msgid "No tickets yet. Ask us anything, we answer here."
 msgstr "Zatím žádné požadavky. Zeptejte se na cokoli, odpovíme vám zde."
 
@@ -10336,7 +10352,7 @@ msgstr "Bez obnovení"
 msgid "Not scheduled"
 msgstr "Nenaplánováno"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:387
+#: src/features/support/staff/StaffTicketRoute.tsx:384
 #: src/features/support/staff/MetricsView.tsx:18
 #: src/components/project/PortalSettingsOverview.tsx:53
 #: src/components/billing/BillingManager.tsx:1397
@@ -10432,7 +10448,7 @@ msgstr "Zatím není nic uloženo. Asistent sem přidává poznámky během vaš
 msgid "Nothing to suggest from this. Names, places and abbreviations help most."
 msgstr "Z tohohle nelze nic navrhnout. Nejvíc pomáhají jména, místa a zkratky."
 
-#: src/features/support/staff/InboxPanel.tsx:78
+#: src/features/support/staff/InboxPanel.tsx:86
 msgid "Number, subject, organisation or email"
 msgstr "Číslo, předmět, organizace nebo e-mail"
 
@@ -10674,7 +10690,7 @@ msgstr "Open"
 msgid "Open {label}"
 msgstr "Otevřít {label}"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:126
+#: src/features/support/staff/StaffTicketRoute.tsx:123
 msgid "Open account"
 msgstr "Otevřít účet"
 
@@ -10929,7 +10945,8 @@ msgstr "Org only"
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:705
 #: src/routes/organisation/OrganisationExternalView.tsx:39
 #: src/routes/onboarding/OnboardingRoute.tsx:151
-#: src/features/support/staff/InboxPanel.tsx:149
+#: src/features/support/staff/InboxPanel.tsx:122
+#: src/features/support/staff/InboxPanel.tsx:186
 #: src/features/sidebar/views/org/OrgHomeView.tsx:80
 #: src/features/sidebar/hooks/useSearchHits.ts:136
 #: src/components/training/StaffTrainingPanel.tsx:146
@@ -10985,6 +11002,10 @@ msgstr "Organisation only"
 #: src/components/workspace/OrganisationUsageRollup.tsx:518
 msgid "Organisation usage"
 msgstr "Organisation usage"
+
+#: src/features/support/staff/InboxPanel.tsx:120
+msgid "Organisation: {orgName}"
+msgstr "Organizace: {orgName}"
 
 #: src/features/sidebar/views/user/UserHomeView.tsx:97
 #: src/components/agent-access/AgentGrantsCard.tsx:95
@@ -11532,11 +11553,11 @@ msgstr "Pinned projects"
 msgid "Pinned templates"
 msgstr "Pinned templates"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:430
+#: src/features/support/staff/StaffTicketRoute.tsx:427
 msgid "Place"
 msgstr "Umístění"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:418
+#: src/features/support/staff/StaffTicketRoute.tsx:415
 msgid "Place in workspace"
 msgstr "Umístit do pracovního prostoru"
 
@@ -11888,7 +11909,7 @@ msgstr "Aktualizace prezentace se nezdařila"
 msgid "Presentation updated"
 msgstr "Prezentace aktualizována"
 
-#: src/features/support/staff/labels.ts:57
+#: src/features/support/staff/labels.ts:65
 msgid "Presentation: {name}"
 msgstr "Prezentace: {name}"
 
@@ -12906,11 +12927,11 @@ msgid "Replies to participants"
 msgstr "Odpovědi účastníkům"
 
 #: src/features/support/SupportTicketRoute.tsx:131
-#: src/features/support/staff/StaffTicketRoute.tsx:339
+#: src/features/support/staff/StaffTicketRoute.tsx:336
 msgid "Reply"
 msgstr "Odpovědět"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:332
+#: src/features/support/staff/StaffTicketRoute.tsx:329
 msgid "Reply and resolve"
 msgstr "Odpovědět a vyřešit"
 
@@ -13131,7 +13152,7 @@ msgstr "Vyžádáno"
 msgid "Requested and scheduled trainings. Mark a training complete to grant each attendee a one-year license."
 msgstr "Vyžádaná a naplánovaná školení. Označte školení jako dokončené a udělte každému účastníkovi roční licenci."
 
-#: src/features/support/staff/InboxPanel.tsx:152
+#: src/features/support/staff/InboxPanel.tsx:189
 #: src/components/training/StaffTrainingPanel.tsx:149
 msgid "Requester"
 msgstr "Requester"
@@ -13228,18 +13249,18 @@ msgstr "Reset to default"
 msgid "Resets on {resets}"
 msgstr "Obnoví se {resets}"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:376
+#: src/features/support/staff/StaffTicketRoute.tsx:373
 msgid "Resolve"
 msgstr "Vyřešit"
 
 #: src/features/support/labels.ts:12
-#: src/features/support/staff/labels.ts:10
-#: src/features/support/staff/labels.ts:16
+#: src/features/support/staff/labels.ts:12
+#: src/features/support/staff/labels.ts:18
 #: src/features/support/staff/MetricsView.tsx:55
 msgid "Resolved"
 msgstr "Vyřešeno"
 
-#: src/features/support/SupportRoute.tsx:118
+#: src/features/support/parts.tsx:118
 msgid "Resolved ({count})"
 msgstr "Vyřešeno ({count})"
 
@@ -13296,7 +13317,7 @@ msgstr "Výsledky"
 msgid "Results could not be loaded."
 msgstr "Výsledky se nepodařilo načíst."
 
-#: src/features/support/staff/InboxPanel.tsx:114
+#: src/features/support/staff/InboxPanel.tsx:145
 msgid "Results in all tickets, open and resolved."
 msgstr "Výsledky ve všech tiketech, otevřených i vyřešených."
 
@@ -13772,7 +13793,7 @@ msgstr "Scroll to bottom"
 msgid "Scrolling to the bottom of a transcript now reaches the very end."
 msgstr "Posunutí na konec přepisu teď dojede opravdu až na konec."
 
-#: src/features/support/staff/InboxPanel.tsx:77
+#: src/features/support/staff/InboxPanel.tsx:85
 #: src/features/sidebar/blocks/SearchBlock.tsx:95
 #: src/features/sidebar/blocks/SearchBlock.tsx:106
 #: src/features/sidebar/blocks/SearchBlock.tsx:116
@@ -14258,7 +14279,7 @@ msgstr "Název setkání"
 #~ msgid "Session Name"
 #~ msgstr "Session Name"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:215
+#: src/features/support/staff/StaffTicketRoute.tsx:212
 msgid "Session replay"
 msgstr "Záznam relace"
 
@@ -14935,7 +14956,7 @@ msgstr "Sorry, we cannot process this request due to an LLM provider's content p
 msgid "Sort"
 msgstr "Sort"
 
-#: src/features/support/staff/InboxPanel.tsx:155
+#: src/features/support/staff/InboxPanel.tsx:192
 #: src/components/results/curate/TensionsTab.tsx:84
 #: src/components/results/curate/StakeholdersTab.tsx:54
 #: src/components/results/curate/PopcornTab.tsx:53
@@ -15149,7 +15170,7 @@ msgstr "Tvrzení"
 
 #: src/routes/admin/AdminSettingsRoute.tsx:1688
 #: src/routes/admin/AdminSettingsRoute.tsx:2630
-#: src/features/support/staff/InboxPanel.tsx:158
+#: src/features/support/staff/InboxPanel.tsx:195
 #: src/components/workspace/OrganisationUsageRollup.tsx:430
 #: src/components/training/StaffTrainingPanel.tsx:167
 #: src/components/results/ResultsList.tsx:283
@@ -15348,7 +15369,7 @@ msgstr "Navrhované zadání pro ověření"
 msgid "Suggested:"
 msgstr "Suggested:"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:388
+#: src/features/support/staff/StaffTicketRoute.tsx:385
 msgid "Suggested: {suggested}"
 msgstr "Navrženo: {suggested}"
 
@@ -15421,16 +15442,16 @@ msgid "Superseded"
 msgstr "Nahrazeno"
 
 #: src/features/support/SupportTicketRoute.tsx:58
-#: src/features/support/SupportRoute.tsx:50
-#: src/features/support/staff/StaffTicketRoute.tsx:87
+#: src/features/support/SupportRoute.tsx:38
+#: src/features/support/staff/StaffTicketRoute.tsx:83
 #: src/features/sidebar/views/HelpView.tsx:28
 #: src/features/sidebar/blocks/HelpBlock.tsx:48
 msgid "Support"
 msgstr "Podpora"
 
 #: src/features/support/SupportTicketRoute.tsx:44
-#: src/features/support/SupportRoute.tsx:28
-#: src/features/support/staff/StaffTicketRoute.tsx:73
+#: src/features/support/SupportRoute.tsx:16
+#: src/features/support/staff/StaffTicketRoute.tsx:69
 msgid "Support | dembrane"
 msgstr "Podpora | dembrane"
 
@@ -16162,7 +16183,7 @@ msgstr "Zpráva končí pozvánkou, abyste přidali svůj hlas."
 msgid "The report may start up to 5 minutes after the chosen time."
 msgstr "The report may start up to 5 minutes after the chosen time."
 
-#: src/features/support/staff/StaffTicketRoute.tsx:412
+#: src/features/support/staff/StaffTicketRoute.tsx:409
 msgid "The requester is not in any workspace"
 msgstr "Žadatel není v žádném pracovním prostoru"
 
@@ -16887,7 +16908,7 @@ msgstr "Zaškrtněte vše relevantní"
 msgid "Tick the ones you want. The rest stay as the template sets them."
 msgstr "Zaškrtněte, co chcete. Ostatní zůstane tak, jak to nastavuje šablona."
 
-#: src/features/support/staff/InboxPanel.tsx:146
+#: src/features/support/staff/InboxPanel.tsx:183
 msgid "Ticket"
 msgstr "Požadavek"
 
@@ -17463,11 +17484,11 @@ msgstr "Unable to load the generated outcome. Please try again."
 msgid "Unable to process this chunk"
 msgstr "Unable to process this chunk"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:368
+#: src/features/support/staff/StaffTicketRoute.tsx:365
 msgid "Unassign"
 msgstr "Zrušit přiřazení"
 
-#: src/features/support/staff/labels.ts:6
+#: src/features/support/staff/labels.ts:8
 msgid "Unassigned"
 msgstr "Nepřiřazeno"
 
@@ -17553,7 +17574,7 @@ msgstr "Unpin a project first (max 3)"
 msgid "Unpin project"
 msgstr "Unpin project"
 
-#: src/features/support/staff/labels.ts:26
+#: src/features/support/staff/labels.ts:29
 msgid "Unplaced"
 msgstr "Neumístěno"
 
@@ -17668,7 +17689,7 @@ msgstr "Interval aktualizace"
 #~ msgid "updated"
 #~ msgstr "aktualizováno"
 
-#: src/features/support/staff/InboxPanel.tsx:167
+#: src/features/support/staff/InboxPanel.tsx:204
 #: src/components/chat/InsightNoteCard.tsx:176
 msgid "Updated"
 msgstr "Aktualizováno"
@@ -18012,8 +18033,12 @@ msgid "Using webhooks? We'd love to hear from you"
 msgstr "Using webhooks? We'd love to hear from you"
 
 #: src/features/support/staff/MetricsView.tsx:83
-msgid "UTC months. Medians count requests only; first response leaves out tickets dembrane opened. Internal tickets are left out of the monthly rows, imported ones count only as opened."
-msgstr "Měsíce v UTC. Mediány počítají pouze požadavky; první odpověď vynechává požadavky, které otevřel dembrane. Interní požadavky jsou z měsíčních řádků vynechány, importované se počítají pouze jako otevřené."
+msgid "UTC months. Medians count requests only and leave out tickets dembrane opened. Internal tickets are left out of the monthly rows, imported ones count only as opened."
+msgstr "Měsíce v UTC. Mediány počítají pouze požadavky a vynechávají tikety vytvořené dembrane. Interní tikety jsou z měsíčních řádků vynechány, importované se počítají pouze jako otevřené."
+
+#: src/features/support/staff/MetricsView.tsx:83
+#~ msgid "UTC months. Medians count requests only; first response leaves out tickets dembrane opened. Internal tickets are left out of the monthly rows, imported ones count only as opened."
+#~ msgstr "Měsíce v UTC. Mediány počítají pouze požadavky; první odpověď vynechává požadavky, které otevřel dembrane. Interní požadavky jsou z měsíčních řádků vynechány, importované se počítají pouze jako otevřené."
 
 #: src/components/map/attributes.ts:352
 #: src/components/map/panels/ClusterSummary.tsx:160
@@ -18277,8 +18302,8 @@ msgstr "Čeká se na první rozhovor s přepisem."
 msgid "Waiting for the next node"
 msgstr "Čeká se na další uzel"
 
-#: src/features/support/staff/labels.ts:8
-#: src/features/support/staff/labels.ts:18
+#: src/features/support/staff/labels.ts:10
+#: src/features/support/staff/labels.ts:20
 msgid "Waiting on dembrane"
 msgstr "Čeká na dembrane"
 
@@ -18990,7 +19015,7 @@ msgstr "Would you like to add this tag to your current filters?"
 msgid "Write a reply"
 msgstr "Napsat odpověď"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:303
+#: src/features/support/staff/StaffTicketRoute.tsx:300
 msgid "Write a reply or an internal note"
 msgstr "Napište odpověď nebo interní poznámku"
 
@@ -19028,8 +19053,8 @@ msgstr "Ano"
 #~ msgstr "vy"
 
 #: src/features/support/labels.ts:77
-#: src/features/support/staff/labels.ts:32
-#: src/features/support/staff/InboxPanel.tsx:212
+#: src/features/support/staff/labels.ts:40
+#: src/features/support/staff/InboxPanel.tsx:255
 #: src/components/chat/BaseMessage.tsx:34
 msgid "You"
 msgstr "You"
@@ -19037,6 +19062,10 @@ msgstr "You"
 #: src/routes/admin/AdminSettingsRoute.tsx:1014
 msgid "You already have access to this workspace."
 msgstr "K tomuto pracovnímu prostoru již máte přístup."
+
+#: src/components/feedback/ReportIssueModal.tsx:258
+msgid "You and dembrane can see this."
+msgstr "Tohle uvidíte jen vy a dembrane."
 
 #: src/portal/routes/ProjectUnsubscribe.tsx:78
 msgid "You are already unsubscribed or your link is invalid."
@@ -19299,7 +19328,7 @@ msgstr "Pokusili jste se {action}."
 msgid "You, your admins and dembrane can see this ticket."
 msgstr "Tento požadavek vidíte vy, vaši správci a dembrane."
 
-#: src/components/feedback/ReportIssueModal.tsx:255
+#: src/components/feedback/ReportIssueModal.tsx:256
 msgid "You, your admins and dembrane can see this."
 msgstr "Tohle uvidíte vy, vaši správci a dembrane."
 

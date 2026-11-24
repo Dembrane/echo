@@ -16,6 +16,7 @@ import {
 import { queueReplyEmail, type ReplyEmail } from "./reply-email";
 import {
   type Conn,
+  displayNames,
   insertMessage,
   insertTicket,
   lockTicket,
@@ -133,7 +134,9 @@ export async function postMessage(
           : { type: m.fromStaff ? "staff_replied" : "requester_replied" };
       const written = requesterHasWritten([...t.messages, m]);
       const replied = next(t, ev, i.now, written);
-      const clock = i.resolve ? next(replied, { type: "resolved" }, i.now, written) : replied;
+      // Reply and resolve on a resolved ticket keeps when it was resolved.
+      const resolvedAt = t.status === "resolved" ? (t.resolvedAt ?? i.now) : i.now;
+      const clock = i.resolve ? next(replied, { type: "resolved" }, resolvedAt, written) : replied;
       const customerSeesChange = m.visibility === "public" || i.resolve === true;
       await insertMessage(tx, t.id, m);
       if (customerSeesChange) await writeClock(tx, t.id, clock, i.now);
@@ -168,3 +171,10 @@ export async function orgTickets(
 export function getTicketUnchecked(c: Conn, id: string): Promise<Ticket | null> {
   return ticketById(c, id);
 }
+
+/** Names of the customers who wrote the tickets' messages, by user id, as the inbox shows them. */
+export const customerAuthorNames = (c: Conn, ts: readonly Ticket[]) =>
+  displayNames(
+    c,
+    ts.flatMap((t) => t.messages.filter((m) => !m.fromStaff).map((m) => m.authorUserId)),
+  );

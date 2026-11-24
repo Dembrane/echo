@@ -651,6 +651,8 @@ export const TicketMessage = z.object({
   id: Uuid,
   body: z.string(),
   from: z.enum(["customer", "dembrane"]),
+  /** Who wrote a customer message, for staff; null on dembrane's and on the customer page. */
+  author_name: z.string().nullable(),
   created_at: IsoTime,
 });
 

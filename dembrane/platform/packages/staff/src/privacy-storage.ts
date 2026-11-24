@@ -91,7 +91,7 @@ type ImageMeta = { key: string; filename: string; content_type: string; size: nu
 const imagesOf = (raw: unknown): ImageMeta[] =>
   Array.isArray(raw) ? raw.filter((a): a is ImageMeta => typeof a?.key === "string") : [];
 
-// support_request lives until 0061 drops it; its rows count until then.
+// support_request lives until the next release's contract drops it; its rows count until then.
 const legacyRequests = async (c: Pick<Tx, "execute">) =>
   [
     ...(await c.execute<{ v: boolean }>(
@@ -324,16 +324,38 @@ export function privacyStorage(db: Db) {
     },
 
     async supportTickets(p: Person) {
-      const tickets = await db
+      const rows = await db
         .select({
+          id: support_ticket.id,
           number: support_ticket.number,
           subject: support_ticket.subject,
           status: support_ticket.status,
           created_at: support_ticket.createdAt,
+          requester: support_ticket.requesterUserId,
+          context: support_ticket.context,
         })
         .from(support_ticket)
         .where(or(eq(support_ticket.requesterUserId, p.id), eq(support_ticket.openedBy, p.id)))
         .orderBy(asc(support_ticket.createdAt), asc(support_ticket.number));
+      // The stored original of an imported request: the import's note, which has no author.
+      const originals = await db
+        .select({ ticketId: support_ticket_message.ticketId, body: support_ticket_message.body })
+        .from(support_ticket_message)
+        .innerJoin(support_ticket, eq(support_ticket.id, support_ticket_message.ticketId))
+        .where(
+          and(
+            eq(support_ticket.requesterUserId, p.id),
+            eq(support_ticket.source, "import"),
+            isNull(support_ticket_message.authorUserId),
+            eq(support_ticket_message.visibility, "internal_note"),
+          ),
+        )
+        .orderBy(asc(support_ticket_message.createdAt), asc(support_ticket_message.id));
+      const tickets = rows.map(({ id, requester, context, ...t }) => {
+        if (requester !== p.id) return t;
+        const imported = originals.filter((o) => o.ticketId === id).map((o) => o.body);
+        return { ...t, context, ...(imported.length && { imported_from: imported }) };
+      });
       const publicMessages = await db
         .select({
           id: support_ticket_message.id,

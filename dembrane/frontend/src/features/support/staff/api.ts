@@ -105,16 +105,30 @@ const BASE = "/v2/admin/support";
 const inboxKey = ["support", "staff", "inbox"] as const;
 const ticketKey = (id: string) => ["support", "staff", "ticket", id] as const;
 
-export const useInbox = (queue: Queue, q: string, enabled = true) =>
+export interface InboxList {
+	tickets: InboxRow[];
+	/** The organisation filtered on; null without a filter or when it does not exist. */
+	org: { id: string; name: string } | null;
+}
+
+export const useInbox = (
+	queue: Queue,
+	q: string,
+	org: string,
+	enabled = true,
+) =>
 	useQuery({
 		enabled,
 		queryFn: ({ signal }) =>
-			apiJson<{ tickets: InboxRow[] }>(
-				`${BASE}/tickets?${new URLSearchParams(q ? { q, queue } : { queue })}`,
+			apiJson<InboxList>(
+				`${BASE}/tickets?${new URLSearchParams({
+					...(q && { q }),
+					...(org && { org }),
+					queue,
+				})}`,
 				{ signal },
 			),
-		queryKey: [...inboxKey, queue, q],
-		select: (d) => d.tickets,
+		queryKey: [...inboxKey, queue, q, org],
 	});
 
 export const useSupportMetrics = (months = 6) =>

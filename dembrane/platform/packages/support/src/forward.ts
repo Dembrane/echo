@@ -32,7 +32,15 @@ export type TicketRow = Pick<
   | "orgId"
   | "requesterUserId"
   | "requesterEmail"
-> & { readonly body: string; readonly pageUrl: string | null; readonly replayUrl: string | null };
+> & {
+  readonly body: string;
+  readonly pageUrl: string | null;
+  readonly replayUrl: string | null;
+  readonly projectId: string | null;
+  readonly chatId: string | null;
+  /** The assistant's note on what the host was doing. */
+  readonly note: string | null;
+};
 
 /** "pointer" content omits ticket text. */
 export function ticketPayload(
@@ -57,10 +65,13 @@ export function ticketPayload(
   if (row.workspaceId) p.workspace_id = row.workspaceId;
   if (row.orgId) p.org_id = row.orgId;
   if (row.requesterUserId) p.directus_user_id = row.requesterUserId;
+  if (row.projectId) p.project_id = row.projectId;
+  if (row.chatId) p.chat_id = row.chatId;
   p.read_link = link;
   if (content === "full") {
     if (row.requesterEmail) p.email = row.requesterEmail;
-    if (row.pageUrl) p.page_context = row.pageUrl;
+    const page = row.pageUrl ?? row.note;
+    if (page) p.page_context = page;
   }
   return p;
 }
@@ -101,6 +112,10 @@ export function ticketOutbox(db: Db) {
           requesterEmail: directus_users.email,
           pageUrl: sql<string | null>`${ticket.context}->>'page_url'`,
           replayUrl: sql<string | null>`${ticket.context}->'client'->>'replay_url'`,
+          projectId: sql<string | null>`${ticket.context}->>'project_id'`,
+          chatId: sql<string | null>`${ticket.context}->>'chat_id'`,
+          note: sql<string | null>`case when ${ticket.source} = 'assistant'
+            then ${ticket.context}->>'page_context' end`,
         })
         .from(ticket)
         .leftJoin(directus_users, eq(directus_users.id, ticket.requesterUserId))

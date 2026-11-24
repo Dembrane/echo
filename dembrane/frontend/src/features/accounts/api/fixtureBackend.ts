@@ -1580,7 +1580,13 @@ export async function handle(
 						created_at: now(),
 						id: uuid(),
 						messages: [
-							{ body: wrote, created_at: now(), from: "customer", id: uuid() },
+							{
+								author_name: null,
+								body: wrote,
+								created_at: now(),
+								from: "customer",
+								id: uuid(),
+							},
 						],
 						resolved_at: null,
 						status: "waiting_on_dembrane",
@@ -1702,7 +1708,13 @@ export async function handle(
 					created_at: now(),
 					id: uuid(),
 					messages: [
-						{ body: String(body.body), created_at: now(), from, id: uuid() },
+						{
+							author_name: null,
+							body: String(body.body),
+							created_at: now(),
+							from,
+							id: uuid(),
+						},
 					],
 					resolved_at: null,
 					status:
@@ -1722,6 +1734,7 @@ export async function handle(
 				const t = ticket();
 				const from = name === "replyTicket" ? "customer" : "dembrane";
 				t.messages.push({
+					author_name: null,
 					body: String(body.body),
 					created_at: now(),
 					from,

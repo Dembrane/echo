@@ -1,12 +1,14 @@
 import { expect, test } from "bun:test";
 import { Access, MemoryAccessStore } from "@dembrane/access";
-import { BadRequestError } from "@dembrane/core";
+import { BadRequestError, RateLimitedError } from "@dembrane/core";
 import type { AgentContext, OpenTicket } from "../src/context";
+import { callTool } from "../src/mcp";
 import { reportIssue, type ToolDeps } from "../src/tools";
 
 const NOW = new Date("2026-11-24T09:00:00.000Z");
 const PROJECT = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
 const WS = "7a1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
+const CONVERSATION = "8b1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
 const ctx = {
   clientName: "Claude",
   clientId: "client-1",
@@ -118,6 +120,47 @@ test("an observer may report on a project they read, but the ticket stays out of
     url: "https://dashboard.example/support/ticket-1",
   });
   expect(opened[0]).toMatchObject({ workspaceId: null, context: { project_id: PROJECT } });
+});
+
+test("a report on a conversation keeps its id in context for staff, out of the customer's body", async () => {
+  const { d, opened } = fakes();
+  const conversation = { id: CONVERSATION, project_id: PROJECT, deleted_at: null };
+  const db = {
+    select: () => ({ from: () => ({ where: () => ({ limit: async () => [conversation] }) }) }),
+  };
+  await reportIssue(
+    { ...d, db } as unknown as ToolDeps,
+    ctx,
+    "Transcript is empty",
+    null,
+    CONVERSATION,
+  );
+  expect(opened[0]).toMatchObject({
+    workspaceId: WS,
+    body: "Transcript is empty",
+    context: { project_id: PROJECT, conversation_id: CONVERSATION },
+  });
+});
+
+test("a report over the hourly ticket limit reads as a 429 tool error", async () => {
+  const { d } = fakes();
+  const limited = {
+    ...d,
+    logger: { error: () => {} },
+    openTicket: async () => {
+      throw new RateLimitedError("rate_limit.exceeded");
+    },
+  } as unknown as ToolDeps;
+  const audited: string[] = [];
+  const context = async () =>
+    ({
+      ...ctx,
+      record: async (_n: string, _p: unknown, _r: unknown, s: string) => audited.push(s),
+    }) as unknown as AgentContext;
+  const out = await callTool(limited, context, "dembrane_report_issue", { message: "Stuck again" });
+  expect(out.isError).toBe(true);
+  expect(JSON.stringify(out.content)).toContain("Error executing tool dembrane_report_issue: 429");
+  expect(audited).toEqual(["limited"]);
 });
 
 test("a blank report is refused and opens nothing", async () => {

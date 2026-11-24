@@ -28,8 +28,14 @@ const { InboxPanel } = await import("./InboxPanel");
 beforeAll(setupDom);
 afterEach(cleanup);
 
-function show(tickets: InboxRow[], url = "/en-US/admin/support") {
-	const calls = fakeApi((c) => (c.path === "/v2/me" ? staffMe : { tickets }));
+function show(
+	tickets: InboxRow[],
+	url = "/en-US/admin/support",
+	org: { id: string; name: string } | null = null,
+) {
+	const calls = fakeApi((c) =>
+		c.path === "/v2/me" ? staffMe : { org, tickets },
+	);
 	renderAt(
 		url,
 		<Routes>
@@ -116,6 +122,41 @@ it("leaves the search when staff pick a queue", async () => {
 	).toBeNull();
 });
 
+const ORG = "0199a1bd-0000-7000-8000-0000000000c1";
+
+it("filters by organisation from the account card, as a chip that clears", async () => {
+	const calls = show([], `/en-US/admin/support?org=${ORG}`, {
+		id: ORG,
+		name: "Testdorp",
+	});
+	await waitFor(() =>
+		expect(inboxQueries(calls)).toEqual([{ org: ORG, queue: "unassigned" }]),
+	);
+	expect(await screen.findByText("Organisation: Testdorp")).toBeTruthy();
+	expect(
+		screen.getByText("All tickets of this organisation, open and resolved."),
+	).toBeTruthy();
+	expect(selectedTabs()).toEqual([]);
+	fireEvent.click(screen.getByRole("button", { name: "Clear organisation" }));
+	await waitFor(() =>
+		expect(inboxQueries(calls).at(-1)).toEqual({ queue: "unassigned" }),
+	);
+	expect(screen.queryByText("Organisation: Testdorp")).toBeNull();
+	expect(selectedTabs()).toEqual(["Unassigned"]);
+});
+
+it("leaves the organisation when staff pick a queue", async () => {
+	const calls = show([], `/en-US/admin/support?org=${ORG}`, {
+		id: ORG,
+		name: "Testdorp",
+	});
+	fireEvent.click(await screen.findByRole("tab", { name: "Resolved" }));
+	await waitFor(() =>
+		expect(inboxQueries(calls).at(-1)).toEqual({ queue: "resolved" }),
+	);
+	expect(screen.queryByText("Organisation: Testdorp")).toBeNull();
+});
+
 it("labels each ticket for staff", async () => {
 	show([
 		staffTicket({
@@ -134,6 +175,16 @@ it("labels each ticket for staff", async () => {
 			scope: "unplaced",
 			source: "accounts",
 			subject: "Cannot log in",
+			workspace_id: null,
+			workspace_name: null,
+		}),
+		staffTicket({
+			id: "t4",
+			kind: "feedback",
+			number: 15,
+			scope: "unplaced",
+			source: "mcp",
+			subject: "Dark mode",
 			workspace_id: null,
 			workspace_name: null,
 		}),
@@ -180,6 +231,15 @@ it("labels each ticket for staff", async () => {
 			"Waiting on dembrane",
 			"",
 			"Kim Staff",
+		],
+		[
+			"#15 Dark mode Idea",
+			"Testdorp (unplaced)",
+			"ada@testdorp.example",
+			"MCP",
+			"Waiting on dembrane",
+			"",
+			"",
 		],
 		[
 			"#14 Check the invoices",
@@ -294,4 +354,9 @@ it("shows monthly metrics on a tab after Resolved, asking for no queue", async (
 	]);
 	expect(inboxQueries(calls)).toEqual([{ queue: "unassigned" }]);
 	expect(selectedTabs()).toEqual(["Metrics"]);
+	expect(
+		screen.getByText(
+			/Medians count requests only and leave out tickets dembrane opened\./,
+		),
+	).toBeTruthy();
 });

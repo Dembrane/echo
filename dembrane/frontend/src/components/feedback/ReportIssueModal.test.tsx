@@ -50,7 +50,7 @@ afterEach(() => {
 	voiceOptions.mockReset();
 });
 
-const open = () =>
+const open = (inWorkspace = true) =>
 	renderAt(
 		"/en-US/w/w1/projects/p1/home",
 		<>
@@ -59,8 +59,8 @@ const open = () =>
 				opened
 				onClose={() => {}}
 				locale="en-US"
-				workspaceId="w1"
-				projectId="p1"
+				workspaceId={inWorkspace ? "w1" : undefined}
+				projectId={inWorkspace ? "p1" : undefined}
 			/>
 		</>,
 	);
@@ -97,6 +97,12 @@ it("asks Something's wrong or An idea, Something's wrong first, and says who see
 		screen.getByText("You, your admins and dembrane can see this."),
 	).toBeTruthy();
 	expect(screen.queryByText(/Your name, email and current page/)).toBeNull();
+});
+
+it("outside a workspace it says only you and dembrane can see it", () => {
+	open(false);
+	expect(screen.getByText("You and dembrane can see this.")).toBeTruthy();
+	expect(screen.queryByText(/your admins/)).toBeNull();
 });
 
 it("sends an idea with the page, browser details and a pasted screenshot; the toast links to the ticket", async () => {

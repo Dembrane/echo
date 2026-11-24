@@ -397,6 +397,28 @@ it("names the outside agent an MCP report came from, before its places", async (
 	expect(screen.queryByText(/Assistant's note/)).toBeNull();
 });
 
+it("heads an idea from an outside agent with MCP and an Idea badge, an unplaced one with its org", async () => {
+	show(
+		staffTicket({
+			kind: "feedback",
+			scope: "unplaced",
+			source: "mcp",
+			workspace_id: null,
+			workspace_name: null,
+		}),
+	);
+	expect((await screen.findByText(/^#12 · /)).textContent).toBe(
+		"#12 · Testdorp (unplaced) · ada@testdorp.example · MCP",
+	);
+	expect(screen.getByText("Idea")).toBeTruthy();
+	cleanup();
+	show(staffTicket());
+	expect((await screen.findByText(/^#12 · /)).textContent).toContain(
+		"Support page",
+	);
+	expect(screen.queryByText("Idea")).toBeNull();
+});
+
 it("keeps a place's link inside the dashboard even when its path points elsewhere", async () => {
 	show(
 		staffTicket({

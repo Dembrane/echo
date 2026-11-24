@@ -1,4 +1,4 @@
-import { BadRequestError, NotFoundError, newId } from "@dembrane/core";
+import { BadRequestError, ForbiddenError, NotFoundError, newId } from "@dembrane/core";
 import type { Signed } from "@dembrane/http";
 import { agentProject } from "../access";
 import { type DataDeps, isUuid, projectRow, type Row, row, sqlOf, text } from "./deps";
@@ -31,6 +31,18 @@ export async function requireProjectChat(d: DataDeps, projectId: string, chatId:
   if (!c) throw new NotFoundError("chat.not_found");
 }
 
+/** The Support page's rule: a ticket lands on the workspace only with chat:use there. */
+const raisesOn = (d: DataDeps, who: Signed, workspaceId: string | null) =>
+  workspaceId === null
+    ? null
+    : d.access.workspace(who, workspaceId, "chat:use").then(
+        () => workspaceId,
+        (err) => {
+          if (err instanceof ForbiddenError || err instanceof NotFoundError) return null;
+          throw err;
+        },
+      );
+
 /** POST /agentic/projects/{p}/support-request. */
 export async function supportRequest(
   d: DataDeps,
@@ -51,7 +63,7 @@ export async function supportRequest(
   const t = await d.openTicket({
     source: "assistant",
     requesterUserId: who.directusUserId,
-    workspaceId: project.workspaceId,
+    workspaceId: await raisesOn(d, who, project.workspaceId),
     title: message,
     body: message,
     suggestedCategory: "question",

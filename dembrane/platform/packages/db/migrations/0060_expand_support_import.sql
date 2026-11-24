@@ -1,4 +1,4 @@
--- Imports each support_request row as a ticket once (imported_at marks it); 0061 reruns it, then drops the table.
+-- Imports each support_request row as a ticket once (imported_at marks it); the next release reruns it, then drops the table.
 CREATE OR REPLACE FUNCTION "support_import_requests"() RETURNS integer LANGUAGE plpgsql AS $$
 DECLARE
 	uuid_re constant text := '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$';

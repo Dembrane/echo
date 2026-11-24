@@ -498,8 +498,7 @@ msgstr "Genehmigen"
 msgid "Approve and place the offer"
 msgstr "Freigeben und Angebot platzieren"
 
-#: src/features/accounts/customer/TalkToUs.tsx:59
-#: src/features/accounts/customer/Questions.tsx:55
+#: src/features/accounts/customer/TalkToUs.tsx:58
 msgid "Ask a question"
 msgstr "Eine Frage stellen"
 
@@ -583,7 +582,7 @@ msgstr "Rechnungsdetails aktualisiert"
 msgid "Body"
 msgstr "Text"
 
-#: src/features/accounts/customer/TalkToUs.tsx:67
+#: src/features/accounts/customer/TalkToUs.tsx:66
 #: src/features/accounts/customer/NextSteps.tsx:567
 #: src/features/accounts/customer/BookCallModal.tsx:26
 msgid "Book a call"
@@ -645,7 +644,7 @@ msgstr "Anruf gebucht"
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:266
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:329
 #: src/features/accounts/customer/WhoSigns.tsx:460
-#: src/features/accounts/customer/Questions.tsx:250
+#: src/features/accounts/customer/Questions.tsx:199
 #: src/features/accounts/customer/BillingForm.tsx:551
 #: src/features/accounts/customer/room/FirstVisitQuestion.tsx:100
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:428
@@ -934,7 +933,7 @@ msgstr "Individuell"
 
 #: src/features/accounts/format.ts:121
 #: src/features/accounts/staff/AccountCardRoute.tsx:1019
-#: src/features/accounts/customer/Questions.tsx:171
+#: src/features/accounts/customer/Questions.tsx:121
 msgid "Customer"
 msgstr "Kunde"
 
@@ -1088,8 +1087,8 @@ msgstr "Dokument zurückgezogen"
 #: src/features/accounts/staff/AccountCardRoute.tsx:332
 #: src/features/accounts/staff/AccountCardRoute.tsx:662
 #: src/features/accounts/customer/DocumentsTable.tsx:37
-#: src/features/accounts/customer/AccountRoute.tsx:123
-#: src/features/accounts/customer/AccountRoute.tsx:123
+#: src/features/accounts/customer/AccountRoute.tsx:122
+#: src/features/accounts/customer/AccountRoute.tsx:122
 msgid "Documents"
 msgstr "Dokumente"
 
@@ -1401,7 +1400,7 @@ msgstr "Erste Schritte"
 #~ msgid "Give a VAT, KvK or KBO number."
 #~ msgstr "Geben Sie eine VAT-, KvK- oder KBO-Nummer an."
 
-#: src/features/accounts/customer/TalkToUs.tsx:52
+#: src/features/accounts/customer/TalkToUs.tsx:51
 msgid "Give feedback"
 msgstr "Feedback geben"
 
@@ -1799,7 +1798,7 @@ msgstr "Darfst du der Datenverarbeitung für deine Organisation auch zustimmen?"
 msgid "Members"
 msgstr "Mitglieder"
 
-#: src/features/accounts/customer/Questions.tsx:240
+#: src/features/accounts/customer/Questions.tsx:189
 msgid "Message"
 msgstr "Nachricht"
 
@@ -1847,7 +1846,7 @@ msgstr "Neue Demo"
 msgid "New demo | dembrane"
 msgstr "Neue Demo | dembrane"
 
-#: src/features/accounts/customer/Questions.tsx:57
+#: src/features/accounts/customer/Questions.tsx:44
 msgid "New message"
 msgstr "Neue Nachricht"
 
@@ -1940,7 +1939,7 @@ msgstr "Keine Optionen gewählt. Summe {total} inkl. MwSt."
 msgid "No organisations match."
 msgstr "Keine passenden Organisationen gefunden."
 
-#: src/features/accounts/customer/Questions.tsx:70
+#: src/features/accounts/customer/Questions.tsx:55
 msgid "No questions yet."
 msgstr "Noch keine Fragen."
 
@@ -2047,7 +2046,7 @@ msgstr "Hier ist noch nichts."
 #~ msgid "Nothing needs you right now. We are working on our part."
 #~ msgstr "Gerade wartet nichts auf Sie. Wir arbeiten an unserem Teil."
 
-#: src/features/accounts/customer/AccountRoute.tsx:192
+#: src/features/accounts/customer/AccountRoute.tsx:191
 #: src/features/accounts/customer/AccountPickerRoute.tsx:54
 msgid "Nothing to do right now."
 msgstr "Aktuell nichts zu tun."
@@ -2148,7 +2147,7 @@ msgstr "Nur Mitarbeitende sehen diesen Entwurf. Beim Senden erhält er das Datum
 #~ msgid "Only the organisation's admins and billing contacts see the account."
 #~ msgstr "Nur die Administratoren und Rechnungskontakte der Organisation können das Konto einsehen."
 
-#: src/features/accounts/customer/AccountRoute.tsx:268
+#: src/features/accounts/customer/AccountRoute.tsx:267
 msgid "Only the organisation's admins and billing contacts see this page."
 msgstr "Nur die Admins und Rechnungskontakte der Organisation sehen diese Seite."
 
@@ -2327,7 +2326,7 @@ msgstr "Anderes"
 msgid "Other members"
 msgstr "Andere Mitglieder"
 
-#: src/features/accounts/customer/TalkToUs.tsx:60
+#: src/features/accounts/customer/TalkToUs.tsx:59
 msgid "Our answer appears here, on this page."
 msgstr "Unsere Antwort erscheint hier, auf dieser Seite."
 
@@ -2412,7 +2411,7 @@ msgstr "PDF oder die E-Mail als EML"
 msgid "Peppol ID"
 msgstr "Peppol-ID"
 
-#: src/features/accounts/customer/TalkToUs.tsx:68
+#: src/features/accounts/customer/TalkToUs.tsx:67
 msgid "Pick a time that suits you."
 msgstr "Wähle einen passenden Termin."
 
@@ -2544,7 +2543,7 @@ msgstr "Frage geschlossen"
 msgid "Question opened"
 msgstr "Frage geöffnet"
 
-#: src/features/accounts/customer/Questions.tsx:42
+#: src/features/accounts/customer/Questions.tsx:34
 msgid "Questions"
 msgstr "Fragen"
 
@@ -2653,15 +2652,19 @@ msgstr "Abschnitt entfernen"
 msgid "Replaces {now}"
 msgstr "Statt {now}"
 
-#: src/features/accounts/customer/Questions.tsx:179
-#: src/features/accounts/customer/Questions.tsx:204
+#: src/features/accounts/customer/Questions.tsx:130
+#: src/features/accounts/customer/Questions.tsx:153
 #: src/features/accounts/customer/NextSteps.tsx:335
 msgid "Reply"
 msgstr "Antworten"
 
 #: src/features/accounts/customer/Questions.tsx:194
-msgid "Reply and close"
-msgstr "Antworten und schließen"
+#~ msgid "Reply and close"
+#~ msgstr "Antworten und schließen"
+
+#: src/features/accounts/customer/Questions.tsx:144
+msgid "Reply and resolve"
+msgstr "Antworten und lösen"
 
 #: src/features/accounts/customer/room/copy.ts:34
 msgid "represent staff or stakeholders"
@@ -2681,7 +2684,6 @@ msgid "Research"
 msgstr "Recherche"
 
 #: src/features/accounts/format.ts:98
-#: src/features/accounts/customer/Questions.tsx:274
 msgid "Resolved"
 msgstr "Gelöst"
 
@@ -2801,7 +2803,7 @@ msgstr "Wähle ein Feld aus, um Art, Beschriftung und Pflichtangabe festzulegen.
 
 #: src/features/accounts/staff/EmailCustomerModal.tsx:131
 #: src/features/accounts/staff/AccountCardRoute.tsx:262
-#: src/features/accounts/customer/Questions.tsx:263
+#: src/features/accounts/customer/Questions.tsx:212
 #: src/features/accounts/customer/NextSteps.tsx:672
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:289
 msgid "Send"
@@ -2933,7 +2935,7 @@ msgstr "Anteil (%)"
 #: src/features/accounts/signing/SignRoute.tsx:209
 #: src/features/accounts/customer/DocumentsTable.tsx:188
 #: src/features/accounts/customer/DocumentsTable.tsx:193
-#: src/features/accounts/customer/AccountRoute.tsx:146
+#: src/features/accounts/customer/AccountRoute.tsx:145
 msgid "Share with a colleague"
 msgstr "Mit einer Kollegin oder einem Kollegen teilen"
 
@@ -3198,7 +3200,7 @@ msgstr "Schritt {count} von 2"
 
 #: src/features/accounts/staff/SendOfferModals.tsx:144
 #: src/features/accounts/staff/SendOfferModals.tsx:156
-#: src/features/accounts/customer/Questions.tsx:234
+#: src/features/accounts/customer/Questions.tsx:183
 msgid "Subject"
 msgstr "Betreff"
 
@@ -3223,7 +3225,7 @@ msgstr "System"
 msgid "Takes the public link down until you publish again."
 msgstr "Nimmt den öffentlichen Link offline, bis du erneut veröffentlichst."
 
-#: src/features/accounts/customer/TalkToUs.tsx:40
+#: src/features/accounts/customer/TalkToUs.tsx:36
 msgid "Talk to us"
 msgstr "Kontakt"
 
@@ -3261,8 +3263,8 @@ msgstr "Aufgabe zurückgezogen"
 
 #: src/features/accounts/staff/AccountCardRoute.tsx:500
 #: src/features/accounts/help/SignPromptBanner/SignPromptBanner.tsx:40
-#: src/features/accounts/customer/AccountRoute.tsx:114
-#: src/features/accounts/customer/AccountRoute.tsx:114
+#: src/features/accounts/customer/AccountRoute.tsx:113
+#: src/features/accounts/customer/AccountRoute.tsx:113
 #: src/features/accounts/customer/AccountPickerRoute.tsx:44
 msgid "Tasks"
 msgstr "Aufgaben"
@@ -3275,7 +3277,7 @@ msgstr "Aufgaben | dembrane"
 msgid "Tell us how your organisation receives invoices"
 msgstr "Teile uns mit, wie deine Organisation Rechnungen erhält"
 
-#: src/features/accounts/customer/TalkToUs.tsx:53
+#: src/features/accounts/customer/TalkToUs.tsx:52
 msgid "Tell us what works and what does not."
 msgstr "Sag uns, was funktioniert und was nicht."
 
@@ -3582,7 +3584,7 @@ msgstr "Dieser Link funktioniert nicht mehr"
 #~ msgid "This organisation has no account yet"
 #~ msgstr "Diese Organisation hat noch kein Konto"
 
-#: src/features/accounts/customer/AccountRoute.tsx:273
+#: src/features/accounts/customer/AccountRoute.tsx:272
 msgid "This page could not be loaded. Try again in a moment."
 msgstr "Diese Seite konnte nicht geladen werden. Versuche es gleich noch einmal."
 
@@ -3850,8 +3852,8 @@ msgid "Watch the tutorial"
 msgstr "Das Tutorial ansehen"
 
 #: src/features/accounts/customer/Questions.tsx:276
-msgid "We are on it"
-msgstr "Wir kümmern uns darum"
+#~ msgid "We are on it"
+#~ msgstr "Wir kümmern uns darum"
 
 #: src/features/accounts/customer/NextSteps.tsx:479
 msgid "We are on it."
@@ -3967,8 +3969,8 @@ msgstr "Wir haben keine USt-IdNr."
 #~ msgstr "Diese Angaben stehen auf Ihrer Rechnung."
 
 #: src/features/accounts/customer/Questions.tsx:275
-msgid "We replied"
-msgstr "Wir haben geantwortet"
+#~ msgid "We replied"
+#~ msgstr "Wir haben geantwortet"
 
 #~ msgid "We send them their own link to this document."
 #~ msgstr "Wir senden dieser Person ihren eigenen Link zu diesem Dokument."
@@ -4092,7 +4094,7 @@ msgstr "Zurückziehen"
 msgid "Withdrawn"
 msgstr "Zurückgezogen"
 
-#: src/features/accounts/customer/Questions.tsx:180
+#: src/features/accounts/customer/Questions.tsx:131
 msgid "Write a reply"
 msgstr "Eine Antwort schreiben"
 
@@ -4114,8 +4116,8 @@ msgid "you"
 msgstr "du"
 
 #: src/features/accounts/customer/Questions.tsx:170
-msgid "You"
-msgstr "Du"
+#~ msgid "You"
+#~ msgstr "Du"
 
 #: src/features/accounts/signing/SignGate.tsx:683
 msgid "You accepted this invitation"
@@ -4252,7 +4254,7 @@ msgstr "Deine eigene Zeile (optional)"
 msgid "Your PO number is empty."
 msgstr "Deine Bestellnummer ist leer."
 
-#: src/features/accounts/customer/Questions.tsx:240
+#: src/features/accounts/customer/Questions.tsx:189
 msgid "Your question"
 msgstr "Deine Frage"
 

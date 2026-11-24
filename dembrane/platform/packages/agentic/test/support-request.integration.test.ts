@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { Writable } from "node:stream";
 import { Access, DrizzleAccessStore } from "@dembrane/access";
-import { NotFoundError, newId } from "@dembrane/core";
+import { ForbiddenError, NotFoundError, newId } from "@dembrane/core";
 import { connect, createDb, migrate } from "@dembrane/db";
 import type { Signed } from "@dembrane/http";
 import { createLogger } from "@dembrane/observability";
@@ -119,6 +119,17 @@ run("the assistant's support request", () => {
     expect(t?.body.endsWith("…")).toBe(true);
     expect(t?.title).toBe(t?.body);
     expect(Array.from(String(t?.context.page_context))).toHaveLength(4000);
+  });
+
+  test("without chat:use on the workspace itself the ticket stays unplaced", async () => {
+    opened.length = 0;
+    const access = Object.assign(Object.create(d.access), {
+      workspace: async () => {
+        throw new ForbiddenError("access.forbidden");
+      },
+    });
+    await supportRequest({ ...d, access }, host, project, { message: "Hi" });
+    expect(opened.map((t) => [t.workspaceId, t.context.project_id])).toEqual([[null, project]]);
   });
 
   test("someone outside the project, or a chat of another project, opens nothing", async () => {

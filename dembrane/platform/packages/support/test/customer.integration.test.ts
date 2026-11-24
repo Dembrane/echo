@@ -1,11 +1,13 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { Writable } from "node:stream";
 import { Access, DrizzleAccessStore, type Principal } from "@dembrane/access";
-import { ForbiddenError, NotFoundError, newId } from "@dembrane/core";
+import { ForbiddenError, NotFoundError, newId, RateLimitedError } from "@dembrane/core";
 import { createDb, migrate } from "@dembrane/db";
 import { createLogger } from "@dembrane/observability";
+import { MemoryRateCounter, RateLimiter } from "@dembrane/ratelimit";
 import postgres from "postgres";
 import {
+  limitedAgentTicket,
   myTicket,
   myTickets,
   openAgentTicket,
@@ -412,6 +414,12 @@ run("support, customer side", () => {
     ]);
     const [row] = await sql`select context, forwarded_at from support_ticket where id = ${t.id}`;
     expect(row).toEqual({ context, forwarded_at: null });
+    const outboxed = (await ticketOutbox(db).unforwarded(1000)).find((r) => r.id === t.id);
+    expect(outboxed).toMatchObject({
+      projectId: context.project_id,
+      chatId: context.chat_id,
+      note: "On the Report page",
+    });
     expect(await seen(requester)).toEqual([t.id]);
     expect(await seen(wsAdmin)).toEqual([t.id]);
     expect(await seen(member)).toEqual([]);
@@ -448,6 +456,30 @@ run("support, customer side", () => {
     const pending = (await ticketOutbox(db).unforwarded(1000)).map((r) => r.id);
     expect(pending).toEqual(expect.arrayContaining([loose.id, gone.id]));
     expect(await seen(requester)).toEqual([gone.id, loose.id]);
+  });
+
+  test("the assistant and MCP open at most 10 tickets an hour per person", async () => {
+    const [host, other] = [await person(), await person()];
+    const open = limitedAgentTicket(db, new RateLimiter(new MemoryRateCounter()));
+    const ticket = (who: Principal, source: "assistant" | "mcp") =>
+      open({
+        source,
+        requesterUserId: who.directusUserId,
+        workspaceId: null,
+        title: "Stuck",
+        body: "Stuck",
+        suggestedCategory: null,
+        context: {},
+        now: at(0),
+      });
+    for (let k = 0; k < 10; k++) await ticket(host, k % 2 ? "mcp" : "assistant");
+    const refused = await ticket(host, "mcp").catch((e: unknown) => e);
+    expect(refused).toBeInstanceOf(RateLimitedError);
+    expect((refused as RateLimitedError).status).toBe(429);
+    const [n] = await sql`select count(*)::int as n from support_ticket
+      where requester_user_id = ${host.directusUserId}`;
+    expect(n?.n).toBe(10);
+    expect((await ticket(other, "assistant")).requesterUserId).toBe(other.directusUserId);
   });
 
   test("an assistant ticket from a blank message still has a subject", async () => {
@@ -598,6 +630,9 @@ run("support, customer side", () => {
         requesterEmail: "host@example.org",
         pageUrl: null,
         replayUrl: null,
+        projectId: null,
+        chatId: null,
+        note: null,
       },
       {
         id: placed.id,
@@ -612,6 +647,9 @@ run("support, customer side", () => {
         requesterEmail: "host@example.org",
         pageUrl: "https://dash.test/projects",
         replayUrl: null,
+        projectId: null,
+        chatId: null,
+        note: null,
       },
       {
         id: feedback.id,
@@ -626,6 +664,9 @@ run("support, customer side", () => {
         requesterEmail: "host@example.org",
         pageUrl: null,
         replayUrl: replay,
+        projectId: null,
+        chatId: null,
+        note: null,
       },
     ]);
     await outbox.markForwarded(unplaced.id, new Date(at(5)));

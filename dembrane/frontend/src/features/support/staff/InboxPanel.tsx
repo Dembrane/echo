@@ -2,7 +2,9 @@ import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import {
 	Anchor,
+	Badge,
 	Button,
+	CloseButton,
 	Group,
 	Loader,
 	Stack,
@@ -20,10 +22,15 @@ import { I18nLink } from "@/components/common/i18nLink";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { useV2Me } from "@/hooks/useV2Me";
-import { categoryLabel, sourceLabel } from "../labels";
-import { ResolvedCheck } from "../parts";
+import { categoryLabel } from "../labels";
+import { IdeaBadge, ResolvedCheck } from "../parts";
 import { type InboxRow, type Queue, useInbox } from "./api";
-import { placeLabel, QUEUES, staffStatusLabel } from "./labels";
+import {
+	placeLabel,
+	QUEUES,
+	staffSourceLabel,
+	staffStatusLabel,
+} from "./labels";
 import { MetricsView } from "./MetricsView";
 import { StaffNewTicketModal } from "./StaffNewTicketModal";
 
@@ -35,7 +42,10 @@ export function InboxPanel() {
 	const [params, setParams] = useSearchParams();
 	const queue = asQueue(params.get("queue"));
 	const q = params.get("q") ?? "";
-	const metrics = !q && params.get("queue") === "metrics";
+	// The account card's link: one organisation's tickets, open and resolved.
+	const org = params.get("org") ?? "";
+	const everywhere = Boolean(q || org);
+	const metrics = !everywhere && params.get("queue") === "metrics";
 	const [search, setSearch] = useState(q);
 	const write = (key: string, value: string) =>
 		setParams(
@@ -50,7 +60,7 @@ export function InboxPanel() {
 		(v: string) => write("q", v.trim()),
 		250,
 	);
-	// A search spans every queue, so picking a queue leaves it (and any pending keystroke).
+	// A search or an org spans every queue, so picking a queue leaves both (and any pending keystroke).
 	const pickQueue = (v: string) => {
 		setSearch("");
 		writeSearch("");
@@ -58,17 +68,15 @@ export function InboxPanel() {
 			(p) => {
 				p.set("queue", v);
 				p.delete("q");
+				p.delete("org");
 				return p;
 			},
 			{ replace: true },
 		);
 	};
-	const {
-		data: tickets,
-		isLoading,
-		error,
-		refetch,
-	} = useInbox(queue, q, !metrics);
+	const { data, isLoading, error, refetch } = useInbox(queue, q, org, !metrics);
+	const tickets = data?.tickets;
+	const orgName = data?.org?.name;
 	const [opening, open] = useDisclosure(false);
 	return (
 		<Stack gap="sm">
@@ -93,8 +101,31 @@ export function InboxPanel() {
 					<Trans>New ticket</Trans>
 				</Button>
 			</Group>
+			{org && (
+				<Group gap="xs">
+					<Badge
+						size="lg"
+						variant="light"
+						tt="none"
+						rightSection={
+							<CloseButton
+								size="xs"
+								onClick={() => write("org", "")}
+								aria-label={t`Clear organisation`}
+							/>
+						}
+						data-testid="support-inbox-org"
+					>
+						{orgName ? (
+							<Trans>Organisation: {orgName}</Trans>
+						) : (
+							<Trans>Organisation</Trans>
+						)}
+					</Badge>
+				</Group>
+			)}
 			<Tabs
-				value={q ? null : metrics ? "metrics" : queue}
+				value={everywhere ? null : metrics ? "metrics" : queue}
 				onChange={(v) => v && pickQueue(v)}
 			>
 				<Tabs.List>
@@ -109,10 +140,16 @@ export function InboxPanel() {
 				</Tabs.List>
 			</Tabs>
 			{metrics && <MetricsView />}
-			{q && (
+			{q ? (
 				<Text size="sm" c="dimmed">
 					<Trans>Results in all tickets, open and resolved.</Trans>
 				</Text>
+			) : (
+				org && (
+					<Text size="sm" c="dimmed">
+						<Trans>All tickets of this organisation, open and resolved.</Trans>
+					</Text>
+				)
 			)}
 			{!metrics && isLoading && <Loader size="sm" />}
 			{!metrics && error && (
@@ -194,10 +231,16 @@ function InboxTable({ tickets }: { tickets: InboxRow[] }) {
 										</Text>{" "}
 										{row.subject}
 									</Anchor>
+									{row.kind === "feedback" && (
+										<>
+											{" "}
+											<IdeaBadge kind={row.kind} />
+										</>
+									)}
 								</Table.Td>
 								<Table.Td>{placeLabel(row)}</Table.Td>
 								<Table.Td>{row.requester_email}</Table.Td>
-								<Table.Td>{sourceLabel(row.source)}</Table.Td>
+								<Table.Td>{staffSourceLabel(row.source)}</Table.Td>
 								<Table.Td>
 									<Group gap={4} wrap="nowrap">
 										{resolved && <ResolvedCheck />}

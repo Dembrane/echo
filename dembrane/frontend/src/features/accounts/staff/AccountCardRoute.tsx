@@ -155,7 +155,7 @@ function Card() {
 						<Stack gap={32}>
 							<Documents orgId={orgId} card={data} />
 							<Tasks orgId={orgId} card={data} />
-							<Questions orgId={orgId} tickets={data.tickets} side="staff" />
+							<Questions orgId={orgId} tickets={data.tickets} />
 						</Stack>
 					</Box>
 					<Box
@@ -178,7 +178,7 @@ function Card() {
 }
 
 function TicketCounts({ card }: { card: AccountCardT }) {
-	const q = new URLSearchParams({ q: card.organisation.name });
+	const q = new URLSearchParams({ org: card.organisation.id });
 	return (
 		<Anchor
 			component={I18nLink}

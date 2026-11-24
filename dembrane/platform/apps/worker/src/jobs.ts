@@ -56,7 +56,7 @@ import { reportsWorker } from "@dembrane/reports";
 import { MILLBROOK_IDS, samplesWorker } from "@dembrane/samples";
 import type { ObjectStorage } from "@dembrane/storage";
 import {
-  openAgentTicket,
+  limitedAgentTicket,
   supportInboxMessage,
   ticketForwardRegistration,
   ticketOutbox,
@@ -404,7 +404,7 @@ export function registrations(deps: {
       databaseUrl: deps.databaseUrl,
       models: deps.models,
       participantEmail: config.projects.participantEmail,
-      openTicket: (t) => openAgentTicket(db, t),
+      openTicket: limitedAgentTicket(db, new RateLimiter(new PostgresRateCounter(db))),
     }),
   ];
 }

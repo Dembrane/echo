@@ -46,7 +46,7 @@ import {
   staffResolve,
   staffTicket,
 } from "./staff";
-import { type Conn, displayNames, placeNames, placesById } from "./storage";
+import { type Conn, displayNames, orgName, placeNames, placesById } from "./storage";
 import { viewerFacts, workspacesOf } from "./viewer";
 
 export interface SupportDeps {
@@ -367,9 +367,19 @@ export function supportRoutes(d: SupportDeps) {
 
   app.get(`${S}/tickets`, async (c) => {
     const who = await staff(c, "support.ticket.list");
-    const q = parse(K.InboxQuery, { queue: c.req.query("queue"), q: c.req.query("q") }, "query");
-    const rows = await inbox(d.db, who.directusUserId, q.queue, q.q);
-    return c.json({ tickets: rows.map(inboxRow) });
+    const q = parse(
+      K.InboxQuery,
+      { queue: c.req.query("queue"), q: c.req.query("q"), org: c.req.query("org") },
+      "query",
+    );
+    const [rows, name] = await Promise.all([
+      inbox(d.db, who.directusUserId, q.queue, q.q, q.org),
+      q.org ? orgName(d.db, q.org) : null,
+    ]);
+    return c.json({
+      tickets: rows.map(inboxRow),
+      org: q.org && name !== null ? { id: q.org, name } : null,
+    } satisfies K.InboxList);
   });
   app.post(`${S}/tickets`, async (c) => {
     const who = await staff(c, "support.ticket.open");

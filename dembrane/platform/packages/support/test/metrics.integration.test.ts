@@ -47,7 +47,7 @@ run("support metrics", () => {
       firstResponse: 5,
       resolved: 10,
     });
-    // Staff-opened: no first response, but its resolve time counts.
+    // Staff-opened: in no median.
     await seed({
       created: "2026-11-07T00:00:00Z",
       source: "staff",
@@ -140,7 +140,7 @@ run("support metrics", () => {
         opened: 7,
         resolved: 4,
         firstResponseMinutes: 30,
-        resolveMinutes: 600,
+        resolveMinutes: 780,
         topCategories: [
           { category: null, count: 2 },
           { category: "account_access", count: 1 },

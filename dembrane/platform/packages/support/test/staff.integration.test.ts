@@ -250,7 +250,11 @@ run("support, staff side", () => {
     expect(await status(t.id)).toBe("waiting_on_customer");
     await staffResolve(db, t.id, at(5));
     const closing = await say(staff, t.id, "Closing note", at(6), { resolve: true });
-    expect(closing).toMatchObject({ status: "resolved", firstResponseAt: at(1) });
+    expect(closing).toMatchObject({
+      status: "resolved",
+      firstResponseAt: at(1),
+      resolvedAt: at(5),
+    });
     expect(await status(t.id)).toBe("resolved");
   });
 
@@ -512,6 +516,28 @@ run("support, staff side", () => {
         expect(
           (await inbox(db, me.directusUserId, queue, `#${t.number}`)).map((r) => r.id),
         ).toEqual([t.id]);
+  });
+
+  test("the org filter lists exactly that org's tickets, open and resolved, whatever the queue", async () => {
+    const staff = await person();
+    const { orgId, ws, requester } = await team(`Acme ${wordToken()}`);
+    const { ws: labsWs, requester: labs } = await team(`Acme Labs ${wordToken()}`);
+    const open = await raise(requester, ws);
+    const done = await raise(requester, ws, { now: at(1) });
+    await staffResolve(db, done.id, at(2));
+    const imported = newId();
+    await sql`insert into support_ticket (id, subject, scope, kind, status, source, org_id, created_at, updated_at)
+      values (${imported}, 'Old report', 'unplaced', 'request', 'resolved', 'import', ${orgId}, ${at(3)}, ${at(3)})`;
+    await raise(labs, labsWs, { subject: "Acme export" });
+    await raise(await person(), null, { subject: `Acme ${orgId}` });
+    const listed = async (queue: Queue, q: string | null = null) =>
+      (await inbox(db, staff.directusUserId, queue, q, orgId)).map((r) => r.id);
+    for (const queue of ["unassigned", "mine", "resolved"] as const)
+      expect(await listed(queue)).toEqual([imported, done.id, open.id]);
+    expect(await listed("all", `#${open.number}`)).toEqual([open.id]);
+    const [n] = await sql`select count(*)::int as n from support_ticket
+      where org_id = ${orgId} and kind <> 'internal'`;
+    expect(await listed("all")).toHaveLength(n?.n);
   });
 
   test("a queue lists at most 200 tickets", async () => {

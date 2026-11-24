@@ -64,6 +64,9 @@ describe("outboxes to sam", () => {
     requesterEmail: null,
     pageUrl: null,
     replayUrl: null,
+    projectId: null,
+    chatId: null,
+    note: null,
   });
 
   const ticketOutbox = (rows: TicketRow[]) => {
@@ -177,6 +180,9 @@ describe("outboxes to sam", () => {
       requesterEmail: "host@example.org",
       pageUrl: null,
       replayUrl: null,
+      projectId: null,
+      chatId: null,
+      note: null,
     };
     // As the outbox reads a Give feedback idea: the first line as subject, its replay link.
     const idea = {
@@ -228,6 +234,9 @@ describe("outboxes to sam", () => {
       requesterEmail: null,
       pageUrl: null,
       replayUrl: null,
+      projectId: null,
+      chatId: null,
+      note: null,
     });
     const stamped: string[] = [];
     await runForwardTickets({

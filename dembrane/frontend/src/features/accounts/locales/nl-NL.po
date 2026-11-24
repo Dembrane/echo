@@ -498,8 +498,7 @@ msgstr "Goedkeuren"
 msgid "Approve and place the offer"
 msgstr "Goedkeuren en offerte plaatsen"
 
-#: src/features/accounts/customer/TalkToUs.tsx:59
-#: src/features/accounts/customer/Questions.tsx:55
+#: src/features/accounts/customer/TalkToUs.tsx:58
 msgid "Ask a question"
 msgstr "Stel een vraag"
 
@@ -583,7 +582,7 @@ msgstr "Factuurgegevens bijgewerkt"
 msgid "Body"
 msgstr "Tekst"
 
-#: src/features/accounts/customer/TalkToUs.tsx:67
+#: src/features/accounts/customer/TalkToUs.tsx:66
 #: src/features/accounts/customer/NextSteps.tsx:567
 #: src/features/accounts/customer/BookCallModal.tsx:26
 msgid "Book a call"
@@ -645,7 +644,7 @@ msgstr "Gesprek gepland"
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:266
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:329
 #: src/features/accounts/customer/WhoSigns.tsx:460
-#: src/features/accounts/customer/Questions.tsx:250
+#: src/features/accounts/customer/Questions.tsx:199
 #: src/features/accounts/customer/BillingForm.tsx:551
 #: src/features/accounts/customer/room/FirstVisitQuestion.tsx:100
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:428
@@ -934,7 +933,7 @@ msgstr "Maatwerk"
 
 #: src/features/accounts/format.ts:121
 #: src/features/accounts/staff/AccountCardRoute.tsx:1019
-#: src/features/accounts/customer/Questions.tsx:171
+#: src/features/accounts/customer/Questions.tsx:121
 msgid "Customer"
 msgstr "Klant"
 
@@ -1088,8 +1087,8 @@ msgstr "Document ingetrokken"
 #: src/features/accounts/staff/AccountCardRoute.tsx:332
 #: src/features/accounts/staff/AccountCardRoute.tsx:662
 #: src/features/accounts/customer/DocumentsTable.tsx:37
-#: src/features/accounts/customer/AccountRoute.tsx:123
-#: src/features/accounts/customer/AccountRoute.tsx:123
+#: src/features/accounts/customer/AccountRoute.tsx:122
+#: src/features/accounts/customer/AccountRoute.tsx:122
 msgid "Documents"
 msgstr "Documenten"
 
@@ -1401,7 +1400,7 @@ msgstr "Aan de slag"
 #~ msgid "Give a VAT, KvK or KBO number."
 #~ msgstr "Vul een btw-, KvK- of KBO-nummer in."
 
-#: src/features/accounts/customer/TalkToUs.tsx:52
+#: src/features/accounts/customer/TalkToUs.tsx:51
 msgid "Give feedback"
 msgstr "Feedback geven"
 
@@ -1799,7 +1798,7 @@ msgstr "Mag je ook verwerkingsafspraken maken voor je organisatie?"
 msgid "Members"
 msgstr "Leden"
 
-#: src/features/accounts/customer/Questions.tsx:240
+#: src/features/accounts/customer/Questions.tsx:189
 msgid "Message"
 msgstr "Bericht"
 
@@ -1847,7 +1846,7 @@ msgstr "Nieuwe demo"
 msgid "New demo | dembrane"
 msgstr "Nieuwe demo | dembrane"
 
-#: src/features/accounts/customer/Questions.tsx:57
+#: src/features/accounts/customer/Questions.tsx:44
 msgid "New message"
 msgstr "Nieuw bericht"
 
@@ -1940,7 +1939,7 @@ msgstr "Geen opties gekozen. Totaal {total} incl. btw."
 msgid "No organisations match."
 msgstr "Geen organisaties gevonden."
 
-#: src/features/accounts/customer/Questions.tsx:70
+#: src/features/accounts/customer/Questions.tsx:55
 msgid "No questions yet."
 msgstr "Nog geen vragen."
 
@@ -2047,7 +2046,7 @@ msgstr "Hier staat nog niets."
 #~ msgid "Nothing needs you right now. We are working on our part."
 #~ msgstr "Er is nu niets voor jou. Wij werken aan ons deel."
 
-#: src/features/accounts/customer/AccountRoute.tsx:192
+#: src/features/accounts/customer/AccountRoute.tsx:191
 #: src/features/accounts/customer/AccountPickerRoute.tsx:54
 msgid "Nothing to do right now."
 msgstr "Er is nu niets te doen."
@@ -2148,7 +2147,7 @@ msgstr "Alleen medewerkers zien dit concept. Bij verzenden krijgt het de datum v
 #~ msgid "Only the organisation's admins and billing contacts see the account."
 #~ msgstr "Alleen de beheerders en factuurcontacten van de organisatie zien het account."
 
-#: src/features/accounts/customer/AccountRoute.tsx:268
+#: src/features/accounts/customer/AccountRoute.tsx:267
 msgid "Only the organisation's admins and billing contacts see this page."
 msgstr "Alleen de beheerders en factuurcontacten van de organisatie zien deze pagina."
 
@@ -2327,7 +2326,7 @@ msgstr "Anders"
 msgid "Other members"
 msgstr "Andere leden"
 
-#: src/features/accounts/customer/TalkToUs.tsx:60
+#: src/features/accounts/customer/TalkToUs.tsx:59
 msgid "Our answer appears here, on this page."
 msgstr "Ons antwoord verschijnt hier, op deze pagina."
 
@@ -2412,7 +2411,7 @@ msgstr "Pdf, of de e-mail als EML"
 msgid "Peppol ID"
 msgstr "Peppol-ID"
 
-#: src/features/accounts/customer/TalkToUs.tsx:68
+#: src/features/accounts/customer/TalkToUs.tsx:67
 msgid "Pick a time that suits you."
 msgstr "Kies een moment dat jou uitkomt."
 
@@ -2544,7 +2543,7 @@ msgstr "Vraag gesloten"
 msgid "Question opened"
 msgstr "Vraag gesteld"
 
-#: src/features/accounts/customer/Questions.tsx:42
+#: src/features/accounts/customer/Questions.tsx:34
 msgid "Questions"
 msgstr "Vragen"
 
@@ -2653,15 +2652,19 @@ msgstr "Sectie verwijderen"
 msgid "Replaces {now}"
 msgstr "In plaats van {now}"
 
-#: src/features/accounts/customer/Questions.tsx:179
-#: src/features/accounts/customer/Questions.tsx:204
+#: src/features/accounts/customer/Questions.tsx:130
+#: src/features/accounts/customer/Questions.tsx:153
 #: src/features/accounts/customer/NextSteps.tsx:335
 msgid "Reply"
 msgstr "Antwoorden"
 
 #: src/features/accounts/customer/Questions.tsx:194
-msgid "Reply and close"
-msgstr "Antwoorden en sluiten"
+#~ msgid "Reply and close"
+#~ msgstr "Antwoorden en sluiten"
+
+#: src/features/accounts/customer/Questions.tsx:144
+msgid "Reply and resolve"
+msgstr "Beantwoorden en afronden"
 
 #: src/features/accounts/customer/room/copy.ts:34
 msgid "represent staff or stakeholders"
@@ -2681,7 +2684,6 @@ msgid "Research"
 msgstr "Onderzoek"
 
 #: src/features/accounts/format.ts:98
-#: src/features/accounts/customer/Questions.tsx:274
 msgid "Resolved"
 msgstr "Opgelost"
 
@@ -2801,7 +2803,7 @@ msgstr "Kies een veld om soort, label en verplicht in te stellen. Sleep om te ve
 
 #: src/features/accounts/staff/EmailCustomerModal.tsx:131
 #: src/features/accounts/staff/AccountCardRoute.tsx:262
-#: src/features/accounts/customer/Questions.tsx:263
+#: src/features/accounts/customer/Questions.tsx:212
 #: src/features/accounts/customer/NextSteps.tsx:672
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:289
 msgid "Send"
@@ -2933,7 +2935,7 @@ msgstr "Deel (%)"
 #: src/features/accounts/signing/SignRoute.tsx:209
 #: src/features/accounts/customer/DocumentsTable.tsx:188
 #: src/features/accounts/customer/DocumentsTable.tsx:193
-#: src/features/accounts/customer/AccountRoute.tsx:146
+#: src/features/accounts/customer/AccountRoute.tsx:145
 msgid "Share with a colleague"
 msgstr "Delen met een collega"
 
@@ -3190,7 +3192,7 @@ msgstr "Stap {count} van 2"
 
 #: src/features/accounts/staff/SendOfferModals.tsx:144
 #: src/features/accounts/staff/SendOfferModals.tsx:156
-#: src/features/accounts/customer/Questions.tsx:234
+#: src/features/accounts/customer/Questions.tsx:183
 msgid "Subject"
 msgstr "Onderwerp"
 
@@ -3215,7 +3217,7 @@ msgstr "Systeem"
 msgid "Takes the public link down until you publish again."
 msgstr "Haalt de publieke link offline tot je opnieuw publiceert."
 
-#: src/features/accounts/customer/TalkToUs.tsx:40
+#: src/features/accounts/customer/TalkToUs.tsx:36
 msgid "Talk to us"
 msgstr "Contact"
 
@@ -3253,8 +3255,8 @@ msgstr "Taak ingetrokken"
 
 #: src/features/accounts/staff/AccountCardRoute.tsx:500
 #: src/features/accounts/help/SignPromptBanner/SignPromptBanner.tsx:40
-#: src/features/accounts/customer/AccountRoute.tsx:114
-#: src/features/accounts/customer/AccountRoute.tsx:114
+#: src/features/accounts/customer/AccountRoute.tsx:113
+#: src/features/accounts/customer/AccountRoute.tsx:113
 #: src/features/accounts/customer/AccountPickerRoute.tsx:44
 msgid "Tasks"
 msgstr "Taken"
@@ -3267,7 +3269,7 @@ msgstr "Taken | dembrane"
 msgid "Tell us how your organisation receives invoices"
 msgstr "Laat ons weten hoe je organisatie facturen ontvangt"
 
-#: src/features/accounts/customer/TalkToUs.tsx:53
+#: src/features/accounts/customer/TalkToUs.tsx:52
 msgid "Tell us what works and what does not."
 msgstr "Vertel ons wat werkt en wat niet."
 
@@ -3574,7 +3576,7 @@ msgstr "Deze link werkt niet meer"
 #~ msgid "This organisation has no account yet"
 #~ msgstr "Deze organisatie heeft nog geen account"
 
-#: src/features/accounts/customer/AccountRoute.tsx:273
+#: src/features/accounts/customer/AccountRoute.tsx:272
 msgid "This page could not be loaded. Try again in a moment."
 msgstr "Deze pagina kon niet worden geladen. Probeer het zo opnieuw."
 
@@ -3842,8 +3844,8 @@ msgid "Watch the tutorial"
 msgstr "Bekijk de tutorial"
 
 #: src/features/accounts/customer/Questions.tsx:276
-msgid "We are on it"
-msgstr "We zijn ermee bezig"
+#~ msgid "We are on it"
+#~ msgstr "We zijn ermee bezig"
 
 #: src/features/accounts/customer/NextSteps.tsx:479
 msgid "We are on it."
@@ -3959,8 +3961,8 @@ msgstr "We hebben geen btw-nummer"
 #~ msgstr "Deze gegevens zetten we op je factuur."
 
 #: src/features/accounts/customer/Questions.tsx:275
-msgid "We replied"
-msgstr "We hebben gereageerd"
+#~ msgid "We replied"
+#~ msgstr "We hebben gereageerd"
 
 #~ msgid "We send them their own link to this document."
 #~ msgstr "We sturen diegene een eigen link naar dit document."
@@ -4084,7 +4086,7 @@ msgstr "Intrekken"
 msgid "Withdrawn"
 msgstr "Ingetrokken"
 
-#: src/features/accounts/customer/Questions.tsx:180
+#: src/features/accounts/customer/Questions.tsx:131
 msgid "Write a reply"
 msgstr "Schrijf een antwoord"
 
@@ -4106,8 +4108,8 @@ msgid "you"
 msgstr "jij"
 
 #: src/features/accounts/customer/Questions.tsx:170
-msgid "You"
-msgstr "Jij"
+#~ msgid "You"
+#~ msgstr "Jij"
 
 #: src/features/accounts/signing/SignGate.tsx:683
 msgid "You accepted this invitation"
@@ -4244,7 +4246,7 @@ msgstr "Je eigen regel (optioneel)"
 msgid "Your PO number is empty."
 msgstr "Je PO-nummer is leeg."
 
-#: src/features/accounts/customer/Questions.tsx:240
+#: src/features/accounts/customer/Questions.tsx:189
 msgid "Your question"
 msgstr "Je vraag"
 

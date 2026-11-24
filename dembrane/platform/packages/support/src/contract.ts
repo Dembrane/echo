@@ -81,6 +81,8 @@ export const ReplyRequest = z.object({ body: text(8000) });
 export const InboxQuery = z.object({
   queue: z.enum(INBOX_QUEUES).default("all"),
   q: nullish(z.string().max(255)),
+  /** One organisation's tickets, open and resolved. */
+  org: nullish(Id),
 });
 export const StaffOpenRequest = z.object({
   internal: z.boolean().default(false),
@@ -172,7 +174,11 @@ export const InboxRow = z.object({
   first_response_at: IsoTime.nullable(),
   resolved_at: IsoTime.nullable(),
 });
-export const InboxList = z.object({ tickets: z.array(InboxRow) });
+export const InboxList = z.object({
+  tickets: z.array(InboxRow),
+  /** The organisation filtered on; null without a filter or when it does not exist. */
+  org: z.object({ id: Id, name: z.string() }).nullable(),
+});
 
 export const StaffMessage = CustomerMessage.extend({ visibility: z.enum(MESSAGE_VISIBILITIES) });
 export const StaffTicket = InboxRow.extend({
@@ -222,6 +228,7 @@ export type ClientContext = z.infer<typeof ClientContext>;
 export type CustomerTicket = z.infer<typeof CustomerTicket>;
 export type FeedbackReported = z.infer<typeof FeedbackReported>;
 export type InboxRow = z.infer<typeof InboxRow>;
+export type InboxList = z.infer<typeof InboxList>;
 export type StaffTicket = z.infer<typeof StaffTicket>;
 export type SupportMetrics = z.infer<typeof SupportMetrics>;
 export type WorkspaceChoice = z.infer<typeof WorkspaceChoice>;

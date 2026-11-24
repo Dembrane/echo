@@ -252,7 +252,11 @@ export const ReportIssueModal = ({
 					<AddImagesButton drafts={images} />
 				</Group>
 				<Text size="sm">
-					<Trans>You, your admins and dembrane can see this.</Trans>
+					{workspaceId ? (
+						<Trans>You, your admins and dembrane can see this.</Trans>
+					) : (
+						<Trans>You and dembrane can see this.</Trans>
+					)}
 				</Text>
 			</Stack>
 		</Modal>

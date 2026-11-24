@@ -197,6 +197,7 @@ run("data subject export and erasure against Postgres", () => {
         subject: "Invites never arrive",
         status: "waiting_on_customer",
         created_at: "2026-09-05T10:00:00.000Z",
+        context: { page_url: "https://dashboard.test/en-US/settings", client: { locale: "en-US" } },
       },
       {
         number: 102,
@@ -371,8 +372,17 @@ run("data subject export and erasure against Postgres", () => {
           authorUserId: null,
           fromStaff: true,
           visibility: "internal_note",
-          body: "Imported from support request.",
+          body: "Imported from support request.\nPage context: Page: /en-US/w/x",
           createdAt: new Date("2026-08-01T10:00:00.001Z"),
+        },
+        {
+          id: n("e2", 9),
+          ticketId: ticket,
+          authorUserId: STAFF.id,
+          fromStaff: true,
+          visibility: "internal_note",
+          body: "Called them back.",
+          createdAt: new Date("2026-08-01T11:00:00Z"),
         },
       ]);
 
@@ -393,6 +403,8 @@ run("data subject export and erasure against Postgres", () => {
         subject: "Old report",
         status: "resolved",
         created_at: "2026-08-01T10:00:00.000Z",
+        context: { import_id: n("5e", 1) },
+        imported_from: ["Imported from support request.\nPage context: Page: /en-US/w/x"],
       },
     ]);
     expect(documents.support_ticket_messages).toEqual([
@@ -419,7 +431,7 @@ run("data subject export and erasure against Postgres", () => {
     expect(left).toHaveLength(0);
   });
 
-  test("until 0061 drops support_request, a person's rows there are exported and erased", async () => {
+  test("while support_request lives, a person's rows there are exported and erased", async () => {
     const eve = { id: n("d0", 6), app: n("a0", 6), email: "eve@example.com" };
     await db()
       .insert(schema.directus_users)
@@ -429,10 +441,8 @@ run("data subject export and erasure against Postgres", () => {
       .insert(schema.app_user)
       .values({ id: eve.app, directus_user_id: eve.id, email: eve.email });
     const db0 = database.client;
-    await db0`create table support_request (id uuid primary key, directus_user_id varchar(255),
-      app_user_id varchar(255), message text, created_at timestamptz)`;
     try {
-      await db0`insert into support_request values
+      await db0`insert into support_request (id, directus_user_id, app_user_id, message, created_at) values
         (${n("5e", 1)}, ${eve.id}, null, 'by directus id', '2026-08-01T10:00:00Z'),
         (${n("5e", 2)}, null, ${eve.app}, 'by app id', '2026-08-02T10:00:00Z'),
         (${n("5e", 3)}, ${BOB.id}, null, 'someone else', '2026-08-03T10:00:00Z')`;
@@ -459,7 +469,7 @@ run("data subject export and erasure against Postgres", () => {
         "someone else",
       ]);
     } finally {
-      await db0`drop table support_request`;
+      await db0`delete from support_request`;
     }
   });
 
@@ -714,6 +724,7 @@ async function seed(
       orgId: ORG_A,
       subject: "Invites never arrive",
       status: "waiting_on_customer",
+      context: { page_url: "https://dashboard.test/en-US/settings", client: { locale: "en-US" } },
       openedBy: ALICE.id,
       requesterUserId: ALICE.id,
       createdAt: new Date("2026-09-05T10:00:00Z"),

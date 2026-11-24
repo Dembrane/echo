@@ -134,8 +134,8 @@ run("migrate", () => {
   test("releasing the hold applies a held contract once, even after newer migrations", async () => {
     // The bug this guards: newer migrations applied while the contract was held, then the
     // release finding nothing "newer than the latest" to apply, so the contract never ran.
-    const firstContract = journal.entries.findIndex((e) => e.tag.includes("_contract_"));
-    expect(firstContract).toBeLessThan(TOTAL - 1);
+    const lastContract = journal.entries.findLastIndex((e) => e.tag.includes("_contract_"));
+    expect(lastContract).toBeLessThan(TOTAL - 1);
     const url = `${base}/mig_release`;
     expect(await migrate(url, { holdContract: true, appEnv: "test" })).toEqual({
       adoptedBaseline: false,

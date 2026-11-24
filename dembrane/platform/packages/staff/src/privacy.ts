@@ -45,7 +45,8 @@ manifest.json.
 - chats.json: the chats you started, with every message.
 - documents.json and documents/: documents you signed or were asked to sign, your signatures
   and the signed PDFs, and the support tickets you raised or opened with the messages you
-  wrote.
+  wrote. A ticket you raised includes its context (the page, browser and what the assistant
+  noted) and, when it came from an older support request, that request as it was stored.
 - activity.json: the notifications sent to you and the record of actions on your account.
 - assistant.json: assistants you connected, what they remembered, and feedback and support
   requests you sent.

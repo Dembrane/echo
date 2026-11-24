@@ -1,6 +1,7 @@
 import type { Access, Policy, Principal, WorkspaceAccess } from "@dembrane/access";
 import { ForbiddenError, isUuid, NotFoundError } from "@dembrane/core";
 import type { Logger } from "@dembrane/observability";
+import type { Limit, RateLimiter } from "@dembrane/ratelimit";
 import type { Attach } from "./attachments";
 import type { ClientContext } from "./contract";
 import type { Ticket, TicketCategory, TicketSource, ViewerFacts } from "./model";
@@ -137,21 +138,20 @@ export async function reportFeedback(
   });
 }
 
+type AgentTicket = {
+  source: "assistant" | "mcp";
+  requesterUserId: string;
+  workspaceId: string | null;
+  /** First line (max 80 chars) becomes the subject. */
+  title: string;
+  body: string;
+  suggestedCategory: TicketCategory | null;
+  context: Record<string, unknown>;
+  now: string;
+};
+
 /** Caller must have checked the requester's access. */
-export async function openAgentTicket(
-  c: Conn,
-  i: {
-    source: "assistant" | "mcp";
-    requesterUserId: string;
-    workspaceId: string | null;
-    /** First line (max 80 chars) becomes the subject. */
-    title: string;
-    body: string;
-    suggestedCategory: TicketCategory | null;
-    context: Record<string, unknown>;
-    now: string;
-  },
-): Promise<Ticket> {
+export async function openAgentTicket(c: Conn, i: AgentTicket): Promise<Ticket> {
   const id = i.workspaceId;
   const org = id
     ? (await placesById(c, [{ kind: "workspace", id }])).workspace?.get(id)?.org
@@ -166,6 +166,21 @@ export async function openAgentTicket(
     now: i.now,
   });
 }
+
+/** Per person, as the Support page's limit, so a looping agent cannot flood the inbox. */
+export const AGENT_RAISE_LIMIT: Limit = {
+  name: "support.agent_raise",
+  capacity: 10,
+  windowSeconds: 3600,
+};
+
+/** The assistant's and MCP's ticket port: openAgentTicket behind the per-person limit. */
+export const limitedAgentTicket =
+  (c: Conn, limiter: RateLimiter) =>
+  async (i: AgentTicket): Promise<Ticket> => {
+    await limiter.checkUser(AGENT_RAISE_LIMIT, i.requesterUserId);
+    return openAgentTicket(c, i);
+  };
 
 /** The newest 100 by update; never internal tickets or notes. */
 export async function myTickets(c: Conn, v: ViewerFacts): Promise<Ticket[]> {

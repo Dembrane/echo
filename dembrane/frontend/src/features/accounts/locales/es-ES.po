@@ -498,8 +498,7 @@ msgstr "Aprobar"
 msgid "Approve and place the offer"
 msgstr "Aprobar y colocar la oferta"
 
-#: src/features/accounts/customer/TalkToUs.tsx:59
-#: src/features/accounts/customer/Questions.tsx:55
+#: src/features/accounts/customer/TalkToUs.tsx:58
 msgid "Ask a question"
 msgstr "Hacer una pregunta"
 
@@ -583,7 +582,7 @@ msgstr "Datos de facturación actualizados"
 msgid "Body"
 msgstr "Mensaje"
 
-#: src/features/accounts/customer/TalkToUs.tsx:67
+#: src/features/accounts/customer/TalkToUs.tsx:66
 #: src/features/accounts/customer/NextSteps.tsx:567
 #: src/features/accounts/customer/BookCallModal.tsx:26
 msgid "Book a call"
@@ -645,7 +644,7 @@ msgstr "Llamada programada"
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:266
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:329
 #: src/features/accounts/customer/WhoSigns.tsx:460
-#: src/features/accounts/customer/Questions.tsx:250
+#: src/features/accounts/customer/Questions.tsx:199
 #: src/features/accounts/customer/BillingForm.tsx:551
 #: src/features/accounts/customer/room/FirstVisitQuestion.tsx:100
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:428
@@ -934,7 +933,7 @@ msgstr "Personalizado"
 
 #: src/features/accounts/format.ts:121
 #: src/features/accounts/staff/AccountCardRoute.tsx:1019
-#: src/features/accounts/customer/Questions.tsx:171
+#: src/features/accounts/customer/Questions.tsx:121
 msgid "Customer"
 msgstr "Cliente"
 
@@ -1088,8 +1087,8 @@ msgstr "Documento retirado"
 #: src/features/accounts/staff/AccountCardRoute.tsx:332
 #: src/features/accounts/staff/AccountCardRoute.tsx:662
 #: src/features/accounts/customer/DocumentsTable.tsx:37
-#: src/features/accounts/customer/AccountRoute.tsx:123
-#: src/features/accounts/customer/AccountRoute.tsx:123
+#: src/features/accounts/customer/AccountRoute.tsx:122
+#: src/features/accounts/customer/AccountRoute.tsx:122
 msgid "Documents"
 msgstr "Documentos"
 
@@ -1401,7 +1400,7 @@ msgstr "Primeros pasos"
 #~ msgid "Give a VAT, KvK or KBO number."
 #~ msgstr "Introduce un número de VAT, KvK o KBO."
 
-#: src/features/accounts/customer/TalkToUs.tsx:52
+#: src/features/accounts/customer/TalkToUs.tsx:51
 msgid "Give feedback"
 msgstr "Dar tu opinión"
 
@@ -1799,7 +1798,7 @@ msgstr "¿También puedes aceptar el tratamiento de datos para tu organización?
 msgid "Members"
 msgstr "Miembros"
 
-#: src/features/accounts/customer/Questions.tsx:240
+#: src/features/accounts/customer/Questions.tsx:189
 msgid "Message"
 msgstr "Mensaje"
 
@@ -1847,7 +1846,7 @@ msgstr "Nueva demo"
 msgid "New demo | dembrane"
 msgstr "Nueva demo | dembrane"
 
-#: src/features/accounts/customer/Questions.tsx:57
+#: src/features/accounts/customer/Questions.tsx:44
 msgid "New message"
 msgstr "Nuevo mensaje"
 
@@ -1940,7 +1939,7 @@ msgstr "Ninguna opción elegida. Total {total} con IVA."
 msgid "No organisations match."
 msgstr "Ninguna organización coincide."
 
-#: src/features/accounts/customer/Questions.tsx:70
+#: src/features/accounts/customer/Questions.tsx:55
 msgid "No questions yet."
 msgstr "Aún no hay preguntas."
 
@@ -2047,7 +2046,7 @@ msgstr "Aquí no hay nada todavía."
 #~ msgid "Nothing needs you right now. We are working on our part."
 #~ msgstr "Ahora no tienes nada pendiente. Estamos trabajando en nuestra parte."
 
-#: src/features/accounts/customer/AccountRoute.tsx:192
+#: src/features/accounts/customer/AccountRoute.tsx:191
 #: src/features/accounts/customer/AccountPickerRoute.tsx:54
 msgid "Nothing to do right now."
 msgstr "Nada pendiente por ahora."
@@ -2148,7 +2147,7 @@ msgstr "Solo el personal ve este borrador. Al enviarlo, recibe la fecha de ese d
 #~ msgid "Only the organisation's admins and billing contacts see the account."
 #~ msgstr "Solo los administradores y los contactos de facturación de la organización pueden ver la cuenta."
 
-#: src/features/accounts/customer/AccountRoute.tsx:268
+#: src/features/accounts/customer/AccountRoute.tsx:267
 msgid "Only the organisation's admins and billing contacts see this page."
 msgstr "Solo los administradores y los contactos de facturación de la organización ven esta página."
 
@@ -2327,7 +2326,7 @@ msgstr "Otro"
 msgid "Other members"
 msgstr "Otros miembros"
 
-#: src/features/accounts/customer/TalkToUs.tsx:60
+#: src/features/accounts/customer/TalkToUs.tsx:59
 msgid "Our answer appears here, on this page."
 msgstr "Nuestra respuesta aparece aquí, en esta página."
 
@@ -2412,7 +2411,7 @@ msgstr "PDF, o el correo como EML"
 msgid "Peppol ID"
 msgstr "ID de Peppol"
 
-#: src/features/accounts/customer/TalkToUs.tsx:68
+#: src/features/accounts/customer/TalkToUs.tsx:67
 msgid "Pick a time that suits you."
 msgstr "Elige el momento que te venga bien."
 
@@ -2544,7 +2543,7 @@ msgstr "Pregunta cerrada"
 msgid "Question opened"
 msgstr "Pregunta abierta"
 
-#: src/features/accounts/customer/Questions.tsx:42
+#: src/features/accounts/customer/Questions.tsx:34
 msgid "Questions"
 msgstr "Preguntas"
 
@@ -2653,15 +2652,19 @@ msgstr "Quitar la sección"
 msgid "Replaces {now}"
 msgstr "Sustituye a {now}"
 
-#: src/features/accounts/customer/Questions.tsx:179
-#: src/features/accounts/customer/Questions.tsx:204
+#: src/features/accounts/customer/Questions.tsx:130
+#: src/features/accounts/customer/Questions.tsx:153
 #: src/features/accounts/customer/NextSteps.tsx:335
 msgid "Reply"
 msgstr "Responder"
 
 #: src/features/accounts/customer/Questions.tsx:194
-msgid "Reply and close"
-msgstr "Responder y cerrar"
+#~ msgid "Reply and close"
+#~ msgstr "Responder y cerrar"
+
+#: src/features/accounts/customer/Questions.tsx:144
+msgid "Reply and resolve"
+msgstr "Responder y resolver"
 
 #: src/features/accounts/customer/room/copy.ts:34
 msgid "represent staff or stakeholders"
@@ -2681,7 +2684,6 @@ msgid "Research"
 msgstr "Investigación"
 
 #: src/features/accounts/format.ts:98
-#: src/features/accounts/customer/Questions.tsx:274
 msgid "Resolved"
 msgstr "Resuelto"
 
@@ -2801,7 +2803,7 @@ msgstr "Selecciona un campo para definir su tipo, etiqueta y si es obligatorio. 
 
 #: src/features/accounts/staff/EmailCustomerModal.tsx:131
 #: src/features/accounts/staff/AccountCardRoute.tsx:262
-#: src/features/accounts/customer/Questions.tsx:263
+#: src/features/accounts/customer/Questions.tsx:212
 #: src/features/accounts/customer/NextSteps.tsx:672
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:289
 msgid "Send"
@@ -2933,7 +2935,7 @@ msgstr "Parte (%)"
 #: src/features/accounts/signing/SignRoute.tsx:209
 #: src/features/accounts/customer/DocumentsTable.tsx:188
 #: src/features/accounts/customer/DocumentsTable.tsx:193
-#: src/features/accounts/customer/AccountRoute.tsx:146
+#: src/features/accounts/customer/AccountRoute.tsx:145
 msgid "Share with a colleague"
 msgstr "Compartir con un compañero"
 
@@ -3198,7 +3200,7 @@ msgstr "Paso {count} de 2"
 
 #: src/features/accounts/staff/SendOfferModals.tsx:144
 #: src/features/accounts/staff/SendOfferModals.tsx:156
-#: src/features/accounts/customer/Questions.tsx:234
+#: src/features/accounts/customer/Questions.tsx:183
 msgid "Subject"
 msgstr "Asunto"
 
@@ -3223,7 +3225,7 @@ msgstr "Sistema"
 msgid "Takes the public link down until you publish again."
 msgstr "Desactiva el enlace público hasta que vuelvas a publicar."
 
-#: src/features/accounts/customer/TalkToUs.tsx:40
+#: src/features/accounts/customer/TalkToUs.tsx:36
 msgid "Talk to us"
 msgstr "Habla con nosotros"
 
@@ -3261,8 +3263,8 @@ msgstr "Tarea retirada"
 
 #: src/features/accounts/staff/AccountCardRoute.tsx:500
 #: src/features/accounts/help/SignPromptBanner/SignPromptBanner.tsx:40
-#: src/features/accounts/customer/AccountRoute.tsx:114
-#: src/features/accounts/customer/AccountRoute.tsx:114
+#: src/features/accounts/customer/AccountRoute.tsx:113
+#: src/features/accounts/customer/AccountRoute.tsx:113
 #: src/features/accounts/customer/AccountPickerRoute.tsx:44
 msgid "Tasks"
 msgstr "Tareas"
@@ -3275,7 +3277,7 @@ msgstr "Tareas | dembrane"
 msgid "Tell us how your organisation receives invoices"
 msgstr "Cuéntanos cómo recibe facturas tu organización"
 
-#: src/features/accounts/customer/TalkToUs.tsx:53
+#: src/features/accounts/customer/TalkToUs.tsx:52
 msgid "Tell us what works and what does not."
 msgstr "Cuéntanos qué funciona y qué no."
 
@@ -3582,7 +3584,7 @@ msgstr "Este enlace ya no funciona"
 #~ msgid "This organisation has no account yet"
 #~ msgstr "Esta organización aún no tiene cuenta"
 
-#: src/features/accounts/customer/AccountRoute.tsx:273
+#: src/features/accounts/customer/AccountRoute.tsx:272
 msgid "This page could not be loaded. Try again in a moment."
 msgstr "No se pudo cargar esta página. Inténtalo de nuevo en un momento."
 
@@ -3850,8 +3852,8 @@ msgid "Watch the tutorial"
 msgstr "Mira el tutorial"
 
 #: src/features/accounts/customer/Questions.tsx:276
-msgid "We are on it"
-msgstr "Estamos en ello"
+#~ msgid "We are on it"
+#~ msgstr "Estamos en ello"
 
 #: src/features/accounts/customer/NextSteps.tsx:479
 msgid "We are on it."
@@ -3967,8 +3969,8 @@ msgstr "No tenemos número de VAT"
 #~ msgstr "Ponemos estos datos en tu factura."
 
 #: src/features/accounts/customer/Questions.tsx:275
-msgid "We replied"
-msgstr "Hemos respondido"
+#~ msgid "We replied"
+#~ msgstr "Hemos respondido"
 
 #~ msgid "We send them their own link to this document."
 #~ msgstr "Les enviamos su propio enlace a este documento."
@@ -4092,7 +4094,7 @@ msgstr "Retirar"
 msgid "Withdrawn"
 msgstr "Retirado"
 
-#: src/features/accounts/customer/Questions.tsx:180
+#: src/features/accounts/customer/Questions.tsx:131
 msgid "Write a reply"
 msgstr "Escribe una respuesta"
 
@@ -4114,8 +4116,8 @@ msgid "you"
 msgstr "tú"
 
 #: src/features/accounts/customer/Questions.tsx:170
-msgid "You"
-msgstr "Tú"
+#~ msgid "You"
+#~ msgstr "Tú"
 
 #: src/features/accounts/signing/SignGate.tsx:683
 msgid "You accepted this invitation"
@@ -4252,7 +4254,7 @@ msgstr "Tu propia línea (opcional)"
 msgid "Your PO number is empty."
 msgstr "Tu número de pedido está vacío."
 
-#: src/features/accounts/customer/Questions.tsx:240
+#: src/features/accounts/customer/Questions.tsx:189
 msgid "Your question"
 msgstr "Tu pregunta"
 

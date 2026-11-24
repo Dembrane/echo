@@ -1,5 +1,7 @@
 import { t } from "@lingui/core/macro";
 import { stripLanguagePrefix } from "@/lib/language";
+import type { TicketSource } from "../api";
+import { sourceLabel } from "../labels";
 import type { Crumb, InboxRow, Queue, StaffMessage } from "./api";
 
 export const QUEUES: { value: Queue; label: () => string }[] = [
@@ -19,13 +21,19 @@ export const staffStatusLabel = (row: InboxRow): string => {
 	}[row.status];
 };
 
-export const placeLabel = (row: InboxRow): string =>
-	({
-		account: row.org_name ?? "",
+export const placeLabel = (row: InboxRow): string => {
+	const org = row.org_name;
+	return {
+		account: org ?? "",
 		internal: t`Internal`,
-		unplaced: t`Unplaced`,
-		workspace: row.org_name ?? "",
-	})[row.scope];
+		unplaced: org ? t`${org} (unplaced)` : t`Unplaced`,
+		workspace: org ?? "",
+	}[row.scope];
+};
+
+// Customers read MCP tickets as from the assistant; staff tell the two apart.
+export const staffSourceLabel = (s: TicketSource): string =>
+	s === "mcp" ? "MCP" : sourceLabel(s);
 
 // Any staff message with no author (an import note, an erased staff member) reads as dembrane.
 export const staffAuthorLabel = (m: StaffMessage): string => {

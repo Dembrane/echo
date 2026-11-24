@@ -7,6 +7,7 @@ import type {
   LanguageModelV4CallOptions,
   LanguageModelV4StreamPart,
 } from "@ai-sdk/provider";
+import { RateLimitedError } from "@dembrane/core";
 import { type FakeStreamItem, fakeLanguageModel } from "@dembrane/llm";
 import { withPayer } from "@dembrane/observability";
 import type { ModelMessage } from "ai";
@@ -916,6 +917,16 @@ describe("tool results", () => {
     const support = out.error.indexOf("Support page (Help > Support)");
     expect(support).toBeGreaterThan(-1);
     expect(support).toBeLessThan(out.error.indexOf("support@dembrane.com"));
+  });
+
+  test("a support request over the hourly limit is reported as not sent", async () => {
+    const { events } = await runStep(
+      { model: model(turn(call("a", "reachOutToDembraneSupport", { message: "x" }))) },
+      fakeData([], { supportRequest: new RateLimitedError("rate_limit.exceeded") }),
+    );
+    const out = outputOf(events, "reachOutToDembraneSupport") as { sent: boolean; error: string };
+    expect(out).toMatchObject({ sent: false });
+    expect(out.error).toContain("did not go through");
   });
 
   test("the prompt tells the host where a logged request is followed and who else sees it", () => {

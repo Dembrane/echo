@@ -81,9 +81,9 @@ export function MetricsView() {
 			</Table.ScrollContainer>
 			<Text size="xs" c="dimmed">
 				<Trans>
-					UTC months. Medians count requests only; first response leaves out
-					tickets dembrane opened. Internal tickets are left out of the monthly
-					rows, imported ones count only as opened.
+					UTC months. Medians count requests only and leave out tickets dembrane
+					opened. Internal tickets are left out of the monthly rows, imported
+					ones count only as opened.
 				</Trans>
 			</Text>
 			<Text size="xs" c="dimmed">

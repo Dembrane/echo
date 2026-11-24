@@ -100,6 +100,17 @@ it("lists each ticket with its number, place, where it started and status", asyn
 		expect(row.textContent).toContain(text);
 });
 
+it("a long subject truncates, the status badge never shrinks", async () => {
+	list([ticket({ status: "waiting_on_dembrane", subject: "x".repeat(200) })]);
+	const row = await screen.findByRole("link", { name: /xxxx/ });
+	const badge = within(row)
+		.getByText("We are on it")
+		.closest(".mantine-Badge-root");
+	expect((badge as HTMLElement).style.flexShrink).toBe("0");
+	const text = within(row).getByText(/xxxx/).closest(".mantine-Stack-root");
+	expect((text as HTMLElement).style.flex).toBe("1 1 0%");
+});
+
 it("names who raised a teammate's ticket, and not on your own", async () => {
 	list([
 		ticket({ id: "t1", mine: false, requester_name: "Ada Lovelace" }),

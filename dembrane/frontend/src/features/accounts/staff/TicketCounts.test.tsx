@@ -88,7 +88,7 @@ it("the accounts list shows each organisation's open tickets", async () => {
 	expect(within(row).getByTestId("account-open-tickets").textContent).toBe("3");
 });
 
-it("the card counts open and total tickets and links to the inbox searched by name", async () => {
+it("the card counts open and total tickets and links to the inbox filtered to the organisation", async () => {
 	open(
 		`/en-US/admin/accounts/${ORG}`,
 		"/:language/admin/accounts/:orgId",
@@ -96,7 +96,5 @@ it("the card counts open and total tickets and links to the inbox searched by na
 	);
 	const link = await screen.findByTestId("account-ticket-counts");
 	expect(link.textContent).toBe("All support tickets: 2 open · 9 total");
-	expect(link.getAttribute("href")).toBe(
-		`/en-US/admin/support?${new URLSearchParams({ q: fx.accountCard.organisation.name })}`,
-	);
+	expect(link.getAttribute("href")).toBe(`/en-US/admin/support?org=${ORG}`);
 });

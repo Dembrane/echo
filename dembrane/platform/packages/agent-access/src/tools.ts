@@ -467,14 +467,12 @@ export async function reportIssue(
   }
   if (projectId) workspaceId = (await projectAccess(d, ctx, projectId)).pa.project.workspaceId;
   if (workspaceId && !(await mayRaiseOn(d, ctx, workspaceId))) workspaceId = null;
-  let body = clip(message);
-  if (conversationId) body += `\nConversation: ${conversationId}`;
   const t = await d.openTicket({
     source: "mcp",
     requesterUserId: ctx.directusUserId,
     workspaceId,
     title: `${ctx.clientName} report: ${message.trim()}`,
-    body,
+    body: clip(message),
     suggestedCategory: "problem",
     context: {
       client_name: ctx.clientName,

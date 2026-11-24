@@ -32,13 +32,8 @@ import { StaffOnlyNotice } from "@/components/common/StaffOnlyNotice";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useV2Me } from "@/hooks/useV2Me";
-import {
-	CATEGORY_ORDER,
-	categoryLabel,
-	sourceLabel,
-	workspaceOption,
-} from "../labels";
-import { MessageImages, ResolvedCheck } from "../parts";
+import { CATEGORY_ORDER, categoryLabel, workspaceOption } from "../labels";
+import { IdeaBadge, MessageImages, ResolvedCheck } from "../parts";
 import {
 	type StaffTicket,
 	usePersonWorkspaces,
@@ -53,6 +48,7 @@ import {
 	crumbLabel,
 	placeLabel,
 	staffAuthorLabel,
+	staffSourceLabel,
 	staffStatusLabel,
 } from "./labels";
 
@@ -103,7 +99,7 @@ function Ticket({ ticket }: { ticket: StaffTicket }) {
 					#{ticket.number} · {placeLabel(ticket)}
 					{ticket.workspace_name && ` · ${ticket.workspace_name}`}
 					{ticket.requester_email && ` · ${ticket.requester_email}`}
-					{` · ${sourceLabel(ticket.source)}`}
+					{` · ${staffSourceLabel(ticket.source)}`}
 				</Text>
 				<Title order={2}>{ticket.subject}</Title>
 				<Group gap="xs">
@@ -117,6 +113,7 @@ function Ticket({ ticket }: { ticket: StaffTicket }) {
 					>
 						{staffStatusLabel(ticket)}
 					</Badge>
+					<IdeaBadge kind={ticket.kind} />
 					{ticket.org_id && (
 						<Anchor
 							component={I18nLink}

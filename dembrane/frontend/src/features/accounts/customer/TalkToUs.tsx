@@ -1,11 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import {
-	Accordion,
-	SimpleGrid,
-	Stack,
-	Text,
-	UnstyledButton,
-} from "@mantine/core";
+import { SimpleGrid, Stack, Text, UnstyledButton } from "@mantine/core";
 import {
 	CalendarBlankIcon,
 	ChatCircleIcon,
@@ -14,28 +8,30 @@ import {
 import { type ReactNode, useState } from "react";
 import { useParams } from "react-router";
 import { ReportIssueModal } from "@/components/feedback/ReportIssueModal";
-import type { TicketT } from "../contract/contract.gen";
+import { useMyTickets, useRefreshMyTickets } from "@/features/support/api";
+import { TicketList } from "@/features/support/parts";
 import { PageSection } from "./PageSection";
-import { AskForm, TicketItem } from "./Questions";
+import { AskForm } from "./Questions";
 
 /**
  * The three ways to reach dembrane, side by side as equals, the same three as the Help
  * menu: feedback (a heads-up, no answer needed), a written question answered here, or a
- * call. Earlier questions follow, newest first as the API sends them.
+ * call. The person's tickets for this organisation follow, as the Support page lists them.
  */
 export function TalkToUs({
 	orgId,
-	tickets,
 	onBookCall,
 }: {
 	orgId: string;
-	tickets: TicketT[];
 	/** Absent while booking a call is itself a step in To do. */
 	onBookCall?: () => void;
 }) {
 	const [asking, setAsking] = useState(false);
 	const [feedback, setFeedback] = useState(false);
 	const { language } = useParams();
+	const { data: mine } = useMyTickets();
+	const refresh = useRefreshMyTickets();
+	const tickets = mine?.filter((t) => t.org?.id === orgId) ?? [];
 	return (
 		<PageSection title={<Trans>Talk to us</Trans>} testId="questions">
 			<Stack gap="md">
@@ -43,7 +39,10 @@ export function TalkToUs({
 					<AskForm
 						orgId={orgId}
 						side="customer"
-						onDone={() => setAsking(false)}
+						onDone={() => {
+							setAsking(false);
+							refresh();
+						}}
 					/>
 				) : (
 					<SimpleGrid cols={{ base: 1, sm: onBookCall ? 3 : 2 }} spacing="sm">
@@ -72,22 +71,14 @@ export function TalkToUs({
 						)}
 					</SimpleGrid>
 				)}
-				{tickets.length > 0 && (
-					<Accordion variant="separated" radius={0} chevronPosition="right">
-						{tickets.map((ticket) => (
-							<TicketItem
-								key={ticket.id}
-								ticket={ticket}
-								orgId={orgId}
-								side="customer"
-							/>
-						))}
-					</Accordion>
-				)}
+				<TicketList tickets={tickets} />
 			</Stack>
 			<ReportIssueModal
 				opened={feedback}
-				onClose={() => setFeedback(false)}
+				onClose={() => {
+					setFeedback(false);
+					refresh();
+				}}
 				locale={language}
 			/>
 		</PageSection>
