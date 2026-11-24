@@ -1,0 +1,105 @@
+import { i18n } from "@lingui/core";
+import { I18nProvider } from "@lingui/react";
+import { MantineProvider } from "@mantine/core";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { render } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { type InitialEntry, MemoryRouter } from "react-router";
+import { vi } from "vitest";
+import type { CustomerMessage, CustomerTicket } from "./api";
+
+export function setupDom() {
+	i18n.load("en", {});
+	i18n.activate("en");
+	window.matchMedia ??= ((media: string) => ({
+		addEventListener: () => {},
+		addListener: () => {},
+		dispatchEvent: () => false,
+		matches: false,
+		media,
+		onchange: null,
+		removeEventListener: () => {},
+		removeListener: () => {},
+	})) as unknown as typeof window.matchMedia;
+	globalThis.ResizeObserver ??= class {
+		disconnect() {}
+		observe() {}
+		unobserve() {}
+	} as unknown as typeof ResizeObserver;
+}
+
+export type Call = { method: string; path: string; body: unknown };
+
+export function fakeApi(answer: (call: Call) => unknown) {
+	const calls: Call[] = [];
+	vi.stubGlobal(
+		"fetch",
+		vi.fn(async (url: string, init?: RequestInit) => {
+			const pathname = new URL(url, "http://localhost").pathname;
+			const call = {
+				body: init?.body ? JSON.parse(String(init.body)) : undefined,
+				method: init?.method ?? "GET",
+				path: pathname.slice(pathname.indexOf("/v2/")),
+			};
+			calls.push(call);
+			const out = answer(call);
+			return out instanceof Response
+				? out
+				: new Response(JSON.stringify(out), {
+						headers: { "Content-Type": "application/json" },
+					});
+		}),
+	);
+	return calls;
+}
+
+export function renderAt(url: InitialEntry, ui: ReactNode) {
+	return render(
+		<I18nProvider i18n={i18n}>
+			<MantineProvider env="test">
+				<QueryClientProvider
+					client={
+						new QueryClient({ defaultOptions: { queries: { retry: false } } })
+					}
+				>
+					<MemoryRouter initialEntries={[url]}>{ui}</MemoryRouter>
+				</QueryClientProvider>
+			</MantineProvider>
+		</I18nProvider>,
+	);
+}
+
+export const message = (
+	over: Partial<CustomerMessage> = {},
+): CustomerMessage => ({
+	author_name: null,
+	body: "The upload stops at 80%.",
+	created_at: "2026-11-24T10:00:00.000Z",
+	from: "customer",
+	id: "0199a1bd-0000-7000-8000-0000000000b1",
+	mine: true,
+	...over,
+});
+
+export const ticket = (over: Partial<CustomerTicket> = {}): CustomerTicket => ({
+	can_change_privacy: true,
+	created_at: "2026-11-24T10:00:00.000Z",
+	id: "0199a1bd-0000-7000-8000-0000000000a1",
+	kind: "request",
+	messages: [message()],
+	mine: true,
+	number: 12,
+	org: { id: "0199a1bd-0000-7000-8000-0000000000c1", name: "Testdorp" },
+	private: false,
+	resolved_at: null,
+	scope: "workspace",
+	status: "waiting_on_dembrane",
+	subject: "Upload stuck",
+	suggested_category: "problem",
+	updated_at: "2026-11-24T11:00:00.000Z",
+	workspace: {
+		id: "0199a1bd-0000-7000-8000-0000000000d1",
+		name: "Gemeente Testdorp",
+	},
+	...over,
+});

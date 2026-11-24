@@ -135,6 +135,14 @@ const ReleaseNotesRoute = createLazyNamedRoute(
 	() => import("./routes/ReleaseNotesRoute"),
 	"ReleaseNotesRoute",
 );
+const SupportRoute = createLazyNamedRoute(
+	() => import("./features/support/SupportRoute"),
+	"SupportRoute",
+);
+const SupportTicketRoute = createLazyNamedRoute(
+	() => import("./features/support/SupportTicketRoute"),
+	"SupportTicketRoute",
+);
 
 const ConnectAgentRoute = createLazyNamedRoute(
 	() => import("./routes/agent-access/ConnectAgentRoute"),
@@ -741,6 +749,18 @@ export const mainRouter = createBrowserRouter([
 					</Protected>
 				),
 				path: "settings",
+			},
+			{
+				children: [
+					{ element: <SupportRoute />, index: true },
+					{ element: <SupportTicketRoute />, path: ":ticketId" },
+				],
+				element: (
+					<Protected>
+						<BaseLayout />
+					</Protected>
+				),
+				path: "support",
 			},
 			{
 				// Staff-only — billing rollup, at-risk watch, partners, upgrades.

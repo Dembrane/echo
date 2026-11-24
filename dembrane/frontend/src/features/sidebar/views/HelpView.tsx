@@ -1,7 +1,14 @@
 import { Trans } from "@lingui/react/macro";
-import { ChatCircle, Note, Pulse, Users } from "@phosphor-icons/react";
+import {
+	ChatCircle,
+	Lifebuoy,
+	Note,
+	Pulse,
+	Users,
+} from "@phosphor-icons/react";
 import { useParams } from "react-router";
 import { COMMUNITY_SLACK_URL, getDocumentationUrl } from "@/config";
+import { useOpenSupport } from "@/features/support/origin";
 import { useHelpModals } from "../hooks/useHelpModals";
 import { useSidebarView } from "../hooks/useSidebarView";
 import { NavButton } from "../primitives/NavButton";
@@ -11,11 +18,17 @@ export const HelpView = () => {
 	const { backTo } = useSidebarView();
 	const { language } = useParams();
 	const { openFeedback } = useHelpModals();
+	const openSupport = useOpenSupport();
 	const docUrl = getDocumentationUrl(language);
 
 	return (
 		<nav className="flex h-full flex-col gap-0.5 p-1.5">
 			<ViewHeader to={backTo ?? "/o"} title={<Trans>Help</Trans>} />
+			<NavButton
+				label={<Trans>Support</Trans>}
+				icon={Lifebuoy}
+				onClick={openSupport}
+			/>
 			<NavButton
 				label={<Trans>Documentation</Trans>}
 				icon={Note}

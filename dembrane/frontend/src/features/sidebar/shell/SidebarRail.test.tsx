@@ -313,6 +313,14 @@ describe("help in the rail", () => {
 		expect(location()).toBe("/en-US/o");
 	});
 
+	it("tucks the icons back in when Support is opened", () => {
+		renderIn(<HelpBlock />, { url: "/en-US/o" });
+		const help = screen.getByRole("button", { name: "Help" });
+		fireEvent.click(help);
+		fireEvent.click(screen.getByRole("button", { name: "Support" }));
+		expect(help.getAttribute("aria-expanded")).toBe("false");
+	});
+
 	it("tucks the icons back in on a second click or Escape", () => {
 		renderIn(<HelpBlock />, { url: "/en-US/o" });
 		const help = screen.getByRole("button", { name: "Help" });

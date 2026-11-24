@@ -166,6 +166,12 @@ export const flows: Record<string, Flow> = {
 	"/settings/agents/authorize": {
 		skip: "an OAuth consent step: needs a pending agent authorisation request",
 	},
+	"/support": {
+		states: [{ clicks: ["support-new-ticket"], name: "new ticket" }],
+	},
+	"/support/:ticketId": {
+		skip: "needs a support ticket the check's login can see; no fixture raises one",
+	},
 	"/verify-email": TOKEN("email-verification"),
 
 	"/w/:workspaceId": REDIRECT,

@@ -1,0 +1,142 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
+import { type Call, fakeApi, renderAt, setupDom, ticket } from "./testing";
+
+type Ws = { id: string; name: string; org_name: string; role: string };
+const ws = vi.hoisted(() => ({
+	current: null as string | null,
+	list: [] as Ws[],
+}));
+vi.mock("@/hooks/useWorkspace", () => ({
+	useWorkspace: () => ({ workspaceId: ws.current, workspaces: ws.list }),
+}));
+vi.mock("@/hooks/useLanguage", () => ({
+	useLanguage: () => ({ language: "en-US" }),
+}));
+
+const { NewTicketModal } = await import("./NewTicketModal");
+
+const A = { id: "ws-a", name: "Alpha", org_name: "Org", role: "member" };
+const B = { id: "ws-b", name: "Beta", org_name: "Org", role: "admin" };
+
+let calls: Call[];
+beforeAll(setupDom);
+beforeEach(() => {
+	ws.current = null;
+	ws.list = [];
+	calls = fakeApi(() => ticket());
+	Object.defineProperty(document, "referrer", {
+		configurable: true,
+		value: "",
+	});
+});
+afterEach(cleanup);
+
+const open = (from?: string) =>
+	renderAt(
+		{ pathname: "/en-US/support", state: from ? { from } : null },
+		<NewTicketModal opened onClose={() => {}} />,
+	);
+
+async function raise(topic: string) {
+	fireEvent.click(screen.getByRole("radio", { name: topic }));
+	fireEvent.change(screen.getByLabelText("Subject"), {
+		target: { value: "Upload stuck" },
+	});
+	fireEvent.change(screen.getByLabelText("Tell us more"), {
+		target: { value: "It stops at 80%." },
+	});
+	fireEvent.click(screen.getByRole("button", { name: "Send" }));
+	await waitFor(() =>
+		expect(calls.some((c) => c.method === "POST")).toBe(true),
+	);
+	return calls.find((c) => c.method === "POST");
+}
+
+it("raises a shared ticket on the current workspace by default", async () => {
+	ws.list = [A, B];
+	ws.current = B.id;
+	open("/en-US/w/ws-b/projects");
+	expect(screen.getByRole("textbox", { name: "Where?" })).toBeTruthy();
+	const sent = await raise("Something's wrong");
+	expect(sent).toEqual({
+		body: {
+			body: "It stops at 80%.",
+			kind: "request",
+			page_url: `${window.location.origin}/en-US/w/ws-b/projects`,
+			private: false,
+			subject: "Upload stuck",
+			suggested_category: "problem",
+			workspace_id: B.id,
+		},
+		method: "POST",
+		path: "/v2/support/tickets",
+	});
+});
+
+it("sends private when the person chooses Private", async () => {
+	ws.list = [A];
+	ws.current = A.id;
+	open();
+	fireEvent.click(screen.getByRole("radio", { name: /^Private/ }));
+	const sent = await raise("An idea");
+	expect(sent?.body).toMatchObject({
+		kind: "feedback",
+		private: true,
+		suggested_category: "idea",
+	});
+});
+
+it("raises an unplaced ticket without asking where for someone with no workspaces", async () => {
+	open();
+	expect(screen.queryByRole("textbox", { name: "Where?" })).toBeNull();
+	const sent = await raise("A question");
+	expect(sent?.body).toMatchObject({
+		kind: "request",
+		suggested_category: "question",
+		workspace_id: null,
+	});
+});
+
+it.each(["observer", "billing"])(
+	"raises unplaced for someone who is only %s, never offering that workspace",
+	async (role) => {
+		ws.list = [{ ...A, role }];
+		ws.current = A.id;
+		open();
+		expect(screen.queryByRole("textbox", { name: "Where?" })).toBeNull();
+		const sent = await raise("A question");
+		expect(sent?.body).toMatchObject({ workspace_id: null });
+	},
+);
+
+it("preselects a workspace they can raise in when the current one is not", async () => {
+	ws.list = [{ ...B, role: "billing" }, A];
+	ws.current = B.id;
+	open();
+	const sent = await raise("A question");
+	expect(sent?.body).toMatchObject({ workspace_id: A.id });
+});
+
+it("names the referring dashboard page without its query string", async () => {
+	Object.defineProperty(document, "referrer", {
+		configurable: true,
+		value: `${window.location.origin}/en-US/w/ws-a/projects/p1/overview?token=secret#top`,
+	});
+	open();
+	const sent = await raise("A question");
+	expect(sent?.body).toMatchObject({
+		page_url: `${window.location.origin}/en-US/w/ws-a/projects/p1/overview`,
+	});
+});
+
+it("never sends a page outside the dashboard", async () => {
+	Object.defineProperty(document, "referrer", {
+		configurable: true,
+		value: "https://mail.example.com/inbox?message=1",
+	});
+	open();
+	const sent = await raise("A question");
+	expect(sent?.body).toMatchObject({ page_url: null });
+});

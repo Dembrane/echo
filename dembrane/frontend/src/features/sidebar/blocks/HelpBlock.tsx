@@ -2,6 +2,7 @@ import { Trans } from "@lingui/react/macro";
 import { useDisclosure } from "@mantine/hooks";
 import {
 	ChatCircle,
+	Lifebuoy,
 	Note,
 	Pulse,
 	Question,
@@ -13,6 +14,7 @@ import { useParams } from "react-router";
 import { roles } from "@/colors";
 import { ReleaseVideoModal } from "@/components/release/ReleaseVideoModal";
 import { getDocumentationUrl } from "@/config";
+import { useOpenSupport } from "@/features/support/origin";
 import { cn } from "@/lib/utils";
 import { useHelpModals } from "../hooks/useHelpModals";
 import { NavButton } from "../primitives/NavButton";
@@ -22,6 +24,7 @@ import { RAIL_ITEM_CLASS, RailTip, useInRail } from "../shell/rail";
 export const HelpBlock = () => {
 	const { language } = useParams();
 	const { openFeedback } = useHelpModals();
+	const openSupport = useOpenSupport();
 	// The release modal lives here so the button that reopens it can hold its
 	// own state. It also shows itself once per release without being asked.
 	const [releaseRequested, release] = useDisclosure(false);
@@ -37,9 +40,20 @@ export const HelpBlock = () => {
 		/>
 	);
 
-	// Tasks live under their organisation and connecting an agent under its settings
-	// (MCP access); Help keeps the ways to learn and the one way to tell us something.
 	const items: { key: string; node: ReactNode }[] = [
+		{
+			key: "support",
+			node: (
+				<NavButton
+					label={<Trans>Support</Trans>}
+					icon={Lifebuoy}
+					onClick={() => {
+						setBubbled(false);
+						openSupport();
+					}}
+				/>
+			),
+		},
 		{
 			key: "feedback",
 			node: (
@@ -87,11 +101,8 @@ export const HelpBlock = () => {
 		},
 	];
 
-	// Four icons would crowd the rail, and swapping the menu for a Help view
-	// would feel like a change of place. So the question mark holds them: a
-	// click bubbles them up out of it, nearest first, and a second click or
-	// Escape tucks them back in. The release modal stays mounted so it still
-	// shows itself once per release.
+	// The question mark fans the icons out; a second click or Escape tucks them in.
+	// The release modal stays mounted so it still shows itself once per release.
 	if (inRail) {
 		const n = items.length;
 		return (

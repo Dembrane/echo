@@ -1236,6 +1236,10 @@ msgstr "Un proyecto reúne todo lo de un tema. Comparte su enlace con los partic
 msgid "A public page needs a higher plan. Switch Public page off under Share to show the other changes."
 msgstr "Una página pública necesita un plan superior. Desactiva Página pública en Compartir para mostrar los demás cambios."
 
+#: src/features/support/labels.ts:14
+msgid "A question"
+msgstr "Una pregunta"
+
 #: src/components/report/UpdateReportModalButton.tsx:237
 #: src/components/report/CreateReportForm.tsx:152
 msgid "A report is already being generated for this project. Please wait for it to complete."
@@ -2152,6 +2156,10 @@ msgstr "Ocurrió un error."
 #: src/components/pricing/questions.ts:140
 msgid "An event or a workshop."
 msgstr "Un evento o un taller."
+
+#: src/features/support/labels.ts:12
+msgid "An idea"
+msgstr "Una idea"
 
 #: src/components/conversation/ConversationTranscriptSection.tsx:317
 msgid "An improved transcript is on its way."
@@ -5366,8 +5374,8 @@ msgstr "¿Planeas usar dembrane en contextos de salud, educación, selección de
 msgid "Do you want to stay in the loop?"
 msgstr "¿Quieres estar en el bucle?"
 
-#: src/features/sidebar/views/HelpView.tsx:20
-#: src/features/sidebar/blocks/HelpBlock.tsx:69
+#: src/features/sidebar/views/HelpView.tsx:33
+#: src/features/sidebar/blocks/HelpBlock.tsx:83
 #: src/components/chat/ChatHistoryMessage.tsx:237
 msgid "Documentation"
 msgstr "Documentación"
@@ -6990,8 +6998,8 @@ msgstr "¿Dar a {0} de dembrane acceso de administrador a este espacio de trabaj
 msgid "Give chat responses a thumbs up or thumbs down."
 msgstr "Vota las respuestas del chat con un pulgar arriba o abajo."
 
-#: src/features/sidebar/views/HelpView.tsx:43
-#: src/features/sidebar/blocks/HelpBlock.tsx:47
+#: src/features/sidebar/views/HelpView.tsx:56
+#: src/features/sidebar/blocks/HelpBlock.tsx:61
 #: src/components/feedback/ReportIssueModal.tsx:185
 msgid "Give feedback"
 msgstr "Dar tu opinión"
@@ -7153,10 +7161,10 @@ msgstr "¿Has completado una formación?"
 #~ msgid "have your recordings transcribed"
 #~ msgstr "transcribir tus grabaciones"
 
-#: src/features/sidebar/views/HelpView.tsx:18
-#: src/features/sidebar/blocks/HelpBlock.tsx:145
-#: src/features/sidebar/blocks/HelpBlock.tsx:160
-#: src/features/sidebar/blocks/HelpBlock.tsx:174
+#: src/features/sidebar/views/HelpView.tsx:26
+#: src/features/sidebar/blocks/HelpBlock.tsx:156
+#: src/features/sidebar/blocks/HelpBlock.tsx:171
+#: src/features/sidebar/blocks/HelpBlock.tsx:185
 msgid "Help"
 msgstr "Ayuda"
 
@@ -8893,6 +8901,10 @@ msgstr "Marcar como asistido"
 msgid "Mark as read"
 msgstr "Marcar como leído"
 
+#: src/features/support/SupportTicketRoute.tsx:149
+msgid "Mark as solved"
+msgstr "Marcar como resuelto"
+
 #: src/features/sidebar/views/InboxView.tsx:571
 #: src/components/announcement/AnnouncementItem.tsx:137
 msgid "Mark as unread"
@@ -9020,6 +9032,10 @@ msgstr "Memoria eliminada"
 #: src/components/chat/AgenticChatPanel.tsx:2369
 msgid "Message is too long (maximum 32,000 characters). Please attach conversations or shorten your message."
 msgstr "El mensaje es demasiado largo (máximo 32 000 caracteres). Adjunta conversaciones o acorta tu mensaje."
+
+#: src/features/support/SupportTicketRoute.tsx:89
+msgid "Messages"
+msgstr "Mensajes"
 
 #. placeholder {0}: capitalize(m.role)
 #. placeholder {1}: Math.ceil(m.token_usage * 100)
@@ -9452,6 +9468,11 @@ msgstr "Los nuevos proyectos ya no añaden dembrane como término de transcripci
 
 #~ msgid "New runs"
 #~ msgstr "Nuevas ejecuciones"
+
+#: src/features/support/SupportRoute.tsx:39
+#: src/features/support/NewTicketModal.tsx:34
+msgid "New ticket"
+msgstr "Nueva solicitud"
 
 #: src/routes/admin/AdminSettingsRoute.tsx:642
 msgid "New tier"
@@ -9966,6 +9987,10 @@ msgstr "Aún no hay tensiones guardadas."
 msgid "No tensions yet. They appear after the first analysis."
 msgstr "Aún no hay tensiones. Aparecerán tras el primer análisis."
 
+#: src/features/support/SupportRoute.tsx:46
+msgid "No tickets yet. Ask us anything, we answer here."
+msgstr "Aún no hay solicitudes. Pregúntanos lo que quieras, te responderemos aquí."
+
 #: src/routes/admin/AiCostsPanel.tsx:61
 msgid "No tier"
 msgstr "Sin plan"
@@ -10455,6 +10480,10 @@ msgstr "Solo los administradores del espacio de trabajo pueden cambiar la base l
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:767
 msgid "Only workspace admins can change these settings. Ask an admin if something needs updating."
 msgstr "Solo los administradores del espacio de trabajo pueden cambiar estos ajustes. Pídele a un administrador si hace falta actualizar algo."
+
+#: src/features/support/labels.ts:24
+msgid "Only you and dembrane can see this ticket."
+msgstr "Solo tú y dembrane podéis ver esta solicitud."
 
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:397
 msgid "Only you can see this workspace."
@@ -11319,8 +11348,8 @@ msgstr "Plan"
 msgid "Plan ends"
 msgstr "El plan termina"
 
-#: src/features/sidebar/views/HelpView.tsx:37
-#: src/features/sidebar/blocks/HelpBlock.tsx:83
+#: src/features/sidebar/views/HelpView.tsx:50
+#: src/features/sidebar/blocks/HelpBlock.tsx:97
 msgid "Planned"
 msgstr "Previsto"
 
@@ -11712,6 +11741,7 @@ msgstr "URL de la política de privacidad"
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:399
 #: src/routes/project/CreateProjectRoute.tsx:641
 #: src/routes/project/CreateProjectRoute.tsx:694
+#: src/features/support/labels.ts:20
 #: src/components/workspace/OrganisationProjectsTable.tsx:246
 #: src/components/workspace/DiscoverableWorkspaces.tsx:309
 #: src/components/sharing/StatusLine.tsx:93
@@ -12667,6 +12697,10 @@ msgstr "Grabación"
 msgid "Replies to participants"
 msgstr "Respuestas a los participantes"
 
+#: src/features/support/SupportTicketRoute.tsx:128
+msgid "Reply"
+msgstr "Responder"
+
 #: src/components/release/releaseHistory.ts:596
 msgid "Reply buttons, chat templates and the Library have corrected translations."
 msgstr "Los botones de respuesta, las plantillas de chat y la Biblioteca tienen traducciones corregidas."
@@ -12975,6 +13009,10 @@ msgstr "Restablecer a valores predeterminados"
 #: src/components/workspace/FreeAllowanceCard.tsx:151
 msgid "Resets on {resets}"
 msgstr "Se reinicia el {resets}"
+
+#: src/features/support/labels.ts:6
+msgid "Resolved"
+msgstr "Resuelto"
 
 #~ msgid "Resource not found"
 #~ msgstr "Recurso no encontrado"
@@ -13893,6 +13931,8 @@ msgstr "Autoservicio"
 
 #: src/routes/project/chat/ProjectChatRoute.tsx:1001
 #: src/routes/project/chat/NewChatRoute.tsx:656
+#: src/features/support/SupportTicketRoute.tsx:160
+#: src/features/support/NewTicketModal.tsx:121
 #: src/components/feedback/ResponseFeedbackControls.tsx:219
 #: src/components/chat/AgenticChatPanel.tsx:2324
 msgid "Send"
@@ -14173,6 +14213,10 @@ msgstr "Comparta sus ideas con nuestro equipo"
 #: src/components/report/ReportRenderer.tsx:16
 msgid "Share your voice by scanning the QR code"
 msgstr "Comparta su voz escaneando el codigo QR"
+
+#: src/features/support/labels.ts:20
+msgid "Shared"
+msgstr "Compartido"
 
 #: src/components/workspace/FreeAllowanceCard.tsx:136
 msgid "Shared across all workspaces in this organisation"
@@ -14490,7 +14534,7 @@ msgstr "Omitir"
 msgid "select.all.modal.context.limit.reached.description"
 msgstr "Omitidas porque la selección era demasiado grande."
 
-#: src/features/sidebar/views/HelpView.tsx:26
+#: src/features/sidebar/views/HelpView.tsx:39
 msgid "Slack community"
 msgstr "Comunidad de Slack"
 
@@ -14530,6 +14574,10 @@ msgstr "Alguien cambió esto mientras lo tenías abierto. Ábrelo otra vez para 
 #: src/components/results/resultEditing.tsx:84
 msgid "Someone else"
 msgstr "Otra persona"
+
+#: src/features/support/labels.ts:30
+msgid "Someone from your team"
+msgstr "Alguien de tu equipo"
 
 #: src/components/results/ResultRow.tsx:77
 #: src/components/results/curate/CurateMeta.tsx:66
@@ -14631,6 +14679,10 @@ msgstr "Algo salió mal. Vuelve a intentarlo y contacta con soporte si sigue ocu
 #: src/components/auth/utils/errorUtils.ts:123
 msgid "Something went wrong. Try again, and contact support if it keeps happening."
 msgstr "Algo salió mal. Vuelve a intentarlo y contacta con soporte si sigue ocurriendo."
+
+#: src/features/support/labels.ts:13
+msgid "Something's wrong"
+msgstr "Algo va mal"
 
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/audio/EchoErrorAlert.tsx:18
@@ -14997,6 +15049,10 @@ msgstr "Planificación Estratégica"
 msgid "Strong password"
 msgstr "Contraseña segura"
 
+#: src/features/support/NewTicketModal.tsx:103
+msgid "Subject"
+msgstr "Asunto"
+
 #: src/portal/routes/ParticipantPostConversation.tsx:247
 msgid "Submit"
 msgstr "Enviar"
@@ -15118,6 +15174,18 @@ msgstr "El resumen estará disponible cuando la conversación esté transcrita"
 msgid "Superseded"
 msgstr "Reemplazado"
 
+#: src/features/support/SupportTicketRoute.tsx:54
+#: src/features/support/SupportRoute.tsx:32
+#: src/features/sidebar/views/HelpView.tsx:28
+#: src/features/sidebar/blocks/HelpBlock.tsx:48
+msgid "Support"
+msgstr "Soporte"
+
+#: src/features/support/SupportTicketRoute.tsx:40
+#: src/features/support/SupportRoute.tsx:24
+msgid "Support | dembrane"
+msgstr "Soporte | dembrane"
+
 #: src/routes/admin/AdminSettingsRoute.tsx:1044
 msgid "Support access ended."
 msgstr "Acceso de soporte finalizado."
@@ -15210,8 +15278,8 @@ msgstr "Valor predeterminado del sistema"
 msgid "System follows your device's light or dark setting."
 msgstr "Sistema sigue el ajuste claro u oscuro de tu dispositivo."
 
-#: src/features/sidebar/views/HelpView.tsx:34
-#: src/features/sidebar/blocks/HelpBlock.tsx:80
+#: src/features/sidebar/views/HelpView.tsx:47
+#: src/features/sidebar/blocks/HelpBlock.tsx:94
 msgid "System status"
 msgstr "Estado del sistema"
 
@@ -15291,6 +15359,10 @@ msgstr "Tareas"
 #: src/routes/admin/AdminSettingsRoute.tsx:1159
 msgid "Tell the workspace admins what you need access for. This note is optional."
 msgstr "Cuéntales a los administradores del espacio de trabajo para qué necesitas acceso. Esta nota es opcional."
+
+#: src/features/support/NewTicketModal.tsx:109
+msgid "Tell us more"
+msgstr "Cuéntanos más"
 
 #: src/components/workspace/FreeAllowanceCard.tsx:174
 #: src/components/workspace/FeatureGatePopover.tsx:115
@@ -16444,6 +16516,10 @@ msgstr "Esto define el idioma que ven los participantes en el portal, incluidas 
 #: src/components/results/curate/StakeholdersTab.tsx:83
 msgid "This stakeholder's role"
 msgstr "El papel de esta parte interesada"
+
+#: src/features/support/SupportTicketRoute.tsx:124
+msgid "This ticket is resolved. A reply opens it again."
+msgstr "Esta solicitud está resuelta. Si respondes, se volverá a abrir."
 
 #: src/components/auth/utils/errorUtils.ts:120
 msgid "This took too long. Try again."
@@ -17929,6 +18005,10 @@ msgstr "Sigue las grabaciones en directo, el progreso de la transcripción y los
 msgid "Watch the walkthrough for an introduction to organisations, workspaces and projects."
 msgstr "Mira el vídeo para conocer las organizaciones, los espacios de trabajo y los proyectos."
 
+#: src/features/support/labels.ts:8
+msgid "We are on it"
+msgstr "Estamos en ello"
+
 #. js-lingui-explicit-id
 #: src/portal/components/settings/MicrophoneCheck.tsx:398
 msgid "participant.alert.microphone.access.issue"
@@ -18000,6 +18080,10 @@ msgstr "No pudimos actualizar tu método de pago. El anterior sigue activo. Por 
 #: src/portal/components/conversation/audio/RefineInfoModal.tsx:77
 msgid "participant.modal.refine.info.reason"
 msgstr "Primero necesitamos un poco más de vuestra conversación. Seguid grabando."
+
+#: src/features/support/labels.ts:7
+msgid "We replied"
+msgstr "Hemos respondido"
 
 #: src/routes/auth/Login.tsx:429
 msgid "We sent a new code to {codeEmail}."
@@ -18186,6 +18270,10 @@ msgstr "Qué está en juego aquí"
 msgid "What is it about, who takes part and where? You can also paste the agenda or the invitation."
 msgstr "¿De qué trata, quién participa y dónde? También puedes pegar el orden del día o la invitación."
 
+#: src/features/support/NewTicketModal.tsx:83
+msgid "What is it about?"
+msgstr "¿De qué se trata?"
+
 #~ msgid "What is it?"
 #~ msgstr "¿Qué es?"
 
@@ -18259,7 +18347,7 @@ msgstr "¿Qué te gustaría explorar?"
 msgid "What you spotlight is kept here: click an argument, or rest the cursor on a cluster until the circle closes."
 msgstr "Lo que pones en el foco se guarda aquí: haz clic en un argumento, o deja el cursor sobre un grupo hasta que se cierre el círculo."
 
-#: src/features/sidebar/blocks/HelpBlock.tsx:59
+#: src/features/sidebar/blocks/HelpBlock.tsx:73
 #: src/components/release/ReleaseVideoModal.tsx:317
 msgid "What's new"
 msgstr "Novedades"
@@ -18356,6 +18444,10 @@ msgstr "¿A dónde te gustaría ir?"
 msgid "Where would you like to start?"
 msgstr "¿Por dónde te gustaría empezar?"
 
+#: src/features/support/NewTicketModal.tsx:95
+msgid "Where?"
+msgstr "¿Dónde?"
+
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:476
 msgid "Which organisation does this workspace belong to?"
 msgstr "¿A qué organización pertenece este espacio de trabajo?"
@@ -18372,6 +18464,10 @@ msgstr "Mientras la gente habla, el texto aparece poco a poco."
 #: src/components/project/ProjectUsageAndSharing.tsx:220
 msgid "Who can see and collaborate on this project."
 msgstr "Quién puede ver y colaborar en este proyecto."
+
+#: src/features/support/parts.tsx:30
+msgid "Who can see it?"
+msgstr "¿Quién puede verlo?"
 
 #: src/routes/project/CreateProjectRoute.tsx:610
 #: src/components/project/ProjectSharingModal.tsx:283
@@ -18596,6 +18692,10 @@ msgstr "Espacios de trabajo a los que te han invitado. Acepta para empezar a col
 msgid "add.tag.filter.modal.description"
 msgstr "¿Te gustaría añadir esta etiqueta a tus filtros actuales?"
 
+#: src/features/support/SupportTicketRoute.tsx:129
+msgid "Write a reply"
+msgstr "Escribe una respuesta"
+
 #: src/components/release/releaseHistory.ts:393
 msgid "Write custom host prompts for participant verification."
 msgstr "Escribe indicaciones personalizadas del host para verificar participantes."
@@ -18629,6 +18729,7 @@ msgstr "Sí"
 #~ msgid "you"
 #~ msgstr "tú"
 
+#: src/features/support/labels.ts:28
 #: src/components/chat/BaseMessage.tsx:34
 msgid "You"
 msgstr "Tú"
@@ -18893,6 +18994,10 @@ msgstr "Has detenido esta ejecución."
 #: src/components/workspace/gateWalls.ts:227
 msgid "You were trying to {action}."
 msgstr "Intentabas {action}."
+
+#: src/features/support/labels.ts:25
+msgid "You, your admins and dembrane can see this ticket."
+msgstr "Tú, tus administradores y dembrane podéis ver esta solicitud."
 
 #. placeholder {0}: selectedIds.length
 #: src/components/workspace/DiscoverableWorkspaces.tsx:412

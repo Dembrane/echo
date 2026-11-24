@@ -1236,6 +1236,10 @@ msgstr "A project holds everything for one topic. Share its link with participan
 msgid "A public page needs a higher plan. Switch Public page off under Share to show the other changes."
 msgstr "Veřejná stránka vyžaduje vyšší tarif. Vypni Veřejná stránka v části Sdílet, aby se zobrazily ostatní změny."
 
+#: src/features/support/labels.ts:14
+msgid "A question"
+msgstr "Dotaz"
+
 #: src/components/report/UpdateReportModalButton.tsx:237
 #: src/components/report/CreateReportForm.tsx:152
 msgid "A report is already being generated for this project. Please wait for it to complete."
@@ -2152,6 +2156,10 @@ msgstr "An error occurred."
 #: src/components/pricing/questions.ts:140
 msgid "An event or a workshop."
 msgstr "Akce nebo workshop."
+
+#: src/features/support/labels.ts:12
+msgid "An idea"
+msgstr "Nápad"
 
 #: src/components/conversation/ConversationTranscriptSection.tsx:317
 msgid "An improved transcript is on its way."
@@ -5366,8 +5374,8 @@ msgstr "Plánujete dembrane používat ve zdravotnictví, školství, náboru, s
 msgid "Do you want to stay in the loop?"
 msgstr "Do you want to stay in the loop?"
 
-#: src/features/sidebar/views/HelpView.tsx:20
-#: src/features/sidebar/blocks/HelpBlock.tsx:69
+#: src/features/sidebar/views/HelpView.tsx:33
+#: src/features/sidebar/blocks/HelpBlock.tsx:83
 #: src/components/chat/ChatHistoryMessage.tsx:237
 msgid "Documentation"
 msgstr "Documentation"
@@ -6990,8 +6998,8 @@ msgstr "Udělit uživateli {0} z dembrane přístup správce k tomuto pracovním
 msgid "Give chat responses a thumbs up or thumbs down."
 msgstr "Ohodnoťte odpovědi v chatu palcem nahoru nebo dolů."
 
-#: src/features/sidebar/views/HelpView.tsx:43
-#: src/features/sidebar/blocks/HelpBlock.tsx:47
+#: src/features/sidebar/views/HelpView.tsx:56
+#: src/features/sidebar/blocks/HelpBlock.tsx:61
 #: src/components/feedback/ReportIssueModal.tsx:185
 msgid "Give feedback"
 msgstr "Dát zpětnou vazbu"
@@ -7153,10 +7161,10 @@ msgstr "Absolvovali jste školení?"
 #~ msgid "have your recordings transcribed"
 #~ msgstr "nechat přepsat své nahrávky"
 
-#: src/features/sidebar/views/HelpView.tsx:18
-#: src/features/sidebar/blocks/HelpBlock.tsx:145
-#: src/features/sidebar/blocks/HelpBlock.tsx:160
-#: src/features/sidebar/blocks/HelpBlock.tsx:174
+#: src/features/sidebar/views/HelpView.tsx:26
+#: src/features/sidebar/blocks/HelpBlock.tsx:156
+#: src/features/sidebar/blocks/HelpBlock.tsx:171
+#: src/features/sidebar/blocks/HelpBlock.tsx:185
 msgid "Help"
 msgstr "Help"
 
@@ -8893,6 +8901,10 @@ msgstr "Označit jako absolvované"
 msgid "Mark as read"
 msgstr "Mark as read"
 
+#: src/features/support/SupportTicketRoute.tsx:149
+msgid "Mark as solved"
+msgstr "Označit jako vyřešené"
+
 #: src/features/sidebar/views/InboxView.tsx:571
 #: src/components/announcement/AnnouncementItem.tsx:137
 msgid "Mark as unread"
@@ -9020,6 +9032,10 @@ msgstr "Paměť odstraněna"
 #: src/components/chat/AgenticChatPanel.tsx:2369
 msgid "Message is too long (maximum 32,000 characters). Please attach conversations or shorten your message."
 msgstr "Zpráva je příliš dlouhá (maximum je 32 000 znaků). Připojte prosím rozhovory jako přílohu nebo zprávu zkraťte."
+
+#: src/features/support/SupportTicketRoute.tsx:89
+msgid "Messages"
+msgstr "Zprávy"
 
 #. placeholder {0}: capitalize(m.role)
 #. placeholder {1}: Math.ceil(m.token_usage * 100)
@@ -9452,6 +9468,11 @@ msgstr "U nových projektů se už dembrane nepřidává jako výchozí termín 
 
 #~ msgid "New runs"
 #~ msgstr "Nové běhy"
+
+#: src/features/support/SupportRoute.tsx:39
+#: src/features/support/NewTicketModal.tsx:34
+msgid "New ticket"
+msgstr "Nový požadavek"
 
 #: src/routes/admin/AdminSettingsRoute.tsx:642
 msgid "New tier"
@@ -9966,6 +9987,10 @@ msgstr "Zatím nejsou uložena žádná napětí."
 msgid "No tensions yet. They appear after the first analysis."
 msgstr "Zatím žádná napětí. Objeví se po první analýze."
 
+#: src/features/support/SupportRoute.tsx:46
+msgid "No tickets yet. Ask us anything, we answer here."
+msgstr "Zatím žádné požadavky. Zeptejte se na cokoli, odpovíme vám zde."
+
 #: src/routes/admin/AiCostsPanel.tsx:61
 msgid "No tier"
 msgstr "Bez tarifu"
@@ -10455,6 +10480,10 @@ msgstr "Právní základ mohou měnit pouze administrátoři workspace."
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:767
 msgid "Only workspace admins can change these settings. Ask an admin if something needs updating."
 msgstr "Only workspace admins can change these settings. Ask an admin if something needs updating."
+
+#: src/features/support/labels.ts:24
+msgid "Only you and dembrane can see this ticket."
+msgstr "Tento požadavek vidíte jen vy a dembrane."
 
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:397
 msgid "Only you can see this workspace."
@@ -11319,8 +11348,8 @@ msgstr "Plán"
 msgid "Plan ends"
 msgstr "Konec tarifu"
 
-#: src/features/sidebar/views/HelpView.tsx:37
-#: src/features/sidebar/blocks/HelpBlock.tsx:83
+#: src/features/sidebar/views/HelpView.tsx:50
+#: src/features/sidebar/blocks/HelpBlock.tsx:97
 msgid "Planned"
 msgstr "Planned"
 
@@ -11712,6 +11741,7 @@ msgstr "URL zásad ochrany osobních údajů"
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:399
 #: src/routes/project/CreateProjectRoute.tsx:641
 #: src/routes/project/CreateProjectRoute.tsx:694
+#: src/features/support/labels.ts:20
 #: src/components/workspace/OrganisationProjectsTable.tsx:246
 #: src/components/workspace/DiscoverableWorkspaces.tsx:309
 #: src/components/sharing/StatusLine.tsx:93
@@ -12667,6 +12697,10 @@ msgstr "Přehrát znovu"
 msgid "Replies to participants"
 msgstr "Odpovědi účastníkům"
 
+#: src/features/support/SupportTicketRoute.tsx:128
+msgid "Reply"
+msgstr "Odpovědět"
+
 #: src/components/release/releaseHistory.ts:596
 msgid "Reply buttons, chat templates and the Library have corrected translations."
 msgstr "Tlačítka odpovědí, šablony chatu a Knihovna mají opravené překlady."
@@ -12975,6 +13009,10 @@ msgstr "Reset to default"
 #: src/components/workspace/FreeAllowanceCard.tsx:151
 msgid "Resets on {resets}"
 msgstr "Obnoví se {resets}"
+
+#: src/features/support/labels.ts:6
+msgid "Resolved"
+msgstr "Vyřešeno"
 
 #~ msgid "Resource not found"
 #~ msgstr "Resource not found"
@@ -13893,6 +13931,8 @@ msgstr "Samoobslužné"
 
 #: src/routes/project/chat/ProjectChatRoute.tsx:1001
 #: src/routes/project/chat/NewChatRoute.tsx:656
+#: src/features/support/SupportTicketRoute.tsx:160
+#: src/features/support/NewTicketModal.tsx:121
 #: src/components/feedback/ResponseFeedbackControls.tsx:219
 #: src/components/chat/AgenticChatPanel.tsx:2324
 msgid "Send"
@@ -14173,6 +14213,10 @@ msgstr "Share your ideas with our team"
 #: src/components/report/ReportRenderer.tsx:16
 msgid "Share your voice by scanning the QR code"
 msgstr "Share your voice by scanning the QR code"
+
+#: src/features/support/labels.ts:20
+msgid "Shared"
+msgstr "Sdíleno"
 
 #: src/components/workspace/FreeAllowanceCard.tsx:136
 msgid "Shared across all workspaces in this organisation"
@@ -14490,7 +14534,7 @@ msgstr "Skip"
 msgid "select.all.modal.context.limit.reached.description"
 msgstr "Skipped because the selection was too large."
 
-#: src/features/sidebar/views/HelpView.tsx:26
+#: src/features/sidebar/views/HelpView.tsx:39
 msgid "Slack community"
 msgstr "Slack community"
 
@@ -14530,6 +14574,10 @@ msgstr "Někdo to změnil, zatímco jsi to měl otevřené. Otevři to znovu a u
 #: src/components/results/resultEditing.tsx:84
 msgid "Someone else"
 msgstr "Někdo jiný"
+
+#: src/features/support/labels.ts:30
+msgid "Someone from your team"
+msgstr "Někdo z vašeho týmu"
 
 #: src/components/results/ResultRow.tsx:77
 #: src/components/results/curate/CurateMeta.tsx:66
@@ -14631,6 +14679,10 @@ msgstr "Něco se pokazilo. Zkuste to znovu, a pokud problém přetrvává, konta
 #: src/components/auth/utils/errorUtils.ts:123
 msgid "Something went wrong. Try again, and contact support if it keeps happening."
 msgstr "Něco se pokazilo. Zkuste to znovu, a pokud problém přetrvává, kontaktujte podporu."
+
+#: src/features/support/labels.ts:13
+msgid "Something's wrong"
+msgstr "Něco nefunguje"
 
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/audio/EchoErrorAlert.tsx:18
@@ -14997,6 +15049,10 @@ msgstr "Strategic Planning"
 msgid "Strong password"
 msgstr "Silné heslo"
 
+#: src/features/support/NewTicketModal.tsx:103
+msgid "Subject"
+msgstr "Předmět"
+
 #: src/portal/routes/ParticipantPostConversation.tsx:247
 msgid "Submit"
 msgstr "Submit"
@@ -15118,6 +15174,18 @@ msgstr "Summary will be available once the conversation is transcribed"
 msgid "Superseded"
 msgstr "Nahrazeno"
 
+#: src/features/support/SupportTicketRoute.tsx:54
+#: src/features/support/SupportRoute.tsx:32
+#: src/features/sidebar/views/HelpView.tsx:28
+#: src/features/sidebar/blocks/HelpBlock.tsx:48
+msgid "Support"
+msgstr "Podpora"
+
+#: src/features/support/SupportTicketRoute.tsx:40
+#: src/features/support/SupportRoute.tsx:24
+msgid "Support | dembrane"
+msgstr "Podpora | dembrane"
+
 #: src/routes/admin/AdminSettingsRoute.tsx:1044
 msgid "Support access ended."
 msgstr "Přístup podpory skončil."
@@ -15210,8 +15278,8 @@ msgstr "Systémová výchozí hodnota"
 msgid "System follows your device's light or dark setting."
 msgstr "Systém se řídí světlým nebo tmavým nastavením vašeho zařízení."
 
-#: src/features/sidebar/views/HelpView.tsx:34
-#: src/features/sidebar/blocks/HelpBlock.tsx:80
+#: src/features/sidebar/views/HelpView.tsx:47
+#: src/features/sidebar/blocks/HelpBlock.tsx:94
 msgid "System status"
 msgstr "System status"
 
@@ -15291,6 +15359,10 @@ msgstr "Úkoly"
 #: src/routes/admin/AdminSettingsRoute.tsx:1159
 msgid "Tell the workspace admins what you need access for. This note is optional."
 msgstr "Sdělte správcům pracovního prostoru, k čemu přístup potřebujete. Tato poznámka je nepovinná."
+
+#: src/features/support/NewTicketModal.tsx:109
+msgid "Tell us more"
+msgstr "Řekněte nám víc"
 
 #: src/components/workspace/FreeAllowanceCard.tsx:174
 #: src/components/workspace/FeatureGatePopover.tsx:115
@@ -16443,6 +16515,10 @@ msgstr "Tímto nastavíte jazyk, který se účastníkům zobrazí na portálu, 
 #: src/components/results/curate/StakeholdersTab.tsx:83
 msgid "This stakeholder's role"
 msgstr "Role tohoto zainteresovaného"
+
+#: src/features/support/SupportTicketRoute.tsx:124
+msgid "This ticket is resolved. A reply opens it again."
+msgstr "Tento požadavek je vyřešený. Odpovědí ho znovu otevřete."
 
 #: src/components/auth/utils/errorUtils.ts:120
 msgid "This took too long. Try again."
@@ -17928,6 +18004,10 @@ msgstr "Sledujte živé nahrávky, průběh přepisu a chyby v tomto projektu v 
 msgid "Watch the walkthrough for an introduction to organisations, workspaces and projects."
 msgstr "Podívej se na video s úvodem do organizací, pracovních prostorů a projektů."
 
+#: src/features/support/labels.ts:8
+msgid "We are on it"
+msgstr "Pracujeme na tom"
+
 #. js-lingui-explicit-id
 #: src/portal/components/settings/MicrophoneCheck.tsx:398
 msgid "participant.alert.microphone.access.issue"
@@ -17998,6 +18078,10 @@ msgstr "Vaši platební metodu se nepodařilo aktualizovat. Původní zůstává
 #: src/portal/components/conversation/audio/RefineInfoModal.tsx:77
 msgid "participant.modal.refine.info.reason"
 msgstr "Nejdřív potřebujeme trochu víc z vašeho rozhovoru. Nahrávejte dál."
+
+#: src/features/support/labels.ts:7
+msgid "We replied"
+msgstr "Odpověděli jsme"
 
 #: src/routes/auth/Login.tsx:429
 msgid "We sent a new code to {codeEmail}."
@@ -18184,6 +18268,10 @@ msgstr "Co je tu v sázce"
 msgid "What is it about, who takes part and where? You can also paste the agenda or the invitation."
 msgstr "O čem to je, kdo se účastní a kde? Můžete také vložit program nebo pozvánku."
 
+#: src/features/support/NewTicketModal.tsx:83
+msgid "What is it about?"
+msgstr "Čeho se to týká?"
+
 #~ msgid "What is it?"
 #~ msgstr "O co jde?"
 
@@ -18257,7 +18345,7 @@ msgstr "What would you like to explore?"
 msgid "What you spotlight is kept here: click an argument, or rest the cursor on a cluster until the circle closes."
 msgstr "Co dáte do středu pozornosti, se ukládá sem: klikněte na argument nebo nechte kurzor na shluku, dokud se kruh neuzavře."
 
-#: src/features/sidebar/blocks/HelpBlock.tsx:59
+#: src/features/sidebar/blocks/HelpBlock.tsx:73
 #: src/components/release/ReleaseVideoModal.tsx:317
 msgid "What's new"
 msgstr "Co je nového"
@@ -18354,6 +18442,10 @@ msgstr "Where would you like to go?"
 msgid "Where would you like to start?"
 msgstr "Kde byste chtěli začít?"
 
+#: src/features/support/NewTicketModal.tsx:95
+msgid "Where?"
+msgstr "Kde?"
+
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:476
 msgid "Which organisation does this workspace belong to?"
 msgstr "Which organisation does this workspace belong to?"
@@ -18370,6 +18462,10 @@ msgstr "Zatímco lidé mluví, text se objevuje postupně."
 #: src/components/project/ProjectUsageAndSharing.tsx:220
 msgid "Who can see and collaborate on this project."
 msgstr "Kdo může tento projekt vidět a spolupracovat na něm."
+
+#: src/features/support/parts.tsx:30
+msgid "Who can see it?"
+msgstr "Kdo to může vidět?"
 
 #: src/routes/project/CreateProjectRoute.tsx:610
 #: src/components/project/ProjectSharingModal.tsx:283
@@ -18594,6 +18690,10 @@ msgstr "Workspaces you've been invited to join. Accept to start collaborating."
 msgid "add.tag.filter.modal.description"
 msgstr "Would you like to add this tag to your current filters?"
 
+#: src/features/support/SupportTicketRoute.tsx:129
+msgid "Write a reply"
+msgstr "Napsat odpověď"
+
 #: src/components/release/releaseHistory.ts:393
 msgid "Write custom host prompts for participant verification."
 msgstr "Napište vlastní výzvy pro hostitele k ověření účastníků."
@@ -18627,6 +18727,7 @@ msgstr "Ano"
 #~ msgid "you"
 #~ msgstr "vy"
 
+#: src/features/support/labels.ts:28
 #: src/components/chat/BaseMessage.tsx:34
 msgid "You"
 msgstr "You"
@@ -18891,6 +18992,10 @@ msgstr "Tento běh jste zastavili."
 #: src/components/workspace/gateWalls.ts:227
 msgid "You were trying to {action}."
 msgstr "Pokusili jste se {action}."
+
+#: src/features/support/labels.ts:25
+msgid "You, your admins and dembrane can see this ticket."
+msgstr "Tento požadavek vidíte vy, vaši správci a dembrane."
 
 #. placeholder {0}: selectedIds.length
 #: src/components/workspace/DiscoverableWorkspaces.tsx:412
