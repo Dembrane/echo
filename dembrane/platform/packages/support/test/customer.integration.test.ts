@@ -415,7 +415,6 @@ run("support, customer side", () => {
     expect(await seen(requester)).toEqual([t.id]);
     expect(await seen(wsAdmin)).toEqual([t.id]);
     expect(await seen(member)).toEqual([]);
-    expect(await sql`select id from support_request`).toHaveLength(0);
   });
 
   test("an MCP report is unplaced without a workspace, or when the workspace is gone, and waits for the outbox", async () => {

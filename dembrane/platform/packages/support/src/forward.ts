@@ -65,6 +65,22 @@ export function ticketPayload(
   return p;
 }
 
+/** sam inbox code per forwarded source (FORWARDED_AS). */
+export const SUPPORT_INBOX_CODES: Readonly<Record<string, string>> = {
+  dashboard: "echo_support_manual_escalated_v1",
+  assistant: "echo_support_chat_escalated_v1",
+  // request_tool goes to sam from agent-access, not this outbox.
+  agent_mcp: "echo_support_mcp_issue_reported_v1",
+};
+
+/** Inbox message for a ticket payload; null if the source has no code. */
+export function supportInboxMessage(
+  payload: Record<string, unknown>,
+): { code: string; json: Record<string, unknown>; id: string } | null {
+  const code = SUPPORT_INBOX_CODES[String(payload.source ?? "")];
+  return code ? { code, json: payload, id: String(payload.id) } : null;
+}
+
 const opening = sql<string | null>`(select ${message.body} from ${message}
   where ${message.ticketId} = ${ticket.id} order by ${message.createdAt}, ${message.id} limit 1)`;
 

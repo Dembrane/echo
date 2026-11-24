@@ -1,6 +1,6 @@
 {
   "name": "@dembrane/feedback",
-  "description": "Ratings on model output, and the old issue reports: their image links and forward to support.",
+  "description": "Ratings on model output, and the staff link to the old issue reports' images.",
   "private": true,
   "type": "module",
   "dembrane": {
@@ -18,15 +18,9 @@
     "@dembrane/db": "workspace:*",
     "@dembrane/http": "workspace:*",
     "@dembrane/legacy-shape": "workspace:*",
-    "@dembrane/observability": "workspace:*",
-    "@dembrane/queue": "workspace:*",
     "@dembrane/ratelimit": "workspace:*",
     "@dembrane/storage": "workspace:*",
     "drizzle-orm": "^0.45.3",
-    "hono": "^4.9.0",
-    "zod": "^4.1.0"
-  },
-  "devDependencies": {
-    "postgres": "^3.4.9"
+    "hono": "^4.9.0"
   }
 }

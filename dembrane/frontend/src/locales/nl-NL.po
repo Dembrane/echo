@@ -3310,7 +3310,7 @@ msgstr "Canvasinstellingen"
 #~ msgid "Canvas ticks"
 #~ msgstr "Canvas-ticks"
 
-#: src/features/support/staff/labels.ts:51
+#: src/features/support/staff/labels.ts:55
 msgid "Canvas: {name}"
 msgstr "Canvas: {name}"
 
@@ -3530,7 +3530,7 @@ msgstr "Chat waarschuwt voordat je een bericht boven de tekenlimiet verstuurt."
 msgid "Chat with individual conversations."
 msgstr "Chatten met individuele gesprekken."
 
-#: src/features/support/staff/labels.ts:49
+#: src/features/support/staff/labels.ts:53
 msgid "Chat: {name}"
 msgstr "Chat: {name}"
 
@@ -4293,7 +4293,7 @@ msgstr "Gesprekstags zijn beter leesbaar."
 msgid "Conversation transcribed"
 msgstr "Gesprek getranscribeerd"
 
-#: src/features/support/staff/labels.ts:47
+#: src/features/support/staff/labels.ts:51
 msgid "Conversation: {name}"
 msgstr "Gesprek: {name}"
 
@@ -5176,6 +5176,7 @@ msgstr "Verwijderd succesvol"
 msgid "Deleting an organisation is a support-assisted operation. Email <0>support@dembrane.com</0> and we'll walk through it with you — all workspaces must be empty and deleted first."
 msgstr "Een organisatie verwijderen doen we samen met support. Mail <0>support@dembrane.com</0> en we lopen het met je door. Alle werkruimtes moeten eerst leeg zijn en verwijderd."
 
+#: src/features/support/staff/labels.ts:34
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx:214
 #: src/components/methodology/ProjectMethodologySection.tsx:131
 msgid "dembrane"
@@ -6818,7 +6819,7 @@ msgstr "Een opgeslagen herinnering vergeten"
 msgid "Forgot your password?"
 msgstr "Wachtwoord vergeten?"
 
-#: src/features/support/staff/labels.ts:31
+#: src/features/support/staff/labels.ts:34
 msgid "Former user"
 msgstr "Voormalige gebruiker"
 
@@ -11838,7 +11839,7 @@ msgstr "Presentatie bijwerken mislukt"
 msgid "Presentation updated"
 msgstr "Presentatie bijgewerkt"
 
-#: src/features/support/staff/labels.ts:53
+#: src/features/support/staff/labels.ts:57
 msgid "Presentation: {name}"
 msgstr "Presentatie: {name}"
 
@@ -18967,7 +18968,7 @@ msgstr "Ja"
 #~ msgstr "jou"
 
 #: src/features/support/labels.ts:77
-#: src/features/support/staff/labels.ts:31
+#: src/features/support/staff/labels.ts:32
 #: src/features/support/staff/InboxPanel.tsx:194
 #: src/components/chat/BaseMessage.tsx:34
 msgid "You"

@@ -35,7 +35,6 @@ const {
   project_report_notification_participants,
   staff_audit_event,
   support_access_event,
-  support_request,
   support_ticket,
   support_ticket_message,
   usage_insight,
@@ -91,6 +90,16 @@ type ImageMeta = { key: string; filename: string; content_type: string; size: nu
 // Ticket message images (support_ticket_message.attachments); a malformed entry is skipped.
 const imagesOf = (raw: unknown): ImageMeta[] =>
   Array.isArray(raw) ? raw.filter((a): a is ImageMeta => typeof a?.key === "string") : [];
+
+// support_request lives until 0061 drops it; its rows count until then.
+const legacyRequests = async (c: Pick<Tx, "execute">) =>
+  [
+    ...(await c.execute<{ v: boolean }>(
+      sql`select to_regclass('public.support_request') is not null as v`,
+    )),
+  ][0]?.v === true;
+const legacyRequestsOf = (ids: readonly string[]) =>
+  sql`support_request where directus_user_id in ${ids} or app_user_id in ${ids}`;
 
 /** Every query a data subject request needs: find one person, read their rows, erase them. */
 export function privacyStorage(db: Db) {
@@ -421,16 +430,13 @@ export function privacyStorage(db: Db) {
         .from(model_response_feedback)
         .where(eq(model_response_feedback.user_id, p.id))
         .orderBy(asc(model_response_feedback.date_created));
-      const supportRequests = await db
-        .select()
-        .from(support_request)
-        .where(
-          or(
-            inArray(support_request.directus_user_id, ids),
-            inArray(support_request.app_user_id, ids),
-          ),
-        )
-        .orderBy(asc(support_request.created_at));
+      const supportRequests = (await legacyRequests(db))
+        ? [
+            ...(await db.execute(
+              sql`select * from ${legacyRequestsOf(ids)} order by created_at, id`,
+            )),
+          ]
+        : [];
       const pricing = await db
         .select()
         .from(pricing_configuration)
@@ -659,14 +665,7 @@ export function privacyStorage(db: Db) {
               inArray(usage_insight.app_user_id, ids),
             ),
           );
-        await tx
-          .delete(support_request)
-          .where(
-            or(
-              inArray(support_request.directus_user_id, ids),
-              inArray(support_request.app_user_id, ids),
-            ),
-          );
+        if (await legacyRequests(tx)) await tx.execute(sql`delete from ${legacyRequestsOf(ids)}`);
         await tx
           .delete(pricing_configuration)
           .where(

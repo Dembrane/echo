@@ -3313,7 +3313,7 @@ msgstr "Canvas settings"
 #~ msgid "Canvas ticks"
 #~ msgstr "Canvas ticks"
 
-#: src/features/support/staff/labels.ts:51
+#: src/features/support/staff/labels.ts:55
 msgid "Canvas: {name}"
 msgstr "Canvas: {name}"
 
@@ -3533,7 +3533,7 @@ msgstr "Chat warns before sending a message over the character limit."
 msgid "Chat with individual conversations."
 msgstr "Chat with individual conversations."
 
-#: src/features/support/staff/labels.ts:49
+#: src/features/support/staff/labels.ts:53
 msgid "Chat: {name}"
 msgstr "Chat: {name}"
 
@@ -4296,7 +4296,7 @@ msgstr "Conversation tags are easier to read."
 msgid "Conversation transcribed"
 msgstr "Conversation transcribed"
 
-#: src/features/support/staff/labels.ts:47
+#: src/features/support/staff/labels.ts:51
 msgid "Conversation: {name}"
 msgstr "Conversation: {name}"
 
@@ -5179,6 +5179,7 @@ msgstr "Deleted successfully"
 msgid "Deleting an organisation is a support-assisted operation. Email <0>support@dembrane.com</0> and we'll walk through it with you — all workspaces must be empty and deleted first."
 msgstr "Deleting an organisation is a support-assisted operation. Email <0>support@dembrane.com</0> and we'll walk through it with you — all workspaces must be empty and deleted first."
 
+#: src/features/support/staff/labels.ts:34
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx:214
 #: src/components/methodology/ProjectMethodologySection.tsx:131
 msgid "dembrane"
@@ -6821,7 +6822,7 @@ msgstr "Forgetting a saved memory"
 msgid "Forgot your password?"
 msgstr "Forgot your password?"
 
-#: src/features/support/staff/labels.ts:31
+#: src/features/support/staff/labels.ts:34
 msgid "Former user"
 msgstr "Former user"
 
@@ -11841,7 +11842,7 @@ msgstr "Presentation update failed"
 msgid "Presentation updated"
 msgstr "Presentation updated"
 
-#: src/features/support/staff/labels.ts:53
+#: src/features/support/staff/labels.ts:57
 msgid "Presentation: {name}"
 msgstr "Presentation: {name}"
 
@@ -18972,7 +18973,7 @@ msgstr "Yes"
 #~ msgstr "you"
 
 #: src/features/support/labels.ts:77
-#: src/features/support/staff/labels.ts:31
+#: src/features/support/staff/labels.ts:32
 #: src/features/support/staff/InboxPanel.tsx:194
 #: src/components/chat/BaseMessage.tsx:34
 msgid "You"

@@ -8,7 +8,7 @@ Most namespaces use core, observability, db, http, access, queue, ratelimit, leg
 **Apps**
 
 - **api** (in 0, out 43): The HTTP server: mounts every namespace's routes and answers the dashboard, the portal and outside agents. Uses 25 namespaces and 18 capabilities.
-- **worker** (in 0, out 33): Runs queued jobs and schedules: the audio pipeline, analysis, reports, emails, billing timers. Uses 18 namespaces and 15 capabilities.
+- **worker** (in 0, out 32): Runs queued jobs and schedules: the audio pipeline, analysis, reports, emails, billing timers. Uses 17 namespaces and 15 capabilities.
 - **migrate** (in 0, out 8): The job that runs before every rollout: schema migrations, the queue schema, database grants, the default verification topics, and on PR previews the sample data. Uses samples, accounts, verify and 5 capabilities.
 - **media** (in 0, out 3): The ffmpeg service: probes, converts, splits and merges audio, one job per instance. Uses observability, config, audio.
 - **web** (in 0, out 3): Serves the built dashboard and participant portal and proxies /api to the API. Uses observability, http, config.
@@ -31,12 +31,12 @@ Most namespaces use core, observability, db, http, access, queue, ratelimit, leg
 - **chats** (in 2, out 10): Chat with a project's conversations (the v1 chats and the chat BFF). Used by agentic, api. Uses analytics, llm.
 - **agentic** (in 2, out 16): The assistant: agent runs, their event streams, memory, and its own canvas tools. Used by api, worker. Uses chats, conversations, notifications, projects, analytics and 3 more.
 - **canvas** (in 2, out 11): Dynamic canvases: a live wall built from recent transcript, redrawn on a tick. Used by api, worker. Uses realtime, llm.
-- **feedback** (in 2, out 9): Ratings on model output, and the old issue reports: their image links and forward to support. Used by api, worker. Uses storage.
 - **present** (in 2, out 12): Present: the published, audience-facing view of a popcorn deck and a map. Used by api, worker. Uses map, popcorn, analysis, realtime.
 - **pricing** (in 2, out 8): The pricing configurator and the bookings it forwards. Used by api, worker. Uses storage.
 - **reports** (in 2, out 13): Report generation and the report timeline. Used by api, worker. Uses account, notifications, projects, webhooks, llm.
 - **verify** (in 2, out 13): Verification topics and artifacts participants see in the portal. Used by api, migrate. Uses conversations, projects, prompts, i18n, llm.
 - **agent-access** (in 1, out 11): Outside AI agents reaching dembrane: the MCP server, OAuth, and the tools it exposes. Used by api. Uses conversations, webhooks, analytics, realtime.
+- **feedback** (in 1, out 7): Ratings on model output, and the staff link to the old issue reports' images. Used by api. Uses storage.
 - **staff** (in 1, out 13): The staff console: support tools, billing rollups, privacy exports and erasure. Used by api. Uses billing, metering, mail, i18n, storage.
 - **stats** (in 1, out 4): Public usage numbers the website shows. Used by api. Uses only the common ones.
 - **training** (in 1, out 8): Training as its own product: catalog, rosters, licences, staff provisioning. Used by api. Uses billing, mail.
@@ -44,17 +44,17 @@ Most namespaces use core, observability, db, http, access, queue, ratelimit, leg
 **Capabilities**
 
 - **core** (in 36, out 0): Errors, ids, the operation context and asset paths every package shares. Used by db, http, access, ratelimit and 32 more. Uses nothing.
-- **observability** (in 36, out 0): Structured logging and tracing. Used by http, queue, llm, allowance and 32 more. Uses nothing.
+- **observability** (in 35, out 0): Structured logging and tracing. Used by http, queue, llm, allowance and 31 more. Uses nothing.
 - **db** (in 35, out 1): The Drizzle schema for every table, migrations and the database connection. Used by access, queue, ratelimit, allowance and 31 more. Uses core.
-- **http** (in 27, out 3): What every route shares: the signed-in caller, body validation, project and workspace guards. Used by legacy-shape, webhooks, projects, billing and 23 more. Uses access, core, observability.
+- **http** (in 27, out 3): What every route shares: the signed-in caller, body validation, project and workspace guards. Used by legacy-shape, webhooks, projects, billing and 23 more. Uses access, observability, core.
 - **access** (in 26, out 2): Who may do what: roles, policies and tiers resolved for an org, workspace or project. Used by http, webhooks, projects, billing and 22 more. Uses db, core.
-- **queue** (in 22, out 2): Durable background jobs and workflows on Postgres (DBOS): define, enqueue, run. Used by metering, webhooks, projects, billing and 18 more. Uses db, observability.
+- **queue** (in 21, out 2): Durable background jobs and workflows on Postgres (DBOS): define, enqueue, run. Used by metering, webhooks, projects, billing and 17 more. Uses db, observability.
 - **ratelimit** (in 19, out 2): Rate limits counted in Postgres or memory. Used by allowance, projects, analysis, account and 15 more. Uses db, core.
 - **legacy-shape** (in 19, out 2): Response shapes and number and time formats the Python API and Directus produced, kept byte for byte. Used by webhooks, projects, billing, analysis and 15 more. Uses http, core.
 - **llm** (in 17, out 1): Language model and embedding calls on Vertex, with fallbacks and fakes for tests. Used by i18n, transcription, metering, projects and 13 more. Uses observability.
-- **allowance** (in 15, out 4): The free tier: who is free, the limits, and what each account has used this month. Used by metering, projects, billing, analysis and 11 more. Uses ratelimit, db, core, observability.
+- **allowance** (in 15, out 4): The free tier: who is free, the limits, and what each account has used this month. Used by metering, projects, billing, analysis and 11 more. Uses ratelimit, db, observability, core.
 - **config** (in 11, out 0): Typed configuration per environment, and the `bun run config` checks. Used by i18n, samples, account, popcorn and 7 more. Uses nothing.
-- **realtime** (in 10, out 2): Live updates: Postgres LISTEN fanned out to server-sent event streams. Used by projects, analysis, conversations, popcorn and 6 more. Uses core, observability.
+- **realtime** (in 10, out 2): Live updates: Postgres LISTEN fanned out to server-sent event streams. Used by projects, analysis, conversations, popcorn and 6 more. Uses observability, core.
 - **i18n** (in 10, out 4): Server-rendered texts in the recipient's language, and the catalog translator. Used by projects, billing, account, tenancy and 6 more. Uses config, llm, db, core.
 - **storage** (in 10, out 0): Object storage (S3 or local disk) and presigned uploads. Used by account, conversations, tenancy, support and 6 more. Uses nothing.
 - **analytics** (in 8, out 1): Product analytics capture (PostHog). Used by conversations, popcorn, accounts, chats and 4 more. Uses observability.
@@ -63,7 +63,7 @@ Most namespaces use core, observability, db, http, access, queue, ratelimit, leg
 - **prompts** (in 3, out 0): The Jinja prompt templates carried over from Python, rendered the same way. Used by transcription, conversations, verify. Uses nothing.
 - **auth** (in 3, out 2): Sign-in and sessions (Better Auth) and the identity sync from Directus. Used by account, api, migrate. Uses db, core.
 - **transcription** (in 3, out 3): Speech to text with Gemini, plus PII redaction and a fake for tests. Used by conversations, api, worker. Uses prompts, llm, observability.
-- **metering** (in 3, out 6): What each model call cost: one log line and one model_call row per call, which the obs views aggregate. Used by staff, api, worker. Uses allowance, llm, queue, db, core and 1 more.
+- **metering** (in 3, out 6): What each model call cost: one log line and one model_call row per call, which the obs views aggregate. Used by staff, api, worker. Uses allowance, llm, queue, db, observability and 1 more.
 
 **Allowed imports between namespaces**
 

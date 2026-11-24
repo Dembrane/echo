@@ -327,6 +327,142 @@ run("data subject export and erasure against Postgres", () => {
       expect([who, await files.exists(a.key)]).toEqual([who, who === "bobOwn"]);
   });
 
+  test("an imported ticket is exported and erased like any ticket, its feedback/ image too", async () => {
+    const dana = { id: n("d0", 5), app: n("a0", 5), email: "dana@example.com" };
+    const ticket = n("e1", 3);
+    const image = `feedback/${n("bb", 1)}/0-old.png`;
+    await files.put(image, "png", "image/png");
+    await db()
+      .insert(schema.directus_users)
+      .values({ id: dana.id, email: dana.email, role: ROLE_BASIC });
+    await db().insert(schema.auth_user).values({ id: dana.id, name: "Dana", email: dana.email });
+    await db()
+      .insert(schema.app_user)
+      .values({ id: dana.app, directus_user_id: dana.id, email: dana.email });
+    await db()
+      .insert(schema.support_ticket)
+      .values({
+        id: ticket,
+        number: 103,
+        scope: "unplaced",
+        orgId: null,
+        subject: "Old report",
+        status: "resolved",
+        source: "import",
+        context: { import_id: n("5e", 1) },
+        openedBy: dana.id,
+        requesterUserId: dana.id,
+        createdAt: new Date("2026-08-01T10:00:00Z"),
+      });
+    await db()
+      .insert(schema.support_ticket_message)
+      .values([
+        {
+          id: n("e2", 7),
+          ticketId: ticket,
+          authorUserId: dana.id,
+          body: "The old report.",
+          attachments: [{ key: image, filename: "old.png", content_type: "image/png", size: 0 }],
+          createdAt: new Date("2026-08-01T10:00:00Z"),
+        },
+        {
+          id: n("e2", 8),
+          ticketId: ticket,
+          authorUserId: null,
+          fromStaff: true,
+          visibility: "internal_note",
+          body: "Imported from support request.",
+          createdAt: new Date("2026-08-01T10:00:00.001Z"),
+        },
+      ]);
+
+    const exported = (await (
+      await call("/api/v2/admin/people/export", { email: dana.email })
+    ).json()) as { key: string };
+    const blob = await files.get(exported.key);
+    const entries = new Map(
+      unzip(new Uint8Array(await (blob as Blob).arrayBuffer())).map((e) => [
+        e.name,
+        new TextDecoder().decode(e.data),
+      ]),
+    );
+    const documents = JSON.parse(entries.get("documents.json") as string);
+    expect(documents.support_tickets).toEqual([
+      {
+        number: 103,
+        subject: "Old report",
+        status: "resolved",
+        created_at: "2026-08-01T10:00:00.000Z",
+      },
+    ]);
+    expect(documents.support_ticket_messages).toEqual([
+      {
+        id: n("e2", 7),
+        ticket_number: 103,
+        body: "The old report.",
+        created_at: "2026-08-01T10:00:00.000Z",
+        attachments: [{ filename: "old.png", content_type: "image/png", size: 0 }],
+      },
+    ]);
+
+    const res = await call("/api/v2/admin/people/erase", {
+      email: dana.email,
+      dry_run: false,
+      confirm_email: dana.email,
+    });
+    expect(res.status).toBe(200);
+    expect(await files.exists(image)).toBe(false);
+    const left = await db()
+      .select()
+      .from(schema.support_ticket_message)
+      .where(eq(schema.support_ticket_message.ticketId, ticket));
+    expect(left).toHaveLength(0);
+  });
+
+  test("until 0061 drops support_request, a person's rows there are exported and erased", async () => {
+    const eve = { id: n("d0", 6), app: n("a0", 6), email: "eve@example.com" };
+    await db()
+      .insert(schema.directus_users)
+      .values({ id: eve.id, email: eve.email, role: ROLE_BASIC });
+    await db().insert(schema.auth_user).values({ id: eve.id, name: "Eve", email: eve.email });
+    await db()
+      .insert(schema.app_user)
+      .values({ id: eve.app, directus_user_id: eve.id, email: eve.email });
+    const db0 = database.client;
+    await db0`create table support_request (id uuid primary key, directus_user_id varchar(255),
+      app_user_id varchar(255), message text, created_at timestamptz)`;
+    try {
+      await db0`insert into support_request values
+        (${n("5e", 1)}, ${eve.id}, null, 'by directus id', '2026-08-01T10:00:00Z'),
+        (${n("5e", 2)}, null, ${eve.app}, 'by app id', '2026-08-02T10:00:00Z'),
+        (${n("5e", 3)}, ${BOB.id}, null, 'someone else', '2026-08-03T10:00:00Z')`;
+      const exported = (await (
+        await call("/api/v2/admin/people/export", { email: eve.email })
+      ).json()) as { key: string };
+      const zip = unzip(
+        new Uint8Array(await ((await files.get(exported.key)) as Blob).arrayBuffer()),
+      );
+      const assistant = JSON.parse(
+        new TextDecoder().decode(zip.find((e) => e.name === "assistant.json")?.data),
+      );
+      expect(assistant.support_requests.map((r: { message: string }) => r.message)).toEqual([
+        "by directus id",
+        "by app id",
+      ]);
+      const res = await call("/api/v2/admin/people/erase", {
+        email: eve.email,
+        dry_run: false,
+        confirm_email: eve.email,
+      });
+      expect(res.status).toBe(200);
+      expect((await db0`select message from support_request`).map((r) => r.message)).toEqual([
+        "someone else",
+      ]);
+    } finally {
+      await db0`drop table support_request`;
+    }
+  });
+
   test("staff grants: dembrane addresses only, audited, and revoke returns the signup role", async () => {
     const grants = staffGrants(db(), new DrizzleStaffAudit(db()));
     await expect(grants.grant(BOB.email, STAFF.email)).rejects.toBeInstanceOf(GrantError);

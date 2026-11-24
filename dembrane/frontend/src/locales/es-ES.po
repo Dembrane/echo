@@ -3313,7 +3313,7 @@ msgstr "Ajustes del lienzo"
 #~ msgid "Canvas ticks"
 #~ msgstr "Ticks del lienzo"
 
-#: src/features/support/staff/labels.ts:51
+#: src/features/support/staff/labels.ts:55
 msgid "Canvas: {name}"
 msgstr "Lienzo: {name}"
 
@@ -3533,7 +3533,7 @@ msgstr "El chat avisa antes de enviar un mensaje que supera el límite de caract
 msgid "Chat with individual conversations."
 msgstr "Chat con conversaciones individuales."
 
-#: src/features/support/staff/labels.ts:49
+#: src/features/support/staff/labels.ts:53
 msgid "Chat: {name}"
 msgstr "Chat: {name}"
 
@@ -4296,7 +4296,7 @@ msgstr "Las etiquetas de las conversaciones son más fáciles de leer."
 msgid "Conversation transcribed"
 msgstr "Conversación transcrita"
 
-#: src/features/support/staff/labels.ts:47
+#: src/features/support/staff/labels.ts:51
 msgid "Conversation: {name}"
 msgstr "Conversación: {name}"
 
@@ -5179,6 +5179,7 @@ msgstr "Eliminado con éxito"
 msgid "Deleting an organisation is a support-assisted operation. Email <0>support@dembrane.com</0> and we'll walk through it with you — all workspaces must be empty and deleted first."
 msgstr "Eliminar una organización requiere la ayuda de soporte. Escribe a <0>support@dembrane.com</0> y te guiaremos en el proceso: todos los espacios de trabajo deben estar vacíos y eliminarse primero."
 
+#: src/features/support/staff/labels.ts:34
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx:214
 #: src/components/methodology/ProjectMethodologySection.tsx:131
 msgid "dembrane"
@@ -6821,7 +6822,7 @@ msgstr "Olvidando un recuerdo guardado"
 msgid "Forgot your password?"
 msgstr "¿Olvidaste tu contraseña?"
 
-#: src/features/support/staff/labels.ts:31
+#: src/features/support/staff/labels.ts:34
 msgid "Former user"
 msgstr "Usuario anterior"
 
@@ -11841,7 +11842,7 @@ msgstr "No se pudo actualizar la presentación"
 msgid "Presentation updated"
 msgstr "Presentación actualizada"
 
-#: src/features/support/staff/labels.ts:53
+#: src/features/support/staff/labels.ts:57
 msgid "Presentation: {name}"
 msgstr "Presentación: {name}"
 
@@ -18974,7 +18975,7 @@ msgstr "Sí"
 #~ msgstr "tú"
 
 #: src/features/support/labels.ts:77
-#: src/features/support/staff/labels.ts:31
+#: src/features/support/staff/labels.ts:32
 #: src/features/support/staff/InboxPanel.tsx:194
 #: src/components/chat/BaseMessage.tsx:34
 msgid "You"

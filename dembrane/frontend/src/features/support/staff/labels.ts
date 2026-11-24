@@ -27,8 +27,12 @@ export const placeLabel = (row: InboxRow): string =>
 		workspace: row.org_name ?? "",
 	})[row.scope];
 
-export const staffAuthorLabel = (m: StaffMessage): string =>
-	m.mine ? t`You` : (m.author_name ?? t`Former user`);
+// Any staff message with no author (an import note, an erased staff member) reads as dembrane.
+export const staffAuthorLabel = (m: StaffMessage): string => {
+	if (m.mine) return t`You`;
+	if (m.author_name) return m.author_name;
+	return m.from === "dembrane" ? t`dembrane` : t`Former user`;
+};
 
 export function appPath(pageUrl: string | null): string | null {
 	if (!pageUrl) return null;

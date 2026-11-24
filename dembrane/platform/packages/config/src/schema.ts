@@ -519,23 +519,12 @@ export const schema = defineSchema({
   support: {
     forwardWebhookUrl: key("SUPPORT_WEBHOOK_URL", z.url().optional(), {
       description:
-        "Where support requests and pricing bookings are forwarded to reach the team. Unset turns forwarding off.",
+        "Where support tickets and pricing bookings are forwarded to reach the team. Unset turns forwarding off.",
     }),
     forwardContent: key("SUPPORT_FORWARD_CONTENT", z.enum(["full", "pointer"]).default("full"), {
       description:
-        "What sam is told about a support request or an account question (support ticket), and what the Slack line about a new question says. full sends the message and page context, and for a question its subject, first message and the asker's email. pointer sends only the id, environment, source, time and a link where it is read, and for a question its number and a link to the staff card, never the message, subject, email or page context, so customer text stays in this deployment.",
+        "What sam is told about a support ticket, and what the Slack line about a new one says. full sends its subject, first message, the requester's email and page. pointer sends only ids, the environment, source, time, its number and a link to the staff inbox, never the subject, message, email or page, so customer text stays in this deployment.",
     }),
-    readUrl: key(
-      "SUPPORT_READ_URL",
-      z
-        .url()
-        .refine((u) => u.includes("{id}"), "a URL containing {id}")
-        .optional(),
-      {
-        description:
-          "Where a support request is read, with {id} standing for the request id, e.g. https://grafana.eu.dembrane.com/d/eu-support/support?var-id={id}. Required when SUPPORT_FORWARD_CONTENT is pointer; unused otherwise.",
-      },
-    ),
     forwardWebhookToken: key("ECHO_SUPPORT_WEBHOOK_TOKEN", z.string().optional(), {
       description: "Shared token sent as X-Echo-Support-Token with every forward.",
       secret: true,

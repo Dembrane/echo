@@ -656,6 +656,30 @@ run("support routes", () => {
     expect((await open(staff, staffUrl))[0]).toBe(307);
   });
 
+  test("an imported ticket's feedback/ image opens for its requester, a workspace admin and staff", async () => {
+    const { orgId, ws, requester, wsAdmin } = await team();
+    const [ticket, first, report] = [newId(), newId(), newId()];
+    const key = `feedback/${report}/0-old.png`;
+    await files.put(key, "png", "image/png");
+    await sql`insert into support_ticket (id, kind, scope, org_id, workspace_id, subject, status, opened_by,
+        requester_user_id, source, context, resolved_at, forwarded_at, created_at, updated_at)
+      values (${ticket}, 'request', 'workspace', ${orgId}, ${ws}, 'Old report', 'resolved', ${requester.directusUserId},
+        ${requester.directusUserId}, 'import', ${JSON.stringify({ import_id: report })}::jsonb, now(), now(), now(), now())`;
+    await sql`insert into support_ticket_message (id, ticket_id, author_user_id, from_staff, visibility, body, attachments)
+      values (${first}, ${ticket}, ${requester.directusUserId}, false, 'public', 'It broke',
+        ${JSON.stringify([{ key, filename: "old.png", content_type: "image/png", size: 0 }])}::jsonb)`;
+    const preview = `http://files.test/_local-storage/${key}?expires=`;
+    for (const as of [requester, wsAdmin]) {
+      const [status, location] = await open(as, `${T}/${ticket}/messages/${first}/attachments/0`);
+      expect([status, String(location).startsWith(preview)]).toEqual([307, true]);
+    }
+    const [status, location] = await open(
+      staff,
+      `${S}/tickets/${ticket}/messages/${first}/attachments/0`,
+    );
+    expect([status, String(location).startsWith(preview)]).toEqual([307, true]);
+  });
+
   test("images past feedback's limits are refused before anything is stored or counted", async () => {
     const { ws, requester } = await team();
     const five = [1, 2, 3, 4, 5].map((i) => png(`${i}.png`));
@@ -831,7 +855,7 @@ run("support routes", () => {
       expect(await replayOf(bad)).toBeUndefined();
   });
 
-  test("Give feedback answers the ticket's id and number, images on its first message, and writes no support_request", async () => {
+  test("Give feedback answers the ticket's id and number, images on its first message", async () => {
     const { ws, requester } = await team();
     const projectId = newId();
     await sql`insert into project (id, name, workspace_id, is_conversation_allowed)
@@ -881,9 +905,6 @@ run("support routes", () => {
     expect(asStaff).toMatchObject({ page_url: page, client });
     const [row] = await sql`select context from support_ticket where id = ${t.id}`;
     expect(row?.context.project_id).toBe(projectId);
-    expect(
-      await sql`select id from support_request where directus_user_id = ${requester.directusUserId}`,
-    ).toHaveLength(0);
   });
 
   test("Give feedback: an idea is feedback, the previous release's form is a problem, and JSON without images works", async () => {

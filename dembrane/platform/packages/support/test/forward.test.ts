@@ -3,6 +3,8 @@ import { Writable } from "node:stream";
 import { createLogger } from "@dembrane/observability";
 import {
   runForwardTickets,
+  SUPPORT_INBOX_CODES,
+  supportInboxMessage,
   type TicketContent,
   type TicketForwarder,
   type TicketRow,
@@ -123,6 +125,27 @@ test("each source goes to sam under the name its inbox code is chosen by", () =>
   expect(sourceOf("assistant")).toBe("assistant");
   expect(sourceOf("mcp")).toBe("agent_mcp");
   expect(sourceOf("accounts")).toBeUndefined();
+});
+
+test("each forwarded source has its own sam inbox code, the ticket id as message id, the payload as json", () => {
+  expect(SUPPORT_INBOX_CODES).toEqual({
+    dashboard: "echo_support_manual_escalated_v1",
+    assistant: "echo_support_chat_escalated_v1",
+    agent_mcp: "echo_support_mcp_issue_reported_v1",
+  });
+  const codeOf = (source: TicketRow["source"]) => {
+    const payload = ticketPayload(row("t", { source }), "production", "https://d.test", "full");
+    const m = supportInboxMessage(payload);
+    expect(m?.json).toBe(payload);
+    expect(m?.id).toBe("t");
+    return m?.code;
+  };
+  expect(codeOf("app")).toBe("echo_support_manual_escalated_v1");
+  expect(codeOf("feedback")).toBe("echo_support_manual_escalated_v1");
+  expect(codeOf("assistant")).toBe("echo_support_chat_escalated_v1");
+  expect(codeOf("mcp")).toBe("echo_support_mcp_issue_reported_v1");
+  expect(supportInboxMessage({ id: "x", source: "agentic_chat" })).toBeNull();
+  expect(supportInboxMessage({ id: "x" })).toBeNull();
 });
 
 test("full payload carries the session replay link in the message, where sam shows it", () => {

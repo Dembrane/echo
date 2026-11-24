@@ -3063,23 +3063,6 @@ export const training_license = pgTable(
   ],
 );
 
-export const support_request = pgTable("support_request", {
-  created_at: timestamp({ withTimezone: true, mode: "string" }),
-  directus_user_id: varchar({ length: 255 }).default(sql`NULL`),
-  id: uuid().primaryKey().notNull(),
-  message: text(),
-  page_context: text(),
-  project_chat_id: varchar({ length: 255 }).default(sql`NULL`),
-  project_id: varchar({ length: 255 }).default(sql`NULL`),
-  status: varchar({ length: 255 }).default("new"),
-  workspace_id: varchar({ length: 255 }).default(sql`NULL`),
-  app_user_id: varchar({ length: 255 }).default(sql`NULL`),
-  chat_id: varchar({ length: 255 }).default(sql`NULL`),
-  message_id: varchar({ length: 255 }).default(sql`NULL`),
-  forwarded_at: timestamp({ withTimezone: true, mode: "string" }),
-  source: varchar({ length: 255 }).default(sql`NULL`),
-});
-
 export const verification_topic_translations = pgTable(
   "verification_topic_translations",
   {

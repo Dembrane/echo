@@ -94,6 +94,13 @@ it("shows the whole thread, notes marked, each author named for staff", async ()
 				}),
 				staffMessage({ author_name: null, body: "Any news?", id: "m4" }),
 				staffMessage({ body: "I raised it myself.", id: "m5", mine: true }),
+				staffMessage({
+					author_name: null,
+					body: "Imported from support request r1.",
+					from: "dembrane",
+					id: "m6",
+					visibility: "internal_note",
+				}),
 			],
 		}),
 	);
@@ -112,6 +119,7 @@ it("shows the whole thread, notes marked, each author named for staff", async ()
 		["Kim Staff", "Same bug as #9.", true],
 		["Former user", "Any news?", false],
 		["You", "I raised it myself.", false],
+		["dembrane", "Imported from support request r1.", true],
 	]);
 });
 

@@ -1,7 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { Writable } from "node:stream";
 import { overageInboxMessage } from "@dembrane/billing";
-import { runForwardSupport, type SupportRow, supportInboxMessage } from "@dembrane/feedback";
 import { postCostAlert } from "@dembrane/metering";
 import { createLogger } from "@dembrane/observability";
 import {
@@ -10,7 +9,7 @@ import {
   type PricingRow,
   runForwardBookings,
 } from "@dembrane/pricing";
-import { runForwardTickets, type TicketRow } from "@dembrane/support";
+import { runForwardTickets, supportInboxMessage, type TicketRow } from "@dembrane/support";
 import {
   deliverSamMessage,
   httpSamInbox,
@@ -52,21 +51,22 @@ describe("outboxes to sam", () => {
 
   const team = () => httpForwarder(`${base}/team`, "team-token");
 
-  const supportRow = (id: string, source: string): SupportRow => ({
+  const ticketRow = (id: string, source: string): TicketRow => ({
     id,
-    message: `help ${id}`,
-    page_context: null,
-    source,
-    created_at: "2026-10-02T09:00:00.000Z",
-    chat_id: null,
-    project_id: null,
-    workspace_id: null,
-    app_user_id: null,
-    directus_user_id: null,
-    org_id: null,
+    number: 1,
+    source: source as TicketRow["source"],
+    subject: `help ${id}`,
+    body: `help ${id}`,
+    createdAt: "2026-10-02T09:00:00.000Z",
+    workspaceId: null,
+    orgId: null,
+    requesterUserId: null,
+    requesterEmail: null,
+    pageUrl: null,
+    replayUrl: null,
   });
 
-  const supportOutbox = (rows: SupportRow[]) => {
+  const ticketOutbox = (rows: TicketRow[]) => {
     const stamped: string[] = [];
     return {
       stamped,
@@ -81,14 +81,15 @@ describe("outboxes to sam", () => {
     };
   };
 
-  test("support requests with the inbox on: queued by source code, delivered signed", async () => {
+  test("tickets with the inbox on: queued by source code, delivered signed", async () => {
     const q = new MemorySamQueue();
-    const o = supportOutbox([supportRow("s1", "dashboard"), supportRow("s2", "assistant")]);
-    await runForwardSupport({
+    const o = ticketOutbox([ticketRow("s1", "app"), ticketRow("s2", "assistant")]);
+    await runForwardTickets({
       outbox: o.outbox,
       forwarder: samInboxForwarder(q, supportInboxMessage),
       environment: "echo-next",
       dashboardUrl: "",
+      content: "full",
       logger,
     });
     expect(o.stamped).toEqual(["s1", "s2"]);
@@ -119,35 +120,37 @@ describe("outboxes to sam", () => {
     }
   });
 
-  test("fifty unsendable rows at the head of the outbox no longer hold back newer ones", async () => {
+  test("fifty unsendable tickets at the head of the outbox no longer hold back newer ones", async () => {
     const q = new MemorySamQueue();
     const rows = [
-      ...Array.from({ length: 55 }, (_, i) => supportRow(`old-${i}`, "legacy_source")),
-      supportRow("new", "dashboard"),
+      ...Array.from({ length: 55 }, (_, i) => ticketRow(`old-${i}`, "legacy_source")),
+      ticketRow("new", "app"),
     ];
-    const o = supportOutbox(rows);
+    const o = ticketOutbox(rows);
     const d = {
       outbox: o.outbox,
       forwarder: samInboxForwarder(q, supportInboxMessage),
       environment: "echo-next",
       dashboardUrl: "",
+      content: "full" as const,
       logger,
     };
-    await runForwardSupport(d);
-    await runForwardSupport(d);
+    await runForwardTickets(d);
+    await runForwardTickets(d);
     expect(o.stamped).toHaveLength(56);
     expect(q.of(quarantineSamMessage.name)).toHaveLength(55);
     expect(q.of<SamEnvelope>(deliverSamMessage.name).map((e) => e.id)).toEqual(["new"]);
   });
 
-  test("support requests with the inbox off: the team webhook, unchanged", async () => {
+  test("tickets with the inbox off: the team webhook, unchanged", async () => {
     seen.length = 0;
-    const o = supportOutbox([supportRow("s1", "dashboard"), supportRow("s2", "assistant")]);
-    await runForwardSupport({
+    const o = ticketOutbox([ticketRow("s1", "app"), ticketRow("s2", "assistant")]);
+    await runForwardTickets({
       outbox: o.outbox,
       forwarder: team(),
       environment: "echo-next",
       dashboardUrl: "",
+      content: "full",
       logger,
     });
     expect(o.stamped).toEqual(["s1", "s2"]);

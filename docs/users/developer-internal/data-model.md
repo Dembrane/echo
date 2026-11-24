@@ -68,7 +68,7 @@ A chunk is pending while it has no transcript and no error. [The processing pipe
 | Billing | `billing_account`, `recording_overage`, `referral_ledger` |
 | Notifications | `notification`, `announcement` and its translations |
 | Verification, goals and training | `verification_topic`, `methodology`, `methodology_version`, `project_goal_revision`, `training`, `training_license` |
-| Support and staff | `support_request`, `support_access_request`, `support_access_event`, and `staff_audit_event` with one row per use of a staff permission |
+| Support and staff | `support_ticket` and `support_ticket_message`, `support_access_request`, `support_access_event`, and `staff_audit_event` with one row per use of a staff permission |
 | Timers | `scheduled_task`: one-shot timers that a schedule claims |
 | Platform | `dbos_executor_heartbeat`, `platform_rate_limit`, `platform_presence`, `model_call` |
 
@@ -101,6 +101,7 @@ A person has three linked rows:
 - The `directus_*` tables are still in the schema. The Directus service is gone.
 - The first migration, `0000_baseline`, is the schema the previous stack had. A database the old stack created is adopted: the baseline is recorded as applied and not run again.
 - Migration `0012_contract_dead_features.sql` drops the tables no code reads any more: `view`, `aspect`, `aspect_segment`, `insight`, `project_analysis_run`, `conversation_segment`, `conversation_segment_conversation_chunk`, every `lightrag_*` table, and `workspace_request`.
+- Migration `0060_expand_support_import.sql` imports every `support_request` row once as a support ticket with source `import`. `0061_contract_support_request.sql` imports rows written since, then drops the table.
 
 ## Related
 

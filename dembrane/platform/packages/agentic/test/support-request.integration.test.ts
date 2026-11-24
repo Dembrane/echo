@@ -79,7 +79,7 @@ run("the assistant's support request", () => {
     await a.end();
   });
 
-  test("opens a question ticket on the project's workspace, with the chat for staff, and no support_request", async () => {
+  test("opens a question ticket on the project's workspace, with the chat for staff", async () => {
     opened.length = 0;
     const message = "Can I export the report as PDF?\nThe menu shows Word only.";
     const r = await supportRequest(d, host, project, {
@@ -106,7 +106,6 @@ run("the assistant's support request", () => {
         now: NOW.toISOString(),
       },
     ]);
-    expect(await sql`select id from support_request`).toHaveLength(0);
   });
 
   test("a message and note past 4000 characters are clipped, as an MCP report is", async () => {
