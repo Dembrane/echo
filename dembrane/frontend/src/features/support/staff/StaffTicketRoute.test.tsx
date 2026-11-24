@@ -295,6 +295,98 @@ it("names where the ticket started and opens the page the customer came from", a
 	]);
 });
 
+it("names the places the customer came from, each one a link in the staff language", async () => {
+	const project = "/w/ws1/projects/p1";
+	show(
+		staffTicket({
+			came_from: [
+				{ kind: "org", name: "Anna Co", path: "/o/o1/overview" },
+				{ kind: "workspace", name: "Anna Research", path: "/w/ws1/home" },
+				{ kind: "project", name: "Council survey", path: `${project}/home` },
+				{
+					kind: "conversation",
+					name: "Group 3",
+					path: `${project}/conversations/c1`,
+				},
+			],
+			page_url: `https://dash.example/nl-NL${project}/conversations/c1`,
+		}),
+	);
+	const link = await screen.findByRole("link", {
+		name: "Conversation: Group 3",
+	});
+	expect(link.parentElement?.textContent).toBe(
+		"Came from: Anna Co › Anna Research › Council survey › Conversation: Group 3",
+	);
+	expect([link.getAttribute("href"), link.getAttribute("target")]).toEqual([
+		"/en-US/w/ws1/projects/p1/conversations/c1",
+		"_blank",
+	]);
+	expect(
+		screen.getByRole("link", { name: "Anna Co" }).getAttribute("href"),
+	).toBe("/en-US/o/o1/overview");
+	expect(
+		screen.queryByRole("link", { name: `${project}/conversations/c1` }),
+	).toBeNull();
+});
+
+it("names chats, canvases and presentations by what they are", async () => {
+	show(
+		staffTicket({
+			came_from: [
+				{ kind: "chat", name: "Themes", path: "/w/ws1/projects/p1/chats/h1" },
+				{ kind: "canvas", name: "Wall", path: "/w/ws1/projects/p1/canvases/4" },
+				{
+					kind: "presentation",
+					name: "Deck",
+					path: "/w/ws1/projects/p1/present/5/edit",
+				},
+			],
+		}),
+	);
+	for (const name of ["Chat: Themes", "Canvas: Wall", "Presentation: Deck"])
+		expect(await screen.findByRole("link", { name })).toBeTruthy();
+});
+
+it("keeps a place's link inside the dashboard even when its path points elsewhere", async () => {
+	show(
+		staffTicket({
+			came_from: [{ kind: "page", name: "Analysis", path: "//evil.com/x" }],
+		}),
+	);
+	const link = await screen.findByRole("link", { name: "Analysis" });
+	expect(link.getAttribute("href")).toMatch(/^\/en-US\/[^/]/);
+});
+
+it("shows the browser a ticket was raised from on one line, leaving out what is missing", async () => {
+	show(
+		staffTicket({
+			client: {
+				browser: "Chrome 131 on Windows",
+				last_error: {
+					at: "2026-11-24T10:02:00.000Z",
+					code: "support.unavailable",
+				},
+				locale: "nl-NL",
+				release: "570f8e96e3a1",
+				viewport: "1366x900",
+			},
+		}),
+	);
+	expect(
+		await screen.findByText(
+			/^Chrome 131 on Windows · 570f8e96e3a1 · nl-NL · 1366x900 · Last error: support\.unavailable at \d{1,2}:\d{2}/,
+		),
+	).toBeTruthy();
+	cleanup();
+	show(staffTicket({ client: { locale: "en-US", viewport: "390x844" } }));
+	expect(await screen.findByText("en-US · 390x844")).toBeTruthy();
+	cleanup();
+	show(staffTicket({ client: null }));
+	await screen.findByText(/· Support page$/);
+	expect(screen.queryByText(/Last error|en-US ·/)).toBeNull();
+});
+
 it("says nothing about a page when the ticket did not start on one", async () => {
 	show(staffTicket({ page_url: null, source: "staff" }));
 	expect(await screen.findByText(/· From dembrane$/)).toBeTruthy();

@@ -1602,7 +1602,7 @@ msgstr "Vor dem Anwenden Zieltext eingeben."
 msgid "Add images"
 msgstr "Bilder hinzufügen"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:242
+#: src/features/support/staff/StaffTicketRoute.tsx:284
 msgid "Add internal note"
 msgstr "Interne Notiz hinzufügen"
 
@@ -2628,11 +2628,11 @@ msgstr "Deinen Administrator fragen"
 msgid "Assign"
 msgstr "Zuweisen"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:287
+#: src/features/support/staff/StaffTicketRoute.tsx:329
 msgid "Assign to me"
 msgstr "Mir zuweisen"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:301
+#: src/features/support/staff/StaffTicketRoute.tsx:343
 msgid "Assigned to {holder}"
 msgstr "Zugewiesen an {holder}"
 
@@ -3134,9 +3134,13 @@ msgstr "Aufrufe, die keinem Account zugeordnet werden konnten"
 #~ msgid "Calls with no account or internal payer"
 #~ msgstr "Aufrufe ohne Konto oder internen Zahler"
 
+#: src/features/support/staff/StaffTicketRoute.tsx:153
+msgid "Came from:"
+msgstr "Kam von:"
+
 #: src/features/support/staff/StaffTicketRoute.tsx:126
-msgid "Came from: <0>{cameFrom}</0>"
-msgstr "Kam von: <0>{cameFrom}</0>"
+#~ msgid "Came from: <0>{cameFrom}</0>"
+#~ msgstr "Kam von: <0>{cameFrom}</0>"
 
 #~ msgid "Can you tell us more?"
 #~ msgstr "Können Sie uns mehr darüber erzählen?"
@@ -3304,6 +3308,10 @@ msgstr "Canvas-Einstellungen"
 #~ msgid "Canvas ticks"
 #~ msgstr "Canvas-Ticks"
 
+#: src/features/support/staff/labels.ts:51
+msgid "Canvas: {name}"
+msgstr "Canvas: {name}"
+
 #: src/components/chat/InsightNoteCard.tsx:15
 msgid "capability gap"
 msgstr "Kompetenzlücke"
@@ -3320,7 +3328,7 @@ msgstr "Karte"
 msgid "Catch up {0}"
 msgstr "Aufgeholt in {0}"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:305
+#: src/features/support/staff/StaffTicketRoute.tsx:347
 #: src/features/support/staff/InboxPanel.tsx:143
 msgid "Category"
 msgstr "Kategorie"
@@ -3519,6 +3527,10 @@ msgstr "Der Chat warnt, bevor eine Nachricht über dem Zeichenlimit gesendet wir
 #: src/components/release/PilotHistory.tsx:32
 msgid "Chat with individual conversations."
 msgstr "Chat mit einzelnen Gesprächen."
+
+#: src/features/support/staff/labels.ts:49
+msgid "Chat: {name}"
+msgstr "Chat: {name}"
 
 #: src/routes/project/chat/NewChatRoute.tsx:159
 msgid "Chats"
@@ -4277,6 +4289,10 @@ msgstr "Schlagwörter für Gespräche sind jetzt besser lesbar."
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:64
 msgid "Conversation transcribed"
 msgstr "Gespräch transkribiert"
+
+#: src/features/support/staff/labels.ts:47
+msgid "Conversation: {name}"
+msgstr "Gespräch: {name}"
 
 #: src/routes/organisation/OrganisationRoute.tsx:1662
 #: src/components/report/CreateReportForm.tsx:210
@@ -7693,7 +7709,7 @@ msgstr "Anweisungen für die Generierung des Verifizierungsergebnisses"
 msgid "Internal"
 msgstr "Intern"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:178
+#: src/features/support/staff/StaffTicketRoute.tsx:220
 msgid "Internal note"
 msgstr "Interne Notiz"
 
@@ -8215,6 +8231,10 @@ msgstr "Letztes Audio"
 #: src/routes/admin/AiBudgetEditor.tsx:151
 msgid "Last day on this budget"
 msgstr "Letzter Tag mit diesem Budget"
+
+#: src/features/support/staff/StaffTicketRoute.tsx:181
+msgid "Last error: {code} at {time}"
+msgstr "Letzter Fehler: {code} um {time}"
 
 #: src/routes/admin/AiCostsPanel.tsx:622
 #: src/routes/admin/AdminSettingsRoute.tsx:259
@@ -9094,7 +9114,7 @@ msgstr "Gedächtnis"
 msgid "Memory removed"
 msgstr "Gedächtniseintrag entfernt"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:226
+#: src/features/support/staff/StaffTicketRoute.tsx:268
 #: src/features/support/staff/StaffNewTicketModal.tsx:120
 msgid "Message"
 msgstr "Nachricht"
@@ -9104,7 +9124,7 @@ msgid "Message is too long (maximum 32,000 characters). Please attach conversati
 msgstr "Nachricht ist zu lang (maximal 32.000 Zeichen). Bitte hänge Gespräche an oder kürze deine Nachricht."
 
 #: src/features/support/SupportTicketRoute.tsx:85
-#: src/features/support/staff/StaffTicketRoute.tsx:161
+#: src/features/support/staff/StaffTicketRoute.tsx:203
 msgid "Messages"
 msgstr "Nachrichten"
 
@@ -9545,7 +9565,7 @@ msgstr "In neuen Projekten wird dembrane nicht mehr als Standard-Transkriptionsb
 #~ msgstr "Neue Durchläufe"
 
 #: src/features/support/SupportRoute.tsx:41
-#: src/features/support/NewTicketModal.tsx:40
+#: src/features/support/NewTicketModal.tsx:42
 #: src/features/support/staff/StaffNewTicketModal.tsx:34
 #: src/features/support/staff/InboxPanel.tsx:86
 msgid "New ticket"
@@ -10268,7 +10288,7 @@ msgstr "Wird nicht verlängert"
 msgid "Not scheduled"
 msgstr "Nicht geplant"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:306
+#: src/features/support/staff/StaffTicketRoute.tsx:348
 #: src/components/project/PortalSettingsOverview.tsx:53
 #: src/components/billing/BillingManager.tsx:1397
 msgid "Not set"
@@ -10605,7 +10625,7 @@ msgstr "Öffnen"
 msgid "Open {label}"
 msgstr "{label} öffnen"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:120
+#: src/features/support/staff/StaffTicketRoute.tsx:121
 msgid "Open account"
 msgstr "Konto öffnen"
 
@@ -11447,11 +11467,11 @@ msgstr "Angepinnte Projekte"
 msgid "Pinned templates"
 msgstr "Angeheftete Vorlagen"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:349
+#: src/features/support/staff/StaffTicketRoute.tsx:391
 msgid "Place"
 msgstr "Zuordnen"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:337
+#: src/features/support/staff/StaffTicketRoute.tsx:379
 msgid "Place in workspace"
 msgstr "Arbeitsbereich zuordnen"
 
@@ -11802,6 +11822,10 @@ msgstr "Aktualisierung der Präsentation fehlgeschlagen"
 #: src/features/processes/copy.ts:15
 msgid "Presentation updated"
 msgstr "Präsentation aktualisiert"
+
+#: src/features/support/staff/labels.ts:53
+msgid "Presentation: {name}"
+msgstr "Präsentation: {name}"
 
 #: src/components/project/KeyTermsInput.tsx:90
 msgid "Press Enter to add. Separate several with commas."
@@ -12812,11 +12836,11 @@ msgid "Replies to participants"
 msgstr "Antworten an Teilnehmer"
 
 #: src/features/support/SupportTicketRoute.tsx:124
-#: src/features/support/staff/StaffTicketRoute.tsx:258
+#: src/features/support/staff/StaffTicketRoute.tsx:300
 msgid "Reply"
 msgstr "Antworten"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:251
+#: src/features/support/staff/StaffTicketRoute.tsx:293
 msgid "Reply and resolve"
 msgstr "Antworten und abschließen"
 
@@ -13134,7 +13158,7 @@ msgstr "Auf Standard zurücksetzen"
 msgid "Resets on {resets}"
 msgstr "Wird am {resets} zurückgesetzt"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:295
+#: src/features/support/staff/StaffTicketRoute.tsx:337
 msgid "Resolve"
 msgstr "Abschließen"
 
@@ -14071,7 +14095,7 @@ msgstr "Self-Service"
 #: src/routes/project/chat/ProjectChatRoute.tsx:1001
 #: src/routes/project/chat/NewChatRoute.tsx:656
 #: src/features/support/SupportTicketRoute.tsx:156
-#: src/features/support/NewTicketModal.tsx:125
+#: src/features/support/NewTicketModal.tsx:129
 #: src/components/feedback/ResponseFeedbackControls.tsx:219
 #: src/components/chat/AgenticChatPanel.tsx:2324
 msgid "Send"
@@ -14736,7 +14760,7 @@ msgid "Something else."
 msgstr "Etwas anderes."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/present.ts:43
+#: src/lib/errors/present.ts:44
 msgid "error.fallback.fix_input"
 msgstr "Eine Eingabe im Formular muss korrigiert werden. Bitte prüfe deine Angaben und versuche es erneut."
 
@@ -14774,12 +14798,12 @@ msgid "Something went wrong on my side. Send your message again and I'll retry."
 msgstr "Auf meiner Seite ist etwas schiefgelaufen. Sende deine Nachricht erneut und ich versuche es noch einmal."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/present.ts:56
+#: src/lib/errors/present.ts:57
 msgid "error.fallback.retry"
 msgstr "Auf unserer Seite ist etwas schiefgelaufen. Bitte versuche es gleich noch einmal."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/present.ts:38
+#: src/lib/errors/present.ts:39
 msgid "error.fallback.contact_support"
 msgstr "Es ist ein Fehler aufgetreten, den wir beheben müssen. Kontaktiere den Support, wir helfen dir gerne weiter."
 
@@ -14811,7 +14835,7 @@ msgid "Something went wrong. Please try again."
 msgstr "Etwas ist schief gelaufen. Bitte versuche es erneut."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/present.ts:64
+#: src/lib/errors/present.ts:65
 msgid "error.fallback.unknown"
 msgstr "Etwas ist schiefgelaufen. Versuche es erneut und kontaktiere den Support, falls das Problem weiterhin besteht."
 
@@ -15190,7 +15214,7 @@ msgstr "Strategische Planung"
 msgid "Strong password"
 msgstr "Sicheres Passwort"
 
-#: src/features/support/NewTicketModal.tsx:107
+#: src/features/support/NewTicketModal.tsx:111
 #: src/features/support/staff/StaffNewTicketModal.tsx:114
 msgid "Subject"
 msgstr "Betreff"
@@ -15248,7 +15272,7 @@ msgstr "Vorgeschlagene Eingabeaufforderung zur Überprüfung"
 msgid "Suggested:"
 msgstr "Vorgeschlagen:"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:307
+#: src/features/support/staff/StaffTicketRoute.tsx:349
 msgid "Suggested: {suggested}"
 msgstr "Vorschlag: {suggested}"
 
@@ -15322,7 +15346,7 @@ msgstr "Ersetzt"
 
 #: src/features/support/SupportTicketRoute.tsx:53
 #: src/features/support/SupportRoute.tsx:34
-#: src/features/support/staff/StaffTicketRoute.tsx:80
+#: src/features/support/staff/StaffTicketRoute.tsx:82
 #: src/features/sidebar/views/HelpView.tsx:28
 #: src/features/sidebar/blocks/HelpBlock.tsx:48
 msgid "Support"
@@ -15330,7 +15354,7 @@ msgstr "Support"
 
 #: src/features/support/SupportTicketRoute.tsx:39
 #: src/features/support/SupportRoute.tsx:26
-#: src/features/support/staff/StaffTicketRoute.tsx:66
+#: src/features/support/staff/StaffTicketRoute.tsx:68
 msgid "Support | dembrane"
 msgstr "Support | dembrane"
 
@@ -15516,7 +15540,7 @@ msgstr "Aufgaben"
 msgid "Tell the workspace admins what you need access for. This note is optional."
 msgstr "Teile den Administratoren des Arbeitsbereichs mit, wofür du Zugriff benötigst. Diese Notiz ist optional."
 
-#: src/features/support/NewTicketModal.tsx:113
+#: src/features/support/NewTicketModal.tsx:117
 msgid "Tell us more"
 msgstr "Erzählen Sie uns mehr"
 
@@ -16059,7 +16083,7 @@ msgstr "Der Bericht endet mit einer Einladung, deine Stimme einzubringen."
 msgid "The report may start up to 5 minutes after the chosen time."
 msgstr "Der Bericht kann bis zu 5 Minuten nach der gewählten Zeit starten."
 
-#: src/features/support/staff/StaffTicketRoute.tsx:331
+#: src/features/support/staff/StaffTicketRoute.tsx:373
 msgid "The requester is not in any workspace"
 msgstr "Die anfragende Person ist in keinem Arbeitsbereich"
 
@@ -16405,7 +16429,7 @@ msgid "This is an example of the JSON data sent to your webhook URL when a conve
 msgstr "Dies ist ein Beispiel für die JSON-Daten, die an deine Webhook-URL gesendet werden, wenn ein Gespräch zusammengefasst wird."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/present.ts:52
+#: src/lib/errors/present.ts:53
 msgid "error.fallback.none"
 msgstr "Dies ist nicht verfügbar."
 
@@ -16922,7 +16946,7 @@ msgid "Too many to list here. The assistant reads through them in batches."
 msgstr "Zu viele, um sie hier aufzulisten. Die Assistenz liest sie schrittweise durch."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/present.ts:73
+#: src/lib/errors/present.ts:74
 msgid "error.fallback.wait"
 msgstr "Zu viele Versuche in kurzer Zeit. Warte einen Moment und versuche es erneut."
 
@@ -17354,7 +17378,7 @@ msgstr "Das generierte Ergebnis konnte nicht geladen werden. Bitte versuche es e
 msgid "Unable to process this chunk"
 msgstr "Dieser Teil kann nicht verarbeitet werden"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:287
+#: src/features/support/staff/StaffTicketRoute.tsx:329
 msgid "Unassign"
 msgstr "Zuweisung aufheben"
 
@@ -18195,7 +18219,7 @@ msgid "participant.alert.microphone.access.issue"
 msgstr "Wir können dich nicht hören. Bitte versuche, dein Mikrofon zu ändern oder ein wenig näher an das Gerät zu kommen."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/present.ts:47
+#: src/lib/errors/present.ts:48
 msgid "error.fallback.network"
 msgstr "dembrane konnte nicht erreicht werden. Prüfe deine Internetverbindung und versuche es erneut."
 
@@ -18450,7 +18474,7 @@ msgstr "Was hier auf dem Spiel steht"
 msgid "What is it about, who takes part and where? You can also paste the agenda or the invitation."
 msgstr "Worum geht es, wer nimmt teil und wo? Du kannst auch die Tagesordnung oder die Einladung einfügen."
 
-#: src/features/support/NewTicketModal.tsx:87
+#: src/features/support/NewTicketModal.tsx:91
 msgid "What is it about?"
 msgstr "Worum geht es?"
 
@@ -18624,7 +18648,7 @@ msgstr "Wohin möchtest du gehen?"
 msgid "Where would you like to start?"
 msgstr "Wo möchtest du beginnen?"
 
-#: src/features/support/NewTicketModal.tsx:99
+#: src/features/support/NewTicketModal.tsx:103
 msgid "Where?"
 msgstr "Wo?"
 
@@ -18877,7 +18901,7 @@ msgstr "Möchtest du dieses Tag zu deinen aktuellen Filtern hinzufügen?"
 msgid "Write a reply"
 msgstr "Eine Antwort schreiben"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:227
+#: src/features/support/staff/StaffTicketRoute.tsx:269
 msgid "Write a reply or an internal note"
 msgstr "Antwort oder interne Notiz verfassen"
 
@@ -19033,7 +19057,7 @@ msgid "You cannot manage MCP access for this organisation."
 msgstr "Du kannst den MCP-Zugriff für diese Organisation nicht verwalten."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/present.ts:33
+#: src/lib/errors/present.ts:34
 msgid "error.fallback.contact_admin"
 msgstr "Du hast keine Berechtigung hierfür. Bitte deinen Administrator um Zugriff."
 
@@ -19182,7 +19206,7 @@ msgstr "Du hast diesen Durchlauf angehalten."
 msgid "You were trying to {action}."
 msgstr "Du wolltest {action}."
 
-#: src/features/support/NewTicketModal.tsx:129
+#: src/features/support/NewTicketModal.tsx:133
 msgid "You, your admins and dembrane can see this ticket."
 msgstr "Sie, Ihre Administratoren und dembrane können dieses Ticket sehen."
 
@@ -19378,7 +19402,7 @@ msgstr "Dein Browser blockiert das Mikrofon. Erlaube den Zugriff und versuche es
 #~ msgstr "Ihr Termin ist gebucht."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/present.ts:69
+#: src/lib/errors/present.ts:70
 msgid "error.fallback.upgrade"
 msgstr "Dein aktueller Tarif enthält dies nicht. Führe ein Upgrade durch, um es zu nutzen."
 
@@ -19580,7 +19604,7 @@ msgid "Your responses"
 msgstr "Deine Antworten"
 
 #. js-lingui-explicit-id
-#: src/lib/errors/present.ts:60
+#: src/lib/errors/present.ts:61
 msgid "error.fallback.sign_in"
 msgstr "Deine Sitzung ist abgelaufen. Melde dich erneut an, um fortzufahren."
 

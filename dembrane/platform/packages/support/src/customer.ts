@@ -1,5 +1,6 @@
 import type { Access, Policy, Principal } from "@dembrane/access";
 import { ForbiddenError, isUuid, NotFoundError } from "@dembrane/core";
+import type { ClientContext } from "./contract";
 import type { Ticket, TicketCategory, ViewerFacts } from "./model";
 import { openTicket, postMessage, resolveTicket } from "./service";
 import { type Conn, ticketById, ticketCandidatesFor } from "./storage";
@@ -24,6 +25,7 @@ export async function raiseTicket(
     body: string;
     suggestedCategory: TicketCategory | null;
     pageUrl: string | null;
+    client?: ClientContext | null;
     now: string;
   },
 ): Promise<Ticket> {
@@ -42,7 +44,7 @@ export async function raiseTicket(
     by: "requester",
     requesterUserId: who.directusUserId,
     suggestedCategory: i.suggestedCategory,
-    context: { page_url: i.pageUrl },
+    context: { page_url: i.pageUrl, ...(i.client && { client: i.client }) },
     now: i.now,
   });
 }

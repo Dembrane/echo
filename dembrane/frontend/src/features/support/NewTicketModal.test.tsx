@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
+import { BUILD_ID } from "@/lib/appVersion";
 import { type Call, fakeApi, renderAt, setupDom, ticket } from "./testing";
 
 type Ws = { id: string; name: string; org_name: string; role: string };
@@ -69,6 +70,7 @@ it("raises a ticket on the current workspace by default and says who sees it", a
 	expect(sent).toEqual({
 		body: {
 			body: "It stops at 80%.",
+			client: expect.objectContaining({ locale: "en-US" }),
 			kind: "request",
 			page_url: `${window.location.origin}/en-US/w/ws-b/projects`,
 			subject: "Upload stuck",
@@ -149,4 +151,38 @@ it("never sends a page outside the dashboard", async () => {
 	open();
 	const sent = await raise("A question");
 	expect(sent?.body).toMatchObject({ page_url: null });
+});
+
+it("sends the browser, release, language, window size and the last error the person saw", async () => {
+	Object.defineProperty(window.navigator, "userAgent", {
+		configurable: true,
+		value:
+			"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+	});
+	Object.assign(window, { innerHeight: 900, innerWidth: 1366 });
+	let failOnce = true;
+	calls = fakeApi(() => {
+		if (!failOnce) return ticket();
+		failOnce = false;
+		return new Response(
+			JSON.stringify({ action: "retry", code: "support.unavailable" }),
+			{ status: 503 },
+		);
+	});
+	open();
+	await raise("A question");
+	await screen.findByRole("alert");
+	fireEvent.click(screen.getByRole("button", { name: "Send" }));
+	await waitFor(() =>
+		expect(calls.filter((c) => c.method === "POST")).toHaveLength(2),
+	);
+	const client = (calls.at(-1)?.body as { client: Record<string, unknown> })
+		.client;
+	expect(client).toEqual({
+		browser: "Chrome 131 on Windows",
+		last_error: { at: expect.any(String), code: "support.unavailable" },
+		locale: "en-US",
+		release: BUILD_ID,
+		viewport: "1366x900",
+	});
 });

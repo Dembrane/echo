@@ -1602,7 +1602,7 @@ msgstr "Додайте текст мети перед застосуванням
 msgid "Add images"
 msgstr "Додати зображення"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:242
+#: src/features/support/staff/StaffTicketRoute.tsx:284
 msgid "Add internal note"
 msgstr "Додати внутрішню нотатку"
 
@@ -2628,11 +2628,11 @@ msgstr "Запитайте свого адміністратора"
 msgid "Assign"
 msgstr "Призначити"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:287
+#: src/features/support/staff/StaffTicketRoute.tsx:329
 msgid "Assign to me"
 msgstr "Призначити мені"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:301
+#: src/features/support/staff/StaffTicketRoute.tsx:343
 msgid "Assigned to {holder}"
 msgstr "Призначено: {holder}"
 
@@ -3134,9 +3134,13 @@ msgstr "Запити, яким не вдалося підібрати акаун
 #~ msgid "Calls with no account or internal payer"
 #~ msgstr "Виклики без акаунта або внутрішнього платника"
 
+#: src/features/support/staff/StaffTicketRoute.tsx:153
+msgid "Came from:"
+msgstr "Джерело:"
+
 #: src/features/support/staff/StaffTicketRoute.tsx:126
-msgid "Came from: <0>{cameFrom}</0>"
-msgstr "Перехід із: <0>{cameFrom}</0>"
+#~ msgid "Came from: <0>{cameFrom}</0>"
+#~ msgstr "Перехід із: <0>{cameFrom}</0>"
 
 #~ msgid "Can you tell us more?"
 #~ msgstr "Розкажете докладніше?"
@@ -3304,6 +3308,10 @@ msgstr "Налаштування полотна"
 #~ msgid "Canvas ticks"
 #~ msgstr "Тіки полотна"
 
+#: src/features/support/staff/labels.ts:51
+msgid "Canvas: {name}"
+msgstr "Полотно: {name}"
+
 #: src/components/chat/InsightNoteCard.tsx:15
 msgid "capability gap"
 msgstr "брак можливостей"
@@ -3320,7 +3328,7 @@ msgstr "Card"
 msgid "Catch up {0}"
 msgstr "Наздоганяння {0}"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:305
+#: src/features/support/staff/StaffTicketRoute.tsx:347
 #: src/features/support/staff/InboxPanel.tsx:143
 msgid "Category"
 msgstr "Категорія"
@@ -3519,6 +3527,10 @@ msgstr "Чат попереджає перед надсиланням повід
 #: src/components/release/PilotHistory.tsx:32
 msgid "Chat with individual conversations."
 msgstr "Чат з окремими розмовами."
+
+#: src/features/support/staff/labels.ts:49
+msgid "Chat: {name}"
+msgstr "Чат: {name}"
 
 #: src/routes/project/chat/NewChatRoute.tsx:159
 msgid "Chats"
@@ -4277,6 +4289,10 @@ msgstr "Теги розмов стало легше читати."
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:64
 msgid "Conversation transcribed"
 msgstr "Розмову транскрибовано"
+
+#: src/features/support/staff/labels.ts:47
+msgid "Conversation: {name}"
+msgstr "Розмова: {name}"
 
 #: src/routes/organisation/OrganisationRoute.tsx:1662
 #: src/components/report/CreateReportForm.tsx:210
@@ -7693,7 +7709,7 @@ msgstr "Instructions for generating the verification outcome"
 msgid "Internal"
 msgstr "Внутрішні"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:178
+#: src/features/support/staff/StaffTicketRoute.tsx:220
 msgid "Internal note"
 msgstr "Внутрішня нотатка"
 
@@ -8215,6 +8231,10 @@ msgstr "Останнє аудіо"
 #: src/routes/admin/AiBudgetEditor.tsx:151
 msgid "Last day on this budget"
 msgstr "Останній день з цим бюджетом"
+
+#: src/features/support/staff/StaffTicketRoute.tsx:181
+msgid "Last error: {code} at {time}"
+msgstr "Остання помилка: {code} о {time}"
 
 #: src/routes/admin/AiCostsPanel.tsx:622
 #: src/routes/admin/AdminSettingsRoute.tsx:259
@@ -9094,7 +9114,7 @@ msgstr "Пам'ять"
 msgid "Memory removed"
 msgstr "Пам'ять видалено"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:226
+#: src/features/support/staff/StaffTicketRoute.tsx:268
 #: src/features/support/staff/StaffNewTicketModal.tsx:120
 msgid "Message"
 msgstr "Повідомлення"
@@ -9104,7 +9124,7 @@ msgid "Message is too long (maximum 32,000 characters). Please attach conversati
 msgstr "Повідомлення задовге (максимум 32 000 символів). Будь ласка, прикріпіть розмови або скоротіть повідомлення."
 
 #: src/features/support/SupportTicketRoute.tsx:85
-#: src/features/support/staff/StaffTicketRoute.tsx:161
+#: src/features/support/staff/StaffTicketRoute.tsx:203
 msgid "Messages"
 msgstr "Повідомлення"
 
@@ -9545,7 +9565,7 @@ msgstr "У нових проєктах dembrane більше не додаєть
 #~ msgstr "Нові запуски"
 
 #: src/features/support/SupportRoute.tsx:41
-#: src/features/support/NewTicketModal.tsx:40
+#: src/features/support/NewTicketModal.tsx:42
 #: src/features/support/staff/StaffNewTicketModal.tsx:34
 #: src/features/support/staff/InboxPanel.tsx:86
 msgid "New ticket"
@@ -10268,7 +10288,7 @@ msgstr "Не подовжується"
 msgid "Not scheduled"
 msgstr "Не заплановано"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:306
+#: src/features/support/staff/StaffTicketRoute.tsx:348
 #: src/components/project/PortalSettingsOverview.tsx:53
 #: src/components/billing/BillingManager.tsx:1397
 msgid "Not set"
@@ -10605,7 +10625,7 @@ msgstr "Open"
 msgid "Open {label}"
 msgstr "Відкрити {label}"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:120
+#: src/features/support/staff/StaffTicketRoute.tsx:121
 msgid "Open account"
 msgstr "Відкрити акаунт"
 
@@ -11447,11 +11467,11 @@ msgstr "Закріплені проєкти"
 msgid "Pinned templates"
 msgstr "Pinned templates"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:349
+#: src/features/support/staff/StaffTicketRoute.tsx:391
 msgid "Place"
 msgstr "Розмістити"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:337
+#: src/features/support/staff/StaffTicketRoute.tsx:379
 msgid "Place in workspace"
 msgstr "Розмістити в робочому просторі"
 
@@ -11802,6 +11822,10 @@ msgstr "Не вдалося оновити презентацію"
 #: src/features/processes/copy.ts:15
 msgid "Presentation updated"
 msgstr "Презентацію оновлено"
+
+#: src/features/support/staff/labels.ts:53
+msgid "Presentation: {name}"
+msgstr "Презентація: {name}"
 
 #: src/components/project/KeyTermsInput.tsx:90
 msgid "Press Enter to add. Separate several with commas."
@@ -12812,11 +12836,11 @@ msgid "Replies to participants"
 msgstr "Відповіді учасникам"
 
 #: src/features/support/SupportTicketRoute.tsx:124
-#: src/features/support/staff/StaffTicketRoute.tsx:258
+#: src/features/support/staff/StaffTicketRoute.tsx:300
 msgid "Reply"
 msgstr "Відповісти"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:251
+#: src/features/support/staff/StaffTicketRoute.tsx:293
 msgid "Reply and resolve"
 msgstr "Відповісти й вирішити"
 
@@ -13134,7 +13158,7 @@ msgstr "Reset to default"
 msgid "Resets on {resets}"
 msgstr "Оновлюється {resets}"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:295
+#: src/features/support/staff/StaffTicketRoute.tsx:337
 msgid "Resolve"
 msgstr "Вирішити"
 
@@ -14071,7 +14095,7 @@ msgstr "Самообслуговування"
 #: src/routes/project/chat/ProjectChatRoute.tsx:1001
 #: src/routes/project/chat/NewChatRoute.tsx:656
 #: src/features/support/SupportTicketRoute.tsx:156
-#: src/features/support/NewTicketModal.tsx:125
+#: src/features/support/NewTicketModal.tsx:129
 #: src/components/feedback/ResponseFeedbackControls.tsx:219
 #: src/components/chat/AgenticChatPanel.tsx:2324
 msgid "Send"
@@ -14736,7 +14760,7 @@ msgid "Something else."
 msgstr "Щось інше."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/present.ts:43
+#: src/lib/errors/present.ts:44
 msgid "error.fallback.fix_input"
 msgstr "У формі є помилка. Перевірте її та спробуйте ще раз."
 
@@ -14774,12 +14798,12 @@ msgid "Something went wrong on my side. Send your message again and I'll retry."
 msgstr "Щось пішло не так з мого боку. Надішліть повідомлення знову, і я спробую ще раз."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/present.ts:56
+#: src/lib/errors/present.ts:57
 msgid "error.fallback.retry"
 msgstr "Щось пішло не так з нашого боку. Спробуйте знову за мить."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/present.ts:38
+#: src/lib/errors/present.ts:39
 msgid "error.fallback.contact_support"
 msgstr "Сталася помилка, яку нам потрібно виправити. Зв'яжіться з підтримкою, і ми допоможемо."
 
@@ -14811,7 +14835,7 @@ msgid "Something went wrong. Please try again."
 msgstr "Something went wrong. Please try again."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/present.ts:64
+#: src/lib/errors/present.ts:65
 msgid "error.fallback.unknown"
 msgstr "Щось пішло не так. Спробуйте ще раз і зверніться до підтримки, якщо проблема не зникає."
 
@@ -15190,7 +15214,7 @@ msgstr "Strategic Planning"
 msgid "Strong password"
 msgstr "Надійний пароль"
 
-#: src/features/support/NewTicketModal.tsx:107
+#: src/features/support/NewTicketModal.tsx:111
 #: src/features/support/staff/StaffNewTicketModal.tsx:114
 msgid "Subject"
 msgstr "Тема"
@@ -15248,7 +15272,7 @@ msgstr "Запропонований запит на перевірку"
 msgid "Suggested:"
 msgstr "Suggested:"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:307
+#: src/features/support/staff/StaffTicketRoute.tsx:349
 msgid "Suggested: {suggested}"
 msgstr "Пропозиція: {suggested}"
 
@@ -15322,7 +15346,7 @@ msgstr "Замінено"
 
 #: src/features/support/SupportTicketRoute.tsx:53
 #: src/features/support/SupportRoute.tsx:34
-#: src/features/support/staff/StaffTicketRoute.tsx:80
+#: src/features/support/staff/StaffTicketRoute.tsx:82
 #: src/features/sidebar/views/HelpView.tsx:28
 #: src/features/sidebar/blocks/HelpBlock.tsx:48
 msgid "Support"
@@ -15330,7 +15354,7 @@ msgstr "Підтримка"
 
 #: src/features/support/SupportTicketRoute.tsx:39
 #: src/features/support/SupportRoute.tsx:26
-#: src/features/support/staff/StaffTicketRoute.tsx:66
+#: src/features/support/staff/StaffTicketRoute.tsx:68
 msgid "Support | dembrane"
 msgstr "Підтримка | dembrane"
 
@@ -15516,7 +15540,7 @@ msgstr "Завдання"
 msgid "Tell the workspace admins what you need access for. This note is optional."
 msgstr "Повідомте адміністраторам робочого простору, для чого вам потрібен доступ. Ця примітка необов'язкова."
 
-#: src/features/support/NewTicketModal.tsx:113
+#: src/features/support/NewTicketModal.tsx:117
 msgid "Tell us more"
 msgstr "Розкажіть докладніше"
 
@@ -16059,7 +16083,7 @@ msgstr "Звіт завершується запрошенням додати с
 msgid "The report may start up to 5 minutes after the chosen time."
 msgstr "The report may start up to 5 minutes after the chosen time."
 
-#: src/features/support/staff/StaffTicketRoute.tsx:331
+#: src/features/support/staff/StaffTicketRoute.tsx:373
 msgid "The requester is not in any workspace"
 msgstr "Запитувач не належить до жодного робочого простору"
 
@@ -16405,7 +16429,7 @@ msgid "This is an example of the JSON data sent to your webhook URL when a conve
 msgstr "This is an example of the JSON data sent to your webhook URL when a conversation is summarized."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/present.ts:52
+#: src/lib/errors/present.ts:53
 msgid "error.fallback.none"
 msgstr "Це недоступно."
 
@@ -16922,7 +16946,7 @@ msgid "Too many to list here. The assistant reads through them in batches."
 msgstr "Забагато, щоб показати всі тут. Асистент опрацьовує їх частинами."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/present.ts:73
+#: src/lib/errors/present.ts:74
 msgid "error.fallback.wait"
 msgstr "Забагато спроб за короткий час. Зачекайте хвилинку та спробуйте ще раз."
 
@@ -17356,7 +17380,7 @@ msgstr "Unable to load the generated outcome. Please try again."
 msgid "Unable to process this chunk"
 msgstr "Unable to process this chunk"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:287
+#: src/features/support/staff/StaffTicketRoute.tsx:329
 msgid "Unassign"
 msgstr "Скасувати призначення"
 
@@ -18197,7 +18221,7 @@ msgid "participant.alert.microphone.access.issue"
 msgstr "We cannot hear you. Please try changing your microphone or get a little closer to the device."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/present.ts:47
+#: src/lib/errors/present.ts:48
 msgid "error.fallback.network"
 msgstr "Не вдалося зв'язатися з dembrane. Перевірте інтернет-з'єднання та спробуйте ще раз."
 
@@ -18452,7 +18476,7 @@ msgstr "Що тут на кону"
 msgid "What is it about, who takes part and where? You can also paste the agenda or the invitation."
 msgstr "Про що вона, хто бере участь і де? Можна також вставити порядок денний або запрошення."
 
-#: src/features/support/NewTicketModal.tsx:87
+#: src/features/support/NewTicketModal.tsx:91
 msgid "What is it about?"
 msgstr "Про що йдеться?"
 
@@ -18626,7 +18650,7 @@ msgstr "Куди ви хочете перейти?"
 msgid "Where would you like to start?"
 msgstr "З чого ви хочете почати?"
 
-#: src/features/support/NewTicketModal.tsx:99
+#: src/features/support/NewTicketModal.tsx:103
 msgid "Where?"
 msgstr "Де саме?"
 
@@ -18879,7 +18903,7 @@ msgstr "Would you like to add this tag to your current filters?"
 msgid "Write a reply"
 msgstr "Написати відповідь"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:227
+#: src/features/support/staff/StaffTicketRoute.tsx:269
 msgid "Write a reply or an internal note"
 msgstr "Напишіть відповідь або внутрішню нотатку"
 
@@ -19035,7 +19059,7 @@ msgid "You cannot manage MCP access for this organisation."
 msgstr "Ви не можете керувати доступом до MCP для цієї організації."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/present.ts:33
+#: src/lib/errors/present.ts:34
 msgid "error.fallback.contact_admin"
 msgstr "У вас немає дозволу на цю дію. Зверніться до адміністратора за доступом."
 
@@ -19184,7 +19208,7 @@ msgstr "Ви зупинили цей запуск."
 msgid "You were trying to {action}."
 msgstr "Ви намагалися {action}."
 
-#: src/features/support/NewTicketModal.tsx:129
+#: src/features/support/NewTicketModal.tsx:133
 msgid "You, your admins and dembrane can see this ticket."
 msgstr "Ви, ваші адміністратори та dembrane бачать цей запит."
 
@@ -19380,7 +19404,7 @@ msgstr "Ваш браузер блокує мікрофон. Надайте до
 #~ msgstr "Ваш дзвінок заброньовано."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/present.ts:69
+#: src/lib/errors/present.ts:70
 msgid "error.fallback.upgrade"
 msgstr "Ця функція недоступна у вашому поточному тарифі. Оновіть тариф, щоб скористатися нею."
 
@@ -19582,7 +19606,7 @@ msgid "Your responses"
 msgstr "Your responses"
 
 #. js-lingui-explicit-id
-#: src/lib/errors/present.ts:60
+#: src/lib/errors/present.ts:61
 msgid "error.fallback.sign_in"
 msgstr "Ваш сеанс завершився. Увійдіть знову, щоб продовжити."
 

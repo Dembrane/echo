@@ -14,9 +14,11 @@ import { useState } from "react";
 import { useLocation } from "react-router";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
+import { useLanguage } from "@/hooks/useLanguage";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { canRaiseSupport } from "@/lib/roles";
 import { useRaiseTicket } from "./api";
+import { clientContext } from "./client";
 import {
 	categoryLabel,
 	TOPIC_ORDER,
@@ -49,6 +51,7 @@ function NewTicketForm({ onRaised }: { onRaised: () => void }) {
 	const { workspaceId, workspaces } = useWorkspace();
 	const { state } = useLocation();
 	const navigate = useI18nNavigate();
+	const { language } = useLanguage();
 	const raise = useRaiseTicket();
 	const places = workspaces.filter((w) => canRaiseSupport(w.role));
 	const [picked, setPicked] = useState<string | null>(null);
@@ -66,6 +69,7 @@ function NewTicketForm({ onRaised }: { onRaised: () => void }) {
 		raise.mutate(
 			{
 				body,
+				client: clientContext(language),
 				kind: TOPICS[topic].kind,
 				page_url: pageUrl(state),
 				subject,

@@ -51,6 +51,15 @@ export interface CustomerTicket {
 	messages: CustomerMessage[];
 }
 
+/** The browser a ticket was raised from; staff see it, the customer does not. */
+export interface ClientContext {
+	release?: string;
+	browser?: string;
+	locale?: string;
+	viewport?: string;
+	last_error?: { code: string; at: string };
+}
+
 export interface RaiseRequest {
 	workspace_id: string | null;
 	kind: "request" | "feedback";
@@ -58,6 +67,7 @@ export interface RaiseRequest {
 	body: string;
 	suggested_category: TicketCategory | null;
 	page_url: string | null;
+	client: ClientContext;
 }
 
 const TICKETS = "/v2/support/tickets";

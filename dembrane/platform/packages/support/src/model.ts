@@ -1,3 +1,5 @@
+import type { ClientContext } from "./contract";
+
 export const TICKET_KINDS = ["request", "feedback", "internal"] as const;
 export const TICKET_SCOPES = ["workspace", "account", "unplaced", "internal"] as const;
 export const TICKET_STATUSES = ["waiting_on_dembrane", "waiting_on_customer", "resolved"] as const;
@@ -66,7 +68,8 @@ export type TicketLabels = {
   requesterEmail: string | null;
   assigneeName: string | null;
 };
-export type StaffTicket = Ticket & TicketLabels & { pageUrl: string | null };
+export type StaffTicket = Ticket &
+  TicketLabels & { pageUrl: string | null; client: ClientContext | null };
 export type InboxRow = Omit<Ticket, "messages"> & TicketLabels;
 export type WorkspaceChoice = { id: string; name: string; orgName: string };
 

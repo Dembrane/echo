@@ -3,8 +3,10 @@ import { NotFoundError } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
 import { type Ctx, type Env, requireUser } from "@dembrane/http";
 import { body, parse } from "@dembrane/http/zod";
+import type { Logger } from "@dembrane/observability";
 import type { Limit, RateLimiter } from "@dembrane/ratelimit";
 import { Hono } from "hono";
+import { cameFrom } from "./came-from";
 import * as K from "./contract";
 import { myTicket, myTickets, raiseTicket, requesterReply, requesterResolve } from "./customer";
 import type {
@@ -26,7 +28,7 @@ import {
   staffResolve,
   staffTicket,
 } from "./staff";
-import { type Conn, displayNames, placeNames } from "./storage";
+import { type Conn, displayNames, placeNames, placesById } from "./storage";
 import { viewerFacts, workspacesOf } from "./viewer";
 
 export interface SupportDeps {
@@ -123,14 +125,28 @@ const inboxRow = (t: InboxRecord): K.InboxRow => ({
   resolved_at: t.resolvedAt,
 });
 
-async function staffView(db: Conn, me: string, t: StaffRecord): Promise<K.StaffTicket> {
-  const people = await displayNames(
-    db,
-    t.messages.map((m) => m.authorUserId),
-  );
+async function staffView(
+  db: Conn,
+  me: string,
+  t: StaffRecord,
+  log: Logger | undefined,
+): Promise<K.StaffTicket> {
+  const [people, trail] = await Promise.all([
+    displayNames(
+      db,
+      t.messages.map((m) => m.authorUserId),
+    ),
+    cameFrom(
+      t.pageUrl,
+      (refs) => placesById(db, refs),
+      (err) => log?.warn({ err, signal: "support.came_from_failed" }, "came from lookup failed"),
+    ),
+  ]);
   return {
     ...inboxRow(t),
     page_url: t.pageUrl,
+    came_from: trail,
+    client: t.client,
     messages: t.messages.map((m) => ({
       id: m.id,
       body: m.body,
@@ -172,6 +188,7 @@ export function supportRoutes(d: SupportDeps) {
       body: b.body,
       suggestedCategory: b.suggested_category,
       pageUrl: b.page_url,
+      client: b.client,
       now: now(),
     });
     return c.json(await customerView(d.db, await viewerFacts(d.db, who), t), 201);
@@ -234,22 +251,23 @@ export function supportRoutes(d: SupportDeps) {
       body: b.body,
       now: now(),
     });
-    return c.json(await staffView(d.db, who.directusUserId, t), 201);
+    return c.json(await staffView(d.db, who.directusUserId, t, c.get("logger")), 201);
   });
   app.get(`${S}/tickets/:id`, async (c) => {
     const who = await staff(c, "support.ticket.read", ticket(c));
-    return c.json(await staffView(d.db, who.directusUserId, await staffTicket(d.db, p(c, "id"))));
+    const t = await staffTicket(d.db, p(c, "id"));
+    return c.json(await staffView(d.db, who.directusUserId, t, c.get("logger")));
   });
   app.post(`${S}/tickets/:id/messages`, async (c) => {
     const who = await staff(c, "support.ticket.message", ticket(c));
     const b = await body(c, K.StaffMessageRequest);
     const t = await staffMessage(d.db, who, p(c, "id"), { ...b, now: now() });
-    return c.json(await staffView(d.db, who.directusUserId, t));
+    return c.json(await staffView(d.db, who.directusUserId, t, c.get("logger")));
   });
   app.post(`${S}/tickets/:id/resolve`, async (c) => {
     const who = await staff(c, "support.ticket.resolve", ticket(c));
     const t = await staffResolve(d.db, p(c, "id"), now());
-    return c.json(await staffView(d.db, who.directusUserId, t));
+    return c.json(await staffView(d.db, who.directusUserId, t, c.get("logger")));
   });
   app.patch(`${S}/tickets/:id`, async (c) => {
     const who = await staff(c, "support.ticket.update", ticket(c));
@@ -258,13 +276,13 @@ export function supportRoutes(d: SupportDeps) {
       "assignee" in b
         ? await assign(d.db, p(c, "id"), b.assignee === "me" ? who.directusUserId : null)
         : await setCategory(d.db, p(c, "id"), b.category);
-    return c.json(await staffView(d.db, who.directusUserId, t));
+    return c.json(await staffView(d.db, who.directusUserId, t, c.get("logger")));
   });
   app.post(`${S}/tickets/:id/place`, async (c) => {
     const who = await staff(c, "support.ticket.place", ticket(c));
     const b = await body(c, K.PlaceRequest);
     const t = await placeTicket(d.db, p(c, "id"), b.workspace_id);
-    return c.json(await staffView(d.db, who.directusUserId, t));
+    return c.json(await staffView(d.db, who.directusUserId, t, c.get("logger")));
   });
 
   return app;

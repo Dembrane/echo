@@ -120,7 +120,9 @@ export const staffMessage = (
 export const staffTicket = (over: Partial<StaffTicket> = {}): StaffTicket => ({
 	assignee_name: null,
 	assignee_user_id: null,
+	came_from: [],
 	category: null,
+	client: null,
 	created_at: "2026-11-24T10:00:00.000Z",
 	first_response_at: null,
 	id: "0199a1bd-0000-7000-8000-0000000000a1",

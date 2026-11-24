@@ -18,13 +18,14 @@ import {
 } from "@mantine/core";
 import { useDocumentTitle } from "@mantine/hooks";
 import { ArrowLeftIcon } from "@phosphor-icons/react";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { useLocation, useParams } from "react-router";
 import { roles } from "@/colors";
 import { useFormatDate } from "@/components/announcement/utils/dateUtils";
 import { I18nLink } from "@/components/common/i18nLink";
 import { StaffOnlyNotice } from "@/components/common/StaffOnlyNotice";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
+import { useLanguage } from "@/hooks/useLanguage";
 import { useV2Me } from "@/hooks/useV2Me";
 import {
 	CATEGORY_ORDER,
@@ -44,6 +45,7 @@ import {
 } from "./api";
 import {
 	appPath,
+	crumbLabel,
 	placeLabel,
 	staffAuthorLabel,
 	staffStatusLabel,
@@ -89,7 +91,6 @@ function TicketPage() {
 }
 
 function Ticket({ ticket }: { ticket: StaffTicket }) {
-	const cameFrom = appPath(ticket.page_url);
 	return (
 		<Stack gap="lg">
 			<Stack gap="xs">
@@ -121,22 +122,8 @@ function Ticket({ ticket }: { ticket: StaffTicket }) {
 						</Anchor>
 					)}
 				</Group>
-				{cameFrom && (
-					<Text size="sm" c="dimmed">
-						<Trans>
-							Came from:{" "}
-							<Anchor
-								component={I18nLink}
-								to={cameFrom}
-								target="_blank"
-								rel="noreferrer"
-								size="sm"
-							>
-								{cameFrom}
-							</Anchor>
-						</Trans>
-					</Text>
-				)}
+				<CameFrom ticket={ticket} />
+				<ClientLine client={ticket.client} />
 			</Stack>
 			<Grid gutter="xl">
 				<Grid.Col span={{ base: 12, md: 8 }}>
@@ -150,6 +137,61 @@ function Ticket({ ticket }: { ticket: StaffTicket }) {
 				</Grid.Col>
 			</Grid>
 		</Stack>
+	);
+}
+
+function CameFrom({ ticket }: { ticket: StaffTicket }) {
+	const named = ticket.came_from.flatMap((c) => {
+		const to = appPath(c.path);
+		return to ? [{ label: crumbLabel(c), to }] : [];
+	});
+	const page = appPath(ticket.page_url);
+	const links = named.length ? named : page ? [{ label: page, to: page }] : [];
+	if (!links.length) return null;
+	return (
+		<Text size="sm" c="dimmed">
+			<Trans>Came from:</Trans>{" "}
+			{links.map((l, i) => (
+				<Fragment key={`${i}-${l.to}`}>
+					{i > 0 && " › "}
+					<Anchor
+						component={I18nLink}
+						to={l.to}
+						target="_blank"
+						rel="noreferrer"
+						size="sm"
+					>
+						{l.label}
+					</Anchor>
+				</Fragment>
+			))}
+		</Text>
+	);
+}
+
+function ClientLine({ client }: { client: StaffTicket["client"] }) {
+	const { language } = useLanguage();
+	const err = client?.last_error;
+	let lastError: string | undefined;
+	if (err) {
+		const code = err.code;
+		const time = new Date(err.at).toLocaleTimeString(language, {
+			timeStyle: "short",
+		});
+		lastError = t`Last error: ${code} at ${time}`;
+	}
+	const parts = [
+		client?.browser,
+		client?.release,
+		client?.locale,
+		client?.viewport,
+		lastError,
+	].filter(Boolean);
+	if (!parts.length) return null;
+	return (
+		<Text size="sm" c="dimmed">
+			{parts.join(" · ")}
+		</Text>
 	);
 }
 

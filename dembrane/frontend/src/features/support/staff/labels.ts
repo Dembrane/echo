@@ -1,6 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { stripLanguagePrefix } from "@/lib/language";
-import type { InboxRow, Queue, StaffMessage } from "./api";
+import type { Crumb, InboxRow, Queue, StaffMessage } from "./api";
 
 export const QUEUES: { value: Queue; label: () => string }[] = [
 	{ label: () => t`Unassigned`, value: "unassigned" },
@@ -38,5 +38,20 @@ export function appPath(pageUrl: string | null): string | null {
 		return stripLanguagePrefix(url.pathname).replace(/^\/*/, "/");
 	} catch {
 		return null;
+	}
+}
+
+export function crumbLabel({ kind, name }: Crumb): string {
+	switch (kind) {
+		case "conversation":
+			return t`Conversation: ${name}`;
+		case "chat":
+			return t`Chat: ${name}`;
+		case "canvas":
+			return t`Canvas: ${name}`;
+		case "presentation":
+			return t`Presentation: ${name}`;
+		default:
+			return name;
 	}
 }

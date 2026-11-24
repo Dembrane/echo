@@ -1,5 +1,6 @@
 import { safeHttpUrl } from "@dembrane/core";
 import { z } from "zod";
+import { PLACE_KINDS } from "./came-from";
 import {
   INBOX_QUEUES,
   MESSAGE_VISIBILITIES,
@@ -19,6 +20,17 @@ const IsoTime = z.iso.datetime({ offset: true });
 const MAX_PAGE_URL = 2048;
 export const Id = z.guid();
 const Category = z.enum(TICKET_CATEGORIES);
+const clientText = z.string().trim().min(1).max(120);
+const kept = <T extends z.ZodType>(s: T) => s.optional().catch(undefined);
+
+/** The browser a ticket was raised from; a bad value is dropped, unknown keys stripped. */
+export const ClientContext = z.object({
+  release: kept(clientText),
+  browser: kept(clientText),
+  locale: kept(clientText),
+  viewport: kept(clientText),
+  last_error: kept(z.object({ code: clientText, at: IsoTime })),
+});
 
 export const RaiseRequest = z.object({
   workspace_id: nullish(Id),
@@ -31,6 +43,9 @@ export const RaiseRequest = z.object({
     .string()
     .nullish()
     .transform((v) => (v && v.length <= MAX_PAGE_URL ? safeHttpUrl(v) : null)),
+  client: ClientContext.nullish()
+    .catch(null)
+    .transform((v) => v ?? null),
 });
 export const ReplyRequest = z.object({ body: text(8000) });
 
@@ -124,6 +139,9 @@ export const StaffMessage = CustomerMessage.extend({ visibility: z.enum(MESSAGE_
 export const StaffTicket = InboxRow.extend({
   /** The page the customer opened Support from. */
   page_url: z.string().nullable(),
+  /** That page as named places, empty when unknown. */
+  came_from: z.array(z.object({ kind: z.enum(PLACE_KINDS), name: z.string(), path: z.string() })),
+  client: ClientContext.nullable(),
   messages: z.array(StaffMessage),
 });
 
@@ -131,6 +149,7 @@ export const WorkspaceChoice = z.object({ id: Id, name: z.string(), org_name: z.
 export const PersonWorkspaces = z.object({ workspaces: z.array(WorkspaceChoice) });
 export const Person = z.object({ user_id: Id, workspaces: z.array(WorkspaceChoice) });
 
+export type ClientContext = z.infer<typeof ClientContext>;
 export type CustomerTicket = z.infer<typeof CustomerTicket>;
 export type InboxRow = z.infer<typeof InboxRow>;
 export type StaffTicket = z.infer<typeof StaffTicket>;

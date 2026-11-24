@@ -137,6 +137,23 @@ run("support routes", () => {
     K.CustomerTicket.parse((await raise(who, workspaceId, over)).data);
   const thread = async (who: Signed, id: string) =>
     K.CustomerTicket.parse((await call(who, "GET", `${T}/${id}`)).data);
+  // Raw, not parsed: a schema would strip a leaked key.
+  const customerJson = async (who: Signed, raisedAs: { data: Record<string, unknown> }) => {
+    const id = raisedAs.data.id;
+    const list = (await call(who, "GET", T)).data.tickets as Record<string, unknown>[];
+    const one = (await call(who, "GET", `${T}/${id}`)).data;
+    return [raisedAs.data, list.find((row) => row.id === id), one];
+  };
+  const expectHidden = async (
+    who: Signed,
+    raisedAs: { data: Record<string, unknown> },
+    key: string,
+  ) => {
+    for (const seen of await customerJson(who, raisedAs)) {
+      expect(seen).toHaveProperty("id", raisedAs.data.id);
+      expect(seen).not.toHaveProperty(key);
+    }
+  };
 
   test("every route needs a signed-in caller", async () => {
     for (const [method, path] of [
@@ -359,6 +376,76 @@ run("support routes", () => {
       expect(
         K.StaffTicket.parse((await call(staff, "GET", `${S}/tickets/${id}`)).data).page_url,
       ).toBeNull();
+  });
+
+  test("staff read where a ticket came from as named places; gone ones are left out", async () => {
+    const { orgId, ws, requester } = await team();
+    const [project, conversation, chat, unnamed] = [newId(), newId(), newId(), newId()];
+    await sql`insert into project (id, name, workspace_id, is_conversation_allowed)
+      values (${project}, 'Council survey', ${ws}, true)`;
+    await sql`insert into conversation (id, project_id, participant_name)
+      values (${conversation}, ${project}, 'Group 3')`;
+    await sql`insert into project_chat (id, project_id, name) values (${chat}, ${project}, 'Themes')`;
+    await sql`insert into project_chat (id, project_id) values (${unnamed}, ${project})`;
+    const base = `/w/${ws}/projects/${project}`;
+    const trailOf = async (path: string) => {
+      const r = await raise(requester, ws, { page_url: `https://dashboard.example/nl-NL${path}` });
+      await expectHidden(requester, r, "came_from");
+      return K.StaffTicket.parse((await call(staff, "GET", `${S}/tickets/${r.data.id}`)).data)
+        .came_from;
+    };
+    const head: K.StaffTicket["came_from"] = [
+      { kind: "org", name: "Acme", path: `/o/${orgId}/overview` },
+      { kind: "workspace", name: "Research", path: `/w/${ws}/home` },
+      { kind: "project", name: "Council survey", path: `${base}/home` },
+    ];
+    expect(await trailOf(`${base}/conversations/${conversation}`)).toEqual([
+      ...head,
+      { kind: "conversation", name: "Group 3", path: `${base}/conversations/${conversation}` },
+    ]);
+    expect((await trailOf(`${base}/chats/${chat}`)).at(-1)?.name).toBe("Themes");
+    expect((await trailOf(`${base}/chats/${unnamed}`)).at(-1)?.name).toBe("Untitled");
+    const theirs = await team();
+    const [theirProject, theirConversation] = [newId(), newId()];
+    await sql`insert into project (id, name, workspace_id, is_conversation_allowed)
+      values (${theirProject}, 'Their project', ${theirs.ws}, true)`;
+    await sql`insert into conversation (id, project_id, participant_name)
+      values (${theirConversation}, ${theirProject}, 'Their participant')`;
+    const crafted = `/w/${ws}/projects/${theirProject}/conversations/${theirConversation}`;
+    expect(await trailOf(crafted)).toEqual(head.slice(0, 2));
+    expect(await trailOf(`${base}/conversations/${theirConversation}`)).toEqual(head);
+    await sql`update conversation set deleted_at = now() where id = ${conversation}`;
+    expect(await trailOf(`${base}/conversations/${conversation}`)).toEqual(head);
+    expect(await trailOf("/projects")).toEqual([]);
+  });
+
+  test("the browser details a ticket was raised with are bounded and shown to staff only", async () => {
+    const { ws, requester } = await team();
+    const clientOf = async (client: unknown) => {
+      const r = await raise(requester, ws, { client });
+      expect(r.status).toBe(201);
+      await expectHidden(requester, r, "client");
+      return K.StaffTicket.parse((await call(staff, "GET", `${S}/tickets/${r.data.id}`)).data)
+        .client;
+    };
+    const full = {
+      release: "570f8e96e3a1",
+      browser: "Chrome 131 on Windows",
+      locale: "nl-NL",
+      viewport: "1366x900",
+      last_error: { code: "support.ticket_not_found", at: "2026-11-24T10:00:00.000Z" },
+    };
+    expect(await clientOf({ ...full, user_agent: "Mozilla/5.0 (secret)" })).toEqual(full);
+    expect(
+      await clientOf({
+        release: "a".repeat(121),
+        browser: 131,
+        locale: "en-US",
+        last_error: { code: "x", at: "yesterday" },
+      }),
+    ).toEqual({ locale: "en-US" });
+    expect(await clientOf("Chrome")).toBeNull();
+    expect(await clientOf(undefined)).toBeNull();
   });
 
   test("a page_url that is not an http(s) link is dropped, never refused", async () => {

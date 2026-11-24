@@ -1602,7 +1602,7 @@ msgstr "Add goal text before applying."
 msgid "Add images"
 msgstr "Add images"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:242
+#: src/features/support/staff/StaffTicketRoute.tsx:284
 msgid "Add internal note"
 msgstr "Add internal note"
 
@@ -2628,11 +2628,11 @@ msgstr "Ask your admin"
 msgid "Assign"
 msgstr "Assign"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:287
+#: src/features/support/staff/StaffTicketRoute.tsx:329
 msgid "Assign to me"
 msgstr "Assign to me"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:301
+#: src/features/support/staff/StaffTicketRoute.tsx:343
 msgid "Assigned to {holder}"
 msgstr "Assigned to {holder}"
 
@@ -3134,9 +3134,13 @@ msgstr "Calls no account could be matched to"
 #~ msgid "Calls with no account or internal payer"
 #~ msgstr "Calls with no account or internal payer"
 
+#: src/features/support/staff/StaffTicketRoute.tsx:153
+msgid "Came from:"
+msgstr "Came from:"
+
 #: src/features/support/staff/StaffTicketRoute.tsx:126
-msgid "Came from: <0>{cameFrom}</0>"
-msgstr "Came from: <0>{cameFrom}</0>"
+#~ msgid "Came from: <0>{cameFrom}</0>"
+#~ msgstr "Came from: <0>{cameFrom}</0>"
 
 #~ msgid "Can you tell us more?"
 #~ msgstr "Can you tell us more?"
@@ -3304,6 +3308,10 @@ msgstr "Canvas settings"
 #~ msgid "Canvas ticks"
 #~ msgstr "Canvas ticks"
 
+#: src/features/support/staff/labels.ts:51
+msgid "Canvas: {name}"
+msgstr "Canvas: {name}"
+
 #: src/components/chat/InsightNoteCard.tsx:15
 msgid "capability gap"
 msgstr "capability gap"
@@ -3320,7 +3328,7 @@ msgstr "Card"
 msgid "Catch up {0}"
 msgstr "Catch up {0}"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:305
+#: src/features/support/staff/StaffTicketRoute.tsx:347
 #: src/features/support/staff/InboxPanel.tsx:143
 msgid "Category"
 msgstr "Category"
@@ -3519,6 +3527,10 @@ msgstr "Chat warns before sending a message over the character limit."
 #: src/components/release/PilotHistory.tsx:32
 msgid "Chat with individual conversations."
 msgstr "Chat with individual conversations."
+
+#: src/features/support/staff/labels.ts:49
+msgid "Chat: {name}"
+msgstr "Chat: {name}"
 
 #: src/routes/project/chat/NewChatRoute.tsx:159
 msgid "Chats"
@@ -4277,6 +4289,10 @@ msgstr "Conversation tags are easier to read."
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:64
 msgid "Conversation transcribed"
 msgstr "Conversation transcribed"
+
+#: src/features/support/staff/labels.ts:47
+msgid "Conversation: {name}"
+msgstr "Conversation: {name}"
 
 #: src/routes/organisation/OrganisationRoute.tsx:1662
 #: src/components/report/CreateReportForm.tsx:210
@@ -7693,7 +7709,7 @@ msgstr "Instructions for generating the verification outcome"
 msgid "Internal"
 msgstr "Internal"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:178
+#: src/features/support/staff/StaffTicketRoute.tsx:220
 msgid "Internal note"
 msgstr "Internal note"
 
@@ -8215,6 +8231,10 @@ msgstr "Last audio"
 #: src/routes/admin/AiBudgetEditor.tsx:151
 msgid "Last day on this budget"
 msgstr "Last day on this budget"
+
+#: src/features/support/staff/StaffTicketRoute.tsx:181
+msgid "Last error: {code} at {time}"
+msgstr "Last error: {code} at {time}"
 
 #: src/routes/admin/AiCostsPanel.tsx:622
 #: src/routes/admin/AdminSettingsRoute.tsx:259
@@ -9094,7 +9114,7 @@ msgstr "Memory"
 msgid "Memory removed"
 msgstr "Memory removed"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:226
+#: src/features/support/staff/StaffTicketRoute.tsx:268
 #: src/features/support/staff/StaffNewTicketModal.tsx:120
 msgid "Message"
 msgstr "Message"
@@ -9104,7 +9124,7 @@ msgid "Message is too long (maximum 32,000 characters). Please attach conversati
 msgstr "Message is too long (maximum 32,000 characters). Please attach conversations or shorten your message."
 
 #: src/features/support/SupportTicketRoute.tsx:85
-#: src/features/support/staff/StaffTicketRoute.tsx:161
+#: src/features/support/staff/StaffTicketRoute.tsx:203
 msgid "Messages"
 msgstr "Messages"
 
@@ -9545,7 +9565,7 @@ msgstr "New projects no longer add dembrane as a default transcription term."
 #~ msgstr "New runs"
 
 #: src/features/support/SupportRoute.tsx:41
-#: src/features/support/NewTicketModal.tsx:40
+#: src/features/support/NewTicketModal.tsx:42
 #: src/features/support/staff/StaffNewTicketModal.tsx:34
 #: src/features/support/staff/InboxPanel.tsx:86
 msgid "New ticket"
@@ -10268,7 +10288,7 @@ msgstr "Not renewing"
 msgid "Not scheduled"
 msgstr "Not scheduled"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:306
+#: src/features/support/staff/StaffTicketRoute.tsx:348
 #: src/components/project/PortalSettingsOverview.tsx:53
 #: src/components/billing/BillingManager.tsx:1397
 msgid "Not set"
@@ -10605,7 +10625,7 @@ msgstr "Open"
 msgid "Open {label}"
 msgstr "Open {label}"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:120
+#: src/features/support/staff/StaffTicketRoute.tsx:121
 msgid "Open account"
 msgstr "Open account"
 
@@ -11447,11 +11467,11 @@ msgstr "Pinned projects"
 msgid "Pinned templates"
 msgstr "Pinned templates"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:349
+#: src/features/support/staff/StaffTicketRoute.tsx:391
 msgid "Place"
 msgstr "Place"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:337
+#: src/features/support/staff/StaffTicketRoute.tsx:379
 msgid "Place in workspace"
 msgstr "Place in workspace"
 
@@ -11802,6 +11822,10 @@ msgstr "Presentation update failed"
 #: src/features/processes/copy.ts:15
 msgid "Presentation updated"
 msgstr "Presentation updated"
+
+#: src/features/support/staff/labels.ts:53
+msgid "Presentation: {name}"
+msgstr "Presentation: {name}"
 
 #: src/components/project/KeyTermsInput.tsx:90
 msgid "Press Enter to add. Separate several with commas."
@@ -12812,11 +12836,11 @@ msgid "Replies to participants"
 msgstr "Replies to participants"
 
 #: src/features/support/SupportTicketRoute.tsx:124
-#: src/features/support/staff/StaffTicketRoute.tsx:258
+#: src/features/support/staff/StaffTicketRoute.tsx:300
 msgid "Reply"
 msgstr "Reply"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:251
+#: src/features/support/staff/StaffTicketRoute.tsx:293
 msgid "Reply and resolve"
 msgstr "Reply and resolve"
 
@@ -13134,7 +13158,7 @@ msgstr "Reset to default"
 msgid "Resets on {resets}"
 msgstr "Resets on {resets}"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:295
+#: src/features/support/staff/StaffTicketRoute.tsx:337
 msgid "Resolve"
 msgstr "Resolve"
 
@@ -14071,7 +14095,7 @@ msgstr "Self-serve"
 #: src/routes/project/chat/ProjectChatRoute.tsx:1001
 #: src/routes/project/chat/NewChatRoute.tsx:656
 #: src/features/support/SupportTicketRoute.tsx:156
-#: src/features/support/NewTicketModal.tsx:125
+#: src/features/support/NewTicketModal.tsx:129
 #: src/components/feedback/ResponseFeedbackControls.tsx:219
 #: src/components/chat/AgenticChatPanel.tsx:2324
 msgid "Send"
@@ -14736,7 +14760,7 @@ msgid "Something else."
 msgstr "Something else."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/present.ts:43
+#: src/lib/errors/present.ts:44
 msgid "error.fallback.fix_input"
 msgstr "Something in the form needs a fix. Check it and try again."
 
@@ -14774,12 +14798,12 @@ msgid "Something went wrong on my side. Send your message again and I'll retry."
 msgstr "Something went wrong on my side. Send your message again and I'll retry."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/present.ts:56
+#: src/lib/errors/present.ts:57
 msgid "error.fallback.retry"
 msgstr "Something went wrong on our side. Try again in a moment."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/present.ts:38
+#: src/lib/errors/present.ts:39
 msgid "error.fallback.contact_support"
 msgstr "Something went wrong that we need to fix. Contact support and we will help."
 
@@ -14811,7 +14835,7 @@ msgid "Something went wrong. Please try again."
 msgstr "Something went wrong. Please try again."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/present.ts:64
+#: src/lib/errors/present.ts:65
 msgid "error.fallback.unknown"
 msgstr "Something went wrong. Try again, and contact support if it keeps happening."
 
@@ -15190,7 +15214,7 @@ msgstr "Strategic Planning"
 msgid "Strong password"
 msgstr "Strong password"
 
-#: src/features/support/NewTicketModal.tsx:107
+#: src/features/support/NewTicketModal.tsx:111
 #: src/features/support/staff/StaffNewTicketModal.tsx:114
 msgid "Subject"
 msgstr "Subject"
@@ -15248,7 +15272,7 @@ msgstr "Suggested verification prompt"
 msgid "Suggested:"
 msgstr "Suggested:"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:307
+#: src/features/support/staff/StaffTicketRoute.tsx:349
 msgid "Suggested: {suggested}"
 msgstr "Suggested: {suggested}"
 
@@ -15322,7 +15346,7 @@ msgstr "Superseded"
 
 #: src/features/support/SupportTicketRoute.tsx:53
 #: src/features/support/SupportRoute.tsx:34
-#: src/features/support/staff/StaffTicketRoute.tsx:80
+#: src/features/support/staff/StaffTicketRoute.tsx:82
 #: src/features/sidebar/views/HelpView.tsx:28
 #: src/features/sidebar/blocks/HelpBlock.tsx:48
 msgid "Support"
@@ -15330,7 +15354,7 @@ msgstr "Support"
 
 #: src/features/support/SupportTicketRoute.tsx:39
 #: src/features/support/SupportRoute.tsx:26
-#: src/features/support/staff/StaffTicketRoute.tsx:66
+#: src/features/support/staff/StaffTicketRoute.tsx:68
 msgid "Support | dembrane"
 msgstr "Support | dembrane"
 
@@ -15516,7 +15540,7 @@ msgstr "Tasks"
 msgid "Tell the workspace admins what you need access for. This note is optional."
 msgstr "Tell the workspace admins what you need access for. This note is optional."
 
-#: src/features/support/NewTicketModal.tsx:113
+#: src/features/support/NewTicketModal.tsx:117
 msgid "Tell us more"
 msgstr "Tell us more"
 
@@ -16058,7 +16082,7 @@ msgstr "The report ends with an invitation to add your voice."
 msgid "The report may start up to 5 minutes after the chosen time."
 msgstr "The report may start up to 5 minutes after the chosen time."
 
-#: src/features/support/staff/StaffTicketRoute.tsx:331
+#: src/features/support/staff/StaffTicketRoute.tsx:373
 msgid "The requester is not in any workspace"
 msgstr "The requester is not in any workspace"
 
@@ -16404,7 +16428,7 @@ msgid "This is an example of the JSON data sent to your webhook URL when a conve
 msgstr "This is an example of the JSON data sent to your webhook URL when a conversation is summarized."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/present.ts:52
+#: src/lib/errors/present.ts:53
 msgid "error.fallback.none"
 msgstr "This is not available."
 
@@ -16921,7 +16945,7 @@ msgid "Too many to list here. The assistant reads through them in batches."
 msgstr "Too many to list here. The assistant reads through them in batches."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/present.ts:73
+#: src/lib/errors/present.ts:74
 msgid "error.fallback.wait"
 msgstr "Too many tries in a short time. Wait a moment and try again."
 
@@ -17355,7 +17379,7 @@ msgstr "Unable to load the generated outcome. Please try again."
 msgid "Unable to process this chunk"
 msgstr "Unable to process this chunk"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:287
+#: src/features/support/staff/StaffTicketRoute.tsx:329
 msgid "Unassign"
 msgstr "Unassign"
 
@@ -18196,7 +18220,7 @@ msgid "participant.alert.microphone.access.issue"
 msgstr "We cannot hear you. Please try changing your microphone or get a little closer to the device."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/present.ts:47
+#: src/lib/errors/present.ts:48
 msgid "error.fallback.network"
 msgstr "We could not reach dembrane. Check your internet connection and try again."
 
@@ -18450,7 +18474,7 @@ msgstr "What is at stake here"
 msgid "What is it about, who takes part and where? You can also paste the agenda or the invitation."
 msgstr "What is it about, who takes part and where? You can also paste the agenda or the invitation."
 
-#: src/features/support/NewTicketModal.tsx:87
+#: src/features/support/NewTicketModal.tsx:91
 msgid "What is it about?"
 msgstr "What is it about?"
 
@@ -18624,7 +18648,7 @@ msgstr "Where would you like to go?"
 msgid "Where would you like to start?"
 msgstr "Where would you like to start?"
 
-#: src/features/support/NewTicketModal.tsx:99
+#: src/features/support/NewTicketModal.tsx:103
 msgid "Where?"
 msgstr "Where?"
 
@@ -18877,7 +18901,7 @@ msgstr "Would you like to add this tag to your current filters?"
 msgid "Write a reply"
 msgstr "Write a reply"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:227
+#: src/features/support/staff/StaffTicketRoute.tsx:269
 msgid "Write a reply or an internal note"
 msgstr "Write a reply or an internal note"
 
@@ -19033,7 +19057,7 @@ msgid "You cannot manage MCP access for this organisation."
 msgstr "You cannot manage MCP access for this organisation."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/present.ts:33
+#: src/lib/errors/present.ts:34
 msgid "error.fallback.contact_admin"
 msgstr "You do not have permission to do this. Ask your admin for access."
 
@@ -19182,7 +19206,7 @@ msgstr "You stopped this run."
 msgid "You were trying to {action}."
 msgstr "You were trying to {action}."
 
-#: src/features/support/NewTicketModal.tsx:129
+#: src/features/support/NewTicketModal.tsx:133
 msgid "You, your admins and dembrane can see this ticket."
 msgstr "You, your admins and dembrane can see this ticket."
 
@@ -19378,7 +19402,7 @@ msgstr "Your browser is blocking the microphone. Allow access, then try again."
 #~ msgstr "Your call is booked."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/present.ts:69
+#: src/lib/errors/present.ts:70
 msgid "error.fallback.upgrade"
 msgstr "Your current plan does not include this. Upgrade to use it."
 
@@ -19580,7 +19604,7 @@ msgid "Your responses"
 msgstr "Your responses"
 
 #. js-lingui-explicit-id
-#: src/lib/errors/present.ts:60
+#: src/lib/errors/present.ts:61
 msgid "error.fallback.sign_in"
 msgstr "Your session has ended. Log in again to continue."
 

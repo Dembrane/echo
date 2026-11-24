@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiJson } from "@/lib/apiJson";
 import type {
+	ClientContext,
 	CustomerMessage,
 	CustomerTicket,
 	TicketCategory,
@@ -44,8 +45,27 @@ export interface StaffMessage extends CustomerMessage {
 	visibility: "public" | "internal_note";
 }
 
+export type PlaceKind =
+	| "org"
+	| "workspace"
+	| "project"
+	| "conversation"
+	| "chat"
+	| "report"
+	| "canvas"
+	| "presentation"
+	| "page";
+
+export interface Crumb {
+	kind: PlaceKind;
+	name: string;
+	path: string;
+}
+
 export interface StaffTicket extends InboxRow {
 	page_url: string | null;
+	came_from: Crumb[];
+	client: ClientContext | null;
 	messages: StaffMessage[];
 }
 

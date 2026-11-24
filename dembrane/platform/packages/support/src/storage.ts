@@ -13,6 +13,8 @@ import {
   type SQL,
   sql,
 } from "drizzle-orm";
+import type { Place, PlaceRef, Places } from "./came-from";
+import { ClientContext } from "./contract";
 import {
   type Clock,
   type InboxRow,
@@ -36,6 +38,10 @@ const {
   org,
   workspace,
   directus_users,
+  project,
+  conversation,
+  project_chat: chat,
+  project_report: report,
 } = schema;
 
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
@@ -223,8 +229,17 @@ export async function staffTicketById(c: Conn, id: string): Promise<StaffTicket 
   if (!hit) return null;
   const { row, ...labels } = hit;
   const [t] = await withMessages(c, [row]);
-  const pageUrl = (row.context as { page_url?: unknown }).page_url;
-  return t ? { ...t, ...labels, pageUrl: typeof pageUrl === "string" ? pageUrl : null } : null;
+  const { page_url: pageUrl, client } = row.context as { page_url?: unknown; client?: unknown };
+  return t
+    ? {
+        ...t,
+        ...labels,
+        pageUrl: typeof pageUrl === "string" ? pageUrl : null,
+        client: ClientContext.nullable()
+          .catch(null)
+          .parse(client ?? null),
+      }
+    : null;
 }
 
 export type InboxSearch =
@@ -334,5 +349,80 @@ export async function placeNames(
   return {
     orgs: new Map(orgs.map((o) => [o.id, o.name])),
     workspaces: new Map(workspaces.map((w) => [w.id, w.name])),
+  };
+}
+
+const titled = (...names: (string | null)[]) => names.find((n) => n?.trim())?.trim() ?? "Untitled";
+
+export async function placesById(c: Conn, refs: readonly PlaceRef[]): Promise<Places> {
+  const want = (...kinds: PlaceRef["kind"][]) =>
+    ids(refs.filter((r) => kinds.includes(r.kind)).map((r) => r.id));
+  const when = <T>(xs: string[], q: (xs: string[]) => Promise<T[]>) =>
+    xs.length ? q(xs) : Promise.resolve([]);
+  const [orgs, workspaces, projects, conversations, chats, reports] = await Promise.all([
+    when(want("org"), (xs) =>
+      c
+        .select({ id: org.id, name: org.name })
+        .from(org)
+        .where(and(inArray(org.id, xs), isNull(org.deleted_at))),
+    ),
+    when(want("workspace"), (xs) =>
+      c
+        .select({ id: workspace.id, name: workspace.name, orgId: org.id, orgName: org.name })
+        .from(workspace)
+        .leftJoin(org, and(eq(org.id, workspace.org_id), isNull(org.deleted_at)))
+        .where(and(inArray(workspace.id, xs), isNull(workspace.deleted_at))),
+    ),
+    when(want("project"), (xs) =>
+      c
+        .select({ id: project.id, name: project.name, parentId: project.workspace_id })
+        .from(project)
+        .where(and(inArray(project.id, xs), isNull(project.deleted_at))),
+    ),
+    when(want("conversation"), (xs) =>
+      c
+        .select({
+          id: conversation.id,
+          title: conversation.title,
+          who: conversation.participant_name,
+          parentId: conversation.project_id,
+        })
+        .from(conversation)
+        .where(and(inArray(conversation.id, xs), isNull(conversation.deleted_at))),
+    ),
+    when(want("chat"), (xs) =>
+      c
+        .select({ id: chat.id, name: chat.name, parentId: chat.project_id })
+        .from(chat)
+        .where(and(inArray(chat.id, xs), isNull(chat.deleted_at))),
+    ),
+    when(want("canvas", "presentation"), (xs) =>
+      c
+        .select({ id: report.id, name: report.user_instructions, parentId: report.project_id })
+        .from(report)
+        .where(and(inArray(report.id, xs.map(BigInt)), isNull(report.deleted_at))),
+    ),
+  ]);
+  const byId = <R extends { id: string | bigint }>(rows: R[], place: (r: R) => Place) =>
+    new Map(rows.map((r) => [String(r.id), place(r)]));
+  const named = (r: { name: string | null; parentId: string | null }) => ({
+    name: titled(r.name),
+    parentId: r.parentId,
+  });
+  const reportPlaces = byId(reports, named);
+  return {
+    org: byId(orgs, (o) => ({ name: o.name })),
+    workspace: byId(workspaces, (w) => ({
+      name: w.name,
+      org: w.orgId && w.orgName ? { id: w.orgId, name: w.orgName } : null,
+    })),
+    project: byId(projects, named),
+    conversation: byId(conversations, (v) => ({
+      name: titled(v.title, v.who),
+      parentId: v.parentId,
+    })),
+    chat: byId(chats, named),
+    canvas: reportPlaces,
+    presentation: reportPlaces,
   };
 }
