@@ -1,11 +1,20 @@
 import { type Access, requireStaff, type StaffAudit } from "@dembrane/access";
-import { NotFoundError } from "@dembrane/core";
+import { BadRequestError, NotFoundError, StatusError } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
 import { type Ctx, type Env, requireUser } from "@dembrane/http";
 import { body, parse } from "@dembrane/http/zod";
 import type { Logger } from "@dembrane/observability";
 import type { Limit, RateLimiter } from "@dembrane/ratelimit";
+import type { ObjectStorage } from "@dembrane/storage";
 import { Hono } from "hono";
+import { bodyLimit } from "hono/body-limit";
+import type { z } from "zod";
+import {
+  ATTACHMENT_URL_TTL_SECONDS,
+  checkImages,
+  type Image,
+  MAX_MESSAGE_BYTES,
+} from "./attachments";
 import { cameFrom } from "./came-from";
 import * as K from "./contract";
 import { myTicket, myTickets, raiseTicket, requesterReply, requesterResolve } from "./customer";
@@ -39,6 +48,8 @@ export interface SupportDeps {
   readonly limiter: RateLimiter;
   readonly now: () => Date;
   readonly replyEmail: ReplyEmail;
+  /** Where message images live. */
+  readonly storage: ObjectStorage;
 }
 
 /** Per person, far above what anyone typing needs. */
@@ -50,6 +61,48 @@ const S = "/api/v2/admin/support";
 
 const p = (c: Ctx, name: string) => c.req.param(name) as string;
 const from = (m: TicketMessage): "customer" | "dembrane" => (m.fromStaff ? "dembrane" : "customer");
+
+const last = (v: unknown) => (Array.isArray(v) ? v.at(-1) : v);
+// Bad JSON stays text, so the schema refuses or drops it like any bad value.
+const fromJson = (v: unknown) => {
+  try {
+    return typeof v === "string" ? JSON.parse(v) : v;
+  } catch {
+    return v;
+  }
+};
+
+/** A JSON body, or multipart: the same fields as text (`json` ones JSON-encoded) plus `attachments` images. */
+async function messageBody<S extends z.ZodType>(c: Ctx, schema: S, json: readonly string[] = []) {
+  if (!c.req.header("content-type")?.includes("multipart/form-data"))
+    return { b: await body(c, schema), images: [] as Image[] };
+  const { attachments, ...fields } = await c.req.parseBody({ all: true }).catch(() => {
+    throw new BadRequestError("request.invalid");
+  });
+  const raw = Object.fromEntries(
+    Object.entries(fields).map(([k, v]) => [k, json.includes(k) ? fromJson(last(v)) : last(v)]),
+  );
+  const b = parse(schema, raw);
+  const files = [attachments].flat().filter((f): f is File => f instanceof File);
+  return { b, images: checkImages(files) };
+}
+
+// Past the cap, by Content-Length or while streaming, a body is refused before it is parsed.
+const messageSize = bodyLimit({
+  maxSize: MAX_MESSAGE_BYTES,
+  onError: () => {
+    throw new StatusError(413, "request.too_large");
+  },
+});
+
+const linked = (m: TicketMessage, base: string): K.Attachment[] =>
+  m.attachments.map((a, i) => ({
+    id: i,
+    filename: a.filename,
+    content_type: a.content_type,
+    size: a.size,
+    url: `${base}/messages/${m.id}/attachments/${i}`,
+  }));
 
 type Names = Awaited<ReturnType<typeof placeNames>> & { people: Map<string, string> };
 
@@ -94,6 +147,7 @@ function customerTicket(v: ViewerFacts, t: Ticket, n: Names): K.CustomerTicket {
         mine,
         author_name: m.fromStaff || mine ? null : (n.people.get(m.authorUserId ?? "") ?? null),
         created_at: m.createdAt,
+        attachments: linked(m, `${C}/${t.id}`),
       };
     }),
   };
@@ -157,6 +211,7 @@ async function staffView(
       visibility: m.visibility,
       author_name: people.get(m.authorUserId ?? "") ?? null,
       created_at: m.createdAt,
+      attachments: linked(m, `${S}/tickets/${t.id}`),
     })),
   };
 }
@@ -172,6 +227,22 @@ export function supportRoutes(d: SupportDeps) {
   const app = new Hono<Env>();
   const now = () => d.now().toISOString();
   const viewer = (c: Ctx) => viewerFacts(d.db, requireUser(c));
+  const attach = (c: Ctx, images: Image[]) => ({
+    storage: d.storage,
+    images,
+    logger: c.get("logger"),
+  });
+  // The ticket is already one the caller may read, notes left out for customers.
+  const image = (c: Ctx, t: Ticket) => {
+    const index = p(c, "index");
+    const m = t.messages.find((x) => x.id === p(c, "messageId"));
+    const a = /^\d{1,2}$/.test(index) ? m?.attachments[Number(index)] : undefined;
+    if (!a) throw new NotFoundError("support.attachment_not_found");
+    return c.redirect(
+      d.storage.presignDownload(a.key, { expiresInSeconds: ATTACHMENT_URL_TTL_SECONDS }),
+      307,
+    );
+  };
 
   app.get(C, async (c) => {
     const v = await viewer(c);
@@ -179,9 +250,9 @@ export function supportRoutes(d: SupportDeps) {
     const n = await customerNames(d.db, ts);
     return c.json({ tickets: ts.map((t) => customerTicket(v, t, n)) });
   });
-  app.post(C, async (c) => {
+  app.post(C, messageSize, async (c) => {
     const who = requireUser(c);
-    const b = await body(c, K.RaiseRequest);
+    const { b, images } = await messageBody(c, K.RaiseRequest, ["client"]);
     await d.limiter.checkUser(RAISE_LIMIT, who.directusUserId);
     const t = await raiseTicket(d.db, d.access, who, {
       workspaceId: b.workspace_id,
@@ -192,6 +263,7 @@ export function supportRoutes(d: SupportDeps) {
       pageUrl: b.page_url,
       client: b.client,
       now: now(),
+      attach: attach(c, images),
     });
     return c.json(await customerView(d.db, await viewerFacts(d.db, who), t), 201);
   });
@@ -199,13 +271,16 @@ export function supportRoutes(d: SupportDeps) {
     const v = await viewer(c);
     return c.json(await customerView(d.db, v, await myTicket(d.db, v, p(c, "id"))));
   });
-  app.post(`${C}/:id/messages`, async (c) => {
+  app.post(`${C}/:id/messages`, messageSize, async (c) => {
     const v = await viewer(c);
-    const b = await body(c, K.ReplyRequest);
+    const { b, images } = await messageBody(c, K.ReplyRequest);
     await d.limiter.checkUser(REPLY_LIMIT, v.userId);
-    const t = await requesterReply(d.db, v, p(c, "id"), b.body, now());
+    const t = await requesterReply(d.db, v, p(c, "id"), b.body, now(), attach(c, images));
     return c.json(await customerView(d.db, v, t));
   });
+  app.get(`${C}/:id/messages/:messageId/attachments/:index`, async (c) =>
+    image(c, await myTicket(d.db, await viewer(c), p(c, "id"))),
+  );
   app.post(`${C}/:id/resolve`, async (c) => {
     const v = await viewer(c);
     return c.json(await customerView(d.db, v, await requesterResolve(d.db, v, p(c, "id"), now())));
@@ -265,11 +340,21 @@ export function supportRoutes(d: SupportDeps) {
     const t = await staffTicket(d.db, p(c, "id"));
     return c.json(await staffView(d.db, who.directusUserId, t, c.get("logger")));
   });
-  app.post(`${S}/tickets/:id/messages`, async (c) => {
+  app.post(`${S}/tickets/:id/messages`, messageSize, async (c) => {
     const who = await staff(c, "support.ticket.message", ticket(c));
-    const b = await body(c, K.StaffMessageRequest);
-    const t = await staffMessage(d.db, who, p(c, "id"), { ...b, now: now() }, d.replyEmail);
+    const { b, images } = await messageBody(c, K.StaffMessageRequest, ["note", "resolve"]);
+    const t = await staffMessage(
+      d.db,
+      who,
+      p(c, "id"),
+      { ...b, now: now(), attach: attach(c, images) },
+      d.replyEmail,
+    );
     return c.json(await staffView(d.db, who.directusUserId, t, c.get("logger")));
+  });
+  app.get(`${S}/tickets/:id/messages/:messageId/attachments/:index`, async (c) => {
+    await staff(c, "support.attachment.read", ticket(c));
+    return image(c, await staffTicket(d.db, p(c, "id")));
   });
   app.post(`${S}/tickets/:id/resolve`, async (c) => {
     const who = await staff(c, "support.ticket.resolve", ticket(c));

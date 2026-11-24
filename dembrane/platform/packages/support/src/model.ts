@@ -1,3 +1,4 @@
+import type { StoredAttachment } from "./attachments";
 import type { ClientContext } from "./contract";
 
 export const TICKET_KINDS = ["request", "feedback", "internal"] as const;
@@ -41,6 +42,7 @@ export type TicketMessage = {
   visibility: MessageVisibility;
   authorUserId: string | null;
   createdAt: string;
+  attachments: StoredAttachment[];
 };
 
 export type Ticket = Clock & {

@@ -1424,6 +1424,11 @@ msgid "error.upload.file_not_found"
 msgstr "No pudimos encontrar este archivo. Puede que haya sido eliminado."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:6
+msgid "error.support.attachment_not_found"
+msgstr "No pudimos encontrar esta imagen. Puede que se haya eliminado o que no tengas acceso."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent.ts:13
 msgid "error.agent.insight_not_found"
 msgstr "No pudimos encontrar este insight. Puede que haya sido eliminado."
@@ -1519,7 +1524,7 @@ msgid "error.template.not_found"
 msgstr "No pudimos encontrar esta plantilla. Puede que se haya eliminado."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/support.ts:6
+#: src/lib/errors/messages/support.ts:11
 msgid "error.support.ticket_not_found"
 msgstr "No pudimos encontrar este ticket. Puede que se haya eliminado o que no tengas acceso."
 
@@ -1697,6 +1702,11 @@ msgstr "No eres miembro de este espacio de trabajo."
 #: src/lib/errors/messages/member.ts:63
 msgid "error.member.sole_admin_leave"
 msgstr "Eres el único administrador. Nombra a otro administrador antes de salir."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:16
+msgid "error.support.too_many_attachments"
+msgstr "Puedes añadir {max} imágenes como máximo."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/feedback.ts:21

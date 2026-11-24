@@ -8,9 +8,11 @@ import {
 } from "@testing-library/react";
 import { Route, Routes } from "react-router";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
+import { API_BASE_URL } from "@/config";
 import {
 	type Call,
 	fakeApi,
+	png,
 	REQUESTER_ID,
 	renderAt,
 	STAFF_ID,
@@ -406,4 +408,66 @@ it("keeps Came from on a single leading slash", async () => {
 	show(staffTicket({ page_url: "https://dash.example/nl-NL//evil.com/x" }));
 	const link = await screen.findByRole("link", { name: "/evil.com/x" });
 	expect(link.getAttribute("href")).toBe("/en-US/evil.com/x");
+});
+
+it("links the session replay beside the browser line", async () => {
+	const replay = "https://eu.posthog.com/project/1/replay/abc?t=5";
+	show(
+		staffTicket({
+			client: { browser: "Chrome 131 on Windows", replay_url: replay },
+		}),
+	);
+	const link = await screen.findByRole("link", { name: "Session replay" });
+	expect(link.getAttribute("href")).toBe(replay);
+	expect(link.getAttribute("target")).toBe("_blank");
+	expect(screen.getByText("Chrome 131 on Windows")).toBeTruthy();
+	cleanup();
+	show(staffTicket({ client: { replay_url: "javascript:alert(1)" } }));
+	await screen.findByText(/· Support page$/);
+	expect(screen.queryByRole("link", { name: "Session replay" })).toBeNull();
+});
+
+it("adds an internal note with a pasted screenshot as multipart", async () => {
+	const calls = show(staffTicket());
+	const box = await screen.findByLabelText("Message");
+	fireEvent.paste(box, { clipboardData: { files: [png("logs.png")] } });
+	fireEvent.change(box, { target: { value: "Logs attached." } });
+	fireEvent.click(screen.getByRole("button", { name: "Add internal note" }));
+	expect(await sent(calls, "POST")).toEqual({
+		body: {
+			attachments: ["logs.png"],
+			body: "Logs attached.",
+			note: "true",
+			resolve: "false",
+		},
+		method: "POST",
+		path: path("/messages"),
+	});
+});
+
+it("shows a note's images as thumbnails through the staff link", async () => {
+	const url = path("/messages/m1/attachments/0").replace("/v2/", "/api/v2/");
+	show(
+		staffTicket({
+			messages: [
+				staffMessage({
+					attachments: [
+						{
+							content_type: "image/png",
+							filename: "logs.png",
+							id: 0,
+							size: 3,
+							url,
+						},
+					],
+					id: "m1",
+					visibility: "internal_note",
+				}),
+			],
+		}),
+	);
+	const link = await screen.findByRole("link", { name: "logs.png" });
+	expect(link.getAttribute("href")).toBe(
+		`${API_BASE_URL}${path("/messages/m1/attachments/0")}`,
+	);
 });

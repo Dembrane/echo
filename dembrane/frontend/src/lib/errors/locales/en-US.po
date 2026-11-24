@@ -1424,6 +1424,11 @@ msgid "error.upload.file_not_found"
 msgstr "We could not find this file. It may have been removed."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:6
+msgid "error.support.attachment_not_found"
+msgstr "We could not find this image. It may have been removed, or you may not have access."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent.ts:13
 msgid "error.agent.insight_not_found"
 msgstr "We could not find this insight. It may have been removed."
@@ -1519,7 +1524,7 @@ msgid "error.template.not_found"
 msgstr "We could not find this template. It may have been deleted."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/support.ts:6
+#: src/lib/errors/messages/support.ts:11
 msgid "error.support.ticket_not_found"
 msgstr "We could not find this ticket. It may have been removed, or you may not have access."
 
@@ -1697,6 +1702,11 @@ msgstr "You are not a member of this workspace."
 #: src/lib/errors/messages/member.ts:63
 msgid "error.member.sole_admin_leave"
 msgstr "You are the only admin. Make someone else an admin before you leave."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:16
+msgid "error.support.too_many_attachments"
+msgstr "You can add at most {max} images."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/feedback.ts:21

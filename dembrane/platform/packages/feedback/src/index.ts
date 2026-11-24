@@ -20,7 +20,6 @@ export {
   buildReportPageContext,
   safeFilename,
   safeRelatedId,
-  safeReplayUrl,
 } from "./report";
 export { type ReportDeps, reportRoutes } from "./reports";
 export { type ResponseDeps, responseRoutes } from "./responses";

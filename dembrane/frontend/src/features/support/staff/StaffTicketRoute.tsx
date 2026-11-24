@@ -22,6 +22,11 @@ import { Fragment, useState } from "react";
 import { useLocation, useParams } from "react-router";
 import { roles } from "@/colors";
 import { useFormatDate } from "@/components/announcement/utils/dateUtils";
+import {
+	AddImagesButton,
+	ImageDraftList,
+	useImageDrafts,
+} from "@/components/common/ImageDrafts";
 import { I18nLink } from "@/components/common/i18nLink";
 import { StaffOnlyNotice } from "@/components/common/StaffOnlyNotice";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
@@ -33,7 +38,7 @@ import {
 	sourceLabel,
 	workspaceOption,
 } from "../labels";
-import { ResolvedCheck } from "../parts";
+import { MessageImages, ResolvedCheck } from "../parts";
 import {
 	type StaffTicket,
 	usePersonWorkspaces,
@@ -187,11 +192,24 @@ function ClientLine({ client }: { client: StaffTicket["client"] }) {
 		client?.viewport,
 		lastError,
 	].filter(Boolean);
-	if (!parts.length) return null;
+	// The API pins it to PostHog; checked again since it becomes a link.
+	const replay = /^https?:\/\//i.test(client?.replay_url ?? "")
+		? client?.replay_url
+		: undefined;
+	if (!parts.length && !replay) return null;
 	return (
-		<Text size="sm" c="dimmed">
-			{parts.join(" · ")}
-		</Text>
+		<Group gap="xs">
+			{parts.length > 0 && (
+				<Text size="sm" c="dimmed">
+					{parts.join(" · ")}
+				</Text>
+			)}
+			{replay && (
+				<Anchor href={replay} target="_blank" rel="noreferrer" size="sm">
+					<Trans>Session replay</Trans>
+				</Anchor>
+			)}
+		</Group>
 	);
 }
 
@@ -244,6 +262,7 @@ function Thread({ ticket }: { ticket: StaffTicket }) {
 							>
 								{m.body}
 							</Text>
+							<MessageImages images={m.attachments} />
 						</Paper>
 					</Box>
 				);
@@ -254,9 +273,18 @@ function Thread({ ticket }: { ticket: StaffTicket }) {
 
 function Composer({ ticket }: { ticket: StaffTicket }) {
 	const [body, setBody] = useState("");
+	const images = useImageDrafts();
 	const send = useStaffMessage(ticket.id);
 	const post = (note: boolean, resolve: boolean) =>
-		send.mutate({ body, note, resolve }, { onSuccess: () => setBody("") });
+		send.mutate(
+			{ body, files: images.files, note, resolve },
+			{
+				onSuccess: () => {
+					setBody("");
+					images.clear();
+				},
+			},
+		);
 	const busy = (note: boolean, resolve: boolean) =>
 		send.isPending &&
 		send.variables?.note === note &&
@@ -273,16 +301,21 @@ function Composer({ ticket }: { ticket: StaffTicket }) {
 				maxLength={8000}
 				value={body}
 				onChange={(e) => setBody(e.currentTarget.value)}
+				onPaste={images.onPaste}
 			/>
+			<ImageDraftList drafts={images} />
 			<Group justify="space-between">
-				<Button
-					variant="default"
-					disabled={disabled}
-					loading={busy(true, false)}
-					onClick={() => post(true, false)}
-				>
-					<Trans>Add internal note</Trans>
-				</Button>
+				<Group gap="sm">
+					<Button
+						variant="default"
+						disabled={disabled}
+						loading={busy(true, false)}
+						onClick={() => post(true, false)}
+					>
+						<Trans>Add internal note</Trans>
+					</Button>
+					<AddImagesButton drafts={images} variant="subtle" />
+				</Group>
 				<Group gap="xs">
 					<Button
 						variant="default"

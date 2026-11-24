@@ -17,6 +17,11 @@ import { ArrowLeftIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { useLocation, useParams } from "react-router";
 import { useFormatDate } from "@/components/announcement/utils/dateUtils";
+import {
+	AddImagesButton,
+	ImageDraftList,
+	useImageDrafts,
+} from "@/components/common/ImageDrafts";
 import { I18nLink } from "@/components/common/i18nLink";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { PageContainer } from "@/components/layout/PageContainer";
@@ -27,7 +32,7 @@ import {
 	useResolveTicket,
 } from "./api";
 import { authorLabel, ticketFacts } from "./labels";
-import { StatusBadge } from "./parts";
+import { MessageImages, StatusBadge } from "./parts";
 
 export const SupportTicketRoute = () => {
 	const { ticketId = "" } = useParams();
@@ -63,6 +68,7 @@ export const SupportTicketRoute = () => {
 
 function Thread({ ticket }: { ticket: CustomerTicket }) {
 	const [reply, setReply] = useState("");
+	const images = useImageDrafts();
 	const send = useReplyTicket(ticket.id);
 	const resolve = useResolveTicket(ticket.id);
 	const formatDate = useFormatDate();
@@ -110,6 +116,7 @@ function Thread({ ticket }: { ticket: CustomerTicket }) {
 							>
 								{m.body}
 							</Text>
+							<MessageImages images={m.attachments} />
 						</Paper>
 					</Box>
 				))}
@@ -129,32 +136,45 @@ function Thread({ ticket }: { ticket: CustomerTicket }) {
 					maxLength={8000}
 					value={reply}
 					onChange={(e) => setReply(e.currentTarget.value)}
+					onPaste={images.onPaste}
 				/>
+				<ImageDraftList drafts={images} />
 				<Group justify="space-between">
-					{resolved || !ticket.mine ? (
-						<span />
-					) : (
+					<Group gap="sm">
+						<AddImagesButton drafts={images} variant="default" />
+					</Group>
+					<Group gap="sm">
+						{!resolved && ticket.mine && (
+							<Button
+								variant="default"
+								loading={resolve.isPending}
+								onClick={() => {
+									clearErrors();
+									resolve.mutate();
+								}}
+							>
+								<Trans>Mark as solved</Trans>
+							</Button>
+						)}
 						<Button
-							variant="default"
-							loading={resolve.isPending}
+							disabled={!reply.trim()}
+							loading={send.isPending}
 							onClick={() => {
 								clearErrors();
-								resolve.mutate();
+								send.mutate(
+									{ body: reply, files: images.files },
+									{
+										onSuccess: () => {
+											setReply("");
+											images.clear();
+										},
+									},
+								);
 							}}
 						>
-							<Trans>Mark as solved</Trans>
+							<Trans>Send</Trans>
 						</Button>
-					)}
-					<Button
-						disabled={!reply.trim()}
-						loading={send.isPending}
-						onClick={() => {
-							clearErrors();
-							send.mutate(reply, { onSuccess: () => setReply("") });
-						}}
-					>
-						<Trans>Send</Trans>
-					</Button>
+					</Group>
 				</Group>
 				<ErrorNotice error={send.error ?? resolve.error} />
 			</Stack>

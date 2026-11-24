@@ -1,9 +1,13 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
+import { existsSync, mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { Access, DrizzleAccessStore, DrizzleStaffAudit } from "@dembrane/access";
 import { errorBody, newId, PlatformError } from "@dembrane/core";
 import { createDb, migrate } from "@dembrane/db";
 import type { Env, Signed } from "@dembrane/http";
 import { MemoryRateCounter, RateLimiter } from "@dembrane/ratelimit";
+import { FilesystemStorage } from "@dembrane/storage";
 import { Hono } from "hono";
 import postgres from "postgres";
 import { contract as K, raiseTicket, supportRoutes } from "../src";
@@ -27,6 +31,8 @@ run("support routes", () => {
   let clock = Date.UTC(2026, 10, 1, 9);
   const people = new Map<string, Signed>();
   let staff: Signed;
+  const fileRoot = mkdtempSync(join(tmpdir(), "support-files-"));
+  const files = new FilesystemStorage(fileRoot, "http://files.test");
   const emails: { to: string; data: Record<string, string> }[] = [];
 
   type Who = Signed & { appUserId: string; email: string };
@@ -81,6 +87,7 @@ run("support routes", () => {
           dashboardUrl: "https://dash.test",
           content: "full",
         },
+        storage: files,
       }),
     );
     app.onError((err, c) =>
@@ -110,6 +117,33 @@ run("support routes", () => {
     return { status: res.status, data: (await res.json()) as Record<string, unknown> };
   };
   const refused = (r: { status: number; data: Record<string, unknown> }) => [r.status, r.data.code];
+
+  const png = (name: string, size = 16) =>
+    new File([new Uint8Array(size)], name, { type: "image/png" });
+  // Multipart as the dashboard sends it: objects and booleans JSON-encoded, nulls left out.
+  const form = (fields: Record<string, unknown>, images: File[]) => {
+    const fd = new FormData();
+    for (const [k, v] of Object.entries(fields))
+      if (v !== null) fd.append(k, typeof v === "string" ? v : JSON.stringify(v));
+    for (const f of images) fd.append("attachments", f);
+    return fd;
+  };
+  const post = async (as: Signed, path: string, fd: FormData) => {
+    const res = await app.request(path, {
+      method: "POST",
+      headers: { "x-as": as.directusUserId },
+      body: fd,
+    });
+    return { status: res.status, data: (await res.json()) as Record<string, unknown> };
+  };
+  const open = async (as: Signed, url: string) => {
+    const res = await app.request(url, { headers: { "x-as": as.directusUserId } });
+    return [res.status, res.headers.get("location")];
+  };
+  const storedUnder = (ticketId: string) => {
+    const dir = join(fileRoot, "support", ticketId);
+    return existsSync(dir) ? [...new Bun.Glob("**/*").scanSync({ cwd: dir })].sort() : [];
+  };
 
   const team = async () => {
     const orgId = newId();
@@ -143,6 +177,22 @@ run("support routes", () => {
       page_url: "https://dashboard.example/en-US/projects",
       ...over,
     });
+  const raiseWith = (who: Signed, workspaceId: string | null, images: File[], over = {}) =>
+    post(
+      who,
+      T,
+      form(
+        {
+          workspace_id: workspaceId,
+          kind: "request",
+          subject: "Export fails",
+          body: "It spins forever",
+          suggested_category: "problem",
+          ...over,
+        },
+        images,
+      ),
+    );
   const raised = async (who: Signed, workspaceId: string | null, over = {}) =>
     K.CustomerTicket.parse((await raise(who, workspaceId, over)).data);
   const thread = async (who: Signed, id: string) =>
@@ -201,6 +251,7 @@ run("support routes", () => {
         mine: true,
         author_name: null,
         created_at: t.created_at,
+        attachments: [],
       },
     ]);
     expect(await thread(requester, t.id)).toEqual(t);
@@ -482,6 +533,230 @@ run("support routes", () => {
     expect(await pageOf("http://localhost:5173/en-US/projects")).toBe(
       "http://localhost:5173/en-US/projects",
     );
+  });
+
+  test("screenshots ride on a raised ticket and a reply; whoever sees the message opens them", async () => {
+    const { ws, requester, wsAdmin } = await team();
+    const r = await raiseWith(requester, ws, [png("Screen Shot 1.png"), png("crash.png", 32)]);
+    expect(r.status).toBe(201);
+    const t = K.CustomerTicket.parse(r.data);
+    const first = t.messages[0]?.id ?? "";
+    const base = `${T}/${t.id}/messages/${first}/attachments`;
+    expect(t.messages[0]?.attachments).toEqual([
+      {
+        id: 0,
+        filename: "Screen_Shot_1.png",
+        content_type: "image/png",
+        size: 16,
+        url: `${base}/0`,
+      },
+      { id: 1, filename: "crash.png", content_type: "image/png", size: 32, url: `${base}/1` },
+    ]);
+    expect(storedUnder(t.id)).toEqual([`${first}/0-Screen_Shot_1.png`, `${first}/1-crash.png`]);
+    const [status, location] = await open(requester, `${base}/1`);
+    expect(status).toBe(307);
+    expect(location).toStartWith(
+      `http://files.test/_local-storage/support/${t.id}/${first}/1-crash.png?expires=`,
+    );
+    expect((await open(wsAdmin, `${base}/0`))[0]).toBe(307);
+    for (const [as, url] of [
+      [await person(), `${base}/0`],
+      [requester, `${base}/2`],
+      [requester, `${base}/x`],
+      [requester, `${T}/${t.id}/messages/${newId()}/attachments/0`],
+      [requester, `${T}/${t.id}/messages/not-a-uuid/attachments/0`],
+    ] as const)
+      expect([url, (await open(as, url))[0]]).toEqual([url, 404]);
+
+    const reply = await post(
+      wsAdmin,
+      `${T}/${t.id}/messages`,
+      form({ body: "Mine too" }, [png("mine.png")]),
+    );
+    expect(reply.status).toBe(200);
+    expect(K.CustomerTicket.parse(reply.data).messages.at(-1)).toMatchObject({
+      body: "Mine too",
+      attachments: [{ id: 0, filename: "mine.png", size: 16 }],
+    });
+    const asStaff = K.StaffTicket.parse((await call(staff, "GET", `${S}/tickets/${t.id}`)).data);
+    const staffUrl = asStaff.messages[0]?.attachments[1]?.url ?? "";
+    expect(staffUrl).toBe(`${S}/tickets/${t.id}/messages/${first}/attachments/1`);
+    expect((await open(staff, staffUrl))[0]).toBe(307);
+  });
+
+  test("images past feedback's limits are refused before anything is stored or counted", async () => {
+    const { ws, requester } = await team();
+    const five = [1, 2, 3, 4, 5].map((i) => png(`${i}.png`));
+    const tooMany = await raiseWith(requester, ws, five);
+    expect([tooMany.status, tooMany.data.code, tooMany.data.params]).toEqual([
+      400,
+      "support.too_many_attachments",
+      { max: 4 },
+    ]);
+    const text = await raiseWith(requester, ws, [
+      new File(["hi"], "a.txt", { type: "text/plain" }),
+    ]);
+    expect([text.status, text.data.code, text.data.params]).toEqual([
+      400,
+      "upload.unsupported_type",
+      { accepted: "image", content_type: expect.stringMatching(/^text\/plain/) },
+    ]);
+    const big = await raiseWith(requester, ws, [png("big.png", 10 * 1024 * 1024 + 1)]);
+    expect([big.status, big.data.code, big.data.params]).toEqual([
+      400,
+      "upload.too_large",
+      { max_mb: 10 },
+    ]);
+    const broken = await app.request(T, {
+      method: "POST",
+      headers: {
+        "x-as": requester.directusUserId,
+        "content-type": "multipart/form-data; boundary=x",
+      },
+      body: "not a form",
+    });
+    expect(broken.status).toBe(400);
+    expect((await call(requester, "GET", T)).data.tickets).toEqual([]);
+    for (let i = 0; i < 10; i++)
+      expect((await raiseWith(requester, ws, five.slice(0, 4))).status).toBe(201);
+    expect(refused(await raiseWith(requester, ws, [png("one.png")]))).toEqual([
+      429,
+      "rate_limit.exceeded",
+    ]);
+  });
+
+  test("replies with images count toward the reply limit", async () => {
+    const { ws, requester } = await team();
+    const t = await raised(requester, ws);
+    const reply = () =>
+      post(requester, `${T}/${t.id}/messages`, form({ body: "Still broken" }, [png("a.png")]));
+    for (let i = 0; i < 60; i++) expect((await reply()).status).toBe(200);
+    expect(refused(await reply())).toEqual([429, "rate_limit.exceeded"]);
+  });
+
+  test("a body past four full images is refused before it is read; four full images pass", async () => {
+    const { ws, requester } = await team();
+    const t = await raised(requester, ws);
+    const padded = form({ body: "Hi", padding: "x".repeat(42 * 1024 * 1024) }, []);
+    for (const path of [T, `${T}/${t.id}/messages`]) {
+      const r = await post(requester, path, padded);
+      expect([path, r.status, r.data.code]).toEqual([path, 413, "request.too_large"]);
+    }
+    const staffSays = await post(staff, `${S}/tickets/${t.id}/messages`, padded);
+    expect([staffSays.status, staffSays.data.code]).toEqual([413, "request.too_large"]);
+    const full = [1, 2, 3, 4].map((i) => png(`${i}.png`, 10 * 1024 * 1024));
+    expect((await raiseWith(requester, ws, full)).status).toBe(201);
+  });
+
+  test("the stored key takes the image type's extension; a long name is cut to 120 characters", async () => {
+    const { ws, requester } = await team();
+    // Bun types a part by its name's extension, so the names here are ones it maps to images.
+    const r = await raiseWith(requester, ws, [
+      png("Shot.PNG"),
+      png("photo.jpeg"),
+      png(`${"a".repeat(1000)}.png`),
+    ]);
+    expect(r.status).toBe(201);
+    const t = K.CustomerTicket.parse(r.data);
+    const m = t.messages[0];
+    const long = `${"a".repeat(116)}.png`;
+    expect(m?.attachments.map((a) => [a.filename, a.content_type])).toEqual([
+      ["Shot.PNG", "image/png"],
+      ["photo.jpeg", "image/jpeg"],
+      [long, "image/png"],
+    ]);
+    expect(storedUnder(t.id)).toEqual([
+      `${m?.id}/0-Shot.png`,
+      `${m?.id}/1-photo.jpg`,
+      `${m?.id}/2-${long}`,
+    ]);
+  });
+
+  test("a note's screenshot stays with staff; a reply's reaches the customer", async () => {
+    const { ws, requester } = await team();
+    const t = await raised(requester, ws);
+    const say = (fields: Record<string, unknown>, images: File[]) =>
+      post(staff, `${S}/tickets/${t.id}/messages`, form(fields, images));
+    const noted = await say({ body: "Internal: logs attached", note: true }, [png("logs.png")]);
+    const note = K.StaffTicket.parse(noted.data).messages.at(-1);
+    expect(note).toMatchObject({
+      visibility: "internal_note",
+      attachments: [{ filename: "logs.png" }],
+    });
+    const solved = K.StaffTicket.parse(
+      (await say({ body: "Fixed, see this", resolve: true }, [png("fixed.png")])).data,
+    );
+    expect(solved.status).toBe("resolved");
+    const reply = solved.messages.at(-1);
+    expect(reply).toMatchObject({ visibility: "public", attachments: [{ filename: "fixed.png" }] });
+
+    expect((await open(requester, `${T}/${t.id}/messages/${note?.id}/attachments/0`))[0]).toBe(404);
+    expect(JSON.stringify((await call(requester, "GET", `${T}/${t.id}`)).data)).not.toContain(
+      "logs.png",
+    );
+    expect((await open(requester, `${T}/${t.id}/messages/${reply?.id}/attachments/0`))[0]).toBe(
+      307,
+    );
+    const noteUrl = note?.attachments[0]?.url ?? "";
+    expect((await open(requester, noteUrl))[0]).toBe(403);
+    expect((await open(staff, noteUrl))[0]).toBe(307);
+    const audit = await sql`select action from staff_audit_event
+      where target_id = ${t.id} and action = 'support.attachment.read'`;
+    expect(audit).toHaveLength(1);
+  });
+
+  test("a message that cannot be written takes its stored images with it", async () => {
+    const { ws, requester } = await team();
+    const t = await raised(requester, ws);
+    await sql`create or replace function refuse_message() returns trigger language plpgsql as $$
+      begin if new.body = 'Refused' then raise exception 'refused'; end if; return new; end $$`;
+    await sql`create trigger refuse_message before insert on support_ticket_message
+      for each row execute function refuse_message()`;
+    try {
+      const r = await post(
+        requester,
+        `${T}/${t.id}/messages`,
+        form({ body: "Refused" }, [png("a.png"), png("b.png")]),
+      );
+      expect(r.status).toBe(500);
+    } finally {
+      await sql`drop trigger refuse_message on support_ticket_message`;
+    }
+    expect(storedUnder(t.id)).toEqual([]);
+    expect((await thread(requester, t.id)).messages).toHaveLength(1);
+  });
+
+  test("a session replay link reaches staff only, as an http(s) link of at most 500 characters", async () => {
+    const { ws, requester } = await team();
+    const replayOf = async (replay_url: unknown, images: File[] = []) => {
+      const client = { locale: "en-US", replay_url };
+      const r = images.length
+        ? await raiseWith(requester, ws, images, { client })
+        : await raise(requester, ws, { client });
+      expect(r.status).toBe(201);
+      await expectHidden(requester, r, "client");
+      expect(JSON.stringify(await customerJson(requester, r))).not.toContain("replay");
+      return K.StaffTicket.parse((await call(staff, "GET", `${S}/tickets/${r.data.id}`)).data)
+        .client?.replay_url;
+    };
+    const link = "https://eu.posthog.com/project/1/replay/abc?t=12";
+    expect(await replayOf(link)).toBe(link);
+    expect(await replayOf(link, [png("a.png")])).toBe(link);
+    const longest = `https://eu.posthog.com/${"a".repeat(477)}`;
+    expect(longest).toHaveLength(500);
+    expect(await replayOf(longest)).toBe(longest);
+    expect(await replayOf("https://posthog.com/project/1/replay/abc")).toBe(
+      "https://posthog.com/project/1/replay/abc",
+    );
+    for (const bad of [
+      "javascript:alert(1)",
+      `${longest}a`,
+      "/replay/abc",
+      42,
+      "https://posthog-login.example/replay/abc",
+      "https://posthog.com.evil.example/replay/abc",
+    ])
+      expect(await replayOf(bad)).toBeUndefined();
   });
 
   test("staff routes refuse non-staff and leave an audit row before the body is read", async () => {

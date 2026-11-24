@@ -1424,6 +1424,11 @@ msgid "error.upload.file_not_found"
 msgstr "We konden dit bestand niet vinden. Mogelijk is het verwijderd."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:6
+msgid "error.support.attachment_not_found"
+msgstr "We konden deze afbeelding niet vinden. Mogelijk is deze verwijderd of heb je geen toegang."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent.ts:13
 msgid "error.agent.insight_not_found"
 msgstr "We konden dit inzicht niet vinden. Mogelijk is het verwijderd."
@@ -1519,7 +1524,7 @@ msgid "error.template.not_found"
 msgstr "We konden deze template niet vinden. Mogelijk is deze verwijderd."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/support.ts:6
+#: src/lib/errors/messages/support.ts:11
 msgid "error.support.ticket_not_found"
 msgstr "We konden dit ticket niet vinden. Het is mogelijk verwijderd of je hebt er geen toegang toe."
 
@@ -1697,6 +1702,11 @@ msgstr "Je bent geen lid van deze werkruimte."
 #: src/lib/errors/messages/member.ts:63
 msgid "error.member.sole_admin_leave"
 msgstr "Je bent de enige beheerder. Maak iemand anders beheerder voordat je vertrekt."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:16
+msgid "error.support.too_many_attachments"
+msgstr "Je kunt maximaal {max} afbeeldingen toevoegen."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/feedback.ts:21

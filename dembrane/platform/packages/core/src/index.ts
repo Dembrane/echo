@@ -8,5 +8,5 @@ export {
   cutAtBoundary,
   PROJECT_CONTEXT_BUDGET,
 } from "./project-context";
-export { safeHttpUrl, withoutTrailingSlashes } from "./url";
+export { safeHttpUrl, safeReplayUrl, withoutTrailingSlashes } from "./url";
 export { unzip, type ZipEntry, zip } from "./zip";

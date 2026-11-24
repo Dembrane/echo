@@ -1,12 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiJson } from "@/lib/apiJson";
-import type {
-	ClientContext,
-	CustomerMessage,
-	CustomerTicket,
-	TicketCategory,
-	TicketSource,
-	TicketStatus,
+import {
+	type ClientContext,
+	type CustomerMessage,
+	type CustomerTicket,
+	type TicketCategory,
+	type TicketSource,
+	type TicketStatus,
+	withImages,
 } from "../api";
 
 export type Queue =
@@ -147,11 +148,20 @@ export const useStaffOpen = () =>
 	);
 
 export const useStaffMessage = (id: string) =>
-	useStaffChange((m: { body: string; note: boolean; resolve: boolean }) =>
-		apiJson<StaffTicket>(`${BASE}/tickets/${id}/messages`, {
-			body: m,
-			method: "POST",
-		}),
+	useStaffChange(
+		({
+			files,
+			...m
+		}: {
+			body: string;
+			note: boolean;
+			resolve: boolean;
+			files: readonly File[];
+		}) =>
+			apiJson<StaffTicket>(`${BASE}/tickets/${id}/messages`, {
+				body: withImages(m, files),
+				method: "POST",
+			}),
 	);
 
 export const useStaffResolve = (id: string) =>

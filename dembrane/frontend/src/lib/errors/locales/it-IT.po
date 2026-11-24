@@ -1424,6 +1424,11 @@ msgid "error.upload.file_not_found"
 msgstr "Non siamo riusciti a trovare questo file. Potrebbe essere stato rimosso."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:6
+msgid "error.support.attachment_not_found"
+msgstr "Impossibile trovare questa immagine. Potrebbe essere stata rimossa oppure potresti non avere l'accesso."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent.ts:13
 msgid "error.agent.insight_not_found"
 msgstr "Non siamo riusciti a trovare questo insight. Potrebbe essere stato rimosso."
@@ -1519,7 +1524,7 @@ msgid "error.template.not_found"
 msgstr "Non siamo riusciti a trovare questo modello. Potrebbe essere stato eliminato."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/support.ts:6
+#: src/lib/errors/messages/support.ts:11
 msgid "error.support.ticket_not_found"
 msgstr "Non riusciamo a trovare questo ticket. Potrebbe essere stato rimosso o potresti non avere l'accesso."
 
@@ -1697,6 +1702,11 @@ msgstr "Non fai parte di questo spazio di lavoro."
 #: src/lib/errors/messages/member.ts:63
 msgid "error.member.sole_admin_leave"
 msgstr "Sei l'unico amministratore. Nomina un altro amministratore prima di uscire."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:16
+msgid "error.support.too_many_attachments"
+msgstr "Puoi aggiungere al massimo {max} immagini."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/feedback.ts:21

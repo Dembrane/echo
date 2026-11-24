@@ -43,6 +43,19 @@ const AVATAR = n("d3", 1);
 const ANN = n("d4", 1);
 const T_ALICE = n("e1", 1);
 const T_BOB = n("e1", 2);
+const shot = (ticket: string, message: string, name: string) => ({
+  key: `support/${ticket}/${message}/0-${name}`,
+  filename: name,
+  content_type: "image/png",
+  size: 3,
+});
+// Alice's own, staff's on her ticket, hers on Bob's ticket: erased. Bob's own: kept.
+const SHOTS = {
+  aliceOwn: shot(T_ALICE, n("e2", 1), "invite.png"),
+  staffOnAlice: shot(T_ALICE, n("e2", 2), "resent.png"),
+  aliceOnBob: shot(T_BOB, n("e2", 5), "same.png"),
+  bobOwn: shot(T_BOB, n("e2", 4), "slow.png"),
+};
 
 const logger = createLogger(
   { service: "t", release: "r", env: "test", level: "error" },
@@ -198,12 +211,14 @@ run("data subject export and erasure against Postgres", () => {
         ticket_number: 101,
         body: "The invite never arrives.",
         created_at: "2026-09-05T10:00:00.000Z",
+        attachments: [{ filename: "invite.png", content_type: "image/png", size: 3 }],
       },
       {
         id: n("e2", 5),
         ticket_number: 102,
         body: "Same here.",
         created_at: "2026-09-06T11:00:00.000Z",
+        attachments: [{ filename: "same.png", content_type: "image/png", size: 3 }],
       },
     ]);
     expect(documents.account_ticket_messages).toBeUndefined();
@@ -270,7 +285,7 @@ run("data subject export and erasure against Postgres", () => {
       confirm_email: ALICE.email.toUpperCase(),
     });
     expect(res.status).toBe(200);
-    expect(((await res.json()) as { files_deleted: number }).files_deleted).toBe(2);
+    expect(((await res.json()) as { files_deleted: number }).files_deleted).toBe(5);
 
     const count = async (q: string) =>
       Number(([...(await db().execute<{ n: number }>(sql.raw(q)))][0] as { n: number }).n);
@@ -308,6 +323,8 @@ run("data subject export and erasure against Postgres", () => {
     expect(await files.exists(exportKey.key)).toBe(false);
     expect(await files.exists("avatar.png")).toBe(false);
     expect(await files.exists("signed/doc.pdf")).toBe(true);
+    for (const [who, a] of Object.entries(SHOTS))
+      expect([who, await files.exists(a.key)]).toEqual([who, who === "bobOwn"]);
   });
 
   test("staff grants: dembrane addresses only, audited, and revoke returns the signup role", async () => {
@@ -362,6 +379,7 @@ async function seed(
   });
   await files.put("avatar.png", "png", "image/png");
   await files.put("signed/doc.pdf", "%PDF-signed", "application/pdf");
+  for (const a of Object.values(SHOTS)) await files.put(a.key, "png", "image/png");
   await audio.put("audio-conversations/own.mp3", "mp3", "audio/mpeg");
   await db.insert(s.directus_users).values([
     { id: STAFF.id, email: STAFF.email, role: ROLE_ADMIN },
@@ -581,6 +599,7 @@ async function seed(
       ticketId: T_ALICE,
       authorUserId: ALICE.id,
       body: "The invite never arrives.",
+      attachments: [SHOTS.aliceOwn],
       createdAt: new Date("2026-09-05T10:00:00Z"),
     },
     {
@@ -589,6 +608,7 @@ async function seed(
       authorUserId: STAFF.id,
       fromStaff: true,
       body: "Resent it.",
+      attachments: [SHOTS.staffOnAlice],
       createdAt: new Date("2026-09-05T11:00:00Z"),
     },
     {
@@ -605,6 +625,7 @@ async function seed(
       ticketId: T_BOB,
       authorUserId: BOB.id,
       body: "Exports take an hour.",
+      attachments: [SHOTS.bobOwn],
       createdAt: new Date("2026-09-06T10:00:00Z"),
     },
     {
@@ -612,6 +633,7 @@ async function seed(
       ticketId: T_BOB,
       authorUserId: ALICE.id,
       body: "Same here.",
+      attachments: [SHOTS.aliceOnBob],
       createdAt: new Date("2026-09-06T11:00:00Z"),
     },
     {

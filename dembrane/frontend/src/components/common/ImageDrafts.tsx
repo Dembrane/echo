@@ -1,0 +1,149 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
+import {
+	Button,
+	type ButtonVariant,
+	CloseButton,
+	FileButton,
+	Group,
+	Image,
+	Text,
+} from "@mantine/core";
+import { Paperclip } from "@phosphor-icons/react";
+import {
+	type ClipboardEvent,
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+} from "react";
+import { toast } from "@/components/common/Toaster";
+
+const ALLOWED_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
+const MAX_FILES = 4;
+const MAX_FILE_MB = 10;
+
+/** Images waiting to go with a message, added by button or by pasting a screenshot. */
+export function useImageDrafts() {
+	const [files, setFiles] = useState<File[]>([]);
+	const resetRef = useRef<() => void>(null);
+	const previews = useMemo(
+		() => files.map((file) => URL.createObjectURL(file)),
+		[files],
+	);
+
+	useEffect(
+		() => () => {
+			for (const url of previews) URL.revokeObjectURL(url);
+		},
+		[previews],
+	);
+
+	// Outside setState so toasts fire once.
+	const add = useCallback(
+		(incoming: File[]) => {
+			const accepted: File[] = [];
+			let error: string | undefined;
+			for (const file of incoming) {
+				if (!ALLOWED_TYPES.includes(file.type)) {
+					error ??= t`Only images can be attached`;
+					continue;
+				}
+				if (file.size > MAX_FILE_MB * 1024 * 1024) {
+					error ??= t`Images must be under ${MAX_FILE_MB}MB`;
+					continue;
+				}
+				if (files.length + accepted.length >= MAX_FILES) {
+					error ??= t`Up to ${MAX_FILES} images`;
+					break;
+				}
+				accepted.push(file);
+			}
+			if (error) toast.error(error);
+			if (accepted.length > 0) setFiles([...files, ...accepted]);
+			// Without this the same file cannot be picked again after removing it.
+			resetRef.current?.();
+		},
+		[files],
+	);
+
+	const onPaste = useCallback(
+		(event: ClipboardEvent) => {
+			const pasted = Array.from(event.clipboardData.files);
+			if (pasted.length > 0) add(pasted);
+		},
+		[add],
+	);
+
+	return {
+		add,
+		clear: () => setFiles([]),
+		files,
+		onPaste,
+		previews,
+		remove: (index: number) =>
+			setFiles((current) => current.filter((_, i) => i !== index)),
+		resetRef,
+	};
+}
+
+export type ImageDrafts = ReturnType<typeof useImageDrafts>;
+
+export function ImageDraftList({ drafts }: { drafts: ImageDrafts }) {
+	if (drafts.files.length === 0) return null;
+	return (
+		<Group gap="xs">
+			{drafts.files.map((file, index) => (
+				<Group key={`${file.name}-${index}`} gap="xs">
+					<Image
+						src={drafts.previews[index]}
+						w={56}
+						h={56}
+						fit="cover"
+						radius="sm"
+						alt={file.name}
+					/>
+					<CloseButton
+						size="sm"
+						aria-label={t`Remove ${file.name}`}
+						onClick={() => drafts.remove(index)}
+					/>
+				</Group>
+			))}
+		</Group>
+	);
+}
+
+/** "Add images" and the limit beside it. */
+export function AddImagesButton({
+	drafts,
+	variant,
+}: {
+	drafts: ImageDrafts;
+	variant?: ButtonVariant;
+}) {
+	return (
+		<>
+			<FileButton
+				onChange={drafts.add}
+				resetRef={drafts.resetRef}
+				accept={ALLOWED_TYPES.join(",")}
+				multiple
+			>
+				{(props) => (
+					<Button
+						{...props}
+						variant={variant}
+						leftSection={<Paperclip size={20} />}
+					>
+						<Trans>Add images</Trans>
+					</Button>
+				)}
+			</FileButton>
+			<Text size="xs" c="dimmed" className="app-muted">
+				({t`Up to ${MAX_FILES} images`})
+			</Text>
+		</>
+	);
+}

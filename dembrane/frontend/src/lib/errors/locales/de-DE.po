@@ -1424,6 +1424,11 @@ msgid "error.upload.file_not_found"
 msgstr "Diese Datei konnte nicht gefunden werden. Sie wurde möglicherweise entfernt."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:6
+msgid "error.support.attachment_not_found"
+msgstr "Wir konnten dieses Bild nicht finden. Es wurde möglicherweise entfernt oder Sie haben keinen Zugriff darauf."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent.ts:13
 msgid "error.agent.insight_not_found"
 msgstr "Diese Erkenntnis konnte nicht gefunden werden. Sie wurde möglicherweise entfernt."
@@ -1519,7 +1524,7 @@ msgid "error.template.not_found"
 msgstr "Wir konnten diese Vorlage nicht finden. Sie wurde möglicherweise gelöscht."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/support.ts:6
+#: src/lib/errors/messages/support.ts:11
 msgid "error.support.ticket_not_found"
 msgstr "Wir konnten dieses Ticket nicht finden. Möglicherweise wurde es entfernt oder Sie haben keinen Zugriff darauf."
 
@@ -1697,6 +1702,11 @@ msgstr "Du bist kein Mitglied dieses Arbeitsbereichs."
 #: src/lib/errors/messages/member.ts:63
 msgid "error.member.sole_admin_leave"
 msgstr "Du bist der einzige Administrator. Ernenne jemand anderen zum Administrator, bevor du die Organisation verlässt."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:16
+msgid "error.support.too_many_attachments"
+msgstr "Sie können maximal {max} Bilder hinzufügen."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/feedback.ts:21

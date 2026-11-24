@@ -1,6 +1,7 @@
 import type { Principal } from "@dembrane/access";
 import { ConflictError, isUuid, NotFoundError, ValidationError } from "@dembrane/core";
 import { fieldErrors } from "@dembrane/http/zod";
+import type { Attach } from "./attachments";
 import type { InboxRow, Queue, StaffTicket, TicketCategory, WorkspaceChoice } from "./model";
 import type { ReplyEmail } from "./reply-email";
 import { openTicket, postMessage, resolveTicket } from "./service";
@@ -58,7 +59,7 @@ export async function staffMessage(
   c: Conn,
   who: Principal,
   id: string,
-  i: { body: string; note: boolean; resolve: boolean; now: string },
+  i: { body: string; note: boolean; resolve: boolean; now: string; attach?: Attach },
   replyEmail: ReplyEmail,
 ): Promise<StaffTicket> {
   const t = await staffTicket(c, id);
@@ -71,6 +72,7 @@ export async function staffMessage(
     resolve: i.resolve,
     now: i.now,
     replyEmail,
+    attach: i.attach,
   });
   return staffTicket(c, t.id);
 }

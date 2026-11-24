@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { BUILD_ID } from "@/lib/appVersion";
-import { type Call, fakeApi, renderAt, setupDom, ticket } from "./testing";
+import { type Call, fakeApi, png, renderAt, setupDom, ticket } from "./testing";
 
 type Ws = { id: string; name: string; org_name: string; role: string };
 const ws = vi.hoisted(() => ({
@@ -15,6 +15,19 @@ vi.mock("@/hooks/useWorkspace", () => ({
 vi.mock("@/hooks/useLanguage", () => ({
 	useLanguage: () => ({ language: "en-US" }),
 }));
+const replay = vi.hoisted(() => ({ fail: false, url: "" }));
+vi.mock("posthog-js", () => ({
+	default: {
+		get_session_replay_url: () => {
+			if (replay.fail) throw new Error("PostHog is not loaded");
+			return replay.url;
+		},
+	},
+}));
+const toastError = vi.hoisted(() => vi.fn());
+vi.mock("@/components/common/Toaster", () => ({
+	toast: { error: toastError },
+}));
 
 const { NewTicketModal } = await import("./NewTicketModal");
 
@@ -26,6 +39,9 @@ beforeAll(setupDom);
 beforeEach(() => {
 	ws.current = null;
 	ws.list = [];
+	replay.fail = false;
+	replay.url = "";
+	toastError.mockReset();
 	calls = fakeApi(() => ticket());
 	Object.defineProperty(document, "referrer", {
 		configurable: true,
@@ -185,4 +201,68 @@ it("sends the browser, release, language, window size and the last error the per
 		release: BUILD_ID,
 		viewport: "1366x900",
 	});
+});
+
+const pick = (...files: File[]) =>
+	fireEvent.change(
+		document.querySelector('input[type="file"]') as HTMLInputElement,
+		{ target: { files } },
+	);
+
+it("attaches images by button and by paste, drops a removed one, and sends them with the ticket", async () => {
+	open();
+	pick(png("one.png"), png("two.png"));
+	fireEvent.paste(screen.getByLabelText("Tell us more"), {
+		clipboardData: { files: [png("pasted.png")] },
+	});
+	expect(screen.getAllByRole("img").map((i) => i.getAttribute("alt"))).toEqual([
+		"one.png",
+		"two.png",
+		"pasted.png",
+	]);
+	fireEvent.click(screen.getByRole("button", { name: "Remove two.png" }));
+	const sent = (await raise("Something's wrong")) as Call & {
+		body: Record<string, string>;
+	};
+	expect(sent).toEqual({
+		body: {
+			attachments: ["one.png", "pasted.png"],
+			body: "It stops at 80%.",
+			client: expect.any(String),
+			kind: "request",
+			subject: "Upload stuck",
+			suggested_category: "problem",
+		},
+		method: "POST",
+		path: "/v2/support/tickets",
+	});
+	expect(JSON.parse(sent.body.client)).toMatchObject({ locale: "en-US" });
+});
+
+it("refuses what the API would refuse, with the Give feedback messages", async () => {
+	open();
+	pick(new File(["x"], "notes.txt", { type: "text/plain" }));
+	expect(toastError).toHaveBeenLastCalledWith("Only images can be attached");
+	const big = png("big.png");
+	Object.defineProperty(big, "size", { value: 10 * 1024 * 1024 + 1 });
+	pick(big);
+	expect(toastError).toHaveBeenLastCalledWith("Images must be under 10MB");
+	pick(...["1", "2", "3", "4", "5"].map((n) => png(`${n}.png`)));
+	expect(toastError).toHaveBeenLastCalledWith("Up to 4 images");
+	expect(screen.getAllByRole("img")).toHaveLength(4);
+});
+
+it("sends the session replay link when PostHog has one, and none when it is not running", async () => {
+	replay.url = "https://eu.posthog.com/project/1/replay/abc?t=5";
+	open();
+	expect((await raise("A question"))?.body).toMatchObject({
+		client: { replay_url: replay.url },
+	});
+	cleanup();
+	calls = fakeApi(() => ticket());
+	replay.fail = true;
+	open();
+	const client = ((await raise("A question"))?.body as { client: object })
+		.client;
+	expect(client).not.toHaveProperty("replay_url");
 });

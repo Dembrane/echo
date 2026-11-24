@@ -23,6 +23,8 @@ export function setupDom() {
 		removeListener: () => {},
 	})) as unknown as typeof window.matchMedia;
 	Element.prototype.scrollIntoView ??= () => {};
+	URL.createObjectURL ??= () => "blob:preview";
+	URL.revokeObjectURL ??= () => {};
 	globalThis.ResizeObserver ??= class {
 		disconnect() {}
 		observe() {}
@@ -32,6 +34,19 @@ export function setupDom() {
 
 export type Call = { method: string; path: string; body: unknown };
 
+export const png = (name: string) =>
+	new File(["png"], name, { type: "image/png" });
+
+// Multipart as sent: text fields as they are, images by file name.
+function formBody(form: FormData) {
+	const out: Record<string, unknown> = {};
+	for (const [k, v] of form.entries())
+		if (v instanceof File)
+			out[k] = [...((out[k] as string[] | undefined) ?? []), v.name];
+		else out[k] = v;
+	return out;
+}
+
 export function fakeApi(answer: (call: Call) => unknown) {
 	const calls: Call[] = [];
 	vi.stubGlobal(
@@ -39,7 +54,12 @@ export function fakeApi(answer: (call: Call) => unknown) {
 		vi.fn(async (url: string, init?: RequestInit) => {
 			const { pathname, search } = new URL(url, "http://localhost");
 			const call = {
-				body: init?.body ? JSON.parse(String(init.body)) : undefined,
+				body:
+					init?.body instanceof FormData
+						? formBody(init.body)
+						: init?.body
+							? JSON.parse(String(init.body))
+							: undefined,
 				method: init?.method ?? "GET",
 				path: pathname.slice(pathname.indexOf("/v2/")) + search,
 			};
@@ -74,6 +94,7 @@ export function renderAt(url: InitialEntry, ui: ReactNode) {
 export const message = (
 	over: Partial<CustomerMessage> = {},
 ): CustomerMessage => ({
+	attachments: [],
 	author_name: null,
 	body: "The upload stops at 80%.",
 	created_at: "2026-11-24T10:00:00.000Z",

@@ -1424,6 +1424,11 @@ msgid "error.upload.file_not_found"
 msgstr "Tento soubor se nepodařilo najít. Možná byl odstraněn."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:6
+msgid "error.support.attachment_not_found"
+msgstr "Tento obrázek se nepodařilo najít. Možná byl smazán, nebo k němu nemáte přístup."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent.ts:13
 msgid "error.agent.insight_not_found"
 msgstr "Tento poznatek se nepodařilo najít. Možná byl odstraněn."
@@ -1519,7 +1524,7 @@ msgid "error.template.not_found"
 msgstr "Tuto šablonu se nám nepodařilo najít. Možná byla smazána."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/support.ts:6
+#: src/lib/errors/messages/support.ts:11
 msgid "error.support.ticket_not_found"
 msgstr "Tento požadavek se nepodařilo najít. Možná byl smazán, nebo k němu nemáte přístup."
 
@@ -1697,6 +1702,11 @@ msgstr "Nejste členem tohoto pracovního prostoru."
 #: src/lib/errors/messages/member.ts:63
 msgid "error.member.sole_admin_leave"
 msgstr "Jste jediným správcem. Než odejdete, jmenujte správcem někoho jiného."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:16
+msgid "error.support.too_many_attachments"
+msgstr "Můžete přidat maximálně {max} obrázků."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/feedback.ts:21

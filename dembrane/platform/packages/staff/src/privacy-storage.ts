@@ -87,6 +87,11 @@ type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 const eraseTicketsWithThreads = (tx: Tx, requesterId: string) =>
   tx.delete(support_ticket).where(eq(support_ticket.requesterUserId, requesterId));
 
+type ImageMeta = { key: string; filename: string; content_type: string; size: number };
+// Ticket message images (support_ticket_message.attachments); a malformed entry is skipped.
+const imagesOf = (raw: unknown): ImageMeta[] =>
+  Array.isArray(raw) ? raw.filter((a): a is ImageMeta => typeof a?.key === "string") : [];
+
 /** Every query a data subject request needs: find one person, read their rows, erase them. */
 export function privacyStorage(db: Db) {
   return {
@@ -326,6 +331,7 @@ export function privacyStorage(db: Db) {
           ticket_number: support_ticket.number,
           body: support_ticket_message.body,
           created_at: support_ticket_message.createdAt,
+          attachments: support_ticket_message.attachments,
         })
         .from(support_ticket_message)
         .innerJoin(support_ticket, eq(support_ticket.id, support_ticket_message.ticketId))
@@ -336,7 +342,13 @@ export function privacyStorage(db: Db) {
           ),
         )
         .orderBy(asc(support_ticket_message.createdAt), asc(support_ticket_message.id));
-      return { tickets, publicMessages };
+      return {
+        tickets,
+        publicMessages: publicMessages.map((m) => ({
+          ...m,
+          attachments: imagesOf(m.attachments).map(({ key: _, ...meta }) => meta),
+        })),
+      };
     },
 
     async audit(p: Person) {
@@ -609,6 +621,22 @@ export function privacyStorage(db: Db) {
         }
         await tx.delete(agent_memory).where(eq(agent_memory.directus_user_id, p.id));
 
+        const threads = await tx
+          .select({ attachments: support_ticket_message.attachments })
+          .from(support_ticket_message)
+          .where(
+            or(
+              eq(support_ticket_message.authorUserId, p.id),
+              inArray(
+                support_ticket_message.ticketId,
+                tx
+                  .select({ id: support_ticket.id })
+                  .from(support_ticket)
+                  .where(eq(support_ticket.requesterUserId, p.id)),
+              ),
+            ),
+          );
+        const images = threads.flatMap((m) => imagesOf(m.attachments).map((a) => a.key));
         await eraseTicketsWithThreads(tx, p.id);
         await tx
           .delete(support_ticket_message)
@@ -666,7 +694,9 @@ export function privacyStorage(db: Db) {
               .where(inArray(directus_files.id, fileIds))
               .returning({ key: directus_files.filename_disk })
           : [];
-        return { files: files.map((f) => f.key).filter((k): k is string => Boolean(k)) };
+        return {
+          files: [...files.map((f) => f.key).filter((k): k is string => Boolean(k)), ...images],
+        };
       });
     },
   };

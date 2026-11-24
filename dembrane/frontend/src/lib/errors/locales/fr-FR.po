@@ -1424,6 +1424,11 @@ msgid "error.upload.file_not_found"
 msgstr "Fichier introuvable. Il a peut-être été supprimé."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:6
+msgid "error.support.attachment_not_found"
+msgstr "Impossible de trouver cette image. Elle a peut-être été supprimée, ou vous n'y avez pas accès."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent.ts:13
 msgid "error.agent.insight_not_found"
 msgstr "Insight introuvable. Il a peut-être été supprimé."
@@ -1519,7 +1524,7 @@ msgid "error.template.not_found"
 msgstr "Impossible de trouver ce modèle. Il a peut-être été supprimé."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/support.ts:6
+#: src/lib/errors/messages/support.ts:11
 msgid "error.support.ticket_not_found"
 msgstr "Impossible de trouver ce ticket. Il a peut-être été supprimé, ou vous n'y avez pas accès."
 
@@ -1697,6 +1702,11 @@ msgstr "Vous n'êtes pas membre de cet espace de travail."
 #: src/lib/errors/messages/member.ts:63
 msgid "error.member.sole_admin_leave"
 msgstr "Vous êtes le seul administrateur. Désignez un autre administrateur avant de partir."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:16
+msgid "error.support.too_many_attachments"
+msgstr "Vous pouvez ajouter au maximum {max} images."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/feedback.ts:21

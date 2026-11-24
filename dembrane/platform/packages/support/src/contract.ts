@@ -1,4 +1,4 @@
-import { safeHttpUrl } from "@dembrane/core";
+import { safeHttpUrl, safeReplayUrl } from "@dembrane/core";
 import { z } from "zod";
 import { PLACE_KINDS } from "./came-from";
 import {
@@ -18,6 +18,7 @@ const nullish = <T extends z.ZodType>(s: T) => s.nullish().transform((v) => v ??
 const IsoTime = z.iso.datetime({ offset: true });
 // As feedback's session replay link.
 const MAX_PAGE_URL = 2048;
+const MAX_REPLAY_URL = 500;
 export const Id = z.guid();
 const Category = z.enum(TICKET_CATEGORIES);
 const clientText = z.string().trim().min(1).max(120);
@@ -30,6 +31,13 @@ export const ClientContext = z.object({
   locale: kept(clientText),
   viewport: kept(clientText),
   last_error: kept(z.object({ code: clientText, at: IsoTime })),
+  /** The PostHog recording of the session; staff only. */
+  replay_url: kept(
+    z
+      .string()
+      .max(MAX_REPLAY_URL)
+      .refine((v) => safeReplayUrl(v) !== null),
+  ),
 });
 
 export const RaiseRequest = z.object({
@@ -77,6 +85,15 @@ export const UserParam = z.object({ userId: Id });
 const From = z.enum(["customer", "dembrane"]);
 const Named = z.object({ id: Id, name: z.string() });
 
+/** An image on a message; `url` is an API path that redirects to it for a few minutes. */
+export const Attachment = z.object({
+  id: z.number().int(),
+  filename: z.string(),
+  content_type: z.string(),
+  size: z.number().int(),
+  url: z.string(),
+});
+
 export const CustomerMessage = z.object({
   id: Id,
   body: z.string(),
@@ -86,6 +103,7 @@ export const CustomerMessage = z.object({
   /** Customer view: null on own and dembrane's messages. Staff view: any author, null once gone. */
   author_name: z.string().nullable(),
   created_at: IsoTime,
+  attachments: z.array(Attachment),
 });
 /** Customer view: no notes, no triage. */
 export const CustomerTicket = z.object({
@@ -149,6 +167,7 @@ export const WorkspaceChoice = z.object({ id: Id, name: z.string(), org_name: z.
 export const PersonWorkspaces = z.object({ workspaces: z.array(WorkspaceChoice) });
 export const Person = z.object({ user_id: Id, workspaces: z.array(WorkspaceChoice) });
 
+export type Attachment = z.infer<typeof Attachment>;
 export type ClientContext = z.infer<typeof ClientContext>;
 export type CustomerTicket = z.infer<typeof CustomerTicket>;
 export type InboxRow = z.infer<typeof InboxRow>;

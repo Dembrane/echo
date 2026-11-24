@@ -1,4 +1,4 @@
-import { safeHttpUrl, withoutTrailingSlashes } from "@dembrane/core";
+import { safeHttpUrl, safeReplayUrl, withoutTrailingSlashes } from "@dembrane/core";
 /**
  * The dashboard's issue report: text the support outbox forwards to the team. Server
  * lines come first so free text cannot forge them, and every link is checked before it
@@ -17,7 +17,6 @@ export const MAX_MESSAGE_LENGTH = 5000;
 export const PREVIEW_URL_TTL_SECONDS = 7 * 24 * 3600;
 export const ATTACHMENT_URL_TTL_SECONDS = 300;
 const MAX_RELATED_ID_LENGTH = 255;
-const REPLAY_HOST = "posthog.com";
 
 /** One storage key segment and one URL path segment, so it is allow-listed. */
 export function safeFilename(name: string | null | undefined): string {
@@ -31,14 +30,6 @@ export function attachmentLinkBase(apiBase: string): string {
   let b = withoutTrailingSlashes(apiBase);
   if (b.endsWith("/api")) b = b.slice(0, -4);
   return b;
-}
-
-/** The replay link is shown as a bare label, so it is pinned to PostHog. */
-export function safeReplayUrl(value: string | null | undefined): string | null {
-  const url = safeHttpUrl(value);
-  if (!url) return null;
-  const host = new URL(url).hostname.toLowerCase();
-  return host === REPLAY_HOST || host.endsWith(`.${REPLAY_HOST}`) ? url : null;
 }
 
 /** support_request relation columns are 255 characters; anything longer is ignored. */

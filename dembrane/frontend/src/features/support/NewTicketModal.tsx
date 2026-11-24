@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import {
 	Button,
@@ -12,6 +13,11 @@ import {
 } from "@mantine/core";
 import { useState } from "react";
 import { useLocation } from "react-router";
+import {
+	AddImagesButton,
+	ImageDraftList,
+	useImageDrafts,
+} from "@/components/common/ImageDrafts";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -62,6 +68,7 @@ function NewTicketForm({ onRaised }: { onRaised: () => void }) {
 	const [topic, setTopic] = useState<Topic | null>(null);
 	const [subject, setSubject] = useState("");
 	const [body, setBody] = useState("");
+	const images = useImageDrafts();
 	const ready = topic !== null && subject.trim() !== "" && body.trim() !== "";
 
 	const send = () => {
@@ -70,6 +77,7 @@ function NewTicketForm({ onRaised }: { onRaised: () => void }) {
 			{
 				body,
 				client: clientContext(language),
+				files: images.files,
 				kind: TOPICS[topic].kind,
 				page_url: pageUrl(state),
 				subject,
@@ -117,11 +125,17 @@ function NewTicketForm({ onRaised }: { onRaised: () => void }) {
 				label={<Trans>Tell us more</Trans>}
 				value={body}
 				onChange={(e) => setBody(e.currentTarget.value)}
+				onPaste={images.onPaste}
+				placeholder={t`Paste a screenshot here to attach it`}
 				autosize
 				minRows={4}
 				maxRows={12}
 				maxLength={8000}
 			/>
+			<ImageDraftList drafts={images} />
+			<Group gap="sm">
+				<AddImagesButton drafts={images} variant="default" />
+			</Group>
 			{raise.error && <ErrorNotice error={raise.error} />}
 			<Stack gap="xs">
 				<Group>

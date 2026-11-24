@@ -8,11 +8,13 @@ import {
 } from "@testing-library/react";
 import { Route, Routes } from "react-router";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
+import { API_BASE_URL } from "@/config";
 import type { CustomerTicket } from "./api";
 import {
 	type Call,
 	fakeApi,
 	message,
+	png,
 	renderAt,
 	setupDom,
 	ticket,
@@ -183,4 +185,51 @@ it("says a ticket it cannot find is gone, offering no retry", async () => {
 	expect(
 		screen.getByRole("link", { name: "Support" }).getAttribute("href"),
 	).toBe("/en-US/support");
+});
+
+it("shows a message's images as thumbnails that open the full image in a new tab", async () => {
+	const url = `/api/v2/support/tickets/${ticket().id}/messages/m1/attachments/0`;
+	show(
+		ticket({
+			messages: [
+				message({
+					attachments: [
+						{
+							content_type: "image/png",
+							filename: "crash.png",
+							id: 0,
+							size: 3,
+							url,
+						},
+					],
+					id: "m1",
+				}),
+			],
+		}),
+	);
+	const link = await screen.findByRole("link", { name: "crash.png" });
+	const full = `${API_BASE_URL}/v2/support/tickets/${ticket().id}/messages/m1/attachments/0`;
+	expect(link.getAttribute("href")).toBe(full);
+	expect(link.getAttribute("target")).toBe("_blank");
+	expect(within(link).getByRole("img").getAttribute("src")).toBe(full);
+});
+
+it("replies with a pasted screenshot and clears it once sent", async () => {
+	const calls = show(ticket());
+	const box = await screen.findByLabelText("Reply");
+	fireEvent.paste(box, { clipboardData: { files: [png("shot.png")] } });
+	fireEvent.change(box, { target: { value: "See this." } });
+	fireEvent.click(screen.getByRole("button", { name: "Send" }));
+	await waitFor(() =>
+		expect(calls.at(-1)).toEqual({
+			body: { attachments: ["shot.png"], body: "See this." },
+			method: "POST",
+			path: `/v2/support/tickets/${ticket().id}/messages`,
+		}),
+	);
+	await waitFor(() =>
+		expect(
+			screen.queryByRole("button", { name: "Remove shot.png" }),
+		).toBeNull(),
+	);
 });

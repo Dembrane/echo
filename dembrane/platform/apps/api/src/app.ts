@@ -288,6 +288,7 @@ export function buildApp(deps: Deps) {
         dashboardUrl: deps.config.http.dashboardUrl,
         content: deps.config.support.forwardContent,
       },
+      storage: deps.files,
     }),
   );
   const conversations: ConversationsDeps = {

@@ -21,4 +21,15 @@ export const support = {
     audience: "staff",
     description: "Staff tried to place a workspace, account or internal ticket in a workspace.",
   },
+  "support.too_many_attachments": {
+    action: "fix_input",
+    detail: "At most {max} images.",
+    description: "A ticket message carries more images than allowed.",
+  },
+  "support.attachment_not_found": {
+    action: "none",
+    detail: "Image not found",
+    description:
+      "The message has no image at that position, or the signed-in person may not see the message.",
+  },
 } as const satisfies Codes<"support">;

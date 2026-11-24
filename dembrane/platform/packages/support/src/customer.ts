@@ -1,5 +1,6 @@
 import type { Access, Policy, Principal } from "@dembrane/access";
 import { ForbiddenError, isUuid, NotFoundError } from "@dembrane/core";
+import type { Attach } from "./attachments";
 import type { ClientContext } from "./contract";
 import type { Ticket, TicketCategory, ViewerFacts } from "./model";
 import { openTicket, postMessage, resolveTicket } from "./service";
@@ -27,6 +28,7 @@ export async function raiseTicket(
     pageUrl: string | null;
     client?: ClientContext | null;
     now: string;
+    attach?: Attach;
   },
 ): Promise<Ticket> {
   const ws = i.workspaceId
@@ -46,6 +48,7 @@ export async function raiseTicket(
     suggestedCategory: i.suggestedCategory,
     context: { page_url: i.pageUrl, ...(i.client && { client: i.client }) },
     now: i.now,
+    attach: i.attach,
   });
 }
 
@@ -68,6 +71,7 @@ export async function requesterReply(
   id: string,
   body: string,
   now: string,
+  attach?: Attach,
 ): Promise<Ticket> {
   const t = await myTicket(c, v, id);
   const replied = await postMessage(c, {
@@ -76,6 +80,7 @@ export async function requesterReply(
     fromStaff: false,
     body,
     now,
+    attach,
   });
   return shown(v, replied);
 }

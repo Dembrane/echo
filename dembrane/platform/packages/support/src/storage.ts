@@ -13,6 +13,7 @@ import {
   type SQL,
   sql,
 } from "drizzle-orm";
+import { storedAttachments } from "./attachments";
 import type { Place, PlaceRef, Places } from "./came-from";
 import { ClientContext } from "./contract";
 import {
@@ -154,6 +155,7 @@ async function withMessages(c: Conn, rows: Row[]): Promise<Ticket[]> {
       visibility: oneOf(MESSAGE_VISIBILITIES, m.visibility),
       authorUserId: m.authorUserId,
       createdAt: m.createdAt.toISOString(),
+      attachments: storedAttachments(m.attachments),
     })),
   }));
 }

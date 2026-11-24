@@ -1,4 +1,5 @@
 import { NotFoundError, newId } from "@dembrane/core";
+import { type Attach, withImages } from "./attachments";
 import type {
   Clock,
   MessageVisibility,
@@ -54,39 +55,44 @@ export function openTicket(
     now: string;
     /** Emails the requester a ticket staff opened for them; absent, nobody is emailed. */
     replyEmail?: ReplyEmail;
+    attach?: Attach | undefined;
   },
 ): Promise<Ticket> {
-  return c.transaction(async (tx) => {
-    const first: TicketMessage = {
-      id: newId(),
-      body: i.body,
-      fromStaff: i.by === "staff",
-      visibility: "public",
-      authorUserId: i.openedBy,
-      createdAt: i.now,
-    };
-    const id = i.id ?? newId();
-    await insertTicket(tx, {
-      id,
-      kind: i.kind,
-      scope: i.scope,
-      orgId: i.orgId,
-      workspaceId: i.workspaceId ?? null,
-      subject: i.subject,
-      requesterUserId: i.requesterUserId,
-      openedBy: i.openedBy,
-      source: i.source,
-      suggestedCategory: i.suggestedCategory ?? null,
-      context: i.context ?? {},
-      ...next(null, { type: "opened", by: i.by }, i.now, requesterHasWritten([first])),
-      createdAt: i.now,
-      updatedAt: i.now,
-    });
-    await insertMessage(tx, id, first);
-    const t = found(await ticketById(tx, id));
-    if (i.replyEmail) await queueReplyEmail(tx, i.replyEmail, t, first, "opened");
-    return t;
-  });
+  const id = i.id ?? newId();
+  const messageId = newId();
+  return withImages(i.attach, id, messageId, (attachments) =>
+    c.transaction(async (tx) => {
+      const first: TicketMessage = {
+        id: messageId,
+        body: i.body,
+        fromStaff: i.by === "staff",
+        visibility: "public",
+        authorUserId: i.openedBy,
+        createdAt: i.now,
+        attachments,
+      };
+      await insertTicket(tx, {
+        id,
+        kind: i.kind,
+        scope: i.scope,
+        orgId: i.orgId,
+        workspaceId: i.workspaceId ?? null,
+        subject: i.subject,
+        requesterUserId: i.requesterUserId,
+        openedBy: i.openedBy,
+        source: i.source,
+        suggestedCategory: i.suggestedCategory ?? null,
+        context: i.context ?? {},
+        ...next(null, { type: "opened", by: i.by }, i.now, requesterHasWritten([first])),
+        createdAt: i.now,
+        updatedAt: i.now,
+      });
+      await insertMessage(tx, id, first);
+      const t = found(await ticketById(tx, id));
+      if (i.replyEmail) await queueReplyEmail(tx, i.replyEmail, t, first, "opened");
+      return t;
+    }),
+  );
 }
 
 export async function postMessage(
@@ -101,34 +107,39 @@ export async function postMessage(
     now: string;
     /** Emails the requester a staff reply; absent, nobody is emailed. */
     replyEmail?: ReplyEmail;
+    attach?: Attach | undefined;
   },
 ): Promise<Ticket> {
   if (i.visibility === "internal_note" && !i.fromStaff)
     throw new Error("Only staff write internal notes");
-  return c.transaction(async (tx) => {
-    const t = found(await lockTicket(tx, i.ticketId));
-    const m: TicketMessage = {
-      id: newId(),
-      body: i.body,
-      fromStaff: i.fromStaff,
-      visibility: i.visibility ?? "public",
-      authorUserId: i.authorUserId,
-      createdAt: i.now,
-    };
-    const ev: TicketEvent =
-      m.visibility === "internal_note"
-        ? { type: "internal_note" }
-        : { type: m.fromStaff ? "staff_replied" : "requester_replied" };
-    const written = requesterHasWritten([...t.messages, m]);
-    const replied = next(t, ev, i.now, written);
-    const clock = i.resolve ? next(replied, { type: "resolved" }, i.now, written) : replied;
-    const customerSeesChange = m.visibility === "public" || i.resolve === true;
-    await insertMessage(tx, t.id, m);
-    if (customerSeesChange) await writeClock(tx, t.id, clock, i.now);
-    if (i.replyEmail)
-      await queueReplyEmail(tx, i.replyEmail, t, m, i.resolve ? "resolved" : "replied");
-    return found(await ticketById(tx, t.id));
-  });
+  const messageId = newId();
+  return withImages(i.attach, i.ticketId, messageId, (attachments) =>
+    c.transaction(async (tx) => {
+      const t = found(await lockTicket(tx, i.ticketId));
+      const m: TicketMessage = {
+        id: messageId,
+        body: i.body,
+        fromStaff: i.fromStaff,
+        visibility: i.visibility ?? "public",
+        authorUserId: i.authorUserId,
+        createdAt: i.now,
+        attachments,
+      };
+      const ev: TicketEvent =
+        m.visibility === "internal_note"
+          ? { type: "internal_note" }
+          : { type: m.fromStaff ? "staff_replied" : "requester_replied" };
+      const written = requesterHasWritten([...t.messages, m]);
+      const replied = next(t, ev, i.now, written);
+      const clock = i.resolve ? next(replied, { type: "resolved" }, i.now, written) : replied;
+      const customerSeesChange = m.visibility === "public" || i.resolve === true;
+      await insertMessage(tx, t.id, m);
+      if (customerSeesChange) await writeClock(tx, t.id, clock, i.now);
+      if (i.replyEmail)
+        await queueReplyEmail(tx, i.replyEmail, t, m, i.resolve ? "resolved" : "replied");
+      return found(await ticketById(tx, t.id));
+    }),
+  );
 }
 
 export function resolveTicket(c: Conn, i: { ticketId: string; now: string }): Promise<Ticket> {

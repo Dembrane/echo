@@ -1424,6 +1424,11 @@ msgid "error.upload.file_not_found"
 msgstr "Не вдалося знайти цей файл. Можливо, його було вилучено."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:6
+msgid "error.support.attachment_not_found"
+msgstr "Не вдалося знайти це зображення. Можливо, його видалили або у вас немає доступу."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent.ts:13
 msgid "error.agent.insight_not_found"
 msgstr "Не вдалося знайти цей інсайт. Можливо, його було вилучено."
@@ -1519,7 +1524,7 @@ msgid "error.template.not_found"
 msgstr "Не вдалося знайти цей шаблон. Можливо, його було видалено."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/support.ts:6
+#: src/lib/errors/messages/support.ts:11
 msgid "error.support.ticket_not_found"
 msgstr "Ми не змогли знайти цей запит. Можливо, його видалили або ви не маєте до нього доступу."
 
@@ -1697,6 +1702,11 @@ msgstr "Ви не є учасником цього робочого просто
 #: src/lib/errors/messages/member.ts:63
 msgid "error.member.sole_admin_leave"
 msgstr "Ви єдиний адміністратор. Призначте іншого адміністратора перед тим, як вийти."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:16
+msgid "error.support.too_many_attachments"
+msgstr "Можна додати щонайбільше {max} зображень."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/feedback.ts:21

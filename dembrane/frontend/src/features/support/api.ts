@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { API_BASE_URL } from "@/config";
 import { apiJson } from "@/lib/apiJson";
 
 // Mirrors platform/packages/support/src/contract.ts.
@@ -23,6 +24,33 @@ export type TicketSource =
 	| "import";
 type Named = { id: string; name: string };
 
+export interface Attachment {
+	id: number;
+	filename: string;
+	content_type: string;
+	size: number;
+	/** An API path that redirects to the image. */
+	url: string;
+}
+
+/** The browser address of an attachment's API path. */
+export const attachmentHref = (url: string) =>
+	`${API_BASE_URL}${url.replace(/^\/api(?=\/)/, "")}`;
+
+/** JSON, or multipart once there are images: other values JSON-encoded, nulls left out. */
+export function withImages(
+	fields: Record<string, unknown>,
+	files: readonly File[],
+): unknown {
+	if (files.length === 0) return fields;
+	const form = new FormData();
+	for (const [k, v] of Object.entries(fields))
+		if (v !== null && v !== undefined)
+			form.append(k, typeof v === "string" ? v : JSON.stringify(v));
+	for (const f of files) form.append("attachments", f);
+	return form;
+}
+
 export interface CustomerMessage {
 	id: string;
 	body: string;
@@ -30,6 +58,7 @@ export interface CustomerMessage {
 	mine: boolean;
 	author_name: string | null;
 	created_at: string;
+	attachments: Attachment[];
 }
 
 export interface CustomerTicket {
@@ -58,6 +87,7 @@ export interface ClientContext {
 	locale?: string;
 	viewport?: string;
 	last_error?: { code: string; at: string };
+	replay_url?: string;
 }
 
 export interface RaiseRequest {
@@ -102,14 +132,18 @@ function useTicketChange<V>(send: (v: V) => Promise<CustomerTicket>) {
 }
 
 export const useRaiseTicket = () =>
-	useTicketChange((r: RaiseRequest) =>
-		apiJson<CustomerTicket>(TICKETS, { body: r, method: "POST" }),
+	useTicketChange(
+		({ files, ...r }: RaiseRequest & { files: readonly File[] }) =>
+			apiJson<CustomerTicket>(TICKETS, {
+				body: withImages({ ...r }, files),
+				method: "POST",
+			}),
 	);
 
 export const useReplyTicket = (id: string) =>
-	useTicketChange((body: string) =>
+	useTicketChange((r: { body: string; files: readonly File[] }) =>
 		apiJson<CustomerTicket>(`${TICKETS}/${id}/messages`, {
-			body: { body },
+			body: withImages({ body: r.body }, r.files),
 			method: "POST",
 		}),
 	);
