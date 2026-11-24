@@ -56,6 +56,7 @@ import { reportRoutes } from "@dembrane/reports";
 import { privacyRoutes, staffRoutes } from "@dembrane/staff";
 import { statsRoutes } from "@dembrane/stats";
 import { FilesystemStorage, localStorageHandler } from "@dembrane/storage";
+import { supportRoutes } from "@dembrane/support";
 import { queueSink, tenancyRoutes } from "@dembrane/tenancy";
 import { trainingRoutes } from "@dembrane/training";
 import { verifyRoutes } from "@dembrane/verify";
@@ -277,6 +278,7 @@ export function buildApp(deps: Deps) {
   app.route("/", responseRoutes(deps));
   app.route("/", pricingRoutes({ ...deps, storage: deps.files }));
   app.route("/", statsRoutes(deps));
+  app.route("/", supportRoutes({ ...deps, now: () => new Date() }));
   const conversations: ConversationsDeps = {
     db: deps.db,
     access: deps.access,

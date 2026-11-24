@@ -1,5 +1,6 @@
 import { UnavailableError, ValidationError } from "@dembrane/core";
 import { type Ctx, clientIp, type Env, requireUser } from "@dembrane/http";
+import { body, parse } from "@dembrane/http/zod";
 import { Hono } from "hono";
 import { assertPersonSends, staffCan } from "./access";
 import { addAnnex, removeAnnex } from "./annex";
@@ -76,7 +77,6 @@ import {
   upsertInvoice,
   voidDocument,
 } from "./staff";
-import { body, parse } from "./validate";
 
 /** A base64 PDF from a JSON body, checked to be one. */
 function pdfBytes(b64: string | null): Uint8Array | null {

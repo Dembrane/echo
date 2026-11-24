@@ -172,7 +172,11 @@ export async function ticketsOfOrg(c: Conn, orgId: string, scope?: TicketScope):
   return withMessages(c, rows);
 }
 
-export async function ticketCandidatesFor(c: Conn, v: ViewerFacts): Promise<Ticket[]> {
+export async function ticketCandidatesFor(
+  c: Conn,
+  v: ViewerFacts,
+  limit: number,
+): Promise<Ticket[]> {
   const rows = await c
     .select()
     .from(ticket)
@@ -194,7 +198,8 @@ export async function ticketCandidatesFor(c: Conn, v: ViewerFacts): Promise<Tick
         ),
       ),
     )
-    .orderBy(desc(ticket.updatedAt), desc(ticket.id));
+    .orderBy(desc(ticket.updatedAt), desc(ticket.id))
+    .limit(limit);
   return withMessages(c, rows);
 }
 
@@ -276,4 +281,52 @@ export async function userIdByEmail(c: Conn, email: string): Promise<string | nu
     .orderBy(asc(directus_users.id))
     .limit(1);
   return u?.id ?? null;
+}
+
+const ids = (xs: readonly (string | null)[]) => [
+  ...new Set(xs.filter((x): x is string => x !== null)),
+];
+
+export async function displayNames(
+  c: Conn,
+  userIds: readonly (string | null)[],
+): Promise<Map<string, string>> {
+  const want = ids(userIds);
+  if (!want.length) return new Map();
+  const rows = await c
+    .select({
+      id: directus_users.id,
+      first: directus_users.first_name,
+      last: directus_users.last_name,
+      email: directus_users.email,
+    })
+    .from(directus_users)
+    .where(inArray(directus_users.id, want));
+  return new Map(
+    rows.flatMap((u) => {
+      const name = [u.first, u.last].filter(Boolean).join(" ").trim() || u.email?.split("@")[0];
+      return name ? [[u.id, name] as const] : [];
+    }),
+  );
+}
+
+export async function placeNames(
+  c: Conn,
+  ts: readonly Pick<Ticket, "orgId" | "workspaceId">[],
+): Promise<{ orgs: Map<string, string>; workspaces: Map<string, string> }> {
+  const orgIds = ids(ts.map((t) => t.orgId));
+  const wsIds = ids(ts.map((t) => t.workspaceId));
+  const orgs = orgIds.length
+    ? await c.select({ id: org.id, name: org.name }).from(org).where(inArray(org.id, orgIds))
+    : [];
+  const workspaces = wsIds.length
+    ? await c
+        .select({ id: workspace.id, name: workspace.name })
+        .from(workspace)
+        .where(inArray(workspace.id, wsIds))
+    : [];
+  return {
+    orgs: new Map(orgs.map((o) => [o.id, o.name])),
+    workspaces: new Map(workspaces.map((w) => [w.id, w.name])),
+  };
 }

@@ -11,6 +11,7 @@ const shown = (v: ViewerFacts, t: Ticket): Ticket => ({
 });
 
 const RAISE_ON_WORKSPACE: Policy = "chat:use";
+const MY_TICKETS_LIMIT = 100;
 
 export async function raiseTicket(
   c: Conn,
@@ -48,9 +49,11 @@ export async function raiseTicket(
   });
 }
 
-/** Newest updated first; never internal tickets or notes. */
+/** The newest 100 by update; never internal tickets or notes. */
 export async function myTickets(c: Conn, v: ViewerFacts): Promise<Ticket[]> {
-  return (await ticketCandidatesFor(c, v)).filter((t) => canSee(v, t)).map((t) => shown(v, t));
+  return (await ticketCandidatesFor(c, v, MY_TICKETS_LIMIT))
+    .filter((t) => canSee(v, t))
+    .map((t) => shown(v, t));
 }
 
 export async function myTicket(c: Conn, v: ViewerFacts, id: string): Promise<Ticket> {

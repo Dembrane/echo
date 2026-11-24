@@ -50,6 +50,7 @@
         "@dembrane/staff": "workspace:*",
         "@dembrane/stats": "workspace:*",
         "@dembrane/storage": "workspace:*",
+        "@dembrane/support": "workspace:*",
         "@dembrane/tenancy": "workspace:*",
         "@dembrane/training": "workspace:*",
         "@dembrane/transcription": "workspace:*",
@@ -468,6 +469,7 @@
         "@dembrane/core": "workspace:*",
         "@dembrane/observability": "workspace:*",
         "hono": "^4.9.0",
+        "zod": "^4.1.0",
       },
     },
     "packages/i18n": {
@@ -781,7 +783,10 @@
         "@dembrane/access": "workspace:*",
         "@dembrane/core": "workspace:*",
         "@dembrane/db": "workspace:*",
+        "@dembrane/http": "workspace:*",
         "drizzle-orm": "^0.45.3",
+        "hono": "^4.9.0",
+        "zod": "^4.1.0",
       },
       "devDependencies": {
         "postgres": "^3.4.9",

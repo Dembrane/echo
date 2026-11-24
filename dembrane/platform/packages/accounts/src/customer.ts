@@ -7,6 +7,7 @@ import {
   ValidationError,
 } from "@dembrane/core";
 import type { Signed } from "@dembrane/http";
+import { fieldErrors } from "@dembrane/http/zod";
 import { localeOfEmail, resolveLocale, translator } from "@dembrane/i18n";
 import {
   canSee,
@@ -46,7 +47,6 @@ import { awaitingSlots, customerSlot, fieldsOf, type Slot, slotsOf } from "./sig
 import { type BillingRow, type DocumentRow, store } from "./storage";
 import { isTaskCode } from "./task-text";
 import { settleTask } from "./tasks";
-import { fieldErrors } from "./validate";
 import {
   billingView,
   confirmationText,

@@ -1,0 +1,127 @@
+import { z } from "zod";
+import {
+  INBOX_QUEUES,
+  MESSAGE_VISIBILITIES,
+  TICKET_CATEGORIES,
+  TICKET_KINDS,
+  TICKET_SCOPES,
+  TICKET_SOURCES,
+  TICKET_STATUSES,
+} from "./model";
+
+/** Support API: customer tickets and the staff inbox. Snake_case keys, ISO 8601 timestamps. */
+
+const text = (max: number) => z.string().trim().min(1).max(max);
+const nullish = <T extends z.ZodType>(s: T) => s.nullish().transform((v) => v ?? null);
+const IsoTime = z.iso.datetime({ offset: true });
+export const Id = z.guid();
+const Category = z.enum(TICKET_CATEGORIES);
+
+export const RaiseRequest = z.object({
+  workspace_id: nullish(Id),
+  kind: z.enum(["request", "feedback"]),
+  subject: text(255),
+  body: text(8000),
+  suggested_category: nullish(Category),
+  private: z.boolean(),
+  page_url: nullish(z.string().max(2000)),
+});
+export const ReplyRequest = z.object({ body: text(8000) });
+export const PrivacyRequest = z.object({ private: z.boolean() });
+
+export const InboxQuery = z.object({
+  queue: z.enum(INBOX_QUEUES).default("all"),
+  q: nullish(z.string().max(255)),
+});
+export const StaffOpenRequest = z.object({
+  internal: z.boolean().default(false),
+  requester_email: nullish(z.string().trim().max(255)),
+  workspace_id: nullish(Id),
+  subject: text(255),
+  body: text(8000),
+});
+export const StaffMessageRequest = z.object({
+  body: text(8000),
+  note: z.boolean().default(false),
+  resolve: z.boolean().default(false),
+});
+/** "me" is the staff member calling; no one else is assigned in v1. */
+export const StaffUpdateRequest = z.union([
+  z.strictObject({ assignee: z.literal("me").nullable() }),
+  z.strictObject({ category: Category.nullable() }),
+]);
+export const PlaceRequest = z.object({ workspace_id: Id });
+export const PersonQuery = z.object({ email: text(255) });
+export const UserParam = z.object({ userId: Id });
+
+const From = z.enum(["customer", "dembrane"]);
+const Named = z.object({ id: Id, name: z.string() });
+
+export const CustomerMessage = z.object({
+  id: Id,
+  body: z.string(),
+  from: From,
+  /** The viewer wrote it. */
+  mine: z.boolean(),
+  /** Customer view: null on own and dembrane's messages. Staff view: any author, null once gone. */
+  author_name: z.string().nullable(),
+  created_at: IsoTime,
+});
+/** Customer view: no notes, no triage. */
+export const CustomerTicket = z.object({
+  id: Id,
+  number: z.number().int(),
+  subject: z.string(),
+  status: z.enum(TICKET_STATUSES),
+  kind: z.enum(TICKET_KINDS),
+  scope: z.enum(TICKET_SCOPES),
+  private: z.boolean(),
+  mine: z.boolean(),
+  can_change_privacy: z.boolean(),
+  workspace: Named.nullable(),
+  org: Named.nullable(),
+  suggested_category: Category.nullable(),
+  created_at: IsoTime,
+  updated_at: IsoTime,
+  resolved_at: IsoTime.nullable(),
+  messages: z.array(CustomerMessage),
+});
+export const CustomerTicketList = z.object({ tickets: z.array(CustomerTicket) });
+
+export const InboxRow = z.object({
+  id: Id,
+  number: z.number().int(),
+  subject: z.string(),
+  status: z.enum(TICKET_STATUSES),
+  kind: z.enum(TICKET_KINDS),
+  scope: z.enum(TICKET_SCOPES),
+  source: z.enum(TICKET_SOURCES),
+  private: z.boolean(),
+  org_id: Id.nullable(),
+  org_name: z.string().nullable(),
+  workspace_id: Id.nullable(),
+  workspace_name: z.string().nullable(),
+  requester_user_id: Id.nullable(),
+  requester_email: z.string().nullable(),
+  opened_by: Id.nullable(),
+  assignee_user_id: Id.nullable(),
+  category: Category.nullable(),
+  suggested_category: Category.nullable(),
+  created_at: IsoTime,
+  updated_at: IsoTime,
+  first_response_at: IsoTime.nullable(),
+  resolved_at: IsoTime.nullable(),
+});
+export const InboxList = z.object({ tickets: z.array(InboxRow) });
+
+export const StaffMessage = CustomerMessage.extend({ visibility: z.enum(MESSAGE_VISIBILITIES) });
+export const StaffTicket = InboxRow.extend({ messages: z.array(StaffMessage) });
+
+export const WorkspaceChoice = z.object({ id: Id, name: z.string(), org_name: z.string() });
+export const PersonWorkspaces = z.object({ workspaces: z.array(WorkspaceChoice) });
+export const Person = z.object({ user_id: Id, workspaces: z.array(WorkspaceChoice) });
+
+export type CustomerTicket = z.infer<typeof CustomerTicket>;
+export type InboxRow = z.infer<typeof InboxRow>;
+export type StaffTicket = z.infer<typeof StaffTicket>;
+export type WorkspaceChoice = z.infer<typeof WorkspaceChoice>;
