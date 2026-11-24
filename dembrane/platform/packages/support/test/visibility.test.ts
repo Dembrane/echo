@@ -24,38 +24,33 @@ const placement: Record<TicketScope, { orgId: string | null; workspaceId: string
   unplaced: { orgId: null, workspaceId: null },
 };
 
-const rows: [TicketScope, boolean, keyof typeof viewers, boolean][] = [
-  ["workspace", false, "requester", true],
-  ["workspace", false, "workspaceAdmin", true],
-  ["workspace", false, "otherWorkspaceAdmin", false],
-  ["workspace", false, "accountRole", false],
-  ["workspace", false, "other", false],
-  ["workspace", false, "staff", true],
-  ["workspace", true, "requester", true],
-  ["workspace", true, "workspaceAdmin", false],
-  ["workspace", true, "staff", true],
-  ["account", false, "accountRole", true],
-  ["account", false, "otherAccountRole", false],
-  ["account", false, "requester", true],
-  ["account", false, "workspaceAdmin", false],
-  ["account", true, "accountRole", false],
-  ["internal", false, "staff", true],
-  ["internal", false, "requester", false],
-  ["internal", false, "workspaceAdmin", false],
-  ["internal", false, "accountRole", false],
-  ["internal", false, "other", false],
-  ["unplaced", false, "requester", true],
-  ["unplaced", false, "staff", true],
-  ["unplaced", false, "accountRole", false],
+const rows: [TicketScope, keyof typeof viewers, boolean][] = [
+  ["workspace", "requester", true],
+  ["workspace", "workspaceAdmin", true],
+  ["workspace", "otherWorkspaceAdmin", false],
+  ["workspace", "accountRole", false],
+  ["workspace", "other", false],
+  ["workspace", "staff", true],
+  ["account", "accountRole", true],
+  ["account", "otherAccountRole", false],
+  ["account", "requester", true],
+  ["account", "workspaceAdmin", false],
+  ["internal", "staff", true],
+  ["internal", "requester", false],
+  ["internal", "workspaceAdmin", false],
+  ["internal", "accountRole", false],
+  ["internal", "other", false],
+  ["unplaced", "requester", true],
+  ["unplaced", "staff", true],
+  ["unplaced", "accountRole", false],
 ];
 
-test.each(rows)("%s private=%p viewer=%s -> %p", (scope, priv, who, want) => {
+test.each(rows)("%s viewer=%s -> %p", (scope, who, want) => {
   const kind: TicketKind = scope === "internal" ? "internal" : "request";
   expect(
     canSee(viewers[who], {
       kind,
       scope,
-      private: priv,
       requesterUserId: scope === "internal" ? null : "u1",
       ...placement[scope],
     }),
@@ -66,7 +61,6 @@ test("a workspace ticket whose workspace was deleted reaches no workspace admin"
   const orphan = {
     kind: "request" as const,
     scope: "workspace" as const,
-    private: false,
     requesterUserId: "u1",
     orgId: "org-1",
     workspaceId: null,

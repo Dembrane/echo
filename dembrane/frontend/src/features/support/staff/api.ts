@@ -22,7 +22,6 @@ export interface InboxRow {
 	kind: CustomerTicket["kind"];
 	scope: CustomerTicket["scope"];
 	source: string;
-	private: boolean;
 	org_id: string | null;
 	org_name: string | null;
 	workspace_id: string | null;

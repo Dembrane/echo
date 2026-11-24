@@ -54,18 +54,23 @@ async function raise(topic: string) {
 	return calls.find((c) => c.method === "POST");
 }
 
-it("raises a shared ticket on the current workspace by default", async () => {
+it("raises a ticket on the current workspace by default and says who sees it", async () => {
 	ws.list = [A, B];
 	ws.current = B.id;
 	open("/en-US/w/ws-b/projects");
 	expect(screen.getByRole("textbox", { name: "Where?" })).toBeTruthy();
+	expect(
+		screen.getByText("You, your admins and dembrane can see this ticket."),
+	).toBeTruthy();
+	expect(
+		screen.queryByRole("radiogroup", { name: "Who can see it?" }),
+	).toBeNull();
 	const sent = await raise("Something's wrong");
 	expect(sent).toEqual({
 		body: {
 			body: "It stops at 80%.",
 			kind: "request",
 			page_url: `${window.location.origin}/en-US/w/ws-b/projects`,
-			private: false,
 			subject: "Upload stuck",
 			suggested_category: "problem",
 			workspace_id: B.id,
@@ -75,16 +80,21 @@ it("raises a shared ticket on the current workspace by default", async () => {
 	});
 });
 
-it("sends private when the person chooses Private", async () => {
-	ws.list = [A];
-	ws.current = A.id;
+it("names each place by workspace and org, since most workspaces are called Default", async () => {
+	const acme = { ...A, name: "Default", org_name: "Acme" };
+	const globex = { ...B, name: "Default", org_name: "Globex" };
+	ws.list = [acme, globex];
+	ws.current = globex.id;
 	open();
-	fireEvent.click(screen.getByRole("radio", { name: /^Private/ }));
+	const where = screen.getByRole("textbox", { name: "Where?" });
+	expect((where as HTMLInputElement).value).toBe("Default (Globex)");
+	fireEvent.click(where);
+	fireEvent.click(screen.getByRole("option", { name: "Default (Acme)" }));
 	const sent = await raise("An idea");
 	expect(sent?.body).toMatchObject({
 		kind: "feedback",
-		private: true,
 		suggested_category: "idea",
+		workspace_id: acme.id,
 	});
 });
 

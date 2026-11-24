@@ -31,9 +31,7 @@ export interface CustomerTicket {
 	status: TicketStatus;
 	kind: "request" | "feedback" | "internal";
 	scope: "workspace" | "account" | "unplaced" | "internal";
-	private: boolean;
 	mine: boolean;
-	can_change_privacy: boolean;
 	workspace: Named | null;
 	org: Named | null;
 	suggested_category: TicketCategory | null;
@@ -49,7 +47,6 @@ export interface RaiseRequest {
 	subject: string;
 	body: string;
 	suggested_category: TicketCategory | null;
-	private: boolean;
 	page_url: string | null;
 }
 
@@ -100,12 +97,4 @@ export const useReplyTicket = (id: string) =>
 export const useResolveTicket = (id: string) =>
 	useTicketChange<void>(() =>
 		apiJson<CustomerTicket>(`${TICKETS}/${id}/resolve`, { method: "POST" }),
-	);
-
-export const useSetPrivate = (id: string) =>
-	useTicketChange((priv: boolean) =>
-		apiJson<CustomerTicket>(`${TICKETS}/${id}`, {
-			body: { private: priv },
-			method: "PATCH",
-		}),
 	);

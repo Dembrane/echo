@@ -19,6 +19,11 @@ msgstr ""
 #~ msgstr "Introduce al menos uno de tus números de VAT, KvK o KBO."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:6
+#~ msgid "error.support.only_requester"
+#~ msgstr "Solo la persona que creó este ticket puede cambiar quién lo ve."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/request.ts:5
 msgid "error.request.field_empty"
 msgstr "{field} no puede estar vacío. Rellénalo o elimínalo."
@@ -442,11 +447,6 @@ msgstr "Solo quien lo invitó, un administrador o Facturación pueden cambiar lo
 #: src/lib/errors/messages/room.ts:38
 msgid "error.room.remove_forbidden"
 msgstr "Solo quien lo invitó, un administrador o Facturación pueden quitarlo."
-
-#. js-lingui-explicit-id
-#: src/lib/errors/messages/support.ts:6
-msgid "error.support.only_requester"
-msgstr "Solo la persona que creó este ticket puede cambiar quién lo ve."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/invite.ts:44
@@ -1519,9 +1519,9 @@ msgid "error.template.not_found"
 msgstr "No pudimos encontrar esta plantilla. Puede que se haya eliminado."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/support.ts:10
+#: src/lib/errors/messages/support.ts:6
 msgid "error.support.ticket_not_found"
-msgstr "No pudimos encontrar este ticket. Puede que sea privado o que se haya eliminado."
+msgstr "No pudimos encontrar este ticket. Puede que se haya eliminado o que no tengas acceso."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/verify.ts:32

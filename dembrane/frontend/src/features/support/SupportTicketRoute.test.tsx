@@ -30,11 +30,7 @@ afterEach(cleanup);
 const fails = (status: number, body: object) =>
 	new Response(JSON.stringify(body), { status });
 
-function show(
-	t: CustomerTicket,
-	answer: (c: Call) => unknown = (c) =>
-		c.method === "PATCH" ? { ...t, private: !t.private } : t,
-) {
+function show(t: CustomerTicket, answer: (c: Call) => unknown = () => t) {
 	const calls = fakeApi(answer);
 	renderAt(
 		`/en-US/support/${t.id}`,
@@ -126,30 +122,11 @@ it("marks an open ticket as solved", async () => {
 	);
 });
 
-it("lets the requester make the ticket private", async () => {
-	const calls = show(ticket());
-	await thread();
+it("names the ticket's workspace with its org in the header", async () => {
+	show(ticket());
 	expect(
-		screen.getByText("You, your admins and dembrane can see this ticket."),
+		await screen.findByText("#12 · Gemeente Testdorp (Testdorp)"),
 	).toBeTruthy();
-	fireEvent.click(screen.getByRole("radio", { name: /^Private/ }));
-	await waitFor(() =>
-		expect(calls.at(-1)).toMatchObject({
-			body: { private: true },
-			method: "PATCH",
-			path: `/v2/support/tickets/${ticket().id}`,
-		}),
-	);
-});
-
-it("shows only the label to someone who cannot change who sees it", async () => {
-	show(ticket({ can_change_privacy: false, mine: false }));
-	await thread();
-	expect(screen.getByText("Shared")).toBeTruthy();
-	expect(screen.queryByRole("radio")).toBeNull();
-	expect(
-		screen.queryByText("You, your admins and dembrane can see this ticket."),
-	).toBeNull();
 });
 
 it("clears a failed reply's notice once Mark as solved succeeds", async () => {

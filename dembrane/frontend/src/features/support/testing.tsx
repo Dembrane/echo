@@ -84,7 +84,6 @@ export const message = (
 });
 
 export const ticket = (over: Partial<CustomerTicket> = {}): CustomerTicket => ({
-	can_change_privacy: true,
 	created_at: "2026-11-24T10:00:00.000Z",
 	id: "0199a1bd-0000-7000-8000-0000000000a1",
 	kind: "request",
@@ -92,7 +91,6 @@ export const ticket = (over: Partial<CustomerTicket> = {}): CustomerTicket => ({
 	mine: true,
 	number: 12,
 	org: { id: "0199a1bd-0000-7000-8000-0000000000c1", name: "Testdorp" },
-	private: false,
 	resolved_at: null,
 	scope: "workspace",
 	status: "waiting_on_dembrane",
@@ -130,7 +128,6 @@ export const staffTicket = (over: Partial<StaffTicket> = {}): StaffTicket => ({
 	opened_by: REQUESTER_ID,
 	org_id: "0199a1bd-0000-7000-8000-0000000000c1",
 	org_name: "Testdorp",
-	private: false,
 	requester_email: "ada@testdorp.example",
 	requester_user_id: REQUESTER_ID,
 	resolved_at: null,

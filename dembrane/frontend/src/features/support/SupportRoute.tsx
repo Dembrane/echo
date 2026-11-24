@@ -17,8 +17,9 @@ import { I18nLink } from "@/components/common/i18nLink";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { type CustomerTicket, useMyTickets } from "./api";
+import { ticketWorkspace } from "./labels";
 import { NewTicketModal } from "./NewTicketModal";
-import { Badges } from "./parts";
+import { StatusBadge } from "./parts";
 
 export const SupportRoute = () => {
 	useDocumentTitle(t`Support | dembrane`);
@@ -62,6 +63,7 @@ export const SupportRoute = () => {
 function TicketRow({ ticket }: { ticket: CustomerTicket }) {
 	const { state } = useLocation();
 	const formatDate = useFormatDate();
+	const place = ticketWorkspace(ticket);
 	return (
 		<I18nLink
 			to={`/support/${ticket.id}`}
@@ -79,11 +81,11 @@ function TicketRow({ ticket }: { ticket: CustomerTicket }) {
 							{ticket.subject}
 						</Text>
 						<Text size="xs" c="dimmed" truncate>
-							{ticket.workspace && `${ticket.workspace.name} · `}
+							{place && `${place} · `}
 							{formatDate(ticket.updated_at)}
 						</Text>
 					</Stack>
-					<Badges ticket={ticket} />
+					<StatusBadge ticket={ticket} />
 				</Group>
 			</Paper>
 		</I18nLink>

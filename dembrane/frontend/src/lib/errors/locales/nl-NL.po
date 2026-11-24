@@ -19,6 +19,11 @@ msgstr ""
 #~ msgstr "Voer minimaal één van je VAT-, KvK- of KBO-nummers in."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:6
+#~ msgid "error.support.only_requester"
+#~ msgstr "Alleen de persoon die dit ticket heeft ingediend, kan aanpassen wie het ziet."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/request.ts:5
 msgid "error.request.field_empty"
 msgstr "{field} kan niet leeg zijn. Vul het in of verwijder het."
@@ -442,11 +447,6 @@ msgstr "Alleen wie diegene heeft uitgenodigd, een beheerder of Facturering kan a
 #: src/lib/errors/messages/room.ts:38
 msgid "error.room.remove_forbidden"
 msgstr "Alleen wie diegene heeft uitgenodigd, een beheerder of Facturering kan diegene eruit halen."
-
-#. js-lingui-explicit-id
-#: src/lib/errors/messages/support.ts:6
-msgid "error.support.only_requester"
-msgstr "Alleen de persoon die dit ticket heeft ingediend, kan aanpassen wie het ziet."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/invite.ts:44
@@ -1519,9 +1519,9 @@ msgid "error.template.not_found"
 msgstr "We konden deze template niet vinden. Mogelijk is deze verwijderd."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/support.ts:10
+#: src/lib/errors/messages/support.ts:6
 msgid "error.support.ticket_not_found"
-msgstr "We konden dit ticket niet vinden. Het is mogelijk privé of verwijderd."
+msgstr "We konden dit ticket niet vinden. Het is mogelijk verwijderd of je hebt er geen toegang toe."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/verify.ts:32

@@ -1,5 +1,5 @@
 import { t } from "@lingui/core/macro";
-import type { InboxRow, Queue, StaffMessage, WorkspaceChoice } from "./api";
+import type { InboxRow, Queue, StaffMessage } from "./api";
 
 export const QUEUES: { value: Queue; label: () => string }[] = [
 	{ label: () => t`Unassigned`, value: "unassigned" },
@@ -28,8 +28,3 @@ export const placeLabel = (row: InboxRow): string =>
 
 export const staffAuthorLabel = (m: StaffMessage): string =>
 	m.mine ? t`You` : (m.author_name ?? t`Former user`);
-
-export const workspaceOption = (w: WorkspaceChoice) => ({
-	label: `${w.name} (${w.org_name})`,
-	value: w.id,
-});

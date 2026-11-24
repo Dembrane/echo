@@ -203,11 +203,9 @@ run("support service", () => {
     ]);
   });
 
-  test("orgTickets hides internal tickets and other people's private tickets from account roles", async () => {
+  test("orgTickets hides internal tickets from account roles", async () => {
     const orgId = await newOrg();
-    await customerOpens(orgId, "Shared", at(0));
-    const mine = await customerOpens(orgId, "Private", at(1));
-    await sql`update support_ticket set private = true where id = ${mine.id}`;
+    await customerOpens(orgId, "Export", at(0));
     await openTicket(db, {
       orgId,
       scope: "internal",
@@ -222,10 +220,10 @@ run("support service", () => {
     });
     const subjects = async (v: ViewerFacts, scope?: TicketScope) =>
       (await orgTickets(db, orgId, v, scope)).map((t) => t.subject);
-    expect(await subjects(colleague(orgId))).toEqual(["Shared"]);
-    expect(await subjects(customer(orgId))).toEqual(["Private", "Shared"]);
-    expect(await subjects(staff)).toEqual(["Internal", "Private", "Shared"]);
-    expect(await subjects(staff, "account")).toEqual(["Private", "Shared"]);
+    expect(await subjects(colleague(orgId))).toEqual(["Export"]);
+    expect(await subjects(customer(orgId))).toEqual(["Export"]);
+    expect(await subjects(staff)).toEqual(["Internal", "Export"]);
+    expect(await subjects(staff, "account")).toEqual(["Export"]);
   });
 
   test("internal notes never reach a non-staff viewer", async () => {

@@ -128,7 +128,6 @@ run("support routes", () => {
       subject: "Export fails",
       body: "It spins forever",
       suggested_category: "problem",
-      private: false,
       page_url: "https://dashboard.example/en-US/projects",
       ...over,
     });
@@ -151,15 +150,14 @@ run("support routes", () => {
     const { orgId, ws, requester } = await team();
     const r = await raise(requester, ws);
     expect(r.status).toBe(201);
+    for (const gone of ["private", "can_change_privacy"]) expect(r.data).not.toHaveProperty(gone);
     const t = K.CustomerTicket.parse(r.data);
     expect(t).toMatchObject({
       subject: "Export fails",
       status: "waiting_on_dembrane",
       kind: "request",
       scope: "workspace",
-      private: false,
       mine: true,
-      can_change_privacy: true,
       workspace: { id: ws, name: "Research" },
       org: { id: orgId, name: "Acme" },
       suggested_category: "problem",
@@ -203,7 +201,6 @@ run("support routes", () => {
     expect((await raise(requester, ws, { subject: " " })).status).toBe(422);
     expect((await raise(requester, ws, { subject: "x".repeat(256) })).status).toBe(422);
     expect((await raise(requester, ws, { kind: "internal" })).status).toBe(422);
-    expect((await raise(requester, ws, { private: undefined })).status).toBe(422);
     expect((await call(requester, "POST", `${T}/${t.id}/messages`, {})).status).toBe(422);
     expect(
       (await call(staff, "POST", `${S}/tickets/${t.id}/place`, { workspace_id: "x" })).status,
@@ -217,14 +214,14 @@ run("support routes", () => {
     expect(await where(`${S}/people`)).toEqual([422, [["query", "email"]]]);
   });
 
-  test("another person's private ticket is 404 to a workspace admin and an outsider", async () => {
+  test("another person's ticket reads for the workspace admin and is 404 to an outsider", async () => {
     const { ws, requester, wsAdmin } = await team();
-    const t = await raised(requester, ws, { private: true });
-    for (const who of [wsAdmin, await person()])
-      expect(refused(await call(who, "GET", `${T}/${t.id}`))).toEqual([
-        404,
-        "support.ticket_not_found",
-      ]);
+    const t = await raised(requester, ws);
+    expect((await call(wsAdmin, "GET", `${T}/${t.id}`)).status).toBe(200);
+    expect(refused(await call(await person(), "GET", `${T}/${t.id}`))).toEqual([
+      404,
+      "support.ticket_not_found",
+    ]);
   });
 
   test("others' messages carry the author's name; own and dembrane's carry none", async () => {
@@ -234,7 +231,7 @@ run("support routes", () => {
     await call(staff, "POST", `${S}/tickets/${t.id}/messages`, { body: "On it" });
     const names = (x: K.CustomerTicket) => x.messages.map((m) => [m.from, m.author_name, m.mine]);
     const asAdmin = await thread(wsAdmin, t.id);
-    expect(asAdmin).toMatchObject({ mine: false, can_change_privacy: false });
+    expect(asAdmin.mine).toBe(false);
     expect(names(asAdmin)).toEqual([
       ["customer", "Ada Lovelace", false],
       ["customer", null, true],
@@ -260,18 +257,6 @@ run("support routes", () => {
       ["It spins forever", true, null],
       ["Seeing it too", false, null],
     ]);
-  });
-
-  test("only the requester switches privacy; a private ticket leaves the admin's view", async () => {
-    const { ws, requester, wsAdmin } = await team();
-    const t = await raised(requester, ws);
-    expect(refused(await call(wsAdmin, "PATCH", `${T}/${t.id}`, { private: true }))).toEqual([
-      403,
-      "support.only_requester",
-    ]);
-    const r = await call(requester, "PATCH", `${T}/${t.id}`, { private: true });
-    expect(K.CustomerTicket.parse(r.data).private).toBe(true);
-    expect((await call(wsAdmin, "GET", `${T}/${t.id}`)).status).toBe(404);
   });
 
   test("the requester solves a ticket and a reply reopens it", async () => {
@@ -443,7 +428,6 @@ run("support routes", () => {
         subject: `Ticket ${i}`,
         body: "b",
         suggestedCategory: null,
-        private: false,
         pageUrl: null,
         now: new Date(Date.UTC(2026, 9, 1) + i * 60_000).toISOString(),
       });

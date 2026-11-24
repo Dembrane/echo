@@ -75,11 +75,11 @@ it("invites a first question when there are no tickets", async () => {
 	).toBeTruthy();
 });
 
-it("lists each ticket with its number, place, status and who sees it", async () => {
-	list([ticket({ private: true, status: "waiting_on_customer" })]);
+it("lists each ticket with its number, place and status", async () => {
+	list([ticket({ status: "waiting_on_customer" })]);
 	const row = await screen.findByRole("link", { name: /Upload stuck/ });
 	expect(row.getAttribute("href")).toBe(`/en-US/support/${ticket().id}`);
-	for (const text of ["#12", "Gemeente Testdorp", "We replied", "Private"])
+	for (const text of ["#12", "Gemeente Testdorp (Testdorp)", "We replied"])
 		expect(row.textContent).toContain(text);
 });
 

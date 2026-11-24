@@ -46,7 +46,6 @@ export type Ticket = Clock & {
   number: number;
   kind: TicketKind;
   scope: TicketScope;
-  private: boolean;
   orgId: string | null;
   workspaceId: string | null;
   subject: string;

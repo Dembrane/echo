@@ -25,10 +25,9 @@ import {
 	useMyTicket,
 	useReplyTicket,
 	useResolveTicket,
-	useSetPrivate,
 } from "./api";
-import { authorLabel } from "./labels";
-import { Badges, WhoCanSee } from "./parts";
+import { authorLabel, ticketWorkspace } from "./labels";
+import { StatusBadge } from "./parts";
 
 export const SupportTicketRoute = () => {
 	const { ticketId = "" } = useParams();
@@ -66,23 +65,22 @@ function Thread({ ticket }: { ticket: CustomerTicket }) {
 	const [reply, setReply] = useState("");
 	const send = useReplyTicket(ticket.id);
 	const resolve = useResolveTicket(ticket.id);
-	const privacy = useSetPrivate(ticket.id);
 	const formatDate = useFormatDate();
 	const resolved = ticket.status === "resolved";
+	const place = ticketWorkspace(ticket);
 	const clearErrors = () => {
 		send.reset();
 		resolve.reset();
-		privacy.reset();
 	};
 	return (
 		<Stack gap="lg">
 			<Stack gap={4}>
 				<Text size="sm" c="dimmed">
 					#{ticket.number}
-					{ticket.workspace && ` · ${ticket.workspace.name}`}
+					{place && ` · ${place}`}
 				</Text>
 				<Title order={3}>{ticket.subject}</Title>
-				<Badges ticket={ticket} />
+				<StatusBadge ticket={ticket} />
 			</Stack>
 			<Stack
 				component="ul"
@@ -162,18 +160,6 @@ function Thread({ ticket }: { ticket: CustomerTicket }) {
 				</Group>
 				<ErrorNotice error={send.error ?? resolve.error} />
 			</Stack>
-			{ticket.can_change_privacy && (
-				<Stack gap="xs">
-					<WhoCanSee
-						value={privacy.isPending ? privacy.variables : ticket.private}
-						onChange={(priv) => {
-							clearErrors();
-							privacy.mutate(priv);
-						}}
-					/>
-					<ErrorNotice error={privacy.error} />
-				</Stack>
-			)}
 		</Stack>
 	);
 }

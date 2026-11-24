@@ -26,7 +26,7 @@ import { I18nLink } from "@/components/common/i18nLink";
 import { StaffOnlyNotice } from "@/components/common/StaffOnlyNotice";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { useV2Me } from "@/hooks/useV2Me";
-import { CATEGORY_ORDER, categoryLabel } from "../labels";
+import { CATEGORY_ORDER, categoryLabel, workspaceOption } from "../labels";
 import {
 	type StaffTicket,
 	usePersonWorkspaces,
@@ -36,12 +36,7 @@ import {
 	useStaffTicket,
 	useStaffUpdate,
 } from "./api";
-import {
-	placeLabel,
-	staffAuthorLabel,
-	staffStatusLabel,
-	workspaceOption,
-} from "./labels";
+import { placeLabel, staffAuthorLabel, staffStatusLabel } from "./labels";
 
 /** Staff: one ticket, internal notes included, with the triage controls. */
 export const StaffTicketRoute = () => {

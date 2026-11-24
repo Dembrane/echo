@@ -6,6 +6,7 @@ import {
 	Radio,
 	Select,
 	Stack,
+	Text,
 	Textarea,
 	TextInput,
 } from "@mantine/core";
@@ -16,9 +17,14 @@ import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { canRaiseSupport } from "@/lib/roles";
 import { useRaiseTicket } from "./api";
-import { categoryLabel, TOPIC_ORDER, TOPICS, type Topic } from "./labels";
+import {
+	categoryLabel,
+	TOPIC_ORDER,
+	TOPICS,
+	type Topic,
+	workspaceOption,
+} from "./labels";
 import { pageUrl } from "./origin";
-import { WhoCanSee } from "./parts";
 
 export function NewTicketModal({
 	opened,
@@ -53,7 +59,6 @@ function NewTicketForm({ onRaised }: { onRaised: () => void }) {
 	const [topic, setTopic] = useState<Topic | null>(null);
 	const [subject, setSubject] = useState("");
 	const [body, setBody] = useState("");
-	const [priv, setPriv] = useState(false);
 	const ready = topic !== null && subject.trim() !== "" && body.trim() !== "";
 
 	const send = () => {
@@ -63,7 +68,6 @@ function NewTicketForm({ onRaised }: { onRaised: () => void }) {
 				body,
 				kind: TOPICS[topic].kind,
 				page_url: pageUrl(state),
-				private: priv,
 				subject,
 				suggested_category: topic,
 				workspace_id: where,
@@ -93,7 +97,7 @@ function NewTicketForm({ onRaised }: { onRaised: () => void }) {
 			{places.length > 0 && (
 				<Select
 					label={<Trans>Where?</Trans>}
-					data={places.map((w) => ({ label: w.name, value: w.id }))}
+					data={places.map(workspaceOption)}
 					value={where}
 					onChange={setPicked}
 					allowDeselect={false}
@@ -114,13 +118,17 @@ function NewTicketForm({ onRaised }: { onRaised: () => void }) {
 				maxRows={12}
 				maxLength={8000}
 			/>
-			<WhoCanSee value={priv} onChange={setPriv} />
 			{raise.error && <ErrorNotice error={raise.error} />}
-			<Group>
-				<Button onClick={send} disabled={!ready} loading={raise.isPending}>
-					<Trans>Send</Trans>
-				</Button>
-			</Group>
+			<Stack gap="xs">
+				<Group>
+					<Button onClick={send} disabled={!ready} loading={raise.isPending}>
+						<Trans>Send</Trans>
+					</Button>
+				</Group>
+				<Text size="sm" c="dimmed">
+					<Trans>You, your admins and dembrane can see this ticket.</Trans>
+				</Text>
+			</Stack>
 		</Stack>
 	);
 }

@@ -1236,7 +1236,7 @@ msgstr "Un projet réunit tout ce qui concerne un sujet. Partagez son lien avec 
 msgid "A public page needs a higher plan. Switch Public page off under Share to show the other changes."
 msgstr "Une page publique nécessite une offre supérieure. Désactive Page publique dans Partager pour afficher les autres modifications."
 
-#: src/features/support/labels.ts:17
+#: src/features/support/labels.ts:22
 msgid "A question"
 msgstr "Une question"
 
@@ -1410,7 +1410,7 @@ msgstr "Compte"
 msgid "Account & security"
 msgstr "Compte et sécurité"
 
-#: src/features/support/labels.ts:13
+#: src/features/support/labels.ts:18
 msgid "Account and access"
 msgstr "Compte et accès"
 
@@ -1602,7 +1602,7 @@ msgstr "Ajoutez le texte de l'objectif avant d'appliquer."
 msgid "Add images"
 msgstr "Ajouter des images"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:215
+#: src/features/support/staff/StaffTicketRoute.tsx:210
 msgid "Add internal note"
 msgstr "Ajouter une note interne"
 
@@ -2169,7 +2169,7 @@ msgstr "Une erreur s'est produite."
 msgid "An event or a workshop."
 msgstr "Un événement ou un atelier."
 
-#: src/features/support/labels.ts:15
+#: src/features/support/labels.ts:20
 msgid "An idea"
 msgstr "Une idée"
 
@@ -2628,11 +2628,11 @@ msgstr "Demander à votre administrateur"
 msgid "Assign"
 msgstr "Attribuer"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:260
+#: src/features/support/staff/StaffTicketRoute.tsx:255
 msgid "Assign to me"
 msgstr "M'assigner"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:274
+#: src/features/support/staff/StaffTicketRoute.tsx:269
 msgid "Assigned to {holder}"
 msgstr "Assigné à {holder}"
 
@@ -3004,7 +3004,7 @@ msgstr "Facturé dans le forfait de votre organisation, avec vos autres espaces 
 #: src/routes/organisation/OrganisationRoute.tsx:862
 #: src/routes/organisation/OrganisationRoute.tsx:914
 #: src/lib/roles.ts:13
-#: src/features/support/labels.ts:14
+#: src/features/support/labels.ts:19
 #: src/features/sidebar/views/org/OrgSettingsView.tsx:49
 #: src/components/invite/RoleSelect.tsx:48
 msgid "Billing"
@@ -3310,7 +3310,7 @@ msgstr "Carte"
 msgid "Catch up {0}"
 msgstr "Rattrapage {0}"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:278
+#: src/features/support/staff/StaffTicketRoute.tsx:273
 #: src/features/support/staff/InboxPanel.tsx:121
 msgid "Category"
 msgstr "Catégorie"
@@ -7677,7 +7677,7 @@ msgstr "Instructions pour générer le résultat de la vérification"
 msgid "Internal"
 msgstr "Interne"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:151
+#: src/features/support/staff/StaffTicketRoute.tsx:146
 msgid "Internal note"
 msgstr "Note interne"
 
@@ -8950,7 +8950,7 @@ msgstr "Marquer comme présent"
 msgid "Mark as read"
 msgstr "Marquer comme lue"
 
-#: src/features/support/SupportTicketRoute.tsx:149
+#: src/features/support/SupportTicketRoute.tsx:147
 msgid "Mark as solved"
 msgstr "Marquer comme résolu"
 
@@ -9078,7 +9078,7 @@ msgstr "Mémoire"
 msgid "Memory removed"
 msgstr "Mémoire supprimée"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:199
+#: src/features/support/staff/StaffTicketRoute.tsx:194
 #: src/features/support/staff/StaffNewTicketModal.tsx:120
 msgid "Message"
 msgstr "Message"
@@ -9087,8 +9087,8 @@ msgstr "Message"
 msgid "Message is too long (maximum 32,000 characters). Please attach conversations or shorten your message."
 msgstr "Le message est trop long (32 000 caractères maximum). Veuillez joindre des conversations ou raccourcir votre message."
 
-#: src/features/support/SupportTicketRoute.tsx:89
-#: src/features/support/staff/StaffTicketRoute.tsx:134
+#: src/features/support/SupportTicketRoute.tsx:87
+#: src/features/support/staff/StaffTicketRoute.tsx:129
 msgid "Messages"
 msgstr "Messages"
 
@@ -9528,8 +9528,8 @@ msgstr "Les nouveaux projets n'ajoutent plus dembrane comme terme de transcripti
 #~ msgid "New runs"
 #~ msgstr "Nouvelles analyses"
 
-#: src/features/support/SupportRoute.tsx:39
-#: src/features/support/NewTicketModal.tsx:34
+#: src/features/support/SupportRoute.tsx:40
+#: src/features/support/NewTicketModal.tsx:40
 #: src/features/support/staff/StaffNewTicketModal.tsx:34
 #: src/features/support/staff/InboxPanel.tsx:72
 msgid "New ticket"
@@ -10056,7 +10056,7 @@ msgstr "Aucune tension pour l'instant. Elles apparaîtront après la première a
 msgid "No tickets here."
 msgstr "Aucun ticket ici."
 
-#: src/features/support/SupportRoute.tsx:46
+#: src/features/support/SupportRoute.tsx:47
 msgid "No tickets yet. Ask us anything, we answer here."
 msgstr "Aucun ticket pour l'instant. Posez-nous vos questions, nous vous répondons ici."
 
@@ -10248,7 +10248,7 @@ msgstr "Non renouvelé"
 msgid "Not scheduled"
 msgstr "Non planifié"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:279
+#: src/features/support/staff/StaffTicketRoute.tsx:274
 #: src/components/project/PortalSettingsOverview.tsx:53
 #: src/components/billing/BillingManager.tsx:1397
 msgid "Not set"
@@ -10560,8 +10560,8 @@ msgid "Only workspace admins can change these settings. Ask an admin if somethin
 msgstr "Seuls les administrateurs de l'espace de travail peuvent modifier ces paramètres. Contactez un administrateur si un changement est nécessaire."
 
 #: src/features/support/labels.ts:40
-msgid "Only you and dembrane can see this ticket."
-msgstr "Vous et dembrane êtes les seuls à pouvoir voir ce ticket."
+#~ msgid "Only you and dembrane can see this ticket."
+#~ msgstr "Vous et dembrane êtes les seuls à pouvoir voir ce ticket."
 
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:397
 msgid "Only you can see this workspace."
@@ -10585,7 +10585,7 @@ msgstr "Ouvrir"
 msgid "Open {label}"
 msgstr "Ouvrir {label}"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:109
+#: src/features/support/staff/StaffTicketRoute.tsx:104
 msgid "Open account"
 msgstr "Ouvrir le compte"
 
@@ -11427,11 +11427,11 @@ msgstr "Projets épinglés"
 msgid "Pinned templates"
 msgstr "Modèles épinglés"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:322
+#: src/features/support/staff/StaffTicketRoute.tsx:317
 msgid "Place"
 msgstr "Placer"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:310
+#: src/features/support/staff/StaffTicketRoute.tsx:305
 msgid "Place in workspace"
 msgstr "Placer dans un espace de travail"
 
@@ -11836,7 +11836,6 @@ msgstr "URL de la politique de confidentialité"
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:399
 #: src/routes/project/CreateProjectRoute.tsx:641
 #: src/routes/project/CreateProjectRoute.tsx:694
-#: src/features/support/labels.ts:36
 #: src/components/workspace/OrganisationProjectsTable.tsx:246
 #: src/components/workspace/DiscoverableWorkspaces.tsx:309
 #: src/components/sharing/StatusLine.tsx:93
@@ -12792,12 +12791,12 @@ msgstr "Enregistrement"
 msgid "Replies to participants"
 msgstr "Réponses aux participants"
 
-#: src/features/support/SupportTicketRoute.tsx:128
-#: src/features/support/staff/StaffTicketRoute.tsx:231
+#: src/features/support/SupportTicketRoute.tsx:126
+#: src/features/support/staff/StaffTicketRoute.tsx:226
 msgid "Reply"
 msgstr "Répondre"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:224
+#: src/features/support/staff/StaffTicketRoute.tsx:219
 msgid "Reply and resolve"
 msgstr "Répondre et résoudre"
 
@@ -13115,11 +13114,11 @@ msgstr "Réinitialiser aux paramètres par défaut"
 msgid "Resets on {resets}"
 msgstr "Réinitialisation le {resets}"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:268
+#: src/features/support/staff/StaffTicketRoute.tsx:263
 msgid "Resolve"
 msgstr "Résoudre"
 
-#: src/features/support/labels.ts:6
+#: src/features/support/labels.ts:11
 #: src/features/support/staff/labels.ts:9
 #: src/features/support/staff/labels.ts:15
 msgid "Resolved"
@@ -14043,8 +14042,8 @@ msgstr "En libre-service"
 
 #: src/routes/project/chat/ProjectChatRoute.tsx:1001
 #: src/routes/project/chat/NewChatRoute.tsx:656
-#: src/features/support/SupportTicketRoute.tsx:160
-#: src/features/support/NewTicketModal.tsx:121
+#: src/features/support/SupportTicketRoute.tsx:158
+#: src/features/support/NewTicketModal.tsx:125
 #: src/components/feedback/ResponseFeedbackControls.tsx:219
 #: src/components/chat/AgenticChatPanel.tsx:2324
 msgid "Send"
@@ -14327,8 +14326,8 @@ msgid "Share your voice by scanning the QR code"
 msgstr "Partagez votre voix en scannant le code QR"
 
 #: src/features/support/labels.ts:36
-msgid "Shared"
-msgstr "Partagé"
+#~ msgid "Shared"
+#~ msgstr "Partagé"
 
 #: src/components/workspace/FreeAllowanceCard.tsx:136
 msgid "Shared across all workspaces in this organisation"
@@ -14687,7 +14686,7 @@ msgstr "Quelqu'un a modifié ceci pendant que vous l'aviez ouvert. Ouvrez-le à 
 msgid "Someone else"
 msgstr "Quelqu'un d'autre"
 
-#: src/features/support/labels.ts:46
+#: src/features/support/labels.ts:55
 msgid "Someone from your team"
 msgstr "Un membre de votre équipe"
 
@@ -14792,7 +14791,7 @@ msgstr "Une erreur est survenue. Réessayez, puis contactez l'assistance si le p
 msgid "Something went wrong. Try again, and contact support if it keeps happening."
 msgstr "Une erreur est survenue. Réessayez, puis contactez l'assistance si le problème persiste."
 
-#: src/features/support/labels.ts:16
+#: src/features/support/labels.ts:21
 msgid "Something's wrong"
 msgstr "Il y a un problème"
 
@@ -15162,7 +15161,7 @@ msgstr "Planification Stratégique"
 msgid "Strong password"
 msgstr "Mot de passe robuste"
 
-#: src/features/support/NewTicketModal.tsx:103
+#: src/features/support/NewTicketModal.tsx:107
 #: src/features/support/staff/StaffNewTicketModal.tsx:114
 msgid "Subject"
 msgstr "Objet"
@@ -15220,7 +15219,7 @@ msgstr "Consigne de vérification suggérée"
 msgid "Suggested:"
 msgstr "Suggéré:"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:280
+#: src/features/support/staff/StaffTicketRoute.tsx:275
 msgid "Suggested: {suggested}"
 msgstr "Suggéré : {suggested}"
 
@@ -15292,17 +15291,17 @@ msgstr "Le résumé sera disponible une fois la conversation transcrite."
 msgid "Superseded"
 msgstr "Remplacé"
 
-#: src/features/support/SupportTicketRoute.tsx:54
-#: src/features/support/SupportRoute.tsx:32
-#: src/features/support/staff/StaffTicketRoute.tsx:74
+#: src/features/support/SupportTicketRoute.tsx:53
+#: src/features/support/SupportRoute.tsx:33
+#: src/features/support/staff/StaffTicketRoute.tsx:69
 #: src/features/sidebar/views/HelpView.tsx:28
 #: src/features/sidebar/blocks/HelpBlock.tsx:48
 msgid "Support"
 msgstr "Support"
 
-#: src/features/support/SupportTicketRoute.tsx:40
-#: src/features/support/SupportRoute.tsx:24
-#: src/features/support/staff/StaffTicketRoute.tsx:60
+#: src/features/support/SupportTicketRoute.tsx:39
+#: src/features/support/SupportRoute.tsx:25
+#: src/features/support/staff/StaffTicketRoute.tsx:55
 msgid "Support | dembrane"
 msgstr "Support | dembrane"
 
@@ -15480,7 +15479,7 @@ msgstr "Tâches"
 msgid "Tell the workspace admins what you need access for. This note is optional."
 msgstr "Indiquez aux administrateurs de l'espace de travail la raison de votre demande d'accès. Cette note est facultative."
 
-#: src/features/support/NewTicketModal.tsx:109
+#: src/features/support/NewTicketModal.tsx:113
 msgid "Tell us more"
 msgstr "Dites-nous en plus"
 
@@ -16023,7 +16022,7 @@ msgstr "Le rapport se termine par une invitation à ajouter votre voix."
 msgid "The report may start up to 5 minutes after the chosen time."
 msgstr "Le rapport peut démarrer jusqu'à 5 minutes après l'heure choisie."
 
-#: src/features/support/staff/StaffTicketRoute.tsx:304
+#: src/features/support/staff/StaffTicketRoute.tsx:299
 msgid "The requester is not in any workspace"
 msgstr "Le demandeur ne fait partie d'aucun espace de travail"
 
@@ -16641,7 +16640,7 @@ msgstr "Cela définit la langue affichée aux participants dans le portail, y co
 msgid "This stakeholder's role"
 msgstr "Le rôle de cette partie prenante"
 
-#: src/features/support/SupportTicketRoute.tsx:124
+#: src/features/support/SupportTicketRoute.tsx:122
 msgid "This ticket is resolved. A reply opens it again."
 msgstr "Ce ticket est résolu. Une réponse le rouvrira."
 
@@ -17317,7 +17316,7 @@ msgstr "Impossible de charger le résultat généré. Veuillez réessayer."
 msgid "Unable to process this chunk"
 msgstr "Impossible de traiter ce fragment"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:260
+#: src/features/support/staff/StaffTicketRoute.tsx:255
 msgid "Unassign"
 msgstr "Désassigner"
 
@@ -18148,7 +18147,7 @@ msgstr "Suivez en direct les enregistrements, la progression de la transcription
 msgid "Watch the walkthrough for an introduction to organisations, workspaces and projects."
 msgstr "Regardez la vidéo pour découvrir les organisations, espaces de travail et projets."
 
-#: src/features/support/labels.ts:8
+#: src/features/support/labels.ts:13
 msgid "We are on it"
 msgstr "Nous nous en occupons"
 
@@ -18224,7 +18223,7 @@ msgstr "Impossible de mettre à jour votre moyen de paiement. L'ancien reste act
 msgid "participant.modal.refine.info.reason"
 msgstr "Il nous faut d'abord un peu plus de votre conversation. Continuez à enregistrer."
 
-#: src/features/support/labels.ts:7
+#: src/features/support/labels.ts:12
 msgid "We replied"
 msgstr "Nous avons répondu"
 
@@ -18413,7 +18412,7 @@ msgstr "Ce qui est en jeu ici"
 msgid "What is it about, who takes part and where? You can also paste the agenda or the invitation."
 msgstr "De quoi s'agit-il, qui participe et où ? Vous pouvez aussi coller l'ordre du jour ou l'invitation."
 
-#: src/features/support/NewTicketModal.tsx:83
+#: src/features/support/NewTicketModal.tsx:87
 msgid "What is it about?"
 msgstr "De quoi s'agit-il ?"
 
@@ -18587,7 +18586,7 @@ msgstr "Où souhaitez-vous aller ?"
 msgid "Where would you like to start?"
 msgstr "Par quoi souhaitez-vous commencer ?"
 
-#: src/features/support/NewTicketModal.tsx:95
+#: src/features/support/NewTicketModal.tsx:99
 msgid "Where?"
 msgstr "Où ?"
 
@@ -18609,8 +18608,8 @@ msgid "Who can see and collaborate on this project."
 msgstr "Qui peut voir ce projet et y collaborer."
 
 #: src/features/support/parts.tsx:30
-msgid "Who can see it?"
-msgstr "Qui peut le voir ?"
+#~ msgid "Who can see it?"
+#~ msgstr "Qui peut le voir ?"
 
 #: src/routes/project/CreateProjectRoute.tsx:610
 #: src/components/project/ProjectSharingModal.tsx:283
@@ -18836,11 +18835,11 @@ msgstr "Espaces de travail auxquels vous avez été invité. Acceptez l'invitati
 msgid "add.tag.filter.modal.description"
 msgstr "Souhaitez-vous ajouter cette étiquette à vos filtres actuels ?"
 
-#: src/features/support/SupportTicketRoute.tsx:129
+#: src/features/support/SupportTicketRoute.tsx:127
 msgid "Write a reply"
 msgstr "Écrire une réponse"
 
-#: src/features/support/staff/StaffTicketRoute.tsx:200
+#: src/features/support/staff/StaffTicketRoute.tsx:195
 msgid "Write a reply or an internal note"
 msgstr "Écrire une réponse ou une note interne"
 
@@ -18877,7 +18876,7 @@ msgstr "Oui"
 #~ msgid "you"
 #~ msgstr "vous"
 
-#: src/features/support/labels.ts:44
+#: src/features/support/labels.ts:53
 #: src/features/support/staff/labels.ts:30
 #: src/features/support/staff/InboxPanel.tsx:159
 #: src/components/chat/BaseMessage.tsx:34
@@ -19145,7 +19144,7 @@ msgstr "Vous avez interrompu cette exécution."
 msgid "You were trying to {action}."
 msgstr "Vous vouliez {action}."
 
-#: src/features/support/labels.ts:41
+#: src/features/support/NewTicketModal.tsx:129
 msgid "You, your admins and dembrane can see this ticket."
 msgstr "Vous, vos administrateurs et dembrane pouvez voir ce ticket."
 

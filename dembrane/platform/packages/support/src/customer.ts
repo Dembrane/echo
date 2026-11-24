@@ -1,8 +1,8 @@
 import type { Access, Policy, Principal } from "@dembrane/access";
-import { ForbiddenError, isUuid, NotFoundError } from "@dembrane/core";
+import { isUuid, NotFoundError } from "@dembrane/core";
 import type { Ticket, TicketCategory, ViewerFacts } from "./model";
 import { openTicket, postMessage, resolveTicket } from "./service";
-import { type Conn, ticketById, ticketCandidatesFor, writeQuietFields } from "./storage";
+import { type Conn, ticketById, ticketCandidatesFor } from "./storage";
 import { canSee, visibleMessages } from "./visibility";
 
 const shown = (v: ViewerFacts, t: Ticket): Ticket => ({
@@ -23,7 +23,6 @@ export async function raiseTicket(
     subject: string;
     body: string;
     suggestedCategory: TicketCategory | null;
-    private: boolean;
     pageUrl: string | null;
     now: string;
   },
@@ -43,7 +42,6 @@ export async function raiseTicket(
     by: "requester",
     requesterUserId: who.directusUserId,
     suggestedCategory: i.suggestedCategory,
-    private: i.private,
     context: { page_url: i.pageUrl },
     now: i.now,
   });
@@ -88,17 +86,4 @@ export async function requesterResolve(
 ): Promise<Ticket> {
   const t = await myTicket(c, v, id);
   return shown(v, await resolveTicket(c, { ticketId: t.id, now }));
-}
-
-export async function setPrivate(
-  c: Conn,
-  v: ViewerFacts,
-  id: string,
-  priv: boolean,
-): Promise<Ticket> {
-  const t = await myTicket(c, v, id);
-  if (t.requesterUserId !== v.userId) throw new ForbiddenError("support.only_requester");
-  if (t.private === priv) return t;
-  await writeQuietFields(c, t.id, { private: priv });
-  return myTicket(c, v, t.id);
 }

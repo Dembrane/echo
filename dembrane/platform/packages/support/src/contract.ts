@@ -23,11 +23,9 @@ export const RaiseRequest = z.object({
   subject: text(255),
   body: text(8000),
   suggested_category: nullish(Category),
-  private: z.boolean(),
   page_url: nullish(z.string().max(2000)),
 });
 export const ReplyRequest = z.object({ body: text(8000) });
-export const PrivacyRequest = z.object({ private: z.boolean() });
 
 export const InboxQuery = z.object({
   queue: z.enum(INBOX_QUEUES).default("all"),
@@ -75,9 +73,7 @@ export const CustomerTicket = z.object({
   status: z.enum(TICKET_STATUSES),
   kind: z.enum(TICKET_KINDS),
   scope: z.enum(TICKET_SCOPES),
-  private: z.boolean(),
   mine: z.boolean(),
-  can_change_privacy: z.boolean(),
   workspace: Named.nullable(),
   org: Named.nullable(),
   suggested_category: Category.nullable(),
@@ -96,7 +92,6 @@ export const InboxRow = z.object({
   kind: z.enum(TICKET_KINDS),
   scope: z.enum(TICKET_SCOPES),
   source: z.enum(TICKET_SOURCES),
-  private: z.boolean(),
   org_id: Id.nullable(),
   org_name: z.string().nullable(),
   workspace_id: Id.nullable(),

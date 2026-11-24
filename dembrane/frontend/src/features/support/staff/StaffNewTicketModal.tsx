@@ -15,8 +15,8 @@ import { useState } from "react";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { ApiRequestError } from "@/lib/errors/read";
+import { workspaceOption } from "../labels";
 import { usePerson, useStaffOpen } from "./api";
-import { workspaceOption } from "./labels";
 
 const UNPLACED = "unplaced";
 

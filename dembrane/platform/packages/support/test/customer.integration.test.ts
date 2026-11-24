@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { Access, DrizzleAccessStore, type Principal } from "@dembrane/access";
-import { ForbiddenError, NotFoundError, newId } from "@dembrane/core";
+import { NotFoundError, newId } from "@dembrane/core";
 import { createDb, migrate } from "@dembrane/db";
 import postgres from "postgres";
 import {
@@ -11,7 +11,6 @@ import {
   raiseTicket,
   requesterReply,
   requesterResolve,
-  setPrivate,
   ticketOutbox,
   viewerFacts,
 } from "../src";
@@ -119,7 +118,6 @@ run("support, customer side", () => {
       subject: "Export fails",
       body: "It spins forever",
       suggestedCategory: "problem",
-      private: false,
       pageUrl: "https://dash.test/projects",
       now: at(0),
       ...over,
@@ -136,7 +134,7 @@ run("support, customer side", () => {
       now,
     });
 
-  test("a shared workspace ticket reaches the workspace's admin and the org owner, not its other members", async () => {
+  test("a workspace ticket reaches the workspace's admin and the org owner, not its other members", async () => {
     const { orgId, ws, requester, wsAdmin, member, inherited, owner } = await team();
     const t = await raise(requester, ws);
     expect(t).toMatchObject({
@@ -146,7 +144,6 @@ run("support, customer side", () => {
       source: "app",
       kind: "request",
       suggestedCategory: "problem",
-      private: false,
       requesterUserId: requester.directusUserId,
       status: "waiting_on_dembrane",
     });
@@ -157,13 +154,12 @@ run("support, customer side", () => {
     expect(await seen(inherited)).toEqual([]);
   });
 
-  test("a private workspace ticket is the requester's alone", async () => {
-    const { ws, requester, wsAdmin, owner } = await team();
-    const t = await raise(requester, ws, { private: true });
-    expect(t.private).toBe(true);
-    expect(await seen(requester)).toEqual([t.id]);
-    expect(await seen(wsAdmin)).toEqual([]);
-    expect(await seen(owner)).toEqual([]);
+  test("a ticket stored private before every ticket was shared still reaches the workspace's admin", async () => {
+    const { ws, requester, wsAdmin } = await team();
+    const t = await raise(requester, ws);
+    await sql`update support_ticket set private = true where id = ${t.id}`;
+    expect(await seen(wsAdmin)).toEqual([t.id]);
+    expect((await myTicket(db, await as(wsAdmin), t.id)).id).toBe(t.id);
   });
 
   test("an org admin sees tickets of open workspaces, not of a private one they are not in", async () => {
@@ -246,11 +242,11 @@ run("support, customer side", () => {
     expect(await sql`select id from support_ticket where workspace_id = ${ws}`).toHaveLength(0);
   });
 
-  test("myTicket hides someone else's private ticket and every internal note", async () => {
-    const { ws, requester, wsAdmin } = await team();
-    const t = await raise(requester, ws, { private: true });
+  test("myTicket hides a ticket from a member who is not its admin, and every internal note", async () => {
+    const { ws, requester, member } = await team();
+    const t = await raise(requester, ws);
     const notFound = { code: "support.ticket_not_found", status: 404 };
-    await expect(myTicket(db, await as(wsAdmin), t.id)).rejects.toMatchObject(notFound);
+    await expect(myTicket(db, await as(member), t.id)).rejects.toMatchObject(notFound);
     await expect(myTicket(db, await as(requester), "not-a-uuid")).rejects.toMatchObject(notFound);
     await expect(myTicket(db, await as(requester), newId())).rejects.toMatchObject(notFound);
     await staffSays(t.id, "Their SSO is off", at(1), true);
@@ -276,21 +272,6 @@ run("support, customer side", () => {
     const resolved = await requesterResolve(db, await as(wsAdmin), t.id, at(5));
     expect(resolved).toMatchObject({ status: "resolved", resolvedAt: at(5) });
     expect(resolved.messages.map((m) => m.body)).not.toContain("Their export queue is stuck");
-  });
-
-  test("only the requester switches a ticket private or shared, and it is not ticket activity", async () => {
-    const { ws, requester, wsAdmin } = await team();
-    const older = await raise(requester, ws);
-    const newer = await raise(requester, ws, { now: at(1) });
-    const byAdmin = setPrivate(db, await as(wsAdmin), older.id, true);
-    await expect(byAdmin).rejects.toBeInstanceOf(ForbiddenError);
-    await expect(byAdmin).rejects.toMatchObject({ code: "support.only_requester" });
-    expect(await seen(wsAdmin)).toEqual([newer.id, older.id]);
-    const hidden = await setPrivate(db, await as(requester), older.id, true);
-    expect(hidden).toMatchObject({ private: true, updatedAt: older.updatedAt });
-    expect(await seen(wsAdmin)).toEqual([newer.id]);
-    await setPrivate(db, await as(requester), older.id, false);
-    expect(await seen(wsAdmin)).toEqual([newer.id, older.id]);
   });
 
   test("account tickets reach the org's account roles, newest updated first; internal tickets reach no customer", async () => {

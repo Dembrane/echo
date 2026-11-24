@@ -69,7 +69,7 @@ export async function insertMessage(c: Conn, ticketId: string, m: TicketMessage)
 }
 
 type QuietFields = Partial<
-  Pick<Ticket, "private" | "assigneeUserId" | "category" | "scope" | "orgId" | "workspaceId">
+  Pick<Ticket, "assigneeUserId" | "category" | "scope" | "orgId" | "workspaceId">
 >;
 
 export async function writeQuietFields(c: Conn, id: string, f: QuietFields): Promise<void> {
@@ -109,7 +109,6 @@ const head = (r: Row): Omit<Ticket, "messages"> => ({
   number: r.number,
   kind: oneOf(TICKET_KINDS, r.kind),
   scope: oneOf(TICKET_SCOPES, r.scope),
-  private: r.private,
   status: normalizeStatus(r.status),
   orgId: r.orgId,
   workspaceId: r.workspaceId,
@@ -185,16 +184,8 @@ export async function ticketCandidatesFor(
         ne(ticket.kind, "internal"),
         or(
           eq(ticket.requesterUserId, v.userId),
-          and(
-            eq(ticket.private, false),
-            or(
-              and(
-                eq(ticket.scope, "workspace"),
-                inArray(ticket.workspaceId, [...v.adminWorkspaceIds]),
-              ),
-              and(eq(ticket.scope, "account"), inArray(ticket.orgId, [...v.accountOrgIds])),
-            ),
-          ),
+          and(eq(ticket.scope, "workspace"), inArray(ticket.workspaceId, [...v.adminWorkspaceIds])),
+          and(eq(ticket.scope, "account"), inArray(ticket.orgId, [...v.accountOrgIds])),
         ),
       ),
     )

@@ -49,7 +49,6 @@ export function openTicket(
     by: "requester" | "staff";
     requesterUserId: string | null;
     suggestedCategory?: TicketCategory | null;
-    private?: boolean;
     context?: Record<string, unknown>;
     now: string;
   },
@@ -75,7 +74,6 @@ export function openTicket(
       openedBy: i.openedBy,
       source: i.source,
       suggestedCategory: i.suggestedCategory ?? null,
-      private: i.private ?? false,
       context: i.context ?? {},
       ...next(null, { type: "opened", by: i.by }, i.now, requesterHasWritten([first])),
       createdAt: i.now,

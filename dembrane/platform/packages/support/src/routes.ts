@@ -5,14 +5,7 @@ import { type Ctx, type Env, requireUser } from "@dembrane/http";
 import { body, parse } from "@dembrane/http/zod";
 import { Hono } from "hono";
 import * as K from "./contract";
-import {
-  myTicket,
-  myTickets,
-  raiseTicket,
-  requesterReply,
-  requesterResolve,
-  setPrivate,
-} from "./customer";
+import { myTicket, myTickets, raiseTicket, requesterReply, requesterResolve } from "./customer";
 import type {
   InboxRow as InboxRecord,
   StaffTicket as StaffRecord,
@@ -65,7 +58,6 @@ function named(id: string | null, names: Map<string, string>) {
 }
 
 function customerTicket(v: ViewerFacts, t: Ticket, n: Names): K.CustomerTicket {
-  const requester = t.requesterUserId === v.userId;
   return {
     id: t.id,
     number: t.number,
@@ -73,9 +65,7 @@ function customerTicket(v: ViewerFacts, t: Ticket, n: Names): K.CustomerTicket {
     status: t.status,
     kind: t.kind,
     scope: t.scope,
-    private: t.private,
-    mine: requester,
-    can_change_privacy: requester,
+    mine: t.requesterUserId === v.userId,
     workspace: named(t.workspaceId, n.workspaces),
     org: named(t.orgId, n.orgs),
     suggested_category: t.suggestedCategory,
@@ -107,7 +97,6 @@ const inboxRow = (t: InboxRecord): K.InboxRow => ({
   kind: t.kind,
   scope: t.scope,
   source: t.source,
-  private: t.private,
   org_id: t.orgId,
   org_name: t.orgName,
   workspace_id: t.workspaceId,
@@ -171,7 +160,6 @@ export function supportRoutes(d: SupportDeps) {
       subject: b.subject,
       body: b.body,
       suggestedCategory: b.suggested_category,
-      private: b.private,
       pageUrl: b.page_url,
       now: now(),
     });
@@ -190,11 +178,6 @@ export function supportRoutes(d: SupportDeps) {
   app.post(`${C}/:id/resolve`, async (c) => {
     const v = await viewer(c);
     return c.json(await customerView(d.db, v, await requesterResolve(d.db, v, p(c, "id"), now())));
-  });
-  app.patch(`${C}/:id`, async (c) => {
-    const v = await viewer(c);
-    const b = await body(c, K.PrivacyRequest);
-    return c.json(await customerView(d.db, v, await setPrivate(d.db, v, p(c, "id"), b.private)));
   });
 
   const staff = async (c: Ctx, action: string, target?: { type: string; id: string }) => {

@@ -19,6 +19,11 @@ msgstr ""
 #~ msgstr "Geben Sie mindestens eine Ihrer VAT-, KvK- oder KBO-Nummern ein."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:6
+#~ msgid "error.support.only_requester"
+#~ msgstr "Nur die Person, die dieses Ticket erstellt hat, kann die Sichtbarkeit ändern."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/request.ts:5
 msgid "error.request.field_empty"
 msgstr "{field} darf nicht leer sein. Fülle es aus oder entferne es."
@@ -442,11 +447,6 @@ msgstr "Nur wer die Person eingeladen hat, ein Admin oder die Abrechnung kann ä
 #: src/lib/errors/messages/room.ts:38
 msgid "error.room.remove_forbidden"
 msgstr "Nur wer die Person eingeladen hat, ein Admin oder die Abrechnung kann sie entfernen."
-
-#. js-lingui-explicit-id
-#: src/lib/errors/messages/support.ts:6
-msgid "error.support.only_requester"
-msgstr "Nur die Person, die dieses Ticket erstellt hat, kann die Sichtbarkeit ändern."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/invite.ts:44
@@ -1519,9 +1519,9 @@ msgid "error.template.not_found"
 msgstr "Wir konnten diese Vorlage nicht finden. Sie wurde möglicherweise gelöscht."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/support.ts:10
+#: src/lib/errors/messages/support.ts:6
 msgid "error.support.ticket_not_found"
-msgstr "Wir konnten dieses Ticket nicht finden. Es ist möglicherweise privat oder wurde entfernt."
+msgstr "Wir konnten dieses Ticket nicht finden. Möglicherweise wurde es entfernt oder Sie haben keinen Zugriff darauf."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/verify.ts:32
