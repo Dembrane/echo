@@ -10,6 +10,7 @@ import {
   type PricingRow,
   runForwardBookings,
 } from "@dembrane/pricing";
+import { runForwardTickets } from "@dembrane/support";
 import {
   deliverSamMessage,
   httpSamInbox,
@@ -154,6 +155,40 @@ describe("outboxes to sam", () => {
     expect(seen[0]?.headers.get("x-echo-support-token")).toBe("team-token");
     expect(seen[0]?.headers.get("x-webhook-signature")).toBeNull();
     expect(JSON.parse(seen[0]?.raw ?? "")).toMatchObject({ id: "s1", source: "dashboard" });
+  });
+
+  test("a Support page ticket reaches sam's inbox under the dashboard report code", async () => {
+    const q = new MemorySamQueue();
+    const stamped: string[] = [];
+    const ticket = {
+      id: "t1",
+      number: 7,
+      subject: "Export fails",
+      body: "It spins forever",
+      createdAt: "2026-11-24T09:00:00.000Z",
+      workspaceId: null,
+      orgId: null,
+      requesterUserId: "d1",
+      requesterEmail: "host@example.org",
+      pageUrl: null,
+    };
+    await runForwardTickets({
+      outbox: {
+        unforwarded: async () => (stamped.length ? [] : [ticket]),
+        markForwarded: async (id: string) => {
+          stamped.push(id);
+        },
+      },
+      forwarder: samInboxForwarder(q, supportInboxMessage),
+      environment: "echo-next",
+      dashboardUrl: "https://dashboard.echo-next.dembrane.com",
+      content: "full",
+      logger,
+    });
+    expect(stamped).toEqual(["t1"]);
+    const queued = q.of<SamEnvelope>(deliverSamMessage.name);
+    expect(queued.map((e) => [e.code, e.id])).toEqual([["echo_support_manual_escalated_v1", "t1"]]);
+    expect(q.of(quarantineSamMessage.name)).toHaveLength(0);
   });
 
   test("an overage notice rebuilt with a changed peak resends the first envelope", async () => {

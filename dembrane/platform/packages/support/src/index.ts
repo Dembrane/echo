@@ -1,5 +1,6 @@
 export * as contract from "./contract";
 export * from "./customer";
+export * from "./forward";
 export * from "./model";
 export * from "./notice";
 export * from "./routes";

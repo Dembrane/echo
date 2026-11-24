@@ -1,0 +1,154 @@
+import { expect, test } from "bun:test";
+import { Writable } from "node:stream";
+import { createLogger } from "@dembrane/observability";
+import {
+  runForwardTickets,
+  type TicketContent,
+  type TicketForwarder,
+  type TicketRow,
+  ticketPayload,
+} from "../src";
+
+const logger = createLogger(
+  { service: "t", release: "r", env: "test", level: "error" },
+  new Writable({ write: (_c, _e, cb) => cb() }),
+);
+
+const row = (id: string, extra: Partial<TicketRow> = {}): TicketRow => ({
+  id,
+  number: 42,
+  subject: "Export fails",
+  body: "It spins forever",
+  createdAt: "2026-11-24T10:00:00.000Z",
+  workspaceId: null,
+  orgId: null,
+  requesterUserId: null,
+  requesterEmail: null,
+  pageUrl: null,
+  ...extra,
+});
+
+function harness(rows: TicketRow[], statuses: (number | Error)[], content: TicketContent = "full") {
+  const sent: Record<string, unknown>[] = [];
+  const stamped: string[] = [];
+  const forwarder: TicketForwarder = {
+    async post(p) {
+      sent.push(p);
+      const s = statuses.shift() ?? 200;
+      if (s instanceof Error) throw s;
+      return { status: s, text: "" };
+    },
+  };
+  const outbox = {
+    unforwarded: async () => rows.filter((r) => !stamped.includes(r.id)),
+    markForwarded: async (id: string) => {
+      stamped.push(id);
+    },
+  };
+  return {
+    sent,
+    stamped,
+    d: {
+      outbox,
+      forwarder,
+      environment: "echo-next",
+      dashboardUrl: "https://dashboard.echo-next.dembrane.com/",
+      content,
+      logger,
+    },
+  };
+}
+
+test("2xx stamps, 4xx is skipped and left, 5xx stops the batch; the next run retries the rest", async () => {
+  const { sent, stamped, d } = harness([row("1"), row("2"), row("3"), row("4")], [200, 422, 503]);
+  expect(await runForwardTickets(d)).toBe(1);
+  expect(sent.map((p) => p.id)).toEqual(["1", "2", "3"]);
+  expect(stamped).toEqual(["1"]);
+  expect(await runForwardTickets(d)).toBe(3);
+  expect(stamped).toEqual(["1", "2", "3", "4"]);
+  expect(await runForwardTickets(d)).toBe(0);
+  expect(sent).toHaveLength(6);
+});
+
+test("a network failure stops the batch without stamping; forwarding off posts nothing", async () => {
+  const { sent, stamped, d } = harness([row("1"), row("2")], [new Error("down")]);
+  expect(await runForwardTickets(d)).toBe(0);
+  expect(sent).toHaveLength(1);
+  expect(stamped).toEqual([]);
+  expect(await runForwardTickets({ ...d, forwarder: null })).toBe(0);
+  expect(sent).toHaveLength(1);
+});
+
+test("full payload: subject, sender, opening message, read link and page, as sam's dashboard handler reads it", () => {
+  const placed = row("t1", {
+    workspaceId: "w1",
+    orgId: "o1",
+    requesterUserId: "d1",
+    requesterEmail: "host@example.org",
+    pageUrl: "https://dashboard.dembrane.com/en-US/w/w1/projects",
+  });
+  expect(ticketPayload(placed, "production", "https://dashboard.dembrane.com/", "full")).toEqual({
+    id: "t1",
+    environment: "production",
+    message:
+      "Ticket #42: Export fails\nFrom: host@example.org\n\nIt spins forever\n\nRead it here: https://dashboard.dembrane.com/en-US/admin/support/t1",
+    source: "dashboard",
+    created_at: "2026-11-24T10:00:00.000Z",
+    workspace_id: "w1",
+    org_id: "o1",
+    directus_user_id: "d1",
+    read_link: "https://dashboard.dembrane.com/en-US/admin/support/t1",
+    email: "host@example.org",
+    page_context: "https://dashboard.dembrane.com/en-US/w/w1/projects",
+  });
+  const unplaced = row("t2");
+  expect(ticketPayload(unplaced, "production", "https://dashboard.dembrane.com", "full")).toEqual({
+    id: "t2",
+    environment: "production",
+    message:
+      "Ticket #42: Export fails\n\nIt spins forever\n\nRead it here: https://dashboard.dembrane.com/en-US/admin/support/t2",
+    source: "dashboard",
+    created_at: "2026-11-24T10:00:00.000Z",
+    read_link: "https://dashboard.dembrane.com/en-US/admin/support/t2",
+  });
+});
+
+test("pointer mode: sam gets ids and a read link, never the subject, message, email or page", async () => {
+  const subject = "subject-distinctive-5521";
+  const body = "my-distinctive-customer-sentence-7731";
+  const email = "distinctive-host-9012@example.org";
+  const pageUrl = "https://dashboard.echo-next.dembrane.com/page-distinctive-3307";
+  const { sent, stamped, d } = harness(
+    [
+      row("t9", {
+        subject,
+        body,
+        requesterEmail: email,
+        pageUrl,
+        requesterUserId: "d1",
+        workspaceId: "w1",
+        orgId: "o1",
+      }),
+    ],
+    [],
+    "pointer",
+  );
+  expect(await runForwardTickets(d)).toBe(1);
+  expect(stamped).toEqual(["t9"]);
+  const [payload] = sent;
+  const json = JSON.stringify(payload);
+  for (const secret of [subject, body, email, pageUrl]) expect(json).not.toContain(secret);
+  expect(json).not.toContain("page_context");
+  expect(payload).toEqual({
+    id: "t9",
+    environment: "echo-next",
+    message:
+      "Support ticket #42 in echo-next. Its text stays in that environment; read it here: https://dashboard.echo-next.dembrane.com/en-US/admin/support/t9",
+    source: "dashboard",
+    created_at: "2026-11-24T10:00:00.000Z",
+    workspace_id: "w1",
+    org_id: "o1",
+    directus_user_id: "d1",
+    read_link: "https://dashboard.echo-next.dembrane.com/en-US/admin/support/t9",
+  });
+});

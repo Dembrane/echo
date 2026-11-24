@@ -61,6 +61,7 @@ import { PostgresRateCounter, RateLimiter } from "@dembrane/ratelimit";
 import { reportsWorker } from "@dembrane/reports";
 import { MILLBROOK_IDS, samplesWorker } from "@dembrane/samples";
 import type { ObjectStorage } from "@dembrane/storage";
+import { ticketForwardRegistration, ticketOutbox } from "@dembrane/support";
 import { type JobSink, tenancyWorker } from "@dembrane/tenancy";
 import {
   dispatchWebhook,
@@ -297,6 +298,14 @@ export function registrations(deps: {
       environment: environmentName(deps.dashboardUrl),
       dashboardUrl: deps.dashboardUrl,
       content: supportContent(config.support.forwardContent, config.support.readUrl),
+      logger,
+    }),
+    ticketForwardRegistration({
+      outbox: ticketOutbox(db),
+      forwarder: toSam(supportInboxMessage),
+      environment: environmentName(deps.dashboardUrl),
+      dashboardUrl: deps.dashboardUrl,
+      content: config.support.forwardContent,
       logger,
     }),
     pricingRegistration({

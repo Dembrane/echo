@@ -12,6 +12,7 @@ import {
   requesterReply,
   requesterResolve,
   setPrivate,
+  ticketOutbox,
   viewerFacts,
 } from "../src";
 
@@ -335,5 +336,76 @@ run("support, customer side", () => {
     await requesterReply(db, await as(owner), asked.id, "Found it", at(3));
     expect(await seen(billing)).toEqual([asked.id, offered.id]);
     expect(await seen(member)).toEqual([]);
+  });
+
+  test("the outbox holds Support page tickets only, oldest first, until each is stamped once", async () => {
+    const { orgId, ws, requester } = await team();
+    await sql`update directus_users set email = 'host@example.org' where id = ${requester.directusUserId}`;
+    const placed = await raise(requester, ws, { now: at(-2) });
+    await staffSays(placed.id, "Their SSO is off", at(-1), true);
+    const unplaced = await raise(requester, null, {
+      subject: "Login",
+      body: "No code",
+      pageUrl: null,
+      now: at(-3),
+    });
+    const accounts = await openTicket(db, {
+      orgId,
+      scope: "account",
+      kind: "request",
+      source: "accounts",
+      subject: "Invoice",
+      body: "Where is it?",
+      openedBy: requester.directusUserId,
+      by: "requester",
+      requesterUserId: requester.directusUserId,
+      now: at(-4),
+    });
+    const internal = await openTicket(db, {
+      orgId: null,
+      scope: "internal",
+      kind: "internal",
+      source: "staff",
+      subject: "Renewal risk",
+      body: "They might leave",
+      openedBy: STAFF,
+      by: "staff",
+      requesterUserId: null,
+      now: at(-5),
+    });
+    const outbox = ticketOutbox(db);
+    const mine = new Set([placed.id, unplaced.id, accounts.id, internal.id]);
+    const pending = async () => (await outbox.unforwarded(1000)).filter((r) => mine.has(r.id));
+    expect(await pending()).toEqual([
+      {
+        id: unplaced.id,
+        number: unplaced.number,
+        subject: "Login",
+        body: "No code",
+        createdAt: at(-3),
+        workspaceId: null,
+        orgId: null,
+        requesterUserId: requester.directusUserId,
+        requesterEmail: "host@example.org",
+        pageUrl: null,
+      },
+      {
+        id: placed.id,
+        number: placed.number,
+        subject: "Export fails",
+        body: "It spins forever",
+        createdAt: at(-2),
+        workspaceId: ws,
+        orgId,
+        requesterUserId: requester.directusUserId,
+        requesterEmail: "host@example.org",
+        pageUrl: "https://dash.test/projects",
+      },
+    ]);
+    await outbox.markForwarded(unplaced.id, new Date(at(5)));
+    await outbox.markForwarded(unplaced.id, new Date(at(6)));
+    expect((await pending()).map((r) => r.id)).toEqual([placed.id]);
+    const [row] = await sql`select forwarded_at from support_ticket where id = ${unplaced.id}`;
+    expect(new Date(row?.forwarded_at).toISOString()).toBe(at(5));
   });
 });

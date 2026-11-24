@@ -41,6 +41,7 @@
     "@dembrane/reports": "workspace:*",
     "@dembrane/samples": "workspace:*",
     "@dembrane/storage": "workspace:*",
+    "@dembrane/support": "workspace:*",
     "@dembrane/tenancy": "workspace:*",
     "@dembrane/transcription": "workspace:*",
     "@dembrane/webhooks": "workspace:*",
