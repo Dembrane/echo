@@ -6,8 +6,6 @@ import postgres from "postgres";
 
 const admin = process.env.TEST_DATABASE_ADMIN_URL;
 const run = admin ? describe : describe.skip;
-const dbName = `support_migration_${process.pid}`;
-const TAG = "0058_expand_support_ticket";
 
 const id = (prefix: string, k: number) =>
   `${prefix}000000-0000-4000-8000-${String(k).padStart(12, "0")}`;
@@ -23,36 +21,42 @@ const T_NOTED = id("71", 6);
 const M = (k: number) => id("e1", k);
 const at = (h: number) => new Date(Date.UTC(2026, 10, 1, 9 + h));
 
-const chain = () => {
+const dropDatabase = async (name: string) => {
+  const a = postgres(admin as string, { max: 1, onnotice: () => {} });
+  await a.unsafe(`drop database if exists ${name} with (force)`);
+  await a.end();
+};
+
+const migrateUpTo = async (name: string, tag: string) => {
   const files = readMigrationFiles({ migrationsFolder: assetPath("db", "migrations") });
   const journal = readFileSync(assetPath("db", "migrations", "meta", "_journal.json"), "utf8");
   const tags = (JSON.parse(journal) as { entries: { tag: string }[] }).entries.map((e) => e.tag);
-  const at58 = tags.indexOf(TAG);
-  if (at58 < 0) throw new Error(`${TAG} is not in the journal`);
-  return { before: files.slice(0, at58), m58: files[at58] as (typeof files)[number] };
+  const i = tags.indexOf(tag);
+  if (i < 0) throw new Error(`${tag} is not in the journal`);
+  await dropDatabase(name);
+  const a = postgres(admin as string, { max: 1, onnotice: () => {} });
+  await a.unsafe(`create database ${name}`);
+  await a.end();
+  const base = (admin as string).slice(0, (admin as string).lastIndexOf("/"));
+  const sql = postgres(`${base}/${name}`, { max: 1, onnotice: () => {} });
+  for (const m of files.slice(0, i)) for (const s of m.sql) await sql.unsafe(s);
+  const target = files[i] as (typeof files)[number];
+  const applyTag = async () => {
+    await sql.begin(async (tx) => {
+      for (const s of target.sql) await tx.unsafe(s);
+    });
+  };
+  return { sql, applyTag };
 };
 
 run("0058 expand support_ticket", () => {
   setDefaultTimeout(60_000);
+  const dbName = `support_migration_${process.pid}`;
   let sql: postgres.Sql;
   let apply58: () => Promise<void>;
 
   beforeAll(async () => {
-    const a = postgres(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${dbName} with (force)`);
-    await a.unsafe(`create database ${dbName}`);
-    await a.end();
-    sql = postgres(`${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${dbName}`, {
-      max: 1,
-      onnotice: () => {},
-    });
-    const { before, m58 } = chain();
-    for (const m of before) for (const s of m.sql) await sql.unsafe(s);
-    apply58 = async () => {
-      await sql.begin(async (tx) => {
-        for (const s of m58.sql) await tx.unsafe(s);
-      });
-    };
+    ({ sql, applyTag: apply58 } = await migrateUpTo(dbName, "0058_expand_support_ticket"));
 
     await sql`insert into org (id, name) values (${ORG}, 'Org')`;
     await sql`insert into account_ticket (id, org_id, subject, status, opened_by, created_at, updated_at) values
@@ -72,9 +76,7 @@ run("0058 expand support_ticket", () => {
 
   afterAll(async () => {
     await sql?.end();
-    const a = postgres(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${dbName} with (force)`);
-    await a.end();
+    await dropDatabase(dbName);
   });
 
   const tickets = () =>
@@ -183,5 +185,68 @@ run("0058 expand support_ticket", () => {
         sql`insert into support_ticket (id, subject, scope, kind, source) values (${id("72", 4)}, 'x', 'internal', 'internal', 'staff')`,
       ),
     ).toBe("inserted");
+  });
+});
+
+run("0059 support_ticket forwarded_at", () => {
+  setDefaultTimeout(60_000);
+  const dbName = `support_migration_59_${process.pid}`;
+  const T_OLD = id("73", 1);
+  const T_OLD_VIA_VIEW = id("73", 2);
+  const T_NEW = id("73", 3);
+  const T_PREVIOUS_RELEASE = id("73", 4);
+  const T_RERUN = id("73", 5);
+  let sql: postgres.Sql;
+  let apply59: () => Promise<void>;
+
+  const forwardedAt = async (ticket: string) => {
+    const [row] = await sql`select forwarded_at from support_ticket where id = ${ticket}`;
+    if (!row) throw new Error(`no ticket ${ticket}`);
+    return row.forwarded_at as Date | null;
+  };
+
+  beforeAll(async () => {
+    ({ sql, applyTag: apply59 } = await migrateUpTo(
+      dbName,
+      "0059_expand_support_ticket_forwarded_at",
+    ));
+    await sql`insert into org (id, name) values (${ORG}, 'Org')`;
+    await sql`insert into support_ticket (id, org_id, subject, source, requester_user_id, created_at, updated_at)
+      values (${T_OLD}, ${ORG}, 'Old', 'app', ${U}, ${at(0)}, ${at(4)})`;
+    await sql`insert into account_ticket (id, org_id, subject, status, opened_by, created_at, updated_at)
+      values (${T_OLD_VIA_VIEW}, ${ORG}, 'Old, previous release', 'waiting_on_dembrane', ${U}, ${at(1)}, ${at(3)})`;
+    await apply59();
+  });
+
+  afterAll(async () => {
+    await sql?.end();
+    await dropDatabase(dbName);
+  });
+
+  test("tickets from before 0059 count as forwarded when they were opened", async () => {
+    expect(await forwardedAt(T_OLD)).toEqual(at(0));
+    expect(await forwardedAt(T_OLD_VIA_VIEW)).toEqual(at(1));
+  });
+
+  test("a ticket opened after 0059 waits to be forwarded", async () => {
+    await sql`insert into support_ticket (id, org_id, subject, source, requester_user_id)
+      values (${T_NEW}, ${ORG}, 'New', 'app', ${U})`;
+    expect(await forwardedAt(T_NEW)).toBeNull();
+  });
+
+  test("the previous release still opens tickets through account_ticket", async () => {
+    const [row] =
+      await sql`insert into account_ticket (id, org_id, subject, status, opened_by, closed_at, created_at, updated_at)
+      values (${T_PREVIOUS_RELEASE}, ${ORG}, 'Q', default, ${U}, default, default, default) returning *`;
+    expect(row).toMatchObject({ id: T_PREVIOUS_RELEASE, status: "waiting_on_dembrane" });
+    expect(await forwardedAt(T_PREVIOUS_RELEASE)).toBeNull();
+  });
+
+  test("running 0059 again leaves waiting tickets waiting", async () => {
+    await sql`insert into support_ticket (id, org_id, subject, source, requester_user_id)
+      values (${T_RERUN}, ${ORG}, 'Waiting', 'app', ${U})`;
+    await apply59();
+    expect(await forwardedAt(T_RERUN)).toBeNull();
+    expect(await forwardedAt(T_OLD)).toEqual(at(0));
   });
 });

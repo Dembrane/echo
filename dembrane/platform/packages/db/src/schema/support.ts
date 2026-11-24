@@ -52,11 +52,13 @@ export const support_ticket = pgTable(
     context: jsonb("context").notNull().default({}),
     firstResponseAt: timestamp("first_response_at", { withTimezone: true }),
     resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+    forwardedAt: timestamp("forwarded_at", { withTimezone: true }),
     createdAt: created(),
     updatedAt: updated(),
   },
   (t) => [
     index("support_ticket_org_id_index").on(t.orgId),
+    index("support_ticket_unforwarded_index").on(t.createdAt).where(sql`${t.forwardedAt} is null`),
     unique("support_ticket_number_unique").on(t.number),
     foreignKey({
       columns: [t.orgId],
