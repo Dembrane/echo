@@ -449,11 +449,11 @@ msgstr "Усі запити підтримки: {0} відкритих · {1} у
 #~ msgid "All support tickets: {openCount} open"
 #~ msgstr "Усі звернення до служби підтримки: {openCount} відкрито"
 
-#: src/features/accounts/customer/TalkToUs.tsx:70
+#: src/features/accounts/customer/TalkToUs.tsx:73
 msgid "All tickets"
 msgstr "Усі звернення"
 
-#: src/features/accounts/customer/TalkToUs.tsx:68
+#: src/features/accounts/customer/TalkToUs.tsx:71
 msgid "All tickets ({openCount} open)"
 msgstr "Усі звернення ({openCount} відкритих)"
 
@@ -510,7 +510,8 @@ msgstr "Схвалити"
 msgid "Approve and place the offer"
 msgstr "Схвалити та розмістити пропозицію"
 
-#: src/features/accounts/customer/TalkToUs.tsx:110
+#: src/features/accounts/customer/TalkToUs.tsx:103
+#: src/features/accounts/customer/TalkToUs.tsx:144
 msgid "Ask a question"
 msgstr "Поставити запитання"
 
@@ -594,7 +595,7 @@ msgstr "Платіжні реквізити оновлено"
 msgid "Body"
 msgstr "Текст"
 
-#: src/features/accounts/customer/TalkToUs.tsx:125
+#: src/features/accounts/customer/TalkToUs.tsx:118
 #: src/features/accounts/customer/NextSteps.tsx:567
 #: src/features/accounts/customer/BookCallModal.tsx:26
 msgid "Book a call"
@@ -656,7 +657,7 @@ msgstr "Дзвінок заплановано"
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:266
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:329
 #: src/features/accounts/customer/WhoSigns.tsx:460
-#: src/features/accounts/customer/Questions.tsx:199
+#: src/features/accounts/customer/Questions.tsx:203
 #: src/features/accounts/customer/BillingForm.tsx:551
 #: src/features/accounts/customer/room/FirstVisitQuestion.tsx:100
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:428
@@ -1006,7 +1007,7 @@ msgstr "Далі підписує dembrane."
 msgid "dembrane signs too"
 msgstr "dembrane теж підписує"
 
-#: src/features/accounts/customer/TalkToUs.tsx:245
+#: src/features/accounts/customer/TalkToUs.tsx:278
 msgid "dembrane: {text}"
 msgstr "dembrane: {text}"
 
@@ -1409,6 +1410,10 @@ msgstr "Від dembrane: {note}"
 msgid "General terms and conditions"
 msgstr "Загальні умови"
 
+#: src/features/accounts/customer/TalkToUs.tsx:104
+msgid "Get an answer from our team."
+msgstr "Отримайте відповідь від нашої команди."
+
 #: src/features/accounts/customer/NextSteps.tsx:123
 msgid "Get started"
 msgstr "Початок роботи"
@@ -1416,7 +1421,7 @@ msgstr "Початок роботи"
 #~ msgid "Give a VAT, KvK or KBO number."
 #~ msgstr "Вкажіть номер VAT, KvK або KBO."
 
-#: src/features/accounts/customer/TalkToUs.tsx:117
+#: src/features/accounts/customer/TalkToUs.tsx:110
 msgid "Give feedback"
 msgstr "Надіслати відгук"
 
@@ -1814,7 +1819,7 @@ msgstr "Чи можете ви також надати згоду на обро�
 msgid "Members"
 msgstr "Учасники"
 
-#: src/features/accounts/customer/Questions.tsx:189
+#: src/features/accounts/customer/Questions.tsx:193
 msgid "Message"
 msgstr "Повідомлення"
 
@@ -2347,8 +2352,8 @@ msgstr "Інші учасники"
 #~ msgstr "Наша відповідь з’явиться тут, на цій сторінці."
 
 #: src/features/accounts/customer/TalkToUs.tsx:111
-msgid "Our answer appears here."
-msgstr "Наша відповідь з'явиться тут."
+#~ msgid "Our answer appears here."
+#~ msgstr "Наша відповідь з'явиться тут."
 
 #: src/features/accounts/staff/PushOfferModal.tsx:388
 msgid "Outside the EU"
@@ -2431,7 +2436,7 @@ msgstr "PDF або лист у форматі EML"
 msgid "Peppol ID"
 msgstr "Peppol ID"
 
-#: src/features/accounts/customer/TalkToUs.tsx:126
+#: src/features/accounts/customer/TalkToUs.tsx:119
 msgid "Pick a time that suits you."
 msgstr "Оберіть зручний для вас час."
 
@@ -2563,6 +2568,10 @@ msgstr "Запитання закрито"
 msgid "Question opened"
 msgstr "Запитання відкрито"
 
+#: src/features/accounts/customer/TalkToUs.tsx:158
+msgid "Question sent. Follow it on <0>Support</0>."
+msgstr "Запитання надіслано. Стежте за ним у розділі <0>Підтримка</0>."
+
 #: src/features/accounts/customer/Questions.tsx:34
 msgid "Questions"
 msgstr "Запитання"
@@ -2604,7 +2613,7 @@ msgstr "готово до публікації"
 msgid "Reason"
 msgstr "Причина"
 
-#: src/features/accounts/customer/TalkToUs.tsx:137
+#: src/features/accounts/customer/TalkToUs.tsx:129
 msgid "Recent conversations"
 msgstr "Нещодавні розмови"
 
@@ -2679,6 +2688,10 @@ msgstr "Вилучити розділ"
 #: src/features/accounts/customer/room/SigningChoice.tsx:84
 msgid "Replaces {now}"
 msgstr "Замість {now}"
+
+#: src/features/accounts/customer/TalkToUs.tsx:96
+msgid "Replies come by email and in Support."
+msgstr "Відповіді надходять на пошту та в Підтримку."
 
 #: src/features/accounts/customer/Questions.tsx:130
 #: src/features/accounts/customer/Questions.tsx:153
@@ -2831,7 +2844,7 @@ msgstr "Виберіть поле, щоб налаштувати його тип
 
 #: src/features/accounts/staff/EmailCustomerModal.tsx:131
 #: src/features/accounts/staff/AccountCardRoute.tsx:262
-#: src/features/accounts/customer/Questions.tsx:212
+#: src/features/accounts/customer/Questions.tsx:216
 #: src/features/accounts/customer/NextSteps.tsx:672
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:289
 msgid "Send"
@@ -3228,7 +3241,7 @@ msgstr "Крок {count} з 2"
 
 #: src/features/accounts/staff/SendOfferModals.tsx:144
 #: src/features/accounts/staff/SendOfferModals.tsx:156
-#: src/features/accounts/customer/Questions.tsx:183
+#: src/features/accounts/customer/Questions.tsx:186
 msgid "Subject"
 msgstr "Тема"
 
@@ -3253,7 +3266,7 @@ msgstr "Система"
 msgid "Takes the public link down until you publish again."
 msgstr "Публічне посилання не працюватиме, доки ви не опублікуєте знову."
 
-#: src/features/accounts/customer/TalkToUs.tsx:77
+#: src/features/accounts/customer/TalkToUs.tsx:80
 msgid "Talk to us"
 msgstr "Зв’язатися з нами"
 
@@ -3393,7 +3406,7 @@ msgstr "Клієнт не має номера VAT"
 msgid "The date is empty."
 msgstr "Дату не вказано."
 
-#: src/features/accounts/customer/TalkToUs.tsx:90
+#: src/features/accounts/customer/TalkToUs.tsx:93
 msgid "The dembrane team"
 msgstr "Команда dembrane"
 
@@ -3884,8 +3897,8 @@ msgid "Watch the tutorial"
 msgstr "Перегляньте посібник"
 
 #: src/features/accounts/customer/TalkToUs.tsx:93
-msgid "We answer here, on this page."
-msgstr "Ми відповідаємо тут, на цій сторінці."
+#~ msgid "We answer here, on this page."
+#~ msgstr "Ми відповідаємо тут, на цій сторінці."
 
 #: src/features/accounts/customer/Questions.tsx:276
 #~ msgid "We are on it"
@@ -4076,7 +4089,7 @@ msgstr "Що ми просимо"
 msgid "What we put on your invoices."
 msgstr "Що ми вказуємо у ваших рахунках."
 
-#: src/features/accounts/customer/TalkToUs.tsx:118
+#: src/features/accounts/customer/TalkToUs.tsx:111
 msgid "What works, what does not."
 msgstr "Що працює, а що ні."
 
@@ -4230,7 +4243,7 @@ msgstr "Тебе запросили. Яка твоя роль у цьому рі
 msgid "You will not sign it. {newName} gets a link to sign instead."
 msgstr "Ти не підписуватимеш. {newName} отримає посилання, щоб підписати замість тебе."
 
-#: src/features/accounts/customer/TalkToUs.tsx:246
+#: src/features/accounts/customer/TalkToUs.tsx:279
 msgid "You: {text}"
 msgstr "Ви: {text}"
 
@@ -4298,7 +4311,7 @@ msgstr "Ваш власний рядок (необов'язково)"
 msgid "Your PO number is empty."
 msgstr "Номер замовлення не вказано."
 
-#: src/features/accounts/customer/Questions.tsx:189
+#: src/features/accounts/customer/Questions.tsx:193
 msgid "Your question"
 msgstr "Ваше запитання"
 

@@ -449,11 +449,11 @@ msgstr "Tous les tickets d'assistance : {0} ouverts · {1} au total"
 #~ msgid "All support tickets: {openCount} open"
 #~ msgstr "Tous les tickets d'assistance : {openCount} ouverts"
 
-#: src/features/accounts/customer/TalkToUs.tsx:70
+#: src/features/accounts/customer/TalkToUs.tsx:73
 msgid "All tickets"
 msgstr "Tous les tickets"
 
-#: src/features/accounts/customer/TalkToUs.tsx:68
+#: src/features/accounts/customer/TalkToUs.tsx:71
 msgid "All tickets ({openCount} open)"
 msgstr "Tous les tickets ({openCount} ouverts)"
 
@@ -510,7 +510,8 @@ msgstr "Approuver"
 msgid "Approve and place the offer"
 msgstr "Approuver et déposer l'offre"
 
-#: src/features/accounts/customer/TalkToUs.tsx:110
+#: src/features/accounts/customer/TalkToUs.tsx:103
+#: src/features/accounts/customer/TalkToUs.tsx:144
 msgid "Ask a question"
 msgstr "Poser une question"
 
@@ -594,7 +595,7 @@ msgstr "Coordonnées de facturation mises à jour"
 msgid "Body"
 msgstr "Message"
 
-#: src/features/accounts/customer/TalkToUs.tsx:125
+#: src/features/accounts/customer/TalkToUs.tsx:118
 #: src/features/accounts/customer/NextSteps.tsx:567
 #: src/features/accounts/customer/BookCallModal.tsx:26
 msgid "Book a call"
@@ -656,7 +657,7 @@ msgstr "Appel réservé"
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:266
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:329
 #: src/features/accounts/customer/WhoSigns.tsx:460
-#: src/features/accounts/customer/Questions.tsx:199
+#: src/features/accounts/customer/Questions.tsx:203
 #: src/features/accounts/customer/BillingForm.tsx:551
 #: src/features/accounts/customer/room/FirstVisitQuestion.tsx:100
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:428
@@ -1006,7 +1007,7 @@ msgstr "dembrane signe ensuite."
 msgid "dembrane signs too"
 msgstr "dembrane signe aussi"
 
-#: src/features/accounts/customer/TalkToUs.tsx:245
+#: src/features/accounts/customer/TalkToUs.tsx:278
 msgid "dembrane: {text}"
 msgstr "dembrane : {text}"
 
@@ -1409,6 +1410,10 @@ msgstr "De la part de dembrane : {note}"
 msgid "General terms and conditions"
 msgstr "Conditions générales"
 
+#: src/features/accounts/customer/TalkToUs.tsx:104
+msgid "Get an answer from our team."
+msgstr "Obtenez une réponse de notre équipe."
+
 #: src/features/accounts/customer/NextSteps.tsx:123
 msgid "Get started"
 msgstr "Pour commencer"
@@ -1416,7 +1421,7 @@ msgstr "Pour commencer"
 #~ msgid "Give a VAT, KvK or KBO number."
 #~ msgstr "Indiquez un numéro de VAT, KvK ou KBO."
 
-#: src/features/accounts/customer/TalkToUs.tsx:117
+#: src/features/accounts/customer/TalkToUs.tsx:110
 msgid "Give feedback"
 msgstr "Donner votre avis"
 
@@ -1814,7 +1819,7 @@ msgstr "Pouvez-vous également accepter le traitement des données pour votre or
 msgid "Members"
 msgstr "Membres"
 
-#: src/features/accounts/customer/Questions.tsx:189
+#: src/features/accounts/customer/Questions.tsx:193
 msgid "Message"
 msgstr "Message"
 
@@ -2347,8 +2352,8 @@ msgstr "Autres membres"
 #~ msgstr "Notre réponse apparaît ici, sur cette page."
 
 #: src/features/accounts/customer/TalkToUs.tsx:111
-msgid "Our answer appears here."
-msgstr "Notre réponse s'affiche ici."
+#~ msgid "Our answer appears here."
+#~ msgstr "Notre réponse s'affiche ici."
 
 #: src/features/accounts/staff/PushOfferModal.tsx:388
 msgid "Outside the EU"
@@ -2431,7 +2436,7 @@ msgstr "PDF, ou l'e-mail en EML"
 msgid "Peppol ID"
 msgstr "Identifiant Peppol"
 
-#: src/features/accounts/customer/TalkToUs.tsx:126
+#: src/features/accounts/customer/TalkToUs.tsx:119
 msgid "Pick a time that suits you."
 msgstr "Choisissez un moment qui vous convient."
 
@@ -2563,6 +2568,10 @@ msgstr "Question close"
 msgid "Question opened"
 msgstr "Question ouverte"
 
+#: src/features/accounts/customer/TalkToUs.tsx:158
+msgid "Question sent. Follow it on <0>Support</0>."
+msgstr "Question envoyée. Suivez-la dans <0>Support</0>."
+
 #: src/features/accounts/customer/Questions.tsx:34
 msgid "Questions"
 msgstr "Questions"
@@ -2604,7 +2613,7 @@ msgstr "prêt à publier"
 msgid "Reason"
 msgstr "Motif"
 
-#: src/features/accounts/customer/TalkToUs.tsx:137
+#: src/features/accounts/customer/TalkToUs.tsx:129
 msgid "Recent conversations"
 msgstr "Conversations récentes"
 
@@ -2679,6 +2688,10 @@ msgstr "Supprimer la section"
 #: src/features/accounts/customer/room/SigningChoice.tsx:84
 msgid "Replaces {now}"
 msgstr "Remplace {now}"
+
+#: src/features/accounts/customer/TalkToUs.tsx:96
+msgid "Replies come by email and in Support."
+msgstr "Les réponses arrivent par e-mail et dans Support."
 
 #: src/features/accounts/customer/Questions.tsx:130
 #: src/features/accounts/customer/Questions.tsx:153
@@ -2831,7 +2844,7 @@ msgstr "Sélectionnez un champ pour définir son type, son libellé et s'il est 
 
 #: src/features/accounts/staff/EmailCustomerModal.tsx:131
 #: src/features/accounts/staff/AccountCardRoute.tsx:262
-#: src/features/accounts/customer/Questions.tsx:212
+#: src/features/accounts/customer/Questions.tsx:216
 #: src/features/accounts/customer/NextSteps.tsx:672
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:289
 msgid "Send"
@@ -3228,7 +3241,7 @@ msgstr "Étape {count} sur 2"
 
 #: src/features/accounts/staff/SendOfferModals.tsx:144
 #: src/features/accounts/staff/SendOfferModals.tsx:156
-#: src/features/accounts/customer/Questions.tsx:183
+#: src/features/accounts/customer/Questions.tsx:186
 msgid "Subject"
 msgstr "Objet"
 
@@ -3253,7 +3266,7 @@ msgstr "Système"
 msgid "Takes the public link down until you publish again."
 msgstr "Met le lien public hors ligne jusqu'à la prochaine publication."
 
-#: src/features/accounts/customer/TalkToUs.tsx:77
+#: src/features/accounts/customer/TalkToUs.tsx:80
 msgid "Talk to us"
 msgstr "Nous contacter"
 
@@ -3393,7 +3406,7 @@ msgstr "Le client n’a pas de numéro de VAT"
 msgid "The date is empty."
 msgstr "La date est vide."
 
-#: src/features/accounts/customer/TalkToUs.tsx:90
+#: src/features/accounts/customer/TalkToUs.tsx:93
 msgid "The dembrane team"
 msgstr "L'équipe dembrane"
 
@@ -3884,8 +3897,8 @@ msgid "Watch the tutorial"
 msgstr "Regardez le tutoriel"
 
 #: src/features/accounts/customer/TalkToUs.tsx:93
-msgid "We answer here, on this page."
-msgstr "Nous répondons ici, sur cette page."
+#~ msgid "We answer here, on this page."
+#~ msgstr "Nous répondons ici, sur cette page."
 
 #: src/features/accounts/customer/Questions.tsx:276
 #~ msgid "We are on it"
@@ -4076,7 +4089,7 @@ msgstr "Ce que nous demandons"
 msgid "What we put on your invoices."
 msgstr "Ce que nous indiquons sur vos factures."
 
-#: src/features/accounts/customer/TalkToUs.tsx:118
+#: src/features/accounts/customer/TalkToUs.tsx:111
 msgid "What works, what does not."
 msgstr "Ce qui fonctionne, ce qui ne fonctionne pas."
 
@@ -4230,7 +4243,7 @@ msgstr "Tu as été invité. Quel est ton rôle dans cette décision ?"
 msgid "You will not sign it. {newName} gets a link to sign instead."
 msgstr "Tu ne signes pas. {newName} reçoit un lien pour signer à ta place."
 
-#: src/features/accounts/customer/TalkToUs.tsx:246
+#: src/features/accounts/customer/TalkToUs.tsx:279
 msgid "You: {text}"
 msgstr "Vous : {text}"
 
@@ -4298,7 +4311,7 @@ msgstr "Votre propre ligne (facultatif)"
 msgid "Your PO number is empty."
 msgstr "Votre numéro de bon de commande est vide."
 
-#: src/features/accounts/customer/Questions.tsx:189
+#: src/features/accounts/customer/Questions.tsx:193
 msgid "Your question"
 msgstr "Votre question"
 

@@ -449,11 +449,11 @@ msgstr "All support tickets: {0} open · {1} total"
 #~ msgid "All support tickets: {openCount} open"
 #~ msgstr "All support tickets: {openCount} open"
 
-#: src/features/accounts/customer/TalkToUs.tsx:70
+#: src/features/accounts/customer/TalkToUs.tsx:73
 msgid "All tickets"
 msgstr "All tickets"
 
-#: src/features/accounts/customer/TalkToUs.tsx:68
+#: src/features/accounts/customer/TalkToUs.tsx:71
 msgid "All tickets ({openCount} open)"
 msgstr "All tickets ({openCount} open)"
 
@@ -510,7 +510,8 @@ msgstr "Approve"
 msgid "Approve and place the offer"
 msgstr "Approve and place the offer"
 
-#: src/features/accounts/customer/TalkToUs.tsx:110
+#: src/features/accounts/customer/TalkToUs.tsx:103
+#: src/features/accounts/customer/TalkToUs.tsx:144
 msgid "Ask a question"
 msgstr "Ask a question"
 
@@ -594,7 +595,7 @@ msgstr "Billing details updated"
 msgid "Body"
 msgstr "Body"
 
-#: src/features/accounts/customer/TalkToUs.tsx:125
+#: src/features/accounts/customer/TalkToUs.tsx:118
 #: src/features/accounts/customer/NextSteps.tsx:567
 #: src/features/accounts/customer/BookCallModal.tsx:26
 msgid "Book a call"
@@ -656,7 +657,7 @@ msgstr "Call booked"
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:266
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:329
 #: src/features/accounts/customer/WhoSigns.tsx:460
-#: src/features/accounts/customer/Questions.tsx:199
+#: src/features/accounts/customer/Questions.tsx:203
 #: src/features/accounts/customer/BillingForm.tsx:551
 #: src/features/accounts/customer/room/FirstVisitQuestion.tsx:100
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:428
@@ -1006,7 +1007,7 @@ msgstr "dembrane signs next."
 msgid "dembrane signs too"
 msgstr "dembrane signs too"
 
-#: src/features/accounts/customer/TalkToUs.tsx:245
+#: src/features/accounts/customer/TalkToUs.tsx:278
 msgid "dembrane: {text}"
 msgstr "dembrane: {text}"
 
@@ -1409,6 +1410,10 @@ msgstr "From dembrane: {note}"
 msgid "General terms and conditions"
 msgstr "General terms and conditions"
 
+#: src/features/accounts/customer/TalkToUs.tsx:104
+msgid "Get an answer from our team."
+msgstr "Get an answer from our team."
+
 #: src/features/accounts/customer/NextSteps.tsx:123
 msgid "Get started"
 msgstr "Get started"
@@ -1416,7 +1421,7 @@ msgstr "Get started"
 #~ msgid "Give a VAT, KvK or KBO number."
 #~ msgstr "Give a VAT, KvK or KBO number."
 
-#: src/features/accounts/customer/TalkToUs.tsx:117
+#: src/features/accounts/customer/TalkToUs.tsx:110
 msgid "Give feedback"
 msgstr "Give feedback"
 
@@ -1814,7 +1819,7 @@ msgstr "May you also agree to data processing for your organisation?"
 msgid "Members"
 msgstr "Members"
 
-#: src/features/accounts/customer/Questions.tsx:189
+#: src/features/accounts/customer/Questions.tsx:193
 msgid "Message"
 msgstr "Message"
 
@@ -2347,8 +2352,8 @@ msgstr "Other members"
 #~ msgstr "Our answer appears here, on this page."
 
 #: src/features/accounts/customer/TalkToUs.tsx:111
-msgid "Our answer appears here."
-msgstr "Our answer appears here."
+#~ msgid "Our answer appears here."
+#~ msgstr "Our answer appears here."
 
 #: src/features/accounts/staff/PushOfferModal.tsx:388
 msgid "Outside the EU"
@@ -2431,7 +2436,7 @@ msgstr "PDF, or the email as EML"
 msgid "Peppol ID"
 msgstr "Peppol ID"
 
-#: src/features/accounts/customer/TalkToUs.tsx:126
+#: src/features/accounts/customer/TalkToUs.tsx:119
 msgid "Pick a time that suits you."
 msgstr "Pick a time that suits you."
 
@@ -2563,6 +2568,10 @@ msgstr "Question closed"
 msgid "Question opened"
 msgstr "Question opened"
 
+#: src/features/accounts/customer/TalkToUs.tsx:158
+msgid "Question sent. Follow it on <0>Support</0>."
+msgstr "Question sent. Follow it on <0>Support</0>."
+
 #: src/features/accounts/customer/Questions.tsx:34
 msgid "Questions"
 msgstr "Questions"
@@ -2604,7 +2613,7 @@ msgstr "ready to publish"
 msgid "Reason"
 msgstr "Reason"
 
-#: src/features/accounts/customer/TalkToUs.tsx:137
+#: src/features/accounts/customer/TalkToUs.tsx:129
 msgid "Recent conversations"
 msgstr "Recent conversations"
 
@@ -2679,6 +2688,10 @@ msgstr "Remove section"
 #: src/features/accounts/customer/room/SigningChoice.tsx:84
 msgid "Replaces {now}"
 msgstr "Replaces {now}"
+
+#: src/features/accounts/customer/TalkToUs.tsx:96
+msgid "Replies come by email and in Support."
+msgstr "Replies come by email and in Support."
 
 #: src/features/accounts/customer/Questions.tsx:130
 #: src/features/accounts/customer/Questions.tsx:153
@@ -2831,7 +2844,7 @@ msgstr "Select a field to set its kind, label and whether it is required. Drag t
 
 #: src/features/accounts/staff/EmailCustomerModal.tsx:131
 #: src/features/accounts/staff/AccountCardRoute.tsx:262
-#: src/features/accounts/customer/Questions.tsx:212
+#: src/features/accounts/customer/Questions.tsx:216
 #: src/features/accounts/customer/NextSteps.tsx:672
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:289
 msgid "Send"
@@ -3228,7 +3241,7 @@ msgstr "Step {count} of 2"
 
 #: src/features/accounts/staff/SendOfferModals.tsx:144
 #: src/features/accounts/staff/SendOfferModals.tsx:156
-#: src/features/accounts/customer/Questions.tsx:183
+#: src/features/accounts/customer/Questions.tsx:186
 msgid "Subject"
 msgstr "Subject"
 
@@ -3253,7 +3266,7 @@ msgstr "System"
 msgid "Takes the public link down until you publish again."
 msgstr "Takes the public link down until you publish again."
 
-#: src/features/accounts/customer/TalkToUs.tsx:77
+#: src/features/accounts/customer/TalkToUs.tsx:80
 msgid "Talk to us"
 msgstr "Talk to us"
 
@@ -3393,7 +3406,7 @@ msgstr "The customer has no VAT number"
 msgid "The date is empty."
 msgstr "The date is empty."
 
-#: src/features/accounts/customer/TalkToUs.tsx:90
+#: src/features/accounts/customer/TalkToUs.tsx:93
 msgid "The dembrane team"
 msgstr "The dembrane team"
 
@@ -3884,8 +3897,8 @@ msgid "Watch the tutorial"
 msgstr "Watch the tutorial"
 
 #: src/features/accounts/customer/TalkToUs.tsx:93
-msgid "We answer here, on this page."
-msgstr "We answer here, on this page."
+#~ msgid "We answer here, on this page."
+#~ msgstr "We answer here, on this page."
 
 #: src/features/accounts/customer/Questions.tsx:276
 #~ msgid "We are on it"
@@ -4076,7 +4089,7 @@ msgstr "What we ask"
 msgid "What we put on your invoices."
 msgstr "What we put on your invoices."
 
-#: src/features/accounts/customer/TalkToUs.tsx:118
+#: src/features/accounts/customer/TalkToUs.tsx:111
 msgid "What works, what does not."
 msgstr "What works, what does not."
 
@@ -4230,7 +4243,7 @@ msgstr "You were invited. What do you do in this decision?"
 msgid "You will not sign it. {newName} gets a link to sign instead."
 msgstr "You will not sign it. {newName} gets a link to sign instead."
 
-#: src/features/accounts/customer/TalkToUs.tsx:246
+#: src/features/accounts/customer/TalkToUs.tsx:279
 msgid "You: {text}"
 msgstr "You: {text}"
 
@@ -4298,7 +4311,7 @@ msgstr "Your own line (optional)"
 msgid "Your PO number is empty."
 msgstr "Your PO number is empty."
 
-#: src/features/accounts/customer/Questions.tsx:189
+#: src/features/accounts/customer/Questions.tsx:193
 msgid "Your question"
 msgstr "Your question"
 

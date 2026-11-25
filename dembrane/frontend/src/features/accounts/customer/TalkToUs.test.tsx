@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { Route, Routes } from "react-router";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import {
@@ -147,4 +147,44 @@ it("leaves out Recent conversations when there are none", async () => {
 	expect(screen.getByTestId("give-feedback")).toBeTruthy();
 	expect(screen.queryByTestId("recent")).toBeNull();
 	expect(screen.queryAllByRole("link")).toEqual([]);
+});
+
+it("asks in a dialog, then marks the new conversation in Recent", async () => {
+	const NEW = "0199a1bd-0000-7000-8000-0000000000f1";
+	let sent = false;
+	const calls = fakeApi((call) => {
+		if (call.method === "POST") {
+			sent = true;
+			return {
+				created_at: "2026-11-25T10:00:00.000Z",
+				id: NEW,
+				messages: [],
+				resolved_at: null,
+				status: "waiting_on_dembrane",
+				subject: "Invoices",
+				updated_at: "2026-11-25T10:00:00.000Z",
+			};
+		}
+		return {
+			tickets: sent ? [question(9, { id: NEW, subject: "Invoices" })] : [],
+		};
+	});
+	render();
+	fireEvent.click(await screen.findByTestId("ask-question"));
+	fireEvent.change(await screen.findByTestId("question-subject"), {
+		target: { value: "Invoices" },
+	});
+	fireEvent.change(screen.getByTestId("question-body"), {
+		target: { value: "Per quarter?" },
+	});
+	fireEvent.click(screen.getByTestId("question-send"));
+	const row = await screen.findByRole("link", { name: /Invoices/ });
+	expect(row.getAttribute("data-fresh")).toBe("true");
+	expect(calls.find((c) => c.method === "POST")?.body).toEqual({
+		body: "Per quarter?",
+		subject: "Invoices",
+	});
+	await vi.waitFor(() =>
+		expect(screen.queryByTestId("question-subject")).toBeNull(),
+	);
 });

@@ -72,6 +72,28 @@
 	text-decoration: none;
 }
 
+/* Just sent: the action tint, fading back to the page. */
+.conversation[data-fresh] {
+	animation: fresh 4s ease-out forwards;
+}
+
+@keyframes fresh {
+	0%,
+	50% {
+		background: var(--app-action-tint);
+	}
+	100% {
+		background: transparent;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.conversation[data-fresh] {
+		animation: none;
+		background: var(--app-action-tint);
+	}
+}
+
 .conversation:hover .title {
 	text-decoration: underline;
 }

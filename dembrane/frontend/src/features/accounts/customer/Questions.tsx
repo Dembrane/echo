@@ -165,10 +165,14 @@ export function AskForm({
 	orgId,
 	side,
 	onDone,
+	bare = false,
 }: {
 	orgId: string;
 	side: "customer" | "staff";
-	onDone: () => void;
+	/** Called with the new ticket once sent, with nothing on Cancel. */
+	onDone: (sent?: TicketT) => void;
+	/** Without its own frame, inside a dialog. */
+	bare?: boolean;
 }) {
 	const [subject, setSubject] = useState("");
 	const [body, setBody] = useState("");
@@ -176,43 +180,49 @@ export function AskForm({
 		side === "customer" ? "openTicket" : "staffOpenTicket",
 		{ orgId },
 	);
-	return (
+	const fields = (
+		<Stack gap="xs">
+			<TextInput
+				label={t`Subject`}
+				value={subject}
+				onChange={(e) => setSubject(e.currentTarget.value)}
+				data-autofocus
+				data-testid="question-subject"
+			/>
+			<Textarea
+				label={side === "customer" ? t`Your question` : t`Message`}
+				autosize
+				minRows={3}
+				value={body}
+				onChange={(e) => setBody(e.currentTarget.value)}
+				data-testid="question-body"
+			/>
+			{mutation.error && <ErrorNotice error={mutation.error} />}
+			<Group justify="flex-end" gap="xs">
+				<Button variant="default" onClick={() => onDone()}>
+					<Trans>Cancel</Trans>
+				</Button>
+				<Button
+					disabled={!subject.trim() || !body.trim()}
+					loading={mutation.isPending}
+					onClick={() =>
+						mutation.mutate(
+							{ body: { body, subject } },
+							{ onSuccess: (sent) => onDone(sent) },
+						)
+					}
+					data-testid="question-send"
+				>
+					<Trans>Send</Trans>
+				</Button>
+			</Group>
+		</Stack>
+	);
+	return bare ? (
+		fields
+	) : (
 		<Paper withBorder p="sm" radius="md">
-			<Stack gap="xs">
-				<TextInput
-					label={t`Subject`}
-					value={subject}
-					onChange={(e) => setSubject(e.currentTarget.value)}
-					data-testid="question-subject"
-				/>
-				<Textarea
-					label={side === "customer" ? t`Your question` : t`Message`}
-					autosize
-					minRows={3}
-					value={body}
-					onChange={(e) => setBody(e.currentTarget.value)}
-					data-testid="question-body"
-				/>
-				{mutation.error && <ErrorNotice error={mutation.error} />}
-				<Group justify="flex-end" gap="xs">
-					<Button variant="default" onClick={onDone}>
-						<Trans>Cancel</Trans>
-					</Button>
-					<Button
-						disabled={!subject.trim() || !body.trim()}
-						loading={mutation.isPending}
-						onClick={() =>
-							mutation.mutate(
-								{ body: { body, subject } },
-								{ onSuccess: onDone },
-							)
-						}
-						data-testid="question-send"
-					>
-						<Trans>Send</Trans>
-					</Button>
-				</Group>
-			</Stack>
+			{fields}
 		</Paper>
 	);
 }

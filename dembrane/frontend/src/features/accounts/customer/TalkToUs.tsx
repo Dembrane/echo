@@ -4,6 +4,7 @@ import {
 	Avatar,
 	Box,
 	Group,
+	Modal,
 	Text,
 	UnstyledButton,
 } from "@mantine/core";
@@ -18,6 +19,7 @@ import { useLocation, useParams } from "react-router";
 import logomark from "@/assets/logomark-no-bg.svg";
 import { useFormatDate } from "@/components/announcement/utils/dateUtils";
 import { I18nLink } from "@/components/common/i18nLink";
+import { toast } from "@/components/common/Toaster";
 import { PersonAvatar, UserAvatar } from "@/components/common/UserAvatar";
 import { ReportIssueModal } from "@/components/feedback/ReportIssueModal";
 import {
@@ -30,7 +32,7 @@ import { PageSection } from "./PageSection";
 import { AskForm } from "./Questions";
 import classes from "./TalkToUs.module.css";
 
-/** Ways to reach us beside this account's recent conversations, and a link to Support for the rest. */
+/** Ways to reach us beside this account's recent conversations; each conversation opens in Support. */
 export function TalkToUs({
 	orgId,
 	onBookCall,
@@ -41,6 +43,7 @@ export function TalkToUs({
 }) {
 	const [asking, setAsking] = useState(false);
 	const [feedback, setFeedback] = useState(false);
+	const [sentId, setSentId] = useState<string | null>(null);
 	const { language } = useParams();
 	const { data: mine } = useMyTickets();
 	const refresh = useRefreshMyTickets();
@@ -90,46 +93,35 @@ export function TalkToUs({
 								<Trans>The dembrane team</Trans>
 							</Text>
 							<Text size="xs" c="dimmed">
-								<Trans>We answer here, on this page.</Trans>
+								<Trans>Replies come by email and in Support.</Trans>
 							</Text>
 						</div>
 					</Group>
-					{asking ? (
-						<AskForm
-							orgId={orgId}
-							side="customer"
-							onDone={() => {
-								setAsking(false);
-								refresh();
-							}}
+					<div className={classes.choices}>
+						<Choice
+							icon={<ChatTextIcon size={18} aria-hidden />}
+							title={<Trans>Ask a question</Trans>}
+							body={<Trans>Get an answer from our team.</Trans>}
+							onClick={() => setAsking(true)}
+							testId="ask-question"
 						/>
-					) : (
-						<div className={classes.choices}>
+						<Choice
+							icon={<ChatCircleIcon size={18} aria-hidden />}
+							title={<Trans>Give feedback</Trans>}
+							body={<Trans>What works, what does not.</Trans>}
+							onClick={() => setFeedback(true)}
+							testId="give-feedback"
+						/>
+						{onBookCall && (
 							<Choice
-								icon={<ChatTextIcon size={18} aria-hidden />}
-								title={<Trans>Ask a question</Trans>}
-								body={<Trans>Our answer appears here.</Trans>}
-								onClick={() => setAsking(true)}
-								testId="ask-question"
+								icon={<CalendarBlankIcon size={18} aria-hidden />}
+								title={<Trans>Book a call</Trans>}
+								body={<Trans>Pick a time that suits you.</Trans>}
+								onClick={onBookCall}
+								testId="book-call"
 							/>
-							<Choice
-								icon={<ChatCircleIcon size={18} aria-hidden />}
-								title={<Trans>Give feedback</Trans>}
-								body={<Trans>What works, what does not.</Trans>}
-								onClick={() => setFeedback(true)}
-								testId="give-feedback"
-							/>
-							{onBookCall && (
-								<Choice
-									icon={<CalendarBlankIcon size={18} aria-hidden />}
-									title={<Trans>Book a call</Trans>}
-									body={<Trans>Pick a time that suits you.</Trans>}
-									onClick={onBookCall}
-									testId="book-call"
-								/>
-							)}
-						</div>
-					)}
+						)}
+					</div>
 				</div>
 				{recent.length > 0 && (
 					<Box data-testid="recent">
@@ -139,13 +131,46 @@ export function TalkToUs({
 						<ul className={classes.list}>
 							{recent.map((ticket) => (
 								<li key={ticket.id}>
-									<Conversation ticket={ticket} />
+									<Conversation ticket={ticket} fresh={ticket.id === sentId} />
 								</li>
 							))}
 						</ul>
 					</Box>
 				)}
 			</div>
+			<Modal
+				opened={asking}
+				onClose={() => setAsking(false)}
+				title={<Trans>Ask a question</Trans>}
+				size="lg"
+				data-testid="ask-modal"
+			>
+				<AskForm
+					orgId={orgId}
+					side="customer"
+					bare
+					onDone={(sent) => {
+						setAsking(false);
+						if (!sent) return;
+						setSentId(sent.id);
+						refresh();
+						toast.success(() => (
+							<Trans>
+								Question sent. Follow it on{" "}
+								<Anchor
+									component={I18nLink}
+									to={`/support/${sent.id}`}
+									state={{ from: pathname }}
+									inherit
+								>
+									Support
+								</Anchor>
+								.
+							</Trans>
+						));
+					}}
+				/>
+			</Modal>
 			<ReportIssueModal
 				opened={feedback}
 				onClose={() => {
@@ -193,8 +218,15 @@ function Choice({
 	);
 }
 
-/** One conversation: who spoke last, the subject, when, the last message and the status. */
-function Conversation({ ticket }: { ticket: CustomerTicket }) {
+/** One conversation in Support: who spoke last, the subject, when, the last message and the status. */
+function Conversation({
+	ticket,
+	fresh,
+}: {
+	ticket: CustomerTicket;
+	/** Just sent from here: drawn on the action tint for a moment, so the eye finds it. */
+	fresh: boolean;
+}) {
 	const { pathname } = useLocation();
 	const formatDate = useFormatDate();
 	const last = ticket.messages.at(-1);
@@ -204,6 +236,7 @@ function Conversation({ ticket }: { ticket: CustomerTicket }) {
 			to={`/support/${ticket.id}`}
 			state={{ from: pathname }}
 			className={classes.conversation}
+			data-fresh={fresh || undefined}
 		>
 			{last?.from === "dembrane" ? (
 				<DembraneAvatar size={28} />
