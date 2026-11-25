@@ -2864,6 +2864,7 @@ msgstr "Abwesend"
 #: src/routes/organisation/OrganisationRoute.tsx:719
 #: src/routes/onboarding/OnboardingRoute.tsx:502
 #: src/routes/auth/Register.tsx:303
+#: src/features/support/SupportTicketRoute.tsx:60
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:323
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:361
 #: src/components/dropzone/UploadConversationDropzone.tsx:974
@@ -9028,7 +9029,7 @@ msgstr "Als teilgenommen markieren"
 msgid "Mark as read"
 msgstr "Als gelesen markieren"
 
-#: src/features/support/SupportTicketRoute.tsx:156
+#: src/features/support/SupportTicketRoute.tsx:158
 msgid "Mark as solved"
 msgstr "Als gelöst markieren"
 
@@ -9177,7 +9178,7 @@ msgstr "Nachricht"
 msgid "Message is too long (maximum 32,000 characters). Please attach conversations or shorten your message."
 msgstr "Nachricht ist zu lang (maximal 32.000 Zeichen). Bitte hänge Gespräche an oder kürze deine Nachricht."
 
-#: src/features/support/SupportTicketRoute.tsx:91
+#: src/features/support/SupportTicketRoute.tsx:93
 #: src/features/support/staff/StaffTicketRoute.tsx:224
 msgid "Messages"
 msgstr "Nachrichten"
@@ -12926,7 +12927,7 @@ msgstr "Aufzeichnung"
 msgid "Replies to participants"
 msgstr "Antworten an Teilnehmer"
 
-#: src/features/support/SupportTicketRoute.tsx:131
+#: src/features/support/SupportTicketRoute.tsx:133
 #: src/features/support/staff/StaffTicketRoute.tsx:336
 msgid "Reply"
 msgstr "Antworten"
@@ -14186,7 +14187,7 @@ msgstr "Self-Service"
 
 #: src/routes/project/chat/ProjectChatRoute.tsx:1001
 #: src/routes/project/chat/NewChatRoute.tsx:656
-#: src/features/support/SupportTicketRoute.tsx:175
+#: src/features/support/SupportTicketRoute.tsx:177
 #: src/features/support/NewTicketModal.tsx:156
 #: src/components/feedback/ResponseFeedbackControls.tsx:219
 #: src/components/chat/AgenticChatPanel.tsx:2346
@@ -15441,7 +15442,7 @@ msgstr "Die Zusammenfassung ist verfügbar, sobald das Gespräch transkribiert i
 msgid "Superseded"
 msgstr "Ersetzt"
 
-#: src/features/support/SupportTicketRoute.tsx:58
+#: src/features/support/SupportTicketRoute.tsx:60
 #: src/features/support/SupportRoute.tsx:38
 #: src/features/support/staff/StaffTicketRoute.tsx:83
 #: src/features/sidebar/views/HelpView.tsx:28
@@ -15449,7 +15450,7 @@ msgstr "Ersetzt"
 msgid "Support"
 msgstr "Support"
 
-#: src/features/support/SupportTicketRoute.tsx:44
+#: src/features/support/SupportTicketRoute.tsx:46
 #: src/features/support/SupportRoute.tsx:16
 #: src/features/support/staff/StaffTicketRoute.tsx:69
 msgid "Support | dembrane"
@@ -16802,7 +16803,7 @@ msgstr "Dies legt die Sprache fest, die Teilnehmer im Portal sehen, einschließl
 msgid "This stakeholder's role"
 msgstr "Die Rolle dieser beteiligten Person"
 
-#: src/features/support/SupportTicketRoute.tsx:127
+#: src/features/support/SupportTicketRoute.tsx:129
 msgid "This ticket is resolved. A reply opens it again."
 msgstr "Dieses Ticket ist gelöst. Eine Antwort öffnet es wieder."
 
@@ -19011,7 +19012,7 @@ msgstr "Arbeitsbereiche, zu denen du eingeladen wurdest. Nimm an, um mit der Zus
 msgid "add.tag.filter.modal.description"
 msgstr "Möchtest du dieses Tag zu deinen aktuellen Filtern hinzufügen?"
 
-#: src/features/support/SupportTicketRoute.tsx:132
+#: src/features/support/SupportTicketRoute.tsx:134
 msgid "Write a reply"
 msgstr "Eine Antwort schreiben"
 

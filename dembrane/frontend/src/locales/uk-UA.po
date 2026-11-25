@@ -2864,6 +2864,7 @@ msgstr "Немає на місці"
 #: src/routes/organisation/OrganisationRoute.tsx:719
 #: src/routes/onboarding/OnboardingRoute.tsx:502
 #: src/routes/auth/Register.tsx:303
+#: src/features/support/SupportTicketRoute.tsx:60
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:323
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:361
 #: src/components/dropzone/UploadConversationDropzone.tsx:974
@@ -9028,7 +9029,7 @@ msgstr "Позначити як присутнього"
 msgid "Mark as read"
 msgstr "Mark as read"
 
-#: src/features/support/SupportTicketRoute.tsx:156
+#: src/features/support/SupportTicketRoute.tsx:158
 msgid "Mark as solved"
 msgstr "Позначити як розв'язаний"
 
@@ -9177,7 +9178,7 @@ msgstr "Повідомлення"
 msgid "Message is too long (maximum 32,000 characters). Please attach conversations or shorten your message."
 msgstr "Повідомлення задовге (максимум 32 000 символів). Будь ласка, прикріпіть розмови або скоротіть повідомлення."
 
-#: src/features/support/SupportTicketRoute.tsx:91
+#: src/features/support/SupportTicketRoute.tsx:93
 #: src/features/support/staff/StaffTicketRoute.tsx:224
 msgid "Messages"
 msgstr "Повідомлення"
@@ -12926,7 +12927,7 @@ msgstr "Запис"
 msgid "Replies to participants"
 msgstr "Відповіді учасникам"
 
-#: src/features/support/SupportTicketRoute.tsx:131
+#: src/features/support/SupportTicketRoute.tsx:133
 #: src/features/support/staff/StaffTicketRoute.tsx:336
 msgid "Reply"
 msgstr "Відповісти"
@@ -14186,7 +14187,7 @@ msgstr "Самообслуговування"
 
 #: src/routes/project/chat/ProjectChatRoute.tsx:1001
 #: src/routes/project/chat/NewChatRoute.tsx:656
-#: src/features/support/SupportTicketRoute.tsx:175
+#: src/features/support/SupportTicketRoute.tsx:177
 #: src/features/support/NewTicketModal.tsx:156
 #: src/components/feedback/ResponseFeedbackControls.tsx:219
 #: src/components/chat/AgenticChatPanel.tsx:2346
@@ -15441,7 +15442,7 @@ msgstr "Summary will be available once the conversation is transcribed"
 msgid "Superseded"
 msgstr "Замінено"
 
-#: src/features/support/SupportTicketRoute.tsx:58
+#: src/features/support/SupportTicketRoute.tsx:60
 #: src/features/support/SupportRoute.tsx:38
 #: src/features/support/staff/StaffTicketRoute.tsx:83
 #: src/features/sidebar/views/HelpView.tsx:28
@@ -15449,7 +15450,7 @@ msgstr "Замінено"
 msgid "Support"
 msgstr "Підтримка"
 
-#: src/features/support/SupportTicketRoute.tsx:44
+#: src/features/support/SupportTicketRoute.tsx:46
 #: src/features/support/SupportRoute.tsx:16
 #: src/features/support/staff/StaffTicketRoute.tsx:69
 msgid "Support | dembrane"
@@ -16802,7 +16803,7 @@ msgstr "Це встановлює мову, яку учасники бачать
 msgid "This stakeholder's role"
 msgstr "Роль цієї зацікавленої сторони"
 
-#: src/features/support/SupportTicketRoute.tsx:127
+#: src/features/support/SupportTicketRoute.tsx:129
 msgid "This ticket is resolved. A reply opens it again."
 msgstr "Цей запит закрито. Відповідь відкриє його знову."
 
@@ -19013,7 +19014,7 @@ msgstr "Робочі простори, до яких вас запросили. 
 msgid "add.tag.filter.modal.description"
 msgstr "Would you like to add this tag to your current filters?"
 
-#: src/features/support/SupportTicketRoute.tsx:132
+#: src/features/support/SupportTicketRoute.tsx:134
 msgid "Write a reply"
 msgstr "Написати відповідь"
 

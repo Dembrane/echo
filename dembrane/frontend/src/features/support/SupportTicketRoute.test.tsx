@@ -10,6 +10,7 @@ import { Route, Routes } from "react-router";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import { API_BASE_URL } from "@/config";
 import type { CustomerTicket } from "./api";
+import type { SupportState } from "./origin";
 import {
 	type Call,
 	fakeApi,
@@ -32,10 +33,14 @@ afterEach(cleanup);
 const fails = (status: number, body: object) =>
 	new Response(JSON.stringify(body), { status });
 
-function show(t: CustomerTicket, answer: (c: Call) => unknown = () => t) {
+function show(
+	t: CustomerTicket,
+	answer: (c: Call) => unknown = () => t,
+	state?: SupportState,
+) {
 	const calls = fakeApi(answer);
 	renderAt(
-		`/en-US/support/${t.id}`,
+		{ pathname: `/en-US/support/${t.id}`, state },
 		<Routes>
 			<Route
 				path="/:language/support/:ticketId"
@@ -232,4 +237,19 @@ it("replies with a pasted screenshot and clears it once sent", async () => {
 			screen.queryByRole("button", { name: "Remove shot.png" }),
 		).toBeNull(),
 	);
+});
+
+it("goes back to Support when opened from the Support list", async () => {
+	show(ticket(), undefined, { from: "/en-US/projects" });
+	const back = await screen.findByRole("link", { name: "Support" });
+	expect(back.getAttribute("href")).toBe("/en-US/support");
+});
+
+it("goes back to the page that opened the ticket directly", async () => {
+	show(ticket(), undefined, {
+		back: "/en-US/o/x/overview",
+		from: "/en-US/o/x/overview",
+	});
+	const back = await screen.findByRole("link", { name: "Back" });
+	expect(back.getAttribute("href")).toBe("/en-US/o/x/overview");
 });

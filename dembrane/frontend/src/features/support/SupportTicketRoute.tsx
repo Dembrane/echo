@@ -32,11 +32,13 @@ import {
 	useResolveTicket,
 } from "./api";
 import { authorLabel, ticketFacts } from "./labels";
+import type { SupportState } from "./origin";
 import { MessageImages, StatusBadge } from "./parts";
 
 export const SupportTicketRoute = () => {
 	const { ticketId = "" } = useParams();
 	const { state } = useLocation();
+	const back = (state as SupportState)?.back;
 	const { data: ticket, isLoading, error, refetch } = useMyTicket(ticketId);
 	useDocumentTitle(
 		ticket
@@ -48,14 +50,14 @@ export const SupportTicketRoute = () => {
 			<Stack gap="lg">
 				<Anchor
 					component={I18nLink}
-					to="/support"
-					state={state}
+					to={back ?? "/support"}
+					state={back ? null : state}
 					size="sm"
 					c="dimmed"
 				>
 					<Group gap={4}>
 						<ArrowLeftIcon size={14} />
-						<Trans>Support</Trans>
+						{back ? <Trans>Back</Trans> : <Trans>Support</Trans>}
 					</Group>
 				</Anchor>
 				{isLoading && <Loader size="sm" />}

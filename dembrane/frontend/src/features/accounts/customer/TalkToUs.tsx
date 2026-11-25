@@ -160,7 +160,7 @@ export function TalkToUs({
 								<Anchor
 									component={I18nLink}
 									to={`/support/${sent.id}`}
-									state={{ from: pathname }}
+									state={{ back: pathname, from: pathname }}
 									inherit
 								>
 									Support
@@ -234,7 +234,7 @@ function Conversation({
 	return (
 		<I18nLink
 			to={`/support/${ticket.id}`}
-			state={{ from: pathname }}
+			state={{ back: pathname, from: pathname }}
 			className={classes.conversation}
 			data-fresh={fresh || undefined}
 		>

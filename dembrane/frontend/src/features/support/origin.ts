@@ -10,7 +10,12 @@ export type Compose = {
 	subject?: string;
 	error_code?: string | null;
 };
-export type SupportState = { from?: string; compose?: Compose } | null;
+export type SupportState = {
+	from?: string;
+	compose?: Compose;
+	/** A page outside Support that opened a ticket directly; the ticket's Back returns there. */
+	back?: string;
+} | null;
 
 /** Origin + path only; drops query strings and cross-site referrers. */
 export function pageUrl(state: unknown): string | null {
