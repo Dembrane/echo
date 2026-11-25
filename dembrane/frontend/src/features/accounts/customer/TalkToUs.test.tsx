@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, screen } from "@testing-library/react";
+import { cleanup, screen } from "@testing-library/react";
 import { Route, Routes } from "react-router";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import {
@@ -46,7 +46,7 @@ const question = (n: number, extra = {}) =>
 		...extra,
 	});
 
-it("lists only this account's conversations, resolved folded, and links to Support for the rest", async () => {
+it("lists only this account's open conversations and links to Support for the rest", async () => {
 	fakeApi(() => ({
 		tickets: [
 			ticket({ id: "t-ws", number: 1, subject: "Upload stuck" }),
@@ -74,13 +74,9 @@ it("lists only this account's conversations, resolved folded, and links to Suppo
 	render();
 	await screen.findByRole("link", { name: /Question 3/ });
 	expect(supportLinks()).toEqual(["/en-US/support/t-q3"]);
-	fireEvent.click(screen.getByRole("button", { name: "Resolved (1)" }));
-	expect(supportLinks()).toEqual([
-		"/en-US/support/t-q3",
-		"/en-US/support/t-q2",
-	]);
+	expect(screen.queryByRole("button", { name: /Resolved/ })).toBeNull();
 	const all = screen.getByTestId("all-tickets");
-	expect(all.textContent).toBe("All support tickets: 2 open");
+	expect(all.textContent).toBe("All tickets (2 open)");
 	expect(all.getAttribute("href")).toBe("/en-US/support");
 });
 
@@ -94,8 +90,23 @@ it("shows at most three open conversations", async () => {
 		"/en-US/support/t-q3",
 	]);
 	expect(screen.getByTestId("all-tickets").textContent).toBe(
-		"All support tickets: 4 open",
+		"All tickets (4 open)",
 	);
+});
+
+it("links to Support without a count when nothing else is open", async () => {
+	fakeApi(() => ({
+		tickets: [
+			question(1, {
+				resolved_at: "2026-11-24T12:00:00.000Z",
+				status: "resolved",
+			}),
+		],
+	}));
+	render();
+	const all = await screen.findByTestId("all-tickets");
+	expect(all.textContent).toBe("All tickets");
+	expect(supportLinks()).toEqual([]);
 });
 
 it("has no Support link when every ticket is already listed", async () => {
@@ -110,5 +121,6 @@ it("shows no list when the person has no ticket for this organisation", async ()
 	render();
 	await vi.waitFor(() => expect(calls.length).toBeGreaterThan(0));
 	expect(screen.getByTestId("ask-question")).toBeTruthy();
+	expect(screen.getByText(/We answer here, on this page/)).toBeTruthy();
 	expect(screen.queryAllByRole("link")).toEqual([]);
 });

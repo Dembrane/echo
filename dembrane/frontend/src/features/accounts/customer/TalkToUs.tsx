@@ -1,20 +1,27 @@
 import { Trans } from "@lingui/react/macro";
-import { Anchor, SimpleGrid, Stack, Text, UnstyledButton } from "@mantine/core";
+import { Anchor, Button, Group, Stack, Text } from "@mantine/core";
 import {
 	CalendarBlankIcon,
+	CaretRightIcon,
 	ChatCircleIcon,
 	ChatTextIcon,
 } from "@phosphor-icons/react";
-import { type ReactNode, useState } from "react";
+import { useState } from "react";
 import { useLocation, useParams } from "react-router";
+import { useFormatDate } from "@/components/announcement/utils/dateUtils";
 import { I18nLink } from "@/components/common/i18nLink";
 import { ReportIssueModal } from "@/components/feedback/ReportIssueModal";
-import { useMyTickets, useRefreshMyTickets } from "@/features/support/api";
-import { TicketList } from "@/features/support/parts";
-import { PageSection } from "./PageSection";
+import {
+	type CustomerTicket,
+	useMyTickets,
+	useRefreshMyTickets,
+} from "@/features/support/api";
+import { StatusBadge } from "@/features/support/parts";
+import { PageSection, Row, Rows } from "./PageSection";
 import { AskForm } from "./Questions";
+import classes from "./TalkToUs.module.css";
 
-/** Feedback, a question or a call; then this account's own conversations and a link to Support. */
+/** This account's open conversations, ways to reach us, and a link to Support for the rest. */
 export function TalkToUs({
 	orgId,
 	onBookCall,
@@ -30,15 +37,42 @@ export function TalkToUs({
 	const refresh = useRefreshMyTickets();
 	const { pathname } = useLocation();
 	const tickets = mine?.filter((t) => t.org?.id === orgId) ?? [];
-	const talk = tickets.filter((t) => t.scope === "account");
-	const shown = [
-		...talk.filter((t) => t.status !== "resolved").slice(0, SHOWN_OPEN),
-		...talk.filter((t) => t.status === "resolved"),
-	];
-	const openCount = tickets.filter((t) => t.status !== "resolved").length;
+	const open = tickets.filter((t) => t.status !== "resolved");
+	const shown = open.filter((t) => t.scope === "account").slice(0, SHOWN_OPEN);
+	const openCount = open.length;
+	const allLink = tickets.length > shown.length && (
+		<Anchor
+			component={I18nLink}
+			to="/support"
+			state={{ from: pathname }}
+			size="sm"
+			className={classes.all}
+			data-testid="all-tickets"
+		>
+			{openCount ? (
+				<Trans>All tickets ({openCount} open)</Trans>
+			) : (
+				<Trans>All tickets</Trans>
+			)}
+			<CaretRightIcon size={14} aria-hidden />
+		</Anchor>
+	);
 	return (
-		<PageSection title={<Trans>Talk to us</Trans>} testId="questions">
-			<Stack gap="md">
+		<PageSection
+			title={<Trans>Talk to us</Trans>}
+			action={allLink}
+			testId="questions"
+		>
+			{shown.length > 0 && (
+				<Rows>
+					{shown.map((ticket) => (
+						<Row key={ticket.id}>
+							<Conversation ticket={ticket} />
+						</Row>
+					))}
+				</Rows>
+			)}
+			<Stack gap="sm" pt="md">
 				{asking ? (
 					<AskForm
 						orgId={orgId}
@@ -49,43 +83,43 @@ export function TalkToUs({
 						}}
 					/>
 				) : (
-					<SimpleGrid cols={{ base: 1, sm: onBookCall ? 3 : 2 }} spacing="sm">
-						<Choice
-							icon={<ChatCircleIcon size={20} aria-hidden />}
-							title={<Trans>Give feedback</Trans>}
-							body={<Trans>Tell us what works and what does not.</Trans>}
-							onClick={() => setFeedback(true)}
-							testId="give-feedback"
-						/>
-						<Choice
-							icon={<ChatTextIcon size={20} aria-hidden />}
-							title={<Trans>Ask a question</Trans>}
-							body={<Trans>Our answer appears here, on this page.</Trans>}
-							onClick={() => setAsking(true)}
-							testId="ask-question"
-						/>
-						{onBookCall && (
-							<Choice
-								icon={<CalendarBlankIcon size={20} aria-hidden />}
-								title={<Trans>Book a call</Trans>}
-								body={<Trans>Pick a time that suits you.</Trans>}
-								onClick={onBookCall}
-								testId="book-call"
-							/>
+					<>
+						{shown.length === 0 && (
+							<Text size="sm" c="dimmed">
+								<Trans>
+									Questions, feedback or a call. We answer here, on this page.
+								</Trans>
+							</Text>
 						)}
-					</SimpleGrid>
-				)}
-				<TicketList tickets={shown} />
-				{tickets.length > shown.length && (
-					<Anchor
-						component={I18nLink}
-						to="/support"
-						state={{ from: pathname }}
-						size="sm"
-						data-testid="all-tickets"
-					>
-						<Trans>All support tickets: {openCount} open</Trans>
-					</Anchor>
+						<Group gap="xs" className={classes.actions}>
+							<Button
+								variant="outline"
+								leftSection={<ChatTextIcon size={16} aria-hidden />}
+								onClick={() => setAsking(true)}
+								data-testid="ask-question"
+							>
+								<Trans>Ask a question</Trans>
+							</Button>
+							<Button
+								variant="default"
+								leftSection={<ChatCircleIcon size={16} aria-hidden />}
+								onClick={() => setFeedback(true)}
+								data-testid="give-feedback"
+							>
+								<Trans>Give feedback</Trans>
+							</Button>
+							{onBookCall && (
+								<Button
+									variant="default"
+									leftSection={<CalendarBlankIcon size={16} aria-hidden />}
+									onClick={onBookCall}
+									data-testid="book-call"
+								>
+									<Trans>Book a call</Trans>
+								</Button>
+							)}
+						</Group>
+					</>
 				)}
 			</Stack>
 			<ReportIssueModal
@@ -102,35 +136,26 @@ export function TalkToUs({
 
 const SHOWN_OPEN = 3;
 
-function Choice({
-	icon,
-	title,
-	body,
-	onClick,
-	testId,
-}: {
-	icon: ReactNode;
-	title: ReactNode;
-	body: ReactNode;
-	onClick: () => void;
-	testId: string;
-}) {
+/** One open conversation: number and subject, when it last moved, and its status. */
+function Conversation({ ticket }: { ticket: CustomerTicket }) {
+	const { pathname } = useLocation();
+	const formatDate = useFormatDate();
 	return (
-		<UnstyledButton
-			className="app-do"
-			p="md"
-			onClick={onClick}
-			data-testid={testId}
+		<I18nLink
+			to={`/support/${ticket.id}`}
+			state={{ from: pathname }}
+			className={classes.conversation}
 		>
-			<Stack gap="xs">
-				<Text c="var(--app-action)" style={{ lineHeight: 0 }}>
-					{icon}
-				</Text>
-				<Text>{title}</Text>
-				<Text size="sm" c="dimmed">
-					{body}
-				</Text>
-			</Stack>
-		</UnstyledButton>
+			<Text size="sm" truncate className={classes.subject}>
+				<Text span c="dimmed" inherit>
+					#{ticket.number}
+				</Text>{" "}
+				{ticket.subject}
+			</Text>
+			<Text size="xs" c="dimmed" className={classes.when}>
+				{formatDate(ticket.updated_at)}
+			</Text>
+			<StatusBadge ticket={ticket} />
+		</I18nLink>
 	);
 }

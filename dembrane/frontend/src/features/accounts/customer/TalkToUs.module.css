@@ -1,0 +1,39 @@
+/* A conversation row: subject takes the room, date and status keep theirs. */
+.conversation {
+	align-items: center;
+	color: inherit;
+	display: flex;
+	gap: var(--mantine-spacing-md);
+	text-decoration: none;
+}
+
+.subject {
+	flex: 1;
+	min-width: 0;
+}
+
+.conversation:hover .subject {
+	text-decoration: underline;
+}
+
+.when {
+	flex-shrink: 0;
+	white-space: nowrap;
+}
+
+.all {
+	align-items: center;
+	display: inline-flex;
+	gap: 4px;
+	white-space: nowrap;
+}
+
+/* A phone: the date gives its room to the subject; the buttons fill the width. */
+@media (max-width: 40em) {
+	.when {
+		display: none;
+	}
+	.actions > * {
+		width: 100%;
+	}
+}
