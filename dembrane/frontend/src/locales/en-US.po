@@ -19488,7 +19488,7 @@ msgstr "{provider} is now the default for {job}"
 msgid "{provider} removed from {job}"
 msgstr "{provider} removed from {job}"
 
-#: src/components/ai-provider/hooks.ts:170
+#: src/components/ai-provider/hooks.ts:177
 msgid "About EUR {n} a month at your last 30 days of use, billed on top"
 msgstr "About EUR {n} a month at your last 30 days of use, billed on top"
 
@@ -19504,15 +19504,15 @@ msgstr "About EUR {n} a month at your last 30 days of use, billed on top"
 #~ msgid "Default changed to {provider} by Dembrane, {on}, at your request of {asked}"
 #~ msgstr "Default changed to {provider} by Dembrane, {on}, at your request of {asked}"
 
-#: src/components/ai-provider/hooks.ts:178
+#: src/components/ai-provider/hooks.ts:185
 msgid "EUR {n} per 100 questions"
 msgstr "EUR {n} per 100 questions"
 
-#: src/components/ai-provider/hooks.ts:174
+#: src/components/ai-provider/hooks.ts:181
 msgid "EUR {n} per hour of audio"
 msgstr "EUR {n} per hour of audio"
 
-#: src/components/ai-provider/hooks.ts:167
+#: src/components/ai-provider/hooks.ts:174
 msgid "Included in your plan"
 msgstr "Included in your plan"
 

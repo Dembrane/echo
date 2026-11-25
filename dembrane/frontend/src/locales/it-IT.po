@@ -19490,7 +19490,7 @@ msgstr "{provider} è ora il provider predefinito per {job}"
 msgid "{provider} removed from {job}"
 msgstr "{provider} rimosso da {job}"
 
-#: src/components/ai-provider/hooks.ts:170
+#: src/components/ai-provider/hooks.ts:177
 msgid "About EUR {n} a month at your last 30 days of use, billed on top"
 msgstr "Circa {n} EUR al mese in base agli ultimi 30 giorni di utilizzo, fatturati a parte"
 
@@ -19506,15 +19506,15 @@ msgstr "Circa {n} EUR al mese in base agli ultimi 30 giorni di utilizzo, fattura
 #~ msgid "Default changed to {provider} by Dembrane, {on}, at your request of {asked}"
 #~ msgstr "Predefinito modificato in {provider} da dembrane, {on}, su tua richiesta del {asked}"
 
-#: src/components/ai-provider/hooks.ts:178
+#: src/components/ai-provider/hooks.ts:185
 msgid "EUR {n} per 100 questions"
 msgstr "{n} EUR ogni 100 domande"
 
-#: src/components/ai-provider/hooks.ts:174
+#: src/components/ai-provider/hooks.ts:181
 msgid "EUR {n} per hour of audio"
 msgstr "{n} EUR per ora di audio"
 
-#: src/components/ai-provider/hooks.ts:167
+#: src/components/ai-provider/hooks.ts:174
 msgid "Included in your plan"
 msgstr "Incluso nel tuo piano"
 
