@@ -2188,6 +2188,7 @@ msgid "Analyse now"
 msgstr "Analyzovat hned"
 
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx:899
+#: src/components/ai-provider/hooks.ts:146
 msgid "Analysis"
 msgstr "Analýza"
 
@@ -4990,7 +4991,7 @@ msgstr "Podrobný rozbor"
 #: src/routes/admin/AdminSettingsRoute.tsx:3077
 #: src/routes/admin/AdminSettingsRoute.tsx:3093
 #: src/components/chat/CanvasSuggestionCard.tsx:106
-#: src/components/ai-provider/OrgAiProviderPanel.tsx:61
+#: src/components/ai-provider/OrgAiProviderPanel.tsx:118
 msgid "Default"
 msgstr "Default"
 
@@ -5863,7 +5864,7 @@ msgstr "Enable two-factor authentication"
 
 #: src/components/settings/TwoFactorSettingsCard.tsx:293
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:927
-#: src/components/ai-provider/OrgAiProviderPanel.tsx:63
+#: src/components/ai-provider/OrgAiProviderPanel.tsx:120
 msgid "Enabled"
 msgstr "Enabled"
 
@@ -12939,6 +12940,7 @@ msgstr "Žádost byla stažena."
 
 #: src/components/training/StaffTrainingPanel.tsx:125
 #: src/components/training/StaffTrainingPanel.tsx:152
+#: src/components/ai-provider/ProviderCard.tsx:223
 msgid "Requested"
 msgstr "Vyžádáno"
 
@@ -16925,9 +16927,6 @@ msgstr "výňatek z přepisu"
 msgid "Transcript retrieval and conversation summaries finish before dependent work continues."
 msgstr "Načítání přepisů a shrnutí rozhovorů se dokončí dříve, než pokračují navazující úkoly."
 
-#~ msgid "Transcription"
-#~ msgstr "Přepis"
-
 #: src/features/processes/copy.ts:11
 msgid "Transcription done"
 msgstr "Přepis dokončen"
@@ -19403,60 +19402,32 @@ msgstr "rok"
 msgid "Zoom"
 msgstr "Zoom"
 
-#: src/components/ai-provider/OrgAiProviderPanel.tsx:21
-msgid "{provider} added by Dembrane, {on}"
-msgstr "Poskytovatel {provider} byl přidán týmem dembrane, {on}"
-
-#: src/components/ai-provider/OrgAiProviderPanel.tsx:20
-msgid "{provider} added by Dembrane, {on}, at your request of {asked}"
-msgstr "Poskytovatel {provider} byl přidán týmem dembrane, {on}, na základě vaší žádosti ze dne {asked}"
-
-#: src/components/ai-provider/OrgAiProviderPanel.tsx:25
-msgid "{provider} removed by Dembrane, {on}"
-msgstr "Poskytovatel {provider} byl odebrán týmem dembrane, {on}"
-
-#: src/components/ai-provider/OrgAiProviderPanel.tsx:24
-msgid "{provider} removed by Dembrane, {on}, at your request of {asked}"
-msgstr "Poskytovatel {provider} byl odebrán týmem dembrane, {on}, na základě vaší žádosti ze dne {asked}"
-
 #: src/features/sidebar/views/org/OrgSettingsView.tsx:64
-#: src/components/ai-provider/OrgAiProviderPanel.tsx:46
+#: src/components/ai-provider/OrgAiProviderPanel.tsx:93
 msgid "AI provider"
 msgstr "Poskytovatel AI"
-
-#: src/components/ai-provider/ProviderCard.tsx:91
-msgid "Billed per use"
-msgstr "Účtováno podle využití"
 
 #: src/components/ai-provider/ProviderCard.tsx:90
 msgid "Closed models: Gemini"
 msgstr "Uzavřené modely: Gemini"
 
-#: src/components/ai-provider/OrgAiProviderPanel.tsx:28
-msgid "Default changed to {provider} by Dembrane, {on}"
-msgstr "Výchozí nastavení změněno týmem dembrane na {provider}, {on}"
-
-#: src/components/ai-provider/OrgAiProviderPanel.tsx:27
-msgid "Default changed to {provider} by Dembrane, {on}, at your request of {asked}"
-msgstr "Výchozí nastavení změněno týmem dembrane na {provider}, {on}, na základě vaší žádosti ze dne {asked}"
-
 #: src/components/ai-provider/ProviderCard.tsx:83
 msgid "EU"
 msgstr "EU"
 
-#: src/components/ai-provider/ProviderCard.tsx:97
+#: src/components/ai-provider/ProviderCard.tsx:96
 msgid "Good for English and Dutch"
 msgstr "Vhodné pro angličtinu a nizozemštinu"
 
-#: src/components/ai-provider/hooks.ts:104
+#: src/components/ai-provider/hooks.ts:143
 msgid "Google Vertex AI"
 msgstr "Google Vertex AI"
 
-#: src/components/ai-provider/OrgAiProviderPanel.tsx:59
+#: src/components/ai-provider/OrgAiProviderPanel.tsx:116
 msgid "Not enabled"
 msgstr "Není aktivní"
 
-#: src/components/ai-provider/ProviderCard.tsx:96
+#: src/components/ai-provider/ProviderCard.tsx:95
 msgid "Open models: {names}"
 msgstr "Otevřené modely: {names}"
 
@@ -19464,16 +19435,16 @@ msgstr "Otevřené modely: {names}"
 msgid "Paris"
 msgstr "Paříž"
 
-#: src/components/ai-provider/ProviderCard.tsx:207
+#: src/components/ai-provider/ProviderCard.tsx:223
 msgid "Request"
 msgstr "Požádat"
 
 #: src/components/ai-provider/ProviderCard.tsx:88
-#: src/components/ai-provider/ProviderCard.tsx:95
+#: src/components/ai-provider/ProviderCard.tsx:94
 msgid "Runs in the EU"
 msgstr "Běží v EU"
 
-#: src/components/ai-provider/hooks.ts:104
+#: src/components/ai-provider/hooks.ts:143
 msgid "Scaleway"
 msgstr "Scaleway"
 
@@ -19481,6 +19452,78 @@ msgstr "Scaleway"
 msgid "Slightly better quality"
 msgstr "O něco vyšší kvalita"
 
-#: src/components/ai-provider/OrgAiProviderPanel.tsx:39
+#: src/components/ai-provider/OrgAiProviderPanel.tsx:71
 msgid "We couldn't load the AI provider."
 msgstr "Poskytovatele AI se nepodařilo načíst."
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx:46
+msgid "{name} for {what}"
+msgstr "{name} pro {what}"
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx:21
+#~ msgid "{provider} added by Dembrane, {on}"
+#~ msgstr "Poskytovatel {provider} byl přidán týmem dembrane, {on}"
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx:20
+#~ msgid "{provider} added by Dembrane, {on}, at your request of {asked}"
+#~ msgstr "Poskytovatel {provider} byl přidán týmem dembrane, {on}, na základě vaší žádosti ze dne {asked}"
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx:35
+msgid "{provider} enabled for {job}"
+msgstr "{provider} je povolen pro {job}"
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx:37
+msgid "{provider} is now the default for {job}"
+msgstr "{provider} je nyní výchozí pro {job}"
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx:25
+#~ msgid "{provider} removed by Dembrane, {on}"
+#~ msgstr "Poskytovatel {provider} byl odebrán týmem dembrane, {on}"
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx:24
+#~ msgid "{provider} removed by Dembrane, {on}, at your request of {asked}"
+#~ msgstr "Poskytovatel {provider} byl odebrán týmem dembrane, {on}, na základě vaší žádosti ze dne {asked}"
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx:36
+msgid "{provider} removed from {job}"
+msgstr "{provider} byl odebrán z {job}"
+
+#: src/components/ai-provider/hooks.ts:170
+msgid "About EUR {n} a month at your last 30 days of use, billed on top"
+msgstr "Přibližně {n} EUR měsíčně podle využití za posledních 30 dní, účtováno navíc"
+
+#: src/components/ai-provider/ProviderCard.tsx:91
+#~ msgid "Billed per use"
+#~ msgstr "Účtováno podle využití"
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx:28
+#~ msgid "Default changed to {provider} by Dembrane, {on}"
+#~ msgstr "Výchozí nastavení změněno týmem dembrane na {provider}, {on}"
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx:27
+#~ msgid "Default changed to {provider} by Dembrane, {on}, at your request of {asked}"
+#~ msgstr "Výchozí nastavení změněno týmem dembrane na {provider}, {on}, na základě vaší žádosti ze dne {asked}"
+
+#: src/components/ai-provider/hooks.ts:178
+msgid "EUR {n} per 100 questions"
+msgstr "{n} EUR za 100 otázek"
+
+#: src/components/ai-provider/hooks.ts:174
+msgid "EUR {n} per hour of audio"
+msgstr "{n} EUR za hodinu zvuku"
+
+#: src/components/ai-provider/hooks.ts:167
+msgid "Included in your plan"
+msgstr "Zahrnuto ve vašem tarifu"
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx:45
+msgid "Please enable {name} for {what} on our account."
+msgstr "Povolte prosím na našem účtu {name} pro {what}."
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx:148
+msgid "This month: Scaleway included, Google EUR {google}"
+msgstr "Tento měsíc: Scaleway v ceně, Google {google} EUR"
+
+#: src/components/ai-provider/hooks.ts:146
+msgid "Transcription"
+msgstr "Přepis"
