@@ -83,14 +83,14 @@ export function TalkToUs({
 				) : (
 					<SimpleGrid cols={{ base: 1, sm: onBookCall ? 3 : 2 }} spacing="sm">
 						<Choice
-							icon={<ChatTextIcon size={18} aria-hidden />}
+							icon={<ChatTextIcon size={20} aria-hidden />}
 							title={<Trans>Ask a question</Trans>}
 							body={<Trans>Our answer appears here, on this page.</Trans>}
 							onClick={() => setAsking(true)}
 							testId="ask-question"
 						/>
 						<Choice
-							icon={<ChatCircleIcon size={18} aria-hidden />}
+							icon={<ChatCircleIcon size={20} aria-hidden />}
 							title={<Trans>Give feedback</Trans>}
 							body={<Trans>Tell us what works and what does not.</Trans>}
 							onClick={() => setFeedback(true)}
@@ -98,7 +98,7 @@ export function TalkToUs({
 						/>
 						{onBookCall && (
 							<Choice
-								icon={<CalendarBlankIcon size={18} aria-hidden />}
+								icon={<CalendarBlankIcon size={20} aria-hidden />}
 								title={<Trans>Book a call</Trans>}
 								body={<Trans>Pick a time that suits you.</Trans>}
 								onClick={onBookCall}
@@ -151,7 +151,7 @@ function Choice({
 		<UnstyledButton
 			className="app-do"
 			px="md"
-			py="sm"
+			py="md"
 			onClick={onClick}
 			data-testid={testId}
 		>
@@ -163,7 +163,7 @@ function Choice({
 					{title}
 				</Text>
 			</Group>
-			<Text size="xs" c="dimmed" mt={4}>
+			<Text size="sm" c="dimmed" mt={6}>
 				{body}
 			</Text>
 		</UnstyledButton>
