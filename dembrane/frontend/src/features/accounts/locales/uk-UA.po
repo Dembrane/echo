@@ -445,6 +445,10 @@ msgstr "Усі етапи"
 msgid "All support tickets: {0} open · {1} total"
 msgstr "Усі запити підтримки: {0} відкритих · {1} усього"
 
+#: src/features/accounts/customer/TalkToUs.tsx:87
+msgid "All support tickets: {openCount} open"
+msgstr "Усі звернення до служби підтримки: {openCount} відкрито"
+
 #: src/features/accounts/staff/AccountCardRoute.tsx:380
 #: src/features/accounts/customer/Pay.tsx:211
 msgid "Amount"
@@ -498,7 +502,7 @@ msgstr "Схвалити"
 msgid "Approve and place the offer"
 msgstr "Схвалити та розмістити пропозицію"
 
-#: src/features/accounts/customer/TalkToUs.tsx:58
+#: src/features/accounts/customer/TalkToUs.tsx:62
 msgid "Ask a question"
 msgstr "Поставити запитання"
 
@@ -582,7 +586,7 @@ msgstr "Платіжні реквізити оновлено"
 msgid "Body"
 msgstr "Текст"
 
-#: src/features/accounts/customer/TalkToUs.tsx:66
+#: src/features/accounts/customer/TalkToUs.tsx:70
 #: src/features/accounts/customer/NextSteps.tsx:567
 #: src/features/accounts/customer/BookCallModal.tsx:26
 msgid "Book a call"
@@ -1400,7 +1404,7 @@ msgstr "Початок роботи"
 #~ msgid "Give a VAT, KvK or KBO number."
 #~ msgstr "Вкажіть номер VAT, KvK або KBO."
 
-#: src/features/accounts/customer/TalkToUs.tsx:51
+#: src/features/accounts/customer/TalkToUs.tsx:55
 msgid "Give feedback"
 msgstr "Надіслати відгук"
 
@@ -2326,7 +2330,7 @@ msgstr "Інше"
 msgid "Other members"
 msgstr "Інші учасники"
 
-#: src/features/accounts/customer/TalkToUs.tsx:59
+#: src/features/accounts/customer/TalkToUs.tsx:63
 msgid "Our answer appears here, on this page."
 msgstr "Наша відповідь з’явиться тут, на цій сторінці."
 
@@ -2411,7 +2415,7 @@ msgstr "PDF або лист у форматі EML"
 msgid "Peppol ID"
 msgstr "Peppol ID"
 
-#: src/features/accounts/customer/TalkToUs.tsx:67
+#: src/features/accounts/customer/TalkToUs.tsx:71
 msgid "Pick a time that suits you."
 msgstr "Оберіть зручний для вас час."
 
@@ -3225,7 +3229,7 @@ msgstr "Система"
 msgid "Takes the public link down until you publish again."
 msgstr "Публічне посилання не працюватиме, доки ви не опублікуєте знову."
 
-#: src/features/accounts/customer/TalkToUs.tsx:36
+#: src/features/accounts/customer/TalkToUs.tsx:40
 msgid "Talk to us"
 msgstr "Зв’язатися з нами"
 
@@ -3277,7 +3281,7 @@ msgstr "Завдання | dembrane"
 msgid "Tell us how your organisation receives invoices"
 msgstr "Розкажіть, як ваша організація отримує рахунки"
 
-#: src/features/accounts/customer/TalkToUs.tsx:52
+#: src/features/accounts/customer/TalkToUs.tsx:56
 msgid "Tell us what works and what does not."
 msgstr "Розкажіть, що працює, а що ні."
 

@@ -1,23 +1,20 @@
 import { Trans } from "@lingui/react/macro";
-import { SimpleGrid, Stack, Text, UnstyledButton } from "@mantine/core";
+import { Anchor, SimpleGrid, Stack, Text, UnstyledButton } from "@mantine/core";
 import {
 	CalendarBlankIcon,
 	ChatCircleIcon,
 	ChatTextIcon,
 } from "@phosphor-icons/react";
 import { type ReactNode, useState } from "react";
-import { useParams } from "react-router";
+import { useLocation, useParams } from "react-router";
+import { I18nLink } from "@/components/common/i18nLink";
 import { ReportIssueModal } from "@/components/feedback/ReportIssueModal";
 import { useMyTickets, useRefreshMyTickets } from "@/features/support/api";
 import { TicketList } from "@/features/support/parts";
 import { PageSection } from "./PageSection";
 import { AskForm } from "./Questions";
 
-/**
- * The three ways to reach dembrane, side by side as equals, the same three as the Help
- * menu: feedback (a heads-up, no answer needed), a written question answered here, or a
- * call. The person's tickets for this organisation follow, as the Support page lists them.
- */
+/** Feedback, a question or a call; then this account's own conversations and a link to Support. */
 export function TalkToUs({
 	orgId,
 	onBookCall,
@@ -31,7 +28,14 @@ export function TalkToUs({
 	const { language } = useParams();
 	const { data: mine } = useMyTickets();
 	const refresh = useRefreshMyTickets();
+	const { pathname } = useLocation();
 	const tickets = mine?.filter((t) => t.org?.id === orgId) ?? [];
+	const talk = tickets.filter((t) => t.scope === "account");
+	const shown = [
+		...talk.filter((t) => t.status !== "resolved").slice(0, SHOWN_OPEN),
+		...talk.filter((t) => t.status === "resolved"),
+	];
+	const openCount = tickets.filter((t) => t.status !== "resolved").length;
 	return (
 		<PageSection title={<Trans>Talk to us</Trans>} testId="questions">
 			<Stack gap="md">
@@ -71,7 +75,18 @@ export function TalkToUs({
 						)}
 					</SimpleGrid>
 				)}
-				<TicketList tickets={tickets} />
+				<TicketList tickets={shown} />
+				{tickets.length > shown.length && (
+					<Anchor
+						component={I18nLink}
+						to="/support"
+						state={{ from: pathname }}
+						size="sm"
+						data-testid="all-tickets"
+					>
+						<Trans>All support tickets: {openCount} open</Trans>
+					</Anchor>
+				)}
 			</Stack>
 			<ReportIssueModal
 				opened={feedback}
@@ -84,6 +99,8 @@ export function TalkToUs({
 		</PageSection>
 	);
 }
+
+const SHOWN_OPEN = 3;
 
 function Choice({
 	icon,

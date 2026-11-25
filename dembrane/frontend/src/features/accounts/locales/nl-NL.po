@@ -445,6 +445,10 @@ msgstr "Alle fases"
 msgid "All support tickets: {0} open · {1} total"
 msgstr "Alle supporttickets: {0} open · {1} totaal"
 
+#: src/features/accounts/customer/TalkToUs.tsx:87
+msgid "All support tickets: {openCount} open"
+msgstr "Alle supporttickets: {openCount} open"
+
 #: src/features/accounts/staff/AccountCardRoute.tsx:380
 #: src/features/accounts/customer/Pay.tsx:211
 msgid "Amount"
@@ -498,7 +502,7 @@ msgstr "Goedkeuren"
 msgid "Approve and place the offer"
 msgstr "Goedkeuren en offerte plaatsen"
 
-#: src/features/accounts/customer/TalkToUs.tsx:58
+#: src/features/accounts/customer/TalkToUs.tsx:62
 msgid "Ask a question"
 msgstr "Stel een vraag"
 
@@ -582,7 +586,7 @@ msgstr "Factuurgegevens bijgewerkt"
 msgid "Body"
 msgstr "Tekst"
 
-#: src/features/accounts/customer/TalkToUs.tsx:66
+#: src/features/accounts/customer/TalkToUs.tsx:70
 #: src/features/accounts/customer/NextSteps.tsx:567
 #: src/features/accounts/customer/BookCallModal.tsx:26
 msgid "Book a call"
@@ -1400,7 +1404,7 @@ msgstr "Aan de slag"
 #~ msgid "Give a VAT, KvK or KBO number."
 #~ msgstr "Vul een btw-, KvK- of KBO-nummer in."
 
-#: src/features/accounts/customer/TalkToUs.tsx:51
+#: src/features/accounts/customer/TalkToUs.tsx:55
 msgid "Give feedback"
 msgstr "Feedback geven"
 
@@ -2326,7 +2330,7 @@ msgstr "Anders"
 msgid "Other members"
 msgstr "Andere leden"
 
-#: src/features/accounts/customer/TalkToUs.tsx:59
+#: src/features/accounts/customer/TalkToUs.tsx:63
 msgid "Our answer appears here, on this page."
 msgstr "Ons antwoord verschijnt hier, op deze pagina."
 
@@ -2411,7 +2415,7 @@ msgstr "Pdf, of de e-mail als EML"
 msgid "Peppol ID"
 msgstr "Peppol-ID"
 
-#: src/features/accounts/customer/TalkToUs.tsx:67
+#: src/features/accounts/customer/TalkToUs.tsx:71
 msgid "Pick a time that suits you."
 msgstr "Kies een moment dat jou uitkomt."
 
@@ -3217,7 +3221,7 @@ msgstr "Systeem"
 msgid "Takes the public link down until you publish again."
 msgstr "Haalt de publieke link offline tot je opnieuw publiceert."
 
-#: src/features/accounts/customer/TalkToUs.tsx:36
+#: src/features/accounts/customer/TalkToUs.tsx:40
 msgid "Talk to us"
 msgstr "Contact"
 
@@ -3269,7 +3273,7 @@ msgstr "Taken | dembrane"
 msgid "Tell us how your organisation receives invoices"
 msgstr "Laat ons weten hoe je organisatie facturen ontvangt"
 
-#: src/features/accounts/customer/TalkToUs.tsx:52
+#: src/features/accounts/customer/TalkToUs.tsx:56
 msgid "Tell us what works and what does not."
 msgstr "Vertel ons wat werkt en wat niet."
 

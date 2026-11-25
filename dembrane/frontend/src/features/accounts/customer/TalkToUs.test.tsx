@@ -21,28 +21,40 @@ afterEach(cleanup);
 const ORG = "0199a1bd-0000-7000-8000-0000000000c1";
 const OTHER = "0199a1bd-0000-7000-8000-0000000000c2";
 
-it("lists the person's tickets for this organisation, every scope, open first, resolved folded", async () => {
+const render = () =>
+	renderAt(
+		"/en-US/o/x",
+		<Routes>
+			<Route path="/:language/o/x" element={<TalkToUs orgId={ORG} />} />
+		</Routes>,
+	);
+
+const supportLinks = () =>
+	screen
+		.queryAllByRole("link")
+		.map((a) => a.getAttribute("href"))
+		.filter((href) => href?.startsWith("/en-US/support/"));
+
+const question = (n: number, extra = {}) =>
+	ticket({
+		id: `t-q${n}`,
+		number: n,
+		scope: "account",
+		source: "accounts",
+		subject: `Question ${n}`,
+		workspace: null,
+		...extra,
+	});
+
+it("lists only this account's conversations, resolved folded, and links to Support for the rest", async () => {
 	fakeApi(() => ({
 		tickets: [
 			ticket({ id: "t-ws", number: 1, subject: "Upload stuck" }),
-			ticket({
-				id: "t-done",
-				number: 2,
+			question(2, {
 				resolved_at: "2026-11-24T12:00:00.000Z",
-				scope: "account",
-				source: "accounts",
 				status: "resolved",
-				subject: "Invoice address",
-				workspace: null,
 			}),
-			ticket({
-				id: "t-account",
-				number: 3,
-				scope: "account",
-				source: "accounts",
-				subject: "Contract question",
-				workspace: null,
-			}),
+			question(3),
 			ticket({
 				id: "t-other",
 				number: 4,
@@ -59,35 +71,43 @@ it("lists the person's tickets for this organisation, every scope, open first, r
 			}),
 		],
 	}));
-	renderAt(
-		"/en-US/o/x",
-		<Routes>
-			<Route path="/:language/o/x" element={<TalkToUs orgId={ORG} />} />
-		</Routes>,
-	);
-	await screen.findByRole("link", { name: /Upload stuck/ });
-	const links = () =>
-		screen
-			.queryAllByRole("link")
-			.map((a) => a.getAttribute("href"))
-			.filter((href) => href?.startsWith("/en-US/support/"));
-	expect(links()).toEqual(["/en-US/support/t-ws", "/en-US/support/t-account"]);
+	render();
+	await screen.findByRole("link", { name: /Question 3/ });
+	expect(supportLinks()).toEqual(["/en-US/support/t-q3"]);
 	fireEvent.click(screen.getByRole("button", { name: "Resolved (1)" }));
-	expect(links()).toEqual([
-		"/en-US/support/t-ws",
-		"/en-US/support/t-account",
-		"/en-US/support/t-done",
+	expect(supportLinks()).toEqual([
+		"/en-US/support/t-q3",
+		"/en-US/support/t-q2",
 	]);
+	const all = screen.getByTestId("all-tickets");
+	expect(all.textContent).toBe("All support tickets: 2 open");
+	expect(all.getAttribute("href")).toBe("/en-US/support");
+});
+
+it("shows at most three open conversations", async () => {
+	fakeApi(() => ({ tickets: [1, 2, 3, 4].map((n) => question(n)) }));
+	render();
+	await screen.findByRole("link", { name: /Question 1/ });
+	expect(supportLinks()).toEqual([
+		"/en-US/support/t-q1",
+		"/en-US/support/t-q2",
+		"/en-US/support/t-q3",
+	]);
+	expect(screen.getByTestId("all-tickets").textContent).toBe(
+		"All support tickets: 4 open",
+	);
+});
+
+it("has no Support link when every ticket is already listed", async () => {
+	fakeApi(() => ({ tickets: [question(1)] }));
+	render();
+	await screen.findByRole("link", { name: /Question 1/ });
+	expect(screen.queryByTestId("all-tickets")).toBeNull();
 });
 
 it("shows no list when the person has no ticket for this organisation", async () => {
 	const calls = fakeApi(() => ({ tickets: [ticket({ org: null })] }));
-	renderAt(
-		"/en-US/o/x",
-		<Routes>
-			<Route path="/:language/o/x" element={<TalkToUs orgId={ORG} />} />
-		</Routes>,
-	);
+	render();
 	await vi.waitFor(() => expect(calls.length).toBeGreaterThan(0));
 	expect(screen.getByTestId("ask-question")).toBeTruthy();
 	expect(screen.queryAllByRole("link")).toEqual([]);

@@ -445,6 +445,10 @@ msgstr "Všechny fáze"
 msgid "All support tickets: {0} open · {1} total"
 msgstr "Všechny požadavky na podporu: {0} otevřených · {1} celkem"
 
+#: src/features/accounts/customer/TalkToUs.tsx:87
+msgid "All support tickets: {openCount} open"
+msgstr "Všechny požadavky podpory: {openCount} otevřených"
+
 #: src/features/accounts/staff/AccountCardRoute.tsx:380
 #: src/features/accounts/customer/Pay.tsx:211
 msgid "Amount"
@@ -498,7 +502,7 @@ msgstr "Schválit"
 msgid "Approve and place the offer"
 msgstr "Schválit a umístit nabídku"
 
-#: src/features/accounts/customer/TalkToUs.tsx:58
+#: src/features/accounts/customer/TalkToUs.tsx:62
 msgid "Ask a question"
 msgstr "Položit otázku"
 
@@ -582,7 +586,7 @@ msgstr "Fakturační údaje aktualizovány"
 msgid "Body"
 msgstr "Text"
 
-#: src/features/accounts/customer/TalkToUs.tsx:66
+#: src/features/accounts/customer/TalkToUs.tsx:70
 #: src/features/accounts/customer/NextSteps.tsx:567
 #: src/features/accounts/customer/BookCallModal.tsx:26
 msgid "Book a call"
@@ -1400,7 +1404,7 @@ msgstr "Začínáme"
 #~ msgid "Give a VAT, KvK or KBO number."
 #~ msgstr "Uveďte číslo VAT, KvK nebo KBO."
 
-#: src/features/accounts/customer/TalkToUs.tsx:51
+#: src/features/accounts/customer/TalkToUs.tsx:55
 msgid "Give feedback"
 msgstr "Dát zpětnou vazbu"
 
@@ -2326,7 +2330,7 @@ msgstr "Jiné"
 msgid "Other members"
 msgstr "Ostatní členové"
 
-#: src/features/accounts/customer/TalkToUs.tsx:59
+#: src/features/accounts/customer/TalkToUs.tsx:63
 msgid "Our answer appears here, on this page."
 msgstr "Naše odpověď se zobrazí zde, na této stránce."
 
@@ -2411,7 +2415,7 @@ msgstr "PDF, nebo e-mail jako EML"
 msgid "Peppol ID"
 msgstr "Peppol ID"
 
-#: src/features/accounts/customer/TalkToUs.tsx:67
+#: src/features/accounts/customer/TalkToUs.tsx:71
 msgid "Pick a time that suits you."
 msgstr "Vyberte si čas, který vám vyhovuje."
 
@@ -3225,7 +3229,7 @@ msgstr "Systém"
 msgid "Takes the public link down until you publish again."
 msgstr "Veřejný odkaz přestane fungovat, dokud znovu nezveřejníte."
 
-#: src/features/accounts/customer/TalkToUs.tsx:36
+#: src/features/accounts/customer/TalkToUs.tsx:40
 msgid "Talk to us"
 msgstr "Napište nám"
 
@@ -3277,7 +3281,7 @@ msgstr "Úkoly | dembrane"
 msgid "Tell us how your organisation receives invoices"
 msgstr "Napište nám, jak vaše organizace přijímá faktury"
 
-#: src/features/accounts/customer/TalkToUs.tsx:52
+#: src/features/accounts/customer/TalkToUs.tsx:56
 msgid "Tell us what works and what does not."
 msgstr "Řekněte nám, co funguje a co ne."
 
