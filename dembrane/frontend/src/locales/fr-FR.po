@@ -2188,7 +2188,7 @@ msgid "Analyse now"
 msgstr "Analyser maintenant"
 
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx:899
-#: src/components/ai-provider/hooks.ts:146
+#: src/components/ai-provider/hooks.ts:149
 msgid "Analysis"
 msgstr "Analyse"
 
@@ -19418,7 +19418,7 @@ msgstr "UE"
 msgid "Good for English and Dutch"
 msgstr "Idéal pour l'anglais et le néerlandais"
 
-#: src/components/ai-provider/hooks.ts:143
+#: src/components/ai-provider/hooks.ts:146
 msgid "Google Vertex AI"
 msgstr "Google Vertex AI"
 
@@ -19443,7 +19443,7 @@ msgstr "Demander"
 msgid "Runs in the EU"
 msgstr "Hébergé dans l'UE"
 
-#: src/components/ai-provider/hooks.ts:143
+#: src/components/ai-provider/hooks.ts:146
 msgid "Scaleway"
 msgstr "Scaleway"
 
@@ -19487,10 +19487,6 @@ msgstr "{provider} est désormais l'option par défaut pour {job}"
 msgid "{provider} removed from {job}"
 msgstr "{provider} retiré de {job}"
 
-#: src/components/ai-provider/hooks.ts:177
-msgid "About EUR {n} a month at your last 30 days of use, billed on top"
-msgstr "Environ {n} EUR par mois selon vos 30 derniers jours d'utilisation, facturés en supplément"
-
 #: src/components/ai-provider/ProviderCard.tsx:91
 #~ msgid "Billed per use"
 #~ msgstr "Facturé à l'utilisation"
@@ -19503,15 +19499,7 @@ msgstr "Environ {n} EUR par mois selon vos 30 derniers jours d'utilisation, fact
 #~ msgid "Default changed to {provider} by Dembrane, {on}, at your request of {asked}"
 #~ msgstr "Fournisseur par défaut changé pour {provider} par dembrane, le {on}, suite à votre demande du {asked}"
 
-#: src/components/ai-provider/hooks.ts:185
-msgid "EUR {n} per 100 questions"
-msgstr "{n} EUR pour 100 questions"
-
-#: src/components/ai-provider/hooks.ts:181
-msgid "EUR {n} per hour of audio"
-msgstr "{n} EUR par heure d'audio"
-
-#: src/components/ai-provider/hooks.ts:174
+#: src/components/ai-provider/hooks.ts:179
 msgid "Included in your plan"
 msgstr "Inclus dans votre forfait"
 
@@ -19519,10 +19507,38 @@ msgstr "Inclus dans votre forfait"
 msgid "Please enable {name} for {what} on our account."
 msgstr "Veuillez activer {name} pour {what} sur notre compte."
 
-#: src/components/ai-provider/OrgAiProviderPanel.tsx:148
-msgid "This month: Scaleway included, Google EUR {google}"
-msgstr "Ce mois-ci : Scaleway inclus, Google {google} EUR"
-
-#: src/components/ai-provider/hooks.ts:146
+#: src/components/ai-provider/hooks.ts:149
 msgid "Transcription"
 msgstr "Transcription"
+
+#: src/components/ai-provider/hooks.ts:190
+msgid "{n} per 100 questions"
+msgstr "{n} pour 100 questions"
+
+#: src/components/ai-provider/hooks.ts:186
+msgid "{n} per hour of audio"
+msgstr "{n} par heure d'audio"
+
+#: src/components/ai-provider/hooks.ts:182
+msgid "About {n} a month at your last 30 days of use, billed on top"
+msgstr "Environ {n} par mois selon vos 30 derniers jours d'utilisation, facturés en sus"
+
+#: src/components/ai-provider/hooks.ts:177
+#~ msgid "About EUR {n} a month at your last 30 days of use, billed on top"
+#~ msgstr "Environ {n} EUR par mois selon vos 30 derniers jours d'utilisation, facturés en supplément"
+
+#: src/components/ai-provider/hooks.ts:185
+#~ msgid "EUR {n} per 100 questions"
+#~ msgstr "{n} EUR pour 100 questions"
+
+#: src/components/ai-provider/hooks.ts:181
+#~ msgid "EUR {n} per hour of audio"
+#~ msgstr "{n} EUR par heure d'audio"
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx:148
+msgid "This month: Scaleway included, Google {google}"
+msgstr "Ce mois-ci : Scaleway inclus, Google {google}"
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx:148
+#~ msgid "This month: Scaleway included, Google EUR {google}"
+#~ msgstr "Ce mois-ci : Scaleway inclus, Google {google} EUR"

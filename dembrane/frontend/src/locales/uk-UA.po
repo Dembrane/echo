@@ -2188,7 +2188,7 @@ msgid "Analyse now"
 msgstr "Аналізувати зараз"
 
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx:899
-#: src/components/ai-provider/hooks.ts:146
+#: src/components/ai-provider/hooks.ts:149
 msgid "Analysis"
 msgstr "Аналіз"
 
@@ -19421,7 +19421,7 @@ msgstr "ЄС"
 msgid "Good for English and Dutch"
 msgstr "Добре для англійської та нідерландської"
 
-#: src/components/ai-provider/hooks.ts:143
+#: src/components/ai-provider/hooks.ts:146
 msgid "Google Vertex AI"
 msgstr "Google Vertex AI"
 
@@ -19446,7 +19446,7 @@ msgstr "Запросити"
 msgid "Runs in the EU"
 msgstr "Працює в ЄС"
 
-#: src/components/ai-provider/hooks.ts:143
+#: src/components/ai-provider/hooks.ts:146
 msgid "Scaleway"
 msgstr "Scaleway"
 
@@ -19490,10 +19490,6 @@ msgstr "{provider} тепер типово для {job}"
 msgid "{provider} removed from {job}"
 msgstr "{provider} видалено з {job}"
 
-#: src/components/ai-provider/hooks.ts:177
-msgid "About EUR {n} a month at your last 30 days of use, billed on top"
-msgstr "Приблизно {n} EUR на місяць за останніми 30 днями використання, сплачується додатково"
-
 #: src/components/ai-provider/ProviderCard.tsx:91
 #~ msgid "Billed per use"
 #~ msgstr "Виставляється за використання"
@@ -19506,15 +19502,7 @@ msgstr "Приблизно {n} EUR на місяць за останніми 30 
 #~ msgid "Default changed to {provider} by Dembrane, {on}, at your request of {asked}"
 #~ msgstr "Типового постачальника змінено на {provider} командою dembrane, {on}, на ваш запит від {asked}"
 
-#: src/components/ai-provider/hooks.ts:185
-msgid "EUR {n} per 100 questions"
-msgstr "{n} EUR за 100 запитань"
-
-#: src/components/ai-provider/hooks.ts:181
-msgid "EUR {n} per hour of audio"
-msgstr "{n} EUR за годину аудіо"
-
-#: src/components/ai-provider/hooks.ts:174
+#: src/components/ai-provider/hooks.ts:179
 msgid "Included in your plan"
 msgstr "Включено у ваш тариф"
 
@@ -19522,10 +19510,38 @@ msgstr "Включено у ваш тариф"
 msgid "Please enable {name} for {what} on our account."
 msgstr "Будь ласка, увімкніть {name} для {what} у нашому обліковому записі."
 
-#: src/components/ai-provider/OrgAiProviderPanel.tsx:148
-msgid "This month: Scaleway included, Google EUR {google}"
-msgstr "Цього місяця: Scaleway включено, Google {google} EUR"
-
-#: src/components/ai-provider/hooks.ts:146
+#: src/components/ai-provider/hooks.ts:149
 msgid "Transcription"
 msgstr "Транскрипція"
+
+#: src/components/ai-provider/hooks.ts:190
+msgid "{n} per 100 questions"
+msgstr "{n} за 100 запитань"
+
+#: src/components/ai-provider/hooks.ts:186
+msgid "{n} per hour of audio"
+msgstr "{n} за годину аудіо"
+
+#: src/components/ai-provider/hooks.ts:182
+msgid "About {n} a month at your last 30 days of use, billed on top"
+msgstr "Близько {n} на місяць за рівнем використання за останні 30 днів, оплачується окремо"
+
+#: src/components/ai-provider/hooks.ts:177
+#~ msgid "About EUR {n} a month at your last 30 days of use, billed on top"
+#~ msgstr "Приблизно {n} EUR на місяць за останніми 30 днями використання, сплачується додатково"
+
+#: src/components/ai-provider/hooks.ts:185
+#~ msgid "EUR {n} per 100 questions"
+#~ msgstr "{n} EUR за 100 запитань"
+
+#: src/components/ai-provider/hooks.ts:181
+#~ msgid "EUR {n} per hour of audio"
+#~ msgstr "{n} EUR за годину аудіо"
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx:148
+msgid "This month: Scaleway included, Google {google}"
+msgstr "Цього місяця: Scaleway включено, Google {google}"
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx:148
+#~ msgid "This month: Scaleway included, Google EUR {google}"
+#~ msgstr "Цього місяця: Scaleway включено, Google {google} EUR"

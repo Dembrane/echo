@@ -695,7 +695,7 @@ msgstr "Může upravovat"
 
 #: src/features/accounts/staff/SendOfferModals.tsx:71
 #: src/features/accounts/staff/EmailCustomerModal.tsx:134
-#: src/features/accounts/staff/AiProviderSection.tsx:437
+#: src/features/accounts/staff/AiProviderSection.tsx:438
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:266
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:329
 #: src/features/accounts/customer/WhoSigns.tsx:460
@@ -1256,7 +1256,7 @@ msgstr "Splatné {due}"
 msgid "Dutch VAT"
 msgstr "Nizozemské DPH"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:202
+#: src/features/accounts/staff/AiProviderSection.tsx:203
 #: src/features/accounts/customer/BillingForm.tsx:308
 msgid "Edit"
 msgstr "Upravit"
@@ -2915,7 +2915,7 @@ msgid "run the rollout"
 msgstr "vedl zavedení"
 
 #: src/features/accounts/staff/FieldEditorRoute.tsx:281
-#: src/features/accounts/staff/AiProviderSection.tsx:434
+#: src/features/accounts/staff/AiProviderSection.tsx:435
 #: src/features/accounts/customer/room/FirstVisitQuestion.tsx:91
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:278
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:287
@@ -3119,7 +3119,7 @@ msgid "Shares add up to {0}%"
 msgstr "Podíly dávají dohromady {0}%"
 
 #: src/features/accounts/staff/DemoRoute.tsx:348
-#: src/features/accounts/staff/AiProviderSection.tsx:257
+#: src/features/accounts/staff/AiProviderSection.tsx:258
 #: src/features/accounts/staff/AccountCardRoute.tsx:1024
 msgid "Show all"
 msgstr "Zobrazit vše"
@@ -3331,7 +3331,7 @@ msgstr "Podepisuje osoba oprávněná odsouhlasit zpracování údajů za vaši 
 msgid "Something went wrong"
 msgstr "Něco se pokazilo"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:99
+#: src/features/accounts/staff/AiProviderSection.tsx:100
 #: src/features/accounts/staff/AccountCardRoute.tsx:1012
 msgid "Staff"
 msgstr "Personál"
@@ -4500,36 +4500,36 @@ msgstr "Váš podpis je zaznamenán"
 msgid "Your VAT number is empty."
 msgstr "DIČ je prázdné."
 
-#: src/features/accounts/staff/AiProviderSection.tsx:80
+#: src/features/accounts/staff/AiProviderSection.tsx:81
 msgid "{provider} enabled for {job}"
 msgstr "{provider} je povolen pro {job}"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:83
+#: src/features/accounts/staff/AiProviderSection.tsx:84
 msgid "{provider} is now the default for {job}"
 msgstr "{provider} je nyní výchozí pro {job}"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:82
+#: src/features/accounts/staff/AiProviderSection.tsx:83
 msgid "{provider} removed from {job}"
 msgstr "{provider} byl odebrán z {job}"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:154
+#: src/features/accounts/staff/AiProviderSection.tsx:155
 msgid "A project back on the account default"
 msgstr "Projekt byl vrácen na výchozí nastavení účtu"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:149
+#: src/features/accounts/staff/AiProviderSection.tsx:150
 msgid "A project back on the account default for {job}"
 msgstr "Projekt byl vrácen na výchozí nastavení účtu pro {job}"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:142
+#: src/features/accounts/staff/AiProviderSection.tsx:143
 msgid "A project moved to {provider}"
 msgstr "Projekt byl přesunut na {provider}"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:137
+#: src/features/accounts/staff/AiProviderSection.tsx:138
 msgid "A project moved to {provider} for {job}"
 msgstr "Projekt byl přesunut na {provider} pro {job}"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:193
-#: src/features/accounts/staff/AiProviderSection.tsx:289
+#: src/features/accounts/staff/AiProviderSection.tsx:194
+#: src/features/accounts/staff/AiProviderSection.tsx:290
 msgid "AI provider"
 msgstr "Poskytovatel AI"
 
@@ -4537,41 +4537,37 @@ msgstr "Poskytovatel AI"
 msgid "AI provider changed"
 msgstr "Poskytovatel AI byl změněn"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:332
+#: src/features/accounts/staff/AiProviderSection.tsx:333
 msgid "AI provider saved"
 msgstr "Poskytovatel AI byl uložen"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:417
+#: src/features/accounts/staff/AiProviderSection.tsx:418
 msgid "Choose the ticket"
 msgstr "Vyberte požadavek"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:226
-#: src/features/accounts/staff/AiProviderSection.tsx:356
-#: src/features/accounts/staff/AiProviderSection.tsx:397
+#: src/features/accounts/staff/AiProviderSection.tsx:227
+#: src/features/accounts/staff/AiProviderSection.tsx:357
+#: src/features/accounts/staff/AiProviderSection.tsx:398
 msgid "Default"
 msgstr "Výchozí"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:363
+#: src/features/accounts/staff/AiProviderSection.tsx:364
 msgid "Enabled"
 msgstr "Povoleno"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:235
-msgid "Google this month: EUR {google}"
-msgstr "Google tento měsíc: {google} EUR"
-
-#: src/features/accounts/staff/AiProviderSection.tsx:153
+#: src/features/accounts/staff/AiProviderSection.tsx:154
 msgid "Project {name} back on the account default"
 msgstr "Projekt {name} byl vrácen na výchozí nastavení účtu"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:148
+#: src/features/accounts/staff/AiProviderSection.tsx:149
 msgid "Project {name} back on the account default for {job}"
 msgstr "Projekt {name} byl vrácen na výchozí nastavení účtu pro {job}"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:141
+#: src/features/accounts/staff/AiProviderSection.tsx:142
 msgid "Project {name} moved to {provider}"
 msgstr "Projekt {name} byl přesunut na {provider}"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:136
+#: src/features/accounts/staff/AiProviderSection.tsx:137
 msgid "Project {name} moved to {provider} for {job}"
 msgstr "Projekt {name} byl přesunut na {provider} pro {job}"
 
@@ -4579,10 +4575,18 @@ msgstr "Projekt {name} byl přesunut na {provider} pro {job}"
 msgid "Project AI provider changed"
 msgstr "Poskytovatel AI pro projekt byl změněn"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:416
+#: src/features/accounts/staff/AiProviderSection.tsx:417
 msgid "Request"
 msgstr "Požadavek"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:99
+#: src/features/accounts/staff/AiProviderSection.tsx:100
 msgid "Request of {asked}"
 msgstr "Požadavek od {asked}"
+
+#: src/features/accounts/staff/AiProviderSection.tsx:236
+msgid "Google this month: {google}"
+msgstr "Google tento měsíc: {google}"
+
+#: src/features/accounts/staff/AiProviderSection.tsx:235
+#~ msgid "Google this month: EUR {google}"
+#~ msgstr "Google tento měsíc: {google} EUR"

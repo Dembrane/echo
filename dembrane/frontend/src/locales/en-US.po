@@ -2188,7 +2188,7 @@ msgid "Analyse now"
 msgstr "Analyse now"
 
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx:899
-#: src/components/ai-provider/hooks.ts:146
+#: src/components/ai-provider/hooks.ts:149
 msgid "Analysis"
 msgstr "Analysis"
 
@@ -19419,7 +19419,7 @@ msgstr "EU"
 msgid "Good for English and Dutch"
 msgstr "Good for English and Dutch"
 
-#: src/components/ai-provider/hooks.ts:143
+#: src/components/ai-provider/hooks.ts:146
 msgid "Google Vertex AI"
 msgstr "Google Vertex AI"
 
@@ -19444,7 +19444,7 @@ msgstr "Request"
 msgid "Runs in the EU"
 msgstr "Runs in the EU"
 
-#: src/components/ai-provider/hooks.ts:143
+#: src/components/ai-provider/hooks.ts:146
 msgid "Scaleway"
 msgstr "Scaleway"
 
@@ -19488,10 +19488,6 @@ msgstr "{provider} is now the default for {job}"
 msgid "{provider} removed from {job}"
 msgstr "{provider} removed from {job}"
 
-#: src/components/ai-provider/hooks.ts:177
-msgid "About EUR {n} a month at your last 30 days of use, billed on top"
-msgstr "About EUR {n} a month at your last 30 days of use, billed on top"
-
 #: src/components/ai-provider/ProviderCard.tsx:91
 #~ msgid "Billed per use"
 #~ msgstr "Billed per use"
@@ -19504,15 +19500,7 @@ msgstr "About EUR {n} a month at your last 30 days of use, billed on top"
 #~ msgid "Default changed to {provider} by Dembrane, {on}, at your request of {asked}"
 #~ msgstr "Default changed to {provider} by Dembrane, {on}, at your request of {asked}"
 
-#: src/components/ai-provider/hooks.ts:185
-msgid "EUR {n} per 100 questions"
-msgstr "EUR {n} per 100 questions"
-
-#: src/components/ai-provider/hooks.ts:181
-msgid "EUR {n} per hour of audio"
-msgstr "EUR {n} per hour of audio"
-
-#: src/components/ai-provider/hooks.ts:174
+#: src/components/ai-provider/hooks.ts:179
 msgid "Included in your plan"
 msgstr "Included in your plan"
 
@@ -19520,10 +19508,38 @@ msgstr "Included in your plan"
 msgid "Please enable {name} for {what} on our account."
 msgstr "Please enable {name} for {what} on our account."
 
-#: src/components/ai-provider/OrgAiProviderPanel.tsx:148
-msgid "This month: Scaleway included, Google EUR {google}"
-msgstr "This month: Scaleway included, Google EUR {google}"
-
-#: src/components/ai-provider/hooks.ts:146
+#: src/components/ai-provider/hooks.ts:149
 msgid "Transcription"
 msgstr "Transcription"
+
+#: src/components/ai-provider/hooks.ts:190
+msgid "{n} per 100 questions"
+msgstr "{n} per 100 questions"
+
+#: src/components/ai-provider/hooks.ts:186
+msgid "{n} per hour of audio"
+msgstr "{n} per hour of audio"
+
+#: src/components/ai-provider/hooks.ts:182
+msgid "About {n} a month at your last 30 days of use, billed on top"
+msgstr "About {n} a month at your last 30 days of use, billed on top"
+
+#: src/components/ai-provider/hooks.ts:177
+#~ msgid "About EUR {n} a month at your last 30 days of use, billed on top"
+#~ msgstr "About EUR {n} a month at your last 30 days of use, billed on top"
+
+#: src/components/ai-provider/hooks.ts:185
+#~ msgid "EUR {n} per 100 questions"
+#~ msgstr "EUR {n} per 100 questions"
+
+#: src/components/ai-provider/hooks.ts:181
+#~ msgid "EUR {n} per hour of audio"
+#~ msgstr "EUR {n} per hour of audio"
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx:148
+msgid "This month: Scaleway included, Google {google}"
+msgstr "This month: Scaleway included, Google {google}"
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx:148
+#~ msgid "This month: Scaleway included, Google EUR {google}"
+#~ msgstr "This month: Scaleway included, Google EUR {google}"
