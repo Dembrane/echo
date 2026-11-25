@@ -425,15 +425,8 @@
     {
       "idx": 60,
       "version": "7",
-      "when": 1795627171307,
-      "tag": "0060_expand_ai_provider",
-      "breakpoints": true
-    },
-    {
-      "idx": 61,
-      "version": "7",
-      "when": 1795627172307,
-      "tag": "0061_expand_ai_provider_check_watermark",
+      "when": 1795627699402,
+      "tag": "0060_expand_ai_provider_per_job",
       "breakpoints": true
     }
   ]
