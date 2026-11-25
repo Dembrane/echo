@@ -78,3 +78,24 @@ export const authorLabel = (m: CustomerMessage): string => {
 	if (m.from === "dembrane") return "dembrane";
 	return m.author_name ?? t`Someone from your team`;
 };
+
+/** Who can read the ticket, per its scope (see the spec's Visibility). */
+export const whoCanSee = (ticket: CustomerTicket): string | null => {
+	const place = ticket.workspace?.name;
+	const org = ticket.org?.name;
+	switch (ticket.scope) {
+		case "workspace":
+			if (!place) return t`You, your admins and dembrane can see this ticket.`;
+			return ticket.mine
+				? t`You, the admins of ${place} and dembrane can see this ticket.`
+				: t`The person who opened it, the admins of ${place} and dembrane can see this ticket.`;
+		case "account":
+			return org
+				? t`The owners, admins and billing members of ${org} and dembrane can see this ticket.`
+				: t`The owners, admins and billing members of your organisation and dembrane can see this ticket.`;
+		case "unplaced":
+			return t`Only you and dembrane can see this ticket.`;
+		default:
+			return null;
+	}
+};

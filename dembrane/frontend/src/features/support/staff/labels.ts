@@ -31,6 +31,36 @@ export const placeLabel = (row: InboxRow): string => {
 	}[row.scope];
 };
 
+/** Blue is staff's move, cyan the customer's, green done; internal tickets are mauve. */
+export const staffStatusColor = (row: InboxRow): string => {
+	if (row.scope === "internal" && row.status !== "resolved") return "mauve";
+	return {
+		resolved: "green",
+		waiting_on_customer: "cyan",
+		waiting_on_dembrane: "blue",
+	}[row.status];
+};
+
+/** Who raised it: their name, else their email; internal tickets have no requester. */
+export const requesterLabel = (row: InboxRow): string => {
+	if (row.scope === "internal") return t`Internal`;
+	if (!row.requester_user_id && row.source === "staff")
+		return t`Opened by dembrane`;
+	return row.requester_name ?? row.requester_email ?? t`Former user`;
+};
+
+/** Time today, else the date; the year only when it is not this one. */
+export function shortWhen(iso: string, locale: string, now = new Date()) {
+	const d = new Date(iso);
+	if (d.toDateString() === now.toDateString())
+		return d.toLocaleTimeString(locale, { timeStyle: "short" });
+	return d.toLocaleDateString(locale, {
+		day: "numeric",
+		month: "short",
+		...(d.getFullYear() !== now.getFullYear() && { year: "numeric" }),
+	});
+}
+
 // Customers read MCP tickets as from the assistant; staff tell the two apart.
 export const staffSourceLabel = (s: TicketSource): string =>
 	s === "mcp" ? "MCP" : sourceLabel(s);

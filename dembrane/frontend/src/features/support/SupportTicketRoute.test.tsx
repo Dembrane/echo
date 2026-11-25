@@ -103,6 +103,11 @@ it("keeps the reply box on a resolved ticket, without Mark as solved", async () 
 	);
 	await thread();
 	expect(screen.queryByRole("button", { name: "Mark as solved" })).toBeNull();
+	expect(screen.queryByText("Got your answer?")).toBeNull();
+	expect(
+		screen.getByText("This ticket is resolved. A reply opens it again."),
+	).toBeTruthy();
+	expect(screen.getByText("Resolved")).toBeTruthy();
 	fireEvent.change(screen.getByLabelText("Reply"), {
 		target: { value: "It is back." },
 	});
@@ -116,8 +121,9 @@ it("keeps the reply box on a resolved ticket, without Mark as solved", async () 
 	);
 });
 
-it("marks an open ticket as solved", async () => {
+it("marks an open ticket as solved from the quiet line above the reply box", async () => {
 	const calls = show(ticket());
+	expect(await screen.findByText("Got your answer?")).toBeTruthy();
 	fireEvent.click(
 		await screen.findByRole("button", { name: "Mark as solved" }),
 	);
@@ -252,4 +258,77 @@ it("goes back to the page that opened the ticket directly", async () => {
 	});
 	const back = await screen.findByRole("link", { name: "Back" });
 	expect(back.getAttribute("href")).toBe("/en-US/o/x/overview");
+});
+
+it("puts your messages on the right in the action tint, everyone else's on the left", async () => {
+	show(
+		ticket({
+			messages: [
+				message({ id: "m1", mine: true }),
+				message({ from: "dembrane", id: "m2", mine: false }),
+			],
+		}),
+	);
+	const items = await thread();
+	expect(items.map((li) => li.hasAttribute("data-mine"))).toEqual([
+		true,
+		false,
+	]);
+	expect(within(items[1] as HTMLElement).getByAltText("dembrane")).toBeTruthy();
+});
+
+it.each([
+	[
+		{ mine: true, scope: "workspace" },
+		"You, the admins of Gemeente Testdorp and dembrane can see this ticket.",
+	],
+	[
+		{ mine: false, scope: "workspace" },
+		"The person who opened it, the admins of Gemeente Testdorp and dembrane can see this ticket.",
+	],
+	[
+		{ scope: "account", workspace: null },
+		"The owners, admins and billing members of Testdorp and dembrane can see this ticket.",
+	],
+	[
+		{ org: null, scope: "unplaced", workspace: null },
+		"Only you and dembrane can see this ticket.",
+	],
+] as [Partial<CustomerTicket>, string][])(
+	"says who can see the ticket (%o)",
+	async (over, line) => {
+		show(ticket(over));
+		expect((await screen.findByTestId("support-who-can-see")).textContent).toBe(
+			line,
+		);
+	},
+);
+
+it("shows Back to the opener at every width", async () => {
+	show(ticket(), undefined, { back: "/en-US/o/x/overview" });
+	const back = await screen.findByTestId("support-back");
+	expect(back.className).not.toMatch(/hidden-from/);
+});
+
+it("shows the Support link on phones only, beside the list on wide screens", async () => {
+	show(ticket());
+	expect((await screen.findByTestId("support-back")).className).toMatch(
+		/hidden-from-md/,
+	);
+});
+
+it("Close goes to the Support list, keeping where Support was opened from", async () => {
+	show(ticket(), undefined, {
+		back: "/en-US/o/x/overview",
+		from: "/en-US/o/x/overview",
+	});
+	const close = await screen.findByRole("link", { name: "Close" });
+	expect(close.getAttribute("href")).toBe("/en-US/support");
+});
+
+it("names the ticket in the browser tab", async () => {
+	show(ticket());
+	await waitFor(() =>
+		expect(document.title).toBe("#12 Upload stuck | dembrane"),
+	);
 });

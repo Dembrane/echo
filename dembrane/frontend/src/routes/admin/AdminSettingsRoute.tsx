@@ -3192,14 +3192,14 @@ function AiCostsTab() {
 }
 
 export const AdminSettingsRoute = () => {
-	useDocumentTitle(t`Admin, dembrane`);
 	const { data: me } = useV2Me();
-	const { tab } = useParams();
+	const { tab, ticketId } = useParams();
 	const navigate = useNavigate();
+	const active = tab || (ticketId ? "support" : "usage-and-billing");
+	// The support inbox titles the page itself, after the ticket it shows.
+	useDocumentTitle(active === "support" ? "" : t`Admin, dembrane`);
 
 	if (me && me.is_staff !== true) return <StaffOnlyNotice />;
-
-	const active = (tab as string) || "usage-and-billing";
 
 	return (
 		<Container size="xl" py="xl" px="lg">

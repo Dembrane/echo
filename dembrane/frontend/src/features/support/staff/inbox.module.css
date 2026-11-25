@@ -1,0 +1,199 @@
+/* The staff inbox: queue, conversation and details side by side, each scrolling on its own. */
+.panels {
+	display: grid;
+	grid-template-columns: minmax(320px, 360px) minmax(0, 1fr) minmax(
+			260px,
+			300px
+		);
+	min-height: 420px;
+	border-top: var(--app-stroke) solid var(--app-quiet);
+	border-bottom: var(--app-stroke) solid var(--app-quiet);
+}
+.panels[data-wide] {
+	grid-template-columns: minmax(320px, 360px) minmax(0, 1fr);
+}
+.panel {
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	min-width: 0;
+	overflow: hidden;
+}
+.panel + .panel {
+	border-left: var(--app-stroke) solid var(--app-quiet);
+}
+.scroll {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+}
+.head {
+	padding: 14px 16px 12px;
+	border-bottom: var(--app-stroke) solid var(--app-quiet);
+}
+
+/* Queue chips: a filter is set at the sides in the app, here a small box; on is the action tint. */
+.chip {
+	border: var(--app-stroke) solid var(--app-quiet);
+	background: transparent;
+	color: var(--app-text);
+	padding: 2px 8px;
+	font: inherit;
+	font-size: var(--app-font-size-xs);
+	cursor: pointer;
+}
+.chip:hover {
+	border-color: var(--app-control-rule);
+}
+.chip[aria-pressed="true"] {
+	border-color: var(--app-action);
+	background: var(--app-action-tint);
+	color: var(--app-action);
+}
+.chip:focus-visible,
+.row:focus-visible {
+	outline: 2px solid var(--app-action);
+	outline-offset: -2px;
+}
+.count {
+	color: var(--app-muted);
+	margin-left: 4px;
+}
+
+.rows {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+.row {
+	display: flex;
+	gap: 10px;
+	align-items: flex-start;
+	padding: 12px 16px 12px 14px;
+	border-bottom: var(--app-stroke) solid var(--app-quiet);
+	border-left: 2px solid transparent;
+	color: inherit;
+	text-decoration: none;
+}
+.row:hover {
+	background: var(--app-surface);
+}
+.row[aria-current="page"] {
+	background: var(--app-surface);
+	border-left-color: var(--app-action);
+}
+.line {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	min-width: 0;
+}
+/* Status and holder on one line; the source lives in the ticket header. */
+.tags {
+	display: flex;
+	flex-wrap: nowrap;
+	gap: 4px 8px;
+	align-items: center;
+	margin-top: 3px;
+	min-width: 0;
+}
+.holder {
+	margin-left: auto;
+	flex-shrink: 0;
+	max-width: 50%;
+}
+.truncate {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.blank {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 24px;
+	text-align: center;
+}
+
+.conversationHead {
+	padding: 12px 20px;
+	border-bottom: var(--app-stroke) solid var(--app-quiet);
+}
+.thread {
+	list-style: none;
+	margin: 0;
+	padding: 18px 20px;
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+.message {
+	display: flex;
+	flex-direction: column;
+	max-width: 78%;
+	align-self: flex-start;
+}
+.message[data-ours] {
+	align-self: flex-end;
+	align-items: flex-end;
+}
+.messageRow {
+	display: flex;
+	gap: 8px;
+	align-items: flex-start;
+	min-width: 0;
+}
+.message[data-ours] .messageRow {
+	flex-direction: row-reverse;
+}
+/* A message is something to read: rules above and below. */
+.bubble {
+	min-width: 0;
+	padding: 9px 12px;
+	background: var(--app-surface);
+	border-top: var(--app-stroke) solid var(--app-quiet);
+	border-bottom: var(--app-stroke) solid var(--app-quiet);
+	overflow-wrap: anywhere;
+}
+.bubble[data-tone="reply"] {
+	background: var(--app-action-tint);
+	border-color: transparent;
+}
+.bubble[data-tone="note"] {
+	background: var(--app-warning-tint);
+	border-color: transparent;
+}
+
+.composer {
+	padding: 10px 20px 14px;
+	border-top: var(--app-stroke) solid var(--app-quiet);
+}
+
+.info {
+	padding: 0 16px 16px;
+}
+.section {
+	padding: 14px 0;
+	border-bottom: var(--app-stroke) solid var(--app-quiet);
+}
+.facts {
+	display: grid;
+	grid-template-columns: 82px minmax(0, 1fr);
+	gap: 6px 10px;
+	margin: 0;
+}
+.facts dt {
+	color: var(--app-muted);
+}
+.facts dd {
+	margin: 0;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.metrics {
+	padding: 18px 24px;
+}

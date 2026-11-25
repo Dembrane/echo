@@ -31,6 +31,8 @@ export interface InboxRow {
 	workspace_name: string | null;
 	requester_user_id: string | null;
 	requester_email: string | null;
+	/** Null once the requester is gone. */
+	requester_name: string | null;
 	opened_by: string | null;
 	assignee_user_id: string | null;
 	assignee_name: string | null;
@@ -40,6 +42,16 @@ export interface InboxRow {
 	updated_at: string;
 	first_response_at: string | null;
 	resolved_at: string | null;
+}
+
+/** A list row: the ticket and a preview of its newest message, notes included. */
+export interface InboxListRow extends InboxRow {
+	last_message: { body: string; visibility: StaffMessage["visibility"] } | null;
+}
+
+export interface StaffMember {
+	id: string;
+	name: string;
 }
 
 export interface StaffMessage extends CustomerMessage {
@@ -104,9 +116,10 @@ export interface SupportMetrics {
 const BASE = "/v2/admin/support";
 const inboxKey = ["support", "staff", "inbox"] as const;
 const ticketKey = (id: string) => ["support", "staff", "ticket", id] as const;
+const metricsKey = ["support", "staff", "metrics"] as const;
 
 export interface InboxList {
-	tickets: InboxRow[];
+	tickets: InboxListRow[];
 	/** The organisation filtered on; null without a filter or when it does not exist. */
 	org: { id: string; name: string } | null;
 }
@@ -135,14 +148,25 @@ export const useSupportMetrics = (months = 6) =>
 	useQuery({
 		queryFn: ({ signal }) =>
 			apiJson<SupportMetrics>(`${BASE}/metrics?months=${months}`, { signal }),
-		queryKey: ["support", "staff", "metrics", months],
+		queryKey: [...metricsKey, months],
 	});
 
-export const useStaffTicket = (id: string) =>
+export const useStaffTicket = (id: string, enabled = true) =>
 	useQuery({
+		enabled,
 		queryFn: ({ signal }) =>
 			apiJson<StaffTicket>(`${BASE}/tickets/${id}`, { signal }),
 		queryKey: ticketKey(id),
+	});
+
+/** Everyone a ticket can be assigned to, by name. */
+export const useStaffList = () =>
+	useQuery({
+		queryFn: ({ signal }) =>
+			apiJson<{ staff: StaffMember[] }>(`${BASE}/staff`, { signal }),
+		queryKey: ["support", "staff", "members"],
+		select: (d) => d.staff,
+		staleTime: 5 * 60_000,
 	});
 
 export const usePersonWorkspaces = (userId: string | null) =>
@@ -177,6 +201,7 @@ function useStaffChange<V>(send: (v: V) => Promise<StaffTicket>) {
 		onSuccess: (t) => {
 			qc.setQueryData(ticketKey(t.id), t);
 			qc.invalidateQueries({ queryKey: inboxKey });
+			qc.invalidateQueries({ queryKey: metricsKey });
 		},
 	});
 }
@@ -210,7 +235,11 @@ export const useStaffResolve = (id: string) =>
 
 export const useStaffUpdate = (id: string) =>
 	useStaffChange(
-		(change: { assignee: "me" | null } | { category: TicketCategory | null }) =>
+		(
+			change:
+				| { assignee: "me" | string | null }
+				| { category: TicketCategory | null },
+		) =>
 			apiJson<StaffTicket>(`${BASE}/tickets/${id}`, {
 				body: change,
 				method: "PATCH",

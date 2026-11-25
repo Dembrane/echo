@@ -75,6 +75,7 @@ export type TicketLabels = {
   orgName: string | null;
   workspaceName: string | null;
   requesterEmail: string | null;
+  requesterName: string | null;
   assigneeName: string | null;
 };
 export type StaffTicket = Ticket &
@@ -85,7 +86,11 @@ export type StaffTicket = Ticket &
     pageContext: string | null;
     mcpClient: string | null;
   };
-export type InboxRow = Omit<Ticket, "messages"> & TicketLabels;
+export type TicketHead = Omit<Ticket, "messages"> & TicketLabels;
+/** The newest message, cut to a preview. */
+export type MessagePreview = { body: string; visibility: MessageVisibility };
+export type InboxRow = TicketHead & { lastMessage: MessagePreview | null };
+export type StaffMember = { id: string; name: string };
 export type WorkspaceChoice = { id: string; name: string; orgName: string };
 
 export const INBOX_QUEUES = [

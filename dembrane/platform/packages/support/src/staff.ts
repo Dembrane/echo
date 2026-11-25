@@ -6,6 +6,7 @@ import type { InboxRow, Queue, StaffTicket, TicketCategory, WorkspaceChoice } fr
 import type { ReplyEmail } from "./reply-email";
 import { openTicket, postMessage, resolveTicket } from "./service";
 import {
+  activeStaff,
   type Conn,
   type InboxSearch,
   inboxRows,
@@ -98,6 +99,20 @@ export async function assign(
   const t = await staffTicket(c, id);
   await writeQuietFields(c, t.id, { assigneeUserId });
   return staffTicket(c, t.id);
+}
+
+/** "me" is the caller; anyone else must be active staff. */
+export async function assignStaff(
+  c: Conn,
+  who: Principal,
+  id: string,
+  assignee: "me" | string | null,
+): Promise<StaffTicket> {
+  const userId = assignee === "me" ? who.directusUserId : assignee;
+  const t = await staffTicket(c, id);
+  if (userId !== null && userId !== who.directusUserId && !(await activeStaff(c, [userId])).length)
+    throw new ValidationError("support.assignee_not_staff");
+  return assign(c, t.id, userId);
 }
 
 export async function setCategory(

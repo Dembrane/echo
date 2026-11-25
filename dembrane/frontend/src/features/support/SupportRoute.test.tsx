@@ -8,8 +8,8 @@ import {
 } from "@testing-library/react";
 import { type InitialEntry, Route, Routes, useLocation } from "react-router";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
-import type { CustomerTicket } from "./api";
-import { fakeApi, renderAt, setupDom, ticket } from "./testing";
+import type { CustomerMessage, CustomerTicket } from "./api";
+import { fakeApi, message, renderAt, setupDom, ticket } from "./testing";
 
 vi.mock("@/hooks/useWorkspace", () => ({
 	useWorkspace: () => ({
@@ -33,6 +33,7 @@ vi.mock("@/features/sidebar/hooks/useSidebarView", () => ({
 }));
 
 const { SupportRoute } = await import("./SupportRoute");
+const { SupportTicketRoute } = await import("./SupportTicketRoute");
 const { ErrorNotice } = await import("@/components/error/ErrorNotice");
 const { useProvideContactSupport } = await import("./origin");
 const { HelpBlock } = await import("@/features/sidebar/blocks/HelpBlock");
@@ -88,27 +89,29 @@ it("invites a first question when there are no tickets", async () => {
 	expect(screen.queryByRole("button", { name: /^Resolved/ })).toBeNull();
 });
 
-it("lists each ticket with its number, place, where it started and status", async () => {
+it("lists each ticket with its number, the last message, place and where it started, without a status badge", async () => {
 	list([ticket({ status: "waiting_on_customer" })]);
 	const row = await screen.findByRole("link", { name: /Upload stuck/ });
 	expect(row.getAttribute("href")).toBe(`/en-US/support/${ticket().id}`);
-	for (const text of [
-		"#12",
+	expect(within(row).getByText("#12")).toBeTruthy();
+	expect(within(row).getByTestId("support-last").textContent).toBe(
+		"You: The upload stops at 80%.",
+	);
+	expect(within(row).getByTestId("support-facts").textContent).toBe(
 		"Gemeente Testdorp (Testdorp) · Support page",
-		"We replied",
-	])
-		expect(row.textContent).toContain(text);
+	);
+	expect(row.textContent).not.toContain("We replied");
+	expect(row.querySelector(".mantine-Badge-root")).toBeNull();
 });
 
-it("a long subject truncates, the status badge never shrinks", async () => {
-	list([ticket({ status: "waiting_on_dembrane", subject: "x".repeat(200) })]);
+it("a long subject and the last message truncate on one line", async () => {
+	list([ticket({ subject: "x".repeat(200) })]);
 	const row = await screen.findByRole("link", { name: /xxxx/ });
-	const badge = within(row)
-		.getByText("We are on it")
-		.closest(".mantine-Badge-root");
-	expect((badge as HTMLElement).style.flexShrink).toBe("0");
-	const text = within(row).getByText(/xxxx/).closest(".mantine-Stack-root");
-	expect((text as HTMLElement).style.flex).toBe("1 1 0%");
+	const subject = within(row).getByText(/xxxx/).closest(".mantine-Text-root");
+	expect(subject?.hasAttribute("data-truncate")).toBe(true);
+	expect(
+		within(row).getByTestId("support-last").hasAttribute("data-truncate"),
+	).toBe(true);
 });
 
 it("names who raised a teammate's ticket, and not on your own", async () => {
@@ -117,10 +120,56 @@ it("names who raised a teammate's ticket, and not on your own", async () => {
 		ticket({ id: "t2", subject: "My own" }),
 	]);
 	const theirs = await screen.findByRole("link", { name: /Upload stuck/ });
-	expect(theirs.textContent).toContain("Support page · by Ada Lovelace ·");
+	expect(within(theirs).getByTestId("support-facts").textContent).toBe(
+		"Gemeente Testdorp (Testdorp) · Support page · by Ada Lovelace",
+	);
 	expect(
 		screen.getByRole("link", { name: /My own/ }).textContent,
 	).not.toContain("by ");
+});
+
+it("names whoever wrote the last message: dembrane, you, a teammate", async () => {
+	const last = (id: string, over: Partial<CustomerMessage>) =>
+		ticket({ id, messages: [message(), message({ id: `${id}-m`, ...over })] });
+	list([
+		last("a", { body: "Fixed.\n\nTry again.", from: "dembrane", mine: false }),
+		last("b", { body: "Still stuck." }),
+		last("c", { author_name: "Ada Lovelace", body: "Me too.", mine: false }),
+		last("d", { body: "Same.", mine: false }),
+	]);
+	await screen.findAllByTestId("support-ticket-row");
+	expect(
+		screen.getAllByTestId("support-last").map((x) => x.textContent),
+	).toEqual([
+		"dembrane: Fixed. Try again.",
+		"You: Still stuck.",
+		"Ada Lovelace: Me too.",
+		"Someone from your team: Same.",
+	]);
+});
+
+const groups = () =>
+	screen.queryAllByRole("region").map((g) => [
+		g.getAttribute("aria-label"),
+		within(g)
+			.getAllByTestId("support-ticket-row")
+			.map((a) => a.getAttribute("href")),
+	]);
+
+it("groups open tickets: your turn first, then the ones we are on", async () => {
+	list([
+		ticket({ id: "o1", subject: "Upload stuck" }),
+		ticket({ id: "o2", status: "waiting_on_customer", subject: "No audio" }),
+		ticket({ id: "o3", subject: "Slow export" }),
+	]);
+	await screen.findByRole("link", { name: /Upload stuck/ });
+	expect(groups()).toEqual([
+		["Your turn", ["/en-US/support/o2"]],
+		["We are on it", ["/en-US/support/o1", "/en-US/support/o3"]],
+	]);
+	expect(screen.getByText("Your turn").parentElement?.textContent).toBe(
+		"Your turn1",
+	);
 });
 
 const resolved = (over: Partial<CustomerTicket>) =>
@@ -147,14 +196,14 @@ it("puts open tickets first and folds resolved ones away, marked", async () => {
 		ticket({ id: "o2", status: "waiting_on_customer", subject: "No audio" }),
 	]);
 	await screen.findByRole("link", { name: /Upload stuck/ });
-	expect(shown()).toEqual(["/en-US/support/o1", "/en-US/support/o2"]);
+	expect(shown()).toEqual(["/en-US/support/o2", "/en-US/support/o1"]);
 	const fold = screen.getByRole("button", { name: "Resolved (2)" });
 	expect(fold.getAttribute("aria-expanded")).toBe("false");
 	fireEvent.click(fold);
 	expect(fold.getAttribute("aria-expanded")).toBe("true");
 	expect(shown()).toEqual([
-		"/en-US/support/o1",
 		"/en-US/support/o2",
+		"/en-US/support/o1",
 		"/en-US/support/r1",
 		"/en-US/support/r2",
 	]);
@@ -174,6 +223,113 @@ it("says nothing is open when every ticket is resolved", async () => {
 	expect(shown()).toEqual([]);
 	fireEvent.click(screen.getByRole("button", { name: "Resolved (1)" }));
 	expect(shown()).toEqual(["/en-US/support/r1"]);
+});
+
+// The app's nesting: the list is the layout, an open ticket its child.
+function panels(tickets: CustomerTicket[], url: InitialEntry) {
+	fakeApi((c) => {
+		const id = c.path.split("/").at(-1);
+		return tickets.find((x) => x.id === id) ?? { tickets };
+	});
+	renderAt(
+		url,
+		<Routes>
+			<Route
+				path="/:language/support"
+				element={
+					<>
+						<SupportRoute />
+						<State />
+					</>
+				}
+			>
+				<Route index />
+				<Route path=":ticketId" element={<SupportTicketRoute />} />
+			</Route>
+		</Routes>,
+	);
+}
+
+const two = [
+	ticket({ id: "t1", subject: "Upload stuck" }),
+	ticket({ id: "t2", number: 13, subject: "No audio" }),
+];
+
+it("with a ticket open, keeps the list beside it and marks the open one", async () => {
+	panels(two, "/en-US/support/t2");
+	const conversation = await screen.findByRole("region", {
+		name: "Conversation",
+	});
+	expect(
+		await within(conversation).findByRole("heading", { name: "No audio" }),
+	).toBeTruthy();
+	const list = screen.getByTestId("support-list-panel");
+	const rows = await within(list).findAllByTestId("support-ticket-row");
+	expect(rows.map((r) => r.getAttribute("aria-current"))).toEqual([
+		null,
+		"true",
+	]);
+	// Send is the one pill now, so New ticket steps down.
+	expect(
+		screen.getByTestId("support-new-ticket").getAttribute("data-variant"),
+	).toBe("default");
+	expect(
+		(await screen.findByTestId("support-send")).getAttribute("data-variant"),
+	).toBe("filled");
+	await waitFor(() => expect(document.title).toBe("#13 No audio | dembrane"));
+});
+
+it("with no ticket open, the list is the page and New ticket is the pill", async () => {
+	panels(two, "/en-US/support");
+	await screen.findAllByTestId("support-ticket-row");
+	expect(screen.queryByTestId("support-list-panel")).toBeNull();
+	expect(screen.queryByRole("region", { name: "Conversation" })).toBeNull();
+	expect(
+		screen.getByTestId("support-new-ticket").getAttribute("data-variant"),
+	).toBe("filled");
+	expect(document.title).toBe("Support | dembrane");
+});
+
+it("opens another ticket from the list, carrying where Support was opened from", async () => {
+	panels(two, {
+		pathname: "/en-US/support/t1",
+		state: { back: "/en-US/o/x/overview", from: "/en-US/o/x/overview" },
+	});
+	fireEvent.click(await screen.findByRole("link", { name: /No audio/ }));
+	expect(await screen.findByRole("heading", { name: "No audio" })).toBeTruthy();
+	expect(JSON.parse(screen.getByTestId("state").textContent ?? "")).toEqual({
+		from: "/en-US/o/x/overview",
+	});
+	// From the list, the phone's Back goes to Support, not the page outside.
+	expect(
+		screen.getByRole("link", { name: "Support" }).getAttribute("href"),
+	).toBe("/en-US/support");
+});
+
+it("unfolds Resolved when the open ticket is resolved", async () => {
+	panels(
+		[...two, ticket({ id: "r1", status: "resolved", subject: "Old export" })],
+		"/en-US/support/r1",
+	);
+	const fold = await screen.findByRole("button", { name: "Resolved (1)" });
+	await waitFor(() => expect(fold.getAttribute("aria-expanded")).toBe("true"));
+	expect(
+		screen
+			.getByRole("link", { name: /Old export/ })
+			.getAttribute("aria-current"),
+	).toBe("true");
+});
+
+it("Close goes back to the whole-page list", async () => {
+	panels(two, { pathname: "/en-US/support/t1", state: { from: "/en-US/p" } });
+	fireEvent.click(await screen.findByRole("link", { name: "Close" }));
+	await waitFor(() =>
+		expect(screen.queryByRole("region", { name: "Conversation" })).toBeNull(),
+	);
+	expect(screen.queryByTestId("support-list-panel")).toBeNull();
+	expect(JSON.parse(screen.getByTestId("state").textContent ?? "")).toEqual({
+		from: "/en-US/p",
+	});
 });
 
 const helps = [

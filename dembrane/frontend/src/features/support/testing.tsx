@@ -157,6 +157,7 @@ export const staffTicket = (over: Partial<StaffTicket> = {}): StaffTicket => ({
 	page_context: null,
 	page_url: null,
 	requester_email: "ada@testdorp.example",
+	requester_name: "Ada Lovelace",
 	requester_user_id: REQUESTER_ID,
 	resolved_at: null,
 	scope: "workspace",

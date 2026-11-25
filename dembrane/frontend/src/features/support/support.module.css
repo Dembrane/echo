@@ -1,0 +1,251 @@
+/* A ticket open: the list narrows to a column, the conversation beside it. */
+.panels {
+	display: grid;
+	grid-template-columns: 360px minmax(0, 1fr);
+	height: 100%;
+	min-height: 0;
+}
+
+.listPanel {
+	border-right: var(--app-stroke) solid var(--app-quiet);
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	min-width: 0;
+	overflow-y: auto;
+}
+
+.listHead {
+	align-items: center;
+	border-bottom: var(--app-stroke) solid var(--app-quiet);
+	display: flex;
+	gap: var(--mantine-spacing-sm);
+	justify-content: space-between;
+	padding: 14px 16px 12px;
+}
+
+/* A phone or tablet: only the conversation. */
+@media (max-width: 61.99em) {
+	.panels {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.listPanel {
+		display: none;
+	}
+}
+
+.list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.group {
+	border-bottom: var(--app-stroke) solid var(--app-quiet);
+	color: var(--app-muted);
+	display: flex;
+	font-size: var(--app-font-size-xs);
+	justify-content: space-between;
+	letter-spacing: 0.05em;
+	padding: 14px 16px 6px;
+	text-transform: uppercase;
+}
+
+.group[data-hot] {
+	color: var(--app-action);
+}
+
+.row {
+	align-items: flex-start;
+	border-bottom: var(--app-stroke) solid var(--app-quiet);
+	color: inherit;
+	display: flex;
+	gap: var(--mantine-spacing-sm);
+	padding: 12px 16px;
+	position: relative;
+	text-decoration: none;
+}
+
+.row:hover,
+.row[aria-current="true"] {
+	background: var(--app-surface);
+}
+
+/* The open ticket: a bar of the action colour on its left edge. */
+.row[aria-current="true"]::before {
+	background: var(--app-action);
+	bottom: 0;
+	content: "";
+	left: 0;
+	position: absolute;
+	top: 0;
+	width: 2px;
+}
+
+.main {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.top {
+	align-items: center;
+	display: flex;
+	gap: var(--mantine-spacing-sm);
+}
+
+.subject {
+	flex: 1;
+	min-width: 0;
+}
+
+.when {
+	align-items: center;
+	display: inline-flex;
+	flex-shrink: 0;
+	gap: 4px;
+	white-space: nowrap;
+}
+
+.fold {
+	padding: 14px 16px 8px;
+}
+
+/* The whole page: group headers and the fold line up with the title. */
+.page .group,
+.page .fold {
+	padding-inline: 0;
+}
+
+/* dembrane's mark in a white circle, as a person's picture is round. */
+.us {
+	background: var(--app-surface);
+	border: var(--app-stroke) solid var(--app-quiet);
+	flex-shrink: 0;
+}
+
+.us img {
+	padding: 5px;
+}
+
+/* The conversation: header, the thread that scrolls, the composer at the bottom. */
+.conv {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	min-height: 0;
+	min-width: 0;
+}
+
+.convHead {
+	align-items: flex-start;
+	border-bottom: var(--app-stroke) solid var(--app-quiet);
+	display: flex;
+	gap: var(--mantine-spacing-sm);
+	padding: 12px 20px;
+}
+
+/* Back sits on its own line above the ticket. */
+.convHead {
+	flex-wrap: wrap;
+}
+.back {
+	flex-basis: 100%;
+}
+
+.convTitle {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 3px;
+	min-width: 0;
+}
+
+.scroll {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+}
+
+.thread {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	list-style: none;
+	margin: 0;
+	padding: 18px 20px;
+}
+
+.msg {
+	align-self: flex-start;
+	display: flex;
+	flex-direction: column;
+	max-width: 78%;
+}
+
+.msg[data-mine] {
+	align-items: flex-end;
+	align-self: flex-end;
+}
+
+.msgRow {
+	align-items: flex-start;
+	display: flex;
+	gap: 8px;
+}
+
+.msg[data-mine] .msgRow {
+	flex-direction: row-reverse;
+}
+
+/* Something to read: top and bottom rules, square. */
+.bubble {
+	background: var(--app-surface);
+	border-bottom: var(--app-stroke) solid var(--app-quiet);
+	border-top: var(--app-stroke) solid var(--app-quiet);
+	min-width: 0;
+	padding: 9px 12px;
+}
+
+.msg[data-mine] .bubble {
+	background: var(--app-action-tint);
+	border-color: var(--app-action-tint);
+}
+
+.composer {
+	border-top: var(--app-stroke) solid var(--app-quiet);
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 12px 20px 14px;
+}
+
+.composeRow {
+	align-items: flex-end;
+	display: flex;
+	gap: 8px;
+}
+
+.grow {
+	flex: 1;
+	min-width: 0;
+}
+
+@media (max-width: 40em) {
+	.convHead,
+	.composer {
+		padding-inline: 16px;
+	}
+	.thread {
+		padding-inline: 16px;
+	}
+	.msg {
+		max-width: 90%;
+	}
+	/* The date gives way to the subject. */
+	.when {
+		display: none;
+	}
+}

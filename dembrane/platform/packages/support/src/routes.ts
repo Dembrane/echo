@@ -30,13 +30,14 @@ import type {
   InboxRow as InboxRecord,
   StaffTicket as StaffRecord,
   Ticket,
+  TicketHead,
   TicketMessage,
   ViewerFacts,
   WorkspaceChoice as WorkspaceRecord,
 } from "./model";
 import type { ReplyEmail } from "./reply-email";
 import {
-  assign,
+  assignStaff,
   inbox,
   personByEmail,
   placeTicket,
@@ -46,7 +47,7 @@ import {
   staffResolve,
   staffTicket,
 } from "./staff";
-import { type Conn, displayNames, orgName, placeNames, placesById } from "./storage";
+import { activeStaff, type Conn, displayNames, orgName, placeNames, placesById } from "./storage";
 import { viewerFacts, workspacesOf } from "./viewer";
 
 export interface SupportDeps {
@@ -165,7 +166,7 @@ function customerTicket(v: ViewerFacts, t: Ticket, n: Names): K.CustomerTicket {
 const customerView = async (db: Conn, v: ViewerFacts, t: Ticket) =>
   customerTicket(v, t, await customerNames(db, [t]));
 
-const inboxRow = (t: InboxRecord): K.InboxRow => ({
+const ticketHead = (t: TicketHead): K.InboxRow => ({
   id: t.id,
   number: t.number,
   subject: t.subject,
@@ -179,6 +180,7 @@ const inboxRow = (t: InboxRecord): K.InboxRow => ({
   workspace_name: t.workspaceName,
   requester_user_id: t.requesterUserId,
   requester_email: t.requesterEmail,
+  requester_name: t.requesterName,
   opened_by: t.openedBy,
   assignee_user_id: t.assigneeUserId,
   assignee_name: t.assigneeName,
@@ -188,6 +190,11 @@ const inboxRow = (t: InboxRecord): K.InboxRow => ({
   updated_at: t.updatedAt,
   first_response_at: t.firstResponseAt,
   resolved_at: t.resolvedAt,
+});
+
+const inboxRow = (t: InboxRecord): K.InboxListRow => ({
+  ...ticketHead(t),
+  last_message: t.lastMessage,
 });
 
 async function staffView(
@@ -208,7 +215,7 @@ async function staffView(
     ),
   ]);
   return {
-    ...inboxRow(t),
+    ...ticketHead(t),
     page_url: t.pageUrl,
     came_from: trail,
     client: t.client,
@@ -339,6 +346,11 @@ export function supportRoutes(d: SupportDeps) {
     return c.json({ workspaces: (await workspacesOf(d.db, userId)).map(choice) });
   });
 
+  app.get(`${S}/staff`, async (c) => {
+    await staff(c, "support.staff.list");
+    return c.json({ staff: await activeStaff(d.db) } satisfies K.StaffList);
+  });
+
   app.get(`${S}/metrics`, async (c) => {
     const who = await staff(c, "support.metrics.read");
     const q = parse(K.MetricsQuery, { months: c.req.query("months") }, "query");
@@ -430,7 +442,7 @@ export function supportRoutes(d: SupportDeps) {
     const b = await body(c, K.StaffUpdateRequest);
     const t =
       "assignee" in b
-        ? await assign(d.db, p(c, "id"), b.assignee === "me" ? who.directusUserId : null)
+        ? await assignStaff(d.db, who, p(c, "id"), b.assignee)
         : await setCategory(d.db, p(c, "id"), b.category);
     return c.json(await staffView(d.db, who.directusUserId, t, c.get("logger")));
   });

@@ -19,6 +19,12 @@ export const support = {
     audience: "staff",
     description: "Staff tried to place a workspace, account or internal ticket in a workspace.",
   },
+  "support.assignee_not_staff": {
+    action: "fix_input",
+    detail: "Only an active staff member can be assigned",
+    audience: "staff",
+    description: "Staff assigned a ticket to someone who is not, or no longer, active staff.",
+  },
   "support.too_many_attachments": {
     action: "fix_input",
     detail: "At most {max} images.",

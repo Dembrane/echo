@@ -27,7 +27,7 @@ vi.mock("@/hooks/useLanguage", () => ({
 	useLanguage: () => ({ i18n: { locale: "en-US" }, language: "en-US" }),
 }));
 
-const { StaffTicketRoute } = await import("./StaffTicketRoute");
+const { InboxPanel } = await import("./InboxPanel");
 
 beforeAll(setupDom);
 afterEach(cleanup);
@@ -37,6 +37,11 @@ const WS = {
 	name: "Gemeente Testdorp",
 	org_name: "Testdorp",
 };
+const KIM = "0199a1bd-0000-7000-8000-0000000000e2";
+const STAFF = [
+	{ id: KIM, name: "Kim Staff" },
+	{ id: STAFF_ID, name: "Sam Staff" },
+];
 
 function show(
 	t: StaffTicket,
@@ -46,22 +51,27 @@ function show(
 		if (c.path === "/v2/me") return o.me ?? staffMe;
 		if (c.path.endsWith("/workspaces"))
 			return { workspaces: o.workspaces ?? [WS] };
+		if (c.path === "/v2/admin/support/staff") return { staff: STAFF };
+		if (c.path.startsWith("/v2/admin/support/metrics"))
+			return { months: [], open: {} };
+		if (c.path.startsWith("/v2/admin/support/tickets?"))
+			return { org: null, tickets: [] };
 		return t;
 	});
 	renderAt(
-		{
-			pathname: `/en-US/admin/support/${t.id}`,
-			state: o.search ? { search: o.search } : null,
-		},
+		`/en-US/admin/support/${t.id}${o.search ?? ""}`,
 		<Routes>
 			<Route
 				path="/:language/admin/support/:ticketId"
-				element={<StaffTicketRoute />}
+				element={<InboxPanel />}
 			/>
 		</Routes>,
 	);
 	return calls;
 }
+
+const openContext = async () =>
+	fireEvent.click(await screen.findByRole("tab", { name: "Context" }));
 
 const sent = (calls: Call[], method: string) =>
 	waitFor(() => {
@@ -131,18 +141,50 @@ it("shows anyone but staff the staff-only notice and asks for no ticket", async 
 	expect(calls.map((c) => c.path)).toEqual(["/v2/me"]);
 });
 
-it("goes back to the inbox with the queue and search it came from", async () => {
-	show(staffTicket(), { search: "?queue=mine&q=Testdorp" });
-	expect(
-		(await screen.findByRole("link", { name: "Support" })).getAttribute("href"),
-	).toBe("/en-US/admin/support?queue=mine&q=Testdorp");
+it("titles the page after the open ticket", async () => {
+	show(staffTicket());
+	await waitFor(() =>
+		expect(document.title).toBe("#12 Upload stuck | dembrane"),
+	);
+});
+
+it("says why a ticket did not open, beside the list", async () => {
+	fakeApi((c) => {
+		if (c.path === "/v2/me") return staffMe;
+		if (c.path.startsWith("/v2/admin/support/tickets?"))
+			return { org: null, tickets: [] };
+		if (c.path.startsWith("/v2/admin/support/tickets/"))
+			return new Response(
+				JSON.stringify({
+					action: "none",
+					code: "support.ticket_not_found",
+					detail: "Ticket not found",
+				}),
+				{ headers: { "Content-Type": "application/json" }, status: 404 },
+			);
+		return { months: [], open: {} };
+	});
+	renderAt(
+		"/en-US/admin/support/missing",
+		<Routes>
+			<Route
+				path="/:language/admin/support/:ticketId"
+				element={<InboxPanel />}
+			/>
+		</Routes>,
+	);
+	const middle = await screen.findByRole("region", { name: "Conversation" });
+	const notice = await within(middle).findByRole("alert");
+	expect(notice.getAttribute("data-error-code")).toBe(
+		"support.ticket_not_found",
+	);
+	expect(await screen.findByText("No tickets here.")).toBeTruthy();
 });
 
 it.each([
 	["Reply", { note: false, resolve: false }],
 	["Reply and resolve", { note: false, resolve: true }],
-	["Add internal note", { note: true, resolve: false }],
-])("%s posts the message as it says", async (button, flags) => {
+])("%s posts the reply as it says", async (button, flags) => {
 	const calls = show(staffTicket());
 	fireEvent.change(await screen.findByLabelText("Message"), {
 		target: { value: "Fixed in today's release." },
@@ -155,29 +197,115 @@ it.each([
 	});
 });
 
+it("switches the composer between a reply and an internal note, keeping the draft", async () => {
+	const calls = show(staffTicket());
+	const box = (await screen.findByLabelText("Message")) as HTMLTextAreaElement;
+	expect(box.placeholder).toBe("Write a reply");
+	expect(
+		screen.queryByRole("button", { name: "Add internal note" }),
+	).toBeNull();
+	fireEvent.change(box, { target: { value: "Same bug as #9." } });
+	fireEvent.click(screen.getByRole("tab", { name: "Internal note" }));
+	expect(
+		(screen.getByLabelText("Message") as HTMLTextAreaElement).placeholder,
+	).toBe("Only the team sees this");
+	expect(screen.queryByRole("button", { name: "Reply" })).toBeNull();
+	expect(
+		screen.queryByRole("button", { name: "Reply and resolve" }),
+	).toBeNull();
+	fireEvent.click(screen.getByRole("button", { name: "Add internal note" }));
+	expect(await sent(calls, "POST")).toEqual({
+		body: { body: "Same bug as #9.", note: true, resolve: false },
+		method: "POST",
+		path: path("/messages"),
+	});
+	fireEvent.click(screen.getByRole("tab", { name: "Reply" }));
+	expect(
+		(screen.getByLabelText("Message") as HTMLTextAreaElement).placeholder,
+	).toBe("Write a reply");
+});
+
+it("keeps Reply and the note on an internal ticket, so replies still move it up the queue", async () => {
+	show(
+		staffTicket({
+			kind: "internal",
+			org_id: null,
+			org_name: null,
+			requester_email: null,
+			requester_name: null,
+			requester_user_id: null,
+			scope: "internal",
+			source: "staff",
+			workspace_id: null,
+			workspace_name: null,
+		}),
+	);
+	const box = (await screen.findByLabelText("Message")) as HTMLTextAreaElement;
+	expect(box.placeholder).toBe("Write a reply");
+	expect(screen.getByRole("tab", { name: "Reply" })).toBeTruthy();
+	fireEvent.click(screen.getByRole("tab", { name: "Internal note" }));
+	expect(box.placeholder).toBe("Only the team sees this");
+	expect(
+		screen.getByText("Internal ticket, no customer sees it."),
+	).toBeTruthy();
+	expect(screen.queryByRole("link", { name: "Open account" })).toBeNull();
+});
+
+const assignee = () =>
+	screen.findByRole("textbox", {
+		name: "Assignee",
+	}) as Promise<HTMLInputElement>;
+const pickAssignee = async (name: string) => {
+	fireEvent.click(await assignee());
+	fireEvent.click(await screen.findByRole("option", { name }));
+};
+
+it("lists me first as You, then every other staff member, then Unassigned", async () => {
+	show(staffTicket());
+	await waitFor(async () =>
+		expect((await assignee()).value).toBe("Unassigned"),
+	);
+	fireEvent.click(await assignee());
+	await waitFor(() =>
+		expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual([
+			"You",
+			"Kim Staff",
+			"Unassigned",
+		]),
+	);
+});
+
 it("assigns an unassigned ticket to me", async () => {
 	const calls = show(staffTicket());
-	fireEvent.click(await screen.findByRole("button", { name: "Assign to me" }));
+	await pickAssignee("You");
 	expect(await sent(calls, "PATCH")).toMatchObject({
 		body: { assignee: "me" },
 		path: path(),
 	});
 });
 
-it("names the colleague who took the ticket", async () => {
-	show(
-		staffTicket({
-			assignee_name: "Kim Staff",
-			assignee_user_id: "0199a1bd-0000-7000-8000-0000000000e2",
-		}),
-	);
-	expect(await screen.findByText("Assigned to Kim Staff")).toBeTruthy();
-	expect(screen.getByRole("button", { name: "Assign to me" })).toBeTruthy();
+it("assigns a ticket to another staff member", async () => {
+	const calls = show(staffTicket());
+	await pickAssignee("Kim Staff");
+	expect(await sent(calls, "PATCH")).toMatchObject({
+		body: { assignee: KIM },
+		path: path(),
+	});
+});
+
+it("shows the colleague who took the ticket, even once they left staff", async () => {
+	show(staffTicket({ assignee_name: "Kim Staff", assignee_user_id: KIM }));
+	await waitFor(async () => expect((await assignee()).value).toBe("Kim Staff"));
+	cleanup();
+	const gone = "0199a1bd-0000-7000-8000-0000000000e9";
+	show(staffTicket({ assignee_name: "Old Hand", assignee_user_id: gone }));
+	await waitFor(async () => expect((await assignee()).value).toBe("Old Hand"));
 });
 
 it("unassigns a ticket assigned to me", async () => {
 	const calls = show(staffTicket({ assignee_user_id: STAFF_ID }));
-	fireEvent.click(await screen.findByRole("button", { name: "Unassign" }));
+	await waitFor(async () => expect((await assignee()).value).toBe("You"));
+	await pickAssignee("Unassigned");
 	expect(await sent(calls, "PATCH")).toMatchObject({
 		body: { assignee: null },
 	});
@@ -269,6 +397,24 @@ it("resolves an open ticket and links to its account", async () => {
 	expect(await sent(calls, "POST")).toMatchObject({ path: path("/resolve") });
 });
 
+it("shows the requester and the ticket's facts, and lists all tickets of its organisation", async () => {
+	const calls = show(staffTicket());
+	const details = await screen.findByRole("region", { name: "Details" });
+	expect(await within(details).findByText("Ada Lovelace")).toBeTruthy();
+	expect(within(details).getByText("ada@testdorp.example")).toBeTruthy();
+	expect(within(details).getByText("Workspace Gemeente Testdorp")).toBeTruthy();
+	expect(within(details).getByText("Support page")).toBeTruthy();
+	fireEvent.click(
+		within(details).getByRole("button", { name: "All tickets of Testdorp" }),
+	);
+	await waitFor(() =>
+		expect(calls.map((c) => c.path)).toContain(
+			`/v2/admin/support/tickets?org=${staffTicket().org_id}&queue=unassigned`,
+		),
+	);
+	expect(await screen.findByText("Organisation")).toBeTruthy();
+});
+
 it("offers no Resolve on a resolved ticket", async () => {
 	show(
 		staffTicket({
@@ -278,8 +424,10 @@ it("offers no Resolve on a resolved ticket", async () => {
 	);
 	await screen.findByRole("list", { name: "Messages" });
 	expect(screen.queryByRole("button", { name: "Resolve" })).toBeNull();
-	expect(screen.getByText("Resolved")).toBeTruthy();
-	expect(screen.getByTestId("support-resolved-check")).toBeTruthy();
+	expect(screen.getAllByText("Resolved").length).toBeGreaterThan(0);
+	expect(
+		screen.getAllByTestId("support-resolved-check").length,
+	).toBeGreaterThan(0);
 });
 
 it("names where the ticket started and opens the page the customer came from", async () => {
@@ -290,14 +438,15 @@ it("names where the ticket started and opens the page the customer came from", a
 	);
 	expect(
 		await screen.findByText(
-			"#12 · Testdorp · Gemeente Testdorp · ada@testdorp.example · Support page",
+			"#12 · Testdorp · Gemeente Testdorp · Support page",
 		),
 	).toBeTruthy();
-	const link = screen.getByRole("link", {
+	await openContext();
+	const link = await screen.findByRole("link", {
 		name: "/w/ws1/projects/p1/conversations",
 	});
-	expect(link.parentElement?.textContent).toBe(
-		"Came from: /w/ws1/projects/p1/conversations",
+	expect(screen.getByTestId("support-came-from").textContent).toBe(
+		"/w/ws1/projects/p1/conversations",
 	);
 	expect([link.getAttribute("href"), link.getAttribute("target")]).toEqual([
 		"/en-US/w/ws1/projects/p1/conversations",
@@ -322,11 +471,12 @@ it("names the places the customer came from, each one a link in the staff langua
 			page_url: `https://dash.example/nl-NL${project}/conversations/c1`,
 		}),
 	);
+	await openContext();
 	const link = await screen.findByRole("link", {
 		name: "Conversation: Group 3",
 	});
-	expect(link.parentElement?.textContent).toBe(
-		"Came from: Anna Co › Anna Research › Council survey › Conversation: Group 3",
+	expect(screen.getByTestId("support-came-from").textContent).toBe(
+		"Anna Co › Anna Research › Council survey › Conversation: Group 3",
 	);
 	expect([link.getAttribute("href"), link.getAttribute("target")]).toEqual([
 		"/en-US/w/ws1/projects/p1/conversations/c1",
@@ -354,6 +504,7 @@ it("names chats, canvases and presentations by what they are", async () => {
 			],
 		}),
 	);
+	await openContext();
 	for (const name of ["Chat: Themes", "Canvas: Wall", "Presentation: Deck"])
 		expect(await screen.findByRole("link", { name })).toBeTruthy();
 });
@@ -369,11 +520,11 @@ it("shows an assistant ticket's chat in Came from and the assistant's note under
 			source: "assistant",
 		}),
 	);
+	await openContext();
 	const chat = await screen.findByRole("link", { name: "Chat: Themes" });
 	expect(chat.getAttribute("href")).toBe("/en-US/w/ws1/projects/p1/chats/h1");
-	expect(
-		screen.getByText("Assistant's note: Trying to export the report as PDF"),
-	).toBeTruthy();
+	expect(screen.getByText("Assistant's note")).toBeTruthy();
+	expect(screen.getByText("Trying to export the report as PDF")).toBeTruthy();
 });
 
 it("names the outside agent an MCP report came from, before its places", async () => {
@@ -386,13 +537,16 @@ it("names the outside agent an MCP report came from, before its places", async (
 			source: "mcp",
 		}),
 	);
-	const line = (await screen.findByText(/^Came from:/)).textContent;
-	expect(line).toBe("Came from: MCP: Claude › Census");
+	await openContext();
+	expect((await screen.findByTestId("support-came-from")).textContent).toBe(
+		"MCP: Claude › Census",
+	);
 	expect(screen.queryByRole("link", { name: "MCP: Claude" })).toBeNull();
 	cleanup();
 	show(staffTicket({ mcp_client: "Claude", source: "mcp" }));
-	expect((await screen.findByText(/^Came from:/)).textContent).toBe(
-		"Came from: MCP: Claude",
+	await openContext();
+	expect((await screen.findByTestId("support-came-from")).textContent).toBe(
+		"MCP: Claude",
 	);
 	expect(screen.queryByText(/Assistant's note/)).toBeNull();
 });
@@ -408,7 +562,7 @@ it("heads an idea from an outside agent with MCP and an Idea badge, an unplaced 
 		}),
 	);
 	expect((await screen.findByText(/^#12 · /)).textContent).toBe(
-		"#12 · Testdorp (unplaced) · ada@testdorp.example · MCP",
+		"#12 · Testdorp (unplaced) · MCP",
 	);
 	expect(screen.getByText("Idea")).toBeTruthy();
 	cleanup();
@@ -425,11 +579,12 @@ it("keeps a place's link inside the dashboard even when its path points elsewher
 			came_from: [{ kind: "page", name: "Analysis", path: "//evil.com/x" }],
 		}),
 	);
+	await openContext();
 	const link = await screen.findByRole("link", { name: "Analysis" });
 	expect(link.getAttribute("href")).toMatch(/^\/en-US\/[^/]/);
 });
 
-it("shows the browser a ticket was raised from on one line, leaving out what is missing", async () => {
+it("shows the browser a ticket was raised from on one line and its last error, leaving out what is missing", async () => {
 	show(
 		staffTicket({
 			client: {
@@ -444,60 +599,75 @@ it("shows the browser a ticket was raised from on one line, leaving out what is 
 			},
 		}),
 	);
+	await openContext();
+	expect((await screen.findByTestId("support-client")).textContent).toBe(
+		"Chrome 131 on Windows · 570f8e96e3a1 · nl-NL · 1366x900",
+	);
 	expect(
-		await screen.findByText(
-			/^Chrome 131 on Windows · 570f8e96e3a1 · nl-NL · 1366x900 · Last error: support\.unavailable at \d{1,2}:\d{2}/,
-		),
+		screen.getByText(/^Last error: support\.unavailable at \d{1,2}:\d{2}/),
 	).toBeTruthy();
 	cleanup();
 	show(staffTicket({ client: { locale: "en-US", viewport: "390x844" } }));
-	expect(await screen.findByText("en-US · 390x844")).toBeTruthy();
+	await openContext();
+	expect((await screen.findByTestId("support-client")).textContent).toBe(
+		"en-US · 390x844",
+	);
 	cleanup();
 	show(staffTicket({ client: null }));
-	await screen.findByText(/· Support page$/);
-	expect(screen.queryByText(/Last error|en-US ·/)).toBeNull();
+	await openContext();
+	expect(
+		await screen.findByText("Nothing recorded for this ticket."),
+	).toBeTruthy();
+	expect(screen.queryByText(/Last error/)).toBeNull();
 });
 
 it("says nothing about a page when the ticket did not start on one", async () => {
 	show(staffTicket({ page_url: null, source: "staff" }));
 	expect(await screen.findByText(/· From dembrane$/)).toBeTruthy();
-	expect(screen.queryByText(/Came from/)).toBeNull();
+	await openContext();
+	expect(screen.queryByText("Came from")).toBeNull();
+	expect(screen.getByText("Nothing recorded for this ticket.")).toBeTruthy();
 });
 
 it.each(["javascript:alert(1)", "foo:javascript:alert(1)"])(
 	"shows no Came from for a page URL that is not a web page: %s",
 	async (page_url) => {
 		show(staffTicket({ page_url }));
-		await screen.findByText(/· Support page$/);
-		expect(screen.queryByText(/Came from/)).toBeNull();
+		await openContext();
+		await screen.findByText("Nothing recorded for this ticket.");
+		expect(screen.queryByText("Came from")).toBeNull();
 	},
 );
 
 it("keeps Came from on a single leading slash", async () => {
 	show(staffTicket({ page_url: "https://dash.example/nl-NL//evil.com/x" }));
+	await openContext();
 	const link = await screen.findByRole("link", { name: "/evil.com/x" });
 	expect(link.getAttribute("href")).toBe("/en-US/evil.com/x");
 });
 
-it("links the session replay beside the browser line", async () => {
+it("links the session replay under the browser line", async () => {
 	const replay = "https://eu.posthog.com/project/1/replay/abc?t=5";
 	show(
 		staffTicket({
 			client: { browser: "Chrome 131 on Windows", replay_url: replay },
 		}),
 	);
+	await openContext();
 	const link = await screen.findByRole("link", { name: "Session replay" });
 	expect(link.getAttribute("href")).toBe(replay);
 	expect(link.getAttribute("target")).toBe("_blank");
 	expect(screen.getByText("Chrome 131 on Windows")).toBeTruthy();
 	cleanup();
 	show(staffTicket({ client: { replay_url: "javascript:alert(1)" } }));
-	await screen.findByText(/· Support page$/);
+	await openContext();
+	await screen.findByText("Nothing recorded for this ticket.");
 	expect(screen.queryByRole("link", { name: "Session replay" })).toBeNull();
 });
 
 it("adds an internal note with a pasted screenshot as multipart", async () => {
 	const calls = show(staffTicket());
+	fireEvent.click(await screen.findByRole("tab", { name: "Internal note" }));
 	const box = await screen.findByLabelText("Message");
 	fireEvent.paste(box, { clipboardData: { files: [png("logs.png")] } });
 	fireEvent.change(box, { target: { value: "Logs attached." } });

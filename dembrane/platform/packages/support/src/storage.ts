@@ -20,7 +20,9 @@ import {
   type Clock,
   type InboxRow,
   MESSAGE_VISIBILITIES,
+  type MessagePreview,
   type Queue,
+  type StaffMember,
   type StaffTicket,
   TICKET_CATEGORIES,
   TICKET_KINDS,
@@ -39,6 +41,7 @@ const {
   org,
   workspace,
   directus_users,
+  directus_roles,
   project,
   conversation,
   project_chat: chat,
@@ -220,16 +223,43 @@ const labelled = (c: Conn) =>
     .leftJoin(workspace, eq(workspace.id, ticket.workspaceId))
     .leftJoin(directus_users, eq(directus_users.id, ticket.requesterUserId));
 
-async function withAssigneeName<T extends { row: Row }>(c: Conn, hits: T[]) {
+async function withPeopleNames<T extends { row: Row }>(c: Conn, hits: T[]) {
   const names = await displayNames(
     c,
-    hits.map((h) => h.row.assigneeUserId),
+    hits.flatMap((h) => [h.row.assigneeUserId, h.row.requesterUserId]),
   );
-  return hits.map((h) => ({ ...h, assigneeName: names.get(h.row.assigneeUserId ?? "") ?? null }));
+  const name = (id: string | null) => (id === null ? null : (names.get(id) ?? null));
+  return hits.map((h) => ({
+    ...h,
+    requesterName: name(h.row.requesterUserId),
+    assigneeName: name(h.row.assigneeUserId),
+  }));
+}
+
+const PREVIEW_LENGTH = 200;
+
+/** Each ticket's newest message, notes included, cut to a preview. */
+async function lastMessages(c: Conn, ids: string[]): Promise<Map<string, MessagePreview>> {
+  if (!ids.length) return new Map();
+  const rows = await c
+    .selectDistinctOn([message.ticketId], {
+      ticketId: message.ticketId,
+      body: sql<string>`left(${message.body}, ${PREVIEW_LENGTH})`,
+      visibility: message.visibility,
+    })
+    .from(message)
+    .where(inArray(message.ticketId, ids))
+    .orderBy(message.ticketId, desc(message.createdAt), desc(message.id));
+  return new Map(
+    rows.map((r) => [
+      r.ticketId,
+      { body: r.body, visibility: oneOf(MESSAGE_VISIBILITIES, r.visibility) },
+    ]),
+  );
 }
 
 export async function staffTicketById(c: Conn, id: string): Promise<StaffTicket | null> {
-  const [hit] = await withAssigneeName(c, await labelled(c).where(eq(ticket.id, id)));
+  const [hit] = await withPeopleNames(c, await labelled(c).where(eq(ticket.id, id)));
   if (!hit) return null;
   const { row, ...labels } = hit;
   const [t] = await withMessages(c, [row]);
@@ -298,9 +328,17 @@ export async function inboxRows(
     )
     .orderBy(desc(ticket.updatedAt), desc(ticket.id))
     .limit(q.limit);
-  return (await withAssigneeName(c, rows)).map(({ row, ...labels }) => ({
+  const [named, last] = await Promise.all([
+    withPeopleNames(c, rows),
+    lastMessages(
+      c,
+      rows.map((r) => r.row.id),
+    ),
+  ]);
+  return named.map(({ row, ...labels }) => ({
     ...head(row),
     ...labels,
+    lastMessage: last.get(row.id) ?? null,
   }));
 }
 
@@ -334,6 +372,40 @@ const ids = (xs: readonly (string | null)[]) => [
   ...new Set(xs.filter((x): x is string => x !== null)),
 ];
 
+const nameOf = (u: { first: string | null; last: string | null; email: string | null }) =>
+  [u.first, u.last].filter(Boolean).join(" ").trim() || u.email?.split("@")[0];
+
+// As apps/api's principal lookup: staff hold this role and are neither suspended nor archived.
+const STAFF_ROLE = "Administrator";
+const INACTIVE = ["suspended", "archived"];
+
+/** Active staff by name; with ids, only those of them who are. */
+export async function activeStaff(c: Conn, only?: readonly string[]): Promise<StaffMember[]> {
+  if (only && !only.length) return [];
+  const rows = await c
+    .select({
+      id: directus_users.id,
+      first: directus_users.first_name,
+      last: directus_users.last_name,
+      email: directus_users.email,
+    })
+    .from(directus_users)
+    .innerJoin(directus_roles, eq(directus_roles.id, directus_users.role))
+    .where(
+      and(
+        eq(directus_roles.name, STAFF_ROLE),
+        or(isNull(directus_users.status), notInArray(directus_users.status, INACTIVE)),
+        only ? inArray(directus_users.id, [...only]) : undefined,
+      ),
+    );
+  return rows
+    .flatMap((u) => {
+      const name = nameOf(u);
+      return name ? [{ id: u.id, name }] : [];
+    })
+    .sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+}
+
 export async function displayNames(
   c: Conn,
   userIds: readonly (string | null)[],
@@ -351,7 +423,7 @@ export async function displayNames(
     .where(inArray(directus_users.id, want));
   return new Map(
     rows.flatMap((u) => {
-      const name = [u.first, u.last].filter(Boolean).join(" ").trim() || u.email?.split("@")[0];
+      const name = nameOf(u);
       return name ? [[u.id, name] as const] : [];
     }),
   );

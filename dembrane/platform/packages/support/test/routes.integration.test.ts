@@ -37,15 +37,19 @@ run("support routes", () => {
   const emails: { to: string; data: Record<string, string> }[] = [];
 
   type Who = Signed & { appUserId: string; email: string };
-  const person = async (o: { first?: string; last?: string; staff?: boolean } = {}) => {
+  const ADMIN_ROLE = newId();
+  const person = async (
+    o: { first?: string; last?: string; staff?: boolean; status?: string } = {},
+  ) => {
     const p: Who = {
       directusUserId: newId(),
       appUserId: newId(),
       isStaff: o.staff ?? false,
       email: `${wordToken()}@example.test`,
     };
-    await sql`insert into directus_users (id, first_name, last_name, email)
-      values (${p.directusUserId}, ${o.first ?? null}, ${o.last ?? null}, ${p.email})`;
+    await sql`insert into directus_users (id, first_name, last_name, email, role, status)
+      values (${p.directusUserId}, ${o.first ?? null}, ${o.last ?? null}, ${p.email},
+        ${o.staff ? ADMIN_ROLE : null}, ${o.status ?? "active"})`;
     await sql`insert into app_user (id, directus_user_id) values (${p.appUserId}, ${p.directusUserId})`;
     people.set(p.directusUserId, p);
     return p;
@@ -62,6 +66,7 @@ run("support routes", () => {
     db = database.db;
     sql = database.client;
     access = new Access(new DrizzleAccessStore(db));
+    await sql`insert into directus_roles (id, name) values (${ADMIN_ROLE}, 'Administrator')`;
     app = new Hono<Env>();
     app.use(async (c, next) => {
       c.set("requestId", "req-test");
@@ -1006,7 +1011,7 @@ run("support routes", () => {
     ]);
   });
 
-  test("the inbox lists by queue; assign takes only me or nobody; category is staff's", async () => {
+  test("the inbox lists by queue; assign takes me, a colleague or nobody; category is staff's", async () => {
     const { orgId, ws, requester } = await team();
     const t = await raised(requester, ws);
     const queue = async (q: string) =>
@@ -1018,7 +1023,10 @@ run("support routes", () => {
     const mine = K.StaffTicket.parse((await patch({ assignee: "me" })).data);
     expect(mine.assignee_user_id).toBe(staff.directusUserId);
     expect([await queue("unassigned"), await queue("mine")]).toEqual([[], [t.id]]);
-    expect((await patch({ assignee: requester.directusUserId })).status).toBe(422);
+    expect(refused(await patch({ assignee: requester.directusUserId }))).toEqual([
+      422,
+      "support.assignee_not_staff",
+    ]);
     expect(K.StaffTicket.parse((await patch({ assignee: null })).data).assignee_user_id).toBeNull();
     const billed = K.StaffTicket.parse((await patch({ category: "billing" })).data);
     expect([billed.category, billed.suggested_category]).toEqual(["billing", "problem"]);
@@ -1070,6 +1078,68 @@ run("support routes", () => {
     expect(seen.assignee_name).toBe("Sam Staff");
     await sql`update support_ticket set assignee_user_id = ${newId()} where id = ${t.id}`;
     expect((await row(staff))?.assignee_name).toBeNull();
+  });
+
+  test("staff assign a colleague; anyone not active staff is refused and the ticket keeps its holder", async () => {
+    const { ws, requester } = await team();
+    const t = await raised(requester, ws);
+    const colleague = await person({ first: "Kim", last: "Colleague", staff: true });
+    const gone = await person({ first: "Old", last: "Staff", staff: true, status: "suspended" });
+    const patch = (assignee: unknown) => call(staff, "PATCH", `${S}/tickets/${t.id}`, { assignee });
+    const taken = K.StaffTicket.parse((await patch(colleague.directusUserId)).data);
+    expect([taken.assignee_user_id, taken.assignee_name]).toEqual([
+      colleague.directusUserId,
+      "Kim Colleague",
+    ]);
+    const mine = await call(colleague, "GET", `${S}/tickets?queue=mine`);
+    expect(K.InboxList.parse(mine.data).tickets.map((r) => r.id)).toContain(t.id);
+    for (const id of [gone.directusUserId, requester.directusUserId, newId()])
+      expect(refused(await patch(id))).toEqual([422, "support.assignee_not_staff"]);
+    expect((await patch("someone")).status).toBe(422);
+    const kept = K.StaffTicket.parse((await call(staff, "GET", `${S}/tickets/${t.id}`)).data);
+    expect(kept.assignee_user_id).toBe(colleague.directusUserId);
+  });
+
+  test("staff list every active staff member by name, audited; others are refused", async () => {
+    const zed = await person({ first: "Zed", last: "Zulu", staff: true });
+    const amy = await person({ first: "Amy", staff: true });
+    const mailOnly = await person({ staff: true });
+    const archived = await person({ first: "Arch", staff: true, status: "archived" });
+    const outsider = await person({ first: "Aaron", last: "Customer" });
+    expect(refused(await call(outsider, "GET", `${S}/staff`))).toEqual([403, "access.staff_only"]);
+    const { staff: list } = K.StaffList.parse((await call(staff, "GET", `${S}/staff`)).data);
+    const ids = list.map((s) => s.id);
+    expect(ids).toEqual(expect.arrayContaining([zed.directusUserId, amy.directusUserId]));
+    expect(ids).not.toContain(archived.directusUserId);
+    expect(ids).not.toContain(outsider.directusUserId);
+    expect(list.find((s) => s.id === mailOnly.directusUserId)?.name).toBe(
+      mailOnly.email.split("@")[0],
+    );
+    expect(list.find((s) => s.id === staff.directusUserId)?.name).toBe("Sam Staff");
+    const names = list.map((s) => s.name);
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
+    const [audit] = await sql`select action from staff_audit_event
+      where staff_user_id = ${staff.directusUserId} and action = 'support.staff.list'`;
+    expect(audit?.action).toBe("support.staff.list");
+  });
+
+  test("an inbox row names its requester and previews the last message, notes marked", async () => {
+    const { ws, requester } = await team();
+    const t = await raised(requester, ws);
+    const row = async () =>
+      K.InboxList.parse((await call(staff, "GET", `${S}/tickets?q=%23${t.number}`)).data)
+        .tickets[0];
+    expect(await row()).toMatchObject({
+      requester_name: "Ada Lovelace",
+      last_message: { body: "It spins forever", visibility: "public" },
+    });
+    await call(staff, "POST", `${S}/tickets/${t.id}/messages`, {
+      body: `${"x".repeat(300)} end`,
+      note: true,
+    });
+    const noted = await row();
+    expect(noted?.last_message?.visibility).toBe("internal_note");
+    expect(noted?.last_message?.body).toBe("x".repeat(200));
   });
 
   test("staff find a person by email, open a ticket on their behalf and place it", async () => {

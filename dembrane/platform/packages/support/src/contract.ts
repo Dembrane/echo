@@ -96,9 +96,9 @@ export const StaffMessageRequest = z.object({
   note: z.boolean().default(false),
   resolve: z.boolean().default(false),
 });
-/** "me" is the staff member calling; no one else is assigned in v1. */
+/** "me" is the staff member calling; any other assignee is an active staff member's user id. */
 export const StaffUpdateRequest = z.union([
-  z.strictObject({ assignee: z.literal("me").nullable() }),
+  z.strictObject({ assignee: z.union([z.literal("me"), Id]).nullable() }),
   z.strictObject({ category: Category.nullable() }),
 ]);
 export const PlaceRequest = z.object({ workspace_id: Id });
@@ -164,6 +164,8 @@ export const InboxRow = z.object({
   workspace_name: z.string().nullable(),
   requester_user_id: Id.nullable(),
   requester_email: z.string().nullable(),
+  /** Null once the requester is gone. */
+  requester_name: z.string().nullable(),
   opened_by: Id.nullable(),
   assignee_user_id: Id.nullable(),
   assignee_name: z.string().nullable(),
@@ -174,8 +176,12 @@ export const InboxRow = z.object({
   first_response_at: IsoTime.nullable(),
   resolved_at: IsoTime.nullable(),
 });
+export const InboxListRow = InboxRow.extend({
+  /** The newest message, notes included, cut to 200 characters. */
+  last_message: z.object({ body: z.string(), visibility: z.enum(MESSAGE_VISIBILITIES) }).nullable(),
+});
 export const InboxList = z.object({
-  tickets: z.array(InboxRow),
+  tickets: z.array(InboxListRow),
   /** The organisation filtered on; null without a filter or when it does not exist. */
   org: z.object({ id: Id, name: z.string() }).nullable(),
 });
@@ -219,6 +225,9 @@ export const SupportMetrics = z.object({
   }),
 });
 
+/** Active staff, by name: who a ticket can be assigned to. */
+export const StaffList = z.object({ staff: z.array(Named) });
+
 export const WorkspaceChoice = z.object({ id: Id, name: z.string(), org_name: z.string() });
 export const PersonWorkspaces = z.object({ workspaces: z.array(WorkspaceChoice) });
 export const Person = z.object({ user_id: Id, workspaces: z.array(WorkspaceChoice) });
@@ -228,6 +237,8 @@ export type ClientContext = z.infer<typeof ClientContext>;
 export type CustomerTicket = z.infer<typeof CustomerTicket>;
 export type FeedbackReported = z.infer<typeof FeedbackReported>;
 export type InboxRow = z.infer<typeof InboxRow>;
+export type InboxListRow = z.infer<typeof InboxListRow>;
+export type StaffList = z.infer<typeof StaffList>;
 export type InboxList = z.infer<typeof InboxList>;
 export type StaffTicket = z.infer<typeof StaffTicket>;
 export type SupportMetrics = z.infer<typeof SupportMetrics>;

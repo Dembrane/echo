@@ -1,6 +1,7 @@
 import { i18n } from "@lingui/core";
 import { beforeAll, expect, it } from "vitest";
-import { humanDuration } from "./labels";
+import type { InboxRow } from "./api";
+import { humanDuration, requesterLabel } from "./labels";
 
 beforeAll(() => {
 	i18n.load("en", {});
@@ -22,4 +23,24 @@ it("says a duration in the largest units that matter", () => {
 		"2 d",
 		"2 d 2 h",
 	]);
+});
+
+it("names who raised a ticket, and dembrane when staff opened it for nobody", () => {
+	const row = (r: Partial<InboxRow>) =>
+		({
+			requester_email: null,
+			requester_name: null,
+			requester_user_id: null,
+			scope: "account",
+			source: "app",
+			...r,
+		}) as InboxRow;
+	expect(
+		requesterLabel(row({ requester_name: "Ada", requester_user_id: "u1" })),
+	).toBe("Ada");
+	expect(requesterLabel(row({ source: "staff" }))).toBe("Opened by dembrane");
+	expect(requesterLabel(row({}))).toBe("Former user");
+	expect(requesterLabel(row({ scope: "internal", source: "staff" }))).toBe(
+		"Internal",
+	);
 });
