@@ -1,3 +1,8 @@
+/* The conversations under the cards: a quiet rule on top, like the rules between rows. */
+.list {
+	border-top: var(--app-stroke) solid var(--app-quiet);
+}
+
 /* A conversation row: subject takes the room, date and status keep theirs. */
 .conversation {
 	align-items: center;
@@ -28,12 +33,9 @@
 	white-space: nowrap;
 }
 
-/* A phone: the date gives its room to the subject; the buttons fill the width. */
+/* A phone: the date gives its room to the subject. */
 @media (max-width: 40em) {
 	.when {
 		display: none;
-	}
-	.actions > * {
-		width: 100%;
 	}
 }

@@ -1,12 +1,19 @@
 import { Trans } from "@lingui/react/macro";
-import { Anchor, Button, Group, Stack, Text } from "@mantine/core";
+import {
+	Anchor,
+	Box,
+	Group,
+	SimpleGrid,
+	Text,
+	UnstyledButton,
+} from "@mantine/core";
 import {
 	CalendarBlankIcon,
 	CaretRightIcon,
 	ChatCircleIcon,
 	ChatTextIcon,
 } from "@phosphor-icons/react";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { useLocation, useParams } from "react-router";
 import { useFormatDate } from "@/components/announcement/utils/dateUtils";
 import { I18nLink } from "@/components/common/i18nLink";
@@ -63,16 +70,7 @@ export function TalkToUs({
 			action={allLink}
 			testId="questions"
 		>
-			{shown.length > 0 && (
-				<Rows>
-					{shown.map((ticket) => (
-						<Row key={ticket.id}>
-							<Conversation ticket={ticket} />
-						</Row>
-					))}
-				</Rows>
-			)}
-			<Stack gap="sm" pt="md">
+			<Box pt="md" pb={shown.length ? "md" : 0}>
 				{asking ? (
 					<AskForm
 						orgId={orgId}
@@ -83,45 +81,44 @@ export function TalkToUs({
 						}}
 					/>
 				) : (
-					<>
-						{shown.length === 0 && (
-							<Text size="sm" c="dimmed">
-								<Trans>
-									Questions, feedback or a call. We answer here, on this page.
-								</Trans>
-							</Text>
+					<SimpleGrid cols={{ base: 1, sm: onBookCall ? 3 : 2 }} spacing="sm">
+						<Choice
+							icon={<ChatTextIcon size={18} aria-hidden />}
+							title={<Trans>Ask a question</Trans>}
+							body={<Trans>Our answer appears here, on this page.</Trans>}
+							onClick={() => setAsking(true)}
+							testId="ask-question"
+						/>
+						<Choice
+							icon={<ChatCircleIcon size={18} aria-hidden />}
+							title={<Trans>Give feedback</Trans>}
+							body={<Trans>Tell us what works and what does not.</Trans>}
+							onClick={() => setFeedback(true)}
+							testId="give-feedback"
+						/>
+						{onBookCall && (
+							<Choice
+								icon={<CalendarBlankIcon size={18} aria-hidden />}
+								title={<Trans>Book a call</Trans>}
+								body={<Trans>Pick a time that suits you.</Trans>}
+								onClick={onBookCall}
+								testId="book-call"
+							/>
 						)}
-						<Group gap="xs" className={classes.actions}>
-							<Button
-								variant="outline"
-								leftSection={<ChatTextIcon size={16} aria-hidden />}
-								onClick={() => setAsking(true)}
-								data-testid="ask-question"
-							>
-								<Trans>Ask a question</Trans>
-							</Button>
-							<Button
-								variant="default"
-								leftSection={<ChatCircleIcon size={16} aria-hidden />}
-								onClick={() => setFeedback(true)}
-								data-testid="give-feedback"
-							>
-								<Trans>Give feedback</Trans>
-							</Button>
-							{onBookCall && (
-								<Button
-									variant="default"
-									leftSection={<CalendarBlankIcon size={16} aria-hidden />}
-									onClick={onBookCall}
-									data-testid="book-call"
-								>
-									<Trans>Book a call</Trans>
-								</Button>
-							)}
-						</Group>
-					</>
+					</SimpleGrid>
 				)}
-			</Stack>
+			</Box>
+			{shown.length > 0 && (
+				<Box className={classes.list}>
+					<Rows>
+						{shown.map((ticket) => (
+							<Row key={ticket.id}>
+								<Conversation ticket={ticket} />
+							</Row>
+						))}
+					</Rows>
+				</Box>
+			)}
 			<ReportIssueModal
 				opened={feedback}
 				onClose={() => {
@@ -135,6 +132,43 @@ export function TalkToUs({
 }
 
 const SHOWN_OPEN = 3;
+
+/** A small card to press: icon and title on one line, a short line under them. */
+function Choice({
+	icon,
+	title,
+	body,
+	onClick,
+	testId,
+}: {
+	icon: ReactNode;
+	title: ReactNode;
+	body: ReactNode;
+	onClick: () => void;
+	testId: string;
+}) {
+	return (
+		<UnstyledButton
+			className="app-do"
+			px="md"
+			py="sm"
+			onClick={onClick}
+			data-testid={testId}
+		>
+			<Group gap="xs" wrap="nowrap">
+				<Text c="var(--app-action)" style={{ lineHeight: 0 }}>
+					{icon}
+				</Text>
+				<Text size="sm" fw={500}>
+					{title}
+				</Text>
+			</Group>
+			<Text size="xs" c="dimmed" mt={4}>
+				{body}
+			</Text>
+		</UnstyledButton>
+	);
+}
 
 /** One open conversation: number and subject, when it last moved, and its status. */
 function Conversation({ ticket }: { ticket: CustomerTicket }) {

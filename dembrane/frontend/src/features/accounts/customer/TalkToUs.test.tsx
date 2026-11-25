@@ -121,6 +121,8 @@ it("shows no list when the person has no ticket for this organisation", async ()
 	render();
 	await vi.waitFor(() => expect(calls.length).toBeGreaterThan(0));
 	expect(screen.getByTestId("ask-question")).toBeTruthy();
-	expect(screen.getByText(/We answer here, on this page/)).toBeTruthy();
+	expect(
+		screen.getByText(/Our answer appears here, on this page/),
+	).toBeTruthy();
 	expect(screen.queryAllByRole("link")).toEqual([]);
 });

@@ -449,11 +449,11 @@ msgstr "Tous les tickets d'assistance : {0} ouverts · {1} au total"
 #~ msgid "All support tickets: {openCount} open"
 #~ msgstr "Tous les tickets d'assistance : {openCount} ouverts"
 
-#: src/features/accounts/customer/TalkToUs.tsx:55
+#: src/features/accounts/customer/TalkToUs.tsx:62
 msgid "All tickets"
 msgstr "Tous les tickets"
 
-#: src/features/accounts/customer/TalkToUs.tsx:53
+#: src/features/accounts/customer/TalkToUs.tsx:60
 msgid "All tickets ({openCount} open)"
 msgstr "Tous les tickets ({openCount} ouverts)"
 
@@ -510,7 +510,7 @@ msgstr "Approuver"
 msgid "Approve and place the offer"
 msgstr "Approuver et déposer l'offre"
 
-#: src/features/accounts/customer/TalkToUs.tsx:101
+#: src/features/accounts/customer/TalkToUs.tsx:87
 msgid "Ask a question"
 msgstr "Poser une question"
 
@@ -594,7 +594,7 @@ msgstr "Coordonnées de facturation mises à jour"
 msgid "Body"
 msgstr "Message"
 
-#: src/features/accounts/customer/TalkToUs.tsx:118
+#: src/features/accounts/customer/TalkToUs.tsx:102
 #: src/features/accounts/customer/NextSteps.tsx:567
 #: src/features/accounts/customer/BookCallModal.tsx:26
 msgid "Book a call"
@@ -1412,7 +1412,7 @@ msgstr "Pour commencer"
 #~ msgid "Give a VAT, KvK or KBO number."
 #~ msgstr "Indiquez un numéro de VAT, KvK ou KBO."
 
-#: src/features/accounts/customer/TalkToUs.tsx:109
+#: src/features/accounts/customer/TalkToUs.tsx:94
 msgid "Give feedback"
 msgstr "Donner votre avis"
 
@@ -2338,9 +2338,9 @@ msgstr "Autre"
 msgid "Other members"
 msgstr "Autres membres"
 
-#: src/features/accounts/customer/TalkToUs.tsx:63
-#~ msgid "Our answer appears here, on this page."
-#~ msgstr "Notre réponse apparaît ici, sur cette page."
+#: src/features/accounts/customer/TalkToUs.tsx:88
+msgid "Our answer appears here, on this page."
+msgstr "Notre réponse apparaît ici, sur cette page."
 
 #: src/features/accounts/staff/PushOfferModal.tsx:388
 msgid "Outside the EU"
@@ -2423,9 +2423,9 @@ msgstr "PDF, ou l'e-mail en EML"
 msgid "Peppol ID"
 msgstr "Identifiant Peppol"
 
-#: src/features/accounts/customer/TalkToUs.tsx:71
-#~ msgid "Pick a time that suits you."
-#~ msgstr "Choisissez un moment qui vous convient."
+#: src/features/accounts/customer/TalkToUs.tsx:103
+msgid "Pick a time that suits you."
+msgstr "Choisissez un moment qui vous convient."
 
 #: src/features/accounts/customer/BookCall.tsx:60
 msgid "Pick a time. {host} reads your account before the call."
@@ -2560,8 +2560,8 @@ msgid "Questions"
 msgstr "Questions"
 
 #: src/features/accounts/customer/TalkToUs.tsx:89
-msgid "Questions, feedback or a call. We answer here, on this page."
-msgstr "Des questions, un retour ou un appel ? Nous vous répondons ici, sur cette page."
+#~ msgid "Questions, feedback or a call. We answer here, on this page."
+#~ msgstr "Des questions, un retour ou un appel ? Nous vous répondons ici, sur cette page."
 
 #: src/features/accounts/customer/DocumentsTable.tsx:157
 #: src/features/accounts/customer/DocumentsTable.tsx:163
@@ -3241,7 +3241,7 @@ msgstr "Système"
 msgid "Takes the public link down until you publish again."
 msgstr "Met le lien public hors ligne jusqu'à la prochaine publication."
 
-#: src/features/accounts/customer/TalkToUs.tsx:62
+#: src/features/accounts/customer/TalkToUs.tsx:69
 msgid "Talk to us"
 msgstr "Nous contacter"
 
@@ -3293,9 +3293,9 @@ msgstr "Tâches | dembrane"
 msgid "Tell us how your organisation receives invoices"
 msgstr "Dites-nous comment votre organisation reçoit les factures"
 
-#: src/features/accounts/customer/TalkToUs.tsx:56
-#~ msgid "Tell us what works and what does not."
-#~ msgstr "Dites-nous ce qui fonctionne et ce qui ne fonctionne pas."
+#: src/features/accounts/customer/TalkToUs.tsx:95
+msgid "Tell us what works and what does not."
+msgstr "Dites-nous ce qui fonctionne et ce qui ne fonctionne pas."
 
 #: src/features/accounts/format.ts:154
 msgid "Tell us who signs event offer {number}"
