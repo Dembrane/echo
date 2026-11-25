@@ -4,6 +4,7 @@ import { Route, Routes } from "react-router";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import {
 	fakeApi,
+	message,
 	renderAt,
 	setupDom,
 	ticket,
@@ -11,6 +12,10 @@ import {
 
 vi.mock("@/components/feedback/ReportIssueModal", () => ({
 	ReportIssueModal: () => null,
+}));
+vi.mock("@/components/common/UserAvatar", () => ({
+	PersonAvatar: () => null,
+	UserAvatar: () => null,
 }));
 
 const { TalkToUs } = await import("./TalkToUs");
@@ -46,13 +51,14 @@ const question = (n: number, extra = {}) =>
 		...extra,
 	});
 
-it("lists only this account's open conversations and links to Support for the rest", async () => {
+it("lists this account's recent conversations, open first, and links to Support for the rest", async () => {
 	fakeApi(() => ({
 		tickets: [
 			ticket({ id: "t-ws", number: 1, subject: "Upload stuck" }),
 			question(2, {
 				resolved_at: "2026-11-24T12:00:00.000Z",
 				status: "resolved",
+				updated_at: "2026-11-24T12:00:00.000Z",
 			}),
 			question(3),
 			ticket({
@@ -73,40 +79,57 @@ it("lists only this account's open conversations and links to Support for the re
 	}));
 	render();
 	await screen.findByRole("link", { name: /Question 3/ });
-	expect(supportLinks()).toEqual(["/en-US/support/t-q3"]);
-	expect(screen.queryByRole("button", { name: /Resolved/ })).toBeNull();
+	expect(supportLinks()).toEqual([
+		"/en-US/support/t-q3",
+		"/en-US/support/t-q2",
+	]);
 	const all = screen.getByTestId("all-tickets");
 	expect(all.textContent).toBe("All tickets (2 open)");
 	expect(all.getAttribute("href")).toBe("/en-US/support");
 });
 
-it("shows at most three open conversations", async () => {
+it("previews the last message, naming dembrane when we spoke last", async () => {
+	fakeApi(() => ({
+		tickets: [
+			question(1, {
+				messages: [
+					message(),
+					message({
+						body: "Yes,\nper quarter works.",
+						from: "dembrane",
+						mine: false,
+					}),
+				],
+				status: "waiting_on_customer",
+			}),
+		],
+	}));
+	render();
+	expect(
+		await screen.findByText("dembrane: Yes, per quarter works."),
+	).toBeTruthy();
+});
+
+it("shows at most three conversations", async () => {
 	fakeApi(() => ({ tickets: [1, 2, 3, 4].map((n) => question(n)) }));
 	render();
 	await screen.findByRole("link", { name: /Question 1/ });
-	expect(supportLinks()).toEqual([
-		"/en-US/support/t-q1",
-		"/en-US/support/t-q2",
-		"/en-US/support/t-q3",
-	]);
+	expect(supportLinks()).toHaveLength(3);
 	expect(screen.getByTestId("all-tickets").textContent).toBe(
 		"All tickets (4 open)",
 	);
 });
 
-it("links to Support without a count when nothing else is open", async () => {
+it("links to Support without a count when nothing is open", async () => {
 	fakeApi(() => ({
 		tickets: [
-			question(1, {
-				resolved_at: "2026-11-24T12:00:00.000Z",
-				status: "resolved",
-			}),
+			ticket({ resolved_at: "2026-11-24T12:00:00.000Z", status: "resolved" }),
 		],
 	}));
 	render();
 	const all = await screen.findByTestId("all-tickets");
 	expect(all.textContent).toBe("All tickets");
-	expect(supportLinks()).toEqual([]);
+	expect(screen.queryByTestId("recent")).toBeNull();
 });
 
 it("has no Support link when every ticket is already listed", async () => {
@@ -116,13 +139,12 @@ it("has no Support link when every ticket is already listed", async () => {
 	expect(screen.queryByTestId("all-tickets")).toBeNull();
 });
 
-it("shows no list when the person has no ticket for this organisation", async () => {
+it("leaves out Recent conversations when there are none", async () => {
 	const calls = fakeApi(() => ({ tickets: [ticket({ org: null })] }));
 	render();
 	await vi.waitFor(() => expect(calls.length).toBeGreaterThan(0));
 	expect(screen.getByTestId("ask-question")).toBeTruthy();
-	expect(
-		screen.getByText(/Our answer appears here, on this page/),
-	).toBeTruthy();
+	expect(screen.getByTestId("give-feedback")).toBeTruthy();
+	expect(screen.queryByTestId("recent")).toBeNull();
 	expect(screen.queryAllByRole("link")).toEqual([]);
 });

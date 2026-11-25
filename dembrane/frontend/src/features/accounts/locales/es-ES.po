@@ -449,11 +449,11 @@ msgstr "Todos los tickets de soporte: {0} abiertos · {1} en total"
 #~ msgid "All support tickets: {openCount} open"
 #~ msgstr "Todos los tickets de asistencia: {openCount} abiertos"
 
-#: src/features/accounts/customer/TalkToUs.tsx:62
+#: src/features/accounts/customer/TalkToUs.tsx:70
 msgid "All tickets"
 msgstr "Todos los tickets"
 
-#: src/features/accounts/customer/TalkToUs.tsx:60
+#: src/features/accounts/customer/TalkToUs.tsx:68
 msgid "All tickets ({openCount} open)"
 msgstr "Todos los tickets ({openCount} abiertos)"
 
@@ -510,7 +510,7 @@ msgstr "Aprobar"
 msgid "Approve and place the offer"
 msgstr "Aprobar y colocar la oferta"
 
-#: src/features/accounts/customer/TalkToUs.tsx:87
+#: src/features/accounts/customer/TalkToUs.tsx:110
 msgid "Ask a question"
 msgstr "Hacer una pregunta"
 
@@ -594,7 +594,7 @@ msgstr "Datos de facturación actualizados"
 msgid "Body"
 msgstr "Mensaje"
 
-#: src/features/accounts/customer/TalkToUs.tsx:102
+#: src/features/accounts/customer/TalkToUs.tsx:125
 #: src/features/accounts/customer/NextSteps.tsx:567
 #: src/features/accounts/customer/BookCallModal.tsx:26
 msgid "Book a call"
@@ -1006,6 +1006,10 @@ msgstr "dembrane firma a continuación."
 msgid "dembrane signs too"
 msgstr "dembrane también firma"
 
+#: src/features/accounts/customer/TalkToUs.tsx:245
+msgid "dembrane: {text}"
+msgstr "dembrane: {text}"
+
 #: src/features/accounts/staff/DocumentRoute.tsx:124
 msgid "dembrane's signature"
 msgstr "la firma de dembrane"
@@ -1412,7 +1416,7 @@ msgstr "Primeros pasos"
 #~ msgid "Give a VAT, KvK or KBO number."
 #~ msgstr "Introduce un número de VAT, KvK o KBO."
 
-#: src/features/accounts/customer/TalkToUs.tsx:94
+#: src/features/accounts/customer/TalkToUs.tsx:117
 msgid "Give feedback"
 msgstr "Dar tu opinión"
 
@@ -2339,8 +2343,12 @@ msgid "Other members"
 msgstr "Otros miembros"
 
 #: src/features/accounts/customer/TalkToUs.tsx:88
-msgid "Our answer appears here, on this page."
-msgstr "Nuestra respuesta aparece aquí, en esta página."
+#~ msgid "Our answer appears here, on this page."
+#~ msgstr "Nuestra respuesta aparece aquí, en esta página."
+
+#: src/features/accounts/customer/TalkToUs.tsx:111
+msgid "Our answer appears here."
+msgstr "Nuestra respuesta aparecerá aquí."
 
 #: src/features/accounts/staff/PushOfferModal.tsx:388
 msgid "Outside the EU"
@@ -2423,7 +2431,7 @@ msgstr "PDF, o el correo como EML"
 msgid "Peppol ID"
 msgstr "ID de Peppol"
 
-#: src/features/accounts/customer/TalkToUs.tsx:103
+#: src/features/accounts/customer/TalkToUs.tsx:126
 msgid "Pick a time that suits you."
 msgstr "Elige el momento que te venga bien."
 
@@ -2595,6 +2603,10 @@ msgstr "listo para publicar"
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:318
 msgid "Reason"
 msgstr "Motivo"
+
+#: src/features/accounts/customer/TalkToUs.tsx:137
+msgid "Recent conversations"
+msgstr "Conversaciones recientes"
 
 #~ msgid "Record a test conversation"
 #~ msgstr "Graba una conversación de prueba"
@@ -3241,7 +3253,7 @@ msgstr "Sistema"
 msgid "Takes the public link down until you publish again."
 msgstr "Desactiva el enlace público hasta que vuelvas a publicar."
 
-#: src/features/accounts/customer/TalkToUs.tsx:69
+#: src/features/accounts/customer/TalkToUs.tsx:77
 msgid "Talk to us"
 msgstr "Habla con nosotros"
 
@@ -3294,8 +3306,8 @@ msgid "Tell us how your organisation receives invoices"
 msgstr "Cuéntanos cómo recibe facturas tu organización"
 
 #: src/features/accounts/customer/TalkToUs.tsx:95
-msgid "Tell us what works and what does not."
-msgstr "Cuéntanos qué funciona y qué no."
+#~ msgid "Tell us what works and what does not."
+#~ msgstr "Cuéntanos qué funciona y qué no."
 
 #: src/features/accounts/format.ts:154
 msgid "Tell us who signs event offer {number}"
@@ -3380,6 +3392,10 @@ msgstr "El cliente no tiene número de VAT"
 #: src/features/accounts/signing/SignRoute.tsx:1136
 msgid "The date is empty."
 msgstr "La fecha está vacía."
+
+#: src/features/accounts/customer/TalkToUs.tsx:90
+msgid "The dembrane team"
+msgstr "El equipo de dembrane"
 
 #: src/features/accounts/signing/SignRoute.tsx:1737
 msgid "The document could not be loaded. Check your connection and try again."
@@ -3867,6 +3883,10 @@ msgstr "vencía el {due}"
 msgid "Watch the tutorial"
 msgstr "Mira el tutorial"
 
+#: src/features/accounts/customer/TalkToUs.tsx:93
+msgid "We answer here, on this page."
+msgstr "Te respondemos aquí, en esta página."
+
 #: src/features/accounts/customer/Questions.tsx:276
 #~ msgid "We are on it"
 #~ msgstr "Estamos en ello"
@@ -4056,6 +4076,10 @@ msgstr "Qué pedimos"
 msgid "What we put on your invoices."
 msgstr "Lo que ponemos en tus facturas."
 
+#: src/features/accounts/customer/TalkToUs.tsx:118
+msgid "What works, what does not."
+msgstr "Qué funciona y qué no."
+
 #: src/features/accounts/staff/InvoicePlanFields.tsx:173
 msgid "When"
 msgstr "Cuándo"
@@ -4205,6 +4229,10 @@ msgstr "Te invitaron. ¿Qué haces tú en esta decisión?"
 #: src/features/accounts/customer/room/confirm.tsx:48
 msgid "You will not sign it. {newName} gets a link to sign instead."
 msgstr "No firmarás tú. {newName} recibe un enlace para firmar en tu lugar."
+
+#: src/features/accounts/customer/TalkToUs.tsx:246
+msgid "You: {text}"
+msgstr "Tú: {text}"
 
 #: src/features/accounts/signing/SignGate.tsx:527
 msgid "You'll sign electronically. Your electronic signature is as binding as one made by hand."
