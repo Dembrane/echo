@@ -9680,7 +9680,7 @@ msgstr "New projects no longer add dembrane as a default transcription term."
 #~ msgid "New runs"
 #~ msgstr "New runs"
 
-#: src/features/support/SupportRoute.tsx:52
+#: src/features/support/SupportRoute.tsx:55
 #: src/features/support/NewTicketModal.tsx:50
 #: src/features/support/staff/StaffNewTicketModal.tsx:34
 #: src/features/support/staff/InboxPanel.tsx:235
@@ -10050,7 +10050,7 @@ msgstr "No one with this email"
 msgid "No one's on the workspace yet."
 msgstr "No one's on the workspace yet."
 
-#: src/features/support/parts.tsx:205
+#: src/features/support/parts.tsx:202
 msgid "No open tickets. Ask us anything, we answer here."
 msgstr "No open tickets. Ask us anything, we answer here."
 
@@ -10212,7 +10212,7 @@ msgstr "No tensions yet. They appear after the first analysis."
 msgid "No tickets here."
 msgstr "No tickets here."
 
-#: src/features/support/SupportRoute.tsx:66
+#: src/features/support/SupportRoute.tsx:68
 msgid "No tickets yet. Ask us anything, we answer here."
 msgstr "No tickets yet. Ask us anything, we answer here."
 
@@ -13352,7 +13352,7 @@ msgstr "Resolve"
 msgid "Resolved"
 msgstr "Resolved"
 
-#: src/features/support/parts.tsx:223
+#: src/features/support/parts.tsx:220
 msgid "Resolved ({count})"
 msgstr "Resolved ({count})"
 
@@ -15543,7 +15543,7 @@ msgid "Superseded"
 msgstr "Superseded"
 
 #: src/features/support/SupportTicketRoute.tsx:73
-#: src/features/support/SupportRoute.tsx:41
+#: src/features/support/SupportRoute.tsx:44
 #: src/features/support/staff/InboxPanel.tsx:217
 #: src/features/sidebar/views/HelpView.tsx:28
 #: src/features/sidebar/blocks/HelpBlock.tsx:48
@@ -15551,7 +15551,7 @@ msgid "Support"
 msgstr "Support"
 
 #: src/features/support/SupportTicketRoute.tsx:54
-#: src/features/support/SupportRoute.tsx:21
+#: src/features/support/SupportRoute.tsx:20
 #: src/features/support/staff/InboxPanel.tsx:114
 msgid "Support | dembrane"
 msgstr "Support | dembrane"
@@ -18453,7 +18453,7 @@ msgstr "Watch live recordings, transcription progress, and errors across this pr
 msgid "Watch the walkthrough for an introduction to organisations, workspaces and projects."
 msgstr "Watch the walkthrough for an introduction to organisations, workspaces and projects."
 
-#: src/features/support/parts.tsx:199
+#: src/features/support/parts.tsx:196
 #: src/features/support/labels.ts:14
 msgid "We are on it"
 msgstr "We are on it"
@@ -19877,7 +19877,7 @@ msgstr "Your responses"
 msgid "error.fallback.sign_in"
 msgstr "Your session has ended. Log in again to continue."
 
-#: src/features/support/parts.tsx:194
+#: src/features/support/parts.tsx:191
 msgid "Your turn"
 msgstr "Your turn"
 

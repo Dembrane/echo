@@ -9677,7 +9677,7 @@ msgstr "Nieuwe projecten voegen dembrane niet meer als standaard transcriptieter
 #~ msgid "New runs"
 #~ msgstr "Nieuwe uitvoeringen"
 
-#: src/features/support/SupportRoute.tsx:52
+#: src/features/support/SupportRoute.tsx:55
 #: src/features/support/NewTicketModal.tsx:50
 #: src/features/support/staff/StaffNewTicketModal.tsx:34
 #: src/features/support/staff/InboxPanel.tsx:235
@@ -10047,7 +10047,7 @@ msgstr "Niemand met dit e-mailadres"
 msgid "No one's on the workspace yet."
 msgstr "Nog niemand in de werkruimte."
 
-#: src/features/support/parts.tsx:205
+#: src/features/support/parts.tsx:202
 msgid "No open tickets. Ask us anything, we answer here."
 msgstr "Geen open tickets. Vraag ons gerust van alles, we antwoorden hier."
 
@@ -10209,7 +10209,7 @@ msgstr "Nog geen spanningen. Die verschijnen na de eerste analyse."
 msgid "No tickets here."
 msgstr "Geen tickets hier."
 
-#: src/features/support/SupportRoute.tsx:66
+#: src/features/support/SupportRoute.tsx:68
 msgid "No tickets yet. Ask us anything, we answer here."
 msgstr "Nog geen tickets. Vraag ons gerust wat, we antwoorden hier."
 
@@ -13349,7 +13349,7 @@ msgstr "Oplossen"
 msgid "Resolved"
 msgstr "Opgelost"
 
-#: src/features/support/parts.tsx:223
+#: src/features/support/parts.tsx:220
 msgid "Resolved ({count})"
 msgstr "Opgelost ({count})"
 
@@ -15540,7 +15540,7 @@ msgid "Superseded"
 msgstr "Vervangen"
 
 #: src/features/support/SupportTicketRoute.tsx:73
-#: src/features/support/SupportRoute.tsx:41
+#: src/features/support/SupportRoute.tsx:44
 #: src/features/support/staff/InboxPanel.tsx:217
 #: src/features/sidebar/views/HelpView.tsx:28
 #: src/features/sidebar/blocks/HelpBlock.tsx:48
@@ -15548,7 +15548,7 @@ msgid "Support"
 msgstr "Ondersteuning"
 
 #: src/features/support/SupportTicketRoute.tsx:54
-#: src/features/support/SupportRoute.tsx:21
+#: src/features/support/SupportRoute.tsx:20
 #: src/features/support/staff/InboxPanel.tsx:114
 msgid "Support | dembrane"
 msgstr "Ondersteuning | dembrane"
@@ -18448,7 +18448,7 @@ msgstr "Volg live opnames, transcriptievoortgang en fouten in dit project terwij
 msgid "Watch the walkthrough for an introduction to organisations, workspaces and projects."
 msgstr "Bekijk de video voor een introductie tot organisaties, workspaces en projecten."
 
-#: src/features/support/parts.tsx:199
+#: src/features/support/parts.tsx:196
 #: src/features/support/labels.ts:14
 msgid "We are on it"
 msgstr "We zijn ermee bezig"
@@ -19872,7 +19872,7 @@ msgstr "Je reacties"
 msgid "error.fallback.sign_in"
 msgstr "Je sessie is verlopen. Log opnieuw in om verder te gaan."
 
-#: src/features/support/parts.tsx:194
+#: src/features/support/parts.tsx:191
 msgid "Your turn"
 msgstr "Jouw beurt"
 

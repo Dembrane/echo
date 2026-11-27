@@ -151,15 +151,12 @@ export function TicketList({
 	tickets,
 	empty,
 	selected,
-	page = false,
 }: {
 	tickets: CustomerTicket[];
 	/** Shown when there are no tickets at all. */
 	empty?: ReactNode;
 	/** The open ticket, marked in the list. */
 	selected?: string;
-	/** The list is the whole page rather than a column. */
-	page?: boolean;
 }) {
 	const [showResolved, resolvedFold] = useDisclosure(false);
 	const openIsResolved = tickets.some(
@@ -171,7 +168,7 @@ export function TicketList({
 	}, [openIsResolved, resolvedFold.open]);
 	if (!tickets.length)
 		return empty ? (
-			<Text size="sm" c="dimmed" p={page ? 0 : "md"}>
+			<Text size="sm" c="dimmed" p="md">
 				{empty}
 			</Text>
 		) : null;
@@ -189,7 +186,7 @@ export function TicketList({
 		</ul>
 	);
 	return (
-		<div className={page ? classes.page : undefined}>
+		<div>
 			{yours.length > 0 && (
 				<TicketGroup label={t`Your turn`} count={yours.length} hot>
 					{rows(yours)}
@@ -201,7 +198,7 @@ export function TicketList({
 				</TicketGroup>
 			)}
 			{!yours.length && !ours.length && (
-				<Text size="sm" c="dimmed" p={page ? 0 : "md"}>
+				<Text size="sm" c="dimmed" p="md">
 					<Trans>No open tickets. Ask us anything, we answer here.</Trans>
 				</Text>
 			)}

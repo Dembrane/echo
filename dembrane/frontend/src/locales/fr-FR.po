@@ -9680,7 +9680,7 @@ msgstr "Les nouveaux projets n'ajoutent plus dembrane comme terme de transcripti
 #~ msgid "New runs"
 #~ msgstr "Nouvelles analyses"
 
-#: src/features/support/SupportRoute.tsx:52
+#: src/features/support/SupportRoute.tsx:55
 #: src/features/support/NewTicketModal.tsx:50
 #: src/features/support/staff/StaffNewTicketModal.tsx:34
 #: src/features/support/staff/InboxPanel.tsx:235
@@ -10050,7 +10050,7 @@ msgstr "Aucun compte avec cette adresse e-mail"
 msgid "No one's on the workspace yet."
 msgstr "Il n'y a encore personne sur cet espace de travail."
 
-#: src/features/support/parts.tsx:205
+#: src/features/support/parts.tsx:202
 msgid "No open tickets. Ask us anything, we answer here."
 msgstr "Aucun ticket ouvert. Posez-nous vos questions, nous vous répondrons ici."
 
@@ -10212,7 +10212,7 @@ msgstr "Aucune tension pour l'instant. Elles apparaîtront après la première a
 msgid "No tickets here."
 msgstr "Aucun ticket ici."
 
-#: src/features/support/SupportRoute.tsx:66
+#: src/features/support/SupportRoute.tsx:68
 msgid "No tickets yet. Ask us anything, we answer here."
 msgstr "Aucun ticket pour l'instant. Posez-nous vos questions, nous vous répondons ici."
 
@@ -13352,7 +13352,7 @@ msgstr "Résoudre"
 msgid "Resolved"
 msgstr "Résolu"
 
-#: src/features/support/parts.tsx:223
+#: src/features/support/parts.tsx:220
 msgid "Resolved ({count})"
 msgstr "Résolus ({count})"
 
@@ -15543,7 +15543,7 @@ msgid "Superseded"
 msgstr "Remplacé"
 
 #: src/features/support/SupportTicketRoute.tsx:73
-#: src/features/support/SupportRoute.tsx:41
+#: src/features/support/SupportRoute.tsx:44
 #: src/features/support/staff/InboxPanel.tsx:217
 #: src/features/sidebar/views/HelpView.tsx:28
 #: src/features/sidebar/blocks/HelpBlock.tsx:48
@@ -15551,7 +15551,7 @@ msgid "Support"
 msgstr "Support"
 
 #: src/features/support/SupportTicketRoute.tsx:54
-#: src/features/support/SupportRoute.tsx:21
+#: src/features/support/SupportRoute.tsx:20
 #: src/features/support/staff/InboxPanel.tsx:114
 msgid "Support | dembrane"
 msgstr "Support | dembrane"
@@ -18451,7 +18451,7 @@ msgstr "Suivez en direct les enregistrements, la progression de la transcription
 msgid "Watch the walkthrough for an introduction to organisations, workspaces and projects."
 msgstr "Regardez la vidéo pour découvrir les organisations, espaces de travail et projets."
 
-#: src/features/support/parts.tsx:199
+#: src/features/support/parts.tsx:196
 #: src/features/support/labels.ts:14
 msgid "We are on it"
 msgstr "Nous nous en occupons"
@@ -19876,7 +19876,7 @@ msgstr "Vos réponses"
 msgid "error.fallback.sign_in"
 msgstr "Votre session a expiré. Reconnectez-vous pour continuer."
 
-#: src/features/support/parts.tsx:194
+#: src/features/support/parts.tsx:191
 msgid "Your turn"
 msgstr "À votre tour"
 

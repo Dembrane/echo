@@ -9680,7 +9680,7 @@ msgstr "In neuen Projekten wird dembrane nicht mehr als Standard-Transkriptionsb
 #~ msgid "New runs"
 #~ msgstr "Neue Durchläufe"
 
-#: src/features/support/SupportRoute.tsx:52
+#: src/features/support/SupportRoute.tsx:55
 #: src/features/support/NewTicketModal.tsx:50
 #: src/features/support/staff/StaffNewTicketModal.tsx:34
 #: src/features/support/staff/InboxPanel.tsx:235
@@ -10050,7 +10050,7 @@ msgstr "Niemand mit dieser E-Mail"
 msgid "No one's on the workspace yet."
 msgstr "Noch niemand im Arbeitsbereich."
 
-#: src/features/support/parts.tsx:205
+#: src/features/support/parts.tsx:202
 msgid "No open tickets. Ask us anything, we answer here."
 msgstr "Keine offenen Tickets. Fragen Sie uns alles, wir antworten hier."
 
@@ -10212,7 +10212,7 @@ msgstr "Noch keine Spannungsfelder vorhanden. Sie erscheinen nach der ersten Ana
 msgid "No tickets here."
 msgstr "Hier sind keine Tickets."
 
-#: src/features/support/SupportRoute.tsx:66
+#: src/features/support/SupportRoute.tsx:68
 msgid "No tickets yet. Ask us anything, we answer here."
 msgstr "Noch keine Tickets. Fragen Sie uns alles, wir antworten hier."
 
@@ -13352,7 +13352,7 @@ msgstr "Abschließen"
 msgid "Resolved"
 msgstr "Gelöst"
 
-#: src/features/support/parts.tsx:223
+#: src/features/support/parts.tsx:220
 msgid "Resolved ({count})"
 msgstr "Gelöst ({count})"
 
@@ -15543,7 +15543,7 @@ msgid "Superseded"
 msgstr "Ersetzt"
 
 #: src/features/support/SupportTicketRoute.tsx:73
-#: src/features/support/SupportRoute.tsx:41
+#: src/features/support/SupportRoute.tsx:44
 #: src/features/support/staff/InboxPanel.tsx:217
 #: src/features/sidebar/views/HelpView.tsx:28
 #: src/features/sidebar/blocks/HelpBlock.tsx:48
@@ -15551,7 +15551,7 @@ msgid "Support"
 msgstr "Support"
 
 #: src/features/support/SupportTicketRoute.tsx:54
-#: src/features/support/SupportRoute.tsx:21
+#: src/features/support/SupportRoute.tsx:20
 #: src/features/support/staff/InboxPanel.tsx:114
 msgid "Support | dembrane"
 msgstr "Support | dembrane"
@@ -18452,7 +18452,7 @@ msgstr "Verfolge Live-Aufnahmen, Transkriptionsfortschritte und Fehler in diesem
 msgid "Watch the walkthrough for an introduction to organisations, workspaces and projects."
 msgstr "Sieh dir das Video als Einführung in Organisationen, Workspaces und Projekte an."
 
-#: src/features/support/parts.tsx:199
+#: src/features/support/parts.tsx:196
 #: src/features/support/labels.ts:14
 msgid "We are on it"
 msgstr "Wir kümmern uns darum"
@@ -19877,7 +19877,7 @@ msgstr "Deine Antworten"
 msgid "error.fallback.sign_in"
 msgstr "Deine Sitzung ist abgelaufen. Melde dich erneut an, um fortzufahren."
 
-#: src/features/support/parts.tsx:194
+#: src/features/support/parts.tsx:191
 msgid "Your turn"
 msgstr "Sie sind dran"
 

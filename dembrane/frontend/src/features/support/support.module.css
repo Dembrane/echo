@@ -1,35 +1,63 @@
-/* A ticket open: the list narrows to a column, the conversation beside it. */
+/* One layout for both states: the list narrows to a column and the ticket slides in beside it. */
 .panels {
-	display: grid;
-	grid-template-columns: 360px minmax(0, 1fr);
+	display: flex;
 	height: 100%;
 	min-height: 0;
 }
 
 .listPanel {
-	border-right: var(--app-stroke) solid var(--app-quiet);
-	display: flex;
-	flex-direction: column;
+	border-right: var(--app-stroke) solid transparent;
+	flex: 0 0 100%;
 	min-height: 0;
 	min-width: 0;
 	overflow-y: auto;
+	transition:
+		flex-basis 0.3s ease,
+		border-color 0.3s ease;
+}
+
+.panels[data-open] .listPanel {
+	border-right-color: var(--app-quiet);
+	flex-basis: 360px;
+}
+
+/* Row text lines up with the page edge every other page uses. */
+.listInner {
+	max-width: 768px;
+	padding: 40px 24px;
+	transition: padding 0.3s ease;
+}
+
+.panels[data-open] .listInner {
+	padding: 0;
 }
 
 .listHead {
 	align-items: center;
-	border-bottom: var(--app-stroke) solid var(--app-quiet);
+	border-bottom: var(--app-stroke) solid transparent;
 	display: flex;
 	gap: var(--mantine-spacing-sm);
 	justify-content: space-between;
+	padding: 0 16px 16px;
+	transition:
+		padding 0.3s ease,
+		border-color 0.3s ease;
+}
+
+.panels[data-open] .listHead {
+	border-bottom-color: var(--app-quiet);
 	padding: 14px 16px 12px;
 }
 
-/* A phone or tablet: only the conversation. */
-@media (max-width: 61.99em) {
-	.panels {
-		grid-template-columns: minmax(0, 1fr);
+@media (max-width: 47.99em) {
+	.listInner {
+		padding: 24px 8px;
 	}
-	.listPanel {
+}
+
+/* A phone or tablet: the list or the conversation, one at a time. */
+@media (max-width: 61.99em) {
+	.panels[data-open] .listPanel {
 		display: none;
 	}
 }
@@ -113,12 +141,6 @@
 	padding: 14px 16px 8px;
 }
 
-/* The whole page: group headers and the fold line up with the title. */
-.page .group,
-.page .fold {
-	padding-inline: 0;
-}
-
 /* dembrane's mark in a white circle, as a person's picture is round. */
 .us {
 	background: var(--app-surface);
@@ -132,11 +154,31 @@
 
 /* The conversation: header, the thread that scrolls, the composer at the bottom. */
 .conv {
+	animation: convIn 0.3s ease 0.08s both;
 	display: flex;
+	flex: 1 1 0;
 	flex-direction: column;
 	height: 100%;
 	min-height: 0;
 	min-width: 0;
+}
+
+@keyframes convIn {
+	from {
+		opacity: 0;
+		transform: translateX(24px);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.conv {
+		animation: none;
+	}
+	.listPanel,
+	.listInner,
+	.listHead {
+		transition: none;
+	}
 }
 
 .convHead {

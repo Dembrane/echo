@@ -1,19 +1,18 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { Button, Group, Loader, Stack, Title } from "@mantine/core";
+import { Button, Loader, Title } from "@mantine/core";
 import { useDisclosure, useDocumentTitle } from "@mantine/hooks";
 import { PlusIcon } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { Outlet, useLocation, useNavigate, useParams } from "react-router";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
-import { PageContainer } from "@/components/layout/PageContainer";
 import { useMyTickets } from "./api";
 import { NewTicketModal } from "./NewTicketModal";
 import type { Compose, SupportState } from "./origin";
 import { TicketList } from "./parts";
 import classes from "./support.module.css";
 
-/** The list; with a ticket open, the list narrows to a column and the ticket opens beside it. */
+/** One layout: the list on the left; opening a ticket narrows it to a column and slides the ticket in beside it. */
 export const SupportRoute = () => {
 	const { ticketId } = useParams();
 	const open = !!ticketId;
@@ -35,6 +34,10 @@ export const SupportRoute = () => {
 			state: state.from ? { from: state.from } : null,
 		});
 	}, [state, location.pathname, location.search, navigate, raise.open]);
+	// Fetch the ticket view early so opening one does not wait on its code.
+	useEffect(() => {
+		void import("./SupportTicketRoute");
+	}, []);
 	const head = (
 		<>
 			<Title order={3}>
@@ -55,13 +58,12 @@ export const SupportRoute = () => {
 	);
 	const list = (
 		<>
-			{isLoading && <Loader size="sm" m={open ? "md" : 0} />}
+			{isLoading && <Loader size="sm" m="md" />}
 			{error && <ErrorNotice error={error} onRetry={() => refetch()} />}
 			{tickets && (
 				<TicketList
 					tickets={tickets}
 					selected={ticketId}
-					page={!open}
 					empty={
 						<Trans>No tickets yet. Ask us anything, we answer here.</Trans>
 					}
@@ -71,22 +73,15 @@ export const SupportRoute = () => {
 	);
 	return (
 		<>
-			{open ? (
-				<div className={classes.panels}>
-					<div className={classes.listPanel} data-testid="support-list-panel">
+			<div className={classes.panels} data-open={open || undefined}>
+				<div className={classes.listPanel} data-testid="support-list-panel">
+					<div className={classes.listInner}>
 						<div className={classes.listHead}>{head}</div>
 						{list}
 					</div>
-					<Outlet />
 				</div>
-			) : (
-				<PageContainer width="md" className="mx-auto">
-					<Stack gap="lg">
-						<Group justify="space-between">{head}</Group>
-						{list}
-					</Stack>
-				</PageContainer>
-			)}
+				<Outlet />
+			</div>
 			<NewTicketModal
 				opened={raising}
 				draft={draft}

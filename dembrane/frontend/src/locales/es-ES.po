@@ -9680,7 +9680,7 @@ msgstr "Los nuevos proyectos ya no añaden dembrane como término de transcripci
 #~ msgid "New runs"
 #~ msgstr "Nuevas ejecuciones"
 
-#: src/features/support/SupportRoute.tsx:52
+#: src/features/support/SupportRoute.tsx:55
 #: src/features/support/NewTicketModal.tsx:50
 #: src/features/support/staff/StaffNewTicketModal.tsx:34
 #: src/features/support/staff/InboxPanel.tsx:235
@@ -10050,7 +10050,7 @@ msgstr "Nadie con este correo"
 msgid "No one's on the workspace yet."
 msgstr "Aún no hay nadie en el espacio de trabajo."
 
-#: src/features/support/parts.tsx:205
+#: src/features/support/parts.tsx:202
 msgid "No open tickets. Ask us anything, we answer here."
 msgstr "No hay solicitudes abiertas. Pregúntanos lo que quieras, te responderemos aquí."
 
@@ -10212,7 +10212,7 @@ msgstr "Aún no hay tensiones. Aparecerán tras el primer análisis."
 msgid "No tickets here."
 msgstr "No hay tickets aquí."
 
-#: src/features/support/SupportRoute.tsx:66
+#: src/features/support/SupportRoute.tsx:68
 msgid "No tickets yet. Ask us anything, we answer here."
 msgstr "Aún no hay solicitudes. Pregúntanos lo que quieras, te responderemos aquí."
 
@@ -13352,7 +13352,7 @@ msgstr "Resolver"
 msgid "Resolved"
 msgstr "Resuelto"
 
-#: src/features/support/parts.tsx:223
+#: src/features/support/parts.tsx:220
 msgid "Resolved ({count})"
 msgstr "Resueltas ({count})"
 
@@ -15543,7 +15543,7 @@ msgid "Superseded"
 msgstr "Reemplazado"
 
 #: src/features/support/SupportTicketRoute.tsx:73
-#: src/features/support/SupportRoute.tsx:41
+#: src/features/support/SupportRoute.tsx:44
 #: src/features/support/staff/InboxPanel.tsx:217
 #: src/features/sidebar/views/HelpView.tsx:28
 #: src/features/sidebar/blocks/HelpBlock.tsx:48
@@ -15551,7 +15551,7 @@ msgid "Support"
 msgstr "Soporte"
 
 #: src/features/support/SupportTicketRoute.tsx:54
-#: src/features/support/SupportRoute.tsx:21
+#: src/features/support/SupportRoute.tsx:20
 #: src/features/support/staff/InboxPanel.tsx:114
 msgid "Support | dembrane"
 msgstr "Soporte | dembrane"
@@ -18454,7 +18454,7 @@ msgstr "Sigue las grabaciones en directo, el progreso de la transcripción y los
 msgid "Watch the walkthrough for an introduction to organisations, workspaces and projects."
 msgstr "Mira el vídeo para conocer las organizaciones, los espacios de trabajo y los proyectos."
 
-#: src/features/support/parts.tsx:199
+#: src/features/support/parts.tsx:196
 #: src/features/support/labels.ts:14
 msgid "We are on it"
 msgstr "Estamos en ello"
@@ -19879,7 +19879,7 @@ msgstr "Tus respuestas"
 msgid "error.fallback.sign_in"
 msgstr "Tu sesión ha caducado. Vuelve a iniciar sesión para continuar."
 
-#: src/features/support/parts.tsx:194
+#: src/features/support/parts.tsx:191
 msgid "Your turn"
 msgstr "Tu turno"
 

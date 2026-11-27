@@ -264,6 +264,8 @@ it("with a ticket open, keeps the list beside it and marks the open one", async 
 		await within(conversation).findByRole("heading", { name: "No audio" }),
 	).toBeTruthy();
 	const list = screen.getByTestId("support-list-panel");
+	// The same list stays mounted and narrows to a column.
+	expect(list.parentElement?.getAttribute("data-open")).toBe("true");
 	const rows = await within(list).findAllByTestId("support-ticket-row");
 	expect(rows.map((r) => r.getAttribute("aria-current"))).toEqual([
 		null,
@@ -282,7 +284,11 @@ it("with a ticket open, keeps the list beside it and marks the open one", async 
 it("with no ticket open, the list is the page and New ticket is the pill", async () => {
 	panels(two, "/en-US/support");
 	await screen.findAllByTestId("support-ticket-row");
-	expect(screen.queryByTestId("support-list-panel")).toBeNull();
+	expect(
+		screen
+			.getByTestId("support-list-panel")
+			.parentElement?.hasAttribute("data-open"),
+	).toBe(false);
 	expect(screen.queryByRole("region", { name: "Conversation" })).toBeNull();
 	expect(
 		screen.getByTestId("support-new-ticket").getAttribute("data-variant"),
@@ -326,7 +332,11 @@ it("Close goes back to the whole-page list", async () => {
 	await waitFor(() =>
 		expect(screen.queryByRole("region", { name: "Conversation" })).toBeNull(),
 	);
-	expect(screen.queryByTestId("support-list-panel")).toBeNull();
+	expect(
+		screen
+			.getByTestId("support-list-panel")
+			.parentElement?.hasAttribute("data-open"),
+	).toBe(false);
 	expect(JSON.parse(screen.getByTestId("state").textContent ?? "")).toEqual({
 		from: "/en-US/p",
 	});

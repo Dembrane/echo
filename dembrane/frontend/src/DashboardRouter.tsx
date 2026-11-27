@@ -139,9 +139,11 @@ const SupportRoute = createLazyNamedRoute(
 	() => import("./features/support/SupportRoute"),
 	"SupportRoute",
 );
+// Loads beside the list, so no full-page loader covers it.
 const SupportTicketRoute = createLazyNamedRoute(
 	() => import("./features/support/SupportTicketRoute"),
 	"SupportTicketRoute",
+	() => null,
 );
 
 const ConnectAgentRoute = createLazyNamedRoute(
