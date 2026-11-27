@@ -9678,7 +9678,7 @@ msgstr "U nových projektů se už dembrane nepřidává jako výchozí termín 
 #~ msgid "New runs"
 #~ msgstr "Nové běhy"
 
-#: src/features/support/SupportRoute.tsx:78
+#: src/features/support/SupportRoute.tsx:75
 #: src/features/support/NewTicketModal.tsx:50
 #: src/features/support/staff/StaffNewTicketModal.tsx:34
 #: src/features/support/staff/InboxPanel.tsx:235
@@ -10210,7 +10210,7 @@ msgstr "Zatím žádná napětí. Objeví se po první analýze."
 msgid "No tickets here."
 msgstr "Nejsou zde žádné požadavky."
 
-#: src/features/support/SupportRoute.tsx:91
+#: src/features/support/SupportRoute.tsx:88
 msgid "No tickets yet. Ask us anything, we answer here."
 msgstr "Zatím žádné požadavky. Zeptejte se na cokoli, odpovíme vám zde."
 
@@ -15542,7 +15542,7 @@ msgid "Superseded"
 msgstr "Nahrazeno"
 
 #: src/features/support/SupportTicketRoute.tsx:63
-#: src/features/support/SupportRoute.tsx:67
+#: src/features/support/SupportRoute.tsx:64
 #: src/features/support/staff/InboxPanel.tsx:217
 #: src/features/sidebar/views/HelpView.tsx:28
 #: src/features/sidebar/blocks/HelpBlock.tsx:48
@@ -15550,7 +15550,7 @@ msgid "Support"
 msgstr "Podpora"
 
 #: src/features/support/SupportTicketRoute.tsx:46
-#: src/features/support/SupportRoute.tsx:43
+#: src/features/support/SupportRoute.tsx:44
 #: src/features/support/staff/InboxPanel.tsx:114
 msgid "Support | dembrane"
 msgstr "Podpora | dembrane"

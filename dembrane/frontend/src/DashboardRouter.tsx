@@ -139,12 +139,6 @@ const SupportRoute = createLazyNamedRoute(
 	() => import("./features/support/SupportRoute"),
 	"SupportRoute",
 );
-// Loads beside the list, so no full-page loader covers it.
-const SupportTicketRoute = createLazyNamedRoute(
-	() => import("./features/support/SupportTicketRoute"),
-	"SupportTicketRoute",
-	() => null,
-);
 
 const ConnectAgentRoute = createLazyNamedRoute(
 	() => import("./routes/agent-access/ConnectAgentRoute"),
@@ -758,7 +752,8 @@ export const mainRouter = createBrowserRouter([
 						// The list stays beside an open ticket.
 						children: [
 							{ index: true },
-							{ element: <SupportTicketRoute />, path: ":ticketId" },
+							// SupportRoute draws the ticket itself, so its first open never waits on a lazy chunk.
+							{ path: ":ticketId" },
 						],
 						element: <SupportRoute />,
 					},

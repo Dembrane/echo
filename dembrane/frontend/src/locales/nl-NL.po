@@ -9675,7 +9675,7 @@ msgstr "Nieuwe projecten voegen dembrane niet meer als standaard transcriptieter
 #~ msgid "New runs"
 #~ msgstr "Nieuwe uitvoeringen"
 
-#: src/features/support/SupportRoute.tsx:78
+#: src/features/support/SupportRoute.tsx:75
 #: src/features/support/NewTicketModal.tsx:50
 #: src/features/support/staff/StaffNewTicketModal.tsx:34
 #: src/features/support/staff/InboxPanel.tsx:235
@@ -10207,7 +10207,7 @@ msgstr "Nog geen spanningen. Die verschijnen na de eerste analyse."
 msgid "No tickets here."
 msgstr "Geen tickets hier."
 
-#: src/features/support/SupportRoute.tsx:91
+#: src/features/support/SupportRoute.tsx:88
 msgid "No tickets yet. Ask us anything, we answer here."
 msgstr "Nog geen tickets. Vraag ons gerust wat, we antwoorden hier."
 
@@ -15539,7 +15539,7 @@ msgid "Superseded"
 msgstr "Vervangen"
 
 #: src/features/support/SupportTicketRoute.tsx:63
-#: src/features/support/SupportRoute.tsx:67
+#: src/features/support/SupportRoute.tsx:64
 #: src/features/support/staff/InboxPanel.tsx:217
 #: src/features/sidebar/views/HelpView.tsx:28
 #: src/features/sidebar/blocks/HelpBlock.tsx:48
@@ -15547,7 +15547,7 @@ msgid "Support"
 msgstr "Ondersteuning"
 
 #: src/features/support/SupportTicketRoute.tsx:46
-#: src/features/support/SupportRoute.tsx:43
+#: src/features/support/SupportRoute.tsx:44
 #: src/features/support/staff/InboxPanel.tsx:114
 msgid "Support | dembrane"
 msgstr "Ondersteuning | dembrane"

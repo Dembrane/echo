@@ -33,7 +33,6 @@ vi.mock("@/features/sidebar/hooks/useSidebarView", () => ({
 }));
 
 const { SupportRoute } = await import("./SupportRoute");
-const { SupportTicketRoute } = await import("./SupportTicketRoute");
 const { ErrorNotice } = await import("@/components/error/ErrorNotice");
 const { useProvideContactSupport } = await import("./origin");
 const { HelpBlock } = await import("@/features/sidebar/blocks/HelpBlock");
@@ -244,7 +243,7 @@ function panels(tickets: CustomerTicket[], url: InitialEntry) {
 				}
 			>
 				<Route index />
-				<Route path=":ticketId" element={<SupportTicketRoute />} />
+				<Route path=":ticketId" />
 			</Route>
 		</Routes>,
 	);

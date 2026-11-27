@@ -9678,7 +9678,7 @@ msgstr "У нових проєктах dembrane більше не додаєть
 #~ msgid "New runs"
 #~ msgstr "Нові запуски"
 
-#: src/features/support/SupportRoute.tsx:78
+#: src/features/support/SupportRoute.tsx:75
 #: src/features/support/NewTicketModal.tsx:50
 #: src/features/support/staff/StaffNewTicketModal.tsx:34
 #: src/features/support/staff/InboxPanel.tsx:235
@@ -10210,7 +10210,7 @@ msgstr "Напружень ще немає. Вони з'являться піс�
 msgid "No tickets here."
 msgstr "Тут немає тікетів."
 
-#: src/features/support/SupportRoute.tsx:91
+#: src/features/support/SupportRoute.tsx:88
 msgid "No tickets yet. Ask us anything, we answer here."
 msgstr "Запитів ще немає. Запитуйте про будь-що, ми відповідаємо тут."
 
@@ -15542,7 +15542,7 @@ msgid "Superseded"
 msgstr "Замінено"
 
 #: src/features/support/SupportTicketRoute.tsx:63
-#: src/features/support/SupportRoute.tsx:67
+#: src/features/support/SupportRoute.tsx:64
 #: src/features/support/staff/InboxPanel.tsx:217
 #: src/features/sidebar/views/HelpView.tsx:28
 #: src/features/sidebar/blocks/HelpBlock.tsx:48
@@ -15550,7 +15550,7 @@ msgid "Support"
 msgstr "Підтримка"
 
 #: src/features/support/SupportTicketRoute.tsx:46
-#: src/features/support/SupportRoute.tsx:43
+#: src/features/support/SupportRoute.tsx:44
 #: src/features/support/staff/InboxPanel.tsx:114
 msgid "Support | dembrane"
 msgstr "Підтримка | dembrane"

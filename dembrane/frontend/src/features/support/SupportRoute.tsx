@@ -4,13 +4,14 @@ import { Button, Loader, Title } from "@mantine/core";
 import { useDisclosure, useDocumentTitle } from "@mantine/hooks";
 import { PlusIcon } from "@phosphor-icons/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Outlet, useLocation, useNavigate, useParams } from "react-router";
+import { useLocation, useNavigate, useParams } from "react-router";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { useMyTickets } from "./api";
 import { NewTicketModal } from "./NewTicketModal";
 import type { Compose, SupportState } from "./origin";
 import { TicketList } from "./parts";
+import { SupportTicketRoute } from "./SupportTicketRoute";
 import classes from "./support.module.css";
 
 /** The list is one page and each ticket another; the ticket's title glides between them. */
@@ -57,10 +58,6 @@ export const SupportRoute = () => {
 			state: state.from ? { from: state.from } : null,
 		});
 	}, [state, location.pathname, location.search, navigate, raise.open]);
-	// Fetch the ticket view early so opening one does not wait on its code.
-	useEffect(() => {
-		void import("./SupportTicketRoute");
-	}, []);
 	const head = (
 		<>
 			<Title order={3}>
@@ -97,7 +94,7 @@ export const SupportRoute = () => {
 	return (
 		<div ref={here}>
 			{open ? (
-				<Outlet />
+				<SupportTicketRoute />
 			) : (
 				<PageContainer width="md">
 					<div className={classes.listHead}>{head}</div>
