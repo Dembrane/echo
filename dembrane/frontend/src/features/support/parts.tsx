@@ -1,23 +1,20 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import {
-	ActionIcon,
 	Anchor,
 	Avatar,
 	Badge,
-	FileButton,
 	Group,
 	Image,
 	Text,
 	UnstyledButton,
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { CaretDownIcon, CheckIcon, Paperclip } from "@phosphor-icons/react";
+import { CaretDownIcon, CheckIcon } from "@phosphor-icons/react";
 import { type ReactNode, useEffect } from "react";
-import { useLocation } from "react-router";
+import { useLocation, useParams } from "react-router";
 import logomark from "@/assets/logomark-no-bg.svg";
 import { useFormatDate } from "@/components/announcement/utils/dateUtils";
-import type { ImageDrafts } from "@/components/common/ImageDrafts";
 import { I18nLink } from "@/components/common/i18nLink";
 import { PersonAvatar, UserAvatar } from "@/components/common/UserAvatar";
 import {
@@ -26,6 +23,7 @@ import {
 	type CustomerMessage,
 	type CustomerTicket,
 } from "./api";
+import { GLIDE, useGliding } from "./glide";
 import { statusLabel, ticketFacts } from "./labels";
 import type { SupportState } from "./origin";
 import classes from "./support.module.css";
@@ -120,30 +118,6 @@ export function LastLine({ message }: { message: CustomerMessage }) {
 	if (message.mine) return <Trans>You: {text}</Trans>;
 	const name = message.author_name ?? t`Someone from your team`;
 	return <>{`${name}: ${text}`}</>;
-}
-
-/** An icon that adds images to a reply; the drafts check type, size and count. */
-export function AddImagesIcon({ drafts }: { drafts: ImageDrafts }) {
-	return (
-		<FileButton
-			onChange={drafts.add}
-			resetRef={drafts.resetRef}
-			accept="image/png,image/jpeg,image/webp,image/gif"
-			multiple
-		>
-			{(props) => (
-				<ActionIcon
-					{...props}
-					variant="subtle"
-					color="gray"
-					size="lg"
-					aria-label={t`Add images`}
-				>
-					<Paperclip size={20} />
-				</ActionIcon>
-			)}
-		</FileButton>
-	);
 }
 
 /** Your turn, then We are on it, then Resolved folded away; each row opens /support/<id>. */
@@ -257,14 +231,18 @@ function TicketRow({
 	selected: boolean;
 }) {
 	const { state } = useLocation();
+	const { language } = useParams();
 	const from = (state as SupportState)?.from;
 	const formatDate = useFormatDate();
 	const resolved = ticket.status === "resolved";
 	const last = ticket.messages.at(-1);
+	// Only this row's subject carries the glide name, and only while its page opens or closes.
+	const gliding = useGliding(`/${language}/support/${ticket.id}`);
 	return (
 		<I18nLink
 			to={`/support/${ticket.id}`}
 			state={from ? ({ from } satisfies SupportState) : null}
+			viewTransition
 			className={classes.row}
 			aria-current={selected ? "true" : undefined}
 			data-testid="support-ticket-row"
@@ -277,6 +255,7 @@ function TicketRow({
 						truncate
 						className={classes.subject}
 						c={resolved ? "dimmed" : undefined}
+						style={{ viewTransitionName: gliding ? GLIDE : undefined }}
 					>
 						<Text span c="dimmed" inherit>
 							#{ticket.number}

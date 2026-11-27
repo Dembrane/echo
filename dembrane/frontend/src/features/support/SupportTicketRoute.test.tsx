@@ -107,7 +107,7 @@ it("keeps the reply box on a resolved ticket, without Mark as solved", async () 
 	expect(
 		screen.getByText("This ticket is resolved. A reply opens it again."),
 	).toBeTruthy();
-	expect(screen.getByText("Resolved")).toBeTruthy();
+	expect(screen.getByTestId("support-resolved-mark")).toBeTruthy();
 	fireEvent.change(screen.getByLabelText("Reply"), {
 		target: { value: "It is back." },
 	});
@@ -145,9 +145,9 @@ it("lets a teammate reply on a ticket they did not raise, but not mark it solved
 it.each([
 	[
 		"Ada Lovelace",
-		"#12 · Gemeente Testdorp (Testdorp) · Support page · by Ada Lovelace",
+		"Gemeente Testdorp (Testdorp) · Support page · by Ada Lovelace",
 	],
-	[null, "#12 · Gemeente Testdorp (Testdorp) · Support page"],
+	[null, "Gemeente Testdorp (Testdorp) · Support page"],
 ])(
 	"heads a teammate's ticket with who raised it (%s)",
 	async (name, header) => {
@@ -159,9 +159,7 @@ it.each([
 it("names the ticket's workspace and where it started in the header", async () => {
 	show(ticket({ source: "staff" }));
 	expect(
-		await screen.findByText(
-			"#12 · Gemeente Testdorp (Testdorp) · From dembrane",
-		),
+		await screen.findByText("Gemeente Testdorp (Testdorp) · From dembrane"),
 	).toBeTruthy();
 });
 
@@ -260,21 +258,33 @@ it("goes back to the page that opened the ticket directly", async () => {
 	expect(back.getAttribute("href")).toBe("/en-US/o/x/overview");
 });
 
-it("puts your messages on the right in the action tint, everyone else's on the left", async () => {
+it("reads as a transcript: who spoke beside what they said, dembrane's lines marked", async () => {
 	show(
 		ticket({
 			messages: [
 				message({ id: "m1", mine: true }),
-				message({ from: "dembrane", id: "m2", mine: false }),
+				message({
+					body: "We are looking.",
+					from: "dembrane",
+					id: "m2",
+					mine: false,
+				}),
 			],
 		}),
 	);
 	const items = await thread();
-	expect(items.map((li) => li.hasAttribute("data-mine"))).toEqual([
-		true,
-		false,
+	expect(
+		items.map((li) => [
+			li.hasAttribute("data-mine"),
+			li.hasAttribute("data-us"),
+		]),
+	).toEqual([
+		[true, false],
+		[false, true],
 	]);
-	expect(within(items[1] as HTMLElement).getByAltText("dembrane")).toBeTruthy();
+	expect(
+		within(items[1] as HTMLElement).getByTestId("support-author").textContent,
+	).toBe("dembrane");
 });
 
 it.each([
@@ -308,22 +318,6 @@ it("shows Back to the opener at every width", async () => {
 	show(ticket(), undefined, { back: "/en-US/o/x/overview" });
 	const back = await screen.findByTestId("support-back");
 	expect(back.className).not.toMatch(/hidden-from/);
-});
-
-it("shows the Support link on phones only, beside the list on wide screens", async () => {
-	show(ticket());
-	expect((await screen.findByTestId("support-back")).className).toMatch(
-		/hidden-from-md/,
-	);
-});
-
-it("Close goes to the Support list, keeping where Support was opened from", async () => {
-	show(ticket(), undefined, {
-		back: "/en-US/o/x/overview",
-		from: "/en-US/o/x/overview",
-	});
-	const close = await screen.findByRole("link", { name: "Close" });
-	expect(close.getAttribute("href")).toBe("/en-US/support");
 });
 
 it("names the ticket in the browser tab", async () => {

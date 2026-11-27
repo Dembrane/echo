@@ -1,26 +1,44 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { Button, Loader, Title } from "@mantine/core";
-import {
-	useDisclosure,
-	useDocumentTitle,
-	useWindowEvent,
-} from "@mantine/hooks";
+import { useDisclosure, useDocumentTitle } from "@mantine/hooks";
 import { PlusIcon } from "@phosphor-icons/react";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Outlet, useLocation, useNavigate, useParams } from "react-router";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
-import { useI18nNavigate } from "@/hooks/useI18nNavigate";
+import { PageContainer } from "@/components/layout/PageContainer";
 import { useMyTickets } from "./api";
 import { NewTicketModal } from "./NewTicketModal";
 import type { Compose, SupportState } from "./origin";
 import { TicketList } from "./parts";
 import classes from "./support.module.css";
 
-/** The list is the page; an open ticket slides in over its right side as a peek. */
+/** The list is one page and each ticket another; the ticket's title glides between them. */
 export const SupportRoute = () => {
 	const { ticketId } = useParams();
 	const open = !!ticketId;
+	// The ticket last opened: its row stays marked and in sight, and its title glides home.
+	const lastOpen = useRef<string | undefined>(undefined);
+	if (ticketId) lastOpen.current = ticketId;
+	const here = useRef<HTMLDivElement>(null);
+	const listScroll = useRef(0);
+	const openRef = useRef(open);
+	openRef.current = open;
+	// Remember how far down the list was read, so Back returns to the same place.
+	useEffect(() => {
+		const root = here.current?.closest("[data-app-scroll-root]");
+		if (!root) return;
+		const keep = () => {
+			if (!openRef.current) listScroll.current = root.scrollTop;
+		};
+		root.addEventListener("scroll", keep, { passive: true });
+		return () => root.removeEventListener("scroll", keep);
+	}, []);
+	// Runs inside the page transition, before the new page is captured.
+	useLayoutEffect(() => {
+		const root = here.current?.closest("[data-app-scroll-root]");
+		if (root) root.scrollTop = open ? 0 : listScroll.current;
+	}, [open]);
 	// An empty title leaves the open ticket's title in place.
 	useDocumentTitle(open ? "" : t`Support | dembrane`);
 	const { data: tickets, isLoading, error, refetch } = useMyTickets();
@@ -39,15 +57,6 @@ export const SupportRoute = () => {
 			state: state.from ? { from: state.from } : null,
 		});
 	}, [state, location.pathname, location.search, navigate, raise.open]);
-	const go = useI18nNavigate();
-	// Esc closes the peek as its X does, keeping where Support was opened from.
-	useWindowEvent("keydown", (e) => {
-		if (e.key !== "Escape" || !open || raising || e.defaultPrevented) return;
-		const back = state?.back;
-		go("/support", {
-			state: back ? (state?.from ? { from: state.from } : null) : state,
-		});
-	});
 	// Fetch the ticket view early so opening one does not wait on its code.
 	useEffect(() => {
 		void import("./SupportTicketRoute");
@@ -58,7 +67,7 @@ export const SupportRoute = () => {
 				<Trans>Support</Trans>
 			</Title>
 			<Button
-				variant={open ? "default" : "filled"}
+				variant="filled"
 				leftSection={<PlusIcon size={16} />}
 				onClick={() => {
 					setDraft(null);
@@ -77,7 +86,7 @@ export const SupportRoute = () => {
 			{tickets && (
 				<TicketList
 					tickets={tickets}
-					selected={ticketId}
+					selected={lastOpen.current}
 					empty={
 						<Trans>No tickets yet. Ask us anything, we answer here.</Trans>
 					}
@@ -86,20 +95,15 @@ export const SupportRoute = () => {
 		</>
 	);
 	return (
-		<>
-			<div className={classes.panels} data-open={open || undefined}>
-				<div className={classes.listPanel} data-testid="support-list-panel">
-					<div className={classes.listInner}>
-						<div className={classes.listHead}>{head}</div>
-						{list}
-					</div>
-				</div>
-				{open && (
-					<div className={classes.peek} data-testid="support-peek">
-						<Outlet />
-					</div>
-				)}
-			</div>
+		<div ref={here}>
+			{open ? (
+				<Outlet />
+			) : (
+				<PageContainer width="md">
+					<div className={classes.listHead}>{head}</div>
+					{list}
+				</PageContainer>
+			)}
 			<NewTicketModal
 				opened={raising}
 				draft={draft}
@@ -108,6 +112,6 @@ export const SupportRoute = () => {
 					setDraft(null);
 				}}
 			/>
-		</>
+		</div>
 	);
 };

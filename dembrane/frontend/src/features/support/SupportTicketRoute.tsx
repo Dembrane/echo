@@ -1,70 +1,60 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import {
-	ActionIcon,
 	Anchor,
 	Button,
 	Group,
 	Loader,
 	Text,
 	Textarea,
+	Title,
 } from "@mantine/core";
 import { useDocumentTitle } from "@mantine/hooks";
-import {
-	ArrowLeftIcon,
-	CheckIcon,
-	EyeIcon,
-	XIcon,
-} from "@phosphor-icons/react";
+import { ArrowLeftIcon, CheckIcon, EyeIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useParams } from "react-router";
 import { useFormatDate } from "@/components/announcement/utils/dateUtils";
 import {
+	AddImagesButton,
 	ImageDraftList,
 	useImageDrafts,
 } from "@/components/common/ImageDrafts";
 import { I18nLink } from "@/components/common/i18nLink";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
+import { PageContainer } from "@/components/layout/PageContainer";
 import {
 	type CustomerTicket,
 	useMyTicket,
 	useReplyTicket,
 	useResolveTicket,
 } from "./api";
+import { GLIDE } from "./glide";
 import { authorLabel, ticketFacts, whoCanSee } from "./labels";
 import type { SupportState } from "./origin";
-import {
-	AddImagesIcon,
-	MessageImages,
-	SpeakerAvatar,
-	StatusBadge,
-} from "./parts";
+import { MessageImages, StatusBadge } from "./parts";
 import classes from "./support.module.css";
 
-/** The open ticket: its header, the thread, and the composer at the bottom. */
+/** A ticket's own page: its title (which glides in from the list), then the conversation as a transcript. */
 export const SupportTicketRoute = () => {
 	const { ticketId = "" } = useParams();
 	const { state } = useLocation();
 	const back = (state as SupportState)?.back;
-	const from = (state as SupportState)?.from;
 	const { data: ticket, isLoading, error, refetch } = useMyTicket(ticketId);
 	useDocumentTitle(
 		ticket
 			? `#${ticket.number} ${ticket.subject} | dembrane`
 			: t`Support | dembrane`,
 	);
-	// Back to the page that opened it shows at every width; else phones get Support and wide screens the close.
-	const toList = back ? (from ? { from } : null) : state;
 	return (
-		<section className={classes.conv} aria-label={t`Conversation`}>
-			<div className={classes.convHead}>
+		<PageContainer width="md">
+			<section aria-label={t`Conversation`}>
 				<Anchor
 					component={I18nLink}
 					to={back ?? "/support"}
 					state={back ? null : state}
+					viewTransition={!back}
 					size="sm"
 					c="dimmed"
-					hiddenFrom={back ? undefined : "md"}
 					className={classes.back}
 					data-testid="support-back"
 				>
@@ -73,44 +63,39 @@ export const SupportTicketRoute = () => {
 						{back ? <Trans>Back</Trans> : <Trans>Support</Trans>}
 					</Group>
 				</Anchor>
-				<div className={classes.convTitle}>
-					{ticket && <Head ticket={ticket} />}
-				</div>
-				{ticket && <StatusBadge ticket={ticket} />}
-				<ActionIcon
-					component={I18nLink}
-					to="/support"
-					state={toList}
-					variant="subtle"
-					color="gray"
-					aria-label={t`Close`}
-					visibleFrom="md"
-					data-testid="support-close"
-				>
-					<XIcon size={20} />
-				</ActionIcon>
-			</div>
-			{isLoading && <Loader size="sm" m="md" />}
-			{error && (
-				<div className="p-4">
-					<ErrorNotice error={error} onRetry={() => refetch()} />
-				</div>
-			)}
-			{ticket && <Thread key={ticket.id} ticket={ticket} />}
-		</section>
+				{isLoading && <Loader size="sm" />}
+				{error && <ErrorNotice error={error} onRetry={() => refetch()} />}
+				{ticket && (
+					<>
+						<Head ticket={ticket} />
+						<Transcript key={ticket.id} ticket={ticket} />
+					</>
+				)}
+			</section>
+		</PageContainer>
 	);
 };
 
 function Head({ ticket }: { ticket: CustomerTicket }) {
 	const who = whoCanSee(ticket);
 	return (
-		<>
-			<Text size="xs" c="dimmed">
-				{[`#${ticket.number}`, ...ticketFacts(ticket)].join(" · ")}
-			</Text>
-			<Text component="h2" size="lg" m={0}>
+		<header className={classes.head}>
+			<Title
+				order={2}
+				fz={{ base: "h3", sm: "h2" }}
+				m={0}
+				className={classes.title}
+				style={{ viewTransitionName: GLIDE }}
+			>
+				<span className={classes.number}>#{ticket.number}</span>{" "}
 				{ticket.subject}
-			</Text>
+			</Title>
+			<Group gap="sm" wrap="wrap">
+				<StatusBadge ticket={ticket} />
+				<Text size="xs" c="dimmed">
+					{ticketFacts(ticket).join(" · ")}
+				</Text>
+			</Group>
 			{who && (
 				<Group gap={6} wrap="nowrap">
 					<EyeIcon
@@ -123,22 +108,26 @@ function Head({ ticket }: { ticket: CustomerTicket }) {
 					</Text>
 				</Group>
 			)}
-		</>
+		</header>
 	);
 }
 
-function Thread({ ticket }: { ticket: CustomerTicket }) {
+/** Who spoke in a narrow column, what they said as running text; replying writes the next line. */
+function Transcript({ ticket }: { ticket: CustomerTicket }) {
 	const [reply, setReply] = useState("");
 	const images = useImageDrafts();
 	const send = useReplyTicket(ticket.id);
 	const resolve = useResolveTicket(ticket.id);
 	const formatDate = useFormatDate();
 	const resolved = ticket.status === "resolved";
-	const bottom = useRef<HTMLDivElement>(null);
+	const end = useRef<HTMLDivElement>(null);
 	const count = ticket.messages.length;
-	// Open on, and follow, the latest message.
+	const seen = useRef(count);
+	// A new line (yours or ours) comes into view; opening the page starts at the title.
 	useEffect(() => {
-		if (count) bottom.current?.scrollIntoView({ block: "end" });
+		if (count > seen.current)
+			end.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+		seen.current = count;
 	}, [count]);
 	const clearErrors = () => {
 		send.reset();
@@ -159,90 +148,104 @@ function Thread({ ticket }: { ticket: CustomerTicket }) {
 	};
 	return (
 		<>
-			<div className={classes.scroll}>
-				<ul aria-label={t`Messages`} className={classes.thread}>
-					{ticket.messages.map((m) => (
-						<li
-							key={m.id}
-							className={classes.msg}
-							data-mine={m.mine || undefined}
-						>
-							<Text size="xs" c="dimmed" pb={3}>
-								<span data-testid="support-author">{authorLabel(m)}</span>
-								{" · "}
+			<ol aria-label={t`Messages`} className={classes.tx}>
+				{ticket.messages.map((m) => (
+					<li
+						key={m.id}
+						className={classes.txLine}
+						data-us={m.from === "dembrane" || undefined}
+						data-mine={m.mine || undefined}
+					>
+						<div className={classes.txWho}>
+							<Text
+								size="sm"
+								className={classes.txName}
+								data-testid="support-author"
+							>
+								{authorLabel(m)}
+							</Text>
+							<Text size="xs" c="dimmed">
 								{formatDate(m.created_at)}
 							</Text>
-							<div className={classes.msgRow}>
-								<SpeakerAvatar message={m} />
-								<div className={classes.bubble}>
-									<Text
-										size="sm"
-										style={{ whiteSpace: "pre-wrap" }}
-										data-testid="support-body"
-									>
-										{m.body}
-									</Text>
-									<MessageImages images={m.attachments} />
-								</div>
-							</div>
-						</li>
-					))}
-				</ul>
-				<div ref={bottom} />
-			</div>
-			<div className={classes.composer}>
-				{resolved && (
-					<Group gap={6} wrap="nowrap">
-						<CheckIcon size={14} color="var(--app-success)" />
+						</div>
+						<div className={classes.txText}>
+							<Text
+								style={{ whiteSpace: "pre-wrap" }}
+								lh={1.75}
+								data-testid="support-body"
+							>
+								{m.body}
+							</Text>
+							<MessageImages images={m.attachments} />
+						</div>
+					</li>
+				))}
+			</ol>
+			{resolved && (
+				<div className={classes.txMark} data-testid="support-resolved-mark">
+					<CheckIcon size={12} />
+					<Trans>Resolved</Trans>
+				</div>
+			)}
+			<div className={classes.txReply} ref={end}>
+				<div className={classes.txWho}>
+					<Text size="sm">
+						<Trans>You</Trans>
+					</Text>
+				</div>
+				<div className={classes.txReplyBody}>
+					{resolved ? (
 						<Text size="xs" c="dimmed">
 							<Trans>This ticket is resolved. A reply opens it again.</Trans>
 						</Text>
-					</Group>
-				)}
-				{!resolved && ticket.mine && (
-					<Text size="xs" c="dimmed">
-						<Trans>Got your answer?</Trans>{" "}
-						<Button
-							variant="transparent"
-							size="compact-xs"
-							px={0}
-							fz="xs"
-							loading={resolve.isPending}
-							onClick={() => {
-								clearErrors();
-								resolve.mutate();
-							}}
-						>
-							<Trans>Mark as solved</Trans>
-						</Button>
-					</Text>
-				)}
-				<ImageDraftList drafts={images} />
-				<div className={classes.composeRow}>
-					<AddImagesIcon drafts={images} />
+					) : (
+						ticket.mine && (
+							<Text size="xs" c="dimmed">
+								<Trans>Got your answer?</Trans>{" "}
+								<Button
+									variant="transparent"
+									size="compact-xs"
+									px={0}
+									fz="xs"
+									loading={resolve.isPending}
+									onClick={() => {
+										clearErrors();
+										resolve.mutate();
+									}}
+								>
+									<Trans>Mark as solved</Trans>
+								</Button>
+							</Text>
+						)
+					)}
+					<ImageDraftList drafts={images} />
 					<Textarea
 						aria-label={t`Reply`}
 						placeholder={t`Write a reply`}
 						autosize
-						minRows={1}
-						maxRows={8}
+						minRows={3}
+						maxRows={12}
 						maxLength={8000}
 						value={reply}
 						onChange={(e) => setReply(e.currentTarget.value)}
 						onPaste={images.onPaste}
-						className={classes.grow}
 					/>
-					<Button
-						variant="filled"
-						disabled={!reply.trim()}
-						loading={send.isPending}
-						onClick={submit}
-						data-testid="support-send"
-					>
-						<Trans>Send</Trans>
-					</Button>
+					<div className={classes.replyBar}>
+						<span className={classes.attach}>
+							<AddImagesButton drafts={images} variant="subtle" />
+						</span>
+						<Button
+							variant="filled"
+							disabled={!reply.trim()}
+							loading={send.isPending}
+							onClick={submit}
+							data-testid="support-send"
+						>
+							<Trans>Send</Trans>
+						</Button>
+					</div>
+					<ErrorNotice error={send.error ?? resolve.error} />
 				</div>
-				<ErrorNotice error={send.error ?? resolve.error} />
 			</div>
 		</>
 	);

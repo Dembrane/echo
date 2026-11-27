@@ -255,26 +255,13 @@ const two = [
 	ticket({ id: "t2", number: 13, subject: "No audio" }),
 ];
 
-it("with a ticket open, keeps the list beside it and marks the open one", async () => {
+it("a ticket opens as its own page, without the list, and New ticket stays the pill", async () => {
 	panels(two, "/en-US/support/t2");
-	const conversation = await screen.findByRole("region", {
-		name: "Conversation",
-	});
 	expect(
-		await within(conversation).findByRole("heading", { name: "No audio" }),
+		await screen.findByRole("heading", { name: "#13 No audio" }),
 	).toBeTruthy();
-	const list = screen.getByTestId("support-list-panel");
-	// The same list stays mounted and narrows to a column.
-	expect(list.parentElement?.getAttribute("data-open")).toBe("true");
-	const rows = await within(list).findAllByTestId("support-ticket-row");
-	expect(rows.map((r) => r.getAttribute("aria-current"))).toEqual([
-		null,
-		"true",
-	]);
-	// Send is the one pill now, so New ticket steps down.
-	expect(
-		screen.getByTestId("support-new-ticket").getAttribute("data-variant"),
-	).toBe("default");
+	expect(screen.queryByTestId("support-ticket-row")).toBeNull();
+	expect(screen.queryByTestId("support-new-ticket")).toBeNull();
 	expect(
 		(await screen.findByTestId("support-send")).getAttribute("data-variant"),
 	).toBe("filled");
@@ -284,11 +271,6 @@ it("with a ticket open, keeps the list beside it and marks the open one", async 
 it("with no ticket open, the list is the page and New ticket is the pill", async () => {
 	panels(two, "/en-US/support");
 	await screen.findAllByTestId("support-ticket-row");
-	expect(
-		screen
-			.getByTestId("support-list-panel")
-			.parentElement?.hasAttribute("data-open"),
-	).toBe(false);
 	expect(screen.queryByRole("region", { name: "Conversation" })).toBeNull();
 	expect(
 		screen.getByTestId("support-new-ticket").getAttribute("data-variant"),
@@ -296,27 +278,30 @@ it("with no ticket open, the list is the page and New ticket is the pill", async
 	expect(document.title).toBe("Support | dembrane");
 });
 
-it("opens another ticket from the list, carrying where Support was opened from", async () => {
+it("opens a ticket from the list, carrying where Support was opened from", async () => {
 	panels(two, {
-		pathname: "/en-US/support/t1",
-		state: { back: "/en-US/o/x/overview", from: "/en-US/o/x/overview" },
+		pathname: "/en-US/support",
+		state: { from: "/en-US/o/x/overview" },
 	});
 	fireEvent.click(await screen.findByRole("link", { name: /No audio/ }));
-	expect(await screen.findByRole("heading", { name: "No audio" })).toBeTruthy();
+	expect(
+		await screen.findByRole("heading", { name: "#13 No audio" }),
+	).toBeTruthy();
 	expect(JSON.parse(screen.getByTestId("state").textContent ?? "")).toEqual({
 		from: "/en-US/o/x/overview",
 	});
-	// From the list, the phone's Back goes to Support, not the page outside.
+	// From the list, Back goes to Support, not the page outside.
 	expect(
 		screen.getByRole("link", { name: "Support" }).getAttribute("href"),
 	).toBe("/en-US/support");
 });
 
-it("unfolds Resolved when the open ticket is resolved", async () => {
+it("back on the list, the ticket just read is marked, and Resolved unfolds if it was resolved", async () => {
 	panels(
 		[...two, ticket({ id: "r1", status: "resolved", subject: "Old export" })],
-		"/en-US/support/r1",
+		{ pathname: "/en-US/support/r1", state: { from: "/en-US/p" } },
 	);
+	fireEvent.click(await screen.findByRole("link", { name: "Support" }));
 	const fold = await screen.findByRole("button", { name: "Resolved (1)" });
 	await waitFor(() => expect(fold.getAttribute("aria-expanded")).toBe("true"));
 	expect(
@@ -324,29 +309,6 @@ it("unfolds Resolved when the open ticket is resolved", async () => {
 			.getByRole("link", { name: /Old export/ })
 			.getAttribute("aria-current"),
 	).toBe("true");
-});
-
-it("Esc closes the peek, keeping where Support was opened from", async () => {
-	panels(two, { pathname: "/en-US/support/t1", state: { from: "/en-US/p" } });
-	expect(await screen.findByTestId("support-peek")).toBeTruthy();
-	fireEvent.keyDown(window, { key: "Escape" });
-	await waitFor(() => expect(screen.queryByTestId("support-peek")).toBeNull());
-	expect(JSON.parse(screen.getByTestId("state").textContent ?? "")).toEqual({
-		from: "/en-US/p",
-	});
-});
-
-it("Close goes back to the whole-page list", async () => {
-	panels(two, { pathname: "/en-US/support/t1", state: { from: "/en-US/p" } });
-	fireEvent.click(await screen.findByRole("link", { name: "Close" }));
-	await waitFor(() =>
-		expect(screen.queryByRole("region", { name: "Conversation" })).toBeNull(),
-	);
-	expect(
-		screen
-			.getByTestId("support-list-panel")
-			.parentElement?.hasAttribute("data-open"),
-	).toBe(false);
 	expect(JSON.parse(screen.getByTestId("state").textContent ?? "")).toEqual({
 		from: "/en-US/p",
 	});

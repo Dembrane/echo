@@ -118,12 +118,19 @@ export const useRefreshMyTickets = () => {
 	return () => qc.invalidateQueries({ exact: true, queryKey: listKey });
 };
 
-export const useMyTicket = (id: string) =>
-	useQuery({
+export const useMyTicket = (id: string) => {
+	const qc = useQueryClient();
+	return useQuery<CustomerTicket>({
+		// The list already holds the ticket, so its page draws at once (and its title can glide in).
+		placeholderData: () =>
+			qc
+				.getQueryData<{ tickets: CustomerTicket[] }>(listKey)
+				?.tickets.find((x) => x.id === id),
 		queryFn: ({ signal }) =>
 			apiJson<CustomerTicket>(`${TICKETS}/${id}`, { signal }),
 		queryKey: ticketKey(id),
 	});
+};
 
 function useTicketChange<V>(send: (v: V) => Promise<CustomerTicket>) {
 	const qc = useQueryClient();

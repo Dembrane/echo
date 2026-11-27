@@ -1623,7 +1623,6 @@ msgstr "Add custom topic"
 msgid "Add goal text before applying."
 msgstr "Add goal text before applying."
 
-#: src/features/support/parts.tsx:140
 #: src/components/common/ImageDrafts.tsx:140
 msgid "Add images"
 msgstr "Add images"
@@ -2878,7 +2877,7 @@ msgstr "Away"
 #: src/routes/organisation/OrganisationRoute.tsx:719
 #: src/routes/onboarding/OnboardingRoute.tsx:502
 #: src/routes/auth/Register.tsx:303
-#: src/features/support/SupportTicketRoute.tsx:73
+#: src/features/support/SupportTicketRoute.tsx:63
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:323
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:361
 #: src/components/dropzone/UploadConversationDropzone.tsx:974
@@ -3884,7 +3883,6 @@ msgstr "Clone project"
 
 #: src/theme.tsx:319
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx:808
-#: src/features/support/SupportTicketRoute.tsx:86
 #: src/components/results/ResultRow.tsx:432
 #: src/components/results/ResultRow.tsx:435
 #: src/components/results/ResultItem.tsx:860
@@ -4257,7 +4255,7 @@ msgstr "Controls how far charge forces act (higher = more global)"
 msgid "conversation"
 msgstr "conversation"
 
-#: src/features/support/SupportTicketRoute.tsx:59
+#: src/features/support/SupportTicketRoute.tsx:50
 #: src/features/support/staff/InboxPanel.tsx:146
 #: src/features/sidebar/hooks/useSearchHits.ts:226
 #: src/components/results/curate/ArgumentsTab.tsx:236
@@ -5307,7 +5305,7 @@ msgstr "dembrane staff requested access"
 msgid "dembrane v3"
 msgstr "dembrane v3"
 
-#: src/features/support/parts.tsx:119
+#: src/features/support/parts.tsx:117
 msgid "dembrane: {text}"
 msgstr "dembrane: {text}"
 
@@ -7571,7 +7569,7 @@ msgstr "IBAN"
 msgid "ID"
 msgstr "ID"
 
-#: src/features/support/parts.tsx:65
+#: src/features/support/parts.tsx:63
 msgid "Idea"
 msgstr "Idea"
 
@@ -9231,7 +9229,7 @@ msgstr "Message"
 msgid "Message is too long (maximum 32,000 characters). Please attach conversations or shorten your message."
 msgstr "Message is too long (maximum 32,000 characters). Please attach conversations or shorten your message."
 
-#: src/features/support/SupportTicketRoute.tsx:163
+#: src/features/support/SupportTicketRoute.tsx:151
 #: src/features/support/staff/TicketPanes.tsx:92
 msgid "Messages"
 msgstr "Messages"
@@ -9680,7 +9678,7 @@ msgstr "New projects no longer add dembrane as a default transcription term."
 #~ msgid "New runs"
 #~ msgstr "New runs"
 
-#: src/features/support/SupportRoute.tsx:69
+#: src/features/support/SupportRoute.tsx:78
 #: src/features/support/NewTicketModal.tsx:50
 #: src/features/support/staff/StaffNewTicketModal.tsx:34
 #: src/features/support/staff/InboxPanel.tsx:235
@@ -10050,7 +10048,7 @@ msgstr "No one with this email"
 msgid "No one's on the workspace yet."
 msgstr "No one's on the workspace yet."
 
-#: src/features/support/parts.tsx:202
+#: src/features/support/parts.tsx:176
 msgid "No open tickets. Ask us anything, we answer here."
 msgstr "No open tickets. Ask us anything, we answer here."
 
@@ -10212,7 +10210,7 @@ msgstr "No tensions yet. They appear after the first analysis."
 msgid "No tickets here."
 msgstr "No tickets here."
 
-#: src/features/support/SupportRoute.tsx:82
+#: src/features/support/SupportRoute.tsx:91
 msgid "No tickets yet. Ask us anything, we answer here."
 msgstr "No tickets yet. Ask us anything, we answer here."
 
@@ -13016,7 +13014,7 @@ msgstr "Replay"
 msgid "Replies to participants"
 msgstr "Replies to participants"
 
-#: src/features/support/SupportTicketRoute.tsx:224
+#: src/features/support/SupportTicketRoute.tsx:223
 #: src/features/support/staff/TicketPanes.tsx:171
 #: src/features/support/staff/TicketPanes.tsx:223
 msgid "Reply"
@@ -13344,6 +13342,7 @@ msgid "Resolve"
 msgstr "Resolve"
 
 #: src/features/support/labels.ts:12
+#: src/features/support/SupportTicketRoute.tsx:187
 #: src/features/support/staff/labels.ts:12
 #: src/features/support/staff/labels.ts:18
 #: src/features/support/staff/MetricsView.tsx:138
@@ -13352,7 +13351,7 @@ msgstr "Resolve"
 msgid "Resolved"
 msgstr "Resolved"
 
-#: src/features/support/parts.tsx:220
+#: src/features/support/parts.tsx:194
 msgid "Resolved ({count})"
 msgstr "Resolved ({count})"
 
@@ -14278,7 +14277,7 @@ msgstr "Self-serve"
 
 #: src/routes/project/chat/ProjectChatRoute.tsx:1001
 #: src/routes/project/chat/NewChatRoute.tsx:656
-#: src/features/support/SupportTicketRoute.tsx:242
+#: src/features/support/SupportTicketRoute.tsx:244
 #: src/features/support/NewTicketModal.tsx:156
 #: src/components/feedback/ResponseFeedbackControls.tsx:219
 #: src/components/chat/AgenticChatPanel.tsx:2346
@@ -14934,7 +14933,7 @@ msgstr "Someone changed this while you had it open. Open it again to see their v
 msgid "Someone else"
 msgstr "Someone else"
 
-#: src/features/support/parts.tsx:121
+#: src/features/support/parts.tsx:119
 #: src/features/support/labels.ts:79
 msgid "Someone from your team"
 msgstr "Someone from your team"
@@ -15542,16 +15541,16 @@ msgstr "Summary will be available once the conversation is transcribed"
 msgid "Superseded"
 msgstr "Superseded"
 
-#: src/features/support/SupportTicketRoute.tsx:73
-#: src/features/support/SupportRoute.tsx:58
+#: src/features/support/SupportTicketRoute.tsx:63
+#: src/features/support/SupportRoute.tsx:67
 #: src/features/support/staff/InboxPanel.tsx:217
 #: src/features/sidebar/views/HelpView.tsx:28
 #: src/features/sidebar/blocks/HelpBlock.tsx:48
 msgid "Support"
 msgstr "Support"
 
-#: src/features/support/SupportTicketRoute.tsx:54
-#: src/features/support/SupportRoute.tsx:25
+#: src/features/support/SupportTicketRoute.tsx:46
+#: src/features/support/SupportRoute.tsx:43
 #: src/features/support/staff/InboxPanel.tsx:114
 msgid "Support | dembrane"
 msgstr "Support | dembrane"
@@ -16914,7 +16913,7 @@ msgstr "This sets the language participants see in the portal, including the que
 msgid "This stakeholder's role"
 msgstr "This stakeholder's role"
 
-#: src/features/support/SupportTicketRoute.tsx:198
+#: src/features/support/SupportTicketRoute.tsx:199
 msgid "This ticket is resolved. A reply opens it again."
 msgstr "This ticket is resolved. A reply opens it again."
 
@@ -18453,7 +18452,7 @@ msgstr "Watch live recordings, transcription progress, and errors across this pr
 msgid "Watch the walkthrough for an introduction to organisations, workspaces and projects."
 msgstr "Watch the walkthrough for an introduction to organisations, workspaces and projects."
 
-#: src/features/support/parts.tsx:196
+#: src/features/support/parts.tsx:170
 #: src/features/support/labels.ts:14
 msgid "We are on it"
 msgstr "We are on it"
@@ -19147,7 +19146,7 @@ msgstr "Workspaces you've been invited to join. Accept to start collaborating."
 msgid "add.tag.filter.modal.description"
 msgstr "Would you like to add this tag to your current filters?"
 
-#: src/features/support/SupportTicketRoute.tsx:225
+#: src/features/support/SupportTicketRoute.tsx:224
 #: src/features/support/staff/TicketPanes.tsx:180
 msgid "Write a reply"
 msgstr "Write a reply"
@@ -19190,6 +19189,7 @@ msgstr "Yes"
 #~ msgstr "you"
 
 #: src/features/support/labels.ts:77
+#: src/features/support/SupportTicketRoute.tsx:193
 #: src/features/support/staff/parts.tsx:36
 #: src/features/support/staff/labels.ts:70
 #: src/features/support/staff/TicketPanes.tsx:287
@@ -19475,7 +19475,7 @@ msgstr "You, your admins and dembrane can see this ticket."
 msgid "You, your admins and dembrane can see this."
 msgstr "You, your admins and dembrane can see this."
 
-#: src/features/support/parts.tsx:120
+#: src/features/support/parts.tsx:118
 msgid "You: {text}"
 msgstr "You: {text}"
 
@@ -19877,7 +19877,7 @@ msgstr "Your responses"
 msgid "error.fallback.sign_in"
 msgstr "Your session has ended. Log in again to continue."
 
-#: src/features/support/parts.tsx:191
+#: src/features/support/parts.tsx:165
 msgid "Your turn"
 msgstr "Your turn"
 
