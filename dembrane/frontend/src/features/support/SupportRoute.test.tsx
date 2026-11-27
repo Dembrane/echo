@@ -326,6 +326,16 @@ it("unfolds Resolved when the open ticket is resolved", async () => {
 	).toBe("true");
 });
 
+it("Esc closes the peek, keeping where Support was opened from", async () => {
+	panels(two, { pathname: "/en-US/support/t1", state: { from: "/en-US/p" } });
+	expect(await screen.findByTestId("support-peek")).toBeTruthy();
+	fireEvent.keyDown(window, { key: "Escape" });
+	await waitFor(() => expect(screen.queryByTestId("support-peek")).toBeNull());
+	expect(JSON.parse(screen.getByTestId("state").textContent ?? "")).toEqual({
+		from: "/en-US/p",
+	});
+});
+
 it("Close goes back to the whole-page list", async () => {
 	panels(two, { pathname: "/en-US/support/t1", state: { from: "/en-US/p" } });
 	fireEvent.click(await screen.findByRole("link", { name: "Close" }));

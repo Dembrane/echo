@@ -1,18 +1,23 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { Button, Loader, Title } from "@mantine/core";
-import { useDisclosure, useDocumentTitle } from "@mantine/hooks";
+import {
+	useDisclosure,
+	useDocumentTitle,
+	useWindowEvent,
+} from "@mantine/hooks";
 import { PlusIcon } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { Outlet, useLocation, useNavigate, useParams } from "react-router";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
+import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { useMyTickets } from "./api";
 import { NewTicketModal } from "./NewTicketModal";
 import type { Compose, SupportState } from "./origin";
 import { TicketList } from "./parts";
 import classes from "./support.module.css";
 
-/** One layout: the list on the left; opening a ticket narrows it to a column and slides the ticket in beside it. */
+/** The list is the page; an open ticket slides in over its right side as a peek. */
 export const SupportRoute = () => {
 	const { ticketId } = useParams();
 	const open = !!ticketId;
@@ -34,6 +39,15 @@ export const SupportRoute = () => {
 			state: state.from ? { from: state.from } : null,
 		});
 	}, [state, location.pathname, location.search, navigate, raise.open]);
+	const go = useI18nNavigate();
+	// Esc closes the peek as its X does, keeping where Support was opened from.
+	useWindowEvent("keydown", (e) => {
+		if (e.key !== "Escape" || !open || raising || e.defaultPrevented) return;
+		const back = state?.back;
+		go("/support", {
+			state: back ? (state?.from ? { from: state.from } : null) : state,
+		});
+	});
 	// Fetch the ticket view early so opening one does not wait on its code.
 	useEffect(() => {
 		void import("./SupportTicketRoute");
@@ -80,7 +94,11 @@ export const SupportRoute = () => {
 						{list}
 					</div>
 				</div>
-				<Outlet />
+				{open && (
+					<div className={classes.peek} data-testid="support-peek">
+						<Outlet />
+					</div>
+				)}
 			</div>
 			<NewTicketModal
 				opened={raising}

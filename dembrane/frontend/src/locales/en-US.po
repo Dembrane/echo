@@ -9680,7 +9680,7 @@ msgstr "New projects no longer add dembrane as a default transcription term."
 #~ msgid "New runs"
 #~ msgstr "New runs"
 
-#: src/features/support/SupportRoute.tsx:55
+#: src/features/support/SupportRoute.tsx:69
 #: src/features/support/NewTicketModal.tsx:50
 #: src/features/support/staff/StaffNewTicketModal.tsx:34
 #: src/features/support/staff/InboxPanel.tsx:235
@@ -10212,7 +10212,7 @@ msgstr "No tensions yet. They appear after the first analysis."
 msgid "No tickets here."
 msgstr "No tickets here."
 
-#: src/features/support/SupportRoute.tsx:68
+#: src/features/support/SupportRoute.tsx:82
 msgid "No tickets yet. Ask us anything, we answer here."
 msgstr "No tickets yet. Ask us anything, we answer here."
 
@@ -15543,7 +15543,7 @@ msgid "Superseded"
 msgstr "Superseded"
 
 #: src/features/support/SupportTicketRoute.tsx:73
-#: src/features/support/SupportRoute.tsx:44
+#: src/features/support/SupportRoute.tsx:58
 #: src/features/support/staff/InboxPanel.tsx:217
 #: src/features/sidebar/views/HelpView.tsx:28
 #: src/features/sidebar/blocks/HelpBlock.tsx:48
@@ -15551,7 +15551,7 @@ msgid "Support"
 msgstr "Support"
 
 #: src/features/support/SupportTicketRoute.tsx:54
-#: src/features/support/SupportRoute.tsx:20
+#: src/features/support/SupportRoute.tsx:25
 #: src/features/support/staff/InboxPanel.tsx:114
 msgid "Support | dembrane"
 msgstr "Support | dembrane"

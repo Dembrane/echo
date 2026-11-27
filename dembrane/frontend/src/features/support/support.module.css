@@ -1,52 +1,27 @@
-/* One layout for both states: the list narrows to a column and the ticket slides in beside it. */
+/* The list is the page; an open ticket slides in over its right side as a peek. */
 .panels {
-	display: flex;
 	height: 100%;
 	min-height: 0;
+	position: relative;
 }
 
 .listPanel {
-	border-right: var(--app-stroke) solid transparent;
-	flex: 0 0 100%;
-	min-height: 0;
-	min-width: 0;
+	height: 100%;
 	overflow-y: auto;
-	transition:
-		flex-basis 0.3s ease,
-		border-color 0.3s ease;
-}
-
-.panels[data-open] .listPanel {
-	border-right-color: var(--app-quiet);
-	flex-basis: 360px;
 }
 
 /* Row text lines up with the page edge every other page uses. */
 .listInner {
 	max-width: 768px;
 	padding: 40px 24px;
-	transition: padding 0.3s ease;
 }
 
-.panels[data-open] .listInner {
-	padding: 0;
-}
-
+/* New ticket sits beside the title, so the peek never covers it. */
 .listHead {
 	align-items: center;
-	border-bottom: var(--app-stroke) solid transparent;
 	display: flex;
-	gap: var(--mantine-spacing-sm);
-	justify-content: space-between;
+	gap: var(--mantine-spacing-lg);
 	padding: 0 16px 16px;
-	transition:
-		padding 0.3s ease,
-		border-color 0.3s ease;
-}
-
-.panels[data-open] .listHead {
-	border-bottom-color: var(--app-quiet);
-	padding: 14px 16px 12px;
 }
 
 @media (max-width: 47.99em) {
@@ -55,10 +30,39 @@
 	}
 }
 
-/* A phone or tablet: the list or the conversation, one at a time. */
+/* Only the peek moves, and only by transform, so nothing reflows while it slides. */
+.peek {
+	animation: peekIn 0.22s cubic-bezier(0.2, 0, 0, 1);
+	background: var(--app-background);
+	border-left: var(--app-stroke) solid var(--app-quiet);
+	bottom: 0;
+	box-shadow: var(--app-float);
+	display: flex;
+	position: absolute;
+	right: 0;
+	top: 0;
+	width: min(720px, 62%);
+	z-index: 2;
+}
+
+@keyframes peekIn {
+	from {
+		transform: translateX(100%);
+	}
+}
+
+/* A phone or tablet: the peek covers the list. */
 @media (max-width: 61.99em) {
-	.panels[data-open] .listPanel {
-		display: none;
+	.peek {
+		border-left: 0;
+		box-shadow: none;
+		width: 100%;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.peek {
+		animation: none;
 	}
 }
 
@@ -154,31 +158,12 @@
 
 /* The conversation: header, the thread that scrolls, the composer at the bottom. */
 .conv {
-	animation: convIn 0.3s ease 0.08s both;
 	display: flex;
 	flex: 1 1 0;
 	flex-direction: column;
 	height: 100%;
 	min-height: 0;
 	min-width: 0;
-}
-
-@keyframes convIn {
-	from {
-		opacity: 0;
-		transform: translateX(24px);
-	}
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.conv {
-		animation: none;
-	}
-	.listPanel,
-	.listInner,
-	.listHead {
-		transition: none;
-	}
 }
 
 .convHead {
