@@ -661,30 +661,6 @@ run("support routes", () => {
     expect((await open(staff, staffUrl))[0]).toBe(307);
   });
 
-  test("an imported ticket's feedback/ image opens for its requester, a workspace admin and staff", async () => {
-    const { orgId, ws, requester, wsAdmin } = await team();
-    const [ticket, first, report] = [newId(), newId(), newId()];
-    const key = `feedback/${report}/0-old.png`;
-    await files.put(key, "png", "image/png");
-    await sql`insert into support_ticket (id, kind, scope, org_id, workspace_id, subject, status, opened_by,
-        requester_user_id, source, context, resolved_at, forwarded_at, created_at, updated_at)
-      values (${ticket}, 'request', 'workspace', ${orgId}, ${ws}, 'Old report', 'resolved', ${requester.directusUserId},
-        ${requester.directusUserId}, 'import', ${JSON.stringify({ import_id: report })}::jsonb, now(), now(), now(), now())`;
-    await sql`insert into support_ticket_message (id, ticket_id, author_user_id, from_staff, visibility, body, attachments)
-      values (${first}, ${ticket}, ${requester.directusUserId}, false, 'public', 'It broke',
-        ${JSON.stringify([{ key, filename: "old.png", content_type: "image/png", size: 0 }])}::jsonb)`;
-    const preview = `http://files.test/_local-storage/${key}?expires=`;
-    for (const as of [requester, wsAdmin]) {
-      const [status, location] = await open(as, `${T}/${ticket}/messages/${first}/attachments/0`);
-      expect([status, String(location).startsWith(preview)]).toEqual([307, true]);
-    }
-    const [status, location] = await open(
-      staff,
-      `${S}/tickets/${ticket}/messages/${first}/attachments/0`,
-    );
-    expect([status, String(location).startsWith(preview)]).toEqual([307, true]);
-  });
-
   test("images past feedback's limits are refused before anything is stored or counted", async () => {
     const { ws, requester } = await team();
     const five = [1, 2, 3, 4, 5].map((i) => png(`${i}.png`));

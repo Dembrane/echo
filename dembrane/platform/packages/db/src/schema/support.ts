@@ -23,7 +23,7 @@ export const SUPPORT_TICKET_LISTS = {
   kind: ["request", "feedback", "internal"],
   scope: ["workspace", "account", "unplaced", "internal"],
   category: ["problem", "question", "billing", "account_access", "idea"],
-  source: ["app", "feedback", "assistant", "mcp", "staff", "accounts", "import"],
+  source: ["app", "feedback", "assistant", "mcp", "staff", "accounts"],
   visibility: ["public", "internal_note"],
 } as const;
 const L = SUPPORT_TICKET_LISTS;

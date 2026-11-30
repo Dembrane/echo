@@ -77,7 +77,7 @@ EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
 --> statement-breakpoint
 DO $$ BEGIN
-	ALTER TABLE "support_ticket" ADD CONSTRAINT "support_ticket_source_check" CHECK ("support_ticket"."source" in ('app', 'feedback', 'assistant', 'mcp', 'staff', 'accounts', 'import'));
+	ALTER TABLE "support_ticket" ADD CONSTRAINT "support_ticket_source_check" CHECK ("support_ticket"."source" in ('app', 'feedback', 'assistant', 'mcp', 'staff', 'accounts'));
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
 --> statement-breakpoint

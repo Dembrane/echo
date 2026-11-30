@@ -20,7 +20,6 @@ export const sourceLabel = (s: TicketSource): string =>
 		app: t`Support page`,
 		assistant: t`Assistant`,
 		feedback: t`Give feedback`,
-		import: t`Imported`,
 		mcp: t`Assistant`,
 		staff: t`From dembrane`,
 	})[s];

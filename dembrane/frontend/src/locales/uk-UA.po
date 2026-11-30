@@ -1257,7 +1257,7 @@ msgstr "Проєкт містить усе, що стосується одніє
 msgid "A public page needs a higher plan. Switch Public page off under Share to show the other changes."
 msgstr "Публічна сторінка потребує вищого тарифу. Вимкни «Публічна сторінка» в розділі «Поділитися», щоб показати інші зміни."
 
-#: src/features/support/labels.ts:34
+#: src/features/support/labels.ts:33
 msgid "A question"
 msgstr "Запитання"
 
@@ -1435,7 +1435,7 @@ msgstr "Account"
 msgid "Account & security"
 msgstr "Акаунт і безпека"
 
-#: src/features/support/labels.ts:30
+#: src/features/support/labels.ts:29
 msgid "Account and access"
 msgstr "Акаунт і доступ"
 
@@ -2202,7 +2202,7 @@ msgstr "An error occurred."
 msgid "An event or a workshop."
 msgstr "Подія або воркшоп."
 
-#: src/features/support/labels.ts:32
+#: src/features/support/labels.ts:31
 msgid "An idea"
 msgstr "Ідея"
 
@@ -2675,7 +2675,7 @@ msgstr "Виконавець"
 
 #: src/routes/settings/UserSettingsRoute.tsx:119
 #: src/features/support/labels.ts:21
-#: src/features/support/labels.ts:24
+#: src/features/support/labels.ts:23
 #: src/features/sidebar/views/user/UserSettingsView.tsx:33
 msgid "Assistant"
 msgstr "Асистент"
@@ -3048,7 +3048,7 @@ msgstr "Оплачується за тарифом вашої організац
 #: src/routes/organisation/OrganisationRoute.tsx:862
 #: src/routes/organisation/OrganisationRoute.tsx:914
 #: src/lib/roles.ts:13
-#: src/features/support/labels.ts:31
+#: src/features/support/labels.ts:30
 #: src/features/sidebar/views/org/OrgSettingsView.tsx:49
 #: src/components/invite/RoleSelect.tsx:48
 msgid "Billing"
@@ -3137,7 +3137,7 @@ msgstr "Build custom dashboards with real-time conversation data"
 msgid "by {by}"
 msgstr "автор: {by}"
 
-#: src/features/support/labels.ts:66
+#: src/features/support/labels.ts:65
 msgid "by {name}"
 msgstr "від {name}"
 
@@ -6951,7 +6951,7 @@ msgstr "З {quoteCount, plural, one {# цитати} few {# цитат} many {# 
 #~ msgid "From {quotes, plural, one {# quote} other {# quotes}} in {conversations, plural, one {# conversation} other {# conversations}}"
 #~ msgstr ""
 
-#: src/features/support/labels.ts:25
+#: src/features/support/labels.ts:24
 msgid "From dembrane"
 msgstr "Від dembrane"
 
@@ -7633,7 +7633,6 @@ msgstr "Стиль зображення"
 msgid "Images must be under {MAX_FILE_MB}MB"
 msgstr "Зображення мають бути менші за {MAX_FILE_MB} МБ"
 
-#: src/features/support/labels.ts:23
 #: src/components/map/panels/shared.tsx:131
 msgid "Imported"
 msgstr "Імпортовано"
@@ -10729,7 +10728,7 @@ msgstr "Лише адміністратори робочого простору 
 msgid "Only workspace admins can change these settings. Ask an admin if something needs updating."
 msgstr "Лише адміністратори робочого простору можуть змінювати ці налаштування. Зверніться до адміністратора, якщо потрібно щось оновити."
 
-#: src/features/support/labels.ts:97
+#: src/features/support/labels.ts:96
 msgid "Only you and dembrane can see this ticket."
 msgstr "Лише ви та dembrane бачать цей запит."
 
@@ -14934,7 +14933,7 @@ msgid "Someone else"
 msgstr "Хтось інший"
 
 #: src/features/support/parts.tsx:119
-#: src/features/support/labels.ts:79
+#: src/features/support/labels.ts:78
 msgid "Someone from your team"
 msgstr "Хтось із вашої команди"
 
@@ -15040,7 +15039,7 @@ msgstr "Щось пішло не так. Спробуйте ще раз і зв�
 msgid "Something went wrong. Try again, and contact support if it keeps happening."
 msgstr "Щось пішло не так. Спробуйте ще раз і зверніться до підтримки, якщо проблема не зникає."
 
-#: src/features/support/labels.ts:33
+#: src/features/support/labels.ts:32
 msgid "Something's wrong"
 msgstr "Щось не працює"
 
@@ -16226,11 +16225,11 @@ msgstr "На іншому пристрої сеанс залишиться ак�
 msgid "The other side of this tension"
 msgstr "Інша сторона цього напруження"
 
-#: src/features/support/labels.ts:94
+#: src/features/support/labels.ts:93
 msgid "The owners, admins and billing members of {org} and dembrane can see this ticket."
 msgstr "Цей тікет бачать власники, адміністратори та відповідальні за оплату в {org}, а також dembrane."
 
-#: src/features/support/labels.ts:95
+#: src/features/support/labels.ts:94
 msgid "The owners, admins and billing members of your organisation and dembrane can see this ticket."
 msgstr "Цей тікет бачать власники, адміністратори та відповідальні за оплату у вашій організації, а також dembrane."
 
@@ -16242,7 +16241,7 @@ msgstr "Сторінка, якої стосується ця відповідь.
 msgid "The participant flow has clearer microphone checks."
 msgstr "У сценарії учасника перевірка мікрофона стала зрозумілішою."
 
-#: src/features/support/labels.ts:91
+#: src/features/support/labels.ts:90
 msgid "The person who opened it, the admins of {place} and dembrane can see this ticket."
 msgstr "Цей тікет бачать автор запиту, адміністратори {place} та dembrane."
 
@@ -18159,8 +18158,12 @@ msgid "Using webhooks? We'd love to hear from you"
 msgstr "Using webhooks? We'd love to hear from you"
 
 #: src/features/support/staff/MetricsView.tsx:382
-msgid "UTC months. Medians count requests only and leave out tickets dembrane opened. Internal tickets are left out of the monthly counts; imported ones count only as opened. A reopened ticket leaves the month it was resolved in."
-msgstr "Місяці за UTC. Медіани враховують лише звернення й не включають тікети, створені dembrane. Внутрішні тікети не входять до щомісячного підрахунку; імпортовані рахуються лише як відкриті. Якщо тікет відкрито знову, він виключається з місяця, коли його було вирішено."
+#~ msgid "UTC months. Medians count requests only and leave out tickets dembrane opened. Internal tickets are left out of the monthly counts; imported ones count only as opened. A reopened ticket leaves the month it was resolved in."
+#~ msgstr "Місяці за UTC. Медіани враховують лише звернення й не включають тікети, створені dembrane. Внутрішні тікети не входять до щомісячного підрахунку; імпортовані рахуються лише як відкриті. Якщо тікет відкрито знову, він виключається з місяця, коли його було вирішено."
+
+#: src/features/support/staff/MetricsView.tsx:382
+msgid "UTC months. Medians count requests only and leave out tickets dembrane opened. Internal tickets are left out of the monthly counts. A reopened ticket leaves the month it was resolved in."
+msgstr "Місяці за UTC. Медіани враховують лише запити та не містять тікетів, відкритих dembrane. Внутрішні тікети не входять до щомісячних підрахунків. Повторно відкритий тікет виключається з місяця, у якому його було вирішено."
 
 #: src/features/support/staff/MetricsView.tsx:83
 #~ msgid "UTC months. Medians count requests only and leave out tickets dembrane opened. Internal tickets are left out of the monthly rows, imported ones count only as opened."
@@ -19190,7 +19193,7 @@ msgstr "Так"
 #~ msgid "you"
 #~ msgstr "ви"
 
-#: src/features/support/labels.ts:77
+#: src/features/support/labels.ts:76
 #: src/features/support/SupportTicketRoute.tsx:193
 #: src/features/support/staff/parts.tsx:36
 #: src/features/support/staff/labels.ts:70
@@ -19464,11 +19467,11 @@ msgstr "Ви зупинили цей запуск."
 msgid "You were trying to {action}."
 msgstr "Ви намагалися {action}."
 
-#: src/features/support/labels.ts:90
+#: src/features/support/labels.ts:89
 msgid "You, the admins of {place} and dembrane can see this ticket."
 msgstr "Цей тікет бачите ви, адміністратори {place} та dembrane."
 
-#: src/features/support/labels.ts:88
+#: src/features/support/labels.ts:87
 #: src/features/support/NewTicketModal.tsx:160
 msgid "You, your admins and dembrane can see this ticket."
 msgstr "Ви, ваші адміністратори та dembrane бачать цей запит."

@@ -525,15 +525,15 @@ run("support, staff side", () => {
     const open = await raise(requester, ws);
     const done = await raise(requester, ws, { now: at(1) });
     await staffResolve(db, done.id, at(2));
-    const imported = newId();
+    const unplaced = newId();
     await sql`insert into support_ticket (id, subject, scope, kind, status, source, org_id, created_at, updated_at)
-      values (${imported}, 'Old report', 'unplaced', 'request', 'resolved', 'import', ${orgId}, ${at(3)}, ${at(3)})`;
+      values (${unplaced}, 'Old report', 'unplaced', 'request', 'resolved', 'staff', ${orgId}, ${at(3)}, ${at(3)})`;
     await raise(labs, labsWs, { subject: "Acme export" });
     await raise(await person(), null, { subject: `Acme ${orgId}` });
     const listed = async (queue: Queue, q: string | null = null) =>
       (await inbox(db, staff.directusUserId, queue, q, orgId)).map((r) => r.id);
     for (const queue of ["unassigned", "mine", "resolved"] as const)
-      expect(await listed(queue)).toEqual([imported, done.id, open.id]);
+      expect(await listed(queue)).toEqual([unplaced, done.id, open.id]);
     expect(await listed("all", `#${open.number}`)).toEqual([open.id]);
     const [n] = await sql`select count(*)::int as n from support_ticket
       where org_id = ${orgId} and kind <> 'internal'`;

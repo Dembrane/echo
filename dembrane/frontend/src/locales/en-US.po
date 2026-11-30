@@ -1257,7 +1257,7 @@ msgstr "A project holds everything for one topic. Share its link with participan
 msgid "A public page needs a higher plan. Switch Public page off under Share to show the other changes."
 msgstr "A public page needs a higher plan. Switch Public page off under Share to show the other changes."
 
-#: src/features/support/labels.ts:34
+#: src/features/support/labels.ts:33
 msgid "A question"
 msgstr "A question"
 
@@ -1435,7 +1435,7 @@ msgstr "Account"
 msgid "Account & security"
 msgstr "Account & security"
 
-#: src/features/support/labels.ts:30
+#: src/features/support/labels.ts:29
 msgid "Account and access"
 msgstr "Account and access"
 
@@ -2202,7 +2202,7 @@ msgstr "An error occurred."
 msgid "An event or a workshop."
 msgstr "An event or a workshop."
 
-#: src/features/support/labels.ts:32
+#: src/features/support/labels.ts:31
 msgid "An idea"
 msgstr "An idea"
 
@@ -2675,7 +2675,7 @@ msgstr "Assignee"
 
 #: src/routes/settings/UserSettingsRoute.tsx:119
 #: src/features/support/labels.ts:21
-#: src/features/support/labels.ts:24
+#: src/features/support/labels.ts:23
 #: src/features/sidebar/views/user/UserSettingsView.tsx:33
 msgid "Assistant"
 msgstr "Assistant"
@@ -3048,7 +3048,7 @@ msgstr "Billed under your organisation's plan, alongside your other workspaces."
 #: src/routes/organisation/OrganisationRoute.tsx:862
 #: src/routes/organisation/OrganisationRoute.tsx:914
 #: src/lib/roles.ts:13
-#: src/features/support/labels.ts:31
+#: src/features/support/labels.ts:30
 #: src/features/sidebar/views/org/OrgSettingsView.tsx:49
 #: src/components/invite/RoleSelect.tsx:48
 msgid "Billing"
@@ -3137,7 +3137,7 @@ msgstr "Build custom dashboards with real-time conversation data"
 msgid "by {by}"
 msgstr "by {by}"
 
-#: src/features/support/labels.ts:66
+#: src/features/support/labels.ts:65
 msgid "by {name}"
 msgstr "by {name}"
 
@@ -6951,7 +6951,7 @@ msgstr "From {quoteCount, plural, one {# quote} other {# quotes}} in {conversati
 #~ msgid "From {quotes, plural, one {# quote} other {# quotes}} in {conversations, plural, one {# conversation} other {# conversations}}"
 #~ msgstr "From {quotes, plural, one {# quote} other {# quotes}} in {conversations, plural, one {# conversation} other {# conversations}}"
 
-#: src/features/support/labels.ts:25
+#: src/features/support/labels.ts:24
 msgid "From dembrane"
 msgstr "From dembrane"
 
@@ -7633,7 +7633,6 @@ msgstr "Image style"
 msgid "Images must be under {MAX_FILE_MB}MB"
 msgstr "Images must be under {MAX_FILE_MB}MB"
 
-#: src/features/support/labels.ts:23
 #: src/components/map/panels/shared.tsx:131
 msgid "Imported"
 msgstr "Imported"
@@ -10729,7 +10728,7 @@ msgstr "Only workspace admins can change the legal basis."
 msgid "Only workspace admins can change these settings. Ask an admin if something needs updating."
 msgstr "Only workspace admins can change these settings. Ask an admin if something needs updating."
 
-#: src/features/support/labels.ts:97
+#: src/features/support/labels.ts:96
 msgid "Only you and dembrane can see this ticket."
 msgstr "Only you and dembrane can see this ticket."
 
@@ -14934,7 +14933,7 @@ msgid "Someone else"
 msgstr "Someone else"
 
 #: src/features/support/parts.tsx:119
-#: src/features/support/labels.ts:79
+#: src/features/support/labels.ts:78
 msgid "Someone from your team"
 msgstr "Someone from your team"
 
@@ -15040,7 +15039,7 @@ msgstr "Something went wrong. Try again, and contact support if it keeps happeni
 msgid "Something went wrong. Try again, and contact support if it keeps happening."
 msgstr "Something went wrong. Try again, and contact support if it keeps happening."
 
-#: src/features/support/labels.ts:33
+#: src/features/support/labels.ts:32
 msgid "Something's wrong"
 msgstr "Something's wrong"
 
@@ -16225,11 +16224,11 @@ msgstr "The other device will stay signed in."
 msgid "The other side of this tension"
 msgstr "The other side of this tension"
 
-#: src/features/support/labels.ts:94
+#: src/features/support/labels.ts:93
 msgid "The owners, admins and billing members of {org} and dembrane can see this ticket."
 msgstr "The owners, admins and billing members of {org} and dembrane can see this ticket."
 
-#: src/features/support/labels.ts:95
+#: src/features/support/labels.ts:94
 msgid "The owners, admins and billing members of your organisation and dembrane can see this ticket."
 msgstr "The owners, admins and billing members of your organisation and dembrane can see this ticket."
 
@@ -16241,7 +16240,7 @@ msgstr "The page this answer refers to."
 msgid "The participant flow has clearer microphone checks."
 msgstr "The participant flow has clearer microphone checks."
 
-#: src/features/support/labels.ts:91
+#: src/features/support/labels.ts:90
 msgid "The person who opened it, the admins of {place} and dembrane can see this ticket."
 msgstr "The person who opened it, the admins of {place} and dembrane can see this ticket."
 
@@ -18158,8 +18157,12 @@ msgid "Using webhooks? We'd love to hear from you"
 msgstr "Using webhooks? We'd love to hear from you"
 
 #: src/features/support/staff/MetricsView.tsx:382
-msgid "UTC months. Medians count requests only and leave out tickets dembrane opened. Internal tickets are left out of the monthly counts; imported ones count only as opened. A reopened ticket leaves the month it was resolved in."
-msgstr "UTC months. Medians count requests only and leave out tickets dembrane opened. Internal tickets are left out of the monthly counts; imported ones count only as opened. A reopened ticket leaves the month it was resolved in."
+#~ msgid "UTC months. Medians count requests only and leave out tickets dembrane opened. Internal tickets are left out of the monthly counts; imported ones count only as opened. A reopened ticket leaves the month it was resolved in."
+#~ msgstr "UTC months. Medians count requests only and leave out tickets dembrane opened. Internal tickets are left out of the monthly counts; imported ones count only as opened. A reopened ticket leaves the month it was resolved in."
+
+#: src/features/support/staff/MetricsView.tsx:382
+msgid "UTC months. Medians count requests only and leave out tickets dembrane opened. Internal tickets are left out of the monthly counts. A reopened ticket leaves the month it was resolved in."
+msgstr "UTC months. Medians count requests only and leave out tickets dembrane opened. Internal tickets are left out of the monthly counts. A reopened ticket leaves the month it was resolved in."
 
 #: src/features/support/staff/MetricsView.tsx:83
 #~ msgid "UTC months. Medians count requests only and leave out tickets dembrane opened. Internal tickets are left out of the monthly rows, imported ones count only as opened."
@@ -19188,7 +19191,7 @@ msgstr "Yes"
 #~ msgid "you"
 #~ msgstr "you"
 
-#: src/features/support/labels.ts:77
+#: src/features/support/labels.ts:76
 #: src/features/support/SupportTicketRoute.tsx:193
 #: src/features/support/staff/parts.tsx:36
 #: src/features/support/staff/labels.ts:70
@@ -19462,11 +19465,11 @@ msgstr "You stopped this run."
 msgid "You were trying to {action}."
 msgstr "You were trying to {action}."
 
-#: src/features/support/labels.ts:90
+#: src/features/support/labels.ts:89
 msgid "You, the admins of {place} and dembrane can see this ticket."
 msgstr "You, the admins of {place} and dembrane can see this ticket."
 
-#: src/features/support/labels.ts:88
+#: src/features/support/labels.ts:87
 #: src/features/support/NewTicketModal.tsx:160
 msgid "You, your admins and dembrane can see this ticket."
 msgstr "You, your admins and dembrane can see this ticket."

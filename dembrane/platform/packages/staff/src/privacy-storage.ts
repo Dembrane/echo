@@ -337,25 +337,9 @@ export function privacyStorage(db: Db) {
         .from(support_ticket)
         .where(or(eq(support_ticket.requesterUserId, p.id), eq(support_ticket.openedBy, p.id)))
         .orderBy(asc(support_ticket.createdAt), asc(support_ticket.number));
-      // The stored original of an imported request: the import's note, which has no author.
-      const originals = await db
-        .select({ ticketId: support_ticket_message.ticketId, body: support_ticket_message.body })
-        .from(support_ticket_message)
-        .innerJoin(support_ticket, eq(support_ticket.id, support_ticket_message.ticketId))
-        .where(
-          and(
-            eq(support_ticket.requesterUserId, p.id),
-            eq(support_ticket.source, "import"),
-            isNull(support_ticket_message.authorUserId),
-            eq(support_ticket_message.visibility, "internal_note"),
-          ),
-        )
-        .orderBy(asc(support_ticket_message.createdAt), asc(support_ticket_message.id));
-      const tickets = rows.map(({ id, requester, context, ...t }) => {
-        if (requester !== p.id) return t;
-        const imported = originals.filter((o) => o.ticketId === id).map((o) => o.body);
-        return { ...t, context, ...(imported.length && { imported_from: imported }) };
-      });
+      const tickets = rows.map(({ id: _id, requester, context, ...t }) =>
+        requester === p.id ? { ...t, context } : t,
+      );
       const publicMessages = await db
         .select({
           id: support_ticket_message.id,

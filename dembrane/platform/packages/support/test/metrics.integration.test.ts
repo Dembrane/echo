@@ -56,12 +56,6 @@ run("support metrics", () => {
       resolved: 600,
     });
     await seed({
-      created: "2026-11-08T00:00:00Z",
-      source: "import",
-      firstResponse: 1,
-      resolved: 1,
-    });
-    await seed({
       created: "2026-11-06T00:00:00Z",
       kind: "internal",
       category: "billing",
@@ -137,16 +131,16 @@ run("support metrics", () => {
     expect(m.months).toEqual([
       {
         month: "2026-11",
-        opened: 7,
+        opened: 6,
         resolved: 4,
         firstResponseMinutes: 30,
         resolveMinutes: 780,
         topCategories: [
-          { category: null, count: 2 },
           { category: "account_access", count: 1 },
           { category: "billing", count: 1 },
           { category: "idea", count: 1 },
           { category: "problem", count: 1 },
+          { category: "question", count: 1 },
         ],
       },
       {
@@ -225,7 +219,7 @@ run("support metrics", () => {
     });
     expect(m.months.map((x) => [x.month, x.opened])).toEqual([
       ["2026-12", 2],
-      ["2026-11", 7],
+      ["2026-11", 6],
     ]);
   });
 

@@ -20,8 +20,7 @@ export type TicketSource =
 	| "assistant"
 	| "mcp"
 	| "staff"
-	| "accounts"
-	| "import";
+	| "accounts";
 type Named = { id: string; name: string };
 
 export interface Attachment {

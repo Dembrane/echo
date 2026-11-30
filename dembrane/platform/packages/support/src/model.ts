@@ -4,15 +4,7 @@ import type { ClientContext } from "./contract";
 export const TICKET_KINDS = ["request", "feedback", "internal"] as const;
 export const TICKET_SCOPES = ["workspace", "account", "unplaced", "internal"] as const;
 export const TICKET_STATUSES = ["waiting_on_dembrane", "waiting_on_customer", "resolved"] as const;
-export const TICKET_SOURCES = [
-  "app",
-  "feedback",
-  "assistant",
-  "mcp",
-  "staff",
-  "accounts",
-  "import",
-] as const;
+export const TICKET_SOURCES = ["app", "feedback", "assistant", "mcp", "staff", "accounts"] as const;
 export const TICKET_CATEGORIES = [
   "problem",
   "question",

@@ -421,13 +421,6 @@
       "when": 1795510253865,
       "tag": "0059_expand_support_ticket_forwarded_at",
       "breakpoints": true
-    },
-    {
-      "idx": 60,
-      "version": "7",
-      "when": 1795546653168,
-      "tag": "0060_expand_support_import",
-      "breakpoints": true
     }
   ]
 }

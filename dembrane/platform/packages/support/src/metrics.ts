@@ -61,13 +61,13 @@ export async function supportMetrics(
       select count(*)::int as resolved,
         ${median("created_at", "resolved_at", "k.kind = 'request' and k.source <> 'staff'")} as resolve
       from support_ticket k
-      where k.kind <> 'internal' and k.source <> 'import' and k.status in (${RESOLVED})
+      where k.kind <> 'internal' and k.status in (${RESOLVED})
         and k.resolved_at >= m.lo and k.resolved_at < m.hi
     ) r
     cross join lateral (
       select ${median("created_at", "first_response_at")} as first_response
       from support_ticket k
-      where k.kind = 'request' and k.source not in ('staff', 'import')
+      where k.kind = 'request' and k.source <> 'staff'
         and k.first_response_at >= m.lo and k.first_response_at < m.hi
     ) f
     cross join lateral (

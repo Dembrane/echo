@@ -65,7 +65,7 @@ export function shortWhen(iso: string, locale: string, now = new Date()) {
 export const staffSourceLabel = (s: TicketSource): string =>
 	s === "mcp" ? "MCP" : sourceLabel(s);
 
-// Any staff message with no author (an import note, an erased staff member) reads as dembrane.
+// A staff message with no author (an erased staff member) reads as dembrane.
 export const staffAuthorLabel = (m: StaffMessage): string => {
 	if (m.mine) return t`You`;
 	if (m.author_name) return m.author_name;

@@ -381,9 +381,8 @@ export function MetricsView() {
 			<Text size="xs" c="dimmed">
 				<Trans>
 					UTC months. Medians count requests only and leave out tickets dembrane
-					opened. Internal tickets are left out of the monthly counts; imported
-					ones count only as opened. A reopened ticket leaves the month it was
-					resolved in.
+					opened. Internal tickets are left out of the monthly counts. A reopened
+					ticket leaves the month it was resolved in.
 				</Trans>
 			</Text>
 		</Stack>
