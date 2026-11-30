@@ -99,6 +99,7 @@ const ORG_SECTION_LABELS: Record<string, string> = {
 };
 
 const ORG_SETTINGS_LABELS: Record<string, string> = {
+	"ai-provider": "AI provider",
 	billing: "Billing",
 	general: "General",
 	members: "Members",

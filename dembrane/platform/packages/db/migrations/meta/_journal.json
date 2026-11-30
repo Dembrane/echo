@@ -421,6 +421,27 @@
       "when": 1795627170307,
       "tag": "0059_expand_demo_staff_workspace_membership",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1795627699402,
+      "tag": "0060_expand_ai_provider_per_job",
+      "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1795636294439,
+      "tag": "0061_expand_model_call_recorded_at",
+      "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1795636303922,
+      "tag": "0062_expand_model_call_indexes_concurrently",
+      "breakpoints": true
     }
   ]
 }
