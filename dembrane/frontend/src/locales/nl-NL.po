@@ -409,7 +409,7 @@ msgid "{0} deleted"
 msgstr "{0} verwijderd"
 
 #. placeholder {0}: failed.length
-#: src/lib/api.ts:687
+#: src/lib/api.ts:694
 msgid "{0} file(s) failed to upload. Try those again."
 msgstr "{0} bestand(en) uploaden mislukt. Probeer die opnieuw."
 
@@ -1555,7 +1555,7 @@ msgstr "Voeg een projectdoel toe voordat je opslaat."
 msgid "Add a subject"
 msgstr "Voeg een onderwerp toe"
 
-#: src/portal/components/start/ParticipantInitiateForm.tsx:308
+#: src/portal/components/start/ParticipantInitiateForm.tsx:316
 msgid "Add all that apply"
 msgstr "Vink aan wat van toepassing is"
 
@@ -1905,7 +1905,7 @@ msgid "All"
 msgstr "Alles"
 
 #. placeholder {0}: payload.chunks.length
-#: src/lib/api.ts:817
+#: src/lib/api.ts:824
 msgid "All {0} file(s) uploaded successfully"
 msgstr "Alle {0} bestand(en) succesvol geüpload"
 
@@ -2750,7 +2750,7 @@ msgstr "Terug"
 
 #. js-lingui-explicit-id
 #: src/portal/layout/ParticipantHeader.tsx:94
-#: src/portal/components/start/ParticipantOnboardingCards.tsx:438
+#: src/portal/components/start/ParticipantOnboardingCards.tsx:458
 msgid "participant.button.back"
 msgstr "Terug"
 
@@ -3964,12 +3964,12 @@ msgid "participant.verify.instructions.button.next"
 msgstr "Doorgaan"
 
 #. js-lingui-explicit-id
-#: src/portal/components/start/ParticipantOnboardingCards.tsx:456
+#: src/portal/components/start/ParticipantOnboardingCards.tsx:476
 msgid "participant.button.next"
 msgstr "Doorgaan"
 
 #. js-lingui-explicit-id
-#: src/portal/components/start/ParticipantInitiateForm.tsx:345
+#: src/portal/components/start/ParticipantInitiateForm.tsx:353
 msgid "participant.ready.to.begin.button.text"
 msgstr "Doorgaan"
 
@@ -6648,7 +6648,7 @@ msgstr "Antwoord gekregen?"
 msgid "Grant licenses"
 msgstr "Licenties toekennen"
 
-#: src/portal/components/start/ParticipantInitiateForm.tsx:297
+#: src/portal/components/start/ParticipantInitiateForm.tsx:305
 msgid "Group 1, Table 3, etc."
 msgstr "Groep 1, Tafel 3, enz."
 
@@ -8926,7 +8926,7 @@ msgid "No canvases yet. Ask in chat when you want a live view of the conversatio
 msgstr "Nog geen canvassen. Vraag het in de chat als je een live beeld van de gesprekken wilt. Het eerste canvas komt hier te staan."
 
 #. js-lingui-explicit-id
-#: src/portal/components/start/ParticipantOnboardingCards.tsx:286
+#: src/portal/components/start/ParticipantOnboardingCards.tsx:299
 msgid "participant.onboarding.no.card"
 msgstr "Geen kaart beschikbaar voor de huidige taal en sectie."
 
@@ -10348,8 +10348,8 @@ msgstr "Betaald abonnement"
 msgid "partially completed"
 msgstr "deels afgerond"
 
-#: src/portal/components/start/ParticipantInitiateForm.tsx:136
-#: src/portal/components/start/ParticipantInitiateForm.tsx:197
+#: src/portal/components/start/ParticipantInitiateForm.tsx:142
+#: src/portal/components/start/ParticipantInitiateForm.tsx:204
 #: src/components/report/ConversationStatusTable.tsx:56
 msgid "Participant"
 msgstr "Deelnemer"
@@ -11482,7 +11482,7 @@ msgid "Ready by"
 msgstr "Klaar om"
 
 #. js-lingui-explicit-id
-#: src/portal/components/start/ParticipantOnboardingCards.tsx:346
+#: src/portal/components/start/ParticipantOnboardingCards.tsx:366
 msgid "participant.ready.to.begin"
 msgstr "Klaar om te beginnen?"
 
@@ -13143,7 +13143,7 @@ msgstr "Apart (klant)"
 msgid "Separate with commas, spaces, or new lines."
 msgstr "Scheid met komma's, spaties of nieuwe regels."
 
-#: src/portal/components/start/ParticipantInitiateForm.tsx:291
+#: src/portal/components/start/ParticipantInitiateForm.tsx:299
 msgid "Session name"
 msgstr "Sessienaam"
 
@@ -14416,7 +14416,7 @@ msgstr "Tag {0}"
 msgid "Tag deleted"
 msgstr "Tag verwijderd"
 
-#: src/portal/components/start/ParticipantInitiateForm.tsx:307
+#: src/portal/components/start/ParticipantInitiateForm.tsx:315
 #: src/components/project/ProjectTagsInput.tsx:281
 #: src/components/map/panels/MapSettingsMenu.tsx:267
 #: src/components/conversation/ProjectConversationsPanel.tsx:732
