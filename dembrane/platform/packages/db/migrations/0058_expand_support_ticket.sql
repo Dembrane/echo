@@ -86,8 +86,8 @@ DO $$ BEGIN
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
 --> statement-breakpoint
-CREATE OR REPLACE VIEW "account_ticket" AS SELECT id, org_id, subject, status, opened_by, resolved_at AS closed_at, created_at, updated_at FROM "support_ticket";--> statement-breakpoint
-CREATE OR REPLACE VIEW "account_ticket_message" AS SELECT id, ticket_id, author_user_id, from_staff, body, created_at FROM "support_ticket_message";--> statement-breakpoint
+CREATE OR REPLACE VIEW "account_ticket" AS SELECT id, org_id, subject, status, opened_by, resolved_at AS closed_at, created_at, updated_at FROM "support_ticket" WHERE scope = 'account';--> statement-breakpoint
+CREATE OR REPLACE VIEW "account_ticket_message" AS SELECT id, ticket_id, author_user_id, from_staff, body, created_at FROM "support_ticket_message" WHERE visibility = 'public' AND ticket_id IN (SELECT id FROM "support_ticket" WHERE scope = 'account');--> statement-breakpoint
 UPDATE "support_ticket" t SET requester_user_id = t.opened_by
 FROM (SELECT DISTINCT ON (ticket_id) ticket_id, from_staff FROM "support_ticket_message" ORDER BY ticket_id, created_at, id) f
 WHERE f.ticket_id = t.id AND NOT f.from_staff AND t.requester_user_id IS NULL AND t.opened_by IS NOT NULL;--> statement-breakpoint

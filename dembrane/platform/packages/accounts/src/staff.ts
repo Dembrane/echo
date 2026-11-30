@@ -1582,6 +1582,13 @@ export async function staffOpenTicket(
   );
 }
 
+/** The account card answers account questions; support tickets are the inbox's. */
+async function accountQuestion(d: AccountsDeps, orgId: string, ticketId: string, who: Signed) {
+  const ticket = await visibleTicket(d, orgId, ticketId, STAFF_VIEWER(who.directusUserId));
+  if (ticket.scope !== "account") throw new NotFoundError("question.not_found");
+  return ticket;
+}
+
 export async function staffReply(
   d: AccountsDeps,
   who: Signed,
@@ -1590,7 +1597,7 @@ export async function staffReply(
   input: { body: string; close: boolean },
 ) {
   const org = await staffOrg(d, orgId);
-  const ticket = await visibleTicket(d, org.id, ticketId, STAFF_VIEWER(who.directusUserId));
+  const ticket = await accountQuestion(d, org.id, ticketId, who);
   return cardTicket(
     d,
     who,
@@ -1621,7 +1628,7 @@ export async function staffReply(
 
 export async function closeTicket(d: AccountsDeps, who: Signed, orgId: string, ticketId: string) {
   const org = await staffOrg(d, orgId);
-  const ticket = await visibleTicket(d, org.id, ticketId, STAFF_VIEWER(who.directusUserId));
+  const ticket = await accountQuestion(d, org.id, ticketId, who);
   return cardTicket(
     d,
     who,

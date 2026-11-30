@@ -1415,6 +1415,20 @@ run("accounts routes against Postgres", () => {
     ).toBe(404);
   });
 
+  test("staff account routes reach account questions only, not the org's support tickets", async () => {
+    const id = newId();
+    await w.db.execute(sql`insert into support_ticket (id, org_id, scope, subject, status)
+      values (${id}, ${w.orgId}, 'workspace', 'Workspace help', 'waiting_on_dembrane')`);
+    w.jobs.jobs.length = 0;
+    expect(
+      (await call(w, "POST", `${S()}/tickets/${id}/messages`, "staff", { body: "x" })).status,
+    ).toBe(404);
+    expect((await call(w, "POST", `${S()}/tickets/${id}/close`, "staff")).status).toBe(404);
+    const [row] = await w.db.execute(sql`select status from support_ticket where id = ${id}`);
+    expect(row).toMatchObject({ status: "waiting_on_dembrane" });
+    expect(w.jobs.of(sendEmail.name)).toHaveLength(0);
+  });
+
   test("a staff answer on a question emails the customer who asked, and only them", async () => {
     const ticket = K.Ticket.parse(
       (await call(w, "POST", `${C()}/tickets`, "admin", { subject: "Logo?", body: "Kleur?" })).data,

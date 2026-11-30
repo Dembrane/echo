@@ -18,6 +18,7 @@ const T_LATE = id("71", 3);
 const T_COMPAT = id("71", 4);
 const T_DEFAULTS = id("71", 5);
 const T_NOTED = id("71", 6);
+const T_WORKSPACE = id("71", 7);
 const M = (k: number) => id("e1", k);
 const at = (h: number) => new Date(Date.UTC(2026, 10, 1, 9 + h));
 
@@ -145,6 +146,20 @@ run("0058 expand support_ticket", () => {
     const [msg] =
       await sql`select visibility, attachments from support_ticket_message where id = ${M(10)}`;
     expect(msg).toMatchObject({ visibility: "public", attachments: [] });
+  });
+
+  test("compat views show the old release only account tickets and public messages", async () => {
+    await sql`insert into support_ticket (id, org_id, scope, subject, status, opened_by, created_at, updated_at)
+      values (${T_WORKSPACE}, ${ORG}, 'workspace', 'W', 'waiting_on_dembrane', ${U}, now(), now())`;
+    await sql`insert into support_ticket_message (id, ticket_id, author_user_id, from_staff, visibility, body, created_at) values
+      (${M(30)}, ${T_WORKSPACE}, ${U}, false, 'public', 'mine', now()),
+      (${M(31)}, ${T_NOTED}, ${STAFF}, true, 'internal_note', 'staff only', now())`;
+    expect(await sql`select id from account_ticket where id = ${T_WORKSPACE}`).toHaveLength(0);
+    const ids = (await sql`select id from account_ticket_message`).map((m) => m.id);
+    expect(ids).not.toContain(M(30));
+    expect(ids).not.toContain(M(31));
+    expect(ids).not.toContain(M(21));
+    expect(ids).toContain(M(10));
   });
 
   test("compat view takes the old release's default-keyword insert", async () => {
