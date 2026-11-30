@@ -18,6 +18,7 @@ import { modelErrorShape, speechHint } from "@dembrane/llm";
 import { withPayer } from "@dembrane/observability";
 import { PROJECT_TEMPLATES } from "@dembrane/projects";
 import { renderPrompt } from "@dembrane/prompts";
+import { regexRedactPii } from "@dembrane/transcription";
 import { type FilePart, generateText, type TextPart } from "ai";
 import { DEFAULT_TOPIC_KEY, defaultTopicPrompt } from "./defaults";
 import { type ArtifactRow, type VerifyStorage, verifyStorage } from "./storage";
@@ -251,7 +252,11 @@ function artifactView(a: ArtifactRow, fallbackConversation: string) {
  * The portal's capability on a conversation (Q7): a participant token, when sent, must
  * name it; without one the conversation id still works unless tokens are required.
  */
-function checkToken(ctx: Ctx, header: string | undefined, conversationId: string) {
+function checkToken(
+  ctx: { readonly d: Pick<VerifyDeps, "tokens"> },
+  header: string | undefined,
+  conversationId: string,
+) {
   ctx.d.tokens.check(header, conversationId);
 }
 
@@ -291,7 +296,14 @@ export async function getArtifact(ctx: Ctx, artifactId: string, token: string | 
  * project too, and the project must have verify switched on. The Python API checked
  * none of these.
  */
-async function verifiableConversation(ctx: Ctx, conversationId: string, token: string | undefined) {
+async function verifiableConversation(
+  ctx: {
+    readonly d: Pick<VerifyDeps, "tokens">;
+    readonly store: Pick<UpdateArtifactCtx["store"], "conversation">;
+  },
+  conversationId: string,
+  token: string | undefined,
+) {
   const row = await ctx.store.conversation(conversationId);
   if (!row || row.conversation.deleted_at || !row.project || row.project.deleted_at)
     throw new NotFoundError("conversation.not_found");
@@ -330,7 +342,10 @@ function audioChunks(chunks: Chunk[], after: number | null): Chunk[] {
   });
 }
 
-async function audioParts(ctx: Ctx, chunks: Chunk[]) {
+async function audioParts(
+  ctx: { readonly d: Pick<VerifyDeps, "audio" | "audioUrls" | "logger"> },
+  chunks: Chunk[],
+) {
   const out: (TextPart | FilePart)[] = [];
   for (const c of chunks) {
     out.push({ type: "text", text: `Audio chunk ${c.id} captured at ${pyIsoformat(c.timestamp)}` });
@@ -352,7 +367,7 @@ async function audioParts(ctx: Ctx, chunks: Chunk[]) {
 }
 
 async function complete(
-  ctx: Ctx,
+  ctx: { readonly d: Pick<VerifyDeps, "models" | "logger"> },
   system: string,
   content: (TextPart | FilePart)[],
   failure: string,
@@ -580,8 +595,32 @@ export async function generateArtifact(
   return { artifact_list: [artifactView(created, conv.id)] };
 }
 
+export interface VerifiableProject extends VerifyProject {
+  readonly deleted_at: string | null;
+  readonly is_verify_enabled: boolean | null;
+}
+
+export interface UpdateArtifactCtx {
+  readonly d: Pick<
+    VerifyDeps,
+    "db" | "audio" | "audioUrls" | "models" | "tokens" | "logger" | "now"
+  >;
+  readonly store: {
+    artifact(id: string): Promise<ArtifactRow | null>;
+    conversation(id: string): Promise<{
+      conversation: { readonly id: string; readonly deleted_at: string | null };
+      project: VerifiableProject | null;
+    } | null>;
+    chunks(conversationId: string): ReturnType<VerifyStorage["chunks"]>;
+    updateArtifact(
+      id: string,
+      fields: { content?: string; approved_at?: string },
+    ): Promise<ArtifactRow | null>;
+  };
+}
+
 export async function updateArtifact(
-  ctx: Ctx,
+  ctx: UpdateArtifactCtx,
   artifactId: string,
   body: {
     useConversation: { conversationId: string; timestamp: Date } | null;
@@ -644,7 +683,10 @@ export async function updateArtifact(
       "Failed to revise verification artifact",
       project.language || "en",
     );
-  } else if (body.content !== null) updates.content = body.content;
+  } else if (body.content !== null) {
+    updates.content =
+      project.anonymize_transcripts === true ? regexRedactPii(body.content) : body.content;
+  }
   if (!Object.keys(updates).length)
     throw new BadRequestError("request.nothing_to_update", {
       message: "No valid fields to update",
