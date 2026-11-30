@@ -223,17 +223,17 @@ function Breakdown({ account }: { account: AiCostAccount }) {
 	return (
 		<SimpleGrid cols={{ base: 1, md: 2 }} spacing="xl" px="md" py="sm">
 			<Stack gap="sm">
-				<Title order={5}>
+				<Text size="xs" c="dimmed">
 					<Trans>By feature group</Trans>
-				</Title>
+				</Text>
 				{groups.map((g) => (
 					<GroupBlock key={g.group} group={g} />
 				))}
 			</Stack>
 			<Stack gap="sm">
-				<Title order={5}>
+				<Text size="xs" c="dimmed">
 					<Trans>By model</Trans>
-				</Title>
+				</Text>
 				{account.by_model.map((m, i) => (
 					<ShareLine
 						key={`${m.model} ${m.provider}`}

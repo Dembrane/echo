@@ -89,7 +89,7 @@ export const SignedInElsewhere = ({
 							onChange={setChoice}
 							aria-label={t`Choose a device to sign out`}
 						>
-							<Stack gap="sm">
+							<Stack gap="md">
 								{devices.map((device) => {
 									const { browser, platform } = device;
 									const label =
