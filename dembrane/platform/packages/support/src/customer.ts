@@ -3,7 +3,15 @@ import { ForbiddenError, isUuid, NotFoundError } from "@dembrane/core";
 import type { Logger } from "@dembrane/observability";
 import type { Limit, RateLimiter } from "@dembrane/ratelimit";
 import type { Attach } from "./attachments";
-import type { ClientContext } from "./contract";
+import {
+  aboutOf,
+  type Place as Found,
+  namedThings,
+  namesAll,
+  type PlaceLookup,
+  type Places,
+} from "./came-from";
+import type { ClientContext, Trail } from "./contract";
 import type { Ticket, TicketCategory, TicketSource, ViewerFacts } from "./model";
 import { openTicket, postMessage, resolveTicket } from "./service";
 import { type Conn, placesById, ticketById, ticketCandidatesFor } from "./storage";
@@ -43,6 +51,98 @@ const raise = (c: Conn, requester: string, ws: Workspace | null, r: Raised) =>
     requesterUserId: requester,
   });
 
+// The policy each kind of page needs, as its route asks.
+const OPENS = {
+  project: "project:read",
+  conversation: "conversation:read",
+  chat: "chat:use",
+  canvas: "report:view",
+  presentation: "report:view",
+} as const satisfies Record<string, Policy>;
+
+/** Places as the person reaches them: anything they cannot open is missing, as if gone. */
+export function openableLookup(c: Conn, access: Access, who: Principal): PlaceLookup {
+  return async (refs) => {
+    const found = await placesById(c, refs);
+    const checked = new Map<string, Promise<boolean>>();
+    const can = (key: string, check: () => Promise<unknown>, forbiddenIsOpen = false) => {
+      let hit = checked.get(key);
+      if (!hit) {
+        hit = check().then(
+          () => true,
+          (err) => {
+            if (err instanceof NotFoundError) return false;
+            if (err instanceof ForbiddenError) return forbiddenIsOpen;
+            throw err;
+          },
+        );
+        checked.set(key, hit);
+      }
+      return hit;
+    };
+    const opens = (kind: keyof Places, id: string, place: Found): Promise<boolean> => {
+      // A role without the policy still reaches its workspace.
+      if (kind === "workspace")
+        return can(`workspace ${id}`, () => access.workspace(who, id, "project:read"), true);
+      if (kind === "project")
+        return can(`project ${id} ${OPENS.project}`, () => access.project(who, id, OPENS.project));
+      if (kind === "org" || !place.parentId) return Promise.resolve(false);
+      // As chatFor: a colleague's private chat is not there.
+      if (place.onlyFor !== undefined && place.onlyFor !== who.directusUserId)
+        return Promise.resolve(false);
+      const project = place.parentId;
+      const policy = OPENS[kind];
+      return can(`project ${project} ${policy}`, () => access.project(who, project, policy));
+    };
+    const out: Places = {};
+    for (const [kind, places] of Object.entries(found) as [keyof Places, Places[keyof Places]][]) {
+      const kept = await Promise.all(
+        [...(places ?? [])].map(async ([id, place]) =>
+          (await opens(kind, id, place)) ? ([[id, place]] as const) : [],
+        ),
+      );
+      out[kind] = new Map(kept.flat());
+    }
+    return out;
+  };
+}
+
+/** Thing pages the person can open, named; the rest are left out. */
+export const openPlaces = (c: Conn, access: Access, who: Principal, paths: readonly string[]) =>
+  namedThings(paths, openableLookup(c, access, who));
+
+async function aboutFor(
+  c: Conn,
+  access: Access,
+  who: Principal,
+  path: string | null,
+  picked: boolean,
+) {
+  const about = path ? aboutOf(path) : null;
+  if (!path || !about) return null;
+  return (await openPlaces(c, access, who, [path])).length ? { ...about, picked } : null;
+}
+
+/** The trail with only pages whose places the requester opens, so staff never see others' names. */
+async function openTrail(
+  c: Conn,
+  access: Access,
+  who: Principal,
+  trail: Trail | null | undefined,
+  log: Logger | undefined,
+): Promise<Trail | null> {
+  if (!trail) return null;
+  const open = await namesAll(
+    trail.pages.map((p) => p.path),
+    openableLookup(c, access, who),
+  ).catch((err) => {
+    log?.warn({ err, signal: "support.trail_dropped" }, "trail lookup failed");
+    return trail.pages.map(() => false);
+  });
+  const pages = trail.pages.filter((_, i) => open[i]);
+  return pages.length || trail.errors.length ? { pages, errors: trail.errors } : null;
+}
+
 export async function raiseTicket(
   c: Conn,
   access: Access,
@@ -55,20 +155,37 @@ export async function raiseTicket(
     suggestedCategory: TicketCategory | null;
     pageUrl: string | null;
     client?: ClientContext | null;
+    trail?: Trail | null;
+    aboutPath?: string | null;
+    /** Chosen in the picker, not kept as suggested. */
+    aboutPicked?: boolean;
     now: string;
     attach?: Attach;
+    log?: Logger | undefined;
   },
 ): Promise<Ticket> {
   const ws = i.workspaceId
     ? (await access.workspace(who, i.workspaceId, RAISE_ON_WORKSPACE)).workspace
     : null;
+  const about = await aboutFor(c, access, who, i.aboutPath ?? null, i.aboutPicked ?? false).catch(
+    (err) => {
+      i.log?.warn({ err, signal: "support.about_dropped" }, "about lookup failed");
+      return null;
+    },
+  );
+  const trail = await openTrail(c, access, who, i.trail, i.log);
   return raise(c, who.directusUserId, ws, {
     kind: i.kind,
     source: "app",
     subject: i.subject,
     body: i.body,
     suggestedCategory: i.suggestedCategory,
-    context: { page_url: i.pageUrl, ...(i.client && { client: i.client }) },
+    context: {
+      page_url: i.pageUrl,
+      ...(i.client && { client: i.client }),
+      ...(trail && { trail }),
+      ...(about && { about }),
+    },
     now: i.now,
     attach: i.attach,
   });
@@ -110,6 +227,7 @@ export async function reportFeedback(
     projectId: string | null;
     pageUrl: string | null;
     client: ClientContext | null;
+    trail?: Trail | null;
     now: string;
     attach?: Attach;
     log?: Logger | undefined;
@@ -122,6 +240,7 @@ export async function reportFeedback(
       return UNPLACED;
     },
   );
+  const trail = await openTrail(c, access, who, i.trail, i.log);
   return raise(c, who.directusUserId, ws, {
     kind: i.category === "idea" ? "feedback" : "request",
     source: "feedback",
@@ -132,6 +251,7 @@ export async function reportFeedback(
       page_url: i.pageUrl,
       ...(projectId && { project_id: projectId }),
       ...(i.client && { client: i.client }),
+      ...(trail && { trail }),
     },
     now: i.now,
     attach: i.attach,

@@ -32,6 +32,7 @@ import { useV2Me } from "@/hooks/useV2Me";
 import { CATEGORY_ORDER, categoryLabel, workspaceOption } from "../labels";
 import { IdeaBadge, MessageImages, ResolvedCheck } from "../parts";
 import {
+	type Crumb,
 	type StaffTicket,
 	useInbox,
 	usePersonWorkspaces,
@@ -578,10 +579,18 @@ function AlsoFrom({
 }
 
 function Context({ ticket }: { ticket: StaffTicket }) {
-	const cameFrom = <CameFrom ticket={ticket} />;
-	const client = <ClientLine client={ticket.client} />;
+	// The trail stands in for Came from only when it has pages.
+	const visited = !!ticket.trail?.pages.length;
+	const errorsOnly = !visited && !!ticket.trail?.errors.length;
+	// The trail pins its errors under their pages; the single last error is the fallback.
+	const client = withoutTrailError(ticket);
 	const known =
-		hasCameFrom(ticket) || hasClient(ticket.client) || !!ticket.page_context;
+		!!ticket.about ||
+		visited ||
+		errorsOnly ||
+		hasCameFrom(ticket) ||
+		hasClient(client) ||
+		!!ticket.page_context;
 	return (
 		<Stack gap="sm" className={classes.section}>
 			<Heading>
@@ -589,8 +598,16 @@ function Context({ ticket }: { ticket: StaffTicket }) {
 			</Heading>
 			{known ? (
 				<>
-					{cameFrom}
-					{client}
+					<About ticket={ticket} />
+					{visited ? (
+						<TrailList ticket={ticket} />
+					) : (
+						<>
+							<CameFrom ticket={ticket} />
+							{errorsOnly && <TrailList ticket={ticket} />}
+						</>
+					)}
+					<ClientLine client={client} />
 					{ticket.page_context && (
 						<Stack gap={2}>
 							<Text size="xs" c="dimmed">
@@ -611,14 +628,42 @@ function Context({ ticket }: { ticket: StaffTicket }) {
 	);
 }
 
-function crumbLinks(ticket: StaffTicket) {
-	const named = ticket.came_from.flatMap((c) => {
+type Link = { label: string; to: string };
+
+// Named places as links; a page no longer named falls back to its own path.
+function placeLinks(crumbs: Crumb[], path: string | null): Link[] {
+	const named = crumbs.flatMap((c) => {
 		const to = appPath(c.path);
 		return to ? [{ label: crumbLabel(c), to }] : [];
 	});
-	const page = appPath(ticket.page_url);
+	const page = appPath(path);
 	return named.length ? named : page ? [{ label: page, to: page }] : [];
 }
+
+function CrumbLinks({ links, lead }: { links: Link[]; lead?: string | null }) {
+	return (
+		<>
+			{lead}
+			{links.map((l, i) => (
+				<Fragment key={`${i}-${l.to}`}>
+					{(i > 0 || lead) && " › "}
+					<Anchor
+						component={I18nLink}
+						to={l.to}
+						target="_blank"
+						rel="noreferrer"
+						size="sm"
+					>
+						{l.label}
+					</Anchor>
+				</Fragment>
+			))}
+		</>
+	);
+}
+
+const crumbLinks = (ticket: StaffTicket) =>
+	placeLinks(ticket.came_from, ticket.page_url);
 
 const hasCameFrom = (ticket: StaffTicket) =>
 	crumbLinks(ticket).length > 0 || !!ticket.mcp_client;
@@ -633,22 +678,123 @@ function CameFrom({ ticket }: { ticket: StaffTicket }) {
 				<Trans>Came from</Trans>
 			</Text>
 			<Text size="sm" data-testid="support-came-from">
-				{client && t`MCP: ${client}`}
-				{links.map((l, i) => (
-					<Fragment key={`${i}-${l.to}`}>
-						{(i > 0 || client) && " › "}
-						<Anchor
-							component={I18nLink}
-							to={l.to}
-							target="_blank"
-							rel="noreferrer"
-							size="sm"
-						>
-							{l.label}
-						</Anchor>
-					</Fragment>
-				))}
+				<CrumbLinks links={links} lead={client && t`MCP: ${client}`} />
 			</Text>
+		</Stack>
+	);
+}
+
+/** What the customer picked as the ticket's subject in the ask box. */
+function About({ ticket }: { ticket: StaffTicket }) {
+	if (!ticket.about) return null;
+	const links = placeLinks(ticket.about.crumbs, ticket.about.path);
+	return (
+		<Stack gap={2}>
+			<Group gap={6}>
+				<Text size="xs" c="dimmed">
+					<Trans>About</Trans>
+				</Text>
+				<Text size="xs" c="dimmed" data-testid="support-about-confirmed">
+					·{" "}
+					{ticket.about.picked ? (
+						<Trans>Picked by the customer</Trans>
+					) : (
+						<Trans>Suggested from their last page, kept by the customer</Trans>
+					)}
+				</Text>
+			</Group>
+			<Text size="sm" data-testid="support-about-crumbs">
+				<CrumbLinks links={links} />
+			</Text>
+		</Stack>
+	);
+}
+
+type Visit = NonNullable<StaffTicket["trail"]>["pages"][number];
+type ShownError = NonNullable<StaffTicket["trail"]>["errors"][number];
+
+// Each error goes under the latest visit to its page at or before it was shown.
+function pinErrors(pages: Visit[], errors: ShownError[]) {
+	const pinned = pages.map(() => [] as ShownError[]);
+	const loose: ShownError[] = [];
+	for (const e of errors) {
+		const same = pages.flatMap((p, i) => (p.path === e.path ? [i] : []));
+		const i =
+			[...same].reverse().find((j) => (pages[j]?.at ?? "") <= e.at) ??
+			same.at(-1);
+		if (i === undefined) loose.push(e);
+		else pinned[i]?.push(e);
+	}
+	return { loose, pinned };
+}
+
+/** Pages the customer visited before raising, oldest first, with errors shown on each. */
+function TrailList({ ticket }: { ticket: StaffTicket }) {
+	const { language } = useLanguage();
+	const trail = ticket.trail;
+	if (!trail) return null;
+	const raised = Date.parse(ticket.created_at);
+	const before = (at: string) => {
+		const minutes = Math.round((raised - Date.parse(at)) / 60_000);
+		return minutes < 1 ? t`just before` : t`${minutes} min before`;
+	};
+	const errorLine = (e: ShownError) => {
+		const code = e.code;
+		const time = new Date(e.at).toLocaleTimeString(language, {
+			timeStyle: "short",
+		});
+		return (
+			<Text key={`${e.code}-${e.at}`} size="xs" c="var(--app-danger)">
+				{t`${code} at ${time}`}
+			</Text>
+		);
+	};
+	const { pinned, loose } = pinErrors(trail.pages, trail.errors);
+	return (
+		<Stack gap={2}>
+			<Text size="xs" c="dimmed">
+				<Trans>Trail</Trans>
+			</Text>
+			<ol className={classes.trail} data-testid="support-trail">
+				{trail.pages.map((p, i) => {
+					// Only the place itself; the full chain is in its tooltip, as About shows it in full.
+					const links = placeLinks(p.crumbs, p.path);
+					const leaf = links.at(-1);
+					return (
+						<li key={`${i}-${p.at}`}>
+							<Text size="sm" className={classes.truncate}>
+								{leaf ? (
+									<Anchor
+										component={I18nLink}
+										to={leaf.to}
+										target="_blank"
+										rel="noreferrer"
+										size="sm"
+										title={links.map((l) => l.label).join(" › ")}
+									>
+										{leaf.label}
+									</Anchor>
+								) : (
+									p.path
+								)}{" "}
+								<Text span size="xs" c="dimmed">
+									{before(p.at)}
+								</Text>
+							</Text>
+							{pinned[i]?.map(errorLine)}
+						</li>
+					);
+				})}
+				{loose.map((e) => (
+					<li key={`loose-${e.code}-${e.at}`}>
+						<Text size="sm">{appPath(e.path) ?? e.path}</Text>
+						<Text size="xs" c="dimmed">
+							{before(e.at)}
+						</Text>
+						{errorLine(e)}
+					</li>
+				))}
+			</ol>
 		</Stack>
 	);
 }
@@ -661,6 +807,12 @@ const hasClient = (client: StaffTicket["client"]) =>
 		client?.viewport ||
 		client?.last_error
 	);
+
+function withoutTrailError(ticket: StaffTicket): StaffTicket["client"] {
+	if (!ticket.client || !ticket.trail?.errors.length) return ticket.client;
+	const { last_error: _, ...rest } = ticket.client;
+	return rest;
+}
 
 function ClientLine({ client }: { client: StaffTicket["client"] }) {
 	const { language } = useLanguage();

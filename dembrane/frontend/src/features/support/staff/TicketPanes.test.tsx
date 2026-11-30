@@ -749,6 +749,199 @@ it("keeps Came from on a single leading slash", async () => {
 	expect(link.getAttribute("href")).toBe("/en-US/evil.com/x");
 });
 
+const TP = "/w/ws1/projects/p1";
+const HEAD = [
+	{ kind: "org" as const, name: "Anna Co", path: "/o/o1/overview" },
+	{ kind: "workspace" as const, name: "Anna Research", path: "/w/ws1/home" },
+	{ kind: "project" as const, name: "Council survey", path: `${TP}/home` },
+];
+const TALK_CRUMB = {
+	kind: "conversation" as const,
+	name: "Wijkavond Noord",
+	path: `${TP}/conversations/c1`,
+};
+
+it("puts what the customer said it is about first, as linked places they chose", async () => {
+	show(
+		staffTicket({
+			about: {
+				crumbs: [...HEAD, TALK_CRUMB],
+				id: "c1",
+				kind: "conversation",
+				path: `${TP}/conversations/c1/transcript`,
+				picked: false,
+			},
+			came_from: HEAD,
+		}),
+	);
+	await openContext();
+	const about = await screen.findByTestId("support-about-crumbs");
+	expect(about.textContent).toBe(
+		"Anna Co › Anna Research › Council survey › Conversation: Wijkavond Noord",
+	);
+	expect(screen.getByTestId("support-about-confirmed").textContent).toBe(
+		"· Suggested from their last page, kept by the customer",
+	);
+	expect(
+		within(about)
+			.getByRole("link", { name: "Conversation: Wijkavond Noord" })
+			.getAttribute("href"),
+	).toBe("/en-US/w/ws1/projects/p1/conversations/c1");
+	const headings = screen
+		.getAllByText(/^(About|Came from|Trail)$/)
+		.map((h) => h.textContent);
+	expect(headings).toEqual(["About", "Came from"]);
+});
+
+it("says when the customer picked what it is about themselves", async () => {
+	show(
+		staffTicket({
+			about: {
+				crumbs: [...HEAD, TALK_CRUMB],
+				id: "c1",
+				kind: "conversation",
+				path: `${TP}/conversations/c1`,
+				picked: true,
+			},
+		}),
+	);
+	await openContext();
+	expect(
+		(await screen.findByTestId("support-about-confirmed")).textContent,
+	).toBe("· Picked by the customer");
+});
+
+it("shows the trail oldest first, each page named, how long before, errors under their page", async () => {
+	vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ["Date"] });
+	vi.setSystemTime(new Date("2026-11-24T10:00:00.000Z"));
+	show(
+		staffTicket({
+			came_from: HEAD,
+			created_at: "2026-11-24T10:10:00.000Z",
+			trail: {
+				errors: [
+					{
+						at: "2026-11-24T10:04:00.000Z",
+						code: "transcription.timeout",
+						path: `${TP}/conversations/c1`,
+					},
+					{ at: "2026-11-24T10:09:50.000Z", code: "network", path: "/support" },
+				],
+				pages: [
+					{ at: "2026-11-24T09:50:00.000Z", crumbs: HEAD, path: `${TP}/home` },
+					{
+						at: "2026-11-24T10:01:00.000Z",
+						crumbs: [...HEAD, TALK_CRUMB],
+						path: `${TP}/conversations/c1`,
+					},
+					{
+						at: "2026-11-24T10:06:00.000Z",
+						crumbs: [],
+						path: "/settings/account",
+					},
+				],
+			},
+		}),
+	);
+	await openContext();
+	const items = within(await screen.findByTestId("support-trail")).getAllByRole(
+		"listitem",
+	);
+	const time = (iso: string) =>
+		new Date(iso).toLocaleTimeString("en-US", { timeStyle: "short" });
+	expect(items.map((li) => li.textContent)).toEqual([
+		"Council survey 20 min before",
+		`Conversation: Wijkavond Noord 9 min beforetranscription.timeout at ${time("2026-11-24T10:04:00.000Z")}`,
+		"/settings/account 4 min before",
+		`/supportjust beforenetwork at ${time("2026-11-24T10:09:50.000Z")}`,
+	]);
+	// Each entry names the place itself; the full chain is its tooltip.
+	expect(
+		within(items[1] as HTMLElement)
+			.getByRole("link", { name: "Conversation: Wijkavond Noord" })
+			.getAttribute("title"),
+	).toBe(
+		"Anna Co › Anna Research › Council survey › Conversation: Wijkavond Noord",
+	);
+	expect(screen.queryByText("Came from")).toBeNull();
+	expect(
+		within(items[2] as HTMLElement)
+			.getByRole("link", { name: "/settings/account" })
+			.getAttribute("href"),
+	).toBe("/en-US/settings/account");
+	vi.useRealTimers();
+});
+
+it("keeps Came from for a ticket without a trail", async () => {
+	show(staffTicket({ came_from: HEAD, trail: null }));
+	await openContext();
+	expect((await screen.findByTestId("support-came-from")).textContent).toBe(
+		"Anna Co › Anna Research › Council survey",
+	);
+	expect(screen.queryByTestId("support-trail")).toBeNull();
+	expect(screen.queryByText("About")).toBeNull();
+});
+
+it("keeps Came from when the trail has only errors, and still shows them", async () => {
+	show(
+		staffTicket({
+			came_from: HEAD,
+			trail: {
+				errors: [
+					{ at: "2026-11-24T09:59:00.000Z", code: "network", path: "/support" },
+				],
+				pages: [],
+			},
+		}),
+	);
+	await openContext();
+	expect((await screen.findByTestId("support-came-from")).textContent).toBe(
+		"Anna Co › Anna Research › Council survey",
+	);
+	expect(screen.getByTestId("support-trail").textContent).toContain(
+		"network at",
+	);
+});
+
+it("leaves out the separate last error when the trail lists errors, and keeps it otherwise", async () => {
+	const client = {
+		browser: "Chrome 131 on Windows",
+		last_error: { at: "2026-11-24T09:59:00.000Z", code: "network" },
+	};
+	const trail = {
+		errors: [
+			{ at: "2026-11-24T09:59:00.000Z", code: "network", path: `${TP}/home` },
+		],
+		pages: [
+			{ at: "2026-11-24T09:58:00.000Z", crumbs: HEAD, path: `${TP}/home` },
+		],
+	};
+	show(staffTicket({ came_from: HEAD, client, trail }));
+	await openContext();
+	expect((await screen.findByTestId("support-trail")).textContent).toContain(
+		"network at",
+	);
+	expect(screen.getByTestId("support-client").textContent).toBe(
+		"Chrome 131 on Windows",
+	);
+	expect(screen.queryByText(/^Last error:/)).toBeNull();
+	cleanup();
+	show(
+		staffTicket({
+			came_from: HEAD,
+			client,
+			trail: { ...trail, errors: [] },
+		}),
+	);
+	await openContext();
+	expect(await screen.findByText(/^Last error: network at /)).toBeTruthy();
+	cleanup();
+	show(staffTicket({ came_from: HEAD, client, trail: null }));
+	await openContext();
+	expect(await screen.findByText(/^Last error: network at /)).toBeTruthy();
+	expect(screen.getByTestId("support-came-from")).toBeTruthy();
+});
+
 it("shows the browser line and no session replay link (replay is off)", async () => {
 	show(staffTicket({ client: { browser: "Chrome 131 on Windows" } }));
 	await openContext();

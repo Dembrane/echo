@@ -139,6 +139,7 @@ export const staffMessage = (
 });
 
 export const staffTicket = (over: Partial<StaffTicket> = {}): StaffTicket => ({
+	about: null,
 	assignee_name: null,
 	assignee_user_id: null,
 	came_from: [],
@@ -165,6 +166,7 @@ export const staffTicket = (over: Partial<StaffTicket> = {}): StaffTicket => ({
 	status: "waiting_on_dembrane",
 	subject: "Upload stuck",
 	suggested_category: "problem",
+	trail: null,
 	updated_at: "2026-11-24T11:00:00.000Z",
 	waiting_since: null,
 	workspace_id: "0199a1bd-0000-7000-8000-0000000000d1",

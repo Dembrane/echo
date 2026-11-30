@@ -18,6 +18,7 @@ import {
   requesterReply,
   requesterResolve,
   ticketOutbox,
+  ticketPayload,
   viewerFacts,
 } from "../src";
 
@@ -423,6 +424,32 @@ run("support, customer side", () => {
     expect(await seen(requester)).toEqual([t.id]);
     expect(await seen(wsAdmin)).toEqual([t.id]);
     expect(await seen(member)).toEqual([]);
+  });
+
+  test("the trail and what it is about stay in the ticket; neither forward content carries them", async () => {
+    const { ws, requester } = await team();
+    const project = await newProject(ws);
+    const conversation = newId();
+    await sql`insert into conversation (id, project_id, title)
+      values (${conversation}, ${project}, 'Wijkavond Noord')`;
+    const talk = `/w/${ws}/projects/${project}/conversations/${conversation}`;
+    const trail = {
+      pages: [{ path: talk, at: at(0) }],
+      errors: [{ code: "transcription.timeout", at: at(0), path: talk }],
+    };
+    const t = await raise(requester, ws, { trail, aboutPath: talk });
+    const [row] = await sql`select context from support_ticket where id = ${t.id}`;
+    expect(row?.context).toMatchObject({
+      trail,
+      about: { kind: "conversation", id: conversation, path: talk },
+    });
+    const outboxed = (await ticketOutbox(db).unforwarded(1000)).find((r) => r.id === t.id);
+    if (!outboxed) throw new Error("not in the outbox");
+    for (const content of ["full", "pointer"] as const) {
+      const sent = JSON.stringify(ticketPayload(outboxed, "test", "https://dash.test", content));
+      for (const leak of [conversation, "transcription.timeout", "Wijkavond", "trail", "about"])
+        expect([content, sent.includes(leak)]).toEqual([content, false]);
+    }
   });
 
   test("an MCP report is unplaced without a workspace, or when the workspace is gone, and waits for the outbox", async () => {

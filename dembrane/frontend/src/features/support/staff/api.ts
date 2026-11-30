@@ -2,11 +2,14 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiJson } from "@/lib/apiJson";
 import {
 	type ClientContext,
+	type Crumb,
 	type CustomerMessage,
 	type CustomerTicket,
+	type ThingKind,
 	type TicketCategory,
 	type TicketSource,
 	type TicketStatus,
+	type Trail,
 	withImages,
 } from "../api";
 
@@ -64,27 +67,26 @@ export interface StaffMessage extends CustomerMessage {
 	visibility: "public" | "internal_note";
 }
 
-export type PlaceKind =
-	| "org"
-	| "workspace"
-	| "project"
-	| "conversation"
-	| "chat"
-	| "report"
-	| "canvas"
-	| "presentation"
-	| "page";
-
-export interface Crumb {
-	kind: PlaceKind;
-	name: string;
-	path: string;
-}
+export type { Crumb, PlaceKind } from "../api";
 
 export interface StaffTicket extends InboxRow {
 	page_url: string | null;
 	came_from: Crumb[];
 	client: ClientContext | null;
+	/** What the customer said it is about, named now; crumbs empty once it is gone. */
+	about: {
+		kind: ThingKind;
+		id: string;
+		path: string;
+		/** Chosen in the picker; false when the suggested one was kept. */
+		picked: boolean;
+		crumbs: Crumb[];
+	} | null;
+	/** Pages visited before raising, oldest first, each named now. */
+	trail: {
+		pages: (Trail["pages"][number] & { crumbs: Crumb[] })[];
+		errors: Trail["errors"];
+	} | null;
 	page_context: string | null;
 	mcp_client: string | null;
 	messages: StaffMessage[];

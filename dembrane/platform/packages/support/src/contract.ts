@@ -1,6 +1,6 @@
 import { safeHttpUrl } from "@dembrane/core";
 import { z } from "zod";
-import { PLACE_KINDS } from "./came-from";
+import { PLACE_KINDS, THING_KINDS } from "./came-from";
 import {
   INBOX_QUEUES,
   MESSAGE_VISIBILITIES,
@@ -36,6 +36,39 @@ export const ClientContext = z.object({
   last_error: kept(z.object({ code: clientText, at: IsoTime })),
 });
 
+/** A dashboard path: no origin, query or hash. */
+const AppPath = z
+  .string()
+  .max(MAX_PAGE_URL)
+  .regex(/^\/(?!\/)[^?#\s\\]*$/);
+const dropped = <T extends z.ZodType>(s: T) =>
+  s
+    .nullish()
+    .catch(null)
+    .transform((v) => v ?? null);
+
+export const TRAIL_PAGES = 10;
+export const TRAIL_ERRORS = 3;
+/** Pages the person visited and errors they were shown before raising, oldest first. */
+export const Trail = z.object({
+  pages: z.array(z.object({ path: AppPath, at: IsoTime })).max(TRAIL_PAGES),
+  errors: z
+    .array(z.object({ code: clientText, at: IsoTime, path: AppPath }))
+    .max(TRAIL_ERRORS)
+    .default([]),
+});
+// A bad trail is dropped whole, never refused; an empty one is none.
+const TrailField = dropped(Trail).transform((v) =>
+  v && (v.pages.length || v.errors.length) ? v : null,
+);
+export const About = z.object({
+  kind: z.enum(THING_KINDS),
+  id: z.string(),
+  path: AppPath,
+  /** Chosen in the picker; false when the suggested one was kept. */
+  picked: z.boolean().default(false),
+});
+
 const PageUrl = z
   .string()
   .nullish()
@@ -52,6 +85,10 @@ export const RaiseRequest = z.object({
   suggested_category: nullish(Category),
   page_url: PageUrl,
   client: Client,
+  trail: TrailField,
+  /** The page the person says it is about; dropped unless they can open it. */
+  about_path: dropped(AppPath),
+  about_picked: z.boolean().catch(false).default(false),
 });
 
 const PageId = Id.nullish()
@@ -65,6 +102,7 @@ export const FeedbackReport = z.object({
   project_id: PageId,
   page_url: PageUrl,
   client: Client,
+  trail: TrailField,
 });
 export const FeedbackReported = z.object({ ticket_id: Id, number: z.number().int() });
 export const ReplyRequest = z.object({ body: text(8000) });
@@ -95,6 +133,10 @@ export const StaffUpdateRequest = z.union([
   z.strictObject({ category: Category.nullable() }),
 ]);
 export const PlaceRequest = z.object({ workspace_id: Id });
+/** Dashboard paths to name, as the trail holds them. */
+export const PlacesRequest = z.object({
+  paths: z.array(z.string().max(MAX_PAGE_URL)).max(TRAIL_PAGES),
+});
 export const PersonQuery = z.object({ email: text(255) });
 export const UserParam = z.object({ userId: Id });
 
@@ -181,13 +223,37 @@ export const InboxList = z.object({
   org: z.object({ id: Id, name: z.string() }).nullable(),
 });
 
+const Crumb = z.object({ kind: z.enum(PLACE_KINDS), name: z.string(), path: z.string() });
+/** Thing pages the caller can open, named; any other path asked for is left out. */
+export const OpenPlaces = z.object({
+  places: z.array(
+    z.object({
+      /** As asked. */
+      path: z.string(),
+      kind: z.enum(THING_KINDS),
+      id: z.string(),
+      name: z.string(),
+      crumbs: z.array(Crumb),
+    }),
+  ),
+});
+
 export const StaffMessage = CustomerMessage.extend({ visibility: z.enum(MESSAGE_VISIBILITIES) });
 export const StaffTicket = InboxRow.extend({
   /** The page the customer opened Support from. */
   page_url: z.string().nullable(),
   /** That page as named places, empty when unknown. */
-  came_from: z.array(z.object({ kind: z.enum(PLACE_KINDS), name: z.string(), path: z.string() })),
+  came_from: z.array(Crumb),
   client: ClientContext.nullable(),
+  /** What the customer said it is about, named now; crumbs empty once it is gone. */
+  about: About.extend({ crumbs: z.array(Crumb) }).nullable(),
+  /** Pages visited before raising, oldest first, each named now; errors by the page shown on. */
+  trail: z
+    .object({
+      pages: z.array(z.object({ path: z.string(), at: IsoTime, crumbs: z.array(Crumb) })),
+      errors: Trail.shape.errors,
+    })
+    .nullable(),
   /** The assistant's note on what the host was doing. */
   page_context: z.string().nullable(),
   mcp_client: z.string().nullable(),
@@ -231,7 +297,10 @@ export const PersonWorkspaces = z.object({ workspaces: z.array(WorkspaceChoice) 
 export const Person = z.object({ user_id: Id, workspaces: z.array(WorkspaceChoice) });
 
 export type Attachment = z.infer<typeof Attachment>;
+export type About = z.infer<typeof About>;
 export type ClientContext = z.infer<typeof ClientContext>;
+export type OpenPlaces = z.infer<typeof OpenPlaces>;
+export type Trail = z.infer<typeof Trail>;
 export type CustomerTicket = z.infer<typeof CustomerTicket>;
 export type FeedbackReported = z.infer<typeof FeedbackReported>;
 export type InboxRow = z.infer<typeof InboxRow>;

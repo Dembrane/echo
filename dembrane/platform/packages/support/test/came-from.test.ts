@@ -1,5 +1,14 @@
 import { describe, expect, test } from "bun:test";
-import { type Crumb, cameFrom, type PlaceRef, type Places } from "../src/came-from";
+import {
+  aboutOf,
+  type Crumb,
+  cameFrom,
+  cameFromMany,
+  namedThings,
+  namesAll,
+  type PlaceRef,
+  type Places,
+} from "../src/came-from";
 
 const ORG = "0199a1bd-0000-7000-8000-0000000000c1";
 const WS = "0199a1bd-0000-7000-8000-0000000000d1";
@@ -124,6 +133,7 @@ describe("cameFrom", () => {
         [head[0] as Crumb, { ...head[1], path: `/w/${WS.toUpperCase()}/home` } as Crumb],
       ],
       [`/en-US/support/${GONE}`, [{ kind: "page", name: "Support", path: `/support/${GONE}` }]],
+      ["/en-US/o", [{ kind: "page", name: "Organisations", path: "/o" }]],
       [
         `/admin/accounts/${ORG}`,
         [{ kind: "page", name: "Accounts", path: `/admin/accounts/${ORG}` }],
@@ -174,5 +184,135 @@ describe("cameFrom", () => {
     expect(await cameFrom(url, failing, (err) => seen.push(err))).toEqual([]);
     expect(seen).toHaveLength(1);
     expect(await cameFrom("not a url", failing, (err) => seen.push(err))).toEqual([]);
+  });
+});
+
+describe("cameFromMany", () => {
+  test("names every page of a trail in one lookup, each on its own", async () => {
+    const { asked, lookup } = fakeDb();
+    const pages = [`${project}/conversations/${CONV}`, `/w/${WS}/settings/members`, null, "/x"];
+    expect(await cameFromMany(pages, lookup, () => {})).toEqual([
+      [
+        ...head,
+        { kind: "conversation", name: "Group 3", path: `${project}/conversations/${CONV}` },
+      ],
+      [...head.slice(0, 2), { kind: "page", name: "Settings", path: `/w/${WS}/settings/members` }],
+      [],
+      [],
+    ]);
+    expect(asked).toHaveLength(1);
+  });
+
+  test("a failed lookup leaves every page unnamed and is reported", async () => {
+    const seen: unknown[] = [];
+    const failing = async () => {
+      throw new Error("db down");
+    };
+    expect(await cameFromMany([project, project], failing, (e) => seen.push(e))).toEqual([[], []]);
+    expect(seen).toHaveLength(1);
+  });
+});
+
+describe("aboutOf", () => {
+  test("a conversation, chat, project, report, canvas or presentation page is a thing", () => {
+    const cases: [string, ReturnType<typeof aboutOf>][] = [
+      [project, { kind: "project", id: P, path: project }],
+      [`/nl-NL${project}/home`, { kind: "project", id: P, path: `${project}/home` }],
+      [
+        `${project}/conversations/${CONV}/transcript`,
+        { kind: "conversation", id: CONV, path: `${project}/conversations/${CONV}/transcript` },
+      ],
+      [`${project}/chats/${CHAT}`, { kind: "chat", id: CHAT, path: `${project}/chats/${CHAT}` }],
+      [`${project}/canvases/41`, { kind: "canvas", id: "41", path: `${project}/canvases/41` }],
+      [
+        `${project}/present/42/edit`,
+        { kind: "presentation", id: "42", path: `${project}/present/42/edit` },
+      ],
+      [`${project}/report`, { kind: "report", id: P, path: `${project}/report` }],
+    ];
+    for (const [path, want] of cases) expect([path, aboutOf(path)]).toEqual([path, want]);
+  });
+
+  test("lists, settings, workspaces, orgs and unknown pages are not", () => {
+    for (const path of [
+      `${project}/conversations`,
+      `${project}/portal/welcome`,
+      `${project}/chats/new`,
+      `/w/${WS}/home`,
+      `/o/${ORG}/overview`,
+      "/settings/account",
+      `${project}/canvases/not-a-number`,
+      "/support",
+      "",
+    ])
+      expect([path, aboutOf(path)]).toEqual([path, null]);
+  });
+});
+
+describe("namedThings", () => {
+  test("names each thing page with its crumbs, as asked", async () => {
+    const { asked, lookup } = fakeDb();
+    const conv = `/en-US${project}/conversations/${CONV}`;
+    const report = `${project}/report`;
+    expect(await namedThings([conv, report, `/w/${WS}/home`], lookup)).toEqual([
+      {
+        path: conv,
+        kind: "conversation",
+        id: CONV,
+        name: "Group 3",
+        crumbs: [
+          ...head,
+          { kind: "conversation", name: "Group 3", path: `${project}/conversations/${CONV}` },
+        ],
+      },
+      {
+        path: report,
+        kind: "report",
+        id: P,
+        name: "Council survey",
+        crumbs: [...head, { kind: "report", name: "Report", path: report }],
+      },
+    ]);
+    expect(asked).toHaveLength(1);
+  });
+
+  test("a path with any place missing or filed elsewhere is left out entirely", async () => {
+    const { lookup } = fakeDb();
+    expect(
+      await namedThings(
+        [
+          `${project}/conversations/${GONE}`,
+          `${project}/conversations/${THEIR_CONV}`,
+          `/w/${WS}/projects/${THEIR_P}/conversations/${THEIR_CONV}`,
+          `/w/${GONE}/projects/${OLD_P}`,
+        ],
+        lookup,
+      ),
+    ).toEqual([]);
+  });
+
+  test("nothing to name asks nothing", async () => {
+    const { asked, lookup } = fakeDb();
+    expect(await namedThings(["/settings", `/w/${WS}/home`], lookup)).toEqual([]);
+    expect(asked).toEqual([]);
+  });
+});
+
+describe("namesAll", () => {
+  test("a page passes only when every place in it is named; screens with none to name pass", async () => {
+    const { asked, lookup } = fakeDb();
+    expect(
+      await namesAll(
+        [
+          `${project}/conversations/${CONV}`,
+          `${project}/conversations/${GONE}`,
+          `/w/${WS}/projects/${THEIR_P}`,
+          "/settings/account",
+          "/release-notes",
+        ],
+        lookup,
+      ),
+    ).toEqual([true, false, false, true, true]);
+    expect(asked).toHaveLength(1);
   });
 });

@@ -2,6 +2,7 @@ import { t } from "@lingui/core/macro";
 import type {
 	CustomerMessage,
 	CustomerTicket,
+	ThingKind,
 	TicketCategory,
 	TicketSource,
 	TicketStatus,
@@ -102,3 +103,14 @@ export const whoCanSee = (ticket: CustomerTicket): string | null => {
 			return null;
 	}
 };
+
+/** A thing someone visited, e.g. "Conversation Wijkavond Noord"; a report is named by its project. */
+export const thingLabel = ({ kind, name }: { kind: ThingKind; name: string }) =>
+	({
+		canvas: t`Canvas ${name}`,
+		chat: t`Chat ${name}`,
+		conversation: t`Conversation ${name}`,
+		presentation: t`Presentation ${name}`,
+		project: t`Project ${name}`,
+		report: t`Report for ${name}`,
+	})[kind];

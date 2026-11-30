@@ -384,3 +384,42 @@
 		display: none;
 	}
 }
+
+/* What the ticket is about: a tinted tag to change or clear. */
+.about {
+	align-items: stretch;
+	align-self: flex-start;
+	background: var(--app-action-tint);
+	color: var(--app-action);
+	display: inline-flex;
+	font-size: var(--app-font-size-xs);
+	max-width: 100%;
+}
+
+.aboutPick {
+	align-items: center;
+	color: inherit;
+	display: inline-flex;
+	font-size: inherit;
+	gap: 6px;
+	min-width: 0;
+	padding: 3px 8px;
+}
+
+.aboutText {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.aboutClear {
+	align-items: center;
+	color: inherit;
+	display: inline-flex;
+	padding: 0 8px;
+}
+
+.aboutPick:hover,
+.aboutClear:hover {
+	background: var(--app-pressed);
+}

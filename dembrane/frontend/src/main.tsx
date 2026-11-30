@@ -17,6 +17,7 @@ import {
 } from "./config";
 import { recoverFromChunkFailure } from "./lib/appVersion";
 import { errorFilter } from "./lib/errorFilter";
+import { pruneTrailAtStart } from "./lib/trail";
 import { loadMainRouter, participantRouter } from "./Router";
 
 // With analytics switched off PostHog is never initialised: no request, script or cookie.
@@ -87,5 +88,7 @@ if (IS_PORTAL_PREVIEW) {
 } else if (USE_PARTICIPANT_ROUTER) {
 	render(participantRouter);
 } else {
+	// Stale support trail from an earlier visit goes before anything reads it.
+	pruneTrailAtStart();
 	void loadMainRouter().then(render);
 }

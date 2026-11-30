@@ -8,6 +8,7 @@ import {
 	renderAt,
 	setupDom,
 } from "@/features/support/testing";
+import { setTrailUser, TRAIL_KEY } from "@/lib/trail";
 
 const { voiceOptions } = vi.hoisted(() => ({ voiceOptions: vi.fn() }));
 const replay = vi.hoisted(() => ({ url: "" }));
@@ -48,6 +49,8 @@ beforeEach(() => {
 afterEach(() => {
 	cleanup();
 	voiceOptions.mockReset();
+	setTrailUser(null);
+	localStorage.clear();
 });
 
 const open = (inWorkspace = true) =>
@@ -105,7 +108,7 @@ it("outside a workspace it says only you and dembrane can see it", () => {
 	expect(screen.queryByText(/your admins/)).toBeNull();
 });
 
-it("sends an idea with the page, browser details and a pasted screenshot; the toast links to the ticket", async () => {
+it("sends an idea with the page, browser details and a pasted screenshot, never a replay link; the toast links to the ticket", async () => {
 	replay.url = "https://eu.posthog.com/project/1/replay/abc";
 	open();
 	fireEvent.click(screen.getByRole("radio", { name: "An idea" }));
@@ -125,10 +128,9 @@ it("sends an idea with the page, browser details and a pasted screenshot; the to
 		suggested_category: "idea",
 		workspace_id: "w1",
 	});
-	expect(JSON.parse(body.client)).toMatchObject({
-		locale: "en-US",
-		replay_url: "https://eu.posthog.com/project/1/replay/abc",
-	});
+	expect(JSON.parse(body.client)).toMatchObject({ locale: "en-US" });
+	// Session replay is off: a recording link is never sent.
+	expect(JSON.parse(body.client)).not.toHaveProperty("replay_url");
 
 	const { icon, title } = await sonnerToastOnScreen();
 	expect(icon).toBeTruthy();
@@ -166,4 +168,69 @@ it("dictation inside a project bills the workspace, so a project viewer is not r
 	expect(options.purpose).toBe("issue_report");
 	expect(options.workspaceId).toBe("w1");
 	expect(options.projectId).toBeUndefined();
+});
+
+it("sends the pages visited lately and the errors shown on them, as JSON or with images", async () => {
+	const at = Date.now() - 60_000;
+	setTrailUser("u1");
+	localStorage.setItem(
+		TRAIL_KEY,
+		JSON.stringify({
+			errors: [{ at, code: "boom", path: "/w/w1/projects/p1/home" }],
+			pages: [{ at, path: "/w/w1/projects/p1/home" }],
+			user: "u1",
+		}),
+	);
+	const trail = {
+		errors: [
+			{
+				at: new Date(at).toISOString(),
+				code: "boom",
+				path: "/w/w1/projects/p1/home",
+			},
+		],
+		pages: [{ at: new Date(at).toISOString(), path: "/w/w1/projects/p1/home" }],
+	};
+	open();
+	write("It broke");
+	expect((await send())?.body).toMatchObject({ trail });
+	cleanup();
+	calls = fakeApi(() => answer());
+	open();
+	write("It broke again");
+	fireEvent.paste(screen.getByTestId("report-issue-message"), {
+		clipboardData: { files: [png("shot.png")] },
+	});
+	const body = (await send())?.body as Record<string, string>;
+	expect(JSON.parse(body.trail)).toEqual(trail);
+});
+
+it("sends no trail when nothing was recorded", async () => {
+	open();
+	write("Nothing visited");
+	expect((await send())?.body).toMatchObject({ trail: null });
+});
+
+it("names what it sends along: the pages visited, the browser and the last error", async () => {
+	const at = Date.now() - 60_000;
+	setTrailUser("u1");
+	localStorage.setItem(
+		TRAIL_KEY,
+		JSON.stringify({
+			errors: [{ at, code: "boom", path: "/w/w1/projects/p1/home" }],
+			pages: [{ at, path: "/w/w1/projects/p1/home" }],
+			user: "u1",
+		}),
+	);
+	open();
+	expect(screen.getByTestId("support-sent-along").textContent).toBe(
+		"Sent along: the pages you visited in the last 30 minutes, your browser, and the last error you saw",
+	);
+	cleanup();
+	setTrailUser(null);
+	localStorage.clear();
+	open();
+	expect(screen.getByTestId("support-sent-along").textContent).toBe(
+		"Sent along: your browser",
+	);
 });

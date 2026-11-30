@@ -21,6 +21,7 @@ const dbName = `support_routes_${process.pid}`;
 const T = "/api/v2/support/tickets";
 const S = "/api/v2/admin/support";
 const F = "/api/v2/feedback/reports";
+const PL = "/api/v2/support/places";
 const wordToken = () => `q${newId().slice(-12)}`;
 
 run("support routes", () => {
@@ -226,6 +227,7 @@ run("support routes", () => {
       ["GET", T],
       ["POST", T],
       ["POST", F],
+      ["POST", PL],
       ["GET", `${S}/tickets`],
       ["GET", `${S}/people?email=a@example.test`],
     ] as const)
@@ -610,6 +612,335 @@ run("support routes", () => {
     expect(await pageOf("http://localhost:5173/en-US/projects")).toBe(
       "http://localhost:5173/en-US/projects",
     );
+  });
+
+  const surveyIn = async (ws: string) => {
+    const [project, conversation] = [newId(), newId()];
+    await sql`insert into project (id, name, workspace_id, is_conversation_allowed)
+      values (${project}, 'Council survey', ${ws}, true)`;
+    await sql`insert into conversation (id, project_id, title)
+      values (${conversation}, ${project}, 'Wijkavond Noord')`;
+    const base = `/w/${ws}/projects/${project}`;
+    return { project, conversation, base, talk: `${base}/conversations/${conversation}` };
+  };
+  const staffSees = async (id: unknown) =>
+    K.StaffTicket.parse((await call(staff, "GET", `${S}/tickets/${id}`)).data);
+  // Keeps the open queues, which list at most 200, to the tests that read them.
+  const settle = (...who: Signed[]) =>
+    sql`update support_ticket set status = 'resolved', resolved_at = now()
+      where requester_user_id in ${sql(who.map((w) => w.directusUserId))}`;
+
+  test("a trail rides on a raised ticket and on Give feedback; staff see each page named, the customer never", async () => {
+    const { orgId, ws, requester } = await team();
+    const { base, talk } = await surveyIn(ws);
+    const trail = {
+      pages: [
+        { path: `${base}/home`, at: "2026-11-24T09:58:00.000Z" },
+        { path: talk, at: "2026-11-24T10:01:00.000Z" },
+        { path: "/settings/account", at: "2026-11-24T10:03:00.000Z" },
+      ],
+      errors: [{ code: "transcription.timeout", at: "2026-11-24T10:02:00.000Z", path: talk }],
+    };
+    const r = await raise(requester, ws, { trail });
+    expect(r.status).toBe(201);
+    await expectHidden(requester, r, "trail");
+    await expectHidden(requester, r, "about");
+    const head: K.StaffTicket["came_from"] = [
+      { kind: "org", name: "Acme", path: `/o/${orgId}/overview` },
+      { kind: "workspace", name: "Research", path: `/w/${ws}/home` },
+      { kind: "project", name: "Council survey", path: `${base}/home` },
+    ];
+    expect((await staffSees(r.data.id)).trail).toEqual({
+      pages: [
+        { ...(trail.pages[0] as { path: string; at: string }), crumbs: head },
+        {
+          ...(trail.pages[1] as { path: string; at: string }),
+          crumbs: [...head, { kind: "conversation", name: "Wijkavond Noord", path: talk }],
+        },
+        {
+          ...(trail.pages[2] as { path: string; at: string }),
+          crumbs: [{ kind: "page", name: "User settings", path: "/settings/account" }],
+        },
+      ],
+      errors: trail.errors,
+    });
+    const withImage = await raiseWith(requester, ws, [png("a.png")], { trail });
+    expect((await staffSees(withImage.data.id)).trail?.errors).toEqual(trail.errors);
+    const fed = await post(
+      requester,
+      F,
+      form({ message: "Stuck", workspace_id: ws, trail: { pages: trail.pages } }, []),
+    );
+    expect(fed.status).toBe(201);
+    expect((await staffSees(fed.data.ticket_id)).trail).toMatchObject({
+      pages: [{ path: `${base}/home` }, { path: talk }, { path: "/settings/account" }],
+      errors: [],
+    });
+    expect((await staffSees((await raised(requester, ws)).id)).trail).toBeNull();
+    await settle(requester);
+  });
+
+  test("a bad trail is dropped whole, never refused", async () => {
+    const at = "2026-11-24T10:00:00.000Z";
+    const page = (path: string) => ({ path, at });
+    const raisers: Signed[] = [];
+    const trailOf = async (trail: unknown) => {
+      const who = await person();
+      raisers.push(who);
+      const r = await raise(who, null, { trail });
+      expect(r.status).toBe(201);
+      return (await staffSees(r.data.id)).trail;
+    };
+    for (const bad of [
+      "pages",
+      { pages: Array.from({ length: 11 }, (_, i) => page(`/p${i}`)) },
+      { pages: [page("/w/x?token=secret")] },
+      { pages: [page("https://evil.example/x")] },
+      { pages: [page("//evil.example/x")] },
+      { pages: [page(`/${"a".repeat(2048)}`)] },
+      { pages: [{ path: "/x", at: "yesterday" }] },
+      { pages: [], errors: Array.from({ length: 4 }, () => ({ code: "x", at, path: "/x" })) },
+      { pages: [], errors: [{ code: "a".repeat(121), at, path: "/x" }] },
+      { pages: [], errors: [] },
+    ])
+      expect(await trailOf(bad)).toBeNull();
+    expect(
+      await trailOf({ pages: Array.from({ length: 10 }, (_, i) => page(`/p${i}`)) }),
+    ).toMatchObject({
+      pages: expect.any(Array),
+    });
+    expect(await trailOf({ pages: [page(`/${"a".repeat(2047)}`)], extra: 1 })).toEqual({
+      pages: [{ ...page(`/${"a".repeat(2047)}`), crumbs: [] }],
+      errors: [],
+    });
+    await settle(...raisers);
+  });
+
+  test("places names only thing pages the person can open; a path into a workspace they are not in returns nothing", async () => {
+    const { ws, requester } = await team();
+    const mine = await surveyIn(ws);
+    const theirs = await team();
+    const other = await surveyIn(theirs.ws);
+    const places = async (paths: string[], as: Signed = requester) => {
+      const r = await call(as, "POST", PL, { paths });
+      expect(r.status).toBe(200);
+      return K.OpenPlaces.parse(r.data).places;
+    };
+    expect(await places([`/nl-NL${mine.talk}`])).toEqual([
+      {
+        path: `/nl-NL${mine.talk}`,
+        kind: "conversation",
+        id: mine.conversation,
+        name: "Wijkavond Noord",
+        crumbs: expect.arrayContaining([
+          { kind: "conversation", name: "Wijkavond Noord", path: mine.talk },
+        ]),
+      },
+    ]);
+    expect(await places([other.talk, `${other.base}/home`, `${other.base}/report`])).toEqual([]);
+    expect(await places([`${mine.base}/conversations/${other.conversation}`])).toEqual([]);
+    expect(await places([`/w/${ws}/projects/${other.project}`])).toEqual([]);
+    expect(await places([`${mine.base}/conversations/${newId()}`])).toEqual([]);
+    expect(await places([`${mine.base}/conversations`, `/w/${ws}/home`, "/settings"])).toEqual([]);
+    const both = await places([other.talk, `${mine.base}/home`, `${mine.base}/report`]);
+    expect(both.map((p) => [p.kind, p.name])).toEqual([
+      ["project", "Council survey"],
+      ["report", "Council survey"],
+    ]);
+    // Outside the team, the same paths name nothing.
+    expect(await places([mine.talk, `${mine.base}/home`], await person())).toEqual([]);
+    const tooMany = Array.from({ length: 11 }, () => mine.talk);
+    expect(refused(await call(requester, "POST", PL, { paths: tooMany }))).toEqual([
+      422,
+      "validation.invalid_input",
+    ]);
+  });
+
+  test("places in a private project are named only for those it is shared with or who run the workspace", async () => {
+    const { ws, requester, wsAdmin } = await team();
+    const hidden = await surveyIn(ws);
+    await sql`update project set visibility = 'private' where id = ${hidden.project}`;
+    expect(
+      K.OpenPlaces.parse((await call(requester, "POST", PL, { paths: [hidden.talk] })).data),
+    ).toEqual({ places: [] });
+    const seen = K.OpenPlaces.parse(
+      (await call(wsAdmin, "POST", PL, { paths: [hidden.talk] })).data,
+    );
+    expect(seen.places.map((p) => p.name)).toEqual(["Wijkavond Noord"]);
+  });
+
+  test("naming places is limited per person", async () => {
+    const someone = await person();
+    for (let i = 0; i < 120; i++)
+      expect((await call(someone, "POST", PL, { paths: [] })).status).toBe(200);
+    expect(refused(await call(someone, "POST", PL, { paths: [] }))).toEqual([
+      429,
+      "rate_limit.exceeded",
+    ]);
+    // Counted before the body is read: a bad body past the limit is still 429.
+    expect(refused(await call(someone, "POST", PL, { paths: "x" }))).toEqual([
+      429,
+      "rate_limit.exceeded",
+    ]);
+  });
+
+  test("a places body past 32 KB is refused before it is read", async () => {
+    const someone = await person();
+    const res = await app.request(PL, {
+      method: "POST",
+      headers: { "x-as": someone.directusUserId, "content-type": "application/json" },
+      body: JSON.stringify({ paths: ["/x"], pad: "a".repeat(33 * 1024) }),
+    });
+    expect([res.status, ((await res.json()) as { code: string }).code]).toEqual([
+      413,
+      "request.too_large",
+    ]);
+  });
+
+  test("a colleague's private chat, or any chat without chat:use, is never named", async () => {
+    const { orgId, ws, requester, wsAdmin } = await team();
+    const { base, project } = await surveyIn(ws);
+    const chatOf = async (owner: Signed, isPrivate: boolean) => {
+      const id = newId();
+      await sql`insert into project_chat (id, project_id, name, is_private, user_created)
+        values (${id}, ${project}, 'Private notes', ${isPrivate}, ${owner.directusUserId})`;
+      return `${base}/chats/${id}`;
+    };
+    const theirs = await chatOf(wsAdmin, true);
+    const own = await chatOf(requester, true);
+    const shared = await chatOf(wsAdmin, false);
+    const names = async (as: Signed, path: string) =>
+      K.OpenPlaces.parse((await call(as, "POST", PL, { paths: [path] })).data).places.map(
+        (p) => p.name,
+      );
+    expect(await names(requester, theirs)).toEqual([]);
+    expect(await names(wsAdmin, theirs)).toEqual(["Private notes"]);
+    expect(await names(requester, own)).toEqual(["Private notes"]);
+    expect(await names(requester, shared)).toEqual(["Private notes"]);
+    // An observer cannot raise on the workspace, so raises unplaced.
+    const about = async (as: Signed, about_path: string, on: string | null = ws) => {
+      const r = await raise(as, on, { about_path });
+      expect(r.status).toBe(201);
+      return (await staffSees(r.data.id)).about?.id ?? null;
+    };
+    expect(await about(requester, theirs)).toBeNull();
+    expect(await about(requester, own)).toBe(own.split("/").at(-1) ?? "");
+    const observer = await person();
+    await sql`insert into org_membership (id, org_id, user_id, role)
+      values (${newId()}, ${orgId}, ${observer.appUserId}, 'member')`;
+    await sql`insert into workspace_membership (id, workspace_id, user_id, role, source)
+      values (${newId()}, ${ws}, ${observer.appUserId}, 'observer', 'direct')`;
+    expect(await names(observer, shared)).toEqual([]);
+    expect(await names(observer, `${base}/home`)).toEqual(["Council survey"]);
+    expect(await about(observer, shared, null)).toBeNull();
+    await settle(requester, observer);
+  });
+
+  test("someone in two workspaces: a path pairing one workspace with the other's project names nothing", async () => {
+    const a = await team();
+    const b = await team();
+    const both = a.requester;
+    await sql`insert into org_membership (id, org_id, user_id, role)
+      values (${newId()}, ${b.orgId}, ${both.appUserId}, 'member')`;
+    await sql`insert into workspace_membership (id, workspace_id, user_id, role, source)
+      values (${newId()}, ${b.ws}, ${both.appUserId}, 'member', 'direct')`;
+    const inB = await surveyIn(b.ws);
+    const crossed = `/w/${a.ws}/projects/${inB.project}/conversations/${inB.conversation}`;
+    const asked = async (paths: string[]) =>
+      K.OpenPlaces.parse((await call(both, "POST", PL, { paths })).data).places.map((p) => p.id);
+    expect(await asked([inB.talk])).toEqual([inB.conversation]);
+    expect(await asked([crossed, `/w/${a.ws}/projects/${inB.project}`])).toEqual([]);
+    const r = await raise(both, a.ws, { about_path: crossed });
+    expect((await staffSees(r.data.id)).about).toBeNull();
+    await settle(both);
+  });
+
+  test("the trail keeps only pages the requester can open; fixed screens stay", async () => {
+    const { ws, requester } = await team();
+    const mine = await surveyIn(ws);
+    const elsewhere = await team();
+    const other = await surveyIn(elsewhere.ws);
+    const at = "2026-11-24T10:00:00.000Z";
+    const visits = [
+      mine.talk,
+      other.talk,
+      `${other.base}/home`,
+      `/w/${elsewhere.ws}/settings/members`,
+      "/settings/account",
+      "/release-notes",
+    ];
+    const errors = [{ code: "boom", at, path: other.talk }];
+    const trail = { pages: visits.map((path) => ({ path, at })), errors };
+    const r = await raise(requester, ws, { trail });
+    const seen = (await staffSees(r.data.id)).trail;
+    expect(seen?.pages.map((p) => p.path)).toEqual([
+      mine.talk,
+      "/settings/account",
+      "/release-notes",
+    ]);
+    expect(JSON.stringify(seen?.pages)).not.toContain(other.project);
+    expect(JSON.stringify(seen?.pages)).not.toContain(elsewhere.ws);
+    expect(seen?.errors).toEqual(errors);
+    const [row] = await sql`select context from support_ticket where id = ${String(r.data.id)}`;
+    expect(row?.context.trail.pages.map((p: { path: string }) => p.path)).toEqual([
+      mine.talk,
+      "/settings/account",
+      "/release-notes",
+    ]);
+    const fed = await post(requester, F, form({ message: "Stuck", trail }, []));
+    expect((await staffSees(fed.data.ticket_id)).trail?.pages.map((p) => p.path)).toEqual([
+      mine.talk,
+      "/settings/account",
+      "/release-notes",
+    ]);
+    await settle(requester);
+  });
+
+  test("about_path is kept, named for staff, only when the requester can open it; otherwise dropped", async () => {
+    const { orgId, ws, requester } = await team();
+    const mine = await surveyIn(ws);
+    const other = await surveyIn((await team()).ws);
+    const aboutOf = async (about_path: unknown) => {
+      const r = await raise(requester, ws, { about_path });
+      expect(r.status).toBe(201);
+      await expectHidden(requester, r, "about");
+      return (await staffSees(r.data.id)).about;
+    };
+    expect(await aboutOf(`/en-US${mine.talk}/transcript`)).toEqual({
+      kind: "conversation",
+      id: mine.conversation,
+      path: `${mine.talk}/transcript`,
+      picked: false,
+      crumbs: [
+        { kind: "org", name: "Acme", path: `/o/${orgId}/overview` },
+        { kind: "workspace", name: "Research", path: `/w/${ws}/home` },
+        { kind: "project", name: "Council survey", path: `${mine.base}/home` },
+        { kind: "conversation", name: "Wijkavond Noord", path: mine.talk },
+      ],
+    });
+    for (const dropped of [
+      other.talk,
+      `${mine.base}/conversations/${other.conversation}`,
+      `${mine.base}/conversations`,
+      "https://evil.example/x",
+      `${mine.talk}?q=1`,
+      42,
+      null,
+    ])
+      expect([dropped, await aboutOf(dropped)]).toEqual([dropped, null]);
+    const [row] = await sql`select context from support_ticket
+      where requester_user_id = ${requester.directusUserId} order by created_at limit 1`;
+    expect(row?.context.about).toEqual({
+      kind: "conversation",
+      id: mine.conversation,
+      path: `${mine.talk}/transcript`,
+      picked: false,
+    });
+    const picked = await raise(requester, ws, { about_path: mine.talk, about_picked: true });
+    expect((await staffSees(picked.data.id)).about?.picked).toBe(true);
+    const odd = await raise(requester, ws, { about_path: mine.talk, about_picked: "yes" });
+    expect([odd.status, (await staffSees(odd.data.id)).about?.picked]).toEqual([201, false]);
+    await settle(requester);
   });
 
   test("screenshots ride on a raised ticket and a reply; whoever sees the message opens them", async () => {

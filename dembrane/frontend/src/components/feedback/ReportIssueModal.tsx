@@ -32,7 +32,10 @@ import { mergeTranscriptIntoDraft } from "@/components/voice/voiceInput";
 import { type FeedbackReport, useReportFeedback } from "@/features/support/api";
 import { clientContext } from "@/features/support/client";
 import { categoryLabel } from "@/features/support/labels";
+import { SentAlong } from "@/features/support/SentAlong";
+import { useTrail } from "@/features/support/trail";
 import { ApiRequestError } from "@/lib/errors/read";
+import { recentError } from "@/lib/errors/recent";
 
 type Category = FeedbackReport["suggested_category"];
 const CATEGORIES: Category[] = ["problem", "idea"];
@@ -57,6 +60,7 @@ export const ReportIssueModal = ({
 	const [message, setMessage] = useState("");
 	const images = useImageDrafts();
 	const mutation = useReportFeedback();
+	const trail = useTrail();
 	// Dictation lands in the textarea to be read over, never sent on its own.
 	const voice = useVoiceTranscription({
 		language: locale?.split("-")[0],
@@ -96,6 +100,7 @@ export const ReportIssueModal = ({
 				page_url: `${window.location.origin}${window.location.pathname}`,
 				project_id: projectId ?? null,
 				suggested_category: category,
+				trail,
 				workspace_id: workspaceId ?? null,
 			},
 			{
@@ -258,6 +263,11 @@ export const ReportIssueModal = ({
 						<Trans>You and dembrane can see this.</Trans>
 					)}
 				</Text>
+				<SentAlong
+					about={null}
+					pages={!!trail?.pages.length}
+					lastError={!!recentError()}
+				/>
 			</Stack>
 		</Modal>
 	);

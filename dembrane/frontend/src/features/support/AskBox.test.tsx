@@ -1,7 +1,23 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
-import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
+import {
+	act,
+	cleanup,
+	fireEvent,
+	screen,
+	waitFor,
+} from "@testing-library/react";
+import {
+	afterEach,
+	beforeAll,
+	beforeEach,
+	describe,
+	expect,
+	it,
+	vi,
+} from "vitest";
 import { BUILD_ID } from "@/lib/appVersion";
+import { forgetShownError } from "@/lib/errors/recent";
+import { setTrailUser, TRAIL_KEY } from "@/lib/trail";
 import type { Compose } from "./origin";
 import { type Call, fakeApi, png, renderAt, setupDom, ticket } from "./testing";
 
@@ -39,7 +55,11 @@ beforeEach(() => {
 		value: "",
 	});
 });
-afterEach(cleanup);
+afterEach(() => {
+	cleanup();
+	setTrailUser(null);
+	localStorage.clear();
+});
 
 const sentTickets: unknown[] = [];
 const open = (from?: string, draft: Compose | null = null) =>
@@ -57,11 +77,11 @@ async function raise(topic: string) {
 		target: { value: "It stops at 80%." },
 	});
 	fireEvent.click(screen.getByRole("button", { name: "Send" }));
-	await waitFor(() =>
-		expect(calls.some((c) => c.method === "POST")).toBe(true),
-	);
-	return calls.find((c) => c.method === "POST");
+	await waitFor(() => expect(calls.some(isRaise)).toBe(true));
+	return calls.find(isRaise);
 }
+const isRaise = (c: Call) =>
+	c.method === "POST" && c.path === "/v2/support/tickets";
 
 it("raises a ticket on the current workspace by default and says who sees it", async () => {
 	ws.list = [A, B];
@@ -77,12 +97,15 @@ it("raises a ticket on the current workspace by default and says who sees it", a
 	const sent = await raise("Something's wrong");
 	expect(sent).toEqual({
 		body: {
+			about_path: null,
+			about_picked: false,
 			body: "It stops at 80%.",
 			client: expect.objectContaining({ locale: "en-US" }),
 			kind: "request",
 			page_url: `${window.location.origin}/en-US/w/ws-b/projects`,
 			subject: "Upload stuck",
 			suggested_category: "problem",
+			trail: null,
 			workspace_id: B.id,
 		},
 		method: "POST",
@@ -181,9 +204,7 @@ it("sends the browser, release, language, window size and the last error the per
 	await raise("A question");
 	await screen.findByRole("alert");
 	fireEvent.click(screen.getByRole("button", { name: "Send" }));
-	await waitFor(() =>
-		expect(calls.filter((c) => c.method === "POST")).toHaveLength(2),
-	);
+	await waitFor(() => expect(calls.filter(isRaise)).toHaveLength(2));
 	const client = (calls.at(-1)?.body as { client: Record<string, unknown> })
 		.client;
 	expect(client).toEqual({
@@ -218,6 +239,7 @@ it("attaches images by button and by paste, drops a removed one, and sends them 
 	};
 	expect(sent).toEqual({
 		body: {
+			about_picked: "false",
 			attachments: ["one.png", "pasted.png"],
 			body: "It stops at 80%.",
 			client: expect.any(String),
@@ -314,4 +336,207 @@ it("shows the API's refusal, such as too many tickets, and keeps what was writte
 		"Upload stuck",
 	);
 	expect(sentTickets).toEqual([]);
+});
+
+const NOW = Date.parse("2026-11-24T10:30:00.000Z");
+const P = "/w/ws-a/projects/p1";
+const TALK = `${P}/conversations/c1`;
+const place = (path: string, kind: string, id: string, name: string) => ({
+	crumbs: [],
+	id,
+	kind,
+	name,
+	path,
+});
+const PROJECT = place(`${P}/home`, "project", "p1", "Council survey");
+const CONVERSATION = place(TALK, "conversation", "c1", "Wijkavond Noord");
+const visited = (paths: string[], errors: object[] = []) =>
+	localStorage.setItem(
+		TRAIL_KEY,
+		JSON.stringify({
+			errors,
+			pages: paths.map((path, i) => ({ at: NOW - (10 - i) * 60_000, path })),
+			user: "u1",
+		}),
+	);
+const namesPlaces = (places: object[]) =>
+	fakeApi((c) => (c.path === "/v2/support/places" ? { places } : ticket()));
+const placesAsked = () =>
+	calls.filter((c) => c.path === "/v2/support/places").map((c) => c.body);
+
+describe("About and Sent along", () => {
+	beforeEach(() => {
+		vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ["Date"] });
+		vi.setSystemTime(NOW);
+		setTrailUser("u1");
+		forgetShownError();
+	});
+	afterEach(() => vi.useRealTimers());
+
+	it("prefills About with the newest thing visited, offers the others, and sends the choice with the trail", async () => {
+		visited([`${P}/home`, TALK, "/settings/account"]);
+		calls = namesPlaces([PROJECT, CONVERSATION]);
+		open();
+		const chip = await screen.findByRole("button", {
+			name: "About: Conversation Wijkavond Noord",
+		});
+		expect(placesAsked()).toEqual([
+			{ paths: [`${P}/home`, TALK, "/settings/account"] },
+		]);
+		fireEvent.click(chip);
+		expect(
+			(await screen.findAllByRole("menuitem")).map((m) => m.textContent),
+		).toEqual([
+			"Conversation Wijkavond Noord",
+			"Project Council survey",
+			"Nothing specific",
+		]);
+		fireEvent.click(
+			screen.getByRole("menuitem", { name: "Project Council survey" }),
+		);
+		await screen.findByRole("button", {
+			name: "About: Project Council survey",
+		});
+		const sent = await raise("A question");
+		expect(sent?.body).toMatchObject({
+			about_path: `${P}/home`,
+			about_picked: true,
+			trail: {
+				errors: [],
+				pages: [
+					{ at: "2026-11-24T10:20:00.000Z", path: `${P}/home` },
+					{ at: "2026-11-24T10:21:00.000Z", path: TALK },
+					{ at: "2026-11-24T10:22:00.000Z", path: "/settings/account" },
+				],
+			},
+		});
+	});
+
+	it("the x and Nothing specific send no About", async () => {
+		visited([TALK]);
+		calls = namesPlaces([CONVERSATION]);
+		open();
+		fireEvent.click(
+			await screen.findByRole("button", {
+				name: "Remove Conversation Wijkavond Noord",
+			}),
+		);
+		expect(
+			screen.getByRole("button", { name: "About: Nothing specific" }),
+		).toBeTruthy();
+		expect(screen.getByTestId("support-sent-along").textContent).not.toContain(
+			"Wijkavond",
+		);
+		const sent = await raise("A question");
+		expect(sent?.body).toMatchObject({ about_path: null });
+	});
+
+	it("shows no About when nothing visited can be named, and still sends the trail", async () => {
+		visited(["/settings/account"]);
+		calls = namesPlaces([]);
+		open();
+		await waitFor(() => expect(placesAsked()).toHaveLength(1));
+		expect(screen.queryByTestId("support-about")).toBeNull();
+		const sent = await raise("A question");
+		expect(sent?.body).toMatchObject({
+			about_path: null,
+			trail: { pages: [{ path: "/settings/account" }] },
+		});
+	});
+
+	it("names what is sent along, only the parts that are there", async () => {
+		open();
+		expect(screen.getByTestId("support-sent-along").textContent).toBe(
+			"Sent along: your browser",
+		);
+		cleanup();
+		visited([TALK], [{ at: NOW - 60_000, code: "boom", path: TALK }]);
+		calls = namesPlaces([CONVERSATION]);
+		open();
+		await screen.findByRole("button", {
+			name: "About: Conversation Wijkavond Noord",
+		});
+		expect(screen.getByTestId("support-sent-along").textContent).toBe(
+			"Sent along: Conversation Wijkavond Noord, the pages you visited in the last 30 minutes, your browser, and the last error you saw",
+		);
+		const sent = await raise("A question");
+		expect(sent?.body).toMatchObject({
+			about_path: TALK,
+			about_picked: false,
+		});
+	});
+
+	it("on a fresh load, shows About and the full Sent along once the person is known, and sends that trail", async () => {
+		setTrailUser(null);
+		visited([TALK]);
+		calls = namesPlaces([CONVERSATION]);
+		open();
+		expect(screen.getByTestId("support-sent-along").textContent).toBe(
+			"Sent along: your browser",
+		);
+		act(() => setTrailUser("u1"));
+		await screen.findByRole("button", {
+			name: "About: Conversation Wijkavond Noord",
+		});
+		expect(screen.getByTestId("support-sent-along").textContent).toBe(
+			"Sent along: Conversation Wijkavond Noord, the pages you visited in the last 30 minutes, and your browser",
+		);
+		const sent = await raise("A question");
+		expect(sent?.body).toMatchObject({
+			about_path: TALK,
+			trail: { pages: [{ path: TALK }] },
+		});
+	});
+
+	it("picks up a page another tab visits, asking for names once per set of paths", async () => {
+		visited([`${P}/home`]);
+		calls = namesPlaces([PROJECT]);
+		open();
+		await screen.findByRole("button", {
+			name: "About: Project Council survey",
+		});
+		calls = namesPlaces([PROJECT, CONVERSATION]);
+		window.dispatchEvent(new StorageEvent("storage", { key: TRAIL_KEY }));
+		await waitFor(() =>
+			expect(screen.getByTestId("support-about")).toBeTruthy(),
+		);
+		expect(placesAsked()).toEqual([]);
+		visited([`${P}/home`, TALK]);
+		window.dispatchEvent(new StorageEvent("storage", { key: TRAIL_KEY }));
+		await screen.findByRole("button", {
+			name: "About: Conversation Wijkavond Noord",
+		});
+		expect(placesAsked()).toEqual([{ paths: [`${P}/home`, TALK] }]);
+	});
+
+	it("stops listening to other tabs once closed", () => {
+		const add = vi.spyOn(window, "addEventListener");
+		const remove = vi.spyOn(window, "removeEventListener");
+		const view = open();
+		const added = add.mock.calls
+			.filter(([type]) => type === "storage")
+			.map(([, handler]) => handler);
+		expect(added.length).toBeGreaterThan(0);
+		view.unmount();
+		const removed = remove.mock.calls
+			.filter(([type]) => type === "storage")
+			.map(([, handler]) => handler);
+		for (const handler of added) expect(removed).toContain(handler);
+		add.mockRestore();
+		remove.mockRestore();
+	});
+
+	it("sends no trail and no About when storage is blocked", async () => {
+		visited([TALK]);
+		const blocked = vi
+			.spyOn(Storage.prototype, "getItem")
+			.mockImplementation(() => {
+				throw new DOMException("blocked", "SecurityError");
+			});
+		open();
+		const sent = await raise("A question");
+		expect(sent?.body).toMatchObject({ about_path: null, trail: null });
+		expect(placesAsked()).toEqual([]);
+		blocked.mockRestore();
+	});
 });

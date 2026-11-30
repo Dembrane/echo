@@ -1,6 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { API_BASE_URL } from "@/config";
 import { apiJson } from "@/lib/apiJson";
+import type { Trail } from "@/lib/trail";
+
+export type { Trail };
 
 // Mirrors platform/packages/support/src/contract.ts.
 
@@ -96,6 +99,45 @@ export interface RaiseRequest {
 	suggested_category: TicketCategory | null;
 	page_url: string | null;
 	client: ClientContext;
+	trail: Trail | null;
+	/** The page it is about, a trail path; the API drops it unless the person can open it. */
+	about_path: string | null;
+	/** Chosen in the picker, not kept as suggested. */
+	about_picked: boolean;
+}
+
+export type PlaceKind =
+	| "org"
+	| "workspace"
+	| "project"
+	| "conversation"
+	| "chat"
+	| "report"
+	| "canvas"
+	| "presentation"
+	| "page";
+
+export interface Crumb {
+	kind: PlaceKind;
+	name: string;
+	path: string;
+}
+
+export type ThingKind =
+	| "project"
+	| "conversation"
+	| "chat"
+	| "report"
+	| "canvas"
+	| "presentation";
+
+/** A page about one thing the person can open, named; `path` as asked. */
+export interface OpenPlace {
+	path: string;
+	kind: ThingKind;
+	id: string;
+	name: string;
+	crumbs: Crumb[];
 }
 
 const TICKETS = "/v2/support/tickets";
@@ -159,6 +201,23 @@ export const useReplyTicket = (id: string) =>
 		}),
 	);
 
+/** Names the thing pages among these paths; asked once per set while the ask box is open. */
+export const usePlaces = (paths: readonly string[]) =>
+	useQuery({
+		enabled: paths.length > 0,
+		gcTime: 0,
+		queryFn: ({ signal }) =>
+			apiJson<{ places: OpenPlace[] }>("/v2/support/places", {
+				body: { paths },
+				method: "POST",
+				signal,
+			}),
+		queryKey: ["support", "places", ...paths],
+		retry: false,
+		select: (d) => d.places ?? [],
+		staleTime: Number.POSITIVE_INFINITY,
+	});
+
 export const useResolveTicket = (id: string) =>
 	useTicketChange<void>(() =>
 		apiJson<CustomerTicket>(`${TICKETS}/${id}/resolve`, { method: "POST" }),
@@ -171,6 +230,7 @@ export interface FeedbackReport {
 	project_id: string | null;
 	page_url: string | null;
 	client: ClientContext;
+	trail: Trail | null;
 }
 
 export interface FeedbackReported {

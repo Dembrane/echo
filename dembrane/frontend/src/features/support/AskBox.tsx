@@ -19,18 +19,23 @@ import {
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useWorkspace } from "@/hooks/useWorkspace";
+import { recentError } from "@/lib/errors/recent";
 import { canRaiseSupport } from "@/lib/roles";
-import { type CustomerTicket, useRaiseTicket } from "./api";
+import { AboutPicker } from "./AboutPicker";
+import { type CustomerTicket, type OpenPlace, useRaiseTicket } from "./api";
 import { clientContext } from "./client";
 import {
 	categoryLabel,
 	TOPIC_ORDER,
 	TOPICS,
 	type Topic,
+	thingLabel,
 	workspaceOption,
 } from "./labels";
 import { type Compose, pageUrl } from "./origin";
+import { SentAlong } from "./SentAlong";
 import classes from "./support.module.css";
+import { useRecentThings, useTrail } from "./trail";
 
 /** The top of Support: a new ticket, written in place. Remount it (a new key) to start over. */
 export function AskBox({
@@ -55,6 +60,14 @@ export function AskBox({
 	const [subject, setSubject] = useState(draft?.subject ?? "");
 	const [body, setBody] = useState("");
 	const images = useImageDrafts();
+	const trail = useTrail();
+	const things = useRecentThings(trail);
+	// Unset follows the newest thing visited; null is nothing specific.
+	const [aboutPick, setAboutPick] = useState<string | null>();
+	const about: OpenPlace | null =
+		aboutPick === undefined
+			? (things[0] ?? null)
+			: (things.find((x) => x.path === aboutPick) ?? null);
 	const ready = topic !== null && subject.trim() !== "" && body.trim() !== "";
 	const box = useRef<HTMLElement>(null);
 	const details = useRef<HTMLTextAreaElement>(null);
@@ -69,6 +82,8 @@ export function AskBox({
 		if (!topic) return;
 		raise.mutate(
 			{
+				about_path: about?.path ?? null,
+				about_picked: !!about && aboutPick !== undefined,
 				body,
 				client: clientContext(language, draft?.error_code),
 				files: images.files,
@@ -76,6 +91,7 @@ export function AskBox({
 				page_url: pageUrl(state),
 				subject,
 				suggested_category: topic,
+				trail,
 				workspace_id: where,
 			},
 			{ onSuccess: onSent },
@@ -108,6 +124,7 @@ export function AskBox({
 				maxLength={8000}
 			/>
 			<ImageDraftList drafts={images} />
+			<AboutPicker things={things} chosen={about} onChoose={setAboutPick} />
 			<div className={classes.askBar}>
 				<div
 					role="radiogroup"
@@ -155,6 +172,11 @@ export function AskBox({
 					<Trans>You, your admins and dembrane can see this ticket.</Trans>
 				</Text>
 			</div>
+			<SentAlong
+				about={about && thingLabel(about)}
+				pages={!!trail?.pages.length}
+				lastError={!!(draft?.error_code || recentError())}
+			/>
 		</section>
 	);
 }

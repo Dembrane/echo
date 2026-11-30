@@ -15,7 +15,7 @@ import {
 } from "drizzle-orm";
 import { storedAttachments } from "./attachments";
 import { contextPath, type Place, type PlaceRef, type Places } from "./came-from";
-import { ClientContext } from "./contract";
+import { About, ClientContext, Trail } from "./contract";
 import {
   type CategoryFilter,
   type Clock,
@@ -296,6 +296,12 @@ export async function staffTicketById(c: Conn, id: string): Promise<StaffTicket 
         client: ClientContext.nullable()
           .catch(null)
           .parse(context.client ?? null),
+        trail: Trail.nullable()
+          .catch(null)
+          .parse(context.trail ?? null),
+        about: About.nullable()
+          .catch(null)
+          .parse(context.about ?? null),
         contextPath: contextPath(t.workspaceId, context),
         pageContext: t.source === "assistant" ? str(context.page_context) : null,
         mcpClient: t.source === "mcp" ? str(context.client_name) : null,
@@ -544,7 +550,13 @@ export async function placesById(c: Conn, refs: readonly PlaceRef[]): Promise<Pl
     ),
     when(want("chat"), (xs) =>
       c
-        .select({ id: chat.id, name: chat.name, parentId: chat.project_id })
+        .select({
+          id: chat.id,
+          name: chat.name,
+          parentId: chat.project_id,
+          isPrivate: chat.is_private,
+          creator: chat.user_created,
+        })
         .from(chat)
         .where(and(inArray(chat.id, xs), isNull(chat.deleted_at))),
     ),
@@ -573,7 +585,10 @@ export async function placesById(c: Conn, refs: readonly PlaceRef[]): Promise<Pl
       name: titled(v.title, v.who),
       parentId: v.parentId,
     })),
-    chat: byId(chats, named),
+    chat: byId(chats, (h) => ({
+      ...named(h),
+      ...(h.isPrivate && { onlyFor: h.creator ?? "" }),
+    })),
     canvas: reportPlaces,
     presentation: reportPlaces,
   };

@@ -7,6 +7,7 @@ import { createElement } from "react";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { emitAuthCacheBoundary } from "@/lib/authCacheBoundary";
+import { readTrail, setTrailUser, TRAIL_KEY } from "@/lib/trail";
 import { presentError } from "./present";
 import { ApiRequestError } from "./read";
 import { recentError } from "./recent";
@@ -32,6 +33,8 @@ beforeEach(() => {
 	vi.setSystemTime(T0);
 });
 afterEach(() => {
+	setTrailUser(null);
+	localStorage.clear();
 	cleanup();
 	act(() => i18n.activate("en-US"));
 	vi.useRealTimers();
@@ -86,4 +89,46 @@ it("keeps the time an error notice was first shown when the language changes", a
 	act(() => i18n.activate("nl-NL"));
 	await screen.findByRole("alert");
 	expect(recentError()?.at).toBe("2026-11-24T10:00:00.000Z");
+});
+
+it("keeps the last 3 errors shown, with the page each was shown on, in the trail", async () => {
+	setTrailUser("u1");
+	window.history.replaceState(null, "", "/en-US/w/ws/projects/p/home");
+	for (const status of [500, 502, 503, 504])
+		await presentError(new ApiRequestError(status, null), i18n);
+	expect(readTrail()?.errors).toEqual(
+		["http_502", "http_503", "http_504"].map((code) => ({
+			at: "2026-11-24T10:00:00.000Z",
+			code,
+			path: "/w/ws/projects/p/home",
+		})),
+	);
+});
+
+it("names an error shown in another tab as the last error here", async () => {
+	setTrailUser("u1");
+	await presentError(notFound, i18n);
+	const later = new Date(T0.getTime() + 60_000);
+	localStorage.setItem(
+		TRAIL_KEY,
+		JSON.stringify({
+			errors: [{ at: later.getTime(), code: "other.tab", path: "/w/x" }],
+			pages: [],
+			user: "u1",
+		}),
+	);
+	vi.setSystemTime(new Date(T0.getTime() + 2 * 60_000));
+	expect(recentError()).toEqual({ at: later.toISOString(), code: "other.tab" });
+});
+
+it("still names the last error when storage is blocked", async () => {
+	setTrailUser("u1");
+	const blocked = vi
+		.spyOn(Storage.prototype, "getItem")
+		.mockImplementation(() => {
+			throw new DOMException("blocked", "SecurityError");
+		});
+	await presentError(notFound, i18n);
+	expect(recentError()?.code).toBe("support.ticket_not_found");
+	blocked.mockRestore();
 });

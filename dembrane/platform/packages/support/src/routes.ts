@@ -15,11 +15,12 @@ import {
   type Image,
   MAX_MESSAGE_BYTES,
 } from "./attachments";
-import { cameFrom } from "./came-from";
+import { cameFromMany } from "./came-from";
 import * as K from "./contract";
 import {
   myTicket,
   myTickets,
+  openPlaces,
   raiseTicket,
   reportFeedback,
   requesterReply,
@@ -65,6 +66,8 @@ export interface SupportDeps {
 export const RAISE_LIMIT: Limit = { name: "support.raise", capacity: 10, windowSeconds: 3600 };
 export const REPLY_LIMIT: Limit = { name: "support.reply", capacity: 60, windowSeconds: 3600 };
 export const FEEDBACK_LIMIT: Limit = { name: "feedback.report", capacity: 5, windowSeconds: 600 };
+/** Naming the pages in the ask box: once per visit to Support, with room to spare. */
+export const PLACES_LIMIT: Limit = { name: "support.places", capacity: 120, windowSeconds: 3600 };
 
 const C = "/api/v2/support/tickets";
 const S = "/api/v2/admin/support";
@@ -100,6 +103,14 @@ async function messageBody<S extends z.ZodType>(c: Ctx, schema: S, json: readonl
 // Past the cap, by Content-Length or while streaming, a body is refused before it is parsed.
 const messageSize = bodyLimit({
   maxSize: MAX_MESSAGE_BYTES,
+  onError: () => {
+    throw new StatusError(413, "request.too_large");
+  },
+});
+
+// Ten paths of at most 2048 characters fit well inside this.
+const placesSize = bodyLimit({
+  maxSize: 32 * 1024,
   onError: () => {
     throw new StatusError(413, "request.too_large");
   },
@@ -204,13 +215,14 @@ async function staffView(
   t: StaffRecord,
   log: Logger | undefined,
 ): Promise<K.StaffTicket> {
-  const [people, trail] = await Promise.all([
+  const pages = t.trail?.pages ?? [];
+  const [people, [came, about, ...visited]] = await Promise.all([
     displayNames(
       db,
       t.messages.map((m) => m.authorUserId),
     ),
-    cameFrom(
-      t.pageUrl ?? t.contextPath,
+    cameFromMany(
+      [t.pageUrl ?? t.contextPath, t.about?.path ?? null, ...pages.map((x) => x.path)],
       (refs) => placesById(db, refs),
       (err) => log?.warn({ err, signal: "support.came_from_failed" }, "came from lookup failed"),
     ),
@@ -218,8 +230,13 @@ async function staffView(
   return {
     ...ticketHead(t),
     page_url: t.pageUrl,
-    came_from: trail,
+    came_from: came ?? [],
     client: t.client,
+    about: t.about && { ...t.about, crumbs: about ?? [] },
+    trail: t.trail && {
+      pages: pages.map((x, i) => ({ ...x, crumbs: visited[i] ?? [] })),
+      errors: t.trail.errors,
+    },
     page_context: t.pageContext,
     mcp_client: t.mcpClient,
     messages: t.messages.map((m) => ({
@@ -271,7 +288,7 @@ export function supportRoutes(d: SupportDeps) {
   });
   app.post(C, messageSize, async (c) => {
     const who = requireUser(c);
-    const { b, images } = await messageBody(c, K.RaiseRequest, ["client"]);
+    const { b, images } = await messageBody(c, K.RaiseRequest, ["client", "trail", "about_picked"]);
     await d.limiter.checkUser(RAISE_LIMIT, who.directusUserId);
     const t = await raiseTicket(d.db, d.access, who, {
       workspaceId: b.workspace_id,
@@ -281,14 +298,18 @@ export function supportRoutes(d: SupportDeps) {
       suggestedCategory: b.suggested_category,
       pageUrl: b.page_url,
       client: b.client,
+      trail: b.trail,
+      aboutPath: b.about_path,
+      aboutPicked: b.about_picked,
       now: now(),
       attach: attach(c, images),
+      log: c.get("logger"),
     });
     return c.json(await customerView(d.db, await viewerFacts(d.db, who), t), 201);
   });
   app.post("/api/v2/feedback/reports", messageSize, async (c) => {
     const who = requireUser(c);
-    const { b, images } = await messageBody(c, K.FeedbackReport, ["client"]);
+    const { b, images } = await messageBody(c, K.FeedbackReport, ["client", "trail"]);
     await d.limiter.checkUser(FEEDBACK_LIMIT, who.directusUserId);
     const t = await reportFeedback(d.db, d.access, who, {
       category: b.suggested_category,
@@ -297,11 +318,19 @@ export function supportRoutes(d: SupportDeps) {
       projectId: b.project_id,
       pageUrl: b.page_url,
       client: b.client,
+      trail: b.trail,
       now: now(),
       attach: attach(c, images),
       log: c.get("logger"),
     });
     return c.json({ ticket_id: t.id, number: t.number } satisfies K.FeedbackReported, 201);
+  });
+  app.post("/api/v2/support/places", placesSize, async (c) => {
+    const who = requireUser(c);
+    await d.limiter.checkUser(PLACES_LIMIT, who.directusUserId);
+    const b = await body(c, K.PlacesRequest);
+    const places = await openPlaces(d.db, d.access, who, b.paths);
+    return c.json({ places } satisfies K.OpenPlaces);
   });
   app.get(`${C}/:id`, async (c) => {
     const v = await viewer(c);

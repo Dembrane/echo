@@ -1,5 +1,5 @@
 import type { StoredAttachment } from "./attachments";
-import type { ClientContext } from "./contract";
+import type { About, ClientContext, Trail } from "./contract";
 
 export const TICKET_KINDS = ["request", "feedback", "internal"] as const;
 export const TICKET_SCOPES = ["workspace", "account", "unplaced", "internal"] as const;
@@ -75,6 +75,8 @@ export type StaffTicket = Ticket &
   Waiting & {
     pageUrl: string | null;
     client: ClientContext | null;
+    trail: Trail | null;
+    about: About | null;
     contextPath: string | null;
     pageContext: string | null;
     mcpClient: string | null;

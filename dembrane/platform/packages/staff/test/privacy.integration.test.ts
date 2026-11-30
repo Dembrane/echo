@@ -42,6 +42,16 @@ const SIG = n("d2", 1);
 const AVATAR = n("d3", 1);
 const ANN = n("d4", 1);
 const T_ALICE = n("e1", 1);
+// The page, browser, pages visited before and what the ticket is about: all hers.
+const ALICE_CONTEXT = {
+  page_url: "https://dashboard.test/en-US/settings",
+  client: { locale: "en-US" },
+  trail: {
+    pages: [{ path: "/settings/account", at: "2026-09-05T09:58:00.000Z" }],
+    errors: [{ code: "auth.invite_failed", at: "2026-09-05T09:59:00.000Z", path: "/settings" }],
+  },
+  about: { kind: "project", id: "0199a1bd-0000-7000-8000-0000000000e1", path: "/w/x/projects/y" },
+};
 const T_BOB = n("e1", 2);
 const shot = (ticket: string, message: string, name: string) => ({
   key: `support/${ticket}/${message}/0-${name}`,
@@ -197,7 +207,7 @@ run("data subject export and erasure against Postgres", () => {
         subject: "Invites never arrive",
         status: "waiting_on_customer",
         created_at: "2026-09-05T10:00:00.000Z",
-        context: { page_url: "https://dashboard.test/en-US/settings", client: { locale: "en-US" } },
+        context: ALICE_CONTEXT,
       },
       {
         number: 102,
@@ -621,7 +631,7 @@ async function seed(
       orgId: ORG_A,
       subject: "Invites never arrive",
       status: "waiting_on_customer",
-      context: { page_url: "https://dashboard.test/en-US/settings", client: { locale: "en-US" } },
+      context: ALICE_CONTEXT,
       openedBy: ALICE.id,
       requesterUserId: ALICE.id,
       createdAt: new Date("2026-09-05T10:00:00Z"),

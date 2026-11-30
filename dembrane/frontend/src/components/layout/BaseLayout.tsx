@@ -10,6 +10,7 @@ import { AppSidebar, useSidebarView } from "@/features/sidebar";
 import { AppBreadcrumbs } from "@/features/sidebar/breadcrumbs/AppBreadcrumbs";
 import { InboxView } from "@/features/sidebar/views/InboxView";
 import { useProvideContactSupport } from "@/features/support/origin";
+import { useTrailRecorder } from "@/features/support/trail";
 import { Toaster } from "../common/Toaster";
 import { ErrorBoundary } from "../error/ErrorBoundary";
 import { TransitionCurtainProvider } from "./TransitionCurtainProvider";
@@ -45,6 +46,7 @@ const SidebarFailure = () => (
 export const BaseLayout = ({ children }: PropsWithChildren) => {
 	const { isAuthenticated } = useAuthenticated();
 	useProvideContactSupport(isAuthenticated);
+	useTrailRecorder(isAuthenticated);
 	const { overlay } = useSidebarView();
 	// `?loading` holds the page in its loading state, to look at the loader.
 	const [searchParams] = useSearchParams();

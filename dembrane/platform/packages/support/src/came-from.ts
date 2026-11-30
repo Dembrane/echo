@@ -21,12 +21,14 @@ export type Place = {
   name: string;
   parentId?: string | null;
   org?: { id: string; name: string } | null;
+  /** A private chat: only its creator opens it ("" when nobody does). */
+  onlyFor?: string;
 };
 export type Places = { [K in Looked]?: ReadonlyMap<string, Place> };
 export type PlaceLookup = (refs: readonly PlaceRef[]) => Promise<Places>;
 
 type Leaf = { kind: Fixed; name: string };
-type Looking = PlaceRef & { path: string; under: string | null };
+type Looking = PlaceRef & { path: string; under: string | null; last: boolean };
 type Step = Looking | (Leaf & { path: string });
 
 const page = (name: string): Leaf => ({ kind: "page", name });
@@ -34,6 +36,7 @@ const P = "w/:workspace/projects/:project";
 
 /** Dashboard paths from frontend/src/DashboardRouter.tsx; first match wins, `*` takes the rest. */
 const SCREENS: readonly (readonly [string, Leaf?])[] = [
+  ["o", page("Organisations")],
   ["o/:org/settings/*", page("Settings")],
   ["o/:org/members", page("Members")],
   ["o/:org/people", page("Members")],
@@ -111,12 +114,13 @@ function steps(page: string): Step[] {
     if (!fits(pattern, segs)) continue;
     const out: Step[] = [];
     let under: string | null = null;
+    const lastParam = pattern.findLastIndex((p) => p.startsWith(":"));
     pattern.forEach((p, i) => {
       if (!p.startsWith(":")) return;
       const kind = p.slice(1) as Looked;
       const id = (segs[i] ?? "").toLowerCase();
       const path = `/${segs.slice(0, i + 1).join("/")}${LANDING[kind] ?? ""}`;
-      if (validId(kind, id)) out.push({ kind, id, path, under });
+      if (validId(kind, id)) out.push({ kind, id, path, under, last: i === lastParam });
       under = id;
     });
     return leaf ? [...out, { ...leaf, path: `/${segs.join("/")}` }] : out;
@@ -124,22 +128,12 @@ function steps(page: string): Step[] {
   return [];
 }
 
-export async function cameFrom(
-  page: string | null,
-  lookup: PlaceLookup,
-  onError: (err: unknown) => void,
-): Promise<Crumb[]> {
-  const plan = page ? steps(page) : [];
-  const refs = plan.filter(isLooked).map(({ kind, id }) => ({ kind, id }));
-  let found: Places = {};
-  try {
-    if (refs.length) found = await lookup(refs);
-  } catch (err) {
-    onError(err);
-    return [];
-  }
+type Found = { crumbs: Crumb[]; complete: boolean };
+
+function named(plan: Step[], found: Places): Found {
   const crumbs: Crumb[] = [];
   let foreign = false;
+  let complete = true;
   for (const s of plan) {
     if (!isLooked(s)) {
       crumbs.push(s);
@@ -148,12 +142,111 @@ export async function cameFrom(
     const place = found[s.kind]?.get(s.id);
     // A hand-made path can pair ids from elsewhere; past the first mismatch nothing is named.
     foreign ||= !!place && s.under !== null && place.parentId !== s.under;
-    if (!place || foreign) continue;
+    if (!place || foreign) {
+      complete = false;
+      continue;
+    }
     if (place.org)
       crumbs.push({ kind: "org", name: place.org.name, path: `/o/${place.org.id}/overview` });
     crumbs.push({ kind: s.kind, name: place.name, path: s.path });
   }
-  return crumbs;
+  return { crumbs, complete };
+}
+
+const refsOf = (plans: Step[][]) =>
+  plans.flatMap((p) => p.filter(isLooked).map(({ kind, id }) => ({ kind, id })));
+
+/** Each page as named places, in one lookup; a failed lookup names none. */
+export async function cameFromMany(
+  pages: readonly (string | null)[],
+  lookup: PlaceLookup,
+  onError: (err: unknown) => void,
+): Promise<Crumb[][]> {
+  const plans = pages.map((p) => (p ? steps(p) : []));
+  const refs = refsOf(plans);
+  let found: Places = {};
+  try {
+    if (refs.length) found = await lookup(refs);
+  } catch (err) {
+    onError(err);
+    return plans.map(() => []);
+  }
+  return plans.map((p) => named(p, found).crumbs);
+}
+
+export async function cameFrom(
+  page: string | null,
+  lookup: PlaceLookup,
+  onError: (err: unknown) => void,
+): Promise<Crumb[]> {
+  return (await cameFromMany([page], lookup, onError))[0] ?? [];
+}
+
+/** Per page: whether the lookup names every place in it; a screen with none to name passes. */
+export async function namesAll(pages: readonly string[], lookup: PlaceLookup): Promise<boolean[]> {
+  const plans = pages.map(steps);
+  const refs = refsOf(plans);
+  const found = refs.length ? await lookup(refs) : {};
+  return plans.map((p) => named(p, found).complete);
+}
+
+/** Pages that are one thing someone can be asking about; lists and settings are not. */
+export const THING_KINDS = [
+  "project",
+  "conversation",
+  "chat",
+  "report",
+  "canvas",
+  "presentation",
+] as const;
+export type ThingKind = (typeof THING_KINDS)[number];
+export type About = { kind: ThingKind; id: string; path: string };
+
+const isThing = (k: string): k is ThingKind => (THING_KINDS as readonly string[]).includes(k);
+
+function thingIn(plan: Step[]): Omit<About, "path"> | null {
+  const end = plan.at(-1);
+  if (end?.kind === "report") {
+    const project = plan.find((s) => s.kind === "project");
+    return project && isLooked(project) ? { kind: "report", id: project.id } : null;
+  }
+  return end && isLooked(end) && end.last && isThing(end.kind)
+    ? { kind: end.kind, id: end.id }
+    : null;
+}
+
+/** The thing a dashboard path shows, by kind and id, with the path cleaned. */
+export function aboutOf(page: string): About | null {
+  const thing = thingIn(steps(page));
+  return thing && { ...thing, path: cleanPath(page) };
+}
+
+function cleanPath(page: string): string {
+  const segs = new URL(page, "http://dashboard").pathname.split("/").filter(Boolean);
+  return `/${(LANGUAGE.test(segs[0] ?? "") ? segs.slice(1) : segs).join("/")}`;
+}
+
+/** A thing page as asked for, named. */
+export type NamedThing = About & { name: string; crumbs: Crumb[] };
+
+/** Thing pages whose every place the lookup names; any other path is left out. */
+export async function namedThings(
+  pages: readonly string[],
+  lookup: PlaceLookup,
+): Promise<NamedThing[]> {
+  const wanted = pages.flatMap((page) => {
+    const plan = steps(page);
+    const thing = thingIn(plan);
+    return thing ? [{ page, plan, thing }] : [];
+  });
+  const refs = refsOf(wanted.map((w) => w.plan));
+  if (!refs.length) return [];
+  const found = await lookup(refs);
+  return wanted.flatMap(({ page, plan, thing }) => {
+    const { crumbs, complete } = named(plan, found);
+    const name = found[thing.kind === "report" ? "project" : thing.kind]?.get(thing.id)?.name;
+    return complete && name ? [{ ...thing, path: page, name, crumbs }] : [];
+  });
 }
 
 export function contextPath(workspaceId: string | null, context: Record<string, unknown>) {
