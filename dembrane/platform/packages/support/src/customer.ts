@@ -86,7 +86,9 @@ export function openableLookup(c: Conn, access: Access, who: Principal): PlaceLo
         return can(`workspace ${id}`, () => access.workspace(who, id, "project:read"), true);
       if (kind === "project")
         return can(`project ${id} ${OPENS.project}`, () => access.project(who, id, OPENS.project));
-      if (kind === "org" || !place.parentId) return Promise.resolve(false);
+      // Any member reaches the org shell; account pages check their own role.
+      if (kind === "org") return can(`org ${id}`, () => access.org(who, id, "account:read"), true);
+      if (!place.parentId) return Promise.resolve(false);
       // As chatFor: a colleague's private chat is not there.
       if (place.onlyFor !== undefined && place.onlyFor !== who.directusUserId)
         return Promise.resolve(false);

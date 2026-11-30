@@ -855,8 +855,8 @@ run("support routes", () => {
     await settle(both);
   });
 
-  test("the trail keeps only pages the requester can open; fixed screens stay", async () => {
-    const { ws, requester } = await team();
+  test("the trail keeps only pages the requester can open; own org pages and fixed screens stay", async () => {
+    const { orgId, ws, requester } = await team();
     const mine = await surveyIn(ws);
     const elsewhere = await team();
     const other = await surveyIn(elsewhere.ws);
@@ -866,6 +866,8 @@ run("support routes", () => {
       other.talk,
       `${other.base}/home`,
       `/w/${elsewhere.ws}/settings/members`,
+      `/o/${orgId}/usage`,
+      `/o/${elsewhere.orgId}/usage`,
       "/settings/account",
       "/release-notes",
     ];
@@ -875,21 +877,25 @@ run("support routes", () => {
     const seen = (await staffSees(r.data.id)).trail;
     expect(seen?.pages.map((p) => p.path)).toEqual([
       mine.talk,
+      `/o/${orgId}/usage`,
       "/settings/account",
       "/release-notes",
     ]);
     expect(JSON.stringify(seen?.pages)).not.toContain(other.project);
     expect(JSON.stringify(seen?.pages)).not.toContain(elsewhere.ws);
+    expect(JSON.stringify(seen?.pages)).not.toContain(elsewhere.orgId);
     expect(seen?.errors).toEqual(errors);
     const [row] = await sql`select context from support_ticket where id = ${String(r.data.id)}`;
     expect(row?.context.trail.pages.map((p: { path: string }) => p.path)).toEqual([
       mine.talk,
+      `/o/${orgId}/usage`,
       "/settings/account",
       "/release-notes",
     ]);
     const fed = await post(requester, F, form({ message: "Stuck", trail }, []));
     expect((await staffSees(fed.data.ticket_id)).trail?.pages.map((p) => p.path)).toEqual([
       mine.talk,
+      `/o/${orgId}/usage`,
       "/settings/account",
       "/release-notes",
     ]);
