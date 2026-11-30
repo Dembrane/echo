@@ -14,36 +14,6 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/billing.ts:50
-#~ msgid "error.billing.tax_id_required"
-#~ msgstr "Voer minimaal één van je VAT-, KvK- of KBO-nummers in."
-
-#. js-lingui-explicit-id
-#: src/lib/errors/messages/support.ts:6
-#~ msgid "error.support.only_requester"
-#~ msgstr "Alleen de persoon die dit ticket heeft ingediend, kan aanpassen wie het ziet."
-
-#. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts:17
-#~ msgid "error.feedback.save_failed"
-#~ msgstr "We konden je melding niet verzenden. Probeer het opnieuw."
-
-#. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts:9
-#~ msgid "error.feedback.message_required"
-#~ msgstr "Schrijf een kort bericht over het probleem."
-
-#. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts:21
-#~ msgid "error.feedback.too_many_attachments"
-#~ msgstr "Je kunt maximaal {max} screenshots toevoegen."
-
-#. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts:13
-#~ msgid "error.feedback.message_too_long"
-#~ msgstr "Je bericht is te lang. Maak het korter en verstuur het opnieuw."
-
-#. js-lingui-explicit-id
 #: src/lib/errors/messages/request.ts:5
 msgid "error.request.field_empty"
 msgstr "{field} kan niet leeg zijn. Vul het in of verwijder het."
@@ -407,6 +377,11 @@ msgstr "Alleen een actief teamlid kan worden toegewezen. Kies iemand anders."
 #: src/lib/errors/messages/workspace.ts:31
 msgid "error.workspace.data_ownership_admin_only"
 msgstr "Alleen een organisatiebeheerder kan wijzigen wie de eigenaar is van de gegevens van deze werkruimte."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/share_gate.ts:5
+msgid "error.share_gate.needs_org_admin"
+msgstr "Alleen een organisatiebeheerder of eigenaar kan de naam van de organisator instellen of wijzigen."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/organisation.ts:49

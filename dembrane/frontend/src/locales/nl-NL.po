@@ -885,6 +885,10 @@ msgstr "{pickedCount, plural, one {Gericht op # gesprek} other {Gericht op # ges
 msgid "{pickedCount, plural, one {Using # conversation} other {Using # conversations}}"
 msgstr "{pickedCount, plural, one {# gesprek in gebruik} other {# gesprekken in gebruik}}"
 
+#: src/components/project/ShareGateModal.tsx:200
+msgid "{previewName} is responsible for how your data is used in this project. dembrane processes your conversation on their behalf."
+msgstr "{previewName} is verantwoordelijk voor hoe je gegevens in dit project worden gebruikt. dembrane verwerkt je gesprek namens hen."
+
 #: src/components/results/resultContent.ts:262
 msgid "{quotes, plural, one {# quote from {name}} other {# quotes from {name}}}"
 msgstr "{quotes, plural, one {# citaat uit {name}} other {# citaten uit {name}}}"
@@ -2831,6 +2835,10 @@ msgstr "Voordat je afrondt"
 msgid "Before you send"
 msgstr "Voordat je verstuurt"
 
+#: src/components/project/ShareGateModal.tsx:174
+msgid "Before you share with participants"
+msgstr "Voordat je deelt met deelnemers"
+
 #: src/routes/project/ProjectMonitorRoute.tsx:86
 #: src/routes/project/popcorn/PopcornRoute.tsx:111
 #: src/routes/project/library/LibraryRoute.tsx:98
@@ -3050,6 +3058,7 @@ msgstr "Kwam van"
 #: src/components/results/ResultItem.tsx:432
 #: src/components/results/ReasonPrompt.tsx:180
 #: src/components/results/ReasonPrompt.tsx:236
+#: src/components/project/ShareGateModal.tsx:307
 #: src/components/project/ProjectSharingModal.tsx:319
 #: src/components/project/ProjectSharingModal.tsx:523
 #: src/components/project/ProjectDangerZone.tsx:168
@@ -3844,6 +3853,10 @@ msgstr "Wachtwoord bevestigen"
 #: src/routes/project/report/ProjectReportRoute.tsx:492
 msgid "Confirm reschedule"
 msgstr "Herplanning bevestigen"
+
+#: src/components/project/ProjectQRCode.tsx:65
+msgid "Confirm who is hosting this project before sharing the participant link."
+msgstr "Bevestig wie dit project organiseert voordat je de deelnemerslink deelt."
 
 #: src/routes/auth/Register.tsx:290
 msgid "Confirm your password"
@@ -5218,6 +5231,10 @@ msgstr "E-factuur"
 msgid "e.g. \"Focus on sustainability themes\" or \"What do participants think about the new policy?\""
 msgstr "bijv. \"Focus op duurzaamheidsthema's\" of \"Wat vinden deelnemers van het nieuwe beleid?\""
 
+#: src/components/project/ShareGateModal.tsx:183
+msgid "e.g. City of Utrecht or Community Health Team"
+msgstr "bijv. Gemeente Utrecht of Buurtteam Gezondheid"
+
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1561
 msgid "e.g. Client Alpha"
 msgstr "bijv. Klant Alpha"
@@ -5540,6 +5557,10 @@ msgstr "Voer een geldige code in om tweestapsverificatie uit te schakelen."
 #: src/routes/auth/Register.tsx:208
 msgid "Enter a valid email address"
 msgstr "Voer een geldig e-mailadres in"
+
+#: src/components/project/ShareGateModal.tsx:264
+msgid "Enter a valid link starting with http:// or https:// (up to 255 characters)."
+msgstr "Voer een geldige link in die begint met http:// of https:// (maximaal 255 tekens)."
 
 #: src/components/settings/ChangePasswordCard.tsx:69
 msgid "Enter current password"
@@ -6812,7 +6833,7 @@ msgstr "Host"
 msgid "host guide"
 msgstr "hostgids"
 
-#: src/routes/project/ProjectHomeRoute.tsx:110
+#: src/routes/project/ProjectHomeRoute.tsx:111
 #: src/routes/project/present/PresentRoute.tsx:137
 #: src/components/project/ProjectHostGuideLink.tsx:34
 #: src/components/common/settingChange.tsx:31
@@ -7422,7 +7443,7 @@ msgstr "Toegevoegd als admin"
 msgid "Joined the conversation"
 msgstr "Deelgenomen aan het gesprek"
 
-#: src/routes/project/ProjectHomeRoute.tsx:243
+#: src/routes/project/ProjectHomeRoute.tsx:244
 msgid "Jump to"
 msgstr "Ga naar"
 
@@ -7656,7 +7677,7 @@ msgstr "Laatste"
 msgid "Latest release"
 msgstr "Nieuwste release"
 
-#: src/routes/project/ProjectHomeRoute.tsx:213
+#: src/routes/project/ProjectHomeRoute.tsx:214
 msgid "Latest report"
 msgstr "Laatste rapport"
 
@@ -7695,10 +7716,15 @@ msgid "Left"
 msgstr "Vertrokken"
 
 #: src/components/settings/LegalBasisCard.tsx:118
+#: src/components/project/ShareGateModal.tsx:235
 #: src/components/project/ProjectLegalBasisSection.tsx:168
 #: src/components/common/settingChange.tsx:41
 msgid "Legal basis"
 msgstr "Rechtsgrondslag"
+
+#: src/components/project/ShareGateModal.tsx:224
+msgid "Legal basis and privacy link"
+msgstr "Rechtsgrondslag en privacylink"
 
 #: src/components/workspace/WorkspaceLegalBasisSection.tsx:62
 #: src/components/project/ProjectLegalBasisSection.tsx:158
@@ -9803,6 +9829,10 @@ msgstr "Actief"
 msgid "conversation.ongoing"
 msgstr "Actief"
 
+#: src/components/project/ShareGateModal.tsx:284
+msgid "Only an organisation admin or owner can set or change the host name. Ask an admin to confirm it here or in organisation settings."
+msgstr "Alleen een organisatiebeheerder of eigenaar kan de naam van de organisator instellen of wijzigen. Vraag een beheerder om dit hier of in de organisatie-instellingen te bevestigen."
+
 #: src/components/settings/LegalBasisCard.tsx:140
 msgid "Only change this setting in consultation with the responsible person(s) for data protection within your organisation."
 msgstr "Verander deze instelling alleen in overleg met de verantwoordelijke persoon(nen) voor de bescherming van gegevens binnen uw organisatie."
@@ -10366,6 +10396,10 @@ msgstr "E-mails deelnemers"
 msgid "Participant features"
 msgstr "Functies voor deelnemers"
 
+#: src/components/project/ShareGateModal.tsx:153
+msgid "Participant link unlocked"
+msgstr "Deelnemerslink ontgrendeld"
+
 #: src/components/conversation/ConversationDrilldownModal.tsx:190
 msgid "Participant name"
 msgstr "Naam deelnemer"
@@ -10409,6 +10443,10 @@ msgstr "Deelnemers kunnen uitkomsten verifiëren en antwoorden verfijnen."
 #: src/components/release/releaseHistory.ts:402
 msgid "Participants receive a reminder to verify before ending a conversation."
 msgstr "Deelnemers krijgen een herinnering om te verifiëren voordat ze een gesprek beëindigen."
+
+#: src/components/project/ShareGateModal.tsx:182
+msgid "Participants see this exact name before recording starts."
+msgstr "Deelnemers zien precies deze naam voordat de opname begint."
 
 #: src/components/project/ProjectTagsInput.tsx:285
 msgid "Participants will be able to select tags when creating conversations"
@@ -10719,7 +10757,7 @@ msgstr "Controleer later of contacteer de eigenaar van het project voor meer inf
 msgid "Please check your inputs for errors."
 msgstr "Controleer uw invoer voor fouten."
 
-#: src/components/project/ProjectQRCode.tsx:97
+#: src/components/project/ProjectQRCode.tsx:46
 msgid "Please enable participation to enable sharing"
 msgstr "Schakel deelneming in om delen mogelijk te maken"
 
@@ -10999,6 +11037,10 @@ msgstr "Vorig ticket"
 msgid "Privacy"
 msgstr "Privacy"
 
+#: src/components/project/ShareGateModal.tsx:254
+msgid "Privacy policy link"
+msgstr "Link naar privacyverklaring"
+
 #: src/components/settings/LegalBasisCard.tsx:199
 msgid "Privacy policy URL"
 msgstr "URL van het privacybeleid"
@@ -11161,7 +11203,7 @@ msgstr "Project Meta Samenvatting"
 msgid "Project moved"
 msgstr "Project verplaatst"
 
-#: src/routes/project/ProjectHomeRoute.tsx:270
+#: src/routes/project/ProjectHomeRoute.tsx:271
 #: src/routes/project/CreateProjectRoute.tsx:541
 #: src/components/project/ProjectListItem.tsx:403
 #: src/components/project/ProjectDangerZone.tsx:146
@@ -11890,9 +11932,9 @@ msgstr "Naam wijzigen"
 msgid "Rename chat"
 msgstr "Chat hernoemen"
 
-#: src/routes/project/ProjectHomeRoute.tsx:151
-#: src/routes/project/ProjectHomeRoute.tsx:155
-#: src/routes/project/ProjectHomeRoute.tsx:269
+#: src/routes/project/ProjectHomeRoute.tsx:152
+#: src/routes/project/ProjectHomeRoute.tsx:156
+#: src/routes/project/ProjectHomeRoute.tsx:270
 #: src/components/project/ProjectListItem.tsx:344
 #: src/components/project/ProjectListItem.tsx:402
 msgid "Rename project"
@@ -11950,7 +11992,7 @@ msgstr "Beantwoorden heropent het ticket"
 msgid "report"
 msgstr "rapport"
 
-#: src/routes/project/ProjectHomeRoute.tsx:115
+#: src/routes/project/ProjectHomeRoute.tsx:116
 #: src/routes/project/report/ProjectReportRoute.tsx:174
 #: src/features/sidebar/views/project/ProjectHomeView.tsx:162
 #: src/components/report/ReportRenderer.tsx:65
@@ -12529,6 +12571,10 @@ msgstr "Toegang opslaan"
 #: src/routes/admin/AiBudgetEditor.tsx:176
 msgid "Save AI budget"
 msgstr "AI-budget opslaan"
+
+#: src/components/project/ShareGateModal.tsx:300
+msgid "Save and unlock participant link"
+msgstr "Opslaan en deelnemerslink ontgrendelen"
 
 #: src/components/chat/ChatHistoryMessage.tsx:412
 msgid "Save as template"
@@ -13168,7 +13214,11 @@ msgstr "ingesteld door jou {relative}"
 msgid "Set goal"
 msgstr "Doel instellen"
 
-#: src/routes/project/ProjectHomeRoute.tsx:120
+#: src/components/project/ProjectQRCode.tsx:74
+msgid "Set host name and unlock link"
+msgstr "Organisatornaam instellen en link ontgrendelen"
+
+#: src/routes/project/ProjectHomeRoute.tsx:121
 msgid "Set key terms"
 msgstr "Kernbegrippen instellen"
 
@@ -13176,7 +13226,7 @@ msgstr "Kernbegrippen instellen"
 msgid "Set managed"
 msgstr "Instellen als beheerd"
 
-#: src/routes/project/ProjectHomeRoute.tsx:127
+#: src/routes/project/ProjectHomeRoute.tsx:128
 msgid "Set project context"
 msgstr "Projectcontext instellen"
 
@@ -13291,7 +13341,7 @@ msgstr "Deel uitnodigingslinks als alternatief voor uitnodigingen per e-mail."
 msgid "Share portal"
 msgstr "Portal delen"
 
-#: src/routes/project/ProjectHomeRoute.tsx:168
+#: src/routes/project/ProjectHomeRoute.tsx:169
 msgid "Share the project, watch live activity, and jump into the main tools from one place."
 msgstr "Deel het project, volg live activiteit en spring vanaf één plek naar de belangrijkste tools."
 
@@ -13930,7 +13980,7 @@ msgstr "Standaardtoegang. Werkt samen in de werkruimtes waaraan ze zijn toegevoe
 msgid "Standing guidance the assistant gets in every project chat in this workspace. Saves automatically."
 msgstr "Vaste richtlijnen die de assistent meekrijgt in elke projectchat in deze werkruimte. Wordt automatisch opgeslagen."
 
-#: src/routes/project/ProjectHomeRoute.tsx:99
+#: src/routes/project/ProjectHomeRoute.tsx:100
 msgid "Start a chat"
 msgstr "Start een chat"
 
@@ -14449,7 +14499,7 @@ msgstr "Tags bijgewerkt. Je kunt ze altijd bijstellen in de portaleditor."
 msgid "Take me to {resolvedWorkspaceName}"
 msgstr "Breng me naar {resolvedWorkspaceName}"
 
-#: src/routes/project/ProjectHomeRoute.tsx:193
+#: src/routes/project/ProjectHomeRoute.tsx:194
 msgid "Take part"
 msgstr "Doe mee"
 
@@ -14909,6 +14959,10 @@ msgstr "De indiener, je beheerders, dembrane"
 #: src/routes/invite/AcceptInviteRoute.tsx:438
 msgid "The organisation this invite was for has been deleted. There's nothing to join."
 msgstr "De organisatie waarvoor deze uitnodiging was, is verwijderd. Er is niets om aan deel te nemen."
+
+#: src/components/project/ShareGateModal.tsx:115
+msgid "the organiser"
+msgstr "de organisator"
 
 #: src/components/map/panels/NodeDetailCard.tsx:166
 msgid "The original statements are unavailable for this older result."
@@ -16570,7 +16624,7 @@ msgstr "Uploaden"
 msgid "Upload a custom logo to replace the dembrane logo across the portal, dashboard, reports, and host guide. Recommended aspect ratio is 3:1 (e.g. 600×200px horizontal format)."
 msgstr "Upload een eigen logo om het dembrane-logo te vervangen in de portal, het dashboard, rapporten en de hosthandleiding. Aanbevolen beeldverhouding is 3:1 (bijv. 600×200px liggend formaat)."
 
-#: src/routes/project/ProjectHomeRoute.tsx:105
+#: src/routes/project/ProjectHomeRoute.tsx:106
 msgid "Upload audio"
 msgstr "Audio uploaden"
 
@@ -17330,6 +17384,10 @@ msgstr "Wat is het?"
 #~ msgid "what it is"
 #~ msgstr "waar het over gaat"
 
+#: src/components/project/ShareGateModal.tsx:197
+msgid "What participants will see"
+msgstr "Wat deelnemers zien"
+
 #: src/routes/onboarding/OnboardingRoute.tsx:629
 msgid "What problem are you trying to solve with dembrane?"
 msgstr "Welk probleem wil je met dembrane oplossen?"
@@ -17543,6 +17601,10 @@ msgstr "Wie kan dit project zien?"
 #: src/components/popcorn/PopcornScreenSettings.tsx:97
 msgid "Who holds a stake, and how they relate."
 msgstr "Wie er belang bij heeft, en hoe ze zich tot elkaar verhouden."
+
+#: src/components/project/ShareGateModal.tsx:181
+msgid "Who is hosting this project?"
+msgstr "Wie organiseert dit project?"
 
 #: src/components/training/WorkspaceTrainingPanel.tsx:46
 msgid "Who on your team holds a current training license. Book a training from your organisation's Training view."

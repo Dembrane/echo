@@ -855,6 +855,37 @@ export function projectsStorage(db: Db) {
     },
 
     /** Directus rows for a project's workspace and org, for the legal basis cascade. */
+    async orgForWorkspace(workspaceId: string) {
+      if (!isUuid(workspaceId)) return null;
+      const [row] = await db
+        .select({ org })
+        .from(workspace)
+        .innerJoin(org, eq(org.id, workspace.org_id))
+        .where(eq(workspace.id, workspaceId))
+        .limit(1);
+      return row?.org ?? null;
+    },
+
+    async orgRole(orgId: string, appUserId: string) {
+      if (!isUuid(orgId) || !isUuid(appUserId)) return null;
+      const [row] = await db
+        .select({ role: org_membership.role })
+        .from(org_membership)
+        .where(
+          and(
+            eq(org_membership.org_id, orgId),
+            eq(org_membership.user_id, appUserId),
+            isNull(org_membership.deleted_at),
+          ),
+        )
+        .limit(1);
+      return row?.role ?? null;
+    },
+
+    async updateOrg(id: string, values: Partial<typeof org.$inferInsert>) {
+      await db.update(org).set(values).where(eq(org.id, id));
+    },
+
     async legalCascade(workspaceId: string | null, ownerDirectusId: string | null) {
       let ws: typeof workspace.$inferSelect | null = null;
       let orgRow: typeof org.$inferSelect | null = null;

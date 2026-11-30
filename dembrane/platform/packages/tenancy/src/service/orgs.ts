@@ -257,6 +257,7 @@ export function orgService(deps: TenancyDeps) {
         await insertOrg(tx, {
           id: orgId,
           name,
+          name_confirmed_at: iso(now),
           created_by: member.appUserId,
           created_at: iso(now),
           updated_at: iso(now),
@@ -320,13 +321,17 @@ export function orgService(deps: TenancyDeps) {
     ) {
       const member = requireOnboarded(who);
       const role = await requireOrgRole(orgId, member, "admin");
+      const now = iso(clock(deps));
       const patch: Record<string, string | null> = {};
-      if (body.name !== null) patch.name = oneLine(body.name);
+      if (body.name !== null) {
+        patch.name = oneLine(body.name);
+        patch.name_confirmed_at = now;
+      }
       if (body.description !== null) patch.description = body.description.trim() || null;
       if (body.logo_url !== null) patch.logo_url = validLogoUrl(body.logo_url) || null;
       if (!Object.keys(patch).length)
         throw new BadRequestError("request.nothing_to_update", { message: "Nothing to update" });
-      await updateOrg(db, orgId, { ...patch, updated_at: iso(clock(deps)) });
+      await updateOrg(db, orgId, { ...patch, updated_at: now });
       return detail(orgId, role);
     },
 

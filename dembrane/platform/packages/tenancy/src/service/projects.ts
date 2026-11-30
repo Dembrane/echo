@@ -7,6 +7,7 @@ import {
   applyOverrides,
   applyProjectTemplate,
   digestOverrides,
+  initialShareGatePending,
   parseDigestApply,
   parseOverrides,
   projectsStorage,
@@ -152,6 +153,8 @@ export function projectService(deps: TenancyDeps) {
       const now = clock(deps);
       const id = newId();
       const insert = async (conn: Db) => {
+        const store = projectsStorage(conn);
+        const orgRow = await store.orgForWorkspace(ctx.workspaceId);
         await insertProject(conn, {
           id,
           name: body.name,
@@ -159,11 +162,12 @@ export function projectService(deps: TenancyDeps) {
           workspace_id: ctx.workspaceId,
           directus_user_id: ctx.who.directusUserId,
           is_conversation_allowed: true,
+          is_share_gate_pending: initialShareGatePending(orgRow),
           created_at: iso(now),
           updated_at: iso(now),
         });
         if (template)
-          await applyProjectTemplate(projectsStorage(conn), {
+          await applyProjectTemplate(store, {
             projectId: id,
             template,
             language: body.language,

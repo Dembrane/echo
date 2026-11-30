@@ -268,6 +268,26 @@ export function projectRoutes(deps: ProjectRoutesDeps) {
     );
   });
 
+  app.post("/api/v2/projects/:project_id/share-gate", async (c) => {
+    const who = requireUser(c);
+    const { body } = await p.validate(c.req, {
+      body: model({
+        host_name: optional(nullable(str({ max: 255 })), null),
+        legal_basis: optional(nullable(str()), null),
+        privacy_policy_url: optional(nullable(str()), null),
+      }),
+    });
+    return c.json(
+      await projects.completeShareGate(
+        d,
+        who,
+        c.req.param("project_id"),
+        body.data,
+        body.fieldsSet,
+      ),
+    );
+  });
+
   app.get("/api/v2/projects/:project_id/recording", async (c) => {
     const who = requireUser(c);
     return c.json(await recordingStatus(d, who, c.req.param("project_id")));

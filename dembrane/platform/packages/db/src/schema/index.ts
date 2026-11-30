@@ -2094,6 +2094,8 @@ export const org = pgTable(
     // Customer accounts: null for organisations dembrane does not manage as an account.
     account_stage: varchar({ length: 32 }),
     origin_pricing_configuration_id: uuid(),
+    /** When an admin confirmed the organisation name shown to participants; null for unconfirmed defaults. */
+    name_confirmed_at: timestamp({ withTimezone: true, mode: "string" }),
   },
   (table): PgTableExtraConfigValue[] => [
     foreignKey({
@@ -2805,6 +2807,8 @@ export const project = pgTable(
      */
     template_key: varchar({ length: 64 }),
     template_version: integer(),
+    /** Held true until an unconfirmed organisation confirms its host name via the share gate. */
+    is_share_gate_pending: boolean().default(false).notNull(),
   },
   (table): PgTableExtraConfigValue[] => [
     foreignKey({

@@ -538,12 +538,16 @@ export function inviteStorage(db: Conn) {
         .where(eq(project.id, id));
     },
 
-    async createOrg(row: { name: string; createdBy: string }, now: Date) {
+    async createOrg(
+      row: { name: string; createdBy: string; nameConfirmedAt?: Date | null },
+      now: Date,
+    ) {
       const id = newId();
       const iso = now.toISOString();
       await db.insert(org).values({
         id,
         name: row.name,
+        name_confirmed_at: row.nameConfirmedAt ? row.nameConfirmedAt.toISOString() : null,
         created_by: row.createdBy,
         created_at: iso,
         updated_at: iso,

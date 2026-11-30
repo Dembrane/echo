@@ -145,8 +145,12 @@ export async function completeOnboarding(
       let id = await tx.ownedOrgId(userId);
       if (!id) {
         // A code sign-in has no name to suggest one, so an unnamed org is named after the email.
-        const name = body.org_name?.trim() || defaultOrgName(email ?? profile?.email ?? "");
-        id = await tx.createOrg({ name, createdBy: userId }, now);
+        const explicitName = body.org_name?.trim() || null;
+        const name = explicitName ?? defaultOrgName(email ?? profile?.email ?? "");
+        id = await tx.createOrg(
+          { name, createdBy: userId, nameConfirmedAt: explicitName ? now : null },
+          now,
+        );
         await tx.createMembership("org", { orgId: id, userId, role: "owner" }, now);
       }
       let personal = (await tx.defaultWorkspace(id))?.id ?? null;

@@ -35,6 +35,7 @@ import { rate_limit } from "./rate_limit.gen";
 import { report } from "./report.gen";
 import { request } from "./request.gen";
 import { room } from "./room.gen";
+import { share_gate } from "./share_gate.gen";
 import { staff } from "./staff.gen";
 import { support } from "./support.gen";
 import { tag } from "./tag.gen";
@@ -99,6 +100,7 @@ export const ERROR_CATALOG = {
   ...question,
   ...room,
   ...support,
+  ...share_gate,
 } as const;
 
 export type ErrorCatalog = typeof ERROR_CATALOG;

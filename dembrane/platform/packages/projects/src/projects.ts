@@ -18,7 +18,7 @@ import type { Signed } from "@dembrane/http";
 import { projectAllows, projectFor, projectSource } from "@dembrane/http";
 import { directusRow, pythonIso } from "@dembrane/legacy-shape";
 import type { JobSink } from "@dembrane/queue";
-import { isExternalClient, legalBlock, legalWrite } from "./legal";
+import { initialShareGatePending, isExternalClient, legalBlock, legalWrite } from "./legal";
 import { type ProjectsStorage, projectsStorage, type Row } from "./storage";
 
 export interface ProjectDeps {
@@ -122,11 +122,13 @@ async function writeClone(
       ?.split(",")
       .map((k) => renamed.get(k.trim()) ?? k.trim())
       .join(",") ?? null;
+  const orgRow = src.workspace_id ? await store.orgForWorkspace(src.workspace_id) : null;
   await store.insertProject({
     id,
     name: body.name || src.name,
     language: body.language || src.language,
     is_conversation_allowed: src.is_conversation_allowed,
+    is_share_gate_pending: initialShareGatePending(orgRow),
     directus_user_id: src.directus_user_id,
     context: src.context,
     default_conversation_title: src.default_conversation_title,
@@ -744,4 +746,94 @@ export async function updateProject(
   void pa;
   await d.store.updateProject(projectId, { ...payload, updated_at: d.now().toISOString() });
   return (await d.store.projectItem(projectId)) ?? {};
+}
+
+/**
+ * Unlocks a project's pre-share organiser gate: confirms or updates the organisation's
+ * public host name (requiring an org admin or owner), validates optional legal basis
+ * overrides through `legalWrite`, and clears `is_share_gate_pending`.
+ */
+export async function completeShareGate(
+  d: ProjectDeps,
+  who: Signed,
+  projectId: string,
+  body: {
+    host_name: string | null;
+    legal_basis: string | null;
+    privacy_policy_url: string | null;
+  },
+  fieldsSet: ReadonlySet<string>,
+) {
+  await projectFor(d.access, who, projectId, "project:update");
+  const project = await liveProject(d.store, projectId);
+  const cascade = await d.store.legalCascade(project.workspace_id, project.directus_user_id);
+
+  const normalizedHostName =
+    typeof body.host_name === "string" ? body.host_name.trim().replace(/\s+/g, " ") : null;
+  if (fieldsSet.has("host_name") && body.host_name !== null && !normalizedHostName)
+    throw new BadRequestError("request.field_empty", {
+      params: { field: "host_name" },
+      message: "Host name cannot be empty",
+    });
+
+  const orgRow = cascade.org;
+  const externalWithOwner = Boolean(cascade.workspace?.data_owner_org_name);
+  const orgUnconfirmed = Boolean(orgRow && !externalWithOwner && orgRow.name_confirmed_at === null);
+  const orgChanging = Boolean(
+    orgRow && normalizedHostName !== null && normalizedHostName !== orgRow.name,
+  );
+  const needsOrgWrite = orgUnconfirmed || orgChanging;
+
+  if (needsOrgWrite && orgRow) {
+    const role = who.appUserId ? await d.store.orgRole(orgRow.id, who.appUserId) : null;
+    if (role !== "admin" && role !== "owner")
+      throw new ForbiddenError("share_gate.needs_org_admin");
+    if (orgUnconfirmed && !normalizedHostName)
+      throw new BadRequestError("request.field_empty", {
+        params: { field: "host_name" },
+        message: "Host name is required",
+      });
+  }
+
+  const legal = legalWrite({
+    fieldsSet,
+    legalBasis: body.legal_basis,
+    privacyPolicyUrl: body.privacy_policy_url,
+    storedLegalBasis: project.legal_basis,
+    storedPrivacyPolicyUrl: project.privacy_policy_url,
+  });
+  if (legal) {
+    const canSetLegal = await d.access
+      .project(who, projectId, "settings:manage")
+      .then(() => true)
+      .catch(() => false);
+    if (!canSetLegal) throw new ForbiddenError("project.legal_basis_admin_only");
+    if (legal.requiresDembraneEmail) {
+      const email = (await d.store.directusUser(who.directusUserId))?.email ?? "";
+      if (!email.toLowerCase().endsWith("@dembrane.com"))
+        throw new ForbiddenError("project.events_dembrane_only");
+    }
+  }
+
+  const nowIso = d.now().toISOString();
+  await d.store.transaction(async ({ store }) => {
+    if (needsOrgWrite && orgRow && normalizedHostName)
+      await store.updateOrg(orgRow.id, {
+        name: normalizedHostName,
+        name_confirmed_at: nowIso,
+        updated_at: nowIso,
+      });
+    await store.updateProject(projectId, {
+      ...(legal?.payload ?? {}),
+      is_share_gate_pending: false,
+      updated_at: nowIso,
+    });
+  });
+
+  const updated = (await d.store.projectItem(projectId)) ?? {};
+  const legalOut = await legalBlock(
+    d.store,
+    updated as { workspace_id: string | null; directus_user_id: string | null } & Row,
+  );
+  return { ...updated, _legal: legalOut };
 }

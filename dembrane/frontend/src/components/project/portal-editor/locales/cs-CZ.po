@@ -14,16 +14,6 @@ msgstr ""
 "Plural-Forms: \n"
 "X-Generator: @lingui/cli\n"
 
-#. js-lingui-explicit-id
-#: src/components/project/portal-editor/sections/verify.tsx:347
-#~ msgid "dashboard.dembrane.verify.beta"
-#~ msgstr "Beta"
-
-#. js-lingui-explicit-id
-#: src/components/project/portal-editor/sections/explore.tsx:39
-#~ msgid "dashboard.dembrane.concrete.beta"
-#~ msgstr "Beta"
-
 #: src/components/project/portal-editor/sectionLabels.ts:31
 msgid "A question from dembrane, when a group asks for one, to go deeper."
 msgstr "Otázka od dembrane, která pomůže jít do hloubky, když o ni skupina požádá."
@@ -119,14 +109,6 @@ msgstr "Beta"
 #: src/components/project/portal-editor/sections/explore.tsx:19
 msgid "Brainstorm ideas"
 msgstr "Brainstorming nápadů"
-
-#: src/components/project/brief/ProjectBriefRoute.tsx:58
-#~ msgid "Brief"
-#~ msgstr "Zadání"
-
-#: src/components/project/portal-editor/sections/verify.tsx:404
-#~ msgid "Change the key terms in Brief"
-#~ msgstr "Upravit klíčové pojmy v Briefingu"
 
 #: src/components/project/portal-editor/sections/verify.tsx:399
 msgid "Change the key terms in the project brief"
@@ -542,9 +524,6 @@ msgstr "Vypnutí je součástí placeného plánu."
 #: src/components/project/portal-editor/sections/about.tsx:195
 msgid "Tags"
 msgstr "Tags"
-
-#~ msgid "Thank you for participating!"
-#~ msgstr "Thank you for participating!"
 
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:35
 msgid "Thank you page"
