@@ -2,7 +2,14 @@ import type { Principal } from "@dembrane/access";
 import { ConflictError, isUuid, NotFoundError, ValidationError } from "@dembrane/core";
 import { fieldErrors } from "@dembrane/http/zod";
 import type { Attach } from "./attachments";
-import type { InboxRow, Queue, StaffTicket, TicketCategory, WorkspaceChoice } from "./model";
+import type {
+  CategoryFilter,
+  InboxRow,
+  Queue,
+  StaffTicket,
+  TicketCategory,
+  WorkspaceChoice,
+} from "./model";
 import type { ReplyEmail } from "./reply-email";
 import { openTicket, postMessage, resolveTicket } from "./service";
 import {
@@ -46,12 +53,14 @@ export function inbox(
   queue: Queue,
   search: string | null,
   orgId: string | null = null,
+  category: CategoryFilter | null = null,
 ): Promise<InboxRow[]> {
   return inboxRows(c, {
     queue,
     staffUserId,
     search: parseSearch(search),
     orgId,
+    category,
     limit: INBOX_LIMIT,
   });
 }

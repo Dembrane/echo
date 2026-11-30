@@ -183,14 +183,74 @@ run("support metrics", () => {
       months: 6,
       staffUserId: me,
     });
-    expect(m.open).toEqual({ unassigned: 5, mine: 1, waitingOnDembrane: 5, all: 7 });
+    // The oldest wait is the earliest opened waiting ticket: none of them has a message.
+    expect(m.open).toEqual({
+      unassigned: 5,
+      mine: 1,
+      waitingOnDembrane: 5,
+      answered: 1,
+      all: 7,
+      oldestWaitingSince: "2026-05-31T23:59:59.000Z",
+    });
     const listed = async (queue: Queue) => (await inbox(database.db, me, queue, null)).length;
     expect({
       unassigned: await listed("unassigned"),
       mine: await listed("mine"),
       waitingOnDembrane: await listed("waiting_on_dembrane"),
+      answered: await listed("answered"),
       all: await listed("all"),
+      oldestWaitingSince: m.open.oldestWaitingSince,
     }).toEqual(m.open);
+  });
+
+  test("the oldest wait counts from the requester's first message since our last reply, never an internal ticket", async () => {
+    const extra: string[] = [];
+    const ticket = async (o: { created: string; scope?: string; status?: string }) => {
+      const id = newId();
+      extra.push(id);
+      await sql`insert into support_ticket (id, kind, scope, subject, status, source, created_at, updated_at)
+        values (${id}, ${o.scope === "internal" ? "internal" : "request"}, ${o.scope ?? "unplaced"},
+          'Seeded', ${o.status ?? "waiting_on_dembrane"}, 'app', ${o.created}, ${o.created})`;
+      return id;
+    };
+    const say = (ticketId: string, at: string, o: { staff?: boolean; note?: boolean } = {}) =>
+      sql`insert into support_ticket_message (id, ticket_id, from_staff, visibility, body, created_at)
+        values (${newId()}, ${ticketId}, ${o.staff ?? false},
+          ${o.note ? "internal_note" : "public"}, 'Hi', ${at})`;
+    const open = async () =>
+      (
+        await supportMetrics(database.db, {
+          now: "2026-11-15T12:00:00Z",
+          months: 1,
+          staffUserId: me,
+        })
+      ).open;
+    try {
+      await ticket({ created: "2025-01-01T00:00:00Z", scope: "internal" });
+      await ticket({
+        created: "2025-01-02T00:00:00Z",
+        scope: "internal",
+        status: "waiting_on_customer",
+      });
+      await ticket({ created: "2025-06-01T00:00:00Z", status: "waiting_on_customer" });
+      const replied = await ticket({ created: "2026-01-01T00:00:00Z" });
+      await say(replied, "2026-01-01T00:00:00Z");
+      await say(replied, "2026-03-01T00:00:00Z", { staff: true });
+      await say(replied, "2026-05-01T00:00:00Z");
+      // Chasing and our notes do not restart the wait.
+      await say(replied, "2026-05-10T00:00:00Z");
+      await say(replied, "2026-05-20T00:00:00Z", { note: true, staff: true });
+      expect(await open()).toMatchObject({
+        answered: 2,
+        oldestWaitingSince: "2026-05-01T00:00:00.000Z",
+      });
+    } finally {
+      await sql`delete from support_ticket where id in ${sql(extra)}`;
+    }
+    expect(await open()).toMatchObject({
+      answered: 1,
+      oldestWaitingSince: "2026-05-31T23:59:59.000Z",
+    });
   });
 
   test("the median of an even count is the mean of the middle two, rounded half up", async () => {

@@ -21,7 +21,7 @@ import {
 	staffMessage,
 	staffTicket,
 } from "../testing";
-import type { StaffTicket } from "./api";
+import type { InboxListRow, StaffTicket } from "./api";
 
 vi.mock("@/hooks/useLanguage", () => ({
 	useLanguage: () => ({ i18n: { locale: "en-US" }, language: "en-US" }),
@@ -45,7 +45,12 @@ const STAFF = [
 
 function show(
 	t: StaffTicket,
-	o: { me?: object; workspaces?: object[]; search?: string } = {},
+	o: {
+		me?: object;
+		workspaces?: object[];
+		search?: string;
+		orgTickets?: InboxListRow[];
+	} = {},
 ) {
 	const calls = fakeApi((c) => {
 		if (c.path === "/v2/me") return o.me ?? staffMe;
@@ -54,8 +59,12 @@ function show(
 		if (c.path === "/v2/admin/support/staff") return { staff: STAFF };
 		if (c.path.startsWith("/v2/admin/support/metrics"))
 			return { months: [], open: {} };
-		if (c.path.startsWith("/v2/admin/support/tickets?"))
-			return { org: null, tickets: [] };
+		if (c.path.startsWith("/v2/admin/support/tickets?")) {
+			const org = new URL(c.path, "http://x").searchParams.get("org");
+			return org
+				? { org: { id: org, name: "Testdorp" }, tickets: o.orgTickets ?? [] }
+				: { org: null, tickets: [] };
+		}
 		return t;
 	});
 	renderAt(
@@ -70,8 +79,10 @@ function show(
 	return calls;
 }
 
-const openContext = async () =>
-	fireEvent.click(await screen.findByRole("tab", { name: "Context" }));
+// Context sits in the one scrolling rail, no tab to open.
+const openContext = async () => {
+	await screen.findByText("Context");
+};
 
 const sent = (calls: Call[], method: string) =>
 	waitFor(() => {
@@ -383,7 +394,7 @@ it.each([
 	},
 );
 
-it("resolves an open ticket and links to its account", async () => {
+it("resolves an open ticket from the conversation header and links to its account", async () => {
 	const calls = show(staffTicket());
 	expect(
 		(await screen.findByRole("link", { name: "Open account" })).getAttribute(
@@ -393,26 +404,118 @@ it("resolves an open ticket and links to its account", async () => {
 	expect(
 		screen.queryByRole("textbox", { name: "Place in workspace" }),
 	).toBeNull();
-	fireEvent.click(screen.getByRole("button", { name: "Resolve" }));
+	const details = screen.getByRole("region", { name: "Details" });
+	expect(within(details).queryByRole("button", { name: "Resolve" })).toBeNull();
+	const middle = screen.getByRole("region", { name: "Conversation" });
+	fireEvent.click(within(middle).getByRole("button", { name: "Resolve" }));
 	expect(await sent(calls, "POST")).toMatchObject({ path: path("/resolve") });
 });
 
-it("shows the requester and the ticket's facts, and lists all tickets of its organisation", async () => {
-	const calls = show(staffTicket());
+const orgRow = (over: Partial<InboxListRow> = {}): InboxListRow => {
+	const { messages: _, ...t } = staffTicket();
+	return { ...t, last_message: null, ...over } as InboxListRow;
+};
+
+it("shows triage, the customer, the organisation's other tickets and context in one rail", async () => {
+	show(staffTicket(), {
+		orgTickets: [
+			orgRow({ id: staffTicket().id }),
+			orgRow({ id: "o1", number: 9, status: "resolved", subject: "Old" }),
+		],
+	});
 	const details = await screen.findByRole("region", { name: "Details" });
 	expect(await within(details).findByText("Ada Lovelace")).toBeTruthy();
 	expect(within(details).getByText("ada@testdorp.example")).toBeTruthy();
-	expect(within(details).getByText("Workspace Gemeente Testdorp")).toBeTruthy();
-	expect(within(details).getByText("Support page")).toBeTruthy();
-	fireEvent.click(
-		within(details).getByRole("button", { name: "All tickets of Testdorp" }),
-	);
+	expect(await within(details).findByText("Also from Testdorp")).toBeTruthy();
+	expect(
+		within(details)
+			.getAllByText(/^(Triage|Customer|Also from Testdorp|Context)$/)
+			.map((h) => h.textContent),
+	).toEqual(["Triage", "Customer", "Also from Testdorp", "Context"]);
+	expect(within(details).queryByRole("tab")).toBeNull();
+});
+
+it("lists up to three other tickets of the organisation, open first, each opening that ticket", async () => {
+	const calls = show(staffTicket(), {
+		orgTickets: [
+			orgRow({ id: "o1", number: 9, status: "resolved", subject: "Old" }),
+			orgRow({ id: staffTicket().id }),
+			orgRow({
+				id: "o2",
+				number: 10,
+				subject: "Seats wrong",
+				waiting_since: new Date(Date.now() - 50 * 3_600_000).toISOString(),
+			}),
+			orgRow({
+				id: "o3",
+				number: 11,
+				status: "waiting_on_customer",
+				subject: "Login",
+			}),
+			orgRow({ id: "o4", number: 8, status: "resolved", subject: "Older" }),
+		],
+		search: "?queue=mine",
+	});
 	await waitFor(() =>
 		expect(calls.map((c) => c.path)).toContain(
-			`/v2/admin/support/tickets?org=${staffTicket().org_id}&queue=unassigned`,
+			`/v2/admin/support/tickets?org=${staffTicket().org_id}&queue=all`,
 		),
 	);
-	expect(await screen.findByText("Organisation")).toBeTruthy();
+	const rows = await screen.findAllByTestId("support-also-from-row");
+	expect(
+		rows.map((r) => [
+			r.textContent,
+			within(r).queryByTestId("support-wait") !== null,
+			within(r).queryByTestId("support-resolved-check") !== null,
+			r.getAttribute("href"),
+		]),
+	).toEqual([
+		[
+			"#10 Seats wrong2 d 2 h",
+			true,
+			false,
+			"/en-US/admin/support/o2?queue=mine",
+		],
+		["#11 Login", false, false, "/en-US/admin/support/o3?queue=mine"],
+		["#9 Old", false, true, "/en-US/admin/support/o1?queue=mine"],
+	]);
+	fireEvent.click(screen.getByRole("button", { name: "All 5 tickets" }));
+	await waitFor(() =>
+		expect(calls.map((c) => c.path)).toContain(
+			`/v2/admin/support/tickets?org=${staffTicket().org_id}&queue=mine`,
+		),
+	);
+	expect(await screen.findByText("Organisation: Testdorp")).toBeTruthy();
+});
+
+it.each([
+	["no other ticket", staffTicket(), [orgRow({ id: staffTicket().id })]],
+	[
+		"no organisation",
+		staffTicket({
+			org_id: null,
+			org_name: null,
+			scope: "unplaced",
+			workspace_id: null,
+			workspace_name: null,
+		}),
+		[orgRow({ id: "o1" })],
+	],
+	[
+		"an internal ticket",
+		staffTicket({
+			kind: "internal",
+			requester_user_id: null,
+			scope: "internal",
+		}),
+		[orgRow({ id: "o1" })],
+	],
+])("hides Also from with %s", async (_, t, orgTickets) => {
+	show(t, { orgTickets });
+	await screen.findByText("Customer");
+	await new Promise((r) => setTimeout(r, 50));
+	expect(screen.queryByTestId("support-also-from")).toBeNull();
+	expect(screen.queryByText(/^All \d+ tickets$/)).toBeNull();
 });
 
 it("offers no Resolve on a resolved ticket", async () => {
@@ -438,7 +541,7 @@ it("names where the ticket started and opens the page the customer came from", a
 	);
 	expect(
 		await screen.findByText(
-			"#12 · Testdorp · Gemeente Testdorp · Support page",
+			/^#12 · Testdorp · Gemeente Testdorp · Support page · Opened /,
 		),
 	).toBeTruthy();
 	await openContext();
@@ -561,8 +664,8 @@ it("heads an idea from an outside agent with MCP and an Idea badge, an unplaced 
 			workspace_name: null,
 		}),
 	);
-	expect((await screen.findByText(/^#12 · /)).textContent).toBe(
-		"#12 · Testdorp (unplaced) · MCP",
+	expect((await screen.findByText(/^#12 · /)).textContent).toMatch(
+		/^#12 · Testdorp \(unplaced\) · MCP · Opened /,
 	);
 	expect(screen.getByText("Idea")).toBeTruthy();
 	cleanup();
@@ -623,7 +726,7 @@ it("shows the browser a ticket was raised from on one line and its last error, l
 
 it("says nothing about a page when the ticket did not start on one", async () => {
 	show(staffTicket({ page_url: null, source: "staff" }));
-	expect(await screen.findByText(/· From dembrane$/)).toBeTruthy();
+	expect(await screen.findByText(/· From dembrane · Opened /)).toBeTruthy();
 	await openContext();
 	expect(screen.queryByText("Came from")).toBeNull();
 	expect(screen.getByText("Nothing recorded for this ticket.")).toBeTruthy();
@@ -697,4 +800,9 @@ it("shows a note's images as thumbnails through the staff link", async () => {
 	expect(link.getAttribute("href")).toBe(
 		`${API_BASE_URL}${path("/messages/m1/attachments/0")}`,
 	);
+});
+
+it("says when the ticket was opened in the conversation header", async () => {
+	show(staffTicket({ created_at: "2026-11-24T09:03:00.000Z" }));
+	expect(await screen.findByText(/· Opened /)).toBeTruthy();
 });

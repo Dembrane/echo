@@ -60,6 +60,10 @@ export const workspaceOption = (w: {
 const ticketWorkspace = (t: CustomerTicket): string | null =>
 	t.workspace && workspaceLabel(t.workspace.name, t.org?.name);
 
+/** Where a ticket lives: its workspace (org), else its org. */
+export const ticketPlace = (t: CustomerTicket): string | null =>
+	ticketWorkspace(t) ?? t.org?.name ?? null;
+
 const raisedBy = (ticket: CustomerTicket): string | null => {
 	const name = !ticket.mine && ticket.requester_name;
 	return name ? t`by ${name}` : null;

@@ -1,22 +1,11 @@
-import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import {
-	Anchor,
-	Avatar,
-	Badge,
-	Group,
-	Image,
-	Text,
-	UnstyledButton,
-} from "@mantine/core";
-import { useDisclosure } from "@mantine/hooks";
-import { CaretDownIcon, CheckIcon } from "@phosphor-icons/react";
-import { type ReactNode, useEffect } from "react";
+import { Anchor, Avatar, Badge, Group, Image, Text } from "@mantine/core";
+import { CheckIcon } from "@phosphor-icons/react";
 import { useLocation, useParams } from "react-router";
 import logomark from "@/assets/logomark-no-bg.svg";
-import { useFormatDate } from "@/components/announcement/utils/dateUtils";
 import { I18nLink } from "@/components/common/i18nLink";
 import { PersonAvatar, UserAvatar } from "@/components/common/UserAvatar";
+import { useLanguage } from "@/hooks/useLanguage";
 import {
 	type Attachment,
 	attachmentHref,
@@ -24,7 +13,7 @@ import {
 	type CustomerTicket,
 } from "./api";
 import { GLIDE, useGliding } from "./glide";
-import { statusLabel, ticketFacts } from "./labels";
+import { statusLabel, ticketPlace } from "./labels";
 import type { SupportState } from "./origin";
 import classes from "./support.module.css";
 
@@ -111,131 +100,38 @@ export function SpeakerAvatar({
 	return <PersonAvatar person={{ name: message.author_name }} size={size} />;
 }
 
-/** The last message as "Name: text". */
-export function LastLine({ message }: { message: CustomerMessage }) {
-	const text = message.body.replace(/\s+/g, " ").trim();
-	if (message.from === "dembrane") return <Trans>dembrane: {text}</Trans>;
-	if (message.mine) return <Trans>You: {text}</Trans>;
-	const name = message.author_name ?? t`Someone from your team`;
-	return <>{`${name}: ${text}`}</>;
+/** A row's date: the time today, else day and month, with the year when it is not this one. */
+export function useShortDate() {
+	const { i18n } = useLanguage();
+	return (iso: string) => {
+		const d = new Date(iso);
+		const now = new Date();
+		const options: Intl.DateTimeFormatOptions =
+			d.toDateString() === now.toDateString()
+				? { hour: "numeric", minute: "2-digit" }
+				: d.getFullYear() === now.getFullYear()
+					? { day: "numeric", month: "short" }
+					: { day: "numeric", month: "short", year: "numeric" };
+		return new Intl.DateTimeFormat(i18n.locale, options).format(d);
+	};
 }
 
-/** Your turn, then We are on it, then Resolved folded away; each row opens /support/<id>. */
-export function TicketList({
-	tickets,
-	empty,
-	selected,
-}: {
-	tickets: CustomerTicket[];
-	/** Shown when there are no tickets at all. */
-	empty?: ReactNode;
-	/** The open ticket, marked in the list. */
-	selected?: string;
-}) {
-	const [showResolved, resolvedFold] = useDisclosure(false);
-	const openIsResolved = tickets.some(
-		(x) => x.id === selected && x.status === "resolved",
-	);
-	// The open ticket's row is always in sight.
-	useEffect(() => {
-		if (openIsResolved) resolvedFold.open();
-	}, [openIsResolved, resolvedFold.open]);
-	if (!tickets.length)
-		return empty ? (
-			<Text size="sm" c="dimmed" p="md">
-				{empty}
-			</Text>
-		) : null;
-	const yours = tickets.filter((x) => x.status === "waiting_on_customer");
-	const ours = tickets.filter((x) => x.status === "waiting_on_dembrane");
-	const resolved = tickets.filter((x) => x.status === "resolved");
-	const count = resolved.length;
-	const rows = (ts: CustomerTicket[]) => (
-		<ul className={classes.list}>
-			{ts.map((ticket) => (
-				<li key={ticket.id}>
-					<TicketRow ticket={ticket} selected={ticket.id === selected} />
-				</li>
-			))}
-		</ul>
-	);
-	return (
-		<div>
-			{yours.length > 0 && (
-				<TicketGroup label={t`Your turn`} count={yours.length} hot>
-					{rows(yours)}
-				</TicketGroup>
-			)}
-			{ours.length > 0 && (
-				<TicketGroup label={t`We are on it`} count={ours.length}>
-					{rows(ours)}
-				</TicketGroup>
-			)}
-			{!yours.length && !ours.length && (
-				<Text size="sm" c="dimmed" p="md">
-					<Trans>No open tickets. Ask us anything, we answer here.</Trans>
-				</Text>
-			)}
-			{count > 0 && (
-				<>
-					<UnstyledButton
-						onClick={resolvedFold.toggle}
-						aria-expanded={showResolved}
-						className={`${classes.fold} inline-flex items-center gap-2`}
-					>
-						<CaretDownIcon
-							size={14}
-							style={{
-								transform: showResolved ? "rotate(0deg)" : "rotate(-90deg)",
-								transition: "transform 0.15s ease",
-							}}
-						/>
-						<Text size="sm" fw={500} c="dimmed">
-							<Trans>Resolved ({count})</Trans>
-						</Text>
-					</UnstyledButton>
-					{showResolved && rows(resolved)}
-				</>
-			)}
-		</div>
-	);
-}
-
-function TicketGroup({
-	label,
-	count,
-	hot = false,
-	children,
-}: {
-	label: string;
-	count: number;
-	hot?: boolean;
-	children: ReactNode;
-}) {
-	return (
-		<section aria-label={label}>
-			<div className={classes.group} data-hot={hot || undefined}>
-				<span>{label}</span>
-				<span>{count}</span>
-			</div>
-			{children}
-		</section>
-	);
-}
-
-function TicketRow({
+/** One ticket: #number and subject, status, place and date; the whole row opens /support/<id>. */
+export function TicketRow({
 	ticket,
 	selected,
+	fresh = false,
 }: {
 	ticket: CustomerTicket;
 	selected: boolean;
+	/** Just sent: drawn on the action tint for a moment, so the eye finds it. */
+	fresh?: boolean;
 }) {
 	const { state } = useLocation();
 	const { language } = useParams();
 	const from = (state as SupportState)?.from;
-	const formatDate = useFormatDate();
-	const resolved = ticket.status === "resolved";
-	const last = ticket.messages.at(-1);
+	const shortDate = useShortDate();
+	const place = ticketPlace(ticket);
 	// Only this row's subject carries the glide name, and only while its page opens or closes.
 	const gliding = useGliding(`/${language}/support/${ticket.id}`);
 	return (
@@ -245,37 +141,36 @@ function TicketRow({
 			viewTransition
 			className={classes.row}
 			aria-current={selected ? "true" : undefined}
+			data-fresh={fresh || undefined}
 			data-testid="support-ticket-row"
 		>
-			<SpeakerAvatar message={last} />
-			<div className={classes.main}>
-				<div className={classes.top}>
-					<Text
-						size="sm"
-						truncate
-						className={classes.subject}
-						c={resolved ? "dimmed" : undefined}
-						style={{ viewTransitionName: gliding ? GLIDE : undefined }}
-					>
-						<Text span c="dimmed" inherit>
-							#{ticket.number}
-						</Text>{" "}
-						{ticket.subject}
-					</Text>
-					<Text size="xs" c="dimmed" className={classes.when}>
-						{resolved && <ResolvedCheck />}
-						{formatDate(ticket.updated_at)}
-					</Text>
-				</div>
-				{last && (
-					<Text size="xs" c="dimmed" truncate data-testid="support-last">
-						<LastLine message={last} />
-					</Text>
-				)}
-				<Text size="xs" c="dimmed" truncate data-testid="support-facts">
-					{ticketFacts(ticket).join(" · ")}
-				</Text>
-			</div>
+			<Text
+				size="sm"
+				truncate
+				className={classes.subject}
+				c={ticket.status === "resolved" ? "dimmed" : undefined}
+				style={{ viewTransitionName: gliding ? GLIDE : undefined }}
+			>
+				<Text span c="dimmed" inherit>
+					#{ticket.number}
+				</Text>{" "}
+				{ticket.subject}
+			</Text>
+			<span className={classes.status}>
+				<StatusBadge ticket={ticket} />
+			</span>
+			<Text
+				size="xs"
+				c="dimmed"
+				truncate
+				className={classes.place}
+				data-testid="support-place"
+			>
+				{place}
+			</Text>
+			<Text size="xs" c="dimmed" className={classes.date}>
+				<time dateTime={ticket.updated_at}>{shortDate(ticket.updated_at)}</time>
+			</Text>
 		</I18nLink>
 	);
 }

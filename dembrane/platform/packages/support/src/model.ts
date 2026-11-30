@@ -71,14 +71,17 @@ export type TicketLabels = {
   assigneeName: string | null;
 };
 export type StaffTicket = Ticket &
-  TicketLabels & {
+  TicketLabels &
+  Waiting & {
     pageUrl: string | null;
     client: ClientContext | null;
     contextPath: string | null;
     pageContext: string | null;
     mcpClient: string | null;
   };
-export type TicketHead = Omit<Ticket, "messages"> & TicketLabels;
+/** While it waits on dembrane and is not internal: the requester's latest public message, else the opening. */
+export type Waiting = { waitingSince: string | null };
+export type TicketHead = Omit<Ticket, "messages"> & TicketLabels & Waiting;
 /** The newest message, cut to a preview. */
 export type MessagePreview = { body: string; visibility: MessageVisibility };
 export type InboxRow = TicketHead & { lastMessage: MessagePreview | null };
@@ -89,10 +92,13 @@ export const INBOX_QUEUES = [
   "unassigned",
   "mine",
   "waiting_on_dembrane",
+  "answered",
   "all",
   "resolved",
 ] as const;
 export type Queue = (typeof INBOX_QUEUES)[number];
+/** A staff category, or "none" for not set. */
+export type CategoryFilter = TicketCategory | "none";
 
 export type TicketEvent =
   | { type: "opened"; by: "requester" | "staff" }

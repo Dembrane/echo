@@ -7,7 +7,7 @@ import {
 	within,
 } from "@testing-library/react";
 import { Route, Routes } from "react-router";
-import { afterEach, beforeAll, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import {
 	type Call,
 	fakeApi,
@@ -26,12 +26,29 @@ vi.mock("@/hooks/useLanguage", () => ({
 const { InboxPanel } = await import("./InboxPanel");
 
 beforeAll(setupDom);
-afterEach(cleanup);
+afterEach(() => {
+	cleanup();
+	vi.restoreAllMocks();
+	localStorage.clear();
+});
 
-const metrics = {
-	months: [],
-	open: { all: 6, mine: 1, unassigned: 4, waiting_on_dembrane: 5 },
-};
+const HOUR = 3_600_000;
+const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
+
+let metrics: object;
+beforeEach(() => {
+	metrics = {
+		months: [],
+		open: {
+			all: 6,
+			answered: 2,
+			mine: 1,
+			oldest_waiting_since: null,
+			unassigned: 4,
+			waiting_on_dembrane: 5,
+		},
+	};
+});
 
 const row = (over: Partial<InboxListRow> = {}): InboxListRow => {
 	const { messages: _, ...t } = staffTicket();
@@ -52,7 +69,7 @@ function show(
 		if (c.path.startsWith("/v2/admin/support/metrics")) return metrics;
 		if (c.path === "/v2/admin/support/staff") return { staff: [] };
 		if (c.path.startsWith("/v2/admin/support/tickets/"))
-			return staffTicket({ id: c.path.split("/").at(-1) });
+			return staffTicket({ id: c.path.split("/")[5] });
 		return { org, tickets };
 	});
 	renderAt(
@@ -107,6 +124,7 @@ it("counts the open tickets in each queue; Resolved has no count", async () => {
 			"Unassigned4",
 			"Mine1",
 			"Waiting on dembrane5",
+			"Answered2",
 			"All open6",
 			"Resolved",
 		]),
@@ -369,13 +387,18 @@ it("opens a ticket beside the list, keeping the queue and search", async () => {
 			"aria-current",
 		),
 	).toBe("page");
-	expect(inboxQueries(calls).every((q) => q.queue === "mine")).toBe(true);
+	// The list keeps its queue; the details ask for the organisation's other tickets.
+	expect(
+		inboxQueries(calls)
+			.filter((q) => !q.org)
+			.every((q) => q.queue === "mine"),
+	).toBe(true);
 });
 
 it("shows metrics in place of the ticket, and a picked ticket leaves them", async () => {
 	show([row({ id: "t1" })], "/en-US/admin/support/t1");
 	await screen.findByRole("list", { name: "Messages" });
-	const toggle = screen.getByRole("button", { name: "Metrics" });
+	const toggle = screen.getByRole("button", { name: "All metrics" });
 	expect(toggle.getAttribute("aria-pressed")).toBe("false");
 	fireEvent.click(toggle);
 	await waitFor(() =>
@@ -383,7 +406,7 @@ it("shows metrics in place of the ticket, and a picked ticket leaves them", asyn
 	);
 	expect(
 		screen
-			.getByRole("button", { name: "Metrics" })
+			.getByRole("button", { name: "All metrics" })
 			.getAttribute("aria-pressed"),
 	).toBe("true");
 	const [first] = screen.getAllByTestId("support-inbox-row");
@@ -399,8 +422,320 @@ it("opens metrics from an older link that named them as a queue", async () => {
 	await screen.findAllByTestId("support-queue");
 	expect(
 		screen
-			.getByRole("button", { name: "Metrics" })
+			.getByRole("button", { name: "All metrics" })
 			.getAttribute("aria-pressed"),
 	).toBe("true");
 	expect(screen.queryByRole("region", { name: "Conversation" })).toBeNull();
+});
+
+it("lists the Answered queue", async () => {
+	const calls = show([]);
+	fireEvent.click(await chip("Answered"));
+	await waitFor(() =>
+		expect(inboxQueries(calls).at(-1)).toEqual({ queue: "answered" }),
+	);
+	expect(pressedChips()).toEqual(["Answered2"]);
+});
+
+const stat = (label: string) =>
+	screen.findByText(label).then((l) => l.nextElementSibling as HTMLElement);
+
+it("heads the inbox with open work and this month's pace, the oldest wait coloured", async () => {
+	metrics = {
+		months: [
+			{
+				median_first_response_minutes: 200,
+				median_resolve_minutes: 1560,
+				month: "2026-11",
+				opened: 3,
+				resolved: 1,
+				top_categories: [],
+			},
+			{
+				median_first_response_minutes: 5,
+				median_resolve_minutes: 5,
+				month: "2026-10",
+				opened: 1,
+				resolved: 1,
+				top_categories: [],
+			},
+		],
+		open: {
+			all: 23,
+			answered: 14,
+			mine: 6,
+			oldest_waiting_since: ago(52 * HOUR + 10 * 60_000),
+			unassigned: 4,
+			waiting_on_dembrane: 9,
+		},
+	};
+	show([]);
+	await waitFor(async () =>
+		expect((await stat("Open")).textContent).toBe("23"),
+	);
+	const unassigned = screen
+		.getAllByText("Unassigned")
+		.find((el) => el.nextElementSibling)?.nextElementSibling;
+	expect(unassigned?.textContent).toBe("4");
+	const oldest = await stat("Oldest waiting");
+	expect(oldest.textContent).toBe("2 d 4 h");
+	expect(oldest.getAttribute("style")).toContain("var(--app-danger)");
+	expect((await stat("First reply this month")).textContent).toBe("3 h 20 min");
+	expect((await stat("Resolve this month")).textContent).toBe("1 d 2 h");
+	expect(screen.getByRole("button", { name: "All metrics" })).toBeTruthy();
+	expect(screen.getByTestId("support-staff-new-ticket")).toBeTruthy();
+});
+
+it.each([
+	[null, "None", null],
+	[5 * HOUR, "5 h", "var(--app-warning)"],
+	[38 * 60_000, "38 min", "var(--app-muted)"],
+])("shows the oldest wait %s as %s", async (waited, text, color) => {
+	metrics = {
+		months: [],
+		open: {
+			all: 0,
+			answered: 0,
+			mine: 0,
+			oldest_waiting_since: waited === null ? null : ago(waited),
+			unassigned: 0,
+			waiting_on_dembrane: 0,
+		},
+	};
+	show([]);
+	await waitFor(async () =>
+		expect((await stat("Oldest waiting")).textContent).toBe(text),
+	);
+	const style = (await stat("Oldest waiting")).getAttribute("style") ?? "";
+	if (color) expect(style).toContain(color);
+	else expect(style).not.toContain("--app-warning");
+	expect((await stat("First reply this month")).textContent).toBe("None");
+});
+
+it("shows how long each waiting ticket has waited, or the date it last moved, under Waiting or updated", async () => {
+	show(
+		[
+			row({ id: "t1", waiting_since: ago(26 * HOUR) }),
+			row({ id: "t2", number: 13, waiting_since: ago(5 * HOUR + 600_000) }),
+			row({ id: "t3", number: 14, waiting_since: ago(38 * 60_000) }),
+			row({
+				id: "t4",
+				number: 15,
+				status: "waiting_on_customer",
+				updated_at: "2026-11-24T11:00:00.000Z",
+				waiting_since: null,
+			}),
+		],
+		"/en-US/admin/support?queue=all",
+	);
+	const rows = await screen.findAllByTestId("support-inbox-row");
+	expect(screen.getByText("Waiting or updated")).toBeTruthy();
+	expect(screen.queryByText("Updated")).toBeNull();
+	const clocks = rows.map((r) => within(r).queryByTestId("support-wait"));
+	expect(clocks.map((c) => c?.textContent ?? null)).toEqual([
+		"1 d 2 h",
+		"5 h 10 min",
+		"38 min",
+		null,
+	]);
+	expect(clocks.map((c) => c?.getAttribute("style") ?? "")).toEqual([
+		expect.stringContaining("var(--app-danger)"),
+		expect.stringContaining("var(--app-warning)"),
+		expect.stringContaining("var(--app-muted)"),
+		"",
+	]);
+	expect(within(rows[3]).getByText("Nov 24")).toBeTruthy();
+});
+
+it("puts the wait in place of the time on a row beside an open ticket", async () => {
+	show(
+		[
+			row({ id: "t1", waiting_since: ago(2 * HOUR) }),
+			row({ id: "t2", number: 13, status: "resolved", waiting_since: null }),
+		],
+		"/en-US/admin/support/t1?queue=all",
+	);
+	await screen.findByRole("list", { name: "Messages" });
+	const rows = await screen.findAllByTestId("support-inbox-row");
+	expect(within(rows[0]).getByTestId("support-wait").textContent).toBe("2 h");
+	expect(within(rows[1]).queryByTestId("support-wait")).toBeNull();
+	expect(within(rows[1]).getByText("Nov 24")).toBeTruthy();
+});
+
+const pickCategory = async (name: string) => {
+	fireEvent.click(
+		await screen.findByRole("textbox", { name: "Filter by category" }),
+	);
+	fireEvent.click(await screen.findByRole("option", { name }));
+};
+
+it("filters by category beside the search, keeping the queue, and by Not set", async () => {
+	const calls = show([], "/en-US/admin/support?queue=waiting_on_dembrane");
+	const filter = (await screen.findByRole("textbox", {
+		name: "Filter by category",
+	})) as HTMLInputElement;
+	expect(filter.value).toBe("Any category");
+	await pickCategory("Billing");
+	await waitFor(() =>
+		expect(inboxQueries(calls).at(-1)).toEqual({
+			category: "billing",
+			queue: "waiting_on_dembrane",
+		}),
+	);
+	expect(pressedChips()).toEqual(["Waiting on dembrane5"]);
+	await pickCategory("Not set");
+	await waitFor(() =>
+		expect(inboxQueries(calls).at(-1)).toEqual({
+			category: "none",
+			queue: "waiting_on_dembrane",
+		}),
+	);
+	fireEvent.click(await chip("Mine"));
+	await waitFor(() =>
+		expect(inboxQueries(calls).at(-1)).toEqual({
+			category: "none",
+			queue: "mine",
+		}),
+	);
+	await pickCategory("Any category");
+	await waitFor(() =>
+		expect(inboxQueries(calls).at(-1)).toEqual({ queue: "mine" }),
+	);
+});
+
+it("keeps the category with a search and an organisation, and ignores an unknown one", async () => {
+	const calls = show(
+		[],
+		`/en-US/admin/support?org=${ORG}&category=idea&q=dark`,
+		{ id: ORG, name: "Testdorp" },
+	);
+	await waitFor(() =>
+		expect(inboxQueries(calls)[0]).toEqual({
+			category: "idea",
+			org: ORG,
+			q: "dark",
+			queue: "unassigned",
+		}),
+	);
+	cleanup();
+	const again = show([], "/en-US/admin/support?category=nonsense");
+	await waitFor(() =>
+		expect(inboxQueries(again)[0]).toEqual({ queue: "unassigned" }),
+	);
+});
+
+const three = () => [
+	row({ id: "t1", number: 1 }),
+	row({ id: "t2", number: 2 }),
+	row({ id: "t3", number: 3 }),
+];
+const opened = (calls: Call[]) =>
+	calls
+		.filter((c) => c.method === "GET" && /tickets\/t\d$/.test(c.path))
+		.map((c) => c.path.split("/").at(-1));
+const reply = async (button = "Reply") => {
+	fireEvent.change(await screen.findByLabelText("Message"), {
+		target: { value: "Fixed now." },
+	});
+	fireEvent.click(screen.getByRole("button", { name: button }));
+};
+const current = async () =>
+	(await screen.findAllByTestId("support-inbox-row"))
+		.filter((r) => r.getAttribute("aria-current") === "page")
+		.map((r) => r.getAttribute("href"));
+
+it("opens the next ticket in the list after a reply, keeping the queue", async () => {
+	const calls = show(three(), "/en-US/admin/support/t2?queue=all");
+	expect(
+		(
+			(await screen.findByRole("checkbox", {
+				name: "Then open the next ticket",
+			})) as HTMLInputElement
+		).checked,
+	).toBe(true);
+	await reply();
+	await waitFor(() => expect(opened(calls)).toContain("t3"));
+	await waitFor(async () =>
+		expect(await current()).toEqual(["/en-US/admin/support/t3?queue=all"]),
+	);
+});
+
+it("moves to the one before after Reply and resolve on the last ticket", async () => {
+	const calls = show(three(), "/en-US/admin/support/t3?queue=all");
+	await reply("Reply and resolve");
+	await waitFor(() => expect(opened(calls)).toContain("t2"));
+});
+
+it("moves on after Resolve in the header too", async () => {
+	const calls = show(three(), "/en-US/admin/support/t1?queue=all");
+	const middle = await screen.findByRole("region", { name: "Conversation" });
+	fireEvent.click(
+		await within(middle).findByRole("button", { name: "Resolve" }),
+	);
+	await waitFor(() => expect(opened(calls)).toContain("t2"));
+});
+
+it("goes back to the list when no other ticket is left", async () => {
+	show([row({ id: "t1" })], "/en-US/admin/support/t1?queue=all");
+	await reply();
+	await waitFor(() =>
+		expect(screen.queryByRole("region", { name: "Conversation" })).toBeNull(),
+	);
+	expect(pressedChips()).toEqual(["All open6"]);
+});
+
+it("stays on the ticket after an internal note", async () => {
+	const calls = show(three(), "/en-US/admin/support/t1?queue=all");
+	fireEvent.click(await screen.findByRole("tab", { name: "Internal note" }));
+	expect(
+		screen.queryByRole("checkbox", { name: "Then open the next ticket" }),
+	).toBeNull();
+	await reply("Add internal note");
+	await waitFor(() =>
+		expect(calls.some((c) => c.method === "POST")).toBe(true),
+	);
+	await waitFor(() =>
+		expect(screen.getByLabelText("Message")).toHaveProperty("value", ""),
+	);
+	expect(opened(calls)).toEqual(["t1"]);
+});
+
+it("stays when staff turn it off, and remembers that in this browser", async () => {
+	const calls = show(three(), "/en-US/admin/support/t1?queue=all");
+	fireEvent.click(
+		await screen.findByRole("checkbox", { name: "Then open the next ticket" }),
+	);
+	await reply();
+	await waitFor(() =>
+		expect(screen.getByLabelText("Message")).toHaveProperty("value", ""),
+	);
+	expect(opened(calls)).toEqual(["t1"]);
+	cleanup();
+	show(three(), "/en-US/admin/support/t1?queue=all");
+	expect(
+		(
+			(await screen.findByRole("checkbox", {
+				name: "Then open the next ticket",
+			})) as HTMLInputElement
+		).checked,
+	).toBe(false);
+});
+
+it("still moves on when the browser refuses storage", async () => {
+	vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+		throw new Error("blocked");
+	});
+	vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+		throw new Error("blocked");
+	});
+	const calls = show(three(), "/en-US/admin/support/t1?queue=all");
+	const box = (await screen.findByRole("checkbox", {
+		name: "Then open the next ticket",
+	})) as HTMLInputElement;
+	expect(box.checked).toBe(true);
+	fireEvent.click(box);
+	expect(box.checked).toBe(false);
+	fireEvent.click(box);
+	await reply();
+	await waitFor(() => expect(opened(calls)).toContain("t2"));
 });

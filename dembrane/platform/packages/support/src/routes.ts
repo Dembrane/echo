@@ -190,6 +190,7 @@ const ticketHead = (t: TicketHead): K.InboxRow => ({
   updated_at: t.updatedAt,
   first_response_at: t.firstResponseAt,
   resolved_at: t.resolvedAt,
+  waiting_since: t.waitingSince,
 });
 
 const inboxRow = (t: InboxRecord): K.InboxListRow => ({
@@ -372,7 +373,9 @@ export function supportRoutes(d: SupportDeps) {
         unassigned: m.open.unassigned,
         mine: m.open.mine,
         waiting_on_dembrane: m.open.waitingOnDembrane,
+        answered: m.open.answered,
         all: m.open.all,
+        oldest_waiting_since: m.open.oldestWaitingSince,
       },
     } satisfies K.SupportMetrics);
   });
@@ -381,11 +384,16 @@ export function supportRoutes(d: SupportDeps) {
     const who = await staff(c, "support.ticket.list");
     const q = parse(
       K.InboxQuery,
-      { queue: c.req.query("queue"), q: c.req.query("q"), org: c.req.query("org") },
+      {
+        queue: c.req.query("queue"),
+        q: c.req.query("q"),
+        org: c.req.query("org"),
+        category: c.req.query("category"),
+      },
       "query",
     );
     const [rows, name] = await Promise.all([
-      inbox(d.db, who.directusUserId, q.queue, q.q, q.org),
+      inbox(d.db, who.directusUserId, q.queue, q.q, q.org, q.category),
       q.org ? orgName(d.db, q.org) : null,
     ]);
     return c.json({

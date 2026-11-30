@@ -1,11 +1,26 @@
+/* The health strip on top, then the panels filling the rest. */
+.page {
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+}
+.strip {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 24px;
+	align-items: center;
+	justify-content: space-between;
+	padding: 0 0 12px;
+}
 /* The staff inbox: queue, conversation and details side by side, each scrolling on its own. */
 .panels {
+	flex: 1;
 	display: grid;
 	grid-template-columns: minmax(320px, 360px) minmax(0, 1fr) minmax(
 			260px,
 			300px
 		);
-	min-height: 420px;
+	min-height: 0;
 	border-top: var(--app-stroke) solid var(--app-quiet);
 	border-bottom: var(--app-stroke) solid var(--app-quiet);
 }
@@ -16,7 +31,7 @@
 .panels[data-layout="metrics"] {
 	grid-template-columns: minmax(320px, 360px) minmax(0, 1fr);
 }
-/* A full-width row: ticket, requester, status, source, assignee, updated. */
+/* A full-width row: ticket, requester, status, source, assignee, waiting. */
 .row.wide,
 .columns {
 	display: grid;
@@ -221,4 +236,23 @@
 }
 .metrics {
 	padding: 18px 24px;
+}
+.info .section:last-child {
+	border-bottom: 0;
+}
+/* Another ticket of the same organisation: its subject, then its wait or a check. */
+.alsoRow {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	min-width: 0;
+	color: inherit;
+	text-decoration: none;
+}
+.alsoRow:hover {
+	color: var(--app-action);
+}
+.alsoRow:focus-visible {
+	outline: 2px solid var(--app-action);
+	outline-offset: 2px;
 }

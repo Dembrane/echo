@@ -1211,6 +1211,94 @@ run("support routes", () => {
     ]);
   });
 
+  test("rows and the ticket carry waiting_since; Waiting on dembrane lists the longest wait first", async () => {
+    const { ws, requester } = await team();
+    const first = await raised(requester, ws);
+    const second = await raised(requester, ws);
+    const ids = new Set([first.id, second.id]);
+    const rows = async (query: string) =>
+      K.InboxList.parse((await call(staff, "GET", `${S}/tickets?${query}`)).data).tickets.filter(
+        (r) => ids.has(r.id),
+      );
+    const read = async (id: unknown) =>
+      K.StaffTicket.parse((await call(staff, "GET", `${S}/tickets/${id}`)).data);
+    expect((await read(first.id)).waiting_since).toBe(first.created_at);
+    // The first ticket's customer writes again: its wait restarts, so it now waits less.
+    await call(staff, "POST", `${S}/tickets/${first.id}/messages`, { body: "Try again" });
+    expect((await read(first.id)).waiting_since).toBeNull();
+    await call(requester, "POST", `${T}/${first.id}/messages`, { body: "Still broken" });
+    const again = await read(first.id);
+    const said = again.messages.at(-1)?.created_at ?? "missing";
+    expect(again.waiting_since).toBe(said);
+    expect((await rows("queue=waiting_on_dembrane")).map((r) => [r.id, r.waiting_since])).toEqual([
+      [second.id, second.created_at],
+      [first.id, said],
+    ]);
+    expect((await rows("queue=all")).map((r) => r.id)).toEqual([first.id, second.id]);
+    await call(staff, "POST", `${S}/tickets/${second.id}/messages`, {
+      body: "Done",
+      resolve: true,
+    });
+    expect((await rows("queue=answered")).map((r) => r.id)).toEqual([]);
+    await call(staff, "POST", `${S}/tickets/${first.id}/messages`, { body: "Better?" });
+    expect((await rows("queue=answered")).map((r) => [r.id, r.waiting_since])).toEqual([
+      [first.id, null],
+    ]);
+  });
+
+  test("the inbox filters by category or by none set; an unknown category is refused", async () => {
+    const { orgId, ws, requester } = await team();
+    const billed = await raised(requester, ws);
+    await call(staff, "PATCH", `${S}/tickets/${billed.id}`, { category: "billing" });
+    const unset = await raised(requester, ws);
+    const listed = async (query: string) =>
+      K.InboxList.parse((await call(staff, "GET", `${S}/tickets?${query}`)).data).tickets.map(
+        (r) => r.id,
+      );
+    expect(await listed(`org=${orgId}&category=billing`)).toEqual([billed.id]);
+    expect(await listed(`org=${orgId}&category=none`)).toEqual([unset.id]);
+    expect(await listed(`org=${orgId}`)).toEqual([unset.id, billed.id]);
+    expect(await listed(`queue=all&category=billing&q=%23${unset.number}`)).toEqual([]);
+    expect((await listed("queue=all&category=billing")).includes(billed.id)).toBe(true);
+    expect((await listed("queue=all&category=billing")).includes(unset.id)).toBe(false);
+    for (const bad of ["nonsense", "", "NONE"])
+      expect((await call(staff, "GET", `${S}/tickets?category=${bad}`)).status).toBe(422);
+  });
+
+  test("metrics count Answered and the oldest wait; internal tickets are in neither", async () => {
+    const { ws, requester } = await team();
+    const open = async () =>
+      K.SupportMetrics.parse((await call(staff, "GET", `${S}/metrics`)).data).open;
+    const before = await open();
+    const internal = K.StaffTicket.parse(
+      (
+        await call(staff, "POST", `${S}/tickets`, {
+          internal: true,
+          subject: "Renewal risk",
+          body: "They might leave",
+        })
+      ).data,
+    );
+    const seeded = [internal.id];
+    try {
+      expect([internal.status, internal.waiting_since]).toEqual(["waiting_on_customer", null]);
+      expect(await open()).toMatchObject({ answered: before.answered, all: before.all + 1 });
+      await sql`update support_ticket set status = 'waiting_on_dembrane', created_at = '2000-01-01'
+        where id = ${internal.id}`;
+      expect((await open()).oldest_waiting_since).toBe(before.oldest_waiting_since);
+      const t = await raised(requester, ws);
+      seeded.push(t.id);
+      await call(staff, "POST", `${S}/tickets/${t.id}/messages`, { body: "Try this" });
+      expect((await open()).answered).toBe(before.answered + 1);
+      await sql`update support_ticket set status = 'waiting_on_dembrane', created_at = '2001-01-01'
+        where id = ${t.id}`;
+      await sql`delete from support_ticket_message where ticket_id = ${t.id}`;
+      expect((await open()).oldest_waiting_since).toBe("2001-01-01T00:00:00.000Z");
+    } finally {
+      await sql`delete from support_ticket where id in ${sql(seeded)}`;
+    }
+  });
+
   test("metrics are staff only, audited, and count a new ticket in this month", async () => {
     const { ws, requester } = await team();
     const metrics = async () =>

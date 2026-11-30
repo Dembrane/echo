@@ -1,10 +1,18 @@
 import { Trans } from "@lingui/react/macro";
 import { Badge, Group, Text } from "@mantine/core";
+import { ClockIcon } from "@phosphor-icons/react";
+import { useEffect, useState } from "react";
 import { PersonAvatar } from "@/components/common/UserAvatar";
 import { useV2Me } from "@/hooks/useV2Me";
 import { ResolvedCheck } from "../parts";
 import type { InboxRow } from "./api";
-import { staffStatusColor, staffStatusLabel } from "./labels";
+import {
+	humanDuration,
+	minutesSince,
+	staffStatusColor,
+	staffStatusLabel,
+	waitColor,
+} from "./labels";
 
 export const StaffStatusBadge = ({ row }: { row: InboxRow }) => (
 	<Badge
@@ -36,5 +44,38 @@ export function AssigneeMark({ row }: { row: InboxRow }) {
 				{mine ? <Trans>You</Trans> : (name ?? <Trans>Former user</Trans>)}
 			</Text>
 		</Group>
+	);
+}
+
+/** The time now, again every minute, so waits keep counting. */
+export function useNow(every = 60_000) {
+	const [now, setNow] = useState(Date.now);
+	useEffect(() => {
+		const id = setInterval(() => setNow(Date.now()), every);
+		return () => clearInterval(id);
+	}, [every]);
+	return now;
+}
+
+/** How long the requester has waited on dembrane, coloured as it grows. */
+export function WaitClock({ since, now }: { since: string; now: number }) {
+	const minutes = minutesSince(since, now);
+	return (
+		<Text
+			span
+			size="xs"
+			c={waitColor(minutes)}
+			style={{
+				alignItems: "center",
+				display: "inline-flex",
+				flexShrink: 0,
+				gap: 3,
+				whiteSpace: "nowrap",
+			}}
+			data-testid="support-wait"
+		>
+			<ClockIcon size={12} aria-hidden />
+			{humanDuration(minutes)}
+		</Text>
 	);
 }

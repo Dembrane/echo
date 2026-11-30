@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { TICKET_CATEGORIES, type TicketCategory } from "./model";
-import type { Conn } from "./storage";
+import { type Conn, waitingSinceOf } from "./storage";
 import { storedAs } from "./transitions";
 
 export type MonthMetrics = {
@@ -17,13 +17,17 @@ export type OpenCounts = {
   unassigned: number;
   mine: number;
   waitingOnDembrane: number;
+  answered: number;
   all: number;
+  /** The longest wait on dembrane now, internal tickets left out. */
+  oldestWaitingSince: string | null;
 };
 export type SupportMetrics = { months: MonthMetrics[]; open: OpenCounts };
 
 const list = (xs: string[]) => sql.raw(xs.map((x) => `'${x}'`).join(", "));
 const RESOLVED = list(storedAs("resolved"));
 const WAITING = list(storedAs("waiting_on_dembrane"));
+const ANSWERED = list(storedAs("waiting_on_customer"));
 const median = (from: string, to: string, where = "true") =>
   sql.raw(
     `round((percentile_cont(0.5) within group (order by extract(epoch from k.${to} - k.${from})) filter (where ${where}) / 60)::numeric)::int`,
@@ -81,11 +85,15 @@ export async function supportMetrics(
     ) t
     order by m.month desc
   `);
-  const [open] = await c.execute<OpenCounts>(sql`
+  const [open] = await c.execute<
+    Omit<OpenCounts, "oldestWaitingSince"> & { oldest: string | null }
+  >(sql`
     select count(*) filter (where k.assignee_user_id is null)::int as unassigned,
       count(*) filter (where k.assignee_user_id = ${q.staffUserId})::int as mine,
       count(*) filter (where k.status in (${WAITING}))::int as "waitingOnDembrane",
-      count(*)::int as "all"
+      count(*) filter (where k.status in (${ANSWERED}) and k.scope <> 'internal')::int as answered,
+      count(*)::int as "all",
+      min(${waitingSinceOf("k")}) as oldest
     from support_ticket k
     where k.status not in (${RESOLVED})
   `);
@@ -98,6 +106,22 @@ export async function supportMetrics(
       resolveMinutes: r.resolve,
       topCategories: r.top.map((x) => ({ category: category(x.category), count: x.count })),
     })),
-    open: open ?? { unassigned: 0, mine: 0, waitingOnDembrane: 0, all: 0 },
+    open: open
+      ? {
+          unassigned: open.unassigned,
+          mine: open.mine,
+          waitingOnDembrane: open.waitingOnDembrane,
+          answered: open.answered,
+          all: open.all,
+          oldestWaitingSince: open.oldest === null ? null : new Date(open.oldest).toISOString(),
+        }
+      : {
+          unassigned: 0,
+          mine: 0,
+          waitingOnDembrane: 0,
+          answered: 0,
+          all: 0,
+          oldestWaitingSince: null,
+        },
   };
 }

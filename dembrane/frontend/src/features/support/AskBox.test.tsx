@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { BUILD_ID } from "@/lib/appVersion";
+import type { Compose } from "./origin";
 import { type Call, fakeApi, png, renderAt, setupDom, ticket } from "./testing";
 
 type Ws = { id: string; name: string; org_name: string; role: string };
@@ -20,7 +21,7 @@ vi.mock("@/components/common/Toaster", () => ({
 	toast: { error: toastError },
 }));
 
-const { NewTicketModal } = await import("./NewTicketModal");
+const { AskBox } = await import("./AskBox");
 
 const A = { id: "ws-a", name: "Alpha", org_name: "Org", role: "member" };
 const B = { id: "ws-b", name: "Beta", org_name: "Org", role: "admin" };
@@ -31,6 +32,7 @@ beforeEach(() => {
 	ws.current = null;
 	ws.list = [];
 	toastError.mockReset();
+	sentTickets.length = 0;
 	calls = fakeApi(() => ticket());
 	Object.defineProperty(document, "referrer", {
 		configurable: true,
@@ -39,10 +41,11 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-const open = (from?: string) =>
+const sentTickets: unknown[] = [];
+const open = (from?: string, draft: Compose | null = null) =>
 	renderAt(
 		{ pathname: "/en-US/support", state: from ? { from } : null },
-		<NewTicketModal opened onClose={() => {}} />,
+		<AskBox draft={draft} onSent={(x) => sentTickets.push(x)} />,
 	);
 
 async function raise(topic: string) {
@@ -247,4 +250,68 @@ it("sends the browser context, never a session replay link (replay is off)", asy
 		.client;
 	expect(client).toHaveProperty("locale", "en-US");
 	expect(client).not.toHaveProperty("replay_url");
+});
+
+it("asks for a topic, a subject and details before Send works", () => {
+	open();
+	const send = screen.getByRole("button", { name: "Send" });
+	expect(send.hasAttribute("disabled")).toBe(true);
+	fireEvent.click(screen.getByRole("radio", { name: "A question" }));
+	fireEvent.change(screen.getByLabelText("Subject"), {
+		target: { value: "Exports" },
+	});
+	expect(send.hasAttribute("disabled")).toBe(true);
+	fireEvent.change(screen.getByLabelText("Tell us more"), {
+		target: { value: "   " },
+	});
+	expect(send.hasAttribute("disabled")).toBe(true);
+	fireEvent.change(screen.getByLabelText("Tell us more"), {
+		target: { value: "Where?" },
+	});
+	expect(send.hasAttribute("disabled")).toBe(false);
+});
+
+it("offers the three topics as chips and hands the sent ticket back", async () => {
+	open();
+	expect(
+		screen.getAllByRole("radio").map((r) => r.getAttribute("value")),
+	).toEqual(["problem", "question", "idea"]);
+	await raise("A question");
+	await waitFor(() => expect(sentTickets).toEqual([ticket()]));
+});
+
+it("a draft from an error fills subject and topic, then focuses the details", async () => {
+	open(undefined, { subject: "Problem: Boom.", topic: "problem" });
+	expect((screen.getByLabelText("Subject") as HTMLInputElement).value).toBe(
+		"Problem: Boom.",
+	);
+	expect(
+		(
+			screen.getByRole("radio", {
+				name: "Something's wrong",
+			}) as HTMLInputElement
+		).checked,
+	).toBe(true);
+	await waitFor(() =>
+		expect(document.activeElement).toBe(screen.getByLabelText("Tell us more")),
+	);
+});
+
+it("shows the API's refusal, such as too many tickets, and keeps what was written", async () => {
+	calls = fakeApi(
+		() =>
+			new Response(
+				JSON.stringify({ action: "retry", code: "rate_limit.exceeded" }),
+				{
+					status: 429,
+				},
+			),
+	);
+	open();
+	await raise("A question");
+	await screen.findByRole("alert");
+	expect((screen.getByLabelText("Subject") as HTMLInputElement).value).toBe(
+		"Upload stuck",
+	);
+	expect(sentTickets).toEqual([]);
 });

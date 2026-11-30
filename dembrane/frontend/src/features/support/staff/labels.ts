@@ -8,6 +8,7 @@ export const QUEUES: { value: Queue; label: () => string }[] = [
 	{ label: () => t`Unassigned`, value: "unassigned" },
 	{ label: () => t`Mine`, value: "mine" },
 	{ label: () => t`Waiting on dembrane`, value: "waiting_on_dembrane" },
+	{ label: () => t`Answered`, value: "answered" },
 	{ label: () => t`All open`, value: "all" },
 	{ label: () => t`Resolved`, value: "resolved" },
 ];
@@ -115,4 +116,15 @@ export function humanDuration(minutes: number): string {
 		if (m) parts.push(t`${m} min`);
 	}
 	return parts.join(" ");
+}
+
+/** Whole minutes from `iso` to `now`, never below zero. */
+export const minutesSince = (iso: string, now: number) =>
+	Math.max(0, Math.floor((now - Date.parse(iso)) / 60_000));
+
+/** A wait is quiet under 4 h, a warning from 4 h, overdue from 24 h. */
+export function waitColor(minutes: number): string {
+	if (minutes >= 24 * 60) return "var(--app-danger)";
+	if (minutes >= 4 * 60) return "var(--app-warning)";
+	return "var(--app-muted)";
 }

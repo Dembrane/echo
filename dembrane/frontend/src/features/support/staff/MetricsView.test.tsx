@@ -36,7 +36,14 @@ const metrics: SupportMetrics = {
 			top_categories: [{ category: "problem", count: 5 }],
 		},
 	],
-	open: { all: 6, mine: 1, unassigned: 4, waiting_on_dembrane: 5 },
+	open: {
+		all: 6,
+		answered: 2,
+		mine: 1,
+		oldest_waiting_since: null,
+		unassigned: 4,
+		waiting_on_dembrane: 5,
+	},
 };
 
 function show(data: SupportMetrics = metrics) {
@@ -121,7 +128,14 @@ it("handles a single month with no requests", async () => {
 				top_categories: [],
 			},
 		],
-		open: { all: 0, mine: 0, unassigned: 0, waiting_on_dembrane: 0 },
+		open: {
+			all: 0,
+			answered: 0,
+			mine: 0,
+			oldest_waiting_since: null,
+			unassigned: 0,
+			waiting_on_dembrane: 0,
+		},
 	});
 	expect((await screen.findByTestId("support-metrics-open")).textContent).toBe(
 		"Open now00 unassigned · 0 waiting on dembrane",

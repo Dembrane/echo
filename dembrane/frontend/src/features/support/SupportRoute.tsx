@@ -1,20 +1,37 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { Button, Loader, Title } from "@mantine/core";
-import { useDisclosure, useDocumentTitle } from "@mantine/hooks";
-import { PlusIcon } from "@phosphor-icons/react";
+import { Loader, Tabs, Text, TextInput, Title } from "@mantine/core";
+import { useDocumentTitle } from "@mantine/hooks";
+import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router";
+import { toast } from "@/components/common/Toaster";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { PageContainer } from "@/components/layout/PageContainer";
-import { useMyTickets } from "./api";
-import { NewTicketModal } from "./NewTicketModal";
+import { AskBox } from "./AskBox";
+import { type CustomerTicket, useMyTickets } from "./api";
+import { NeedsReply } from "./NeedsReply";
 import type { Compose, SupportState } from "./origin";
-import { TicketList } from "./parts";
+import { TicketRow } from "./parts";
 import { SupportTicketRoute } from "./SupportTicketRoute";
 import classes from "./support.module.css";
 
-/** The list is one page and each ticket another; the ticket's title glides between them. */
+type Tab = "open" | "resolved" | "team";
+const tabOf = (x: CustomerTicket): Tab =>
+	!x.mine ? "team" : x.status === "resolved" ? "resolved" : "open";
+
+// By number, subject or any message, ignoring case.
+const matches = (x: CustomerTicket, query: string) => {
+	const q = query.trim().toLowerCase().replace(/^#/, "");
+	if (!q) return true;
+	return (
+		String(x.number).includes(q) ||
+		x.subject.toLowerCase().includes(q) ||
+		x.messages.some((m) => m.body.toLowerCase().includes(q))
+	);
+};
+
+/** Ask, answer what waits on you, find anything older; each ticket opens as its own page and its title glides. */
 export const SupportRoute = () => {
 	const { ticketId } = useParams();
 	const open = !!ticketId;
@@ -43,72 +60,172 @@ export const SupportRoute = () => {
 	// An empty title leaves the open ticket's title in place.
 	useDocumentTitle(open ? "" : t`Support | dembrane`);
 	const { data: tickets, isLoading, error, refetch } = useMyTickets();
-	const [raising, raise] = useDisclosure(false);
-	const [draft, setDraft] = useState<Compose | null>(null);
+	const [ask, setAsk] = useState<{ key: number; draft: Compose | null }>({
+		draft: null,
+		key: 0,
+	});
+	const [fresh, setFresh] = useState<string | null>(null);
+	const [tab, setTab] = useState<Tab>("open");
+	const [query, setQuery] = useState("");
+	// Back on the list, the tab holding the ticket just read is shown, once per visit.
+	const [placed, setPlaced] = useState<string | undefined>(undefined);
+	if (open && placed) setPlaced(undefined);
+	if (open && fresh) setFresh(null);
+	const back = open
+		? undefined
+		: tickets?.find((x) => x.id === lastOpen.current);
+	if (back && placed !== back.id) {
+		setPlaced(back.id);
+		setTab(tabOf(back));
+	}
 	const location = useLocation();
 	const navigate = useNavigate();
 	const state = location.state as SupportState;
-	// Open once: clear compose so back/refresh does not reopen.
+	// Fill the ask box once: clear compose so back/refresh does not refill it.
 	useEffect(() => {
-		if (!state?.compose) return;
-		setDraft(state.compose);
-		raise.open();
+		const compose = state?.compose;
+		if (!compose) return;
+		setAsk((a) => ({ draft: compose, key: a.key + 1 }));
 		navigate(`${location.pathname}${location.search}`, {
 			replace: true,
 			state: state.from ? { from: state.from } : null,
 		});
-	}, [state, location.pathname, location.search, navigate, raise.open]);
-	const head = (
-		<>
-			<Title order={3}>
-				<Trans>Support</Trans>
-			</Title>
-			<Button
-				variant="filled"
-				leftSection={<PlusIcon size={16} />}
-				onClick={() => {
-					setDraft(null);
-					raise.open();
-				}}
-				data-testid="support-new-ticket"
-			>
-				<Trans>New ticket</Trans>
-			</Button>
-		</>
-	);
-	const list = (
-		<>
-			{isLoading && <Loader size="sm" m="md" />}
-			{error && <ErrorNotice error={error} onRetry={() => refetch()} />}
-			{tickets && (
-				<TicketList
-					tickets={tickets}
-					selected={lastOpen.current}
-					empty={
-						<Trans>No tickets yet. Ask us anything, we answer here.</Trans>
-					}
-				/>
-			)}
-		</>
-	);
+	}, [state, location.pathname, location.search, navigate]);
+	const sent = (ticket: CustomerTicket) => {
+		const number = ticket.number;
+		setAsk((a) => ({ draft: null, key: a.key + 1 }));
+		setFresh(ticket.id);
+		setTab("open");
+		setQuery("");
+		toast.success(t`Ticket #${number} sent.`);
+	};
 	return (
 		<div ref={here}>
-			{open ? (
-				<SupportTicketRoute />
-			) : (
+			{open && <SupportTicketRoute />}
+			{/* Kept while a ticket is open, so a half-written ticket survives the visit. */}
+			<div hidden={open}>
 				<PageContainer width="md">
-					<div className={classes.listHead}>{head}</div>
-					{list}
+					<Title order={3} className={classes.pageTitle}>
+						<Trans>Support</Trans>
+					</Title>
+					<AskBox key={ask.key} draft={ask.draft} onSent={sent} />
+					{!open && (
+						<>
+							{isLoading && <Loader size="sm" m="md" />}
+							{error && <ErrorNotice error={error} onRetry={() => refetch()} />}
+							{tickets && (
+								<Desk
+									tickets={tickets}
+									tab={tab}
+									onTab={setTab}
+									query={query}
+									onQuery={setQuery}
+									selected={lastOpen.current}
+									fresh={fresh}
+								/>
+							)}
+						</>
+					)}
 				</PageContainer>
-			)}
-			<NewTicketModal
-				opened={raising}
-				draft={draft}
-				onClose={() => {
-					raise.close();
-					setDraft(null);
-				}}
-			/>
+			</div>
 		</div>
 	);
 };
+
+function Desk({
+	tickets,
+	tab,
+	onTab,
+	query,
+	onQuery,
+	selected,
+	fresh,
+}: {
+	tickets: CustomerTicket[];
+	tab: Tab;
+	onTab: (tab: Tab) => void;
+	query: string;
+	onQuery: (query: string) => void;
+	selected: string | undefined;
+	fresh: string | null;
+}) {
+	if (!tickets.length)
+		return (
+			<Text size="sm" c="dimmed" py="md" data-testid="support-first">
+				<Trans>No tickets yet. Ask us anything, we answer here.</Trans>
+			</Text>
+		);
+	const by = (k: Tab) => tickets.filter((x) => tabOf(x) === k);
+	const lists = {
+		open: by("open"),
+		resolved: by("resolved"),
+		team: by("team"),
+	};
+	const showing = lists.team.length || tab !== "team" ? tab : "open";
+	const rows = lists[showing].filter((x) => matches(x, query));
+	const count = (n: number) => <span className={classes.count}>{n}</span>;
+	const empty = query.trim() ? (
+		<Trans>No tickets match your search.</Trans>
+	) : showing === "resolved" ? (
+		<Trans>No resolved tickets yet.</Trans>
+	) : (
+		<Trans>No open tickets. Ask us anything, we answer here.</Trans>
+	);
+	return (
+		<>
+			<NeedsReply tickets={tickets} />
+			<Tabs
+				value={showing}
+				onChange={(v) => v && onTab(v as Tab)}
+				className={classes.desk}
+			>
+				<div className={classes.deskBar}>
+					<Tabs.List className={classes.tabs}>
+						<Tabs.Tab value="open" rightSection={count(lists.open.length)}>
+							<Trans>Open</Trans>
+						</Tabs.Tab>
+						<Tabs.Tab
+							value="resolved"
+							rightSection={count(lists.resolved.length)}
+						>
+							<Trans>Resolved</Trans>
+						</Tabs.Tab>
+						{lists.team.length > 0 && (
+							<Tabs.Tab value="team" rightSection={count(lists.team.length)}>
+								<Trans>From my team</Trans>
+							</Tabs.Tab>
+						)}
+					</Tabs.List>
+					<TextInput
+						aria-label={t`Search tickets`}
+						placeholder={t`Search tickets`}
+						leftSection={<MagnifyingGlassIcon size={16} />}
+						value={query}
+						onChange={(e) => onQuery(e.currentTarget.value)}
+						className={classes.search}
+						type="search"
+					/>
+				</div>
+				<Tabs.Panel value={showing}>
+					{rows.length ? (
+						<ul className={classes.list}>
+							{rows.map((ticket) => (
+								<li key={ticket.id}>
+									<TicketRow
+										ticket={ticket}
+										selected={ticket.id === selected}
+										fresh={ticket.id === fresh}
+									/>
+								</li>
+							))}
+						</ul>
+					) : (
+						<Text size="sm" c="dimmed" py="md">
+							{empty}
+						</Text>
+					)}
+				</Tabs.Panel>
+			</Tabs>
+		</>
+	);
+}

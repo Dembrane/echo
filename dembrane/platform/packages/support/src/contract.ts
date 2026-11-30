@@ -74,6 +74,8 @@ export const InboxQuery = z.object({
   q: nullish(z.string().max(255)),
   /** One organisation's tickets, open and resolved. */
   org: nullish(Id),
+  /** A staff category, or "none" for not set. */
+  category: nullish(z.enum([...TICKET_CATEGORIES, "none"])),
 });
 export const StaffOpenRequest = z.object({
   internal: z.boolean().default(false),
@@ -166,6 +168,8 @@ export const InboxRow = z.object({
   updated_at: IsoTime,
   first_response_at: IsoTime.nullable(),
   resolved_at: IsoTime.nullable(),
+  /** While it waits on dembrane and is not internal: the requester's latest public message, else the opening. */
+  waiting_since: IsoTime.nullable(),
 });
 export const InboxListRow = InboxRow.extend({
   /** The newest message, notes included, cut to 200 characters. */
@@ -212,7 +216,10 @@ export const SupportMetrics = z.object({
     unassigned: z.number().int(),
     mine: z.number().int(),
     waiting_on_dembrane: z.number().int(),
+    answered: z.number().int(),
     all: z.number().int(),
+    /** The longest wait on dembrane now, internal tickets left out. */
+    oldest_waiting_since: IsoTime.nullable(),
   }),
 });
 

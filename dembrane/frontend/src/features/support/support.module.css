@@ -1,15 +1,51 @@
-/* The list page: title and New ticket, then the rows; row text lines up with the title. */
-.listHead {
-	align-items: center;
-	display: flex;
-	gap: var(--mantine-spacing-lg);
-	padding-bottom: 18px;
+/* The list page: the ask box, what waits on you, then the tickets by tab. */
+.pageTitle {
+	margin-bottom: 16px;
 }
 
-.list {
-	list-style: none;
-	margin: 0;
-	padding: 0;
+/* A new ticket, written in place: a card between two rules. */
+/* A card to write in: rules above and below. */
+.ask {
+	background: var(--app-surface);
+	border-bottom: var(--app-stroke) solid var(--app-quiet);
+	border-top: var(--app-stroke) solid var(--app-quiet);
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 12px 16px 14px;
+}
+
+.askSubject {
+	font-size: var(--mantine-font-size-lg);
+	font-weight: 300;
+}
+
+/* Topic, place, images and Send on one row; it wraps on narrow screens. */
+.askBar {
+	align-items: center;
+	border-top: var(--app-stroke) solid var(--app-quiet);
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 12px;
+	padding-top: 10px;
+}
+
+.askChips {
+	display: flex;
+}
+
+.where {
+	flex: 0 1 240px;
+	min-width: 160px;
+}
+
+/* The one pill leads its row, with who can see the ticket beside it. */
+.askSend {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 14px;
+	padding-top: 4px;
 }
 
 .group {
@@ -27,12 +63,82 @@
 	color: var(--app-action);
 }
 
-.row {
+.needs {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin-top: 24px;
+}
+
+.needs .group {
+	border-bottom: 0;
+	padding: 0;
+}
+
+/* Waiting on the person: a card ruled in the action colour. */
+.need {
 	align-items: flex-start;
-	border-bottom: var(--app-stroke) solid var(--app-quiet);
-	color: inherit;
+	background: var(--app-surface);
+	border-bottom: var(--app-stroke) solid var(--app-action);
+	border-top: var(--app-stroke) solid var(--app-action);
 	display: flex;
 	gap: var(--mantine-spacing-sm);
+	padding: 12px 16px;
+}
+
+.needReply {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin-top: 6px;
+}
+
+.desk {
+	margin-top: 24px;
+}
+
+.deskBar {
+	align-items: flex-end;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 16px;
+}
+
+.tabs {
+	flex: 1 1 280px;
+	min-width: 0;
+}
+
+.search {
+	flex: 0 1 220px;
+	padding-bottom: 4px;
+}
+
+.count {
+	color: var(--app-muted);
+	font-size: var(--app-font-size-xs);
+}
+
+.list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.subject {
+	flex: 1;
+	min-width: 0;
+}
+
+/* #number and subject, status, place, date: one line at a desk. */
+.row {
+	align-items: center;
+	border-bottom: var(--app-stroke) solid var(--app-quiet);
+	color: inherit;
+	display: grid;
+	gap: 4px 12px;
+	grid-template-areas: "subject status place date";
+	grid-template-columns: minmax(0, 1fr) auto minmax(0, 160px) 64px;
 	padding: 12px 16px;
 	position: relative;
 	text-decoration: none;
@@ -54,6 +160,40 @@
 	width: 2px;
 }
 
+/* Just sent: the action tint, fading back to the page. */
+.row[data-fresh] {
+	animation: fresh 4s ease-out forwards;
+}
+
+@keyframes fresh {
+	0%,
+	50% {
+		background: var(--app-action-tint);
+	}
+	100% {
+		background: transparent;
+	}
+}
+
+.row .subject {
+	grid-area: subject;
+}
+
+.status {
+	display: inline-flex;
+	grid-area: status;
+}
+
+.place {
+	grid-area: place;
+}
+
+.date {
+	grid-area: date;
+	text-align: right;
+	white-space: nowrap;
+}
+
 .main {
 	display: flex;
 	flex: 1;
@@ -63,14 +203,9 @@
 }
 
 .top {
-	align-items: center;
+	align-items: flex-start;
 	display: flex;
 	gap: var(--mantine-spacing-sm);
-}
-
-.subject {
-	flex: 1;
-	min-width: 0;
 }
 
 .when {
@@ -79,10 +214,6 @@
 	flex-shrink: 0;
 	gap: 4px;
 	white-space: nowrap;
-}
-
-.fold {
-	padding: 14px 16px 8px;
 }
 
 /* dembrane's mark in a white circle, as a person's picture is round. */
@@ -215,6 +346,10 @@
 	::view-transition-new(*) {
 		animation: none;
 	}
+	.row[data-fresh] {
+		animation: none;
+		background: var(--app-action-tint);
+	}
 }
 
 @media (max-width: 40em) {
@@ -231,9 +366,19 @@
 	.txLine[data-us] .txText {
 		margin-left: 0;
 	}
-	/* The date gives way to the subject. */
-	.when {
-		display: none;
+	/* A row takes two lines: the subject, then status, place and date. */
+	.row {
+		grid-template-areas:
+			"subject subject subject"
+			"status place date";
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		padding: 10px 12px;
+	}
+	.search {
+		flex: 1 1 100%;
+	}
+	.tabs :global(.mantine-Tabs-tab) {
+		padding-inline: 10px;
 	}
 	.attach > p {
 		display: none;

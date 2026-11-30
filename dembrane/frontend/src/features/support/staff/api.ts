@@ -14,8 +14,12 @@ export type Queue =
 	| "unassigned"
 	| "mine"
 	| "waiting_on_dembrane"
+	| "answered"
 	| "all"
 	| "resolved";
+
+/** A staff category, or "none" for not set. */
+export type CategoryFilter = TicketCategory | "none";
 
 export interface InboxRow {
 	id: string;
@@ -42,6 +46,8 @@ export interface InboxRow {
 	updated_at: string;
 	first_response_at: string | null;
 	resolved_at: string | null;
+	/** While it waits on dembrane and is not internal: since the requester's latest public message. */
+	waiting_since: string | null;
 }
 
 /** A list row: the ticket and a preview of its newest message, notes included. */
@@ -110,7 +116,10 @@ export interface MonthMetrics {
 
 export interface SupportMetrics {
 	months: MonthMetrics[];
-	open: Record<Exclude<Queue, "resolved">, number>;
+	open: Record<Exclude<Queue, "resolved">, number> & {
+		/** The longest wait on dembrane now, internal tickets left out. */
+		oldest_waiting_since: string | null;
+	};
 }
 
 const BASE = "/v2/admin/support";
@@ -124,10 +133,15 @@ export interface InboxList {
 	org: { id: string; name: string } | null;
 }
 
+export interface InboxFilter {
+	queue: Queue;
+	q: string;
+	org: string;
+	category: CategoryFilter | "";
+}
+
 export const useInbox = (
-	queue: Queue,
-	q: string,
-	org: string,
+	{ queue, q, org, category }: InboxFilter,
 	enabled = true,
 ) =>
 	useQuery({
@@ -137,11 +151,12 @@ export const useInbox = (
 				`${BASE}/tickets?${new URLSearchParams({
 					...(q && { q }),
 					...(org && { org }),
+					...(category && { category }),
 					queue,
 				})}`,
 				{ signal },
 			),
-		queryKey: [...inboxKey, queue, q, org],
+		queryKey: [...inboxKey, queue, q, org, category],
 	});
 
 export const useSupportMetrics = (months = 6) =>

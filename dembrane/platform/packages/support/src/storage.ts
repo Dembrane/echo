@@ -17,6 +17,7 @@ import { storedAttachments } from "./attachments";
 import { contextPath, type Place, type PlaceRef, type Places } from "./came-from";
 import { ClientContext } from "./contract";
 import {
+  type CategoryFilter,
   type Clock,
   type InboxRow,
   MESSAGE_VISIBILITIES,
@@ -210,6 +211,26 @@ export async function ticketCandidatesFor(
   return withMessages(c, rows);
 }
 
+const quoted = (xs: string[]) => xs.map((x) => `'${x}'`).join(", ");
+
+/** SQL for when ticket `k` started waiting on dembrane: the requester's first public message after our last
+ * public one (chasing does not restart it), else our last public one, else when it opened; null unless it waits
+ * and is not internal. */
+export const waitingSinceOf = (k: string) => {
+  const ours = `(select max(s.created_at) from support_ticket_message s
+    where s.ticket_id = ${k}.id and s.visibility = 'public' and s.from_staff)`;
+  return sql.raw(`case when ${k}.status in (${quoted(storedAs("waiting_on_dembrane"))})
+    and ${k}.scope <> 'internal'
+    then coalesce((select min(m.created_at) from support_ticket_message m
+      where m.ticket_id = ${k}.id and m.visibility = 'public' and not m.from_staff
+        and m.created_at > coalesce(${ours}, '-infinity')), ${ours}, ${k}.created_at)
+    end`);
+};
+
+const waitingSince = sql<Date | null>`${waitingSinceOf("support_ticket")}`.mapWith(
+  ticket.createdAt,
+);
+
 const labelled = (c: Conn) =>
   c
     .select({
@@ -217,6 +238,7 @@ const labelled = (c: Conn) =>
       orgName: org.name,
       workspaceName: workspace.name,
       requesterEmail: directus_users.email,
+      waitingSince,
     })
     .from(ticket)
     .leftJoin(org, eq(org.id, ticket.orgId))
@@ -261,7 +283,7 @@ async function lastMessages(c: Conn, ids: string[]): Promise<Map<string, Message
 export async function staffTicketById(c: Conn, id: string): Promise<StaffTicket | null> {
   const [hit] = await withPeopleNames(c, await labelled(c).where(eq(ticket.id, id)));
   if (!hit) return null;
-  const { row, ...labels } = hit;
+  const { row, waitingSince, ...labels } = hit;
   const [t] = await withMessages(c, [row]);
   const context = row.context as Record<string, unknown>;
   const str = (v: unknown) => (typeof v === "string" ? v : null);
@@ -269,6 +291,7 @@ export async function staffTicketById(c: Conn, id: string): Promise<StaffTicket 
     ? {
         ...t,
         ...labels,
+        waitingSince: iso(waitingSince),
         pageUrl: str(context.page_url),
         client: ClientContext.nullable()
           .catch(null)
@@ -290,6 +313,8 @@ const QUEUES: Record<Queue, (me: string) => SQL | undefined> = {
   unassigned: () => and(unresolved, isNull(ticket.assigneeUserId)),
   mine: (me) => and(unresolved, eq(ticket.assigneeUserId, me)),
   waiting_on_dembrane: () => inArray(ticket.status, storedAs("waiting_on_dembrane")),
+  answered: () =>
+    and(inArray(ticket.status, storedAs("waiting_on_customer")), ne(ticket.scope, "internal")),
   all: () => unresolved,
   resolved: () => resolved,
 };
@@ -313,20 +338,27 @@ export async function inboxRows(
     staffUserId: string;
     search: InboxSearch;
     orgId: string | null;
+    category: CategoryFilter | null;
     limit: number;
   },
 ): Promise<InboxRow[]> {
   // A search or an org looks through every ticket, so one in another queue is never missed.
   const everywhere = q.search !== null || q.orgId !== null;
+  const byWait = !everywhere && q.queue === "waiting_on_dembrane";
   const rows = await labelled(c)
     .where(
       and(
         q.orgId === null ? undefined : and(eq(ticket.orgId, q.orgId), ne(ticket.kind, "internal")),
         q.search ? matching(q.search) : undefined,
+        q.category === null
+          ? undefined
+          : q.category === "none"
+            ? isNull(ticket.category)
+            : eq(ticket.category, q.category),
         everywhere ? undefined : QUEUES[q.queue](q.staffUserId),
       ),
     )
-    .orderBy(desc(ticket.updatedAt), desc(ticket.id))
+    .orderBy(...(byWait ? [asc(waitingSince)] : []), desc(ticket.updatedAt), desc(ticket.id))
     .limit(q.limit);
   const [named, last] = await Promise.all([
     withPeopleNames(c, rows),
@@ -335,9 +367,10 @@ export async function inboxRows(
       rows.map((r) => r.row.id),
     ),
   ]);
-  return named.map(({ row, ...labels }) => ({
+  return named.map(({ row, waitingSince, ...labels }) => ({
     ...head(row),
     ...labels,
+    waitingSince: iso(waitingSince),
     lastMessage: last.get(row.id) ?? null,
   }));
 }

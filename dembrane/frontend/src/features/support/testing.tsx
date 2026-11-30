@@ -166,6 +166,7 @@ export const staffTicket = (over: Partial<StaffTicket> = {}): StaffTicket => ({
 	subject: "Upload stuck",
 	suggested_category: "problem",
 	updated_at: "2026-11-24T11:00:00.000Z",
+	waiting_since: null,
 	workspace_id: "0199a1bd-0000-7000-8000-0000000000d1",
 	workspace_name: "Gemeente Testdorp",
 	...over,

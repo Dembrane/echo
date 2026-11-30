@@ -5,6 +5,7 @@ import {
 	Anchor,
 	Box,
 	Button,
+	Checkbox,
 	Group,
 	Loader,
 	Select,
@@ -16,7 +17,7 @@ import {
 	UnstyledButton,
 } from "@mantine/core";
 import { ArrowSquareOutIcon, CheckIcon, XIcon } from "@phosphor-icons/react";
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, type ReactNode, useEffect, useRef, useState } from "react";
 import { useFormatDate } from "@/components/announcement/utils/dateUtils";
 import {
 	AddImagesButton,
@@ -29,9 +30,10 @@ import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useV2Me } from "@/hooks/useV2Me";
 import { CATEGORY_ORDER, categoryLabel, workspaceOption } from "../labels";
-import { IdeaBadge, MessageImages } from "../parts";
+import { IdeaBadge, MessageImages, ResolvedCheck } from "../parts";
 import {
 	type StaffTicket,
+	useInbox,
 	usePersonWorkspaces,
 	usePlaceTicket,
 	useStaffList,
@@ -48,34 +50,68 @@ import {
 	staffAuthorLabel,
 	staffSourceLabel,
 } from "./labels";
-import { StaffStatusBadge } from "./parts";
+import { StaffStatusBadge, useNow, WaitClock } from "./parts";
+
+const OPEN_NEXT_KEY = "dembrane.support.staff.open-next";
+
+/** "Then open the next ticket": on unless this browser turned it off. */
+function useOpenNext(): [boolean, (on: boolean) => void] {
+	const [on, setOn] = useState(() => {
+		try {
+			return localStorage.getItem(OPEN_NEXT_KEY) !== "off";
+		} catch {
+			return true;
+		}
+	});
+	const remember = (v: boolean) => {
+		setOn(v);
+		try {
+			localStorage.setItem(OPEN_NEXT_KEY, v ? "on" : "off");
+		} catch {
+			// Kept for this visit only.
+		}
+	};
+	return [on, remember];
+}
 
 /** The middle panel: the thread and the composer. */
 export function Conversation({
 	ticket,
 	closeTo,
+	onNext,
 }: {
 	ticket: StaffTicket;
 	/** Back to the queue alone. */
 	closeTo: string;
+	/** Opens the next ticket in the list, or the list when none is left. */
+	onNext: () => void;
 }) {
+	const formatDate = useFormatDate();
+	const [openNext, setOpenNext] = useOpenNext();
+	const resolve = useStaffResolve(ticket.id);
+	const done = () => {
+		if (openNext) onNext();
+	};
 	return (
 		<>
 			<Box className={classes.conversationHead}>
+				{/* The subject beside Resolve and Close; under it, where it is from and its status. */}
 				<Group justify="space-between" align="flex-start" wrap="nowrap">
-					<Stack gap={2} miw={0}>
-						<Title order={3} fw={300} fz="var(--app-font-size-md)">
-							{ticket.subject}
-						</Title>
-						<Text size="xs" c="dimmed">
-							#{ticket.number} · {placeLabel(ticket)}
-							{ticket.workspace_name && ` · ${ticket.workspace_name}`}
-							{` · ${staffSourceLabel(ticket.source)}`}
-						</Text>
-					</Stack>
+					<Title order={3} fw={300} fz="var(--app-font-size-md)" miw={0}>
+						{ticket.subject}
+					</Title>
 					<Group gap={6} wrap="nowrap" style={{ flexShrink: 0 }}>
-						<StaffStatusBadge row={ticket} />
-						<IdeaBadge kind={ticket.kind} />
+						{ticket.status !== "resolved" && (
+							<Button
+								variant="default"
+								size="xs"
+								leftSection={<CheckIcon size={14} />}
+								loading={resolve.isPending}
+								onClick={() => resolve.mutate(undefined, { onSuccess: done })}
+							>
+								<Trans>Resolve</Trans>
+							</Button>
+						)}
 						<ActionIcon
 							component={I18nLink}
 							to={closeTo}
@@ -88,9 +124,34 @@ export function Conversation({
 						</ActionIcon>
 					</Group>
 				</Group>
+				<Group
+					justify="space-between"
+					align="center"
+					gap="xs"
+					wrap="nowrap"
+					mt={4}
+				>
+					<Text size="xs" c="dimmed" miw={0}>
+						#{ticket.number} · {placeLabel(ticket)}
+						{ticket.workspace_name && ` · ${ticket.workspace_name}`}
+						{` · ${staffSourceLabel(ticket.source)}`}
+						{` · ${t`Opened ${formatDate(ticket.created_at)}`}`}
+					</Text>
+					<Group gap={6} wrap="nowrap" style={{ flexShrink: 0 }}>
+						<StaffStatusBadge row={ticket} />
+						<IdeaBadge kind={ticket.kind} />
+					</Group>
+				</Group>
+				<ErrorNotice error={resolve.error} />
 			</Box>
 			<Thread ticket={ticket} />
-			<Composer key={ticket.id} ticket={ticket} />
+			<Composer
+				key={ticket.id}
+				ticket={ticket}
+				openNext={openNext}
+				onOpenNext={setOpenNext}
+				onSent={done}
+			/>
 		</>
 	);
 }
@@ -162,7 +223,18 @@ function Thread({ ticket }: { ticket: StaffTicket }) {
 
 type Mode = "reply" | "note";
 
-function Composer({ ticket }: { ticket: StaffTicket }) {
+function Composer({
+	ticket,
+	openNext,
+	onOpenNext,
+	onSent,
+}: {
+	ticket: StaffTicket;
+	openNext: boolean;
+	onOpenNext: (on: boolean) => void;
+	/** After a reply; a note stays on the ticket. */
+	onSent: () => void;
+}) {
 	const [mode, setMode] = useState<Mode>("reply");
 	const note = mode === "note";
 	const [body, setBody] = useState("");
@@ -175,6 +247,7 @@ function Composer({ ticket }: { ticket: StaffTicket }) {
 				onSuccess: () => {
 					setBody("");
 					images.clear();
+					if (!note) onSent();
 				},
 			},
 		);
@@ -210,10 +283,11 @@ function Composer({ ticket }: { ticket: StaffTicket }) {
 				onPaste={images.onPaste}
 			/>
 			<ImageDraftList drafts={images} />
-			<Group justify="space-between" gap="xs">
-				<Group gap="xs">
-					<AddImagesButton drafts={images} variant="subtle" />
-				</Group>
+			<Group gap="xs">
+				<AddImagesButton drafts={images} variant="subtle" />
+			</Group>
+			{/* The checkbox sits before the buttons, or just above them when the pane is narrow. */}
+			<Group justify="flex-end" gap="xs">
 				{note ? (
 					<Button
 						variant="filled"
@@ -224,23 +298,32 @@ function Composer({ ticket }: { ticket: StaffTicket }) {
 						<Trans>Add internal note</Trans>
 					</Button>
 				) : (
-					<Group gap="xs">
-						<Button
-							disabled={disabled}
-							loading={busy(true)}
-							onClick={() => post(true)}
-						>
-							<Trans>Reply and resolve</Trans>
-						</Button>
-						<Button
-							variant="filled"
-							disabled={disabled}
-							loading={busy(false)}
-							onClick={() => post(false)}
-						>
-							<Trans>Reply</Trans>
-						</Button>
-					</Group>
+					<>
+						<Checkbox
+							size="xs"
+							mr="xs"
+							label={t`Then open the next ticket`}
+							checked={openNext}
+							onChange={(e) => onOpenNext(e.currentTarget.checked)}
+						/>
+						<Group gap="xs" wrap="nowrap">
+							<Button
+								disabled={disabled}
+								loading={busy(true)}
+								onClick={() => post(true)}
+							>
+								<Trans>Reply and resolve</Trans>
+							</Button>
+							<Button
+								variant="filled"
+								disabled={disabled}
+								loading={busy(false)}
+								onClick={() => post(false)}
+							>
+								<Trans>Reply</Trans>
+							</Button>
+						</Group>
+					</>
 				)}
 			</Group>
 			<ErrorNotice error={send.error} />
@@ -248,40 +331,36 @@ function Composer({ ticket }: { ticket: StaffTicket }) {
 	);
 }
 
-/** The right panel: triage, then the ticket's details and context. */
+const Heading = ({ children }: { children: ReactNode }) => (
+	<Text size="xs" c="dimmed" tt="uppercase" lts="0.05em">
+		{children}
+	</Text>
+);
+
+/** The right panel, one scroll: triage, the customer, their organisation's other tickets, context. */
 export function TicketInfo({
 	ticket,
 	onOrg,
+	ticketPath,
 }: {
 	ticket: StaffTicket;
 	/** Lists all tickets of the ticket's organisation. */
 	onOrg: (orgId: string) => void;
+	/** Where another ticket opens, keeping the list's filters. */
+	ticketPath: (id: string) => string;
 }) {
 	return (
 		<div className={classes.scroll}>
 			<Box className={classes.info}>
 				<Stack gap="sm" className={classes.section}>
-					<Text size="xs" c="dimmed" tt="uppercase" lts="0.05em">
+					<Heading>
 						<Trans>Triage</Trans>
-					</Text>
+					</Heading>
 					<Triage ticket={ticket} />
 				</Stack>
-				<Tabs defaultValue="details" pt="sm">
-					<Tabs.List>
-						<Tabs.Tab value="details">
-							<Trans>Details</Trans>
-						</Tabs.Tab>
-						<Tabs.Tab value="context">
-							<Trans>Context</Trans>
-						</Tabs.Tab>
-					</Tabs.List>
-					<Tabs.Panel value="details">
-						<Details ticket={ticket} onOrg={onOrg} />
-					</Tabs.Panel>
-					<Tabs.Panel value="context">
-						<Context ticket={ticket} />
-					</Tabs.Panel>
-				</Tabs>
+				<Customer ticket={ticket} />
+				<AlsoFrom ticket={ticket} onOrg={onOrg} ticketPath={ticketPath} />
+				<Context ticket={ticket} />
 			</Box>
 		</div>
 	);
@@ -294,7 +373,6 @@ function Triage({ ticket }: { ticket: StaffTicket }) {
 	const { data: staff } = useStaffList();
 	const assign = useStaffUpdate(ticket.id);
 	const categorise = useStaffUpdate(ticket.id);
-	const resolve = useStaffResolve(ticket.id);
 	const myId = me?.directus_user_id;
 	const holder = ticket.assignee_user_id;
 	const others = (staff ?? []).filter((s) => s.id !== myId);
@@ -343,18 +421,7 @@ function Triage({ ticket }: { ticket: StaffTicket }) {
 				clearable
 			/>
 			{ticket.scope === "unplaced" && <Place ticket={ticket} />}
-			{ticket.status !== "resolved" && (
-				<Group>
-					<Button
-						leftSection={<CheckIcon size={16} />}
-						loading={resolve.isPending}
-						onClick={() => resolve.mutate()}
-					>
-						<Trans>Resolve</Trans>
-					</Button>
-				</Group>
-			)}
-			<ErrorNotice error={assign.error ?? categorise.error ?? resolve.error} />
+			<ErrorNotice error={assign.error ?? categorise.error} />
 		</Stack>
 	);
 }
@@ -393,95 +460,120 @@ function Place({ ticket }: { ticket: StaffTicket }) {
 	);
 }
 
-function Details({
+function Customer({ ticket }: { ticket: StaffTicket }) {
+	return (
+		<Stack gap="xs" className={classes.section}>
+			<Heading>
+				<Trans>Customer</Trans>
+			</Heading>
+			{ticket.scope === "internal" ? (
+				<Text size="xs" c="dimmed">
+					<Trans>Internal ticket, no customer sees it.</Trans>
+				</Text>
+			) : (
+				<Group gap="sm" wrap="nowrap">
+					<PersonAvatar
+						person={{
+							email: ticket.requester_email,
+							name: ticket.requester_name,
+						}}
+						size={36}
+					/>
+					<Stack gap={0} miw={0}>
+						<Text size="sm">{requesterLabel(ticket)}</Text>
+						{ticket.requester_email && (
+							<Text size="xs" c="dimmed" style={{ overflowWrap: "anywhere" }}>
+								{ticket.requester_email}
+							</Text>
+						)}
+					</Stack>
+				</Group>
+			)}
+			{ticket.org_id && (
+				<Anchor
+					component={I18nLink}
+					to={`/admin/accounts/${ticket.org_id}`}
+					size="sm"
+				>
+					<Group gap={4} wrap="nowrap">
+						<ArrowSquareOutIcon size={14} />
+						<Trans>Open account</Trans>
+					</Group>
+				</Anchor>
+			)}
+		</Stack>
+	);
+}
+
+const INBOX_CAP = 200;
+const ALSO_FROM = 3;
+
+/** Up to three other tickets of the organisation, open ones first, and a way to list them all. */
+function AlsoFrom({
 	ticket,
 	onOrg,
+	ticketPath,
 }: {
 	ticket: StaffTicket;
 	onOrg: (orgId: string) => void;
+	ticketPath: (id: string) => string;
 }) {
-	const formatDate = useFormatDate();
-	const org = ticket.org_name;
+	const orgId = ticket.scope === "internal" ? null : ticket.org_id;
+	const { data } = useInbox(
+		{ category: "", org: orgId ?? "", q: "", queue: "all" },
+		orgId !== null,
+	);
+	const now = useNow();
+	const all = data?.tickets ?? [];
+	const others = all
+		.filter((r) => r.id !== ticket.id)
+		.sort((a, b) => +(a.status === "resolved") - +(b.status === "resolved"));
+	const org = data?.org?.name ?? ticket.org_name;
+	if (!orgId || !others.length) return null;
+	// The list is capped; at the cap the count is a floor.
+	const count = all.length >= INBOX_CAP ? `${INBOX_CAP}+` : String(all.length);
 	return (
-		<>
-			<Stack gap="xs" className={classes.section}>
-				{ticket.scope === "internal" ? (
-					<Text size="xs" c="dimmed">
-						<Trans>Internal ticket, no customer sees it.</Trans>
+		<Stack gap={6} className={classes.section} data-testid="support-also-from">
+			<Heading>
+				<Trans>Also from {org}</Trans>
+			</Heading>
+			{others.slice(0, ALSO_FROM).map((r) => (
+				<I18nLink
+					key={r.id}
+					to={ticketPath(r.id)}
+					className={classes.alsoRow}
+					data-testid="support-also-from-row"
+				>
+					<Text
+						size="sm"
+						className={classes.truncate}
+						c={r.status === "resolved" ? "dimmed" : undefined}
+					>
+						<Text span c="dimmed" inherit>
+							#{r.number}
+						</Text>{" "}
+						{r.subject}
 					</Text>
-				) : (
-					<Group gap="sm" wrap="nowrap">
-						<PersonAvatar
-							person={{
-								email: ticket.requester_email,
-								name: ticket.requester_name,
-							}}
-							size={36}
-						/>
-						<Stack gap={0} miw={0}>
-							<Text size="sm">{requesterLabel(ticket)}</Text>
-							{ticket.requester_email && (
-								<Text size="xs" c="dimmed" style={{ overflowWrap: "anywhere" }}>
-									{ticket.requester_email}
-								</Text>
-							)}
-						</Stack>
-					</Group>
-				)}
-				{ticket.org_id && (
-					<Group gap="md">
-						<Anchor
-							component={I18nLink}
-							to={`/admin/accounts/${ticket.org_id}`}
-							size="sm"
-						>
-							<Group gap={4} wrap="nowrap">
-								<ArrowSquareOutIcon size={14} />
-								<Trans>Open account</Trans>
-							</Group>
-						</Anchor>
-						{org && (
-							<UnstyledButton
-								onClick={() => ticket.org_id && onOrg(ticket.org_id)}
-								c="var(--app-action)"
-								fz="sm"
-							>
-								<Trans>All tickets of {org}</Trans>
-							</UnstyledButton>
-						)}
-					</Group>
-				)}
-			</Stack>
-			<Box className={classes.section}>
-				<Text component="dl" size="sm" className={classes.facts}>
-					<dt>
-						<Trans>Status</Trans>
-					</dt>
-					<dd>
-						<StaffStatusBadge row={ticket} />
-					</dd>
-					<dt>
-						<Trans>Place</Trans>
-					</dt>
-					<dd>
-						{placeLabel(ticket)}
-						{ticket.workspace_name && (
-							<Text size="xs" c="dimmed">
-								<Trans>Workspace {ticket.workspace_name}</Trans>
+					{r.waiting_since ? (
+						<WaitClock since={r.waiting_since} now={now} />
+					) : (
+						r.status === "resolved" && (
+							<Text span c="dimmed" lh={0}>
+								<ResolvedCheck />
 							</Text>
-						)}
-					</dd>
-					<dt>
-						<Trans>Source</Trans>
-					</dt>
-					<dd>{staffSourceLabel(ticket.source)}</dd>
-					<dt>
-						<Trans>Opened</Trans>
-					</dt>
-					<dd>{formatDate(ticket.created_at)}</dd>
-				</Text>
-			</Box>
-		</>
+						)
+					)}
+				</I18nLink>
+			))}
+			<UnstyledButton
+				onClick={() => onOrg(orgId)}
+				c="var(--app-action)"
+				fz="sm"
+				style={{ alignSelf: "flex-start" }}
+			>
+				<Trans>All {count} tickets</Trans>
+			</UnstyledButton>
+		</Stack>
 	);
 }
 
@@ -492,6 +584,9 @@ function Context({ ticket }: { ticket: StaffTicket }) {
 		hasCameFrom(ticket) || hasClient(ticket.client) || !!ticket.page_context;
 	return (
 		<Stack gap="sm" className={classes.section}>
+			<Heading>
+				<Trans>Context</Trans>
+			</Heading>
 			{known ? (
 				<>
 					{cameFrom}

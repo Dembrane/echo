@@ -6,6 +6,7 @@ import {
 	CloseButton,
 	Group,
 	Loader,
+	Select,
 	Stack,
 	Text,
 	TextInput,
@@ -27,10 +28,14 @@ import { I18nLink } from "@/components/common/i18nLink";
 import { StaffOnlyNotice } from "@/components/common/StaffOnlyNotice";
 import { PersonAvatar } from "@/components/common/UserAvatar";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
+import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useV2Me } from "@/hooks/useV2Me";
+import { CATEGORY_ORDER, categoryLabel } from "../labels";
 import { IdeaBadge } from "../parts";
 import {
+	type CategoryFilter,
+	type InboxFilter,
 	type InboxListRow,
 	type Queue,
 	useInbox,
@@ -39,19 +44,43 @@ import {
 } from "./api";
 import classes from "./inbox.module.css";
 import {
+	humanDuration,
+	minutesSince,
 	placeLabel,
 	QUEUES,
 	requesterLabel,
 	shortWhen,
 	staffSourceLabel,
+	waitColor,
 } from "./labels";
 import { MetricsView } from "./MetricsView";
-import { AssigneeMark, StaffStatusBadge } from "./parts";
+import { AssigneeMark, StaffStatusBadge, useNow, WaitClock } from "./parts";
 import { StaffNewTicketModal } from "./StaffNewTicketModal";
 import { Conversation, TicketInfo, TicketState } from "./TicketPanes";
 
 const asQueue = (v: string | null): Queue =>
 	QUEUES.find((q) => q.value === v)?.value ?? "unassigned";
+
+const CATEGORY_FILTERS: CategoryFilter[] = [...CATEGORY_ORDER, "none"];
+const asCategory = (v: string | null): CategoryFilter | "" =>
+	CATEGORY_FILTERS.find((c) => c === v) ?? "";
+const ANY = "any";
+
+/** The list as the address asks for it: queue, search, organisation and category. */
+const filterOf = (params: URLSearchParams): InboxFilter => ({
+	category: asCategory(params.get("category")),
+	org: params.get("org") ?? "",
+	q: params.get("q") ?? "",
+	queue: asQueue(params.get("queue")),
+});
+
+/** A ticket's address, keeping the list's filters and leaving metrics. */
+function ticketPath(id: string, search: string) {
+	const keep = new URLSearchParams(search);
+	keep.delete("metrics");
+	if (keep.get("queue") === "metrics") keep.delete("queue");
+	return `/admin/support/${id}${keep.size ? `?${keep}` : ""}`;
+}
 
 type Write = (change: (p: URLSearchParams) => void) => void;
 
@@ -79,7 +108,7 @@ function useFillHeight() {
 			const bottom = page
 				? Number.parseFloat(getComputedStyle(page).paddingBottom) || 0
 				: 0;
-			setHeight(Math.max(420, root.clientHeight - top - bottom));
+			setHeight(Math.max(480, root.clientHeight - top - bottom));
 		};
 		measure();
 		const watch = new ResizeObserver(measure);
@@ -92,6 +121,8 @@ function useFillHeight() {
 function Inbox() {
 	const { ticketId } = useParams();
 	const [params, setParams] = useSearchParams();
+	const navigate = useI18nNavigate();
+	const { data: listed } = useInbox(filterOf(params));
 	const write: Write = (change) =>
 		setParams(
 			(p) => {
@@ -124,79 +155,174 @@ function Inbox() {
 		write((p) => {
 			p.set("org", org);
 			p.delete("q");
+			p.delete("category");
 		});
 	// The queue is the whole page until a ticket opens; closing it keeps the queue, search and org.
 	const layout = metrics ? "metrics" : ticketId ? "open" : "list";
 	const keep = new URLSearchParams(params);
 	keep.delete("metrics");
 	const closeTo = `/admin/support${keep.size ? `?${keep}` : ""}`;
+	// The one after it in the list as shown, else the one before; none left goes back to the list.
+	const openNext = (id: string) => {
+		const rows = listed?.tickets ?? [];
+		const i = rows.findIndex((r) => r.id === id);
+		const to = rows[i + 1] ?? rows[i - 1];
+		navigate(to ? ticketPath(to.id, params.toString()) : closeTo);
+	};
 	return (
-		<div
-			ref={ref}
-			className={classes.panels}
-			data-layout={layout}
-			style={{ height }}
-		>
-			<section className={classes.panel} aria-label={t`Tickets`}>
-				<Queues
-					key={params.get("org") ?? ""}
-					metrics={metrics}
-					onMetrics={toggleMetrics}
-					write={write}
-					params={params}
-					wide={layout === "list"}
-				/>
-			</section>
-			{metrics ? (
-				<section className={`${classes.panel} ${classes.scroll}`}>
-					<div className={classes.metrics}>
-						<MetricsView />
-					</div>
+		<div ref={ref} className={classes.page} style={{ height }}>
+			<HealthStrip metrics={metrics} onMetrics={toggleMetrics} />
+			<div className={classes.panels} data-layout={layout}>
+				<section className={classes.panel} aria-label={t`Tickets`}>
+					<Queues
+						key={params.get("org") ?? ""}
+						write={write}
+						params={params}
+						wide={layout === "list"}
+					/>
 				</section>
-			) : (
-				ticketId && (
-					<>
-						<section className={classes.panel} aria-label={t`Conversation`}>
-							{ticket ? (
-								<Conversation ticket={ticket} closeTo={closeTo} />
-							) : (
-								<TicketState
-									isLoading={isLoading}
-									error={error}
-									retry={() => refetch()}
-								/>
-							)}
-						</section>
-						<section className={classes.panel} aria-label={t`Details`}>
-							{ticket && (
-								<TicketInfo key={ticket.id} ticket={ticket} onOrg={showOrg} />
-							)}
-						</section>
-					</>
-				)
-			)}
+				{metrics ? (
+					<section className={`${classes.panel} ${classes.scroll}`}>
+						<div className={classes.metrics}>
+							<MetricsView />
+						</div>
+					</section>
+				) : (
+					ticketId && (
+						<>
+							<section className={classes.panel} aria-label={t`Conversation`}>
+								{ticket ? (
+									<Conversation
+										key={ticket.id}
+										ticket={ticket}
+										closeTo={closeTo}
+										onNext={() => openNext(ticket.id)}
+									/>
+								) : (
+									<TicketState
+										isLoading={isLoading}
+										error={error}
+										retry={() => refetch()}
+									/>
+								)}
+							</section>
+							<section className={classes.panel} aria-label={t`Details`}>
+								{ticket && (
+									<TicketInfo
+										key={ticket.id}
+										ticket={ticket}
+										onOrg={showOrg}
+										ticketPath={(id) => ticketPath(id, params.toString())}
+									/>
+								)}
+							</section>
+						</>
+					)
+				)}
+			</div>
 		</div>
+	);
+}
+
+/** Open work and this month's pace, above the list and the ticket alike. */
+function HealthStrip({
+	metrics,
+	onMetrics,
+}: {
+	metrics: boolean;
+	onMetrics: () => void;
+}) {
+	const { data } = useSupportMetrics();
+	const now = useNow();
+	const [opening, open] = useDisclosure(false);
+	const month = data?.months[0];
+	const oldest = data?.open.oldest_waiting_since;
+	const waited = oldest ? minutesSince(oldest, now) : null;
+	const median = (m: number | null | undefined) =>
+		m == null ? t`None` : humanDuration(m);
+	return (
+		<div className={classes.strip}>
+			<Group gap="xl" wrap="wrap" style={{ rowGap: 8 }}>
+				<Title order={3} fw={300}>
+					<Trans>Support</Trans>
+				</Title>
+				<Stat label={t`Open`} value={data?.open.all} />
+				<Stat label={t`Unassigned`} value={data?.open.unassigned} />
+				<Stat
+					label={t`Oldest waiting`}
+					value={data && (waited === null ? t`None` : humanDuration(waited))}
+					color={waited === null ? undefined : waitColor(waited)}
+					testId="support-oldest-waiting"
+				/>
+				<Stat
+					label={t`First reply this month`}
+					value={data && median(month?.median_first_response_minutes)}
+				/>
+				<Stat
+					label={t`Resolve this month`}
+					value={data && median(month?.median_resolve_minutes)}
+				/>
+			</Group>
+			<Group gap={6} wrap="nowrap">
+				<Button
+					variant="subtle"
+					size="xs"
+					leftSection={<ChartBarIcon size={16} />}
+					aria-pressed={metrics}
+					onClick={onMetrics}
+				>
+					<Trans>All metrics</Trans>
+				</Button>
+				<Button
+					size="xs"
+					leftSection={<PlusIcon size={16} />}
+					onClick={open.open}
+					data-testid="support-staff-new-ticket"
+				>
+					<Trans>New ticket</Trans>
+				</Button>
+			</Group>
+			<StaffNewTicketModal opened={opening} onClose={open.close} />
+		</div>
+	);
+}
+
+function Stat({
+	label,
+	value,
+	color,
+	testId,
+}: {
+	label: string;
+	value: string | number | undefined;
+	color?: string;
+	testId?: string;
+}) {
+	return (
+		<Stack gap={0} data-testid={testId}>
+			<Text size="xs" c="dimmed">
+				{label}
+			</Text>
+			<Text size="md" c={color} style={{ fontVariantNumeric: "tabular-nums" }}>
+				{value ?? "\u00a0"}
+			</Text>
+		</Stack>
 	);
 }
 
 function Queues({
 	params,
 	write,
-	metrics,
-	onMetrics,
 	wide,
 }: {
 	params: URLSearchParams;
 	write: Write;
-	metrics: boolean;
-	onMetrics: () => void;
 	/** The queue is the whole page: rows spread into columns. */
 	wide: boolean;
 }) {
-	const queue = asQueue(params.get("queue"));
-	const q = params.get("q") ?? "";
+	const filter = filterOf(params);
 	// The account card's link: one organisation's tickets, open and resolved.
-	const org = params.get("org") ?? "";
+	const { queue, q, org, category } = filter;
 	const everywhere = Boolean(q || org);
 	const [search, setSearch] = useState(q);
 	const writeSearch = useDebouncedCallback(
@@ -217,38 +343,14 @@ function Queues({
 			p.delete("org");
 		});
 	};
-	const { data, isLoading, error, refetch } = useInbox(queue, q, org);
+	const { data, isLoading, error, refetch } = useInbox(filter);
 	const { data: counts } = useSupportMetrics();
 	const tickets = data?.tickets;
 	const orgName = data?.org?.name;
-	const [opening, open] = useDisclosure(false);
+	const now = useNow();
 	return (
 		<>
 			<Stack gap="sm" className={classes.head}>
-				<Group justify="space-between" gap="xs" wrap="nowrap">
-					<Title order={3} fw={300}>
-						<Trans>Support</Trans>
-					</Title>
-					<Group gap={6} wrap="nowrap">
-						<Button
-							variant="subtle"
-							size="xs"
-							leftSection={<ChartBarIcon size={16} />}
-							aria-pressed={metrics}
-							onClick={onMetrics}
-						>
-							<Trans>Metrics</Trans>
-						</Button>
-						<Button
-							size="xs"
-							leftSection={<PlusIcon size={16} />}
-							onClick={open.open}
-							data-testid="support-staff-new-ticket"
-						>
-							<Trans>New ticket</Trans>
-						</Button>
-					</Group>
-				</Group>
 				<Group gap={6}>
 					{QUEUES.map((x) => {
 						const n =
@@ -268,19 +370,45 @@ function Queues({
 						);
 					})}
 				</Group>
-				<TextInput
-					maw={wide ? 420 : undefined}
-					aria-label={t`Search`}
-					placeholder={t`Number, subject, organisation or email`}
-					leftSection={<MagnifyingGlassIcon size={16} />}
-					size="xs"
-					value={search}
-					onChange={(e) => {
-						setSearch(e.currentTarget.value);
-						writeSearch(e.currentTarget.value);
-					}}
-					maxLength={255}
-				/>
+				<Group gap={6} wrap="nowrap" maw={wide ? 600 : undefined}>
+					<TextInput
+						style={{ flex: 1, minWidth: 0 }}
+						aria-label={t`Search`}
+						placeholder={t`Number, subject, organisation or email`}
+						leftSection={<MagnifyingGlassIcon size={16} />}
+						size="xs"
+						value={search}
+						onChange={(e) => {
+							setSearch(e.currentTarget.value);
+							writeSearch(e.currentTarget.value);
+						}}
+						maxLength={255}
+					/>
+					<Select
+						w={wide ? 180 : 140}
+						size="xs"
+						aria-label={t`Filter by category`}
+						data={[
+							{ label: t`Any category`, value: ANY },
+							...CATEGORY_ORDER.map((c) => ({
+								label: categoryLabel(c),
+								value: c,
+							})),
+							{ label: t`Not set`, value: "none" },
+						]}
+						value={category || ANY}
+						onChange={(v) =>
+							write((p) => {
+								const c = asCategory(v);
+								if (c) p.set("category", c);
+								else p.delete("category");
+							})
+						}
+						allowDeselect={false}
+						comboboxProps={{ position: "bottom-end", width: 200 }}
+						data-testid="support-category-filter"
+					/>
+				</Group>
 				{org && (
 					<Group gap="xs">
 						<Badge
@@ -350,24 +478,31 @@ function Queues({
 									<Trans>Assignee</Trans>
 								</span>
 								<span>
-									<Trans>Updated</Trans>
+									<Trans>Waiting or updated</Trans>
 								</span>
 							</div>
 						)}
 						<ul className={classes.rows}>
 							{tickets.map((row) => (
-								<Row key={row.id} row={row} wide={wide} />
+								<Row key={row.id} row={row} wide={wide} now={now} />
 							))}
 						</ul>
 					</>
 				)}
 			</div>
-			<StaffNewTicketModal opened={opening} onClose={open.close} />
 		</>
 	);
 }
 
-function Row({ row, wide }: { row: InboxListRow; wide: boolean }) {
+function Row({
+	row,
+	wide,
+	now,
+}: {
+	row: InboxListRow;
+	wide: boolean;
+	now: number;
+}) {
 	const { ticketId } = useParams();
 	const { search } = useLocation();
 	const { language } = useLanguage();
@@ -376,11 +511,7 @@ function Row({ row, wide }: { row: InboxListRow; wide: boolean }) {
 	const place = row.scope === "internal" ? "" : placeLabel(row);
 	const last = row.last_message;
 	// Picking a ticket leaves metrics; the queue, search and org stay.
-	const keep = new URLSearchParams(search);
-	keep.delete("metrics");
-	if (keep.get("queue") === "metrics") keep.delete("queue");
-	const kept = keep.toString();
-	const to = `/admin/support/${row.id}${kept ? `?${kept}` : ""}`;
+	const to = ticketPath(row.id, search);
 	const whoLine = (
 		<Text
 			size="sm"
@@ -418,7 +549,10 @@ function Row({ row, wide }: { row: InboxListRow; wide: boolean }) {
 			{last.visibility === "internal_note" ? t`Note: ${last.body}` : last.body}
 		</Text>
 	);
-	const when = (
+	// A waiting ticket shows how long it has waited; any other when it last moved.
+	const when = row.waiting_since ? (
+		<WaitClock since={row.waiting_since} now={now} />
+	) : (
 		<Text size="xs" c="dimmed" style={{ whiteSpace: "nowrap" }}>
 			{shortWhen(row.updated_at, language)}
 		</Text>

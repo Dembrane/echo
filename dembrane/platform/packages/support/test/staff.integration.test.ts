@@ -158,9 +158,112 @@ run("support, staff side", () => {
       (await inbox(db, me.directusUserId, q, null)).map((r) => r.id).filter((id) => seeded.has(id));
     expect(await queue("unassigned")).toEqual([open.id]);
     expect(await queue("mine")).toEqual([answered.id]);
-    expect(await queue("waiting_on_dembrane")).toEqual([theirs.id, open.id]);
+    expect(await queue("waiting_on_dembrane")).toEqual([open.id, theirs.id]);
+    expect(await queue("answered")).toEqual([answered.id]);
     expect(await queue("all")).toEqual([answered.id, theirs.id, open.id]);
     expect(await queue("resolved")).toEqual([doneMine.id, done.id]);
+  });
+
+  test("waiting since is the requester's first public message after our last public one, while it waits on dembrane, else null", async () => {
+    const [staff, requester] = [await person(), await person()];
+    const v = await viewerFacts(db, requester);
+    const t = await raise(requester, null, { now: at(0) });
+    const since = async () => {
+      const row = (await inbox(db, staff.directusUserId, "all", `#${t.number}`))[0];
+      const read = await staffTicket(db, t.id);
+      expect(read.waitingSince).toBe(row?.waitingSince ?? null);
+      return read.waitingSince;
+    };
+    expect(await since()).toBe(at(0));
+    await say(staff, t.id, "Try again", at(1));
+    expect(await since()).toBeNull();
+    await requesterReply(db, v, t.id, "Still broken", at(3));
+    expect(await since()).toBe(at(3));
+    // Chasing ("any news?") does not restart the wait.
+    await requesterReply(db, v, t.id, "Any news?", at(4));
+    expect(await since()).toBe(at(3));
+    // A note does not restart or stop the wait.
+    await say(staff, t.id, "Checking logs", at(5), { note: true });
+    expect(await since()).toBe(at(3));
+    await staffResolve(db, t.id, at(6));
+    expect(await since()).toBeNull();
+    // With no message from the requester, the wait starts when the ticket opened.
+    const bare = newId();
+    await sql`insert into support_ticket (id, subject, scope, kind, status, source, created_at, updated_at)
+      values (${bare}, 'Phoned in', 'unplaced', 'request', 'open', 'staff', ${at(2)}, ${at(6)})`;
+    expect((await staffTicket(db, bare)).waitingSince).toBe(at(2));
+  });
+
+  test("Waiting on dembrane lists the longest wait first; other queues the newest activity", async () => {
+    const [staff, requester] = [await person(), await person()];
+    const v = await viewerFacts(db, requester);
+    const late = await raise(requester, null, { now: at(0) });
+    const early = await raise(requester, null, { now: at(1) });
+    const middle = await raise(requester, null, { now: at(3) });
+    await say(staff, late.id, "Try again", at(2));
+    await requesterReply(db, v, late.id, "Still broken", at(6));
+    const internal = await staffOpen(db, staff, { ...opening, internal: true }, noEmail);
+    await sql`update support_ticket set status = 'waiting_on_dembrane', updated_at = ${at(7)}
+      where id = ${internal.id}`;
+    const seeded = new Set([late.id, early.id, middle.id, internal.id]);
+    const queue = async (q: Queue) =>
+      (await inbox(db, staff.directusUserId, q, null)).filter((r) => seeded.has(r.id));
+    const waiting = await queue("waiting_on_dembrane");
+    expect(waiting.map((r) => [r.id, r.waitingSince])).toEqual([
+      [early.id, at(1)],
+      [middle.id, at(3)],
+      [late.id, at(6)],
+      [internal.id, null],
+    ]);
+    expect((await queue("all")).map((r) => r.id)).toEqual([
+      internal.id,
+      late.id,
+      middle.id,
+      early.id,
+    ]);
+  });
+
+  test("an internal ticket never waits and is never answered", async () => {
+    const staff = await person();
+    const t = await staffOpen(db, staff, { ...opening, internal: true }, noEmail);
+    expect(t).toMatchObject({ status: "waiting_on_customer", waitingSince: null });
+    const ids = async (q: Queue) =>
+      (await inbox(db, staff.directusUserId, q, null)).map((r) => r.id).filter((id) => id === t.id);
+    expect(await ids("answered")).toEqual([]);
+    expect(await ids("all")).toEqual([t.id]);
+    await sql`update support_ticket set status = 'waiting_on_dembrane' where id = ${t.id}`;
+    expect((await staffTicket(db, t.id)).waitingSince).toBeNull();
+  });
+
+  test("the category filter narrows the queue, search and org: one category or none set", async () => {
+    const staff = await person();
+    const { orgId, ws, requester } = await team(`Acme ${wordToken()}`);
+    const billing = await raise(requester, ws, { now: at(0) });
+    await setCategory(db, billing.id, "billing");
+    const problem = await raise(requester, ws, { now: at(1) });
+    await setCategory(db, problem.id, "problem");
+    const unset = await raise(requester, ws, { now: at(2) });
+    const doneBilling = await raise(requester, ws, { now: at(3) });
+    await setCategory(db, doneBilling.id, "billing");
+    await staffResolve(db, doneBilling.id, at(4));
+    const elsewhere = await raise(await person(), null, { now: at(5) });
+    await setCategory(db, elsewhere.id, "billing");
+    const seeded = new Set([billing.id, problem.id, unset.id, doneBilling.id, elsewhere.id]);
+    const listed = async (
+      queue: Queue,
+      category: Parameters<typeof inbox>[5],
+      o: { q?: string; org?: string } = {},
+    ) =>
+      (await inbox(db, staff.directusUserId, queue, o.q ?? null, o.org ?? null, category))
+        .map((r) => r.id)
+        .filter((id) => seeded.has(id));
+    expect(await listed("all", "billing")).toEqual([elsewhere.id, billing.id]);
+    expect(await listed("resolved", "billing")).toEqual([doneBilling.id]);
+    expect(await listed("all", "none")).toEqual([unset.id]);
+    expect(await listed("all", null)).toEqual([elsewhere.id, unset.id, problem.id, billing.id]);
+    expect(await listed("all", "billing", { org: orgId })).toEqual([doneBilling.id, billing.id]);
+    expect(await listed("all", "problem", { q: `#${problem.number}` })).toEqual([problem.id]);
+    expect(await listed("all", "billing", { q: `#${problem.number}` })).toEqual([]);
   });
 
   test("legacy statuses sort as their new ones: open waits on dembrane, closed is resolved", async () => {
@@ -511,7 +614,14 @@ run("support, staff side", () => {
     await assign(db, theirs.id, colleague.directusUserId);
     const done = await raise(requester, null);
     await staffResolve(db, done.id, at(1));
-    for (const queue of ["unassigned", "mine", "waiting_on_dembrane", "all", "resolved"] as const)
+    for (const queue of [
+      "unassigned",
+      "mine",
+      "waiting_on_dembrane",
+      "answered",
+      "all",
+      "resolved",
+    ] as const)
       for (const t of [theirs, done])
         expect(
           (await inbox(db, me.directusUserId, queue, `#${t.number}`)).map((r) => r.id),
