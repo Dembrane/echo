@@ -145,22 +145,62 @@ it("lets a teammate reply on a ticket they did not raise, but not mark it solved
 it.each([
 	[
 		"Ada Lovelace",
-		"Gemeente Testdorp (Testdorp) · Support page · by Ada Lovelace",
+		/^Gemeente Testdorp \(Testdorp\) · Opened Nov 24 by Ada Lovelace$/,
 	],
-	[null, "Gemeente Testdorp (Testdorp) · Support page"],
+	[null, /^Gemeente Testdorp \(Testdorp\) · Opened Nov 24$/],
 ])(
-	"heads a teammate's ticket with who raised it (%s)",
+	"heads a teammate's ticket with its place, when it opened and who raised it (%s)",
 	async (name, header) => {
 		show(ticket({ mine: false, requester_name: name }));
-		expect(await screen.findByText(header)).toBeTruthy();
+		expect((await screen.findByTestId("support-facts")).textContent).toMatch(
+			header,
+		);
 	},
 );
 
-it("names the ticket's workspace and where it started in the header", async () => {
-	show(ticket({ source: "staff" }));
+it("beside the thread: when it was received, answered and solved, and where it lives", async () => {
+	show(
+		ticket({
+			messages: [
+				message({ created_at: "2026-11-24T10:00:00.000Z", id: "m1" }),
+				message({
+					created_at: "2026-11-24T11:15:00.000Z",
+					from: "dembrane",
+					id: "m2",
+					mine: false,
+				}),
+			],
+		}),
+	);
+	const timeline = await screen.findByTestId("support-timeline");
+	const steps = within(timeline).getAllByRole("listitem");
 	expect(
-		await screen.findByText("Gemeente Testdorp (Testdorp) · From dembrane"),
+		steps.map((li) => [
+			li.children[1]?.textContent,
+			li.hasAttribute("data-done"),
+		]),
+	).toEqual([
+		["Received", true],
+		["First reply from us", true],
+		["Solved", false],
+	]);
+	expect(within(steps[2] as HTMLElement).getByText("Not yet")).toBeTruthy();
+	expect(screen.getByTestId("support-where").textContent).toBe(
+		"Testdorp › Gemeente Testdorp",
+	);
+	expect(
+		screen.getByRole("complementary", { name: "About this ticket" }),
 	).toBeTruthy();
+});
+
+it("our replies carry dembrane's mark", async () => {
+	show(
+		ticket({
+			messages: [message({ from: "dembrane", id: "m2", mine: false })],
+		}),
+	);
+	const [line] = await thread();
+	expect(within(line as HTMLElement).getByAltText("dembrane")).toBeTruthy();
 });
 
 it("clears a failed reply's notice once Mark as solved succeeds", async () => {

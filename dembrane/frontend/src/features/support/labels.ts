@@ -65,17 +65,15 @@ const ticketWorkspace = (t: CustomerTicket): string | null =>
 export const ticketPlace = (t: CustomerTicket): string | null =>
 	ticketWorkspace(t) ?? t.org?.name ?? null;
 
-const raisedBy = (ticket: CustomerTicket): string | null => {
+/** "Opened <date>", with who raised it when it was a teammate. */
+export const openedLabel = (ticket: CustomerTicket, date: string): string => {
 	const name = !ticket.mine && ticket.requester_name;
-	return name ? t`by ${name}` : null;
+	return name ? t`Opened ${date} by ${name}` : t`Opened ${date}`;
 };
 
-export const ticketFacts = (ticket: CustomerTicket): string[] =>
-	[
-		ticketWorkspace(ticket),
-		sourceLabel(ticket.source),
-		raisedBy(ticket),
-	].filter((x): x is string => !!x);
+/** Where a ticket lives as a path: organisation, then workspace. */
+export const placeTrail = (t: CustomerTicket): string[] =>
+	[t.org?.name, t.workspace?.name].filter((x): x is string => !!x);
 
 export const authorLabel = (m: CustomerMessage): string => {
 	if (m.mine) return t`You`;

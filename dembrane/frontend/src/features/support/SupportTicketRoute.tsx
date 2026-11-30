@@ -9,11 +9,10 @@ import {
 	Textarea,
 	Title,
 } from "@mantine/core";
-import { useDocumentTitle } from "@mantine/hooks";
-import { ArrowLeftIcon, CheckIcon, EyeIcon } from "@phosphor-icons/react";
+import { useDocumentTitle, useMediaQuery } from "@mantine/hooks";
+import { ArrowLeftIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useParams } from "react-router";
-import { useFormatDate } from "@/components/announcement/utils/dateUtils";
 import {
 	AddImagesButton,
 	ImageDraftList,
@@ -22,6 +21,7 @@ import {
 import { I18nLink } from "@/components/common/i18nLink";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { PageContainer } from "@/components/layout/PageContainer";
+import { useLanguage } from "@/hooks/useLanguage";
 import {
 	type CustomerTicket,
 	useMyTicket,
@@ -29,12 +29,23 @@ import {
 	useResolveTicket,
 } from "./api";
 import { GLIDE } from "./glide";
-import { authorLabel, ticketFacts, whoCanSee } from "./labels";
+import {
+	authorLabel,
+	openedLabel,
+	placeTrail,
+	ticketPlace,
+	whoCanSee,
+} from "./labels";
 import type { SupportState } from "./origin";
-import { MessageImages, StatusBadge } from "./parts";
+import {
+	MessageImages,
+	SpeakerAvatar,
+	StatusBadge,
+	useStampDate,
+} from "./parts";
 import classes from "./support.module.css";
 
-/** A ticket's own page: its title (which glides in from the list), then the conversation as a transcript. */
+/** A ticket's own page: its title (which glides in from the list), the thread, and what the ticket is beside it. */
 export const SupportTicketRoute = () => {
 	const { ticketId = "" } = useParams();
 	const { state } = useLocation();
@@ -46,7 +57,7 @@ export const SupportTicketRoute = () => {
 			: t`Support | dembrane`,
 	);
 	return (
-		<PageContainer width="md">
+		<PageContainer width="lg">
 			<section aria-label={t`Conversation`}>
 				<Anchor
 					component={I18nLink}
@@ -68,7 +79,7 @@ export const SupportTicketRoute = () => {
 				{ticket && (
 					<>
 						<Head ticket={ticket} />
-						<Transcript key={ticket.id} ticket={ticket} />
+						<Body ticket={ticket} />
 					</>
 				)}
 			</section>
@@ -77,7 +88,16 @@ export const SupportTicketRoute = () => {
 };
 
 function Head({ ticket }: { ticket: CustomerTicket }) {
-	const who = whoCanSee(ticket);
+	const { i18n } = useLanguage();
+	const opened = new Intl.DateTimeFormat(i18n.locale, {
+		day: "numeric",
+		month: "short",
+		...(new Date(ticket.created_at).getFullYear() !==
+			new Date().getFullYear() && { year: "numeric" }),
+	}).format(new Date(ticket.created_at));
+	const facts = [ticketPlace(ticket), openedLabel(ticket, opened)].filter(
+		Boolean,
+	);
 	return (
 		<header className={classes.head}>
 			<Title
@@ -92,38 +112,117 @@ function Head({ ticket }: { ticket: CustomerTicket }) {
 			</Title>
 			<Group gap="sm" wrap="wrap">
 				<StatusBadge ticket={ticket} />
-				<Text size="xs" c="dimmed">
-					{ticketFacts(ticket).join(" · ")}
+				<Text size="sm" c="dimmed" data-testid="support-facts">
+					{facts.join(" · ")}
 				</Text>
 			</Group>
-			{who && (
-				<Group gap={6} wrap="nowrap">
-					<EyeIcon
-						size={14}
-						color="var(--app-muted)"
-						style={{ flexShrink: 0 }}
-					/>
-					<Text size="xs" c="dimmed" data-testid="support-who-can-see">
-						{who}
-					</Text>
-				</Group>
-			)}
 		</header>
 	);
 }
 
-/** Who spoke in a narrow column, what they said as running text; replying writes the next line. */
+const fromUs = (ticket: CustomerTicket) =>
+	ticket.messages.filter((m) => m.from === "dembrane");
+
+/** The thread beside what the ticket is; on a phone the facts fold above it. */
+function Body({ ticket }: { ticket: CustomerTicket }) {
+	const phone = useMediaQuery("(max-width: 40em)");
+	const stamp = useStampDate();
+	const last = fromUs(ticket).at(-1);
+	const received = stamp(ticket.created_at);
+	return (
+		<>
+			{phone && (
+				<details className={classes.fold}>
+					<summary>
+						{last
+							? t`This ticket: received ${received}, last reply ${stamp(last.created_at)}`
+							: t`This ticket: received ${received}`}
+					</summary>
+					<Facts ticket={ticket} />
+				</details>
+			)}
+			<div className={classes.split}>
+				<div className={classes.threadCol}>
+					<Transcript key={ticket.id} ticket={ticket} />
+				</div>
+				{!phone && (
+					<aside aria-label={t`About this ticket`} className={classes.aside}>
+						<Facts ticket={ticket} />
+					</aside>
+				)}
+			</div>
+		</>
+	);
+}
+
+/** When it was received, answered and solved; where it lives; who can read it. */
+function Facts({ ticket }: { ticket: CustomerTicket }) {
+	const stamp = useStampDate();
+	const ours = fromUs(ticket);
+	const first = ours[0];
+	const last = ours.length > 1 ? ours.at(-1) : undefined;
+	const steps = [
+		{ at: ticket.created_at, label: t`Received` },
+		{ at: first?.created_at ?? null, label: t`First reply from us` },
+		...(last ? [{ at: last.created_at, label: t`Last reply from us` }] : []),
+		{ at: ticket.resolved_at, label: t`Solved` },
+	];
+	const place = placeTrail(ticket);
+	const who = whoCanSee(ticket);
+	return (
+		<>
+			<div className={classes.fact}>
+				<h2 className={classes.factHead}>
+					<Trans>This ticket</Trans>
+				</h2>
+				<ol className={classes.steps} data-testid="support-timeline">
+					{steps.map((s) => (
+						<li key={s.label} data-done={s.at ? true : undefined}>
+							<span className={classes.dot} aria-hidden="true" />
+							<span>{s.label}</span>
+							<span className={classes.stepWhen}>
+								{s.at ? stamp(s.at) : t`Not yet`}
+							</span>
+						</li>
+					))}
+				</ol>
+			</div>
+			{place.length > 0 && (
+				<div className={classes.fact}>
+					<h2 className={classes.factHead}>
+						<Trans>Where</Trans>
+					</h2>
+					<Text size="sm" data-testid="support-where">
+						{place.join(" › ")}
+					</Text>
+				</div>
+			)}
+			{who && (
+				<div className={classes.fact}>
+					<h2 className={classes.factHead}>
+						<Trans>Who can see it</Trans>
+					</h2>
+					<Text size="sm" data-testid="support-who-can-see">
+						{who}
+					</Text>
+				</div>
+			)}
+		</>
+	);
+}
+
+/** Each message under who wrote it, our replies under dembrane's mark; replying writes the next one. */
 function Transcript({ ticket }: { ticket: CustomerTicket }) {
 	const [reply, setReply] = useState("");
 	const images = useImageDrafts();
 	const send = useReplyTicket(ticket.id);
 	const resolve = useResolveTicket(ticket.id);
-	const formatDate = useFormatDate();
+	const stamp = useStampDate();
 	const resolved = ticket.status === "resolved";
 	const end = useRef<HTMLDivElement>(null);
 	const count = ticket.messages.length;
 	const seen = useRef(count);
-	// A new line (yours or ours) comes into view; opening the page starts at the title.
+	// A new message (yours or ours) comes into view; opening the page starts at the title.
 	useEffect(() => {
 		if (count > seen.current)
 			end.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -156,22 +255,18 @@ function Transcript({ ticket }: { ticket: CustomerTicket }) {
 						data-us={m.from === "dembrane" || undefined}
 						data-mine={m.mine || undefined}
 					>
+						<SpeakerAvatar message={m} />
 						<div className={classes.txWho}>
-							<Text
-								size="sm"
-								className={classes.txName}
-								data-testid="support-author"
-							>
+							<Text size="sm" data-testid="support-author">
 								{authorLabel(m)}
 							</Text>
 							<Text size="xs" c="dimmed">
-								{formatDate(m.created_at)}
+								{stamp(m.created_at)}
 							</Text>
 						</div>
 						<div className={classes.txText}>
 							<Text
 								style={{ whiteSpace: "pre-wrap" }}
-								lh={1.75}
 								data-testid="support-body"
 							>
 								{m.body}
@@ -182,46 +277,26 @@ function Transcript({ ticket }: { ticket: CustomerTicket }) {
 				))}
 			</ol>
 			{resolved && (
-				<div className={classes.txMark} data-testid="support-resolved-mark">
-					<CheckIcon size={12} />
-					<Trans>Resolved</Trans>
+				<div className={classes.activity} data-testid="support-resolved-mark">
+					<span className={classes.dot} aria-hidden="true" />
+					<span>
+						<Trans>Marked as solved</Trans>
+					</span>
+					{ticket.resolved_at && (
+						<span>
+							{" · "}
+							{stamp(ticket.resolved_at)}
+						</span>
+					)}
 				</div>
 			)}
-			<div className={classes.txReply} ref={end}>
-				<div className={classes.txWho}>
-					<Text size="sm">
-						<Trans>You</Trans>
-					</Text>
-				</div>
-				<div className={classes.txReplyBody}>
-					{resolved ? (
-						<Text size="xs" c="dimmed">
-							<Trans>This ticket is resolved. A reply opens it again.</Trans>
-						</Text>
-					) : (
-						ticket.mine && (
-							<Text size="xs" c="dimmed">
-								<Trans>Got your answer?</Trans>{" "}
-								<Button
-									variant="transparent"
-									size="compact-xs"
-									px={0}
-									fz="xs"
-									loading={resolve.isPending}
-									onClick={() => {
-										clearErrors();
-										resolve.mutate();
-									}}
-								>
-									<Trans>Mark as solved</Trans>
-								</Button>
-							</Text>
-						)
-					)}
+			<div className={classes.after}>
+				<div className={classes.replyCard} ref={end}>
 					<ImageDraftList drafts={images} />
 					<Textarea
 						aria-label={t`Reply`}
 						placeholder={t`Write a reply`}
+						variant="unstyled"
 						autosize
 						minRows={3}
 						maxRows={12}
@@ -231,9 +306,6 @@ function Transcript({ ticket }: { ticket: CustomerTicket }) {
 						onPaste={images.onPaste}
 					/>
 					<div className={classes.replyBar}>
-						<span className={classes.attach}>
-							<AddImagesButton drafts={images} variant="subtle" />
-						</span>
 						<Button
 							variant="filled"
 							disabled={!reply.trim()}
@@ -243,9 +315,36 @@ function Transcript({ ticket }: { ticket: CustomerTicket }) {
 						>
 							<Trans>Send</Trans>
 						</Button>
+						<span className={classes.attach}>
+							<AddImagesButton drafts={images} variant="subtle" />
+						</span>
 					</div>
 					<ErrorNotice error={send.error ?? resolve.error} />
 				</div>
+				{resolved ? (
+					<Text size="sm" c="dimmed" className={classes.solved}>
+						<Trans>This ticket is resolved. A reply opens it again.</Trans>
+					</Text>
+				) : (
+					ticket.mine && (
+						<div className={classes.solved}>
+							<Text size="sm" c="dimmed">
+								<Trans>Got your answer?</Trans>
+							</Text>
+							<Button
+								variant="default"
+								size="xs"
+								loading={resolve.isPending}
+								onClick={() => {
+									clearErrors();
+									resolve.mutate();
+								}}
+							>
+								<Trans>Mark as solved</Trans>
+							</Button>
+						</div>
+					)
+				)}
 			</div>
 		</>
 	);

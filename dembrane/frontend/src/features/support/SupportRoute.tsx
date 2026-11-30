@@ -12,11 +12,12 @@ import { AskBox } from "./AskBox";
 import { type CustomerTicket, useMyTickets } from "./api";
 import { NeedsReply } from "./NeedsReply";
 import type { Compose, SupportState } from "./origin";
-import { TicketRow } from "./parts";
+import { TicketColumns, TicketRow } from "./parts";
 import { SupportTicketRoute } from "./SupportTicketRoute";
 import classes from "./support.module.css";
 
-type Tab = "open" | "resolved" | "team";
+type Tab = "open" | "answered" | "resolved" | "team";
+// The tab a ticket is found on first; Answered is a part of Open.
 const tabOf = (x: CustomerTicket): Tab =>
 	!x.mine ? "team" : x.status === "resolved" ? "resolved" : "open";
 
@@ -104,10 +105,17 @@ export const SupportRoute = () => {
 			{open && <SupportTicketRoute />}
 			{/* Kept while a ticket is open, so a half-written ticket survives the visit. */}
 			<div hidden={open}>
-				<PageContainer width="md">
-					<Title order={3} className={classes.pageTitle}>
-						<Trans>Support</Trans>
-					</Title>
+				<PageContainer width="lg">
+					<header className={classes.pageHead}>
+						<Title order={3}>
+							<Trans>Support</Trans>
+						</Title>
+						<Text size="sm" c="dimmed">
+							<Trans>
+								Ask us anything. We answer here and email you when we do.
+							</Trans>
+						</Text>
+					</header>
 					<AskBox key={ask.key} draft={ask.draft} onSent={sent} />
 					{!open && (
 						<>
@@ -157,6 +165,7 @@ function Desk({
 		);
 	const by = (k: Tab) => tickets.filter((x) => tabOf(x) === k);
 	const lists = {
+		answered: by("open").filter((x) => x.status === "waiting_on_customer"),
 		open: by("open"),
 		resolved: by("resolved"),
 		team: by("team"),
@@ -168,6 +177,8 @@ function Desk({
 		<Trans>No tickets match your search.</Trans>
 	) : showing === "resolved" ? (
 		<Trans>No resolved tickets yet.</Trans>
+	) : showing === "answered" ? (
+		<Trans>Nothing waits on you.</Trans>
 	) : (
 		<Trans>No open tickets. Ask us anything, we answer here.</Trans>
 	);
@@ -183,6 +194,12 @@ function Desk({
 					<Tabs.List className={classes.tabs}>
 						<Tabs.Tab value="open" rightSection={count(lists.open.length)}>
 							<Trans>Open</Trans>
+						</Tabs.Tab>
+						<Tabs.Tab
+							value="answered"
+							rightSection={count(lists.answered.length)}
+						>
+							<Trans>Answered</Trans>
 						</Tabs.Tab>
 						<Tabs.Tab
 							value="resolved"
@@ -208,17 +225,20 @@ function Desk({
 				</div>
 				<Tabs.Panel value={showing}>
 					{rows.length ? (
-						<ul className={classes.list}>
-							{rows.map((ticket) => (
-								<li key={ticket.id}>
-									<TicketRow
-										ticket={ticket}
-										selected={ticket.id === selected}
-										fresh={ticket.id === fresh}
-									/>
-								</li>
-							))}
-						</ul>
+						<>
+							<TicketColumns />
+							<ul className={classes.list}>
+								{rows.map((ticket) => (
+									<li key={ticket.id}>
+										<TicketRow
+											ticket={ticket}
+											selected={ticket.id === selected}
+											fresh={ticket.id === fresh}
+										/>
+									</li>
+								))}
+							</ul>
+						</>
 					) : (
 						<Text size="sm" c="dimmed" py="md">
 							{empty}

@@ -13,7 +13,7 @@ import {
 	type CustomerTicket,
 } from "./api";
 import { GLIDE, useGliding } from "./glide";
-import { statusLabel, ticketPlace } from "./labels";
+import { authorLabel, statusLabel, ticketPlace } from "./labels";
 import type { SupportState } from "./origin";
 import classes from "./support.module.css";
 
@@ -116,7 +116,46 @@ export function useShortDate() {
 	};
 }
 
-/** One ticket: #number and subject, status, place and date; the whole row opens /support/<id>. */
+/** Day, month and time, with the year when it is not this one. */
+export function useStampDate() {
+	const { i18n } = useLanguage();
+	return (iso: string) => {
+		const d = new Date(iso);
+		const options: Intl.DateTimeFormatOptions = {
+			day: "numeric",
+			hour: "numeric",
+			minute: "2-digit",
+			month: "short",
+			...(d.getFullYear() !== new Date().getFullYear() && {
+				year: "numeric",
+			}),
+		};
+		return new Intl.DateTimeFormat(i18n.locale, options).format(d);
+	};
+}
+
+/** The list's column names, above the rows; a phone drops them. */
+export const TicketColumns = () => (
+	<div className={`${classes.row} ${classes.columns}`} aria-hidden="true">
+		<span className={classes.num}>
+			<Trans>No.</Trans>
+		</span>
+		<span className={classes.subject}>
+			<Trans>Ticket</Trans>
+		</span>
+		<span className={classes.place}>
+			<Trans>Workspace</Trans>
+		</span>
+		<span className={classes.status}>
+			<Trans>Status</Trans>
+		</span>
+		<span className={classes.date}>
+			<Trans>Updated</Trans>
+		</span>
+	</div>
+);
+
+/** One ticket in columns: number, subject over its last line, place, status, date; the row opens /support/<id>. */
 export function TicketRow({
 	ticket,
 	selected,
@@ -132,6 +171,7 @@ export function TicketRow({
 	const from = (state as SupportState)?.from;
 	const shortDate = useShortDate();
 	const place = ticketPlace(ticket);
+	const last = ticket.messages.at(-1);
 	// Only this row's subject carries the glide name, and only while its page opens or closes.
 	const gliding = useGliding(`/${language}/support/${ticket.id}`);
 	return (
@@ -144,20 +184,23 @@ export function TicketRow({
 			data-fresh={fresh || undefined}
 			data-testid="support-ticket-row"
 		>
-			<Text
-				size="sm"
-				truncate
-				className={classes.subject}
-				c={ticket.status === "resolved" ? "dimmed" : undefined}
-				style={{ viewTransitionName: gliding ? GLIDE : undefined }}
-			>
-				<Text span c="dimmed" inherit>
-					#{ticket.number}
-				</Text>{" "}
-				{ticket.subject}
+			<Text size="sm" c="dimmed" className={classes.num}>
+				#{ticket.number}
 			</Text>
-			<span className={classes.status}>
-				<StatusBadge ticket={ticket} />
+			<span className={classes.subject}>
+				<Text
+					size="sm"
+					truncate
+					c={ticket.status === "resolved" ? "dimmed" : undefined}
+					style={{ viewTransitionName: gliding ? GLIDE : undefined }}
+				>
+					{ticket.subject}
+				</Text>
+				{last && (
+					<Text size="xs" c="dimmed" truncate data-testid="support-snippet">
+						{authorLabel(last)}: {last.body}
+					</Text>
+				)}
 			</span>
 			<Text
 				size="xs"
@@ -168,6 +211,9 @@ export function TicketRow({
 			>
 				{place}
 			</Text>
+			<span className={classes.status}>
+				<StatusBadge ticket={ticket} />
+			</span>
 			<Text size="xs" c="dimmed" className={classes.date}>
 				<time dateTime={ticket.updated_at}>{shortDate(ticket.updated_at)}</time>
 			</Text>

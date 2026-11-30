@@ -1,6 +1,9 @@
 /* The list page: the ask box, what waits on you, then the tickets by tab. */
-.pageTitle {
-	margin-bottom: 16px;
+.pageHead {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin-bottom: 20px;
 }
 
 /* A new ticket, written in place: a card between two rules. */
@@ -130,21 +133,35 @@
 	min-width: 0;
 }
 
-/* #number and subject, status, place, date: one line at a desk. */
+/* Number, subject over its last line, place, status, date: columns at a desk. */
 .row {
 	align-items: center;
 	border-bottom: var(--app-stroke) solid var(--app-quiet);
 	color: inherit;
 	display: grid;
-	gap: 4px 12px;
-	grid-template-areas: "subject status place date";
-	grid-template-columns: minmax(0, 1fr) auto minmax(0, 160px) 64px;
+	gap: 4px 16px;
+	grid-template-areas: "num subject place status date";
+	grid-template-columns: 44px minmax(0, 1fr) minmax(0, 200px) 128px 72px;
 	padding: 12px 16px;
 	position: relative;
 	text-decoration: none;
 }
 
-.row:hover,
+/* The column names: muted, ruled in the text colour under them. */
+.columns {
+	border-bottom-color: var(--app-text);
+	color: var(--app-muted);
+	font-size: var(--app-font-size-xs);
+	padding-bottom: 6px;
+	padding-top: 8px;
+}
+
+.num {
+	font-variant-numeric: tabular-nums;
+	grid-area: num;
+}
+
+a.row:hover,
 .row[aria-current="true"] {
 	background: var(--app-surface);
 }
@@ -176,7 +193,11 @@
 }
 
 .row .subject {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
 	grid-area: subject;
+	min-width: 0;
 }
 
 .status {
@@ -251,7 +272,88 @@
 	color: var(--app-muted);
 }
 
-/* As dembrane reads every conversation: who spoke in a narrow column, what they said as running text. */
+/* The thread beside the facts; the facts drop below when narrow. */
+.split {
+	align-items: flex-start;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 32px;
+}
+
+.threadCol {
+	flex: 999 1 480px;
+	min-width: 0;
+}
+
+.aside {
+	flex: 1 1 280px;
+	max-width: 320px;
+}
+
+.fact {
+	border-top: var(--app-stroke) solid var(--app-quiet);
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 14px 0;
+}
+
+.factHead {
+	color: var(--app-muted);
+	font-size: var(--app-font-size-xs);
+	font-weight: inherit;
+	letter-spacing: 0.05em;
+	margin: 0;
+	text-transform: uppercase;
+}
+
+/* Received, first and last reply, solved: a filled dot once it happened. */
+.steps {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.steps li {
+	align-items: baseline;
+	color: var(--app-muted);
+	display: grid;
+	font-size: var(--mantine-font-size-sm);
+	gap: 10px;
+	grid-template-columns: 9px minmax(0, 1fr) auto;
+}
+
+.steps li[data-done] {
+	color: var(--app-text);
+}
+
+.dot {
+	border: var(--app-stroke) solid var(--app-control-rule);
+	box-sizing: border-box;
+	height: 9px;
+	width: 9px;
+}
+
+.steps li[data-done] .dot,
+.activity .dot {
+	background: var(--app-control-rule);
+	border-color: var(--app-control-rule);
+}
+
+.steps li[data-done] .dot {
+	background: var(--app-action);
+	border-color: var(--app-action);
+}
+
+.stepWhen {
+	color: var(--app-muted);
+	white-space: nowrap;
+}
+
+/* Each message: the speaker's picture, who and when, then the words between two rules. */
 .tx {
 	display: flex;
 	flex-direction: column;
@@ -260,79 +362,106 @@
 	padding: 0;
 }
 
-.txLine,
-.txReply {
+.txLine {
 	display: grid;
-	gap: 16px;
-	grid-template-columns: 112px minmax(0, 1fr);
-	padding: 10px 0;
+	gap: 4px 12px;
+	grid-template-columns: 28px minmax(0, 1fr);
+	padding: 12px 0;
+}
+
+.txLine > :first-child {
+	grid-row: span 2;
 }
 
 .txWho {
+	align-items: baseline;
 	display: flex;
-	flex-direction: column;
-	gap: 1px;
-	padding-top: 2px;
-}
-
-.txLine[data-us] .txName {
-	color: var(--app-action);
+	flex-wrap: wrap;
+	gap: 0 8px;
 }
 
 .txText {
-	max-width: 62ch;
-	min-width: 0;
-}
-
-/* Our answers carry a thin rule of the action tint. */
-.txLine[data-us] .txText {
-	border-left: 2px solid var(--app-action-tint);
-	margin-left: -16px;
-	padding-left: 14px;
-}
-
-.txMark {
-	align-items: center;
-	color: var(--app-success);
-	display: flex;
-	font-size: var(--app-font-size-xs);
-	gap: 8px;
-	letter-spacing: 0.05em;
-	padding: 8px 0;
-	text-transform: uppercase;
-}
-
-.txMark::after {
+	background: var(--app-surface);
+	border-bottom: var(--app-stroke) solid var(--app-quiet);
 	border-top: var(--app-stroke) solid var(--app-quiet);
-	content: "";
-	flex: 1;
+	grid-column: 2;
+	min-width: 0;
+	overflow-wrap: anywhere;
+	padding: 12px 16px;
 }
 
-/* Replying writes the transcript's next line. */
-.txReply {
-	padding-top: 14px;
+/* Something that happened, not said: one quiet line. */
+.activity {
+	align-items: center;
+	color: var(--app-muted);
+	display: flex;
+	font-size: var(--mantine-font-size-sm);
+	gap: 10px;
+	padding: 10px 0 10px 40px;
 }
 
-.txReplyBody {
+.activity .dot {
+	height: 6px;
+	width: 6px;
+}
+
+/* The reply card, then Mark as solved under it. */
+.after {
 	display: flex;
 	flex-direction: column;
-	gap: 8px;
-	min-width: 0;
+	gap: 14px;
+	margin: 18px 0 0 40px;
+}
+
+.replyCard {
+	background: var(--app-surface);
+	border-bottom: var(--app-stroke) solid var(--app-quiet);
+	border-top: var(--app-stroke) solid var(--app-quiet);
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 12px 16px;
 }
 
 .replyBar {
 	align-items: center;
 	display: flex;
-	gap: 8px;
-	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 8px 16px;
 }
 
-/* Add images and its limit stay together; on a phone the limit gives way to Send. */
+/* Add images and its limit stay together; on a phone the limit gives way. */
 .attach {
 	align-items: center;
 	display: flex;
 	gap: 4px;
 	min-width: 0;
+}
+
+.solved {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 12px;
+}
+
+/* A phone: the facts fold into one line above the thread. */
+.fold {
+	border-bottom: var(--app-stroke) solid var(--app-quiet);
+	font-size: var(--mantine-font-size-sm);
+	margin-bottom: 8px;
+}
+
+.fold summary {
+	color: var(--app-muted);
+	cursor: pointer;
+	min-height: 44px;
+	padding: 11px 0;
+}
+
+.fold .fact:first-child {
+	border-top: 0;
+	padding-top: 0;
 }
 
 ::view-transition-group(support-title) {
@@ -353,26 +482,44 @@
 }
 
 @media (max-width: 40em) {
-	.txLine,
-	.txReply {
-		gap: 2px;
-		grid-template-columns: minmax(0, 1fr);
-	}
-	.txWho {
-		align-items: baseline;
-		flex-direction: row;
-		gap: 8px;
-	}
-	.txLine[data-us] .txText {
+	.after {
 		margin-left: 0;
 	}
-	/* A row takes two lines: the subject, then status, place and date. */
+	/* Mark as solved stays in the page; the reply card rides the bottom edge. */
+	.solved {
+		order: -1;
+	}
+	.replyCard {
+		bottom: 0;
+		box-shadow: 0 -1px 0 var(--app-quiet);
+		margin-inline: -24px;
+		padding-inline: 24px;
+		position: sticky;
+		z-index: 1;
+	}
+	.replyBar :global(.mantine-Button-root) {
+		min-height: 44px;
+	}
+	.activity {
+		padding-left: 0;
+	}
+	/* The words take the full width under who and when. */
+	.txLine > :first-child {
+		grid-row: auto;
+	}
+	.txText {
+		grid-column: 1 / -1;
+	}
+	/* A row takes two lines: number and subject with the date, then status and place. */
 	.row {
 		grid-template-areas:
-			"subject subject subject"
-			"status place date";
-		grid-template-columns: auto minmax(0, 1fr) auto;
+			"num subject subject date"
+			". status place place";
+		grid-template-columns: auto auto minmax(0, 1fr) auto;
 		padding: 10px 12px;
+	}
+	.columns {
+		display: none;
 	}
 	.search {
 		flex: 1 1 100%;

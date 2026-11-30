@@ -1,11 +1,13 @@
-import { t } from "@lingui/core/macro";
+import { plural, t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import {
 	Badge,
 	Button,
+	Checkbox,
 	CloseButton,
 	Group,
 	Loader,
+	Menu,
 	Select,
 	Stack,
 	Text,
@@ -26,19 +28,22 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { useLocation, useParams, useSearchParams } from "react-router";
 import { I18nLink } from "@/components/common/i18nLink";
 import { StaffOnlyNotice } from "@/components/common/StaffOnlyNotice";
-import { PersonAvatar } from "@/components/common/UserAvatar";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useV2Me } from "@/hooks/useV2Me";
+import type { TicketCategory } from "../api";
 import { CATEGORY_ORDER, categoryLabel } from "../labels";
 import { IdeaBadge } from "../parts";
 import {
+	type BulkChange,
 	type CategoryFilter,
 	type InboxFilter,
 	type InboxListRow,
 	type Queue,
 	useInbox,
+	useStaffBulk,
+	useStaffList,
 	useStaffTicket,
 	useSupportMetrics,
 } from "./api";
@@ -50,13 +55,13 @@ import {
 	QUEUES,
 	requesterLabel,
 	shortWhen,
-	staffSourceLabel,
 	waitColor,
 } from "./labels";
 import { MetricsView } from "./MetricsView";
 import { AssigneeMark, StaffStatusBadge, useNow, WaitClock } from "./parts";
 import { StaffNewTicketModal } from "./StaffNewTicketModal";
 import { Conversation, TicketInfo, TicketState } from "./TicketPanes";
+import { useSavedViews, viewParams } from "./views";
 
 const asQueue = (v: string | null): Queue =>
 	QUEUES.find((q) => q.value === v)?.value ?? "unassigned";
@@ -162,9 +167,14 @@ function Inbox() {
 	const keep = new URLSearchParams(params);
 	keep.delete("metrics");
 	const closeTo = `/admin/support${keep.size ? `?${keep}` : ""}`;
+	const rows = listed?.tickets ?? [];
+	const at = rows.findIndex((r) => r.id === ticketId);
+	const near = (step: number) => {
+		const to = at < 0 ? undefined : rows[at + step];
+		return to ? ticketPath(to.id, params.toString()) : null;
+	};
 	// The one after it in the list as shown, else the one before; none left goes back to the list.
 	const openNext = (id: string) => {
-		const rows = listed?.tickets ?? [];
 		const i = rows.findIndex((r) => r.id === id);
 		const to = rows[i + 1] ?? rows[i - 1];
 		navigate(to ? ticketPath(to.id, params.toString()) : closeTo);
@@ -174,12 +184,15 @@ function Inbox() {
 			<HealthStrip metrics={metrics} onMetrics={toggleMetrics} />
 			<div className={classes.panels} data-layout={layout}>
 				<section className={classes.panel} aria-label={t`Tickets`}>
-					<Queues
-						key={params.get("org") ?? ""}
-						write={write}
-						params={params}
-						wide={layout === "list"}
-					/>
+					{layout === "list" ? (
+						<ListView
+							key={params.get("org") ?? ""}
+							write={write}
+							params={params}
+						/>
+					) : (
+						<QueueColumn params={params} closeTo={closeTo} />
+					)}
 				</section>
 				{metrics ? (
 					<section className={`${classes.panel} ${classes.scroll}`}>
@@ -196,6 +209,8 @@ function Inbox() {
 										key={ticket.id}
 										ticket={ticket}
 										closeTo={closeTo}
+										prevTo={near(-1)}
+										nextTo={near(1)}
 										onNext={() => openNext(ticket.id)}
 									/>
 								) : (
@@ -304,21 +319,19 @@ function Stat({
 				{label}
 			</Text>
 			<Text size="md" c={color} style={{ fontVariantNumeric: "tabular-nums" }}>
-				{value ?? "\u00a0"}
+				{value ?? " "}
 			</Text>
 		</Stack>
 	);
 }
 
-function Queues({
+/** No ticket open: the views on the left, the filters and the table beside them. */
+function ListView({
 	params,
 	write,
-	wide,
 }: {
 	params: URLSearchParams;
 	write: Write;
-	/** The queue is the whole page: rows spread into columns. */
-	wide: boolean;
 }) {
 	const filter = filterOf(params);
 	// The account card's link: one organisation's tickets, open and resolved.
@@ -343,109 +356,105 @@ function Queues({
 			p.delete("org");
 		});
 	};
+	// A saved view replaces every filter with its own.
+	const pickSaved = (saved: string) => {
+		const next = new URLSearchParams(saved);
+		const nextQ = next.get("q") ?? "";
+		setSearch(nextQ);
+		writeSearch(nextQ);
+		write((p) => {
+			for (const k of [...p.keys()]) p.delete(k);
+			for (const [k, v] of next) p.set(k, v);
+		});
+	};
 	const { data, isLoading, error, refetch } = useInbox(filter);
-	const { data: counts } = useSupportMetrics();
 	const tickets = data?.tickets;
 	const orgName = data?.org?.name;
-	const now = useNow();
 	return (
-		<>
-			<Stack gap="sm" className={classes.head}>
-				<Group gap={6}>
-					{QUEUES.map((x) => {
-						const n =
-							x.value === "resolved" ? undefined : counts?.open[x.value];
-						return (
-							<button
-								key={x.value}
-								type="button"
-								className={classes.chip}
-								aria-pressed={!everywhere && queue === x.value}
-								onClick={() => pickQueue(x.value)}
-								data-testid="support-queue"
-							>
-								{x.label()}
-								{n !== undefined && <span className={classes.count}>{n}</span>}
-							</button>
-						);
-					})}
-				</Group>
-				<Group gap={6} wrap="nowrap" maw={wide ? 600 : undefined}>
-					<TextInput
-						style={{ flex: 1, minWidth: 0 }}
-						aria-label={t`Search`}
-						placeholder={t`Number, subject, organisation or email`}
-						leftSection={<MagnifyingGlassIcon size={16} />}
-						size="xs"
-						value={search}
-						onChange={(e) => {
-							setSearch(e.currentTarget.value);
-							writeSearch(e.currentTarget.value);
-						}}
-						maxLength={255}
-					/>
-					<Select
-						w={wide ? 180 : 140}
-						size="xs"
-						aria-label={t`Filter by category`}
-						data={[
-							{ label: t`Any category`, value: ANY },
-							...CATEGORY_ORDER.map((c) => ({
-								label: categoryLabel(c),
-								value: c,
-							})),
-							{ label: t`Not set`, value: "none" },
-						]}
-						value={category || ANY}
-						onChange={(v) =>
-							write((p) => {
-								const c = asCategory(v);
-								if (c) p.set("category", c);
-								else p.delete("category");
-							})
-						}
-						allowDeselect={false}
-						comboboxProps={{ position: "bottom-end", width: 200 }}
-						data-testid="support-category-filter"
-					/>
-				</Group>
-				{org && (
-					<Group gap="xs">
-						<Badge
-							size="lg"
-							color="blue"
-							rightSection={
-								<CloseButton
-									size="xs"
-									onClick={() => write((p) => p.delete("org"))}
-									aria-label={t`Clear organisation`}
-								/>
+		<div className={classes.listLayout}>
+			<Views
+				params={params}
+				queue={everywhere ? null : queue}
+				onQueue={pickQueue}
+				onSaved={pickSaved}
+			/>
+			<div className={classes.listMain}>
+				<Stack gap="sm" className={classes.head}>
+					<Group gap={6} wrap="nowrap" maw={640}>
+						<TextInput
+							style={{ flex: 1, minWidth: 0 }}
+							aria-label={t`Search`}
+							placeholder={t`Number, subject, organisation or email`}
+							leftSection={<MagnifyingGlassIcon size={16} />}
+							size="xs"
+							value={search}
+							onChange={(e) => {
+								setSearch(e.currentTarget.value);
+								writeSearch(e.currentTarget.value);
+							}}
+							maxLength={255}
+						/>
+						<Select
+							w={180}
+							size="xs"
+							aria-label={t`Filter by category`}
+							data={[
+								{ label: t`Any category`, value: ANY },
+								...CATEGORY_ORDER.map((c) => ({
+									label: categoryLabel(c),
+									value: c,
+								})),
+								{ label: t`Not set`, value: "none" },
+							]}
+							value={category || ANY}
+							onChange={(v) =>
+								write((p) => {
+									const c = asCategory(v);
+									if (c) p.set("category", c);
+									else p.delete("category");
+								})
 							}
-							data-testid="support-inbox-org"
-						>
-							{orgName ? (
-								<Trans>Organisation: {orgName}</Trans>
-							) : (
-								<Trans>Organisation</Trans>
-							)}
-						</Badge>
+							allowDeselect={false}
+							comboboxProps={{ position: "bottom-end", width: 200 }}
+							data-testid="support-category-filter"
+						/>
 					</Group>
-				)}
-				{q ? (
-					<Text size="xs" c="dimmed">
-						<Trans>Results in all tickets, open and resolved.</Trans>
-					</Text>
-				) : (
-					org && (
+					{org && (
+						<Group gap="xs">
+							<Badge
+								size="lg"
+								color="blue"
+								rightSection={
+									<CloseButton
+										size="xs"
+										onClick={() => write((p) => p.delete("org"))}
+										aria-label={t`Clear organisation`}
+									/>
+								}
+								data-testid="support-inbox-org"
+							>
+								{orgName ? (
+									<Trans>Organisation: {orgName}</Trans>
+								) : (
+									<Trans>Organisation</Trans>
+								)}
+							</Badge>
+						</Group>
+					)}
+					{q ? (
 						<Text size="xs" c="dimmed">
-							<Trans>
-								All tickets of this organisation, open and resolved.
-							</Trans>
+							<Trans>Results in all tickets, open and resolved.</Trans>
 						</Text>
-					)
-				)}
-			</Stack>
-			<div className={classes.scroll}>
+					) : (
+						org && (
+							<Text size="xs" c="dimmed">
+								<Trans>
+									All tickets of this organisation, open and resolved.
+								</Trans>
+							</Text>
+						)
+					)}
+				</Stack>
 				{isLoading && <Loader size="sm" m="md" />}
 				{error && (
 					<Stack p="md">
@@ -458,169 +467,471 @@ function Queues({
 					</Text>
 				)}
 				{tickets && tickets.length > 0 && (
-					<>
-						{wide && (
-							<div className={classes.columns} aria-hidden="true">
-								<span />
-								<span>
-									<Trans>Ticket</Trans>
-								</span>
-								<span>
-									<Trans>Requester</Trans>
-								</span>
-								<span>
-									<Trans>Status</Trans>
-								</span>
-								<span>
-									<Trans>Source</Trans>
-								</span>
-								<span>
-									<Trans>Assignee</Trans>
-								</span>
-								<span>
-									<Trans>Waiting or updated</Trans>
-								</span>
-							</div>
-						)}
-						<ul className={classes.rows}>
-							{tickets.map((row) => (
-								<Row key={row.id} row={row} wide={wide} now={now} />
-							))}
-						</ul>
-					</>
+					<Table key={viewParams(params)} tickets={tickets} />
 				)}
+			</div>
+		</div>
+	);
+}
+
+/** The queues with their counts, then the views saved in this browser. */
+function Views({
+	params,
+	queue,
+	onQueue,
+	onSaved,
+}: {
+	params: URLSearchParams;
+	/** Null while a search or an organisation spans every queue. */
+	queue: Queue | null;
+	onQueue: (q: Queue) => void;
+	onSaved: (params: string) => void;
+}) {
+	const { data: counts } = useSupportMetrics();
+	const saved = useSavedViews();
+	const [naming, setNaming] = useState<string | null>(null);
+	const here = viewParams(params);
+	const save = () => {
+		const name = naming?.trim();
+		if (!name) return;
+		saved.save(name, here);
+		setNaming(null);
+	};
+	return (
+		<nav className={classes.views} aria-label={t`Views`}>
+			<div className={classes.viewsHeading}>
+				<Trans>Views</Trans>
+			</div>
+			{QUEUES.map((x) => {
+				const n = x.value === "resolved" ? undefined : counts?.open[x.value];
+				return (
+					<button
+						key={x.value}
+						type="button"
+						className={classes.view}
+						aria-pressed={queue === x.value}
+						onClick={() => onQueue(x.value)}
+						data-testid="support-queue"
+					>
+						{x.label()}
+						{n !== undefined && <span className={classes.count}>{n}</span>}
+					</button>
+				);
+			})}
+			<div className={classes.viewsHeading}>
+				<Trans>Saved by you</Trans>
+			</div>
+			{saved.views.map((v) => (
+				<div key={v.name} className={classes.savedRow}>
+					<button
+						type="button"
+						className={classes.view}
+						aria-pressed={v.params === here}
+						onClick={() => onSaved(v.params)}
+						data-testid="support-saved-view"
+					>
+						{v.name}
+					</button>
+					<CloseButton
+						size="sm"
+						aria-label={t`Remove ${v.name}`}
+						onClick={() => saved.remove(v.name)}
+					/>
+				</div>
+			))}
+			{naming === null ? (
+				<button
+					type="button"
+					className={classes.saveView}
+					onClick={() => setNaming("")}
+				>
+					<Trans>Save current filters</Trans>
+				</button>
+			) : (
+				<form
+					className={classes.nameView}
+					onSubmit={(e) => {
+						e.preventDefault();
+						save();
+					}}
+				>
+					<TextInput
+						size="xs"
+						aria-label={t`View name`}
+						placeholder={t`Name this view`}
+						value={naming}
+						onChange={(e) => setNaming(e.currentTarget.value)}
+						maxLength={60}
+						data-autofocus
+						autoFocus
+					/>
+					<Group gap={6}>
+						<Button size="xs" type="submit" disabled={!naming.trim()}>
+							<Trans>Save</Trans>
+						</Button>
+						<Button size="xs" variant="subtle" onClick={() => setNaming(null)}>
+							<Trans>Cancel</Trans>
+						</Button>
+					</Group>
+				</form>
+			)}
+		</nav>
+	);
+}
+
+/** The rows with a box each; picking any shows what can be done to all of them at once. */
+function Table({ tickets }: { tickets: InboxListRow[] }) {
+	const now = useNow();
+	const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
+	// Only rows still listed count as picked.
+	const ids = tickets.filter((r) => picked.has(r.id)).map((r) => r.id);
+	const all = ids.length === tickets.length;
+	const toggle = (id: string, on: boolean) =>
+		setPicked((s) => {
+			const next = new Set(s);
+			if (on) next.add(id);
+			else next.delete(id);
+			return next;
+		});
+	return (
+		<>
+			{ids.length > 0 && (
+				<BulkBar ids={ids} onDone={() => setPicked(new Set())} />
+			)}
+			<div className={classes.scroll}>
+				<div className={classes.tableRow} data-head>
+					<Checkbox
+						size="xs"
+						aria-label={t`Select all`}
+						checked={all}
+						indeterminate={ids.length > 0 && !all}
+						onChange={() =>
+							setPicked(new Set(all ? [] : tickets.map((r) => r.id)))
+						}
+					/>
+					<div className={classes.columns} aria-hidden="true">
+						<span>
+							<Trans>Ticket</Trans>
+						</span>
+						<span>
+							<Trans>Requester</Trans>
+						</span>
+						<span>
+							<Trans>Status</Trans>
+						</span>
+						<span>
+							<Trans>Category</Trans>
+						</span>
+						<span>
+							<Trans>Waiting or updated</Trans>
+						</span>
+						<span>
+							<Trans>Assignee</Trans>
+						</span>
+					</div>
+				</div>
+				<ul className={classes.rows}>
+					{tickets.map((row) => (
+						<TableRow
+							key={row.id}
+							row={row}
+							now={now}
+							picked={picked.has(row.id)}
+							onPick={(on) => toggle(row.id, on)}
+						/>
+					))}
+				</ul>
+			</div>
+			<div className={classes.footer}>
+				{plural(tickets.length, { one: "# ticket", other: "# tickets" })}
 			</div>
 		</>
 	);
 }
 
-function Row({
+const NOT_SET = "none";
+
+function BulkBar({ ids, onDone }: { ids: string[]; onDone: () => void }) {
+	const bulk = useStaffBulk();
+	const { data: me } = useV2Me();
+	const { data: staff } = useStaffList();
+	const run = (change: BulkChange) =>
+		bulk.mutate({ change, ids }, { onSuccess: onDone });
+	const others = (staff ?? []).filter((s) => s.id !== me?.directus_user_id);
+	const count = ids.length;
+	const categories: (TicketCategory | typeof NOT_SET)[] = [
+		...CATEGORY_ORDER,
+		NOT_SET,
+	];
+	return (
+		<div>
+			<div
+				className={classes.bulk}
+				role="toolbar"
+				aria-label={t`Selected tickets`}
+				data-testid="support-bulk"
+			>
+				<span>{t`${count} selected`}</span>
+				<Menu position="bottom-start">
+					<Menu.Target>
+						<button
+							type="button"
+							className={classes.bulkButton}
+							disabled={bulk.isPending}
+						>
+							<Trans>Assign to</Trans>
+						</button>
+					</Menu.Target>
+					<Menu.Dropdown>
+						<Menu.Item onClick={() => run({ assignee: "me" })}>
+							<Trans>You</Trans>
+						</Menu.Item>
+						{others.map((s) => (
+							<Menu.Item key={s.id} onClick={() => run({ assignee: s.id })}>
+								{s.name}
+							</Menu.Item>
+						))}
+						<Menu.Item onClick={() => run({ assignee: null })}>
+							<Trans>Unassigned</Trans>
+						</Menu.Item>
+					</Menu.Dropdown>
+				</Menu>
+				<Menu position="bottom-start">
+					<Menu.Target>
+						<button
+							type="button"
+							className={classes.bulkButton}
+							disabled={bulk.isPending}
+						>
+							<Trans>Set category</Trans>
+						</button>
+					</Menu.Target>
+					<Menu.Dropdown>
+						{categories.map((c) => (
+							<Menu.Item
+								key={c}
+								onClick={() => run({ category: c === NOT_SET ? null : c })}
+							>
+								{c === NOT_SET ? t`Not set` : categoryLabel(c)}
+							</Menu.Item>
+						))}
+					</Menu.Dropdown>
+				</Menu>
+				<button
+					type="button"
+					className={classes.bulkButton}
+					disabled={bulk.isPending}
+					onClick={() => run("resolve")}
+				>
+					<Trans>Resolve</Trans>
+				</button>
+				{bulk.isPending && <Loader size="xs" color="var(--app-on-fill)" />}
+				<button
+					type="button"
+					className={classes.bulkClear}
+					onClick={() => {
+						bulk.reset();
+						onDone();
+					}}
+				>
+					<Trans>Clear</Trans>
+				</button>
+			</div>
+			<ErrorNotice error={bulk.error} />
+		</div>
+	);
+}
+
+function TableRow({
 	row,
-	wide,
 	now,
+	picked,
+	onPick,
 }: {
 	row: InboxListRow;
-	wide: boolean;
 	now: number;
+	picked: boolean;
+	onPick: (on: boolean) => void;
 }) {
-	const { ticketId } = useParams();
 	const { search } = useLocation();
 	const { language } = useLanguage();
 	const resolved = row.status === "resolved";
-	const who = requesterLabel(row);
 	const place = row.scope === "internal" ? "" : placeLabel(row);
 	const last = row.last_message;
-	// Picking a ticket leaves metrics; the queue, search and org stay.
-	const to = ticketPath(row.id, search);
-	const whoLine = (
-		<Text
-			size="sm"
-			className={classes.truncate}
-			data-testid="support-inbox-who"
-		>
-			{who}
-			{place && (
-				<Text span c="dimmed" inherit>
-					{` · ${place}`}
+	const number = row.number;
+	return (
+		<li className={classes.tableRow} data-picked={picked || undefined}>
+			<Checkbox
+				size="xs"
+				aria-label={t`Select #${number}`}
+				checked={picked}
+				onChange={(e) => onPick(e.currentTarget.checked)}
+			/>
+			<I18nLink
+				to={ticketPath(row.id, search)}
+				className={classes.rowLink}
+				data-testid="support-inbox-row"
+			>
+				<div className={classes.stack}>
+					<Text
+						size="sm"
+						className={classes.truncate}
+						c={resolved ? "dimmed" : undefined}
+						data-testid="support-inbox-subject"
+					>
+						<Text span c="dimmed" inherit>
+							#{row.number}
+						</Text>{" "}
+						{row.subject}
+					</Text>
+					{last && (
+						<Text
+							size="xs"
+							c="dimmed"
+							className={classes.truncate}
+							data-testid="support-inbox-preview"
+						>
+							{last.visibility === "internal_note"
+								? t`Note: ${last.body}`
+								: last.body}
+						</Text>
+					)}
+				</div>
+				<div className={classes.stack} data-testid="support-inbox-who">
+					<Text size="sm" className={classes.truncate}>
+						{requesterLabel(row)}
+					</Text>
+					{place && (
+						<Text size="xs" c="dimmed" className={classes.truncate}>
+							{place}
+						</Text>
+					)}
+				</div>
+				<Group gap={6} wrap="nowrap" miw={0}>
+					<StaffStatusBadge row={row} />
+					<IdeaBadge kind={row.kind} />
+				</Group>
+				<Text
+					size="sm"
+					c={row.category ? undefined : "dimmed"}
+					className={classes.truncate}
+					data-testid="support-inbox-category"
+				>
+					{row.category ? categoryLabel(row.category) : t`Not set`}
 				</Text>
-			)}
-		</Text>
+				<When row={row} now={now} language={language} />
+				<div className={classes.cell}>
+					<AssigneeMark row={row} />
+				</div>
+			</I18nLink>
+		</li>
 	);
-	const subject = (
-		<Text
-			size="sm"
-			className={classes.truncate}
-			c={resolved ? "dimmed" : undefined}
-			data-testid="support-inbox-subject"
-		>
-			<Text span c="dimmed" inherit>
-				#{row.number}
-			</Text>{" "}
-			{row.subject}
-		</Text>
-	);
-	const preview = last && (
-		<Text
-			size="xs"
-			c="dimmed"
-			className={classes.truncate}
-			data-testid="support-inbox-preview"
-		>
-			{last.visibility === "internal_note" ? t`Note: ${last.body}` : last.body}
-		</Text>
-	);
-	// A waiting ticket shows how long it has waited; any other when it last moved.
-	const when = row.waiting_since ? (
+}
+
+// A waiting ticket shows how long it has waited; any other when it last moved.
+function When({
+	row,
+	now,
+	language,
+}: {
+	row: InboxListRow;
+	now: number;
+	language: string;
+}) {
+	return row.waiting_since ? (
 		<WaitClock since={row.waiting_since} now={now} />
 	) : (
 		<Text size="xs" c="dimmed" style={{ whiteSpace: "nowrap" }}>
 			{shortWhen(row.updated_at, language)}
 		</Text>
 	);
-	if (wide)
-		return (
-			<li>
-				<I18nLink
-					to={to}
-					className={`${classes.row} ${classes.wide}`}
-					data-testid="support-inbox-row"
-				>
-					<PersonAvatar
-						person={{ email: row.requester_email, name: who }}
-						size={28}
-					/>
-					<Stack gap={2} miw={0}>
-						{subject}
-						{preview}
-					</Stack>
-					<div className={classes.cell}>{whoLine}</div>
-					<Group gap={6} wrap="nowrap" miw={0}>
-						<StaffStatusBadge row={row} />
-						<IdeaBadge kind={row.kind} />
-					</Group>
-					<Text
-						size="xs"
-						c="dimmed"
-						className={classes.truncate}
-						data-testid="support-inbox-source"
-					>
-						{staffSourceLabel(row.source)}
-					</Text>
-					<div className={classes.cell}>
-						<AssigneeMark row={row} />
-					</div>
-					{when}
-				</I18nLink>
-			</li>
-		);
+}
+
+/** Beside an open ticket or metrics: the list as compact rows under its view's name. */
+function QueueColumn({
+	params,
+	closeTo,
+}: {
+	params: URLSearchParams;
+	closeTo: string;
+}) {
+	const filter = filterOf(params);
+	const { data, isLoading, error, refetch } = useInbox(filter);
+	const { ticketId } = useParams();
+	const { search } = useLocation();
+	const { language } = useLanguage();
+	const now = useNow();
+	const tickets = data?.tickets;
+	const name = filter.q
+		? t`Search results`
+		: filter.org
+			? data?.org
+				? t`Organisation: ${data.org.name}`
+				: t`Organisation`
+			: (QUEUES.find((x) => x.value === filter.queue)?.label() ?? "");
 	return (
-		<li>
-			<I18nLink
-				to={to}
-				className={classes.row}
-				aria-current={row.id === ticketId ? "page" : undefined}
-				data-testid="support-inbox-row"
-			>
-				<PersonAvatar
-					person={{ email: row.requester_email, name: who }}
-					size={28}
-				/>
-				<Stack gap={2} miw={0} style={{ flex: 1 }}>
-					<div className={classes.line}>
-						{whoLine}
-						{when}
-					</div>
-					{subject}
-					{preview}
-					<div className={classes.tags}>
-						<StaffStatusBadge row={row} />
-						<IdeaBadge kind={row.kind} />
-						<div className={classes.holder}>
-							<AssigneeMark row={row} />
-						</div>
-					</div>
-				</Stack>
-			</I18nLink>
-		</li>
+		<>
+			<div className={classes.queueHead}>
+				<Text size="sm" className={classes.truncate}>
+					<span data-testid="support-queue-name">{name}</span>
+					{tickets && <span className={classes.count}>{tickets.length}</span>}
+				</Text>
+				<I18nLink
+					to={closeTo}
+					className={classes.backLink}
+					data-testid="support-back-to-list"
+				>
+					<Trans>Back to list</Trans>
+				</I18nLink>
+			</div>
+			<div className={classes.scroll}>
+				{isLoading && <Loader size="sm" m="md" />}
+				{error && (
+					<Stack p="md">
+						<ErrorNotice error={error} onRetry={() => refetch()} />
+					</Stack>
+				)}
+				{tickets?.length === 0 && (
+					<Text size="sm" c="dimmed" p="md">
+						<Trans>No tickets here.</Trans>
+					</Text>
+				)}
+				<ul className={classes.rows}>
+					{tickets?.map((row) => (
+						<li key={row.id}>
+							<I18nLink
+								to={ticketPath(row.id, search)}
+								className={classes.row}
+								aria-current={row.id === ticketId ? "page" : undefined}
+								data-testid="support-inbox-row"
+							>
+								<div className={classes.line}>
+									<Text
+										size="xs"
+										c="dimmed"
+										className={classes.truncate}
+										data-testid="support-inbox-who"
+									>
+										{requesterLabel(row)}
+									</Text>
+									<When row={row} now={now} language={language} />
+								</div>
+								<Text
+									size="sm"
+									className={classes.truncate}
+									c={row.status === "resolved" ? "dimmed" : undefined}
+									data-testid="support-inbox-subject"
+								>
+									<Text span c="dimmed" inherit>
+										#{row.number}
+									</Text>{" "}
+									{row.subject}
+								</Text>
+							</I18nLink>
+						</li>
+					))}
+				</ul>
+			</div>
+		</>
 	);
 }

@@ -16,7 +16,13 @@ import {
 	Title,
 	UnstyledButton,
 } from "@mantine/core";
-import { ArrowSquareOutIcon, CheckIcon, XIcon } from "@phosphor-icons/react";
+import {
+	ArrowSquareOutIcon,
+	CaretLeftIcon,
+	CaretRightIcon,
+	CheckIcon,
+	XIcon,
+} from "@phosphor-icons/react";
 import { Fragment, type ReactNode, useEffect, useRef, useState } from "react";
 import { useFormatDate } from "@/components/announcement/utils/dateUtils";
 import {
@@ -30,9 +36,15 @@ import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useV2Me } from "@/hooks/useV2Me";
 import { CATEGORY_ORDER, categoryLabel, workspaceOption } from "../labels";
-import { IdeaBadge, MessageImages, ResolvedCheck } from "../parts";
+import {
+	IdeaBadge,
+	MessageImages,
+	ResolvedCheck,
+	SpeakerAvatar,
+} from "../parts";
 import {
 	type Crumb,
+	type StaffMessage,
 	type StaffTicket,
 	useInbox,
 	usePersonWorkspaces,
@@ -79,33 +91,56 @@ function useOpenNext(): [boolean, (on: boolean) => void] {
 export function Conversation({
 	ticket,
 	closeTo,
+	prevTo,
+	nextTo,
 	onNext,
 }: {
 	ticket: StaffTicket;
 	/** Back to the queue alone. */
 	closeTo: string;
+	/** The tickets around this one in the list as shown; null at either end. */
+	prevTo: string | null;
+	nextTo: string | null;
 	/** Opens the next ticket in the list, or the list when none is left. */
 	onNext: () => void;
 }) {
 	const formatDate = useFormatDate();
+	const now = useNow();
 	const [openNext, setOpenNext] = useOpenNext();
 	const resolve = useStaffResolve(ticket.id);
 	const done = () => {
 		if (openNext) onNext();
 	};
+	const step = (to: string | null, label: string, icon: ReactNode) =>
+		to ? (
+			<ActionIcon
+				component={I18nLink}
+				to={to}
+				variant="subtle"
+				color="gray"
+				aria-label={label}
+			>
+				{icon}
+			</ActionIcon>
+		) : (
+			<ActionIcon variant="subtle" color="gray" aria-label={label} disabled>
+				{icon}
+			</ActionIcon>
+		);
 	return (
 		<>
 			<Box className={classes.conversationHead}>
-				{/* The subject beside Resolve and Close; under it, where it is from and its status. */}
-				<Group justify="space-between" align="flex-start" wrap="nowrap">
-					<Title order={3} fw={300} fz="var(--app-font-size-md)" miw={0}>
+				{/* The subject beside Resolve, previous, next and Close; under it, its status and where it is from. */}
+				<div className={classes.conversationTitle}>
+					<Title order={3} fw={300} fz="var(--app-font-size-lg)" miw={0}>
 						{ticket.subject}
 					</Title>
-					<Group gap={6} wrap="nowrap" style={{ flexShrink: 0 }}>
+					<Group gap={4} wrap="nowrap" style={{ flexShrink: 0 }}>
 						{ticket.status !== "resolved" && (
 							<Button
 								variant="default"
 								size="xs"
+								mr={6}
 								leftSection={<CheckIcon size={14} />}
 								loading={resolve.isPending}
 								onClick={() => resolve.mutate(undefined, { onSuccess: done })}
@@ -113,6 +148,8 @@ export function Conversation({
 								<Trans>Resolve</Trans>
 							</Button>
 						)}
+						{step(prevTo, t`Previous ticket`, <CaretLeftIcon size={18} />)}
+						{step(nextTo, t`Next ticket`, <CaretRightIcon size={18} />)}
 						<ActionIcon
 							component={I18nLink}
 							to={closeTo}
@@ -124,25 +161,20 @@ export function Conversation({
 							<XIcon size={18} />
 						</ActionIcon>
 					</Group>
-				</Group>
-				<Group
-					justify="space-between"
-					align="center"
-					gap="xs"
-					wrap="nowrap"
-					mt={4}
-				>
+				</div>
+				<div className={classes.meta}>
+					<StaffStatusBadge row={ticket} />
+					<IdeaBadge kind={ticket.kind} />
+					{ticket.waiting_since && (
+						<WaitClock since={ticket.waiting_since} now={now} />
+					)}
 					<Text size="xs" c="dimmed" miw={0}>
 						#{ticket.number} · {placeLabel(ticket)}
 						{ticket.workspace_name && ` · ${ticket.workspace_name}`}
 						{` · ${staffSourceLabel(ticket.source)}`}
 						{` · ${t`Opened ${formatDate(ticket.created_at)}`}`}
 					</Text>
-					<Group gap={6} wrap="nowrap" style={{ flexShrink: 0 }}>
-						<StaffStatusBadge row={ticket} />
-						<IdeaBadge kind={ticket.kind} />
-					</Group>
-				</Group>
+				</div>
 				<ErrorNotice error={resolve.error} />
 			</Box>
 			<Thread ticket={ticket} />
@@ -155,6 +187,13 @@ export function Conversation({
 			/>
 		</>
 	);
+}
+
+/** Who wrote it: dembrane's mark on a reply, a person's initials on a note or a customer message. */
+function Author({ message, name }: { message: StaffMessage; name: string }) {
+	if (message.from === "dembrane" && message.visibility === "public")
+		return <SpeakerAvatar message={message} size={28} />;
+	return <PersonAvatar person={{ name }} size={28} />;
 }
 
 function Thread({ ticket }: { ticket: StaffTicket }) {
@@ -175,54 +214,80 @@ function Thread({ ticket }: { ticket: StaffTicket }) {
 					const note = m.visibility === "internal_note";
 					const author = staffAuthorLabel(m);
 					return (
-						<li
-							key={m.id}
-							className={classes.message}
-							data-ours={ours || undefined}
-						>
-							<Group gap={6} mb={3} wrap="nowrap">
-								{note && (
-									<Text
-										span
-										size="xs"
-										px={6}
-										bg="var(--app-warning-tint)"
-										c="var(--app-warning)"
-									>
+						<li key={m.id} className={classes.message}>
+							<Author message={m} name={author} />
+							<div className={classes.messageHead}>
+								<Text size="sm" span data-testid="support-author">
+									{author}
+								</Text>
+								{note ? (
+									<span className={classes.noteTag}>
 										<Trans>Internal note</Trans>
-									</Text>
+									</span>
+								) : (
+									ours && (
+										<Text size="xs" c="dimmed" span>
+											<Trans>Reply</Trans>
+										</Text>
+									)
 								)}
-								<Text size="xs" c="dimmed">
-									<span data-testid="support-author">{author}</span>
-									{" · "}
+								<Text size="xs" c="dimmed" span>
 									{formatDate(m.created_at)}
 								</Text>
-							</Group>
-							<div className={classes.messageRow}>
-								<PersonAvatar person={{ name: author }} size={28} />
-								<div
-									className={classes.bubble}
-									data-tone={note ? "note" : ours ? "reply" : undefined}
+							</div>
+							<div
+								className={classes.body}
+								data-tone={note ? "note" : undefined}
+							>
+								<Text
+									size="sm"
+									style={{ whiteSpace: "pre-wrap" }}
+									data-testid="support-body"
 								>
-									<Text
-										size="sm"
-										style={{ whiteSpace: "pre-wrap" }}
-										data-testid="support-body"
-									>
-										{m.body}
-									</Text>
-									<MessageImages images={m.attachments} />
-								</div>
+									{m.body}
+								</Text>
+								<MessageImages images={m.attachments} />
 							</div>
 						</li>
 					);
 				})}
 			</ul>
+			{ticket.status === "resolved" && (
+				<div className={classes.resolvedMark}>
+					<ResolvedCheck />
+					<Trans>Resolved</Trans>
+				</div>
+			)}
 		</div>
 	);
 }
 
 type Mode = "reply" | "note";
+
+/** Who a reply reaches; an internal ticket reaches no customer. */
+function ReplyTo({ ticket }: { ticket: StaffTicket }) {
+	if (ticket.scope === "internal")
+		return (
+			<Text className={classes.to}>
+				<Trans>Internal ticket, no customer sees it.</Trans>
+			</Text>
+		);
+	const name = requesterLabel(ticket);
+	const email = ticket.requester_email;
+	return (
+		<Text className={classes.to} data-testid="support-reply-to">
+			{email && email !== name ? (
+				<Trans>
+					To: {name} ({email}). The email says there is a reply and links to it.
+				</Trans>
+			) : (
+				<Trans>
+					To: {name}. The email says there is a reply and links to it.
+				</Trans>
+			)}
+		</Text>
+	);
+}
 
 function Composer({
 	ticket,
@@ -267,13 +332,18 @@ function Composer({
 					</Tabs.Tab>
 				</Tabs.List>
 			</Tabs>
+			{note ? (
+				<Text className={classes.to}>
+					<Trans>Only the team sees a note.</Trans>
+				</Text>
+			) : (
+				<ReplyTo ticket={ticket} />
+			)}
 			<Textarea
 				aria-label={t`Message`}
 				placeholder={note ? t`Only the team sees this` : t`Write a reply`}
 				styles={
-					note
-						? { input: { background: "var(--app-warning-tint)" } }
-						: undefined
+					note ? { input: { background: "var(--app-tag-lime)" } } : undefined
 				}
 				autosize
 				minRows={3}
@@ -284,11 +354,8 @@ function Composer({
 				onPaste={images.onPaste}
 			/>
 			<ImageDraftList drafts={images} />
-			<Group gap="xs">
-				<AddImagesButton drafts={images} variant="subtle" />
-			</Group>
-			{/* The checkbox sits before the buttons, or just above them when the pane is narrow. */}
-			<Group justify="flex-end" gap="xs">
+			{/* The one pill leads; the checkbox sits at the far end, or wraps under on a narrow pane. */}
+			<div className={classes.composerBar}>
 				{note ? (
 					<Button
 						variant="filled"
@@ -300,33 +367,34 @@ function Composer({
 					</Button>
 				) : (
 					<>
-						<Checkbox
-							size="xs"
-							mr="xs"
-							label={t`Then open the next ticket`}
-							checked={openNext}
-							onChange={(e) => onOpenNext(e.currentTarget.checked)}
-						/>
-						<Group gap="xs" wrap="nowrap">
-							<Button
-								disabled={disabled}
-								loading={busy(true)}
-								onClick={() => post(true)}
-							>
-								<Trans>Reply and resolve</Trans>
-							</Button>
-							<Button
-								variant="filled"
-								disabled={disabled}
-								loading={busy(false)}
-								onClick={() => post(false)}
-							>
-								<Trans>Reply</Trans>
-							</Button>
-						</Group>
+						<Button
+							variant="filled"
+							disabled={disabled}
+							loading={busy(false)}
+							onClick={() => post(false)}
+						>
+							<Trans>Reply</Trans>
+						</Button>
+						<Button
+							variant="default"
+							disabled={disabled}
+							loading={busy(true)}
+							onClick={() => post(true)}
+						>
+							<Trans>Reply and resolve</Trans>
+						</Button>
 					</>
 				)}
-			</Group>
+				<AddImagesButton drafts={images} variant="subtle" />
+				{!note && (
+					<Checkbox
+						size="xs"
+						label={t`Then open the next ticket`}
+						checked={openNext}
+						onChange={(e) => onOpenNext(e.currentTarget.checked)}
+					/>
+				)}
+			</div>
 			<ErrorNotice error={send.error} />
 		</Stack>
 	);
@@ -408,9 +476,19 @@ function Triage({ ticket }: { ticket: StaffTicket }) {
 				searchable
 			/>
 			<Select
-				label={t`Category`}
+				label={
+					<>
+						<Trans>Category</Trans>
+						{suggested && (
+							<Text span size="xs" c="dimmed" fw="inherit">
+								{" "}
+								<Trans>· suggested: {suggested}</Trans>
+							</Text>
+						)}
+					</>
+				}
+				aria-label={t`Category`}
 				placeholder={t`Not set`}
-				description={suggested && t`Suggested: ${suggested}`}
 				data={CATEGORY_ORDER.map((c) => ({
 					label: categoryLabel(c),
 					value: c,
@@ -482,9 +560,13 @@ function Customer({ ticket }: { ticket: StaffTicket }) {
 					/>
 					<Stack gap={0} miw={0}>
 						<Text size="sm">{requesterLabel(ticket)}</Text>
-						{ticket.requester_email && (
+						{(ticket.requester_email || ticket.org_name) && (
 							<Text size="xs" c="dimmed" style={{ overflowWrap: "anywhere" }}>
-								{ticket.requester_email}
+								{ticket.requester_email && (
+									<span>{ticket.requester_email}</span>
+								)}
+								{ticket.requester_email && ticket.org_name && " · "}
+								{ticket.org_name && <span>{ticket.org_name}</span>}
 							</Text>
 						)}
 					</Stack>

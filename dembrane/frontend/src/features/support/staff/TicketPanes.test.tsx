@@ -324,7 +324,9 @@ it("unassigns a ticket assigned to me", async () => {
 
 it("sets the category and shows the customer's suggestion while it differs", async () => {
 	const calls = show(staffTicket({ category: null }));
-	expect(await screen.findByText("Suggested: Something's wrong")).toBeTruthy();
+	expect(
+		await screen.findByText("· suggested: Something's wrong"),
+	).toBeTruthy();
 	fireEvent.click(screen.getByRole("textbox", { name: "Category" }));
 	fireEvent.click(screen.getByRole("option", { name: "Billing" }));
 	expect(await sent(calls, "PATCH")).toMatchObject({
@@ -998,4 +1000,46 @@ it("shows a note's images as thumbnails through the staff link", async () => {
 it("says when the ticket was opened in the conversation header", async () => {
 	show(staffTicket({ created_at: "2026-11-24T09:03:00.000Z" }));
 	expect(await screen.findByText(/· Opened /)).toBeTruthy();
+});
+
+it("says who a reply reaches, and that a note reaches only the team", async () => {
+	show(staffTicket());
+	expect((await screen.findByTestId("support-reply-to")).textContent).toBe(
+		"To: Ada Lovelace (ada@testdorp.example). The email says there is a reply and links to it.",
+	);
+	fireEvent.click(screen.getByRole("tab", { name: "Internal note" }));
+	expect(screen.getByText("Only the team sees a note.")).toBeTruthy();
+	expect(screen.queryByTestId("support-reply-to")).toBeNull();
+});
+
+it("marks dembrane's replies with its logo, and notes and customers with initials", async () => {
+	show(
+		staffTicket({
+			messages: [
+				staffMessage({ body: "Help.", id: "m1" }),
+				staffMessage({
+					author_name: "Kim Staff",
+					body: "On it.",
+					from: "dembrane",
+					id: "m2",
+				}),
+				staffMessage({
+					author_name: "Kim Staff",
+					body: "Same bug as #9.",
+					from: "dembrane",
+					id: "m3",
+					visibility: "internal_note",
+				}),
+			],
+		}),
+	);
+	const items = within(
+		await screen.findByRole("list", { name: "Messages" }),
+	).getAllByRole("listitem");
+	expect(
+		items.map(
+			(li) => within(li).queryByRole("img", { name: "dembrane" }) !== null,
+		),
+	).toEqual([false, true, false]);
+	expect(within(items[1]).getByText("Reply")).toBeTruthy();
 });

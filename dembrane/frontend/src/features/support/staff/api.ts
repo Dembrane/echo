@@ -263,6 +263,46 @@ export const useStaffUpdate = (id: string) =>
 			}),
 	);
 
+export type BulkChange =
+	| { assignee: "me" | string | null }
+	| { category: TicketCategory | null }
+	| "resolve";
+
+/** One change to many tickets, each through its own endpoint; the first failure is thrown once all settle. */
+export const useStaffBulk = () => {
+	const qc = useQueryClient();
+	return useMutation({
+		meta: { errorToast: false },
+		mutationFn: async ({
+			ids,
+			change,
+		}: {
+			ids: string[];
+			change: BulkChange;
+		}) => {
+			const done = await Promise.allSettled(
+				ids.map((id) =>
+					change === "resolve"
+						? apiJson<StaffTicket>(`${BASE}/tickets/${id}/resolve`, {
+								method: "POST",
+							})
+						: apiJson<StaffTicket>(`${BASE}/tickets/${id}`, {
+								body: change,
+								method: "PATCH",
+							}),
+				),
+			);
+			const failed = done.find((r) => r.status === "rejected");
+			if (failed) throw failed.reason;
+		},
+		onSettled: () => {
+			qc.invalidateQueries({ queryKey: inboxKey });
+			qc.invalidateQueries({ queryKey: metricsKey });
+			qc.invalidateQueries({ queryKey: ["support", "staff", "ticket"] });
+		},
+	});
+};
+
 export const usePlaceTicket = (id: string) =>
 	useStaffChange((workspaceId: string) =>
 		apiJson<StaffTicket>(`${BASE}/tickets/${id}/place`, {

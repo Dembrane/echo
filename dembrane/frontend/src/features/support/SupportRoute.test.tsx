@@ -126,6 +126,9 @@ it("each row shows #number, subject, status, place and date, and opens the ticke
 		"Gemeente Testdorp (Testdorp)",
 	);
 	expect(row.textContent).toMatch(/2026|24/);
+	expect(within(row).getByTestId("support-snippet").textContent).toBe(
+		"You: The upload stops at 80%.",
+	);
 	const invoice = screen.getByRole("link", { name: /Invoice/ });
 	expect(within(invoice).getByTestId("support-place").textContent).toBe(
 		"Testdorp",
@@ -149,7 +152,7 @@ const resolved = (over: Partial<CustomerTicket>) =>
 const teammate = (over: Partial<CustomerTicket>) =>
 	ticket({ mine: false, requester_name: "Ada Lovelace", ...over });
 
-it("tabs count the person's open and resolved tickets and their team's; Open shows first", async () => {
+it("tabs count the person's open, answered and resolved tickets and their team's; Open shows first", async () => {
 	list([
 		resolved({ id: "r1", subject: "Old export" }),
 		ticket({ id: "o1", subject: "Upload stuck" }),
@@ -160,11 +163,14 @@ it("tabs count the person's open and resolved tickets and their team's; Open sho
 	await screen.findAllByTestId("support-ticket-row");
 	expect(screen.getAllByRole("tab").map((x) => x.textContent)).toEqual([
 		"Open2",
+		"Answered1",
 		"Resolved1",
 		"From my team2",
 	]);
 	expect(tab(/^Open/).getAttribute("aria-selected")).toBe("true");
 	expect(rows()).toEqual(["o1", "o2"]);
+	fireEvent.click(tab(/^Answered/));
+	expect(rows()).toEqual(["o2"]);
 	fireEvent.click(tab(/^Resolved/));
 	expect(rows()).toEqual(["r1"]);
 	expect(
@@ -181,6 +187,7 @@ it("the team tab is absent when nobody else raised a ticket", async () => {
 	await screen.findAllByTestId("support-ticket-row");
 	expect(screen.getAllByRole("tab").map((x) => x.textContent)).toEqual([
 		"Open1",
+		"Answered0",
 		"Resolved1",
 	]);
 });
