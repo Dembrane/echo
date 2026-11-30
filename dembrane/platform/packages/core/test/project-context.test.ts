@@ -78,7 +78,11 @@ const ALLOWED: readonly { file: string; includes: string; why: string }[] = [
   },
   { file: "analysis/src/store.ts", includes: "row.context", why: "an analysis run's own context" },
   { file: "feedback/src/responses.ts", includes: "r.row.context", why: "a feedback response" },
-  { file: "support/src/storage.ts", includes: "row.context", why: "a support ticket's page context" },
+  {
+    file: "support/src/storage.ts",
+    includes: "row.context",
+    why: "a support ticket's page context",
+  },
   {
     file: "map/src/groups.ts",
     includes: "prepared.context",
