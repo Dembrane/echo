@@ -34,7 +34,7 @@ type Step = Looking | (Leaf & { path: string });
 const page = (name: string): Leaf => ({ kind: "page", name });
 const P = "w/:workspace/projects/:project";
 
-/** Dashboard paths from frontend/src/DashboardRouter.tsx; first match wins, `*` takes the rest. */
+/** Dashboard paths from frontend/src/DashboardRouter.tsx (snapshot: dashboard-paths.json); first match wins, `*` takes the rest. */
 const SCREENS: readonly (readonly [string, Leaf?])[] = [
   ["o", page("Organisations")],
   ["o/:org/settings/*", page("Settings")],
@@ -47,6 +47,7 @@ const SCREENS: readonly (readonly [string, Leaf?])[] = [
   ["o/:org/tasks", page("Tasks")],
   ["o/:org/documents", page("Documents")],
   ["o/:org/*"],
+  ["w/new", page("New workspace")],
   ["w/:workspace"],
   ["w/:workspace/home"],
   ["w/:workspace/settings/*", page("Settings")],
@@ -79,6 +80,10 @@ const SCREENS: readonly (readonly [string, Leaf?])[] = [
   ["admin/accounts/*", page("Accounts")],
   ["admin/*", page("Admin")],
   ["release-notes", page("Release notes")],
+  ["account", page("Account tasks")],
+  ["connect-agent", page("Connect an agent")],
+  ["invites", page("Invites")],
+  ["onboarding", page("Onboarding")],
 ];
 
 const LANGUAGE = /^[a-z]{2}-[A-Z]{2}$/;

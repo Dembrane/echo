@@ -316,3 +316,59 @@ describe("namesAll", () => {
     expect(asked).toHaveLength(1);
   });
 });
+
+describe("every dashboard path is named for staff", () => {
+  // Kept in step with the router by frontend/src/DashboardRouter.paths.test.ts.
+  const PATHS: string[] = require("../src/dashboard-paths.json");
+  // Pages nobody signed in stays on: redirects, signed-out screens, debug, the room's screens.
+  const UNNAMED = [
+    "/",
+    "/*",
+    "/check-your-email",
+    "/invite/accept",
+    "/login",
+    "/password-reset",
+    "/present/public/:token",
+    "/present/screen/:presentationId",
+    "/projects",
+    "/projects/:projectId/*",
+    "/projects/new",
+    "/register",
+    "/request-password-reset",
+    "/verify-email",
+    "/w/:workspaceId/projects",
+    "/w/:workspaceId/projects/:projectId/",
+    "/w/:workspaceId/projects/:projectId/debug",
+    "/w/:workspaceId/projects/:projectId/integrations",
+    "/w/:workspaceId/projects/:projectId/overview",
+    "/w/:workspaceId/projects/:projectId/portal-editor",
+    "/w/:workspaceId/projects/:projectId/sharing",
+  ];
+  const SAMPLE: Record<string, string> = {
+    organisationId: ORG,
+    workspaceId: WS,
+    projectId: P,
+    conversationId: CONV,
+    chatId: CHAT,
+    canvasId: "41",
+    presentationId: "42",
+  };
+  const visit = (path: string) =>
+    path
+      .split("/")
+      .filter((s) => s && s !== "*")
+      .map((s) => (s.startsWith(":") ? (SAMPLE[s.slice(1).replace("?", "")] ?? "x") : s))
+      .join("/");
+
+  test("the unnamed list only holds real paths", () => {
+    expect(UNNAMED.filter((p) => !PATHS.includes(p))).toEqual([]);
+  });
+
+  test("every other path names at least one place or page", async () => {
+    const { lookup } = fakeDb();
+    const unnamed: string[] = [];
+    for (const path of PATHS.filter((p) => !UNNAMED.includes(p)))
+      if (!(await cameFrom(`/${visit(path)}`, lookup, () => {})).length) unnamed.push(path);
+    expect(unnamed).toEqual([]);
+  });
+});
