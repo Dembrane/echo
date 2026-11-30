@@ -11,6 +11,16 @@ export {
   withDatabase,
 } from "./database-name";
 export {
+  inRoom,
+  inRoomSql,
+  LANDSCAPE_REVIEWS,
+  LANDSCAPE_STATUSES,
+  type LandscapeGateRow,
+  type LandscapeReview,
+  type LandscapeStatus,
+  usesAcceptedText,
+} from "./landscape";
+export {
   ARCHIVE_EXEMPT_ENVS,
   ARCHIVE_SCRIPT,
   ContractArchiveMissing,

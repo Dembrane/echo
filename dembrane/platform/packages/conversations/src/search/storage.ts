@@ -40,7 +40,7 @@ async function reachableConversations(db: Db, who: Searcher): Promise<string[]> 
   const rows = await db.execute<{ id: string }>(sql`
     select c.id from conversation c
     join project p on p.id = c.project_id
-    where p.deleted_at is null and (
+    where p.deleted_at is null and c.deleted_at is null and (
       p.workspace_id in (
         select wm.workspace_id from workspace_membership wm
         where wm.user_id = ${who.appUserId} and wm.deleted_at is null)

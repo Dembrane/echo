@@ -49,6 +49,7 @@ export {
   createPopcorn,
   dispatchNow,
   ensurePublicToken,
+  gatherTranscripts,
   listVersions,
   loadSettingsFor,
   type PopcornDeps,
