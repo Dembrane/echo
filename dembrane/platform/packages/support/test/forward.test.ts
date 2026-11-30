@@ -28,7 +28,6 @@ const row = (id: string, extra: Partial<TicketRow> = {}): TicketRow => ({
   requesterUserId: null,
   requesterEmail: null,
   pageUrl: null,
-  replayUrl: null,
   projectId: null,
   chatId: null,
   note: null,
@@ -162,20 +161,11 @@ test("an assistant ticket carries its project and chat in every mode, its note i
   expect(pointer.page_context).toBeUndefined();
 });
 
-test("full payload carries the session replay link in the message, where sam shows it", () => {
-  const replay = "https://eu.posthog.com/project/1/replay/abc?t=12";
-  const p = ticketPayload(row("t3", { replayUrl: replay }), "production", "https://d.test", "full");
-  expect(p.message).toBe(
-    `Ticket #42: Export fails\n\nIt spins forever\n\nRead it here: https://d.test/en-US/admin/support/t3\nSession replay: ${replay}`,
-  );
-});
-
 test("pointer mode: sam gets ids and a read link, never the subject, message, email or page", async () => {
   const subject = "subject-distinctive-5521";
   const body = "my-distinctive-customer-sentence-7731";
   const email = "distinctive-host-9012@example.org";
   const pageUrl = "https://dashboard.echo-next.dembrane.com/page-distinctive-3307";
-  const replayUrl = "https://eu.posthog.com/project/1/replay/replay-distinctive-4410";
   const { sent, stamped, d } = harness(
     [
       row("t9", {
@@ -183,7 +173,6 @@ test("pointer mode: sam gets ids and a read link, never the subject, message, em
         body,
         requesterEmail: email,
         pageUrl,
-        replayUrl,
         requesterUserId: "d1",
         workspaceId: "w1",
         orgId: "o1",
@@ -197,7 +186,7 @@ test("pointer mode: sam gets ids and a read link, never the subject, message, em
   expect(stamped).toEqual(["t9"]);
   const [payload] = sent;
   const json = JSON.stringify(payload);
-  for (const secret of [subject, body, email, pageUrl, replayUrl, "note-distinctive-8841"])
+  for (const secret of [subject, body, email, pageUrl, "note-distinctive-8841"])
     expect(json).not.toContain(secret);
   expect(json).not.toContain("page_context");
   expect(payload).toEqual({

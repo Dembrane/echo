@@ -9,8 +9,33 @@
 	border-top: var(--app-stroke) solid var(--app-quiet);
 	border-bottom: var(--app-stroke) solid var(--app-quiet);
 }
-.panels[data-wide] {
+/* No ticket open: the queue alone. Metrics: the queue beside them. */
+.panels[data-layout="list"] {
+	grid-template-columns: minmax(0, 1fr);
+}
+.panels[data-layout="metrics"] {
 	grid-template-columns: minmax(320px, 360px) minmax(0, 1fr);
+}
+/* A full-width row: ticket, requester, status, source, assignee, updated. */
+.row.wide,
+.columns {
+	display: grid;
+	grid-template-columns: 28px minmax(0, 2.6fr) minmax(0, 1.4fr) minmax(0, 1.3fr) minmax(
+			0,
+			0.8fr
+		) minmax(0, 1fr) 84px;
+	gap: 16px;
+	align-items: center;
+}
+.columns {
+	padding: 8px 16px 6px 16px;
+	border-bottom: var(--app-stroke) solid var(--app-text);
+	color: var(--app-muted);
+	font-size: var(--app-font-size-xs);
+}
+.cell {
+	display: flex;
+	min-width: 0;
 }
 .panel {
 	display: flex;

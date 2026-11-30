@@ -1,4 +1,4 @@
-import { safeHttpUrl, safeReplayUrl } from "@dembrane/core";
+import { safeHttpUrl } from "@dembrane/core";
 import { z } from "zod";
 import { PLACE_KINDS } from "./came-from";
 import {
@@ -21,9 +21,7 @@ const text = (max: number) =>
     .pipe(z.string().trim().min(1).max(max));
 const nullish = <T extends z.ZodType>(s: T) => s.nullish().transform((v) => v ?? null);
 const IsoTime = z.iso.datetime({ offset: true });
-// As feedback's session replay link.
 const MAX_PAGE_URL = 2048;
-const MAX_REPLAY_URL = 500;
 export const Id = z.guid();
 const Category = z.enum(TICKET_CATEGORIES);
 const clientText = z.string().trim().min(1).max(120);
@@ -36,13 +34,6 @@ export const ClientContext = z.object({
   locale: kept(clientText),
   viewport: kept(clientText),
   last_error: kept(z.object({ code: clientText, at: IsoTime })),
-  /** The PostHog recording of the session; staff only. */
-  replay_url: kept(
-    z
-      .string()
-      .max(MAX_REPLAY_URL)
-      .refine((v) => safeReplayUrl(v) !== null),
-  ),
 });
 
 const PageUrl = z

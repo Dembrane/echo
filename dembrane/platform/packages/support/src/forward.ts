@@ -35,7 +35,6 @@ export type TicketRow = Pick<
 > & {
   readonly body: string;
   readonly pageUrl: string | null;
-  readonly replayUrl: string | null;
   readonly projectId: string | null;
   readonly chatId: string | null;
   /** The assistant's note on what the host was doing. */
@@ -51,13 +50,12 @@ export function ticketPayload(
 ): Record<string, unknown> {
   const link = `${withoutTrailingSlashes(dashboardUrl)}/en-US/admin/support/${row.id}`;
   const from = row.requesterEmail ? `\nFrom: ${row.requesterEmail}` : "";
-  const replay = row.replayUrl ? `\nSession replay: ${row.replayUrl}` : "";
   const p: Record<string, unknown> = {
     id: row.id,
     environment,
     message:
       content === "full"
-        ? `Ticket #${row.number}: ${row.subject}${from}\n\n${row.body}\n\nRead it here: ${link}${replay}`
+        ? `Ticket #${row.number}: ${row.subject}${from}\n\n${row.body}\n\nRead it here: ${link}`
         : `Support ticket #${row.number} in ${environment}. Its text stays in that environment; read it here: ${link}`,
     source: FORWARDED_AS[row.source],
     created_at: row.createdAt,
@@ -111,7 +109,6 @@ export function ticketOutbox(db: Db) {
           requesterUserId: ticket.requesterUserId,
           requesterEmail: directus_users.email,
           pageUrl: sql<string | null>`${ticket.context}->>'page_url'`,
-          replayUrl: sql<string | null>`${ticket.context}->'client'->>'replay_url'`,
           projectId: sql<string | null>`${ticket.context}->>'project_id'`,
           chatId: sql<string | null>`${ticket.context}->>'chat_id'`,
           note: sql<string | null>`case when ${ticket.source} = 'assistant'

@@ -646,22 +646,10 @@ it("keeps Came from on a single leading slash", async () => {
 	expect(link.getAttribute("href")).toBe("/en-US/evil.com/x");
 });
 
-it("links the session replay under the browser line", async () => {
-	const replay = "https://eu.posthog.com/project/1/replay/abc?t=5";
-	show(
-		staffTicket({
-			client: { browser: "Chrome 131 on Windows", replay_url: replay },
-		}),
-	);
+it("shows the browser line and no session replay link (replay is off)", async () => {
+	show(staffTicket({ client: { browser: "Chrome 131 on Windows" } }));
 	await openContext();
-	const link = await screen.findByRole("link", { name: "Session replay" });
-	expect(link.getAttribute("href")).toBe(replay);
-	expect(link.getAttribute("target")).toBe("_blank");
-	expect(screen.getByText("Chrome 131 on Windows")).toBeTruthy();
-	cleanup();
-	show(staffTicket({ client: { replay_url: "javascript:alert(1)" } }));
-	await openContext();
-	await screen.findByText("Nothing recorded for this ticket.");
+	expect(await screen.findByText("Chrome 131 on Windows")).toBeTruthy();
 	expect(screen.queryByRole("link", { name: "Session replay" })).toBeNull();
 });
 

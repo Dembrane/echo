@@ -602,12 +602,11 @@ run("support, customer side", () => {
       requesterUserId: null,
       now: at(-5),
     });
-    const replay = "https://eu.posthog.com/project/1/replay/abc";
     const feedback = await report(requester, null, {
       category: "idea",
       message: "Dark mode",
       pageUrl: null,
-      client: { replay_url: replay },
+      client: { locale: "en-US" },
       now: at(-1),
     });
     const stamped = await sql`select forwarded_at = created_at as at_open from support_ticket
@@ -629,7 +628,6 @@ run("support, customer side", () => {
         requesterUserId: requester.directusUserId,
         requesterEmail: "host@example.org",
         pageUrl: null,
-        replayUrl: null,
         projectId: null,
         chatId: null,
         note: null,
@@ -646,7 +644,6 @@ run("support, customer side", () => {
         requesterUserId: requester.directusUserId,
         requesterEmail: "host@example.org",
         pageUrl: "https://dash.test/projects",
-        replayUrl: null,
         projectId: null,
         chatId: null,
         note: null,
@@ -663,7 +660,6 @@ run("support, customer side", () => {
         requesterUserId: requester.directusUserId,
         requesterEmail: "host@example.org",
         pageUrl: null,
-        replayUrl: replay,
         projectId: null,
         chatId: null,
         note: null,

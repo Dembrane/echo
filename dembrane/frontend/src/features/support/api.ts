@@ -86,7 +86,6 @@ export interface ClientContext {
 	locale?: string;
 	viewport?: string;
 	last_error?: { code: string; at: string };
-	replay_url?: string;
 }
 
 export interface RaiseRequest {

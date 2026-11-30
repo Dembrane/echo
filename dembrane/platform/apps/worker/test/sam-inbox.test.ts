@@ -63,7 +63,6 @@ describe("outboxes to sam", () => {
     requesterUserId: null,
     requesterEmail: null,
     pageUrl: null,
-    replayUrl: null,
     projectId: null,
     chatId: null,
     note: null,
@@ -166,7 +165,6 @@ describe("outboxes to sam", () => {
   test("Support page and Give feedback tickets reach sam's inbox under the dashboard report code", async () => {
     const q = new MemorySamQueue();
     const stamped: string[] = [];
-    const replay = "https://eu.posthog.com/project/1/replay/abc";
     const page = {
       id: "t1",
       number: 7,
@@ -179,12 +177,11 @@ describe("outboxes to sam", () => {
       requesterUserId: "d1",
       requesterEmail: "host@example.org",
       pageUrl: null,
-      replayUrl: null,
       projectId: null,
       chatId: null,
       note: null,
     };
-    // As the outbox reads a Give feedback idea: the first line as subject, its replay link.
+    // As the outbox reads a Give feedback idea: the first line as subject.
     const idea = {
       ...page,
       id: "t2",
@@ -192,7 +189,6 @@ describe("outboxes to sam", () => {
       source: "feedback" as const,
       subject: "Let me pin a conversation",
       body: "Let me pin a conversation\nto the top of the list",
-      replayUrl: replay,
     };
     await runForwardTickets({
       outbox: {
@@ -214,8 +210,10 @@ describe("outboxes to sam", () => {
       ["echo_support_manual_escalated_v1", "t2"],
     ]);
     const sent = queued.map((e) => JSON.parse(e.body).json.message as string);
-    expect(sent[0]).not.toContain("Session replay");
-    expect(sent[1]).toEndWith(`\nSession replay: ${replay}`);
+    for (const m of sent) expect(m).not.toContain("Session replay");
+    expect(sent[1]).toEndWith(
+      "Read it here: https://dashboard.echo-next.dembrane.com/en-US/admin/support/t2",
+    );
     expect(q.of(quarantineSamMessage.name)).toHaveLength(0);
   });
 
@@ -233,7 +231,6 @@ describe("outboxes to sam", () => {
       requesterUserId: "d1",
       requesterEmail: null,
       pageUrl: null,
-      replayUrl: null,
       projectId: null,
       chatId: null,
       note: null,

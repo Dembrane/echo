@@ -15,15 +15,6 @@ vi.mock("@/hooks/useWorkspace", () => ({
 vi.mock("@/hooks/useLanguage", () => ({
 	useLanguage: () => ({ language: "en-US" }),
 }));
-const replay = vi.hoisted(() => ({ fail: false, url: "" }));
-vi.mock("posthog-js", () => ({
-	default: {
-		get_session_replay_url: () => {
-			if (replay.fail) throw new Error("PostHog is not loaded");
-			return replay.url;
-		},
-	},
-}));
 const toastError = vi.hoisted(() => vi.fn());
 vi.mock("@/components/common/Toaster", () => ({
 	toast: { error: toastError },
@@ -39,8 +30,6 @@ beforeAll(setupDom);
 beforeEach(() => {
 	ws.current = null;
 	ws.list = [];
-	replay.fail = false;
-	replay.url = "";
 	toastError.mockReset();
 	calls = fakeApi(() => ticket());
 	Object.defineProperty(document, "referrer", {
@@ -252,17 +241,10 @@ it("refuses what the API would refuse, with the Give feedback messages", async (
 	expect(screen.getAllByRole("img")).toHaveLength(4);
 });
 
-it("sends the session replay link when PostHog has one, and none when it is not running", async () => {
-	replay.url = "https://eu.posthog.com/project/1/replay/abc?t=5";
-	open();
-	expect((await raise("A question"))?.body).toMatchObject({
-		client: { replay_url: replay.url },
-	});
-	cleanup();
-	calls = fakeApi(() => ticket());
-	replay.fail = true;
+it("sends the browser context, never a session replay link (replay is off)", async () => {
 	open();
 	const client = ((await raise("A question"))?.body as { client: object })
 		.client;
+	expect(client).toHaveProperty("locale", "en-US");
 	expect(client).not.toHaveProperty("replay_url");
 });

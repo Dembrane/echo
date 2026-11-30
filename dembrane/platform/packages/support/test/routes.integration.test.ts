@@ -803,37 +803,16 @@ run("support routes", () => {
     expect((await thread(requester, t.id)).messages).toHaveLength(1);
   });
 
-  test("a session replay link reaches staff only, as an http(s) link of at most 500 characters", async () => {
+  test("a session replay link sent by an older app is dropped, never stored or shown", async () => {
     const { ws, requester } = await team();
-    const replayOf = async (replay_url: unknown, images: File[] = []) => {
-      const client = { locale: "en-US", replay_url };
-      const r = images.length
-        ? await raiseWith(requester, ws, images, { client })
-        : await raise(requester, ws, { client });
-      expect(r.status).toBe(201);
-      await expectHidden(requester, r, "client");
-      expect(JSON.stringify(await customerJson(requester, r))).not.toContain("replay");
-      return K.StaffTicket.parse((await call(staff, "GET", `${S}/tickets/${r.data.id}`)).data)
-        .client?.replay_url;
-    };
     const link = "https://eu.posthog.com/project/1/replay/abc?t=12";
-    expect(await replayOf(link)).toBe(link);
-    expect(await replayOf(link, [png("a.png")])).toBe(link);
-    const longest = `https://eu.posthog.com/${"a".repeat(477)}`;
-    expect(longest).toHaveLength(500);
-    expect(await replayOf(longest)).toBe(longest);
-    expect(await replayOf("https://posthog.com/project/1/replay/abc")).toBe(
-      "https://posthog.com/project/1/replay/abc",
-    );
-    for (const bad of [
-      "javascript:alert(1)",
-      `${longest}a`,
-      "/replay/abc",
-      42,
-      "https://posthog-login.example/replay/abc",
-      "https://posthog.com.evil.example/replay/abc",
-    ])
-      expect(await replayOf(bad)).toBeUndefined();
+    const r = await raise(requester, ws, { client: { locale: "en-US", replay_url: link } });
+    expect(r.status).toBe(201);
+    const staffView = (await call(staff, "GET", `${S}/tickets/${r.data.id}`)).data;
+    expect(K.StaffTicket.parse(staffView).client).toEqual({ locale: "en-US" });
+    expect(JSON.stringify(staffView)).not.toContain("replay");
+    const [row] = await sql`select context from support_ticket where id = ${String(r.data.id)}`;
+    expect(JSON.stringify(row?.context)).not.toContain("replay");
   });
 
   test("Give feedback answers the ticket's id and number, images on its first message", async () => {
@@ -845,7 +824,6 @@ run("support routes", () => {
     const client = {
       locale: "nl-NL",
       browser: "Chrome 131 on Windows",
-      replay_url: "https://eu.posthog.com/project/1/replay/abc?t=12",
     };
     const r = await post(
       requester,

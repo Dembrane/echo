@@ -114,11 +114,22 @@ it("counts the open tickets in each queue; Resolved has no count", async () => {
 	expect(pressedChips()).toEqual(["Unassigned4"]);
 });
 
-it("asks to pick a ticket while none is open", async () => {
-	show([]);
+it("shows the queue alone until a ticket opens; opening one adds the conversation and details, and Close returns", async () => {
+	show([row({ id: "t1" })], "/en-US/admin/support?queue=all");
+	await screen.findAllByTestId("support-inbox-row");
+	expect(screen.queryByRole("region", { name: "Conversation" })).toBeNull();
+	expect(screen.queryByRole("region", { name: "Details" })).toBeNull();
+	fireEvent.click(screen.getByTestId("support-inbox-row"));
 	expect(
-		await screen.findByText("Pick a ticket to read it here."),
+		await screen.findByRole("region", { name: "Conversation" }),
 	).toBeTruthy();
+	expect(screen.getByRole("region", { name: "Details" })).toBeTruthy();
+	const close = await screen.findByTestId("support-staff-close");
+	expect(close.getAttribute("href")).toBe("/en-US/admin/support?queue=all");
+	fireEvent.click(close);
+	await waitFor(() =>
+		expect(screen.queryByRole("region", { name: "Conversation" })).toBeNull(),
+	);
 });
 
 it("searches every ticket, saying so and selecting no queue", async () => {
@@ -306,9 +317,13 @@ it("labels each ticket for staff", async () => {
 			"(Unassigned tag)",
 		],
 	]);
-	// The source sits in the ticket header, not the row.
-	expect(within(rows[1]).queryByText("Talk to us")).toBeNull();
-	expect(within(rows[2]).queryByText("MCP")).toBeNull();
+	// The full-width queue has room for where each ticket started.
+	expect(within(rows[1]).getByTestId("support-inbox-source").textContent).toBe(
+		"Talk to us",
+	);
+	expect(within(rows[2]).getByTestId("support-inbox-source").textContent).toBe(
+		"MCP",
+	);
 	expect(rows[0].getAttribute("href")).toBe("/en-US/admin/support/t1");
 });
 

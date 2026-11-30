@@ -1,4 +1,3 @@
-import posthog from "posthog-js";
 import { BUILD_ID } from "@/lib/appVersion";
 import { recentError } from "@/lib/errors/recent";
 import type { ClientContext } from "./api";
@@ -33,15 +32,6 @@ export function browserLabel(ua: string): string | null {
 	return browser ?? system ?? null;
 }
 
-// Empty, or a throw, when PostHog is not running here.
-function replayUrl(): string | undefined {
-	try {
-		return posthog.get_session_replay_url({ withTimestamp: true }) || undefined;
-	} catch {
-		return undefined;
-	}
-}
-
 // Prefer the ticket's own error over the latest shown.
 function lastErrorFor(code: string | null | undefined) {
 	const recent = recentError();
@@ -58,13 +48,11 @@ export function clientContext(
 ): ClientContext {
 	const browser = browserLabel(navigator.userAgent);
 	const lastError = lastErrorFor(errorCode);
-	const replay = replayUrl();
 	return {
 		...(BUILD_ID !== "unknown" && { release: BUILD_ID }),
 		...(browser && { browser }),
 		locale,
 		viewport: `${window.innerWidth}x${window.innerHeight}`,
 		...(lastError && { last_error: lastError }),
-		...(replay && { replay_url: replay }),
 	};
 }

@@ -38,7 +38,13 @@ import {
 	useSupportMetrics,
 } from "./api";
 import classes from "./inbox.module.css";
-import { placeLabel, QUEUES, requesterLabel, shortWhen } from "./labels";
+import {
+	placeLabel,
+	QUEUES,
+	requesterLabel,
+	shortWhen,
+	staffSourceLabel,
+} from "./labels";
 import { MetricsView } from "./MetricsView";
 import { AssigneeMark, StaffStatusBadge } from "./parts";
 import { StaffNewTicketModal } from "./StaffNewTicketModal";
@@ -119,11 +125,16 @@ function Inbox() {
 			p.set("org", org);
 			p.delete("q");
 		});
+	// The queue is the whole page until a ticket opens; closing it keeps the queue, search and org.
+	const layout = metrics ? "metrics" : ticketId ? "open" : "list";
+	const keep = new URLSearchParams(params);
+	keep.delete("metrics");
+	const closeTo = `/admin/support${keep.size ? `?${keep}` : ""}`;
 	return (
 		<div
 			ref={ref}
 			className={classes.panels}
-			data-wide={metrics || undefined}
+			data-layout={layout}
 			style={{ height }}
 		>
 			<section className={classes.panel} aria-label={t`Tickets`}>
@@ -133,6 +144,7 @@ function Inbox() {
 					onMetrics={toggleMetrics}
 					write={write}
 					params={params}
+					wide={layout === "list"}
 				/>
 			</section>
 			{metrics ? (
@@ -142,28 +154,26 @@ function Inbox() {
 					</div>
 				</section>
 			) : (
-				<>
-					<section className={classes.panel} aria-label={t`Conversation`}>
-						{!ticketId ? (
-							<Text size="sm" c="dimmed" className={classes.blank}>
-								<Trans>Pick a ticket to read it here.</Trans>
-							</Text>
-						) : ticket ? (
-							<Conversation ticket={ticket} />
-						) : (
-							<TicketState
-								isLoading={isLoading}
-								error={error}
-								retry={() => refetch()}
-							/>
-						)}
-					</section>
-					<section className={classes.panel} aria-label={t`Details`}>
-						{ticketId && ticket && (
-							<TicketInfo key={ticket.id} ticket={ticket} onOrg={showOrg} />
-						)}
-					</section>
-				</>
+				ticketId && (
+					<>
+						<section className={classes.panel} aria-label={t`Conversation`}>
+							{ticket ? (
+								<Conversation ticket={ticket} closeTo={closeTo} />
+							) : (
+								<TicketState
+									isLoading={isLoading}
+									error={error}
+									retry={() => refetch()}
+								/>
+							)}
+						</section>
+						<section className={classes.panel} aria-label={t`Details`}>
+							{ticket && (
+								<TicketInfo key={ticket.id} ticket={ticket} onOrg={showOrg} />
+							)}
+						</section>
+					</>
+				)
 			)}
 		</div>
 	);
@@ -174,11 +184,14 @@ function Queues({
 	write,
 	metrics,
 	onMetrics,
+	wide,
 }: {
 	params: URLSearchParams;
 	write: Write;
 	metrics: boolean;
 	onMetrics: () => void;
+	/** The queue is the whole page: rows spread into columns. */
+	wide: boolean;
 }) {
 	const queue = asQueue(params.get("queue"));
 	const q = params.get("q") ?? "";
@@ -256,6 +269,7 @@ function Queues({
 					})}
 				</Group>
 				<TextInput
+					maw={wide ? 420 : undefined}
 					aria-label={t`Search`}
 					placeholder={t`Number, subject, organisation or email`}
 					leftSection={<MagnifyingGlassIcon size={16} />}
@@ -316,11 +330,36 @@ function Queues({
 					</Text>
 				)}
 				{tickets && tickets.length > 0 && (
-					<ul className={classes.rows}>
-						{tickets.map((row) => (
-							<Row key={row.id} row={row} />
-						))}
-					</ul>
+					<>
+						{wide && (
+							<div className={classes.columns} aria-hidden="true">
+								<span />
+								<span>
+									<Trans>Ticket</Trans>
+								</span>
+								<span>
+									<Trans>Requester</Trans>
+								</span>
+								<span>
+									<Trans>Status</Trans>
+								</span>
+								<span>
+									<Trans>Source</Trans>
+								</span>
+								<span>
+									<Trans>Assignee</Trans>
+								</span>
+								<span>
+									<Trans>Updated</Trans>
+								</span>
+							</div>
+						)}
+						<ul className={classes.rows}>
+							{tickets.map((row) => (
+								<Row key={row.id} row={row} wide={wide} />
+							))}
+						</ul>
+					</>
 				)}
 			</div>
 			<StaffNewTicketModal opened={opening} onClose={open.close} />
@@ -328,7 +367,7 @@ function Queues({
 	);
 }
 
-function Row({ row }: { row: InboxListRow }) {
+function Row({ row, wide }: { row: InboxListRow; wide: boolean }) {
 	const { ticketId } = useParams();
 	const { search } = useLocation();
 	const { language } = useLanguage();
@@ -341,10 +380,89 @@ function Row({ row }: { row: InboxListRow }) {
 	keep.delete("metrics");
 	if (keep.get("queue") === "metrics") keep.delete("queue");
 	const kept = keep.toString();
+	const to = `/admin/support/${row.id}${kept ? `?${kept}` : ""}`;
+	const whoLine = (
+		<Text
+			size="sm"
+			className={classes.truncate}
+			data-testid="support-inbox-who"
+		>
+			{who}
+			{place && (
+				<Text span c="dimmed" inherit>
+					{` · ${place}`}
+				</Text>
+			)}
+		</Text>
+	);
+	const subject = (
+		<Text
+			size="sm"
+			className={classes.truncate}
+			c={resolved ? "dimmed" : undefined}
+			data-testid="support-inbox-subject"
+		>
+			<Text span c="dimmed" inherit>
+				#{row.number}
+			</Text>{" "}
+			{row.subject}
+		</Text>
+	);
+	const preview = last && (
+		<Text
+			size="xs"
+			c="dimmed"
+			className={classes.truncate}
+			data-testid="support-inbox-preview"
+		>
+			{last.visibility === "internal_note" ? t`Note: ${last.body}` : last.body}
+		</Text>
+	);
+	const when = (
+		<Text size="xs" c="dimmed" style={{ whiteSpace: "nowrap" }}>
+			{shortWhen(row.updated_at, language)}
+		</Text>
+	);
+	if (wide)
+		return (
+			<li>
+				<I18nLink
+					to={to}
+					className={`${classes.row} ${classes.wide}`}
+					data-testid="support-inbox-row"
+				>
+					<PersonAvatar
+						person={{ email: row.requester_email, name: who }}
+						size={28}
+					/>
+					<Stack gap={2} miw={0}>
+						{subject}
+						{preview}
+					</Stack>
+					<div className={classes.cell}>{whoLine}</div>
+					<Group gap={6} wrap="nowrap" miw={0}>
+						<StaffStatusBadge row={row} />
+						<IdeaBadge kind={row.kind} />
+					</Group>
+					<Text
+						size="xs"
+						c="dimmed"
+						className={classes.truncate}
+						data-testid="support-inbox-source"
+					>
+						{staffSourceLabel(row.source)}
+					</Text>
+					<div className={classes.cell}>
+						<AssigneeMark row={row} />
+					</div>
+					{when}
+				</I18nLink>
+			</li>
+		);
 	return (
 		<li>
 			<I18nLink
-				to={`/admin/support/${row.id}${kept ? `?${kept}` : ""}`}
+				to={to}
 				className={classes.row}
 				aria-current={row.id === ticketId ? "page" : undefined}
 				data-testid="support-inbox-row"
@@ -355,45 +473,11 @@ function Row({ row }: { row: InboxListRow }) {
 				/>
 				<Stack gap={2} miw={0} style={{ flex: 1 }}>
 					<div className={classes.line}>
-						<Text
-							size="sm"
-							className={classes.truncate}
-							data-testid="support-inbox-who"
-						>
-							{who}
-							{place && (
-								<Text span c="dimmed" inherit>
-									{` · ${place}`}
-								</Text>
-							)}
-						</Text>
-						<Text size="xs" c="dimmed" style={{ whiteSpace: "nowrap" }}>
-							{shortWhen(row.updated_at, language)}
-						</Text>
+						{whoLine}
+						{when}
 					</div>
-					<Text
-						size="sm"
-						className={classes.truncate}
-						c={resolved ? "dimmed" : undefined}
-						data-testid="support-inbox-subject"
-					>
-						<Text span c="dimmed" inherit>
-							#{row.number}
-						</Text>{" "}
-						{row.subject}
-					</Text>
-					{last && (
-						<Text
-							size="xs"
-							c="dimmed"
-							className={classes.truncate}
-							data-testid="support-inbox-preview"
-						>
-							{last.visibility === "internal_note"
-								? t`Note: ${last.body}`
-								: last.body}
-						</Text>
-					)}
+					{subject}
+					{preview}
 					<div className={classes.tags}>
 						<StaffStatusBadge row={row} />
 						<IdeaBadge kind={row.kind} />

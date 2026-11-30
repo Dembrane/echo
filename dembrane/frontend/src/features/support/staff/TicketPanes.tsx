@@ -1,6 +1,7 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import {
+	ActionIcon,
 	Anchor,
 	Box,
 	Button,
@@ -14,7 +15,7 @@ import {
 	Title,
 	UnstyledButton,
 } from "@mantine/core";
-import { ArrowSquareOutIcon, CheckIcon } from "@phosphor-icons/react";
+import { ArrowSquareOutIcon, CheckIcon, XIcon } from "@phosphor-icons/react";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { useFormatDate } from "@/components/announcement/utils/dateUtils";
 import {
@@ -50,7 +51,14 @@ import {
 import { StaffStatusBadge } from "./parts";
 
 /** The middle panel: the thread and the composer. */
-export function Conversation({ ticket }: { ticket: StaffTicket }) {
+export function Conversation({
+	ticket,
+	closeTo,
+}: {
+	ticket: StaffTicket;
+	/** Back to the queue alone. */
+	closeTo: string;
+}) {
 	return (
 		<>
 			<Box className={classes.conversationHead}>
@@ -68,6 +76,16 @@ export function Conversation({ ticket }: { ticket: StaffTicket }) {
 					<Group gap={6} wrap="nowrap" style={{ flexShrink: 0 }}>
 						<StaffStatusBadge row={ticket} />
 						<IdeaBadge kind={ticket.kind} />
+						<ActionIcon
+							component={I18nLink}
+							to={closeTo}
+							variant="subtle"
+							color="gray"
+							aria-label={t`Close`}
+							data-testid="support-staff-close"
+						>
+							<XIcon size={18} />
+						</ActionIcon>
 					</Group>
 				</Group>
 			</Box>
@@ -540,20 +558,13 @@ function CameFrom({ ticket }: { ticket: StaffTicket }) {
 	);
 }
 
-// The API pins it to PostHog; checked again since it becomes a link.
-const replayOf = (client: StaffTicket["client"]) =>
-	/^https?:\/\//i.test(client?.replay_url ?? "")
-		? client?.replay_url
-		: undefined;
-
 const hasClient = (client: StaffTicket["client"]) =>
 	!!(
 		client?.browser ||
 		client?.release ||
 		client?.locale ||
 		client?.viewport ||
-		client?.last_error ||
-		replayOf(client)
+		client?.last_error
 	);
 
 function ClientLine({ client }: { client: StaffTicket["client"] }) {
@@ -574,7 +585,6 @@ function ClientLine({ client }: { client: StaffTicket["client"] }) {
 		client?.locale,
 		client?.viewport,
 	].filter(Boolean);
-	const replay = replayOf(client);
 	return (
 		<Stack gap={2}>
 			<Text size="xs" c="dimmed">
@@ -589,11 +599,6 @@ function ClientLine({ client }: { client: StaffTicket["client"] }) {
 				<Text size="sm" c="var(--app-danger)">
 					{lastError}
 				</Text>
-			)}
-			{replay && (
-				<Anchor href={replay} target="_blank" rel="noreferrer" size="sm">
-					<Trans>Session replay</Trans>
-				</Anchor>
 			)}
 		</Stack>
 	);
