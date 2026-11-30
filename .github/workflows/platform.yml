@@ -380,6 +380,11 @@ jobs:
         run: pnpm lint
       - name: Type check
         run: pnpm exec tsc
+      # The design grammar (src/styles/rules.css, PR #1139). Fails when a file has more
+      # findings of a rule than scripts/grammar-baseline.json allows; it reads the source
+      # with the installed typescript.
+      - name: Check the design grammar
+        run: pnpm check:grammar
       # Fails when extract or compile changes a catalog, or when a locale lacks a message
       # English has. Fill gaps locally with `pnpm translations:fill` (Gemini EU; entries land
       # in each catalog's machine-translations.json for review) and commit the result.

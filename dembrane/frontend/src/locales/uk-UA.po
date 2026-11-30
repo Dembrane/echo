@@ -633,7 +633,7 @@ msgstr "{argumentCount, plural, one {# аргумент} few {# аргумент
 msgid "{argumentCount, plural, one {# argument} other {# arguments}} from {conversationCount, plural, one {# conversation} other {# conversations}}"
 msgstr "{argumentCount, plural, one {# аргумент} few {# аргументи} many {# аргументів} other {# аргументу}} з {conversationCount, plural, one {# розмови} few {# розмов} many {# розмов} other {# розмови}}"
 
-#: src/components/auth/SignedInElsewhere.tsx:98
+#: src/components/auth/SignedInElsewhere.tsx:97
 msgid "{browser} on {platform}"
 msgstr "{browser} на {platform}"
 
@@ -937,7 +937,7 @@ msgstr "Надіслано запрошень: {sentCount}."
 msgid "{settings, plural, one {# setting suggested.} other {# settings suggested.}}"
 msgstr "{settings, plural, one {Запропоновано # налаштування.} few {Запропоновано # налаштування.} many {Запропоновано # налаштувань.} other {Запропоновано # налаштування.}}"
 
-#: src/routes/admin/AiCostsPanel.tsx:708
+#: src/routes/admin/AiCostsPanel.tsx:689
 msgid "{share} of the total"
 msgstr "{share} від загального"
 
@@ -1388,7 +1388,7 @@ msgstr "Запит на доступ скасовано"
 msgid "Access requests"
 msgstr "Запити на доступ"
 
-#: src/routes/admin/AiCostsPanel.tsx:742
+#: src/routes/admin/AiCostsPanel.tsx:723
 #: src/routes/admin/AdminSettingsRoute.tsx:482
 #: src/routes/admin/AdminSettingsRoute.tsx:1067
 #: src/routes/admin/AdminSettingsRoute.tsx:1279
@@ -1440,7 +1440,7 @@ msgstr "Для акаунта встановлено керовану оплат
 msgid "Account set to managed."
 msgstr "Акаунт переведено в керовані."
 
-#: src/routes/admin/AiCostsPanel.tsx:686
+#: src/routes/admin/AiCostsPanel.tsx:667
 msgid "Accounts and providers"
 msgstr "Акаунти та провайдери"
 
@@ -1448,7 +1448,7 @@ msgstr "Акаунти та провайдери"
 msgid "Accounts billed"
 msgstr "Акаунти з виставленням рахунків"
 
-#: src/routes/admin/AiCostsPanel.tsx:688
+#: src/routes/admin/AiCostsPanel.tsx:669
 msgid "Accounts with AI calls"
 msgstr "Акаунти із запитами до ШІ"
 
@@ -1877,7 +1877,7 @@ msgstr "Бюджет на ШІ збережено"
 msgid "AI budget used up"
 msgstr "Бюджет ШІ вичерпано"
 
-#: src/routes/admin/AiCostsPanel.tsx:607
+#: src/routes/admin/AiCostsPanel.tsx:590
 msgid "AI costs"
 msgstr "Витрати на ШІ"
 
@@ -2783,7 +2783,7 @@ msgid "Back to live"
 msgstr "Назад до наживо"
 
 #: src/routes/auth/RequestPasswordReset.tsx:43
-#: src/components/auth/SignedInElsewhere.tsx:163
+#: src/components/auth/SignedInElsewhere.tsx:153
 msgid "Back to log in"
 msgstr "Назад до входу"
 
@@ -2904,7 +2904,7 @@ msgstr "Оплачується за тарифом вашої організац
 msgid "Billing"
 msgstr "Оплата"
 
-#: src/routes/admin/AiCostsPanel.tsx:690
+#: src/routes/admin/AiCostsPanel.tsx:671
 msgid "Billing accounts that made AI calls"
 msgstr "Платіжні акаунти з викликами ШІ"
 
@@ -2970,7 +2970,7 @@ msgstr "Використовуйте власну LLM"
 msgid "Browser"
 msgstr "Браузер"
 
-#: src/routes/admin/AiCostsPanel.tsx:748
+#: src/routes/admin/AiCostsPanel.tsx:729
 msgid "Budget"
 msgstr "Бюджет"
 
@@ -2986,7 +2986,7 @@ msgstr "Build custom dashboards with real-time conversation data"
 msgid "by {by}"
 msgstr "автор: {by}"
 
-#: src/routes/admin/AiCostsPanel.tsx:717
+#: src/routes/admin/AiCostsPanel.tsx:698
 msgid "By account"
 msgstr "За акаунтом"
 
@@ -2994,11 +2994,11 @@ msgstr "За акаунтом"
 msgid "By deleting this project, you will delete all the data associated with it. This action cannot be undone. Are you absolutely sure?"
 msgstr "By deleting this project, you will delete all the data associated with it. This action cannot be undone. Are you absolutely sure?"
 
-#: src/routes/admin/AiCostsPanel.tsx:239
+#: src/routes/admin/AiCostsPanel.tsx:227
 msgid "By feature group"
 msgstr "За групою функцій"
 
-#: src/routes/admin/AiCostsPanel.tsx:247
+#: src/routes/admin/AiCostsPanel.tsx:235
 msgid "By model"
 msgstr "За моделями"
 
@@ -3015,7 +3015,7 @@ msgstr "За тегом"
 msgid "C_Med: {0}"
 msgstr "C_Med: {0}"
 
-#: src/routes/admin/AiCostsPanel.tsx:675
+#: src/routes/admin/AiCostsPanel.tsx:656
 msgid "Calls no account could be matched to"
 msgstr "Запити, яким не вдалося підібрати акаунт"
 
@@ -3325,7 +3325,7 @@ msgstr "Changing language during an active chat may lead to unexpected results. 
 msgid "Charge distance (viewport fraction): {0}"
 msgstr "Дистанція заряду (частка області перегляду): {0}"
 
-#: src/routes/admin/AiCostsPanel.tsx:659
+#: src/routes/admin/AiCostsPanel.tsx:640
 msgid "Charged to accounts"
 msgstr "Списано з акаунтів"
 
@@ -3494,7 +3494,7 @@ msgid "Choose a conversation"
 msgstr "Виберіть розмову"
 
 #: src/components/auth/SignedInElsewhere.tsx:71
-#: src/components/auth/SignedInElsewhere.tsx:91
+#: src/components/auth/SignedInElsewhere.tsx:90
 msgid "Choose a device to sign out"
 msgstr "Виберіть пристрій, на якому завершити сеанс"
 
@@ -4208,7 +4208,7 @@ msgstr "Копіювати URL-адресу"
 msgid "Copying…"
 msgstr "Копіювання…"
 
-#: src/routes/admin/AiCostsPanel.tsx:745
+#: src/routes/admin/AiCostsPanel.tsx:726
 msgid "Cost"
 msgstr "Вартість"
 
@@ -4254,7 +4254,7 @@ msgstr "Не вдалося завантажити методології."
 msgid "Could not load payments. Check auth and backend logs."
 msgstr "Не вдалося завантажити платежі. Перевірте авторизацію та логи сервера."
 
-#: src/routes/admin/AiCostsPanel.tsx:632
+#: src/routes/admin/AiCostsPanel.tsx:615
 msgid "Could not load the AI costs."
 msgstr "Не вдалося завантажити витрати на ШІ."
 
@@ -4800,7 +4800,7 @@ msgstr "Видалити робочий простір"
 msgid "Delete…"
 msgstr "Видалити…"
 
-#: src/routes/admin/AiCostsPanel.tsx:407
+#: src/routes/admin/AiCostsPanel.tsx:386
 msgid "Deleted"
 msgstr "Видалено"
 
@@ -5650,7 +5650,7 @@ msgstr "Кожні 5 хвилин"
 msgid "Every 60 minutes"
 msgstr "Кожні 60 хвилин"
 
-#: src/routes/admin/AiCostsPanel.tsx:610
+#: src/routes/admin/AiCostsPanel.tsx:593
 msgid "Every AI call on every tier, priced in euros. Free accounts show their budget. Click a row for its breakdown."
 msgstr "Кожен виклик ШІ на всіх рівнях, у євро. Для акаунтів Free показано бюджет. Натисніть на рядок для деталей."
 
@@ -5671,7 +5671,7 @@ msgstr "Усі запитання клієнтів з усіх організа�
 msgid "Every member's connection that names this organisation."
 msgstr "Усі підключення учасників, які вказують на цю організацію."
 
-#: src/routes/admin/AiCostsPanel.tsx:655
+#: src/routes/admin/AiCostsPanel.tsx:636
 msgid "Every priced AI call, all tiers"
 msgstr "Усі платні виклики ШІ, усі рівні"
 
@@ -6325,11 +6325,11 @@ msgstr "Текст обрамлення"
 msgid "Framing"
 msgstr "Фреймінг"
 
-#: src/routes/admin/AiCostsPanel.tsx:696
+#: src/routes/admin/AiCostsPanel.tsx:677
 msgid "Free accounts at 100% or more"
 msgstr "Акаунти Free на 100% або більше"
 
-#: src/routes/admin/AiCostsPanel.tsx:694
+#: src/routes/admin/AiCostsPanel.tsx:675
 msgid "Free accounts at or over budget"
 msgstr "Акаунти Free, що вичерпали або перевищили бюджет"
 
@@ -7043,7 +7043,7 @@ msgstr "Неактивний"
 msgid "Inbox"
 msgstr "Вхідні"
 
-#: src/routes/admin/AiCostsPanel.tsx:664
+#: src/routes/admin/AiCostsPanel.tsx:645
 msgid "incl. {deleted} from removed accounts"
 msgstr "вкл. {deleted} з видалених акаунтів"
 
@@ -7107,7 +7107,7 @@ msgstr "Переглянути відсутні аргументи"
 msgid "Instructions for generating the verification outcome"
 msgstr "Instructions for generating the verification outcome"
 
-#: src/routes/admin/AiCostsPanel.tsx:679
+#: src/routes/admin/AiCostsPanel.tsx:660
 #: src/features/support/staff/labels.ts:17
 #: src/features/support/staff/StaffNewTicketModal.tsx:88
 msgid "Internal"
@@ -7587,7 +7587,7 @@ msgstr "Граф знань"
 msgid "Language"
 msgstr "Language"
 
-#: src/components/auth/SignedInElsewhere.tsx:117
+#: src/components/auth/SignedInElsewhere.tsx:114
 msgid "Last active {lastActiveAt}"
 msgstr "Остання активність: {lastActiveAt}"
 
@@ -7603,7 +7603,7 @@ msgstr "Останній день з цим бюджетом"
 msgid "Last error"
 msgstr "Остання помилка"
 
-#: src/routes/admin/AiCostsPanel.tsx:622
+#: src/routes/admin/AiCostsPanel.tsx:605
 #: src/routes/admin/AdminSettingsRoute.tsx:258
 #: src/components/workspace/PeriodSelect.tsx:17
 msgid "Last month"
@@ -8859,15 +8859,15 @@ msgstr "Ні"
 msgid "No access"
 msgstr "Немає доступу"
 
-#: src/routes/admin/AiCostsPanel.tsx:666
+#: src/routes/admin/AiCostsPanel.tsx:647
 msgid "No account was charged"
 msgstr "Кошти з рахунку не списувалися"
 
-#: src/routes/admin/AiCostsPanel.tsx:724
+#: src/routes/admin/AiCostsPanel.tsx:705
 msgid "No account was charged in {month}."
 msgstr "Жодного акаунта не було списано в {month}."
 
-#: src/routes/admin/AiCostsPanel.tsx:722
+#: src/routes/admin/AiCostsPanel.tsx:703
 msgid "No account was charged this month."
 msgstr "Цього місяця з жодного акаунта не стягувалася плата."
 
@@ -8891,11 +8891,11 @@ msgstr "Викликів агента ще не було."
 msgid "No agents connected yet."
 msgstr "Жодного агента ще не підключено."
 
-#: src/routes/admin/AiCostsPanel.tsx:644
+#: src/routes/admin/AiCostsPanel.tsx:625
 msgid "No AI costs recorded for {month}."
 msgstr "Немає витрат на ШІ за {month}."
 
-#: src/routes/admin/AiCostsPanel.tsx:642
+#: src/routes/admin/AiCostsPanel.tsx:623
 msgid "No AI costs recorded this month."
 msgstr "Цього місяця витрат на ШІ не зафіксовано."
 
@@ -9888,7 +9888,7 @@ msgstr "Відкрити {0}"
 msgid "Open {label}"
 msgstr "Відкрити {label}"
 
-#: src/routes/admin/AiCostsPanel.tsx:377
+#: src/routes/admin/AiCostsPanel.tsx:362
 #: src/routes/admin/AdminSettingsRoute.tsx:1370
 msgid "Open account actions"
 msgstr "Відкрити дії з акаунтом"
@@ -11262,7 +11262,7 @@ msgstr "Захистіть вхід за допомогою двофакторн
 msgid "Proudly hosted in the EU"
 msgstr "З гордістю розміщено в ЄС"
 
-#: src/routes/admin/AiCostsPanel.tsx:705
+#: src/routes/admin/AiCostsPanel.tsx:686
 msgid "Provider: {provider}"
 msgstr "Провайдер: {provider}"
 
@@ -12885,11 +12885,11 @@ msgstr "Переглянути тарифи"
 msgid "See the arguments from your conversations and the quotes behind them on the Map."
 msgstr "Переглядайте на Карті аргументи з ваших розмов і цитати, на яких вони ґрунтуються."
 
-#: src/routes/project/present/MapFreeNotice.tsx:62
-#: src/components/workspace/FreeAllowanceBanner.tsx:88
+#: src/routes/project/present/MapFreeNotice.tsx:61
+#: src/components/workspace/FreeAllowanceBanner.tsx:87
 #: src/components/report/UpdateReportModalButton.tsx:223
 #: src/components/report/CreateReportForm.tsx:182
-#: src/components/popcorn/AiBudgetNotice.tsx:50
+#: src/components/popcorn/AiBudgetNotice.tsx:49
 #: src/components/chat/FreeTierChatGate.tsx:62
 msgid "See upgrade options"
 msgstr "Варіанти покращення тарифу"
@@ -13423,7 +13423,7 @@ msgstr "Показати всі розмови"
 msgid "Show audio player"
 msgstr "Show audio player"
 
-#: src/routes/admin/AiCostsPanel.tsx:349
+#: src/routes/admin/AiCostsPanel.tsx:334
 msgid "Show breakdown"
 msgstr "Показати деталізацію"
 
@@ -13621,7 +13621,7 @@ msgstr "Поруч"
 msgid "Sidebar couldn't load."
 msgstr "Не вдалося завантажити бічну панель."
 
-#: src/components/auth/SignedInElsewhere.tsx:150
+#: src/components/auth/SignedInElsewhere.tsx:140
 msgid "Sign out selected device and continue"
 msgstr "Завершити сеанс на вибраному пристрої та продовжити"
 
@@ -13870,7 +13870,7 @@ msgstr "Specific Details - Selected conversations"
 msgid "Specific Details chat respects manual conversation selection."
 msgstr "Чат конкретних деталей враховує ручний вибір розмов."
 
-#: src/routes/admin/AiCostsPanel.tsx:650
+#: src/routes/admin/AiCostsPanel.tsx:631
 msgid "Spend"
 msgstr "Витрати"
 
@@ -13885,7 +13885,7 @@ msgstr "Фокус"
 msgid "Staff"
 msgstr "Персонал"
 
-#: src/routes/admin/AiCostsPanel.tsx:682
+#: src/routes/admin/AiCostsPanel.tsx:663
 msgid "Staff demos and voice outside projects"
 msgstr "Демо персоналу та голос поза проєктами"
 
@@ -14634,7 +14634,7 @@ msgstr "[Довідку](https://docs.dembrane.com/) переписано й о�
 msgid "The 15-second skip buttons now sit together, so it is easier to replay a moment."
 msgstr "Кнопки перемотування на 15 секунд тепер разом, тож легше переслухати момент."
 
-#: src/routes/admin/AiCostsPanel.tsx:667
+#: src/routes/admin/AiCostsPanel.tsx:648
 msgid "The account rows below"
 msgstr "Рядки акаунтів нижче"
 
@@ -14917,7 +14917,7 @@ msgstr "Організацію, для якої було створено це �
 msgid "The original statements are unavailable for this older result."
 msgstr "Початкові твердження недоступні для цього старішого результату."
 
-#: src/components/auth/SignedInElsewhere.tsx:153
+#: src/components/auth/SignedInElsewhere.tsx:143
 msgid "The other device will stay signed in."
 msgstr "На іншому пристрої сеанс залишиться активним."
 
@@ -15379,7 +15379,7 @@ msgstr "Ця мапа містить {count} аргументів. Її відо
 msgid "This marks the training cancelled. You can reopen it later from the same menu."
 msgstr "Це позначає тренінг як скасований. Ви зможете відновити його пізніше з цього ж меню."
 
-#: src/routes/admin/AiCostsPanel.tsx:621
+#: src/routes/admin/AiCostsPanel.tsx:604
 #: src/routes/admin/AdminSettingsRoute.tsx:257
 #: src/components/workspace/PeriodSelect.tsx:16
 msgid "This month"
@@ -15889,8 +15889,8 @@ msgstr "Інструменти"
 msgid "Top categories this month"
 msgstr "Головні категорії цього місяця"
 
-#: src/routes/admin/AiCostsPanel.tsx:530
-#: src/routes/admin/AiCostsPanel.tsx:754
+#: src/routes/admin/AiCostsPanel.tsx:512
+#: src/routes/admin/AiCostsPanel.tsx:735
 msgid "Top feature group"
 msgstr "Найпопулярніша група функцій"
 
@@ -15922,7 +15922,7 @@ msgstr "total"
 msgid "Total"
 msgstr "Усього"
 
-#: src/routes/admin/AiCostsPanel.tsx:652
+#: src/routes/admin/AiCostsPanel.tsx:633
 msgid "Total cost"
 msgstr "Загальна вартість"
 
@@ -16279,7 +16279,7 @@ msgstr "Unable to process this chunk"
 msgid "Unassigned"
 msgstr "Не призначено"
 
-#: src/routes/admin/AiCostsPanel.tsx:672
+#: src/routes/admin/AiCostsPanel.tsx:653
 msgid "Unattributed"
 msgstr "Без прив'язки"
 
@@ -16317,7 +16317,7 @@ msgstr "Unknown"
 msgid "Unknown date"
 msgstr "Невідома дата"
 
-#: src/components/auth/SignedInElsewhere.tsx:99
+#: src/components/auth/SignedInElsewhere.tsx:98
 msgid "Unknown device"
 msgstr "Невідомий пристрій"
 
@@ -16745,7 +16745,7 @@ msgstr "Використовуйте українську мову для чат
 msgid "use your voice in chat"
 msgstr "використовувати голос у чаті"
 
-#: src/routes/admin/AiCostsPanel.tsx:751
+#: src/routes/admin/AiCostsPanel.tsx:732
 msgid "Used"
 msgstr "Використано"
 

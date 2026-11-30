@@ -633,7 +633,7 @@ msgstr "{argumentCount, plural, one {# argument} other {# argumenten}}"
 msgid "{argumentCount, plural, one {# argument} other {# arguments}} from {conversationCount, plural, one {# conversation} other {# conversations}}"
 msgstr "{argumentCount, plural, one {# argument} other {# argumenten}} uit {conversationCount, plural, one {# gesprek} other {# gesprekken}}"
 
-#: src/components/auth/SignedInElsewhere.tsx:98
+#: src/components/auth/SignedInElsewhere.tsx:97
 msgid "{browser} on {platform}"
 msgstr "{browser} op {platform}"
 
@@ -937,7 +937,7 @@ msgstr "{sentCount} uitnodigingen verstuurd."
 msgid "{settings, plural, one {# setting suggested.} other {# settings suggested.}}"
 msgstr "{settings, plural, one {# instelling voorgesteld.} other {# instellingen voorgesteld.}}"
 
-#: src/routes/admin/AiCostsPanel.tsx:708
+#: src/routes/admin/AiCostsPanel.tsx:689
 msgid "{share} of the total"
 msgstr "{share} van het totaal"
 
@@ -1388,7 +1388,7 @@ msgstr "Toegangsverzoek ingetrokken"
 msgid "Access requests"
 msgstr "Toegangsverzoeken"
 
-#: src/routes/admin/AiCostsPanel.tsx:742
+#: src/routes/admin/AiCostsPanel.tsx:723
 #: src/routes/admin/AdminSettingsRoute.tsx:482
 #: src/routes/admin/AdminSettingsRoute.tsx:1067
 #: src/routes/admin/AdminSettingsRoute.tsx:1279
@@ -1440,7 +1440,7 @@ msgstr "Account overgezet naar facturatie via dembrane."
 msgid "Account set to managed."
 msgstr "Account op beheerd gezet."
 
-#: src/routes/admin/AiCostsPanel.tsx:686
+#: src/routes/admin/AiCostsPanel.tsx:667
 msgid "Accounts and providers"
 msgstr "Accounts en providers"
 
@@ -1448,7 +1448,7 @@ msgstr "Accounts en providers"
 msgid "Accounts billed"
 msgstr "Gefactureerde accounts"
 
-#: src/routes/admin/AiCostsPanel.tsx:688
+#: src/routes/admin/AiCostsPanel.tsx:669
 msgid "Accounts with AI calls"
 msgstr "Accounts met AI-aanroepen"
 
@@ -1877,7 +1877,7 @@ msgstr "AI-budget opgeslagen"
 msgid "AI budget used up"
 msgstr "AI-budget is op"
 
-#: src/routes/admin/AiCostsPanel.tsx:607
+#: src/routes/admin/AiCostsPanel.tsx:590
 msgid "AI costs"
 msgstr "AI-kosten"
 
@@ -2780,7 +2780,7 @@ msgid "Back to live"
 msgstr "Terug naar live"
 
 #: src/routes/auth/RequestPasswordReset.tsx:43
-#: src/components/auth/SignedInElsewhere.tsx:163
+#: src/components/auth/SignedInElsewhere.tsx:153
 msgid "Back to log in"
 msgstr "Terug naar inloggen"
 
@@ -2901,7 +2901,7 @@ msgstr "Gefactureerd onder het abonnement van je organisatie, samen met je ander
 msgid "Billing"
 msgstr "Facturering"
 
-#: src/routes/admin/AiCostsPanel.tsx:690
+#: src/routes/admin/AiCostsPanel.tsx:671
 msgid "Billing accounts that made AI calls"
 msgstr "Facturatie-accounts met AI-calls"
 
@@ -2967,7 +2967,7 @@ msgstr "Gebruik je eigen LLM"
 msgid "Browser"
 msgstr "Browser"
 
-#: src/routes/admin/AiCostsPanel.tsx:748
+#: src/routes/admin/AiCostsPanel.tsx:729
 msgid "Budget"
 msgstr "Budget"
 
@@ -2983,7 +2983,7 @@ msgstr "Aangepaste dashboards bouwen met realtime conversatiegegevens"
 msgid "by {by}"
 msgstr "door {by}"
 
-#: src/routes/admin/AiCostsPanel.tsx:717
+#: src/routes/admin/AiCostsPanel.tsx:698
 msgid "By account"
 msgstr "Per account"
 
@@ -2991,11 +2991,11 @@ msgstr "Per account"
 msgid "By deleting this project, you will delete all the data associated with it. This action cannot be undone. Are you absolutely sure?"
 msgstr "Door dit project te verwijderen, verwijder je alle bijbehorende gegevens. Deze actie kan niet ongedaan worden gemaakt. Weet je het absoluut zeker?"
 
-#: src/routes/admin/AiCostsPanel.tsx:239
+#: src/routes/admin/AiCostsPanel.tsx:227
 msgid "By feature group"
 msgstr "Per functiegroep"
 
-#: src/routes/admin/AiCostsPanel.tsx:247
+#: src/routes/admin/AiCostsPanel.tsx:235
 msgid "By model"
 msgstr "Per model"
 
@@ -3012,7 +3012,7 @@ msgstr "Op tag"
 msgid "C_Med: {0}"
 msgstr "C_Med: {0}"
 
-#: src/routes/admin/AiCostsPanel.tsx:675
+#: src/routes/admin/AiCostsPanel.tsx:656
 msgid "Calls no account could be matched to"
 msgstr "Aanroepen die aan geen enkel account konden worden gekoppeld"
 
@@ -3322,7 +3322,7 @@ msgstr "Wijziging van de taal tijdens een actief gesprek kan onverwachte resulta
 msgid "Charge distance (viewport fraction): {0}"
 msgstr "Laadafstand (viewport-fractie): {0}"
 
-#: src/routes/admin/AiCostsPanel.tsx:659
+#: src/routes/admin/AiCostsPanel.tsx:640
 msgid "Charged to accounts"
 msgstr "In rekening gebracht bij accounts"
 
@@ -3491,7 +3491,7 @@ msgid "Choose a conversation"
 msgstr "Kies een gesprek"
 
 #: src/components/auth/SignedInElsewhere.tsx:71
-#: src/components/auth/SignedInElsewhere.tsx:91
+#: src/components/auth/SignedInElsewhere.tsx:90
 msgid "Choose a device to sign out"
 msgstr "Kies een apparaat om uit te loggen"
 
@@ -4205,7 +4205,7 @@ msgstr "Kopieer URL"
 msgid "Copying…"
 msgstr "Kopiëren…"
 
-#: src/routes/admin/AiCostsPanel.tsx:745
+#: src/routes/admin/AiCostsPanel.tsx:726
 msgid "Cost"
 msgstr "Kosten"
 
@@ -4251,7 +4251,7 @@ msgstr "Kon de methodologieën niet laden."
 msgid "Could not load payments. Check auth and backend logs."
 msgstr "Betalingen konden niet worden geladen. Controleer de authenticatie en de backend-logs."
 
-#: src/routes/admin/AiCostsPanel.tsx:632
+#: src/routes/admin/AiCostsPanel.tsx:615
 msgid "Could not load the AI costs."
 msgstr "Kon de AI-kosten niet laden."
 
@@ -4797,7 +4797,7 @@ msgstr "Werkruimte verwijderen"
 msgid "Delete…"
 msgstr "Verwijderen…"
 
-#: src/routes/admin/AiCostsPanel.tsx:407
+#: src/routes/admin/AiCostsPanel.tsx:386
 msgid "Deleted"
 msgstr "Verwijderd"
 
@@ -5647,7 +5647,7 @@ msgstr "Elke 5 minuten"
 msgid "Every 60 minutes"
 msgstr "Elke 60 minuten"
 
-#: src/routes/admin/AiCostsPanel.tsx:610
+#: src/routes/admin/AiCostsPanel.tsx:593
 msgid "Every AI call on every tier, priced in euros. Free accounts show their budget. Click a row for its breakdown."
 msgstr "Elke AI-call op elk niveau, geprijsd in euro's. Free-accounts tonen hun budget. Klik op een rij voor de uitsplitsing."
 
@@ -5668,7 +5668,7 @@ msgstr "Elke klantvraag, over alle organisaties heen."
 msgid "Every member's connection that names this organisation."
 msgstr "Elke verbinding van leden die naar deze organisatie verwijst."
 
-#: src/routes/admin/AiCostsPanel.tsx:655
+#: src/routes/admin/AiCostsPanel.tsx:636
 msgid "Every priced AI call, all tiers"
 msgstr "Elke geprijsde AI-call, alle niveaus"
 
@@ -6322,11 +6322,11 @@ msgstr "Tekst in het kader"
 msgid "Framing"
 msgstr "Kader"
 
-#: src/routes/admin/AiCostsPanel.tsx:696
+#: src/routes/admin/AiCostsPanel.tsx:677
 msgid "Free accounts at 100% or more"
 msgstr "Free-accounts op 100% of meer"
 
-#: src/routes/admin/AiCostsPanel.tsx:694
+#: src/routes/admin/AiCostsPanel.tsx:675
 msgid "Free accounts at or over budget"
 msgstr "Free-accounts op of over budget"
 
@@ -7040,7 +7040,7 @@ msgstr "Inactief"
 msgid "Inbox"
 msgstr "Inbox"
 
-#: src/routes/admin/AiCostsPanel.tsx:664
+#: src/routes/admin/AiCostsPanel.tsx:645
 msgid "incl. {deleted} from removed accounts"
 msgstr "incl. {deleted} van verwijderde accounts"
 
@@ -7104,7 +7104,7 @@ msgstr "Ontbrekende argumenten bekijken"
 msgid "Instructions for generating the verification outcome"
 msgstr "Instructies voor het genereren van het verificatieresultaat"
 
-#: src/routes/admin/AiCostsPanel.tsx:679
+#: src/routes/admin/AiCostsPanel.tsx:660
 #: src/features/support/staff/labels.ts:17
 #: src/features/support/staff/StaffNewTicketModal.tsx:88
 msgid "Internal"
@@ -7584,7 +7584,7 @@ msgstr "Kennisgraaf"
 msgid "Language"
 msgstr "Taal"
 
-#: src/components/auth/SignedInElsewhere.tsx:117
+#: src/components/auth/SignedInElsewhere.tsx:114
 msgid "Last active {lastActiveAt}"
 msgstr "Laatst actief: {lastActiveAt}"
 
@@ -7600,7 +7600,7 @@ msgstr "Laatste dag met dit budget"
 msgid "Last error"
 msgstr "Laatste fout"
 
-#: src/routes/admin/AiCostsPanel.tsx:622
+#: src/routes/admin/AiCostsPanel.tsx:605
 #: src/routes/admin/AdminSettingsRoute.tsx:258
 #: src/components/workspace/PeriodSelect.tsx:17
 msgid "Last month"
@@ -8856,15 +8856,15 @@ msgstr "Nee"
 msgid "No access"
 msgstr "Geen toegang"
 
-#: src/routes/admin/AiCostsPanel.tsx:666
+#: src/routes/admin/AiCostsPanel.tsx:647
 msgid "No account was charged"
 msgstr "Er zijn geen kosten in rekening gebracht"
 
-#: src/routes/admin/AiCostsPanel.tsx:724
+#: src/routes/admin/AiCostsPanel.tsx:705
 msgid "No account was charged in {month}."
 msgstr "Er zijn in {month} geen kosten in rekening gebracht bij accounts."
 
-#: src/routes/admin/AiCostsPanel.tsx:722
+#: src/routes/admin/AiCostsPanel.tsx:703
 msgid "No account was charged this month."
 msgstr "Er zijn deze maand geen kosten in rekening gebracht bij accounts."
 
@@ -8888,11 +8888,11 @@ msgstr "Nog geen aanroepen door agents."
 msgid "No agents connected yet."
 msgstr "Nog geen agents gekoppeld."
 
-#: src/routes/admin/AiCostsPanel.tsx:644
+#: src/routes/admin/AiCostsPanel.tsx:625
 msgid "No AI costs recorded for {month}."
 msgstr "Geen AI-kosten geregistreerd voor {month}."
 
-#: src/routes/admin/AiCostsPanel.tsx:642
+#: src/routes/admin/AiCostsPanel.tsx:623
 msgid "No AI costs recorded this month."
 msgstr "Geen AI-kosten geregistreerd deze maand."
 
@@ -9885,7 +9885,7 @@ msgstr "{0} openen"
 msgid "Open {label}"
 msgstr "Open {label}"
 
-#: src/routes/admin/AiCostsPanel.tsx:377
+#: src/routes/admin/AiCostsPanel.tsx:362
 #: src/routes/admin/AdminSettingsRoute.tsx:1370
 msgid "Open account actions"
 msgstr "Accountacties openen"
@@ -11259,7 +11259,7 @@ msgstr "Beveilig inloggen met tweestapsverificatie."
 msgid "Proudly hosted in the EU"
 msgstr "Met trots gehost in de EU"
 
-#: src/routes/admin/AiCostsPanel.tsx:705
+#: src/routes/admin/AiCostsPanel.tsx:686
 msgid "Provider: {provider}"
 msgstr "Provider: {provider}"
 
@@ -12882,11 +12882,11 @@ msgstr "Abonnementen bekijken"
 msgid "See the arguments from your conversations and the quotes behind them on the Map."
 msgstr "Bekijk de argumenten uit je gesprekken en de citaten erachter op de Map."
 
-#: src/routes/project/present/MapFreeNotice.tsx:62
-#: src/components/workspace/FreeAllowanceBanner.tsx:88
+#: src/routes/project/present/MapFreeNotice.tsx:61
+#: src/components/workspace/FreeAllowanceBanner.tsx:87
 #: src/components/report/UpdateReportModalButton.tsx:223
 #: src/components/report/CreateReportForm.tsx:182
-#: src/components/popcorn/AiBudgetNotice.tsx:50
+#: src/components/popcorn/AiBudgetNotice.tsx:49
 #: src/components/chat/FreeTierChatGate.tsx:62
 msgid "See upgrade options"
 msgstr "Bekijk upgrade-opties"
@@ -13420,7 +13420,7 @@ msgstr "Alle gesprekken tonen"
 msgid "Show audio player"
 msgstr "Toon audiospeler"
 
-#: src/routes/admin/AiCostsPanel.tsx:349
+#: src/routes/admin/AiCostsPanel.tsx:334
 msgid "Show breakdown"
 msgstr "Uitsplitsing weergeven"
 
@@ -13618,7 +13618,7 @@ msgstr "Naast elkaar"
 msgid "Sidebar couldn't load."
 msgstr "De zijbalk kon niet worden geladen."
 
-#: src/components/auth/SignedInElsewhere.tsx:150
+#: src/components/auth/SignedInElsewhere.tsx:140
 msgid "Sign out selected device and continue"
 msgstr "Geselecteerd apparaat uitloggen en doorgaan"
 
@@ -13867,7 +13867,7 @@ msgstr "Specifieke details - Geselecteerde gesprekken"
 msgid "Specific Details chat respects manual conversation selection."
 msgstr "Chat met Specifieke details respecteert handmatige gespreksselectie."
 
-#: src/routes/admin/AiCostsPanel.tsx:650
+#: src/routes/admin/AiCostsPanel.tsx:631
 msgid "Spend"
 msgstr "Uitgaven"
 
@@ -13882,7 +13882,7 @@ msgstr "Spotlight"
 msgid "Staff"
 msgstr "Personeel"
 
-#: src/routes/admin/AiCostsPanel.tsx:682
+#: src/routes/admin/AiCostsPanel.tsx:663
 msgid "Staff demos and voice outside projects"
 msgstr "Demo's van staff en spraak buiten projecten"
 
@@ -14631,7 +14631,7 @@ msgstr "De [helpdocumentatie](https://docs.dembrane.com/) is herschreven en up-t
 msgid "The 15-second skip buttons now sit together, so it is easier to replay a moment."
 msgstr "De knoppen om 15 seconden te verspringen staan nu samen, zodat je makkelijker terugluistert."
 
-#: src/routes/admin/AiCostsPanel.tsx:667
+#: src/routes/admin/AiCostsPanel.tsx:648
 msgid "The account rows below"
 msgstr "De accountrijen hieronder"
 
@@ -14914,7 +14914,7 @@ msgstr "De organisatie waarvoor deze uitnodiging was, is verwijderd. Er is niets
 msgid "The original statements are unavailable for this older result."
 msgstr "De oorspronkelijke stellingen zijn niet beschikbaar voor dit oudere resultaat."
 
-#: src/components/auth/SignedInElsewhere.tsx:153
+#: src/components/auth/SignedInElsewhere.tsx:143
 msgid "The other device will stay signed in."
 msgstr "Het andere apparaat blijft ingelogd."
 
@@ -15376,7 +15376,7 @@ msgstr "Deze kaart bevat {count} argumenten. Het weergeven kan veel van je appar
 msgid "This marks the training cancelled. You can reopen it later from the same menu."
 msgstr "Hiermee zet je de training op geannuleerd. Je kunt hem later via hetzelfde menu weer openen."
 
-#: src/routes/admin/AiCostsPanel.tsx:621
+#: src/routes/admin/AiCostsPanel.tsx:604
 #: src/routes/admin/AdminSettingsRoute.tsx:257
 #: src/components/workspace/PeriodSelect.tsx:16
 msgid "This month"
@@ -15886,8 +15886,8 @@ msgstr "Gereedschap"
 msgid "Top categories this month"
 msgstr "Topcategorieën deze maand"
 
-#: src/routes/admin/AiCostsPanel.tsx:530
-#: src/routes/admin/AiCostsPanel.tsx:754
+#: src/routes/admin/AiCostsPanel.tsx:512
+#: src/routes/admin/AiCostsPanel.tsx:735
 msgid "Top feature group"
 msgstr "Grootste functiegroep"
 
@@ -15919,7 +15919,7 @@ msgstr "totaal"
 msgid "Total"
 msgstr "Totaal"
 
-#: src/routes/admin/AiCostsPanel.tsx:652
+#: src/routes/admin/AiCostsPanel.tsx:633
 msgid "Total cost"
 msgstr "Totale kosten"
 
@@ -16274,7 +16274,7 @@ msgstr "Kan dit fragment niet verwerken"
 msgid "Unassigned"
 msgstr "Niet toegewezen"
 
-#: src/routes/admin/AiCostsPanel.tsx:672
+#: src/routes/admin/AiCostsPanel.tsx:653
 msgid "Unattributed"
 msgstr "Niet toegewezen"
 
@@ -16312,7 +16312,7 @@ msgstr "Onbekend"
 msgid "Unknown date"
 msgstr "Onbekende datum"
 
-#: src/components/auth/SignedInElsewhere.tsx:99
+#: src/components/auth/SignedInElsewhere.tsx:98
 msgid "Unknown device"
 msgstr "Onbekend apparaat"
 
@@ -16740,7 +16740,7 @@ msgstr "Gebruik Oekraïens voor chat en antwoorden aan deelnemers."
 msgid "use your voice in chat"
 msgstr "je stem in de chat gebruiken"
 
-#: src/routes/admin/AiCostsPanel.tsx:751
+#: src/routes/admin/AiCostsPanel.tsx:732
 msgid "Used"
 msgstr "Gebruikt"
 

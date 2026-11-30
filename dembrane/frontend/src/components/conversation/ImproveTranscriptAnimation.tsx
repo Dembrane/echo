@@ -499,7 +499,7 @@ export function ImproveTranscriptFrame({
 			{lines && (
 				<Text
 					size="sm"
-					mt={6}
+					mt="sm"
 					h="3em"
 					style={{ opacity: caption.opacity * out }}
 					data-testid="improve-transcript-line"

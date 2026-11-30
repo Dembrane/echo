@@ -155,15 +155,10 @@ function ShareLine({
 		</Text>
 	);
 	return (
-		<Stack gap={2} data-testid={testId}>
+		<Stack gap="xs" data-testid={testId}>
 			<Group justify="space-between" wrap="nowrap" gap="sm" align="flex-start">
 				<Stack gap={0} style={{ minWidth: 0 }}>
-					<Text
-						size={size}
-						fw={strong ? 600 : undefined}
-						truncate={narrow ? undefined : true}
-						title={name}
-					>
+					<Text size={size} truncate={narrow ? undefined : true} title={name}>
 						{name}
 					</Text>
 					{secondary}
@@ -172,7 +167,7 @@ function ShareLine({
 				<Group gap={8} wrap="nowrap" style={{ flexShrink: 0 }}>
 					{!narrow && callCount}
 					<Tooltip label={exactAiCost(cost)}>
-						<Text size={size} fw={strong ? 600 : undefined} style={hover}>
+						<Text size={size} style={hover}>
 							{formatAiCost(cost)}
 						</Text>
 					</Tooltip>
@@ -190,7 +185,7 @@ function ShareLine({
 
 function GroupBlock({ group }: { group: GroupCost }) {
 	return (
-		<Stack gap={6} data-testid={`ai-cost-group-${group.group}`}>
+		<Stack gap="xs" data-testid={`ai-cost-group-${group.group}`}>
 			<ShareLine
 				name={group.label}
 				calls={group.calls}
@@ -199,21 +194,14 @@ function GroupBlock({ group }: { group: GroupCost }) {
 				percent={group.percent}
 				bar="thick"
 			/>
-			<Stack gap={6} pl="md">
+			<Stack gap="xs" pl="md">
 				{group.operations.map((op) => (
 					<ShareLine
 						key={op.operation}
 						name={op.label}
 						secondary={
 							op.operation && op.label !== op.operation ? (
-								<Text
-									size="xs"
-									c="dimmed"
-									ff="monospace"
-									fz={11}
-									truncate
-									title={op.operation}
-								>
+								<Text size="xs" c="dimmed" truncate title={op.operation}>
 									{op.operation}
 								</Text>
 							) : undefined
@@ -235,17 +223,17 @@ function Breakdown({ account }: { account: AiCostAccount }) {
 	return (
 		<SimpleGrid cols={{ base: 1, md: 2 }} spacing="xl" px="md" py="sm">
 			<Stack gap="sm">
-				<Text size="xs" fw={600} tt="uppercase" c="dimmed">
+				<Title order={5}>
 					<Trans>By feature group</Trans>
-				</Text>
+				</Title>
 				{groups.map((g) => (
 					<GroupBlock key={g.group} group={g} />
 				))}
 			</Stack>
 			<Stack gap="sm">
-				<Text size="xs" fw={600} tt="uppercase" c="dimmed">
+				<Title order={5}>
 					<Trans>By model</Trans>
-				</Text>
+				</Title>
 				{account.by_model.map((m, i) => (
 					<ShareLine
 						key={`${m.model} ${m.provider}`}
@@ -289,7 +277,6 @@ function Stat({
 			<Tooltip label={title} disabled={!title} position="top-start">
 				<Text
 					size="lg"
-					fw={600}
 					data-testid={testId}
 					w="fit-content"
 					style={title ? hover : undefined}
@@ -326,9 +313,7 @@ const stripStyle = {
 function Strip({ title, children }: { title: string; children: ReactNode }) {
 	return (
 		<Stack gap={4}>
-			<Text size="xs" fw={600} tt="uppercase" c="dimmed">
-				{title}
-			</Text>
+			<Title order={5}>{title}</Title>
 			<Box style={stripStyle}>{children}</Box>
 		</Stack>
 	);
@@ -353,7 +338,7 @@ function ToggleButton({ open, onToggle }: Pick<RowProps, "open" | "onToggle">) {
 				onToggle();
 			}}
 		>
-			{open ? <CaretDownIcon size={18} /> : <CaretRightIcon size={18} />}
+			{open ? <CaretDownIcon size={20} /> : <CaretRightIcon size={20} />}
 		</ActionIcon>
 	);
 }
@@ -384,16 +369,10 @@ function ActionsButton({
 function AccountName({ account: a }: { account: AiCostAccount }) {
 	return (
 		<Stack gap={0} style={{ minWidth: 0 }}>
-			<Text
-				size="xs"
-				fw={500}
-				truncate
-				maw={260}
-				title={a.name || a.billing_account_id}
-			>
+			<Text size="xs" truncate maw={260} title={a.name || a.billing_account_id}>
 				{a.name || a.billing_account_id}
 			</Text>
-			<Group gap={6} wrap="nowrap">
+			<Group gap="xs">
 				<Text size="xs" c="dimmed" style={nowrap}>
 					{accountContext(a)}
 				</Text>
@@ -462,7 +441,7 @@ function CostRow({ account: a, open, onToggle, onOpenAccount }: RowProps) {
 				</Table.Td>
 				<Table.Td style={{ textAlign: "right" }}>
 					<Tooltip label={exactAiCost(a.cost_micro_eur)}>
-						<Text span size="xs" fw={500} style={hover}>
+						<Text span size="xs" style={hover}>
 							{formatAiCost(a.cost_micro_eur)}
 						</Text>
 					</Tooltip>
@@ -502,36 +481,40 @@ function CostCard({ account: a, open, onToggle, onOpenAccount }: RowProps) {
 	const id = a.billing_account_id;
 	return (
 		<Box style={cardStyle}>
-			<Stack
-				gap={6}
+			<Group
+				gap="xs"
 				p="xs"
+				wrap="nowrap"
+				align="flex-start"
 				data-testid={`ai-cost-row-${id}`}
 				onClick={onToggle}
 				style={{ cursor: "pointer" }}
 			>
-				<Group gap="xs" wrap="nowrap" align="flex-start">
-					<ToggleButton open={open} onToggle={onToggle} />
-					<Box style={{ flex: 1, minWidth: 0 }}>
-						<AccountName account={a} />
-					</Box>
-					<Tooltip label={exactAiCost(a.cost_micro_eur)}>
-						<Text size="sm" fw={600} style={hover}>
-							{formatAiCost(a.cost_micro_eur)}
+				<ToggleButton open={open} onToggle={onToggle} />
+				<Stack gap="xs" style={{ flex: 1, minWidth: 0 }}>
+					<Group gap="xs" wrap="nowrap" align="flex-start">
+						<Box style={{ flex: 1, minWidth: 0 }}>
+							<AccountName account={a} />
+						</Box>
+						<Tooltip label={exactAiCost(a.cost_micro_eur)}>
+							<Text size="sm" style={hover}>
+								{formatAiCost(a.cost_micro_eur)}
+							</Text>
+						</Tooltip>
+						<ActionsButton id={id} onOpenAccount={onOpenAccount} />
+					</Group>
+					<Group justify="space-between" wrap="nowrap" gap="sm">
+						<BudgetText account={a} />
+						<UsedCell account={a} />
+					</Group>
+					<Group gap="xs" wrap="nowrap">
+						<Text size="xs" c="dimmed">
+							<Trans>Top feature group</Trans>
 						</Text>
-					</Tooltip>
-					<ActionsButton id={id} onOpenAccount={onOpenAccount} />
-				</Group>
-				<Group justify="space-between" wrap="nowrap" gap="sm" pl={36}>
-					<BudgetText account={a} />
-					<UsedCell account={a} />
-				</Group>
-				<Group gap={6} wrap="nowrap" pl={36}>
-					<Text size="xs" c="dimmed">
-						<Trans>Top feature group</Trans>
-					</Text>
-					<TopGroup account={a} />
-				</Group>
-			</Stack>
+						<TopGroup account={a} />
+					</Group>
+				</Stack>
+			</Group>
 			{open && (
 				<Box
 					data-testid={`ai-cost-detail-${id}`}
@@ -602,7 +585,7 @@ export function AiCostsPanel({
 	return (
 		<Stack gap="sm">
 			<Group justify="space-between" align="flex-end" wrap="wrap">
-				<Stack gap={2}>
+				<Stack gap="xs">
 					<Title order={4}>
 						<Trans>AI costs</Trans>
 					</Title>
@@ -633,9 +616,7 @@ export function AiCostsPanel({
 				/>
 			) : (
 				<>
-					<Text size="sm" fw={500}>
-						{month}
-					</Text>
+					<Text size="sm">{month}</Text>
 					{total === 0 && accounts.length === 0 ? (
 						<Text size="sm" c="dimmed">
 							{offset === 0 ? (
@@ -713,9 +694,9 @@ export function AiCostsPanel({
 								</Strip>
 							</Stack>
 							<Stack gap={4}>
-								<Text size="xs" fw={600} tt="uppercase" c="dimmed">
+								<Title order={5}>
 									<Trans>By account</Trans>
-								</Text>
+								</Title>
 								{accounts.length === 0 ? (
 									<Text size="sm" c="dimmed">
 										{offset === 0 ? (
