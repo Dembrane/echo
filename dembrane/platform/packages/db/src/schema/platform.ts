@@ -135,7 +135,7 @@ export const model_call = pgTable(
   },
   (t) => [
     index("model_call_started_at_idx").on(t.started_at),
-    // Both are built CONCURRENTLY in migration 0061: the provider check windows on the write time, and the per-organisation cost estimate reads an organisation's last 30 days.
+    // Both are built CONCURRENTLY in migration 0062: the provider check windows on the write time, and the per-organisation cost estimate reads an organisation's last 30 days.
     index("model_call_recorded_at_idx").on(t.recorded_at),
     index("model_call_org_started_idx").on(t.organisation_id, t.started_at),
   ],

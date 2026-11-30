@@ -306,11 +306,11 @@ run("migrate", () => {
       expect(result).toEqual({
         adoptedBaseline: false,
         applied: 0,
-        deferred: ["0061_expand_model_call_indexes_concurrently"],
+        deferred: ["0062_expand_model_call_indexes_concurrently"],
       });
       expect(warnings).toHaveLength(1);
       expect(warnings[0]).toContain("model_call_recorded_at_idx");
-      expect(warnings[0]).toContain("0061_expand_model_call_indexes_concurrently");
+      expect(warnings[0]).toContain("0062_expand_model_call_indexes_concurrently");
       expect(await journalRows(db)).toBe(recorded);
       // The build that gave up left nothing invalid behind.
       expect(await indexState(db)).toEqual({});
