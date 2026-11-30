@@ -8,6 +8,14 @@ import { VOICE_TRANSCRIBE_TIMEOUT_MS } from "@/components/voice/voiceInput";
 import { API_BASE_URL } from "@/config";
 import { bff } from "./bff";
 import { loadErrorMessages } from "./errors/present";
+import {
+	conversationIdFromRequest,
+	getParticipantToken,
+	PARTICIPANT_TOKEN_HEADER,
+	participantTokenHeaders,
+	readResponseHeader,
+	setParticipantToken,
+} from "./participantToken";
 
 export const apiCommonConfig: CreateAxiosDefaults = {
 	baseURL: API_BASE_URL,
@@ -16,8 +24,35 @@ export const apiCommonConfig: CreateAxiosDefaults = {
 
 export const apiNoAuth = axios.create(apiCommonConfig);
 
+apiNoAuth.interceptors.request.use((config) => {
+	if (!config.headers.has(PARTICIPANT_TOKEN_HEADER)) {
+		const conversationId = conversationIdFromRequest(config.url, config.data);
+		const token = getParticipantToken(conversationId);
+		if (token) {
+			config.headers.set(PARTICIPANT_TOKEN_HEADER, token);
+		}
+	}
+	return config;
+});
+
 apiNoAuth.interceptors.response.use(
-	(response) => response.data,
+	(response) => {
+		const token = readResponseHeader(
+			response.headers,
+			PARTICIPANT_TOKEN_HEADER,
+		);
+		const conversationId =
+			response.data &&
+			typeof response.data === "object" &&
+			"id" in response.data &&
+			typeof (response.data as { id?: unknown }).id === "string"
+				? (response.data as { id: string }).id
+				: null;
+		if (token && conversationId) {
+			setParticipantToken(conversationId, token);
+		}
+		return response.data;
+	},
 	(error) => {
 		// Start loading the error messages now, so the screen that shows this error has
 		// them by the time it renders (see lib/errors/present.ts).
@@ -412,7 +447,10 @@ export const pingConversationLeft = (
 					state: "left",
 				}),
 				credentials: "include",
-				headers: { "Content-Type": "application/json" },
+				headers: {
+					"Content-Type": "application/json",
+					...participantTokenHeaders(conversationId),
+				},
 				keepalive: true,
 				method: "POST",
 			},
@@ -1661,6 +1699,7 @@ export const generateVerificationArtefact = async (payload: {
 
 export type UpdateVerificationArtefactPayload = {
 	artifactId: string;
+	conversationId?: string;
 	useConversation?: {
 		conversationId: string;
 		timestamp: string;
@@ -1671,10 +1710,14 @@ export type UpdateVerificationArtefactPayload = {
 
 export const updateVerificationArtefact = async ({
 	artifactId,
+	conversationId,
 	useConversation,
 	content,
 	approvedAt,
 }: UpdateVerificationArtefactPayload) => {
+	const tokenHeaders = participantTokenHeaders(
+		conversationId ?? useConversation?.conversationId,
+	);
 	const response = await apiNoAuth.put<unknown, VerificationArtifact>(
 		`/verify/artifact/${artifactId}`,
 		{
@@ -1687,6 +1730,9 @@ export const updateVerificationArtefact = async ({
 					}
 				: undefined,
 		},
+		Object.keys(tokenHeaders).length > 0
+			? { headers: tokenHeaders }
+			: undefined,
 	);
 	return response;
 };
@@ -1697,9 +1743,16 @@ export const getVerificationArtefacts = async (conversationId: string) => {
 	);
 };
 
-export const getVerificationArtefactById = async (artifactId: string) => {
+export const getVerificationArtefactById = async (
+	artifactId: string,
+	conversationId?: string,
+) => {
+	const tokenHeaders = participantTokenHeaders(conversationId);
 	return apiNoAuth.get<unknown, VerificationArtifactDetail>(
 		`/verify/artifact/${artifactId}`,
+		Object.keys(tokenHeaders).length > 0
+			? { headers: tokenHeaders }
+			: undefined,
 	);
 };
 
