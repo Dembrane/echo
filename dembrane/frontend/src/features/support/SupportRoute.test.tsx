@@ -129,6 +129,8 @@ it("each row shows #number, subject, status, place and date, and opens the ticke
 	expect(within(row).getByTestId("support-snippet").textContent).toBe(
 		"You: The upload stops at 80%.",
 	);
+	// Answered opened first, as something waits on the person; Open holds both.
+	fireEvent.click(tab(/^Open/));
 	const invoice = screen.getByRole("link", { name: /Invoice/ });
 	expect(within(invoice).getByTestId("support-place").textContent).toBe(
 		"Testdorp",
@@ -152,7 +154,7 @@ const resolved = (over: Partial<CustomerTicket>) =>
 const teammate = (over: Partial<CustomerTicket>) =>
 	ticket({ mine: false, requester_name: "Ada Lovelace", ...over });
 
-it("tabs count the person's open, answered and resolved tickets and their team's; Open shows first", async () => {
+it("tabs count the person's open, answered and resolved tickets and their team's; Answered shows first when something waits", async () => {
 	list([
 		resolved({ id: "r1", subject: "Old export" }),
 		ticket({ id: "o1", subject: "Upload stuck" }),
@@ -167,10 +169,10 @@ it("tabs count the person's open, answered and resolved tickets and their team's
 		"Resolved1",
 		"From my team2",
 	]);
-	expect(tab(/^Open/).getAttribute("aria-selected")).toBe("true");
-	expect(rows()).toEqual(["o1", "o2"]);
-	fireEvent.click(tab(/^Answered/));
+	expect(tab(/^Answered/).getAttribute("aria-selected")).toBe("true");
 	expect(rows()).toEqual(["o2"]);
+	fireEvent.click(tab(/^Open/));
+	expect(rows()).toEqual(["o1", "o2"]);
 	fireEvent.click(tab(/^Resolved/));
 	expect(rows()).toEqual(["r1"]);
 	expect(
@@ -232,96 +234,28 @@ it("search filters the current tab by number, subject and message text", async (
 const ours = (body: string, id = "ours") =>
 	message({ body, from: "dembrane", id, mine: false });
 
-it("Needs your reply holds every ticket waiting on the person, with our latest reply", async () => {
+it("with something waiting on the person, Answered opens first and its count is in the action colour", async () => {
 	list([
 		ticket({
 			id: "w1",
-			messages: [
-				message(),
-				ours("Try the export again."),
-				message({ body: "Ok", id: "x" }),
-			],
+			messages: [message(), ours("Which browser?")],
 			status: "waiting_on_customer",
 			subject: "Export",
 		}),
-		teammate({
-			id: "w2",
-			messages: [message(), ours("Which browser?")],
-			status: "waiting_on_customer",
-			subject: "Team one",
-		}),
 		ticket({ id: "o1", subject: "Waiting on us" }),
 	]);
-	const needs = await screen.findByRole("region", { name: "Needs your reply" });
-	const cards = within(needs).getAllByTestId("support-need");
-	expect(
-		cards.map((c) => within(c).getByTestId("support-ours").textContent),
-	).toEqual(["Try the export again.", "Which browser?"]);
-	expect(within(cards[0] as HTMLElement).getByText("#12")).toBeTruthy();
-	expect(within(cards[0] as HTMLElement).getByAltText("dembrane")).toBeTruthy();
-	// Only the person's own ticket can be marked as solved.
-	expect(
-		cards.map(
-			(c) =>
-				within(c).queryByRole("button", { name: "Mark as solved" }) !== null,
-		),
-	).toEqual([true, false]);
-	expect(needs.textContent).toContain("2");
-});
-
-it("Needs your reply is absent when nothing waits on the person", async () => {
-	list([ticket({ id: "o1" }), resolved({ id: "r1" })]);
 	await screen.findAllByTestId("support-ticket-row");
+	expect(tab(/^Answered/).getAttribute("aria-selected")).toBe("true");
+	expect(rows()).toEqual(["w1"]);
+	expect(tab(/^Answered/).querySelector("[data-hot]")?.textContent).toBe("1");
 	expect(screen.queryByRole("region", { name: "Needs your reply" })).toBeNull();
 });
 
-it("replies from the card, and points to the ticket for images", async () => {
-	const calls = list([
-		ticket({
-			id: "w1",
-			messages: [message(), ours("Which browser?")],
-			status: "waiting_on_customer",
-		}),
-	]);
-	const card = await screen.findByTestId("support-need");
-	fireEvent.click(within(card).getByRole("button", { name: "Reply" }));
-	const box = within(card).getByRole("textbox", { name: "Reply" });
-	await waitFor(() => expect(document.activeElement).toBe(box));
-	expect(
-		within(card)
-			.getByRole("link", { name: "Adding images? Open the ticket." })
-			.getAttribute("href"),
-	).toBe("/en-US/support/w1");
-	fireEvent.change(box, { target: { value: "Firefox." } });
-	fireEvent.click(within(card).getByRole("button", { name: "Send" }));
-	await waitFor(() =>
-		expect(calls.find((c) => c.method === "POST")).toEqual({
-			body: { body: "Firefox." },
-			method: "POST",
-			path: "/v2/support/tickets/w1/messages",
-		}),
-	);
-	await waitFor(() =>
-		expect(toastSuccess).toHaveBeenCalledWith("Reply sent on #12."),
-	);
-	expect(within(card).queryByRole("textbox", { name: "Reply" })).toBeNull();
-});
-
-it("marks the person's own ticket as solved from the card", async () => {
-	const calls = list([
-		ticket({
-			id: "w1",
-			messages: [ours("Done?")],
-			status: "waiting_on_customer",
-		}),
-	]);
-	const card = await screen.findByTestId("support-need");
-	fireEvent.click(within(card).getByRole("button", { name: "Mark as solved" }));
-	await waitFor(() =>
-		expect(calls.find((c) => c.method === "POST")?.path).toBe(
-			"/v2/support/tickets/w1/resolve",
-		),
-	);
+it("with nothing waiting on the person, Open opens first and no count is marked", async () => {
+	list([ticket({ id: "o1" }), resolved({ id: "r1" })]);
+	await screen.findAllByTestId("support-ticket-row");
+	expect(tab(/^Open/).getAttribute("aria-selected")).toBe("true");
+	expect(document.querySelector("[data-hot]")).toBeNull();
 });
 
 it("never shows a reply time or any other timing figure", async () => {
@@ -483,7 +417,7 @@ it.each(helps)(
 		fireEvent.change(screen.getByLabelText("Subject"), {
 			target: { value: "Exports" },
 		});
-		fireEvent.change(screen.getByLabelText("Tell us more"), {
+		fireEvent.change(screen.getByLabelText("Details"), {
 			target: { value: "Where do I find them?" },
 		});
 		fireEvent.click(screen.getByRole("button", { name: "Send" }));
@@ -510,7 +444,7 @@ it("sending from the ask box stays on Support: the box resets, a toast confirms,
 	fireEvent.change(screen.getByLabelText("Subject"), {
 		target: { value: "Raised" },
 	});
-	fireEvent.change(screen.getByLabelText("Tell us more"), {
+	fireEvent.change(screen.getByLabelText("Details"), {
 		target: { value: "Where?" },
 	});
 	fireEvent.click(screen.getByRole("button", { name: "Send" }));
@@ -522,9 +456,9 @@ it("sending from the ask box stays on Support: the box resets, a toast confirms,
 	expect(tab(/^Open/).getAttribute("aria-selected")).toBe("true");
 	expect(rows()).toEqual(["new-ticket", "o1"]);
 	expect((screen.getByLabelText("Subject") as HTMLInputElement).value).toBe("");
-	expect(
-		(screen.getByLabelText("Tell us more") as HTMLTextAreaElement).value,
-	).toBe("");
+	expect((screen.getByLabelText("Details") as HTMLTextAreaElement).value).toBe(
+		"",
+	);
 	expect(
 		(screen.getByRole("radio", { name: "A question" }) as HTMLInputElement)
 			.checked,
@@ -542,7 +476,7 @@ const Failing = () => {
 };
 
 async function sendFilledIn(calls: ReturnType<typeof list>) {
-	fireEvent.change(screen.getByLabelText("Tell us more"), {
+	fireEvent.change(screen.getByLabelText("Details"), {
 		target: { value: "It broke." },
 	});
 	fireEvent.click(screen.getByRole("button", { name: "Send" }));
@@ -576,7 +510,7 @@ it("fills the ask box from an error once, focuses the details, then forgets it",
 			}) as HTMLInputElement
 		).checked,
 	).toBe(true);
-	const details = screen.getByLabelText("Tell us more") as HTMLTextAreaElement;
+	const details = screen.getByLabelText("Details") as HTMLTextAreaElement;
 	expect(details.value).toBe("");
 	await waitFor(() => expect(document.activeElement).toBe(details));
 	expect(scrolled).toHaveBeenCalled();

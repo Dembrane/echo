@@ -3,7 +3,6 @@ import { Trans } from "@lingui/react/macro";
 import {
 	Badge,
 	Button,
-	Checkbox,
 	CloseButton,
 	Group,
 	Loader,
@@ -26,26 +25,22 @@ import {
 	MagnifyingGlassIcon,
 	PlusIcon,
 } from "@phosphor-icons/react";
-import { useLayoutEffect, useRef, useState } from "react";
+import { type CSSProperties, useLayoutEffect, useRef, useState } from "react";
 import { useLocation, useParams, useSearchParams } from "react-router";
 import { I18nLink } from "@/components/common/i18nLink";
 import { StaffOnlyNotice } from "@/components/common/StaffOnlyNotice";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
-import { useLanguage } from "@/hooks/useLanguage";
 import { useV2Me } from "@/hooks/useV2Me";
-import type { TicketCategory } from "../api";
+import { useSupportDates } from "../dates";
 import { CATEGORY_ORDER, categoryLabel } from "../labels";
 import { IdeaBadge } from "../parts";
 import {
-	type BulkChange,
 	type CategoryFilter,
 	type InboxFilter,
 	type InboxListRow,
 	type Queue,
 	useInbox,
-	useStaffBulk,
-	useStaffList,
 	useStaffTicket,
 	useSupportMetrics,
 } from "./api";
@@ -56,14 +51,12 @@ import {
 	placeLabel,
 	QUEUES,
 	requesterLabel,
-	shortWhen,
 	waitColor,
 } from "./labels";
 import { MetricsView } from "./MetricsView";
 import { AssigneeMark, StaffStatusBadge, useNow, WaitClock } from "./parts";
 import { StaffNewTicketModal } from "./StaffNewTicketModal";
 import { Conversation, TicketInfo, TicketState } from "./TicketPanes";
-import { useSavedViews, viewParams } from "./views";
 
 const asQueue = (v: string | null): Queue =>
 	QUEUES.find((q) => q.value === v)?.value ?? "unassigned";
@@ -182,8 +175,15 @@ function Inbox() {
 		navigate(to ? ticketPath(to.id, params.toString()) : closeTo);
 	};
 	return (
-		<div ref={ref} className={classes.page} style={{ height }}>
+		<div
+			ref={ref}
+			className={classes.page}
+			style={{ "--fill": height ? `${height}px` : undefined } as CSSProperties}
+		>
 			<HealthStrip metrics={metrics} onMetrics={toggleMetrics} />
+			<Text size="sm" c="dimmed" className={classes.phoneNotice}>
+				<Trans>Open Support on a computer to answer tickets.</Trans>
+			</Text>
 			<div className={classes.panels} data-layout={layout}>
 				<section className={classes.panel} aria-label={t`Tickets`}>
 					{layout === "list" ? (
@@ -259,7 +259,7 @@ function HealthStrip({
 		m == null ? t`None` : humanDuration(m);
 	return (
 		<div className={classes.strip}>
-			<Group gap="xl" wrap="wrap" style={{ rowGap: 8 }}>
+			<Group gap="lg" wrap="wrap" align="baseline" style={{ rowGap: 4 }}>
 				<Title order={3} fw={300}>
 					<Trans>Support</Trans>
 				</Title>
@@ -316,14 +316,14 @@ function Stat({
 	testId?: string;
 }) {
 	return (
-		<Stack gap={0} data-testid={testId}>
+		<Group gap={6} wrap="nowrap" align="baseline" data-testid={testId}>
 			<Text size="xs" c="dimmed">
 				{label}
 			</Text>
-			<Text size="md" c={color} style={{ fontVariantNumeric: "tabular-nums" }}>
+			<Text size="sm" c={color} style={{ fontVariantNumeric: "tabular-nums" }}>
 				{value ?? " "}
 			</Text>
-		</Stack>
+		</Group>
 	);
 }
 
@@ -358,29 +358,13 @@ function ListView({
 			p.delete("org");
 		});
 	};
-	// A saved view replaces every filter with its own.
-	const pickSaved = (saved: string) => {
-		const next = new URLSearchParams(saved);
-		const nextQ = next.get("q") ?? "";
-		setSearch(nextQ);
-		writeSearch(nextQ);
-		write((p) => {
-			for (const k of [...p.keys()]) p.delete(k);
-			for (const [k, v] of next) p.set(k, v);
-		});
-	};
 	const { data, isLoading, error, refetch } = useInbox(filter);
 	const tickets = data?.tickets;
 	const orgName = data?.org?.name;
 	return (
 		<div className={classes.listLayout}>
 			<div className={classes.listMain}>
-				<Views
-					params={params}
-					queue={everywhere ? null : queue}
-					onQueue={pickQueue}
-					onSaved={pickSaved}
-				/>
+				<Views queue={everywhere ? null : queue} onQueue={pickQueue} />
 				<Stack gap="sm" className={classes.head}>
 					<Group gap={6} wrap="nowrap" maw={640}>
 						<TextInput
@@ -468,9 +452,7 @@ function ListView({
 						<Trans>No tickets here.</Trans>
 					</Text>
 				)}
-				{tickets && tickets.length > 0 && (
-					<Table key={viewParams(params)} tickets={tickets} />
-				)}
+				{tickets && tickets.length > 0 && <Table tickets={tickets} />}
 			</div>
 		</div>
 	);
@@ -478,27 +460,14 @@ function ListView({
 
 /** The queues with their counts, then the views saved in this browser, as one row of tabs over the list. */
 function Views({
-	params,
 	queue,
 	onQueue,
-	onSaved,
 }: {
-	params: URLSearchParams;
 	/** Null while a search or an organisation spans every queue. */
 	queue: Queue | null;
 	onQueue: (q: Queue) => void;
-	onSaved: (params: string) => void;
 }) {
 	const { data: counts } = useSupportMetrics();
-	const saved = useSavedViews();
-	const [naming, setNaming] = useState<string | null>(null);
-	const here = viewParams(params);
-	const save = () => {
-		const name = naming?.trim();
-		if (!name) return;
-		saved.save(name, here);
-		setNaming(null);
-	};
 	return (
 		<nav className={classes.views} aria-label={t`Views`}>
 			{QUEUES.map((x) => {
@@ -517,60 +486,6 @@ function Views({
 					</button>
 				);
 			})}
-			<span className={classes.viewsDivider} aria-hidden="true" />
-			{saved.views.map((v) => (
-				<span key={v.name} className={classes.savedRow}>
-					<button
-						type="button"
-						className={classes.view}
-						aria-pressed={v.params === here}
-						onClick={() => onSaved(v.params)}
-						data-testid="support-saved-view"
-					>
-						{v.name}
-					</button>
-					<CloseButton
-						size="xs"
-						aria-label={t`Remove ${v.name}`}
-						onClick={() => saved.remove(v.name)}
-					/>
-				</span>
-			))}
-			{naming === null ? (
-				<button
-					type="button"
-					className={classes.saveView}
-					onClick={() => setNaming("")}
-				>
-					<PlusIcon size={14} aria-hidden />
-					<Trans>Save current filters</Trans>
-				</button>
-			) : (
-				<form
-					className={classes.nameView}
-					onSubmit={(e) => {
-						e.preventDefault();
-						save();
-					}}
-				>
-					<TextInput
-						size="xs"
-						aria-label={t`View name`}
-						placeholder={t`Name this view`}
-						value={naming}
-						onChange={(e) => setNaming(e.currentTarget.value)}
-						maxLength={60}
-						data-autofocus
-						autoFocus
-					/>
-					<Button size="xs" type="submit" disabled={!naming.trim()}>
-						<Trans>Save</Trans>
-					</Button>
-					<Button size="xs" variant="subtle" onClick={() => setNaming(null)}>
-						<Trans>Cancel</Trans>
-					</Button>
-				</form>
-			)}
 		</nav>
 	);
 }
@@ -588,8 +503,6 @@ function ViewMenu({
 	count: number | undefined;
 }) {
 	const { data: counts } = useSupportMetrics();
-	const saved = useSavedViews();
-	const here = viewParams(params);
 	const { queue, q, org } = filterOf(params);
 	const current = q || org ? null : queue;
 	const pickQueue = (v: Queue) =>
@@ -597,11 +510,6 @@ function ViewMenu({
 			p.set("queue", v);
 			p.delete("q");
 			p.delete("org");
-		});
-	const pickSaved = (saved: string) =>
-		write((p) => {
-			for (const k of [...p.keys()]) p.delete(k);
-			for (const [k, v] of new URLSearchParams(saved)) p.set(k, v);
 		});
 	return (
 		<Menu position="bottom-start" width={260}>
@@ -633,88 +541,37 @@ function ViewMenu({
 						</Menu.Item>
 					);
 				})}
-				{saved.views.length > 0 && (
-					<>
-						<Menu.Divider />
-						<Menu.Label>
-							<Trans>Saved by you</Trans>
-						</Menu.Label>
-						{saved.views.map((v) => (
-							<Menu.Item
-								key={v.name}
-								onClick={() => pickSaved(v.params)}
-								color={v.params === here ? "blue" : undefined}
-							>
-								{v.name}
-							</Menu.Item>
-						))}
-					</>
-				)}
 			</Menu.Dropdown>
 		</Menu>
 	);
 }
 
-/** The rows with a box each; picking any shows what can be done to all of them at once. */
+/** The list as a table: ticket, requester, status with category, waiting, assignee. */
 function Table({ tickets }: { tickets: InboxListRow[] }) {
 	const now = useNow();
-	const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
-	// Only rows still listed count as picked.
-	const ids = tickets.filter((r) => picked.has(r.id)).map((r) => r.id);
-	const all = ids.length === tickets.length;
-	const toggle = (id: string, on: boolean) =>
-		setPicked((s) => {
-			const next = new Set(s);
-			if (on) next.add(id);
-			else next.delete(id);
-			return next;
-		});
 	return (
 		<>
-			{ids.length > 0 && (
-				<BulkBar ids={ids} onDone={() => setPicked(new Set())} />
-			)}
 			<div className={classes.scroll}>
-				<div className={classes.tableRow} data-head>
-					<Checkbox
-						size="xs"
-						aria-label={t`Select all`}
-						checked={all}
-						indeterminate={ids.length > 0 && !all}
-						onChange={() =>
-							setPicked(new Set(all ? [] : tickets.map((r) => r.id)))
-						}
-					/>
-					<div className={classes.columns} aria-hidden="true">
-						<span>
-							<Trans>Ticket</Trans>
-						</span>
-						<span>
-							<Trans>Requester</Trans>
-						</span>
-						<span>
-							<Trans>Status</Trans>
-						</span>
-						<span>
-							<Trans>Category</Trans>
-						</span>
-						<span>
-							<Trans>Waiting or updated</Trans>
-						</span>
-						<span>
-							<Trans>Assignee</Trans>
-						</span>
-					</div>
+				<div className={classes.columns} aria-hidden="true">
+					<span>
+						<Trans>Ticket</Trans>
+					</span>
+					<span>
+						<Trans>Requester</Trans>
+					</span>
+					<span>
+						<Trans>Status</Trans>
+					</span>
+					<span>
+						<Trans>Waiting or updated</Trans>
+					</span>
+					<span>
+						<Trans>Assignee</Trans>
+					</span>
 				</div>
 				<ul className={classes.rows}>
 					{tickets.map((row) => (
-						<TableRow
-							key={row.id}
-							row={row}
-							now={now}
-							picked={picked.has(row.id)}
-							onPick={(on) => toggle(row.id, on)}
-						/>
+						<TableRow key={row.id} row={row} now={now} />
 					))}
 				</ul>
 			</div>
@@ -725,124 +582,13 @@ function Table({ tickets }: { tickets: InboxListRow[] }) {
 	);
 }
 
-const NOT_SET = "none";
-
-function BulkBar({ ids, onDone }: { ids: string[]; onDone: () => void }) {
-	const bulk = useStaffBulk();
-	const { data: me } = useV2Me();
-	const { data: staff } = useStaffList();
-	const run = (change: BulkChange) =>
-		bulk.mutate({ change, ids }, { onSuccess: onDone });
-	const others = (staff ?? []).filter((s) => s.id !== me?.directus_user_id);
-	const count = ids.length;
-	const categories: (TicketCategory | typeof NOT_SET)[] = [
-		...CATEGORY_ORDER,
-		NOT_SET,
-	];
-	return (
-		<div>
-			<div
-				className={classes.bulk}
-				role="toolbar"
-				aria-label={t`Selected tickets`}
-				data-testid="support-bulk"
-			>
-				<span>{t`${count} selected`}</span>
-				<Menu position="bottom-start">
-					<Menu.Target>
-						<button
-							type="button"
-							className={classes.bulkButton}
-							disabled={bulk.isPending}
-						>
-							<Trans>Assign to</Trans>
-						</button>
-					</Menu.Target>
-					<Menu.Dropdown>
-						<Menu.Item onClick={() => run({ assignee: "me" })}>
-							<Trans>You</Trans>
-						</Menu.Item>
-						{others.map((s) => (
-							<Menu.Item key={s.id} onClick={() => run({ assignee: s.id })}>
-								{s.name}
-							</Menu.Item>
-						))}
-						<Menu.Item onClick={() => run({ assignee: null })}>
-							<Trans>Unassigned</Trans>
-						</Menu.Item>
-					</Menu.Dropdown>
-				</Menu>
-				<Menu position="bottom-start">
-					<Menu.Target>
-						<button
-							type="button"
-							className={classes.bulkButton}
-							disabled={bulk.isPending}
-						>
-							<Trans>Set category</Trans>
-						</button>
-					</Menu.Target>
-					<Menu.Dropdown>
-						{categories.map((c) => (
-							<Menu.Item
-								key={c}
-								onClick={() => run({ category: c === NOT_SET ? null : c })}
-							>
-								{c === NOT_SET ? t`Not set` : categoryLabel(c)}
-							</Menu.Item>
-						))}
-					</Menu.Dropdown>
-				</Menu>
-				<button
-					type="button"
-					className={classes.bulkButton}
-					disabled={bulk.isPending}
-					onClick={() => run("resolve")}
-				>
-					<Trans>Resolve</Trans>
-				</button>
-				{bulk.isPending && <Loader size="xs" color="var(--app-action)" />}
-				<button
-					type="button"
-					className={classes.bulkClear}
-					onClick={() => {
-						bulk.reset();
-						onDone();
-					}}
-				>
-					<Trans>Clear</Trans>
-				</button>
-			</div>
-			<ErrorNotice error={bulk.error} />
-		</div>
-	);
-}
-
-function TableRow({
-	row,
-	now,
-	picked,
-	onPick,
-}: {
-	row: InboxListRow;
-	now: number;
-	picked: boolean;
-	onPick: (on: boolean) => void;
-}) {
+function TableRow({ row, now }: { row: InboxListRow; now: number }) {
 	const { search } = useLocation();
-	const { language } = useLanguage();
 	const resolved = row.status === "resolved";
 	const place = row.scope === "internal" ? "" : placeLabel(row);
 	const last = row.last_message;
-	const number = row.number;
 	return (
-		<li className={classes.tableRow} data-picked={picked || undefined}>
-			<Checkbox
-				size="xs"
-				aria-label={t`Select #${number}`}
-				checked={picked}
-				onChange={(e) => onPick(e.currentTarget.checked)}
-			/>
+		<li>
 			<I18nLink
 				to={ticketPath(row.id, search)}
 				className={classes.rowLink}
@@ -883,19 +629,22 @@ function TableRow({
 						</Text>
 					)}
 				</div>
-				<Group gap={6} wrap="nowrap" miw={0}>
-					<StaffStatusBadge row={row} />
-					<IdeaBadge kind={row.kind} />
-				</Group>
-				<Text
-					size="sm"
-					c={row.category ? undefined : "dimmed"}
-					className={classes.truncate}
-					data-testid="support-inbox-category"
-				>
-					{row.category ? categoryLabel(row.category) : t`Not set`}
-				</Text>
-				<When row={row} now={now} language={language} />
+				{/* Status, then its category under it. */}
+				<div className={classes.stack}>
+					<Group gap={6} wrap="nowrap" miw={0}>
+						<StaffStatusBadge row={row} />
+						<IdeaBadge kind={row.kind} />
+					</Group>
+					<Text
+						size="xs"
+						c="dimmed"
+						className={classes.truncate}
+						data-testid="support-inbox-category"
+					>
+						{row.category ? categoryLabel(row.category) : t`Category not set`}
+					</Text>
+				</div>
+				<When row={row} now={now} />
 				<div className={classes.cell}>
 					<AssigneeMark row={row} />
 				</div>
@@ -905,20 +654,13 @@ function TableRow({
 }
 
 // A waiting ticket shows how long it has waited; any other when it last moved.
-function When({
-	row,
-	now,
-	language,
-}: {
-	row: InboxListRow;
-	now: number;
-	language: string;
-}) {
+function When({ row, now }: { row: InboxListRow; now: number }) {
+	const dates = useSupportDates();
 	return row.waiting_since ? (
 		<WaitClock since={row.waiting_since} now={now} />
 	) : (
 		<Text size="xs" c="dimmed" style={{ whiteSpace: "nowrap" }}>
-			{shortWhen(row.updated_at, language)}
+			{dates.short(row.updated_at)}
 		</Text>
 	);
 }
@@ -937,7 +679,6 @@ function QueueColumn({
 	const { data, isLoading, error, refetch } = useInbox(filter);
 	const { ticketId } = useParams();
 	const { search } = useLocation();
-	const { language } = useLanguage();
 	const now = useNow();
 	const tickets = data?.tickets;
 	const name = filter.q
@@ -994,7 +735,7 @@ function QueueColumn({
 									>
 										{requesterLabel(row)}
 									</Text>
-									<When row={row} now={now} language={language} />
+									<When row={row} now={now} />
 								</div>
 								<Text
 									size="sm"

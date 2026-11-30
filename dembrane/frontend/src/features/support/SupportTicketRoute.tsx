@@ -21,13 +21,13 @@ import {
 import { I18nLink } from "@/components/common/i18nLink";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { PageContainer } from "@/components/layout/PageContainer";
-import { useLanguage } from "@/hooks/useLanguage";
 import {
 	type CustomerTicket,
 	useMyTicket,
 	useReplyTicket,
 	useResolveTicket,
 } from "./api";
+import { useSupportDates } from "./dates";
 import { GLIDE } from "./glide";
 import {
 	authorLabel,
@@ -37,12 +37,7 @@ import {
 	whoCanSee,
 } from "./labels";
 import type { SupportState } from "./origin";
-import {
-	MessageImages,
-	SpeakerAvatar,
-	StatusBadge,
-	useStampDate,
-} from "./parts";
+import { MessageImages, SpeakerAvatar, StatusBadge } from "./parts";
 import classes from "./support.module.css";
 
 /** A ticket's own page: its title (which glides in from the list), the thread, and what the ticket is beside it. */
@@ -88,13 +83,8 @@ export const SupportTicketRoute = () => {
 };
 
 function Head({ ticket }: { ticket: CustomerTicket }) {
-	const { i18n } = useLanguage();
-	const opened = new Intl.DateTimeFormat(i18n.locale, {
-		day: "numeric",
-		month: "short",
-		...(new Date(ticket.created_at).getFullYear() !==
-			new Date().getFullYear() && { year: "numeric" }),
-	}).format(new Date(ticket.created_at));
+	const { full } = useSupportDates();
+	const opened = full(ticket.created_at);
 	const facts = [ticketPlace(ticket), openedLabel(ticket, opened)].filter(
 		Boolean,
 	);
@@ -123,15 +113,21 @@ function Head({ ticket }: { ticket: CustomerTicket }) {
 const fromUs = (ticket: CustomerTicket) =>
 	ticket.messages.filter((m) => m.from === "dembrane");
 
-/** The thread beside what the ticket is; on a phone the facts fold above it. */
+// Beside the thread only with room for both (about 960px of content); else folded above it.
+const WIDE = "(min-width: 80em)";
+
+/** The thread beside what the ticket is; narrower, the facts fold above it. */
 function Body({ ticket }: { ticket: CustomerTicket }) {
-	const phone = useMediaQuery("(max-width: 40em)");
-	const stamp = useStampDate();
+	// Read at once, so a wide screen never flashes the folded facts.
+	const narrow = !useMediaQuery(WIDE, undefined, {
+		getInitialValueInEffect: false,
+	});
+	const { full: stamp } = useSupportDates();
 	const last = fromUs(ticket).at(-1);
 	const received = stamp(ticket.created_at);
 	return (
 		<>
-			{phone && (
+			{narrow && (
 				<details className={classes.fold}>
 					<summary>
 						{last
@@ -145,7 +141,7 @@ function Body({ ticket }: { ticket: CustomerTicket }) {
 				<div className={classes.threadCol}>
 					<Transcript key={ticket.id} ticket={ticket} />
 				</div>
-				{!phone && (
+				{!narrow && (
 					<aside aria-label={t`About this ticket`} className={classes.aside}>
 						<Facts ticket={ticket} />
 					</aside>
@@ -157,7 +153,7 @@ function Body({ ticket }: { ticket: CustomerTicket }) {
 
 /** When it was received, answered and solved; where it lives; who can read it. */
 function Facts({ ticket }: { ticket: CustomerTicket }) {
-	const stamp = useStampDate();
+	const { full: stamp } = useSupportDates();
 	const ours = fromUs(ticket);
 	const first = ours[0];
 	const last = ours.length > 1 ? ours.at(-1) : undefined;
@@ -217,7 +213,7 @@ function Transcript({ ticket }: { ticket: CustomerTicket }) {
 	const images = useImageDrafts();
 	const send = useReplyTicket(ticket.id);
 	const resolve = useResolveTicket(ticket.id);
-	const stamp = useStampDate();
+	const { full: stamp } = useSupportDates();
 	const resolved = ticket.status === "resolved";
 	const end = useRef<HTMLDivElement>(null);
 	const count = ticket.messages.length;
@@ -232,8 +228,14 @@ function Transcript({ ticket }: { ticket: CustomerTicket }) {
 		send.reset();
 		resolve.reset();
 	};
+	// Send stays pressable; pressing it empty says what is missing.
+	const [empty, setEmpty] = useState(false);
 	const submit = () => {
-		if (!reply.trim() || send.isPending) return;
+		if (send.isPending) return;
+		if (!reply.trim()) {
+			setEmpty(true);
+			return;
+		}
 		clearErrors();
 		send.mutate(
 			{ body: reply, files: images.files },
@@ -302,13 +304,24 @@ function Transcript({ ticket }: { ticket: CustomerTicket }) {
 						maxRows={12}
 						maxLength={8000}
 						value={reply}
-						onChange={(e) => setReply(e.currentTarget.value)}
+						onChange={(e) => {
+							setReply(e.currentTarget.value);
+							setEmpty(false);
+						}}
 						onPaste={images.onPaste}
 					/>
+					{empty && (
+						<Text
+							size="xs"
+							c="var(--app-danger)"
+							data-testid="support-reply-empty"
+						>
+							<Trans>Write a reply first.</Trans>
+						</Text>
+					)}
 					<div className={classes.replyBar}>
 						<Button
 							variant="filled"
-							disabled={!reply.trim()}
 							loading={send.isPending}
 							onClick={submit}
 							data-testid="support-send"

@@ -5,13 +5,13 @@ import { useLocation, useParams } from "react-router";
 import logomark from "@/assets/logomark-no-bg.svg";
 import { I18nLink } from "@/components/common/i18nLink";
 import { PersonAvatar, UserAvatar } from "@/components/common/UserAvatar";
-import { useLanguage } from "@/hooks/useLanguage";
 import {
 	type Attachment,
 	attachmentHref,
 	type CustomerMessage,
 	type CustomerTicket,
 } from "./api";
+import { useSupportDates } from "./dates";
 import { GLIDE, useGliding } from "./glide";
 import { authorLabel, statusLabel, ticketPlace } from "./labels";
 import type { SupportState } from "./origin";
@@ -100,40 +100,6 @@ export function SpeakerAvatar({
 	return <PersonAvatar person={{ name: message.author_name }} size={size} />;
 }
 
-/** A row's date: the time today, else day and month, with the year when it is not this one. */
-export function useShortDate() {
-	const { i18n } = useLanguage();
-	return (iso: string) => {
-		const d = new Date(iso);
-		const now = new Date();
-		const options: Intl.DateTimeFormatOptions =
-			d.toDateString() === now.toDateString()
-				? { hour: "numeric", minute: "2-digit" }
-				: d.getFullYear() === now.getFullYear()
-					? { day: "numeric", month: "short" }
-					: { day: "numeric", month: "short", year: "numeric" };
-		return new Intl.DateTimeFormat(i18n.locale, options).format(d);
-	};
-}
-
-/** Day, month and time, with the year when it is not this one. */
-export function useStampDate() {
-	const { i18n } = useLanguage();
-	return (iso: string) => {
-		const d = new Date(iso);
-		const options: Intl.DateTimeFormatOptions = {
-			day: "numeric",
-			hour: "numeric",
-			minute: "2-digit",
-			month: "short",
-			...(d.getFullYear() !== new Date().getFullYear() && {
-				year: "numeric",
-			}),
-		};
-		return new Intl.DateTimeFormat(i18n.locale, options).format(d);
-	};
-}
-
 /** The list's column names, above the rows; a phone drops them. */
 export const TicketColumns = () => (
 	<div className={`${classes.row} ${classes.columns}`} aria-hidden="true">
@@ -169,7 +135,7 @@ export function TicketRow({
 	const { state } = useLocation();
 	const { language } = useParams();
 	const from = (state as SupportState)?.from;
-	const shortDate = useShortDate();
+	const { short } = useSupportDates();
 	const place = ticketPlace(ticket);
 	const last = ticket.messages.at(-1);
 	// Only this row's subject carries the glide name, and only while its page opens or closes.
@@ -215,7 +181,7 @@ export function TicketRow({
 				<StatusBadge ticket={ticket} />
 			</span>
 			<Text size="xs" c="dimmed" className={classes.date}>
-				<time dateTime={ticket.updated_at}>{shortDate(ticket.updated_at)}</time>
+				<time dateTime={ticket.updated_at}>{short(ticket.updated_at)}</time>
 			</Text>
 		</I18nLink>
 	);

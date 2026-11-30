@@ -2902,11 +2902,17 @@ export const AdminSettingsRoute = () => {
 	useDocumentTitle(active === "support" ? "" : t`Admin, dembrane`);
 
 	if (me && me.is_staff !== true) return <StaffOnlyNotice />;
+	// The support inbox is a workbench: no page header, so the work starts at the top.
+	const support = active === "support";
 
 	return (
-		<Container size="xl" py="xl" px="lg">
+		<Container size="xl" py={support ? "md" : "xl"} px="lg">
 			<Stack gap="md">
-				<Group justify="space-between" align="flex-end">
+				<Group
+					justify="space-between"
+					align="flex-end"
+					display={support ? "none" : undefined}
+				>
 					<Stack gap="xs">
 						<Group gap="xs" align="center">
 							<Title order={2}>
@@ -2950,7 +2956,7 @@ export const AdminSettingsRoute = () => {
 							<AccountsPanel />
 						</Suspense>
 					</Tabs.Panel>
-					<Tabs.Panel value="support" pt="md">
+					<Tabs.Panel value="support">
 						<Suspense fallback={<Skeleton h={240} />}>
 							<InboxPanel />
 						</Suspense>

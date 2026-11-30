@@ -5,6 +5,7 @@ import {
 	fireEvent,
 	screen,
 	waitFor,
+	within,
 } from "@testing-library/react";
 import {
 	afterEach,
@@ -73,7 +74,7 @@ async function raise(topic: string) {
 	fireEvent.change(screen.getByLabelText("Subject"), {
 		target: { value: "Upload stuck" },
 	});
-	fireEvent.change(screen.getByLabelText("Tell us more"), {
+	fireEvent.change(screen.getByLabelText("Details"), {
 		target: { value: "It stops at 80%." },
 	});
 	fireEvent.click(screen.getByRole("button", { name: "Send" }));
@@ -225,7 +226,7 @@ const pick = (...files: File[]) =>
 it("attaches images by button and by paste, drops a removed one, and sends them with the ticket", async () => {
 	open();
 	pick(png("one.png"), png("two.png"));
-	fireEvent.paste(screen.getByLabelText("Tell us more"), {
+	fireEvent.paste(screen.getByLabelText("Details"), {
 		clipboardData: { files: [png("pasted.png")] },
 	});
 	expect(screen.getAllByRole("img").map((i) => i.getAttribute("alt"))).toEqual([
@@ -287,7 +288,7 @@ it("Send names what is still missing instead of sending; images are never needed
 	fireEvent.change(screen.getByLabelText("Subject"), {
 		target: { value: "Exports" },
 	});
-	fireEvent.change(screen.getByLabelText("Tell us more"), {
+	fireEvent.change(screen.getByLabelText("Details"), {
 		target: { value: "   " },
 	});
 	fireEvent.click(send);
@@ -295,13 +296,27 @@ it("Send names what is still missing instead of sending; images are never needed
 		"To send, add a few details.",
 	);
 	expect(calls.some((c) => c.method === "POST")).toBe(false);
-	fireEvent.change(screen.getByLabelText("Tell us more"), {
+	fireEvent.change(screen.getByLabelText("Details"), {
 		target: { value: "Where?" },
 	});
 	expect(screen.queryByTestId("support-ask-missing")).toBeNull();
 });
 
-it("offers the three topics as chips and hands the sent ticket back", async () => {
+it("What is it? is one labelled radio group: one Tab stop, arrow keys move the choice", () => {
+	open();
+	const group = screen.getByRole("radiogroup", { name: "What is it?" });
+	const radios = within(group).getAllByRole("radio") as HTMLInputElement[];
+	expect(radios).toHaveLength(3);
+	// Native radios sharing one name form one group the browser moves with arrows.
+	expect(new Set(radios.map((r) => r.name)).size).toBe(1);
+	expect(radios.every((r) => r.type === "radio" && !r.checked)).toBe(true);
+	fireEvent.click(screen.getByRole("radio", { name: "An idea" }));
+	expect(radios.map((r) => r.checked)).toEqual([false, false, true]);
+	expect(screen.getByLabelText("Subject")).toBeTruthy();
+	expect(screen.getByLabelText("Details")).toBeTruthy();
+});
+
+it("offers the three topics as one group and hands the sent ticket back", async () => {
 	open();
 	expect(
 		screen.getAllByRole("radio").map((r) => r.getAttribute("value")),
@@ -323,7 +338,7 @@ it("a draft from an error fills subject and topic, then focuses the details", as
 		).checked,
 	).toBe(true);
 	await waitFor(() =>
-		expect(document.activeElement).toBe(screen.getByLabelText("Tell us more")),
+		expect(document.activeElement).toBe(screen.getByLabelText("Details")),
 	);
 });
 

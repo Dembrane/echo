@@ -345,12 +345,17 @@ it("labels each ticket for staff", async () => {
 			"(Unassigned tag)",
 		],
 	]);
-	// The full-width list has a column for the category staff set.
+	// The category staff set sits under the status.
 	expect(
 		rows.map(
 			(r) => within(r).getByTestId("support-inbox-category").textContent,
 		),
-	).toEqual(["Billing", "Not set", "Not set", "Not set"]);
+	).toEqual([
+		"Billing",
+		"Category not set",
+		"Category not set",
+		"Category not set",
+	]);
 	expect(rows[0].getAttribute("href")).toBe("/en-US/admin/support/t1");
 });
 
@@ -751,127 +756,6 @@ it("still moves on when the browser refuses storage", async () => {
 	fireEvent.click(box);
 	await reply();
 	await waitFor(() => expect(opened(calls)).toContain("t2"));
-});
-
-const writes = (calls: Call[]) =>
-	calls
-		.filter((c) => c.method !== "GET")
-		.map((c) => [c.method, c.path, c.body ?? null]);
-
-it("resolves the picked tickets together, then clears the pick", async () => {
-	const calls = show(three(), "/en-US/admin/support?queue=all");
-	await screen.findAllByTestId("support-inbox-row");
-	expect(screen.queryByTestId("support-bulk")).toBeNull();
-	fireEvent.click(screen.getByRole("checkbox", { name: "Select #1" }));
-	fireEvent.click(screen.getByRole("checkbox", { name: "Select #3" }));
-	const bar = await screen.findByTestId("support-bulk");
-	expect(within(bar).getByText("2 selected")).toBeTruthy();
-	fireEvent.click(within(bar).getByRole("button", { name: "Resolve" }));
-	await waitFor(() =>
-		expect(writes(calls)).toEqual([
-			["POST", "/v2/admin/support/tickets/t1/resolve", null],
-			["POST", "/v2/admin/support/tickets/t3/resolve", null],
-		]),
-	);
-	await waitFor(() => expect(screen.queryByTestId("support-bulk")).toBeNull());
-});
-
-it("assigns and categorises every ticket picked with Select all", async () => {
-	const calls = show(three(), "/en-US/admin/support?queue=all");
-	fireEvent.click(await screen.findByRole("checkbox", { name: "Select all" }));
-	const bar = await screen.findByTestId("support-bulk");
-	expect(within(bar).getByText("3 selected")).toBeTruthy();
-	fireEvent.click(within(bar).getByRole("button", { name: "Assign to" }));
-	fireEvent.click(await screen.findByRole("menuitem", { name: "You" }));
-	await waitFor(() =>
-		expect(writes(calls)).toEqual(
-			["t1", "t2", "t3"].map((id) => [
-				"PATCH",
-				`/v2/admin/support/tickets/${id}`,
-				{ assignee: "me" },
-			]),
-		),
-	);
-	fireEvent.click(await screen.findByRole("checkbox", { name: "Select #2" }));
-	fireEvent.click(
-		within(await screen.findByTestId("support-bulk")).getByRole("button", {
-			name: "Set category",
-		}),
-	);
-	fireEvent.click(await screen.findByRole("menuitem", { name: "Billing" }));
-	await waitFor(() =>
-		expect(writes(calls).at(-1)).toEqual([
-			"PATCH",
-			"/v2/admin/support/tickets/t2",
-			{ category: "billing" },
-		]),
-	);
-});
-
-it("says when a ticket in the pick could not change, and keeps the pick", async () => {
-	const calls = show(three(), "/en-US/admin/support?queue=all", null, (c) =>
-		c.path.endsWith("/t2/resolve"),
-	);
-	fireEvent.click(await screen.findByRole("checkbox", { name: "Select all" }));
-	fireEvent.click(
-		within(await screen.findByTestId("support-bulk")).getByRole("button", {
-			name: "Resolve",
-		}),
-	);
-	expect(await screen.findByRole("alert")).toBeTruthy();
-	expect(writes(calls)).toHaveLength(3);
-	expect(screen.getByTestId("support-bulk")).toBeTruthy();
-	fireEvent.click(screen.getByRole("button", { name: "Clear" }));
-	expect(screen.queryByTestId("support-bulk")).toBeNull();
-});
-
-it("saves the current filters as a view, brings them back and removes it", async () => {
-	const calls = show([], "/en-US/admin/support?queue=mine&category=billing");
-	fireEvent.click(
-		await screen.findByRole("button", { name: "Save current filters" }),
-	);
-	fireEvent.change(screen.getByRole("textbox", { name: "View name" }), {
-		target: { value: " My billing " },
-	});
-	fireEvent.click(screen.getByRole("button", { name: "Save" }));
-	const view = await screen.findByTestId("support-saved-view");
-	expect(view.textContent).toBe("My billing");
-	expect(view.getAttribute("aria-pressed")).toBe("true");
-	expect(
-		JSON.parse(localStorage.getItem("dembrane.support.staff.views") ?? ""),
-	).toEqual([{ name: "My billing", params: "category=billing&queue=mine" }]);
-	fireEvent.click(await chip("All open"));
-	await waitFor(() => expect(view.getAttribute("aria-pressed")).toBe("false"));
-	fireEvent.click(view);
-	await waitFor(() =>
-		expect(inboxQueries(calls).at(-1)).toEqual({
-			category: "billing",
-			queue: "mine",
-		}),
-	);
-	fireEvent.click(screen.getByRole("button", { name: "Remove My billing" }));
-	expect(screen.queryByTestId("support-saved-view")).toBeNull();
-	expect(localStorage.getItem("dembrane.support.staff.views")).toBe("[]");
-});
-
-it("keeps a saved view for the visit when the browser refuses storage", async () => {
-	vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
-		throw new Error("blocked");
-	});
-	vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
-		throw new Error("blocked");
-	});
-	show([], "/en-US/admin/support?queue=all");
-	fireEvent.click(
-		await screen.findByRole("button", { name: "Save current filters" }),
-	);
-	fireEvent.change(screen.getByRole("textbox", { name: "View name" }), {
-		target: { value: "Everything" },
-	});
-	fireEvent.click(screen.getByRole("button", { name: "Save" }));
-	expect((await screen.findByTestId("support-saved-view")).textContent).toBe(
-		"Everything",
-	);
 });
 
 it("steps to the tickets before and after in the list from the header", async () => {

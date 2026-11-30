@@ -26,7 +26,6 @@ import {
 } from "@phosphor-icons/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Fragment, type ReactNode, useEffect, useRef, useState } from "react";
-import { useFormatDate } from "@/components/announcement/utils/dateUtils";
 import {
 	AddImagesButton,
 	ImageDraftList,
@@ -38,6 +37,7 @@ import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { JoinSupportControl } from "@/components/workspace/JoinSupportControl";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useV2Me } from "@/hooks/useV2Me";
+import { fullDate, useSupportDates } from "../dates";
 import { CATEGORY_ORDER, categoryLabel, workspaceOption } from "../labels";
 import {
 	IdeaBadge,
@@ -107,7 +107,7 @@ export function Conversation({
 	/** Opens the next ticket in the list, or the list when none is left. */
 	onNext: () => void;
 }) {
-	const formatDate = useFormatDate();
+	const dates = useSupportDates();
 	const now = useNow();
 	const [openNext, setOpenNext] = useOpenNext();
 	const resolve = useStaffResolve(ticket.id);
@@ -175,7 +175,7 @@ export function Conversation({
 						#{ticket.number} · {placeLabel(ticket)}
 						{ticket.workspace_name && ` · ${ticket.workspace_name}`}
 						{` · ${staffSourceLabel(ticket.source)}`}
-						{` · ${t`Opened ${formatDate(ticket.created_at)}`}`}
+						{` · ${t`Opened ${dates.full(ticket.created_at)}`}`}
 					</Text>
 				</div>
 				<ErrorNotice error={resolve.error} />
@@ -200,7 +200,7 @@ function Author({ message, name }: { message: StaffMessage; name: string }) {
 }
 
 function Thread({ ticket }: { ticket: StaffTicket }) {
-	const formatDate = useFormatDate();
+	const dates = useSupportDates();
 	const scroller = useRef<HTMLDivElement>(null);
 	const count = ticket.messages.length;
 	// Opens at the newest message, and follows a new one.
@@ -235,7 +235,7 @@ function Thread({ ticket }: { ticket: StaffTicket }) {
 									)
 								)}
 								<Text size="xs" c="dimmed" span>
-									{formatDate(m.created_at)}
+									{dates.full(m.created_at)}
 								</Text>
 							</div>
 							<div
@@ -277,9 +277,11 @@ function ReplyTo({ ticket }: { ticket: StaffTicket }) {
 		);
 	const name = requesterLabel(ticket);
 	const email = ticket.requester_email;
+	// Opened by dembrane with no one to email: nothing to say.
+	if (!email) return null;
 	return (
 		<Text className={classes.to} data-testid="support-reply-to">
-			{email && email !== name ? (
+			{email !== name ? (
 				<Trans>
 					To: {name} ({email}). The email says there is a reply and links to it.
 				</Trans>
@@ -309,7 +311,10 @@ function Composer({
 	const [body, setBody] = useState("");
 	const images = useImageDrafts();
 	const send = useStaffMessage(ticket.id);
-	const post = (resolve: boolean) =>
+	// Buttons stay pressable; pressing with nothing written says so.
+	const [empty, setEmpty] = useState(false);
+	const post = (resolve: boolean) => {
+		if (!body.trim()) return setEmpty(true);
 		send.mutate(
 			{ body, files: images.files, note, resolve },
 			{
@@ -320,9 +325,10 @@ function Composer({
 				},
 			},
 		);
+	};
 	const busy = (resolve: boolean) =>
 		send.isPending && send.variables?.resolve === resolve;
-	const disabled = !body.trim() || send.isPending;
+	const disabled = send.isPending;
 	return (
 		<Stack gap="xs" className={classes.composer}>
 			<Tabs value={mode} onChange={(v) => v && setMode(v as Mode)}>
@@ -398,6 +404,15 @@ function Composer({
 					/>
 				)}
 			</div>
+			{empty && !body.trim() && (
+				<Text size="xs" c="var(--app-danger)" data-testid="support-staff-empty">
+					{note ? (
+						<Trans>Write the note first.</Trans>
+					) : (
+						<Trans>Write a reply first.</Trans>
+					)}
+				</Text>
+			)}
 			<ErrorNotice error={send.error} />
 		</Stack>
 	);
@@ -409,7 +424,7 @@ const Heading = ({ children }: { children: ReactNode }) => (
 	</Text>
 );
 
-/** The right panel, one scroll: triage, the customer, their organisation's other tickets, context. */
+/** The right panel, one scroll: context first, then triage, the customer, their organisation's other tickets. */
 export function TicketInfo({
 	ticket,
 	onOrg,
@@ -424,6 +439,7 @@ export function TicketInfo({
 	return (
 		<div className={classes.scroll}>
 			<Box className={classes.info}>
+				<Context ticket={ticket} />
 				<Stack gap="sm" className={classes.section}>
 					<Heading>
 						<Trans>Triage</Trans>
@@ -432,7 +448,6 @@ export function TicketInfo({
 				</Stack>
 				<Customer ticket={ticket} />
 				<AlsoFrom ticket={ticket} onOrg={onOrg} ticketPath={ticketPath} />
-				<Context ticket={ticket} />
 			</Box>
 		</div>
 	);
@@ -700,9 +715,10 @@ function Context({ ticket }: { ticket: StaffTicket }) {
 					{shut && ticket.workspace_id && (
 						<Stack gap={6} data-testid="support-context-locked">
 							<Text size="xs" c="dimmed" className={classes.lockLine}>
-								<LockSimpleIcon size={12} aria-hidden />
+								<LockSimpleIcon size={14} aria-hidden />
 								<Trans>
-									Locked pages open once you join this workspace for support.
+									You're not in this workspace, so you can't open these pages
+									yet. Join for support to see what the customer saw.
 								</Trans>
 							</Text>
 							<JoinSupportControl
@@ -788,7 +804,7 @@ function PlaceLink({ link, quiet = false }: { link: Link; quiet?: boolean }) {
 			data-testid="support-place-locked"
 		>
 			{link.label}
-			{!quiet && <LockSimpleIcon size={11} aria-hidden />}
+			{!quiet && <LockSimpleIcon size={14} aria-hidden />}
 		</Text>
 	);
 }
@@ -899,13 +915,14 @@ function TrailList({ ticket }: { ticket: StaffTicket }) {
 	const { language } = useLanguage();
 	const trail = ticket.trail;
 	if (!trail) return null;
-	const raised = Date.parse(ticket.created_at);
-	const before = (at: string) => {
-		const minutes = Math.round((raised - Date.parse(at)) / 60_000);
-		return minutes < 1 ? t`just before` : t`${minutes} min before`;
+	const raised = new Date(ticket.created_at);
+	// The clock time of each visit; the date too when it was not the day it was raised.
+	const clock = (at: string) => {
+		const d = new Date(at);
+		return d.toDateString() === raised.toDateString()
+			? d.toLocaleTimeString(language, { timeStyle: "short" })
+			: fullDate(at, language);
 	};
-	const clock = (at: string) =>
-		new Date(at).toLocaleTimeString(language, { timeStyle: "short" });
 	const errorLine = (e: ShownError) => {
 		const code = e.code;
 		const time = clock(e.at);
@@ -934,15 +951,15 @@ function TrailList({ ticket }: { ticket: StaffTicket }) {
 							data-error={errors.length > 0 || undefined}
 						>
 							<div className={classes.stepTop}>
-								<Text size="sm" className={classes.truncate}>
+								<Text size="sm" lineClamp={2} className={classes.stepName}>
 									{leaf ? <PlaceLink link={leaf} /> : p.path}
 								</Text>
 								<Text span size="xs" c="dimmed" className={classes.stepWhen}>
-									{before(p.at)}
+									{clock(p.at)}
 								</Text>
 							</div>
 							{links.length > 1 && (
-								<Text size="xs" c="dimmed" className={classes.truncate}>
+								<Text size="xs" c="dimmed" lineClamp={2}>
 									{links
 										.slice(0, -1)
 										.map((l) => l.label)
@@ -960,11 +977,11 @@ function TrailList({ ticket }: { ticket: StaffTicket }) {
 						data-error
 					>
 						<div className={classes.stepTop}>
-							<Text size="sm" className={classes.truncate}>
+							<Text size="sm" lineClamp={2} className={classes.stepName}>
 								{appPath(e.path) ?? e.path}
 							</Text>
 							<Text span size="xs" c="dimmed" className={classes.stepWhen}>
-								{before(e.at)}
+								{clock(e.at)}
 							</Text>
 						</div>
 						{errorLine(e)}
@@ -1024,7 +1041,7 @@ function ClientLine({ client }: { client: StaffTicket["client"] }) {
 			{facts.map(([k, v]) =>
 				v ? (
 					<Fragment key={k}>
-						<dt>{k}</dt>
+						<dt>{k} </dt>
 						<dd>{v}</dd>
 					</Fragment>
 				) : null,
@@ -1032,7 +1049,7 @@ function ClientLine({ client }: { client: StaffTicket["client"] }) {
 			{lastError && (
 				<>
 					<dt>
-						<Trans>Last error</Trans>
+						<Trans>Last error</Trans>{" "}
 					</dt>
 					<dd>
 						<span className={classes.errorTag}>{lastError}</span>

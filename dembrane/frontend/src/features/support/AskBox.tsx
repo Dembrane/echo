@@ -2,8 +2,7 @@ import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import {
 	Button,
-	Chip,
-	Group,
+	SegmentedControl,
 	Select,
 	Text,
 	Textarea,
@@ -110,20 +109,24 @@ export function AskBox({
 	return (
 		<section ref={box} aria-label={t`New ticket`} className={classes.ask}>
 			<TextInput
-				aria-label={t`Subject`}
+				label={t`Subject`}
 				placeholder={t`What do you need help with?`}
 				variant="unstyled"
 				size="md"
 				value={subject}
 				onChange={(e) => setSubject(e.currentTarget.value)}
 				maxLength={255}
-				classNames={{ input: classes.askSubject }}
+				classNames={{
+					input: `${classes.askSubject} ${classes.askInput}`,
+					label: classes.askLabel,
+				}}
 			/>
 			<Textarea
 				ref={details}
-				aria-label={t`Tell us more`}
+				label={t`Details`}
 				placeholder={t`Tell us more. Paste a screenshot here to attach it.`}
 				variant="unstyled"
+				classNames={{ input: classes.askInput, label: classes.askLabel }}
 				value={body}
 				onChange={(e) => setBody(e.currentTarget.value)}
 				onPaste={images.onPaste}
@@ -139,24 +142,20 @@ export function AskBox({
 					<Text size="xs" c="dimmed" id="support-ask-kind">
 						<Trans>What is it?</Trans>
 					</Text>
-					<div
-						role="radiogroup"
+					{/* One radio group: a single Tab stop, arrow keys move the choice. */}
+					<SegmentedControl
 						aria-labelledby="support-ask-kind"
-						className={classes.askChips}
-					>
-						<Chip.Group
-							value={topic ?? ""}
-							onChange={(v) => setTopic(v as Topic)}
-						>
-							<Group gap={6}>
-								{TOPIC_ORDER.map((k) => (
-									<Chip key={k} value={k} type="radio" size="xs">
-										{categoryLabel(k)}
-									</Chip>
-								))}
-							</Group>
-						</Chip.Group>
-					</div>
+						data={TOPIC_ORDER.map((k) => ({
+							label: categoryLabel(k),
+							value: k,
+						}))}
+						value={topic ?? ""}
+						onChange={(v) => setTopic(v as Topic)}
+						radius={0}
+						size="xs"
+						className={classes.askKind}
+						data-unset={topic === null || undefined}
+					/>
 				</div>
 				{places.length > 0 && (
 					<div className={`${classes.askField} ${classes.where}`}>

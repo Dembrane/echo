@@ -50,18 +50,6 @@ export const requesterLabel = (row: InboxRow): string => {
 	return row.requester_name ?? row.requester_email ?? t`Former user`;
 };
 
-/** Time today, else the date; the year only when it is not this one. */
-export function shortWhen(iso: string, locale: string, now = new Date()) {
-	const d = new Date(iso);
-	if (d.toDateString() === now.toDateString())
-		return d.toLocaleTimeString(locale, { timeStyle: "short" });
-	return d.toLocaleDateString(locale, {
-		day: "numeric",
-		month: "short",
-		...(d.getFullYear() !== now.getFullYear() && { year: "numeric" }),
-	});
-}
-
 // Customers read MCP tickets as from the assistant; staff tell the two apart.
 export const staffSourceLabel = (s: TicketSource): string =>
 	s === "mcp" ? "MCP" : sourceLabel(s);

@@ -10,16 +10,21 @@ import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { AskBox } from "./AskBox";
 import { type CustomerTicket, useMyTickets } from "./api";
-import { NeedsReply } from "./NeedsReply";
 import type { Compose, SupportState } from "./origin";
 import { TicketColumns, TicketRow } from "./parts";
 import { SupportTicketRoute } from "./SupportTicketRoute";
 import classes from "./support.module.css";
 
 type Tab = "open" | "answered" | "resolved" | "team";
-// The tab a ticket is found on first; Answered is a part of Open.
+// The tab a ticket is shown on when coming back to it; Answered is a part of Open.
 const tabOf = (x: CustomerTicket): Tab =>
-	!x.mine ? "team" : x.status === "resolved" ? "resolved" : "open";
+	!x.mine
+		? "team"
+		: x.status === "resolved"
+			? "resolved"
+			: x.status === "waiting_on_customer"
+				? "answered"
+				: "open";
 
 // By number, subject or any message, ignoring case.
 const matches = (x: CustomerTicket, query: string) => {
@@ -32,7 +37,7 @@ const matches = (x: CustomerTicket, query: string) => {
 	);
 };
 
-/** Ask, answer what waits on you, find anything older; each ticket opens as its own page and its title glides. */
+/** Ask, then find any ticket by tab; each opens as its own page and its title glides. */
 export const SupportRoute = () => {
 	const { ticketId } = useParams();
 	const open = !!ticketId;
@@ -66,7 +71,8 @@ export const SupportRoute = () => {
 		key: 0,
 	});
 	const [fresh, setFresh] = useState<string | null>(null);
-	const [tab, setTab] = useState<Tab>("open");
+	// Unpicked: Answered when something waits on the person, else Open.
+	const [tab, setTab] = useState<Tab | null>(null);
 	const [query, setQuery] = useState("");
 	// Back on the list, the tab holding the ticket just read is shown, once per visit.
 	const [placed, setPlaced] = useState<string | undefined>(undefined);
@@ -150,7 +156,7 @@ function Desk({
 	fresh,
 }: {
 	tickets: CustomerTicket[];
-	tab: Tab;
+	tab: Tab | null;
 	onTab: (tab: Tab) => void;
 	query: string;
 	onQuery: (query: string) => void;
@@ -165,14 +171,19 @@ function Desk({
 		);
 	const by = (k: Tab) => tickets.filter((x) => tabOf(x) === k);
 	const lists = {
-		answered: by("open").filter((x) => x.status === "waiting_on_customer"),
-		open: by("open"),
+		answered: by("answered"),
+		open: tickets.filter((x) => ["open", "answered"].includes(tabOf(x))),
 		resolved: by("resolved"),
 		team: by("team"),
 	};
-	const showing = lists.team.length || tab !== "team" ? tab : "open";
+	const chosen = tab ?? (lists.answered.length ? "answered" : "open");
+	const showing = lists.team.length || chosen !== "team" ? chosen : "open";
 	const rows = lists[showing].filter((x) => matches(x, query));
-	const count = (n: number) => <span className={classes.count}>{n}</span>;
+	const count = (n: number, hot = false) => (
+		<span className={classes.count} data-hot={(hot && n > 0) || undefined}>
+			{n}
+		</span>
+	);
 	const empty = query.trim() ? (
 		<Trans>No tickets match your search.</Trans>
 	) : showing === "resolved" ? (
@@ -183,69 +194,66 @@ function Desk({
 		<Trans>No open tickets. Ask us anything, we answer here.</Trans>
 	);
 	return (
-		<>
-			<NeedsReply tickets={tickets} />
-			<Tabs
-				value={showing}
-				onChange={(v) => v && onTab(v as Tab)}
-				className={classes.desk}
-			>
-				<div className={classes.deskBar}>
-					<Tabs.List className={classes.tabs}>
-						<Tabs.Tab value="open" rightSection={count(lists.open.length)}>
-							<Trans>Open</Trans>
+		<Tabs
+			value={showing}
+			onChange={(v) => v && onTab(v as Tab)}
+			className={classes.desk}
+		>
+			<div className={classes.deskBar}>
+				<Tabs.List className={classes.tabs}>
+					<Tabs.Tab value="open" rightSection={count(lists.open.length)}>
+						<Trans>Open</Trans>
+					</Tabs.Tab>
+					<Tabs.Tab
+						value="answered"
+						rightSection={count(lists.answered.length, true)}
+					>
+						<Trans>Answered</Trans>
+					</Tabs.Tab>
+					<Tabs.Tab
+						value="resolved"
+						rightSection={count(lists.resolved.length)}
+					>
+						<Trans>Resolved</Trans>
+					</Tabs.Tab>
+					{lists.team.length > 0 && (
+						<Tabs.Tab value="team" rightSection={count(lists.team.length)}>
+							<Trans>From my team</Trans>
 						</Tabs.Tab>
-						<Tabs.Tab
-							value="answered"
-							rightSection={count(lists.answered.length)}
-						>
-							<Trans>Answered</Trans>
-						</Tabs.Tab>
-						<Tabs.Tab
-							value="resolved"
-							rightSection={count(lists.resolved.length)}
-						>
-							<Trans>Resolved</Trans>
-						</Tabs.Tab>
-						{lists.team.length > 0 && (
-							<Tabs.Tab value="team" rightSection={count(lists.team.length)}>
-								<Trans>From my team</Trans>
-							</Tabs.Tab>
-						)}
-					</Tabs.List>
-					<TextInput
-						aria-label={t`Search tickets`}
-						placeholder={t`Search tickets`}
-						leftSection={<MagnifyingGlassIcon size={16} />}
-						value={query}
-						onChange={(e) => onQuery(e.currentTarget.value)}
-						className={classes.search}
-						type="search"
-					/>
-				</div>
-				<Tabs.Panel value={showing}>
-					{rows.length ? (
-						<>
-							<TicketColumns />
-							<ul className={classes.list}>
-								{rows.map((ticket) => (
-									<li key={ticket.id}>
-										<TicketRow
-											ticket={ticket}
-											selected={ticket.id === selected}
-											fresh={ticket.id === fresh}
-										/>
-									</li>
-								))}
-							</ul>
-						</>
-					) : (
-						<Text size="sm" c="dimmed" py="md">
-							{empty}
-						</Text>
 					)}
-				</Tabs.Panel>
-			</Tabs>
-		</>
+				</Tabs.List>
+				<TextInput
+					aria-label={t`Search tickets`}
+					placeholder={t`Search tickets`}
+					leftSection={<MagnifyingGlassIcon size={16} />}
+					value={query}
+					onChange={(e) => onQuery(e.currentTarget.value)}
+					className={classes.search}
+					type="search"
+				/>
+			</div>
+			<Tabs.Panel value={showing}>
+				{rows.length ? (
+					<>
+						<TicketColumns />
+						<ul className={classes.list}>
+							{rows.map((ticket) => (
+								<li key={ticket.id}>
+									<TicketRow
+										ticket={ticket}
+										selected={ticket.id === selected}
+										fresh={ticket.id === fresh}
+									/>
+								</li>
+							))}
+						</ul>
+					</>
+				) : (
+					<Text size="sm" c="dimmed" py="md">
+						{empty}
+					</Text>
+				)}
+			</Tabs.Panel>
+		</Tabs>
 	);
 }

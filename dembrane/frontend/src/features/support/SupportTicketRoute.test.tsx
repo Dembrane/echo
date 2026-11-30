@@ -145,9 +145,12 @@ it("lets a teammate reply on a ticket they did not raise, but not mark it solved
 it.each([
 	[
 		"Ada Lovelace",
-		/^Gemeente Testdorp \(Testdorp\) · Opened Nov 24 by Ada Lovelace$/,
+		/^Gemeente Testdorp \(Testdorp\) · Opened Nov 24, \d{1,2}:\d{2}\s?[AP]M by Ada Lovelace$/,
 	],
-	[null, /^Gemeente Testdorp \(Testdorp\) · Opened Nov 24$/],
+	[
+		null,
+		/^Gemeente Testdorp \(Testdorp\) · Opened Nov 24, \d{1,2}:\d{2}\s?[AP]M$/,
+	],
 ])(
 	"heads a teammate's ticket with its place, when it opened and who raised it (%s)",
 	async (name, header) => {
@@ -158,7 +161,44 @@ it.each([
 	},
 );
 
+// The aside sits beside the thread only on a wide screen.
+function wideScreen() {
+	const narrow = window.matchMedia;
+	window.matchMedia = ((q: string) => ({
+		...narrow(q),
+		matches: q.includes("min-width: 80em"),
+	})) as typeof window.matchMedia;
+	return () => {
+		window.matchMedia = narrow;
+	};
+}
+
+it("folds the facts above the thread when there is no room beside it", async () => {
+	show(ticket());
+	await screen.findByTestId("support-timeline");
+	expect(screen.queryByRole("complementary")).toBeNull();
+	expect(document.querySelector("details summary")?.textContent).toMatch(
+		/^This ticket: received /,
+	);
+});
+
+it("Send stays pressable; pressing it empty asks for a reply and sends nothing", async () => {
+	const calls = show(ticket());
+	const send = await screen.findByRole("button", { name: "Send" });
+	expect(send.hasAttribute("disabled")).toBe(false);
+	fireEvent.click(send);
+	expect(screen.getByTestId("support-reply-empty").textContent).toBe(
+		"Write a reply first.",
+	);
+	expect(calls.some((c) => c.method === "POST")).toBe(false);
+	fireEvent.change(screen.getByLabelText("Reply"), {
+		target: { value: "Hi" },
+	});
+	expect(screen.queryByTestId("support-reply-empty")).toBeNull();
+});
+
 it("beside the thread: when it was received, answered and solved, and where it lives", async () => {
+	const restore = wideScreen();
 	show(
 		ticket({
 			messages: [
@@ -191,6 +231,8 @@ it("beside the thread: when it was received, answered and solved, and where it l
 	expect(
 		screen.getByRole("complementary", { name: "About this ticket" }),
 	).toBeTruthy();
+	expect(document.querySelector("details")).toBeNull();
+	restore();
 });
 
 it("our replies carry dembrane's mark", async () => {

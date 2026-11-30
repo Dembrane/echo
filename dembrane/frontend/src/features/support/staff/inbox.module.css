@@ -3,14 +3,21 @@
 	display: flex;
 	flex-direction: column;
 	min-height: 0;
+	height: var(--fill, auto);
 }
+/* One compact line: the title and the numbers, then the actions. */
 .strip {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px 24px;
+	gap: 4px 24px;
 	align-items: center;
 	justify-content: space-between;
-	padding: 0 0 12px;
+	padding: 0 0 8px;
+}
+/* Staff answer at a desk; a phone gets a note instead of the inbox. */
+.phoneNotice {
+	display: none;
+	padding: 16px 0;
 }
 /* The staff inbox: queue, conversation and details side by side, each scrolling on its own. */
 .panels {
@@ -68,45 +75,12 @@
 	border-bottom-color: var(--app-action);
 	color: var(--app-action);
 }
-.viewsDivider {
-	align-self: center;
-	width: var(--app-stroke);
-	height: 18px;
-	margin: 0 8px;
-	background: var(--app-quiet);
-}
 .view:focus-visible,
 .viewMenu:focus-visible,
-.saveView:focus-visible,
-.bulkButton:focus-visible,
-.bulkClear:focus-visible,
 .backLink:focus-visible,
 .rowLink:focus-visible {
 	outline: 2px solid var(--app-action);
 	outline-offset: -2px;
-}
-.savedRow {
-	display: inline-flex;
-	align-items: center;
-}
-.saveView {
-	display: inline-flex;
-	align-items: center;
-	gap: 4px;
-	padding: 10px 12px;
-	border: 0;
-	background: transparent;
-	color: var(--app-action);
-	font: inherit;
-	font-size: var(--mantine-font-size-sm);
-	white-space: nowrap;
-	cursor: pointer;
-}
-.nameView {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	padding: 4px 12px;
 }
 /* The view picker at the top of the queue beside an open ticket. */
 .viewMenu {
@@ -126,39 +100,32 @@
 	min-width: 0;
 }
 
-/* A table row: its box, then the link holding ticket, requester, status, category, waiting, assignee. */
-.tableRow {
-	display: grid;
-	grid-template-columns: 40px minmax(0, 1fr);
-	align-items: center;
-	border-bottom: var(--app-stroke) solid var(--app-quiet);
-	padding-left: 16px;
-}
-.tableRow[data-head] {
-	position: sticky;
-	top: 0;
-	z-index: 1;
-	background: var(--app-background);
-	border-bottom-color: var(--app-text);
-}
-.tableRow:not([data-head]):hover,
-.tableRow[data-picked] {
-	background: var(--app-surface);
-}
+/* A table row: ticket, requester, status over its category, waiting, assignee. */
 .rowLink,
 .columns {
 	display: grid;
 	grid-template-columns:
-		minmax(0, 2.6fr) minmax(0, 1.4fr) minmax(172px, 1.2fr) minmax(0, 0.9fr)
-		96px minmax(116px, 1fr);
+		minmax(0, 2.4fr) minmax(0, 1.3fr) minmax(172px, 1.1fr)
+		96px minmax(116px, 0.9fr);
 	gap: 16px;
 	align-items: center;
-	padding: 10px 16px 10px 0;
+	padding: 10px 16px;
 	color: inherit;
 	text-decoration: none;
 }
+.rowLink {
+	border-bottom: var(--app-stroke) solid var(--app-quiet);
+}
+.rowLink:hover {
+	background: var(--app-surface);
+}
 .columns {
-	padding: 8px 16px 6px 0;
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	padding: 8px 16px 6px;
+	background: var(--app-background);
+	border-bottom: var(--app-stroke) solid var(--app-text);
 	color: var(--app-muted);
 	font-size: var(--app-font-size-xs);
 }
@@ -173,44 +140,6 @@
 	border-top: var(--app-stroke) solid var(--app-quiet);
 	color: var(--app-muted);
 	font-size: var(--app-font-size-xs);
-}
-
-/* Picked rows: what can be done to all of them, on graphite. */
-.bulk {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 8px 12px;
-	padding: 8px 16px;
-	background: var(--app-action-tint);
-	border-bottom: var(--app-stroke) solid var(--app-action);
-	color: var(--app-action);
-	font-size: var(--mantine-font-size-sm);
-}
-.bulkButton {
-	border: var(--app-stroke) solid var(--app-action);
-	background: var(--app-surface);
-	color: inherit;
-	font: inherit;
-	padding: 2px 12px;
-	cursor: pointer;
-}
-.bulkButton:hover {
-	background: var(--app-action);
-	color: var(--app-surface);
-}
-.bulkButton:disabled {
-	opacity: 0.6;
-	cursor: default;
-}
-.bulkClear {
-	margin-left: auto;
-	border: 0;
-	background: transparent;
-	color: inherit;
-	font: inherit;
-	text-decoration: underline;
-	cursor: pointer;
 }
 
 /* Beside an open ticket: the view's name and a way back to the whole list. */
@@ -480,6 +409,11 @@
 	background: var(--app-action);
 	border-color: var(--app-action);
 }
+.stepName {
+	flex: 1;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
 .stepTop {
 	display: flex;
 	align-items: baseline;
@@ -526,9 +460,65 @@
 	align-items: center;
 	gap: 4px;
 }
+.lockLine svg {
+	flex-shrink: 0;
+}
 /* The assistant's words, set apart by a side rule. */
 .note {
 	padding-left: 10px;
 	border-left: 2px solid var(--app-quiet);
 	white-space: pre-wrap;
+}
+
+/* Narrower desks: with a ticket open the queue gives way, "Back to list" stays. */
+@media (max-width: 1280px) {
+	.panels[data-layout="open"] {
+		grid-template-columns: minmax(0, 1fr) minmax(260px, 300px);
+	}
+	.panels[data-layout="open"] > :first-child {
+		display: none;
+	}
+	.panels[data-layout="open"] > :nth-child(2) {
+		border-left: 0;
+	}
+}
+/* A small screen: one column, the details under the conversation, the page scrolling as one. */
+@media (max-width: 1024px) {
+	.page {
+		height: auto;
+	}
+	.panels[data-layout="open"],
+	.panels[data-layout="metrics"] {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.panels[data-layout="metrics"] > :first-child {
+		display: none;
+	}
+	.panel + .panel {
+		border-left: 0;
+		border-top: var(--app-stroke) solid var(--app-quiet);
+	}
+	.panel,
+	.scroll {
+		overflow: visible;
+	}
+	/* The list keeps ticket, status and waiting. */
+	.rowLink,
+	.columns {
+		grid-template-columns: minmax(0, 1fr) minmax(160px, auto) 96px;
+	}
+	.rowLink > :nth-child(2),
+	.rowLink > :nth-child(5),
+	.columns > :nth-child(2),
+	.columns > :nth-child(5) {
+		display: none;
+	}
+}
+@media (max-width: 640px) {
+	.phoneNotice {
+		display: block;
+	}
+	.panels {
+		display: none;
+	}
 }

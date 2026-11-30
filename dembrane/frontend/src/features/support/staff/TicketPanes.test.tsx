@@ -422,7 +422,7 @@ const orgRow = (over: Partial<InboxListRow> = {}): InboxListRow => {
 	return { ...t, last_message: null, ...over } as InboxListRow;
 };
 
-it("shows triage, the customer, the organisation's other tickets and context in one rail", async () => {
+it("shows context first, then triage, the customer and the organisation's other tickets, in one rail", async () => {
 	show(staffTicket(), {
 		orgTickets: [
 			orgRow({ id: staffTicket().id }),
@@ -437,7 +437,7 @@ it("shows triage, the customer, the organisation's other tickets and context in 
 		within(details)
 			.getAllByText(/^(Triage|Customer|Also from Testdorp|Context)$/)
 			.map((h) => h.textContent),
-	).toEqual(["Triage", "Customer", "Also from Testdorp", "Context"]);
+	).toEqual(["Context", "Triage", "Customer", "Also from Testdorp"]);
 	expect(within(details).queryByRole("tab")).toBeNull();
 });
 
@@ -710,13 +710,13 @@ it("shows the browser a ticket was raised from as facts and its last error, leav
 	);
 	await openContext();
 	expect((await screen.findByTestId("support-client")).textContent).toMatch(
-		/^BrowserChrome 131 on WindowsRelease570f8e96e3a1Languagenl-NLScreen1366x900Last errorsupport\.unavailable at \d{1,2}:\d{2}/,
+		/^Browser Chrome 131 on WindowsRelease 570f8e96e3a1Language nl-NLScreen 1366x900Last error support\.unavailable at \d{1,2}:\d{2}/,
 	);
 	cleanup();
 	show(staffTicket({ client: { locale: "en-US", viewport: "390x844" } }));
 	await openContext();
 	expect((await screen.findByTestId("support-client")).textContent).toBe(
-		"Languageen-USScreen390x844",
+		"Language en-USScreen 390x844",
 	);
 	cleanup();
 	show(staffTicket({ client: null }));
@@ -847,7 +847,7 @@ it("says when the customer picked what it is about themselves", async () => {
 	).toBe("Picked by the customer");
 });
 
-it("shows the trail oldest first, each page named, how long before, errors under their page", async () => {
+it("shows the trail oldest first, each page named, the time of each visit, errors under their page", async () => {
 	vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ["Date"] });
 	vi.setSystemTime(new Date("2026-11-24T10:00:00.000Z"));
 	show(
@@ -886,10 +886,10 @@ it("shows the trail oldest first, each page named, how long before, errors under
 	const time = (iso: string) =>
 		new Date(iso).toLocaleTimeString("en-US", { timeStyle: "short" });
 	expect(items.map((li) => li.textContent)).toEqual([
-		"Council survey20 min beforeAnna Co › Anna Research",
-		`Conversation: Wijkavond Noord9 min beforeAnna Co › Anna Research › Council surveytranscription.timeout at ${time("2026-11-24T10:04:00.000Z")}`,
-		"/settings/account4 min before",
-		`/supportjust beforenetwork at ${time("2026-11-24T10:09:50.000Z")}`,
+		`Council survey${time("2026-11-24T09:50:00.000Z")}Anna Co › Anna Research`,
+		`Conversation: Wijkavond Noord${time("2026-11-24T10:01:00.000Z")}Anna Co › Anna Research › Council surveytranscription.timeout at ${time("2026-11-24T10:04:00.000Z")}`,
+		`/settings/account${time("2026-11-24T10:06:00.000Z")}`,
+		`/support${time("2026-11-24T10:09:50.000Z")}network at ${time("2026-11-24T10:09:50.000Z")}`,
 		`Raised this ticket${time("2026-11-24T10:10:00.000Z")}`,
 	]);
 	// Each entry links the place itself; where it sits is the quieter line under it.
@@ -957,7 +957,7 @@ it("leaves out the separate last error when the trail lists errors, and keeps it
 		"network at",
 	);
 	expect(screen.getByTestId("support-client").textContent).toBe(
-		"BrowserChrome 131 on Windows",
+		"Browser Chrome 131 on Windows",
 	);
 	expect(screen.queryByText("Last error")).toBeNull();
 	cleanup();
@@ -1045,6 +1045,20 @@ it("says who a reply reaches, and that a note reaches only the team", async () =
 	expect(screen.queryByTestId("support-reply-to")).toBeNull();
 });
 
+it("says nothing about who a reply reaches when the ticket has no one to email", async () => {
+	show(
+		staffTicket({
+			requester_email: null,
+			requester_name: null,
+			requester_user_id: null,
+			source: "staff",
+		}),
+	);
+	expect(await screen.findByRole("tab", { name: "Reply" })).toBeTruthy();
+	expect(screen.queryByTestId("support-reply-to")).toBeNull();
+	expect(screen.queryByText(/^To: /)).toBeNull();
+});
+
 it("marks dembrane's replies with its logo, and notes and customers with initials", async () => {
 	show(
 		staffTicket({
@@ -1075,4 +1089,17 @@ it("marks dembrane's replies with its logo, and notes and customers with initial
 		),
 	).toEqual([false, true, false]);
 	expect(within(items[1]).getByText("Reply")).toBeTruthy();
+});
+
+it("Reply stays pressable; with nothing written it says so and sends nothing", async () => {
+	const calls = show(staffTicket());
+	fireEvent.click(await screen.findByRole("button", { name: "Reply" }));
+	expect(screen.getByTestId("support-staff-empty").textContent).toBe(
+		"Write a reply first.",
+	);
+	expect(calls.some((c) => c.method === "POST")).toBe(false);
+	fireEvent.change(screen.getByRole("textbox", { name: "Message" }), {
+		target: { value: "On it." },
+	});
+	expect(screen.queryByTestId("support-staff-empty")).toBeNull();
 });

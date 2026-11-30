@@ -43,7 +43,7 @@ msgstr "· не вдалося"
 #~ msgid " Unsubscribe from Notifications"
 #~ msgstr " Unsubscribe from Notifications"
 
-#: src/features/support/staff/TicketPanes.tsx:488
+#: src/features/support/staff/TicketPanes.tsx:503
 msgid "· suggested: {suggested}"
 msgstr "· запропоновано: {suggested}"
 
@@ -242,7 +242,7 @@ msgid "{0, plural, one {# tag} other {# tags}}"
 msgstr "{0, plural, one {# tag} other {# tags}}"
 
 #. placeholder {0}: tickets.length
-#: src/features/support/staff/InboxPanel.tsx:722
+#: src/features/support/staff/InboxPanel.tsx:579
 msgid "{0, plural, one {# ticket} other {# tickets}}"
 msgstr "{0, plural, one {# тікет} few {# тікети} many {# тікетів} other {# тікетів}}"
 
@@ -682,8 +682,8 @@ msgstr "{changes, plural, one {# зміну ще не показано} few {# �
 msgid "{clientName} and the company running it will receive the conversation content you allow."
 msgstr "{clientName} та компанія, що розробляє застосунок, отримають дозволений вами вміст розмови."
 
-#: src/features/support/staff/TicketPanes.tsx:914
-#: src/features/support/staff/TicketPanes.tsx:1014
+#: src/features/support/staff/TicketPanes.tsx:931
+#: src/features/support/staff/TicketPanes.tsx:1031
 msgid "{code} at {time}"
 msgstr "{code} о {time}"
 
@@ -739,8 +739,8 @@ msgid "{count} on record"
 msgstr "Записано: {count}"
 
 #: src/features/support/staff/InboxPanel.tsx:750
-msgid "{count} selected"
-msgstr "Вибрано: {count}"
+#~ msgid "{count} selected"
+#~ msgstr "Вибрано: {count}"
 
 #: src/routes/admin/AiCostsPanel.tsx:120
 msgid "{counted} counted"
@@ -750,7 +750,7 @@ msgstr "{counted} зараховано"
 msgid "{currentCadence} min"
 msgstr "{currentCadence} хв"
 
-#: src/features/support/staff/labels.ts:110
+#: src/features/support/staff/labels.ts:98
 msgid "{d} d"
 msgstr "{d} д"
 
@@ -787,8 +787,8 @@ msgid "{from} → {to}"
 msgstr "{from} → {to}"
 
 #: src/routes/admin/FreeLimitsPanel.tsx:84
-#: src/features/support/staff/labels.ts:111
-#: src/features/support/staff/labels.ts:115
+#: src/features/support/staff/labels.ts:99
+#: src/features/support/staff/labels.ts:103
 msgid "{h} h"
 msgstr "{h} год"
 
@@ -843,7 +843,7 @@ msgstr "{liveProjectCount, plural, one {Видаліть # проєкт у ць�
 #. Minutes under an hour, as in 45 min
 #: src/routes/admin/FreeLimitsPanel.tsx:85
 #: src/lib/time.ts:31
-#: src/features/support/staff/labels.ts:116
+#: src/features/support/staff/labels.ts:104
 msgid "{m} min"
 msgstr "{m} хв"
 
@@ -853,8 +853,8 @@ msgid "{m}m"
 msgstr "{m} хв"
 
 #: src/features/support/staff/TicketPanes.tsx:905
-msgid "{minutes} min before"
-msgstr "за {minutes} хв до цього"
+#~ msgid "{minutes} min before"
+#~ msgstr "за {minutes} хв до цього"
 
 #~ msgid "{n} h"
 #~ msgstr "{n} год"
@@ -1065,8 +1065,8 @@ msgstr "*Transcription in progress.*"
 #~ msgstr "/місце/міс. · щомісячна оплата"
 
 #: src/features/support/NeedsReply.tsx:157
-msgid "#{number} is marked as solved."
-msgstr "#{number} позначено як вирішений."
+#~ msgid "#{number} is marked as solved."
+#~ msgstr "#{number} позначено як вирішений."
 
 #. placeholder {0}: convUsage.deleted.length - 8
 #. placeholder {0}: shareCount - 3
@@ -1078,7 +1078,7 @@ msgstr "+ще {0}"
 #~ msgid "+{hiddenCount} conversations"
 #~ msgstr "+{hiddenCount} conversations"
 
-#: src/features/support/staff/labels.ts:104
+#: src/features/support/staff/labels.ts:92
 msgid "< 1 min"
 msgstr "< 1 хв"
 
@@ -1208,7 +1208,7 @@ msgstr "Зниження тарифу застосовує обмеження т
 msgid "A downgrade limits features immediately."
 msgstr "Зниження тарифу обмежує можливості негайно."
 
-#: src/features/support/AskBox.tsx:76
+#: src/features/support/AskBox.tsx:75
 msgid "a few details"
 msgstr "кілька деталей"
 
@@ -1345,7 +1345,7 @@ msgstr "Короткий опис, що відображається в огля
 msgid "A smoother conversation workspace"
 msgstr "Зручніший простір для розмов"
 
-#: src/features/support/AskBox.tsx:75
+#: src/features/support/AskBox.tsx:74
 msgid "a subject"
 msgstr "тему"
 
@@ -1367,7 +1367,7 @@ msgstr "Помилка друку"
 msgid "a workspace"
 msgstr "робочий простір"
 
-#: src/features/support/staff/TicketPanes.tsx:855
+#: src/features/support/staff/TicketPanes.tsx:871
 #: src/features/sidebar/views/project/ProjectPortalView.tsx:21
 msgid "About"
 msgstr "Про учасника"
@@ -1376,7 +1376,7 @@ msgstr "Про учасника"
 msgid "About the suggested project update: {hostNote}"
 msgstr "Про запропоноване оновлення проєкту: {hostNote}"
 
-#: src/features/support/SupportTicketRoute.tsx:149
+#: src/features/support/SupportTicketRoute.tsx:145
 msgid "About this ticket"
 msgstr "Про цей тікет"
 
@@ -1674,7 +1674,7 @@ msgstr "Додайте текст мети перед застосуванням
 msgid "Add images"
 msgstr "Додати зображення"
 
-#: src/features/support/staff/TicketPanes.tsx:369
+#: src/features/support/staff/TicketPanes.tsx:375
 msgid "Add internal note"
 msgstr "Додати внутрішню нотатку"
 
@@ -1855,8 +1855,8 @@ msgid "select.all.modal.loading.title"
 msgstr "Додавання розмов"
 
 #: src/features/support/NeedsReply.tsx:132
-msgid "Adding images? Open the ticket."
-msgstr "Додаєте зображення? Відкрийте тікет."
+#~ msgid "Adding images? Open the ticket."
+#~ msgstr "Додаєте зображення? Відкрийте тікет."
 
 #: src/components/map/renderers/LocalMapGraph.tsx:1320
 msgid "Additional forces"
@@ -1884,7 +1884,7 @@ msgstr "Adjust the base font size for the interface"
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:991
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1007
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1056
-#: src/routes/admin/AdminSettingsRoute.tsx:2913
+#: src/routes/admin/AdminSettingsRoute.tsx:2919
 #: src/lib/roles.ts:9
 #: src/components/invite/RoleSelect.tsx:53
 msgid "Admin"
@@ -2034,7 +2034,7 @@ msgstr "All"
 msgid "All {0} file(s) uploaded successfully"
 msgstr "Усі файли ({0}) успішно завантажено"
 
-#: src/features/support/staff/TicketPanes.tsx:660
+#: src/features/support/staff/TicketPanes.tsx:675
 msgid "All {count} tickets"
 msgstr "Усі тікети ({count})"
 
@@ -2117,7 +2117,7 @@ msgstr "Усі шаблони"
 #~ msgid "All tickets of {org}"
 #~ msgstr "Усі тікети організації {org}"
 
-#: src/features/support/staff/InboxPanel.tsx:453
+#: src/features/support/staff/InboxPanel.tsx:437
 msgid "All tickets of this organisation, open and resolved."
 msgstr "Усі тікети цієї організації, відкриті та вирішені."
 
@@ -2199,7 +2199,7 @@ msgstr "Вже використано в цьому чаті"
 msgid "Also allow it to change project settings"
 msgstr "Також дозволити йому змінювати налаштування проєкту"
 
-#: src/features/support/staff/TicketPanes.tsx:624
+#: src/features/support/staff/TicketPanes.tsx:639
 msgid "Also from {org}"
 msgstr "Також від {org}"
 
@@ -2416,13 +2416,13 @@ msgstr "інший проєкт"
 msgid "another reason"
 msgstr "інша причина"
 
-#: src/features/support/SupportRoute.tsx:202
+#: src/features/support/SupportRoute.tsx:211
 #: src/features/support/staff/labels.ts:11
 #: src/features/support/staff/labels.ts:20
 msgid "Answered"
 msgstr "З відповіддю"
 
-#: src/features/support/staff/InboxPanel.tsx:404
+#: src/features/support/staff/InboxPanel.tsx:388
 msgid "Any category"
 msgstr "Будь-яка категорія"
 
@@ -2710,7 +2710,7 @@ msgstr "Запитувати в учасників їхні імена"
 msgid "ask the assistant"
 msgstr "запитати в асистента"
 
-#: src/features/support/SupportRoute.tsx:114
+#: src/features/support/SupportRoute.tsx:120
 msgid "Ask us anything. We answer here and email you when we do."
 msgstr "Запитуйте про будь-що. Ми відповідаємо тут і надішлемо вам листа, коли буде відповідь."
 
@@ -2735,8 +2735,8 @@ msgid "Assign"
 msgstr "Призначити"
 
 #: src/features/support/staff/InboxPanel.tsx:758
-msgid "Assign to"
-msgstr "Призначити"
+#~ msgid "Assign to"
+#~ msgstr "Призначити"
 
 #: src/features/support/staff/StaffTicketRoute.tsx:365
 #~ msgid "Assign to me"
@@ -2746,8 +2746,8 @@ msgstr "Призначити"
 #~ msgid "Assigned to {holder}"
 #~ msgstr "Призначено: {holder}"
 
-#: src/features/support/staff/TicketPanes.tsx:473
-#: src/features/support/staff/InboxPanel.tsx:705
+#: src/features/support/staff/TicketPanes.tsx:488
+#: src/features/support/staff/InboxPanel.tsx:569
 msgid "Assignee"
 msgstr "Виконавець"
 
@@ -2770,7 +2770,7 @@ msgstr "Пам'ять асистента"
 #~ msgid "Assistant turns"
 #~ msgstr "Репліки асистента"
 
-#: src/features/support/staff/TicketPanes.tsx:722
+#: src/features/support/staff/TicketPanes.tsx:738
 msgid "Assistant's note"
 msgstr "Нотатка асистента"
 
@@ -2955,7 +2955,7 @@ msgstr "Немає на місці"
 #: src/routes/organisation/OrganisationRoute.tsx:719
 #: src/routes/onboarding/OnboardingRoute.tsx:502
 #: src/routes/auth/Register.tsx:303
-#: src/features/support/SupportTicketRoute.tsx:74
+#: src/features/support/SupportTicketRoute.tsx:69
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:323
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:361
 #: src/components/dropzone/UploadConversationDropzone.tsx:974
@@ -2989,7 +2989,7 @@ msgstr "Назад до розмов"
 #~ msgid "Back to dembrane"
 #~ msgstr "Назад до dembrane"
 
-#: src/features/support/staff/InboxPanel.tsx:964
+#: src/features/support/staff/InboxPanel.tsx:705
 msgid "Back to list"
 msgstr "Назад до списку"
 
@@ -3199,7 +3199,7 @@ msgstr "Короткий опис"
 msgid "Bring your own LLM"
 msgstr "Використовуйте власну LLM"
 
-#: src/features/support/staff/TicketPanes.tsx:1017
+#: src/features/support/staff/TicketPanes.tsx:1034
 msgid "Browser"
 msgstr "Браузер"
 
@@ -3262,7 +3262,7 @@ msgstr "Запити, яким не вдалося підібрати акаун
 #~ msgid "Calls with no account or internal payer"
 #~ msgstr "Виклики без акаунта або внутрішнього платника"
 
-#: src/features/support/staff/TicketPanes.tsx:837
+#: src/features/support/staff/TicketPanes.tsx:853
 msgid "Came from"
 msgstr "Звідки надійшов"
 
@@ -3295,8 +3295,6 @@ msgstr "Звідки надійшов"
 #: src/routes/invite/MyInvitesRoute.tsx:80
 #: src/routes/admin/AdminSettingsRoute.tsx:867
 #: src/lib/openConfirm.tsx:54
-#: src/features/support/NeedsReply.tsx:129
-#: src/features/support/staff/InboxPanel.tsx:570
 #: src/components/workspace/OrganisationProjectsTable.tsx:164
 #: src/components/workspace/JoinSupportControl.tsx:320
 #: src/components/training/TrainingRowActions.tsx:199
@@ -3446,7 +3444,7 @@ msgstr "Налаштування полотна"
 #~ msgid "Canvas ticks"
 #~ msgstr "Тіки полотна"
 
-#: src/features/support/staff/labels.ts:94
+#: src/features/support/staff/labels.ts:82
 msgid "Canvas: {name}"
 msgstr "Полотно: {name}"
 
@@ -3466,11 +3464,14 @@ msgstr "Card"
 msgid "Catch up {0}"
 msgstr "Наздоганяння {0}"
 
-#: src/features/support/staff/TicketPanes.tsx:484
-#: src/features/support/staff/TicketPanes.tsx:493
-#: src/features/support/staff/InboxPanel.tsx:699
+#: src/features/support/staff/TicketPanes.tsx:499
+#: src/features/support/staff/TicketPanes.tsx:508
 msgid "Category"
 msgstr "Категорія"
+
+#: src/features/support/staff/InboxPanel.tsx:644
+msgid "Category not set"
+msgstr "Категорію не вказано"
 
 #: src/components/training/OrgTrainingPanel.tsx:77
 msgid "Certified training for teams using dembrane in high-risk settings. A separate product, billed per session."
@@ -3671,7 +3672,7 @@ msgstr "Чат попереджає перед надсиланням повід
 msgid "Chat with individual conversations."
 msgstr "Чат з окремими розмовами."
 
-#: src/features/support/staff/labels.ts:92
+#: src/features/support/staff/labels.ts:80
 msgid "Chat: {name}"
 msgstr "Чат: {name}"
 
@@ -3860,7 +3861,6 @@ msgstr "Місто"
 #~ msgstr ""
 
 #: src/routes/admin/AiBudgetEditor.tsx:185
-#: src/features/support/staff/InboxPanel.tsx:813
 #: src/components/results/curate/CurateTable.tsx:114
 #: src/components/conversation/ProjectConversationsPanel.tsx:815
 #: src/components/conversation/ConversationsMiniList.tsx:251
@@ -3876,7 +3876,7 @@ msgstr "Очистити все"
 msgid "Clear filters"
 msgstr "Скинути фільтри"
 
-#: src/features/support/staff/InboxPanel.tsx:433
+#: src/features/support/staff/InboxPanel.tsx:417
 msgid "Clear organisation"
 msgstr "Очистити організацію"
 
@@ -4291,7 +4291,7 @@ msgstr "Content"
 msgid "Contested"
 msgstr "Спірне"
 
-#: src/features/support/staff/TicketPanes.tsx:687
+#: src/features/support/staff/TicketPanes.tsx:702
 msgid "Context"
 msgstr "Context"
 
@@ -4355,7 +4355,7 @@ msgstr "Визначає радіус дії сил заряду (більше �
 msgid "conversation"
 msgstr "conversation"
 
-#: src/features/support/SupportTicketRoute.tsx:61
+#: src/features/support/SupportTicketRoute.tsx:56
 #: src/features/support/staff/InboxPanel.tsx:208
 #: src/features/sidebar/hooks/useSearchHits.ts:226
 #: src/components/results/curate/ArgumentsTab.tsx:236
@@ -4451,7 +4451,7 @@ msgstr "Теги розмов стало легше читати."
 msgid "Conversation transcribed"
 msgstr "Розмову транскрибовано"
 
-#: src/features/support/staff/labels.ts:90
+#: src/features/support/staff/labels.ts:78
 msgid "Conversation: {name}"
 msgstr "Розмова: {name}"
 
@@ -5080,7 +5080,7 @@ msgstr "Власний логотип робочого простору, яки�
 msgid "Custom workspace logo shown to participants. Recommended aspect ratio is 3:1 (e.g. 600×200px horizontal format)."
 msgstr "Власний логотип робочого простору, який бачать учасники. Рекомендоване співвідношення сторін: 3:1 (наприклад, горизонтальний формат 600×200 пікселів)."
 
-#: src/features/support/staff/TicketPanes.tsx:549
+#: src/features/support/staff/TicketPanes.tsx:564
 msgid "Customer"
 msgstr "Клієнт"
 
@@ -5338,7 +5338,7 @@ msgstr "Deleted successfully"
 msgid "Deleting an organisation is a support-assisted operation. Email <0>support@dembrane.com</0> and we'll walk through it with you — all workspaces must be empty and deleted first."
 msgstr "Видалення організації виконується через службу підтримки. Напишіть на <0>support@dembrane.com</0>, і ми пройдемо цей процес разом із вами — спершу потрібно очистити та видалити всі робочі простори."
 
-#: src/features/support/staff/labels.ts:73
+#: src/features/support/staff/labels.ts:61
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx:214
 #: src/components/methodology/ProjectMethodologySection.tsx:131
 msgid "dembrane"
@@ -5462,6 +5462,7 @@ msgstr "Description"
 msgid "Destination workspace"
 msgstr "Робочий простір призначення"
 
+#: src/features/support/AskBox.tsx:126
 #: src/features/support/staff/InboxPanel.tsx:226
 msgid "Details"
 msgstr "Деталі"
@@ -6760,7 +6761,7 @@ msgstr "Filter audit logs by collection"
 msgid "Filter by action"
 msgstr "Filter by action"
 
-#: src/features/support/staff/InboxPanel.tsx:402
+#: src/features/support/staff/InboxPanel.tsx:386
 msgid "Filter by category"
 msgstr "Фільтрувати за категорією"
 
@@ -6853,7 +6854,7 @@ msgstr "Перша сторінка"
 #~ msgid "First pole"
 #~ msgstr ""
 
-#: src/features/support/SupportTicketRoute.tsx:166
+#: src/features/support/SupportTicketRoute.tsx:162
 msgid "First reply from us"
 msgstr "Перша відповідь від нас"
 
@@ -7003,8 +7004,8 @@ msgstr "Forgot your password?"
 
 #: src/features/support/staff/parts.tsx:44
 #: src/features/support/staff/labels.ts:50
-#: src/features/support/staff/labels.ts:73
-#: src/features/support/staff/TicketPanes.tsx:453
+#: src/features/support/staff/labels.ts:61
+#: src/features/support/staff/TicketPanes.tsx:468
 msgid "Former user"
 msgstr "Колишній користувач"
 
@@ -7074,7 +7075,7 @@ msgstr "З {quoteCount, plural, one {# цитати} few {# цитат} many {# 
 msgid "From dembrane"
 msgstr "Від dembrane"
 
-#: src/features/support/SupportRoute.tsx:212
+#: src/features/support/SupportRoute.tsx:221
 msgid "From my team"
 msgstr "Від моєї команди"
 
@@ -7383,7 +7384,7 @@ msgstr "Гарна відповідь"
 msgid "Got it"
 msgstr "Зрозуміло"
 
-#: src/features/support/SupportTicketRoute.tsx:332
+#: src/features/support/SupportTicketRoute.tsx:345
 msgid "Got your answer?"
 msgstr "Отримали відповідь?"
 
@@ -7911,12 +7912,12 @@ msgid "Internal"
 msgstr "Внутрішні"
 
 #: src/features/support/staff/TicketPanes.tsx:228
-#: src/features/support/staff/TicketPanes.tsx:334
+#: src/features/support/staff/TicketPanes.tsx:340
 msgid "Internal note"
 msgstr "Внутрішня нотатка"
 
 #: src/features/support/staff/TicketPanes.tsx:275
-#: src/features/support/staff/TicketPanes.tsx:553
+#: src/features/support/staff/TicketPanes.tsx:568
 msgid "Internal ticket, no customer sees it."
 msgstr "Внутрішній тікет, клієнти його не бачать."
 
@@ -8268,8 +8269,8 @@ msgid "Just a moment"
 msgstr "Just a moment"
 
 #: src/features/support/staff/TicketPanes.tsx:905
-msgid "just before"
-msgstr "щойно перед цим"
+#~ msgid "just before"
+#~ msgstr "щойно перед цим"
 
 #: src/lib/time.ts:15
 #: src/components/conversation/LiveFunnelSection.tsx:42
@@ -8419,7 +8420,7 @@ msgid "Knowledge graph"
 msgstr "Граф знань"
 
 #: src/routes/project/present/PresentRoute.tsx:139
-#: src/features/support/staff/TicketPanes.tsx:1019
+#: src/features/support/staff/TicketPanes.tsx:1036
 #: src/features/sidebar/shell/UserMenu.tsx:159
 #: src/components/settings/LanguageSettingsCard.tsx:10
 #: src/components/report/UpdateReportModalButton.tsx:253
@@ -8444,7 +8445,7 @@ msgstr "Останнє аудіо"
 msgid "Last day on this budget"
 msgstr "Останній день з цим бюджетом"
 
-#: src/features/support/staff/TicketPanes.tsx:1035
+#: src/features/support/staff/TicketPanes.tsx:1052
 msgid "Last error"
 msgstr "Остання помилка"
 
@@ -8474,7 +8475,7 @@ msgstr "Остання сторінка"
 msgid "Last read {startedLabel}"
 msgstr "Востаннє прочитано: {startedLabel}"
 
-#: src/features/support/SupportTicketRoute.tsx:167
+#: src/features/support/SupportTicketRoute.tsx:163
 msgid "Last reply from us"
 msgstr "Остання відповідь від нас"
 
@@ -8962,8 +8963,8 @@ msgid "Locked conversation, upgrade to view"
 msgstr "Розмова заблокована, оновіть тариф для перегляду"
 
 #: src/features/support/staff/TicketPanes.tsx:704
-msgid "Locked pages open once you join this workspace for support."
-msgstr "Заблоковані сторінки відкриються, коли ви приєднаєтеся до цього робочого простору для підтримки."
+#~ msgid "Locked pages open once you join this workspace for support."
+#~ msgstr "Заблоковані сторінки відкриються, коли ви приєднаєтеся до цього робочого простору для підтримки."
 
 #: src/routes/auth/Register.tsx:216
 msgid "Locked to match the invite. To use a different address, ask the admin to re-invite that email."
@@ -9218,8 +9219,7 @@ msgstr "Позначити як присутнього"
 msgid "Mark as read"
 msgstr "Mark as read"
 
-#: src/features/support/SupportTicketRoute.tsx:343
-#: src/features/support/NeedsReply.tsx:161
+#: src/features/support/SupportTicketRoute.tsx:356
 msgid "Mark as solved"
 msgstr "Позначити як розв'язаний"
 
@@ -9240,7 +9240,7 @@ msgstr "Позначити рахунок як оплачений"
 msgid "Mark training completed"
 msgstr "Позначити тренінг як завершений"
 
-#: src/features/support/SupportTicketRoute.tsx:283
+#: src/features/support/SupportTicketRoute.tsx:285
 msgid "Marked as solved"
 msgstr "Позначено як вирішене"
 
@@ -9288,7 +9288,7 @@ msgstr "MCP: це міст, який дозволяє ШІ-асистентам,
 msgid "MCP URL"
 msgstr "URL-адреса MCP"
 
-#: src/features/support/staff/TicketPanes.tsx:840
+#: src/features/support/staff/TicketPanes.tsx:856
 msgid "MCP: {client}"
 msgstr "MCP: {client}"
 
@@ -9365,7 +9365,7 @@ msgstr "Пам'ять"
 msgid "Memory removed"
 msgstr "Пам'ять видалено"
 
-#: src/features/support/staff/TicketPanes.tsx:346
+#: src/features/support/staff/TicketPanes.tsx:352
 #: src/features/support/staff/StaffNewTicketModal.tsx:120
 msgid "Message"
 msgstr "Повідомлення"
@@ -9374,7 +9374,7 @@ msgstr "Повідомлення"
 msgid "Message is too long (maximum 32,000 characters). Please attach conversations or shorten your message."
 msgstr "Повідомлення задовге (максимум 32 000 символів). Будь ласка, прикріпіть розмови або скоротіть повідомлення."
 
-#: src/features/support/SupportTicketRoute.tsx:250
+#: src/features/support/SupportTicketRoute.tsx:252
 #: src/features/support/staff/TicketPanes.tsx:214
 msgid "Messages"
 msgstr "Повідомлення"
@@ -9654,8 +9654,8 @@ msgid "Name it after the topic, engagement, or question you're exploring."
 msgstr "Назвіть його відповідно до теми, ініціативи або питання, яке ви досліджуєте."
 
 #: src/features/support/staff/InboxPanel.tsx:559
-msgid "Name this view"
-msgstr "Назвіть це подання"
+#~ msgid "Name this view"
+#~ msgstr "Назвіть це подання"
 
 #: src/components/settings/AccountSettingsCard.tsx:66
 msgid "Name updated"
@@ -9723,8 +9723,8 @@ msgid "Needs review"
 msgstr "Потребує перевірки"
 
 #: src/features/support/NeedsReply.tsx:18
-msgid "Needs your reply"
-msgstr "Очікує на вашу відповідь"
+#~ msgid "Needs your reply"
+#~ msgstr "Очікує на вашу відповідь"
 
 #: src/components/map/attributes.ts:346
 #: src/components/map/panels/shared.tsx:38
@@ -9831,7 +9831,7 @@ msgstr "У нових проєктах dembrane більше не додаєть
 #~ msgid "New runs"
 #~ msgstr "Нові запуски"
 
-#: src/features/support/AskBox.tsx:111
+#: src/features/support/AskBox.tsx:110
 #: src/features/support/staff/StaffNewTicketModal.tsx:34
 #: src/features/support/staff/InboxPanel.tsx:299
 msgid "New ticket"
@@ -10204,7 +10204,7 @@ msgstr "Користувача з такою поштою немає"
 msgid "No one's on the workspace yet."
 msgstr "У робочому просторі ще нікого немає."
 
-#: src/features/support/SupportRoute.tsx:183
+#: src/features/support/SupportRoute.tsx:194
 msgid "No open tickets. Ask us anything, we answer here."
 msgstr "Немає відкритих звернень. Запитуйте що завгодно, ми відповімо тут."
 
@@ -10304,7 +10304,7 @@ msgstr "No report found"
 msgid "No reports yet"
 msgstr "No reports yet"
 
-#: src/features/support/SupportRoute.tsx:179
+#: src/features/support/SupportRoute.tsx:190
 msgid "No resolved tickets yet."
 msgstr "Вирішених тікетів ще немає."
 
@@ -10366,16 +10366,16 @@ msgstr "Протиріч ще не збережено."
 msgid "No tensions yet. They appear after the first analysis."
 msgstr "Напружень ще немає. Вони з'являться після першого аналізу."
 
-#: src/features/support/staff/InboxPanel.tsx:468
-#: src/features/support/staff/InboxPanel.tsx:976
+#: src/features/support/staff/InboxPanel.tsx:452
+#: src/features/support/staff/InboxPanel.tsx:717
 msgid "No tickets here."
 msgstr "Тут немає тікетів."
 
-#: src/features/support/SupportRoute.tsx:177
+#: src/features/support/SupportRoute.tsx:188
 msgid "No tickets match your search."
 msgstr "За вашим запитом нічого не знайдено."
 
-#: src/features/support/SupportRoute.tsx:163
+#: src/features/support/SupportRoute.tsx:169
 msgid "No tickets yet. Ask us anything, we answer here."
 msgstr "Запитів ще немає. Запитуйте про будь-що, ми відповідаємо тут."
 
@@ -10457,7 +10457,7 @@ msgstr "Зараз з вами не поділилися жодним робоч
 msgid "No workspaces match \"{search}\"."
 msgstr "Жоден робочий простір не відповідає запиту «{search}»."
 
-#: src/features/support/parts.tsx:141
+#: src/features/support/parts.tsx:107
 msgid "No."
 msgstr "№"
 
@@ -10575,11 +10575,9 @@ msgstr "Не подовжується"
 msgid "Not scheduled"
 msgstr "Не заплановано"
 
-#: src/features/support/staff/TicketPanes.tsx:494
+#: src/features/support/staff/TicketPanes.tsx:509
 #: src/features/support/staff/MetricsView.tsx:363
-#: src/features/support/staff/InboxPanel.tsx:409
-#: src/features/support/staff/InboxPanel.tsx:791
-#: src/features/support/staff/InboxPanel.tsx:896
+#: src/features/support/staff/InboxPanel.tsx:393
 #: src/components/project/PortalSettingsOverview.tsx:53
 #: src/components/billing/BillingManager.tsx:1397
 msgid "Not set"
@@ -10606,7 +10604,7 @@ msgstr "Не навчено"
 msgid "Not using it enough"
 msgstr "Мало користуюся"
 
-#: src/features/support/SupportTicketRoute.tsx:184
+#: src/features/support/SupportTicketRoute.tsx:180
 msgid "Not yet"
 msgstr "Ще ні"
 
@@ -10615,7 +10613,7 @@ msgid "note"
 msgstr "примітка"
 
 #. placeholder {0}: last.body
-#: src/features/support/staff/InboxPanel.tsx:871
+#: src/features/support/staff/InboxPanel.tsx:617
 msgid "Note: {0}"
 msgstr "Нотатка: {0}"
 
@@ -10665,7 +10663,7 @@ msgstr "Нічого не надсилається, доки ви самі не 
 msgid "Nothing matches the filter."
 msgstr "Нічого не відповідає фільтру."
 
-#: src/features/support/staff/TicketPanes.tsx:732
+#: src/features/support/staff/TicketPanes.tsx:748
 msgid "Nothing recorded for this ticket."
 msgstr "Для цього тікета нічого не записано."
 
@@ -10691,11 +10689,11 @@ msgstr "Нічого конкретного"
 msgid "Nothing to suggest from this. Names, places and abbreviations help most."
 msgstr "З цього нічого запропонувати. Найбільше допомагають імена, місця та абревіатури."
 
-#: src/features/support/SupportRoute.tsx:181
+#: src/features/support/SupportRoute.tsx:192
 msgid "Nothing waits on you."
 msgstr "Від вас нічого не очікується."
 
-#: src/features/support/staff/InboxPanel.tsx:389
+#: src/features/support/staff/InboxPanel.tsx:373
 msgid "Number, subject, organisation or email"
 msgstr "Номер, тема, організація або пошта"
 
@@ -10898,11 +10896,11 @@ msgstr "Бачити його можуть лише додані вами люд
 msgid "Only the people you add or invite can see it."
 msgstr "Бачити це можуть лише додані або запрошені вами люди."
 
-#: src/features/support/staff/TicketPanes.tsx:340
+#: src/features/support/staff/TicketPanes.tsx:346
 msgid "Only the team sees a note."
 msgstr "Нотатку бачить лише команда."
 
-#: src/features/support/staff/TicketPanes.tsx:347
+#: src/features/support/staff/TicketPanes.tsx:353
 msgid "Only the team sees this"
 msgstr "Це бачить лише команда"
 
@@ -10939,7 +10937,7 @@ msgstr "Oops! It looks like microphone access was denied. No worries, though! We
 #: src/routes/organisation/OrganisationExternalView.tsx:116
 #: src/routes/admin/AdminSettingsRoute.tsx:2376
 #: src/routes/admin/AdminSettingsRoute.tsx:2416
-#: src/features/support/SupportRoute.tsx:196
+#: src/features/support/SupportRoute.tsx:205
 #: src/features/support/staff/InboxPanel.tsx:266
 #: src/components/results/ResultRow.tsx:432
 #: src/components/results/ResultRow.tsx:435
@@ -11060,9 +11058,13 @@ msgstr "Відкрити запис"
 msgid "Open report"
 msgstr "Відкрити звіт"
 
-#: src/features/support/staff/TicketPanes.tsx:586
+#: src/features/support/staff/TicketPanes.tsx:601
 msgid "Open staff account card"
 msgstr "Відкрити картку акаунта співробітника"
+
+#: src/features/support/staff/InboxPanel.tsx:185
+msgid "Open Support on a computer to answer tickets."
+msgstr "Відкрийте підтримку на комп'ютері, щоб відповідати на звернення."
 
 #: src/components/release/releaseHistory.ts:135
 msgid "Open tabs recover after a new deployment instead of getting stuck on an old page."
@@ -11140,7 +11142,7 @@ msgstr "Open your authenticator app and enter the current six-digit code."
 msgid "Opened"
 msgstr "Відкрито"
 
-#. placeholder {0}: formatDate(ticket.created_at)
+#. placeholder {0}: dates.full(ticket.created_at)
 #: src/features/support/staff/TicketPanes.tsx:178
 msgid "Opened {0}"
 msgstr "Відкрито {0}"
@@ -11237,8 +11239,8 @@ msgstr "Лише орг."
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:705
 #: src/routes/organisation/OrganisationExternalView.tsx:39
 #: src/routes/onboarding/OnboardingRoute.tsx:151
-#: src/features/support/staff/InboxPanel.tsx:441
-#: src/features/support/staff/InboxPanel.tsx:948
+#: src/features/support/staff/InboxPanel.tsx:425
+#: src/features/support/staff/InboxPanel.tsx:689
 #: src/features/sidebar/views/org/OrgHomeView.tsx:80
 #: src/features/sidebar/hooks/useSearchHits.ts:136
 #: src/components/training/StaffTrainingPanel.tsx:146
@@ -11291,7 +11293,7 @@ msgstr "Організацію не знайдено"
 msgid "Organisation only"
 msgstr "Лише організація"
 
-#: src/features/support/staff/TicketPanes.tsx:785
+#: src/features/support/staff/TicketPanes.tsx:801
 msgid "Organisation pages open only for its members."
 msgstr "Сторінки організації доступні лише для її учасників."
 
@@ -11300,11 +11302,11 @@ msgid "Organisation usage"
 msgstr "Використання в організації"
 
 #. placeholder {0}: data.org.name
-#: src/features/support/staff/InboxPanel.tsx:947
+#: src/features/support/staff/InboxPanel.tsx:688
 msgid "Organisation: {0}"
 msgstr "Організація: {0}"
 
-#: src/features/support/staff/InboxPanel.tsx:439
+#: src/features/support/staff/InboxPanel.tsx:423
 msgid "Organisation: {orgName}"
 msgstr "Організація: {orgName}"
 
@@ -11791,7 +11793,7 @@ msgstr "Оберіть час"
 #~ msgid "Pick a time with {host}."
 #~ msgstr "Оберіть час із {host}."
 
-#: src/features/support/staff/TicketPanes.tsx:526
+#: src/features/support/staff/TicketPanes.tsx:541
 msgid "Pick a workspace"
 msgstr "Виберіть робочий простір"
 
@@ -11822,7 +11824,7 @@ msgstr "Pick the approach that fits your question"
 #~ msgid "Pick the closest fit and dembrane sets the project up for it. You can change every setting later."
 #~ msgstr "Оберіть найближчий варіант, і dembrane налаштує проєкт під нього. Кожен параметр можна змінити пізніше."
 
-#: src/features/support/staff/TicketPanes.tsx:859
+#: src/features/support/staff/TicketPanes.tsx:875
 msgid "Picked by the customer"
 msgstr "Вибрано клієнтом"
 
@@ -11866,11 +11868,11 @@ msgstr "Закріплені проєкти"
 msgid "Pinned templates"
 msgstr "Pinned templates"
 
-#: src/features/support/staff/TicketPanes.tsx:537
+#: src/features/support/staff/TicketPanes.tsx:552
 msgid "Place"
 msgstr "Розмістити"
 
-#: src/features/support/staff/TicketPanes.tsx:525
+#: src/features/support/staff/TicketPanes.tsx:540
 msgid "Place in workspace"
 msgstr "Розмістити в робочому просторі"
 
@@ -12226,7 +12228,7 @@ msgstr "Не вдалося оновити презентацію"
 msgid "Presentation updated"
 msgstr "Презентацію оновлено"
 
-#: src/features/support/staff/labels.ts:96
+#: src/features/support/staff/labels.ts:84
 msgid "Presentation: {name}"
 msgstr "Презентація: {name}"
 
@@ -12625,7 +12627,7 @@ msgstr "Цитати ({quoteCount})"
 #~ msgid "Quotes ({quotes})"
 #~ msgstr "Цитати ({quotes})"
 
-#: src/features/support/staff/TicketPanes.tsx:976
+#: src/features/support/staff/TicketPanes.tsx:993
 msgid "Raised this ticket"
 msgstr "Створив цей тікет"
 
@@ -12813,7 +12815,7 @@ msgstr "Причина"
 msgid "reason: {0}"
 msgstr "причина: {0}"
 
-#: src/features/support/SupportTicketRoute.tsx:165
+#: src/features/support/SupportTicketRoute.tsx:161
 msgid "Received"
 msgstr "Отримано"
 
@@ -13068,7 +13070,7 @@ msgstr "Register | dembrane"
 msgid "Relationships"
 msgstr "Зв'язки"
 
-#: src/features/support/staff/TicketPanes.tsx:1018
+#: src/features/support/staff/TicketPanes.tsx:1035
 msgid "Release"
 msgstr "Звільнити"
 
@@ -13133,10 +13135,8 @@ msgstr "Нагадування надіслано: доступ підтримк
 msgid "Remove"
 msgstr "Remove"
 
-#. placeholder {0}: v.name
 #. placeholder {0}: chip.value
 #. placeholder {0}: file.name
-#: src/features/support/staff/InboxPanel.tsx:534
 #: src/components/invite/EmailChipsInput.tsx:392
 #: src/components/common/ImageDrafts.tsx:109
 msgid "Remove {0}"
@@ -13269,16 +13269,14 @@ msgstr "Запис"
 msgid "Replies to participants"
 msgstr "Відповіді учасникам"
 
-#: src/features/support/SupportTicketRoute.tsx:297
-#: src/features/support/NeedsReply.tsx:103
-#: src/features/support/NeedsReply.tsx:146
+#: src/features/support/SupportTicketRoute.tsx:299
 #: src/features/support/staff/TicketPanes.tsx:233
-#: src/features/support/staff/TicketPanes.tsx:331
-#: src/features/support/staff/TicketPanes.tsx:379
+#: src/features/support/staff/TicketPanes.tsx:337
+#: src/features/support/staff/TicketPanes.tsx:385
 msgid "Reply"
 msgstr "Відповісти"
 
-#: src/features/support/staff/TicketPanes.tsx:387
+#: src/features/support/staff/TicketPanes.tsx:393
 msgid "Reply and resolve"
 msgstr "Відповісти й вирішити"
 
@@ -13298,8 +13296,8 @@ msgstr "Режим відповідей"
 #~ msgstr "Reply Prompt"
 
 #: src/features/support/NeedsReply.tsx:65
-msgid "Reply sent on #{number}."
-msgstr "Відповідь надіслано щодо #{number}."
+#~ msgid "Reply sent on #{number}."
+#~ msgstr "Відповідь надіслано щодо #{number}."
 
 #: src/components/chat/NavigationSuggestionCard.tsx:90
 msgid "report"
@@ -13507,7 +13505,7 @@ msgstr "Запитано"
 msgid "Requested and scheduled trainings. Mark a training complete to grant each attendee a one-year license."
 msgstr "Запитані та заплановані тренінги. Позначте тренінг як завершений, щоб надати кожному учаснику ліцензію на один рік."
 
-#: src/features/support/staff/InboxPanel.tsx:693
+#: src/features/support/staff/InboxPanel.tsx:560
 #: src/components/training/StaffTrainingPanel.tsx:149
 msgid "Requester"
 msgstr "Запитувач"
@@ -13605,7 +13603,6 @@ msgid "Resets on {resets}"
 msgstr "Оновлюється {resets}"
 
 #: src/features/support/staff/TicketPanes.tsx:151
-#: src/features/support/staff/InboxPanel.tsx:802
 msgid "Resolve"
 msgstr "Вирішити"
 
@@ -13614,7 +13611,7 @@ msgid "Resolve this month"
 msgstr "Вирішити цього місяця"
 
 #: src/features/support/labels.ts:13
-#: src/features/support/SupportRoute.tsx:208
+#: src/features/support/SupportRoute.tsx:217
 #: src/features/support/staff/labels.ts:13
 #: src/features/support/staff/labels.ts:19
 #: src/features/support/staff/TicketPanes.tsx:261
@@ -13681,7 +13678,7 @@ msgstr "Результати"
 msgid "Results could not be loaded."
 msgstr "Не вдалося завантажити результати."
 
-#: src/features/support/staff/InboxPanel.tsx:448
+#: src/features/support/staff/InboxPanel.tsx:432
 msgid "Results in all tickets, open and resolved."
 msgstr "Результати за всіма тікетами, відкритими й вирішеними."
 
@@ -13965,7 +13962,6 @@ msgstr "Зразкові проєкти дозволяють один звіт"
 
 #: src/routes/project/canvas/CanvasRoute.tsx:265
 #: src/routes/admin/FreeLimitsPanel.tsx:229
-#: src/features/support/staff/InboxPanel.tsx:567
 #: src/components/workspace/WorkspaceDataOwnershipSection.tsx:204
 #: src/components/training/TrainingRowActions.tsx:196
 #: src/components/settings/LegalBasisCard.tsx:226
@@ -14010,8 +14006,8 @@ msgstr "Зберегти зміни"
 #~ msgstr "Save Changes"
 
 #: src/features/support/staff/InboxPanel.tsx:546
-msgid "Save current filters"
-msgstr "Зберегти поточні фільтри"
+#~ msgid "Save current filters"
+#~ msgstr "Зберегти поточні фільтри"
 
 #: src/routes/admin/AdminSettingsRoute.tsx:467
 msgid "Save discount"
@@ -14056,8 +14052,8 @@ msgid "Saved as this project's goal."
 msgstr "Збережено як мету цього проєкту."
 
 #: src/features/support/staff/InboxPanel.tsx:640
-msgid "Saved by you"
-msgstr "Збережено вами"
+#~ msgid "Saved by you"
+#~ msgstr "Збережено вами"
 
 #: src/components/popcorn/PopcornHistory.tsx:39
 msgid "Saved in the history. A rerun keeps these."
@@ -14143,7 +14139,7 @@ msgstr "Заплановані звіти та власні шаблони"
 msgid "Scholarship"
 msgstr "Стипендія"
 
-#: src/features/support/staff/TicketPanes.tsx:1020
+#: src/features/support/staff/TicketPanes.tsx:1037
 #: src/components/popcorn/PopcornScreenSettings.tsx:76
 msgid "Screen"
 msgstr "Екран"
@@ -14167,7 +14163,7 @@ msgstr "Scroll to bottom"
 msgid "Scrolling to the bottom of a transcript now reaches the very end."
 msgstr "Прокручування транскрипту вниз тепер доходить до самого кінця."
 
-#: src/features/support/staff/InboxPanel.tsx:388
+#: src/features/support/staff/InboxPanel.tsx:372
 #: src/features/sidebar/blocks/SearchBlock.tsx:95
 #: src/features/sidebar/blocks/SearchBlock.tsx:106
 #: src/features/sidebar/blocks/SearchBlock.tsx:116
@@ -14259,7 +14255,7 @@ msgid "Search projects..."
 msgstr "Search projects..."
 
 #: src/routes/workspaces/WorkspaceSelectorRoute.tsx:280
-#: src/features/support/staff/InboxPanel.tsx:944
+#: src/features/support/staff/InboxPanel.tsx:685
 #: src/features/sidebar/blocks/SearchBlock.tsx:178
 msgid "Search results"
 msgstr "Результати пошуку"
@@ -14281,8 +14277,8 @@ msgstr "Search templates..."
 msgid "select.all.modal.search.text"
 msgstr "Search text:"
 
-#: src/features/support/SupportRoute.tsx:217
-#: src/features/support/SupportRoute.tsx:218
+#: src/features/support/SupportRoute.tsx:226
+#: src/features/support/SupportRoute.tsx:227
 msgid "Search tickets"
 msgstr "Пошук тікетів"
 
@@ -14407,8 +14403,8 @@ msgid "Select {title}"
 msgstr "Вибрати {title}"
 
 #: src/features/support/staff/InboxPanel.tsx:842
-msgid "Select #{number}"
-msgstr "Вибрати #{number}"
+#~ msgid "Select #{number}"
+#~ msgstr "Вибрати #{number}"
 
 #: src/routes/project/chat/ProjectChatRoute.tsx:905
 msgid "Select a conversation to continue"
@@ -14438,7 +14434,6 @@ msgid "Select a workspace"
 msgstr "Виберіть робочий простір"
 
 #: src/routes/project/ProjectsHome.tsx:520
-#: src/features/support/staff/InboxPanel.tsx:681
 #: src/components/workspace/DiscoverableWorkspaces.tsx:279
 #: src/components/conversation/ConversationAccordion.tsx:1442
 msgid "Select all"
@@ -14557,8 +14552,8 @@ msgid "participant.selected.microphone"
 msgstr "Selected microphone:"
 
 #: src/features/support/staff/InboxPanel.tsx:747
-msgid "Selected tickets"
-msgstr "Вибрані тікети"
+#~ msgid "Selected tickets"
+#~ msgstr "Вибрані тікети"
 
 #: src/components/conversation/SelectAllConfirmationModal.tsx:108
 msgid "Selection too large"
@@ -14575,9 +14570,8 @@ msgstr "Самообслуговування"
 
 #: src/routes/project/chat/ProjectChatRoute.tsx:1001
 #: src/routes/project/chat/NewChatRoute.tsx:656
-#: src/features/support/SupportTicketRoute.tsx:316
-#: src/features/support/NeedsReply.tsx:120
-#: src/features/support/AskBox.tsx:185
+#: src/features/support/SupportTicketRoute.tsx:329
+#: src/features/support/AskBox.tsx:184
 #: src/components/feedback/ResponseFeedbackControls.tsx:219
 #: src/components/chat/AgenticChatPanel.tsx:2346
 msgid "Send"
@@ -14695,8 +14689,8 @@ msgid "set by you {relative}"
 msgstr "встановлено вами {relative}"
 
 #: src/features/support/staff/InboxPanel.tsx:782
-msgid "Set category"
-msgstr "Встановити категорію"
+#~ msgid "Set category"
+#~ msgstr "Встановити категорію"
 
 #: src/components/goal/ProjectGoalSection.tsx:178
 msgid "Set goal"
@@ -15207,7 +15201,7 @@ msgstr "Slack community"
 msgid "Smoother recording and quicker questions"
 msgstr "Зручніший запис і швидші запитання"
 
-#: src/features/support/SupportTicketRoute.tsx:168
+#: src/features/support/SupportTicketRoute.tsx:164
 msgid "Solved"
 msgstr "Вирішено"
 
@@ -15440,7 +15434,7 @@ msgstr "Фокус"
 #~ msgid "Spread out"
 #~ msgstr "Розкидано"
 
-#: src/routes/admin/AdminSettingsRoute.tsx:2916
+#: src/routes/admin/AdminSettingsRoute.tsx:2922
 #: src/features/sidebar/shell/UserMenu.tsx:172
 msgid "Staff"
 msgstr "Персонал"
@@ -15579,8 +15573,8 @@ msgstr "Твердження"
 
 #: src/routes/admin/AdminSettingsRoute.tsx:1390
 #: src/routes/admin/AdminSettingsRoute.tsx:2332
-#: src/features/support/parts.tsx:150
-#: src/features/support/staff/InboxPanel.tsx:696
+#: src/features/support/parts.tsx:116
+#: src/features/support/staff/InboxPanel.tsx:563
 #: src/components/workspace/OrganisationUsageRollup.tsx:430
 #: src/components/training/StaffTrainingPanel.tsx:167
 #: src/components/results/ResultsList.tsx:283
@@ -15721,7 +15715,7 @@ msgstr "Strategic Planning"
 msgid "Strong password"
 msgstr "Надійний пароль"
 
-#: src/features/support/AskBox.tsx:113
+#: src/features/support/AskBox.tsx:112
 #: src/features/support/staff/StaffNewTicketModal.tsx:114
 msgid "Subject"
 msgstr "Тема"
@@ -15759,7 +15753,7 @@ msgstr "Suggest dynamic suggestions based on your conversation."
 msgid "Suggest key terms"
 msgstr "Запропонувати ключові терміни"
 
-#: src/features/support/staff/TicketPanes.tsx:861
+#: src/features/support/staff/TicketPanes.tsx:877
 msgid "Suggested from their last page, kept by the customer"
 msgstr "Запропоновано з їхньої останньої сторінки, збережено клієнтом"
 
@@ -15855,17 +15849,17 @@ msgstr "Summary will be available once the conversation is transcribed"
 msgid "Superseded"
 msgstr "Замінено"
 
-#: src/features/support/SupportTicketRoute.tsx:74
-#: src/features/support/SupportRoute.tsx:111
+#: src/features/support/SupportTicketRoute.tsx:69
+#: src/features/support/SupportRoute.tsx:117
 #: src/features/support/staff/InboxPanel.tsx:264
 #: src/features/sidebar/views/HelpView.tsx:28
 #: src/features/sidebar/blocks/HelpBlock.tsx:48
 msgid "Support"
 msgstr "Підтримка"
 
-#: src/features/support/SupportTicketRoute.tsx:57
-#: src/features/support/SupportRoute.tsx:62
-#: src/features/support/staff/InboxPanel.tsx:158
+#: src/features/support/SupportTicketRoute.tsx:52
+#: src/features/support/SupportRoute.tsx:67
+#: src/features/support/staff/InboxPanel.tsx:151
 msgid "Support | dembrane"
 msgstr "Підтримка | dembrane"
 
@@ -16052,10 +16046,10 @@ msgid "Tell the workspace admins what you need access for. This note is optional
 msgstr "Повідомте адміністраторам робочого простору, для чого вам потрібен доступ. Ця примітка необов'язкова."
 
 #: src/features/support/AskBox.tsx:124
-msgid "Tell us more"
-msgstr "Розкажіть докладніше"
+#~ msgid "Tell us more"
+#~ msgstr "Розкажіть докладніше"
 
-#: src/features/support/AskBox.tsx:125
+#: src/features/support/AskBox.tsx:127
 msgid "Tell us more. Paste a screenshot here to attach it."
 msgstr "Розкажіть докладніше. Вставте сюди знімок екрана, щоб прикріпити його."
 
@@ -16622,7 +16616,7 @@ msgstr "Звіт завершується запрошенням додати с
 msgid "The report may start up to 5 minutes after the chosen time."
 msgstr "The report may start up to 5 minutes after the chosen time."
 
-#: src/features/support/staff/TicketPanes.tsx:518
+#: src/features/support/staff/TicketPanes.tsx:533
 msgid "The requester is not in any workspace"
 msgstr "Запитувач не належить до жодного робочого простору"
 
@@ -16731,7 +16725,7 @@ msgstr "Екран заблоковано або вкладку прихован
 msgid "Theme"
 msgstr "Тема"
 
-#: src/features/support/staff/TicketPanes.tsx:395
+#: src/features/support/staff/TicketPanes.tsx:401
 msgid "Then open the next ticket"
 msgstr "Потім відкрити наступний тікет"
 
@@ -17244,20 +17238,20 @@ msgstr "Це встановлює мову, яку учасники бачать
 msgid "This stakeholder's role"
 msgstr "Роль цієї зацікавленої сторони"
 
-#: src/features/support/SupportTicketRoute.tsx:176
+#: src/features/support/SupportTicketRoute.tsx:172
 msgid "This ticket"
 msgstr "Цей тікет"
 
-#: src/features/support/SupportTicketRoute.tsx:326
+#: src/features/support/SupportTicketRoute.tsx:339
 msgid "This ticket is resolved. A reply opens it again."
 msgstr "Цей запит закрито. Відповідь відкриє його знову."
 
-#: src/features/support/SupportTicketRoute.tsx:139
+#: src/features/support/SupportTicketRoute.tsx:135
 msgid "This ticket: received {received}"
 msgstr "Цей тікет: отримано {received}"
 
 #. placeholder {0}: stamp(last.created_at)
-#: src/features/support/SupportTicketRoute.tsx:138
+#: src/features/support/SupportTicketRoute.tsx:134
 msgid "This ticket: received {received}, last reply {0}"
 msgstr "Цей тікет: отримано {received}, остання відповідь {0}"
 
@@ -17364,12 +17358,12 @@ msgstr "Позначте всі відповідні варіанти"
 msgid "Tick the ones you want. The rest stay as the template sets them."
 msgstr "Позначте ті, які хочете. Решта залишиться такою, як задає шаблон."
 
-#: src/features/support/parts.tsx:144
-#: src/features/support/staff/InboxPanel.tsx:690
+#: src/features/support/parts.tsx:110
+#: src/features/support/staff/InboxPanel.tsx:557
 msgid "Ticket"
 msgstr "Тікет"
 
-#: src/features/support/SupportRoute.tsx:101
+#: src/features/support/SupportRoute.tsx:107
 msgid "Ticket #{number} sent."
 msgstr "Тікет #{number} надіслано."
 
@@ -17470,7 +17464,7 @@ msgid "To resolve:"
 msgstr "Для вирішення:"
 
 #. placeholder {0}: listOf(missing, language)
-#: src/features/support/AskBox.tsx:199
+#: src/features/support/AskBox.tsx:198
 msgid "To send, add {0}."
 msgstr "Щоб надіслати, додайте {0}."
 
@@ -17478,11 +17472,11 @@ msgstr "Щоб надіслати, додайте {0}."
 msgid "To talk about what you need, email <0>support@dembrane.com</0>."
 msgstr "Щоб обговорити ваші потреби, напишіть на <0>support@dembrane.com</0>."
 
-#: src/features/support/staff/TicketPanes.tsx:283
+#: src/features/support/staff/TicketPanes.tsx:285
 msgid "To: {name} ({email}). The email says there is a reply and links to it."
 msgstr "Кому: {name} ({email}). У листі буде сказано, що є відповідь, і додано посилання на неї."
 
-#: src/features/support/staff/TicketPanes.tsx:287
+#: src/features/support/staff/TicketPanes.tsx:289
 msgid "To: {name}. The email says there is a reply and links to it."
 msgstr "Кому: {name}. У листі буде сказано, що є відповідь, і додано посилання на неї."
 
@@ -17602,7 +17596,7 @@ msgstr "Загальна вартість"
 msgid "Total due now"
 msgstr "Усього до сплати зараз"
 
-#: src/features/support/staff/TicketPanes.tsx:922
+#: src/features/support/staff/TicketPanes.tsx:939
 #: src/components/map/panels/DetailsSheet.tsx:621
 msgid "Trail"
 msgstr "Шлях"
@@ -17800,7 +17794,7 @@ msgstr "Дерево"
 msgid "Tree repulsion factor: {0}"
 msgstr "Коефіцієнт відштовхування дерева: {0}"
 
-#: src/features/support/staff/TicketPanes.tsx:429
+#: src/features/support/staff/TicketPanes.tsx:445
 msgid "Triage"
 msgstr "Сортування"
 
@@ -17977,9 +17971,8 @@ msgstr "Unable to process this chunk"
 
 #: src/features/support/staff/parts.tsx:35
 #: src/features/support/staff/labels.ts:8
-#: src/features/support/staff/TicketPanes.tsx:457
+#: src/features/support/staff/TicketPanes.tsx:472
 #: src/features/support/staff/InboxPanel.tsx:267
-#: src/features/support/staff/InboxPanel.tsx:771
 msgid "Unassigned"
 msgstr "Не призначено"
 
@@ -18180,7 +18173,7 @@ msgstr "Періодичність оновлення"
 #~ msgid "updated"
 #~ msgstr "оновлено"
 
-#: src/features/support/parts.tsx:153
+#: src/features/support/parts.tsx:119
 #: src/components/chat/InsightNoteCard.tsx:176
 msgid "Updated"
 msgstr "Оновлено"
@@ -18407,7 +18400,7 @@ msgstr "Використання та оплата"
 msgid "Usage and billing, {cycleLabel}"
 msgstr "Використання та оплата, {cycleLabel}"
 
-#: src/routes/admin/AdminSettingsRoute.tsx:2920
+#: src/routes/admin/AdminSettingsRoute.tsx:2926
 msgid "Usage and billing, payments, partner ledger. Any Directus admin has access."
 msgstr "Використання та оплата, платежі, партнерська книга. Будь-який адміністратор Directus має доступ."
 
@@ -18684,8 +18677,8 @@ msgid "View invite"
 msgstr "Переглянути запрошення"
 
 #: src/features/support/staff/InboxPanel.tsx:558
-msgid "View name"
-msgstr "Назва подання"
+#~ msgid "View name"
+#~ msgstr "Назва подання"
 
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx:190
 msgid "View recipes"
@@ -18710,9 +18703,9 @@ msgstr "View your responses"
 msgid "Viewing {0}"
 msgstr "Перегляд {0}"
 
-#: src/features/support/staff/InboxPanel.tsx:503
-#: src/features/support/staff/InboxPanel.tsx:609
-#: src/features/support/staff/InboxPanel.tsx:621
+#: src/features/support/staff/InboxPanel.tsx:472
+#: src/features/support/staff/InboxPanel.tsx:517
+#: src/features/support/staff/InboxPanel.tsx:529
 #: src/components/report/ReportTimeline.tsx:305
 msgid "Views"
 msgstr "Перегляди"
@@ -18821,7 +18814,7 @@ msgstr "Очікування наступного вузла"
 msgid "Waiting on dembrane"
 msgstr "Очікує на відповідь dembrane"
 
-#: src/features/support/staff/InboxPanel.tsx:702
+#: src/features/support/staff/InboxPanel.tsx:566
 msgid "Waiting or updated"
 msgstr "Очікує або оновлено"
 
@@ -19077,7 +19070,7 @@ msgstr "What data is sent?"
 msgid "What did you change?"
 msgstr "Що ти змінив?"
 
-#: src/features/support/AskBox.tsx:114
+#: src/features/support/AskBox.tsx:113
 msgid "What do you need help with?"
 msgstr "З чим вам потрібна допомога?"
 
@@ -19114,11 +19107,11 @@ msgstr "Про що вона, хто бере участь і де? Можна �
 msgid "What is it about?"
 msgstr "Про що йдеться?"
 
-#: src/features/support/AskBox.tsx:140
+#: src/features/support/AskBox.tsx:143
 msgid "What is it?"
 msgstr "Що це таке?"
 
-#: src/features/support/AskBox.tsx:77
+#: src/features/support/AskBox.tsx:76
 msgid "what it is"
 msgstr "про що йдеться"
 
@@ -19280,7 +19273,7 @@ msgstr "When the summary is ready (includes both transcript and summary)"
 msgid "When you upgrade, the pricing calculator on dembrane.com helps you pick a plan."
 msgstr "Під час оновлення тарифу калькулятор цін на dembrane.com допоможе вибрати план."
 
-#: src/features/support/SupportTicketRoute.tsx:193
+#: src/features/support/SupportTicketRoute.tsx:189
 msgid "Where"
 msgstr "Де"
 
@@ -19318,7 +19311,7 @@ msgstr "Поки люди говорять, текст з'являється ч�
 msgid "Who can see and collaborate on this project."
 msgstr "Хто може бачити цей проєкт і співпрацювати над ним."
 
-#: src/features/support/SupportTicketRoute.tsx:203
+#: src/features/support/SupportTicketRoute.tsx:199
 msgid "Who can see it"
 msgstr "Хто може бачити"
 
@@ -19437,8 +19430,8 @@ msgstr "Працюємо над відповіддю..."
 #: src/routes/project/CreateProjectRoute.tsx:687
 #: src/routes/admin/AdminSettingsRoute.tsx:1385
 #: src/routes/admin/AdminSettingsRoute.tsx:1933
-#: src/features/support/parts.tsx:147
-#: src/features/support/AskBox.tsx:164
+#: src/features/support/parts.tsx:113
+#: src/features/support/AskBox.tsx:163
 #: src/features/support/staff/StaffNewTicketModal.tsx:101
 #: src/features/sidebar/hooks/useSearchHits.ts:166
 #: src/components/workspace/OrganisationUsageRollup.tsx:382
@@ -19556,11 +19549,15 @@ msgstr "Робочі простори, до яких вас запросили. 
 msgid "add.tag.filter.modal.description"
 msgstr "Would you like to add this tag to your current filters?"
 
-#: src/features/support/SupportTicketRoute.tsx:298
-#: src/features/support/NeedsReply.tsx:104
-#: src/features/support/staff/TicketPanes.tsx:347
+#: src/features/support/SupportTicketRoute.tsx:300
+#: src/features/support/staff/TicketPanes.tsx:353
 msgid "Write a reply"
 msgstr "Написати відповідь"
+
+#: src/features/support/SupportTicketRoute.tsx:319
+#: src/features/support/staff/TicketPanes.tsx:412
+msgid "Write a reply first."
+msgstr "Спочатку напишіть відповідь."
 
 #: src/features/support/staff/StaffTicketRoute.tsx:300
 #~ msgid "Write a reply or an internal note"
@@ -19569,6 +19566,10 @@ msgstr "Написати відповідь"
 #: src/components/release/releaseHistory.ts:393
 msgid "Write custom host prompts for participant verification."
 msgstr "Створюйте власні підказки для перевірки учасників."
+
+#: src/features/support/staff/TicketPanes.tsx:410
+msgid "Write the note first."
+msgstr "Спочатку напишіть нотатку."
 
 #: src/components/results/ResultItem.tsx:316
 msgid "Written by a host"
@@ -19601,9 +19602,8 @@ msgstr "Так"
 
 #: src/features/support/labels.ts:79
 #: src/features/support/staff/parts.tsx:44
-#: src/features/support/staff/labels.ts:71
-#: src/features/support/staff/TicketPanes.tsx:455
-#: src/features/support/staff/InboxPanel.tsx:763
+#: src/features/support/staff/labels.ts:59
+#: src/features/support/staff/TicketPanes.tsx:470
 #: src/components/chat/BaseMessage.tsx:34
 msgid "You"
 msgstr "You"
@@ -19861,7 +19861,7 @@ msgstr "You must login with the same provider you used to sign up. If you face a
 msgid "You need an invitation from a colleague"
 msgstr "Вам потрібне запрошення від колеги"
 
-#: src/features/support/staff/TicketPanes.tsx:786
+#: src/features/support/staff/TicketPanes.tsx:802
 msgid "You need support access to this workspace to open it."
 msgstr "Щоб відкрити цей робочий простір, вам потрібен доступ підтримки."
 
@@ -19882,7 +19882,7 @@ msgid "You, the admins of {place} and dembrane can see this ticket."
 msgstr "Цей тікет бачите ви, адміністратори {place} та dembrane."
 
 #: src/features/support/labels.ts:90
-#: src/features/support/AskBox.tsx:189
+#: src/features/support/AskBox.tsx:188
 msgid "You, your admins and dembrane can see this ticket."
 msgstr "Ви, ваші адміністратори та dembrane бачать цей запит."
 
@@ -19968,6 +19968,10 @@ msgstr "Ви входите не з тієї електронної адреси
 #: src/components/settings/MyAccessCard.tsx:142
 msgid "You're not in any organisation yet. Create a workspace to start an organisation, or ask a member for an invite."
 msgstr "Ви ще не належите до жодної організації. Створіть робочий простір, щоб заснувати організацію, або попросіть учасника надіслати запрошення."
+
+#: src/features/support/staff/TicketPanes.tsx:719
+msgid "You're not in this workspace, so you can't open these pages yet. Join for support to see what the customer saw."
+msgstr "Ви не належите до цього робочого простору, тому поки не можете відкрити ці сторінки. Приєднайтеся для підтримки, щоб побачити те саме, що й клієнт."
 
 #: src/routes/workspaces/WorkspaceSelectorRoute.tsx:373
 msgid "You're not part of any organisation right now."

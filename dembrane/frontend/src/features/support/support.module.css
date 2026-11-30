@@ -1,4 +1,4 @@
-/* The list page: the ask box, what waits on you, then the tickets by tab. */
+/* The list page: the ask box, then the tickets by tab. */
 .pageHead {
 	display: flex;
 	flex-direction: column;
@@ -33,10 +33,23 @@
 	padding-top: 10px;
 }
 
-.askChips {
-	align-items: center;
-	display: flex;
-	min-height: 36px;
+/* Nothing picked yet: no option looks chosen. */
+.askKind[data-unset] :global(.mantine-SegmentedControl-indicator) {
+	display: none;
+}
+
+/* A field's name above it, small and muted. */
+.askLabel {
+	color: var(--app-muted);
+	font-size: var(--app-font-size-xs);
+	font-weight: inherit;
+	margin-bottom: 2px;
+}
+
+/* The ask box's fields are unboxed, so focus draws an action-colour outline. */
+.askInput:focus {
+	outline: var(--app-stroke) solid var(--app-action);
+	outline-offset: 4px;
 }
 
 /* A labelled choice: what it is, and where. */
@@ -64,60 +77,16 @@
 	padding-top: 4px;
 }
 
-.group {
-	border-bottom: var(--app-stroke) solid var(--app-quiet);
-	color: var(--app-muted);
-	display: flex;
-	font-size: var(--app-font-size-xs);
-	justify-content: space-between;
-	letter-spacing: 0.05em;
-	padding: 14px 16px 6px;
-	text-transform: uppercase;
-}
-
-.group[data-hot] {
-	color: var(--app-action);
-}
-
-.needs {
-	display: flex;
-	flex-direction: column;
-	gap: 8px;
-	margin-top: 24px;
-}
-
-.needs .group {
-	border-bottom: 0;
-	padding: 0;
-}
-
-/* Waiting on the person: a card ruled in the action colour. */
-.need {
-	align-items: flex-start;
-	background: var(--app-surface);
-	border-bottom: var(--app-stroke) solid var(--app-action);
-	border-top: var(--app-stroke) solid var(--app-action);
-	display: flex;
-	gap: var(--mantine-spacing-sm);
-	padding: 12px 16px;
-}
-
-.needReply {
-	display: flex;
-	flex-direction: column;
-	gap: 8px;
-	margin-top: 6px;
-}
-
 .desk {
 	margin-top: 24px;
 }
 
+/* Tabs and search share one bottom rule. */
 .deskBar {
 	align-items: flex-end;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px 16px;
+	gap: 8px 0;
 }
 
 .tabs {
@@ -126,13 +95,19 @@
 }
 
 .search {
-	flex: 0 1 220px;
-	padding-bottom: 4px;
+	border-bottom: var(--app-stroke) solid var(--app-rule-color);
+	flex: 0 1 240px;
+	padding: 0 0 4px 16px;
 }
 
 .count {
 	color: var(--app-muted);
 	font-size: var(--app-font-size-xs);
+}
+
+/* Something waits on the person: the count in the action colour. */
+.count[data-hot] {
+	color: var(--app-action);
 }
 
 .list {
@@ -225,28 +200,6 @@ a.row:hover,
 .date {
 	grid-area: date;
 	text-align: right;
-	white-space: nowrap;
-}
-
-.main {
-	display: flex;
-	flex: 1;
-	flex-direction: column;
-	gap: 2px;
-	min-width: 0;
-}
-
-.top {
-	align-items: flex-start;
-	display: flex;
-	gap: var(--mantine-spacing-sm);
-}
-
-.when {
-	align-items: center;
-	display: inline-flex;
-	flex-shrink: 0;
-	gap: 4px;
 	white-space: nowrap;
 }
 
@@ -528,7 +481,7 @@ a.row:hover,
 		grid-template-areas:
 			"num subject subject date"
 			". status place place";
-		grid-template-columns: auto auto minmax(0, 1fr) auto;
+		grid-template-columns: 40px auto minmax(0, 1fr) auto;
 		padding: 10px 12px;
 	}
 	.columns {
@@ -536,6 +489,12 @@ a.row:hover,
 	}
 	.search {
 		flex: 1 1 100%;
+		padding-left: 0;
+	}
+	/* Every tab stays in sight: the row wraps rather than scrolls. */
+	.deskBar .tabs:global(.mantine-Tabs-list) {
+		flex-wrap: wrap;
+		overflow-x: visible;
 	}
 	.tabs :global(.mantine-Tabs-tab) {
 		padding-inline: 10px;
