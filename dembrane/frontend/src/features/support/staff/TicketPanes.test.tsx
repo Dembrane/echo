@@ -259,7 +259,9 @@ it("keeps Reply and the note on an internal ticket, so replies still move it up 
 	expect(
 		screen.getByText("Internal ticket, no customer sees it."),
 	).toBeTruthy();
-	expect(screen.queryByRole("link", { name: "Open account" })).toBeNull();
+	expect(
+		screen.queryByRole("link", { name: "Open staff account card" }),
+	).toBeNull();
 });
 
 const assignee = () =>
@@ -367,7 +369,9 @@ it("places an unplaced ticket in one of the requester's workspaces", async () =>
 		method: "POST",
 		path: path("/place"),
 	});
-	expect(screen.queryByRole("link", { name: "Open account" })).toBeNull();
+	expect(
+		screen.queryByRole("link", { name: "Open staff account card" }),
+	).toBeNull();
 });
 
 it.each([
@@ -399,9 +403,9 @@ it.each([
 it("resolves an open ticket from the conversation header and links to its account", async () => {
 	const calls = show(staffTicket());
 	expect(
-		(await screen.findByRole("link", { name: "Open account" })).getAttribute(
-			"href",
-		),
+		(
+			await screen.findByRole("link", { name: "Open staff account card" })
+		).getAttribute("href"),
 	).toBe(`/en-US/admin/accounts/${staffTicket().org_id}`);
 	expect(
 		screen.queryByRole("textbox", { name: "Place in workspace" }),
@@ -689,7 +693,7 @@ it("keeps a place's link inside the dashboard even when its path points elsewher
 	expect(link.getAttribute("href")).toMatch(/^\/en-US\/[^/]/);
 });
 
-it("shows the browser a ticket was raised from on one line and its last error, leaving out what is missing", async () => {
+it("shows the browser a ticket was raised from as facts and its last error, leaving out what is missing", async () => {
 	show(
 		staffTicket({
 			client: {
@@ -705,17 +709,14 @@ it("shows the browser a ticket was raised from on one line and its last error, l
 		}),
 	);
 	await openContext();
-	expect((await screen.findByTestId("support-client")).textContent).toBe(
-		"Chrome 131 on Windows · 570f8e96e3a1 · nl-NL · 1366x900",
+	expect((await screen.findByTestId("support-client")).textContent).toMatch(
+		/^BrowserChrome 131 on WindowsRelease570f8e96e3a1Languagenl-NLScreen1366x900Last errorsupport\.unavailable at \d{1,2}:\d{2}/,
 	);
-	expect(
-		screen.getByText(/^Last error: support\.unavailable at \d{1,2}:\d{2}/),
-	).toBeTruthy();
 	cleanup();
 	show(staffTicket({ client: { locale: "en-US", viewport: "390x844" } }));
 	await openContext();
 	expect((await screen.findByTestId("support-client")).textContent).toBe(
-		"en-US · 390x844",
+		"Languageen-USScreen390x844",
 	);
 	cleanup();
 	show(staffTicket({ client: null }));
@@ -763,6 +764,38 @@ const TALK_CRUMB = {
 	path: `${TP}/conversations/c1`,
 };
 
+it("shows places this staff member cannot open as locked names, not links, and offers to join for support", async () => {
+	const shut = HEAD.map((c) => ({ ...c, open: false }));
+	show(staffTicket({ came_from: shut, trail: null }));
+	await openContext();
+	const came = await screen.findByTestId("support-came-from");
+	expect(within(came).queryAllByRole("link")).toHaveLength(0);
+	expect(
+		within(came)
+			.getAllByTestId("support-place-locked")
+			.map((x) => x.textContent),
+	).toEqual(["Anna Co", "Anna Research", "Council survey"]);
+	// One lock, on the place itself; the places above it stay quiet.
+	expect(came.querySelectorAll("svg")).toHaveLength(1);
+	expect(screen.getByTestId("support-context-locked")).toBeTruthy();
+	cleanup();
+	// Only the organisation shut: joining a workspace would not help, so nothing is offered.
+	show(
+		staffTicket({
+			came_from: HEAD.map((c) => ({ ...c, open: c.kind !== "org" })),
+			trail: null,
+		}),
+	);
+	await openContext();
+	const open = await screen.findByTestId("support-came-from");
+	expect(
+		within(open)
+			.getAllByRole("link")
+			.map((x) => x.textContent),
+	).toEqual(["Anna Research", "Council survey"]);
+	expect(screen.queryByTestId("support-context-locked")).toBeNull();
+});
+
 it("puts what the customer said it is about first, as linked places they chose", async () => {
 	show(
 		staffTicket({
@@ -777,12 +810,13 @@ it("puts what the customer said it is about first, as linked places they chose",
 		}),
 	);
 	await openContext();
-	const about = await screen.findByTestId("support-about-crumbs");
-	expect(about.textContent).toBe(
-		"Anna Co › Anna Research › Council survey › Conversation: Wijkavond Noord",
+	expect((await screen.findByTestId("support-about-crumbs")).textContent).toBe(
+		"Anna Co › Anna Research › Council survey",
 	);
+	const about = screen.getByTestId("support-about-confirmed").parentElement
+		?.parentElement as HTMLElement;
 	expect(screen.getByTestId("support-about-confirmed").textContent).toBe(
-		"· Suggested from their last page, kept by the customer",
+		"Suggested from their last page, kept by the customer",
 	);
 	expect(
 		within(about)
@@ -810,7 +844,7 @@ it("says when the customer picked what it is about themselves", async () => {
 	await openContext();
 	expect(
 		(await screen.findByTestId("support-about-confirmed")).textContent,
-	).toBe("· Picked by the customer");
+	).toBe("Picked by the customer");
 });
 
 it("shows the trail oldest first, each page named, how long before, errors under their page", async () => {
@@ -852,19 +886,18 @@ it("shows the trail oldest first, each page named, how long before, errors under
 	const time = (iso: string) =>
 		new Date(iso).toLocaleTimeString("en-US", { timeStyle: "short" });
 	expect(items.map((li) => li.textContent)).toEqual([
-		"Council survey 20 min before",
-		`Conversation: Wijkavond Noord 9 min beforetranscription.timeout at ${time("2026-11-24T10:04:00.000Z")}`,
-		"/settings/account 4 min before",
+		"Council survey20 min beforeAnna Co › Anna Research",
+		`Conversation: Wijkavond Noord9 min beforeAnna Co › Anna Research › Council surveytranscription.timeout at ${time("2026-11-24T10:04:00.000Z")}`,
+		"/settings/account4 min before",
 		`/supportjust beforenetwork at ${time("2026-11-24T10:09:50.000Z")}`,
+		`Raised this ticket${time("2026-11-24T10:10:00.000Z")}`,
 	]);
-	// Each entry names the place itself; the full chain is its tooltip.
+	// Each entry links the place itself; where it sits is the quieter line under it.
 	expect(
-		within(items[1] as HTMLElement)
-			.getByRole("link", { name: "Conversation: Wijkavond Noord" })
-			.getAttribute("title"),
-	).toBe(
-		"Anna Co › Anna Research › Council survey › Conversation: Wijkavond Noord",
-	);
+		within(items[1] as HTMLElement).getByRole("link", {
+			name: "Conversation: Wijkavond Noord",
+		}),
+	).toBeTruthy();
 	expect(screen.queryByText("Came from")).toBeNull();
 	expect(
 		within(items[2] as HTMLElement)
@@ -924,9 +957,9 @@ it("leaves out the separate last error when the trail lists errors, and keeps it
 		"network at",
 	);
 	expect(screen.getByTestId("support-client").textContent).toBe(
-		"Chrome 131 on Windows",
+		"BrowserChrome 131 on Windows",
 	);
-	expect(screen.queryByText(/^Last error:/)).toBeNull();
+	expect(screen.queryByText("Last error")).toBeNull();
 	cleanup();
 	show(
 		staffTicket({
@@ -936,11 +969,11 @@ it("leaves out the separate last error when the trail lists errors, and keeps it
 		}),
 	);
 	await openContext();
-	expect(await screen.findByText(/^Last error: network at /)).toBeTruthy();
+	expect(await screen.findByText(/^network at /)).toBeTruthy();
 	cleanup();
 	show(staffTicket({ came_from: HEAD, client, trail: null }));
 	await openContext();
-	expect(await screen.findByText(/^Last error: network at /)).toBeTruthy();
+	expect(await screen.findByText(/^network at /)).toBeTruthy();
 	expect(screen.getByTestId("support-came-from")).toBeTruthy();
 });
 

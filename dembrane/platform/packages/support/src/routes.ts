@@ -1,4 +1,4 @@
-import { type Access, requireStaff, type StaffAudit } from "@dembrane/access";
+import { type Access, type Principal, requireStaff, type StaffAudit } from "@dembrane/access";
 import { BadRequestError, NotFoundError, StatusError } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
 import { type Ctx, type Env, requireUser } from "@dembrane/http";
@@ -15,11 +15,12 @@ import {
   type Image,
   MAX_MESSAGE_BYTES,
 } from "./attachments";
-import { cameFromMany } from "./came-from";
+import { type Crumb, cameFromMany } from "./came-from";
 import * as K from "./contract";
 import {
   myTicket,
   myTickets,
+  openableLookup,
   openPlaces,
   raiseTicket,
   reportFeedback,
@@ -209,9 +210,14 @@ const inboxRow = (t: InboxRecord): K.InboxListRow => ({
   last_message: t.lastMessage,
 });
 
+// Every staff crumb says whether the viewer can open it.
+const opened = (crumbs: Crumb[] | undefined) =>
+  (crumbs ?? []).map((c) => ({ ...c, open: c.open ?? false }));
+
 async function staffView(
   db: Conn,
-  me: string,
+  access: Access,
+  me: Principal,
   t: StaffRecord,
   log: Logger | undefined,
 ): Promise<K.StaffTicket> {
@@ -225,16 +231,17 @@ async function staffView(
       [t.pageUrl ?? t.contextPath, t.about?.path ?? null, ...pages.map((x) => x.path)],
       (refs) => placesById(db, refs),
       (err) => log?.warn({ err, signal: "support.came_from_failed" }, "came from lookup failed"),
+      openableLookup(db, access, me),
     ),
   ]);
   return {
     ...ticketHead(t),
     page_url: t.pageUrl,
-    came_from: came ?? [],
+    came_from: opened(came),
     client: t.client,
-    about: t.about && { ...t.about, crumbs: about ?? [] },
+    about: t.about && { ...t.about, crumbs: opened(about) },
     trail: t.trail && {
-      pages: pages.map((x, i) => ({ ...x, crumbs: visited[i] ?? [] })),
+      pages: pages.map((x, i) => ({ ...x, crumbs: opened(visited[i]) })),
       errors: t.trail.errors,
     },
     page_context: t.pageContext,
@@ -243,7 +250,7 @@ async function staffView(
       id: m.id,
       body: m.body,
       from: from(m),
-      mine: m.authorUserId === me,
+      mine: m.authorUserId === me.directusUserId,
       visibility: m.visibility,
       author_name: people.get(m.authorUserId ?? "") ?? null,
       created_at: m.createdAt,
@@ -446,12 +453,12 @@ export function supportRoutes(d: SupportDeps) {
       },
       d.replyEmail,
     );
-    return c.json(await staffView(d.db, who.directusUserId, t, c.get("logger")), 201);
+    return c.json(await staffView(d.db, d.access, who, t, c.get("logger")), 201);
   });
   app.get(`${S}/tickets/:id`, async (c) => {
     const who = await staff(c, "support.ticket.read", ticket(c));
     const t = await staffTicket(d.db, p(c, "id"));
-    return c.json(await staffView(d.db, who.directusUserId, t, c.get("logger")));
+    return c.json(await staffView(d.db, d.access, who, t, c.get("logger")));
   });
   app.post(`${S}/tickets/:id/messages`, messageSize, async (c) => {
     const who = await staff(c, "support.ticket.message", ticket(c));
@@ -463,7 +470,7 @@ export function supportRoutes(d: SupportDeps) {
       { ...b, now: now(), attach: attach(c, images) },
       d.replyEmail,
     );
-    return c.json(await staffView(d.db, who.directusUserId, t, c.get("logger")));
+    return c.json(await staffView(d.db, d.access, who, t, c.get("logger")));
   });
   app.get(`${S}/tickets/:id/messages/:messageId/attachments/:index`, async (c) => {
     await staff(c, "support.attachment.read", ticket(c));
@@ -472,7 +479,7 @@ export function supportRoutes(d: SupportDeps) {
   app.post(`${S}/tickets/:id/resolve`, async (c) => {
     const who = await staff(c, "support.ticket.resolve", ticket(c));
     const t = await staffResolve(d.db, p(c, "id"), now());
-    return c.json(await staffView(d.db, who.directusUserId, t, c.get("logger")));
+    return c.json(await staffView(d.db, d.access, who, t, c.get("logger")));
   });
   app.patch(`${S}/tickets/:id`, async (c) => {
     const who = await staff(c, "support.ticket.update", ticket(c));
@@ -481,13 +488,13 @@ export function supportRoutes(d: SupportDeps) {
       "assignee" in b
         ? await assignStaff(d.db, who, p(c, "id"), b.assignee)
         : await setCategory(d.db, p(c, "id"), b.category);
-    return c.json(await staffView(d.db, who.directusUserId, t, c.get("logger")));
+    return c.json(await staffView(d.db, d.access, who, t, c.get("logger")));
   });
   app.post(`${S}/tickets/:id/place`, async (c) => {
     const who = await staff(c, "support.ticket.place", ticket(c));
     const b = await body(c, K.PlaceRequest);
     const t = await placeTicket(d.db, p(c, "id"), b.workspace_id);
-    return c.json(await staffView(d.db, who.directusUserId, t, c.get("logger")));
+    return c.json(await staffView(d.db, d.access, who, t, c.get("logger")));
   });
 
   return app;

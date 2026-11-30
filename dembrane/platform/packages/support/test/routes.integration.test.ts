@@ -454,7 +454,7 @@ run("support routes", () => {
       ).toBeNull();
   });
 
-  test("staff read where a ticket came from as named places; gone ones are left out", async () => {
+  test("staff read where a ticket came from as named places, each saying whether they can open it; gone ones are left out", async () => {
     const { orgId, ws, requester } = await team();
     const [project, conversation, chat, unnamed] = [newId(), newId(), newId(), newId()];
     await sql`insert into project (id, name, workspace_id, is_conversation_allowed)
@@ -471,16 +471,33 @@ run("support routes", () => {
         .came_from;
     };
     const head: K.StaffTicket["came_from"] = [
-      { kind: "org", name: "Acme", path: `/o/${orgId}/overview` },
-      { kind: "workspace", name: "Research", path: `/w/${ws}/home` },
-      { kind: "project", name: "Council survey", path: `${base}/home` },
+      { kind: "org", name: "Acme", path: `/o/${orgId}/overview`, open: false },
+      { kind: "workspace", name: "Research", path: `/w/${ws}/home`, open: false },
+      { kind: "project", name: "Council survey", path: `${base}/home`, open: false },
     ];
     expect(await trailOf(`${base}/conversations/${conversation}`)).toEqual([
       ...head,
-      { kind: "conversation", name: "Group 3", path: `${base}/conversations/${conversation}` },
+      {
+        kind: "conversation",
+        name: "Group 3",
+        path: `${base}/conversations/${conversation}`,
+        open: false,
+      },
     ]);
     expect((await trailOf(`${base}/chats/${chat}`)).at(-1)?.name).toBe("Themes");
     expect((await trailOf(`${base}/chats/${unnamed}`)).at(-1)?.name).toBe("Untitled");
+    // A support session opens the workspace and what is in it, not the organisation's pages.
+    await sql`insert into workspace_membership (id, workspace_id, user_id, role, source)
+      values (${newId()}, ${ws}, ${staff.appUserId}, 'member', 'staff_support')`;
+    expect(
+      (await trailOf(`${base}/conversations/${conversation}`)).map((c) => [c.kind, c.open]),
+    ).toEqual([
+      ["org", false],
+      ["workspace", true],
+      ["project", true],
+      ["conversation", true],
+    ]);
+    await sql`delete from workspace_membership where workspace_id = ${ws} and user_id = ${staff.appUserId}`;
     const theirs = await team();
     const [theirProject, theirConversation] = [newId(), newId()];
     await sql`insert into project (id, name, workspace_id, is_conversation_allowed)
@@ -518,9 +535,9 @@ run("support routes", () => {
       K.StaffTicket.parse((await call(staff, "GET", `${S}/tickets/${id}`)).data);
     const base = `/w/${ws}/projects/${project}`;
     const head: K.StaffTicket["came_from"] = [
-      { kind: "org", name: "Acme", path: `/o/${orgId}/overview` },
-      { kind: "workspace", name: "Research", path: `/w/${ws}/home` },
-      { kind: "project", name: "Council survey", path: `${base}/home` },
+      { kind: "org", name: "Acme", path: `/o/${orgId}/overview`, open: false },
+      { kind: "workspace", name: "Research", path: `/w/${ws}/home`, open: false },
+      { kind: "project", name: "Council survey", path: `${base}/home`, open: false },
     ];
     const asked = await filed("assistant", {
       project_id: project,
@@ -531,7 +548,10 @@ run("support routes", () => {
     expect(await staffSees(asked.id)).toMatchObject({
       source: "assistant",
       page_url: null,
-      came_from: [...head, { kind: "chat", name: "Themes", path: `${base}/chats/${chat}` }],
+      came_from: [
+        ...head,
+        { kind: "chat", name: "Themes", path: `${base}/chats/${chat}`, open: false },
+      ],
       page_context: "Trying to export the report as PDF",
       mcp_client: null,
     });
@@ -547,7 +567,12 @@ run("support routes", () => {
       source: "mcp",
       came_from: [
         ...head,
-        { kind: "conversation", name: "Group 3", path: `${base}/conversations/${conversation}` },
+        {
+          kind: "conversation",
+          name: "Group 3",
+          path: `${base}/conversations/${conversation}`,
+          open: false,
+        },
       ],
       page_context: null,
       mcp_client: "Claude",
@@ -646,20 +671,23 @@ run("support routes", () => {
     await expectHidden(requester, r, "trail");
     await expectHidden(requester, r, "about");
     const head: K.StaffTicket["came_from"] = [
-      { kind: "org", name: "Acme", path: `/o/${orgId}/overview` },
-      { kind: "workspace", name: "Research", path: `/w/${ws}/home` },
-      { kind: "project", name: "Council survey", path: `${base}/home` },
+      { kind: "org", name: "Acme", path: `/o/${orgId}/overview`, open: false },
+      { kind: "workspace", name: "Research", path: `/w/${ws}/home`, open: false },
+      { kind: "project", name: "Council survey", path: `${base}/home`, open: false },
     ];
     expect((await staffSees(r.data.id)).trail).toEqual({
       pages: [
         { ...(trail.pages[0] as { path: string; at: string }), crumbs: head },
         {
           ...(trail.pages[1] as { path: string; at: string }),
-          crumbs: [...head, { kind: "conversation", name: "Wijkavond Noord", path: talk }],
+          crumbs: [
+            ...head,
+            { kind: "conversation", name: "Wijkavond Noord", path: talk, open: false },
+          ],
         },
         {
           ...(trail.pages[2] as { path: string; at: string }),
-          crumbs: [{ kind: "page", name: "User settings", path: "/settings/account" }],
+          crumbs: [{ kind: "page", name: "User settings", path: "/settings/account", open: true }],
         },
       ],
       errors: trail.errors,
@@ -918,10 +946,10 @@ run("support routes", () => {
       path: `${mine.talk}/transcript`,
       picked: false,
       crumbs: [
-        { kind: "org", name: "Acme", path: `/o/${orgId}/overview` },
-        { kind: "workspace", name: "Research", path: `/w/${ws}/home` },
-        { kind: "project", name: "Council survey", path: `${mine.base}/home` },
-        { kind: "conversation", name: "Wijkavond Noord", path: mine.talk },
+        { kind: "org", name: "Acme", path: `/o/${orgId}/overview`, open: false },
+        { kind: "workspace", name: "Research", path: `/w/${ws}/home`, open: false },
+        { kind: "project", name: "Council survey", path: `${mine.base}/home`, open: false },
+        { kind: "conversation", name: "Wijkavond Noord", path: mine.talk, open: false },
       ],
     });
     for (const dropped of [

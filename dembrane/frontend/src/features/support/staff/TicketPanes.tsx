@@ -21,8 +21,10 @@ import {
 	CaretLeftIcon,
 	CaretRightIcon,
 	CheckIcon,
+	LockSimpleIcon,
 	XIcon,
 } from "@phosphor-icons/react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Fragment, type ReactNode, useEffect, useRef, useState } from "react";
 import { useFormatDate } from "@/components/announcement/utils/dateUtils";
 import {
@@ -33,6 +35,7 @@ import {
 import { I18nLink } from "@/components/common/i18nLink";
 import { PersonAvatar } from "@/components/common/UserAvatar";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
+import { JoinSupportControl } from "@/components/workspace/JoinSupportControl";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useV2Me } from "@/hooks/useV2Me";
 import { CATEGORY_ORDER, categoryLabel, workspaceOption } from "../labels";
@@ -580,7 +583,7 @@ function Customer({ ticket }: { ticket: StaffTicket }) {
 				>
 					<Group gap={4} wrap="nowrap">
 						<ArrowSquareOutIcon size={14} />
-						<Trans>Open account</Trans>
+						<Trans>Open staff account card</Trans>
 					</Group>
 				</Anchor>
 			)}
@@ -661,6 +664,7 @@ function AlsoFrom({
 }
 
 function Context({ ticket }: { ticket: StaffTicket }) {
+	const qc = useQueryClient();
 	// The trail stands in for Came from only when it has pages.
 	const visited = !!ticket.trail?.pages.length;
 	const errorsOnly = !visited && !!ticket.trail?.errors.length;
@@ -673,8 +677,12 @@ function Context({ ticket }: { ticket: StaffTicket }) {
 		hasCameFrom(ticket) ||
 		hasClient(client) ||
 		!!ticket.page_context;
+	// A workspace page shut to this staff member opens after joining for support.
+	const shut = allCrumbs(ticket).some(
+		(c) => c.open === false && c.kind !== "org",
+	);
 	return (
-		<Stack gap="sm" className={classes.section}>
+		<Stack gap="md" className={classes.section}>
 			<Heading>
 				<Trans>Context</Trans>
 			</Heading>
@@ -689,13 +697,31 @@ function Context({ ticket }: { ticket: StaffTicket }) {
 							{errorsOnly && <TrailList ticket={ticket} />}
 						</>
 					)}
+					{shut && ticket.workspace_id && (
+						<Stack gap={6} data-testid="support-context-locked">
+							<Text size="xs" c="dimmed" className={classes.lockLine}>
+								<LockSimpleIcon size={12} aria-hidden />
+								<Trans>
+									Locked pages open once you join this workspace for support.
+								</Trans>
+							</Text>
+							<JoinSupportControl
+								workspaceId={ticket.workspace_id}
+								onChange={() =>
+									qc.invalidateQueries({
+										queryKey: ["support", "staff", "ticket"],
+									})
+								}
+							/>
+						</Stack>
+					)}
 					<ClientLine client={client} />
 					{ticket.page_context && (
-						<Stack gap={2}>
+						<Stack gap={4}>
 							<Text size="xs" c="dimmed">
 								<Trans>Assistant's note</Trans>
 							</Text>
-							<Text size="sm" style={{ whiteSpace: "pre-wrap" }}>
+							<Text size="sm" className={classes.note}>
 								{ticket.page_context}
 							</Text>
 						</Stack>
@@ -710,34 +736,85 @@ function Context({ ticket }: { ticket: StaffTicket }) {
 	);
 }
 
-type Link = { label: string; to: string };
+const allCrumbs = (ticket: StaffTicket) => [
+	...ticket.came_from,
+	...(ticket.about?.crumbs ?? []),
+	...(ticket.trail?.pages.flatMap((p) => p.crumbs) ?? []),
+];
 
-// Named places as links; a page no longer named falls back to its own path.
+type Link = { label: string; to: string; kind: Crumb["kind"]; open: boolean };
+
+// Named places; a page no longer named falls back to its own path.
 function placeLinks(crumbs: Crumb[], path: string | null): Link[] {
 	const named = crumbs.flatMap((c) => {
 		const to = appPath(c.path);
-		return to ? [{ label: crumbLabel(c), to }] : [];
+		return to
+			? [{ kind: c.kind, label: crumbLabel(c), open: c.open !== false, to }]
+			: [];
 	});
 	const page = appPath(path);
-	return named.length ? named : page ? [{ label: page, to: page }] : [];
+	return named.length
+		? named
+		: page
+			? [{ kind: "page" as const, label: page, open: true, to: page }]
+			: [];
 }
 
-function CrumbLinks({ links, lead }: { links: Link[]; lead?: string | null }) {
+/** A place: a link when this staff member can open it, else its name, with a lock unless `quiet`. */
+function PlaceLink({ link, quiet = false }: { link: Link; quiet?: boolean }) {
+	if (link.open)
+		return (
+			<Anchor
+				component={I18nLink}
+				to={link.to}
+				target="_blank"
+				rel="noreferrer"
+				size="sm"
+			>
+				{link.label}
+			</Anchor>
+		);
+	return (
+		<Text
+			span
+			size="sm"
+			c="dimmed"
+			className={classes.lockLine}
+			title={
+				link.kind === "org"
+					? t`Organisation pages open only for its members.`
+					: t`You need support access to this workspace to open it.`
+			}
+			data-testid="support-place-locked"
+		>
+			{link.label}
+			{!quiet && <LockSimpleIcon size={11} aria-hidden />}
+		</Text>
+	);
+}
+
+/** A chain of places; only the last shut one carries the lock. */
+function CrumbLinks({
+	links,
+	lead,
+	quiet = false,
+}: {
+	links: Link[];
+	lead?: string | null;
+	/** No lock at all: the place itself shows it elsewhere. */
+	quiet?: boolean;
+}) {
 	return (
 		<>
 			{lead}
 			{links.map((l, i) => (
 				<Fragment key={`${i}-${l.to}`}>
-					{(i > 0 || lead) && " › "}
-					<Anchor
-						component={I18nLink}
-						to={l.to}
-						target="_blank"
-						rel="noreferrer"
-						size="sm"
-					>
-						{l.label}
-					</Anchor>
+					{(i > 0 || lead) && (
+						<span className={classes.crumbSep} aria-hidden="true">
+							{" › "}
+						</span>
+					)}
+					<PlaceLink link={l} quiet={quiet || i < links.length - 1} />
 				</Fragment>
 			))}
 		</>
@@ -766,29 +843,36 @@ function CameFrom({ ticket }: { ticket: StaffTicket }) {
 	);
 }
 
-/** What the customer picked as the ticket's subject in the ask box. */
+/** What the customer picked as the ticket's subject in the ask box: a tinted card. */
 function About({ ticket }: { ticket: StaffTicket }) {
 	if (!ticket.about) return null;
 	const links = placeLinks(ticket.about.crumbs, ticket.about.path);
+	const leaf = links.at(-1);
 	return (
-		<Stack gap={2}>
-			<Group gap={6}>
+		<div className={classes.aboutCard}>
+			<div className={classes.aboutTop}>
 				<Text size="xs" c="dimmed">
 					<Trans>About</Trans>
 				</Text>
 				<Text size="xs" c="dimmed" data-testid="support-about-confirmed">
-					·{" "}
 					{ticket.about.picked ? (
 						<Trans>Picked by the customer</Trans>
 					) : (
 						<Trans>Suggested from their last page, kept by the customer</Trans>
 					)}
 				</Text>
-			</Group>
-			<Text size="sm" data-testid="support-about-crumbs">
-				<CrumbLinks links={links} />
-			</Text>
-		</Stack>
+			</div>
+			{leaf && (
+				<Text size="sm" className={classes.aboutLeaf}>
+					<PlaceLink link={leaf} />
+				</Text>
+			)}
+			{links.length > 1 && (
+				<Text size="xs" data-testid="support-about-crumbs">
+					<CrumbLinks links={links.slice(0, -1)} quiet />
+				</Text>
+			)}
+		</div>
 	);
 }
 
@@ -810,7 +894,7 @@ function pinErrors(pages: Visit[], errors: ShownError[]) {
 	return { loose, pinned };
 }
 
-/** Pages the customer visited before raising, oldest first, with errors shown on each. */
+/** Pages the customer visited before raising, oldest first, as a timeline ending where they raised it. */
 function TrailList({ ticket }: { ticket: StaffTicket }) {
 	const { language } = useLanguage();
 	const trail = ticket.trail;
@@ -820,62 +904,82 @@ function TrailList({ ticket }: { ticket: StaffTicket }) {
 		const minutes = Math.round((raised - Date.parse(at)) / 60_000);
 		return minutes < 1 ? t`just before` : t`${minutes} min before`;
 	};
+	const clock = (at: string) =>
+		new Date(at).toLocaleTimeString(language, { timeStyle: "short" });
 	const errorLine = (e: ShownError) => {
 		const code = e.code;
-		const time = new Date(e.at).toLocaleTimeString(language, {
-			timeStyle: "short",
-		});
+		const time = clock(e.at);
 		return (
-			<Text key={`${e.code}-${e.at}`} size="xs" c="var(--app-danger)">
+			<span key={`${e.code}-${e.at}`} className={classes.errorTag}>
 				{t`${code} at ${time}`}
-			</Text>
+			</span>
 		);
 	};
 	const { pinned, loose } = pinErrors(trail.pages, trail.errors);
 	return (
-		<Stack gap={2}>
+		<Stack gap={6}>
 			<Text size="xs" c="dimmed">
 				<Trans>Trail</Trans>
 			</Text>
 			<ol className={classes.trail} data-testid="support-trail">
 				{trail.pages.map((p, i) => {
-					// Only the place itself; the full chain is in its tooltip, as About shows it in full.
+					// The place itself up front; where it sits, quieter under it.
 					const links = placeLinks(p.crumbs, p.path);
 					const leaf = links.at(-1);
+					const errors = pinned[i] ?? [];
 					return (
-						<li key={`${i}-${p.at}`}>
-							<Text size="sm" className={classes.truncate}>
-								{leaf ? (
-									<Anchor
-										component={I18nLink}
-										to={leaf.to}
-										target="_blank"
-										rel="noreferrer"
-										size="sm"
-										title={links.map((l) => l.label).join(" › ")}
-									>
-										{leaf.label}
-									</Anchor>
-								) : (
-									p.path
-								)}{" "}
-								<Text span size="xs" c="dimmed">
+						<li
+							key={`${i}-${p.at}`}
+							className={classes.step}
+							data-error={errors.length > 0 || undefined}
+						>
+							<div className={classes.stepTop}>
+								<Text size="sm" className={classes.truncate}>
+									{leaf ? <PlaceLink link={leaf} /> : p.path}
+								</Text>
+								<Text span size="xs" c="dimmed" className={classes.stepWhen}>
 									{before(p.at)}
 								</Text>
-							</Text>
-							{pinned[i]?.map(errorLine)}
+							</div>
+							{links.length > 1 && (
+								<Text size="xs" c="dimmed" className={classes.truncate}>
+									{links
+										.slice(0, -1)
+										.map((l) => l.label)
+										.join(" › ")}
+								</Text>
+							)}
+							{errors.map(errorLine)}
 						</li>
 					);
 				})}
 				{loose.map((e) => (
-					<li key={`loose-${e.code}-${e.at}`}>
-						<Text size="sm">{appPath(e.path) ?? e.path}</Text>
-						<Text size="xs" c="dimmed">
-							{before(e.at)}
-						</Text>
+					<li
+						key={`loose-${e.code}-${e.at}`}
+						className={classes.step}
+						data-error
+					>
+						<div className={classes.stepTop}>
+							<Text size="sm" className={classes.truncate}>
+								{appPath(e.path) ?? e.path}
+							</Text>
+							<Text span size="xs" c="dimmed" className={classes.stepWhen}>
+								{before(e.at)}
+							</Text>
+						</div>
 						{errorLine(e)}
 					</li>
 				))}
+				<li className={classes.step} data-end>
+					<div className={classes.stepTop}>
+						<Text size="sm">
+							<Trans>Raised this ticket</Trans>
+						</Text>
+						<Text span size="xs" c="dimmed" className={classes.stepWhen}>
+							{clock(ticket.created_at)}
+						</Text>
+					</div>
+				</li>
 			</ol>
 		</Stack>
 	);
@@ -896,6 +1000,7 @@ function withoutTrailError(ticket: StaffTicket): StaffTicket["client"] {
 	return rest;
 }
 
+/** The browser they raised it from, as facts. */
 function ClientLine({ client }: { client: StaffTicket["client"] }) {
 	const { language } = useLanguage();
 	if (!hasClient(client)) return null;
@@ -906,30 +1011,35 @@ function ClientLine({ client }: { client: StaffTicket["client"] }) {
 		const time = new Date(err.at).toLocaleTimeString(language, {
 			timeStyle: "short",
 		});
-		lastError = t`Last error: ${code} at ${time}`;
+		lastError = t`${code} at ${time}`;
 	}
-	const parts = [
-		client?.browser,
-		client?.release,
-		client?.locale,
-		client?.viewport,
-	].filter(Boolean);
+	const facts: [string, string | undefined][] = [
+		[t`Browser`, client?.browser],
+		[t`Release`, client?.release],
+		[t`Language`, client?.locale],
+		[t`Screen`, client?.viewport],
+	];
 	return (
-		<Stack gap={2}>
-			<Text size="xs" c="dimmed">
-				<Trans>Browser</Trans>
-			</Text>
-			{parts.length > 0 && (
-				<Text size="sm" data-testid="support-client">
-					{parts.join(" · ")}
-				</Text>
+		<dl className={classes.facts} data-testid="support-client">
+			{facts.map(([k, v]) =>
+				v ? (
+					<Fragment key={k}>
+						<dt>{k}</dt>
+						<dd>{v}</dd>
+					</Fragment>
+				) : null,
 			)}
 			{lastError && (
-				<Text size="sm" c="var(--app-danger)">
-					{lastError}
-				</Text>
+				<>
+					<dt>
+						<Trans>Last error</Trans>
+					</dt>
+					<dd>
+						<span className={classes.errorTag}>{lastError}</span>
+					</dd>
+				</>
 			)}
-		</Stack>
+		</dl>
 	);
 }
 

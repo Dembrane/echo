@@ -121,6 +121,8 @@ export interface Crumb {
 	kind: PlaceKind;
 	name: string;
 	path: string;
+	/** Staff only: false when the staff member viewing cannot open it. */
+	open?: boolean;
 }
 
 export type ThingKind =

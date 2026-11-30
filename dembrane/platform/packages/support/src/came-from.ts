@@ -12,7 +12,7 @@ export const PLACE_KINDS = [
   "page",
 ] as const;
 export type PlaceKind = (typeof PLACE_KINDS)[number];
-export type Crumb = { kind: PlaceKind; name: string; path: string };
+export type Crumb = { kind: PlaceKind; name: string; path: string; open?: boolean };
 
 type Fixed = "report" | "page";
 type Looked = Exclude<PlaceKind, Fixed>;
@@ -135,13 +135,16 @@ function steps(page: string): Step[] {
 
 type Found = { crumbs: Crumb[]; complete: boolean };
 
-function named(plan: Step[], found: Places): Found {
+function named(plan: Step[], found: Places, openable?: Places): Found {
   const crumbs: Crumb[] = [];
   let foreign = false;
   let complete = true;
+  // A page opens for the viewer only if every place above it does.
+  let reach = true;
+  const mark = (c: Crumb, open: boolean): Crumb => (openable ? { ...c, open } : c);
   for (const s of plan) {
     if (!isLooked(s)) {
-      crumbs.push(s);
+      crumbs.push(mark(s, reach));
       continue;
     }
     const place = found[s.kind]?.get(s.id);
@@ -149,11 +152,18 @@ function named(plan: Step[], found: Places): Found {
     foreign ||= !!place && s.under !== null && place.parentId !== s.under;
     if (!place || foreign) {
       complete = false;
+      reach = false;
       continue;
     }
+    reach &&= !!openable?.[s.kind]?.has(s.id);
     if (place.org)
-      crumbs.push({ kind: "org", name: place.org.name, path: `/o/${place.org.id}/overview` });
-    crumbs.push({ kind: s.kind, name: place.name, path: s.path });
+      crumbs.push(
+        mark(
+          { kind: "org", name: place.org.name, path: `/o/${place.org.id}/overview` },
+          !!openable?.org?.has(place.org.id),
+        ),
+      );
+    crumbs.push(mark({ kind: s.kind, name: place.name, path: s.path }, reach));
   }
   return { crumbs, complete };
 }
@@ -161,22 +171,32 @@ function named(plan: Step[], found: Places): Found {
 const refsOf = (plans: Step[][]) =>
   plans.flatMap((p) => p.filter(isLooked).map(({ kind, id }) => ({ kind, id })));
 
-/** Each page as named places, in one lookup; a failed lookup names none. */
+/** Each page as named places, in one lookup; a failed lookup names none. With `opens`, each crumb says whether that viewer can open it. */
 export async function cameFromMany(
   pages: readonly (string | null)[],
   lookup: PlaceLookup,
   onError: (err: unknown) => void,
+  opens?: PlaceLookup,
 ): Promise<Crumb[][]> {
   const plans = pages.map((p) => (p ? steps(p) : []));
   const refs = refsOf(plans);
   let found: Places = {};
+  let openable: Places | undefined = opens && {};
   try {
     if (refs.length) found = await lookup(refs);
+    if (opens && refs.length) {
+      const orgs = Object.values(found).flatMap((m) =>
+        [...(m?.values() ?? [])].flatMap((x) =>
+          x.org ? [{ kind: "org" as const, id: x.org.id }] : [],
+        ),
+      );
+      openable = await opens([...refs, ...orgs]);
+    }
   } catch (err) {
     onError(err);
     return plans.map(() => []);
   }
-  return plans.map((p) => named(p, found).crumbs);
+  return plans.map((p) => named(p, found, openable).crumbs);
 }
 
 export async function cameFrom(

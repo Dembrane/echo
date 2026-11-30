@@ -224,6 +224,8 @@ export const InboxList = z.object({
 });
 
 const Crumb = z.object({ kind: z.enum(PLACE_KINDS), name: z.string(), path: z.string() });
+/** Staff side: false when the staff member viewing cannot open that page, so it is not a link. */
+const StaffCrumb = Crumb.extend({ open: z.boolean() });
 /** Thing pages the caller can open, named; any other path asked for is left out. */
 export const OpenPlaces = z.object({
   places: z.array(
@@ -243,14 +245,14 @@ export const StaffTicket = InboxRow.extend({
   /** The page the customer opened Support from. */
   page_url: z.string().nullable(),
   /** That page as named places, empty when unknown. */
-  came_from: z.array(Crumb),
+  came_from: z.array(StaffCrumb),
   client: ClientContext.nullable(),
   /** What the customer said it is about, named now; crumbs empty once it is gone. */
-  about: About.extend({ crumbs: z.array(Crumb) }).nullable(),
+  about: About.extend({ crumbs: z.array(StaffCrumb) }).nullable(),
   /** Pages visited before raising, oldest first, each named now; errors by the page shown on. */
   trail: z
     .object({
-      pages: z.array(z.object({ path: z.string(), at: IsoTime, crumbs: z.array(Crumb) })),
+      pages: z.array(z.object({ path: z.string(), at: IsoTime, crumbs: z.array(StaffCrumb) })),
       errors: Trail.shape.errors,
     })
     .nullable(),

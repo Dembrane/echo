@@ -441,12 +441,94 @@
 	outline-offset: 2px;
 }
 
-/* The pages a customer visited, oldest first. */
+/* The pages a customer visited, oldest first: a timeline down a quiet rule, ending where they raised it. */
 .trail {
 	display: flex;
 	flex-direction: column;
-	gap: 8px;
 	list-style: none;
-	margin: 0;
-	padding: 0;
+	margin: 0 0 0 4px;
+	padding: 0 0 0 16px;
+	border-left: var(--app-stroke) solid var(--app-quiet);
+}
+.step {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+	padding: 0 0 12px;
+}
+.step::before {
+	content: "";
+	position: absolute;
+	left: -21px;
+	top: 6px;
+	width: 9px;
+	height: 9px;
+	box-sizing: border-box;
+	background: var(--app-surface);
+	border: var(--app-stroke) solid var(--app-control-rule);
+}
+.step[data-error]::before {
+	background: var(--app-danger);
+	border-color: var(--app-danger);
+}
+.step[data-end] {
+	padding-bottom: 0;
+}
+.step[data-end]::before {
+	background: var(--app-action);
+	border-color: var(--app-action);
+}
+.stepTop {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+	min-width: 0;
+}
+.stepWhen {
+	flex-shrink: 0;
+	margin-left: auto;
+	white-space: nowrap;
+}
+/* An error the customer saw: a coral tag, no border. */
+.errorTag {
+	align-self: flex-start;
+	padding: 1px 6px;
+	background: var(--app-tag-coral);
+	color: var(--app-text);
+	font-size: var(--app-font-size-xs);
+	overflow-wrap: anywhere;
+}
+/* What the ticket is about: the customer's choice, on the action tint. */
+.aboutCard {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding: 10px 12px;
+	background: var(--app-action-tint);
+}
+.aboutTop {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 0 8px;
+}
+.aboutLeaf {
+	overflow-wrap: anywhere;
+}
+.crumbSep {
+	color: var(--app-muted);
+}
+/* A place this staff member cannot open: its name, a lock, no link. */
+.lockLine {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+/* The assistant's words, set apart by a side rule. */
+.note {
+	padding-left: 10px;
+	border-left: 2px solid var(--app-quiet);
+	white-space: pre-wrap;
 }
