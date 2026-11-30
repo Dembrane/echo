@@ -31,58 +31,52 @@
 .panels[data-layout="metrics"] {
 	grid-template-columns: minmax(320px, 360px) minmax(0, 1fr);
 }
-/* The list: views on the left, filters and the table beside them. */
+/* The list: one panel, views as tabs over the filters and the table. */
 .listLayout {
 	flex: 1;
-	display: grid;
-	grid-template-columns: 220px minmax(0, 1fr);
+	display: flex;
+	flex-direction: column;
 	min-height: 0;
 }
 .views {
 	display: flex;
-	flex-direction: column;
-	gap: 1px;
-	padding: 12px 0;
-	border-right: var(--app-stroke) solid var(--app-quiet);
-	overflow-y: auto;
+	flex-wrap: wrap;
+	align-items: stretch;
+	padding: 0 16px;
+	border-bottom: var(--app-stroke) solid var(--app-quiet);
 }
-.viewsHeading {
-	padding: 12px 14px 4px;
-	color: var(--app-muted);
-	font-size: var(--app-font-size-xs);
-	letter-spacing: 0.05em;
-	text-transform: uppercase;
-}
-.viewsHeading:first-child {
-	padding-top: 0;
-}
-/* A view is a setting: on, it takes the action tint and a side rule. */
+/* A view is a setting: on, it takes the action colour and a rule under it. */
 .view {
-	display: flex;
-	flex: 0 0 auto;
-	min-width: 0;
-	justify-content: space-between;
+	display: inline-flex;
 	align-items: center;
-	gap: 8px;
-	padding: 6px 14px 6px 12px;
+	gap: 6px;
+	padding: 10px 12px;
 	border: 0;
-	border-left: 2px solid transparent;
+	border-bottom: 2px solid transparent;
+	margin-bottom: calc(-1 * var(--app-stroke));
 	background: transparent;
 	color: var(--app-text);
 	font: inherit;
 	font-size: var(--mantine-font-size-sm);
-	text-align: left;
+	white-space: nowrap;
 	cursor: pointer;
 }
 .view:hover {
 	background: var(--app-surface);
 }
 .view[aria-pressed="true"] {
-	background: var(--app-action-tint);
-	border-left-color: var(--app-action);
+	border-bottom-color: var(--app-action);
 	color: var(--app-action);
 }
+.viewsDivider {
+	align-self: center;
+	width: var(--app-stroke);
+	height: 18px;
+	margin: 0 8px;
+	background: var(--app-quiet);
+}
 .view:focus-visible,
+.viewMenu:focus-visible,
 .saveView:focus-visible,
 .bulkButton:focus-visible,
 .bulkClear:focus-visible,
@@ -92,29 +86,38 @@
 	outline-offset: -2px;
 }
 .savedRow {
-	display: flex;
+	display: inline-flex;
 	align-items: center;
-	padding-right: 8px;
-}
-.savedRow .view {
-	flex: 1;
 }
 .saveView {
-	margin: 6px 14px 0;
-	padding: 0;
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 10px 12px;
 	border: 0;
 	background: transparent;
 	color: var(--app-action);
 	font: inherit;
 	font-size: var(--mantine-font-size-sm);
-	text-align: left;
+	white-space: nowrap;
 	cursor: pointer;
 }
 .nameView {
-	display: flex;
-	flex-direction: column;
+	display: inline-flex;
+	align-items: center;
 	gap: 6px;
-	padding: 6px 14px 0;
+	padding: 4px 12px;
+}
+/* The view picker at the top of the queue beside an open ticket. */
+.viewMenu {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+	font-size: var(--mantine-font-size-sm);
+}
+.viewMenu:hover {
+	color: var(--app-action);
 }
 .listMain {
 	display: flex;
@@ -179,21 +182,22 @@
 	align-items: center;
 	gap: 8px 12px;
 	padding: 8px 16px;
-	background: var(--app-fill-hover);
-	color: var(--app-on-fill-hover);
+	background: var(--app-action-tint);
+	border-bottom: var(--app-stroke) solid var(--app-action);
+	color: var(--app-action);
 	font-size: var(--mantine-font-size-sm);
 }
 .bulkButton {
-	border: var(--app-stroke) solid var(--app-on-fill-hover);
-	background: transparent;
+	border: var(--app-stroke) solid var(--app-action);
+	background: var(--app-surface);
 	color: inherit;
 	font: inherit;
 	padding: 2px 12px;
 	cursor: pointer;
 }
 .bulkButton:hover {
-	background: var(--app-on-fill-hover);
-	color: var(--app-fill-hover);
+	background: var(--app-action);
+	color: var(--app-surface);
 }
 .bulkButton:disabled {
 	opacity: 0.6;

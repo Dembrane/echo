@@ -1,5 +1,7 @@
 import { t } from "@lingui/core/macro";
-import { Text } from "@mantine/core";
+import { Trans } from "@lingui/react/macro";
+import { Popover, Text, UnstyledButton } from "@mantine/core";
+import { InfoIcon } from "@phosphor-icons/react";
 import { useLanguage } from "@/hooks/useLanguage";
 
 type ListFormatter = { format: (items: string[]) => string };
@@ -25,7 +27,7 @@ export function listOf(items: string[], locale: string): string {
 	return items.join(", ");
 }
 
-/** Names what goes with a ticket besides what was typed. */
+/** What goes with a ticket besides what was typed, behind a quiet info control. */
 export function SentAlong({
 	about,
 	pages,
@@ -45,8 +47,22 @@ export function SentAlong({
 	].filter((x): x is string => !!x);
 	const list = listOf(parts, language);
 	return (
-		<Text size="xs" c="dimmed" data-testid="support-sent-along">
-			{t`Sent along: ${list}`}
-		</Text>
+		<Popover position="top-end" width={280} keepMounted withArrow>
+			<Popover.Target>
+				<UnstyledButton
+					fz="xs"
+					c="dimmed"
+					style={{ alignItems: "center", display: "inline-flex", gap: 4 }}
+				>
+					<InfoIcon size={14} aria-hidden />
+					<Trans>What we send</Trans>
+				</UnstyledButton>
+			</Popover.Target>
+			<Popover.Dropdown>
+				<Text size="xs" data-testid="support-sent-along">
+					{t`Sent along: ${list}`}
+				</Text>
+			</Popover.Dropdown>
+		</Popover>
 	);
 }

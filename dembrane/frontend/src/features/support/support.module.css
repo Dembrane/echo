@@ -23,23 +23,36 @@
 	font-weight: 300;
 }
 
-/* Topic, place, images and Send on one row; it wraps on narrow screens. */
+/* What it is and where, each labelled; it wraps on narrow screens. */
 .askBar {
-	align-items: center;
+	align-items: flex-start;
 	border-top: var(--app-stroke) solid var(--app-quiet);
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px 12px;
+	gap: 12px 32px;
 	padding-top: 10px;
 }
 
 .askChips {
+	align-items: center;
 	display: flex;
+	min-height: 36px;
+}
+
+/* A labelled choice: what it is, and where. */
+.askField {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
 }
 
 .where {
-	flex: 0 1 240px;
-	min-width: 160px;
+	flex: 0 1 280px;
+	min-width: 180px;
+}
+
+.askWho {
+	flex: 1 1 200px;
 }
 
 /* The one pill leads its row, with who can see the ticket beside it. */

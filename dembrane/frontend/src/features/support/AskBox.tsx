@@ -33,7 +33,7 @@ import {
 	workspaceOption,
 } from "./labels";
 import { type Compose, pageUrl } from "./origin";
-import { SentAlong } from "./SentAlong";
+import { listOf, SentAlong } from "./SentAlong";
 import classes from "./support.module.css";
 import { useRecentThings, useTrail } from "./trail";
 
@@ -68,7 +68,15 @@ export function AskBox({
 		aboutPick === undefined
 			? (things[0] ?? null)
 			: (things.find((x) => x.path === aboutPick) ?? null);
-	const ready = topic !== null && subject.trim() !== "" && body.trim() !== "";
+	// Send stays pressable; pressing it early names what is still needed.
+	const [tried, setTried] = useState(false);
+	const missing = tried
+		? [
+				!subject.trim() && t`a subject`,
+				!body.trim() && t`a few details`,
+				!topic && t`what it is`,
+			].filter((x): x is string => !!x)
+		: [];
 	const box = useRef<HTMLElement>(null);
 	const details = useRef<HTMLTextAreaElement>(null);
 	const filled = !!draft;
@@ -79,7 +87,8 @@ export function AskBox({
 	}, [filled]);
 
 	const send = () => {
-		if (!topic) return;
+		setTried(true);
+		if (!topic || !subject.trim() || !body.trim()) return;
 		raise.mutate(
 			{
 				about_path: about?.path ?? null,
@@ -126,57 +135,70 @@ export function AskBox({
 			<ImageDraftList drafts={images} />
 			<AboutPicker things={things} chosen={about} onChoose={setAboutPick} />
 			<div className={classes.askBar}>
-				<div
-					role="radiogroup"
-					aria-label={t`What is it about?`}
-					className={classes.askChips}
-				>
-					<Chip.Group
-						value={topic ?? ""}
-						onChange={(v) => setTopic(v as Topic)}
+				<div className={classes.askField}>
+					<Text size="xs" c="dimmed" id="support-ask-kind">
+						<Trans>What is it?</Trans>
+					</Text>
+					<div
+						role="radiogroup"
+						aria-labelledby="support-ask-kind"
+						className={classes.askChips}
 					>
-						<Group gap={6}>
-							{TOPIC_ORDER.map((k) => (
-								<Chip key={k} value={k} type="radio" size="xs">
-									{categoryLabel(k)}
-								</Chip>
-							))}
-						</Group>
-					</Chip.Group>
+						<Chip.Group
+							value={topic ?? ""}
+							onChange={(v) => setTopic(v as Topic)}
+						>
+							<Group gap={6}>
+								{TOPIC_ORDER.map((k) => (
+									<Chip key={k} value={k} type="radio" size="xs">
+										{categoryLabel(k)}
+									</Chip>
+								))}
+							</Group>
+						</Chip.Group>
+					</div>
 				</div>
 				{places.length > 0 && (
-					<Select
-						aria-label={t`Where?`}
-						data={places.map(workspaceOption)}
-						value={where}
-						onChange={setPicked}
-						allowDeselect={false}
-						size="xs"
-						className={classes.where}
-					/>
+					<div className={`${classes.askField} ${classes.where}`}>
+						<Text size="xs" c="dimmed" id="support-ask-where">
+							<Trans>Workspace</Trans>
+						</Text>
+						<Select
+							aria-labelledby="support-ask-where"
+							data={places.map(workspaceOption)}
+							value={where}
+							onChange={setPicked}
+							allowDeselect={false}
+							size="xs"
+						/>
+					</div>
 				)}
-				<AddImagesButton drafts={images} variant="subtle" />
 			</div>
 			{raise.error && <ErrorNotice error={raise.error} />}
 			<div className={classes.askSend}>
 				<Button
 					variant="filled"
 					onClick={send}
-					disabled={!ready}
 					loading={raise.isPending}
 					data-testid="support-ask-send"
 				>
 					<Trans>Send</Trans>
 				</Button>
-				<Text size="xs" c="dimmed">
+				<AddImagesButton drafts={images} variant="subtle" />
+				<Text size="xs" c="dimmed" className={classes.askWho}>
 					<Trans>You, your admins and dembrane can see this ticket.</Trans>
 				</Text>
+				<SentAlong
+					about={about && thingLabel(about)}
+					pages={!!trail?.pages.length}
+					lastError={!!(draft?.error_code || recentError())}
+				/>
 			</div>
-			<SentAlong
-				about={about && thingLabel(about)}
-				pages={!!trail?.pages.length}
-				lastError={!!(draft?.error_code || recentError())}
-			/>
+			{missing.length > 0 && (
+				<Text size="xs" c="var(--app-danger)" data-testid="support-ask-missing">
+					{t`To send, add ${listOf(missing, language)}.`}
+				</Text>
+			)}
 		</section>
 	);
 }

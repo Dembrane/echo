@@ -13,6 +13,7 @@ import {
 	Text,
 	TextInput,
 	Title,
+	UnstyledButton,
 } from "@mantine/core";
 import {
 	useDebouncedCallback,
@@ -20,6 +21,7 @@ import {
 	useDocumentTitle,
 } from "@mantine/hooks";
 import {
+	CaretDownIcon,
 	ChartBarIcon,
 	MagnifyingGlassIcon,
 	PlusIcon,
@@ -191,7 +193,7 @@ function Inbox() {
 							params={params}
 						/>
 					) : (
-						<QueueColumn params={params} closeTo={closeTo} />
+						<QueueColumn params={params} write={write} closeTo={closeTo} />
 					)}
 				</section>
 				{metrics ? (
@@ -372,13 +374,13 @@ function ListView({
 	const orgName = data?.org?.name;
 	return (
 		<div className={classes.listLayout}>
-			<Views
-				params={params}
-				queue={everywhere ? null : queue}
-				onQueue={pickQueue}
-				onSaved={pickSaved}
-			/>
 			<div className={classes.listMain}>
+				<Views
+					params={params}
+					queue={everywhere ? null : queue}
+					onQueue={pickQueue}
+					onSaved={pickSaved}
+				/>
 				<Stack gap="sm" className={classes.head}>
 					<Group gap={6} wrap="nowrap" maw={640}>
 						<TextInput
@@ -474,7 +476,7 @@ function ListView({
 	);
 }
 
-/** The queues with their counts, then the views saved in this browser. */
+/** The queues with their counts, then the views saved in this browser, as one row of tabs over the list. */
 function Views({
 	params,
 	queue,
@@ -499,9 +501,6 @@ function Views({
 	};
 	return (
 		<nav className={classes.views} aria-label={t`Views`}>
-			<div className={classes.viewsHeading}>
-				<Trans>Views</Trans>
-			</div>
 			{QUEUES.map((x) => {
 				const n = x.value === "resolved" ? undefined : counts?.open[x.value];
 				return (
@@ -518,11 +517,9 @@ function Views({
 					</button>
 				);
 			})}
-			<div className={classes.viewsHeading}>
-				<Trans>Saved by you</Trans>
-			</div>
+			<span className={classes.viewsDivider} aria-hidden="true" />
 			{saved.views.map((v) => (
-				<div key={v.name} className={classes.savedRow}>
+				<span key={v.name} className={classes.savedRow}>
 					<button
 						type="button"
 						className={classes.view}
@@ -533,11 +530,11 @@ function Views({
 						{v.name}
 					</button>
 					<CloseButton
-						size="sm"
+						size="xs"
 						aria-label={t`Remove ${v.name}`}
 						onClick={() => saved.remove(v.name)}
 					/>
-				</div>
+				</span>
 			))}
 			{naming === null ? (
 				<button
@@ -545,6 +542,7 @@ function Views({
 					className={classes.saveView}
 					onClick={() => setNaming("")}
 				>
+					<PlusIcon size={14} aria-hidden />
 					<Trans>Save current filters</Trans>
 				</button>
 			) : (
@@ -565,17 +563,95 @@ function Views({
 						data-autofocus
 						autoFocus
 					/>
-					<Group gap={6}>
-						<Button size="xs" type="submit" disabled={!naming.trim()}>
-							<Trans>Save</Trans>
-						</Button>
-						<Button size="xs" variant="subtle" onClick={() => setNaming(null)}>
-							<Trans>Cancel</Trans>
-						</Button>
-					</Group>
+					<Button size="xs" type="submit" disabled={!naming.trim()}>
+						<Trans>Save</Trans>
+					</Button>
+					<Button size="xs" variant="subtle" onClick={() => setNaming(null)}>
+						<Trans>Cancel</Trans>
+					</Button>
 				</form>
 			)}
 		</nav>
+	);
+}
+
+/** The same views as the list's tabs, in a menu at the top of the queue beside an open ticket. */
+function ViewMenu({
+	params,
+	write,
+	name,
+	count,
+}: {
+	params: URLSearchParams;
+	write: Write;
+	name: string;
+	count: number | undefined;
+}) {
+	const { data: counts } = useSupportMetrics();
+	const saved = useSavedViews();
+	const here = viewParams(params);
+	const { queue, q, org } = filterOf(params);
+	const current = q || org ? null : queue;
+	const pickQueue = (v: Queue) =>
+		write((p) => {
+			p.set("queue", v);
+			p.delete("q");
+			p.delete("org");
+		});
+	const pickSaved = (saved: string) =>
+		write((p) => {
+			for (const k of [...p.keys()]) p.delete(k);
+			for (const [k, v] of new URLSearchParams(saved)) p.set(k, v);
+		});
+	return (
+		<Menu position="bottom-start" width={260}>
+			<Menu.Target>
+				<UnstyledButton className={classes.viewMenu} aria-label={t`Views`}>
+					<span className={classes.truncate} data-testid="support-queue-name">
+						{name}
+					</span>
+					{count !== undefined && (
+						<span className={classes.count}>{count}</span>
+					)}
+					<CaretDownIcon size={14} aria-hidden />
+				</UnstyledButton>
+			</Menu.Target>
+			<Menu.Dropdown>
+				<Menu.Label>
+					<Trans>Views</Trans>
+				</Menu.Label>
+				{QUEUES.map((x) => {
+					const n = x.value === "resolved" ? undefined : counts?.open[x.value];
+					return (
+						<Menu.Item
+							key={x.value}
+							onClick={() => pickQueue(x.value)}
+							rightSection={n}
+							color={current === x.value ? "blue" : undefined}
+						>
+							{x.label()}
+						</Menu.Item>
+					);
+				})}
+				{saved.views.length > 0 && (
+					<>
+						<Menu.Divider />
+						<Menu.Label>
+							<Trans>Saved by you</Trans>
+						</Menu.Label>
+						{saved.views.map((v) => (
+							<Menu.Item
+								key={v.name}
+								onClick={() => pickSaved(v.params)}
+								color={v.params === here ? "blue" : undefined}
+							>
+								{v.name}
+							</Menu.Item>
+						))}
+					</>
+				)}
+			</Menu.Dropdown>
+		</Menu>
 	);
 }
 
@@ -725,7 +801,7 @@ function BulkBar({ ids, onDone }: { ids: string[]; onDone: () => void }) {
 				>
 					<Trans>Resolve</Trans>
 				</button>
-				{bulk.isPending && <Loader size="xs" color="var(--app-on-fill)" />}
+				{bulk.isPending && <Loader size="xs" color="var(--app-action)" />}
 				<button
 					type="button"
 					className={classes.bulkClear}
@@ -850,9 +926,11 @@ function When({
 /** Beside an open ticket or metrics: the list as compact rows under its view's name. */
 function QueueColumn({
 	params,
+	write,
 	closeTo,
 }: {
 	params: URLSearchParams;
+	write: Write;
 	closeTo: string;
 }) {
 	const filter = filterOf(params);
@@ -872,10 +950,12 @@ function QueueColumn({
 	return (
 		<>
 			<div className={classes.queueHead}>
-				<Text size="sm" className={classes.truncate}>
-					<span data-testid="support-queue-name">{name}</span>
-					{tickets && <span className={classes.count}>{tickets.length}</span>}
-				</Text>
+				<ViewMenu
+					params={params}
+					write={write}
+					name={name}
+					count={tickets?.length}
+				/>
 				<I18nLink
 					to={closeTo}
 					className={classes.backLink}

@@ -87,7 +87,7 @@ it("raises a ticket on the current workspace by default and says who sees it", a
 	ws.list = [A, B];
 	ws.current = B.id;
 	open("/en-US/w/ws-b/projects");
-	expect(screen.getByRole("textbox", { name: "Where?" })).toBeTruthy();
+	expect(screen.getByRole("textbox", { name: "Workspace" })).toBeTruthy();
 	expect(
 		screen.getByText("You, your admins and dembrane can see this ticket."),
 	).toBeTruthy();
@@ -119,7 +119,7 @@ it("names each place by workspace and org, since most workspaces are called Defa
 	ws.list = [acme, globex];
 	ws.current = globex.id;
 	open();
-	const where = screen.getByRole("textbox", { name: "Where?" });
+	const where = screen.getByRole("textbox", { name: "Workspace" });
 	expect((where as HTMLInputElement).value).toBe("Default (Globex)");
 	fireEvent.click(where);
 	fireEvent.click(screen.getByRole("option", { name: "Default (Acme)" }));
@@ -133,7 +133,7 @@ it("names each place by workspace and org, since most workspaces are called Defa
 
 it("raises an unplaced ticket without asking where for someone with no workspaces", async () => {
 	open();
-	expect(screen.queryByRole("textbox", { name: "Where?" })).toBeNull();
+	expect(screen.queryByRole("textbox", { name: "Workspace" })).toBeNull();
 	const sent = await raise("A question");
 	expect(sent?.body).toMatchObject({
 		kind: "request",
@@ -148,7 +148,7 @@ it.each(["observer", "billing"])(
 		ws.list = [{ ...A, role }];
 		ws.current = A.id;
 		open();
-		expect(screen.queryByRole("textbox", { name: "Where?" })).toBeNull();
+		expect(screen.queryByRole("textbox", { name: "Workspace" })).toBeNull();
 		const sent = await raise("A question");
 		expect(sent?.body).toMatchObject({ workspace_id: null });
 	},
@@ -274,23 +274,31 @@ it("sends the browser context, never a session replay link (replay is off)", asy
 	expect(client).not.toHaveProperty("replay_url");
 });
 
-it("asks for a topic, a subject and details before Send works", () => {
+it("Send names what is still missing instead of sending; images are never needed", () => {
 	open();
 	const send = screen.getByRole("button", { name: "Send" });
-	expect(send.hasAttribute("disabled")).toBe(true);
+	expect(send.hasAttribute("disabled")).toBe(false);
+	expect(screen.queryByTestId("support-ask-missing")).toBeNull();
+	fireEvent.click(send);
+	expect(screen.getByTestId("support-ask-missing").textContent).toMatch(
+		/^To send, add a subject, a few details,? and what it is\.$/,
+	);
 	fireEvent.click(screen.getByRole("radio", { name: "A question" }));
 	fireEvent.change(screen.getByLabelText("Subject"), {
 		target: { value: "Exports" },
 	});
-	expect(send.hasAttribute("disabled")).toBe(true);
 	fireEvent.change(screen.getByLabelText("Tell us more"), {
 		target: { value: "   " },
 	});
-	expect(send.hasAttribute("disabled")).toBe(true);
+	fireEvent.click(send);
+	expect(screen.getByTestId("support-ask-missing").textContent).toBe(
+		"To send, add a few details.",
+	);
+	expect(calls.some((c) => c.method === "POST")).toBe(false);
 	fireEvent.change(screen.getByLabelText("Tell us more"), {
 		target: { value: "Where?" },
 	});
-	expect(send.hasAttribute("disabled")).toBe(false);
+	expect(screen.queryByTestId("support-ask-missing")).toBeNull();
 });
 
 it("offers the three topics as chips and hands the sent ticket back", async () => {
