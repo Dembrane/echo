@@ -253,10 +253,15 @@ run("what a provider costs, from the call log", () => {
     const unit = mergeUnitCosts(await loggedUnitCosts(db, NOW), null);
     const speech = costLine("google", "transcription", volume, unit.google);
     // Half an hour of audio at Google's EUR 0.90 per half hour: the redo's second hearing is not counted.
-    expect(speech).toMatchObject({ billing: "on_top", monthly_eur: 0.9, per_hour_eur: null });
+    expect(speech).toMatchObject({
+      billing: "on_top",
+      volume: 1800,
+      monthly_eur: 0.9,
+      per_hour_eur: 1.8,
+    });
     const text = costLine("google", "analysis", volume, unit.google);
     // 6000 tokens at EUR 0.10 per 8000.
-    expect(text.monthly_eur).toBe(0.08);
+    expect(text).toMatchObject({ volume: 6, monthly_eur: 0.08, per_100_calls_eur: null });
     expect(costLine("scaleway", "analysis", volume, unit.scaleway)).toMatchObject({
       billing: "included",
     });
@@ -269,6 +274,7 @@ run("what a provider costs, from the call log", () => {
       job: "transcription",
       provider: "google",
       billing: "on_top",
+      volume: 0,
       monthly_eur: null,
       per_hour_eur: 1.8,
       per_100_calls_eur: null,

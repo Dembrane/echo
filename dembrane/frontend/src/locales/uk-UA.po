@@ -15,11 +15,6 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 
 #. js-lingui-explicit-id
-#: src/components/layout/TransitionCurtainProvider.tsx:194
-msgid "Welcome back"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/components/layout/TransitionCurtainProvider.tsx:156
 msgid "We're preparing your workspace."
 msgstr "We're preparing your workspace."
@@ -28,6 +23,11 @@ msgstr "We're preparing your workspace."
 #: src/components/layout/TransitionCurtainProvider.tsx:189
 msgid "Preparing your dashboard"
 msgstr "Preparing your dashboard"
+
+#. js-lingui-explicit-id
+#: src/components/layout/TransitionCurtainProvider.tsx:194
+msgid "Welcome back"
+msgstr "З поверненням"
 
 #: src/components/popcorn/PopcornStatus.tsx:49
 msgid " · {heldBack} held back"
@@ -781,6 +781,10 @@ msgstr "Приховано: {hiddenCount}"
 msgid "{host} will read your answers before the call and brings a draft offer."
 msgstr "{host} ознайомиться з вашими відповідями перед дзвінком і підготує проєкт пропозиції."
 
+#: src/components/ai-provider/ProviderCost.tsx:30
+msgid "{hours} h of audio"
+msgstr "{hours} год аудіо"
+
 #: src/components/invite/EmailChipsInput.tsx:304
 msgid "{invalidCount} addresses need attention"
 msgstr "Зверніть увагу на такі адреси ({invalidCount})"
@@ -788,6 +792,14 @@ msgstr "Зверніть увагу на такі адреси ({invalidCount})"
 #: src/routes/invite/AcceptInviteRoute.tsx:160
 msgid "{inviterName} invited you to join {resolvedWorkspaceName}"
 msgstr "{inviterName} запрошує вас приєднатися до {resolvedWorkspaceName}"
+
+#: src/components/ai-provider/ChangeLog.tsx:24
+msgid "{job} enabled: {from} → {to}"
+msgstr "{job} увімкнено: {from} → {to}"
+
+#: src/components/ai-provider/ChangeLog.tsx:23
+msgid "{job}: {from} → {to}"
+msgstr "{job}: {from} → {to}"
 
 #~ msgid "{limit, plural, one {The free plan includes # report a month.} other {The free plan includes # reports a month.}}"
 #~ msgstr "{limit, plural, one {Тариф Free включає # звіт на місяць.} few {Тариф Free включає # звіти на місяць.} many {Тариф Free включає # звітів на місяць.} other {Тариф Free включає # звіту на місяць.}}"
@@ -819,6 +831,11 @@ msgstr "{m} хв"
 msgid "{m}m"
 msgstr "{m} хв"
 
+#: src/components/ai-provider/ProviderCost.tsx:141
+#: src/components/ai-provider/ProviderCost.tsx:212
+msgid "{monthly} a month"
+msgstr "{monthly} на місяць"
+
 #~ msgid "{n} h"
 #~ msgstr "{n} год"
 
@@ -826,14 +843,14 @@ msgstr "{m} хв"
 #~ msgstr "{n} хв"
 
 #: src/components/ai-provider/hooks.ts:190
-msgid "{n} per 100 questions"
-msgstr "{n} за 100 запитань"
+#~ msgid "{n} per 100 questions"
+#~ msgstr "{n} за 100 запитань"
 
 #: src/components/ai-provider/hooks.ts:186
-msgid "{n} per hour of audio"
-msgstr "{n} за годину аудіо"
+#~ msgid "{n} per hour of audio"
+#~ msgstr "{n} за годину аудіо"
 
-#: src/components/ai-provider/OrgAiProviderPanel.tsx:46
+#: src/components/ai-provider/OrgAiProviderPanel.tsx:30
 msgid "{name} for {what}"
 msgstr "{name} для {what}"
 
@@ -848,6 +865,14 @@ msgstr "{name} з dembrane просить права адміністратор�
 #: src/components/workspace/OrganisationUsageRollup.tsx:987
 msgid "{name} has used this month's free recording hours. Recording is paused until the month resets."
 msgstr "{name} вичерпав безкоштовні години запису на цей місяць. Запис призупинено до початку нового місяця."
+
+#: src/components/ai-provider/ProviderCost.tsx:262
+msgid "{name} is billed on top of their plan"
+msgstr "{name} оплачується додатково до їхнього тарифу"
+
+#: src/components/ai-provider/ProviderCost.tsx:264
+msgid "{name} is billed on top of your plan"
+msgstr "{name} оплачується додатково до вашого тарифу"
 
 #: src/components/present/TranslationStatus.tsx:76
 msgid "{name}: {rowDone} of {rowTotal}"
@@ -914,6 +939,14 @@ msgstr "{pickedCount, plural, one {Фокус на # розмові} few {Фок
 msgid "{pickedCount, plural, one {Using # conversation} other {Using # conversations}}"
 msgstr "{pickedCount, plural, one {Використовується # розмова} few {Використовуються # розмови} many {Використовується # розмов} other {Використовується # розмов}}"
 
+#: src/components/ai-provider/ProviderCost.tsx:71
+msgid "{price} per 100 questions"
+msgstr "{price} за 100 запитань"
+
+#: src/components/ai-provider/ProviderCost.tsx:67
+msgid "{price} per hour of audio"
+msgstr "{price} за годину аудіо"
+
 #: src/components/ai-provider/OrgAiProviderPanel.tsx:21
 #~ msgid "{provider} added by Dembrane, {on}"
 #~ msgstr "{provider} додано dembrane, {on}"
@@ -923,12 +956,12 @@ msgstr "{pickedCount, plural, one {Використовується # розмо
 #~ msgstr "{provider} додано dembrane, {on}, на ваш запит від {asked}"
 
 #: src/components/ai-provider/OrgAiProviderPanel.tsx:35
-msgid "{provider} enabled for {job}"
-msgstr "{provider} увімкнено для {job}"
+#~ msgid "{provider} enabled for {job}"
+#~ msgstr "{provider} увімкнено для {job}"
 
 #: src/components/ai-provider/OrgAiProviderPanel.tsx:37
-msgid "{provider} is now the default for {job}"
-msgstr "{provider} тепер типово для {job}"
+#~ msgid "{provider} is now the default for {job}"
+#~ msgstr "{provider} тепер типово для {job}"
 
 #: src/components/ai-provider/OrgAiProviderPanel.tsx:25
 #~ msgid "{provider} removed by Dembrane, {on}"
@@ -939,8 +972,8 @@ msgstr "{provider} тепер типово для {job}"
 #~ msgstr "{provider} вилучено dembrane, {on}, на ваш запит від {asked}"
 
 #: src/components/ai-provider/OrgAiProviderPanel.tsx:36
-msgid "{provider} removed from {job}"
-msgstr "{provider} видалено з {job}"
+#~ msgid "{provider} removed from {job}"
+#~ msgstr "{provider} видалено з {job}"
 
 #: src/components/results/resultContent.ts:262
 msgid "{quotes, plural, one {# quote from {name}} other {# quotes from {name}}}"
@@ -1045,6 +1078,22 @@ msgstr "{totalWorkspaces, plural, one {# робочий простір} few {# �
 msgid "{translated} of {total} translated, {failed} could not be translated"
 msgstr "Перекладено {translated} з {total}, не вдалося перекласти: {failed}"
 
+#: src/components/ai-provider/ProviderCost.tsx:108
+msgid "{unit} per hour of audio, billed on top of their plan"
+msgstr "{unit} за годину аудіо, оплачується додатково до їхнього тарифу"
+
+#: src/components/ai-provider/ProviderCost.tsx:109
+msgid "{unit} per hour of audio, billed on top of your plan"
+msgstr "{unit} за годину аудіо, оплачується додатково до вашого тарифу"
+
+#: src/components/ai-provider/ProviderCost.tsx:111
+msgid "{unit} per question, billed on top of their plan"
+msgstr "{unit} за запитання, оплачується додатково до їхнього тарифу"
+
+#: src/components/ai-provider/ProviderCost.tsx:112
+msgid "{unit} per question, billed on top of your plan"
+msgstr "{unit} за запитання, оплачується додатково до вашого тарифу"
+
 #: src/components/map/MapPage.tsx:788
 msgid "{unplacedCount, plural, one {# argument could not be placed on the map.} other {# arguments could not be placed on the map.}}"
 msgstr "{unplacedCount, plural, one {# аргумент не вдалося розмістити на мапі.} few {# аргументи не вдалося розмістити на мапі.} many {# аргументів не вдалося розмістити на мапі.} other {# аргументу не вдалося розмістити на мапі.}}"
@@ -1060,6 +1109,10 @@ msgstr "{used} з {limit}"
 #: src/components/popcorn/PopcornStatus.tsx:48
 msgid "{validated} validated"
 msgstr "{validated} перевірено"
+
+#: src/components/ai-provider/ProviderCost.tsx:25
+msgid "{volume, plural, one {# question} other {# questions}}"
+msgstr "{volume, plural, one {# запитання} few {# запитання} many {# запитань} other {# запитань}}"
 
 #: src/portal/components/conversation/UserChunkMessage.tsx:108
 msgid "*Transcription in progress.*"
@@ -1355,8 +1408,8 @@ msgid "About"
 msgstr "Про учасника"
 
 #: src/components/ai-provider/hooks.ts:182
-msgid "About {n} a month at your last 30 days of use, billed on top"
-msgstr "Близько {n} на місяць за рівнем використання за останні 30 днів, оплачується окремо"
+#~ msgid "About {n} a month at your last 30 days of use, billed on top"
+#~ msgstr "Близько {n} на місяць за рівнем використання за останні 30 днів, оплачується окремо"
 
 #: src/components/ai-provider/hooks.ts:177
 #~ msgid "About EUR {n} a month at your last 30 days of use, billed on top"
@@ -1981,7 +2034,7 @@ msgstr "Функції ШІ та нові записи призупинено д
 #~ msgstr "Функції ШІ та нові записи призупинено до наступного місяця. Оновіть тариф, щоб продовжити роботу зараз."
 
 #: src/features/sidebar/views/org/OrgSettingsView.tsx:64
-#: src/components/ai-provider/OrgAiProviderPanel.tsx:93
+#: src/components/ai-provider/OrgAiProviderPanel.tsx:81
 msgid "AI provider"
 msgstr "Провайдер ШІ"
 
@@ -2150,6 +2203,10 @@ msgstr "Вже використано в цьому чаті"
 msgid "Also allow it to change project settings"
 msgstr "Також дозволити йому змінювати налаштування проєкту"
 
+#: src/components/ai-provider/JobRow.tsx:73
+msgid "Also enabled: {names}. Each project chooses under Advanced."
+msgstr "Також увімкнено: {names}. Кожен проєкт обирає в розділі «Додатково»."
+
 #: src/components/pricing/questions.ts:160
 msgid "Always on, it lives on our website"
 msgstr "Працює постійно, розміщено на нашому сайті"
@@ -2241,7 +2298,7 @@ msgid "Analyse now"
 msgstr "Аналізувати зараз"
 
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx:899
-#: src/components/ai-provider/hooks.ts:149
+#: src/components/ai-provider/hooks.ts:157
 msgid "Analysis"
 msgstr "Аналіз"
 
@@ -3016,6 +3073,15 @@ msgstr "Оплата щомісяця"
 msgid "Billed on its own plan, not your organisation's. Manage it from this workspace's billing."
 msgstr "Оплачується за власним тарифом, а не тарифом вашої організації. Керуйте цим у платіжних даних цього робочого простору."
 
+#: src/components/ai-provider/ProviderCost.tsx:81
+msgid "Billed on top of their plan"
+msgstr "Оплачується додатково до їхнього тарифу"
+
+#: src/components/ai-provider/ProviderCost.tsx:82
+#: src/components/ai-provider/ChooseProviderModal.tsx:84
+msgid "Billed on top of your plan"
+msgstr "Оплачується додатково до вашого тарифу"
+
 #: src/components/ai-provider/ProviderCard.tsx:91
 #~ msgid "Billed per use"
 #~ msgstr "Виставляється за використання"
@@ -3215,6 +3281,7 @@ msgstr "Запити, яким не вдалося підібрати акаун
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx:675
 #: src/components/chat/AgenticChatPanel.tsx:755
 #: src/components/chat/AgenticChatPanel.tsx:2257
+#: src/components/ai-provider/ChooseProviderModal.tsx:113
 msgid "Cancel"
 msgstr "Cancel"
 
@@ -3373,6 +3440,10 @@ msgstr "Змінити в налаштуваннях робочого прост
 #: src/components/language/LanguagePicker.tsx:156
 msgid "Change language"
 msgstr "Change language"
+
+#: src/components/ai-provider/ChangeLog.tsx:56
+msgid "Change log"
+msgstr "Журнал змін"
 
 #: src/routes/organisation/OrganisationRoute.tsx:1848
 msgid "Change organisation role?"
@@ -3862,9 +3933,13 @@ msgstr "Закрити й перейти до dembrane"
 #~ msgid "Close results review"
 #~ msgstr "Закрити перегляд результатів"
 
+#: src/components/ai-provider/ProviderIdentity.tsx:51
+msgid "Closed model: Gemini, slightly better quality"
+msgstr "Закрита модель: Gemini, трохи вища якість"
+
 #: src/components/ai-provider/ProviderCard.tsx:90
-msgid "Closed models: Gemini"
-msgstr "Закриті моделі: Gemini"
+#~ msgid "Closed models: Gemini"
+#~ msgstr "Закриті моделі: Gemini"
 
 #: src/lib/tiers.ts:106
 msgid "Cloud Act Safe"
@@ -4780,7 +4855,7 @@ msgstr "Створити пароль"
 #: src/routes/project/CreateProjectRoute.tsx:750
 #: src/features/sidebar/views/workspace/WorkspaceHomeView.tsx:78
 #: src/features/sidebar/views/workspace/WorkspaceHomeView.tsx:82
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:209
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:210
 msgid "Create project"
 msgstr "Створити проєкт"
 
@@ -5054,7 +5129,6 @@ msgstr "Deep Dive"
 #: src/routes/admin/AdminSettingsRoute.tsx:2782
 #: src/routes/admin/AdminSettingsRoute.tsx:2798
 #: src/components/chat/CanvasSuggestionCard.tsx:106
-#: src/components/ai-provider/OrgAiProviderPanel.tsx:118
 msgid "Default"
 msgstr "Default"
 
@@ -5935,7 +6009,6 @@ msgstr "Enable two-factor authentication"
 
 #: src/components/settings/TwoFactorSettingsCard.tsx:293
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:927
-#: src/components/ai-provider/OrgAiProviderPanel.tsx:120
 msgid "Enabled"
 msgstr "Enabled"
 
@@ -6068,7 +6141,7 @@ msgstr "Орієнтовна вартість"
 msgid "Estimated total: €{estimated}"
 msgstr "Орієнтовна сума: €{estimated}"
 
-#: src/components/ai-provider/ProviderCard.tsx:83
+#: src/components/ai-provider/ProviderIdentity.tsx:39
 msgid "EU"
 msgstr "ЄС"
 
@@ -6809,10 +6882,22 @@ msgstr "Щодо рахунків, спільного договору, обго
 msgid "for the dembrane team"
 msgstr "для команди dembrane"
 
+#: src/components/ai-provider/ProviderCost.tsx:101
+msgid "for their {volume} in the last 30 days"
+msgstr "за їхній обсяг ({volume}) за останні 30 днів"
+
+#: src/components/ai-provider/ProviderCost.tsx:100
+msgid "for this project's {volume} in the last 30 days"
+msgstr "за обсяг цього проєкту ({volume}) за останні 30 днів"
+
 #: src/features/sidebar/views/InboxView.tsx:176
 #: src/components/inbox/Inbox.tsx:214
 msgid "For you"
 msgstr "Для вас"
+
+#: src/components/ai-provider/ProviderCost.tsx:102
+msgid "for your {volume} in the last 30 days"
+msgstr "за ваш обсяг ({volume}) за останні 30 днів"
 
 #: src/components/map/renderers/MstGraph.tsx:1215
 msgid "Force graph settings"
@@ -7212,14 +7297,22 @@ msgid "Good finding"
 msgstr "Влучна знахідка"
 
 #: src/components/ai-provider/ProviderCard.tsx:96
-msgid "Good for English and Dutch"
-msgstr "Добре для англійської та нідерландської"
+#~ msgid "Good for English and Dutch"
+#~ msgstr "Добре для англійської та нідерландської"
 
 #: src/components/feedback/ResponseFeedbackControls.tsx:148
 msgid "Good response"
 msgstr "Гарна відповідь"
 
-#: src/components/ai-provider/hooks.ts:146
+#: src/components/ai-provider/hooks.ts:154
+msgid "Google"
+msgstr "Google"
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx:144
+msgid "Google this month: {google}"
+msgstr "Google цього місяця: {google}"
+
+#: src/components/ai-provider/hooks.ts:150
 msgid "Google Vertex AI"
 msgstr "Google Vertex AI"
 
@@ -7630,6 +7723,10 @@ msgstr "У процесі"
 msgid "In the analysis"
 msgstr "В аналізі"
 
+#: src/components/ai-provider/ProviderIdentity.tsx:109
+msgid "In use"
+msgstr "Використовується"
+
 #: src/routes/settings/AgentConsentRoute.tsx:265
 msgid "In which organisations"
 msgstr "В яких організаціях"
@@ -7665,6 +7762,10 @@ msgstr "вкл. {deleted} з видалених акаунтів"
 msgid "Include portal link"
 msgstr "Include portal link"
 
+#: src/components/ai-provider/ProviderCost.tsx:199
+msgid "Included"
+msgstr "Включено"
+
 #: src/components/workspace/UsageCard.tsx:162
 msgid "Included hours used up"
 msgstr "Включені години вичерпано"
@@ -7673,7 +7774,11 @@ msgstr "Включені години вичерпано"
 msgid "Included hours used up this month"
 msgstr "Включені години за цей місяць вичерпано"
 
-#: src/components/ai-provider/hooks.ts:179
+#: src/components/ai-provider/ProviderCost.tsx:77
+msgid "Included in their plan"
+msgstr "Включено в їхній тариф"
+
+#: src/components/ai-provider/ProviderCost.tsx:77
 msgid "Included in your plan"
 msgstr "Включено у ваш тариф"
 
@@ -10183,6 +10288,10 @@ msgstr "Жоден робочий простір не відповідає за�
 msgid "Nodes"
 msgstr "Вузли"
 
+#: src/components/ai-provider/ChangeLog.tsx:19
+msgid "none"
+msgstr "немає"
+
 #: src/components/map/attributes.ts:315
 msgid "None"
 msgstr "Немає"
@@ -10227,8 +10336,8 @@ msgid "participant.ai_unavailable"
 msgstr "Зараз недоступно"
 
 #: src/components/ai-provider/OrgAiProviderPanel.tsx:116
-msgid "Not enabled"
-msgstr "Не ввімкнено"
+#~ msgid "Not enabled"
+#~ msgstr "Не ввімкнено"
 
 #. placeholder {0}: org.name
 #: src/routes/settings/AgentConsentRoute.tsx:82
@@ -10691,9 +10800,17 @@ msgstr "Відкрити мапу"
 msgid "Open menu"
 msgstr "Відкрити меню"
 
+#: src/components/ai-provider/ProviderIdentity.tsx:55
+msgid "Open model: {list}"
+msgstr "Відкрита модель: {list}"
+
+#: src/components/ai-provider/ProviderIdentity.tsx:55
+msgid "Open models: {list}"
+msgstr "Відкриті моделі: {list}"
+
 #: src/components/ai-provider/ProviderCard.tsx:95
-msgid "Open models: {names}"
-msgstr "Відкриті моделі: {names}"
+#~ msgid "Open models: {names}"
+#~ msgstr "Відкриті моделі: {names}"
 
 #: src/routes/admin/AdminSettingsRoute.tsx:2450
 msgid "Open Mollie dashboard"
@@ -11062,7 +11179,7 @@ msgstr "Платний тариф"
 #~ msgid "Panel settings"
 #~ msgstr "Налаштування панелі"
 
-#: src/components/ai-provider/ProviderCard.tsx:83
+#: src/components/ai-provider/ProviderIdentity.tsx:39
 msgid "Paris"
 msgstr "Париж"
 
@@ -11507,7 +11624,7 @@ msgstr "Please check back later or contact the project owner for more informatio
 msgid "Please check your inputs for errors."
 msgstr "Please check your inputs for errors."
 
-#: src/components/ai-provider/OrgAiProviderPanel.tsx:45
+#: src/components/ai-provider/OrgAiProviderPanel.tsx:29
 msgid "Please enable {name} for {what} on our account."
 msgstr "Будь ласка, увімкніть {name} для {what} у нашому обліковому записі."
 
@@ -12653,7 +12770,7 @@ msgid "Relationships"
 msgstr "Зв'язки"
 
 #: src/routes/ReleaseNotesRoute.tsx:21
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:162
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:163
 msgid "Release notes"
 msgstr "Примітки до випусків"
 
@@ -12981,13 +13098,17 @@ msgid "Reports publish, schedule and notify as expected."
 msgstr "Звіти публікуються, плануються й надсилають сповіщення як слід."
 
 #: src/components/ai-provider/ProviderCard.tsx:223
-msgid "Request"
-msgstr "Запросити"
+#~ msgid "Request"
+#~ msgstr "Запросити"
 
 #. placeholder {0}: product.name
 #: src/components/training/RequestTrainingModal.tsx:55
 msgid "Request {0} training"
 msgstr "Замовити тренінг з {0}"
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx:121
+msgid "Request {name}"
+msgstr "Запит на {name}"
 
 #: src/components/release/releaseHistory.ts:17
 msgid "Request a plan through the needs form and book a follow-up call."
@@ -13020,6 +13141,10 @@ msgstr "Запит відхилено."
 #~ msgid "Request failed"
 #~ msgstr ""
 
+#: src/components/ai-provider/ChangeLog.tsx:94
+msgid "Request of {asked}"
+msgstr "Запит від {asked}"
+
 #: src/routes/auth/RequestPasswordReset.tsx:30
 msgid "Request password reset"
 msgstr "Запит на скидання пароля"
@@ -13036,6 +13161,7 @@ msgstr "Запит на скидання пароля | dembrane"
 
 #: src/components/workspace/DiscoverableWorkspaces.tsx:238
 #: src/components/workspace/DiscoverableWorkspaces.tsx:345
+#: src/components/ai-provider/OrgAiProviderPanel.tsx:119
 msgid "Request sent"
 msgstr "Запит надіслано"
 
@@ -13057,7 +13183,6 @@ msgstr "Запит відкликано."
 
 #: src/components/training/StaffTrainingPanel.tsx:125
 #: src/components/training/StaffTrainingPanel.tsx:152
-#: src/components/ai-provider/ProviderCard.tsx:223
 msgid "Requested"
 msgstr "Запитано"
 
@@ -13462,8 +13587,8 @@ msgstr "Запуски"
 
 #: src/components/ai-provider/ProviderCard.tsx:88
 #: src/components/ai-provider/ProviderCard.tsx:94
-msgid "Runs in the EU"
-msgstr "Працює в ЄС"
+#~ msgid "Runs in the EU"
+#~ msgstr "Працює в ЄС"
 
 #: src/routes/admin/AdminSettingsRoute.tsx:2675
 msgid "Sales invoice issued."
@@ -13507,6 +13632,7 @@ msgstr "Зразкові проєкти дозволяють один звіт"
 #: src/components/goal/ProjectGoalSection.tsx:154
 #: src/components/common/InputModal.tsx:78
 #: src/components/chat/ChatAccordion.tsx:142
+#: src/components/ai-provider/ChooseProviderModal.tsx:110
 msgid "Save"
 msgstr "Save"
 
@@ -13596,7 +13722,8 @@ msgstr "Висловіть це своїми словами. Напишіть а
 msgid "Say what the session is about, who takes part and where; you can paste an agenda or invitation. dembrane uses it to keep chat answers, replies to participants and Popcorn on your question, and to suggest key terms."
 msgstr "Розкажіть, про що сесія, хто бере участь і де; можна вставити порядок денний або запрошення. dembrane використовує це, щоб відповіді в чаті, відповіді учасникам і Popcorn трималися вашого питання, і щоб пропонувати ключові терміни."
 
-#: src/components/ai-provider/hooks.ts:146
+#: src/components/ai-provider/hooks.ts:150
+#: src/components/ai-provider/hooks.ts:154
 msgid "Scaleway"
 msgstr "Scaleway"
 
@@ -14559,7 +14686,7 @@ msgstr "Показати повний текст"
 msgid "Show the host guide"
 msgstr "Показати посібник ведучого"
 
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:362
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:363
 msgid "Show the path to this page"
 msgstr "Показати шлях до цієї сторінки"
 
@@ -14685,8 +14812,8 @@ msgid "Slack community"
 msgstr "Slack community"
 
 #: src/components/ai-provider/ProviderCard.tsx:89
-msgid "Slightly better quality"
-msgstr "Трохи краща якість"
+#~ msgid "Slightly better quality"
+#~ msgstr "Трохи краща якість"
 
 #: src/components/release/releaseHistory.ts:85
 msgid "Smoother recording and quicker questions"
@@ -16124,6 +16251,10 @@ msgstr "Слова цього висновку"
 msgid "The workspace this invite was for has been deleted. There's nothing to join."
 msgstr "Робочий простір із цього запрошення видалено. Приєднуватися нікуди."
 
+#: src/components/ai-provider/ProviderCost.tsx:94
+msgid "Their last 30 days: {volume} × {unit} = {monthly} a month"
+msgstr "Їхні останні 30 днів: {volume} × {unit} = {monthly} на місяць"
+
 #: src/components/workspace/SupportAccessRequestPrompt.tsx:109
 #~ msgid "Their note: “{note}”"
 #~ msgstr "Їхня примітка: «{note}»"
@@ -16143,6 +16274,10 @@ msgstr "Їхній представник, якому належать ці да
 #: src/components/conversation/LiveMonitorSection.tsx:263
 msgid "Their screen is locked or the tab is hidden. Recording pauses until they come back."
 msgstr "Екран заблоковано або вкладку приховано. Запис призупинено, доки користувач не повернеться."
+
+#: src/components/ai-provider/ProviderCost.tsx:179
+msgid "Their use in the last 30 days: {volume}"
+msgstr "Їхнє використання за останні 30 днів: {volume}"
 
 #: src/features/sidebar/shell/UserMenu.tsx:153
 #: src/components/settings/ColorSchemeSettingsCard.tsx:39
@@ -16446,8 +16581,8 @@ msgid "This month"
 msgstr "Цього місяця"
 
 #: src/components/ai-provider/OrgAiProviderPanel.tsx:148
-msgid "This month: Scaleway included, Google {google}"
-msgstr "Цього місяця: Scaleway включено, Google {google}"
+#~ msgid "This month: Scaleway included, Google {google}"
+#~ msgstr "Цього місяця: Scaleway включено, Google {google}"
 
 #: src/components/ai-provider/OrgAiProviderPanel.tsx:148
 #~ msgid "This month: Scaleway included, Google EUR {google}"
@@ -16589,6 +16724,14 @@ msgstr "Цей проєкт зараз не приймає відповіді."
 #: src/components/project/ProjectLegalBasisSection.tsx:287
 msgid "This project will follow the inherited setting instead: {0} ({1})."
 msgstr "Цей проєкт наслідуватиме успадковане налаштування: {0} ({1})."
+
+#: src/components/ai-provider/ProviderCost.tsx:92
+msgid "This project's last 30 days: {volume} × {unit} = {monthly} a month"
+msgstr "Останні 30 днів цього проєкту: {volume} × {unit} = {monthly} на місяць"
+
+#: src/components/ai-provider/ProviderCost.tsx:177
+msgid "This project's use in the last 30 days: {volume}"
+msgstr "Використання цього проєкту за останні 30 днів: {volume}"
 
 #: src/routes/admin/AdminSettingsRoute.tsx:672
 msgid "This puts the account on dembrane-managed billing: no automatic Mollie charges or auto-expiry."
@@ -17066,7 +17209,7 @@ msgstr "фрагмент стенограми"
 msgid "Transcript retrieval and conversation summaries finish before dependent work continues."
 msgstr "Отримання стенограми та підсумки розмов завершуються перед початком наступних дій."
 
-#: src/components/ai-provider/hooks.ts:149
+#: src/components/ai-provider/hooks.ts:157
 msgid "Transcription"
 msgstr "Транскрипція"
 
@@ -18185,7 +18328,7 @@ msgstr "Не вдалося списати кошти з вашого спосо
 msgid "We couldn't find the page you were looking for. It may have moved."
 msgstr "Ми не знайшли сторінку, яку ви шукали. Можливо, її перемістили."
 
-#: src/components/ai-provider/OrgAiProviderPanel.tsx:71
+#: src/components/ai-provider/OrgAiProviderPanel.tsx:55
 msgid "We couldn't load the AI provider."
 msgstr "Не вдалося завантажити провайдера ШІ."
 
@@ -18618,6 +18761,11 @@ msgstr "Хто може бачити цей проєкт і співпрацюв
 msgid "Who can see this project?"
 msgstr "Хто може бачити цей проєкт?"
 
+#: src/components/ai-provider/hooks.ts:162
+#: src/components/ai-provider/hooks.ts:168
+msgid "Who hears your audio"
+msgstr "Хто чує ваше аудіо"
+
 #: src/components/popcorn/PopcornScreenSettings.tsx:97
 msgid "Who holds a stake, and how they relate."
 msgstr "Хто є стейкхолдером та як вони пов'язані між собою."
@@ -18625,6 +18773,14 @@ msgstr "Хто є стейкхолдером та як вони пов'язан�
 #: src/components/training/WorkspaceTrainingPanel.tsx:46
 msgid "Who on your team holds a current training license. Book a training from your organisation's Training view."
 msgstr "Хто у вашій команді має дійсну ліцензію на навчання. Забронюйте навчання у вкладці «Навчання» вашої організації."
+
+#: src/components/ai-provider/hooks.ts:163
+msgid "Who reads your transcripts"
+msgstr "Хто читає ваші розшифровки"
+
+#: src/components/ai-provider/hooks.ts:169
+msgid "Who reads your transcripts: chat, summaries, reports, the map"
+msgstr "Хто читає ваші розшифровки: чат, підсумки, звіти, мапа"
 
 #: src/components/results/ResultRow.tsx:286
 msgid "Why not in this presentation?"
@@ -19402,6 +19558,10 @@ msgstr "Ваше запрошення все ще очікує. Спробуйт
 msgid "Your invite was already accepted, but you're no longer a member of {resolvedWorkspaceName}. Ask the admin to re-invite you."
 msgstr "Ваше запрошення вже було прийнято, але ви більше не є учасником {resolvedWorkspaceName}. Попросіть адміністратора запросити вас знову."
 
+#: src/components/ai-provider/ProviderCost.tsx:95
+msgid "Your last 30 days: {volume} × {unit} = {monthly} a month"
+msgstr "Ваші останні 30 днів: {volume} × {unit} = {monthly} на місяць"
+
 #: src/components/billing/BillingManager.tsx:1209
 msgid "Your last payment didn't go through. Your plan stays active. Update your payment method or retry the charge to settle up."
 msgstr "Останній платіж не пройшов. Ваш тариф залишається активним. Оновіть спосіб оплати або повторіть списання, щоб розрахуватися."
@@ -19536,6 +19696,10 @@ msgstr "Your responses"
 #: src/lib/errors/present.ts:60
 msgid "error.fallback.sign_in"
 msgstr "Ваш сеанс завершився. Увійдіть знову, щоб продовжити."
+
+#: src/components/ai-provider/ProviderCost.tsx:181
+msgid "Your use in the last 30 days: {volume}"
+msgstr "Ваше використання за останні 30 днів: {volume}"
 
 #~ msgid "Your view has been created. Please wait as we process and analyse the data."
 #~ msgstr "Your view has been created. Please wait as we process and analyse the data."

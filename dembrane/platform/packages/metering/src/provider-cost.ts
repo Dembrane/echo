@@ -232,18 +232,20 @@ export function mergeUnitCosts(logged: UnitCosts, listed: UnitCosts | null): Uni
 }
 
 /**
- * What one provider costs for one job, as a screen shows it: a monthly figure at the account's
- * own use of the last 30 days, or, when it has none for that job, the cost of one hour of audio
- * and of 100 analysis calls. Nothing here is a token count a person sees.
+ * What one provider costs for one job, as a screen shows it: the account's own use of the last
+ * 30 days and a monthly figure at it, the cost of one hour of audio, and, when it has no use
+ * for the job, the cost of 100 analysis calls. Nothing here is a token count a person sees.
  */
 export interface CostLine {
   readonly job: Job;
   readonly provider: ProviderId;
   /** "included" in the plan, or "on_top" of it and billed at cost. */
   readonly billing: "included" | "on_top";
+  /** The job's own use in the last 30 days: seconds of audio (transcription) or calls (analysis). */
+  readonly volume: number;
   /** Euros a month at the last 30 days of use; null with no history for this job. */
   readonly monthly_eur: number | null;
-  /** With no history: euros for an hour of audio (transcription). */
+  /** Euros for an hour of audio (transcription). */
   readonly per_hour_eur: number | null;
   /** With no history: euros for 100 analysis calls. */
   readonly per_100_calls_eur: number | null;
@@ -254,7 +256,8 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
 /** One line, pure over the volume and unit costs. */
 export function costLine(provider: ProviderId, job: Job, volume: Volume, unit: UnitCost): CostLine {
   const billing = PROVIDERS[provider].billing === "included" ? "included" : "on_top";
-  const used = job === "transcription" ? volume.audioSeconds > 0 : volume.calls > 0;
+  const own = job === "transcription" ? volume.audioSeconds : volume.calls;
+  const used = own > 0;
   let monthly: number | null = null;
   if (used) {
     if (job === "transcription")
@@ -273,8 +276,9 @@ export function costLine(provider: ProviderId, job: Job, volume: Volume, unit: U
     job,
     provider,
     billing,
+    volume: own,
     monthly_eur: monthly === null ? null : round2(monthly),
-    per_hour_eur: used ? null : job === "transcription" ? perHour : null,
+    per_hour_eur: job === "transcription" ? perHour : null,
     per_100_calls_eur: used ? null : job === "analysis" ? per100 : null,
   };
 }

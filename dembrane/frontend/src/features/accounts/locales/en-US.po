@@ -239,15 +239,15 @@ msgstr "{oldName} no longer signs it, and the link we sent {oldFirst} stops work
 msgid "{org} invited you to sign"
 msgstr "{org} invited you to sign"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:81
+#: src/features/accounts/staff/AiProviderSection.tsx:82
 msgid "{provider} enabled for {job}"
 msgstr "{provider} enabled for {job}"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:84
+#: src/features/accounts/staff/AiProviderSection.tsx:85
 msgid "{provider} is now the default for {job}"
 msgstr "{provider} is now the default for {job}"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:83
+#: src/features/accounts/staff/AiProviderSection.tsx:84
 msgid "{provider} removed from {job}"
 msgstr "{provider} removed from {job}"
 
@@ -323,19 +323,19 @@ msgstr "A newer invitation may have replaced it. Ask the person who invited you 
 msgid "A photo or scan of your signature, PNG or JPEG."
 msgstr "A photo or scan of your signature, PNG or JPEG."
 
-#: src/features/accounts/staff/AiProviderSection.tsx:155
+#: src/features/accounts/staff/AiProviderSection.tsx:138
 msgid "A project back on the account default"
 msgstr "A project back on the account default"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:150
+#: src/features/accounts/staff/AiProviderSection.tsx:133
 msgid "A project back on the account default for {job}"
 msgstr "A project back on the account default for {job}"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:143
+#: src/features/accounts/staff/AiProviderSection.tsx:126
 msgid "A project moved to {provider}"
 msgstr "A project moved to {provider}"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:138
+#: src/features/accounts/staff/AiProviderSection.tsx:121
 msgid "A project moved to {provider} for {job}"
 msgstr "A project moved to {provider} for {job}"
 
@@ -503,8 +503,8 @@ msgstr "Address line 2"
 #~ msgid "Admin"
 #~ msgstr "Admin"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:194
-#: src/features/accounts/staff/AiProviderSection.tsx:290
+#: src/features/accounts/staff/AiProviderSection.tsx:177
+#: src/features/accounts/staff/AiProviderSection.tsx:262
 msgid "AI provider"
 msgstr "AI provider"
 
@@ -512,7 +512,7 @@ msgstr "AI provider"
 msgid "AI provider changed"
 msgstr "AI provider changed"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:333
+#: src/features/accounts/staff/AiProviderSection.tsx:306
 msgid "AI provider saved"
 msgstr "AI provider saved"
 
@@ -739,7 +739,7 @@ msgstr "Can edit"
 #: src/features/accounts/staff/SendOfferModals.tsx:83
 #: src/features/accounts/staff/EmailCustomerModal.tsx:134
 #: src/features/accounts/staff/CustomerSigner.tsx:332
-#: src/features/accounts/staff/AiProviderSection.tsx:438
+#: src/features/accounts/staff/AiProviderSection.tsx:433
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:266
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:329
 #: src/features/accounts/customer/WhoSigns.tsx:517
@@ -895,7 +895,7 @@ msgstr "Choose one."
 msgid "Choose someone"
 msgstr "Choose someone"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:418
+#: src/features/accounts/staff/AiProviderSection.tsx:413
 msgid "Choose the ticket"
 msgstr "Choose the ticket"
 
@@ -1094,9 +1094,7 @@ msgstr "Date signed"
 msgid "Declined"
 msgstr "Declined"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:227
-#: src/features/accounts/staff/AiProviderSection.tsx:357
-#: src/features/accounts/staff/AiProviderSection.tsx:398
+#: src/features/accounts/staff/AiProviderSection.tsx:393
 msgid "Default"
 msgstr "Default"
 
@@ -1312,7 +1310,7 @@ msgstr "Due {due}"
 msgid "Dutch VAT"
 msgstr "Dutch VAT"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:203
+#: src/features/accounts/staff/AiProviderSection.tsx:186
 #: src/features/accounts/customer/BillingForm.tsx:308
 msgid "Edit"
 msgstr "Edit"
@@ -1374,7 +1372,7 @@ msgstr "Empty: the template's. A blank line starts a paragraph."
 #~ msgid "Enable it to push offers and tasks. They get an Account page with a billing details step."
 #~ msgstr "Enable it to push offers and tasks. They get an Account page with a billing details step."
 
-#: src/features/accounts/staff/AiProviderSection.tsx:364
+#: src/features/accounts/staff/AiProviderSection.tsx:363
 msgid "Enabled"
 msgstr "Enabled"
 
@@ -1580,7 +1578,7 @@ msgstr "Go to your tasks"
 msgid "Goes on the invoice"
 msgstr "Goes on the invoice"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:236
+#: src/features/accounts/staff/AiProviderSection.tsx:215
 msgid "Google this month: {google}"
 msgstr "Google this month: {google}"
 
@@ -2680,19 +2678,19 @@ msgstr "Price"
 msgid "Progress"
 msgstr "Progress"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:154
+#: src/features/accounts/staff/AiProviderSection.tsx:137
 msgid "Project {name} back on the account default"
 msgstr "Project {name} back on the account default"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:149
+#: src/features/accounts/staff/AiProviderSection.tsx:132
 msgid "Project {name} back on the account default for {job}"
 msgstr "Project {name} back on the account default for {job}"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:142
+#: src/features/accounts/staff/AiProviderSection.tsx:125
 msgid "Project {name} moved to {provider}"
 msgstr "Project {name} moved to {provider}"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:137
+#: src/features/accounts/staff/AiProviderSection.tsx:120
 msgid "Project {name} moved to {provider} for {job}"
 msgstr "Project {name} moved to {provider} for {job}"
 
@@ -2935,7 +2933,7 @@ msgstr "represent staff or stakeholders"
 msgid "Represents staff or stakeholders"
 msgstr "Represents staff or stakeholders"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:417
+#: src/features/accounts/staff/AiProviderSection.tsx:412
 msgid "Request"
 msgstr "Request"
 
@@ -2944,8 +2942,8 @@ msgid "Request access"
 msgstr "Request access"
 
 #: src/features/accounts/staff/AiProviderSection.tsx:100
-msgid "Request of {asked}"
-msgstr "Request of {asked}"
+#~ msgid "Request of {asked}"
+#~ msgstr "Request of {asked}"
 
 #: src/features/accounts/staff/SupportAccess.tsx:335
 msgid "Request sent"
@@ -3015,7 +3013,7 @@ msgid "run the rollout"
 msgstr "run the rollout"
 
 #: src/features/accounts/staff/FieldEditorRoute.tsx:281
-#: src/features/accounts/staff/AiProviderSection.tsx:435
+#: src/features/accounts/staff/AiProviderSection.tsx:430
 #: src/features/accounts/customer/room/FirstVisitQuestion.tsx:91
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:278
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:287
@@ -3219,7 +3217,7 @@ msgid "Shares add up to {0}%"
 msgstr "Shares add up to {0}%"
 
 #: src/features/accounts/staff/DemoRoute.tsx:348
-#: src/features/accounts/staff/AiProviderSection.tsx:258
+#: src/features/accounts/staff/AiProviderSection.tsx:230
 #: src/features/accounts/staff/AccountCardRoute.tsx:1027
 msgid "Show all"
 msgstr "Show all"
@@ -3431,7 +3429,7 @@ msgstr "Someone who may agree to data processing for your organisation signs it.
 msgid "Something went wrong"
 msgstr "Something went wrong"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:100
+#: src/features/accounts/staff/AiProviderSection.tsx:221
 #: src/features/accounts/staff/AccountCardRoute.tsx:1015
 msgid "Staff"
 msgstr "Staff"

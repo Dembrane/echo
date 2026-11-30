@@ -6,11 +6,11 @@
     "About": "Údaje",
     "About Try it": "O funkci Vyzkoušet",
     "About the preview": "O náhledu",
-    "Account default": "Výchozí nastavení účtu",
     "After": "Potom",
     "Asked": "Ptáme se",
     "Automation, early features, and moving or deleting this project.": "Automatizace, rané funkce a přesunutí nebo smazání tohoto projektu.",
     "Before": "Předtím",
+    "Change": "Změnit",
     "Change the key terms in the project brief": "Upravit klíčové pojmy v zadání projektu",
     "Change the privacy settings in the portal editor": "Upravit nastavení soukromí v editoru portálu",
     "Choose a topic first.": "Nejprve vyberte téma.",
@@ -56,8 +56,7 @@
     "You have used every try for this hour. Try again later.": "Vyčerpali jste všechny pokusy na tuto hodinu. Zkuste to později.",
     "Your own topics": "Vlastní témata",
     "Your settings changed. The preview shows the result of the earlier ones.": "Vaše nastavení se změnilo. Náhled ukazuje výsledek předchozího.",
-    "{asking} in this project goes to Google in the EU, billed on top of your plan, about {amount} a month at your last 30 days of use.": "{asking} v tomto projektu putuje do Google v EU, účtuje se nad rámec vašeho tarifu, přibližně {amount} měsíčně podle vašeho využití za posledních 30 dní.",
-    "{asking} in this project goes to Google in the EU, billed on top of your plan.": "{asking} v tomto projektu zpracovává Google v EU a účtuje se nad rámec vašeho tarifu."
+    "{asking} in this project goes to Google in the EU.": "{asking} v tomto projektu směřuje ke Googlu v EU."
   },
   "de-DE": {
     "A question from dembrane, when a group asks for one, to go deeper.": "Eine Frage von dembrane, um tiefer zu gehen, wenn eine Gruppe danach fragt.",
@@ -66,11 +65,11 @@
     "About": "Angaben",
     "About Try it": "Über Ausprobieren",
     "About the preview": "Über die Vorschau",
-    "Account default": "Konto-Standard",
     "After": "Danach",
     "Asked": "Wird gefragt",
     "Automation, early features, and moving or deleting this project.": "Automatisierung, frühe Funktionen und dieses Projekt verschieben oder löschen.",
     "Before": "Vorher",
+    "Change": "Ändern",
     "Change the key terms in the project brief": "Ändere die Schlüsselbegriffe im Projektbriefing",
     "Change the privacy settings in the portal editor": "Ändere die Datenschutzeinstellungen im Portal-Editor",
     "Choose a topic first.": "Wähle zuerst ein Thema.",
@@ -116,8 +115,7 @@
     "You have used every try for this hour. Try again later.": "Du hast alle Versuche für diese Stunde verbraucht. Versuch es später noch einmal.",
     "Your own topics": "Eigene Themen",
     "Your settings changed. The preview shows the result of the earlier ones.": "Deine Einstellungen haben sich geändert. Die Vorschau zeigt das Ergebnis der vorherigen.",
-    "{asking} in this project goes to Google in the EU, billed on top of your plan, about {amount} a month at your last 30 days of use.": "{asking} in diesem Projekt geht an Google in der EU und wird zusätzlich zu Ihrem Tarif abgerechnet, etwa {amount} pro Monat basierend auf Ihrer Nutzung der letzten 30 Tage.",
-    "{asking} in this project goes to Google in the EU, billed on top of your plan.": "{asking} in diesem Projekt geht an Google in der EU und wird zusätzlich zu Ihrem Tarif abgerechnet."
+    "{asking} in this project goes to Google in the EU.": "{asking} in diesem Projekt wird an Google in der EU übermittelt."
   },
   "es-ES": {
     "A question from dembrane, when a group asks for one, to go deeper.": "Una pregunta de dembrane para profundizar, cuando un grupo la pide.",
@@ -126,11 +124,11 @@
     "About": "Datos",
     "About Try it": "Sobre Probar",
     "About the preview": "Sobre la vista previa",
-    "Account default": "Predeterminado de la cuenta",
     "After": "Después",
     "Asked": "Se pregunta",
     "Automation, early features, and moving or deleting this project.": "Automatización, funciones en prueba, y mover o eliminar este proyecto.",
     "Before": "Antes",
+    "Change": "Cambiar",
     "Change the key terms in the project brief": "Cambia los términos clave en el resumen del proyecto",
     "Change the privacy settings in the portal editor": "Cambia la configuración de privacidad en el editor del portal",
     "Choose a topic first.": "Elige primero un tema.",
@@ -176,8 +174,7 @@
     "You have used every try for this hour. Try again later.": "Has usado todos los intentos de esta hora. Vuelve a probar más tarde.",
     "Your own topics": "Tus propios temas",
     "Your settings changed. The preview shows the result of the earlier ones.": "Tus ajustes han cambiado. La vista previa muestra el resultado de los anteriores.",
-    "{asking} in this project goes to Google in the EU, billed on top of your plan, about {amount} a month at your last 30 days of use.": "{asking} en este proyecto va a Google en la UE, facturado aparte de tu plan, unos {amount} al mes según tu uso en los últimos 30 días.",
-    "{asking} in this project goes to Google in the EU, billed on top of your plan.": "{asking} en este proyecto se envía a Google en la UE y se factura aparte de tu plan."
+    "{asking} in this project goes to Google in the EU.": "Lo que {asking} en este proyecto va a Google en la UE."
   },
   "fr-FR": {
     "A question from dembrane, when a group asks for one, to go deeper.": "Une question de dembrane pour aller plus loin, quand un groupe en demande une.",
@@ -186,11 +183,11 @@
     "About": "À propos",
     "About Try it": "À propos d'Essayer",
     "About the preview": "À propos de l'aperçu",
-    "Account default": "Par défaut du compte",
     "After": "Après",
     "Asked": "Demandé",
     "Automation, early features, and moving or deleting this project.": "Automatisation, fonctions en avant-première, et déplacer ou supprimer ce projet.",
     "Before": "Avant",
+    "Change": "Modifier",
     "Change the key terms in the project brief": "Modifier les termes clés dans le brief du projet",
     "Change the privacy settings in the portal editor": "Modifier les paramètres de confidentialité dans l'éditeur du portail",
     "Choose a topic first.": "Choisissez d'abord un sujet.",
@@ -236,8 +233,7 @@
     "You have used every try for this hour. Try again later.": "Vous avez utilisé tous les essais de cette heure. Réessayez plus tard.",
     "Your own topics": "Vos propres sujets",
     "Your settings changed. The preview shows the result of the earlier ones.": "Vos réglages ont changé. L'aperçu montre le résultat des précédents.",
-    "{asking} in this project goes to Google in the EU, billed on top of your plan, about {amount} a month at your last 30 days of use.": "{asking} dans ce projet est transmis à Google dans l'UE, facturé en plus de votre forfait, soit environ {amount} par mois selon votre utilisation des 30 derniers jours.",
-    "{asking} in this project goes to Google in the EU, billed on top of your plan.": "{asking} dans ce projet passe par Google dans l'UE, facturé en plus de votre forfait."
+    "{asking} in this project goes to Google in the EU.": "{asking} dans ce projet va à Google dans l'UE."
   },
   "it-IT": {
     "A question from dembrane, when a group asks for one, to go deeper.": "Una domanda di dembrane per andare più a fondo, quando un gruppo la chiede.",
@@ -246,11 +242,11 @@
     "About": "Informazioni",
     "About Try it": "Informazioni su Prova",
     "About the preview": "Informazioni sull'anteprima",
-    "Account default": "Predefinito dell'account",
     "After": "Dopo",
     "Asked": "Richiesto",
     "Automation, early features, and moving or deleting this project.": "Automazione, funzioni in anteprima, e spostare o eliminare questo progetto.",
     "Before": "Prima",
+    "Change": "Modifica",
     "Change the key terms in the project brief": "Modifica i termini chiave nel brief del progetto",
     "Change the privacy settings in the portal editor": "Modifica le impostazioni della privacy nell'editor del portale",
     "Choose a topic first.": "Scegli prima un argomento.",
@@ -296,8 +292,7 @@
     "You have used every try for this hour. Try again later.": "Hai usato tutti i tentativi di quest'ora. Riprova più tardi.",
     "Your own topics": "I tuoi temi",
     "Your settings changed. The preview shows the result of the earlier ones.": "Le tue impostazioni sono cambiate. L'anteprima mostra il risultato di quelle precedenti.",
-    "{asking} in this project goes to Google in the EU, billed on top of your plan, about {amount} a month at your last 30 days of use.": "Le richieste ({asking}) in questo progetto vengono inviate a Google nell'UE, fatturate oltre al tuo piano, circa {amount} al mese in base all'uso degli ultimi 30 giorni.",
-    "{asking} in this project goes to Google in the EU, billed on top of your plan.": "{asking} in questo progetto passa da Google nell'UE, con costi aggiuntivi rispetto al tuo piano."
+    "{asking} in this project goes to Google in the EU.": "{asking} in questo progetto viene inviato a Google nell'UE."
   },
   "nl-NL": {
     "A question from dembrane, when a group asks for one, to go deeper.": "Een vraag van dembrane om dieper te gaan, als een groep erom vraagt.",
@@ -306,11 +301,11 @@
     "About": "Over",
     "About Try it": "Over Probeer het",
     "About the preview": "Over de voorvertoning",
-    "Account default": "Standaard voor account",
     "After": "Na",
     "Asked": "Gevraagd",
     "Automation, early features, and moving or deleting this project.": "Automatisering, vroege functies, en dit project verplaatsen of verwijderen.",
     "Before": "Voor",
+    "Change": "Wijzigen",
     "Change the key terms in the project brief": "Pas de kernbegrippen aan in de projectbriefing",
     "Change the privacy settings in the portal editor": "Pas de privacy-instellingen aan in de portaalbewerker",
     "Choose a topic first.": "Kies eerst een onderwerp.",
@@ -360,8 +355,7 @@
     "You have used every try for this hour. Try again later.": "Je hebt alle pogingen voor dit uur gebruikt. Probeer het later opnieuw.",
     "Your own topics": "Eigen onderwerpen",
     "Your settings changed. The preview shows the result of the earlier ones.": "Je instellingen zijn veranderd. De voorvertoning toont het resultaat van de vorige.",
-    "{asking} in this project goes to Google in the EU, billed on top of your plan, about {amount} a month at your last 30 days of use.": "{asking} in dit project gaat naar Google in de EU, bovenop je abonnement gefactureerd, ongeveer {amount} per maand op basis van je verbruik in de afgelopen 30 dagen.",
-    "{asking} in this project goes to Google in the EU, billed on top of your plan.": "{asking} in dit project gaat naar Google in de EU, gefactureerd bovenop je abonnement."
+    "{asking} in this project goes to Google in the EU.": "{asking} in dit project gaat naar Google in de EU."
   },
   "uk-UA": {
     "A question from dembrane, when a group asks for one, to go deeper.": "Запитання від dembrane, щоб піти глибше, коли група про нього просить.",
@@ -370,11 +364,11 @@
     "About": "Про учасника",
     "About Try it": "Про Спробувати",
     "About the preview": "Про попередній перегляд",
-    "Account default": "За замовчуванням для облікового запису",
     "After": "Після",
     "Asked": "Запитується",
     "Automation, early features, and moving or deleting this project.": "Автоматизація, ранні функції, перенесення або видалення цього проєкту.",
     "Before": "До",
+    "Change": "Змінити",
     "Change the key terms in the project brief": "Змінити ключові терміни в короткому описі проєкту",
     "Change the privacy settings in the portal editor": "Змінити налаштування конфіденційності в редакторі порталу",
     "Choose a topic first.": "Спершу виберіть тему.",
@@ -420,7 +414,6 @@
     "You have used every try for this hour. Try again later.": "Ви використали всі спроби на цю годину. Спробуйте пізніше.",
     "Your own topics": "Власні теми",
     "Your settings changed. The preview shows the result of the earlier ones.": "Ваші налаштування змінилися. Попередній перегляд показує результат попередніх.",
-    "{asking} in this project goes to Google in the EU, billed on top of your plan, about {amount} a month at your last 30 days of use.": "{asking} у цьому проєкті надсилається до Google в ЄС і тарифікується додатково до вашого тарифу: приблизно {amount} на місяць за рівнем використання за останні 30 днів.",
-    "{asking} in this project goes to Google in the EU, billed on top of your plan.": "{asking} у цьому проєкті надсилається до Google в ЄС і тарифікується понад ваш тариф."
+    "{asking} in this project goes to Google in the EU.": "{asking} у цьому проєкті надсилається до Google у ЄС."
   }
 }

@@ -1,72 +1,44 @@
-import "@mantine/core/styles.css";
 import "@/index.css";
 
-import { MantineProvider, Stack } from "@mantine/core";
-import { ModalsProvider } from "@mantine/modals";
-import { IconContext } from "@phosphor-icons/react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createRoot } from "react-dom/client";
-import { MemoryRouter } from "react-router";
-import { OrgAiProviderPanel } from "@/components/ai-provider/OrgAiProviderPanel";
-import { Toaster } from "@/components/common/Toaster";
-import { I18nProvider } from "@/components/layout/I18nProvider";
-import { PageContainer } from "@/components/layout/PageContainer";
-import { ProjectAiProvider } from "@/components/project/advanced/ProjectAiProvider";
-import { SettingsSectionLevel } from "@/components/project/ProjectSettingsSection";
-import { AccountsI18n } from "@/features/accounts/i18n";
-import { AiProviderSection } from "@/features/accounts/staff/AiProviderSection";
-import { cssVariablesResolver, theme } from "@/theme";
+import {
+	type CostVariant,
+	CostVariantContext,
+} from "@/components/ai-provider/costVariant";
+import * as fx from "@/features/accounts/contract/fixtures.gen";
+import { storeLanguage } from "@/lib/language";
+import { inEnglish } from "./accountFixturesEnglish";
+import { IDS, projectMoved } from "./aiProviderFixtures";
 
-// The AI provider screens outside the signed-in shell, for screenshots: the organisation's page,
-// a project's Advanced settings section, and the staff account card's section. ?view= picks
-// one (org | project | staff); the spec answers the API with the service's own responses
-// (aiProviderFixtures.ts).
-const view = new URLSearchParams(window.location.search).get("view") ?? "org";
-const queryClient = new QueryClient({
-	defaultOptions: { queries: { retry: false } },
-});
-
-const Screen = () => {
-	if (view === "project")
-		return (
-			<SettingsSectionLevel.Provider value="card">
-				<Stack gap="lg" p={{ base: "md", md: "lg" }} maw={1024}>
-					<ProjectAiProvider projectId="p1" />
-				</Stack>
-			</SettingsSectionLevel.Provider>
-		);
-	if (view === "staff")
-		return (
-			<PageContainer width="md">
-				<AiProviderSection orgId="o1" />
-			</PageContainer>
-		);
-	return (
-		<PageContainer>
-			<OrgAiProviderPanel orgId="o1" />
-		</PageContainer>
-	);
+// The AI provider screens in the real app, for screenshots: the whole shell (sidebar,
+// breadcrumbs, settings navigation) on the app's own routes. ?view= picks the page a person
+// lands on (settings | org | project | staff), ?variant= the way cost is shown (receipt |
+// big | compare) and ?moved=1 puts a project's move on the staff timeline. The spec answers
+// the API with aiProviderFixtures.ts; the account pages run on their fixture backend, so
+// the dev server needs VITE_ACCOUNTS_FIXTURES=1.
+const search = new URLSearchParams(window.location.search);
+const PAGES: Record<string, string> = {
+	org: `/en-US/o/${IDS.org}/settings/ai-provider`,
+	project: `/en-US/w/${IDS.workspace}/projects/${IDS.project}/advanced`,
+	settings: `/en-US/o/${IDS.org}/settings/general`,
+	staff: `/en-US/admin/accounts/${IDS.org}`,
 };
+const view = search.get("view") ?? "org";
+const variant = (search.get("variant") ?? "receipt") as CostVariant;
+
+for (const v of Object.values(fx)) inEnglish(v);
+if (search.has("moved")) fx.accountCard.timeline.unshift(projectMoved);
+storeLanguage("en-US");
+window.history.replaceState({}, "", PAGES[view]);
+
+// The router reads the address as it is created, so it loads after the address is set.
+const [{ App }, { mainRouter }] = await Promise.all([
+	import("@/App"),
+	import("@/DashboardRouter"),
+]);
 
 createRoot(document.getElementById("root") as HTMLElement).render(
-	<QueryClientProvider client={queryClient}>
-		<MantineProvider
-			defaultColorScheme="auto"
-			theme={theme}
-			cssVariablesResolver={cssVariablesResolver}
-		>
-			<IconContext.Provider value={{ weight: "light" }}>
-				<I18nProvider>
-					<AccountsI18n>
-						<ModalsProvider>
-							<MemoryRouter>
-								<Screen />
-							</MemoryRouter>
-							<Toaster />
-						</ModalsProvider>
-					</AccountsI18n>
-				</I18nProvider>
-			</IconContext.Provider>
-		</MantineProvider>
-	</QueryClientProvider>,
+	<CostVariantContext.Provider value={variant}>
+		<App router={mainRouter} />
+	</CostVariantContext.Provider>,
 );

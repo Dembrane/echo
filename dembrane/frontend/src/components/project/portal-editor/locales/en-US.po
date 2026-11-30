@@ -25,16 +25,20 @@ msgstr ""
 #~ msgstr "Beta"
 
 #: src/components/project/advanced/ProjectAiProvider.tsx:127
-msgid "{asking} in this project goes to Google in the EU, billed on top of your plan, about {amount} a month at your last 30 days of use."
-msgstr "{asking} in this project goes to Google in the EU, billed on top of your plan, about {amount} a month at your last 30 days of use."
+#~ msgid "{asking} in this project goes to Google in the EU, billed on top of your plan, about {amount} a month at your last 30 days of use."
+#~ msgstr "{asking} in this project goes to Google in the EU, billed on top of your plan, about {amount} a month at your last 30 days of use."
 
 #: src/components/project/advanced/ProjectAiProvider.tsx:127
 #~ msgid "{asking} in this project goes to Google in the EU, billed on top of your plan, about EUR {amount} a month at your last 30 days of use."
 #~ msgstr "{asking} in this project goes to Google in the EU, billed on top of your plan, about EUR {amount} a month at your last 30 days of use."
 
 #: src/components/project/advanced/ProjectAiProvider.tsx:133
-msgid "{asking} in this project goes to Google in the EU, billed on top of your plan."
-msgstr "{asking} in this project goes to Google in the EU, billed on top of your plan."
+#~ msgid "{asking} in this project goes to Google in the EU, billed on top of your plan."
+#~ msgstr "{asking} in this project goes to Google in the EU, billed on top of your plan."
+
+#: src/components/project/advanced/ProjectAiProvider.tsx:121
+msgid "{asking} in this project goes to Google in the EU."
+msgstr "{asking} in this project goes to Google in the EU."
 
 #: src/components/project/portal-editor/sectionLabels.ts:31
 msgid "A question from dembrane, when a group asks for one, to go deeper."
@@ -57,8 +61,8 @@ msgid "About Try it"
 msgstr "About Try it"
 
 #: src/components/project/advanced/ProjectAiProvider.tsx:107
-msgid "Account default"
-msgstr "Account default"
+#~ msgid "Account default"
+#~ msgstr "Account default"
 
 #: src/components/project/portal-editor/sections/verify.tsx:330
 msgid "Add topic"
@@ -76,7 +80,7 @@ msgstr "Advanced (tips and best practices)"
 msgid "After"
 msgstr "After"
 
-#: src/components/project/advanced/ProjectAiProvider.tsx:74
+#: src/components/project/advanced/ProjectAiProvider.tsx:69
 msgid "AI provider"
 msgstr "AI provider"
 
@@ -143,6 +147,10 @@ msgstr "Brainstorm ideas"
 #: src/components/project/brief/ProjectBriefRoute.tsx:58
 #~ msgid "Brief"
 #~ msgstr "Brief"
+
+#: src/components/project/advanced/ProjectAiProvider.tsx:92
+msgid "Change"
+msgstr "Change"
 
 #: src/components/project/portal-editor/sections/verify.tsx:404
 #~ msgid "Change the key terms in Brief"
@@ -651,11 +659,11 @@ msgstr "Tutorial cards"
 msgid "Ukrainian (only ECHO features, transcription and summaries)"
 msgstr "Ukrainian (only ECHO features, transcription and summaries)"
 
-#: src/components/project/advanced/ProjectAiProvider.tsx:139
+#: src/components/project/advanced/ProjectAiProvider.tsx:133
 msgid "Use Google"
 msgstr "Use Google"
 
-#: src/components/project/advanced/ProjectAiProvider.tsx:124
+#: src/components/project/advanced/ProjectAiProvider.tsx:119
 msgid "Use Google Vertex AI for {asking}?"
 msgstr "Use Google Vertex AI for {asking}?"
 

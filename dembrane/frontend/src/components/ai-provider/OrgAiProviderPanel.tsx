@@ -1,41 +1,25 @@
 import { t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
-import {
-	Box,
-	Group,
-	Paper,
-	SimpleGrid,
-	Skeleton,
-	Stack,
-	Text,
-	Title,
-} from "@mantine/core";
+import { Button, Group, Skeleton, Stack, Text, Title } from "@mantine/core";
+import { CheckIcon } from "@phosphor-icons/react";
 import { type ReactNode, useState } from "react";
 import { FetchErrorPanel } from "@/components/common/FetchErrorPanel";
 import { notifyError } from "@/components/error/notifyError";
 import { useAccountsMutation } from "@/features/accounts/api/hooks";
+import { ChangeLog } from "./ChangeLog";
+import { logEntries } from "./changeLog";
 import {
-	type AiHistoryLine,
 	type AiJob,
 	type AiProvider,
-	costText,
 	euros,
-	formatDay,
 	jobName,
 	providerName,
+	providerShortName,
 	useOrgAiProvidersQuery,
 } from "./hooks";
-import { ProviderCard } from "./ProviderCard";
-
-/** "Google Vertex AI enabled for Analysis": one line of the change log. */
-export const historyText = (line: AiHistoryLine): string => {
-	const provider = providerName(line.provider);
-	const job = jobName(line.job);
-	if (line.kind === "enabled") return t`${provider} enabled for ${job}`;
-	if (line.kind === "disabled") return t`${provider} removed from ${job}`;
-	return t`${provider} is now the default for ${job}`;
-};
+import { JobCost } from "./JobCost";
+import { AlsoEnabled, JobRow } from "./JobRow";
 
 /** What the Request button writes to the account's ticket list. */
 export const requestTicket = (provider: AiProvider, job: AiJob) => {
@@ -86,67 +70,84 @@ export const OrgAiProviderPanel = ({
 		);
 	};
 	const google = euros(data.month.spent.google, i18n.locale);
+	const entries = logEntries(data.history, data);
+	const showMonth =
+		data.month.spent.google > 0 ||
+		data.jobs.some((job) => data.enabled[job].includes("google"));
 
 	return (
 		<Stack gap="xl" maw={880} data-testid="org-ai-provider">
 			<Title order={4}>
 				<Trans>AI provider</Trans>
 			</Title>
-			{data.jobs.map((job) => (
-				<Stack key={job} gap="md" data-testid={`org-job-${job}`}>
-					<Group gap="xs" align="center">
-						<Title order={5}>{jobName(job)}</Title>
-						{explainers?.[job]}
-					</Group>
-					<SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
-						{data.available
-							.filter((p) => data.serves[p].includes(job))
-							.map((p) => {
-								const has = data.enabled[job].includes(p);
-								const key = `${job}:${p}`;
-								return (
-									<Box key={p} data-testid={`org-provider-${job}-${p}`}>
-										<ProviderCard
-											provider={p}
-											models={data.models?.[p]?.[job]}
-											muted={!has}
-											cost={costText(data.cost[job][p], i18n.locale)}
-											badge={
-												!has ? (
-													<Trans>Not enabled</Trans>
-												) : p === data.defaults[job] ? (
-													<Trans>Default</Trans>
-												) : (
-													<Trans>Enabled</Trans>
-												)
-											}
-											onRequest={() => request(p, job)}
-											requested={asked.has(key)}
-											requesting={asking === key}
-										/>
-									</Box>
-								);
-							})}
-					</SimpleGrid>
-				</Stack>
-			))}
-			{data.history.length > 0 && (
-				<Paper withBorder radius="md" p="sm" data-testid="ai-provider-history">
-					<Stack gap={8}>
-						{data.history.map((line) => (
-							<Text
-								size="sm"
-								key={`${line.at}-${line.kind}-${line.provider}-${line.job}`}
-							>
-								{formatDay(line.at, i18n.locale)} · {historyText(line)}
-							</Text>
-						))}
-					</Stack>
-				</Paper>
+			<Stack gap="md">
+				{data.jobs.map((job) => {
+					const used = data.defaults[job];
+					const missing = data.available.filter(
+						(p) =>
+							data.serves[p].includes(job) && !data.enabled[job].includes(p),
+					);
+					return (
+						<JobRow
+							key={job}
+							job={job}
+							provider={used}
+							models={data.models?.[used]?.[job]}
+							explainer={explainers?.[job]}
+							data-testid={`org-job-${job}`}
+							action={
+								missing.length > 0 && (
+									<Group gap="xs">
+										{missing.map((p) => {
+											const key = `${job}:${p}`;
+											const sent = asked.has(key);
+											const name = providerShortName(p);
+											return (
+												<Button
+													key={p}
+													variant="default"
+													size="xs"
+													onClick={() => request(p, job)}
+													loading={asking === key}
+													disabled={sent}
+													leftSection={
+														sent ? <CheckIcon size={14} /> : undefined
+													}
+													data-testid={`request-${job}-${p}`}
+												>
+													{sent ? (
+														<Trans>Request sent</Trans>
+													) : (
+														<Trans>Request {name}</Trans>
+													)}
+												</Button>
+											);
+										})}
+									</Group>
+								)
+							}
+						>
+							<JobCost
+								cost={data.cost}
+								job={job}
+								provider={used}
+								whose="account"
+							/>
+							<AlsoEnabled
+								providers={data.enabled[job].filter((p) => p !== used)}
+							/>
+						</JobRow>
+					);
+				})}
+				{showMonth && (
+					<Text size="sm" c="dimmed" data-testid="ai-provider-month">
+						<Trans>Google this month: {google}</Trans>
+					</Text>
+				)}
+			</Stack>
+			{entries.length > 0 && (
+				<ChangeLog entries={entries} who={() => "dembrane"} />
 			)}
-			<Text size="sm" c="dimmed" data-testid="ai-provider-month">
-				<Trans>This month: Scaleway included, Google {google}</Trans>
-			</Text>
 		</Stack>
 	);
 };

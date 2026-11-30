@@ -21,6 +21,8 @@ import {
 	setEnabled,
 } from "@/features/accounts/staff/aiProviderRules";
 import { ProjectAiProvider } from "../project/advanced/ProjectAiProvider";
+import { logEntries } from "./changeLog";
+import { type CostVariant, CostVariantContext } from "./costVariant";
 import type {
 	AiProvider,
 	CostLine,
@@ -29,7 +31,7 @@ import type {
 } from "./hooks";
 import { euros } from "./hooks";
 import { OrgAiProviderPanel, requestTicket } from "./OrgAiProviderPanel";
-import { modelNames, ProviderCard } from "./ProviderCard";
+import { modelNames, ProviderIdentity } from "./ProviderIdentity";
 
 vi.mock("posthog-js", () => ({ default: { capture: () => {} } }));
 
@@ -93,6 +95,20 @@ const tree = (ui: React.ReactNode) => (
 	</MemoryRouter>
 );
 const wrap = (ui: React.ReactNode) => render(tree(ui));
+const wrapAs = (variant: CostVariant, ui: React.ReactNode) =>
+	render(
+		tree(
+			<CostVariantContext.Provider value={variant}>
+				{ui}
+			</CostVariantContext.Provider>,
+		),
+	);
+
+/** 41 hours of audio and 480 questions at Google's prices. */
+const USED = {
+	analysis: { monthly_eur: 24, volume: 480 },
+	transcription: { monthly_eur: 79.95, per_hour_eur: 1.95, volume: 147_600 },
+};
 
 const MODELS = {
 	scaleway: {
@@ -101,30 +117,24 @@ const MODELS = {
 	},
 };
 
-it("a Scaleway card names the models of its job from the config and a Google card lists its own lines", () => {
+it("a provider reads as its name, region and the models of its job", () => {
 	wrap(
 		<>
-			<ProviderCard
+			<ProviderIdentity
 				provider="scaleway"
 				models={MODELS.scaleway.transcription}
 			/>
-			<ProviderCard provider="scaleway" models={MODELS.scaleway.analysis} />
-			<ProviderCard provider="google" />
+			<ProviderIdentity provider="scaleway" models={MODELS.scaleway.analysis} />
+			<ProviderIdentity provider="google" inUse />
 		</>,
 	);
 	for (const line of [
-		"Open models: Whisper",
-		"Open models: GLM 5.3",
-		"EU",
-		"Slightly better quality",
-		"Closed models: Gemini",
+		"Scaleway, Paris · Whisper",
+		"Scaleway, Paris · GLM 5.3",
+		"Google Vertex AI, EU · Gemini",
 	])
 		expect(screen.getByText(line)).toBeTruthy();
-	expect(screen.getAllByText("Paris")).toHaveLength(2);
-	expect(screen.getAllByText("Good for English and Dutch")).toHaveLength(2);
-	expect(screen.getAllByText("Runs in the EU")).toHaveLength(3);
-	expect(screen.getAllByText("Scaleway")).toHaveLength(2);
-	expect(screen.getByText("Google Vertex AI")).toBeTruthy();
+	expect(screen.getAllByText("In use")).toHaveLength(1);
 	expect(screen.getAllByTestId("provider-logo-scaleway")).toHaveLength(2);
 	expect(screen.getByTestId("provider-logo-google")).toBeTruthy();
 });
@@ -143,13 +153,13 @@ it("a model the map does not know shows as its id, and one name is shown once", 
 	).toEqual(["Whisper", "GLM 5.3"]);
 	expect(modelNames(["some-new-model"])).toEqual(["some-new-model"]);
 	wrap(
-		<ProviderCard
+		<ProviderIdentity
 			provider="scaleway"
 			models={["whisper-large-v3", "some-new-model"]}
 		/>,
 	);
 	expect(
-		screen.getByText("Open models: Whisper and some-new-model"),
+		screen.getByText("Scaleway, Paris · Whisper, some-new-model"),
 	).toBeTruthy();
 });
 
@@ -170,6 +180,7 @@ const line = (
 	per_100_calls_eur: null,
 	per_hour_eur: null,
 	provider,
+	volume: 0,
 	...over,
 });
 
@@ -199,42 +210,30 @@ const orgBase = (over: Partial<OrgAiProviders> = {}): OrgAiProviders => ({
 	...over,
 });
 
-it("an account with only Scaleway shows two jobs, Scaleway as default and Google muted with its price and a Request button", () => {
+const job = (id: string) => within(screen.getByTestId(id));
+
+it("an account with only Scaleway shows a row per job with Scaleway in use and a Request button", () => {
 	org = orgBase();
 	wrap(<OrgAiProviderPanel orgId="o" />);
-	expect(screen.getByText("Transcription")).toBeTruthy();
-	expect(screen.getByText("Analysis")).toBeTruthy();
-	expect(screen.getAllByText("Default")).toHaveLength(2);
-	expect(screen.getAllByText("Not enabled")).toHaveLength(2);
-	for (const job of BOTH_JOBS) {
-		expect(
-			screen
-				.getByTestId(`org-provider-${job}-google`)
-				.querySelector("[data-muted]"),
-		).toBeTruthy();
-		expect(
-			screen
-				.getByTestId(`org-provider-${job}-scaleway`)
-				.querySelector("[data-muted]"),
-		).toBeNull();
-	}
-	// Each job's card names the models of that job only.
-	for (const [job, models] of [
-		["transcription", "Open models: Whisper"],
-		["analysis", "Open models: GLM 5.3"],
+	for (const [name, line] of [
+		["transcription", "Scaleway, Paris · Whisper"],
+		["analysis", "Scaleway, Paris · GLM 5.3"],
 	] as const) {
-		const card = within(screen.getByTestId(`org-provider-${job}-scaleway`));
-		expect(card.getByText(models)).toBeTruthy();
-		expect(card.getAllByText(/^Open models:/)).toHaveLength(1);
+		const row = job(`org-job-${name}`);
+		expect(row.getByText(line)).toBeTruthy();
+		expect(row.getByText("In use")).toBeTruthy();
+		expect(row.getByText("Included in your plan")).toBeTruthy();
+		expect(row.getByText("Request Google")).toBeTruthy();
 	}
-	// One cost line per card: included, or what an hour or a hundred questions would cost.
-	expect(screen.getAllByText("Included in your plan")).toHaveLength(2);
-	expect(screen.getByText("€1.80 per hour of audio")).toBeTruthy();
-	expect(screen.getByText("€2.50 per 100 questions")).toBeTruthy();
-	expect(screen.getAllByText("Request")).toHaveLength(2);
+	expect(screen.getByText("Who hears your audio")).toBeTruthy();
 	expect(
-		screen.getByText("This month: Scaleway included, Google €0.00"),
+		screen.getByText(
+			"Who reads your transcripts: chat, summaries, reports, the map",
+		),
 	).toBeTruthy();
+	expect(screen.queryByText(/Google Vertex AI,/)).toBeNull();
+	expect(screen.queryByText("Change log")).toBeNull();
+	expect(screen.queryByTestId("ai-provider-month")).toBeNull();
 });
 
 it("the explainer has a place beside each job's title", () => {
@@ -252,11 +251,10 @@ it("the explainer has a place beside each job's title", () => {
 	expect(screen.getByTestId("x-analysis")).toBeTruthy();
 });
 
-it("Request opens a ticket in the account's ticket list that names the provider and the job, once", () => {
+it("Request opens a ticket that names the provider and the job, once", () => {
 	org = orgBase();
 	wrap(<OrgAiProviderPanel orgId="o" />);
-	const card = screen.getByTestId("org-provider-analysis-google");
-	fireEvent.click(card.querySelector("button") as HTMLElement);
+	fireEvent.click(screen.getByTestId("request-analysis-google"));
 	expect(openTicket).toHaveBeenCalledOnce();
 	expect(openTicket.mock.calls[0]?.[0]).toEqual({
 		body: {
@@ -267,39 +265,27 @@ it("Request opens a ticket in the account's ticket list that names the provider 
 	expect(requestTicket("google", "transcription").subject).toBe(
 		"Google Vertex AI for Transcription",
 	);
-	// The other job's card is untouched.
+	// The other job's button is untouched.
 	expect(
-		screen
-			.getByTestId("org-provider-transcription-google")
-			.querySelector("button")?.disabled,
+		(screen.getByTestId("request-transcription-google") as HTMLButtonElement)
+			.disabled,
 	).toBe(false);
 });
 
-it("a request that went through rests the button as Requested", () => {
+it("a request that went through shows as sent and rests", () => {
 	org = orgBase();
 	openTicket.mockImplementation((_input, o) => o.onSuccess());
 	wrap(<OrgAiProviderPanel orgId="o" />);
-	const card = screen.getByTestId("org-provider-analysis-google");
-	fireEvent.click(card.querySelector("button") as HTMLElement);
-	expect(screen.getByText("Requested")).toBeTruthy();
+	fireEvent.click(screen.getByTestId("request-analysis-google"));
+	expect(screen.getByText("Request sent")).toBeTruthy();
 	expect(
-		(screen.getByText("Requested").closest("button") as HTMLButtonElement)
+		(screen.getByTestId("request-analysis-google") as HTMLButtonElement)
 			.disabled,
 	).toBe(true);
 });
 
-it("Google enabled for analysis only: Default and Enabled badges, the price at last 30 days, the log and the month", () => {
-	org = orgBase({
-		cost: {
-			analysis: {
-				google: line("google", "analysis", { monthly_eur: 9.4 }),
-				scaleway: line("scaleway", "analysis"),
-			},
-			transcription: {
-				google: line("google", "transcription", { per_hour_eur: 1.8 }),
-				scaleway: line("scaleway", "transcription"),
-			},
-		},
+const enabledGoogle = () =>
+	orgBase({
 		enabled: {
 			analysis: ["scaleway", "google"],
 			transcription: ["scaleway"],
@@ -318,27 +304,50 @@ it("Google enabled for analysis only: Default and Enabled badges, the price at l
 			spent: { google: 12.4, scaleway: 3 },
 		},
 	});
+
+it("Google enabled for analysis: no Request there, the log entry and the month", () => {
+	org = enabledGoogle();
 	wrap(<OrgAiProviderPanel orgId="o" />);
-	const analysis = screen.getByTestId("org-job-analysis");
-	expect(within(analysis).getByText("Default")).toBeTruthy();
-	expect(within(analysis).getByText("Enabled")).toBeTruthy();
-	expect(within(analysis).queryByText("Not enabled")).toBeNull();
+	const analysis = job("org-job-analysis");
+	expect(analysis.queryByText("Request Google")).toBeNull();
 	expect(
-		within(analysis).getByText(
-			"About €9 a month at your last 30 days of use, billed on top",
+		analysis.getByText(
+			"Also enabled: Google Vertex AI. Each project chooses under Advanced.",
 		),
 	).toBeTruthy();
+	expect(job("org-job-transcription").getByText("Request Google")).toBeTruthy();
+	const log = job("ai-provider-history");
+	expect(log.getByText("Change log")).toBeTruthy();
+	expect(screen.getByTestId("ai-provider-history").textContent).toContain(
+		"Analysis enabled: Scaleway → Scaleway and Google Vertex AI",
+	);
+	expect(log.getByText(/dembrane · Request of 2 Dec 2026/)).toBeTruthy();
+	expect(screen.getByText("Google this month: €12.40")).toBeTruthy();
+});
+
+it("a receipt writes the use, the price and the month as one calculation", () => {
+	org = orgBase({
+		cost: {
+			analysis: {
+				google: line("google", "analysis", USED.analysis),
+				scaleway: line("scaleway", "analysis"),
+			},
+			transcription: {
+				google: line("google", "transcription", USED.transcription),
+				scaleway: line("scaleway", "transcription"),
+			},
+		},
+		defaults: { analysis: "google", transcription: "google" },
+		enabled: { analysis: ["google"], transcription: ["google"] },
+	});
+	wrap(<OrgAiProviderPanel orgId="o" />);
 	expect(
-		within(screen.getByTestId("org-job-transcription")).getByText(
-			"Not enabled",
-		),
+		screen.getByText("Your last 30 days: 41 h of audio × €1.95 = €80 a month"),
 	).toBeTruthy();
 	expect(
-		screen.getByText("3 Dec 2026 · Google Vertex AI enabled for Analysis"),
+		screen.getByText("Your last 30 days: 480 questions × €0.05 = €24 a month"),
 	).toBeTruthy();
-	expect(
-		screen.getByText("This month: Scaleway included, Google €12.40"),
-	).toBeTruthy();
+	expect(screen.getAllByText("Billed on top of your plan")).toHaveLength(2);
 });
 
 const choice = (over: object = {}) => ({
@@ -355,11 +364,11 @@ const projectBase = (
 	can_change: true,
 	cost: {
 		analysis: {
-			google: line("google", "analysis", { monthly_eur: 9 }),
-			scaleway: line("scaleway", "analysis"),
+			google: line("google", "analysis", USED.analysis),
+			scaleway: line("scaleway", "analysis", { volume: 480 }),
 		},
 		transcription: {
-			google: line("google", "transcription", { per_hour_eur: 1.8 }),
+			google: line("google", "transcription", { per_hour_eur: 1.95 }),
 			scaleway: line("scaleway", "transcription"),
 		},
 	},
@@ -368,17 +377,17 @@ const projectBase = (
 	...over,
 });
 
-it("the project choice is not there for an account with one provider or for a member", () => {
+it("the project section is not there for an account with one provider or for a member", () => {
 	const one = choice({ options: ["scaleway"] });
 	project = projectBase({ jobs: { analysis: one, transcription: one } });
 	const { rerender } = wrap(<ProjectAiProvider projectId="p" />);
-	expect(screen.queryByRole("radiogroup")).toBeNull();
+	expect(screen.queryByText("AI provider")).toBeNull();
 	project = projectBase({ can_change: false });
 	rerender(tree(<ProjectAiProvider projectId="p" />));
-	expect(screen.queryByRole("radiogroup")).toBeNull();
+	expect(screen.queryByText("AI provider")).toBeNull();
 });
 
-it("only a job with more than one provider shows a choice", () => {
+it("both jobs show, and only the one with a choice offers Change", () => {
 	project = projectBase({
 		jobs: {
 			analysis: choice(),
@@ -386,38 +395,48 @@ it("only a job with more than one provider shows a choice", () => {
 		},
 	});
 	wrap(<ProjectAiProvider projectId="p" />);
-	expect(screen.getByTestId("project-job-analysis")).toBeTruthy();
-	expect(screen.queryByTestId("project-job-transcription")).toBeNull();
+	expect(job("project-job-analysis").getByText("Change")).toBeTruthy();
+	expect(job("project-job-transcription").queryByText("Change")).toBeNull();
+	expect(screen.getAllByText("In use")).toHaveLength(2);
 });
 
-it("the project shows a choice per job with the account default marked and a cost line each", () => {
+const openAnalysis = async () => {
+	fireEvent.click(screen.getByTestId("change-analysis"));
+	return within(await screen.findByRole("dialog"));
+};
+
+it("Change compares the allowed providers, and Save waits for another one", async () => {
 	project = projectBase();
 	wrap(<ProjectAiProvider projectId="p" />);
-	expect(screen.getAllByRole("radio")).toHaveLength(4);
-	expect(screen.getAllByText("Account default")).toHaveLength(2);
+	const dialog = await openAnalysis();
+	expect(dialog.getByText("Who reads your transcripts")).toBeTruthy();
+	expect(dialog.getAllByRole("radio")).toHaveLength(2);
+	expect(dialog.getByText("Open model: GLM 5.3")).toBeTruthy();
 	expect(
-		within(screen.getByTestId("project-job-analysis")).getByText(
-			"About €9 a month at your last 30 days of use, billed on top",
-		),
+		dialog.getByText("Closed model: Gemini, slightly better quality"),
 	).toBeTruthy();
 	expect(
-		within(screen.getByTestId("project-job-transcription")).getByText(
-			"€1.80 per hour of audio",
+		dialog.getByText(
+			"This project's last 30 days: 480 questions × €0.05 = €24 a month",
 		),
 	).toBeTruthy();
+	expect(dialog.getAllByText("In use")).toHaveLength(1);
+	expect(
+		(dialog.getByTestId("choose-provider-save") as HTMLButtonElement).disabled,
+	).toBe(true);
 });
 
-it("choosing Google for a job asks once, with the price, and saves only that job", async () => {
+it("saving Google asks once, with the cost, and saves only that job", async () => {
 	project = projectBase();
 	wrap(<ProjectAiProvider projectId="p" />);
-	fireEvent.click(screen.getByTestId("project-provider-analysis-google"));
+	const dialog = await openAnalysis();
+	fireEvent.click(dialog.getByTestId("choose-analysis-google"));
+	fireEvent.click(dialog.getByTestId("choose-provider-save"));
 	expect(
 		await screen.findByText("Use Google Vertex AI for Analysis?"),
 	).toBeTruthy();
 	expect(
-		screen.getByText(
-			"Analysis in this project goes to Google in the EU, billed on top of your plan, about €9 a month at your last 30 days of use.",
-		),
+		screen.getByText("Analysis in this project goes to Google in the EU."),
 	).toBeTruthy();
 	expect(mutate).not.toHaveBeenCalled();
 	fireEvent.click(screen.getByText("Use Google"));
@@ -427,37 +446,16 @@ it("choosing Google for a job asks once, with the price, and saves only that job
 	);
 });
 
-it("the confirm leaves the estimate out when there is no history", async () => {
-	project = projectBase({
-		cost: {
-			analysis: {},
-			transcription: {
-				google: line("google", "transcription", { per_hour_eur: 1.8 }),
-				scaleway: line("scaleway", "transcription"),
-			},
-		},
-	});
-	wrap(<ProjectAiProvider projectId="p" />);
-	fireEvent.click(screen.getByTestId("project-provider-transcription-google"));
-	expect(
-		await screen.findByText("Use Google Vertex AI for Transcription?"),
-	).toBeTruthy();
-	expect(
-		screen.getByText(
-			"Transcription in this project goes to Google in the EU, billed on top of your plan.",
-		),
-	).toBeTruthy();
-});
-
-it("cancelling the confirm saves nothing", async () => {
+it("cancelling the dialog saves nothing", async () => {
 	project = projectBase();
 	wrap(<ProjectAiProvider projectId="p" />);
-	fireEvent.click(screen.getByTestId("project-provider-analysis-google"));
-	fireEvent.click(await screen.findByText("Cancel"));
+	const dialog = await openAnalysis();
+	fireEvent.click(dialog.getByTestId("choose-analysis-google"));
+	fireEvent.click(dialog.getByText("Cancel"));
 	expect(mutate).not.toHaveBeenCalled();
 });
 
-it("going back to the account default saves at once and asks nothing", () => {
+it("going back to the account default saves at once and asks nothing", async () => {
 	project = projectBase({
 		jobs: {
 			analysis: choice({ current: "google", effective: "google" }),
@@ -465,9 +463,76 @@ it("going back to the account default saves at once and asks nothing", () => {
 		},
 	});
 	wrap(<ProjectAiProvider projectId="p" />);
-	fireEvent.click(screen.getByTestId("project-provider-analysis-scaleway"));
-	expect(mutate).toHaveBeenCalledWith({ job: "analysis", provider: null });
+	const dialog = await openAnalysis();
+	fireEvent.click(dialog.getByTestId("choose-analysis-scaleway"));
+	fireEvent.click(dialog.getByTestId("choose-provider-save"));
+	expect(mutate).toHaveBeenCalledWith(
+		{ job: "analysis", provider: null },
+		expect.anything(),
+	);
 	expect(screen.queryByText(/^Use Google Vertex AI for/)).toBeNull();
+});
+
+it("the large figure says what the month's amount is worked out from", async () => {
+	project = projectBase();
+	wrapAs("big", <ProjectAiProvider projectId="p" />);
+	const dialog = await openAnalysis();
+	expect(dialog.getByText("€24 a month")).toBeTruthy();
+	expect(
+		dialog.getByText("for this project's 480 questions in the last 30 days"),
+	).toBeTruthy();
+	expect(
+		dialog.getByText("€0.05 per question, billed on top of your plan"),
+	).toBeTruthy();
+});
+
+it("the comparison puts both providers on the same use", async () => {
+	project = projectBase();
+	wrapAs("compare", <ProjectAiProvider projectId="p" />);
+	const dialog = await openAnalysis();
+	expect(
+		dialog.getByText("This project's use in the last 30 days: 480 questions"),
+	).toBeTruthy();
+	expect(dialog.getByText("Included")).toBeTruthy();
+	expect(dialog.getByText("€24 a month")).toBeTruthy();
+});
+
+it("the log works back what each change replaced, newest first", () => {
+	const at = (day: number) => `2026-11-${day}T10:00:00Z`;
+	const entries = logEntries(
+		[
+			{
+				at: at(20),
+				job: "analysis",
+				kind: "enabled",
+				provider: "google",
+				request_at: null,
+			},
+			{
+				at: at(22),
+				job: "analysis",
+				kind: "default",
+				provider: "google",
+				request_at: null,
+			},
+			{
+				at: at(24),
+				job: "analysis",
+				kind: "disabled",
+				provider: "scaleway",
+				request_at: null,
+			},
+		],
+		{
+			enabled: { analysis: ["google"], transcription: ["scaleway"] },
+			environment_default: "scaleway",
+		},
+	);
+	expect(entries.map((e) => [e.at, e.kind, e.from, e.to])).toEqual([
+		[at(24), "enabled", ["google", "scaleway"], ["google"]],
+		[at(22), "default", ["scaleway"], ["google"]],
+		[at(20), "enabled", ["scaleway"], ["google", "scaleway"]],
+	]);
 });
 
 const ORDER = ["scaleway", "google"] as const;

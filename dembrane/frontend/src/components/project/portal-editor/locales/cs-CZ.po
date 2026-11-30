@@ -25,16 +25,20 @@ msgstr ""
 #~ msgstr "Beta"
 
 #: src/components/project/advanced/ProjectAiProvider.tsx:127
-msgid "{asking} in this project goes to Google in the EU, billed on top of your plan, about {amount} a month at your last 30 days of use."
-msgstr "{asking} v tomto projektu putuje do Google v EU, účtuje se nad rámec vašeho tarifu, přibližně {amount} měsíčně podle vašeho využití za posledních 30 dní."
+#~ msgid "{asking} in this project goes to Google in the EU, billed on top of your plan, about {amount} a month at your last 30 days of use."
+#~ msgstr "{asking} v tomto projektu putuje do Google v EU, účtuje se nad rámec vašeho tarifu, přibližně {amount} měsíčně podle vašeho využití za posledních 30 dní."
 
 #: src/components/project/advanced/ProjectAiProvider.tsx:127
 #~ msgid "{asking} in this project goes to Google in the EU, billed on top of your plan, about EUR {amount} a month at your last 30 days of use."
 #~ msgstr "{asking} v tomto projektu zpracovává Google v EU a účtuje se nad rámec vašeho tarifu, podle vašeho využití za posledních 30 dní zhruba {amount} EUR měsíčně."
 
 #: src/components/project/advanced/ProjectAiProvider.tsx:133
-msgid "{asking} in this project goes to Google in the EU, billed on top of your plan."
-msgstr "{asking} v tomto projektu zpracovává Google v EU a účtuje se nad rámec vašeho tarifu."
+#~ msgid "{asking} in this project goes to Google in the EU, billed on top of your plan."
+#~ msgstr "{asking} v tomto projektu zpracovává Google v EU a účtuje se nad rámec vašeho tarifu."
+
+#: src/components/project/advanced/ProjectAiProvider.tsx:121
+msgid "{asking} in this project goes to Google in the EU."
+msgstr "{asking} v tomto projektu směřuje ke Googlu v EU."
 
 #: src/components/project/portal-editor/sectionLabels.ts:31
 msgid "A question from dembrane, when a group asks for one, to go deeper."
@@ -57,8 +61,8 @@ msgid "About Try it"
 msgstr "O funkci Vyzkoušet"
 
 #: src/components/project/advanced/ProjectAiProvider.tsx:107
-msgid "Account default"
-msgstr "Výchozí nastavení účtu"
+#~ msgid "Account default"
+#~ msgstr "Výchozí nastavení účtu"
 
 #: src/components/project/portal-editor/sections/verify.tsx:330
 msgid "Add topic"
@@ -76,7 +80,7 @@ msgstr "Pokročilé (tipy a osvědčené postupy)"
 msgid "After"
 msgstr "Potom"
 
-#: src/components/project/advanced/ProjectAiProvider.tsx:74
+#: src/components/project/advanced/ProjectAiProvider.tsx:69
 msgid "AI provider"
 msgstr "Poskytovatel AI"
 
@@ -143,6 +147,10 @@ msgstr "Brainstorming nápadů"
 #: src/components/project/brief/ProjectBriefRoute.tsx:58
 #~ msgid "Brief"
 #~ msgstr "Zadání"
+
+#: src/components/project/advanced/ProjectAiProvider.tsx:92
+msgid "Change"
+msgstr "Změnit"
 
 #: src/components/project/portal-editor/sections/verify.tsx:404
 #~ msgid "Change the key terms in Brief"
@@ -650,11 +658,11 @@ msgstr "Karty návodu"
 msgid "Ukrainian (only ECHO features, transcription and summaries)"
 msgstr "Ukrajinština (pouze funkce ECHO, přepis a shrnutí)"
 
-#: src/components/project/advanced/ProjectAiProvider.tsx:139
+#: src/components/project/advanced/ProjectAiProvider.tsx:133
 msgid "Use Google"
 msgstr "Použít Google"
 
-#: src/components/project/advanced/ProjectAiProvider.tsx:124
+#: src/components/project/advanced/ProjectAiProvider.tsx:119
 msgid "Use Google Vertex AI for {asking}?"
 msgstr "Používat pro {asking} Google Vertex AI?"
 

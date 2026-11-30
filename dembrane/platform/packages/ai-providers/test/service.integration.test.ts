@@ -447,7 +447,11 @@ run("AI providers: the account's setting and the project's choice", () => {
     }
     const used = await readOrg(d, w.owner, w.orgId);
     // Two hours of audio in 30 days; Google's average is EUR 0.90 an hour across the log.
-    expect(used.cost.transcription.google).toMatchObject({ monthly_eur: 1.8, per_hour_eur: null });
+    expect(used.cost.transcription.google).toMatchObject({
+      volume: 7200,
+      monthly_eur: 1.8,
+      per_hour_eur: 0.9,
+    });
     expect(used.cost.analysis.google?.monthly_eur).toBe(0.04);
     expect(used.month).toMatchObject({
       from: "2026-12-01T00:00:00.000Z",

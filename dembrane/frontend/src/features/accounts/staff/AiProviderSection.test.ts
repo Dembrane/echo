@@ -1,31 +1,10 @@
 import { i18n } from "@lingui/core";
 import { beforeAll, expect, it } from "vitest";
-import { aiEventLines, historyLine, historyTitle } from "./AiProviderSection";
+import { aiEventLines } from "./AiProviderSection";
 
 beforeAll(() => {
 	i18n.load("en", {});
 	i18n.activate("en");
-});
-
-const enabled = {
-	at: "2026-11-25T10:00:00Z",
-	by: "Sam Example",
-	job: "analysis" as const,
-	kind: "enabled" as const,
-	provider: "google" as const,
-	request_at: "2026-11-24T09:00:00Z",
-};
-
-it("writes a history line as when and what, with the person after Show all", () => {
-	expect(historyLine(enabled, "en-US")).toBe(
-		"25 Nov 2026 · Google Vertex AI enabled for Analysis",
-	);
-	expect(historyLine(enabled, "en-US", true)).toBe(
-		"25 Nov 2026 · Google Vertex AI enabled for Analysis · Sam Example",
-	);
-	expect(historyTitle(enabled, "en-US")).toBe(
-		"Sam Example · Request of 24 Nov 2026",
-	);
 });
 
 it("says on the timeline what an account change was, per job", () => {

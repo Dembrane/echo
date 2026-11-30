@@ -2,12 +2,10 @@ import { t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
 import {
-	Box,
 	Button,
 	Group,
 	Modal,
 	Select,
-	SimpleGrid,
 	Stack,
 	Switch,
 	Text,
@@ -16,25 +14,27 @@ import {
 } from "@mantine/core";
 import { LockSimpleIcon } from "@phosphor-icons/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useContext, useState } from "react";
+import { ChangeLog } from "@/components/ai-provider/ChangeLog";
+import { logEntries } from "@/components/ai-provider/changeLog";
+import { CostVariantContext } from "@/components/ai-provider/costVariant";
 import {
 	AI_JOBS,
 	type AiHistoryLine,
-	type AiModels,
 	type AiJob,
+	type AiModels,
 	type AiProvider,
 	aiRequest,
 	type CostLines,
-	costText,
 	euros,
 	formatDay,
+	jobDescription,
 	jobName,
 	providerName,
 } from "@/components/ai-provider/hooks";
-import {
-	ProviderCard,
-	ProviderLogo,
-} from "@/components/ai-provider/ProviderCard";
+import { JobCost } from "@/components/ai-provider/JobCost";
+import { AlsoEnabled, JobRow } from "@/components/ai-provider/JobRow";
+import { ProviderIdentity } from "@/components/ai-provider/ProviderIdentity";
 import { toast } from "@/components/common/Toaster";
 import { notifyError } from "@/components/error/notifyError";
 import { Section } from "../ui";
@@ -50,6 +50,7 @@ export interface StaffAiProviders {
 	jobs: AiJob[];
 	available: AiProvider[];
 	serves: Record<AiProvider, AiJob[]>;
+	environment_default?: AiProvider;
 	enabled: Record<AiJob, AiProvider[]>;
 	defaults: Record<AiJob, AiProvider>;
 	models?: AiModels;
@@ -82,24 +83,6 @@ export const changeText = (
 		: kind === "disabled"
 			? t`${provider} removed from ${job}`
 			: t`${provider} is now the default for ${job}`;
-};
-
-/** "25 Nov 2026 · Google Vertex AI enabled for Analysis"; Show all adds who made the change. */
-export const historyLine = (
-	h: AiHistoryLine,
-	locale: string,
-	withWho = false,
-) => {
-	const line = `${formatDay(h.at, locale)} · ${changeText(h.kind, h.provider, h.job)}`;
-	return withWho && h.by ? `${line} · ${h.by}` : line;
-};
-
-/** On hover: who made the change and the request it answers. */
-export const historyTitle = (h: AiHistoryLine, locale: string) => {
-	const asked = h.request_at ? formatDay(h.request_at, locale) : null;
-	return [h.by ?? t`Staff`, asked ? t`Request of ${asked}` : null]
-		.filter(Boolean)
-		.join(" · ");
 };
 
 interface AiSetting {
@@ -187,7 +170,7 @@ export function AiProviderSection({ orgId }: { orgId: string }) {
 	const [editing, setEditing] = useState(false);
 	const [all, setAll] = useState(false);
 	if (!data) return null;
-	const history = all ? data.history : data.history.slice(0, SHOWN);
+	const entries = logEntries(data.history, data);
 	const google = euros(data.month.spent.google, i18n.locale);
 	return (
 		<Section
@@ -204,51 +187,40 @@ export function AiProviderSection({ orgId }: { orgId: string }) {
 				</Button>
 			}
 		>
-			<Stack gap="sm">
-				<Stack gap="xs" data-testid="ai-provider-summary">
-					{data.jobs.map((job) => (
-						<Group
-							key={job}
-							gap="md"
-							wrap="wrap"
-							align="center"
-							data-testid={`summary-${job}`}
-						>
-							<Text size="sm" fw={500} w={110}>
-								{jobName(job)}
-							</Text>
-							<Group gap="md" wrap="wrap">
-								{data.enabled[job].map((p) => (
-									<Group key={p} gap="xs" wrap="nowrap">
-										<ProviderLogo provider={p} size={24} />
-										<Text size="sm">{providerName(p)}</Text>
-										{p === data.defaults[job] && (
-											<Text size="sm" c="dimmed">
-												<Trans>Default</Trans>
-											</Text>
-										)}
-									</Group>
-								))}
-							</Group>
-						</Group>
-					))}
+			<Stack gap="lg">
+				<Stack gap="sm" data-testid="ai-provider-summary">
+					{data.jobs.map((job) => {
+						const used = data.defaults[job];
+						return (
+							<JobRow
+								key={job}
+								job={job}
+								provider={used}
+								models={data.models?.[used]?.[job]}
+								data-testid={`summary-${job}`}
+							>
+								<JobCost
+									cost={data.cost}
+									job={job}
+									provider={used}
+									whose="customer"
+								/>
+								<AlsoEnabled
+									providers={data.enabled[job].filter((p) => p !== used)}
+								/>
+							</JobRow>
+						);
+					})}
 					<Text size="sm" c="dimmed" data-testid="ai-provider-google-month">
 						<Trans>Google this month: {google}</Trans>
 					</Text>
 				</Stack>
-				{data.history.length > 0 && (
-					<Stack gap={4} data-testid="ai-provider-history">
-						{history.map((h) => (
-							<Text
-								size="xs"
-								c="dimmed"
-								key={`${h.at}-${h.kind}-${h.provider}-${h.job}`}
-								title={historyTitle(h, i18n.locale)}
-							>
-								{historyLine(h, i18n.locale, all)}
-							</Text>
-						))}
-						{data.history.length > SHOWN && !all && (
+				{entries.length > 0 && (
+					<ChangeLog
+						entries={all ? entries : entries.slice(0, SHOWN)}
+						who={(e) => e.by ?? t`Staff`}
+					>
+						{entries.length > SHOWN && !all && (
 							<UnstyledButton
 								onClick={() => setAll(true)}
 								data-testid="ai-provider-show-all"
@@ -259,7 +231,7 @@ export function AiProviderSection({ orgId }: { orgId: string }) {
 								</Text>
 							</UnstyledButton>
 						)}
-					</Stack>
+					</ChangeLog>
 				)}
 			</Stack>
 			<EditModal
@@ -288,7 +260,7 @@ function EditModal({
 			opened={opened}
 			onClose={onClose}
 			title={t`AI provider`}
-			size="xl"
+			size="lg"
 			centered
 		>
 			<EditForm orgId={orgId} data={data} onClose={onClose} />
@@ -307,6 +279,7 @@ function EditForm({
 	onClose: () => void;
 }) {
 	const { i18n } = useLingui();
+	const compare = useContext(CostVariantContext) === "compare";
 	const queryClient = useQueryClient();
 	const saved: ProviderDraft = {
 		defaults: data.defaults,
@@ -338,62 +311,84 @@ function EditForm({
 		<Stack gap="lg">
 			{data.jobs.map((job) => (
 				<Stack key={job} gap="sm" data-testid={`edit-job-${job}`}>
-					<Title order={5}>{jobName(job)}</Title>
-					<SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
-						{data.available
-							.filter((p) => data.serves[p].includes(job))
-							.map((p) => {
-								const on = draft.enabled[job].includes(p);
-								const locked = isLocked(draft, job, p);
-								return (
-									<Box key={p} data-testid={`edit-provider-${job}-${p}`}>
-										<ProviderCard
+					<Stack gap={2}>
+						<Title order={5}>{jobName(job)}</Title>
+						<Text size="sm" c="dimmed">
+							{jobDescription(job)}
+						</Text>
+					</Stack>
+					{compare && (
+						<JobCost
+							cost={data.cost}
+							job={job}
+							provider={data.defaults[job]}
+							whose="customer"
+						/>
+					)}
+					{data.available
+						.filter((p) => data.serves[p].includes(job))
+						.map((p) => {
+							const on = draft.enabled[job].includes(p);
+							const locked = isLocked(draft, job, p);
+							return (
+								<Group
+									key={p}
+									justify="space-between"
+									align="flex-start"
+									gap="md"
+									wrap="wrap"
+									p="sm"
+									style={{
+										border: "var(--app-stroke) solid var(--app-quiet)",
+									}}
+									data-testid={`edit-provider-${job}-${p}`}
+								>
+									<Stack gap="xs" style={{ flex: "1 1 260px", minWidth: 0 }}>
+										<ProviderIdentity
 											provider={p}
 											models={data.models?.[p]?.[job]}
-											muted={!on}
-											cost={costText(data.cost[job][p], i18n.locale)}
-											badge={
-												draft.defaults[job] === p ? (
-													<Trans>Default</Trans>
-												) : undefined
-											}
-										>
-											<Group mt="auto" wrap="nowrap" mih={32}>
-												{/* The default stays on: it reads as on and does not move, never greyed like off. */}
-												<Switch
-													label={t`Enabled`}
-													checked={on}
-													readOnly={locked}
-													aria-readonly={locked || undefined}
-													thumbIcon={
-														locked ? (
-															<LockSimpleIcon size={10} weight="bold" />
-														) : undefined
-													}
-													styles={
-														locked ? { track: { cursor: "default" } } : {}
-													}
-													onChange={(e) =>
-														setDraft((d) =>
-															setEnabled(
-																d,
-																job,
-																p,
-																e.currentTarget.checked,
-																data.available,
-																data.serves,
-															),
-														)
-													}
-													data-testid={`enabled-${job}-${p}`}
-													data-locked={locked ? "" : undefined}
-												/>
-											</Group>
-										</ProviderCard>
-									</Box>
-								);
-							})}
-					</SimpleGrid>
+											inUse={p === data.defaults[job]}
+										/>
+										{!compare && (
+											<JobCost
+												cost={data.cost}
+												job={job}
+												provider={p}
+												whose="customer"
+											/>
+										)}
+									</Stack>
+									{/* The default stays on: it reads as on and does not move, never greyed like off. */}
+									<Switch
+										label={t`Enabled`}
+										checked={on}
+										readOnly={locked}
+										aria-readonly={locked || undefined}
+										thumbIcon={
+											locked ? (
+												<LockSimpleIcon size={10} weight="bold" />
+											) : undefined
+										}
+										styles={locked ? { track: { cursor: "default" } } : {}}
+										onChange={(e) => {
+											const checked = e.currentTarget.checked;
+											setDraft((d) =>
+												setEnabled(
+													d,
+													job,
+													p,
+													checked,
+													data.available,
+													data.serves,
+												),
+											);
+										}}
+										data-testid={`enabled-${job}-${p}`}
+										data-locked={locked ? "" : undefined}
+									/>
+								</Group>
+							);
+						})}
 					<Select
 						label={t`Default`}
 						allowDeselect={false}

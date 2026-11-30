@@ -15,11 +15,6 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 
 #. js-lingui-explicit-id
-#: src/components/layout/TransitionCurtainProvider.tsx:194
-msgid "Welcome back"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/components/layout/TransitionCurtainProvider.tsx:156
 msgid "We're preparing your workspace."
 msgstr "Estamos preparando tu espacio de trabajo."
@@ -28,6 +23,11 @@ msgstr "Estamos preparando tu espacio de trabajo."
 #: src/components/layout/TransitionCurtainProvider.tsx:189
 msgid "Preparing your dashboard"
 msgstr "Preparando tu dashboard"
+
+#. js-lingui-explicit-id
+#: src/components/layout/TransitionCurtainProvider.tsx:194
+msgid "Welcome back"
+msgstr "Te damos la bienvenida de nuevo"
 
 #: src/components/popcorn/PopcornStatus.tsx:49
 msgid " · {heldBack} held back"
@@ -781,6 +781,10 @@ msgstr "{hiddenCount} ocultas"
 msgid "{host} will read your answers before the call and brings a draft offer."
 msgstr "{host} leerá tus respuestas antes de la llamada y preparará una propuesta preliminar."
 
+#: src/components/ai-provider/ProviderCost.tsx:30
+msgid "{hours} h of audio"
+msgstr "{hours} h de audio"
+
 #: src/components/invite/EmailChipsInput.tsx:304
 msgid "{invalidCount} addresses need attention"
 msgstr "{invalidCount} direcciones requieren atención"
@@ -788,6 +792,14 @@ msgstr "{invalidCount} direcciones requieren atención"
 #: src/routes/invite/AcceptInviteRoute.tsx:160
 msgid "{inviterName} invited you to join {resolvedWorkspaceName}"
 msgstr "{inviterName} te ha invitado a unirte a {resolvedWorkspaceName}"
+
+#: src/components/ai-provider/ChangeLog.tsx:24
+msgid "{job} enabled: {from} → {to}"
+msgstr "{job} activado: {from} → {to}"
+
+#: src/components/ai-provider/ChangeLog.tsx:23
+msgid "{job}: {from} → {to}"
+msgstr "{job}: {from} → {to}"
 
 #~ msgid "{limit, plural, one {The free plan includes # report a month.} other {The free plan includes # reports a month.}}"
 #~ msgstr "{limit, plural, one {El plan Free incluye # informe al mes.} other {El plan Free incluye # informes al mes.}}"
@@ -819,6 +831,11 @@ msgstr "{m} min"
 msgid "{m}m"
 msgstr "{m} min"
 
+#: src/components/ai-provider/ProviderCost.tsx:141
+#: src/components/ai-provider/ProviderCost.tsx:212
+msgid "{monthly} a month"
+msgstr "{monthly} al mes"
+
 #~ msgid "{n} h"
 #~ msgstr "{n} h"
 
@@ -826,14 +843,14 @@ msgstr "{m} min"
 #~ msgstr "{n} min"
 
 #: src/components/ai-provider/hooks.ts:190
-msgid "{n} per 100 questions"
-msgstr "{n} por cada 100 preguntas"
+#~ msgid "{n} per 100 questions"
+#~ msgstr "{n} por cada 100 preguntas"
 
 #: src/components/ai-provider/hooks.ts:186
-msgid "{n} per hour of audio"
-msgstr "{n} por hora de audio"
+#~ msgid "{n} per hour of audio"
+#~ msgstr "{n} por hora de audio"
 
-#: src/components/ai-provider/OrgAiProviderPanel.tsx:46
+#: src/components/ai-provider/OrgAiProviderPanel.tsx:30
 msgid "{name} for {what}"
 msgstr "{name} para {what}"
 
@@ -848,6 +865,14 @@ msgstr "{name} de dembrane pide acceso de administrador a <0>{workspaceName}</0>
 #: src/components/workspace/OrganisationUsageRollup.tsx:987
 msgid "{name} has used this month's free recording hours. Recording is paused until the month resets."
 msgstr "{name} ha usado las horas de grabación gratuitas de este mes. La grabación está pausada hasta que se reinicie el mes."
+
+#: src/components/ai-provider/ProviderCost.tsx:262
+msgid "{name} is billed on top of their plan"
+msgstr "{name} se factura aparte de su plan"
+
+#: src/components/ai-provider/ProviderCost.tsx:264
+msgid "{name} is billed on top of your plan"
+msgstr "{name} se factura aparte de tu plan"
 
 #: src/components/present/TranslationStatus.tsx:76
 msgid "{name}: {rowDone} of {rowTotal}"
@@ -914,6 +939,14 @@ msgstr "{pickedCount, plural, one {Centrándose en # conversación} other {Centr
 msgid "{pickedCount, plural, one {Using # conversation} other {Using # conversations}}"
 msgstr "{pickedCount, plural, one {Usando # conversación} other {Usando # conversaciones}}"
 
+#: src/components/ai-provider/ProviderCost.tsx:71
+msgid "{price} per 100 questions"
+msgstr "{price} por cada 100 preguntas"
+
+#: src/components/ai-provider/ProviderCost.tsx:67
+msgid "{price} per hour of audio"
+msgstr "{price} por hora de audio"
+
 #: src/components/ai-provider/OrgAiProviderPanel.tsx:21
 #~ msgid "{provider} added by Dembrane, {on}"
 #~ msgstr "{provider} añadido por dembrane el {on}"
@@ -923,12 +956,12 @@ msgstr "{pickedCount, plural, one {Usando # conversación} other {Usando # conve
 #~ msgstr "{provider} añadido por dembrane el {on}, según tu solicitud del {asked}"
 
 #: src/components/ai-provider/OrgAiProviderPanel.tsx:35
-msgid "{provider} enabled for {job}"
-msgstr "{provider} activado para {job}"
+#~ msgid "{provider} enabled for {job}"
+#~ msgstr "{provider} activado para {job}"
 
 #: src/components/ai-provider/OrgAiProviderPanel.tsx:37
-msgid "{provider} is now the default for {job}"
-msgstr "{provider} es ahora el predeterminado para {job}"
+#~ msgid "{provider} is now the default for {job}"
+#~ msgstr "{provider} es ahora el predeterminado para {job}"
 
 #: src/components/ai-provider/OrgAiProviderPanel.tsx:25
 #~ msgid "{provider} removed by Dembrane, {on}"
@@ -939,8 +972,8 @@ msgstr "{provider} es ahora el predeterminado para {job}"
 #~ msgstr "{provider} eliminado por dembrane el {on}, según tu solicitud del {asked}"
 
 #: src/components/ai-provider/OrgAiProviderPanel.tsx:36
-msgid "{provider} removed from {job}"
-msgstr "{provider} eliminado de {job}"
+#~ msgid "{provider} removed from {job}"
+#~ msgstr "{provider} eliminado de {job}"
 
 #: src/components/results/resultContent.ts:262
 msgid "{quotes, plural, one {# quote from {name}} other {# quotes from {name}}}"
@@ -1045,6 +1078,22 @@ msgstr "{totalWorkspaces, plural, one {# espacio de trabajo} other {# espacios d
 msgid "{translated} of {total} translated, {failed} could not be translated"
 msgstr "{translated} de {total} traducidos, {failed} no se pudieron traducir"
 
+#: src/components/ai-provider/ProviderCost.tsx:108
+msgid "{unit} per hour of audio, billed on top of their plan"
+msgstr "{unit} por hora de audio, facturado aparte de su plan"
+
+#: src/components/ai-provider/ProviderCost.tsx:109
+msgid "{unit} per hour of audio, billed on top of your plan"
+msgstr "{unit} por hora de audio, facturado aparte de tu plan"
+
+#: src/components/ai-provider/ProviderCost.tsx:111
+msgid "{unit} per question, billed on top of their plan"
+msgstr "{unit} por pregunta, facturado aparte de su plan"
+
+#: src/components/ai-provider/ProviderCost.tsx:112
+msgid "{unit} per question, billed on top of your plan"
+msgstr "{unit} por pregunta, facturado aparte de tu plan"
+
 #: src/components/map/MapPage.tsx:788
 msgid "{unplacedCount, plural, one {# argument could not be placed on the map.} other {# arguments could not be placed on the map.}}"
 msgstr "{unplacedCount, plural, one {# argumento no se pudo colocar en el mapa.} other {# argumentos no se pudieron colocar en el mapa.}}"
@@ -1060,6 +1109,10 @@ msgstr "{used} de {limit}"
 #: src/components/popcorn/PopcornStatus.tsx:48
 msgid "{validated} validated"
 msgstr "{validated} validadas"
+
+#: src/components/ai-provider/ProviderCost.tsx:25
+msgid "{volume, plural, one {# question} other {# questions}}"
+msgstr "{volume, plural, one {# pregunta} other {# preguntas}}"
 
 #: src/portal/components/conversation/UserChunkMessage.tsx:108
 msgid "*Transcription in progress.*"
@@ -1355,8 +1408,8 @@ msgid "About"
 msgstr "Datos"
 
 #: src/components/ai-provider/hooks.ts:182
-msgid "About {n} a month at your last 30 days of use, billed on top"
-msgstr "Aproximadamente {n} al mes según tu uso en los últimos 30 días, facturado aparte"
+#~ msgid "About {n} a month at your last 30 days of use, billed on top"
+#~ msgstr "Aproximadamente {n} al mes según tu uso en los últimos 30 días, facturado aparte"
 
 #: src/components/ai-provider/hooks.ts:177
 #~ msgid "About EUR {n} a month at your last 30 days of use, billed on top"
@@ -1981,7 +2034,7 @@ msgstr "Las funciones de IA y las nuevas grabaciones están pausadas hasta el pr
 #~ msgstr "Las funciones de IA y las nuevas grabaciones están en pausa hasta el próximo mes. Mejora tu plan para continuar ahora."
 
 #: src/features/sidebar/views/org/OrgSettingsView.tsx:64
-#: src/components/ai-provider/OrgAiProviderPanel.tsx:93
+#: src/components/ai-provider/OrgAiProviderPanel.tsx:81
 msgid "AI provider"
 msgstr "Proveedor de IA"
 
@@ -2150,6 +2203,10 @@ msgstr "Ya se usó en este chat"
 msgid "Also allow it to change project settings"
 msgstr "Permitirle también cambiar los ajustes del proyecto"
 
+#: src/components/ai-provider/JobRow.tsx:73
+msgid "Also enabled: {names}. Each project chooses under Advanced."
+msgstr "También activado: {names}. Cada proyecto elige en Avanzado."
+
 #: src/components/pricing/questions.ts:160
 msgid "Always on, it lives on our website"
 msgstr "Siempre activo, está en nuestra web"
@@ -2241,7 +2298,7 @@ msgid "Analyse now"
 msgstr "Analizar ahora"
 
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx:899
-#: src/components/ai-provider/hooks.ts:149
+#: src/components/ai-provider/hooks.ts:157
 msgid "Analysis"
 msgstr "Análisis"
 
@@ -3016,6 +3073,15 @@ msgstr "Facturación mensual"
 msgid "Billed on its own plan, not your organisation's. Manage it from this workspace's billing."
 msgstr "Se factura con su propio plan, no con el de tu organización. Adminístralo desde la facturación de este espacio de trabajo."
 
+#: src/components/ai-provider/ProviderCost.tsx:81
+msgid "Billed on top of their plan"
+msgstr "Facturado aparte de su plan"
+
+#: src/components/ai-provider/ProviderCost.tsx:82
+#: src/components/ai-provider/ChooseProviderModal.tsx:84
+msgid "Billed on top of your plan"
+msgstr "Facturado aparte de tu plan"
+
 #: src/components/ai-provider/ProviderCard.tsx:91
 #~ msgid "Billed per use"
 #~ msgstr "Facturado por uso"
@@ -3215,6 +3281,7 @@ msgstr "Llamadas no asociadas a ninguna cuenta"
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx:675
 #: src/components/chat/AgenticChatPanel.tsx:755
 #: src/components/chat/AgenticChatPanel.tsx:2257
+#: src/components/ai-provider/ChooseProviderModal.tsx:113
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -3373,6 +3440,10 @@ msgstr "Cambiar en los ajustes del espacio de trabajo"
 #: src/components/language/LanguagePicker.tsx:156
 msgid "Change language"
 msgstr "Cambiar idioma"
+
+#: src/components/ai-provider/ChangeLog.tsx:56
+msgid "Change log"
+msgstr "Historial de cambios"
 
 #: src/routes/organisation/OrganisationRoute.tsx:1848
 msgid "Change organisation role?"
@@ -3862,9 +3933,13 @@ msgstr "Cerrar e ir a dembrane"
 #~ msgid "Close results review"
 #~ msgstr "Cerrar la revisión de resultados"
 
+#: src/components/ai-provider/ProviderIdentity.tsx:51
+msgid "Closed model: Gemini, slightly better quality"
+msgstr "Modelo cerrado: Gemini, calidad ligeramente mejor"
+
 #: src/components/ai-provider/ProviderCard.tsx:90
-msgid "Closed models: Gemini"
-msgstr "Modelos cerrados: Gemini"
+#~ msgid "Closed models: Gemini"
+#~ msgstr "Modelos cerrados: Gemini"
 
 #: src/lib/tiers.ts:106
 msgid "Cloud Act Safe"
@@ -4780,7 +4855,7 @@ msgstr "Crear contraseña"
 #: src/routes/project/CreateProjectRoute.tsx:750
 #: src/features/sidebar/views/workspace/WorkspaceHomeView.tsx:78
 #: src/features/sidebar/views/workspace/WorkspaceHomeView.tsx:82
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:209
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:210
 msgid "Create project"
 msgstr "Crear proyecto"
 
@@ -5054,7 +5129,6 @@ msgstr "Deep Dive"
 #: src/routes/admin/AdminSettingsRoute.tsx:2782
 #: src/routes/admin/AdminSettingsRoute.tsx:2798
 #: src/components/chat/CanvasSuggestionCard.tsx:106
-#: src/components/ai-provider/OrgAiProviderPanel.tsx:118
 msgid "Default"
 msgstr "Predeterminado"
 
@@ -5935,7 +6009,6 @@ msgstr "Activar autenticación de dos factores"
 
 #: src/components/settings/TwoFactorSettingsCard.tsx:293
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:927
-#: src/components/ai-provider/OrgAiProviderPanel.tsx:120
 msgid "Enabled"
 msgstr "Habilitado"
 
@@ -6068,7 +6141,7 @@ msgstr "Coste estimado"
 msgid "Estimated total: €{estimated}"
 msgstr "Total estimado: {estimated} €"
 
-#: src/components/ai-provider/ProviderCard.tsx:83
+#: src/components/ai-provider/ProviderIdentity.tsx:39
 msgid "EU"
 msgstr "UE"
 
@@ -6809,10 +6882,22 @@ msgstr "Para facturas, contratos compartidos, colaboraciones o personalizaciones
 msgid "for the dembrane team"
 msgstr "para el equipo de dembrane"
 
+#: src/components/ai-provider/ProviderCost.tsx:101
+msgid "for their {volume} in the last 30 days"
+msgstr "por su {volume} en los últimos 30 días"
+
+#: src/components/ai-provider/ProviderCost.tsx:100
+msgid "for this project's {volume} in the last 30 days"
+msgstr "por {volume} de este proyecto en los últimos 30 días"
+
 #: src/features/sidebar/views/InboxView.tsx:176
 #: src/components/inbox/Inbox.tsx:214
 msgid "For you"
 msgstr "Para ti"
+
+#: src/components/ai-provider/ProviderCost.tsx:102
+msgid "for your {volume} in the last 30 days"
+msgstr "por tu {volume} en los últimos 30 días"
 
 #: src/components/map/renderers/MstGraph.tsx:1215
 msgid "Force graph settings"
@@ -7212,14 +7297,22 @@ msgid "Good finding"
 msgstr "Buen hallazgo"
 
 #: src/components/ai-provider/ProviderCard.tsx:96
-msgid "Good for English and Dutch"
-msgstr "Bueno para inglés y neerlandés"
+#~ msgid "Good for English and Dutch"
+#~ msgstr "Bueno para inglés y neerlandés"
 
 #: src/components/feedback/ResponseFeedbackControls.tsx:148
 msgid "Good response"
 msgstr "Buena respuesta"
 
-#: src/components/ai-provider/hooks.ts:146
+#: src/components/ai-provider/hooks.ts:154
+msgid "Google"
+msgstr "Google"
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx:144
+msgid "Google this month: {google}"
+msgstr "Google este mes: {google}"
+
+#: src/components/ai-provider/hooks.ts:150
 msgid "Google Vertex AI"
 msgstr "Google Vertex AI"
 
@@ -7630,6 +7723,10 @@ msgstr "En curso"
 msgid "In the analysis"
 msgstr "En el análisis"
 
+#: src/components/ai-provider/ProviderIdentity.tsx:109
+msgid "In use"
+msgstr "En uso"
+
 #: src/routes/settings/AgentConsentRoute.tsx:265
 msgid "In which organisations"
 msgstr "En qué organizaciones"
@@ -7665,6 +7762,10 @@ msgstr "incl. {deleted} de cuentas eliminadas"
 msgid "Include portal link"
 msgstr "Incluir enlace del portal"
 
+#: src/components/ai-provider/ProviderCost.tsx:199
+msgid "Included"
+msgstr "Incluido"
+
 #: src/components/workspace/UsageCard.tsx:162
 msgid "Included hours used up"
 msgstr "Horas incluidas agotadas"
@@ -7673,7 +7774,11 @@ msgstr "Horas incluidas agotadas"
 msgid "Included hours used up this month"
 msgstr "Horas incluidas agotadas este mes"
 
-#: src/components/ai-provider/hooks.ts:179
+#: src/components/ai-provider/ProviderCost.tsx:77
+msgid "Included in their plan"
+msgstr "Incluido en su plan"
+
+#: src/components/ai-provider/ProviderCost.tsx:77
 msgid "Included in your plan"
 msgstr "Incluido en tu plan"
 
@@ -10183,6 +10288,10 @@ msgstr "Ningún espacio de trabajo coincide con «{search}»."
 msgid "Nodes"
 msgstr "Nodos"
 
+#: src/components/ai-provider/ChangeLog.tsx:19
+msgid "none"
+msgstr "ninguno"
+
 #: src/components/map/attributes.ts:315
 msgid "None"
 msgstr "Ninguno"
@@ -10227,8 +10336,8 @@ msgid "participant.ai_unavailable"
 msgstr "No disponible ahora mismo"
 
 #: src/components/ai-provider/OrgAiProviderPanel.tsx:116
-msgid "Not enabled"
-msgstr "No habilitado"
+#~ msgid "Not enabled"
+#~ msgstr "No habilitado"
 
 #. placeholder {0}: org.name
 #: src/routes/settings/AgentConsentRoute.tsx:82
@@ -10691,9 +10800,17 @@ msgstr "Abrir mapa"
 msgid "Open menu"
 msgstr "Abrir menú"
 
+#: src/components/ai-provider/ProviderIdentity.tsx:55
+msgid "Open model: {list}"
+msgstr "Modelo abierto: {list}"
+
+#: src/components/ai-provider/ProviderIdentity.tsx:55
+msgid "Open models: {list}"
+msgstr "Modelos abiertos: {list}"
+
 #: src/components/ai-provider/ProviderCard.tsx:95
-msgid "Open models: {names}"
-msgstr "Modelos abiertos: {names}"
+#~ msgid "Open models: {names}"
+#~ msgstr "Modelos abiertos: {names}"
 
 #: src/routes/admin/AdminSettingsRoute.tsx:2450
 msgid "Open Mollie dashboard"
@@ -11062,7 +11179,7 @@ msgstr "Plan de pago"
 #~ msgid "Panel settings"
 #~ msgstr "Ajustes del panel"
 
-#: src/components/ai-provider/ProviderCard.tsx:83
+#: src/components/ai-provider/ProviderIdentity.tsx:39
 msgid "Paris"
 msgstr "París"
 
@@ -11507,7 +11624,7 @@ msgstr "Por favor, revisa más tarde o contacta al propietario del proyecto para
 msgid "Please check your inputs for errors."
 msgstr "Por favor, revisa tus entradas para errores."
 
-#: src/components/ai-provider/OrgAiProviderPanel.tsx:45
+#: src/components/ai-provider/OrgAiProviderPanel.tsx:29
 msgid "Please enable {name} for {what} on our account."
 msgstr "Por favor, activa {name} para {what} en nuestra cuenta."
 
@@ -12653,7 +12770,7 @@ msgid "Relationships"
 msgstr "Relaciones"
 
 #: src/routes/ReleaseNotesRoute.tsx:21
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:162
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:163
 msgid "Release notes"
 msgstr "Notas de versión"
 
@@ -12981,13 +13098,17 @@ msgid "Reports publish, schedule and notify as expected."
 msgstr "Los informes se publican, se programan y notifican como se espera."
 
 #: src/components/ai-provider/ProviderCard.tsx:223
-msgid "Request"
-msgstr "Solicitar"
+#~ msgid "Request"
+#~ msgstr "Solicitar"
 
 #. placeholder {0}: product.name
 #: src/components/training/RequestTrainingModal.tsx:55
 msgid "Request {0} training"
 msgstr "Solicitar formación de {0}"
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx:121
+msgid "Request {name}"
+msgstr "Solicitar {name}"
 
 #: src/components/release/releaseHistory.ts:17
 msgid "Request a plan through the needs form and book a follow-up call."
@@ -13020,6 +13141,10 @@ msgstr "Solicitud rechazada."
 #~ msgid "Request failed"
 #~ msgstr ""
 
+#: src/components/ai-provider/ChangeLog.tsx:94
+msgid "Request of {asked}"
+msgstr "Solicitud de {asked}"
+
 #: src/routes/auth/RequestPasswordReset.tsx:30
 msgid "Request password reset"
 msgstr "Solicitar restablecimiento de contraseña"
@@ -13036,6 +13161,7 @@ msgstr "Solicitar restablecimiento de contraseña | dembrane"
 
 #: src/components/workspace/DiscoverableWorkspaces.tsx:238
 #: src/components/workspace/DiscoverableWorkspaces.tsx:345
+#: src/components/ai-provider/OrgAiProviderPanel.tsx:119
 msgid "Request sent"
 msgstr "Solicitud enviada"
 
@@ -13057,7 +13183,6 @@ msgstr "Solicitud retirada."
 
 #: src/components/training/StaffTrainingPanel.tsx:125
 #: src/components/training/StaffTrainingPanel.tsx:152
-#: src/components/ai-provider/ProviderCard.tsx:223
 msgid "Requested"
 msgstr "Solicitada"
 
@@ -13462,8 +13587,8 @@ msgstr "Ejecuciones"
 
 #: src/components/ai-provider/ProviderCard.tsx:88
 #: src/components/ai-provider/ProviderCard.tsx:94
-msgid "Runs in the EU"
-msgstr "Se ejecuta en la UE"
+#~ msgid "Runs in the EU"
+#~ msgstr "Se ejecuta en la UE"
 
 #: src/routes/admin/AdminSettingsRoute.tsx:2675
 msgid "Sales invoice issued."
@@ -13507,6 +13632,7 @@ msgstr "Los proyectos de muestra permiten un informe"
 #: src/components/goal/ProjectGoalSection.tsx:154
 #: src/components/common/InputModal.tsx:78
 #: src/components/chat/ChatAccordion.tsx:142
+#: src/components/ai-provider/ChooseProviderModal.tsx:110
 msgid "Save"
 msgstr "Guardar"
 
@@ -13596,7 +13722,8 @@ msgstr "Dilo con tus propias palabras. Escribe o pulsa grabar y habla."
 msgid "Say what the session is about, who takes part and where; you can paste an agenda or invitation. dembrane uses it to keep chat answers, replies to participants and Popcorn on your question, and to suggest key terms."
 msgstr "Cuenta de qué trata la sesión, quién participa y dónde; puedes pegar un orden del día o una invitación. dembrane lo usa para que las respuestas del chat, las respuestas a participantes y Popcorn se centren en tu pregunta, y para sugerir términos clave."
 
-#: src/components/ai-provider/hooks.ts:146
+#: src/components/ai-provider/hooks.ts:150
+#: src/components/ai-provider/hooks.ts:154
 msgid "Scaleway"
 msgstr "Scaleway"
 
@@ -14559,7 +14686,7 @@ msgstr "Mostrar el texto completo"
 msgid "Show the host guide"
 msgstr "Mostrar la guía del anfitrión"
 
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:362
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:363
 msgid "Show the path to this page"
 msgstr "Mostrar la ruta a esta página"
 
@@ -14685,8 +14812,8 @@ msgid "Slack community"
 msgstr "Comunidad de Slack"
 
 #: src/components/ai-provider/ProviderCard.tsx:89
-msgid "Slightly better quality"
-msgstr "Calidad ligeramente mejor"
+#~ msgid "Slightly better quality"
+#~ msgstr "Calidad ligeramente mejor"
 
 #: src/components/release/releaseHistory.ts:85
 msgid "Smoother recording and quicker questions"
@@ -16124,6 +16251,10 @@ msgstr "Las palabras de este hallazgo"
 msgid "The workspace this invite was for has been deleted. There's nothing to join."
 msgstr "El espacio de trabajo al que pertenecía esta invitación ha sido eliminado. Ya no hay nada a lo que unirse."
 
+#: src/components/ai-provider/ProviderCost.tsx:94
+msgid "Their last 30 days: {volume} × {unit} = {monthly} a month"
+msgstr "Sus últimos 30 días: {volume} × {unit} = {monthly} al mes"
+
 #: src/components/workspace/SupportAccessRequestPrompt.tsx:109
 #~ msgid "Their note: “{note}”"
 #~ msgstr "Su nota: «{note}»"
@@ -16143,6 +16274,10 @@ msgstr "Su representante propietario de estos datos. Se añade como observador g
 #: src/components/conversation/LiveMonitorSection.tsx:263
 msgid "Their screen is locked or the tab is hidden. Recording pauses until they come back."
 msgstr "Su pantalla está bloqueada o la pestaña está oculta. La grabación se pausa hasta que vuelva."
+
+#: src/components/ai-provider/ProviderCost.tsx:179
+msgid "Their use in the last 30 days: {volume}"
+msgstr "Su uso en los últimos 30 días: {volume}"
 
 #: src/features/sidebar/shell/UserMenu.tsx:153
 #: src/components/settings/ColorSchemeSettingsCard.tsx:39
@@ -16446,8 +16581,8 @@ msgid "This month"
 msgstr "Este mes"
 
 #: src/components/ai-provider/OrgAiProviderPanel.tsx:148
-msgid "This month: Scaleway included, Google {google}"
-msgstr "Este mes: Scaleway incluido, Google {google}"
+#~ msgid "This month: Scaleway included, Google {google}"
+#~ msgstr "Este mes: Scaleway incluido, Google {google}"
 
 #: src/components/ai-provider/OrgAiProviderPanel.tsx:148
 #~ msgid "This month: Scaleway included, Google EUR {google}"
@@ -16589,6 +16724,14 @@ msgstr "Este proyecto no está recibiendo respuestas ahora mismo."
 #: src/components/project/ProjectLegalBasisSection.tsx:287
 msgid "This project will follow the inherited setting instead: {0} ({1})."
 msgstr "Este proyecto seguirá el ajuste heredado: {0} ({1})."
+
+#: src/components/ai-provider/ProviderCost.tsx:92
+msgid "This project's last 30 days: {volume} × {unit} = {monthly} a month"
+msgstr "Los últimos 30 días de este proyecto: {volume} × {unit} = {monthly} al mes"
+
+#: src/components/ai-provider/ProviderCost.tsx:177
+msgid "This project's use in the last 30 days: {volume}"
+msgstr "El uso de este proyecto en los últimos 30 días: {volume}"
 
 #: src/routes/admin/AdminSettingsRoute.tsx:672
 msgid "This puts the account on dembrane-managed billing: no automatic Mollie charges or auto-expiry."
@@ -17066,7 +17209,7 @@ msgstr "fragmento de transcripción"
 msgid "Transcript retrieval and conversation summaries finish before dependent work continues."
 msgstr "La obtención de transcripciones y los resúmenes de conversación terminan antes de continuar con el trabajo dependiente."
 
-#: src/components/ai-provider/hooks.ts:149
+#: src/components/ai-provider/hooks.ts:157
 msgid "Transcription"
 msgstr "Transcripción"
 
@@ -18185,7 +18328,7 @@ msgstr "No pudimos cobrar a tu método de pago"
 msgid "We couldn't find the page you were looking for. It may have moved."
 msgstr "No encontramos la página que buscabas. Puede que se haya movido."
 
-#: src/components/ai-provider/OrgAiProviderPanel.tsx:71
+#: src/components/ai-provider/OrgAiProviderPanel.tsx:55
 msgid "We couldn't load the AI provider."
 msgstr "No pudimos cargar el proveedor de IA."
 
@@ -18618,6 +18761,11 @@ msgstr "Quién puede ver y colaborar en este proyecto."
 msgid "Who can see this project?"
 msgstr "¿Quién puede ver este proyecto?"
 
+#: src/components/ai-provider/hooks.ts:162
+#: src/components/ai-provider/hooks.ts:168
+msgid "Who hears your audio"
+msgstr "Quién escucha tu audio"
+
 #: src/components/popcorn/PopcornScreenSettings.tsx:97
 msgid "Who holds a stake, and how they relate."
 msgstr "Quiénes son las partes interesadas y cómo se relacionan."
@@ -18625,6 +18773,14 @@ msgstr "Quiénes son las partes interesadas y cómo se relacionan."
 #: src/components/training/WorkspaceTrainingPanel.tsx:46
 msgid "Who on your team holds a current training license. Book a training from your organisation's Training view."
 msgstr "Quién de tu equipo tiene una licencia de formación activa. Reserva una formación desde la sección de Formación de tu organización."
+
+#: src/components/ai-provider/hooks.ts:163
+msgid "Who reads your transcripts"
+msgstr "Quién lee tus transcripciones"
+
+#: src/components/ai-provider/hooks.ts:169
+msgid "Who reads your transcripts: chat, summaries, reports, the map"
+msgstr "Quién lee tus transcripciones: chat, resúmenes, informes, el mapa"
 
 #: src/components/results/ResultRow.tsx:286
 msgid "Why not in this presentation?"
@@ -19402,6 +19558,10 @@ msgstr "Tu invitación sigue pendiente. Inténtalo de nuevo cuando el administra
 msgid "Your invite was already accepted, but you're no longer a member of {resolvedWorkspaceName}. Ask the admin to re-invite you."
 msgstr "Ya habías aceptado tu invitación, pero ya no eres miembro de {resolvedWorkspaceName}. Pide al administrador que te vuelva a invitar."
 
+#: src/components/ai-provider/ProviderCost.tsx:95
+msgid "Your last 30 days: {volume} × {unit} = {monthly} a month"
+msgstr "Tus últimos 30 días: {volume} × {unit} = {monthly} al mes"
+
 #: src/components/billing/BillingManager.tsx:1209
 msgid "Your last payment didn't go through. Your plan stays active. Update your payment method or retry the charge to settle up."
 msgstr "No se pudo procesar tu último pago. Tu plan sigue activo. Actualiza tu método de pago o reintenta el cobro para ponerte al día."
@@ -19536,6 +19696,10 @@ msgstr "Tus respuestas"
 #: src/lib/errors/present.ts:60
 msgid "error.fallback.sign_in"
 msgstr "Tu sesión ha caducado. Vuelve a iniciar sesión para continuar."
+
+#: src/components/ai-provider/ProviderCost.tsx:181
+msgid "Your use in the last 30 days: {volume}"
+msgstr "Tu uso en los últimos 30 días: {volume}"
 
 #~ msgid "Your view has been created. Please wait as we process and analyse the data."
 #~ msgstr "Tu vista ha sido creada. Por favor, espera mientras procesamos y analizamos los datos."

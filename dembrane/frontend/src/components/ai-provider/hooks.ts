@@ -15,15 +15,19 @@ export const AI_JOBS: readonly AiJob[] = ["transcription", "analysis"];
 
 /** What one provider costs for one job, as the server worked it out from the call log. */
 /** The model ids each provider uses for each job, from the deployment's config. */
-export type AiModels = Partial<Record<AiProvider, Partial<Record<AiJob, string[]>>>>;
+export type AiModels = Partial<
+	Record<AiProvider, Partial<Record<AiJob, string[]>>>
+>;
 
 export interface CostLine {
 	job: AiJob;
 	provider: AiProvider;
 	billing: "included" | "on_top";
+	/** The use in the last 30 days: seconds of audio (transcription) or calls (analysis). */
+	volume: number;
 	/** Euros a month at the last 30 days of use; null with no use of this job yet. */
 	monthly_eur: number | null;
-	/** With no use: euros for an hour of audio. */
+	/** Euros for an hour of audio. */
 	per_hour_eur: number | null;
 	/** With no use: euros for 100 analysis calls. */
 	per_100_calls_eur: number | null;
@@ -141,12 +145,42 @@ export const useSetProjectAiProviderMutation = (projectId: string) => {
 	});
 };
 
-/** Its name alone, for a history line. */
+/** Its full name. */
 export const providerName = (p: AiProvider): string =>
 	p === "google" ? t`Google Vertex AI` : t`Scaleway`;
 
+/** The name on a button, where the full one is too long. */
+export const providerShortName = (p: AiProvider): string =>
+	p === "google" ? t`Google` : t`Scaleway`;
+
 export const jobName = (job: AiJob): string =>
 	job === "transcription" ? t`Transcription` : t`Analysis`;
+
+/** What a job decides, said as the question a person has about their data. */
+export const jobQuestion = (job: AiJob): string =>
+	job === "transcription"
+		? t`Who hears your audio`
+		: t`Who reads your transcripts`;
+
+/** The line under a job's name: the question, and for analysis what reads them. */
+export const jobDescription = (job: AiJob): string =>
+	job === "transcription"
+		? t`Who hears your audio`
+		: t`Who reads your transcripts: chat, summaries, reports, the map`;
+
+/** "Scaleway and Google Vertex AI": a list in the reader's language. */
+export const joinList = (items: readonly string[], locale: string): string =>
+	new (
+		Intl as unknown as {
+			ListFormat: new (
+				locale: string,
+				options: { style: string; type: string },
+			) => { format: (list: readonly string[]) => string };
+		}
+	).ListFormat(locale.startsWith("en") ? "en-GB" : locale, {
+		style: "long",
+		type: "conjunction",
+	}).format(items);
 
 /**
  * Euros as the reader's locale writes them ("€12" in English, "€ 12" in Dutch). An estimate is
@@ -166,36 +200,20 @@ export const euros = (
 	}).format(n);
 };
 
-/**
- * The one cost line of a provider card: included in the plan, or about what the account's own
- * last 30 days would cost, or with no use yet the price of an hour of audio or 100 questions.
- * Null when there is nothing honest to say.
- */
-export const costText = (
-	line: CostLine | undefined,
-	locale: string,
-): string | null => {
-	if (!line) return null;
-	if (line.billing === "included") return t`Included in your plan`;
-	if (line.monthly_eur !== null) {
-		const n = euros(line.monthly_eur, locale, "estimate");
-		return t`About ${n} a month at your last 30 days of use, billed on top`;
-	}
-	if (line.per_hour_eur !== null) {
-		const n = euros(line.per_hour_eur, locale);
-		return t`${n} per hour of audio`;
-	}
-	if (line.per_100_calls_eur !== null) {
-		const n = euros(line.per_100_calls_eur, locale);
-		return t`${n} per 100 questions`;
-	}
-	return null;
-};
-
 // "3 Dec 2026": English reads day first here, as dembrane writes dates to customers.
 export const formatDay = (iso: string, locale: string): string =>
 	new Intl.DateTimeFormat(locale.startsWith("en") ? "en-GB" : locale, {
 		day: "numeric",
+		month: "short",
+		year: "numeric",
+	}).format(new Date(iso));
+
+/** "26 Nov 2026, 14:12", in the reader's own time zone. */
+export const formatDayTime = (iso: string, locale: string): string =>
+	new Intl.DateTimeFormat(locale.startsWith("en") ? "en-GB" : locale, {
+		day: "numeric",
+		hour: "2-digit",
+		minute: "2-digit",
 		month: "short",
 		year: "numeric",
 	}).format(new Date(iso));
