@@ -11,7 +11,7 @@ import { PARTICIPANT_BASE_URL } from "@/config";
 import { useLanguage } from "@/hooks/useLanguage";
 import { testId } from "@/lib/testUtils";
 import { cn } from "@/lib/utils";
-import { getSystemCards } from "./onboardingCards";
+import { CONSENT_VERSION, getSystemCards } from "./onboardingCards";
 import {
 	ParticipantInitiateForm,
 	portalHasNothingToAsk,
@@ -74,6 +74,7 @@ const ParticipantOnboardingCards = ({
 	const [checkboxStates, setCheckboxStates] = useState<Record<string, boolean>>(
 		{},
 	);
+	const [consentAccepted, setConsentAccepted] = useState(false);
 	const [animationDirection, setAnimationDirection] = useState("");
 	// The form refused to start: nothing to begin and nowhere to go back to.
 	const [refused, setRefused] = useState(false);
@@ -105,11 +106,23 @@ const ParticipantOnboardingCards = ({
 			.filter(Boolean);
 	}, [searchParams, project.tags]);
 
+	const consent = useMemo(
+		() =>
+			consentAccepted
+				? { accepted: true, version: CONSENT_VERSION }
+				: undefined,
+		[consentAccepted],
+	);
+
 	const InitiateFormComponent = useMemo(
 		() => () => (
-			<ParticipantInitiateForm project={project} onRefusedChange={setRefused} />
+			<ParticipantInitiateForm
+				project={project}
+				consent={consent}
+				onRefusedChange={setRefused}
+			/>
 		),
-		[project],
+		[project, consent],
 	);
 
 	// With no name and no tags to collect, the last card starts the conversation
@@ -301,6 +314,9 @@ const ParticipantOnboardingCards = ({
 		if (currentCard.checkbox?.required) {
 			posthog.capture("consent_given", { project_id: project.id });
 		}
+		if (currentCard.type === "privacy") {
+			setConsentAccepted(true);
+		}
 		if (currentSlideIndex < allSlides.length - 1) {
 			setAnimationDirection("slide-left");
 			setCurrentSlideIndex((prev) => prev + 1);
@@ -317,10 +333,14 @@ const ParticipantOnboardingCards = ({
 	};
 
 	const handleCheckboxChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+		const checked = event.target.checked;
 		setCheckboxStates((prev) => ({
 			...prev,
-			[`${currentSlideIndex}`]: event.target.checked,
+			[`${currentSlideIndex}`]: checked,
 		}));
+		if (currentCard.type === "privacy" && !checked) {
+			setConsentAccepted(false);
+		}
 	};
 
 	return (

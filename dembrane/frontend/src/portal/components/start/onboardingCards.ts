@@ -1194,6 +1194,9 @@ const getAdvancedTutorialCards = (
 	return tutorialCards[lang] || tutorialCards["en-US"] || [];
 };
 
+/** Bumped whenever the recording privacy card wording changes; stored on each conversation. */
+export const CONSENT_VERSION = "2026-11-30";
+
 const getPrivacyCard = (
 	lang: string,
 	legalBasis: LegalBasis = "client-managed",

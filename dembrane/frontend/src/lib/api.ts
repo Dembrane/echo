@@ -166,6 +166,11 @@ export const cloneProjectById = async ({
 	});
 };
 
+export type InitiateConsentPayload = {
+	accepted: boolean;
+	version: string;
+};
+
 export const initiateConversation = async (payload: {
 	projectId: string;
 	email?: string;
@@ -174,10 +179,12 @@ export const initiateConversation = async (payload: {
 	source: string;
 	tagIdList: string[];
 	visitorId?: string;
+	consent?: InitiateConsentPayload;
 }) => {
 	return apiNoAuth.post<unknown, TConversation>(
 		`/participant/projects/${payload.projectId}/conversations/initiate`,
 		{
+			consent: payload.consent,
 			email: payload.email ?? undefined,
 			name: payload.name,
 			pin: payload.pin,

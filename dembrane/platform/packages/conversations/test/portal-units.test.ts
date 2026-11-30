@@ -1,7 +1,10 @@
 import { expect, test } from "bun:test";
 import { ForbiddenError, UnauthenticatedError } from "@dembrane/core";
+import type { Issue } from "@dembrane/legacy-shape";
 import { AudioUrls, sanitizeFilenameComponent, uploadKeyName } from "../src/audio-urls";
 import { ParticipantTokens } from "../src/participant-token";
+import { InitiateBody } from "../src/portal/routes";
+import { resolveConsentColumns } from "../src/portal/service";
 
 const C = "c1000000-0000-4000-8000-000000000001";
 const P = "f0000000-0000-4000-8000-000000000001";
@@ -74,4 +77,66 @@ test("an upload's key name is short and safe and keeps the extension", () => {
   const long = uploadKeyName(`${"ab ".repeat(200)}.m4a`);
   expect(long.length).toBeLessThanOrEqual(84);
   expect(long.endsWith("ab.m4a")).toBe(true);
+});
+
+test("InitiateBody accepts optional consent and enforces max 32 chars on consent.version", () => {
+  const withoutIssues: Issue[] = [];
+  const without = InitiateBody.parse({ name: "P", pin: "" }, ["body"], withoutIssues);
+  expect(withoutIssues).toEqual([]);
+  expect(without).toMatchObject({ data: { consent: null } });
+
+  const withIssues: Issue[] = [];
+  const accepted = InitiateBody.parse(
+    { name: "P", pin: "", consent: { accepted: true, version: "2026-11-30" } },
+    ["body"],
+    withIssues,
+  );
+  expect(withIssues).toEqual([]);
+  expect(accepted).toMatchObject({
+    data: { consent: { accepted: true, version: "2026-11-30" } },
+  });
+
+  const tooLongIssues: Issue[] = [];
+  InitiateBody.parse(
+    { name: "P", pin: "", consent: { accepted: true, version: "v".repeat(33) } },
+    ["body"],
+    tooLongIssues,
+  );
+  expect(tooLongIssues).toHaveLength(1);
+  expect(tooLongIssues[0]?.type).toBe("string_too_long");
+
+  const emptyIssues: Issue[] = [];
+  InitiateBody.parse(
+    { name: "P", pin: "", consent: { accepted: true, version: "" } },
+    ["body"],
+    emptyIssues,
+  );
+  expect(emptyIssues).toHaveLength(1);
+  expect(emptyIssues[0]?.type).toBe("string_too_short");
+});
+
+test("resolveConsentColumns always stamps server basis and stamps accepted timestamp and version only when accepted", () => {
+  const now = "2026-11-30T12:00:00.000Z";
+  expect(resolveConsentColumns("consent", { accepted: true, version: "2026-11-30" }, now)).toEqual({
+    consent_basis: "consent",
+    consent_accepted_at: now,
+    consent_version: "2026-11-30",
+  });
+  expect(resolveConsentColumns("client-managed", null, now)).toEqual({
+    consent_basis: "client-managed",
+    consent_accepted_at: null,
+    consent_version: null,
+  });
+  expect(resolveConsentColumns("dembrane-events", undefined, now)).toEqual({
+    consent_basis: "dembrane-events",
+    consent_accepted_at: null,
+    consent_version: null,
+  });
+  expect(resolveConsentColumns("consent", { accepted: false, version: "2026-11-30" }, now)).toEqual(
+    {
+      consent_basis: "consent",
+      consent_accepted_at: null,
+      consent_version: null,
+    },
+  );
 });

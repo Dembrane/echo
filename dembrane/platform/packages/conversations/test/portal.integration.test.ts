@@ -139,6 +139,59 @@ run("portal uploads and audio routes", () => {
     expect(links.map((l) => l.project_tag_id)).toEqual([tag]);
   });
 
+  test("initiate stamps recording consent columns from server legal basis and accepted consent payload", async () => {
+    await seed(sql, newId());
+    await sql`update project set legal_basis = 'consent' where id = ${PROJECT}`;
+    try {
+      const withConsent = await post(
+        `/api/participant/projects/${PROJECT}/conversations/initiate`,
+        {
+          name: "Consented",
+          pin: "",
+          consent: { accepted: true, version: "2026-11-30", basis: "spoofed" },
+        },
+      );
+      expect(withConsent.status).toBe(200);
+      const { id: acceptedId } = (await withConsent.json()) as { id: string };
+      const [acceptedRow] = await sql`
+        select consent_accepted_at, consent_version, consent_basis
+        from conversation
+        where id = ${acceptedId}
+      `;
+      expect(acceptedRow?.consent_basis).toBe("consent");
+      expect(acceptedRow?.consent_version).toBe("2026-11-30");
+      expect(acceptedRow?.consent_accepted_at).not.toBeNull();
+
+      const tooLong = await post(`/api/participant/projects/${PROJECT}/conversations/initiate`, {
+        name: "Overlong",
+        pin: "",
+        consent: { accepted: true, version: "x".repeat(33) },
+      });
+      expect(tooLong.status).toBe(422);
+    } finally {
+      await sql`update project set legal_basis = null where id = ${PROJECT}`;
+    }
+
+    // Without consent (e.g. older dembrane-go clients): backward-compatible, basis still stamped.
+    const withoutConsent = await post(
+      `/api/participant/projects/${PROJECT}/conversations/initiate`,
+      {
+        name: "LegacyClient",
+        pin: "",
+      },
+    );
+    expect(withoutConsent.status).toBe(200);
+    const { id: legacyId } = (await withoutConsent.json()) as { id: string };
+    const [legacyRow] = await sql`
+      select consent_accepted_at, consent_version, consent_basis
+      from conversation
+      where id = ${legacyId}
+    `;
+    expect(legacyRow?.consent_basis).toBe("client-managed");
+    expect(legacyRow?.consent_accepted_at).toBeNull();
+    expect(legacyRow?.consent_version).toBeNull();
+  });
+
   test("replies: oldest first, only through the conversation's own project", async () => {
     const conv = newId();
     await seed(sql, conv);
