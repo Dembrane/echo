@@ -35,6 +35,7 @@ run("migrate", () => {
   beforeAll(async () => {
     for (const db of [
       "mig_fresh",
+      "mig_constraints",
       "mig_adopt",
       "mig_hold",
       "mig_guard",
@@ -69,6 +70,49 @@ run("migrate", () => {
     expect(second).toEqual({ adoptedBaseline: false, applied: 0 });
     // The whole chain on an empty database takes about half a second alone, and several
     // seconds while the rest of the suite runs in parallel against the same server.
+  }, 30_000);
+
+  // Builds its own database, like the tests below: it must not depend on another test having
+  // migrated one first.
+  test("the provider constraints are added not validated, and still refuse a bad value", async () => {
+    const url = `${base}/mig_constraints`;
+    // Each step names itself if it stalls, so a slow server is told apart from a slow query.
+    const within = <T>(step: string, work: Promise<T>) =>
+      Promise.race([
+        work,
+        Bun.sleep(15_000).then(() => {
+          throw new Error(`${step} did not answer in 15 s`);
+        }),
+      ]);
+    await within("the migration", migrate(url, { appEnv: "test" }));
+    const db = postgres(url, { max: 1, onnotice: () => {}, connect_timeout: 10 });
+    try {
+      const rows = await within(
+        "the constraint listing",
+        db<{ conname: string; convalidated: boolean }[]>`
+          select conname, convalidated from pg_constraint
+          where conname in ('org_ai_providers_check', 'org_ai_default_provider_check',
+            'project_ai_provider_check', 'conversation_ai_provider_check')`,
+      );
+      expect(rows.map((r) => r.conname).sort()).toEqual([
+        "conversation_ai_provider_check",
+        "org_ai_default_provider_check",
+        "org_ai_providers_check",
+        "project_ai_provider_check",
+      ]);
+      // Validating scans the table while the release's locks are held: a later migration does it.
+      expect(rows.every((r) => !r.convalidated)).toBe(true);
+      const bad = await within(
+        "the insert of a bad value",
+        db`insert into org (id, name, ai_default_provider) values (gen_random_uuid(), 'x', 'nowhere')`.then(
+          () => null,
+          (e: unknown) => e as Error,
+        ),
+      );
+      expect(bad?.message).toMatch(/org_ai_default_provider_check/);
+    } finally {
+      await db.end({ timeout: 5 });
+    }
   }, 30_000);
 
   test("adopts a database that already has the schema without re-running the baseline", async () => {
