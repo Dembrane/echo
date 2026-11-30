@@ -12,11 +12,9 @@ import {
 	Title,
 	UnstyledButton,
 } from "@mantine/core";
-import { LockSimpleIcon } from "@phosphor-icons/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useContext, useState } from "react";
 import { ChangeLog } from "@/components/ai-provider/ChangeLog";
-import { logEntries } from "@/components/ai-provider/changeLog";
 import { CostVariantContext } from "@/components/ai-provider/costVariant";
 import {
 	AI_JOBS,
@@ -34,6 +32,7 @@ import {
 } from "@/components/ai-provider/hooks";
 import { JobCost } from "@/components/ai-provider/JobCost";
 import { AlsoEnabled, JobRow } from "@/components/ai-provider/JobRow";
+import { logEntries } from "@/components/ai-provider/logEntries";
 import { ProviderIdentity } from "@/components/ai-provider/ProviderIdentity";
 import { toast } from "@/components/common/Toaster";
 import { notifyError } from "@/components/error/notifyError";
@@ -311,7 +310,7 @@ function EditForm({
 		<Stack gap="lg">
 			{data.jobs.map((job) => (
 				<Stack key={job} gap="sm" data-testid={`edit-job-${job}`}>
-					<Stack gap={2}>
+					<Stack gap="xs">
 						<Title order={5}>{jobName(job)}</Title>
 						<Text size="sm" c="dimmed">
 							{jobDescription(job)}
@@ -364,11 +363,6 @@ function EditForm({
 										checked={on}
 										readOnly={locked}
 										aria-readonly={locked || undefined}
-										thumbIcon={
-											locked ? (
-												<LockSimpleIcon size={10} weight="bold" />
-											) : undefined
-										}
 										styles={locked ? { track: { cursor: "default" } } : {}}
 										onChange={(e) => {
 											const checked = e.currentTarget.checked;

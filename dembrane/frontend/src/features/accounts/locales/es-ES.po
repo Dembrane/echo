@@ -239,15 +239,15 @@ msgstr "{oldName} ya no lo firma, y el enlace que enviamos a {oldFirst} deja de 
 msgid "{org} invited you to sign"
 msgstr "{org} te ha invitado a firmar"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:82
+#: src/features/accounts/staff/AiProviderSection.tsx:81
 msgid "{provider} enabled for {job}"
 msgstr "{provider} activado para {job}"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:85
+#: src/features/accounts/staff/AiProviderSection.tsx:84
 msgid "{provider} is now the default for {job}"
 msgstr "{provider} ahora es el predeterminado para {job}"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:84
+#: src/features/accounts/staff/AiProviderSection.tsx:83
 msgid "{provider} removed from {job}"
 msgstr "{provider} eliminado de {job}"
 
@@ -323,19 +323,19 @@ msgstr "Puede que una invitación más reciente la haya sustituido. Pide a quien
 msgid "A photo or scan of your signature, PNG or JPEG."
 msgstr "Una foto o escaneo de tu firma, en PNG o JPEG."
 
-#: src/features/accounts/staff/AiProviderSection.tsx:138
+#: src/features/accounts/staff/AiProviderSection.tsx:137
 msgid "A project back on the account default"
 msgstr "Un proyecto vuelve al valor predeterminado de la cuenta"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:133
+#: src/features/accounts/staff/AiProviderSection.tsx:132
 msgid "A project back on the account default for {job}"
 msgstr "Un proyecto vuelve al valor predeterminado de la cuenta para {job}"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:126
+#: src/features/accounts/staff/AiProviderSection.tsx:125
 msgid "A project moved to {provider}"
 msgstr "Un proyecto se ha cambiado a {provider}"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:121
+#: src/features/accounts/staff/AiProviderSection.tsx:120
 msgid "A project moved to {provider} for {job}"
 msgstr "Un proyecto se ha cambiado a {provider} para {job}"
 
@@ -503,8 +503,8 @@ msgstr "Dirección (línea 2)"
 #~ msgid "Admin"
 #~ msgstr "Administrador"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:177
-#: src/features/accounts/staff/AiProviderSection.tsx:262
+#: src/features/accounts/staff/AiProviderSection.tsx:176
+#: src/features/accounts/staff/AiProviderSection.tsx:261
 msgid "AI provider"
 msgstr "Proveedor de IA"
 
@@ -512,7 +512,7 @@ msgstr "Proveedor de IA"
 msgid "AI provider changed"
 msgstr "Proveedor de IA modificado"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:306
+#: src/features/accounts/staff/AiProviderSection.tsx:305
 msgid "AI provider saved"
 msgstr "Proveedor de IA guardado"
 
@@ -739,7 +739,7 @@ msgstr "Puede editar"
 #: src/features/accounts/staff/SendOfferModals.tsx:83
 #: src/features/accounts/staff/EmailCustomerModal.tsx:134
 #: src/features/accounts/staff/CustomerSigner.tsx:332
-#: src/features/accounts/staff/AiProviderSection.tsx:433
+#: src/features/accounts/staff/AiProviderSection.tsx:427
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:266
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:329
 #: src/features/accounts/customer/WhoSigns.tsx:517
@@ -895,7 +895,7 @@ msgstr "Elige una opción."
 msgid "Choose someone"
 msgstr "Elegir a alguien"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:413
+#: src/features/accounts/staff/AiProviderSection.tsx:407
 msgid "Choose the ticket"
 msgstr "Elige el ticket"
 
@@ -1094,7 +1094,7 @@ msgstr "Fecha de firma"
 msgid "Declined"
 msgstr "Rechazado"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:393
+#: src/features/accounts/staff/AiProviderSection.tsx:387
 msgid "Default"
 msgstr "Predeterminado"
 
@@ -1310,7 +1310,7 @@ msgstr "Vence el {due}"
 msgid "Dutch VAT"
 msgstr "IVA neerlandés"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:186
+#: src/features/accounts/staff/AiProviderSection.tsx:185
 #: src/features/accounts/customer/BillingForm.tsx:308
 msgid "Edit"
 msgstr "Editar"
@@ -1372,7 +1372,7 @@ msgstr "Vacío: la de la plantilla. Una línea en blanco empieza un párrafo."
 #~ msgid "Enable it to push offers and tasks. They get an Account page with a billing details step."
 #~ msgstr "Habilítala para enviar ofertas y tareas. Recibirán una página de Cuenta con un paso para los datos de facturación."
 
-#: src/features/accounts/staff/AiProviderSection.tsx:363
+#: src/features/accounts/staff/AiProviderSection.tsx:362
 msgid "Enabled"
 msgstr "Activado"
 
@@ -1578,7 +1578,7 @@ msgstr "Ir a tus tareas"
 msgid "Goes on the invoice"
 msgstr "Aparece en la factura"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:215
+#: src/features/accounts/staff/AiProviderSection.tsx:214
 msgid "Google this month: {google}"
 msgstr "Google este mes: {google}"
 
@@ -2678,19 +2678,19 @@ msgstr "Precio"
 msgid "Progress"
 msgstr "Progreso"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:137
+#: src/features/accounts/staff/AiProviderSection.tsx:136
 msgid "Project {name} back on the account default"
 msgstr "El proyecto {name} vuelve al valor predeterminado de la cuenta"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:132
+#: src/features/accounts/staff/AiProviderSection.tsx:131
 msgid "Project {name} back on the account default for {job}"
 msgstr "El proyecto {name} vuelve al valor predeterminado de la cuenta para {job}"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:125
+#: src/features/accounts/staff/AiProviderSection.tsx:124
 msgid "Project {name} moved to {provider}"
 msgstr "El proyecto {name} se ha cambiado a {provider}"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:120
+#: src/features/accounts/staff/AiProviderSection.tsx:119
 msgid "Project {name} moved to {provider} for {job}"
 msgstr "El proyecto {name} se ha cambiado a {provider} para {job}"
 
@@ -2933,7 +2933,7 @@ msgstr "representar al personal o a las partes interesadas"
 msgid "Represents staff or stakeholders"
 msgstr "Representa al personal o a las partes interesadas"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:412
+#: src/features/accounts/staff/AiProviderSection.tsx:406
 msgid "Request"
 msgstr "Solicitud"
 
@@ -3013,7 +3013,7 @@ msgid "run the rollout"
 msgstr "dirigir la implantación"
 
 #: src/features/accounts/staff/FieldEditorRoute.tsx:281
-#: src/features/accounts/staff/AiProviderSection.tsx:430
+#: src/features/accounts/staff/AiProviderSection.tsx:424
 #: src/features/accounts/customer/room/FirstVisitQuestion.tsx:91
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:278
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:287
@@ -3217,7 +3217,7 @@ msgid "Shares add up to {0}%"
 msgstr "Las partes suman {0}%"
 
 #: src/features/accounts/staff/DemoRoute.tsx:348
-#: src/features/accounts/staff/AiProviderSection.tsx:230
+#: src/features/accounts/staff/AiProviderSection.tsx:229
 #: src/features/accounts/staff/AccountCardRoute.tsx:1027
 msgid "Show all"
 msgstr "Mostrar todo"
@@ -3429,7 +3429,7 @@ msgstr "Lo firma alguien con autorización para aceptar el tratamiento de datos 
 msgid "Something went wrong"
 msgstr "Algo ha salido mal"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:221
+#: src/features/accounts/staff/AiProviderSection.tsx:220
 #: src/features/accounts/staff/AccountCardRoute.tsx:1015
 msgid "Staff"
 msgstr "Equipo"

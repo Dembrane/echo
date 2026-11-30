@@ -3933,7 +3933,7 @@ msgstr "Chiudi e vai a dembrane"
 #~ msgid "Close results review"
 #~ msgstr "Chiudi la revisione dei risultati"
 
-#: src/components/ai-provider/ProviderIdentity.tsx:51
+#: src/components/ai-provider/ProviderIdentity.tsx:52
 msgid "Closed model: Gemini, slightly better quality"
 msgstr "Modello chiuso: Gemini, qualità leggermente migliore"
 
@@ -6141,7 +6141,7 @@ msgstr "Costo stimato"
 msgid "Estimated total: €{estimated}"
 msgstr "Totale stimato: €{estimated}"
 
-#: src/components/ai-provider/ProviderIdentity.tsx:39
+#: src/components/ai-provider/ProviderIdentity.tsx:40
 msgid "EU"
 msgstr "UE"
 
@@ -10800,11 +10800,11 @@ msgstr "Apri la mappa"
 msgid "Open menu"
 msgstr "Apri il menu"
 
-#: src/components/ai-provider/ProviderIdentity.tsx:55
+#: src/components/ai-provider/ProviderIdentity.tsx:56
 msgid "Open model: {list}"
 msgstr "Modello aperto: {list}"
 
-#: src/components/ai-provider/ProviderIdentity.tsx:55
+#: src/components/ai-provider/ProviderIdentity.tsx:56
 msgid "Open models: {list}"
 msgstr "Modelli aperti: {list}"
 
@@ -11179,7 +11179,7 @@ msgstr "Piano a pagamento"
 #~ msgid "Panel settings"
 #~ msgstr "Impostazioni pannello"
 
-#: src/components/ai-provider/ProviderIdentity.tsx:39
+#: src/components/ai-provider/ProviderIdentity.tsx:40
 msgid "Paris"
 msgstr "Parigi"
 

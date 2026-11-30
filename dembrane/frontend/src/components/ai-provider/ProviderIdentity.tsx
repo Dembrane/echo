@@ -4,6 +4,7 @@ import { Box, Group, Stack, Text } from "@mantine/core";
 import { CheckCircleIcon } from "@phosphor-icons/react";
 import googleCloudMark from "@/assets/google-cloud.svg";
 import scalewayMark from "@/assets/scaleway.svg";
+import { lightRoles } from "@/colors";
 import { type AiProvider, providerName } from "./hooks";
 
 // The marks are the official Scaleway and Google Cloud logos from simple-icons (CC0 1.0),
@@ -69,8 +70,8 @@ export const ProviderLogo = ({
 			alignItems: "center",
 			// Always light: the marks are drawn for a white ground, and the purple one
 			// loses its contrast on the dark surface.
-			background: "#ffffff",
-			border: "var(--app-stroke) solid #d9d9d6",
+			background: lightRoles.onFill,
+			border: `var(--app-stroke) solid ${lightRoles.pressed}`,
 			display: "flex",
 			flexShrink: 0,
 			height: size,
@@ -93,18 +94,17 @@ export const InUse = () => (
 	<Group
 		gap={4}
 		wrap="nowrap"
-		px={8}
-		py={2}
+		px="sm"
+		py="xs"
 		w="fit-content"
 		data-testid="in-use"
 		style={{
 			background: "var(--app-action-tint)",
 			border: "var(--app-stroke) solid var(--app-action)",
-			borderRadius: 999,
 			color: "var(--app-action)",
 		}}
 	>
-		<CheckCircleIcon size={16} weight="fill" aria-hidden />
+		<CheckCircleIcon size={16} aria-hidden />
 		<Text size="xs" c="inherit">
 			<Trans>In use</Trans>
 		</Text>
@@ -125,7 +125,7 @@ export const ProviderIdentity = ({
 	return (
 		<Group gap="sm" wrap="nowrap" align="flex-start">
 			<ProviderLogo provider={provider} />
-			<Stack gap={6} style={{ minWidth: 0 }}>
+			<Stack gap="xs" style={{ minWidth: 0 }}>
 				<Text size="sm">
 					{providerPlace(provider)}
 					{names && `\u00a0· ${names}`}

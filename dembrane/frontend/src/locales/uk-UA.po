@@ -3933,7 +3933,7 @@ msgstr "Закрити й перейти до dembrane"
 #~ msgid "Close results review"
 #~ msgstr "Закрити перегляд результатів"
 
-#: src/components/ai-provider/ProviderIdentity.tsx:51
+#: src/components/ai-provider/ProviderIdentity.tsx:52
 msgid "Closed model: Gemini, slightly better quality"
 msgstr "Закрита модель: Gemini, трохи вища якість"
 
@@ -6141,7 +6141,7 @@ msgstr "Орієнтовна вартість"
 msgid "Estimated total: €{estimated}"
 msgstr "Орієнтовна сума: €{estimated}"
 
-#: src/components/ai-provider/ProviderIdentity.tsx:39
+#: src/components/ai-provider/ProviderIdentity.tsx:40
 msgid "EU"
 msgstr "ЄС"
 
@@ -10800,11 +10800,11 @@ msgstr "Відкрити мапу"
 msgid "Open menu"
 msgstr "Відкрити меню"
 
-#: src/components/ai-provider/ProviderIdentity.tsx:55
+#: src/components/ai-provider/ProviderIdentity.tsx:56
 msgid "Open model: {list}"
 msgstr "Відкрита модель: {list}"
 
-#: src/components/ai-provider/ProviderIdentity.tsx:55
+#: src/components/ai-provider/ProviderIdentity.tsx:56
 msgid "Open models: {list}"
 msgstr "Відкриті моделі: {list}"
 
@@ -11179,7 +11179,7 @@ msgstr "Платний тариф"
 #~ msgid "Panel settings"
 #~ msgstr "Налаштування панелі"
 
-#: src/components/ai-provider/ProviderIdentity.tsx:39
+#: src/components/ai-provider/ProviderIdentity.tsx:40
 msgid "Paris"
 msgstr "Париж"
 

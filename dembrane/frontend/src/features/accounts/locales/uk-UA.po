@@ -239,15 +239,15 @@ msgstr "{oldName} більше не підписує, і посилання, я�
 msgid "{org} invited you to sign"
 msgstr "{org} запрошує вас підписати"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:82
+#: src/features/accounts/staff/AiProviderSection.tsx:81
 msgid "{provider} enabled for {job}"
 msgstr "{provider} увімкнено для {job}"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:85
+#: src/features/accounts/staff/AiProviderSection.tsx:84
 msgid "{provider} is now the default for {job}"
 msgstr "{provider} тепер за замовчуванням для {job}"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:84
+#: src/features/accounts/staff/AiProviderSection.tsx:83
 msgid "{provider} removed from {job}"
 msgstr "{provider} видалено з {job}"
 
@@ -323,19 +323,19 @@ msgstr "Можливо, його замінило новіше запрошен�
 msgid "A photo or scan of your signature, PNG or JPEG."
 msgstr "Фото чи скан вашого підпису у форматі PNG або JPEG."
 
-#: src/features/accounts/staff/AiProviderSection.tsx:138
+#: src/features/accounts/staff/AiProviderSection.tsx:137
 msgid "A project back on the account default"
 msgstr "Проєкт повернуто до стандартних налаштувань акаунта"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:133
+#: src/features/accounts/staff/AiProviderSection.tsx:132
 msgid "A project back on the account default for {job}"
 msgstr "Проєкт повернуто до стандартних налаштувань акаунта для {job}"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:126
+#: src/features/accounts/staff/AiProviderSection.tsx:125
 msgid "A project moved to {provider}"
 msgstr "Проєкт переведено на {provider}"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:121
+#: src/features/accounts/staff/AiProviderSection.tsx:120
 msgid "A project moved to {provider} for {job}"
 msgstr "Проєкт переведено на {provider} для {job}"
 
@@ -503,8 +503,8 @@ msgstr "Адреса (рядок 2)"
 #~ msgid "Admin"
 #~ msgstr "Адміністратор"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:177
-#: src/features/accounts/staff/AiProviderSection.tsx:262
+#: src/features/accounts/staff/AiProviderSection.tsx:176
+#: src/features/accounts/staff/AiProviderSection.tsx:261
 msgid "AI provider"
 msgstr "Постачальник ШІ"
 
@@ -512,7 +512,7 @@ msgstr "Постачальник ШІ"
 msgid "AI provider changed"
 msgstr "Постачальника ШІ змінено"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:306
+#: src/features/accounts/staff/AiProviderSection.tsx:305
 msgid "AI provider saved"
 msgstr "Постачальника ШІ збережено"
 
@@ -739,7 +739,7 @@ msgstr "Може редагувати"
 #: src/features/accounts/staff/SendOfferModals.tsx:83
 #: src/features/accounts/staff/EmailCustomerModal.tsx:134
 #: src/features/accounts/staff/CustomerSigner.tsx:332
-#: src/features/accounts/staff/AiProviderSection.tsx:433
+#: src/features/accounts/staff/AiProviderSection.tsx:427
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:266
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:329
 #: src/features/accounts/customer/WhoSigns.tsx:517
@@ -895,7 +895,7 @@ msgstr "Виберіть один варіант."
 msgid "Choose someone"
 msgstr "Вибрати когось"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:413
+#: src/features/accounts/staff/AiProviderSection.tsx:407
 msgid "Choose the ticket"
 msgstr "Виберіть тікет"
 
@@ -1094,7 +1094,7 @@ msgstr "Дата підписання"
 msgid "Declined"
 msgstr "Відхилено"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:393
+#: src/features/accounts/staff/AiProviderSection.tsx:387
 msgid "Default"
 msgstr "За замовчуванням"
 
@@ -1310,7 +1310,7 @@ msgstr "Сплатити до {due}"
 msgid "Dutch VAT"
 msgstr "Нідерландський ПДВ"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:186
+#: src/features/accounts/staff/AiProviderSection.tsx:185
 #: src/features/accounts/customer/BillingForm.tsx:308
 msgid "Edit"
 msgstr "Редагувати"
@@ -1372,7 +1372,7 @@ msgstr "Порожньо: текст шаблону. Порожній рядок
 #~ msgid "Enable it to push offers and tasks. They get an Account page with a billing details step."
 #~ msgstr "Увімкніть, щоб надсилати пропозиції та завдання. З'явиться сторінка облікового запису з кроком платіжних даних."
 
-#: src/features/accounts/staff/AiProviderSection.tsx:363
+#: src/features/accounts/staff/AiProviderSection.tsx:362
 msgid "Enabled"
 msgstr "Увімкнено"
 
@@ -1578,7 +1578,7 @@ msgstr "До Ваших завдань"
 msgid "Goes on the invoice"
 msgstr "Буде в рахунку"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:215
+#: src/features/accounts/staff/AiProviderSection.tsx:214
 msgid "Google this month: {google}"
 msgstr "Google цього місяця: {google}"
 
@@ -2678,19 +2678,19 @@ msgstr "Ціна"
 msgid "Progress"
 msgstr "Прогрес"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:137
+#: src/features/accounts/staff/AiProviderSection.tsx:136
 msgid "Project {name} back on the account default"
 msgstr "Проєкт {name} повернуто до стандартних налаштувань акаунта"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:132
+#: src/features/accounts/staff/AiProviderSection.tsx:131
 msgid "Project {name} back on the account default for {job}"
 msgstr "Проєкт {name} повернуто до стандартних налаштувань акаунта для {job}"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:125
+#: src/features/accounts/staff/AiProviderSection.tsx:124
 msgid "Project {name} moved to {provider}"
 msgstr "Проєкт {name} переведено на {provider}"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:120
+#: src/features/accounts/staff/AiProviderSection.tsx:119
 msgid "Project {name} moved to {provider} for {job}"
 msgstr "Проєкт {name} переведено на {provider} для {job}"
 
@@ -2933,7 +2933,7 @@ msgstr "представляти працівників чи зацікавле�
 msgid "Represents staff or stakeholders"
 msgstr "Представляє працівників чи зацікавлених осіб"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:412
+#: src/features/accounts/staff/AiProviderSection.tsx:406
 msgid "Request"
 msgstr "Запит"
 
@@ -3013,7 +3013,7 @@ msgid "run the rollout"
 msgstr "керувати впровадженням"
 
 #: src/features/accounts/staff/FieldEditorRoute.tsx:281
-#: src/features/accounts/staff/AiProviderSection.tsx:430
+#: src/features/accounts/staff/AiProviderSection.tsx:424
 #: src/features/accounts/customer/room/FirstVisitQuestion.tsx:91
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:278
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:287
@@ -3217,7 +3217,7 @@ msgid "Shares add up to {0}%"
 msgstr "Частки разом становлять {0}%"
 
 #: src/features/accounts/staff/DemoRoute.tsx:348
-#: src/features/accounts/staff/AiProviderSection.tsx:230
+#: src/features/accounts/staff/AiProviderSection.tsx:229
 #: src/features/accounts/staff/AccountCardRoute.tsx:1027
 msgid "Show all"
 msgstr "Показати всі"
@@ -3429,7 +3429,7 @@ msgstr "Підписує особа, уповноважена погоджува
 msgid "Something went wrong"
 msgstr "Щось пішло не так"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:221
+#: src/features/accounts/staff/AiProviderSection.tsx:220
 #: src/features/accounts/staff/AccountCardRoute.tsx:1015
 msgid "Staff"
 msgstr "Команда"

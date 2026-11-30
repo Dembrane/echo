@@ -3933,7 +3933,7 @@ msgstr "Zavřít a přejít do dembrane"
 #~ msgid "Close results review"
 #~ msgstr "Zavřít kontrolu výsledků"
 
-#: src/components/ai-provider/ProviderIdentity.tsx:51
+#: src/components/ai-provider/ProviderIdentity.tsx:52
 msgid "Closed model: Gemini, slightly better quality"
 msgstr "Uzavřený model: Gemini, o něco lepší kvalita"
 
@@ -6141,7 +6141,7 @@ msgstr "Odhadované náklady"
 msgid "Estimated total: €{estimated}"
 msgstr "Odhadem celkem: {estimated} €"
 
-#: src/components/ai-provider/ProviderIdentity.tsx:39
+#: src/components/ai-provider/ProviderIdentity.tsx:40
 msgid "EU"
 msgstr "EU"
 
@@ -10800,11 +10800,11 @@ msgstr "Otevřít mapu"
 msgid "Open menu"
 msgstr "Otevřít nabídku"
 
-#: src/components/ai-provider/ProviderIdentity.tsx:55
+#: src/components/ai-provider/ProviderIdentity.tsx:56
 msgid "Open model: {list}"
 msgstr "Otevřený model: {list}"
 
-#: src/components/ai-provider/ProviderIdentity.tsx:55
+#: src/components/ai-provider/ProviderIdentity.tsx:56
 msgid "Open models: {list}"
 msgstr "Otevřené modely: {list}"
 
@@ -11179,7 +11179,7 @@ msgstr "Placený tarif"
 #~ msgid "Panel settings"
 #~ msgstr "Nastavení panelu"
 
-#: src/components/ai-provider/ProviderIdentity.tsx:39
+#: src/components/ai-provider/ProviderIdentity.tsx:40
 msgid "Paris"
 msgstr "Paříž"
 

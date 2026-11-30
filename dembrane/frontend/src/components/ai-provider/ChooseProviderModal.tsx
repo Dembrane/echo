@@ -66,7 +66,7 @@ export const ChooseProviderModal = ({
 									<Radio.Indicator checked={checked} mt={8} aria-hidden />
 									<ProviderLogo provider={p} />
 									<Stack gap={8} style={{ flex: 1, minWidth: 0 }}>
-										<Stack gap={2}>
+										<Stack gap="xs">
 											<Text size="sm">{providerPlace(p)}</Text>
 											{note && (
 												<Text size="sm" c="dimmed">
@@ -77,7 +77,7 @@ export const ChooseProviderModal = ({
 										{p === effective && <InUse />}
 										{line &&
 											(variant === "compare" ? (
-												<Stack gap={2}>
+												<Stack gap="xs">
 													<ComparedFigure line={line} whose="project" />
 													{line.billing === "on_top" && (
 														<Text size="xs" c="dimmed">

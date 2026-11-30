@@ -3,7 +3,6 @@ import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
 import { Box, Stack, Text, Title } from "@mantine/core";
 import type { ReactNode } from "react";
-import type { LogEntry } from "./changeLog";
 import {
 	formatDay,
 	formatDayTime,
@@ -11,6 +10,7 @@ import {
 	joinList,
 	providerName,
 } from "./hooks";
+import type { LogEntry } from "./logEntries";
 
 /** "Analysis: Scaleway → Google Vertex AI" */
 export const entryText = (e: LogEntry, locale: string): string => {
@@ -85,7 +85,7 @@ export const ChangeLog = ({
 							>
 								{formatDayTime(e.at, i18n.locale)}
 							</Text>
-							<Stack gap={2} style={{ flex: "1 1 240px", minWidth: 0 }}>
+							<Stack gap="xs" style={{ flex: "1 1 240px", minWidth: 0 }}>
 								<Text size="sm">
 									<Arrowed text={entryText(e, i18n.locale)} />
 								</Text>

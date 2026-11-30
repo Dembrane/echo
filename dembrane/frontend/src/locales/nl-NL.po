@@ -3930,7 +3930,7 @@ msgstr "Sluiten en naar dembrane"
 #~ msgid "Close results review"
 #~ msgstr "Resultaten nakijken sluiten"
 
-#: src/components/ai-provider/ProviderIdentity.tsx:51
+#: src/components/ai-provider/ProviderIdentity.tsx:52
 msgid "Closed model: Gemini, slightly better quality"
 msgstr "Gesloten model: Gemini, iets betere kwaliteit"
 
@@ -6138,7 +6138,7 @@ msgstr "Geschatte kosten"
 msgid "Estimated total: €{estimated}"
 msgstr "Geschat totaal: €{estimated}"
 
-#: src/components/ai-provider/ProviderIdentity.tsx:39
+#: src/components/ai-provider/ProviderIdentity.tsx:40
 msgid "EU"
 msgstr "EU"
 
@@ -10797,11 +10797,11 @@ msgstr "Kaart openen"
 msgid "Open menu"
 msgstr "Menu openen"
 
-#: src/components/ai-provider/ProviderIdentity.tsx:55
+#: src/components/ai-provider/ProviderIdentity.tsx:56
 msgid "Open model: {list}"
 msgstr "Open model: {list}"
 
-#: src/components/ai-provider/ProviderIdentity.tsx:55
+#: src/components/ai-provider/ProviderIdentity.tsx:56
 msgid "Open models: {list}"
 msgstr "Open modellen: {list}"
 
@@ -11176,7 +11176,7 @@ msgstr "Betaald abonnement"
 #~ msgid "Panel settings"
 #~ msgstr "Paneelinstellingen"
 
-#: src/components/ai-provider/ProviderIdentity.tsx:39
+#: src/components/ai-provider/ProviderIdentity.tsx:40
 msgid "Paris"
 msgstr "Parijs"
 

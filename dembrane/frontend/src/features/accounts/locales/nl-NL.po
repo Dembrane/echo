@@ -239,15 +239,15 @@ msgstr "{oldName} ondertekent het dan niet meer en de link die we {oldFirst} stu
 msgid "{org} invited you to sign"
 msgstr "{org} vraagt je om te ondertekenen"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:82
+#: src/features/accounts/staff/AiProviderSection.tsx:81
 msgid "{provider} enabled for {job}"
 msgstr "{provider} ingeschakeld voor {job}"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:85
+#: src/features/accounts/staff/AiProviderSection.tsx:84
 msgid "{provider} is now the default for {job}"
 msgstr "{provider} is nu de standaard voor {job}"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:84
+#: src/features/accounts/staff/AiProviderSection.tsx:83
 msgid "{provider} removed from {job}"
 msgstr "{provider} verwijderd van {job}"
 
@@ -323,19 +323,19 @@ msgstr "Misschien is er een nieuwere uitnodiging verstuurd. Vraag degene die je 
 msgid "A photo or scan of your signature, PNG or JPEG."
 msgstr "Een foto of scan van je handtekening, PNG of JPEG."
 
-#: src/features/accounts/staff/AiProviderSection.tsx:138
+#: src/features/accounts/staff/AiProviderSection.tsx:137
 msgid "A project back on the account default"
 msgstr "Een project teruggezet naar de accountstandaard"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:133
+#: src/features/accounts/staff/AiProviderSection.tsx:132
 msgid "A project back on the account default for {job}"
 msgstr "Een project teruggezet naar de accountstandaard voor {job}"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:126
+#: src/features/accounts/staff/AiProviderSection.tsx:125
 msgid "A project moved to {provider}"
 msgstr "Een project verplaatst naar {provider}"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:121
+#: src/features/accounts/staff/AiProviderSection.tsx:120
 msgid "A project moved to {provider} for {job}"
 msgstr "Een project verplaatst naar {provider} voor {job}"
 
@@ -503,8 +503,8 @@ msgstr "Adresregel 2"
 #~ msgid "Admin"
 #~ msgstr "Beheerder"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:177
-#: src/features/accounts/staff/AiProviderSection.tsx:262
+#: src/features/accounts/staff/AiProviderSection.tsx:176
+#: src/features/accounts/staff/AiProviderSection.tsx:261
 msgid "AI provider"
 msgstr "AI-provider"
 
@@ -512,7 +512,7 @@ msgstr "AI-provider"
 msgid "AI provider changed"
 msgstr "AI-provider gewijzigd"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:306
+#: src/features/accounts/staff/AiProviderSection.tsx:305
 msgid "AI provider saved"
 msgstr "AI-provider opgeslagen"
 
@@ -739,7 +739,7 @@ msgstr "Kan bewerken"
 #: src/features/accounts/staff/SendOfferModals.tsx:83
 #: src/features/accounts/staff/EmailCustomerModal.tsx:134
 #: src/features/accounts/staff/CustomerSigner.tsx:332
-#: src/features/accounts/staff/AiProviderSection.tsx:433
+#: src/features/accounts/staff/AiProviderSection.tsx:427
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:266
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:329
 #: src/features/accounts/customer/WhoSigns.tsx:517
@@ -895,7 +895,7 @@ msgstr "Kies er een."
 msgid "Choose someone"
 msgstr "Kies iemand"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:413
+#: src/features/accounts/staff/AiProviderSection.tsx:407
 msgid "Choose the ticket"
 msgstr "Kies het ticket"
 
@@ -1094,7 +1094,7 @@ msgstr "Datum van ondertekening"
 msgid "Declined"
 msgstr "Geweigerd"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:393
+#: src/features/accounts/staff/AiProviderSection.tsx:387
 msgid "Default"
 msgstr "Standaard"
 
@@ -1310,7 +1310,7 @@ msgstr "Te betalen vóór {due}"
 msgid "Dutch VAT"
 msgstr "Nederlandse btw"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:186
+#: src/features/accounts/staff/AiProviderSection.tsx:185
 #: src/features/accounts/customer/BillingForm.tsx:308
 msgid "Edit"
 msgstr "Bewerken"
@@ -1372,7 +1372,7 @@ msgstr "Leeg: die van de sjabloon. Een lege regel begint een nieuwe alinea."
 #~ msgid "Enable it to push offers and tasks. They get an Account page with a billing details step."
 #~ msgstr "Schakel het in om offertes en taken te sturen. Ze krijgen een accountpagina met een stap voor factuurgegevens."
 
-#: src/features/accounts/staff/AiProviderSection.tsx:363
+#: src/features/accounts/staff/AiProviderSection.tsx:362
 msgid "Enabled"
 msgstr "Ingeschakeld"
 
@@ -1578,7 +1578,7 @@ msgstr "Naar je taken"
 msgid "Goes on the invoice"
 msgstr "Komt op de factuur"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:215
+#: src/features/accounts/staff/AiProviderSection.tsx:214
 msgid "Google this month: {google}"
 msgstr "Google deze maand: {google}"
 
@@ -2678,19 +2678,19 @@ msgstr "Prijs"
 msgid "Progress"
 msgstr "Voortgang"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:137
+#: src/features/accounts/staff/AiProviderSection.tsx:136
 msgid "Project {name} back on the account default"
 msgstr "Project {name} teruggezet naar de accountstandaard"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:132
+#: src/features/accounts/staff/AiProviderSection.tsx:131
 msgid "Project {name} back on the account default for {job}"
 msgstr "Project {name} teruggezet naar de accountstandaard voor {job}"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:125
+#: src/features/accounts/staff/AiProviderSection.tsx:124
 msgid "Project {name} moved to {provider}"
 msgstr "Project {name} verplaatst naar {provider}"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:120
+#: src/features/accounts/staff/AiProviderSection.tsx:119
 msgid "Project {name} moved to {provider} for {job}"
 msgstr "Project {name} verplaatst naar {provider} voor {job}"
 
@@ -2933,7 +2933,7 @@ msgstr "de achterban te vertegenwoordigen"
 msgid "Represents staff or stakeholders"
 msgstr "Vertegenwoordigt de achterban"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:412
+#: src/features/accounts/staff/AiProviderSection.tsx:406
 msgid "Request"
 msgstr "Verzoek"
 
@@ -3013,7 +3013,7 @@ msgid "run the rollout"
 msgstr "de invoering te leiden"
 
 #: src/features/accounts/staff/FieldEditorRoute.tsx:281
-#: src/features/accounts/staff/AiProviderSection.tsx:430
+#: src/features/accounts/staff/AiProviderSection.tsx:424
 #: src/features/accounts/customer/room/FirstVisitQuestion.tsx:91
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:278
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:287
@@ -3217,7 +3217,7 @@ msgid "Shares add up to {0}%"
 msgstr "De delen tellen op tot {0}%"
 
 #: src/features/accounts/staff/DemoRoute.tsx:348
-#: src/features/accounts/staff/AiProviderSection.tsx:230
+#: src/features/accounts/staff/AiProviderSection.tsx:229
 #: src/features/accounts/staff/AccountCardRoute.tsx:1027
 msgid "Show all"
 msgstr "Alles tonen"
@@ -3421,7 +3421,7 @@ msgstr "Iemand die voor je organisatie verwerkingsafspraken mag maken, onderteke
 msgid "Something went wrong"
 msgstr "Er ging iets mis"
 
-#: src/features/accounts/staff/AiProviderSection.tsx:221
+#: src/features/accounts/staff/AiProviderSection.tsx:220
 #: src/features/accounts/staff/AccountCardRoute.tsx:1015
 msgid "Staff"
 msgstr "Medewerker"

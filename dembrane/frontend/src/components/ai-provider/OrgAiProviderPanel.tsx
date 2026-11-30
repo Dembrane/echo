@@ -8,7 +8,6 @@ import { FetchErrorPanel } from "@/components/common/FetchErrorPanel";
 import { notifyError } from "@/components/error/notifyError";
 import { useAccountsMutation } from "@/features/accounts/api/hooks";
 import { ChangeLog } from "./ChangeLog";
-import { logEntries } from "./changeLog";
 import {
 	type AiJob,
 	type AiProvider,
@@ -20,6 +19,7 @@ import {
 } from "./hooks";
 import { JobCost } from "./JobCost";
 import { AlsoEnabled, JobRow } from "./JobRow";
+import { logEntries } from "./logEntries";
 
 /** What the Request button writes to the account's ticket list. */
 export const requestTicket = (provider: AiProvider, job: AiJob) => {
@@ -111,7 +111,7 @@ export const OrgAiProviderPanel = ({
 													loading={asking === key}
 													disabled={sent}
 													leftSection={
-														sent ? <CheckIcon size={14} /> : undefined
+														sent ? <CheckIcon size={16} /> : undefined
 													}
 													data-testid={`request-${job}-${p}`}
 												>

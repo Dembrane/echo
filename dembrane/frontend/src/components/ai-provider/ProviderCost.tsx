@@ -1,7 +1,7 @@
 import { plural, t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
-import { Box, SimpleGrid, Stack, Text } from "@mantine/core";
+import { Box, SimpleGrid, Stack, Text, Title } from "@mantine/core";
 import {
 	type AiJob,
 	type AiProvider,
@@ -134,12 +134,12 @@ export const SingleCost = ({
 	const monthly = used?.monthly;
 	const price = listPrice(line, i18n.locale);
 	return (
-		<Stack gap={2} data-testid={`cost-${line.provider}`} style={TABULAR}>
+		<Stack gap="xs" data-testid={`cost-${line.provider}`} style={TABULAR}>
 			{used && variant === "big" ? (
 				<>
-					<Text fz={28} lh={1.2}>
+					<Title order={2} component="p">
 						<Trans>{monthly} a month</Trans>
-					</Text>
+					</Title>
 					<Text size="sm">{forVolumeText(whose, used.volume)}</Text>
 					<Text size="xs" c="dimmed">
 						{unitText(line.job, whose, used.unit)}
@@ -232,7 +232,7 @@ export const ComparedCost = ({
 	const onTop = sides.find((l) => l.billing === "on_top");
 	const name = onTop ? providerShortName(onTop.provider as AiProvider) : "";
 	return (
-		<Stack gap={6} data-testid="cost-compare">
+		<Stack gap="xs" data-testid="cost-compare">
 			<ComparedUse line={sides[0]} whose={whose} />
 			<SimpleGrid cols={2} spacing={0}>
 				{sides.map((line, i) => (

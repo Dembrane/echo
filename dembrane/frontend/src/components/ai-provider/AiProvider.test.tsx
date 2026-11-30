@@ -21,7 +21,6 @@ import {
 	setEnabled,
 } from "@/features/accounts/staff/aiProviderRules";
 import { ProjectAiProvider } from "../project/advanced/ProjectAiProvider";
-import { logEntries } from "./changeLog";
 import { type CostVariant, CostVariantContext } from "./costVariant";
 import type {
 	AiProvider,
@@ -30,6 +29,7 @@ import type {
 	ProjectAiProviders,
 } from "./hooks";
 import { euros } from "./hooks";
+import { logEntries } from "./logEntries";
 import { OrgAiProviderPanel, requestTicket } from "./OrgAiProviderPanel";
 import { modelNames, ProviderIdentity } from "./ProviderIdentity";
 

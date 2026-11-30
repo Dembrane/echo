@@ -43,7 +43,7 @@ export const JobRow = ({
 		style={{ border: "var(--app-stroke) solid var(--app-quiet)" }}
 	>
 		<Group justify="space-between" align="flex-start" gap="sm" wrap="wrap">
-			<Stack gap={2} style={{ flex: "1 1 220px", minWidth: 0 }}>
+			<Stack gap="xs" style={{ flex: "1 1 220px", minWidth: 0 }}>
 				<Group gap="xs" align="center">
 					<Title order={5}>{jobName(job)}</Title>
 					{explainer}
