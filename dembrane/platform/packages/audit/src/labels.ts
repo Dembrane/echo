@@ -2,8 +2,9 @@ import { translator } from "@dembrane/i18n";
 import { ACTIONS, AGENT_TOOL_ACTIONS, AUDITED_READS, AUTH_ACTIONS, BODY_ACTIONS } from "./rules";
 
 /**
- * The plain words for each action, in the reader's language. The words are the server
- * messages `audit.action.<name>`, so the screen, its filter and the exports say the same.
+ * The plain words for each action and each kind of object, in the reader's language. The
+ * words are the server messages `audit.action.<name>` and `audit.object.<type>`, so the
+ * screen, its filter and the exports say the same.
  */
 
 /** Names written outside the rule tables: by the sign-in check, by jobs, and by agent tools. */
@@ -32,6 +33,61 @@ export const NAMED_ACTIONS: ReadonlySet<string> = new Set([
   ...Object.values(BODY_ACTIONS).map((rule) => rule.action),
   ...OTHER_ACTIONS,
 ]);
+
+export const NAMED_OBJECTS: ReadonlySet<string> = new Set([
+  "org",
+  "workspace",
+  "project",
+  "conversation",
+  "chunk",
+  "chat",
+  "report",
+  "tag",
+  "webhook",
+  "membership",
+  "role",
+  "user",
+  "person",
+  "visitor",
+  "invite",
+  "access_request",
+  "grant",
+  "authorize_request",
+  "assistant_run",
+  "agentic_run",
+  "analysis_run",
+  "object",
+  "map_result",
+  "node",
+  "insight",
+  "memory",
+  "artifact",
+  "canvas",
+  "popcorn",
+  "presentation",
+  "prompt_template",
+  "methodology",
+  "announcement",
+  "notification",
+  "feedback_report",
+  "target",
+  "billing_account",
+  "invoice",
+  "document",
+  "task",
+  "ticket",
+  "demo",
+  "training",
+  "license",
+  "item",
+]);
+
+/** An object of a kind without words of its own is called an item, never by its code. */
+export function objectLabels(language: string | null): (type: string | null) => string | null {
+  const say = translator(language);
+  return (type) =>
+    type === null ? null : say(`audit.object.${NAMED_OBJECTS.has(type) ? type : "item"}`);
+}
 
 /** A request without a name of its own keeps its code. */
 export function actionLabels(language: string | null): (action: string) => string {

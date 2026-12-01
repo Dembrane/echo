@@ -9,6 +9,7 @@ import {
   isUuidText,
   MAX_RETENTION_MONTHS,
   MIN_RETENTION_MONTHS,
+  objectLabels,
   type ReadScope,
 } from "@dembrane/audit";
 import { ForbiddenError, NotFoundError } from "@dembrane/core";
@@ -45,17 +46,23 @@ async function readScope(store: AuditStore, who: Signed, orgId: string | null): 
   return { org: orgId };
 }
 
+/** The words for an entry's action and object, in the reader's language. */
+function wordsIn(language: string | null) {
+  return { action: actionLabels(language), object: objectLabels(language) };
+}
+
 export function auditItem(
   { event: e, workspaceName, projectName }: AuditRow,
-  label: (action: string) => string,
+  say: ReturnType<typeof wordsIn>,
 ) {
   return {
     id: e.seq,
     event_id: e.eventId,
     timestamp: e.occurredAt.toISOString(),
     action: e.action,
-    action_label: label(e.action),
+    action_label: say.action(e.action),
     object_type: e.objectType,
+    object_label: say.object(e.objectType),
     object_id: e.objectId,
     count: e.itemCount,
     result: e.result,
@@ -86,6 +93,7 @@ const CSV_COLUMNS: readonly (readonly [string, (i: AuditItem) => unknown])[] = [
   ["action", (i) => i.action],
   ["action_label", (i) => i.action_label],
   ["object_type", (i) => i.object_type],
+  ["object_label", (i) => i.object_label],
   ["object_id", (i) => i.object_id],
   ["count", (i) => i.count],
   ["result", (i) => i.result],
@@ -119,7 +127,7 @@ function exportStream(
   f: AuditFilter,
   format: "csv" | "json",
   ascending: boolean,
-  label: (action: string) => string,
+  say: ReturnType<typeof wordsIn>,
 ) {
   const encoder = new TextEncoder();
   let after: number | undefined;
@@ -134,7 +142,7 @@ function exportStream(
     },
     async pull(ctrl) {
       const rows = await store.page(scope, f, { limit: EXPORT_BATCH, after, ascending });
-      const items = rows.map((row) => auditItem(row, label));
+      const items = rows.map((row) => auditItem(row, say));
       const text =
         format === "csv"
           ? items
@@ -230,8 +238,8 @@ export function auditRoutes(deps: { db: Db; staffAudit: StaffAudit }) {
         after: query.cursor ?? undefined,
         ascending: query.sort === "asc",
       });
-      const label = actionLabels(query.language);
-      const items = fetched.slice(0, query.page_size).map((row) => auditItem(row, label));
+      const say = wordsIn(query.language);
+      const items = fetched.slice(0, query.page_size).map((row) => auditItem(row, say));
       const hasMore = fetched.length > items.length;
       return c.json({
         items,
@@ -272,7 +280,7 @@ export function auditRoutes(deps: { db: Db; staffAudit: StaffAudit }) {
           filterOf(query),
           query.format,
           query.sort === "asc",
-          actionLabels(query.language),
+          wordsIn(query.language),
         ),
         200,
         {
