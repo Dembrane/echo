@@ -69,7 +69,8 @@ const pdfFile = (c: Ctx, body: Uint8Array, batch: string) =>
 
 /**
  * /api/v2/workspaces/:id/deletion and /api/v2/orgs/:id/deletion: recently deleted, restore,
- * destroy now, bulk delete, settings, the deletion log, its CSV and the statement.
+ * destroy now, bulk delete, settings, the deletion log, its CSV and the statement. And per
+ * project, what was built partly on destroyed data.
  */
 export function destructionRoutes(deps: DestructionDeps) {
   const svc = destructionService(deps);
@@ -126,9 +127,15 @@ export function destructionRoutes(deps: DestructionDeps) {
   app.post(`${ws}/bulk`, async (c) => {
     const who = caller(c);
     const { body } = await v.validate(c, {
-      body: { ...Filters, confirm_count: v.int({ ge: 0 }) },
+      body: {
+        ...Filters,
+        confirm_count: v.int({ ge: 0 }),
+        delete_reports: v.withDefault(v.bool(), false),
+      },
     });
-    return c.json(await svc.bulkDelete(who, wid(c), bulk(body), body.confirm_count));
+    return c.json(
+      await svc.bulkDelete(who, wid(c), bulk(body), body.confirm_count, body.delete_reports),
+    );
   });
   app.get(`${ws}/log`, async (c) => {
     const who = caller(c);
@@ -144,6 +151,10 @@ export function destructionRoutes(deps: DestructionDeps) {
     const batch = c.req.param("batch_id");
     return pdfFile(c, await svc.workspaceStatement(who, wid(c), batch, await language(c)), batch);
   });
+
+  app.get("/api/v2/projects/:project_id/deletion-notices", async (c) =>
+    c.json(await svc.notices(caller(c), c.req.param("project_id"))),
+  );
 
   app.get(`${org}/settings`, async (c) => c.json(await svc.orgSettings(caller(c), oid(c))));
   app.patch(`${org}/settings`, async (c) => {

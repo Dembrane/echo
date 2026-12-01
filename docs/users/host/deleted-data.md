@@ -28,13 +28,23 @@ the number to confirm. Only conversations that match every filter are deleted.
 ## What permanent deletion removes
 
 The audio, the transcripts, the summary, verified outcomes and the tags on the conversation.
-Also what was made from it:
 
-- every report written while the conversation was part of the project
-- the project's analysis and maps, which are built again on the next run
-- its part of the popcorn and canvas screens
-- chats that used only this conversation. A chat that also used others stays, without the
-  messages that cite the deleted one.
+What was made from it stays, without it:
+
+- Reports stay, with a note that they were built partly on data that has since been deleted.
+  Links to the conversation are removed. What a report says in its own words stays.
+- Analysis and maps lose its quotes and links, and show the same note until they are built
+  again. Findings drawn from this conversation alone are deleted.
+- Its part of the popcorn and canvas screens is cleared.
+- Chats that used only this conversation are deleted. A chat that also used others stays,
+  without the messages that cite the deleted one.
+
+To delete the reports too, tick "Also delete reports that used it" when you delete. It is off
+unless you tick it, and covers the reports generated while the conversation existed. The tick
+box shows where permanent deletion is switched on, and the choice cannot be changed later.
+Conversations deleted before the tick box existed keep their reports.
+
+Deleting a whole project or workspace deletes all its reports, analysis and maps.
 
 A conversation made with "Retranscribe" is a conversation of its own and keeps its copy of the
 audio until you delete it too.
@@ -42,7 +52,8 @@ audio until you delete it too.
 ## Time to restore
 
 An organisation admin sets 0 to 30 days. With 0 nothing can be restored, and items are
-permanently deleted within a day. A change also applies to items that are already deleted.
+permanently deleted within a day. A change also applies to items that are already deleted: a
+shorter time can end the time to restore of items at once. The page says so before you save.
 
 ## Deletion log and statement
 
@@ -51,4 +62,5 @@ admin chooses what else it keeps: nothing (the default), the creation date, leng
 and project ID, or also the title. A title can contain a name.
 
 "Download CSV" exports what the filters show. "Statement" gives a PDF in English or Dutch
-that lists everything one deletion removed and the date the last backup copy expires.
+that lists what one deletion removed, what was made from it and deleted or changed, and the
+date by which database backups and deleted copies in storage expire.

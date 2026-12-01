@@ -156,6 +156,14 @@ export interface Derived {
   readonly chatBoth: string;
   readonly report: string;
   readonly draft: string;
+  readonly early: string;
+  readonly ownScope: string;
+  readonly ownObject: string;
+  readonly ownEmbedding: string;
+  readonly embedding: string;
+  readonly tensionRevision: string;
+  readonly snapshot: string;
+  readonly mapResult: string;
   readonly popcornLoop: string;
   readonly canvasLoop: string;
   readonly scope: string;
@@ -211,8 +219,18 @@ export async function derived(
       values (${r?.id as string}, 'view')`;
     return String(r?.id);
   };
-  const written = await report("report", "# Rapport\nBewoners willen bomen.");
+  const written = await report(
+    "report",
+    `# Rapport\nBewoners willen [bomen](https://app.example/conversations/${c.id}) en fietsen. `.concat(
+      `[conversation_id:${c.id}]`,
+    ),
+  );
   const draft = await report("report", null);
+  // Written before the conversation existed; edited long after.
+  const [early] = await sql`insert into project_report (project_id, kind, content, status,
+      date_created, date_updated)
+    values (${projectId}, 'report', '# Eerder', 'published', ${ago(55)}, ${ago(1)})
+    returning id`;
 
   const loop = async (kind: "popcorn" | "canvas") => {
     const reportId = await report(kind, null);
@@ -251,16 +269,29 @@ export async function derived(
     { length: 9 },
     newId,
   ) as [string, string, string, string, string, string, string, string, string];
+  const [own, ownRun, ownObject, ownRevision, tension, tensionRevision, ownEmbedding, mapResult] =
+    Array.from({ length: 8 }, newId) as [
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+    ];
   await sql`insert into analysis_scope (id, project_id, kind, recipe_id, scope_key, writer)
-    values (${scope}, ${projectId}, 'producer', 'popcorn', ${`conversation:${c.id}`}, 'analysis')`;
+    values (${scope}, ${projectId}, 'producer', 'tensions', 'project', 'analysis')`;
   await sql`insert into analysis_scope (id, project_id, kind, view_id, scope_key, writer)
     values (${view}, ${projectId}, 'view', 'map', 'project', 'analysis')`;
   await sql`insert into analysis_run (id, project_id, scope_id, recipe_id, mode, status,
       request_order, definition, input_manifest, output_manifest, hash_version, idempotency_key,
       recipe_version, request_fingerprint)
-    values (${run}, ${projectId}, ${scope}, 'popcorn', 'refresh', 'ready', 1, '{}',
-      ${json({ sources: [{ conversationId: c.id }] })}::text::json, '{}', 'c14n-v1', ${run},
-      '1', 'f')`;
+    values (${run}, ${projectId}, ${scope}, 'tensions', 'refresh', 'ready', 1, '{}',
+      ${json({ sources: [{ conversationId: c.id }, { conversationId: other.id }] })}::text::json,
+      '{}', 'c14n-v1', ${run}, '1', 'f')`;
+  await sql`update analysis_run set created_at = ${now}, completed_at = ${now}
+    where id = ${run}`;
   await sql`insert into analysis_step (id, project_id, run_id, step_key, kind, status, output,
       hash_version, attempt, cache_key, step_version)
     values (${newId()}, ${projectId}, ${run}, ${`extract:${c.id}`}, 'model', 'completed',
@@ -288,10 +319,63 @@ export async function derived(
       rating, tags)
     values (${newId()}, ${projectId}, ${object}, ${revision}, 'a', 'up', '[]')`;
   await sql`update analysis_scope set current_run_id = ${run} where id = ${scope}`;
+  // A finding that quotes both conversations.
+  await sql`insert into analysis_object (id, project_id, scope_id, type, lineage_key)
+    values (${tension}, ${projectId}, ${scope}, 'tension', ${tension})`;
+  await sql`insert into analysis_object_revision (id, object_id, project_id, type,
+      revision_number, schema_version, origin, status, published_at, payload, provenance,
+      hash_version, run_id, content_hash)
+    values (${tensionRevision}, ${tension}, ${projectId}, 'tension', 1, 1, 'generated',
+      'published', ${now}, ${json({
+        knot: "Groen of ruimte",
+        quotes: [
+          { text: "bomen", conversationId: c.id, pole: "A" },
+          { text: "fietsen", conversationId: other.id, pole: "B" },
+        ],
+        evidence: [
+          { conversationId: c.id, quotes: ["bomen"] },
+          { conversationId: other.id, quotes: ["fietsen"] },
+        ],
+      })}::text::json,
+      ${json({ runId: run, recipeId: "tensions" })}::text::json, 'c14n-v1', ${run}, 'h')`;
+  await sql`update analysis_object set current_revision_id = ${tensionRevision}
+    where id = ${tension}`;
+  // What read this conversation alone.
+  await sql`insert into analysis_scope (id, project_id, kind, recipe_id, scope_key, writer)
+    values (${own}, ${projectId}, 'producer', 'popcorn', ${`conversation:${c.id}`}, 'analysis')`;
+  await sql`insert into analysis_run (id, project_id, scope_id, recipe_id, mode, status,
+      request_order, definition, input_manifest, output_manifest, hash_version, idempotency_key,
+      recipe_version, request_fingerprint, created_at, completed_at)
+    values (${ownRun}, ${projectId}, ${own}, 'popcorn', 'refresh', 'ready', 1, '{}',
+      ${json({ conversation: { conversationId: c.id } })}::text::json, '{}', 'c14n-v1',
+      ${ownRun}, '1', 'f', ${now}, ${now})`;
+  await sql`insert into map_embedding (id, project_id, dims, embedding, config_key, input_hash,
+      model) values (${ownEmbedding}, ${projectId}, 3, '[3,2,1]', 'k', 'i', 'm')`;
+  await sql`insert into analysis_object (id, project_id, scope_id, type, lineage_key)
+    values (${ownObject}, ${projectId}, ${own}, 'popcorn', ${`${c.id}:bomen`})`;
+  await sql`insert into analysis_object_revision (id, object_id, project_id, type,
+      revision_number, schema_version, origin, status, published_at, payload, provenance,
+      embedding_refs, hash_version, run_id, content_hash)
+    values (${ownRevision}, ${ownObject}, ${projectId}, 'popcorn', 1, 1, 'generated',
+      'published', ${now}, ${json({ phrase: "bomen" })}::text::json,
+      ${json({ runId: ownRun, recipeId: "popcorn" })}::text::json,
+      ${json({ embeddingId: ownEmbedding })}::text::json, 'c14n-v1', ${ownRun}, 'h')`;
+  await sql`update analysis_object set current_revision_id = ${ownRevision}
+    where id = ${ownObject}`;
+  await sql`update analysis_scope set current_run_id = ${ownRun} where id = ${own}`;
   await sql`insert into analysis_snapshot (id, project_id, scope_id, view_id, manifest,
       hash_version, manifest_version, content_hash)
     values (${snapshot}, ${projectId}, ${view}, 'map',
-      ${json({ objects: [{ id: object, conversationId: c.id }] })}::text::json, 'c14n-v1', 1, 'h')`;
+      ${json({
+        producers: [
+          { recipeId: "tensions", scopeKey: "project", scopeId: scope, runId: run },
+          { recipeId: "popcorn", scopeKey: `conversation:${c.id}`, scopeId: own, runId: ownRun },
+        ],
+        objects: [
+          { objectId: tension, revisionId: tensionRevision, type: "tension" },
+          { objectId: ownObject, revisionId: ownRevision, type: "popcorn" },
+        ],
+      })}::text::json, 'c14n-v1', 1, 'h')`;
   await sql`update analysis_scope set current_snapshot_id = ${snapshot} where id = ${view}`;
   await sql`insert into analysis_outbox (id, project_id, scope_id, run_id, snapshot_id, sequence,
       status, payload, event_type)
@@ -302,9 +386,10 @@ export async function derived(
   await sql`insert into analysis_last_opened (id, project_id, user_id, opened_at)
     values (${newId()}, ${projectId}, ${owner.appUserId}, ${now})`;
   await sql`insert into map_result (id, project_id, snapshot_id, manifest, manifest_version,
-      recipe_version, status)
-    values (${newId()}, ${projectId}, ${snapshot},
-      ${json({ nodes: [{ conversationId: c.id }] })}::text::json, 2, '1', 'ready')`;
+      recipe_version, status, created_at)
+    values (${mapResult}, ${projectId}, ${snapshot},
+      ${json({ nodes: [{ conversationId: c.id }, { conversationId: other.id }] })}::text::json, 1,
+      '1', 'ready', ${now})`;
   await sql`insert into map_group (id, project_id, snapshot_id, selection_key, members, status,
       title) values (${newId()}, ${projectId}, ${snapshot}, 'k', '[]', 'ready', 'Groen')`;
   await sql`insert into map_fact_check (id, project_id, statement, claim_key, status)
@@ -365,10 +450,18 @@ export async function derived(
     chatBoth,
     report: written,
     draft,
+    early: String(early?.id),
     popcornLoop,
     canvasLoop,
     scope,
     run,
+    ownScope: own,
+    ownObject,
+    ownEmbedding,
+    embedding,
+    tensionRevision,
+    snapshot,
+    mapResult,
   };
 }
 

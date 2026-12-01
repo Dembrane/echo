@@ -1,10 +1,26 @@
 import { mentions, mentionsAny, type Sql } from "../sql";
+import { removeAnalysis } from "./analysis";
 import { removeChats } from "./chats";
-import { removeAnalysis, removeLoops, removeReports } from "./derived";
+import { removeLoops, removeReports } from "./derived";
 import { removeLegacyHistory, removeLooseRecords, removeWorkingState, scrub } from "./scrub";
+import { type Derived, mergeDerived } from "./touched";
 
 const ids = async (query: PromiseLike<readonly Record<string, unknown>[]>) =>
   (await query).map((r) => r.id as string);
+
+/** Reports, chats, maps and popcorn or canvas sessions that go with their projects. */
+export async function projectDerived(sql: Sql, projectIds: readonly string[]): Promise<Derived[]> {
+  const mine = projectIds as string[];
+  const rows = await sql<{ type: Derived["type"]; id: string }[]>`
+    select case coalesce(kind, 'report') when 'popcorn' then 'popcorn'
+        when 'canvas' then 'canvas' else 'report' end as type, id::text as id
+      from project_report where project_id = any(${mine}::uuid[])
+    union all select 'chat', id::text from project_chat where project_id = any(${mine}::uuid[])
+    union all select 'map', id::text from map_result where project_id = any(${mine}::uuid[])
+    union all select 'analysis', id::text from analysis_run
+      where project_id = any(${mine}::uuid[])`;
+  return mergeDerived(rows.map((r) => ({ ...r, effect: "destroyed" as const })));
+}
 
 /**
  * A project and everything of it; its conversations are destroyed first. Billing and cost

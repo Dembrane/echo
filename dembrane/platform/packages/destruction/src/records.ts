@@ -1,3 +1,4 @@
+import type { Derived, Effect } from "./rows/touched";
 import type { Row, Sql } from "./sql";
 
 /** Whose records are read: one workspace's, or a whole organisation's. */
@@ -29,6 +30,9 @@ export interface RecordRow {
   readonly workspace_id: string | null;
   readonly workspace_name: string | null;
   readonly metadata: Row | null;
+  readonly with_reports: boolean;
+  /** What was made from the item and was destroyed or changed. */
+  readonly derived: Derived[] | null;
 }
 
 const inScope = (sql: Sql, scope: Scope) =>
@@ -64,7 +68,8 @@ export async function readRecords(
       coalesce(nullif(asked.display_name, ''), asked.email) as requested_by_name,
       r.executor, r.executed_by,
       coalesce(nullif(did.display_name, ''), did.email) as executed_by_name,
-      r.executed_at, r.backup_expires_at, r.workspace_id, w.name as workspace_name, r.metadata
+      r.executed_at, r.backup_expires_at, r.workspace_id, w.name as workspace_name, r.metadata,
+      r.with_reports, r.derived
     from destruction_record r
     left join app_user asked on asked.id = r.requested_by
     left join app_user did on did.id = r.executed_by
@@ -110,6 +115,8 @@ const CSV_COLUMNS = [
   "language",
   "project_id",
   "title",
+  "derived_destroyed",
+  "derived_changed",
 ] as const;
 
 /** A value a spreadsheet must not read as a formula starts with a quote mark. */
@@ -121,6 +128,13 @@ function cell(v: unknown): string {
 }
 
 export const isoOf = (v: string | null) => (v ? new Date(v).toISOString() : null);
+
+/** `report:12; chat:…`, the derived items of a record with one effect. */
+const listed = (r: RecordRow, effect: Effect) =>
+  (r.derived ?? [])
+    .filter((d) => d.effect === effect)
+    .map((d) => `${d.type}:${d.id}`)
+    .join("; ");
 
 export function toCsv(rows: readonly RecordRow[]): string {
   const lines = rows.map((r) => {
@@ -147,6 +161,8 @@ export function toCsv(rows: readonly RecordRow[]): string {
       language: m.language,
       project_id: m.project_id,
       title: m.title,
+      derived_destroyed: listed(r, "destroyed"),
+      derived_changed: listed(r, "changed"),
     };
     return CSV_COLUMNS.map((c) => cell(values[c])).join(",");
   });

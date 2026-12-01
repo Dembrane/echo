@@ -29,7 +29,15 @@ export const mentions = (sql: Sql, column: string, ids: readonly string[]) =>
 
 /** The same over several columns of one row. */
 export const mentionsAny = (sql: Sql, columns: readonly string[], ids: readonly string[]) =>
-  mentions(sql, columns.map((c) => `coalesce((${c})::text, '')`).join(" || ' ' || "), ids);
+  mentions(sql, joined(columns), ids);
+
+const joined = (columns: readonly string[]) =>
+  columns.map((c) => `coalesce((${c})::text, '')`).join(" || ' ' || ");
+
+/** The ids among `ids` that these columns name, as an array. */
+export const named = (sql: Sql, columns: readonly string[], ids: readonly string[]) =>
+  sql`array(select distinct found[1] from regexp_matches(${sql.unsafe(joined(columns))}, ${UUID},
+    'g') as found where found[1] = any(${ids as string[]}::text[]))`;
 
 export const batches = <T>(items: readonly T[], size: number): T[][] => {
   const out: T[][] = [];

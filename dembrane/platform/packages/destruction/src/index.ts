@@ -1,11 +1,13 @@
 export type { BulkFilters } from "./bulk";
 export {
   type Counts,
+  type Destroyed,
   type DestroyOptions,
   type DestructionEngine,
   destructionEngine,
   type EngineDeps,
   type Outcome,
+  type Slice,
 } from "./engine";
 export { destroyDue, destroyNow, destructionWorker } from "./jobs";
 export type { Bucket } from "./objects";

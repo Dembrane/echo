@@ -1,5 +1,5 @@
 import { LOOSE_RECORDS } from "@dembrane/db";
-import { mentions, mentionsAny, type Sql } from "../sql";
+import { batches, mentions, mentionsAny, named, type Sql } from "../sql";
 
 /**
  * Rows that must outlive what they mention (audit trails, dembrane's own correspondence,
@@ -80,20 +80,30 @@ const SCRUBBED: readonly (readonly [string, readonly (readonly [string, string])
 
 const GONE = "deleted";
 
+/** How many ids one replacement pattern holds: a longer one is too much for the regex. */
+const PATTERN = 100;
+
 export async function scrub(tx: Sql, ids: readonly string[]): Promise<void> {
   if (!ids.length) return;
-  const pattern = ids.join("|");
   for (const [table, columns] of SCRUBBED) {
-    const set = columns
-      .map(([c, type]) => `${c} = regexp_replace(${c}::text, $1, '${GONE}', 'g')::${type}`)
-      .join(", ");
-    const where = mentionsAny(
-      tx,
-      columns.map(([c]) => c),
-      ids,
-    );
-    await tx`update ${tx(table)} set ${tx.unsafe(set.replaceAll("$1", `'${pattern}'`))}
-      where ${where}`;
+    const names = columns.map(([c]) => c);
+    // One read of the table says which of the ids it names at all.
+    const found = await tx<{ id: string }[]>`
+      select distinct x as id from ${tx(table)}
+      cross join lateral unnest(${named(tx, names, ids)}) as x`;
+    for (const batch of batches(
+      found.map((r) => r.id),
+      PATTERN,
+    )) {
+      const pattern = batch.join("|");
+      const set = columns
+        .map(
+          ([c, type]) => `${c} = regexp_replace(${c}::text, '${pattern}', '${GONE}', 'g')::${type}`,
+        )
+        .join(", ");
+      await tx`update ${tx(table)} set ${tx.unsafe(set)}
+        where ${mentionsAny(tx, names, batch)}`;
+    }
   }
 }
 

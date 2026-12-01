@@ -2,7 +2,7 @@ import { newId } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
 import type { Logger } from "@dembrane/observability";
 import type { DestructionEngine } from "./engine";
-import { clientOf, type Sql } from "./sql";
+import { batches, clientOf, type Sql } from "./sql";
 import { DEFAULT_GRACE_DAYS, METERING_SOURCE, type Target } from "./types";
 
 /** Deleted at least the organisation's undo window ago. `t` is the deleted row. */
@@ -63,7 +63,7 @@ export interface RunResult {
 /**
  * The daily run: finishes what was left half done, then destroys everything past its undo
  * window. One failure is logged and the rest go on; the next run tries it again. In report
- * mode the engine only logs.
+ * mode the engine only logs what it would destroy and change.
  */
 export async function runDue(d: {
   db: Db;
@@ -72,7 +72,19 @@ export async function runDue(d: {
   now: () => Date;
 }): Promise<RunResult> {
   const sql = clientOf(d.db);
-  const items = [...(await unfinished(sql)), ...(await dueItems(sql, d.now().toISOString()))];
+  // A stopped destruction of a deleted item is both unfinished and due: once is enough.
+  const items = [
+    ...new Map(
+      [...(await unfinished(sql)), ...(await dueItems(sql, d.now().toISOString()))].map((i) => [
+        `${i.type}:${i.id}`,
+        i,
+      ]),
+    ).values(),
+  ];
+  if (d.engine.mode !== "execute") {
+    await d.engine.report(items);
+    return { due: items.length, handled: items.length, failed: 0 };
+  }
   // Records this run creates are one batch per workspace; a recorded deletion keeps its own.
   const batchIds = new Map<string | null, string>();
   const batchOf = (workspaceId: string | null) => {
@@ -84,19 +96,17 @@ export async function runDue(d: {
   };
   let handled = 0;
   let failed = 0;
-  const attempt = async (what: object, run: () => Promise<number>) => {
-    try {
-      handled += await run();
-    } catch (err) {
-      failed++;
-      d.logger.error({ err, signal: "destruction.failed", ...what }, "destruction failed");
-    }
+  const fail = (what: object, err: unknown) => {
+    failed++;
+    d.logger.error({ err, signal: "destruction.failed", ...what }, "destruction failed");
   };
   for (const item of items.filter((i) => i.type !== "conversation"))
-    await attempt({ type: item.type, id: item.id }, async () => {
+    try {
       const out = await d.engine.destroy(item, { batchId: batchOf(item.workspaceId) });
-      return out.status === "destroyed" || out.status === "reported" ? 1 : 0;
-    });
+      if (out.status === "destroyed") handled++;
+    } catch (err) {
+      fail({ type: item.type, id: item.id }, err);
+    }
   const conversations = new Map<string | null, string[]>();
   for (const item of items)
     if (item.type === "conversation") {
@@ -104,13 +114,17 @@ export async function runDue(d: {
       list.push(item.id);
       conversations.set(item.workspaceId, list);
     }
-  // A failure holds back this slice of this workspace only.
-  for (const [workspaceId, ids] of conversations)
-    for (let i = 0; i < ids.length; i += 100) {
-      const slice = ids.slice(i, i + 100);
-      await attempt({ type: "conversation", workspaceId }, () =>
-        d.engine.destroyConversations(slice, { batchId: batchOf(workspaceId) }),
-      );
+  // One run for all of them, so whole tables are read once; a failure holds back its slice.
+  const slices = [...conversations].flatMap(([workspaceId, ids]) =>
+    batches(ids, 100).map((slice) => ({ ids: slice, batchId: batchOf(workspaceId) })),
+  );
+  if (slices.length)
+    try {
+      const out = await d.engine.destroyConversations(slices);
+      handled += out.destroyed;
+      for (const f of out.failed) fail({ type: "conversation", ids: f.ids }, f.error);
+    } catch (err) {
+      fail({ type: "conversation" }, err);
     }
   return { due: items.length, handled, failed };
 }

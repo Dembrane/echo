@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { Logger } from "@dembrane/observability";
 import type { ObjectInventory, ObjectStorage } from "@dembrane/storage";
-import { mentions, type Row, type Sql } from "./sql";
+import { inTransaction, mentions, type Row, type Sql } from "./sql";
 
 export type Bucket = ObjectStorage & ObjectInventory;
 
@@ -61,18 +61,12 @@ export function eraser(bucket: Bucket) {
   };
 }
 
-/**
- * A conversation made from another one (a retranscription) plays the original's audio file.
- * Before the original goes, the surviving conversation gets its own copy under its own name,
- * so destroying one conversation never silences another and no stored path keeps the
- * destroyed id. Safe to repeat: the copy's key follows from the survivor and the old key.
- */
-async function rehome(
-  d: ObjectDeps,
-  ids: readonly string[],
-  doomed: readonly string[],
-): Promise<void> {
-  const { sql } = d;
+/** Rows of surviving conversations whose audio is filed under one of these conversations. */
+function sharedAudio(d: ObjectDeps, ids: readonly string[], doomed: readonly string[]) {
+  return inTransaction(d.sql, (tx) => sharedRows(tx, ids, doomed));
+}
+
+async function sharedRows(sql: Sql, ids: readonly string[], doomed: readonly string[]) {
   const near = sql`
     with recursive linked(id) as (
       select target_conversation_id from conversation_link
@@ -85,7 +79,7 @@ async function rehome(
     union
     select c.id from conversation c where c.project_id in
       (select project_id from conversation where id = any(${ids as string[]}::uuid[]))`;
-  const refs = await sql<{ kind: string; id: string; owner: string; path: string }[]>`
+  return sql<{ kind: string; id: string; owner: string; path: string }[]>`
     with near as (${near}),
     survivors as (select id from near where id <> all(${doomed as string[]}::uuid[]))
     select 'chunk' as kind, k.id, k.conversation_id as owner, k.path from conversation_chunk k
@@ -94,6 +88,21 @@ async function rehome(
     select 'merged', c.id, c.id, c.merged_audio_path from conversation c
       where c.id in (select id from survivors)
         and ${mentions(sql, "c.merged_audio_path", ids)}`;
+}
+
+/**
+ * A conversation made from another one (a retranscription) plays the original's audio file.
+ * Before the original goes, the surviving conversation gets its own copy under its own name,
+ * so destroying one conversation never silences another and no stored path keeps the
+ * destroyed id. Safe to repeat: the copy's key follows from the survivor and the old key.
+ */
+export async function rehome(
+  d: ObjectDeps,
+  ids: readonly string[],
+  doomed: readonly string[],
+): Promise<void> {
+  const { sql } = d;
+  const refs = await sharedAudio(d, ids, doomed);
   for (const ref of refs) {
     const from = d.audioPaths.keyOf(ref.path);
     const ext = /\.[A-Za-z0-9]{1,10}$/.exec(from)?.[0] ?? "";
@@ -170,10 +179,22 @@ async function ownedKeys(
   return own;
 }
 
+/** What these conversations' rows name in storage and may be deleted, and their chunks. */
+async function namedByRows(d: ObjectDeps, ids: readonly string[], doomed: readonly string[]) {
+  const rows = await d.sql`
+    select conversation_id, id as chunk_id, path from conversation_chunk
+      where conversation_id = any(${ids as string[]}::uuid[])
+    union all
+    select id, null, merged_audio_path from conversation
+      where id = any(${ids as string[]}::uuid[])`;
+  const chunkIds = rows.map((r) => r.chunk_id as string | null).filter((x): x is string => !!x);
+  return { keys: await ownedKeys(d, rows, new Set([...ids, ...chunkIds]), doomed) };
+}
+
 /**
- * Deletes everything these conversations have in storage: what their rows name and what
- * sits under their prefixes. `doomed` is every conversation of the same destruction, which
- * therefore keeps nothing alive.
+ * Deletes what these conversations have in storage: what their rows name and what sits under
+ * their prefixes. `doomed` is every conversation of the same destruction, which therefore
+ * keeps nothing alive. Shared audio is rehomed before, chunk cuts go with removeChunkCuts.
  */
 export async function removeConversationObjects(
   d: ObjectDeps,
@@ -181,16 +202,7 @@ export async function removeConversationObjects(
   doomed: readonly string[],
 ): Promise<number> {
   if (!ids.length) return 0;
-  const { sql } = d;
-  await rehome(d, ids, doomed);
-  const rows = await sql`
-    select conversation_id, id as chunk_id, path from conversation_chunk
-      where conversation_id = any(${ids as string[]}::uuid[])
-    union all
-    select id, null, merged_audio_path from conversation
-      where id = any(${ids as string[]}::uuid[])`;
-  const chunkIds = rows.map((r) => r.chunk_id as string | null).filter((x): x is string => !!x);
-  const keys = await ownedKeys(d, rows, new Set([...ids, ...chunkIds]), doomed);
+  const { keys } = await namedByRows(d, ids, doomed);
   const erase = eraser(d.audio);
   const done = new Set<string>();
   for (const key of keys)
@@ -198,15 +210,57 @@ export async function removeConversationObjects(
       await erase.key(key);
       done.add(key);
     }
-  const swept = await sweepConversationPrefixes(d, ids);
-  // Temporary cuts of a chunk are filed under the chunk, not the conversation.
-  const chunks = new Set(chunkIds);
+  return done.size + (await sweepConversationPrefixes(d, ids));
+}
+
+/** Temporary cuts of a chunk are filed under the chunk, not the conversation. */
+async function* chunkCuts(d: Pick<ObjectDeps, "audio">, chunkIds: ReadonlySet<string>) {
+  if (!chunkIds.size) return;
   for await (const o of d.audio.list("retry/chunk-")) {
-    if (!(o.key.match(UUIDS) ?? []).some((x) => chunks.has(x))) continue;
-    await erase.key(o.key);
-    done.add(o.key);
+    const chunk = (o.key.match(UUIDS) ?? []).find((x) => chunkIds.has(x));
+    if (chunk) yield { key: o.key, chunk };
   }
-  return done.size + swept;
+}
+
+/** One listing for all of a run's chunks: it covers every conversation's cuts. */
+export async function removeChunkCuts(
+  d: Pick<ObjectDeps, "audio">,
+  chunkIds: readonly string[],
+): Promise<void> {
+  const erase = eraser(d.audio);
+  for await (const cut of chunkCuts(d, new Set(chunkIds))) await erase.key(cut.key);
+}
+
+/**
+ * What destroying these conversations would remove from storage and which stored audio paths
+ * of other conversations it would change, per conversation. Reads and lists only.
+ */
+export async function listConversationObjects(
+  d: ObjectDeps,
+  ids: readonly string[],
+  doomed: readonly string[],
+): Promise<Map<string, { destroyed: Set<string>; changed: Set<string> }>> {
+  const found = new Map(
+    ids.map((id) => [id, { destroyed: new Set<string>(), changed: new Set<string>() }]),
+  );
+  const chunks = await d.sql<{ id: string; conversation_id: string }[]>`
+    select id, conversation_id from conversation_chunk
+    where conversation_id = any(${ids as string[]}::uuid[])`;
+  const owner = new Map(chunks.map((c) => [c.id, c.conversation_id]));
+  for await (const cut of chunkCuts(d, new Set(owner.keys())))
+    found.get(owner.get(cut.chunk) as string)?.destroyed.add(cut.key);
+  for (const [id, objects] of found) {
+    for (const key of (await namedByRows(d, [id], doomed)).keys)
+      if (await d.audio.exists(key)) objects.destroyed.add(key);
+    for (const prefix of conversationPrefixes(id))
+      for await (const o of d.audio.list(prefix)) objects.destroyed.add(o.key);
+  }
+  if (ids.length)
+    for (const ref of await sharedAudio(d, ids, doomed)) {
+      const from = d.audioPaths.keyOf(ref.path);
+      for (const id of from.match(UUIDS) ?? []) found.get(id)?.changed.add(`${ref.kind}:${ref.id}`);
+    }
+  return found;
 }
 
 /** The sweep repeated after the rows are gone, for an upload that landed in between. */

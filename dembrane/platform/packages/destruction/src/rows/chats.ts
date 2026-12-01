@@ -37,18 +37,27 @@ export async function removeChats(tx: Sql, chatIds: readonly string[]): Promise<
   return [...chats, ...messages, ...runs];
 }
 
+export interface ChatPlan {
+  /** Chats made from the destroyed conversations alone. */
+  readonly destroyed: readonly string[];
+  /** Chats that also drew on others, and lose what names a destroyed one. */
+  readonly changed: readonly string[];
+  /** Which of the conversations each chat drew on. */
+  readonly from: ReadonlyMap<string, readonly string[]>;
+}
+
 /**
- * Chats that drew on these conversations. A chat that drew on nothing else is made from
- * them and goes. One that also drew on others stays, without the links, the messages and the
- * assistant steps that name a destroyed conversation. `doomed` is everything this run
- * destroys, none of which keeps a chat.
+ * Chats that drew on these conversations; reads only. A chat that drew on nothing else is
+ * made from them and goes. One that also drew on others stays, without the links, the
+ * messages and the assistant steps that name a destroyed conversation. `doomed` is
+ * everything this run destroys, none of which keeps a chat.
  */
-export async function removeConversationChats(
+export async function planConversationChats(
   tx: Sql,
   ids: readonly string[],
   projectIds: readonly string[],
   doomed: readonly string[],
-): Promise<string[]> {
+): Promise<ChatPlan> {
   const mine = ids as string[];
   const projects = projectIds as string[];
   const links = tx`(select project_chat_message_id, conversation_id
@@ -74,42 +83,56 @@ export async function removeConversationChats(
       join project_agentic_run_event e on e.project_agentic_run_id = r.id
       where r.project_id = any(${projects}::uuid[]) and ${mentions(tx, "e.payload", ids)}`;
   const candidates = found.map((r) => r.id).filter(Boolean);
-  if (!candidates.length) return [];
-  const kept = new Set(
-    (
-      await tx<{ chat: string }[]>`
-        with said(chat, words) as (
-          select project_chat_id, text from project_chat_message
-            where project_chat_id = any(${candidates}::uuid[])
-          union all
-          select r.project_chat_id, e.payload::text from project_agentic_run r
-            join project_agentic_run_event e on e.project_agentic_run_id = r.id
-            where r.project_chat_id = any(${candidates}::uuid[])
-          union all
-          select project_chat_id, latest_output from project_agentic_run
-            where project_chat_id = any(${candidates}::uuid[])
-        ),
-        refs(chat, conversation) as (
-          select project_chat_id, conversation_id::text from project_chat_conversation
-            where project_chat_id = any(${candidates}::uuid[])
-          union all
-          select m.project_chat_id, j.conversation_id::text from project_chat_message m
-            join ${links} j on j.project_chat_message_id = m.id
-            where m.project_chat_id = any(${candidates}::uuid[])
-          union all
-          select said.chat, found[1] from said,
-            regexp_matches(said.words, ${UUID}, 'g') as found
-        )
-        select distinct refs.chat from refs
-          join conversation o on o.id::text = refs.conversation
-          where o.id <> all(${doomed as string[]}::uuid[])`
-    ).map((r) => r.chat),
-  );
-  const gone = await removeChats(
-    tx,
-    candidates.filter((c) => !kept.has(c)),
-  );
-  const stay = [...kept];
+  if (!candidates.length) return { destroyed: [], changed: [], from: new Map() };
+  const refs = await tx<{ chat: string; conversation: string; doomed: boolean }[]>`
+    with said(chat, words) as (
+      select project_chat_id, text from project_chat_message
+        where project_chat_id = any(${candidates}::uuid[])
+      union all
+      select r.project_chat_id, e.payload::text from project_agentic_run r
+        join project_agentic_run_event e on e.project_agentic_run_id = r.id
+        where r.project_chat_id = any(${candidates}::uuid[])
+      union all
+      select project_chat_id, latest_output from project_agentic_run
+        where project_chat_id = any(${candidates}::uuid[])
+    ),
+    refs(chat, conversation) as (
+      select project_chat_id, conversation_id::text from project_chat_conversation
+        where project_chat_id = any(${candidates}::uuid[])
+      union all
+      select m.project_chat_id, j.conversation_id::text from project_chat_message m
+        join ${links} j on j.project_chat_message_id = m.id
+        where m.project_chat_id = any(${candidates}::uuid[])
+      union all
+      select said.chat, found[1] from said,
+        regexp_matches(said.words, ${UUID}, 'g') as found
+    )
+    select distinct refs.chat, refs.conversation,
+      o.id = any(${doomed as string[]}::uuid[]) as doomed
+    from refs join conversation o on o.id::text = refs.conversation`;
+  const kept = new Set(refs.filter((r) => !r.doomed).map((r) => r.chat));
+  const asked = new Set(ids);
+  const from = new Map<string, string[]>();
+  for (const r of refs)
+    if (asked.has(r.conversation)) from.set(r.chat, [...(from.get(r.chat) ?? []), r.conversation]);
+  return {
+    destroyed: candidates.filter((c) => !kept.has(c)),
+    changed: [...kept],
+    from,
+  };
+}
+
+/** Carries a chat plan out. Returns the ids queued work may name. */
+export async function removeConversationChats(
+  tx: Sql,
+  plan: ChatPlan,
+  ids: readonly string[],
+  projectIds: readonly string[],
+): Promise<string[]> {
+  if (!plan.destroyed.length && !plan.changed.length) return [];
+  const projects = projectIds as string[];
+  const gone = await removeChats(tx, plan.destroyed);
+  const stay = plan.changed as string[];
   if (stay.length) {
     const messages = (
       await tx<{ id: string }[]>`select id from project_chat_message

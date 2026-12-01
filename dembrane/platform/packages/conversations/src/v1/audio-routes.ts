@@ -108,6 +108,8 @@ export function conversationAudioRoutes(d: ConversationsDeps) {
     const who = requireUser(c);
     const cid = c.req.param("conversation_id");
     const { conversation: conv } = await conversationForV1(d, who, cid, "conversation:delete");
+    // The delete dialog's choice: reports that used the conversation are destroyed with it.
+    const withReports = c.req.query("delete_reports") === "true";
     try {
       const now = d.now().toISOString();
       // Soft delete: restorable for the organisation's undo window, then destroyed
@@ -122,6 +124,7 @@ export function conversationAudioRoutes(d: ConversationsDeps) {
           objectId: cid,
           requestedBy: who.appUserId,
           at: now,
+          withReports,
         });
       });
     } catch (err) {

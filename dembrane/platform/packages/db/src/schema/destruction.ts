@@ -1,10 +1,12 @@
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   check,
   index,
   integer,
   json,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   unique,
@@ -48,6 +50,13 @@ export const destruction_record = pgTable(
     /** executed_at plus the database provider's backup retention. */
     backupExpiresAt: at("backup_expires_at"),
     metadata: json("metadata"),
+    /**
+     * Whether reports that used the conversation go with it. Chosen in the delete dialog and
+     * fixed with the deletion, so a later run cannot change it.
+     */
+    withReports: boolean("with_reports").default(false).notNull(),
+    /** What was made from the item and was destroyed or changed: ids and types only. */
+    derived: json("derived"),
   },
   (t) => [
     unique("destruction_record_object_unique").on(t.objectType, t.objectId),
@@ -93,5 +102,24 @@ export const workspace_destruction_setting = pgTable(
       "workspace_destruction_setting_mode_check",
       sql`${t.metadataMode} in ('delete', 'anonymise', 'keep')`,
     ),
+  ],
+);
+
+/**
+ * Reports, analysis runs and maps that stay although they were built partly on data that has
+ * since been destroyed: the dashboard says so beside them.
+ */
+export const destruction_notice = pgTable(
+  "destruction_notice",
+  {
+    kind: text("kind").notNull(),
+    itemId: text("item_id").notNull(),
+    projectId: uuid("project_id").notNull(),
+    notedAt: at("noted_at").notNull(),
+  },
+  (t) => [
+    primaryKey({ name: "destruction_notice_pkey", columns: [t.kind, t.itemId] }),
+    index("destruction_notice_project_index").on(t.projectId),
+    check("destruction_notice_kind_check", sql`${t.kind} in ('report', 'analysis_run', 'map')`),
   ],
 );

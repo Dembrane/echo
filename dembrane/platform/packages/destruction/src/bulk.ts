@@ -41,6 +41,7 @@ export async function bulkSoftDelete(
   ids: readonly string[],
   by: string,
   now: string,
+  withReports: boolean,
 ): Promise<{ batchId: string; deleted: number }> {
   const batchId = newId();
   let deleted = 0;
@@ -55,14 +56,15 @@ export async function bulkSoftDelete(
           returning c.id
         )
         insert into destruction_record (id, batch_id, org_id, workspace_id, object_type,
-          object_id, aggregation_level, status, trigger, requested_by, requested_at)
+          object_id, aggregation_level, status, trigger, requested_by, requested_at, with_reports)
         select gen_random_uuid(), ${batchId}, w.org_id, w.id, 'conversation', gone.id, 'record',
-          'scheduled', 'bulk', ${by}, ${now}
+          'scheduled', 'bulk', ${by}, ${now}, ${withReports}
         from gone cross join workspace w where w.id = ${workspaceId}
         on conflict (object_type, object_id) do update set
           batch_id = excluded.batch_id, parent_id = null, org_id = excluded.org_id,
           workspace_id = excluded.workspace_id, trigger = excluded.trigger,
-          requested_by = excluded.requested_by, requested_at = excluded.requested_at
+          requested_by = excluded.requested_by, requested_at = excluded.requested_at,
+          with_reports = excluded.with_reports
         where destruction_record.status = 'scheduled'
         returning object_id`;
       return rows.length;

@@ -73,6 +73,8 @@ export interface DeletionNote {
   /** app_user id of whoever deleted it; null when unknown. */
   readonly requestedBy: string | null;
   readonly at: string;
+  /** A conversation only: the reports that used it are destroyed with it. */
+  readonly withReports?: boolean;
 }
 
 /**
@@ -94,14 +96,15 @@ export async function noteDeletion(db: Conn, note: DeletionNote): Promise<void> 
   await db.execute(sql`
     insert into ${destruction_record}
       (id, batch_id, org_id, workspace_id, object_type, object_id, aggregation_level, status,
-       trigger, requested_by, requested_at)
+       trigger, requested_by, requested_at, with_reports)
     select gen_random_uuid(), gen_random_uuid(), o.org_id, o.workspace_id, ${note.objectType},
       ${id}, ${AGGREGATION_LEVEL[note.objectType]}, 'scheduled', 'delete', ${note.requestedBy},
-      ${note.at}
+      ${note.at}, ${note.withReports ?? false}
     from (${owner}) o
     on conflict (object_type, object_id) do update set
       batch_id = excluded.batch_id, parent_id = null, org_id = excluded.org_id,
       workspace_id = excluded.workspace_id, trigger = excluded.trigger,
-      requested_by = excluded.requested_by, requested_at = excluded.requested_at
+      requested_by = excluded.requested_by, requested_at = excluded.requested_at,
+      with_reports = excluded.with_reports
     where destruction_record.status = 'scheduled'`);
 }

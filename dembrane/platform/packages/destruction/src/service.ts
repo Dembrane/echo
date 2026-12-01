@@ -1,4 +1,4 @@
-import { type Access, type AccessStore, ORG_MANAGERS, type Principal } from "@dembrane/access";
+import { type Access, type AccessStore, ORG_MANAGERS } from "@dembrane/access";
 import { allowanceForWorkspace, requireProjectRoom, withAllowanceLock } from "@dembrane/allowance";
 import {
   BadRequestError,
@@ -9,10 +9,12 @@ import {
   newId,
 } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
+import { projectFor, type Signed } from "@dembrane/http";
 import type { JobSink } from "@dembrane/queue";
 import { type BulkFilters, bulkSoftDelete, selected } from "./bulk";
 import { recordIntent } from "./intent";
 import { destroyNow } from "./jobs";
+import { readNotices } from "./notices";
 import {
   countRecords,
   pendingInBatch,
@@ -46,7 +48,7 @@ export interface DestructionDeps {
 }
 
 /** A signed-in caller; the routes refuse one without an app user. */
-export type Caller = Principal & { readonly appUserId: string };
+export type Caller = Signed & { readonly appUserId: string };
 
 const PAGE = 100;
 const DAY_MS = 86_400_000;
@@ -206,6 +208,12 @@ export function destructionService(d: DestructionDeps) {
       return this.workspaceSettings(who, workspaceId);
     },
 
+    /** What of a project the dashboard marks as built partly on data destroyed since. */
+    async notices(who: Caller, projectId: string) {
+      await projectFor(d.access, who, projectId, "project:read");
+      return readNotices(sql, projectId);
+    },
+
     // ── recently deleted ────────────────────────────────────────────
 
     async recentlyDeleted(who: Caller, workspaceId: string, page: number) {
@@ -282,6 +290,16 @@ export function destructionService(d: DestructionDeps) {
       if (!isUuid(batchId)) throw new NotFoundError("destruction.not_found");
       const grace = await settings.graceDays(orgId);
       const restored = await inTransaction(sql, async (tx) => {
+        // The locks come first, in a statement of their own: a destroy now that got there
+        // first has committed by the time they are granted, and the statement below then
+        // sees its records as they are. In one statement it would restore, and drop the
+        // record of, a conversation that is being destroyed.
+        await tx`
+          select c.id from conversation c join project p on p.id = c.project_id
+          where c.id in (select object_id from destruction_record
+            where batch_id = ${batchId} and workspace_id = ${workspaceId}
+              and object_type = 'conversation')
+          order by c.id for update of c for share of p`;
         const rows = await tx`
           with back as (
             update conversation c set deleted_at = null, updated_at = ${iso()}
@@ -294,7 +312,8 @@ export function destructionService(d: DestructionDeps) {
             returning c.id
           )
           delete from destruction_record where object_type = 'conversation'
-            and object_id in (select id from back) returning object_id`;
+            and status = 'scheduled' and object_id in (select id from back)
+          returning object_id`;
         return rows.length;
       });
       if (!restored) throw new ConflictError("destruction.window_closed");
@@ -385,7 +404,13 @@ export function destructionService(d: DestructionDeps) {
     },
 
     /** `confirm` is the count the person typed: the selection must still be that size. */
-    async bulkDelete(who: Caller, workspaceId: string, f: BulkFilters, confirm: number) {
+    async bulkDelete(
+      who: Caller,
+      workspaceId: string,
+      f: BulkFilters,
+      confirm: number,
+      withReports: boolean,
+    ) {
       await admin(who, workspaceId);
       requireFilter(f);
       const ids = await selected(sql, workspaceId, f);
@@ -393,7 +418,7 @@ export function destructionService(d: DestructionDeps) {
         throw new ConflictError("destruction.selection_changed", {
           params: { count: ids.length },
         });
-      const out = await bulkSoftDelete(sql, workspaceId, f, ids, who.appUserId, iso());
+      const out = await bulkSoftDelete(sql, workspaceId, f, ids, who.appUserId, iso(), withReports);
       return { batch_id: out.batchId, deleted: out.deleted };
     },
 

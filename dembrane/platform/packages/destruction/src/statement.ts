@@ -1,6 +1,7 @@
 import { textPdf } from "@dembrane/accounts";
 import { type MessageParams, translator } from "@dembrane/i18n";
 import { isoOf, type RecordRow } from "./records";
+import { mergeDerived } from "./rows/touched";
 
 export type StatementLanguage = "en" | "nl";
 
@@ -81,6 +82,13 @@ export async function statementPdf(s: Statement, language: StatementLanguage): P
   ]);
   const table = (cells: readonly (readonly string[])[]) =>
     cells.map((c) => c.map((x) => x || " -").join("\t")).join("\n");
+  // One line per derived item, however many records name it.
+  const made = mergeDerived(...done.map((r) => r.derived ?? []));
+  const derivedRows = made.map((d) => [
+    tr(`derived_type.${d.type}`),
+    d.id,
+    tr(`effect.${d.effect}`),
+  ]);
   const body = [
     counted("intro", done.length),
     tr("backup", { date: lastBackup }),
@@ -88,6 +96,12 @@ export async function statementPdf(s: Statement, language: StatementLanguage): P
     table([[tr("detail"), tr("value")], ...facts]),
     `## ${tr("items")}`,
     table([header, ...rows]),
+    ...(made.length
+      ? [
+          `## ${tr("derived")}`,
+          table([[tr("derived_kind"), tr("id"), tr("effect_title")], ...derivedRows]),
+        ]
+      : []),
   ].join("\n");
   return (await textPdf(tr("title"), body, { signing: false, language })).bytes;
 }

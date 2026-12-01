@@ -1041,15 +1041,15 @@ msgstr "Deletion statement"
 
 #. js-lingui-explicit-id
 msgid "pdf.deletion_statement.intro_one"
-msgstr "dembrane has permanently deleted the item listed below: its database records, transcripts, audio files and what was made from it."
+msgstr "dembrane has permanently deleted the item listed below, with its database records, transcripts and audio files. What was made from it and also deleted or changed is listed at the end."
 
 #. js-lingui-explicit-id
 msgid "pdf.deletion_statement.intro_many"
-msgstr "dembrane has permanently deleted the {count} items listed below: their database records, transcripts, audio files and what was made from them."
+msgstr "dembrane has permanently deleted the {count} items listed below, with their database records, transcripts and audio files. What was made from them and also deleted or changed is listed at the end."
 
 #. js-lingui-explicit-id
 msgid "pdf.deletion_statement.backup"
-msgstr "Copies in database backups expire on {date} at the latest. After that date no copy remains."
+msgstr "Each item was removed from the database and audio storage on the date listed for it. Database backups and deleted copies that storage still holds expire by {date}."
 
 #. js-lingui-explicit-id
 msgid "pdf.deletion_statement.pending_one"
@@ -1110,6 +1110,50 @@ msgstr "Statement made"
 #. js-lingui-explicit-id
 msgid "pdf.deletion_statement.items"
 msgstr "Deleted items"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.derived"
+msgstr "Made from these items"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.derived_kind"
+msgstr "What"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.effect_title"
+msgstr "What happened"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.effect.destroyed"
+msgstr "Deleted permanently"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.effect.changed"
+msgstr "Kept and changed"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.derived_type.report"
+msgstr "Report"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.derived_type.chat"
+msgstr "Chat"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.derived_type.analysis"
+msgstr "Analysis"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.derived_type.map"
+msgstr "Map"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.derived_type.popcorn"
+msgstr "Popcorn"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.derived_type.canvas"
+msgstr "Canvas"
 
 #. js-lingui-explicit-id
 msgid "pdf.deletion_statement.type_level"

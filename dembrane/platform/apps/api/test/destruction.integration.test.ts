@@ -384,16 +384,62 @@ run("permanent deletion", () => {
     const messages = await sql`select text from project_chat_message
       where project_chat_id = ${d.chatBoth}`;
     expect(messages.map((m) => m.text)).toEqual([`Bron: [conversation_id:${keep.id}] bomen`]);
-    expect((await sql`select 1 from project_report where id = ${d.report}`).length).toBe(0);
-    expect((await sql`select 1 from project_report where id = ${d.draft}`).length).toBe(1);
+    // Reports stay, without their links to it, and say they were built on deleted data.
+    const [report] = await sql`select content from project_report where id = ${d.report}`;
+    expect(report?.content).toBe("# Rapport\nBewoners willen bomen en fietsen. ");
+    expect(await exists("project_report", d.draft)).toBe(true);
+    expect(await exists("project_report", d.early)).toBe(true);
     const [loop] = await sql`select popcorn_state from agent_loop where id = ${d.popcornLoop}`;
     const state = loop?.popcorn_state as { order: string[]; quotes: unknown[] };
     expect(state.order).toEqual([keep.id]);
     expect(state.quotes).toHaveLength(1);
-    for (const table of ["analysis_scope", "analysis_object", "map_embedding", "map_result"])
-      expect((await sql`select 1 from ${sql(table)} where project_id = ${projectId}`).length).toBe(
-        0,
-      );
+
+    // Analysis stays, without its quotes and links.
+    const [finding] = await sql`select payload from analysis_object_revision
+      where id = ${d.tensionRevision}`;
+    expect(finding?.payload).toEqual({
+      knot: "Groen of ruimte",
+      quotes: [{ text: "fietsen", conversationId: keep.id, pole: "B" }],
+      evidence: [{ conversationId: keep.id, quotes: ["fietsen"] }],
+    });
+    const [run] = await sql`select input_manifest from analysis_run where id = ${d.run}`;
+    expect(run?.input_manifest).toEqual({ sources: [{ conversationId: keep.id }] });
+    const [map] = await sql`select manifest from map_result where id = ${d.mapResult}`;
+    expect(map?.manifest).toEqual({ nodes: [{ conversationId: keep.id }] });
+    expect(await exists("analysis_scope", d.scope)).toBe(true);
+    expect(await exists("map_embedding", d.embedding)).toBe(true);
+    // What read it alone is gone, and nothing lists it any more.
+    expect(await exists("analysis_scope", d.ownScope)).toBe(false);
+    expect(await exists("analysis_object", d.ownObject)).toBe(false);
+    expect(await exists("map_embedding", d.ownEmbedding)).toBe(false);
+    const [shown] = await sql`select manifest from analysis_snapshot where id = ${d.snapshot}`;
+    expect(shown?.manifest).toMatchObject({
+      producers: [{ recipeId: "tensions" }],
+      objects: [{ revisionId: d.tensionRevision }],
+    });
+    // The guard that keeps published analysis immutable holds for everything else.
+    await expect(
+      (async () => {
+        await sql`update analysis_object_revision set payload = '{}'
+          where id = ${d.tensionRevision}`;
+      })(),
+    ).rejects.toThrow("immutable");
+
+    const notices = await call(anne, "GET", `/api/v2/projects/${projectId}/deletion-notices`);
+    expect(notices.data as unknown).toEqual({ report_ids: [Number(d.report)], analysis: true });
+    expect(
+      (await call(olga, "GET", `/api/v2/projects/${projectId}/deletion-notices`)).status,
+    ).toBeGreaterThanOrEqual(403);
+    const listed = (await record(c.id))?.derived as { type: string; id: string; effect: string }[];
+    for (const item of [
+      { type: "report", id: d.report, effect: "changed" },
+      { type: "chat", id: d.chatOnly, effect: "destroyed" },
+      { type: "chat", id: d.chatBoth, effect: "changed" },
+      { type: "map", id: d.mapResult, effect: "changed" },
+      { type: "analysis", id: d.run, effect: "changed" },
+    ])
+      expect(listed).toContainEqual(item);
+    expect(listed.map((i) => i.id)).not.toContain(d.early);
     expect(await exists("conversation", keep.id)).toBe(true);
     expect((await objectsNaming(s.audio, [keep.id])).length).toBe(keep.keys.length - 1);
 
@@ -852,6 +898,221 @@ run("permanent deletion", () => {
     const [account] = await sql`select workspace_id from billing_account
       where id = ${paid.billing}`;
     expect(account).toEqual({ workspace_id: null });
+  });
+
+  const reportsLeft = async (projectId: string) =>
+    (
+      await sql`select id::text as id from project_report
+        where project_id = ${projectId} and kind = 'report' order by id`
+    ).map((r) => r.id as string);
+
+  const report = async (projectId: string, createdDaysAgo: number, updatedDaysAgo = 0) => {
+    const [r] = await sql`insert into project_report (project_id, kind, content, status,
+        date_created, date_updated)
+      values (${projectId}, 'report', 'Tekst', 'published', ${ago(createdDaysAgo)},
+        ${ago(updatedDaysAgo)}) returning id::text as id`;
+    return r?.id as string;
+  };
+
+  test("reports that used a conversation go only when its delete asked for it", async () => {
+    const { projectId, c, d } = await seeded();
+    // Generated after the delete: it never read the conversation.
+    const later = await report(projectId, 2);
+    const res = await call(anne, "DELETE", `/api/conversations/${c.id}?delete_reports=true`);
+    expect(res.status).toBe(200);
+    await backdate("conversation", c.id, 8);
+    expect((await record(c.id))?.with_reports).toBe(true);
+    // Asking again cannot change the choice.
+    expect((await call(anne, "DELETE", `/api/conversations/${c.id}`)).status).toBe(404);
+    const batch = (await record(c.id))?.batch_id as string;
+    expect((await daily()).failed).toBe(0);
+
+    expect(await reportsLeft(projectId)).toEqual([d.draft, d.early, later].sort());
+    expect(await record(c.id)).toMatchObject({ status: "destroyed", with_reports: true });
+    expect((await record(c.id))?.derived).toContainEqual({
+      type: "report",
+      id: d.report,
+      effect: "destroyed",
+    });
+    const csv = new TextDecoder().decode(
+      (await call(anne, "GET", `${base()}/log.csv?batch_id=${batch}`)).bytes as Uint8Array,
+    );
+    expect(csv.split("\r\n")[0]).toContain("derived_destroyed,derived_changed");
+    expect(csv).toContain(`report:${d.report}`);
+    // Analysis stays all the same.
+    expect(await exists("analysis_scope", d.scope)).toBe(true);
+  });
+
+  test("the choice is fixed at the delete: destroy now and bulk delete keep it", async () => {
+    const one = await seeded();
+    await deleteConversation(one.c.id);
+    queued.length = 0;
+    await call(anne, "POST", `${base()}/destroy`, { type: "conversation", id: one.c.id });
+    await engine().destroyRecorded(queued[0]?.payload.recordId as string);
+    expect(await exists("project_report", one.d.report)).toBe(true);
+
+    const two = await seeded("Bulk met rapporten");
+    const bulk = await call(anne, "POST", `${base()}/bulk`, {
+      project_ids: [two.projectId],
+      confirm_count: 2,
+      delete_reports: true,
+    });
+    expect(bulk.data.deleted).toBe(2);
+    await sql`update conversation set deleted_at = ${ago(8)}
+      where project_id = ${two.projectId}`;
+    await daily();
+    expect(await exists("project_report", two.d.report)).toBe(false);
+    expect(await exists("project_report", two.d.early)).toBe(true);
+  });
+
+  test("a conversation deleted before deletion records existed takes no report", async () => {
+    const { c, d, projectId } = await seeded();
+    await sql`update conversation set deleted_at = ${ago(20)} where id = ${c.id}`;
+    await daily();
+    expect(await exists("conversation", c.id)).toBe(false);
+    expect(await exists("project_report", d.report)).toBe(true);
+    expect(await record(c.id)).toMatchObject({ status: "destroyed", with_reports: false });
+    const notices = await call(anne, "GET", `/api/v2/projects/${projectId}/deletion-notices`);
+    expect(notices.data as unknown).toMatchObject({ report_ids: [Number(d.report)] });
+  });
+
+  test("report mode counts what executing then destroys and changes", async () => {
+    const { c, d } = await seeded("Telling");
+    await call(anne, "DELETE", `/api/conversations/${c.id}?delete_reports=true`);
+    await backdate("conversation", c.id, 8);
+    logs.length = 0;
+    await daily("report");
+    const line = logs.find((l) => l.signal === "destruction.report" && l.id === c.id);
+    expect(line).toMatchObject({
+      type: "conversation",
+      reports_destroyed: 1,
+      reports_changed: 0,
+      chats_destroyed: 1,
+      chats_changed: 1,
+      objects_destroyed: c.keys.length,
+      objects_changed: 0,
+    });
+    expect(line?.analysis_rows_destroyed as number).toBeGreaterThan(0);
+    expect(line?.analysis_rows_changed as number).toBeGreaterThan(0);
+    const total = logs.find((l) => l.signal === "destruction.report.total");
+    expect(total?.reports_destroyed as number).toBeGreaterThanOrEqual(1);
+    expect(total?.objects_destroyed as number).toBeGreaterThanOrEqual(c.keys.length);
+
+    const before = await sql`select count(*)::int as n from analysis_object_revision`;
+    await engine().destroy({ type: "conversation", id: c.id });
+    const after = await sql`select count(*)::int as n from analysis_object_revision`;
+    expect(await exists("project_report", d.report)).toBe(false);
+    expect((before[0]?.n as number) - (after[0]?.n as number)).toBe(1);
+  });
+
+  test("an undo of a bulk delete cannot restore what destroy now already took", async () => {
+    const { c, keep, projectId } = await seeded("Race");
+    const bulk = await call(anne, "POST", `${base()}/bulk`, {
+      project_ids: [projectId],
+      confirm_count: 2,
+    });
+    // A destroy now of one of them, held open just before it commits.
+    const other = postgres(url, { max: 1, onnotice: () => {} });
+    let commit = () => {};
+    const held = new Promise<void>((done) => {
+      commit = done;
+    });
+    let locked = () => {};
+    const ready = new Promise<void>((done) => {
+      locked = done;
+    });
+    const destroyNow = other.begin(async (tx) => {
+      await tx`select id from conversation where id = ${c.id} for update`;
+      await tx`update destruction_record set status = 'destroying'
+        where object_id = ${c.id}`;
+      locked();
+      await held;
+    });
+    await ready;
+    const undo = call(anne, "POST", `${base()}/restore-batch`, { batch_id: bulk.data.batch_id });
+    // The undo is waiting on the lock.
+    for (let i = 0; i < 100; i++) {
+      const [w] = await sql`select count(*)::int as n from pg_stat_activity
+        where datname = ${DB} and wait_event_type = 'Lock'`;
+      if (w?.n) break;
+      await Bun.sleep(50);
+    }
+    commit();
+    await destroyNow;
+    await other.end();
+
+    expect((await undo).data).toMatchObject({ restored: 1 });
+    const rows = await sql`select id, deleted_at from conversation
+      where project_id = ${projectId}`;
+    expect(rows.find((r) => r.id === c.id)?.deleted_at).not.toBeNull();
+    expect(rows.find((r) => r.id === keep.id)?.deleted_at).toBeNull();
+    expect((await record(c.id))?.status).toBe("destroying");
+    await daily();
+  });
+
+  test("a record that no longer says destroying keeps its conversation untouched", async () => {
+    const first = await seeded("Eerste");
+    const second = await seeded("Tweede");
+    for (const { c } of [first, second]) await deleteConversation(c.id, 8);
+    // The second is taken back while the first slice's audio is being erased.
+    let taken = false;
+    const meanwhile = Object.assign(Object.create(s.audio) as typeof s.audio, {
+      delete: async (key: string) => {
+        if (!taken && key.includes(first.c.id)) {
+          taken = true;
+          await sql`update destruction_record set status = 'scheduled'
+            where object_id = ${second.c.id}`;
+          await sql`update conversation set deleted_at = null where id = ${second.c.id}`;
+        }
+        await (s.audio as ObjectStorage).delete(key);
+      },
+    });
+    const ids = [second.c.id, ...second.c.chunks];
+    const before = await tablesNaming(sql, ids);
+    const objects = await objectsNaming(s.audio, [second.c.id]);
+    const out = await engine("execute", meanwhile).destroyConversations([
+      { ids: [first.c.id] },
+      { ids: [second.c.id] },
+    ]);
+    expect(out).toMatchObject({ destroyed: 1, failed: [] });
+    expect(await exists("conversation", first.c.id)).toBe(false);
+    expect(await exists("conversation", second.c.id)).toBe(true);
+    expect(await objectsNaming(s.audio, [second.c.id])).toEqual(objects);
+    // Its rows are all there. (Queued work went when the run began, while its record still
+    // said destroying.)
+    const rows = (places: string[]) =>
+      places.filter((p) => !/^(workflow|operation_outputs)/.test(p));
+    expect(rows(await tablesNaming(sql, ids))).toEqual(rows(before));
+  });
+
+  test("a run reads the buckets' shared folders once, and times each batch", async () => {
+    const projectId = await project(sql, town.workspace, anne, "Veel");
+    await sql`insert into conversation (id, project_id, created_at, deleted_at)
+      select gen_random_uuid(), ${projectId}, ${ago(50)}, ${ago(9)}
+      from generate_series(1, 230)`;
+    await sql`insert into conversation_chunk (id, conversation_id, timestamp)
+      select gen_random_uuid(), id, ${ago(50)} from conversation
+      where project_id = ${projectId}`;
+    let listings = 0;
+    const counted = Object.assign(Object.create(s.audio) as typeof s.audio, {
+      list: (prefix: string) => {
+        if (prefix === "retry/chunk-") listings++;
+        return s.audio.list(prefix);
+      },
+    });
+    logs.length = 0;
+    const out = await runDue({
+      db: database.db,
+      engine: engine("execute", counted),
+      logger,
+      now,
+    });
+    expect(out.failed).toBe(0);
+    expect(listings).toBe(1);
+    expect(logs.filter((l) => l.signal === "destruction.scans")).toHaveLength(1);
+    const timed = logs.filter((l) => l.signal === "destruction.batch");
+    expect(timed.length).toBeGreaterThanOrEqual(3);
+    expect(timed.every((l) => typeof l.ms === "number")).toBe(true);
   });
 
   test("a conversation restored just before the run is left alone", async () => {
