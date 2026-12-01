@@ -24,7 +24,7 @@ import { watchForNewVersion } from "./lib/appVersion";
 import { errorCode } from "./lib/errors/read";
 import { detectAndEmitPilotBlock } from "./lib/pilotBlock";
 import { queryRetry } from "./lib/queryRetry";
-import { timedOutReason, watchFetchForTimeouts } from "./lib/sessionTimeout";
+import { sessionEnd } from "./lib/sessionEnd";
 
 // Gated at runtime by ENABLE_AGENTATION (config.ts), not at build time, so no
 // per-deploy env var is needed. The chunk stays lazy: environments where the
@@ -62,9 +62,6 @@ const recheckSessionOnExpiry = (error: unknown) => {
 		);
 };
 
-// A participant has no sign-in to time out.
-if (!USE_PARTICIPANT_ROUTER) watchFetchForTimeouts();
-
 // Pilot hard-block (matrix §8): intercept 402 + copy-locked body from
 // host-side mutations and fan out a level-3 modal. Detection is
 // copy-substring since we control both the backend body and the frontend
@@ -83,7 +80,7 @@ const queryClient = new QueryClient({
 			recheckSessionOnExpiry(error);
 			if (mutation.options.onError) return;
 			// The login page says why the session ended.
-			if (timedOutReason()) return;
+			if (sessionEnd.timedOut?.()) return;
 			if (mutation.meta?.errorToast === false) return;
 			void notifyError(error);
 		},
@@ -92,7 +89,10 @@ const queryClient = new QueryClient({
 		onError: (error) => {
 			detectAndEmitPilotBlock(error);
 			recheckSessionOnExpiry(error);
-			if (errorCode(error) === "auth.session_expired" && !timedOutReason())
+			if (
+				errorCode(error) === "auth.session_expired" &&
+				!sessionEnd.timedOut?.()
+			)
 				void notifyError(error);
 		},
 	}),

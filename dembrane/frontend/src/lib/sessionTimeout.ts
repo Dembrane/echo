@@ -1,5 +1,6 @@
 import { API_BASE_URL } from "@/config";
 import { ApiRequestError } from "@/lib/errors/read";
+import { sessionEnd } from "@/lib/sessionEnd";
 
 // The time-outs an organisation sets on its members' sessions. The server decides when a
 // session is over; the dashboard shows what is coming and says why it ended.
@@ -154,6 +155,12 @@ async function read(path: string, init?: RequestInit): Promise<SessionState> {
 		clock_offset_ms: Date.parse(state.server_time) - Date.now(),
 	};
 }
+
+sessionEnd.refused = (body) => {
+	const reason = timeoutReasonOf(body);
+	if (reason) reportTimedOut(reason);
+};
+sessionEnd.timedOut = () => timedOutReason() !== null;
 
 export const fetchSessionState = () => read("/v2/me/session");
 

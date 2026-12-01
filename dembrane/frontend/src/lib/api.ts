@@ -8,7 +8,7 @@ import { VOICE_TRANSCRIBE_TIMEOUT_MS } from "@/components/voice/voiceInput";
 import { API_BASE_URL } from "@/config";
 import { bff } from "./bff";
 import { loadErrorMessages } from "./errors/present";
-import { reportTimedOut, timeoutReasonOf } from "./sessionTimeout";
+import { sessionEnd } from "./sessionEnd";
 
 export const apiCommonConfig: CreateAxiosDefaults = {
 	baseURL: API_BASE_URL,
@@ -82,8 +82,7 @@ api.interceptors.response.use(
 	(response) => response.data,
 	(error: AxiosError) => {
 		void loadErrorMessages(i18n);
-		const reason = timeoutReasonOf(error.response?.data);
-		if (reason) reportTimedOut(reason);
+		sessionEnd.refused?.(error.response?.data);
 		throw error;
 	},
 );
