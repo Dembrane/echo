@@ -25,6 +25,8 @@ export interface AuditLogEntry {
 	actor: {
 		id: string | null;
 		email: string | null;
+		/** dembrane staff, named without an address to an organisation's admins. */
+		name: string | null;
 		kind: "user" | "participant" | "staff" | "agent" | "system";
 	};
 	workspace_id: string | null;

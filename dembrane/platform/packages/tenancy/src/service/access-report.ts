@@ -11,6 +11,8 @@ import {
   ROLE_POLICIES,
   SUPPORT_APPROVED,
   SUPPORT_READ_ONLY,
+  staffPoliciesOf,
+  supportName,
   TIER_REQUIRED,
   WORKSPACE_ROLES,
   workspaceReach,
@@ -40,6 +42,8 @@ export interface AccessRow {
   user_id: string;
   name: string;
   email: string;
+  /** dembrane staff, shown to the organisation's admins by name with no address. */
+  dembrane_support: boolean;
   workspace_id: string | null;
   workspace_name: string | null;
   project_id: string | null;
@@ -95,33 +99,15 @@ export function accessReportService(deps: TenancyDeps) {
      * worked out with the rules requests are checked with (@dembrane/access), so a row
      * means that person can open that workspace or project now. Only private projects are
      * listed one by one, so the report grows with people and workspaces, not with every
-     * project. An owner reads every workspace, an admin the ones they have a role in.
+     * project. Owners and admins read every workspace.
      */
     async get(who: Signed, orgId: string) {
       const member = requireOnboarded(who);
-      const { org, role: callerRole } = await requireOrgManager(db, orgId, member);
+      const { org } = await requireOrgManager(db, orgId, member);
       const now = clock(deps);
-      const all = await orgWorkspaces(db, orgId);
-      const everyMembership = await activeMemberships(
-        db,
-        all.map((w) => w.id),
-        iso(now),
-      );
-      const workspaces =
-        callerRole === "owner"
-          ? all
-          : all.filter((ws) => {
-              // As resolveWorkspace: a direct row wins over the organisation role.
-              const own = everyMembership.find(
-                (m) => m.workspace_id === ws.id && m.user_id === member.appUserId,
-              );
-              return own
-                ? normaliseRole(own.role) !== null
-                : deriveWorkspaceRole(workspaceReach(ws), callerRole, member.appUserId) !== null;
-            });
+      const workspaces = await orgWorkspaces(db, orgId);
       const wsIds = workspaces.map((w) => w.id);
-      const listed = new Set(wsIds);
-      const memberships = everyMembership.filter((m) => listed.has(m.workspace_id));
+      const memberships = await activeMemberships(db, wsIds, iso(now));
       const [orgRows, projects, roles, wsInvites, orgInvites] = await Promise.all([
         orgMembershipRows(db, orgId),
         privateProjectRows(db, wsIds),
@@ -147,9 +133,17 @@ export function accessReportService(deps: TenancyDeps) {
         ...[...wsInvites, ...orgInvites].map((i) => i.invited_by),
       ].filter((x): x is string => Boolean(x));
       const known = await people(db, [...new Set([...subjects, ...granters])]);
+      // Staff reading the report see everyone whole; anyone else reads staff by name only.
+      const forCustomer = staffPoliciesOf(who).size === 0;
+      const visitors = new Set(
+        memberships.filter((m) => m.source === "staff_support").map((m) => m.user_id),
+      );
+      const masked = (id: string) =>
+        forCustomer && (visitors.has(id) || known.get(id)?.staff === true);
       const nameOf = (id: string | null | undefined) => {
         const p = id ? known.get(id) : null;
-        return p ? p.name || p.email : null;
+        if (!p) return null;
+        return masked(p.id) ? supportName(p.name) : p.name || p.email;
       };
       const emailOf = (id: string) => known.get(id)?.email.trim().toLowerCase() ?? "";
 
@@ -188,10 +182,13 @@ export function accessReportService(deps: TenancyDeps) {
         if (!p) return;
         // A visit is dembrane's staff: how they sign in is not the customer's to read.
         const visit = s.access === "support";
+        const support = masked(s.userId);
         rows.push({
           user_id: s.userId,
-          name: p.name,
-          email: p.email,
+          // A name that holds an address says no more than the address would.
+          name: support && p.name.includes("@") ? "" : p.name,
+          email: support ? "" : p.email,
+          dembrane_support: support,
           workspace_id: ws?.id ?? null,
           workspace_name: ws ? (ws.name ?? "") : null,
           project_id: project?.id ?? null,
@@ -379,7 +376,7 @@ export function peopleCsv(report: AccessReport, language: string | null): string
   return csvText([
     t.peopleColumns,
     ...report.people.map((r) => [
-      r.name,
+      r.dembrane_support ? supportName(r.name) : r.name,
       r.email,
       r.workspace_name ?? "",
       r.project_name ?? (r.covers_open_projects ? t.openProjects : ""),

@@ -6,6 +6,7 @@ const {
   app_user,
   auth_session,
   auth_user,
+  directus_roles,
   directus_users,
   org_invite,
   org_membership,
@@ -96,6 +97,8 @@ export interface Person {
   readonly lastSignInAt: Date | null;
   /** Null when the account has no sign-in record at all. */
   readonly twoStep: boolean | null;
+  /** dembrane staff: the Directus Administrator role. */
+  readonly staff: boolean;
 }
 
 /** Who each app user is, when they last signed in and whether two-step sign-in is on. */
@@ -112,10 +115,12 @@ export async function people(db: Conn, appUserIds: readonly string[]) {
       twoStep: auth_user.twoFactorEnabled,
       authId: auth_user.id,
       oldAccess: directus_users.last_access,
+      platformRole: directus_roles.name,
     })
     .from(app_user)
     .leftJoin(auth_user, eq(auth_user.id, app_user.directus_user_id))
     .leftJoin(directus_users, eq(directus_users.id, app_user.directus_user_id))
+    .leftJoin(directus_roles, eq(directus_roles.id, directus_users.role))
     .where(inArray(app_user.id, [...appUserIds]));
   const authIds = rows.flatMap((r) => (r.authId ? [r.authId] : []));
   const sessions = authIds.length
@@ -144,6 +149,7 @@ export async function people(db: Conn, appUserIds: readonly string[]) {
       email: r.email ?? "",
       lastSignInAt: seen.length ? new Date(Math.max(...seen.map((d) => d.getTime()))) : null,
       twoStep: r.authId ? Boolean(r.twoStep) : null,
+      staff: r.platformRole === "Administrator",
     });
   }
   return out;

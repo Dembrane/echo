@@ -102,10 +102,12 @@ const ORG_SECTION_LABELS: Record<string, MessageDescriptor> = {
 };
 
 const ORG_SETTINGS_LABELS: Record<string, MessageDescriptor> = {
+	"access-report": msg`Access report`,
 	billing: msg`Billing`,
 	deletion: msg`Deleted data`,
 	general: msg`General`,
 	members: msg`Members`,
+	roles: msg`Roles`,
 	usage: msg`Usage and tier`,
 };
 

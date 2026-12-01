@@ -567,7 +567,9 @@ run("custom roles and the access report", () => {
     const base = `/api/v2/orgs/${ORG_A}/access-report`;
     type Row = {
       user_id: string;
+      name: string;
       email: string;
+      dembrane_support: boolean;
       workspace_id: string | null;
       project_id: string | null;
       role: string;
@@ -678,39 +680,55 @@ run("custom roles and the access report", () => {
       await h.sql`delete from project where name like 'Bulk %'`;
     });
 
-    test("shows an admin only the workspaces they have a role in", async () => {
+    test("shows an admin every workspace, the same as an owner", async () => {
       const seen = async (who: Who) =>
-        new Set(
-          ((await call(who, "GET", base)).data.people as unknown as Row[]).map(
-            (r) => r.workspace_id,
-          ),
+        ((await call(who, "GET", base)).data.people as unknown as Row[]).map((r) => [
+          r.user_id,
+          r.workspace_id,
+          r.project_id,
+        ]);
+      expect(await seen("erin")).toEqual(await seen("alice"));
+      expect(new Set((await seen("erin")).map(([, ws]) => ws))).toEqual(
+        new Set([null, WS.open, WS.closed]),
+      );
+      // erin has no role in the closed workspace.
+      expect((await call("erin", "GET", `${base}/people.csv`)).text).toContain("Council");
+    });
+
+    test("shows an organisation's admins dembrane staff by name, with no address", async () => {
+      const staffRole = n("d0", 1);
+      await h.sql`insert into directus_roles (id, name) values (${staffRole}, 'Administrator')`;
+      await h.sql`update directus_users set role = ${staffRole} where id = ${U.bob.directus}`;
+      // bob also gave rita the private project, so their name shows as a giver.
+      await h.sql`update project_membership set granted_by = ${U.bob.app} where id = ${n("e5", 1)}`;
+      try {
+        const all = await rows();
+        const theirs = all.filter((r) => r.user_id === U.bob.app);
+        expect(theirs.length).toBeGreaterThan(0);
+        for (const r of theirs)
+          expect(r).toMatchObject({ name: "Bob Other", email: "", dembrane_support: true });
+        expect(of(all, "rita", WS.open, P.private)).toMatchObject([
+          { granted_by: "dembrane support, Bob Other", dembrane_support: false },
+        ]);
+        for (const path of [base, `${base}/people.csv`, `${base}/people.csv?language=nl-NL`]) {
+          const { text } = await call("erin", "GET", path);
+          expect([path, text.includes(U.bob.email)]).toEqual([path, false]);
+        }
+        expect((await call("erin", "GET", `${base}/people.csv`)).text).toContain(
+          '"dembrane support, Bob Other",,',
         );
-      const csv = async (who: Who) => (await call(who, "GET", `${base}/people.csv`)).text;
-      expect(await seen("erin")).toEqual(new Set([null, WS.open]));
-      expect(await csv("erin")).not.toContain("Council");
-      expect(await seen("alice")).toEqual(new Set([null, WS.open, WS.closed]));
-
-      // A direct membership opens a workspace to the report, while it lasts.
-      const seat = n("e1", 21);
-      await h.sql`insert into workspace_membership (id, workspace_id, user_id, role, source)
-        values (${seat}, ${WS.closed}, ${U.erin.app}, 'member', 'direct')`;
-      expect(await seen("erin")).toEqual(new Set([null, WS.open, WS.closed]));
-      await h.sql`update workspace_membership set expires_at = now() - interval '1 day'
-        where id = ${seat}`;
-      expect(await seen("erin")).toEqual(new Set([null, WS.open]));
-      await h.sql`delete from workspace_membership where id = ${seat}`;
-
-      // An owner reads every workspace, one they were removed from included.
-      const [kept] = await h.sql`select settings from workspace where id = ${WS.closed}`;
-      await h.sql`update workspace
-        set settings = ${h.sql.json({ sticky_removed: [{ user_id: U.alice.app }] })}
-        where id = ${WS.closed}`;
-      await h.sql`update workspace_membership set deleted_at = now()
-        where id = ${n("e1", 5)}`;
-      expect(await seen("alice")).toEqual(new Set([null, WS.open, WS.closed]));
-      await h.sql`update workspace_membership set deleted_at = null where id = ${n("e1", 5)}`;
-      await h.sql`update workspace set settings = ${h.sql.json(kept?.settings ?? {})}
-        where id = ${WS.closed}`;
+        // Staff who run the organisation see the person whole.
+        await h.sql`update directus_users set role = ${staffRole} where id = ${U.alice.directus}`;
+        const whole = (await rows()).filter((r) => r.user_id === U.bob.app);
+        for (const r of whole)
+          expect(r).toMatchObject({ email: U.bob.email, dembrane_support: false });
+      } finally {
+        await h.sql`update project_membership set granted_by = ${U.alice.app}
+          where id = ${n("e5", 1)}`;
+        await h.sql`update directus_users set role = null
+          where id in (${U.alice.directus}, ${U.bob.directus})`;
+        await h.sql`delete from directus_roles where id = ${staffRole}`;
+      }
     });
 
     test("leaves a support visitor's sign-in and two-step status blank", async () => {
@@ -723,7 +741,13 @@ run("custom roles and the access report", () => {
       const visits = all.filter((r) => r.access === "support");
       expect(visits.map((r) => r.project_id)).toEqual([null, P.private]);
       for (const r of visits)
-        expect(r).toMatchObject({ last_sign_in_at: null, two_step_sign_in: null });
+        expect(r).toMatchObject({
+          name: "Bob Other",
+          email: "",
+          dembrane_support: true,
+          last_sign_in_at: null,
+          two_step_sign_in: null,
+        });
       // Their own membership elsewhere in the organisation reads as anyone's does.
       const [own] = of(all, "bob", WS.closed, null);
       expect(own?.two_step_sign_in).toBe(true);

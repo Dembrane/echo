@@ -1,4 +1,10 @@
-import { ORG_MANAGERS, requireStaff, type StaffAudit } from "@dembrane/access";
+import {
+  ORG_MANAGERS,
+  requireStaff,
+  type StaffAudit,
+  staffPoliciesOf,
+  supportName,
+} from "@dembrane/access";
 import {
   type AuditFilter,
   type AuditRow,
@@ -46,15 +52,24 @@ async function readScope(store: AuditStore, who: Signed, orgId: string | null): 
   return { org: orgId };
 }
 
+/**
+ * Whether dembrane staff are named without their addresses: in an organisation's trail, to
+ * a reader who is not staff. Everyone reads their own entries whole.
+ */
+const masksStaff = (scope: ReadScope, who: Signed) =>
+  scope.org !== null && staffPoliciesOf(who).size === 0;
+
 /** The words for an entry's action and object, in the reader's language. */
 function wordsIn(language: string | null) {
   return { action: actionLabels(language), object: objectLabels(language) };
 }
 
 export function auditItem(
-  { event: e, workspaceName, projectName }: AuditRow,
+  { event: e, staffName, workspaceName, projectName }: AuditRow,
   say: ReturnType<typeof wordsIn>,
+  maskStaff: boolean,
 ) {
+  const masked = maskStaff && e.actorKind === "staff";
   return {
     id: e.seq,
     event_id: e.eventId,
@@ -67,12 +82,18 @@ export function auditItem(
     count: e.itemCount,
     result: e.result,
     status: e.status,
-    ip: e.ip,
+    ip: masked ? null : e.ip,
     user_agent: e.userAgent,
     host: e.host,
     application: e.application,
     request_id: e.requestId,
-    actor: { id: e.actorUserId, email: e.actorEmail, kind: e.actorKind },
+    actor: {
+      id: e.actorUserId,
+      email: masked ? null : e.actorEmail,
+      /** What to call a masked member of staff; null wherever the address says who. */
+      name: masked ? supportName(staffName) : null,
+      kind: e.actorKind,
+    },
     org_id: e.orgId,
     workspace_id: e.workspaceId,
     workspace_name: workspaceName,
@@ -88,6 +109,7 @@ const CSV_COLUMNS: readonly (readonly [string, (i: AuditItem) => unknown])[] = [
   ["event_id", (i) => i.event_id],
   ["time_utc", (i) => i.timestamp],
   ["user_email", (i) => i.actor.email],
+  ["user_name", (i) => i.actor.name],
   ["user_id", (i) => i.actor.id],
   ["user_kind", (i) => i.actor.kind],
   ["action", (i) => i.action],
@@ -128,6 +150,7 @@ function exportStream(
   format: "csv" | "json",
   ascending: boolean,
   say: ReturnType<typeof wordsIn>,
+  maskStaff: boolean,
 ) {
   const encoder = new TextEncoder();
   let after: number | undefined;
@@ -142,7 +165,7 @@ function exportStream(
     },
     async pull(ctrl) {
       const rows = await store.page(scope, f, { limit: EXPORT_BATCH, after, ascending });
-      const items = rows.map((row) => auditItem(row, say));
+      const items = rows.map((row) => auditItem(row, say, maskStaff));
       const text =
         format === "csv"
           ? items
@@ -239,7 +262,8 @@ export function auditRoutes(deps: { db: Db; staffAudit: StaffAudit }) {
         ascending: query.sort === "asc",
       });
       const say = wordsIn(query.language);
-      const items = fetched.slice(0, query.page_size).map((row) => auditItem(row, say));
+      const mask = masksStaff(scope, who);
+      const items = fetched.slice(0, query.page_size).map((row) => auditItem(row, say, mask));
       const hasMore = fetched.length > items.length;
       return c.json({
         items,
@@ -260,7 +284,15 @@ export function auditRoutes(deps: { db: Db; staffAudit: StaffAudit }) {
       ]);
       const label = actionLabels(query.language);
       const actions = options.actions.map((a) => ({ ...a, label: label(a.value) }));
-      return c.json({ organisations, ...options, actions });
+      const mask = masksStaff(scope, who);
+      const people = options.people
+        .map(({ value, count, label: email, staff, name }) => ({
+          value,
+          count,
+          label: mask && staff ? supportName(name) : email,
+        }))
+        .sort((a, b) => a.label.localeCompare(b.label));
+      return c.json({ organisations, ...options, actions, people });
     })
     .get(`${base}/export`, async (c) => {
       const who = requireUser(c);
@@ -281,6 +313,7 @@ export function auditRoutes(deps: { db: Db; staffAudit: StaffAudit }) {
           query.format,
           query.sort === "asc",
           wordsIn(query.language),
+          masksStaff(scope, who),
         ),
         200,
         {

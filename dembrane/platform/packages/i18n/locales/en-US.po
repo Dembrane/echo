@@ -1384,7 +1384,7 @@ msgstr "Cancel analysis"
 
 #. js-lingui-explicit-id
 msgid "audit.action.analysis.item_update"
-msgstr "Edit analysis item"
+msgstr "Change analysis item"
 
 #. js-lingui-explicit-id
 msgid "audit.action.analysis.item_membership_change"
@@ -1544,7 +1544,7 @@ msgstr "Issue agent token"
 
 #. js-lingui-explicit-id
 msgid "audit.action.agent_access.token_revoke"
-msgstr "Revoke agent token"
+msgstr "Withdraw agent token"
 
 #. js-lingui-explicit-id
 msgid "audit.action.audit.retention_change"
@@ -1552,7 +1552,7 @@ msgstr "Change audit log retention"
 
 #. js-lingui-explicit-id
 msgid "audit.action.audit.hold_change"
-msgstr "Change audit log hold"
+msgstr "Change legal hold on audit log"
 
 #. js-lingui-explicit-id
 msgid "audit.action.audit.export"
@@ -1616,7 +1616,7 @@ msgstr "Approve access request"
 
 #. js-lingui-explicit-id
 msgid "audit.action.access_request.reject"
-msgstr "Reject access request"
+msgstr "Refuse access request"
 
 #. js-lingui-explicit-id
 msgid "audit.action.invite.accept"
@@ -1688,7 +1688,7 @@ msgstr "Start sign-in"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.sign_in_second_step_needed"
-msgstr "Enter password before second step"
+msgstr "Sign in, waiting for two-step code"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.sign_out"
@@ -2068,7 +2068,7 @@ msgstr "Change training licence"
 
 #. js-lingui-explicit-id
 msgid "audit.action.training.license_revoke"
-msgstr "Revoke training licence"
+msgstr "Withdraw training licence"
 
 #. js-lingui-explicit-id
 msgid "audit.action.customer.create"
@@ -2368,7 +2368,7 @@ msgstr "Member"
 
 #. js-lingui-explicit-id
 msgid "audit.object.user"
-msgstr "Member"
+msgstr "Person"
 
 #. js-lingui-explicit-id
 msgid "audit.object.person"
@@ -2376,7 +2376,7 @@ msgstr "Person"
 
 #. js-lingui-explicit-id
 msgid "audit.object.visitor"
-msgstr "Visitor"
+msgstr "Participant"
 
 #. js-lingui-explicit-id
 msgid "audit.object.invite"

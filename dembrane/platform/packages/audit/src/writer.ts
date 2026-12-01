@@ -1,6 +1,7 @@
 import type { Db } from "@dembrane/db";
 import { schema } from "@dembrane/db";
 import type { Logger } from "@dembrane/observability";
+import { shortAddress } from "./address";
 
 export type AuditEntry = Omit<typeof schema.audit_event.$inferInsert, "recordedAt">;
 
@@ -12,6 +13,10 @@ type Context = Record<string, unknown>;
 
 /** The longest a response waits for its entry; the write carries on after that. */
 const WAIT_MS = 5_000;
+
+/** What of an entry may be written at all, to the table and to the log. */
+const kept = (entry: AuditEntry): AuditEntry =>
+  entry.actorKind === "participant" ? { ...entry, ip: shortAddress(entry.ip) } : entry;
 
 /**
  * Writes audit entries. A change waits for its entry, so a process that stops after
@@ -57,7 +62,7 @@ export function auditWriter(
     const task = (async () => {
       let entries: AuditEntry[];
       try {
-        entries = await build();
+        entries = (await build()).map(kept);
       } catch (err) {
         lost(err, context, [context]);
         return;

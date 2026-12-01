@@ -241,7 +241,7 @@ msgid "{0, plural, one {# transcribing} other {# transcribing}}"
 msgstr "{0, plural, one {# транскрибується} few {# транскрибуються} many {# транскрибуються} other {# транскрибуються}}"
 
 #. placeholder {0}: views?.total ?? 0
-#: src/routes/project/report/ProjectReportRoute.tsx:1134
+#: src/routes/project/report/ProjectReportRoute.tsx:1128
 msgid "{0, plural, one {# view} other {# views}}"
 msgstr "{0, plural, one {# перегляд} few {# перегляди} many {# переглядів} other {# перегляду}}"
 
@@ -825,7 +825,7 @@ msgstr "{m} хв"
 #~ msgid "{n} min"
 #~ msgstr "{n} хв"
 
-#: src/components/settings/AuditLogsCard.tsx:118
+#: src/components/settings/AuditLogsCard.tsx:120
 msgid "{n} months"
 msgstr "{n} міс."
 
@@ -1221,7 +1221,7 @@ msgstr "Новий помічник і монітор наживо"
 msgid "A new free plan"
 msgstr "Новий безкоштовний тариф"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:493
+#: src/routes/project/report/ProjectReportRoute.tsx:487
 msgid "A new report will be automatically generated and published at the scheduled time."
 msgstr "A new report will be automatically generated and published at the scheduled time."
 
@@ -1380,7 +1380,7 @@ msgstr "Умови прийнято"
 #: src/routes/project/CreateProjectRoute.tsx:728
 #: src/features/sidebar/views/project/ProjectSettingsView.tsx:30
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:54
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:303
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:305
 #: src/components/project/ProjectUsageAndSharing.tsx:217
 msgid "Access"
 msgstr "Доступ"
@@ -1406,6 +1406,7 @@ msgid "Access history"
 msgstr "Історія доступу"
 
 #: src/features/sidebar/views/org/OrgSettingsView.tsx:52
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:105
 msgid "Access report"
 msgstr "Звіт про доступ"
 
@@ -1497,8 +1498,8 @@ msgstr "Акаунти із запитами до ШІ"
 #~ msgid "Accounts with AI cost"
 #~ msgstr "Акаунти з витратами на ШІ"
 
-#: src/components/settings/AuditLogsCard.tsx:320
-#: src/components/settings/AuditLogsCard.tsx:390
+#: src/components/settings/AuditLogsCard.tsx:355
+#: src/components/settings/AuditLogsCard.tsx:425
 msgid "Action"
 msgstr "Дія"
 
@@ -1554,7 +1555,7 @@ msgstr "Active filters"
 msgid "Activity"
 msgstr "Активність"
 
-#: src/components/settings/AuditLogsCard.tsx:275
+#: src/components/settings/AuditLogsCard.tsx:287
 msgid "Activity of"
 msgstr "Дії користувача"
 
@@ -1858,7 +1859,7 @@ msgid "Admin"
 msgstr "Адміністратор"
 
 #: src/features/sidebar/views/user/UserHomeView.tsx:147
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:179
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:181
 msgid "Admin dashboard"
 msgstr "Панель адміністратора"
 
@@ -1881,7 +1882,7 @@ msgid "Admins can reach every workspace in this organisation. Members and extern
 msgstr "Адміністратори мають доступ до кожного робочого простору в цій організації. Учасники та зовнішні користувачі бачать лише ті робочі простори, до яких їм надано доступ."
 
 #: src/features/sidebar/views/project/ProjectSettingsView.tsx:51
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:306
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:308
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:882
 msgid "Advanced"
 msgstr "Додатково"
@@ -1919,7 +1920,7 @@ msgstr "проти"
 msgid "Against"
 msgstr "Проти"
 
-#: src/components/settings/AuditLogsCard.tsx:445
+#: src/components/settings/AuditLogsCard.tsx:480
 #: src/components/agent-access/OrgAgentAccessPanel.tsx:79
 #: src/components/agent-access/AgentGrantsCard.tsx:86
 msgid "Agent"
@@ -2009,7 +2010,7 @@ msgstr "Усі файли ({0}) успішно завантажено"
 msgid "All {total} texts translated into {language}"
 msgstr "Усі {total} текстів перекладено на таку мову: {language}"
 
-#: src/components/settings/AuditLogsCard.tsx:321
+#: src/components/settings/AuditLogsCard.tsx:356
 msgid "All actions"
 msgstr "All actions"
 
@@ -2038,7 +2039,7 @@ msgid "All kinds"
 msgstr "Усі види"
 
 #: src/routes/project/ProjectsHome.tsx:343
-#: src/components/settings/AuditLogsCard.tsx:344
+#: src/components/settings/AuditLogsCard.tsx:379
 msgid "All projects"
 msgstr "Усі проєкти"
 
@@ -2083,7 +2084,7 @@ msgid "All visible conversations selected"
 msgstr "Вибрано всі видимі розмови"
 
 #: src/components/workspace/OrganisationProjectsTable.tsx:190
-#: src/components/settings/AuditLogsCard.tsx:334
+#: src/components/settings/AuditLogsCard.tsx:369
 msgid "All workspaces"
 msgstr "Усі робочі простори"
 
@@ -2191,11 +2192,11 @@ msgstr "Відновлено попереднє формулювання"
 #~ msgid "An email notification will be sent to {0} participant{1}. Do you want to proceed?"
 #~ msgstr "An email notification will be sent to {0} participant{1}. Do you want to proceed?"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1307
+#: src/routes/project/report/ProjectReportRoute.tsx:1301
 msgid "An email notification will be sent to {participantCount, plural, one {# participant} other {# participants}}. Do you want to proceed?"
 msgstr "Сповіщення електронною поштою буде надіслано {participantCount, plural, one {# учаснику} few {# учасникам} many {# учасникам} other {# учасникам}}. Продовжити?"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1317
+#: src/routes/project/report/ProjectReportRoute.tsx:1311
 msgid "An email notification will be sent to participants. Do you want to proceed?"
 msgstr "Учасникам буде надіслано сповіщення електронною поштою. Продовжити?"
 
@@ -2257,7 +2258,7 @@ msgstr "Аналіз | dembrane"
 #~ msgstr "Запуски аналізу"
 
 #: src/routes/project/report/ProjectReportRoute.tsx:212
-#: src/routes/project/report/ProjectReportRoute.tsx:1149
+#: src/routes/project/report/ProjectReportRoute.tsx:1143
 msgid "Analytics"
 msgstr "Analytics"
 
@@ -2370,7 +2371,7 @@ msgstr "Будь-який тег"
 msgid "Anyone in your organisation can find this workspace. Admins can join; members can request access."
 msgstr "Будь-хто у вашій організації може знайти цей робочий простір. Адміністратори можуть приєднатися, а учасники: подати запит на доступ."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1018
+#: src/routes/project/report/ProjectReportRoute.tsx:1012
 msgid "Anyone with the link can read it. No login, and no transcripts."
 msgstr "Будь-хто з посиланням може його прочитати. Без входу й без транскриптів."
 
@@ -2492,7 +2493,7 @@ msgstr "Are you sure you want to delete this chat? This action cannot be undone.
 #~ msgid "Are you sure you want to delete this project? This action cannot be undone."
 #~ msgstr "Are you sure you want to delete this project? This action cannot be undone."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1332
+#: src/routes/project/report/ProjectReportRoute.tsx:1326
 msgid "Are you sure you want to delete this report? This action cannot be undone."
 msgstr "Are you sure you want to delete this report? This action cannot be undone."
 
@@ -2776,15 +2777,15 @@ msgstr "Після завантаження аудіо ви повертаєте
 msgid "Audio was coming in but stopped. They may have lost connection or locked their phone."
 msgstr "Аудіо надходило, але припинилося. Можливо, зник зв'язок або заблоковано телефон."
 
-#: src/components/settings/AuditLogsCard.tsx:223
+#: src/components/settings/AuditLogsCard.tsx:235
 msgid "Audit log"
 msgstr "Журнал аудиту"
 
-#: src/components/settings/AuditLogsCard.tsx:205
+#: src/components/settings/AuditLogsCard.tsx:217
 msgid "Audit log exported to CSV"
 msgstr "Журнал аудиту експортовано в CSV"
 
-#: src/components/settings/AuditLogsCard.tsx:206
+#: src/components/settings/AuditLogsCard.tsx:218
 msgid "Audit log exported to JSON"
 msgstr "Журнал аудиту експортовано в JSON"
 
@@ -2878,7 +2879,7 @@ msgstr "Немає на місці"
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:762
 #: src/routes/project/CreateProjectRoute.tsx:528
 #: src/routes/project/CreateProjectRoute.tsx:767
-#: src/routes/project/report/ProjectReportRoute.tsx:526
+#: src/routes/project/report/ProjectReportRoute.tsx:520
 #: src/routes/organisation/OrganisationRoute.tsx:769
 #: src/routes/onboarding/OnboardingRoute.tsx:551
 #: src/routes/auth/Register.tsx:303
@@ -3056,7 +3057,7 @@ msgstr "Оплачується за тарифом вашої організац
 #: src/features/sidebar/views/org/OrgSettingsView.tsx:66
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:46
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:94
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:105
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:106
 #: src/components/invite/RoleSelect.tsx:48
 msgid "Billing"
 msgstr "Оплата"
@@ -3288,7 +3289,7 @@ msgstr "Скасувати тариф"
 msgid "Cancel request"
 msgstr "Скасувати запит"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:566
+#: src/routes/project/report/ProjectReportRoute.tsx:560
 msgid "Cancel schedule"
 msgstr "Cancel schedule"
 
@@ -3320,14 +3321,14 @@ msgstr "Скасування зупиняє автоматичне поновл�
 msgid "Cannot add empty conversation"
 msgstr "Cannot add empty conversation"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:543
+#: src/routes/project/report/ProjectReportRoute.tsx:537
 msgid "Cannot reschedule within 10 minutes of the scheduled time"
 msgstr "Cannot reschedule within 10 minutes of the scheduled time"
 
 #: src/routes/project/canvas/CanvasRoute.tsx:420
 #: src/routes/project/canvas/CanvasRoute.tsx:531
 #: src/routes/project/canvas/CanvasRoute.tsx:547
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:281
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:283
 msgid "Canvas"
 msgstr "Полотно"
 
@@ -4072,7 +4073,7 @@ msgstr "Підтвердьте пароль"
 #~ msgid "Confirm Publishing"
 #~ msgstr "Confirm Publishing"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:518
+#: src/routes/project/report/ProjectReportRoute.tsx:512
 msgid "Confirm reschedule"
 msgstr "Confirm reschedule"
 
@@ -4362,7 +4363,7 @@ msgstr "Розмови: {0}"
 msgid "participant.refine.cooling.down"
 msgstr "Cooling down. Available in {0}"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1097
+#: src/routes/project/report/ProjectReportRoute.tsx:1091
 #: src/portal/components/ParticipantShareModal.tsx:111
 #: src/portal/components/start/InAppBrowserNotice.tsx:66
 #: src/portal/components/conversation/text/ParticipantConversationText.tsx:237
@@ -4423,7 +4424,7 @@ msgstr "Копіювати посилання"
 #~ msgid "Copy link to clipboard"
 #~ msgstr "Copy link to clipboard"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1099
+#: src/routes/project/report/ProjectReportRoute.tsx:1093
 msgid "Copy report content"
 msgstr "Copy report content"
 
@@ -4800,7 +4801,7 @@ msgstr "Створити пароль"
 #: src/routes/project/CreateProjectRoute.tsx:777
 #: src/features/sidebar/views/workspace/WorkspaceHomeView.tsx:78
 #: src/features/sidebar/views/workspace/WorkspaceHomeView.tsx:82
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:213
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:215
 msgid "Create project"
 msgstr "Створити проєкт"
 
@@ -5098,7 +5099,7 @@ msgstr "За замовчуванням: {defaultValue}"
 msgid "Delegate multi-step analysis with live tool execution"
 msgstr "Delegate multi-step analysis with live tool execution"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1333
+#: src/routes/project/report/ProjectReportRoute.tsx:1327
 #: src/portal/components/conversation/UserChunkMessage.tsx:100
 #: src/components/workspace/OrganisationProjectsTable.tsx:164
 #: src/components/project/ProjectTagsInput.tsx:121
@@ -5148,8 +5149,8 @@ msgstr "Delete project"
 #~ msgid "Delete Project"
 #~ msgstr "Delete Project"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1111
-#: src/routes/project/report/ProjectReportRoute.tsx:1331
+#: src/routes/project/report/ProjectReportRoute.tsx:1105
+#: src/routes/project/report/ProjectReportRoute.tsx:1325
 msgid "Delete report"
 msgstr "Delete report"
 
@@ -5202,7 +5203,7 @@ msgstr "Видалено · {0}"
 #: src/features/sidebar/views/workspace/WorkspaceSettingsView.tsx:68
 #: src/features/sidebar/views/org/OrgSettingsView.tsx:80
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:48
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:106
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:107
 msgid "Deleted data"
 msgstr "Видалені дані"
 
@@ -5267,7 +5268,7 @@ msgstr "dembrane не несе відповідальності за дії тр
 msgid "dembrane reads the first 4,000 characters on every answer, so keep the essentials near the top: the people, the places and the question."
 msgstr "dembrane читає перші 4000 символів у кожній відповіді, тож постав головне на початок: людей, місця і питання."
 
-#: src/components/settings/AuditLogsCard.tsx:440
+#: src/components/settings/AuditLogsCard.tsx:475
 msgid "dembrane staff"
 msgstr "Команда dembrane"
 
@@ -5543,11 +5544,11 @@ msgstr "Download all conversation transcripts generated for this project."
 msgid "Download all transcripts"
 msgstr "Завантажити всі стенограми"
 
-#: src/components/settings/AuditLogsCard.tsx:253
+#: src/components/settings/AuditLogsCard.tsx:265
 msgid "Download as"
 msgstr "Download as"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1070
+#: src/routes/project/report/ProjectReportRoute.tsx:1064
 msgid "Download as PDF"
 msgstr "Завантажити як PDF"
 
@@ -5769,7 +5770,7 @@ msgstr "Редагувати ціль"
 msgid "Edit methodology"
 msgstr "Редагувати методологію"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1187
+#: src/routes/project/report/ProjectReportRoute.tsx:1181
 msgid "Edit mode"
 msgstr "Edit mode"
 
@@ -6157,7 +6158,7 @@ msgstr "Усі платні виклики ШІ, усі рівні"
 msgid "Every week for a year"
 msgstr "Щотижня протягом року"
 
-#: src/components/settings/AuditLogsCard.tsx:310
+#: src/components/settings/AuditLogsCard.tsx:345
 msgid "Everyone"
 msgstr "Усі"
 
@@ -6218,7 +6219,7 @@ msgstr "Приклад даних вебхука"
 msgid "Exceeds seat cap. Overage billing applies."
 msgstr "Перевищує ліміт місць. Застосовується додаткова плата."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1195
+#: src/routes/project/report/ProjectReportRoute.tsx:1189
 #: src/routes/project/canvas/CanvasRoute.tsx:618
 #: src/routes/project/canvas/CanvasRoute.tsx:623
 msgid "Exit fullscreen"
@@ -6287,8 +6288,8 @@ msgstr "Дослідження"
 
 #: src/features/sidebar/views/project/ProjectSettingsView.tsx:44
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:60
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:305
-#: src/components/settings/AuditLogsCard.tsx:248
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:307
+#: src/components/settings/AuditLogsCard.tsx:260
 #: src/components/project/ProjectExportSection.tsx:18
 msgid "Export"
 msgstr "Export"
@@ -6385,7 +6386,7 @@ msgstr "Фактичний статус не застосовується до �
 #: src/routes/admin/AdminSettingsRoute.tsx:2416
 #: src/routes/admin/AdminSettingsRoute.tsx:2478
 #: src/features/sidebar/primitives/NavItem.tsx:285
-#: src/components/settings/AuditLogsCard.tsx:77
+#: src/components/settings/AuditLogsCard.tsx:78
 #: src/components/invite/InviteResultsList.tsx:61
 #: src/components/dropzone/UploadConversationDropzone.tsx:913
 #: src/components/billing/BillingManager.tsx:229
@@ -6510,7 +6511,7 @@ msgstr "Failed to remove avatar"
 msgid "Failed to remove logo"
 msgstr "Failed to remove logo"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:509
+#: src/routes/project/report/ProjectReportRoute.tsx:503
 msgid "Failed to reschedule. Please choose a time further in the future and try again."
 msgstr "Не вдалося перепланувати. Будь ласка, оберiть час далi у майбутньому та спробуйте знову."
 
@@ -6666,6 +6667,10 @@ msgstr "Фільтрувати й сортувати"
 msgid "Filter by name or id"
 msgstr "Фільтрувати за назвою або ID"
 
+#: src/components/settings/AuditLogsCard.tsx:321
+msgid "Filters"
+msgstr "Фільтри"
+
 #~ msgid "Final"
 #~ msgstr "Остаточна"
 
@@ -6737,7 +6742,7 @@ msgstr "Finished"
 msgid "Finishing"
 msgstr "Завершення"
 
-#: src/components/settings/AuditLogsCard.tsx:297
+#: src/components/settings/AuditLogsCard.tsx:332
 msgid "First day"
 msgstr "Перший день"
 
@@ -6971,7 +6976,7 @@ msgstr "На весь екран"
 msgid "Full transcript (when available)"
 msgstr "Full transcript (when available)"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1195
+#: src/routes/project/report/ProjectReportRoute.tsx:1189
 msgid "Fullscreen"
 msgstr "Fullscreen"
 
@@ -6982,7 +6987,7 @@ msgstr "Повноекранний режим недоступний у цьом
 #: src/features/sidebar/views/workspace/WorkspaceSettingsView.tsx:49
 #: src/features/sidebar/views/org/OrgSettingsView.tsx:39
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:49
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:107
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:108
 msgid "General"
 msgstr "Загальні"
 
@@ -7045,7 +7050,7 @@ msgstr "Створюйте назви розмов автоматично, з м
 msgid "Generate map"
 msgstr "Згенерувати мапу"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:537
+#: src/routes/project/report/ProjectReportRoute.tsx:531
 #: src/components/report/UpdateReportModalButton.tsx:349
 #: src/components/report/CreateReportForm.tsx:350
 msgid "Generate now"
@@ -7285,7 +7290,7 @@ msgid "Guide the report"
 msgstr "Guide the report"
 
 #: src/routes/project/report/ProjectReportRoute.tsx:342
-#: src/routes/project/report/ProjectReportRoute.tsx:1176
+#: src/routes/project/report/ProjectReportRoute.tsx:1170
 msgid "Guided"
 msgstr "З керiвництвом"
 
@@ -7327,7 +7332,7 @@ msgstr "Привіт"
 msgid "Hi {firstName}"
 msgstr "Привіт, {firstName}"
 
-#: src/components/settings/AuditLogsCard.tsx:484
+#: src/components/settings/AuditLogsCard.tsx:519
 msgid "Hidden"
 msgstr "Hidden"
 
@@ -7435,7 +7440,7 @@ msgid "Holds position"
 msgstr "Утримує позицію"
 
 #: src/features/sidebar/views/user/UserHomeView.tsx:78
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:152
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:154
 msgid "Home"
 msgstr "Home"
 
@@ -7697,7 +7702,7 @@ msgstr "Вхідні"
 msgid "incl. {deleted} from removed accounts"
 msgstr "вкл. {deleted} з видалених акаунтів"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1022
+#: src/routes/project/report/ProjectReportRoute.tsx:1016
 msgid "Include portal link"
 msgstr "Include portal link"
 
@@ -7930,7 +7935,7 @@ msgstr "Виставлення рахунків"
 #~ msgid "Invoked by"
 #~ msgstr ""
 
-#: src/components/settings/AuditLogsCard.tsx:399
+#: src/components/settings/AuditLogsCard.tsx:434
 msgid "IP address"
 msgstr "IP-адреса"
 
@@ -8199,7 +8204,7 @@ msgstr "продовжити аналізувати з Popcorn"
 msgid "Keep editing"
 msgstr "Продовжити редагування"
 
-#: src/components/settings/AuditLogsCard.tsx:117
+#: src/components/settings/AuditLogsCard.tsx:119
 msgid "Keep entries for"
 msgstr "Зберігати записи"
 
@@ -8302,7 +8307,7 @@ msgstr "Остання активність: {lastActiveAt}"
 msgid "Last audio"
 msgstr "Останнє аудіо"
 
-#: src/components/settings/AuditLogsCard.tsx:303
+#: src/components/settings/AuditLogsCard.tsx:338
 msgid "Last day"
 msgstr "Останній день"
 
@@ -8925,7 +8930,7 @@ msgstr "Зробити приватним"
 #: src/features/sidebar/views/project/ProjectSettingsView.tsx:27
 #: src/features/sidebar/views/project/ProjectHomeView.tsx:188
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:67
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:301
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:303
 #: src/components/training/StaffTrainingPanel.tsx:175
 #: src/components/project/ProjectSharingStrip.tsx:98
 #: src/components/conversation/ProjectConversationsPanel.tsx:382
@@ -9170,8 +9175,8 @@ msgstr "учасники"
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:50
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:96
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:98
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:108
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:217
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:109
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:219
 #: src/components/workspace/UsageCard.tsx:214
 #: src/components/project/ProjectUsageAndSharing.tsx:233
 #: src/components/project/ProjectUsageAndSharing.tsx:263
@@ -9290,7 +9295,7 @@ msgstr "more"
 msgid "More"
 msgstr "Більше"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1080
+#: src/routes/project/report/ProjectReportRoute.tsx:1074
 msgid "More actions"
 msgstr "More actions"
 
@@ -9651,7 +9656,7 @@ msgstr "Спочатку нові"
 msgid "Newest First"
 msgstr "Newest First"
 
-#: src/components/settings/AuditLogsCard.tsx:545
+#: src/components/settings/AuditLogsCard.tsx:580
 #: src/components/release/ReleaseTimeline.tsx:48
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:314
 msgid "Next"
@@ -9700,7 +9705,7 @@ msgstr "Цього місяця з жодного акаунта не стягу
 msgid "No accounts"
 msgstr "Немає облікових записів"
 
-#: src/components/settings/AuditLogsCard.tsx:329
+#: src/components/settings/AuditLogsCard.tsx:364
 msgid "No actions found"
 msgstr "No actions found"
 
@@ -9844,7 +9849,7 @@ msgstr "Типове значення не встановлено (діє кер
 msgid "No end date"
 msgstr "Без дати завершення"
 
-#: src/components/settings/AuditLogsCard.tsx:495
+#: src/components/settings/AuditLogsCard.tsx:530
 msgid "No entries match these filters."
 msgstr "Жоден запис не відповідає цим фільтрам."
 
@@ -10095,12 +10100,12 @@ msgstr "Даних звіту немає"
 msgid "No report found"
 msgstr "No report found"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:812
-#: src/routes/project/report/ProjectReportRoute.tsx:971
+#: src/routes/project/report/ProjectReportRoute.tsx:806
+#: src/routes/project/report/ProjectReportRoute.tsx:965
 msgid "No reports yet"
 msgstr "No reports yet"
 
-#: src/components/settings/AuditLogsCard.tsx:521
+#: src/components/settings/AuditLogsCard.tsx:556
 msgid "No results"
 msgstr "No results"
 
@@ -10440,7 +10445,7 @@ msgstr "Ще нічого не збережено. Асистент додава
 msgid "Nothing to suggest from this. Names, places and abbreviations help most."
 msgstr "З цього нічого запропонувати. Найбільше допомагають імена, місця та абревіатури."
 
-#: src/components/settings/AuditLogsCard.tsx:393
+#: src/components/settings/AuditLogsCard.tsx:428
 msgid "Object"
 msgstr "Об'єкт"
 
@@ -10529,7 +10534,7 @@ msgstr "Увімкнено"
 msgid "On dembrane-managed billing. Switching to self-serve keeps the tier and shows the customer the checkout to set up card payment."
 msgstr "На білінгу, керованому dembrane. Перехід на самообслуговування зберігає тариф і показує клієнту екран оплати для налаштування картки."
 
-#: src/components/settings/AuditLogsCard.tsx:136
+#: src/components/settings/AuditLogsCard.tsx:138
 msgid "On hold until {holdUntil}: entries are kept for {holdMonths} months."
 msgstr "Утримання до {holdUntil}: записи зберігаються {holdMonths} міс."
 
@@ -10635,7 +10640,7 @@ msgstr "Only change this setting in consultation with the responsible person(s) 
 msgid "Only images can be attached"
 msgstr "Додавати можна лише зображення"
 
-#: src/components/settings/AuditLogsCard.tsx:278
+#: src/components/settings/AuditLogsCard.tsx:290
 msgid "Only me"
 msgstr "Лише мої"
 
@@ -10927,8 +10932,8 @@ msgstr "Лише орг."
 #: src/routes/onboarding/OnboardingRoute.tsx:182
 #: src/features/sidebar/views/org/OrgHomeView.tsx:80
 #: src/features/sidebar/hooks/useSearchHits.ts:136
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:188
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:197
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:190
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:199
 #: src/components/training/StaffTrainingPanel.tsx:146
 #: src/components/organisation/CreateOrganisationModal.tsx:205
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:174
@@ -11137,7 +11142,7 @@ msgstr "завершено частково"
 
 #: src/portal/components/start/ParticipantInitiateForm.tsx:136
 #: src/portal/components/start/ParticipantInitiateForm.tsx:197
-#: src/components/settings/AuditLogsCard.tsx:82
+#: src/components/settings/AuditLogsCard.tsx:84
 #: src/components/report/ConversationStatusTable.tsx:56
 msgid "Participant"
 msgstr "Participant"
@@ -11440,8 +11445,8 @@ msgstr "Період"
 #~ msgid "person"
 #~ msgstr "людина"
 
-#: src/components/settings/AuditLogsCard.tsx:309
-#: src/components/settings/AuditLogsCard.tsx:387
+#: src/components/settings/AuditLogsCard.tsx:344
+#: src/components/settings/AuditLogsCard.tsx:422
 msgid "Person"
 msgstr "Особа"
 
@@ -11757,7 +11762,7 @@ msgstr "редактор порталу"
 #: src/features/sidebar/views/project/ProjectHomeView.tsx:108
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:69
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:70
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:321
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:323
 #: src/components/project/PortalSettingsOverview.tsx:161
 msgid "Portal editor"
 msgstr "Редактор порталу"
@@ -11910,7 +11915,7 @@ msgstr "Попередній перегляд PR #{number}"
 msgid "Preview: The quick brown fox jumps over the lazy dog."
 msgstr "Preview: The quick brown fox jumps over the lazy dog."
 
-#: src/components/settings/AuditLogsCard.tsx:537
+#: src/components/settings/AuditLogsCard.tsx:572
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:305
 msgid "Previous"
 msgstr "Попередній"
@@ -12018,7 +12023,7 @@ msgstr "проєкт"
 #: src/features/sidebar/hooks/useSearchHits.ts:223
 #: src/features/sidebar/hooks/useSearchHits.ts:256
 #: src/components/workspace/OrganisationProjectsTable.tsx:210
-#: src/components/settings/AuditLogsCard.tsx:343
+#: src/components/settings/AuditLogsCard.tsx:378
 msgid "Project"
 msgstr "Проєкт"
 
@@ -12214,14 +12219,14 @@ msgstr "Провайдер: {provider}"
 msgid "Public page"
 msgstr "Публічна сторінка"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1323
+#: src/routes/project/report/ProjectReportRoute.tsx:1317
 msgid "Publish"
 msgstr "Publish"
 
 #~ msgid "Publish changes"
 #~ msgstr "Опублікувати зміни"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1304
+#: src/routes/project/report/ProjectReportRoute.tsx:1298
 msgid "Publish report"
 msgstr "Опублікувати звіт"
 
@@ -12652,7 +12657,7 @@ msgstr "Кнопка «Уточнити» відображає правильн�
 msgid "Refresh"
 msgstr "Refresh"
 
-#: src/components/settings/AuditLogsCard.tsx:234
+#: src/components/settings/AuditLogsCard.tsx:246
 msgid "Refresh audit log"
 msgstr "Оновити журнал аудиту"
 
@@ -12682,7 +12687,7 @@ msgstr "Оновлення запрацює, коли сервіс полотн�
 msgid "Refreshing…"
 msgstr "Оновлення…"
 
-#: src/components/settings/AuditLogsCard.tsx:77
+#: src/components/settings/AuditLogsCard.tsx:78
 msgid "Refused"
 msgstr "Відхилено"
 
@@ -12739,7 +12744,7 @@ msgid "Relationships"
 msgstr "Зв'язки"
 
 #: src/routes/ReleaseNotesRoute.tsx:21
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:166
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:168
 msgid "Release notes"
 msgstr "Примітки до випусків"
 
@@ -12999,8 +13004,8 @@ msgstr "Генерація звітів триває у фоновому реж�
 msgid "Report generation in progress..."
 msgstr "Report generation in progress..."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:796
-#: src/routes/project/report/ProjectReportRoute.tsx:1266
+#: src/routes/project/report/ProjectReportRoute.tsx:790
+#: src/routes/project/report/ProjectReportRoute.tsx:1260
 msgid "Report generation was cancelled. You can start a new report below."
 msgstr "Report generation was cancelled. You can start a new report below."
 
@@ -13028,7 +13033,7 @@ msgstr "Звіт не згенеровано"
 msgid "Report ready"
 msgstr "Звіт готовий"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:490
+#: src/routes/project/report/ProjectReportRoute.tsx:484
 msgid "Report scheduled"
 msgstr "Report scheduled"
 
@@ -13056,7 +13061,7 @@ msgstr "Звіт оновлено"
 msgid "Report updated · {0}"
 msgstr "Звіт оновлено · {0}"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:931
+#: src/routes/project/report/ProjectReportRoute.tsx:925
 msgid "Reports"
 msgstr "Reports"
 
@@ -13169,12 +13174,12 @@ msgstr "Required"
 #~ msgid "Rerun popcorn?"
 #~ msgstr "Запустити Popcorn знову?"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:554
+#: src/routes/project/report/ProjectReportRoute.tsx:548
 #: src/components/training/TrainingRowActions.tsx:150
 msgid "Reschedule"
 msgstr "Reschedule"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:503
+#: src/routes/project/report/ProjectReportRoute.tsx:497
 msgid "Reschedule to"
 msgstr "Перепланувати на"
 
@@ -13278,7 +13283,7 @@ msgstr "Повернуто в аналіз"
 msgid "Restoring that wording."
 msgstr "Відновлюємо це формулювання."
 
-#: src/components/settings/AuditLogsCard.tsx:396
+#: src/components/settings/AuditLogsCard.tsx:431
 msgid "Result"
 msgstr "Результат"
 
@@ -13501,6 +13506,7 @@ msgid "Role updated"
 msgstr "Роль оновлено"
 
 #: src/features/sidebar/views/org/OrgSettingsView.tsx:45
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:110
 msgid "Roles"
 msgstr "Ролі"
 
@@ -13511,7 +13517,7 @@ msgstr "Орієнтовний час завершення транскрибу�
 #~ msgid "Roughly how many?"
 #~ msgstr "Приблизно скільки?"
 
-#: src/components/settings/AuditLogsCard.tsx:507
+#: src/components/settings/AuditLogsCard.tsx:542
 msgid "Rows per page"
 msgstr "Rows per page"
 
@@ -13647,7 +13653,7 @@ msgstr "Save template"
 #: src/routes/organisation/OrganisationRoute.tsx:1207
 #: src/routes/admin/AdminSettingsRoute.tsx:457
 #: src/components/workspace/WorkspaceDataOwnershipSection.tsx:108
-#: src/components/settings/AuditLogsCard.tsx:126
+#: src/components/settings/AuditLogsCard.tsx:128
 #: src/components/conversation/ConversationDrilldownModal.tsx:155
 msgid "Saved"
 msgstr "Збережено"
@@ -14354,8 +14360,8 @@ msgstr "Налаштування"
 #: src/features/sidebar/views/user/UserSettingsView.tsx:15
 #: src/features/sidebar/views/org/OrgSettingsView.tsx:34
 #: src/features/sidebar/views/org/OrgHomeView.tsx:165
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:201
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:225
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:203
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:227
 #: src/components/present/RoomMapRail.tsx:137
 #: src/components/map/panels/MapSettingsMenu.tsx:385
 #: src/components/map/panels/MapSettingsMenu.tsx:393
@@ -14576,7 +14582,7 @@ msgstr "Показати всі теги"
 msgid "Show introduction"
 msgstr "Показати вступ"
 
-#: src/components/settings/AuditLogsCard.tsx:353
+#: src/components/settings/AuditLogsCard.tsx:388
 msgid "Show IP addresses"
 msgstr "Show IP addresses"
 
@@ -14651,7 +14657,7 @@ msgstr "Показати повний текст"
 msgid "Show the host guide"
 msgstr "Показати посібник ведучого"
 
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:367
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:369
 msgid "Show the path to this page"
 msgstr "Показати шлях до цієї сторінки"
 
@@ -14683,7 +14689,7 @@ msgstr "Вітрина"
 msgid "Showing {0} of {1}"
 msgstr "Показано {0} із {1}"
 
-#: src/components/settings/AuditLogsCard.tsx:523
+#: src/components/settings/AuditLogsCard.tsx:558
 msgid "Showing {displayFrom}–{displayTo}"
 msgstr "Показано {displayFrom}–{displayTo}"
 
@@ -14712,7 +14718,7 @@ msgstr "Показано аргументи одного результату."
 msgid "Showing the first {0} of {shownCount} matches. Narrow the search to see the rest."
 msgstr "Показано перші {0} із {shownCount} збігів. Звузьте пошук, щоб побачити решту."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:907
+#: src/routes/project/report/ProjectReportRoute.tsx:901
 msgid "Showing your most recent completed report."
 msgstr "Showing your most recent completed report."
 
@@ -14855,12 +14861,12 @@ msgstr "Something went wrong"
 msgid "participant.conversation.error"
 msgstr "Something went wrong"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:902
+#: src/routes/project/report/ProjectReportRoute.tsx:896
 msgid "Something went wrong generating your latest report."
 msgstr "Something went wrong generating your latest report."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:804
-#: src/routes/project/report/ProjectReportRoute.tsx:1276
+#: src/routes/project/report/ProjectReportRoute.tsx:798
+#: src/routes/project/report/ProjectReportRoute.tsx:1270
 msgid "Something went wrong generating your report."
 msgstr "Something went wrong generating your report."
 
@@ -15296,7 +15302,7 @@ msgstr "Надіслано через текстове поле"
 msgid "Subscribe to report notifications."
 msgstr "Підпишіться на сповіщення про звіти."
 
-#: src/components/settings/AuditLogsCard.tsx:77
+#: src/components/settings/AuditLogsCard.tsx:78
 msgid "Succeeded"
 msgstr "Успішно"
 
@@ -15487,7 +15493,7 @@ msgid "Switching to another tool"
 msgstr "Переходжу на інший інструмент"
 
 #: src/components/settings/ColorSchemeSettingsCard.tsx:43
-#: src/components/settings/AuditLogsCard.tsx:83
+#: src/components/settings/AuditLogsCard.tsx:85
 msgid "System"
 msgstr "Система"
 
@@ -16127,7 +16133,7 @@ msgstr "Протиріччя між бажаннями людей, переві�
 msgid "The random walk will surface nodes here once available."
 msgstr "Вузли з'являтимуться тут під час випадкового перегляду, щойно будуть доступні."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1023
+#: src/routes/project/report/ProjectReportRoute.tsx:1017
 msgid "The report ends with an invitation to add your voice."
 msgstr "Звіт завершується запрошенням додати свій голос."
 
@@ -16881,7 +16887,7 @@ msgstr "Тариф"
 msgid "Tier changed"
 msgstr "Тариф змінено"
 
-#: src/components/settings/AuditLogsCard.tsx:376
+#: src/components/settings/AuditLogsCard.tsx:411
 #: src/components/report/ScheduleDateTimePicker.tsx:95
 msgid "Time"
 msgstr "Час"
@@ -17463,7 +17469,7 @@ msgid "Undo withdrawal"
 msgstr "Скасувати відкликання"
 
 #: src/routes/admin/aiCostBreakdown.ts:41
-#: src/components/settings/AuditLogsCard.tsx:84
+#: src/components/settings/AuditLogsCard.tsx:86
 #: src/components/project/ProjectSharingModal.tsx:360
 #: src/components/project/ProjectListItem.tsx:97
 #: src/components/project/ProjectListItem.tsx:258
@@ -17847,7 +17853,7 @@ msgstr "URL must start with http:// or https://"
 #: src/features/sidebar/views/org/OrgSettingsView.tsx:59
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:73
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:101
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:304
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:306
 #: src/components/project/ProjectUsageAndSharing.tsx:435
 msgid "Usage"
 msgstr "Використання"
@@ -17870,7 +17876,7 @@ msgstr "Використання та оплата, {cycleLabel}"
 msgid "Usage and billing, payments, partner ledger. Any Directus admin has access."
 msgstr "Використання та оплата, платежі, партнерська книга. Будь-який адміністратор Directus має доступ."
 
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:109
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:111
 msgid "Usage and tier"
 msgstr "Використання й тариф"
 
@@ -17963,7 +17969,7 @@ msgid "Used the wrong address? <0>Register again</0>."
 msgstr "Вказали неправильну адресу? <0>Зареєструйтеся знову</0>."
 
 #: src/features/sidebar/shell/UserMenu.tsx:179
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:169
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:171
 msgid "User settings"
 msgstr "Налаштування користувача"
 
@@ -18531,7 +18537,7 @@ msgstr "Про що вона, хто бере участь і де? Можна �
 #~ msgid "What is it?"
 #~ msgstr "Що це таке?"
 
-#: src/components/settings/AuditLogsCard.tsx:227
+#: src/components/settings/AuditLogsCard.tsx:239
 msgid "What people in this organisation did in dembrane."
 msgstr "Що люди з цієї організації робили в dembrane."
 
@@ -18853,7 +18859,7 @@ msgstr "Працюємо над відповіддю..."
 #: src/features/sidebar/hooks/useSearchHits.ts:166
 #: src/components/workspace/OrganisationUsageRollup.tsx:382
 #: src/components/workspace/OrganisationProjectsTable.tsx:215
-#: src/components/settings/AuditLogsCard.tsx:333
+#: src/components/settings/AuditLogsCard.tsx:368
 #: src/components/chat/TemplatesModal.tsx:582
 msgid "Workspace"
 msgstr "Робочий простір"
@@ -19088,7 +19094,7 @@ msgstr "Ви можете скасувати це пізніше в розділ
 #~ msgid "You can skip this and add them later."
 #~ msgstr "Ви можете пропустити це й додати їх пізніше."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1282
+#: src/routes/project/report/ProjectReportRoute.tsx:1276
 msgid "You can try again below."
 msgstr "You can try again below."
 
@@ -19537,7 +19543,7 @@ msgstr "Ваше запрошення вже було прийнято, але �
 msgid "Your last payment didn't go through. Your plan stays active. Update your payment method or retry the charge to settle up."
 msgstr "Останній платіж не пройшов. Ваш тариф залишається активним. Оновіть спосіб оплати або повторіть списання, щоб розрахуватися."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:893
+#: src/routes/project/report/ProjectReportRoute.tsx:887
 msgid "Your latest report generation was cancelled. Showing your most recent completed report."
 msgstr "Your latest report generation was cancelled. Showing your most recent completed report."
 

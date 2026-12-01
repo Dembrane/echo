@@ -344,10 +344,9 @@ function VersionItem({
 	const hideBadge =
 		report.status === "archived" && !isLatest && !report.user_instructions;
 
-	const metaParts = [
-		...(!isGenerating && timeAgo ? [{ key: "time", text: timeAgo }] : []),
-		...(langTag ? [{ key: "lang", text: langTag }] : []),
-	];
+	const meta = [isGenerating ? "" : timeAgo, langTag]
+		.filter(Boolean)
+		.join(" · ");
 
 	return (
 		<UnstyledButton
@@ -364,24 +363,19 @@ function VersionItem({
 					{title}
 				</Text>
 
-				{/* Meta row: status, time, language */}
-				<Group gap="xs" wrap="nowrap">
+				{/* Meta row: status, then time and language, under it where the
+				    column is too narrow for both. */}
+				<Group gap="xs">
 					{!hideBadge && (
 						<Badge size="sm" color={sc.color} style={{ flexShrink: 0 }}>
 							{tagLabel}
 						</Badge>
 					)}
-					{metaParts.map((part, i) => (
-						<Text
-							key={part.key}
-							size="xs"
-							c="dimmed"
-							truncate={part.key === "time"}
-							style={{ flexShrink: part.key === "time" ? 1 : 0 }}
-						>
-							{i > 0 || !hideBadge ? `· ${part.text}` : part.text}
+					{meta && (
+						<Text size="xs" c="dimmed">
+							{meta}
 						</Text>
-					))}
+					)}
 				</Group>
 			</Stack>
 		</UnstyledButton>

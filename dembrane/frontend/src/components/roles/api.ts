@@ -31,6 +31,8 @@ export interface AccessRow {
 	user_id: string;
 	name: string;
 	email: string;
+	/** dembrane staff, named without an address. */
+	dembrane_support: boolean;
 	workspace_id: string | null;
 	workspace_name: string | null;
 	project_id: string | null;
