@@ -399,6 +399,11 @@ msgid "error.workspace.handoff_accept_target_admin_only"
 msgstr "Лише адміністратори організації-отримувача можуть прийняти цю передачу."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:6
+msgid "error.support.assignee_not_staff"
+msgstr "Призначити можна лише активного співробітника. Оберіть когось іншого."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts:31
 msgid "error.workspace.data_ownership_admin_only"
 msgstr "Лише адміністратор організації може змінювати власника даних цього робочого простору."
@@ -1219,6 +1224,16 @@ msgid "error.template.quick_access_duplicate"
 msgstr "Цей шаблон уже є у швидкому доступі."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:24
+msgid "error.support.ticket_changed"
+msgstr "Цей запит змінився, поки ви писали. Перевірте останні зміни та надішліть знову."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:19
+msgid "error.support.only_unplaced"
+msgstr "Цей тікет уже розміщено. У робочий простір можна розмістити лише нерозміщений тікет."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/training.ts:13
 msgid "error.training.no_license"
 msgstr "Цей тренінг не передбачає ліцензії."
@@ -1247,6 +1262,11 @@ msgstr "Це значення неправильного типу. Переві�
 #: src/lib/errors/messages/analysis.ts:32
 msgid "error.analysis.revision_not_found"
 msgstr "Ця версія результату більше не існує. Оновіть сторінку, щоб побачити останню."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:15
+msgid "error.support.duplicate_id"
+msgstr "Це вже надіслано."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/popcorn.ts:27
@@ -1454,7 +1474,7 @@ msgid "error.upload.file_not_found"
 msgstr "Не вдалося знайти цей файл. Можливо, його було вилучено."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/support.ts:6
+#: src/lib/errors/messages/support.ts:10
 msgid "error.support.attachment_not_found"
 msgstr "Не вдалося знайти це зображення. Можливо, його видалили або у вас немає доступу."
 
@@ -1554,7 +1574,7 @@ msgid "error.template.not_found"
 msgstr "Не вдалося знайти цей шаблон. Можливо, його було видалено."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/support.ts:11
+#: src/lib/errors/messages/support.ts:29
 msgid "error.support.ticket_not_found"
 msgstr "Ми не змогли знайти цей запит. Можливо, його видалили або ви не маєте до нього доступу."
 
@@ -1724,7 +1744,7 @@ msgid "error.member.sole_admin_leave"
 msgstr "Ви єдиний адміністратор. Призначте іншого адміністратора перед тим, як вийти."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/support.ts:16
+#: src/lib/errors/messages/support.ts:34
 msgid "error.support.too_many_attachments"
 msgstr "Можна додати щонайбільше {max} зображень."
 

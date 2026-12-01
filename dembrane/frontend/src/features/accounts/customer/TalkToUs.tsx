@@ -45,7 +45,7 @@ export function TalkToUs({
 	const [feedback, setFeedback] = useState(false);
 	const [sentId, setSentId] = useState<string | null>(null);
 	const { language } = useParams();
-	const { data: mine } = useMyTickets();
+	const mine = useMyTickets().data?.tickets;
 	const refresh = useRefreshMyTickets();
 	const { pathname } = useLocation();
 	const tickets = mine?.filter((t) => t.org?.id === orgId) ?? [];
@@ -178,6 +178,7 @@ export function TalkToUs({
 					refresh();
 				}}
 				locale={language}
+				draftName="feedback:support-page"
 			/>
 		</PageSection>
 	);

@@ -253,7 +253,8 @@ export function MetricsView() {
 	const { data, isLoading, error, refetch } = useSupportMetrics();
 	const [asTable, setAsTable] = useState(false);
 	if (isLoading) return <Loader size="sm" />;
-	if (error) return <ErrorNotice error={error} onRetry={() => refetch()} />;
+	if (error)
+		return <ErrorNotice error={error} onRetry={() => refetch()} inSupport />;
 	if (!data) return null;
 
 	const date = (month: string, opts: Intl.DateTimeFormatOptions) =>

@@ -1,6 +1,15 @@
 import { Trans } from "@lingui/react/macro";
-import { Anchor, Avatar, Badge, Group, Image, Text } from "@mantine/core";
-import { CheckIcon } from "@phosphor-icons/react";
+import {
+	Alert,
+	Anchor,
+	Avatar,
+	Badge,
+	Group,
+	Image,
+	Text,
+} from "@mantine/core";
+import { CheckIcon, InfoIcon } from "@phosphor-icons/react";
+import type { ReactNode } from "react";
 import { useLocation, useParams } from "react-router";
 import logomark from "@/assets/logomark-no-bg.svg";
 import { I18nLink } from "@/components/common/i18nLink";
@@ -16,6 +25,13 @@ import { GLIDE, useGliding } from "./glide";
 import { authorLabel, statusLabel, ticketPlace } from "./labels";
 import type { SupportState } from "./origin";
 import classes from "./support.module.css";
+
+/** An earlier send of this draft did land; the edit can still go as a new one. */
+export const SentBefore = ({ children }: { children: ReactNode }) => (
+	<Alert color="gray" icon={<InfoIcon size={20} />}>
+		<Text size="sm">{children}</Text>
+	</Alert>
+);
 
 export const ResolvedCheck = () => (
 	<CheckIcon size={12} weight="bold" data-testid="support-resolved-check" />
@@ -70,7 +86,7 @@ export function MessageImages({ images }: { images: Attachment[] }) {
 						w={96}
 						h={96}
 						fit="cover"
-						radius="sm"
+						radius={0}
 						alt={a.filename}
 					/>
 				</Anchor>

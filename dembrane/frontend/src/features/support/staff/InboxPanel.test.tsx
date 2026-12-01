@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import {
+	act,
 	cleanup,
 	fireEvent,
 	screen,
@@ -11,6 +12,7 @@ import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import {
 	type Call,
 	fakeApi,
+	png,
 	renderAt,
 	STAFF_ID,
 	setupDom,
@@ -29,14 +31,18 @@ beforeAll(setupDom);
 afterEach(() => {
 	cleanup();
 	vi.restoreAllMocks();
+	vi.useRealTimers();
 	localStorage.clear();
+	sessionStorage.clear();
 });
 
 const HOUR = 3_600_000;
 const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
 
 let metrics: object;
+let more: boolean;
 beforeEach(() => {
+	more = false;
 	metrics = {
 		months: [],
 		open: {
@@ -80,7 +86,7 @@ function show(
 		if (c.path === "/v2/admin/support/staff") return { staff: [] };
 		if (c.path.startsWith("/v2/admin/support/tickets/"))
 			return staffTicket({ id: c.path.split("/")[5] });
-		return { org, tickets };
+		return { more, org, tickets };
 	});
 	renderAt(
 		url,
@@ -785,4 +791,269 @@ it("steps to the tickets before and after in the list from the header", async ()
 			).disabled,
 		).toBe(true),
 	);
+});
+
+const rowTo = (id: string) =>
+	screen
+		.getAllByTestId("support-inbox-row")
+		.find((r) => r.getAttribute("href")?.includes(`/support/${id}?`)) as
+		| HTMLElement
+		| undefined;
+const openRow = async (id: string) => {
+	await waitFor(() => expect(rowTo(id)).toBeTruthy());
+	fireEvent.click(rowTo(id) as HTMLElement);
+	await waitFor(async () =>
+		expect(await current()).toEqual([`/en-US/admin/support/${id}?queue=all`]),
+	);
+};
+const box = () => screen.getByLabelText("Message") as HTMLTextAreaElement;
+const modeShown = () =>
+	screen
+		.getAllByRole("tab")
+		.filter((t) => t.getAttribute("aria-selected") === "true")
+		.map((t) => t.textContent);
+
+it("keeps each ticket's draft and its mode across metrics, other tickets and the list", async () => {
+	show(three(), "/en-US/admin/support/t1?queue=all");
+	fireEvent.click(await screen.findByRole("tab", { name: "Internal note" }));
+	fireEvent.change(box(), { target: { value: "Checking the logs." } });
+	fireEvent.click(screen.getByRole("button", { name: "All metrics" }));
+	await waitFor(() => expect(screen.queryByLabelText("Message")).toBeNull());
+	fireEvent.click(screen.getByRole("button", { name: "All metrics" }));
+	expect(await screen.findByLabelText("Message")).toHaveProperty(
+		"value",
+		"Checking the logs.",
+	);
+	expect(modeShown()).toEqual(["Internal note"]);
+	await openRow("t2");
+	await waitFor(() => expect(box().value).toBe(""));
+	expect(modeShown()).toEqual(["Reply"]);
+	fireEvent.change(box(), { target: { value: "Draft for two." } });
+	await openRow("t1");
+	await waitFor(() => expect(box().value).toBe("Checking the logs."));
+	expect(modeShown()).toEqual(["Internal note"]);
+	fireEvent.click(screen.getByTestId("support-back-to-list"));
+	await waitFor(() => expect(screen.queryByLabelText("Message")).toBeNull());
+	fireEvent.click(
+		(await screen.findAllByTestId("support-inbox-row"))[1] as HTMLElement,
+	);
+	await waitFor(() => expect(box().value).toBe("Draft for two."));
+	expect(modeShown()).toEqual(["Reply"]);
+});
+
+it("keeps the draft and its mode through a reload of this tab", async () => {
+	show(three(), "/en-US/admin/support/t1?queue=all");
+	fireEvent.click(await screen.findByRole("tab", { name: "Internal note" }));
+	fireEvent.change(box(), { target: { value: "Checking." } });
+	cleanup();
+	show(three(), "/en-US/admin/support/t1?queue=all");
+	expect(await screen.findByLabelText("Message")).toHaveProperty(
+		"value",
+		"Checking.",
+	);
+	expect(modeShown()).toEqual(["Internal note"]);
+});
+
+it("keeps a draft's images across tickets, sends them with it, then starts an empty note", async () => {
+	const calls = show(three(), "/en-US/admin/support/t1?queue=all");
+	fireEvent.click(await screen.findByRole("tab", { name: "Internal note" }));
+	fireEvent.paste(box(), { clipboardData: { files: [png("logs.png")] } });
+	expect(await screen.findByRole("img", { name: "logs.png" })).toBeTruthy();
+	await openRow("t2");
+	expect(screen.queryByRole("img", { name: "logs.png" })).toBeNull();
+	await openRow("t1");
+	expect(await screen.findByRole("img", { name: "logs.png" })).toBeTruthy();
+	fireEvent.change(box(), { target: { value: "Logs." } });
+	fireEvent.click(screen.getByRole("button", { name: "Add internal note" }));
+	await waitFor(() =>
+		expect(calls.find((c) => c.method === "POST")?.body).toMatchObject({
+			attachments: ["logs.png"],
+			body: "Logs.",
+		}),
+	);
+	await waitFor(() => expect(box().value).toBe(""));
+	await openRow("t2");
+	await openRow("t1");
+	await waitFor(() => expect(box().value).toBe(""));
+	expect(modeShown()).toEqual(["Internal note"]);
+	expect(screen.queryByRole("img", { name: "logs.png" })).toBeNull();
+});
+
+it("opens the next and previous ticket with J and K and goes back with Esc, unless staff are typing", async () => {
+	show(three(), "/en-US/admin/support/t2?queue=all");
+	await waitFor(async () =>
+		expect(await current()).toEqual(["/en-US/admin/support/t2?queue=all"]),
+	);
+	await screen.findByLabelText("Message");
+	fireEvent.keyDown(document.body, { key: "j" });
+	await waitFor(async () =>
+		expect(await current()).toEqual(["/en-US/admin/support/t3?queue=all"]),
+	);
+	fireEvent.keyDown(document.body, { key: "k" });
+	await waitFor(async () =>
+		expect(await current()).toEqual(["/en-US/admin/support/t2?queue=all"]),
+	);
+	fireEvent.keyDown(await screen.findByLabelText("Message"), { key: "j" });
+	fireEvent.keyDown(screen.getByLabelText("Message"), { key: "Escape" });
+	fireEvent.click(screen.getByTestId("support-staff-new-ticket"));
+	fireEvent.keyDown(await screen.findByRole("dialog"), { key: "Escape" });
+	await new Promise((r) => setTimeout(r, 50));
+	expect(await current()).toEqual(["/en-US/admin/support/t2?queue=all"]);
+	fireEvent.keyDown(document.body, { key: "Escape" });
+	await waitFor(() =>
+		expect(screen.queryByRole("region", { name: "Conversation" })).toBeNull(),
+	);
+	expect(pressedChips()).toEqual(["All open6"]);
+});
+
+it("refreshes the list and its counts every 30 seconds and when the window gets focus", async () => {
+	vi.useFakeTimers({ shouldAdvanceTime: true });
+	const list = [row({ id: "t1", number: 1, subject: "First" })];
+	show(list, "/en-US/admin/support?queue=all");
+	expect(await screen.findByText("First")).toBeTruthy();
+	list.push(row({ id: "t2", number: 2, subject: "Second" }));
+	metrics = {
+		months: [],
+		open: { ...(metrics as { open: object }).open, all: 7 },
+	};
+	await act(() => vi.advanceTimersByTimeAsync(30_000));
+	expect(await screen.findByText("Second")).toBeTruthy();
+	await waitFor(() => expect(pressedChips()).toEqual(["All open7"]));
+	list.push(row({ id: "t3", number: 3, subject: "Third" }));
+	act(() => {
+		window.dispatchEvent(new Event("focus"));
+	});
+	expect(await screen.findByText("Third")).toBeTruthy();
+});
+
+it("says under the table when the list stops at its cap, and nothing otherwise", async () => {
+	more = true;
+	show(
+		[row({ id: "t1" }), row({ id: "t2" })],
+		"/en-US/admin/support?queue=all",
+	);
+	expect(
+		await screen.findByText(
+			"Showing the first 2 tickets. Search or filter to find the rest.",
+		),
+	).toBeTruthy();
+	cleanup();
+	show(
+		[row({ id: "t1" }), row({ id: "t2" })],
+		"/en-US/admin/support/t1?queue=all",
+	);
+	// A queue counts what it truly holds, as its tab does; a search counts what it lists.
+	await waitFor(() =>
+		expect(screen.getByRole("button", { name: "Views" }).textContent).toBe(
+			"All open6",
+		),
+	);
+	cleanup();
+	show(
+		[row({ id: "t1" }), row({ id: "t2" })],
+		"/en-US/admin/support/t1?queue=all&q=Upload",
+	);
+	await waitFor(() =>
+		expect(screen.getByRole("button", { name: "Views" }).textContent).toBe(
+			"Search results2+",
+		),
+	);
+	cleanup();
+	more = false;
+	show([row({ id: "t1" })], "/en-US/admin/support?queue=all");
+	await screen.findAllByTestId("support-inbox-row");
+	expect(screen.queryByText(/^Showing the first/)).toBeNull();
+});
+
+it("says quietly when the counts did not load, and asks again", async () => {
+	let fail = true;
+	show([], "/en-US/admin/support", null, (c) =>
+		Boolean(fail && c.path.startsWith("/v2/admin/support/metrics")),
+	);
+	expect(await screen.findByText("The counts did not load.")).toBeTruthy();
+	fail = false;
+	fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+	await waitFor(async () => expect((await stat("Open")).textContent).toBe("6"));
+	expect(screen.queryByText("The counts did not load.")).toBeNull();
+	expect(pressedChips()).toEqual(["Unassigned4"]);
+});
+
+it("opens the ticket that followed it once the open ticket has left the list", async () => {
+	const list = three();
+	const calls = show(list, "/en-US/admin/support/t2?queue=unassigned");
+	await waitFor(async () =>
+		expect(await current()).toEqual([
+			"/en-US/admin/support/t2?queue=unassigned",
+		]),
+	);
+	// Taken by a colleague meanwhile: it leaves Unassigned.
+	list.splice(1, 1);
+	act(() => {
+		window.dispatchEvent(new Event("focus"));
+	});
+	await waitFor(() => expect(rowTo("t2")).toBeUndefined());
+	await reply();
+	await waitFor(() => expect(opened(calls)).toContain("t3"));
+	expect(opened(calls)).not.toContain("t1");
+});
+
+it("goes back to the list after a reply on a ticket the list never showed", async () => {
+	const calls = show(three(), "/en-US/admin/support/t9?queue=all");
+	await screen.findAllByTestId("support-inbox-row");
+	await reply();
+	await waitFor(() =>
+		expect(screen.queryByRole("region", { name: "Conversation" })).toBeNull(),
+	);
+	expect(opened(calls)).toEqual(["t9"]);
+});
+
+it("steps from where the open ticket was once it has left the list, in the header and with J and K", async () => {
+	const list = three();
+	show(list, "/en-US/admin/support/t2?queue=unassigned");
+	await waitFor(async () =>
+		expect(await current()).toEqual([
+			"/en-US/admin/support/t2?queue=unassigned",
+		]),
+	);
+	list.splice(1, 1);
+	act(() => {
+		window.dispatchEvent(new Event("focus"));
+	});
+	await waitFor(() => expect(rowTo("t2")).toBeUndefined());
+	const middle = screen.getByRole("region", { name: "Conversation" });
+	expect(
+		within(middle)
+			.getByRole("link", { name: "Previous ticket" })
+			.getAttribute("href"),
+	).toBe("/en-US/admin/support/t1?queue=unassigned");
+	expect(
+		within(middle)
+			.getByRole("link", { name: "Next ticket" })
+			.getAttribute("href"),
+	).toBe("/en-US/admin/support/t3?queue=unassigned");
+	fireEvent.keyDown(document.body, { key: "j" });
+	await waitFor(async () =>
+		expect(await current()).toEqual([
+			"/en-US/admin/support/t3?queue=unassigned",
+		]),
+	);
+});
+
+it("gives a phone only the note: nothing in the inbox to press or fetch", async () => {
+	const wide = window.matchMedia;
+	window.matchMedia = ((q: string) => ({
+		...wide(q),
+		matches: q.includes("max-width: 40em"),
+	})) as typeof window.matchMedia;
+	try {
+		const calls = show([row()]);
+		await screen.findByText("Open Support on a computer to answer tickets.");
+		expect(screen.queryAllByRole("button")).toEqual([]);
+		expect(screen.queryByRole("link")).toBeNull();
+		expect(calls.some((c) => c.path.startsWith("/v2/admin/support"))).toBe(
+			false,
+		);
+	} finally {
+		window.matchMedia = wide;
+	}
 });

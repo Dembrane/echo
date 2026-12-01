@@ -73,6 +73,7 @@ it("opens an internal ticket without a requester", async () => {
 	expect(await posted(calls)).toEqual({
 		body: {
 			body: "They asked us to change it.",
+			id: expect.any(String),
 			internal: true,
 			requester_email: null,
 			subject: "Invoice address",
@@ -114,6 +115,7 @@ it("opens a ticket on behalf of a person, in the workspace staff pick", async ()
 	expect(await posted(calls)).toEqual({
 		body: {
 			body: "They asked us to change it.",
+			id: expect.any(String),
 			internal: false,
 			requester_email: "ada@testdorp.example",
 			subject: "Invoice address",
@@ -139,4 +141,37 @@ it("leaves the ticket unplaced by default", async () => {
 	write();
 	fireEvent.click(screen.getByRole("button", { name: "Open ticket" }));
 	expect((await posted(calls)).body).toMatchObject({ workspace_id: null });
+});
+
+it("a failed open offers Try again, never Contact support, and keeps what was written", async () => {
+	let failed = false;
+	const calls = fakeApi((c) => {
+		if (c.method !== "POST") return unknown();
+		if (failed) return staffTicket();
+		failed = true;
+		return new Response(JSON.stringify({ detail: "boom" }), { status: 500 });
+	});
+	renderAt(
+		"/en-US/admin/support",
+		<StaffNewTicketModal opened onClose={() => {}} />,
+	);
+	fireEvent.click(screen.getByRole("switch", { name: /^Internal/ }));
+	write();
+	fireEvent.click(screen.getByRole("button", { name: "Open ticket" }));
+	const again = await screen.findByRole("button", { name: "Try again" });
+	expect(screen.queryByText("Contact support")).toBeNull();
+	expect(screen.getByLabelText("Subject")).toHaveProperty(
+		"value",
+		"Invoice address",
+	);
+	fireEvent.click(again);
+	await waitFor(() =>
+		expect(calls.filter((c) => c.method === "POST")).toHaveLength(2),
+	);
+	// Try again resends under the same id, so a lost answer opens one ticket.
+	const ids = calls
+		.filter((c) => c.method === "POST")
+		.map((c) => (c.body as { id?: string }).id);
+	expect(ids[0]).toMatch(/^[0-9a-f-]{36}$/);
+	expect(ids[1]).toBe(ids[0]);
 });

@@ -11,7 +11,7 @@ import {
 	Text,
 } from "@mantine/core";
 import posthog from "posthog-js";
-import { useState } from "react";
+import { useLayoutEffect, useRef } from "react";
 import {
 	AddImagesButton,
 	ImageDraftList,
@@ -23,8 +23,13 @@ import { useVoiceTranscription } from "@/components/voice/useVoiceTranscription"
 import { VoiceInputError } from "@/components/voice/VoiceInputError";
 import { VoiceTextField } from "@/components/voice/VoiceTextField";
 import { mergeTranscriptIntoDraft } from "@/components/voice/voiceInput";
-import { type FeedbackReport, useReportFeedback } from "@/features/support/api";
+import {
+	type FeedbackReport,
+	sentBefore,
+	useReportFeedback,
+} from "@/features/support/api";
 import { clientContext } from "@/features/support/client";
+import { useDraft } from "@/features/support/draft";
 import { categoryLabel } from "@/features/support/labels";
 import { SentAlong } from "@/features/support/SentAlong";
 import { useTrail } from "@/features/support/trail";
@@ -43,28 +48,42 @@ export const ReportIssueModal = ({
 	locale,
 	workspaceId,
 	projectId,
+	draftName = "feedback",
 }: {
 	opened: boolean;
 	onClose: () => void;
 	locale?: string;
 	workspaceId?: string;
 	projectId?: string;
+	/** One per place it opens from, so two hosts never share writing. */
+	draftName?: string;
 }) => {
-	const [category, setCategory] = useState<Category>("problem");
-	const [message, setMessage] = useState("");
+	const draft = useDraft(draftName, { category: "problem", message: "" });
+	const category =
+		CATEGORIES.find((k) => k === draft.fields.category) ?? "problem";
+	const message = draft.fields.message;
 	const images = useImageDrafts();
-	const mutation = useReportFeedback();
+	// Another place may have written the draft while this one was closed.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: on opening alone
+	useLayoutEffect(() => {
+		if (opened) draft.reload();
+	}, [opened]);
+	const sent = useRef(false);
+	// A send can land after the dialog closed, when no close animation is left to wait for.
+	const isOpen = useRef(opened);
+	isOpen.current = opened;
+	const mutation = useReportFeedback(draft.markSent);
 	const trail = useTrail();
 	// Dictation lands in the textarea to be read over, never sent on its own.
 	const voice = useVoiceTranscription({
 		language: locale?.split("-")[0],
 		onTranscript: (transcript) =>
-			setMessage((current) =>
-				mergeTranscriptIntoDraft(current, transcript).slice(
+			draft.set((f) => ({
+				message: mergeTranscriptIntoDraft(f.message, transcript).slice(
 					0,
 					MAX_MESSAGE_CHARS,
 				),
-			),
+			})),
 		// The workspace pays, never the project: a viewer lacks project:update, and issue
 		// reports are never budget-checked.
 		purpose: "issue_report",
@@ -77,10 +96,12 @@ export const ReportIssueModal = ({
 		onClose();
 	};
 
-	// Reset only after the close animation, so the content does not blank mid-fade.
-	const resetForm = () => {
-		setCategory("problem");
-		setMessage("");
+	// Closing without sending keeps the draft; once sent, it clears after the close
+	// animation, so the content does not blank mid-fade.
+	const afterClose = () => {
+		if (!sent.current) return;
+		sent.current = false;
+		draft.clear();
 		images.clear();
 	};
 
@@ -89,6 +110,7 @@ export const ReportIssueModal = ({
 			{
 				client: clientContext(locale ?? i18n.locale),
 				files: images.files,
+				id: draft.id,
 				message: message.trim(),
 				page_url: `${window.location.origin}${window.location.pathname}`,
 				project_id: projectId ?? null,
@@ -99,7 +121,12 @@ export const ReportIssueModal = ({
 			{
 				onError: (error) => {
 					const status = error instanceof ApiRequestError ? error.status : 0;
-					if (status === 429) {
+					if (sentBefore(error)) {
+						draft.renew();
+						toast.info(
+							t`We got your earlier version of this feedback. Send again to send this version too.`,
+						);
+					} else if (status === 429) {
 						toast.error(
 							t`Too much feedback at once. Wait a few minutes and try again`,
 						);
@@ -111,6 +138,8 @@ export const ReportIssueModal = ({
 				},
 				onSuccess: (result) => {
 					const attachmentCount = images.files.length;
+					sent.current = true;
+					if (!isOpen.current) afterClose();
 					// A function, not an element: Sonner shows an element without its icon and title.
 					toast.success(() => (
 						<Trans>
@@ -144,7 +173,7 @@ export const ReportIssueModal = ({
 		<Modal
 			opened={opened}
 			onClose={handleClose}
-			onExitTransitionEnd={resetForm}
+			onExitTransitionEnd={afterClose}
 			title={<Trans>Give feedback</Trans>}
 			size="lg"
 			data-testid="report-issue-modal"
@@ -153,7 +182,7 @@ export const ReportIssueModal = ({
 				<Radio.Group
 					label={<Trans>What is it about?</Trans>}
 					value={category}
-					onChange={(v) => setCategory(v as Category)}
+					onChange={(v) => draft.set({ category: v })}
 				>
 					<Group mt="xs">
 						{CATEGORIES.map((k) => (
@@ -169,7 +198,7 @@ export const ReportIssueModal = ({
 				)}
 				<VoiceTextField
 					value={message}
-					onChange={setMessage}
+					onChange={(v) => draft.set({ message: v })}
 					onPaste={images.onPaste}
 					voice={voice}
 					ariaLabel={t`Your feedback`}

@@ -14,17 +14,24 @@ export const ErrorNotice = ({
 	onRetry,
 	title,
 	className,
+	inSupport,
 }: {
 	error: unknown;
 	onRetry?: () => void;
 	title?: string;
 	className?: string;
+	/** In a form that writes to support: a failure offers Try again instead of Contact support. */
+	inSupport?: boolean;
 }) => {
 	const { i18n } = useLingui();
 	const presented = useErrorPresentation(error);
 	const contactSupport = useContactSupport();
 	if (!presented) return null;
-	const target = actionTarget(presented, i18n, { contactSupport, onRetry });
+	const target = actionTarget(presented, i18n, {
+		contactSupport,
+		inSupport,
+		onRetry,
+	});
 	return (
 		<Alert
 			color="red"

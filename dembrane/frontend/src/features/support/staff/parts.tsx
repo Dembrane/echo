@@ -1,7 +1,7 @@
 import { Trans } from "@lingui/react/macro";
-import { Badge, Group, Text } from "@mantine/core";
+import { Anchor, Badge, Group, Text } from "@mantine/core";
 import { ClockIcon } from "@phosphor-icons/react";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { PersonAvatar } from "@/components/common/UserAvatar";
 import { useV2Me } from "@/hooks/useV2Me";
 import { ResolvedCheck } from "../parts";
@@ -76,6 +76,24 @@ export function WaitClock({ since, now }: { since: string; now: number }) {
 		>
 			<ClockIcon size={12} aria-hidden />
 			{humanDuration(minutes)}
+		</Text>
+	);
+}
+
+/** A side request that failed: one quiet line and a way to ask again. */
+export function QuietError({
+	children,
+	onRetry,
+}: {
+	children: ReactNode;
+	onRetry: () => void;
+}) {
+	return (
+		<Text size="xs" c="dimmed" data-testid="support-load-failed">
+			<span>{children}</span>{" "}
+			<Anchor component="button" type="button" fz="xs" onClick={onRetry}>
+				<Trans>Try again</Trans>
+			</Anchor>
 		</Text>
 	);
 }

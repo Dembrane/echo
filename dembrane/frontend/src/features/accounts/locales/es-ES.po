@@ -612,7 +612,7 @@ msgstr "Puede editar"
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:266
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:329
 #: src/features/accounts/customer/WhoSigns.tsx:517
-#: src/features/accounts/customer/Questions.tsx:203
+#: src/features/accounts/customer/Questions.tsx:242
 #: src/features/accounts/customer/BillingForm.tsx:551
 #: src/features/accounts/customer/room/FirstVisitQuestion.tsx:100
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:428
@@ -892,7 +892,7 @@ msgstr "Personalizado"
 
 #: src/features/accounts/format.ts:121
 #: src/features/accounts/staff/AccountCardRoute.tsx:1022
-#: src/features/accounts/customer/Questions.tsx:121
+#: src/features/accounts/customer/Questions.tsx:124
 msgid "Customer"
 msgstr "Cliente"
 
@@ -950,7 +950,7 @@ msgstr "dembrane firma a continuación."
 msgid "dembrane signs too"
 msgstr "dembrane también firma"
 
-#: src/features/accounts/customer/TalkToUs.tsx:278
+#: src/features/accounts/customer/TalkToUs.tsx:279
 msgid "dembrane: {text}"
 msgstr "dembrane: {text}"
 
@@ -1674,7 +1674,7 @@ msgstr "¿También puedes aceptar el tratamiento de datos para tu organización?
 msgid "Members"
 msgstr "Miembros"
 
-#: src/features/accounts/customer/Questions.tsx:193
+#: src/features/accounts/customer/Questions.tsx:221
 msgid "Message"
 msgstr "Mensaje"
 
@@ -1717,7 +1717,7 @@ msgstr "Nueva demo"
 msgid "New demo | dembrane"
 msgstr "Nueva demo | dembrane"
 
-#: src/features/accounts/customer/Questions.tsx:44
+#: src/features/accounts/customer/Questions.tsx:47
 msgid "New message"
 msgstr "Nuevo mensaje"
 
@@ -1809,7 +1809,7 @@ msgstr "Ninguna opción elegida. Total {total} con IVA."
 msgid "No organisations match."
 msgstr "Ninguna organización coincide."
 
-#: src/features/accounts/customer/Questions.tsx:55
+#: src/features/accounts/customer/Questions.tsx:58
 msgid "No questions yet."
 msgstr "Aún no hay preguntas."
 
@@ -2366,7 +2366,7 @@ msgstr "Pregunta abierta"
 msgid "Question sent. Follow it on <0>Support</0>."
 msgstr "Pregunta enviada. Síguela en <0>Soporte</0>."
 
-#: src/features/accounts/customer/Questions.tsx:34
+#: src/features/accounts/customer/Questions.tsx:37
 msgid "Questions"
 msgstr "Preguntas"
 
@@ -2478,8 +2478,8 @@ msgstr "Sustituye a {now}"
 msgid "Replies come by email and in Support."
 msgstr "Las respuestas llegan por correo electrónico y en Soporte."
 
-#: src/features/accounts/customer/Questions.tsx:130
-#: src/features/accounts/customer/Questions.tsx:153
+#: src/features/accounts/customer/Questions.tsx:133
+#: src/features/accounts/customer/Questions.tsx:156
 #: src/features/accounts/customer/NextSteps.tsx:342
 msgid "Reply"
 msgstr "Responder"
@@ -2488,7 +2488,7 @@ msgstr "Responder"
 #~ msgid "Reply and close"
 #~ msgstr "Responder y cerrar"
 
-#: src/features/accounts/customer/Questions.tsx:144
+#: src/features/accounts/customer/Questions.tsx:147
 msgid "Reply and resolve"
 msgstr "Responder y resolver"
 
@@ -2628,7 +2628,7 @@ msgstr "Selecciona un campo para definir su tipo, etiqueta y si es obligatorio. 
 
 #: src/features/accounts/staff/EmailCustomerModal.tsx:131
 #: src/features/accounts/staff/AccountCardRoute.tsx:264
-#: src/features/accounts/customer/Questions.tsx:216
+#: src/features/accounts/customer/Questions.tsx:250
 #: src/features/accounts/customer/NextSteps.tsx:679
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:289
 msgid "Send"
@@ -2970,7 +2970,7 @@ msgstr "Paso {count} de 2"
 
 #: src/features/accounts/staff/SendOfferModals.tsx:156
 #: src/features/accounts/staff/SendOfferModals.tsx:168
-#: src/features/accounts/customer/Questions.tsx:186
+#: src/features/accounts/customer/Questions.tsx:213
 msgid "Subject"
 msgstr "Asunto"
 
@@ -3632,6 +3632,10 @@ msgstr "Hemos enviado a {offerName} ({offerEmail}) un enlace para firmar la ofer
 msgid "We found you in the Peppol directory ({id})."
 msgstr "Te hemos encontrado en el directorio Peppol ({id})."
 
+#: src/features/accounts/customer/Questions.tsx:232
+msgid "We got your earlier version of this question. Send again to send this version as a new question."
+msgstr "Ya recibimos tu versión anterior de esta pregunta. Envía de nuevo para mandar esta versión como una nueva pregunta."
+
 #: src/features/accounts/customer/BillingForm.tsx:419
 #: src/features/accounts/customer/BillingForm.tsx:586
 msgid "We have no VAT number"
@@ -3762,7 +3766,7 @@ msgstr "Retirado"
 msgid "Workspace"
 msgstr "Espacio de trabajo"
 
-#: src/features/accounts/customer/Questions.tsx:131
+#: src/features/accounts/customer/Questions.tsx:134
 msgid "Write a reply"
 msgstr "Escribe una respuesta"
 
@@ -3847,7 +3851,7 @@ msgstr "Te invitaron. ¿Qué haces tú en esta decisión?"
 msgid "You will not sign it. {newName} gets a link to sign instead."
 msgstr "No firmarás tú. {newName} recibe un enlace para firmar en tu lugar."
 
-#: src/features/accounts/customer/TalkToUs.tsx:279
+#: src/features/accounts/customer/TalkToUs.tsx:280
 msgid "You: {text}"
 msgstr "Tú: {text}"
 
@@ -3911,7 +3915,7 @@ msgstr "Tu propia línea (opcional)"
 msgid "Your PO number is empty."
 msgstr "Tu número de pedido está vacío."
 
-#: src/features/accounts/customer/Questions.tsx:193
+#: src/features/accounts/customer/Questions.tsx:221
 msgid "Your question"
 msgstr "Tu pregunta"
 

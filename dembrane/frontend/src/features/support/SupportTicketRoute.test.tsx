@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
+import { focusManager } from "@tanstack/react-query";
 import {
+	act,
 	cleanup,
 	fireEvent,
 	screen,
@@ -8,6 +10,7 @@ import {
 } from "@testing-library/react";
 import { Route, Routes } from "react-router";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
+import { provideContactSupport } from "@/components/error/contactSupport";
 import { API_BASE_URL } from "@/config";
 import type { CustomerTicket } from "./api";
 import type { SupportState } from "./origin";
@@ -28,7 +31,10 @@ vi.mock("@/hooks/useLanguage", () => ({
 const { SupportTicketRoute } = await import("./SupportTicketRoute");
 
 beforeAll(setupDom);
-afterEach(cleanup);
+afterEach(() => {
+	cleanup();
+	sessionStorage.clear();
+});
 
 const fails = (status: number, body: object) =>
 	new Response(JSON.stringify(body), { status });
@@ -187,9 +193,8 @@ it("Send stays pressable; pressing it empty asks for a reply and sends nothing",
 	const send = await screen.findByRole("button", { name: "Send" });
 	expect(send.hasAttribute("disabled")).toBe(false);
 	fireEvent.click(send);
-	expect(screen.getByTestId("support-reply-empty").textContent).toBe(
-		"Write a reply first.",
-	);
+	// Announced, not only shown.
+	expect(screen.getByRole("alert").textContent).toBe("Write a reply first.");
 	expect(calls.some((c) => c.method === "POST")).toBe(false);
 	fireEvent.change(screen.getByLabelText("Reply"), {
 		target: { value: "Hi" },
@@ -263,6 +268,39 @@ it("clears a failed reply's notice once Mark as solved succeeds", async () => {
 	await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
 });
 
+it("a failed reply keeps what was written and offers Try again, not Contact support; each reply has its own id", async () => {
+	const stop = provideContactSupport(() => {});
+	const open = ticket();
+	let failed = false;
+	const calls = show(open, (c) => {
+		if (c.method !== "POST") return open;
+		if (failed) return open;
+		failed = true;
+		return fails(500, { detail: "boom" });
+	});
+	const box = (await screen.findByLabelText("Reply")) as HTMLTextAreaElement;
+	fireEvent.change(box, { target: { value: "Hello?" } });
+	fireEvent.click(screen.getByRole("button", { name: "Send" }));
+	const notice = await screen.findByRole("alert");
+	expect(within(notice).queryByText("Contact support")).toBeNull();
+	expect(box.value).toBe("Hello?");
+	fireEvent.click(within(notice).getByRole("button", { name: "Try again" }));
+	await waitFor(() => expect(box.value).toBe(""));
+	fireEvent.change(box, { target: { value: "One more thing." } });
+	fireEvent.click(screen.getByRole("button", { name: "Send" }));
+	await waitFor(() =>
+		expect(calls.filter((c) => c.method === "POST")).toHaveLength(3),
+	);
+	const [first, again, next] = calls
+		.filter((c) => c.method === "POST")
+		.map((c) => c.body as { id: string; body: string });
+	expect(first?.id).toMatch(/^[0-9a-f-]{36}$/);
+	expect(again).toEqual({ body: "Hello?", id: first?.id });
+	expect(next?.body).toBe("One more thing.");
+	expect(next?.id).not.toBe(first?.id);
+	stop();
+});
+
 it("says a ticket it cannot find is gone, offering no retry", async () => {
 	show(ticket(), () =>
 		fails(404, {
@@ -303,6 +341,10 @@ it("shows a message's images as thumbnails that open the full image in a new tab
 	expect(link.getAttribute("href")).toBe(full);
 	expect(link.getAttribute("target")).toBe("_blank");
 	expect(within(link).getByRole("img").getAttribute("src")).toBe(full);
+	// Square, as the brand is.
+	expect(
+		within(link).getByRole("img").style.getPropertyValue("--image-radius"),
+	).not.toMatch(/radius-/);
 });
 
 it("replies with a pasted screenshot and clears it once sent", async () => {
@@ -313,7 +355,11 @@ it("replies with a pasted screenshot and clears it once sent", async () => {
 	fireEvent.click(screen.getByRole("button", { name: "Send" }));
 	await waitFor(() =>
 		expect(calls.at(-1)).toEqual({
-			body: { attachments: ["shot.png"], body: "See this." },
+			body: {
+				attachments: ["shot.png"],
+				body: "See this.",
+				id: expect.any(String),
+			},
 			method: "POST",
 			path: `/v2/support/tickets/${ticket().id}/messages`,
 		}),
@@ -407,4 +453,262 @@ it("names the ticket in the browser tab", async () => {
 	await waitFor(() =>
 		expect(document.title).toBe("#12 Upload stuck | dembrane"),
 	);
+});
+
+it("a reply just sent is never undone by an older copy of the ticket still on its way", async () => {
+	const before = ticket();
+	const after = ticket({
+		messages: [message(), message({ body: "Any news?", id: "m2" })],
+	});
+	let late: (t: CustomerTicket) => void = () => {};
+	let gets = 0;
+	show(before, (c) => {
+		if (c.method === "POST") return after;
+		gets += 1;
+		return gets === 1
+			? before
+			: new Promise((r) => {
+					late = r;
+				});
+	});
+	await thread();
+	// Coming back to the tab asks for the ticket again; that answer is slow.
+	act(() => {
+		focusManager.setFocused(false);
+		focusManager.setFocused(true);
+	});
+	await waitFor(() => expect(gets).toBe(2));
+	fireEvent.change(screen.getByLabelText("Reply"), {
+		target: { value: "Any news?" },
+	});
+	fireEvent.click(screen.getByRole("button", { name: "Send" }));
+	await waitFor(async () => expect(await thread()).toHaveLength(2));
+	await act(async () => {
+		late(before);
+		await new Promise((r) => setTimeout(r, 20));
+	});
+	expect(await thread()).toHaveLength(2);
+	focusManager.setFocused(undefined);
+});
+
+it("an edited resend of a reply that did reach us says so, shows it, and sends the edit as a new message", async () => {
+	let current = ticket();
+	let posts = 0;
+	const calls = show(current, (c) => {
+		if (c.method === "GET") return current;
+		posts += 1;
+		if (posts === 1) {
+			// It landed, but the answer never came back.
+			current = ticket({
+				messages: [message(), message({ body: "Hello?", id: "m2" })],
+			});
+			return fails(502, { detail: "boom" });
+		}
+		if (posts === 2)
+			return fails(409, { action: "none", code: "support.duplicate_id" });
+		current = ticket({
+			messages: [
+				...current.messages,
+				message({ body: "Hello, anyone?", id: "m3" }),
+			],
+		});
+		return current;
+	});
+	const box = (await screen.findByLabelText("Reply")) as HTMLTextAreaElement;
+	fireEvent.change(box, { target: { value: "Hello?" } });
+	fireEvent.click(screen.getByRole("button", { name: "Send" }));
+	await screen.findByRole("alert");
+	fireEvent.change(box, { target: { value: "Hello, anyone?" } });
+	fireEvent.click(screen.getByRole("button", { name: "Send" }));
+	expect(
+		await screen.findByText(
+			"We got your earlier version of this reply. Send again to send this version as a new message.",
+		),
+	).toBeTruthy();
+	await waitFor(async () => expect(await thread()).toHaveLength(2));
+	expect(box.value).toBe("Hello, anyone?");
+	fireEvent.click(screen.getByRole("button", { name: "Send" }));
+	await waitFor(() => expect(box.value).toBe(""));
+	const [first, edited, again] = calls
+		.filter((c) => c.method === "POST")
+		.map((c) => c.body as { id: string; body: string });
+	expect(edited?.id).toBe(first?.id);
+	expect(again?.body).toBe("Hello, anyone?");
+	expect(again?.id).not.toBe(first?.id);
+});
+
+it("a half-written reply comes back after leaving the ticket, only on its own ticket, and is gone once sent", async () => {
+	const reply = async () =>
+		(await screen.findByLabelText("Reply")) as HTMLTextAreaElement;
+	show(ticket());
+	fireEvent.change(await reply(), { target: { value: "Half a thought" } });
+	cleanup();
+	show(ticket({ id: "0199a1bd-0000-7000-8000-0000000000a2" }));
+	expect((await reply()).value).toBe("");
+	cleanup();
+	show(ticket());
+	const box = await reply();
+	expect(box.value).toBe("Half a thought");
+	fireEvent.click(screen.getByRole("button", { name: "Send" }));
+	await waitFor(() => expect(box.value).toBe(""));
+	cleanup();
+	show(ticket());
+	expect((await reply()).value).toBe("");
+});
+
+it("a new message brings the newest message into view, from its start, not the reply box", async () => {
+	const scrolled = vi.spyOn(Element.prototype, "scrollIntoView");
+	show(ticket(), (c) =>
+		c.method === "POST"
+			? ticket({
+					messages: [message(), message({ body: "Any news?", id: "m2" })],
+				})
+			: ticket(),
+	);
+	fireEvent.change(await screen.findByLabelText("Reply"), {
+		target: { value: "Any news?" },
+	});
+	scrolled.mockClear();
+	fireEvent.click(screen.getByRole("button", { name: "Send" }));
+	await waitFor(() => expect(scrolled).toHaveBeenCalled());
+	expect(scrolled.mock.contexts.at(-1)).toBe((await thread()).at(-1));
+	expect(scrolled.mock.calls.at(-1)?.[0]).toMatchObject({ block: "start" });
+	scrolled.mockRestore();
+});
+
+it("the ticket's title heads the page and what the ticket is sits a level under it", async () => {
+	const restore = wideScreen();
+	show(ticket());
+	const title = await screen.findByRole("heading", { level: 2 });
+	expect(title.textContent).toBe("#12 Upload stuck");
+	expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(1);
+	expect(
+		screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent),
+	).toEqual(["This ticket", "Where", "Who can see it"]);
+	restore();
+});
+
+it("a reply that lands after leaving the ticket is gone on coming back, and the next reply has a new id", async () => {
+	const reply = async () =>
+		(await screen.findByLabelText("Reply")) as HTMLTextAreaElement;
+	let land: (t: CustomerTicket) => void = () => {};
+	const first = show(ticket(), (c) =>
+		c.method === "POST"
+			? new Promise((r) => {
+					land = r;
+				})
+			: ticket(),
+	);
+	fireEvent.change(await reply(), { target: { value: "On its way" } });
+	fireEvent.click(screen.getByRole("button", { name: "Send" }));
+	await waitFor(() =>
+		expect(first.filter((c) => c.method === "POST")).toHaveLength(1),
+	);
+	cleanup();
+	await act(async () => {
+		land(
+			ticket({
+				messages: [message(), message({ body: "On its way", id: "m2" })],
+			}),
+		);
+		await new Promise((r) => setTimeout(r, 20));
+	});
+	const again = show(ticket());
+	const box = await reply();
+	expect(box.value).toBe("");
+	fireEvent.change(box, { target: { value: "Next" } });
+	fireEvent.click(screen.getByRole("button", { name: "Send" }));
+	await waitFor(() =>
+		expect(again.filter((c) => c.method === "POST")).toHaveLength(1),
+	);
+	const [sent] = first.filter((c) => c.method === "POST");
+	const [next] = again.filter((c) => c.method === "POST");
+	expect((next?.body as { id: string }).id).not.toBe(
+		(sent?.body as { id: string }).id,
+	);
+});
+
+it("Mark as solved waits while a reply is on its way", async () => {
+	let land: (t: CustomerTicket) => void = () => {};
+	show(ticket(), (c) =>
+		c.method === "POST"
+			? new Promise((r) => {
+					land = r;
+				})
+			: ticket(),
+	);
+	fireEvent.change(await screen.findByLabelText("Reply"), {
+		target: { value: "Any news?" },
+	});
+	fireEvent.click(screen.getByRole("button", { name: "Send" }));
+	const solve = screen.getByRole("button", { name: "Mark as solved" });
+	await waitFor(() => expect(solve.hasAttribute("disabled")).toBe(true));
+	await act(async () => {
+		land(
+			ticket({
+				messages: [message(), message({ body: "Any news?", id: "m2" })],
+			}),
+		);
+	});
+	await waitFor(() =>
+		expect(
+			screen
+				.getByRole("button", { name: "Mark as solved" })
+				.hasAttribute("disabled"),
+		).toBe(false),
+	);
+});
+
+it("Send waits while Mark as solved is on its way, so a reply never reopens what was just solved", async () => {
+	let solved: (t: CustomerTicket) => void = () => {};
+	const calls = show(ticket(), (c) =>
+		c.path.endsWith("/resolve")
+			? new Promise((r) => {
+					solved = r;
+				})
+			: ticket(),
+	);
+	fireEvent.click(
+		await screen.findByRole("button", { name: "Mark as solved" }),
+	);
+	fireEvent.change(screen.getByLabelText("Reply"), {
+		target: { value: "One more thing" },
+	});
+	const sendButton = screen.getByRole("button", { name: "Send" });
+	await waitFor(() => expect(sendButton.hasAttribute("disabled")).toBe(true));
+	fireEvent.click(sendButton);
+	await act(async () => {
+		solved(
+			ticket({ resolved_at: "2026-11-24T12:00:00.000Z", status: "resolved" }),
+		);
+	});
+	await screen.findByTestId("support-resolved-mark");
+	expect(calls.filter((c) => c.method === "POST").map((c) => c.path)).toEqual([
+		`/v2/support/tickets/${ticket().id}/resolve`,
+	]);
+	expect(
+		screen.getByRole("button", { name: "Send" }).hasAttribute("disabled"),
+	).toBe(false);
+	expect((screen.getByLabelText("Reply") as HTMLTextAreaElement).value).toBe(
+		"One more thing",
+	);
+});
+
+it("an answer from us shows up while the ticket is open, without leaving the tab", async () => {
+	vi.useFakeTimers({ shouldAdvanceTime: true });
+	let current = ticket();
+	show(current, () => current);
+	expect(await thread()).toHaveLength(1);
+	current = ticket({
+		messages: [
+			message(),
+			message({ body: "Fixed now.", from: "dembrane", id: "m2", mine: false }),
+		],
+		status: "waiting_on_customer",
+	});
+	await act(async () => {
+		await vi.advanceTimersByTimeAsync(30_000);
+	});
+	await waitFor(async () => expect(await thread()).toHaveLength(2));
+	vi.useRealTimers();
 });

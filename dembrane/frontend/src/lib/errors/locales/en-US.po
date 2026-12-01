@@ -399,6 +399,11 @@ msgid "error.workspace.handoff_accept_target_admin_only"
 msgstr "Only admins of the receiving organisation can accept this handover."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:6
+msgid "error.support.assignee_not_staff"
+msgstr "Only an active staff member can be assigned. Pick someone else."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts:31
 msgid "error.workspace.data_ownership_admin_only"
 msgstr "Only an organisation admin can change who owns this workspace's data."
@@ -1219,6 +1224,16 @@ msgid "error.template.quick_access_duplicate"
 msgstr "This template is already in quick access."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:24
+msgid "error.support.ticket_changed"
+msgstr "This ticket changed while you were writing. Check the latest, then send again."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:19
+msgid "error.support.only_unplaced"
+msgstr "This ticket is already placed. Only an unplaced ticket can be placed in a workspace."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/training.ts:13
 msgid "error.training.no_license"
 msgstr "This training does not come with a license."
@@ -1247,6 +1262,11 @@ msgstr "This value is not the right kind. Check it and try again."
 #: src/lib/errors/messages/analysis.ts:32
 msgid "error.analysis.revision_not_found"
 msgstr "This version of the result no longer exists. Reload the page to see the latest one."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:15
+msgid "error.support.duplicate_id"
+msgstr "This was already sent."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/popcorn.ts:27
@@ -1454,7 +1474,7 @@ msgid "error.upload.file_not_found"
 msgstr "We could not find this file. It may have been removed."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/support.ts:6
+#: src/lib/errors/messages/support.ts:10
 msgid "error.support.attachment_not_found"
 msgstr "We could not find this image. It may have been removed, or you may not have access."
 
@@ -1554,7 +1574,7 @@ msgid "error.template.not_found"
 msgstr "We could not find this template. It may have been deleted."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/support.ts:11
+#: src/lib/errors/messages/support.ts:29
 msgid "error.support.ticket_not_found"
 msgstr "We could not find this ticket. It may have been removed, or you may not have access."
 
@@ -1724,7 +1744,7 @@ msgid "error.member.sole_admin_leave"
 msgstr "You are the only admin. Make someone else an admin before you leave."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/support.ts:16
+#: src/lib/errors/messages/support.ts:34
 msgid "error.support.too_many_attachments"
 msgstr "You can add at most {max} images."
 

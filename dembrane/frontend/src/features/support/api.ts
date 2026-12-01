@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { API_BASE_URL } from "@/config";
 import { apiJson } from "@/lib/apiJson";
+import { errorCode } from "@/lib/errors/read";
 import type { Trail } from "@/lib/trail";
 
 export type { Trail };
@@ -91,7 +92,25 @@ export interface ClientContext {
 	last_error?: { code: string; at: string };
 }
 
+/** One per draft, kept on a retry, so a send that is repeated lands once. */
+export function draftId(): string {
+	const c = globalThis.crypto;
+	if (typeof c.randomUUID === "function") return c.randomUUID();
+	// randomUUID needs a secure context; getRandomValues does not.
+	const b = c.getRandomValues(new Uint8Array(16));
+	b[6] = ((b[6] ?? 0) & 0x0f) | 0x40;
+	b[8] = ((b[8] ?? 0) & 0x3f) | 0x80;
+	const h = Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+	return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
+
+/** The draft's id was taken by an earlier send of other words: that send did land. */
+export const sentBefore = (error: unknown) =>
+	errorCode(error) === "support.duplicate_id";
+
 export interface RaiseRequest {
+	/** The draft's id; it becomes the ticket's. */
+	id: string;
 	workspace_id: string | null;
 	kind: "request" | "feedback";
 	subject: string;
@@ -145,13 +164,28 @@ export interface OpenPlace {
 const TICKETS = "/v2/support/tickets";
 const listKey = ["support", "tickets"] as const;
 const ticketKey = (id: string) => ["support", "tickets", id] as const;
+const summaryKey = ["support", "summary"] as const;
+
+/** The newest tickets; `more` when older ones exist past the cap. */
+export interface MyTickets {
+	tickets: CustomerTicket[];
+	more: boolean;
+}
 
 export const useMyTickets = () =>
 	useQuery({
-		queryFn: ({ signal }) =>
-			apiJson<{ tickets: CustomerTicket[] }>(TICKETS, { signal }),
+		queryFn: ({ signal }) => apiJson<MyTickets>(TICKETS, { signal }),
 		queryKey: listKey,
-		select: (d) => d.tickets,
+	});
+
+/** How many of the person's tickets wait on them; polled, and asked again on focus. */
+export const useWaitingOnMe = () =>
+	useQuery({
+		queryFn: ({ signal }) =>
+			apiJson<{ waiting_on_you: number }>("/v2/support/summary", { signal }),
+		queryKey: summaryKey,
+		refetchInterval: 3 * 60_000,
+		select: (d) => d.waiting_on_you,
 	});
 
 /** Refetch the person's tickets after one was raised elsewhere (accounts, Give feedback). */
@@ -160,47 +194,69 @@ export const useRefreshMyTickets = () => {
 	return () => qc.invalidateQueries({ exact: true, queryKey: listKey });
 };
 
+/** An open ticket, asked again every 30s while the tab is visible and on focus, so an answer arrives. */
 export const useMyTicket = (id: string) => {
 	const qc = useQueryClient();
 	return useQuery<CustomerTicket>({
 		// The list already holds the ticket, so its page draws at once (and its title can glide in).
 		placeholderData: () =>
-			qc
-				.getQueryData<{ tickets: CustomerTicket[] }>(listKey)
-				?.tickets.find((x) => x.id === id),
+			qc.getQueryData<MyTickets>(listKey)?.tickets.find((x) => x.id === id),
 		queryFn: ({ signal }) =>
 			apiJson<CustomerTicket>(`${TICKETS}/${id}`, { signal }),
 		queryKey: ticketKey(id),
+		refetchInterval: 30_000,
 	});
 };
 
-function useTicketChange<V>(send: (v: V) => Promise<CustomerTicket>) {
+/** Writes to one ticket go one at a time; `onSent` runs even after the composer has gone. */
+function useTicketChange<V>(
+	send: (v: V) => Promise<CustomerTicket>,
+	/** The ticket written to, asked again when an earlier send turns out to have landed. */
+	ticketId?: string,
+	onSent?: () => void,
+) {
 	const qc = useQueryClient();
 	return useMutation({
 		meta: { errorToast: false },
 		mutationFn: send,
-		onSuccess: (t) => {
-			qc.setQueryData(ticketKey(t.id), t);
+		onError: (e) => {
+			if (!sentBefore(e)) return;
 			qc.invalidateQueries({ exact: true, queryKey: listKey });
+			if (ticketId)
+				qc.invalidateQueries({ exact: true, queryKey: ticketKey(ticketId) });
 		},
+		onSuccess: async (t) => {
+			// An older read still on its way would land over the ticket just written.
+			await qc.cancelQueries({ exact: true, queryKey: ticketKey(t.id) });
+			qc.setQueryData(ticketKey(t.id), t);
+			onSent?.();
+			qc.invalidateQueries({ exact: true, queryKey: listKey });
+			qc.invalidateQueries({ exact: true, queryKey: summaryKey });
+		},
+		scope: ticketId ? { id: `support-ticket-${ticketId}` } : undefined,
 	});
 }
 
-export const useRaiseTicket = () =>
+export const useRaiseTicket = (onSent?: () => void) =>
 	useTicketChange(
 		({ files, ...r }: RaiseRequest & { files: readonly File[] }) =>
 			apiJson<CustomerTicket>(TICKETS, {
 				body: withImages({ ...r }, files),
 				method: "POST",
 			}),
+		undefined,
+		onSent,
 	);
 
-export const useReplyTicket = (id: string) =>
-	useTicketChange((r: { body: string; files: readonly File[] }) =>
-		apiJson<CustomerTicket>(`${TICKETS}/${id}/messages`, {
-			body: withImages({ body: r.body }, r.files),
-			method: "POST",
-		}),
+export const useReplyTicket = (id: string, onSent?: () => void) =>
+	useTicketChange(
+		(r: { id: string; body: string; files: readonly File[] }) =>
+			apiJson<CustomerTicket>(`${TICKETS}/${id}/messages`, {
+				body: withImages({ body: r.body, id: r.id }, r.files),
+				method: "POST",
+			}),
+		id,
+		onSent,
 	);
 
 /** Names the thing pages among these paths; asked once per set while the ask box is open. */
@@ -221,11 +277,15 @@ export const usePlaces = (paths: readonly string[]) =>
 	});
 
 export const useResolveTicket = (id: string) =>
-	useTicketChange<void>(() =>
-		apiJson<CustomerTicket>(`${TICKETS}/${id}/resolve`, { method: "POST" }),
+	useTicketChange<void>(
+		() =>
+			apiJson<CustomerTicket>(`${TICKETS}/${id}/resolve`, { method: "POST" }),
+		id,
 	);
 
 export interface FeedbackReport {
+	/** The draft's id; it becomes the ticket's. */
+	id: string;
 	message: string;
 	suggested_category: "problem" | "idea";
 	workspace_id: string | null;
@@ -240,7 +300,8 @@ export interface FeedbackReported {
 	number: number;
 }
 
-export const useReportFeedback = () => {
+/** `onSent` runs even after the dialog has gone. */
+export const useReportFeedback = (onSent?: () => void) => {
 	const qc = useQueryClient();
 	return useMutation({
 		meta: { errorToast: false },
@@ -252,6 +313,13 @@ export const useReportFeedback = () => {
 				body: withImages({ ...r }, files),
 				method: "POST",
 			}),
-		onSuccess: () => qc.invalidateQueries({ exact: true, queryKey: listKey }),
+		onError: (e) => {
+			if (sentBefore(e))
+				qc.invalidateQueries({ exact: true, queryKey: listKey });
+		},
+		onSuccess: () => {
+			onSent?.();
+			qc.invalidateQueries({ exact: true, queryKey: listKey });
+		},
 	});
 };

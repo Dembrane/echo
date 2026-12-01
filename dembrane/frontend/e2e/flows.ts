@@ -171,7 +171,7 @@ export const flows: Record<string, Flow> = {
 		skip: "an OAuth consent step: needs a pending agent authorisation request",
 	},
 	"/support": {
-		states: [{ clicks: ["support-new-ticket"], name: "new ticket" }],
+		states: [{ clicks: ["support-ask-send"], name: "send empty" }],
 	},
 	"/support/:ticketId": {
 		skip: "needs a support ticket the check's login can see; no fixture raises one",

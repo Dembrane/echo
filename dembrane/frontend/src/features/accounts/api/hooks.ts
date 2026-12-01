@@ -93,6 +93,8 @@ export const useAccountCard = (orgId: string | undefined) =>
 export function useAccountsMutation<N extends RouteName>(
 	name: N,
 	params: Record<string, string> = {},
+	/** Runs on success even after the form that sent it has gone. */
+	onSent?: () => void,
 ) {
 	const queryClient = useQueryClient();
 	return useMutation<
@@ -102,8 +104,10 @@ export function useAccountsMutation<N extends RouteName>(
 	>({
 		mutationFn: ({ body, params: extra }) =>
 			call(name, { body, params: { ...params, ...extra } } as CallOptions<N>),
-		onSuccess: () =>
-			queryClient.invalidateQueries({ queryKey: accountKeys.all }),
+		onSuccess: () => {
+			onSent?.();
+			return queryClient.invalidateQueries({ queryKey: accountKeys.all });
+		},
 	});
 }
 

@@ -64,7 +64,8 @@ export function fakeApi(answer: (call: Call) => unknown) {
 				path: pathname.slice(pathname.indexOf("/v2/")) + search,
 			};
 			calls.push(call);
-			const out = answer(call);
+			// A promise answers when the test resolves it, like a slow request.
+			const out = await answer(call);
 			return out instanceof Response
 				? out
 				: new Response(JSON.stringify(out), {
@@ -168,6 +169,7 @@ export const staffTicket = (over: Partial<StaffTicket> = {}): StaffTicket => ({
 	suggested_category: "problem",
 	trail: null,
 	updated_at: "2026-11-24T11:00:00.000Z",
+	version: 1,
 	waiting_since: null,
 	workspace_id: "0199a1bd-0000-7000-8000-0000000000d1",
 	workspace_name: "Gemeente Testdorp",

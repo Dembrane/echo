@@ -14,11 +14,6 @@
 	justify-content: space-between;
 	padding: 0 0 8px;
 }
-/* Staff answer at a desk; a phone gets a note instead of the inbox. */
-.phoneNotice {
-	display: none;
-	padding: 16px 0;
-}
 /* The staff inbox: queue, conversation and details side by side, each scrolling on its own. */
 .panels {
 	flex: 1;
@@ -297,6 +292,19 @@
 	justify-content: space-between;
 	gap: 12px;
 }
+/* A long unbroken subject wraps beside the buttons instead of pushing past them. */
+.conversationTitle > :first-child {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+/* A subject cut at two lines: the heading's own type, a click opens the rest. */
+.subject {
+	display: block;
+	width: 100%;
+	font: inherit;
+	color: inherit;
+	text-align: left;
+}
 .meta {
 	display: flex;
 	flex-wrap: wrap;
@@ -314,8 +322,14 @@
 	align-items: center;
 	gap: 8px 12px;
 }
-.composerBar > :last-child {
+.attach {
 	margin-left: auto;
+}
+.composerFoot {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 2px 16px;
 }
 
 .composer {
@@ -480,8 +494,8 @@
 		border-left: 0;
 	}
 }
-/* A small screen: one column, the details under the conversation, the page scrolling as one. */
-@media (max-width: 1024px) {
+/* Below a 1024 laptop: one column, the details under the conversation, the page scrolling as one. */
+@media (max-width: 1023px) {
 	.page {
 		height: auto;
 	}
@@ -500,7 +514,9 @@
 	.scroll {
 		overflow: visible;
 	}
-	/* The list keeps ticket, status and waiting. */
+}
+/* The list keeps ticket, status and waiting. */
+@media (max-width: 1024px) {
 	.rowLink,
 	.columns {
 		grid-template-columns: minmax(0, 1fr) minmax(160px, auto) 96px;
@@ -509,14 +525,6 @@
 	.rowLink > :nth-child(5),
 	.columns > :nth-child(2),
 	.columns > :nth-child(5) {
-		display: none;
-	}
-}
-@media (max-width: 640px) {
-	.phoneNotice {
-		display: block;
-	}
-	.panels {
 		display: none;
 	}
 }

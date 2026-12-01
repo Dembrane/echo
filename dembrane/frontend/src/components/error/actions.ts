@@ -43,7 +43,12 @@ function currentOrganisation(): string | null {
 export function actionTarget(
 	presented: PresentedError,
 	i18n: I18n,
-	opts: { onRetry?: () => void; contactSupport?: ContactSupport | null } = {},
+	opts: {
+		onRetry?: () => void;
+		contactSupport?: ContactSupport | null;
+		/** Already writing to support: offer the retry, never a new ticket over the draft. */
+		inSupport?: boolean;
+	} = {},
 ): ActionTarget | null {
 	switch (presented.action) {
 		case "retry":
@@ -78,6 +83,10 @@ export function actionTarget(
 			};
 		}
 		case "contact_support": {
+			if (opts.inSupport)
+				return opts.onRetry
+					? { label: i18n._(LABELS.retry), onClick: opts.onRetry }
+					: null;
 			const compose = opts.contactSupport;
 			if (compose) {
 				const code =

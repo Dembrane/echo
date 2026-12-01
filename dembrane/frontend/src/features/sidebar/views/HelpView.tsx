@@ -8,6 +8,7 @@ import {
 } from "@phosphor-icons/react";
 import { useParams } from "react-router";
 import { COMMUNITY_SLACK_URL, getDocumentationUrl } from "@/config";
+import { useWaitingOnMe } from "@/features/support/api";
 import { useOpenSupport } from "@/features/support/origin";
 import { useHelpModals } from "../hooks/useHelpModals";
 import { useSidebarView } from "../hooks/useSidebarView";
@@ -19,6 +20,7 @@ export const HelpView = () => {
 	const { language } = useParams();
 	const { openFeedback } = useHelpModals();
 	const openSupport = useOpenSupport();
+	const { data: waiting = 0 } = useWaitingOnMe();
 	const docUrl = getDocumentationUrl(language);
 
 	return (
@@ -27,6 +29,8 @@ export const HelpView = () => {
 			<NavButton
 				label={<Trans>Support</Trans>}
 				icon={Lifebuoy}
+				badge={waiting > 0 ? waiting : undefined}
+				badgeTone="notification"
 				onClick={openSupport}
 			/>
 			<NavButton

@@ -1,5 +1,12 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import {
+	act,
+	cleanup,
+	fireEvent,
+	screen,
+	waitFor,
+} from "@testing-library/react";
+import { useState } from "react";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import {
 	type Call,
@@ -51,6 +58,7 @@ afterEach(() => {
 	voiceOptions.mockReset();
 	setTrailUser(null);
 	localStorage.clear();
+	sessionStorage.clear();
 });
 
 const open = (inWorkspace = true) =>
@@ -122,6 +130,7 @@ it("sends an idea with the page, browser details and a pasted screenshot, never 
 	expect({ ...body, client: undefined }).toEqual({
 		attachments: ["shot.png"],
 		client: undefined,
+		id: expect.stringMatching(/^[0-9a-f-]{36}$/),
 		message: "Dark mode please",
 		page_url: `${window.location.origin}/en-US/w/w1/projects/p1/home`,
 		project_id: "p1",
@@ -157,6 +166,41 @@ it("sends Something's wrong as JSON without images; too many reports says to wai
 		"Too much feedback at once. Wait a few minutes and try again",
 	);
 	expect(document.querySelectorAll("[data-sonner-toast]")).toHaveLength(1);
+});
+
+it("one id per draft: a retry after a failure sends the same id, the next report a new one", async () => {
+	let n = 0;
+	answer = () =>
+		++n === 1
+			? new Response(JSON.stringify({ detail: "boom" }), { status: 500 })
+			: { number: 7, ticket_id: "t-1" };
+	open();
+	write("The export spins forever");
+	const ids = async (count: number) => {
+		fireEvent.click(screen.getByTestId("report-issue-submit"));
+		await waitFor(() =>
+			expect(calls.filter((c) => c.method === "POST")).toHaveLength(count),
+		);
+		return calls
+			.filter((c) => c.method === "POST")
+			.map((c) => (c.body as { id: string }).id);
+	};
+	await ids(1);
+	await waitFor(() =>
+		expect(
+			screen.getByTestId("report-issue-submit").hasAttribute("data-loading"),
+		).toBe(false),
+	);
+	const [first, retry] = await ids(2);
+	expect(first).toMatch(/^[0-9a-f-]{36}$/);
+	expect(retry).toBe(first);
+	await waitFor(() =>
+		expect(
+			screen.getByTestId("report-issue-submit").hasAttribute("data-loading"),
+		).toBe(false),
+	);
+	const [, , next] = await ids(3);
+	expect(next).not.toBe(first);
 });
 
 it("dictation inside a project bills the workspace, so a project viewer is not refused", () => {
@@ -233,4 +277,205 @@ it("names what it sends along: the pages visited, the browser and the last error
 	expect(screen.getByTestId("support-sent-along").textContent).toBe(
 		"Sent along: your browser",
 	);
+});
+
+const message = () =>
+	(screen.getByTestId("report-issue-message") as HTMLTextAreaElement).value;
+const refusal = (status: number, body: object) =>
+	new Response(JSON.stringify(body), { status });
+
+const Host = () => {
+	const [opened, setOpened] = useState(true);
+	return (
+		<>
+			<button type="button" onClick={() => setOpened(true)}>
+				Open feedback
+			</button>
+			<ReportIssueModal
+				opened={opened}
+				onClose={() => setOpened(false)}
+				locale="en-US"
+				workspaceId="w1"
+			/>
+		</>
+	);
+};
+async function escapeAndReopen() {
+	fireEvent.keyDown(screen.getByTestId("report-issue-message"), {
+		key: "Escape",
+	});
+	await waitFor(() =>
+		expect(screen.queryByTestId("report-issue-message")).toBeNull(),
+	);
+	// Past the close animation, where the form used to reset.
+	await new Promise((r) => setTimeout(r, 400));
+	fireEvent.click(screen.getByRole("button", { name: "Open feedback" }));
+	await screen.findByTestId("report-issue-message");
+}
+
+it("closing without sending keeps what was written, also after a reload; sending forgets it", async () => {
+	renderAt("/en-US/w/w1/projects/p1/home", <Host />);
+	fireEvent.click(screen.getByRole("radio", { name: "An idea" }));
+	write("Dark mode please");
+	await escapeAndReopen();
+	expect(message()).toBe("Dark mode please");
+	expect(
+		(screen.getByRole("radio", { name: "An idea" }) as HTMLInputElement)
+			.checked,
+	).toBe(true);
+	cleanup();
+	open();
+	expect(message()).toBe("Dark mode please");
+	await send();
+	await screen.findByText(/Thanks, we got it/);
+	cleanup();
+	open();
+	expect(message()).toBe("");
+});
+
+it("an edited resend of feedback that did reach us says so, keeps the edit and sends it as new feedback", async () => {
+	let posts = 0;
+	answer = () => {
+		posts += 1;
+		if (posts === 1) return refusal(502, { detail: "boom" });
+		if (posts === 2)
+			return refusal(409, { action: "none", code: "support.duplicate_id" });
+		return { number: 8, ticket_id: "t-2" };
+	};
+	open();
+	write("The export spins");
+	const submit = async (count: number) => {
+		await waitFor(() =>
+			expect(
+				screen.getByTestId("report-issue-submit").hasAttribute("data-loading"),
+			).toBe(false),
+		);
+		fireEvent.click(screen.getByTestId("report-issue-submit"));
+		await waitFor(() =>
+			expect(calls.filter((c) => c.method === "POST")).toHaveLength(count),
+		);
+	};
+	await submit(1);
+	write("The export spins forever");
+	await submit(2);
+	expect(
+		await screen.findByText(
+			"We got your earlier version of this feedback. Send again to send this version too.",
+		),
+	).toBeTruthy();
+	expect(message()).toBe("The export spins forever");
+	await submit(3);
+	const [first, edited, again] = calls
+		.filter((c) => c.method === "POST")
+		.map((c) => c.body as { id: string; message: string });
+	expect(edited?.id).toBe(first?.id);
+	expect(again?.message).toBe("The export spins forever");
+	expect(again?.id).not.toBe(first?.id);
+});
+
+it("closing without sending keeps what was written even when the browser keeps nothing", async () => {
+	const keep = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+		throw new DOMException("full", "QuotaExceededError");
+	});
+	renderAt("/en-US/w/w1/projects/p1/home", <Host />);
+	write("Dark mode please");
+	await escapeAndReopen();
+	expect(message()).toBe("Dark mode please");
+	keep.mockRestore();
+});
+
+it("feedback written after a reload that follows a send goes out under a fresh draft id", async () => {
+	open();
+	write("First note");
+	const first = await send();
+	await screen.findByText(/Thanks, we got it/);
+	cleanup();
+	calls = fakeApi(() => answer());
+	open();
+	expect(message()).toBe("");
+	write("Second note");
+	const second = await send();
+	const ids = [first, second].map((c) => (c?.body as { id: string }).id);
+	expect(ids[1]).toMatch(/^[0-9a-f-]{36}$/);
+	expect(ids[1]).not.toBe(ids[0]);
+});
+
+it("feedback that lands after the dialog has gone is forgotten, and the next goes under a new id", async () => {
+	let land: (v: unknown) => void = () => {};
+	answer = () =>
+		new Promise((r) => {
+			land = r;
+		});
+	open();
+	write("Sent while leaving");
+	const first = await send();
+	cleanup();
+	await act(async () => {
+		land({ number: 7, ticket_id: "t-1" });
+		await new Promise((r) => setTimeout(r, 20));
+	});
+	answer = () => ({ number: 8, ticket_id: "t-2" });
+	calls = fakeApi(() => answer());
+	open();
+	expect(message()).toBe("");
+	write("Next note");
+	const next = await send();
+	expect((next?.body as { id: string }).id).not.toBe(
+		(first?.body as { id: string }).id,
+	);
+});
+
+it("closed while sending, the landed feedback clears the text and images, so reopening cannot send it twice", async () => {
+	let land: (v: unknown) => void = () => {};
+	answer = () =>
+		new Promise((r) => {
+			land = r;
+		});
+	renderAt("/en-US/w/w1/projects/p1/home", <Host />);
+	write("Sent while closing");
+	fireEvent.paste(screen.getByTestId("report-issue-message"), {
+		clipboardData: { files: [png("shot.png")] },
+	});
+	await send();
+	fireEvent.keyDown(screen.getByTestId("report-issue-message"), {
+		key: "Escape",
+	});
+	await waitFor(() =>
+		expect(screen.queryByTestId("report-issue-message")).toBeNull(),
+	);
+	await new Promise((r) => setTimeout(r, 400));
+	await act(async () => {
+		land({ number: 7, ticket_id: "t-1" });
+		await new Promise((r) => setTimeout(r, 20));
+	});
+	fireEvent.click(screen.getByRole("button", { name: "Open feedback" }));
+	await screen.findByTestId("report-issue-message");
+	expect(message()).toBe("");
+	expect(screen.queryByAltText("shot.png")).toBeNull();
+	expect(
+		(screen.getByTestId("report-issue-submit") as HTMLButtonElement).disabled,
+	).toBe(true);
+	expect(calls.filter((c) => c.method === "POST")).toHaveLength(1);
+});
+
+it("each place it opens from keeps its own draft", async () => {
+	renderAt(
+		"/en-US/w/w1/projects/p1/home",
+		<ReportIssueModal opened onClose={() => {}} locale="en-US" />,
+	);
+	write("Written in the sidebar");
+	cleanup();
+	renderAt(
+		"/en-US/settings/support",
+		<ReportIssueModal
+			opened
+			onClose={() => {}}
+			locale="en-US"
+			draftName="feedback:support-page"
+		/>,
+	);
+	expect(message()).toBe("");
+	cleanup();
+	open();
+	expect(message()).toBe("Written in the sidebar");
 });

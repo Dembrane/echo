@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import {
+	act,
 	cleanup,
 	fireEvent,
 	screen,
@@ -30,7 +31,11 @@ vi.mock("@/hooks/useLanguage", () => ({
 const { InboxPanel } = await import("./InboxPanel");
 
 beforeAll(setupDom);
-afterEach(cleanup);
+afterEach(() => {
+	cleanup();
+	vi.useRealTimers();
+	sessionStorage.clear();
+});
 
 const WS = {
 	id: "0199a1bd-0000-7000-8000-0000000000d2",
@@ -44,15 +49,21 @@ const STAFF = [
 ];
 
 function show(
-	t: StaffTicket,
+	t: StaffTicket | (() => StaffTicket),
 	o: {
 		me?: object;
 		workspaces?: object[];
 		search?: string;
 		orgTickets?: InboxListRow[];
+		orgMore?: boolean;
+		/** Answers a call first; undefined leaves it to the defaults. */
+		answer?: (c: Call) => unknown;
 	} = {},
 ) {
+	const latest = () => (typeof t === "function" ? t() : t);
 	const calls = fakeApi((c) => {
+		const custom = o.answer?.(c);
+		if (custom !== undefined) return custom;
 		if (c.path === "/v2/me") return o.me ?? staffMe;
 		if (c.path.endsWith("/workspaces"))
 			return { workspaces: o.workspaces ?? [WS] };
@@ -62,13 +73,17 @@ function show(
 		if (c.path.startsWith("/v2/admin/support/tickets?")) {
 			const org = new URL(c.path, "http://x").searchParams.get("org");
 			return org
-				? { org: { id: org, name: "Testdorp" }, tickets: o.orgTickets ?? [] }
-				: { org: null, tickets: [] };
+				? {
+						more: o.orgMore ?? false,
+						org: { id: org, name: "Testdorp" },
+						tickets: o.orgTickets ?? [],
+					}
+				: { more: false, org: null, tickets: [] };
 		}
-		return t;
+		return latest();
 	});
 	renderAt(
-		`/en-US/admin/support/${t.id}${o.search ?? ""}`,
+		`/en-US/admin/support/${latest().id}${o.search ?? ""}`,
 		<Routes>
 			<Route
 				path="/:language/admin/support/:ticketId"
@@ -94,6 +109,14 @@ const sent = (calls: Call[], method: string) =>
 
 const path = (suffix = "") =>
 	`/v2/admin/support/tickets/${staffTicket().id}${suffix}`;
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const posts = (calls: Call[]) => calls.filter((c) => c.method === "POST");
+const refusal = (code: string, status: number) =>
+	new Response(JSON.stringify({ action: "none", code, detail: "No" }), {
+		headers: { "Content-Type": "application/json" },
+		status,
+	});
 
 it("shows the whole thread, notes marked, each author named for staff", async () => {
 	show(
@@ -203,7 +226,12 @@ it.each([
 	});
 	fireEvent.click(screen.getByRole("button", { name: button }));
 	expect(await sent(calls, "POST")).toEqual({
-		body: { body: "Fixed in today's release.", ...flags },
+		body: {
+			body: "Fixed in today's release.",
+			id: expect.stringMatching(UUID),
+			...flags,
+			version: 1,
+		},
 		method: "POST",
 		path: path("/messages"),
 	});
@@ -227,7 +255,13 @@ it("switches the composer between a reply and an internal note, keeping the draf
 	).toBeNull();
 	fireEvent.click(screen.getByRole("button", { name: "Add internal note" }));
 	expect(await sent(calls, "POST")).toEqual({
-		body: { body: "Same bug as #9.", note: true, resolve: false },
+		body: {
+			body: "Same bug as #9.",
+			id: expect.stringMatching(UUID),
+			note: true,
+			resolve: false,
+			version: 1,
+		},
 		method: "POST",
 		path: path("/messages"),
 	});
@@ -293,7 +327,7 @@ it("assigns an unassigned ticket to me", async () => {
 	const calls = show(staffTicket());
 	await pickAssignee("You");
 	expect(await sent(calls, "PATCH")).toMatchObject({
-		body: { assignee: "me" },
+		body: { assignee: "me", version: 1 },
 		path: path(),
 	});
 });
@@ -302,7 +336,7 @@ it("assigns a ticket to another staff member", async () => {
 	const calls = show(staffTicket());
 	await pickAssignee("Kim Staff");
 	expect(await sent(calls, "PATCH")).toMatchObject({
-		body: { assignee: KIM },
+		body: { assignee: KIM, version: 1 },
 		path: path(),
 	});
 });
@@ -321,7 +355,7 @@ it("unassigns a ticket assigned to me", async () => {
 	await waitFor(async () => expect((await assignee()).value).toBe("You"));
 	await pickAssignee("Unassigned");
 	expect(await sent(calls, "PATCH")).toMatchObject({
-		body: { assignee: null },
+		body: { assignee: null, version: 1 },
 	});
 });
 
@@ -333,7 +367,7 @@ it("sets the category and shows the customer's suggestion while it differs", asy
 	fireEvent.click(screen.getByRole("textbox", { name: "Category" }));
 	fireEvent.click(screen.getByRole("option", { name: "Billing" }));
 	expect(await sent(calls, "PATCH")).toMatchObject({
-		body: { category: "billing" },
+		body: { category: "billing", version: 1 },
 	});
 });
 
@@ -366,7 +400,7 @@ it("places an unplaced ticket in one of the requester's workspaces", async () =>
 	);
 	fireEvent.click(screen.getByRole("button", { name: "Place" }));
 	expect(await sent(calls, "POST")).toEqual({
-		body: { workspace_id: WS.id },
+		body: { version: 1, workspace_id: WS.id },
 		method: "POST",
 		path: path("/place"),
 	});
@@ -415,7 +449,11 @@ it("resolves an open ticket from the conversation header and links to its accoun
 	expect(within(details).queryByRole("button", { name: "Resolve" })).toBeNull();
 	const middle = screen.getByRole("region", { name: "Conversation" });
 	fireEvent.click(within(middle).getByRole("button", { name: "Resolve" }));
-	expect(await sent(calls, "POST")).toMatchObject({ path: path("/resolve") });
+	expect(await sent(calls, "POST")).toEqual({
+		body: { version: 1 },
+		method: "POST",
+		path: path("/resolve"),
+	});
 });
 
 const orgRow = (over: Partial<InboxListRow> = {}): InboxListRow => {
@@ -1000,8 +1038,10 @@ it("adds an internal note with a pasted screenshot as multipart", async () => {
 		body: {
 			attachments: ["logs.png"],
 			body: "Logs attached.",
+			id: expect.stringMatching(UUID),
 			note: "true",
 			resolve: "false",
+			version: "1",
 		},
 		method: "POST",
 		path: path("/messages"),
@@ -1040,8 +1080,13 @@ it("says when the ticket was opened in the conversation header", async () => {
 	expect(await screen.findByText(/· Opened /)).toBeTruthy();
 });
 
+// The composer stays one line until staff start writing in it.
+const startWriting = async () =>
+	fireEvent.focus(await screen.findByLabelText("Message"));
+
 it("says who a reply reaches, and that a note reaches only the team", async () => {
 	show(staffTicket());
+	await startWriting();
 	expect((await screen.findByTestId("support-reply-to")).textContent).toBe(
 		"To: Ada Lovelace (ada@testdorp.example). The email says there is a reply and links to it.",
 	);
@@ -1050,7 +1095,7 @@ it("says who a reply reaches, and that a note reaches only the team", async () =
 	expect(screen.queryByTestId("support-reply-to")).toBeNull();
 });
 
-it("says nothing about who a reply reaches when the ticket has no one to email", async () => {
+it("says a reply emails no one when the ticket has no requester email", async () => {
 	show(
 		staffTicket({
 			requester_email: null,
@@ -1059,9 +1104,136 @@ it("says nothing about who a reply reaches when the ticket has no one to email",
 			source: "staff",
 		}),
 	);
-	expect(await screen.findByRole("tab", { name: "Reply" })).toBeTruthy();
-	expect(screen.queryByTestId("support-reply-to")).toBeNull();
+	await startWriting();
+	expect((await screen.findByTestId("support-reply-to")).textContent).toBe(
+		"No one gets an email about this reply. The ticket has no requester email.",
+	);
 	expect(screen.queryByText(/^To: /)).toBeNull();
+});
+
+it("keeps the composer to one line until staff start writing, the open-next choice and the shortcuts in view", async () => {
+	show(staffTicket());
+	await screen.findByLabelText("Message");
+	expect(
+		screen.getByRole("checkbox", { name: "Then open the next ticket" }),
+	).toBeTruthy();
+	expect(
+		screen.getByText("Ctrl+Enter sends · J/K next/previous · Esc list"),
+	).toBeTruthy();
+	expect(screen.queryByTestId("support-reply-to")).toBeNull();
+	expect(screen.queryByRole("button", { name: "Reply" })).toBeNull();
+	expect(
+		screen.queryByRole("button", { name: "Reply and resolve" }),
+	).toBeNull();
+	expect(screen.queryByRole("button", { name: "Add images" })).toBeNull();
+	await startWriting();
+	expect(screen.getByTestId("support-reply-to")).toBeTruthy();
+	expect(screen.getByRole("button", { name: "Reply" })).toBeTruthy();
+	expect(
+		screen.getByRole("button", { name: "Reply and resolve" }),
+	).toBeTruthy();
+	fireEvent.mouseEnter(screen.getByRole("button", { name: "Add images" }));
+	expect(await screen.findByText("Add images (Up to 4 images)")).toBeTruthy();
+	expect(
+		screen.getByRole("checkbox", { name: "Then open the next ticket" }),
+	).toBeTruthy();
+});
+
+it("opens the composer at once on a kept draft and on a switch to the note", async () => {
+	show(staffTicket());
+	fireEvent.change(await screen.findByLabelText("Message"), {
+		target: { value: "Looking." },
+	});
+	cleanup();
+	show(staffTicket());
+	expect(await screen.findByRole("button", { name: "Reply" })).toBeTruthy();
+	expect(screen.getByTestId("support-reply-to")).toBeTruthy();
+	cleanup();
+	sessionStorage.clear();
+	show(staffTicket());
+	fireEvent.click(await screen.findByRole("tab", { name: "Internal note" }));
+	expect(screen.getByText("Only the team sees a note.")).toBeTruthy();
+	expect(
+		screen.getByRole("button", { name: "Add internal note" }),
+	).toBeTruthy();
+});
+
+it("keeps the newest message in view when the composer opens, unless staff scrolled up", async () => {
+	const resized: (() => void)[] = [];
+	vi.stubGlobal(
+		"ResizeObserver",
+		class {
+			constructor(cb: () => void) {
+				resized.push(cb);
+			}
+			observe() {}
+			unobserve() {}
+			disconnect() {}
+		},
+	);
+	try {
+		show(staffTicket());
+		const list = await screen.findByRole("list", { name: "Messages" });
+		const scroller = list.parentElement as HTMLElement;
+		// The browser reports each new size of the thread.
+		const resize = (client: number) => {
+			Object.defineProperty(scroller, "scrollHeight", {
+				configurable: true,
+				value: 900,
+			});
+			Object.defineProperty(scroller, "clientHeight", {
+				configurable: true,
+				value: client,
+			});
+			act(() => {
+				for (const cb of resized) cb();
+			});
+		};
+		resize(300);
+		scroller.scrollTop = 600;
+		await startWriting();
+		resize(120);
+		expect(scroller.scrollTop).toBe(900);
+		resize(300);
+		scroller.scrollTop = 100;
+		resize(120);
+		expect(scroller.scrollTop).toBe(100);
+	} finally {
+		vi.unstubAllGlobals();
+	}
+});
+
+const LONG_SUBJECT =
+	"Exportfailsonthisprojecteverytimewithoutanyspacesatallsothetitleneverbreaks";
+
+it("keeps a subject that fits as plain heading text", async () => {
+	show(staffTicket({ subject: LONG_SUBJECT }));
+	expect(
+		await screen.findByRole("heading", { name: LONG_SUBJECT }),
+	).toBeTruthy();
+	expect(screen.queryByRole("button", { name: LONG_SUBJECT })).toBeNull();
+});
+
+it("cuts a subject longer than two lines and opens it in full on click", async () => {
+	const tall = vi
+		.spyOn(HTMLElement.prototype, "scrollHeight", "get")
+		.mockReturnValue(186);
+	const shown = vi
+		.spyOn(HTMLElement.prototype, "clientHeight", "get")
+		.mockReturnValue(62);
+	try {
+		show(staffTicket({ subject: LONG_SUBJECT }));
+		const subject = await screen.findByRole("button", { name: LONG_SUBJECT });
+		expect(subject.getAttribute("aria-expanded")).toBe("false");
+		expect(subject.getAttribute("title")).toBe(LONG_SUBJECT);
+		fireEvent.click(subject);
+		expect(subject.getAttribute("aria-expanded")).toBe("true");
+		fireEvent.click(subject);
+		expect(subject.getAttribute("aria-expanded")).toBe("false");
+	} finally {
+		tall.mockRestore();
+		shown.mockRestore();
+	}
 });
 
 it("marks dembrane's replies with its logo, and notes and customers with initials", async () => {
@@ -1098,13 +1270,510 @@ it("marks dembrane's replies with its logo, and notes and customers with initial
 
 it("Reply stays pressable; with nothing written it says so and sends nothing", async () => {
 	const calls = show(staffTicket());
+	await startWriting();
 	fireEvent.click(await screen.findByRole("button", { name: "Reply" }));
-	expect(screen.getByTestId("support-staff-empty").textContent).toBe(
-		"Write a reply first.",
-	);
+	expect(screen.getByRole("alert").textContent).toBe("Write a reply first.");
 	expect(calls.some((c) => c.method === "POST")).toBe(false);
 	fireEvent.change(screen.getByRole("textbox", { name: "Message" }), {
 		target: { value: "On it." },
 	});
 	expect(screen.queryByTestId("support-staff-empty")).toBeNull();
+});
+
+it("shows a new customer message every 30 seconds and on focus, leaving the draft as typed", async () => {
+	vi.useFakeTimers({ shouldAdvanceTime: true });
+	let latest = staffTicket();
+	show(() => latest);
+	fireEvent.change(await screen.findByLabelText("Message"), {
+		target: { value: "Half written" },
+	});
+	latest = staffTicket({
+		messages: [staffMessage(), staffMessage({ body: "Any news?", id: "m2" })],
+		version: 2,
+	});
+	await act(() => vi.advanceTimersByTimeAsync(30_000));
+	expect(await screen.findByText("Any news?")).toBeTruthy();
+	expect(screen.getByLabelText("Message")).toHaveProperty(
+		"value",
+		"Half written",
+	);
+	latest = staffTicket({
+		messages: [...latest.messages, staffMessage({ body: "Hello?", id: "m3" })],
+		version: 3,
+	});
+	act(() => {
+		window.dispatchEvent(new Event("focus"));
+	});
+	expect(await screen.findByText("Hello?")).toBeTruthy();
+	expect(screen.getByLabelText("Message")).toHaveProperty(
+		"value",
+		"Half written",
+	);
+});
+
+it("keeps the draft when the ticket changed meanwhile, shows the latest and says so", async () => {
+	let latest = staffTicket();
+	let refused = false;
+	const calls = show(() => latest, {
+		answer: (c) => {
+			if (c.method !== "POST" || refused) return undefined;
+			refused = true;
+			latest = staffTicket({
+				messages: [
+					staffMessage(),
+					staffMessage({
+						author_name: "Kim Staff",
+						body: "Fixed it already.",
+						from: "dembrane",
+						id: "m2",
+					}),
+				],
+				resolved_at: "2026-11-24T12:00:00.000Z",
+				status: "resolved",
+				version: 2,
+			});
+			return refusal("support.ticket_changed", 409);
+		},
+	});
+	fireEvent.change(await screen.findByLabelText("Message"), {
+		target: { value: "Looking now." },
+	});
+	fireEvent.click(screen.getByRole("button", { name: "Reply" }));
+	expect(await screen.findByText("Fixed it already.")).toBeTruthy();
+	const middle = screen.getByRole("region", { name: "Conversation" });
+	expect(
+		(await within(middle).findByRole("alert")).getAttribute("data-error-code"),
+	).toBe("support.ticket_changed");
+	expect(screen.getByLabelText("Message")).toHaveProperty(
+		"value",
+		"Looking now.",
+	);
+	fireEvent.click(screen.getByRole("button", { name: "Reply" }));
+	await waitFor(() => expect(posts(calls)).toHaveLength(2));
+	const [first, again] = posts(calls).map(
+		(c) => c.body as { id: string; version: number },
+	);
+	expect([first?.version, again?.version]).toEqual([1, 2]);
+	expect(again?.id).toBe(first?.id);
+});
+
+it("sends one id per draft: the same again after a failure, a new one once sent", async () => {
+	let failed = false;
+	const calls = show(staffTicket(), {
+		answer: (c) => {
+			if (c.method !== "POST" || failed) return undefined;
+			failed = true;
+			return refusal("support.failed", 500);
+		},
+	});
+	fireEvent.click(await screen.findByRole("tab", { name: "Internal note" }));
+	const box = screen.getByLabelText("Message");
+	fireEvent.change(box, { target: { value: "First." } });
+	fireEvent.click(screen.getByRole("button", { name: "Add internal note" }));
+	await screen.findByRole("alert");
+	fireEvent.click(screen.getByRole("button", { name: "Add internal note" }));
+	await waitFor(() => expect(box).toHaveProperty("value", ""));
+	fireEvent.change(box, { target: { value: "Second." } });
+	fireEvent.click(screen.getByRole("button", { name: "Add internal note" }));
+	await waitFor(() => expect(posts(calls)).toHaveLength(3));
+	const ids = posts(calls).map((c) => (c.body as { id: string }).id);
+	expect(ids[0]).toMatch(UUID);
+	expect(ids[1]).toBe(ids[0]);
+	expect(ids[2]).toMatch(UUID);
+	expect(ids[2]).not.toBe(ids[0]);
+});
+
+it("sends with Ctrl or Cmd+Enter: the note in note mode, the reply in reply mode", async () => {
+	const calls = show(staffTicket());
+	expect(await screen.findByText(/^Ctrl\+Enter sends · /)).toBeTruthy();
+	fireEvent.click(screen.getByRole("tab", { name: "Internal note" }));
+	const box = screen.getByLabelText("Message");
+	fireEvent.change(box, { target: { value: "Noted." } });
+	fireEvent.keyDown(box, { key: "Enter" });
+	expect(posts(calls)).toHaveLength(0);
+	fireEvent.keyDown(box, { ctrlKey: true, key: "Enter" });
+	expect(await sent(calls, "POST")).toMatchObject({
+		body: { body: "Noted.", note: true, resolve: false },
+	});
+	await waitFor(() => expect(box).toHaveProperty("value", ""));
+	fireEvent.click(screen.getByRole("tab", { name: "Reply" }));
+	fireEvent.change(screen.getByLabelText("Message"), {
+		target: { value: "On it." },
+	});
+	fireEvent.keyDown(screen.getByLabelText("Message"), {
+		key: "Enter",
+		metaKey: true,
+	});
+	await waitFor(() => expect(posts(calls)).toHaveLength(2));
+	expect(posts(calls)[1]?.body).toMatchObject({
+		body: "On it.",
+		note: false,
+		resolve: false,
+	});
+});
+
+it("counts the organisation's tickets as a floor when its list stops at the cap", async () => {
+	show(staffTicket(), {
+		orgMore: true,
+		orgTickets: [orgRow({ id: staffTicket().id }), orgRow({ id: "o1" })],
+	});
+	expect(
+		await screen.findByRole("button", { name: "All 2+ tickets" }),
+	).toBeTruthy();
+});
+
+const later = <T,>() => {
+	let release: (v: T) => void = () => {};
+	const promise = new Promise<T>((r) => {
+		release = r;
+	});
+	return { promise, release };
+};
+
+it("forgets Write the note first once the note is sent", async () => {
+	show(staffTicket());
+	fireEvent.click(await screen.findByRole("tab", { name: "Internal note" }));
+	fireEvent.click(screen.getByRole("button", { name: "Add internal note" }));
+	expect(screen.getByRole("alert").textContent).toBe("Write the note first.");
+	const box = screen.getByLabelText("Message");
+	fireEvent.change(box, { target: { value: "Noted." } });
+	fireEvent.click(screen.getByRole("button", { name: "Add internal note" }));
+	await waitFor(() => expect(box).toHaveProperty("value", ""));
+	expect(screen.queryByTestId("support-staff-empty")).toBeNull();
+});
+
+it("sets the category after an assign on the version the assign returned, refusing nothing", async () => {
+	let current = staffTicket();
+	const assigned = later<void>();
+	// The server takes each change at once; the assign's answer arrives late.
+	const patch = async (c: Call) => {
+		const b = c.body as { version: number; category?: StaffTicket["category"] };
+		if (b.version !== current.version)
+			return refusal("support.ticket_changed", 409);
+		const assign = "assignee" in b;
+		current = staffTicket({
+			...current,
+			...(assign
+				? { assignee_name: "Sam Staff", assignee_user_id: STAFF_ID }
+				: { category: b.category ?? null }),
+			version: current.version + 1,
+		});
+		const after = current;
+		if (assign) await assigned.promise;
+		return after;
+	};
+	const calls = show(() => current, {
+		answer: (c) => (c.method === "PATCH" ? patch(c) : undefined),
+	});
+	await pickAssignee("You");
+	fireEvent.click(screen.getByRole("textbox", { name: "Category" }));
+	fireEvent.click(screen.getByRole("option", { name: "Billing" }));
+	assigned.release();
+	await waitFor(() =>
+		expect(
+			calls
+				.filter((c) => c.method === "PATCH")
+				.map((c) => (c.body as { version: number }).version),
+		).toEqual([1, 2]),
+	);
+	await waitFor(() =>
+		expect(
+			(screen.getByRole("textbox", { name: "Category" }) as HTMLInputElement)
+				.value,
+		).toBe("Billing"),
+	);
+	expect((await assignee()).value).toBe("You");
+	const details = screen.getByRole("region", { name: "Details" });
+	expect(within(details).queryByRole("alert")).toBeNull();
+});
+
+it("says quietly when the staff list did not load, and asks again", async () => {
+	let fail = true;
+	show(staffTicket(), {
+		answer: (c) =>
+			fail && c.path === "/v2/admin/support/staff"
+				? refusal("support.failed", 500)
+				: undefined,
+	});
+	const details = await screen.findByRole("region", { name: "Details" });
+	expect(
+		await within(details).findByText("The staff list did not load."),
+	).toBeTruthy();
+	fail = false;
+	fireEvent.click(within(details).getByRole("button", { name: "Try again" }));
+	await waitFor(() =>
+		expect(screen.queryByText("The staff list did not load.")).toBeNull(),
+	);
+	fireEvent.click(await assignee());
+	expect(await screen.findByRole("option", { name: "Kim Staff" })).toBeTruthy();
+});
+
+it("says quietly when the requester's workspaces did not load, and asks again", async () => {
+	let fail = true;
+	show(
+		staffTicket({
+			org_id: null,
+			org_name: null,
+			scope: "unplaced",
+			workspace_id: null,
+			workspace_name: null,
+		}),
+		{
+			answer: (c) =>
+				fail && c.path.endsWith("/workspaces")
+					? refusal("support.failed", 500)
+					: undefined,
+		},
+	);
+	const details = await screen.findByRole("region", { name: "Details" });
+	expect(
+		await within(details).findByText(
+			"The requester's workspaces did not load.",
+		),
+	).toBeTruthy();
+	fail = false;
+	fireEvent.click(within(details).getByRole("button", { name: "Try again" }));
+	fireEvent.click(
+		await screen.findByRole("textbox", { name: "Place in workspace" }),
+	);
+	expect(
+		await screen.findByRole("option", { name: "Gemeente Testdorp (Testdorp)" }),
+	).toBeTruthy();
+	expect(
+		screen.queryByText("The requester's workspaces did not load."),
+	).toBeNull();
+});
+
+it("after an edited resend of a note that was sent, says so, keeps the edit and sends it as a new message", async () => {
+	let latest = staffTicket();
+	let n = 0;
+	const calls = show(() => latest, {
+		answer: (c) => {
+			if (c.method !== "POST") return undefined;
+			n += 1;
+			if (n === 1) {
+				// Saved, but the answer was lost on the way back.
+				latest = staffTicket({
+					messages: [
+						staffMessage(),
+						staffMessage({
+							author_name: "Sam Staff",
+							body: "Fixed.",
+							from: "dembrane",
+							id: "m2",
+							visibility: "internal_note",
+						}),
+					],
+					version: 2,
+				});
+				return refusal("support.failed", 500);
+			}
+			if (n === 2) return refusal("support.duplicate_id", 409);
+			return undefined;
+		},
+	});
+	fireEvent.click(await screen.findByRole("tab", { name: "Internal note" }));
+	const box = screen.getByLabelText("Message");
+	fireEvent.change(box, { target: { value: "Fixed." } });
+	fireEvent.click(screen.getByRole("button", { name: "Add internal note" }));
+	await screen.findByRole("alert");
+	fireEvent.change(box, { target: { value: "Fixed in 1.2." } });
+	fireEvent.click(screen.getByRole("button", { name: "Add internal note" }));
+	expect(
+		await screen.findByText(
+			"Your earlier message was sent. Send again to add this edit as a new message.",
+		),
+	).toBeTruthy();
+	await waitFor(() =>
+		expect(
+			screen.getAllByTestId("support-body").map((b) => b.textContent),
+		).toContain("Fixed."),
+	);
+	expect(box).toHaveProperty("value", "Fixed in 1.2.");
+	fireEvent.click(screen.getByRole("button", { name: "Add internal note" }));
+	await waitFor(() => expect(posts(calls)).toHaveLength(3));
+	const [first, edited, again] = posts(calls).map(
+		(c) => c.body as { id: string; body: string },
+	);
+	expect(edited?.id).toBe(first?.id);
+	expect(again?.id).toMatch(UUID);
+	expect(again?.id).not.toBe(first?.id);
+	expect(again?.body).toBe("Fixed in 1.2.");
+	await waitFor(() => expect(box).toHaveProperty("value", ""));
+});
+
+it("keeps a just-sent note when an older refresh answers after it", async () => {
+	let latest = staffTicket();
+	let held: Promise<StaffTicket> | null = null;
+	const calls = show(() => latest, {
+		answer: (c) => {
+			if (c.method === "GET" && c.path === path() && held) return held;
+			if (c.method !== "POST") return undefined;
+			latest = staffTicket({
+				messages: [
+					staffMessage(),
+					staffMessage({
+						author_name: "Sam Staff",
+						body: "Noted.",
+						from: "dembrane",
+						id: "m2",
+						visibility: "internal_note",
+					}),
+				],
+				version: 2,
+			});
+			return latest;
+		},
+	});
+	fireEvent.click(await screen.findByRole("tab", { name: "Internal note" }));
+	const stale = later<StaffTicket>();
+	held = stale.promise;
+	const gets = () =>
+		calls.filter((c) => c.method === "GET" && c.path === path()).length;
+	const before = gets();
+	act(() => {
+		window.dispatchEvent(new Event("focus"));
+	});
+	await waitFor(() => expect(gets()).toBe(before + 1));
+	held = null;
+	fireEvent.change(screen.getByLabelText("Message"), {
+		target: { value: "Noted." },
+	});
+	fireEvent.click(screen.getByRole("button", { name: "Add internal note" }));
+	const bodies = () =>
+		screen.getAllByTestId("support-body").map((b) => b.textContent);
+	await waitFor(() => expect(bodies()).toContain("Noted."));
+	await act(async () => {
+		stale.release(staffTicket());
+		await new Promise((r) => setTimeout(r, 30));
+	});
+	expect(bodies()).toContain("Noted.");
+});
+
+// A failure the catalog has no words for: outside support it would offer Contact support.
+const unexplained = () =>
+	new Response(JSON.stringify({ detail: "boom" }), { status: 500 });
+const failOnce = (match: (c: Call) => boolean) => {
+	let failed = false;
+	return (c: Call) => {
+		if (failed || !match(c)) return undefined;
+		failed = true;
+		return unexplained();
+	};
+};
+const tryAgain = async (within_: HTMLElement = document.body) => {
+	const button = await within(within_).findByRole("button", {
+		name: "Try again",
+	});
+	expect(within(within_).queryByText("Contact support")).toBeNull();
+	fireEvent.click(button);
+};
+
+it("a failed reply offers Try again, never Contact support, and resends the same draft with the same id", async () => {
+	const calls = show(staffTicket(), {
+		answer: failOnce((c) => c.method === "POST"),
+	});
+	await startWriting();
+	fireEvent.change(screen.getByLabelText("Message"), {
+		target: { value: "Fixed now." },
+	});
+	fireEvent.click(screen.getByRole("button", { name: "Reply and resolve" }));
+	await tryAgain();
+	await waitFor(() => expect(posts(calls)).toHaveLength(2));
+	const [first, again] = posts(calls).map(
+		(c) => c.body as { id: string; body: string; resolve: boolean },
+	);
+	expect(again).toMatchObject({ body: "Fixed now.", resolve: true });
+	expect(again?.id).toBe(first?.id);
+});
+
+it("a failed Resolve offers Try again, never Contact support", async () => {
+	const calls = show(staffTicket(), {
+		answer: failOnce((c) => c.path.endsWith("/resolve")),
+	});
+	const middle = await screen.findByRole("region", { name: "Conversation" });
+	fireEvent.click(
+		await within(middle).findByRole("button", { name: "Resolve" }),
+	);
+	await tryAgain(middle);
+	await waitFor(() =>
+		expect(posts(calls).map((c) => c.path)).toEqual([
+			path("/resolve"),
+			path("/resolve"),
+		]),
+	);
+});
+
+it("a failed category change offers Try again, never Contact support", async () => {
+	const calls = show(staffTicket(), {
+		answer: failOnce((c) => c.method === "PATCH"),
+	});
+	fireEvent.click(await screen.findByRole("textbox", { name: "Category" }));
+	fireEvent.click(screen.getByRole("option", { name: "Billing" }));
+	await tryAgain(screen.getByRole("region", { name: "Details" }));
+	await waitFor(() =>
+		expect(calls.filter((c) => c.method === "PATCH")).toHaveLength(2),
+	);
+	expect(calls.filter((c) => c.method === "PATCH")[1]?.body).toMatchObject({
+		category: "billing",
+	});
+});
+
+it("a failed Place offers Try again, never Contact support", async () => {
+	const calls = show(
+		staffTicket({
+			org_id: null,
+			org_name: null,
+			scope: "unplaced",
+			workspace_id: null,
+			workspace_name: null,
+		}),
+		{ answer: failOnce((c) => c.path.endsWith("/place")) },
+	);
+	fireEvent.click(
+		await screen.findByRole("textbox", { name: "Place in workspace" }),
+	);
+	fireEvent.click(
+		await screen.findByRole("option", { name: "Gemeente Testdorp (Testdorp)" }),
+	);
+	fireEvent.click(screen.getByRole("button", { name: "Place" }));
+	await tryAgain(screen.getByRole("region", { name: "Details" }));
+	await waitFor(() =>
+		expect(posts(calls).filter((c) => c.path === path("/place"))).toHaveLength(
+			2,
+		),
+	);
+});
+
+it("writes and resends without randomUUID, which a non-secure page lacks", async () => {
+	Object.defineProperty(crypto, "randomUUID", {
+		configurable: true,
+		value: undefined,
+	});
+	try {
+		let refused = false;
+		const calls = show(staffTicket(), {
+			answer: (c) => {
+				if (c.method !== "POST" || refused) return undefined;
+				refused = true;
+				return refusal("support.duplicate_id", 409);
+			},
+		});
+		await startWriting();
+		fireEvent.change(screen.getByLabelText("Message"), {
+			target: { value: "On it." },
+		});
+		fireEvent.click(screen.getByRole("button", { name: "Reply" }));
+		await screen.findByTestId("support-staff-sent-before");
+		fireEvent.click(screen.getByRole("button", { name: "Reply" }));
+		await waitFor(() => expect(posts(calls)).toHaveLength(2));
+		const [first, again] = posts(calls).map(
+			(c) => (c.body as { id: string }).id,
+		);
+		expect(first).toMatch(UUID);
+		expect(again).toMatch(UUID);
+		expect(again).not.toBe(first);
+	} finally {
+		Reflect.deleteProperty(crypto, "randomUUID");
+	}
 });

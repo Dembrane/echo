@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiJson } from "@/lib/apiJson";
+import { errorCode } from "@/lib/errors/read";
 import {
 	type ClientContext,
 	type Crumb,
@@ -90,6 +91,8 @@ export interface StaffTicket extends InboxRow {
 	page_context: string | null;
 	mcp_client: string | null;
 	messages: StaffMessage[];
+	/** Bumped by every write; a write naming an older one is refused. */
+	version: number;
 }
 
 export interface WorkspaceChoice {
@@ -99,6 +102,8 @@ export interface WorkspaceChoice {
 }
 
 export interface StaffOpenRequest {
+	/** Client id: a resend opens one ticket. */
+	id: string;
 	internal: boolean;
 	requester_email: string | null;
 	workspace_id: string | null;
@@ -126,13 +131,28 @@ export interface SupportMetrics {
 
 const BASE = "/v2/admin/support";
 const inboxKey = ["support", "staff", "inbox"] as const;
-const ticketKey = (id: string) => ["support", "staff", "ticket", id] as const;
+const ticketsKey = ["support", "staff", "ticket"] as const;
+const ticketKey = (id: string) => [...ticketsKey, id] as const;
 const metricsKey = ["support", "staff", "metrics"] as const;
+
+/** Staff see new tickets and replies without reloading, while the tab is visible. */
+const LIVE = 30_000;
+
+/** Asks the inbox, its counts and the open ticket again, as after a while away. */
+export function useRefreshSupport() {
+	const qc = useQueryClient();
+	return () => {
+		for (const queryKey of [inboxKey, metricsKey, ticketsKey])
+			qc.refetchQueries({ queryKey, type: "active" }, { cancelRefetch: false });
+	};
+}
 
 export interface InboxList {
 	tickets: InboxListRow[];
 	/** The organisation filtered on; null without a filter or when it does not exist. */
 	org: { id: string; name: string } | null;
+	/** More tickets match than the list carries. */
+	more: boolean;
 }
 
 export interface InboxFilter {
@@ -159,6 +179,7 @@ export const useInbox = (
 				{ signal },
 			),
 		queryKey: [...inboxKey, queue, q, org, category],
+		refetchInterval: LIVE,
 	});
 
 export const useSupportMetrics = (months = 6) =>
@@ -166,6 +187,7 @@ export const useSupportMetrics = (months = 6) =>
 		queryFn: ({ signal }) =>
 			apiJson<SupportMetrics>(`${BASE}/metrics?months=${months}`, { signal }),
 		queryKey: [...metricsKey, months],
+		refetchInterval: LIVE,
 	});
 
 export const useStaffTicket = (id: string, enabled = true) =>
@@ -174,6 +196,7 @@ export const useStaffTicket = (id: string, enabled = true) =>
 		queryFn: ({ signal }) =>
 			apiJson<StaffTicket>(`${BASE}/tickets/${id}`, { signal }),
 		queryKey: ticketKey(id),
+		refetchInterval: LIVE,
 	});
 
 /** Everyone a ticket can be assigned to, by name. */
@@ -210,16 +233,41 @@ export const usePerson = (email: string) =>
 		retry: false,
 	});
 
-function useStaffChange<V>(send: (v: V) => Promise<StaffTicket>) {
+/** Writes to one ticket go one at a time, each on the version the one before returned. */
+function useStaffChange<V>(
+	send: (v: V, version: number | undefined) => Promise<StaffTicket>,
+	/** The ticket written to; refetched when the write is refused as stale. */
+	ticketId?: string,
+	onSent?: (v: V) => void,
+) {
 	const qc = useQueryClient();
 	return useMutation({
 		meta: { errorToast: false },
-		mutationFn: send,
-		onSuccess: (t) => {
+		mutationFn: (v: V) =>
+			send(
+				v,
+				ticketId
+					? qc.getQueryData<StaffTicket>(ticketKey(ticketId))?.version
+					: undefined,
+			),
+		onError: (e) => {
+			const code = errorCode(e);
+			// Stale, or sent before under this id: show what the ticket holds now.
+			if (
+				ticketId &&
+				(code === "support.ticket_changed" || code === "support.duplicate_id")
+			)
+				qc.invalidateQueries({ queryKey: ticketKey(ticketId) });
+		},
+		onSuccess: async (t, v) => {
+			// A refresh asked before this write would answer with the ticket as it was.
+			await qc.cancelQueries({ queryKey: ticketKey(t.id) });
 			qc.setQueryData(ticketKey(t.id), t);
 			qc.invalidateQueries({ queryKey: inboxKey });
 			qc.invalidateQueries({ queryKey: metricsKey });
+			onSent?.(v);
 		},
+		scope: ticketId ? { id: `support-staff-ticket-${ticketId}` } : undefined,
 	});
 }
 
@@ -228,26 +276,35 @@ export const useStaffOpen = () =>
 		apiJson<StaffTicket>(`${BASE}/tickets`, { body: r, method: "POST" }),
 	);
 
-export const useStaffMessage = (id: string) =>
+export interface StaffMessageSend {
+	/** The draft's own id: a retry sends the same one, so it posts once. */
+	id: string;
+	body: string;
+	note: boolean;
+	resolve: boolean;
+	files: readonly File[];
+}
+
+/** `onSent` runs even when the composer has gone, e.g. staff opened another ticket mid-send. */
+export const useStaffMessage = (id: string, onSent?: () => void) =>
 	useStaffChange(
-		({
-			files,
-			...m
-		}: {
-			body: string;
-			note: boolean;
-			resolve: boolean;
-			files: readonly File[];
-		}) =>
+		({ files, ...m }: StaffMessageSend, version) =>
 			apiJson<StaffTicket>(`${BASE}/tickets/${id}/messages`, {
-				body: withImages(m, files),
+				body: withImages({ ...m, version }, files),
 				method: "POST",
 			}),
+		id,
+		onSent,
 	);
 
 export const useStaffResolve = (id: string) =>
-	useStaffChange<void>(() =>
-		apiJson<StaffTicket>(`${BASE}/tickets/${id}/resolve`, { method: "POST" }),
+	useStaffChange(
+		(_: undefined, version) =>
+			apiJson<StaffTicket>(`${BASE}/tickets/${id}/resolve`, {
+				body: { version },
+				method: "POST",
+			}),
+		id,
 	);
 
 export const useStaffUpdate = (id: string) =>
@@ -256,17 +313,21 @@ export const useStaffUpdate = (id: string) =>
 			change:
 				| { assignee: "me" | string | null }
 				| { category: TicketCategory | null },
+			version,
 		) =>
 			apiJson<StaffTicket>(`${BASE}/tickets/${id}`, {
-				body: change,
+				body: { ...change, version },
 				method: "PATCH",
 			}),
+		id,
 	);
 
 export const usePlaceTicket = (id: string) =>
-	useStaffChange((workspaceId: string) =>
-		apiJson<StaffTicket>(`${BASE}/tickets/${id}/place`, {
-			body: { workspace_id: workspaceId },
-			method: "POST",
-		}),
+	useStaffChange(
+		(v: { workspace_id: string }, version) =>
+			apiJson<StaffTicket>(`${BASE}/tickets/${id}/place`, {
+				body: { ...v, version },
+				method: "POST",
+			}),
+		id,
 	);

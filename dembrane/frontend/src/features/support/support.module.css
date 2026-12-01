@@ -1,4 +1,8 @@
-/* The list page: the ask box, then the tickets by tab. */
+/* The list page: the ask box, then the tickets by tab, laid out by its own width (an open sidebar narrows it). */
+.page {
+	container: support / inline-size;
+}
+
 .pageHead {
 	display: flex;
 	flex-direction: column;
@@ -123,6 +127,12 @@
 	border-bottom: var(--app-stroke) solid var(--app-rule-color);
 	flex: 0 1 240px;
 	padding: 0 0 4px 16px;
+}
+
+/* Every tab stays in sight: the row wraps rather than scrolls. */
+.deskBar .tabs:global(.mantine-Tabs-list) {
+	flex-wrap: wrap;
+	overflow-x: visible;
 }
 
 .count {
@@ -470,29 +480,60 @@ a.row:hover,
 	}
 }
 
-@media (max-width: 40em) {
-	.ask {
-		padding: 18px 16px;
-	}
+/* Too narrow for Details beside its fields, or for the row's columns. */
+@container support (max-width: 832px) {
 	.askGrid {
 		grid-template-columns: minmax(0, 1fr);
+	}
+	/* A row takes two lines: number and subject with the date, then status and place. */
+	.row {
+		grid-template-areas:
+			"num subject subject date"
+			". status place place";
+		grid-template-columns: 40px auto minmax(0, 1fr) auto;
+		padding: 10px 12px;
+	}
+	.columns {
+		display: none;
+	}
+}
+
+@container support (max-width: 640px) {
+	.ask {
+		padding: 18px 16px;
 	}
 	/* The three kinds share the width and may wrap rather than be cut off. */
 	.askKind :global(.mantine-SegmentedControl-label) {
 		padding-inline: 4px;
 		white-space: normal;
 	}
-	.after {
-		margin-left: 0;
+	.search {
+		flex: 1 1 100%;
+		padding-left: 0;
 	}
-	/* Mark as solved stays in the page; the reply card rides the bottom edge. */
+	.tabs :global(.mantine-Tabs-tab) {
+		padding-inline: 10px;
+	}
+}
+
+/* A phone: the ticket page. */
+@media (max-width: 40em) {
+	/* Mark as solved stays in the page; the reply card rides the bottom edge of the whole thread. */
+	.threadCol {
+		display: flex;
+		flex-direction: column;
+	}
+	.after {
+		display: contents;
+	}
 	.solved {
-		order: -1;
+		margin-top: 18px;
 	}
 	.replyCard {
 		bottom: 0;
 		box-shadow: 0 -1px 0 var(--app-quiet);
-		margin-inline: -24px;
+		margin: 14px -24px 0;
+		order: 1;
 		padding-inline: 24px;
 		position: sticky;
 		z-index: 1;
@@ -509,29 +550,6 @@ a.row:hover,
 	}
 	.txText {
 		grid-column: 1 / -1;
-	}
-	/* A row takes two lines: number and subject with the date, then status and place. */
-	.row {
-		grid-template-areas:
-			"num subject subject date"
-			". status place place";
-		grid-template-columns: 40px auto minmax(0, 1fr) auto;
-		padding: 10px 12px;
-	}
-	.columns {
-		display: none;
-	}
-	.search {
-		flex: 1 1 100%;
-		padding-left: 0;
-	}
-	/* Every tab stays in sight: the row wraps rather than scrolls. */
-	.deskBar .tabs:global(.mantine-Tabs-list) {
-		flex-wrap: wrap;
-		overflow-x: visible;
-	}
-	.tabs :global(.mantine-Tabs-tab) {
-		padding-inline: 10px;
 	}
 	.attach > p {
 		display: none;

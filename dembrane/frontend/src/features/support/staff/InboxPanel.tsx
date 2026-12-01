@@ -18,6 +18,9 @@ import {
 	useDebouncedCallback,
 	useDisclosure,
 	useDocumentTitle,
+	useHotkeys,
+	useMediaQuery,
+	useWindowEvent,
 } from "@mantine/hooks";
 import {
 	CaretDownIcon,
@@ -25,7 +28,13 @@ import {
 	MagnifyingGlassIcon,
 	PlusIcon,
 } from "@phosphor-icons/react";
-import { type CSSProperties, useLayoutEffect, useRef, useState } from "react";
+import {
+	type CSSProperties,
+	useEffect,
+	useLayoutEffect,
+	useRef,
+	useState,
+} from "react";
 import { useLocation, useParams, useSearchParams } from "react-router";
 import { I18nLink } from "@/components/common/i18nLink";
 import { StaffOnlyNotice } from "@/components/common/StaffOnlyNotice";
@@ -41,6 +50,7 @@ import {
 	type InboxListRow,
 	type Queue,
 	useInbox,
+	useRefreshSupport,
 	useStaffTicket,
 	useSupportMetrics,
 } from "./api";
@@ -54,7 +64,13 @@ import {
 	waitColor,
 } from "./labels";
 import { MetricsView } from "./MetricsView";
-import { AssigneeMark, StaffStatusBadge, useNow, WaitClock } from "./parts";
+import {
+	AssigneeMark,
+	QuietError,
+	StaffStatusBadge,
+	useNow,
+	WaitClock,
+} from "./parts";
 import { StaffNewTicketModal } from "./StaffNewTicketModal";
 import { Conversation, TicketInfo, TicketState } from "./TicketPanes";
 
@@ -87,8 +103,24 @@ type Write = (change: (p: URLSearchParams) => void) => void;
 /** Staff: every support ticket, as queue, conversation and details side by side. */
 export function InboxPanel() {
 	const { data: me, isLoading } = useV2Me();
+	// Staff answer at a desk; a phone gets a note instead of the inbox.
+	const phone = useMediaQuery("(max-width: 40em)", undefined, {
+		getInitialValueInEffect: false,
+	});
 	if (isLoading) return null;
-	return me?.is_staff ? <Inbox /> : <StaffOnlyNotice />;
+	if (!me?.is_staff) return <StaffOnlyNotice />;
+	return phone ? (
+		<Stack gap="md">
+			<Title order={3} fw={300}>
+				<Trans>Support</Trans>
+			</Title>
+			<Text size="sm" c="dimmed">
+				<Trans>Open Support on a computer to answer tickets.</Trans>
+			</Text>
+		</Stack>
+	) : (
+		<Inbox />
+	);
 }
 
 /** Fills the admin page down to its bottom padding, so each panel scrolls on its own. */
@@ -160,17 +192,42 @@ function Inbox() {
 	keep.delete("metrics");
 	const closeTo = `/admin/support${keep.size ? `?${keep}` : ""}`;
 	const rows = listed?.tickets ?? [];
-	const at = rows.findIndex((r) => r.id === ticketId);
-	const near = (step: number) => {
-		const to = at < 0 ? undefined : rows[at + step];
-		return to ? ticketPath(to.id, params.toString()) : null;
+	const ids = rows.map((r) => r.id);
+	const at = ids.indexOf(ticketId ?? "");
+	// The list as it last showed the open ticket, so stepping keeps its place once the ticket leaves.
+	const shown = useRef<string[]>([]);
+	useEffect(() => {
+		if (at >= 0) shown.current = ids;
+	});
+	// The nearest still-listed ticket that way in that list; null when none or never listed.
+	const near = (step: 1 | -1) => {
+		const order = at >= 0 ? ids : shown.current;
+		const i = order.indexOf(ticketId ?? "");
+		const side = step > 0 ? order.slice(i + 1) : order.slice(0, i).reverse();
+		const to = i < 0 ? undefined : side.find((x) => ids.includes(x));
+		return to ? ticketPath(to, params.toString()) : null;
 	};
-	// The one after it in the list as shown, else the one before; none left goes back to the list.
-	const openNext = (id: string) => {
-		const i = rows.findIndex((r) => r.id === id);
-		const to = rows[i + 1] ?? rows[i - 1];
-		navigate(to ? ticketPath(to.id, params.toString()) : closeTo);
+	// The one after, else the one before, else back to the list.
+	const openNext = () => navigate(near(1) ?? near(-1) ?? closeTo);
+	const refresh = useRefreshSupport();
+	useWindowEvent("focus", refresh);
+	// J/K step through the queue, Esc closes the ticket; text fields, menus and dialogs keep their keys.
+	const go = (to: string | null) => (e: KeyboardEvent) => {
+		const inside =
+			e.target instanceof Element &&
+			e.target.closest('[role="dialog"], [role="menu"], [role="listbox"]');
+		if (to && !inside) navigate(to);
 	};
+	const keepDefault = { preventDefault: false };
+	useHotkeys(
+		ticketId
+			? [
+					["j", go(near(1)), keepDefault],
+					["k", go(near(-1)), keepDefault],
+					["esc", go(closeTo), keepDefault],
+				]
+			: [],
+	);
 	return (
 		<div
 			ref={ref}
@@ -178,9 +235,6 @@ function Inbox() {
 			style={{ "--fill": height ? `${height}px` : undefined } as CSSProperties}
 		>
 			<HealthStrip metrics={metrics} onMetrics={toggleMetrics} />
-			<Text size="sm" c="dimmed" className={classes.phoneNotice}>
-				<Trans>Open Support on a computer to answer tickets.</Trans>
-			</Text>
 			<div className={classes.panels} data-layout={layout}>
 				<section className={classes.panel} aria-label={t`Tickets`}>
 					{layout === "list" ? (
@@ -210,7 +264,7 @@ function Inbox() {
 										closeTo={closeTo}
 										prevTo={near(-1)}
 										nextTo={near(1)}
-										onNext={() => openNext(ticket.id)}
+										onNext={openNext}
 									/>
 								) : (
 									<TicketState
@@ -246,7 +300,7 @@ function HealthStrip({
 	metrics: boolean;
 	onMetrics: () => void;
 }) {
-	const { data } = useSupportMetrics();
+	const { data, error, refetch } = useSupportMetrics();
 	const now = useNow();
 	const [opening, open] = useDisclosure(false);
 	const month = data?.months[0];
@@ -260,22 +314,33 @@ function HealthStrip({
 				<Title order={3} fw={300}>
 					<Trans>Support</Trans>
 				</Title>
-				<Stat label={t`Open`} value={data?.open.all} />
-				<Stat label={t`Unassigned`} value={data?.open.unassigned} />
-				<Stat
-					label={t`Oldest waiting`}
-					value={data && (waited === null ? t`None` : humanDuration(waited))}
-					color={waited === null ? undefined : waitColor(waited)}
-					testId="support-oldest-waiting"
-				/>
-				<Stat
-					label={t`First reply this month`}
-					value={data && median(month?.median_first_response_minutes)}
-				/>
-				<Stat
-					label={t`Resolve this month`}
-					value={data && median(month?.median_resolve_minutes)}
-				/>
+				{/* The queues' tab counts come from the same request, so this line speaks for them too. */}
+				{!data && error ? (
+					<QuietError onRetry={() => refetch()}>
+						<Trans>The counts did not load.</Trans>
+					</QuietError>
+				) : (
+					<>
+						<Stat label={t`Open`} value={data?.open.all} />
+						<Stat label={t`Unassigned`} value={data?.open.unassigned} />
+						<Stat
+							label={t`Oldest waiting`}
+							value={
+								data && (waited === null ? t`None` : humanDuration(waited))
+							}
+							color={waited === null ? undefined : waitColor(waited)}
+							testId="support-oldest-waiting"
+						/>
+						<Stat
+							label={t`First reply this month`}
+							value={data && median(month?.median_first_response_minutes)}
+						/>
+						<Stat
+							label={t`Resolve this month`}
+							value={data && median(month?.median_resolve_minutes)}
+						/>
+					</>
+				)}
 			</Group>
 			<Group gap={6} wrap="nowrap">
 				<Button
@@ -441,7 +506,7 @@ function ListView({
 				{isLoading && <Loader size="sm" m="md" />}
 				{error && (
 					<Stack p="md">
-						<ErrorNotice error={error} onRetry={() => refetch()} />
+						<ErrorNotice error={error} onRetry={() => refetch()} inSupport />
 					</Stack>
 				)}
 				{tickets?.length === 0 && (
@@ -449,13 +514,15 @@ function ListView({
 						<Trans>No tickets here.</Trans>
 					</Text>
 				)}
-				{tickets && tickets.length > 0 && <Table tickets={tickets} />}
+				{tickets && tickets.length > 0 && (
+					<Table tickets={tickets} more={data?.more ?? false} />
+				)}
 			</div>
 		</div>
 	);
 }
 
-/** The queues with their counts, then the views saved in this browser, as one row of tabs over the list. */
+/** The queues with their counts, as one row of tabs over the list. */
 function Views({
 	queue,
 	onQueue,
@@ -497,11 +564,15 @@ function ViewMenu({
 	params: URLSearchParams;
 	write: Write;
 	name: string;
-	count: number | undefined;
+	/** What the list carries, a floor when it stops at its cap. */
+	count: string | undefined;
 }) {
 	const { data: counts } = useSupportMetrics();
 	const { queue, q, org } = filterOf(params);
 	const current = q || org ? null : queue;
+	// An open queue shows its true count, as its tab does; a search, an organisation or Resolved what it lists.
+	const shown =
+		current && current !== "resolved" ? counts?.open[current] : count;
 	const pickQueue = (v: Queue) =>
 		write((p) => {
 			p.set("queue", v);
@@ -515,8 +586,8 @@ function ViewMenu({
 					<span className={classes.truncate} data-testid="support-queue-name">
 						{name}
 					</span>
-					{count !== undefined && (
-						<span className={classes.count}>{count}</span>
+					{shown !== undefined && (
+						<span className={classes.count}>{shown}</span>
 					)}
 					<CaretDownIcon size={14} aria-hidden />
 				</UnstyledButton>
@@ -544,8 +615,9 @@ function ViewMenu({
 }
 
 /** The list as a table: ticket, requester, status with category, waiting, assignee. */
-function Table({ tickets }: { tickets: InboxListRow[] }) {
+function Table({ tickets, more }: { tickets: InboxListRow[]; more: boolean }) {
 	const now = useNow();
+	const count = tickets.length;
 	return (
 		<>
 			<div className={classes.scroll}>
@@ -573,7 +645,14 @@ function Table({ tickets }: { tickets: InboxListRow[] }) {
 				</ul>
 			</div>
 			<div className={classes.footer}>
-				{plural(tickets.length, { one: "# ticket", other: "# tickets" })}
+				{more ? (
+					<Trans>
+						Showing the first {count} tickets. Search or filter to find the
+						rest.
+					</Trans>
+				) : (
+					plural(count, { one: "# ticket", other: "# tickets" })
+				)}
 			</div>
 		</>
 	);
@@ -692,7 +771,7 @@ function QueueColumn({
 					params={params}
 					write={write}
 					name={name}
-					count={tickets?.length}
+					count={tickets && `${tickets.length}${data?.more ? "+" : ""}`}
 				/>
 				<I18nLink
 					to={closeTo}
@@ -706,7 +785,7 @@ function QueueColumn({
 				{isLoading && <Loader size="sm" m="md" />}
 				{error && (
 					<Stack p="md">
-						<ErrorNotice error={error} onRetry={() => refetch()} />
+						<ErrorNotice error={error} onRetry={() => refetch()} inSupport />
 					</Stack>
 				)}
 				{tickets?.length === 0 && (

@@ -22,13 +22,24 @@ import {
 } from "react";
 import { toast } from "@/components/common/Toaster";
 
-const ALLOWED_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
-const MAX_FILES = 4;
+export const ALLOWED_TYPES = [
+	"image/png",
+	"image/jpeg",
+	"image/webp",
+	"image/gif",
+];
+export const MAX_FILES = 4;
 const MAX_FILE_MB = 10;
 
 /** Images waiting to go with a message, added by button or by pasting a screenshot. */
 export function useImageDrafts() {
 	const [files, setFiles] = useState<File[]>([]);
+	// Changes in one turn build on each other, as a state updater would.
+	const latest = useRef(files);
+	const show = useCallback((next: File[]) => {
+		latest.current = next;
+		setFiles(next);
+	}, []);
 	const resetRef = useRef<() => void>(null);
 	const previews = useMemo(
 		() => files.map((file) => URL.createObjectURL(file)),
@@ -45,6 +56,7 @@ export function useImageDrafts() {
 	// Outside setState so toasts fire once.
 	const add = useCallback(
 		(incoming: File[]) => {
+			const now = latest.current;
 			const accepted: File[] = [];
 			let error: string | undefined;
 			for (const file of incoming) {
@@ -56,18 +68,18 @@ export function useImageDrafts() {
 					error ??= t`Images must be under ${MAX_FILE_MB}MB`;
 					continue;
 				}
-				if (files.length + accepted.length >= MAX_FILES) {
+				if (now.length + accepted.length >= MAX_FILES) {
 					error ??= t`Up to ${MAX_FILES} images`;
 					break;
 				}
 				accepted.push(file);
 			}
 			if (error) toast.error(error);
-			if (accepted.length > 0) setFiles([...files, ...accepted]);
+			if (accepted.length > 0) show([...now, ...accepted]);
 			// Without this the same file cannot be picked again after removing it.
 			resetRef.current?.();
 		},
-		[files],
+		[show],
 	);
 
 	const onPaste = useCallback(
@@ -80,12 +92,12 @@ export function useImageDrafts() {
 
 	return {
 		add,
-		clear: () => setFiles([]),
+		clear: () => show([]),
 		files,
 		onPaste,
 		previews,
 		remove: (index: number) =>
-			setFiles((current) => current.filter((_, i) => i !== index)),
+			show(latest.current.filter((_, i) => i !== index)),
 		resetRef,
 	};
 }
@@ -103,7 +115,7 @@ export function ImageDraftList({ drafts }: { drafts: ImageDrafts }) {
 						w={56}
 						h={56}
 						fit="cover"
-						radius="sm"
+						radius={0}
 						alt={file.name}
 					/>
 					<CloseButton
@@ -162,6 +174,21 @@ export function ImageDropArea({
 	hint?: string;
 }) {
 	const [over, setOver] = useState(false);
+	// A file dropped beside the area would open in place of the page.
+	useEffect(() => {
+		const guard = (e: globalThis.DragEvent) => {
+			if (e.defaultPrevented || !e.dataTransfer?.types.includes("Files"))
+				return;
+			e.preventDefault();
+			e.dataTransfer.dropEffect = "none";
+		};
+		window.addEventListener("dragover", guard);
+		window.addEventListener("drop", guard);
+		return () => {
+			window.removeEventListener("dragover", guard);
+			window.removeEventListener("drop", guard);
+		};
+	}, []);
 	const drop = (event: DragEvent) => {
 		event.preventDefault();
 		setOver(false);

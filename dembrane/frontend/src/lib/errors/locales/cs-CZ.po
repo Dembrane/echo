@@ -399,6 +399,11 @@ msgid "error.workspace.handoff_accept_target_admin_only"
 msgstr "Toto předání mohou přijmout pouze správci přijímající organizace."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:6
+msgid "error.support.assignee_not_staff"
+msgstr "Přiřadit lze pouze aktivního člena týmu. Vyberte někoho jiného."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts:31
 msgid "error.workspace.data_ownership_admin_only"
 msgstr "Změnit vlastníka dat tohoto pracovního prostoru může pouze správce organizace."
@@ -1219,6 +1224,16 @@ msgid "error.template.quick_access_duplicate"
 msgstr "Tato šablona už v rychlém přístupu je."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:24
+msgid "error.support.ticket_changed"
+msgstr "Tento požadavek se během psaní změnil. Zkontrolujte nejnovější verzi a pošlete ho znovu."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:19
+msgid "error.support.only_unplaced"
+msgstr "Tento požadavek už je zařazený. Do pracovního prostoru lze zařadit pouze nezařazený požadavek."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/training.ts:13
 msgid "error.training.no_license"
 msgstr "Součástí tohoto školení není licence."
@@ -1247,6 +1262,11 @@ msgstr "Tato hodnota nemá správný formát. Zkontrolujte ji a zkuste to znovu.
 #: src/lib/errors/messages/analysis.ts:32
 msgid "error.analysis.revision_not_found"
 msgstr "Tato verze výsledku již neexistuje. Načtěte stránku znovu a uvidíte tu nejnovější."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:15
+msgid "error.support.duplicate_id"
+msgstr "Toto již bylo odesláno."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/popcorn.ts:27
@@ -1454,7 +1474,7 @@ msgid "error.upload.file_not_found"
 msgstr "Tento soubor se nepodařilo najít. Možná byl odstraněn."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/support.ts:6
+#: src/lib/errors/messages/support.ts:10
 msgid "error.support.attachment_not_found"
 msgstr "Tento obrázek se nepodařilo najít. Možná byl smazán, nebo k němu nemáte přístup."
 
@@ -1554,7 +1574,7 @@ msgid "error.template.not_found"
 msgstr "Tuto šablonu se nám nepodařilo najít. Možná byla smazána."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/support.ts:11
+#: src/lib/errors/messages/support.ts:29
 msgid "error.support.ticket_not_found"
 msgstr "Tento požadavek se nepodařilo najít. Možná byl smazán, nebo k němu nemáte přístup."
 
@@ -1724,7 +1744,7 @@ msgid "error.member.sole_admin_leave"
 msgstr "Jste jediným správcem. Než odejdete, jmenujte správcem někoho jiného."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/support.ts:16
+#: src/lib/errors/messages/support.ts:34
 msgid "error.support.too_many_attachments"
 msgstr "Můžete přidat maximálně {max} obrázků."
 

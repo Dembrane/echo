@@ -15,6 +15,9 @@ import {
 } from "@mantine/core";
 import { useState } from "react";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
+import { sentBefore, useRefreshMyTickets } from "@/features/support/api";
+import { useDraft } from "@/features/support/draft";
+import { SentBefore } from "@/features/support/parts";
 import { useAccountsMutation } from "../api/hooks";
 import type { TicketT } from "../contract/contract.gen";
 import { formatDateTime, ticketStatusLabel } from "../format";
@@ -174,18 +177,43 @@ export function AskForm({
 	/** Without its own frame, inside a dialog. */
 	bare?: boolean;
 }) {
-	const [subject, setSubject] = useState("");
-	const [body, setBody] = useState("");
+	// Kept for this tab until sent; the id goes with a customer's send so a retry lands once.
+	const draft = useDraft(`question:${side}:${orgId}`, {
+		body: "",
+		subject: "",
+	});
+	const { body, subject } = draft.fields;
+	const refresh = useRefreshMyTickets();
 	const mutation = useAccountsMutation(
 		side === "customer" ? "openTicket" : "staffOpenTicket",
 		{ orgId },
+		draft.clear,
 	);
+	const send = () =>
+		mutation.mutate(
+			{
+				body: {
+					body,
+					subject,
+					...(side === "customer" ? { id: draft.id } : {}),
+				},
+			},
+			{
+				onError: (e) => {
+					if (!sentBefore(e)) return;
+					draft.renew();
+					refresh();
+				},
+				onSuccess: (sent) => onDone(sent),
+			},
+		);
 	const fields = (
 		<Stack gap="xs">
 			<TextInput
 				label={t`Subject`}
 				value={subject}
-				onChange={(e) => setSubject(e.currentTarget.value)}
+				onChange={(e) => draft.set({ subject: e.currentTarget.value })}
+				maxLength={255}
 				data-autofocus
 				data-testid="question-subject"
 			/>
@@ -194,10 +222,21 @@ export function AskForm({
 				autosize
 				minRows={3}
 				value={body}
-				onChange={(e) => setBody(e.currentTarget.value)}
+				onChange={(e) => draft.set({ body: e.currentTarget.value })}
+				maxLength={8000}
 				data-testid="question-body"
 			/>
-			{mutation.error && <ErrorNotice error={mutation.error} />}
+			{mutation.error &&
+				(sentBefore(mutation.error) ? (
+					<SentBefore>
+						<Trans>
+							We got your earlier version of this question. Send again to send
+							this version as a new question.
+						</Trans>
+					</SentBefore>
+				) : (
+					<ErrorNotice error={mutation.error} onRetry={send} inSupport />
+				))}
 			<Group justify="flex-end" gap="xs">
 				<Button variant="default" onClick={() => onDone()}>
 					<Trans>Cancel</Trans>
@@ -205,12 +244,7 @@ export function AskForm({
 				<Button
 					disabled={!subject.trim() || !body.trim()}
 					loading={mutation.isPending}
-					onClick={() =>
-						mutation.mutate(
-							{ body: { body, subject } },
-							{ onSuccess: (sent) => onDone(sent) },
-						)
-					}
+					onClick={send}
 					data-testid="question-send"
 				>
 					<Trans>Send</Trans>

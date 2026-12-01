@@ -399,6 +399,11 @@ msgid "error.workspace.handoff_accept_target_admin_only"
 msgstr "Seuls les administrateurs de l'organisation destinataire peuvent accepter ce transfert."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:6
+msgid "error.support.assignee_not_staff"
+msgstr "Seul un membre actif de l'équipe peut être assigné. Choisissez quelqu'un d'autre."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts:31
 msgid "error.workspace.data_ownership_admin_only"
 msgstr "Seul un administrateur de l'organisation peut modifier le propriétaire des données de cet espace de travail."
@@ -1219,6 +1224,16 @@ msgid "error.template.quick_access_duplicate"
 msgstr "Ce modèle est déjà dans les accès rapides."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:24
+msgid "error.support.ticket_changed"
+msgstr "Ce ticket a été modifié pendant que vous écriviez. Vérifiez les dernières informations, puis renvoyez."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:19
+msgid "error.support.only_unplaced"
+msgstr "Ce ticket est déjà placé. Seul un ticket non placé peut être attribué à un espace de travail."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/training.ts:13
 msgid "error.training.no_license"
 msgstr "Cette formation n'inclut pas de licence."
@@ -1247,6 +1262,11 @@ msgstr "Cette valeur n'est pas du bon type. Vérifiez-la et réessayez."
 #: src/lib/errors/messages/analysis.ts:32
 msgid "error.analysis.revision_not_found"
 msgstr "Cette version du résultat n'existe plus. Rechargez la page pour afficher la plus récente."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:15
+msgid "error.support.duplicate_id"
+msgstr "Cela a déjà été envoyé."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/popcorn.ts:27
@@ -1454,7 +1474,7 @@ msgid "error.upload.file_not_found"
 msgstr "Fichier introuvable. Il a peut-être été supprimé."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/support.ts:6
+#: src/lib/errors/messages/support.ts:10
 msgid "error.support.attachment_not_found"
 msgstr "Impossible de trouver cette image. Elle a peut-être été supprimée, ou vous n'y avez pas accès."
 
@@ -1554,7 +1574,7 @@ msgid "error.template.not_found"
 msgstr "Impossible de trouver ce modèle. Il a peut-être été supprimé."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/support.ts:11
+#: src/lib/errors/messages/support.ts:29
 msgid "error.support.ticket_not_found"
 msgstr "Impossible de trouver ce ticket. Il a peut-être été supprimé, ou vous n'y avez pas accès."
 
@@ -1724,7 +1744,7 @@ msgid "error.member.sole_admin_leave"
 msgstr "Vous êtes le seul administrateur. Désignez un autre administrateur avant de partir."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/support.ts:16
+#: src/lib/errors/messages/support.ts:34
 msgid "error.support.too_many_attachments"
 msgstr "Vous pouvez ajouter au maximum {max} images."
 

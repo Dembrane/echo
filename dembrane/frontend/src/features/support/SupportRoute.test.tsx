@@ -51,7 +51,10 @@ beforeEach(() => {
 	});
 });
 beforeEach(() => toastSuccess.mockReset());
-afterEach(cleanup);
+afterEach(() => {
+	cleanup();
+	sessionStorage.clear();
+});
 
 const Location = () => <output>{useLocation().pathname}</output>;
 const State = () => (
@@ -554,8 +557,10 @@ it("an error's Contact support fills the ask box from the page it showed on", as
 	expect(sent.client.last_error?.code).toBe("billing.request_failed");
 });
 
-it("a fresh error refills the ask box over what was typed", async () => {
-	fakeApi(() => ({ tickets: [] }));
+it("an error's Contact support on Support keeps what was typed, adds only what is missing, and carries the error", async () => {
+	const calls = fakeApi((c) =>
+		c.method === "POST" ? ticket({ id: "new-ticket" }) : { tickets: [] },
+	);
 	renderAt(
 		"/en-US/support",
 		<Routes>
@@ -573,14 +578,236 @@ it("a fresh error refills the ask box over what was typed", async () => {
 	fireEvent.change(await screen.findByLabelText("Subject"), {
 		target: { value: "Mine" },
 	});
+	fireEvent.change(screen.getByLabelText("Details"), {
+		target: { value: "Half written." },
+	});
 	const [contact] = await screen.findAllByRole("button", {
 		hidden: true,
 		name: "Contact support",
 	});
 	fireEvent.click(contact as HTMLElement);
-	await waitFor(() =>
-		expect(
-			(screen.getByLabelText("Subject") as HTMLInputElement).value,
-		).toMatch(/^Problem: \S/),
+	const wrong = screen.getByRole("radio", {
+		name: "Something's wrong",
+	}) as HTMLInputElement;
+	await waitFor(() => expect(wrong.checked).toBe(true));
+	expect((screen.getByLabelText("Subject") as HTMLInputElement).value).toBe(
+		"Mine",
 	);
+	const details = screen.getByLabelText("Details") as HTMLTextAreaElement;
+	expect(details.value).toBe("Half written.");
+	await waitFor(() => expect(document.activeElement).toBe(details));
+	fireEvent.click(screen.getByRole("button", { name: "Send" }));
+	await waitFor(() =>
+		expect(calls.find((c) => c.method === "POST")?.body).toMatchObject({
+			body: "Half written.",
+			client: { last_error: { code: "billing.request_failed" } },
+			subject: "Mine",
+		}),
+	);
+});
+
+const ContactSupport = () => {
+	useProvideContactSupport(true);
+	return null;
+};
+
+it("on Support, the ask box's own failure keeps what was written and offers Try again, not Contact support", async () => {
+	let failed = false;
+	const calls = fakeApi((c) => {
+		if (c.method !== "POST") return { tickets: [] };
+		if (failed) return ticket({ id: "new-ticket", number: 99 });
+		failed = true;
+		return new Response(JSON.stringify({ detail: "boom" }), { status: 500 });
+	});
+	renderAt(
+		"/en-US/support",
+		<Routes>
+			<Route
+				path="/:language/support"
+				element={
+					<>
+						<ContactSupport />
+						<SupportRoute />
+					</>
+				}
+			/>
+		</Routes>,
+	);
+	fireEvent.click(await screen.findByRole("radio", { name: "A question" }));
+	fireEvent.change(screen.getByLabelText("Subject"), {
+		target: { value: "Exports" },
+	});
+	fireEvent.change(screen.getByLabelText("Details"), {
+		target: { value: "Where do I find them?" },
+	});
+	fireEvent.click(screen.getByRole("button", { name: "Send" }));
+	const box = screen.getByRole("region", { name: "New ticket" });
+	const notice = await within(box).findByRole("alert");
+	expect(within(notice).queryByText("Contact support")).toBeNull();
+	fireEvent.click(within(notice).getByRole("button", { name: "Try again" }));
+	await waitFor(() =>
+		expect(toastSuccess).toHaveBeenCalledWith("Ticket #99 sent."),
+	);
+	const [first, again] = calls
+		.filter((c) => c.method === "POST")
+		.map((c) => c.body as { id: string; subject: string; body: string });
+	expect(again).toMatchObject({
+		body: "Where do I find them?",
+		id: first?.id,
+		subject: "Exports",
+	});
+});
+
+it("a new ticket after one was sent is a new draft with its own id", async () => {
+	const calls = list([]);
+	const send = async (subject: string) => {
+		fireEvent.click(await screen.findByRole("radio", { name: "A question" }));
+		fireEvent.change(screen.getByLabelText("Subject"), {
+			target: { value: subject },
+		});
+		fireEvent.change(screen.getByLabelText("Details"), {
+			target: { value: "Where?" },
+		});
+		fireEvent.click(screen.getByRole("button", { name: "Send" }));
+		await waitFor(() =>
+			expect((screen.getByLabelText("Subject") as HTMLInputElement).value).toBe(
+				"",
+			),
+		);
+	};
+	await send("First");
+	await send("Second");
+	const ids = calls
+		.filter((c) => c.method === "POST")
+		.map((c) => (c.body as { id: string }).id);
+	expect(ids).toHaveLength(2);
+	expect(new Set(ids).size).toBe(2);
+});
+
+it("says when only the most recent tickets are shown", async () => {
+	const newest = Array.from({ length: 100 }, (_, i) =>
+		ticket({ id: `t${i}`, number: i + 1 }),
+	);
+	fakeApi(() => ({ more: true, tickets: newest }));
+	renderAt(
+		"/en-US/support",
+		<Routes>
+			<Route path="/:language/support" element={<SupportRoute />} />
+		</Routes>,
+	);
+	await screen.findAllByTestId("support-ticket-row");
+	expect(
+		screen.getByText("Showing your 100 most recent tickets."),
+	).toBeTruthy();
+});
+
+it("says nothing about a cap when every ticket is shown", async () => {
+	fakeApi(() => ({ more: false, tickets: [ticket({ id: "o1" })] }));
+	renderAt(
+		"/en-US/support",
+		<Routes>
+			<Route path="/:language/support" element={<SupportRoute />} />
+		</Routes>,
+	);
+	await screen.findAllByTestId("support-ticket-row");
+	expect(screen.queryByText(/most recent tickets/)).toBeNull();
+});
+
+it("an edited resend of a ticket that did reach us says so, shows it, and sends the edit as a new ticket", async () => {
+	let shown: CustomerTicket[] = [];
+	let posts = 0;
+	const calls = fakeApi((c) => {
+		if (c.method === "GET") return { tickets: shown };
+		posts += 1;
+		if (posts === 1) {
+			// It landed, but the answer never came back.
+			shown = [ticket({ id: "first", number: 98, subject: "Exports" })];
+			return new Response(JSON.stringify({ detail: "boom" }), { status: 502 });
+		}
+		if (posts === 2)
+			return new Response(
+				JSON.stringify({ action: "none", code: "support.duplicate_id" }),
+				{ status: 409 },
+			);
+		const raised = ticket({ id: "second", number: 99, subject: "Exports" });
+		shown = [raised, ...shown];
+		return raised;
+	});
+	renderAt(
+		"/en-US/support",
+		<Routes>
+			<Route path="/:language/support" element={<SupportRoute />} />
+		</Routes>,
+	);
+	await screen.findByTestId("support-first");
+	fireEvent.click(screen.getByRole("radio", { name: "A question" }));
+	fireEvent.change(screen.getByLabelText("Subject"), {
+		target: { value: "Exports" },
+	});
+	fireEvent.change(screen.getByLabelText("Details"), {
+		target: { value: "Where?" },
+	});
+	fireEvent.click(screen.getByRole("button", { name: "Send" }));
+	await screen.findByRole("alert");
+	fireEvent.change(screen.getByLabelText("Details"), {
+		target: { value: "Where are they?" },
+	});
+	fireEvent.click(screen.getByRole("button", { name: "Send" }));
+	expect(
+		await screen.findByText(
+			"We got your earlier version of this ticket. Send again to send this version as a new ticket.",
+		),
+	).toBeTruthy();
+	await waitFor(() => expect(rows()).toEqual(["first"]));
+	expect((screen.getByLabelText("Details") as HTMLTextAreaElement).value).toBe(
+		"Where are they?",
+	);
+	fireEvent.click(screen.getByRole("button", { name: "Send" }));
+	await waitFor(() =>
+		expect(toastSuccess).toHaveBeenCalledWith("Ticket #99 sent."),
+	);
+	const [first, edited, again] = calls
+		.filter((c) => c.method === "POST")
+		.map((c) => c.body as { id: string; body: string });
+	expect(edited?.id).toBe(first?.id);
+	expect(again?.body).toBe("Where are they?");
+	expect(again?.id).not.toBe(first?.id);
+});
+
+it("each tab controls a panel that is there, shown or not", async () => {
+	list([ticket({ id: "o1" }), resolved({ id: "r1" }), teammate({ id: "m1" })]);
+	await screen.findAllByTestId("support-ticket-row");
+	const tabs = screen.getAllByRole("tab");
+	expect(tabs).toHaveLength(4);
+	for (const t of tabs) {
+		const panel = document.getElementById(
+			t.getAttribute("aria-controls") ?? "",
+		);
+		expect(panel?.getAttribute("role")).toBe("tabpanel");
+	}
+	expect(rows()).toEqual(["o1"]);
+});
+
+it("a search past the cap says it covers only the most recent tickets", async () => {
+	const newest = Array.from({ length: 100 }, (_, i) =>
+		ticket({ id: `t${i}`, number: i + 1 }),
+	);
+	fakeApi(() => ({ more: true, tickets: newest }));
+	renderAt(
+		"/en-US/support",
+		<Routes>
+			<Route path="/:language/support" element={<SupportRoute />} />
+		</Routes>,
+	);
+	await screen.findAllByTestId("support-ticket-row");
+	fireEvent.change(screen.getByRole("searchbox", { name: "Search tickets" }), {
+		target: { value: "#4000" },
+	});
+	expect(screen.getByText("No tickets match your search.")).toBeTruthy();
+	expect(
+		screen.getByText("Searching only your 100 most recent tickets."),
+	).toBeTruthy();
+	expect(
+		screen.queryByText("Showing your 100 most recent tickets."),
+	).toBeNull();
 });

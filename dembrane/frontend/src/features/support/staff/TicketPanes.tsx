@@ -6,6 +6,7 @@ import {
 	Box,
 	Button,
 	Checkbox,
+	FileButton,
 	Group,
 	Loader,
 	Select,
@@ -14,21 +15,26 @@ import {
 	Text,
 	Textarea,
 	Title,
+	Tooltip,
 	UnstyledButton,
 } from "@mantine/core";
+import { getHotkeyHandler, useOs } from "@mantine/hooks";
 import {
 	ArrowSquareOutIcon,
 	CaretLeftIcon,
 	CaretRightIcon,
 	CheckIcon,
 	LockSimpleIcon,
+	PaperclipIcon,
 	XIcon,
 } from "@phosphor-icons/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Fragment, type ReactNode, useEffect, useRef, useState } from "react";
 import {
-	AddImagesButton,
+	ALLOWED_TYPES,
 	ImageDraftList,
+	type ImageDrafts,
+	MAX_FILES,
 	useImageDrafts,
 } from "@/components/common/ImageDrafts";
 import { I18nLink } from "@/components/common/i18nLink";
@@ -37,7 +43,9 @@ import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { useSupportVisit } from "@/components/workspace/supportVisit";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useV2Me } from "@/hooks/useV2Me";
+import { errorCode } from "@/lib/errors/read";
 import { JoinSupportControl } from "@/routes/admin/JoinSupportControl";
+import { draftId } from "../api";
 import { fullDate, useSupportDates } from "../dates";
 import { CATEGORY_ORDER, categoryLabel, workspaceOption } from "../labels";
 import {
@@ -58,6 +66,15 @@ import {
 	useStaffResolve,
 	useStaffUpdate,
 } from "./api";
+import {
+	draftOf,
+	dropDraft,
+	freshDraft,
+	imagesOf,
+	keepDraft,
+	keepImages,
+	type Mode,
+} from "./drafts";
 import classes from "./inbox.module.css";
 import {
 	appPath,
@@ -67,7 +84,7 @@ import {
 	staffAuthorLabel,
 	staffSourceLabel,
 } from "./labels";
-import { StaffStatusBadge, useNow, WaitClock } from "./parts";
+import { QuietError, StaffStatusBadge, useNow, WaitClock } from "./parts";
 
 const OPEN_NEXT_KEY = "dembrane.support.staff.open-next";
 
@@ -115,6 +132,7 @@ export function Conversation({
 	const done = () => {
 		if (openNext) onNext();
 	};
+	const markResolved = () => resolve.mutate(undefined, { onSuccess: done });
 	const step = (to: string | null, label: string, icon: ReactNode) =>
 		to ? (
 			<ActionIcon
@@ -136,9 +154,7 @@ export function Conversation({
 			<Box className={classes.conversationHead}>
 				{/* The subject beside Resolve, previous, next and Close; under it, its status and where it is from. */}
 				<div className={classes.conversationTitle}>
-					<Title order={3} fw={300} fz="var(--app-font-size-lg)" miw={0}>
-						{ticket.subject}
-					</Title>
+					<Subject text={ticket.subject} />
 					<Group gap={4} wrap="nowrap" style={{ flexShrink: 0 }}>
 						{ticket.status !== "resolved" && (
 							<Button
@@ -147,7 +163,7 @@ export function Conversation({
 								mr={6}
 								leftSection={<CheckIcon size={14} />}
 								loading={resolve.isPending}
-								onClick={() => resolve.mutate(undefined, { onSuccess: done })}
+								onClick={markResolved}
 							>
 								<Trans>Resolve</Trans>
 							</Button>
@@ -179,7 +195,7 @@ export function Conversation({
 						{` · ${t`Opened ${dates.full(ticket.created_at)}`}`}
 					</Text>
 				</div>
-				<ErrorNotice error={resolve.error} />
+				<ErrorNotice error={resolve.error} onRetry={markResolved} inSupport />
 			</Box>
 			<Thread ticket={ticket} />
 			<Composer
@@ -190,6 +206,42 @@ export function Conversation({
 				onSent={done}
 			/>
 		</>
+	);
+}
+
+/** The subject on two lines at most; a longer one opens in full on click. */
+function Subject({ text }: { text: string }) {
+	const [el, setEl] = useState<HTMLElement | null>(null);
+	const [cut, setCut] = useState(false);
+	const [full, setFull] = useState(false);
+	useEffect(() => {
+		if (!el || full) return;
+		const check = () => setCut(el.scrollHeight > el.clientHeight + 1);
+		check();
+		const observer = new ResizeObserver(check);
+		observer.observe(el);
+		return () => observer.disconnect();
+	}, [el, full]);
+	const lines = (
+		<Text ref={setEl} span inherit lineClamp={full ? undefined : 2}>
+			{text}
+		</Text>
+	);
+	return (
+		<Title order={3} fw={300} fz="var(--app-font-size-lg)" miw={0}>
+			{cut || full ? (
+				<UnstyledButton
+					className={classes.subject}
+					aria-expanded={full}
+					title={full ? undefined : text}
+					onClick={() => setFull(!full)}
+				>
+					{lines}
+				</UnstyledButton>
+			) : (
+				lines
+			)}
+		</Title>
 	);
 }
 
@@ -210,6 +262,19 @@ function Thread({ ticket }: { ticket: StaffTicket }) {
 		const el = scroller.current;
 		if (el) el.scrollTop = el.scrollHeight;
 	}, [ticket.id, count]);
+	// Read to the end, it stays at the end as the composer below grows.
+	useEffect(() => {
+		const el = scroller.current;
+		if (!el) return;
+		let shown = el.clientHeight;
+		const observer = new ResizeObserver(() => {
+			const atEnd = el.scrollHeight - el.scrollTop - shown < 2;
+			shown = el.clientHeight;
+			if (atEnd) el.scrollTop = el.scrollHeight;
+		});
+		observer.observe(el);
+		return () => observer.disconnect();
+	}, []);
 	return (
 		<div className={classes.scroll} ref={scroller}>
 			<ul aria-label={t`Messages`} className={classes.thread}>
@@ -266,8 +331,6 @@ function Thread({ ticket }: { ticket: StaffTicket }) {
 	);
 }
 
-type Mode = "reply" | "note";
-
 /** Who a reply reaches; an internal ticket reaches no customer. */
 function ReplyTo({ ticket }: { ticket: StaffTicket }) {
 	if (ticket.scope === "internal")
@@ -278,8 +341,15 @@ function ReplyTo({ ticket }: { ticket: StaffTicket }) {
 		);
 	const name = requesterLabel(ticket);
 	const email = ticket.requester_email;
-	// Opened by dembrane with no one to email: nothing to say.
-	if (!email) return null;
+	if (!email)
+		return (
+			<Text className={classes.to} data-testid="support-reply-to">
+				<Trans>
+					No one gets an email about this reply. The ticket has no requester
+					email.
+				</Trans>
+			</Text>
+		);
 	return (
 		<Text className={classes.to} data-testid="support-reply-to">
 			{email !== name ? (
@@ -307,32 +377,63 @@ function Composer({
 	/** After a reply; a note stays on the ticket. */
 	onSent: () => void;
 }) {
-	const [mode, setMode] = useState<Mode>("reply");
+	// The draft outlives the composer: metrics, another ticket or a reload keep it.
+	const [draft, setDraft] = useState(() => draftOf(ticket.id));
+	useEffect(() => keepDraft(ticket.id, draft), [ticket.id, draft]);
+	const { body, mode } = draft;
 	const note = mode === "note";
-	const [body, setBody] = useState("");
+	const write = (change: Partial<typeof draft>) =>
+		setDraft((d) => ({ ...d, ...change }));
 	const images = useImageDrafts();
-	const send = useStaffMessage(ticket.id);
-	// Buttons stay pressable; pressing with nothing written says so.
+	const restored = useRef(false);
+	// Its images come back once, then follow every change.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: follows the images alone
+	useEffect(() => {
+		const kept = imagesOf(ticket.id);
+		if (!restored.current && kept.length) images.add([...kept]);
+		else keepImages(ticket.id, images.files);
+		restored.current = true;
+	}, [images.files]);
+	const send = useStaffMessage(ticket.id, () => dropDraft(ticket.id));
+	// Buttons stay pressable; the last press with nothing written says so.
 	const [empty, setEmpty] = useState(false);
 	const post = (resolve: boolean) => {
-		if (!body.trim()) return setEmpty(true);
+		if (send.isPending) return;
+		setEmpty(!body.trim());
+		if (!body.trim()) return;
 		send.mutate(
-			{ body, files: images.files, note, resolve },
+			{ body, files: images.files, id: draft.id, note, resolve },
 			{
+				// Sent before under this id, then edited: the edit goes as a new message.
+				onError: (e) => {
+					if (errorCode(e) === "support.duplicate_id") write({ id: draftId() });
+				},
 				onSuccess: () => {
-					setBody("");
+					// New id; a note keeps note mode so no remark reaches the customer by mistake.
+					write({ ...freshDraft(), mode });
 					images.clear();
 					if (!note) onSent();
 				},
 			},
 		);
 	};
+	const mod = useOs() === "macos" ? "⌘" : "Ctrl";
 	const busy = (resolve: boolean) =>
 		send.isPending && send.variables?.resolve === resolve;
 	const disabled = send.isPending;
+	// One line until staff write, so the thread keeps the room to be read.
+	const [engaged, setEngaged] = useState(false);
+	const open = engaged || body !== "" || images.files.length > 0;
 	return (
 		<Stack gap="xs" className={classes.composer}>
-			<Tabs value={mode} onChange={(v) => v && setMode(v as Mode)}>
+			<Tabs
+				value={mode}
+				onChange={(v) => {
+					if (!v) return;
+					write({ mode: v as Mode });
+					setEngaged(true);
+				}}
+			>
 				<Tabs.List>
 					<Tabs.Tab value="reply">
 						<Trans>Reply</Trans>
@@ -342,13 +443,14 @@ function Composer({
 					</Tabs.Tab>
 				</Tabs.List>
 			</Tabs>
-			{note ? (
-				<Text className={classes.to}>
-					<Trans>Only the team sees a note.</Trans>
-				</Text>
-			) : (
-				<ReplyTo ticket={ticket} />
-			)}
+			{open &&
+				(note ? (
+					<Text className={classes.to}>
+						<Trans>Only the team sees a note.</Trans>
+					</Text>
+				) : (
+					<ReplyTo ticket={ticket} />
+				))}
 			<Textarea
 				aria-label={t`Message`}
 				placeholder={note ? t`Only the team sees this` : t`Write a reply`}
@@ -356,46 +458,80 @@ function Composer({
 					note ? { input: { background: "var(--app-tag-lime)" } } : undefined
 				}
 				autosize
-				minRows={3}
+				minRows={open ? 2 : 1}
 				maxRows={10}
 				maxLength={8000}
 				value={body}
-				onChange={(e) => setBody(e.currentTarget.value)}
+				onChange={(e) => write({ body: e.currentTarget.value })}
+				onFocus={() => setEngaged(true)}
+				onKeyDown={getHotkeyHandler([["mod+Enter", () => post(false)]])}
 				onPaste={images.onPaste}
 			/>
 			<ImageDraftList drafts={images} />
-			{/* The one pill leads; the checkbox sits at the far end, or wraps under on a narrow pane. */}
-			<div className={classes.composerBar}>
-				{note ? (
-					<Button
-						variant="filled"
-						disabled={disabled}
-						loading={busy(false)}
-						onClick={() => post(false)}
-					>
-						<Trans>Add internal note</Trans>
-					</Button>
-				) : (
-					<>
+			{open && (
+				<div className={classes.composerBar}>
+					{note ? (
 						<Button
 							variant="filled"
 							disabled={disabled}
 							loading={busy(false)}
 							onClick={() => post(false)}
 						>
-							<Trans>Reply</Trans>
+							<Trans>Add internal note</Trans>
 						</Button>
-						<Button
-							variant="default"
-							disabled={disabled}
-							loading={busy(true)}
-							onClick={() => post(true)}
-						>
-							<Trans>Reply and resolve</Trans>
-						</Button>
-					</>
-				)}
-				<AddImagesButton drafts={images} variant="subtle" />
+					) : (
+						<>
+							<Button
+								variant="filled"
+								disabled={disabled}
+								loading={busy(false)}
+								onClick={() => post(false)}
+							>
+								<Trans>Reply</Trans>
+							</Button>
+							<Button
+								variant="default"
+								disabled={disabled}
+								loading={busy(true)}
+								onClick={() => post(true)}
+							>
+								<Trans>Reply and resolve</Trans>
+							</Button>
+						</>
+					)}
+					<AddImages drafts={images} />
+				</div>
+			)}
+			{empty && !body.trim() && (
+				<Text
+					size="xs"
+					c="var(--app-danger)"
+					role="alert"
+					data-testid="support-staff-empty"
+				>
+					{note ? (
+						<Trans>Write the note first.</Trans>
+					) : (
+						<Trans>Write a reply first.</Trans>
+					)}
+				</Text>
+			)}
+			{errorCode(send.error) === "support.duplicate_id" ? (
+				<Text size="sm" role="status" data-testid="support-staff-sent-before">
+					<Trans>
+						Your earlier message was sent. Send again to add this edit as a new
+						message.
+					</Trans>
+				</Text>
+			) : (
+				<ErrorNotice
+					error={send.error}
+					onRetry={() => post(send.variables?.resolve ?? false)}
+					inSupport
+				/>
+			)}
+			<div className={classes.composerFoot}>
+				{/* Resolve in the header follows it too, so it shows before staff write. */}
 				{!note && (
 					<Checkbox
 						size="xs"
@@ -404,18 +540,39 @@ function Composer({
 						onChange={(e) => onOpenNext(e.currentTarget.checked)}
 					/>
 				)}
-			</div>
-			{empty && !body.trim() && (
-				<Text size="xs" c="var(--app-danger)" data-testid="support-staff-empty">
-					{note ? (
-						<Trans>Write the note first.</Trans>
-					) : (
-						<Trans>Write a reply first.</Trans>
-					)}
+				<Text size="xs" c="dimmed">
+					<Trans>{mod}+Enter sends · J/K next/previous · Esc list</Trans>
 				</Text>
-			)}
-			<ErrorNotice error={send.error} />
+			</div>
 		</Stack>
+	);
+}
+
+const IMAGE_TYPES = ALLOWED_TYPES.join(",");
+
+/** A paperclip on the send row; the limit sits in its tooltip. */
+function AddImages({ drafts }: { drafts: ImageDrafts }) {
+	return (
+		<FileButton
+			onChange={drafts.add}
+			resetRef={drafts.resetRef}
+			accept={IMAGE_TYPES}
+			multiple
+		>
+			{(props) => (
+				<Tooltip label={`${t`Add images`} (${t`Up to ${MAX_FILES} images`})`}>
+					<ActionIcon
+						{...props}
+						variant="subtle"
+						size="lg"
+						aria-label={t`Add images`}
+						className={classes.attach}
+					>
+						<PaperclipIcon size={20} />
+					</ActionIcon>
+				</Tooltip>
+			)}
+		</FileButton>
 	);
 }
 
@@ -458,7 +615,11 @@ const UNASSIGNED = "unassigned";
 
 function Triage({ ticket }: { ticket: StaffTicket }) {
 	const { data: me } = useV2Me();
-	const { data: staff } = useStaffList();
+	const {
+		data: staff,
+		error: staffError,
+		refetch: refetchStaff,
+	} = useStaffList();
 	const assign = useStaffUpdate(ticket.id);
 	const categorise = useStaffUpdate(ticket.id);
 	const myId = me?.directus_user_id;
@@ -494,6 +655,11 @@ function Triage({ ticket }: { ticket: StaffTicket }) {
 				disabled={assign.isPending}
 				searchable
 			/>
+			{!staff && staffError && (
+				<QuietError onRetry={() => refetchStaff()}>
+					<Trans>The staff list did not load.</Trans>
+				</QuietError>
+			)}
 			<Select
 				label={
 					<>
@@ -519,15 +685,33 @@ function Triage({ ticket }: { ticket: StaffTicket }) {
 				clearable
 			/>
 			{ticket.scope === "unplaced" && <Place ticket={ticket} />}
-			<ErrorNotice error={assign.error ?? categorise.error} />
+			<ErrorNotice
+				error={assign.error ?? categorise.error}
+				onRetry={() =>
+					assign.error && assign.variables
+						? assign.mutate(assign.variables)
+						: categorise.variables && categorise.mutate(categorise.variables)
+				}
+				inSupport
+			/>
 		</Stack>
 	);
 }
 
 function Place({ ticket }: { ticket: StaffTicket }) {
-	const { data: workspaces } = usePersonWorkspaces(ticket.requester_user_id);
+	const {
+		data: workspaces,
+		error,
+		refetch,
+	} = usePersonWorkspaces(ticket.requester_user_id);
 	const place = usePlaceTicket(ticket.id);
 	const [picked, setPicked] = useState<string | null>(null);
+	if (ticket.requester_user_id !== null && !workspaces && error)
+		return (
+			<QuietError onRetry={() => refetch()}>
+				<Trans>The requester's workspaces did not load.</Trans>
+			</QuietError>
+		);
 	if (ticket.requester_user_id === null || workspaces?.length === 0)
 		return (
 			<Text size="sm" c="dimmed">
@@ -548,12 +732,16 @@ function Place({ ticket }: { ticket: StaffTicket }) {
 				<Button
 					disabled={!picked}
 					loading={place.isPending}
-					onClick={() => picked && place.mutate(picked)}
+					onClick={() => picked && place.mutate({ workspace_id: picked })}
 				>
 					<Trans>Place</Trans>
 				</Button>
 			</Group>
-			<ErrorNotice error={place.error} />
+			<ErrorNotice
+				error={place.error}
+				onRetry={() => place.variables && place.mutate(place.variables)}
+				inSupport
+			/>
 		</Stack>
 	);
 }
@@ -607,7 +795,6 @@ function Customer({ ticket }: { ticket: StaffTicket }) {
 	);
 }
 
-const INBOX_CAP = 200;
 const ALSO_FROM = 3;
 
 /** Up to three other tickets of the organisation, open ones first, and a way to list them all. */
@@ -632,8 +819,8 @@ function AlsoFrom({
 		.sort((a, b) => +(a.status === "resolved") - +(b.status === "resolved"));
 	const org = data?.org?.name ?? ticket.org_name;
 	if (!orgId || !others.length) return null;
-	// The list is capped; at the cap the count is a floor.
-	const count = all.length >= INBOX_CAP ? `${INBOX_CAP}+` : String(all.length);
+	// The list is capped; past the cap the count is a floor.
+	const count = data?.more ? `${all.length}+` : String(all.length);
 	return (
 		<Stack gap={6} className={classes.section} data-testid="support-also-from">
 			<Heading>
@@ -1092,7 +1279,7 @@ export function TicketState({
 	return (
 		<Stack p="lg">
 			{isLoading && <Loader size="sm" />}
-			{error ? <ErrorNotice error={error} onRetry={retry} /> : null}
+			{error ? <ErrorNotice error={error} onRetry={retry} inSupport /> : null}
 		</Stack>
 	);
 }

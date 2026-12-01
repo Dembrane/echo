@@ -16,6 +16,7 @@ import {
 	it,
 	vi,
 } from "vitest";
+import { provideContactSupport } from "@/components/error/contactSupport";
 import { BUILD_ID } from "@/lib/appVersion";
 import { forgetShownError } from "@/lib/errors/recent";
 import { setTrailUser, TRAIL_KEY } from "@/lib/trail";
@@ -25,10 +26,19 @@ import { type Call, fakeApi, png, renderAt, setupDom, ticket } from "./testing";
 type Ws = { id: string; name: string; org_name: string; role: string };
 const ws = vi.hoisted(() => ({
 	current: null as string | null,
+	failed: false,
 	list: [] as Ws[],
+	loading: false,
+	refetch: vi.fn(),
 }));
 vi.mock("@/hooks/useWorkspace", () => ({
-	useWorkspace: () => ({ workspaceId: ws.current, workspaces: ws.list }),
+	useWorkspace: () => ({
+		isError: ws.failed,
+		isLoading: ws.loading,
+		refetch: ws.refetch,
+		workspaceId: ws.current,
+		workspaces: ws.list,
+	}),
 }));
 vi.mock("@/hooks/useLanguage", () => ({
 	useLanguage: () => ({ language: "en-US" }),
@@ -48,6 +58,9 @@ beforeAll(setupDom);
 beforeEach(() => {
 	ws.current = null;
 	ws.list = [];
+	ws.loading = false;
+	ws.failed = false;
+	ws.refetch.mockReset();
 	toastError.mockReset();
 	sentTickets.length = 0;
 	calls = fakeApi(() => ticket());
@@ -60,6 +73,7 @@ afterEach(() => {
 	cleanup();
 	setTrailUser(null);
 	localStorage.clear();
+	sessionStorage.clear();
 });
 
 const sentTickets: unknown[] = [];
@@ -83,6 +97,7 @@ async function raise(topic: string) {
 }
 const isRaise = (c: Call) =>
 	c.method === "POST" && c.path === "/v2/support/tickets";
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 it("raises a ticket on the current workspace by default and says who sees it", async () => {
 	ws.list = [A, B];
@@ -102,6 +117,7 @@ it("raises a ticket on the current workspace by default and says who sees it", a
 			about_picked: false,
 			body: "It stops at 80%.",
 			client: expect.objectContaining({ locale: "en-US" }),
+			id: expect.stringMatching(UUID),
 			kind: "request",
 			page_url: `${window.location.origin}/en-US/w/ws-b/projects`,
 			subject: "Upload stuck",
@@ -135,6 +151,10 @@ it("names each place by workspace and org, since most workspaces are called Defa
 it("raises an unplaced ticket without asking where for someone with no workspaces", async () => {
 	open();
 	expect(screen.queryByRole("textbox", { name: "Workspace" })).toBeNull();
+	expect(
+		screen.getByText("You and dembrane can see this ticket."),
+	).toBeTruthy();
+	expect(screen.queryByText(/your admins/)).toBeNull();
 	const sent = await raise("A question");
 	expect(sent?.body).toMatchObject({
 		kind: "request",
@@ -150,10 +170,46 @@ it.each(["observer", "billing"])(
 		ws.current = A.id;
 		open();
 		expect(screen.queryByRole("textbox", { name: "Workspace" })).toBeNull();
+		expect(
+			screen.getByText("You and dembrane can see this ticket."),
+		).toBeTruthy();
 		const sent = await raise("A question");
 		expect(sent?.body).toMatchObject({ workspace_id: null });
 	},
 );
+
+it("waits for the workspaces: while they load, Send is busy and nothing goes out unplaced", () => {
+	ws.loading = true;
+	open();
+	fireEvent.click(screen.getByRole("radio", { name: "A question" }));
+	fireEvent.change(screen.getByLabelText("Subject"), {
+		target: { value: "Upload stuck" },
+	});
+	fireEvent.change(screen.getByLabelText("Details"), {
+		target: { value: "It stops at 80%." },
+	});
+	const send = screen.getByTestId("support-ask-send");
+	expect(send.hasAttribute("data-loading")).toBe(true);
+	fireEvent.click(send);
+	expect(calls.some(isRaise)).toBe(false);
+	expect(screen.queryByText(/can see this ticket/)).toBeNull();
+});
+
+it("when the workspaces fail to load, says so with Try again, and a send then goes without a workspace", async () => {
+	ws.failed = true;
+	open();
+	const notice = screen.getByRole("alert");
+	expect(notice.textContent).toContain(
+		"We could not load your workspaces, so this ticket would go without one.",
+	);
+	fireEvent.click(within(notice).getByRole("button", { name: "Try again" }));
+	expect(ws.refetch).toHaveBeenCalledTimes(1);
+	expect(
+		screen.getByText("You and dembrane can see this ticket."),
+	).toBeTruthy();
+	const sent = await raise("A question");
+	expect(sent?.body).toMatchObject({ workspace_id: null });
+});
 
 it("preselects a workspace they can raise in when the current one is not", async () => {
 	ws.list = [{ ...B, role: "billing" }, A];
@@ -256,6 +312,7 @@ it("attaches images by button and by paste, drops a removed one, and sends them 
 			attachments: ["one.png", "pasted.png"],
 			body: "It stops at 80%.",
 			client: expect.any(String),
+			id: expect.stringMatching(UUID),
 			kind: "request",
 			subject: "Upload stuck",
 			suggested_category: "problem",
@@ -293,7 +350,8 @@ it("Send names what is still missing instead of sending; images are never needed
 	expect(send.hasAttribute("disabled")).toBe(false);
 	expect(screen.queryByTestId("support-ask-missing")).toBeNull();
 	fireEvent.click(send);
-	expect(screen.getByTestId("support-ask-missing").textContent).toMatch(
+	// Announced, not only shown.
+	expect(screen.getByRole("alert").textContent).toMatch(
 		/^To send, add a subject, a few details,? and what it is\.$/,
 	);
 	fireEvent.click(screen.getByRole("radio", { name: "A question" }));
@@ -371,6 +429,98 @@ it("shows the API's refusal, such as too many tickets, and keeps what was writte
 		"Upload stuck",
 	);
 	expect(sentTickets).toEqual([]);
+});
+
+it("a failed send keeps the draft and offers Try again, never Contact support; the retry is the same draft", async () => {
+	const stop = provideContactSupport(() => {});
+	let failed = false;
+	calls = fakeApi(() => {
+		if (failed) return ticket();
+		failed = true;
+		return new Response(JSON.stringify({ detail: "boom" }), { status: 500 });
+	});
+	open();
+	await raise("A question");
+	const notice = await screen.findByRole("alert");
+	expect(within(notice).queryByText("Contact support")).toBeNull();
+	expect((screen.getByLabelText("Details") as HTMLTextAreaElement).value).toBe(
+		"It stops at 80%.",
+	);
+	fireEvent.click(within(notice).getByRole("button", { name: "Try again" }));
+	await waitFor(() => expect(sentTickets).toEqual([ticket()]));
+	const [first, again] = calls.filter(isRaise).map((c) => c.body) as {
+		id: string;
+		subject: string;
+	}[];
+	expect(first?.id).toMatch(UUID);
+	expect(again).toMatchObject({ id: first?.id, subject: "Upload stuck" });
+	stop();
+});
+
+describe("a draft kept for this tab", () => {
+	it("a half-written ticket comes back after leaving Support, and its retry keeps the draft's id", async () => {
+		ws.list = [A, B];
+		ws.current = A.id;
+		let failed = false;
+		calls = fakeApi(() => {
+			if (failed) return ticket();
+			failed = true;
+			return new Response(JSON.stringify({ detail: "boom" }), {
+				status: 500,
+			});
+		});
+		const view = open();
+		fireEvent.click(screen.getByRole("textbox", { name: "Workspace" }));
+		fireEvent.click(screen.getByRole("option", { name: "Beta (Org)" }));
+		await raise("A question");
+		await screen.findByRole("alert");
+		view.unmount();
+		open();
+		expect((screen.getByLabelText("Subject") as HTMLInputElement).value).toBe(
+			"Upload stuck",
+		);
+		expect(
+			(screen.getByLabelText("Details") as HTMLTextAreaElement).value,
+		).toBe("It stops at 80%.");
+		expect(
+			(screen.getByRole("radio", { name: "A question" }) as HTMLInputElement)
+				.checked,
+		).toBe(true);
+		expect(
+			(screen.getByRole("textbox", { name: "Workspace" }) as HTMLInputElement)
+				.value,
+		).toBe("Beta (Org)");
+		fireEvent.click(screen.getByRole("button", { name: "Send" }));
+		await waitFor(() => expect(sentTickets).toEqual([ticket()]));
+		const [first, again] = calls.filter(isRaise).map((c) => c.body) as {
+			id: string;
+		}[];
+		expect(again).toMatchObject({
+			id: first?.id,
+			subject: "Upload stuck",
+			workspace_id: B.id,
+		});
+		cleanup();
+		open();
+		expect((screen.getByLabelText("Subject") as HTMLInputElement).value).toBe(
+			"",
+		);
+	});
+
+	it("still writes and sends when the browser keeps nothing", async () => {
+		const keep = vi
+			.spyOn(Storage.prototype, "setItem")
+			.mockImplementation(() => {
+				throw new DOMException("full", "QuotaExceededError");
+			});
+		open();
+		const sent = await raise("A question");
+		expect(sent?.body).toMatchObject({
+			body: "It stops at 80%.",
+			subject: "Upload stuck",
+		});
+		keep.mockRestore();
+	});
 });
 
 const NOW = Date.parse("2026-11-24T10:30:00.000Z");
@@ -574,4 +724,108 @@ describe("About and Sent along", () => {
 		expect(placesAsked()).toEqual([]);
 		blocked.mockRestore();
 	});
+
+	it("keeps the About choice with the draft, Nothing specific included", async () => {
+		visited([`${P}/home`, TALK]);
+		calls = namesPlaces([PROJECT, CONVERSATION]);
+		let view = open();
+		fireEvent.click(
+			await screen.findByRole("button", {
+				name: "About: Conversation Wijkavond Noord",
+			}),
+		);
+		fireEvent.click(
+			await screen.findByRole("menuitem", { name: "Project Council survey" }),
+		);
+		await screen.findByRole("button", {
+			name: "About: Project Council survey",
+		});
+		view.unmount();
+		view = open();
+		const chip = await screen.findByRole("button", {
+			name: "About: Project Council survey",
+		});
+		fireEvent.click(chip);
+		fireEvent.click(
+			await screen.findByRole("menuitem", { name: "Nothing specific" }),
+		);
+		view.unmount();
+		open();
+		await waitFor(() => expect(placesAsked().length).toBeGreaterThan(0));
+		expect(
+			await screen.findByRole("button", { name: "About: Nothing specific" }),
+		).toBeTruthy();
+		const sent = await raise("A question");
+		expect(sent?.body).toMatchObject({ about_path: null });
+	});
+});
+
+it("a ticket that lands after leaving Support is gone on coming back, and the next one has a new id", async () => {
+	let land: (t: unknown) => void = () => {};
+	calls = fakeApi((c) =>
+		isRaise(c)
+			? new Promise((r) => {
+					land = r;
+				})
+			: ticket(),
+	);
+	const first = calls;
+	const view = open();
+	await raise("A question");
+	view.unmount();
+	await act(async () => {
+		land(ticket());
+		await new Promise((r) => setTimeout(r, 20));
+	});
+	calls = fakeApi(() => ticket());
+	open();
+	expect((screen.getByLabelText("Subject") as HTMLInputElement).value).toBe("");
+	expect((screen.getByLabelText("Details") as HTMLTextAreaElement).value).toBe(
+		"",
+	);
+	const next = await raise("A question");
+	expect((next?.body as { id: string }).id).not.toBe(
+		(first.find(isRaise)?.body as { id: string }).id,
+	);
+});
+
+it("names what is missing above Send and moves focus to the first missing field", () => {
+	open();
+	const send = screen.getByRole("button", { name: "Send" });
+	fireEvent.click(send);
+	const missing = screen.getByRole("alert");
+	expect(
+		missing.compareDocumentPosition(send) & Node.DOCUMENT_POSITION_FOLLOWING,
+	).toBeTruthy();
+	expect(document.activeElement).toBe(screen.getByLabelText("Subject"));
+	fireEvent.change(screen.getByLabelText("Subject"), {
+		target: { value: "Exports" },
+	});
+	fireEvent.click(send);
+	expect(document.activeElement).toBe(screen.getByLabelText("Details"));
+	fireEvent.change(screen.getByLabelText("Details"), {
+		target: { value: "Where?" },
+	});
+	fireEvent.click(send);
+	expect(document.activeElement).toBe(
+		screen.getByRole("radio", { name: "Something's wrong" }),
+	);
+});
+
+it("an image dropped beside the drop area never opens in place of the page", () => {
+	const view = open();
+	const dropped = (type: string, carries = "Files") => {
+		const e = new Event(type, { bubbles: true, cancelable: true });
+		Object.defineProperty(e, "dataTransfer", {
+			value: { dropEffect: "copy", types: [carries] },
+		});
+		document.body.dispatchEvent(e);
+		return e.defaultPrevented;
+	};
+	expect(dropped("dragover")).toBe(true);
+	expect(dropped("drop")).toBe(true);
+	// Dragged text still drops into a field as the browser does it.
+	expect(dropped("drop", "text/plain")).toBe(false);
+	view.unmount();
+	expect(dropped("drop")).toBe(false);
 });

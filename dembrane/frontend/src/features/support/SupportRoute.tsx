@@ -65,7 +65,8 @@ export const SupportRoute = () => {
 	}, [open]);
 	// An empty title leaves the open ticket's title in place.
 	useDocumentTitle(open ? "" : t`Support | dembrane`);
-	const { data: tickets, isLoading, error, refetch } = useMyTickets();
+	const { data, isLoading, error, refetch } = useMyTickets();
+	const tickets = data?.tickets;
 	const [ask, setAsk] = useState<{ key: number; draft: Compose | null }>({
 		draft: null,
 		key: 0,
@@ -88,11 +89,11 @@ export const SupportRoute = () => {
 	const location = useLocation();
 	const navigate = useNavigate();
 	const state = location.state as SupportState;
-	// Fill the ask box once: clear compose so back/refresh does not refill it.
+	// Hand the ask box the draft once: clear compose so back/refresh does not refill it.
 	useEffect(() => {
 		const compose = state?.compose;
 		if (!compose) return;
-		setAsk((a) => ({ draft: compose, key: a.key + 1 }));
+		setAsk((a) => ({ ...a, draft: compose }));
 		navigate(`${location.pathname}${location.search}`, {
 			replace: true,
 			state: state.from ? { from: state.from } : null,
@@ -111,7 +112,7 @@ export const SupportRoute = () => {
 			{open && <SupportTicketRoute />}
 			{/* Kept while a ticket is open, so a half-written ticket survives the visit. */}
 			<div hidden={open}>
-				<PageContainer width="lg">
+				<PageContainer width="lg" className={classes.page}>
 					<header className={classes.pageHead}>
 						<Title order={3}>
 							<Trans>Support</Trans>
@@ -130,6 +131,7 @@ export const SupportRoute = () => {
 							{tickets && (
 								<Desk
 									tickets={tickets}
+									more={!!data?.more}
 									tab={tab}
 									onTab={setTab}
 									query={query}
@@ -148,6 +150,7 @@ export const SupportRoute = () => {
 
 function Desk({
 	tickets,
+	more,
 	tab,
 	onTab,
 	query,
@@ -156,6 +159,8 @@ function Desk({
 	fresh,
 }: {
 	tickets: CustomerTicket[];
+	/** Older tickets exist past the ones shown. */
+	more: boolean;
 	tab: Tab | null;
 	onTab: (tab: Tab) => void;
 	query: string;
@@ -169,6 +174,7 @@ function Desk({
 				<Trans>No tickets yet. Ask us anything, we answer here.</Trans>
 			</Text>
 		);
+	const shown = tickets.length;
 	const by = (k: Tab) => tickets.filter((x) => tabOf(x) === k);
 	const lists = {
 		answered: by("answered"),
@@ -193,10 +199,46 @@ function Desk({
 	) : (
 		<Trans>No open tickets. Ask us anything, we answer here.</Trans>
 	);
+	const panel = (
+		<>
+			{rows.length ? (
+				<>
+					<TicketColumns />
+					<ul className={classes.list}>
+						{rows.map((ticket) => (
+							<li key={ticket.id}>
+								<TicketRow
+									ticket={ticket}
+									selected={ticket.id === selected}
+									fresh={ticket.id === fresh}
+								/>
+							</li>
+						))}
+					</ul>
+				</>
+			) : (
+				<Text size="sm" c="dimmed" py="md">
+					{empty}
+				</Text>
+			)}
+			{more && (
+				<Text size="xs" c="dimmed" py="sm">
+					{query.trim()
+						? t`Searching only your ${shown} most recent tickets.`
+						: t`Showing your ${shown} most recent tickets.`}
+				</Text>
+			)}
+		</>
+	);
+	const shownTabs: Tab[] = lists.team.length
+		? ["open", "answered", "resolved", "team"]
+		: ["open", "answered", "resolved"];
 	return (
+		// A panel per tab, so each tab's aria-controls names one; only the shown one has content.
 		<Tabs
 			value={showing}
 			onChange={(v) => v && onTab(v as Tab)}
+			keepMounted={false}
 			className={classes.desk}
 		>
 			<div className={classes.deskBar}>
@@ -232,28 +274,11 @@ function Desk({
 					type="search"
 				/>
 			</div>
-			<Tabs.Panel value={showing}>
-				{rows.length ? (
-					<>
-						<TicketColumns />
-						<ul className={classes.list}>
-							{rows.map((ticket) => (
-								<li key={ticket.id}>
-									<TicketRow
-										ticket={ticket}
-										selected={ticket.id === selected}
-										fresh={ticket.id === fresh}
-									/>
-								</li>
-							))}
-						</ul>
-					</>
-				) : (
-					<Text size="sm" c="dimmed" py="md">
-						{empty}
-					</Text>
-				)}
-			</Tabs.Panel>
+			{shownTabs.map((k) => (
+				<Tabs.Panel key={k} value={k}>
+					{panel}
+				</Tabs.Panel>
+			))}
 		</Tabs>
 	);
 }

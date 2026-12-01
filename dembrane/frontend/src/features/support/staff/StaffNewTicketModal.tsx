@@ -16,6 +16,7 @@ import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { ApiRequestError } from "@/lib/errors/read";
 import { workspaceOption } from "../labels";
+import { draftId, sentBefore } from "../api";
 import { usePerson, useStaffOpen } from "./api";
 
 const UNPLACED = "unplaced";
@@ -57,17 +58,23 @@ function NewTicketForm({ onOpened }: { onOpened: () => void }) {
 	const [body, setBody] = useState("");
 	const ready =
 		(internal || !!workspaces) && subject.trim() !== "" && body.trim() !== "";
+	// One id per ticket being written; an edited resend after a refusal gets a new one.
+	const [id, setId] = useState(draftId);
 
 	const send = () =>
 		open.mutate(
 			{
 				body,
+				id,
 				internal,
 				requester_email: internal ? null : looked,
 				subject,
 				workspace_id: internal || where === UNPLACED ? null : where,
 			},
 			{
+				onError: (err) => {
+					if (sentBefore(err)) setId(draftId());
+				},
 				onSuccess: (ticket) => {
 					navigate(`/admin/support/${ticket.id}`);
 					onOpened();
@@ -125,8 +132,14 @@ function NewTicketForm({ onOpened }: { onOpened: () => void }) {
 				maxRows={12}
 				maxLength={8000}
 			/>
-			{person.error && !unknown && <ErrorNotice error={person.error} />}
-			<ErrorNotice error={open.error} />
+			{person.error && !unknown && (
+				<ErrorNotice
+					error={person.error}
+					onRetry={() => person.refetch()}
+					inSupport
+				/>
+			)}
+			<ErrorNotice error={open.error} onRetry={send} inSupport />
 			<Group>
 				<Button onClick={send} disabled={!ready} loading={open.isPending}>
 					<Trans>Open ticket</Trans>

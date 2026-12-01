@@ -399,6 +399,11 @@ msgid "error.workspace.handoff_accept_target_admin_only"
 msgstr "Alleen beheerders van de ontvangende organisatie kunnen deze overdracht accepteren."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:6
+msgid "error.support.assignee_not_staff"
+msgstr "Alleen een actief teamlid kan worden toegewezen. Kies iemand anders."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts:31
 msgid "error.workspace.data_ownership_admin_only"
 msgstr "Alleen een organisatiebeheerder kan wijzigen wie de eigenaar is van de gegevens van deze werkruimte."
@@ -1219,6 +1224,16 @@ msgid "error.template.quick_access_duplicate"
 msgstr "Deze sjabloon staat al in snelle toegang."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:24
+msgid "error.support.ticket_changed"
+msgstr "Dit ticket is gewijzigd terwijl je aan het schrijven was. Bekijk de nieuwste versie en verstuur opnieuw."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:19
+msgid "error.support.only_unplaced"
+msgstr "Dit ticket is al geplaatst. Alleen een niet-geplaatst ticket kan in een werkruimte worden geplaatst."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/training.ts:13
 msgid "error.training.no_license"
 msgstr "Bij deze training zit geen licentie inbegrepen."
@@ -1247,6 +1262,11 @@ msgstr "Deze waarde is niet van het juiste type. Controleer het en probeer het o
 #: src/lib/errors/messages/analysis.ts:32
 msgid "error.analysis.revision_not_found"
 msgstr "Deze versie van het resultaat bestaat niet meer. Vernieuw de pagina om de nieuwste te zien."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:15
+msgid "error.support.duplicate_id"
+msgstr "Dit is al verstuurd."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/popcorn.ts:27
@@ -1454,7 +1474,7 @@ msgid "error.upload.file_not_found"
 msgstr "We konden dit bestand niet vinden. Mogelijk is het verwijderd."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/support.ts:6
+#: src/lib/errors/messages/support.ts:10
 msgid "error.support.attachment_not_found"
 msgstr "We konden deze afbeelding niet vinden. Mogelijk is deze verwijderd of heb je geen toegang."
 
@@ -1554,7 +1574,7 @@ msgid "error.template.not_found"
 msgstr "We konden deze template niet vinden. Mogelijk is deze verwijderd."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/support.ts:11
+#: src/lib/errors/messages/support.ts:29
 msgid "error.support.ticket_not_found"
 msgstr "We konden dit ticket niet vinden. Het is mogelijk verwijderd of je hebt er geen toegang toe."
 
@@ -1724,7 +1744,7 @@ msgid "error.member.sole_admin_leave"
 msgstr "Je bent de enige beheerder. Maak iemand anders beheerder voordat je vertrekt."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/support.ts:16
+#: src/lib/errors/messages/support.ts:34
 msgid "error.support.too_many_attachments"
 msgstr "Je kunt maximaal {max} afbeeldingen toevoegen."
 
