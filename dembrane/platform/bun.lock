@@ -468,6 +468,7 @@
         "@dembrane/access": "workspace:*",
         "@dembrane/accounts": "workspace:*",
         "@dembrane/allowance": "workspace:*",
+        "@dembrane/audit": "workspace:*",
         "@dembrane/core": "workspace:*",
         "@dembrane/db": "workspace:*",
         "@dembrane/http": "workspace:*",

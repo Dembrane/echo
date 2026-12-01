@@ -595,7 +595,20 @@ run("permanent deletion", () => {
     expect(await tablesNaming(sql, [c.id])).toEqual([]);
   });
 
-  test("the worker runs a destroy now on the real queue and keeps no id in it", async () => {
+  /** The trail's entries for a batch, once there are at least `n`. */
+  const batchEntries = async (batchId: string, n: number) => {
+    const read = () => sql`select actor_kind, actor_user_id, actor_email, org_id, workspace_id,
+        action, object_type, object_id, item_count, result
+      from audit_event where object_id = ${batchId} order by seq`;
+    let rows = await read();
+    for (let i = 0; i < 200 && rows.length < n; i++) {
+      await Bun.sleep(100);
+      rows = await read();
+    }
+    return rows;
+  };
+
+  test("on the real queue both jobs run, keep no id in it and put each batch on the trail", async () => {
     const { c } = await seeded();
     await deleteConversation(c.id);
     const queue = new Queue(
@@ -629,6 +642,40 @@ run("permanent deletion", () => {
         await Bun.sleep(100);
       expect((await record(c.id))?.status).toBe("destroyed");
       expect(await tablesNaming(sql, [c.id])).toEqual([]);
+      expect(await batchEntries((await record(c.id))?.batch_id as string, 1)).toMatchObject([
+        { actor_kind: "system", org_id: town.org, workspace_id: town.workspace, item_count: 1 },
+      ]);
+
+      // The daily run: a bulk delete of two and one deleted alone are two batches.
+      const projectId = await project(sql, town.workspace, anne, "Spoor");
+      const [a, b] = [await conversation(sql, s, projectId), await conversation(sql, s, projectId)];
+      const bulk = await call(anne, "POST", `${base()}/bulk`, {
+        project_ids: [projectId],
+        confirm_count: 2,
+      });
+      const together = bulk.data.batch_id;
+      const alone = await seeded("Los");
+      await deleteConversation(alone.c.id, 8);
+      for (const c of [a, b]) await backdate("conversation", c.id, 8);
+      const own = (await record(alone.c.id))?.batch_id as string;
+
+      await queue.enqueue(worker.jobs[0] as never, {} as never);
+      const entry = {
+        action: "deletion.destroy",
+        actor_kind: "system",
+        actor_user_id: null,
+        actor_email: null,
+        org_id: town.org,
+        workspace_id: town.workspace,
+        object_type: "deletion_batch",
+        result: "ok",
+      };
+      expect(await batchEntries(together, 1)).toEqual([
+        { ...entry, object_id: together, item_count: 2 },
+      ] as never);
+      expect(await batchEntries(own, 1)).toEqual([
+        { ...entry, object_id: own, item_count: 1 },
+      ] as never);
     } finally {
       await queue.stop();
     }

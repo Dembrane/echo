@@ -30,7 +30,7 @@ Most namespaces use core, observability, db, http, access, queue, legacy-shape, 
 - **chats** (in 2, out 10): Chat with a project's conversations (the v1 chats and the chat BFF). Used by agentic, api. Uses analytics, llm.
 - **agentic** (in 2, out 16): The assistant: agent runs, their event streams, memory, and its own canvas tools. Used by api, worker. Uses chats, conversations, notifications, projects, analytics and 3 more.
 - **canvas** (in 2, out 11): Dynamic canvases: a live wall built from recent transcript, redrawn on a tick. Used by api, worker. Uses realtime, llm.
-- **destruction** (in 2, out 10): Permanent deletion: the destruction engine, recently deleted items, bulk delete, destruction records and the deletion statement. Used by api, worker. Uses accounts, storage, i18n.
+- **destruction** (in 2, out 11): Permanent deletion: the destruction engine, recently deleted items, bulk delete, destruction records and the deletion statement. Used by api, worker. Uses accounts, audit, storage, i18n.
 - **feedback** (in 2, out 9): Bug reports, feedback responses and the forward to support. Used by api, worker. Uses storage.
 - **present** (in 2, out 12): Present: the published, audience-facing view of a popcorn deck and a map. Used by api, worker. Uses map, popcorn, analysis, realtime.
 - **pricing** (in 2, out 8): The pricing configurator and the bookings it forwards. Used by api, worker. Uses storage.
@@ -59,8 +59,8 @@ Most namespaces use core, observability, db, http, access, queue, legacy-shape, 
 - **storage** (in 10, out 0): Object storage (S3 or local disk) and presigned uploads. Used by conversations, account, accounts, tenancy and 6 more. Uses nothing.
 - **analytics** (in 8, out 1): Product analytics capture (PostHog). Used by conversations, popcorn, accounts, chats and 4 more. Uses observability.
 - **mail** (in 8, out 0): Sending email (SendGrid, or memory in tests). Used by billing, account, accounts, tenancy and 4 more. Uses nothing.
+- **audit** (in 5, out 6): The append-only audit trail: what is recorded, where it belongs, writing, reading and retention. Used by account, destruction, agent-access, api and 1 more. Uses i18n, legacy-shape, queue, db, core and 1 more.
 - **audio** (in 4, out 0): ffmpeg and ffprobe wrappers, audio formats, and the client for the media app. Used by conversations, api, media, worker. Uses nothing.
-- **audit** (in 4, out 6): The append-only audit trail: what is recorded, where it belongs, writing, reading and retention. Used by account, agent-access, api, worker. Uses i18n, legacy-shape, queue, db, core and 1 more.
 - **prompts** (in 3, out 0): The Jinja prompt templates carried over from Python, rendered the same way. Used by transcription, conversations, verify. Uses nothing.
 - **auth** (in 3, out 2): Sign-in and sessions (Better Auth) and the identity sync from Directus. Used by account, api, migrate. Uses db, core.
 - **transcription** (in 3, out 3): Speech to text with Gemini, plus PII redaction and a fake for tests. Used by conversations, api, worker. Uses prompts, llm, observability.

@@ -2,7 +2,13 @@ import { newId } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
 import type { Logger } from "@dembrane/observability";
 import { forgetRuns } from "@dembrane/queue";
-import { markDestroyed, type Pending, recordConversationIntents, recordIntent } from "./intent";
+import {
+  type Marked,
+  markDestroyed,
+  type Pending,
+  recordConversationIntents,
+  recordIntent,
+} from "./intent";
 import {
   type Bucket,
   eraser,
@@ -38,6 +44,8 @@ export interface EngineDeps {
   /** Days the database provider keeps backups; dates the last copy's expiry on each record. */
   readonly backupRetentionDays: number;
   readonly now: () => Date;
+  /** Told which records became destroyed, as they do. */
+  readonly onDestroyed?: (records: readonly Marked[]) => void;
 }
 
 export interface DestroyOptions {
@@ -111,6 +119,11 @@ export function destructionEngine(d: EngineDeps) {
         and status = 'destroying'`;
     const still = new Set(rows.map((r) => r.id));
     return ids.filter((id) => still.has(id));
+  }
+
+  async function destroyed(type: Target["type"], ids: readonly string[]) {
+    const marked = await markDestroyed(sql, type, ids, d.now(), d.backupRetentionDays);
+    d.onDestroyed?.(marked);
   }
 
   const step = (fn: (tx: Sql) => Promise<unknown>) => inTransaction(sql, fn);
@@ -285,14 +298,14 @@ export function destructionEngine(d: EngineDeps) {
     const gone = removed.flatMap((r) => r.ids);
     await forget([...gone, ...chunksOf(gone), ...added, ...made.more]);
 
-    let destroyed = 0;
+    let count = 0;
     for (const { slice, ids } of removed) {
       try {
         await timed(slice, async () => {
           await sweepConversationPrefixes(d, ids);
-          await markDestroyed(sql, "conversation", ids, d.now(), d.backupRetentionDays);
+          await destroyed("conversation", ids);
         });
-        destroyed += ids.length;
+        count += ids.length;
         d.logger.info(
           {
             signal: "destruction.batch",
@@ -305,7 +318,7 @@ export function destructionEngine(d: EngineDeps) {
         failed.push({ ids: slice.ids, error });
       }
     }
-    return { destroyed, failed };
+    return { destroyed: count, failed };
   }
 
   async function projects(ids: readonly string[]) {
@@ -319,7 +332,7 @@ export function destructionEngine(d: EngineDeps) {
         return removeProjectRows(tx, [id]);
       });
       await forgetRuns(sql, [id, ...more]);
-      await markDestroyed(sql, "project", [id], d.now(), d.backupRetentionDays);
+      await destroyed("project", [id]);
     }
   }
 
@@ -342,7 +355,7 @@ export function destructionEngine(d: EngineDeps) {
           logos.map((l) => l.id),
         );
       });
-      await markDestroyed(sql, "workspace", [id], d.now(), d.backupRetentionDays);
+      await destroyed("workspace", [id]);
     }
   }
 

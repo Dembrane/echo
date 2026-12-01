@@ -218,18 +218,29 @@ export async function recordConversationIntents(
   return started.map((r) => r.id);
 }
 
-/** Marks records destroyed and dates the last backup copy's expiry. */
+/** A record that has just become destroyed: where it belongs and under which batch. */
+export interface Marked {
+  readonly batchId: string;
+  readonly orgId: string | null;
+  readonly workspaceId: string | null;
+}
+
+/**
+ * Marks records destroyed and dates the last backup copy's expiry. Returns those this call
+ * marked, so each is counted once however often a destruction is run.
+ */
 export async function markDestroyed(
   sql: Sql,
   type: Target["type"],
   ids: readonly string[],
   now: Date,
   backupRetentionDays: number,
-): Promise<void> {
-  if (!ids.length) return;
+): Promise<Marked[]> {
+  if (!ids.length) return [];
   const expires = new Date(now.getTime() + backupRetentionDays * 86_400_000).toISOString();
-  await sql`update destruction_record set status = 'destroyed', executed_at = ${now.toISOString()},
-    backup_expires_at = ${expires}
+  return sql<Marked[]>`update destruction_record set status = 'destroyed',
+    executed_at = ${now.toISOString()}, backup_expires_at = ${expires}
     where object_type = ${type} and object_id = any(${ids as string[]}::uuid[])
-      and status = 'destroying'`;
+      and status = 'destroying'
+    returning batch_id as "batchId", org_id as "orgId", workspace_id as "workspaceId"`;
 }
