@@ -2335,6 +2335,46 @@ msgid "audit.action.auth.session_timeout"
 msgstr "End session after time-out"
 
 #. js-lingui-explicit-id
+msgid "audit.action.sso.connection_change"
+msgstr "Change Microsoft sign-in"
+
+#. js-lingui-explicit-id
+msgid "audit.action.sso.connection_remove"
+msgstr "Remove Microsoft sign-in"
+
+#. js-lingui-explicit-id
+msgid "audit.action.sso.test"
+msgstr "Test Microsoft sign-in"
+
+#. js-lingui-explicit-id
+msgid "audit.action.sso.domain_add"
+msgstr "Add email domain"
+
+#. js-lingui-explicit-id
+msgid "audit.action.sso.domain_verify"
+msgstr "Verify email domain"
+
+#. js-lingui-explicit-id
+msgid "audit.action.sso.domain_remove"
+msgstr "Remove email domain"
+
+#. js-lingui-explicit-id
+msgid "audit.action.sso.require"
+msgstr "Require Microsoft sign-in"
+
+#. js-lingui-explicit-id
+msgid "audit.action.sso.require_stop"
+msgstr "Stop requiring Microsoft sign-in"
+
+#. js-lingui-explicit-id
+msgid "audit.action.sso.owner_backup_change"
+msgstr "Change owners' backup"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.sso_sign_in"
+msgstr "Sign in with Microsoft"
+
+#. js-lingui-explicit-id
 msgid "audit.object.org"
 msgstr "Organisation"
 
@@ -2521,6 +2561,14 @@ msgstr "Bulk deletion"
 #. js-lingui-explicit-id
 msgid "audit.object.session_policy"
 msgstr "Time-outs"
+
+#. js-lingui-explicit-id
+msgid "audit.object.sso_connection"
+msgstr "Microsoft sign-in"
+
+#. js-lingui-explicit-id
+msgid "audit.object.email_domain"
+msgstr "Email domain"
 
 #. js-lingui-explicit-id
 msgid "pdf.deletion_statement.title"

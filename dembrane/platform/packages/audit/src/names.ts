@@ -55,6 +55,9 @@ const KEPT: Readonly<Record<string, Source>> = {
   role: (ids) => sql`
     select t.id::text as id, t.org_id::text as org_id, t.name
     from org_custom_role t where t.id in (${ids})`,
+  email_domain: (ids) => sql`
+    select t.id::text as id, t.org_id::text as org_id, t.domain as name
+    from org_sso_domain t where t.id in (${ids})`,
 };
 
 /** The title the dashboard shows: a report's first heading, otherwise the name it was given. */

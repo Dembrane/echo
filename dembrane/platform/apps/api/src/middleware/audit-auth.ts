@@ -1,8 +1,11 @@
 import {
   AUTH_ACTIONS,
+  AUTH_EXCLUDED,
   type AuditEntry,
   type AuditTrail,
+  collectOrgSignIns,
   type Identity,
+  type OrgSignInNote,
   resultOf,
 } from "@dembrane/audit";
 import type { Context, MiddlewareHandler } from "hono";
@@ -21,6 +24,9 @@ export const ANONYMOUS_SIGN_INS = {
 /** The sign-in library's routes with an unknown name are recorded under their own path. */
 const PLAIN_PATH = /^\/[a-z0-9-]+(\/[a-z0-9-]+)?$/;
 const SECOND_STEP = /^\/two-factor\/verify-/;
+/** Where Microsoft sends the browser back: a sign-in, or an admin testing the connection. */
+const ORG_CALLBACK = "/org-sign-in/callback";
+const ORG_START = "/org-sign-in/start";
 /** Routes whose success is a new session. */
 const SIGNS_IN = new Set(["/sign-in/email", "/sign-in/email-otp"]);
 /**
@@ -29,6 +35,7 @@ const SIGNS_IN = new Set(["/sign-in/email", "/sign-in/email-otp"]);
  */
 const BY_ADDRESS = new Set([
   ...SIGNS_IN,
+  ORG_CALLBACK,
   "/sign-up/email",
   "/email-otp/send-verification-otp",
   "/request-password-reset",
@@ -88,8 +95,16 @@ export function authAudit(
     const method = c.req.method;
     const path = c.req.path.slice("/api/auth".length).replace(/\/$/, "");
     const social = path.startsWith("/callback/");
-    if (method !== "POST" && !(method === "GET" && (social || path === "/verify-email")))
-      return next();
+    const callback = path === ORG_CALLBACK;
+    const reads = social || callback || path === "/verify-email";
+    if (path in AUTH_EXCLUDED || (method !== "POST" && !(method === "GET" && reads))) return next();
+    // A test's start is no sign-in: the test is recorded when Microsoft answers.
+    if (path === ORG_START) {
+      const sent = (await guard(c, "auth body", () => smallJson(c.req.raw), null)) as {
+        test?: unknown;
+      } | null;
+      if (sent?.test === true) return next();
+    }
     const at = new Date();
 
     // Before the route runs: signing out and password resets destroy what says who it was.
@@ -130,7 +145,7 @@ export function authAudit(
       { signedIn: false, who: null, email: null },
     );
 
-    await next();
+    const noted = await collectOrgSignIns(next);
 
     const status = c.res.status;
     const known = social ? "auth.sign_in" : AUTH_ACTIONS[path];
@@ -141,6 +156,14 @@ export function authAudit(
       requestId: c.get("requestId"),
       status,
     };
+
+    const test = noted.find((n) => n.type === "test_passed" || n.type === "test_failed");
+    if (test) {
+      await trail.writer.write(() => testEntries(c, at, test), { ...context, action: "sso.test" });
+      return;
+    }
+    /** The organisation whose Microsoft sign-in this was. */
+    const through = noted[0]?.orgId;
 
     // Awaited, so the sign-in or account change is on record before the answer leaves.
     await trail.writer.write(async () => {
@@ -162,8 +185,8 @@ export function authAudit(
       let result = resultOf(status);
       // A second step without a session is the end of a sign-in, not a check of a code.
       if (SECOND_STEP.test(path) && !before.signedIn) action = "auth.sign_in";
-      // The social callback answers with a redirect whether or not it signed anyone in.
-      if (social && !signedInNow && !before.signedIn) result = "failed";
+      // A callback answers with a redirect whether or not it signed anyone in.
+      if (!signedInNow && (callback || (social && !before.signedIn))) result = "failed";
       // The password was right and a second step is still to come.
       if (SIGNS_IN.has(path) && result === "ok" && !signedInNow)
         action = "auth.sign_in_second_step_needed";
@@ -173,10 +196,44 @@ export function authAudit(
         at,
         who,
         who?.isStaff ? "staff" : "user",
-        [],
+        through ? await placesOf(who, through) : [],
         { action, object: null, status, result },
         "api",
       );
     }, context);
   };
+
+  /**
+   * A sign-in through an organisation's Microsoft reaches that organisation, with or
+   * without anyone known, beside the person's own.
+   */
+  async function placesOf(who: Identity | null, orgId: string): Promise<Target[]> {
+    const own = who?.appUserId
+      ? await trail.actors.organisationsOf(who.appUserId, who.isStaff)
+      : [];
+    return [...new Set([orgId, ...own])].map((id) => ({
+      orgId: id,
+      workspaceId: null,
+      projectId: null,
+    }));
+  }
+
+  /** An admin's test of the connection: on that organisation's trail only. */
+  async function testEntries(c: Context<Env>, at: Date, test: OrgSignInNote) {
+    const who = test.userId ? await trail.actors.byAccount(test.userId) : null;
+    return entries(
+      c,
+      at,
+      who,
+      who?.isStaff ? "staff" : "user",
+      [{ orgId: test.orgId, workspaceId: null, projectId: null }],
+      {
+        action: "sso.test",
+        object: { type: "sso_connection", id: test.orgId },
+        status: c.res.status,
+        result: test.type === "test_passed" ? "ok" : "failed",
+      },
+      "api",
+    );
+  }
 }

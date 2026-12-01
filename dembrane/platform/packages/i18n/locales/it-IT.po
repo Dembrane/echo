@@ -2335,6 +2335,46 @@ msgid "audit.action.auth.session_timeout"
 msgstr ""
 
 #. js-lingui-explicit-id
+msgid "audit.action.sso.connection_change"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.sso.connection_remove"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.sso.test"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.sso.domain_add"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.sso.domain_verify"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.sso.domain_remove"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.sso.require"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.sso.require_stop"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.sso.owner_backup_change"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.sso_sign_in"
+msgstr ""
+
+#. js-lingui-explicit-id
 msgid "audit.object.org"
 msgstr ""
 
@@ -2520,4 +2560,12 @@ msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.object.session_policy"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.sso_connection"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.email_domain"
 msgstr ""

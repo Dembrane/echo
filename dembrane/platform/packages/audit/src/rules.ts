@@ -105,6 +105,14 @@ export const ACTIONS: Readonly<Record<string, string>> = {
 
   "PUT /api/v2/orgs/:org_id/session-policy": "session_policy.update",
 
+  "PUT /api/v2/orgs/:org_id/sign-in": "sso.connection_change",
+  "DELETE /api/v2/orgs/:org_id/sign-in": "sso.connection_remove",
+  "POST /api/v2/orgs/:org_id/sign-in/domains": "sso.domain_add",
+  "POST /api/v2/orgs/:org_id/sign-in/domains/:domain_id/verify": "sso.domain_verify",
+  "DELETE /api/v2/orgs/:org_id/sign-in/domains/:domain_id": "sso.domain_remove",
+  "PUT /api/v2/orgs/:org_id/sign-in/enforce": "sso.require",
+  "POST /api/v2/admin/orgs/:org_id/sign-in/stop-requiring": "sso.require_stop",
+
   "PATCH /api/v2/orgs/:org_id/deletion/settings": "deletion.window_change",
   "PATCH /api/v2/workspaces/:workspace_id/deletion/settings": "deletion.log_setting_change",
   "POST /api/v2/workspaces/:workspace_id/deletion/restore": "deletion.restore",
@@ -371,15 +379,35 @@ export const ACTIONS: Readonly<Record<string, string>> = {
   "POST /api/v2/admin/accounts/demos/:demoId/retry": "customer.demo_retry",
 };
 
+export interface BodyAction {
+  readonly field: string;
+  /** A yes or no the field has to say; without it, any value that is filled counts. */
+  readonly is?: boolean;
+  readonly action: string;
+}
+
 /**
- * Routes that do a second thing under the same pattern: the body field that says so, and
- * the name the entry takes when it is filled.
+ * Routes that do more than one thing under the same pattern: the body field that says
+ * which, and the name the entry takes then. The first that applies wins.
  */
-export const BODY_ACTIONS: Readonly<Record<string, { field: string; action: string }>> = {
-  "PATCH /api/v2/workspaces/:workspace_id/members/:membership_id": {
-    field: "custom_role_id",
-    action: "role.assign",
-  },
+export const BODY_ACTIONS: Readonly<Record<string, readonly BodyAction[]>> = {
+  "PATCH /api/v2/workspaces/:workspace_id/members/:membership_id": [
+    { field: "custom_role_id", action: "role.assign" },
+  ],
+  "PUT /api/v2/orgs/:org_id/sign-in/enforce": [
+    { field: "enforced", is: false, action: "sso.require_stop" },
+    { field: "enforced", is: true, action: "sso.require" },
+    { field: "owners_keep_password", action: "sso.owner_backup_change" },
+  ],
+};
+
+/**
+ * Routes that answer a request they could not do with a success status: whether this
+ * answer says it was not done.
+ */
+export const FAILED_ANSWERS: Readonly<Record<string, (answer: unknown) => boolean>> = {
+  "POST /api/v2/orgs/:org_id/sign-in/domains/:domain_id/verify": (answer) =>
+    (answer as { check?: { result?: unknown } } | null)?.check?.result !== "verified",
 };
 
 /** A deleted item as restoring and destroying name it. */
@@ -407,6 +435,10 @@ export const BODY_OBJECTS: Readonly<Record<string, BodyObject>> = {
  */
 export const SETTING_OBJECTS: Readonly<Record<string, string>> = {
   "PUT /api/v2/orgs/:org_id/session-policy": "session_policy",
+  "PUT /api/v2/orgs/:org_id/sign-in": "sso_connection",
+  "DELETE /api/v2/orgs/:org_id/sign-in": "sso_connection",
+  "PUT /api/v2/orgs/:org_id/sign-in/enforce": "sso_connection",
+  "POST /api/v2/admin/orgs/:org_id/sign-in/stop-requiring": "sso_connection",
 };
 
 /** Sign-in and account routes of the sign-in library, by the path under /api/auth. */
@@ -414,6 +446,8 @@ export const AUTH_ACTIONS: Readonly<Record<string, string>> = {
   "/sign-in/email": "auth.sign_in",
   "/sign-in/email-otp": "auth.sign_in",
   "/sign-in/social": "auth.sign_in_start",
+  "/org-sign-in/start": "auth.sign_in_start",
+  "/org-sign-in/callback": "auth.sso_sign_in",
   "/sign-up/email": "auth.sign_up",
   "/sign-out": "auth.sign_out",
   "/email-otp/send-verification-otp": "auth.sign_in_code_request",
@@ -455,6 +489,11 @@ export const AUTH_ACTIONS: Readonly<Record<string, string>> = {
   "/verify-password": "auth.password_check",
 };
 
+/** Sign-in routes that are not recorded, by the path under /api/auth. */
+export const AUTH_EXCLUDED: Readonly<Record<string, string>> = {
+  "/org-sign-in/discover": "asks only how an address's domain signs in",
+};
+
 type Query = Readonly<Record<string, string>>;
 
 export interface ReadRule {
@@ -476,8 +515,21 @@ export interface ReadRule {
 export const READ_REPEAT_MS = 10 * 60_000;
 
 const flagField = p.bool();
-/** The routes' own reading of a yes or no in a query, so no accepted spelling is missed. */
-const asks = (v: string | undefined) => v !== undefined && flagField.parse(v, [], []) === true;
+/** The routes' own reading of a yes or no, so no accepted spelling is missed. */
+const flag = (v: unknown) =>
+  v === undefined || v === null ? undefined : flagField.parse(v, [], []);
+const asks = (v: string | undefined) => flag(v) === true;
+
+/** The name a body gives its entry; null when none of the route's rules applies. */
+export function bodyAction(body: unknown, rules: readonly BodyAction[]): string | null {
+  const sent = (body ?? {}) as Record<string, unknown>;
+  const applies = ({ field, is }: BodyAction) => {
+    const v = sent[field];
+    if (is !== undefined) return flag(v) === is;
+    return typeof v === "boolean" || (typeof v === "string" && v !== "");
+  };
+  return rules.find(applies)?.action ?? null;
+}
 
 /** A `fields` list as the conversation routes split it. */
 const names = (v: string | undefined) => (v ?? "").split(",").map((f) => f.trim());
@@ -602,6 +654,7 @@ export const CREATES: Readonly<Record<string, string>> = {
   "POST /api/v2/workspaces": "workspace",
   "POST /api/v2/orgs": "org",
   "POST /api/v2/orgs/:org_id/roles": "role",
+  "POST /api/v2/orgs/:org_id/sign-in/domains": "email_domain",
   "POST /api/v2/bff/chats": "chat",
   "POST /api/v2/bff/tags": "tag",
   "POST /api/projects/:project_id/webhooks": "webhook",

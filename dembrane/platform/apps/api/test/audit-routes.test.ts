@@ -4,10 +4,12 @@ import {
   ACTIONS,
   AUDITED_READS,
   AUTH_ACTIONS,
+  AUTH_EXCLUDED,
   BODY_ACTIONS,
   BODY_OBJECTS,
   CREATES,
   EXCLUDED_ROUTES,
+  FAILED_ANSWERS,
   KINDS,
   MUTATING_METHODS,
   NAMED_ACTIONS,
@@ -67,6 +69,7 @@ const OTHER_PARAMS = new Set([
   "block",
   "chunk_id",
   "docId",
+  "domain_id",
   "exactId",
   "filename",
   "grant",
@@ -106,6 +109,7 @@ test("every audit rule names a route the API has", () => {
     BODY_ACTIONS,
     BODY_OBJECTS,
     SETTING_OBJECTS,
+    FAILED_ANSWERS,
   ])
     expect(Object.keys(rules).filter((key) => !routes.has(key))).toEqual([]);
   expect([...PERSONAL_ROUTES].filter((key) => !routes.has(key))).toEqual([]);
@@ -160,7 +164,7 @@ test("every change the sign-in library serves has a name", () => {
   const unnamed = endpoints.flatMap(({ path, options }) =>
     // The social callback is recorded as a sign-in whatever the provider.
     path && !path.startsWith("/callback/") && [options?.method].flat().includes("POST")
-      ? AUTH_ACTIONS[path]
+      ? AUTH_ACTIONS[path] || path in AUTH_EXCLUDED
         ? []
         : [path]
       : [],

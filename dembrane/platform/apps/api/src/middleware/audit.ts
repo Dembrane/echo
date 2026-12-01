@@ -10,10 +10,12 @@ import {
   actionOf,
   BODY_ACTIONS,
   BODY_OBJECTS,
+  bodyAction,
   bodyObject,
   CREATES,
   collectAgentCalls,
   EXCLUDED_ROUTES,
+  FAILED_ANSWERS,
   fieldRefs,
   type Identity,
   isAgentRoute,
@@ -341,8 +343,7 @@ export function auditMiddleware(deps: Deps): MiddlewareHandler<Env> {
           )
         : null;
     const refs = fields ? fieldRefs(sent, fields) : [];
-    const given = second && (sent as Record<string, unknown> | null)?.[second.field];
-    const own = typeof given === "string" && given ? second?.action : undefined;
+    const own = second ? bodyAction(sent, second) : null;
     const targets = PERSONAL_ROUTES.has(key)
       ? [null]
       : await guard(c, "scope", () => targetsOf(trail, handler, refs), [null]);
@@ -409,7 +410,8 @@ export function auditMiddleware(deps: Deps): MiddlewareHandler<Env> {
     const action = asked ? "transcript.view" : (read?.action ?? context.action);
     // The answer is copied only where something in it is needed.
     const holds = !asked && status < 300 ? read?.transcript?.field : undefined;
-    const answer = created || holds ? c.res.clone() : null;
+    const undone = status < 300 ? FAILED_ANSWERS[key] : undefined;
+    const answer = created || holds || undone ? c.res.clone() : null;
     const address = c.get("clientIp");
     // Anyone can send a request that is refused, naming any organisation's objects, so
     // these reach no organisation's trail and each address gets a bounded number.
@@ -445,9 +447,11 @@ export function auditMiddleware(deps: Deps): MiddlewareHandler<Env> {
       let named = object;
       let name = action;
       let called: KeptName = before;
+      let result = resultOf(status);
       if (answer) {
         const body = (await answer.json().catch(() => null)) as Record<string, unknown> | null;
         if (holds && typeof body?.[holds] === "string" && body[holds]) name = "transcript.view";
+        if (undone?.(body)) result = "failed";
         const id = typeof body?.id === "number" ? String(body.id) : body?.id;
         if (created && isStorableId(id)) {
           named = { type: created, id };
@@ -468,7 +472,7 @@ export function auditMiddleware(deps: Deps): MiddlewareHandler<Env> {
         who,
         kind,
         places,
-        { action: name, object: named, name: called, status, result: resultOf(status) },
+        { action: name, object: named, name: called, status, result },
         application,
       );
     });

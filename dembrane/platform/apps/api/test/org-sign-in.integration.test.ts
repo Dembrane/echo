@@ -11,6 +11,7 @@ import {
 import { createHmac } from "node:crypto";
 import { DrizzleAccessStore, DrizzleStaffAudit } from "@dembrane/access";
 import { codeSignInGate, invitationGate } from "@dembrane/accounts";
+import { auditTrail, noteOrgSignIn } from "@dembrane/audit";
 import {
   createAuth,
   DEVICE_ID_HEADER,
@@ -21,6 +22,7 @@ import {
 import { newId } from "@dembrane/core";
 import { createDb, migrate, schema } from "@dembrane/db";
 import { createLogger } from "@dembrane/observability";
+import { MemoryRateCounter, RateLimiter } from "@dembrane/ratelimit";
 import { staffRoutes } from "@dembrane/staff";
 import {
   MemoryJobSink,
@@ -34,6 +36,7 @@ import postgres from "postgres";
 import { register } from "../../../packages/account/src/registration";
 import { warnExpiringSecrets } from "../../../packages/tenancy/src/sign-in-secret";
 import type { Deps, Env } from "../src/deps";
+import { auditMiddleware } from "../src/middleware/audit";
 import { onError } from "../src/middleware/errors";
 import { session } from "../src/middleware/session";
 import { principalLookup } from "../src/principals";
@@ -148,7 +151,8 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
         mayJoin: invitationGate(gate),
         onEvent: async (event) => {
           events.push(event);
-          if (event.type === "secret_expired") await notifySecretExpired(database.db, event.orgId);
+          if (event.type !== "secret_expired") return noteOrgSignIn(event);
+          await notifySecretExpired(database.db, event.orgId);
         },
       },
     });
@@ -157,9 +161,13 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
       db: database.db,
       logger,
       principalFor: principalLookup(database.db),
+      audit: auditTrail(database.db, logger),
+      limiter: new RateLimiter(new MemoryRateCounter()),
+      config: { http: { publicUrl: API }, auth: {} },
     } as unknown as Deps;
     app = new Hono<Env>();
     app.onError(onError);
+    app.use("/api/*", auditMiddleware(deps));
     app.on(["GET", "POST"], "/api/auth/*", (c) => auth.handler(c.req.raw));
     app.use("/api/*", session(deps));
     app.route(
@@ -480,6 +488,96 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
     (await database.db.select().from(schema.auth_user).where(eq(schema.auth_user.email, email)))[0];
 
   // ---- managing the connection ----
+
+  describe("the audit trail", () => {
+    /** An organisation's entries after the first `from`, in the order they happened. */
+    const trail = async (orgId: string, from = 0) =>
+      (
+        await database.db
+          .select()
+          .from(schema.audit_event)
+          .where(eq(schema.audit_event.orgId, orgId))
+          .orderBy(schema.audit_event.seq)
+      ).slice(from);
+
+    test("every change to the connection, its domains and the requirement is on it", async () => {
+      const o = await configured("trail");
+      expect((await trail(o.orgId)).filter((e) => e.action.startsWith("sso."))).toMatchObject([
+        {
+          action: "sso.connection_change",
+          actorEmail: o.manager.email,
+          objectType: "sso_connection",
+          objectId: o.orgId,
+          result: "ok",
+        },
+        {
+          action: "sso.domain_add",
+          objectType: "email_domain",
+          objectId: o.domainId,
+          objectName: o.domain,
+        },
+        { action: "sso.domain_verify", objectId: o.domainId, result: "ok" },
+      ]);
+
+      await enforce(o);
+      let seen = (await trail(o.orgId)).length;
+      const added = await call(o.adminBrowser, "POST", `${base(o.orgId)}/domains`, {
+        domain: "unproven.trail.example",
+      });
+      const second = added.body.id as string;
+      await call(o.adminBrowser, "POST", `${base(o.orgId)}/domains/${second}/verify`);
+      await owners(o, { owners_keep_password: false });
+      await owners(o, { enforced: false });
+      await call(o.adminBrowser, "DELETE", `${base(o.orgId)}/domains/${second}`);
+      await call(o.adminBrowser, "DELETE", base(o.orgId));
+      expect(await trail(o.orgId, seen)).toMatchObject([
+        { action: "sso.domain_add", objectName: "unproven.trail.example" },
+        // Looked for and not found: the request was answered, the domain is not verified.
+        { action: "sso.domain_verify", objectId: second, status: 200, result: "failed" },
+        { action: "sso.owner_backup_change", objectType: "sso_connection" },
+        { action: "sso.require_stop", objectType: "sso_connection" },
+        { action: "sso.domain_remove", objectName: "unproven.trail.example" },
+        { action: "sso.connection_remove", objectType: "sso_connection" },
+      ]);
+      seen = (await trail(o.orgId)).length;
+      expect(seen).toBeGreaterThan(0);
+    });
+
+    test("a test, the requirement and Microsoft sign-ins are on it, as they ended", async () => {
+      const o = await configured("signins");
+      let seen = (await trail(o.orgId)).length;
+      await authPost(new Browser(), "/org-sign-in/discover", { email: o.member.email });
+      await requireMicrosoft(o);
+      expect(await trail(o.orgId, seen)).toMatchObject([
+        {
+          action: "sso.test",
+          actorEmail: o.manager.email,
+          objectType: "sso_connection",
+          result: "ok",
+        },
+        { action: "sso.require", objectType: "sso_connection", result: "ok" },
+      ]);
+
+      seen = (await trail(o.orgId)).length;
+      expect((await microsoft(o.member.email)).error).toBeNull();
+      expect((await microsoft(`stranger@${o.domain}`)).error).toBe("no_access");
+      expect(await trail(o.orgId, seen)).toMatchObject([
+        { action: "auth.sign_in_start" },
+        { action: "auth.sso_sign_in", actorEmail: o.member.email, result: "ok" },
+        { action: "auth.sso_sign_in", actorEmail: null, result: "failed" },
+      ]);
+    });
+
+    test("a failed test is on it as failed", async () => {
+      const o = await configured("failing");
+      const seen = (await trail(o.orgId)).length;
+      const to = await testSignIn(o.adminBrowser, o.orgId, "someone@elsewhere.example");
+      expect(to.searchParams.get("sso_test")).toBe("failed");
+      expect(await trail(o.orgId, seen)).toMatchObject([
+        { action: "sso.test", actorEmail: o.manager.email, result: "failed" },
+      ]);
+    });
+  });
 
   describe("managing the connection", () => {
     test("only the organisation's owners and admins reach it", async () => {
@@ -938,6 +1036,19 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
       delete browser.headers.origin;
       expect((await call(browser, "POST", path)).body.enforced).toBe(false);
       expect((await passwordSignIn(o.member.email)).status).toBe(200);
+      const recorded = await database.db
+        .select()
+        .from(schema.audit_event)
+        .where(
+          and(
+            eq(schema.audit_event.orgId, o.orgId),
+            eq(schema.audit_event.action, "sso.require_stop"),
+            eq(schema.audit_event.result, "ok"),
+          ),
+        );
+      expect(recorded).toMatchObject([
+        { actorKind: "staff", objectType: "sso_connection", objectId: o.orgId },
+      ]);
       const told = {
         to: o.owner.appUserId,
         event: "SSO_REQUIREMENT_OFF",

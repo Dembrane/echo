@@ -2335,6 +2335,46 @@ msgid "audit.action.auth.session_timeout"
 msgstr "Sessie beëindigen na time-out"
 
 #. js-lingui-explicit-id
+msgid "audit.action.sso.connection_change"
+msgstr "Inloggen met Microsoft wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.sso.connection_remove"
+msgstr "Inloggen met Microsoft verwijderen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.sso.test"
+msgstr "Inloggen met Microsoft testen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.sso.domain_add"
+msgstr "E-maildomein toevoegen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.sso.domain_verify"
+msgstr "E-maildomein verifiëren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.sso.domain_remove"
+msgstr "E-maildomein verwijderen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.sso.require"
+msgstr "Inloggen met Microsoft verplichten"
+
+#. js-lingui-explicit-id
+msgid "audit.action.sso.require_stop"
+msgstr "Verplicht inloggen met Microsoft stoppen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.sso.owner_backup_change"
+msgstr "Vangnet voor eigenaren wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.sso_sign_in"
+msgstr "Inloggen met Microsoft"
+
+#. js-lingui-explicit-id
 msgid "audit.object.org"
 msgstr "Organisatie"
 
@@ -2521,6 +2561,14 @@ msgstr "Bulkverwijdering"
 #. js-lingui-explicit-id
 msgid "audit.object.session_policy"
 msgstr "Time-outs"
+
+#. js-lingui-explicit-id
+msgid "audit.object.sso_connection"
+msgstr "Inloggen met Microsoft"
+
+#. js-lingui-explicit-id
+msgid "audit.object.email_domain"
+msgstr "E-maildomein"
 
 #. js-lingui-explicit-id
 msgid "pdf.deletion_statement.title"

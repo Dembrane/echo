@@ -87,6 +87,7 @@ export function paramKind(pattern: string, param: string): Kind | null {
 const TYPE_NAMES: Readonly<Record<string, string>> = {
   batch: "deletion_batch",
   doc: "document",
+  domain: "email_domain",
   exact: "invoice",
   req: "access_request",
   request: "access_request",

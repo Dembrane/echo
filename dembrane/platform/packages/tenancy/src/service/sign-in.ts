@@ -245,10 +245,12 @@ export function signInService(deps: TenancyDeps) {
       if (isPublicMailDomain(domain)) throw new BadRequestError("sso.domain_public");
       if (await domainClaimed(db, domain, orgId)) throw new ConflictError("sso.domain_claimed");
       const mine = await domainsOf(db, orgId);
-      if (!mine.some((d) => d.domain === domain)) {
+      let id = mine.find((d) => d.domain === domain)?.id;
+      if (!id) {
         if (mine.length >= MAX_DOMAINS) throw new ConflictError("sso.domain_limit");
+        id = newId();
         await insertDomain(db, {
-          id: newId(),
+          id,
           orgId,
           domain,
           token: newToken(),
@@ -256,7 +258,8 @@ export function signInService(deps: TenancyDeps) {
           createdAt: clock(deps),
         });
       }
-      return view(orgId, member);
+      // The domain's own id, for the audit trail to name it by.
+      return { ...(await view(orgId, member)), id };
     },
 
     /** Looks for the domain's TXT record now and says what it found. */

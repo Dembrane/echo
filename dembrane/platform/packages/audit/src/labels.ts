@@ -14,6 +14,7 @@ const OTHER_ACTIONS = [
   "auth.session_timeout",
   "audit.purge",
   "deletion.destroy",
+  "sso.test",
   "agent.whoami",
   "agent.find_projects",
   "agent.get_project",
@@ -31,7 +32,7 @@ export const NAMED_ACTIONS: ReadonlySet<string> = new Set([
   ...Object.values(AUTH_ACTIONS),
   ...Object.values(AUDITED_READS).map((rule) => rule.action),
   ...Object.values(AGENT_TOOL_ACTIONS),
-  ...Object.values(BODY_ACTIONS).map((rule) => rule.action),
+  ...Object.values(BODY_ACTIONS).flatMap((rules) => rules.map((rule) => rule.action)),
   ...OTHER_ACTIONS,
 ]);
 
@@ -49,6 +50,8 @@ export const NAMED_OBJECTS: ReadonlySet<string> = new Set([
   "role",
   "deletion_batch",
   "session_policy",
+  "sso_connection",
+  "email_domain",
   "user",
   "person",
   "visitor",

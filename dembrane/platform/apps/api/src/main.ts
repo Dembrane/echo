@@ -4,7 +4,7 @@ import { accountsApiJobs, codeSignInGate, invitationGate } from "@dembrane/accou
 import { analysisJobs } from "@dembrane/analysis";
 import { posthogCapture } from "@dembrane/analytics";
 import { HttpMedia, LocalMedia, mediaAuth } from "@dembrane/audio";
-import { auditTrail } from "@dembrane/audit";
+import { auditTrail, noteOrgSignIn } from "@dembrane/audit";
 import {
   createAuth,
   followSessionPolicyChanges,
@@ -156,10 +156,9 @@ const auth = createAuth({
 
 /** What happens beside a Microsoft sign-in. It never fails the sign-in. */
 async function onSignInEvent(event: OrgSignInEvent): Promise<void> {
-  // AUDIT TRAIL: when the audit package is on main, write `event` to it here. It names the
-  // organisation and, where someone is known, the user.
   logger.info({ signal: "auth.org_sign_in", ...event }, "organisation sign-in");
-  if (event.type !== "secret_expired") return;
+  // A sign-in or a test is on the audit trail of the request it happened in.
+  if (event.type !== "secret_expired") return noteOrgSignIn(event);
   await notifySecretExpired(database.db, event.orgId).catch((err: unknown) =>
     logger.warn({ err, orgId: event.orgId }, "secret expiry notice not written"),
   );
