@@ -116,12 +116,19 @@ const useInvite = (token: string) => {
 function SignedInWithInvite({ token }: { token: string }) {
 	const invite = useInvite(token);
 	const me = useV2Me();
+	// Reading and signing is behind sign-in like the plain sign route: it reports activity
+	// and leaves for the login page once the session has ended.
+	const signing = (
+		<Protected>
+			<SignRoute />
+		</Protected>
+	);
 	// A link that no longer opens says nothing about who is signed in; the document's own
 	// access check decides.
-	if (invite.isError) return <SignRoute />;
+	if (invite.isError) return signing;
 	if (!invite.data || !me.data) return <BeautifulLoading />;
 	const invitee = invite.data.signer.email.toLowerCase();
-	if (me.data.email.toLowerCase() === invitee) return <SignRoute />;
+	if (me.data.email.toLowerCase() === invitee) return signing;
 	return <NotYou invitee={invitee} email={me.data.email} />;
 }
 

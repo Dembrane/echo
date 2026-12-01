@@ -1,6 +1,10 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { holdActive, startActivityTracker } from "./sessionActivity";
+import {
+	holdActive,
+	noteActivity,
+	startActivityTracker,
+} from "./sessionActivity";
 
 describe("startActivityTracker", () => {
 	const ping = vi.fn();
@@ -110,6 +114,13 @@ describe("startActivityTracker", () => {
 		expect(ping).toHaveBeenCalledTimes(5);
 		seconds(600);
 		expect(ping).toHaveBeenCalledTimes(5);
+	});
+
+	it("counts once something done where the page sees no input", () => {
+		noteActivity();
+		expect(ping).toHaveBeenCalledTimes(1);
+		seconds(600);
+		expect(ping).toHaveBeenCalledTimes(1);
 	});
 
 	it("stops listening when stopped", () => {

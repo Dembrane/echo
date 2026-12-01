@@ -23,6 +23,11 @@ export function holdActive(): () => void {
 	};
 }
 
+/** Something the person did that no input on this page shows, such as a key in a frame. */
+export function noteActivity(): void {
+	holdActive()();
+}
+
 /** Counts as activity while `active`: for uploads and recordings left to run. */
 export function useKeepActive(active: boolean): void {
 	useEffect(() => (active ? holdActive() : undefined), [active]);
