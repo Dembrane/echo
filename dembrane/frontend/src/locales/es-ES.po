@@ -2444,14 +2444,6 @@ msgstr "¿Estás seguro de que quieres eliminar el webhook \"{0}\"? Esta acción
 msgid "Are you sure you want to delete this chat? This action cannot be undone."
 msgstr "¿Está seguro de que desea eliminar este chat? Esta acción no se puede deshacer."
 
-#: src/components/conversation/ConversationDangerZone.tsx:102
-#~ msgid "Are you sure you want to delete this conversation? This action cannot be undone."
-#~ msgstr "¿Estás seguro de que quieres eliminar esta conversación? Esta acción no se puede deshacer."
-
-#: src/components/project/ProjectDangerZone.tsx:178
-#~ msgid "Are you sure you want to delete this project? This action cannot be undone."
-#~ msgstr "¿Estás seguro de que quieres eliminar este proyecto? Esta acción no se puede deshacer."
-
 #: src/routes/project/report/ProjectReportRoute.tsx:1267
 msgid "Are you sure you want to delete this report? This action cannot be undone."
 msgstr "¿Estás seguro de que quieres eliminar este informe? Esta acción no se puede deshacer."
@@ -3082,10 +3074,6 @@ msgstr "por {by}"
 #: src/routes/admin/AiCostsPanel.tsx:717
 msgid "By account"
 msgstr "Por cuenta"
-
-#: src/components/project/ProjectDangerZone.tsx:191
-#~ msgid "By deleting this project, you will delete all the data associated with it. This action cannot be undone. Are you absolutely sure?"
-#~ msgstr "Al eliminar este proyecto, eliminará todos los datos asociados. Esta acción no se puede deshacer. ¿Está completamente seguro?"
 
 #~ msgid "By feature"
 #~ msgstr "Por función"
@@ -5101,10 +5089,6 @@ msgstr "¿Eliminar este proyecto en {0}? Todas las conversaciones y datos se eli
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1256
 msgid "Delete this workspace"
 msgstr "Eliminar este espacio de trabajo"
-
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1246
-#~ msgid "Delete this workspace. Members lose access immediately and all conversations and data are permanently removed."
-#~ msgstr "Elimina este espacio de trabajo. Los miembros perderán el acceso de inmediato y todas las conversaciones y datos se eliminarán de forma permanente."
 
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:607
 msgid "Delete webhook"
@@ -16205,10 +16189,6 @@ msgstr "Esta conversación es solo de texto, así que no hay audio para descarga
 msgid "This deletes the project and all the data in it."
 msgstr "Esto elimina el proyecto y todos los datos que contiene."
 
-#: src/components/project/ProjectDangerZone.tsx:192
-#~ msgid "This deletes the project and all the data in it. Are you absolutely sure?"
-#~ msgstr "Esto elimina el proyecto y todos sus datos. ¿Está completamente seguro?"
-
 #: src/components/map/panels/BudgetStates.tsx:58
 msgid "This deployment can open maps with up to {maximumCount} arguments."
 msgstr "Este entorno puede abrir mapas con hasta {maximumCount} argumentos."
@@ -16500,10 +16480,6 @@ msgstr "Esto pasa la cuenta a facturación gestionada por dembrane: sin cobros a
 #: src/routes/admin/AdminSettingsRoute.tsx:763
 msgid "This record has no billing account."
 msgstr "Este registro no tiene cuenta de facturación."
-
-#: src/components/conversation/ConversationDrilldownModal.tsx:258
-#~ msgid "This removes the conversation from the project. This can't be undone."
-#~ msgstr "Esto elimina la conversación del proyecto. No se puede deshacer."
 
 #. placeholder {0}: revokeTarget?.app_user_name ?? "this person"
 #: src/components/training/TrainingRowActions.tsx:344

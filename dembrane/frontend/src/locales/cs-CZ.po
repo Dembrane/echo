@@ -2444,14 +2444,6 @@ msgstr "Are you sure you want to delete the webhook \"{0}\"? This action cannot 
 msgid "Are you sure you want to delete this chat? This action cannot be undone."
 msgstr "Are you sure you want to delete this chat? This action cannot be undone."
 
-#: src/components/conversation/ConversationDangerZone.tsx:102
-#~ msgid "Are you sure you want to delete this conversation? This action cannot be undone."
-#~ msgstr "Are you sure you want to delete this conversation? This action cannot be undone."
-
-#: src/components/project/ProjectDangerZone.tsx:178
-#~ msgid "Are you sure you want to delete this project? This action cannot be undone."
-#~ msgstr "Are you sure you want to delete this project? This action cannot be undone."
-
 #: src/routes/project/report/ProjectReportRoute.tsx:1267
 msgid "Are you sure you want to delete this report? This action cannot be undone."
 msgstr "Are you sure you want to delete this report? This action cannot be undone."
@@ -3082,10 +3074,6 @@ msgstr "od {by}"
 #: src/routes/admin/AiCostsPanel.tsx:717
 msgid "By account"
 msgstr "Podle účtu"
-
-#: src/components/project/ProjectDangerZone.tsx:191
-#~ msgid "By deleting this project, you will delete all the data associated with it. This action cannot be undone. Are you absolutely sure?"
-#~ msgstr "By deleting this project, you will delete all the data associated with it. This action cannot be undone. Are you absolutely sure?"
 
 #~ msgid "By feature"
 #~ msgstr "Podle funkce"
@@ -5101,10 +5089,6 @@ msgstr "Delete this project in {0}? All conversations and data are permanently r
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1256
 msgid "Delete this workspace"
 msgstr "Delete this workspace"
-
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1246
-#~ msgid "Delete this workspace. Members lose access immediately and all conversations and data are permanently removed."
-#~ msgstr "Delete this workspace. Members lose access immediately and all conversations and data are permanently removed."
 
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:607
 msgid "Delete webhook"
@@ -16204,10 +16188,6 @@ msgstr "Tento rozhovor je pouze textový, takže k němu není žádný zvuk ke 
 msgid "This deletes the project and all the data in it."
 msgstr "Tímto se smaže projekt i všechna data v něm."
 
-#: src/components/project/ProjectDangerZone.tsx:192
-#~ msgid "This deletes the project and all the data in it. Are you absolutely sure?"
-#~ msgstr "Tím se smaže projekt a všechna jeho data. Jste si naprosto jistí?"
-
 #: src/components/map/panels/BudgetStates.tsx:58
 msgid "This deployment can open maps with up to {maximumCount} arguments."
 msgstr "Toto prostředí může otevřít mapy až s {maximumCount} argumenty."
@@ -16499,10 +16479,6 @@ msgstr "Tímto se účet přepne na fakturaci spravovanou dembrane: žádné aut
 #: src/routes/admin/AdminSettingsRoute.tsx:763
 msgid "This record has no billing account."
 msgstr "Tento záznam nemá žádný fakturační účet."
-
-#: src/components/conversation/ConversationDrilldownModal.tsx:258
-#~ msgid "This removes the conversation from the project. This can't be undone."
-#~ msgstr "Tímto se rozhovor z projektu odstraní. Tuto akci nelze vrátit zpět."
 
 #. placeholder {0}: revokeTarget?.app_user_name ?? "this person"
 #: src/components/training/TrainingRowActions.tsx:344
