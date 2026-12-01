@@ -44,6 +44,7 @@ export const NAMED_OBJECTS: ReadonlySet<string> = new Set([
   "tag",
   "webhook",
   "membership",
+  "role",
   "user",
   "person",
   "visitor",
