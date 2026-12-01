@@ -221,6 +221,13 @@ describe("prerequisites", () => {
       expect(missingPrerequisites([p])).toContain("conversation:read");
   });
 
+  test("deleting projects comes with deleting conversations, which go with them", () => {
+    expect(missingPrerequisites(["project:read", "project:delete"])).toEqual([
+      "conversation:read",
+      "conversation:delete",
+    ]);
+  });
+
   test("they name only known policies", () => {
     for (const [p, needs] of Object.entries(POLICY_REQUIRES))
       expect([p, ...needs].every((x) => (POLICIES as readonly string[]).includes(x))).toBe(true);

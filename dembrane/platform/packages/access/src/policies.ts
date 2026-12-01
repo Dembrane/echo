@@ -109,7 +109,9 @@ export const ROLE_POLICIES: Record<WorkspaceRole, ReadonlySet<Policy>> = {
 export const POLICY_REQUIRES: Partial<Record<Policy, readonly Policy[]>> = {
   "project:create": ["project:read"],
   "project:update": ["project:read", "conversation:read"],
-  "project:delete": ["project:read"],
+  // Deleting a project deletes its conversations, and permanent deletion lists, restores and
+  // bulk deletes them under this policy.
+  "project:delete": ["project:read", "conversation:delete"],
   "project:share": ["project:read"],
   "project:set_private": ["project:read"],
   "project:move": ["project:read"],
