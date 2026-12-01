@@ -19,6 +19,7 @@ import {
 	Text,
 	TextInput,
 	Title,
+	Tooltip,
 	UnstyledButton,
 } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
@@ -109,6 +110,36 @@ const WholeWords = ({ text }: { text: string }) =>
 		</Fragment>
 	));
 
+/** An address on one line, cut with an ellipsis where it does not fit; hover or tap shows it whole. */
+const Clipped = ({ value }: { value: string }) => {
+	// Held here: the tooltip's own events do not open it on a tap.
+	const [shown, setShown] = useState(false);
+	return (
+		<Tooltip
+			label={value}
+			opened={shown}
+			multiline
+			maw="min(20rem, 90vw)"
+			classNames={{ tooltip: "break-all" }}
+		>
+			<Text
+				size="sm"
+				truncate
+				className="max-w-[220px]"
+				tabIndex={0}
+				// A touch leaves as the finger lifts, so only a mouse leaving closes it.
+				onPointerEnter={(e) => e.pointerType === "mouse" && setShown(true)}
+				onPointerLeave={(e) => e.pointerType === "mouse" && setShown(false)}
+				onFocus={() => setShown(true)}
+				onBlur={() => setShown(false)}
+				onClick={() => setShown(true)}
+			>
+				{value}
+			</Text>
+		</Tooltip>
+	);
+};
+
 const Person = ({
 	entry,
 	phone = false,
@@ -123,32 +154,32 @@ const Person = ({
 	return (
 		<Group gap="xs" wrap="nowrap">
 			{/* A name given instead of an address wraps: cut, it would lose the name and
-			    keep only who they are with. A phone has no hover, so there all of it shows. */}
-			<Text
-				size={phone ? "xs" : "sm"}
-				c={phone ? "dimmed" : undefined}
-				className={
-					name
-						? "min-w-[140px] sm:max-w-[220px]"
-						: phone
-							? "min-w-0 break-words"
-							: "max-w-[220px] truncate"
-				}
-				title={label}
-			>
-				{/* An address too long for the line breaks before its domain. */}
-				{!phone ? (
-					label
-				) : domain ? (
-					<>
-						<WholeWords text={`${user}@`} />
-						<wbr />
-						<WholeWords text={domain} />
-					</>
-				) : (
-					<WholeWords text={label} />
-				)}
-			</Text>
+			    keep only who they are with. A phone shows all of either. */}
+			{phone || name ? (
+				<Text
+					size={phone ? "xs" : "sm"}
+					c={phone ? "dimmed" : undefined}
+					className={
+						name ? "min-w-[140px] sm:max-w-[220px]" : "min-w-0 break-words"
+					}
+					title={label}
+				>
+					{/* An address too long for the line breaks before its domain. */}
+					{!phone ? (
+						label
+					) : domain ? (
+						<>
+							<WholeWords text={`${user}@`} />
+							<wbr />
+							<WholeWords text={domain} />
+						</>
+					) : (
+						<WholeWords text={label} />
+					)}
+				</Text>
+			) : (
+				<Clipped value={label} />
+			)}
 			{kind === "staff" && !name ? (
 				<Badge variant="light" size="sm" className="shrink-0">
 					<Trans>dembrane staff</Trans>

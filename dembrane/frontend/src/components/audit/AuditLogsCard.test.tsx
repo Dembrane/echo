@@ -7,6 +7,7 @@ import {
 	fireEvent,
 	render,
 	screen,
+	waitFor,
 	within,
 } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -140,6 +141,25 @@ describe("AuditLogsCard", () => {
 		fireEvent.click(screen.getByLabelText("Show IP addresses"));
 		expect(screen.getAllByRole("columnheader")).toHaveLength(6);
 		expect(screen.getAllByText("198.51.100.23")).toHaveLength(items.length);
+	});
+
+	it("shows a cut address whole on hover and on tap", async () => {
+		renderCard();
+		const [, first] = await screen.findAllByRole("row");
+		const address = within(first as HTMLElement).getByText(
+			"ada@harbour.example",
+		);
+		expect(screen.queryByRole("tooltip")).toBeNull();
+		fireEvent.pointerEnter(address, { pointerType: "mouse" });
+		expect((await screen.findByRole("tooltip")).textContent).toBe(
+			"ada@harbour.example",
+		);
+		fireEvent.pointerLeave(address, { pointerType: "mouse" });
+		await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
+		fireEvent.click(address);
+		expect(await screen.findByRole("tooltip")).toBeDefined();
+		fireEvent.blur(address);
+		await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
 	});
 
 	it("keeps a word with a hyphen whole on a phone", async () => {
