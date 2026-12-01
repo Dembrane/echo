@@ -9256,7 +9256,7 @@ msgstr "Nejsou zde žádné požadavky."
 msgid "No tickets match your search."
 msgstr "Hledání neodpovídají žádné požadavky."
 
-#: src/features/support/SupportRoute.tsx:226
+#: src/features/support/SupportRoute.tsx:231
 msgid "No tickets yet. Ask us anything, we answer here."
 msgstr "Zatím žádné požadavky. Zeptejte se na cokoli, odpovíme vám zde."
 

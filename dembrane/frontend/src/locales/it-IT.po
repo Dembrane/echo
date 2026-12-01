@@ -9256,7 +9256,7 @@ msgstr "Nessun ticket qui."
 msgid "No tickets match your search."
 msgstr "Nessun ticket corrisponde alla ricerca."
 
-#: src/features/support/SupportRoute.tsx:226
+#: src/features/support/SupportRoute.tsx:231
 msgid "No tickets yet. Ask us anything, we answer here."
 msgstr "Nessun ticket ancora. Chiedici qualsiasi cosa, ti rispondiamo qui."
 

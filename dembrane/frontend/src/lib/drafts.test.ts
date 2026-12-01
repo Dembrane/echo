@@ -4,6 +4,7 @@ import {
 	DRAFT_GRACE_MS,
 	emitAuthCacheBoundary,
 	holdDraftsAtStart,
+	noteSignedIn,
 } from "./authCacheBoundary";
 import {
 	DRAFTS_KEY,
@@ -219,4 +220,35 @@ it("signing in after the grace ran out, before its timer fired, keeps nothing", 
 	} finally {
 		vi.useRealTimers();
 	}
+});
+
+it("a sign-in seen outside the login form (another tab, a redirect) ends the grace for that person", () => {
+	const T0 = 1_800_000_000_000;
+	vi.useFakeTimers({ now: T0 });
+	try {
+		keepDraft(ANNA, "ask", draft("Anna's question"));
+		keepDraft(BEN, "ask", draft("Ben's question"));
+		emitAuthCacheBoundary("expired");
+		noteSignedIn(ANNA);
+		vi.advanceTimersByTime(DRAFT_GRACE_MS * 2);
+		expect(readDraft(ANNA, "ask")?.fields.body).toBe("Anna's question");
+		expect(readDraft(BEN, "ask")).toBeNull();
+
+		// Seen only after the grace ran out: nothing is kept.
+		const T1 = T0 + DRAFT_GRACE_MS * 2;
+		vi.setSystemTime(T1);
+		emitAuthCacheBoundary("expired");
+		vi.clearAllTimers();
+		vi.setSystemTime(T1 + DRAFT_GRACE_MS + 1);
+		noteSignedIn(ANNA);
+		expect(readDraft(ANNA, "ask")).toBeNull();
+	} finally {
+		vi.useRealTimers();
+	}
+});
+
+it("seeing who is signed in with no grace running leaves every draft alone", () => {
+	keepDraft(ANNA, "ask", draft("Anna's question"));
+	noteSignedIn(BEN);
+	expect(readDraft(ANNA, "ask")?.fields.body).toBe("Anna's question");
 });

@@ -9256,7 +9256,7 @@ msgstr "Тут немає тікетів."
 msgid "No tickets match your search."
 msgstr "За вашим запитом нічого не знайдено."
 
-#: src/features/support/SupportRoute.tsx:226
+#: src/features/support/SupportRoute.tsx:231
 msgid "No tickets yet. Ask us anything, we answer here."
 msgstr "Запитів ще немає. Запитуйте про будь-що, ми відповідаємо тут."
 

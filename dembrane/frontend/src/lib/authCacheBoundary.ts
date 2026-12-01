@@ -55,6 +55,14 @@ export function holdDraftsAtStart(): void {
 	setGrace(null);
 }
 
+/** Someone is signed in, however they got there (another tab, a redirect sign-in): a running grace ends as at sign-in. */
+export function noteSignedIn(user: string): void {
+	const until = graceEnd();
+	if (until === null) return;
+	forgetAllDrafts(until > Date.now() ? user : undefined);
+	setGrace(null);
+}
+
 export function emitAuthCacheBoundary(change: AuthChange = "signedOut"): void {
 	// The next person in this browser must not send the last one's pages or error to support, nor see their drafts.
 	forgetShownError();

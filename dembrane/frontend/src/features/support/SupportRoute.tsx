@@ -208,13 +208,18 @@ function Desk({
 		(lists.answered.length ? "answered" : "open");
 	const showing = lists.team.length || chosen !== "team" ? chosen : "open";
 	const rows = lists[showing].filter((x) => matches(x, query));
-	// A search, an empty tab or an unread reply not yet in the list asks for older pages until found or none are left.
+	// Open tickets come first, so once a resolved one is loaded every open one is; anything else may have more.
+	const whole = (k: Tab) =>
+		!more ||
+		((k === "open" || k === "answered") &&
+			tickets.at(-1)?.status === "resolved");
+	// A search, an empty tab that may have more, or an unread reply not yet in the list asks for older pages.
 	const hungry =
 		!!more &&
 		!more.loading &&
 		!more.failed &&
 		(query.trim() !== "" ||
-			rows.length === 0 ||
+			(rows.length === 0 && !whole(showing)) ||
 			unreadTotal > tickets.filter((x) => x.unread).length);
 	// biome-ignore lint/correctness/useExhaustiveDependencies: asks again each time a page lands
 	useEffect(() => {
@@ -226,11 +231,6 @@ function Desk({
 				<Trans>No tickets yet. Ask us anything, we answer here.</Trans>
 			</Text>
 		);
-	// Open tickets come first, so once a resolved one is loaded every open one is; anything else may have more.
-	const whole = (k: Tab) =>
-		!more ||
-		((k === "open" || k === "answered") &&
-			tickets.at(-1)?.status === "resolved");
 	const count = (k: Tab, hot = false) => {
 		const n = lists[k].length;
 		return (

@@ -763,6 +763,25 @@ it("a search reaches tickets on older pages by itself before saying nothing matc
 	expect(screen.queryByRole("button", { name: "Show more" })).toBeNull();
 });
 
+it("an empty tab asks for no older pages once every open ticket is shown", async () => {
+	const calls = paged([
+		[
+			ticket({ id: "o1" }),
+			ticket({
+				id: "done",
+				status: "resolved",
+				resolved_at: "2026-11-01T10:00:00Z",
+			}),
+		],
+		many(100, 3),
+	]);
+	await screen.findAllByTestId("support-ticket-row");
+	fireEvent.click(tab(/^Answered/));
+	expect(await screen.findByText("Nothing waits on you.")).toBeTruthy();
+	await new Promise((r) => setTimeout(r, 50));
+	expect(calls.filter((c) => c.path.includes("before=")).length).toBe(0);
+});
+
 it("tab counts say when older pages may hold more", async () => {
 	paged([
 		many(0, 100),

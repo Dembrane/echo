@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router";
 import { useV2Me } from "@/hooks/useV2Me";
+import { noteSignedIn } from "@/lib/authCacheBoundary";
 import {
 	notePage,
 	onTrailChange,
@@ -16,7 +17,10 @@ export function useTrailRecorder(signedIn: boolean) {
 	const { data: me } = useV2Me({ enabled: signedIn });
 	const userId = signedIn ? (me?.directus_user_id ?? null) : null;
 	const { pathname } = useLocation();
-	useEffect(() => setTrailUser(userId), [userId]);
+	useEffect(() => {
+		setTrailUser(userId);
+		if (userId) noteSignedIn(userId);
+	}, [userId]);
 	useEffect(() => {
 		if (userId) notePage(pathname);
 	}, [userId, pathname]);
