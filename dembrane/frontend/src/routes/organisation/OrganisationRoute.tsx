@@ -43,6 +43,7 @@ import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { notifyError } from "@/components/error/notifyError";
 import { InviteModal } from "@/components/invite/InviteModal";
 import { PageContainer } from "@/components/layout/PageContainer";
+import { OrgSecurityPanel } from "@/components/organisation/OrgSecurityPanel";
 import {
 	InviteMemberCard,
 	MembersToolbar,
@@ -350,6 +351,7 @@ export const OrganisationRoute = () => {
 		...(ENABLE_TRAINING ? (["training"] as const) : []),
 		"billing",
 		"agents",
+		"security",
 	] as const;
 	type TabValue = (typeof allowedTabs)[number];
 	const segments = (splat ?? "").split("/").filter(Boolean);
@@ -365,6 +367,7 @@ export const OrganisationRoute = () => {
 				if (section === "training" && ENABLE_TRAINING) return "training";
 				if (section === "billing") return "billing";
 				if (section === "agents") return "agents";
+				if (section === "security") return "security";
 				// general / anything else → overview (general settings).
 				return "overview";
 			})()
@@ -471,7 +474,7 @@ export const OrganisationRoute = () => {
 	// never an empty panel for them.
 	const view: TabValue =
 		(!canSeeFinancials && (viewRaw === "usage" || viewRaw === "billing")) ||
-		(!isAdmin && viewRaw === "agents")
+		(!isAdmin && (viewRaw === "agents" || viewRaw === "security"))
 			? "members"
 			: viewRaw;
 
@@ -894,6 +897,12 @@ export const OrganisationRoute = () => {
 									orgName={organisation.name}
 								/>
 							)}
+						</Tabs.Panel>
+					)}
+
+					{isAdmin && (
+						<Tabs.Panel value="security" pt="md">
+							{organisationId && <OrgSecurityPanel orgId={organisationId} />}
 						</Tabs.Panel>
 					)}
 
