@@ -15,6 +15,7 @@ const config: LinguiConfig = {
 				"<rootDir>/src/components/project/advanced/**",
 				"<rootDir>/src/components/roles/**",
 				"<rootDir>/src/components/deletion/**",
+				"<rootDir>/src/components/audit/**",
 			],
 			include: ["src"],
 			path: "<rootDir>/src/locales/{locale}",
@@ -60,6 +61,12 @@ const config: LinguiConfig = {
 			// the delete dialogs (src/components/deletion/i18n.ts).
 			include: ["<rootDir>/src/components/deletion"],
 			path: "<rootDir>/src/components/deletion/locales/{locale}",
+		},
+		{
+			// The audit log's own catalog, loaded when the log shows
+			// (src/components/audit/i18n.ts).
+			include: ["<rootDir>/src/components/audit"],
+			path: "<rootDir>/src/components/audit/locales/{locale}",
 		},
 		{
 			// The friendly message for every error code, loaded with the first error a

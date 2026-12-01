@@ -15,7 +15,7 @@ import { useParams } from "react-router";
 import { useCurrentUser } from "@/components/auth/hooks";
 import { AccountSettingsCard } from "@/components/settings/AccountSettingsCard";
 import { AssistantMemoryCard } from "@/components/settings/AssistantMemoryCard";
-import { AuditLogsCard } from "@/components/settings/AuditLogsCard";
+import { AuditLogsCard } from "@/components/audit/AuditLogsCard";
 import { BetaFeaturesCard } from "@/components/settings/BetaFeaturesCard";
 import { ChangePasswordCard } from "@/components/settings/ChangePasswordCard";
 import { ColorSchemeSettingsCard } from "@/components/settings/ColorSchemeSettingsCard";

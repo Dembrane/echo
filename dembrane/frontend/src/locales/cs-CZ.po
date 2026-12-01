@@ -825,10 +825,6 @@ msgstr "{m} min"
 #~ msgid "{n} min"
 #~ msgstr "{n} min"
 
-#: src/components/settings/AuditLogsCard.tsx:396
-msgid "{n} months"
-msgstr "{n} měs."
-
 #: src/components/workspace/SupportAccessRequestPrompt.tsx:101
 #~ msgid "{name} from dembrane asks for admin access to {workspaceName} for 24 hours, to help you with support. Access ends automatically."
 #~ msgstr "{name} z dembrane žádá o 24hodinový přístup správce k {workspaceName} kvůli podpoře. Přístup skončí automaticky."
@@ -1255,10 +1251,6 @@ msgstr "Veřejná stránka vyžaduje vyšší tarif. Vypni Veřejná stránka v 
 msgid "A report is already being generated for this project. Please wait for it to complete."
 msgstr "A report is already being generated for this project. Please wait for it to complete."
 
-#: src/components/roles/OrganisationRolesPanel.tsx:291
-#~ msgid "A role decides what a member can do in a workspace. Give someone a role on the workspace's members page."
-#~ msgstr "Role určuje, co může člen v pracovním prostoru dělat. Roli přidělíte na stránce členů pracovního prostoru."
-
 #~ msgid "A rough number or \"not sure\". Either is useful."
 #~ msgstr "Přibližné číslo nebo „nevím jistě“. Obojí pomůže."
 
@@ -1498,15 +1490,6 @@ msgstr "Účty s voláními AI"
 #~ msgid "Accounts with AI cost"
 #~ msgstr "Účty s náklady na AI"
 
-#: src/components/settings/AuditLogsCard.tsx:300
-#: src/components/settings/AuditLogsCard.tsx:633
-msgid "Action"
-msgstr "Akce"
-
-#: src/components/settings/AuditLogsCard.tsx:259
-#~ msgid "Action by"
-#~ msgstr "Autor akce"
-
 #~ msgid "Action By"
 #~ msgstr "Action By"
 
@@ -1514,10 +1497,6 @@ msgstr "Akce"
 #: src/components/inbox/Inbox.tsx:458
 msgid "Action needed"
 msgstr "Action needed"
-
-#: src/components/settings/AuditLogsCard.tsx:240
-#~ msgid "Action on"
-#~ msgstr "Objekt akce"
 
 #~ msgid "Action On"
 #~ msgstr "Action On"
@@ -1553,10 +1532,6 @@ msgstr "Active filters"
 
 #: src/components/agent-access/OrgAgentAccessPanel.tsx:220
 msgid "Activity"
-msgstr "Aktivita"
-
-#: src/components/settings/AuditLogsCard.tsx:565
-msgid "Activity of"
 msgstr "Aktivita"
 
 #: src/routes/organisation/OrganisationRoute.tsx:2213
@@ -1920,7 +1895,6 @@ msgstr "proti"
 msgid "Against"
 msgstr "Proti"
 
-#: src/components/settings/AuditLogsCard.tsx:136
 #: src/components/agent-access/OrgAgentAccessPanel.tsx:79
 #: src/components/agent-access/AgentGrantsCard.tsx:86
 msgid "Agent"
@@ -2010,14 +1984,6 @@ msgstr "Všech {0} souborů bylo úspěšně nahráno"
 msgid "All {total} texts translated into {language}"
 msgstr "Všech {total} textů přeloženo do jazyka {language}"
 
-#: src/components/settings/AuditLogsCard.tsx:634
-msgid "All actions"
-msgstr "All actions"
-
-#: src/components/settings/AuditLogsCard.tsx:437
-#~ msgid "All collections"
-#~ msgstr "All collections"
-
 #: src/components/results/curate/ArgumentsTab.tsx:245
 #: src/components/conversation/ConversationLinks.tsx:78
 msgid "All conversations"
@@ -2039,7 +2005,6 @@ msgid "All kinds"
 msgstr "Všechny druhy"
 
 #: src/routes/project/ProjectsHome.tsx:343
-#: src/components/settings/AuditLogsCard.tsx:657
 msgid "All projects"
 msgstr "All projects"
 
@@ -2084,7 +2049,6 @@ msgid "All visible conversations selected"
 msgstr "All visible conversations selected"
 
 #: src/components/workspace/OrganisationProjectsTable.tsx:190
-#: src/components/settings/AuditLogsCard.tsx:647
 msgid "All workspaces"
 msgstr "All workspaces"
 
@@ -2485,14 +2449,6 @@ msgstr "Are you sure you want to delete the webhook \"{0}\"? This action cannot 
 msgid "Are you sure you want to delete this chat? This action cannot be undone."
 msgstr "Are you sure you want to delete this chat? This action cannot be undone."
 
-#: src/components/conversation/ConversationDangerZone.tsx:102
-#~ msgid "Are you sure you want to delete this conversation? This action cannot be undone."
-#~ msgstr "Are you sure you want to delete this conversation? This action cannot be undone."
-
-#: src/components/project/ProjectDangerZone.tsx:178
-#~ msgid "Are you sure you want to delete this project? This action cannot be undone."
-#~ msgstr "Are you sure you want to delete this project? This action cannot be undone."
-
 #: src/routes/project/report/ProjectReportRoute.tsx:1326
 msgid "Are you sure you want to delete this report? This action cannot be undone."
 msgstr "Are you sure you want to delete this report? This action cannot be undone."
@@ -2776,30 +2732,6 @@ msgstr "Po nahrání audia se vrátíte do seznamu rozhovorů."
 #: src/components/conversation/LiveMonitorSection.tsx:251
 msgid "Audio was coming in but stopped. They may have lost connection or locked their phone."
 msgstr "Zvuk přicházel, ale přestal. Účastníci možná ztratili spojení nebo zamkli telefon."
-
-#: src/components/settings/AuditLogsCard.tsx:513
-msgid "Audit log"
-msgstr "Auditní protokol"
-
-#: src/components/settings/AuditLogsCard.tsx:495
-msgid "Audit log exported to CSV"
-msgstr "Auditní protokol exportován do CSV"
-
-#: src/components/settings/AuditLogsCard.tsx:496
-msgid "Audit log exported to JSON"
-msgstr "Auditní protokol exportován do JSON"
-
-#: src/components/settings/AuditLogsCard.tsx:214
-#~ msgid "Audit logs"
-#~ msgstr "Audit logs"
-
-#: src/components/settings/AuditLogsCard.tsx:196
-#~ msgid "Audit logs exported to CSV"
-#~ msgstr "Audit logs exported to CSV"
-
-#: src/components/settings/AuditLogsCard.tsx:197
-#~ msgid "Audit logs exported to JSON"
-#~ msgstr "Audit logs exported to JSON"
 
 #: src/routes/auth/Login.tsx:602
 #: src/components/settings/TwoFactorSettingsCard.tsx:224
@@ -3145,10 +3077,6 @@ msgstr "od {by}"
 msgid "By account"
 msgstr "Podle účtu"
 
-#: src/components/project/ProjectDangerZone.tsx:191
-#~ msgid "By deleting this project, you will delete all the data associated with it. This action cannot be undone. Are you absolutely sure?"
-#~ msgstr "By deleting this project, you will delete all the data associated with it. This action cannot be undone. Are you absolutely sure?"
-
 #~ msgid "By feature"
 #~ msgstr "Podle funkce"
 
@@ -3376,10 +3304,6 @@ msgstr "Změnit"
 #: src/routes/organisation/OrganisationRoute.tsx:1938
 msgid "Change {person}'s organisation role from <0>{0}</0> to <1>{1}</1>?"
 msgstr "Change {person}'s organisation role from <0>{0}</0> to <1>{1}</1>?"
-
-#: src/routes/organisation/OrganisationRoute.tsx:1854
-#~ msgid "Change {person}'s role on {wsName} from <0>{0}</0> to <1>{1}</1>?"
-#~ msgstr "Change {person}'s role on {wsName} from <0>{0}</0> to <1>{1}</1>?"
 
 #: src/routes/organisation/OrganisationRoute.tsx:1964
 msgid "Change {person}'s role on {wsName} from <0>{currentLabel}</0> to <1>{nextLabel}</1>?"
@@ -3927,10 +3851,6 @@ msgstr "Colleagues you invite can explore conversations, share insights, and bui
 #: src/components/pricing/questions.ts:149
 msgid "Collecting people's stories without you being there, like an audio-based survey."
 msgstr "Sběr příběhů od lidí bez vaší přítomnosti, podobně jako audio dotazník."
-
-#: src/components/settings/AuditLogsCard.tsx:195
-#~ msgid "Collection"
-#~ msgstr "Collection"
 
 #. placeholder {0}: collisionRadius.toFixed(1)
 #: src/components/map/renderers/LocalMapGraph.tsx:1334
@@ -5171,10 +5091,6 @@ msgstr "Delete this project in {0}? All conversations and data are permanently r
 msgid "Delete this workspace"
 msgstr "Delete this workspace"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1246
-#~ msgid "Delete this workspace. Members lose access immediately and all conversations and data are permanently removed."
-#~ msgstr "Delete this workspace. Members lose access immediately and all conversations and data are permanently removed."
-
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:607
 msgid "Delete webhook"
 msgstr "Smazat webhook"
@@ -5267,10 +5183,6 @@ msgstr "dembrane neodpovídá za to, jak s tímto obsahem naloží třetí stran
 #: src/components/project/ProjectContextInput.tsx:61
 msgid "dembrane reads the first 4,000 characters on every answer, so keep the essentials near the top: the people, the places and the question."
 msgstr "dembrane při každé odpovědi čte prvních 4 000 znaků, takže dej to podstatné nahoru: lidi, místa a otázku."
-
-#: src/components/settings/AuditLogsCard.tsx:131
-msgid "dembrane staff"
-msgstr "Tým dembrane"
 
 #: src/components/workspace/SupportAccessSection.tsx:49
 msgid "dembrane staff access ended automatically"
@@ -5543,10 +5455,6 @@ msgstr "Download all conversation transcripts generated for this project."
 #: src/components/project/ProjectExportSection.tsx:35
 msgid "Download all transcripts"
 msgstr "Download all transcripts"
-
-#: src/components/settings/AuditLogsCard.tsx:543
-msgid "Download as"
-msgstr "Download as"
 
 #: src/routes/project/report/ProjectReportRoute.tsx:1064
 msgid "Download as PDF"
@@ -6158,10 +6066,6 @@ msgstr "Každé zpoplatněné AI volání, všechny tarify"
 msgid "Every week for a year"
 msgstr "Každý týden po dobu jednoho roku"
 
-#: src/components/settings/AuditLogsCard.tsx:623
-msgid "Everyone"
-msgstr "Všichni"
-
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:387
 msgid "Everyone can find it. Admins join directly; members can ask."
 msgstr "Najít ho může kdokoli. Správci se připojí přímo, členové mohou požádat."
@@ -6185,10 +6089,6 @@ msgstr "Všichni na seznamu jsou proškoleni."
 #: src/portal/components/settings/MicrophoneCheck.tsx:389
 msgid "participant.alert.microphone.access.success"
 msgstr "Everything looks good – you can continue."
-
-#: src/components/settings/AuditLogsCard.tsx:218
-#~ msgid "Everything people in this organisation did in dembrane. Entries cannot be changed."
-#~ msgstr "Vše, co lidé v této organizaci dělali v dembrane. Záznamy nelze měnit."
 
 #: src/components/workspace/FeatureGate.tsx:411
 msgid "Everything you've made here stays as it is."
@@ -6289,7 +6189,6 @@ msgstr "Prozkoumávání"
 #: src/features/sidebar/views/project/ProjectSettingsView.tsx:44
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:60
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:307
-#: src/components/settings/AuditLogsCard.tsx:538
 #: src/components/project/ProjectExportSection.tsx:18
 msgid "Export"
 msgstr "Export"
@@ -6386,7 +6285,6 @@ msgstr "Na tento objekt se faktický stav nevztahuje."
 #: src/routes/admin/AdminSettingsRoute.tsx:2416
 #: src/routes/admin/AdminSettingsRoute.tsx:2478
 #: src/features/sidebar/primitives/NavItem.tsx:285
-#: src/components/settings/AuditLogsCard.tsx:80
 #: src/components/invite/InviteResultsList.tsx:61
 #: src/components/dropzone/UploadConversationDropzone.tsx:913
 #: src/components/billing/BillingManager.tsx:229
@@ -6647,29 +6545,9 @@ msgstr "Filtr"
 msgid "Filter and sort"
 msgstr "Filtrovat a řadit"
 
-#: src/components/settings/AuditLogsCard.tsx:428
-#~ msgid "Filter audit logs by action"
-#~ msgstr "Filter audit logs by action"
-
-#: src/components/settings/AuditLogsCard.tsx:446
-#~ msgid "Filter audit logs by collection"
-#~ msgstr "Filter audit logs by collection"
-
-#: src/components/settings/AuditLogsCard.tsx:417
-#~ msgid "Filter by action"
-#~ msgstr "Filter by action"
-
-#: src/components/settings/AuditLogsCard.tsx:433
-#~ msgid "Filter by collection"
-#~ msgstr "Filter by collection"
-
 #: src/components/training/StaffTrainingPanel.tsx:115
 msgid "Filter by name or id"
 msgstr "Filtrovat podle jména nebo ID"
-
-#: src/components/settings/AuditLogsCard.tsx:599
-msgid "Filters"
-msgstr "Filtry"
 
 #~ msgid "Final"
 #~ msgstr "Finální"
@@ -6741,10 +6619,6 @@ msgstr "Finished"
 #: src/components/conversation/StatePill.tsx:29
 msgid "Finishing"
 msgstr "Dokončuje se"
-
-#: src/components/settings/AuditLogsCard.tsx:610
-msgid "First day"
-msgstr "První den"
 
 #: src/routes/auth/Register.tsx:176
 msgid "First name"
@@ -7332,10 +7206,6 @@ msgstr "Hi"
 msgid "Hi {firstName}"
 msgstr "Hi {firstName}"
 
-#: src/components/settings/AuditLogsCard.tsx:347
-msgid "Hidden"
-msgstr "Hidden"
-
 #: src/components/map/panels/NodeDetailCard.tsx:232
 msgid "Hidden by the Objects filter"
 msgstr "Skryto filtrem objektů"
@@ -7362,10 +7232,6 @@ msgstr "Hidden gem"
 msgid "Hide"
 msgstr "Hide"
 
-#: src/components/settings/AuditLogsCard.tsx:233
-#~ msgid "Hide data"
-#~ msgstr "Hide data"
-
 #: src/routes/organisation/OrganisationRoute.tsx:2058
 msgid "Hide detail"
 msgstr "Hide detail"
@@ -7381,10 +7247,6 @@ msgstr "Skrýt chybějící argumenty"
 #: src/components/workspace/OrganisationUsageRollup.tsx:321
 msgid "Hide projects"
 msgstr "Hide projects"
-
-#: src/components/settings/AuditLogsCard.tsx:230
-#~ msgid "Hide revision data"
-#~ msgstr "Hide revision data"
 
 #: src/components/chat/AgenticChatPanel.tsx:647
 msgid "Hide steps"
@@ -7935,10 +7797,6 @@ msgstr "Fakturace"
 #~ msgid "Invoked by"
 #~ msgstr ""
 
-#: src/components/settings/AuditLogsCard.tsx:309
-msgid "IP address"
-msgstr "IP adresa"
-
 #~ msgid "IP Address"
 #~ msgstr "IP Address"
 
@@ -8204,10 +8062,6 @@ msgstr "pokračovat v analýze pomocí popcornu"
 msgid "Keep editing"
 msgstr "Keep editing"
 
-#: src/components/settings/AuditLogsCard.tsx:395
-msgid "Keep entries for"
-msgstr "Uchovávat záznamy po dobu"
-
 #~ msgid "keep going in this sample project"
 #~ msgstr "pokračovat v tomto ukázkovém projektu"
 
@@ -8306,10 +8160,6 @@ msgstr "Poslední aktivita: {lastActiveAt}"
 #: src/components/conversation/ConversationDrilldownModal.tsx:64
 msgid "Last audio"
 msgstr "Poslední zvuk"
-
-#: src/components/settings/AuditLogsCard.tsx:616
-msgid "Last day"
-msgstr "Poslední den"
 
 #: src/routes/admin/AiBudgetEditor.tsx:151
 msgid "Last day on this budget"
@@ -8690,10 +8540,6 @@ msgstr "Načíst další"
 msgid "Loading"
 msgstr "Načítání"
 
-#: src/components/settings/AuditLogsCard.tsx:419
-#~ msgid "Loading actions..."
-#~ msgstr "Loading actions..."
-
 #. js-lingui-explicit-id
 #: src/portal/components/verify/VerifyArtefactLoading.tsx:13
 msgid "participant.concrete.loading.artefact"
@@ -8701,10 +8547,6 @@ msgstr "Loading artefact"
 
 #~ msgid "Loading audit logs…"
 #~ msgstr "Loading audit logs…"
-
-#: src/components/settings/AuditLogsCard.tsx:436
-#~ msgid "Loading collections..."
-#~ msgstr "Loading collections..."
 
 #: src/routes/project/present/PresentRoute.tsx:894
 msgid "Loading draft"
@@ -9656,7 +9498,6 @@ msgstr "Newest first"
 msgid "Newest First"
 msgstr "Newest First"
 
-#: src/components/settings/AuditLogsCard.tsx:729
 #: src/components/release/ReleaseTimeline.tsx:48
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:314
 msgid "Next"
@@ -9705,10 +9546,6 @@ msgstr "Tento měsíc nebyl účtován žádný účet."
 msgid "No accounts"
 msgstr "Žádné účty"
 
-#: src/components/settings/AuditLogsCard.tsx:642
-msgid "No actions found"
-msgstr "No actions found"
-
 #: src/components/present/AudienceScreen.tsx:1111
 msgid "No activities are selected for this presentation."
 msgstr "Pro tuto prezentaci nejsou vybrané žádné aktivity."
@@ -9741,10 +9578,6 @@ msgstr "V konverzacích tohoto projektu nebyly nalezeny žádné argumenty."
 #: src/components/results/curate/CuratePanel.tsx:47
 msgid "No arguments yet. They appear after the first analysis."
 msgstr "Zatím žádné argumenty. Zobrazí se po první analýze."
-
-#: src/components/settings/AuditLogsCard.tsx:491
-#~ msgid "No audit logs match the current filters."
-#~ msgstr "No audit logs match the current filters."
 
 #: src/components/billing/BillingManager.tsx:1094
 msgid "No billing account yet. Email <0>support@dembrane.com</0> and we'll set one up."
@@ -9790,10 +9623,6 @@ msgstr "Kód nepřišel ani po minutě? Zkontroluj adresu výše a podívej se d
 #: src/routes/auth/Login.tsx:724
 #~ msgid "No code after a minute? Check your spam folder. If someone shared a dembrane page with you, ask them to add you."
 #~ msgstr "Kód nepřišel ani po minutě? Podívej se do složky se spamem. Pokud s tebou někdo sdílel stránku dembrane, požádej ho, ať tě přidá."
-
-#: src/components/settings/AuditLogsCard.tsx:444
-#~ msgid "No collections found"
-#~ msgstr "No collections found"
 
 #: src/components/map/attributes.ts:313
 msgid "No colour"
@@ -9848,10 +9677,6 @@ msgstr "Není nastavena výchozí hodnota (platí správa klientem)"
 #: src/routes/admin/AiBudgetEditor.tsx:152
 msgid "No end date"
 msgstr "Bez data ukončení"
-
-#: src/components/settings/AuditLogsCard.tsx:198
-msgid "No entries match these filters."
-msgstr "Těmto filtrům neodpovídá žádný záznam."
 
 #: src/components/map/panels/NodeDetailCard.tsx:351
 msgid "No evidenced connections."
@@ -10104,10 +9929,6 @@ msgstr "No report found"
 #: src/routes/project/report/ProjectReportRoute.tsx:965
 msgid "No reports yet"
 msgstr "No reports yet"
-
-#: src/components/settings/AuditLogsCard.tsx:705
-msgid "No results"
-msgstr "No results"
 
 #~ msgid "No runs yet"
 #~ msgstr "Zatím žádná spuštění"
@@ -10445,10 +10266,6 @@ msgstr "Zatím není nic uloženo. Asistent sem přidává poznámky během vaš
 msgid "Nothing to suggest from this. Names, places and abbreviations help most."
 msgstr "Z tohohle nelze nic navrhnout. Nejvíc pomáhají jména, místa a zkratky."
 
-#: src/components/settings/AuditLogsCard.tsx:303
-msgid "Object"
-msgstr "Objekt"
-
 #~ msgid "Objects"
 #~ msgstr ""
 
@@ -10506,10 +10323,6 @@ msgstr "Vypnuto: náklady se zaznamenávají, nikdo není blokován"
 msgid "Offline"
 msgstr "Offline"
 
-#: src/components/settings/AuditLogsCard.tsx:108
-#~ msgid "Older entries are removed every night."
-#~ msgstr "Starší záznamy se odstraňují každou noc."
-
 #: src/components/conversation/useConversationList.ts:24
 msgid "Oldest first"
 msgstr "Oldest first"
@@ -10533,10 +10346,6 @@ msgstr "On"
 #: src/routes/admin/AdminSettingsRoute.tsx:789
 msgid "On dembrane-managed billing. Switching to self-serve keeps the tier and shows the customer the checkout to set up card payment."
 msgstr "Fakturaci spravuje dembrane. Přechod na samoobsluhu zachová úroveň a zákazníkovi zobrazí pokladnu pro nastavení platby kartou."
-
-#: src/components/settings/AuditLogsCard.tsx:414
-msgid "On hold until {holdUntil}: entries are kept for {holdMonths} months."
-msgstr "Pozastaveno do {holdUntil}: záznamy se uchovávají {holdMonths} měsíců."
 
 #: src/components/conversation/monitorGrouping.ts:74
 #: src/components/conversation/StatePill.tsx:34
@@ -10639,10 +10448,6 @@ msgstr "Only change this setting in consultation with the responsible person(s) 
 #: src/components/feedback/ReportIssueModal.tsx:91
 msgid "Only images can be attached"
 msgstr "Přikládat lze jen obrázky"
-
-#: src/components/settings/AuditLogsCard.tsx:568
-msgid "Only me"
-msgstr "Jen já"
 
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:361
 msgid "Only organisation admins and owners can create workspaces. Ask an admin on your organisation to create one, or to promote you first."
@@ -11142,7 +10947,6 @@ msgstr "částečně dokončeno"
 
 #: src/portal/components/start/ParticipantInitiateForm.tsx:136
 #: src/portal/components/start/ParticipantInitiateForm.tsx:197
-#: src/components/settings/AuditLogsCard.tsx:86
 #: src/components/report/ConversationStatusTable.tsx:56
 msgid "Participant"
 msgstr "Participant"
@@ -11444,11 +11248,6 @@ msgstr "Period"
 
 #~ msgid "person"
 #~ msgstr "person"
-
-#: src/components/settings/AuditLogsCard.tsx:297
-#: src/components/settings/AuditLogsCard.tsx:622
-msgid "Person"
-msgstr "Osoba"
 
 #: src/components/conversation/RetranscribeConversation.tsx:231
 msgid "Personal information will be replaced with placeholders. Audio playback, download, and retranscription will be disabled for the new conversation."
@@ -11915,7 +11714,6 @@ msgstr "Náhled PR #{number}"
 msgid "Preview: The quick brown fox jumps over the lazy dog."
 msgstr "Preview: The quick brown fox jumps over the lazy dog."
 
-#: src/components/settings/AuditLogsCard.tsx:721
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:305
 msgid "Previous"
 msgstr "Předchozí"
@@ -12023,7 +11821,6 @@ msgstr "project"
 #: src/features/sidebar/hooks/useSearchHits.ts:223
 #: src/features/sidebar/hooks/useSearchHits.ts:256
 #: src/components/workspace/OrganisationProjectsTable.tsx:210
-#: src/components/settings/AuditLogsCard.tsx:656
 msgid "Project"
 msgstr "Project"
 
@@ -12657,14 +12454,6 @@ msgstr "Zpřesnění zobrazuje správný popisek a nelze ho spustit, dokud se ge
 msgid "Refresh"
 msgstr "Refresh"
 
-#: src/components/settings/AuditLogsCard.tsx:524
-msgid "Refresh audit log"
-msgstr "Obnovit auditní protokol"
-
-#: src/components/settings/AuditLogsCard.tsx:230
-#~ msgid "Refresh audit logs"
-#~ msgstr "Refresh audit logs"
-
 #~ msgid "Refresh now"
 #~ msgstr "Obnovit teď"
 
@@ -12686,10 +12475,6 @@ msgstr "Obnovení bude fungovat, jakmile bude služba plátna připravena."
 #: src/components/common/UsageFreshness.tsx:32
 msgid "Refreshing…"
 msgstr "Refreshing…"
-
-#: src/components/settings/AuditLogsCard.tsx:80
-msgid "Refused"
-msgstr "Odmítnuto"
 
 #: src/routes/project/conversation/ProjectConversationRoute.tsx:513
 #: src/routes/project/chat/ProjectChatRoute.tsx:766
@@ -13283,10 +13068,6 @@ msgstr "Vráceno do analýzy"
 msgid "Restoring that wording."
 msgstr "Obnovujeme toto znění."
 
-#: src/components/settings/AuditLogsCard.tsx:306
-msgid "Result"
-msgstr "Výsledek"
-
 #~ msgid "Result type"
 #~ msgstr ""
 
@@ -13384,10 +13165,6 @@ msgstr "Zpět k prezentaci"
 msgid "Review"
 msgstr "Review"
 
-#: src/components/settings/AuditLogsCard.tsx:367
-#~ msgid "Review activity for your workspace. Filter by collection or action, and export the current view for further investigation."
-#~ msgstr "Review activity for your workspace. Filter by collection or action, and export the current view for further investigation."
-
 #: src/components/goal/GoalSuggestionCard.tsx:152
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx:507
 #: src/components/chat/CustomVerificationTopicSuggestionCard.tsx:161
@@ -13436,10 +13213,6 @@ msgstr "Revise"
 
 #~ msgid "Revision {0}"
 #~ msgstr ""
-
-#: src/components/settings/AuditLogsCard.tsx:556
-#~ msgid "Revision #{revisionNumber}"
-#~ msgstr "Revision #{revisionNumber}"
 
 #: src/components/goal/ProjectGoalSection.tsx:197
 msgid "Revision history"
@@ -13516,10 +13289,6 @@ msgstr "Přibližný odhad dokončení přepisu zbývajících nahrávek"
 
 #~ msgid "Roughly how many?"
 #~ msgstr "Přibližně kolik?"
-
-#: src/components/settings/AuditLogsCard.tsx:691
-msgid "Rows per page"
-msgstr "Rows per page"
 
 #: src/components/popcorn/PopcornStart.tsx:115
 msgid "Run"
@@ -13653,7 +13422,6 @@ msgstr "Save template"
 #: src/routes/organisation/OrganisationRoute.tsx:1224
 #: src/routes/admin/AdminSettingsRoute.tsx:457
 #: src/components/workspace/WorkspaceDataOwnershipSection.tsx:108
-#: src/components/settings/AuditLogsCard.tsx:404
 #: src/components/conversation/ConversationDrilldownModal.tsx:155
 msgid "Saved"
 msgstr "Saved"
@@ -14563,10 +14331,6 @@ msgstr "Zobrazit rozpis"
 msgid "Show current arguments"
 msgstr "Zobrazit aktuální argumenty"
 
-#: src/components/settings/AuditLogsCard.tsx:233
-#~ msgid "Show data"
-#~ msgstr "Show data"
-
 #: src/routes/organisation/OrganisationRoute.tsx:2058
 msgid "Show detail"
 msgstr "Show detail"
@@ -14581,10 +14345,6 @@ msgstr "Zobrazit všechny štítky"
 #: src/components/popcorn/PopcornOpeningSettings.tsx:120
 msgid "Show introduction"
 msgstr "Zobrazit úvod"
-
-#: src/components/settings/AuditLogsCard.tsx:666
-msgid "Show IP addresses"
-msgstr "Show IP addresses"
 
 #: src/features/sidebar/views/InboxView.tsx:581
 #: src/components/inbox/Inbox.tsx:493
@@ -14641,10 +14401,6 @@ msgstr "Zobrazit QR kód"
 msgid "Show references"
 msgstr "Show references"
 
-#: src/components/settings/AuditLogsCard.tsx:230
-#~ msgid "Show revision data"
-#~ msgstr "Show revision data"
-
 #: src/components/chat/AgenticChatPanel.tsx:647
 msgid "Show steps"
 msgstr "Zobrazit kroky"
@@ -14688,10 +14444,6 @@ msgstr "Ukázka"
 #: src/components/members/MembersToolbar.tsx:67
 msgid "Showing {0} of {1}"
 msgstr "Showing {0} of {1}"
-
-#: src/components/settings/AuditLogsCard.tsx:707
-msgid "Showing {displayFrom}–{displayTo}"
-msgstr "Zobrazeno {displayFrom}–{displayTo}"
 
 #~ msgid "Showing {displayFrom}–{displayTo} of {totalItems} entries"
 #~ msgstr "Showing {displayFrom}–{displayTo} of {totalItems} entries"
@@ -15302,10 +15054,6 @@ msgstr "Odesláno textem"
 msgid "Subscribe to report notifications."
 msgstr "Přihlaste se k odběru upozornění na zprávy."
 
-#: src/components/settings/AuditLogsCard.tsx:80
-msgid "Succeeded"
-msgstr "Úspěšné"
-
 #: src/components/dropzone/UploadConversationDropzone.tsx:956
 msgid "Success"
 msgstr "Success"
@@ -15493,7 +15241,6 @@ msgid "Switching to another tool"
 msgstr "Přecházím na jiný nástroj"
 
 #: src/components/settings/ColorSchemeSettingsCard.tsx:43
-#: src/components/settings/AuditLogsCard.tsx:87
 msgid "System"
 msgstr "Systém"
 
@@ -16406,10 +16153,6 @@ msgstr "Tento rozhovor je pouze textový, takže k němu není žádný zvuk ke 
 msgid "This deletes the project and all the data in it."
 msgstr "Tímto se smaže projekt i všechna data v něm."
 
-#: src/components/project/ProjectDangerZone.tsx:192
-#~ msgid "This deletes the project and all the data in it. Are you absolutely sure?"
-#~ msgstr "Tím se smaže projekt a všechna jeho data. Jste si naprosto jistí?"
-
 #: src/components/map/panels/BudgetStates.tsx:58
 msgid "This deployment can open maps with up to {maximumCount} arguments."
 msgstr "Toto prostředí může otevřít mapy až s {maximumCount} argumenty."
@@ -16702,10 +16445,6 @@ msgstr "Tímto se účet přepne na fakturaci spravovanou dembrane: žádné aut
 msgid "This record has no billing account."
 msgstr "Tento záznam nemá žádný fakturační účet."
 
-#: src/components/conversation/ConversationDrilldownModal.tsx:258
-#~ msgid "This removes the conversation from the project. This can't be undone."
-#~ msgstr "Tímto se rozhovor z projektu odstraní. Tuto akci nelze vrátit zpět."
-
 #. placeholder {0}: revokeTarget?.app_user_name ?? "this person"
 #: src/components/training/TrainingRowActions.tsx:344
 msgid "This removes the one-year license for {0}. They will no longer count as trained and lose access to high-risk settings. Only do this if the license was granted by mistake."
@@ -16886,7 +16625,6 @@ msgstr "Tier"
 msgid "Tier changed"
 msgstr "Úroveň změněna"
 
-#: src/components/settings/AuditLogsCard.tsx:218
 #: src/components/report/ScheduleDateTimePicker.tsx:95
 msgid "Time"
 msgstr "Time"
@@ -16900,10 +16638,6 @@ msgstr "Čas nebyl zaznamenán"
 #: src/components/conversation/ConversationDrilldownModal.tsx:77
 msgid "Timeline"
 msgstr "Časová osa"
-
-#: src/components/settings/AuditLogsCard.tsx:250
-#~ msgid "Timestamp"
-#~ msgstr "Timestamp"
 
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:765
 msgid "Timestamps and duration"
@@ -17468,7 +17202,6 @@ msgid "Undo withdrawal"
 msgstr "Zrušit stažení"
 
 #: src/routes/admin/aiCostBreakdown.ts:41
-#: src/components/settings/AuditLogsCard.tsx:88
 #: src/components/project/ProjectSharingModal.tsx:360
 #: src/components/project/ProjectListItem.tsx:97
 #: src/components/project/ProjectListItem.tsx:258
@@ -18535,10 +18268,6 @@ msgstr "O čem to je, kdo se účastní a kde? Můžete také vložit program ne
 #~ msgid "What is it?"
 #~ msgstr "O co jde?"
 
-#: src/components/settings/AuditLogsCard.tsx:517
-msgid "What people in this organisation did in dembrane."
-msgstr "Co lidé z této organizace dělali v dembrane."
-
 #: src/routes/onboarding/OnboardingRoute.tsx:629
 msgid "What problem are you trying to solve with dembrane?"
 msgstr "Jaký problém chcete s dembrane vyřešit?"
@@ -18612,10 +18341,6 @@ msgstr "Co chcete udělat?"
 #: src/components/chat/ChatModeSelector.tsx:200
 msgid "What would you like to explore?"
 msgstr "What would you like to explore?"
-
-#: src/components/settings/AuditLogsCard.tsx:223
-#~ msgid "What you did in dembrane."
-#~ msgstr "Co jste dělali v dembrane."
 
 #: src/components/map/panels/HistoryPanel.tsx:118
 msgid "What you spotlight is kept here: click an argument, or rest the cursor on a cluster until the circle closes."
@@ -18735,10 +18460,6 @@ msgstr "Který pracovní prostor?"
 msgid "While people talk, the text appears piece by piece."
 msgstr "Zatímco lidé mluví, text se objevuje postupně."
 
-#: src/components/roles/AccessReportPanel.tsx:291
-#~ msgid "Who can open what, how they got that access, and what each role allows. Blank fields were not recorded at the time."
-#~ msgstr "Kdo může co otevřít, jak k přístupu přišel a co která role dovoluje. Prázdná pole se tehdy nezaznamenávala."
-
 #: src/components/project/ProjectUsageAndSharing.tsx:220
 msgid "Who can see and collaborate on this project."
 msgstr "Kdo může tento projekt vidět a spolupracovat na něm."
@@ -18857,7 +18578,6 @@ msgstr "Pracujeme na vaší odpovědi..."
 #: src/features/sidebar/hooks/useSearchHits.ts:166
 #: src/components/workspace/OrganisationUsageRollup.tsx:382
 #: src/components/workspace/OrganisationProjectsTable.tsx:215
-#: src/components/settings/AuditLogsCard.tsx:646
 #: src/components/chat/TemplatesModal.tsx:582
 msgid "Workspace"
 msgstr "Workspace"
