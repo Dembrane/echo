@@ -241,7 +241,7 @@ msgid "{0, plural, one {# transcribing} other {# transcribing}}"
 msgstr "{0, plural, one {# транскрибується} few {# транскрибуються} many {# транскрибуються} other {# транскрибуються}}"
 
 #. placeholder {0}: views?.total ?? 0
-#: src/routes/project/report/ProjectReportRoute.tsx:1129
+#: src/routes/project/report/ProjectReportRoute.tsx:1133
 msgid "{0, plural, one {# view} other {# views}}"
 msgstr "{0, plural, one {# перегляд} few {# перегляди} many {# переглядів} other {# перегляду}}"
 
@@ -1221,7 +1221,7 @@ msgstr "Новий помічник і монітор наживо"
 msgid "A new free plan"
 msgstr "Новий безкоштовний тариф"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:488
+#: src/routes/project/report/ProjectReportRoute.tsx:492
 msgid "A new report will be automatically generated and published at the scheduled time."
 msgstr "A new report will be automatically generated and published at the scheduled time."
 
@@ -2191,11 +2191,11 @@ msgstr "Відновлено попереднє формулювання"
 #~ msgid "An email notification will be sent to {0} participant{1}. Do you want to proceed?"
 #~ msgstr "An email notification will be sent to {0} participant{1}. Do you want to proceed?"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1299
+#: src/routes/project/report/ProjectReportRoute.tsx:1303
 msgid "An email notification will be sent to {participantCount, plural, one {# participant} other {# participants}}. Do you want to proceed?"
 msgstr "Сповіщення електронною поштою буде надіслано {participantCount, plural, one {# учаснику} few {# учасникам} many {# учасникам} other {# учасникам}}. Продовжити?"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1309
+#: src/routes/project/report/ProjectReportRoute.tsx:1313
 msgid "An email notification will be sent to participants. Do you want to proceed?"
 msgstr "Учасникам буде надіслано сповіщення електронною поштою. Продовжити?"
 
@@ -2257,7 +2257,7 @@ msgstr "Аналіз | dembrane"
 #~ msgstr "Запуски аналізу"
 
 #: src/routes/project/report/ProjectReportRoute.tsx:211
-#: src/routes/project/report/ProjectReportRoute.tsx:1144
+#: src/routes/project/report/ProjectReportRoute.tsx:1148
 msgid "Analytics"
 msgstr "Analytics"
 
@@ -2370,7 +2370,7 @@ msgstr "Будь-який тег"
 msgid "Anyone in your organisation can find this workspace. Admins can join; members can request access."
 msgstr "Будь-хто у вашій організації може знайти цей робочий простір. Адміністратори можуть приєднатися, а учасники: подати запит на доступ."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1013
+#: src/routes/project/report/ProjectReportRoute.tsx:1017
 msgid "Anyone with the link can read it. No login, and no transcripts."
 msgstr "Будь-хто з посиланням може його прочитати. Без входу й без транскриптів."
 
@@ -2492,7 +2492,7 @@ msgstr "Are you sure you want to delete this conversation? This action cannot be
 msgid "Are you sure you want to delete this project? This action cannot be undone."
 msgstr "Are you sure you want to delete this project? This action cannot be undone."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1324
+#: src/routes/project/report/ProjectReportRoute.tsx:1328
 msgid "Are you sure you want to delete this report? This action cannot be undone."
 msgstr "Are you sure you want to delete this report? This action cannot be undone."
 
@@ -2878,7 +2878,7 @@ msgstr "Немає на місці"
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:762
 #: src/routes/project/CreateProjectRoute.tsx:528
 #: src/routes/project/CreateProjectRoute.tsx:767
-#: src/routes/project/report/ProjectReportRoute.tsx:521
+#: src/routes/project/report/ProjectReportRoute.tsx:525
 #: src/routes/organisation/OrganisationRoute.tsx:765
 #: src/routes/onboarding/OnboardingRoute.tsx:551
 #: src/routes/auth/Register.tsx:303
@@ -3288,7 +3288,7 @@ msgstr "Скасувати тариф"
 msgid "Cancel request"
 msgstr "Скасувати запит"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:561
+#: src/routes/project/report/ProjectReportRoute.tsx:565
 msgid "Cancel schedule"
 msgstr "Cancel schedule"
 
@@ -3320,7 +3320,7 @@ msgstr "Скасування зупиняє автоматичне поновл�
 msgid "Cannot add empty conversation"
 msgstr "Cannot add empty conversation"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:538
+#: src/routes/project/report/ProjectReportRoute.tsx:542
 msgid "Cannot reschedule within 10 minutes of the scheduled time"
 msgstr "Cannot reschedule within 10 minutes of the scheduled time"
 
@@ -4072,7 +4072,7 @@ msgstr "Підтвердьте пароль"
 #~ msgid "Confirm Publishing"
 #~ msgstr "Confirm Publishing"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:513
+#: src/routes/project/report/ProjectReportRoute.tsx:517
 msgid "Confirm reschedule"
 msgstr "Confirm reschedule"
 
@@ -4362,7 +4362,7 @@ msgstr "Розмови: {0}"
 msgid "participant.refine.cooling.down"
 msgstr "Cooling down. Available in {0}"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1092
+#: src/routes/project/report/ProjectReportRoute.tsx:1096
 #: src/portal/components/ParticipantShareModal.tsx:111
 #: src/portal/components/start/InAppBrowserNotice.tsx:66
 #: src/portal/components/conversation/text/ParticipantConversationText.tsx:237
@@ -4423,7 +4423,7 @@ msgstr "Копіювати посилання"
 #~ msgid "Copy link to clipboard"
 #~ msgstr "Copy link to clipboard"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1094
+#: src/routes/project/report/ProjectReportRoute.tsx:1098
 msgid "Copy report content"
 msgstr "Copy report content"
 
@@ -5098,7 +5098,7 @@ msgstr "За замовчуванням: {defaultValue}"
 msgid "Delegate multi-step analysis with live tool execution"
 msgstr "Delegate multi-step analysis with live tool execution"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1325
+#: src/routes/project/report/ProjectReportRoute.tsx:1329
 #: src/portal/components/conversation/UserChunkMessage.tsx:100
 #: src/components/workspace/OrganisationProjectsTable.tsx:164
 #: src/components/project/ProjectTagsInput.tsx:121
@@ -5148,8 +5148,8 @@ msgstr "Delete project"
 #~ msgid "Delete Project"
 #~ msgstr "Delete Project"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1106
-#: src/routes/project/report/ProjectReportRoute.tsx:1323
+#: src/routes/project/report/ProjectReportRoute.tsx:1110
+#: src/routes/project/report/ProjectReportRoute.tsx:1327
 msgid "Delete report"
 msgstr "Delete report"
 
@@ -5540,7 +5540,7 @@ msgstr "Завантажити всі стенограми"
 msgid "Download as"
 msgstr "Download as"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1065
+#: src/routes/project/report/ProjectReportRoute.tsx:1069
 msgid "Download as PDF"
 msgstr "Завантажити як PDF"
 
@@ -5762,7 +5762,7 @@ msgstr "Редагувати ціль"
 msgid "Edit methodology"
 msgstr "Редагувати методологію"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1182
+#: src/routes/project/report/ProjectReportRoute.tsx:1186
 msgid "Edit mode"
 msgstr "Edit mode"
 
@@ -6211,7 +6211,7 @@ msgstr "Приклад даних вебхука"
 msgid "Exceeds seat cap. Overage billing applies."
 msgstr "Перевищує ліміт місць. Застосовується додаткова плата."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1190
+#: src/routes/project/report/ProjectReportRoute.tsx:1194
 #: src/routes/project/canvas/CanvasRoute.tsx:618
 #: src/routes/project/canvas/CanvasRoute.tsx:623
 msgid "Exit fullscreen"
@@ -6503,7 +6503,7 @@ msgstr "Failed to remove avatar"
 msgid "Failed to remove logo"
 msgstr "Failed to remove logo"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:504
+#: src/routes/project/report/ProjectReportRoute.tsx:508
 msgid "Failed to reschedule. Please choose a time further in the future and try again."
 msgstr "Не вдалося перепланувати. Будь ласка, оберiть час далi у майбутньому та спробуйте знову."
 
@@ -6964,7 +6964,7 @@ msgstr "На весь екран"
 msgid "Full transcript (when available)"
 msgstr "Full transcript (when available)"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1190
+#: src/routes/project/report/ProjectReportRoute.tsx:1194
 msgid "Fullscreen"
 msgstr "Fullscreen"
 
@@ -7038,7 +7038,7 @@ msgstr "Створюйте назви розмов автоматично, з м
 msgid "Generate map"
 msgstr "Згенерувати мапу"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:532
+#: src/routes/project/report/ProjectReportRoute.tsx:536
 #: src/components/report/UpdateReportModalButton.tsx:349
 #: src/components/report/CreateReportForm.tsx:350
 msgid "Generate now"
@@ -7278,7 +7278,7 @@ msgid "Guide the report"
 msgstr "Guide the report"
 
 #: src/routes/project/report/ProjectReportRoute.tsx:341
-#: src/routes/project/report/ProjectReportRoute.tsx:1171
+#: src/routes/project/report/ProjectReportRoute.tsx:1175
 msgid "Guided"
 msgstr "З керiвництвом"
 
@@ -7690,7 +7690,7 @@ msgstr "Вхідні"
 msgid "incl. {deleted} from removed accounts"
 msgstr "вкл. {deleted} з видалених акаунтів"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1017
+#: src/routes/project/report/ProjectReportRoute.tsx:1021
 msgid "Include portal link"
 msgstr "Include portal link"
 
@@ -9283,7 +9283,7 @@ msgstr "more"
 msgid "More"
 msgstr "Більше"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1075
+#: src/routes/project/report/ProjectReportRoute.tsx:1079
 msgid "More actions"
 msgstr "More actions"
 
@@ -10088,8 +10088,8 @@ msgstr "Даних звіту немає"
 msgid "No report found"
 msgstr "No report found"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:807
-#: src/routes/project/report/ProjectReportRoute.tsx:966
+#: src/routes/project/report/ProjectReportRoute.tsx:811
+#: src/routes/project/report/ProjectReportRoute.tsx:970
 msgid "No reports yet"
 msgstr "No reports yet"
 
@@ -12207,14 +12207,14 @@ msgstr "Провайдер: {provider}"
 msgid "Public page"
 msgstr "Публічна сторінка"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1315
+#: src/routes/project/report/ProjectReportRoute.tsx:1319
 msgid "Publish"
 msgstr "Publish"
 
 #~ msgid "Publish changes"
 #~ msgstr "Опублікувати зміни"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1296
+#: src/routes/project/report/ProjectReportRoute.tsx:1300
 msgid "Publish report"
 msgstr "Опублікувати звіт"
 
@@ -12992,8 +12992,8 @@ msgstr "Генерація звітів триває у фоновому реж�
 msgid "Report generation in progress..."
 msgstr "Report generation in progress..."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:791
-#: src/routes/project/report/ProjectReportRoute.tsx:1258
+#: src/routes/project/report/ProjectReportRoute.tsx:795
+#: src/routes/project/report/ProjectReportRoute.tsx:1262
 msgid "Report generation was cancelled. You can start a new report below."
 msgstr "Report generation was cancelled. You can start a new report below."
 
@@ -13021,7 +13021,7 @@ msgstr "Звіт не згенеровано"
 msgid "Report ready"
 msgstr "Звіт готовий"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:485
+#: src/routes/project/report/ProjectReportRoute.tsx:489
 msgid "Report scheduled"
 msgstr "Report scheduled"
 
@@ -13049,7 +13049,7 @@ msgstr "Звіт оновлено"
 msgid "Report updated · {0}"
 msgstr "Звіт оновлено · {0}"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:926
+#: src/routes/project/report/ProjectReportRoute.tsx:930
 msgid "Reports"
 msgstr "Reports"
 
@@ -13162,12 +13162,12 @@ msgstr "Required"
 #~ msgid "Rerun popcorn?"
 #~ msgstr "Запустити Popcorn знову?"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:549
+#: src/routes/project/report/ProjectReportRoute.tsx:553
 #: src/components/training/TrainingRowActions.tsx:150
 msgid "Reschedule"
 msgstr "Reschedule"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:498
+#: src/routes/project/report/ProjectReportRoute.tsx:502
 msgid "Reschedule to"
 msgstr "Перепланувати на"
 
@@ -14705,7 +14705,7 @@ msgstr "Показано аргументи одного результату."
 msgid "Showing the first {0} of {shownCount} matches. Narrow the search to see the rest."
 msgstr "Показано перші {0} із {shownCount} збігів. Звузьте пошук, щоб побачити решту."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:902
+#: src/routes/project/report/ProjectReportRoute.tsx:906
 msgid "Showing your most recent completed report."
 msgstr "Showing your most recent completed report."
 
@@ -14848,12 +14848,12 @@ msgstr "Something went wrong"
 msgid "participant.conversation.error"
 msgstr "Something went wrong"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:897
+#: src/routes/project/report/ProjectReportRoute.tsx:901
 msgid "Something went wrong generating your latest report."
 msgstr "Something went wrong generating your latest report."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:799
-#: src/routes/project/report/ProjectReportRoute.tsx:1268
+#: src/routes/project/report/ProjectReportRoute.tsx:803
+#: src/routes/project/report/ProjectReportRoute.tsx:1272
 msgid "Something went wrong generating your report."
 msgstr "Something went wrong generating your report."
 
@@ -16120,7 +16120,7 @@ msgstr "Протиріччя між бажаннями людей, переві�
 msgid "The random walk will surface nodes here once available."
 msgstr "Вузли з'являтимуться тут під час випадкового перегляду, щойно будуть доступні."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1018
+#: src/routes/project/report/ProjectReportRoute.tsx:1022
 msgid "The report ends with an invitation to add your voice."
 msgstr "Звіт завершується запрошенням додати свій голос."
 
@@ -19073,7 +19073,7 @@ msgstr "Ви можете скасувати це пізніше в розділ
 #~ msgid "You can skip this and add them later."
 #~ msgstr "Ви можете пропустити це й додати їх пізніше."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1274
+#: src/routes/project/report/ProjectReportRoute.tsx:1278
 msgid "You can try again below."
 msgstr "You can try again below."
 
@@ -19522,7 +19522,7 @@ msgstr "Ваше запрошення вже було прийнято, але �
 msgid "Your last payment didn't go through. Your plan stays active. Update your payment method or retry the charge to settle up."
 msgstr "Останній платіж не пройшов. Ваш тариф залишається активним. Оновіть спосіб оплати або повторіть списання, щоб розрахуватися."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:888
+#: src/routes/project/report/ProjectReportRoute.tsx:892
 msgid "Your latest report generation was cancelled. Showing your most recent completed report."
 msgstr "Your latest report generation was cancelled. Showing your most recent completed report."
 

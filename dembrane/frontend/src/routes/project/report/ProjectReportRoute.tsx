@@ -465,13 +465,17 @@ function ScheduledReportView({
 	};
 
 	const scheduledTime = report.scheduled_at
-		? new Intl.DateTimeFormat(i18n.locale, {
-				day: "numeric",
-				hour: "numeric",
-				minute: "2-digit",
-				month: "short",
-				weekday: "short",
-			}).format(new Date(report.scheduled_at))
+		? // English keeps the browser's own regional order.
+			new Intl.DateTimeFormat(
+				i18n.locale.startsWith("en") ? undefined : i18n.locale,
+				{
+					day: "numeric",
+					hour: "numeric",
+					minute: "2-digit",
+					month: "short",
+					weekday: "short",
+				},
+			).format(new Date(report.scheduled_at))
 		: "";
 
 	// Disable reschedule if less than 10 minutes until scheduled time
