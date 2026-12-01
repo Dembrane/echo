@@ -93,8 +93,13 @@ affects, including accounts that are not in your organisation.
 
 From then on, for every address on your verified domains:
 
-- passwords, emailed codes, new sign-ups, password reset and Google login are refused;
-- people who are already logged in stay logged in until their session ends.
+- passwords, emailed codes, new sign-ups, password reset and Google login are refused.
+
+Switching it on logs those accounts out wherever they did not log in with Microsoft, your own
+included if you logged in with a password. Agents connected to those accounts lose their access.
+The same happens to the accounts on a domain you verify while the requirement is on, and to
+owners when you remove their backup. Owners covered by [the backup](#the-backup-for-owners)
+stay logged in.
 
 > [!IMPORTANT]
 > The dembrane mobile app logs in with a password. People on a domain that requires Microsoft
@@ -110,6 +115,8 @@ owner? Use your password". Emailed codes are never part of this backup.
 Make sure at least one owner has two-step verification on before you require Microsoft. If you
 switch the backup off and the Microsoft setup breaks, only dembrane support can switch the
 requirement off for you.
+
+Every owner gets a notice in dembrane when the requirement or the backup is switched off.
 
 ## The client secret expires
 

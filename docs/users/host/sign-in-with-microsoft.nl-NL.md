@@ -27,9 +27,9 @@ dembrane vraagt Microsoft wie er inlogt, en niets anders.
 - Er worden geen tokens bewaard: niet het ID-token, geen toegangstoken en geen
   vernieuwingstoken.
 
-dembrane bewaart je tenant-ID, je client-ID, het clientgeheim (versleuteld, nooit meer
+dembrane bewaart je tenant-id, je client-id, het clientgeheim (versleuteld, nooit meer
 zichtbaar), de verloopdatum die je invult en, voor iedereen die zo inlogt, de combinatie van
-tenant-ID en object-ID die het Microsoft-account aanwijst.
+tenant-id en object-ID die het Microsoft-account aanwijst.
 
 `preferred_username` wordt alleen gebruikt als het token geen claim `email` heeft en de
 gebruikersnaam een adres op een van je geverifieerde domeinen is.
@@ -98,8 +98,14 @@ hoeveel accounts het gaat, ook accounts die niet in je organisatie zitten.
 Vanaf dan, voor elk adres op je geverifieerde domeinen:
 
 - wachtwoorden, codes per e-mail, nieuwe registraties, wachtwoordherstel en inloggen met Google
-  worden geweigerd;
-- wie al is ingelogd, blijft dat tot de sessie afloopt.
+  worden geweigerd.
+
+Zet je de verplichting aan, dan worden die accounts uitgelogd overal waar ze niet met Microsoft
+zijn ingelogd, ook je eigen account als je met een wachtwoord was ingelogd. Agents die aan die
+accounts gekoppeld zijn, verliezen hun toegang. Hetzelfde gebeurt met de accounts op een domein
+dat je verifieert terwijl de verplichting aanstaat, en met eigenaren als je hun vangnet
+verwijdert. Eigenaren die onder [het vangnet](#het-vangnet-voor-eigenaren) vallen, blijven
+ingelogd.
 
 > [!IMPORTANT]
 > De mobiele app van dembrane logt in met een wachtwoord. Mensen op een domein waarvoor
@@ -117,6 +123,9 @@ Zorg dat minstens één eigenaar tweestapsverificatie aan heeft voordat je Micro
 Zet je het vangnet uit en werkt de Microsoft-instelling niet meer, dan kan alleen
 dembrane-support de verplichting voor je uitzetten.
 
+Alle eigenaren krijgen in dembrane een melding als de verplichting of het vangnet wordt
+uitgezet.
+
 ## Het clientgeheim verloopt
 
 Een clientgeheim heeft een looptijd die je in Microsoft kiest, hoogstens 24 maanden. Is die
@@ -128,8 +137,8 @@ Vervangen: maak in Microsoft een nieuw geheim, kies in dembrane "Gegevens bewerk
 nieuwe waarde met de verloopdatum en kies "Opslaan". Test daarna opnieuw. Een verplichting die
 aanstaat, blijft aan.
 
-Verander je de client-ID, dan gaat de verplichting uit tot je opnieuw hebt getest. Verander je
-de tenant-ID, dan moet je ook elk domein opnieuw verifiëren, met een nieuw DNS-record. Hetzelfde
+Verander je de client-id, dan gaat de verplichting uit tot je opnieuw hebt getest. Verander je
+de tenant-id, dan moet je ook elk domein opnieuw verifiëren, met een nieuw DNS-record. Hetzelfde
 geldt als je de koppeling verwijdert.
 
 Uitloggen bij dembrane logt je niet uit bij Microsoft.
@@ -144,6 +153,6 @@ Uitloggen bij dembrane logt je niet uit bij Microsoft.
 | Microsoft heeft je e-mailadres niet gedeeld | Vul in Microsoft Entra het veld "E-mail" van de gebruiker in. |
 | Je hebt in Microsoft geen toegang gekregen | Wijs de persoon toe onder "Bedrijfstoepassingen", "Gebruikers en groepen". |
 | Je IT-beheerder moet dembrane nog goedkeuren | Verleen beheerderstoestemming onder "API-machtigingen". |
-| Inloggen met Microsoft is niet goed ingesteld | Controleer de client-ID, de waarde van het geheim en de omleidings-URI, en test opnieuw. |
+| Inloggen met Microsoft is niet goed ingesteld | Controleer de client-id, de waarde van het geheim en de omleidings-URI, en test opnieuw. |
 | Het inloggen met Microsoft is verlopen | Voeg een nieuw clientgeheim toe. |
 | Het inloggen duurde te lang of was al gebruikt | Begin opnieuw en rond het binnen vijf minuten af bij Microsoft. |
