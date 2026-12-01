@@ -49,6 +49,19 @@ const items = [
 		object_name: null,
 		object_type: "conversation",
 	}),
+	entry({
+		action: "session_policy.change",
+		action_label: "Change time-outs",
+		id: 3,
+		object_id: "o1",
+		object_label: "Time-outs",
+		object_name: null,
+		object_type: "session_policy",
+		project_id: null,
+		project_name: null,
+		workspace_id: null,
+		workspace_name: null,
+	}),
 ];
 
 vi.mock("@/components/settings/hooks", () => ({
@@ -127,6 +140,15 @@ describe("AuditLogsCard", () => {
 		fireEvent.click(screen.getByLabelText("Show IP addresses"));
 		expect(screen.getAllByRole("columnheader")).toHaveLength(6);
 		expect(screen.getAllByText("198.51.100.23")).toHaveLength(items.length);
+	});
+
+	it("keeps a word with a hyphen whole on a phone", async () => {
+		phone = true;
+		renderCard();
+		const [, , third] = await screen.findAllByRole("article");
+		const word = within(third as HTMLElement).getByText("time-outs");
+		expect(word.className).toContain("inline-block");
+		expect(third?.textContent).toMatch(/^Change time-outs/);
 	});
 
 	it("stacks the entries on a phone instead of a table", async () => {

@@ -31,7 +31,7 @@ import {
 	FileJsIcon,
 	FunnelIcon,
 } from "@phosphor-icons/react";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { toast } from "@/components/common/Toaster";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { notifyError } from "@/components/error/notifyError";
@@ -92,6 +92,23 @@ const actorLabel = ({ actor }: AuditLogEntry) => {
 /** Below Mantine's "sm", where six columns no longer fit the screen. */
 const PHONE = "(max-width: 47.99em)";
 
+/**
+ * Text that wraps at its spaces: a word with a hyphen moves to the next line whole, and
+ * breaks only where it is longer than the line.
+ */
+const WholeWords = ({ text }: { text: string }) =>
+	text.split(" ").map((word, index) => (
+		// biome-ignore lint/suspicious/noArrayIndexKey: the words never change places.
+		<Fragment key={index}>
+			{index > 0 ? " " : null}
+			{word.includes("-") ? (
+				<span className="inline-block max-w-full">{word}</span>
+			) : (
+				word
+			)}
+		</Fragment>
+	));
+
 const Person = ({
 	entry,
 	phone = false,
@@ -108,7 +125,7 @@ const Person = ({
 			{/* A name given instead of an address wraps: cut, it would lose the name and
 			    keep only who they are with. A phone has no hover, so there all of it shows. */}
 			<Text
-				size="sm"
+				size={phone ? "xs" : "sm"}
 				c={phone ? "dimmed" : undefined}
 				className={
 					name
@@ -120,13 +137,16 @@ const Person = ({
 				title={label}
 			>
 				{/* An address too long for the line breaks before its domain. */}
-				{phone && domain ? (
+				{!phone ? (
+					label
+				) : domain ? (
 					<>
-						{user}@<wbr />
-						{domain}
+						<WholeWords text={`${user}@`} />
+						<wbr />
+						<WholeWords text={domain} />
 					</>
 				) : (
-					label
+					<WholeWords text={label} />
 				)}
 			</Text>
 			{kind === "staff" && !name ? (
@@ -166,22 +186,24 @@ const ActedOn = ({
 	const below = [id && name ? entry.object_label : null, where]
 		.filter(Boolean)
 		.join(" · ");
+	// A table's column takes its width from its words, so only a phone keeps them whole.
+	const words = (text: string) => (muted ? <WholeWords text={text} /> : text);
 	return (
 		<>
 			{id ? (
 				<Text
-					size="sm"
+					size={muted ? "xs" : "sm"}
 					c={muted ? "dimmed" : undefined}
 					className="break-words"
 					title={id}
 				>
 					{/* The end of an id: items made close together share its start. */}
-					{name ?? `${entry.object_label} ${id.slice(-8)}`}
+					{words(name ?? `${entry.object_label} ${id.slice(-8)}`)}
 				</Text>
 			) : null}
 			{below ? (
 				<Text size="xs" c="dimmed" className="break-words">
-					{below}
+					{words(below)}
 				</Text>
 			) : null}
 		</>
@@ -273,8 +295,13 @@ const EntryList = ({
 						wrap="nowrap"
 						gap="xs"
 					>
-						<Text fw={500} className="min-w-0 break-words" title={entry.action}>
-							{entry.action_label}
+						<Text
+							size="sm"
+							fw={500}
+							className="min-w-0 break-words"
+							title={entry.action}
+						>
+							<WholeWords text={entry.action_label} />
 						</Text>
 						<Result entry={entry} />
 					</Group>
@@ -288,7 +315,7 @@ const EntryList = ({
 						{formatTimestamp(entry.timestamp)}
 					</Text>
 					{showIps && entry.ip ? (
-						<Text size="sm" c="dimmed" className="break-all font-mono">
+						<Text size="xs" c="dimmed" className="break-all font-mono">
 							{entry.ip}
 						</Text>
 					) : null}
