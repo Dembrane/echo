@@ -148,8 +148,9 @@ export const DeletionLog = ({ scope }: { scope: Scope }) => {
 										<Text size="sm">{r.requested_by_name ?? ""}</Text>
 									</Table.Td>
 									<Table.Td>
+										{/* One under the other: both fit beside the fixed column on a phone. */}
 										{r.status === "destroyed" && (
-											<Group gap="xs" wrap="nowrap">
+											<Stack gap={2} align="flex-start">
 												<Button
 													component="a"
 													size="compact-xs"
@@ -174,7 +175,7 @@ export const DeletionLog = ({ scope }: { scope: Scope }) => {
 												>
 													Nederlands
 												</Button>
-											</Group>
+											</Stack>
 										)}
 									</Table.Td>
 								</Table.Tr>
