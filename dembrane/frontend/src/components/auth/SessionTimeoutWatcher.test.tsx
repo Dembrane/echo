@@ -11,9 +11,11 @@ import {
 	waitFor,
 } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { signIn, signInWithCode } from "@/lib/auth";
 import {
 	clearTimedOut,
 	rememberSessionState,
+	reportTimedOut,
 	type SessionState,
 	timedOutReason,
 	watchFetchForTimeouts,
@@ -132,6 +134,21 @@ describe("watchFetchForTimeouts", () => {
 		await fetch("/api/v2/me");
 		expect(timedOutReason()).toBeNull();
 		unwatch();
+	});
+});
+
+describe("a new sign-in", () => {
+	it("starts with no time-out to explain, however it signed in", async () => {
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(async () => new Response("{}", { status: 200 })),
+		);
+		reportTimedOut("idle");
+		await signInWithCode("host@example.org", "123456");
+		expect(timedOutReason()).toBeNull();
+		reportTimedOut("absolute");
+		await signIn("host@example.org", "a-password");
+		expect(timedOutReason()).toBeNull();
 	});
 });
 

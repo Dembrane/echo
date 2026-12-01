@@ -21,7 +21,7 @@ import {
 } from "@/lib/auth";
 import { emitAuthCacheBoundary } from "@/lib/authCacheBoundary";
 import { ensureOk } from "@/lib/errors/read";
-import { clearTimedOut, timedOutReason } from "@/lib/sessionTimeout";
+import { timedOutReason } from "@/lib/sessionTimeout";
 import { isAuthPath } from "../utils/authPaths";
 import { describeAuthError } from "../utils/errorUtils";
 
@@ -196,7 +196,6 @@ export const useLoginMutation = () => {
 				clearAllDrafts();
 			}
 			emitAuthCacheBoundary();
-			clearTimedOut();
 			await queryClient.invalidateQueries({ queryKey: ["auth", "session"] });
 		},
 	});

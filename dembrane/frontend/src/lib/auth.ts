@@ -1,4 +1,5 @@
 import { ADMIN_BASE_URL, API_BASE_URL } from "@/config";
+import { clearTimedOut } from "@/lib/sessionTimeout";
 
 // Better Auth endpoints on the platform API. Errors are thrown in the
 // { errors: [{ message, extensions: { code } }] } shape the auth pages already
@@ -123,7 +124,7 @@ export async function signIn(
 		email,
 		password,
 	});
-	if (!res.twoFactorRedirect) return;
+	if (!res.twoFactorRedirect) return clearTimedOut();
 	if (!otp) throw new AuthError("Two-factor code required.", "INVALID_OTP");
 	try {
 		await post("/two-factor/verify-totp", { code: otp });
@@ -132,6 +133,7 @@ export async function signIn(
 		if (e instanceof AuthError && e.status === 429) throw e;
 		throw new AuthError("Invalid user OTP.", "INVALID_OTP");
 	}
+	clearTimedOut();
 }
 
 /**
@@ -147,6 +149,7 @@ export async function signInWithCode(
 	otp: string,
 ): Promise<void> {
 	await post("/sign-in/email-otp", { email, otp });
+	clearTimedOut();
 }
 
 export async function signOut(): Promise<void> {
