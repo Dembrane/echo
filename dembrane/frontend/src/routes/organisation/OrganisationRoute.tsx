@@ -282,7 +282,12 @@ function RoleBadgeMenu({
 		);
 	}
 	return (
-		<Menu shadow="md" width={140} position="bottom-start">
+		<Menu
+			shadow="md"
+			// Role names an organisation made itself need the room to stay on one line.
+			width={customOptions.length > 0 ? 200 : 140}
+			position="bottom-start"
+		>
 			<Menu.Target>
 				<Badge
 					component="button"
