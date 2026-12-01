@@ -7,7 +7,7 @@ import { Writable } from "node:stream";
 import { Access, DrizzleAccessStore, DrizzleStaffAudit } from "@dembrane/access";
 import { ensureUser } from "@dembrane/accounts";
 import { LocalMedia } from "@dembrane/audio";
-import { auditTrail, auditWriter, runAuditPurge } from "@dembrane/audit";
+import { auditTrail, auditWriter, KINDS, runAuditPurge } from "@dembrane/audit";
 import { createAuth, identityAccount } from "@dembrane/auth";
 import { createBilling, FakeMollie } from "@dembrane/billing";
 import { loadConfig, publicValues } from "@dembrane/config";
@@ -580,6 +580,21 @@ run("the organisation audit trail, through the whole API", () => {
       headers,
     });
     expect(only(rest.entries)).toMatchObject({ actor_kind: "agent", action: "transcript.view" });
+  });
+
+  test("every kind of object a route can name is looked up in the real schema", async () => {
+    // A lookup that names a column the schema lacks would only show as a log line.
+    for (const kind of KINDS)
+      expect([
+        kind,
+        await trail.resolve({ kind, id: kind === "report" ? "999999" : newId() }),
+      ]).toEqual([kind, null]);
+    expect(await trail.resolve({ kind: "conversation", id: conversation })).toEqual([
+      { orgId: harbour.org, workspaceId: harbour.workspace, projectId: harbour.project },
+    ]);
+    expect(await trail.resolve({ kind: "billing_account", id: harbour.billing })).toEqual([
+      { orgId: harbour.org, workspaceId: null, projectId: null },
+    ]);
   });
 
   test("no request body, content or secret is stored", async () => {

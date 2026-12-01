@@ -7,6 +7,7 @@ export {
   fieldRefs,
   isStorableId,
   isUuidText,
+  KINDS,
   type Kind,
   paramKind,
   type Ref,

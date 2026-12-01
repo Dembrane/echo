@@ -8,27 +8,31 @@ export interface Scope {
   readonly projectId: string | null;
 }
 
-export type Kind =
-  | "org"
-  | "workspace"
-  | "project"
-  | "conversation"
-  | "chat"
-  | "report"
-  | "tag"
-  | "insight"
-  | "memory"
-  | "map_result"
-  | "artifact"
-  | "agentic_run"
-  | "analysis_run"
-  | "billing_account"
-  | "license"
-  | "demo"
-  | "invite"
-  | "grant"
-  | "prompt_template"
-  | "methodology";
+/** The kinds of object a request can name. */
+export const KINDS = [
+  "org",
+  "workspace",
+  "project",
+  "conversation",
+  "chat",
+  "report",
+  "tag",
+  "insight",
+  "memory",
+  "map_result",
+  "artifact",
+  "agentic_run",
+  "analysis_run",
+  "billing_account",
+  "license",
+  "demo",
+  "invite",
+  "grant",
+  "prompt_template",
+  "methodology",
+] as const;
+
+export type Kind = (typeof KINDS)[number];
 
 export interface Ref {
   readonly kind: Kind;
