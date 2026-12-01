@@ -40,7 +40,8 @@ export const ConnectionForm = ({
 		saved === null || newTenant || changed(client, saved.client_id);
 	// A new secret has its own end date: the old one says nothing about it.
 	const newSecret = (value: string) => {
-		if (saved && !secret && value) setExpires("");
+		if (saved && !secret && value && expires === saved.secret_expires_on)
+			setExpires("");
 		setSecret(value);
 	};
 

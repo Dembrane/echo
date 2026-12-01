@@ -1237,7 +1237,7 @@ msgstr "Een nieuw gratis abonnement"
 msgid "A new report will be automatically generated and published at the scheduled time."
 msgstr "Er wordt automatisch een nieuw rapport gegenereerd en gepubliceerd op het geplande tijdstip."
 
-#: src/components/organisation/microsoft/ConnectionForm.tsx:100
+#: src/components/organisation/microsoft/ConnectionForm.tsx:101
 msgid "A new tenant ID turns the requirement off, and each domain needs verifying again with a new DNS record."
 msgstr "Met een nieuwe tenant-ID gaat de verplichting uit en moet je elk domein opnieuw verifiëren met een nieuw DNS-record."
 
@@ -2401,7 +2401,7 @@ msgid "Appearance"
 msgstr "Weergave"
 
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:93
-#: src/components/organisation/microsoft/ConnectionForm.tsx:75
+#: src/components/organisation/microsoft/ConnectionForm.tsx:76
 msgid "Application (client) ID"
 msgstr "Toepassings-id (client-id)"
 
@@ -3196,7 +3196,7 @@ msgstr "Aanroepen die aan geen enkel account konden worden gekoppeld"
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:478
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:632
 #: src/components/organisation/CreateOrganisationModal.tsx:241
-#: src/components/organisation/microsoft/ConnectionForm.tsx:113
+#: src/components/organisation/microsoft/ConnectionForm.tsx:114
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx:299
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx:383
 #: src/components/map/panels/SpotlightPanel.tsx:363
@@ -3810,7 +3810,7 @@ msgstr "Klantorganisaties van partners"
 msgid "Client secret"
 msgstr "Clientgeheim"
 
-#: src/components/organisation/microsoft/ConnectionForm.tsx:82
+#: src/components/organisation/microsoft/ConnectionForm.tsx:83
 msgid "Client secret value"
 msgstr "Waarde van het clientgeheim"
 
@@ -5380,7 +5380,7 @@ msgid "Different perspectives and trade-offs"
 msgstr "Verschillende perspectieven en afwegingen"
 
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:92
-#: src/components/organisation/microsoft/ConnectionForm.tsx:68
+#: src/components/organisation/microsoft/ConnectionForm.tsx:69
 msgid "Directory (tenant) ID"
 msgstr "Map-id (tenant-id)"
 
@@ -8362,7 +8362,7 @@ msgstr "Meer informatie over webhooks"
 msgid "Leave empty to keep existing"
 msgstr "Laat leeg om bestaande te behouden"
 
-#: src/components/organisation/microsoft/ConnectionForm.tsx:84
+#: src/components/organisation/microsoft/ConnectionForm.tsx:85
 msgid "Leave empty to keep the saved secret."
 msgstr "Laat leeg om het opgeslagen geheim te houden."
 
@@ -8837,7 +8837,7 @@ msgstr "Log in bij {resolvedWorkspaceName} om verder te gaan."
 
 #: src/routes/auth/Login.tsx:826
 #: src/routes/auth/Login.tsx:952
-#: src/components/auth/microsoft/MicrosoftRequiredNotice.tsx:28
+#: src/components/auth/microsoft/MicrosoftRequiredNotice.tsx:39
 msgid "Log in with Microsoft"
 msgstr "Inloggen met Microsoft"
 
@@ -12676,7 +12676,7 @@ msgstr "Opnames zijn gepauzeerd voor dit project met het Free-abonnement. Nieuwe
 #~ msgid "Recurring Themes"
 #~ msgstr "Terugkerende thema's"
 
-#: src/components/organisation/microsoft/ConnectionForm.tsx:64
+#: src/components/organisation/microsoft/ConnectionForm.tsx:65
 msgid "Redirect URI (add it as a Web platform)"
 msgstr "Omleidings-URI (voeg toe als webplatform)"
 
@@ -13661,7 +13661,7 @@ msgstr "Voorbeeldprojecten staan één rapport toe"
 #: src/components/results/resultEditing.tsx:480
 #: src/components/results/ReasonPrompt.tsx:229
 #: src/components/project/CustomTopicModal.tsx:252
-#: src/components/organisation/microsoft/ConnectionForm.tsx:109
+#: src/components/organisation/microsoft/ConnectionForm.tsx:110
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx:375
 #: src/components/goal/ProjectGoalSection.tsx:154
 #: src/components/common/InputModal.tsx:78
@@ -14033,7 +14033,7 @@ msgid "Secret expired"
 msgstr "Geheim verlopen"
 
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:95
-#: src/components/organisation/microsoft/ConnectionForm.tsx:93
+#: src/components/organisation/microsoft/ConnectionForm.tsx:94
 msgid "Secret expiry date"
 msgstr "Verloopdatum van het geheim"
 
@@ -18503,7 +18503,7 @@ msgstr "We konden je betaalmethode niet bijwerken. Je oude methode is nog actief
 msgid "participant.modal.refine.info.reason"
 msgstr "We hebben eerst nog wat meer van jullie gesprek nodig. Neem gewoon verder op."
 
-#: src/components/organisation/microsoft/ConnectionForm.tsx:94
+#: src/components/organisation/microsoft/ConnectionForm.tsx:95
 msgid "We remind owners and admins 30 days before."
 msgstr "We herinneren eigenaren en beheerders er 30 dagen van tevoren aan."
 
@@ -19746,7 +19746,7 @@ msgid "Your organisation is waiting for you. Click continue to join."
 msgstr "Je organisatie staat voor je klaar. Klik op doorgaan om mee te doen."
 
 #: src/routes/auth/Login.tsx:789
-#: src/components/auth/microsoft/MicrosoftRequiredNotice.tsx:19
+#: src/components/auth/microsoft/MicrosoftRequiredNotice.tsx:26
 msgid "Your organisation logs in with Microsoft."
 msgstr "Je organisatie logt in met Microsoft."
 

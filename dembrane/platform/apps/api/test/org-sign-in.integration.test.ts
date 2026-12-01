@@ -851,6 +851,8 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
       expect(outside.error).toBe("email_missing");
       const missing = await microsoft(email, { claims: { email: undefined } });
       expect(missing.error).toBe("email_missing");
+      for (const claim of ["not-an-address", `a@b@${o.domain}`])
+        expect((await microsoft(email, { claims: { email: claim } })).error).toBe("email_missing");
     });
 
     test.each<[string, Grant, string]>([

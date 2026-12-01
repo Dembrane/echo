@@ -9,7 +9,14 @@ import { useMicrosoftSignIn } from "./useMicrosoftSignIn";
  * Shown where a password, a code, a sign-up or a reset was refused because the address's
  * organisation signs in with Microsoft: the reason, with the way in beside it.
  */
-export const MicrosoftRequiredNotice = ({ email }: { email: string }) => {
+export const MicrosoftRequiredNotice = ({
+	email,
+	next,
+}: {
+	email: string;
+	/** Where to go once logged in, when the page's address does not already say. */
+	next?: string;
+}) => {
 	const [searchParams] = useSearchParams();
 	const microsoft = useMicrosoftSignIn();
 	return (
@@ -22,7 +29,11 @@ export const MicrosoftRequiredNotice = ({ email }: { email: string }) => {
 				<Button
 					size="xs"
 					loading={microsoft.leaving}
-					onClick={() => void microsoft.start(email, searchParams)}
+					onClick={() => {
+						const going = new URLSearchParams(searchParams);
+						if (next) going.set("next", next);
+						void microsoft.start(email, going);
+					}}
 					{...testId("auth-microsoft-required-start")}
 				>
 					<Trans>Log in with Microsoft</Trans>

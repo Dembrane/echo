@@ -45,7 +45,7 @@ const TEXT = {
   expired: {
     en: () => ({
       title: "The Microsoft sign-in secret has expired",
-      message: "Add a new one under Sign-in and security so people can sign in again.",
+      message: "Add a new one under Sign-in and security so people can log in again.",
     }),
     nl: () => ({
       title: "Het geheim voor inloggen met Microsoft is verlopen",

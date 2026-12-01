@@ -1237,7 +1237,7 @@ msgstr "Новий безкоштовний тариф"
 msgid "A new report will be automatically generated and published at the scheduled time."
 msgstr "A new report will be automatically generated and published at the scheduled time."
 
-#: src/components/organisation/microsoft/ConnectionForm.tsx:100
+#: src/components/organisation/microsoft/ConnectionForm.tsx:101
 msgid "A new tenant ID turns the requirement off, and each domain needs verifying again with a new DNS record."
 msgstr "Новий ідентифікатор клієнта (tenant ID) вимикає цю вимогу, і кожен домен потрібно буде підтвердити знову через новий DNS-запис."
 
@@ -2404,7 +2404,7 @@ msgid "Appearance"
 msgstr "Appearance"
 
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:93
-#: src/components/organisation/microsoft/ConnectionForm.tsx:75
+#: src/components/organisation/microsoft/ConnectionForm.tsx:76
 msgid "Application (client) ID"
 msgstr "Ідентифікатор програми (клієнта)"
 
@@ -3199,7 +3199,7 @@ msgstr "Запити, яким не вдалося підібрати акаун
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:478
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:632
 #: src/components/organisation/CreateOrganisationModal.tsx:241
-#: src/components/organisation/microsoft/ConnectionForm.tsx:113
+#: src/components/organisation/microsoft/ConnectionForm.tsx:114
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx:299
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx:383
 #: src/components/map/panels/SpotlightPanel.tsx:363
@@ -3813,7 +3813,7 @@ msgstr "Організації клієнтів від партнерів"
 msgid "Client secret"
 msgstr "Секретний ключ клієнта"
 
-#: src/components/organisation/microsoft/ConnectionForm.tsx:82
+#: src/components/organisation/microsoft/ConnectionForm.tsx:83
 msgid "Client secret value"
 msgstr "Значення секретного ключа клієнта"
 
@@ -5383,7 +5383,7 @@ msgid "Different perspectives and trade-offs"
 msgstr "Різні погляди та компроміси"
 
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:92
-#: src/components/organisation/microsoft/ConnectionForm.tsx:68
+#: src/components/organisation/microsoft/ConnectionForm.tsx:69
 msgid "Directory (tenant) ID"
 msgstr "Ідентифікатор каталогу (клієнта)"
 
@@ -8365,7 +8365,7 @@ msgstr "Learn more about webhooks"
 msgid "Leave empty to keep existing"
 msgstr "Leave empty to keep existing"
 
-#: src/components/organisation/microsoft/ConnectionForm.tsx:84
+#: src/components/organisation/microsoft/ConnectionForm.tsx:85
 msgid "Leave empty to keep the saved secret."
 msgstr "Залиште порожнім, щоб зберегти наявний секретний ключ."
 
@@ -8840,7 +8840,7 @@ msgstr "Увійдіть до {resolvedWorkspaceName}, щоб продовжит
 
 #: src/routes/auth/Login.tsx:826
 #: src/routes/auth/Login.tsx:952
-#: src/components/auth/microsoft/MicrosoftRequiredNotice.tsx:28
+#: src/components/auth/microsoft/MicrosoftRequiredNotice.tsx:39
 msgid "Log in with Microsoft"
 msgstr "Увійти через Microsoft"
 
@@ -12679,7 +12679,7 @@ msgstr "Записи для цього проєкту призупинено н�
 #~ msgid "Recurring Themes"
 #~ msgstr "Recurring Themes"
 
-#: src/components/organisation/microsoft/ConnectionForm.tsx:64
+#: src/components/organisation/microsoft/ConnectionForm.tsx:65
 msgid "Redirect URI (add it as a Web platform)"
 msgstr "URI переспрямування (додайте як вебплатформу)"
 
@@ -13664,7 +13664,7 @@ msgstr "Зразкові проєкти дозволяють один звіт"
 #: src/components/results/resultEditing.tsx:480
 #: src/components/results/ReasonPrompt.tsx:229
 #: src/components/project/CustomTopicModal.tsx:252
-#: src/components/organisation/microsoft/ConnectionForm.tsx:109
+#: src/components/organisation/microsoft/ConnectionForm.tsx:110
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx:375
 #: src/components/goal/ProjectGoalSection.tsx:154
 #: src/components/common/InputModal.tsx:78
@@ -14036,7 +14036,7 @@ msgid "Secret expired"
 msgstr "Термін дії секретного ключа минув"
 
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:95
-#: src/components/organisation/microsoft/ConnectionForm.tsx:93
+#: src/components/organisation/microsoft/ConnectionForm.tsx:94
 msgid "Secret expiry date"
 msgstr "Дата завершення дії секретного ключа"
 
@@ -18510,7 +18510,7 @@ msgstr "Не вдалося оновити ваш спосіб оплати. С�
 msgid "participant.modal.refine.info.reason"
 msgstr "Спершу нам потрібно трохи більше вашої розмови. Продовжуйте запис."
 
-#: src/components/organisation/microsoft/ConnectionForm.tsx:94
+#: src/components/organisation/microsoft/ConnectionForm.tsx:95
 msgid "We remind owners and admins 30 days before."
 msgstr "Ми нагадаємо власникам і адміністраторам за 30 днів."
 
@@ -19753,7 +19753,7 @@ msgid "Your organisation is waiting for you. Click continue to join."
 msgstr "Ваша організація чекає на вас. Натисніть «Продовжити», щоб приєднатися."
 
 #: src/routes/auth/Login.tsx:789
-#: src/components/auth/microsoft/MicrosoftRequiredNotice.tsx:19
+#: src/components/auth/microsoft/MicrosoftRequiredNotice.tsx:26
 msgid "Your organisation logs in with Microsoft."
 msgstr "Ваша організація входить через Microsoft."
 

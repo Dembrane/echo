@@ -1237,7 +1237,7 @@ msgstr "Nový bezplatný tarif"
 msgid "A new report will be automatically generated and published at the scheduled time."
 msgstr "A new report will be automatically generated and published at the scheduled time."
 
-#: src/components/organisation/microsoft/ConnectionForm.tsx:100
+#: src/components/organisation/microsoft/ConnectionForm.tsx:101
 msgid "A new tenant ID turns the requirement off, and each domain needs verifying again with a new DNS record."
 msgstr "Nové ID tenanta požadavek vypne a každou doménu bude nutné znovu ověřit novým DNS záznamem."
 
@@ -2404,7 +2404,7 @@ msgid "Appearance"
 msgstr "Appearance"
 
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:93
-#: src/components/organisation/microsoft/ConnectionForm.tsx:75
+#: src/components/organisation/microsoft/ConnectionForm.tsx:76
 msgid "Application (client) ID"
 msgstr "ID aplikace (klienta)"
 
@@ -3199,7 +3199,7 @@ msgstr "Volání, ke kterým nebyl přiřazen žádný účet"
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:478
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:632
 #: src/components/organisation/CreateOrganisationModal.tsx:241
-#: src/components/organisation/microsoft/ConnectionForm.tsx:113
+#: src/components/organisation/microsoft/ConnectionForm.tsx:114
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx:299
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx:383
 #: src/components/map/panels/SpotlightPanel.tsx:363
@@ -3813,7 +3813,7 @@ msgstr "Klientské organizace od partnerů"
 msgid "Client secret"
 msgstr "Tajný klíč klienta"
 
-#: src/components/organisation/microsoft/ConnectionForm.tsx:82
+#: src/components/organisation/microsoft/ConnectionForm.tsx:83
 msgid "Client secret value"
 msgstr "Hodnota tajného klíče klienta"
 
@@ -5383,7 +5383,7 @@ msgid "Different perspectives and trade-offs"
 msgstr "Různé pohledy a kompromisy"
 
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:92
-#: src/components/organisation/microsoft/ConnectionForm.tsx:68
+#: src/components/organisation/microsoft/ConnectionForm.tsx:69
 msgid "Directory (tenant) ID"
 msgstr "ID adresáře (tenanta)"
 
@@ -8365,7 +8365,7 @@ msgstr "Learn more about webhooks"
 msgid "Leave empty to keep existing"
 msgstr "Leave empty to keep existing"
 
-#: src/components/organisation/microsoft/ConnectionForm.tsx:84
+#: src/components/organisation/microsoft/ConnectionForm.tsx:85
 msgid "Leave empty to keep the saved secret."
 msgstr "Ponechte prázdné pro zachování uloženého klíče."
 
@@ -8840,7 +8840,7 @@ msgstr "Log in to {resolvedWorkspaceName} to continue."
 
 #: src/routes/auth/Login.tsx:826
 #: src/routes/auth/Login.tsx:952
-#: src/components/auth/microsoft/MicrosoftRequiredNotice.tsx:28
+#: src/components/auth/microsoft/MicrosoftRequiredNotice.tsx:39
 msgid "Log in with Microsoft"
 msgstr "Přihlásit se přes Microsoft"
 
@@ -12679,7 +12679,7 @@ msgstr "V tarifu Free je nahrávání pro tento projekt pozastaveno. Nové nahr�
 #~ msgid "Recurring Themes"
 #~ msgstr "Recurring Themes"
 
-#: src/components/organisation/microsoft/ConnectionForm.tsx:64
+#: src/components/organisation/microsoft/ConnectionForm.tsx:65
 msgid "Redirect URI (add it as a Web platform)"
 msgstr "Identifikátor URI pro přesměrování (přidejte jako webovou platformu)"
 
@@ -13664,7 +13664,7 @@ msgstr "Ukázkové projekty umožňují jednu zprávu"
 #: src/components/results/resultEditing.tsx:480
 #: src/components/results/ReasonPrompt.tsx:229
 #: src/components/project/CustomTopicModal.tsx:252
-#: src/components/organisation/microsoft/ConnectionForm.tsx:109
+#: src/components/organisation/microsoft/ConnectionForm.tsx:110
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx:375
 #: src/components/goal/ProjectGoalSection.tsx:154
 #: src/components/common/InputModal.tsx:78
@@ -14036,7 +14036,7 @@ msgid "Secret expired"
 msgstr "Platnost tajného klíče vypršela"
 
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:95
-#: src/components/organisation/microsoft/ConnectionForm.tsx:93
+#: src/components/organisation/microsoft/ConnectionForm.tsx:94
 msgid "Secret expiry date"
 msgstr "Datum vypršení platnosti tajného klíče"
 
@@ -18508,7 +18508,7 @@ msgstr "Vaši platební metodu se nepodařilo aktualizovat. Původní zůstává
 msgid "participant.modal.refine.info.reason"
 msgstr "Nejdřív potřebujeme trochu víc z vašeho rozhovoru. Nahrávejte dál."
 
-#: src/components/organisation/microsoft/ConnectionForm.tsx:94
+#: src/components/organisation/microsoft/ConnectionForm.tsx:95
 msgid "We remind owners and admins 30 days before."
 msgstr "Vlastníky a správce upozorníme 30 dní předem."
 
@@ -19751,7 +19751,7 @@ msgid "Your organisation is waiting for you. Click continue to join."
 msgstr "Your organisation is waiting for you. Click continue to join."
 
 #: src/routes/auth/Login.tsx:789
-#: src/components/auth/microsoft/MicrosoftRequiredNotice.tsx:19
+#: src/components/auth/microsoft/MicrosoftRequiredNotice.tsx:26
 msgid "Your organisation logs in with Microsoft."
 msgstr "Vaše organizace se přihlašuje přes Microsoft."
 

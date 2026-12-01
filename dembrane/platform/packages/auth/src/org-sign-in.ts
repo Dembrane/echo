@@ -360,7 +360,8 @@ export function orgSignIn(
           const domains = new Set(await verifiedDomainsOf(db, orgId));
           const verified = (address: string) => domains.has(domainOfEmail(address) ?? "");
           const email = emailOf(read.claims, verified);
-          if (!email) throw await fail("email_missing");
+          // A claim that is not an address names no account.
+          if (!email || !z.email().safeParse(email).success) throw await fail("email_missing");
           if (!verified(email)) throw await fail("domain_not_verified");
 
           if (testUserId) {
