@@ -46,19 +46,33 @@ const accessLabel = (access: AccessRow["access"]) =>
 	})[access];
 
 /** An address on one line, cut with an ellipsis where it does not fit; hover or tap shows it whole. */
-const Address = ({ value, dimmed }: { value: string; dimmed?: boolean }) => (
-	<Tooltip
-		label={value}
-		events={{ focus: true, hover: true, touch: true }}
-		multiline
-		maw="min(20rem, 90vw)"
-		className="break-all"
-	>
-		<Text size="sm" c={dimmed ? "dimmed" : undefined} truncate tabIndex={0}>
-			{value}
-		</Text>
-	</Tooltip>
-);
+const Address = ({ value, dimmed }: { value: string; dimmed?: boolean }) => {
+	// Held here: the tooltip's own events do not open it on a tap.
+	const [shown, setShown] = useState(false);
+	return (
+		<Tooltip
+			label={value}
+			opened={shown}
+			multiline
+			maw="min(20rem, 90vw)"
+			classNames={{ tooltip: "break-all" }}
+		>
+			<Text
+				size="sm"
+				c={dimmed ? "dimmed" : undefined}
+				truncate
+				tabIndex={0}
+				onMouseEnter={() => setShown(true)}
+				onMouseLeave={() => setShown(false)}
+				onFocus={() => setShown(true)}
+				onBlur={() => setShown(false)}
+				onClick={() => setShown(true)}
+			>
+				{value}
+			</Text>
+		</Tooltip>
+	);
+};
 
 const PeopleTable = ({ rows }: { rows: AccessRow[] }) => {
 	const { i18n } = useLingui();
