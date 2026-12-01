@@ -220,7 +220,7 @@ export const LEGAL_DPA_URL = "https://www.dembrane.com/legal/DPA" as const;
 // Each environment's documentation describes the product that environment runs:
 // docs.dembrane.com is published with a release, docs.staging.dembrane.com from
 // main. A PR preview has no site of its own and reads staging's.
-const DOCS_BASE_URL = byEnv(
+export const DOCS_BASE_URL = byEnv(
 	{
 		staging: "https://docs.staging.dembrane.com",
 		testing: "https://docs.staging.dembrane.com",
@@ -238,8 +238,6 @@ export const COMMUNITY_SLACK_URL =
 	"https://join.slack.com/t/dembranecommunity/shared_invite/zt-3qzvryh8l-M6w3u5BvuM8LssOhMbJGgQ";
 
 // Documentation, locale-aware. Dutch lives at index.nl-NL.html.
-export const microsoftSignInDocsUrl = (locale: string) =>
-	`${DOCS_BASE_URL}/users/host/sign-in-with-microsoft${locale === "nl-NL" ? ".nl-NL" : ""}.html`;
 export const DOCS_URL_EN = `${DOCS_BASE_URL}/`;
 export const DOCS_URL_NL = `${DOCS_BASE_URL}/index.nl-NL.html`;
 

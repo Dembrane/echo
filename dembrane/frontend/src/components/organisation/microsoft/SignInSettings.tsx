@@ -4,12 +4,11 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 import { asSsoError } from "@/components/auth/microsoft/ssoErrors";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
-import { microsoftSignInDocsUrl } from "@/config";
 import { ConnectionForm } from "./ConnectionForm";
 import { ConnectionSummary } from "./ConnectionSummary";
 import { DomainList } from "./DomainList";
 import { Enforcement } from "./Enforcement";
-import { formatDay } from "./format";
+import { formatDay, microsoftSignInDocsUrl } from "./format";
 import { BACK_PARAM, useSignInQuery } from "./useSignIn";
 
 const FROM_MICROSOFT = ["sso_test", "sso_error", BACK_PARAM];
