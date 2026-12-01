@@ -47,6 +47,8 @@ export type Env = {
     clientIp: string;
     /** Unset until sign-in has read it; null when the request carries no session. */
     session?: RequestSession | null;
+    /** A route asked for a signed-in caller, so what it answers depends on the sign-in. */
+    signedIn?: boolean;
   };
 };
 
@@ -77,6 +79,7 @@ export function clientIp(c: Context<any>): string {
 export function requireUser(c: Ctx): Signed {
   const p = c.get("principal");
   if (!p) throw new UnauthenticatedError("auth.session_expired");
+  c.set("signedIn", true);
   return p;
 }
 
