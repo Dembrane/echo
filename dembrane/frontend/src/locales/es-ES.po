@@ -649,8 +649,8 @@ msgstr "{changes, plural, one {# cambio aún no mostrado} other {# cambios aún 
 msgid "{clientName} and the company running it will receive the conversation content you allow."
 msgstr "{clientName} y la empresa responsable recibirán el contenido de la conversación que autorices."
 
-#: src/features/support/staff/TicketPanes.tsx:1261
-#: src/features/support/staff/TicketPanes.tsx:1361
+#: src/features/support/staff/TicketPanes.tsx:1275
+#: src/features/support/staff/TicketPanes.tsx:1375
 msgid "{code} at {time}"
 msgstr "{code} a las {time}"
 
@@ -800,7 +800,7 @@ msgstr "{m} min"
 #~ msgid "{mod}+Enter sends · J/K next/previous · Esc list"
 #~ msgstr "{mod}+Enter envía · J/K siguiente/anterior · Esc lista"
 
-#: src/features/support/staff/TicketPanes.tsx:566
+#: src/features/support/staff/TicketPanes.tsx:569
 msgid "{mod}+Enter sends · K next · J previous · Esc list"
 msgstr "{mod}+Enter envía · K siguiente · J anterior · Esc lista"
 
@@ -1275,7 +1275,7 @@ msgstr "Una errata"
 msgid "a workspace"
 msgstr "un espacio de trabajo"
 
-#: src/features/support/staff/TicketPanes.tsx:1201
+#: src/features/support/staff/TicketPanes.tsx:1215
 #: src/features/sidebar/views/project/ProjectPortalView.tsx:21
 msgid "About"
 msgstr "Datos"
@@ -1284,7 +1284,7 @@ msgstr "Datos"
 msgid "About key terms"
 msgstr "Acerca de los términos clave"
 
-#: src/features/support/staff/TicketPanes.tsx:449
+#: src/features/support/staff/TicketPanes.tsx:452
 msgid "About the email"
 msgstr "Sobre el correo electrónico"
 
@@ -1300,7 +1300,7 @@ msgstr "Acerca del nombre del proyecto"
 msgid "About the suggested project update: {hostNote}"
 msgstr "Sobre la actualización sugerida del proyecto: {hostNote}"
 
-#: src/features/support/SupportTicketRoute.tsx:384
+#: src/features/support/SupportTicketRoute.tsx:393
 msgid "About this ticket"
 msgstr "Sobre este ticket"
 
@@ -1522,7 +1522,7 @@ msgstr "¿Añadir a {0} a {1} como <0>{2}</0>?"
 msgid "Add a conversation directly to chat context."
 msgstr "Añade una conversación directamente al contexto del chat."
 
-#: src/features/support/AskBox.tsx:265
+#: src/features/support/AskBox.tsx:266
 msgid "Add a few details"
 msgstr "Añade algunos detalles"
 
@@ -1584,15 +1584,15 @@ msgstr "Añadir tema personalizado"
 msgid "Add goal text before applying."
 msgstr "Añade el texto del objetivo antes de aplicar."
 
-#: src/features/support/staff/TicketPanes.tsx:691
-#: src/features/support/staff/TicketPanes.tsx:696
-#: src/components/common/ImageDrafts.tsx:159
-#: src/components/common/ImageDrafts.tsx:165
-#: src/components/common/ImageDrafts.tsx:227
+#: src/features/support/staff/TicketPanes.tsx:694
+#: src/features/support/staff/TicketPanes.tsx:699
+#: src/components/common/ImageDrafts.tsx:160
+#: src/components/common/ImageDrafts.tsx:168
+#: src/components/common/ImageDrafts.tsx:230
 msgid "Add images"
 msgstr "Añadir imágenes"
 
-#: src/features/support/staff/TicketPanes.tsx:623
+#: src/features/support/staff/TicketPanes.tsx:626
 msgid "Add internal note"
 msgstr "Añadir nota interna"
 
@@ -1909,7 +1909,7 @@ msgstr "Todo"
 msgid "All {0} file(s) uploaded successfully"
 msgstr "Los {0} archivo(s) se subieron correctamente"
 
-#: src/features/support/staff/TicketPanes.tsx:989
+#: src/features/support/staff/TicketPanes.tsx:1003
 msgid "All {count} tickets"
 msgstr "Los {count} tickets"
 
@@ -1942,9 +1942,9 @@ msgstr "Todas las archivos se han subido correctamente."
 msgid "All kinds"
 msgstr "Todos los tipos"
 
-#: src/features/support/staff/InboxPanel.tsx:231
-#: src/features/support/staff/InboxPanel.tsx:235
-#: src/features/support/staff/InboxPanel.tsx:299
+#: src/features/support/staff/InboxPanel.tsx:233
+#: src/features/support/staff/InboxPanel.tsx:237
+#: src/features/support/staff/InboxPanel.tsx:301
 msgid "All metrics"
 msgstr "Todas las métricas"
 
@@ -1984,7 +1984,7 @@ msgstr "Todas las plazas ocupadas"
 msgid "All templates"
 msgstr "Todas las plantillas"
 
-#: src/features/support/staff/InboxPanel.tsx:486
+#: src/features/support/staff/InboxPanel.tsx:488
 msgid "All tickets of this organisation, open and resolved."
 msgstr "Todos los tickets de esta organización, abiertos y resueltos."
 
@@ -2038,7 +2038,7 @@ msgstr "Ya es miembro"
 msgid "Already added to this chat"
 msgstr "Ya añadido a este chat"
 
-#: src/features/support/SupportRoute.tsx:252
+#: src/features/support/SupportRoute.tsx:260
 msgid "Already asked? Your open tickets"
 msgstr "¿Ya nos escribiste? Tus tickets abiertos"
 
@@ -2067,7 +2067,7 @@ msgstr "Ya se usó en este chat"
 msgid "Also allow it to change project settings"
 msgstr "Permitirle también cambiar los ajustes del proyecto"
 
-#: src/features/support/staff/TicketPanes.tsx:953
+#: src/features/support/staff/TicketPanes.tsx:967
 msgid "Also from {org}"
 msgstr "También de {org}"
 
@@ -2260,13 +2260,13 @@ msgstr "otro proyecto"
 msgid "another reason"
 msgstr "otra razón"
 
-#: src/features/support/SupportRoute.tsx:420
+#: src/features/support/SupportRoute.tsx:428
 #: src/features/support/staff/labels.ts:12
 #: src/features/support/staff/labels.ts:20
 msgid "Answered"
 msgstr "Respondido"
 
-#: src/features/support/staff/InboxPanel.tsx:444
+#: src/features/support/staff/InboxPanel.tsx:446
 msgid "Any category"
 msgstr "Cualquier categoría"
 
@@ -2535,7 +2535,7 @@ msgstr "Pedir el nombre a los participantes"
 msgid "ask the assistant"
 msgstr "preguntar al asistente"
 
-#: src/features/support/SupportRoute.tsx:195
+#: src/features/support/SupportRoute.tsx:198
 msgid "Ask us anything. We answer here and email you when we do."
 msgstr "Pregúntanos lo que quieras. Te responderemos aquí y te avisaremos por correo."
 
@@ -2547,8 +2547,8 @@ msgstr "Pregunta a tu administrador"
 msgid "Assign"
 msgstr "Asignar"
 
-#: src/features/support/staff/TicketPanes.tsx:764
-#: src/features/support/staff/InboxPanel.tsx:581
+#: src/features/support/staff/TicketPanes.tsx:767
+#: src/features/support/staff/InboxPanel.tsx:585
 msgid "Assignee"
 msgstr "Persona asignada"
 
@@ -2568,7 +2568,7 @@ msgstr "Contexto del asistente"
 msgid "Assistant memory"
 msgstr "Memoria del asistente"
 
-#: src/features/support/staff/TicketPanes.tsx:1044
+#: src/features/support/staff/TicketPanes.tsx:1058
 msgid "Assistant's note"
 msgstr "Nota del asistente"
 
@@ -2742,7 +2742,7 @@ msgstr "Ausente"
 #: src/routes/organisation/OrganisationRoute.tsx:716
 #: src/routes/onboarding/OnboardingRoute.tsx:551
 #: src/routes/auth/Register.tsx:303
-#: src/features/support/SupportTicketRoute.tsx:77
+#: src/features/support/SupportTicketRoute.tsx:78
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:323
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:361
 #: src/components/dropzone/UploadConversationDropzone.tsx:976
@@ -2830,7 +2830,7 @@ msgstr "Antes de conectar un agente"
 msgid "participant.modal.verify_reminder.title"
 msgstr "Antes de terminar"
 
-#: src/features/support/AskBox.tsx:346
+#: src/features/support/AskBox.tsx:349
 msgid "Before you send"
 msgstr "Antes de enviar"
 
@@ -2944,8 +2944,8 @@ msgstr "Reserva una formación certificada para seguir usando dembrane en entorn
 msgid "Both"
 msgstr "Ambos"
 
-#: src/features/support/SupportTicketRoute.tsx:68
-#: src/features/support/SupportRoute.tsx:157
+#: src/features/support/SupportTicketRoute.tsx:69
+#: src/features/support/SupportRoute.tsx:160
 msgid "Breadcrumb"
 msgstr "Miga de pan"
 
@@ -2966,7 +2966,7 @@ msgstr "Resumen"
 msgid "Bring your own LLM"
 msgstr "Usa tu propio LLM"
 
-#: src/features/support/staff/TicketPanes.tsx:1364
+#: src/features/support/staff/TicketPanes.tsx:1378
 msgid "Browser"
 msgstr "Navegador"
 
@@ -3019,7 +3019,7 @@ msgstr "C_Med: {0}"
 msgid "Calls no account could be matched to"
 msgstr "Llamadas no asociadas a ninguna cuenta"
 
-#: src/features/support/staff/TicketPanes.tsx:1183
+#: src/features/support/staff/TicketPanes.tsx:1197
 msgid "Came from"
 msgstr "Procedencia"
 
@@ -3041,7 +3041,7 @@ msgstr "Procedencia"
 #: src/routes/invite/MyInvitesRoute.tsx:80
 #: src/routes/admin/AdminSettingsRoute.tsx:867
 #: src/lib/openConfirm.tsx:54
-#: src/features/support/AskBox.tsx:333
+#: src/features/support/AskBox.tsx:336
 #: src/components/workspace/SupportRequestNoteModal.tsx:64
 #: src/components/workspace/OrganisationProjectsTable.tsx:164
 #: src/components/training/TrainingRowActions.tsx:199
@@ -3205,8 +3205,8 @@ msgstr "Tarjeta"
 msgid "Catch up {0}"
 msgstr "Al día en {0}"
 
-#: src/features/support/staff/TicketPanes.tsx:783
-#: src/features/support/staff/InboxPanel.tsx:572
+#: src/features/support/staff/TicketPanes.tsx:786
+#: src/features/support/staff/InboxPanel.tsx:576
 msgid "Category"
 msgstr "Categoría"
 
@@ -3562,7 +3562,7 @@ msgstr "Borrar todo"
 msgid "Clear filters"
 msgstr "Borrar filtros"
 
-#: src/features/support/staff/InboxPanel.tsx:473
+#: src/features/support/staff/InboxPanel.tsx:475
 msgid "Clear organisation"
 msgstr "Borrar organización"
 
@@ -3651,8 +3651,8 @@ msgstr "Clonar proyecto"
 #: src/theme.tsx:319
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx:808
 #: src/features/support/staff/TicketPanes.tsx:211
-#: src/features/support/staff/TicketPanes.tsx:1414
-#: src/features/support/staff/InboxPanel.tsx:237
+#: src/features/support/staff/TicketPanes.tsx:1428
+#: src/features/support/staff/InboxPanel.tsx:239
 #: src/components/results/ResultRow.tsx:432
 #: src/components/results/ResultRow.tsx:435
 #: src/components/results/ResultItem.tsx:860
@@ -3932,7 +3932,7 @@ msgid "Contested"
 msgstr "Disputado"
 
 #: src/features/support/staff/TicketPanes.tsx:177
-#: src/features/support/staff/TicketPanes.tsx:279
+#: src/features/support/staff/TicketPanes.tsx:282
 msgid "Context"
 msgstr "Contexto"
 
@@ -3993,10 +3993,10 @@ msgstr "Controla el alcance de las fuerzas de carga (mayor = más global)"
 msgid "conversation"
 msgstr "conversación"
 
-#: src/features/support/SupportTicketRoute.tsx:381
+#: src/features/support/SupportTicketRoute.tsx:390
 #: src/features/support/staff/TicketPanes.tsx:175
-#: src/features/support/staff/TicketPanes.tsx:259
-#: src/features/support/staff/TicketPanes.tsx:1421
+#: src/features/support/staff/TicketPanes.tsx:261
+#: src/features/support/staff/TicketPanes.tsx:1435
 #: src/features/sidebar/hooks/useSearchHits.ts:226
 #: src/components/results/curate/ArgumentsTab.tsx:236
 #: src/components/map/attributes.ts:422
@@ -4453,7 +4453,7 @@ msgstr "Crear contraseña"
 #: src/routes/project/CreateProjectRoute.tsx:777
 #: src/features/sidebar/views/workspace/WorkspaceHomeView.tsx:78
 #: src/features/sidebar/views/workspace/WorkspaceHomeView.tsx:82
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:238
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:249
 msgid "Create project"
 msgstr "Crear proyecto"
 
@@ -4580,7 +4580,7 @@ msgid "Custom workspace logo shown to participants. Recommended aspect ratio is 
 msgstr "Logo personalizado del espacio de trabajo mostrado a los participantes. La relación de aspecto recomendada es de 3:1 (p. ej., formato horizontal de 600×200 px)."
 
 #: src/features/support/staff/TicketPanes.tsx:176
-#: src/features/support/staff/TicketPanes.tsx:271
+#: src/features/support/staff/TicketPanes.tsx:274
 msgid "Customer"
 msgstr "Cliente"
 
@@ -4933,8 +4933,8 @@ msgstr "Descripción"
 msgid "Destination workspace"
 msgstr "Espacio de trabajo de destino"
 
-#: src/features/support/SupportTicketRoute.tsx:170
-#: src/features/support/AskBox.tsx:251
+#: src/features/support/SupportTicketRoute.tsx:171
+#: src/features/support/AskBox.tsx:252
 #: src/features/support/staff/TicketPanes.tsx:181
 msgid "Details"
 msgstr "Detalles"
@@ -5111,7 +5111,7 @@ msgstr "Listo"
 msgid "Downgrade to Free now"
 msgstr "Cambiar al plan Free ahora"
 
-#: src/features/support/ImageViewer.tsx:128
+#: src/features/support/ImageViewer.tsx:131
 #: src/components/conversation/DownloadConversationTranscript.tsx:106
 msgid "Download"
 msgstr "Descargar"
@@ -5663,7 +5663,7 @@ msgstr "Cada llamada hecha por un agente en esta organización, las más recient
 msgid "Every connected agent in {0} stops working immediately. Members keep their connections and they resume if you turn this back on."
 msgstr "Todos los agentes conectados en {0} dejarán de funcionar de inmediato. Los miembros conservarán sus conexiones y se reanudarán si vuelves a activarlo."
 
-#: src/features/support/staff/InboxPanel.tsx:289
+#: src/features/support/staff/InboxPanel.tsx:291
 msgid "Every customer question, across organisations."
 msgstr "Cada pregunta de los clientes, de todas las organizaciones."
 
@@ -6086,7 +6086,7 @@ msgstr "Filtrar registros de auditoría por colección"
 msgid "Filter by action"
 msgstr "Filtrar por acción"
 
-#: src/features/support/staff/InboxPanel.tsx:442
+#: src/features/support/staff/InboxPanel.tsx:444
 msgid "Filter by category"
 msgstr "Filtrar por categoría"
 
@@ -6167,7 +6167,7 @@ msgstr "Nombre"
 msgid "First page"
 msgstr "Primera página"
 
-#: src/features/support/SupportTicketRoute.tsx:142
+#: src/features/support/SupportTicketRoute.tsx:143
 msgid "First reply"
 msgstr "Primera respuesta"
 
@@ -6175,7 +6175,7 @@ msgstr "Primera respuesta"
 #~ msgid "First reply from us"
 #~ msgstr "Nuestra primera respuesta"
 
-#: src/features/support/staff/InboxPanel.tsx:349
+#: src/features/support/staff/InboxPanel.tsx:351
 msgid "First reply this month"
 msgstr "Primera respuesta este mes"
 
@@ -6307,8 +6307,8 @@ msgstr "¿Olvidaste tu contraseña?"
 #: src/features/support/staff/parts.tsx:49
 #: src/features/support/staff/labels.ts:51
 #: src/features/support/staff/labels.ts:61
-#: src/features/support/staff/TicketPanes.tsx:728
-#: src/features/support/staff/TicketPanes.tsx:733
+#: src/features/support/staff/TicketPanes.tsx:731
+#: src/features/support/staff/TicketPanes.tsx:736
 msgid "Former user"
 msgstr "Usuario anterior"
 
@@ -6369,7 +6369,7 @@ msgstr "De {quoteCount, plural, one {# cita} other {# citas}} en {conversationCo
 msgid "From dembrane"
 msgstr "De dembrane"
 
-#: src/features/support/SupportRoute.tsx:439
+#: src/features/support/SupportRoute.tsx:447
 msgid "From my team"
 msgstr "De mi equipo"
 
@@ -6643,7 +6643,7 @@ msgstr "Buena respuesta"
 msgid "Got it"
 msgstr "Entendido"
 
-#: src/features/support/SupportTicketRoute.tsx:402
+#: src/features/support/SupportTicketRoute.tsx:411
 msgid "Got your answer?"
 msgstr "¿Tienes tu respuesta?"
 
@@ -7109,19 +7109,17 @@ msgstr "Instrucciones para generar el resultado de la verificación"
 
 #: src/routes/admin/AiCostsPanel.tsx:679
 #: src/features/support/staff/labels.ts:17
-#: src/features/support/staff/labels.ts:29
-#: src/features/support/staff/labels.ts:48
 #: src/features/support/staff/StaffNewTicketModal.tsx:88
 msgid "Internal"
 msgstr "Interno"
 
-#: src/features/support/staff/TicketPanes.tsx:382
-#: src/features/support/staff/TicketPanes.tsx:561
+#: src/features/support/staff/TicketPanes.tsx:385
+#: src/features/support/staff/TicketPanes.tsx:564
 msgid "Internal note"
 msgstr "Nota interna"
 
-#: src/features/support/staff/TicketPanes.tsx:427
-#: src/features/support/staff/TicketPanes.tsx:883
+#: src/features/support/staff/TicketPanes.tsx:430
+#: src/features/support/staff/TicketPanes.tsx:897
 msgid "Internal ticket, no customer sees it."
 msgstr "Ticket interno, ningún cliente lo ve."
 
@@ -7576,7 +7574,7 @@ msgid "Knowledge graph"
 msgstr "Grafo de conocimiento"
 
 #: src/routes/project/present/PresentRoute.tsx:139
-#: src/features/support/staff/TicketPanes.tsx:1365
+#: src/features/support/staff/TicketPanes.tsx:1379
 #: src/features/sidebar/shell/UserMenu.tsx:159
 #: src/components/settings/LanguageSettingsCard.tsx:10
 #: src/components/report/UpdateReportModalButton.tsx:253
@@ -7601,7 +7599,7 @@ msgstr "Último audio"
 msgid "Last day on this budget"
 msgstr "Último día con este presupuesto"
 
-#: src/features/support/staff/TicketPanes.tsx:1381
+#: src/features/support/staff/TicketPanes.tsx:1395
 msgid "Last error"
 msgstr "Último error"
 
@@ -7627,7 +7625,7 @@ msgstr "Última página"
 msgid "Last read {startedLabel}"
 msgstr "Última lectura {startedLabel}"
 
-#: src/features/support/SupportTicketRoute.tsx:145
+#: src/features/support/SupportTicketRoute.tsx:146
 msgid "Last reply"
 msgstr "Última respuesta"
 
@@ -8224,7 +8222,7 @@ msgstr "Marcar como asistido"
 msgid "Mark as read"
 msgstr "Marcar como leído"
 
-#: src/features/support/SupportTicketRoute.tsx:411
+#: src/features/support/SupportTicketRoute.tsx:420
 msgid "Mark as solved"
 msgstr "Marcar como resuelto"
 
@@ -8245,7 +8243,7 @@ msgstr "Marcar factura como pagada"
 msgid "Mark training completed"
 msgstr "Marcar formación como completada"
 
-#: src/features/support/SupportTicketRoute.tsx:301
+#: src/features/support/SupportTicketRoute.tsx:309
 msgid "Marked as solved"
 msgstr "Marcado como resuelto"
 
@@ -8293,7 +8291,7 @@ msgstr "MCP es un puente que permite a un asistente de IA como Claude, ChatGPT o
 msgid "MCP URL"
 msgstr "URL de MCP"
 
-#: src/features/support/staff/TicketPanes.tsx:1186
+#: src/features/support/staff/TicketPanes.tsx:1200
 msgid "MCP: {client}"
 msgstr "MCP: {client}"
 
@@ -8367,7 +8365,7 @@ msgstr "Memoria"
 msgid "Memory removed"
 msgstr "Memoria eliminada"
 
-#: src/features/support/staff/TicketPanes.tsx:586
+#: src/features/support/staff/TicketPanes.tsx:589
 #: src/features/support/staff/StaffNewTicketModal.tsx:127
 msgid "Message"
 msgstr "Mensaje"
@@ -8376,8 +8374,8 @@ msgstr "Mensaje"
 msgid "Message is too long (maximum 32,000 characters). Please attach conversations or shorten your message."
 msgstr "El mensaje es demasiado largo (máximo 32 000 caracteres). Adjunta conversaciones o acorta tu mensaje."
 
-#: src/features/support/SupportTicketRoute.tsx:265
-#: src/features/support/staff/TicketPanes.tsx:368
+#: src/features/support/SupportTicketRoute.tsx:273
+#: src/features/support/staff/TicketPanes.tsx:371
 msgid "Messages"
 msgstr "Mensajes"
 
@@ -8792,17 +8790,17 @@ msgid "New projects no longer add dembrane as a default transcription term."
 msgstr "Los nuevos proyectos ya no añaden dembrane como término de transcripción predeterminado."
 
 #: src/features/support/parts.tsx:201
-#: src/features/support/SupportRoute.tsx:353
+#: src/features/support/SupportRoute.tsx:361
 msgid "New reply:"
 msgstr "Nueva respuesta:"
 
-#: src/features/support/SupportRoute.tsx:163
-#: src/features/support/SupportRoute.tsx:173
-#: src/features/support/SupportRoute.tsx:208
+#: src/features/support/SupportRoute.tsx:166
+#: src/features/support/SupportRoute.tsx:176
+#: src/features/support/SupportRoute.tsx:216
 #: src/features/support/AskBox.tsx:206
 #: src/features/support/staff/StaffNewTicketModal.tsx:35
-#: src/features/support/staff/InboxPanel.tsx:307
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:182
+#: src/features/support/staff/InboxPanel.tsx:309
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:193
 msgid "New ticket"
 msgstr "Nueva solicitud"
 
@@ -9171,7 +9169,7 @@ msgstr "Nadie con este correo"
 msgid "No one's on the workspace yet."
 msgstr "Aún no hay nadie en el espacio de trabajo."
 
-#: src/features/support/SupportRoute.tsx:364
+#: src/features/support/SupportRoute.tsx:372
 msgid "No open tickets. Ask us anything, we answer here."
 msgstr "No hay solicitudes abiertas. Pregúntanos lo que quieras, te responderemos aquí."
 
@@ -9265,7 +9263,7 @@ msgstr "No se encontró ningún informe"
 msgid "No reports yet"
 msgstr "Aún no hay informes"
 
-#: src/features/support/SupportRoute.tsx:360
+#: src/features/support/SupportRoute.tsx:368
 msgid "No resolved tickets yet."
 msgstr "Todavía no hay tickets resueltos."
 
@@ -9317,11 +9315,11 @@ msgstr "Aún no hay tensiones guardadas."
 msgid "No tensions yet. They appear after the first analysis."
 msgstr "Aún no hay tensiones. Aparecerán tras el primer análisis."
 
-#: src/features/support/staff/InboxPanel.tsx:716
+#: src/features/support/staff/InboxPanel.tsx:720
 msgid "No tickets here."
 msgstr "No hay tickets aquí."
 
-#: src/features/support/SupportRoute.tsx:358
+#: src/features/support/SupportRoute.tsx:366
 msgid "No tickets match your search."
 msgstr "Ningún ticket coincide con tu búsqueda."
 
@@ -9399,11 +9397,11 @@ msgid "No workspaces match \"{search}\"."
 msgstr "Ningún espacio de trabajo coincide con «{search}»."
 
 #: src/features/support/parts.tsx:140
-#: src/features/support/staff/InboxPanel.tsx:563
+#: src/features/support/staff/InboxPanel.tsx:567
 msgid "No."
 msgstr "No."
 
-#: src/features/support/staff/TicketPanes.tsx:456
+#: src/features/support/staff/TicketPanes.tsx:459
 msgid "Nobody by email"
 msgstr "Nadie por correo electrónico"
 
@@ -9411,11 +9409,11 @@ msgstr "Nadie por correo electrónico"
 msgid "Nodes"
 msgstr "Nodos"
 
-#: src/features/support/staff/TicketPanes.tsx:801
+#: src/features/support/staff/TicketPanes.tsx:815
 #: src/features/support/staff/MetricsView.tsx:30
 #: src/features/support/staff/MetricsView.tsx:341
-#: src/features/support/staff/InboxPanel.tsx:323
-#: src/features/support/staff/InboxPanel.tsx:343
+#: src/features/support/staff/InboxPanel.tsx:325
+#: src/features/support/staff/InboxPanel.tsx:345
 #: src/components/map/attributes.ts:315
 msgid "None"
 msgstr "Ninguno"
@@ -9519,10 +9517,10 @@ msgstr "No se renueva"
 msgid "Not scheduled"
 msgstr "No programado"
 
-#: src/features/support/staff/TicketPanes.tsx:785
+#: src/features/support/staff/TicketPanes.tsx:788
 #: src/features/support/staff/MetricsView.tsx:364
-#: src/features/support/staff/InboxPanel.tsx:449
-#: src/features/support/staff/InboxPanel.tsx:674
+#: src/features/support/staff/InboxPanel.tsx:451
+#: src/features/support/staff/InboxPanel.tsx:678
 #: src/components/project/PortalSettingsOverview.tsx:53
 #: src/components/billing/BillingManager.tsx:1397
 msgid "Not set"
@@ -9546,7 +9544,7 @@ msgstr "Sin formación"
 msgid "Not using it enough"
 msgstr "No lo uso lo suficiente"
 
-#: src/features/support/SupportTicketRoute.tsx:143
+#: src/features/support/SupportTicketRoute.tsx:144
 msgid "Not yet"
 msgstr "Todavía no"
 
@@ -9559,7 +9557,7 @@ msgid "Note from {name}"
 msgstr "Nota de {name}"
 
 #. placeholder {0}: last.body
-#: src/features/support/staff/InboxPanel.tsx:632
+#: src/features/support/staff/InboxPanel.tsx:636
 msgid "Note: {0}"
 msgstr "Nota: {0}"
 
@@ -9609,7 +9607,7 @@ msgstr "No se envía nada hasta que tú lo envíes. Edita lo que quieras abajo p
 msgid "Nothing matches the filter."
 msgstr "Nada coincide con el filtro."
 
-#: src/features/support/staff/TicketPanes.tsx:1054
+#: src/features/support/staff/TicketPanes.tsx:1068
 msgid "Nothing recorded for this ticket."
 msgstr "No hay nada registrado para este ticket."
 
@@ -9629,7 +9627,7 @@ msgstr "Nada en particular"
 msgid "Nothing to suggest from this. Names, places and abbreviations help most."
 msgstr "No hay nada que sugerir con esto. Los nombres, lugares y siglas son lo que más ayuda."
 
-#: src/features/support/SupportRoute.tsx:362
+#: src/features/support/SupportRoute.tsx:370
 msgid "Nothing waits on you."
 msgstr "No hay nada pendiente de ti."
 
@@ -9637,7 +9635,7 @@ msgstr "No hay nada pendiente de ti."
 #~ msgid "Number, subject, organisation or email"
 #~ msgstr "Número, asunto, organización o correo"
 
-#: src/features/support/staff/InboxPanel.tsx:429
+#: src/features/support/staff/InboxPanel.tsx:431
 msgid "Number, subject, organisation, email"
 msgstr "Número, asunto, organización, correo electrónico"
 
@@ -9700,7 +9698,7 @@ msgstr "Más antiguos primero"
 msgid "Oldest First"
 msgstr "Más antiguos primero"
 
-#: src/features/support/staff/InboxPanel.tsx:342
+#: src/features/support/staff/InboxPanel.tsx:344
 msgid "Oldest waiting"
 msgstr "En espera más antiguo"
 
@@ -9828,11 +9826,11 @@ msgstr "Solo las personas que añadas pueden verlo. Quien sea propietario de la 
 msgid "Only the people you add or invite can see it."
 msgstr "Solo las personas que añadas o invites pueden verlo."
 
-#: src/features/support/staff/TicketPanes.tsx:574
+#: src/features/support/staff/TicketPanes.tsx:577
 msgid "Only the team sees a note."
 msgstr "Solo el equipo ve las notas."
 
-#: src/features/support/staff/TicketPanes.tsx:587
+#: src/features/support/staff/TicketPanes.tsx:590
 msgid "Only the team sees this"
 msgstr "Solo el equipo ve esto"
 
@@ -9873,8 +9871,8 @@ msgstr "¡Ups! Parece que se denegó el acceso al micrófono. ¡No te preocupes!
 #: src/routes/organisation/OrganisationExternalView.tsx:116
 #: src/routes/admin/AdminSettingsRoute.tsx:2379
 #: src/routes/admin/AdminSettingsRoute.tsx:2419
-#: src/features/support/SupportRoute.tsx:416
-#: src/features/support/staff/InboxPanel.tsx:335
+#: src/features/support/SupportRoute.tsx:424
+#: src/features/support/staff/InboxPanel.tsx:337
 #: src/components/results/ResultRow.tsx:432
 #: src/components/results/ResultRow.tsx:435
 #: src/components/popcorn/PopcornHistory.tsx:68
@@ -9976,7 +9974,7 @@ msgstr "Ver grabación"
 msgid "Open report"
 msgstr "Abrir informe"
 
-#: src/features/support/staff/TicketPanes.tsx:916
+#: src/features/support/staff/TicketPanes.tsx:930
 msgid "Open staff account card"
 msgstr "Abrir tarjeta de la cuenta del personal"
 
@@ -10149,8 +10147,8 @@ msgstr "Solo organización"
 #: src/routes/organisation/OrganisationExternalView.tsx:39
 #: src/routes/onboarding/OnboardingRoute.tsx:182
 #: src/features/support/staff/InboxPanel.tsx:116
-#: src/features/support/staff/InboxPanel.tsx:468
-#: src/features/support/staff/InboxPanel.tsx:569
+#: src/features/support/staff/InboxPanel.tsx:470
+#: src/features/support/staff/InboxPanel.tsx:573
 #: src/features/sidebar/views/org/OrgHomeView.tsx:80
 #: src/features/sidebar/hooks/useSearchHits.ts:136
 #: src/components/training/StaffTrainingPanel.tsx:146
@@ -10202,7 +10200,7 @@ msgstr "Organización no encontrada"
 msgid "Organisation only"
 msgstr "Solo de la organización"
 
-#: src/features/support/staff/TicketPanes.tsx:1131
+#: src/features/support/staff/TicketPanes.tsx:1145
 msgid "Organisation pages open only for its members."
 msgstr "Las páginas de la organización solo se abren para sus miembros."
 
@@ -10215,7 +10213,7 @@ msgstr "Uso de la organización"
 #~ msgstr "Organización: {0}"
 
 #: src/features/support/staff/InboxPanel.tsx:116
-#: src/features/support/staff/InboxPanel.tsx:466
+#: src/features/support/staff/InboxPanel.tsx:468
 msgid "Organisation: {orgName}"
 msgstr "Organización: {orgName}"
 
@@ -10605,8 +10603,8 @@ msgstr "Elija una fecha"
 msgid "Pick a time"
 msgstr "Elige una hora"
 
-#: src/features/support/AskBox.tsx:280
-#: src/features/support/staff/TicketPanes.tsx:854
+#: src/features/support/AskBox.tsx:282
+#: src/features/support/staff/TicketPanes.tsx:868
 msgid "Pick a workspace"
 msgstr "Elige un espacio de trabajo"
 
@@ -10638,7 +10636,7 @@ msgstr "Elige el enfoque que encaje con tu pregunta"
 msgid "Pick what it is"
 msgstr "Elige de qué se trata"
 
-#: src/features/support/staff/TicketPanes.tsx:1205
+#: src/features/support/staff/TicketPanes.tsx:1219
 msgid "Picked by the customer"
 msgstr "Elegido por el cliente"
 
@@ -10682,11 +10680,11 @@ msgstr "Proyectos fijados"
 msgid "Pinned templates"
 msgstr "Plantillas fijadas"
 
-#: src/features/support/staff/TicketPanes.tsx:867
+#: src/features/support/staff/TicketPanes.tsx:881
 msgid "Place"
 msgstr "Ubicación"
 
-#: src/features/support/staff/TicketPanes.tsx:852
+#: src/features/support/staff/TicketPanes.tsx:866
 msgid "Place in workspace"
 msgstr "Ubicar en espacio de trabajo"
 
@@ -11336,7 +11334,7 @@ msgstr "Citas ({clusterQuoteCount})"
 msgid "Quotes ({quoteCount})"
 msgstr "Citas ({quoteCount})"
 
-#: src/features/support/staff/TicketPanes.tsx:1323
+#: src/features/support/staff/TicketPanes.tsx:1337
 msgid "Raised this ticket"
 msgstr "Abrió este ticket"
 
@@ -11500,7 +11498,7 @@ msgstr "Motivo"
 msgid "reason: {0}"
 msgstr "motivo: {0}"
 
-#: src/features/support/SupportTicketRoute.tsx:140
+#: src/features/support/SupportTicketRoute.tsx:141
 msgid "Received"
 msgstr "Recibido"
 
@@ -11735,7 +11733,7 @@ msgid "Relationships"
 msgstr "Relaciones"
 
 #: src/routes/ReleaseNotesRoute.tsx:21
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:191
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:202
 msgid "Release notes"
 msgstr "Notas de versión"
 
@@ -11923,14 +11921,14 @@ msgstr "Grabación"
 msgid "Replies to participants"
 msgstr "Respuestas a los participantes"
 
-#: src/features/support/SupportTicketRoute.tsx:323
-#: src/features/support/staff/TicketPanes.tsx:387
-#: src/features/support/staff/TicketPanes.tsx:558
-#: src/features/support/staff/TicketPanes.tsx:641
+#: src/features/support/SupportTicketRoute.tsx:356
+#: src/features/support/staff/TicketPanes.tsx:390
+#: src/features/support/staff/TicketPanes.tsx:561
+#: src/features/support/staff/TicketPanes.tsx:644
 msgid "Reply"
 msgstr "Responder"
 
-#: src/features/support/staff/TicketPanes.tsx:633
+#: src/features/support/staff/TicketPanes.tsx:636
 msgid "Reply and resolve"
 msgstr "Responder y resolver"
 
@@ -11946,8 +11944,8 @@ msgstr "Guía de respuesta"
 msgid "Reply mode"
 msgstr "Modo de respuesta"
 
-#: src/features/support/SupportTicketRoute.tsx:199
-#: src/features/support/staff/TicketPanes.tsx:472
+#: src/features/support/SupportTicketRoute.tsx:207
+#: src/features/support/staff/TicketPanes.tsx:475
 msgid "Replying reopens it"
 msgstr "Responder lo reabre"
 
@@ -12203,25 +12201,25 @@ msgstr "Se reinicia el {resets}"
 msgid "Resolve"
 msgstr "Resolver"
 
-#: src/features/support/staff/InboxPanel.tsx:354
+#: src/features/support/staff/InboxPanel.tsx:356
 msgid "Resolve this month"
 msgstr "Resueltos este mes"
 
 #: src/features/support/labels.ts:13
-#: src/features/support/SupportTicketRoute.tsx:196
-#: src/features/support/SupportRoute.tsx:435
+#: src/features/support/SupportTicketRoute.tsx:204
+#: src/features/support/SupportRoute.tsx:443
 #: src/features/support/staff/labels.ts:13
 #: src/features/support/staff/labels.ts:19
-#: src/features/support/staff/TicketPanes.tsx:415
-#: src/features/support/staff/TicketPanes.tsx:469
+#: src/features/support/staff/TicketPanes.tsx:418
+#: src/features/support/staff/TicketPanes.tsx:472
 #: src/features/support/staff/MetricsView.tsx:138
 #: src/features/support/staff/MetricsView.tsx:226
 #: src/features/support/staff/MetricsView.tsx:317
 msgid "Resolved"
 msgstr "Resuelto"
 
-#: src/features/support/SupportTicketRoute.tsx:196
-#: src/features/support/staff/TicketPanes.tsx:469
+#: src/features/support/SupportTicketRoute.tsx:204
+#: src/features/support/staff/TicketPanes.tsx:472
 msgid "Resolved {when}"
 msgstr "Resuelto {when}"
 
@@ -12268,7 +12266,7 @@ msgstr "Resultados"
 msgid "Results could not be loaded."
 msgstr "No se pudieron cargar los resultados."
 
-#: src/features/support/staff/InboxPanel.tsx:481
+#: src/features/support/staff/InboxPanel.tsx:483
 msgid "Results in all tickets, open and resolved."
 msgstr "Resultados en todos los tickets, abiertos y resueltos."
 
@@ -12667,7 +12665,7 @@ msgstr "Informes programados y plantillas personalizadas"
 msgid "Scholarship"
 msgstr "Beca"
 
-#: src/features/support/staff/TicketPanes.tsx:1366
+#: src/features/support/staff/TicketPanes.tsx:1380
 #: src/components/popcorn/PopcornScreenSettings.tsx:76
 msgid "Screen"
 msgstr "Pantalla"
@@ -12685,7 +12683,7 @@ msgstr "Desplazarse al final"
 msgid "Scrolling to the bottom of a transcript now reaches the very end."
 msgstr "Desplazarte hasta abajo en una transcripción ahora llega hasta el final."
 
-#: src/features/support/staff/InboxPanel.tsx:428
+#: src/features/support/staff/InboxPanel.tsx:430
 #: src/features/sidebar/blocks/SearchBlock.tsx:95
 #: src/features/sidebar/blocks/SearchBlock.tsx:106
 #: src/features/sidebar/blocks/SearchBlock.tsx:116
@@ -12799,8 +12797,8 @@ msgstr "Buscar templates..."
 msgid "select.all.modal.search.text"
 msgstr "Texto de búsqueda:"
 
-#: src/features/support/SupportRoute.tsx:444
-#: src/features/support/SupportRoute.tsx:445
+#: src/features/support/SupportRoute.tsx:452
+#: src/features/support/SupportRoute.tsx:453
 msgid "Search tickets"
 msgstr "Buscar tickets"
 
@@ -13064,8 +13062,8 @@ msgstr "Autoservicio"
 
 #: src/routes/project/chat/ProjectChatRoute.tsx:1001
 #: src/routes/project/chat/NewChatRoute.tsx:656
-#: src/features/support/SupportTicketRoute.tsx:349
-#: src/features/support/AskBox.tsx:342
+#: src/features/support/SupportTicketRoute.tsx:382
+#: src/features/support/AskBox.tsx:345
 #: src/components/feedback/ResponseFeedbackControls.tsx:219
 #: src/components/chat/AgenticChatPanel.tsx:2346
 msgid "Send"
@@ -13464,8 +13462,8 @@ msgstr "Mostrar direcciones IP"
 msgid "Show less"
 msgstr "Mostrar menos"
 
-#: src/features/support/SupportRoute.tsx:397
-#: src/features/support/staff/InboxPanel.tsx:611
+#: src/features/support/SupportRoute.tsx:405
+#: src/features/support/staff/InboxPanel.tsx:615
 #: src/features/sidebar/views/InboxView.tsx:581
 #: src/components/workspace/SupportAccessSection.tsx:206
 #: src/components/inbox/Inbox.tsx:493
@@ -13528,7 +13526,7 @@ msgstr "Mostrar el texto completo"
 msgid "Show the host guide"
 msgstr "Mostrar la guía del anfitrión"
 
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:392
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:403
 msgid "Show the path to this page"
 msgstr "Mostrar la ruta a esta página"
 
@@ -13572,7 +13570,7 @@ msgstr "Mostrando {drawn} de {available} conexiones"
 msgid "Showing {rangeStart}-{rangeEnd} of {total}"
 msgstr "{rangeStart}-{rangeEnd} de {total}"
 
-#: src/features/support/staff/InboxPanel.tsx:600
+#: src/features/support/staff/InboxPanel.tsx:604
 msgid "Showing {shown} of {total} tickets"
 msgstr "Mostrando {shown} de {total} tickets"
 
@@ -13660,8 +13658,8 @@ msgstr "Comunidad de Slack"
 msgid "Smoother recording and quicker questions"
 msgstr "Grabaciones más fluidas y preguntas más rápidas"
 
-#: src/features/support/SupportTicketRoute.tsx:147
-#: src/features/support/SupportTicketRoute.tsx:390
+#: src/features/support/SupportTicketRoute.tsx:148
+#: src/features/support/SupportTicketRoute.tsx:399
 msgid "Solved"
 msgstr "Resuelto"
 
@@ -14013,7 +14011,7 @@ msgstr "Declaración"
 #: src/routes/admin/AdminSettingsRoute.tsx:1393
 #: src/routes/admin/AdminSettingsRoute.tsx:2335
 #: src/features/support/parts.tsx:149
-#: src/features/support/staff/InboxPanel.tsx:575
+#: src/features/support/staff/InboxPanel.tsx:579
 #: src/components/workspace/OrganisationUsageRollup.tsx:430
 #: src/components/training/StaffTrainingPanel.tsx:167
 #: src/components/results/ResultsList.tsx:283
@@ -14186,7 +14184,11 @@ msgstr "Sugerir sugerencias dinámicas basadas en su conversación."
 msgid "Suggest key terms"
 msgstr "Sugerir términos clave"
 
-#: src/features/support/staff/TicketPanes.tsx:1207
+#: src/features/support/staff/TicketPanes.tsx:803
+msgid "Suggested"
+msgstr "Sugerido"
+
+#: src/features/support/staff/TicketPanes.tsx:1221
 msgid "Suggested from their last page, kept by the customer"
 msgstr "Sugerido según su última página, mantenido por el cliente"
 
@@ -14210,7 +14212,7 @@ msgstr "Pregunta de verificación sugerida"
 msgid "Suggested:"
 msgstr "Sugerido:"
 
-#: src/features/support/staff/TicketPanes.tsx:785
+#: src/features/support/staff/TicketPanes.tsx:788
 msgid "Suggested: {suggested}"
 msgstr "Sugerido: {suggested}"
 
@@ -14279,19 +14281,19 @@ msgstr "El resumen estará disponible cuando la conversación esté transcrita"
 msgid "Superseded"
 msgstr "Reemplazado"
 
-#: src/features/support/SupportTicketRoute.tsx:77
-#: src/features/support/SupportRoute.tsx:159
-#: src/features/support/SupportRoute.tsx:192
+#: src/features/support/SupportTicketRoute.tsx:78
+#: src/features/support/SupportRoute.tsx:162
+#: src/features/support/SupportRoute.tsx:195
 #: src/features/support/staff/InboxPanel.tsx:132
-#: src/features/support/staff/InboxPanel.tsx:286
+#: src/features/support/staff/InboxPanel.tsx:288
 #: src/features/sidebar/views/HelpView.tsx:30
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:179
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:180
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:190
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:191
 #: src/features/sidebar/blocks/HelpBlock.tsx:70
 msgid "Support"
 msgstr "Soporte"
 
-#: src/features/support/SupportTicketRoute.tsx:64
+#: src/features/support/SupportTicketRoute.tsx:65
 #: src/features/support/SupportRoute.tsx:95
 #: src/features/support/staff/InboxPanel.tsx:173
 msgid "Support | dembrane"
@@ -14461,6 +14463,10 @@ msgstr "Pulsar Grabar dos veces ya no crea conversaciones duplicadas."
 msgid "Tasks"
 msgstr "Tareas"
 
+#: src/features/support/staff/labels.ts:48
+msgid "Team only"
+msgstr "Solo el equipo"
+
 #: src/components/workspace/SupportRequestNoteModal.tsx:34
 msgid "Tell the admins of {workspaceName} what you need access for. This note is optional."
 msgstr "Cuéntales a los administradores de {workspaceName} para qué necesitas acceso. Esta nota es opcional."
@@ -14469,7 +14475,7 @@ msgstr "Cuéntales a los administradores de {workspaceName} para qué necesitas 
 #~ msgid "Tell the workspace admins what you need access for. This note is optional."
 #~ msgstr "Cuéntales a los administradores del espacio de trabajo para qué necesitas acceso. Esta nota es opcional."
 
-#: src/features/support/AskBox.tsx:252
+#: src/features/support/AskBox.tsx:253
 msgid "Tell us more. What did you expect, what happened?"
 msgstr "Cuéntanos más. ¿Qué esperabas que pasara y qué ocurrió?"
 
@@ -14627,7 +14633,7 @@ msgstr "Los botones de salto de 15 segundos ahora están juntos, para volver a e
 msgid "The account rows below"
 msgstr "Las filas de cuentas que verás abajo"
 
-#: src/features/support/AskBox.tsx:365
+#: src/features/support/AskBox.tsx:368
 msgid "the address of the page you came from"
 msgstr "la dirección de la página de la que venías"
 
@@ -14689,7 +14695,7 @@ msgstr "Algo salió mal con la conversación. Por favor, inténtalo de nuevo o c
 msgid "The conversation list shows clearer totals."
 msgstr "La lista de conversaciones muestra totales más claros."
 
-#: src/features/support/staff/InboxPanel.tsx:329
+#: src/features/support/staff/InboxPanel.tsx:331
 msgid "The counts did not load."
 msgstr "No se han podido cargar los recuentos."
 
@@ -14929,7 +14935,7 @@ msgid "The page this answer refers to."
 msgstr "La página a la que hace referencia esta respuesta."
 
 #. placeholder {0}: thingLabel(fromThing)
-#: src/features/support/AskBox.tsx:364
+#: src/features/support/AskBox.tsx:367
 msgid "the page you came from ({0})"
 msgstr "la página de la que venías ({0})"
 
@@ -14986,11 +14992,11 @@ msgstr "El informe termina con una invitación a añadir tu voz."
 msgid "The report may start up to 5 minutes after the chosen time."
 msgstr "El informe puede comenzar hasta 5 minutos después de la hora elegida."
 
-#: src/features/support/staff/TicketPanes.tsx:845
+#: src/features/support/staff/TicketPanes.tsx:859
 msgid "The requester is not in any workspace"
 msgstr "La persona solicitante no pertenece a ningún espacio de trabajo"
 
-#: src/features/support/staff/TicketPanes.tsx:837
+#: src/features/support/staff/TicketPanes.tsx:851
 msgid "The requester's workspaces did not load."
 msgstr "No se han podido cargar los espacios de trabajo del solicitante."
 
@@ -15022,7 +15028,7 @@ msgstr "La barra lateral permite desplazarse en pantallas bajas sin perder de vi
 msgid "The sign-up form tells you which fields are missing."
 msgstr "El formulario de registro te indica qué campos faltan."
 
-#: src/features/support/staff/TicketPanes.tsx:808
+#: src/features/support/staff/TicketPanes.tsx:822
 msgid "The staff list did not load."
 msgstr "No se ha podido cargar la lista del equipo."
 
@@ -15034,7 +15040,7 @@ msgstr "Estamos generando el resumen. Espera a que esté disponible."
 msgid "The summary is being regenerated. Please wait for it to be available."
 msgstr "Estamos regenerando el resumen. Espera a que esté disponible."
 
-#: src/features/support/staff/TicketPanes.tsx:454
+#: src/features/support/staff/TicketPanes.tsx:457
 msgid "The ticket has no requester email."
 msgstr "El ticket no tiene correo electrónico de quien lo solicitó."
 
@@ -15101,7 +15107,7 @@ msgstr "Su pantalla está bloqueada o la pestaña está oculta. La grabación se
 msgid "Theme"
 msgstr "Tema"
 
-#: src/features/support/staff/TicketPanes.tsx:608
+#: src/features/support/staff/TicketPanes.tsx:611
 msgid "Then open the next ticket"
 msgstr "Luego abrir el siguiente ticket"
 
@@ -15155,7 +15161,7 @@ msgstr "Estos espacios de trabajo se facturan por separado. Cada persona que añ
 msgid "These workspaces have their own plan, managed from each workspace. They aren't part of this organisation's plan."
 msgstr "Estos espacios de trabajo tienen su propio plan, gestionado desde cada uno de ellos. No forman parte del plan de esta organización."
 
-#: src/features/support/staff/TicketPanes.tsx:442
+#: src/features/support/staff/TicketPanes.tsx:445
 msgid "They get an email that says there is a reply and links to it."
 msgstr "Reciben un correo electrónico avisando de que hay una respuesta con un enlace a ella."
 
@@ -15694,16 +15700,16 @@ msgstr "Marca los que quieras. El resto queda como lo configura la plantilla."
 
 #: src/features/support/parts.tsx:143
 #: src/features/support/staff/TicketPanes.tsx:235
-#: src/features/support/staff/InboxPanel.tsx:246
-#: src/features/support/staff/InboxPanel.tsx:566
+#: src/features/support/staff/InboxPanel.tsx:248
+#: src/features/support/staff/InboxPanel.tsx:570
 msgid "Ticket"
 msgstr "Ticket"
 
-#: src/features/support/SupportRoute.tsx:140
+#: src/features/support/SupportRoute.tsx:143
 msgid "Ticket #{number} sent."
 msgstr "Ticket #{number} enviado."
 
-#: src/features/support/staff/InboxPanel.tsx:222
+#: src/features/support/staff/InboxPanel.tsx:224
 msgid "Tickets"
 msgstr "Tickets"
 
@@ -15779,7 +15785,7 @@ msgstr "Título o participante"
 msgid "to"
 msgstr "a"
 
-#: src/features/support/staff/TicketPanes.tsx:435
+#: src/features/support/staff/TicketPanes.tsx:438
 msgid "To"
 msgstr "Para"
 
@@ -15919,7 +15925,7 @@ msgstr "Coste total"
 msgid "Total due now"
 msgstr "Total a pagar ahora"
 
-#: src/features/support/staff/TicketPanes.tsx:1269
+#: src/features/support/staff/TicketPanes.tsx:1283
 #: src/components/map/panels/DetailsSheet.tsx:621
 msgid "Trail"
 msgstr "Recorrido"
@@ -16138,7 +16144,7 @@ msgstr "¿Problemas para iniciar sesión? Contacta con support@dembrane.com."
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx:466
 #: src/routes/invite/MyInvitesRoute.tsx:225
 #: src/routes/invite/AcceptInviteRoute.tsx:567
-#: src/features/support/AskBox.tsx:309
+#: src/features/support/AskBox.tsx:312
 #: src/features/support/staff/parts.tsx:127
 #: src/components/results/resultEditing.tsx:555
 #: src/components/pricing/PricingTextInput.tsx:346
@@ -16263,8 +16269,8 @@ msgstr "No se puede procesar este fragmento"
 
 #: src/features/support/staff/parts.tsx:41
 #: src/features/support/staff/labels.ts:8
-#: src/features/support/staff/TicketPanes.tsx:735
-#: src/features/support/staff/InboxPanel.tsx:337
+#: src/features/support/staff/TicketPanes.tsx:738
+#: src/features/support/staff/InboxPanel.tsx:339
 msgid "Unassigned"
 msgstr "Sin asignar"
 
@@ -16428,13 +16434,13 @@ msgstr "Hasta {0} participantes"
 msgid "Up to {0} participants are included."
 msgstr "Incluye hasta {0} participantes."
 
-#: src/features/support/staff/TicketPanes.tsx:691
+#: src/features/support/staff/TicketPanes.tsx:694
 #: src/components/common/ImageDrafts.tsx:80
-#: src/components/common/ImageDrafts.tsx:159
+#: src/components/common/ImageDrafts.tsx:160
 msgid "Up to {MAX_FILES} images"
 msgstr "Hasta {MAX_FILES} imágenes"
 
-#: src/components/common/ImageDrafts.tsx:230
+#: src/components/common/ImageDrafts.tsx:233
 msgid "Up to {MAX_FILES} images. Click, drop them here, or paste a screenshot."
 msgstr "Hasta {MAX_FILES} imágenes. Haz clic, arrástralas aquí o pega una captura de pantalla."
 
@@ -16937,7 +16943,7 @@ msgstr "Ver tus respuestas"
 msgid "Viewing {0}"
 msgstr "Viendo {0}"
 
-#: src/features/support/staff/InboxPanel.tsx:513
+#: src/features/support/staff/InboxPanel.tsx:515
 #: src/components/report/ReportTimeline.tsx:305
 msgid "Views"
 msgstr "Vistas"
@@ -17001,7 +17007,7 @@ msgstr "Notas de voz y un chat más fluido"
 msgid "Voiced in a conversation"
 msgstr "Mencionado en una conversación"
 
-#: src/features/support/staff/InboxPanel.tsx:578
+#: src/features/support/staff/InboxPanel.tsx:582
 msgid "Waiting"
 msgstr "En espera"
 
@@ -17054,7 +17060,7 @@ msgstr "Sigue las grabaciones en directo, el progreso de la transcripción y los
 msgid "Watch the walkthrough for an introduction to organisations, workspaces and projects."
 msgstr "Mira el vídeo para conocer las organizaciones, los espacios de trabajo y los proyectos."
 
-#: src/features/support/SupportRoute.tsx:176
+#: src/features/support/SupportRoute.tsx:179
 msgid "We answer here and email you when we do."
 msgstr "Te respondemos aquí y te avisamos por correo electrónico cuando lo hagamos."
 
@@ -17067,7 +17073,7 @@ msgstr "Estamos en ello"
 msgid "participant.alert.microphone.access.issue"
 msgstr "No podemos escucharte. Por favor, intenta cambiar tu micrófono o acercarte un poco más al dispositivo."
 
-#: src/features/support/AskBox.tsx:303
+#: src/features/support/AskBox.tsx:306
 msgid "We could not load your workspaces, so this ticket would go without one."
 msgstr "No hemos podido cargar tus espacios de trabajo, así que este ticket se enviará sin ninguno."
 
@@ -17124,11 +17130,11 @@ msgstr "No pudimos actualizar tu método de pago. El anterior sigue activo. Por 
 msgid "We got your earlier version of this feedback. Send again to send this version too."
 msgstr "Ya recibimos tu versión anterior de este comentario. Vuelve a enviar para mandar también esta versión."
 
-#: src/features/support/SupportTicketRoute.tsx:365
+#: src/features/support/SupportTicketRoute.tsx:332
 msgid "We got your earlier version of this reply. Send again to send this version as a new message."
 msgstr "Ya recibimos tu versión anterior de esta respuesta. Vuelve a enviar para mandar esta versión como un mensaje nuevo."
 
-#: src/features/support/AskBox.tsx:317
+#: src/features/support/AskBox.tsx:320
 msgid "We got your earlier version of this ticket. Send again to send this version as a new ticket."
 msgstr "Ya recibimos tu versión anterior de este ticket. Vuelve a enviar para mandar esta versión como un ticket nuevo."
 
@@ -17524,8 +17530,8 @@ msgstr "Mientras la gente habla, el texto aparece poco a poco."
 msgid "Who can see and collaborate on this project."
 msgstr "Quién puede ver y colaborar en este proyecto."
 
-#: src/features/support/SupportTicketRoute.tsx:162
-#: src/features/support/AskBox.tsx:348
+#: src/features/support/SupportTicketRoute.tsx:163
+#: src/features/support/AskBox.tsx:351
 msgid "Who can see it"
 msgstr "Quién puede verlo"
 
@@ -17629,11 +17635,11 @@ msgstr "Preparando tu respuesta..."
 #: src/routes/admin/AdminSettingsRoute.tsx:1388
 #: src/routes/admin/AdminSettingsRoute.tsx:1936
 #: src/features/support/parts.tsx:146
-#: src/features/support/SupportTicketRoute.tsx:152
-#: src/features/support/AskBox.tsx:271
-#: src/features/support/staff/TicketPanes.tsx:799
-#: src/features/support/staff/TicketPanes.tsx:835
-#: src/features/support/staff/TicketPanes.tsx:843
+#: src/features/support/SupportTicketRoute.tsx:153
+#: src/features/support/AskBox.tsx:273
+#: src/features/support/staff/TicketPanes.tsx:813
+#: src/features/support/staff/TicketPanes.tsx:849
+#: src/features/support/staff/TicketPanes.tsx:857
 #: src/features/support/staff/StaffNewTicketModal.tsx:108
 #: src/features/sidebar/hooks/useSearchHits.ts:166
 #: src/components/workspace/OrganisationUsageRollup.tsx:382
@@ -17749,13 +17755,13 @@ msgstr "Espacios de trabajo a los que te han invitado. Acepta para empezar a col
 msgid "add.tag.filter.modal.description"
 msgstr "¿Te gustaría añadir esta etiqueta a tus filtros actuales?"
 
-#: src/features/support/SupportTicketRoute.tsx:324
-#: src/features/support/staff/TicketPanes.tsx:587
+#: src/features/support/SupportTicketRoute.tsx:357
+#: src/features/support/staff/TicketPanes.tsx:590
 msgid "Write a reply"
 msgstr "Escribe una respuesta"
 
-#: src/features/support/SupportTicketRoute.tsx:360
-#: src/features/support/staff/TicketPanes.tsx:657
+#: src/features/support/SupportTicketRoute.tsx:327
+#: src/features/support/staff/TicketPanes.tsx:660
 msgid "Write a reply first."
 msgstr "Escribe una respuesta primero."
 
@@ -17763,7 +17769,7 @@ msgstr "Escribe una respuesta primero."
 msgid "Write custom host prompts for participant verification."
 msgstr "Escribe indicaciones personalizadas del host para verificar participantes."
 
-#: src/features/support/staff/TicketPanes.tsx:655
+#: src/features/support/staff/TicketPanes.tsx:658
 msgid "Write the note first."
 msgstr "Escribe la nota primero."
 
@@ -17801,7 +17807,7 @@ msgstr "Tú"
 msgid "You already have access to this workspace."
 msgstr "Ya tienes acceso a este espacio de trabajo."
 
-#: src/features/support/AskBox.tsx:355
+#: src/features/support/AskBox.tsx:358
 msgid "You and dembrane can see this ticket."
 msgstr "Tú y dembrane podéis ver este ticket."
 
@@ -18000,7 +18006,7 @@ msgstr "Debes iniciar sesión con el mismo proveedor con el que te registraste. 
 msgid "You need an invitation from a colleague"
 msgstr "Necesitas la invitación de un compañero"
 
-#: src/features/support/staff/TicketPanes.tsx:1132
+#: src/features/support/staff/TicketPanes.tsx:1146
 msgid "You need support access to this workspace to open it."
 msgstr "Necesitas acceso de soporte a este espacio de trabajo para abrirlo."
 
@@ -18021,7 +18027,7 @@ msgid "You, the admins of {place} and dembrane can see this ticket."
 msgstr "Tú, los administradores de {place} y dembrane podéis ver este ticket."
 
 #: src/features/support/labels.ts:90
-#: src/features/support/AskBox.tsx:351
+#: src/features/support/AskBox.tsx:354
 msgid "You, your admins and dembrane can see this ticket."
 msgstr "Tú, tus administradores y dembrane podéis ver esta solicitud."
 
@@ -18105,7 +18111,7 @@ msgstr "Estás iniciando sesión con la dirección de correo incorrecta"
 msgid "You're not in any organisation yet. Create a workspace to start an organisation, or ask a member for an invite."
 msgstr "Aún no estás en ninguna organización. Crea un espacio de trabajo para empezar una organización, o pide una invitación a un miembro."
 
-#: src/features/support/staff/TicketPanes.tsx:1029
+#: src/features/support/staff/TicketPanes.tsx:1043
 msgid "You're not in this workspace, so you can't open these pages yet. Join for support to see what the customer saw."
 msgstr "No estás en este espacio de trabajo, así que todavía no puedes abrir estas páginas. Únete para dar soporte y ver lo que vio el cliente."
 
@@ -18242,7 +18248,7 @@ msgstr "Tus datos"
 msgid "Your draft won't be saved."
 msgstr "No se guardará tu borrador."
 
-#: src/features/support/staff/TicketPanes.tsx:663
+#: src/features/support/staff/TicketPanes.tsx:666
 msgid "Your earlier message was sent. Send again to add this edit as a new message."
 msgstr "Tu mensaje anterior se ha enviado. Vuelve a enviar para añadir esta edición como un mensaje nuevo."
 

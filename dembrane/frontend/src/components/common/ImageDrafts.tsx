@@ -156,7 +156,10 @@ export function AddImagesButton({
 			multiple
 		>
 			{(props) => (
-				<Tooltip label={`${t`Add images`} (${t`Up to ${MAX_FILES} images`})`}>
+				<Tooltip
+					label={`${t`Add images`} (${t`Up to ${MAX_FILES} images`})`}
+					events={{ focus: true, hover: true, touch: true }}
+				>
 					<Button
 						{...props}
 						variant={variant}

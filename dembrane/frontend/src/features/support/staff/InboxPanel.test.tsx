@@ -358,8 +358,8 @@ it("labels each ticket for staff", async () => {
 			"(Unassigned)",
 		],
 		[
-			"Internal",
-			"Internal",
+			"Team only",
+			"",
 			"Check the invoices",
 			"The upload stops at 80%.",
 			"Internal",
@@ -1208,4 +1208,16 @@ it("keeps what staff typed while a reply was sending, once they come back after 
 		.map((c) => c.body as { id: string; body: string });
 	expect(again?.body).toBe("Fixed now. One more thing.");
 	expect(again?.id).not.toBe(first?.id);
+});
+
+it("counts a category-filtered queue by what it holds, not by the whole queue", async () => {
+	show(
+		[
+			row({ id: "t1", category: "billing" }),
+			row({ id: "t2", category: "billing" }),
+		],
+		"/en-US/admin/support?queue=all&category=billing",
+	);
+	await screen.findAllByTestId("support-inbox-row");
+	expect(screen.getByText("Showing 2 of 2 tickets")).toBeTruthy();
 });

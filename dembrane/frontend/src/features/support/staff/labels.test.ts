@@ -40,7 +40,8 @@ it("names who raised a ticket, and dembrane when staff opened it for nobody", ()
 	).toBe("Ada");
 	expect(requesterLabel(row({ source: "staff" }))).toBe("Opened by dembrane");
 	expect(requesterLabel(row({}))).toBe("Former user");
+	// The status already says Internal; the requester column does not repeat it.
 	expect(requesterLabel(row({ scope: "internal", source: "staff" }))).toBe(
-		"Internal",
+		"Team only",
 	);
 });

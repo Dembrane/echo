@@ -121,6 +121,9 @@ function Viewer({
 				<Anchor
 					href={href}
 					download={image.filename}
+					// From the API's own origin the browser may ignore download: a new tab, never this one.
+					target="_blank"
+					rel="noreferrer"
 					size="sm"
 					className={classes.viewerDownload}
 				>

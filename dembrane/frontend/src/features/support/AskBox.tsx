@@ -245,6 +245,7 @@ export function AskBox({
 							input: classes.askField,
 						}}
 						error={needSubject ? t`Add a subject` : undefined}
+						errorProps={{ role: "alert" }}
 					/>
 					<Textarea
 						ref={details}
@@ -263,6 +264,7 @@ export function AskBox({
 						maxRows={16}
 						maxLength={8000}
 						error={needBody ? t`Add a few details` : undefined}
+						errorProps={{ role: "alert" }}
 					/>
 					<div className={classes.askPair}>
 						{places.length > 0 && (
@@ -278,6 +280,7 @@ export function AskBox({
 									onChange={(v) => ask.set({ workspace: v ?? "" })}
 									allowDeselect={false}
 									error={needWhere ? t`Pick a workspace` : undefined}
+									errorProps={{ role: "alert" }}
 									classNames={{
 										error: classes.askError,
 										input: classes.askField,

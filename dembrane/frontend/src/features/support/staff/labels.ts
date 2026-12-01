@@ -26,7 +26,7 @@ export const placeLabel = (row: InboxRow): string => {
 	const org = row.org_name;
 	return {
 		account: org ?? "",
-		internal: t`Internal`,
+		internal: "",
 		unplaced: org ? t`${org} (unplaced)` : t`Unplaced`,
 		workspace: org ?? "",
 	}[row.scope];
@@ -43,9 +43,9 @@ export const staffStatusDot = (row: InboxRow): string => {
 	}[row.status];
 };
 
-/** Who raised it: their name, else their email; internal tickets have no requester. */
+/** Who raised it: their name, else their email; an internal ticket has none, its status says so. */
 export const requesterLabel = (row: InboxRow): string => {
-	if (row.scope === "internal") return t`Internal`;
+	if (row.scope === "internal") return t`Team only`;
 	if (!row.requester_user_id && row.source === "staff")
 		return t`Opened by dembrane`;
 	return row.requester_name ?? row.requester_email ?? t`Former user`;

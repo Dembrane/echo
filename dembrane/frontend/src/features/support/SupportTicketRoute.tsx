@@ -8,6 +8,7 @@ import {
 	Textarea,
 	Title,
 	Tooltip,
+	UnstyledButton,
 } from "@mantine/core";
 import { useDocumentTitle } from "@mantine/hooks";
 import { ArrowCounterClockwiseIcon, CheckIcon } from "@phosphor-icons/react";
@@ -174,8 +175,15 @@ function Facts({ ticket }: { ticket: CustomerTicket }) {
 						<dt>{name}</dt>
 						<dd data-testid={testId}>
 							{hint ? (
-								<Tooltip label={hint} multiline w={260}>
-									<span className={classes.factHint}>{value}</span>
+								<Tooltip
+									label={hint}
+									multiline
+									w={260}
+									events={{ focus: true, hover: true, touch: true }}
+								>
+									<UnstyledButton className={classes.factHint}>
+										{value}
+									</UnstyledButton>
 								</Tooltip>
 							) : (
 								value
@@ -308,6 +316,31 @@ function Body({ ticket }: { ticket: CustomerTicket }) {
 					)}
 				</div>
 			)}
+			{/* Above the reply box: on a phone the box sticks to the bottom, and what is under it is out of sight. */}
+			{empty && (
+				<Text
+					size="xs"
+					c="var(--app-danger)"
+					role="alert"
+					data-testid="support-reply-empty"
+				>
+					<Trans>Write a reply first.</Trans>
+				</Text>
+			)}
+			{sentBefore(send.error) ? (
+				<SentBefore>
+					<Trans>
+						We got your earlier version of this reply. Send again to send this
+						version as a new message.
+					</Trans>
+				</SentBefore>
+			) : (
+				<ErrorNotice
+					error={send.error ?? resolve.error}
+					onRetry={send.error ? submit : markSolved}
+					inSupport
+				/>
+			)}
 			<ImageDraftList drafts={images} />
 			<LostImages count={draft.lostImages} />
 			<div className={classes.replyCard}>
@@ -350,30 +383,6 @@ function Body({ ticket }: { ticket: CustomerTicket }) {
 					</Button>
 				</div>
 			</div>
-			{empty && (
-				<Text
-					size="xs"
-					c="var(--app-danger)"
-					role="alert"
-					data-testid="support-reply-empty"
-				>
-					<Trans>Write a reply first.</Trans>
-				</Text>
-			)}
-			{sentBefore(send.error) ? (
-				<SentBefore>
-					<Trans>
-						We got your earlier version of this reply. Send again to send this
-						version as a new message.
-					</Trans>
-				</SentBefore>
-			) : (
-				<ErrorNotice
-					error={send.error ?? resolve.error}
-					onRetry={send.error ? submit : markSolved}
-					inSupport
-				/>
-			)}
 		</>
 	);
 	return (

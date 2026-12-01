@@ -212,7 +212,9 @@ function Inbox() {
 					["j", go(near(-1)), keepDefault],
 					["esc", go(closeTo), keepDefault],
 				]
-			: [],
+			: metrics
+				? [["esc", toggleMetrics, keepDefault]]
+				: [],
 	);
 	const open = !!ticketId && !metrics;
 	return (
@@ -552,9 +554,11 @@ function Table({
 	const now = useNow();
 	const { data: counts } = useSupportMetrics();
 	const shown = tickets.length;
-	// An open queue knows its true count; a search or Resolved gives a floor.
+	// An open queue knows its true count; a search, a filter or Resolved gives a floor.
 	const whole =
-		filter.q || filter.org ? undefined : openCount(counts, filter.queue);
+		filter.q || filter.org || filter.category
+			? undefined
+			: openCount(counts, filter.queue);
 	const total = whole ?? `${shown}${list.data?.more ? "+" : ""}`;
 	return (
 		<>

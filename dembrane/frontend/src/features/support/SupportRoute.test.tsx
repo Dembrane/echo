@@ -404,6 +404,21 @@ it("opens a ticket from the list, carrying where Support was opened from", async
 	).toBe("/en-US/support");
 });
 
+it("New ticket carries where Support was opened from, even after a visit to a ticket", async () => {
+	panels(two, {
+		pathname: "/en-US/support",
+		state: { from: "/en-US/o/x/overview" },
+	});
+	fireEvent.click(await screen.findByRole("link", { name: /No audio/ }));
+	await screen.findByRole("heading", { name: "No audio" });
+	fireEvent.click(screen.getByRole("link", { name: "Support" }));
+	fireEvent.click(await screen.findByRole("link", { name: "New ticket" }));
+	await screen.findByRole("region", { name: "New ticket" });
+	expect(JSON.parse(screen.getByTestId("state").textContent ?? "")).toEqual({
+		from: "/en-US/o/x/overview",
+	});
+});
+
 it("back from a ticket lands on the tab the person was on, with their search", async () => {
 	panels(
 		[

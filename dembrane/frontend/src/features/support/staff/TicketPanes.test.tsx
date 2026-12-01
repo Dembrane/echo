@@ -390,8 +390,10 @@ it("sets the category and shows the customer's suggestion while it differs", asy
 
 it("hides the suggestion once the category matches it", async () => {
 	show(staffTicket({ category: "problem" }));
-	await screen.findByRole("textbox", { name: "Category" });
-	expect(screen.queryByText(/^Suggested/)).toBeNull();
+	const field = (await screen.findByRole("textbox", {
+		name: "Category",
+	})) as HTMLInputElement;
+	expect(field.placeholder).not.toMatch(/Suggested/);
 });
 
 it("places an unplaced ticket in one of the requester's workspaces", async () => {
@@ -2030,4 +2032,46 @@ it("shows each person's picture: the assignee, the people to pick and who wrote 
 	fireEvent.click(field);
 	const kim = await screen.findByRole("option", { name: "Kim Staff" });
 	expect(src(kim)).toBe(`${API_BASE_URL}/assets/${KIM_PICTURE}`);
+});
+
+it("tags the customer's suggested category in the list after staff pick another", async () => {
+	show(staffTicket({ category: "billing", suggested_category: "problem" }));
+	fireEvent.click(await screen.findByRole("textbox", { name: "Category" }));
+	const options = await screen.findAllByRole("option");
+	const tagged = options.filter((o) =>
+		within(o).queryByTestId("support-suggested"),
+	);
+	expect(tagged.map((o) => o.textContent)).toEqual([
+		"Something's wrongSuggested",
+	]);
+});
+
+it("keeps a send in flight reporting while staff look at another tab", async () => {
+	let fail: (r: Response) => void = () => {};
+	show(staffTicket(), {
+		answer: (c) =>
+			c.method === "POST"
+				? new Promise<Response>((r) => {
+						fail = r;
+					})
+				: undefined,
+	});
+	fireEvent.change(await screen.findByLabelText("Message"), {
+		target: { value: "Looking." },
+	});
+	fireEvent.click(screen.getByRole("button", { name: "Reply" }));
+	await openTab("Customer");
+	await act(async () => {
+		fail(
+			new Response(JSON.stringify({ action: "retry", code: "internal" }), {
+				status: 500,
+			}),
+		);
+		await new Promise((r) => setTimeout(r, 20));
+	});
+	await openTab("Conversation");
+	expect(await screen.findByRole("alert")).toBeTruthy();
+	expect((screen.getByLabelText("Message") as HTMLTextAreaElement).value).toBe(
+		"Looking.",
+	);
 });

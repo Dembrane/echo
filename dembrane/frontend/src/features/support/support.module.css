@@ -147,6 +147,9 @@
 
 /* A fact with more behind it: the dotted line says the rest is on hover. */
 .factHint {
+	color: inherit;
+	font: inherit;
+	text-align: inherit;
 	text-decoration: underline dotted var(--app-control-rule);
 	text-underline-offset: 3px;
 }

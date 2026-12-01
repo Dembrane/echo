@@ -121,6 +121,9 @@ export const SupportRoute = () => {
 	const navigate = useNavigate();
 	const goTo = useI18nNavigate();
 	const state = location.state as SupportState;
+	// The page Support was opened from, kept for the whole visit: New ticket sends it with the ticket.
+	const origin = useRef<string | undefined>(undefined);
+	if (state?.from) origin.current = state.from;
 	// Hand the form the draft once: clear compose so back/refresh does not refill it.
 	useEffect(() => {
 		const compose = state?.compose;
@@ -197,10 +200,15 @@ export const SupportRoute = () => {
 								</Trans>
 							</Text>
 						</div>
-						{!!tickets?.length && (
+						{(!!tickets?.length || !!error) && (
 							<Button
 								component={I18nLink}
 								to="/support/new"
+								state={
+									origin.current
+										? ({ from: origin.current } satisfies SupportState)
+										: null
+								}
 								variant="filled"
 								leftSection={<PlusIcon size={16} />}
 								data-testid="support-new"

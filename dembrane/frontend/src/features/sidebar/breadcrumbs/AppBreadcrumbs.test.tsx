@@ -103,3 +103,17 @@ it("names where in Support the page is, the open ticket by its number", () => {
 	);
 	expect(crumbs()).toBe("HomeSupport#66");
 });
+
+it("never reads the staff inbox as a customer's Support page, with or without a language", () => {
+	for (const path of ["/admin/support/t1", "/en-US/admin/support/t1"]) {
+		show(path, (qc) =>
+			qc.setQueryData(["support", "tickets", "t1"], { id: "t1", number: 66 }),
+		);
+		expect(crumbs() ?? "").not.toContain("#66");
+		cleanup();
+	}
+	show("/support/t1", (qc) =>
+		qc.setQueryData(["support", "tickets", "t1"], { id: "t1", number: 66 }),
+	);
+	expect(crumbs()).toBe("HomeSupport#66");
+});

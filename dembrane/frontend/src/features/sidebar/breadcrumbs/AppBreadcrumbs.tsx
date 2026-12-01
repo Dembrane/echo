@@ -12,6 +12,7 @@ import {
 	isSectionKey,
 	type SectionKey,
 } from "@/components/project/portal-editor/sectionKeys";
+import { SUPPORTED_LANGUAGES } from "@/config";
 import { useMyTicket } from "@/features/support/api";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { useSidebarView } from "../hooks/useSidebarView";
@@ -107,15 +108,25 @@ const ORG_SETTINGS_LABELS: Record<string, string> = {
 	usage: "Usage and tier",
 };
 
+const isLanguage = (v: string | undefined) =>
+	v === undefined || (SUPPORTED_LANGUAGES as readonly string[]).includes(v);
+
 // Render when there is at least 1 meaningful crumb to show.
 export const AppBreadcrumbs = () => {
 	const { t } = useLingui();
 	const isReleaseNotesPage = !!useMatch("/:language?/release-notes");
 	// Support's own pages sit under the user's home; name them in the trail.
-	const supportPage = !!useMatch("/:language?/support");
-	const supportNew = !!useMatch("/:language?/support/new");
-	const supportTicketId = useMatch("/:language?/support/:ticketId")?.params
-		.ticketId;
+	// The optional segment is a language only when it is one: /admin/support/:id is the staff inbox.
+	const atSupport = (m: { params: { language?: string } } | null) =>
+		!!m && isLanguage(m.params.language);
+	const listMatch = useMatch("/:language?/support");
+	const newMatch = useMatch("/:language?/support/new");
+	const ticketMatch = useMatch("/:language?/support/:ticketId");
+	const supportPage = atSupport(listMatch);
+	const supportNew = atSupport(newMatch);
+	const supportTicketId = atSupport(ticketMatch)
+		? ticketMatch?.params.ticketId
+		: undefined;
 	const openTicket = supportNew ? "" : (supportTicketId ?? "");
 	const ticketQuery = useMyTicket(openTicket);
 	const { view, params } = useSidebarView();

@@ -89,17 +89,16 @@ test("a customer's ticket gets a staff reply the customer sees, with the unread 
 	await anna.getByLabel("Details").fill("Raised by the support e2e spec.");
 	await anna.locator("label", { hasText: "A question" }).click();
 	await anna.getByTestId("support-ask-send").click();
-	// Sending opens the ticket's own page; the list then holds its row.
+	// Sending opens the ticket's own page: its address names the ticket, whatever
+	// tab the list would open on for an account that has run this before.
 	await expect(anna.getByRole("heading", { name: subject })).toBeVisible({
 		timeout: 15_000,
 	});
-	await anna.goto("/support");
+	const ticketId = new URL(anna.url()).pathname.split("/").at(-1);
+	expect(ticketId).toMatch(/^[0-9a-f-]{36}$/);
 	const row = anna
 		.getByTestId("support-ticket-row")
 		.filter({ hasText: subject });
-	await expect(row).toBeVisible({ timeout: 15_000 });
-	const ticketId = (await row.getAttribute("href"))?.split("/").at(-1);
-	expect(ticketId).toBeTruthy();
 	// Whatever this account already carries. The reply must add exactly one to it.
 	const unreadBefore = await unreadShown(anna);
 
@@ -109,9 +108,15 @@ test("a customer's ticket gets a staff reply the customer sees, with the unread 
 		timeout: 15_000,
 	});
 	// Stay on this ticket after replying, to see the reply land.
-	await desk
-		.getByRole("checkbox", { name: "Then open the next ticket" })
-		.uncheck();
+	// By keyboard: a local dev toolbar can sit over the box and catch a click.
+	const openNext = desk.getByRole("checkbox", {
+		name: "Then open the next ticket",
+	});
+	if (await openNext.isChecked()) {
+		await openNext.focus();
+		await openNext.press("Space");
+	}
+	await expect(openNext).not.toBeChecked();
 	await desk.getByRole("textbox", { name: "Message" }).fill(answer);
 	await desk.getByRole("button", { name: "Reply", exact: true }).click();
 	await expect(desk.getByText(answer)).toBeVisible({ timeout: 15_000 });

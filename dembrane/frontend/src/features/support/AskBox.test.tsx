@@ -381,9 +381,14 @@ it("Send marks each field still needed instead of sending; images are never need
 	expect(screen.queryByText("Add a subject")).toBeNull();
 	fireEvent.click(send);
 	// Each field says what it needs, where it is.
-	expect(screen.getByRole("alert").textContent).toBe("Pick what it is");
-	expect(screen.getByText("Add a subject")).toBeTruthy();
-	expect(screen.getByText("Add a few details")).toBeTruthy();
+	// Each is announced, not only shown.
+	expect(screen.getAllByRole("alert").map((a) => a.textContent)).toEqual(
+		expect.arrayContaining([
+			"Pick what it is",
+			"Add a subject",
+			"Add a few details",
+		]),
+	);
 	// The field itself carries the error, not only the words under it.
 	expect(screen.getByLabelText("Subject").getAttribute("aria-invalid")).toBe(
 		"true",

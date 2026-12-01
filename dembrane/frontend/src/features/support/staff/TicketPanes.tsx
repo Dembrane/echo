@@ -255,18 +255,21 @@ export function TicketView({
 					))}
 				</div>
 			</section>
-			{tab === "conversation" && (
-				<section className={classes.panel} aria-label={t`Conversation`}>
-					<Thread ticket={ticket} />
-					<Composer
-						key={ticket.id}
-						ticket={ticket}
-						openNext={openNext}
-						onOpenNext={setOpenNext}
-						onSent={done}
-					/>
-				</section>
-			)}
+			{/* Kept mounted behind the other tabs: a send in flight still reports, and the thread keeps its place. */}
+			<section
+				className={classes.panel}
+				aria-label={t`Conversation`}
+				hidden={tab !== "conversation"}
+			>
+				<Thread ticket={ticket} />
+				<Composer
+					key={ticket.id}
+					ticket={ticket}
+					openNext={openNext}
+					onOpenNext={setOpenNext}
+					onSent={done}
+				/>
+			</section>
 			{tab === "customer" && (
 				<section className={classes.panel} aria-label={t`Customer`}>
 					<div className={`${classes.scroll} ${classes.pane}`}>
@@ -791,6 +794,17 @@ function Triage({ ticket }: { ticket: StaffTicket }) {
 					onChange={(c) =>
 						categorise.mutate({ category: c as StaffTicket["category"] })
 					}
+					// The customer's pick stays findable after staff choose another.
+					renderOption={({ option }) => (
+						<Group gap={8} wrap="nowrap" justify="space-between" w="100%">
+							{option.label}
+							{option.value === ticket.suggested_category && (
+								<Text size="xs" c="dimmed" data-testid="support-suggested">
+									<Trans>Suggested</Trans>
+								</Text>
+							)}
+						</Group>
+					)}
 					clearable
 				/>
 				{ticket.scope === "unplaced" ? (

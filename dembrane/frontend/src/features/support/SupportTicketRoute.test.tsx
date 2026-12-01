@@ -412,7 +412,8 @@ it("shows a message's images as thumbnails that open in a viewer in the app, nev
 	).toBe(full(0));
 	const download = within(viewer).getByRole("link", { name: "Download" });
 	expect(download.getAttribute("download")).toBe("crash.png");
-	expect(download.getAttribute("target")).toBeNull();
+	// The app never navigates away, even where the browser ignores download.
+	expect(download.getAttribute("target")).toBe("_blank");
 	fireEvent.click(within(viewer).getByRole("button", { name: "Next image" }));
 	expect(
 		within(viewer).getByRole("img", { name: "after.png" }).getAttribute("src"),
