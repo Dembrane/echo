@@ -73,6 +73,7 @@ const loaded = loadSections([
   "files",
   "metering",
   "projects",
+  "destruction",
 ]);
 const config = loaded.values;
 const service = "echo-worker";
@@ -259,6 +260,7 @@ const regs = registrations({
   jobs: queueSink(queue),
   accountsJobs: queueJobs(queue),
   files,
+  buckets: { audio, files },
   dashboardUrl: config.http.dashboardUrl,
   billing,
   conversations: {

@@ -23,6 +23,7 @@
     "@dembrane/conversations": "workspace:*",
     "@dembrane/core": "workspace:*",
     "@dembrane/db": "workspace:*",
+    "@dembrane/destruction": "workspace:*",
     "@dembrane/feedback": "workspace:*",
     "@dembrane/i18n": "workspace:*",
     "@dembrane/llm": "workspace:*",

@@ -39,6 +39,8 @@ import { ConfirmModal } from "@/components/common/ConfirmModal";
 import { FetchErrorPanel } from "@/components/common/FetchErrorPanel";
 import { ImageCropModal } from "@/components/common/ImageCropModal";
 import { toast } from "@/components/common/Toaster";
+import { DeletionNotice } from "@/components/deletion/DeletionNotice";
+import { WorkspaceDeletionPanel } from "@/components/deletion/DeletionPanels";
 import { notifyError } from "@/components/error/notifyError";
 import { InviteModal } from "@/components/invite/InviteModal";
 import {
@@ -295,6 +297,7 @@ export const WorkspaceSettingsRoute = () => {
 		"members",
 		...(ENABLE_TRAINING ? (["training"] as const) : []),
 		"billing",
+		"deletion",
 		"danger",
 	] as const;
 	type TabValue = (typeof allowedTabs)[number];
@@ -829,6 +832,16 @@ export const WorkspaceSettingsRoute = () => {
 								</Stack>
 							</Tabs.Panel>
 
+							{workspaceId &&
+								settings.my_policies?.includes("project:delete") && (
+									<Tabs.Panel value="deletion" pt="md">
+										<WorkspaceDeletionPanel
+											workspaceId={workspaceId}
+											canEditSettings={canEditSettings}
+										/>
+									</Tabs.Panel>
+								)}
+
 							<Tabs.Panel value="members" pt="md">
 								<Stack gap={16}>
 									<Group justify="space-between">
@@ -1305,11 +1318,10 @@ export const WorkspaceSettingsRoute = () => {
 													<Trans>Delete this workspace</Trans>
 												</Title>
 												<Text size="sm" c="dimmed">
-													<Trans>
-														Delete this workspace. Members lose access
-														immediately and all conversations and data are
-														permanently removed.
-													</Trans>
+													<DeletionNotice
+														kind="workspace"
+														workspaceId={workspaceId}
+													/>
 												</Text>
 											</Stack>
 

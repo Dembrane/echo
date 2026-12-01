@@ -169,6 +169,11 @@ msgid "error.field.invalid"
 msgstr "Zkontrolujte toto pole a zkuste to znovu."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts:9
+msgid "error.destruction.filter_required"
+msgstr "Vyberte alespoň projekt, štítek nebo datum."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts:5
 msgid "error.offer.bill_to_country"
 msgstr "Vyberte zemi organizace, které se fakturuje."
@@ -337,6 +342,11 @@ msgstr "Žádná z vybraných organizací nepovoluje přístup agentů. Vyberte 
 #: src/lib/errors/messages/portal.ts:5
 msgid "error.portal.ai_unavailable"
 msgstr "Právě teď není k dispozici."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts:31
+msgid "error.destruction.statement_not_ready"
+msgstr "Z této dávky zatím nebylo nic trvale smazáno."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/invite.ts:24
@@ -519,6 +529,11 @@ msgid "error.map.selection_not_in_map"
 msgstr "Část vašeho výběru už na mapě není. Načtěte mapu znovu a proveďte výběr."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts:5
+msgid "error.destruction.disabled"
+msgstr "Trvalé mazání zatím není zapnuté."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/webhook.ts:10
 msgid "error.webhook.invalid_status"
 msgstr "Vyberte pro tento webhook stav: publikováno, koncept nebo archivováno."
@@ -592,6 +607,11 @@ msgstr "Rychlý přístup pojme maximálně {max} šablon. Nejprve jednu odebert
 #: src/lib/errors/messages/popcorn.ts:5
 msgid "error.popcorn.branding_tier"
 msgstr "Odstranění značky dembrane je součástí tarifu Changemaker. Pro využití této možnosti přejděte na vyšší tarif."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts:22
+msgid "error.destruction.parent_deleted"
+msgstr "Nejprve vraťte projekt."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts:29
@@ -787,6 +807,16 @@ msgstr "PDF tohoto dokumentu není k dispozici. Kontaktujte nás a my vám ho po
 #: src/lib/errors/messages/billing.ts:17
 msgid "error.billing.invoice_pdf_missing"
 msgstr "PDF této faktury ještě není připraveno. Zkuste to za chvíli znovu."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts:26
+msgid "error.destruction.selection_changed"
+msgstr "Výběr nyní obsahuje {count, plural, one {# rozhovor} few {# rozhovory} many {# rozhovoru} other {# rozhovorů}}. Zkontrolujte číslo a zadejte ho znovu."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts:35
+msgid "error.destruction.window_closed"
+msgstr "Doba na vrácení této položky uplynula."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts:91
@@ -1037,6 +1067,11 @@ msgstr "Toto je poslední vlastník. Nejprve udělejte vlastníka z někoho jin�
 #: src/lib/errors/messages/request.ts:27
 msgid "error.request.too_large"
 msgstr "Tato položka je k odeslání příliš velká. Zkuste něco menšího."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts:13
+msgid "error.destruction.in_progress"
+msgstr "Tato položka se trvale maže a už ji nelze vrátit."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/analysis.ts:23
@@ -1472,6 +1507,11 @@ msgstr "Tento chat se nepodařilo najít. Možná byl smazán."
 #: src/lib/errors/messages/conversation.ts:37
 msgid "error.conversation.not_found"
 msgstr "Tento rozhovor se nepodařilo najít. Možná byl smazán."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts:18
+msgid "error.destruction.not_found"
+msgstr "Smazanou položku jsme nenašli. Načtěte stránku znovu."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/document.ts:89

@@ -30,6 +30,7 @@
         "@dembrane/conversations": "workspace:*",
         "@dembrane/core": "workspace:*",
         "@dembrane/db": "workspace:*",
+        "@dembrane/destruction": "workspace:*",
         "@dembrane/feedback": "workspace:*",
         "@dembrane/http": "workspace:*",
         "@dembrane/i18n": "workspace:*",
@@ -61,6 +62,9 @@
         "hono": "^4.9.0",
         "postgres": "^3.4.9",
         "zod": "^4.1.0",
+      },
+      "devDependencies": {
+        "pdf-lib": "^1.17.1",
       },
     },
     "apps/media": {
@@ -118,6 +122,7 @@
         "@dembrane/conversations": "workspace:*",
         "@dembrane/core": "workspace:*",
         "@dembrane/db": "workspace:*",
+        "@dembrane/destruction": "workspace:*",
         "@dembrane/feedback": "workspace:*",
         "@dembrane/i18n": "workspace:*",
         "@dembrane/llm": "workspace:*",
@@ -455,6 +460,25 @@
       },
       "devDependencies": {
         "drizzle-kit": "^0.31.11",
+      },
+    },
+    "packages/destruction": {
+      "name": "@dembrane/destruction",
+      "dependencies": {
+        "@dembrane/access": "workspace:*",
+        "@dembrane/accounts": "workspace:*",
+        "@dembrane/allowance": "workspace:*",
+        "@dembrane/core": "workspace:*",
+        "@dembrane/db": "workspace:*",
+        "@dembrane/http": "workspace:*",
+        "@dembrane/i18n": "workspace:*",
+        "@dembrane/observability": "workspace:*",
+        "@dembrane/queue": "workspace:*",
+        "@dembrane/storage": "workspace:*",
+        "drizzle-orm": "^0.45.3",
+        "hono": "^4.9.0",
+        "postgres": "^3.4.9",
+        "zod": "^4.1.0",
       },
     },
     "packages/feedback": {
@@ -977,6 +1001,8 @@
     "@dembrane/core": ["@dembrane/core@workspace:packages/core"],
 
     "@dembrane/db": ["@dembrane/db@workspace:packages/db"],
+
+    "@dembrane/destruction": ["@dembrane/destruction@workspace:packages/destruction"],
 
     "@dembrane/feedback": ["@dembrane/feedback@workspace:packages/feedback"],
 

@@ -271,7 +271,13 @@ export const useUpdateConversationTagsMutation = () => {
 export const useDeleteConversationByIdMutation = () => {
 	const queryClient = useQueryClient();
 	return useMutation({
-		mutationFn: deleteConversationById,
+		mutationFn: ({
+			conversationId,
+			deleteReports,
+		}: {
+			conversationId: string;
+			deleteReports: boolean;
+		}) => deleteConversationById(conversationId, { deleteReports }),
 		onError: (error: Error) => {
 			void notifyError(error);
 		},

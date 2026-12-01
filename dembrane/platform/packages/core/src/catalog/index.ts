@@ -10,6 +10,7 @@ import { canvas } from "./canvas";
 import { chat } from "./chat";
 import { conversation } from "./conversation";
 import { demo } from "./demo";
+import { destruction } from "./destruction";
 import { document } from "./document";
 import { feedback } from "./feedback";
 import { field } from "./field";
@@ -97,6 +98,7 @@ export const ERROR_CATALOG = {
   ...privacy,
   ...question,
   ...room,
+  ...destruction,
 } as const;
 
 export type ErrorCatalog = typeof ERROR_CATALOG;

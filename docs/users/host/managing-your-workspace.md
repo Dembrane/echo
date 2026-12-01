@@ -144,7 +144,9 @@ for example:
 - Support access is off until you allow it. See [getting help](./getting-help.md).
 - "Usage and billing" shows this month's usage and your plan.
 - "Danger zone" has "Delete this workspace". Delete the projects in it first, then type the
-  workspace name to confirm.
+  workspace name to confirm. An organisation admin can restore it under the organisation's
+  "Deleted data".
+- "Deleted data" lists what was deleted. See [deleted data](./deleted-data.md).
 
 Only an organisation admin can create another workspace. The free plan covers one workspace per
 organisation. See

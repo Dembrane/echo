@@ -3613,6 +3613,7 @@ export const verification_topic = pgTable(
 export * from "./accounts";
 export * from "./audit";
 export * from "./auth";
+export * from "./destruction";
 export * from "./platform";
 export * from "./roles";
 export * from "./staff";

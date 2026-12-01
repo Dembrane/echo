@@ -1,5 +1,5 @@
 import type { Db } from "@dembrane/db";
-import { schema, standingRole } from "@dembrane/db";
+import { LOOSE_RECORDS, schema, standingRole } from "@dembrane/db";
 import { and, asc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 
@@ -37,7 +37,6 @@ const {
   staff_audit_event,
   support_access_event,
   support_request,
-  usage_insight,
   workspace,
   workspace_invite,
   workspace_membership,
@@ -559,33 +558,15 @@ export function privacyStorage(db: Db) {
           await tx.delete(agent_token).where(inArray(agent_token.grant_id, gids));
           await tx.delete(agent_grant).where(inArray(agent_grant.id, gids));
         }
-        await tx.delete(agent_memory).where(eq(agent_memory.directus_user_id, p.id));
-
         const ids = [p.id, ...(p.appId ? [p.appId] : [])];
-        await tx
-          .delete(usage_insight)
-          .where(
-            or(
-              inArray(usage_insight.directus_user_id, ids),
-              inArray(usage_insight.app_user_id, ids),
-            ),
-          );
-        await tx
-          .delete(support_request)
-          .where(
-            or(
-              inArray(support_request.directus_user_id, ids),
-              inArray(support_request.app_user_id, ids),
-            ),
-          );
-        await tx
-          .delete(pricing_configuration)
-          .where(
-            or(
-              inArray(pricing_configuration.user_id, ids),
-              lowerEq(pricing_configuration.email, p.email),
-            ),
-          );
+        // What they wrote or what was made for them, in tables nothing cascades into.
+        for (const r of LOOSE_RECORDS)
+          for (const column of r.person)
+            await tx.execute(
+              sql`delete from ${sql.identifier(r.table)}
+                where ${sql.identifier(column)} in ${ids}`,
+            );
+        await tx.delete(pricing_configuration).where(lowerEq(pricing_configuration.email, p.email));
         await tx.delete(org_invite).where(lowerEq(org_invite.email, p.email));
         await tx.delete(workspace_invite).where(lowerEq(workspace_invite.email, p.email));
         await tx

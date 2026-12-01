@@ -435,6 +435,20 @@
       "when": 1796094234685,
       "tag": "0061_expand_org_roles",
       "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1796094271961,
+      "tag": "0062_expand_destruction",
+      "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1796094274990,
+      "tag": "0063_expand_destruction_derived",
+      "breakpoints": true
     }
   ]
 }

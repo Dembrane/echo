@@ -12,6 +12,7 @@ import { canvas } from "./canvas.gen";
 import { chat } from "./chat.gen";
 import { conversation } from "./conversation.gen";
 import { demo } from "./demo.gen";
+import { destruction } from "./destruction.gen";
 import { document } from "./document.gen";
 import { feedback } from "./feedback.gen";
 import { field } from "./field.gen";
@@ -99,6 +100,7 @@ export const ERROR_CATALOG = {
   ...privacy,
   ...question,
   ...room,
+  ...destruction,
 } as const;
 
 export type ErrorCatalog = typeof ERROR_CATALOG;

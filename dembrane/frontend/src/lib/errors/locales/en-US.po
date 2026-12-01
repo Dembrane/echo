@@ -169,6 +169,11 @@ msgid "error.field.invalid"
 msgstr "Check this field and try again."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts:9
+msgid "error.destruction.filter_required"
+msgstr "Choose at least one project, tag or date."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts:5
 msgid "error.offer.bill_to_country"
 msgstr "Choose the country of the organisation that is invoiced."
@@ -337,6 +342,11 @@ msgstr "None of the organisations you picked allow agent access. Pick another on
 #: src/lib/errors/messages/portal.ts:5
 msgid "error.portal.ai_unavailable"
 msgstr "Not available right now."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts:31
+msgid "error.destruction.statement_not_ready"
+msgstr "Nothing in this batch has been permanently deleted yet."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/invite.ts:24
@@ -519,6 +529,11 @@ msgid "error.map.selection_not_in_map"
 msgstr "Part of your selection is no longer on the map. Reload the map and select again."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts:5
+msgid "error.destruction.disabled"
+msgstr "Permanent deletion is not switched on yet."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/webhook.ts:10
 msgid "error.webhook.invalid_status"
 msgstr "Pick a status for this webhook: published, draft or archived."
@@ -592,6 +607,11 @@ msgstr "Quick access holds up to {max} templates. Remove one first."
 #: src/lib/errors/messages/popcorn.ts:5
 msgid "error.popcorn.branding_tier"
 msgstr "Removing the dembrane mark is part of the Changemaker plan. Upgrade to use it."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts:22
+msgid "error.destruction.parent_deleted"
+msgstr "Restore the project first."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts:29
@@ -787,6 +807,16 @@ msgstr "The PDF of this document is not available. Contact us and we will send i
 #: src/lib/errors/messages/billing.ts:17
 msgid "error.billing.invoice_pdf_missing"
 msgstr "The PDF of this invoice is not ready yet. Try again in a little while."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts:26
+msgid "error.destruction.selection_changed"
+msgstr "The selection now holds {count, plural, one {# conversation} other {# conversations}}. Check the number and type it again."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts:35
+msgid "error.destruction.window_closed"
+msgstr "The time to restore this item has passed."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts:91
@@ -1037,6 +1067,11 @@ msgstr "This is the last owner. Make someone else an owner first."
 #: src/lib/errors/messages/request.ts:27
 msgid "error.request.too_large"
 msgstr "This is too large to send. Try something smaller."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts:13
+msgid "error.destruction.in_progress"
+msgstr "This item is being deleted permanently and can no longer be restored."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/analysis.ts:23
@@ -1472,6 +1507,11 @@ msgstr "We could not find this chat. It may have been deleted."
 #: src/lib/errors/messages/conversation.ts:37
 msgid "error.conversation.not_found"
 msgstr "We could not find this conversation. It may have been deleted."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts:18
+msgid "error.destruction.not_found"
+msgstr "We could not find this deleted item. Reload the page."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/document.ts:89

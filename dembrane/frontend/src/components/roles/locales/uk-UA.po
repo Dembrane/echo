@@ -28,7 +28,7 @@ msgstr "{0, plural, one {# дозвіл} few {# дозволи} many {# дозв
 msgid "{0, plural, one {Saving changes access for # member right away.} other {Saving changes access for # members right away.}}"
 msgstr "{0, plural, one {Збереження одразу змінить доступ # учасника.} few {Збереження одразу змінить доступ # учасників.} many {Збереження одразу змінить доступ # учасників.} other {Збереження одразу змінить доступ # учасника.}}"
 
-#: src/components/roles/AccessReportPanel.tsx:295
+#: src/components/roles/AccessReportPanel.tsx:292
 msgid "Access report"
 msgstr "Звіт про доступ"
 
@@ -49,7 +49,7 @@ msgstr "Усі проєкти, крім приватних"
 msgid "Billing"
 msgstr "Оплата"
 
-#: src/components/roles/AccessReportPanel.tsx:298
+#: src/components/roles/AccessReportPanel.tsx:295
 msgid "Blank fields were not recorded at the time."
 msgstr "Порожні поля свого часу не записувалися."
 
@@ -122,7 +122,7 @@ msgstr "Description"
 msgid "Direct membership"
 msgstr "Пряме членство"
 
-#: src/components/roles/AccessReportPanel.tsx:315
+#: src/components/roles/AccessReportPanel.tsx:312
 msgid "Download CSV"
 msgstr "Завантажити CSV"
 
@@ -231,7 +231,7 @@ msgstr "Потрібен тариф {plan}"
 msgid "New role"
 msgstr "Нова роль"
 
-#: src/components/roles/AccessReportPanel.tsx:253
+#: src/components/roles/AccessReportPanel.tsx:250
 msgid "No"
 msgstr "Ні"
 
@@ -275,7 +275,7 @@ msgstr "Роль в організації"
 msgid "Owner"
 msgstr "Власник"
 
-#: src/components/roles/AccessReportPanel.tsx:306
+#: src/components/roles/AccessReportPanel.tsx:303
 msgid "People"
 msgstr "Люди"
 
@@ -332,7 +332,7 @@ msgstr "Роль збережено"
 msgid "Roles"
 msgstr "Ролі"
 
-#: src/components/roles/AccessReportPanel.tsx:307
+#: src/components/roles/AccessReportPanel.tsx:304
 msgid "Roles and permissions"
 msgstr "Ролі та дозволи"
 
@@ -397,7 +397,7 @@ msgstr "Уся організація"
 msgid "Workspace and project"
 msgstr "Робочий простір і проєкт"
 
-#: src/components/roles/AccessReportPanel.tsx:253
+#: src/components/roles/AccessReportPanel.tsx:250
 msgid "Yes"
 msgstr "Так"
 

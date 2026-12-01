@@ -26,6 +26,7 @@ worth reading. The judgement stays with you and the people in the room.
 
 - [Transcripts & conversations](./transcripts-and-conversations.md): statuses, search, editing, tags, moving, deleting, downloading.
 - [Troubleshooting transcripts & summaries](./troubleshooting-transcripts-and-summaries.md): wrong or missing text.
+- [Deleted data](./deleted-data.md): restoring, bulk delete, permanent deletion and statements.
 
 ## Make sense and share
 

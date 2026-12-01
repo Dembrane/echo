@@ -10,6 +10,13 @@ export {
   PREVIEW_DATABASE,
   withDatabase,
 } from "./database-name";
+export {
+  AGGREGATION_LEVEL,
+  type DeletionNote,
+  type DestroyableType,
+  LOOSE_RECORDS,
+  noteDeletion,
+} from "./erasure";
 export { membershipColumns, standingRole } from "./membership";
 export {
   APPEND_ONLY_TABLES,

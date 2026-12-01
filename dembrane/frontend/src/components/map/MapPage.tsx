@@ -20,6 +20,7 @@ import {
 	useRef,
 	useState,
 } from "react";
+import { DeletedDataNotice } from "@/components/deletion/DeletedDataNotice";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import {
 	AiBudgetWall,
@@ -741,6 +742,11 @@ export const MapPage = ({ projectId, workspaceId, fixture }: MapPageProps) => {
 				</Group>
 			</Group>
 
+			{!offline && graph && (
+				<div className="px-4 pb-2 empty:hidden md:px-6">
+					<DeletedDataNotice projectId={projectId} />
+				</div>
+			)}
 			{!offline && allowanceApplies && linkWorkspaceId && (
 				<div className="px-4 pb-2 empty:hidden md:px-6">
 					<FreeAllowanceBanner

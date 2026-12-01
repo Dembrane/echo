@@ -169,6 +169,11 @@ msgid "error.field.invalid"
 msgstr "Controlla questo campo e riprova."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts:9
+msgid "error.destruction.filter_required"
+msgstr "Scegli almeno un progetto, un tag o una data."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts:5
 msgid "error.offer.bill_to_country"
 msgstr "Scegli il paese dell'organizzazione a cui si fattura."
@@ -337,6 +342,11 @@ msgstr "Nessuna delle organizzazioni che hai scelto consente l'accesso agli agen
 #: src/lib/errors/messages/portal.ts:5
 msgid "error.portal.ai_unavailable"
 msgstr "Al momento non disponibile."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts:31
+msgid "error.destruction.statement_not_ready"
+msgstr "Nulla di questo lotto è stato ancora eliminato definitivamente."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/invite.ts:24
@@ -519,6 +529,11 @@ msgid "error.map.selection_not_in_map"
 msgstr "Parte della selezione non è più presente sulla mappa. Ricarica la mappa e seleziona di nuovo."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts:5
+msgid "error.destruction.disabled"
+msgstr "L'eliminazione definitiva non è ancora attiva."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/webhook.ts:10
 msgid "error.webhook.invalid_status"
 msgstr "Scegli uno stato per questo webhook: pubblicato, bozza o archiviato."
@@ -592,6 +607,11 @@ msgstr "L'accesso rapido supporta fino a {max} modelli. Rimuovine prima uno."
 #: src/lib/errors/messages/popcorn.ts:5
 msgid "error.popcorn.branding_tier"
 msgstr "La rimozione del marchio dembrane è inclusa nel piano Changemaker. Effettua l'upgrade per utilizzarla."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts:22
+msgid "error.destruction.parent_deleted"
+msgstr "Ripristina prima il progetto."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts:29
@@ -787,6 +807,16 @@ msgstr "Il PDF di questo documento non è disponibile. Contattaci e te lo invier
 #: src/lib/errors/messages/billing.ts:17
 msgid "error.billing.invoice_pdf_missing"
 msgstr "Il PDF di questa fattura non è ancora pronto. Riprova tra poco."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts:26
+msgid "error.destruction.selection_changed"
+msgstr "La selezione contiene ora {count, plural, one {# conversazione} other {# conversazioni}}. Controlla il numero e digitalo di nuovo."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts:35
+msgid "error.destruction.window_closed"
+msgstr "Il tempo per ripristinare questo elemento è scaduto."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts:91
@@ -1037,6 +1067,11 @@ msgstr "Questo è l'ultimo proprietario. Nomina prima un altro proprietario."
 #: src/lib/errors/messages/request.ts:27
 msgid "error.request.too_large"
 msgstr "Questo elemento è troppo grande da inviare. Prova con qualcosa di più piccolo."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts:13
+msgid "error.destruction.in_progress"
+msgstr "Questo elemento è in fase di eliminazione definitiva e non può più essere ripristinato."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/analysis.ts:23
@@ -1472,6 +1507,11 @@ msgstr "Non siamo riusciti a trovare questa chat. Potrebbe essere stata eliminat
 #: src/lib/errors/messages/conversation.ts:37
 msgid "error.conversation.not_found"
 msgstr "Non siamo riusciti a trovare questa conversazione. Potrebbe essere stata eliminata."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts:18
+msgid "error.destruction.not_found"
+msgstr "Elemento eliminato non trovato. Ricarica la pagina."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/document.ts:89

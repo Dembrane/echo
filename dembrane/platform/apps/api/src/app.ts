@@ -13,9 +13,10 @@ import { agenticRoutes } from "@dembrane/agentic";
 import { analysisRoutes, analysisRuntime, clientOf } from "@dembrane/analysis";
 import { posthogCapture } from "@dembrane/analytics";
 import { AUTH_CLIENT_IP_HEADER } from "@dembrane/auth";
-import { billingRoutes, mollieWebhookRoutes } from "@dembrane/billing";
+import { billingRoutes, mollieWebhookRoutes, reconcileAccountSeats } from "@dembrane/billing";
 import { canvasRoutes } from "@dembrane/canvas";
 import { chatRoutes } from "@dembrane/chats";
+import { REPORT_BACKUP_RETENTION_DAYS } from "@dembrane/config";
 import {
   AudioUrls,
   type ConversationsDeps,
@@ -23,6 +24,7 @@ import {
   PARTICIPANT_TOKEN_HEADER,
   ParticipantTokens,
 } from "@dembrane/conversations";
+import { destructionRoutes } from "@dembrane/destruction";
 import { reportRoutes as feedbackReportRoutes, responseRoutes } from "@dembrane/feedback";
 import {
   completerConfigOf,
@@ -266,6 +268,22 @@ export function buildApp(deps: Deps) {
       inviteSecret: deps.config.account.inviteHashSecret,
       logos: { objects: deps.files, location: deps.config.files.directusLocation },
       onProjectCreated: onboarding.projectCreated,
+    }),
+  );
+  app.route(
+    "/",
+    destructionRoutes({
+      db: deps.db,
+      access: deps.access,
+      accessStore: new DrizzleAccessStore(deps.db),
+      jobs: deps.queue,
+      mode: deps.config.destruction.mode,
+      backupRetentionDays:
+        deps.config.destruction.backupRetentionDays ?? REPORT_BACKUP_RETENTION_DAYS,
+      onWorkspaceRestored: async (accountId) => {
+        await deps.queue.enqueue(reconcileAccountSeats, { accountId });
+      },
+      now: () => new Date(),
     }),
   );
   app.route("/", billingRoutes(deps));

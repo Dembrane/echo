@@ -14,6 +14,7 @@ const config: LinguiConfig = {
 				"<rootDir>/src/components/project/brief/**",
 				"<rootDir>/src/components/project/advanced/**",
 				"<rootDir>/src/components/roles/**",
+				"<rootDir>/src/components/deletion/**",
 			],
 			include: ["src"],
 			path: "<rootDir>/src/locales/{locale}",
@@ -53,6 +54,12 @@ const config: LinguiConfig = {
 			// (src/components/roles/i18n.ts).
 			include: ["<rootDir>/src/components/roles"],
 			path: "<rootDir>/src/components/roles/locales/{locale}",
+		},
+		{
+			// Permanent deletion's own catalog: the "Deleted data" screens and the words of
+			// the delete dialogs (src/components/deletion/i18n.ts).
+			include: ["<rootDir>/src/components/deletion"],
+			path: "<rootDir>/src/components/deletion/locales/{locale}",
 		},
 		{
 			// The friendly message for every error code, loaded with the first error a

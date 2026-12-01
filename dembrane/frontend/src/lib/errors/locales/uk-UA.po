@@ -169,6 +169,11 @@ msgid "error.field.invalid"
 msgstr "Перевірте це поле та спробуйте знову."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts:9
+msgid "error.destruction.filter_required"
+msgstr "Виберіть принаймні проєкт, тег або дату."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts:5
 msgid "error.offer.bill_to_country"
 msgstr "Виберіть країну організації, якій виставляється рахунок."
@@ -337,6 +342,11 @@ msgstr "Жодна з вибраних організацій не дозвол�
 #: src/lib/errors/messages/portal.ts:5
 msgid "error.portal.ai_unavailable"
 msgstr "Зараз недоступно."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts:31
+msgid "error.destruction.statement_not_ready"
+msgstr "З цієї партії ще нічого не видалено назавжди."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/invite.ts:24
@@ -519,6 +529,11 @@ msgid "error.map.selection_not_in_map"
 msgstr "Частина вибраного більше не відображається на мапі. Оновіть мапу та виберіть знову."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts:5
+msgid "error.destruction.disabled"
+msgstr "Остаточне видалення ще не ввімкнене."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/webhook.ts:10
 msgid "error.webhook.invalid_status"
 msgstr "Виберіть статус для цього вебхука: опублікований, чернетка або в архіві."
@@ -592,6 +607,11 @@ msgstr "Швидкий доступ може містити щонайбільш
 #: src/lib/errors/messages/popcorn.ts:5
 msgid "error.popcorn.branding_tier"
 msgstr "Видалення логотипа dembrane доступне в тарифі Changemaker. Оновіть тариф, щоб скористатися цією можливістю."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts:22
+msgid "error.destruction.parent_deleted"
+msgstr "Спочатку поверніть проєкт."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts:29
@@ -787,6 +807,16 @@ msgstr "PDF цього документа недоступний. Зв'яжіт�
 #: src/lib/errors/messages/billing.ts:17
 msgid "error.billing.invoice_pdf_missing"
 msgstr "PDF цього рахунка ще не готовий. Спробуйте трохи пізніше."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts:26
+msgid "error.destruction.selection_changed"
+msgstr "Тепер у виборі {count, plural, one {# розмова} few {# розмови} many {# розмов} other {# розмови}}. Перевірте число й введіть його ще раз."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts:35
+msgid "error.destruction.window_closed"
+msgstr "Час на повернення цього елемента минув."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts:91
@@ -1037,6 +1067,11 @@ msgstr "Це останній власник. Спочатку призначт�
 #: src/lib/errors/messages/request.ts:27
 msgid "error.request.too_large"
 msgstr "Ці дані завеликі для надсилання. Спробуйте передати менше даних."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts:13
+msgid "error.destruction.in_progress"
+msgstr "Цей елемент видаляється назавжди, і його вже не можна повернути."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/analysis.ts:23
@@ -1472,6 +1507,11 @@ msgstr "Не вдалося знайти цей чат. Можливо, його
 #: src/lib/errors/messages/conversation.ts:37
 msgid "error.conversation.not_found"
 msgstr "Не вдалося знайти цю розмову. Можливо, її було видалено."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts:18
+msgid "error.destruction.not_found"
+msgstr "Видалений елемент не знайдено. Перезавантажте сторінку."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/document.ts:89

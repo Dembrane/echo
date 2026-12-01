@@ -169,6 +169,11 @@ msgid "error.field.invalid"
 msgstr "Controleer dit veld en probeer het opnieuw."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts:9
+msgid "error.destruction.filter_required"
+msgstr "Kies minstens één project, tag of datum."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts:5
 msgid "error.offer.bill_to_country"
 msgstr "Kies het land van de organisatie die de factuur krijgt."
@@ -337,6 +342,11 @@ msgstr "Geen van de gekozen organisaties staat agent-toegang toe. Kies een ander
 #: src/lib/errors/messages/portal.ts:5
 msgid "error.portal.ai_unavailable"
 msgstr "Nu niet beschikbaar."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts:31
+msgid "error.destruction.statement_not_ready"
+msgstr "Uit deze batch is nog niets definitief verwijderd."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/invite.ts:24
@@ -519,6 +529,11 @@ msgid "error.map.selection_not_in_map"
 msgstr "Een deel van je selectie staat niet meer op de kaart. Vernieuw de kaart en selecteer opnieuw."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts:5
+msgid "error.destruction.disabled"
+msgstr "Definitief verwijderen staat nog niet aan."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/webhook.ts:10
 msgid "error.webhook.invalid_status"
 msgstr "Kies een status voor deze webhook: gepubliceerd, concept of gearchiveerd."
@@ -592,6 +607,11 @@ msgstr "Snelle toegang biedt plaats aan maximaal {max} sjablonen. Verwijder er e
 #: src/lib/errors/messages/popcorn.ts:5
 msgid "error.popcorn.branding_tier"
 msgstr "Het dembrane-watermerk verwijderen is onderdeel van het Changemaker-abonnement. Upgrade om dit te gebruiken."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts:22
+msgid "error.destruction.parent_deleted"
+msgstr "Zet eerst het project terug."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts:29
@@ -787,6 +807,16 @@ msgstr "De pdf van dit document is niet beschikbaar. Neem contact met ons op, da
 #: src/lib/errors/messages/billing.ts:17
 msgid "error.billing.invoice_pdf_missing"
 msgstr "De pdf van deze factuur is nog niet klaar. Probeer het over een tijdje opnieuw."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts:26
+msgid "error.destruction.selection_changed"
+msgstr "De selectie bevat nu {count, plural, one {# gesprek} other {# gesprekken}}. Controleer het aantal en typ het opnieuw."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts:35
+msgid "error.destruction.window_closed"
+msgstr "De tijd om dit item terug te zetten is voorbij."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts:91
@@ -1037,6 +1067,11 @@ msgstr "Dit is de laatste eigenaar. Maak eerst iemand anders eigenaar."
 #: src/lib/errors/messages/request.ts:27
 msgid "error.request.too_large"
 msgstr "Dit is te groot om te verzenden. Probeer iets kleiners."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts:13
+msgid "error.destruction.in_progress"
+msgstr "Dit item wordt definitief verwijderd en kan niet meer worden teruggezet."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/analysis.ts:23
@@ -1472,6 +1507,11 @@ msgstr "We konden deze chat niet vinden. Mogelijk is deze verwijderd."
 #: src/lib/errors/messages/conversation.ts:37
 msgid "error.conversation.not_found"
 msgstr "We konden dit gesprek niet vinden. Mogelijk is het verwijderd."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts:18
+msgid "error.destruction.not_found"
+msgstr "We konden dit verwijderde item niet vinden. Laad de pagina opnieuw."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/document.ts:89

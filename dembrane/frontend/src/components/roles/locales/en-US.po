@@ -28,7 +28,7 @@ msgstr "{0, plural, one {# permission} other {# permissions}}"
 msgid "{0, plural, one {Saving changes access for # member right away.} other {Saving changes access for # members right away.}}"
 msgstr "{0, plural, one {Saving changes access for # member right away.} other {Saving changes access for # members right away.}}"
 
-#: src/components/roles/AccessReportPanel.tsx:295
+#: src/components/roles/AccessReportPanel.tsx:292
 msgid "Access report"
 msgstr "Access report"
 
@@ -49,7 +49,7 @@ msgstr "All projects that are not private"
 msgid "Billing"
 msgstr "Billing"
 
-#: src/components/roles/AccessReportPanel.tsx:298
+#: src/components/roles/AccessReportPanel.tsx:295
 msgid "Blank fields were not recorded at the time."
 msgstr "Blank fields were not recorded at the time."
 
@@ -122,7 +122,7 @@ msgstr "Description"
 msgid "Direct membership"
 msgstr "Direct membership"
 
-#: src/components/roles/AccessReportPanel.tsx:315
+#: src/components/roles/AccessReportPanel.tsx:312
 msgid "Download CSV"
 msgstr "Download CSV"
 
@@ -231,7 +231,7 @@ msgstr "Needs the {plan} plan"
 msgid "New role"
 msgstr "New role"
 
-#: src/components/roles/AccessReportPanel.tsx:253
+#: src/components/roles/AccessReportPanel.tsx:250
 msgid "No"
 msgstr "No"
 
@@ -275,7 +275,7 @@ msgstr "Organisation role"
 msgid "Owner"
 msgstr "Owner"
 
-#: src/components/roles/AccessReportPanel.tsx:306
+#: src/components/roles/AccessReportPanel.tsx:303
 msgid "People"
 msgstr "People"
 
@@ -332,7 +332,7 @@ msgstr "Role saved"
 msgid "Roles"
 msgstr "Roles"
 
-#: src/components/roles/AccessReportPanel.tsx:307
+#: src/components/roles/AccessReportPanel.tsx:304
 msgid "Roles and permissions"
 msgstr "Roles and permissions"
 
@@ -397,7 +397,7 @@ msgstr "Whole organisation"
 msgid "Workspace and project"
 msgstr "Workspace and project"
 
-#: src/components/roles/AccessReportPanel.tsx:253
+#: src/components/roles/AccessReportPanel.tsx:250
 msgid "Yes"
 msgstr "Yes"
 

@@ -39,6 +39,7 @@ import { AvatarBubbles, pressable } from "@/components/common/AvatarBubbles";
 import { BeautifulLoading } from "@/components/common/BeautifulLoading";
 import { FetchErrorPanel } from "@/components/common/FetchErrorPanel";
 import { toast } from "@/components/common/Toaster";
+import { OrgDeletionPanel } from "@/components/deletion/DeletionPanels";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { notifyError } from "@/components/error/notifyError";
 import { InviteModal } from "@/components/invite/InviteModal";
@@ -385,6 +386,7 @@ export const OrganisationRoute = () => {
 		"agents",
 		"roles",
 		"access-report",
+		"deletion",
 	] as const;
 	type TabValue = (typeof allowedTabs)[number];
 	const segments = (splat ?? "").split("/").filter(Boolean);
@@ -402,6 +404,7 @@ export const OrganisationRoute = () => {
 				if (section === "agents") return "agents";
 				if (section === "roles") return "roles";
 				if (section === "access-report") return "access-report";
+				if (section === "deletion") return "deletion";
 				// general / anything else → overview (general settings).
 				return "overview";
 			})()
@@ -511,7 +514,8 @@ export const OrganisationRoute = () => {
 		(!isAdmin &&
 			(viewRaw === "agents" ||
 				viewRaw === "roles" ||
-				viewRaw === "access-report"))
+				viewRaw === "access-report" ||
+				viewRaw === "deletion"))
 			? "members"
 			: viewRaw;
 
@@ -963,6 +967,12 @@ export const OrganisationRoute = () => {
 									<AccessReportPanel orgId={organisationId} />
 								</Suspense>
 							)}
+						</Tabs.Panel>
+					)}
+
+					{isAdmin && (
+						<Tabs.Panel value="deletion" pt="md">
+							{organisationId && <OrgDeletionPanel orgId={organisationId} />}
 						</Tabs.Panel>
 					)}
 
