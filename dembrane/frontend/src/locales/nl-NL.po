@@ -825,7 +825,7 @@ msgstr "{m}m"
 #~ msgid "{n} min"
 #~ msgstr "{n} min"
 
-#: src/components/settings/AuditLogsCard.tsx:393
+#: src/components/settings/AuditLogsCard.tsx:396
 msgid "{n} months"
 msgstr "{n} maanden"
 
@@ -1485,8 +1485,8 @@ msgstr "Accounts met AI-aanroepen"
 #~ msgid "Accounts with AI cost"
 #~ msgstr "Accounts met AI-kosten"
 
-#: src/components/settings/AuditLogsCard.tsx:297
-#: src/components/settings/AuditLogsCard.tsx:630
+#: src/components/settings/AuditLogsCard.tsx:300
+#: src/components/settings/AuditLogsCard.tsx:633
 msgid "Action"
 msgstr "Actie"
 
@@ -1542,7 +1542,7 @@ msgstr "Actieve filters"
 msgid "Activity"
 msgstr "Activiteit"
 
-#: src/components/settings/AuditLogsCard.tsx:562
+#: src/components/settings/AuditLogsCard.tsx:565
 msgid "Activity of"
 msgstr "Activiteit van"
 
@@ -1997,7 +1997,7 @@ msgstr "Alle {0} bestand(en) succesvol geüpload"
 msgid "All {total} texts translated into {language}"
 msgstr "Alle {total} teksten vertaald naar het {language}"
 
-#: src/components/settings/AuditLogsCard.tsx:631
+#: src/components/settings/AuditLogsCard.tsx:634
 msgid "All actions"
 msgstr "Alle acties"
 
@@ -2026,7 +2026,7 @@ msgid "All kinds"
 msgstr "Alle soorten"
 
 #: src/routes/project/ProjectsHome.tsx:335
-#: src/components/settings/AuditLogsCard.tsx:654
+#: src/components/settings/AuditLogsCard.tsx:657
 msgid "All projects"
 msgstr "Alle projecten"
 
@@ -2071,7 +2071,7 @@ msgid "All visible conversations selected"
 msgstr "Alle zichtbare gesprekken geselecteerd"
 
 #: src/components/workspace/OrganisationProjectsTable.tsx:190
-#: src/components/settings/AuditLogsCard.tsx:644
+#: src/components/settings/AuditLogsCard.tsx:647
 msgid "All workspaces"
 msgstr "Alle werkruimtes"
 
@@ -2761,15 +2761,15 @@ msgstr "Na het uploaden van audio keer je terug naar de gesprekslijst."
 msgid "Audio was coming in but stopped. They may have lost connection or locked their phone."
 msgstr "Er kwam audio binnen, maar dat is gestopt. De verbinding is misschien weggevallen of de telefoon is vergrendeld."
 
-#: src/components/settings/AuditLogsCard.tsx:510
+#: src/components/settings/AuditLogsCard.tsx:513
 msgid "Audit log"
 msgstr "Auditlogboek"
 
-#: src/components/settings/AuditLogsCard.tsx:492
+#: src/components/settings/AuditLogsCard.tsx:495
 msgid "Audit log exported to CSV"
 msgstr "Auditlogboek geëxporteerd naar CSV"
 
-#: src/components/settings/AuditLogsCard.tsx:493
+#: src/components/settings/AuditLogsCard.tsx:496
 msgid "Audit log exported to JSON"
 msgstr "Auditlogboek geëxporteerd naar JSON"
 
@@ -5519,7 +5519,7 @@ msgstr "Download alle transcripten die voor dit project zijn gegenereerd."
 msgid "Download all transcripts"
 msgstr "Alle transcripties downloaden"
 
-#: src/components/settings/AuditLogsCard.tsx:540
+#: src/components/settings/AuditLogsCard.tsx:543
 msgid "Download as"
 msgstr "Downloaden als"
 
@@ -6133,7 +6133,7 @@ msgstr "Elke geprijsde AI-call, alle niveaus"
 msgid "Every week for a year"
 msgstr "Elke week, een jaar lang"
 
-#: src/components/settings/AuditLogsCard.tsx:620
+#: src/components/settings/AuditLogsCard.tsx:623
 msgid "Everyone"
 msgstr "Iedereen"
 
@@ -6264,7 +6264,7 @@ msgstr "Verkennen"
 #: src/features/sidebar/views/project/ProjectSettingsView.tsx:36
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:59
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:303
-#: src/components/settings/AuditLogsCard.tsx:535
+#: src/components/settings/AuditLogsCard.tsx:538
 #: src/components/project/ProjectExportSection.tsx:18
 msgid "Export"
 msgstr "Exporteer"
@@ -6641,7 +6641,7 @@ msgstr "Filteren en sorteren"
 msgid "Filter by name or id"
 msgstr "Filter op naam of id"
 
-#: src/components/settings/AuditLogsCard.tsx:596
+#: src/components/settings/AuditLogsCard.tsx:599
 msgid "Filters"
 msgstr "Filters"
 
@@ -6716,7 +6716,7 @@ msgstr "Voltooid"
 msgid "Finishing"
 msgstr "Afronden"
 
-#: src/components/settings/AuditLogsCard.tsx:607
+#: src/components/settings/AuditLogsCard.tsx:610
 msgid "First day"
 msgstr "Eerste dag"
 
@@ -7306,7 +7306,7 @@ msgstr "Hoi"
 msgid "Hi {firstName}"
 msgstr "Hoi {firstName}"
 
-#: src/components/settings/AuditLogsCard.tsx:344
+#: src/components/settings/AuditLogsCard.tsx:347
 msgid "Hidden"
 msgstr "Verborgen"
 
@@ -7909,7 +7909,7 @@ msgstr "Facturatie"
 #~ msgid "Invoked by"
 #~ msgstr ""
 
-#: src/components/settings/AuditLogsCard.tsx:306
+#: src/components/settings/AuditLogsCard.tsx:309
 msgid "IP address"
 msgstr "IP-adres"
 
@@ -8178,7 +8178,7 @@ msgstr "verder analyseren met Popcorn"
 msgid "Keep editing"
 msgstr "Verder bewerken"
 
-#: src/components/settings/AuditLogsCard.tsx:392
+#: src/components/settings/AuditLogsCard.tsx:395
 msgid "Keep entries for"
 msgstr "Regels bewaren voor"
 
@@ -8281,7 +8281,7 @@ msgstr "Laatst actief: {lastActiveAt}"
 msgid "Last audio"
 msgstr "Laatste audio"
 
-#: src/components/settings/AuditLogsCard.tsx:613
+#: src/components/settings/AuditLogsCard.tsx:616
 msgid "Last day"
 msgstr "Laatste dag"
 
@@ -9630,7 +9630,7 @@ msgstr "Nieuwste eerst"
 msgid "Newest First"
 msgstr "Nieuwste eerst"
 
-#: src/components/settings/AuditLogsCard.tsx:726
+#: src/components/settings/AuditLogsCard.tsx:729
 #: src/components/release/ReleaseTimeline.tsx:48
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:314
 msgid "Next"
@@ -9679,7 +9679,7 @@ msgstr "Er zijn deze maand geen kosten in rekening gebracht bij accounts."
 msgid "No accounts"
 msgstr "Geen accounts"
 
-#: src/components/settings/AuditLogsCard.tsx:639
+#: src/components/settings/AuditLogsCard.tsx:642
 msgid "No actions found"
 msgstr "Geen acties gevonden"
 
@@ -10078,7 +10078,7 @@ msgstr "Geen rapport gevonden"
 msgid "No reports yet"
 msgstr "Nog geen rapporten"
 
-#: src/components/settings/AuditLogsCard.tsx:702
+#: src/components/settings/AuditLogsCard.tsx:705
 msgid "No results"
 msgstr "Geen resultaten"
 
@@ -10418,7 +10418,7 @@ msgstr "Nog niets opgeslagen. De assistent voegt hier notities toe terwijl je ch
 msgid "Nothing to suggest from this. Names, places and abbreviations help most."
 msgstr "Hier valt niets uit voor te stellen. Namen, plaatsen en afkortingen helpen het meest."
 
-#: src/components/settings/AuditLogsCard.tsx:300
+#: src/components/settings/AuditLogsCard.tsx:303
 msgid "Object"
 msgstr "Object"
 
@@ -10507,7 +10507,7 @@ msgstr "Aan"
 msgid "On dembrane-managed billing. Switching to self-serve keeps the tier and shows the customer the checkout to set up card payment."
 msgstr "Facturatie wordt beheerd door dembrane. Overschakelen naar self-serve behoudt het niveau en toont de klant de checkout om kaartbetaling in te stellen."
 
-#: src/components/settings/AuditLogsCard.tsx:411
+#: src/components/settings/AuditLogsCard.tsx:414
 msgid "On hold until {holdUntil}: entries are kept for {holdMonths} months."
 msgstr "Vastgezet tot {holdUntil}: regels worden {holdMonths} maanden bewaard."
 
@@ -10613,7 +10613,7 @@ msgstr "Verander deze instelling alleen in overleg met de verantwoordelijke pers
 msgid "Only images can be attached"
 msgstr "Je kunt alleen afbeeldingen toevoegen"
 
-#: src/components/settings/AuditLogsCard.tsx:565
+#: src/components/settings/AuditLogsCard.tsx:568
 msgid "Only me"
 msgstr "Alleen ik"
 
@@ -11418,8 +11418,8 @@ msgstr "Periode"
 #~ msgid "person"
 #~ msgstr "persoon"
 
-#: src/components/settings/AuditLogsCard.tsx:294
-#: src/components/settings/AuditLogsCard.tsx:619
+#: src/components/settings/AuditLogsCard.tsx:297
+#: src/components/settings/AuditLogsCard.tsx:622
 msgid "Person"
 msgstr "Persoon"
 
@@ -11888,7 +11888,7 @@ msgstr "Voorbeeld van PR #{number}"
 msgid "Preview: The quick brown fox jumps over the lazy dog."
 msgstr "Voorbeeld: De snelle bruine vos springt over de luiende hond."
 
-#: src/components/settings/AuditLogsCard.tsx:718
+#: src/components/settings/AuditLogsCard.tsx:721
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:305
 msgid "Previous"
 msgstr "Vorige"
@@ -11996,7 +11996,7 @@ msgstr "project"
 #: src/features/sidebar/hooks/useSearchHits.ts:223
 #: src/features/sidebar/hooks/useSearchHits.ts:256
 #: src/components/workspace/OrganisationProjectsTable.tsx:210
-#: src/components/settings/AuditLogsCard.tsx:653
+#: src/components/settings/AuditLogsCard.tsx:656
 msgid "Project"
 msgstr "Project"
 
@@ -12630,7 +12630,7 @@ msgstr "Verfijnen toont het juiste label en kan niet starten terwijl een ander a
 msgid "Refresh"
 msgstr "Vernieuwen"
 
-#: src/components/settings/AuditLogsCard.tsx:521
+#: src/components/settings/AuditLogsCard.tsx:524
 msgid "Refresh audit log"
 msgstr "Auditlogboek vernieuwen"
 
@@ -13256,7 +13256,7 @@ msgstr "Teruggezet in de analyse"
 msgid "Restoring that wording."
 msgstr "Die formulering wordt hersteld."
 
-#: src/components/settings/AuditLogsCard.tsx:303
+#: src/components/settings/AuditLogsCard.tsx:306
 msgid "Result"
 msgstr "Resultaat"
 
@@ -13479,7 +13479,7 @@ msgstr "Ruwe schatting om de achterstand aan transcripties weg te werken"
 #~ msgid "Roughly how many?"
 #~ msgstr "Ongeveer hoeveel?"
 
-#: src/components/settings/AuditLogsCard.tsx:688
+#: src/components/settings/AuditLogsCard.tsx:691
 msgid "Rows per page"
 msgstr "Rijen per pagina"
 
@@ -13615,7 +13615,7 @@ msgstr "Template opslaan"
 #: src/routes/organisation/OrganisationRoute.tsx:1127
 #: src/routes/admin/AdminSettingsRoute.tsx:457
 #: src/components/workspace/WorkspaceDataOwnershipSection.tsx:108
-#: src/components/settings/AuditLogsCard.tsx:401
+#: src/components/settings/AuditLogsCard.tsx:404
 #: src/components/conversation/ConversationDrilldownModal.tsx:144
 msgid "Saved"
 msgstr "Opgeslagen"
@@ -14544,7 +14544,7 @@ msgstr "Alle tags tonen"
 msgid "Show introduction"
 msgstr "Toon introductie"
 
-#: src/components/settings/AuditLogsCard.tsx:663
+#: src/components/settings/AuditLogsCard.tsx:666
 msgid "Show IP addresses"
 msgstr "IP-adressen tonen"
 
@@ -14651,7 +14651,7 @@ msgstr "Showcase"
 msgid "Showing {0} of {1}"
 msgstr "{0} van {1} weergegeven"
 
-#: src/components/settings/AuditLogsCard.tsx:704
+#: src/components/settings/AuditLogsCard.tsx:707
 msgid "Showing {displayFrom}–{displayTo}"
 msgstr "Toont {displayFrom}–{displayTo}"
 
@@ -18485,7 +18485,7 @@ msgstr "Waar gaat het over, wie doet er mee en waar is het? Je kunt ook de agend
 #~ msgid "What is it?"
 #~ msgstr "Wat is het?"
 
-#: src/components/settings/AuditLogsCard.tsx:514
+#: src/components/settings/AuditLogsCard.tsx:517
 msgid "What people in this organisation did in dembrane."
 msgstr "Wat mensen in deze organisatie in dembrane hebben gedaan."
 
@@ -18803,7 +18803,7 @@ msgstr "Bezig met je antwoord..."
 #: src/features/sidebar/hooks/useSearchHits.ts:166
 #: src/components/workspace/OrganisationUsageRollup.tsx:382
 #: src/components/workspace/OrganisationProjectsTable.tsx:215
-#: src/components/settings/AuditLogsCard.tsx:643
+#: src/components/settings/AuditLogsCard.tsx:646
 #: src/components/chat/TemplatesModal.tsx:582
 msgid "Workspace"
 msgstr "Werkruimte"
