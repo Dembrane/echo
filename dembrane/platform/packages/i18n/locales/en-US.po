@@ -2296,7 +2296,7 @@ msgstr "Restore deleted item"
 
 #. js-lingui-explicit-id
 msgid "audit.action.deletion.bulk_restore"
-msgstr "Undo bulk delete"
+msgstr "Undo bulk deletion"
 
 #. js-lingui-explicit-id
 msgid "audit.action.deletion.destroy_now"
@@ -2508,7 +2508,7 @@ msgstr "Role"
 
 #. js-lingui-explicit-id
 msgid "audit.object.deletion_batch"
-msgstr "Deletion batch"
+msgstr "Bulk deletion"
 
 #. js-lingui-explicit-id
 msgid "pdf.deletion_statement.title"

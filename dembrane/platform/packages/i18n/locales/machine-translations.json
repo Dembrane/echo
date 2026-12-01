@@ -1590,7 +1590,6 @@
     "audit.object.chat": "Chat",
     "audit.object.chunk": "Opnamedeel",
     "audit.object.conversation": "Gesprek",
-    "audit.object.deletion_batch": "Verwijderbatch",
     "audit.object.demo": "Demo",
     "audit.object.document": "Document",
     "audit.object.feedback_report": "Probleemmelding",

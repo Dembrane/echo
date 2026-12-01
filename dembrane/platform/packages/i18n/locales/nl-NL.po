@@ -2508,7 +2508,7 @@ msgstr "Rol"
 
 #. js-lingui-explicit-id
 msgid "audit.object.deletion_batch"
-msgstr "Verwijderbatch"
+msgstr "Bulkverwijdering"
 
 #. js-lingui-explicit-id
 msgid "pdf.deletion_statement.title"
