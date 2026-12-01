@@ -114,7 +114,7 @@ const RetentionSetting = ({ orgId }: { orgId: string }) => {
 	const holdMonths = data.hold_months;
 
 	return (
-		<Stack gap={4}>
+		<Stack gap={4} className="max-w-full">
 			<Select
 				label={t`Keep entries for`}
 				data={months.map((n) => ({ label: t`${n} months`, value: String(n) }))}

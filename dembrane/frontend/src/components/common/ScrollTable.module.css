@@ -1,8 +1,3 @@
-/* The first column's width on a narrow screen follows the table's own box. */
-.scroll {
-	container-type: inline-size;
-}
-
 .scroll tr > :first-child {
 	position: sticky;
 	left: 0;
@@ -10,18 +5,33 @@
 	background-color: var(--app-background);
 }
 
-/* Narrow screens: the fixed column takes about two fifths and leaves the rest to the
-   others. Its text wraps, hyphenated where the browser knows the language, except what is
-   cut with an ellipsis. */
+/* Narrow screens: the fixed column leaves room for the others. Its text wraps, except what
+   is cut with an ellipsis. */
 @media (max-width: 36em) {
 	.scroll tr > :first-child {
-		width: 42cqw;
+		width: 9rem;
 		overflow-wrap: anywhere;
+	}
+
+	.scroll tr > :first-child > * {
+		max-width: 9rem;
+	}
+}
+
+/* A table of names or short labels, where about two fifths of the table's own box is enough
+   for the fixed column. Labels hyphenate where the browser knows the language. */
+.narrowFirst {
+	container-type: inline-size;
+}
+
+@media (max-width: 36em) {
+	.narrowFirst tr > :first-child {
+		width: 42cqw;
 		-webkit-hyphens: auto;
 		hyphens: auto;
 	}
 
-	.scroll tr > :first-child > * {
+	.narrowFirst tr > :first-child > * {
 		max-width: calc(42cqw - 2 * var(--table-horizontal-spacing, 0.625rem));
 	}
 }
