@@ -1,4 +1,7 @@
-CREATE TABLE "org_sso_connection" (
+-- Sign-in with an organisation's own identity provider: one connection per organisation and
+-- the email domains it speaks for. New tables only: nothing reads them before this release.
+-- Safe to run twice.
+CREATE TABLE IF NOT EXISTS "org_sso_connection" (
 	"org_id" uuid PRIMARY KEY NOT NULL,
 	"tenant_id" text NOT NULL,
 	"client_id" text NOT NULL,
@@ -18,7 +21,7 @@ CREATE TABLE "org_sso_connection" (
 	CONSTRAINT "org_sso_connection_status_check" CHECK ("org_sso_connection"."status" in ('untested', 'ok', 'failed', 'secret_expired'))
 );
 --> statement-breakpoint
-CREATE TABLE "org_sso_domain" (
+CREATE TABLE IF NOT EXISTS "org_sso_domain" (
 	"id" uuid PRIMARY KEY NOT NULL,
 	"org_id" uuid NOT NULL,
 	"domain" text NOT NULL,
@@ -30,11 +33,36 @@ CREATE TABLE "org_sso_domain" (
 	CONSTRAINT "org_sso_domain_org_id_domain_unique" UNIQUE("org_id","domain")
 );
 --> statement-breakpoint
-ALTER TABLE "org_sso_connection" ADD CONSTRAINT "org_sso_connection_org_id_foreign" FOREIGN KEY ("org_id") REFERENCES "public"."org"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "org_sso_connection" ADD CONSTRAINT "org_sso_connection_last_tested_by_foreign" FOREIGN KEY ("last_tested_by") REFERENCES "public"."app_user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "org_sso_connection" ADD CONSTRAINT "org_sso_connection_created_by_foreign" FOREIGN KEY ("created_by") REFERENCES "public"."app_user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "org_sso_connection" ADD CONSTRAINT "org_sso_connection_updated_by_foreign" FOREIGN KEY ("updated_by") REFERENCES "public"."app_user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "org_sso_domain" ADD CONSTRAINT "org_sso_domain_org_id_foreign" FOREIGN KEY ("org_id") REFERENCES "public"."org"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "org_sso_domain" ADD CONSTRAINT "org_sso_domain_created_by_foreign" FOREIGN KEY ("created_by") REFERENCES "public"."app_user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
-CREATE UNIQUE INDEX "org_sso_domain_verified_unique" ON "org_sso_domain" USING btree ("domain") WHERE "org_sso_domain"."verified_at" is not null;--> statement-breakpoint
-CREATE INDEX "org_sso_domain_domain_index" ON "org_sso_domain" USING btree ("domain");
+DO $$ BEGIN
+	ALTER TABLE "org_sso_connection" ADD CONSTRAINT "org_sso_connection_org_id_foreign" FOREIGN KEY ("org_id") REFERENCES "public"."org"("id") ON DELETE cascade ON UPDATE no action;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+--> statement-breakpoint
+DO $$ BEGIN
+	ALTER TABLE "org_sso_connection" ADD CONSTRAINT "org_sso_connection_last_tested_by_foreign" FOREIGN KEY ("last_tested_by") REFERENCES "public"."app_user"("id") ON DELETE set null ON UPDATE no action;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+--> statement-breakpoint
+DO $$ BEGIN
+	ALTER TABLE "org_sso_connection" ADD CONSTRAINT "org_sso_connection_created_by_foreign" FOREIGN KEY ("created_by") REFERENCES "public"."app_user"("id") ON DELETE set null ON UPDATE no action;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+--> statement-breakpoint
+DO $$ BEGIN
+	ALTER TABLE "org_sso_connection" ADD CONSTRAINT "org_sso_connection_updated_by_foreign" FOREIGN KEY ("updated_by") REFERENCES "public"."app_user"("id") ON DELETE set null ON UPDATE no action;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+--> statement-breakpoint
+DO $$ BEGIN
+	ALTER TABLE "org_sso_domain" ADD CONSTRAINT "org_sso_domain_org_id_foreign" FOREIGN KEY ("org_id") REFERENCES "public"."org"("id") ON DELETE cascade ON UPDATE no action;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+--> statement-breakpoint
+DO $$ BEGIN
+	ALTER TABLE "org_sso_domain" ADD CONSTRAINT "org_sso_domain_created_by_foreign" FOREIGN KEY ("created_by") REFERENCES "public"."app_user"("id") ON DELETE set null ON UPDATE no action;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+--> statement-breakpoint
+CREATE UNIQUE INDEX IF NOT EXISTS "org_sso_domain_verified_unique" ON "org_sso_domain" USING btree ("domain") WHERE "org_sso_domain"."verified_at" is not null;
+--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "org_sso_domain_domain_index" ON "org_sso_domain" USING btree ("domain");
