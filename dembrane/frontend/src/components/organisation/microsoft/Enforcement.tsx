@@ -54,7 +54,7 @@ export const Enforcement = ({
 
 	return (
 		<Stack gap="sm" ref={section}>
-			<Title order={5}>
+			<Title order={6}>
 				<Trans>Require Microsoft sign-in</Trans>
 			</Title>
 			{connection.enforced ? (

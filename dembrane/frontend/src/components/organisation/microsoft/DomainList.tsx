@@ -112,7 +112,7 @@ export const DomainList = ({
 
 	return (
 		<Stack gap="sm">
-			<Title order={5}>
+			<Title order={6}>
 				<Trans>Email domains</Trans>
 			</Title>
 			<Text size="sm">

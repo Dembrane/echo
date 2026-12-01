@@ -180,6 +180,15 @@ describe("the Microsoft sign-in settings", () => {
 		show(signIn({ domains: [domain()] }));
 		await screen.findByTestId("sso-connection");
 		expect(text("sso-status")).toBe("Not tested");
+		expect(
+			screen
+				.getAllByRole("heading")
+				.map((h) => `${h.tagName} ${h.textContent}`),
+		).toEqual([
+			"H5 Microsoft sign-in",
+			"H6 Email domains",
+			"H6 Require Microsoft sign-in",
+		]);
 		expect(text("sso-enforce-blocked")).toBe(
 			"First verify a domain.First test the sign-in yourself.",
 		);

@@ -57,7 +57,7 @@ export const SignInSettings = ({ orgId }: { orgId: string }) => {
 		: "";
 
 	return (
-		<Stack gap="lg" data-testid="sso-card">
+		<Stack gap="md" data-testid="sso-card">
 			<Stack gap="sm">
 				<Title order={5}>
 					<Trans>Microsoft sign-in</Trans>
