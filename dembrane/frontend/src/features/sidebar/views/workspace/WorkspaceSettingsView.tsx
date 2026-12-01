@@ -31,8 +31,10 @@ export const WorkspaceSettingsView = () => {
 	const isAdmin = offers(workspace, "settings:manage");
 	const mayDelete =
 		isAdmin && (settings?.my_policies?.includes("settings:manage") ?? true);
+	// One of the organisation's own roles may delete projects without managing settings.
 	const maySeeDeleted =
-		isAdmin && (settings?.my_policies?.includes("project:delete") ?? true);
+		offers(workspace, "project:delete") &&
+		(settings?.my_policies?.includes("project:delete") ?? true);
 
 	return (
 		<nav className="flex h-full flex-col gap-0.5 p-1.5">
