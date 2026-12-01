@@ -24,11 +24,11 @@ export interface LandscapeGateRow {
   readonly landscape_entered_at: string | Date | null;
 }
 
-/** Whether a conversation may enter room producers (Map, Popcorn, Explore). */
-export const inRoom = (c: LandscapeGateRow): boolean =>
+/** Whether a conversation may enter room producers (Map, Popcorn, Canvas, Explore). */
+export const inLandscapeRoom = (c: LandscapeGateRow): boolean =>
   c.landscape_status === null || c.landscape_entered_at !== null;
 
-/** SQL predicate matching `inRoom` for a conversation table or alias. */
+/** SQL predicate matching `inLandscapeRoom` for a conversation table or alias. */
 export const inRoomSql = (alias: string): string => {
   if (!/^[a-z_][a-z0-9_]*$/i.test(alias)) {
     throw new Error(`Invalid SQL table alias: ${alias}`);

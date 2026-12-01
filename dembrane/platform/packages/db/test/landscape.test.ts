@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import {
-  inRoom,
+  inLandscapeRoom,
   inRoomSql,
   LANDSCAPE_REVIEWS,
   LANDSCAPE_STATUSES,
@@ -10,7 +10,7 @@ import {
 /**
  * Evaluates a simple SQL predicate of the form
  * `(<alias>.<col> IS NULL OR <alias>.<col> IS NOT NULL)` against a row so the pure unit
- * test proves `inRoom` and `inRoomSql` match without requiring Postgres.
+ * test proves `inLandscapeRoom` and `inRoomSql` match without requiring Postgres.
  */
 function evalSqlPredicate(
   sqlExpr: string,
@@ -42,7 +42,7 @@ describe("landscape gate helpers", () => {
     new Date("2026-11-30T12:00:00.000Z"),
   ];
 
-  test("inRoom and inRoomSql agree across the full cross-product of states", () => {
+  test("inLandscapeRoom and inRoomSql agree across the full cross-product of states", () => {
     const alias = "c";
     const expr = inRoomSql(alias);
     expect(expr).toBe("(c.landscape_status IS NULL OR c.landscape_entered_at IS NOT NULL)");
@@ -53,7 +53,7 @@ describe("landscape gate helpers", () => {
         for (const landscape_entered_at of enteredValues) {
           combinations++;
           const row = { landscape_status, landscape_review, landscape_entered_at };
-          const jsResult = inRoom(row);
+          const jsResult = inLandscapeRoom(row);
           const sqlResult = evalSqlPredicate(expr, alias, row);
           expect(sqlResult).toBe(jsResult);
 

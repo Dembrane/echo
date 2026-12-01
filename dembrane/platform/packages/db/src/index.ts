@@ -11,7 +11,7 @@ export {
   withDatabase,
 } from "./database-name";
 export {
-  inRoom,
+  inLandscapeRoom,
   inRoomSql,
   LANDSCAPE_REVIEWS,
   LANDSCAPE_STATUSES,

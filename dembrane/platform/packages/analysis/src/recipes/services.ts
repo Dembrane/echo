@@ -95,12 +95,7 @@ export async function loadTranscripts(
       id: c.id,
       label: name || `Conversation ${i + 1}`,
       // Directus served timestamps as ISO with milliseconds; the pinned sources keep that form.
-      createdAt:
-        (c.created_at instanceof Date
-          ? Number.isNaN(c.created_at.getTime())
-            ? null
-            : c.created_at.toISOString()
-          : isoTimestamp(c.created_at)) || null,
+      createdAt: isoTimestamp(c.created_at) || null,
       text,
     });
   });

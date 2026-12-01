@@ -1,5 +1,6 @@
 import { newId } from "@dembrane/core";
-import type { Db } from "@dembrane/db";
+import { type Db, inRoomSql, usesAcceptedText } from "@dembrane/db";
+import { isoTimestamp } from "@dembrane/legacy-shape";
 import type postgres from "postgres";
 import type { Json } from "./py";
 
@@ -294,8 +295,12 @@ export function canvasStore(sql: Sql) {
       const tags = tagIds.filter(isUuid);
       if (conversationIds.length && !ids.length) return [];
       if (tagIds.length && !tags.length) return [];
-      return sql`select c.id, c.participant_name, c.created_at from conversation c
+      return sql`select c.id,
+          case when c.landscape_status is null then c.participant_name else null end as participant_name,
+          c.created_at, c.landscape_status, c.landscape_text, c.landscape_entered_at
+        from conversation c
         where c.project_id = ${projectId} and c.deleted_at is null
+          and ${sql.unsafe(inRoomSql("c"))}
           ${ids.length ? sql`and c.id = any(${ids}::uuid[])` : sql``}
           ${
             tags.length
@@ -307,10 +312,40 @@ export function canvasStore(sql: Sql) {
     },
 
     async gatherChunks(conversationId: string, since: string | null): Promise<Row[]> {
-      return sql`select id, transcript, created_at, timestamp from conversation_chunk
-        where conversation_id = ${conversationId} and transcript is not null
-          ${since ? sql`and created_at >= ${since}` : sql``}
-        order by timestamp asc, created_at asc limit 1500`;
+      const [conv] =
+        await sql`select id, created_at, landscape_status, landscape_text, landscape_entered_at
+        from conversation
+        where id = ${conversationId} and deleted_at is null
+          and ${sql.unsafe(inRoomSql("conversation"))}
+        limit 1`;
+      if (!conv) return [];
+      if (
+        usesAcceptedText({ landscape_status: (conv.landscape_status as string | null) ?? null })
+      ) {
+        const text = typeof conv.landscape_text === "string" ? conv.landscape_text.trim() : "";
+        if (!text) return [];
+        const at = (conv.landscape_entered_at ?? conv.created_at) as string | Date | null;
+        const atIso = isoTimestamp(at);
+        if (since && atIso && Date.parse(atIso) < Date.parse(since)) return [];
+        return [
+          {
+            id: conv.id,
+            transcript: conv.landscape_text,
+            created_at: at,
+            timestamp: at,
+          },
+        ];
+      }
+      return sql`select ch.id, ch.transcript, ch.created_at, ch.timestamp
+        from conversation_chunk ch
+        join conversation c on c.id = ch.conversation_id
+        where ch.conversation_id = ${conversationId}
+          and c.deleted_at is null
+          and ${sql.unsafe(inRoomSql("c"))}
+          and c.landscape_status is null
+          and ch.transcript is not null
+          ${since ? sql`and ch.created_at >= ${since}` : sql``}
+        order by ch.timestamp asc, ch.created_at asc limit 1500`;
     },
 
     // ── history reads ────────────────────────────────────────────────

@@ -1,9 +1,11 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
+import { DrizzleAccessStore } from "@dembrane/access";
 import {
   AnalysisStore,
   countConversationsWithTranscripts,
   loadTranscripts,
 } from "@dembrane/analysis";
+import { canvasStore, executeGatherSpec } from "@dembrane/canvas";
 import { chatReads } from "@dembrane/chats";
 import { adjacentConversations, searchStorage, v1Store } from "@dembrane/conversations";
 import { newId } from "@dembrane/core";
@@ -20,9 +22,10 @@ import postgres from "postgres";
  * with `deleted_at` set, and `entered` with `landscape_entered_at` set). Every conversation has
  * distinct raw transcript, summary, participant name, and `landscape_text` canaries.
  *
- * Asserts that all five room producer sites emit only the legacy conversation's transcript/summary
- * and the entered conversation's `landscape_text`, never the entered row's raw transcript, summary,
- * replies, or participant name, and that private reads never surface the rejected row.
+ * Asserts that all six room producer sites (Map/analysis, Popcorn, Explore, and Canvas) emit only
+ * the legacy conversation's transcript/summary and the entered conversation's `landscape_text`,
+ * never the entered row's raw transcript, summary, replies, or participant name, and that private
+ * reads never surface the rejected row.
  *
  * Needs a scratch Postgres with pgvector: TEST_DATABASE_ADMIN_URL=postgres://u:p@host:5432/postgres
  */
@@ -349,6 +352,56 @@ run("landscape gate canary across all five room producer sites", () => {
     }
   });
 
+  test("site 6: Canvas gatherConversations, gatherChunks, and executeGatherSpec", async () => {
+    const store = canvasStore(raw);
+    const convs = await store.gatherConversations(projectId, [], []);
+    expect(convs.map((c) => String(c.id))).toEqual([CANARY.entered.id, CANARY.legacy.id]);
+    expect(convs[0]?.participant_name).toBeNull();
+    expect(convs[1]?.participant_name).toBe(CANARY.legacy.name);
+    assertNoForbiddenCanaries(JSON.stringify(convs));
+
+    const legacyChunks = await store.gatherChunks(CANARY.legacy.id, null);
+    expect(legacyChunks.map((c) => c.transcript)).toEqual([CANARY.legacy.transcript]);
+
+    const enteredChunks = await store.gatherChunks(CANARY.entered.id, null);
+    expect(enteredChunks.map((c) => c.transcript)).toEqual([CANARY.entered.landscape]);
+    assertNoForbiddenCanaries(JSON.stringify(enteredChunks));
+
+    expect(await store.gatherChunks(CANARY.entered.id, "2026-11-30T10:08:00Z")).toEqual([]);
+    expect(
+      (await store.gatherChunks(CANARY.entered.id, "2026-11-30T10:07:00Z")).map(
+        (c) => c.transcript,
+      ),
+    ).toEqual([CANARY.entered.landscape]);
+
+    for (const blockedId of [
+      CANARY.pending.id,
+      CANARY.acceptedUnreviewed.id,
+      CANARY.held.id,
+      CANARY.hostRejected.id,
+      CANARY.rejected.id,
+    ]) {
+      expect(await store.gatherChunks(blockedId, null)).toEqual([]);
+    }
+
+    const bundle = await executeGatherSpec(
+      { store, accessStore: new DrizzleAccessStore(database.db) },
+      {
+        projectId,
+        actingUser: hostDirectusId,
+        gatherSpec: {},
+        fullHistory: true,
+      },
+    );
+    const gathered = bundle.conversations as Record<string, unknown>[];
+    expect(gathered.map((c) => c.id)).toEqual([CANARY.entered.id, CANARY.legacy.id]);
+    expect(gathered[0]?.label).toBe("participant");
+    expect(gathered[0]?.latest_transcript).toBe(CANARY.entered.landscape);
+    expect(gathered[1]?.label).toBe(CANARY.legacy.name);
+    expect(gathered[1]?.latest_transcript).toBe(CANARY.legacy.transcript);
+    assertNoForbiddenCanaries(JSON.stringify(bundle));
+  });
+
   test("private reads never surface rejected (deleted_at set) canaries", async () => {
     const chats = chatReads(database.db);
     const chatList = await chats.listWithFilters({ projectId, limit: 100 });
@@ -368,33 +421,47 @@ run("landscape gate canary across all five room producer sites", () => {
   });
 
   test("database check constraints block invalid landscape states and unreviewed entry", async () => {
+    // Wrap postgres.js lazy PendingQuery in a native Promise: Bun's expect(p).rejects
+    // inspects internal Promise slots without invoking custom .then(), which otherwise hangs.
+    const runQuery = async <T>(query: PromiseLike<T>): Promise<T> => await query;
+
     await expect(
-      raw`insert into conversation (id, project_id, landscape_status)
-          values (${newId()}, ${projectId}, 'invalid')`,
+      runQuery(
+        raw`insert into conversation (id, project_id, landscape_status)
+            values (${newId()}, ${projectId}, 'invalid')`,
+      ),
     ).rejects.toThrow();
 
     await expect(
-      raw`insert into conversation (id, project_id, landscape_review)
-          values (${newId()}, ${projectId}, 'invalid')`,
+      runQuery(
+        raw`insert into conversation (id, project_id, landscape_review)
+            values (${newId()}, ${projectId}, 'invalid')`,
+      ),
     ).rejects.toThrow();
 
     // landscape_entered_at requires accepted + auto_approved|host_approved + non-null landscape_text.
     await expect(
-      raw`insert into conversation (
-            id, project_id, landscape_status, landscape_review, landscape_text, landscape_entered_at
-          ) values (${newId()}, ${projectId}, 'pending', 'auto_approved', 'text', now())`,
+      runQuery(
+        raw`insert into conversation (
+              id, project_id, landscape_status, landscape_review, landscape_text, landscape_entered_at
+            ) values (${newId()}, ${projectId}, 'pending', 'auto_approved', 'text', now())`,
+      ),
     ).rejects.toThrow();
 
     await expect(
-      raw`insert into conversation (
-            id, project_id, landscape_status, landscape_review, landscape_text, landscape_entered_at
-          ) values (${newId()}, ${projectId}, 'accepted', 'held', 'text', now())`,
+      runQuery(
+        raw`insert into conversation (
+              id, project_id, landscape_status, landscape_review, landscape_text, landscape_entered_at
+            ) values (${newId()}, ${projectId}, 'accepted', 'held', 'text', now())`,
+      ),
     ).rejects.toThrow();
 
     await expect(
-      raw`insert into conversation (
-            id, project_id, landscape_status, landscape_review, landscape_text, landscape_entered_at
-          ) values (${newId()}, ${projectId}, 'accepted', 'auto_approved', null, now())`,
+      runQuery(
+        raw`insert into conversation (
+              id, project_id, landscape_status, landscape_review, landscape_text, landscape_entered_at
+            ) values (${newId()}, ${projectId}, 'accepted', 'auto_approved', null, now())`,
+      ),
     ).rejects.toThrow();
 
     // Valid host_approved entry succeeds.
