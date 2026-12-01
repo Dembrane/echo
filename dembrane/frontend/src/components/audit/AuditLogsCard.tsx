@@ -324,16 +324,18 @@ const EntryTable = ({
 					<Table.Th>
 						<Trans>Result</Trans>
 					</Table.Th>
-					<Table.Th>
-						<Trans>IP address</Trans>
-					</Table.Th>
+					{showIps ? (
+						<Table.Th className="whitespace-nowrap">
+							<Trans>IP address</Trans>
+						</Table.Th>
+					) : null}
 				</Table.Tr>
 			</Table.Thead>
 
 			<Table.Tbody>
 				{loading ? (
 					<Table.Tr>
-						<Table.Td colSpan={6}>
+						<Table.Td colSpan={showIps ? 6 : 5}>
 							<Loading />
 						</Table.Td>
 					</Table.Tr>
@@ -361,17 +363,19 @@ const EntryTable = ({
 							<Table.Td>
 								<Result entry={entry} />
 							</Table.Td>
-							<Table.Td>
-								<Text size="sm" className="font-mono">
-									{entry.ip && (showIps ? entry.ip : t`Hidden`)}
-								</Text>
-							</Table.Td>
+							{showIps ? (
+								<Table.Td>
+									<Text size="sm" className="font-mono">
+										{entry.ip}
+									</Text>
+								</Table.Td>
+							) : null}
 						</Table.Tr>
 					))}
 
 				{empty ? (
 					<Table.Tr>
-						<Table.Td colSpan={6}>
+						<Table.Td colSpan={showIps ? 6 : 5}>
 							<NoEntries />
 						</Table.Td>
 					</Table.Tr>

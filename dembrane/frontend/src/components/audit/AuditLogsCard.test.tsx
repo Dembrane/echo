@@ -2,7 +2,13 @@
 import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
 import { MantineProvider } from "@mantine/core";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import {
+	cleanup,
+	fireEvent,
+	render,
+	screen,
+	within,
+} from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { AuditLogEntry } from "@/components/settings/hooks";
 import { AuditLogsCard } from "./AuditLogsCard";
@@ -111,6 +117,16 @@ describe("AuditLogsCard", () => {
 		const row = within(unnamed as HTMLElement);
 		expect(row.getByText("Conversation 11dbf5c4")).toBeDefined();
 		expect(row.getByText("Harbour / Quay plans")).toBeDefined();
+	});
+
+	it("has an address column only while addresses are shown", async () => {
+		renderCard();
+		await screen.findAllByRole("row");
+		expect(screen.getAllByRole("columnheader")).toHaveLength(5);
+		expect(screen.queryByText("198.51.100.23")).toBeNull();
+		fireEvent.click(screen.getByLabelText("Show IP addresses"));
+		expect(screen.getAllByRole("columnheader")).toHaveLength(6);
+		expect(screen.getAllByText("198.51.100.23")).toHaveLength(items.length);
 	});
 
 	it("stacks the entries on a phone instead of a table", async () => {
