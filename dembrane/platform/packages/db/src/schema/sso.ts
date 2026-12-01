@@ -1,0 +1,110 @@
+import { sql } from "drizzle-orm";
+import {
+  boolean,
+  check,
+  date,
+  foreignKey,
+  index,
+  pgTable,
+  text,
+  timestamp,
+  unique,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
+// Circular on purpose: org lives in the baseline file, and the foreign key callbacks run
+// only after both modules have loaded.
+import { app_user, org } from "./index";
+
+// Sign-in with an organisation's own identity provider (Microsoft Entra ID).
+
+const created = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
+const updated = () => timestamp("updated_at", { withTimezone: true }).notNull().defaultNow();
+
+/** One app registration per organisation. */
+export const org_sso_connection = pgTable(
+  "org_sso_connection",
+  {
+    orgId: uuid("org_id").primaryKey(),
+    tenantId: text("tenant_id").notNull(),
+    clientId: text("client_id").notNull(),
+    /** Encrypted with AUTH_SECRET; never leaves the server. */
+    clientSecretEnc: text("client_secret_enc").notNull(),
+    secretLast4: text("secret_last4").notNull(),
+    secretExpiresOn: date("secret_expires_on", { mode: "string" }),
+    /** People on this organisation's verified domains may only sign in through it. */
+    enforced: boolean("enforced").notNull().default(false),
+    /** Owners with two-step verification keep their password, so a broken setup can be fixed. */
+    ownersKeepPassword: boolean("owners_keep_password").notNull().default(true),
+    status: text("status").notNull().default("untested"),
+    lastError: text("last_error"),
+    lastTestedAt: timestamp("last_tested_at", { withTimezone: true }),
+    lastTestedBy: uuid("last_tested_by"),
+    createdAt: created(),
+    /** When the tenant, client or secret last changed: a test older than this proves nothing. */
+    updatedAt: updated(),
+    createdBy: uuid("created_by"),
+    updatedBy: uuid("updated_by"),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.orgId],
+      foreignColumns: [org.id],
+      name: "org_sso_connection_org_id_foreign",
+    }).onDelete("cascade"),
+    foreignKey({
+      columns: [t.lastTestedBy],
+      foreignColumns: [app_user.id],
+      name: "org_sso_connection_last_tested_by_foreign",
+    }).onDelete("set null"),
+    foreignKey({
+      columns: [t.createdBy],
+      foreignColumns: [app_user.id],
+      name: "org_sso_connection_created_by_foreign",
+    }).onDelete("set null"),
+    foreignKey({
+      columns: [t.updatedBy],
+      foreignColumns: [app_user.id],
+      name: "org_sso_connection_updated_by_foreign",
+    }).onDelete("set null"),
+    check(
+      "org_sso_connection_status_check",
+      sql`${t.status} in ('untested', 'ok', 'failed', 'secret_expired')`,
+    ),
+  ],
+);
+
+/** An email domain an organisation claims; it counts once its DNS record has been seen. */
+export const org_sso_domain = pgTable(
+  "org_sso_domain",
+  {
+    id: uuid("id").primaryKey(),
+    orgId: uuid("org_id").notNull(),
+    /** Lower case, in its ASCII form. */
+    domain: text("domain").notNull(),
+    /** The value the DNS TXT record must carry. */
+    token: text("token").notNull(),
+    verifiedAt: timestamp("verified_at", { withTimezone: true }),
+    lastCheckedAt: timestamp("last_checked_at", { withTimezone: true }),
+    createdBy: uuid("created_by"),
+    createdAt: created(),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.orgId],
+      foreignColumns: [org.id],
+      name: "org_sso_domain_org_id_foreign",
+    }).onDelete("cascade"),
+    foreignKey({
+      columns: [t.createdBy],
+      foreignColumns: [app_user.id],
+      name: "org_sso_domain_created_by_foreign",
+    }).onDelete("set null"),
+    unique("org_sso_domain_org_id_domain_unique").on(t.orgId, t.domain),
+    // A verified domain belongs to one organisation.
+    uniqueIndex("org_sso_domain_verified_unique")
+      .on(t.domain)
+      .where(sql`${t.verifiedAt} is not null`),
+    index("org_sso_domain_domain_index").on(t.domain),
+  ],
+);
