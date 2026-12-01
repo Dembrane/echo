@@ -1,6 +1,7 @@
 import { Trans } from "@lingui/react/macro";
 import { Alert, Button, Stack, Text } from "@mantine/core";
 import { InfoIcon } from "@phosphor-icons/react";
+import type { ReactNode } from "react";
 import { useSearchParams } from "react-router";
 import { testId } from "@/lib/testUtils";
 import { useMicrosoftSignIn } from "./useMicrosoftSignIn";
@@ -12,10 +13,13 @@ import { useMicrosoftSignIn } from "./useMicrosoftSignIn";
 export const MicrosoftRequiredNotice = ({
 	email,
 	next,
+	children,
 }: {
 	email: string;
 	/** Where to go once logged in, when the page's address does not already say. */
 	next?: string;
+	/** What happened, when the page has more to say than that Microsoft is required. */
+	children?: ReactNode;
 }) => {
 	const [searchParams] = useSearchParams();
 	const microsoft = useMicrosoftSignIn();
@@ -23,7 +27,7 @@ export const MicrosoftRequiredNotice = ({
 		<Alert icon={<InfoIcon size={20} />} {...testId("auth-microsoft-required")}>
 			<Stack gap="xs" align="flex-start">
 				<Text size="sm">
-					<Trans>Your organisation logs in with Microsoft.</Trans>
+					{children ?? <Trans>Your organisation logs in with Microsoft.</Trans>}
 				</Text>
 				{microsoft.error && <Text size="sm">{microsoft.error}</Text>}
 				<Button

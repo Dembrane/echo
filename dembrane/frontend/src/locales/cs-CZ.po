@@ -2746,7 +2746,7 @@ msgstr "Audit logs exported to CSV"
 msgid "Audit logs exported to JSON"
 msgstr "Audit logs exported to JSON"
 
-#: src/routes/auth/Login.tsx:724
+#: src/routes/auth/Login.tsx:728
 #: src/components/settings/TwoFactorSettingsCard.tsx:224
 #: src/components/settings/TwoFactorSettingsCard.tsx:349
 msgid "Authenticator code"
@@ -2862,7 +2862,7 @@ msgstr "Zpět na rozhovory"
 msgid "Back to live"
 msgstr "Zpět na živý přenos"
 
-#: src/routes/auth/RequestPasswordReset.tsx:58
+#: src/routes/auth/RequestPasswordReset.tsx:64
 #: src/components/auth/SignedInElsewhere.tsx:163
 msgid "Back to log in"
 msgstr "Zpět na přihlášení"
@@ -4688,7 +4688,7 @@ msgid "Create account"
 msgstr "Create account"
 
 #: src/routes/auth/Register.tsx:180
-#: src/routes/auth/Login.tsx:981
+#: src/routes/auth/Login.tsx:985
 msgid "Create an account"
 msgstr "Create an account"
 
@@ -5779,11 +5779,11 @@ msgstr "Při úpravě rozhovoru se již nezobrazuje chyba ukládání."
 msgid "Editor section"
 msgstr "Část editoru"
 
-#: src/routes/auth/RequestPasswordReset.tsx:66
-#: src/routes/auth/RequestPasswordReset.tsx:69
-#: src/routes/auth/Login.tsx:657
-#: src/routes/auth/Login.tsx:761
-#: src/routes/auth/Login.tsx:773
+#: src/routes/auth/RequestPasswordReset.tsx:72
+#: src/routes/auth/RequestPasswordReset.tsx:75
+#: src/routes/auth/Login.tsx:661
+#: src/routes/auth/Login.tsx:765
+#: src/routes/auth/Login.tsx:777
 #: src/portal/components/ParticipantShareModal.tsx:135
 #: src/components/settings/AccountSettingsCard.tsx:182
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:351
@@ -5800,11 +5800,11 @@ msgstr "Napsat e-mail: {name}"
 msgid "Email address"
 msgstr "Email address"
 
-#: src/routes/auth/Login.tsx:675
+#: src/routes/auth/Login.tsx:679
 msgid "Email me a code"
 msgstr "Poslat kód e-mailem"
 
-#: src/routes/auth/Login.tsx:928
+#: src/routes/auth/Login.tsx:932
 #: src/components/auth/LoginBlockedNotice.tsx:37
 msgid "Email me a sign-in code instead"
 msgstr "Poslat přihlašovací kód raději e-mailem"
@@ -5970,7 +5970,7 @@ msgstr "Enter your password"
 #~ msgid "Enter your query"
 #~ msgstr "Enter your query"
 
-#: src/routes/auth/Login.tsx:963
+#: src/routes/auth/Login.tsx:967
 msgid "Enter your work email above, then choose Log in with Microsoft."
 msgstr "Zadejte výše svůj pracovní e-mail a zvolte Přihlásit se přes Microsoft."
 
@@ -6790,7 +6790,7 @@ msgstr "Předpověď"
 msgid "Forgetting a saved memory"
 msgstr "Odstraňuje se uložená vzpomínka"
 
-#: src/routes/auth/Login.tsx:938
+#: src/routes/auth/Login.tsx:942
 msgid "Forgot your password?"
 msgstr "Forgot your password?"
 
@@ -7482,7 +7482,7 @@ msgid "Idle"
 msgstr "Neaktivní"
 
 #. placeholder {0}: requestPasswordResetMutation.variables
-#: src/routes/auth/RequestPasswordReset.tsx:49
+#: src/routes/auth/RequestPasswordReset.tsx:55
 msgid "If an account exists for <0>{0}</0>, we sent it a link to reset your password. Check your inbox and spam folder."
 msgstr "Pokud účet pro <0>{0}</0> existuje, poslali jsme na něj odkaz pro obnovení hesla. Zkontrolujte doručenou poštu i složku se spamem."
 
@@ -7701,7 +7701,7 @@ msgstr "Nadpis úvodu"
 msgid "Invalid code. Please request a new one."
 msgstr "Invalid code. Please request a new one."
 
-#: src/routes/auth/Login.tsx:537
+#: src/routes/auth/Login.tsx:541
 msgid "Invalid credentials."
 msgstr "Invalid credentials."
 
@@ -8707,8 +8707,8 @@ msgstr "Locked to match the invite. To use a different address, ask the admin to
 
 #: src/routes/invite/AcceptInviteRoute.tsx:285
 #: src/routes/auth/VerifyEmail.tsx:187
-#: src/routes/auth/Login.tsx:706
-#: src/routes/auth/Login.tsx:828
+#: src/routes/auth/Login.tsx:710
+#: src/routes/auth/Login.tsx:832
 msgid "Log in"
 msgstr "Log in"
 
@@ -8728,9 +8728,9 @@ msgstr "Znovu se přihlásit"
 msgid "Log in to {resolvedWorkspaceName} to continue."
 msgstr "Log in to {resolvedWorkspaceName} to continue."
 
-#: src/routes/auth/Login.tsx:826
-#: src/routes/auth/Login.tsx:958
-#: src/components/auth/microsoft/MicrosoftRequiredNotice.tsx:39
+#: src/routes/auth/Login.tsx:830
+#: src/routes/auth/Login.tsx:962
+#: src/components/auth/microsoft/MicrosoftRequiredNotice.tsx:43
 msgid "Log in with Microsoft"
 msgstr "Přihlásit se přes Microsoft"
 
@@ -8752,7 +8752,7 @@ msgstr "Log out and use the invited email"
 msgid "Logging this with the dembrane team"
 msgstr "Zaznamenává se pro tým dembrane"
 
-#: src/routes/auth/Login.tsx:626
+#: src/routes/auth/Login.tsx:630
 msgid "Logging you in"
 msgstr "Přihlašujeme vás"
 
@@ -9690,7 +9690,7 @@ msgstr "Hledání neodpovídají žádné chaty."
 msgid "No chats yet."
 msgstr "Zatím žádné chaty."
 
-#: src/routes/auth/Login.tsx:865
+#: src/routes/auth/Login.tsx:869
 msgid "No code after a minute? Check the address above and your spam folder. If someone shared a dembrane page with you, ask them to add you."
 msgstr "Kód nepřišel ani po minutě? Zkontroluj adresu výše a podívej se do složky se spamem. Pokud s tebou někdo sdílel stránku dembrane, požádej ho, ať tě přidá."
 
@@ -10534,10 +10534,6 @@ msgstr "Přikládat lze jen obrázky"
 msgid "Only organisation admins and owners can create workspaces. Ask an admin on your organisation to create one, or to promote you first."
 msgstr "Pracovní prostory mohou vytvářet pouze správci a vlastníci organizace. Požádejte správce své organizace o vytvoření, nebo o přidělení vyšších práv."
 
-#: src/routes/auth/Login.tsx:443
-msgid "Only organisation owners with two-step verification can use a password here."
-msgstr "Heslo zde mohou použít jen vlastníci organizace s dvoufázovým ověřením."
-
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1958
 msgid "Only the people you add can see it. The organisation owner can also find and join."
 msgstr "Uvidí jej pouze lidé, které přidáte. Vlastník organizace ho může také najít a připojit se."
@@ -10744,7 +10740,7 @@ msgstr "Otevřít pracovní prostor"
 msgid "Open workspace actions"
 msgstr "Otevřít akce pracovního prostoru"
 
-#: src/routes/auth/Login.tsx:752
+#: src/routes/auth/Login.tsx:756
 msgid "Open your authenticator app and enter the current six-digit code."
 msgstr "Open your authenticator app and enter the current six-digit code."
 
@@ -10795,7 +10791,7 @@ msgid "Options"
 msgstr "Options"
 
 #: src/routes/auth/Register.tsx:405
-#: src/routes/auth/Login.tsx:946
+#: src/routes/auth/Login.tsx:950
 msgid "or"
 msgstr "or"
 
@@ -10877,7 +10873,7 @@ msgstr "Organisation not found"
 msgid "Organisation only"
 msgstr "Organisation only"
 
-#: src/routes/auth/Login.tsx:913
+#: src/routes/auth/Login.tsx:917
 msgid "Organisation owner? Use your password"
 msgstr "Jste vlastník organizace? Použijte heslo"
 
@@ -11176,8 +11172,8 @@ msgid "Partner workspace, billed separately from the organisation."
 msgstr "Partnerský pracovní prostor, účtovaný odděleně od organizace."
 
 #: src/routes/auth/Register.tsx:312
-#: src/routes/auth/Login.tsx:793
 #: src/routes/auth/Login.tsx:797
+#: src/routes/auth/Login.tsx:801
 msgid "Password"
 msgstr "Password"
 
@@ -11475,7 +11471,7 @@ msgstr "Please enable participation to enable sharing"
 msgid "Please enter a valid email."
 msgstr "Please enter a valid email."
 
-#: src/routes/auth/Login.tsx:603
+#: src/routes/auth/Login.tsx:607
 msgid "Please log in to continue."
 msgstr "Please log in to continue."
 
@@ -14037,12 +14033,12 @@ msgstr "Send"
 msgid "Send {0} invites"
 msgstr "Send {0} invites"
 
-#: src/routes/auth/Login.tsx:854
+#: src/routes/auth/Login.tsx:858
 msgid "Send a new code"
 msgstr "Odeslat nový kód"
 
 #. placeholder {0}: resendCooldown.wait
-#: src/routes/auth/Login.tsx:852
+#: src/routes/auth/Login.tsx:856
 msgid "Send a new code in {0}s"
 msgstr "Odeslat nový kód za {0} s"
 
@@ -14073,7 +14069,7 @@ msgstr "Odeslat poznámku"
 msgid "Send request"
 msgstr "Odeslat žádost"
 
-#: src/routes/auth/RequestPasswordReset.tsx:83
+#: src/routes/auth/RequestPasswordReset.tsx:89
 msgid "Send reset link"
 msgstr "Odeslat odkaz pro obnovení"
 
@@ -17726,7 +17722,7 @@ msgstr "Využití se sleduje pro vaši organizaci. Zobrazit jej můžete v nasta
 msgid "Usage this cycle"
 msgstr "Usage this cycle"
 
-#: src/routes/auth/Login.tsx:881
+#: src/routes/auth/Login.tsx:885
 msgid "Use a different email"
 msgstr "Použít jiný e-mail"
 
@@ -17753,7 +17749,7 @@ msgstr "Používejte italštinu pro chat, zprávy, přepis a karty pro onboardin
 msgid "Use latest results"
 msgstr "Použít nejnovější výsledky"
 
-#: src/routes/auth/Login.tsx:893
+#: src/routes/auth/Login.tsx:897
 msgid "Use my password instead"
 msgstr "Místo toho použít heslo"
 
@@ -17926,7 +17922,7 @@ msgstr "Verify"
 msgid "Verify"
 msgstr "Verify"
 
-#: src/routes/auth/Login.tsx:824
+#: src/routes/auth/Login.tsx:828
 msgid "Verify code"
 msgstr "Verify code"
 
@@ -18117,7 +18113,7 @@ msgstr "Podívej se na video s úvodem do organizací, pracovních prostorů a p
 msgid "participant.alert.microphone.access.issue"
 msgstr "We cannot hear you. Please try changing your microphone or get a little closer to the device."
 
-#: src/routes/auth/Login.tsx:615
+#: src/routes/auth/Login.tsx:619
 msgid "We could not log you in. Choose Log in with Microsoft to try again."
 msgstr "Nepodařilo se vás přihlásit. Zkuste to znovu volbou Přihlásit se přes Microsoft."
 
@@ -18187,7 +18183,7 @@ msgstr "Vaši platební metodu se nepodařilo aktualizovat. Původní zůstává
 msgid "participant.modal.refine.info.reason"
 msgstr "Nejdřív potřebujeme trochu víc z vašeho rozhovoru. Nahrávejte dál."
 
-#: src/routes/auth/Login.tsx:502
+#: src/routes/auth/Login.tsx:506
 msgid "We sent a new code to {codeEmail}."
 msgstr "Poslali jsme nový kód na {codeEmail}."
 
@@ -18199,7 +18195,7 @@ msgstr "Poslali jsme nový ověřovací odkaz."
 msgid "We sent a new verification link. You can send another in {wait} seconds."
 msgstr "Poslali jsme nový ověřovací odkaz. Další můžete odeslat za {wait} s."
 
-#: src/routes/auth/Login.tsx:683
+#: src/routes/auth/Login.tsx:687
 msgid "We sent a six-digit code to {codeEmail}."
 msgstr "Poslali jsme šestimístný kód na {codeEmail}."
 
@@ -18285,7 +18281,7 @@ msgid "Webhooks come with a paid plan."
 msgstr "Webhooky jsou součástí placeného tarifu."
 
 #: src/routes/onboarding/OnboardingRoute.tsx:181
-#: src/routes/auth/Login.tsx:591
+#: src/routes/auth/Login.tsx:595
 #: src/portal/components/conversation/ConversationMessages.tsx:112
 #: src/features/sidebar/views/project/ProjectPortalView.tsx:29
 msgid "Welcome"
@@ -19081,7 +19077,7 @@ msgstr "You haven't joined any workspace in this organisation yet."
 msgid "You left the workspace"
 msgstr "You left the workspace"
 
-#: src/routes/auth/Login.tsx:542
+#: src/routes/auth/Login.tsx:546
 msgid "You must login with the same provider you used to sign up. If you face any issues, please contact support."
 msgstr "You must login with the same provider you used to sign up. If you face any issues, please contact support."
 
@@ -19330,7 +19326,7 @@ msgstr "Vaše e-mailová doména není nastavena pro přihlášení přes Micros
 msgid "Your email is not verified yet. Check your inbox for the verification link."
 msgstr "Váš e-mail ještě není ověřený. Zkontrolujte schránku a klikněte na ověřovací odkaz."
 
-#: src/routes/auth/Login.tsx:596
+#: src/routes/auth/Login.tsx:600
 msgid "Your email is verified. Log in to continue."
 msgstr "Your email is verified. Log in to continue."
 
@@ -19413,10 +19409,18 @@ msgstr "Vaše organizace má ve výchozím nastavení tarif Free. Jeden tarif po
 msgid "Your organisation is waiting for you. Click continue to join."
 msgstr "Your organisation is waiting for you. Click continue to join."
 
-#: src/routes/auth/Login.tsx:789
-#: src/components/auth/microsoft/MicrosoftRequiredNotice.tsx:26
+#: src/routes/auth/Login.tsx:793
+#: src/components/auth/microsoft/MicrosoftRequiredNotice.tsx:30
 msgid "Your organisation logs in with Microsoft."
 msgstr "Vaše organizace se přihlašuje přes Microsoft."
+
+#: src/routes/auth/RequestPasswordReset.tsx:47
+msgid "Your organisation logs in with Microsoft. If you are an owner with two-step verification, we sent you an email to reset your password."
+msgstr "Vaše organizace se přihlašuje přes Microsoft. Pokud jste vlastník s dvoufázovým ověřením, poslali jsme vám e-mail pro obnovení hesla."
+
+#: src/routes/auth/Login.tsx:446
+msgid "Your organisation logs in with Microsoft. Owner with two-step verification? Check your password and try again."
+msgstr "Vaše organizace se přihlašuje přes Microsoft. Jste vlastník s dvoufázovým ověřením? Zkontrolujte své heslo a zkuste to znovu."
 
 #: src/routes/onboarding/OnboardingRoute.tsx:822
 #: src/components/organisation/CreateOrganisationModal.tsx:227

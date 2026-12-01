@@ -2746,7 +2746,7 @@ msgstr "Audit logs exported to CSV"
 msgid "Audit logs exported to JSON"
 msgstr "Audit logs exported to JSON"
 
-#: src/routes/auth/Login.tsx:724
+#: src/routes/auth/Login.tsx:728
 #: src/components/settings/TwoFactorSettingsCard.tsx:224
 #: src/components/settings/TwoFactorSettingsCard.tsx:349
 msgid "Authenticator code"
@@ -2862,7 +2862,7 @@ msgstr "Назад до розмов"
 msgid "Back to live"
 msgstr "Назад до наживо"
 
-#: src/routes/auth/RequestPasswordReset.tsx:58
+#: src/routes/auth/RequestPasswordReset.tsx:64
 #: src/components/auth/SignedInElsewhere.tsx:163
 msgid "Back to log in"
 msgstr "Назад до входу"
@@ -4688,7 +4688,7 @@ msgid "Create account"
 msgstr "Створити акаунт"
 
 #: src/routes/auth/Register.tsx:180
-#: src/routes/auth/Login.tsx:981
+#: src/routes/auth/Login.tsx:985
 msgid "Create an account"
 msgstr "Створіть акаунт"
 
@@ -5779,11 +5779,11 @@ msgstr "Редагування розмови більше не спричиня
 msgid "Editor section"
 msgstr "Розділ редактора"
 
-#: src/routes/auth/RequestPasswordReset.tsx:66
-#: src/routes/auth/RequestPasswordReset.tsx:69
-#: src/routes/auth/Login.tsx:657
-#: src/routes/auth/Login.tsx:761
-#: src/routes/auth/Login.tsx:773
+#: src/routes/auth/RequestPasswordReset.tsx:72
+#: src/routes/auth/RequestPasswordReset.tsx:75
+#: src/routes/auth/Login.tsx:661
+#: src/routes/auth/Login.tsx:765
+#: src/routes/auth/Login.tsx:777
 #: src/portal/components/ParticipantShareModal.tsx:135
 #: src/components/settings/AccountSettingsCard.tsx:182
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:351
@@ -5800,11 +5800,11 @@ msgstr "Написати {name}"
 msgid "Email address"
 msgstr "Електронна пошта"
 
-#: src/routes/auth/Login.tsx:675
+#: src/routes/auth/Login.tsx:679
 msgid "Email me a code"
 msgstr "Надіслати код на пошту"
 
-#: src/routes/auth/Login.tsx:928
+#: src/routes/auth/Login.tsx:932
 #: src/components/auth/LoginBlockedNotice.tsx:37
 msgid "Email me a sign-in code instead"
 msgstr "Надіслати код для входу на пошту"
@@ -5970,7 +5970,7 @@ msgstr "Enter your password"
 #~ msgid "Enter your query"
 #~ msgstr "Enter your query"
 
-#: src/routes/auth/Login.tsx:963
+#: src/routes/auth/Login.tsx:967
 msgid "Enter your work email above, then choose Log in with Microsoft."
 msgstr "Введіть вище робочу електронну адресу, а потім виберіть «Увійти через Microsoft»."
 
@@ -6790,7 +6790,7 @@ msgstr "Прогноз"
 msgid "Forgetting a saved memory"
 msgstr "Забуваємо збережений спогад"
 
-#: src/routes/auth/Login.tsx:938
+#: src/routes/auth/Login.tsx:942
 msgid "Forgot your password?"
 msgstr "Forgot your password?"
 
@@ -7482,7 +7482,7 @@ msgid "Idle"
 msgstr "Очікування"
 
 #. placeholder {0}: requestPasswordResetMutation.variables
-#: src/routes/auth/RequestPasswordReset.tsx:49
+#: src/routes/auth/RequestPasswordReset.tsx:55
 msgid "If an account exists for <0>{0}</0>, we sent it a link to reset your password. Check your inbox and spam folder."
 msgstr "Якщо обліковий запис для <0>{0}</0> існує, ми надіслали посилання для скидання пароля. Перевірте вхідні та папку зі спамом."
 
@@ -7701,7 +7701,7 @@ msgstr "Заголовок вступу"
 msgid "Invalid code. Please request a new one."
 msgstr "Invalid code. Please request a new one."
 
-#: src/routes/auth/Login.tsx:537
+#: src/routes/auth/Login.tsx:541
 msgid "Invalid credentials."
 msgstr "Invalid credentials."
 
@@ -8707,8 +8707,8 @@ msgstr "Зафіксовано відповідно до запрошення. �
 
 #: src/routes/invite/AcceptInviteRoute.tsx:285
 #: src/routes/auth/VerifyEmail.tsx:187
-#: src/routes/auth/Login.tsx:706
-#: src/routes/auth/Login.tsx:828
+#: src/routes/auth/Login.tsx:710
+#: src/routes/auth/Login.tsx:832
 msgid "Log in"
 msgstr "Увійти"
 
@@ -8728,9 +8728,9 @@ msgstr "Увійти знову"
 msgid "Log in to {resolvedWorkspaceName} to continue."
 msgstr "Увійдіть до {resolvedWorkspaceName}, щоб продовжити."
 
-#: src/routes/auth/Login.tsx:826
-#: src/routes/auth/Login.tsx:958
-#: src/components/auth/microsoft/MicrosoftRequiredNotice.tsx:39
+#: src/routes/auth/Login.tsx:830
+#: src/routes/auth/Login.tsx:962
+#: src/components/auth/microsoft/MicrosoftRequiredNotice.tsx:43
 msgid "Log in with Microsoft"
 msgstr "Увійти через Microsoft"
 
@@ -8752,7 +8752,7 @@ msgstr "Вийти та використати запрошену адресу"
 msgid "Logging this with the dembrane team"
 msgstr "Передаємо інформацію команді dembrane"
 
-#: src/routes/auth/Login.tsx:626
+#: src/routes/auth/Login.tsx:630
 msgid "Logging you in"
 msgstr "Виконується вхід"
 
@@ -9690,7 +9690,7 @@ msgstr "За вашим запитом чатів не знайдено."
 msgid "No chats yet."
 msgstr "Чатів ще немає."
 
-#: src/routes/auth/Login.tsx:865
+#: src/routes/auth/Login.tsx:869
 msgid "No code after a minute? Check the address above and your spam folder. If someone shared a dembrane page with you, ask them to add you."
 msgstr "Код не прийшов за хвилину? Перевір адресу вище й папку зі спамом. Якщо хтось поділився з тобою сторінкою dembrane, попроси цю людину додати тебе."
 
@@ -10534,10 +10534,6 @@ msgstr "Додавати можна лише зображення"
 msgid "Only organisation admins and owners can create workspaces. Ask an admin on your organisation to create one, or to promote you first."
 msgstr "Створювати робочі простори можуть лише адміністратори та власники організації. Попросіть адміністратора вашої організації створити його або спершу надати вам відповідні права."
 
-#: src/routes/auth/Login.tsx:443
-msgid "Only organisation owners with two-step verification can use a password here."
-msgstr "Лише власники організації з двоетапною перевіркою можуть увійти тут за паролем."
-
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1958
 msgid "Only the people you add can see it. The organisation owner can also find and join."
 msgstr "Бачити його можуть лише додані вами люди. Власник організації також може знайти його та приєднатися."
@@ -10744,7 +10740,7 @@ msgstr "Відкрити робочий простір"
 msgid "Open workspace actions"
 msgstr "Відкрити дії робочого простору"
 
-#: src/routes/auth/Login.tsx:752
+#: src/routes/auth/Login.tsx:756
 msgid "Open your authenticator app and enter the current six-digit code."
 msgstr "Open your authenticator app and enter the current six-digit code."
 
@@ -10795,7 +10791,7 @@ msgid "Options"
 msgstr "Options"
 
 #: src/routes/auth/Register.tsx:405
-#: src/routes/auth/Login.tsx:946
+#: src/routes/auth/Login.tsx:950
 msgid "or"
 msgstr "or"
 
@@ -10877,7 +10873,7 @@ msgstr "Організацію не знайдено"
 msgid "Organisation only"
 msgstr "Лише організація"
 
-#: src/routes/auth/Login.tsx:913
+#: src/routes/auth/Login.tsx:917
 msgid "Organisation owner? Use your password"
 msgstr "Власник організації? Використайте свій пароль"
 
@@ -11176,8 +11172,8 @@ msgid "Partner workspace, billed separately from the organisation."
 msgstr "Партнерський робочий простір, оплачується окремо від організації."
 
 #: src/routes/auth/Register.tsx:312
-#: src/routes/auth/Login.tsx:793
 #: src/routes/auth/Login.tsx:797
+#: src/routes/auth/Login.tsx:801
 msgid "Password"
 msgstr "Password"
 
@@ -11475,7 +11471,7 @@ msgstr "Please enable participation to enable sharing"
 msgid "Please enter a valid email."
 msgstr "Please enter a valid email."
 
-#: src/routes/auth/Login.tsx:603
+#: src/routes/auth/Login.tsx:607
 msgid "Please log in to continue."
 msgstr "Будь ласка, увійдіть, щоб продовжити."
 
@@ -14037,12 +14033,12 @@ msgstr "Send"
 msgid "Send {0} invites"
 msgstr "Надіслати {0} запрошень"
 
-#: src/routes/auth/Login.tsx:854
+#: src/routes/auth/Login.tsx:858
 msgid "Send a new code"
 msgstr "Надіслати новий код"
 
 #. placeholder {0}: resendCooldown.wait
-#: src/routes/auth/Login.tsx:852
+#: src/routes/auth/Login.tsx:856
 msgid "Send a new code in {0}s"
 msgstr "Надіслати новий код через {0} с"
 
@@ -14073,7 +14069,7 @@ msgstr "Надіслати примітку"
 msgid "Send request"
 msgstr "Надіслати запит"
 
-#: src/routes/auth/RequestPasswordReset.tsx:83
+#: src/routes/auth/RequestPasswordReset.tsx:89
 msgid "Send reset link"
 msgstr "Надіслати посилання для скидання"
 
@@ -17727,7 +17723,7 @@ msgstr "Використання відстежується для вашої о
 msgid "Usage this cycle"
 msgstr "Використання за цей цикл"
 
-#: src/routes/auth/Login.tsx:881
+#: src/routes/auth/Login.tsx:885
 msgid "Use a different email"
 msgstr "Використати іншу пошту"
 
@@ -17754,7 +17750,7 @@ msgstr "Використовуйте італійську для чату, зв�
 msgid "Use latest results"
 msgstr "Використати останні результати"
 
-#: src/routes/auth/Login.tsx:893
+#: src/routes/auth/Login.tsx:897
 msgid "Use my password instead"
 msgstr "Натомість використати пароль"
 
@@ -17927,7 +17923,7 @@ msgstr "Verify"
 msgid "Verify"
 msgstr "Verify"
 
-#: src/routes/auth/Login.tsx:824
+#: src/routes/auth/Login.tsx:828
 msgid "Verify code"
 msgstr "Verify code"
 
@@ -18118,7 +18114,7 @@ msgstr "Перегляньте відео, щоб познайомитися з 
 msgid "participant.alert.microphone.access.issue"
 msgstr "We cannot hear you. Please try changing your microphone or get a little closer to the device."
 
-#: src/routes/auth/Login.tsx:615
+#: src/routes/auth/Login.tsx:619
 msgid "We could not log you in. Choose Log in with Microsoft to try again."
 msgstr "Не вдалося увійти. Виберіть «Увійти через Microsoft», щоб спробувати знову."
 
@@ -18189,7 +18185,7 @@ msgstr "Не вдалося оновити ваш спосіб оплати. С�
 msgid "participant.modal.refine.info.reason"
 msgstr "Спершу нам потрібно трохи більше вашої розмови. Продовжуйте запис."
 
-#: src/routes/auth/Login.tsx:502
+#: src/routes/auth/Login.tsx:506
 msgid "We sent a new code to {codeEmail}."
 msgstr "Ми надіслали новий код на {codeEmail}."
 
@@ -18201,7 +18197,7 @@ msgstr "Ми надіслали нове посилання для підтве�
 msgid "We sent a new verification link. You can send another in {wait} seconds."
 msgstr "Ми надіслали нове посилання для підтвердження. Ви зможете надіслати ще одне через {wait} с."
 
-#: src/routes/auth/Login.tsx:683
+#: src/routes/auth/Login.tsx:687
 msgid "We sent a six-digit code to {codeEmail}."
 msgstr "Ми надіслали шестизначний код на {codeEmail}."
 
@@ -18287,7 +18283,7 @@ msgid "Webhooks come with a paid plan."
 msgstr "Вебхуки доступні на платному тарифі."
 
 #: src/routes/onboarding/OnboardingRoute.tsx:181
-#: src/routes/auth/Login.tsx:591
+#: src/routes/auth/Login.tsx:595
 #: src/portal/components/conversation/ConversationMessages.tsx:112
 #: src/features/sidebar/views/project/ProjectPortalView.tsx:29
 msgid "Welcome"
@@ -19083,7 +19079,7 @@ msgstr "Ви ще не приєдналися до жодного робочог
 msgid "You left the workspace"
 msgstr "Ви покинули робочий простір"
 
-#: src/routes/auth/Login.tsx:542
+#: src/routes/auth/Login.tsx:546
 msgid "You must login with the same provider you used to sign up. If you face any issues, please contact support."
 msgstr "You must login with the same provider you used to sign up. If you face any issues, please contact support."
 
@@ -19332,7 +19328,7 @@ msgstr "Домен вашої пошти не налаштовано для вх
 msgid "Your email is not verified yet. Check your inbox for the verification link."
 msgstr "Вашу електронну пошту ще не підтверджено. Перевірте вхідні та перейдіть за посиланням для підтвердження."
 
-#: src/routes/auth/Login.tsx:596
+#: src/routes/auth/Login.tsx:600
 msgid "Your email is verified. Log in to continue."
 msgstr "Вашу електронну пошту підтверджено. Увійдіть, щоб продовжити."
 
@@ -19415,10 +19411,18 @@ msgstr "Ваша організація за замовчуванням на т�
 msgid "Your organisation is waiting for you. Click continue to join."
 msgstr "Ваша організація чекає на вас. Натисніть «Продовжити», щоб приєднатися."
 
-#: src/routes/auth/Login.tsx:789
-#: src/components/auth/microsoft/MicrosoftRequiredNotice.tsx:26
+#: src/routes/auth/Login.tsx:793
+#: src/components/auth/microsoft/MicrosoftRequiredNotice.tsx:30
 msgid "Your organisation logs in with Microsoft."
 msgstr "Ваша організація входить через Microsoft."
+
+#: src/routes/auth/RequestPasswordReset.tsx:47
+msgid "Your organisation logs in with Microsoft. If you are an owner with two-step verification, we sent you an email to reset your password."
+msgstr "Ваша організація входить через Microsoft. Якщо ви є власником із двоетапною перевіркою, ми надіслали вам електронний лист для скидання пароля."
+
+#: src/routes/auth/Login.tsx:446
+msgid "Your organisation logs in with Microsoft. Owner with two-step verification? Check your password and try again."
+msgstr "Ваша організація входить через Microsoft. Ви власник із двоетапною перевіркою? Перевірте свій пароль і спробуйте знову."
 
 #: src/routes/onboarding/OnboardingRoute.tsx:822
 #: src/components/organisation/CreateOrganisationModal.tsx:227

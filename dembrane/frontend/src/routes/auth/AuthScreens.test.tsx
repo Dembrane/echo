@@ -884,10 +884,14 @@ it("a password refused for the domain says so, with the Microsoft button", async
 	);
 	const toasts = wrap(<LoginRoute />, "/login?next=%2Fo");
 	logIn("someone@example.org");
-	await screen.findByTestId("auth-microsoft-required");
+	await screen.findByText(
+		"Your organisation logs in with Microsoft. Owner with two-step verification? Check your password and try again.",
+	);
+	// An owner's typo is put right where it was made.
+	expect(screen.getByTestId("auth-login-password-input")).toBeTruthy();
 	expect(toasts).toHaveLength(0);
 	expect(events("user_login_failed")).toEqual([]);
-	fireEvent.click(screen.getByTestId("auth-login-submit-button"));
+	fireEvent.click(screen.getByTestId("auth-login-microsoft"));
 	await waitFor(() =>
 		expect(
 			calls.find((c) => c.url.endsWith("/auth/org-sign-in/start"))?.body,
@@ -897,6 +901,27 @@ it("a password refused for the domain says so, with the Microsoft button", async
 			errorCallbackURL: expect.stringContaining("/login?next=%2Fo"),
 		}),
 	);
+});
+
+it("a refused password reads the same after asking for the password as an owner", async () => {
+	stubFetch((url) =>
+		url.endsWith("/auth/org-sign-in/discover")
+			? json(200, { required: true, start: true })
+			: url.endsWith("/auth/sign-in/email")
+				? json(403, { code: "SSO_REQUIRED" })
+				: undefined,
+	);
+	wrap(<LoginRoute />, "/login");
+	const email = screen.getByTestId("auth-login-email-input");
+	fireEvent.change(email, { target: { value: "someone@example.org" } });
+	fireEvent.blur(email);
+	fireEvent.click(await screen.findByTestId("auth-login-owner-password"));
+	fireEvent.change(await screen.findByTestId("auth-login-password-input"), {
+		target: { value: "wrong-password" },
+	});
+	fireEvent.click(screen.getByTestId("auth-login-submit-button"));
+	await screen.findByText(/Check your password and try again\./);
+	expect(screen.getByTestId("auth-login-password-input")).toBeTruthy();
 });
 
 it("the Microsoft button asks for an email address first", async () => {
@@ -952,7 +977,10 @@ const resetRequests = (calls: { url: string }[]) =>
 
 it("a reset asked for a domain that must use Microsoft offers Microsoft, and still sends the request", async () => {
 	const calls = askForReset(true);
-	await screen.findByTestId("auth-microsoft-required");
+	const notice = await screen.findByTestId("auth-microsoft-required");
+	expect(notice.textContent).toContain(
+		"Your organisation logs in with Microsoft. If you are an owner with two-step verification, we sent you an email to reset your password.",
+	);
 	expect(screen.queryByText(/we sent it a link/)).toBeNull();
 	// Whether a link goes out is the server's call: an owner's backup gets one.
 	expect(resetRequests(calls)).toHaveLength(1);

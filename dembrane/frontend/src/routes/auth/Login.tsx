@@ -433,15 +433,19 @@ export const LoginRoute = () => {
 
 			// Not a failed login: this address signs in another way.
 			if (code === "SSO_REQUIRED") {
-				const triedAsOwner = ownerPassword;
 				setOtpRequired(false);
 				setValue("otp", "");
 				setOtpValue("");
 				requireMicrosoft(data.email.trim());
-				if (triedAsOwner)
+				// A refused password may be an owner's typo, and the answer cannot say whose
+				// it was: the field stays, with the same words for everyone. After a code the
+				// password was right, so only Microsoft is left.
+				if (!(otpRequired && trimmedOtp)) {
+					setOwnerPassword(true);
 					setError(
-						t`Only organisation owners with two-step verification can use a password here.`,
+						t`Your organisation logs in with Microsoft. Owner with two-step verification? Check your password and try again.`,
 					);
+				}
 				return;
 			}
 

@@ -43,7 +43,13 @@ export const RequestPasswordResetRoute = () => {
 					{requestPasswordResetMutation.isSuccess ? (
 						<Stack {...testId("auth-password-reset-sent")}>
 							{microsoftEmail ? (
-								<MicrosoftRequiredNotice email={microsoftEmail} />
+								<MicrosoftRequiredNotice email={microsoftEmail}>
+									<Trans>
+										Your organisation logs in with Microsoft. If you are an
+										owner with two-step verification, we sent you an email to
+										reset your password.
+									</Trans>
+								</MicrosoftRequiredNotice>
 							) : (
 								<Alert color="green" variant="light">
 									<Trans>
