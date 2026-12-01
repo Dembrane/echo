@@ -4734,7 +4734,7 @@ msgstr "Створити пароль"
 #: src/routes/project/CreateProjectRoute.tsx:777
 #: src/features/sidebar/views/workspace/WorkspaceHomeView.tsx:78
 #: src/features/sidebar/views/workspace/WorkspaceHomeView.tsx:82
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:209
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:211
 msgid "Create project"
 msgstr "Створити проєкт"
 
@@ -14457,7 +14457,7 @@ msgstr "Показати повний текст"
 msgid "Show the host guide"
 msgstr "Показати посібник ведучого"
 
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:362
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:364
 msgid "Show the path to this page"
 msgstr "Показати шлях до цієї сторінки"
 
@@ -14554,6 +14554,7 @@ msgid "Sign out selected device and continue"
 msgstr "Завершити сеанс на вибраному пристрої та продовжити"
 
 #: src/features/sidebar/views/org/OrgSettingsView.tsx:64
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:201
 #: src/components/organisation/OrgSecurityPanel.tsx:11
 msgid "Sign-in and security"
 msgstr "Вхід і безпека"
