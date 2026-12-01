@@ -1,4 +1,8 @@
-import { boolean, index, integer, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { boolean, check, index, integer, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+// Circular on purpose: org and app_user live in the baseline file, and the foreign key
+// callbacks run only after both modules have loaded.
+import { app_user, org } from "./index";
 
 // Better Auth's tables. A user's id is the id of their directus_users row, so every
 // foreign key to directus_users keeps working until the contract phase moves them here.
@@ -32,6 +36,9 @@ export const auth_session = pgTable(
     held: boolean("held").notNull().default(false),
     // When the session last made a request, to the nearest few minutes.
     lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),
+    // When the person last did something: what the idle time-out measures. Background
+    // requests do not move it. Null reads as createdAt.
+    lastActiveAt: timestamp("last_active_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -113,4 +120,25 @@ export const auth_two_factor = pgTable(
     lockedUntil: timestamp("locked_until", { withTimezone: true }),
   },
   (t) => [index("auth_two_factor_user_id_index").on(t.userId)],
+);
+
+// How long an organisation lets its people stay signed in. Null means no limit of its own.
+export const org_session_policy = pgTable(
+  "org_session_policy",
+  {
+    org_id: uuid("org_id")
+      .primaryKey()
+      .references(() => org.id, { onDelete: "cascade" }),
+    idle_minutes: integer("idle_minutes"),
+    absolute_minutes: integer("absolute_minutes"),
+    updated_by: uuid("updated_by").references(() => app_user.id, { onDelete: "set null" }),
+    updated_at: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    check("org_session_policy_idle_minutes_check", sql`${t.idle_minutes} between 5 and 1440`),
+    check(
+      "org_session_policy_absolute_minutes_check",
+      sql`${t.absolute_minutes} between 60 and 10080`,
+    ),
+  ],
 );
