@@ -44,6 +44,7 @@ let reported: TimeoutReason | null = null;
 let latest: SessionState | null = null;
 type Listener = (reason: TimeoutReason, fromAnotherTab: boolean) => void;
 const listeners = new Set<Listener>();
+const unanswered = new Set<Promise<Response>>();
 
 export function onTimedOut(listener: Listener): () => void {
 	listeners.add(listener);
@@ -68,7 +69,10 @@ export function reportTimedOut(
  */
 export function watchFetchForTimeouts(): () => void {
 	const inner = globalThis.fetch;
-	const watched: typeof fetch = async (input, init) => {
+	const read = async (
+		input: RequestInfo | URL,
+		init?: RequestInit,
+	): Promise<Response> => {
 		const res = await inner.call(globalThis, input, init);
 		if (res.status === 401) {
 			// Before the caller sees the answer, so a redirect it causes has the reason.
@@ -81,10 +85,33 @@ export function watchFetchForTimeouts(): () => void {
 		}
 		return res;
 	};
+	const watched: typeof fetch = (input, init) => {
+		const answer = read(input, init);
+		unanswered.add(answer);
+		const done = () => unanswered.delete(answer);
+		answer.then(done, done);
+		return answer;
+	};
 	globalThis.fetch = watched;
 	return () => {
 		if (globalThis.fetch === watched) globalThis.fetch = inner;
 	};
+}
+
+/**
+ * Waits for the requests still out, for at most `ms`. A page asks several things at once,
+ * and the answer saying why the session ended can come after the one saying it is gone.
+ */
+export async function answersStillOut(ms = 2000): Promise<void> {
+	if (reported || !unanswered.size) return;
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	await Promise.race([
+		Promise.allSettled(unanswered),
+		new Promise((resolve) => {
+			timer = setTimeout(resolve, ms);
+		}),
+	]);
+	clearTimeout(timer);
 }
 
 export function rememberSessionState(state: SessionState): void {

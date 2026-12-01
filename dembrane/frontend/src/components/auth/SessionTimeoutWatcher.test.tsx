@@ -13,6 +13,7 @@ import {
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { signIn, signInWithCode } from "@/lib/auth";
 import {
+	answersStillOut,
 	clearTimedOut,
 	rememberSessionState,
 	reportTimedOut,
@@ -132,6 +133,48 @@ describe("watchFetchForTimeouts", () => {
 		answer({ code: "auth.session_expired" }, 401);
 		const unwatch = watchFetchForTimeouts();
 		await fetch("/api/v2/me");
+		expect(timedOutReason()).toBeNull();
+		unwatch();
+	});
+});
+
+describe("answersStillOut", () => {
+	it("waits for the answer that says why, however late it comes", async () => {
+		let answer: (res: Response) => void = () => {};
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(
+				() =>
+					new Promise<Response>((resolve) => {
+						answer = resolve;
+					}),
+			),
+		);
+		const unwatch = watchFetchForTimeouts();
+		const asked = fetch("/api/v2/me");
+		const heard = answersStillOut().then(() => timedOutReason());
+		answer(
+			new Response(
+				JSON.stringify({
+					code: "session.timed_out",
+					params: { reason: "idle" },
+				}),
+				{ status: 401 },
+			),
+		);
+		expect(await heard).toBe("idle");
+		await asked;
+		unwatch();
+	});
+
+	it("gives up on a request that never answers", async () => {
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(() => new Promise<Response>(() => {})),
+		);
+		const unwatch = watchFetchForTimeouts();
+		void fetch("/api/v2/slow");
+		await answersStillOut(10);
 		expect(timedOutReason()).toBeNull();
 		unwatch();
 	});
