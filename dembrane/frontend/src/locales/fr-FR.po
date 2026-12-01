@@ -1407,7 +1407,7 @@ msgid "Access history"
 msgstr "Historique des accès"
 
 #: src/features/sidebar/views/org/OrgSettingsView.tsx:51
-#: src/components/roles/AccessReportPanel.tsx:290
+#: src/components/roles/AccessReportPanel.tsx:293
 msgid "Access report"
 msgstr "Rapport d'accès"
 
@@ -3052,7 +3052,7 @@ msgstr "La facturation est gérée par votre organisation"
 msgid "Billing mode"
 msgstr "Mode de facturation"
 
-#: src/components/roles/AccessReportPanel.tsx:293
+#: src/components/roles/AccessReportPanel.tsx:296
 msgid "Blank fields were not recorded at the time."
 msgstr "Les champs vides n'avaient pas été enregistrés à l'époque."
 
@@ -5580,7 +5580,7 @@ msgstr "Téléchargez l’audio et organisez les conversations"
 msgid "Download audio from conversations."
 msgstr "Téléchargez l'audio des conversations."
 
-#: src/components/roles/AccessReportPanel.tsx:310
+#: src/components/roles/AccessReportPanel.tsx:313
 msgid "Download CSV"
 msgstr "Télécharger le CSV"
 
@@ -9735,7 +9735,7 @@ msgstr "Page suivante"
 
 #: src/routes/onboarding/OnboardingRoute.tsx:584
 #: src/routes/onboarding/OnboardingRoute.tsx:598
-#: src/components/roles/AccessReportPanel.tsx:249
+#: src/components/roles/AccessReportPanel.tsx:252
 msgid "No"
 msgstr "Non"
 
@@ -11466,7 +11466,7 @@ msgstr "Invitations en attente | dembrane"
 #~ msgstr "personnes"
 
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:734
-#: src/components/roles/AccessReportPanel.tsx:301
+#: src/components/roles/AccessReportPanel.tsx:304
 msgid "People"
 msgstr "Personnes"
 
@@ -13580,7 +13580,7 @@ msgstr "Rôle mis à jour"
 msgid "Roles"
 msgstr "Rôles"
 
-#: src/components/roles/AccessReportPanel.tsx:302
+#: src/components/roles/AccessReportPanel.tsx:305
 msgid "Roles and permissions"
 msgstr "Rôles et autorisations"
 
@@ -19086,7 +19086,7 @@ msgstr "Mauvaises sources"
 
 #: src/routes/onboarding/OnboardingRoute.tsx:583
 #: src/routes/onboarding/OnboardingRoute.tsx:597
-#: src/components/roles/AccessReportPanel.tsx:249
+#: src/components/roles/AccessReportPanel.tsx:252
 msgid "Yes"
 msgstr "Oui"
 

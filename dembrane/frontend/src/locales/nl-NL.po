@@ -1407,7 +1407,7 @@ msgid "Access history"
 msgstr "Toegangsgeschiedenis"
 
 #: src/features/sidebar/views/org/OrgSettingsView.tsx:51
-#: src/components/roles/AccessReportPanel.tsx:290
+#: src/components/roles/AccessReportPanel.tsx:293
 msgid "Access report"
 msgstr "Toegangsrapport"
 
@@ -3049,7 +3049,7 @@ msgstr "Facturering wordt beheerd door je organisatie"
 msgid "Billing mode"
 msgstr "Facturatiemodus"
 
-#: src/components/roles/AccessReportPanel.tsx:293
+#: src/components/roles/AccessReportPanel.tsx:296
 msgid "Blank fields were not recorded at the time."
 msgstr "Lege velden zijn destijds niet vastgelegd."
 
@@ -5577,7 +5577,7 @@ msgstr "Audio downloaden en gesprekken organiseren"
 msgid "Download audio from conversations."
 msgstr "Download audio van gesprekken."
 
-#: src/components/roles/AccessReportPanel.tsx:310
+#: src/components/roles/AccessReportPanel.tsx:313
 msgid "Download CSV"
 msgstr "CSV downloaden"
 
@@ -9732,7 +9732,7 @@ msgstr "Volgende pagina"
 
 #: src/routes/onboarding/OnboardingRoute.tsx:584
 #: src/routes/onboarding/OnboardingRoute.tsx:598
-#: src/components/roles/AccessReportPanel.tsx:249
+#: src/components/roles/AccessReportPanel.tsx:252
 msgid "No"
 msgstr "Nee"
 
@@ -11463,7 +11463,7 @@ msgstr "Openstaande uitnodigingen | dembrane"
 #~ msgstr "personen"
 
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:734
-#: src/components/roles/AccessReportPanel.tsx:301
+#: src/components/roles/AccessReportPanel.tsx:304
 msgid "People"
 msgstr "Personen"
 
@@ -13577,7 +13577,7 @@ msgstr "Rol bijgewerkt"
 msgid "Roles"
 msgstr "Rollen"
 
-#: src/components/roles/AccessReportPanel.tsx:302
+#: src/components/roles/AccessReportPanel.tsx:305
 msgid "Roles and permissions"
 msgstr "Rollen en rechten"
 
@@ -19082,7 +19082,7 @@ msgstr "Verkeerde bronnen"
 
 #: src/routes/onboarding/OnboardingRoute.tsx:583
 #: src/routes/onboarding/OnboardingRoute.tsx:597
-#: src/components/roles/AccessReportPanel.tsx:249
+#: src/components/roles/AccessReportPanel.tsx:252
 msgid "Yes"
 msgstr "Ja"
 

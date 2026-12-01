@@ -1407,7 +1407,7 @@ msgid "Access history"
 msgstr "Historial de accesos"
 
 #: src/features/sidebar/views/org/OrgSettingsView.tsx:51
-#: src/components/roles/AccessReportPanel.tsx:290
+#: src/components/roles/AccessReportPanel.tsx:293
 msgid "Access report"
 msgstr "Informe de acceso"
 
@@ -3052,7 +3052,7 @@ msgstr "La facturación la gestiona tu organización"
 msgid "Billing mode"
 msgstr "Modo de facturación"
 
-#: src/components/roles/AccessReportPanel.tsx:293
+#: src/components/roles/AccessReportPanel.tsx:296
 msgid "Blank fields were not recorded at the time."
 msgstr "Los campos vacíos no se registraron en su momento."
 
@@ -5580,7 +5580,7 @@ msgstr "Descarga audio y organiza conversaciones"
 msgid "Download audio from conversations."
 msgstr "Descarga el audio de las conversaciones."
 
-#: src/components/roles/AccessReportPanel.tsx:310
+#: src/components/roles/AccessReportPanel.tsx:313
 msgid "Download CSV"
 msgstr "Descargar CSV"
 
@@ -9735,7 +9735,7 @@ msgstr "Página siguiente"
 
 #: src/routes/onboarding/OnboardingRoute.tsx:584
 #: src/routes/onboarding/OnboardingRoute.tsx:598
-#: src/components/roles/AccessReportPanel.tsx:249
+#: src/components/roles/AccessReportPanel.tsx:252
 msgid "No"
 msgstr "No"
 
@@ -11466,7 +11466,7 @@ msgstr "Invitaciones pendientes | dembrane"
 #~ msgstr "personas"
 
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:734
-#: src/components/roles/AccessReportPanel.tsx:301
+#: src/components/roles/AccessReportPanel.tsx:304
 msgid "People"
 msgstr "Personas"
 
@@ -13580,7 +13580,7 @@ msgstr "Rol actualizado"
 msgid "Roles"
 msgstr "Roles"
 
-#: src/components/roles/AccessReportPanel.tsx:302
+#: src/components/roles/AccessReportPanel.tsx:305
 msgid "Roles and permissions"
 msgstr "Roles y permisos"
 
@@ -19089,7 +19089,7 @@ msgstr "Fuentes equivocadas"
 
 #: src/routes/onboarding/OnboardingRoute.tsx:583
 #: src/routes/onboarding/OnboardingRoute.tsx:597
-#: src/components/roles/AccessReportPanel.tsx:249
+#: src/components/roles/AccessReportPanel.tsx:252
 msgid "Yes"
 msgstr "Sí"
 

@@ -245,7 +245,10 @@ const Matrix = ({
 									const has = r.permissions.includes(p.key);
 									return (
 										<Table.Td key={`${r.kind}:${r.name}`} ta="center">
-											{has && <CheckIcon size={16} aria-hidden />}
+											{/* An icon is a block: centred here, or it sits at the cell's edge. */}
+											{has && (
+												<CheckIcon size={16} className="mx-auto" aria-hidden />
+											)}
 											<VisuallyHidden>{has ? t`Yes` : t`No`}</VisuallyHidden>
 										</Table.Td>
 									);
