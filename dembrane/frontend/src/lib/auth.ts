@@ -1,4 +1,5 @@
 import { ADMIN_BASE_URL, API_BASE_URL } from "@/config";
+import { reportTimedOut, timeoutReasonOf } from "@/lib/sessionTimeout";
 
 // Better Auth endpoints on the platform API. Errors are thrown in the
 // { errors: [{ message, extensions: { code } }] } shape the auth pages already
@@ -159,7 +160,11 @@ export async function signOut(): Promise<void> {
  */
 export async function hasSession(): Promise<boolean> {
 	const res = await fetch(`${AUTH}/get-session`, { credentials: "include" });
-	if (!res.ok) return false;
+	if (!res.ok) {
+		const reason = timeoutReasonOf(await res.json().catch(() => null));
+		if (reason) reportTimedOut(reason);
+		return false;
+	}
 	const data = await res.json().catch(() => null);
 	return Boolean(data?.session) && data.session.held !== true;
 }

@@ -149,10 +149,18 @@ msgstr "{0, plural, one {# Gespräch wird ebenfalls ausgeblendet.} other {# Gesp
 msgid "{0, plural, one {# conversation} other {# conversations}}"
 msgstr "{0, plural, one {# Gespräch} other {# Gespräche}}"
 
+#: src/lib/sessionDuration.ts:6
+#~ msgid "{0, plural, one {# day} other {# days}}"
+#~ msgstr ""
+
 #. placeholder {0}: list.activeFiltersCount
 #: src/components/conversation/ConversationsMiniList.tsx:221
 msgid "{0, plural, one {# filter} other {# filters}}"
 msgstr "{0, plural, one {# Filter} other {# Filter}}"
+
+#: src/lib/sessionDuration.ts:8
+#~ msgid "{0, plural, one {# hour} other {# hours}}"
+#~ msgstr ""
 
 #. placeholder {0}: group.liveCount
 #. placeholder {0}: summary.live
@@ -422,7 +430,7 @@ msgid "{0} deleted"
 msgstr "{0} gelöscht"
 
 #. placeholder {0}: failed.length
-#: src/lib/api.ts:622
+#: src/lib/api.ts:625
 msgid "{0} file(s) failed to upload. Try those again."
 msgstr "{0} Datei(en) konnten nicht hochgeladen werden. Versuche es erneut."
 
@@ -724,6 +732,10 @@ msgstr "{counted} angerechnet"
 msgid "{currentCadence} min"
 msgstr "{currentCadence} Min."
 
+#: src/lib/sessionDuration.ts:7
+msgid "{days, plural, one {# day} other {# days}}"
+msgstr "{days, plural, one {# Tag} other {# Tage}}"
+
 #: src/routes/settings/AgentConsentRoute.tsx:299
 msgid "{days} days"
 msgstr "{days} Tage"
@@ -781,6 +793,10 @@ msgstr "{hiddenCount} ausgeblendet"
 msgid "{host} will read your answers before the call and brings a draft offer."
 msgstr "{host} liest deine Antworten vor dem Gespräch und bringt einen ersten Angebotsentwurf mit."
 
+#: src/lib/sessionDuration.ts:11
+msgid "{hours, plural, one {# hour} other {# hours}}"
+msgstr "{hours, plural, one {# Stunde} other {# Stunden}}"
+
 #: src/components/invite/EmailChipsInput.tsx:304
 msgid "{invalidCount} addresses need attention"
 msgstr "{invalidCount} Adressen erfordern Aufmerksamkeit"
@@ -818,6 +834,10 @@ msgstr "{m} Min."
 #: src/lib/time.ts:27
 msgid "{m}m"
 msgstr "{m} Min."
+
+#: src/lib/sessionDuration.ts:13
+msgid "{minutes, plural, one {# minute} other {# minutes}}"
+msgstr "{minutes, plural, one {# Minute} other {# Minuten}}"
 
 #~ msgid "{n} h"
 #~ msgstr "{n} Std."
@@ -1422,7 +1442,7 @@ msgstr "Zugriffsanfragen"
 msgid "Account"
 msgstr "Konto"
 
-#: src/routes/settings/UserSettingsRoute.tsx:70
+#: src/routes/settings/UserSettingsRoute.tsx:71
 #: src/features/sidebar/views/user/UserSettingsView.tsx:18
 #: src/features/sidebar/hooks/useSearchHits.ts:84
 msgid "Account & security"
@@ -1964,7 +1984,7 @@ msgid "All"
 msgstr "Alle"
 
 #. placeholder {0}: payload.chunks.length
-#: src/lib/api.ts:752
+#: src/lib/api.ts:755
 msgid "All {0} file(s) uploaded successfully"
 msgstr "Alle {0} Datei(en) erfolgreich hochgeladen"
 
@@ -1992,7 +2012,7 @@ msgstr "Alle Gespräche"
 msgid "all eligible project conversations"
 msgstr "alle berechtigten Projekt-Gespräche"
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:959
+#: src/components/dropzone/UploadConversationDropzone.tsx:962
 msgid "All files were uploaded successfully."
 msgstr "Alle Dateien wurden erfolgreich hochgeladen."
 
@@ -2327,6 +2347,10 @@ msgstr "ein anderer Grund"
 msgid "Any tag"
 msgstr "Beliebiger Tag"
 
+#: src/components/organisation/SessionPolicyCard.tsx:133
+msgid "Anyone already past a new limit is signed out at once, including you."
+msgstr "Wer eine neue Grenze bereits überschritten hat, wird sofort abgemeldet, auch Sie."
+
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1919
 msgid "Anyone in your organisation can find this workspace. Admins can join; members can request access."
 msgstr "Jeder in deiner Organisation kann diesen Arbeitsbereich finden. Administratoren können beitreten; Mitglieder können Zugriff anfordern."
@@ -2360,7 +2384,7 @@ msgstr "Hätten wir etwas besser machen können?"
 msgid "Anything you want to add"
 msgstr "Möchtest du noch etwas hinzufügen?"
 
-#: src/routes/settings/UserSettingsRoute.tsx:106
+#: src/routes/settings/UserSettingsRoute.tsx:109
 #: src/routes/project/present/PresentRoute.tsx:140
 #: src/features/sidebar/views/user/UserSettingsView.tsx:28
 #: src/features/sidebar/hooks/useSearchHits.ts:86
@@ -2631,7 +2655,7 @@ msgstr "Deinen Administrator fragen"
 msgid "Assign"
 msgstr "Zuweisen"
 
-#: src/routes/settings/UserSettingsRoute.tsx:119
+#: src/routes/settings/UserSettingsRoute.tsx:122
 #: src/features/sidebar/views/user/UserSettingsView.tsx:33
 msgid "Assistant"
 msgstr "Assistent"
@@ -2746,7 +2770,7 @@ msgstr "Audit-Protokolle als CSV exportiert"
 msgid "Audit logs exported to JSON"
 msgstr "Audit-Protokolle als JSON exportiert"
 
-#: src/routes/auth/Login.tsx:602
+#: src/routes/auth/Login.tsx:611
 #: src/components/settings/TwoFactorSettingsCard.tsx:224
 #: src/components/settings/TwoFactorSettingsCard.tsx:349
 msgid "Authenticator code"
@@ -2826,7 +2850,7 @@ msgstr "Abwesend"
 #: src/routes/auth/Register.tsx:303
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:323
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:361
-#: src/components/dropzone/UploadConversationDropzone.tsx:976
+#: src/components/dropzone/UploadConversationDropzone.tsx:979
 #: src/components/common/FetchErrorPanel.tsx:35
 #: src/components/chat/TemplatesModal.tsx:456
 msgid "Back"
@@ -3163,8 +3187,8 @@ msgstr "Aufrufe, die keinem Account zugeordnet werden konnten"
 #: src/components/map/panels/SpotlightPanel.tsx:363
 #: src/components/invite/InviteModal.tsx:800
 #: src/components/goal/ProjectGoalSection.tsx:165
-#: src/components/dropzone/UploadConversationDropzone.tsx:843
-#: src/components/dropzone/UploadConversationDropzone.tsx:986
+#: src/components/dropzone/UploadConversationDropzone.tsx:846
+#: src/components/dropzone/UploadConversationDropzone.tsx:989
 #: src/components/conversation/MoveConversationButton.tsx:250
 #: src/components/conversation/ConversationAccordion.tsx:337
 #: src/components/common/InputModal.tsx:87
@@ -3798,7 +3822,7 @@ msgstr "Projekt klonen"
 #: src/components/results/ResultItem.tsx:860
 #: src/components/results/ResultItem.tsx:870
 #: src/components/map/panels/DetailsSheet.tsx:800
-#: src/components/dropzone/UploadConversationDropzone.tsx:986
+#: src/components/dropzone/UploadConversationDropzone.tsx:989
 #: src/components/conversation/ConversationLinks.tsx:105
 #: src/components/common/FeedbackPortalModal.tsx:155
 #: src/components/agent-access/AgentAccessSection.tsx:98
@@ -3958,7 +3982,7 @@ msgstr "Kostenlose Testversion. 0 € Umsatz."
 msgid "Comped trial. Expires {0}. €0 revenue."
 msgstr "Kostenlose Testversion. Läuft am {0} ab. 0 € Umsatz."
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:911
+#: src/components/dropzone/UploadConversationDropzone.tsx:914
 msgid "Complete"
 msgstr "Abgeschlossen"
 
@@ -4688,7 +4712,7 @@ msgid "Create account"
 msgstr "Konto erstellen"
 
 #: src/routes/auth/Register.tsx:151
-#: src/routes/auth/Login.tsx:790
+#: src/routes/auth/Login.tsx:799
 msgid "Create an account"
 msgstr "Konto erstellen"
 
@@ -5527,7 +5551,7 @@ msgstr "Nächste Aktionen erstellen und nach Priorität organisieren"
 msgid "Drafting a note you can send to the dembrane team"
 msgstr "Notiz an das dembrane-Team wird verfasst"
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:686
+#: src/components/dropzone/UploadConversationDropzone.tsx:689
 msgid "Drag audio files here or click to select files"
 msgstr "Ziehe Audio-Dateien hier oder klicke, um Dateien auszuwählen"
 
@@ -5672,7 +5696,7 @@ msgstr "Benutzerdefiniertes Thema bearbeiten"
 #~ msgid "Edit Custom Topic"
 #~ msgstr "Benutzerdefiniertes Thema bearbeiten"
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:770
+#: src/components/dropzone/UploadConversationDropzone.tsx:773
 msgid "Edit file name"
 msgstr "Dateiname bearbeiten"
 
@@ -5781,9 +5805,9 @@ msgstr "Bereich des Editors"
 
 #: src/routes/auth/RequestPasswordReset.tsx:51
 #: src/routes/auth/RequestPasswordReset.tsx:54
-#: src/routes/auth/Login.tsx:535
-#: src/routes/auth/Login.tsx:639
-#: src/routes/auth/Login.tsx:643
+#: src/routes/auth/Login.tsx:544
+#: src/routes/auth/Login.tsx:648
+#: src/routes/auth/Login.tsx:652
 #: src/portal/components/ParticipantShareModal.tsx:135
 #: src/components/settings/AccountSettingsCard.tsx:182
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:351
@@ -5800,11 +5824,11 @@ msgstr "E-Mail an {name}"
 msgid "Email address"
 msgstr "E-Mail-Adresse"
 
-#: src/routes/auth/Login.tsx:553
+#: src/routes/auth/Login.tsx:562
 msgid "Email me a code"
 msgstr "Code per E-Mail senden"
 
-#: src/routes/auth/Login.tsx:765
+#: src/routes/auth/Login.tsx:774
 #: src/components/auth/LoginBlockedNotice.tsx:37
 msgid "Email me a sign-in code instead"
 msgstr "Stattdessen Anmeldecode per E-Mail senden"
@@ -5938,7 +5962,7 @@ msgstr "Gib eine gültige E-Mail-Adresse ein"
 msgid "Enter current password"
 msgstr "Aktuelles Passwort eingeben"
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:727
+#: src/components/dropzone/UploadConversationDropzone.tsx:730
 msgid "Enter filename (without extension)"
 msgstr "Dateiname eingeben (ohne Erweiterung)"
 
@@ -5946,7 +5970,7 @@ msgstr "Dateiname eingeben (ohne Erweiterung)"
 msgid "Enter new password"
 msgstr "Neues Passwort eingeben"
 
-#: src/routes/auth/Login.tsx:348
+#: src/routes/auth/Login.tsx:354
 msgid "Enter the 6-digit code from your authenticator app."
 msgstr "Gib den 6-stelligen Code aus deiner Authentifizierungs-App ein."
 
@@ -5981,8 +6005,8 @@ msgstr "Eingegebene Angaben"
 
 #: src/routes/project/chat/ProjectChatRoute.tsx:837
 #: src/routes/project/canvas/CanvasRoute.tsx:341
-#: src/components/dropzone/UploadConversationDropzone.tsx:825
-#: src/components/dropzone/UploadConversationDropzone.tsx:943
+#: src/components/dropzone/UploadConversationDropzone.tsx:828
+#: src/components/dropzone/UploadConversationDropzone.tsx:946
 #: src/components/conversation/LiveMonitorSection.tsx:274
 #: src/components/chat/AgenticChatPanel.tsx:440
 #: src/components/chat/AgenticChatPanel.tsx:1870
@@ -6294,7 +6318,7 @@ msgstr "Der faktische Status gilt nicht für dieses Objekt."
 #: src/routes/admin/AdminSettingsRoute.tsx:2478
 #: src/features/sidebar/primitives/NavItem.tsx:285
 #: src/components/invite/InviteResultsList.tsx:61
-#: src/components/dropzone/UploadConversationDropzone.tsx:913
+#: src/components/dropzone/UploadConversationDropzone.tsx:916
 #: src/components/billing/BillingManager.tsx:229
 msgid "Failed"
 msgstr "Fehlgeschlagen"
@@ -6503,36 +6527,36 @@ msgid "Felt heard"
 msgstr "Fühlte sich gehört"
 
 #. placeholder {0}: errorFile.file.name
-#: src/components/dropzone/UploadConversationDropzone.tsx:676
+#: src/components/dropzone/UploadConversationDropzone.tsx:679
 msgid "File \"{0}\" could not be added. Try another file."
 msgstr "Datei „{0}“ konnte nicht hinzugefügt werden. Versuche es mit einer anderen Datei."
 
 #. placeholder {0}: errorFile.file.name
 #. placeholder {1}: formatFileSize(MAX_FILE_SIZE)
-#: src/components/dropzone/UploadConversationDropzone.tsx:668
+#: src/components/dropzone/UploadConversationDropzone.tsx:671
 msgid "File \"{0}\" exceeds the maximum size of {1}."
 msgstr "Datei \"{0}\" überschreitet die maximale Größe von {1}."
 
 #. placeholder {0}: errorFile.file.name
-#: src/components/dropzone/UploadConversationDropzone.tsx:672
+#: src/components/dropzone/UploadConversationDropzone.tsx:675
 msgid "File \"{0}\" has an unsupported format. Only audio files are allowed."
 msgstr "Datei \"{0}\" hat ein nicht unterstütztes Format. Nur Audio-Dateien sind erlaubt."
 
 #. placeholder {0}: file.name
-#: src/components/dropzone/UploadConversationDropzone.tsx:459
+#: src/components/dropzone/UploadConversationDropzone.tsx:462
 msgid "File \"{0}\" is not a supported audio format. Only audio files are allowed."
 msgstr "Datei \"{0}\" ist kein unterstütztes Audio-Format. Nur Audio-Dateien sind erlaubt."
 
 #. placeholder {0}: file.name
 #. placeholder {1}: formatFileSize(file.size)
 #. placeholder {2}: formatFileSize(MIN_FILE_SIZE)
-#: src/components/dropzone/UploadConversationDropzone.tsx:491
+#: src/components/dropzone/UploadConversationDropzone.tsx:494
 msgid "File \"{0}\" is too small ({1}). Minimum size is {2}."
 msgstr "Datei \"{0}\" ist zu klein ({1}). Mindestgröße ist {2}."
 
 #. placeholder {0}: formatFileSize(MIN_FILE_SIZE)
 #. placeholder {1}: formatFileSize(MAX_FILE_SIZE)
-#: src/components/dropzone/UploadConversationDropzone.tsx:691
+#: src/components/dropzone/UploadConversationDropzone.tsx:694
 msgid "File size: Min {0}, Max {1}, up to {MAX_FILES} files"
 msgstr "Dateigröße: Min {0}, Max {1}, bis zu {MAX_FILES} Dateien"
 
@@ -6730,6 +6754,10 @@ msgstr "Für erfahrene Benutzer: Ein Geheimnis-Schlüssel, um die Authentizität
 msgid "For an external organisation"
 msgstr "Für eine externe Organisation"
 
+#: src/components/organisation/SessionPolicyCard.tsx:174
+msgid "For everyone in this organisation or its workspaces, also when they work in another organisation. The strictest limit applies."
+msgstr "Für alle in dieser Organisation oder ihren Arbeitsbereichen, auch wenn sie in einer anderen Organisation arbeiten. Es gilt die strengste Grenze."
+
 #: src/components/popcorn/PopcornVoiceSection.tsx:83
 msgid "For example: keep the members' own words, skip anything about named staff."
 msgstr "Zum Beispiel: Verwende die eigenen Worte der Mitglieder, lass alles über namentlich genannte Mitarbeiter weg."
@@ -6786,7 +6814,7 @@ msgstr "Prognose"
 msgid "Forgetting a saved memory"
 msgstr "Gespeicherte Erinnerung wird vergessen"
 
-#: src/routes/auth/Login.tsx:775
+#: src/routes/auth/Login.tsx:784
 msgid "Forgot your password?"
 msgstr "Passwort vergessen?"
 
@@ -7054,7 +7082,7 @@ msgstr "Gib der Sitzung einen Titel"
 #~ msgid "Gives each conversation a title"
 #~ msgstr "Gibt jedem Gespräch einen Titel"
 
-#: src/routes/settings/UserSettingsRoute.tsx:53
+#: src/routes/settings/UserSettingsRoute.tsx:54
 #: src/components/agent-access/AgentAccessSection.tsx:120
 msgid "Go back"
 msgstr "Go back"
@@ -7697,7 +7725,7 @@ msgstr "Titel der Einführung"
 msgid "Invalid code. Please request a new one."
 msgstr "Ungültiger Code. Bitte fordere einen neuen an."
 
-#: src/routes/auth/Login.tsx:460
+#: src/routes/auth/Login.tsx:466
 msgid "Invalid credentials."
 msgstr "Ungültige Anmeldedaten."
 
@@ -8703,12 +8731,12 @@ msgstr "Gesperrt, um mit der Einladung übereinzustimmen. Um eine andere Adresse
 
 #: src/routes/invite/AcceptInviteRoute.tsx:285
 #: src/routes/auth/VerifyEmail.tsx:187
-#: src/routes/auth/Login.tsx:584
-#: src/routes/auth/Login.tsx:688
+#: src/routes/auth/Login.tsx:593
+#: src/routes/auth/Login.tsx:697
 msgid "Log in"
 msgstr "Anmelden"
 
-#: src/routes/auth/Login.tsx:94
+#: src/routes/auth/Login.tsx:98
 msgid "Log in | dembrane"
 msgstr "Anmelden | dembrane"
 
@@ -8780,6 +8808,10 @@ msgstr "Längste zuerst"
 #: src/components/conversation/ConversationAccordion.tsx:669
 msgid "Longest First"
 msgstr "Längste zuerst"
+
+#: src/components/organisation/SessionPolicyCard.tsx:125
+msgid "Longest time signed in"
+msgstr "Längste Anmeldedauer"
 
 #: src/components/popcorn/PopcornStart.tsx:64
 msgid "Looking at the conversations…"
@@ -9293,7 +9325,7 @@ msgstr "Mehrere Sprachen"
 msgid "Must be at least 10 minutes in the future"
 msgstr "Muss mindestens 10 Minuten in der Zukunft liegen"
 
-#: src/routes/settings/UserSettingsRoute.tsx:90
+#: src/routes/settings/UserSettingsRoute.tsx:93
 #: src/features/sidebar/views/user/UserSettingsView.tsx:23
 #: src/features/sidebar/hooks/useSearchHits.ts:85
 msgid "My access"
@@ -9652,7 +9684,7 @@ msgstr "Keine Chats entsprechen deiner Suche."
 msgid "No chats yet."
 msgstr "Noch keine Chats."
 
-#: src/routes/auth/Login.tsx:722
+#: src/routes/auth/Login.tsx:731
 msgid "No code after a minute? Check the address above and your spam folder. If someone shared a dembrane page with you, ask them to add you."
 msgstr "Nach einer Minute noch kein Code? Prüfe die Adresse oben und schau in deinen Spam-Ordner. Wenn jemand eine dembrane-Seite mit dir geteilt hat, bitte die Person, dich hinzuzufügen."
 
@@ -10061,7 +10093,7 @@ msgstr "Kein Tutorial"
 msgid "No usage yet this cycle."
 msgstr "Noch keine Nutzung in diesem Abrechnungszeitraum."
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:469
+#: src/components/dropzone/UploadConversationDropzone.tsx:472
 msgid "No valid audio files were selected. Please select audio files only (MP3, WAV, OGG, etc)."
 msgstr "Es wurden keine gültigen Audio-Dateien ausgewählt. Bitte wähle nur Audio-Dateien (MP3, WAV, OGG, etc.) aus."
 
@@ -10345,6 +10377,7 @@ msgid "off"
 msgstr "aus"
 
 #: src/components/project/PortalSettingsOverview.tsx:63
+#: src/components/organisation/SessionPolicyCard.tsx:71
 #: src/components/agent-access/YourOrganisations.tsx:36
 msgid "Off"
 msgstr "Aus"
@@ -10365,6 +10398,10 @@ msgstr "Aus: Kosten werden erfasst, niemand wird blockiert"
 #: src/components/conversation/StatePill.tsx:39
 msgid "Offline"
 msgstr "Offline"
+
+#: src/components/auth/SessionTimeoutWatcher.tsx:197
+msgid "OK"
+msgstr "OK"
 
 #: src/components/conversation/useConversationList.ts:24
 msgid "Oldest first"
@@ -10702,7 +10739,7 @@ msgstr "Arbeitsbereich öffnen"
 msgid "Open workspace actions"
 msgstr "Arbeitsbereich-Aktionen öffnen"
 
-#: src/routes/auth/Login.tsx:630
+#: src/routes/auth/Login.tsx:639
 msgid "Open your authenticator app and enter the current six-digit code."
 msgstr "Öffne deine Authentifizierungs-App und gib den aktuellen 6-stelligen Code ein."
 
@@ -10753,7 +10790,7 @@ msgid "Options"
 msgstr "Optionen"
 
 #: src/routes/auth/Register.tsx:367
-#: src/routes/auth/Login.tsx:781
+#: src/routes/auth/Login.tsx:790
 msgid "or"
 msgstr "oder"
 
@@ -11130,8 +11167,8 @@ msgid "Partner workspace, billed separately from the organisation."
 msgstr "Partner-Arbeitsbereich, wird getrennt von der Organisation abgerechnet."
 
 #: src/routes/auth/Register.tsx:274
-#: src/routes/auth/Login.tsx:658
-#: src/routes/auth/Login.tsx:662
+#: src/routes/auth/Login.tsx:667
+#: src/routes/auth/Login.tsx:671
 msgid "Password"
 msgstr "Passwort"
 
@@ -11429,7 +11466,7 @@ msgstr "Bitte aktiviere die Teilnahme, um das Teilen zu ermöglichen"
 msgid "Please enter a valid email."
 msgstr "Bitte gib eine gültige E-Mail-Adresse ein."
 
-#: src/routes/auth/Login.tsx:505
+#: src/routes/auth/Login.tsx:514
 msgid "Please log in to continue."
 msgstr "Bitte melde dich an, um fortzufahren."
 
@@ -12658,7 +12695,7 @@ msgstr "E-Mail entfernen"
 #~ msgid "Remove Email"
 #~ msgstr "E-Mail entfernen"
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:788
+#: src/components/dropzone/UploadConversationDropzone.tsx:791
 msgid "Remove file"
 msgstr "Datei entfernen"
 
@@ -13217,7 +13254,7 @@ msgstr "Unten prüfen und bearbeiten. Dadurch wird eine Prüfung hinzugefügt, d
 msgid "Review before creating."
 msgstr "Vor dem Erstellen prüfen."
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:705
+#: src/components/dropzone/UploadConversationDropzone.tsx:708
 msgid "Review files before uploading"
 msgstr "Dateien vor dem Hochladen überprüfen"
 
@@ -13403,6 +13440,7 @@ msgstr "Beispielprojekte erlauben einen Bericht"
 #: src/components/results/resultEditing.tsx:480
 #: src/components/results/ReasonPrompt.tsx:229
 #: src/components/project/CustomTopicModal.tsx:252
+#: src/components/organisation/SessionPolicyCard.tsx:147
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx:375
 #: src/components/goal/ProjectGoalSection.tsx:154
 #: src/components/common/InputModal.tsx:78
@@ -13456,6 +13494,7 @@ msgstr "Vorlage speichern"
 #: src/routes/organisation/OrganisationRoute.tsx:1136
 #: src/routes/admin/AdminSettingsRoute.tsx:457
 #: src/components/workspace/WorkspaceDataOwnershipSection.tsx:108
+#: src/components/organisation/SessionPolicyCard.tsx:151
 #: src/components/conversation/ConversationDrilldownModal.tsx:144
 msgid "Saved"
 msgstr "Gespeichert"
@@ -13877,7 +13916,7 @@ msgstr "Alle sichtbaren auswählen ({remainingCount})"
 msgid "Select at least one event"
 msgstr "Mindestens ein Ereignis auswählen"
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:647
+#: src/components/dropzone/UploadConversationDropzone.tsx:650
 msgid "Select audio files"
 msgstr "Audiodateien auswählen"
 
@@ -13949,7 +13988,7 @@ msgid "Selected"
 msgstr "Ausgewählt"
 
 #. placeholder {0}: selectedFiles.length
-#: src/components/dropzone/UploadConversationDropzone.tsx:700
+#: src/components/dropzone/UploadConversationDropzone.tsx:703
 msgid "Selected files ({0}/{MAX_FILES})"
 msgstr "Ausgewählte Dateien ({0}/{MAX_FILES})"
 
@@ -13991,12 +14030,12 @@ msgstr "Senden"
 msgid "Send {0} invites"
 msgstr "{0} Einladungen senden"
 
-#: src/routes/auth/Login.tsx:711
+#: src/routes/auth/Login.tsx:720
 msgid "Send a new code"
 msgstr "Neuen Code senden"
 
 #. placeholder {0}: resendCooldown.wait
-#: src/routes/auth/Login.tsx:709
+#: src/routes/auth/Login.tsx:718
 msgid "Send a new code in {0}s"
 msgstr "Neuen Code in {0} s senden"
 
@@ -14083,9 +14122,17 @@ msgstr "Lege die Standard-Rechtsgrundlage eines Arbeitsbereichs fest und übersc
 msgid "set by {0} {relative}"
 msgstr "festgelegt von {0} {relative}"
 
+#: src/components/settings/SessionLimitsNote.tsx:38
+msgid "Set by {orgName}."
+msgstr "Festgelegt von {orgName}."
+
 #: src/components/goal/ProjectGoalSection.tsx:44
 msgid "set by you {relative}"
 msgstr "festgelegt von dir {relative}"
+
+#: src/components/settings/SessionLimitsNote.tsx:40
+msgid "Set by your organisations. The strictest limit applies."
+msgstr "Von Ihren Organisationen festgelegt. Es gilt die strengste Grenze."
 
 #: src/components/goal/ProjectGoalSection.tsx:178
 msgid "Set goal"
@@ -14153,7 +14200,7 @@ msgstr "Wir richten alles für dich ein"
 msgid "Setting up"
 msgstr "Wird eingerichtet"
 
-#: src/routes/settings/UserSettingsRoute.tsx:59
+#: src/routes/settings/UserSettingsRoute.tsx:60
 #: src/routes/project/ProjectsHome.tsx:265
 #: src/portal/layout/ParticipantHeader.tsx:125
 #: src/portal/layout/ParticipantHeader.tsx:126
@@ -14173,7 +14220,7 @@ msgstr "Einstellungen"
 msgid "participant.settings.modal.title"
 msgstr "Einstellungen"
 
-#: src/routes/settings/UserSettingsRoute.tsx:36
+#: src/routes/settings/UserSettingsRoute.tsx:37
 msgid "Settings | dembrane"
 msgstr "Settings | dembrane"
 
@@ -14549,6 +14596,10 @@ msgstr "Die Seitenleiste konnte nicht geladen werden."
 #~ msgid "Sign in"
 #~ msgstr "Anmelden"
 
+#: src/components/organisation/SessionPolicyCard.tsx:118
+msgid "Sign out after inactivity"
+msgstr "Abmelden bei Inaktivität"
+
 #: src/components/auth/SignedInElsewhere.tsx:150
 msgid "Sign out selected device and continue"
 msgstr "Ausgewähltes Gerät abmelden und fortfahren"
@@ -14561,6 +14612,14 @@ msgstr "Anmeldung und Sicherheit"
 #: src/components/release/releaseHistory.ts:29
 msgid "Sign-in links check your access before opening an organisation or project."
 msgstr "Anmelde-Links prüfen deine Zugriffsberechtigung vor dem Öffnen einer Organisation oder eines Projekts."
+
+#: src/components/settings/SessionLimitsNote.tsx:33
+msgid "Signed out {absolute} after logging in."
+msgstr "Abmeldung {absolute} nach der Anmeldung."
+
+#: src/components/settings/SessionLimitsNote.tsx:28
+msgid "Signed out after {idle} without activity."
+msgstr "Abmeldung nach {idle} ohne Aktivität."
 
 #: src/components/pricing/questions.ts:157
 msgid "Six weekends across seven months"
@@ -14599,7 +14658,7 @@ msgstr "Einige Argumente basieren auf einer früheren Analyse."
 msgid "Some audio in this conversation could not be transcribed. Open it to see which parts failed."
 msgstr "Einige Audioinhalte in diesem Gespräch konnten nicht transkribiert werden. Öffne es, um zu sehen, welche Teile fehlgeschlagen sind."
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:509
+#: src/components/dropzone/UploadConversationDropzone.tsx:512
 msgid "Some files were already selected and won't be added twice."
 msgstr "Einige Dateien wurden bereits ausgewählt und werden nicht erneut hinzugefügt."
 
@@ -14652,7 +14711,7 @@ msgid "participant.modal.s3check.message"
 msgstr "Etwas blockiert deine Verbindung. Dein Audio wird nicht gespeichert, solange dieses Problem nicht behoben ist."
 
 #: src/routes/project/conversation/ProjectConversationRoute.tsx:243
-#: src/routes/auth/Login.tsx:286
+#: src/routes/auth/Login.tsx:292
 #: src/components/report/reportError.ts:22
 #: src/components/project/ProjectAccessGuard.tsx:109
 #: src/components/error/ErrorPageContent.tsx:23
@@ -14966,6 +15025,10 @@ msgstr "Status"
 msgid "Stay live for"
 msgstr "Live bleiben für"
 
+#: src/components/auth/SessionTimeoutWatcher.tsx:170
+msgid "Stay signed in"
+msgstr "Angemeldet bleiben"
+
 #: src/components/release/releases.ts:217
 msgid "Stay signed in on two devices, such as your phone and laptop."
 msgstr "Bleibe auf zwei Geräten angemeldet, etwa auf deinem Telefon und Laptop."
@@ -15008,6 +15071,10 @@ msgstr "Klappt es immer noch nicht? Schreib an <0>{SUPPORT_EMAIL}</0>, und wir h
 #: src/routes/auth/CheckYourEmail.tsx:54
 msgid "Still stuck? Email <0>support@dembrane.com</0>."
 msgstr "Kommst du nicht weiter? Schreibe an <0>support@dembrane.com</0>."
+
+#: src/components/auth/SessionTimeoutWatcher.tsx:160
+msgid "Still there?"
+msgstr "Sind Sie noch da?"
 
 #: src/routes/project/chat/ProjectChatRoute.tsx:800
 #: src/components/voice/VoiceTextField.tsx:93
@@ -15107,7 +15174,7 @@ msgstr "Per Texteingabe übermittelt"
 msgid "Subscribe to report notifications."
 msgstr "Benachrichtigungen zu Berichten abonnieren."
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:956
+#: src/components/dropzone/UploadConversationDropzone.tsx:959
 msgid "Success"
 msgstr "Erfolg"
 
@@ -15242,7 +15309,7 @@ msgstr "Support-Zugriff aktiviert"
 #~ msgid "Supported formats: MP3, WAV, OGG, WEBM, M4A, MP4, AAC, FLAC, OPUS"
 #~ msgstr "Unterstützte Formate: MP3, WAV, OGG, WEBM, M4A, MP4, AAC, FLAC, OPUS"
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:688
+#: src/components/dropzone/UploadConversationDropzone.tsx:691
 msgid "Supported formats: MP3, WAV, OGG, WEBM, M4A, MP4, AAC, FLAC, OPUS, QTA"
 msgstr "Unterstützte Formate: MP3, WAV, OGG, WEBM, M4A, MP4, AAC, FLAC, OPUS, QTA"
 
@@ -15510,7 +15577,7 @@ msgstr "Danke! Das hilft sehr."
 msgid "That code did not work. Try again with a new code."
 msgstr "Dieser Code hat nicht funktioniert. Versuche es mit einem neuen Code erneut."
 
-#: src/routes/auth/Login.tsx:370
+#: src/routes/auth/Login.tsx:376
 msgid "That code didn't work. Try again with a fresh code from your authenticator app."
 msgstr "Der Code hat nicht funktioniert. Versuche es erneut mit einem neuen Code aus deiner Authentifizierungs-App."
 
@@ -16273,7 +16340,7 @@ msgstr "Dieser Einladungslink ist für dieses Konto ungültig"
 msgid "This invite spans {0} billing contexts, each invoiced on its own:"
 msgstr "Diese Einladung umfasst {0} Abrechnungskontexte, die jeweils separat in Rechnung gestellt werden:"
 
-#: src/routes/settings/UserSettingsRoute.tsx:93
+#: src/routes/settings/UserSettingsRoute.tsx:96
 msgid "This is a map of every organisation and workspace you are a member of."
 msgstr "Dies ist eine Übersicht aller Organisationen und Arbeitsbereiche, in denen du Mitglied bist."
 
@@ -16686,6 +16753,11 @@ msgstr "Uhrzeit"
 msgid "Time not recorded"
 msgstr "Zeit nicht festgehalten"
 
+#: src/components/settings/SessionLimitsNote.tsx:24
+#: src/components/organisation/SessionPolicyCard.tsx:171
+msgid "Time-outs"
+msgstr "Zeitlimits"
+
 #: src/components/conversation/LiveFunnelSection.tsx:64
 #: src/components/conversation/ConversationDrilldownModal.tsx:70
 msgid "Timeline"
@@ -17093,7 +17165,7 @@ msgstr "Probleme bei der Anmeldung? Wende dich an support@dembrane.com."
 #: src/components/map/MapPage.tsx:151
 #: src/components/map/panels/SpotlightPanel.tsx:414
 #: src/components/map/panels/HistoryPanel.tsx:165
-#: src/components/dropzone/UploadConversationDropzone.tsx:996
+#: src/components/dropzone/UploadConversationDropzone.tsx:999
 #: src/components/common/FetchErrorPanel.tsx:42
 #: src/components/common/FetchErrorPanel.tsx:52
 #: src/components/billing/BillingManager.tsx:1216
@@ -17524,8 +17596,8 @@ msgstr "Stufe deinen Arbeitsbereich hoch, um Transkripte für neue Gespräche an
 #: src/components/project/RecordingPausedNotice.tsx:98
 #: src/components/project/ProjectUploadSection.tsx:40
 #: src/components/project/ProjectUploadSection.tsx:53
-#: src/components/dropzone/UploadConversationDropzone.tsx:619
-#: src/components/dropzone/UploadConversationDropzone.tsx:633
+#: src/components/dropzone/UploadConversationDropzone.tsx:622
+#: src/components/dropzone/UploadConversationDropzone.tsx:636
 #: src/components/conversation/ProjectConversationsPanel.tsx:666
 #: src/components/conversation/ConversationAccordion.tsx:405
 #: src/components/conversation/ConversationAccordion.tsx:1113
@@ -17547,22 +17619,22 @@ msgstr "Audio hochladen"
 msgid "Upload avatar"
 msgstr "Avatar hochladen"
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:645
+#: src/components/dropzone/UploadConversationDropzone.tsx:648
 msgid "Upload complete"
 msgstr "Hochladen abgeschlossen"
 
 #~ msgid "Upload Complete"
 #~ msgstr "Hochladen abgeschlossen"
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:627
+#: src/components/dropzone/UploadConversationDropzone.tsx:630
 msgid "Upload conversations"
 msgstr "Gespräche hochladen"
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:370
+#: src/components/dropzone/UploadConversationDropzone.tsx:373
 msgid "Upload failed. Please try again."
 msgstr "Hochladen fehlgeschlagen. Bitte versuche es erneut."
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:854
+#: src/components/dropzone/UploadConversationDropzone.tsx:857
 msgid "Upload files"
 msgstr "Dateien hochladen"
 
@@ -17587,7 +17659,7 @@ msgstr "Logo hochladen"
 #~ msgid "upload recordings"
 #~ msgstr "Aufnahmen hochladen"
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:646
+#: src/components/dropzone/UploadConversationDropzone.tsx:649
 msgid "Uploading audio files"
 msgstr "Audiodateien werden hochgeladen"
 
@@ -17663,7 +17735,7 @@ msgstr "Die Nutzung wird für deine Organisation erfasst. Einsehbar in den Organ
 msgid "Usage this cycle"
 msgstr "Nutzung in diesem Abrechnungszeitraum"
 
-#: src/routes/auth/Login.tsx:738
+#: src/routes/auth/Login.tsx:747
 msgid "Use a different email"
 msgstr "Andere E-Mail-Adresse verwenden"
 
@@ -17690,7 +17762,7 @@ msgstr "Verwende Italienisch für Chat, Berichte, Transkription und Einführungs
 msgid "Use latest results"
 msgstr "Neueste Ergebnisse verwenden"
 
-#: src/routes/auth/Login.tsx:750
+#: src/routes/auth/Login.tsx:759
 msgid "Use my password instead"
 msgstr "Stattdessen Passwort verwenden"
 
@@ -17863,7 +17935,7 @@ msgstr "Verifizieren"
 msgid "Verify"
 msgstr "Verify"
 
-#: src/routes/auth/Login.tsx:686
+#: src/routes/auth/Login.tsx:695
 msgid "Verify code"
 msgstr "Code verifizieren"
 
@@ -18121,7 +18193,7 @@ msgstr "Deine Zahlungsmethode konnte nicht aktualisiert werden. Deine bisherige 
 msgid "participant.modal.refine.info.reason"
 msgstr "Wir brauchen zuerst noch etwas mehr von eurem Gespräch. Nehmt einfach weiter auf."
 
-#: src/routes/auth/Login.tsx:429
+#: src/routes/auth/Login.tsx:435
 msgid "We sent a new code to {codeEmail}."
 msgstr "Wir haben einen neuen Code an {codeEmail} gesendet."
 
@@ -18133,7 +18205,7 @@ msgstr "Wir haben einen neuen Bestätigungslink gesendet."
 msgid "We sent a new verification link. You can send another in {wait} seconds."
 msgstr "Wir haben einen neuen Bestätigungslink gesendet. Du kannst in {wait} Sekunden einen weiteren anfordern."
 
-#: src/routes/auth/Login.tsx:561
+#: src/routes/auth/Login.tsx:570
 msgid "We sent a six-digit code to {codeEmail}."
 msgstr "Wir haben einen sechsstelligen Code an {codeEmail} gesendet."
 
@@ -18219,14 +18291,14 @@ msgid "Webhooks come with a paid plan."
 msgstr "Webhooks sind in kostenpflichtigen Tarifen enthalten."
 
 #: src/routes/onboarding/OnboardingRoute.tsx:181
-#: src/routes/auth/Login.tsx:493
+#: src/routes/auth/Login.tsx:499
 #: src/portal/components/conversation/ConversationMessages.tsx:112
 #: src/features/sidebar/views/project/ProjectPortalView.tsx:29
 msgid "Welcome"
 msgstr "Willkommen"
 
-#: src/routes/auth/Login.tsx:166
-#: src/routes/auth/Login.tsx:261
+#: src/routes/auth/Login.tsx:172
+#: src/routes/auth/Login.tsx:267
 msgid "Welcome back"
 msgstr "Welcome back"
 
@@ -18235,7 +18307,7 @@ msgid "Welcome back, {displayName}"
 msgstr "Willkommen zurück, {displayName}"
 
 #: src/routes/onboarding/OnboardingRoute.tsx:727
-#: src/routes/auth/Login.tsx:166
+#: src/routes/auth/Login.tsx:172
 msgid "Welcome to dembrane"
 msgstr "Willkommen bei dembrane"
 
@@ -18834,7 +18906,7 @@ msgid "You can now upload Apple Voice Memos (.qta and .m4a files)."
 msgstr "Du kannst jetzt Apple Sprachmemos hochladen (.qta- und .m4a-Dateien)."
 
 #. placeholder {0}: MAX_FILES - selectedFiles.length
-#: src/components/dropzone/UploadConversationDropzone.tsx:478
+#: src/components/dropzone/UploadConversationDropzone.tsx:481
 msgid "You can only upload up to {MAX_FILES} files at a time. Only the first {0} files will be added."
 msgstr "Du kannst nur bis zu {MAX_FILES} Dateien gleichzeitig hochladen. Nur die ersten {0} Dateien werden hinzugefügt."
 
@@ -19011,7 +19083,7 @@ msgstr "Du bist bisher keinem Arbeitsbereich in dieser Organisation beigetreten.
 msgid "You left the workspace"
 msgstr "Du hast den Arbeitsbereich verlassen"
 
-#: src/routes/auth/Login.tsx:465
+#: src/routes/auth/Login.tsx:471
 msgid "You must login with the same provider you used to sign up. If you face any issues, please contact support."
 msgstr "Du musst dich mit demselben Anbieter anmelden, mit dem du dich registriert hast. Wenn du auf Probleme stößt, wende dich bitte an den Support."
 
@@ -19027,9 +19099,25 @@ msgstr "Du scheinst offline zu sein. Bitte überprüfe deine Internetverbindung"
 msgid "You stopped this run."
 msgstr "Du hast diesen Durchlauf angehalten."
 
+#: src/components/auth/SessionTimeoutNotice.tsx:17
+msgid "You were signed out because there was no activity. Log in to continue."
+msgstr "Sie wurden abgemeldet, weil es keine Aktivität gab. Melden Sie sich an, um fortzufahren."
+
+#: src/components/auth/SessionTimeoutNotice.tsx:21
+msgid "You were signed out because your session reached its time limit. Log in to continue."
+msgstr "Sie wurden abgemeldet, weil Ihre Sitzung ihr Zeitlimit erreicht hat. Melden Sie sich an, um fortzufahren."
+
 #: src/components/workspace/gateWalls.ts:227
 msgid "You were trying to {action}."
 msgstr "Du wolltest {action}."
+
+#: src/components/auth/SessionTimeoutWatcher.tsx:166
+msgid "You will be signed out in {left} without activity."
+msgstr "Ohne Aktivität werden Sie in {left} abgemeldet."
+
+#: src/components/auth/SessionTimeoutWatcher.tsx:185
+msgid "You will be signed out soon"
+msgstr "Sie werden bald abgemeldet"
 
 #. placeholder {0}: selectedIds.length
 #: src/components/workspace/DiscoverableWorkspaces.tsx:427
@@ -19195,7 +19283,7 @@ msgstr "Dein Zugriff auf {0} endete am {1}."
 msgid "Your account can be signed in on up to two devices. Choose one to sign out so you can continue here."
 msgstr "Dein Konto kann auf bis zu zwei Geräten gleichzeitig angemeldet sein. Wähle ein Gerät zum Abmelden, damit du hier fortfahren kannst."
 
-#: src/routes/auth/Login.tsx:285
+#: src/routes/auth/Login.tsx:291
 msgid "Your active devices changed. Choose a device again."
 msgstr "Deine aktiven Geräte haben sich geändert. Wähle erneut ein Gerät."
 
@@ -19256,7 +19344,7 @@ msgstr "Deine Änderungen an diesem Leitfaden gehen verloren und der Standardtex
 msgid "Your email is not verified yet. Check your inbox for the verification link."
 msgstr "Deine E-Mail-Adresse ist noch nicht bestätigt. Bitte prüfe deinen Posteingang auf den Bestätigungslink."
 
-#: src/routes/auth/Login.tsx:498
+#: src/routes/auth/Login.tsx:504
 msgid "Your email is verified. Log in to continue."
 msgstr "Deine E-Mail-Adresse ist bestätigt. Melde dich an, um fortzufahren."
 
@@ -19427,6 +19515,10 @@ msgstr "Deine Antwort wurde aufgezeichnet. Du kannst diesen Tab jetzt schließen
 #: src/portal/components/conversation/ConversationMessages.tsx:228
 msgid "Your responses"
 msgstr "Deine Antworten"
+
+#: src/components/auth/SessionTimeoutWatcher.tsx:191
+msgid "Your session ends in {left}. Save your work, then log in again."
+msgstr "Ihre Sitzung endet in {left}. Speichern Sie Ihre Arbeit und melden Sie sich dann erneut an."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/present.ts:60

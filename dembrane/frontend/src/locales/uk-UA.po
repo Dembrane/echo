@@ -149,10 +149,18 @@ msgstr "{0, plural, one {# розмова буде прихована разом
 msgid "{0, plural, one {# conversation} other {# conversations}}"
 msgstr "{0, plural, one {# розмова} few {# розмови} many {# розмов} other {# розмови}}"
 
+#: src/lib/sessionDuration.ts:6
+#~ msgid "{0, plural, one {# day} other {# days}}"
+#~ msgstr ""
+
 #. placeholder {0}: list.activeFiltersCount
 #: src/components/conversation/ConversationsMiniList.tsx:221
 msgid "{0, plural, one {# filter} other {# filters}}"
 msgstr "{0, plural, one {# фільтр} few {# фільтри} many {# фільтрів} other {# фільтра}}"
+
+#: src/lib/sessionDuration.ts:8
+#~ msgid "{0, plural, one {# hour} other {# hours}}"
+#~ msgstr ""
 
 #. placeholder {0}: group.liveCount
 #. placeholder {0}: summary.live
@@ -422,7 +430,7 @@ msgid "{0} deleted"
 msgstr "Видалено: {0}"
 
 #. placeholder {0}: failed.length
-#: src/lib/api.ts:622
+#: src/lib/api.ts:625
 msgid "{0} file(s) failed to upload. Try those again."
 msgstr "Не вдалося завантажити {0} файл(ів). Спробуйте ще раз."
 
@@ -724,6 +732,10 @@ msgstr "{counted} зараховано"
 msgid "{currentCadence} min"
 msgstr "{currentCadence} хв"
 
+#: src/lib/sessionDuration.ts:7
+msgid "{days, plural, one {# day} other {# days}}"
+msgstr "{days, plural, one {# день} few {# дні} many {# днів} other {# дня}}"
+
 #: src/routes/settings/AgentConsentRoute.tsx:299
 msgid "{days} days"
 msgstr "Днів: {days}"
@@ -781,6 +793,10 @@ msgstr "Приховано: {hiddenCount}"
 msgid "{host} will read your answers before the call and brings a draft offer."
 msgstr "{host} ознайомиться з вашими відповідями перед дзвінком і підготує проєкт пропозиції."
 
+#: src/lib/sessionDuration.ts:11
+msgid "{hours, plural, one {# hour} other {# hours}}"
+msgstr "{hours, plural, one {# година} few {# години} many {# годин} other {# години}}"
+
 #: src/components/invite/EmailChipsInput.tsx:304
 msgid "{invalidCount} addresses need attention"
 msgstr "Зверніть увагу на такі адреси ({invalidCount})"
@@ -818,6 +834,10 @@ msgstr "{m} хв"
 #: src/lib/time.ts:27
 msgid "{m}m"
 msgstr "{m} хв"
+
+#: src/lib/sessionDuration.ts:13
+msgid "{minutes, plural, one {# minute} other {# minutes}}"
+msgstr "{minutes, plural, one {# хвилина} few {# хвилини} many {# хвилин} other {# хвилини}}"
 
 #~ msgid "{n} h"
 #~ msgstr "{n} год"
@@ -1422,7 +1442,7 @@ msgstr "Запити на доступ"
 msgid "Account"
 msgstr "Account"
 
-#: src/routes/settings/UserSettingsRoute.tsx:70
+#: src/routes/settings/UserSettingsRoute.tsx:71
 #: src/features/sidebar/views/user/UserSettingsView.tsx:18
 #: src/features/sidebar/hooks/useSearchHits.ts:84
 msgid "Account & security"
@@ -1964,7 +1984,7 @@ msgid "All"
 msgstr "All"
 
 #. placeholder {0}: payload.chunks.length
-#: src/lib/api.ts:752
+#: src/lib/api.ts:755
 msgid "All {0} file(s) uploaded successfully"
 msgstr "Усі файли ({0}) успішно завантажено"
 
@@ -1992,7 +2012,7 @@ msgstr "Усі розмови"
 msgid "all eligible project conversations"
 msgstr "усі відповідні розмови проєкту"
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:959
+#: src/components/dropzone/UploadConversationDropzone.tsx:962
 msgid "All files were uploaded successfully."
 msgstr "All files were uploaded successfully."
 
@@ -2327,6 +2347,10 @@ msgstr "інша причина"
 msgid "Any tag"
 msgstr "Будь-який тег"
 
+#: src/components/organisation/SessionPolicyCard.tsx:133
+msgid "Anyone already past a new limit is signed out at once, including you."
+msgstr "Усіх, хто вже перевищив нове обмеження, буде одразу виведено з системи, зокрема й Вас."
+
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1919
 msgid "Anyone in your organisation can find this workspace. Admins can join; members can request access."
 msgstr "Будь-хто у вашій організації може знайти цей робочий простір. Адміністратори можуть приєднатися, а учасники: подати запит на доступ."
@@ -2360,7 +2384,7 @@ msgstr "Що ми могли б покращити?"
 msgid "Anything you want to add"
 msgstr "Усе, що ви бажаєте додати"
 
-#: src/routes/settings/UserSettingsRoute.tsx:106
+#: src/routes/settings/UserSettingsRoute.tsx:109
 #: src/routes/project/present/PresentRoute.tsx:140
 #: src/features/sidebar/views/user/UserSettingsView.tsx:28
 #: src/features/sidebar/hooks/useSearchHits.ts:86
@@ -2631,7 +2655,7 @@ msgstr "Запитайте свого адміністратора"
 msgid "Assign"
 msgstr "Призначити"
 
-#: src/routes/settings/UserSettingsRoute.tsx:119
+#: src/routes/settings/UserSettingsRoute.tsx:122
 #: src/features/sidebar/views/user/UserSettingsView.tsx:33
 msgid "Assistant"
 msgstr "Асистент"
@@ -2746,7 +2770,7 @@ msgstr "Audit logs exported to CSV"
 msgid "Audit logs exported to JSON"
 msgstr "Audit logs exported to JSON"
 
-#: src/routes/auth/Login.tsx:602
+#: src/routes/auth/Login.tsx:611
 #: src/components/settings/TwoFactorSettingsCard.tsx:224
 #: src/components/settings/TwoFactorSettingsCard.tsx:349
 msgid "Authenticator code"
@@ -2826,7 +2850,7 @@ msgstr "Немає на місці"
 #: src/routes/auth/Register.tsx:303
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:323
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:361
-#: src/components/dropzone/UploadConversationDropzone.tsx:976
+#: src/components/dropzone/UploadConversationDropzone.tsx:979
 #: src/components/common/FetchErrorPanel.tsx:35
 #: src/components/chat/TemplatesModal.tsx:456
 msgid "Back"
@@ -3163,8 +3187,8 @@ msgstr "Запити, яким не вдалося підібрати акаун
 #: src/components/map/panels/SpotlightPanel.tsx:363
 #: src/components/invite/InviteModal.tsx:800
 #: src/components/goal/ProjectGoalSection.tsx:165
-#: src/components/dropzone/UploadConversationDropzone.tsx:843
-#: src/components/dropzone/UploadConversationDropzone.tsx:986
+#: src/components/dropzone/UploadConversationDropzone.tsx:846
+#: src/components/dropzone/UploadConversationDropzone.tsx:989
 #: src/components/conversation/MoveConversationButton.tsx:250
 #: src/components/conversation/ConversationAccordion.tsx:337
 #: src/components/common/InputModal.tsx:87
@@ -3798,7 +3822,7 @@ msgstr "Clone project"
 #: src/components/results/ResultItem.tsx:860
 #: src/components/results/ResultItem.tsx:870
 #: src/components/map/panels/DetailsSheet.tsx:800
-#: src/components/dropzone/UploadConversationDropzone.tsx:986
+#: src/components/dropzone/UploadConversationDropzone.tsx:989
 #: src/components/conversation/ConversationLinks.tsx:105
 #: src/components/common/FeedbackPortalModal.tsx:155
 #: src/components/agent-access/AgentAccessSection.tsx:98
@@ -3958,7 +3982,7 @@ msgstr "Безкоштовний пробний період. Дохід: 0 €.
 msgid "Comped trial. Expires {0}. €0 revenue."
 msgstr "Безкоштовний пробний період. Діє до {0}. Дохід: 0 €."
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:911
+#: src/components/dropzone/UploadConversationDropzone.tsx:914
 msgid "Complete"
 msgstr "Complete"
 
@@ -4688,7 +4712,7 @@ msgid "Create account"
 msgstr "Створити акаунт"
 
 #: src/routes/auth/Register.tsx:151
-#: src/routes/auth/Login.tsx:790
+#: src/routes/auth/Login.tsx:799
 msgid "Create an account"
 msgstr "Створіть акаунт"
 
@@ -5527,7 +5551,7 @@ msgstr "Draft next actions and organize them by priority"
 msgid "Drafting a note you can send to the dembrane team"
 msgstr "Створюємо чернетку нотатки для команди dembrane"
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:686
+#: src/components/dropzone/UploadConversationDropzone.tsx:689
 msgid "Drag audio files here or click to select files"
 msgstr "Drag audio files here or click to select files"
 
@@ -5672,7 +5696,7 @@ msgstr "Редагувати власну тему"
 #~ msgid "Edit Custom Topic"
 #~ msgstr "Edit Custom Topic"
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:770
+#: src/components/dropzone/UploadConversationDropzone.tsx:773
 msgid "Edit file name"
 msgstr "Edit file name"
 
@@ -5781,9 +5805,9 @@ msgstr "Розділ редактора"
 
 #: src/routes/auth/RequestPasswordReset.tsx:51
 #: src/routes/auth/RequestPasswordReset.tsx:54
-#: src/routes/auth/Login.tsx:535
-#: src/routes/auth/Login.tsx:639
-#: src/routes/auth/Login.tsx:643
+#: src/routes/auth/Login.tsx:544
+#: src/routes/auth/Login.tsx:648
+#: src/routes/auth/Login.tsx:652
 #: src/portal/components/ParticipantShareModal.tsx:135
 #: src/components/settings/AccountSettingsCard.tsx:182
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:351
@@ -5800,11 +5824,11 @@ msgstr "Написати {name}"
 msgid "Email address"
 msgstr "Електронна пошта"
 
-#: src/routes/auth/Login.tsx:553
+#: src/routes/auth/Login.tsx:562
 msgid "Email me a code"
 msgstr "Надіслати код на пошту"
 
-#: src/routes/auth/Login.tsx:765
+#: src/routes/auth/Login.tsx:774
 #: src/components/auth/LoginBlockedNotice.tsx:37
 msgid "Email me a sign-in code instead"
 msgstr "Надіслати код для входу на пошту"
@@ -5938,7 +5962,7 @@ msgstr "Введіть дійсну адресу електронної пошт
 msgid "Enter current password"
 msgstr "Enter current password"
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:727
+#: src/components/dropzone/UploadConversationDropzone.tsx:730
 msgid "Enter filename (without extension)"
 msgstr "Enter filename (without extension)"
 
@@ -5946,7 +5970,7 @@ msgstr "Enter filename (without extension)"
 msgid "Enter new password"
 msgstr "Enter new password"
 
-#: src/routes/auth/Login.tsx:348
+#: src/routes/auth/Login.tsx:354
 msgid "Enter the 6-digit code from your authenticator app."
 msgstr "Enter the 6-digit code from your authenticator app."
 
@@ -5981,8 +6005,8 @@ msgstr "Введені дані"
 
 #: src/routes/project/chat/ProjectChatRoute.tsx:837
 #: src/routes/project/canvas/CanvasRoute.tsx:341
-#: src/components/dropzone/UploadConversationDropzone.tsx:825
-#: src/components/dropzone/UploadConversationDropzone.tsx:943
+#: src/components/dropzone/UploadConversationDropzone.tsx:828
+#: src/components/dropzone/UploadConversationDropzone.tsx:946
 #: src/components/conversation/LiveMonitorSection.tsx:274
 #: src/components/chat/AgenticChatPanel.tsx:440
 #: src/components/chat/AgenticChatPanel.tsx:1870
@@ -6294,7 +6318,7 @@ msgstr "Фактичний статус не застосовується до �
 #: src/routes/admin/AdminSettingsRoute.tsx:2478
 #: src/features/sidebar/primitives/NavItem.tsx:285
 #: src/components/invite/InviteResultsList.tsx:61
-#: src/components/dropzone/UploadConversationDropzone.tsx:913
+#: src/components/dropzone/UploadConversationDropzone.tsx:916
 #: src/components/billing/BillingManager.tsx:229
 msgid "Failed"
 msgstr "Failed"
@@ -6503,36 +6527,36 @@ msgid "Felt heard"
 msgstr "Відчули, що їх почули"
 
 #. placeholder {0}: errorFile.file.name
-#: src/components/dropzone/UploadConversationDropzone.tsx:676
+#: src/components/dropzone/UploadConversationDropzone.tsx:679
 msgid "File \"{0}\" could not be added. Try another file."
 msgstr "Файл «{0}» не вдалося додати. Спробуйте інший файл."
 
 #. placeholder {0}: errorFile.file.name
 #. placeholder {1}: formatFileSize(MAX_FILE_SIZE)
-#: src/components/dropzone/UploadConversationDropzone.tsx:668
+#: src/components/dropzone/UploadConversationDropzone.tsx:671
 msgid "File \"{0}\" exceeds the maximum size of {1}."
 msgstr "File \"{0}\" exceeds the maximum size of {1}."
 
 #. placeholder {0}: errorFile.file.name
-#: src/components/dropzone/UploadConversationDropzone.tsx:672
+#: src/components/dropzone/UploadConversationDropzone.tsx:675
 msgid "File \"{0}\" has an unsupported format. Only audio files are allowed."
 msgstr "File \"{0}\" has an unsupported format. Only audio files are allowed."
 
 #. placeholder {0}: file.name
-#: src/components/dropzone/UploadConversationDropzone.tsx:459
+#: src/components/dropzone/UploadConversationDropzone.tsx:462
 msgid "File \"{0}\" is not a supported audio format. Only audio files are allowed."
 msgstr "File \"{0}\" is not a supported audio format. Only audio files are allowed."
 
 #. placeholder {0}: file.name
 #. placeholder {1}: formatFileSize(file.size)
 #. placeholder {2}: formatFileSize(MIN_FILE_SIZE)
-#: src/components/dropzone/UploadConversationDropzone.tsx:491
+#: src/components/dropzone/UploadConversationDropzone.tsx:494
 msgid "File \"{0}\" is too small ({1}). Minimum size is {2}."
 msgstr "File \"{0}\" is too small ({1}). Minimum size is {2}."
 
 #. placeholder {0}: formatFileSize(MIN_FILE_SIZE)
 #. placeholder {1}: formatFileSize(MAX_FILE_SIZE)
-#: src/components/dropzone/UploadConversationDropzone.tsx:691
+#: src/components/dropzone/UploadConversationDropzone.tsx:694
 msgid "File size: Min {0}, Max {1}, up to {MAX_FILES} files"
 msgstr "File size: Min {0}, Max {1}, up to {MAX_FILES} files"
 
@@ -6730,6 +6754,10 @@ msgstr "For advanced users: A secret key to verify webhook authenticity. Only ne
 msgid "For an external organisation"
 msgstr "Для зовнішньої організації"
 
+#: src/components/organisation/SessionPolicyCard.tsx:174
+msgid "For everyone in this organisation or its workspaces, also when they work in another organisation. The strictest limit applies."
+msgstr "Для всіх у цій організації або її робочих просторах, також коли вони працюють в іншій організації. Діє найсуворіше обмеження."
+
 #: src/components/popcorn/PopcornVoiceSection.tsx:83
 msgid "For example: keep the members' own words, skip anything about named staff."
 msgstr "Наприклад: зберігайте власні слова учасників, пропускайте все про згаданих співробітників."
@@ -6786,7 +6814,7 @@ msgstr "Прогноз"
 msgid "Forgetting a saved memory"
 msgstr "Забуваємо збережений спогад"
 
-#: src/routes/auth/Login.tsx:775
+#: src/routes/auth/Login.tsx:784
 msgid "Forgot your password?"
 msgstr "Forgot your password?"
 
@@ -7054,7 +7082,7 @@ msgstr "Вкажіть назву сесії"
 #~ msgid "Gives each conversation a title"
 #~ msgstr "Дає кожній розмові назву"
 
-#: src/routes/settings/UserSettingsRoute.tsx:53
+#: src/routes/settings/UserSettingsRoute.tsx:54
 #: src/components/agent-access/AgentAccessSection.tsx:120
 msgid "Go back"
 msgstr "Go back"
@@ -7697,7 +7725,7 @@ msgstr "Заголовок вступу"
 msgid "Invalid code. Please request a new one."
 msgstr "Invalid code. Please request a new one."
 
-#: src/routes/auth/Login.tsx:460
+#: src/routes/auth/Login.tsx:466
 msgid "Invalid credentials."
 msgstr "Invalid credentials."
 
@@ -8703,12 +8731,12 @@ msgstr "Зафіксовано відповідно до запрошення. �
 
 #: src/routes/invite/AcceptInviteRoute.tsx:285
 #: src/routes/auth/VerifyEmail.tsx:187
-#: src/routes/auth/Login.tsx:584
-#: src/routes/auth/Login.tsx:688
+#: src/routes/auth/Login.tsx:593
+#: src/routes/auth/Login.tsx:697
 msgid "Log in"
 msgstr "Увійти"
 
-#: src/routes/auth/Login.tsx:94
+#: src/routes/auth/Login.tsx:98
 msgid "Log in | dembrane"
 msgstr "Увійти | dembrane"
 
@@ -8780,6 +8808,10 @@ msgstr "Спочатку найдовші"
 #: src/components/conversation/ConversationAccordion.tsx:669
 msgid "Longest First"
 msgstr "Longest First"
+
+#: src/components/organisation/SessionPolicyCard.tsx:125
+msgid "Longest time signed in"
+msgstr "Найдовший час у системі"
 
 #: src/components/popcorn/PopcornStart.tsx:64
 msgid "Looking at the conversations…"
@@ -9293,7 +9325,7 @@ msgstr "Кілька мов"
 msgid "Must be at least 10 minutes in the future"
 msgstr "Має бути щонайменше через 10 хвилин"
 
-#: src/routes/settings/UserSettingsRoute.tsx:90
+#: src/routes/settings/UserSettingsRoute.tsx:93
 #: src/features/sidebar/views/user/UserSettingsView.tsx:23
 #: src/features/sidebar/hooks/useSearchHits.ts:85
 msgid "My access"
@@ -9652,7 +9684,7 @@ msgstr "За вашим запитом чатів не знайдено."
 msgid "No chats yet."
 msgstr "Чатів ще немає."
 
-#: src/routes/auth/Login.tsx:722
+#: src/routes/auth/Login.tsx:731
 msgid "No code after a minute? Check the address above and your spam folder. If someone shared a dembrane page with you, ask them to add you."
 msgstr "Код не прийшов за хвилину? Перевір адресу вище й папку зі спамом. Якщо хтось поділився з тобою сторінкою dembrane, попроси цю людину додати тебе."
 
@@ -10061,7 +10093,7 @@ msgstr "Без інструкції"
 msgid "No usage yet this cycle."
 msgstr "У цьому циклі використання ще немає."
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:469
+#: src/components/dropzone/UploadConversationDropzone.tsx:472
 msgid "No valid audio files were selected. Please select audio files only (MP3, WAV, OGG, etc)."
 msgstr "No valid audio files were selected. Please select audio files only (MP3, WAV, OGG, etc)."
 
@@ -10345,6 +10377,7 @@ msgid "off"
 msgstr "вимкнено"
 
 #: src/components/project/PortalSettingsOverview.tsx:63
+#: src/components/organisation/SessionPolicyCard.tsx:71
 #: src/components/agent-access/YourOrganisations.tsx:36
 msgid "Off"
 msgstr "Вимкнено"
@@ -10365,6 +10398,10 @@ msgstr "Вимкнено: витрати фіксуються, ніхто не �
 #: src/components/conversation/StatePill.tsx:39
 msgid "Offline"
 msgstr "Офлайн"
+
+#: src/components/auth/SessionTimeoutWatcher.tsx:197
+msgid "OK"
+msgstr "Гаразд"
 
 #: src/components/conversation/useConversationList.ts:24
 msgid "Oldest first"
@@ -10702,7 +10739,7 @@ msgstr "Відкрити робочий простір"
 msgid "Open workspace actions"
 msgstr "Відкрити дії робочого простору"
 
-#: src/routes/auth/Login.tsx:630
+#: src/routes/auth/Login.tsx:639
 msgid "Open your authenticator app and enter the current six-digit code."
 msgstr "Open your authenticator app and enter the current six-digit code."
 
@@ -10753,7 +10790,7 @@ msgid "Options"
 msgstr "Options"
 
 #: src/routes/auth/Register.tsx:367
-#: src/routes/auth/Login.tsx:781
+#: src/routes/auth/Login.tsx:790
 msgid "or"
 msgstr "or"
 
@@ -11130,8 +11167,8 @@ msgid "Partner workspace, billed separately from the organisation."
 msgstr "Партнерський робочий простір, оплачується окремо від організації."
 
 #: src/routes/auth/Register.tsx:274
-#: src/routes/auth/Login.tsx:658
-#: src/routes/auth/Login.tsx:662
+#: src/routes/auth/Login.tsx:667
+#: src/routes/auth/Login.tsx:671
 msgid "Password"
 msgstr "Password"
 
@@ -11429,7 +11466,7 @@ msgstr "Please enable participation to enable sharing"
 msgid "Please enter a valid email."
 msgstr "Please enter a valid email."
 
-#: src/routes/auth/Login.tsx:505
+#: src/routes/auth/Login.tsx:514
 msgid "Please log in to continue."
 msgstr "Будь ласка, увійдіть, щоб продовжити."
 
@@ -12658,7 +12695,7 @@ msgstr "Видалити адресу"
 #~ msgid "Remove Email"
 #~ msgstr "Remove Email"
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:788
+#: src/components/dropzone/UploadConversationDropzone.tsx:791
 msgid "Remove file"
 msgstr "Remove file"
 
@@ -13217,7 +13254,7 @@ msgstr "Перегляньте та відредагуйте нижче. Це д
 msgid "Review before creating."
 msgstr "Перевірте перед створенням."
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:705
+#: src/components/dropzone/UploadConversationDropzone.tsx:708
 msgid "Review files before uploading"
 msgstr "Review files before uploading"
 
@@ -13403,6 +13440,7 @@ msgstr "Зразкові проєкти дозволяють один звіт"
 #: src/components/results/resultEditing.tsx:480
 #: src/components/results/ReasonPrompt.tsx:229
 #: src/components/project/CustomTopicModal.tsx:252
+#: src/components/organisation/SessionPolicyCard.tsx:147
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx:375
 #: src/components/goal/ProjectGoalSection.tsx:154
 #: src/components/common/InputModal.tsx:78
@@ -13456,6 +13494,7 @@ msgstr "Save template"
 #: src/routes/organisation/OrganisationRoute.tsx:1136
 #: src/routes/admin/AdminSettingsRoute.tsx:457
 #: src/components/workspace/WorkspaceDataOwnershipSection.tsx:108
+#: src/components/organisation/SessionPolicyCard.tsx:151
 #: src/components/conversation/ConversationDrilldownModal.tsx:144
 msgid "Saved"
 msgstr "Збережено"
@@ -13877,7 +13916,7 @@ msgstr "Вибрати всі видимі ({remainingCount})"
 msgid "Select at least one event"
 msgstr "Select at least one event"
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:647
+#: src/components/dropzone/UploadConversationDropzone.tsx:650
 msgid "Select audio files"
 msgstr "Вибрати аудіофайли"
 
@@ -13949,7 +13988,7 @@ msgid "Selected"
 msgstr "Вибрано"
 
 #. placeholder {0}: selectedFiles.length
-#: src/components/dropzone/UploadConversationDropzone.tsx:700
+#: src/components/dropzone/UploadConversationDropzone.tsx:703
 msgid "Selected files ({0}/{MAX_FILES})"
 msgstr "Вибрані файли ({0}/{MAX_FILES})"
 
@@ -13991,12 +14030,12 @@ msgstr "Send"
 msgid "Send {0} invites"
 msgstr "Надіслати {0} запрошень"
 
-#: src/routes/auth/Login.tsx:711
+#: src/routes/auth/Login.tsx:720
 msgid "Send a new code"
 msgstr "Надіслати новий код"
 
 #. placeholder {0}: resendCooldown.wait
-#: src/routes/auth/Login.tsx:709
+#: src/routes/auth/Login.tsx:718
 msgid "Send a new code in {0}s"
 msgstr "Надіслати новий код через {0} с"
 
@@ -14083,9 +14122,17 @@ msgstr "Встановіть правову основу робочого про
 msgid "set by {0} {relative}"
 msgstr "встановлено: {0} {relative}"
 
+#: src/components/settings/SessionLimitsNote.tsx:38
+msgid "Set by {orgName}."
+msgstr "Встановлено організацією {orgName}."
+
 #: src/components/goal/ProjectGoalSection.tsx:44
 msgid "set by you {relative}"
 msgstr "встановлено вами {relative}"
+
+#: src/components/settings/SessionLimitsNote.tsx:40
+msgid "Set by your organisations. The strictest limit applies."
+msgstr "Встановлено Вашими організаціями. Діє найсуворіше обмеження."
 
 #: src/components/goal/ProjectGoalSection.tsx:178
 msgid "Set goal"
@@ -14153,7 +14200,7 @@ msgstr "Усе налаштовуємо для вас"
 msgid "Setting up"
 msgstr "Налаштування"
 
-#: src/routes/settings/UserSettingsRoute.tsx:59
+#: src/routes/settings/UserSettingsRoute.tsx:60
 #: src/routes/project/ProjectsHome.tsx:265
 #: src/portal/layout/ParticipantHeader.tsx:125
 #: src/portal/layout/ParticipantHeader.tsx:126
@@ -14173,7 +14220,7 @@ msgstr "Налаштування"
 msgid "participant.settings.modal.title"
 msgstr "Settings"
 
-#: src/routes/settings/UserSettingsRoute.tsx:36
+#: src/routes/settings/UserSettingsRoute.tsx:37
 msgid "Settings | dembrane"
 msgstr "Settings | dembrane"
 
@@ -14549,6 +14596,10 @@ msgstr "Не вдалося завантажити бічну панель."
 #~ msgid "Sign in"
 #~ msgstr "Увійти"
 
+#: src/components/organisation/SessionPolicyCard.tsx:118
+msgid "Sign out after inactivity"
+msgstr "Вихід після бездіяльності"
+
 #: src/components/auth/SignedInElsewhere.tsx:150
 msgid "Sign out selected device and continue"
 msgstr "Завершити сеанс на вибраному пристрої та продовжити"
@@ -14561,6 +14612,14 @@ msgstr "Вхід і безпека"
 #: src/components/release/releaseHistory.ts:29
 msgid "Sign-in links check your access before opening an organisation or project."
 msgstr "Посилання для входу перевіряють ваш доступ перед відкриттям організації чи проєкту."
+
+#: src/components/settings/SessionLimitsNote.tsx:33
+msgid "Signed out {absolute} after logging in."
+msgstr "Вихід через {absolute} після входу."
+
+#: src/components/settings/SessionLimitsNote.tsx:28
+msgid "Signed out after {idle} without activity."
+msgstr "Вихід після {idle} без активності."
 
 #: src/components/pricing/questions.ts:157
 msgid "Six weekends across seven months"
@@ -14599,7 +14658,7 @@ msgstr "Деякі аргументи ґрунтуються на поперед
 msgid "Some audio in this conversation could not be transcribed. Open it to see which parts failed."
 msgstr "Частину аудіо в цій розмові не вдалося розпізнати. Відкрийте її, щоб переглянути неопрацьовані фрагменти."
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:509
+#: src/components/dropzone/UploadConversationDropzone.tsx:512
 msgid "Some files were already selected and won't be added twice."
 msgstr "Some files were already selected and won't be added twice."
 
@@ -14652,7 +14711,7 @@ msgid "participant.modal.s3check.message"
 msgstr "Something is blocking your connection. Your audio will not be saved unless this is resolved."
 
 #: src/routes/project/conversation/ProjectConversationRoute.tsx:243
-#: src/routes/auth/Login.tsx:286
+#: src/routes/auth/Login.tsx:292
 #: src/components/report/reportError.ts:22
 #: src/components/project/ProjectAccessGuard.tsx:109
 #: src/components/error/ErrorPageContent.tsx:23
@@ -14966,6 +15025,10 @@ msgstr "Status"
 msgid "Stay live for"
 msgstr "Залишатися в ефірі на"
 
+#: src/components/auth/SessionTimeoutWatcher.tsx:170
+msgid "Stay signed in"
+msgstr "Залишитися в системі"
+
 #: src/components/release/releases.ts:217
 msgid "Stay signed in on two devices, such as your phone and laptop."
 msgstr "Залишайтеся в системі на двох пристроях, наприклад на телефоні й ноутбуці."
@@ -15008,6 +15071,10 @@ msgstr "Досі не виходить? Напишіть на <0>{SUPPORT_EMAIL}
 #: src/routes/auth/CheckYourEmail.tsx:54
 msgid "Still stuck? Email <0>support@dembrane.com</0>."
 msgstr "Усе ще потрібна допомога? Напишіть на <0>support@dembrane.com</0>."
+
+#: src/components/auth/SessionTimeoutWatcher.tsx:160
+msgid "Still there?"
+msgstr "Ви ще тут?"
 
 #: src/routes/project/chat/ProjectChatRoute.tsx:800
 #: src/components/voice/VoiceTextField.tsx:93
@@ -15107,7 +15174,7 @@ msgstr "Надіслано через текстове поле"
 msgid "Subscribe to report notifications."
 msgstr "Підпишіться на сповіщення про звіти."
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:956
+#: src/components/dropzone/UploadConversationDropzone.tsx:959
 msgid "Success"
 msgstr "Success"
 
@@ -15242,7 +15309,7 @@ msgstr "Доступ для підтримки ввімкнено"
 #~ msgid "Supported formats: MP3, WAV, OGG, WEBM, M4A, MP4, AAC, FLAC, OPUS"
 #~ msgstr "Supported formats: MP3, WAV, OGG, WEBM, M4A, MP4, AAC, FLAC, OPUS"
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:688
+#: src/components/dropzone/UploadConversationDropzone.tsx:691
 msgid "Supported formats: MP3, WAV, OGG, WEBM, M4A, MP4, AAC, FLAC, OPUS, QTA"
 msgstr "Supported formats: MP3, WAV, OGG, WEBM, M4A, MP4, AAC, FLAC, OPUS, QTA"
 
@@ -15510,7 +15577,7 @@ msgstr "Дякуємо! Це дуже допомагає."
 msgid "That code did not work. Try again with a new code."
 msgstr "Цей код не підійшов. Спробуйте ще раз із новим кодом."
 
-#: src/routes/auth/Login.tsx:370
+#: src/routes/auth/Login.tsx:376
 msgid "That code didn't work. Try again with a fresh code from your authenticator app."
 msgstr "That code didn't work. Try again with a fresh code from your authenticator app."
 
@@ -16273,7 +16340,7 @@ msgstr "Це посилання на запрошення недійсне дл�
 msgid "This invite spans {0} billing contexts, each invoiced on its own:"
 msgstr "Це запрошення охоплює кілька платіжних контекстів ({0}), кожен оплачується окремо:"
 
-#: src/routes/settings/UserSettingsRoute.tsx:93
+#: src/routes/settings/UserSettingsRoute.tsx:96
 msgid "This is a map of every organisation and workspace you are a member of."
 msgstr "Це мапа кожної організації та робочого простору, де ви є учасником."
 
@@ -16686,6 +16753,11 @@ msgstr "Час"
 msgid "Time not recorded"
 msgstr "Час не зафіксовано"
 
+#: src/components/settings/SessionLimitsNote.tsx:24
+#: src/components/organisation/SessionPolicyCard.tsx:171
+msgid "Time-outs"
+msgstr "Обмеження часу"
+
 #: src/components/conversation/LiveFunnelSection.tsx:64
 #: src/components/conversation/ConversationDrilldownModal.tsx:70
 msgid "Timeline"
@@ -17095,7 +17167,7 @@ msgstr "Не вдається увійти? Напишіть на support@dembra
 #: src/components/map/MapPage.tsx:151
 #: src/components/map/panels/SpotlightPanel.tsx:414
 #: src/components/map/panels/HistoryPanel.tsx:165
-#: src/components/dropzone/UploadConversationDropzone.tsx:996
+#: src/components/dropzone/UploadConversationDropzone.tsx:999
 #: src/components/common/FetchErrorPanel.tsx:42
 #: src/components/common/FetchErrorPanel.tsx:52
 #: src/components/billing/BillingManager.tsx:1216
@@ -17526,8 +17598,8 @@ msgstr "Оновіть тариф робочого простору, щоб пе
 #: src/components/project/RecordingPausedNotice.tsx:98
 #: src/components/project/ProjectUploadSection.tsx:40
 #: src/components/project/ProjectUploadSection.tsx:53
-#: src/components/dropzone/UploadConversationDropzone.tsx:619
-#: src/components/dropzone/UploadConversationDropzone.tsx:633
+#: src/components/dropzone/UploadConversationDropzone.tsx:622
+#: src/components/dropzone/UploadConversationDropzone.tsx:636
 #: src/components/conversation/ProjectConversationsPanel.tsx:666
 #: src/components/conversation/ConversationAccordion.tsx:405
 #: src/components/conversation/ConversationAccordion.tsx:1113
@@ -17549,22 +17621,22 @@ msgstr "Завантажити аудіо"
 msgid "Upload avatar"
 msgstr "Upload avatar"
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:645
+#: src/components/dropzone/UploadConversationDropzone.tsx:648
 msgid "Upload complete"
 msgstr "Завантаження завершено"
 
 #~ msgid "Upload Complete"
 #~ msgstr "Upload Complete"
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:627
+#: src/components/dropzone/UploadConversationDropzone.tsx:630
 msgid "Upload conversations"
 msgstr "Upload conversations"
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:370
+#: src/components/dropzone/UploadConversationDropzone.tsx:373
 msgid "Upload failed. Please try again."
 msgstr "Upload failed. Please try again."
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:854
+#: src/components/dropzone/UploadConversationDropzone.tsx:857
 msgid "Upload files"
 msgstr "Завантажити файли"
 
@@ -17589,7 +17661,7 @@ msgstr "Завантажити логотип"
 #~ msgid "upload recordings"
 #~ msgstr "завантажувати записи"
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:646
+#: src/components/dropzone/UploadConversationDropzone.tsx:649
 msgid "Uploading audio files"
 msgstr "Завантаження аудіофайлів"
 
@@ -17665,7 +17737,7 @@ msgstr "Використання відстежується для вашої о
 msgid "Usage this cycle"
 msgstr "Використання за цей цикл"
 
-#: src/routes/auth/Login.tsx:738
+#: src/routes/auth/Login.tsx:747
 msgid "Use a different email"
 msgstr "Використати іншу пошту"
 
@@ -17692,7 +17764,7 @@ msgstr "Використовуйте італійську для чату, зв�
 msgid "Use latest results"
 msgstr "Використати останні результати"
 
-#: src/routes/auth/Login.tsx:750
+#: src/routes/auth/Login.tsx:759
 msgid "Use my password instead"
 msgstr "Натомість використати пароль"
 
@@ -17865,7 +17937,7 @@ msgstr "Verify"
 msgid "Verify"
 msgstr "Verify"
 
-#: src/routes/auth/Login.tsx:686
+#: src/routes/auth/Login.tsx:695
 msgid "Verify code"
 msgstr "Verify code"
 
@@ -18123,7 +18195,7 @@ msgstr "Не вдалося оновити ваш спосіб оплати. С�
 msgid "participant.modal.refine.info.reason"
 msgstr "Спершу нам потрібно трохи більше вашої розмови. Продовжуйте запис."
 
-#: src/routes/auth/Login.tsx:429
+#: src/routes/auth/Login.tsx:435
 msgid "We sent a new code to {codeEmail}."
 msgstr "Ми надіслали новий код на {codeEmail}."
 
@@ -18135,7 +18207,7 @@ msgstr "Ми надіслали нове посилання для підтве�
 msgid "We sent a new verification link. You can send another in {wait} seconds."
 msgstr "Ми надіслали нове посилання для підтвердження. Ви зможете надіслати ще одне через {wait} с."
 
-#: src/routes/auth/Login.tsx:561
+#: src/routes/auth/Login.tsx:570
 msgid "We sent a six-digit code to {codeEmail}."
 msgstr "Ми надіслали шестизначний код на {codeEmail}."
 
@@ -18221,14 +18293,14 @@ msgid "Webhooks come with a paid plan."
 msgstr "Вебхуки доступні на платному тарифі."
 
 #: src/routes/onboarding/OnboardingRoute.tsx:181
-#: src/routes/auth/Login.tsx:493
+#: src/routes/auth/Login.tsx:499
 #: src/portal/components/conversation/ConversationMessages.tsx:112
 #: src/features/sidebar/views/project/ProjectPortalView.tsx:29
 msgid "Welcome"
 msgstr "Welcome"
 
-#: src/routes/auth/Login.tsx:166
-#: src/routes/auth/Login.tsx:261
+#: src/routes/auth/Login.tsx:172
+#: src/routes/auth/Login.tsx:267
 msgid "Welcome back"
 msgstr "Welcome back"
 
@@ -18237,7 +18309,7 @@ msgid "Welcome back, {displayName}"
 msgstr "З поверненням, {displayName}"
 
 #: src/routes/onboarding/OnboardingRoute.tsx:727
-#: src/routes/auth/Login.tsx:166
+#: src/routes/auth/Login.tsx:172
 msgid "Welcome to dembrane"
 msgstr "Ласкаво просимо до dembrane"
 
@@ -18836,7 +18908,7 @@ msgid "You can now upload Apple Voice Memos (.qta and .m4a files)."
 msgstr "Тепер можна завантажувати записи з Диктофона Apple (файли .qta і .m4a)."
 
 #. placeholder {0}: MAX_FILES - selectedFiles.length
-#: src/components/dropzone/UploadConversationDropzone.tsx:478
+#: src/components/dropzone/UploadConversationDropzone.tsx:481
 msgid "You can only upload up to {MAX_FILES} files at a time. Only the first {0} files will be added."
 msgstr "You can only upload up to {MAX_FILES} files at a time. Only the first {0} files will be added."
 
@@ -19013,7 +19085,7 @@ msgstr "Ви ще не приєдналися до жодного робочог
 msgid "You left the workspace"
 msgstr "Ви покинули робочий простір"
 
-#: src/routes/auth/Login.tsx:465
+#: src/routes/auth/Login.tsx:471
 msgid "You must login with the same provider you used to sign up. If you face any issues, please contact support."
 msgstr "You must login with the same provider you used to sign up. If you face any issues, please contact support."
 
@@ -19029,9 +19101,25 @@ msgstr "You seem to be offline, please check your internet connection"
 msgid "You stopped this run."
 msgstr "Ви зупинили цей запуск."
 
+#: src/components/auth/SessionTimeoutNotice.tsx:17
+msgid "You were signed out because there was no activity. Log in to continue."
+msgstr "Ви вийшли із системи через відсутність активності. Увійдіть, щоб продовжити."
+
+#: src/components/auth/SessionTimeoutNotice.tsx:21
+msgid "You were signed out because your session reached its time limit. Log in to continue."
+msgstr "Ви вийшли із системи, бо час Вашого сеансу вичерпано. Увійдіть, щоб продовжити."
+
 #: src/components/workspace/gateWalls.ts:227
 msgid "You were trying to {action}."
 msgstr "Ви намагалися {action}."
+
+#: src/components/auth/SessionTimeoutWatcher.tsx:166
+msgid "You will be signed out in {left} without activity."
+msgstr "Без активності Вас буде виведено з системи через {left}."
+
+#: src/components/auth/SessionTimeoutWatcher.tsx:185
+msgid "You will be signed out soon"
+msgstr "Невдовзі Вас буде виведено з системи"
 
 #. placeholder {0}: selectedIds.length
 #: src/components/workspace/DiscoverableWorkspaces.tsx:427
@@ -19197,7 +19285,7 @@ msgstr "Ваш доступ до {0} завершився {1}."
 msgid "Your account can be signed in on up to two devices. Choose one to sign out so you can continue here."
 msgstr "У ваш обліковий запис можна ввійти щонайбільше на двох пристроях. Виберіть пристрій, на якому завершити сеанс, щоб продовжити тут."
 
-#: src/routes/auth/Login.tsx:285
+#: src/routes/auth/Login.tsx:291
 msgid "Your active devices changed. Choose a device again."
 msgstr "Ваші активні пристрої змінилися. Виберіть пристрій знову."
 
@@ -19258,7 +19346,7 @@ msgstr "Ваші зміни в цьому посібнику буде втрач
 msgid "Your email is not verified yet. Check your inbox for the verification link."
 msgstr "Вашу електронну пошту ще не підтверджено. Перевірте вхідні та перейдіть за посиланням для підтвердження."
 
-#: src/routes/auth/Login.tsx:498
+#: src/routes/auth/Login.tsx:504
 msgid "Your email is verified. Log in to continue."
 msgstr "Вашу електронну пошту підтверджено. Увійдіть, щоб продовжити."
 
@@ -19429,6 +19517,10 @@ msgstr "Вашу відповідь записано. Тепер ви может
 #: src/portal/components/conversation/ConversationMessages.tsx:228
 msgid "Your responses"
 msgstr "Your responses"
+
+#: src/components/auth/SessionTimeoutWatcher.tsx:191
+msgid "Your session ends in {left}. Save your work, then log in again."
+msgstr "Ваш сеанс завершиться через {left}. Збережіть роботу й увійдіть знову."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/present.ts:60

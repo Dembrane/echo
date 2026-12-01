@@ -22,6 +22,7 @@ import { ColorSchemeSettingsCard } from "@/components/settings/ColorSchemeSettin
 import { FontSizeSettingsCard } from "@/components/settings/FontSizeSettingsCard";
 import { LanguageSettingsCard } from "@/components/settings/LanguageSettingsCard";
 import { MyAccessCard } from "@/components/settings/MyAccessCard";
+import { SessionLimitsNote } from "@/components/settings/SessionLimitsNote";
 import { TwoFactorSettingsCard } from "@/components/settings/TwoFactorSettingsCard";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 
@@ -78,6 +79,8 @@ export const UserSettingsRoute = () => {
 									isLoading={isLoading}
 									isTwoFactorEnabled={isTwoFactorEnabled}
 								/>
+
+								<SessionLimitsNote />
 
 								<AuditLogsCard />
 							</Stack>

@@ -1804,6 +1804,11 @@ msgid "error.workspace.removed_from"
 msgstr "Vous avez été retiré de cet espace de travail. Demandez à un administrateur de l'espace de travail de vous réinviter."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/session.ts:5
+msgid "error.session.timed_out"
+msgstr "Vous avez été déconnecté après expiration du délai. Connectez-vous pour continuer."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/access.ts:13
 msgid "error.access.support_session_limited"
 msgstr "Vous êtes là pour le support : cette action revient aux administrateurs de l'espace de travail."

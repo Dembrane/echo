@@ -22,6 +22,10 @@ import { useLoginMutation } from "@/components/auth/hooks";
 import { LoginBlockedNotice } from "@/components/auth/LoginBlockedNotice";
 import { LoginRateLimitNotice } from "@/components/auth/LoginRateLimitNotice";
 import { ResendVerificationEmail } from "@/components/auth/ResendVerificationEmail";
+import {
+	isTimeoutReason,
+	SessionTimeoutNotice,
+} from "@/components/auth/SessionTimeoutNotice";
 import { SignedInElsewhere } from "@/components/auth/SignedInElsewhere";
 import { SignedInRecoveryNotice } from "@/components/auth/SignedInRecoveryNotice";
 import { useResendCooldown } from "@/components/auth/useResendCooldown";
@@ -57,6 +61,7 @@ import {
 	sendSignInCode,
 	signOut,
 } from "@/lib/auth";
+import { clearTimedOut } from "@/lib/sessionTimeout";
 import { testId } from "@/lib/testUtils";
 
 // const LoginWithProvider = ({
@@ -100,6 +105,10 @@ export const LoginRoute = () => {
 	// 2026-04-23 QA audit where a fresh signup ended up logged in as a
 	// different seeded user.
 	const lockedEmail = searchParams.get("email");
+	const reason = searchParams.get("reason");
+	const timedOut = isTimeoutReason(reason) ? reason : null;
+	// The reason is in the address now; a later sign-out starts with a clean slate.
+	useEffect(() => clearTimedOut(), []);
 
 	const { register, handleSubmit, setValue, getValues } = useForm<{
 		email: string;
@@ -499,12 +508,15 @@ export const LoginRoute = () => {
 						</Alert>
 					)}
 
-					{(searchParams.get("new") === "true" ||
-						!!searchParams.get("next")) && (
-						<Text>
-							<Trans>Please log in to continue.</Trans>
-						</Text>
-					)}
+					{timedOut && <SessionTimeoutNotice reason={timedOut} />}
+
+					{!timedOut &&
+						(searchParams.get("new") === "true" ||
+							!!searchParams.get("next")) && (
+							<Text>
+								<Trans>Please log in to continue.</Trans>
+							</Text>
+						)}
 
 					{signedInEmail && (
 						<SignedInRecoveryNotice

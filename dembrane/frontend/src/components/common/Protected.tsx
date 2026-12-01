@@ -1,5 +1,6 @@
 import type { PropsWithChildren } from "react";
 import { useAuthenticated } from "@/components/auth/hooks";
+import { SessionTimeoutWatcher } from "@/components/auth/SessionTimeoutWatcher";
 import { BeautifulLoading } from "@/components/common/BeautifulLoading";
 import { HostIdentitySync } from "@/lib/analytics/HostIdentitySync";
 
@@ -17,6 +18,7 @@ export const Protected = (props: PropsWithChildren) => {
 	return (
 		<>
 			<HostIdentitySync />
+			<SessionTimeoutWatcher />
 			{props.children}
 		</>
 	);

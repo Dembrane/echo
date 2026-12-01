@@ -21,6 +21,7 @@ import {
 } from "@/lib/auth";
 import { emitAuthCacheBoundary } from "@/lib/authCacheBoundary";
 import { ensureOk } from "@/lib/errors/read";
+import { clearTimedOut, timedOutReason } from "@/lib/sessionTimeout";
 import { isAuthPath } from "../utils/authPaths";
 import { describeAuthError } from "../utils/errorUtils";
 
@@ -195,6 +196,7 @@ export const useLoginMutation = () => {
 				clearAllDrafts();
 			}
 			emitAuthCacheBoundary();
+			clearTimedOut();
 			await queryClient.invalidateQueries({ queryKey: ["auth", "session"] });
 		},
 	});
@@ -282,10 +284,13 @@ export const useAuthenticated = (doRedirect = false, enabled = true) => {
 			const nextUrl = isAuthPath(location.pathname)
 				? undefined
 				: location.pathname + location.search + location.hash;
+			const timedOut = timedOutReason();
 			logoutMutation.mutate({
 				doRedirect,
 				next: nextUrl,
-				reason: searchParams.get("reason") ?? "",
+				reason: timedOut
+					? `${timedOut}_timeout`
+					: (searchParams.get("reason") ?? ""),
 			});
 		}
 	}, [
