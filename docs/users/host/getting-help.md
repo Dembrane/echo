@@ -15,7 +15,7 @@ Help sits at the bottom of the sidebar, in the section "Help". For a problem or 
 | See what changed in dembrane | "What's new" |
 | Read how something works | "Documentation" |
 | Have someone from dembrane look inside your workspace | Allow [support access](#let-dembrane-staff-into-your-workspace) |
-| Reach a person | "Support", then write to us at the top of the page. Email support@dembrane.com as a fallback |
+| Reach a person | "Support", then "New ticket". Email support@dembrane.com as a fallback |
 
 When the sidebar is collapsed, the Help entries sit behind a question mark.
 
@@ -53,25 +53,33 @@ Dutch start page.
 
 ## Support
 
-"Support", under "Help", is the way to reach a person. The form to write to us sits at the top
-of the page:
+"Support", under "Help", is the way to reach a person. It lists your tickets. "New ticket", at
+the top right, opens the form:
 
-1. Write a "Subject" and the "Details".
-2. Under "What is it?", choose "Something's wrong", "A question" or "An idea".
+1. Under "What is it?", choose "Something's wrong", "A question" or "An idea".
+2. Write a "Subject" and the "Details".
 3. Check the "Workspace" it is about. It starts on the workspace you are in.
 4. Paste a screenshot into "Details", or drop images on "Add images" (up to 4, 10 MB each).
-5. Press "Send". If something is still missing, the form says what.
+5. Press "Send". If something is still missing, the form says what. "Cancel" goes back to the
+   list.
 
-"About" names the thing you visited last, such as a conversation or a report. Pick another one,
-or "Nothing specific". "What we send" says what goes with the ticket: the page you came from (by
+The first time, when you have no tickets yet, the form is the Support page itself.
+
+Beside the form: "Who can see it", "What we send with it" and, when you have open tickets,
+"Already asked? Your open tickets", so you can follow one up instead of asking twice. "About",
+under the "Details", names the thing you visited last, such as a conversation or a report. Pick
+another one, or "Nothing specific". What we send with the ticket is the page you came from (by
 name when it is something you can open), the pages you visited in the last 30 minutes, your
 browser and the last error you saw.
+
+Once it is sent, the ticket's own page opens on what you wrote. That is where the answer lands.
 
 What you write stays when you leave the page or close "Give feedback", and comes back when you
 log in again on the same tab within 30 minutes of being signed out. Images stay while you move around the app. After a reload of the
 page the words are still there, and a line asks you to add the images again.
 
-Your tickets are listed below the form, newest first. "Answered" holds the ones where dembrane
+Your tickets are listed on the Support page, newest first, as one table: the number, the
+subject with the last message under it, the workspace, the status and when it last changed. "Answered" holds the ones where dembrane
 replied and waits for you, "Resolved" the ones that are done. Tickets your teammates raised that
 you can see are under "From my team". "Show more" at the end of the list loads older tickets. A
 count with a "+" means older tickets may add to it, and a search looks through older tickets too.
@@ -81,10 +89,11 @@ with a square before its subject, and the number of such tickets shows beside "S
 sidebar (a square dot on the question mark when the sidebar is collapsed). The tab that holds such
 a ticket is marked the same way, and the list opens on it. Opening the ticket clears the marks.
 
-Open a ticket to read it and reply. When you have your answer, press "Mark as solved". A reply
-opens a resolved ticket again.
+Open a ticket to read it and reply. Its page shows the conversation, and beside it "Got your
+answer?" with "Mark as solved" and a "Details" card: when it was received, when we first and
+last replied, the workspace, and who can see it. A reply opens a resolved ticket again.
 
-When an error message has a "Contact support" button, it takes you to the form with "Something's
+When an error message has a "Contact support" button, it opens "New ticket" with "Something's
 wrong" and a subject filled in. Anything you already wrote there stays. The error and the page
 you were on are sent with it.
 
