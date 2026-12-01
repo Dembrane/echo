@@ -217,7 +217,8 @@ const ActedOn = ({
 	const below = [id && name ? entry.object_label : null, where]
 		.filter(Boolean)
 		.join(" · ");
-	// A table's column takes its width from its words, so only a phone keeps them whole.
+	// A name in a table may be one long word its column has to break, so only a phone
+	// keeps these whole.
 	const words = (text: string) => (muted ? <WholeWords text={text} /> : text);
 	return (
 		<>
@@ -412,7 +413,7 @@ const EntryTable = ({
 							</Table.Td>
 							<Table.Td>
 								<Text size="sm" title={entry.action}>
-									{entry.action_label}
+									<WholeWords text={entry.action_label} />
 								</Text>
 							</Table.Td>
 							<Table.Td className="min-w-[180px] max-w-[280px]">
