@@ -173,6 +173,9 @@ export const LoginRoute = () => {
 	const finished = useRef(false);
 	const microsoftOnly =
 		requiredFor !== null && !ownerPassword && !otpRequired && !codeMode;
+	// The domain requires Microsoft and the password is an owner's backup: no emailed code
+	// and no new account for it, and Microsoft comes first.
+	const ownerBackup = requiredFor !== null && ownerPassword && !codeMode;
 
 	// Where a signed-in person goes: onboarding if unfinished, else ?next when it is safe,
 	// else the home list. Shared by the password and the emailed-code sign-in.
@@ -385,7 +388,9 @@ export const LoginRoute = () => {
 			return;
 		}
 		setEmailWanted(false);
-		clearNotices();
+		// Above an owner's password field the button sits under the notice, which stays so
+		// that the button does not move from under the pointer.
+		if (!ownerPassword) clearNotices();
 		void microsoft.start(email, searchParams);
 	};
 
@@ -578,6 +583,29 @@ export const LoginRoute = () => {
 		}
 	}, [otpRequired]);
 
+	const microsoftButton = (
+		<>
+			<Button
+				size="md"
+				fullWidth
+				loading={microsoft.leaving}
+				onClick={signInWithMicrosoft}
+				{...testId("auth-login-microsoft")}
+			>
+				<Trans>Log in with Microsoft</Trans>
+			</Button>
+			{/* Beside the button that asked, not at the top of the page. */}
+			{emailWanted && (
+				<Alert>
+					<Trans>
+						Enter your work email above, then choose Log in with Microsoft.
+					</Trans>
+				</Alert>
+			)}
+			{microsoft.error && <Alert color="red">{microsoft.error}</Alert>}
+		</>
+	);
+
 	return (
 		<div className="h-full w-full">
 			{elsewhere && (
@@ -648,7 +676,7 @@ export const LoginRoute = () => {
 
 					{blocked && (
 						<LoginBlockedNotice
-							onUseCode={codeMode ? undefined : switchToCode}
+							onUseCode={codeMode || ownerBackup ? undefined : switchToCode}
 						/>
 					)}
 
@@ -721,6 +749,7 @@ export const LoginRoute = () => {
 								{unverifiedEmail && !otpRequired && (
 									<ResendVerificationEmail email={unverifiedEmail} />
 								)}
+								{ownerBackup && !otpRequired && microsoftButton}
 
 								{otpRequired ? (
 									<Stack gap="xs">
@@ -819,7 +848,9 @@ export const LoginRoute = () => {
 										type="submit"
 										fullWidth
 										loading={
-											loginMutation.isPending || continuing || microsoft.leaving
+											loginMutation.isPending ||
+											continuing ||
+											(microsoftOnly && microsoft.leaving)
 										}
 										disabled={!microsoftOnly && loginWait.wait > 0}
 										{...testId("auth-login-submit-button")}
@@ -922,7 +953,7 @@ export const LoginRoute = () => {
 							<Stack gap="xs" align="center">
 								{/* The blocked notice offers the code itself, as every notice
 								    carries its own way out; one offer on the page is enough. */}
-								{!blocked && (
+								{!blocked && !ownerBackup && (
 									<Button
 										variant="subtle"
 										color="gray"
@@ -945,36 +976,12 @@ export const LoginRoute = () => {
 						)
 					)}
 
-					{!finishing && !microsoftOnly && (
+					{!finishing && !microsoftOnly && !ownerBackup && (
 						<>
 							<Divider variant="dashed" label={t`or`} labelPosition="center" />
 
 							<Stack gap="sm">
-								{!codeMode && !otpRequired && (
-									<>
-										<Button
-											size="md"
-											fullWidth
-											loading={microsoft.leaving}
-											onClick={signInWithMicrosoft}
-											{...testId("auth-login-microsoft")}
-										>
-											<Trans>Log in with Microsoft</Trans>
-										</Button>
-										{/* Beside the button that asked, not at the top of the page. */}
-										{emailWanted && (
-											<Alert>
-												<Trans>
-													Enter your work email above, then choose Log in with
-													Microsoft.
-												</Trans>
-											</Alert>
-										)}
-										{microsoft.error && (
-											<Alert color="red">{microsoft.error}</Alert>
-										)}
-									</>
-								)}
+								{!codeMode && !otpRequired && microsoftButton}
 								<Button
 									component={I18nLink}
 									to="/register"

@@ -855,6 +855,23 @@ it("a stale device choice refreshes the list and requires another explicit selec
 	expect(screen.getByTestId("auth-login-elsewhere")).toBeTruthy();
 }, 15_000);
 
+/**
+ * The password is an owner's backup: Microsoft stands above it, and neither of the ways in
+ * that the domain refuses is offered.
+ */
+const expectOwnerBackup = () => {
+	expect(screen.queryByTestId("auth-login-code-mode")).toBeNull();
+	expect(screen.queryByTestId("auth-login-register-button")).toBeNull();
+	screen.getByTestId("auth-login-forgot-password-link");
+	expect(
+		screen
+			.getByTestId("auth-login-microsoft")
+			.compareDocumentPosition(
+				screen.getByTestId("auth-login-password-input"),
+			) & Node.DOCUMENT_POSITION_FOLLOWING,
+	).toBeTruthy();
+};
+
 it("an address whose organisation signs in with Microsoft shows the button in place of the password", async () => {
 	stubFetch((url) =>
 		url.endsWith("/auth/org-sign-in/discover")
@@ -872,6 +889,7 @@ it("an address whose organisation signs in with Microsoft shows the button in pl
 	// An owner may ask for the password back.
 	fireEvent.click(screen.getByTestId("auth-login-owner-password"));
 	await screen.findByTestId("auth-login-password-input");
+	expectOwnerBackup();
 });
 
 it("a password refused for the domain says so, with the Microsoft button", async () => {
@@ -889,9 +907,12 @@ it("a password refused for the domain says so, with the Microsoft button", async
 	);
 	// An owner's typo is put right where it was made.
 	expect(screen.getByTestId("auth-login-password-input")).toBeTruthy();
+	expectOwnerBackup();
 	expect(toasts).toHaveLength(0);
 	expect(events("user_login_failed")).toEqual([]);
 	fireEvent.click(screen.getByTestId("auth-login-microsoft"));
+	// It leaves for Microsoft without sending the password form.
+	screen.getByText(/Check your password and try again\./);
 	await waitFor(() =>
 		expect(
 			calls.find((c) => c.url.endsWith("/auth/org-sign-in/start"))?.body,
@@ -922,6 +943,23 @@ it("a refused password reads the same after asking for the password as an owner"
 	fireEvent.click(screen.getByTestId("auth-login-submit-button"));
 	await screen.findByText(/Check your password and try again\./);
 	expect(screen.getByTestId("auth-login-password-input")).toBeTruthy();
+	expectOwnerBackup();
+});
+
+it("another address gets the emailed code and a new account back", async () => {
+	stubFetch((url) =>
+		url.endsWith("/auth/sign-in/email")
+			? json(403, { code: "SSO_REQUIRED" })
+			: undefined,
+	);
+	wrap(<LoginRoute />, "/login");
+	logIn("someone@example.org");
+	await screen.findByText(/Check your password and try again\./);
+	fireEvent.change(screen.getByTestId("auth-login-email-input"), {
+		target: { value: "someone@example.com" },
+	});
+	await screen.findByTestId("auth-login-code-mode");
+	screen.getByTestId("auth-login-register-button");
 });
 
 it("the Microsoft button asks for an email address first", async () => {
