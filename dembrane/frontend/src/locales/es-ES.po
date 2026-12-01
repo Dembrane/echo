@@ -2746,7 +2746,7 @@ msgstr "Registros de auditoría exportados a CSV"
 msgid "Audit logs exported to JSON"
 msgstr "Registros de auditoría exportados a JSON"
 
-#: src/routes/auth/Login.tsx:757
+#: src/routes/auth/Login.tsx:728
 #: src/components/settings/TwoFactorSettingsCard.tsx:224
 #: src/components/settings/TwoFactorSettingsCard.tsx:349
 msgid "Authenticator code"
@@ -2862,7 +2862,7 @@ msgstr "Volver a las conversaciones"
 msgid "Back to live"
 msgstr "Volver al directo"
 
-#: src/routes/auth/RequestPasswordReset.tsx:64
+#: src/routes/auth/RequestPasswordReset.tsx:61
 #: src/components/auth/SignedInElsewhere.tsx:163
 msgid "Back to log in"
 msgstr "Volver al inicio de sesión"
@@ -4688,7 +4688,7 @@ msgid "Create account"
 msgstr "Crear cuenta"
 
 #: src/routes/auth/Register.tsx:180
-#: src/routes/auth/Login.tsx:992
+#: src/routes/auth/Login.tsx:950
 msgid "Create an account"
 msgstr "Crear una cuenta"
 
@@ -5779,11 +5779,11 @@ msgstr "Editar una conversación ya no provoca el correspondiente error al guard
 msgid "Editor section"
 msgstr "Sección del editor"
 
+#: src/routes/auth/RequestPasswordReset.tsx:69
 #: src/routes/auth/RequestPasswordReset.tsx:72
-#: src/routes/auth/RequestPasswordReset.tsx:75
-#: src/routes/auth/Login.tsx:689
-#: src/routes/auth/Login.tsx:794
-#: src/routes/auth/Login.tsx:806
+#: src/routes/auth/Login.tsx:660
+#: src/routes/auth/Login.tsx:765
+#: src/routes/auth/Login.tsx:777
 #: src/portal/components/ParticipantShareModal.tsx:135
 #: src/components/settings/AccountSettingsCard.tsx:182
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:351
@@ -5800,11 +5800,11 @@ msgstr "Enviar un correo a {name}"
 msgid "Email address"
 msgstr "Dirección de correo electrónico"
 
-#: src/routes/auth/Login.tsx:707
+#: src/routes/auth/Login.tsx:678
 msgid "Email me a code"
 msgstr "Enviarme un código por correo"
 
-#: src/routes/auth/Login.tsx:963
+#: src/routes/auth/Login.tsx:921
 #: src/components/auth/LoginBlockedNotice.tsx:37
 msgid "Email me a sign-in code instead"
 msgstr "Enviarme un código de acceso por correo"
@@ -5946,7 +5946,7 @@ msgstr "Ingresa el nombre del archivo (sin extensión)"
 msgid "Enter new password"
 msgstr "Introduzca la nueva contraseña"
 
-#: src/routes/auth/Login.tsx:408
+#: src/routes/auth/Login.tsx:413
 msgid "Enter the 6-digit code from your authenticator app."
 msgstr "Ingresa el código de 6 dígitos de tu aplicación de autenticación."
 
@@ -5969,10 +5969,6 @@ msgstr "Ingresa tu contraseña"
 
 #~ msgid "Enter your query"
 #~ msgstr "Ingresa tu consulta"
-
-#: src/routes/auth/Login.tsx:600
-msgid "Enter your work email above, then choose Log in with Microsoft."
-msgstr "Introduce tu correo del trabajo arriba y elige Iniciar sesión con Microsoft."
 
 #: src/components/conversation/ConversationEdit.tsx:97
 msgid "Entered by the participant on the portal"
@@ -6790,7 +6786,7 @@ msgstr "Previsión"
 msgid "Forgetting a saved memory"
 msgstr "Olvidando un recuerdo guardado"
 
-#: src/routes/auth/Login.tsx:973
+#: src/routes/auth/Login.tsx:931
 msgid "Forgot your password?"
 msgstr "¿Olvidaste tu contraseña?"
 
@@ -7482,7 +7478,7 @@ msgid "Idle"
 msgstr "Inactivo"
 
 #. placeholder {0}: requestPasswordResetMutation.variables
-#: src/routes/auth/RequestPasswordReset.tsx:55
+#: src/routes/auth/RequestPasswordReset.tsx:52
 msgid "If an account exists for <0>{0}</0>, we sent it a link to reset your password. Check your inbox and spam folder."
 msgstr "Si existe una cuenta para <0>{0}</0>, le hemos enviado un enlace para restablecer tu contraseña. Revisa tu bandeja de entrada y la carpeta de spam."
 
@@ -7701,7 +7697,7 @@ msgstr "Título de la introducción"
 msgid "Invalid code. Please request a new one."
 msgstr "Código inválido. Por favor solicita uno nuevo."
 
-#: src/routes/auth/Login.tsx:546
+#: src/routes/auth/Login.tsx:549
 msgid "Invalid credentials."
 msgstr "Credenciales inválidas."
 
@@ -8707,12 +8703,12 @@ msgstr "Bloqueado para coincidir con la invitación. Para usar otra dirección, 
 
 #: src/routes/invite/AcceptInviteRoute.tsx:285
 #: src/routes/auth/VerifyEmail.tsx:187
-#: src/routes/auth/Login.tsx:738
-#: src/routes/auth/Login.tsx:863
+#: src/routes/auth/Login.tsx:709
+#: src/routes/auth/Login.tsx:832
 msgid "Log in"
 msgstr "Iniciar sesión"
 
-#: src/routes/auth/Login.tsx:104
+#: src/routes/auth/Login.tsx:109
 msgid "Log in | dembrane"
 msgstr "Iniciar sesión | dembrane"
 
@@ -8727,12 +8723,6 @@ msgstr "Iniciar sesión de nuevo"
 #: src/routes/invite/AcceptInviteRoute.tsx:273
 msgid "Log in to {resolvedWorkspaceName} to continue."
 msgstr "Inicia sesión en {resolvedWorkspaceName} para continuar."
-
-#: src/routes/auth/Login.tsx:595
-#: src/routes/auth/Login.tsx:861
-#: src/components/auth/microsoft/MicrosoftRequiredNotice.tsx:43
-msgid "Log in with Microsoft"
-msgstr "Iniciar sesión con Microsoft"
 
 #: src/features/sidebar/shell/UserMenu.tsx:201
 msgid "Log out"
@@ -8751,10 +8741,6 @@ msgstr "Cerrar sesión y usar el correo invitado"
 #: src/components/chat/agenticToolActivity.ts:171
 msgid "Logging this with the dembrane team"
 msgstr "Registrando esto con el equipo de dembrane"
-
-#: src/routes/auth/Login.tsx:658
-msgid "Logging you in"
-msgstr "Iniciando sesión"
 
 #~ msgid "Login"
 #~ msgstr "Iniciar sesión"
@@ -9118,30 +9104,6 @@ msgstr "Metodología actualizada"
 #: src/portal/components/conversation/audio/PermissionErrorModal.tsx:25
 msgid "Microphone access is still denied. Please check your settings and try again."
 msgstr "El acceso al micrófono sigue denegado. Por favor verifica tu configuración e intenta de nuevo."
-
-#: src/components/auth/microsoft/ssoErrors.ts:46
-msgid "Microsoft did not respond. Try again in a few minutes."
-msgstr "Microsoft no respondió. Inténtalo de nuevo en unos minutos."
-
-#: src/components/auth/microsoft/ssoErrors.ts:38
-msgid "Microsoft did not share your email address. Ask your IT admin to add it to your account."
-msgstr "Microsoft no compartió tu dirección de correo electrónico. Pide al administrador de TI que la añada a tu cuenta."
-
-#: src/components/auth/microsoft/ssoErrors.ts:50
-msgid "Microsoft sign-in has expired for your organisation. Ask your organisation admin."
-msgstr "El inicio de sesión con Microsoft ha caducado para tu organización. Consulta con tu administrador de la organización."
-
-#: src/components/auth/microsoft/ssoErrors.ts:48
-msgid "Microsoft sign-in is not set up correctly. Ask your organisation admin."
-msgstr "El inicio de sesión con Microsoft no está bien configurado. Consulta con tu administrador de la organización."
-
-#: src/components/auth/microsoft/useMicrosoftSignIn.ts:48
-msgid "Microsoft sign-in is not set up for this email address."
-msgstr "El inicio de sesión con Microsoft no está configurado para esta dirección de correo electrónico."
-
-#: src/components/auth/microsoft/ssoErrors.ts:44
-msgid "Microsoft sign-in was cancelled."
-msgstr "Se canceló el inicio de sesión con Microsoft."
 
 #: src/routes/admin/FreeLimitsPanel.tsx:219
 msgid "min"
@@ -9690,7 +9652,7 @@ msgstr "Ningún chat coincide con tu búsqueda."
 msgid "No chats yet."
 msgstr "Aún no hay chats."
 
-#: src/routes/auth/Login.tsx:900
+#: src/routes/auth/Login.tsx:869
 msgid "No code after a minute? Check the address above and your spam folder. If someone shared a dembrane page with you, ask them to add you."
 msgstr "¿Ningún código después de un minuto? Revisa la dirección de arriba y mira en tu carpeta de spam. Si alguien compartió contigo una página de dembrane, pídele que te añada."
 
@@ -10740,7 +10702,7 @@ msgstr "Abrir espacio de trabajo"
 msgid "Open workspace actions"
 msgstr "Abrir acciones del espacio de trabajo"
 
-#: src/routes/auth/Login.tsx:785
+#: src/routes/auth/Login.tsx:756
 msgid "Open your authenticator app and enter the current six-digit code."
 msgstr "Abre tu aplicación de autenticación e ingresa el código actual de seis dígitos."
 
@@ -10791,7 +10753,7 @@ msgid "Options"
 msgstr "Opciones"
 
 #: src/routes/auth/Register.tsx:405
-#: src/routes/auth/Login.tsx:981
+#: src/routes/auth/Login.tsx:939
 msgid "or"
 msgstr "o"
 
@@ -10872,10 +10834,6 @@ msgstr "Organización no encontrada"
 #: src/components/invite/InviteResultsList.tsx:102
 msgid "Organisation only"
 msgstr "Solo de la organización"
-
-#: src/routes/auth/Login.tsx:948
-msgid "Organisation owner? Use your password"
-msgstr "¿Eres propietario de la organización? Usa tu contraseña"
 
 #: src/components/workspace/OrganisationUsageRollup.tsx:518
 msgid "Organisation usage"
@@ -11172,8 +11130,8 @@ msgid "Partner workspace, billed separately from the organisation."
 msgstr "Espacio de trabajo asociado, facturado por separado de la organización."
 
 #: src/routes/auth/Register.tsx:312
-#: src/routes/auth/Login.tsx:826
-#: src/routes/auth/Login.tsx:830
+#: src/routes/auth/Login.tsx:795
+#: src/routes/auth/Login.tsx:799
 msgid "Password"
 msgstr "Contraseña"
 
@@ -11471,7 +11429,7 @@ msgstr "Por favor, habilite la participación para habilitar el uso compartido"
 msgid "Please enter a valid email."
 msgstr "Por favor, ingrese un correo electrónico válido."
 
-#: src/routes/auth/Login.tsx:635
+#: src/routes/auth/Login.tsx:624
 msgid "Please log in to continue."
 msgstr "Inicia sesión para continuar."
 
@@ -12968,14 +12926,14 @@ msgstr "Solicitud rechazada."
 #~ msgid "Request failed"
 #~ msgstr ""
 
-#: src/routes/auth/RequestPasswordReset.tsx:40
+#: src/routes/auth/RequestPasswordReset.tsx:41
 msgid "Request password reset"
 msgstr "Solicitar restablecimiento de contraseña"
 
 #~ msgid "Request Password Reset"
 #~ msgstr "Solicitar Restablecimiento de Contraseña"
 
-#: src/routes/auth/RequestPasswordReset.tsx:15
+#: src/routes/auth/RequestPasswordReset.tsx:16
 msgid "Request password reset | dembrane"
 msgstr "Solicitar restablecimiento de contraseña | dembrane"
 
@@ -14033,12 +13991,12 @@ msgstr "Enviar"
 msgid "Send {0} invites"
 msgstr "Enviar {0} invitaciones"
 
-#: src/routes/auth/Login.tsx:889
+#: src/routes/auth/Login.tsx:858
 msgid "Send a new code"
 msgstr "Enviar un nuevo código"
 
 #. placeholder {0}: resendCooldown.wait
-#: src/routes/auth/Login.tsx:887
+#: src/routes/auth/Login.tsx:856
 msgid "Send a new code in {0}s"
 msgstr "Enviar un nuevo código en {0} s"
 
@@ -14069,7 +14027,7 @@ msgstr "Enviar nota"
 msgid "Send request"
 msgstr "Enviar solicitud"
 
-#: src/routes/auth/RequestPasswordReset.tsx:89
+#: src/routes/auth/RequestPasswordReset.tsx:86
 msgid "Send reset link"
 msgstr "Enviar enlace de restablecimiento"
 
@@ -14694,7 +14652,7 @@ msgid "participant.modal.s3check.message"
 msgstr "Algo está bloqueando tu conexión. Tu audio no se guardará a menos que se resuelva este problema."
 
 #: src/routes/project/conversation/ProjectConversationRoute.tsx:243
-#: src/routes/auth/Login.tsx:314
+#: src/routes/auth/Login.tsx:319
 #: src/components/report/reportError.ts:22
 #: src/components/project/ProjectAccessGuard.tsx:109
 #: src/components/error/ErrorPageContent.tsx:23
@@ -15552,7 +15510,7 @@ msgstr "¡Gracias! Eso ayuda mucho."
 msgid "That code did not work. Try again with a new code."
 msgstr "Ese código no funcionó. Inténtalo de nuevo con uno nuevo."
 
-#: src/routes/auth/Login.tsx:430
+#: src/routes/auth/Login.tsx:435
 msgid "That code didn't work. Try again with a fresh code from your authenticator app."
 msgstr "Ese código no funcionó. Inténtalo de nuevo con un código nuevo de tu aplicación de autenticación."
 
@@ -15574,10 +15532,6 @@ msgstr "No ha funcionado. Hemos guardado tu grabación."
 #: src/components/voice/VoiceInputError.tsx:47
 msgid "That is a lot of voice notes in a short time. Type it instead, or try again later."
 msgstr "Son muchas notas de voz en poco tiempo. Escríbelo en su lugar o inténtalo más tarde."
-
-#: src/components/auth/microsoft/ssoErrors.ts:32
-msgid "That Microsoft account is from another organisation or is a personal account. Log in with your work account."
-msgstr "Esa cuenta de Microsoft es de otra organización o es una cuenta personal. Inicia sesión con tu cuenta de trabajo."
 
 #: src/components/voice/VoiceInputError.tsx:39
 msgid "That recording is too long to send. Record a shorter note."
@@ -15847,10 +15801,6 @@ msgstr "El enlace para añadir una voz, en la esquina del escenario."
 msgid "The live popcorn deck and the canvases built for this project live here."
 msgstr "La presentación en vivo de Popcorn y los lienzos creados para este proyecto están aquí."
 
-#: src/components/auth/microsoft/ssoErrors.ts:54
-msgid "The login took too long or was already used. Start again."
-msgstr "El inicio de sesión ha tardado demasiado o ya se ha utilizado. Vuelve a empezar."
-
 #. placeholder {0}: failedAttempt.error ?? ""
 #: src/components/map/MapPage.tsx:779
 msgid "The map could not be generated. {0}"
@@ -16115,10 +16065,6 @@ msgstr "No hay otros espacios de trabajo a los que puedas mover estos proyectos.
 msgid "There are no other workspaces you can move this project into."
 msgstr "No hay otros espacios de trabajo a los que puedas mover este proyecto."
 
-#: src/components/auth/microsoft/ssoErrors.ts:34
-msgid "There is no dembrane account or invitation for your email address. Ask your organisation admin to invite you."
-msgstr "No hay ninguna cuenta de dembrane ni invitación para tu dirección de correo. Pide al administrador de tu organización que te invite."
-
 #~ msgid "There was an error cloning your project. Please try again or contact support."
 #~ msgstr "Hubo un error al clonar tu proyecto. Por favor, inténtalo de nuevo o contacta al soporte."
 
@@ -16188,10 +16134,6 @@ msgstr "Esta cuenta tiene una suscripción activa. Pídele al cliente que la can
 
 #~ msgid "This account is logged in somewhere else"
 #~ msgstr "Esta cuenta tiene una sesión iniciada en otro lugar"
-
-#: src/components/auth/microsoft/ssoErrors.ts:52
-msgid "This account is not active."
-msgstr "Esta cuenta no está activa."
 
 #: src/routes/admin/AdminSettingsRoute.tsx:2906
 msgid "This area is for dembrane staff. If you think you should have access, email support@dembrane.com."
@@ -17723,7 +17665,7 @@ msgstr "El uso se registra para tu organización. Puedes verlo en los ajustes de
 msgid "Usage this cycle"
 msgstr "Uso en este ciclo"
 
-#: src/routes/auth/Login.tsx:916
+#: src/routes/auth/Login.tsx:885
 msgid "Use a different email"
 msgstr "Usar otro correo"
 
@@ -17750,7 +17692,7 @@ msgstr "Usa italiano para el chat, los informes, la transcripción y las tarjeta
 msgid "Use latest results"
 msgstr "Usar los últimos resultados"
 
-#: src/routes/auth/Login.tsx:928
+#: src/routes/auth/Login.tsx:897
 msgid "Use my password instead"
 msgstr "Usar mi contraseña en su lugar"
 
@@ -17923,7 +17865,7 @@ msgstr "Verificar"
 msgid "Verify"
 msgstr "Verify"
 
-#: src/routes/auth/Login.tsx:859
+#: src/routes/auth/Login.tsx:828
 msgid "Verify code"
 msgstr "Verificar código"
 
@@ -18114,10 +18056,6 @@ msgstr "Mira el vídeo para conocer las organizaciones, los espacios de trabajo 
 msgid "participant.alert.microphone.access.issue"
 msgstr "No podemos escucharte. Por favor, intenta cambiar tu micrófono o acercarte un poco más al dispositivo."
 
-#: src/routes/auth/Login.tsx:647
-msgid "We could not log you in. Choose Log in with Microsoft to try again."
-msgstr "No pudimos iniciar tu sesión. Elige Iniciar sesión con Microsoft para volver a intentarlo."
-
 #. js-lingui-explicit-id
 #: src/lib/errors/present.ts:47
 msgid "error.fallback.network"
@@ -18185,7 +18123,7 @@ msgstr "No pudimos actualizar tu método de pago. El anterior sigue activo. Por 
 msgid "participant.modal.refine.info.reason"
 msgstr "Primero necesitamos un poco más de vuestra conversación. Seguid grabando."
 
-#: src/routes/auth/Login.tsx:511
+#: src/routes/auth/Login.tsx:514
 msgid "We sent a new code to {codeEmail}."
 msgstr "Enviamos un nuevo código a {codeEmail}."
 
@@ -18197,7 +18135,7 @@ msgstr "Hemos enviado un nuevo enlace de verificación."
 msgid "We sent a new verification link. You can send another in {wait} seconds."
 msgstr "Hemos enviado un nuevo enlace de verificación. Puedes enviar otro en {wait} segundos."
 
-#: src/routes/auth/Login.tsx:715
+#: src/routes/auth/Login.tsx:686
 msgid "We sent a six-digit code to {codeEmail}."
 msgstr "Enviamos un código de seis dígitos a {codeEmail}."
 
@@ -18283,14 +18221,14 @@ msgid "Webhooks come with a paid plan."
 msgstr "Los webhooks están incluidos en un plan de pago."
 
 #: src/routes/onboarding/OnboardingRoute.tsx:181
-#: src/routes/auth/Login.tsx:623
+#: src/routes/auth/Login.tsx:612
 #: src/portal/components/conversation/ConversationMessages.tsx:112
 #: src/features/sidebar/views/project/ProjectPortalView.tsx:29
 msgid "Welcome"
 msgstr "Bienvenido"
 
-#: src/routes/auth/Login.tsx:194
-#: src/routes/auth/Login.tsx:289
+#: src/routes/auth/Login.tsx:199
+#: src/routes/auth/Login.tsx:294
 msgid "Welcome back"
 msgstr "Bienvenido de nuevo"
 
@@ -18299,7 +18237,7 @@ msgid "Welcome back, {displayName}"
 msgstr "¡Te damos la bienvenida de nuevo, {displayName}!"
 
 #: src/routes/onboarding/OnboardingRoute.tsx:727
-#: src/routes/auth/Login.tsx:194
+#: src/routes/auth/Login.tsx:199
 msgid "Welcome to dembrane"
 msgstr "Te damos la bienvenida a dembrane"
 
@@ -19015,10 +18953,6 @@ msgstr "Has cambiado tu micrófono. Por favor, haz clic en \"Continuar\", para c
 msgid "You have no recording left this month."
 msgstr "No te queda tiempo de grabación este mes."
 
-#: src/components/auth/microsoft/ssoErrors.ts:40
-msgid "You have not been given access to dembrane in Microsoft. Ask your IT admin."
-msgstr "No se te ha dado acceso a dembrane en Microsoft. Consulta con tu administrador de TI."
-
 #: src/portal/routes/ProjectUnsubscribe.tsx:59
 msgid "You have successfully unsubscribed."
 msgstr "Has desuscribido con éxito."
@@ -19079,7 +19013,7 @@ msgstr "Aún no te has unido a ningún espacio de trabajo de esta organización.
 msgid "You left the workspace"
 msgstr "Has salido del espacio de trabajo"
 
-#: src/routes/auth/Login.tsx:551
+#: src/routes/auth/Login.tsx:554
 msgid "You must login with the same provider you used to sign up. If you face any issues, please contact support."
 msgstr "Debes iniciar sesión con el mismo proveedor con el que te registraste. Si encuentras algún problema, por favor contáctanos."
 
@@ -19263,7 +19197,7 @@ msgstr "Tu acceso a {0} terminó el {1}."
 msgid "Your account can be signed in on up to two devices. Choose one to sign out so you can continue here."
 msgstr "Tu cuenta puede tener la sesión iniciada en un máximo de dos dispositivos. Elige uno para cerrar su sesión y poder continuar aquí."
 
-#: src/routes/auth/Login.tsx:313
+#: src/routes/auth/Login.tsx:318
 msgid "Your active devices changed. Choose a device again."
 msgstr "Tus dispositivos activos han cambiado. Elige un dispositivo de nuevo."
 
@@ -19316,10 +19250,6 @@ msgstr "No se guardará tu borrador."
 msgid "Your edits to this guide are lost and it goes back to the default text."
 msgstr "Tus cambios en esta guía se perderán y volverá al texto predeterminado."
 
-#: src/components/auth/microsoft/ssoErrors.ts:36
-msgid "Your email domain is not set up for this organisation's Microsoft sign-in. Ask your organisation admin."
-msgstr "El dominio de tu correo no está configurado para el inicio de sesión con Microsoft de esta organización. Consulta con el administrador de tu organización."
-
 #: src/routes/auth/VerifyEmail.tsx:122
 #~ msgid "Your email is already verified"
 #~ msgstr "Tu correo ya está verificado"
@@ -19328,7 +19258,7 @@ msgstr "El dominio de tu correo no está configurado para el inicio de sesión c
 msgid "Your email is not verified yet. Check your inbox for the verification link."
 msgstr "Tu correo aún no está verificado. Revisa tu bandeja de entrada para ver el enlace de verificación."
 
-#: src/routes/auth/Login.tsx:628
+#: src/routes/auth/Login.tsx:617
 msgid "Your email is verified. Log in to continue."
 msgstr "Tu correo está verificado. Inicia sesión para continuar."
 
@@ -19370,10 +19300,6 @@ msgstr "Tu invitación sigue pendiente. Inténtalo de nuevo cuando el administra
 msgid "Your invite was already accepted, but you're no longer a member of {resolvedWorkspaceName}. Ask the admin to re-invite you."
 msgstr "Ya habías aceptado tu invitación, pero ya no eres miembro de {resolvedWorkspaceName}. Pide al administrador que te vuelva a invitar."
 
-#: src/components/auth/microsoft/ssoErrors.ts:42
-msgid "Your IT admin still needs to approve dembrane in Microsoft."
-msgstr "Tu administrador de TI aún debe aprobar dembrane en Microsoft."
-
 #: src/components/billing/BillingManager.tsx:1209
 msgid "Your last payment didn't go through. Your plan stays active. Update your payment method or retry the charge to settle up."
 msgstr "No se pudo procesar tu último pago. Tu plan sigue activo. Actualiza tu método de pago o reintenta el cobro para ponerte al día."
@@ -19410,19 +19336,6 @@ msgstr "Tu organización está en el plan Free por defecto. Un solo plan cubre c
 #: src/routes/onboarding/OnboardingRoute.tsx:770
 msgid "Your organisation is waiting for you. Click continue to join."
 msgstr "Tu organización te está esperando. Haz clic en continuar para unirte."
-
-#: src/routes/auth/Login.tsx:822
-#: src/components/auth/microsoft/MicrosoftRequiredNotice.tsx:30
-msgid "Your organisation logs in with Microsoft."
-msgstr "Tu organización inicia sesión con Microsoft."
-
-#: src/routes/auth/RequestPasswordReset.tsx:47
-msgid "Your organisation logs in with Microsoft. If you are an owner with two-step verification, we sent you an email to reset your password."
-msgstr "Tu organización inicia sesión con Microsoft. Si eres propietario con verificación en dos pasos, te hemos enviado un correo electrónico para restablecer tu contraseña."
-
-#: src/routes/auth/Login.tsx:451
-msgid "Your organisation logs in with Microsoft. Owner with two-step verification? Check your password and try again."
-msgstr "Tu organización inicia sesión con Microsoft. ¿Eres propietario con verificación en dos pasos? Comprueba tu contraseña e inténtalo de nuevo."
 
 #: src/routes/onboarding/OnboardingRoute.tsx:822
 #: src/components/organisation/CreateOrganisationModal.tsx:227

@@ -14,6 +14,7 @@ const config: LinguiConfig = {
 				"<rootDir>/src/components/project/brief/**",
 				"<rootDir>/src/components/project/advanced/**",
 				"<rootDir>/src/components/organisation/microsoft/**",
+				"<rootDir>/src/components/auth/microsoft/**",
 			],
 			include: ["src"],
 			path: "<rootDir>/src/locales/{locale}",
@@ -49,9 +50,12 @@ const config: LinguiConfig = {
 			path: "<rootDir>/src/components/project/portal-editor/locales/{locale}",
 		},
 		{
-			// Organisation settings' Microsoft sign-in, loaded when the card shows
-			// (src/components/organisation/microsoft/i18n.ts).
-			include: ["<rootDir>/src/components/organisation/microsoft"],
+			// Microsoft sign-in: organisation settings' card and what the log in pages add,
+			// loaded when either shows (src/components/organisation/microsoft/i18n.ts).
+			include: [
+				"<rootDir>/src/components/organisation/microsoft",
+				"<rootDir>/src/components/auth/microsoft",
+			],
 			path: "<rootDir>/src/components/organisation/microsoft/locales/{locale}",
 		},
 		{

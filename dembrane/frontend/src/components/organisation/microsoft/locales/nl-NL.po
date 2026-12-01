@@ -58,7 +58,7 @@ msgstr "Clientgeheim"
 msgid "Client secret value"
 msgstr "Waarde van het clientgeheim"
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:108
+#: src/components/organisation/microsoft/SignInSettings.tsx:107
 msgid "Connection removed. People log in with their password or an emailed code."
 msgstr "Koppeling verwijderd. Mensen loggen in met hun wachtwoord of een code per e-mail."
 
@@ -96,6 +96,10 @@ msgstr "E-maildomeinen"
 msgid "Ends in {lastCharacters}"
 msgstr "Eindigt op {lastCharacters}"
 
+#: src/components/auth/microsoft/LoginParts.tsx:38
+msgid "Enter your work email above, then choose Log in with Microsoft."
+msgstr "Vul hierboven je werk-e-mailadres in en kies daarna Inloggen met Microsoft."
+
 #: src/components/organisation/microsoft/Enforcement.tsx:93
 msgid "First test the sign-in yourself."
 msgstr "Test eerst zelf het inloggen."
@@ -112,13 +116,31 @@ msgstr "Als de Microsoft-instelling niet meer werkt, kan niemand op jouw domeine
 msgid "Leave empty to keep the saved secret."
 msgstr "Laat leeg om het opgeslagen geheim te houden."
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:67
+#: src/components/organisation/microsoft/SignInSettings.tsx:66
 msgid "Let people log in with their work account from Microsoft Entra ID. <0>How to set it up</0>"
 msgstr "Laat mensen inloggen met hun werkaccount uit Microsoft Entra ID. <0>Zo stel je het in</0>"
+
+#: src/components/auth/microsoft/MicrosoftRequiredNotice.tsx:45
+#: src/components/auth/microsoft/LoginParts.tsx:33
+#: src/components/auth/microsoft/LoginParts.tsx:48
+msgid "Log in with Microsoft"
+msgstr "Inloggen met Microsoft"
+
+#: src/components/auth/microsoft/LoginParts.tsx:100
+msgid "Logging you in"
+msgstr "Je wordt ingelogd"
 
 #: src/components/organisation/microsoft/testErrors.ts:22
 msgid "Microsoft did not respond. Test again in a few minutes."
 msgstr "Microsoft reageerde niet. Test over een paar minuten opnieuw."
+
+#: src/components/auth/microsoft/ssoErrors.ts:46
+msgid "Microsoft did not respond. Try again in a few minutes."
+msgstr "Microsoft reageerde niet. Probeer het over een paar minuten opnieuw."
+
+#: src/components/auth/microsoft/ssoErrors.ts:38
+msgid "Microsoft did not share your email address. Ask your IT admin to add it to your account."
+msgstr "Microsoft heeft je e-mailadres niet gedeeld. Vraag je IT-beheerder het aan je account toe te voegen."
 
 #: src/components/organisation/microsoft/testErrors.ts:24
 msgid "Microsoft refused the connection. Check the client ID, the client secret value and the redirect URI."
@@ -128,9 +150,25 @@ msgstr "Microsoft weigerde de verbinding. Controleer de client-id, de waarde van
 msgid "Microsoft sent no email address. Fill in the Email field of the user in Microsoft Entra."
 msgstr "Microsoft stuurde geen e-mailadres. Vul in Microsoft Entra het veld E-mail van de gebruiker in."
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:64
+#: src/components/organisation/microsoft/SignInSettings.tsx:63
 msgid "Microsoft sign-in"
 msgstr "Inloggen met Microsoft"
+
+#: src/components/auth/microsoft/ssoErrors.ts:50
+msgid "Microsoft sign-in has expired for your organisation. Ask your organisation admin."
+msgstr "Het inloggen met Microsoft is verlopen voor je organisatie. Vraag je organisatiebeheerder."
+
+#: src/components/auth/microsoft/ssoErrors.ts:48
+msgid "Microsoft sign-in is not set up correctly. Ask your organisation admin."
+msgstr "Inloggen met Microsoft is niet goed ingesteld. Vraag je organisatiebeheerder."
+
+#: src/components/auth/microsoft/useMicrosoftSignIn.ts:51
+msgid "Microsoft sign-in is not set up for this email address."
+msgstr "Inloggen met Microsoft is niet ingesteld voor dit e-mailadres."
+
+#: src/components/auth/microsoft/ssoErrors.ts:44
+msgid "Microsoft sign-in was cancelled."
+msgstr "Inloggen met Microsoft is geannuleerd."
 
 #: src/components/organisation/microsoft/DomainList.tsx:119
 msgid "Microsoft sign-in works for email addresses on domains you have verified."
@@ -147,6 +185,10 @@ msgstr "Niemand kan met Microsoft inloggen tot je het opnieuw instelt, en de ver
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:27
 msgid "Not tested"
 msgstr "Niet getest"
+
+#: src/components/auth/microsoft/LoginParts.tsx:72
+msgid "Organisation owner? Use your password"
+msgstr "Eigenaar van de organisatie? Gebruik je wachtwoord"
 
 #: src/components/organisation/microsoft/Enforcement.tsx:76
 msgid "Owners with two-step verification can still use their password"
@@ -262,6 +304,10 @@ msgstr "Inloggen testen"
 msgid "Tested by {tester} on {testedOn}"
 msgstr "Getest door {tester} op {testedOn}"
 
+#: src/components/auth/microsoft/ssoErrors.ts:32
+msgid "That Microsoft account is from another organisation or is a personal account. Log in with your work account."
+msgstr "Dat Microsoft-account is van een andere organisatie of is een persoonlijk account. Log in met je werkaccount."
+
 #: src/components/organisation/microsoft/testErrors.ts:16
 msgid "The account is not assigned to the app. Assign it in Microsoft Entra, under Enterprise applications."
 msgstr "Het account is niet aan de app toegewezen. Wijs het toe in Microsoft Entra, onder Bedrijfstoepassingen."
@@ -270,11 +316,11 @@ msgstr "Het account is niet aan de app toegewezen. Wijs het toe in Microsoft Ent
 msgid "The app needs consent. Grant admin consent for openid, profile and email in Microsoft Entra."
 msgstr "De app heeft toestemming nodig. Verleen in Microsoft Entra beheerderstoestemming voor openid, profile en email."
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:92
+#: src/components/organisation/microsoft/SignInSettings.tsx:91
 msgid "The client secret expires on {expiresOn}. Add a new one before then."
 msgstr "Het clientgeheim verloopt op {expiresOn}. Voeg vóór die tijd een nieuw geheim toe."
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:100
+#: src/components/organisation/microsoft/SignInSettings.tsx:99
 msgid "The client secret has expired, so nobody can log in with Microsoft. Add a new one."
 msgstr "Het clientgeheim is verlopen, dus niemand kan met Microsoft inloggen. Voeg een nieuw geheim toe."
 
@@ -290,7 +336,11 @@ msgstr "De mobiele app van dembrane logt in met een wachtwoord, dus deze mensen 
 msgid "The email address of the account you used is not on a verified domain. Verify the domain, then test again."
 msgstr "Het e-mailadres van het account dat je gebruikte staat niet op een geverifieerd domein. Verifieer het domein en test opnieuw."
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:87
+#: src/components/auth/microsoft/ssoErrors.ts:54
+msgid "The login took too long or was already used. Start again."
+msgstr "Het inloggen duurde te lang of was al gebruikt. Begin opnieuw."
+
+#: src/components/organisation/microsoft/SignInSettings.tsx:86
 msgid "The test sign-in worked."
 msgstr "Het testen van het inloggen is gelukt."
 
@@ -302,11 +352,16 @@ msgstr "De test duurde te lang of was al gebruikt. Start hem opnieuw."
 msgid "The test was cancelled."
 msgstr "De test is geannuleerd."
 
+#: src/components/auth/microsoft/ssoErrors.ts:34
+msgid "There is no dembrane account or invitation for your email address. Ask your organisation admin to invite you."
+msgstr "Er is geen dembrane-account of uitnodiging voor je e-mailadres. Vraag je organisatiebeheerder je uit te nodigen."
+
 #: src/components/organisation/microsoft/testErrors.ts:10
 msgid "This account cannot log in to dembrane."
 msgstr "Dit account kan niet inloggen bij dembrane."
 
 #: src/components/organisation/microsoft/testErrors.ts:28
+#: src/components/auth/microsoft/ssoErrors.ts:52
 msgid "This account is not active."
 msgstr "Dit account is niet actief."
 
@@ -322,6 +377,10 @@ msgstr "Wacht op DNS"
 msgid "We could not find the record yet. DNS changes can take up to an hour."
 msgstr "We vinden het record nog niet. DNS-wijzigingen kunnen tot een uur duren."
 
+#: src/components/auth/microsoft/LoginParts.tsx:87
+msgid "We could not log you in. Choose Log in with Microsoft to try again."
+msgstr "We konden je niet inloggen. Kies Inloggen met Microsoft om het opnieuw te proberen."
+
 #: src/components/organisation/microsoft/DomainList.tsx:28
 msgid "We could not look up the domain's DNS. Try again in a minute."
 msgstr "We konden de DNS van het domein niet opvragen. Probeer het over een minuut opnieuw."
@@ -329,6 +388,10 @@ msgstr "We konden de DNS van het domein niet opvragen. Probeer het over een minu
 #: src/components/organisation/microsoft/ConnectionForm.tsx:95
 msgid "We remind owners and admins 30 days before."
 msgstr "We herinneren eigenaren en beheerders er 30 dagen van tevoren aan."
+
+#: src/components/auth/microsoft/ssoErrors.ts:40
+msgid "You have not been given access to dembrane in Microsoft. Ask your IT admin."
+msgstr "Je hebt in Microsoft geen toegang tot dembrane gekregen. Vraag je IT-beheerder."
 
 #: src/components/organisation/microsoft/Enforcement.tsx:157
 msgid "You keep your password and two-step code as a backup."
@@ -341,3 +404,24 @@ msgstr "Je logde in met een account uit een andere tenant. Gebruik een account u
 #: src/components/organisation/microsoft/Enforcement.tsx:161
 msgid "You will have to log in with Microsoft too."
 msgstr "Ook jij moet dan met Microsoft inloggen."
+
+#: src/components/auth/microsoft/ssoErrors.ts:36
+msgid "Your email domain is not set up for this organisation's Microsoft sign-in. Ask your organisation admin."
+msgstr "Je e-maildomein is niet ingesteld voor het inloggen met Microsoft van deze organisatie. Vraag je organisatiebeheerder."
+
+#: src/components/auth/microsoft/ssoErrors.ts:42
+msgid "Your IT admin still needs to approve dembrane in Microsoft."
+msgstr "Je IT-beheerder moet dembrane nog goedkeuren in Microsoft."
+
+#: src/components/auth/microsoft/MicrosoftRequiredNotice.tsx:32
+#: src/components/auth/microsoft/LoginParts.tsx:54
+msgid "Your organisation logs in with Microsoft."
+msgstr "Je organisatie logt in met Microsoft."
+
+#: src/components/auth/microsoft/LoginParts.tsx:114
+msgid "Your organisation logs in with Microsoft. If you are an owner with two-step verification, we sent you an email to reset your password."
+msgstr "Je organisatie logt in met Microsoft. Ben je eigenaar met tweestapsverificatie, dan hebben we je een e-mail gestuurd om je wachtwoord opnieuw in te stellen."
+
+#: src/components/auth/microsoft/LoginParts.tsx:109
+msgid "Your organisation logs in with Microsoft. Owner with two-step verification? Check your password and try again."
+msgstr "Je organisatie logt in met Microsoft. Eigenaar met tweestapsverificatie? Controleer je wachtwoord en probeer het opnieuw."

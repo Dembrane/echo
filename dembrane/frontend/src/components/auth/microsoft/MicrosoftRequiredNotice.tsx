@@ -3,6 +3,7 @@ import { Alert, Button, Stack, Text } from "@mantine/core";
 import { InfoIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import { useSearchParams } from "react-router";
+import { useSignInCatalog } from "@/components/organisation/microsoft/i18n";
 import { testId } from "@/lib/testUtils";
 import { useMicrosoftSignIn } from "./useMicrosoftSignIn";
 
@@ -23,6 +24,7 @@ export const MicrosoftRequiredNotice = ({
 }) => {
 	const [searchParams] = useSearchParams();
 	const microsoft = useMicrosoftSignIn();
+	if (!useSignInCatalog()) return null;
 	return (
 		<Alert icon={<InfoIcon size={20} />} {...testId("auth-microsoft-required")}>
 			<Stack gap="xs" align="flex-start">

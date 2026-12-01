@@ -5,8 +5,6 @@ import {
 	Alert,
 	Button,
 	Divider,
-	Group,
-	Loader,
 	PasswordInput,
 	PinInput,
 	Stack,
@@ -24,9 +22,16 @@ import { resetForNewSignIn, useLoginMutation } from "@/components/auth/hooks";
 import { LoginBlockedNotice } from "@/components/auth/LoginBlockedNotice";
 import { LoginRateLimitNotice } from "@/components/auth/LoginRateLimitNotice";
 import {
-	asSsoError,
-	signInErrorText,
-} from "@/components/auth/microsoft/ssoErrors";
+	FinishingSignIn,
+	LogInWithMicrosoft,
+	MicrosoftButton,
+	MicrosoftOnlyNotice,
+	OwnerPasswordButton,
+	ReturnFailedAlert,
+	refusedPasswordText,
+	SsoErrorAlert,
+} from "@/components/auth/microsoft/LoginParts";
+import { asSsoError } from "@/components/auth/microsoft/ssoErrors";
 import { useMicrosoftSignIn } from "@/components/auth/microsoft/useMicrosoftSignIn";
 import { ResendVerificationEmail } from "@/components/auth/ResendVerificationEmail";
 import { SignedInElsewhere } from "@/components/auth/SignedInElsewhere";
@@ -447,9 +452,7 @@ export const LoginRoute = () => {
 				// password was right, so only Microsoft is left.
 				if (!(otpRequired && trimmedOtp)) {
 					setOwnerPassword(true);
-					setError(
-						t`Your organisation logs in with Microsoft. Owner with two-step verification? Check your password and try again.`,
-					);
+					setError(refusedPasswordText());
 				}
 				return;
 			}
@@ -584,26 +587,12 @@ export const LoginRoute = () => {
 	}, [otpRequired]);
 
 	const microsoftButton = (
-		<>
-			<Button
-				size="md"
-				fullWidth
-				loading={microsoft.leaving}
-				onClick={signInWithMicrosoft}
-				{...testId("auth-login-microsoft")}
-			>
-				<Trans>Log in with Microsoft</Trans>
-			</Button>
-			{/* Beside the button that asked, not at the top of the page. */}
-			{emailWanted && (
-				<Alert>
-					<Trans>
-						Enter your work email above, then choose Log in with Microsoft.
-					</Trans>
-				</Alert>
-			)}
-			{microsoft.error && <Alert color="red">{microsoft.error}</Alert>}
-		</>
+		<MicrosoftButton
+			loading={microsoft.leaving}
+			onClick={signInWithMicrosoft}
+			emailWanted={emailWanted}
+			error={microsoft.error}
+		/>
 	);
 
 	return (
@@ -636,29 +625,11 @@ export const LoginRoute = () => {
 						</Text>
 					)}
 
-					{ssoError && !finishing && (
-						<Alert color="red" {...testId("auth-login-sso-error")}>
-							{signInErrorText(ssoError)}
-						</Alert>
-					)}
+					{ssoError && !finishing && <SsoErrorAlert error={ssoError} />}
 
-					{returnFailed && (
-						<Alert color="red">
-							<Trans>
-								We could not log you in. Choose Log in with Microsoft to try
-								again.
-							</Trans>
-						</Alert>
-					)}
+					{returnFailed && <ReturnFailedAlert />}
 
-					{finishing && !elsewhere && (
-						<Group gap="sm" {...testId("auth-login-finishing")}>
-							<Loader size="sm" />
-							<Text size="sm">
-								<Trans>Logging you in</Trans>
-							</Text>
-						</Group>
-					)}
+					{finishing && !elsewhere && <FinishingSignIn />}
 
 					{signedInEmail && (
 						<SignedInRecoveryNotice
@@ -818,9 +789,7 @@ export const LoginRoute = () => {
 											autoComplete={lockedEmail ? "off" : "username"}
 										/>
 										{microsoftOnly ? (
-											<Alert {...testId("auth-microsoft-required")}>
-												<Trans>Your organisation logs in with Microsoft.</Trans>
-											</Alert>
+											<MicrosoftOnlyNotice />
 										) : (
 											<PasswordInput
 												label={<Trans>Password</Trans>}
@@ -858,7 +827,7 @@ export const LoginRoute = () => {
 										{otpRequired ? (
 											<Trans>Verify code</Trans>
 										) : microsoftOnly ? (
-											<Trans>Log in with Microsoft</Trans>
+											<LogInWithMicrosoft />
 										) : (
 											<Trans>Log in</Trans>
 										)}
@@ -930,23 +899,12 @@ export const LoginRoute = () => {
 						</Stack>
 					) : microsoftOnly ? (
 						<Stack gap="xs" align="center">
-							<Button
-								variant="subtle"
-								color="gray"
+							<OwnerPasswordButton
 								onClick={() => {
 									setOwnerPassword(true);
 									clearNotices();
 								}}
-								{...testId("auth-login-owner-password")}
-								// The Dutch label is wider than a phone.
-								h="auto"
-								mih="var(--button-height)"
-								maw="100%"
-								py={6}
-								styles={{ label: { lineHeight: 1.35, whiteSpace: "normal" } }}
-							>
-								<Trans>Organisation owner? Use your password</Trans>
-							</Button>
+							/>
 						</Stack>
 					) : (
 						!otpRequired && (

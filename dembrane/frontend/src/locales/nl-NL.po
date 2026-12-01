@@ -2743,7 +2743,7 @@ msgstr "Auditlogboeken geëxporteerd naar CSV"
 msgid "Audit logs exported to JSON"
 msgstr "Auditlogboeken geëxporteerd naar JSON"
 
-#: src/routes/auth/Login.tsx:757
+#: src/routes/auth/Login.tsx:728
 #: src/components/settings/TwoFactorSettingsCard.tsx:224
 #: src/components/settings/TwoFactorSettingsCard.tsx:349
 msgid "Authenticator code"
@@ -2859,7 +2859,7 @@ msgstr "Terug naar gesprekken"
 msgid "Back to live"
 msgstr "Terug naar live"
 
-#: src/routes/auth/RequestPasswordReset.tsx:64
+#: src/routes/auth/RequestPasswordReset.tsx:61
 #: src/components/auth/SignedInElsewhere.tsx:163
 msgid "Back to log in"
 msgstr "Terug naar inloggen"
@@ -4685,7 +4685,7 @@ msgid "Create account"
 msgstr "Account aanmaken"
 
 #: src/routes/auth/Register.tsx:180
-#: src/routes/auth/Login.tsx:992
+#: src/routes/auth/Login.tsx:950
 msgid "Create an account"
 msgstr "Maak een account aan"
 
@@ -5776,11 +5776,11 @@ msgstr "Het bewerken van een gesprek veroorzaakt de betreffende opslagfout niet 
 msgid "Editor section"
 msgstr "Onderdeel van de editor"
 
+#: src/routes/auth/RequestPasswordReset.tsx:69
 #: src/routes/auth/RequestPasswordReset.tsx:72
-#: src/routes/auth/RequestPasswordReset.tsx:75
-#: src/routes/auth/Login.tsx:689
-#: src/routes/auth/Login.tsx:794
-#: src/routes/auth/Login.tsx:806
+#: src/routes/auth/Login.tsx:660
+#: src/routes/auth/Login.tsx:765
+#: src/routes/auth/Login.tsx:777
 #: src/portal/components/ParticipantShareModal.tsx:135
 #: src/components/settings/AccountSettingsCard.tsx:182
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:351
@@ -5797,11 +5797,11 @@ msgstr "E-mail {name}"
 msgid "Email address"
 msgstr "E-mailadres"
 
-#: src/routes/auth/Login.tsx:707
+#: src/routes/auth/Login.tsx:678
 msgid "Email me a code"
 msgstr "Mail me een code"
 
-#: src/routes/auth/Login.tsx:963
+#: src/routes/auth/Login.tsx:921
 #: src/components/auth/LoginBlockedNotice.tsx:37
 msgid "Email me a sign-in code instead"
 msgstr "Mail me liever een inlogcode"
@@ -5943,7 +5943,7 @@ msgstr "Voer bestandsnaam (zonder extensie) in"
 msgid "Enter new password"
 msgstr "Voer het nieuwe wachtwoord in"
 
-#: src/routes/auth/Login.tsx:408
+#: src/routes/auth/Login.tsx:413
 msgid "Enter the 6-digit code from your authenticator app."
 msgstr "Voer de 6-cijferige code uit je authenticator-app in."
 
@@ -5966,10 +5966,6 @@ msgstr "Voer je wachtwoord in"
 
 #~ msgid "Enter your query"
 #~ msgstr "Voer uw query in"
-
-#: src/routes/auth/Login.tsx:600
-msgid "Enter your work email above, then choose Log in with Microsoft."
-msgstr "Vul hierboven je werk-e-mailadres in en kies daarna Inloggen met Microsoft."
 
 #: src/components/conversation/ConversationEdit.tsx:97
 msgid "Entered by the participant on the portal"
@@ -6787,7 +6783,7 @@ msgstr "Prognose"
 msgid "Forgetting a saved memory"
 msgstr "Een opgeslagen herinnering vergeten"
 
-#: src/routes/auth/Login.tsx:973
+#: src/routes/auth/Login.tsx:931
 msgid "Forgot your password?"
 msgstr "Wachtwoord vergeten?"
 
@@ -7479,7 +7475,7 @@ msgid "Idle"
 msgstr "Inactief"
 
 #. placeholder {0}: requestPasswordResetMutation.variables
-#: src/routes/auth/RequestPasswordReset.tsx:55
+#: src/routes/auth/RequestPasswordReset.tsx:52
 msgid "If an account exists for <0>{0}</0>, we sent it a link to reset your password. Check your inbox and spam folder."
 msgstr "Als er een account bestaat voor <0>{0}</0>, hebben we een link gestuurd om je wachtwoord te resetten. Controleer je inbox en spammap."
 
@@ -7698,7 +7694,7 @@ msgstr "Titel van de introductie"
 msgid "Invalid code. Please request a new one."
 msgstr "Ongeldige code. Vraag een nieuwe aan."
 
-#: src/routes/auth/Login.tsx:546
+#: src/routes/auth/Login.tsx:549
 msgid "Invalid credentials."
 msgstr "Ongeldige inloggegevens."
 
@@ -8704,12 +8700,12 @@ msgstr "Vergrendeld om bij de uitnodiging te passen. Wil je een ander adres gebr
 
 #: src/routes/invite/AcceptInviteRoute.tsx:285
 #: src/routes/auth/VerifyEmail.tsx:187
-#: src/routes/auth/Login.tsx:738
-#: src/routes/auth/Login.tsx:863
+#: src/routes/auth/Login.tsx:709
+#: src/routes/auth/Login.tsx:832
 msgid "Log in"
 msgstr "Inloggen"
 
-#: src/routes/auth/Login.tsx:104
+#: src/routes/auth/Login.tsx:109
 msgid "Log in | dembrane"
 msgstr "Inloggen | dembrane"
 
@@ -8724,12 +8720,6 @@ msgstr "Opnieuw inloggen"
 #: src/routes/invite/AcceptInviteRoute.tsx:273
 msgid "Log in to {resolvedWorkspaceName} to continue."
 msgstr "Log in bij {resolvedWorkspaceName} om verder te gaan."
-
-#: src/routes/auth/Login.tsx:595
-#: src/routes/auth/Login.tsx:861
-#: src/components/auth/microsoft/MicrosoftRequiredNotice.tsx:43
-msgid "Log in with Microsoft"
-msgstr "Inloggen met Microsoft"
 
 #: src/features/sidebar/shell/UserMenu.tsx:201
 msgid "Log out"
@@ -8748,10 +8738,6 @@ msgstr "Uitloggen en het uitgenodigde e-mailadres gebruiken"
 #: src/components/chat/agenticToolActivity.ts:171
 msgid "Logging this with the dembrane team"
 msgstr "Dit doorgeven aan het dembrane-team"
-
-#: src/routes/auth/Login.tsx:658
-msgid "Logging you in"
-msgstr "Je wordt ingelogd"
 
 #~ msgid "Login"
 #~ msgstr "Inloggen"
@@ -9115,30 +9101,6 @@ msgstr "Methodologie bijgewerkt"
 #: src/portal/components/conversation/audio/PermissionErrorModal.tsx:25
 msgid "Microphone access is still denied. Please check your settings and try again."
 msgstr "Toegang tot de microfoon wordt nog steeds geweigerd. Controleer uw instellingen en probeer het opnieuw."
-
-#: src/components/auth/microsoft/ssoErrors.ts:46
-msgid "Microsoft did not respond. Try again in a few minutes."
-msgstr "Microsoft reageerde niet. Probeer het over een paar minuten opnieuw."
-
-#: src/components/auth/microsoft/ssoErrors.ts:38
-msgid "Microsoft did not share your email address. Ask your IT admin to add it to your account."
-msgstr "Microsoft heeft je e-mailadres niet gedeeld. Vraag je IT-beheerder het aan je account toe te voegen."
-
-#: src/components/auth/microsoft/ssoErrors.ts:50
-msgid "Microsoft sign-in has expired for your organisation. Ask your organisation admin."
-msgstr "Het inloggen met Microsoft is verlopen voor je organisatie. Vraag je organisatiebeheerder."
-
-#: src/components/auth/microsoft/ssoErrors.ts:48
-msgid "Microsoft sign-in is not set up correctly. Ask your organisation admin."
-msgstr "Inloggen met Microsoft is niet goed ingesteld. Vraag je organisatiebeheerder."
-
-#: src/components/auth/microsoft/useMicrosoftSignIn.ts:48
-msgid "Microsoft sign-in is not set up for this email address."
-msgstr "Inloggen met Microsoft is niet ingesteld voor dit e-mailadres."
-
-#: src/components/auth/microsoft/ssoErrors.ts:44
-msgid "Microsoft sign-in was cancelled."
-msgstr "Inloggen met Microsoft is geannuleerd."
 
 #: src/routes/admin/FreeLimitsPanel.tsx:219
 msgid "min"
@@ -9687,7 +9649,7 @@ msgstr "Geen chats gevonden voor je zoekopdracht."
 msgid "No chats yet."
 msgstr "Nog geen chats."
 
-#: src/routes/auth/Login.tsx:900
+#: src/routes/auth/Login.tsx:869
 msgid "No code after a minute? Check the address above and your spam folder. If someone shared a dembrane page with you, ask them to add you."
 msgstr "Geen code na een minuut? Controleer het adres hierboven en kijk in je spam. Heeft iemand een dembrane-pagina met je gedeeld? Vraag diegene dan om je toe te voegen."
 
@@ -10737,7 +10699,7 @@ msgstr "Werkruimte openen"
 msgid "Open workspace actions"
 msgstr "Werkruimteacties openen"
 
-#: src/routes/auth/Login.tsx:785
+#: src/routes/auth/Login.tsx:756
 msgid "Open your authenticator app and enter the current six-digit code."
 msgstr "Open je authenticator-app en voer de huidige zescijferige code in."
 
@@ -10788,7 +10750,7 @@ msgid "Options"
 msgstr "Opties"
 
 #: src/routes/auth/Register.tsx:405
-#: src/routes/auth/Login.tsx:981
+#: src/routes/auth/Login.tsx:939
 msgid "or"
 msgstr "of"
 
@@ -10869,10 +10831,6 @@ msgstr "Organisatie niet gevonden"
 #: src/components/invite/InviteResultsList.tsx:102
 msgid "Organisation only"
 msgstr "Alleen organisatie"
-
-#: src/routes/auth/Login.tsx:948
-msgid "Organisation owner? Use your password"
-msgstr "Eigenaar van de organisatie? Gebruik je wachtwoord"
 
 #: src/components/workspace/OrganisationUsageRollup.tsx:518
 msgid "Organisation usage"
@@ -11169,8 +11127,8 @@ msgid "Partner workspace, billed separately from the organisation."
 msgstr "Partnerwerkruimte, apart gefactureerd van de organisatie."
 
 #: src/routes/auth/Register.tsx:312
-#: src/routes/auth/Login.tsx:826
-#: src/routes/auth/Login.tsx:830
+#: src/routes/auth/Login.tsx:795
+#: src/routes/auth/Login.tsx:799
 msgid "Password"
 msgstr "Wachtwoord"
 
@@ -11468,7 +11426,7 @@ msgstr "Schakel deelneming in om delen mogelijk te maken"
 msgid "Please enter a valid email."
 msgstr "Voer een geldig e-mailadres in."
 
-#: src/routes/auth/Login.tsx:635
+#: src/routes/auth/Login.tsx:624
 msgid "Please log in to continue."
 msgstr "Log in om door te gaan."
 
@@ -12965,14 +12923,14 @@ msgstr "Verzoek afgewezen."
 #~ msgid "Request failed"
 #~ msgstr ""
 
-#: src/routes/auth/RequestPasswordReset.tsx:40
+#: src/routes/auth/RequestPasswordReset.tsx:41
 msgid "Request password reset"
 msgstr "Wachtwoordreset aanvragen"
 
 #~ msgid "Request Password Reset"
 #~ msgstr "Wachtwoord reset aanvragen"
 
-#: src/routes/auth/RequestPasswordReset.tsx:15
+#: src/routes/auth/RequestPasswordReset.tsx:16
 msgid "Request password reset | dembrane"
 msgstr "Wachtwoordreset aanvragen | dembrane"
 
@@ -14030,12 +13988,12 @@ msgstr "Verzenden"
 msgid "Send {0} invites"
 msgstr "{0} uitnodigingen versturen"
 
-#: src/routes/auth/Login.tsx:889
+#: src/routes/auth/Login.tsx:858
 msgid "Send a new code"
 msgstr "Stuur een nieuwe code"
 
 #. placeholder {0}: resendCooldown.wait
-#: src/routes/auth/Login.tsx:887
+#: src/routes/auth/Login.tsx:856
 msgid "Send a new code in {0}s"
 msgstr "Stuur een nieuwe code over {0}s"
 
@@ -14066,7 +14024,7 @@ msgstr "Notitie versturen"
 msgid "Send request"
 msgstr "Verzoek versturen"
 
-#: src/routes/auth/RequestPasswordReset.tsx:89
+#: src/routes/auth/RequestPasswordReset.tsx:86
 msgid "Send reset link"
 msgstr "Resetlink versturen"
 
@@ -14691,7 +14649,7 @@ msgid "participant.modal.s3check.message"
 msgstr "Iets blokkeert je verbinding. Je audio wordt niet opgeslagen tenzij dit wordt opgelost."
 
 #: src/routes/project/conversation/ProjectConversationRoute.tsx:243
-#: src/routes/auth/Login.tsx:314
+#: src/routes/auth/Login.tsx:319
 #: src/components/report/reportError.ts:22
 #: src/components/project/ProjectAccessGuard.tsx:109
 #: src/components/error/ErrorPageContent.tsx:23
@@ -15549,7 +15507,7 @@ msgstr "Dank je! Daar hebben we veel aan."
 msgid "That code did not work. Try again with a new code."
 msgstr "Die code werkte niet. Probeer het opnieuw met een nieuwe code."
 
-#: src/routes/auth/Login.tsx:430
+#: src/routes/auth/Login.tsx:435
 msgid "That code didn't work. Try again with a fresh code from your authenticator app."
 msgstr "Die code werkte niet. Probeer het opnieuw met een verse code uit je authenticator-app."
 
@@ -15571,10 +15529,6 @@ msgstr "Dat is niet gelukt. We hebben je opname opgeslagen."
 #: src/components/voice/VoiceInputError.tsx:47
 msgid "That is a lot of voice notes in a short time. Type it instead, or try again later."
 msgstr "Dat zijn veel spraaknotities in korte tijd. Typ het in, of probeer het later opnieuw."
-
-#: src/components/auth/microsoft/ssoErrors.ts:32
-msgid "That Microsoft account is from another organisation or is a personal account. Log in with your work account."
-msgstr "Dat Microsoft-account is van een andere organisatie of is een persoonlijk account. Log in met je werkaccount."
 
 #: src/components/voice/VoiceInputError.tsx:39
 msgid "That recording is too long to send. Record a shorter note."
@@ -15843,10 +15797,6 @@ msgstr "De link om een stem toe te voegen, in de hoek van het podium."
 msgid "The live popcorn deck and the canvases built for this project live here."
 msgstr "Het live Popcorn-deck en de canvassen die voor dit project zijn gemaakt, vind je hier."
 
-#: src/components/auth/microsoft/ssoErrors.ts:54
-msgid "The login took too long or was already used. Start again."
-msgstr "Het inloggen duurde te lang of was al gebruikt. Begin opnieuw."
-
 #. placeholder {0}: failedAttempt.error ?? ""
 #: src/components/map/MapPage.tsx:779
 msgid "The map could not be generated. {0}"
@@ -16111,10 +16061,6 @@ msgstr "Er zijn geen andere werkruimtes waarnaar je deze projecten kunt verplaat
 msgid "There are no other workspaces you can move this project into."
 msgstr "Er zijn geen andere werkruimtes waarnaar je dit project kunt verplaatsen."
 
-#: src/components/auth/microsoft/ssoErrors.ts:34
-msgid "There is no dembrane account or invitation for your email address. Ask your organisation admin to invite you."
-msgstr "Er is geen dembrane-account of uitnodiging voor je e-mailadres. Vraag je organisatiebeheerder je uit te nodigen."
-
 #~ msgid "There was an error cloning your project. Please try again or contact support."
 #~ msgstr "Er is een fout opgetreden bij het klonen van uw project. Probeer het alstublieft opnieuw of neem contact op met de ondersteuning."
 
@@ -16184,10 +16130,6 @@ msgstr "Dit account heeft een actief abonnement. Vraag de klant om het op te zeg
 
 #~ msgid "This account is logged in somewhere else"
 #~ msgstr "Dit account is ergens anders ingelogd"
-
-#: src/components/auth/microsoft/ssoErrors.ts:52
-msgid "This account is not active."
-msgstr "Dit account is niet actief."
 
 #: src/routes/admin/AdminSettingsRoute.tsx:2906
 msgid "This area is for dembrane staff. If you think you should have access, email support@dembrane.com."
@@ -17717,7 +17659,7 @@ msgstr "Gebruik wordt bijgehouden voor je organisatie. Bekijk het in de organisa
 msgid "Usage this cycle"
 msgstr "Gebruik deze cyclus"
 
-#: src/routes/auth/Login.tsx:916
+#: src/routes/auth/Login.tsx:885
 msgid "Use a different email"
 msgstr "Ander e-mailadres gebruiken"
 
@@ -17744,7 +17686,7 @@ msgstr "Gebruik Italiaans voor chat, rapporten, transcriptie en introductiekaart
 msgid "Use latest results"
 msgstr "Nieuwste resultaten gebruiken"
 
-#: src/routes/auth/Login.tsx:928
+#: src/routes/auth/Login.tsx:897
 msgid "Use my password instead"
 msgstr "Liever met mijn wachtwoord"
 
@@ -17917,7 +17859,7 @@ msgstr "Verifiëren"
 msgid "Verify"
 msgstr "Verifiëren"
 
-#: src/routes/auth/Login.tsx:859
+#: src/routes/auth/Login.tsx:828
 msgid "Verify code"
 msgstr "Code controleren"
 
@@ -18108,10 +18050,6 @@ msgstr "Bekijk de video voor een introductie tot organisaties, workspaces en pro
 msgid "participant.alert.microphone.access.issue"
 msgstr "We kunnen je niet horen. Probeer je microfoon te wisselen of een beetje dichter bij het apparaat te komen."
 
-#: src/routes/auth/Login.tsx:647
-msgid "We could not log you in. Choose Log in with Microsoft to try again."
-msgstr "We konden je niet inloggen. Kies Inloggen met Microsoft om het opnieuw te proberen."
-
 #. js-lingui-explicit-id
 #: src/lib/errors/present.ts:47
 msgid "error.fallback.network"
@@ -18178,7 +18116,7 @@ msgstr "We konden je betaalmethode niet bijwerken. Je oude methode is nog actief
 msgid "participant.modal.refine.info.reason"
 msgstr "We hebben eerst nog wat meer van jullie gesprek nodig. Neem gewoon verder op."
 
-#: src/routes/auth/Login.tsx:511
+#: src/routes/auth/Login.tsx:514
 msgid "We sent a new code to {codeEmail}."
 msgstr "We hebben een nieuwe code gestuurd naar {codeEmail}."
 
@@ -18190,7 +18128,7 @@ msgstr "We hebben een nieuwe verificatielink verstuurd."
 msgid "We sent a new verification link. You can send another in {wait} seconds."
 msgstr "We hebben een nieuwe verificatielink verstuurd. Je kunt over {wait} seconden weer een nieuwe sturen."
 
-#: src/routes/auth/Login.tsx:715
+#: src/routes/auth/Login.tsx:686
 msgid "We sent a six-digit code to {codeEmail}."
 msgstr "We hebben een code van zes cijfers gestuurd naar {codeEmail}."
 
@@ -18276,14 +18214,14 @@ msgid "Webhooks come with a paid plan."
 msgstr "Webhooks zijn beschikbaar met een betaald abonnement."
 
 #: src/routes/onboarding/OnboardingRoute.tsx:181
-#: src/routes/auth/Login.tsx:623
+#: src/routes/auth/Login.tsx:612
 #: src/portal/components/conversation/ConversationMessages.tsx:112
 #: src/features/sidebar/views/project/ProjectPortalView.tsx:29
 msgid "Welcome"
 msgstr "Welkom"
 
-#: src/routes/auth/Login.tsx:194
-#: src/routes/auth/Login.tsx:289
+#: src/routes/auth/Login.tsx:199
+#: src/routes/auth/Login.tsx:294
 msgid "Welcome back"
 msgstr "Welkom terug"
 
@@ -18292,7 +18230,7 @@ msgid "Welcome back, {displayName}"
 msgstr "Welkom terug, {displayName}"
 
 #: src/routes/onboarding/OnboardingRoute.tsx:727
-#: src/routes/auth/Login.tsx:194
+#: src/routes/auth/Login.tsx:199
 msgid "Welcome to dembrane"
 msgstr "Welkom bij dembrane"
 
@@ -19008,10 +18946,6 @@ msgstr "Je hebt je microfoon gewisseld. Klik op \"Doorgaan\" om verder te gaan m
 msgid "You have no recording left this month."
 msgstr "Je hebt deze maand geen opnametijd meer over."
 
-#: src/components/auth/microsoft/ssoErrors.ts:40
-msgid "You have not been given access to dembrane in Microsoft. Ask your IT admin."
-msgstr "Je hebt in Microsoft geen toegang tot dembrane gekregen. Vraag je IT-beheerder."
-
 #: src/portal/routes/ProjectUnsubscribe.tsx:59
 msgid "You have successfully unsubscribed."
 msgstr "U hebt succesvol afgemeld."
@@ -19072,7 +19006,7 @@ msgstr "Je bent nog geen lid van een werkruimte in deze organisatie."
 msgid "You left the workspace"
 msgstr "Je hebt de werkruimte verlaten"
 
-#: src/routes/auth/Login.tsx:551
+#: src/routes/auth/Login.tsx:554
 msgid "You must login with the same provider you used to sign up. If you face any issues, please contact support."
 msgstr "Je moet inloggen met dezelfde provider die u gebruikte om u aan te melden. Als u problemen ondervindt, neem dan contact op met de ondersteuning."
 
@@ -19256,7 +19190,7 @@ msgstr "Jouw toegang tot {0} eindigde op {1}."
 msgid "Your account can be signed in on up to two devices. Choose one to sign out so you can continue here."
 msgstr "Je account kan op maximaal twee apparaten tegelijk ingelogd zijn. Kies een apparaat om uit te loggen zodat je hier kunt doorgaan."
 
-#: src/routes/auth/Login.tsx:313
+#: src/routes/auth/Login.tsx:318
 msgid "Your active devices changed. Choose a device again."
 msgstr "Je actieve apparaten zijn gewijzigd. Kies opnieuw een apparaat."
 
@@ -19309,10 +19243,6 @@ msgstr "Je concept wordt niet opgeslagen."
 msgid "Your edits to this guide are lost and it goes back to the default text."
 msgstr "Je aanpassingen aan deze gids gaan verloren en de standaardtekst komt terug."
 
-#: src/components/auth/microsoft/ssoErrors.ts:36
-msgid "Your email domain is not set up for this organisation's Microsoft sign-in. Ask your organisation admin."
-msgstr "Je e-maildomein is niet ingesteld voor het inloggen met Microsoft van deze organisatie. Vraag je organisatiebeheerder."
-
 #: src/routes/auth/VerifyEmail.tsx:122
 #~ msgid "Your email is already verified"
 #~ msgstr "Je e-mailadres is al geverifieerd"
@@ -19321,7 +19251,7 @@ msgstr "Je e-maildomein is niet ingesteld voor het inloggen met Microsoft van de
 msgid "Your email is not verified yet. Check your inbox for the verification link."
 msgstr "Je e-mailadres is nog niet geverifieerd. Kijk in je inbox voor de verificatielink."
 
-#: src/routes/auth/Login.tsx:628
+#: src/routes/auth/Login.tsx:617
 msgid "Your email is verified. Log in to continue."
 msgstr "Je e-mailadres is geverifieerd. Log in om door te gaan."
 
@@ -19363,10 +19293,6 @@ msgstr "Je uitnodiging staat nog open. Probeer het opnieuw zodra de beheerder ee
 msgid "Your invite was already accepted, but you're no longer a member of {resolvedWorkspaceName}. Ask the admin to re-invite you."
 msgstr "Je uitnodiging is al geaccepteerd, maar je bent geen lid meer van {resolvedWorkspaceName}. Vraag de beheerder om je opnieuw uit te nodigen."
 
-#: src/components/auth/microsoft/ssoErrors.ts:42
-msgid "Your IT admin still needs to approve dembrane in Microsoft."
-msgstr "Je IT-beheerder moet dembrane nog goedkeuren in Microsoft."
-
 #: src/components/billing/BillingManager.tsx:1209
 msgid "Your last payment didn't go through. Your plan stays active. Update your payment method or retry the charge to settle up."
 msgstr "Je laatste betaling is niet gelukt. Je abonnement blijft actief. Werk je betaalmethode bij of probeer de betaling opnieuw om het recht te zetten."
@@ -19403,19 +19329,6 @@ msgstr "Je organisatie zit standaard op het gratis abonnement. Eén abonnement d
 #: src/routes/onboarding/OnboardingRoute.tsx:770
 msgid "Your organisation is waiting for you. Click continue to join."
 msgstr "Je organisatie staat voor je klaar. Klik op doorgaan om mee te doen."
-
-#: src/routes/auth/Login.tsx:822
-#: src/components/auth/microsoft/MicrosoftRequiredNotice.tsx:30
-msgid "Your organisation logs in with Microsoft."
-msgstr "Je organisatie logt in met Microsoft."
-
-#: src/routes/auth/RequestPasswordReset.tsx:47
-msgid "Your organisation logs in with Microsoft. If you are an owner with two-step verification, we sent you an email to reset your password."
-msgstr "Je organisatie logt in met Microsoft. Ben je eigenaar met tweestapsverificatie, dan hebben we je een e-mail gestuurd om je wachtwoord opnieuw in te stellen."
-
-#: src/routes/auth/Login.tsx:451
-msgid "Your organisation logs in with Microsoft. Owner with two-step verification? Check your password and try again."
-msgstr "Je organisatie logt in met Microsoft. Eigenaar met tweestapsverificatie? Controleer je wachtwoord en probeer het opnieuw."
 
 #: src/routes/onboarding/OnboardingRoute.tsx:822
 #: src/components/organisation/CreateOrganisationModal.tsx:227

@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useSearchParams } from "react-router";
 import { useRequestPasswordResetMutation } from "@/components/auth/hooks";
+import { MicrosoftResetSent } from "@/components/auth/microsoft/LoginParts";
 import { MicrosoftRequiredNotice } from "@/components/auth/microsoft/MicrosoftRequiredNotice";
 import { I18nLink } from "@/components/common/i18nLink";
 import { discoverOrgSignIn } from "@/lib/auth";
@@ -44,11 +45,7 @@ export const RequestPasswordResetRoute = () => {
 						<Stack {...testId("auth-password-reset-sent")}>
 							{microsoftEmail ? (
 								<MicrosoftRequiredNotice email={microsoftEmail}>
-									<Trans>
-										Your organisation logs in with Microsoft. If you are an
-										owner with two-step verification, we sent you an email to
-										reset your password.
-									</Trans>
+									<MicrosoftResetSent />
 								</MicrosoftRequiredNotice>
 							) : (
 								<Alert color="green" variant="light">

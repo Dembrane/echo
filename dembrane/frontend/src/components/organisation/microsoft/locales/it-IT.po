@@ -58,7 +58,7 @@ msgstr "Segreto client"
 msgid "Client secret value"
 msgstr "Valore del segreto client"
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:108
+#: src/components/organisation/microsoft/SignInSettings.tsx:107
 msgid "Connection removed. People log in with their password or an emailed code."
 msgstr "Connessione rimossa. Le persone accedono con la password o un codice inviato via email."
 
@@ -96,6 +96,10 @@ msgstr "Domini email"
 msgid "Ends in {lastCharacters}"
 msgstr "Termina con {lastCharacters}"
 
+#: src/components/auth/microsoft/LoginParts.tsx:38
+msgid "Enter your work email above, then choose Log in with Microsoft."
+msgstr "Inserisci la tua email di lavoro qui sopra, poi scegli Accedi con Microsoft."
+
 #: src/components/organisation/microsoft/Enforcement.tsx:93
 msgid "First test the sign-in yourself."
 msgstr "Prima prova tu stesso l'accesso."
@@ -112,13 +116,31 @@ msgstr "Se la configurazione di Microsoft smette di funzionare, nessuno sui tuoi
 msgid "Leave empty to keep the saved secret."
 msgstr "Lascia vuoto per mantenere il segreto salvato."
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:67
+#: src/components/organisation/microsoft/SignInSettings.tsx:66
 msgid "Let people log in with their work account from Microsoft Entra ID. <0>How to set it up</0>"
 msgstr "Consenti alle persone di accedere con il proprio account aziendale Microsoft Entra ID. <0>Come configurarlo</0>"
+
+#: src/components/auth/microsoft/MicrosoftRequiredNotice.tsx:45
+#: src/components/auth/microsoft/LoginParts.tsx:33
+#: src/components/auth/microsoft/LoginParts.tsx:48
+msgid "Log in with Microsoft"
+msgstr "Accedi con Microsoft"
+
+#: src/components/auth/microsoft/LoginParts.tsx:100
+msgid "Logging you in"
+msgstr "Accesso in corso"
 
 #: src/components/organisation/microsoft/testErrors.ts:22
 msgid "Microsoft did not respond. Test again in a few minutes."
 msgstr "Microsoft non ha risposto. Fai un altro test tra qualche minuto."
+
+#: src/components/auth/microsoft/ssoErrors.ts:46
+msgid "Microsoft did not respond. Try again in a few minutes."
+msgstr "Microsoft non ha risposto. Riprova tra qualche minuto."
+
+#: src/components/auth/microsoft/ssoErrors.ts:38
+msgid "Microsoft did not share your email address. Ask your IT admin to add it to your account."
+msgstr "Microsoft non ha condiviso il tuo indirizzo email. Chiedi al tuo amministratore IT di aggiungerlo al tuo account."
 
 #: src/components/organisation/microsoft/testErrors.ts:24
 msgid "Microsoft refused the connection. Check the client ID, the client secret value and the redirect URI."
@@ -128,9 +150,25 @@ msgstr "Microsoft ha rifiutato la connessione. Controlla l'ID client, il valore 
 msgid "Microsoft sent no email address. Fill in the Email field of the user in Microsoft Entra."
 msgstr "Microsoft non ha inviato alcun indirizzo email. Compila il campo Email dell'utente in Microsoft Entra."
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:64
+#: src/components/organisation/microsoft/SignInSettings.tsx:63
 msgid "Microsoft sign-in"
 msgstr "Accesso con Microsoft"
+
+#: src/components/auth/microsoft/ssoErrors.ts:50
+msgid "Microsoft sign-in has expired for your organisation. Ask your organisation admin."
+msgstr "L'accesso con Microsoft è scaduto per la tua organizzazione. Chiedi all'amministratore della tua organizzazione."
+
+#: src/components/auth/microsoft/ssoErrors.ts:48
+msgid "Microsoft sign-in is not set up correctly. Ask your organisation admin."
+msgstr "L'accesso con Microsoft non è configurato correttamente. Chiedi all'amministratore della tua organizzazione."
+
+#: src/components/auth/microsoft/useMicrosoftSignIn.ts:51
+msgid "Microsoft sign-in is not set up for this email address."
+msgstr "L'accesso con Microsoft non è configurato per questo indirizzo email."
+
+#: src/components/auth/microsoft/ssoErrors.ts:44
+msgid "Microsoft sign-in was cancelled."
+msgstr "L'accesso con Microsoft è stato annullato."
 
 #: src/components/organisation/microsoft/DomainList.tsx:119
 msgid "Microsoft sign-in works for email addresses on domains you have verified."
@@ -147,6 +185,10 @@ msgstr "Nessuno potrà accedere con Microsoft finché non lo configurerai di nuo
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:27
 msgid "Not tested"
 msgstr "Non testato"
+
+#: src/components/auth/microsoft/LoginParts.tsx:72
+msgid "Organisation owner? Use your password"
+msgstr "Proprietario dell'organizzazione? Usa la tua password"
 
 #: src/components/organisation/microsoft/Enforcement.tsx:76
 msgid "Owners with two-step verification can still use their password"
@@ -262,6 +304,10 @@ msgstr "Testa l'accesso"
 msgid "Tested by {tester} on {testedOn}"
 msgstr "Testato da {tester} il {testedOn}"
 
+#: src/components/auth/microsoft/ssoErrors.ts:32
+msgid "That Microsoft account is from another organisation or is a personal account. Log in with your work account."
+msgstr "Questo account Microsoft appartiene a un'altra organizzazione o è un account personale. Accedi con il tuo account aziendale."
+
 #: src/components/organisation/microsoft/testErrors.ts:16
 msgid "The account is not assigned to the app. Assign it in Microsoft Entra, under Enterprise applications."
 msgstr "L'account non è assegnato all'app. Assegnalo in Microsoft Entra, sotto Applicazioni aziendali."
@@ -270,11 +316,11 @@ msgstr "L'account non è assegnato all'app. Assegnalo in Microsoft Entra, sotto 
 msgid "The app needs consent. Grant admin consent for openid, profile and email in Microsoft Entra."
 msgstr "L'app richiede il consenso. Concedi il consenso amministratore per openid, profile ed email in Microsoft Entra."
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:92
+#: src/components/organisation/microsoft/SignInSettings.tsx:91
 msgid "The client secret expires on {expiresOn}. Add a new one before then."
 msgstr "Il segreto client scade il {expiresOn}. Aggiungine uno nuovo prima di tale data."
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:100
+#: src/components/organisation/microsoft/SignInSettings.tsx:99
 msgid "The client secret has expired, so nobody can log in with Microsoft. Add a new one."
 msgstr "Il segreto client è scaduto, quindi nessuno può accedere con Microsoft. Aggiungine uno nuovo."
 
@@ -290,7 +336,11 @@ msgstr "L'app mobile di dembrane usa la password, quindi questi utenti non posso
 msgid "The email address of the account you used is not on a verified domain. Verify the domain, then test again."
 msgstr "L'indirizzo email dell'account utilizzato non appartiene a un dominio verificato. Verifica il dominio, poi riprova il test."
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:87
+#: src/components/auth/microsoft/ssoErrors.ts:54
+msgid "The login took too long or was already used. Start again."
+msgstr "L'accesso ha richiesto troppo tempo o è già stato utilizzato. Ricomincia."
+
+#: src/components/organisation/microsoft/SignInSettings.tsx:86
 msgid "The test sign-in worked."
 msgstr "Il test di accesso è riuscito."
 
@@ -302,11 +352,16 @@ msgstr "Il test ha richiesto troppo tempo o è già stato utilizzato. Riavvialo.
 msgid "The test was cancelled."
 msgstr "Il test è stato annullato."
 
+#: src/components/auth/microsoft/ssoErrors.ts:34
+msgid "There is no dembrane account or invitation for your email address. Ask your organisation admin to invite you."
+msgstr "Nessun account dembrane o invito trovato per il tuo indirizzo email. Chiedi all'amministratore dell'organizzazione di invitarti."
+
 #: src/components/organisation/microsoft/testErrors.ts:10
 msgid "This account cannot log in to dembrane."
 msgstr "Questo account non può accedere a dembrane."
 
 #: src/components/organisation/microsoft/testErrors.ts:28
+#: src/components/auth/microsoft/ssoErrors.ts:52
 msgid "This account is not active."
 msgstr "Questo account non è attivo."
 
@@ -322,6 +377,10 @@ msgstr "In attesa del DNS"
 msgid "We could not find the record yet. DNS changes can take up to an hour."
 msgstr "Non abbiamo ancora trovato il record. Le modifiche al DNS possono richiedere fino a un'ora."
 
+#: src/components/auth/microsoft/LoginParts.tsx:87
+msgid "We could not log you in. Choose Log in with Microsoft to try again."
+msgstr "Non è stato possibile accedere. Scegli Accedi con Microsoft per riprovare."
+
 #: src/components/organisation/microsoft/DomainList.tsx:28
 msgid "We could not look up the domain's DNS. Try again in a minute."
 msgstr "Impossibile verificare il DNS del dominio. Riprova tra un minuto."
@@ -329,6 +388,10 @@ msgstr "Impossibile verificare il DNS del dominio. Riprova tra un minuto."
 #: src/components/organisation/microsoft/ConnectionForm.tsx:95
 msgid "We remind owners and admins 30 days before."
 msgstr "Inviamo un promemoria a proprietari e amministratori 30 giorni prima."
+
+#: src/components/auth/microsoft/ssoErrors.ts:40
+msgid "You have not been given access to dembrane in Microsoft. Ask your IT admin."
+msgstr "Non hai accesso a dembrane in Microsoft. Chiedi al tuo amministratore IT."
 
 #: src/components/organisation/microsoft/Enforcement.tsx:157
 msgid "You keep your password and two-step code as a backup."
@@ -341,3 +404,24 @@ msgstr "Hai effettuato l'accesso con un account di un altro tenant. Usa un accou
 #: src/components/organisation/microsoft/Enforcement.tsx:161
 msgid "You will have to log in with Microsoft too."
 msgstr "Dovrai accedere anche tu con Microsoft."
+
+#: src/components/auth/microsoft/ssoErrors.ts:36
+msgid "Your email domain is not set up for this organisation's Microsoft sign-in. Ask your organisation admin."
+msgstr "Il dominio della tua email non è configurato per l'accesso Microsoft di questa organizzazione. Chiedi al tuo amministratore dell'organizzazione."
+
+#: src/components/auth/microsoft/ssoErrors.ts:42
+msgid "Your IT admin still needs to approve dembrane in Microsoft."
+msgstr "Il tuo amministratore IT deve ancora approvare dembrane in Microsoft."
+
+#: src/components/auth/microsoft/MicrosoftRequiredNotice.tsx:32
+#: src/components/auth/microsoft/LoginParts.tsx:54
+msgid "Your organisation logs in with Microsoft."
+msgstr "La tua organizzazione accede con Microsoft."
+
+#: src/components/auth/microsoft/LoginParts.tsx:114
+msgid "Your organisation logs in with Microsoft. If you are an owner with two-step verification, we sent you an email to reset your password."
+msgstr "La tua organizzazione accede con Microsoft. Se hai il ruolo di proprietario con verifica in due passaggi, ti abbiamo inviato un'email per reimpostare la password."
+
+#: src/components/auth/microsoft/LoginParts.tsx:109
+msgid "Your organisation logs in with Microsoft. Owner with two-step verification? Check your password and try again."
+msgstr "La tua organizzazione accede con Microsoft. Sei proprietario con verifica in due passaggi? Controlla la password e riprova."

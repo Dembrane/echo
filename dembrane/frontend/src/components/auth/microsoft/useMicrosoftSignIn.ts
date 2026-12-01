@@ -1,5 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { useState } from "react";
+import { useSignInCatalog } from "@/components/organisation/microsoft/i18n";
 import { track } from "@/lib/analytics/events";
 import { startOrgSignIn } from "@/lib/auth";
 import { authErrorCode, describeAuthError } from "../utils/errorUtils";
@@ -27,6 +28,8 @@ export function loginReturnUrl(
 
 /** Leaves for Microsoft, or says why it could not. */
 export function useMicrosoftSignIn() {
+	// Fetched with the page, so the words are in before anything is refused.
+	useSignInCatalog();
 	const [leaving, setLeaving] = useState(false);
 	const [error, setError] = useState("");
 
