@@ -33,8 +33,9 @@ const StatusBadge = ({ status }: { status: SignInStatus }) => {
 	);
 };
 
+/** Beside each other where they fit, else the value close under its label. */
 const Row = ({ label, value }: { label: string; value: string }) => (
-	<Group gap="sm" wrap="wrap">
+	<Group gap="var(--mantine-spacing-xs) var(--mantine-spacing-sm)" wrap="wrap">
 		<Text size="sm" w={200}>
 			{label}
 		</Text>
@@ -100,12 +101,13 @@ export const ConnectionSummary = ({
 
 	return (
 		<Stack gap="sm" data-testid="sso-connection">
-			<Stack gap={4}>
+			{/* Wider between pairs than inside one, where the rows stack. */}
+			<div className="flex flex-col gap-2 lg:gap-1">
 				<Row label={t`Directory (tenant) ID`} value={connection.tenant_id} />
 				<Row label={t`Application (client) ID`} value={connection.client_id} />
 				<Row label={t`Client secret`} value={secret} />
 				<Row label={t`Secret expiry date`} value={expiry} />
-			</Stack>
+			</div>
 			<Group gap="sm" wrap="wrap">
 				<StatusBadge status={connection.status} />
 				{testedOn && tester && (

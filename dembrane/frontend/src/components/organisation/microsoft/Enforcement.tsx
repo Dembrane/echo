@@ -91,7 +91,8 @@ export const Enforcement = ({
 					</Button>
 				) : (
 					<Button
-						variant="filled"
+						// Blocked, it takes the box every other disabled button has.
+						variant={state.enforce.allowed ? "filled" : "outline"}
 						disabled={!state.enforce.allowed}
 						loading={impact.isPending}
 						onClick={() =>
