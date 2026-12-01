@@ -52,6 +52,10 @@ function fakeData(calls: Calls, over: Partial<Record<keyof AgentData, unknown>> 
       context: "",
       default_conversation_ask_for_participant_name: null,
     },
+    portalAdmission: {
+      is_conversation_allowed: true,
+      is_share_gate_pending: false,
+    },
     projectTags: [
       { id: "t1", text: "Energy" },
       { id: "t2", text: "Mobility" },
@@ -903,6 +907,24 @@ describe("tool results", () => {
     const { events } = await run("readDoc", { paths: ["../../etc/passwd"] });
     const err = events.find((e) => e.type === "tool-error") as { error: string } | undefined;
     expect(err?.error).toContain("escapes the knowledge root");
+  });
+
+  test("getPortalLink withholds the portal URL while the pre-share organiser gate is pending", async () => {
+    const calls: Calls = [];
+    const { events } = await runStep(
+      { model: model(turn(call("g", "getPortalLink", {}))) },
+      fakeData(calls, {
+        portalAdmission: { is_conversation_allowed: true, is_share_gate_pending: true },
+      }),
+    );
+    expect(outputOf(events, "getPortalLink")).toEqual({
+      project_id: P,
+      language: "nl",
+      portal_link: null,
+      reason:
+        "The participant link is locked until an organisation admin confirms the host name on the Overview page.",
+      dashboard_locations: ["Overview"],
+    });
   });
 
   test("a failed support request is reported honestly, never as sent", async () => {

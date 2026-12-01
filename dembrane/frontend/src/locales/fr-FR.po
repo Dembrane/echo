@@ -1612,7 +1612,7 @@ msgstr "Ajoutez des personnes par e-mail. Celles qui ne sont pas encore dans l'e
 msgid "Add people from your organisation"
 msgstr "Ajouter des personnes de votre organisation"
 
-#: src/routes/project/HostGuidePage.tsx:1688
+#: src/routes/project/HostGuidePage.tsx:1693
 msgid "Add step"
 msgstr "Ajouter une étape"
 
@@ -1633,7 +1633,7 @@ msgstr "Ajouter des étiquettes"
 msgid "Add the people, places, organisations and jargon you expect to hear."
 msgstr "Ajoutez les personnes, lieux, organisations et termes techniques que vous vous attendez à entendre."
 
-#: src/routes/project/HostGuidePage.tsx:1725
+#: src/routes/project/HostGuidePage.tsx:1730
 msgid "Add tip"
 msgstr "Ajouter un conseil"
 
@@ -2842,7 +2842,7 @@ msgstr "Avant d'envoyer"
 msgid "Before you share with participants"
 msgstr "Avant de partager avec les participants"
 
-#: src/routes/project/ProjectMonitorRoute.tsx:86
+#: src/routes/project/ProjectMonitorRoute.tsx:97
 #: src/routes/project/popcorn/PopcornRoute.tsx:111
 #: src/routes/project/library/LibraryRoute.tsx:98
 #: src/routes/project/chat/NewChatRoute.tsx:710
@@ -3610,7 +3610,7 @@ msgstr "Cliquez sur un nœud dans l'arborescence ou la carte des clusters pour l
 msgid "Click a sentence to hear it from there."
 msgstr "Cliquez sur une phrase pour l'écouter à partir de là."
 
-#: src/routes/project/HostGuidePage.tsx:1596
+#: src/routes/project/HostGuidePage.tsx:1601
 msgid "Click to edit"
 msgstr "Cliquer pour modifier"
 
@@ -3860,6 +3860,10 @@ msgstr "Confirmer la reprogrammation"
 #: src/components/project/ProjectQRCode.tsx:65
 msgid "Confirm who is hosting this project before sharing the participant link."
 msgstr "Confirmez qui organise ce projet avant de partager le lien participant."
+
+#: src/routes/project/ProjectMonitorRoute.tsx:114
+msgid "Confirm who is hosting this project on Overview to unlock the QR code."
+msgstr "Confirmez qui organise ce projet dans Vue d'ensemble pour déverrouiller le code QR."
 
 #: src/routes/auth/Register.tsx:290
 msgid "Confirm your password"
@@ -5159,7 +5163,7 @@ msgstr "Téléchargez l’audio et organisez les conversations"
 msgid "Download audio from conversations."
 msgstr "Téléchargez l'audio des conversations."
 
-#: src/routes/project/HostGuidePage.tsx:1562
+#: src/routes/project/HostGuidePage.tsx:1567
 #: src/components/sharing/Share.tsx:252
 msgid "Download event printouts"
 msgstr "Télécharger les documents à imprimer pour l’événement"
@@ -5196,7 +5200,7 @@ msgstr "Rédaction d'un message que vous pouvez envoyer à l'équipe dembrane"
 msgid "Drag audio files here or click to select files"
 msgstr "Glissez les fichiers audio ici ou cliquez pour sélectionner des fichiers"
 
-#: src/routes/project/HostGuidePage.tsx:1608
+#: src/routes/project/HostGuidePage.tsx:1613
 #: src/components/chat/TemplatesModal.tsx:561
 msgid "Drag to reorder"
 msgstr "Glisser pour réorganiser"
@@ -5503,7 +5507,7 @@ msgstr "Activer"
 msgid "Enable 2FA"
 msgstr "Activer 2FA"
 
-#: src/routes/project/HostGuidePage.tsx:1745
+#: src/routes/project/HostGuidePage.tsx:1759
 msgid "Enable participation"
 msgstr "Activer la participation"
 
@@ -6575,7 +6579,7 @@ msgstr "Donnez un titre à la session"
 msgid "Go back"
 msgstr "Retour"
 
-#: src/routes/project/HostGuidePage.tsx:1569
+#: src/routes/project/HostGuidePage.tsx:1574
 msgid "Go fullscreen"
 msgstr "Plein écran"
 
@@ -7875,7 +7879,7 @@ msgstr "Flux des participants en direct"
 msgid "Live participant funnel: scanned, setting up, on recording page, live, and finished counts"
 msgstr "Entonnoir des participants en direct : scanné, configuration, page d'enregistrement, en direct et terminé"
 
-#: src/routes/project/HostGuidePage.tsx:1592
+#: src/routes/project/HostGuidePage.tsx:1597
 msgid "Live recordings"
 msgstr "Enregistrements en direct"
 
@@ -7941,7 +7945,7 @@ msgstr "Chargement des collections..."
 msgid "Loading draft"
 msgstr "Chargement du brouillon"
 
-#: src/routes/project/HostGuidePage.tsx:1477
+#: src/routes/project/HostGuidePage.tsx:1482
 msgid "Loading host guide"
 msgstr "Chargement du guide de l'hôte"
 
@@ -8482,7 +8486,7 @@ msgstr "Mollie n'est pas configuré dans cet environnement, aucune transaction r
 msgid "Moments where the group's view changed."
 msgstr "Les moments où le regard du groupe a changé."
 
-#: src/routes/project/ProjectMonitorRoute.tsx:83
+#: src/routes/project/ProjectMonitorRoute.tsx:94
 #: src/features/sidebar/views/project/ProjectHomeView.tsx:113
 msgid "Monitor"
 msgstr "Suivi"
@@ -12202,7 +12206,7 @@ msgstr "Renvoyer l'e-mail d'invitation"
 msgid "Resend verification email"
 msgstr "Renvoyer l'e-mail de vérification"
 
-#: src/routes/project/HostGuidePage.tsx:1585
+#: src/routes/project/HostGuidePage.tsx:1590
 #: src/components/map/renderers/MapChrome.tsx:114
 msgid "Reset"
 msgstr "Réinitialiser"
@@ -12213,7 +12217,7 @@ msgstr "Réinitialiser"
 msgid "Reset filters"
 msgstr "Réinitialiser les filtres"
 
-#: src/routes/project/HostGuidePage.tsx:1579
+#: src/routes/project/HostGuidePage.tsx:1584
 msgid "Reset guide"
 msgstr "Réinitialiser le guide"
 
@@ -12226,7 +12230,7 @@ msgstr "Réinitialiser le mot de passe"
 msgid "Reset password | dembrane"
 msgstr "Réinitialiser le mot de passe | dembrane"
 
-#: src/routes/project/HostGuidePage.tsx:1581
+#: src/routes/project/HostGuidePage.tsx:1586
 msgid "Reset the guide?"
 msgstr "Réinitialiser le guide ?"
 
@@ -12465,7 +12469,7 @@ msgstr "Révoquer cette connexion ?"
 msgid "Revoked"
 msgstr "Révoqué"
 
-#: src/routes/project/HostGuidePage.tsx:1602
+#: src/routes/project/HostGuidePage.tsx:1607
 msgid "Right-click to highlight"
 msgstr "Cliquez avec le bouton droit pour mettre en évidence"
 
@@ -12654,7 +12658,7 @@ msgstr "Scannez ou cliquez sur le code QR pour ouvrir le portail de retours"
 msgid "Scan the QR code or copy the secret into your app."
 msgstr "Scannez le code QR ou copiez le secret dans votre application."
 
-#: src/routes/project/ProjectMonitorRoute.tsx:99
+#: src/routes/project/ProjectMonitorRoute.tsx:124
 msgid "Scan to join this project"
 msgstr "Scannez pour rejoindre ce projet"
 
@@ -12978,7 +12982,7 @@ msgstr "Sélectionner un microphone"
 msgid "Select a webhook to clone"
 msgstr "Sélectionner un webhook à cloner"
 
-#: src/routes/project/HostGuidePage.tsx:1806
+#: src/routes/project/HostGuidePage.tsx:1821
 msgid "Select a word first"
 msgstr "Sélectionnez d'abord un mot"
 
@@ -13220,6 +13224,10 @@ msgstr "Définir un objectif"
 #: src/components/project/ProjectQRCode.tsx:74
 msgid "Set host name and unlock link"
 msgstr "Définir le nom de l'hôte et déverrouiller le lien"
+
+#: src/routes/project/HostGuidePage.tsx:1757
+msgid "Set host name on Overview to unlock QR code"
+msgstr "Définissez le nom de l'hôte dans Vue d'ensemble pour déverrouiller le code QR"
 
 #: src/routes/project/ProjectHomeRoute.tsx:121
 msgid "Set key terms"
@@ -15881,7 +15889,7 @@ msgstr "Pour discuter de vos besoins, écrivez à <0>support@dembrane.com</0>."
 #~ msgid "To: {name}. The email says there is a reply and links to it."
 #~ msgstr "À : {name}. L'e-mail indique qu'il y a une réponse et contient un lien vers celle-ci."
 
-#: src/routes/project/HostGuidePage.tsx:1802
+#: src/routes/project/HostGuidePage.tsx:1817
 msgid "Toggle highlight \"{contextMenuWord}\""
 msgstr "Activer/désactiver la mise en évidence de « {contextMenuWord} »"
 
@@ -17108,7 +17116,7 @@ msgstr "En attente de démarrage"
 msgid "Walks you through setup and suggests next steps."
 msgstr "Vous guide tout au long de la configuration et suggère les étapes suivantes."
 
-#: src/routes/project/ProjectMonitorRoute.tsx:90
+#: src/routes/project/ProjectMonitorRoute.tsx:101
 msgid "Watch live recordings, transcription progress, and errors across this project as they happen."
 msgstr "Suivez en direct les enregistrements, la progression de la transcription et les erreurs de ce projet."
 
@@ -18316,7 +18324,7 @@ msgstr "Votre brouillon ne sera pas enregistré."
 msgid "Your earlier message was sent. Send again to add this edit as a new message."
 msgstr "Votre message précédent a été envoyé. Envoyez à nouveau pour ajouter cette modification comme nouveau message."
 
-#: src/routes/project/HostGuidePage.tsx:1577
+#: src/routes/project/HostGuidePage.tsx:1582
 msgid "Your edits to this guide are lost and it goes back to the default text."
 msgstr "Vos modifications de ce guide seront perdues et il reviendra au texte par défaut."
 

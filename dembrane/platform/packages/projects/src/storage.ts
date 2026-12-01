@@ -101,6 +101,7 @@ async function projectAliases(db: Db, id: string): Promise<Row> {
 
 /** A database handle plus the raw transaction, so jobs can be enqueued in the same commit. */
 export interface Tx {
+  readonly db: Db;
   readonly store: ProjectsStorage;
   readonly sql: postgres.TransactionSql;
 }
@@ -115,7 +116,7 @@ export function projectsStorage(db: Db) {
         // its own, so it borrows the pool's (already set up for string timestamps).
         const bound = Object.assign(txSql, { options: client.options }) as unknown as postgres.Sql;
         const txDb = drizzle(bound, { schema }) as unknown as Db;
-        return fn({ store: projectsStorage(txDb), sql: txSql });
+        return fn({ db: txDb, store: projectsStorage(txDb), sql: txSql });
       })) as T;
     },
 
@@ -864,22 +865,6 @@ export function projectsStorage(db: Db) {
         .where(eq(workspace.id, workspaceId))
         .limit(1);
       return row?.org ?? null;
-    },
-
-    async orgRole(orgId: string, appUserId: string) {
-      if (!isUuid(orgId) || !isUuid(appUserId)) return null;
-      const [row] = await db
-        .select({ role: org_membership.role })
-        .from(org_membership)
-        .where(
-          and(
-            eq(org_membership.org_id, orgId),
-            eq(org_membership.user_id, appUserId),
-            isNull(org_membership.deleted_at),
-          ),
-        )
-        .limit(1);
-      return row?.role ?? null;
     },
 
     async updateOrg(id: string, values: Partial<typeof org.$inferInsert>) {

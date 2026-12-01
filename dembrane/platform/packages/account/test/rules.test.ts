@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { isDefaultOrgName } from "@dembrane/tenancy";
 import { hashMatches, inviteAcceptUrl, inviteHash, urlencode } from "../src/invites/hash";
 import { isOutsider, rank } from "../src/invites/membership";
 import { flagReview, problemFrom } from "../src/onboarding";
@@ -97,4 +98,12 @@ test("password length counts code points, so an emoji is one character (the form
 
 test("upload titles read like Directus's", () => {
   expect(fileTitle("my_avatar-2.png")).toBe("My Avatar 2");
+});
+
+test("isDefaultOrgName matches auto-generated onboarding names so the share gate arms", () => {
+  expect(isDefaultOrgName("Jane's Organisation")).toBe(true);
+  expect(isDefaultOrgName("My Organisation")).toBe(true);
+  expect(isDefaultOrgName("  Alex's Organisation  ")).toBe(true);
+  expect(isDefaultOrgName("City of Utrecht")).toBe(false);
+  expect(isDefaultOrgName("Community Health Team")).toBe(false);
 });

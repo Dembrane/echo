@@ -29,6 +29,8 @@ export interface ProjectDeps {
   readonly now: () => Date;
   /** ENABLE_PARTICIPANT_EMAIL. Unset means off. */
   readonly participantEmail?: boolean;
+  /** Shared org-rename helper from tenancy (`confirmOrgName`), invoked inside the share-gate tx. */
+  readonly renameOrg?: (db: Db, orgId: string, name: string, now: Date) => Promise<void>;
 }
 
 const notFound = () => new NotFoundError("project.not_found");
@@ -695,6 +697,35 @@ export function newlyEnabledEmailField(
  * feature. The legal basis can switch consent off, so it needs settings:manage (spec M-6:
  * the Python compared raw role strings) and dembrane-events a dembrane account.
  */
+async function resolveAuthorizedLegalWrite(
+  d: ProjectDeps,
+  who: Signed,
+  projectId: string,
+  project: { legal_basis: string | null; privacy_policy_url: string | null },
+  input: { legal_basis: string | null; privacy_policy_url: string | null },
+  fieldsSet: ReadonlySet<string>,
+) {
+  const legal = legalWrite({
+    fieldsSet,
+    legalBasis: input.legal_basis,
+    privacyPolicyUrl: input.privacy_policy_url,
+    storedLegalBasis: project.legal_basis,
+    storedPrivacyPolicyUrl: project.privacy_policy_url,
+  });
+  if (!legal) return null;
+  const canSetLegal = await d.access
+    .project(who, projectId, "settings:manage")
+    .then(() => true)
+    .catch(() => false);
+  if (!canSetLegal) throw new ForbiddenError("project.legal_basis_admin_only");
+  if (legal.requiresDembraneEmail) {
+    const email = (await d.store.directusUser(who.directusUserId))?.email ?? "";
+    if (!email.toLowerCase().endsWith("@dembrane.com"))
+      throw new ForbiddenError("project.events_dembrane_only");
+  }
+  return legal;
+}
+
 export async function updateProject(
   d: ProjectDeps,
   who: Signed,
@@ -717,26 +748,18 @@ export async function updateProject(
     if (tier === "free") throw new ForbiddenError("project.event_invite_paid");
   }
 
-  const legal = legalWrite({
+  const legal = await resolveAuthorizedLegalWrite(
+    d,
+    who,
+    projectId,
+    project,
+    {
+      legal_basis: (body.legal_basis as string | null) ?? null,
+      privacy_policy_url: (body.privacy_policy_url as string | null) ?? null,
+    },
     fieldsSet,
-    legalBasis: (body.legal_basis as string | null) ?? null,
-    privacyPolicyUrl: (body.privacy_policy_url as string | null) ?? null,
-    storedLegalBasis: project.legal_basis,
-    storedPrivacyPolicyUrl: project.privacy_policy_url,
-  });
-  if (legal) {
-    const canSetLegal = await d.access
-      .project(who, projectId, "settings:manage")
-      .then(() => true)
-      .catch(() => false);
-    if (!canSetLegal) throw new ForbiddenError("project.legal_basis_admin_only");
-    if (legal.requiresDembraneEmail) {
-      const email = (await d.store.directusUser(who.directusUserId))?.email ?? "";
-      if (!email.toLowerCase().endsWith("@dembrane.com"))
-        throw new ForbiddenError("project.events_dembrane_only");
-    }
-    Object.assign(payload, legal.payload);
-  }
+  );
+  if (legal) Object.assign(payload, legal.payload);
   // A blank name box label means the portal's own default ("Session name").
   if (typeof payload.conversation_ask_for_participant_name_label === "string")
     payload.conversation_ask_for_participant_name_label =
@@ -750,7 +773,7 @@ export async function updateProject(
 
 /**
  * Unlocks a project's pre-share organiser gate: confirms or updates the organisation's
- * public host name (requiring an org admin or owner), validates optional legal basis
+ * public host name (requiring `org:manage` via `d.access.org`), validates optional legal basis
  * overrides through `legalWrite`, and clears `is_share_gate_pending`.
  */
 export async function completeShareGate(
@@ -785,9 +808,13 @@ export async function completeShareGate(
   const needsOrgWrite = orgUnconfirmed || orgChanging;
 
   if (needsOrgWrite && orgRow) {
-    const role = who.appUserId ? await d.store.orgRole(orgRow.id, who.appUserId) : null;
-    if (role !== "admin" && role !== "owner")
-      throw new ForbiddenError("share_gate.needs_org_admin");
+    try {
+      await d.access.org(who, orgRow.id, "org:manage");
+    } catch (err) {
+      if (err instanceof ForbiddenError || err instanceof NotFoundError)
+        throw new ForbiddenError("share_gate.needs_org_admin");
+      throw err;
+    }
     if (orgUnconfirmed && !normalizedHostName)
       throw new BadRequestError("request.field_empty", {
         params: { field: "host_name" },
@@ -795,34 +822,22 @@ export async function completeShareGate(
       });
   }
 
-  const legal = legalWrite({
-    fieldsSet,
-    legalBasis: body.legal_basis,
-    privacyPolicyUrl: body.privacy_policy_url,
-    storedLegalBasis: project.legal_basis,
-    storedPrivacyPolicyUrl: project.privacy_policy_url,
-  });
-  if (legal) {
-    const canSetLegal = await d.access
-      .project(who, projectId, "settings:manage")
-      .then(() => true)
-      .catch(() => false);
-    if (!canSetLegal) throw new ForbiddenError("project.legal_basis_admin_only");
-    if (legal.requiresDembraneEmail) {
-      const email = (await d.store.directusUser(who.directusUserId))?.email ?? "";
-      if (!email.toLowerCase().endsWith("@dembrane.com"))
-        throw new ForbiddenError("project.events_dembrane_only");
-    }
-  }
+  const legal = await resolveAuthorizedLegalWrite(d, who, projectId, project, body, fieldsSet);
 
-  const nowIso = d.now().toISOString();
-  await d.store.transaction(async ({ store }) => {
-    if (needsOrgWrite && orgRow && normalizedHostName)
-      await store.updateOrg(orgRow.id, {
-        name: normalizedHostName,
-        name_confirmed_at: nowIso,
-        updated_at: nowIso,
-      });
+  const nowDate = d.now();
+  const nowIso = nowDate.toISOString();
+  await d.store.transaction(async ({ db: txDb, store }) => {
+    if (needsOrgWrite && orgRow && normalizedHostName) {
+      if (d.renameOrg) {
+        await d.renameOrg(txDb, orgRow.id, normalizedHostName, nowDate);
+      } else {
+        await store.updateOrg(orgRow.id, {
+          name: normalizedHostName,
+          name_confirmed_at: nowIso,
+          updated_at: nowIso,
+        });
+      }
+    }
     await store.updateProject(projectId, {
       ...(legal?.payload ?? {}),
       is_share_gate_pending: false,

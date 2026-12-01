@@ -1612,7 +1612,7 @@ msgstr "Přidejte lidi pomocí e-mailu. Každý, kdo ještě není v pracovním 
 msgid "Add people from your organisation"
 msgstr "Přidejte lidi ze své organizace"
 
-#: src/routes/project/HostGuidePage.tsx:1688
+#: src/routes/project/HostGuidePage.tsx:1693
 msgid "Add step"
 msgstr "Přidat krok"
 
@@ -1633,7 +1633,7 @@ msgstr "Přidat štítky"
 msgid "Add the people, places, organisations and jargon you expect to hear."
 msgstr "Přidejte lidi, místa, organizace a žargon, které očekáváte, že uslyšíte."
 
-#: src/routes/project/HostGuidePage.tsx:1725
+#: src/routes/project/HostGuidePage.tsx:1730
 msgid "Add tip"
 msgstr "Přidat tip"
 
@@ -2842,7 +2842,7 @@ msgstr "Než odešlete"
 msgid "Before you share with participants"
 msgstr "Než odkaz nasdílíte účastníkům"
 
-#: src/routes/project/ProjectMonitorRoute.tsx:86
+#: src/routes/project/ProjectMonitorRoute.tsx:97
 #: src/routes/project/popcorn/PopcornRoute.tsx:111
 #: src/routes/project/library/LibraryRoute.tsx:98
 #: src/routes/project/chat/NewChatRoute.tsx:710
@@ -3610,7 +3610,7 @@ msgstr "Kliknutím na uzel ve stromu nebo mapě shluků ho zde zvýrazníte."
 msgid "Click a sentence to hear it from there."
 msgstr "Klikněte na větu a poslechněte si ji od toho místa."
 
-#: src/routes/project/HostGuidePage.tsx:1596
+#: src/routes/project/HostGuidePage.tsx:1601
 msgid "Click to edit"
 msgstr "Click to edit"
 
@@ -3860,6 +3860,10 @@ msgstr "Confirm reschedule"
 #: src/components/project/ProjectQRCode.tsx:65
 msgid "Confirm who is hosting this project before sharing the participant link."
 msgstr "Před sdílením odkazu pro účastníky potvrďte, kdo tento projekt pořádá."
+
+#: src/routes/project/ProjectMonitorRoute.tsx:114
+msgid "Confirm who is hosting this project on Overview to unlock the QR code."
+msgstr "Potvrďte v Přehledu, kdo tento projekt pořádá, abyste odemkli QR kód."
 
 #: src/routes/auth/Register.tsx:290
 msgid "Confirm your password"
@@ -5159,7 +5163,7 @@ msgstr "Stahuj audio a organizuj rozhovory"
 msgid "Download audio from conversations."
 msgstr "Stáhněte si zvuk z rozhovorů."
 
-#: src/routes/project/HostGuidePage.tsx:1562
+#: src/routes/project/HostGuidePage.tsx:1567
 #: src/components/sharing/Share.tsx:252
 msgid "Download event printouts"
 msgstr "Stáhnout tiskoviny k akci"
@@ -5196,7 +5200,7 @@ msgstr "Připravuje se zpráva, kterou můžete poslat týmu dembrane"
 msgid "Drag audio files here or click to select files"
 msgstr "Drag audio files here or click to select files"
 
-#: src/routes/project/HostGuidePage.tsx:1608
+#: src/routes/project/HostGuidePage.tsx:1613
 #: src/components/chat/TemplatesModal.tsx:561
 msgid "Drag to reorder"
 msgstr "Drag to reorder"
@@ -5503,7 +5507,7 @@ msgstr "Povolit"
 msgid "Enable 2FA"
 msgstr "Enable 2FA"
 
-#: src/routes/project/HostGuidePage.tsx:1745
+#: src/routes/project/HostGuidePage.tsx:1759
 msgid "Enable participation"
 msgstr "Enable participation"
 
@@ -6575,7 +6579,7 @@ msgstr "Pojmenujte relaci"
 msgid "Go back"
 msgstr "Go back"
 
-#: src/routes/project/HostGuidePage.tsx:1569
+#: src/routes/project/HostGuidePage.tsx:1574
 msgid "Go fullscreen"
 msgstr "Celá obrazovka"
 
@@ -7875,7 +7879,7 @@ msgstr "Průchod účastníků naživo"
 msgid "Live participant funnel: scanned, setting up, on recording page, live, and finished counts"
 msgstr "Živý přehled účastníků: načtení kódu, nastavování, na stránce nahrávání, živě a dokončeno"
 
-#: src/routes/project/HostGuidePage.tsx:1592
+#: src/routes/project/HostGuidePage.tsx:1597
 msgid "Live recordings"
 msgstr "Živé nahrávky"
 
@@ -7941,7 +7945,7 @@ msgstr "Loading collections..."
 msgid "Loading draft"
 msgstr "Načítá se koncept"
 
-#: src/routes/project/HostGuidePage.tsx:1477
+#: src/routes/project/HostGuidePage.tsx:1482
 msgid "Loading host guide"
 msgstr "Načítá se průvodce pro hostitele"
 
@@ -8482,7 +8486,7 @@ msgstr "Mollie není v tomto prostředí nakonfigurováno, takže se nezobrazuj�
 msgid "Moments where the group's view changed."
 msgstr "Okamžiky, kdy se pohled skupiny změnil."
 
-#: src/routes/project/ProjectMonitorRoute.tsx:83
+#: src/routes/project/ProjectMonitorRoute.tsx:94
 #: src/features/sidebar/views/project/ProjectHomeView.tsx:113
 msgid "Monitor"
 msgstr "Monitor"
@@ -12202,7 +12206,7 @@ msgstr "Resend invite email"
 msgid "Resend verification email"
 msgstr "Znovu odeslat ověřovací e-mail"
 
-#: src/routes/project/HostGuidePage.tsx:1585
+#: src/routes/project/HostGuidePage.tsx:1590
 #: src/components/map/renderers/MapChrome.tsx:114
 msgid "Reset"
 msgstr "Reset"
@@ -12213,7 +12217,7 @@ msgstr "Reset"
 msgid "Reset filters"
 msgstr "Reset filters"
 
-#: src/routes/project/HostGuidePage.tsx:1579
+#: src/routes/project/HostGuidePage.tsx:1584
 msgid "Reset guide"
 msgstr "Obnovit průvodce"
 
@@ -12226,7 +12230,7 @@ msgstr "Obnovit heslo"
 msgid "Reset password | dembrane"
 msgstr "Obnovit heslo | dembrane"
 
-#: src/routes/project/HostGuidePage.tsx:1581
+#: src/routes/project/HostGuidePage.tsx:1586
 msgid "Reset the guide?"
 msgstr "Obnovit průvodce?"
 
@@ -12465,7 +12469,7 @@ msgstr "Odebrat toto připojení?"
 msgid "Revoked"
 msgstr "Odebráno"
 
-#: src/routes/project/HostGuidePage.tsx:1602
+#: src/routes/project/HostGuidePage.tsx:1607
 msgid "Right-click to highlight"
 msgstr "Right-click to highlight"
 
@@ -12654,7 +12658,7 @@ msgstr "Naskenujte nebo klikněte na QR kód pro otevření portálu pro zpětno
 msgid "Scan the QR code or copy the secret into your app."
 msgstr "Scan the QR code or copy the secret into your app."
 
-#: src/routes/project/ProjectMonitorRoute.tsx:99
+#: src/routes/project/ProjectMonitorRoute.tsx:124
 msgid "Scan to join this project"
 msgstr "Naskenujte pro připojení k tomuto projektu"
 
@@ -12978,7 +12982,7 @@ msgstr "Select a microphone"
 msgid "Select a webhook to clone"
 msgstr "Select a webhook to clone"
 
-#: src/routes/project/HostGuidePage.tsx:1806
+#: src/routes/project/HostGuidePage.tsx:1821
 msgid "Select a word first"
 msgstr "Nejprve vyberte slovo"
 
@@ -13220,6 +13224,10 @@ msgstr "Nastavit cíl"
 #: src/components/project/ProjectQRCode.tsx:74
 msgid "Set host name and unlock link"
 msgstr "Nastavit název hostitele a odemknout odkaz"
+
+#: src/routes/project/HostGuidePage.tsx:1757
+msgid "Set host name on Overview to unlock QR code"
+msgstr "Nastavte název hostitele v Přehledu pro odemknutí QR kódu"
 
 #: src/routes/project/ProjectHomeRoute.tsx:121
 msgid "Set key terms"
@@ -15881,7 +15889,7 @@ msgstr "Napište nám na <0>support@dembrane.com</0> a probereme, co potřebujet
 #~ msgid "To: {name}. The email says there is a reply and links to it."
 #~ msgstr "Komu: {name}. V e-mailu je informace o odpovědi a odkaz na ni."
 
-#: src/routes/project/HostGuidePage.tsx:1802
+#: src/routes/project/HostGuidePage.tsx:1817
 msgid "Toggle highlight \"{contextMenuWord}\""
 msgstr "Přepnout zvýraznění „{contextMenuWord}“"
 
@@ -17111,7 +17119,7 @@ msgstr "Čeká se na zahájení"
 msgid "Walks you through setup and suggests next steps."
 msgstr "Provede vás nastavením a navrhne další kroky."
 
-#: src/routes/project/ProjectMonitorRoute.tsx:90
+#: src/routes/project/ProjectMonitorRoute.tsx:101
 msgid "Watch live recordings, transcription progress, and errors across this project as they happen."
 msgstr "Sledujte živé nahrávky, průběh přepisu a chyby v tomto projektu v reálném čase."
 
@@ -18319,7 +18327,7 @@ msgstr "Your draft won't be saved."
 msgid "Your earlier message was sent. Send again to add this edit as a new message."
 msgstr "Vaše předchozí zpráva byla odeslána. Chcete-li tuto úpravu přidat jako novou zprávu, odešlete ji znovu."
 
-#: src/routes/project/HostGuidePage.tsx:1577
+#: src/routes/project/HostGuidePage.tsx:1582
 msgid "Your edits to this guide are lost and it goes back to the default text."
 msgstr "Vaše úpravy tohoto průvodce budou ztraceny a vrátí se k výchozímu textu."
 

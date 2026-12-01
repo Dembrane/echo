@@ -51,6 +51,7 @@ export function bindAgentData(deps: BindingDeps, who: Signed, ctx: TurnContext):
   const chat = ctx.chatId;
   return {
     projectSettings: () => data.projectSettings(d, who, p),
+    portalAdmission: () => data.portalAdmission(d, who, p),
     projectTags: () => data.projectTags(d, who, p),
     editProjectTags: (add, remove) => data.editProjectTags(d, who, p, add, remove),
     projectGoal: () => data.projectGoal(d, who, p),

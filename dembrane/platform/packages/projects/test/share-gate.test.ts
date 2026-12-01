@@ -104,6 +104,7 @@ describe("completeShareGate", () => {
         privacy_policy_url: null as string | null,
       },
     };
+    const renamed: Array<{ orgId: string; name: string }> = [];
     const store = {
       project: async () => state.project,
       projectItem: async () => ({ ...state.project }),
@@ -117,7 +118,6 @@ describe("completeShareGate", () => {
         org: state.org,
         owner: null,
       }),
-      orgRole: async () => opts.orgRole,
       directusUser: async () => ({ email: "host@example.org" }),
       updateOrg: async (_id: string, patch: Record<string, unknown>) => {
         Object.assign(state.org, patch);
@@ -125,7 +125,8 @@ describe("completeShareGate", () => {
       updateProject: async (_id: string, patch: Record<string, unknown>) => {
         Object.assign(state.project, patch);
       },
-      transaction: async <T>(fn: (tx: { store: unknown }) => Promise<T>) => fn({ store }),
+      transaction: async <T>(fn: (tx: { db: unknown; store: unknown }) => Promise<T>) =>
+        fn({ db: {}, store }),
     };
     const access = {
       project: async (_who: unknown, _id: string, policy: string) => {
@@ -134,6 +135,12 @@ describe("completeShareGate", () => {
         }
         return { role: "admin" };
       },
+      org: async (_who: unknown, _orgId: string, policy: string) => {
+        if (policy === "org:manage" && opts.orgRole !== "admin" && opts.orgRole !== "owner") {
+          throw new ForbiddenError("access.forbidden");
+        }
+        return { role: opts.orgRole ?? "member" };
+      },
     };
     const deps = {
       db: {} as never,
@@ -141,23 +148,33 @@ describe("completeShareGate", () => {
       access: access as never,
       jobs: { enqueue: async () => "j1" },
       now: () => new Date("2026-11-30T12:00:00Z"),
+      renameOrg: async (_db, orgId, name, now) => {
+        renamed.push({ orgId, name });
+        Object.assign(state.org, {
+          name,
+          name_confirmed_at: now.toISOString(),
+          updated_at: now.toISOString(),
+        });
+      },
     } as ProjectDeps;
-    return { deps, state };
+    return { deps, state, renamed };
   }
 
   const who: Signed = { appUserId: "u-1", directusUserId: "du-1", isStaff: false };
 
-  test("rejects non-admin with 403 share_gate.needs_org_admin when confirming unconfirmed org", async () => {
-    const { deps } = makeDeps({ orgRole: "member", orgConfirmedAt: null });
-    await expect(
-      completeShareGate(
-        deps,
-        who,
-        "11111111-1111-4111-8111-111111111111",
-        { host_name: "City of Utrecht", legal_basis: null, privacy_policy_url: null },
-        new Set(["host_name"]),
-      ),
-    ).rejects.toMatchObject({ code: "share_gate.needs_org_admin", status: 403 });
+  test("rejects non-admin (member and billing) with 403 share_gate.needs_org_admin when confirming unconfirmed org", async () => {
+    for (const orgRole of ["member", "billing"]) {
+      const { deps } = makeDeps({ orgRole, orgConfirmedAt: null });
+      await expect(
+        completeShareGate(
+          deps,
+          who,
+          "11111111-1111-4111-8111-111111111111",
+          { host_name: "City of Utrecht", legal_basis: null, privacy_policy_url: null },
+          new Set(["host_name"]),
+        ),
+      ).rejects.toMatchObject({ code: "share_gate.needs_org_admin", status: 403 });
+    }
   });
 
   test("rejects consent legal_basis without privacy_policy_url via legalWrite", async () => {
@@ -174,7 +191,7 @@ describe("completeShareGate", () => {
   });
 
   test("confirms org name, writes optional legal fields, and clears is_share_gate_pending for org admin", async () => {
-    const { deps, state } = makeDeps({ orgRole: "admin", orgConfirmedAt: null });
+    const { deps, state, renamed } = makeDeps({ orgRole: "admin", orgConfirmedAt: null });
     const out = await completeShareGate(
       deps,
       who,
@@ -187,6 +204,7 @@ describe("completeShareGate", () => {
       new Set(["host_name", "legal_basis", "privacy_policy_url"]),
     );
 
+    expect(renamed).toEqual([{ orgId: "org-1", name: "City of Utrecht" }]);
     expect(state.org.name).toBe("City of Utrecht");
     expect(state.org.name_confirmed_at).toBe("2026-11-30T12:00:00.000Z");
     expect(state.project.is_share_gate_pending).toBe(false);

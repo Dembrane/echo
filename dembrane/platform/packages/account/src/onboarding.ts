@@ -1,6 +1,7 @@
 import { NotFoundError } from "@dembrane/core";
 import type { Signed } from "@dembrane/http";
 import { seedBestPracticesJob } from "@dembrane/samples/jobs";
+import { isDefaultOrgName } from "@dembrane/tenancy";
 import { type InviteCtx, notifyWorkspaceJoin, onboardedUser } from "./invites/accept";
 import { grantInviteProjectShare, isOutsider } from "./invites/membership";
 import { withOrgCreateLock } from "./invites/storage";
@@ -145,12 +146,12 @@ export async function completeOnboarding(
       let id = await tx.ownedOrgId(userId);
       if (!id) {
         // A code sign-in has no name to suggest one, so an unnamed org is named after the email.
+        // Prefilled defaults ("<name>'s Organisation", "My Organisation") stay unconfirmed so
+        // the pre-share gate still arms until the host confirms who is hosting their project.
         const explicitName = body.org_name?.trim() || null;
         const name = explicitName ?? defaultOrgName(email ?? profile?.email ?? "");
-        id = await tx.createOrg(
-          { name, createdBy: userId, nameConfirmedAt: explicitName ? now : null },
-          now,
-        );
+        const nameConfirmedAt = explicitName && !isDefaultOrgName(explicitName) ? now : null;
+        id = await tx.createOrg({ name, createdBy: userId, nameConfirmedAt }, now);
         await tx.createMembership("org", { orgId: id, userId, role: "owner" }, now);
       }
       let personal = (await tx.defaultWorkspace(id))?.id ?? null;

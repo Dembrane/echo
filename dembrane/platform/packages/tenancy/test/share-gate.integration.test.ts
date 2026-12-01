@@ -8,6 +8,7 @@ import { Hono } from "hono";
 import type postgres from "postgres";
 import { MemoryJobSink } from "../src/jobs";
 import { tenancyRoutes } from "../src/routes";
+import { confirmOrgName } from "../src/service/orgs";
 
 const admin = process.env.TEST_DATABASE_ADMIN_URL;
 const run = admin ? describe : describe.skip;
@@ -70,6 +71,7 @@ run("share gate across project creation, cloning, org rename, and unlock endpoin
         access,
         queue: { enqueue: async () => "job-1" },
         now,
+        renameOrg: confirmOrgName,
       }),
     );
   });

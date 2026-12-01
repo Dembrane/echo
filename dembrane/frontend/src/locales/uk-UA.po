@@ -1612,7 +1612,7 @@ msgstr "Додавайте людей за електронною поштою. 
 msgid "Add people from your organisation"
 msgstr "Додати людей із вашої організації"
 
-#: src/routes/project/HostGuidePage.tsx:1688
+#: src/routes/project/HostGuidePage.tsx:1693
 msgid "Add step"
 msgstr "Додати крок"
 
@@ -1633,7 +1633,7 @@ msgstr "Додати теги"
 msgid "Add the people, places, organisations and jargon you expect to hear."
 msgstr "Додайте людей, місця, організації та професійну термінологію, які очікуєте почути."
 
-#: src/routes/project/HostGuidePage.tsx:1725
+#: src/routes/project/HostGuidePage.tsx:1730
 msgid "Add tip"
 msgstr "Додати пораду"
 
@@ -2842,7 +2842,7 @@ msgstr "Перед відправленням"
 msgid "Before you share with participants"
 msgstr "Перш ніж поділитися з учасниками"
 
-#: src/routes/project/ProjectMonitorRoute.tsx:86
+#: src/routes/project/ProjectMonitorRoute.tsx:97
 #: src/routes/project/popcorn/PopcornRoute.tsx:111
 #: src/routes/project/library/LibraryRoute.tsx:98
 #: src/routes/project/chat/NewChatRoute.tsx:710
@@ -3610,7 +3610,7 @@ msgstr "Натисніть на вузол у дереві або карті к�
 msgid "Click a sentence to hear it from there."
 msgstr "Натисніть на речення, щоб слухати з цього місця."
 
-#: src/routes/project/HostGuidePage.tsx:1596
+#: src/routes/project/HostGuidePage.tsx:1601
 msgid "Click to edit"
 msgstr "Click to edit"
 
@@ -3860,6 +3860,10 @@ msgstr "Confirm reschedule"
 #: src/components/project/ProjectQRCode.tsx:65
 msgid "Confirm who is hosting this project before sharing the participant link."
 msgstr "Підтвердьте, хто організовує цей проєкт, перш ніж ділитися посиланням для учасників."
+
+#: src/routes/project/ProjectMonitorRoute.tsx:114
+msgid "Confirm who is hosting this project on Overview to unlock the QR code."
+msgstr "Підтвердьте, хто організовує цей проєкт, на сторінці Огляд, щоб розблокувати QR-код."
 
 #: src/routes/auth/Register.tsx:290
 msgid "Confirm your password"
@@ -5159,7 +5163,7 @@ msgstr "Завантажуйте аудіо й упорядковуйте роз
 msgid "Download audio from conversations."
 msgstr "Завантажуйте аудіозаписи розмов."
 
-#: src/routes/project/HostGuidePage.tsx:1562
+#: src/routes/project/HostGuidePage.tsx:1567
 #: src/components/sharing/Share.tsx:252
 msgid "Download event printouts"
 msgstr "Завантажити матеріали для друку до заходу"
@@ -5196,7 +5200,7 @@ msgstr "Створюємо чернетку нотатки для команди
 msgid "Drag audio files here or click to select files"
 msgstr "Drag audio files here or click to select files"
 
-#: src/routes/project/HostGuidePage.tsx:1608
+#: src/routes/project/HostGuidePage.tsx:1613
 #: src/components/chat/TemplatesModal.tsx:561
 msgid "Drag to reorder"
 msgstr "Drag to reorder"
@@ -5503,7 +5507,7 @@ msgstr "Увімкнути"
 msgid "Enable 2FA"
 msgstr "Enable 2FA"
 
-#: src/routes/project/HostGuidePage.tsx:1745
+#: src/routes/project/HostGuidePage.tsx:1759
 msgid "Enable participation"
 msgstr "Enable participation"
 
@@ -6575,7 +6579,7 @@ msgstr "Вкажіть назву сесії"
 msgid "Go back"
 msgstr "Go back"
 
-#: src/routes/project/HostGuidePage.tsx:1569
+#: src/routes/project/HostGuidePage.tsx:1574
 msgid "Go fullscreen"
 msgstr "На весь екран"
 
@@ -7875,7 +7879,7 @@ msgstr "Потік учасників наживо"
 msgid "Live participant funnel: scanned, setting up, on recording page, live, and finished counts"
 msgstr "Воронка учасників наживо: відскановано, налаштування, на сторінці запису, наживо та завершено"
 
-#: src/routes/project/HostGuidePage.tsx:1592
+#: src/routes/project/HostGuidePage.tsx:1597
 msgid "Live recordings"
 msgstr "Записи наживо"
 
@@ -7941,7 +7945,7 @@ msgstr "Loading collections..."
 msgid "Loading draft"
 msgstr "Завантаження чернетки"
 
-#: src/routes/project/HostGuidePage.tsx:1477
+#: src/routes/project/HostGuidePage.tsx:1482
 msgid "Loading host guide"
 msgstr "Завантаження посібника ведучого"
 
@@ -8482,7 +8486,7 @@ msgstr "Mollie не налаштовано в цьому середовищі, �
 msgid "Moments where the group's view changed."
 msgstr "Моменти, коли погляд групи змінився."
 
-#: src/routes/project/ProjectMonitorRoute.tsx:83
+#: src/routes/project/ProjectMonitorRoute.tsx:94
 #: src/features/sidebar/views/project/ProjectHomeView.tsx:113
 msgid "Monitor"
 msgstr "Монітор"
@@ -12202,7 +12206,7 @@ msgstr "Повторно надіслати лист із запрошенням
 msgid "Resend verification email"
 msgstr "Надіслати лист із підтвердженням ще раз"
 
-#: src/routes/project/HostGuidePage.tsx:1585
+#: src/routes/project/HostGuidePage.tsx:1590
 #: src/components/map/renderers/MapChrome.tsx:114
 msgid "Reset"
 msgstr "Reset"
@@ -12213,7 +12217,7 @@ msgstr "Reset"
 msgid "Reset filters"
 msgstr "Скинути фільтри"
 
-#: src/routes/project/HostGuidePage.tsx:1579
+#: src/routes/project/HostGuidePage.tsx:1584
 msgid "Reset guide"
 msgstr "Скинути посібник"
 
@@ -12226,7 +12230,7 @@ msgstr "Скинути пароль"
 msgid "Reset password | dembrane"
 msgstr "Скинути пароль | dembrane"
 
-#: src/routes/project/HostGuidePage.tsx:1581
+#: src/routes/project/HostGuidePage.tsx:1586
 msgid "Reset the guide?"
 msgstr "Скинути посібник?"
 
@@ -12465,7 +12469,7 @@ msgstr "Скасувати це підключення?"
 msgid "Revoked"
 msgstr "Скасовано"
 
-#: src/routes/project/HostGuidePage.tsx:1602
+#: src/routes/project/HostGuidePage.tsx:1607
 msgid "Right-click to highlight"
 msgstr "Right-click to highlight"
 
@@ -12654,7 +12658,7 @@ msgstr "Відскануйте або натисніть QR-код, щоб ві�
 msgid "Scan the QR code or copy the secret into your app."
 msgstr "Scan the QR code or copy the secret into your app."
 
-#: src/routes/project/ProjectMonitorRoute.tsx:99
+#: src/routes/project/ProjectMonitorRoute.tsx:124
 msgid "Scan to join this project"
 msgstr "Відскануйте, щоб приєднатися до цього проєкту"
 
@@ -12978,7 +12982,7 @@ msgstr "Select a microphone"
 msgid "Select a webhook to clone"
 msgstr "Select a webhook to clone"
 
-#: src/routes/project/HostGuidePage.tsx:1806
+#: src/routes/project/HostGuidePage.tsx:1821
 msgid "Select a word first"
 msgstr "Спершу виберіть слово"
 
@@ -13220,6 +13224,10 @@ msgstr "Встановити ціль"
 #: src/components/project/ProjectQRCode.tsx:74
 msgid "Set host name and unlock link"
 msgstr "Вказати назву організатора та розблокувати посилання"
+
+#: src/routes/project/HostGuidePage.tsx:1757
+msgid "Set host name on Overview to unlock QR code"
+msgstr "Вкажіть назву організатора на сторінці Огляд, щоб розблокувати QR-код"
 
 #: src/routes/project/ProjectHomeRoute.tsx:121
 msgid "Set key terms"
@@ -15881,7 +15889,7 @@ msgstr "Щоб обговорити ваші потреби, напишіть н
 #~ msgid "To: {name}. The email says there is a reply and links to it."
 #~ msgstr "Кому: {name}. У листі буде сказано, що є відповідь, і додано посилання на неї."
 
-#: src/routes/project/HostGuidePage.tsx:1802
+#: src/routes/project/HostGuidePage.tsx:1817
 msgid "Toggle highlight \"{contextMenuWord}\""
 msgstr "Перемкнути виділення «{contextMenuWord}»"
 
@@ -17111,7 +17119,7 @@ msgstr "Очікування початку"
 msgid "Walks you through setup and suggests next steps."
 msgstr "Проведе вас через налаштування та підкаже наступні кроки."
 
-#: src/routes/project/ProjectMonitorRoute.tsx:90
+#: src/routes/project/ProjectMonitorRoute.tsx:101
 msgid "Watch live recordings, transcription progress, and errors across this project as they happen."
 msgstr "Стежте за записами наживо, процесом розшифровки та помилками в цьому проєкті в реальному часі."
 
@@ -18319,7 +18327,7 @@ msgstr "Вашу чернетку не буде збережено."
 msgid "Your earlier message was sent. Send again to add this edit as a new message."
 msgstr "Ваше попереднє повідомлення надіслано. Надішліть ще раз, щоб додати ці зміни як нове повідомлення."
 
-#: src/routes/project/HostGuidePage.tsx:1577
+#: src/routes/project/HostGuidePage.tsx:1582
 msgid "Your edits to this guide are lost and it goes back to the default text."
 msgstr "Ваші зміни в цьому посібнику буде втрачено, і він повернеться до стандартного тексту."
 

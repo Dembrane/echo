@@ -57,7 +57,7 @@ import { privacyRoutes, staffRoutes } from "@dembrane/staff";
 import { statsRoutes } from "@dembrane/stats";
 import { FilesystemStorage, localStorageHandler } from "@dembrane/storage";
 import { limitedAgentTicket, supportRoutes } from "@dembrane/support";
-import { queueSink, tenancyRoutes } from "@dembrane/tenancy";
+import { confirmOrgName, queueSink, tenancyRoutes } from "@dembrane/tenancy";
 import { trainingRoutes } from "@dembrane/training";
 import { verifyRoutes } from "@dembrane/verify";
 import { webhookRoutes } from "@dembrane/webhooks";
@@ -189,6 +189,7 @@ export function buildApp(deps: Deps) {
       onProjectOpened: onboarding.projectOpened,
       onProjectCreated: onboarding.projectCreated,
       participantEmail: deps.config.projects.participantEmail,
+      renameOrg: confirmOrgName,
     }),
   );
   app.route(

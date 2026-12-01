@@ -34,6 +34,8 @@ export interface ProjectRoutesDeps {
   readonly onProjectCreated?: (projectId: string) => Promise<void>;
   /** ENABLE_PARTICIPANT_EMAIL: whether email settings may be switched on. Unset means off. */
   readonly participantEmail?: boolean;
+  /** Shared org-rename helper from tenancy (`confirmOrgName`), invoked inside the share-gate tx. */
+  readonly renameOrg?: (db: Db, orgId: string, name: string, now: Date) => Promise<void>;
 }
 
 const { model, nested, optional, required, nullable, str, int, bool, literal, list, dict, any } = p;
@@ -74,6 +76,7 @@ export function projectRoutes(deps: ProjectRoutesDeps) {
     jobs: deps.queue,
     now: deps.now ?? (() => new Date()),
     participantEmail: deps.participantEmail ?? false,
+    ...(deps.renameOrg ? { renameOrg: deps.renameOrg } : {}),
   };
   const app = new Hono<Env>();
 

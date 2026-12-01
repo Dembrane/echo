@@ -25,10 +25,8 @@ const { conversation, conversation_project_tag, project_tag } = schema;
 
 export type PortalDeps = Pick<
   ConversationsDeps,
-  "db" | "jobs" | "now" | "tokens" | "settings" | "audio" | "audioUrls" | "logger"
-> & {
-  readonly access?: ConversationsDeps["access"];
-};
+  "db" | "access" | "jobs" | "now" | "tokens" | "settings" | "audio" | "audioUrls" | "logger"
+>;
 
 /** PublicConversationSchema: what a participant may see of their conversation. */
 export function publicConversation(c: ConversationRow) {
@@ -99,7 +97,7 @@ export async function isVerifiedHostUpload(
   source: string | null,
   principal: Principal | null | undefined,
 ): Promise<boolean> {
-  if (source !== UPLOAD_SOURCE || !principal || !d.access) return false;
+  if (source !== UPLOAD_SOURCE || !principal) return false;
   try {
     await d.access.project(principal, projectId, "project:update");
     return true;
