@@ -1440,7 +1440,31 @@ run("support routes", () => {
       (await call(staff, "PATCH", `${S}/tickets/${t.id}`, { assignee: "me" })).data,
     );
     expect(taken.assignee_name).toBe("Sam Staff");
+    expect(taken.assignee_avatar).toBeNull();
     expect((await row(colleague))?.assignee_name).toBe("Sam Staff");
+    // Their picture goes with their name, on the list, the ticket and the staff list.
+    const picture = newId();
+    await sql`update directus_users set avatar = ${picture} where id = ${staff.directusUserId}`;
+    expect((await row(colleague))?.assignee_avatar).toBe(picture);
+    expect(
+      K.StaffTicket.parse((await call(colleague, "GET", `${S}/tickets/${t.id}`)).data)
+        .assignee_avatar,
+    ).toBe(picture);
+    const note = await call(staff, "POST", `${S}/tickets/${t.id}/messages`, {
+      body: "Checking.",
+      note: true,
+    });
+    expect(note.status).toBe(200);
+    const thread = K.StaffTicket.parse(
+      (await call(colleague, "GET", `${S}/tickets/${t.id}`)).data,
+    ).messages;
+    expect(thread.at(-1)?.author_avatar).toBe(picture);
+    expect(thread[0]?.author_avatar).toBeNull();
+    expect(
+      K.StaffList.parse((await call(colleague, "GET", `${S}/staff`)).data).staff.find(
+        (m) => m.id === staff.directusUserId,
+      )?.avatar,
+    ).toBe(picture);
     const seen = K.StaffTicket.parse((await call(colleague, "GET", `${S}/tickets/${t.id}`)).data);
     expect(seen.assignee_name).toBe("Sam Staff");
     await sql`update support_ticket set assignee_user_id = ${newId()} where id = ${t.id}`;

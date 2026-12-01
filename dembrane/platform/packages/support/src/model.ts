@@ -102,6 +102,8 @@ export type TicketLabels = {
   requesterEmail: string | null;
   requesterName: string | null;
   assigneeName: string | null;
+  /** The assignee's avatar file id. */
+  assigneeAvatar: string | null;
 };
 export type StaffTicket = Ticket &
   TicketLabels &
@@ -120,7 +122,7 @@ export type TicketHead = Omit<Ticket, "messages"> & TicketLabels & Waiting;
 /** The newest message, cut to a preview. */
 export type MessagePreview = { body: string; visibility: MessageVisibility };
 export type InboxRow = TicketHead & { lastMessage: MessagePreview | null };
-export type StaffMember = { id: string; name: string };
+export type StaffMember = { id: string; name: string; avatar: string | null };
 export type WorkspaceChoice = { id: string; name: string; orgName: string };
 
 export const INBOX_QUEUES = [

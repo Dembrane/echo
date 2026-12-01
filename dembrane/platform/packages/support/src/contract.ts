@@ -255,6 +255,8 @@ export const InboxRow = z.object({
   opened_by: Id.nullable(),
   assignee_user_id: Id.nullable(),
   assignee_name: z.string().nullable(),
+  /** The assignee's avatar file id, served at /api/assets/:id. */
+  assignee_avatar: Id.nullable(),
   category: Category.nullable(),
   suggested_category: Category.nullable(),
   created_at: IsoTime,
@@ -293,7 +295,11 @@ export const OpenPlaces = z.object({
   ),
 });
 
-export const StaffMessage = CustomerMessage.extend({ visibility: z.enum(MESSAGE_VISIBILITIES) });
+export const StaffMessage = CustomerMessage.extend({
+  visibility: z.enum(MESSAGE_VISIBILITIES),
+  /** The author's avatar file id. */
+  author_avatar: Id.nullable(),
+});
 export const StaffTicket = InboxRow.extend({
   /** Moves on every write; send it back to have a stale write refused. */
   version: z.number().int(),
@@ -347,7 +353,9 @@ export const SupportMetrics = z.object({
 });
 
 /** Active staff, by name: who a ticket can be assigned to. */
-export const StaffList = z.object({ staff: z.array(Named) });
+export const StaffList = z.object({
+  staff: z.array(Named.extend({ avatar: Id.nullable() })),
+});
 
 export const WorkspaceChoice = z.object({ id: Id, name: z.string(), org_name: z.string() });
 export const PersonWorkspaces = z.object({ workspaces: z.array(WorkspaceChoice) });

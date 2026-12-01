@@ -53,6 +53,7 @@ import {
 } from "./staff";
 import {
   activeStaff,
+  avatars,
   type Conn,
   displayNames,
   orgName,
@@ -208,6 +209,7 @@ const ticketHead = (t: TicketHead): K.InboxRow => ({
   opened_by: t.openedBy,
   assignee_user_id: t.assigneeUserId,
   assignee_name: t.assigneeName,
+  assignee_avatar: t.assigneeAvatar,
   category: t.category,
   suggested_category: t.suggestedCategory,
   created_at: t.createdAt,
@@ -234,8 +236,12 @@ async function staffView(
   log: Logger | undefined,
 ): Promise<K.StaffTicket> {
   const pages = t.trail?.pages ?? [];
-  const [people, [came, about, ...visited]] = await Promise.all([
+  const [people, pictures, [came, about, ...visited]] = await Promise.all([
     displayNames(
+      db,
+      t.messages.map((m) => m.authorUserId),
+    ),
+    avatars(
       db,
       t.messages.map((m) => m.authorUserId),
     ),
@@ -266,6 +272,7 @@ async function staffView(
       mine: m.authorUserId === me.directusUserId,
       visibility: m.visibility,
       author_name: people.get(m.authorUserId ?? "") ?? null,
+      author_avatar: pictures.get(m.authorUserId ?? "") ?? null,
       created_at: m.createdAt,
       attachments: linked(m, `${S}/tickets/${t.id}`),
     })),

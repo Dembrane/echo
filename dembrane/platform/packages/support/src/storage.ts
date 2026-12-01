@@ -327,16 +327,38 @@ const labelled = (c: Conn) =>
     .leftJoin(directus_users, eq(directus_users.id, ticket.requesterUserId));
 
 async function withPeopleNames<T extends { row: Row }>(c: Conn, hits: T[]) {
-  const names = await displayNames(
-    c,
-    hits.flatMap((h) => [h.row.assigneeUserId, h.row.requesterUserId]),
-  );
+  const [names, pictures] = await Promise.all([
+    displayNames(
+      c,
+      hits.flatMap((h) => [h.row.assigneeUserId, h.row.requesterUserId]),
+    ),
+    avatars(
+      c,
+      hits.map((h) => h.row.assigneeUserId),
+    ),
+  ]);
   const name = (id: string | null) => (id === null ? null : (names.get(id) ?? null));
   return hits.map((h) => ({
     ...h,
     requesterName: name(h.row.requesterUserId),
     assigneeName: name(h.row.assigneeUserId),
+    assigneeAvatar:
+      h.row.assigneeUserId === null ? null : (pictures.get(h.row.assigneeUserId) ?? null),
   }));
+}
+
+/** Avatar file ids by user id; people without one are left out. */
+export async function avatars(
+  c: Conn,
+  userIds: readonly (string | null)[],
+): Promise<Map<string, string>> {
+  const want = ids(userIds);
+  if (!want.length) return new Map();
+  const rows = await c
+    .select({ id: directus_users.id, avatar: directus_users.avatar })
+    .from(directus_users)
+    .where(inArray(directus_users.id, want));
+  return new Map(rows.flatMap((u) => (u.avatar ? [[u.id, u.avatar] as const] : [])));
 }
 
 const PREVIEW_LENGTH = 200;
@@ -522,6 +544,7 @@ export async function activeStaff(c: Conn, only?: readonly string[]): Promise<St
       first: directus_users.first_name,
       last: directus_users.last_name,
       email: directus_users.email,
+      avatar: directus_users.avatar,
     })
     .from(directus_users)
     .innerJoin(directus_roles, eq(directus_roles.id, directus_users.role))
@@ -535,7 +558,7 @@ export async function activeStaff(c: Conn, only?: readonly string[]): Promise<St
   return rows
     .flatMap((u) => {
       const name = nameOf(u);
-      return name ? [{ id: u.id, name }] : [];
+      return name ? [{ id: u.id, name, avatar: u.avatar ?? null }] : [];
     })
     .sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
 }
