@@ -2041,7 +2041,7 @@ function OrganisationPersonCard({
 				</Group>
 
 				{open && (
-					<Stack gap="sm" pl={56}>
+					<Stack gap="sm" pl={{ base: 0, sm: 56 }}>
 						<Title order={5}>
 							<Trans>Per-workspace access</Trans>
 						</Title>
