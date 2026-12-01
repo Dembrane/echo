@@ -1,5 +1,5 @@
 import type { Db } from "@dembrane/db";
-import { schema } from "@dembrane/db";
+import { schema, standingRole } from "@dembrane/db";
 import { and, asc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 
@@ -168,7 +168,7 @@ export function privacyStorage(db: Db) {
         .select({
           workspace_id: workspace_membership.workspace_id,
           workspace_name: workspace.name,
-          role: workspace_membership.role,
+          role: standingRole,
           source: workspace_membership.source,
           created_at: workspace_membership.created_at,
           expires_at: workspace_membership.expires_at,

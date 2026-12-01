@@ -1,6 +1,6 @@
 import { AI_SPEND_KEY, type Marker } from "@dembrane/allowance";
 import type { Db } from "@dembrane/db";
-import { schema } from "@dembrane/db";
+import { schema, standingRole } from "@dembrane/db";
 import { and, asc, eq, gt, gte, inArray, isNotNull, isNull, lt, lte, ne, sql } from "drizzle-orm";
 import type { AccountPatch, BillingStore, NotificationRow } from "./store";
 
@@ -60,7 +60,7 @@ export function billingStorage(db: Db): BillingStore {
       return db
         .select({
           user_id: workspace_membership.user_id,
-          role: workspace_membership.role,
+          role: standingRole,
           source: workspace_membership.source,
           created_at: workspace_membership.created_at,
           custom_policies: workspace_membership.custom_policies,

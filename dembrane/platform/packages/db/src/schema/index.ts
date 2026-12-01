@@ -3283,8 +3283,11 @@ export const workspace_membership = pgTable(
     workspace_id: uuid().notNull(),
     expires_at: timestamp({ withTimezone: true, mode: "string" }),
     // One of the organisation's own roles. When set, the person may do exactly what it
-    // lists; `role` then holds member or external, which seats and name checks read.
+    // lists, `custom_role_standing` says whether they hold it as member or external, and
+    // `role` holds the narrowest built-in role within it, for releases that ignore it.
+    // Read the standing through `standingRole`, never `role` alone.
     custom_role_id: uuid(),
+    custom_role_standing: text(),
     // Who gave the person their current role and when. Null for roles from before these
     // columns, which the access report shows as unknown.
     granted_by: uuid(),

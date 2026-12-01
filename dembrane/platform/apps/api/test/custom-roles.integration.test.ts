@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import type postgres from "postgres";
+import { countAccountSeats } from "../../../packages/account/src/seats";
 import { type Harness, startHarness, U, type Who } from "./security/harness";
 
 // An organisation's own roles and its access report, through the whole API: real sign-in,
@@ -126,17 +127,29 @@ run("custom roles and the access report", () => {
     call(who, "PATCH", member(membership, ws), body);
   const stored = async (membership: string) =>
     (
-      await h.sql`select role, custom_role_id, custom_policies, granted_by, granted_at, deleted_at
+      await h.sql`select role, custom_role_id, custom_role_standing, custom_policies, granted_by,
+          granted_at, deleted_at
         from workspace_membership where id = ${membership}`
     )[0] as {
       role: string;
       custom_role_id: string | null;
+      custom_role_standing: string | null;
       granted_by: string | null;
       granted_at: Date | null;
       deleted_at: Date | null;
     };
 
   const READ = ["project:read", "report:view"];
+  /** What an observer may do. */
+  const SEEN = ["project:read", "conversation:read", "report:view"];
+  const edit = (id: string, name: string, policies: string[]) =>
+    call("alice", "PUT", `${roles()}/${id}`, { name, policies });
+  const usage = async () =>
+    (await call("alice", "GET", `/api/v2/workspaces/${WS.open}/usage`)).data;
+  const orgMember = async (user: string) =>
+    ((await call("alice", "GET", `/api/v2/orgs/${ORG_A}/members`)).data as unknown as Body[]).find(
+      (m) => m.user_id === user,
+    );
   /** Every way to what was said in the open project. */
   const conversationRoutes = [
     ["GET", `/api/v2/bff/conversations?project_id=${P.open}`],
@@ -268,11 +281,10 @@ run("custom roles and the access report", () => {
   });
 
   test("editing a role changes access for its holders at once, both ways", async () => {
-    const edit = (policies: string[]) =>
-      call("alice", "PUT", `${roles()}/${reader}`, { name: "Report reader", policies });
-    expect((await edit([...READ, "conversation:read"])).data.member_count).toBe(1);
+    const change = (policies: string[]) => edit(reader, "Report reader", policies);
+    expect((await change([...READ, "conversation:read"])).data.member_count).toBe(1);
     expect(await statuses("rita")).toEqual([200, 200, 200, 200, 403, 403, 200]);
-    expect((await edit(READ)).status).toBe(200);
+    expect((await change(READ)).status).toBe(200);
     expect(await statuses("rita")).toEqual([403, 403, 403, 403, 403, 403, 403]);
   });
 
@@ -473,6 +485,84 @@ run("custom roles and the access report", () => {
     await created("Temporary", ["project:read"]);
   });
 
+  test("a read-only role is stored as observer while its holder stays a member", async () => {
+    const before = await usage();
+    const seats = await countAccountSeats(h.deps.db, BA);
+    const looker = await created("Looker", SEEN);
+    expect((await assign("alice", M.rita, { custom_role_id: looker })).status).toBe(200);
+    // The stored role is what a release without custom roles reads.
+    expect(await stored(M.rita)).toMatchObject({ role: "observer", custom_role_id: looker });
+    // Seats, member lists and the dashboard still count a member.
+    expect(await usage()).toMatchObject({
+      seat_count: before.seat_count,
+      member_count: before.member_count,
+      observer_count: 0,
+    });
+    expect(await countAccountSeats(h.deps.db, BA)).toBe(seats);
+    expect(await orgMember(U.rita.app)).toMatchObject({
+      is_external: false,
+      direct_workspace_roles: { [WS.open]: "member" },
+    });
+    const settings = await call("rita", "GET", `/api/v2/workspaces/${WS.open}/settings`);
+    expect(settings.data).toMatchObject({ my_role: "member", my_policies: SEEN });
+
+    // The stored role follows the role's permissions.
+    for (const [policies, under] of [
+      [[...SEEN, "chat:use"], "observer"],
+      [READ, "member"],
+      [["upgrade:request", "workspace:view_usage"], "member"],
+      [
+        [
+          "workspace:view_usage",
+          "workspace:view_invoices",
+          "workspace:update_payment",
+          "upgrade:request",
+        ],
+        "billing",
+      ],
+      [SEEN, "observer"],
+    ] as const) {
+      expect((await edit(looker, "Looker", [...policies])).status).toBe(200);
+      expect((await stored(M.rita)).role).toBe(under);
+    }
+    expect((await assign("alice", M.rita, { role: "member" })).status).toBe(200);
+    expect(await stored(M.rita)).toMatchObject({ role: "member", custom_role_id: null });
+  });
+
+  test("a role an external holds is never edited past what a member may do", async () => {
+    const guest = n("e1", 20);
+    await h.sql`insert into workspace_membership (id, workspace_id, user_id, role, source)
+      values (${guest}, ${WS.open}, ${U.bob.app}, 'external', 'direct')`;
+    const id = await created("Guest reader", SEEN);
+    expect((await assign("alice", guest, { custom_role_id: id })).status).toBe(200);
+    expect(await stored(guest)).toMatchObject({ role: "observer" });
+    expect(await usage()).toMatchObject({ external_count: 1, observer_count: 0 });
+    expect(await orgMember(U.bob.app)).toMatchObject({
+      is_external: true,
+      direct_workspace_roles: { [WS.open]: "external" },
+    });
+
+    for (const wider of ["member:manage", "workspace:view_invoices"]) {
+      const res = await edit(id, "Guest reader", [...SEEN, wider]);
+      expect([res.status, res.text]).toEqual([
+        400,
+        expect.stringContaining("role.not_for_externals"),
+      ]);
+    }
+    const [kept] = await h.sql`select policies from org_custom_role where id = ${id}`;
+    expect(kept?.policies).toEqual(SEEN);
+    // Within a member's permissions the edit goes through.
+    expect((await edit(id, "Guest reader", [...SEEN, "chat:use"])).status).toBe(200);
+
+    // Back to the plain role they are an external again, and no longer hold up an edit.
+    expect((await assign("alice", guest, { role: "external" })).status).toBe(200);
+    expect(await stored(guest)).toMatchObject({ role: "external", custom_role_id: null });
+    expect((await assign("alice", guest, { custom_role_id: id })).status).toBe(200);
+    expect(await status("alice", "DELETE", member(guest))).toBe(200);
+    expect((await edit(id, "Guest reader", [...SEEN, "member:manage"])).status).toBe(200);
+    await h.sql`delete from workspace_membership where id = ${guest}`;
+  });
+
   describe("the access report", () => {
     const base = `/api/v2/orgs/${ORG_A}/access-report`;
     type Row = {
@@ -482,6 +572,7 @@ run("custom roles and the access report", () => {
       project_id: string | null;
       role: string;
       custom_role: string | null;
+      covers_open_projects: boolean;
       access: string;
       since: string | null;
       granted_by: string | null;
@@ -533,7 +624,9 @@ run("custom roles and the access report", () => {
         },
       ]);
       expect(of(all, "rita", WS.open, null)[0]?.last_sign_in_at).not.toBeNull();
-      expect(of(all, "rita", WS.open, P.open)).toMatchObject([{ access: "direct" }]);
+      // The workspace row stands for the projects that are not private.
+      expect(of(all, "rita", WS.open, null)[0]?.covers_open_projects).toBe(true);
+      expect(of(all, "rita", WS.open, P.open)).toEqual([]);
       expect(of(all, "rita", WS.open, P.private)).toMatchObject([
         { access: "project_share", granted_by: "Alice Owner", custom_role: "Report reader" },
       ]);
@@ -558,6 +651,85 @@ run("custom roles and the access report", () => {
       expect(guest?.invitation_accepted_at).not.toBeNull();
       // Nothing of another organisation.
       expect(all.filter((r) => r.workspace_id === WS.b)).toEqual([]);
+    });
+
+    test("lists only private projects one by one, however many projects there are", async () => {
+      const before = await rows();
+      const add = async (from: number, count: number, visibility: string) => {
+        for (let k = from; k < from + count; k++)
+          await h.sql`insert into project (id, name, language, workspace_id, visibility,
+              is_conversation_allowed)
+            values (${n("f1", k)}, ${`Bulk ${k}`}, 'en', ${WS.open}, ${visibility}, true)`;
+      };
+      await add(1, 60, "workspace");
+      const open = await rows();
+      expect(open).toHaveLength(before.length);
+      expect(open.filter((r) => r.project_id).map((r) => r.project_id)).toEqual(
+        before.filter((r) => r.project_id).map(() => P.private),
+      );
+      // A private project adds a row for each person who may open it: alice and erin as
+      // admins of the workspace, and nobody for the members it is not shared with.
+      await add(61, 3, "private");
+      const exceptions = (await rows()).filter((r) => r.project_id);
+      expect(exceptions).toHaveLength(before.filter((r) => r.project_id).length + 3 * 2);
+      const places = new Set(open.map((r) => r.workspace_id)).size;
+      const everyone = new Set(open.map((r) => r.user_id)).size;
+      expect((await rows()).length).toBeLessThanOrEqual(everyone * places + exceptions.length);
+      await h.sql`delete from project where name like 'Bulk %'`;
+    });
+
+    test("shows an admin only the workspaces they have a role in", async () => {
+      const seen = async (who: Who) =>
+        new Set(
+          ((await call(who, "GET", base)).data.people as unknown as Row[]).map(
+            (r) => r.workspace_id,
+          ),
+        );
+      const csv = async (who: Who) => (await call(who, "GET", `${base}/people.csv`)).text;
+      expect(await seen("erin")).toEqual(new Set([null, WS.open]));
+      expect(await csv("erin")).not.toContain("Council");
+      expect(await seen("alice")).toEqual(new Set([null, WS.open, WS.closed]));
+
+      // A direct membership opens a workspace to the report, while it lasts.
+      const seat = n("e1", 21);
+      await h.sql`insert into workspace_membership (id, workspace_id, user_id, role, source)
+        values (${seat}, ${WS.closed}, ${U.erin.app}, 'member', 'direct')`;
+      expect(await seen("erin")).toEqual(new Set([null, WS.open, WS.closed]));
+      await h.sql`update workspace_membership set expires_at = now() - interval '1 day'
+        where id = ${seat}`;
+      expect(await seen("erin")).toEqual(new Set([null, WS.open]));
+      await h.sql`delete from workspace_membership where id = ${seat}`;
+
+      // An owner reads every workspace, one they were removed from included.
+      const [kept] = await h.sql`select settings from workspace where id = ${WS.closed}`;
+      await h.sql`update workspace
+        set settings = ${h.sql.json({ sticky_removed: [{ user_id: U.alice.app }] })}
+        where id = ${WS.closed}`;
+      await h.sql`update workspace_membership set deleted_at = now()
+        where id = ${n("e1", 5)}`;
+      expect(await seen("alice")).toEqual(new Set([null, WS.open, WS.closed]));
+      await h.sql`update workspace_membership set deleted_at = null where id = ${n("e1", 5)}`;
+      await h.sql`update workspace set settings = ${h.sql.json(kept?.settings ?? {})}
+        where id = ${WS.closed}`;
+    });
+
+    test("leaves a support visitor's sign-in and two-step status blank", async () => {
+      const visit = n("e1", 22);
+      await h.sql`insert into workspace_membership (id, workspace_id, user_id, role, source, expires_at)
+        values (${visit}, ${WS.open}, ${U.bob.app}, 'admin', 'staff_support',
+          now() + interval '1 hour')`;
+      await h.sql`update auth_user set two_factor_enabled = true where id = ${U.bob.directus}`;
+      const all = await rows();
+      const visits = all.filter((r) => r.access === "support");
+      expect(visits.map((r) => r.project_id)).toEqual([null, P.private]);
+      for (const r of visits)
+        expect(r).toMatchObject({ last_sign_in_at: null, two_step_sign_in: null });
+      // Their own membership elsewhere in the organisation reads as anyone's does.
+      const [own] = of(all, "bob", WS.closed, null);
+      expect(own?.two_step_sign_in).toBe(true);
+      expect(own?.last_sign_in_at).not.toBeNull();
+      await h.sql`delete from workspace_membership where id = ${visit}`;
+      await h.sql`update auth_user set two_factor_enabled = false where id = ${U.bob.directus}`;
     });
 
     test("leaves history blank where none was recorded", async () => {
@@ -592,6 +764,9 @@ run("custom roles and the access report", () => {
       expect(people.text.startsWith("Name,Email,Workspace,Project,Role,")).toBe(true);
       expect(people.text).toContain("Report reader,custom");
       expect(people.text).toContain("Organisation role");
+      expect(people.text).toContain("All projects that are not private");
+      const words = await call("alice", "GET", `${base}/people.csv?language=nl-NL`);
+      expect(words.text).toContain("Alle projecten die niet privé zijn");
       const dutch = await call("alice", "GET", `${base}/permissions.csv?language=nl-NL`);
       expect(dutch.text.startsWith("Recht,Code,Geldt voor,")).toBe(true);
       expect(dutch.text).toContain("Gesprekken lezen,conversation:read,werkruimte");

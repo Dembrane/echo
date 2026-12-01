@@ -14015,6 +14015,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "custom_role_standing": {
+          "name": "custom_role_standing",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "granted_by": {
           "name": "granted_by",
           "type": "uuid",

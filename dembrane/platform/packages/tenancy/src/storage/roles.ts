@@ -1,4 +1,5 @@
-import { schema } from "@dembrane/db";
+import { type Policy, roleUnderCustom } from "@dembrane/access";
+import { schema, standingRole } from "@dembrane/db";
 import { and, asc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { type Conn, isUuid } from "../db";
 
@@ -68,6 +69,43 @@ export async function roleUsage(db: Conn, roleIds: readonly string[]) {
     )
     .groupBy(workspace_membership.custom_role_id);
   return new Map(rows.map((r) => [r.id as string, r.n]));
+}
+
+/**
+ * Whether any live membership holds the role as an external. Read inside the transaction
+ * that locks the role, so no assignment can land between this and the write.
+ */
+export async function heldByExternal(db: Conn, roleId: string) {
+  const [row] = await db
+    .select({ id: workspace_membership.id })
+    .from(workspace_membership)
+    .innerJoin(workspace, eq(workspace.id, workspace_membership.workspace_id))
+    .where(
+      and(
+        eq(workspace_membership.custom_role_id, roleId),
+        eq(standingRole, "external"),
+        isNull(workspace_membership.deleted_at),
+        isNull(workspace.deleted_at),
+        ne(workspace_membership.source, "staff_support"),
+      ),
+    )
+    .limit(1);
+  return Boolean(row);
+}
+
+/** Rewrites the role stored under a custom role after its permissions changed. */
+export async function storeRoleUnder(db: Conn, roleId: string, policies: readonly Policy[]) {
+  for (const standing of ["member", "external"] as const)
+    await db
+      .update(workspace_membership)
+      .set({ role: roleUnderCustom(standing, policies) })
+      .where(
+        and(
+          eq(workspace_membership.custom_role_id, roleId),
+          eq(workspace_membership.custom_role_standing, standing),
+          ne(workspace_membership.source, "staff_support"),
+        ),
+      );
 }
 
 /** The custom roles a person holds in any live workspace of the organisation. */

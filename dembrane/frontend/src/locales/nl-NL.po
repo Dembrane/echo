@@ -1407,7 +1407,7 @@ msgid "Access history"
 msgstr "Toegangsgeschiedenis"
 
 #: src/features/sidebar/views/org/OrgSettingsView.tsx:51
-#: src/components/roles/AccessReportPanel.tsx:283
+#: src/components/roles/AccessReportPanel.tsx:288
 msgid "Access report"
 msgstr "Toegangsrapport"
 
@@ -2029,6 +2029,10 @@ msgstr "Alle soorten"
 #: src/routes/project/ProjectsHome.tsx:340
 msgid "All projects"
 msgstr "Alle projecten"
+
+#: src/components/roles/AccessReportPanel.tsx:130
+msgid "All projects that are not private"
+msgstr "Alle projecten die niet privé zijn"
 
 #: src/components/map/panels/DetailsSheet.tsx:534
 msgid "All quotes"
@@ -5569,7 +5573,7 @@ msgstr "Audio downloaden en gesprekken organiseren"
 msgid "Download audio from conversations."
 msgstr "Download audio van gesprekken."
 
-#: src/components/roles/AccessReportPanel.tsx:306
+#: src/components/roles/AccessReportPanel.tsx:311
 msgid "Download CSV"
 msgstr "CSV downloaden"
 
@@ -5988,7 +5992,7 @@ msgstr "Ingeschakeld"
 msgid "Ended"
 msgstr "Afgelopen"
 
-#: src/components/roles/AccessReportPanel.tsx:155
+#: src/components/roles/AccessReportPanel.tsx:160
 msgid "Ends {ends}"
 msgstr "Eindigt {ends}"
 
@@ -7159,7 +7163,7 @@ msgstr "Geef de leden eerst een andere rol."
 msgid "Give the session a title"
 msgstr "Geef de sessie een titel"
 
-#: src/components/roles/AccessReportPanel.tsx:149
+#: src/components/roles/AccessReportPanel.tsx:154
 msgid "Given by {giver}"
 msgstr "Gegeven door {giver}"
 
@@ -7832,7 +7836,7 @@ msgstr "Ongeldige pincode of e-mail. Probeer het opnieuw."
 #~ msgid "Invitation"
 #~ msgstr "Uitnodiging"
 
-#: src/components/roles/AccessReportPanel.tsx:143
+#: src/components/roles/AccessReportPanel.tsx:148
 msgid "Invitation accepted {accepted}"
 msgstr "Uitnodiging geaccepteerd op {accepted}"
 
@@ -7920,7 +7924,7 @@ msgstr "Werkruimte op uitnodiging"
 msgid "invited by {0}"
 msgstr "uitgenodigd door {0}"
 
-#: src/components/roles/AccessReportPanel.tsx:139
+#: src/components/roles/AccessReportPanel.tsx:144
 msgid "Invited by {inviter}, accepted {accepted}"
 msgstr "Uitgenodigd door {inviter}, geaccepteerd op {accepted}"
 
@@ -9561,7 +9565,7 @@ msgstr "Vereist aandacht"
 msgid "Needs review"
 msgstr "Controle nodig"
 
-#: src/components/roles/AccessReportPanel.tsx:233
+#: src/components/roles/AccessReportPanel.tsx:238
 msgid "Needs the {plan} plan"
 msgstr "Vereist het {plan}-abonnement"
 
@@ -9720,7 +9724,7 @@ msgstr "Volgende pagina"
 
 #: src/routes/onboarding/OnboardingRoute.tsx:584
 #: src/routes/onboarding/OnboardingRoute.tsx:598
-#: src/components/roles/AccessReportPanel.tsx:242
+#: src/components/roles/AccessReportPanel.tsx:247
 msgid "No"
 msgstr "Nee"
 
@@ -10019,7 +10023,7 @@ msgstr "Niemand wordt automatisch geblokkeerd bij niet-betalen. Houd mislukte be
 msgid "No one matches that filter."
 msgstr "Niemand voldoet aan dat filter."
 
-#: src/components/roles/AccessReportPanel.tsx:182
+#: src/components/roles/AccessReportPanel.tsx:187
 msgid "No one matches that search."
 msgstr "Niemand gevonden met deze zoekopdracht."
 
@@ -10523,7 +10527,7 @@ msgstr "Waarnemers zijn alleen beschikbaar in werkruimtes voor een externe klant
 msgid "off"
 msgstr "uit"
 
-#: src/components/roles/AccessReportPanel.tsx:171
+#: src/components/roles/AccessReportPanel.tsx:176
 #: src/components/project/PortalSettingsOverview.tsx:63
 #: src/components/agent-access/YourOrganisations.tsx:36
 msgid "Off"
@@ -10561,7 +10565,7 @@ msgid "on"
 msgstr "aan"
 
 #: src/routes/admin/FreeLimitsPanel.tsx:94
-#: src/components/roles/AccessReportPanel.tsx:170
+#: src/components/roles/AccessReportPanel.tsx:175
 #: src/components/project/PortalSettingsOverview.tsx:59
 #: src/components/agent-access/YourOrganisations.tsx:36
 msgid "On"
@@ -11451,7 +11455,7 @@ msgstr "Openstaande uitnodigingen | dembrane"
 #~ msgstr "personen"
 
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:734
-#: src/components/roles/AccessReportPanel.tsx:297
+#: src/components/roles/AccessReportPanel.tsx:302
 msgid "People"
 msgstr "Personen"
 
@@ -11480,7 +11484,7 @@ msgstr "Procent"
 msgid "Period"
 msgstr "Periode"
 
-#: src/components/roles/AccessReportPanel.tsx:211
+#: src/components/roles/AccessReportPanel.tsx:216
 msgid "Permission"
 msgstr "Recht"
 
@@ -13565,7 +13569,7 @@ msgstr "Rol bijgewerkt"
 msgid "Roles"
 msgstr "Rollen"
 
-#: src/components/roles/AccessReportPanel.tsx:298
+#: src/components/roles/AccessReportPanel.tsx:303
 msgid "Roles and permissions"
 msgstr "Rollen en rechten"
 
@@ -14679,7 +14683,7 @@ msgstr "Minder tonen"
 
 #: src/features/sidebar/views/InboxView.tsx:581
 #: src/components/workspace/SupportAccessSection.tsx:206
-#: src/components/roles/AccessReportPanel.tsx:188
+#: src/components/roles/AccessReportPanel.tsx:193
 #: src/components/inbox/Inbox.tsx:493
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:237
 #: src/components/chat/CanvasSuggestionCard.tsx:298
@@ -18800,7 +18804,7 @@ msgstr "Welke werkruimte?"
 msgid "While people talk, the text appears piece by piece."
 msgstr "Terwijl mensen praten, verschijnt de tekst stukje voor stukje."
 
-#: src/components/roles/AccessReportPanel.tsx:286
+#: src/components/roles/AccessReportPanel.tsx:291
 msgid "Who can open what, how they got that access, and what each role allows. Blank fields were not recorded at the time."
 msgstr "Wie wat kan openen, hoe die toegang is verkregen en wat elke rol toestaat. Lege velden zijn destijds niet vastgelegd."
 
@@ -19070,7 +19074,7 @@ msgstr "Verkeerde bronnen"
 
 #: src/routes/onboarding/OnboardingRoute.tsx:583
 #: src/routes/onboarding/OnboardingRoute.tsx:597
-#: src/components/roles/AccessReportPanel.tsx:242
+#: src/components/roles/AccessReportPanel.tsx:247
 msgid "Yes"
 msgstr "Ja"
 

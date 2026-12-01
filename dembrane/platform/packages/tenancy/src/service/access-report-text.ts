@@ -2,6 +2,7 @@
 const en = {
   yes: "yes",
   no: "no",
+  openProjects: "All projects that are not private",
   peopleColumns: [
     "Name",
     "Email",
@@ -81,6 +82,7 @@ type Text = typeof en;
 const nl: Text = {
   yes: "ja",
   no: "nee",
+  openProjects: "Alle projecten die niet privé zijn",
   peopleColumns: [
     "Naam",
     "E-mail",

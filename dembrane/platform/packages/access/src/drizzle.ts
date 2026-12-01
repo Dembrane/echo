@@ -1,5 +1,5 @@
 import type { Db } from "@dembrane/db";
-import { schema } from "@dembrane/db";
+import { schema, standingRole } from "@dembrane/db";
 import { and, desc, eq, gt, isNull, or, type SQL, sql } from "drizzle-orm";
 import type { AccessStore, WorkspaceRow } from "./store";
 
@@ -61,7 +61,7 @@ export class DrizzleAccessStore implements AccessStore {
     const [row] = await this.db
       .select({
         id: workspace_membership.id,
-        role: workspace_membership.role,
+        role: standingRole,
         customPolicies: workspace_membership.custom_policies,
         source: workspace_membership.source,
         customRoleId: workspace_membership.custom_role_id,

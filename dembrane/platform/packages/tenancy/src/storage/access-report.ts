@@ -1,4 +1,4 @@
-import { schema } from "@dembrane/db";
+import { membershipColumns, schema } from "@dembrane/db";
 import { and, asc, eq, gt, inArray, isNotNull, isNull, max, notLike, or } from "drizzle-orm";
 import type { Conn } from "../db";
 
@@ -30,7 +30,7 @@ export async function orgMembershipRows(db: Conn, orgId: string) {
 export async function activeMemberships(db: Conn, workspaceIds: readonly string[], nowIso: string) {
   if (!workspaceIds.length) return [];
   return db
-    .select()
+    .select(membershipColumns)
     .from(workspace_membership)
     .where(
       and(
@@ -42,17 +42,19 @@ export async function activeMemberships(db: Conn, workspaceIds: readonly string[
     .orderBy(asc(workspace_membership.id));
 }
 
-export async function liveProjectRows(db: Conn, workspaceIds: readonly string[]) {
+/** The live private projects: the only ones a workspace row does not already answer for. */
+export async function privateProjectRows(db: Conn, workspaceIds: readonly string[]) {
   if (!workspaceIds.length) return [];
   return db
-    .select({
-      id: project.id,
-      name: project.name,
-      workspace_id: project.workspace_id,
-      visibility: project.visibility,
-    })
+    .select({ id: project.id, name: project.name, workspace_id: project.workspace_id })
     .from(project)
-    .where(and(inArray(project.workspace_id, [...workspaceIds]), isNull(project.deleted_at)))
+    .where(
+      and(
+        inArray(project.workspace_id, [...workspaceIds]),
+        eq(project.visibility, "private"),
+        isNull(project.deleted_at),
+      ),
+    )
     .orderBy(asc(project.name), asc(project.id));
 }
 

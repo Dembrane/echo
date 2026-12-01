@@ -15,6 +15,7 @@ import {
   ROLE_POLICIES,
   resolveProject,
   resolveWorkspace,
+  roleUnderCustom,
   SUPPORT_APPROVED,
   SUPPORT_READ_ONLY,
   WORKSPACE_ROLES,
@@ -274,5 +275,33 @@ describe("who may hand out and take away", () => {
     expect(mayChangeMember(member, custom(["project:read"]))).toBe(true);
     // Between built-in roles nothing changes.
     expect(mayChangeMember(member, builtIn("admin"))).toBe(true);
+  });
+});
+
+describe("the role stored under a custom role", () => {
+  const seen: Policy[] = ["project:read", "conversation:read", "report:view"];
+
+  test("is observer once everything an observer may do is within it", () => {
+    for (const standing of ["member", "external"] as const) {
+      expect(roleUnderCustom(standing, seen)).toBe("observer");
+      expect(roleUnderCustom(standing, [...seen, "chat:use"])).toBe("observer");
+    }
+  });
+
+  test("is billing for a set that covers billing and no reading", () => {
+    expect(roleUnderCustom("member", [...ROLE_POLICIES.billing])).toBe("billing");
+  });
+
+  test("is the holder's standing when no built-in role fits within it", () => {
+    expect(roleUnderCustom("member", ["project:read", "report:view"])).toBe("member");
+    expect(roleUnderCustom("external", ["project:read"])).toBe("external");
+  });
+
+  test("never allows more than the set when it narrows", () => {
+    for (const policy of POLICIES) {
+      const set = new Set<Policy>([...seen, policy]);
+      const under = roleUnderCustom("member", set);
+      expect([...ROLE_POLICIES[under]].every((p) => set.has(p))).toBe(true);
+    }
   });
 });

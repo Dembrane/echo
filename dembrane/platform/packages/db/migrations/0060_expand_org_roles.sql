@@ -1,6 +1,12 @@
+-- Rolling back past this migration: first confirm org_custom_role is empty, or remove the
+-- memberships that point at a role. The release before this one ignores custom_role_id and
+-- reads only `role`. A role that covers everything an observer or billing may do is stored
+-- as that, so its holders narrow; any other holder is stored as member or external and
+-- widens to it. The same holds on old pods during a rolling deploy.
+--
 -- An organisation's own roles, who granted each membership and when, and the last sign-in:
 -- what custom roles and the access report read. A new table and nullable columns only, so
--- the release before this one is unaffected. Safe to run twice.
+-- the release before this one runs against it. Safe to run twice.
 CREATE TABLE IF NOT EXISTS "org_custom_role" (
 	"id" uuid PRIMARY KEY NOT NULL,
 	"org_id" uuid NOT NULL,
@@ -18,6 +24,8 @@ ALTER TABLE "org_membership" ADD COLUMN IF NOT EXISTS "granted_by" uuid;
 ALTER TABLE "org_membership" ADD COLUMN IF NOT EXISTS "granted_at" timestamp with time zone;
 --> statement-breakpoint
 ALTER TABLE "workspace_membership" ADD COLUMN IF NOT EXISTS "custom_role_id" uuid;
+--> statement-breakpoint
+ALTER TABLE "workspace_membership" ADD COLUMN IF NOT EXISTS "custom_role_standing" text;
 --> statement-breakpoint
 ALTER TABLE "workspace_membership" ADD COLUMN IF NOT EXISTS "granted_by" uuid;
 --> statement-breakpoint

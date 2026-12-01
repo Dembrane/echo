@@ -35,6 +35,8 @@ export interface AccessRow {
 	workspace_name: string | null;
 	project_id: string | null;
 	project_name: string | null;
+	/** A workspace row that stands for every project there that is not private. */
+	covers_open_projects: boolean;
 	role: string;
 	custom_role: string | null;
 	extra_permissions: string[];

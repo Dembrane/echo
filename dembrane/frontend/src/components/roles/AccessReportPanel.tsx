@@ -125,6 +125,11 @@ const PeopleTable = ({ rows }: { rows: AccessRow[] }) => {
 												{r.project_name}
 											</Text>
 										)}
+										{r.covers_open_projects && (
+											<Text size="sm" c="dimmed">
+												<Trans>All projects that are not private</Trans>
+											</Text>
+										)}
 									</Table.Td>
 									<Table.Td>
 										<Text size="sm">

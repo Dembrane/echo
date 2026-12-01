@@ -21,11 +21,13 @@ import type { Conn } from "../db";
 import { clock, type TenancyDeps } from "../deps";
 import {
   type CustomRoleRecord,
+  heldByExternal,
   insertRole,
   liveRole,
   liveRoles,
   rolesHeldBy,
   roleUsage,
+  storeRoleUnder,
   updateRole,
 } from "../storage/roles";
 import { activeOrgMembership, orgById } from "../storage/tenancy";
@@ -201,6 +203,12 @@ export function roleService(deps: TenancyDeps) {
           // theirs to rewrite, even to narrow it.
           requireHeld(held, customPolicies(current.policies));
           requireHeld(held, policies);
+          // The limit assignment puts on externals holds for an edit of a role they have.
+          if (
+            !policies.every((p) => ROLE_POLICIES.member.has(p)) &&
+            (await heldByExternal(tx, current.id))
+          )
+            throw new BadRequestError("role.not_for_externals");
           const patch = {
             name,
             description: line(input.description ?? "") || null,
@@ -208,6 +216,7 @@ export function roleService(deps: TenancyDeps) {
             updatedAt: now,
           };
           await updateRole(tx, current.id, patch);
+          await storeRoleUnder(tx, current.id, policies);
           const usage = await roleUsage(tx, [current.id]);
           return view({ ...current, ...patch }, usage.get(current.id) ?? 0, held);
         });

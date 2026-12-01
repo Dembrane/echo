@@ -23,9 +23,9 @@ import {
   acceptedOrgInvites,
   acceptedWorkspaceInvites,
   activeMemberships,
-  liveProjectRows,
   orgMembershipRows,
   people,
+  privateProjectRows,
   shareRows,
 } from "../storage/access-report";
 import { liveRoles } from "../storage/roles";
@@ -44,7 +44,12 @@ export interface AccessRow {
   workspace_name: string | null;
   project_id: string | null;
   project_name: string | null;
-  /** The built-in role name; for a custom role holder, the one stored under it. */
+  /**
+   * True on a workspace row whose holder opens projects: it stands for every project of the
+   * workspace that is not private, which get no rows of their own.
+   */
+  covers_open_projects: boolean;
+  /** The built-in role name; for a custom role holder, member or external. */
   role: string;
   custom_role: string | null;
   /** Permissions given on top of a built-in role. */
@@ -88,18 +93,38 @@ export function accessReportService(deps: TenancyDeps) {
     /**
      * Who can reach what in the organisation and why, and what every role allows. Access is
      * worked out with the rules requests are checked with (@dembrane/access), so a row
-     * means that person can open that workspace or project now.
+     * means that person can open that workspace or project now. Only private projects are
+     * listed one by one, so the report grows with people and workspaces, not with every
+     * project. An owner reads every workspace, an admin the ones they have a role in.
      */
     async get(who: Signed, orgId: string) {
       const member = requireOnboarded(who);
-      const { org } = await requireOrgManager(db, orgId, member);
+      const { org, role: callerRole } = await requireOrgManager(db, orgId, member);
       const now = clock(deps);
-      const workspaces = await orgWorkspaces(db, orgId);
+      const all = await orgWorkspaces(db, orgId);
+      const everyMembership = await activeMemberships(
+        db,
+        all.map((w) => w.id),
+        iso(now),
+      );
+      const workspaces =
+        callerRole === "owner"
+          ? all
+          : all.filter((ws) => {
+              // As resolveWorkspace: a direct row wins over the organisation role.
+              const own = everyMembership.find(
+                (m) => m.workspace_id === ws.id && m.user_id === member.appUserId,
+              );
+              return own
+                ? normaliseRole(own.role) !== null
+                : deriveWorkspaceRole(workspaceReach(ws), callerRole, member.appUserId) !== null;
+            });
       const wsIds = workspaces.map((w) => w.id);
-      const [orgRows, memberships, projects, roles, wsInvites, orgInvites] = await Promise.all([
+      const listed = new Set(wsIds);
+      const memberships = everyMembership.filter((m) => listed.has(m.workspace_id));
+      const [orgRows, projects, roles, wsInvites, orgInvites] = await Promise.all([
         orgMembershipRows(db, orgId),
-        activeMemberships(db, wsIds, iso(now)),
-        liveProjectRows(db, wsIds),
+        privateProjectRows(db, wsIds),
         liveRoles(db, orgId),
         acceptedWorkspaceInvites(db, wsIds),
         acceptedOrgInvites(db, orgId),
@@ -161,6 +186,8 @@ export function accessReportService(deps: TenancyDeps) {
       ) => {
         const p = known.get(s.userId);
         if (!p) return;
+        // A visit is dembrane's staff: how they sign in is not the customer's to read.
+        const visit = s.access === "support";
         rows.push({
           user_id: s.userId,
           name: p.name,
@@ -169,6 +196,7 @@ export function accessReportService(deps: TenancyDeps) {
           workspace_name: ws ? (ws.name ?? "") : null,
           project_id: project?.id ?? null,
           project_name: project ? (project.name ?? "") : null,
+          covers_open_projects: Boolean(ws && !project && s.policies.has("project:read")),
           role: s.role,
           custom_role: s.customRole,
           extra_permissions: s.extra,
@@ -178,8 +206,8 @@ export function accessReportService(deps: TenancyDeps) {
           invitation_accepted_at: stamp(s.invite?.acceptedAt),
           invited_by: nameOf(s.invite?.invitedBy),
           expires_at: stamp(s.expiresAt),
-          last_sign_in_at: stamp(p.lastSignInAt),
-          two_step_sign_in: p.twoStep,
+          last_sign_in_at: visit ? null : stamp(p.lastSignInAt),
+          two_step_sign_in: visit ? null : p.twoStep,
         });
       };
 
@@ -270,7 +298,7 @@ export function accessReportService(deps: TenancyDeps) {
           for (const s of standings) {
             if (!s.policies.has("project:read")) continue;
             // As resolveProject: a private project opens to admins, owners and its shares.
-            if (project.visibility !== "private" || s.role === "admin" || s.role === "owner") {
+            if (s.role === "admin" || s.role === "owner") {
               row(s, ws, project);
               continue;
             }
@@ -354,7 +382,7 @@ export function peopleCsv(report: AccessReport, language: string | null): string
       r.name,
       r.email,
       r.workspace_name ?? "",
-      r.project_name ?? "",
+      r.project_name ?? (r.covers_open_projects ? t.openProjects : ""),
       r.custom_role ?? t.role(r.role),
       r.custom_role === null ? t.roleKind.builtIn : t.roleKind.custom,
       r.extra_permissions.map(t.permission).join("; "),

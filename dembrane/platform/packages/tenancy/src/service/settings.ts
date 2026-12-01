@@ -10,6 +10,7 @@ import {
   POLICIES,
   type Policy,
   ROLE_POLICIES,
+  roleUnderCustom,
 } from "@dembrane/access";
 import { BadRequestError, ConflictError, ForbiddenError, NotFoundError } from "@dembrane/core";
 import type { schema } from "@dembrane/db";
@@ -628,8 +629,8 @@ export function settingsService(deps: TenancyDeps) {
       if (requested === "external" && !(m.role === "external" && m.custom_role_id))
         throw new BadRequestError("member.invalid_role");
       if (m.source !== "staff_support") await requireMayChange(ctx, ws.org_id, m);
-      // A custom role is stored as member or external: seats, billing and the last admin
-      // rule read the column, and no check on the name admin or owner ever matches it.
+      // A custom role is held as member or external: seats, billing and the last admin
+      // rule read that standing, and no check on the name admin or owner ever matches it.
       const role = requested ?? (m.role === "external" ? "external" : "member");
       if (customRoleId !== null) {
         if (m.source === "staff_support") throw new BadRequestError("member.invalid_role");
@@ -653,6 +654,10 @@ export function settingsService(deps: TenancyDeps) {
       const now = clock(deps);
       await db.transaction(async (tx) => {
         let shown: string = role;
+        let held: Pick<Parameters<typeof updateMembership>[2], "role" | "custom_role_standing"> = {
+          role,
+          custom_role_standing: null,
+        };
         if (customRoleId !== null) {
           // Held until the write lands, so the role cannot change or go between the check
           // and the assignment.
@@ -666,9 +671,11 @@ export function settingsService(deps: TenancyDeps) {
           if (role === "external" && !policies.every((p) => ROLE_POLICIES.member.has(p)))
             throw new BadRequestError("role.not_for_externals");
           shown = custom.name;
+          const standing = role === "external" ? "external" : "member";
+          held = { role: roleUnderCustom(standing, policies), custom_role_standing: standing };
         }
         await updateMembership(tx, m.id, {
-          role,
+          ...held,
           custom_role_id: customRoleId,
           // A custom role is the whole of what its holder may do.
           ...(customRoleId !== null && { custom_policies: [] }),

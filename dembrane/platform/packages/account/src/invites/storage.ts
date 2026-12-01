@@ -1,6 +1,6 @@
 import { newId } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
-import { schema } from "@dembrane/db";
+import { membershipColumns, schema, standingRole } from "@dembrane/db";
 import { lockOrgCreate } from "@dembrane/tenancy";
 import { and, asc, desc, eq, gt, inArray, isNull, ne, type SQL, sql } from "drizzle-orm";
 
@@ -382,7 +382,7 @@ export function inviteStorage(db: Conn) {
 
     async workspaceMemberships(workspaceId: string, userId: string, opts: { activeOnly: boolean }) {
       return db
-        .select()
+        .select(membershipColumns)
         .from(workspace_membership)
         .where(
           and(
@@ -424,7 +424,7 @@ export function inviteStorage(db: Conn) {
     /** Roles of the user's active memberships across the org's live workspaces. */
     async workspaceRolesInOrg(orgId: string, userId: string) {
       const rows = await db
-        .select({ role: workspace_membership.role })
+        .select({ role: standingRole })
         .from(workspace_membership)
         .innerJoin(workspace, eq(workspace.id, workspace_membership.workspace_id))
         .where(

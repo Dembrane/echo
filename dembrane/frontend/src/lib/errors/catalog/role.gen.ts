@@ -51,7 +51,8 @@ export const role = {
   "role.not_for_externals": {
     action: "fix_input",
     detail: "Externals cannot hold a role that manages the workspace or its billing",
-    description: "An external was given a custom role with permissions beyond a member's.",
+    description:
+      "An external was given a custom role with permissions beyond a member's, or a role an external holds was edited to have them.",
   },
   "role.not_for_observers": {
     action: "fix_input",

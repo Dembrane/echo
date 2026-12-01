@@ -1,5 +1,5 @@
 import type { Db } from "@dembrane/db";
-import { schema } from "@dembrane/db";
+import { schema, standingRole } from "@dembrane/db";
 import { and, asc, desc, eq, exists, gt, inArray, isNull, ne, or, sql } from "drizzle-orm";
 
 const {
@@ -165,7 +165,7 @@ export function notificationStorage(db: Db) {
       return db
         .select({
           userId: workspace_membership.user_id,
-          role: workspace_membership.role,
+          role: standingRole,
           customRoleId: workspace_membership.custom_role_id,
           customPolicies: org_custom_role.policies,
         })

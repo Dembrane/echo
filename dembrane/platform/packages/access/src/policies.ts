@@ -177,6 +177,23 @@ export function roleHas(
   return ROLE_POLICIES[role].has(policy) || extra.includes(policy);
 }
 
+/**
+ * The role stored under one of the organisation's own roles, which only a release without
+ * custom roles reads: observer, or billing, when everything it allows is within the custom
+ * set, so rolling back narrows the holder. A set no built-in role fits within is stored as
+ * the holder's standing, which a rollback widens to (see migration 0060).
+ */
+export function roleUnderCustom<S extends "member" | "external">(
+  standing: S,
+  policies: Iterable<Policy>,
+): "observer" | "billing" | S {
+  const held = new Set(policies);
+  const within = (["observer", "billing"] as const).find((role) =>
+    [...ROLE_POLICIES[role]].every((p) => held.has(p)),
+  );
+  return within ?? standing;
+}
+
 export function isWorkspaceRole(v: unknown): v is WorkspaceRole {
   return (WORKSPACE_ROLES as readonly unknown[]).includes(v);
 }
