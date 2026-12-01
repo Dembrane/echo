@@ -9,6 +9,15 @@ import type { Context, MiddlewareHandler } from "hono";
 import type { Deps, Env } from "../deps";
 import { type Draft, smallJson, type Target } from "./audit";
 
+/**
+ * Entries per address for sign-in requests that end with nobody signed in. Anyone can send
+ * these naming another person's address, so what they add to a trail stays bounded.
+ */
+export const ANONYMOUS_SIGN_INS = {
+  name: "audit_anonymous_sign_in",
+  capacity: 30,
+  windowSeconds: 600,
+};
 /** The sign-in library's routes with an unknown name are recorded under their own path. */
 const PLAIN_PATH = /^\/[a-z0-9-]+(\/[a-z0-9-]+)?$/;
 const SECOND_STEP = /^\/two-factor\/verify-/;
@@ -133,12 +142,19 @@ export function authAudit(
       status,
     };
 
-    trail.writer.record(async () => {
+    // Awaited, so the sign-in or account change is on record before the answer leaves.
+    await trail.writer.write(async () => {
       let who = before.who;
       // A new session names its owner better than anything the request said.
       const owner = token ? await trail.actors.sessionOwner(token) : null;
       if (owner) who = await trail.actors.byAccount(owner);
       const signedInNow = owner !== null;
+      if (
+        !before.signedIn &&
+        !signedInNow &&
+        !(await deps.limiter.allow(ANONYMOUS_SIGN_INS, c.get("clientIp") || "unknown"))
+      )
+        return [];
       if (!who && path === "/sign-up/email" && before.email)
         who = await trail.actors.byEmail(before.email);
 

@@ -313,7 +313,9 @@
     "packages/audit": {
       "name": "@dembrane/audit",
       "dependencies": {
+        "@dembrane/core": "workspace:*",
         "@dembrane/db": "workspace:*",
+        "@dembrane/legacy-shape": "workspace:*",
         "@dembrane/observability": "workspace:*",
         "@dembrane/queue": "workspace:*",
         "drizzle-orm": "^0.45.3",

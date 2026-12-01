@@ -3,6 +3,7 @@ import type { Logger } from "@dembrane/observability";
 import { defineJob, type Queue } from "@dembrane/queue";
 import { z } from "zod";
 import { auditStore } from "./store";
+import { recordSystem } from "./system";
 
 export const auditPurge = defineJob("audit.purge", z.object({}), {
   policy: "singleton",
@@ -12,14 +13,32 @@ export const auditPurge = defineJob("audit.purge", z.object({}), {
 export const AUDIT_PURGE_CRON = "35 2 * * *";
 const BATCH = 5_000;
 
-/** Removes entries past retention in small batches, so no delete holds the table for long. */
+/**
+ * Removes entries past retention, one organisation at a time and in small batches, so no
+ * delete holds the table for long. Each organisation's trail says how many it lost.
+ */
 export async function runAuditPurge(d: { db: Db; logger: Logger }, batch = BATCH): Promise<number> {
   const store = auditStore(d.db);
   let removed = 0;
-  for (;;) {
-    const n = await store.purge(batch);
-    removed += n;
-    if (n < batch) break;
+  for (const orgId of await store.organisationsInTrail()) {
+    let here = 0;
+    try {
+      for (;;) {
+        const n = await store.purge(orgId, batch);
+        here += n;
+        if (n < batch) break;
+      }
+    } finally {
+      // Recorded even when a later batch fails: these rows are gone.
+      removed += here;
+      if (here && orgId)
+        await recordSystem(d, {
+          action: "audit.purge",
+          orgId,
+          object: { type: "org", id: orgId },
+          count: here,
+        });
+    }
   }
   d.logger.info({ signal: "audit.purged", removed }, "audit entries past retention removed");
   return removed;

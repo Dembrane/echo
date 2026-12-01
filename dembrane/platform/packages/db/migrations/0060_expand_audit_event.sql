@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS "audit_event" (
 	"action" text NOT NULL,
 	"object_type" text,
 	"object_id" text,
+	"item_count" integer,
 	"status" smallint NOT NULL,
 	"result" text NOT NULL,
 	"ip" text,
@@ -40,7 +41,7 @@ CREATE INDEX IF NOT EXISTS "audit_event_org_seq_index" ON "audit_event" USING bt
 CREATE INDEX IF NOT EXISTS "audit_event_org_occurred_index" ON "audit_event" USING btree ("org_id","occurred_at");--> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "audit_event_account_seq_index" ON "audit_event" USING btree ("actor_account_id","seq");--> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "audit_event_event_index" ON "audit_event" USING btree ("event_id");--> statement-breakpoint
-CREATE INDEX IF NOT EXISTS "audit_event_recorded_index" ON "audit_event" USING btree ("recorded_at");
+CREATE INDEX IF NOT EXISTS "audit_event_org_recorded_index" ON "audit_event" USING btree ("org_id","recorded_at");
 --> statement-breakpoint
 
 -- The audit trail is append-only for every database role (see src/schema/audit.ts). The
@@ -86,25 +87,29 @@ CREATE OR REPLACE TRIGGER audit_event_guard_truncate BEFORE TRUNCATE ON public.a
     FOR EACH STATEMENT EXECUTE FUNCTION public.audit_event_guard();
 --> statement-breakpoint
 
--- Removes up to `batch` rows past their organisation's retention and says how many. Runs
--- with the owner's rights because the runtime role cannot delete.
-CREATE OR REPLACE FUNCTION public.audit_event_purge(batch integer DEFAULT 5000) RETURNS integer
+-- Removes up to `batch` of one organisation's rows past its retention (null: the rows of no
+-- organisation) and says how many. The cutoff is worked out once from that organisation's
+-- retention, so the index goes straight to the rows to remove and never reads kept ones.
+-- Runs with the owner's rights because the runtime role cannot delete.
+CREATE OR REPLACE FUNCTION public.audit_event_purge(org uuid, batch integer DEFAULT 5000) RETURNS integer
     LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, public, pg_temp
     AS $$
 DECLARE
+    cutoff timestamptz := now() - make_interval(months => public.audit_event_kept_months(org));
     removed integer;
 BEGIN
     PERFORM set_config('dembrane.audit_purge', 'on', true);
-    DELETE FROM public.audit_event WHERE seq IN (
-        SELECT e.seq FROM public.audit_event e
-        LEFT JOIN public.audit_retention r ON r.org_id = e.org_id
-        -- No retention is shorter than 6 months, which lets the index skip newer rows.
-        WHERE e.recorded_at < now() - make_interval(months => 6)
-          AND e.recorded_at < now() - make_interval(months =>
-                CASE WHEN r.hold_until >= (now() AT TIME ZONE 'UTC')::date THEN 36
-                     ELSE COALESCE(r.months, 12) END)
-        ORDER BY e.recorded_at
-        LIMIT greatest(batch, 1));
+    IF org IS NULL THEN
+        DELETE FROM public.audit_event WHERE seq IN (
+            SELECT e.seq FROM public.audit_event e
+            WHERE e.org_id IS NULL AND e.recorded_at < cutoff
+            ORDER BY e.recorded_at LIMIT greatest(batch, 1));
+    ELSE
+        DELETE FROM public.audit_event WHERE seq IN (
+            SELECT e.seq FROM public.audit_event e
+            WHERE e.org_id = org AND e.recorded_at < cutoff
+            ORDER BY e.recorded_at LIMIT greatest(batch, 1));
+    END IF;
     GET DIAGNOSTICS removed = ROW_COUNT;
     PERFORM set_config('dembrane.audit_purge', 'off', true);
     RETURN removed;

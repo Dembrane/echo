@@ -231,7 +231,11 @@ const CACHE_MAX = 5_000;
 
 /**
  * Where an object lives, looked up by primary key and remembered briefly: the same objects
- * are asked about on every request of a screen.
+ * are asked about on every request of a screen. A failed lookup is tried once more, since
+ * without an answer the entry reaches no organisation's trail.
+ *
+ * A moved project or conversation can be placed in its old organisation for up to TTL_MS:
+ * moves happen in several places and every process holds its own cache, so none drops it.
  */
 export function scopeResolver(db: Db, now: () => number = Date.now) {
   const cache = new Map<string, { value: Resolved; until: number }>();
@@ -241,7 +245,8 @@ export function scopeResolver(db: Db, now: () => number = Date.now) {
     if (hit && hit.until > now()) return hit.value;
     const q = query(ref.kind, ref.id);
     if (!q) return null;
-    const rows = (await db.execute(q)) as unknown as Found[];
+    const find = async () => (await db.execute(q)) as unknown as Found[];
+    const rows = await find().catch(find);
     const scopes = rows.flatMap((r) =>
       r.org_id ? [{ orgId: r.org_id, workspaceId: r.workspace_id, projectId: r.project_id }] : [],
     );

@@ -33,6 +33,7 @@ const DB = `audit_trail_${process.pid}`;
 const ROLE = `audit_runtime_${process.pid}`;
 const PASSWORD = "a-long-enough-password";
 const DASHBOARD = "http://localhost:5173";
+const REQUEST = "0192f5a0-7b1c-7e3a-9c4d-2a5b6c7d8e9f";
 
 /** The six digits an authenticator app shows for a base32 secret right now (RFC 6238). */
 function totp(secret: string): string {
@@ -77,6 +78,7 @@ run("the organisation audit trail, through the whole API", () => {
   let app: ReturnType<typeof buildApp>;
   let auth: ReturnType<typeof createAuth>;
   let trail: ReturnType<typeof auditTrail>;
+  let deps: Deps;
   const logged: string[] = [];
 
   const harbour = { org: newId(), billing: newId(), workspace: newId(), project: newId() };
@@ -220,7 +222,7 @@ run("the organisation audit trail, through the whole API", () => {
     const files = new FilesystemStorage(root, loaded.values.http.publicUrl);
     const mailer = new MemoryMailer();
     trail = auditTrail(db, logger);
-    const deps: Deps = {
+    deps = {
       config: loaded.values,
       publicConfig: publicValues(loaded),
       logger,
@@ -288,7 +290,7 @@ run("the organisation audit trail, through the whole API", () => {
     const { res, entries } = await send("PATCH", `/api/v2/bff/projects/${harbour.project}`, {
       as: people.admin,
       body: { name: "PRIVATE-NAME", context: "PRIVATE-CONTEXT" },
-      headers: { "x-request-id": "request-under-test" },
+      headers: { "x-request-id": REQUEST },
     });
     expect(res.status).toBe(200);
     expect(only(entries)).toMatchObject({
@@ -306,7 +308,7 @@ run("the organisation audit trail, through the whole API", () => {
       result: "ok",
       ip: "198.51.100.23",
       user_agent: "TestBrowser/1.0",
-      request_id: "request-under-test",
+      request_id: REQUEST,
       host: "api.test",
       application: "api",
     });
@@ -338,7 +340,7 @@ run("the organisation audit trail, through the whole API", () => {
       as: people.member,
       body: { first_name: "PRIVATE-FIRST", org_id: meadow.org, project_id: meadow.project },
     });
-    expect(stray.entries.map((e) => e.org_id)).toEqual([harbour.org]);
+    expect(stray.entries.map((e) => e.org_id)).toEqual([null]);
     const created = await send("POST", "/api/v2/bff/tags", {
       as: people.admin,
       body: { project_id: harbour.project, text: "PRIVATE-TAG" },
@@ -676,8 +678,8 @@ run("the organisation audit trail, through the whole API", () => {
       user_id: people.guest.appUserId,
       role: "member",
     });
-    const { entries } = await send("POST", "/api/v2/me/notifications/read-all", {
-      as: people.guest,
+    const { entries } = await send("POST", "/api/auth/sign-in/email", {
+      body: { email: people.guest.email, password: PASSWORD },
     });
     expect(new Set(entries.map((e) => e.org_id))).toEqual(new Set([harbour.org, meadow.org]));
     expect(new Set(entries.map((e) => e.event_id)).size).toBe(1);
@@ -847,6 +849,7 @@ run("the organisation audit trail, through the whole API", () => {
     const ages: [string | null, number, boolean][] = [
       [org.short, 5, true],
       [org.short, 7, false],
+      [org.short, 8, false],
       [org.plain, 11, true],
       [org.plain, 13, false],
       [org.held, 35, true],
@@ -884,7 +887,39 @@ run("the organisation audit trail, through the whole API", () => {
     const [{ n: after }] = (await sql`select count(*)::int as n from audit_event`) as unknown as [
       { n: number },
     ];
-    expect(before - after).toBe(ages.filter(([, , kept]) => !kept).length);
+    // Each organisation that lost entries gains one saying how many.
+    const said = await sql`select org_id::text as org_id, object_type, object_id, actor_kind,
+        actor_account_id, item_count, result from audit_event where action = 'audit.purge'`;
+    expect(
+      Object.fromEntries(said.map((r) => [r.org_id as string, r.item_count as number])),
+    ).toEqual({ [org.short]: 2, [org.plain]: 1, [org.held]: 1, [org.lapsed]: 1 });
+    expect(said).toHaveLength(4);
+    for (const r of said)
+      expect(r).toMatchObject({
+        actor_kind: "system",
+        actor_account_id: null,
+        object_type: "org",
+        object_id: r.org_id,
+        result: "ok",
+      });
+    expect(before - after).toBe(ages.filter(([, , kept]) => !kept).length - said.length);
+  });
+
+  test("one purge call removes one organisation's old entries and no other's", async () => {
+    const [mine, theirs] = [newId(), newId()];
+    const owner = postgres(url, { max: 1, onnotice: () => {} });
+    await owner`set session_replication_role = replica`;
+    for (const orgId of [mine, theirs])
+      await owner`insert into audit_event (id, event_id, occurred_at, recorded_at, org_id,
+          actor_kind, action, status, result, host, application)
+        values (gen_random_uuid(), gen_random_uuid(), now(), now() - make_interval(months => 13),
+          ${orgId}, 'system', 'test.old', 200, 'ok', 'localhost', 'api')`;
+    await owner.end();
+    const [row] = await sql`select audit_event_purge(${mine}::uuid, 100) as removed`;
+    expect(row?.removed).toBe(1);
+    const left = await sql`select org_id::text as org_id from audit_event
+      where org_id in (${mine}, ${theirs})`;
+    expect(left.map((r) => r.org_id)).toEqual([theirs]);
   });
 
   test("a write that cannot happen neither fails the caller nor disappears quietly", async () => {
@@ -920,5 +955,321 @@ run("the organisation audit trail, through the whole API", () => {
     await gone.close();
     expect(lines.join("")).toContain("audit.write_failed");
     expect(lines.join("")).toContain("project.delete");
+  });
+
+  /** A request as an unidentified or signed-in caller from an address of its own. */
+  const from = (ip: string, opts: Parameters<typeof send>[2] = {}) => ({
+    ...opts,
+    headers: { "x-forwarded-for": ip, ...opts.headers },
+  });
+
+  /** A new person who belongs to these organisations, signed in. */
+  const person = async (email: string, orgIds: string[]): Promise<Person> => {
+    const hash = await Bun.password.hash(PASSWORD, { algorithm: "argon2id" });
+    const u = await database.db.transaction((tx) =>
+      ensureUser(tx, {
+        email,
+        name: "Nia New",
+        passwordHash: hash,
+        nowIso: new Date().toISOString(),
+      }),
+    );
+    for (const orgId of orgIds)
+      await database.db
+        .insert(schema.org_membership)
+        .values({ id: newId(), org_id: orgId, user_id: u.appUserId, role: "member" });
+    const res = await app.request("/api/auth/sign-in/email", {
+      method: "POST",
+      headers: { "content-type": "application/json", origin: DASHBOARD },
+      body: JSON.stringify({ email, password: PASSWORD }),
+    });
+    await trail.writer.flush();
+    const token = res.headers.get("set-auth-token") as string;
+    return { userId: u.userId, appUserId: u.appUserId, email, token };
+  };
+
+  test("every spelling of a read that returns what was said is recorded", async () => {
+    const one = `/api/v2/bff/conversations/${conversation}`;
+    const all = `/api/v2/bff/conversations?project_id=${harbour.project}`;
+    let n = 0;
+    const read = async (path: string) => {
+      const r = await send("GET", path, from(`203.0.113.${++n}`, { as: people.admin }));
+      expect([path, r.res.status]).toEqual([path, 200]);
+      return r.entries.map((e) => e.action);
+    };
+    for (const path of [
+      `${one}/chunks?fields=*`,
+      `${one}/chunks?fields=id,*`,
+      `${one}/chunks?fields=id,%20raw_transcript`,
+      `${one}/chunks?fields=segments`,
+      `${one}?include_chunks=t`,
+      `${one}?include_chunks=y`,
+      `${one}?include_chunks=%20TRUE%20`,
+      `${all}&include_chunks=t`,
+      `${all}&fields=merged_transcript`,
+      `${all}&fields=*`,
+      `${all}&fields=id,*`,
+    ])
+      expect([path, await read(path)]).toEqual([path, ["transcript.view"]]);
+    for (const path of [all, `${all}&fields=id,title&include_chunks=n`, `${one}/chunks?fields=id`])
+      expect([path, await read(path)]).toEqual([path, []]);
+  });
+
+  test("opening a conversation is a summary view, or a transcript view if it carries one", async () => {
+    const path = `/api/v2/bff/conversations/${conversation}`;
+    const plain = await send("GET", path, from("203.0.113.40", { as: people.admin }));
+    expect(only(plain.entries)).toMatchObject({
+      action: "conversation.summary_view",
+      object_type: "conversation",
+      object_id: conversation,
+      org_id: harbour.org,
+    });
+    await sql`update conversation set merged_transcript = 'PRIVATE-MERGED' where id = ${conversation}`;
+    const merged = await send("GET", path, from("203.0.113.41", { as: people.admin }));
+    expect(merged.text).toContain("PRIVATE-MERGED");
+    expect(only(merged.entries).action).toBe("transcript.view");
+    await sql`update conversation set merged_transcript = null where id = ${conversation}`;
+  });
+
+  test("opening a chat is recorded, and so is an agent reading a summary", async () => {
+    const chat = newId();
+    const runId = newId();
+    const nowIso = new Date().toISOString();
+    await database.db.insert(schema.project_chat).values({
+      id: chat,
+      project_id: harbour.project,
+      user_created: people.admin.userId,
+      date_created: nowIso,
+    });
+    await database.db.insert(schema.project_agentic_run).values({
+      id: runId,
+      project_id: harbour.project,
+      project_chat_id: chat,
+      directus_user_id: people.admin.userId,
+      status: "completed",
+      created_at: nowIso,
+    });
+    for (const [path, type, id] of [
+      [`/api/v2/bff/chat-messages?chat_id=${chat}`, "chat", chat],
+      [`/api/agentic/chats/${chat}/messages`, "chat", chat],
+      [`/api/agentic/runs/${runId}/events`, "run", runId],
+    ] as const) {
+      const first = await send("GET", path, from("203.0.113.50", { as: people.admin }));
+      expect([path, first.res.status]).toEqual([path, 200]);
+      // The two message routes name the same chat, so the second is a repeat of the first.
+      if (path.startsWith("/api/agentic/chats/")) continue;
+      expect(only(first.entries)).toMatchObject({
+        action: "chat.view",
+        object_id: id,
+        org_id: harbour.org,
+        project_id: harbour.project,
+      });
+      expect(only(first.entries).object_type).toContain(type);
+    }
+    const assistant = await send(
+      "GET",
+      `/api/agentic/chats/${chat}/messages`,
+      from("203.0.113.51", { as: people.admin }),
+    );
+    expect(only(assistant.entries).action).toBe("chat.view");
+    const headers = {
+      authorization: "Bearer agent-test-token",
+      accept: "application/json, text/event-stream",
+    };
+    const rest = await send("GET", `/api/v2/agent/conversations/${conversation}`, { headers });
+    expect(only(rest.entries)).toMatchObject({
+      actor_kind: "agent",
+      action: "conversation.summary_view",
+      object_id: conversation,
+    });
+  });
+
+  test("looking at the trail itself writes nothing", async () => {
+    for (const path of [
+      `/api/user-settings/audit-logs?org_id=${harbour.org}`,
+      `/api/user-settings/audit-logs/options?org_id=${harbour.org}`,
+    ])
+      expect((await send("GET", path, { as: people.owner })).entries).toEqual([]);
+  });
+
+  test("a refusal with nobody signed in reaches no organisation, a bounded number of times", async () => {
+    const ip = "192.0.2.77";
+    const path = `/api/projects/${harbour.project}`;
+    const first = await send(
+      "DELETE",
+      path,
+      from(ip, {
+        headers: { "x-request-id": "free text <b>", "user-agent": "u".repeat(500) },
+      }),
+    );
+    expect(first.res.status).toBe(401);
+    expect(only(first.entries)).toMatchObject({
+      org_id: null,
+      workspace_id: null,
+      project_id: null,
+      action: "project.delete",
+      object_id: harbour.project,
+      result: "denied",
+      ip,
+      request_id: null,
+      user_agent: "u".repeat(200),
+    });
+    const participant = await send(
+      "POST",
+      `/api/participant/projects/${harbour.project}/conversations/initiate`,
+      from("192.0.2.78", { body: {} }),
+    );
+    expect(participant.res.status).toBeGreaterThanOrEqual(400);
+    expect(only(participant.entries).org_id).toBeNull();
+    for (let i = 0; i < 30; i++)
+      await app.request(path, { method: "DELETE", headers: { "x-forwarded-for": ip } });
+    await trail.writer.flush();
+    const [row] = await sql`select count(*)::int as n,
+        count(org_id)::int as in_an_organisation from audit_event where ip = ${ip}`;
+    expect(row).toMatchObject({ n: 20, in_an_organisation: 0 });
+    // Another address is counted on its own.
+    expect((await send("DELETE", path, from("192.0.2.79"))).entries).toHaveLength(1);
+  });
+
+  test("failed sign-ins from one address add a bounded number of entries", async () => {
+    const target = await person("tara@harbour.example", [harbour.org]);
+    const ip = "192.0.2.90";
+    for (let i = 0; i < 36; i++)
+      await app.request("/api/auth/sign-in/email", {
+        method: "POST",
+        headers: { "content-type": "application/json", origin: DASHBOARD, "x-forwarded-for": ip },
+        body: JSON.stringify({ email: target.email, password: "PRIVATE-WRONG-PASSWORD" }),
+      });
+    await trail.writer.flush();
+    const [row] = await sql`select count(*)::int as n from audit_event where ip = ${ip}`;
+    expect(row?.n).toBe(30);
+  });
+
+  test("a person's own settings make one entry that no organisation gets", async () => {
+    const nia = await person("nia@harbour.example", [harbour.org, meadow.org]);
+    for (const [method, path, body] of [
+      ["POST", `/api/v2/me/notifications/${newId()}/read`, undefined],
+      ["POST", "/api/v2/me/notifications/read-all", undefined],
+      ["PATCH", "/api/user-settings/name", { first_name: "Nia" }],
+    ] as const) {
+      const { entries } = await send(method, path, { as: nia, body });
+      expect(only(entries)).toMatchObject({ org_id: null, actor_email: nia.email });
+    }
+    const own = await list(nia);
+    expect(own.items.filter((i) => i.action.endsWith("notifications/read-all"))).toHaveLength(1);
+  });
+
+  test("a change is on record before its response leaves; a read does not wait", async () => {
+    const holder = postgres(url, { max: 1, onnotice: () => {} });
+    let answered = false;
+    let change: Promise<Response> | undefined;
+    await holder.begin(async (tx) => {
+      // Reading stays possible; no entry can be inserted until this ends.
+      await tx`lock table audit_event in share mode`;
+      change = Promise.resolve(
+        app.request("/api/v2/bff/tags", {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            origin: DASHBOARD,
+            authorization: `Bearer ${people.admin.token}`,
+            "x-request-id": "0192f5a0-0000-7000-8000-00000000aaaa",
+          },
+          body: JSON.stringify({ project_id: harbour.project, text: "on record" }),
+        }),
+      );
+      void change.then(() => {
+        answered = true;
+      });
+      const read = await app.request(`/api/conversations/${conversation}/transcript`, {
+        headers: { authorization: `Bearer ${people.admin.token}` },
+      });
+      expect(read.status).toBe(200);
+      await Bun.sleep(700);
+      expect(answered).toBe(false);
+    });
+    expect((await change)?.status).toBeLessThan(300);
+    // No flush: the entry is there as soon as the answer is.
+    const rows = await sql`select action from audit_event
+      where request_id = '0192f5a0-0000-7000-8000-00000000aaaa'`;
+    expect(rows.map((r) => r.action)).toEqual(["tag.create"]);
+    await trail.writer.flush();
+    await holder.end();
+  });
+
+  test("a change whose entry cannot be written is answered and logged with its request", async () => {
+    const lines: string[] = [];
+    const logger = createLogger(
+      { service: "t", release: "r", env: "test", level: "error" },
+      new Writable({
+        write: (c, _e, cb) => {
+          lines.push(c.toString());
+          cb();
+        },
+      }),
+    );
+    const gone = createDb({ url: `${url}_missing`, poolMax: 1 });
+    const broken = buildApp({ ...deps, audit: { ...trail, writer: auditWriter(gone.db, logger) } });
+    const res = await broken.request("/api/v2/bff/tags", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        origin: DASHBOARD,
+        authorization: `Bearer ${people.admin.token}`,
+        "x-request-id": "0192f5a0-0000-7000-8000-00000000bbbb",
+      },
+      body: JSON.stringify({ project_id: harbour.project, text: "unrecorded" }),
+    });
+    expect(res.status).toBeLessThan(300);
+    const failure = lines.find((l) => l.includes("audit.write_failed"));
+    expect(failure).toContain('"requestId":"0192f5a0-0000-7000-8000-00000000bbbb"');
+    expect(failure).toContain("tag.create");
+    await gone.close();
+  });
+
+  test("a repeated read is a new entry once the object belongs to another organisation", async () => {
+    let orgId = harbour.org;
+    const moving = buildApp({
+      ...deps,
+      audit: {
+        ...trail,
+        resolve: async () => [{ orgId, workspaceId: null, projectId: null }],
+      },
+    });
+    const read = async () => {
+      const [before] = await sql`select coalesce(max(seq), 0)::int as seq from audit_event`;
+      await moving.request(`/api/v2/bff/conversations/${conversation}/final-transcript`, {
+        headers: {
+          authorization: `Bearer ${people.admin.token}`,
+          "x-forwarded-for": "203.0.113.60",
+        },
+      });
+      await trail.writer.flush();
+      const rows = await sql`select org_id::text as org_id from audit_event
+        where seq > ${before?.seq ?? 0}`;
+      return rows.map((r) => r.org_id);
+    };
+    expect(await read()).toEqual([harbour.org]);
+    expect(await read()).toEqual([]);
+    orgId = meadow.org;
+    expect(await read()).toEqual([meadow.org]);
+  });
+
+  test("the filter pickers offer what happened in the last 90 days", async () => {
+    for (const [action, days] of [
+      ["test.recent", 89],
+      ["test.long_ago", 91],
+    ] as const)
+      await sql`insert into audit_event (id, event_id, occurred_at, org_id, actor_kind, action,
+          status, result, host, application)
+        values (gen_random_uuid(), gen_random_uuid(), now() - make_interval(days => ${days}),
+          ${harbour.org}, 'system', ${action}, 200, 'ok', 'localhost', 'api')`;
+    const res = await send("GET", `/api/user-settings/audit-logs/options?org_id=${harbour.org}`, {
+      as: people.owner,
+    });
+    const options = JSON.parse(res.text) as { actions: { value: string }[] };
+    const actions = options.actions.map((a) => a.value);
+    expect(actions).toContain("test.recent");
+    expect(actions).not.toContain("test.long_ago");
   });
 });

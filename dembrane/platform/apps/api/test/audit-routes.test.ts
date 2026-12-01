@@ -6,6 +6,7 @@ import {
   CREATES,
   EXCLUDED_ROUTES,
   MUTATING_METHODS,
+  PERSONAL_ROUTES,
   paramKind,
   ROUTE_REFS,
 } from "@dembrane/audit";
@@ -87,6 +88,7 @@ const OTHER_PARAMS = new Set([
 test("every audit rule names a route the API has", () => {
   for (const rules of [ACTIONS, EXCLUDED_ROUTES, AUDITED_READS, ROUTE_REFS, CREATES])
     expect(Object.keys(rules).filter((key) => !routes.has(key))).toEqual([]);
+  expect([...PERSONAL_ROUTES].filter((key) => !routes.has(key))).toEqual([]);
 });
 
 test("every param of a recorded route says where it acts, or is known not to", () => {

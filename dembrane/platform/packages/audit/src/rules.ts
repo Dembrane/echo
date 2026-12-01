@@ -1,3 +1,5 @@
+import { p } from "@dembrane/legacy-shape";
+
 /**
  * What enters the audit trail and under which name. Every request that changes something is
  * recorded unless it is listed in EXCLUDED_ROUTES; a read is recorded only when it is listed
@@ -162,6 +164,8 @@ export const AUTH_ACTIONS: Readonly<Record<string, string>> = {
   "/other-sessions/replace": "auth.session_replace",
 };
 
+type Query = Readonly<Record<string, string>>;
+
 export interface ReadRule {
   readonly action: string;
   /**
@@ -170,35 +174,52 @@ export interface ReadRule {
    */
   readonly repeats?: boolean;
   /** Whether this request returns the content, judged by its query. */
-  readonly when?: (query: Readonly<Record<string, string>>) => boolean;
+  readonly when?: (query: Query) => boolean;
+  /**
+   * A read that can also carry what was said. It is a transcript view when the query asks
+   * for that text, or when this field of the answer holds some.
+   */
+  readonly transcript?: { readonly asked: (query: Query) => boolean; readonly field: string };
 }
 
 export const READ_REPEAT_MS = 10 * 60_000;
 
-const TEXT_FIELDS = /(^|,)\s*(\*|transcript|raw_transcript)\b/;
-const flag = (v: string | undefined) => /^(true|1|yes|on)$/i.test(v ?? "");
+const flagField = p.bool();
+/** The routes' own reading of a yes or no in a query, so no accepted spelling is missed. */
+const asks = (v: string | undefined) => v !== undefined && flagField.parse(v, [], []) === true;
 
-/** Transcripts, audio, reports and exports: reading these is recorded. */
+/** A `fields` list as the conversation routes split it. */
+const names = (v: string | undefined) => (v ?? "").split(",").map((f) => f.trim());
+
+/** Chunk fields that hold what was said. A chunk read naming no fields returns it too. */
+const CHUNK_TEXT = new Set(["*", "transcript", "raw_transcript", "segments", "diarization"]);
+const CONVERSATION_TEXT = new Set(["*", "merged_transcript"]);
+
+/** Transcripts, summaries, chats, audio, reports and exports: reading these is recorded. */
 export const AUDITED_READS: Readonly<Record<string, ReadRule>> = {
   "GET /api/v2/bff/conversations/:conversation_id/chunks": {
     action: "transcript.view",
     repeats: true,
-    when: (q) => !q.fields || TEXT_FIELDS.test(q.fields),
+    when: (q) => !q.fields || names(q.fields).some((f) => CHUNK_TEXT.has(f)),
   },
   "GET /api/v2/bff/conversations/:conversation_id/final-transcript": {
     action: "transcript.view",
     repeats: true,
   },
+  // Always answers with the whole conversation, its summary included.
   "GET /api/v2/bff/conversations/:conversation_id": {
-    action: "transcript.view",
+    action: "conversation.summary_view",
     repeats: true,
-    when: (q) => flag(q.include_chunks),
+    transcript: { asked: (q) => asks(q.include_chunks), field: "merged_transcript" },
   },
   "GET /api/v2/bff/conversations": {
     action: "transcript.view",
     repeats: true,
-    when: (q) => flag(q.include_chunks),
+    when: (q) => asks(q.include_chunks) || names(q.fields).some((f) => CONVERSATION_TEXT.has(f)),
   },
+  "GET /api/v2/bff/chat-messages": { action: "chat.view", repeats: true },
+  "GET /api/agentic/chats/:chat_id/messages": { action: "chat.view", repeats: true },
+  "GET /api/agentic/runs/:run_id/events": { action: "chat.view", repeats: true },
   "GET /api/conversations/:conversation_id/transcript": { action: "transcript.download" },
   "GET /api/projects/:project_id/transcripts": { action: "transcript.export" },
   "GET /api/conversations/:conversation_id/content": { action: "audio.download", repeats: true },
@@ -238,8 +259,39 @@ export const AGENT_TOOL_ACTIONS: Readonly<Record<string, string>> = {
   dembrane_read_transcript: "transcript.view",
   dembrane_grep_conversation: "transcript.search",
   dembrane_search_transcripts: "transcript.search",
+  dembrane_get_conversation: "conversation.summary_view",
   dembrane_update_project: "project.update",
 };
+
+/** Agent tool actions recorded even when the request itself only reads. */
+export const AGENT_READ_ACTIONS: ReadonlySet<string> = new Set([
+  "transcript.view",
+  "transcript.search",
+  "conversation.summary_view",
+]);
+
+/**
+ * Changes to a person's own settings and inbox. No organisation is concerned, so each is
+ * one entry that only the person sees. Sign-in, password and two-step changes are not
+ * here: the person's organisations need those.
+ */
+export const PERSONAL_ROUTES: ReadonlySet<string> = new Set([
+  "PATCH /api/v2/me",
+  "POST /api/v2/onboarding/answers",
+  "POST /api/v2/onboarding/complete",
+  "PATCH /api/user-settings/name",
+  "POST /api/user-settings/avatar",
+  "DELETE /api/user-settings/avatar",
+  "POST /api/user-settings/whitelabel-logo",
+  "DELETE /api/user-settings/whitelabel-logo",
+  "PUT /api/templates/quick-access",
+  "PATCH /api/templates/ai-suggestions",
+  "POST /api/v2/me/notifications/read-all",
+  "POST /api/v2/me/notifications/:id/read",
+  "POST /api/v2/me/announcements/read-all",
+  "POST /api/v2/me/announcements/:id/read",
+  "POST /api/v2/me/announcements/:id/unread",
+]);
 
 /** Successful creations whose new object's id is read from the response. */
 export const CREATES: Readonly<Record<string, string>> = {
@@ -281,6 +333,7 @@ export const ROUTE_REFS: Readonly<Record<string, readonly string[]>> = {
   "POST /api/v2/projects/bulk-move": ["project_ids", "target_workspace_id"],
   "POST /api/v2/bff/conversations/:conversation_id/move": ["target_project_id"],
   "GET /api/v2/bff/conversations": ["project_id"],
+  "GET /api/v2/bff/chat-messages": ["chat_id"],
   "GET /api/user-settings/audit-logs/export": ["org_id"],
 };
 

@@ -26,5 +26,6 @@ export {
   MIN_RETENTION_MONTHS,
   type ReadScope,
 } from "./store";
+export { recordSystem, type SystemEvent } from "./system";
 export { type AuditTrail, auditTrail } from "./trail";
 export { type AuditEntry, type AuditWriter, auditWriter } from "./writer";

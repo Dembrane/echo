@@ -16194,6 +16194,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "item_count": {
+          "name": "item_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "status": {
           "name": "status",
           "type": "smallint",
@@ -16316,9 +16322,15 @@
           "method": "btree",
           "with": {}
         },
-        "audit_event_recorded_index": {
-          "name": "audit_event_recorded_index",
+        "audit_event_org_recorded_index": {
+          "name": "audit_event_org_recorded_index",
           "columns": [
+            {
+              "expression": "org_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
             {
               "expression": "recorded_at",
               "isExpression": false,

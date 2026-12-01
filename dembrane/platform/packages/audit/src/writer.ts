@@ -7,61 +7,90 @@ export type AuditEntry = Omit<typeof schema.audit_event.$inferInsert, "recordedA
 const ATTEMPTS = 4;
 const BACKOFF_MS = 500;
 
+type Build = () => Promise<AuditEntry[]>;
+type Context = Record<string, unknown>;
+
+/** The longest a response waits for its entry; the write carries on after that. */
+const WAIT_MS = 5_000;
+
 /**
- * Writes entries after the response is on its way, so a slow or failing database never
- * slows or fails the request. An entry is never dropped quietly: a write is retried, and
- * one that still fails is logged whole under `audit.write_failed`, which alerting counts
- * and from which the entry can be written back.
+ * Writes audit entries. A change waits for its entry, so a process that stops after
+ * answering has not lost it; a read does not wait. A failing database never fails the
+ * request. An entry is never dropped quietly: one that cannot be written is logged whole
+ * under `audit.write_failed`, which alerting counts and from which it can be written back.
  */
 export function auditWriter(
   db: Db,
   logger: Logger,
-  opts: { attempts?: number; backoffMs?: number } = {},
+  opts: { attempts?: number; backoffMs?: number; waitMs?: number } = {},
 ) {
   const attempts = opts.attempts ?? ATTEMPTS;
   const backoffMs = opts.backoffMs ?? BACKOFF_MS;
+  const waitMs = opts.waitMs ?? WAIT_MS;
   const pending = new Set<Promise<void>>();
 
-  async function insert(entries: AuditEntry[]): Promise<void> {
+  async function insert(entries: AuditEntry[], tries: number): Promise<void> {
     for (let attempt = 1; ; attempt++) {
       try {
         await db.insert(schema.audit_event).values(entries).onConflictDoNothing();
         return;
       } catch (err) {
-        if (attempt >= attempts) throw err;
+        if (attempt >= tries) throw err;
         await Bun.sleep(backoffMs * 2 ** (attempt - 1));
       }
     }
   }
 
-  const lost = (err: unknown, entries: readonly unknown[]) =>
+  const lost = (err: unknown, context: Context, entries: readonly unknown[]) =>
     logger.error(
       {
         signal: "audit.write_failed",
+        requestId: context.requestId,
         err: { message: (err as Error).message },
         entries,
       },
       "audit entry not written",
     );
 
+  /** Builds and writes one request's entries; never rejects. */
+  function start(build: Build, context: Context, tries: number): Promise<void> {
+    const task = (async () => {
+      let entries: AuditEntry[];
+      try {
+        entries = await build();
+      } catch (err) {
+        lost(err, context, [context]);
+        return;
+      }
+      if (!entries.length) return;
+      await insert(entries, tries).catch((err) => lost(err, context, entries));
+    })().finally(() => pending.delete(task));
+    pending.add(task);
+    return task;
+  }
+
   return {
     /**
-     * Takes the work of building and writing one request's entries. `context` identifies
-     * the request in the log when building them fails.
+     * Takes the work of building and writing one request's entries and returns at once;
+     * a failed write is retried. `context` identifies the request in the log.
      */
-    record(build: () => Promise<AuditEntry[]>, context: Record<string, unknown>): void {
-      const task = (async () => {
-        let entries: AuditEntry[];
-        try {
-          entries = await build();
-        } catch (err) {
-          lost(err, [context]);
-          return;
-        }
-        if (!entries.length) return;
-        await insert(entries).catch((err) => lost(err, entries));
-      })().finally(() => pending.delete(task));
-      pending.add(task);
+    record(build: Build, context: Context): void {
+      void start(build, context, attempts);
+    },
+
+    /**
+     * Resolves once the entries are written, or logged as not written. One insert and no
+     * retry, because the caller's response is waiting.
+     */
+    async write(build: Build, context: Context): Promise<void> {
+      let timer: Timer | undefined;
+      await Promise.race([
+        start(build, context, 1),
+        new Promise<void>((resolve) => {
+          timer = setTimeout(resolve, waitMs);
+        }),
+      ]);
+      clearTimeout(timer);
     },
 
     /** Waits for every write in flight; for shutdown and tests. */

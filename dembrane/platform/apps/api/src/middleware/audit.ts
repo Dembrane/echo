@@ -1,5 +1,6 @@
 import {
   AGENT_PROTOCOL_ROUTE,
+  AGENT_READ_ACTIONS,
   AGENT_TOOL_ACTIONS,
   type AgentCall,
   AUDITED_READS,
@@ -16,6 +17,7 @@ import {
   isParticipantRoute,
   isStorableId,
   MUTATING_METHODS,
+  PERSONAL_ROUTES,
   paramKind,
   READ_REPEAT_MS,
   type Ref,
@@ -34,6 +36,16 @@ import { authAudit } from "./audit-auth";
 const BODY_CAP = 64 * 1024;
 const MAX_REFS = 25;
 const REPEATS_MAX = 20_000;
+const USER_AGENT_MAX = 200;
+/** A request id the API generated, or a trace id: nothing a caller can write text into. */
+const REQUEST_ID =
+  /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9a-f]{16,64})$/i;
+/** Refused requests recorded per address while nobody is signed in. */
+export const ANONYMOUS_REFUSALS = {
+  name: "audit_anonymous_refusal",
+  capacity: 20,
+  windowSeconds: 600,
+};
 
 /** Where an entry lands: an organisation, or none when nothing says which. */
 export type Target = Scope | null;
@@ -150,8 +162,9 @@ export interface Draft {
 
 /**
  * The one place requests enter the audit trail: every change, sign-in and listed read of
- * the API, written after the response. Only identifiers are kept; a body is looked at for
- * the ids named in ROUTE_REFS and, on sign-in, for which account it names.
+ * the API. A change is written before its response leaves, a read after it. Only
+ * identifiers are kept; a body is looked at for the ids named in ROUTE_REFS, on sign-in
+ * for which account it names, and on a read for whether it carries a transcript.
  */
 export function auditMiddleware(deps: Deps): MiddlewareHandler<Env> {
   const trail = deps.audit;
@@ -205,8 +218,8 @@ export function auditMiddleware(deps: Deps): MiddlewareHandler<Env> {
       status: draft.status,
       result: draft.result,
       ip: c.get("clientIp") || null,
-      userAgent: c.req.header("user-agent")?.slice(0, 300) ?? null,
-      requestId: c.get("requestId")?.slice(0, 100) ?? null,
+      userAgent: c.req.header("user-agent")?.slice(0, USER_AGENT_MAX) ?? null,
+      requestId: REQUEST_ID.test(c.get("requestId") ?? "") ? c.get("requestId") : null,
       host,
       application,
     }));
@@ -287,20 +300,30 @@ export function auditMiddleware(deps: Deps): MiddlewareHandler<Env> {
           [],
         )
       : [];
-    const targets = await guard(c, "scope", () => targetsOf(trail, handler, refs), [null]);
+    const targets = PERSONAL_ROUTES.has(key)
+      ? [null]
+      : await guard(c, "scope", () => targetsOf(trail, handler, refs), [null]);
 
     const calls = await collectAgentCalls(next);
     const status = c.res.status;
     const principal = c.get("principal") as Signed | null | undefined;
     const context = { action: actionOf(method, pattern), requestId: c.get("requestId"), status };
+    /** A change is on record before its response leaves; a read does not wait. */
+    const save = async (build: () => Promise<AuditEntry[]>, about = context) => {
+      if (mutating) await trail.writer.write(build, about);
+      else trail.writer.record(build, about);
+    };
 
     if (calls.length) {
       // A read-only agent request is recorded only when it reads what a person's read would.
       const kept = calls.filter(
-        (call) => mutating || AGENT_TOOL_ACTIONS[call.tool]?.startsWith("transcript."),
+        (call) => mutating || AGENT_READ_ACTIONS.has(AGENT_TOOL_ACTIONS[call.tool] ?? ""),
       );
-      for (const call of kept)
-        trail.writer.record(() => agentEntries(c, at, call), { ...context, tool: call.tool });
+      if (kept.length)
+        await save(
+          async () => (await Promise.all(kept.map((call) => agentEntries(c, at, call)))).flat(),
+          { ...context, action: kept.map((call) => call.tool).join(",") },
+        );
       return;
     }
     if (!mutating && !read) return;
@@ -331,26 +354,51 @@ export function auditMiddleware(deps: Deps): MiddlewareHandler<Env> {
     const first = refs[0];
     if (!object && first) object = { type: first.kind, id: first.id };
     const created = status < 300 ? CREATES[key] : undefined;
-    const answer = created ? c.res.clone() : null;
+    const query = c.req.query();
+    const asked = read?.transcript?.asked(query) ?? false;
+    const action = asked ? "transcript.view" : (read?.action ?? actionOf(method, pattern));
+    // The answer is copied only where something in it is needed.
+    const holds = !asked && status < 300 ? read?.transcript?.field : undefined;
+    const answer = created || holds ? c.res.clone() : null;
     const address = c.get("clientIp");
+    // Anyone can send a request that is refused, naming any organisation's objects, so
+    // these reach no organisation's trail and each address gets a bounded number.
+    const anonymousRefusal = !principal && status >= 400;
     if (
       read?.repeats &&
       status < 400 &&
       repeated(
-        `${principal?.directusUserId ?? ""}|${address}|${read.action}|${object?.id ?? ""}`,
+        [
+          principal?.directusUserId,
+          address,
+          action,
+          object?.id,
+          ...targets.map((t) => t?.orgId),
+        ].join("|"),
         at.getTime(),
       )
     )
       return;
 
-    trail.writer.record(async () => {
-      const who = principal ? await trail.actors.byAccount(principal.directusUserId) : null;
-      let places = targets;
+    await save(async () => {
+      if (anonymousRefusal && !(await deps.limiter.allow(ANONYMOUS_REFUSALS, address || "unknown")))
+        return [];
+      const who: Identity | null = principal
+        ? {
+            accountId: principal.directusUserId,
+            appUserId: principal.appUserId,
+            email: c.get("sessionEmail"),
+            isStaff: kind === "staff",
+          }
+        : null;
+      let places: readonly Target[] = anonymousRefusal ? [null] : targets;
       let named = object;
-      if (answer && created) {
-        const body = (await answer.json().catch(() => null)) as { id?: unknown } | null;
+      let name = action;
+      if (answer) {
+        const body = (await answer.json().catch(() => null)) as Record<string, unknown> | null;
+        if (holds && typeof body?.[holds] === "string" && body[holds]) name = "transcript.view";
         const id = typeof body?.id === "number" ? String(body.id) : body?.id;
-        if (isStorableId(id)) {
+        if (created && isStorableId(id)) {
           named = { type: created, id };
           // A new organisation or workspace is where its own creation belongs.
           if (created === "org" || (created === "workspace" && !places.length)) {
@@ -365,14 +413,9 @@ export function auditMiddleware(deps: Deps): MiddlewareHandler<Env> {
         who,
         kind,
         places,
-        {
-          action: read?.action ?? actionOf(method, pattern),
-          object: named,
-          status,
-          result: resultOf(status),
-        },
+        { action: name, object: named, status, result: resultOf(status) },
         application,
       );
-    }, context);
+    });
   };
 }

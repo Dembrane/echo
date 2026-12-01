@@ -8,6 +8,8 @@ export const DEFAULT_RETENTION_MONTHS = 12;
 export const MIN_RETENTION_MONTHS = 6;
 export const MAX_RETENTION_MONTHS = 24;
 export const HOLD_RETENTION_MONTHS = 36;
+/** How far back the filter pickers look, so opening them never reads a whole trail. */
+export const FILTER_OPTION_DAYS = 90;
 
 /**
  * What a reader may see: one organisation's whole trail, or their own actions. The caller
@@ -85,9 +87,10 @@ export function auditStore(db: Db) {
         .limit(opts.limit);
     },
 
-    /** The values present in the scope, for the filter pickers. */
+    /** The values of the last FILTER_OPTION_DAYS in the scope, for the filter pickers. */
     async options(scope: ReadScope) {
-      const where = and(...within(scope));
+      const since = new Date(Date.now() - FILTER_OPTION_DAYS * 86_400_000);
+      const where = and(...within(scope), gte(e.occurredAt, since));
       const [actions, people, workspaces, projects] = await Promise.all([
         db
           .select({ value: e.action, count: sql<number>`count(*)::int` })
@@ -186,10 +189,29 @@ export function auditStore(db: Db) {
         });
     },
 
-    /** Removes up to `batch` entries past their organisation's retention. */
-    async purge(batch: number): Promise<number> {
+    /**
+     * The organisations with entries, and null for the entries of none. Each step jumps to
+     * the next id in the index, so the cost follows the organisations, not the entries.
+     */
+    async organisationsInTrail(): Promise<(string | null)[]> {
+      const rows = (await db.execute(sql`
+        with recursive found as (
+          (select org_id from audit_event where org_id is not null order by org_id limit 1)
+          union all
+          select (select a.org_id from audit_event a
+                  where a.org_id > found.org_id order by a.org_id limit 1)
+          from found where found.org_id is not null
+        )
+        select org_id::text as org_id from found where org_id is not null`)) as unknown as {
+        org_id: string;
+      }[];
+      return [...rows.map((r) => r.org_id), null];
+    },
+
+    /** Removes up to `batch` of one organisation's entries past its retention. */
+    async purge(orgId: string | null, batch: number): Promise<number> {
       const [row] = (await db.execute(
-        sql`select audit_event_purge(${batch}::int) as removed`,
+        sql`select audit_event_purge(${orgId}::uuid, ${batch}::int) as removed`,
       )) as unknown as { removed: number }[];
       return row?.removed ?? 0;
     },

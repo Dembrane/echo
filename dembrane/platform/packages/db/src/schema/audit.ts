@@ -54,6 +54,8 @@ export const audit_event = pgTable(
     action: text("action").notNull(),
     objectType: text("object_type"),
     objectId: text("object_id"),
+    /** How many items one entry stands for, as a purge's removed entries; usually null. */
+    itemCount: integer("item_count"),
     status: smallint("status").notNull(),
     result: text("result").notNull(),
     ip: text("ip"),
@@ -67,7 +69,7 @@ export const audit_event = pgTable(
     index("audit_event_org_occurred_index").on(t.orgId, t.occurredAt),
     index("audit_event_account_seq_index").on(t.actorAccountId, t.seq),
     index("audit_event_event_index").on(t.eventId),
-    index("audit_event_recorded_index").on(t.recordedAt),
+    index("audit_event_org_recorded_index").on(t.orgId, t.recordedAt),
     check(
       "audit_event_actor_kind_check",
       sql`${t.actorKind} in ('user', 'participant', 'staff', 'agent', 'system')`,
