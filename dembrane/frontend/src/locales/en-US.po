@@ -164,7 +164,7 @@ msgstr "{0, plural, one {# live} other {# live}}"
 #. placeholder {0}: workspace.member_count
 #. placeholder {0}: ws.member_count
 #. placeholder {0}: role.member_count
-#: src/routes/project/ProjectsHome.tsx:270
+#: src/routes/project/ProjectsHome.tsx:275
 #: src/components/workspace/DiscoverableWorkspaces.tsx:278
 #: src/components/roles/OrganisationRolesPanel.tsx:207
 msgid "{0, plural, one {# member} other {# members}}"
@@ -232,7 +232,7 @@ msgstr "{0, plural, one {# seat} other {# seats}} paid for this period and unuse
 
 #. placeholder {0}: selection.count
 #. placeholder {0}: selectedIds.length
-#: src/routes/project/ProjectsHome.tsx:425
+#: src/routes/project/ProjectsHome.tsx:430
 #: src/components/workspace/DiscoverableWorkspaces.tsx:370
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# selected} other {# selected}}"
@@ -816,7 +816,7 @@ msgstr "{inviterName} invited you to join {resolvedWorkspaceName}"
 #~ msgid "{limit, plural, one {You have used this month's free report. It resets on {date}.} other {You have used this month's # free reports. They reset on {date}.}}"
 #~ msgstr "{limit, plural, one {You have used this month's free report. It resets on {date}.} other {You have used this month's # free reports. They reset on {date}.}}"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1326
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1332
 msgid "{liveProjectCount, plural, one {Delete the # project in this workspace before deleting the workspace itself.} other {Delete the # projects in this workspace before deleting the workspace itself.}}"
 msgstr "{liveProjectCount, plural, one {Delete the # project in this workspace before deleting the workspace itself.} other {Delete the # projects in this workspace before deleting the workspace itself.}}"
 
@@ -1377,7 +1377,7 @@ msgstr "Accept the terms to continue"
 msgid "Accepted terms"
 msgstr "Accepted terms"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1955
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1961
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:594
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:727
 #: src/routes/project/CreateProjectRoute.tsx:728
@@ -1517,7 +1517,7 @@ msgstr "Action on"
 #~ msgid "Action On"
 #~ msgstr "Action On"
 
-#: src/components/project/ProjectDangerZone.tsx:87
+#: src/components/project/ProjectDangerZone.tsx:91
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:930
 msgid "Actions"
 msgstr "Actions"
@@ -2026,7 +2026,7 @@ msgstr "All files were uploaded successfully."
 msgid "All kinds"
 msgstr "All kinds"
 
-#: src/routes/project/ProjectsHome.tsx:335
+#: src/routes/project/ProjectsHome.tsx:340
 msgid "All projects"
 msgstr "All projects"
 
@@ -2082,7 +2082,7 @@ msgstr "All-new Present features: show live results on a big screen during your 
 msgid "Allow"
 msgstr "Allow"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:2051
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:2057
 msgid "Allow dembrane staff to access this workspace for support"
 msgstr "Allow dembrane staff to access this workspace for support"
 
@@ -2336,7 +2336,7 @@ msgstr "Anonymous participant"
 msgid "Anonymous visitor"
 msgstr "Anonymous visitor"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1151
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1157
 msgid "Another admin or owner will need to restore you."
 msgstr "Another admin or owner will need to restore you."
 
@@ -2353,7 +2353,7 @@ msgstr "another reason"
 msgid "Any tag"
 msgstr "Any tag"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1974
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1980
 msgid "Anyone in your organisation can find this workspace. Admins can join; members can request access."
 msgstr "Anyone in your organisation can find this workspace. Admins can join; members can request access."
 
@@ -2474,7 +2474,7 @@ msgstr "Are you sure you want to delete this chat? This action cannot be undone.
 msgid "Are you sure you want to delete this conversation? This action cannot be undone."
 msgstr "Are you sure you want to delete this conversation? This action cannot be undone."
 
-#: src/components/project/ProjectDangerZone.tsx:178
+#: src/components/project/ProjectDangerZone.tsx:182
 msgid "Are you sure you want to delete this project? This action cannot be undone."
 msgstr "Are you sure you want to delete this project? This action cannot be undone."
 
@@ -2662,7 +2662,7 @@ msgstr "Assign"
 msgid "Assistant"
 msgstr "Assistant"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1664
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1670
 msgid "Assistant context"
 msgstr "Assistant context"
 
@@ -3115,7 +3115,7 @@ msgstr "by {by}"
 msgid "By account"
 msgstr "By account"
 
-#: src/components/project/ProjectDangerZone.tsx:191
+#: src/components/project/ProjectDangerZone.tsx:195
 msgid "By deleting this project, you will delete all the data associated with it. This action cannot be undone. Are you absolutely sure?"
 msgstr "By deleting this project, you will delete all the data associated with it. This action cannot be undone. Are you absolutely sure?"
 
@@ -3153,13 +3153,13 @@ msgstr "Calls no account could be matched to"
 #~ msgid "Can you tell us more?"
 #~ msgstr "Can you tell us more?"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1160
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1209
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1243
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1404
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:2039
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1166
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1215
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1249
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1410
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:2045
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:762
-#: src/routes/project/ProjectsHome.tsx:454
+#: src/routes/project/ProjectsHome.tsx:459
 #: src/routes/project/CreateProjectRoute.tsx:498
 #: src/routes/project/report/ProjectReportRoute.tsx:281
 #: src/routes/organisation/OrganisationRoute.tsx:1914
@@ -3185,7 +3185,7 @@ msgstr "Calls no account could be matched to"
 #: src/components/results/ReasonPrompt.tsx:236
 #: src/components/project/ProjectSharingModal.tsx:319
 #: src/components/project/ProjectSharingModal.tsx:523
-#: src/components/project/ProjectDangerZone.tsx:168
+#: src/components/project/ProjectDangerZone.tsx:172
 #: src/components/project/CustomTopicModal.tsx:255
 #: src/components/project/BulkMoveProjectsModal.tsx:134
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:478
@@ -3355,7 +3355,7 @@ msgstr "Change {person}'s organisation role from <0>{0}</0> to <1>{1}</1>?"
 msgid "Change {person}'s role on {wsName} from <0>{currentLabel}</0> to <1>{nextLabel}</1>?"
 msgstr "Change {person}'s role on {wsName} from <0>{currentLabel}</0> to <1>{nextLabel}</1>?"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1161
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1167
 msgid "Change anyway"
 msgstr "Change anyway"
 
@@ -3408,7 +3408,7 @@ msgstr "Change tier"
 msgid "Change workspace role?"
 msgstr "Change workspace role?"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1168
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1174
 msgid "Change your own role?"
 msgstr "Change your own role?"
 
@@ -3735,7 +3735,7 @@ msgid "Clear filters"
 msgstr "Clear filters"
 
 #: src/routes/workspaces/WorkspaceSelectorRoute.tsx:334
-#: src/routes/project/ProjectsHome.tsx:365
+#: src/routes/project/ProjectsHome.tsx:370
 #: src/routes/project/chat/NewChatRoute.tsx:175
 #: src/features/sidebar/blocks/SearchBlock.tsx:168
 #: src/components/invite/WorkspaceSelectList.tsx:98
@@ -3825,9 +3825,9 @@ msgstr "Clone from project"
 #~ msgid "Clone from Project"
 #~ msgstr "Clone from Project"
 
-#: src/components/project/ProjectDangerZone.tsx:100
-#: src/components/project/ProjectDangerZone.tsx:118
-#: src/components/project/ProjectDangerZone.tsx:160
+#: src/components/project/ProjectDangerZone.tsx:104
+#: src/components/project/ProjectDangerZone.tsx:122
+#: src/components/project/ProjectDangerZone.tsx:164
 msgid "Clone project"
 msgstr "Clone project"
 
@@ -4873,7 +4873,7 @@ msgstr "Crop image"
 #~ msgid "Crop Image"
 #~ msgstr "Crop Image"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1853
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1859
 #: src/components/settings/WhitelabelLogoCard.tsx:199
 msgid "Crop logo"
 msgstr "Crop logo"
@@ -4881,7 +4881,7 @@ msgstr "Crop logo"
 #~ msgid "Crop Logo"
 #~ msgstr "Crop Logo"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1855
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1861
 #: src/components/settings/WhitelabelLogoCard.tsx:201
 msgid "Crop your logo to a 3:1 horizontal aspect ratio (recommended e.g. 600×200px)."
 msgstr "Crop your logo to a 3:1 horizontal aspect ratio (recommended e.g. 600×200px)."
@@ -4935,11 +4935,11 @@ msgstr "Custom logo"
 #~ msgid "Custom Logo"
 #~ msgstr "Custom Logo"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1773
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1779
 msgid "Custom workspace logo shown to participants."
 msgstr "Custom workspace logo shown to participants."
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1704
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1710
 msgid "Custom workspace logo shown to participants. Recommended aspect ratio is 3:1 (e.g. 600×200px horizontal format)."
 msgstr "Custom workspace logo shown to participants. Recommended aspect ratio is 3:1 (e.g. 600×200px horizontal format)."
 
@@ -5091,7 +5091,7 @@ msgstr "Delegate multi-step analysis with live tool execution"
 #: src/components/workspace/OrganisationProjectsTable.tsx:164
 #: src/components/roles/OrganisationRolesPanel.tsx:250
 #: src/components/project/ProjectTagsInput.tsx:121
-#: src/components/project/ProjectDangerZone.tsx:179
+#: src/components/project/ProjectDangerZone.tsx:183
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:591
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:625
 #: src/components/conversation/ConversationDrilldownModal.tsx:248
@@ -5133,10 +5133,10 @@ msgstr "Delete conversation"
 msgid "Delete conversations"
 msgstr "Delete conversations"
 
-#: src/components/project/ProjectDangerZone.tsx:111
-#: src/components/project/ProjectDangerZone.tsx:176
-#: src/components/project/ProjectDangerZone.tsx:189
-#: src/components/project/ProjectDangerZone.tsx:192
+#: src/components/project/ProjectDangerZone.tsx:115
+#: src/components/project/ProjectDangerZone.tsx:180
+#: src/components/project/ProjectDangerZone.tsx:193
+#: src/components/project/ProjectDangerZone.tsx:196
 msgid "Delete project"
 msgstr "Delete project"
 
@@ -5173,11 +5173,11 @@ msgstr "Delete template"
 msgid "Delete this project in {0}? All conversations and data are permanently removed."
 msgstr "Delete this project in {0}? All conversations and data are permanently removed."
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1298
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1304
 msgid "Delete this workspace"
 msgstr "Delete this workspace"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1301
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1307
 msgid "Delete this workspace. Members lose access immediately and all conversations and data are permanently removed."
 msgstr "Delete this workspace. Members lose access immediately and all conversations and data are permanently removed."
 
@@ -5188,7 +5188,7 @@ msgstr "Delete webhook"
 #~ msgid "Delete Webhook"
 #~ msgstr "Delete Webhook"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1359
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1365
 msgid "Delete workspace"
 msgstr "Delete workspace"
 
@@ -5332,7 +5332,7 @@ msgstr "Describe your session in the project context, or add a file or link belo
 #~ msgid "Describe your session in the project context, or add a link, and dembrane suggests key terms."
 #~ msgstr "Describe your session in the project context, or add a link, and dembrane suggests key terms."
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1641
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1647
 #: src/routes/organisation/OrganisationRoute.tsx:1230
 #: src/routes/admin/AdminSettingsRoute.tsx:2365
 #: src/components/roles/OrganisationRolesPanel.tsx:128
@@ -5657,7 +5657,7 @@ msgstr "E-invoice"
 msgid "e.g. \"Focus on sustainability themes\" or \"What do participants think about the new policy?\""
 msgstr "e.g. \"Focus on sustainability themes\" or \"What do participants think about the new policy?\""
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1616
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1622
 msgid "e.g. Client Alpha"
 msgstr "e.g. Client Alpha"
 
@@ -5665,7 +5665,7 @@ msgstr "e.g. Client Alpha"
 msgid "e.g. Client Alpha, Q1 Research"
 msgstr "e.g. Client Alpha, Q1 Research"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1643
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1649
 msgid "e.g. Client onboarding interviews, Q1 product research"
 msgstr "e.g. Client onboarding interviews, Q1 product research"
 
@@ -5677,7 +5677,7 @@ msgstr "e.g. Climate Listening, Q1 Research"
 msgid "e.g. investigating the report issue you emailed about"
 msgstr "e.g. investigating the report issue you emailed about"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1666
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1672
 msgid "e.g. We are a research agency. Reports go to municipal clients, so keep summaries formal and in Dutch."
 msgstr "e.g. We are a research agency. Reports go to municipal clients, so keep summaries formal and in Dutch."
 
@@ -6011,7 +6011,7 @@ msgstr "Enter a key term or proper noun"
 msgid "Enter a name for the new conversation"
 msgstr "Enter a name for the new conversation"
 
-#: src/components/project/ProjectDangerZone.tsx:147
+#: src/components/project/ProjectDangerZone.tsx:151
 msgid "Enter a name for your cloned project"
 msgstr "Enter a name for your cloned project"
 
@@ -6090,7 +6090,7 @@ msgstr "Entered details"
 msgid "Error"
 msgstr "Error"
 
-#: src/components/project/ProjectDangerZone.tsx:141
+#: src/components/project/ProjectDangerZone.tsx:145
 msgid "Error cloning project"
 msgstr "Error cloning project"
 
@@ -6187,7 +6187,7 @@ msgstr "Everyone can find it. Admins join directly; members can ask."
 msgid "Everyone in {0} can find and open this project."
 msgstr "Everyone in {0} can find and open this project."
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1971
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1977
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:389
 #: src/components/workspace/DiscoverableWorkspaces.tsx:271
 msgid "Everyone in your organisation"
@@ -6316,9 +6316,9 @@ msgid "Extend 24h"
 msgstr "Extend 24h"
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:983
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1060
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1091
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1381
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1063
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1094
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1387
 #: src/routes/organisation/OrganisationRoute.tsx:1504
 #: src/routes/organisation/OrganisationRoute.tsx:2012
 #: src/routes/organisation/OrganisationExternalView.tsx:62
@@ -7350,7 +7350,7 @@ msgstr "Hidden"
 msgid "Hidden by the Objects filter"
 msgstr "Hidden by the Objects filter"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1993
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1999
 msgid "Hidden from organisation members. Organisation admins can still find and join."
 msgstr "Hidden from organisation members. Organisation admins can still find and join."
 
@@ -7864,7 +7864,7 @@ msgstr "Invite members"
 msgid "Invite members to collaborate on projects and conversations in this workspace."
 msgstr "Invite members to collaborate on projects and conversations in this workspace."
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1990
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1996
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:395
 #: src/components/workspace/DiscoverableWorkspaces.tsx:273
 msgid "Invite only"
@@ -8402,13 +8402,13 @@ msgstr "Leave feedback"
 msgid "Leave now"
 msgstr "Leave now"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1191
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1210
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1214
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1217
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1405
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1409
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1413
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1197
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1216
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1220
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1223
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1411
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1415
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1419
 msgid "Leave workspace"
 msgstr "Leave workspace"
 
@@ -8883,17 +8883,17 @@ msgstr "Logging this with the dembrane team"
 #~ msgid "Login | dembrane"
 #~ msgstr "Login | dembrane"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1701
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1770
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1707
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1776
 msgid "Logo"
 msgstr "Logo"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1586
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1592
 #: src/components/settings/WhitelabelLogoCard.tsx:89
 msgid "Logo removed"
 msgstr "Logo removed"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1576
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1582
 #: src/components/settings/WhitelabelLogoCard.tsx:66
 msgid "Logo updated"
 msgstr "Logo updated"
@@ -9410,7 +9410,7 @@ msgstr "Move history"
 msgid "Move project"
 msgstr "Move project"
 
-#: src/routes/project/ProjectsHome.tsx:444
+#: src/routes/project/ProjectsHome.tsx:449
 #: src/components/roles/permissions.ts:23
 #: src/components/project/BulkMoveProjectsModal.tsx:89
 msgid "Move projects"
@@ -9465,7 +9465,7 @@ msgstr "My access"
 msgid "My templates"
 msgstr "My templates"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1614
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1620
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:455
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:701
 #: src/routes/project/CreateProjectRoute.tsx:713
@@ -9949,8 +9949,8 @@ msgstr "No limit until {until}"
 msgid "No linked arguments."
 msgstr "No linked arguments."
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1733
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1807
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1739
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1813
 msgid "No logo set. dembrane default will be used."
 msgstr "No logo set. dembrane default will be used."
 
@@ -10016,7 +10016,7 @@ msgstr "No one here yet."
 msgid "No one is auto-blocked for non-payment. Watch failed charges here and follow up."
 msgstr "No one is auto-blocked for non-payment. Watch failed charges here and follow up."
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1267
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1273
 #: src/routes/organisation/OrganisationRoute.tsx:1098
 #: src/components/project/ProjectUsageAndSharing.tsx:371
 msgid "No one matches that filter."
@@ -10095,7 +10095,7 @@ msgstr "No project activity this period."
 msgid "No projects found {0}"
 msgstr "No projects found {0}"
 
-#: src/routes/project/ProjectsHome.tsx:394
+#: src/routes/project/ProjectsHome.tsx:399
 msgid "No projects found for search term"
 msgstr "No projects found for search term"
 
@@ -10452,7 +10452,7 @@ msgstr "Notes the assistant saved about this workspace from chats. Everyone in t
 msgid "Nothing from dembrane right now."
 msgstr "Nothing from dembrane right now."
 
-#: src/routes/project/ProjectsHome.tsx:296
+#: src/routes/project/ProjectsHome.tsx:301
 msgid "Nothing here for you yet."
 msgstr "Nothing here for you yet."
 
@@ -10496,7 +10496,7 @@ msgstr "Nothing to suggest from this. Names, places and abbreviations help most.
 #~ msgid "Objects ({visibleCount})"
 #~ msgstr "Objects ({visibleCount})"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1108
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1111
 #: src/lib/roles.ts:17
 #: src/components/roles/permissions.ts:91
 #: src/components/invite/RoleSelect.tsx:65
@@ -10511,7 +10511,7 @@ msgstr "Observers (free)"
 msgid "Observers are free and read-only, and only for external-client workspaces. They can view the workspace but cannot chat, generate reports, or edit. To let them do more, change their role to External."
 msgstr "Observers are free and read-only, and only for external-client workspaces. They can view the workspace but cannot chat, generate reports, or edit. To let them do more, change their role to External."
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1099
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1102
 msgid "Observers are free, read-only guests. To give edit access, remove them and re-invite as a member."
 msgstr "Observers are free, read-only guests. To give edit access, remove them and re-invite as a member."
 
@@ -10680,7 +10680,7 @@ msgstr "Only images can be attached"
 msgid "Only organisation admins and owners can create workspaces. Ask an admin on your organisation to create one, or to promote you first."
 msgstr "Only organisation admins and owners can create workspaces. Ask an admin on your organisation to create one, or to promote you first."
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:2013
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:2019
 msgid "Only the people you add can see it. The organisation owner can also find and join."
 msgstr "Only the people you add can see it. The organisation owner can also find and join."
 
@@ -10931,7 +10931,7 @@ msgstr "Optional (falls back to English)"
 msgid "Optional. An invitation or project page; dembrane reads it once."
 msgstr "Optional. An invitation or project page; dembrane reads it once."
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1642
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1648
 msgid "Optional. What this workspace is for."
 msgstr "Optional. What this workspace is for."
 
@@ -11575,7 +11575,7 @@ msgstr "Pin up to three projects to the top of your project list."
 msgid "Pin your most-used templates directly in chat."
 msgstr "Pin your most-used templates directly in chat."
 
-#: src/routes/project/ProjectsHome.tsx:311
+#: src/routes/project/ProjectsHome.tsx:316
 msgid "Pinned"
 msgstr "Pinned"
 
@@ -11988,7 +11988,7 @@ msgstr "Privacy policy URL"
 #~ msgid "Privacy Policy URL"
 #~ msgstr "Privacy Policy URL"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:2010
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:2016
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:401
 #: src/routes/project/CreateProjectRoute.tsx:677
 #: src/routes/project/CreateProjectRoute.tsx:732
@@ -12150,7 +12150,7 @@ msgstr "Project moved"
 #: src/routes/project/ProjectHomeRoute.tsx:270
 #: src/routes/project/CreateProjectRoute.tsx:541
 #: src/components/project/ProjectListItem.tsx:403
-#: src/components/project/ProjectDangerZone.tsx:146
+#: src/components/project/ProjectDangerZone.tsx:150
 #: src/components/common/settingChange.tsx:42
 msgid "Project name"
 msgstr "Project name"
@@ -12210,7 +12210,7 @@ msgstr "projects"
 msgid "Projects"
 msgstr "Projects"
 
-#: src/routes/project/ProjectsHome.tsx:62
+#: src/routes/project/ProjectsHome.tsx:67
 msgid "Projects | dembrane"
 msgstr "Projects | dembrane"
 
@@ -12223,7 +12223,7 @@ msgstr "Projects across organisation · {0}"
 msgid "Projects moved"
 msgstr "Projects moved"
 
-#: src/routes/project/ProjectsHome.tsx:299
+#: src/routes/project/ProjectsHome.tsx:304
 msgid "Projects will show up here once someone on the organisation shares one with you."
 msgstr "Projects will show up here once someone on the organisation shares one with you."
 
@@ -12836,10 +12836,10 @@ msgstr "Reload page"
 msgid "Reminder sent: support access still on"
 msgstr "Reminder sent: support access still on"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1244
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1728
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1795
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1875
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1250
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1734
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1801
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1881
 #: src/routes/organisation/OrganisationRoute.tsx:1963
 #: src/components/settings/WhitelabelLogoCard.tsx:146
 #: src/components/settings/WhitelabelLogoCard.tsx:180
@@ -12862,7 +12862,7 @@ msgid "Remove {0}"
 msgstr "Remove {0}"
 
 #. placeholder {0}: member.display_name
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1233
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1239
 msgid "Remove {0} from this workspace? They'll lose access to all projects inside it."
 msgstr "Remove {0} from this workspace? They'll lose access to all projects inside it."
 
@@ -12910,14 +12910,14 @@ msgstr "Remove from organisation?"
 msgid "Remove from this chat"
 msgstr "Remove from this chat"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1869
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1875
 #: src/components/settings/WhitelabelLogoCard.tsx:177
 msgid "Remove logo"
 msgstr "Remove logo"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1224
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1248
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1251
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1230
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1254
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1257
 msgid "Remove member"
 msgstr "Remove member"
 
@@ -12927,7 +12927,7 @@ msgstr "Remove member"
 msgid "Remove override"
 msgstr "Remove override"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1871
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1877
 msgid "Remove the custom logo? The dembrane default will be used instead."
 msgstr "Remove the custom logo? The dembrane default will be used instead."
 
@@ -13535,8 +13535,12 @@ msgid "Right-click to highlight"
 msgstr "Right-click to highlight"
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1058
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1118
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1121
 #: src/components/roles/AccessReportPanel.tsx:85
+msgctxt "access role"
+msgid "Role"
+msgstr "Role"
+
 #: src/components/results/curate/StakeholdersTab.tsx:48
 #: src/components/invite/RoleSelect.tsx:78
 msgid "Role"
@@ -13670,7 +13674,7 @@ msgstr "Save"
 msgid "participant.concrete.action.button.save"
 msgstr "Save"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:2031
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:2037
 msgid "Save access"
 msgstr "Save access"
 
@@ -13708,10 +13712,10 @@ msgstr "Save role"
 msgid "Save template"
 msgstr "Save template"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1485
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1504
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1536
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1556
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1491
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1510
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1542
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1562
 #: src/routes/organisation/OrganisationRoute.tsx:1197
 #: src/routes/admin/AdminSettingsRoute.tsx:457
 #: src/components/workspace/WorkspaceDataOwnershipSection.tsx:108
@@ -13920,7 +13924,7 @@ msgstr "Search people, workspaces or projects"
 msgid "Search project or workspace"
 msgstr "Search project or workspace"
 
-#: src/routes/project/ProjectsHome.tsx:372
+#: src/routes/project/ProjectsHome.tsx:377
 msgid "Search projects"
 msgstr "Search projects"
 
@@ -14081,7 +14085,7 @@ msgstr "See you soon"
 msgid "Sees usage and invoices. No project or content access."
 msgstr "Sees usage and invoices. No project or content access."
 
-#: src/routes/project/ProjectsHome.tsx:466
+#: src/routes/project/ProjectsHome.tsx:471
 #: src/components/billing/BillingManager.tsx:450
 msgid "Select"
 msgstr "Select"
@@ -14122,7 +14126,7 @@ msgstr "Select a word first"
 msgid "Select a workspace"
 msgstr "Select a workspace"
 
-#: src/routes/project/ProjectsHome.tsx:431
+#: src/routes/project/ProjectsHome.tsx:436
 #: src/components/workspace/DiscoverableWorkspaces.tsx:298
 #: src/components/conversation/ConversationAccordion.tsx:1442
 msgid "Select all"
@@ -14430,7 +14434,7 @@ msgid "Setting up"
 msgstr "Setting up"
 
 #: src/routes/settings/UserSettingsRoute.tsx:59
-#: src/routes/project/ProjectsHome.tsx:265
+#: src/routes/project/ProjectsHome.tsx:270
 #: src/portal/layout/ParticipantHeader.tsx:125
 #: src/portal/layout/ParticipantHeader.tsx:126
 #: src/features/sidebar/views/workspace/WorkspaceSettingsView.tsx:38
@@ -15147,7 +15151,7 @@ msgstr "Stance"
 msgid "Standard access. Collaborates in the workspaces they're added to."
 msgstr "Standard access. Collaborates in the workspaces they're added to."
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1665
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1671
 msgid "Standing guidance the assistant gets in every project chat in this workspace. Saves automatically."
 msgstr "Standing guidance the assistant gets in every project chat in this workspace. Saves automatically."
 
@@ -16864,7 +16868,7 @@ msgstr "This view couldn't load."
 #~ msgid "This will clear your current input. Are you sure?"
 #~ msgstr "This will clear your current input. Are you sure?"
 
-#: src/components/project/ProjectDangerZone.tsx:123
+#: src/components/project/ProjectDangerZone.tsx:127
 msgid "This will create a copy of the current project. Only settings and tags are copied. Reports, chats and conversations are not included in the clone. You will be redirected to the new project after cloning."
 msgstr "This will create a copy of the current project. Only settings and tags are copied. Reports, chats and conversations are not included in the clone. You will be redirected to the new project after cloning."
 
@@ -17031,7 +17035,7 @@ msgstr "to"
 msgid "To assign a new tag, please create it first in the portal settings."
 msgstr "To assign a new tag, please create it first in the portal settings."
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1082
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1085
 msgid "To promote to a workspace member, add this person to the organisation first, then re-invite from the workspace."
 msgstr "To promote to a workspace member, add this person to the organisation first, then re-invite from the workspace."
 
@@ -17490,7 +17494,7 @@ msgid "Type"
 msgstr "Type"
 
 #. placeholder {0}: settings.name
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1338
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1344
 msgid "Type <0>{0}</0> to confirm."
 msgstr "Type <0>{0}</0> to confirm."
 
@@ -17594,7 +17598,7 @@ msgstr "Unnamed webhook"
 msgid "Unpin"
 msgstr "Unpin"
 
-#: src/routes/project/ProjectsHome.tsx:195
+#: src/routes/project/ProjectsHome.tsx:200
 msgid "Unpin a project first (max {MAX_PINNED})"
 msgstr "Unpin a project first (max {MAX_PINNED})"
 
@@ -17872,8 +17876,8 @@ msgstr "Upload limit reached"
 msgid "Upload limit reached. Upgrade your workspace."
 msgstr "Upload limit reached. Upgrade your workspace."
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1752
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1835
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1758
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1841
 msgid "Upload logo"
 msgstr "Upload logo"
 
@@ -18736,7 +18740,7 @@ msgstr "When are webhooks triggered?"
 msgid "When do you need dembrane?"
 msgstr "When do you need dembrane?"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:2056
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:2062
 msgid "When on, dembrane support staff can join this workspace to help you. Their access ends automatically after 24 hours."
 msgstr "When on, dembrane support staff can join this workspace to help you. Their access ends automatically after 24 hours."
 
@@ -18974,8 +18978,8 @@ msgstr "Workspace deleted"
 msgid "Workspace is full"
 msgstr "Workspace is full"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1713
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1780
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1719
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1786
 msgid "Workspace logo"
 msgstr "Workspace logo"
 
@@ -18983,7 +18987,7 @@ msgstr "Workspace logo"
 msgid "Workspace name"
 msgstr "Workspace name"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1615
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1621
 msgid "Workspace name. Saves automatically."
 msgstr "Workspace name. Saves automatically."
 
@@ -18991,7 +18995,7 @@ msgstr "Workspace name. Saves automatically."
 msgid "Workspace permissions, member counts and account-specific data loading are corrected."
 msgstr "Workspace permissions, member counts and account-specific data loading are corrected."
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1519
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1525
 msgid "Workspace renamed"
 msgstr "Workspace renamed"
 
@@ -19365,11 +19369,11 @@ msgstr "You'll find all your projects waiting for you."
 msgid "You'll land in a chat where dembrane helps shape the project before you collect conversations."
 msgstr "You'll land in a chat where dembrane helps shape the project before you collect conversations."
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1397
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1403
 msgid "You'll lose access to this workspace."
 msgstr "You'll lose access to this workspace."
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1200
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1206
 msgid "You'll lose access to this workspace. Projects you created stay; your role here is removed."
 msgstr "You'll lose access to this workspace. Projects you created stay; your role here is removed."
 
@@ -19383,7 +19387,7 @@ msgid "You'll verify your new payment method on the next screen. You won't be ch
 msgstr "You'll verify your new payment method on the next screen. You won't be charged, it just confirms the new card."
 
 #. placeholder {0}: roleName(v)
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1141
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1147
 msgid "You're about to change your own role to <0>{0}</0>. You'll immediately lose access to workspace settings, invites, and member management."
 msgstr "You're about to change your own role to <0>{0}</0>. You'll immediately lose access to workspace settings, invites, and member management."
 
@@ -19498,7 +19502,7 @@ msgstr "You've used this month's free transcription"
 msgid "You've used this sample project's {count} questions. Create your own project or upgrade to keep going."
 msgstr "You've used this sample project's {count} questions. Create your own project or upgrade to keep going."
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1377
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1383
 msgid "Your access"
 msgstr "Your access"
 
@@ -19628,7 +19632,7 @@ msgstr "Your latest report generation was cancelled. Showing your most recent co
 msgid "Your login was stopped before it reached dembrane, so we could not check your details. Try another network or another browser."
 msgstr "Your login was stopped before it reached dembrane, so we could not check your details. Try another network or another browser."
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1799
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1805
 msgid "Your logo is still active but can't be changed on this tier."
 msgstr "Your logo is still active but can't be changed on this tier."
 
@@ -19725,7 +19729,7 @@ msgstr "Your portals keep working and nothing your participants say is lost. Onc
 msgid "Your project context is long, so suggestions read its first 20,000 characters. The whole text is saved."
 msgstr "Your project context is long, so suggestions read its first 20,000 characters. The whole text is saved."
 
-#: src/routes/project/ProjectsHome.tsx:382
+#: src/routes/project/ProjectsHome.tsx:387
 msgid "Your projects will appear here. A project holds everything for one topic: the link participants record on, their conversations, and what dembrane makes of them."
 msgstr "Your projects will appear here. A project holds everything for one topic: the link participants record on, their conversations, and what dembrane makes of them."
 

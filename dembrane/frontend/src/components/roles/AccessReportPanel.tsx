@@ -82,7 +82,7 @@ const PeopleTable = ({ rows }: { rows: AccessRow[] }) => {
 								<Trans>Workspace and project</Trans>
 							</Table.Th>
 							<Table.Th>
-								<Trans>Role</Trans>
+								<Trans context="access role">Role</Trans>
 							</Table.Th>
 							<Table.Th>
 								<Trans>Access through</Trans>

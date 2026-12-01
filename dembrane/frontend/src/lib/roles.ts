@@ -32,11 +32,11 @@ export function isAdminRole(role: string | null | undefined): boolean {
 
 // Mirrors backend `dembrane.policies.ROLE_HIERARCHY`. Always compare levels, not strings (`role === "admin"` silently misses "owner").
 export const ROLE_HIERARCHY: Record<string, number> = {
-	observer: 0,
+	admin: 4,
+	billing: 3,
 	external: 1,
 	member: 2,
-	billing: 3,
-	admin: 4,
+	observer: 0,
 	owner: 5,
 };
 
@@ -71,6 +71,20 @@ export function canUseChat(role: string | null | undefined): boolean {
 export interface RoleHolder {
 	role?: string | null;
 	policies?: readonly string[] | null;
+}
+
+/**
+ * Whether the screens offer an action. A custom role is asked for the permission; a
+ * built-in role keeps the screen's own rule, which for most is "admins and owners".
+ */
+export function offers(
+	holder: RoleHolder | null | undefined,
+	policy: string,
+	builtIn: (role: string | null | undefined) => boolean = isAdminRole,
+): boolean {
+	if (!holder) return false;
+	if (holder.policies) return holder.policies.includes(policy);
+	return builtIn(holder.role);
 }
 
 /** Whether the screens offer changing a project. */

@@ -52,7 +52,12 @@ import { useWorkspace } from "@/hooks/useWorkspace";
 import { useWorkspaceProjects } from "@/hooks/useWorkspaceProjects";
 import { WorkspaceAccessDeniedError } from "@/lib/accessDenied";
 import { track } from "@/lib/analytics/events";
-import { isAdminRole, isOutsiderRole, mayEditProjects } from "@/lib/roles";
+import {
+	isAdminRole,
+	isOutsiderRole,
+	mayEditProjects,
+	offers,
+} from "@/lib/roles";
 import { testId } from "@/lib/testUtils";
 import { formatDurationFromHours } from "@/lib/time";
 
@@ -223,8 +228,8 @@ export const ProjectsHomeRoute = () => {
 		setSelectMode(false);
 	}, [selection]);
 
-	const canManageWorkspace =
-		workspace?.role === "owner" || workspace?.role === "admin";
+	// Selecting several projects is for moving them.
+	const canManageWorkspace = offers(workspace, "project:move");
 	// Outsiders (external + observer) can't create projects or pin; gate the CTAs
 	// up front so we don't lure them into a click that 403s.
 	const isOutsider = isOutsiderRole(workspace?.role);

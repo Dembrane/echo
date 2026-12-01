@@ -1055,7 +1055,10 @@ export const WorkspaceSettingsRoute = () => {
 																	(member.custom_role ||
 																		externalRoles.length > 0) ? (
 																	<Select
-																		aria-label={t`Role`}
+																		aria-label={t({
+																			context: "access role",
+																			message: "Role",
+																		})}
 																		data={[
 																			{ label: t`External`, value: "external" },
 																			...externalRoles,
@@ -1115,7 +1118,10 @@ export const WorkspaceSettingsRoute = () => {
 																		// "External" is never an option for a non-external
 																		// row (ADR-0003): the dropdown is not a
 																		// cross-boundary lever.
-																		aria-label={t`Role`}
+																		aria-label={t({
+																			context: "access role",
+																			message: "Role",
+																		})}
 																		data={roleOptions}
 																		size="xs"
 																		value={memberRoleValue(member)}
