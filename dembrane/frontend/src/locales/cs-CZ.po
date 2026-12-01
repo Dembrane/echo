@@ -2862,7 +2862,7 @@ msgstr "Zpět na rozhovory"
 msgid "Back to live"
 msgstr "Zpět na živý přenos"
 
-#: src/routes/auth/RequestPasswordReset.tsx:48
+#: src/routes/auth/RequestPasswordReset.tsx:58
 #: src/components/auth/SignedInElsewhere.tsx:163
 msgid "Back to log in"
 msgstr "Zpět na přihlášení"
@@ -5779,8 +5779,8 @@ msgstr "Při úpravě rozhovoru se již nezobrazuje chyba ukládání."
 msgid "Editor section"
 msgstr "Část editoru"
 
-#: src/routes/auth/RequestPasswordReset.tsx:56
-#: src/routes/auth/RequestPasswordReset.tsx:59
+#: src/routes/auth/RequestPasswordReset.tsx:66
+#: src/routes/auth/RequestPasswordReset.tsx:69
 #: src/routes/auth/Login.tsx:657
 #: src/routes/auth/Login.tsx:761
 #: src/routes/auth/Login.tsx:773
@@ -7482,7 +7482,7 @@ msgid "Idle"
 msgstr "Neaktivní"
 
 #. placeholder {0}: requestPasswordResetMutation.variables
-#: src/routes/auth/RequestPasswordReset.tsx:41
+#: src/routes/auth/RequestPasswordReset.tsx:49
 msgid "If an account exists for <0>{0}</0>, we sent it a link to reset your password. Check your inbox and spam folder."
 msgstr "Pokud účet pro <0>{0}</0> existuje, poslali jsme na něj odkaz pro obnovení hesla. Zkontrolujte doručenou poštu i složku se spamem."
 
@@ -12972,14 +12972,14 @@ msgstr "Žádost byla zamítnuta."
 #~ msgid "Request failed"
 #~ msgstr ""
 
-#: src/routes/auth/RequestPasswordReset.tsx:35
+#: src/routes/auth/RequestPasswordReset.tsx:40
 msgid "Request password reset"
 msgstr "Požádat o obnovení hesla"
 
 #~ msgid "Request Password Reset"
 #~ msgstr "Request Password Reset"
 
-#: src/routes/auth/RequestPasswordReset.tsx:14
+#: src/routes/auth/RequestPasswordReset.tsx:15
 msgid "Request password reset | dembrane"
 msgstr "Požádat o obnovení hesla | dembrane"
 
@@ -14073,7 +14073,7 @@ msgstr "Odeslat poznámku"
 msgid "Send request"
 msgstr "Odeslat žádost"
 
-#: src/routes/auth/RequestPasswordReset.tsx:75
+#: src/routes/auth/RequestPasswordReset.tsx:83
 msgid "Send reset link"
 msgstr "Odeslat odkaz pro obnovení"
 

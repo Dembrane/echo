@@ -62,6 +62,11 @@ export const sso = {
 		message:
 			"That is not a tenant ID. Copy the Directory (tenant) ID from the app registration.",
 	}),
+	"sso.tenant_id_personal": msg({
+		id: "error.sso.tenant_id_personal",
+		message:
+			"Personal Microsoft accounts cannot be used. Enter your organisation's Directory (tenant) ID.",
+	}),
 	"sso.tenant_not_found": msg({
 		id: "error.sso.tenant_not_found",
 		message:

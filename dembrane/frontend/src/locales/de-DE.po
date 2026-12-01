@@ -2862,7 +2862,7 @@ msgstr "Zurück zu den Gesprächen"
 msgid "Back to live"
 msgstr "Zurück zu Live"
 
-#: src/routes/auth/RequestPasswordReset.tsx:48
+#: src/routes/auth/RequestPasswordReset.tsx:58
 #: src/components/auth/SignedInElsewhere.tsx:163
 msgid "Back to log in"
 msgstr "Zurück zur Anmeldung"
@@ -5779,8 +5779,8 @@ msgstr "Das Bearbeiten eines Gesprächs löst den entsprechenden Speicherfehler 
 msgid "Editor section"
 msgstr "Bereich des Editors"
 
-#: src/routes/auth/RequestPasswordReset.tsx:56
-#: src/routes/auth/RequestPasswordReset.tsx:59
+#: src/routes/auth/RequestPasswordReset.tsx:66
+#: src/routes/auth/RequestPasswordReset.tsx:69
 #: src/routes/auth/Login.tsx:657
 #: src/routes/auth/Login.tsx:761
 #: src/routes/auth/Login.tsx:773
@@ -7482,7 +7482,7 @@ msgid "Idle"
 msgstr "Inaktiv"
 
 #. placeholder {0}: requestPasswordResetMutation.variables
-#: src/routes/auth/RequestPasswordReset.tsx:41
+#: src/routes/auth/RequestPasswordReset.tsx:49
 msgid "If an account exists for <0>{0}</0>, we sent it a link to reset your password. Check your inbox and spam folder."
 msgstr "Falls ein Konto für <0>{0}</0> existiert, haben wir einen Link zum Zurücksetzen deines Passworts gesendet. Prüfe deinen Posteingang und Spam-Ordner."
 
@@ -12972,14 +12972,14 @@ msgstr "Anfrage abgelehnt."
 #~ msgid "Request failed"
 #~ msgstr ""
 
-#: src/routes/auth/RequestPasswordReset.tsx:35
+#: src/routes/auth/RequestPasswordReset.tsx:40
 msgid "Request password reset"
 msgstr "Passwort zurücksetzen anfordern"
 
 #~ msgid "Request Password Reset"
 #~ msgstr "Passwort zurücksetzen anfordern"
 
-#: src/routes/auth/RequestPasswordReset.tsx:14
+#: src/routes/auth/RequestPasswordReset.tsx:15
 msgid "Request password reset | dembrane"
 msgstr "Passwort zurücksetzen anfordern | dembrane"
 
@@ -14073,7 +14073,7 @@ msgstr "Notiz senden"
 msgid "Send request"
 msgstr "Anfrage senden"
 
-#: src/routes/auth/RequestPasswordReset.tsx:75
+#: src/routes/auth/RequestPasswordReset.tsx:83
 msgid "Send reset link"
 msgstr "Link zum Zurücksetzen senden"
 

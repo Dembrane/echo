@@ -344,7 +344,7 @@ msgid "error.sso.microsoft_unreachable"
 msgstr "Microsoft n'a pas répondu. Réessayez dans quelques minutes."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/sso.ts:65
+#: src/lib/errors/messages/sso.ts:70
 msgid "error.sso.tenant_not_found"
 msgstr "Microsoft ne reconnaît pas cet ID de locataire. Vérifiez l'ID de répertoire (locataire)."
 
@@ -532,6 +532,11 @@ msgstr "Échéance {part} : seule la première peut être à la signature, et ch
 #: src/lib/errors/messages/map.ts:38
 msgid "error.map.selection_not_in_map"
 msgstr "Une partie de votre sélection ne figure plus sur la carte. Rechargez la carte et sélectionnez à nouveau."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:65
+msgid "error.sso.tenant_id_personal"
+msgstr "Les comptes Microsoft personnels ne peuvent pas être utilisés. Saisissez l'ID de répertoire (locataire) de votre organisation."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/webhook.ts:10

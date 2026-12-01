@@ -2862,7 +2862,7 @@ msgstr "Назад до розмов"
 msgid "Back to live"
 msgstr "Назад до наживо"
 
-#: src/routes/auth/RequestPasswordReset.tsx:48
+#: src/routes/auth/RequestPasswordReset.tsx:58
 #: src/components/auth/SignedInElsewhere.tsx:163
 msgid "Back to log in"
 msgstr "Назад до входу"
@@ -5779,8 +5779,8 @@ msgstr "Редагування розмови більше не спричиня
 msgid "Editor section"
 msgstr "Розділ редактора"
 
-#: src/routes/auth/RequestPasswordReset.tsx:56
-#: src/routes/auth/RequestPasswordReset.tsx:59
+#: src/routes/auth/RequestPasswordReset.tsx:66
+#: src/routes/auth/RequestPasswordReset.tsx:69
 #: src/routes/auth/Login.tsx:657
 #: src/routes/auth/Login.tsx:761
 #: src/routes/auth/Login.tsx:773
@@ -7482,7 +7482,7 @@ msgid "Idle"
 msgstr "Очікування"
 
 #. placeholder {0}: requestPasswordResetMutation.variables
-#: src/routes/auth/RequestPasswordReset.tsx:41
+#: src/routes/auth/RequestPasswordReset.tsx:49
 msgid "If an account exists for <0>{0}</0>, we sent it a link to reset your password. Check your inbox and spam folder."
 msgstr "Якщо обліковий запис для <0>{0}</0> існує, ми надіслали посилання для скидання пароля. Перевірте вхідні та папку зі спамом."
 
@@ -12972,14 +12972,14 @@ msgstr "Запит відхилено."
 #~ msgid "Request failed"
 #~ msgstr ""
 
-#: src/routes/auth/RequestPasswordReset.tsx:35
+#: src/routes/auth/RequestPasswordReset.tsx:40
 msgid "Request password reset"
 msgstr "Запит на скидання пароля"
 
 #~ msgid "Request Password Reset"
 #~ msgstr "Request Password Reset"
 
-#: src/routes/auth/RequestPasswordReset.tsx:14
+#: src/routes/auth/RequestPasswordReset.tsx:15
 msgid "Request password reset | dembrane"
 msgstr "Запит на скидання пароля | dembrane"
 
@@ -14073,7 +14073,7 @@ msgstr "Надіслати примітку"
 msgid "Send request"
 msgstr "Надіслати запит"
 
-#: src/routes/auth/RequestPasswordReset.tsx:75
+#: src/routes/auth/RequestPasswordReset.tsx:83
 msgid "Send reset link"
 msgstr "Надіслати посилання для скидання"
 

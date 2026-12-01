@@ -2862,7 +2862,7 @@ msgstr "Back to conversations"
 msgid "Back to live"
 msgstr "Back to live"
 
-#: src/routes/auth/RequestPasswordReset.tsx:48
+#: src/routes/auth/RequestPasswordReset.tsx:58
 #: src/components/auth/SignedInElsewhere.tsx:163
 msgid "Back to log in"
 msgstr "Back to log in"
@@ -5779,8 +5779,8 @@ msgstr "Editing a conversation no longer triggers the affected save error."
 msgid "Editor section"
 msgstr "Editor section"
 
-#: src/routes/auth/RequestPasswordReset.tsx:56
-#: src/routes/auth/RequestPasswordReset.tsx:59
+#: src/routes/auth/RequestPasswordReset.tsx:66
+#: src/routes/auth/RequestPasswordReset.tsx:69
 #: src/routes/auth/Login.tsx:657
 #: src/routes/auth/Login.tsx:761
 #: src/routes/auth/Login.tsx:773
@@ -7482,7 +7482,7 @@ msgid "Idle"
 msgstr "Idle"
 
 #. placeholder {0}: requestPasswordResetMutation.variables
-#: src/routes/auth/RequestPasswordReset.tsx:41
+#: src/routes/auth/RequestPasswordReset.tsx:49
 msgid "If an account exists for <0>{0}</0>, we sent it a link to reset your password. Check your inbox and spam folder."
 msgstr "If an account exists for <0>{0}</0>, we sent it a link to reset your password. Check your inbox and spam folder."
 
@@ -12972,14 +12972,14 @@ msgstr "Request declined."
 #~ msgid "Request failed"
 #~ msgstr "Request failed"
 
-#: src/routes/auth/RequestPasswordReset.tsx:35
+#: src/routes/auth/RequestPasswordReset.tsx:40
 msgid "Request password reset"
 msgstr "Request password reset"
 
 #~ msgid "Request Password Reset"
 #~ msgstr "Request Password Reset"
 
-#: src/routes/auth/RequestPasswordReset.tsx:14
+#: src/routes/auth/RequestPasswordReset.tsx:15
 msgid "Request password reset | dembrane"
 msgstr "Request password reset | dembrane"
 
@@ -14073,7 +14073,7 @@ msgstr "Send note"
 msgid "Send request"
 msgstr "Send request"
 
-#: src/routes/auth/RequestPasswordReset.tsx:75
+#: src/routes/auth/RequestPasswordReset.tsx:83
 msgid "Send reset link"
 msgstr "Send reset link"
 

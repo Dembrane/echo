@@ -2862,7 +2862,7 @@ msgstr "Retour aux conversations"
 msgid "Back to live"
 msgstr "Retour au direct"
 
-#: src/routes/auth/RequestPasswordReset.tsx:48
+#: src/routes/auth/RequestPasswordReset.tsx:58
 #: src/components/auth/SignedInElsewhere.tsx:163
 msgid "Back to log in"
 msgstr "Retour à la connexion"
@@ -5779,8 +5779,8 @@ msgstr "La modification d'une conversation ne déclenche plus l'erreur de sauveg
 msgid "Editor section"
 msgstr "Section de l’éditeur"
 
-#: src/routes/auth/RequestPasswordReset.tsx:56
-#: src/routes/auth/RequestPasswordReset.tsx:59
+#: src/routes/auth/RequestPasswordReset.tsx:66
+#: src/routes/auth/RequestPasswordReset.tsx:69
 #: src/routes/auth/Login.tsx:657
 #: src/routes/auth/Login.tsx:761
 #: src/routes/auth/Login.tsx:773
@@ -7482,7 +7482,7 @@ msgid "Idle"
 msgstr "Inactif"
 
 #. placeholder {0}: requestPasswordResetMutation.variables
-#: src/routes/auth/RequestPasswordReset.tsx:41
+#: src/routes/auth/RequestPasswordReset.tsx:49
 msgid "If an account exists for <0>{0}</0>, we sent it a link to reset your password. Check your inbox and spam folder."
 msgstr "Si un compte existe pour <0>{0}</0>, nous lui avons envoyé un lien pour réinitialiser votre mot de passe. Vérifiez votre boîte de réception et vos spams."
 
@@ -12972,14 +12972,14 @@ msgstr "Demande refusée."
 #~ msgid "Request failed"
 #~ msgstr ""
 
-#: src/routes/auth/RequestPasswordReset.tsx:35
+#: src/routes/auth/RequestPasswordReset.tsx:40
 msgid "Request password reset"
 msgstr "Demander la réinitialisation du mot de passe"
 
 #~ msgid "Request Password Reset"
 #~ msgstr "Demander le Réinitialisation du Mot de Passe"
 
-#: src/routes/auth/RequestPasswordReset.tsx:14
+#: src/routes/auth/RequestPasswordReset.tsx:15
 msgid "Request password reset | dembrane"
 msgstr "Demander la réinitialisation du mot de passe | dembrane"
 
@@ -14073,7 +14073,7 @@ msgstr "Envoyer la note"
 msgid "Send request"
 msgstr "Envoyer la demande"
 
-#: src/routes/auth/RequestPasswordReset.tsx:75
+#: src/routes/auth/RequestPasswordReset.tsx:83
 msgid "Send reset link"
 msgstr "Envoyer le lien de réinitialisation"
 

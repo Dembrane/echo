@@ -63,7 +63,6 @@ export const Enforcement = ({
 			)}
 			<Checkbox
 				label={t`Owners with two-step verification can still use their password`}
-				description={t`A backup in case the Microsoft setup stops working.`}
 				checked={connection.owners_keep_password}
 				disabled={set.isPending}
 				onChange={(e) => {

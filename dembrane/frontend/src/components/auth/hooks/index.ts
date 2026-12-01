@@ -27,7 +27,7 @@ import {
 import { emitAuthCacheBoundary } from "@/lib/authCacheBoundary";
 import { ensureOk } from "@/lib/errors/read";
 import { isAuthPath } from "../utils/authPaths";
-import { authErrorCode, describeAuthError } from "../utils/errorUtils";
+import { describeAuthError } from "../utils/errorUtils";
 
 const buildLoginQuery = ({
 	next,
@@ -95,8 +95,6 @@ export const useRequestPasswordResetMutation = () => {
 			return true;
 		},
 		onError: (e) => {
-			// The page answers this one in place, with the way in beside it.
-			if (authErrorCode(e) === "SSO_REQUIRED") return;
 			toast.error(describeAuthError(e));
 		},
 	});

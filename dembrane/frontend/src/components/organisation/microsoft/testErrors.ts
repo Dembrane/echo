@@ -5,7 +5,7 @@ import type { SsoError } from "@/components/auth/microsoft/ssoErrors";
 export function testErrorText(error: SsoError): string {
 	switch (error) {
 		case "tenant_mismatch":
-			return t`You signed in with an account from another tenant. Use an account from the tenant ID you entered.`;
+			return t`You signed in with an account from another tenant. Use an account from the tenant you entered.`;
 		case "no_access":
 			return t`This account cannot log in to dembrane.`;
 		case "domain_not_verified":

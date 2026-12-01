@@ -554,9 +554,9 @@ it("Enter moves through the register steps without throwing", async () => {
 	fireEvent.submit(pw);
 	await screen.findByText("Enter a password");
 	// The details step asked about the address's domain; nothing was registered.
-	expect(
-		calls.filter((c) => c.url.endsWith("/v2/auth/register")),
-	).toHaveLength(0);
+	expect(calls.filter((c) => c.url.endsWith("/v2/auth/register"))).toHaveLength(
+		0,
+	);
 
 	fireEvent.change(pw, { target: { value: "Abcdefgh1!xyz" } });
 	fireEvent.change(screen.getByTestId("auth-register-confirm-password-input"), {
@@ -929,4 +929,38 @@ it("a sign-in Microsoft sent back says why", () => {
 	expect(screen.getByTestId("auth-login-sso-error").textContent).toMatch(
 		/no dembrane account or invitation/,
 	);
+});
+
+const askForReset = (required: boolean) => {
+	const calls = stubFetch((url) =>
+		url.endsWith("/auth/org-sign-in/discover")
+			? json(200, { required, start: required })
+			: url.endsWith("/auth/request-password-reset")
+				? json(200, { status: true })
+				: undefined,
+	);
+	wrap(<RequestPasswordResetRoute />, "/request-password-reset");
+	fireEvent.change(screen.getByTestId("auth-password-reset-email-input"), {
+		target: { value: "someone@example.org" },
+	});
+	fireEvent.click(screen.getByTestId("auth-password-reset-submit-button"));
+	return calls;
+};
+
+const resetRequests = (calls: { url: string }[]) =>
+	calls.filter((c) => c.url.endsWith("/auth/request-password-reset"));
+
+it("a reset asked for a domain that must use Microsoft offers Microsoft, and still sends the request", async () => {
+	const calls = askForReset(true);
+	await screen.findByTestId("auth-microsoft-required");
+	expect(screen.queryByText(/we sent it a link/)).toBeNull();
+	// Whether a link goes out is the server's call: an owner's backup gets one.
+	expect(resetRequests(calls)).toHaveLength(1);
+});
+
+it("a reset asked for any other domain says a link was sent", async () => {
+	const calls = askForReset(false);
+	await screen.findByText(/we sent it a link/);
+	expect(screen.queryByTestId("auth-microsoft-required")).toBeNull();
+	expect(resetRequests(calls)).toHaveLength(1);
 });

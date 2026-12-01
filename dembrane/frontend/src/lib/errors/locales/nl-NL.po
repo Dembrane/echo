@@ -344,7 +344,7 @@ msgid "error.sso.microsoft_unreachable"
 msgstr "Microsoft reageerde niet. Probeer het over een paar minuten opnieuw."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/sso.ts:65
+#: src/lib/errors/messages/sso.ts:70
 msgid "error.sso.tenant_not_found"
 msgstr "Microsoft kent deze tenant-id niet. Controleer de Map-id (tenant-id)."
 
@@ -532,6 +532,11 @@ msgstr "Deel {part}: alleen het eerste deel kan bij ondertekening, en elke datum
 #: src/lib/errors/messages/map.ts:38
 msgid "error.map.selection_not_in_map"
 msgstr "Een deel van je selectie staat niet meer op de kaart. Vernieuw de kaart en selecteer opnieuw."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:65
+msgid "error.sso.tenant_id_personal"
+msgstr "Persoonlijke Microsoft-accounts kun je niet gebruiken. Vul de Map-id (tenant-id) van je organisatie in."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/webhook.ts:10

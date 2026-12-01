@@ -344,7 +344,7 @@ msgid "error.sso.microsoft_unreachable"
 msgstr "Microsoft neodpověděl. Zkuste to znovu za pár minut."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/sso.ts:65
+#: src/lib/errors/messages/sso.ts:70
 msgid "error.sso.tenant_not_found"
 msgstr "Microsoft toto ID tenanta nezná. Zkontrolujte ID adresáře (tenanta)."
 
@@ -532,6 +532,11 @@ msgstr "Splátka {part}: jen první splátka může být při podpisu a každé 
 #: src/lib/errors/messages/map.ts:38
 msgid "error.map.selection_not_in_map"
 msgstr "Část vašeho výběru už na mapě není. Načtěte mapu znovu a proveďte výběr."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:65
+msgid "error.sso.tenant_id_personal"
+msgstr "Osobní účty Microsoft nelze použít. Zadejte ID adresáře (tenanta) vaší organizace."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/webhook.ts:10

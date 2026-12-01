@@ -1,0 +1,335 @@
+// @vitest-environment jsdom
+import { i18n } from "@lingui/core";
+import { I18nProvider } from "@lingui/react";
+import { MantineProvider } from "@mantine/core";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+	cleanup,
+	fireEvent,
+	render,
+	screen,
+	waitFor,
+	within,
+} from "@testing-library/react";
+import { MemoryRouter } from "react-router";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { SignInSettings } from "./SignInSettings";
+import type { SignInConnection, SignInDomain, SignInState } from "./useSignIn";
+
+vi.mock("@posthog/react", () => ({ usePostHog: () => null }));
+
+beforeAll(() => {
+	i18n.load("en", {});
+	i18n.activate("en");
+	window.matchMedia =
+		window.matchMedia ||
+		((query: string) => ({
+			addEventListener: () => {},
+			addListener: () => {},
+			dispatchEvent: () => false,
+			matches: false,
+			media: query,
+			onchange: null,
+			removeEventListener: () => {},
+			removeListener: () => {},
+		}));
+	if (!globalThis.ResizeObserver) {
+		globalThis.ResizeObserver = class {
+			disconnect() {}
+			observe() {}
+			unobserve() {}
+		} as unknown as typeof ResizeObserver;
+	}
+});
+
+afterEach(() => {
+	cleanup();
+	vi.unstubAllGlobals();
+});
+
+const connection = (
+	over: Partial<SignInConnection> = {},
+): SignInConnection => ({
+	client_id: "33333333-3333-4333-8333-333333333333",
+	enforced: false,
+	last_error: null,
+	last_tested_at: null,
+	last_tested_by: null,
+	owners_keep_password: true,
+	secret_expires_on: "2031-01-01",
+	secret_last4: "0001",
+	secret_state: "ok",
+	status: "untested",
+	tenant_id: "11111111-1111-4111-8111-111111111111",
+	...over,
+});
+
+const domain = (over: Partial<SignInDomain> = {}): SignInDomain => ({
+	domain: "example.org",
+	id: "d1",
+	last_checked_at: null,
+	record_name: "_dembrane.example.org",
+	record_value: "dembrane-verification=abc",
+	verified: false,
+	...over,
+});
+
+const signIn = (over: Partial<SignInState> = {}): SignInState => ({
+	connection: connection(),
+	domains: [],
+	enforce: { allowed: false, needs_domain: true, needs_test: true },
+	redirect_uri: "https://api.example.org/api/auth/org-sign-in/callback",
+	...over,
+});
+
+/** A tested connection with a verified domain: everything the requirement needs. */
+const ready = (over: Partial<SignInConnection> = {}) =>
+	signIn({
+		connection: connection({
+			last_tested_at: "2026-12-01T09:00:00.000Z",
+			last_tested_by: "Admin Person",
+			status: "ok",
+			...over,
+		}),
+		domains: [domain({ verified: true })],
+		enforce: { allowed: true, needs_domain: false, needs_test: false },
+	});
+
+const json = (status: number, body: unknown) =>
+	new Response(JSON.stringify(body), {
+		headers: { "Content-Type": "application/json" },
+		status,
+	});
+
+type Call = { method: string; path: string; body: unknown };
+type Answer = (call: Call) => Response | undefined;
+
+/** The card over a server that holds `state` and answers changes with `answer`. */
+const show = (
+	state: SignInState,
+	answer: Answer = () => undefined,
+	at = "",
+) => {
+	const calls: Call[] = [];
+	vi.stubGlobal(
+		"fetch",
+		vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+			const call = {
+				body: init?.body ? JSON.parse(String(init.body)) : undefined,
+				method: init?.method ?? "GET",
+				path: String(input).split("/orgs/o1/sign-in")[1] ?? String(input),
+			};
+			calls.push(call);
+			const answered = answer(call);
+			if (answered) return answered;
+			if (call.method === "GET" && call.path === "") return json(200, state);
+			return json(404, {});
+		}),
+	);
+	const client = new QueryClient({
+		defaultOptions: { queries: { retry: false } },
+	});
+	render(
+		<QueryClientProvider client={client}>
+			<I18nProvider i18n={i18n}>
+				<MantineProvider>
+					<MemoryRouter initialEntries={[`/o/o1/settings/security${at}`]}>
+						<SignInSettings orgId="o1" />
+					</MemoryRouter>
+				</MantineProvider>
+			</I18nProvider>
+		</QueryClientProvider>,
+	);
+	return calls;
+};
+
+const requireButton = () =>
+	screen.getByTestId("sso-require") as HTMLButtonElement;
+
+const text = (id: string) => screen.getByTestId(id).textContent;
+
+describe("the Microsoft sign-in settings", () => {
+	it("start with an empty form and the redirect URI to copy", async () => {
+		show(signIn({ connection: null }));
+		const form = await screen.findByTestId("sso-connection-form");
+		const uri = within(form).getByLabelText(
+			"Redirect URI (add it as a Web platform)",
+		) as HTMLInputElement;
+		expect(uri.value).toContain("/api/auth/org-sign-in/callback");
+		expect(screen.queryByText("Email domains")).toBeNull();
+		expect(screen.queryByTestId("sso-require")).toBeNull();
+	});
+
+	it("say what a personal tenant ID is refused for", async () => {
+		show(signIn({ connection: null }), (call) =>
+			call.method === "PUT"
+				? json(400, { action: "fix_input", code: "sso.tenant_id_personal" })
+				: undefined,
+		);
+		const form = await screen.findByTestId("sso-connection-form");
+		fireEvent.submit(form);
+		await screen.findByText(
+			"Personal Microsoft accounts cannot be used. Enter your organisation's Directory (tenant) ID.",
+			undefined,
+			// The error messages load with the first error a screen shows.
+			{ timeout: 10_000 },
+		);
+	}, 20_000);
+
+	it("show a saved connection as not tested, with the requirement blocked", async () => {
+		show(signIn({ domains: [domain()] }));
+		await screen.findByTestId("sso-connection");
+		expect(text("sso-status")).toBe("Not tested");
+		expect(text("sso-enforce-blocked")).toBe(
+			"First verify a domain.First test the sign-in yourself.",
+		);
+		expect(requireButton().disabled).toBe(true);
+		// The checkbox says what it does; nothing is written under it.
+		expect(screen.queryByText(/A backup in case/)).toBeNull();
+	});
+
+	it("show the record a waiting domain needs", async () => {
+		show(signIn({ domains: [domain()] }));
+		await screen.findByText("Waiting for DNS");
+		expect(
+			(screen.getByLabelText("Record name") as HTMLInputElement).value,
+		).toBe("_dembrane.example.org");
+		expect(
+			(screen.getByLabelText("Record value") as HTMLInputElement).value,
+		).toBe("dembrane-verification=abc");
+	});
+
+	it.each([
+		["record_not_found", /We could not find the record yet/],
+		["dns_unavailable", /We could not look up the domain's DNS/],
+		["claimed", /Another organisation has already verified this domain/],
+	])("say what a DNS check found: %s", async (result, words) => {
+		const state = signIn({ domains: [domain()] });
+		show(state, (call) =>
+			call.path === "/domains/d1/verify"
+				? json(200, { ...state, check: { domain_id: "d1", result } })
+				: undefined,
+		);
+		fireEvent.click(await screen.findByTestId("sso-domain-check"));
+		await waitFor(() => expect(text("sso-domain-result")).toMatch(words));
+	});
+
+	it("say a test passed and who ran it", async () => {
+		show(ready(), undefined, "?sso_test=ok");
+		await screen.findByTestId("sso-connection");
+		expect(text("sso-test-result")).toBe("The test sign-in worked.");
+		expect(text("sso-status")).toBe("Test passed");
+		screen.getByText("Tested by Admin Person on December 1, 2026");
+		expect(requireButton().disabled).toBe(false);
+	});
+
+	it("say why a test failed", async () => {
+		show(
+			signIn({
+				connection: connection({
+					last_error: "tenant_mismatch",
+					status: "failed",
+				}),
+			}),
+			undefined,
+			"?sso_test=failed&sso_error=tenant_mismatch",
+		);
+		await screen.findByTestId("sso-connection");
+		const words =
+			"You signed in with an account from another tenant. Use an account from the tenant you entered.";
+		expect(text("sso-test-result")).toBe(words);
+		expect(text("sso-status")).toBe("Test failed");
+		expect(screen.getAllByText(words)).toHaveLength(2);
+	});
+
+	it("count the accounts before requiring Microsoft, then say it is required", async () => {
+		const state = ready();
+		const calls = show(state, (call) => {
+			if (call.path === "/impact")
+				return json(200, {
+					accounts: 4,
+					domains: ["example.org"],
+					outside_organisation: 1,
+					you_keep_password: false,
+				});
+			if (call.path === "/enforce")
+				return json(200, {
+					...state,
+					connection: { ...state.connection, enforced: true },
+				});
+			return undefined;
+		});
+		await screen.findByTestId("sso-connection");
+		fireEvent.click(requireButton());
+		const dialog = await screen.findByRole("dialog");
+		expect(dialog.textContent).toContain(
+			"4 accounts on your verified domains will have to log in with Microsoft.",
+		);
+		expect(dialog.textContent).toContain(
+			"1 of them is not in this organisation.",
+		);
+		expect(dialog.textContent).toContain(
+			"You will have to log in with Microsoft too.",
+		);
+		expect(calls.some((c) => c.method === "PUT")).toBe(false);
+		fireEvent.click(screen.getByTestId("sso-impact-confirm"));
+		await screen.findByTestId("sso-enforced");
+		expect(calls.find((c) => c.method === "PUT")?.body).toEqual({
+			enforced: true,
+		});
+		screen.getByText("Stop requiring Microsoft");
+	});
+
+	it("ask before removing the owners' backup", async () => {
+		const state = ready({ enforced: true });
+		const calls = show(state, (call) =>
+			call.path === "/enforce" ? json(200, state) : undefined,
+		);
+		fireEvent.click(
+			await screen.findByLabelText(
+				"Owners with two-step verification can still use their password",
+			),
+		);
+		const dialog = await screen.findByRole("dialog");
+		expect(dialog.textContent).toContain("Remove the owners' backup?");
+		expect(calls.some((c) => c.method === "PUT")).toBe(false);
+		fireEvent.click(within(dialog).getByText("Remove backup"));
+		await waitFor(() =>
+			expect(calls.find((c) => c.method === "PUT")?.body).toEqual({
+				owners_keep_password: false,
+			}),
+		);
+	});
+
+	it("warn that a new tenant ID turns the requirement off", async () => {
+		show(ready());
+		fireEvent.click(await screen.findByText("Edit details"));
+		expect(screen.queryByText(/A new tenant ID turns/)).toBeNull();
+		fireEvent.change(screen.getByLabelText(/^Directory \(tenant\) ID/), {
+			target: { value: "22222222-2222-4222-8222-222222222222" },
+		});
+		screen.getByText(/A new tenant ID turns the requirement off/);
+	});
+
+	it.each([
+		["expiring", "sso-secret-expiring", /expires on January 1, 2031/],
+		["expired", "sso-secret-expired", /The client secret has expired/],
+	] as const)("say a secret is %s", async (secret_state, id, words) => {
+		show(signIn({ connection: connection({ secret_state }) }));
+		await screen.findByTestId(id);
+		expect(text(id)).toMatch(words);
+	});
+
+	it("say what happens to logging in once the connection is removed", async () => {
+		show(ready(), (call) =>
+			call.method === "DELETE"
+				? json(200, signIn({ connection: null }))
+				: undefined,
+		);
+		fireEvent.click(await screen.findByText("Remove connection"));
+		const dialog = await screen.findByRole("dialog");
+		fireEvent.click(within(dialog).getByText("Remove connection"));
+		await screen.findByTestId("sso-removed");
+		screen.getByTestId("sso-connection-form");
+	});
+});

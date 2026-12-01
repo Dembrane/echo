@@ -2859,7 +2859,7 @@ msgstr "Terug naar gesprekken"
 msgid "Back to live"
 msgstr "Terug naar live"
 
-#: src/routes/auth/RequestPasswordReset.tsx:48
+#: src/routes/auth/RequestPasswordReset.tsx:58
 #: src/components/auth/SignedInElsewhere.tsx:163
 msgid "Back to log in"
 msgstr "Terug naar inloggen"
@@ -5776,8 +5776,8 @@ msgstr "Het bewerken van een gesprek veroorzaakt de betreffende opslagfout niet 
 msgid "Editor section"
 msgstr "Onderdeel van de editor"
 
-#: src/routes/auth/RequestPasswordReset.tsx:56
-#: src/routes/auth/RequestPasswordReset.tsx:59
+#: src/routes/auth/RequestPasswordReset.tsx:66
+#: src/routes/auth/RequestPasswordReset.tsx:69
 #: src/routes/auth/Login.tsx:657
 #: src/routes/auth/Login.tsx:761
 #: src/routes/auth/Login.tsx:773
@@ -7479,7 +7479,7 @@ msgid "Idle"
 msgstr "Inactief"
 
 #. placeholder {0}: requestPasswordResetMutation.variables
-#: src/routes/auth/RequestPasswordReset.tsx:41
+#: src/routes/auth/RequestPasswordReset.tsx:49
 msgid "If an account exists for <0>{0}</0>, we sent it a link to reset your password. Check your inbox and spam folder."
 msgstr "Als er een account bestaat voor <0>{0}</0>, hebben we een link gestuurd om je wachtwoord te resetten. Controleer je inbox en spammap."
 
@@ -12969,14 +12969,14 @@ msgstr "Verzoek afgewezen."
 #~ msgid "Request failed"
 #~ msgstr ""
 
-#: src/routes/auth/RequestPasswordReset.tsx:35
+#: src/routes/auth/RequestPasswordReset.tsx:40
 msgid "Request password reset"
 msgstr "Wachtwoordreset aanvragen"
 
 #~ msgid "Request Password Reset"
 #~ msgstr "Wachtwoord reset aanvragen"
 
-#: src/routes/auth/RequestPasswordReset.tsx:14
+#: src/routes/auth/RequestPasswordReset.tsx:15
 msgid "Request password reset | dembrane"
 msgstr "Wachtwoordreset aanvragen | dembrane"
 
@@ -14070,7 +14070,7 @@ msgstr "Notitie versturen"
 msgid "Send request"
 msgstr "Verzoek versturen"
 
-#: src/routes/auth/RequestPasswordReset.tsx:75
+#: src/routes/auth/RequestPasswordReset.tsx:83
 msgid "Send reset link"
 msgstr "Resetlink versturen"
 

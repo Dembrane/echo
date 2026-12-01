@@ -344,7 +344,7 @@ msgid "error.sso.microsoft_unreachable"
 msgstr "Microsoft hat nicht geantwortet. Versuchen Sie es in wenigen Minuten erneut."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/sso.ts:65
+#: src/lib/errors/messages/sso.ts:70
 msgid "error.sso.tenant_not_found"
 msgstr "Microsoft kennt diese Mandanten-ID nicht. Überprüfen Sie die Verzeichnis-ID (Mandant)."
 
@@ -532,6 +532,11 @@ msgstr "Teil {part}: Nur der erste Teil kann bei Unterschrift fällig sein, und 
 #: src/lib/errors/messages/map.ts:38
 msgid "error.map.selection_not_in_map"
 msgstr "Ein Teil deiner Auswahl befindet sich nicht mehr auf der Karte. Lade die Karte neu und wähle erneut aus."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:65
+msgid "error.sso.tenant_id_personal"
+msgstr "Persönliche Microsoft-Konten können nicht verwendet werden. Geben Sie die Verzeichnis-ID (Mandanten-ID) Ihrer Organisation ein."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/webhook.ts:10

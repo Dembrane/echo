@@ -344,7 +344,7 @@ msgid "error.sso.microsoft_unreachable"
 msgstr "Microsoft non ha risposto. Riprova tra qualche minuto."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/sso.ts:65
+#: src/lib/errors/messages/sso.ts:70
 msgid "error.sso.tenant_not_found"
 msgstr "Microsoft non riconosce questo ID tenant. Controlla l'ID directory (tenant)."
 
@@ -532,6 +532,11 @@ msgstr "Rata {part}: solo la prima può essere alla firma, e ogni data viene dop
 #: src/lib/errors/messages/map.ts:38
 msgid "error.map.selection_not_in_map"
 msgstr "Parte della selezione non è più presente sulla mappa. Ricarica la mappa e seleziona di nuovo."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:65
+msgid "error.sso.tenant_id_personal"
+msgstr "Non è possibile utilizzare account Microsoft personali. Inserisci l'ID della directory (tenant) della tua organizzazione."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/webhook.ts:10

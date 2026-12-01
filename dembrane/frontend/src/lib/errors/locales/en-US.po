@@ -344,7 +344,7 @@ msgid "error.sso.microsoft_unreachable"
 msgstr "Microsoft did not respond. Try again in a few minutes."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/sso.ts:65
+#: src/lib/errors/messages/sso.ts:70
 msgid "error.sso.tenant_not_found"
 msgstr "Microsoft does not know this tenant ID. Check the Directory (tenant) ID."
 
@@ -532,6 +532,11 @@ msgstr "Part {part}: only the first part can be on signing, and each date comes 
 #: src/lib/errors/messages/map.ts:38
 msgid "error.map.selection_not_in_map"
 msgstr "Part of your selection is no longer on the map. Reload the map and select again."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:65
+msgid "error.sso.tenant_id_personal"
+msgstr "Personal Microsoft accounts cannot be used. Enter your organisation's Directory (tenant) ID."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/webhook.ts:10

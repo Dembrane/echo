@@ -13,17 +13,13 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:118
+#: src/components/organisation/microsoft/Enforcement.tsx:117
 msgid "{accounts, plural, one {# account on your verified domains will have to log in with Microsoft.} other {# accounts on your verified domains will have to log in with Microsoft.}}"
 msgstr "{accounts, plural, one {# compte sur vos domaines vérifiés devra se connecter avec Microsoft.} other {# comptes sur vos domaines vérifiés devront se connecter avec Microsoft.}}"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:127
+#: src/components/organisation/microsoft/Enforcement.tsx:126
 msgid "{outside, plural, one {# of them is not in this organisation.} other {# of them are not in this organisation.}}"
 msgstr "{outside, plural, one {# d'entre eux ne fait pas partie de cette organisation.} other {# d'entre eux ne font pas partie de cette organisation.}}"
-
-#: src/components/organisation/microsoft/Enforcement.tsx:66
-msgid "A backup in case the Microsoft setup stops working."
-msgstr "Une solution de secours au cas où la configuration Microsoft cesserait de fonctionner."
 
 #: src/components/organisation/microsoft/ConnectionForm.tsx:101
 msgid "A new tenant ID turns the requirement off, and each domain needs verifying again with a new DNS record."
@@ -100,15 +96,15 @@ msgstr "Domaines de messagerie"
 msgid "Ends in {lastCharacters}"
 msgstr "Se termine par {lastCharacters}"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:83
+#: src/components/organisation/microsoft/Enforcement.tsx:82
 msgid "First test the sign-in yourself."
 msgstr "Testez d'abord la connexion vous-même."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:78
+#: src/components/organisation/microsoft/Enforcement.tsx:77
 msgid "First verify a domain."
 msgstr "Vérifiez d'abord un domaine."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:173
+#: src/components/organisation/microsoft/Enforcement.tsx:172
 msgid "If the Microsoft setup stops working, nobody on your domains can log in until dembrane support turns the requirement off."
 msgstr "Si la configuration Microsoft cesse de fonctionner, personne sur vos domaines ne pourra se connecter tant que le support dembrane n'aura pas désactivé l'obligation."
 
@@ -164,7 +160,7 @@ msgstr "Les membres de ce domaine ne peuvent plus se connecter avec Microsoft."
 msgid "People on this domain log in with their password again. Without any verified domain the requirement turns off."
 msgstr "Les membres de ce domaine se reconnectent avec leur mot de passe. Sans aucun domaine vérifié, l'exigence est désactivée."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:159
+#: src/components/organisation/microsoft/Enforcement.tsx:158
 msgid "People on your domains can use their password or an emailed code again. Microsoft sign-in keeps working."
 msgstr "Les membres de vos domaines peuvent de nouveau utiliser leur mot de passe ou un code reçu par e-mail. La connexion avec Microsoft continue de fonctionner."
 
@@ -193,7 +189,7 @@ msgstr "Supprimer"
 msgid "Remove {removingName}?"
 msgstr "Supprimer {removingName} ?"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:178
+#: src/components/organisation/microsoft/Enforcement.tsx:177
 msgid "Remove backup"
 msgstr "Supprimer le secours"
 
@@ -206,17 +202,17 @@ msgstr "Supprimer la connexion"
 msgid "Remove the Microsoft connection?"
 msgstr "Supprimer la connexion Microsoft ?"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:171
+#: src/components/organisation/microsoft/Enforcement.tsx:170
 msgid "Remove the owners' backup?"
 msgstr "Supprimer l'accès de secours des propriétaires ?"
 
 #: src/components/organisation/microsoft/Enforcement.tsx:47
-#: src/components/organisation/microsoft/Enforcement.tsx:105
-#: src/components/organisation/microsoft/Enforcement.tsx:150
+#: src/components/organisation/microsoft/Enforcement.tsx:104
+#: src/components/organisation/microsoft/Enforcement.tsx:149
 msgid "Require Microsoft sign-in"
 msgstr "Exiger la connexion Microsoft"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:115
+#: src/components/organisation/microsoft/Enforcement.tsx:114
 msgid "Require Microsoft sign-in?"
 msgstr "Exiger la connexion Microsoft ?"
 
@@ -241,12 +237,12 @@ msgstr "Secret expiré"
 msgid "Secret expiry date"
 msgstr "Date d'expiration du secret"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:91
-#: src/components/organisation/microsoft/Enforcement.tsx:164
+#: src/components/organisation/microsoft/Enforcement.tsx:90
+#: src/components/organisation/microsoft/Enforcement.tsx:163
 msgid "Stop requiring Microsoft"
 msgstr "Ne plus exiger Microsoft"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:157
+#: src/components/organisation/microsoft/Enforcement.tsx:156
 msgid "Stop requiring Microsoft sign-in?"
 msgstr "Ne plus exiger la connexion Microsoft ?"
 
@@ -286,7 +282,7 @@ msgstr "Le secret client a expiré : personne ne peut se connecter avec Microsof
 msgid "The client secret has expired. Add a new secret."
 msgstr "Le secret client a expiré. Ajoutez un nouveau secret."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:134
+#: src/components/organisation/microsoft/Enforcement.tsx:133
 msgid "The dembrane mobile app logs in with a password, so these people cannot log in there."
 msgstr "L'application mobile dembrane utilise un mot de passe pour la connexion, ces personnes ne peuvent donc pas s'y connecter."
 
@@ -334,14 +330,14 @@ msgstr "Impossible de vérifier le DNS de ce domaine. Réessayez dans une minute
 msgid "We remind owners and admins 30 days before."
 msgstr "Nous envoyons un rappel aux propriétaires et aux administrateurs 30 jours avant."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:141
+#: src/components/organisation/microsoft/Enforcement.tsx:140
 msgid "You keep your password and two-step code as a backup."
 msgstr "Vous conservez votre mot de passe et votre code en deux étapes comme solution de secours."
 
 #: src/components/organisation/microsoft/testErrors.ts:8
-msgid "You signed in with an account from another tenant. Use an account from the tenant ID you entered."
-msgstr "Vous vous êtes connecté avec un compte d'un autre tenant. Utilisez un compte associé à l'ID de tenant saisi."
+msgid "You signed in with an account from another tenant. Use an account from the tenant you entered."
+msgstr "Vous vous êtes connecté avec un compte provenant d'un autre locataire. Utilisez un compte du locataire que vous avez indiqué."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:145
+#: src/components/organisation/microsoft/Enforcement.tsx:144
 msgid "You will have to log in with Microsoft too."
 msgstr "Vous devrez également vous connecter avec Microsoft."

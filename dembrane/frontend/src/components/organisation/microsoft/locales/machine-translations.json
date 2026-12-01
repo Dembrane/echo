@@ -1,6 +1,5 @@
 {
   "cs-CZ": {
-    "A backup in case the Microsoft setup stops working.": "Záloha pro případ, že nastavení Microsoftu přestane fungovat.",
     "A new tenant ID turns the requirement off, and each domain needs verifying again with a new DNS record.": "Nové ID tenanta požadavek vypne a každou doménu bude nutné znovu ověřit novým DNS záznamem.",
     "Add domain": "Přidat doménu",
     "Add this TXT record where you manage the domain's DNS, then check it.": "Přidejte tento TXT záznam do správy DNS své domény a poté ho zkontrolujte.",
@@ -77,13 +76,12 @@
     "We could not look up the domain's DNS. Try again in a minute.": "Nepodařilo se vyhledat DNS domény. Zkuste to za chvíli znovu.",
     "We remind owners and admins 30 days before.": "Vlastníky a správce upozorníme 30 dní předem.",
     "You keep your password and two-step code as a backup.": "Heslo a dvoufázový kód vám zůstanou jako záloha.",
-    "You signed in with an account from another tenant. Use an account from the tenant ID you entered.": "Přihlásili jste se účtem z jiného tenanta. Použijte účet ze zadaného ID tenanta.",
+    "You signed in with an account from another tenant. Use an account from the tenant you entered.": "Přihlásili jste se účtem z jiného tenanta. Použijte účet z tenanta, kterého jste zadali.",
     "You will have to log in with Microsoft too.": "Budete se muset také přihlásit přes Microsoft.",
     "{accounts, plural, one {# account on your verified domains will have to log in with Microsoft.} other {# accounts on your verified domains will have to log in with Microsoft.}}": "{accounts, plural, one {# účet na vašich ověřených doménách se bude muset přihlašovat přes Microsoft.} few {# účty na vašich ověřených doménách se budou muset přihlašovat přes Microsoft.} other {# účtů na vašich ověřených doménách se bude muset přihlašovat přes Microsoft.}}",
     "{outside, plural, one {# of them is not in this organisation.} other {# of them are not in this organisation.}}": "{outside, plural, one {# z nich není v této organizaci.} few {# z nich nejsou v této organizaci.} other {# z nich není v této organizaci.}}"
   },
   "de-DE": {
-    "A backup in case the Microsoft setup stops working.": "Eine Absicherung, falls die Microsoft-Einrichtung nicht mehr funktioniert.",
     "A new tenant ID turns the requirement off, and each domain needs verifying again with a new DNS record.": "Eine neue Mandanten-ID deaktiviert die Pflicht, und jede Domain muss mit einem neuen DNS-Eintrag erneut verifiziert werden.",
     "Add domain": "Domain hinzufügen",
     "Add this TXT record where you manage the domain's DNS, then check it.": "Fügen Sie diesen TXT-Eintrag dort hinzu, wo Sie das DNS der Domain verwalten, und prüfen Sie ihn dann.",
@@ -160,13 +158,12 @@
     "We could not look up the domain's DNS. Try again in a minute.": "Das DNS der Domain konnte nicht abgefragt werden. Versuchen Sie es in einer Minute erneut.",
     "We remind owners and admins 30 days before.": "Wir erinnern Eigentümer und Administratoren 30 Tage vorher.",
     "You keep your password and two-step code as a backup.": "Sie behalten Ihr Passwort und den Bestätigungscode als Backup.",
-    "You signed in with an account from another tenant. Use an account from the tenant ID you entered.": "Sie haben sich mit einem Konto aus einem anderen Tenant angemeldet. Verwenden Sie ein Konto der eingegebenen Tenant-ID.",
+    "You signed in with an account from another tenant. Use an account from the tenant you entered.": "Sie haben sich mit einem Konto eines anderen Mandanten angemeldet. Verwenden Sie ein Konto des angegebenen Mandanten.",
     "You will have to log in with Microsoft too.": "Sie müssen sich ebenfalls mit Microsoft anmelden.",
     "{accounts, plural, one {# account on your verified domains will have to log in with Microsoft.} other {# accounts on your verified domains will have to log in with Microsoft.}}": "{accounts, plural, one {# Konto auf Ihren verifizierten Domains muss sich mit Microsoft anmelden.} other {# Konten auf Ihren verifizierten Domains müssen sich mit Microsoft anmelden.}}",
     "{outside, plural, one {# of them is not in this organisation.} other {# of them are not in this organisation.}}": "{outside, plural, one {# davon gehört nicht zu dieser Organisation.} other {# davon gehören nicht zu dieser Organisation.}}"
   },
   "es-ES": {
-    "A backup in case the Microsoft setup stops working.": "Una copia de seguridad por si la configuración de Microsoft deja de funcionar.",
     "A new tenant ID turns the requirement off, and each domain needs verifying again with a new DNS record.": "Un nuevo ID de inquilino desactiva el requisito, y cada dominio deberá verificarse de nuevo con un nuevo registro DNS.",
     "Add domain": "Añadir dominio",
     "Add this TXT record where you manage the domain's DNS, then check it.": "Añade este registro TXT donde gestiones el DNS del dominio y, luego, compruébalo.",
@@ -243,13 +240,12 @@
     "We could not look up the domain's DNS. Try again in a minute.": "No pudimos consultar el DNS del dominio. Vuelve a intentarlo en un minuto.",
     "We remind owners and admins 30 days before.": "Avisamos a los propietarios y administradores 30 días antes.",
     "You keep your password and two-step code as a backup.": "Conservas tu contraseña y el código en dos pasos como respaldo.",
-    "You signed in with an account from another tenant. Use an account from the tenant ID you entered.": "Iniciaste sesión con una cuenta de otro inquilino. Usa una cuenta del ID de inquilino que ingresaste.",
+    "You signed in with an account from another tenant. Use an account from the tenant you entered.": "Has iniciado sesión con una cuenta de otro inquilino. Usa una cuenta del inquilino que has indicado.",
     "You will have to log in with Microsoft too.": "Tú también tendrás que iniciar sesión con Microsoft.",
     "{accounts, plural, one {# account on your verified domains will have to log in with Microsoft.} other {# accounts on your verified domains will have to log in with Microsoft.}}": "{accounts, plural, one {# cuenta en tus dominios verificados tendrá que iniciar sesión con Microsoft.} other {# cuentas en tus dominios verificados tendrán que iniciar sesión con Microsoft.}}",
     "{outside, plural, one {# of them is not in this organisation.} other {# of them are not in this organisation.}}": "{outside, plural, one {# de ellas no está en esta organización.} other {# de ellas no están en esta organización.}}"
   },
   "fr-FR": {
-    "A backup in case the Microsoft setup stops working.": "Une solution de secours au cas où la configuration Microsoft cesserait de fonctionner.",
     "A new tenant ID turns the requirement off, and each domain needs verifying again with a new DNS record.": "Un nouvel identifiant de locataire désactive l'obligation, et chaque domaine doit être vérifié à nouveau avec un nouvel enregistrement DNS.",
     "Add domain": "Ajouter un domaine",
     "Add this TXT record where you manage the domain's DNS, then check it.": "Ajoutez cet enregistrement TXT là où vous gérez les DNS du domaine, puis vérifiez-le.",
@@ -326,13 +322,12 @@
     "We could not look up the domain's DNS. Try again in a minute.": "Impossible de vérifier le DNS de ce domaine. Réessayez dans une minute.",
     "We remind owners and admins 30 days before.": "Nous envoyons un rappel aux propriétaires et aux administrateurs 30 jours avant.",
     "You keep your password and two-step code as a backup.": "Vous conservez votre mot de passe et votre code en deux étapes comme solution de secours.",
-    "You signed in with an account from another tenant. Use an account from the tenant ID you entered.": "Vous vous êtes connecté avec un compte d'un autre tenant. Utilisez un compte associé à l'ID de tenant saisi.",
+    "You signed in with an account from another tenant. Use an account from the tenant you entered.": "Vous vous êtes connecté avec un compte provenant d'un autre locataire. Utilisez un compte du locataire que vous avez indiqué.",
     "You will have to log in with Microsoft too.": "Vous devrez également vous connecter avec Microsoft.",
     "{accounts, plural, one {# account on your verified domains will have to log in with Microsoft.} other {# accounts on your verified domains will have to log in with Microsoft.}}": "{accounts, plural, one {# compte sur vos domaines vérifiés devra se connecter avec Microsoft.} other {# comptes sur vos domaines vérifiés devront se connecter avec Microsoft.}}",
     "{outside, plural, one {# of them is not in this organisation.} other {# of them are not in this organisation.}}": "{outside, plural, one {# d'entre eux ne fait pas partie de cette organisation.} other {# d'entre eux ne font pas partie de cette organisation.}}"
   },
   "it-IT": {
-    "A backup in case the Microsoft setup stops working.": "Un backup nel caso in cui la configurazione di Microsoft smetta di funzionare.",
     "A new tenant ID turns the requirement off, and each domain needs verifying again with a new DNS record.": "Un nuovo ID tenant disattiva il requisito, e ogni dominio dovrà essere verificato di nuovo con un nuovo record DNS.",
     "Add domain": "Aggiungi dominio",
     "Add this TXT record where you manage the domain's DNS, then check it.": "Aggiungi questo record TXT dove gestisci il DNS del dominio, poi verificalo.",
@@ -409,13 +404,12 @@
     "We could not look up the domain's DNS. Try again in a minute.": "Impossibile verificare il DNS del dominio. Riprova tra un minuto.",
     "We remind owners and admins 30 days before.": "Inviamo un promemoria a proprietari e amministratori 30 giorni prima.",
     "You keep your password and two-step code as a backup.": "Conserva la password e il codice a due fattori come backup.",
-    "You signed in with an account from another tenant. Use an account from the tenant ID you entered.": "Hai effettuato l'accesso con un account di un altro tenant. Usa un account associato all'ID tenant inserito.",
+    "You signed in with an account from another tenant. Use an account from the tenant you entered.": "Hai effettuato l'accesso con un account di un altro tenant. Usa un account appartenente al tenant che hai inserito.",
     "You will have to log in with Microsoft too.": "Dovrai accedere anche tu con Microsoft.",
     "{accounts, plural, one {# account on your verified domains will have to log in with Microsoft.} other {# accounts on your verified domains will have to log in with Microsoft.}}": "{accounts, plural, one {# account sui tuoi domini verificati dovrà accedere con Microsoft.} other {# account sui tuoi domini verificati dovranno accedere con Microsoft.}}",
     "{outside, plural, one {# of them is not in this organisation.} other {# of them are not in this organisation.}}": "{outside, plural, one {# di questi non fa parte di questa organizzazione.} other {# di questi non fanno parte di questa organizzazione.}}"
   },
   "uk-UA": {
-    "A backup in case the Microsoft setup stops working.": "Резервний варіант на випадок, якщо налаштування Microsoft перестане працювати.",
     "A new tenant ID turns the requirement off, and each domain needs verifying again with a new DNS record.": "Новий ідентифікатор клієнта (tenant ID) вимикає цю вимогу, і кожен домен потрібно буде підтвердити знову через новий DNS-запис.",
     "Add domain": "Додати домен",
     "Add this TXT record where you manage the domain's DNS, then check it.": "Додайте цей TXT-запис там, де ви керуєте DNS домену, а потім перевірте його.",
@@ -492,7 +486,7 @@
     "We could not look up the domain's DNS. Try again in a minute.": "Не вдалося перевірити DNS домену. Спробуйте ще раз за хвилину.",
     "We remind owners and admins 30 days before.": "Ми нагадаємо власникам і адміністраторам за 30 днів.",
     "You keep your password and two-step code as a backup.": "Ви зберігаєте пароль і двоетапний код як резервний варіант.",
-    "You signed in with an account from another tenant. Use an account from the tenant ID you entered.": "Ви увійшли через обліковий запис іншого клієнта (tenant). Використайте обліковий запис із введеного ID клієнта.",
+    "You signed in with an account from another tenant. Use an account from the tenant you entered.": "Ви увійшли через обліковий запис іншого клієнта (tenant). Скористайтеся обліковим записом із вказаного клієнта.",
     "You will have to log in with Microsoft too.": "Вам також доведеться увійти через Microsoft.",
     "{accounts, plural, one {# account on your verified domains will have to log in with Microsoft.} other {# accounts on your verified domains will have to log in with Microsoft.}}": "{accounts, plural, one {# обліковому запису на ваших підтверджених доменах доведеться входити через Microsoft.} few {# обліковим записам на ваших підтверджених доменах доведеться входити через Microsoft.} other {# обліковим записам на ваших підтверджених доменах доведеться входити через Microsoft.}}",
     "{outside, plural, one {# of them is not in this organisation.} other {# of them are not in this organisation.}}": "{outside, plural, one {# з них не належить до цієї організації.} few {# з них не належать до цієї організації.} other {# з них не належать до цієї організації.}}"
