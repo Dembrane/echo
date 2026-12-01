@@ -29,6 +29,8 @@
 		width: 42cqw;
 		-webkit-hyphens: auto;
 		hyphens: auto;
+		/* Long words only: a short one moves to the next line whole. */
+		hyphenate-limit-chars: 12 4 4;
 	}
 
 	.narrowFirst tr > :first-child > * {
