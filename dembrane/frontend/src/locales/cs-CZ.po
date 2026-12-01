@@ -124,7 +124,7 @@ msgid "{0, plural, one {# conversation could not be added to this chat.} other {
 msgstr "{0, plural, one {# rozhovor se do tohoto chatu nepodařilo přidat.} few {# rozhovory se do tohoto chatu nepodařilo přidat.} other {# rozhovorů se do tohoto chatu nepodařilo přidat.}}"
 
 #. placeholder {0}: hiddenConversations.size
-#: src/components/map/MapPage.tsx:849
+#: src/components/map/MapPage.tsx:855
 msgid "{0, plural, one {# conversation is hidden from the map.} other {# conversations are hidden from the map.}}"
 msgstr "{0, plural, one {# konverzace je na mapě skrytá.} few {# konverzace jsou na mapě skryté.} many {# konverzace je na mapě skryto.} other {# konverzací je na mapě skryto.}}"
 
@@ -241,7 +241,7 @@ msgid "{0, plural, one {# transcribing} other {# transcribing}}"
 msgstr "{0, plural, one {# přepisuje se} few {# přepisují se} other {# přepisuje se}}"
 
 #. placeholder {0}: views?.total ?? 0
-#: src/routes/project/report/ProjectReportRoute.tsx:1074
+#: src/routes/project/report/ProjectReportRoute.tsx:1075
 msgid "{0, plural, one {# view} other {# views}}"
 msgstr "{0, plural, one {# zobrazení} few {# zobrazení} other {# zobrazení}}"
 
@@ -641,11 +641,11 @@ msgstr "{amount} výchozí"
 msgid "{amount} until {until}"
 msgstr "{amount} do {until}"
 
-#: src/components/map/MapPage.tsx:511
+#: src/components/map/MapPage.tsx:512
 msgid "{argumentCount, plural, one {# argument} other {# arguments}}"
 msgstr "{argumentCount, plural, one {# argument} few {# argumenty} other {# argumentů}}"
 
-#: src/components/map/MapPage.tsx:510
+#: src/components/map/MapPage.tsx:511
 msgid "{argumentCount, plural, one {# argument} other {# arguments}} from {conversationCount, plural, one {# conversation} other {# conversations}}"
 msgstr "{argumentCount, plural, one {# argument} few {# argumenty} other {# argumentů}} z {conversationCount, plural, one {# konverzace} few {# konverzací} other {# konverzací}}"
 
@@ -985,7 +985,7 @@ msgstr "{tier}, účet pracovního prostoru"
 msgid "{total, plural, one {{done} of # conversation} other {{done} of # conversations}}"
 msgstr "{total, plural, one {{done} z # rozhovoru} few {{done} z # rozhovorů} other {{done} z # rozhovorů}}"
 
-#: src/components/conversation/hooks/index.ts:576
+#: src/components/conversation/hooks/index.ts:582
 msgid "{total, plural, one {Cleared {cleared} of # conversation} other {Cleared {cleared} of # conversations}}"
 msgstr "{total, plural, one {Smazáno {cleared} z # rozhovoru} few {Smazáno {cleared} z # rozhovorů} other {Smazáno {cleared} z # rozhovorů}}"
 
@@ -1005,7 +1005,7 @@ msgstr "{totalWorkspaces, plural, one {# workspace} other {# workspaces}}"
 msgid "{translated} of {total} translated, {failed} could not be translated"
 msgstr "{translated} z {total} přeloženo, {failed} se nepodařilo přeložit"
 
-#: src/components/map/MapPage.tsx:788
+#: src/components/map/MapPage.tsx:794
 msgid "{unplacedCount, plural, one {# argument could not be placed on the map.} other {# arguments could not be placed on the map.}}"
 msgstr "{unplacedCount, plural, one {# argument se nepodařilo umístit na mapu.} few {# argumenty se nepodařilo umístit na mapu.} other {# argumentů se nepodařilo umístit na mapu.}}"
 
@@ -1213,7 +1213,7 @@ msgstr "Nový asistent a živý monitor"
 msgid "A new free plan"
 msgstr "Nový bezplatný tarif"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:467
+#: src/routes/project/report/ProjectReportRoute.tsx:468
 msgid "A new report will be automatically generated and published at the scheduled time."
 msgstr "A new report will be automatically generated and published at the scheduled time."
 
@@ -1357,7 +1357,7 @@ msgid "Accept the terms to continue"
 msgstr "Pro pokračování přijměte podmínky"
 
 #: src/components/conversation/LiveFunnelSection.tsx:52
-#: src/components/conversation/ConversationDrilldownModal.tsx:51
+#: src/components/conversation/ConversationDrilldownModal.tsx:54
 msgid "Accepted terms"
 msgstr "Podmínky přijaty"
 
@@ -1854,7 +1854,7 @@ msgstr "Pokročilé"
 #~ msgid "Advanced (Tips and best practices)"
 #~ msgstr "Advanced (Tips and best practices)"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:554
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:555
 msgid "Advanced details"
 msgstr "Podrobné informace"
 
@@ -1988,7 +1988,7 @@ msgstr "Všechny rozhovory"
 #~ msgid "All Conversations"
 #~ msgstr "All Conversations"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:495
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:496
 msgid "all eligible project conversations"
 msgstr "všechny způsobilé rozhovory projektu"
 
@@ -2152,11 +2152,11 @@ msgstr "Obnoveno dřívější znění"
 #~ msgid "An email notification will be sent to {0} participant{1}. Do you want to proceed?"
 #~ msgstr "An email notification will be sent to {0} participant{1}. Do you want to proceed?"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1238
+#: src/routes/project/report/ProjectReportRoute.tsx:1242
 msgid "An email notification will be sent to {participantCount, plural, one {# participant} other {# participants}}. Do you want to proceed?"
 msgstr "E-mailové upozornění bude odesláno {participantCount, plural, one {# účastníkovi} few {# účastníkům} other {# účastníkům}}. Chcete pokračovat?"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1248
+#: src/routes/project/report/ProjectReportRoute.tsx:1252
 msgid "An email notification will be sent to participants. Do you want to proceed?"
 msgstr "Účastníkům bude odesláno e-mailové upozornění. Chcete pokračovat?"
 
@@ -2203,11 +2203,11 @@ msgstr "Analyzovat"
 msgid "Analyse now"
 msgstr "Analyzovat hned"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:899
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:900
 msgid "Analysis"
 msgstr "Analýza"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:876
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:877
 msgid "Analysis | dembrane"
 msgstr "Analýza | dembrane"
 
@@ -2217,8 +2217,8 @@ msgstr "Analýza | dembrane"
 #~ msgid "Analysis runs"
 #~ msgstr "Běhy analýzy"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:205
-#: src/routes/project/report/ProjectReportRoute.tsx:1089
+#: src/routes/project/report/ProjectReportRoute.tsx:206
+#: src/routes/project/report/ProjectReportRoute.tsx:1090
 msgid "Analytics"
 msgstr "Analytics"
 
@@ -2331,7 +2331,7 @@ msgstr "Any tag"
 msgid "Anyone in your organisation can find this workspace. Admins can join; members can request access."
 msgstr "Tento pracovní prostor může najít kdokoli z vaší organizace. Správci se mohou připojit rovnou, členové mohou o přístup požádat."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:967
+#: src/routes/project/report/ProjectReportRoute.tsx:968
 msgid "Anyone with the link can read it. No login, and no transcripts."
 msgstr "Kdokoli s odkazem si ji může přečíst. Bez přihlášení a bez přepisů."
 
@@ -2452,7 +2452,7 @@ msgstr "Are you sure you want to delete this chat? This action cannot be undone.
 #~ msgid "Are you sure you want to delete this project? This action cannot be undone."
 #~ msgstr "Are you sure you want to delete this project? This action cannot be undone."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1263
+#: src/routes/project/report/ProjectReportRoute.tsx:1267
 msgid "Are you sure you want to delete this report? This action cannot be undone."
 msgstr "Are you sure you want to delete this report? This action cannot be undone."
 
@@ -2505,7 +2505,7 @@ msgstr "Strom argumentů"
 msgid "Argument tree (MST)"
 msgstr "Strom argumentů (MST)"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:71
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:72
 #: src/components/results/ResultsList.tsx:265
 #: src/components/results/curate/CurateTabs.tsx:19
 #: src/components/map/attributes.ts:128
@@ -2687,7 +2687,7 @@ msgstr "Audio"
 msgid "Audio and text uploads feed into conversation analysis."
 msgstr "Nahrané audio a text slouží jako podklad pro analýzu rozhovoru."
 
-#: src/components/conversation/ConversationDangerZone.tsx:58
+#: src/components/conversation/ConversationDangerZone.tsx:63
 msgid "Audio download not available for anonymized conversations"
 msgstr "Audio download not available for anonymized conversations"
 
@@ -2820,7 +2820,7 @@ msgstr "Pryč"
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:762
 #: src/routes/project/CreateProjectRoute.tsx:528
 #: src/routes/project/CreateProjectRoute.tsx:767
-#: src/routes/project/report/ProjectReportRoute.tsx:500
+#: src/routes/project/report/ProjectReportRoute.tsx:501
 #: src/routes/organisation/OrganisationRoute.tsx:719
 #: src/routes/onboarding/OnboardingRoute.tsx:551
 #: src/routes/auth/Register.tsx:303
@@ -2942,7 +2942,7 @@ msgstr "Než skončíte"
 #: src/components/report/UpdateReportModalButton.tsx:200
 #: src/components/report/CreateReportForm.tsx:241
 #: src/components/project/ProjectExperimentalSection.tsx:56
-#: src/components/map/MapPage.tsx:680
+#: src/components/map/MapPage.tsx:681
 #: src/components/conversation/RetranscribeConversation.tsx:180
 #: src/components/chat/ChatModeSelector.tsx:105
 #: src/components/chat/AgenticIntroModal.tsx:25
@@ -3129,7 +3129,7 @@ msgstr "Volání, ke kterým nebyl přiřazen žádný účet"
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:762
 #: src/routes/project/ProjectsHome.tsx:454
 #: src/routes/project/CreateProjectRoute.tsx:498
-#: src/routes/project/report/ProjectReportRoute.tsx:281
+#: src/routes/project/report/ProjectReportRoute.tsx:282
 #: src/routes/organisation/OrganisationRoute.tsx:1846
 #: src/routes/organisation/OrganisationRoute.tsx:1869
 #: src/routes/organisation/OrganisationRoute.tsx:1892
@@ -3227,7 +3227,7 @@ msgstr "Zrušit tarif"
 msgid "Cancel request"
 msgstr "Zrušit žádost"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:535
+#: src/routes/project/report/ProjectReportRoute.tsx:536
 msgid "Cancel schedule"
 msgstr "Cancel schedule"
 
@@ -3259,7 +3259,7 @@ msgstr "Zrušením se zastaví automatické obnovení vašeho tarifu. Tarif {0} 
 msgid "Cannot add empty conversation"
 msgstr "Cannot add empty conversation"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:514
+#: src/routes/project/report/ProjectReportRoute.tsx:515
 msgid "Cannot reschedule within 10 minutes of the scheduled time"
 msgstr "Cannot reschedule within 10 minutes of the scheduled time"
 
@@ -3586,15 +3586,15 @@ msgstr "Checking your session."
 msgid "Checking…"
 msgstr "Kontrola…"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:573
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:792
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:574
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:793
 msgid "Checks"
 msgstr "Kontroly"
 
 #~ msgid "Choose a card to continue."
 #~ msgstr "Vyber kartu a pokračuj."
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:527
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:528
 msgid "Choose a conversation"
 msgstr "Vyberte rozhovor"
 
@@ -3792,7 +3792,7 @@ msgstr "Clone project"
 #~ msgstr "Clone Project"
 
 #: src/theme.tsx:319
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:808
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:809
 #: src/components/results/ResultRow.tsx:432
 #: src/components/results/ResultRow.tsx:435
 #: src/components/results/ResultItem.tsx:860
@@ -4008,7 +4008,7 @@ msgstr "Confirm password"
 #~ msgid "Confirm Publishing"
 #~ msgstr "Confirm Publishing"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:492
+#: src/routes/project/report/ProjectReportRoute.tsx:493
 msgid "Confirm reschedule"
 msgstr "Confirm reschedule"
 
@@ -4075,7 +4075,7 @@ msgstr "Zpracování na základě souhlasu je aktivní bez odkazu na zásady och
 #~ msgid "Consolidated argument"
 #~ msgstr ""
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:72
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:73
 msgid "Consolidated arguments"
 msgstr "Sloučené argumenty"
 
@@ -4167,7 +4167,7 @@ msgstr "conversation"
 #: src/components/results/curate/ArgumentsTab.tsx:236
 #: src/components/map/attributes.ts:422
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:431
-#: src/components/conversation/ConversationDrilldownModal.tsx:298
+#: src/components/conversation/ConversationDrilldownModal.tsx:315
 #: src/components/chat/ChatHistoryMessage.tsx:180
 msgid "Conversation"
 msgstr "Conversation"
@@ -4179,7 +4179,7 @@ msgstr "Conversation"
 msgid "Conversation {0}"
 msgstr "Rozhovor {0}"
 
-#: src/components/conversation/hooks/index.ts:421
+#: src/components/conversation/hooks/index.ts:427
 msgid "Conversation added to chat"
 msgstr "Conversation added to chat"
 
@@ -4208,7 +4208,7 @@ msgstr "Názvy rozhovorů se zobrazují v Knihovně a závěrečná obrazovka po
 msgid "Conversation pages and data loading are streamlined."
 msgstr "Stránky rozhovorů a načítání dat jsou přehlednější a rychlejší."
 
-#: src/components/conversation/hooks/index.ts:529
+#: src/components/conversation/hooks/index.ts:535
 msgid "Conversation removed from chat"
 msgstr "Conversation removed from chat"
 
@@ -4271,7 +4271,7 @@ msgstr "conversations"
 msgid "Conversations"
 msgstr "Conversations"
 
-#: src/components/conversation/hooks/index.ts:565
+#: src/components/conversation/hooks/index.ts:571
 msgid "Conversations cleared"
 msgstr "Rozhovory smazány"
 
@@ -4296,7 +4296,7 @@ msgstr "Rozhovory: {0}"
 msgid "participant.refine.cooling.down"
 msgstr "Cooling down. Available in {0}"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1041
+#: src/routes/project/report/ProjectReportRoute.tsx:1042
 #: src/portal/components/ParticipantShareModal.tsx:111
 #: src/portal/components/start/InAppBrowserNotice.tsx:66
 #: src/portal/components/conversation/text/ParticipantConversationText.tsx:237
@@ -4357,7 +4357,7 @@ msgstr "Kopírovat odkaz"
 #~ msgid "Copy link to clipboard"
 #~ msgstr "Copy link to clipboard"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1043
+#: src/routes/project/report/ProjectReportRoute.tsx:1044
 msgid "Copy report content"
 msgstr "Copy report content"
 
@@ -4515,7 +4515,7 @@ msgstr "Popcorn se nepodařilo znovu spustit"
 msgid "Could not run popcorn"
 msgstr "Popcorn se nepodařilo spustit"
 
-#: src/components/conversation/ConversationDrilldownModal.tsx:141
+#: src/components/conversation/ConversationDrilldownModal.tsx:145
 msgid "Could not save"
 msgstr "Nepodařilo se uložit"
 
@@ -4530,7 +4530,7 @@ msgstr "Zpětnou vazbu se nepodařilo uložit"
 #~ msgid "Could not save popcorn settings"
 #~ msgstr ""
 
-#: src/components/conversation/ConversationDrilldownModal.tsx:166
+#: src/components/conversation/ConversationDrilldownModal.tsx:170
 msgid "Could not save tags"
 msgstr "Štítky se nepodařilo uložit"
 
@@ -4754,14 +4754,14 @@ msgstr "Vytvořit zprávu"
 msgid "Create template"
 msgstr "Create template"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:398
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:399
 msgid "Create the presentation settings to choose how Popcorn phrases should sound. This does not prepare any results."
 msgstr "Vytvořte nastavení prezentace a zvolte, jak mají formulace v Popcornu znít. Tímto se nepřipraví žádné výsledky."
 
 #~ msgid "Create View"
 #~ msgstr "Create View"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:408
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:409
 msgid "Create voice settings"
 msgstr "Vytvořit nastavení hlasu"
 
@@ -5022,7 +5022,7 @@ msgstr "Výchozí {defaultEdges}"
 msgid "Default {defaultNodes}"
 msgstr "Výchozí {defaultNodes}"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:271
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:272
 msgid "Default: {defaultValue}"
 msgstr "Výchozí: {defaultValue}"
 
@@ -5030,16 +5030,16 @@ msgstr "Výchozí: {defaultValue}"
 msgid "Delegate multi-step analysis with live tool execution"
 msgstr "Delegate multi-step analysis with live tool execution"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1264
+#: src/routes/project/report/ProjectReportRoute.tsx:1268
 #: src/portal/components/conversation/UserChunkMessage.tsx:100
 #: src/components/workspace/OrganisationProjectsTable.tsx:164
 #: src/components/project/ProjectTagsInput.tsx:121
 #: src/components/project/ProjectDangerZone.tsx:180
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:591
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:625
-#: src/components/conversation/ConversationDrilldownModal.tsx:251
-#: src/components/conversation/ConversationDrilldownModal.tsx:263
-#: src/components/conversation/ConversationDangerZone.tsx:106
+#: src/components/conversation/ConversationDrilldownModal.tsx:261
+#: src/components/conversation/ConversationDrilldownModal.tsx:280
+#: src/components/conversation/ConversationDangerZone.tsx:121
 #: src/components/chat/TemplatesModal.tsx:429
 #: src/components/chat/TemplatesModal.tsx:521
 #: src/components/chat/TemplatesModal.tsx:632
@@ -5061,9 +5061,9 @@ msgstr "Delete {0}?"
 msgid "Delete chat"
 msgstr "Delete chat"
 
-#: src/components/conversation/ConversationDrilldownModal.tsx:259
-#: src/components/conversation/ConversationDangerZone.tsx:91
-#: src/components/conversation/ConversationDangerZone.tsx:101
+#: src/components/conversation/ConversationDrilldownModal.tsx:269
+#: src/components/conversation/ConversationDangerZone.tsx:99
+#: src/components/conversation/ConversationDangerZone.tsx:109
 msgid "Delete conversation"
 msgstr "Delete conversation"
 
@@ -5080,8 +5080,8 @@ msgstr "Delete project"
 #~ msgid "Delete Project"
 #~ msgstr "Delete Project"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1053
-#: src/routes/project/report/ProjectReportRoute.tsx:1262
+#: src/routes/project/report/ProjectReportRoute.tsx:1054
+#: src/routes/project/report/ProjectReportRoute.tsx:1266
 msgid "Delete report"
 msgstr "Delete report"
 
@@ -5472,13 +5472,13 @@ msgstr "Download all transcripts"
 msgid "Download as"
 msgstr "Download as"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1015
+#: src/routes/project/report/ProjectReportRoute.tsx:1016
 msgid "Download as PDF"
 msgstr "Stáhnout jako PDF"
 
 #: src/components/conversation/ProjectConversationsPanel.tsx:363
 #: src/components/conversation/ProjectConversationsPanel.tsx:367
-#: src/components/conversation/ConversationDangerZone.tsx:80
+#: src/components/conversation/ConversationDangerZone.tsx:85
 msgid "Download audio"
 msgstr "Download audio"
 
@@ -5694,7 +5694,7 @@ msgstr "Upravit cíl"
 msgid "Edit methodology"
 msgstr "Upravit metodologii"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1126
+#: src/routes/project/report/ProjectReportRoute.tsx:1127
 msgid "Edit mode"
 msgstr "Edit mode"
 
@@ -5837,11 +5837,11 @@ msgstr "email@work.com"
 #~ msgid "Embed in a webpage"
 #~ msgstr "Vložit na webovou stránku"
 
-#: src/components/map/MapPage.tsx:105
+#: src/components/map/MapPage.tsx:106
 msgid "Embedding arguments"
 msgstr "Vkládání argumentů"
 
-#: src/components/map/MapPage.tsx:104
+#: src/components/map/MapPage.tsx:105
 msgid "Embedding arguments {done} of {total}"
 msgstr "Vkládání argumentů {done} z {total}"
 
@@ -5980,7 +5980,7 @@ msgid "Entered by the participant on the portal"
 msgstr "Entered by the participant on the portal"
 
 #: src/components/conversation/LiveFunnelSection.tsx:53
-#: src/components/conversation/ConversationDrilldownModal.tsx:53
+#: src/components/conversation/ConversationDrilldownModal.tsx:56
 msgid "Entered details"
 msgstr "Zadané údaje"
 
@@ -6135,7 +6135,7 @@ msgstr "Ukázkový payload webhooku"
 msgid "Exceeds seat cap. Overage billing applies."
 msgstr "Exceeds seat cap. Overage billing applies."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1133
+#: src/routes/project/report/ProjectReportRoute.tsx:1134
 #: src/routes/project/canvas/CanvasRoute.tsx:613
 #: src/routes/project/canvas/CanvasRoute.tsx:618
 msgid "Exit fullscreen"
@@ -6294,7 +6294,7 @@ msgstr "Faktický stav"
 msgid "Factual status does not apply to this object."
 msgstr "Na tento objekt se faktický stav nevztahuje."
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:99
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:100
 #: src/routes/admin/AdminSettingsRoute.tsx:2416
 #: src/routes/admin/AdminSettingsRoute.tsx:2478
 #: src/features/sidebar/primitives/NavItem.tsx:285
@@ -6319,8 +6319,8 @@ msgstr "Failed to add conversations to context"
 #~ msgid "Failed to approve outcome. Please try again."
 #~ msgstr "Failed to approve outcome. Please try again."
 
-#: src/components/conversation/hooks/index.ts:556
-#: src/components/conversation/hooks/index.ts:572
+#: src/components/conversation/hooks/index.ts:562
+#: src/components/conversation/hooks/index.ts:578
 msgid "Failed to clear conversations"
 msgstr "Rozhovory se nepodařilo vymazat"
 
@@ -6422,11 +6422,11 @@ msgstr "Failed to remove avatar"
 msgid "Failed to remove logo"
 msgstr "Failed to remove logo"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:483
+#: src/routes/project/report/ProjectReportRoute.tsx:484
 msgid "Failed to reschedule. Please choose a time further in the future and try again."
 msgstr "Failed to reschedule. Please choose a time further in the future and try again."
 
-#: src/components/conversation/hooks/index.ts:677
+#: src/components/conversation/hooks/index.ts:683
 msgid "Failed to retranscribe conversation. Please try again."
 msgstr "Failed to retranscribe conversation. Please try again."
 
@@ -6874,7 +6874,7 @@ msgstr "Celá obrazovka"
 msgid "Full transcript (when available)"
 msgstr "Full transcript (when available)"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1133
+#: src/routes/project/report/ProjectReportRoute.tsx:1134
 msgid "Fullscreen"
 msgstr "Fullscreen"
 
@@ -6942,11 +6942,11 @@ msgstr "Generovat názvy rozhovorů automaticky s možností tuto funkci vypnout
 #~ msgstr "Generate library"
 
 #: src/components/map/attributes.ts:126
-#: src/components/map/MapPage.tsx:155
+#: src/components/map/MapPage.tsx:156
 msgid "Generate map"
 msgstr "Vygenerovat mapu"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:510
+#: src/routes/project/report/ProjectReportRoute.tsx:511
 #: src/components/report/UpdateReportModalButton.tsx:349
 #: src/components/report/CreateReportForm.tsx:350
 msgid "Generate now"
@@ -6996,7 +6996,7 @@ msgstr "Vygenerováno z přepisu. Můžete ho upravit."
 msgid "Generating"
 msgstr "Generuje se"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:306
+#: src/routes/project/report/ProjectReportRoute.tsx:307
 msgid "Generating report..."
 msgstr "Generating report..."
 
@@ -7004,7 +7004,7 @@ msgstr "Generating report..."
 msgid "Generating the summary. Please wait..."
 msgstr "Generating the summary. Please wait..."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:259
+#: src/routes/project/report/ProjectReportRoute.tsx:260
 msgid "Generating your report..."
 msgstr "Generating your report..."
 
@@ -7185,8 +7185,8 @@ msgstr "Usnadněte si psaní zpráv vlastními pokyny."
 msgid "Guide the report"
 msgstr "Guide the report"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:331
-#: src/routes/project/report/ProjectReportRoute.tsx:1116
+#: src/routes/project/report/ProjectReportRoute.tsx:332
+#: src/routes/project/report/ProjectReportRoute.tsx:1117
 msgid "Guided"
 msgstr "Guided"
 
@@ -7270,7 +7270,7 @@ msgstr "Hide detail"
 msgid "Hide from this presentation"
 msgstr "Skrýt z této prezentace"
 
-#: src/components/map/MapPage.tsx:799
+#: src/components/map/MapPage.tsx:805
 msgid "Hide missing arguments"
 msgstr "Skrýt chybějící argumenty"
 
@@ -7596,7 +7596,7 @@ msgstr "Inbox"
 msgid "incl. {deleted} from removed accounts"
 msgstr "vč. {deleted} ze smazaných účtů"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:970
+#: src/routes/project/report/ProjectReportRoute.tsx:971
 msgid "Include portal link"
 msgstr "Include portal link"
 
@@ -7638,11 +7638,11 @@ msgstr "Innovator or higher"
 #~ msgid "Inputs"
 #~ msgstr "Vstupy"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:518
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:519
 msgid "Inputs and instructions"
 msgstr "Vstupy a pokyny"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:774
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:775
 msgid "Inputs: {inputRevisions}"
 msgstr "Vstupy: {inputRevisions}"
 
@@ -7663,7 +7663,7 @@ msgstr "poznatek {0}"
 #~ msgid "Inspect evidence or hide a finding from this presentation. Shared results stay available in Analysis."
 #~ msgstr ""
 
-#: src/components/map/MapPage.tsx:801
+#: src/components/map/MapPage.tsx:807
 msgid "Inspect missing arguments"
 msgstr "Zobrazit chybějící argumenty"
 
@@ -8009,7 +8009,7 @@ msgstr "Joined {subjectName}"
 msgid "Joined as admin"
 msgstr "Připojeno jako správce"
 
-#: src/components/conversation/ConversationDrilldownModal.tsx:55
+#: src/components/conversation/ConversationDrilldownModal.tsx:58
 msgid "Joined the conversation"
 msgstr "Připojil(a) se k rozhovoru"
 
@@ -8193,7 +8193,7 @@ msgstr "Language"
 msgid "Last active {lastActiveAt}"
 msgstr "Poslední aktivita: {lastActiveAt}"
 
-#: src/components/conversation/ConversationDrilldownModal.tsx:59
+#: src/components/conversation/ConversationDrilldownModal.tsx:62
 msgid "Last audio"
 msgstr "Poslední zvuk"
 
@@ -8240,7 +8240,7 @@ msgstr "Naposledy aktualizováno {0}"
 msgid "Last used"
 msgstr "Naposledy použito"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:329
+#: src/routes/project/report/ProjectReportRoute.tsx:330
 msgid "Latest"
 msgstr "Latest"
 
@@ -8628,11 +8628,11 @@ msgstr "Načítání prezentace"
 #~ msgid "Loading templates"
 #~ msgstr "Načítání šablon"
 
-#: src/components/map/MapPage.tsx:562
+#: src/components/map/MapPage.tsx:563
 msgid "Loading the map."
 msgstr "Mapa se načítá."
 
-#: src/components/map/MapPage.tsx:868
+#: src/components/map/MapPage.tsx:874
 msgid "Loading the new scope. The current map stays until then."
 msgstr "Načítá se nový rozsah. Do té doby zůstane stávající mapa."
 
@@ -8654,7 +8654,7 @@ msgstr "Loading workspaces…"
 
 #: src/components/conversation/ProjectConversationsPanel.tsx:138
 #: src/components/conversation/ConversationAccordion.tsx:119
-#: src/components/conversation/hooks/index.ts:394
+#: src/components/conversation/hooks/index.ts:400
 msgid "Loading..."
 msgstr "Loading..."
 
@@ -8885,7 +8885,7 @@ msgstr "Právě bylo spuštěno generování mnoha map. Zkuste to za chvíli zno
 
 #: src/routes/project/present/blockLabel.ts:6
 #: src/features/sidebar/views/project/ProjectHomeView.tsx:155
-#: src/components/map/MapPage.tsx:677
+#: src/components/map/MapPage.tsx:678
 #: src/components/map/panels/MapSettingsMenu.tsx:405
 msgid "Map"
 msgstr "Mapa"
@@ -8914,7 +8914,7 @@ msgstr "Zobrazení mapy"
 msgid "Map failed"
 msgstr "Mapa se nezdařila"
 
-#: src/components/map/MapPage.tsx:604
+#: src/components/map/MapPage.tsx:605
 msgid "Map reads this project's transcripts, finds the arguments people make, and places related arguments close together. Generate a map to explore them."
 msgstr "Mapa prochází přepisy tohoto projektu, vyhledává argumenty účastníků a umisťuje související argumenty blízko k sobě. Vygenerujte mapu a prozkoumejte je."
 
@@ -8972,7 +8972,7 @@ msgstr "Označit školení jako dokončené"
 msgid "Marks {orgName} as a partner. Its workspaces self-identify internal vs external client use on creation."
 msgstr "Označí {orgName} jako partnera. Jeho pracovní prostory při vytvoření samy určí, zda jde o interní nebo externí klientské využití."
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:281
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:282
 msgid "max {maximum}"
 msgstr "max. {maximum}"
 
@@ -9114,7 +9114,7 @@ msgstr "Microphone access is still denied. Please check your settings and try ag
 msgid "min"
 msgstr "min"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:276
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:277
 msgid "min {minimum}"
 msgstr "min. {minimum}"
 
@@ -9170,7 +9170,7 @@ msgstr "more"
 msgid "More"
 msgstr "Další"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1024
+#: src/routes/project/report/ProjectReportRoute.tsx:1025
 msgid "More actions"
 msgstr "More actions"
 
@@ -9402,7 +9402,7 @@ msgstr "Need more access? Ask the person who invited you to add you to the organ
 msgid "Needs attention"
 msgstr "Needs attention"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:100
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:101
 msgid "Needs review"
 msgstr "Ke kontrole"
 
@@ -9607,7 +9607,7 @@ msgstr "Tento měsíc nebyly zaznamenány žádné náklady na AI."
 msgid "No arguments saved yet."
 msgstr "Zatím nejsou uloženy žádné argumenty."
 
-#: src/components/map/MapPage.tsx:623
+#: src/components/map/MapPage.tsx:624
 #: src/components/map/panels/BudgetStates.tsx:9
 msgid "No arguments were found in this project's conversations."
 msgstr "V konverzacích tohoto projektu nebyly nalezeny žádné argumenty."
@@ -9673,7 +9673,7 @@ msgstr "No collections found"
 msgid "No colour"
 msgstr "Bez barvy"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:250
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:251
 msgid "No configurable parameters."
 msgstr "Žádné nastavitelné parametry."
 
@@ -9786,7 +9786,7 @@ msgstr "Žádné propojené argumenty."
 msgid "No logo set. dembrane default will be used."
 msgstr "No logo set. dembrane default will be used."
 
-#: src/components/map/MapPage.tsx:600
+#: src/components/map/MapPage.tsx:601
 msgid "No map has been generated for this project yet."
 msgstr "Pro tento projekt zatím nebyla vygenerována žádná mapa."
 
@@ -9910,7 +9910,7 @@ msgstr "Zatím žádný Popcorn. Objeví se po první analýze."
 #~ msgid "No prepared results yet"
 #~ msgstr "Zatím žádné připravené výsledky"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:178
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:179
 msgid "No prepared results yet. Open Recipes to prepare results from this project's eligible conversations."
 msgstr "Zatím žádné připravené výsledky. Otevřete Recepty a připravte výsledky ze způsobilých rozhovorů tohoto projektu."
 
@@ -9950,7 +9950,7 @@ msgstr "Zatím žádné citace"
 msgid "No recent activity. Participants appear here when they scan the QR code, followed by their live recordings, transcription progress and errors."
 msgstr "Žádná nedávná aktivita. Účastníci se zde zobrazí, jakmile naskenují QR kód, a po nich jejich živé nahrávky, průběh přepisu a chyby."
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:583
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:584
 msgid "No recipe checks declared."
 msgstr "Nebyly deklarovány žádné kontroly postupu."
 
@@ -9970,7 +9970,7 @@ msgstr "Nejsou k dispozici žádná data zprávy"
 msgid "No report found"
 msgstr "No report found"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:926
+#: src/routes/project/report/ProjectReportRoute.tsx:927
 msgid "No reports yet"
 msgstr "No reports yet"
 
@@ -9981,7 +9981,7 @@ msgstr "No results"
 #~ msgid "No runs yet"
 #~ msgstr "Zatím žádná spuštění"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:843
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:844
 msgid "No runs yet. Preparation and updates will appear here."
 msgstr "Zatím žádné běhy. Zde se zobrazí příprava a aktualizace."
 
@@ -10566,7 +10566,7 @@ msgstr "Otevřít dokumentaci k chatu"
 
 #: src/components/conversation/ProjectConversationsPanel.tsx:397
 #: src/components/conversation/ProjectConversationsPanel.tsx:401
-#: src/components/conversation/ConversationDrilldownModal.tsx:241
+#: src/components/conversation/ConversationDrilldownModal.tsx:248
 #: src/components/chat/ChatHistoryMessage.tsx:190
 msgid "Open conversation"
 msgstr "Open conversation"
@@ -10604,7 +10604,7 @@ msgstr "Otevřít v knihovně"
 msgid "Open link"
 msgstr "Otevřít odkaz"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:158
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:159
 #: src/features/processes/copy.ts:28
 #: src/components/map/panels/BudgetStates.tsx:53
 msgid "Open map"
@@ -10918,7 +10918,7 @@ msgstr "Outcomes"
 #~ msgid "Output objects"
 #~ msgstr "Výstupní objekty"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:777
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:778
 msgid "Output objects: {outputObjects}"
 msgstr "Výstupní objekty: {outputObjects}"
 
@@ -11016,7 +11016,7 @@ msgstr "Funkce pro účastníky"
 #~ msgid "Participant Features"
 #~ msgstr "Participant Features"
 
-#: src/components/conversation/ConversationDrilldownModal.tsx:193
+#: src/components/conversation/ConversationDrilldownModal.tsx:200
 msgid "Participant name"
 msgstr "Participant name"
 
@@ -11516,7 +11516,7 @@ msgstr "Špatná odpověď"
 
 #: src/routes/project/present/blockLabel.ts:7
 #: src/routes/project/library/LibraryRoute.tsx:95
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:406
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:407
 #: src/features/sidebar/views/project/ProjectHomeView.tsx:144
 #: src/components/results/ResultsList.tsx:44
 #: src/components/results/curate/CurateTabs.tsx:11
@@ -11551,7 +11551,7 @@ msgstr "Popcorn se nepodařilo načíst"
 msgid "Popcorn phrase"
 msgstr "Fráze Popcorn"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:73
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:74
 msgid "Popcorn phrases"
 msgstr "Fráze Popcorn"
 
@@ -11663,7 +11663,7 @@ msgstr "Raději mluvíte? Stiskněte nahrávání a jednoduše to řekněte."
 #~ msgid "Preparation and updates will appear here."
 #~ msgstr "Zde se zobrazí příprava a aktualizace."
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:464
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:465
 msgid "Prepare"
 msgstr "Připravit"
 
@@ -11679,7 +11679,7 @@ msgstr "Připraveno analýzou"
 msgid "Prepared by an analysis run, {day}"
 msgstr "Připraveno v rámci analýzy, {day}"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:606
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:607
 msgid "Preparing"
 msgstr "Připravuje se"
 
@@ -12051,14 +12051,14 @@ msgstr "Poskytovatel: {provider}"
 msgid "Public page"
 msgstr "Veřejná stránka"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1254
+#: src/routes/project/report/ProjectReportRoute.tsx:1258
 msgid "Publish"
 msgstr "Publish"
 
 #~ msgid "Publish changes"
 #~ msgstr "Publikovat změny"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1235
+#: src/routes/project/report/ProjectReportRoute.tsx:1239
 msgid "Publish report"
 msgstr "Publikovat zprávu"
 
@@ -12099,7 +12099,7 @@ msgstr "Otázka"
 msgid "Questions about how dembrane works, not only about your data."
 msgstr "Otázky k fungování dembrane, nejen k vašim datům."
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:101
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:102
 msgid "Queued"
 msgstr "Ve frontě"
 
@@ -12204,7 +12204,7 @@ msgstr "Přečtěte si novinky o produktu na nástěnce."
 msgid "Read replies as they arrive."
 msgstr "Čtěte odpovědi hned, jak dorazí."
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:902
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:903
 msgid "Read shared findings, inspect their evidence and see how they were produced."
 msgstr "Přečtěte si sdílené poznatky, prozkoumejte jejich podklady a podívejte se, jak vznikly."
 
@@ -12217,7 +12217,7 @@ msgstr "Přečtěte si průvodce řešením problémů s přepisy a shrnutími"
 msgid "Read-only"
 msgstr "Read-only"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:559
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:560
 msgid "Read-only steps"
 msgstr "Kroky pouze pro čtení"
 
@@ -12246,11 +12246,11 @@ msgstr "Čte se dovednost"
 msgid "Reading a transcript"
 msgstr "Čte se přepis"
 
-#: src/components/map/MapPage.tsx:112
+#: src/components/map/MapPage.tsx:113
 msgid "Reading conversations"
 msgstr "Čtení rozhovorů"
 
-#: src/components/map/MapPage.tsx:111
+#: src/components/map/MapPage.tsx:112
 msgid "Reading conversations {done} of {total}"
 msgstr "Čtení rozhovorů {done} z {total}"
 
@@ -12281,7 +12281,7 @@ msgstr "Čtu, co jste napsali…"
 #~ msgid "Reads every 2 minutes. Refresh reads now."
 #~ msgstr "Čte každé 2 minuty. Obnovení provede čtení hned."
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:102
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:103
 #: src/features/sidebar/primitives/NavItem.tsx:285
 msgid "Ready"
 msgstr "Připraveno"
@@ -12333,11 +12333,11 @@ msgstr "Recept: {recipe}"
 msgid "Recipe: not recorded"
 msgstr "Recept: nezaznamenáno"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:927
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:929
 msgid "Recipes"
 msgstr "Recepty"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:686
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:687
 msgid "Recipes could not be loaded."
 msgstr "Recepty se nepodařilo načíst."
 
@@ -12518,10 +12518,10 @@ msgstr "Refreshing…"
 #: src/routes/project/conversation/ProjectConversationRoute.tsx:513
 #: src/routes/project/chat/ProjectChatRoute.tsx:765
 #: src/routes/project/canvas/CanvasRoute.tsx:697
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:635
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:636
 #: src/components/popcorn/PopcornActions.tsx:70
 #: src/components/popcorn/PopcornActions.tsx:96
-#: src/components/map/MapPage.tsx:153
+#: src/components/map/MapPage.tsx:154
 #: src/components/conversation/ConversationEdit.tsx:455
 #: src/components/conversation/ConversationEdit.tsx:524
 msgid "Regenerate"
@@ -12778,7 +12778,7 @@ msgid "report"
 msgstr "zpráva"
 
 #: src/routes/project/ProjectHomeRoute.tsx:115
-#: src/routes/project/report/ProjectReportRoute.tsx:174
+#: src/routes/project/report/ProjectReportRoute.tsx:175
 #: src/features/sidebar/views/project/ProjectHomeView.tsx:162
 #: src/components/report/ReportRenderer.tsx:65
 msgid "Report"
@@ -12823,12 +12823,12 @@ msgstr "Report generation cancelled"
 msgid "Report generation continues in the background with a visible status."
 msgstr "Generování zprávy pokračuje na pozadí s viditelným stavem."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:237
+#: src/routes/project/report/ProjectReportRoute.tsx:238
 msgid "Report generation in progress..."
 msgstr "Report generation in progress..."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:758
-#: src/routes/project/report/ProjectReportRoute.tsx:1200
+#: src/routes/project/report/ProjectReportRoute.tsx:759
+#: src/routes/project/report/ProjectReportRoute.tsx:1204
 msgid "Report generation was cancelled. You can start a new report below."
 msgstr "Report generation was cancelled. You can start a new report below."
 
@@ -12856,7 +12856,7 @@ msgstr "Zpráva nebyla vygenerována"
 msgid "Report ready"
 msgstr "Zpráva je hotová"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:464
+#: src/routes/project/report/ProjectReportRoute.tsx:465
 msgid "Report scheduled"
 msgstr "Report scheduled"
 
@@ -12884,7 +12884,7 @@ msgstr "Zpráva aktualizována"
 msgid "Report updated · {0}"
 msgstr "Zpráva aktualizována · {0}"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:886
+#: src/routes/project/report/ProjectReportRoute.tsx:887
 msgid "Reports"
 msgstr "Reports"
 
@@ -12997,12 +12997,12 @@ msgstr "Required"
 #~ msgid "Rerun popcorn?"
 #~ msgstr "Spustit Popcorn znovu?"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:525
+#: src/routes/project/report/ProjectReportRoute.tsx:526
 #: src/components/training/TrainingRowActions.tsx:150
 msgid "Reschedule"
 msgstr "Reschedule"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:477
+#: src/routes/project/report/ProjectReportRoute.tsx:478
 msgid "Reschedule to"
 msgstr "Reschedule to"
 
@@ -13109,14 +13109,14 @@ msgstr "Obnovujeme toto znění."
 #~ msgid "Result type"
 #~ msgstr ""
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:924
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:926
 #: src/components/popcorn/PopcornLanguageSettings.tsx:131
 #: src/components/map/panels/ResultList.tsx:40
 msgid "Results"
 msgstr "Výsledky"
 
 #: src/routes/project/present/PresentResultsPanel.tsx:166
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:167
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:168
 msgid "Results could not be loaded."
 msgstr "Výsledky se nepodařilo načíst."
 
@@ -13195,7 +13195,7 @@ msgstr "Retranscription started. New conversation will be available soon."
 msgid "Return home"
 msgstr "Return home"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:910
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:911
 msgid "Return to presentation"
 msgstr "Zpět k prezentaci"
 
@@ -13333,7 +13333,7 @@ msgstr "Rows per page"
 msgid "Run"
 msgstr "Spustit"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:617
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:618
 msgid "Run again from scratch"
 msgstr "Spustit znovu od začátku"
 
@@ -13341,19 +13341,19 @@ msgstr "Spustit znovu od začátku"
 msgid "run an analysis"
 msgstr "spustit analýzu"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:741
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:747
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:742
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:748
 msgid "Run details could not be loaded."
 msgstr "Podrobnosti o běhu se nepodařilo načíst."
 
 #~ msgid "Run fresh generation"
 #~ msgstr "Spustit nové generování"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:824
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:825
 msgid "Run history could not be loaded."
 msgstr "Historii běhů se nepodařilo načíst."
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:622
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:623
 msgid "Run this recipe again for {scopeLabel}. Existing published results stay visible until the fresh generation is ready."
 msgstr "Spustit tento postup znovu pro {scopeLabel}. Stávající zveřejněné výsledky zůstanou viditelné, dokud nebude nové generování hotové."
 
@@ -13361,12 +13361,12 @@ msgstr "Spustit tento postup znovu pro {scopeLabel}. Stávající zveřejněné 
 msgid "Run transcription again for an existing conversation."
 msgstr "Spustit přepis znovu pro existující rozhovor."
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:103
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:104
 #: src/components/chat/AgenticChatPanel.tsx:445
 msgid "Running"
 msgstr "Běží"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:930
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:932
 msgid "Runs"
 msgstr "Běhy"
 
@@ -13461,7 +13461,7 @@ msgstr "Save template"
 #: src/routes/organisation/OrganisationRoute.tsx:1136
 #: src/routes/admin/AdminSettingsRoute.tsx:457
 #: src/components/workspace/WorkspaceDataOwnershipSection.tsx:108
-#: src/components/conversation/ConversationDrilldownModal.tsx:147
+#: src/components/conversation/ConversationDrilldownModal.tsx:151
 msgid "Saved"
 msgstr "Saved"
 
@@ -13527,7 +13527,7 @@ msgid "Scanned {0} times"
 msgstr "Naskenováno {0}krát"
 
 #: src/components/conversation/LiveFunnelSection.tsx:51
-#: src/components/conversation/ConversationDrilldownModal.tsx:49
+#: src/components/conversation/ConversationDrilldownModal.tsx:52
 msgid "Scanned the QR"
 msgstr "Naskenoval(a) QR kód"
 
@@ -13928,7 +13928,7 @@ msgid "Select Project"
 msgstr "Select Project"
 
 #: src/components/conversation/ConversationEdit.tsx:475
-#: src/components/conversation/ConversationDrilldownModal.tsx:204
+#: src/components/conversation/ConversationDrilldownModal.tsx:211
 msgid "Select tags"
 msgstr "Select tags"
 
@@ -14352,7 +14352,7 @@ msgstr "Zobrazit všech {0}"
 msgid "Show all {total}"
 msgstr "Zobrazit všech {total}"
 
-#: src/components/map/MapPage.tsx:860
+#: src/components/map/MapPage.tsx:866
 msgid "Show all conversations"
 msgstr "Zobrazit všechny konverzace"
 
@@ -14364,7 +14364,7 @@ msgstr "Show audio player"
 msgid "Show breakdown"
 msgstr "Zobrazit rozpis"
 
-#: src/components/map/MapPage.tsx:821
+#: src/components/map/MapPage.tsx:827
 msgid "Show current arguments"
 msgstr "Zobrazit aktuální argumenty"
 
@@ -14376,7 +14376,7 @@ msgstr "Show data"
 msgid "Show detail"
 msgstr "Show detail"
 
-#: src/components/map/MapPage.tsx:842
+#: src/components/map/MapPage.tsx:848
 msgid "Show every tag"
 msgstr "Zobrazit všechny štítky"
 
@@ -14510,11 +14510,11 @@ msgid "Showing {rangeStart}-{rangeEnd} of {total}"
 msgstr "Zobrazuje se {rangeStart}–{rangeEnd} z {total}"
 
 #. placeholder {0}: tagIndex.tags .filter((tag) => chosenTags.has(tag.id)) .map((tag) => tag.name) .join(", ")
-#: src/components/map/MapPage.tsx:828
+#: src/components/map/MapPage.tsx:834
 msgid "Showing conversations tagged {0}."
 msgstr "Konverzace se štítkem {0}."
 
-#: src/components/map/MapPage.tsx:814
+#: src/components/map/MapPage.tsx:820
 msgid "Showing the arguments of one result."
 msgstr "Jsou zobrazeny argumenty jednoho výsledku."
 
@@ -14523,7 +14523,7 @@ msgstr "Jsou zobrazeny argumenty jednoho výsledku."
 msgid "Showing the first {0} of {shownCount} matches. Narrow the search to see the rest."
 msgstr "Zobrazuje se prvních {0} z {shownCount} shod. Zpřesněte vyhledávání pro zobrazení zbytku."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:862
+#: src/routes/project/report/ProjectReportRoute.tsx:863
 msgid "Showing your most recent completed report."
 msgstr "Showing your most recent completed report."
 
@@ -14591,7 +14591,7 @@ msgstr "Slack community"
 msgid "Smoother recording and quicker questions"
 msgstr "Plynulejší nahrávání a rychlejší otázky"
 
-#: src/components/map/MapPage.tsx:808
+#: src/components/map/MapPage.tsx:814
 msgid "Some arguments are based on an earlier analysis."
 msgstr "Některé argumenty vycházejí z dřívější analýzy."
 
@@ -14608,7 +14608,7 @@ msgstr "Some files were already selected and won't be added twice."
 msgid "select.all.modal.skip.disclaimer"
 msgstr "Some may be skipped (no transcript or selection too large)."
 
-#: src/components/conversation/ConversationDrilldownModal.tsx:215
+#: src/components/conversation/ConversationDrilldownModal.tsx:222
 msgid "Some of the recent audio couldn't be transcribed. The recording is saved."
 msgstr "Část nedávného zvuku se nepodařilo přepsat. Nahrávka je uložená."
 
@@ -14666,12 +14666,12 @@ msgstr "Something went wrong"
 msgid "participant.conversation.error"
 msgstr "Something went wrong"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:857
+#: src/routes/project/report/ProjectReportRoute.tsx:858
 msgid "Something went wrong generating your latest report."
 msgstr "Something went wrong generating your latest report."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:765
-#: src/routes/project/report/ProjectReportRoute.tsx:1209
+#: src/routes/project/report/ProjectReportRoute.tsx:766
+#: src/routes/project/report/ProjectReportRoute.tsx:1213
 msgid "Something went wrong generating your report."
 msgstr "Something went wrong generating your report."
 
@@ -14751,7 +14751,7 @@ msgstr "Zdroj"
 msgid "Source {0}"
 msgstr "Source {0}"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:526
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:527
 msgid "Source conversation"
 msgstr "Zdrojový rozhovor"
 
@@ -14844,7 +14844,7 @@ msgid "Stakeholder"
 msgstr "Zainteresovaná strana"
 
 #: src/routes/project/present/blockLabel.ts:8
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:74
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:75
 #: src/components/results/ResultsList.tsx:48
 #: src/components/results/curate/CurateTabs.tsx:15
 #: src/components/map/attributes.ts:155
@@ -14917,7 +14917,7 @@ msgstr "Spustit nahrávání bez dalšího potvrzení připravenosti."
 msgid "Start using dembrane for free, with recording hours included every month."
 msgstr "Používej dembrane zdarma, s hodinami nahrávání zahrnutými každý měsíc."
 
-#: src/components/conversation/ConversationDrilldownModal.tsx:57
+#: src/components/conversation/ConversationDrilldownModal.tsx:60
 msgid "Started recording"
 msgstr "Nahrávání zahájeno"
 
@@ -14997,7 +14997,7 @@ msgstr "Zůstává aktuální do zítřejších {0}"
 msgid "Step {shown} of {total}"
 msgstr "Krok {shown} z {total}"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:782
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:783
 msgid "Steps and logs"
 msgstr "Kroky a záznamy"
 
@@ -15048,16 +15048,16 @@ msgstr "Zastavit živý přenos"
 msgid "Stop recording and turn it into text"
 msgstr "Zastavit nahrávání a převést na text"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:756
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:804
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:757
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:805
 msgid "Stop run"
 msgstr "Zastavit běh"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:758
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:759
 msgid "Stop run?"
 msgstr "Zastavit běh?"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:98
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:99
 #: src/components/chat/AgenticPlanCard.tsx:52
 msgid "Stopped"
 msgstr "Zastaveno"
@@ -15207,7 +15207,7 @@ msgstr "Summary regenerated."
 msgid "Summary will be available once the conversation is transcribed"
 msgstr "Summary will be available once the conversation is transcribed"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:104
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:105
 msgid "Superseded"
 msgstr "Nahrazeno"
 
@@ -15337,7 +15337,7 @@ msgstr "Tag deleted"
 #: src/components/conversation/ProjectConversationsPanel.tsx:732
 #: src/components/conversation/ConversationsMiniList.tsx:189
 #: src/components/conversation/ConversationEdit.tsx:478
-#: src/components/conversation/ConversationDrilldownModal.tsx:203
+#: src/components/conversation/ConversationDrilldownModal.tsx:210
 #: src/components/conversation/ConversationAccordion.tsx:1275
 #: src/components/conversation/ConversationAccordion.tsx:1278
 msgid "Tags"
@@ -15435,7 +15435,7 @@ msgid "Tension"
 msgstr "Tenze"
 
 #: src/routes/project/present/blockLabel.ts:9
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:75
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:76
 #: src/components/results/ResultsList.tsx:46
 #: src/components/results/curate/CurateTabs.tsx:13
 #: src/components/map/attributes.ts:164
@@ -15769,7 +15769,7 @@ msgid "The invite was sent to {invitedEmail}, but you're signed in as {myEmail}.
 msgstr "The invite was sent to {invitedEmail}, but you're signed in as {myEmail}. Log out and sign up with the right address, or ask the admin to re-invite {myEmail}."
 
 #. placeholder {0}: failedAttempt.error ?? ""
-#: src/components/map/MapPage.tsx:774
+#: src/components/map/MapPage.tsx:780
 msgid "The last generation failed, so this is still the previous map. {0}"
 msgstr "Poslední generování selhalo, takže toto je stále předchozí mapa. {0}"
 
@@ -15801,11 +15801,11 @@ msgid "The live popcorn deck and the canvases built for this project live here."
 msgstr "Zde najdete živou sadu popcornu a plátna vytvořená pro tento projekt."
 
 #. placeholder {0}: failedAttempt.error ?? ""
-#: src/components/map/MapPage.tsx:779
+#: src/components/map/MapPage.tsx:785
 msgid "The map could not be generated. {0}"
 msgstr "Mapu se nepodařilo vygenerovat. {0}"
 
-#: src/components/map/MapPage.tsx:574
+#: src/components/map/MapPage.tsx:575
 msgid "The map could not be loaded"
 msgstr "Mapu se nepodařilo načíst"
 
@@ -15820,7 +15820,7 @@ msgstr "Mapu se nepodařilo načíst."
 msgid "The map could not be started."
 msgstr "Mapu se nepodařilo spustit."
 
-#: src/components/map/MapPage.tsx:587
+#: src/components/map/MapPage.tsx:588
 msgid "The map is being generated. It appears here when it is ready."
 msgstr "Mapa se generuje. Jakmile bude hotová, zobrazí se zde."
 
@@ -15930,7 +15930,7 @@ msgstr "Protichůdné zájmy a potřeby lidí, ověřené na základě rozhovor�
 msgid "The random walk will surface nodes here once available."
 msgstr "Až budou uzly dostupné, náhodný průchod je zobrazí zde."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:971
+#: src/routes/project/report/ProjectReportRoute.tsx:972
 msgid "The report ends with an invitation to add your voice."
 msgstr "Zpráva končí pozvánkou, abyste přidali svůj hlas."
 
@@ -15951,7 +15951,7 @@ msgstr "Vlastní slova místnosti, myšlenky, které posunuly rozhovor."
 msgid "The second line of this finding"
 msgstr "Druhý řádek tohoto zjištění"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:494
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:495
 msgid "the selected conversation"
 msgstr "vybraný rozhovor"
 
@@ -16196,7 +16196,7 @@ msgstr "This conversation is a copy of"
 msgid "This conversation is no longer available"
 msgstr "Tento rozhovor už není k dispozici"
 
-#: src/components/conversation/ConversationDangerZone.tsx:60
+#: src/components/conversation/ConversationDangerZone.tsx:65
 msgid "This conversation is text only, so there is no audio to download"
 msgstr "Tento rozhovor je pouze textový, takže k němu není žádný zvuk ke stažení"
 
@@ -16451,8 +16451,8 @@ msgstr "Tato prezentace není k dispozici."
 msgid "This project could not be reached."
 msgstr "K tomuto projektu se nepodařilo připojit."
 
-#: src/components/map/MapPage.tsx:593
-#: src/components/map/MapPage.tsx:618
+#: src/components/map/MapPage.tsx:594
+#: src/components/map/MapPage.tsx:619
 msgid "This project has no conversations with transcripts yet. Generate a map once conversations have been transcribed."
 msgstr "Tento projekt zatím nemá žádné rozhovory s přepisy. Mapu můžete vygenerovat, jakmile budou rozhovory přepsány."
 
@@ -16517,7 +16517,7 @@ msgstr "Tato zpráva zatím není k dispozici."
 #~ msgstr "This report is not yet available. "
 
 #. placeholder {0}: views?.total ?? 0
-#: src/routes/project/report/ProjectReportRoute.tsx:213
+#: src/routes/project/report/ProjectReportRoute.tsx:214
 msgid "This report was opened by {0} people"
 msgstr "This report was opened by {0} people"
 
@@ -16690,7 +16690,7 @@ msgid "Time not recorded"
 msgstr "Čas nebyl zaznamenán"
 
 #: src/components/conversation/LiveFunnelSection.tsx:64
-#: src/components/conversation/ConversationDrilldownModal.tsx:72
+#: src/components/conversation/ConversationDrilldownModal.tsx:75
 msgid "Timeline"
 msgstr "Časová osa"
 
@@ -17088,14 +17088,14 @@ msgstr "Trouble logging in? Contact support@dembrane.com."
 #: src/routes/project/present/PresentRoute.tsx:1003
 #: src/routes/project/present/PresentResultsPanel.tsx:169
 #: src/routes/project/chat/ProjectChatRoute.tsx:856
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:171
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:466
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:172
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:467
 #: src/routes/invite/MyInvitesRoute.tsx:225
 #: src/routes/invite/AcceptInviteRoute.tsx:567
 #: src/components/results/resultEditing.tsx:555
 #: src/components/pricing/PricingTextInput.tsx:346
 #: src/components/present/TranslationStatus.tsx:143
-#: src/components/map/MapPage.tsx:151
+#: src/components/map/MapPage.tsx:152
 #: src/components/map/panels/SpotlightPanel.tsx:414
 #: src/components/map/panels/HistoryPanel.tsx:165
 #: src/components/dropzone/UploadConversationDropzone.tsx:996
@@ -17290,7 +17290,7 @@ msgstr "Unknown member"
 msgid "Unknown reason"
 msgstr "Unknown reason"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:84
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:85
 msgid "Unknown time"
 msgstr "Neznámý čas"
 
@@ -17383,7 +17383,7 @@ msgstr "Untitled conversation"
 msgid "Untitled methodology"
 msgstr "Metodika bez názvu"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:307
+#: src/routes/project/report/ProjectReportRoute.tsx:308
 msgid "Untitled report"
 msgstr "Untitled report"
 
@@ -17419,7 +17419,7 @@ msgstr "Připravujeme"
 msgid "Update"
 msgstr "Update"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:467
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:468
 msgid "Update results"
 msgstr "Aktualizovat výsledky"
 
@@ -17509,7 +17509,7 @@ msgstr "Přejděte na vyšší tarif a vygenerujte název tohoto rozhovoru"
 msgid "Upgrade to generate summaries for this conversation"
 msgstr "Přejděte na vyšší tarif a vygenerujte shrnutí tohoto rozhovoru"
 
-#: src/components/conversation/ConversationDangerZone.tsx:56
+#: src/components/conversation/ConversationDangerZone.tsx:61
 msgid "Upgrade your workspace to download audio for conversations recorded after the cap"
 msgstr "Upgrade your workspace to download audio for conversations recorded after the cap"
 
@@ -17756,7 +17756,7 @@ msgstr "Uživatelská nastavení"
 msgid "Username"
 msgstr "Username"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:539
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:540
 msgid "Uses eligible conversations across this project."
 msgstr "Využívá způsobilé rozhovory napříč tímto projektem."
 
@@ -17920,11 +17920,11 @@ msgstr "View example payload"
 msgid "View invite"
 msgstr "View invite"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:190
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:191
 msgid "View recipes"
 msgstr "Zobrazit postupy"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:610
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:611
 msgid "View results"
 msgstr "Zobrazit výsledky"
 
@@ -17983,7 +17983,7 @@ msgstr "Viditelné pro všechny v tomto pracovním prostoru. Ponechte vypnuté, 
 msgid "Visitor details"
 msgstr "Podrobnosti o návštěvníkovi"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:395
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:396
 #: src/components/voice/VoiceInputButton.tsx:39
 #: src/components/popcorn/PopcornVoiceSection.tsx:144
 msgid "Voice"
@@ -18022,7 +18022,7 @@ msgstr "Waiting for conversations to finish before generating a report."
 msgid "Waiting for conversations..."
 msgstr "Čeká se na rozhovory..."
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:105
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:106
 msgid "Waiting for inputs"
 msgstr "Čeká se na vstupy"
 
@@ -18038,7 +18038,7 @@ msgstr "Čeká se na první rozhovor s přepisem."
 msgid "Waiting for the next node"
 msgstr "Čeká se na další uzel"
 
-#: src/components/map/MapPage.tsx:114
+#: src/components/map/MapPage.tsx:115
 msgid "Waiting to start"
 msgstr "Čeká se na zahájení"
 
@@ -18829,7 +18829,7 @@ msgstr "You can change this later in workspace settings."
 msgid "You can close this page. We'll notify you when it's done."
 msgstr "Tuto stránku můžete zavřít. Až bude hotovo, dáme vám vědět."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:262
+#: src/routes/project/report/ProjectReportRoute.tsx:263
 msgid "You can navigate away and come back later. Your report will continue generating in the background."
 msgstr "You can navigate away and come back later. Your report will continue generating in the background."
 
@@ -18857,7 +18857,7 @@ msgstr "Později to můžete zrušit v sekci <0>Nápověda, Připojte svého age
 #~ msgid "You can skip this and add them later."
 #~ msgstr "Tento krok můžete přeskočit a přidat je později."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1214
+#: src/routes/project/report/ProjectReportRoute.tsx:1218
 msgid "You can try again below."
 msgstr "You can try again below."
 
@@ -19306,7 +19306,7 @@ msgstr "Your invite was already accepted, but you're no longer a member of {reso
 msgid "Your last payment didn't go through. Your plan stays active. Update your payment method or retry the charge to settle up."
 msgstr "Poslední platba neproběhla. Váš tarif zůstává aktivní. Pro vyrovnání platby upravte platební metodu nebo platbu zopakujte."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:848
+#: src/routes/project/report/ProjectReportRoute.tsx:849
 msgid "Your latest report generation was cancelled. Showing your most recent completed report."
 msgstr "Your latest report generation was cancelled. Showing your most recent completed report."
 

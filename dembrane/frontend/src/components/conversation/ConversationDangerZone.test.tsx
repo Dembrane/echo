@@ -3,6 +3,7 @@ import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
 import { MantineProvider } from "@mantine/core";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { ConversationDangerZone } from "./ConversationDangerZone";
@@ -29,20 +30,37 @@ vi.mock("./hooks", () => ({
 		mutate: deleteMutate,
 	}),
 }));
+vi.mock("@/components/deletion/DeletionNotice", () => ({
+	DeleteReportsChoice: (props: {
+		checked: boolean;
+		onChange: (checked: boolean) => void;
+	}) => (
+		<input
+			type="checkbox"
+			checked={props.checked}
+			onChange={(e) => props.onChange(e.target.checked)}
+		/>
+	),
+	DeletionNotice: () => null,
+}));
 vi.mock("@/components/common/ConfirmModal", () => ({
 	ConfirmModal: (props: {
 		opened: boolean;
 		onConfirm: () => void;
+		detail?: ReactNode;
 		"data-testid"?: string;
 	}) =>
 		props.opened ? (
-			<button
-				type="button"
-				data-testid={`${props["data-testid"]}-confirm`}
-				onClick={props.onConfirm}
-			>
-				confirm
-			</button>
+			<>
+				{props.detail}
+				<button
+					type="button"
+					data-testid={`${props["data-testid"]}-confirm`}
+					onClick={props.onConfirm}
+				>
+					confirm
+				</button>
+			</>
 		) : null,
 }));
 
@@ -97,18 +115,38 @@ const confirmDelete = () => {
 describe("ConversationDangerZone delete", () => {
 	it("stays on the conversation when the delete is refused", () => {
 		deleteMutate.mockImplementation(
-			(_id: string, opts?: { onError?: (e: Error) => void }) =>
+			(_input: unknown, opts?: { onError?: (e: Error) => void }) =>
 				opts?.onError?.(new Error("403")),
 		);
 		renderZone();
 		confirmDelete();
 		expect(navigateMock).not.toHaveBeenCalled();
-		expect(deleteMutate).toHaveBeenCalledWith("c1", expect.anything());
+		expect(deleteMutate).toHaveBeenCalledWith(
+			{ conversationId: "c1", deleteReports: false },
+			expect.anything(),
+		);
+	});
+
+	it("asks for the reports to go only when ticked, and forgets it after", () => {
+		renderZone();
+		fireEvent.click(screen.getByTestId("conversation-delete-button"));
+		fireEvent.click(screen.getByRole("checkbox"));
+		fireEvent.click(screen.getByTestId("conversation-delete-modal-confirm"));
+		expect(deleteMutate).toHaveBeenLastCalledWith(
+			{ conversationId: "c1", deleteReports: true },
+			expect.anything(),
+		);
+		confirmDelete();
+		expect(deleteMutate).toHaveBeenLastCalledWith(
+			{ conversationId: "c1", deleteReports: false },
+			expect.anything(),
+		);
 	});
 
 	it("navigates to the list once the delete succeeds", () => {
 		deleteMutate.mockImplementation(
-			(_id: string, opts?: { onSuccess?: () => void }) => opts?.onSuccess?.(),
+			(_input: unknown, opts?: { onSuccess?: () => void }) =>
+				opts?.onSuccess?.(),
 		);
 		renderZone();
 		confirmDelete();

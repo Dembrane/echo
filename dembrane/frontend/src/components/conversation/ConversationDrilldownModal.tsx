@@ -26,7 +26,10 @@ import {
 	useUpdateConversationByIdMutation,
 	useUpdateConversationTagsMutation,
 } from "@/components/conversation/hooks";
-import { DeletionNotice } from "@/components/deletion/DeletionNotice";
+import {
+	DeleteReportsChoice,
+	DeletionNotice,
+} from "@/components/deletion/DeletionNotice";
 import { useProjectById } from "@/components/project/hooks";
 import type {
 	MonitorConversation,
@@ -102,6 +105,7 @@ const ConversationDrilldown = ({
 	const [name, setName] = useState(conversation.label ?? "");
 	const [tagIds, setTagIds] = useState<string[]>(conversation.tag_ids);
 	const [confirmOpened, confirm] = useDisclosure(false);
+	const [deleteReports, setDeleteReports] = useState(false);
 	const { workspaceId } = useParams();
 
 	const update = useUpdateConversationByIdMutation();
@@ -175,16 +179,19 @@ const ConversationDrilldown = ({
 	};
 
 	const handleDelete = () => {
-		del.mutate(conversation.id, {
-			onSuccess: () => {
-				posthog.capture("monitor_conversation_deleted", {
-					conversation_id: conversation.id,
-					project_id: projectId,
-				});
-				confirm.close();
-				onClose();
+		del.mutate(
+			{ conversationId: conversation.id, deleteReports },
+			{
+				onSuccess: () => {
+					posthog.capture("monitor_conversation_deleted", {
+						conversation_id: conversation.id,
+						project_id: projectId,
+					});
+					confirm.close();
+					onClose();
+				},
 			},
-		});
+		);
 	};
 
 	return (
@@ -246,7 +253,10 @@ const ConversationDrilldown = ({
 					color="red"
 					size="xs"
 					leftSection={<TrashIcon size={20} />}
-					onClick={confirm.open}
+					onClick={() => {
+						setDeleteReports(false);
+						confirm.open();
+					}}
 				>
 					<Trans>Delete</Trans>
 				</Button>
@@ -259,6 +269,13 @@ const ConversationDrilldown = ({
 				title={t`Delete conversation`}
 				message={
 					<DeletionNotice kind="conversation" workspaceId={workspaceId} />
+				}
+				detail={
+					<DeleteReportsChoice
+						workspaceId={workspaceId}
+						checked={deleteReports}
+						onChange={setDeleteReports}
+					/>
 				}
 				confirmLabel={<Trans>Delete</Trans>}
 				confirmColor="red"

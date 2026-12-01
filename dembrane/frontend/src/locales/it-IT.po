@@ -124,7 +124,7 @@ msgid "{0, plural, one {# conversation could not be added to this chat.} other {
 msgstr "{0, plural, one {Non è stato possibile aggiungere # conversazione a questa chat.} other {Non è stato possibile aggiungere # conversazioni a questa chat.}}"
 
 #. placeholder {0}: hiddenConversations.size
-#: src/components/map/MapPage.tsx:849
+#: src/components/map/MapPage.tsx:855
 msgid "{0, plural, one {# conversation is hidden from the map.} other {# conversations are hidden from the map.}}"
 msgstr "{0, plural, one {# conversazione è nascosta dalla mappa.} other {# conversazioni sono nascoste dalla mappa.}}"
 
@@ -241,7 +241,7 @@ msgid "{0, plural, one {# transcribing} other {# transcribing}}"
 msgstr "{0, plural, one {# in trascrizione} other {# in trascrizione}}"
 
 #. placeholder {0}: views?.total ?? 0
-#: src/routes/project/report/ProjectReportRoute.tsx:1074
+#: src/routes/project/report/ProjectReportRoute.tsx:1075
 msgid "{0, plural, one {# view} other {# views}}"
 msgstr "{0, plural, one {# visualizzazione} other {# visualizzazioni}}"
 
@@ -641,11 +641,11 @@ msgstr "{amount} predefinito"
 msgid "{amount} until {until}"
 msgstr "{amount} fino al {until}"
 
-#: src/components/map/MapPage.tsx:511
+#: src/components/map/MapPage.tsx:512
 msgid "{argumentCount, plural, one {# argument} other {# arguments}}"
 msgstr "{argumentCount, plural, one {# argomento} other {# argomenti}}"
 
-#: src/components/map/MapPage.tsx:510
+#: src/components/map/MapPage.tsx:511
 msgid "{argumentCount, plural, one {# argument} other {# arguments}} from {conversationCount, plural, one {# conversation} other {# conversations}}"
 msgstr "{argumentCount, plural, one {# argomento} other {# argomenti}} da {conversationCount, plural, one {# conversazione} other {# conversazioni}}"
 
@@ -985,7 +985,7 @@ msgstr "{tier}, account dello spazio di lavoro"
 msgid "{total, plural, one {{done} of # conversation} other {{done} of # conversations}}"
 msgstr "{total, plural, one {{done} su # conversazione} other {{done} su # conversazioni}}"
 
-#: src/components/conversation/hooks/index.ts:576
+#: src/components/conversation/hooks/index.ts:582
 msgid "{total, plural, one {Cleared {cleared} of # conversation} other {Cleared {cleared} of # conversations}}"
 msgstr "{total, plural, one {Cancellata {cleared} su # conversazione} other {Cancellate {cleared} su # conversazioni}}"
 
@@ -1005,7 +1005,7 @@ msgstr "{totalWorkspaces, plural, one {# spazio di lavoro} other {# spazi di lav
 msgid "{translated} of {total} translated, {failed} could not be translated"
 msgstr "{translated} di {total} tradotti, {failed} non è stato possibile tradurre"
 
-#: src/components/map/MapPage.tsx:788
+#: src/components/map/MapPage.tsx:794
 msgid "{unplacedCount, plural, one {# argument could not be placed on the map.} other {# arguments could not be placed on the map.}}"
 msgstr "{unplacedCount, plural, one {# argomento non può essere mostrato sulla mappa.} other {# argomenti non possono essere mostrati sulla mappa.}}"
 
@@ -1213,7 +1213,7 @@ msgstr "Un nuovo assistente e un monitor in diretta"
 msgid "A new free plan"
 msgstr "Un nuovo piano gratuito"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:467
+#: src/routes/project/report/ProjectReportRoute.tsx:468
 msgid "A new report will be automatically generated and published at the scheduled time."
 msgstr "A new report will be automatically generated and published at the scheduled time."
 
@@ -1357,7 +1357,7 @@ msgid "Accept the terms to continue"
 msgstr "Accetta i termini per continuare"
 
 #: src/components/conversation/LiveFunnelSection.tsx:52
-#: src/components/conversation/ConversationDrilldownModal.tsx:51
+#: src/components/conversation/ConversationDrilldownModal.tsx:54
 msgid "Accepted terms"
 msgstr "Termini accettati"
 
@@ -1854,7 +1854,7 @@ msgstr "Avanzate"
 #~ msgid "Advanced (Tips and best practices)"
 #~ msgstr "Advanced (Tips and best practices)"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:554
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:555
 msgid "Advanced details"
 msgstr "Dettagli avanzati"
 
@@ -1988,7 +1988,7 @@ msgstr "Tutte le conversazioni"
 #~ msgid "All Conversations"
 #~ msgstr "All Conversations"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:495
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:496
 msgid "all eligible project conversations"
 msgstr "tutte le conversazioni idonee del progetto"
 
@@ -2152,11 +2152,11 @@ msgstr "Ripristinata una formulazione precedente"
 #~ msgid "An email notification will be sent to {0} participant{1}. Do you want to proceed?"
 #~ msgstr "An email notification will be sent to {0} participant{1}. Do you want to proceed?"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1238
+#: src/routes/project/report/ProjectReportRoute.tsx:1242
 msgid "An email notification will be sent to {participantCount, plural, one {# participant} other {# participants}}. Do you want to proceed?"
 msgstr "Verrà inviata una notifica via email a {participantCount, plural, one {# partecipante} other {# partecipanti}}. Vuoi procedere?"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1248
+#: src/routes/project/report/ProjectReportRoute.tsx:1252
 msgid "An email notification will be sent to participants. Do you want to proceed?"
 msgstr "Verrà inviata una notifica via email ai partecipanti. Vuoi procedere?"
 
@@ -2203,11 +2203,11 @@ msgstr "Analizza"
 msgid "Analyse now"
 msgstr "Analizza ora"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:899
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:900
 msgid "Analysis"
 msgstr "Analisi"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:876
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:877
 msgid "Analysis | dembrane"
 msgstr "Analisi | dembrane"
 
@@ -2217,8 +2217,8 @@ msgstr "Analisi | dembrane"
 #~ msgid "Analysis runs"
 #~ msgstr "Esecuzioni di analisi"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:205
-#: src/routes/project/report/ProjectReportRoute.tsx:1089
+#: src/routes/project/report/ProjectReportRoute.tsx:206
+#: src/routes/project/report/ProjectReportRoute.tsx:1090
 msgid "Analytics"
 msgstr "Analytics"
 
@@ -2331,7 +2331,7 @@ msgstr "Qualsiasi tag"
 msgid "Anyone in your organisation can find this workspace. Admins can join; members can request access."
 msgstr "Chiunque nella tua organizzazione può trovare questo spazio di lavoro. Gli amministratori possono entrare; i membri possono richiedere l'accesso."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:967
+#: src/routes/project/report/ProjectReportRoute.tsx:968
 msgid "Anyone with the link can read it. No login, and no transcripts."
 msgstr "Chiunque abbia il link può leggerlo. Senza accesso e senza trascrizioni."
 
@@ -2452,7 +2452,7 @@ msgstr "Are you sure you want to delete this chat? This action cannot be undone.
 #~ msgid "Are you sure you want to delete this project? This action cannot be undone."
 #~ msgstr "Are you sure you want to delete this project? This action cannot be undone."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1263
+#: src/routes/project/report/ProjectReportRoute.tsx:1267
 msgid "Are you sure you want to delete this report? This action cannot be undone."
 msgstr "Are you sure you want to delete this report? This action cannot be undone."
 
@@ -2505,7 +2505,7 @@ msgstr "Albero degli argomenti"
 msgid "Argument tree (MST)"
 msgstr "Albero delle argomentazioni (MST)"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:71
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:72
 #: src/components/results/ResultsList.tsx:265
 #: src/components/results/curate/CurateTabs.tsx:19
 #: src/components/map/attributes.ts:128
@@ -2687,7 +2687,7 @@ msgstr "Audio"
 msgid "Audio and text uploads feed into conversation analysis."
 msgstr "I caricamenti audio e di testo confluiscono nell'analisi delle conversazioni."
 
-#: src/components/conversation/ConversationDangerZone.tsx:58
+#: src/components/conversation/ConversationDangerZone.tsx:63
 msgid "Audio download not available for anonymized conversations"
 msgstr "Audio download not available for anonymized conversations"
 
@@ -2820,7 +2820,7 @@ msgstr "Assente"
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:762
 #: src/routes/project/CreateProjectRoute.tsx:528
 #: src/routes/project/CreateProjectRoute.tsx:767
-#: src/routes/project/report/ProjectReportRoute.tsx:500
+#: src/routes/project/report/ProjectReportRoute.tsx:501
 #: src/routes/organisation/OrganisationRoute.tsx:719
 #: src/routes/onboarding/OnboardingRoute.tsx:551
 #: src/routes/auth/Register.tsx:303
@@ -2942,7 +2942,7 @@ msgstr "Prima di finire"
 #: src/components/report/UpdateReportModalButton.tsx:200
 #: src/components/report/CreateReportForm.tsx:241
 #: src/components/project/ProjectExperimentalSection.tsx:56
-#: src/components/map/MapPage.tsx:680
+#: src/components/map/MapPage.tsx:681
 #: src/components/conversation/RetranscribeConversation.tsx:180
 #: src/components/chat/ChatModeSelector.tsx:105
 #: src/components/chat/AgenticIntroModal.tsx:25
@@ -3129,7 +3129,7 @@ msgstr "Chiamate non associate ad alcun account"
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:762
 #: src/routes/project/ProjectsHome.tsx:454
 #: src/routes/project/CreateProjectRoute.tsx:498
-#: src/routes/project/report/ProjectReportRoute.tsx:281
+#: src/routes/project/report/ProjectReportRoute.tsx:282
 #: src/routes/organisation/OrganisationRoute.tsx:1846
 #: src/routes/organisation/OrganisationRoute.tsx:1869
 #: src/routes/organisation/OrganisationRoute.tsx:1892
@@ -3227,7 +3227,7 @@ msgstr "Annulla piano"
 msgid "Cancel request"
 msgstr "Annulla richiesta"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:535
+#: src/routes/project/report/ProjectReportRoute.tsx:536
 msgid "Cancel schedule"
 msgstr "Cancel schedule"
 
@@ -3259,7 +3259,7 @@ msgstr "Se annulli, il tuo piano non si rinnoverà. Mantieni {0} fino al termine
 msgid "Cannot add empty conversation"
 msgstr "Cannot add empty conversation"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:514
+#: src/routes/project/report/ProjectReportRoute.tsx:515
 msgid "Cannot reschedule within 10 minutes of the scheduled time"
 msgstr "Cannot reschedule within 10 minutes of the scheduled time"
 
@@ -3586,15 +3586,15 @@ msgstr "Controllo della sessione in corso."
 msgid "Checking…"
 msgstr "Verifica in corso…"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:573
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:792
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:574
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:793
 msgid "Checks"
 msgstr "Verifiche"
 
 #~ msgid "Choose a card to continue."
 #~ msgstr "Scegli una scheda per continuare."
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:527
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:528
 msgid "Choose a conversation"
 msgstr "Scegli una conversazione"
 
@@ -3792,7 +3792,7 @@ msgstr "Clone project"
 #~ msgstr "Clone Project"
 
 #: src/theme.tsx:319
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:808
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:809
 #: src/components/results/ResultRow.tsx:432
 #: src/components/results/ResultRow.tsx:435
 #: src/components/results/ResultItem.tsx:860
@@ -4008,7 +4008,7 @@ msgstr "Conferma password"
 #~ msgid "Confirm Publishing"
 #~ msgstr "Confirm Publishing"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:492
+#: src/routes/project/report/ProjectReportRoute.tsx:493
 msgid "Confirm reschedule"
 msgstr "Confirm reschedule"
 
@@ -4075,7 +4075,7 @@ msgstr "Il trattamento basato sul consenso è attivo senza link all'informativa 
 #~ msgid "Consolidated argument"
 #~ msgstr ""
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:72
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:73
 msgid "Consolidated arguments"
 msgstr "Argomenti consolidati"
 
@@ -4167,7 +4167,7 @@ msgstr "conversation"
 #: src/components/results/curate/ArgumentsTab.tsx:236
 #: src/components/map/attributes.ts:422
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:431
-#: src/components/conversation/ConversationDrilldownModal.tsx:298
+#: src/components/conversation/ConversationDrilldownModal.tsx:315
 #: src/components/chat/ChatHistoryMessage.tsx:180
 msgid "Conversation"
 msgstr "Conversazione"
@@ -4179,7 +4179,7 @@ msgstr "Conversazione"
 msgid "Conversation {0}"
 msgstr "Conversazione {0}"
 
-#: src/components/conversation/hooks/index.ts:421
+#: src/components/conversation/hooks/index.ts:427
 msgid "Conversation added to chat"
 msgstr "Conversation added to chat"
 
@@ -4208,7 +4208,7 @@ msgstr "I nomi delle conversazioni compaiono nella Libreria e la schermata final
 msgid "Conversation pages and data loading are streamlined."
 msgstr "Le pagine delle conversazioni e il caricamento dei dati sono stati ottimizzati."
 
-#: src/components/conversation/hooks/index.ts:529
+#: src/components/conversation/hooks/index.ts:535
 msgid "Conversation removed from chat"
 msgstr "Conversation removed from chat"
 
@@ -4271,7 +4271,7 @@ msgstr "conversations"
 msgid "Conversations"
 msgstr "Conversations"
 
-#: src/components/conversation/hooks/index.ts:565
+#: src/components/conversation/hooks/index.ts:571
 msgid "Conversations cleared"
 msgstr "Conversazioni cancellate"
 
@@ -4296,7 +4296,7 @@ msgstr "Conversazioni: {0}"
 msgid "participant.refine.cooling.down"
 msgstr "Cooling down. Available in {0}"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1041
+#: src/routes/project/report/ProjectReportRoute.tsx:1042
 #: src/portal/components/ParticipantShareModal.tsx:111
 #: src/portal/components/start/InAppBrowserNotice.tsx:66
 #: src/portal/components/conversation/text/ParticipantConversationText.tsx:237
@@ -4357,7 +4357,7 @@ msgstr "Copia il link"
 #~ msgid "Copy link to clipboard"
 #~ msgstr "Copy link to clipboard"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1043
+#: src/routes/project/report/ProjectReportRoute.tsx:1044
 msgid "Copy report content"
 msgstr "Copy report content"
 
@@ -4515,7 +4515,7 @@ msgstr "Impossibile rieseguire Popcorn"
 msgid "Could not run popcorn"
 msgstr "Impossibile avviare Popcorn"
 
-#: src/components/conversation/ConversationDrilldownModal.tsx:141
+#: src/components/conversation/ConversationDrilldownModal.tsx:145
 msgid "Could not save"
 msgstr "Impossibile salvare"
 
@@ -4530,7 +4530,7 @@ msgstr "Non abbiamo salvato il feedback"
 #~ msgid "Could not save popcorn settings"
 #~ msgstr ""
 
-#: src/components/conversation/ConversationDrilldownModal.tsx:166
+#: src/components/conversation/ConversationDrilldownModal.tsx:170
 msgid "Could not save tags"
 msgstr "Impossibile salvare i tag"
 
@@ -4754,14 +4754,14 @@ msgstr "Crea report"
 msgid "Create template"
 msgstr "Create template"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:398
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:399
 msgid "Create the presentation settings to choose how Popcorn phrases should sound. This does not prepare any results."
 msgstr "Definisci le impostazioni di presentazione per scegliere il tono delle frasi di Popcorn. Questa operazione non elabora i risultati."
 
 #~ msgid "Create View"
 #~ msgstr "Create View"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:408
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:409
 msgid "Create voice settings"
 msgstr "Crea impostazioni vocali"
 
@@ -5022,7 +5022,7 @@ msgstr "Predefinito: {defaultEdges}"
 msgid "Default {defaultNodes}"
 msgstr "Predefinito: {defaultNodes}"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:271
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:272
 msgid "Default: {defaultValue}"
 msgstr "Predefinito: {defaultValue}"
 
@@ -5030,16 +5030,16 @@ msgstr "Predefinito: {defaultValue}"
 msgid "Delegate multi-step analysis with live tool execution"
 msgstr "Delegate multi-step analysis with live tool execution"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1264
+#: src/routes/project/report/ProjectReportRoute.tsx:1268
 #: src/portal/components/conversation/UserChunkMessage.tsx:100
 #: src/components/workspace/OrganisationProjectsTable.tsx:164
 #: src/components/project/ProjectTagsInput.tsx:121
 #: src/components/project/ProjectDangerZone.tsx:180
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:591
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:625
-#: src/components/conversation/ConversationDrilldownModal.tsx:251
-#: src/components/conversation/ConversationDrilldownModal.tsx:263
-#: src/components/conversation/ConversationDangerZone.tsx:106
+#: src/components/conversation/ConversationDrilldownModal.tsx:261
+#: src/components/conversation/ConversationDrilldownModal.tsx:280
+#: src/components/conversation/ConversationDangerZone.tsx:121
 #: src/components/chat/TemplatesModal.tsx:429
 #: src/components/chat/TemplatesModal.tsx:521
 #: src/components/chat/TemplatesModal.tsx:632
@@ -5061,9 +5061,9 @@ msgstr "Eliminare {0}?"
 msgid "Delete chat"
 msgstr "Delete chat"
 
-#: src/components/conversation/ConversationDrilldownModal.tsx:259
-#: src/components/conversation/ConversationDangerZone.tsx:91
-#: src/components/conversation/ConversationDangerZone.tsx:101
+#: src/components/conversation/ConversationDrilldownModal.tsx:269
+#: src/components/conversation/ConversationDangerZone.tsx:99
+#: src/components/conversation/ConversationDangerZone.tsx:109
 msgid "Delete conversation"
 msgstr "Delete conversation"
 
@@ -5080,8 +5080,8 @@ msgstr "Delete project"
 #~ msgid "Delete Project"
 #~ msgstr "Delete Project"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1053
-#: src/routes/project/report/ProjectReportRoute.tsx:1262
+#: src/routes/project/report/ProjectReportRoute.tsx:1054
+#: src/routes/project/report/ProjectReportRoute.tsx:1266
 msgid "Delete report"
 msgstr "Delete report"
 
@@ -5472,13 +5472,13 @@ msgstr "Scarica tutte le trascrizioni"
 msgid "Download as"
 msgstr "Download as"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1015
+#: src/routes/project/report/ProjectReportRoute.tsx:1016
 msgid "Download as PDF"
 msgstr "Scarica come PDF"
 
 #: src/components/conversation/ProjectConversationsPanel.tsx:363
 #: src/components/conversation/ProjectConversationsPanel.tsx:367
-#: src/components/conversation/ConversationDangerZone.tsx:80
+#: src/components/conversation/ConversationDangerZone.tsx:85
 msgid "Download audio"
 msgstr "Download audio"
 
@@ -5694,7 +5694,7 @@ msgstr "Modifica obiettivo"
 msgid "Edit methodology"
 msgstr "Modifica metodologia"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1126
+#: src/routes/project/report/ProjectReportRoute.tsx:1127
 msgid "Edit mode"
 msgstr "Edit mode"
 
@@ -5837,11 +5837,11 @@ msgstr "email@work.com"
 #~ msgid "Embed in a webpage"
 #~ msgstr "Incorpora in una pagina web"
 
-#: src/components/map/MapPage.tsx:105
+#: src/components/map/MapPage.tsx:106
 msgid "Embedding arguments"
 msgstr "Incorporamento argomenti"
 
-#: src/components/map/MapPage.tsx:104
+#: src/components/map/MapPage.tsx:105
 msgid "Embedding arguments {done} of {total}"
 msgstr "Incorporamento argomenti: {done} di {total}"
 
@@ -5980,7 +5980,7 @@ msgid "Entered by the participant on the portal"
 msgstr "Entered by the participant on the portal"
 
 #: src/components/conversation/LiveFunnelSection.tsx:53
-#: src/components/conversation/ConversationDrilldownModal.tsx:53
+#: src/components/conversation/ConversationDrilldownModal.tsx:56
 msgid "Entered details"
 msgstr "Dettagli inseriti"
 
@@ -6135,7 +6135,7 @@ msgstr "Esempio di payload del webhook"
 msgid "Exceeds seat cap. Overage billing applies."
 msgstr "Supera il limite di posti. Si applicano costi per l'eccedenza."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1133
+#: src/routes/project/report/ProjectReportRoute.tsx:1134
 #: src/routes/project/canvas/CanvasRoute.tsx:613
 #: src/routes/project/canvas/CanvasRoute.tsx:618
 msgid "Exit fullscreen"
@@ -6294,7 +6294,7 @@ msgstr "Stato di veridicità"
 msgid "Factual status does not apply to this object."
 msgstr "Lo stato di veridicità non si applica a questo elemento."
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:99
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:100
 #: src/routes/admin/AdminSettingsRoute.tsx:2416
 #: src/routes/admin/AdminSettingsRoute.tsx:2478
 #: src/features/sidebar/primitives/NavItem.tsx:285
@@ -6319,8 +6319,8 @@ msgstr "Failed to add conversations to context"
 #~ msgid "Failed to approve outcome. Please try again."
 #~ msgstr "Failed to approve outcome. Please try again."
 
-#: src/components/conversation/hooks/index.ts:556
-#: src/components/conversation/hooks/index.ts:572
+#: src/components/conversation/hooks/index.ts:562
+#: src/components/conversation/hooks/index.ts:578
 msgid "Failed to clear conversations"
 msgstr "Impossibile cancellare le conversazioni"
 
@@ -6422,11 +6422,11 @@ msgstr "Failed to remove avatar"
 msgid "Failed to remove logo"
 msgstr "Failed to remove logo"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:483
+#: src/routes/project/report/ProjectReportRoute.tsx:484
 msgid "Failed to reschedule. Please choose a time further in the future and try again."
 msgstr "Riprogrammazione non riuscita. Scegli un orario più avanti e riprova."
 
-#: src/components/conversation/hooks/index.ts:677
+#: src/components/conversation/hooks/index.ts:683
 msgid "Failed to retranscribe conversation. Please try again."
 msgstr "Failed to retranscribe conversation. Please try again."
 
@@ -6874,7 +6874,7 @@ msgstr "Schermo intero"
 msgid "Full transcript (when available)"
 msgstr "Full transcript (when available)"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1133
+#: src/routes/project/report/ProjectReportRoute.tsx:1134
 msgid "Fullscreen"
 msgstr "Fullscreen"
 
@@ -6942,11 +6942,11 @@ msgstr "Genera automaticamente i titoli delle conversazioni, con l'opzione di di
 #~ msgstr "Generate library"
 
 #: src/components/map/attributes.ts:126
-#: src/components/map/MapPage.tsx:155
+#: src/components/map/MapPage.tsx:156
 msgid "Generate map"
 msgstr "Genera mappa"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:510
+#: src/routes/project/report/ProjectReportRoute.tsx:511
 #: src/components/report/UpdateReportModalButton.tsx:349
 #: src/components/report/CreateReportForm.tsx:350
 msgid "Generate now"
@@ -6996,7 +6996,7 @@ msgstr "Generato dalla trascrizione. Puoi modificarlo."
 msgid "Generating"
 msgstr "Generazione in corso"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:306
+#: src/routes/project/report/ProjectReportRoute.tsx:307
 msgid "Generating report..."
 msgstr "Generating report..."
 
@@ -7004,7 +7004,7 @@ msgstr "Generating report..."
 msgid "Generating the summary. Please wait..."
 msgstr "Generating the summary. Please wait..."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:259
+#: src/routes/project/report/ProjectReportRoute.tsx:260
 msgid "Generating your report..."
 msgstr "Generating your report..."
 
@@ -7185,8 +7185,8 @@ msgstr "Guida la stesura del report con le tue istruzioni."
 msgid "Guide the report"
 msgstr "Guide the report"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:331
-#: src/routes/project/report/ProjectReportRoute.tsx:1116
+#: src/routes/project/report/ProjectReportRoute.tsx:332
+#: src/routes/project/report/ProjectReportRoute.tsx:1117
 msgid "Guided"
 msgstr "Guidato"
 
@@ -7270,7 +7270,7 @@ msgstr "Nascondi dettagli"
 msgid "Hide from this presentation"
 msgstr "Nascondi da questa presentazione"
 
-#: src/components/map/MapPage.tsx:799
+#: src/components/map/MapPage.tsx:805
 msgid "Hide missing arguments"
 msgstr "Nascondi gli argomenti mancanti"
 
@@ -7596,7 +7596,7 @@ msgstr "Posta in arrivo"
 msgid "incl. {deleted} from removed accounts"
 msgstr "incl. {deleted} da account rimossi"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:970
+#: src/routes/project/report/ProjectReportRoute.tsx:971
 msgid "Include portal link"
 msgstr "Include portal link"
 
@@ -7638,11 +7638,11 @@ msgstr "Innovator o superiore"
 #~ msgid "Inputs"
 #~ msgstr "Input"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:518
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:519
 msgid "Inputs and instructions"
 msgstr "Input e istruzioni"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:774
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:775
 msgid "Inputs: {inputRevisions}"
 msgstr "Input: {inputRevisions}"
 
@@ -7663,7 +7663,7 @@ msgstr "insight {0}"
 #~ msgid "Inspect evidence or hide a finding from this presentation. Shared results stay available in Analysis."
 #~ msgstr ""
 
-#: src/components/map/MapPage.tsx:801
+#: src/components/map/MapPage.tsx:807
 msgid "Inspect missing arguments"
 msgstr "Guarda gli argomenti mancanti"
 
@@ -8009,7 +8009,7 @@ msgstr "Ti sei unito a {subjectName}"
 msgid "Joined as admin"
 msgstr "Accesso effettuato come amministratore"
 
-#: src/components/conversation/ConversationDrilldownModal.tsx:55
+#: src/components/conversation/ConversationDrilldownModal.tsx:58
 msgid "Joined the conversation"
 msgstr "Ha partecipato alla conversazione"
 
@@ -8193,7 +8193,7 @@ msgstr "Language"
 msgid "Last active {lastActiveAt}"
 msgstr "Ultima attività: {lastActiveAt}"
 
-#: src/components/conversation/ConversationDrilldownModal.tsx:59
+#: src/components/conversation/ConversationDrilldownModal.tsx:62
 msgid "Last audio"
 msgstr "Ultimo audio"
 
@@ -8240,7 +8240,7 @@ msgstr "Ultimo aggiornamento {0}"
 msgid "Last used"
 msgstr "Ultimo utilizzo"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:329
+#: src/routes/project/report/ProjectReportRoute.tsx:330
 msgid "Latest"
 msgstr "Latest"
 
@@ -8628,11 +8628,11 @@ msgstr "Caricamento presentazione"
 #~ msgid "Loading templates"
 #~ msgstr "Caricamento dei modelli"
 
-#: src/components/map/MapPage.tsx:562
+#: src/components/map/MapPage.tsx:563
 msgid "Loading the map."
 msgstr "Caricamento della mappa."
 
-#: src/components/map/MapPage.tsx:868
+#: src/components/map/MapPage.tsx:874
 msgid "Loading the new scope. The current map stays until then."
 msgstr "Caricamento del nuovo ambito. La mappa attuale rimane visibile fino ad allora."
 
@@ -8654,7 +8654,7 @@ msgstr "Caricamento degli spazi di lavoro…"
 
 #: src/components/conversation/ProjectConversationsPanel.tsx:138
 #: src/components/conversation/ConversationAccordion.tsx:119
-#: src/components/conversation/hooks/index.ts:394
+#: src/components/conversation/hooks/index.ts:400
 msgid "Loading..."
 msgstr "Loading..."
 
@@ -8885,7 +8885,7 @@ msgstr "Sono state avviate molte mappe proprio ora. Riprova tra un attimo."
 
 #: src/routes/project/present/blockLabel.ts:6
 #: src/features/sidebar/views/project/ProjectHomeView.tsx:155
-#: src/components/map/MapPage.tsx:677
+#: src/components/map/MapPage.tsx:678
 #: src/components/map/panels/MapSettingsMenu.tsx:405
 msgid "Map"
 msgstr "Mappa"
@@ -8914,7 +8914,7 @@ msgstr "Visualizzazione della mappa"
 msgid "Map failed"
 msgstr "Mappa non riuscita"
 
-#: src/components/map/MapPage.tsx:604
+#: src/components/map/MapPage.tsx:605
 msgid "Map reads this project's transcripts, finds the arguments people make, and places related arguments close together. Generate a map to explore them."
 msgstr "Mappa legge le trascrizioni di questo progetto, trova le argomentazioni delle persone e posiziona quelle correlate vicine tra loro. Genera una mappa per esplorarle."
 
@@ -8972,7 +8972,7 @@ msgstr "Segna formazione come completata"
 msgid "Marks {orgName} as a partner. Its workspaces self-identify internal vs external client use on creation."
 msgstr "Segna {orgName} come partner. I suoi spazi di lavoro specificheranno alla creazione se l'uso è interno o per clienti esterni."
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:281
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:282
 msgid "max {maximum}"
 msgstr "max {maximum}"
 
@@ -9114,7 +9114,7 @@ msgstr "Microphone access is still denied. Please check your settings and try ag
 msgid "min"
 msgstr "min"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:276
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:277
 msgid "min {minimum}"
 msgstr "min {minimum}"
 
@@ -9170,7 +9170,7 @@ msgstr "more"
 msgid "More"
 msgstr "Altro"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1024
+#: src/routes/project/report/ProjectReportRoute.tsx:1025
 msgid "More actions"
 msgstr "More actions"
 
@@ -9402,7 +9402,7 @@ msgstr "Ti servono più accessi? Chiedi a chi ti ha invitato di aggiungerti all'
 msgid "Needs attention"
 msgstr "Richiede attenzione"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:100
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:101
 msgid "Needs review"
 msgstr "Da rivedere"
 
@@ -9607,7 +9607,7 @@ msgstr "Nessun costo IA registrato questo mese."
 msgid "No arguments saved yet."
 msgstr "Nessun argomento ancora salvato."
 
-#: src/components/map/MapPage.tsx:623
+#: src/components/map/MapPage.tsx:624
 #: src/components/map/panels/BudgetStates.tsx:9
 msgid "No arguments were found in this project's conversations."
 msgstr "Non sono stati trovati argomenti nelle conversazioni di questo progetto."
@@ -9673,7 +9673,7 @@ msgstr "No collections found"
 msgid "No colour"
 msgstr "Nessun colore"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:250
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:251
 msgid "No configurable parameters."
 msgstr "Nessun parametro configurabile."
 
@@ -9786,7 +9786,7 @@ msgstr "Nessun argomento collegato."
 msgid "No logo set. dembrane default will be used."
 msgstr "Nessun logo impostato. Verrà usato quello predefinito di dembrane."
 
-#: src/components/map/MapPage.tsx:600
+#: src/components/map/MapPage.tsx:601
 msgid "No map has been generated for this project yet."
 msgstr "Non è ancora stata generata alcuna mappa per questo progetto."
 
@@ -9910,7 +9910,7 @@ msgstr "Ancora nessun popcorn. Appariranno dopo la prima analisi."
 #~ msgid "No prepared results yet"
 #~ msgstr "Nessun risultato pronto"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:178
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:179
 msgid "No prepared results yet. Open Recipes to prepare results from this project's eligible conversations."
 msgstr "Ancora nessun risultato pronto. Apri Ricette per elaborare i risultati delle conversazioni idonee di questo progetto."
 
@@ -9950,7 +9950,7 @@ msgstr "Ancora nessuna citazione"
 msgid "No recent activity. Participants appear here when they scan the QR code, followed by their live recordings, transcription progress and errors."
 msgstr "Nessuna attività recente. I partecipanti compaiono qui quando scansionano il codice QR, seguiti dalle loro registrazioni dal vivo, dall'avanzamento della trascrizione e dagli errori."
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:583
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:584
 msgid "No recipe checks declared."
 msgstr "Nessun controllo della ricetta dichiarato."
 
@@ -9970,7 +9970,7 @@ msgstr "Nessun dato del report disponibile"
 msgid "No report found"
 msgstr "No report found"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:926
+#: src/routes/project/report/ProjectReportRoute.tsx:927
 msgid "No reports yet"
 msgstr "No reports yet"
 
@@ -9981,7 +9981,7 @@ msgstr "No results"
 #~ msgid "No runs yet"
 #~ msgstr "Nessuna esecuzione ancora"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:843
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:844
 msgid "No runs yet. Preparation and updates will appear here."
 msgstr "Ancora nessuna esecuzione. La preparazione e gli aggiornamenti appariranno qui."
 
@@ -10566,7 +10566,7 @@ msgstr "Apri documentazione della chat"
 
 #: src/components/conversation/ProjectConversationsPanel.tsx:397
 #: src/components/conversation/ProjectConversationsPanel.tsx:401
-#: src/components/conversation/ConversationDrilldownModal.tsx:241
+#: src/components/conversation/ConversationDrilldownModal.tsx:248
 #: src/components/chat/ChatHistoryMessage.tsx:190
 msgid "Open conversation"
 msgstr "Apri conversazione"
@@ -10604,7 +10604,7 @@ msgstr "Apri nella libreria"
 msgid "Open link"
 msgstr "Apri link"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:158
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:159
 #: src/features/processes/copy.ts:28
 #: src/components/map/panels/BudgetStates.tsx:53
 msgid "Open map"
@@ -10918,7 +10918,7 @@ msgstr "Outcomes"
 #~ msgid "Output objects"
 #~ msgstr "Oggetti di output"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:777
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:778
 msgid "Output objects: {outputObjects}"
 msgstr "Oggetti di output: {outputObjects}"
 
@@ -11016,7 +11016,7 @@ msgstr "Funzionalità per i partecipanti"
 #~ msgid "Participant Features"
 #~ msgstr "Participant Features"
 
-#: src/components/conversation/ConversationDrilldownModal.tsx:193
+#: src/components/conversation/ConversationDrilldownModal.tsx:200
 msgid "Participant name"
 msgstr "Nome del partecipante"
 
@@ -11516,7 +11516,7 @@ msgstr "Risposta scadente"
 
 #: src/routes/project/present/blockLabel.ts:7
 #: src/routes/project/library/LibraryRoute.tsx:95
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:406
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:407
 #: src/features/sidebar/views/project/ProjectHomeView.tsx:144
 #: src/components/results/ResultsList.tsx:44
 #: src/components/results/curate/CurateTabs.tsx:11
@@ -11551,7 +11551,7 @@ msgstr "Impossibile caricare Popcorn"
 msgid "Popcorn phrase"
 msgstr "Frase Popcorn"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:73
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:74
 msgid "Popcorn phrases"
 msgstr "Frasi Popcorn"
 
@@ -11663,7 +11663,7 @@ msgstr "Preferisci parlare? Premi registra e dillo a voce."
 #~ msgid "Preparation and updates will appear here."
 #~ msgstr "La preparazione e gli aggiornamenti appariranno qui."
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:464
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:465
 msgid "Prepare"
 msgstr "Prepara"
 
@@ -11679,7 +11679,7 @@ msgstr "Preparato da un'analisi"
 msgid "Prepared by an analysis run, {day}"
 msgstr "Preparato da un'analisi, {day}"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:606
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:607
 msgid "Preparing"
 msgstr "Preparazione in corso"
 
@@ -12051,14 +12051,14 @@ msgstr "Provider: {provider}"
 msgid "Public page"
 msgstr "Pagina pubblica"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1254
+#: src/routes/project/report/ProjectReportRoute.tsx:1258
 msgid "Publish"
 msgstr "Publish"
 
 #~ msgid "Publish changes"
 #~ msgstr "Pubblica le modifiche"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1235
+#: src/routes/project/report/ProjectReportRoute.tsx:1239
 msgid "Publish report"
 msgstr "Pubblica report"
 
@@ -12099,7 +12099,7 @@ msgstr "Domanda"
 msgid "Questions about how dembrane works, not only about your data."
 msgstr "Domande su come funziona dembrane, non solo sui tuoi dati."
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:101
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:102
 msgid "Queued"
 msgstr "In coda"
 
@@ -12204,7 +12204,7 @@ msgstr "Leggi gli aggiornamenti di prodotto nella dashboard."
 msgid "Read replies as they arrive."
 msgstr "Leggi le risposte man mano che arrivano."
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:902
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:903
 msgid "Read shared findings, inspect their evidence and see how they were produced."
 msgstr "Leggi i risultati condivisi, esamina le prove e scopri come sono stati ricavati."
 
@@ -12217,7 +12217,7 @@ msgstr "Leggi la guida alla risoluzione dei problemi per trascrizioni e riassunt
 msgid "Read-only"
 msgstr "Sola lettura"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:559
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:560
 msgid "Read-only steps"
 msgstr "Passaggi di sola lettura"
 
@@ -12246,11 +12246,11 @@ msgstr "Lettura di una competenza"
 msgid "Reading a transcript"
 msgstr "Lettura di una trascrizione"
 
-#: src/components/map/MapPage.tsx:112
+#: src/components/map/MapPage.tsx:113
 msgid "Reading conversations"
 msgstr "Lettura delle conversazioni"
 
-#: src/components/map/MapPage.tsx:111
+#: src/components/map/MapPage.tsx:112
 msgid "Reading conversations {done} of {total}"
 msgstr "Lettura delle conversazioni: {done} di {total}"
 
@@ -12281,7 +12281,7 @@ msgstr "Leggo quello che hai scritto…"
 #~ msgid "Reads every 2 minutes. Refresh reads now."
 #~ msgstr "Legge ogni 2 minuti. Aggiorna per leggere ora."
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:102
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:103
 #: src/features/sidebar/primitives/NavItem.tsx:285
 msgid "Ready"
 msgstr "Pronto"
@@ -12333,11 +12333,11 @@ msgstr "Ricetta: {recipe}"
 msgid "Recipe: not recorded"
 msgstr "Ricetta: non registrata"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:927
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:929
 msgid "Recipes"
 msgstr "Ricette"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:686
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:687
 msgid "Recipes could not be loaded."
 msgstr "Impossibile caricare le ricette."
 
@@ -12518,10 +12518,10 @@ msgstr "Aggiornamento in corso…"
 #: src/routes/project/conversation/ProjectConversationRoute.tsx:513
 #: src/routes/project/chat/ProjectChatRoute.tsx:765
 #: src/routes/project/canvas/CanvasRoute.tsx:697
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:635
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:636
 #: src/components/popcorn/PopcornActions.tsx:70
 #: src/components/popcorn/PopcornActions.tsx:96
-#: src/components/map/MapPage.tsx:153
+#: src/components/map/MapPage.tsx:154
 #: src/components/conversation/ConversationEdit.tsx:455
 #: src/components/conversation/ConversationEdit.tsx:524
 msgid "Regenerate"
@@ -12778,7 +12778,7 @@ msgid "report"
 msgstr "report"
 
 #: src/routes/project/ProjectHomeRoute.tsx:115
-#: src/routes/project/report/ProjectReportRoute.tsx:174
+#: src/routes/project/report/ProjectReportRoute.tsx:175
 #: src/features/sidebar/views/project/ProjectHomeView.tsx:162
 #: src/components/report/ReportRenderer.tsx:65
 msgid "Report"
@@ -12823,12 +12823,12 @@ msgstr "Report generation cancelled"
 msgid "Report generation continues in the background with a visible status."
 msgstr "La generazione del report continua in background con uno stato visibile."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:237
+#: src/routes/project/report/ProjectReportRoute.tsx:238
 msgid "Report generation in progress..."
 msgstr "Report generation in progress..."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:758
-#: src/routes/project/report/ProjectReportRoute.tsx:1200
+#: src/routes/project/report/ProjectReportRoute.tsx:759
+#: src/routes/project/report/ProjectReportRoute.tsx:1204
 msgid "Report generation was cancelled. You can start a new report below."
 msgstr "Report generation was cancelled. You can start a new report below."
 
@@ -12856,7 +12856,7 @@ msgstr "Report non generato"
 msgid "Report ready"
 msgstr "Report pronto"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:464
+#: src/routes/project/report/ProjectReportRoute.tsx:465
 msgid "Report scheduled"
 msgstr "Report scheduled"
 
@@ -12884,7 +12884,7 @@ msgstr "Report aggiornato"
 msgid "Report updated · {0}"
 msgstr "Report aggiornato · {0}"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:886
+#: src/routes/project/report/ProjectReportRoute.tsx:887
 msgid "Reports"
 msgstr "Reports"
 
@@ -12997,12 +12997,12 @@ msgstr "Required"
 #~ msgid "Rerun popcorn?"
 #~ msgstr "Eseguire di nuovo il Popcorn?"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:525
+#: src/routes/project/report/ProjectReportRoute.tsx:526
 #: src/components/training/TrainingRowActions.tsx:150
 msgid "Reschedule"
 msgstr "Reschedule"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:477
+#: src/routes/project/report/ProjectReportRoute.tsx:478
 msgid "Reschedule to"
 msgstr "Riprogramma per"
 
@@ -13109,14 +13109,14 @@ msgstr "Quella formulazione viene ripristinata."
 #~ msgid "Result type"
 #~ msgstr ""
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:924
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:926
 #: src/components/popcorn/PopcornLanguageSettings.tsx:131
 #: src/components/map/panels/ResultList.tsx:40
 msgid "Results"
 msgstr "Risultati"
 
 #: src/routes/project/present/PresentResultsPanel.tsx:166
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:167
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:168
 msgid "Results could not be loaded."
 msgstr "Non è stato possibile caricare i risultati."
 
@@ -13195,7 +13195,7 @@ msgstr "Retranscription started. New conversation will be available soon."
 msgid "Return home"
 msgstr "Torna alla home"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:910
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:911
 msgid "Return to presentation"
 msgstr "Torna alla presentazione"
 
@@ -13333,7 +13333,7 @@ msgstr "Rows per page"
 msgid "Run"
 msgstr "Esegui"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:617
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:618
 msgid "Run again from scratch"
 msgstr "Esegui di nuovo da capo"
 
@@ -13341,19 +13341,19 @@ msgstr "Esegui di nuovo da capo"
 msgid "run an analysis"
 msgstr "eseguire un'analisi"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:741
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:747
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:742
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:748
 msgid "Run details could not be loaded."
 msgstr "Impossibile caricare i dettagli dell'esecuzione."
 
 #~ msgid "Run fresh generation"
 #~ msgstr "Genera di nuovo"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:824
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:825
 msgid "Run history could not be loaded."
 msgstr "Impossibile caricare la cronologia delle esecuzioni."
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:622
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:623
 msgid "Run this recipe again for {scopeLabel}. Existing published results stay visible until the fresh generation is ready."
 msgstr "Esegui di nuovo questa ricetta per {scopeLabel}. I risultati pubblicati attuali rimarranno visibili fino a quando la nuova generazione non sarà pronta."
 
@@ -13361,12 +13361,12 @@ msgstr "Esegui di nuovo questa ricetta per {scopeLabel}. I risultati pubblicati 
 msgid "Run transcription again for an existing conversation."
 msgstr "Esegui di nuovo la trascrizione per una conversazione esistente."
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:103
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:104
 #: src/components/chat/AgenticChatPanel.tsx:445
 msgid "Running"
 msgstr "In esecuzione"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:930
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:932
 msgid "Runs"
 msgstr "Esecuzioni"
 
@@ -13461,7 +13461,7 @@ msgstr "Save template"
 #: src/routes/organisation/OrganisationRoute.tsx:1136
 #: src/routes/admin/AdminSettingsRoute.tsx:457
 #: src/components/workspace/WorkspaceDataOwnershipSection.tsx:108
-#: src/components/conversation/ConversationDrilldownModal.tsx:147
+#: src/components/conversation/ConversationDrilldownModal.tsx:151
 msgid "Saved"
 msgstr "Salvato"
 
@@ -13527,7 +13527,7 @@ msgid "Scanned {0} times"
 msgstr "Scansionato {0} volte"
 
 #: src/components/conversation/LiveFunnelSection.tsx:51
-#: src/components/conversation/ConversationDrilldownModal.tsx:49
+#: src/components/conversation/ConversationDrilldownModal.tsx:52
 msgid "Scanned the QR"
 msgstr "Ha scansionato il QR"
 
@@ -13928,7 +13928,7 @@ msgid "Select Project"
 msgstr "Select Project"
 
 #: src/components/conversation/ConversationEdit.tsx:475
-#: src/components/conversation/ConversationDrilldownModal.tsx:204
+#: src/components/conversation/ConversationDrilldownModal.tsx:211
 msgid "Select tags"
 msgstr "Select tags"
 
@@ -14352,7 +14352,7 @@ msgstr "Mostra tutti {0}"
 msgid "Show all {total}"
 msgstr "Mostra tutti {total}"
 
-#: src/components/map/MapPage.tsx:860
+#: src/components/map/MapPage.tsx:866
 msgid "Show all conversations"
 msgstr "Mostra tutte le conversazioni"
 
@@ -14364,7 +14364,7 @@ msgstr "Show audio player"
 msgid "Show breakdown"
 msgstr "Mostra dettagli"
 
-#: src/components/map/MapPage.tsx:821
+#: src/components/map/MapPage.tsx:827
 msgid "Show current arguments"
 msgstr "Mostra gli argomenti attuali"
 
@@ -14376,7 +14376,7 @@ msgstr "Show data"
 msgid "Show detail"
 msgstr "Mostra dettagli"
 
-#: src/components/map/MapPage.tsx:842
+#: src/components/map/MapPage.tsx:848
 msgid "Show every tag"
 msgstr "Mostra tutti i tag"
 
@@ -14510,11 +14510,11 @@ msgid "Showing {rangeStart}-{rangeEnd} of {total}"
 msgstr "{rangeStart}-{rangeEnd} di {total}"
 
 #. placeholder {0}: tagIndex.tags .filter((tag) => chosenTags.has(tag.id)) .map((tag) => tag.name) .join(", ")
-#: src/components/map/MapPage.tsx:828
+#: src/components/map/MapPage.tsx:834
 msgid "Showing conversations tagged {0}."
 msgstr "Conversazioni con il tag {0}."
 
-#: src/components/map/MapPage.tsx:814
+#: src/components/map/MapPage.tsx:820
 msgid "Showing the arguments of one result."
 msgstr "Sono mostrati gli argomenti di un risultato."
 
@@ -14523,7 +14523,7 @@ msgstr "Sono mostrati gli argomenti di un risultato."
 msgid "Showing the first {0} of {shownCount} matches. Narrow the search to see the rest."
 msgstr "Mostrati i primi {0} di {shownCount} risultati. Restringi la ricerca per vedere il resto."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:862
+#: src/routes/project/report/ProjectReportRoute.tsx:863
 msgid "Showing your most recent completed report."
 msgstr "Showing your most recent completed report."
 
@@ -14591,7 +14591,7 @@ msgstr "Slack community"
 msgid "Smoother recording and quicker questions"
 msgstr "Registrazioni più semplici, domande più veloci"
 
-#: src/components/map/MapPage.tsx:808
+#: src/components/map/MapPage.tsx:814
 msgid "Some arguments are based on an earlier analysis."
 msgstr "Alcuni argomenti si basano su un’analisi precedente."
 
@@ -14608,7 +14608,7 @@ msgstr "Some files were already selected and won't be added twice."
 msgid "select.all.modal.skip.disclaimer"
 msgstr "Some may be skipped (no transcript or selection too large)."
 
-#: src/components/conversation/ConversationDrilldownModal.tsx:215
+#: src/components/conversation/ConversationDrilldownModal.tsx:222
 msgid "Some of the recent audio couldn't be transcribed. The recording is saved."
 msgstr "Non è stato possibile trascrivere una parte dell'audio recente. La registrazione è salvata."
 
@@ -14666,12 +14666,12 @@ msgstr "Something went wrong"
 msgid "participant.conversation.error"
 msgstr "Something went wrong"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:857
+#: src/routes/project/report/ProjectReportRoute.tsx:858
 msgid "Something went wrong generating your latest report."
 msgstr "Something went wrong generating your latest report."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:765
-#: src/routes/project/report/ProjectReportRoute.tsx:1209
+#: src/routes/project/report/ProjectReportRoute.tsx:766
+#: src/routes/project/report/ProjectReportRoute.tsx:1213
 msgid "Something went wrong generating your report."
 msgstr "Something went wrong generating your report."
 
@@ -14751,7 +14751,7 @@ msgstr "Fonte"
 msgid "Source {0}"
 msgstr "Source {0}"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:526
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:527
 msgid "Source conversation"
 msgstr "Conversazione di origine"
 
@@ -14844,7 +14844,7 @@ msgid "Stakeholder"
 msgstr "Stakeholder"
 
 #: src/routes/project/present/blockLabel.ts:8
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:74
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:75
 #: src/components/results/ResultsList.tsx:48
 #: src/components/results/curate/CurateTabs.tsx:15
 #: src/components/map/attributes.ts:155
@@ -14917,7 +14917,7 @@ msgstr "Avvia la registrazione senza un'ulteriore conferma."
 msgid "Start using dembrane for free, with recording hours included every month."
 msgstr "Usa dembrane gratis, con ore di registrazione incluse ogni mese."
 
-#: src/components/conversation/ConversationDrilldownModal.tsx:57
+#: src/components/conversation/ConversationDrilldownModal.tsx:60
 msgid "Started recording"
 msgstr "Registrazione avviata"
 
@@ -14997,7 +14997,7 @@ msgstr "Resta aggiornato fino a domani alle {0}"
 msgid "Step {shown} of {total}"
 msgstr "Passo {shown} di {total}"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:782
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:783
 msgid "Steps and logs"
 msgstr "Passaggi e log"
 
@@ -15048,16 +15048,16 @@ msgstr "Interrompi la modalità live"
 msgid "Stop recording and turn it into text"
 msgstr "Ferma la registrazione e converti in testo"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:756
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:804
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:757
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:805
 msgid "Stop run"
 msgstr "Interrompi esecuzione"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:758
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:759
 msgid "Stop run?"
 msgstr "Interrompere l'esecuzione?"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:98
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:99
 #: src/components/chat/AgenticPlanCard.tsx:52
 msgid "Stopped"
 msgstr "Interrotto"
@@ -15207,7 +15207,7 @@ msgstr "Riepilogo rigenerato."
 msgid "Summary will be available once the conversation is transcribed"
 msgstr "Summary will be available once the conversation is transcribed"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:104
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:105
 msgid "Superseded"
 msgstr "Sostituito"
 
@@ -15337,7 +15337,7 @@ msgstr "Tag eliminato"
 #: src/components/conversation/ProjectConversationsPanel.tsx:732
 #: src/components/conversation/ConversationsMiniList.tsx:189
 #: src/components/conversation/ConversationEdit.tsx:478
-#: src/components/conversation/ConversationDrilldownModal.tsx:203
+#: src/components/conversation/ConversationDrilldownModal.tsx:210
 #: src/components/conversation/ConversationAccordion.tsx:1275
 #: src/components/conversation/ConversationAccordion.tsx:1278
 msgid "Tags"
@@ -15435,7 +15435,7 @@ msgid "Tension"
 msgstr "Tensione"
 
 #: src/routes/project/present/blockLabel.ts:9
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:75
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:76
 #: src/components/results/ResultsList.tsx:46
 #: src/components/results/curate/CurateTabs.tsx:13
 #: src/components/map/attributes.ts:164
@@ -15769,7 +15769,7 @@ msgid "The invite was sent to {invitedEmail}, but you're signed in as {myEmail}.
 msgstr "L'invito è stato inviato a {invitedEmail}, ma hai effettuato l'accesso come {myEmail}. Esci e registrati con l'indirizzo corretto, oppure chiedi all'amministratore di invitare nuovamente {myEmail}."
 
 #. placeholder {0}: failedAttempt.error ?? ""
-#: src/components/map/MapPage.tsx:774
+#: src/components/map/MapPage.tsx:780
 msgid "The last generation failed, so this is still the previous map. {0}"
 msgstr "L'ultima generazione non è riuscita, quindi questa è ancora la mappa precedente. {0}"
 
@@ -15802,11 +15802,11 @@ msgid "The live popcorn deck and the canvases built for this project live here."
 msgstr "La deck live di Popcorn e i canvas creati per questo progetto si trovano qui."
 
 #. placeholder {0}: failedAttempt.error ?? ""
-#: src/components/map/MapPage.tsx:779
+#: src/components/map/MapPage.tsx:785
 msgid "The map could not be generated. {0}"
 msgstr "Impossibile generare la mappa. {0}"
 
-#: src/components/map/MapPage.tsx:574
+#: src/components/map/MapPage.tsx:575
 msgid "The map could not be loaded"
 msgstr "Impossibile caricare la mappa"
 
@@ -15821,7 +15821,7 @@ msgstr "Impossibile caricare la mappa."
 msgid "The map could not be started."
 msgstr "Impossibile avviare la mappa."
 
-#: src/components/map/MapPage.tsx:587
+#: src/components/map/MapPage.tsx:588
 msgid "The map is being generated. It appears here when it is ready."
 msgstr "La mappa è in fase di generazione. Apparirà qui appena pronta."
 
@@ -15931,7 +15931,7 @@ msgstr "I contrasti tra ciò che le persone vogliono, verificati rispetto alle c
 msgid "The random walk will surface nodes here once available."
 msgstr "L'esplorazione casuale mostrerà i nodi qui appena disponibili."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:971
+#: src/routes/project/report/ProjectReportRoute.tsx:972
 msgid "The report ends with an invitation to add your voice."
 msgstr "Il report si chiude con un invito a far sentire la tua voce."
 
@@ -15952,7 +15952,7 @@ msgstr "Le parole della stanza, le idee che hanno animato la conversazione."
 msgid "The second line of this finding"
 msgstr "La seconda riga di questo risultato"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:494
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:495
 msgid "the selected conversation"
 msgstr "la conversazione selezionata"
 
@@ -16197,7 +16197,7 @@ msgstr "This conversation is a copy of"
 msgid "This conversation is no longer available"
 msgstr "Questa conversazione non è più disponibile"
 
-#: src/components/conversation/ConversationDangerZone.tsx:60
+#: src/components/conversation/ConversationDangerZone.tsx:65
 msgid "This conversation is text only, so there is no audio to download"
 msgstr "Questa conversazione è solo testo, quindi non c'è audio da scaricare"
 
@@ -16452,8 +16452,8 @@ msgstr "Questa presentazione non è disponibile."
 msgid "This project could not be reached."
 msgstr "Impossibile raggiungere questo progetto."
 
-#: src/components/map/MapPage.tsx:593
-#: src/components/map/MapPage.tsx:618
+#: src/components/map/MapPage.tsx:594
+#: src/components/map/MapPage.tsx:619
 msgid "This project has no conversations with transcripts yet. Generate a map once conversations have been transcribed."
 msgstr "Questo progetto non ha ancora conversazioni con trascrizioni. Genera una mappa una volta trascritte le conversazioni."
 
@@ -16518,7 +16518,7 @@ msgstr "Questo report non è ancora disponibile."
 #~ msgstr "This report is not yet available. "
 
 #. placeholder {0}: views?.total ?? 0
-#: src/routes/project/report/ProjectReportRoute.tsx:213
+#: src/routes/project/report/ProjectReportRoute.tsx:214
 msgid "This report was opened by {0} people"
 msgstr "This report was opened by {0} people"
 
@@ -16691,7 +16691,7 @@ msgid "Time not recorded"
 msgstr "Ora non registrata"
 
 #: src/components/conversation/LiveFunnelSection.tsx:64
-#: src/components/conversation/ConversationDrilldownModal.tsx:72
+#: src/components/conversation/ConversationDrilldownModal.tsx:75
 msgid "Timeline"
 msgstr "Cronologia"
 
@@ -17089,14 +17089,14 @@ msgstr "Problemi di accesso? Contatta support@dembrane.com."
 #: src/routes/project/present/PresentRoute.tsx:1003
 #: src/routes/project/present/PresentResultsPanel.tsx:169
 #: src/routes/project/chat/ProjectChatRoute.tsx:856
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:171
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:466
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:172
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:467
 #: src/routes/invite/MyInvitesRoute.tsx:225
 #: src/routes/invite/AcceptInviteRoute.tsx:567
 #: src/components/results/resultEditing.tsx:555
 #: src/components/pricing/PricingTextInput.tsx:346
 #: src/components/present/TranslationStatus.tsx:143
-#: src/components/map/MapPage.tsx:151
+#: src/components/map/MapPage.tsx:152
 #: src/components/map/panels/SpotlightPanel.tsx:414
 #: src/components/map/panels/HistoryPanel.tsx:165
 #: src/components/dropzone/UploadConversationDropzone.tsx:996
@@ -17291,7 +17291,7 @@ msgstr "Membro sconosciuto"
 msgid "Unknown reason"
 msgstr "Unknown reason"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:84
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:85
 msgid "Unknown time"
 msgstr "Orario sconosciuto"
 
@@ -17384,7 +17384,7 @@ msgstr "Conversazione senza titolo"
 msgid "Untitled methodology"
 msgstr "Metodologia senza titolo"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:307
+#: src/routes/project/report/ProjectReportRoute.tsx:308
 msgid "Untitled report"
 msgstr "Untitled report"
 
@@ -17420,7 +17420,7 @@ msgstr "In arrivo"
 msgid "Update"
 msgstr "Update"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:467
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:468
 msgid "Update results"
 msgstr "Aggiorna risultati"
 
@@ -17510,7 +17510,7 @@ msgstr "Fai l'upgrade per generare un titolo per questa conversazione"
 msgid "Upgrade to generate summaries for this conversation"
 msgstr "Fai l'upgrade per generare riepiloghi per questa conversazione"
 
-#: src/components/conversation/ConversationDangerZone.tsx:56
+#: src/components/conversation/ConversationDangerZone.tsx:61
 msgid "Upgrade your workspace to download audio for conversations recorded after the cap"
 msgstr "Fai l'upgrade del tuo spazio di lavoro per scaricare l'audio delle conversazioni registrate oltre il limite"
 
@@ -17757,7 +17757,7 @@ msgstr "Impostazioni utente"
 msgid "Username"
 msgstr "Username"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:539
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:540
 msgid "Uses eligible conversations across this project."
 msgstr "Usa le conversazioni idonee di questo progetto."
 
@@ -17921,11 +17921,11 @@ msgstr "View example payload"
 msgid "View invite"
 msgstr "Visualizza invito"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:190
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:191
 msgid "View recipes"
 msgstr "Vedi ricette"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:610
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:611
 msgid "View results"
 msgstr "Vedi risultati"
 
@@ -17984,7 +17984,7 @@ msgstr "Visibile a tutti in questo spazio di lavoro. Disattiva per mantenerlo pe
 msgid "Visitor details"
 msgstr "Dettagli dei visitatori"
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:395
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:396
 #: src/components/voice/VoiceInputButton.tsx:39
 #: src/components/popcorn/PopcornVoiceSection.tsx:144
 msgid "Voice"
@@ -18023,7 +18023,7 @@ msgstr "Waiting for conversations to finish before generating a report."
 msgid "Waiting for conversations..."
 msgstr "In attesa di conversazioni..."
 
-#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:105
+#: src/routes/project/analysis/ProjectAnalysisRoute.tsx:106
 msgid "Waiting for inputs"
 msgstr "In attesa degli input"
 
@@ -18039,7 +18039,7 @@ msgstr "In attesa della prima conversazione con trascrizione."
 msgid "Waiting for the next node"
 msgstr "In attesa del prossimo nodo"
 
-#: src/components/map/MapPage.tsx:114
+#: src/components/map/MapPage.tsx:115
 msgid "Waiting to start"
 msgstr "In attesa di iniziare"
 
@@ -18831,7 +18831,7 @@ msgstr "You can change this later in workspace settings."
 msgid "You can close this page. We'll notify you when it's done."
 msgstr "Puoi chiudere questa pagina. Ti avviseremo quando sarà pronto."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:262
+#: src/routes/project/report/ProjectReportRoute.tsx:263
 msgid "You can navigate away and come back later. Your report will continue generating in the background."
 msgstr "You can navigate away and come back later. Your report will continue generating in the background."
 
@@ -18859,7 +18859,7 @@ msgstr "Puoi revocarlo più tardi in <0>Aiuto, Connetti il tuo agent</0>."
 #~ msgid "You can skip this and add them later."
 #~ msgstr "Puoi saltare questo passaggio e aggiungerli dopo."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1214
+#: src/routes/project/report/ProjectReportRoute.tsx:1218
 msgid "You can try again below."
 msgstr "You can try again below."
 
@@ -19308,7 +19308,7 @@ msgstr "Il tuo invito è già stato accettato, ma non fai più parte di {resolve
 msgid "Your last payment didn't go through. Your plan stays active. Update your payment method or retry the charge to settle up."
 msgstr "L'ultimo pagamento non è andato a buon fine. Il tuo piano rimane attivo. Aggiorna il metodo di pagamento o riprova l'addebito per saldare."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:848
+#: src/routes/project/report/ProjectReportRoute.tsx:849
 msgid "Your latest report generation was cancelled. Showing your most recent completed report."
 msgstr "Your latest report generation was cancelled. Showing your most recent completed report."
 

@@ -54,6 +54,7 @@ import {
 	useReportProgress,
 	useUpdateProjectReportMutation,
 } from "@/components/report/hooks";
+import { DeletedDataNotice } from "@/components/deletion/DeletedDataNotice";
 import { ReportRenderer } from "@/components/report/ReportRenderer";
 import { ReportTimeline } from "@/components/report/ReportTimeline";
 import {
@@ -1150,6 +1151,9 @@ export const ProjectReportRoute = () => {
 
 							{/* ── Largest gap: separates toolbar from preview ── */}
 							<Box mt="lg">
+								<Box mb="md" className="empty:hidden">
+									<DeletedDataNotice projectId={projectId} reportId={data.id} />
+								</Box>
 								<div
 									ref={fullscreenRef}
 									style={

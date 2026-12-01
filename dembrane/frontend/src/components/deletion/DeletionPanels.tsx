@@ -1,6 +1,7 @@
 import { t } from "@lingui/core/macro";
-import { Trans } from "@lingui/react/macro";
+import { Plural, Trans } from "@lingui/react/macro";
 import {
+	Alert,
 	Button,
 	Divider,
 	Group,
@@ -96,7 +97,47 @@ export const WorkspaceDeletionPanel = ({
 	);
 };
 
-const GraceSetting = ({ orgId }: { orgId: string }) => {
+/**
+ * Said while the shorter window is typed, before it is saved: what is already deleted for
+ * longer than that cannot come back.
+ */
+const ShorterWindow = ({
+	days,
+	mode,
+}: {
+	days: number;
+	mode: "report" | "execute";
+}) => (
+	<Alert color="red" role="alert">
+		{mode === "execute" ? (
+			days === 0 ? (
+				<Trans>
+					A shorter window also applies to items that are already deleted. All
+					of them will be permanently deleted within a day.
+				</Trans>
+			) : (
+				<Plural
+					value={days}
+					one="A shorter window also applies to items that are already deleted. Those deleted more than # day ago will be permanently deleted within a day."
+					other="A shorter window also applies to items that are already deleted. Those deleted more than # days ago will be permanently deleted within a day."
+				/>
+			)
+		) : days === 0 ? (
+			<Trans>
+				A shorter window also applies to items that are already deleted. None of
+				them can be restored.
+			</Trans>
+		) : (
+			<Plural
+				value={days}
+				one="A shorter window also applies to items that are already deleted. Those deleted more than # day ago can no longer be restored."
+				other="A shorter window also applies to items that are already deleted. Those deleted more than # days ago can no longer be restored."
+			/>
+		)}
+	</Alert>
+);
+
+export const GraceSetting = ({ orgId }: { orgId: string }) => {
 	const queryClient = useQueryClient();
 	const { data } = useQuery({
 		queryFn: () => deletionApi.orgSettings(orgId),
@@ -135,9 +176,15 @@ const GraceSetting = ({ orgId }: { orgId: string }) => {
 				value={value}
 				onChange={setEdited}
 			/>
-			<Text size="sm">
-				<Trans>A change also applies to items that are already deleted.</Trans>
-			</Text>
+			{typeof value === "number" && valid && value < data.grace_days ? (
+				<ShorterWindow days={value} mode={data.mode} />
+			) : (
+				<Text size="sm">
+					<Trans>
+						A change also applies to items that are already deleted.
+					</Trans>
+				</Text>
+			)}
 			<Group>
 				<Button
 					size="sm"

@@ -1,4 +1,5 @@
 import { Plural, Trans } from "@lingui/react/macro";
+import { Checkbox } from "@mantine/core";
 import { useWorkspaceDeletionSettings } from "./api";
 import { useDeletionCatalog } from "./i18n";
 
@@ -41,6 +42,40 @@ export const DeletionNotice = ({
 	);
 };
 
+/**
+ * The delete dialog's tick box, off until ticked. It is offered where permanent deletion is
+ * switched on, like the promise beside it; the choice is fixed with the delete.
+ */
+export const DeleteReportsChoice = ({
+	many = false,
+	workspaceId,
+	checked,
+	onChange,
+}: {
+	/** Several conversations at once. */
+	many?: boolean;
+	workspaceId: string | undefined;
+	checked: boolean;
+	onChange: (checked: boolean) => void;
+}) => {
+	const ready = useDeletionCatalog();
+	const { data } = useWorkspaceDeletionSettings(workspaceId);
+	if (!ready || data?.mode !== "execute") return null;
+	return (
+		<Checkbox
+			label={
+				many ? (
+					<Trans>Also delete reports that used them</Trans>
+				) : (
+					<Trans>Also delete reports that used it</Trans>
+				)
+			}
+			checked={checked}
+			onChange={(e) => onChange(e.currentTarget.checked)}
+		/>
+	);
+};
+
 const Question = ({ kind }: { kind: Kind }) =>
 	kind === "conversation" ? (
 		<Trans>Delete this conversation?</Trans>
@@ -71,13 +106,13 @@ const ThenWhat = ({ days, kind }: { days: number; kind: Kind }) => {
 	if (kind === "conversation")
 		return days === 0 ? (
 			<Trans>
-				It is permanently deleted within a day, with its recording, transcript,
-				and the reports and analysis made from it.
+				It is permanently deleted within a day, with its recording and
+				transcript. Its quotes are removed from analysis.
 			</Trans>
 		) : (
 			<Trans>
-				After that it is permanently deleted, with its recording, transcript,
-				and the reports and analysis made from it.
+				After that it is permanently deleted, with its recording and transcript.
+				Its quotes are removed from analysis.
 			</Trans>
 		);
 	return days === 0 ? (

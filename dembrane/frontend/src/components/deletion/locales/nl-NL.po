@@ -17,23 +17,31 @@ msgstr ""
 msgid "{backupDays, plural, one {Copies in backups expire # day later.} other {Copies in backups expire # days later.}}"
 msgstr "{backupDays, plural, one {Kopieën in back-ups vervallen # dag later.} other {Kopieën in back-ups vervallen # dagen later.}}"
 
-#: src/components/deletion/BulkDelete.tsx:146
+#: src/components/deletion/BulkDelete.tsx:153
 msgid "{count, plural, =0 {No conversation matches.} one {# conversation matches.} other {# conversations match.}}"
 msgstr "{count, plural, =0 {Geen gesprek voldoet.} one {# gesprek voldoet.} other {# gesprekken voldoen.}}"
 
-#: src/components/deletion/BulkDelete.tsx:170
+#: src/components/deletion/BulkDelete.tsx:183
 msgid "{count, plural, one {Delete # conversation} other {Delete # conversations}}"
 msgstr "{count, plural, one {# gesprek verwijderen} other {# gesprekken verwijderen}}"
 
-#: src/components/deletion/DeletionNotice.tsx:62
+#: src/components/deletion/DeletionPanels.tsx:131
+msgid "{days, plural, one {A shorter window also applies to items that are already deleted. Those deleted more than # day ago can no longer be restored.} other {A shorter window also applies to items that are already deleted. Those deleted more than # days ago can no longer be restored.}}"
+msgstr "{days, plural, one {Een kortere termijn geldt ook voor items die al verwijderd zijn. Wat langer dan # dag geleden is verwijderd, kan niet meer worden hersteld.} other {Een kortere termijn geldt ook voor items die al verwijderd zijn. Wat langer dan # dagen geleden is verwijderd, kan niet meer worden hersteld.}}"
+
+#: src/components/deletion/DeletionPanels.tsx:119
+msgid "{days, plural, one {A shorter window also applies to items that are already deleted. Those deleted more than # day ago will be permanently deleted within a day.} other {A shorter window also applies to items that are already deleted. Those deleted more than # days ago will be permanently deleted within a day.}}"
+msgstr "{days, plural, one {Een kortere termijn geldt ook voor items die al verwijderd zijn. Wat langer dan # dag geleden is verwijderd, wordt binnen een dag definitief verwijderd.} other {Een kortere termijn geldt ook voor items die al verwijderd zijn. Wat langer dan # dagen geleden is verwijderd, wordt binnen een dag definitief verwijderd.}}"
+
+#: src/components/deletion/DeletionNotice.tsx:97
 msgid "{days, plural, one {A workspace admin can restore it for # day.} other {A workspace admin can restore it for # days.}}"
 msgstr "{days, plural, one {Een beheerder van de werkruimte kan het # dag lang terugzetten.} other {Een beheerder van de werkruimte kan het # dagen lang terugzetten.}}"
 
-#: src/components/deletion/DeletionNotice.tsx:56
+#: src/components/deletion/DeletionNotice.tsx:91
 msgid "{days, plural, one {An organisation admin can restore it for # day.} other {An organisation admin can restore it for # days.}}"
 msgstr "{days, plural, one {Een beheerder van de organisatie kan het # dag lang terugzetten.} other {Een beheerder van de organisatie kan het # dagen lang terugzetten.}}"
 
-#: src/components/deletion/BulkDelete.tsx:53
+#: src/components/deletion/BulkDelete.tsx:59
 msgid "{deleted, plural, one {# conversation deleted} other {# conversations deleted}}"
 msgstr "{deleted, plural, one {# gesprek verwijderd} other {# gesprekken verwijderd}}"
 
@@ -45,37 +53,57 @@ msgstr "{name} en alles erin wordt definitief verwijderd. Dit kan niet ongedaan 
 msgid "{name} and the reports and analysis made from it will be deleted for good. This cannot be undone."
 msgstr "{name} en de rapporten en analyses die ervan zijn gemaakt, worden definitief verwijderd. Dit kan niet ongedaan worden gemaakt."
 
-#: src/components/deletion/DeletionPanels.tsx:129
+#: src/components/deletion/DeletionPanels.tsx:170
 msgid "0 to 30. With 0 nothing can be restored."
 msgstr "0 tot 30. Bij 0 kan niets worden teruggezet."
 
-#: src/components/deletion/DeletionPanels.tsx:139
+#: src/components/deletion/DeletionPanels.tsx:183
 msgid "A change also applies to items that are already deleted."
 msgstr "Een wijziging geldt ook voor items die al verwijderd zijn."
 
-#: src/components/deletion/DeletionNotice.tsx:88
+#: src/components/deletion/DeletionPanels.tsx:114
+msgid "A shorter window also applies to items that are already deleted. All of them will be permanently deleted within a day."
+msgstr "Een kortere termijn geldt ook voor items die al verwijderd zijn. Ze worden allemaal binnen een dag definitief verwijderd."
+
+#: src/components/deletion/DeletionPanels.tsx:126
+msgid "A shorter window also applies to items that are already deleted. None of them can be restored."
+msgstr "Een kortere termijn geldt ook voor items die al verwijderd zijn. Geen ervan kan nog worden hersteld."
+
+#: src/components/deletion/DeletionNotice.tsx:123
 msgid "After that it is permanently deleted, with everything in it."
 msgstr "Daarna wordt het definitief verwijderd, met alles erin."
 
-#: src/components/deletion/DeletionNotice.tsx:78
-msgid "After that it is permanently deleted, with its recording, transcript, and the reports and analysis made from it."
-msgstr "Daarna wordt het definitief verwijderd, met de opname, de transcriptie en de rapporten en analyses die ervan zijn gemaakt."
+#: src/components/deletion/DeletionNotice.tsx:113
+msgid "After that it is permanently deleted, with its recording and transcript. Its quotes are removed from analysis."
+msgstr "Daarna wordt het definitief verwijderd, met de opname en transcriptie. Citaten eruit worden uit de analyse gehaald."
 
 #: src/components/deletion/DeletionLog.tsx:82
 msgid "All types"
 msgstr "Alle soorten"
 
-#: src/components/deletion/DeletionPanels.tsx:65
+#: src/components/deletion/DeletionPanels.tsx:66
 msgid "Also creation date, length, language and project ID"
 msgstr "Ook de aanmaakdatum, lengte, taal en project-ID"
 
-#: src/components/deletion/DeletionPanels.tsx:70
+#: src/components/deletion/DeletionNotice.tsx:70
+msgid "Also delete reports that used it"
+msgstr "Ook rapporten verwijderen die het gebruikten"
+
+#: src/components/deletion/DeletionNotice.tsx:68
+msgid "Also delete reports that used them"
+msgstr "Ook rapporten verwijderen die ze gebruikten"
+
+#: src/components/deletion/DeletionPanels.tsx:71
 msgid "Also the title, which can contain a name"
 msgstr "Ook de titel, die een naam kan bevatten"
 
 #: src/components/deletion/DeletedItemsList.tsx:224
 msgid "Being deleted permanently"
 msgstr "Wordt definitief verwijderd"
+
+#: src/components/deletion/DeletedDataNotice.tsx:30
+msgid "Built partly on data that has since been deleted."
+msgstr "Deels gebaseerd op gegevens die inmiddels zijn verwijderd."
 
 #: src/components/deletion/DeletedItemsList.tsx:66
 msgid "Bulk delete undone"
@@ -90,11 +118,11 @@ msgstr "Terug te zetten tot {until}"
 msgid "Conversation"
 msgstr "Gesprek"
 
-#: src/components/deletion/BulkDelete.tsx:114
+#: src/components/deletion/BulkDelete.tsx:121
 msgid "Conversation ended before"
 msgstr "Gesprek beëindigd vóór"
 
-#: src/components/deletion/BulkDelete.tsx:140
+#: src/components/deletion/BulkDelete.tsx:147
 msgid "Could not delete conversations"
 msgstr "Gesprekken verwijderen is niet gelukt"
 
@@ -106,15 +134,15 @@ msgstr "Verwijderde items laden is niet gelukt"
 msgid "Could not load the deletion log"
 msgstr "Het verwijderlogboek laden is niet gelukt"
 
-#: src/components/deletion/BulkDelete.tsx:134
+#: src/components/deletion/BulkDelete.tsx:141
 msgid "Count conversations"
 msgstr "Gesprekken tellen"
 
-#: src/components/deletion/DeletionPanels.tsx:128
+#: src/components/deletion/DeletionPanels.tsx:169
 msgid "Days before a deleted item is deleted permanently"
 msgstr "Dagen voordat een verwijderd item definitief wordt verwijderd"
 
-#: src/components/deletion/BulkDelete.tsx:78
+#: src/components/deletion/BulkDelete.tsx:85
 msgid "Delete conversations in bulk"
 msgstr "Gesprekken in bulk verwijderen"
 
@@ -124,15 +152,15 @@ msgstr "Gesprekken in bulk verwijderen"
 msgid "Delete permanently"
 msgstr "Definitief verwijderen"
 
-#: src/components/deletion/DeletionNotice.tsx:46
+#: src/components/deletion/DeletionNotice.tsx:81
 msgid "Delete this conversation?"
 msgstr "Dit gesprek verwijderen?"
 
-#: src/components/deletion/DeletionNotice.tsx:48
+#: src/components/deletion/DeletionNotice.tsx:83
 msgid "Delete this project?"
 msgstr "Dit project verwijderen?"
 
-#: src/components/deletion/DeletionNotice.tsx:50
+#: src/components/deletion/DeletionNotice.tsx:85
 msgid "Delete this workspace?"
 msgstr "Deze werkruimte verwijderen?"
 
@@ -172,19 +200,19 @@ msgstr "Van"
 msgid "In progress"
 msgstr "Bezig"
 
-#: src/components/deletion/DeletionNotice.tsx:84
+#: src/components/deletion/DeletionNotice.tsx:119
 msgid "It is permanently deleted within a day, with everything in it."
 msgstr "Het wordt binnen een dag definitief verwijderd, met alles erin."
 
-#: src/components/deletion/DeletionNotice.tsx:73
-msgid "It is permanently deleted within a day, with its recording, transcript, and the reports and analysis made from it."
-msgstr "Het wordt binnen een dag definitief verwijderd, met de opname, de transcriptie en de rapporten en analyses die ervan zijn gemaakt."
+#: src/components/deletion/DeletionNotice.tsx:108
+msgid "It is permanently deleted within a day, with its recording and transcript. Its quotes are removed from analysis."
+msgstr "Het wordt binnen een dag definitief verwijderd, met de opname en transcriptie. Citaten eruit worden uit de analyse gehaald."
 
 #: src/components/deletion/DeletionLog.tsx:120
 msgid "Item"
 msgstr "Item"
 
-#: src/components/deletion/DeletionNotice.tsx:26
+#: src/components/deletion/DeletionNotice.tsx:27
 msgid "Members lose access at once."
 msgstr "Leden verliezen direct de toegang."
 
@@ -196,11 +224,11 @@ msgstr "Er is nog niets definitief verwijderd."
 msgid "Nothing to restore."
 msgstr "Niets om terug te zetten."
 
-#: src/components/deletion/BulkDelete.tsx:81
+#: src/components/deletion/BulkDelete.tsx:88
 msgid "Only conversations that match every filter are deleted."
 msgstr "Alleen gesprekken die aan elk filter voldoen, worden verwijderd."
 
-#: src/components/deletion/DeletionPanels.tsx:60
+#: src/components/deletion/DeletionPanels.tsx:61
 msgid "Only ID, type, dates and who deleted it"
 msgstr "Alleen ID, soort, datums en wie het verwijderde"
 
@@ -217,7 +245,7 @@ msgstr "Definitief verwijderen gestart"
 msgid "Project"
 msgstr "Project"
 
-#: src/components/deletion/BulkDelete.tsx:85
+#: src/components/deletion/BulkDelete.tsx:92
 msgid "Projects"
 msgstr "Projecten"
 
@@ -237,12 +265,12 @@ msgstr "Terugzetten"
 msgid "Restored"
 msgstr "Teruggezet"
 
-#: src/components/deletion/DeletionPanels.tsx:148
+#: src/components/deletion/DeletionPanels.tsx:195
 msgid "Save"
 msgstr "Opslaan"
 
-#: src/components/deletion/DeletionPanels.tsx:43
-#: src/components/deletion/DeletionPanels.tsx:116
+#: src/components/deletion/DeletionPanels.tsx:44
+#: src/components/deletion/DeletionPanels.tsx:157
 msgid "Saved"
 msgstr "Opgeslagen"
 
@@ -250,15 +278,15 @@ msgstr "Opgeslagen"
 msgid "Statement"
 msgstr "Uitspraak"
 
-#: src/components/deletion/BulkDelete.tsx:100
+#: src/components/deletion/BulkDelete.tsx:107
 msgid "Tags"
 msgstr "Tags"
 
-#: src/components/deletion/DeletionNotice.tsx:54
+#: src/components/deletion/DeletionNotice.tsx:89
 msgid "This cannot be undone."
 msgstr "Dit kan niet ongedaan worden gemaakt."
 
-#: src/components/deletion/DeletionPanels.tsx:125
+#: src/components/deletion/DeletionPanels.tsx:166
 msgid "Time to restore"
 msgstr "Tijd om terug te zetten"
 
@@ -270,7 +298,7 @@ msgstr "Tot"
 msgid "Type"
 msgstr "Type"
 
-#: src/components/deletion/BulkDelete.tsx:156
+#: src/components/deletion/BulkDelete.tsx:169
 msgid "Type {count} to confirm"
 msgstr "Typ {count} om te bevestigen"
 
@@ -278,7 +306,7 @@ msgstr "Typ {count} om te bevestigen"
 msgid "Undo bulk delete"
 msgstr "Bulkverwijdering ongedaan maken"
 
-#: src/components/deletion/DeletionPanels.tsx:52
+#: src/components/deletion/DeletionPanels.tsx:53
 msgid "What the deletion log keeps"
 msgstr "Wat het verwijderlogboek bewaart"
 

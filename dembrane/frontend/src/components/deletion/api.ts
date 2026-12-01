@@ -42,6 +42,12 @@ export interface BulkFilters {
 	ended_before: string | null;
 }
 
+/** What of a project was built partly on data destroyed since. */
+export interface DeletionNotices {
+	report_ids: number[];
+	analysis: boolean;
+}
+
 export interface BulkOptions {
 	projects: { id: string; name: string | null }[];
 	tags: { id: string; text: string | null; project_id: string }[];
@@ -101,7 +107,7 @@ const query = (params: Record<string, string | number | null>) => {
 export const deletionApi = {
 	bulk: (
 		workspaceId: string,
-		filters: BulkFilters & { confirm_count: number },
+		filters: BulkFilters & { confirm_count: number; delete_reports: boolean },
 	) =>
 		postJson<{ batch_id: string; deleted: number }>(
 			`${scopePath({ workspaceId })}/bulk`,
@@ -129,6 +135,8 @@ export const deletionApi = {
 				}),
 	log: (scope: Scope, filters: LogFilters, page: number) =>
 		apiJson<LogPage>(`${scopePath(scope)}/log${query({ ...filters, page })}`),
+	notices: (projectId: string) =>
+		apiJson<DeletionNotices>(`/v2/projects/${projectId}/deletion-notices`),
 	orgSettings: (orgId: string) =>
 		apiJson<DeletionSettings>(`${scopePath({ orgId })}/settings`),
 	recentlyDeleted: (workspaceId: string, page: number) =>
@@ -171,5 +179,13 @@ export const useWorkspaceDeletionSettings = (workspaceId: string | undefined) =>
 		enabled: Boolean(workspaceId),
 		queryFn: () => deletionApi.workspaceSettings(workspaceId as string),
 		queryKey: deletionKey({ workspaceId: workspaceId ?? "" }, "settings"),
+		staleTime: 60_000,
+	});
+
+export const useDeletionNotices = (projectId: string | undefined) =>
+	useQuery({
+		enabled: Boolean(projectId),
+		queryFn: () => deletionApi.notices(projectId as string),
+		queryKey: ["v2", "deletion", "notices", projectId],
 		staleTime: 60_000,
 	});

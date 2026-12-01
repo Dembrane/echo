@@ -15,6 +15,7 @@ import { useState } from "react";
 import { toast } from "@/components/common/Toaster";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { type BulkFilters, deletionApi, deletionKey } from "./api";
+import { DeleteReportsChoice } from "./DeletionNotice";
 
 /**
  * Deletes every conversation the filters match: count first, then type the count. The
@@ -26,6 +27,7 @@ export const BulkDelete = ({ workspaceId }: { workspaceId: string }) => {
 	const [tagIds, setTagIds] = useState<string[]>([]);
 	const [endedBefore, setEndedBefore] = useState<Date | null>(null);
 	const [typed, setTyped] = useState("");
+	const [deleteReports, setDeleteReports] = useState(false);
 
 	const options = useQuery({
 		queryFn: () => deletionApi.bulkOptions(workspaceId),
@@ -42,7 +44,11 @@ export const BulkDelete = ({ workspaceId }: { workspaceId: string }) => {
 	});
 	const remove = useMutation({
 		mutationFn: (count: number) =>
-			deletionApi.bulk(workspaceId, { ...filters, confirm_count: count }),
+			deletionApi.bulk(workspaceId, {
+				...filters,
+				confirm_count: count,
+				delete_reports: deleteReports,
+			}),
 		onError: () => {
 			// The selection moved under the person: count again before they retype.
 			setTyped("");
@@ -61,6 +67,7 @@ export const BulkDelete = ({ workspaceId }: { workspaceId: string }) => {
 	});
 	function reset() {
 		setTyped("");
+		setDeleteReports(false);
 		preview.reset();
 	}
 	const count = preview.data?.conversations;
@@ -152,6 +159,12 @@ export const BulkDelete = ({ workspaceId }: { workspaceId: string }) => {
 					</Text>
 					{count > 0 && (
 						<>
+							<DeleteReportsChoice
+								many
+								workspaceId={workspaceId}
+								checked={deleteReports}
+								onChange={setDeleteReports}
+							/>
 							<TextInput
 								label={<Trans>Type {count} to confirm</Trans>}
 								value={typed}

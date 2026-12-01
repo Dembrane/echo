@@ -13,14 +13,19 @@ import {
 import type { ReactNode } from "react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { BulkDelete } from "./BulkDelete";
+import { DeletedDataNotice } from "./DeletedDataNotice";
 import { DeletedItemsList } from "./DeletedItemsList";
-import { DeletionNotice } from "./DeletionNotice";
+import { DeleteReportsChoice, DeletionNotice } from "./DeletionNotice";
+import { GraceSetting } from "./DeletionPanels";
 
 const api = vi.hoisted(() => ({
 	bulk: vi.fn(),
 	bulkOptions: vi.fn(),
 	bulkPreview: vi.fn(),
 	destroy: vi.fn(),
+	notices: vi.fn(),
+	orgSettings: vi.fn(),
+	setGraceDays: vi.fn(),
 	recentlyDeleted: vi.fn(),
 	restore: vi.fn(),
 	restoreBatch: vi.fn(),
@@ -33,6 +38,11 @@ vi.mock("./api", async (original) => {
 	return {
 		...real,
 		deletionApi: api,
+		useDeletionNotices: (id: string) =>
+			useQuery({
+				queryFn: () => api.notices(id),
+				queryKey: ["notices", id],
+			}),
 		useWorkspaceDeletionSettings: (id: string) =>
 			useQuery({
 				queryFn: () => api.workspaceSettings(id),
@@ -96,6 +106,38 @@ const show = (node: ReactNode) =>
 	);
 
 describe("bulk delete", () => {
+	it("takes the reports along only when ticked", async () => {
+		api.workspaceSettings.mockResolvedValue({
+			grace_days: 7,
+			mode: "execute",
+		});
+		api.bulkOptions.mockResolvedValue({ projects: [], tags: [] });
+		api.bulkPreview.mockResolvedValue({ conversations: 2 });
+		api.bulk.mockResolvedValue({ batch_id: "b", deleted: 2 });
+		show(<BulkDelete workspaceId="w1" />);
+		fireEvent.click(screen.getByText("pick-date"));
+		fireEvent.click(
+			screen.getByRole("button", { name: "Count conversations" }),
+		);
+		const box = await screen.findByRole("checkbox", {
+			name: "Also delete reports that used them",
+		});
+		expect(box).toHaveProperty("checked", false);
+		fireEvent.click(box);
+		fireEvent.change(screen.getByLabelText("Type 2 to confirm"), {
+			target: { value: "2" },
+		});
+		fireEvent.click(
+			screen.getByRole("button", { name: "Delete 2 conversations" }),
+		);
+		await waitFor(() =>
+			expect(api.bulk).toHaveBeenCalledWith(
+				"w1",
+				expect.objectContaining({ delete_reports: true }),
+			),
+		);
+	});
+
 	it("deletes only after the count is typed", async () => {
 		api.bulkOptions.mockResolvedValue({ projects: [], tags: [] });
 		api.bulkPreview.mockResolvedValue({ conversations: 12 });
@@ -117,6 +159,7 @@ describe("bulk delete", () => {
 		await waitFor(() =>
 			expect(api.bulk).toHaveBeenCalledWith("w1", {
 				confirm_count: 12,
+				delete_reports: false,
 				ended_before: new Date("2026-01-01").toISOString(),
 				project_ids: [],
 				tag_ids: [],
@@ -161,6 +204,63 @@ describe("the delete dialog's words", () => {
 			expect(container.textContent).toContain(
 				"Members lose access at once. This cannot be undone. It is permanently deleted within a day",
 			),
+		);
+	});
+});
+
+describe("the reports tick box", () => {
+	it("is offered only where permanent deletion is switched on", async () => {
+		api.workspaceSettings.mockResolvedValue({ grace_days: 7, mode: "report" });
+		show(
+			<>
+				<DeletionNotice kind="project" workspaceId="w1" />
+				<DeleteReportsChoice
+					workspaceId="w1"
+					checked={false}
+					onChange={() => {}}
+				/>
+			</>,
+		);
+		await screen.findByText(/restore it for 7 days/);
+		expect(screen.queryByRole("checkbox")).toBeNull();
+	});
+});
+
+describe("the undo window", () => {
+	it("says before saving that a shorter one reaches deleted items", async () => {
+		api.orgSettings.mockResolvedValue({ grace_days: 7, mode: "execute" });
+		api.recentlyDeleted.mockResolvedValue({ items: [] });
+		show(<GraceSetting orgId="o1" />);
+		const field = await screen.findByLabelText(
+			"Days before a deleted item is deleted permanently",
+		);
+		expect(screen.queryByRole("alert")).toBeNull();
+		fireEvent.change(field, { target: { value: "2" } });
+		expect(screen.getByRole("alert").textContent).toContain(
+			"Those deleted more than 2 days ago will be permanently deleted within a day.",
+		);
+		fireEvent.change(field, { target: { value: "30" } });
+		expect(screen.queryByRole("alert")).toBeNull();
+		expect(api.setGraceDays).not.toHaveBeenCalled();
+	});
+});
+
+describe("the notice beside what was built on deleted data", () => {
+	it("shows for a marked report and for marked analysis only", async () => {
+		api.notices.mockResolvedValue({ analysis: false, report_ids: [4] });
+		show(
+			<>
+				<DeletedDataNotice projectId="p1" reportId={4} />
+				<DeletedDataNotice projectId="p1" reportId={5} />
+				<DeletedDataNotice projectId="p1" />
+			</>,
+		);
+		await waitFor(() =>
+			expect(
+				screen.getAllByText(
+					"Built partly on data that has since been deleted.",
+				),
+			).toHaveLength(1),
 		);
 	});
 });
