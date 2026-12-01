@@ -248,7 +248,7 @@ msgid "{0, plural, one {# transcribing} other {# transcribing}}"
 msgstr "{0, plural, one {# transcribing} other {# transcribing}}"
 
 #. placeholder {0}: views?.total ?? 0
-#: src/routes/project/report/ProjectReportRoute.tsx:1133
+#: src/routes/project/report/ProjectReportRoute.tsx:1127
 msgid "{0, plural, one {# view} other {# views}}"
 msgstr "{0, plural, one {# view} other {# views}}"
 
@@ -1229,7 +1229,7 @@ msgstr "A new assistant and a live monitor"
 msgid "A new free plan"
 msgstr "A new free plan"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:492
+#: src/routes/project/report/ProjectReportRoute.tsx:486
 msgid "A new report will be automatically generated and published at the scheduled time."
 msgstr "A new report will be automatically generated and published at the scheduled time."
 
@@ -1411,7 +1411,7 @@ msgid "Access history"
 msgstr "Access history"
 
 #: src/features/sidebar/views/org/OrgSettingsView.tsx:51
-#: src/components/roles/AccessReportPanel.tsx:326
+#: src/components/roles/AccessReportPanel.tsx:333
 msgid "Access report"
 msgstr "Access report"
 
@@ -1435,7 +1435,7 @@ msgstr "Access request withdrawn"
 msgid "Access requests"
 msgstr "Access requests"
 
-#: src/components/roles/AccessReportPanel.tsx:120
+#: src/components/roles/AccessReportPanel.tsx:125
 msgid "Access through"
 msgstr "Access through"
 
@@ -2034,7 +2034,7 @@ msgstr "All kinds"
 msgid "All projects"
 msgstr "All projects"
 
-#: src/components/roles/AccessReportPanel.tsx:164
+#: src/components/roles/AccessReportPanel.tsx:171
 msgid "All projects that are not private"
 msgstr "All projects that are not private"
 
@@ -2186,11 +2186,11 @@ msgstr "An earlier wording restored"
 #~ msgid "An email notification will be sent to {0} participant{1}. Do you want to proceed?"
 #~ msgstr "An email notification will be sent to {0} participant{1}. Do you want to proceed?"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1303
+#: src/routes/project/report/ProjectReportRoute.tsx:1297
 msgid "An email notification will be sent to {participantCount, plural, one {# participant} other {# participants}}. Do you want to proceed?"
 msgstr "An email notification will be sent to {participantCount, plural, one {# participant} other {# participants}}. Do you want to proceed?"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1313
+#: src/routes/project/report/ProjectReportRoute.tsx:1307
 msgid "An email notification will be sent to participants. Do you want to proceed?"
 msgstr "An email notification will be sent to participants. Do you want to proceed?"
 
@@ -2252,7 +2252,7 @@ msgstr "Analysis | dembrane"
 #~ msgstr "Analysis runs"
 
 #: src/routes/project/report/ProjectReportRoute.tsx:211
-#: src/routes/project/report/ProjectReportRoute.tsx:1148
+#: src/routes/project/report/ProjectReportRoute.tsx:1142
 msgid "Analytics"
 msgstr "Analytics"
 
@@ -2365,7 +2365,7 @@ msgstr "Any tag"
 msgid "Anyone in your organisation can find this workspace. Admins can join; members can request access."
 msgstr "Anyone in your organisation can find this workspace. Admins can join; members can request access."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1017
+#: src/routes/project/report/ProjectReportRoute.tsx:1011
 msgid "Anyone with the link can read it. No login, and no transcripts."
 msgstr "Anyone with the link can read it. No login, and no transcripts."
 
@@ -2486,7 +2486,7 @@ msgstr "Are you sure you want to delete this conversation? This action cannot be
 msgid "Are you sure you want to delete this project? This action cannot be undone."
 msgstr "Are you sure you want to delete this project? This action cannot be undone."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1328
+#: src/routes/project/report/ProjectReportRoute.tsx:1322
 msgid "Are you sure you want to delete this report? This action cannot be undone."
 msgstr "Are you sure you want to delete this report? This action cannot be undone."
 
@@ -2854,7 +2854,7 @@ msgstr "Away"
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:762
 #: src/routes/project/CreateProjectRoute.tsx:528
 #: src/routes/project/CreateProjectRoute.tsx:767
-#: src/routes/project/report/ProjectReportRoute.tsx:525
+#: src/routes/project/report/ProjectReportRoute.tsx:519
 #: src/routes/organisation/OrganisationRoute.tsx:765
 #: src/routes/onboarding/OnboardingRoute.tsx:551
 #: src/routes/auth/Register.tsx:303
@@ -3056,7 +3056,7 @@ msgstr "Billing is managed by your organisation"
 msgid "Billing mode"
 msgstr "Billing mode"
 
-#: src/components/roles/AccessReportPanel.tsx:329
+#: src/components/roles/AccessReportPanel.tsx:336
 msgid "Blank fields were not recorded at the time."
 msgstr "Blank fields were not recorded at the time."
 
@@ -3115,7 +3115,7 @@ msgstr "Bug fixes"
 msgid "Build custom dashboards with real-time conversation data"
 msgstr "Build custom dashboards with real-time conversation data"
 
-#: src/components/roles/OrganisationRolesPanel.tsx:331
+#: src/components/roles/OrganisationRolesPanel.tsx:333
 msgid "Built-in roles"
 msgstr "Built-in roles"
 
@@ -3272,7 +3272,7 @@ msgstr "Cancel plan"
 msgid "Cancel request"
 msgstr "Cancel request"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:565
+#: src/routes/project/report/ProjectReportRoute.tsx:559
 msgid "Cancel schedule"
 msgstr "Cancel schedule"
 
@@ -3304,7 +3304,7 @@ msgstr "Cancelling stops your plan from renewing. You keep {0} until your curren
 msgid "Cannot add empty conversation"
 msgstr "Cannot add empty conversation"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:542
+#: src/routes/project/report/ProjectReportRoute.tsx:536
 msgid "Cannot reschedule within 10 minutes of the scheduled time"
 msgstr "Cannot reschedule within 10 minutes of the scheduled time"
 
@@ -4063,7 +4063,7 @@ msgstr "Confirm password"
 #~ msgid "Confirm Publishing"
 #~ msgstr "Confirm Publishing"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:517
+#: src/routes/project/report/ProjectReportRoute.tsx:511
 msgid "Confirm reschedule"
 msgstr "Confirm reschedule"
 
@@ -4356,7 +4356,7 @@ msgstr "Conversations: {0}"
 msgid "participant.refine.cooling.down"
 msgstr "Cooling down. Available in {0}"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1096
+#: src/routes/project/report/ProjectReportRoute.tsx:1090
 #: src/portal/components/ParticipantShareModal.tsx:111
 #: src/portal/components/start/InAppBrowserNotice.tsx:66
 #: src/portal/components/conversation/text/ParticipantConversationText.tsx:237
@@ -4417,7 +4417,7 @@ msgstr "Copy link"
 #~ msgid "Copy link to clipboard"
 #~ msgstr "Copy link to clipboard"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1098
+#: src/routes/project/report/ProjectReportRoute.tsx:1092
 msgid "Copy report content"
 msgstr "Copy report content"
 
@@ -4794,7 +4794,7 @@ msgstr "Create password"
 #: src/routes/project/CreateProjectRoute.tsx:777
 #: src/features/sidebar/views/workspace/WorkspaceHomeView.tsx:78
 #: src/features/sidebar/views/workspace/WorkspaceHomeView.tsx:82
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:209
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:211
 msgid "Create project"
 msgstr "Create project"
 
@@ -5098,10 +5098,10 @@ msgstr "Default: {defaultValue}"
 msgid "Delegate multi-step analysis with live tool execution"
 msgstr "Delegate multi-step analysis with live tool execution"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1329
+#: src/routes/project/report/ProjectReportRoute.tsx:1323
 #: src/portal/components/conversation/UserChunkMessage.tsx:100
 #: src/components/workspace/OrganisationProjectsTable.tsx:164
-#: src/components/roles/OrganisationRolesPanel.tsx:250
+#: src/components/roles/OrganisationRolesPanel.tsx:252
 #: src/components/project/ProjectTagsInput.tsx:121
 #: src/components/project/ProjectDangerZone.tsx:183
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:591
@@ -5124,7 +5124,7 @@ msgstr "Delete"
 #. placeholder {0}: p.name
 #. placeholder {0}: role.name
 #: src/components/workspace/OrganisationProjectsTable.tsx:166
-#: src/components/roles/OrganisationRolesPanel.tsx:246
+#: src/components/roles/OrganisationRolesPanel.tsx:248
 msgid "Delete {0}?"
 msgstr "Delete {0}?"
 
@@ -5159,8 +5159,8 @@ msgstr "Delete project"
 msgid "Delete projects"
 msgstr "Delete projects"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1110
-#: src/routes/project/report/ProjectReportRoute.tsx:1327
+#: src/routes/project/report/ProjectReportRoute.tsx:1104
+#: src/routes/project/report/ProjectReportRoute.tsx:1321
 msgid "Delete report"
 msgstr "Delete report"
 
@@ -5168,7 +5168,7 @@ msgstr "Delete report"
 msgid "Delete reports"
 msgstr "Delete reports"
 
-#: src/components/roles/OrganisationRolesPanel.tsx:244
+#: src/components/roles/OrganisationRolesPanel.tsx:246
 msgid "Delete role"
 msgstr "Delete role"
 
@@ -5298,6 +5298,10 @@ msgstr "dembrane staff left"
 #: src/components/workspace/SupportAccessSection.tsx:33
 msgid "dembrane staff requested access"
 msgstr "dembrane staff requested access"
+
+#: src/components/roles/AccessReportPanel.tsx:145
+msgid "dembrane support"
+msgstr "dembrane support"
 
 #: src/components/roles/AccessReportPanel.tsx:45
 msgid "dembrane support visit"
@@ -5563,7 +5567,7 @@ msgstr "Download all transcripts"
 msgid "Download as"
 msgstr "Download as"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1069
+#: src/routes/project/report/ProjectReportRoute.tsx:1063
 msgid "Download as PDF"
 msgstr "Download as PDF"
 
@@ -5584,7 +5588,7 @@ msgstr "Download audio and organise conversations"
 msgid "Download audio from conversations."
 msgstr "Download audio from conversations."
 
-#: src/components/roles/AccessReportPanel.tsx:346
+#: src/components/roles/AccessReportPanel.tsx:353
 msgid "Download CSV"
 msgstr "Download CSV"
 
@@ -5790,7 +5794,7 @@ msgstr "Edit goal"
 msgid "Edit methodology"
 msgstr "Edit methodology"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1186
+#: src/routes/project/report/ProjectReportRoute.tsx:1180
 msgid "Edit mode"
 msgstr "Edit mode"
 
@@ -6003,7 +6007,7 @@ msgstr "Enabled"
 msgid "Ended"
 msgstr "Ended"
 
-#: src/components/roles/AccessReportPanel.tsx:194
+#: src/components/roles/AccessReportPanel.tsx:201
 msgid "Ends {ends}"
 msgstr "Ends {ends}"
 
@@ -6243,7 +6247,7 @@ msgstr "Example webhook payload"
 msgid "Exceeds seat cap. Overage billing applies."
 msgstr "Exceeds seat cap. Overage billing applies."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1194
+#: src/routes/project/report/ProjectReportRoute.tsx:1188
 #: src/routes/project/canvas/CanvasRoute.tsx:618
 #: src/routes/project/canvas/CanvasRoute.tsx:623
 msgid "Exit fullscreen"
@@ -6536,7 +6540,7 @@ msgstr "Failed to remove avatar"
 msgid "Failed to remove logo"
 msgstr "Failed to remove logo"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:508
+#: src/routes/project/report/ProjectReportRoute.tsx:502
 msgid "Failed to reschedule. Please choose a time further in the future and try again."
 msgstr "Failed to reschedule. Please choose a time further in the future and try again."
 
@@ -6988,7 +6992,7 @@ msgstr "Full screen"
 msgid "Full transcript (when available)"
 msgstr "Full transcript (when available)"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1194
+#: src/routes/project/report/ProjectReportRoute.tsx:1188
 msgid "Fullscreen"
 msgstr "Fullscreen"
 
@@ -7060,7 +7064,7 @@ msgstr "Generate conversation titles automatically, with an option to turn this 
 msgid "Generate map"
 msgstr "Generate map"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:536
+#: src/routes/project/report/ProjectReportRoute.tsx:530
 #: src/components/report/UpdateReportModalButton.tsx:349
 #: src/components/report/CreateReportForm.tsx:350
 msgid "Generate now"
@@ -7169,7 +7173,7 @@ msgstr "Give its members another role first."
 #~ msgid "Give me a list of 5-10 topics that are being discussed."
 #~ msgstr "Give me a list of 5-10 topics that are being discussed."
 
-#: src/components/roles/OrganisationRolesPanel.tsx:291
+#: src/components/roles/OrganisationRolesPanel.tsx:293
 msgid "Give someone a role on the workspace's members page."
 msgstr "Give someone a role on the workspace's members page."
 
@@ -7178,7 +7182,7 @@ msgstr "Give someone a role on the workspace's members page."
 msgid "Give the session a title"
 msgstr "Give the session a title"
 
-#: src/components/roles/AccessReportPanel.tsx:188
+#: src/components/roles/AccessReportPanel.tsx:195
 msgid "Given by {giver}"
 msgstr "Given by {giver}"
 
@@ -7312,7 +7316,7 @@ msgid "Guide the report"
 msgstr "Guide the report"
 
 #: src/routes/project/report/ProjectReportRoute.tsx:341
-#: src/routes/project/report/ProjectReportRoute.tsx:1175
+#: src/routes/project/report/ProjectReportRoute.tsx:1169
 msgid "Guided"
 msgstr "Guided"
 
@@ -7726,7 +7730,7 @@ msgstr "Inbox"
 msgid "incl. {deleted} from removed accounts"
 msgstr "incl. {deleted} from removed accounts"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1021
+#: src/routes/project/report/ProjectReportRoute.tsx:1015
 msgid "Include portal link"
 msgstr "Include portal link"
 
@@ -7851,7 +7855,7 @@ msgstr "Invalid PIN or email. Please try again."
 #~ msgid "Invitation"
 #~ msgstr "Invitation"
 
-#: src/components/roles/AccessReportPanel.tsx:182
+#: src/components/roles/AccessReportPanel.tsx:189
 msgid "Invitation accepted {accepted}"
 msgstr "Invitation accepted {accepted}"
 
@@ -7939,7 +7943,7 @@ msgstr "Invite-only workspace"
 msgid "invited by {0}"
 msgstr "invited by {0}"
 
-#: src/components/roles/AccessReportPanel.tsx:178
+#: src/components/roles/AccessReportPanel.tsx:185
 msgid "Invited by {inviter}, accepted {accepted}"
 msgstr "Invited by {inviter}, accepted {accepted}"
 
@@ -8366,7 +8370,7 @@ msgstr "Last read {startedLabel}"
 msgid "Last saved {0}"
 msgstr "Last saved {0}"
 
-#: src/components/roles/AccessReportPanel.tsx:126
+#: src/components/roles/AccessReportPanel.tsx:131
 msgid "Last sign-in"
 msgstr "Last sign-in"
 
@@ -9342,7 +9346,7 @@ msgstr "more"
 msgid "More"
 msgstr "More"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1079
+#: src/routes/project/report/ProjectReportRoute.tsx:1073
 msgid "More actions"
 msgstr "More actions"
 
@@ -9580,7 +9584,7 @@ msgstr "Needs attention"
 msgid "Needs review"
 msgstr "Needs review"
 
-#: src/components/roles/AccessReportPanel.tsx:273
+#: src/components/roles/AccessReportPanel.tsx:280
 msgid "Needs the {plan} plan"
 msgstr "Needs the {plan} plan"
 
@@ -9687,7 +9691,7 @@ msgstr "New projects no longer add dembrane as a default transcription term."
 #~ msgstr "New Report"
 
 #: src/components/roles/OrganisationRolesPanel.tsx:110
-#: src/components/roles/OrganisationRolesPanel.tsx:309
+#: src/components/roles/OrganisationRolesPanel.tsx:311
 msgid "New role"
 msgstr "New role"
 
@@ -9739,7 +9743,7 @@ msgstr "Next page"
 
 #: src/routes/onboarding/OnboardingRoute.tsx:584
 #: src/routes/onboarding/OnboardingRoute.tsx:598
-#: src/components/roles/AccessReportPanel.tsx:285
+#: src/components/roles/AccessReportPanel.tsx:292
 msgid "No"
 msgstr "No"
 
@@ -10038,7 +10042,7 @@ msgstr "No one is auto-blocked for non-payment. Watch failed charges here and fo
 msgid "No one matches that filter."
 msgstr "No one matches that filter."
 
-#: src/components/roles/AccessReportPanel.tsx:221
+#: src/components/roles/AccessReportPanel.tsx:228
 msgid "No one matches that search."
 msgstr "No one matches that search."
 
@@ -10158,8 +10162,8 @@ msgstr "No report data available"
 msgid "No report found"
 msgstr "No report found"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:811
-#: src/routes/project/report/ProjectReportRoute.tsx:970
+#: src/routes/project/report/ProjectReportRoute.tsx:805
+#: src/routes/project/report/ProjectReportRoute.tsx:964
 msgid "No reports yet"
 msgstr "No reports yet"
 
@@ -10167,7 +10171,7 @@ msgstr "No reports yet"
 msgid "No results"
 msgstr "No results"
 
-#: src/components/roles/OrganisationRolesPanel.tsx:314
+#: src/components/roles/OrganisationRolesPanel.tsx:316
 msgid "No roles of your own yet."
 msgstr "No roles of your own yet."
 
@@ -10543,7 +10547,7 @@ msgstr "Observers are only available in workspaces for an external client. Pick 
 msgid "off"
 msgstr "off"
 
-#: src/components/roles/AccessReportPanel.tsx:210
+#: src/components/roles/AccessReportPanel.tsx:217
 #: src/components/project/PortalSettingsOverview.tsx:63
 #: src/components/agent-access/YourOrganisations.tsx:36
 msgid "Off"
@@ -10581,7 +10585,7 @@ msgid "on"
 msgstr "on"
 
 #: src/routes/admin/FreeLimitsPanel.tsx:94
-#: src/components/roles/AccessReportPanel.tsx:209
+#: src/components/roles/AccessReportPanel.tsx:216
 #: src/components/project/PortalSettingsOverview.tsx:59
 #: src/components/agent-access/YourOrganisations.tsx:36
 msgid "On"
@@ -11471,7 +11475,7 @@ msgstr "Pending invites | dembrane"
 #~ msgstr "people"
 
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:734
-#: src/components/roles/AccessReportPanel.tsx:337
+#: src/components/roles/AccessReportPanel.tsx:344
 msgid "People"
 msgstr "People"
 
@@ -11500,14 +11504,14 @@ msgstr "Percent"
 msgid "Period"
 msgstr "Period"
 
-#: src/components/roles/AccessReportPanel.tsx:250
+#: src/components/roles/AccessReportPanel.tsx:257
 msgid "Permission"
 msgstr "Permission"
 
 #~ msgid "person"
 #~ msgstr "person"
 
-#: src/components/roles/AccessReportPanel.tsx:111
+#: src/components/roles/AccessReportPanel.tsx:116
 msgid "Person"
 msgstr "Person"
 
@@ -12025,7 +12029,7 @@ msgstr "Private · only invited people can see this"
 msgid "Private project"
 msgstr "Private project"
 
-#: src/components/roles/OrganisationRolesPanel.tsx:294
+#: src/components/roles/OrganisationRolesPanel.tsx:296
 msgid "Private projects open only to admins, owners and the people they are shared with."
 msgstr "Private projects open only to admins, owners and the people they are shared with."
 
@@ -12282,14 +12286,14 @@ msgstr "Provider: {provider}"
 msgid "Public page"
 msgstr "Public page"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1319
+#: src/routes/project/report/ProjectReportRoute.tsx:1313
 msgid "Publish"
 msgstr "Publish"
 
 #~ msgid "Publish changes"
 #~ msgstr "Publish changes"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1300
+#: src/routes/project/report/ProjectReportRoute.tsx:1294
 msgid "Publish report"
 msgstr "Publish report"
 
@@ -12811,7 +12815,7 @@ msgid "Relationships"
 msgstr "Relationships"
 
 #: src/routes/ReleaseNotesRoute.tsx:21
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:162
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:164
 msgid "Release notes"
 msgstr "Release notes"
 
@@ -13070,8 +13074,8 @@ msgstr "Report generation continues in the background with a visible status."
 msgid "Report generation in progress..."
 msgstr "Report generation in progress..."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:795
-#: src/routes/project/report/ProjectReportRoute.tsx:1262
+#: src/routes/project/report/ProjectReportRoute.tsx:789
+#: src/routes/project/report/ProjectReportRoute.tsx:1256
 msgid "Report generation was cancelled. You can start a new report below."
 msgstr "Report generation was cancelled. You can start a new report below."
 
@@ -13099,7 +13103,7 @@ msgstr "Report not generated"
 msgid "Report ready"
 msgstr "Report ready"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:489
+#: src/routes/project/report/ProjectReportRoute.tsx:483
 msgid "Report scheduled"
 msgstr "Report scheduled"
 
@@ -13127,7 +13131,7 @@ msgstr "Report updated"
 msgid "Report updated · {0}"
 msgstr "Report updated · {0}"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:930
+#: src/routes/project/report/ProjectReportRoute.tsx:924
 msgid "Reports"
 msgstr "Reports"
 
@@ -13244,12 +13248,12 @@ msgstr "Required"
 #~ msgid "Rerun popcorn?"
 #~ msgstr "Rerun popcorn?"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:553
+#: src/routes/project/report/ProjectReportRoute.tsx:547
 #: src/components/training/TrainingRowActions.tsx:150
 msgid "Reschedule"
 msgstr "Reschedule"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:502
+#: src/routes/project/report/ProjectReportRoute.tsx:496
 msgid "Reschedule to"
 msgstr "Reschedule to"
 
@@ -13553,7 +13557,7 @@ msgstr "Right-click to highlight"
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1062
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1125
-#: src/components/roles/AccessReportPanel.tsx:117
+#: src/components/roles/AccessReportPanel.tsx:122
 msgctxt "access role"
 msgid "Role"
 msgstr "Role"
@@ -13581,11 +13585,11 @@ msgid "Role updated"
 msgstr "Role updated"
 
 #: src/features/sidebar/views/org/OrgSettingsView.tsx:44
-#: src/components/roles/OrganisationRolesPanel.tsx:288
+#: src/components/roles/OrganisationRolesPanel.tsx:290
 msgid "Roles"
 msgstr "Roles"
 
-#: src/components/roles/AccessReportPanel.tsx:338
+#: src/components/roles/AccessReportPanel.tsx:345
 msgid "Roles and permissions"
 msgstr "Roles and permissions"
 
@@ -13932,8 +13936,8 @@ msgstr "Search people"
 msgid "Search people, or type an email"
 msgstr "Search people, or type an email"
 
-#: src/components/roles/AccessReportPanel.tsx:97
-#: src/components/roles/AccessReportPanel.tsx:98
+#: src/components/roles/AccessReportPanel.tsx:102
+#: src/components/roles/AccessReportPanel.tsx:103
 msgid "Search people, workspaces or projects"
 msgstr "Search people, workspaces or projects"
 
@@ -14699,7 +14703,7 @@ msgstr "Show less"
 
 #: src/features/sidebar/views/InboxView.tsx:581
 #: src/components/workspace/SupportAccessSection.tsx:206
-#: src/components/roles/AccessReportPanel.tsx:227
+#: src/components/roles/AccessReportPanel.tsx:234
 #: src/components/inbox/Inbox.tsx:493
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:237
 #: src/components/chat/CanvasSuggestionCard.tsx:303
@@ -14759,7 +14763,7 @@ msgstr "Show the full text"
 msgid "Show the host guide"
 msgstr "Show the host guide"
 
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:362
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:364
 msgid "Show the path to this page"
 msgstr "Show the path to this page"
 
@@ -14820,7 +14824,7 @@ msgstr "Showing the arguments of one result."
 msgid "Showing the first {0} of {shownCount} matches. Narrow the search to see the rest."
 msgstr "Showing the first {0} of {shownCount} matches. Narrow the search to see the rest."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:906
+#: src/routes/project/report/ProjectReportRoute.tsx:900
 msgid "Showing your most recent completed report."
 msgstr "Showing your most recent completed report."
 
@@ -14863,7 +14867,7 @@ msgstr "Sign out selected device and continue"
 msgid "Sign-in links check your access before opening an organisation or project."
 msgstr "Sign-in links check your access before opening an organisation or project."
 
-#: src/components/roles/AccessReportPanel.tsx:123
+#: src/components/roles/AccessReportPanel.tsx:128
 msgid "Since"
 msgstr "Since"
 
@@ -14971,12 +14975,12 @@ msgstr "Something went wrong"
 msgid "participant.conversation.error"
 msgstr "Something went wrong"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:901
+#: src/routes/project/report/ProjectReportRoute.tsx:895
 msgid "Something went wrong generating your latest report."
 msgstr "Something went wrong generating your latest report."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:803
-#: src/routes/project/report/ProjectReportRoute.tsx:1272
+#: src/routes/project/report/ProjectReportRoute.tsx:797
+#: src/routes/project/report/ProjectReportRoute.tsx:1266
 msgid "Something went wrong generating your report."
 msgstr "Something went wrong generating your report."
 
@@ -16237,7 +16241,7 @@ msgstr "The pulls between what people want, verified against the conversations."
 msgid "The random walk will surface nodes here once available."
 msgstr "The random walk will surface nodes here once available."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1022
+#: src/routes/project/report/ProjectReportRoute.tsx:1016
 msgid "The report ends with an invitation to add your voice."
 msgstr "The report ends with an invitation to add your voice."
 
@@ -16850,7 +16854,7 @@ msgstr "This returns the workspace to your organisation's shared billing and rem
 #~ msgid "This revision is unavailable."
 #~ msgstr "This revision is unavailable."
 
-#: src/components/roles/OrganisationRolesPanel.tsx:256
+#: src/components/roles/OrganisationRolesPanel.tsx:258
 msgid "This role has permissions you don't have, so you can't change it."
 msgstr "This role has permissions you don't have, so you can't change it."
 
@@ -17500,7 +17504,7 @@ msgstr "Two-factor authentication disabled"
 msgid "Two-factor authentication enabled"
 msgstr "Two-factor authentication enabled"
 
-#: src/components/roles/AccessReportPanel.tsx:129
+#: src/components/roles/AccessReportPanel.tsx:134
 msgid "Two-step sign-in"
 msgstr "Two-step sign-in"
 
@@ -18845,7 +18849,7 @@ msgstr "Who holds a stake, and how they relate."
 msgid "Who on your team holds a current training license. Book a training from your organisation's Training view."
 msgstr "Who on your team holds a current training license. Book a training from your organisation's Training view."
 
-#: src/components/roles/AccessReportPanel.tsx:155
+#: src/components/roles/AccessReportPanel.tsx:162
 msgid "Whole organisation"
 msgstr "Whole organisation"
 
@@ -18976,7 +18980,7 @@ msgstr "Workspace account"
 msgid "Workspace actions"
 msgstr "Workspace actions"
 
-#: src/components/roles/AccessReportPanel.tsx:114
+#: src/components/roles/AccessReportPanel.tsx:119
 msgid "Workspace and project"
 msgstr "Workspace and project"
 
@@ -19094,7 +19098,7 @@ msgstr "Wrong sources"
 
 #: src/routes/onboarding/OnboardingRoute.tsx:583
 #: src/routes/onboarding/OnboardingRoute.tsx:597
-#: src/components/roles/AccessReportPanel.tsx:285
+#: src/components/roles/AccessReportPanel.tsx:292
 msgid "Yes"
 msgstr "Yes"
 
@@ -19193,7 +19197,7 @@ msgstr "You can revoke this later under <0>Help, Connect your agent</0>."
 #~ msgid "You can skip this and add them later."
 #~ msgstr "You can skip this and add them later."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1278
+#: src/routes/project/report/ProjectReportRoute.tsx:1272
 msgid "You can try again below."
 msgstr "You can try again below."
 
@@ -19642,7 +19646,7 @@ msgstr "Your invite was already accepted, but you're no longer a member of {reso
 msgid "Your last payment didn't go through. Your plan stays active. Update your payment method or retry the charge to settle up."
 msgstr "Your last payment didn't go through. Your plan stays active. Update your payment method or retry the charge to settle up."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:892
+#: src/routes/project/report/ProjectReportRoute.tsx:886
 msgid "Your latest report generation was cancelled. Showing your most recent completed report."
 msgstr "Your latest report generation was cancelled. Showing your most recent completed report."
 
@@ -19769,7 +19773,7 @@ msgid "Your responses"
 msgstr "Your responses"
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:410
-#: src/components/roles/OrganisationRolesPanel.tsx:303
+#: src/components/roles/OrganisationRolesPanel.tsx:305
 msgid "Your roles"
 msgstr "Your roles"
 

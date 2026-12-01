@@ -85,9 +85,14 @@ const PeopleTable = ({ rows }: { rows: AccessRow[] }) => {
 		const q = search.trim().toLowerCase();
 		if (!q) return rows;
 		return rows.filter((r) =>
-			[r.name, r.email, r.workspace_name, r.project_name, r.custom_role].some(
-				(v) => v?.toLowerCase().includes(q),
-			),
+			[
+				r.name,
+				r.email,
+				r.dembrane_support ? "dembrane support" : null,
+				r.workspace_name,
+				r.project_name,
+				r.custom_role,
+			].some((v) => v?.toLowerCase().includes(q)),
 		);
 	}, [rows, search]);
 
@@ -136,6 +141,8 @@ const PeopleTable = ({ rows }: { rows: AccessRow[] }) => {
 							const inviter = r.invited_by;
 							const giver = r.granted_by;
 							const ends = date(r.expires_at);
+							// Under the name: the address, or who the person is with.
+							const detail = r.dembrane_support ? t`dembrane support` : r.email;
 							return (
 								<Table.Tr
 									key={`${r.user_id}:${r.workspace_id}:${r.project_id}`}
@@ -144,10 +151,10 @@ const PeopleTable = ({ rows }: { rows: AccessRow[] }) => {
 										{r.name ? (
 											<>
 												<Text size="sm">{r.name}</Text>
-												<Address value={r.email} dimmed />
+												<Address value={detail} dimmed />
 											</>
 										) : (
-											<Address value={r.email} />
+											<Address value={detail} />
 										)}
 									</Table.Td>
 									<Table.Td>

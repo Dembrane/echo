@@ -11,6 +11,8 @@ import {
   ROLE_POLICIES,
   SUPPORT_APPROVED,
   SUPPORT_READ_ONLY,
+  staffPoliciesOf,
+  supportName,
   TIER_REQUIRED,
   WORKSPACE_ROLES,
   workspaceReach,
@@ -40,6 +42,8 @@ export interface AccessRow {
   user_id: string;
   name: string;
   email: string;
+  /** dembrane staff, shown to the organisation's admins by name with no address. */
+  dembrane_support: boolean;
   workspace_id: string | null;
   workspace_name: string | null;
   project_id: string | null;
@@ -129,9 +133,17 @@ export function accessReportService(deps: TenancyDeps) {
         ...[...wsInvites, ...orgInvites].map((i) => i.invited_by),
       ].filter((x): x is string => Boolean(x));
       const known = await people(db, [...new Set([...subjects, ...granters])]);
+      // Staff reading the report see everyone whole; anyone else reads staff by name only.
+      const forCustomer = staffPoliciesOf(who).size === 0;
+      const visitors = new Set(
+        memberships.filter((m) => m.source === "staff_support").map((m) => m.user_id),
+      );
+      const masked = (id: string) =>
+        forCustomer && (visitors.has(id) || known.get(id)?.staff === true);
       const nameOf = (id: string | null | undefined) => {
         const p = id ? known.get(id) : null;
-        return p ? p.name || p.email : null;
+        if (!p) return null;
+        return masked(p.id) ? supportName(p.name) : p.name || p.email;
       };
       const emailOf = (id: string) => known.get(id)?.email.trim().toLowerCase() ?? "";
 
@@ -170,10 +182,13 @@ export function accessReportService(deps: TenancyDeps) {
         if (!p) return;
         // A visit is dembrane's staff: how they sign in is not the customer's to read.
         const visit = s.access === "support";
+        const support = masked(s.userId);
         rows.push({
           user_id: s.userId,
-          name: p.name,
-          email: p.email,
+          // A name that holds an address says no more than the address would.
+          name: support && p.name.includes("@") ? "" : p.name,
+          email: support ? "" : p.email,
+          dembrane_support: support,
           workspace_id: ws?.id ?? null,
           workspace_name: ws ? (ws.name ?? "") : null,
           project_id: project?.id ?? null,
@@ -361,7 +376,7 @@ export function peopleCsv(report: AccessReport, language: string | null): string
   return csvText([
     t.peopleColumns,
     ...report.people.map((r) => [
-      r.name,
+      r.dembrane_support ? supportName(r.name) : r.name,
       r.email,
       r.workspace_name ?? "",
       r.project_name ?? (r.covers_open_projects ? t.openProjects : ""),
