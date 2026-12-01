@@ -1920,7 +1920,7 @@ msgstr "проти"
 msgid "Against"
 msgstr "Проти"
 
-#: src/components/settings/AuditLogsCard.tsx:480
+#: src/components/settings/AuditLogsCard.tsx:486
 #: src/components/agent-access/OrgAgentAccessPanel.tsx:79
 #: src/components/agent-access/AgentGrantsCard.tsx:86
 msgid "Agent"
@@ -5268,7 +5268,7 @@ msgstr "dembrane не несе відповідальності за дії тр
 msgid "dembrane reads the first 4,000 characters on every answer, so keep the essentials near the top: the people, the places and the question."
 msgstr "dembrane читає перші 4000 символів у кожній відповіді, тож постав головне на початок: людей, місця і питання."
 
-#: src/components/settings/AuditLogsCard.tsx:475
+#: src/components/settings/AuditLogsCard.tsx:481
 msgid "dembrane staff"
 msgstr "Команда dembrane"
 
@@ -7332,7 +7332,7 @@ msgstr "Привіт"
 msgid "Hi {firstName}"
 msgstr "Привіт, {firstName}"
 
-#: src/components/settings/AuditLogsCard.tsx:519
+#: src/components/settings/AuditLogsCard.tsx:525
 msgid "Hidden"
 msgstr "Hidden"
 
@@ -9656,7 +9656,7 @@ msgstr "Спочатку нові"
 msgid "Newest First"
 msgstr "Newest First"
 
-#: src/components/settings/AuditLogsCard.tsx:580
+#: src/components/settings/AuditLogsCard.tsx:586
 #: src/components/release/ReleaseTimeline.tsx:48
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:314
 msgid "Next"
@@ -9849,7 +9849,7 @@ msgstr "Типове значення не встановлено (діє кер
 msgid "No end date"
 msgstr "Без дати завершення"
 
-#: src/components/settings/AuditLogsCard.tsx:530
+#: src/components/settings/AuditLogsCard.tsx:536
 msgid "No entries match these filters."
 msgstr "Жоден запис не відповідає цим фільтрам."
 
@@ -10105,7 +10105,7 @@ msgstr "No report found"
 msgid "No reports yet"
 msgstr "No reports yet"
 
-#: src/components/settings/AuditLogsCard.tsx:556
+#: src/components/settings/AuditLogsCard.tsx:562
 msgid "No results"
 msgstr "No results"
 
@@ -11915,7 +11915,7 @@ msgstr "Попередній перегляд PR #{number}"
 msgid "Preview: The quick brown fox jumps over the lazy dog."
 msgstr "Preview: The quick brown fox jumps over the lazy dog."
 
-#: src/components/settings/AuditLogsCard.tsx:572
+#: src/components/settings/AuditLogsCard.tsx:578
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:305
 msgid "Previous"
 msgstr "Попередній"
@@ -13517,7 +13517,7 @@ msgstr "Орієнтовний час завершення транскрибу�
 #~ msgid "Roughly how many?"
 #~ msgstr "Приблизно скільки?"
 
-#: src/components/settings/AuditLogsCard.tsx:542
+#: src/components/settings/AuditLogsCard.tsx:548
 msgid "Rows per page"
 msgstr "Rows per page"
 
@@ -14689,7 +14689,7 @@ msgstr "Вітрина"
 msgid "Showing {0} of {1}"
 msgstr "Показано {0} із {1}"
 
-#: src/components/settings/AuditLogsCard.tsx:558
+#: src/components/settings/AuditLogsCard.tsx:564
 msgid "Showing {displayFrom}–{displayTo}"
 msgstr "Показано {displayFrom}–{displayTo}"
 
