@@ -96,6 +96,13 @@ export function mayEditProjects(
 	return !isReadOnlyRole(holder.role);
 }
 
+/** Whether the screens offer deleting a conversation. */
+export function mayDeleteConversations(
+	holder: RoleHolder | null | undefined,
+): boolean {
+	return offers(holder, "conversation:delete", (role) => !isOutsiderRole(role));
+}
+
 /** Whether the screens offer chat. */
 export function mayUseChat(holder: RoleHolder | null | undefined): boolean {
 	if (!holder) return false;

@@ -30,6 +30,8 @@ import type {
 	MonitorConversation,
 	MonitorTimelineStep,
 } from "@/hooks/useConversationMonitor";
+import { useWorkspace } from "@/hooks/useWorkspace";
+import { mayDeleteConversations } from "@/lib/roles";
 import { isProblemState, StatePill } from "./StatePill";
 
 const relativeTime = (stamp: string): string => {
@@ -104,6 +106,7 @@ const ConversationDrilldown = ({
 	const update = useUpdateConversationByIdMutation();
 	const updateTags = useUpdateConversationTagsMutation();
 	const del = useDeleteConversationByIdMutation();
+	const { workspace } = useWorkspace();
 
 	// Project tags for the editor (minimal payload: id + text + sort).
 	const { data: project } = useProjectById({
@@ -238,15 +241,17 @@ const ConversationDrilldown = ({
 						<Trans>Open conversation</Trans>
 					</Button>
 				)}
-				<Button
-					variant="subtle"
-					color="red"
-					size="xs"
-					leftSection={<TrashIcon size={20} />}
-					onClick={confirm.open}
-				>
-					<Trans>Delete</Trans>
-				</Button>
+				{mayDeleteConversations(workspace) && (
+					<Button
+						variant="subtle"
+						color="red"
+						size="xs"
+						leftSection={<TrashIcon size={20} />}
+						onClick={confirm.open}
+					>
+						<Trans>Delete</Trans>
+					</Button>
+				)}
 			</Group>
 
 			<ConfirmModal

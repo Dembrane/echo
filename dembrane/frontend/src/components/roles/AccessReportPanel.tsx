@@ -16,6 +16,7 @@ import {
 import { CheckIcon, DownloadSimpleIcon } from "@phosphor-icons/react";
 import { useMutation } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
+import { ScrollTable } from "@/components/common/ScrollTable";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { notifyError } from "@/components/error/notifyError";
 import {
@@ -71,7 +72,7 @@ const PeopleTable = ({ rows }: { rows: AccessRow[] }) => {
 				}}
 				maw={400}
 			/>
-			<Table.ScrollContainer minWidth={960}>
+			<ScrollTable minWidth={960}>
 				<Table verticalSpacing="xs" data-testid="access-people-table">
 					<Table.Thead>
 						<Table.Tr>
@@ -181,7 +182,7 @@ const PeopleTable = ({ rows }: { rows: AccessRow[] }) => {
 						})}
 					</Table.Tbody>
 				</Table>
-			</Table.ScrollContainer>
+			</ScrollTable>
 			{found.length === 0 && (
 				<Text size="sm" c="dimmed">
 					<Trans>No one matches that search.</Trans>
@@ -208,7 +209,7 @@ const Matrix = ({
 	roles: AccessReport["matrix"]["roles"];
 	plans: Map<string, string | null>;
 }) => (
-	<Table.ScrollContainer minWidth={240 + roles.length * 112}>
+	<ScrollTable minWidth={240 + roles.length * 112}>
 		<Table verticalSpacing="xs" data-testid="access-matrix">
 			<Table.Thead>
 				<Table.Tr>
@@ -225,7 +226,8 @@ const Matrix = ({
 			{groups.map((group) => (
 				<Table.Tbody key={group.key}>
 					<Table.Tr>
-						<Table.Th colSpan={roles.length + 1}>{group.title}</Table.Th>
+						<Table.Th>{group.title}</Table.Th>
+						<Table.Td colSpan={roles.length} />
 					</Table.Tr>
 					{group.permissions.map((p) => {
 						const plan = plans.get(p.key);
@@ -254,7 +256,7 @@ const Matrix = ({
 				</Table.Tbody>
 			))}
 		</Table>
-	</Table.ScrollContainer>
+	</ScrollTable>
 );
 
 /** Organisation settings > Access report. Owners and admins only; the route gates it. */
@@ -288,10 +290,7 @@ export const AccessReportPanel = ({ orgId }: { orgId: string }) => {
 					<Trans>Access report</Trans>
 				</Title>
 				<Text size="sm">
-					<Trans>
-						Who can open what, how they got that access, and what each role
-						allows. Blank fields were not recorded at the time.
-					</Trans>
+					<Trans>Blank fields were not recorded at the time.</Trans>
 				</Text>
 			</Stack>
 			<Group justify="space-between" gap="sm">

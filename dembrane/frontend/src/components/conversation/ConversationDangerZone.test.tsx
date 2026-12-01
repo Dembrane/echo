@@ -9,7 +9,10 @@ import { ConversationDangerZone } from "./ConversationDangerZone";
 
 const navigateMock = vi.hoisted(() => vi.fn());
 const deleteMutate = vi.hoisted(() => vi.fn());
-const role = vi.hoisted(() => ({ current: "owner" }));
+const role = vi.hoisted(() => ({
+	current: "owner",
+	policies: undefined as string[] | undefined,
+}));
 
 vi.mock("posthog-js", () => ({ default: { capture: vi.fn() } }));
 vi.mock("@/hooks/useI18nNavigate", () => ({
@@ -17,7 +20,12 @@ vi.mock("@/hooks/useI18nNavigate", () => ({
 }));
 vi.mock("@/hooks/useWorkspace", () => ({
 	useWorkspace: () => ({
-		workspace: { id: "w1", role: role.current, tier: "free" },
+		workspace: {
+			id: "w1",
+			policies: role.policies,
+			role: role.current,
+			tier: "free",
+		},
 	}),
 }));
 vi.mock("@/components/conversation/MoveConversationButton", () => ({
@@ -54,6 +62,7 @@ afterEach(() => {
 	navigateMock.mockReset();
 	deleteMutate.mockReset();
 	role.current = "owner";
+	role.policies = undefined;
 });
 
 beforeAll(() => {
@@ -136,6 +145,21 @@ describe("ConversationDangerZone role gating", () => {
 		expect(
 			screen.getByTestId("conversation-download-audio-button"),
 		).toBeTruthy();
+	});
+});
+
+describe("ConversationDangerZone custom roles", () => {
+	it.each([
+		[["conversation:read", "conversation:delete"], true],
+		[["conversation:read"], false],
+	])("%j: delete visible %s", (policies, canDelete) => {
+		// Stored as a member underneath: the role's own permissions decide.
+		role.current = "member";
+		role.policies = policies;
+		renderZone();
+		expect(!!screen.queryByTestId("conversation-delete-button")).toBe(
+			canDelete,
+		);
 	});
 });
 

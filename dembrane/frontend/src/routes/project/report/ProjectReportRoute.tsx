@@ -76,6 +76,8 @@ import { PARTICIPANT_BASE_URL } from "@/config";
 import focusOptionsData from "@/data/reportFocusOptions.json";
 import useCopyToRichText from "@/hooks/useCopyToRichText";
 import { useLanguage } from "@/hooks/useLanguage";
+import { useWorkspace } from "@/hooks/useWorkspace";
+import { offers } from "@/lib/roles";
 import { testId } from "@/lib/testUtils";
 
 dayjs.extend(relativeTime);
@@ -654,6 +656,8 @@ export const ProjectReportRoute = () => {
 		useUpdateProjectReportMutation();
 	const { mutate: deleteReport, isPending: isDeletingReport } =
 		useDeleteProjectReportMutation();
+	const { workspace } = useWorkspace();
+	const canDeleteReport = offers(workspace, "report:delete");
 	const [modalOpened, { open, close }] = useDisclosure(false);
 	const [
 		deleteModalOpened,
@@ -1043,15 +1047,19 @@ export const ProjectReportRoute = () => {
 														<Trans>Copy report content</Trans>
 													)}
 												</Menu.Item>
-												<Menu.Divider />
-												<Menu.Item
-													leftSection={<TrashIcon size={16} />}
-													color="red"
-													onClick={openDeleteModal}
-													{...testId("report-delete-button")}
-												>
-													<Trans>Delete report</Trans>
-												</Menu.Item>
+												{canDeleteReport && (
+													<>
+														<Menu.Divider />
+														<Menu.Item
+															leftSection={<TrashIcon size={16} />}
+															color="red"
+															onClick={openDeleteModal}
+															{...testId("report-delete-button")}
+														>
+															<Trans>Delete report</Trans>
+														</Menu.Item>
+													</>
+												)}
 											</Menu.Dropdown>
 										</Menu>
 									</Group>

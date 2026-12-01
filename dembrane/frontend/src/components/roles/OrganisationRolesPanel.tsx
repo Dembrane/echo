@@ -288,10 +288,7 @@ export const OrganisationRolesPanel = ({ orgId }: { orgId: string }) => {
 					<Trans>Roles</Trans>
 				</Title>
 				<Text size="sm">
-					<Trans>
-						A role decides what a member can do in a workspace. Give someone a
-						role on the workspace's members page.
-					</Trans>
+					<Trans>Give someone a role on the workspace's members page.</Trans>
 				</Text>
 				<Text size="sm" c="dimmed">
 					<Trans>

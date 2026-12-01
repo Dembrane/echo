@@ -42,11 +42,6 @@ import { toast } from "@/components/common/Toaster";
 import { notifyError } from "@/components/error/notifyError";
 import { InviteModal } from "@/components/invite/InviteModal";
 import {
-	customRoleValue,
-	memberRoleValue,
-	roleChange,
-} from "@/components/roles/memberRole";
-import {
 	InviteMemberCard,
 	MembersToolbar,
 	PendingInvitesSection,
@@ -54,6 +49,11 @@ import {
 import { usePendingInvites } from "@/components/members/hooks";
 import { WorkspaceMemorySection } from "@/components/memory/WorkspaceMemorySection";
 import { WorkspaceMethodologiesSection } from "@/components/methodology/WorkspaceMethodologiesSection";
+import {
+	customRoleValue,
+	memberRoleValue,
+	roleChange,
+} from "@/components/roles/memberRole";
 import { WorkspaceTrainingPanel } from "@/components/training";
 import { AccessRequestsList } from "@/components/workspace/AccessRequestsList";
 import { UpgradeModal } from "@/components/workspace/FeatureGate";
@@ -637,6 +637,7 @@ export const WorkspaceSettingsRoute = () => {
 	}
 
 	const canManage = callerCanManage;
+	const canInvite = settings.my_policies?.includes("member:invite") ?? false;
 	const myAppUserId = meV2?.id ?? null;
 	const seesFinancials =
 		settings.my_policies?.includes("workspace:view_invoices") ?? false;
@@ -867,7 +868,7 @@ export const WorkspaceSettingsRoute = () => {
 									/>
 
 									<Stack gap="xs">
-										{canManage && (
+										{canInvite && (
 											<InviteMemberCard
 												label={
 													seatInviteBlocked ? (
