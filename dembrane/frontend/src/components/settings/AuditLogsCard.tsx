@@ -450,7 +450,7 @@ export const AuditLogsCard = () => {
 														title={entry.object_id}
 													>
 														{/* The end of an id: items made close together share its start. */}
-														{entry.object_type} {entry.object_id.slice(-8)}
+														{entry.object_label} {entry.object_id.slice(-8)}
 													</Text>
 												) : null}
 												{where ? (

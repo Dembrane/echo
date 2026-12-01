@@ -15,6 +15,8 @@ export interface AuditLogEntry {
 	/** The action in your language; the code where it has no words. */
 	action_label: string;
 	object_type: string | null;
+	/** The kind of object in your language. */
+	object_label: string | null;
 	object_id: string | null;
 	result: "ok" | "denied" | "failed";
 	status: number;

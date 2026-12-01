@@ -17,6 +17,7 @@ import {
   isParticipantRoute,
   isStorableId,
   MUTATING_METHODS,
+  objectType,
   PERSONAL_ROUTES,
   paramKind,
   READ_REPEAT_MS,
@@ -101,27 +102,12 @@ export async function smallJson(req: Request): Promise<unknown> {
 
 /** The object an entry names: its type from the param, its id only if it is an id. */
 function objectOf(h: Handler, only?: string): { type: string; id: string } | null {
-  const found = [...h.params]
-    .reverse()
-    .find(([name, value]) => (!only || name === only) && isStorableId(value));
-  if (!found) return null;
-  const [name, id] = found;
-  const kind = paramKind(h.pattern, name);
-  if (name === "id") {
-    const segment = h.pattern.split("/:id")[0]?.split("/").at(-1) ?? "object";
-    return { type: kind ?? segment.replace(/s$/, "").replaceAll("-", "_"), id };
+  for (const [name, id] of [...h.params].reverse()) {
+    if ((only && name !== only) || !isStorableId(id)) continue;
+    const type = objectType(h.pattern, name);
+    if (type) return { type, id };
   }
-  if (name === "report_id" && !kind) return { type: "feedback_report", id };
-  if (kind && !["canvas_id", "popcorn_id", "presentation_id"].includes(name))
-    return { type: kind, id };
-  const base = name.replace(/_id$|Id$/, "").toLowerCase();
-  const renamed: Record<string, string> = {
-    doc: "document",
-    req: "access_request",
-    request: "access_request",
-    grant: "grant",
-  };
-  return { type: renamed[base] ?? base, id };
+  return null;
 }
 
 /**

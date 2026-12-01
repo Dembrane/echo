@@ -728,7 +728,7 @@ run("the organisation audit trail, through the whole API", () => {
       { as: people.owner },
     );
     expect((JSON.parse(dutch.text) as { actions: unknown[] }).actions).toContainEqual(
-      expect.objectContaining({ value: "project.update", label: "Project gewijzigd" }),
+      expect.objectContaining({ value: "project.update", label: "Project wijzigen" }),
     );
     expect(o.workspaces?.map((x) => x.value)).toEqual([harbour.workspace]);
     expect(o.projects?.map((x) => x.value)).toEqual([harbour.project]);
@@ -744,8 +744,8 @@ run("the organisation audit trail, through the whole API", () => {
     expect(out.res.headers.get("content-type")).toContain("text/csv");
     const lines = out.text.trim().split("\r\n");
     expect(lines[0]).toStartWith("sequence,event_id,time_utc,user_email");
-    expect(lines[0]).toContain(",action,action_label,");
-    expect(lines[1]).toContain('"project.update","Changed a project"');
+    expect(lines[0]).toContain(",action,action_label,object_type,object_label,");
+    expect(lines[1]).toContain('"project.update","Change project","project","Project"');
     expect(lines).toHaveLength(2);
     expect(lines[1]).toContain(people.admin.email);
     expect(lines[1]).toContain("198.51.100.23");
@@ -1166,7 +1166,7 @@ run("the organisation audit trail, through the whole API", () => {
       expect(only(entries)).toMatchObject({ org_id: null, actor_email: nia.email });
     }
     const own = await list(nia);
-    expect(own.items.filter((i) => i.action.endsWith("notifications/read-all"))).toHaveLength(1);
+    expect(own.items.filter((i) => i.action === "notification.read_all")).toHaveLength(1);
   });
 
   test("a change is on record before its response leaves; a read does not wait", async () => {
