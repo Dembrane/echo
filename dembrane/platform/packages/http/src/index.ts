@@ -30,6 +30,8 @@ export interface Signed extends Principal {
 export interface RequestSession {
   readonly id: string;
   readonly userId: string;
+  /** The signed-in account's address. */
+  readonly email: string;
   /** A sign-in still waiting for the person to sign out another device: it is nobody. */
   readonly held: boolean;
   readonly userAgent: string | null;

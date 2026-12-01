@@ -19,6 +19,7 @@ export async function readSession(
   return {
     id: s.id,
     userId: found.user.id,
+    email: found.user.email,
     held: s.held === true,
     userAgent: s.userAgent ?? null,
     createdAt: new Date(s.createdAt),
@@ -55,7 +56,7 @@ export function session(deps: Deps): MiddlewareHandler<Env> {
           ? { ...principal, isStaff: false, staffPolicies: key.scope }
           : null;
     c.set("principal", principal);
-    c.set("sessionEmail", found?.user.email ?? "");
+    c.set("sessionEmail", found?.email ?? "");
     await next();
   };
 }
