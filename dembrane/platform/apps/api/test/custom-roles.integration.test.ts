@@ -678,39 +678,19 @@ run("custom roles and the access report", () => {
       await h.sql`delete from project where name like 'Bulk %'`;
     });
 
-    test("shows an admin only the workspaces they have a role in", async () => {
+    test("shows an admin every workspace, the same as an owner", async () => {
       const seen = async (who: Who) =>
-        new Set(
-          ((await call(who, "GET", base)).data.people as unknown as Row[]).map(
-            (r) => r.workspace_id,
-          ),
-        );
-      const csv = async (who: Who) => (await call(who, "GET", `${base}/people.csv`)).text;
-      expect(await seen("erin")).toEqual(new Set([null, WS.open]));
-      expect(await csv("erin")).not.toContain("Council");
-      expect(await seen("alice")).toEqual(new Set([null, WS.open, WS.closed]));
-
-      // A direct membership opens a workspace to the report, while it lasts.
-      const seat = n("e1", 21);
-      await h.sql`insert into workspace_membership (id, workspace_id, user_id, role, source)
-        values (${seat}, ${WS.closed}, ${U.erin.app}, 'member', 'direct')`;
-      expect(await seen("erin")).toEqual(new Set([null, WS.open, WS.closed]));
-      await h.sql`update workspace_membership set expires_at = now() - interval '1 day'
-        where id = ${seat}`;
-      expect(await seen("erin")).toEqual(new Set([null, WS.open]));
-      await h.sql`delete from workspace_membership where id = ${seat}`;
-
-      // An owner reads every workspace, one they were removed from included.
-      const [kept] = await h.sql`select settings from workspace where id = ${WS.closed}`;
-      await h.sql`update workspace
-        set settings = ${h.sql.json({ sticky_removed: [{ user_id: U.alice.app }] })}
-        where id = ${WS.closed}`;
-      await h.sql`update workspace_membership set deleted_at = now()
-        where id = ${n("e1", 5)}`;
-      expect(await seen("alice")).toEqual(new Set([null, WS.open, WS.closed]));
-      await h.sql`update workspace_membership set deleted_at = null where id = ${n("e1", 5)}`;
-      await h.sql`update workspace set settings = ${h.sql.json(kept?.settings ?? {})}
-        where id = ${WS.closed}`;
+        ((await call(who, "GET", base)).data.people as unknown as Row[]).map((r) => [
+          r.user_id,
+          r.workspace_id,
+          r.project_id,
+        ]);
+      expect(await seen("erin")).toEqual(await seen("alice"));
+      expect(new Set((await seen("erin")).map(([, ws]) => ws))).toEqual(
+        new Set([null, WS.open, WS.closed]),
+      );
+      // erin has no role in the closed workspace.
+      expect((await call("erin", "GET", `${base}/people.csv`)).text).toContain("Council");
     });
 
     test("leaves a support visitor's sign-in and two-step status blank", async () => {

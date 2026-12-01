@@ -95,33 +95,15 @@ export function accessReportService(deps: TenancyDeps) {
      * worked out with the rules requests are checked with (@dembrane/access), so a row
      * means that person can open that workspace or project now. Only private projects are
      * listed one by one, so the report grows with people and workspaces, not with every
-     * project. An owner reads every workspace, an admin the ones they have a role in.
+     * project. Owners and admins read every workspace.
      */
     async get(who: Signed, orgId: string) {
       const member = requireOnboarded(who);
-      const { org, role: callerRole } = await requireOrgManager(db, orgId, member);
+      const { org } = await requireOrgManager(db, orgId, member);
       const now = clock(deps);
-      const all = await orgWorkspaces(db, orgId);
-      const everyMembership = await activeMemberships(
-        db,
-        all.map((w) => w.id),
-        iso(now),
-      );
-      const workspaces =
-        callerRole === "owner"
-          ? all
-          : all.filter((ws) => {
-              // As resolveWorkspace: a direct row wins over the organisation role.
-              const own = everyMembership.find(
-                (m) => m.workspace_id === ws.id && m.user_id === member.appUserId,
-              );
-              return own
-                ? normaliseRole(own.role) !== null
-                : deriveWorkspaceRole(workspaceReach(ws), callerRole, member.appUserId) !== null;
-            });
+      const workspaces = await orgWorkspaces(db, orgId);
       const wsIds = workspaces.map((w) => w.id);
-      const listed = new Set(wsIds);
-      const memberships = everyMembership.filter((m) => listed.has(m.workspace_id));
+      const memberships = await activeMemberships(db, wsIds, iso(now));
       const [orgRows, projects, roles, wsInvites, orgInvites] = await Promise.all([
         orgMembershipRows(db, orgId),
         privateProjectRows(db, wsIds),
