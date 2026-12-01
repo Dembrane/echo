@@ -223,7 +223,7 @@ describe("the Microsoft sign-in settings", () => {
 		expect(requireButton().disabled).toBe(false);
 	});
 
-	it("say why a test failed", async () => {
+	it("say why a test failed, once, in the status line", async () => {
 		show(
 			signIn({
 				connection: connection({
@@ -237,9 +237,33 @@ describe("the Microsoft sign-in settings", () => {
 		await screen.findByTestId("sso-connection");
 		const words =
 			"You signed in with an account from another tenant. Use an account from the tenant you entered.";
-		expect(text("sso-test-result")).toBe(words);
+		expect(text("sso-test-error")).toBe(words);
 		expect(text("sso-status")).toBe("Test failed");
-		expect(screen.getAllByText(words)).toHaveLength(2);
+		expect(screen.getAllByText(words)).toHaveLength(1);
+		expect(screen.queryByTestId("sso-test-result")).toBeNull();
+	});
+
+	it("say a cancelled test in the status line, leaving the status as it was", async () => {
+		show(ready(), undefined, "?sso_test=failed&sso_error=cancelled");
+		await screen.findByTestId("sso-connection");
+		expect(text("sso-test-error")).toBe("The test was cancelled.");
+		expect(text("sso-status")).toBe("Test passed");
+	});
+
+	it("leave an expired secret to its own warning", async () => {
+		show(
+			signIn({
+				connection: connection({
+					last_error: "secret_expired",
+					secret_state: "expired",
+					status: "secret_expired",
+				}),
+			}),
+			undefined,
+			"?sso_test=failed&sso_error=secret_expired",
+		);
+		await screen.findByTestId("sso-secret-expired");
+		expect(screen.queryByTestId("sso-test-error")).toBeNull();
 	});
 
 	it("count the accounts before requiring Microsoft, then say it is required", async () => {
@@ -331,5 +355,86 @@ describe("the Microsoft sign-in settings", () => {
 		fireEvent.click(within(dialog).getByText("Remove connection"));
 		await screen.findByTestId("sso-removed");
 		screen.getByTestId("sso-connection-form");
+	});
+
+	describe("after a change that ends the admin's own session", () => {
+		const PAGE = "/nl-NL/o/o1/settings/security";
+		const MICROSOFT = "https://login.microsoftonline.com/authorize";
+		const LOGIN = `http://localhost:3000/nl-NL/login?next=${encodeURIComponent(PAGE)}`;
+
+		/** Requires Microsoft, then says where the browser was sent. */
+		const confirm = async (
+			session: () => Response,
+			start: () => Response = () => json(200, { url: MICROSOFT }),
+		) => {
+			const assign = vi.fn();
+			vi.stubGlobal("location", {
+				assign,
+				origin: "http://localhost:3000",
+				pathname: PAGE,
+			});
+			const state = ready();
+			let required = false;
+			const calls = show(state, (call) => {
+				if (call.path.endsWith("/auth/get-session"))
+					return required
+						? session()
+						: json(200, { user: { email: "admin@example.org" } });
+				if (call.path.endsWith("/auth/org-sign-in/start")) return start();
+				if (call.path === "/impact")
+					return json(200, {
+						accounts: 1,
+						domains: ["example.org"],
+						outside_organisation: 0,
+						you_keep_password: false,
+					});
+				if (call.path === "/enforce") {
+					required = true;
+					return json(200, {
+						...state,
+						connection: { ...state.connection, enforced: true },
+					});
+				}
+				return undefined;
+			});
+			await screen.findByTestId("sso-connection");
+			fireEvent.click(requireButton());
+			fireEvent.click(await screen.findByTestId("sso-impact-confirm"));
+			await screen.findByTestId("sso-enforced");
+			const started = () =>
+				calls.filter((c) => c.path.endsWith("/auth/org-sign-in/start"));
+			return { assign, started };
+		};
+
+		it("go to Microsoft and come back to the same page", async () => {
+			const { assign, started } = await confirm(() => json(200, null));
+			await waitFor(() => expect(assign).toHaveBeenCalledWith(MICROSOFT));
+			expect(started().map((c) => c.body)).toEqual([
+				{
+					callbackURL: `http://localhost:3000${PAGE}`,
+					email: "admin@example.org",
+					errorCallbackURL: LOGIN,
+					orgId: "o1",
+				},
+			]);
+		});
+
+		it("go to the login page when Microsoft cannot be reached", async () => {
+			const { assign } = await confirm(
+				() => json(200, null),
+				() => json(500, {}),
+			);
+			await waitFor(() => expect(assign).toHaveBeenCalledWith(LOGIN));
+		});
+
+		it.each([
+			["the session lasted", () => json(200, { session: {}, user: {} })],
+			["the session could not be looked up", () => json(500, {})],
+		])("stay where %s", async (_, session) => {
+			const { assign, started } = await confirm(session);
+			await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+			expect(started()).toHaveLength(0);
+			expect(assign).not.toHaveBeenCalled();
+		});
 	});
 });

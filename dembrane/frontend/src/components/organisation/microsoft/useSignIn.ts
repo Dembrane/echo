@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiJson } from "@/lib/apiJson";
+import { sessionEmail, sessionEnded, startOrgSignIn } from "@/lib/auth";
+import { stripLanguagePrefix } from "@/lib/language";
 
 // An organisation's Microsoft sign-in, against /v2/orgs/:id/sign-in. Every change answers
 // with the whole state, so the card shows the server's words, never its own guess.
@@ -66,6 +68,36 @@ export const useSignInQuery = (orgId: string) =>
 		queryKey: signInKey(orgId),
 	});
 
+/**
+ * A change that holds accounts to Microsoft also ends the admin's own session when that was
+ * a password one. The page they are on no longer works then, so they go on to Microsoft and
+ * come back to it.
+ */
+async function endingOwnSession<Result>(
+	orgId: string,
+	change: () => Promise<Result>,
+): Promise<Result> {
+	const email = await sessionEmail().catch(() => null);
+	const result = await change();
+	if (!(await sessionEnded())) return result;
+	const { origin, pathname } = window.location;
+	// The login page of the language they are on, which leads back here.
+	const language = pathname.slice(
+		0,
+		pathname.length - stripLanguagePrefix(pathname).length,
+	);
+	const login = new URL(`${language}/login`, origin);
+	login.searchParams.set("next", pathname);
+	const microsoft = await startOrgSignIn({
+		callbackURL: `${origin}${pathname}`,
+		errorCallbackURL: login.toString(),
+		orgId,
+		...(email && { email }),
+	}).catch(() => null);
+	window.location.assign(microsoft ?? login.toString());
+	return result;
+}
+
 /** A change to the connection or its domains. The card shows its failure in place. */
 function useSignInChange<Input, Result extends SignInState = SignInState>(
 	orgId: string,
@@ -99,9 +131,11 @@ export const useAddDomain = (orgId: string) =>
 
 export const useVerifyDomain = (orgId: string) =>
 	useSignInChange(orgId, (domainId: string) =>
-		apiJson<SignInState & { check: { result: DomainCheck } }>(
-			`${base(orgId)}/domains/${domainId}/verify`,
-			{ method: "POST" },
+		endingOwnSession(orgId, () =>
+			apiJson<SignInState & { check: { result: DomainCheck } }>(
+				`${base(orgId)}/domains/${domainId}/verify`,
+				{ method: "POST" },
+			),
 		),
 	);
 
@@ -116,7 +150,12 @@ export const useSetEnforcement = (orgId: string) =>
 	useSignInChange(
 		orgId,
 		(body: { enforced?: boolean; owners_keep_password?: boolean }) =>
-			apiJson<SignInState>(`${base(orgId)}/enforce`, { body, method: "PUT" }),
+			endingOwnSession(orgId, () =>
+				apiJson<SignInState>(`${base(orgId)}/enforce`, {
+					body,
+					method: "PUT",
+				}),
+			),
 	);
 
 /** Read when the admin asks to require Microsoft, so the count is today's. */

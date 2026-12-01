@@ -186,6 +186,15 @@ export async function sessionEmail(): Promise<string | null> {
 	return typeof data?.user?.email === "string" ? data.user.email : null;
 }
 
+/** True only when the API answered that there is no session; a failed look-up says nothing. */
+export async function sessionEnded(): Promise<boolean> {
+	const res = await fetch(`${AUTH}/get-session`, {
+		credentials: "include",
+	}).catch(() => null);
+	if (!res?.ok) return false;
+	return (await res.json().catch(() => undefined)) === null;
+}
+
 export async function signOut(): Promise<void> {
 	await post("/sign-out", {});
 }
