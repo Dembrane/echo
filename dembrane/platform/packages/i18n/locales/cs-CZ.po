@@ -1537,3 +1537,47 @@ msgstr "Osobě přidělena role"
 #. js-lingui-explicit-id
 msgid "audit.action.access_report.export"
 msgstr "Přehled přístupů exportován"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.window_change"
+msgstr "Změněna lhůta pro vrácení"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.log_setting_change"
+msgstr "Změněno, co uchovává protokol mazání"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.restore"
+msgstr "Smazaná položka vrácena"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.bulk_restore"
+msgstr "Hromadné smazání vráceno"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.destroy_now"
+msgstr "Vyžádáno okamžité trvalé smazání"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.destroy"
+msgstr "Trvale smazáno"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.log_export"
+msgstr "Protokol mazání exportován"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.statement_download"
+msgstr "Staženo prohlášení o smazání"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.bulk_delete"
+msgstr "Konverzace hromadně smazány"
+
+#. js-lingui-explicit-id
+msgid "audit.action.workspace.restore"
+msgstr "Pracovní prostor vrácen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.workspace.destroy_now"
+msgstr "Vyžádáno trvalé smazání pracovního prostoru"

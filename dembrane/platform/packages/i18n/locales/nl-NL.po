@@ -1717,3 +1717,47 @@ msgstr "taal"
 #. js-lingui-explicit-id
 msgid "pdf.deletion_statement.meta.project_id"
 msgstr "project"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.window_change"
+msgstr "Termijn om terug te zetten gewijzigd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.log_setting_change"
+msgstr "Inhoud van verwijderlogboek gewijzigd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.restore"
+msgstr "Verwijderd item teruggezet"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.bulk_restore"
+msgstr "Bulkverwijdering ongedaan gemaakt"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.destroy_now"
+msgstr "Direct definitief verwijderen aangevraagd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.destroy"
+msgstr "Definitief verwijderd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.log_export"
+msgstr "Verwijderlogboek geëxporteerd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.statement_download"
+msgstr "Verklaring van verwijdering gedownload"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.bulk_delete"
+msgstr "Gesprekken in bulk verwijderd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.workspace.restore"
+msgstr "Werkruimte teruggezet"
+
+#. js-lingui-explicit-id
+msgid "audit.action.workspace.destroy_now"
+msgstr "Definitief verwijderen van werkruimte aangevraagd"

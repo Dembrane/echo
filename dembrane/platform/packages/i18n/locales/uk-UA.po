@@ -1537,3 +1537,47 @@ msgstr "Людині надано роль"
 #. js-lingui-explicit-id
 msgid "audit.action.access_report.export"
 msgstr "Експортовано звіт про доступ"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.window_change"
+msgstr "Змінено строк на повернення"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.log_setting_change"
+msgstr "Змінено, що зберігає журнал видалення"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.restore"
+msgstr "Повернено видалений елемент"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.bulk_restore"
+msgstr "Скасовано масове видалення"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.destroy_now"
+msgstr "Запитано негайне остаточне видалення"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.destroy"
+msgstr "Видалено назавжди"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.log_export"
+msgstr "Експортовано журнал видалення"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.statement_download"
+msgstr "Завантажено довідку про видалення"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.bulk_delete"
+msgstr "Розмови видалено масово"
+
+#. js-lingui-explicit-id
+msgid "audit.action.workspace.restore"
+msgstr "Повернено робочий простір"
+
+#. js-lingui-explicit-id
+msgid "audit.action.workspace.destroy_now"
+msgstr "Запитано остаточне видалення робочого простору"

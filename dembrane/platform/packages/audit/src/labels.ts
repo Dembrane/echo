@@ -11,6 +11,7 @@ const OTHER_ACTIONS = [
   "auth.sign_in",
   "auth.sign_in_second_step_needed",
   "audit.purge",
+  "deletion.destroy",
   "agent.whoami",
   "agent.find_projects",
   "agent.get_project",

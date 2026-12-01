@@ -1717,3 +1717,47 @@ msgstr "language"
 #. js-lingui-explicit-id
 msgid "pdf.deletion_statement.meta.project_id"
 msgstr "project"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.window_change"
+msgstr "Changed the time to restore"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.log_setting_change"
+msgstr "Changed what the deletion log keeps"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.restore"
+msgstr "Restored a deleted item"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.bulk_restore"
+msgstr "Undid a bulk delete"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.destroy_now"
+msgstr "Requested immediate permanent deletion"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.destroy"
+msgstr "Permanently deleted"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.log_export"
+msgstr "Exported the deletion log"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.statement_download"
+msgstr "Downloaded a deletion statement"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.bulk_delete"
+msgstr "Deleted conversations in bulk"
+
+#. js-lingui-explicit-id
+msgid "audit.action.workspace.restore"
+msgstr "Restored a workspace"
+
+#. js-lingui-explicit-id
+msgid "audit.action.workspace.destroy_now"
+msgstr "Requested permanent deletion of a workspace"

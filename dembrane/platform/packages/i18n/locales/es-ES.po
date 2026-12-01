@@ -1537,3 +1537,47 @@ msgstr "Rol asignado a una persona"
 #. js-lingui-explicit-id
 msgid "audit.action.access_report.export"
 msgstr "Informe de accesos exportado"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.window_change"
+msgstr "Plazo para restaurar modificado"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.log_setting_change"
+msgstr "Contenido del registro de eliminación modificado"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.restore"
+msgstr "Elemento eliminado restaurado"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.bulk_restore"
+msgstr "Eliminación masiva deshecha"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.destroy_now"
+msgstr "Eliminación definitiva inmediata solicitada"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.destroy"
+msgstr "Eliminado definitivamente"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.log_export"
+msgstr "Registro de eliminación exportado"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.statement_download"
+msgstr "Declaración de eliminación descargada"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.bulk_delete"
+msgstr "Conversaciones eliminadas en bloque"
+
+#. js-lingui-explicit-id
+msgid "audit.action.workspace.restore"
+msgstr "Espacio de trabajo restaurado"
+
+#. js-lingui-explicit-id
+msgid "audit.action.workspace.destroy_now"
+msgstr "Eliminación definitiva de un espacio de trabajo solicitada"

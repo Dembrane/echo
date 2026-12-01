@@ -1537,3 +1537,47 @@ msgstr "Person eine Rolle zugewiesen"
 #. js-lingui-explicit-id
 msgid "audit.action.access_report.export"
 msgstr "Zugriffsbericht exportiert"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.window_change"
+msgstr "Frist zum Zurückholen geändert"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.log_setting_change"
+msgstr "Inhalt des Löschprotokolls geändert"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.restore"
+msgstr "Gelöschtes Element zurückgeholt"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.bulk_restore"
+msgstr "Massenlöschung rückgängig gemacht"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.destroy_now"
+msgstr "Sofortiges endgültiges Löschen angefordert"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.destroy"
+msgstr "Endgültig gelöscht"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.log_export"
+msgstr "Löschprotokoll exportiert"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.statement_download"
+msgstr "Löscherklärung heruntergeladen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.bulk_delete"
+msgstr "Gespräche gesammelt gelöscht"
+
+#. js-lingui-explicit-id
+msgid "audit.action.workspace.restore"
+msgstr "Arbeitsbereich zurückgeholt"
+
+#. js-lingui-explicit-id
+msgid "audit.action.workspace.destroy_now"
+msgstr "Endgültiges Löschen eines Arbeitsbereichs angefordert"

@@ -1537,3 +1537,47 @@ msgstr "Rôle attribué à une personne"
 #. js-lingui-explicit-id
 msgid "audit.action.access_report.export"
 msgstr "Rapport d’accès exporté"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.window_change"
+msgstr "Délai de rétablissement modifié"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.log_setting_change"
+msgstr "Contenu du journal de suppression modifié"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.restore"
+msgstr "Élément supprimé rétabli"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.bulk_restore"
+msgstr "Suppression groupée annulée"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.destroy_now"
+msgstr "Suppression définitive immédiate demandée"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.destroy"
+msgstr "Supprimé définitivement"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.log_export"
+msgstr "Journal de suppression exporté"
+
+#. js-lingui-explicit-id
+msgid "audit.action.deletion.statement_download"
+msgstr "Attestation de suppression téléchargée"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.bulk_delete"
+msgstr "Conversations supprimées en masse"
+
+#. js-lingui-explicit-id
+msgid "audit.action.workspace.restore"
+msgstr "Espace de travail rétabli"
+
+#. js-lingui-explicit-id
+msgid "audit.action.workspace.destroy_now"
+msgstr "Suppression définitive d’un espace de travail demandée"
