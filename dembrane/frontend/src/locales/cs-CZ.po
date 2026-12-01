@@ -149,18 +149,10 @@ msgstr "{0, plural, one {# conversation will be hidden along with it.} other {# 
 msgid "{0, plural, one {# conversation} other {# conversations}}"
 msgstr "{0, plural, one {# conversation} other {# conversations}}"
 
-#: src/lib/sessionDuration.ts:6
-#~ msgid "{0, plural, one {# day} other {# days}}"
-#~ msgstr ""
-
 #. placeholder {0}: list.activeFiltersCount
 #: src/components/conversation/ConversationsMiniList.tsx:221
 msgid "{0, plural, one {# filter} other {# filters}}"
 msgstr "{0, plural, one {# filtr} few {# filtry} many {# filtru} other {# filtrů}}"
-
-#: src/lib/sessionDuration.ts:8
-#~ msgid "{0, plural, one {# hour} other {# hours}}"
-#~ msgstr ""
 
 #. placeholder {0}: group.liveCount
 #. placeholder {0}: summary.live
@@ -732,10 +724,6 @@ msgstr "{counted} započteno"
 msgid "{currentCadence} min"
 msgstr "{currentCadence} min"
 
-#: src/lib/sessionDuration.ts:7
-msgid "{days, plural, one {# day} other {# days}}"
-msgstr "{days, plural, one {# den} few {# dny} many {# dne} other {# dní}}"
-
 #: src/routes/settings/AgentConsentRoute.tsx:299
 msgid "{days} days"
 msgstr "{days} dní"
@@ -793,10 +781,6 @@ msgstr "{hiddenCount} skryto"
 msgid "{host} will read your answers before the call and brings a draft offer."
 msgstr "{host} si před hovorem přečte vaše odpovědi a připraví návrh nabídky."
 
-#: src/lib/sessionDuration.ts:11
-msgid "{hours, plural, one {# hour} other {# hours}}"
-msgstr "{hours, plural, one {# hodina} few {# hodiny} many {# hodiny} other {# hodin}}"
-
 #: src/components/invite/EmailChipsInput.tsx:304
 msgid "{invalidCount} addresses need attention"
 msgstr "{invalidCount} addresses need attention"
@@ -834,10 +818,6 @@ msgstr "{m} min"
 #: src/lib/time.ts:27
 msgid "{m}m"
 msgstr "{m} min"
-
-#: src/lib/sessionDuration.ts:13
-msgid "{minutes, plural, one {# minute} other {# minutes}}"
-msgstr "{minutes, plural, one {# minuta} few {# minuty} many {# minuty} other {# minut}}"
 
 #~ msgid "{n} h"
 #~ msgstr "{n} h"
@@ -2347,10 +2327,6 @@ msgstr "jiný důvod"
 msgid "Any tag"
 msgstr "Any tag"
 
-#: src/components/organisation/SessionPolicyCard.tsx:133
-msgid "Anyone already past a new limit is signed out at once, including you."
-msgstr "Každý, kdo už nový limit překročil, bude hned odhlášen, včetně vás."
-
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1919
 msgid "Anyone in your organisation can find this workspace. Admins can join; members can request access."
 msgstr "Tento pracovní prostor může najít kdokoli z vaší organizace. Správci se mohou připojit rovnou, členové mohou o přístup požádat."
@@ -2398,10 +2374,6 @@ msgstr "Použito. Na plátně se teď zobrazuje tento návrh a udržuje se aktu�
 #: src/components/chat/CanvasSuggestionCard.tsx:282
 msgid "Applies this wording and refresh behavior to the existing canvas."
 msgstr "Použije toto znění a chování obnovování na stávající plátno."
-
-#: src/components/organisation/SessionPolicyCard.tsx:174
-msgid "Applies to everyone in this organisation and its workspaces, also when they work in another organisation. The strictest limit applies."
-msgstr "Platí pro všechny v této organizaci a jejích pracovních prostorech, a to i když pracují v jiné organizaci. Uplatní se nejpřísnější limit."
 
 #: src/routes/admin/AiBudgetEditor.tsx:128
 msgid "Applies while the account is on the free plan."
@@ -8809,10 +8781,6 @@ msgstr "Longest first"
 msgid "Longest First"
 msgstr "Longest First"
 
-#: src/components/organisation/SessionPolicyCard.tsx:125
-msgid "Longest time signed in"
-msgstr "Nejdelší doba přihlášení"
-
 #: src/components/popcorn/PopcornStart.tsx:64
 msgid "Looking at the conversations…"
 msgstr "Prohlížení rozhovorů…"
@@ -10377,7 +10345,6 @@ msgid "off"
 msgstr "vypnuto"
 
 #: src/components/project/PortalSettingsOverview.tsx:63
-#: src/components/organisation/SessionPolicyCard.tsx:71
 #: src/components/agent-access/YourOrganisations.tsx:36
 msgid "Off"
 msgstr "Off"
@@ -13440,7 +13407,6 @@ msgstr "Ukázkové projekty umožňují jednu zprávu"
 #: src/components/results/resultEditing.tsx:480
 #: src/components/results/ReasonPrompt.tsx:229
 #: src/components/project/CustomTopicModal.tsx:252
-#: src/components/organisation/SessionPolicyCard.tsx:147
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx:375
 #: src/components/goal/ProjectGoalSection.tsx:154
 #: src/components/common/InputModal.tsx:78
@@ -13494,7 +13460,6 @@ msgstr "Save template"
 #: src/routes/organisation/OrganisationRoute.tsx:1136
 #: src/routes/admin/AdminSettingsRoute.tsx:457
 #: src/components/workspace/WorkspaceDataOwnershipSection.tsx:108
-#: src/components/organisation/SessionPolicyCard.tsx:151
 #: src/components/conversation/ConversationDrilldownModal.tsx:144
 msgid "Saved"
 msgstr "Saved"
@@ -14122,17 +14087,9 @@ msgstr "Nastavte výchozí právní základ pracovního prostoru a upravte jej p
 msgid "set by {0} {relative}"
 msgstr "nastavil/a {0} {relative}"
 
-#: src/components/settings/SessionLimitsNote.tsx:44
-msgid "Set by {orgName}."
-msgstr "Nastavila organizace {orgName}."
-
 #: src/components/goal/ProjectGoalSection.tsx:44
 msgid "set by you {relative}"
 msgstr "nastaveno vámi {relative}"
-
-#: src/components/settings/SessionLimitsNote.tsx:46
-msgid "Set by your organisations. The strictest limit applies."
-msgstr "Nastavily vaše organizace. Platí nejpřísnější limit."
 
 #: src/components/goal/ProjectGoalSection.tsx:178
 msgid "Set goal"
@@ -14596,10 +14553,6 @@ msgstr "Postranní panel se nepodařilo načíst."
 #~ msgid "Sign in"
 #~ msgstr "Přihlásit se"
 
-#: src/components/organisation/SessionPolicyCard.tsx:118
-msgid "Sign out after inactivity"
-msgstr "Odhlásit po nečinnosti"
-
 #: src/components/auth/SignedInElsewhere.tsx:150
 msgid "Sign out selected device and continue"
 msgstr "Odhlásit vybrané zařízení a pokračovat"
@@ -14612,14 +14565,6 @@ msgstr "Přihlášení a zabezpečení"
 #: src/components/release/releaseHistory.ts:29
 msgid "Sign-in links check your access before opening an organisation or project."
 msgstr "Přihlašovací odkazy před otevřením organizace nebo projektu zkontrolují vaše oprávnění."
-
-#: src/components/settings/SessionLimitsNote.tsx:39
-msgid "Signed out {absolute} after logging in."
-msgstr "Odhlášení {absolute} po přihlášení."
-
-#: src/components/settings/SessionLimitsNote.tsx:34
-msgid "Signed out after {idle} without activity."
-msgstr "Odhlášení po {idle} bez aktivity."
 
 #: src/components/pricing/questions.ts:157
 msgid "Six weekends across seven months"
@@ -16751,11 +16696,6 @@ msgstr "Time"
 #: src/components/results/ResultItem.tsx:299
 msgid "Time not recorded"
 msgstr "Čas nebyl zaznamenán"
-
-#: src/components/settings/SessionLimitsNote.tsx:30
-#: src/components/organisation/SessionPolicyCard.tsx:171
-msgid "Time-outs"
-msgstr "Časové limity"
 
 #: src/components/conversation/LiveFunnelSection.tsx:64
 #: src/components/conversation/ConversationDrilldownModal.tsx:70

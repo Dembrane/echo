@@ -149,18 +149,10 @@ msgstr "{0, plural, one {# gesprek wordt hiermee ook verborgen.} other {# gespre
 msgid "{0, plural, one {# conversation} other {# conversations}}"
 msgstr "{0, plural, one {# gesprek} other {# gesprekken}}"
 
-#: src/lib/sessionDuration.ts:6
-#~ msgid "{0, plural, one {# day} other {# days}}"
-#~ msgstr ""
-
 #. placeholder {0}: list.activeFiltersCount
 #: src/components/conversation/ConversationsMiniList.tsx:221
 msgid "{0, plural, one {# filter} other {# filters}}"
 msgstr "{0, plural, one {# filter} other {# filters}}"
-
-#: src/lib/sessionDuration.ts:8
-#~ msgid "{0, plural, one {# hour} other {# hours}}"
-#~ msgstr ""
 
 #. placeholder {0}: group.liveCount
 #. placeholder {0}: summary.live
@@ -732,10 +724,6 @@ msgstr "{counted} meegeteld"
 msgid "{currentCadence} min"
 msgstr "{currentCadence} min"
 
-#: src/lib/sessionDuration.ts:7
-msgid "{days, plural, one {# day} other {# days}}"
-msgstr "{days, plural, one {# dag} other {# dagen}}"
-
 #: src/routes/settings/AgentConsentRoute.tsx:299
 msgid "{days} days"
 msgstr "{days} dagen"
@@ -793,10 +781,6 @@ msgstr "{hiddenCount} verborgen"
 msgid "{host} will read your answers before the call and brings a draft offer."
 msgstr "Voor het gesprek leest {host} je antwoorden en neemt een conceptvoorstel mee."
 
-#: src/lib/sessionDuration.ts:11
-msgid "{hours, plural, one {# hour} other {# hours}}"
-msgstr "{hours, plural, one {# uur} other {# uur}}"
-
 #: src/components/invite/EmailChipsInput.tsx:304
 msgid "{invalidCount} addresses need attention"
 msgstr "{invalidCount} adressen hebben aandacht nodig"
@@ -834,10 +818,6 @@ msgstr "{m} min"
 #: src/lib/time.ts:27
 msgid "{m}m"
 msgstr "{m}m"
-
-#: src/lib/sessionDuration.ts:13
-msgid "{minutes, plural, one {# minute} other {# minutes}}"
-msgstr "{minutes, plural, one {# minuut} other {# minuten}}"
 
 #~ msgid "{n} h"
 #~ msgstr "{n} u"
@@ -2344,10 +2324,6 @@ msgstr "een andere reden"
 msgid "Any tag"
 msgstr "Elke tag"
 
-#: src/components/organisation/SessionPolicyCard.tsx:133
-msgid "Anyone already past a new limit is signed out at once, including you."
-msgstr "Wie al over een nieuwe limiet heen is, wordt meteen uitgelogd, jij ook."
-
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1919
 msgid "Anyone in your organisation can find this workspace. Admins can join; members can request access."
 msgstr "Iedereen in je organisatie kan deze werkruimte vinden. Admins kunnen meteen meedoen, leden kunnen toegang aanvragen."
@@ -2395,10 +2371,6 @@ msgstr "Toegepast. Het canvas toont nu dit ontwerp en houdt het actueel."
 #: src/components/chat/CanvasSuggestionCard.tsx:282
 msgid "Applies this wording and refresh behavior to the existing canvas."
 msgstr "Past deze formulering en het verversgedrag toe op het bestaande canvas."
-
-#: src/components/organisation/SessionPolicyCard.tsx:174
-msgid "Applies to everyone in this organisation and its workspaces, also when they work in another organisation. The strictest limit applies."
-msgstr "Geldt voor iedereen in deze organisatie en haar werkruimtes, ook als ze in een andere organisatie werken. De strengste limiet geldt."
 
 #: src/routes/admin/AiBudgetEditor.tsx:128
 msgid "Applies while the account is on the free plan."
@@ -8806,10 +8778,6 @@ msgstr "Langste eerst"
 msgid "Longest First"
 msgstr "Langste eerst"
 
-#: src/components/organisation/SessionPolicyCard.tsx:125
-msgid "Longest time signed in"
-msgstr "Langste tijd ingelogd"
-
 #: src/components/popcorn/PopcornStart.tsx:64
 msgid "Looking at the conversations…"
 msgstr "Gesprekken bekijken…"
@@ -10374,7 +10342,6 @@ msgid "off"
 msgstr "uit"
 
 #: src/components/project/PortalSettingsOverview.tsx:63
-#: src/components/organisation/SessionPolicyCard.tsx:71
 #: src/components/agent-access/YourOrganisations.tsx:36
 msgid "Off"
 msgstr "Uit"
@@ -13437,7 +13404,6 @@ msgstr "Voorbeeldprojecten staan één rapport toe"
 #: src/components/results/resultEditing.tsx:480
 #: src/components/results/ReasonPrompt.tsx:229
 #: src/components/project/CustomTopicModal.tsx:252
-#: src/components/organisation/SessionPolicyCard.tsx:147
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx:375
 #: src/components/goal/ProjectGoalSection.tsx:154
 #: src/components/common/InputModal.tsx:78
@@ -13491,7 +13457,6 @@ msgstr "Template opslaan"
 #: src/routes/organisation/OrganisationRoute.tsx:1136
 #: src/routes/admin/AdminSettingsRoute.tsx:457
 #: src/components/workspace/WorkspaceDataOwnershipSection.tsx:108
-#: src/components/organisation/SessionPolicyCard.tsx:151
 #: src/components/conversation/ConversationDrilldownModal.tsx:144
 msgid "Saved"
 msgstr "Opgeslagen"
@@ -14119,17 +14084,9 @@ msgstr "Stel de standaardrechtsgrondslag van een werkruimte in en pas die per pr
 msgid "set by {0} {relative}"
 msgstr "ingesteld door {0} {relative}"
 
-#: src/components/settings/SessionLimitsNote.tsx:44
-msgid "Set by {orgName}."
-msgstr "Ingesteld door {orgName}."
-
 #: src/components/goal/ProjectGoalSection.tsx:44
 msgid "set by you {relative}"
 msgstr "ingesteld door jou {relative}"
-
-#: src/components/settings/SessionLimitsNote.tsx:46
-msgid "Set by your organisations. The strictest limit applies."
-msgstr "Ingesteld door je organisaties. De strengste limiet geldt."
 
 #: src/components/goal/ProjectGoalSection.tsx:178
 msgid "Set goal"
@@ -14593,10 +14550,6 @@ msgstr "De zijbalk kon niet worden geladen."
 #~ msgid "Sign in"
 #~ msgstr "Inloggen"
 
-#: src/components/organisation/SessionPolicyCard.tsx:118
-msgid "Sign out after inactivity"
-msgstr "Uitloggen na inactiviteit"
-
 #: src/components/auth/SignedInElsewhere.tsx:150
 msgid "Sign out selected device and continue"
 msgstr "Geselecteerd apparaat uitloggen en doorgaan"
@@ -14609,14 +14562,6 @@ msgstr "Inloggen en beveiliging"
 #: src/components/release/releaseHistory.ts:29
 msgid "Sign-in links check your access before opening an organisation or project."
 msgstr "Inloglinks controleren je toegang voordat ze een organisatie of project openen."
-
-#: src/components/settings/SessionLimitsNote.tsx:39
-msgid "Signed out {absolute} after logging in."
-msgstr "Uitgelogd {absolute} na het inloggen."
-
-#: src/components/settings/SessionLimitsNote.tsx:34
-msgid "Signed out after {idle} without activity."
-msgstr "Uitgelogd na {idle} zonder activiteit."
 
 #: src/components/pricing/questions.ts:157
 msgid "Six weekends across seven months"
@@ -16748,11 +16693,6 @@ msgstr "Tijd"
 #: src/components/results/ResultItem.tsx:299
 msgid "Time not recorded"
 msgstr "Tijd niet vastgelegd"
-
-#: src/components/settings/SessionLimitsNote.tsx:30
-#: src/components/organisation/SessionPolicyCard.tsx:171
-msgid "Time-outs"
-msgstr "Time-outs"
 
 #: src/components/conversation/LiveFunnelSection.tsx:64
 #: src/components/conversation/ConversationDrilldownModal.tsx:70

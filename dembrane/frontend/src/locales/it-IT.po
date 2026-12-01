@@ -149,18 +149,10 @@ msgstr "{0, plural, one {# conversazione verrà nascosta insieme ad esso.} other
 msgid "{0, plural, one {# conversation} other {# conversations}}"
 msgstr "{0, plural, one {# conversazione} other {# conversazioni}}"
 
-#: src/lib/sessionDuration.ts:6
-#~ msgid "{0, plural, one {# day} other {# days}}"
-#~ msgstr ""
-
 #. placeholder {0}: list.activeFiltersCount
 #: src/components/conversation/ConversationsMiniList.tsx:221
 msgid "{0, plural, one {# filter} other {# filters}}"
 msgstr "{0, plural, one {# filtro} other {# filtri}}"
-
-#: src/lib/sessionDuration.ts:8
-#~ msgid "{0, plural, one {# hour} other {# hours}}"
-#~ msgstr ""
 
 #. placeholder {0}: group.liveCount
 #. placeholder {0}: summary.live
@@ -732,10 +724,6 @@ msgstr "{counted} conteggiati"
 msgid "{currentCadence} min"
 msgstr "{currentCadence} min"
 
-#: src/lib/sessionDuration.ts:7
-msgid "{days, plural, one {# day} other {# days}}"
-msgstr "{days, plural, one {# giorno} other {# giorni}}"
-
 #: src/routes/settings/AgentConsentRoute.tsx:299
 msgid "{days} days"
 msgstr "{days} giorni"
@@ -793,10 +781,6 @@ msgstr "{hiddenCount} nascosti"
 msgid "{host} will read your answers before the call and brings a draft offer."
 msgstr "{host} leggerà le tue risposte prima della chiamata e preparerà una proposta preliminare."
 
-#: src/lib/sessionDuration.ts:11
-msgid "{hours, plural, one {# hour} other {# hours}}"
-msgstr "{hours, plural, one {# ora} other {# ore}}"
-
 #: src/components/invite/EmailChipsInput.tsx:304
 msgid "{invalidCount} addresses need attention"
 msgstr "{invalidCount} indirizzi richiedono attenzione"
@@ -834,10 +818,6 @@ msgstr "{m} min"
 #: src/lib/time.ts:27
 msgid "{m}m"
 msgstr "{m} min"
-
-#: src/lib/sessionDuration.ts:13
-msgid "{minutes, plural, one {# minute} other {# minutes}}"
-msgstr "{minutes, plural, one {# minuto} other {# minuti}}"
 
 #~ msgid "{n} h"
 #~ msgstr "{n} h"
@@ -2347,10 +2327,6 @@ msgstr "un altro motivo"
 msgid "Any tag"
 msgstr "Qualsiasi tag"
 
-#: src/components/organisation/SessionPolicyCard.tsx:133
-msgid "Anyone already past a new limit is signed out at once, including you."
-msgstr "Chi ha già superato un nuovo limite viene disconnesso subito, tu compreso."
-
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1919
 msgid "Anyone in your organisation can find this workspace. Admins can join; members can request access."
 msgstr "Chiunque nella tua organizzazione può trovare questo spazio di lavoro. Gli amministratori possono entrare; i membri possono richiedere l'accesso."
@@ -2398,10 +2374,6 @@ msgstr "Applicato. Il canvas ora mostra questo design e lo mantiene aggiornato."
 #: src/components/chat/CanvasSuggestionCard.tsx:282
 msgid "Applies this wording and refresh behavior to the existing canvas."
 msgstr "Applica questo testo e il comportamento di aggiornamento al canvas esistente."
-
-#: src/components/organisation/SessionPolicyCard.tsx:174
-msgid "Applies to everyone in this organisation and its workspaces, also when they work in another organisation. The strictest limit applies."
-msgstr "Si applica a tutti i membri di questa organizzazione e dei suoi spazi di lavoro, anche quando lavorano in un'altra organizzazione. Vale il limite più restrittivo."
 
 #: src/routes/admin/AiBudgetEditor.tsx:128
 msgid "Applies while the account is on the free plan."
@@ -8809,10 +8781,6 @@ msgstr "Prima le più lunghe"
 msgid "Longest First"
 msgstr "Longest First"
 
-#: src/components/organisation/SessionPolicyCard.tsx:125
-msgid "Longest time signed in"
-msgstr "Durata massima dell'accesso"
-
 #: src/components/popcorn/PopcornStart.tsx:64
 msgid "Looking at the conversations…"
 msgstr "Analisi delle conversazioni in corso…"
@@ -10377,7 +10345,6 @@ msgid "off"
 msgstr "disattivato"
 
 #: src/components/project/PortalSettingsOverview.tsx:63
-#: src/components/organisation/SessionPolicyCard.tsx:71
 #: src/components/agent-access/YourOrganisations.tsx:36
 msgid "Off"
 msgstr "Disattivato"
@@ -13440,7 +13407,6 @@ msgstr "I progetti di prova consentono un report"
 #: src/components/results/resultEditing.tsx:480
 #: src/components/results/ReasonPrompt.tsx:229
 #: src/components/project/CustomTopicModal.tsx:252
-#: src/components/organisation/SessionPolicyCard.tsx:147
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx:375
 #: src/components/goal/ProjectGoalSection.tsx:154
 #: src/components/common/InputModal.tsx:78
@@ -13494,7 +13460,6 @@ msgstr "Save template"
 #: src/routes/organisation/OrganisationRoute.tsx:1136
 #: src/routes/admin/AdminSettingsRoute.tsx:457
 #: src/components/workspace/WorkspaceDataOwnershipSection.tsx:108
-#: src/components/organisation/SessionPolicyCard.tsx:151
 #: src/components/conversation/ConversationDrilldownModal.tsx:144
 msgid "Saved"
 msgstr "Salvato"
@@ -14122,17 +14087,9 @@ msgstr "Imposta la base giuridica predefinita dello spazio di lavoro e modifical
 msgid "set by {0} {relative}"
 msgstr "impostato da {0} {relative}"
 
-#: src/components/settings/SessionLimitsNote.tsx:44
-msgid "Set by {orgName}."
-msgstr "Impostato da {orgName}."
-
 #: src/components/goal/ProjectGoalSection.tsx:44
 msgid "set by you {relative}"
 msgstr "impostato da te {relative}"
-
-#: src/components/settings/SessionLimitsNote.tsx:46
-msgid "Set by your organisations. The strictest limit applies."
-msgstr "Impostato dalle tue organizzazioni. Vale il limite più restrittivo."
 
 #: src/components/goal/ProjectGoalSection.tsx:178
 msgid "Set goal"
@@ -14596,10 +14553,6 @@ msgstr "Impossibile caricare la barra laterale."
 #~ msgid "Sign in"
 #~ msgstr "Accedi"
 
-#: src/components/organisation/SessionPolicyCard.tsx:118
-msgid "Sign out after inactivity"
-msgstr "Disconnetti dopo inattività"
-
 #: src/components/auth/SignedInElsewhere.tsx:150
 msgid "Sign out selected device and continue"
 msgstr "Disconnetti il dispositivo selezionato e continua"
@@ -14612,14 +14565,6 @@ msgstr "Accesso e sicurezza"
 #: src/components/release/releaseHistory.ts:29
 msgid "Sign-in links check your access before opening an organisation or project."
 msgstr "I link di accesso verificano i tuoi permessi prima di aprire un'organizzazione o un progetto."
-
-#: src/components/settings/SessionLimitsNote.tsx:39
-msgid "Signed out {absolute} after logging in."
-msgstr "Disconnessione {absolute} dopo l'accesso."
-
-#: src/components/settings/SessionLimitsNote.tsx:34
-msgid "Signed out after {idle} without activity."
-msgstr "Disconnessione dopo {idle} senza attività."
 
 #: src/components/pricing/questions.ts:157
 msgid "Six weekends across seven months"
@@ -16752,11 +16697,6 @@ msgstr "Ora"
 #: src/components/results/ResultItem.tsx:299
 msgid "Time not recorded"
 msgstr "Ora non registrata"
-
-#: src/components/settings/SessionLimitsNote.tsx:30
-#: src/components/organisation/SessionPolicyCard.tsx:171
-msgid "Time-outs"
-msgstr "Limiti di tempo"
 
 #: src/components/conversation/LiveFunnelSection.tsx:64
 #: src/components/conversation/ConversationDrilldownModal.tsx:70

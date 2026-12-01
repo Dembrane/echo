@@ -1,0 +1,75 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-01 14:06+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: nl-NL\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Plural-Forms: \n"
+
+#: src/components/timeouts/sessionDuration.ts:7
+msgid "{days, plural, one {# day} other {# days}}"
+msgstr "{days, plural, one {# dag} other {# dagen}}"
+
+#: src/components/timeouts/sessionDuration.ts:11
+msgid "{hours, plural, one {# hour} other {# hours}}"
+msgstr "{hours, plural, one {# uur} other {# uur}}"
+
+#: src/components/timeouts/sessionDuration.ts:13
+msgid "{minutes, plural, one {# minute} other {# minutes}}"
+msgstr "{minutes, plural, one {# minuut} other {# minuten}}"
+
+#: src/components/timeouts/SessionPolicySettings.tsx:129
+msgid "Anyone already past a new limit is signed out at once, including you."
+msgstr "Wie al over een nieuwe limiet heen is, wordt meteen uitgelogd, jij ook."
+
+#: src/components/timeouts/SessionPolicySettings.tsx:171
+msgid "Applies to everyone in this organisation and its workspaces, also when they work in another organisation. The strictest limit applies."
+msgstr "Geldt voor iedereen in deze organisatie en haar werkruimtes, ook als ze in een andere organisatie werken. De strengste limiet geldt."
+
+#: src/components/timeouts/SessionPolicySettings.tsx:121
+msgid "Longest time signed in"
+msgstr "Langste tijd ingelogd"
+
+#: src/components/timeouts/SessionPolicySettings.tsx:67
+msgid "Off"
+msgstr "Uit"
+
+#: src/components/timeouts/SessionPolicySettings.tsx:143
+msgid "Save"
+msgstr "Opslaan"
+
+#: src/components/timeouts/SessionPolicySettings.tsx:147
+msgid "Saved"
+msgstr "Opgeslagen"
+
+#: src/components/timeouts/SessionLimits.tsx:44
+msgid "Set by {orgName}."
+msgstr "Ingesteld door {orgName}."
+
+#: src/components/timeouts/SessionLimits.tsx:46
+msgid "Set by your organisations. The strictest limit applies."
+msgstr "Ingesteld door je organisaties. De strengste limiet geldt."
+
+#: src/components/timeouts/SessionPolicySettings.tsx:114
+msgid "Sign out after inactivity"
+msgstr "Uitloggen na inactiviteit"
+
+#: src/components/timeouts/SessionLimits.tsx:39
+msgid "Signed out {absolute} after logging in."
+msgstr "Uitgelogd {absolute} na het inloggen."
+
+#: src/components/timeouts/SessionLimits.tsx:34
+msgid "Signed out after {idle} without activity."
+msgstr "Uitgelogd na {idle} zonder activiteit."
+
+#: src/components/timeouts/SessionPolicySettings.tsx:168
+#: src/components/timeouts/SessionLimits.tsx:30
+msgid "Time-outs"
+msgstr "Time-outs"

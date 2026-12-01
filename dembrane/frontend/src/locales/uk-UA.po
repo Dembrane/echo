@@ -149,18 +149,10 @@ msgstr "{0, plural, one {# розмова буде прихована разом
 msgid "{0, plural, one {# conversation} other {# conversations}}"
 msgstr "{0, plural, one {# розмова} few {# розмови} many {# розмов} other {# розмови}}"
 
-#: src/lib/sessionDuration.ts:6
-#~ msgid "{0, plural, one {# day} other {# days}}"
-#~ msgstr ""
-
 #. placeholder {0}: list.activeFiltersCount
 #: src/components/conversation/ConversationsMiniList.tsx:221
 msgid "{0, plural, one {# filter} other {# filters}}"
 msgstr "{0, plural, one {# фільтр} few {# фільтри} many {# фільтрів} other {# фільтра}}"
-
-#: src/lib/sessionDuration.ts:8
-#~ msgid "{0, plural, one {# hour} other {# hours}}"
-#~ msgstr ""
 
 #. placeholder {0}: group.liveCount
 #. placeholder {0}: summary.live
@@ -732,10 +724,6 @@ msgstr "{counted} зараховано"
 msgid "{currentCadence} min"
 msgstr "{currentCadence} хв"
 
-#: src/lib/sessionDuration.ts:7
-msgid "{days, plural, one {# day} other {# days}}"
-msgstr "{days, plural, one {# день} few {# дні} many {# днів} other {# дня}}"
-
 #: src/routes/settings/AgentConsentRoute.tsx:299
 msgid "{days} days"
 msgstr "Днів: {days}"
@@ -793,10 +781,6 @@ msgstr "Приховано: {hiddenCount}"
 msgid "{host} will read your answers before the call and brings a draft offer."
 msgstr "{host} ознайомиться з вашими відповідями перед дзвінком і підготує проєкт пропозиції."
 
-#: src/lib/sessionDuration.ts:11
-msgid "{hours, plural, one {# hour} other {# hours}}"
-msgstr "{hours, plural, one {# година} few {# години} many {# годин} other {# години}}"
-
 #: src/components/invite/EmailChipsInput.tsx:304
 msgid "{invalidCount} addresses need attention"
 msgstr "Зверніть увагу на такі адреси ({invalidCount})"
@@ -834,10 +818,6 @@ msgstr "{m} хв"
 #: src/lib/time.ts:27
 msgid "{m}m"
 msgstr "{m} хв"
-
-#: src/lib/sessionDuration.ts:13
-msgid "{minutes, plural, one {# minute} other {# minutes}}"
-msgstr "{minutes, plural, one {# хвилина} few {# хвилини} many {# хвилин} other {# хвилини}}"
 
 #~ msgid "{n} h"
 #~ msgstr "{n} год"
@@ -2347,10 +2327,6 @@ msgstr "інша причина"
 msgid "Any tag"
 msgstr "Будь-який тег"
 
-#: src/components/organisation/SessionPolicyCard.tsx:133
-msgid "Anyone already past a new limit is signed out at once, including you."
-msgstr "Усіх, хто вже перевищив нове обмеження, буде одразу виведено з системи, зокрема й Вас."
-
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1919
 msgid "Anyone in your organisation can find this workspace. Admins can join; members can request access."
 msgstr "Будь-хто у вашій організації може знайти цей робочий простір. Адміністратори можуть приєднатися, а учасники: подати запит на доступ."
@@ -2398,10 +2374,6 @@ msgstr "Застосовано. На полотні тепер відображ�
 #: src/components/chat/CanvasSuggestionCard.tsx:282
 msgid "Applies this wording and refresh behavior to the existing canvas."
 msgstr "Застосовує ці формулювання та поведінку оновлення до наявного полотна."
-
-#: src/components/organisation/SessionPolicyCard.tsx:174
-msgid "Applies to everyone in this organisation and its workspaces, also when they work in another organisation. The strictest limit applies."
-msgstr "Застосовується до всіх у цій організації та її робочих просторах, зокрема під час роботи в іншій організації. Діє найсуворіше обмеження."
 
 #: src/routes/admin/AiBudgetEditor.tsx:128
 msgid "Applies while the account is on the free plan."
@@ -8809,10 +8781,6 @@ msgstr "Спочатку найдовші"
 msgid "Longest First"
 msgstr "Longest First"
 
-#: src/components/organisation/SessionPolicyCard.tsx:125
-msgid "Longest time signed in"
-msgstr "Найдовший час у системі"
-
 #: src/components/popcorn/PopcornStart.tsx:64
 msgid "Looking at the conversations…"
 msgstr "Аналізуємо розмови…"
@@ -10377,7 +10345,6 @@ msgid "off"
 msgstr "вимкнено"
 
 #: src/components/project/PortalSettingsOverview.tsx:63
-#: src/components/organisation/SessionPolicyCard.tsx:71
 #: src/components/agent-access/YourOrganisations.tsx:36
 msgid "Off"
 msgstr "Вимкнено"
@@ -13440,7 +13407,6 @@ msgstr "Зразкові проєкти дозволяють один звіт"
 #: src/components/results/resultEditing.tsx:480
 #: src/components/results/ReasonPrompt.tsx:229
 #: src/components/project/CustomTopicModal.tsx:252
-#: src/components/organisation/SessionPolicyCard.tsx:147
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx:375
 #: src/components/goal/ProjectGoalSection.tsx:154
 #: src/components/common/InputModal.tsx:78
@@ -13494,7 +13460,6 @@ msgstr "Save template"
 #: src/routes/organisation/OrganisationRoute.tsx:1136
 #: src/routes/admin/AdminSettingsRoute.tsx:457
 #: src/components/workspace/WorkspaceDataOwnershipSection.tsx:108
-#: src/components/organisation/SessionPolicyCard.tsx:151
 #: src/components/conversation/ConversationDrilldownModal.tsx:144
 msgid "Saved"
 msgstr "Збережено"
@@ -14122,17 +14087,9 @@ msgstr "Встановіть правову основу робочого про
 msgid "set by {0} {relative}"
 msgstr "встановлено: {0} {relative}"
 
-#: src/components/settings/SessionLimitsNote.tsx:44
-msgid "Set by {orgName}."
-msgstr "Встановлено організацією {orgName}."
-
 #: src/components/goal/ProjectGoalSection.tsx:44
 msgid "set by you {relative}"
 msgstr "встановлено вами {relative}"
-
-#: src/components/settings/SessionLimitsNote.tsx:46
-msgid "Set by your organisations. The strictest limit applies."
-msgstr "Встановлено Вашими організаціями. Діє найсуворіше обмеження."
 
 #: src/components/goal/ProjectGoalSection.tsx:178
 msgid "Set goal"
@@ -14596,10 +14553,6 @@ msgstr "Не вдалося завантажити бічну панель."
 #~ msgid "Sign in"
 #~ msgstr "Увійти"
 
-#: src/components/organisation/SessionPolicyCard.tsx:118
-msgid "Sign out after inactivity"
-msgstr "Вихід після бездіяльності"
-
 #: src/components/auth/SignedInElsewhere.tsx:150
 msgid "Sign out selected device and continue"
 msgstr "Завершити сеанс на вибраному пристрої та продовжити"
@@ -14612,14 +14565,6 @@ msgstr "Вхід і безпека"
 #: src/components/release/releaseHistory.ts:29
 msgid "Sign-in links check your access before opening an organisation or project."
 msgstr "Посилання для входу перевіряють ваш доступ перед відкриттям організації чи проєкту."
-
-#: src/components/settings/SessionLimitsNote.tsx:39
-msgid "Signed out {absolute} after logging in."
-msgstr "Вихід через {absolute} після входу."
-
-#: src/components/settings/SessionLimitsNote.tsx:34
-msgid "Signed out after {idle} without activity."
-msgstr "Вихід після {idle} без активності."
 
 #: src/components/pricing/questions.ts:157
 msgid "Six weekends across seven months"
@@ -16752,11 +16697,6 @@ msgstr "Час"
 #: src/components/results/ResultItem.tsx:299
 msgid "Time not recorded"
 msgstr "Час не зафіксовано"
-
-#: src/components/settings/SessionLimitsNote.tsx:30
-#: src/components/organisation/SessionPolicyCard.tsx:171
-msgid "Time-outs"
-msgstr "Обмеження часу"
 
 #: src/components/conversation/LiveFunnelSection.tsx:64
 #: src/components/conversation/ConversationDrilldownModal.tsx:70

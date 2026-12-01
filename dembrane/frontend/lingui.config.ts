@@ -13,6 +13,7 @@ const config: LinguiConfig = {
 				"<rootDir>/src/components/project/portal-editor/**",
 				"<rootDir>/src/components/project/brief/**",
 				"<rootDir>/src/components/project/advanced/**",
+				"<rootDir>/src/components/timeouts/**",
 			],
 			include: ["src"],
 			path: "<rootDir>/src/locales/{locale}",
@@ -46,6 +47,12 @@ const config: LinguiConfig = {
 				"<rootDir>/src/components/project/advanced",
 			],
 			path: "<rootDir>/src/components/project/portal-editor/locales/{locale}",
+		},
+		{
+			// The time-outs an organisation sets and the ones that apply to a person, loaded
+			// when either section shows (src/components/timeouts/i18n.ts).
+			include: ["<rootDir>/src/components/timeouts"],
+			path: "<rootDir>/src/components/timeouts/locales/{locale}",
 		},
 		{
 			// The friendly message for every error code, loaded with the first error a
