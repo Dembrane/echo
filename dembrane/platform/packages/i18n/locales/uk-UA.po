@@ -1029,3 +1029,491 @@ msgstr "Переглянути пропозицію:"
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.footer"
 msgstr "Ви отримали цей лист, бо {inviter_name} додав(-ла) цю адресу до облікового запису {org_name} у dembrane."
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.delete"
+msgstr "Видалено розмову"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.update"
+msgstr "Змінено розмову"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.move"
+msgstr "Переміщено розмову"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.retranscribe"
+msgstr "Розмову транскрибовано повторно"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.summarize"
+msgstr "Замовлено підсумок розмови"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.generate_title"
+msgstr "Створено назву розмови"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.reply_request"
+msgstr "Запитано відповідь у розмові"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.tag_change"
+msgstr "Змінено теги розмови"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.start"
+msgstr "Розпочато розмову"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.finish"
+msgstr "Завершено розмову"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.text_submit"
+msgstr "Надіслано текст до розмови"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.recording_part_delete"
+msgstr "Видалено частину запису"
+
+#. js-lingui-explicit-id
+msgid "audit.action.report.subscribe"
+msgstr "Підписано на оновлення звітів"
+
+#. js-lingui-explicit-id
+msgid "audit.action.report.unsubscribe"
+msgstr "Скасовано підписку на оновлення звітів"
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.create"
+msgstr "Створено проєкт"
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.update"
+msgstr "Змінено проєкт"
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.delete"
+msgstr "Видалено проєкт"
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.clone"
+msgstr "Скопійовано проєкт"
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.move"
+msgstr "Переміщено проєкт"
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.visibility_change"
+msgstr "Змінено видимість проєкту"
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.member_add"
+msgstr "Додано людину до проєкту"
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.member_remove"
+msgstr "Видалено людину з проєкту"
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.recording_change"
+msgstr "Змінено налаштування запису проєкту"
+
+#. js-lingui-explicit-id
+msgid "audit.action.tag.create"
+msgstr "Створено тег"
+
+#. js-lingui-explicit-id
+msgid "audit.action.tag.update"
+msgstr "Змінено тег"
+
+#. js-lingui-explicit-id
+msgid "audit.action.tag.delete"
+msgstr "Видалено тег"
+
+#. js-lingui-explicit-id
+msgid "audit.action.report.create"
+msgstr "Створено звіт"
+
+#. js-lingui-explicit-id
+msgid "audit.action.report.update"
+msgstr "Змінено звіт"
+
+#. js-lingui-explicit-id
+msgid "audit.action.report.delete"
+msgstr "Видалено звіт"
+
+#. js-lingui-explicit-id
+msgid "audit.action.report.schedule_cancel"
+msgstr "Скасовано запланований звіт"
+
+#. js-lingui-explicit-id
+msgid "audit.action.webhook.create"
+msgstr "Створено вебхук"
+
+#. js-lingui-explicit-id
+msgid "audit.action.webhook.update"
+msgstr "Змінено вебхук"
+
+#. js-lingui-explicit-id
+msgid "audit.action.webhook.delete"
+msgstr "Видалено вебхук"
+
+#. js-lingui-explicit-id
+msgid "audit.action.webhook.test"
+msgstr "Перевірено вебхук"
+
+#. js-lingui-explicit-id
+msgid "audit.action.chat.create"
+msgstr "Розпочато чат"
+
+#. js-lingui-explicit-id
+msgid "audit.action.chat.message_save"
+msgstr "Збережено повідомлення чату"
+
+#. js-lingui-explicit-id
+msgid "audit.action.chat.message_send"
+msgstr "Надіслано повідомлення в чат"
+
+#. js-lingui-explicit-id
+msgid "audit.action.chat.delete"
+msgstr "Видалено чат"
+
+#. js-lingui-explicit-id
+msgid "audit.action.chat.update"
+msgstr "Змінено чат"
+
+#. js-lingui-explicit-id
+msgid "audit.action.chat.context_add"
+msgstr "Додано матеріал до чату"
+
+#. js-lingui-explicit-id
+msgid "audit.action.chat.context_remove"
+msgstr "Прибрано матеріал із чату"
+
+#. js-lingui-explicit-id
+msgid "audit.action.assistant.run_start"
+msgstr "Запущено асистента"
+
+#. js-lingui-explicit-id
+msgid "audit.action.assistant.message_send"
+msgstr "Надіслано повідомлення асистенту"
+
+#. js-lingui-explicit-id
+msgid "audit.action.assistant.run_stop"
+msgstr "Зупинено асистента"
+
+#. js-lingui-explicit-id
+msgid "audit.action.org.create"
+msgstr "Створено організацію"
+
+#. js-lingui-explicit-id
+msgid "audit.action.org.update"
+msgstr "Змінено організацію"
+
+#. js-lingui-explicit-id
+msgid "audit.action.org.logo_change"
+msgstr "Змінено логотип організації"
+
+#. js-lingui-explicit-id
+msgid "audit.action.org.logo_remove"
+msgstr "Прибрано логотип організації"
+
+#. js-lingui-explicit-id
+msgid "audit.action.member.invite"
+msgstr "Запрошено людину"
+
+#. js-lingui-explicit-id
+msgid "audit.action.member.role_change"
+msgstr "Змінено роль людини"
+
+#. js-lingui-explicit-id
+msgid "audit.action.member.remove"
+msgstr "Видалено учасника"
+
+#. js-lingui-explicit-id
+msgid "audit.action.member.join"
+msgstr "Приєднання до робочого простору"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent_access.setting_change"
+msgstr "Змінено налаштування доступу агентів"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent_access.grant_revoke"
+msgstr "Відкликано доступ агента"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent_access.grant_approve"
+msgstr "Агенту надано доступ"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent_access.grant_deny"
+msgstr "Агенту відмовлено в доступі"
+
+#. js-lingui-explicit-id
+msgid "audit.action.audit.retention_change"
+msgstr "Змінено строк зберігання журналу аудиту"
+
+#. js-lingui-explicit-id
+msgid "audit.action.audit.hold_change"
+msgstr "Змінено блокування журналу аудиту"
+
+#. js-lingui-explicit-id
+msgid "audit.action.audit.export"
+msgstr "Експортовано журнал аудиту"
+
+#. js-lingui-explicit-id
+msgid "audit.action.audit.purge"
+msgstr "Видалено прострочені записи журналу аудиту"
+
+#. js-lingui-explicit-id
+msgid "audit.action.workspace.create"
+msgstr "Створено робочий простір"
+
+#. js-lingui-explicit-id
+msgid "audit.action.workspace.delete"
+msgstr "Видалено робочий простір"
+
+#. js-lingui-explicit-id
+msgid "audit.action.workspace.settings_change"
+msgstr "Змінено налаштування робочого простору"
+
+#. js-lingui-explicit-id
+msgid "audit.action.workspace.tier_change"
+msgstr "Змінено тариф робочого простору"
+
+#. js-lingui-explicit-id
+msgid "audit.action.workspace.data_ownership_change"
+msgstr "Змінено власника даних робочого простору"
+
+#. js-lingui-explicit-id
+msgid "audit.action.access_request.create"
+msgstr "Запитано доступ до робочого простору"
+
+#. js-lingui-explicit-id
+msgid "audit.action.access_request.approve"
+msgstr "Схвалено запит на доступ"
+
+#. js-lingui-explicit-id
+msgid "audit.action.access_request.reject"
+msgstr "Відхилено запит на доступ"
+
+#. js-lingui-explicit-id
+msgid "audit.action.invite.accept"
+msgstr "Прийнято запрошення"
+
+#. js-lingui-explicit-id
+msgid "audit.action.invite.decline"
+msgstr "Відхилено запрошення"
+
+#. js-lingui-explicit-id
+msgid "audit.action.invite.resend"
+msgstr "Запрошення надіслано повторно"
+
+#. js-lingui-explicit-id
+msgid "audit.action.invite.revoke"
+msgstr "Відкликано запрошення"
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.session_start"
+msgstr "Розпочато візит підтримки"
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.session_end"
+msgstr "Завершено візит підтримки"
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.access_request"
+msgstr "Запитано доступ підтримки"
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.access_withdraw"
+msgstr "Відкликано запит на доступ підтримки"
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.access_approve"
+msgstr "Схвалено доступ підтримки"
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.access_deny"
+msgstr "У доступі підтримки відмовлено"
+
+#. js-lingui-explicit-id
+msgid "audit.action.person.data_export"
+msgstr "Експортовано дані людини"
+
+#. js-lingui-explicit-id
+msgid "audit.action.person.erase"
+msgstr "Стерто дані людини"
+
+#. js-lingui-explicit-id
+msgid "audit.action.participant.email_export"
+msgstr "Експортовано електронні адреси учасників"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.sign_up"
+msgstr "Реєстрація"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.sign_in"
+msgstr "Вхід"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.sign_in_start"
+msgstr "Розпочато вхід"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.sign_in_second_step_needed"
+msgstr "Пароль прийнято, потрібен другий крок"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.sign_out"
+msgstr "Вихід"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.sign_in_code_request"
+msgstr "Запитано код для входу"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.password_reset_request"
+msgstr "Запитано скидання пароля"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.password_reset"
+msgstr "Пароль скинуто"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.password_change"
+msgstr "Пароль змінено"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.email_change"
+msgstr "Електронну адресу змінено"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.email_verify"
+msgstr "Електронну адресу підтверджено"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.two_factor_setup"
+msgstr "Розпочато налаштування двоетапного входу"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.two_factor_enable"
+msgstr "Двоетапний вхід увімкнено"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.two_factor_disable"
+msgstr "Двоетапний вхід вимкнено"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.two_factor_check"
+msgstr "Введено код двоетапного входу"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.session_revoke"
+msgstr "Завершено сеанс входу"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.session_replace"
+msgstr "Для входу відключено інший пристрій"
+
+#. js-lingui-explicit-id
+msgid "audit.action.account.name_change"
+msgstr "Змінено ім’я"
+
+#. js-lingui-explicit-id
+msgid "audit.action.account.update"
+msgstr "Змінено обліковий запис"
+
+#. js-lingui-explicit-id
+msgid "audit.action.account.delete_request"
+msgstr "Запитано видалення облікового запису"
+
+#. js-lingui-explicit-id
+msgid "audit.action.transcript.view"
+msgstr "Переглянуто транскрипт"
+
+#. js-lingui-explicit-id
+msgid "audit.action.transcript.search"
+msgstr "Пошук у транскриптах"
+
+#. js-lingui-explicit-id
+msgid "audit.action.transcript.download"
+msgstr "Завантажено транскрипт"
+
+#. js-lingui-explicit-id
+msgid "audit.action.transcript.export"
+msgstr "Експортовано транскрипти"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.summary_view"
+msgstr "Переглянуто підсумок розмови"
+
+#. js-lingui-explicit-id
+msgid "audit.action.chat.view"
+msgstr "Переглянуто чат"
+
+#. js-lingui-explicit-id
+msgid "audit.action.audio.download"
+msgstr "Прослухано або завантажено аудіо"
+
+#. js-lingui-explicit-id
+msgid "audit.action.report.view"
+msgstr "Переглянуто звіт"
+
+#. js-lingui-explicit-id
+msgid "audit.action.invoice.download"
+msgstr "Завантажено рахунок"
+
+#. js-lingui-explicit-id
+msgid "audit.action.document.download"
+msgstr "Завантажено документ"
+
+#. js-lingui-explicit-id
+msgid "audit.action.feedback.attachment_download"
+msgstr "Завантажено вкладення до відгуку"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent.whoami"
+msgstr "Перевірено, від чийого імені працює агент"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent.find_projects"
+msgstr "Пошук проєктів"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent.get_project"
+msgstr "Переглянуто проєкт"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent.list_project_webhooks"
+msgstr "Отримано список вебхуків проєкту"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent.list_conversations"
+msgstr "Отримано список розмов"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent.report_issue"
+msgstr "Повідомлено про проблему"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent.request_tool"
+msgstr "Запитано новий інструмент"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent.read_doc"
+msgstr "Прочитано сторінку довідки"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent.search_docs"
+msgstr "Пошук у довідці"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent.list_tools"
+msgstr "Отримано список доступних інструментів"

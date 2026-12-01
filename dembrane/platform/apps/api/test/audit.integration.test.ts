@@ -722,6 +722,14 @@ run("the organisation audit trail, through the whole API", () => {
     );
     const o = JSON.parse(options.text) as Record<string, { value?: string; id?: string }[]>;
     expect(o.organisations?.map((x) => x.id)).toEqual([harbour.org]);
+    const dutch = await send(
+      "GET",
+      `/api/user-settings/audit-logs/options?org_id=${harbour.org}&language=nl-NL`,
+      { as: people.owner },
+    );
+    expect((JSON.parse(dutch.text) as { actions: unknown[] }).actions).toContainEqual(
+      expect.objectContaining({ value: "project.update", label: "Project gewijzigd" }),
+    );
     expect(o.workspaces?.map((x) => x.value)).toEqual([harbour.workspace]);
     expect(o.projects?.map((x) => x.value)).toEqual([harbour.project]);
   });
@@ -736,6 +744,8 @@ run("the organisation audit trail, through the whole API", () => {
     expect(out.res.headers.get("content-type")).toContain("text/csv");
     const lines = out.text.trim().split("\r\n");
     expect(lines[0]).toStartWith("sequence,event_id,time_utc,user_email");
+    expect(lines[0]).toContain(",action,action_label,");
+    expect(lines[1]).toContain('"project.update","Changed a project"');
     expect(lines).toHaveLength(2);
     expect(lines[1]).toContain(people.admin.email);
     expect(lines[1]).toContain("198.51.100.23");

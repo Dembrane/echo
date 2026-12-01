@@ -105,7 +105,6 @@ const RetentionSetting = ({ orgId }: { orgId: string }) => {
 		<Stack gap={4}>
 			<Select
 				label={t`Keep entries for`}
-				description={t`Older entries are removed every night.`}
 				data={months.map((n) => ({ label: t`${n} months`, value: String(n) }))}
 				value={String(data.months)}
 				onChange={(value) => {
@@ -193,8 +192,8 @@ export const AuditLogsCard = () => {
 			URL.revokeObjectURL(blobUrl);
 			toast.success(
 				format === "csv"
-					? t`Audit logs exported to CSV`
-					: t`Audit logs exported to JSON`,
+					? t`Audit log exported to CSV`
+					: t`Audit log exported to JSON`,
 			);
 		} catch (exportError) {
 			void notifyError(exportError);
@@ -211,23 +210,18 @@ export const AuditLogsCard = () => {
 				<Group justify="space-between" align="flex-start">
 					<Stack gap={4}>
 						<Title order={4}>
-							<Trans>Audit logs</Trans>
+							<Trans>Audit log</Trans>
 						</Title>
-						<Text size="sm" c="dimmed" className="max-w-[520px]">
-							{orgId ? (
-								<Trans>
-									Everything people in this organisation did in dembrane.
-									Entries cannot be changed.
-								</Trans>
-							) : (
-								<Trans>What you did in dembrane.</Trans>
-							)}
-						</Text>
+						{orgId ? (
+							<Text size="sm" c="dimmed" className="max-w-[520px]">
+								<Trans>What people in this organisation did in dembrane.</Trans>
+							</Text>
+						) : null}
 					</Stack>
 					<Group gap="xs">
 						<ActionIcon
 							variant="subtle"
-							aria-label={t`Refresh audit logs`}
+							aria-label={t`Refresh audit log`}
 							onClick={() => refetch()}
 							loading={isFetching && !isLoading}
 							disabled={isFetching && !isLoading}
@@ -315,7 +309,9 @@ export const AuditLogsCard = () => {
 					<MultiSelect
 						label={t`Action`}
 						placeholder={filters.actions.length ? undefined : t`All actions`}
-						data={toSelectData(metadata.data?.actions)}
+						data={toSelectData(metadata.data?.actions).sort((a, b) =>
+							a.label.localeCompare(b.label),
+						)}
 						value={filters.actions}
 						onChange={(actions) => filter({ actions })}
 						searchable
@@ -442,8 +438,8 @@ export const AuditLogsCard = () => {
 												</Group>
 											</Table.Td>
 											<Table.Td>
-												<Text size="sm" className="font-mono">
-													{entry.action}
+												<Text size="sm" title={entry.action}>
+													{entry.action_label}
 												</Text>
 											</Table.Td>
 											<Table.Td>
@@ -453,7 +449,8 @@ export const AuditLogsCard = () => {
 														className="whitespace-nowrap"
 														title={entry.object_id}
 													>
-														{entry.object_type} {entry.object_id.slice(0, 8)}
+														{/* The end of an id: items made close together share its start. */}
+														{entry.object_type} {entry.object_id.slice(-8)}
 													</Text>
 												) : null}
 												{where ? (
@@ -467,17 +464,14 @@ export const AuditLogsCard = () => {
 													variant="light"
 													color={RESULT_COLORS[entry.result]}
 													size="sm"
+													miw="max-content"
 												>
 													{resultLabel(entry.result)}
 												</Badge>
 											</Table.Td>
 											<Table.Td>
 												<Text size="sm" className="font-mono">
-													{!entry.ip
-														? t`Unknown`
-														: showIps
-															? entry.ip
-															: t`Hidden`}
+													{entry.ip && (showIps ? entry.ip : t`Hidden`)}
 												</Text>
 											</Table.Td>
 										</Table.Tr>
@@ -488,7 +482,7 @@ export const AuditLogsCard = () => {
 								<Table.Tr>
 									<Table.Td colSpan={6}>
 										<Text size="sm" c="dimmed" py="xs">
-											<Trans>No audit logs match the current filters.</Trans>
+											<Trans>No entries match these filters.</Trans>
 										</Text>
 									</Table.Td>
 								</Table.Tr>

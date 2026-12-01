@@ -1029,3 +1029,491 @@ msgstr "Přečtěte si nabídku:"
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.footer"
 msgstr "Tento e-mail dostáváte, protože {inviter_name} přidal(a) tuto adresu k účtu organizace {org_name} v dembrane."
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.delete"
+msgstr "Konverzace smazána"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.update"
+msgstr "Konverzace upravena"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.move"
+msgstr "Konverzace přesunuta"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.retranscribe"
+msgstr "Konverzace znovu přepsána"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.summarize"
+msgstr "Vyžádáno shrnutí konverzace"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.generate_title"
+msgstr "Vytvořen název konverzace"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.reply_request"
+msgstr "Vyžádána odpověď v konverzaci"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.tag_change"
+msgstr "Změněny štítky konverzace"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.start"
+msgstr "Konverzace zahájena"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.finish"
+msgstr "Konverzace dokončena"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.text_submit"
+msgstr "Do konverzace odeslán text"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.recording_part_delete"
+msgstr "Smazána část nahrávky"
+
+#. js-lingui-explicit-id
+msgid "audit.action.report.subscribe"
+msgstr "Přihlášení k novinkám o zprávách"
+
+#. js-lingui-explicit-id
+msgid "audit.action.report.unsubscribe"
+msgstr "Odhlášení z novinek o zprávách"
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.create"
+msgstr "Projekt vytvořen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.update"
+msgstr "Projekt upraven"
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.delete"
+msgstr "Projekt smazán"
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.clone"
+msgstr "Projekt zkopírován"
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.move"
+msgstr "Projekt přesunut"
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.visibility_change"
+msgstr "Změněna viditelnost projektu"
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.member_add"
+msgstr "Do projektu přidána osoba"
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.member_remove"
+msgstr "Z projektu odebrána osoba"
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.recording_change"
+msgstr "Změněno nastavení nahrávání projektu"
+
+#. js-lingui-explicit-id
+msgid "audit.action.tag.create"
+msgstr "Štítek vytvořen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.tag.update"
+msgstr "Štítek upraven"
+
+#. js-lingui-explicit-id
+msgid "audit.action.tag.delete"
+msgstr "Štítek smazán"
+
+#. js-lingui-explicit-id
+msgid "audit.action.report.create"
+msgstr "Zpráva vytvořena"
+
+#. js-lingui-explicit-id
+msgid "audit.action.report.update"
+msgstr "Zpráva upravena"
+
+#. js-lingui-explicit-id
+msgid "audit.action.report.delete"
+msgstr "Zpráva smazána"
+
+#. js-lingui-explicit-id
+msgid "audit.action.report.schedule_cancel"
+msgstr "Naplánovaná zpráva zrušena"
+
+#. js-lingui-explicit-id
+msgid "audit.action.webhook.create"
+msgstr "Webhook vytvořen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.webhook.update"
+msgstr "Webhook upraven"
+
+#. js-lingui-explicit-id
+msgid "audit.action.webhook.delete"
+msgstr "Webhook smazán"
+
+#. js-lingui-explicit-id
+msgid "audit.action.webhook.test"
+msgstr "Webhook otestován"
+
+#. js-lingui-explicit-id
+msgid "audit.action.chat.create"
+msgstr "Chat zahájen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.chat.message_save"
+msgstr "Zpráva v chatu uložena"
+
+#. js-lingui-explicit-id
+msgid "audit.action.chat.message_send"
+msgstr "Zpráva v chatu odeslána"
+
+#. js-lingui-explicit-id
+msgid "audit.action.chat.delete"
+msgstr "Chat smazán"
+
+#. js-lingui-explicit-id
+msgid "audit.action.chat.update"
+msgstr "Chat upraven"
+
+#. js-lingui-explicit-id
+msgid "audit.action.chat.context_add"
+msgstr "Do chatu přidán materiál"
+
+#. js-lingui-explicit-id
+msgid "audit.action.chat.context_remove"
+msgstr "Z chatu odebrán materiál"
+
+#. js-lingui-explicit-id
+msgid "audit.action.assistant.run_start"
+msgstr "Asistent spuštěn"
+
+#. js-lingui-explicit-id
+msgid "audit.action.assistant.message_send"
+msgstr "Asistentovi odeslána zpráva"
+
+#. js-lingui-explicit-id
+msgid "audit.action.assistant.run_stop"
+msgstr "Asistent zastaven"
+
+#. js-lingui-explicit-id
+msgid "audit.action.org.create"
+msgstr "Organizace vytvořena"
+
+#. js-lingui-explicit-id
+msgid "audit.action.org.update"
+msgstr "Organizace upravena"
+
+#. js-lingui-explicit-id
+msgid "audit.action.org.logo_change"
+msgstr "Změněno logo organizace"
+
+#. js-lingui-explicit-id
+msgid "audit.action.org.logo_remove"
+msgstr "Logo organizace odebráno"
+
+#. js-lingui-explicit-id
+msgid "audit.action.member.invite"
+msgstr "Pozvána osoba"
+
+#. js-lingui-explicit-id
+msgid "audit.action.member.role_change"
+msgstr "Změněna role osoby"
+
+#. js-lingui-explicit-id
+msgid "audit.action.member.remove"
+msgstr "Člen odebrán"
+
+#. js-lingui-explicit-id
+msgid "audit.action.member.join"
+msgstr "Vstup do pracovního prostoru"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent_access.setting_change"
+msgstr "Změněno nastavení přístupu agentů"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent_access.grant_revoke"
+msgstr "Agentovi odebrán přístup"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent_access.grant_approve"
+msgstr "Agentovi udělen přístup"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent_access.grant_deny"
+msgstr "Agentovi odmítnut přístup"
+
+#. js-lingui-explicit-id
+msgid "audit.action.audit.retention_change"
+msgstr "Změněna doba uchování auditního protokolu"
+
+#. js-lingui-explicit-id
+msgid "audit.action.audit.hold_change"
+msgstr "Změněno pozastavení mazání auditního protokolu"
+
+#. js-lingui-explicit-id
+msgid "audit.action.audit.export"
+msgstr "Auditní protokol exportován"
+
+#. js-lingui-explicit-id
+msgid "audit.action.audit.purge"
+msgstr "Odstraněny prošlé záznamy auditního protokolu"
+
+#. js-lingui-explicit-id
+msgid "audit.action.workspace.create"
+msgstr "Pracovní prostor vytvořen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.workspace.delete"
+msgstr "Pracovní prostor smazán"
+
+#. js-lingui-explicit-id
+msgid "audit.action.workspace.settings_change"
+msgstr "Změněno nastavení pracovního prostoru"
+
+#. js-lingui-explicit-id
+msgid "audit.action.workspace.tier_change"
+msgstr "Změněn tarif pracovního prostoru"
+
+#. js-lingui-explicit-id
+msgid "audit.action.workspace.data_ownership_change"
+msgstr "Změněn vlastník dat pracovního prostoru"
+
+#. js-lingui-explicit-id
+msgid "audit.action.access_request.create"
+msgstr "Vyžádán přístup k pracovnímu prostoru"
+
+#. js-lingui-explicit-id
+msgid "audit.action.access_request.approve"
+msgstr "Žádost o přístup schválena"
+
+#. js-lingui-explicit-id
+msgid "audit.action.access_request.reject"
+msgstr "Žádost o přístup zamítnuta"
+
+#. js-lingui-explicit-id
+msgid "audit.action.invite.accept"
+msgstr "Pozvánka přijata"
+
+#. js-lingui-explicit-id
+msgid "audit.action.invite.decline"
+msgstr "Pozvánka odmítnuta"
+
+#. js-lingui-explicit-id
+msgid "audit.action.invite.resend"
+msgstr "Pozvánka odeslána znovu"
+
+#. js-lingui-explicit-id
+msgid "audit.action.invite.revoke"
+msgstr "Pozvánka zrušena"
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.session_start"
+msgstr "Návštěva podpory zahájena"
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.session_end"
+msgstr "Návštěva podpory ukončena"
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.access_request"
+msgstr "Vyžádán přístup podpory"
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.access_withdraw"
+msgstr "Žádost o přístup podpory stažena"
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.access_approve"
+msgstr "Přístup podpory schválen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.access_deny"
+msgstr "Přístup podpory zamítnut"
+
+#. js-lingui-explicit-id
+msgid "audit.action.person.data_export"
+msgstr "Exportována data osoby"
+
+#. js-lingui-explicit-id
+msgid "audit.action.person.erase"
+msgstr "Vymazána data osoby"
+
+#. js-lingui-explicit-id
+msgid "audit.action.participant.email_export"
+msgstr "Exportovány e-mailové adresy účastníků"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.sign_up"
+msgstr "Registrace"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.sign_in"
+msgstr "Přihlášení"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.sign_in_start"
+msgstr "Přihlašování zahájeno"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.sign_in_second_step_needed"
+msgstr "Heslo přijato, chybí druhý krok"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.sign_out"
+msgstr "Odhlášení"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.sign_in_code_request"
+msgstr "Vyžádán přihlašovací kód"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.password_reset_request"
+msgstr "Vyžádáno obnovení hesla"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.password_reset"
+msgstr "Heslo obnoveno"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.password_change"
+msgstr "Heslo změněno"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.email_change"
+msgstr "E-mailová adresa změněna"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.email_verify"
+msgstr "E-mailová adresa potvrzena"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.two_factor_setup"
+msgstr "Zahájeno nastavení dvoufázového přihlášení"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.two_factor_enable"
+msgstr "Dvoufázové přihlášení zapnuto"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.two_factor_disable"
+msgstr "Dvoufázové přihlášení vypnuto"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.two_factor_check"
+msgstr "Zadán kód dvoufázového přihlášení"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.session_revoke"
+msgstr "Ukončena přihlášená relace"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.session_replace"
+msgstr "Kvůli přihlášení odhlášeno jiné zařízení"
+
+#. js-lingui-explicit-id
+msgid "audit.action.account.name_change"
+msgstr "Změněno jméno"
+
+#. js-lingui-explicit-id
+msgid "audit.action.account.update"
+msgstr "Účet upraven"
+
+#. js-lingui-explicit-id
+msgid "audit.action.account.delete_request"
+msgstr "Vyžádáno smazání účtu"
+
+#. js-lingui-explicit-id
+msgid "audit.action.transcript.view"
+msgstr "Zobrazen přepis"
+
+#. js-lingui-explicit-id
+msgid "audit.action.transcript.search"
+msgstr "Prohledány přepisy"
+
+#. js-lingui-explicit-id
+msgid "audit.action.transcript.download"
+msgstr "Stažen přepis"
+
+#. js-lingui-explicit-id
+msgid "audit.action.transcript.export"
+msgstr "Exportovány přepisy"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.summary_view"
+msgstr "Zobrazeno shrnutí konverzace"
+
+#. js-lingui-explicit-id
+msgid "audit.action.chat.view"
+msgstr "Zobrazen chat"
+
+#. js-lingui-explicit-id
+msgid "audit.action.audio.download"
+msgstr "Přehrán nebo stažen zvuk"
+
+#. js-lingui-explicit-id
+msgid "audit.action.report.view"
+msgstr "Zobrazena zpráva"
+
+#. js-lingui-explicit-id
+msgid "audit.action.invoice.download"
+msgstr "Stažena faktura"
+
+#. js-lingui-explicit-id
+msgid "audit.action.document.download"
+msgstr "Stažen dokument"
+
+#. js-lingui-explicit-id
+msgid "audit.action.feedback.attachment_download"
+msgstr "Stažena příloha zpětné vazby"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent.whoami"
+msgstr "Ověřeno, za koho agent pracuje"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent.find_projects"
+msgstr "Vyhledány projekty"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent.get_project"
+msgstr "Zobrazen projekt"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent.list_project_webhooks"
+msgstr "Vypsány webhooky projektu"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent.list_conversations"
+msgstr "Vypsány konverzace"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent.report_issue"
+msgstr "Nahlášen problém"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent.request_tool"
+msgstr "Vyžádán nový nástroj"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent.read_doc"
+msgstr "Přečtena stránka nápovědy"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent.search_docs"
+msgstr "Prohledána nápověda"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent.list_tools"
+msgstr "Vypsány dostupné nástroje"

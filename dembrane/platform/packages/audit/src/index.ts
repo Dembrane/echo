@@ -1,5 +1,6 @@
 export { type ActorLookup, actorLookup, type Identity } from "./actors";
 export { AUDIT_PURGE_CRON, auditPurge, auditRegistration, runAuditPurge } from "./jobs";
+export { actionLabels, NAMED_ACTIONS } from "./labels";
 export { type AgentCall, collectAgentCalls, noteAgentCall } from "./note";
 export * from "./rules";
 export {

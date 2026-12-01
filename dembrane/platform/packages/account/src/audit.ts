@@ -3,6 +3,7 @@ import {
   type AuditFilter,
   type AuditRow,
   type AuditStore,
+  actionLabels,
   auditStore,
   HOLD_RETENTION_MONTHS,
   isUuidText,
@@ -44,12 +45,16 @@ async function readScope(store: AuditStore, who: Signed, orgId: string | null): 
   return { org: orgId };
 }
 
-export function auditItem({ event: e, workspaceName, projectName }: AuditRow) {
+export function auditItem(
+  { event: e, workspaceName, projectName }: AuditRow,
+  label: (action: string) => string,
+) {
   return {
     id: e.seq,
     event_id: e.eventId,
     timestamp: e.occurredAt.toISOString(),
     action: e.action,
+    action_label: label(e.action),
     object_type: e.objectType,
     object_id: e.objectId,
     count: e.itemCount,
@@ -79,6 +84,7 @@ const CSV_COLUMNS: readonly (readonly [string, (i: AuditItem) => unknown])[] = [
   ["user_id", (i) => i.actor.id],
   ["user_kind", (i) => i.actor.kind],
   ["action", (i) => i.action],
+  ["action_label", (i) => i.action_label],
   ["object_type", (i) => i.object_type],
   ["object_id", (i) => i.object_id],
   ["count", (i) => i.count],
@@ -113,6 +119,7 @@ function exportStream(
   f: AuditFilter,
   format: "csv" | "json",
   ascending: boolean,
+  label: (action: string) => string,
 ) {
   const encoder = new TextEncoder();
   let after: number | undefined;
@@ -127,7 +134,7 @@ function exportStream(
     },
     async pull(ctrl) {
       const rows = await store.page(scope, f, { limit: EXPORT_BATCH, after, ascending });
-      const items = rows.map(auditItem);
+      const items = rows.map((row) => auditItem(row, label));
       const text =
         format === "csv"
           ? items
@@ -165,6 +172,9 @@ const FILTER_QUERY = {
   project_id: v.optional(uuid),
   sort: v.withDefault(v.literal(["asc", "desc"]), "desc"),
 };
+
+/** The reader's language, for the words beside each action; English when not given. */
+const LANGUAGE = v.optional(v.str({ max: 16 }));
 
 const filterOf = (q: {
   from: string | null;
@@ -208,6 +218,7 @@ export function auditRoutes(deps: { db: Db; staffAudit: StaffAudit }) {
       const { query } = await v.validate(c, {
         query: {
           ...FILTER_QUERY,
+          language: LANGUAGE,
           cursor: v.optional(v.int({ ge: 0 })),
           page_size: v.withDefault(v.int({ ge: 1, le: 500 }), 25),
         },
@@ -219,7 +230,8 @@ export function auditRoutes(deps: { db: Db; staffAudit: StaffAudit }) {
         after: query.cursor ?? undefined,
         ascending: query.sort === "asc",
       });
-      const items = fetched.slice(0, query.page_size).map(auditItem);
+      const label = actionLabels(query.language);
+      const items = fetched.slice(0, query.page_size).map((row) => auditItem(row, label));
       const hasMore = fetched.length > items.length;
       return c.json({
         items,
@@ -230,23 +242,38 @@ export function auditRoutes(deps: { db: Db; staffAudit: StaffAudit }) {
     })
     .get(`${base}/options`, async (c) => {
       const who = requireUser(c);
-      const { query } = await v.validate(c, { query: { org_id: v.optional(uuid) } });
+      const { query } = await v.validate(c, {
+        query: { org_id: v.optional(uuid), language: LANGUAGE },
+      });
       const scope = await readScope(store, who, query.org_id);
       const [organisations, options] = await Promise.all([
         managed(store, who),
         store.options(scope),
       ]);
-      return c.json({ organisations, ...options });
+      const label = actionLabels(query.language);
+      const actions = options.actions.map((a) => ({ ...a, label: label(a.value) }));
+      return c.json({ organisations, ...options, actions });
     })
     .get(`${base}/export`, async (c) => {
       const who = requireUser(c);
       const { query } = await v.validate(c, {
-        query: { ...FILTER_QUERY, format: v.withDefault(v.literal(["csv", "json"]), "csv") },
+        query: {
+          ...FILTER_QUERY,
+          language: LANGUAGE,
+          format: v.withDefault(v.literal(["csv", "json"]), "csv"),
+        },
       });
       const scope = await readScope(store, who, query.org_id);
       const stamp = new Date().toISOString().replace(/[:.]/g, "-");
       return c.body(
-        exportStream(store, scope, filterOf(query), query.format, query.sort === "asc"),
+        exportStream(
+          store,
+          scope,
+          filterOf(query),
+          query.format,
+          query.sort === "asc",
+          actionLabels(query.language),
+        ),
         200,
         {
           "content-type": query.format === "csv" ? "text/csv; charset=utf-8" : "application/json",

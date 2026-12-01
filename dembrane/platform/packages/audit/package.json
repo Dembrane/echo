@@ -15,6 +15,7 @@
   "dependencies": {
     "@dembrane/core": "workspace:*",
     "@dembrane/db": "workspace:*",
+    "@dembrane/i18n": "workspace:*",
     "@dembrane/legacy-shape": "workspace:*",
     "@dembrane/observability": "workspace:*",
     "@dembrane/queue": "workspace:*",

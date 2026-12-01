@@ -1029,3 +1029,491 @@ msgstr "Offerte lezen:"
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.footer"
 msgstr "Je krijgt deze e-mail omdat {inviter_name} dit adres heeft toegevoegd aan het account van {org_name} op dembrane."
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.delete"
+msgstr "Gesprek verwijderd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.update"
+msgstr "Gesprek gewijzigd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.move"
+msgstr "Gesprek verplaatst"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.retranscribe"
+msgstr "Gesprek opnieuw getranscribeerd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.summarize"
+msgstr "Samenvatting van gesprek aangevraagd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.generate_title"
+msgstr "Titel voor gesprek gegenereerd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.reply_request"
+msgstr "Reactie in gesprek gevraagd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.tag_change"
+msgstr "Tags van gesprek gewijzigd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.start"
+msgstr "Gesprek gestart"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.finish"
+msgstr "Gesprek afgerond"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.text_submit"
+msgstr "Tekst ingestuurd bij gesprek"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.recording_part_delete"
+msgstr "Deel van een opname verwijderd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.report.subscribe"
+msgstr "Aangemeld voor updates over rapporten"
+
+#. js-lingui-explicit-id
+msgid "audit.action.report.unsubscribe"
+msgstr "Afgemeld voor updates over rapporten"
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.create"
+msgstr "Project aangemaakt"
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.update"
+msgstr "Project gewijzigd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.delete"
+msgstr "Project verwijderd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.clone"
+msgstr "Project gekopieerd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.move"
+msgstr "Project verplaatst"
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.visibility_change"
+msgstr "Zichtbaarheid van project gewijzigd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.member_add"
+msgstr "Persoon aan project toegevoegd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.member_remove"
+msgstr "Persoon uit project verwijderd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.recording_change"
+msgstr "Opname-instellingen van project gewijzigd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.tag.create"
+msgstr "Tag aangemaakt"
+
+#. js-lingui-explicit-id
+msgid "audit.action.tag.update"
+msgstr "Tag gewijzigd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.tag.delete"
+msgstr "Tag verwijderd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.report.create"
+msgstr "Rapport aangemaakt"
+
+#. js-lingui-explicit-id
+msgid "audit.action.report.update"
+msgstr "Rapport gewijzigd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.report.delete"
+msgstr "Rapport verwijderd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.report.schedule_cancel"
+msgstr "Gepland rapport geannuleerd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.webhook.create"
+msgstr "Webhook aangemaakt"
+
+#. js-lingui-explicit-id
+msgid "audit.action.webhook.update"
+msgstr "Webhook gewijzigd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.webhook.delete"
+msgstr "Webhook verwijderd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.webhook.test"
+msgstr "Webhook getest"
+
+#. js-lingui-explicit-id
+msgid "audit.action.chat.create"
+msgstr "Chat gestart"
+
+#. js-lingui-explicit-id
+msgid "audit.action.chat.message_save"
+msgstr "Chatbericht opgeslagen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.chat.message_send"
+msgstr "Chatbericht verstuurd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.chat.delete"
+msgstr "Chat verwijderd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.chat.update"
+msgstr "Chat gewijzigd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.chat.context_add"
+msgstr "Materiaal aan chat toegevoegd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.chat.context_remove"
+msgstr "Materiaal uit chat verwijderd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.assistant.run_start"
+msgstr "Assistent gestart"
+
+#. js-lingui-explicit-id
+msgid "audit.action.assistant.message_send"
+msgstr "Bericht naar assistent verstuurd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.assistant.run_stop"
+msgstr "Assistent gestopt"
+
+#. js-lingui-explicit-id
+msgid "audit.action.org.create"
+msgstr "Organisatie aangemaakt"
+
+#. js-lingui-explicit-id
+msgid "audit.action.org.update"
+msgstr "Organisatie gewijzigd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.org.logo_change"
+msgstr "Logo van organisatie gewijzigd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.org.logo_remove"
+msgstr "Logo van organisatie verwijderd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.member.invite"
+msgstr "Persoon uitgenodigd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.member.role_change"
+msgstr "Rol van persoon gewijzigd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.member.remove"
+msgstr "Lid verwijderd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.member.join"
+msgstr "Toegetreden tot werkruimte"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent_access.setting_change"
+msgstr "Instelling voor agenttoegang gewijzigd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent_access.grant_revoke"
+msgstr "Toegang van agent ingetrokken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent_access.grant_approve"
+msgstr "Agent toegang gegeven"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent_access.grant_deny"
+msgstr "Agent toegang geweigerd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.audit.retention_change"
+msgstr "Bewaartermijn van auditlogboek gewijzigd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.audit.hold_change"
+msgstr "Vastzetten van auditlogboek gewijzigd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.audit.export"
+msgstr "Auditlogboek geëxporteerd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.audit.purge"
+msgstr "Verlopen regels uit auditlogboek verwijderd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.workspace.create"
+msgstr "Werkruimte aangemaakt"
+
+#. js-lingui-explicit-id
+msgid "audit.action.workspace.delete"
+msgstr "Werkruimte verwijderd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.workspace.settings_change"
+msgstr "Instellingen van werkruimte gewijzigd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.workspace.tier_change"
+msgstr "Abonnement van werkruimte gewijzigd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.workspace.data_ownership_change"
+msgstr "Eigenaar van gegevens van werkruimte gewijzigd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.access_request.create"
+msgstr "Toegang tot werkruimte aangevraagd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.access_request.approve"
+msgstr "Toegangsverzoek goedgekeurd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.access_request.reject"
+msgstr "Toegangsverzoek afgewezen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.invite.accept"
+msgstr "Uitnodiging geaccepteerd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.invite.decline"
+msgstr "Uitnodiging afgewezen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.invite.resend"
+msgstr "Uitnodiging opnieuw verstuurd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.invite.revoke"
+msgstr "Uitnodiging ingetrokken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.session_start"
+msgstr "Supportbezoek gestart"
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.session_end"
+msgstr "Supportbezoek beëindigd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.access_request"
+msgstr "Supporttoegang aangevraagd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.access_withdraw"
+msgstr "Verzoek om supporttoegang ingetrokken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.access_approve"
+msgstr "Supporttoegang goedgekeurd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.access_deny"
+msgstr "Supporttoegang geweigerd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.person.data_export"
+msgstr "Gegevens van een persoon geëxporteerd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.person.erase"
+msgstr "Gegevens van een persoon gewist"
+
+#. js-lingui-explicit-id
+msgid "audit.action.participant.email_export"
+msgstr "E-mailadressen van deelnemers geëxporteerd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.sign_up"
+msgstr "Geregistreerd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.sign_in"
+msgstr "Ingelogd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.sign_in_start"
+msgstr "Inloggen gestart"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.sign_in_second_step_needed"
+msgstr "Wachtwoord goedgekeurd, tweede stap nodig"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.sign_out"
+msgstr "Uitgelogd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.sign_in_code_request"
+msgstr "Inlogcode aangevraagd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.password_reset_request"
+msgstr "Wachtwoordherstel aangevraagd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.password_reset"
+msgstr "Wachtwoord opnieuw ingesteld"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.password_change"
+msgstr "Wachtwoord gewijzigd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.email_change"
+msgstr "E-mailadres gewijzigd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.email_verify"
+msgstr "E-mailadres bevestigd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.two_factor_setup"
+msgstr "Instellen van tweestapsverificatie gestart"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.two_factor_enable"
+msgstr "Tweestapsverificatie ingeschakeld"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.two_factor_disable"
+msgstr "Tweestapsverificatie uitgeschakeld"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.two_factor_check"
+msgstr "Code voor tweestapsverificatie ingevoerd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.session_revoke"
+msgstr "Aanmeldsessie beëindigd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.session_replace"
+msgstr "Ander apparaat uitgelogd om in te loggen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.account.name_change"
+msgstr "Naam gewijzigd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.account.update"
+msgstr "Account gewijzigd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.account.delete_request"
+msgstr "Verwijdering van account aangevraagd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.transcript.view"
+msgstr "Transcriptie bekeken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.transcript.search"
+msgstr "Transcripties doorzocht"
+
+#. js-lingui-explicit-id
+msgid "audit.action.transcript.download"
+msgstr "Transcriptie gedownload"
+
+#. js-lingui-explicit-id
+msgid "audit.action.transcript.export"
+msgstr "Transcripties geëxporteerd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.summary_view"
+msgstr "Samenvatting van gesprek bekeken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.chat.view"
+msgstr "Chat bekeken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.audio.download"
+msgstr "Audio afgespeeld of gedownload"
+
+#. js-lingui-explicit-id
+msgid "audit.action.report.view"
+msgstr "Rapport bekeken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.invoice.download"
+msgstr "Factuur gedownload"
+
+#. js-lingui-explicit-id
+msgid "audit.action.document.download"
+msgstr "Document gedownload"
+
+#. js-lingui-explicit-id
+msgid "audit.action.feedback.attachment_download"
+msgstr "Bijlage bij feedback gedownload"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent.whoami"
+msgstr "Nagevraagd namens wie de agent werkt"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent.find_projects"
+msgstr "Projecten gezocht"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent.get_project"
+msgstr "Project bekeken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent.list_project_webhooks"
+msgstr "Webhooks van project opgevraagd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent.list_conversations"
+msgstr "Gesprekken opgevraagd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent.report_issue"
+msgstr "Probleem gemeld"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent.request_tool"
+msgstr "Nieuw hulpmiddel aangevraagd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent.read_doc"
+msgstr "Helppagina gelezen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent.search_docs"
+msgstr "Helppagina’s doorzocht"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent.list_tools"
+msgstr "Beschikbare hulpmiddelen opgevraagd"

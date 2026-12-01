@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react";
 import {
 	keepPreviousData,
 	useMutation,
@@ -11,6 +12,8 @@ export interface AuditLogEntry {
 	event_id: string;
 	timestamp: string;
 	action: string;
+	/** The action in your language; the code where it has no words. */
+	action_label: string;
 	object_type: string | null;
 	object_id: string | null;
 	result: "ok" | "denied" | "failed";
@@ -97,8 +100,9 @@ export const useAuditLogsQuery = (args: {
 	pageSize: number;
 	sortDirection: "asc" | "desc";
 	enabled: boolean;
-}) =>
-	useQuery({
+}) => {
+	const { locale } = useLingui().i18n;
+	return useQuery({
 		enabled: args.enabled,
 		placeholderData: keepPreviousData,
 		queryFn: () =>
@@ -106,38 +110,48 @@ export const useAuditLogsQuery = (args: {
 				params: {
 					...auditFilterParams(args.filters),
 					cursor: args.cursor ?? undefined,
+					language: locale,
 					page_size: args.pageSize,
 					sort: args.sortDirection,
 				},
 			}),
-		queryKey: ["settings", "auditLogs", "list", args],
+		queryKey: ["settings", "auditLogs", "list", locale, args],
 	});
+};
 
-export const useAuditLogMetadata = (orgId: string | null, enabled = true) =>
-	useQuery({
+export const useAuditLogMetadata = (orgId: string | null, enabled = true) => {
+	const { locale } = useLingui().i18n;
+	return useQuery({
 		enabled,
 		queryFn: () =>
 			api.get<unknown, AuditLogMetadata>(`${BASE}/options`, {
-				params: { org_id: orgId ?? undefined },
+				params: { language: locale, org_id: orgId ?? undefined },
 			}),
-		queryKey: ["settings", "auditLogs", "metadata", orgId],
+		queryKey: ["settings", "auditLogs", "metadata", locale, orgId],
 		staleTime: 5 * 60 * 1000,
 	});
+};
 
-export const useAuditLogsExport = () =>
-	useMutation({
+export const useAuditLogsExport = () => {
+	const { locale } = useLingui().i18n;
+	return useMutation({
 		mutationFn: async (args: {
 			filters: AuditLogFilters;
 			format: AuditLogExportFormat;
 		}) => {
 			const blob = await api.get<unknown, Blob>(`${BASE}/export`, {
-				params: { ...auditFilterParams(args.filters), format: args.format },
+				params: {
+					...auditFilterParams(args.filters),
+					format: args.format,
+					language: locale,
+				},
 				responseType: "blob",
 			});
 			const stamp = new Date().toISOString().replace(/[:.]/g, "-");
 			return { blob, filename: `audit-logs-${stamp}.${args.format}` };
 		},
 	});
+};
 
 const retentionPath = (orgId: string) => `/v2/orgs/${orgId}/audit-retention`;
 
