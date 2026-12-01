@@ -1,6 +1,6 @@
 import type { Db } from "@dembrane/db";
 import { schema } from "@dembrane/db";
-import type { BetterAuthPlugin } from "better-auth";
+import type { BetterAuthPlugin, GenericEndpointContext } from "better-auth";
 import {
   APIError,
   addOAuthServerContext,
@@ -47,6 +47,8 @@ import {
 
 export const ENTRA_PROVIDER_ID = "entra";
 export const ORG_SIGN_IN_CALLBACK_PATH = "/org-sign-in/callback";
+/** Carries the callback's tenant to the new session. Read on the callback only, which sets it. */
+const TENANT_HEADER = "x-sso-tenant";
 
 const SCOPES = ["openid", "profile", "email"];
 const MANAGERS = ["owner", "admin"];
@@ -101,10 +103,12 @@ const flowSchema = z.object({
   testUserId: z.string().nullable(),
 });
 
-/** The routes that sign in, or set up signing in, with a password or an emailed code. */
-const PASSWORD_PATHS = new Set(["/sign-in/email", "/request-password-reset", "/forget-password"]);
+/**
+ * The routes that sign in, or set up signing in, with a password or an emailed code. A reset
+ * link request is not among them: it answers every address the same (deliverReset).
+ */
 const REFUSED_PATHS = new Set([
-  ...PASSWORD_PATHS,
+  "/sign-in/email",
   "/sign-up/email",
   "/sign-in/email-otp",
   "/email-otp/send-verification-otp",
@@ -145,6 +149,52 @@ export function orgSignIn(
   const emit = async (event: OrgSignInEvent) => {
     await opts.onEvent?.(event);
   };
+
+  /** A hash of nothing anyone knows, checked where an address has no password of its own. */
+  let noPassword: Promise<string> | undefined;
+
+  /**
+   * Whether this is an owner's way back in, with the right password. Every address has a
+   * password checked the same way, so a refusal reads the same and takes as long whether or
+   * not the address is an owner's.
+   */
+  async function backupSignIn(
+    ctx: GenericEndpointContext,
+    connection: SsoConnection,
+    email: string,
+    password: unknown,
+  ): Promise<boolean> {
+    const hasher = ctx.context.password;
+    if (typeof password !== "string" || password.length > hasher.config.maxPasswordLength)
+      return false;
+    const found = await ctx.context.internalAdapter.findUserByEmail(email.toLowerCase(), {
+      includeAccounts: true,
+    });
+    const own = found?.accounts.find(
+      (a) => a.providerId === "credential" && a.accountId === found.user.id,
+    )?.password;
+    const owner = await ownerKeepsPassword(db, connection, email);
+    noPassword ??= hasher.hash(generateRandomString(32));
+    const right = await hasher
+      .verify({ hash: own ?? (await noPassword), password })
+      .catch(() => false);
+    return right && owner && Boolean(own);
+  }
+
+  /** Whether a reset token would give a password to an address that must use Microsoft. */
+  async function resetRefused(ctx: GenericEndpointContext): Promise<boolean> {
+    const token =
+      (ctx.body as { token?: unknown } | undefined)?.token ||
+      (ctx.query as { token?: unknown } | undefined)?.token;
+    if (typeof token !== "string") return false;
+    const found = await ctx.context.internalAdapter.findVerificationValue(
+      `reset-password:${token}`,
+    );
+    const user = found && (await ctx.context.internalAdapter.findUserById(found.value));
+    if (!user) return false;
+    const connection = await connectionForEmail(db, user.email);
+    return Boolean(connection?.enforced && !(await ownerKeepsPassword(db, connection, user.email)));
+  }
 
   /** The app user of a signed-in owner or admin of the organisation. */
   async function managerOf(orgId: string, userId: string): Promise<string | null> {
@@ -436,6 +486,7 @@ export function orgSignIn(
 
           // The browser that started the sign-in, so the limit on browsers per account counts it.
           if (deviceId) ctx.headers?.set(DEVICE_ID_HEADER, deviceId);
+          ctx.headers?.set(TENANT_HEADER, connection.tenantId);
           const result = await handleOAuthUserInfo(ctx, {
             userInfo: { id: accountId, email, name: read.claims.name, emailVerified: true },
             account: { providerId: ENTRA_PROVIDER_ID, accountId },
@@ -476,13 +527,23 @@ export function orgSignIn(
         {
           matcher: (context) => REFUSED_PATHS.has(context.path ?? ""),
           handler: createAuthMiddleware(async (ctx) => {
-            const email = (ctx.body as { email?: unknown } | undefined)?.email;
+            const body = ctx.body as { email?: unknown; password?: unknown } | undefined;
+            const email = body?.email;
             if (typeof email !== "string") return;
             const connection = await connectionForEmail(db, email);
             if (!connection?.enforced) return;
-            if (PASSWORD_PATHS.has(ctx.path) && (await ownerKeepsPassword(db, connection, email)))
+            if (
+              ctx.path === "/sign-in/email" &&
+              (await backupSignIn(ctx, connection, email, body?.password))
+            )
               return;
             throw ssoRequired();
+          }),
+        },
+        {
+          matcher: (context) => context.path === "/reset-password",
+          handler: createAuthMiddleware(async (ctx) => {
+            if (await resetRefused(ctx)) throw ssoRequired();
           }),
         },
       ],
@@ -513,4 +574,58 @@ export async function refuseOtherProviders(
   if (path !== "/callback/:id" && path !== "/sign-in/social") return;
   const address = await email();
   if (address && (await requiresOrgSignIn(db, address))) throw ssoRequired();
+}
+
+/**
+ * Sends a password reset link, which goes to an address that must use Microsoft only when it
+ * is an owner's way back in. For those addresses the send is not awaited, so the request
+ * takes as long for an owner as for anyone else.
+ */
+export async function deliverReset(
+  db: Db,
+  email: string,
+  send: () => Promise<void>,
+  failed: (err: unknown) => void,
+): Promise<void> {
+  const connection = await connectionForEmail(db, email);
+  if (!connection?.enforced) return send();
+  if (await ownerKeepsPassword(db, connection, email)) void send().catch(failed);
+}
+
+/**
+ * The tenant a new session came through: the callback's, or the one of the signed-in session
+ * it replaces (a changed password or two-step setting makes a new session).
+ */
+export function sessionTenant(
+  ctx: GenericEndpointContext | null | undefined,
+  session: { userId: string; ssoTenantId?: unknown },
+): string | null {
+  if (ctx?.path === ORG_SIGN_IN_CALLBACK_PATH) return ctx.headers?.get(TENANT_HEADER) ?? null;
+  const current = ctx?.context.session;
+  const kept =
+    current?.user.id === session.userId
+      ? (current.session.ssoTenantId ?? session.ssoTenantId)
+      : session.ssoTenantId;
+  return typeof kept === "string" ? kept : null;
+}
+
+/**
+ * A two-step code finishes a password sign-in that may have begun before Microsoft was
+ * required, so the requirement is asked again before the session is made.
+ */
+export async function refuseSecondStep(
+  db: Db,
+  path: string | undefined,
+  userId: string,
+  tenantId: string | null,
+): Promise<void> {
+  if (!path?.startsWith("/two-factor/") || tenantId) return;
+  const [user] = await db
+    .select({ email: schema.auth_user.email })
+    .from(schema.auth_user)
+    .where(eq(schema.auth_user.id, userId))
+    .limit(1);
+  const connection = user && (await connectionForEmail(db, user.email));
+  if (connection?.enforced && !(await ownerKeepsPassword(db, connection, user?.email ?? "")))
+    throw ssoRequired();
 }

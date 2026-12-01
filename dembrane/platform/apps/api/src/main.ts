@@ -136,6 +136,7 @@ const auth = createAuth({
       tags: ["reset_password"],
     });
   },
+  onResetNotSent: (err) => logger.warn({ err }, "password reset link not sent"),
   defaultDirectusRoleId: null,
   onOverlap: (overlap) => void reportOverlap(overlap),
   orgSignIn: {
