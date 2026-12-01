@@ -383,7 +383,7 @@ export async function planAnalysis(
 /** Carries a plan out. Run in the transaction that made it. */
 export async function applyAnalysis(tx: Sql, plan: AnalysisPlan): Promise<void> {
   if (!plan.rows.length) return;
-  // Published analysis is immutable to everything but this (migration 0061).
+  // Published analysis is immutable to everything but this (migration 0063).
   await tx`select set_config('dembrane.erasing', 'on', true)`;
   for (const { table, id, values } of plan.rewrites)
     for (const [[column, type], value] of values) {
