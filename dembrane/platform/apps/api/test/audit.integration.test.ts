@@ -644,6 +644,7 @@ run("the organisation audit trail, through the whole API", () => {
         timestamp: string;
         project_name: string | null;
         ip: string | null;
+        user_agent: string | null;
         actor: { id: string | null; email: string | null };
       }[];
       has_more: boolean;
@@ -1307,6 +1308,7 @@ run("the organisation audit trail, through the whole API", () => {
 
   test("an organisation's admins read dembrane staff by name, with no address", async () => {
     const IP = "203.0.113.177";
+    const BROWSER = "StaffBrowser/9.9";
     const email = "sam.support@dembrane.example";
     const nowIso = new Date().toISOString();
     const hash = await Bun.password.hash(PASSWORD, { algorithm: "argon2id" });
@@ -1327,7 +1329,12 @@ run("the organisation audit trail, through the whole API", () => {
     });
     const signIn = await app.request("/api/auth/sign-in/email", {
       method: "POST",
-      headers: { "content-type": "application/json", origin: DASHBOARD, "x-forwarded-for": IP },
+      headers: {
+        "content-type": "application/json",
+        origin: DASHBOARD,
+        "x-forwarded-for": IP,
+        "user-agent": BROWSER,
+      },
       body: JSON.stringify({ email, password: PASSWORD }),
     });
     const staff: Person = {
@@ -1339,7 +1346,7 @@ run("the organisation audit trail, through the whole API", () => {
     const changed = await send("PATCH", `/api/v2/bff/projects/${harbour.project}`, {
       as: staff,
       body: { name: "Listening round two" },
-      headers: { "x-forwarded-for": IP },
+      headers: { "x-forwarded-for": IP, "user-agent": BROWSER },
     });
     expect(only(changed.entries)).toMatchObject({
       actor_kind: "staff",
@@ -1362,7 +1369,11 @@ run("the organisation audit trail, through the whole API", () => {
       values (${newId()}, ${grant}, ${newId()}, 'access', ${hashToken("support-agent-token")},
         ${nowIso}, ${later})`;
     const agent = await send("GET", `/api/v2/agent/conversations/${conversation}/transcript`, {
-      headers: { authorization: "Bearer support-agent-token", "x-forwarded-for": IP },
+      headers: {
+        authorization: "Bearer support-agent-token",
+        "x-forwarded-for": IP,
+        "user-agent": BROWSER,
+      },
     });
     expect(only(agent.entries)).toMatchObject({ actor_kind: "staff", application: "agent" });
 
@@ -1379,7 +1390,12 @@ run("the organisation audit trail, through the whole API", () => {
       const res = await as(people.admin, path);
       expect(res.status).toBe(200);
       const text = await res.text();
-      expect([path, text.includes(email), text.includes(IP)]).toEqual([path, false, false]);
+      expect([path, ...[email, IP, BROWSER].map((s) => text.includes(s))]).toEqual([
+        path,
+        false,
+        false,
+        false,
+      ]);
       expect(text).toContain("dembrane support, Sam Support");
     }
 
@@ -1390,6 +1406,7 @@ run("the organisation audit trail, through the whole API", () => {
     for (const item of theirs)
       expect(item).toMatchObject({
         ip: null,
+        user_agent: null,
         actor: { email: null, name: "dembrane support, Sam Support", kind: "staff" },
       });
     // Everyone else still reads with their address.
@@ -1401,6 +1418,7 @@ run("the organisation audit trail, through the whole API", () => {
       const seen = mine((await list(staff, query)).items);
       expect(seen.map((i) => i.actor.email)).toContain(email);
       expect(seen.map((i) => i.ip)).toContain(IP);
+      expect(seen.map((i) => i.user_agent)).toContain(BROWSER);
     }
   });
 });

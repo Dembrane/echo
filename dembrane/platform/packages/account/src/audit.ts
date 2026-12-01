@@ -53,8 +53,8 @@ async function readScope(store: AuditStore, who: Signed, orgId: string | null): 
 }
 
 /**
- * Whether dembrane staff are named without their addresses: in an organisation's trail, to
- * a reader who is not staff. Everyone reads their own entries whole.
+ * Whether dembrane staff are named without their addresses and browser: in an organisation's
+ * trail, to a reader who is not staff. Everyone reads their own entries whole.
  */
 const masksStaff = (scope: ReadScope, who: Signed) =>
   scope.org !== null && staffPoliciesOf(who).size === 0;
@@ -83,7 +83,7 @@ export function auditItem(
     result: e.result,
     status: e.status,
     ip: masked ? null : e.ip,
-    user_agent: e.userAgent,
+    user_agent: masked ? null : e.userAgent,
     host: e.host,
     application: e.application,
     request_id: e.requestId,
