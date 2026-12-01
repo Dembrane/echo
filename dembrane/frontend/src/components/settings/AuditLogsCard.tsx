@@ -1,3 +1,4 @@
+import { i18n } from "@lingui/core";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import {
@@ -62,7 +63,7 @@ const RESULT_COLORS = { denied: "orange", failed: "red", ok: "gray" } as const;
 const formatTimestamp = (value: string) => {
 	const date = new Date(value);
 	if (Number.isNaN(date.getTime())) return value;
-	return new Intl.DateTimeFormat(undefined, {
+	return new Intl.DateTimeFormat(i18n.locale, {
 		dateStyle: "medium",
 		timeStyle: "medium",
 	}).format(date);
@@ -98,7 +99,12 @@ const RetentionSetting = ({ orgId }: { orgId: string }) => {
 	);
 	const today = new Date().toISOString().slice(0, 10);
 	const held = data.hold_until !== null && data.hold_until >= today;
-	const holdUntil = data.hold_until;
+	// A calendar day, read as one in the reader's own time zone.
+	const holdUntil = data.hold_until
+		? new Intl.DateTimeFormat(i18n.locale, { dateStyle: "medium" }).format(
+				new Date(`${data.hold_until}T00:00:00`),
+			)
+		: null;
 	const holdMonths = data.hold_months;
 
 	return (
