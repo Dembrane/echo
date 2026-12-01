@@ -45,7 +45,8 @@ import {
 	useAuditLogsQuery,
 	useAuditRetention,
 	useSetAuditRetention,
-} from "./hooks";
+} from "@/components/settings/hooks";
+import { useAuditCatalog } from "./i18n";
 
 const PAGE_SIZE_OPTIONS = ["10", "25", "50"];
 const DEFAULT_PAGE_SIZE = 25;
@@ -420,7 +421,7 @@ const RetentionSetting = ({ orgId }: { orgId: string }) => {
 	);
 };
 
-export const AuditLogsCard = () => {
+const AuditLog = () => {
 	// Null until chosen: someone who runs an organisation starts on its trail.
 	const [chosen, setChosen] = useState<string | null>(null);
 	const [filters, setFilters] =
@@ -734,5 +735,9 @@ export const AuditLogsCard = () => {
 		</Paper>
 	);
 };
+
+/** The log's strings are its own catalog, so it waits for them before it draws. */
+export const AuditLogsCard = () =>
+	useAuditCatalog() ? <AuditLog /> : <Skeleton height={120} />;
 
 export default AuditLogsCard;
