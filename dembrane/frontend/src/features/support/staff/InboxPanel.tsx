@@ -151,12 +151,9 @@ function Inbox() {
 			: t`Support | dembrane`,
 	);
 	const { height, ref } = useFillHeight();
+	// The whole list, filtered to the organisation: its chip says what is shown.
 	const showOrg = (org: string) =>
-		write((p) => {
-			p.set("org", org);
-			p.delete("q");
-			p.delete("category");
-		});
+		navigate(`/admin/support?${new URLSearchParams({ org, queue: "all" })}`);
 	// The queue is the whole page until a ticket opens; closing it keeps the queue, search and org.
 	const layout = metrics ? "metrics" : ticketId ? "open" : "list";
 	const keep = new URLSearchParams(params);

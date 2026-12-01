@@ -74,6 +74,7 @@ function show(
 				path="/:language/admin/support/:ticketId"
 				element={<InboxPanel />}
 			/>
+			<Route path="/:language/admin/support" element={<InboxPanel />} />
 		</Routes>,
 	);
 	return calls;
@@ -485,13 +486,17 @@ it("lists up to three other tickets of the organisation, open first, each openin
 		["#11 Login", false, false, "/en-US/admin/support/o3?queue=mine"],
 		["#9 Old", false, true, "/en-US/admin/support/o1?queue=mine"],
 	]);
+	// All of them: the ticket closes onto the whole list, filtered and labelled.
 	fireEvent.click(screen.getByRole("button", { name: "All 5 tickets" }));
 	await waitFor(() =>
 		expect(calls.map((c) => c.path)).toContain(
-			`/v2/admin/support/tickets?org=${staffTicket().org_id}&queue=mine`,
+			`/v2/admin/support/tickets?org=${staffTicket().org_id}&queue=all`,
 		),
 	);
-	expect(await screen.findByText("Organisation: Testdorp")).toBeTruthy();
+	expect(
+		(await screen.findByTestId("support-inbox-org")).textContent,
+	).toContain("Organisation: Testdorp");
+	expect(screen.queryByRole("region", { name: "Conversation" })).toBeNull();
 });
 
 it.each([
@@ -693,7 +698,7 @@ it("keeps a place's link inside the dashboard even when its path points elsewher
 	expect(link.getAttribute("href")).toMatch(/^\/en-US\/[^/]/);
 });
 
-it("shows the browser a ticket was raised from as facts and its last error, leaving out what is missing", async () => {
+it("shows the browser a ticket was raised from as facts and its last error, leaving out what is missing and the release", async () => {
 	show(
 		staffTicket({
 			client: {
@@ -710,7 +715,7 @@ it("shows the browser a ticket was raised from as facts and its last error, leav
 	);
 	await openContext();
 	expect((await screen.findByTestId("support-client")).textContent).toMatch(
-		/^Browser Chrome 131 on WindowsRelease 570f8e96e3a1Language nl-NLScreen 1366x900Last error support\.unavailable at \d{1,2}:\d{2}/,
+		/^Browser Chrome 131 on WindowsLanguage nl-NLScreen 1366x900Last error support\.unavailable at \d{1,2}:\d{2}/,
 	);
 	cleanup();
 	show(staffTicket({ client: { locale: "en-US", viewport: "390x844" } }));

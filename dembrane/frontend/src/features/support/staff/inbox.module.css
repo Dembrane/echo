@@ -270,14 +270,11 @@
 	max-width: 72ch;
 	padding: 10px 14px;
 	background: var(--app-surface);
-	border-top: var(--app-stroke) solid var(--app-quiet);
-	border-bottom: var(--app-stroke) solid var(--app-quiet);
 	overflow-wrap: anywhere;
 }
-/* Notes only the team sees: the lime tag tint, no rules. */
+/* Notes only the team sees: the lime tag tint. */
 .body[data-tone="note"] {
 	background: var(--app-tag-lime);
-	border-color: transparent;
 }
 .noteTag {
 	padding: 0 6px;
@@ -335,9 +332,10 @@
 }
 .facts {
 	display: grid;
-	grid-template-columns: 82px minmax(0, 1fr);
-	gap: 6px 10px;
+	grid-template-columns: 72px minmax(0, 1fr);
+	gap: 4px 10px;
 	margin: 0;
+	font-size: var(--app-font-size-xs);
 }
 .facts dt {
 	color: var(--app-muted);

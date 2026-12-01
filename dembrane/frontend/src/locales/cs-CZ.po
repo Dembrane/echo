@@ -242,7 +242,7 @@ msgid "{0, plural, one {# tag} other {# tags}}"
 msgstr "{0, plural, one {# tag} other {# tags}}"
 
 #. placeholder {0}: tickets.length
-#: src/features/support/staff/InboxPanel.tsx:579
+#: src/features/support/staff/InboxPanel.tsx:576
 msgid "{0, plural, one {# ticket} other {# tickets}}"
 msgstr "{0, plural, one {# požadavek} few {# požadavky} other {# požadavků}}"
 
@@ -2070,7 +2070,7 @@ msgstr "All files were uploaded successfully."
 msgid "All kinds"
 msgstr "Všechny druhy"
 
-#: src/features/support/staff/InboxPanel.tsx:291
+#: src/features/support/staff/InboxPanel.tsx:288
 msgid "All metrics"
 msgstr "Všechny metriky"
 
@@ -2117,7 +2117,7 @@ msgstr "Všechny šablony"
 #~ msgid "All tickets of {org}"
 #~ msgstr "Všechny požadavky organizace {org}"
 
-#: src/features/support/staff/InboxPanel.tsx:437
+#: src/features/support/staff/InboxPanel.tsx:434
 msgid "All tickets of this organisation, open and resolved."
 msgstr "Všechny požadavky této organizace, otevřené i vyřešené."
 
@@ -2422,7 +2422,7 @@ msgstr "jiný důvod"
 msgid "Answered"
 msgstr "Zodpovězeno"
 
-#: src/features/support/staff/InboxPanel.tsx:388
+#: src/features/support/staff/InboxPanel.tsx:385
 msgid "Any category"
 msgstr "Libovolná kategorie"
 
@@ -2747,7 +2747,7 @@ msgstr "Přiřadit"
 #~ msgstr "Přiřazeno uživateli {holder}"
 
 #: src/features/support/staff/TicketPanes.tsx:488
-#: src/features/support/staff/InboxPanel.tsx:569
+#: src/features/support/staff/InboxPanel.tsx:566
 msgid "Assignee"
 msgstr "Přiřazeno"
 
@@ -2989,7 +2989,7 @@ msgstr "Zpět na rozhovory"
 #~ msgid "Back to dembrane"
 #~ msgstr "Zpět do dembrane"
 
-#: src/features/support/staff/InboxPanel.tsx:705
+#: src/features/support/staff/InboxPanel.tsx:702
 msgid "Back to list"
 msgstr "Zpět na seznam"
 
@@ -3469,7 +3469,7 @@ msgstr "Dohnání {0}"
 msgid "Category"
 msgstr "Kategorie"
 
-#: src/features/support/staff/InboxPanel.tsx:644
+#: src/features/support/staff/InboxPanel.tsx:641
 msgid "Category not set"
 msgstr "Kategorie není nastavena"
 
@@ -3876,7 +3876,7 @@ msgstr "Vymazat vše"
 msgid "Clear filters"
 msgstr "Clear filters"
 
-#: src/features/support/staff/InboxPanel.tsx:417
+#: src/features/support/staff/InboxPanel.tsx:414
 msgid "Clear organisation"
 msgstr "Zrušit výběr organizace"
 
@@ -4356,7 +4356,7 @@ msgid "conversation"
 msgstr "conversation"
 
 #: src/features/support/SupportTicketRoute.tsx:56
-#: src/features/support/staff/InboxPanel.tsx:208
+#: src/features/support/staff/InboxPanel.tsx:205
 #: src/features/sidebar/hooks/useSearchHits.ts:226
 #: src/components/results/curate/ArgumentsTab.tsx:236
 #: src/components/map/attributes.ts:422
@@ -5463,7 +5463,7 @@ msgid "Destination workspace"
 msgstr "Cílový pracovní prostor"
 
 #: src/features/support/AskBox.tsx:126
-#: src/features/support/staff/InboxPanel.tsx:226
+#: src/features/support/staff/InboxPanel.tsx:223
 msgid "Details"
 msgstr "Podrobnosti"
 
@@ -6761,7 +6761,7 @@ msgstr "Filter audit logs by collection"
 msgid "Filter by action"
 msgstr "Filter by action"
 
-#: src/features/support/staff/InboxPanel.tsx:386
+#: src/features/support/staff/InboxPanel.tsx:383
 msgid "Filter by category"
 msgstr "Filtrovat podle kategorie"
 
@@ -6858,7 +6858,7 @@ msgstr "První stránka"
 msgid "First reply from us"
 msgstr "První odpověď od nás"
 
-#: src/features/support/staff/InboxPanel.tsx:275
+#: src/features/support/staff/InboxPanel.tsx:272
 msgid "First reply this month"
 msgstr "První odpověď tento měsíc"
 
@@ -8420,7 +8420,7 @@ msgid "Knowledge graph"
 msgstr "Graf znalostí"
 
 #: src/routes/project/present/PresentRoute.tsx:139
-#: src/features/support/staff/TicketPanes.tsx:1036
+#: src/features/support/staff/TicketPanes.tsx:1035
 #: src/features/sidebar/shell/UserMenu.tsx:159
 #: src/components/settings/LanguageSettingsCard.tsx:10
 #: src/components/report/UpdateReportModalButton.tsx:253
@@ -8445,7 +8445,7 @@ msgstr "Poslední zvuk"
 msgid "Last day on this budget"
 msgstr "Poslední den tohoto rozpočtu"
 
-#: src/features/support/staff/TicketPanes.tsx:1052
+#: src/features/support/staff/TicketPanes.tsx:1051
 msgid "Last error"
 msgstr "Poslední chyba"
 
@@ -9833,7 +9833,7 @@ msgstr "U nových projektů se už dembrane nepřidává jako výchozí termín 
 
 #: src/features/support/AskBox.tsx:110
 #: src/features/support/staff/StaffNewTicketModal.tsx:34
-#: src/features/support/staff/InboxPanel.tsx:299
+#: src/features/support/staff/InboxPanel.tsx:296
 msgid "New ticket"
 msgstr "Nový požadavek"
 
@@ -10366,8 +10366,8 @@ msgstr "Zatím nejsou uložena žádná napětí."
 msgid "No tensions yet. They appear after the first analysis."
 msgstr "Zatím žádná napětí. Objeví se po první analýze."
 
-#: src/features/support/staff/InboxPanel.tsx:452
-#: src/features/support/staff/InboxPanel.tsx:717
+#: src/features/support/staff/InboxPanel.tsx:449
+#: src/features/support/staff/InboxPanel.tsx:714
 msgid "No tickets here."
 msgstr "Nejsou zde žádné požadavky."
 
@@ -10467,8 +10467,8 @@ msgstr "Uzly"
 
 #: src/features/support/staff/MetricsView.tsx:30
 #: src/features/support/staff/MetricsView.tsx:340
-#: src/features/support/staff/InboxPanel.tsx:259
-#: src/features/support/staff/InboxPanel.tsx:270
+#: src/features/support/staff/InboxPanel.tsx:256
+#: src/features/support/staff/InboxPanel.tsx:267
 #: src/components/map/attributes.ts:315
 msgid "None"
 msgstr "Žádné"
@@ -10577,7 +10577,7 @@ msgstr "Nenaplánováno"
 
 #: src/features/support/staff/TicketPanes.tsx:509
 #: src/features/support/staff/MetricsView.tsx:363
-#: src/features/support/staff/InboxPanel.tsx:393
+#: src/features/support/staff/InboxPanel.tsx:390
 #: src/components/project/PortalSettingsOverview.tsx:53
 #: src/components/billing/BillingManager.tsx:1397
 msgid "Not set"
@@ -10613,7 +10613,7 @@ msgid "note"
 msgstr "poznámka"
 
 #. placeholder {0}: last.body
-#: src/features/support/staff/InboxPanel.tsx:617
+#: src/features/support/staff/InboxPanel.tsx:614
 msgid "Note: {0}"
 msgstr "Poznámka: {0}"
 
@@ -10693,7 +10693,7 @@ msgstr "Z tohohle nelze nic navrhnout. Nejvíc pomáhají jména, místa a zkrat
 msgid "Nothing waits on you."
 msgstr "Nic na vás nečeká."
 
-#: src/features/support/staff/InboxPanel.tsx:373
+#: src/features/support/staff/InboxPanel.tsx:370
 msgid "Number, subject, organisation or email"
 msgstr "Číslo, předmět, organizace nebo e-mail"
 
@@ -10762,7 +10762,7 @@ msgstr "Oldest first"
 msgid "Oldest First"
 msgstr "Oldest First"
 
-#: src/features/support/staff/InboxPanel.tsx:269
+#: src/features/support/staff/InboxPanel.tsx:266
 msgid "Oldest waiting"
 msgstr "Nejdéle čekající"
 
@@ -10938,7 +10938,7 @@ msgstr "Oops! It looks like microphone access was denied. No worries, though! We
 #: src/routes/admin/AdminSettingsRoute.tsx:2376
 #: src/routes/admin/AdminSettingsRoute.tsx:2416
 #: src/features/support/SupportRoute.tsx:205
-#: src/features/support/staff/InboxPanel.tsx:266
+#: src/features/support/staff/InboxPanel.tsx:263
 #: src/components/results/ResultRow.tsx:432
 #: src/components/results/ResultRow.tsx:435
 #: src/components/popcorn/PopcornHistory.tsx:68
@@ -11062,7 +11062,7 @@ msgstr "Otevřít zprávu"
 msgid "Open staff account card"
 msgstr "Otevřít kartu účtu zaměstnance"
 
-#: src/features/support/staff/InboxPanel.tsx:185
+#: src/features/support/staff/InboxPanel.tsx:182
 msgid "Open Support on a computer to answer tickets."
 msgstr "Pro odpovídání na požadavky otevřete Podporu na počítači."
 
@@ -11239,8 +11239,8 @@ msgstr "Org only"
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:705
 #: src/routes/organisation/OrganisationExternalView.tsx:39
 #: src/routes/onboarding/OnboardingRoute.tsx:151
-#: src/features/support/staff/InboxPanel.tsx:425
-#: src/features/support/staff/InboxPanel.tsx:689
+#: src/features/support/staff/InboxPanel.tsx:422
+#: src/features/support/staff/InboxPanel.tsx:686
 #: src/features/sidebar/views/org/OrgHomeView.tsx:80
 #: src/features/sidebar/hooks/useSearchHits.ts:136
 #: src/components/training/StaffTrainingPanel.tsx:146
@@ -11302,11 +11302,11 @@ msgid "Organisation usage"
 msgstr "Organisation usage"
 
 #. placeholder {0}: data.org.name
-#: src/features/support/staff/InboxPanel.tsx:688
+#: src/features/support/staff/InboxPanel.tsx:685
 msgid "Organisation: {0}"
 msgstr "Organizace: {0}"
 
-#: src/features/support/staff/InboxPanel.tsx:423
+#: src/features/support/staff/InboxPanel.tsx:420
 msgid "Organisation: {orgName}"
 msgstr "Organizace: {orgName}"
 
@@ -13071,8 +13071,8 @@ msgid "Relationships"
 msgstr "Vztahy"
 
 #: src/features/support/staff/TicketPanes.tsx:1035
-msgid "Release"
-msgstr "Uvolnit"
+#~ msgid "Release"
+#~ msgstr "Uvolnit"
 
 #: src/routes/ReleaseNotesRoute.tsx:21
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:163
@@ -13505,7 +13505,7 @@ msgstr "Vyžádáno"
 msgid "Requested and scheduled trainings. Mark a training complete to grant each attendee a one-year license."
 msgstr "Vyžádaná a naplánovaná školení. Označte školení jako dokončené a udělte každému účastníkovi roční licenci."
 
-#: src/features/support/staff/InboxPanel.tsx:560
+#: src/features/support/staff/InboxPanel.tsx:557
 #: src/components/training/StaffTrainingPanel.tsx:149
 msgid "Requester"
 msgstr "Requester"
@@ -13606,7 +13606,7 @@ msgstr "Obnoví se {resets}"
 msgid "Resolve"
 msgstr "Vyřešit"
 
-#: src/features/support/staff/InboxPanel.tsx:279
+#: src/features/support/staff/InboxPanel.tsx:276
 msgid "Resolve this month"
 msgstr "Vyřešit tento měsíc"
 
@@ -13678,7 +13678,7 @@ msgstr "Výsledky"
 msgid "Results could not be loaded."
 msgstr "Výsledky se nepodařilo načíst."
 
-#: src/features/support/staff/InboxPanel.tsx:432
+#: src/features/support/staff/InboxPanel.tsx:429
 msgid "Results in all tickets, open and resolved."
 msgstr "Výsledky ve všech tiketech, otevřených i vyřešených."
 
@@ -14139,7 +14139,7 @@ msgstr "Plánované zprávy a vlastní šablony"
 msgid "Scholarship"
 msgstr "Stipendium"
 
-#: src/features/support/staff/TicketPanes.tsx:1037
+#: src/features/support/staff/TicketPanes.tsx:1036
 #: src/components/popcorn/PopcornScreenSettings.tsx:76
 msgid "Screen"
 msgstr "Obrazovka"
@@ -14163,7 +14163,7 @@ msgstr "Scroll to bottom"
 msgid "Scrolling to the bottom of a transcript now reaches the very end."
 msgstr "Posunutí na konec přepisu teď dojede opravdu až na konec."
 
-#: src/features/support/staff/InboxPanel.tsx:372
+#: src/features/support/staff/InboxPanel.tsx:369
 #: src/features/sidebar/blocks/SearchBlock.tsx:95
 #: src/features/sidebar/blocks/SearchBlock.tsx:106
 #: src/features/sidebar/blocks/SearchBlock.tsx:116
@@ -14255,7 +14255,7 @@ msgid "Search projects..."
 msgstr "Search projects..."
 
 #: src/routes/workspaces/WorkspaceSelectorRoute.tsx:280
-#: src/features/support/staff/InboxPanel.tsx:685
+#: src/features/support/staff/InboxPanel.tsx:682
 #: src/features/sidebar/blocks/SearchBlock.tsx:178
 msgid "Search results"
 msgstr "Search results"
@@ -15574,7 +15574,7 @@ msgstr "Tvrzení"
 #: src/routes/admin/AdminSettingsRoute.tsx:1390
 #: src/routes/admin/AdminSettingsRoute.tsx:2332
 #: src/features/support/parts.tsx:116
-#: src/features/support/staff/InboxPanel.tsx:563
+#: src/features/support/staff/InboxPanel.tsx:560
 #: src/components/workspace/OrganisationUsageRollup.tsx:430
 #: src/components/training/StaffTrainingPanel.tsx:167
 #: src/components/results/ResultsList.tsx:283
@@ -15851,7 +15851,7 @@ msgstr "Nahrazeno"
 
 #: src/features/support/SupportTicketRoute.tsx:69
 #: src/features/support/SupportRoute.tsx:117
-#: src/features/support/staff/InboxPanel.tsx:264
+#: src/features/support/staff/InboxPanel.tsx:261
 #: src/features/sidebar/views/HelpView.tsx:28
 #: src/features/sidebar/blocks/HelpBlock.tsx:48
 msgid "Support"
@@ -17358,7 +17358,7 @@ msgid "Tick the ones you want. The rest stay as the template sets them."
 msgstr "Zaškrtněte, co chcete. Ostatní zůstane tak, jak to nastavuje šablona."
 
 #: src/features/support/parts.tsx:110
-#: src/features/support/staff/InboxPanel.tsx:557
+#: src/features/support/staff/InboxPanel.tsx:554
 msgid "Ticket"
 msgstr "Požadavek"
 
@@ -17366,7 +17366,7 @@ msgstr "Požadavek"
 msgid "Ticket #{number} sent."
 msgstr "Požadavek #{number} byl odeslán."
 
-#: src/features/support/staff/InboxPanel.tsx:188
+#: src/features/support/staff/InboxPanel.tsx:185
 msgid "Tickets"
 msgstr "Požadavky"
 
@@ -17971,7 +17971,7 @@ msgstr "Unable to process this chunk"
 #: src/features/support/staff/parts.tsx:35
 #: src/features/support/staff/labels.ts:8
 #: src/features/support/staff/TicketPanes.tsx:472
-#: src/features/support/staff/InboxPanel.tsx:267
+#: src/features/support/staff/InboxPanel.tsx:264
 msgid "Unassigned"
 msgstr "Nepřiřazeno"
 
@@ -18702,9 +18702,9 @@ msgstr "View your responses"
 msgid "Viewing {0}"
 msgstr "Zobrazení {0}"
 
-#: src/features/support/staff/InboxPanel.tsx:472
-#: src/features/support/staff/InboxPanel.tsx:517
-#: src/features/support/staff/InboxPanel.tsx:529
+#: src/features/support/staff/InboxPanel.tsx:469
+#: src/features/support/staff/InboxPanel.tsx:514
+#: src/features/support/staff/InboxPanel.tsx:526
 #: src/components/report/ReportTimeline.tsx:305
 msgid "Views"
 msgstr "Zobrazení"
@@ -18813,7 +18813,7 @@ msgstr "Čeká se na další uzel"
 msgid "Waiting on dembrane"
 msgstr "Čeká na dembrane"
 
-#: src/features/support/staff/InboxPanel.tsx:566
+#: src/features/support/staff/InboxPanel.tsx:563
 msgid "Waiting or updated"
 msgstr "Čekající nebo aktualizované"
 

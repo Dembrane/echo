@@ -1032,7 +1032,6 @@ function ClientLine({ client }: { client: StaffTicket["client"] }) {
 	}
 	const facts: [string, string | undefined][] = [
 		[t`Browser`, client?.browser],
-		[t`Release`, client?.release],
 		[t`Language`, client?.locale],
 		[t`Screen`, client?.viewport],
 	];

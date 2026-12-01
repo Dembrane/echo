@@ -348,8 +348,6 @@ a.row:hover,
 
 .txText {
 	background: var(--app-surface);
-	border-bottom: var(--app-stroke) solid var(--app-quiet);
-	border-top: var(--app-stroke) solid var(--app-quiet);
 	grid-column: 2;
 	min-width: 0;
 	overflow-wrap: anywhere;
