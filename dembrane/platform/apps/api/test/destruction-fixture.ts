@@ -514,7 +514,10 @@ export async function projectExtras(
     values (${newId()}, ${owner.appUserId}, ${w}, ${projectId}, 'X', 'T')`;
 }
 
-/** Every place a database row names one of the ids, destruction records aside. */
+/**
+ * Every place a database row names one of the ids, destruction records and the audit trail
+ * aside: the trail keeps identifiers on purpose and refuses every update and delete.
+ */
 export async function tablesNaming(sql: Sql, ids: readonly string[]): Promise<string[]> {
   const columns = await sql<{ table: string; columns: string[] }[]>`
     select c.table_schema || '.' || c.table_name as "table",
@@ -524,7 +527,7 @@ export async function tablesNaming(sql: Sql, ids: readonly string[]): Promise<st
     where t.table_type = 'BASE TABLE' and c.table_schema in ('public', 'dbos')
       and c.data_type in ('uuid', 'text', 'character varying', 'character', 'json', 'jsonb',
         'ARRAY')
-      and c.table_name <> 'destruction_record'
+      and c.table_name not in ('destruction_record', 'audit_event')
     group by 1`;
   const found: string[] = [];
   const pattern = ids.join("|");

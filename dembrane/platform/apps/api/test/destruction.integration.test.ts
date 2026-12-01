@@ -902,6 +902,47 @@ run("permanent deletion", () => {
     expect(account).toEqual({ workspace_id: null });
   });
 
+  /** An entry as the API writes one for a request: ids, and nothing of what they name. */
+  const audited = (at: Org, projectId: string | null, type: string, id: string) =>
+    sql`insert into audit_event (id, event_id, occurred_at, org_id, workspace_id, project_id,
+        actor_user_id, actor_kind, action, object_type, object_id, status, result, host,
+        application)
+      values (${newId()}, ${newId()}, ${ago(9)}, ${at.org}, ${at.workspace}, ${projectId},
+        ${anne.appUserId}, 'user', ${`${type}.delete`}, ${type}, ${id}, 200, 'ok', 'api.test',
+        'api')`;
+  const trail = async () =>
+    (await sql`select to_jsonb(a)::text as v from audit_event a order by seq`).map((r) => r.v);
+
+  test("audit entries naming a conversation, project and workspace stay when each is destroyed", async () => {
+    const gone = await organisation(sql, s, "Gemeente Logdorp", [[anne, "owner"]]);
+    const projectId = await project(sql, gone.workspace, anne, "Markt");
+    const c = await conversation(sql, s, projectId);
+    const keep = await conversation(sql, s, projectId);
+    await audited(gone, projectId, "conversation", c.id);
+    await audited(gone, projectId, "conversation", keep.id);
+    await audited(gone, projectId, "project", projectId);
+    await audited(gone, null, "workspace", gone.workspace);
+    const before = await trail();
+
+    await deleteConversation(c.id, 8);
+    expect((await daily()).failed).toBe(0);
+    expect(await exists("conversation", c.id)).toBe(false);
+
+    expect((await call(anne, "DELETE", `/api/projects/${projectId}`)).status).toBe(200);
+    await backdate("project", projectId, 8);
+    expect((await daily()).failed).toBe(0);
+    expect(await exists("project", projectId)).toBe(false);
+
+    expect((await call(anne, "DELETE", `/api/v2/workspaces/${gone.workspace}`)).status).toBe(200);
+    await backdate("workspace", gone.workspace, 8);
+    expect((await daily()).failed).toBe(0);
+    expect(await exists("workspace", gone.workspace)).toBe(false);
+
+    for (const id of [c.id, keep.id, projectId, gone.workspace])
+      expect((await record(id))?.status).toBe("destroyed");
+    expect(await trail()).toEqual(before);
+  });
+
   const reportsLeft = async (projectId: string) =>
     (
       await sql`select id::text as id from project_report
