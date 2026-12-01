@@ -1411,7 +1411,7 @@ msgid "Access history"
 msgstr "Historial de accesos"
 
 #: src/features/sidebar/views/org/OrgSettingsView.tsx:51
-#: src/components/roles/AccessReportPanel.tsx:325
+#: src/components/roles/AccessReportPanel.tsx:326
 msgid "Access report"
 msgstr "Informe de acceso"
 
@@ -1435,7 +1435,7 @@ msgstr "Solicitud de acceso retirada"
 msgid "Access requests"
 msgstr "Solicitudes de acceso"
 
-#: src/components/roles/AccessReportPanel.tsx:119
+#: src/components/roles/AccessReportPanel.tsx:120
 msgid "Access through"
 msgstr "Acceso mediante"
 
@@ -2034,7 +2034,7 @@ msgstr "Todos los tipos"
 msgid "All projects"
 msgstr "Todos los proyectos"
 
-#: src/components/roles/AccessReportPanel.tsx:163
+#: src/components/roles/AccessReportPanel.tsx:164
 msgid "All projects that are not private"
 msgstr "Todos los proyectos que no son privados"
 
@@ -3056,7 +3056,7 @@ msgstr "La facturación la gestiona tu organización"
 msgid "Billing mode"
 msgstr "Modo de facturación"
 
-#: src/components/roles/AccessReportPanel.tsx:328
+#: src/components/roles/AccessReportPanel.tsx:329
 msgid "Blank fields were not recorded at the time."
 msgstr "Los campos vacíos no se registraron en su momento."
 
@@ -5584,7 +5584,7 @@ msgstr "Descarga audio y organiza conversaciones"
 msgid "Download audio from conversations."
 msgstr "Descarga el audio de las conversaciones."
 
-#: src/components/roles/AccessReportPanel.tsx:345
+#: src/components/roles/AccessReportPanel.tsx:346
 msgid "Download CSV"
 msgstr "Descargar CSV"
 
@@ -6003,7 +6003,7 @@ msgstr "Habilitado"
 msgid "Ended"
 msgstr "Finalizado"
 
-#: src/components/roles/AccessReportPanel.tsx:193
+#: src/components/roles/AccessReportPanel.tsx:194
 msgid "Ends {ends}"
 msgstr "Termina el {ends}"
 
@@ -7178,7 +7178,7 @@ msgstr "Asigna un rol en la página de miembros del espacio de trabajo."
 msgid "Give the session a title"
 msgstr "Ponle un título a la sesión"
 
-#: src/components/roles/AccessReportPanel.tsx:187
+#: src/components/roles/AccessReportPanel.tsx:188
 msgid "Given by {giver}"
 msgstr "Concedido por {giver}"
 
@@ -7851,7 +7851,7 @@ msgstr "PIN o correo electrónico no válido. Inténtalo de nuevo."
 #~ msgid "Invitation"
 #~ msgstr "Invitación"
 
-#: src/components/roles/AccessReportPanel.tsx:181
+#: src/components/roles/AccessReportPanel.tsx:182
 msgid "Invitation accepted {accepted}"
 msgstr "Invitación aceptada el {accepted}"
 
@@ -7939,7 +7939,7 @@ msgstr "Espacio de trabajo solo por invitación"
 msgid "invited by {0}"
 msgstr "invitación de {0}"
 
-#: src/components/roles/AccessReportPanel.tsx:177
+#: src/components/roles/AccessReportPanel.tsx:178
 msgid "Invited by {inviter}, accepted {accepted}"
 msgstr "Invitación de {inviter}, aceptada el {accepted}"
 
@@ -8366,7 +8366,7 @@ msgstr "Última lectura {startedLabel}"
 msgid "Last saved {0}"
 msgstr "Guardado por última vez {0}"
 
-#: src/components/roles/AccessReportPanel.tsx:125
+#: src/components/roles/AccessReportPanel.tsx:126
 msgid "Last sign-in"
 msgstr "Último inicio de sesión"
 
@@ -9580,7 +9580,7 @@ msgstr "Requiere atención"
 msgid "Needs review"
 msgstr "Necesita revisión"
 
-#: src/components/roles/AccessReportPanel.tsx:272
+#: src/components/roles/AccessReportPanel.tsx:273
 msgid "Needs the {plan} plan"
 msgstr "Requiere el plan {plan}"
 
@@ -9739,7 +9739,7 @@ msgstr "Página siguiente"
 
 #: src/routes/onboarding/OnboardingRoute.tsx:584
 #: src/routes/onboarding/OnboardingRoute.tsx:598
-#: src/components/roles/AccessReportPanel.tsx:284
+#: src/components/roles/AccessReportPanel.tsx:285
 msgid "No"
 msgstr "No"
 
@@ -10038,7 +10038,7 @@ msgstr "No se bloquea automáticamente a nadie por falta de pago. Revisa aquí l
 msgid "No one matches that filter."
 msgstr "Nadie coincide con ese filtro."
 
-#: src/components/roles/AccessReportPanel.tsx:220
+#: src/components/roles/AccessReportPanel.tsx:221
 msgid "No one matches that search."
 msgstr "Nadie coincide con esa búsqueda."
 
@@ -10543,7 +10543,7 @@ msgstr "Los observadores solo están disponibles en espacios de trabajo para cli
 msgid "off"
 msgstr "desactivado"
 
-#: src/components/roles/AccessReportPanel.tsx:209
+#: src/components/roles/AccessReportPanel.tsx:210
 #: src/components/project/PortalSettingsOverview.tsx:63
 #: src/components/agent-access/YourOrganisations.tsx:36
 msgid "Off"
@@ -10581,7 +10581,7 @@ msgid "on"
 msgstr "activado"
 
 #: src/routes/admin/FreeLimitsPanel.tsx:94
-#: src/components/roles/AccessReportPanel.tsx:208
+#: src/components/roles/AccessReportPanel.tsx:209
 #: src/components/project/PortalSettingsOverview.tsx:59
 #: src/components/agent-access/YourOrganisations.tsx:36
 msgid "On"
@@ -11471,7 +11471,7 @@ msgstr "Invitaciones pendientes | dembrane"
 #~ msgstr "personas"
 
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:734
-#: src/components/roles/AccessReportPanel.tsx:336
+#: src/components/roles/AccessReportPanel.tsx:337
 msgid "People"
 msgstr "Personas"
 
@@ -11500,14 +11500,14 @@ msgstr "Porcentaje"
 msgid "Period"
 msgstr "Periodo"
 
-#: src/components/roles/AccessReportPanel.tsx:249
+#: src/components/roles/AccessReportPanel.tsx:250
 msgid "Permission"
 msgstr "Permiso"
 
 #~ msgid "person"
 #~ msgstr "persona"
 
-#: src/components/roles/AccessReportPanel.tsx:110
+#: src/components/roles/AccessReportPanel.tsx:111
 msgid "Person"
 msgstr "Persona"
 
@@ -13553,7 +13553,7 @@ msgstr "Haga clic con el botón derecho para resaltar"
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1062
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1125
-#: src/components/roles/AccessReportPanel.tsx:116
+#: src/components/roles/AccessReportPanel.tsx:117
 msgctxt "access role"
 msgid "Role"
 msgstr "Rol"
@@ -13585,7 +13585,7 @@ msgstr "Rol actualizado"
 msgid "Roles"
 msgstr "Roles"
 
-#: src/components/roles/AccessReportPanel.tsx:337
+#: src/components/roles/AccessReportPanel.tsx:338
 msgid "Roles and permissions"
 msgstr "Roles y permisos"
 
@@ -13932,8 +13932,8 @@ msgstr "Buscar personas"
 msgid "Search people, or type an email"
 msgstr "Busca personas o escribe un correo"
 
-#: src/components/roles/AccessReportPanel.tsx:96
 #: src/components/roles/AccessReportPanel.tsx:97
+#: src/components/roles/AccessReportPanel.tsx:98
 msgid "Search people, workspaces or projects"
 msgstr "Buscar personas, espacios de trabajo o proyectos"
 
@@ -14699,7 +14699,7 @@ msgstr "Mostrar menos"
 
 #: src/features/sidebar/views/InboxView.tsx:581
 #: src/components/workspace/SupportAccessSection.tsx:206
-#: src/components/roles/AccessReportPanel.tsx:226
+#: src/components/roles/AccessReportPanel.tsx:227
 #: src/components/inbox/Inbox.tsx:493
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:237
 #: src/components/chat/CanvasSuggestionCard.tsx:303
@@ -14863,7 +14863,7 @@ msgstr "Cerrar la sesión del dispositivo seleccionado y continuar"
 msgid "Sign-in links check your access before opening an organisation or project."
 msgstr "Los enlaces de inicio de sesión verifican tu acceso antes de abrir una organización o proyecto."
 
-#: src/components/roles/AccessReportPanel.tsx:122
+#: src/components/roles/AccessReportPanel.tsx:123
 msgid "Since"
 msgstr "Desde"
 
@@ -17501,7 +17501,7 @@ msgstr "Autenticación en dos pasos desactivada"
 msgid "Two-factor authentication enabled"
 msgstr "Autenticación en dos pasos activada"
 
-#: src/components/roles/AccessReportPanel.tsx:128
+#: src/components/roles/AccessReportPanel.tsx:129
 msgid "Two-step sign-in"
 msgstr "Inicio de sesión en dos pasos"
 
@@ -18847,7 +18847,7 @@ msgstr "Quiénes son las partes interesadas y cómo se relacionan."
 msgid "Who on your team holds a current training license. Book a training from your organisation's Training view."
 msgstr "Quién de tu equipo tiene una licencia de formación activa. Reserva una formación desde la sección de Formación de tu organización."
 
-#: src/components/roles/AccessReportPanel.tsx:154
+#: src/components/roles/AccessReportPanel.tsx:155
 msgid "Whole organisation"
 msgstr "Toda la organización"
 
@@ -18978,7 +18978,7 @@ msgstr "Cuenta del espacio de trabajo"
 msgid "Workspace actions"
 msgstr "Acciones del espacio de trabajo"
 
-#: src/components/roles/AccessReportPanel.tsx:113
+#: src/components/roles/AccessReportPanel.tsx:114
 msgid "Workspace and project"
 msgstr "Espacio de trabajo y proyecto"
 
@@ -19096,7 +19096,7 @@ msgstr "Fuentes equivocadas"
 
 #: src/routes/onboarding/OnboardingRoute.tsx:583
 #: src/routes/onboarding/OnboardingRoute.tsx:597
-#: src/components/roles/AccessReportPanel.tsx:284
+#: src/components/roles/AccessReportPanel.tsx:285
 msgid "Yes"
 msgstr "Sí"
 

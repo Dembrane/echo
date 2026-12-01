@@ -62,8 +62,9 @@ const Address = ({ value, dimmed }: { value: string; dimmed?: boolean }) => {
 				c={dimmed ? "dimmed" : undefined}
 				truncate
 				tabIndex={0}
-				onMouseEnter={() => setShown(true)}
-				onMouseLeave={() => setShown(false)}
+				// A touch leaves as the finger lifts, so only a mouse leaving closes it.
+				onPointerEnter={(e) => e.pointerType === "mouse" && setShown(true)}
+				onPointerLeave={(e) => e.pointerType === "mouse" && setShown(false)}
 				onFocus={() => setShown(true)}
 				onBlur={() => setShown(false)}
 				onClick={() => setShown(true)}
