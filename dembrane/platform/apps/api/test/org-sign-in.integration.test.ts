@@ -31,6 +31,9 @@ const admin = process.env.TEST_DATABASE_ADMIN_URL;
 const run = admin ? describe : describe.skip;
 const dbName = `org_sign_in_${process.pid}`;
 
+/** A response body as it arrives: the assertions are its type check. */
+type Json = ReturnType<typeof JSON.parse>;
+
 const DASHBOARD = "http://localhost:5173";
 const LOGIN = `${DASHBOARD}/login`;
 const API = "http://localhost:8080";
@@ -242,7 +245,7 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
     method: string,
     path: string,
     body?: unknown,
-  ): Promise<{ status: number; body: any }> => {
+  ): Promise<{ status: number; body: Json }> => {
     const res = browser.take(
       await app.request(`${API}${path}`, {
         method,
@@ -1089,7 +1092,7 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
       await enforce(o);
     });
 
-    const refused = (res: { status: number; body: any }) => {
+    const refused = (res: { status: number; body: Json }) => {
       expect(res.status).toBe(403);
       expect(res.body.code).toBe("SSO_REQUIRED");
     };
