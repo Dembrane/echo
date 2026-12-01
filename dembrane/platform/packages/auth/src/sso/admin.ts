@@ -1,7 +1,7 @@
 import { resolveTxt as dnsResolveTxt } from "node:dns/promises";
 import { symmetricEncrypt } from "better-auth/crypto";
 import type { Auth } from "../auth";
-import { ORG_SIGN_IN_CALLBACK_PATH } from "../org-sign-in";
+import { ORG_SIGN_IN_CALLBACK_PATH, orgSignInRedirectUri } from "../org-sign-in";
 import { ENTRA_AUTHORITY, lookUpTenant } from "./entra";
 
 /** What managing a connection needs from sign-in and the network; tests pass fakes. */
@@ -35,10 +35,17 @@ async function dnsTxt(name: string): Promise<string[]> {
 
 export function signInSetup(
   auth: Pick<Auth, "$context">,
-  opts: { authority?: string; txtRecords?: SignInSetup["txtRecords"] } = {},
+  opts: {
+    callbackOrigin?: string | undefined;
+    authority?: string;
+    txtRecords?: SignInSetup["txtRecords"];
+  } = {},
 ): SignInSetup {
   return {
-    redirectUri: async () => `${(await auth.$context).baseURL}${ORG_SIGN_IN_CALLBACK_PATH}`,
+    redirectUri: async () =>
+      opts.callbackOrigin
+        ? orgSignInRedirectUri(opts.callbackOrigin)
+        : `${(await auth.$context).baseURL}${ORG_SIGN_IN_CALLBACK_PATH}`,
     seal: async (secret) =>
       symmetricEncrypt({ key: (await auth.$context).secretConfig, data: secret }),
     tenant: (tenantId) => lookUpTenant(opts.authority ?? ENTRA_AUTHORITY, tenantId),

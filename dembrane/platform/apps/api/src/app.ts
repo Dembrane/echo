@@ -70,6 +70,7 @@ import { notFound, onError } from "./middleware/errors";
 import { payerMiddleware } from "./middleware/payer";
 import { session } from "./middleware/session";
 import { systemRoutes } from "./routes/system";
+import { signInCallbackOrigin } from "./sign-in-origin";
 
 const EMAIL_CODE_LIMIT = { name: "email_code", capacity: 1, windowSeconds: 60 };
 
@@ -263,7 +264,7 @@ export function buildApp(deps: Deps) {
       inviteSecret: deps.config.account.inviteHashSecret,
       logos: { objects: deps.files, location: deps.config.files.directusLocation },
       onProjectCreated: onboarding.projectCreated,
-      signIn: signInSetup(deps.auth),
+      signIn: signInSetup(deps.auth, { callbackOrigin: signInCallbackOrigin(deps.config) }),
     }),
   );
   app.route("/", billingRoutes(deps));

@@ -81,6 +81,12 @@ export interface OrgSignInOptions {
   readonly mayJoin?: (email: string) => Promise<boolean>;
   /** Told what happened, for the audit trail and notices. Awaited; it must not throw. */
   readonly onEvent?: (event: OrgSignInEvent) => void | Promise<void>;
+  /**
+   * The origin the redirect URI is on, when it is not the API's own: a deployment whose
+   * dashboard forwards /api keeps its cookies on the dashboard's host, so Microsoft has to
+   * send the browser back there.
+   */
+  readonly callbackOrigin?: string | undefined;
   /** The identity provider's origin. Only tests set it. */
   readonly authority?: string | undefined;
 }
@@ -114,6 +120,10 @@ export function ssoRequired(): APIError {
   });
 }
 
+/** The redirect URI every app registration lists. */
+export const orgSignInRedirectUri = (origin: string) =>
+  `${origin.replace(/\/+$/, "")}/api/auth${ORG_SIGN_IN_CALLBACK_PATH}`;
+
 const withParams = (url: string, params: Record<string, string>) => {
   const out = new URL(url);
   for (const [name, value] of Object.entries(params)) out.searchParams.set(name, value);
@@ -127,6 +137,10 @@ export function orgSignIn(
   const authority = opts.authority ?? ENTRA_AUTHORITY;
   const keys = entraKeys(authority);
   const { app_user, directus_users, org_membership, org_sso_connection } = schema;
+  const redirectUri = (baseURL: string) =>
+    opts.callbackOrigin
+      ? orgSignInRedirectUri(opts.callbackOrigin)
+      : `${baseURL}${ORG_SIGN_IN_CALLBACK_PATH}`;
 
   const emit = async (event: OrgSignInEvent) => {
     await opts.onEvent?.(event);
@@ -249,7 +263,7 @@ export function orgSignIn(
             id: ENTRA_PROVIDER_ID,
             options: { clientId: connection.clientId },
             authorizationEndpoint: entraEndpoints(authority, connection.tenantId).authorization,
-            redirectURI: `${ctx.context.baseURL}${ORG_SIGN_IN_CALLBACK_PATH}`,
+            redirectURI: redirectUri(ctx.context.baseURL),
             state,
             codeVerifier,
             nonce,
@@ -341,7 +355,7 @@ export function orgSignIn(
             clientSecret,
             code,
             codeVerifier: state.codeVerifier,
-            redirectURI: `${ctx.context.baseURL}${ORG_SIGN_IN_CALLBACK_PATH}`,
+            redirectURI: redirectUri(ctx.context.baseURL),
           });
           if ("error" in exchanged) {
             if (exchanged.error === "secret_expired") await secretExpired(connection);

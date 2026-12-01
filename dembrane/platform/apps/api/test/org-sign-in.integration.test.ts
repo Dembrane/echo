@@ -750,6 +750,31 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
         expect(url.searchParams.get(name)).toBeTruthy();
     });
 
+    test("a deployment whose dashboard forwards /api is called back there", async () => {
+      const proxied = createAuth({
+        db: database.db,
+        secret: "x".repeat(48),
+        baseURL: API,
+        trustedOrigins: [DASHBOARD],
+        secureCookies: false,
+        defaultDirectusRoleId: null,
+        sendCode: async () => {},
+        orgSignIn: { authority: entra.url, loginURL: LOGIN, callbackOrigin: `${DASHBOARD}/` },
+      });
+      const res = await proxied.handler(
+        new Request(`${API}/api/auth/org-sign-in/start`, {
+          method: "POST",
+          headers: { "content-type": "application/json", origin: DASHBOARD },
+          body: JSON.stringify({ email: o.member.email, callbackURL: DASHBOARD }),
+        }),
+      );
+      const { url } = (await res.json()) as { url: string };
+      const expected = `${DASHBOARD}/api/auth/org-sign-in/callback`;
+      expect(new URL(url).searchParams.get("redirect_uri")).toBe(expected);
+      const setup = signInSetup(proxied, { callbackOrigin: DASHBOARD });
+      expect(await setup.redirectUri()).toBe(expected);
+    });
+
     test("start refuses an unknown address and a return address elsewhere", async () => {
       const unknown = await authPost(new Browser(), "/org-sign-in/start", {
         email: "x@unknown.example",

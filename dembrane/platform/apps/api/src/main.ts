@@ -51,6 +51,7 @@ import { httpDeliver, samInboxAll, webhookJobs } from "@dembrane/webhooks";
 import { buildApp } from "./app";
 import { API_ASSETS } from "./assets";
 import { principalLookup } from "./principals";
+import { signInCallbackOrigin } from "./sign-in-origin";
 import { overlapReporter } from "./sign-in-overlap";
 
 // Before anything else, and before the configuration that needs secrets: an image that
@@ -139,6 +140,7 @@ const auth = createAuth({
   onOverlap: (overlap) => void reportOverlap(overlap),
   orgSignIn: {
     loginURL: `${withoutTrailingSlashes(config.http.dashboardUrl)}/login`,
+    callbackOrigin: signInCallbackOrigin(config),
     mayJoin: invitationGate({ db: database.db, now: () => new Date() }),
     onEvent: (event) => onSignInEvent(event),
   },
