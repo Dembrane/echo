@@ -34,11 +34,19 @@
 }
 
 /* A label longer than its button wraps inside it and the button grows, so no
-   language is cut off. */
+   language is cut off. A link styled as a button needs the centring a button has. */
 .links :global(.mantine-Button-root) {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
 	height: auto;
 	min-height: var(--button-height);
 	padding-block: var(--mantine-spacing-xs);
+}
+
+.links :global(.mantine-Button-inner) {
+	flex: 1;
+	height: auto;
 }
 
 .links :global(.mantine-Button-label) {

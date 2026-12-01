@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react";
 import { Table } from "@mantine/core";
 import type { ReactNode } from "react";
 import classes from "./ScrollTable.module.css";
@@ -13,13 +14,18 @@ export const ScrollTable = ({
 }: {
 	minWidth: number;
 	children: ReactNode;
-}) => (
-	<Table.ScrollContainer
-		minWidth={minWidth}
-		className={classes.scroll}
-		// Shown whenever there is more to the side, not only on hover.
-		scrollAreaProps={{ type: "auto" }}
-	>
-		{children}
-	</Table.ScrollContainer>
-);
+}) => {
+	const { i18n } = useLingui();
+	return (
+		<Table.ScrollContainer
+			minWidth={minWidth}
+			className={classes.scroll}
+			// The words are in the interface language, which hyphenation goes by.
+			lang={i18n.locale}
+			// Shown whenever there is more to the side, not only on hover.
+			scrollAreaProps={{ type: "auto" }}
+		>
+			{children}
+		</Table.ScrollContainer>
+	);
+};

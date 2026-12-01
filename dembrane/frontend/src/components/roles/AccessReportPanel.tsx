@@ -142,21 +142,22 @@ const PeopleTable = ({ rows }: { rows: AccessRow[] }) => {
 							const inviter = r.invited_by;
 							const giver = r.granted_by;
 							const ends = date(r.expires_at);
-							// Under the name: the address, or who the person is with.
-							const detail = r.dembrane_support ? t`dembrane support` : r.email;
+							// Under the name: the address, or who the person is with. Those
+							// two words wrap rather than being cut.
+							const detail = r.dembrane_support ? (
+								<Text size="sm" c={r.name ? "dimmed" : undefined}>
+									<Trans>dembrane support</Trans>
+								</Text>
+							) : (
+								<Clipped value={r.email} dimmed={!!r.name} />
+							);
 							return (
 								<Table.Tr
 									key={`${r.user_id}:${r.workspace_id}:${r.project_id}`}
 								>
 									<Table.Td>
-										{r.name ? (
-											<>
-												<Clipped value={r.name} />
-												<Clipped value={detail} dimmed />
-											</>
-										) : (
-											<Clipped value={detail} />
-										)}
+										{r.name && <Clipped value={r.name} />}
+										{detail}
 									</Table.Td>
 									<Table.Td>
 										<Text size="sm">

@@ -10,16 +10,18 @@
 	background-color: var(--app-background);
 }
 
-/* Narrow screens: the fixed column takes two fifths and leaves the rest to the others. Its
-   text wraps, except what is cut with an ellipsis. */
+/* Narrow screens: the fixed column takes about two fifths and leaves the rest to the
+   others. Its text wraps, hyphenated where the browser knows the language, except what is
+   cut with an ellipsis. */
 @media (max-width: 36em) {
 	.scroll tr > :first-child {
-		width: 40cqw;
+		width: 42cqw;
 		overflow-wrap: anywhere;
+		-webkit-hyphens: auto;
 		hyphens: auto;
 	}
 
 	.scroll tr > :first-child > * {
-		max-width: calc(40cqw - 2 * var(--table-horizontal-spacing, 0.625rem));
+		max-width: calc(42cqw - 2 * var(--table-horizontal-spacing, 0.625rem));
 	}
 }
