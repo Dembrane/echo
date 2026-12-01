@@ -1522,6 +1522,40 @@ run("accounts routes against Postgres", () => {
     expect(timeline.map((e) => e.type).sort()).toEqual(["ticket.opened", "ticket.replied"]);
   });
 
+  test("a staff reply sent twice under one id is written, told and emailed once", async () => {
+    const opened = await call(w, "POST", `${C()}/tickets`, "admin", {
+      subject: "Twee keer?",
+      body: "Hallo",
+    });
+    const ticket = K.Ticket.parse(opened.data);
+    w.jobs.jobs.length = 0;
+    const id = newId();
+    const reply = (body = "Opgelost") =>
+      call(w, "POST", `${S()}/tickets/${ticket.id}/messages`, "staff", { id, body, close: true });
+    const first = await reply();
+    const again = await reply();
+    expect([first.status, again.status]).toEqual([200, 200]);
+    expect(K.Ticket.parse(again.data)).toEqual(K.Ticket.parse(first.data));
+    expect(K.Ticket.parse(first.data).messages.map((m) => m.id)).toContain(id);
+    const code = (r: { status: number; data: unknown }) => [
+      r.status,
+      (r.data as { code?: string }).code,
+    ];
+    expect(code(await reply("Toch anders"))).toEqual([409, "support.duplicate_id"]);
+    const asCustomer = await call(w, "POST", `${C()}/tickets/${ticket.id}/messages`, "admin", {
+      id,
+      body: "Opgelost",
+    });
+    expect(code(asCustomer)).toEqual([409, "support.duplicate_id"]);
+    const mailed = w.jobs.of(sendEmail.name).map((m) => (m as { to: string }).to);
+    expect(mailed).toEqual([w.people.admin.email]);
+    const timeline = await w.db
+      .select({ type: schema.account_event.type })
+      .from(schema.account_event)
+      .where(eq(schema.account_event.subjectId, ticket.id));
+    expect(timeline.map((e) => e.type).sort()).toEqual(["ticket.closed", "ticket.opened"]);
+  });
+
   test("a reply on a question nobody took emails the team address; staff closing it tells the asker once", async () => {
     const settings = w.deps.settings as { supportTeamEmail?: string | null };
     settings.supportTeamEmail = "team@dembrane.test";

@@ -62,6 +62,8 @@ export type Ticket = Clock & {
   updatedAt: string;
   /** Moves on every write staff can see (not the forward stamp); a staff write naming an older one is refused. */
   version: number;
+  /** Dembrane's newest public message when the requester last opened it; null if never. */
+  requesterSeenAt: string | null;
   messages: TicketMessage[];
 };
 
@@ -71,6 +73,25 @@ export const raiserOf = (t: Pick<Ticket, "requesterUserId" | "openedBy" | "scope
   (t.scope === "account" && t.messages.some((m) => !m.fromStaff && m.authorUserId === t.openedBy)
     ? t.openedBy
     : null);
+
+/** A public dembrane message newer than the raiser last opened the ticket; nobody else has unread. */
+export const unreadBy = (
+  userId: string,
+  t: Pick<Ticket, "requesterUserId" | "openedBy" | "scope" | "messages" | "requesterSeenAt">,
+) => {
+  const seen =
+    t.requesterSeenAt === null ? Number.NEGATIVE_INFINITY : Date.parse(t.requesterSeenAt);
+  return (
+    raiserOf(t) === userId &&
+    t.messages.some(
+      (m) => m.fromStaff && m.visibility === "public" && Date.parse(m.createdAt) > seen,
+    )
+  );
+};
+
+/** Where a list page ended: its last row's sort key, timestamps to the microsecond. */
+export type TicketKey = readonly [resolved: boolean, updatedAt: string, id: string];
+export type InboxKey = readonly [waitingSince: string | null, updatedAt: string, id: string];
 
 /** A fixed time, or a clock read once the ticket is locked, so a slow upload cannot order a thread backwards. */
 export type When = string | (() => string);

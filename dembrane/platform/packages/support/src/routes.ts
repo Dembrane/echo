@@ -23,6 +23,7 @@ import {
   openableLookup,
   openPlaces,
   raiseTicket,
+  readMyTicket,
   reportFeedback,
   requesterReply,
   requesterResolve,
@@ -37,6 +38,7 @@ import type {
   ViewerFacts,
   WorkspaceChoice as WorkspaceRecord,
 } from "./model";
+import { unreadBy } from "./model";
 import type { ReplyEmail } from "./reply-email";
 import {
   assignStaff,
@@ -56,7 +58,7 @@ import {
   orgName,
   placeNames,
   placesById,
-  waitingOnRequester,
+  requesterSummary,
 } from "./storage";
 import { viewerFacts, workspacesOf } from "./viewer";
 import { visibleMessages } from "./visibility";
@@ -169,6 +171,7 @@ function customerTicket(v: ViewerFacts, t: Ticket, n: Names): K.CustomerTicket {
     created_at: t.createdAt,
     updated_at: t.updatedAt,
     resolved_at: t.resolvedAt,
+    unread: unreadBy(v.userId, t),
     messages: visibleMessages(v, t.messages).map((m) => {
       const mine = m.authorUserId === v.userId;
       return {
@@ -299,17 +302,19 @@ export function supportRoutes(d: SupportDeps) {
 
   app.get(C, async (c) => {
     const v = await viewer(c);
-    const { tickets, more } = await myTickets(d.db, v);
+    const q = parse(K.TicketListQuery, { before: c.req.query("before") }, "query");
+    const { tickets, next } = await myTickets(d.db, v, q.before);
     const n = await customerNames(d.db, tickets);
     return c.json({
       tickets: tickets.map((t) => customerTicket(v, t, n)),
-      more,
+      more: next !== null,
+      next: next && K.pageCursor(next),
     } satisfies K.CustomerTicketList);
   });
   app.get("/api/v2/support/summary", async (c) => {
     const who = requireUser(c);
-    const waiting = await waitingOnRequester(d.db, who.directusUserId);
-    return c.json({ waiting_on_you: waiting } satisfies K.SupportSummary);
+    const s = await requesterSummary(d.db, who.directusUserId);
+    return c.json({ waiting_on_you: s.waiting, unread: s.unread } satisfies K.SupportSummary);
   });
   app.post(C, messageSize, async (c) => {
     const who = requireUser(c);
@@ -361,7 +366,7 @@ export function supportRoutes(d: SupportDeps) {
   });
   app.get(`${C}/:id`, async (c) => {
     const v = await viewer(c);
-    return c.json(await customerView(d.db, v, await myTicket(d.db, v, p(c, "id"))));
+    return c.json(await customerView(d.db, v, await readMyTicket(d.db, v, p(c, "id"))));
   });
   app.post(`${C}/:id/messages`, messageSize, async (c) => {
     const v = await viewer(c);
@@ -451,17 +456,19 @@ export function supportRoutes(d: SupportDeps) {
         q: c.req.query("q"),
         org: c.req.query("org"),
         category: c.req.query("category"),
+        before: c.req.query("before"),
       },
       "query",
     );
-    const [{ rows, more }, name] = await Promise.all([
-      inbox(d.db, who.directusUserId, q.queue, q.q, q.org, q.category),
+    const [{ rows, more, next }, name] = await Promise.all([
+      inbox(d.db, who.directusUserId, q.queue, q.q, q.org, q.category, q.before),
       q.org ? orgName(d.db, q.org) : null,
     ]);
     return c.json({
       tickets: rows.map(inboxRow),
       org: q.org && name !== null ? { id: q.org, name } : null,
       more,
+      next: next && K.pageCursor(next),
     } satisfies K.InboxList);
   });
   app.post(`${S}/tickets`, async (c) => {

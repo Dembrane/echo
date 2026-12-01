@@ -54,6 +54,8 @@ export const support_ticket = pgTable(
     forwardedAt: timestamp("forwarded_at", { withTimezone: true }).defaultNow(),
     // Bumped by every write staff can see (not the forward stamp), so a stale staff tab is refused.
     version: integer("version").notNull().default(0),
+    // When the requester last opened it; a public staff message after this is unread to them.
+    requesterSeenAt: timestamp("requester_seen_at", { withTimezone: true }),
     createdAt: created(),
     updatedAt: updated(),
   },

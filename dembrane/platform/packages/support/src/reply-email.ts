@@ -30,6 +30,19 @@ export interface ReplyEmail {
   readonly teamEmail?: string | null | undefined;
 }
 
+/** Said once at API start: on prod an unset SUPPORT_TEAM_EMAIL leaves replies on unassigned tickets unheard. */
+export function warnUnsetTeamEmail(
+  env: string,
+  teamEmail: string | null | undefined,
+  log: { warn(fields: object, message: string): void },
+): void {
+  if (env === "prod" && !teamEmail)
+    log.warn(
+      { signal: "support.team_email_unset" },
+      "SUPPORT_TEAM_EMAIL is unset: customer replies on unassigned support tickets email nobody and show only in the staff inbox",
+    );
+}
+
 /** What the message was: a staff reply, resolve or opening tells the requester; a customer reply tells the assignee, else the team. */
 export type TicketEmailEvent = "replied" | "resolved" | "opened" | "requester_replied";
 

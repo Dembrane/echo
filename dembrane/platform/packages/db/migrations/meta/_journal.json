@@ -442,6 +442,13 @@
       "when": 1796123066725,
       "tag": "0062_expand_support_ticket_version",
       "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1796139784129,
+      "tag": "0063_expand_support_ticket_requester_seen_at",
+      "breakpoints": true
     }
   ]
 }

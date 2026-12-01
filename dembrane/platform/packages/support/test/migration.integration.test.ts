@@ -382,3 +382,61 @@ run("0062 support_ticket version and list indexes", () => {
     expect(back).toEqual({ requester_user_id: U, source: "accounts" });
   });
 });
+
+run("0063 support_ticket requester_seen_at", () => {
+  setDefaultTimeout(60_000);
+  const dbName = `support_migration_63_${process.pid}`;
+  const T_BEFORE = id("76", 1);
+  const T_AFTER = id("76", 2);
+  const T_PREVIOUS_RELEASE = id("76", 3);
+  let sql: postgres.Sql;
+  let apply63: () => Promise<void>;
+  let ranAt: Date;
+  const seenAt = async (ticket: string) => {
+    const [row] = await sql`select requester_seen_at from support_ticket where id = ${ticket}`;
+    if (!row) throw new Error(`no ticket ${ticket}`);
+    return row.requester_seen_at as Date | null;
+  };
+
+  beforeAll(async () => {
+    ({ sql, applyTag: apply63 } = await migrateUpTo(
+      dbName,
+      "0063_expand_support_ticket_requester_seen_at",
+    ));
+    await sql`insert into org (id, name) values (${ORG}, 'Org')`;
+    await sql`insert into support_ticket (id, org_id, subject, source, requester_user_id, created_at, updated_at)
+      values (${T_BEFORE}, ${ORG}, 'Answered long ago', 'app', ${U}, ${at(0)}, ${at(2)})`;
+    await sql`insert into support_ticket_message (id, ticket_id, author_user_id, from_staff, body, created_at)
+      values (${M(40)}, ${T_BEFORE}, ${STAFF}, true, 'Fixed', ${at(2)})`;
+    ranAt = new Date();
+    await apply63();
+  });
+
+  afterAll(async () => {
+    await sql?.end();
+    await dropDatabase(dbName);
+  });
+
+  test("tickets from before 0063 count as seen when it ran, so no old answer reads as unread", async () => {
+    const seen = await seenAt(T_BEFORE);
+    expect(seen).toBeInstanceOf(Date);
+    expect((seen as Date).getTime()).toBeGreaterThanOrEqual(ranAt.getTime() - 1000);
+    const [precise] =
+      await sql`select requester_seen_at = date_trunc('milliseconds', requester_seen_at) as ms from support_ticket where id = ${T_BEFORE}`;
+    expect(precise?.ms).toBe(true);
+  });
+
+  test("tickets opened after 0063, the previous release's too, start unseen", async () => {
+    await sql`insert into support_ticket (id, org_id, subject, source, requester_user_id)
+      values (${T_AFTER}, ${ORG}, 'New', 'app', ${U})`;
+    await sql`insert into account_ticket (id, org_id, subject, status, opened_by)
+      values (${T_PREVIOUS_RELEASE}, ${ORG}, 'Q', default, ${U})`;
+    expect([await seenAt(T_AFTER), await seenAt(T_PREVIOUS_RELEASE)]).toEqual([null, null]);
+  });
+
+  test("running 0063 again changes nothing", async () => {
+    const before = await seenAt(T_BEFORE);
+    await apply63();
+    expect([await seenAt(T_BEFORE), await seenAt(T_AFTER)]).toEqual([before, null]);
+  });
+});

@@ -298,6 +298,7 @@ run("support routes", () => {
     expect(K.CustomerTicketList.parse((await call(requester, "GET", T)).data)).toEqual({
       tickets: [t],
       more: false,
+      next: null,
     });
   });
 
@@ -1424,7 +1425,7 @@ run("support routes", () => {
     expect((await call(staff, "GET", `${S}/tickets?org=nope`)).status).toBe(422);
     expect(
       K.InboxList.parse((await call(staff, "GET", `${S}/tickets?org=${newId()}`)).data),
-    ).toEqual({ tickets: [], org: null, more: false });
+    ).toEqual({ tickets: [], org: null, more: false, next: null });
   });
 
   test("staff see who took a ticket by name, on the inbox and the ticket", async () => {
@@ -2119,5 +2120,187 @@ run("support routes", () => {
     const [row] = await sql`select context from support_ticket where id = ${foreign.id}`;
     expect(JSON.stringify(row?.context)).not.toContain(other.project);
     await settle(requester);
+  });
+
+  const SUMMARY = "/api/v2/support/summary";
+
+  test("unread marks a public dembrane message the requester has not opened; only the requester opening it clears it", async () => {
+    const { ws, requester, wsAdmin } = await team();
+    const t = await raised(requester, ws);
+    const at = `${S}/tickets/${t.id}`;
+    const unread = async (who: Signed) => {
+      const list = K.CustomerTicketList.parse((await call(who, "GET", T)).data);
+      const summary = K.SupportSummary.parse((await call(who, "GET", SUMMARY)).data);
+      return [list.tickets.find((x) => x.id === t.id)?.unread, summary.unread];
+    };
+    expect(await unread(requester)).toEqual([false, 0]);
+    await call(staff, "POST", `${at}/messages`, { body: "Checked the logs", note: true });
+    expect(await unread(requester)).toEqual([false, 0]);
+    await call(staff, "POST", `${at}/messages`, { body: "Try again now" });
+    expect(await unread(requester)).toEqual([true, 1]);
+    const before = await staffSees(t.id);
+    expect((await thread(wsAdmin, t.id)).unread).toBe(false);
+    expect(await unread(wsAdmin)).toEqual([false, 0]);
+    expect(await unread(requester)).toEqual([true, 1]);
+    expect((await thread(requester, t.id)).unread).toBe(false);
+    expect(await unread(requester)).toEqual([false, 0]);
+    const after = await staffSees(t.id);
+    expect([after.version, after.updated_at]).toEqual([before.version, before.updated_at]);
+    await call(requester, "POST", `${T}/${t.id}/messages`, { body: "Still broken" });
+    expect(await unread(requester)).toEqual([false, 0]);
+    await call(staff, "POST", `${at}/messages`, { body: "Fixed for good", resolve: true });
+    expect((await thread(wsAdmin, t.id)).status).toBe("resolved");
+    expect(await unread(requester)).toEqual([true, 1]);
+    expect((await thread(requester, t.id)).unread).toBe(false);
+    expect(await unread(requester)).toEqual([false, 0]);
+  });
+
+  test("a ticket staff open for someone is unread until they open it; one that lands while they read stays unread", async () => {
+    const { orgId, ws, requester, wsAdmin } = await team();
+    const unread = async (who: Signed) =>
+      K.SupportSummary.parse((await call(who, "GET", SUMMARY)).data).unread;
+    const opened = await call(staff, "POST", `${S}/tickets`, {
+      requester_email: requester.email,
+      subject: "Your export",
+      body: "We saw it fail",
+    });
+    const id = opened.data.id as string;
+    expect(await unread(requester)).toBe(1);
+    expect([(await thread(requester, id)).unread, await unread(requester)]).toEqual([false, 0]);
+    // Written before that read but committed after it, as a staff reply mid-send would be.
+    await sql`insert into support_ticket_message (id, ticket_id, author_user_id, from_staff, body, created_at)
+      select ${newId()}, ${id}, ${staff.directusUserId}, true, 'One more thing', max(created_at) + interval '1 millisecond'
+      from support_ticket_message where ticket_id = ${id}`;
+    expect(await unread(requester)).toBe(1);
+    expect((await thread(requester, id)).unread).toBe(false);
+    // Answered before 0063, which counts it as seen when it ran.
+    const old = newId();
+    await sql`insert into support_ticket (id, kind, scope, org_id, workspace_id, subject, source, status, requester_user_id, requester_seen_at)
+      values (${old}, 'request', 'workspace', ${orgId}, ${ws}, 'Old', 'app', 'waiting_on_customer', ${requester.directusUserId}, now())`;
+    await sql`insert into support_ticket_message (id, ticket_id, author_user_id, from_staff, body, created_at)
+      values (${newId()}, ${old}, ${staff.directusUserId}, true, 'Long ago', now() - interval '1 day')`;
+    const internal = newId();
+    await sql`insert into support_ticket (id, kind, scope, subject, source, status, requester_user_id)
+      values (${internal}, 'internal', 'internal', 'Ops', 'staff', 'waiting_on_customer', ${requester.directusUserId})`;
+    await sql`insert into support_ticket_message (id, ticket_id, author_user_id, from_staff, body)
+      values (${newId()}, ${internal}, ${staff.directusUserId}, true, 'Internal')`;
+    const theirs = await raised(wsAdmin, ws);
+    await call(staff, "POST", `${S}/tickets/${theirs.id}/messages`, { body: "For the admin" });
+    expect([await unread(requester), await unread(wsAdmin)]).toEqual([0, 1]);
+    expect(
+      K.CustomerTicketList.parse((await call(requester, "GET", T)).data).tickets.find(
+        (x) => x.id === old,
+      )?.unread,
+    ).toBe(false);
+    await settle(requester, wsAdmin);
+  });
+
+  // Every page in turn, following `next` until it is null.
+  const walk = async <P extends { more: boolean; next: string | null }>(
+    who: Signed,
+    path: string,
+    parse: (data: unknown) => P,
+    between?: (page: P) => Promise<void>,
+  ) => {
+    const pages: P[] = [];
+    let before: string | null = null;
+    do {
+      const sep = path.includes("?") ? "&" : "?";
+      const url: string = before ? `${path}${sep}before=${encodeURIComponent(before)}` : path;
+      const page = parse((await call(who, "GET", url)).data);
+      pages.push(page);
+      await between?.(page);
+      before = page.next;
+    } while (before);
+    return pages;
+  };
+
+  test("the Support page walks every ticket once, page by page, open ones first", async () => {
+    const { orgId, ws, requester } = await team();
+    // Ties of three on one microsecond-precise time, so the id decides between them.
+    await sql`insert into support_ticket (id, kind, scope, org_id, workspace_id, subject, source, status, requester_user_id, updated_at)
+      select gen_random_uuid(), 'request', 'workspace', ${orgId}, ${ws}, 'Bulk ' || i, 'app',
+        case when i % 4 = 0 then 'resolved' else 'waiting_on_dembrane' end, ${requester.directusUserId},
+        timestamptz '2026-10-01 00:00:00.000001+00' + (i / 3) * interval '1.000001 second'
+      from generate_series(1, 230) i`;
+    const expected = (
+      await sql`select id from support_ticket where requester_user_id = ${requester.directusUserId}
+        order by status = 'resolved', updated_at desc, id desc`
+    ).map((r) => r.id as string);
+    const pages = await walk(requester, T, (d) => K.CustomerTicketList.parse(d));
+    expect(pages.map((p) => [p.tickets.length, p.more, p.next === null])).toEqual([
+      [100, true, false],
+      [100, true, false],
+      [30, false, true],
+    ]);
+    expect(pages.flatMap((p) => p.tickets.map((x) => x.id))).toEqual(expected);
+    const junk = Buffer.from(JSON.stringify([true, "yesterday", "x"])).toString("base64url");
+    for (const bad of ["nonsense", "", junk])
+      expect(refused(await call(requester, "GET", `${T}?before=${bad}`))).toEqual([
+        422,
+        "validation.invalid_input",
+      ]);
+    await settle(requester);
+  });
+
+  test("the inbox walks every ticket once, page by page, in each order; resolving some meanwhile skips none", async () => {
+    const many = await team();
+    // Waiting since their opening, in ties of three; internal ones have no wait and list last.
+    await sql`insert into support_ticket (id, kind, scope, org_id, workspace_id, subject, source, status, requester_user_id, created_at, updated_at)
+      select gen_random_uuid(), 'request', 'workspace', ${many.orgId}, ${many.ws}, 'Bulk ' || i, 'app',
+        'waiting_on_dembrane', ${many.requester.directusUserId},
+        timestamptz '2026-09-01 00:00:00.000001+00' + (i / 3) * interval '1.000001 second',
+        timestamptz '2026-10-01 00:00:00.000001+00' + ((230 - i) / 3) * interval '1.000001 second'
+      from generate_series(1, 230) i`;
+    const internal = (
+      await sql`insert into support_ticket (id, kind, scope, subject, source, status, opened_by)
+        select gen_random_uuid(), 'internal', 'internal', 'Ops ' || i, 'staff', 'waiting_on_dembrane', ${staff.directusUserId}
+        from generate_series(1, 20) i returning id`
+    ).map((r) => r.id as string);
+    const inbox = (d: unknown) => K.InboxList.parse(d);
+    const ids = (pages: K.InboxList[]) => pages.flatMap((p) => p.tickets.map((r) => r.id));
+
+    const byOrg = await walk(staff, `${S}/tickets?org=${many.orgId}`, inbox);
+    expect(byOrg.map((p) => [p.tickets.length, p.more, p.next === null])).toEqual([
+      [200, true, false],
+      [30, false, true],
+    ]);
+    const newestFirst = (
+      await sql`select id from support_ticket where org_id = ${many.orgId} and kind <> 'internal'
+        order by updated_at desc, id desc`
+    ).map((r) => r.id as string);
+    expect(ids(byOrg)).toEqual(newestFirst);
+
+    const waiting = await walk(staff, `${S}/tickets?queue=waiting_on_dembrane`, inbox);
+    const rows = waiting.flatMap((p) => p.tickets);
+    const [queued] =
+      await sql`select count(*)::int as n from support_ticket where status in ('waiting_on_dembrane', 'open')`;
+    expect([rows.length, new Set(rows.map((r) => r.id)).size]).toEqual([queued?.n, queued?.n]);
+    expect(waiting.length).toBeGreaterThan(1);
+    const key = (r: K.InboxListRow) => r.waiting_since ?? "9999";
+    for (const [a, b] of rows.slice(1).map((r, i) => [rows[i] as K.InboxListRow, r] as const))
+      expect(key(a) < key(b) || (key(a) === key(b) && a.updated_at >= b.updated_at)).toBe(true);
+    expect(
+      rows
+        .slice(-internal.length)
+        .map((r) => r.id)
+        .sort(),
+    ).toEqual([...internal].sort());
+
+    // Staff resolve tickets from the first page before asking for the next.
+    const all = await walk(staff, `${S}/tickets?queue=all`, inbox, async (page) => {
+      if (page.next === null) return;
+      const done = page.tickets.slice(0, 5).map((r) => r.id);
+      await sql`update support_ticket set status = 'resolved', resolved_at = now(), updated_at = now()
+        where id in ${sql(done)}`;
+    });
+    const open = (
+      await sql`select id from support_ticket where status not in ('resolved', 'closed')`
+    ).map((r) => r.id as string);
+    const listed = ids(all);
+    expect(listed.length).toBe(new Set(listed).size);
+    expect(open.filter((x) => !listed.includes(x))).toEqual([]);
+    await sql`update support_ticket set status = 'resolved' where id in ${sql(internal)}`;
+    await settle(many.requester);
   });
 });

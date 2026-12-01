@@ -3,12 +3,14 @@ import { z } from "zod";
 import { PLACE_KINDS, THING_KINDS } from "./came-from";
 import {
   INBOX_QUEUES,
+  type InboxKey,
   MESSAGE_VISIBILITIES,
   TICKET_CATEGORIES,
   TICKET_KINDS,
   TICKET_SCOPES,
   TICKET_SOURCES,
   TICKET_STATUSES,
+  type TicketKey,
 } from "./model";
 
 /** Support API: customer tickets and the staff inbox. Snake_case keys, ISO 8601 timestamps. */
@@ -28,6 +30,26 @@ const ClientId = Id.transform((v) => v.toLowerCase()).optional();
 /** The ticket version a staff tab saw; a write naming an older one is refused. */
 const Version = z.number().int().min(0).optional();
 const Category = z.enum(TICKET_CATEGORIES);
+// UTC to the microsecond, as the database keeps it.
+const Stamp = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z$/);
+/** A list's `next`, sent back as `before` for the page after; opaque to clients. */
+const cursor = <T extends z.ZodType>(key: T) =>
+  z
+    .string()
+    .max(256)
+    .transform((s, ctx) => {
+      try {
+        return JSON.parse(Buffer.from(s, "base64url").toString("utf8")) as unknown;
+      } catch {
+        ctx.addIssue({ code: "custom", message: "Not a page cursor" });
+        return z.NEVER;
+      }
+    })
+    .pipe(key);
+const TicketCursor = cursor(z.tuple([z.boolean(), Stamp, Id]));
+const InboxCursor = cursor(z.tuple([Stamp.nullable(), Stamp, Id]));
+export const pageCursor = (key: TicketKey | InboxKey) =>
+  Buffer.from(JSON.stringify(key)).toString("base64url");
 const clientText = z.string().trim().min(1).max(120);
 const kept = <T extends z.ZodType>(s: T) => s.optional().catch(undefined);
 
@@ -117,6 +139,7 @@ export const FeedbackReport = z.object({
 export const FeedbackReported = z.object({ ticket_id: Id, number: z.number().int() });
 export const ReplyRequest = z.object({ id: ClientId, body: text(8000) });
 
+export const TicketListQuery = z.object({ before: nullish(TicketCursor) });
 export const InboxQuery = z.object({
   queue: z.enum(INBOX_QUEUES).default("all"),
   q: nullish(z.string().max(255)),
@@ -124,6 +147,7 @@ export const InboxQuery = z.object({
   org: nullish(Id),
   /** A staff category, or "none" for not set. */
   category: nullish(z.enum([...TICKET_CATEGORIES, "none"])),
+  before: nullish(InboxCursor),
 });
 export const StaffOpenRequest = z.object({
   id: ClientId,
@@ -195,15 +219,22 @@ export const CustomerTicket = z.object({
   created_at: IsoTime,
   updated_at: IsoTime,
   resolved_at: IsoTime.nullable(),
+  /** The viewer raised it and has not opened it since dembrane's newest public message. */
+  unread: z.boolean(),
   messages: z.array(CustomerMessage),
 });
+/** Pass `next` as `?before=` for the next page; null on the last. */
+const Page = { more: z.boolean(), next: z.string().nullable() };
 export const CustomerTicketList = z.object({
+  /** 100 a page, open ones first, then by update. */
   tickets: z.array(CustomerTicket),
-  /** More tickets than the 100 listed. */
-  more: z.boolean(),
+  ...Page,
 });
-/** Tickets the viewer raised that wait on their answer. */
-export const SupportSummary = z.object({ waiting_on_you: z.number().int() });
+/** Tickets the viewer raised (never internal): waiting on their answer, and with a dembrane message they have not opened. */
+export const SupportSummary = z.object({
+  waiting_on_you: z.number().int(),
+  unread: z.number().int(),
+});
 
 export const InboxRow = z.object({
   id: Id,
@@ -238,11 +269,11 @@ export const InboxListRow = InboxRow.extend({
   last_message: z.object({ body: z.string(), visibility: z.enum(MESSAGE_VISIBILITIES) }).nullable(),
 });
 export const InboxList = z.object({
+  /** 200 a page. */
   tickets: z.array(InboxListRow),
   /** The organisation filtered on; null without a filter or when it does not exist. */
   org: z.object({ id: Id, name: z.string() }).nullable(),
-  /** More tickets than the 200 listed. */
-  more: z.boolean(),
+  ...Page,
 });
 
 const Crumb = z.object({ kind: z.enum(PLACE_KINDS), name: z.string(), path: z.string() });

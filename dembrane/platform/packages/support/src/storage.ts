@@ -1,5 +1,6 @@
 import { type Db, schema } from "@dembrane/db";
 import {
+  type AnyColumn,
   and,
   asc,
   desc,
@@ -19,6 +20,7 @@ import { About, ClientContext, Trail } from "./contract";
 import {
   type CategoryFilter,
   type Clock,
+  type InboxKey,
   type InboxRow,
   MESSAGE_VISIBILITIES,
   type MessagePreview,
@@ -30,6 +32,7 @@ import {
   TICKET_SCOPES,
   TICKET_SOURCES,
   type Ticket,
+  type TicketKey,
   type TicketMessage,
   type TicketScope,
   type ViewerFacts,
@@ -52,7 +55,10 @@ const {
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 export type Conn = Db | Tx;
 
-type NewTicket = Omit<Ticket, "number" | "assigneeUserId" | "category" | "messages" | "version"> & {
+type NewTicket = Omit<
+  Ticket,
+  "number" | "assigneeUserId" | "category" | "messages" | "version" | "requesterSeenAt"
+> & {
   context: Record<string, unknown>;
   forwardedAt: string | null;
 };
@@ -146,6 +152,7 @@ const head = (r: Row): Omit<Ticket, "messages"> => ({
   firstResponseAt: iso(r.firstResponseAt),
   resolvedAt: iso(r.resolvedAt),
   version: r.version,
+  requesterSeenAt: iso(r.requesterSeenAt),
 });
 
 async function withMessages(c: Conn, rows: Row[]): Promise<Ticket[]> {
@@ -195,40 +202,68 @@ export async function ticketsOfOrg(c: Conn, orgId: string, scope?: TicketScope):
 }
 
 const resolved = inArray(ticket.status, storedAs("resolved"));
+const unresolved = notInArray(ticket.status, storedAs("resolved"));
 
-/** Tickets the person raised that wait on their answer. */
-export async function waitingOnRequester(c: Conn, userId: string): Promise<number> {
-  const [r] = await c
-    .select({ n: sql<number>`count(*)::int` })
-    .from(ticket)
-    .where(
-      and(
-        or(
-          eq(ticket.requesterUserId, userId),
-          // A previous-release question its asker wrote, as raiserOf reads it.
-          and(
-            isNull(ticket.requesterUserId),
-            eq(ticket.scope, "account"),
-            eq(ticket.openedBy, userId),
-            sql`exists (select 1 from ${message} where ${message.ticketId} = ${ticket.id} and ${message.authorUserId} = ${userId} and not ${message.fromStaff})`,
-          ),
-        ),
-        ne(ticket.kind, "internal"),
-        ne(ticket.scope, "internal"),
-        inArray(ticket.status, storedAs("waiting_on_customer")),
-      ),
-    );
-  return r?.n ?? 0;
+// To the microsecond, as stored, so a page never ends between two rows a Date rounds together.
+const exact = (x: SQL | AnyColumn) =>
+  sql<string | null>`to_char((${x}) at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`;
+const exactUpdate = exact(ticket.updatedAt).mapWith(String);
+const olderThan = (updatedAt: string, id: string) =>
+  sql`(${ticket.updatedAt}, ${ticket.id}) < (${updatedAt}::timestamptz, ${id}::uuid)`;
+
+// Raised by the person: as requester, or as the asker of a previous-release account question (raiserOf).
+const raisedBy = (userId: string) =>
+  or(
+    eq(ticket.requesterUserId, userId),
+    and(
+      isNull(ticket.requesterUserId),
+      eq(ticket.scope, "account"),
+      eq(ticket.openedBy, userId),
+      sql`exists (select 1 from ${message} where ${message.ticketId} = ${ticket.id} and ${message.authorUserId} = ${userId} and not ${message.fromStaff})`,
+    ),
+  );
+const lastAnswer = sql`(select max(${message.createdAt}) from ${message}
+  where ${message.ticketId} = ${ticket.id} and ${message.fromStaff} and ${message.visibility} = 'public')`;
+// As unreadBy: a public dembrane message newer than the requester last opened it.
+const unseen = sql`${lastAnswer} > coalesce(${ticket.requesterSeenAt}, '-infinity')`;
+
+/** The raiser opened it: dembrane's messages so far read as seen; with nothing new, nothing is written. */
+export async function markSeen(c: Conn, id: string, userId: string): Promise<void> {
+  await c
+    .update(ticket)
+    .set({ requesterSeenAt: lastAnswer })
+    .where(and(eq(ticket.id, id), raisedBy(userId), unseen));
 }
 
-/** Open first, so the cap drops old resolved tickets before any open one. */
+/** The person's own tickets: those waiting on their answer, and those with a dembrane message they have not opened. */
+export async function requesterSummary(
+  c: Conn,
+  userId: string,
+): Promise<{ waiting: number; unread: number }> {
+  const waiting = inArray(ticket.status, storedAs("waiting_on_customer"));
+  const [r] = await c
+    .select({
+      waiting: sql<number>`count(*) filter (where ${waiting})::int`,
+      unread: sql<number>`count(*) filter (where ${unseen})::int`,
+    })
+    .from(ticket)
+    .where(and(raisedBy(userId), ne(ticket.kind, "internal"), ne(ticket.scope, "internal")));
+  return { waiting: r?.waiting ?? 0, unread: r?.unread ?? 0 };
+}
+
+/** One page after `before`, open first then newest, so the first page holds every open ticket it can. */
 export async function ticketCandidatesFor(
   c: Conn,
   v: ViewerFacts,
   limit: number,
-): Promise<Ticket[]> {
+  before: TicketKey | null,
+): Promise<{ tickets: Ticket[]; next: TicketKey | null }> {
+  const after = ([wasResolved, updatedAt, id]: TicketKey) =>
+    wasResolved
+      ? and(resolved, olderThan(updatedAt, id))
+      : or(resolved, and(unresolved, olderThan(updatedAt, id)));
   const rows = await c
-    .select()
+    .select({ row: ticket, at: exactUpdate })
     .from(ticket)
     .where(
       and(
@@ -238,11 +273,23 @@ export async function ticketCandidatesFor(
           and(eq(ticket.scope, "workspace"), inArray(ticket.workspaceId, [...v.adminWorkspaceIds])),
           and(eq(ticket.scope, "account"), inArray(ticket.orgId, [...v.accountOrgIds])),
         ),
+        before ? after(before) : undefined,
       ),
     )
     .orderBy(asc(resolved), desc(ticket.updatedAt), desc(ticket.id))
-    .limit(limit);
-  return withMessages(c, rows);
+    .limit(limit + 1);
+  const page = rows.slice(0, limit);
+  const last = page.at(-1);
+  return {
+    tickets: await withMessages(
+      c,
+      page.map((r) => r.row),
+    ),
+    next:
+      rows.length > limit && last
+        ? [storedAs("resolved").includes(last.row.status), last.at, last.row.id]
+        : null,
+  };
 }
 
 const quoted = (xs: string[]) => xs.map((x) => `'${x}'`).join(", ");
@@ -261,9 +308,8 @@ export const waitingSinceOf = (k: string) => {
     end`);
 };
 
-const waitingSince = sql<Date | null>`${waitingSinceOf("support_ticket")}`.mapWith(
-  ticket.createdAt,
-);
+const waitingSince = waitingSinceOf("support_ticket");
+const isoOf = (exactTime: string | null) => exactTime && new Date(exactTime).toISOString();
 
 const labelled = (c: Conn) =>
   c
@@ -272,7 +318,8 @@ const labelled = (c: Conn) =>
       orgName: org.name,
       workspaceName: workspace.name,
       requesterEmail: directus_users.email,
-      waitingSince,
+      waitedAt: exact(waitingSince),
+      at: exactUpdate,
     })
     .from(ticket)
     .leftJoin(org, eq(org.id, ticket.orgId))
@@ -317,7 +364,7 @@ async function lastMessages(c: Conn, ids: string[]): Promise<Map<string, Message
 export async function staffTicketById(c: Conn, id: string): Promise<StaffTicket | null> {
   const [hit] = await withPeopleNames(c, await labelled(c).where(eq(ticket.id, id)));
   if (!hit) return null;
-  const { row, waitingSince, ...labels } = hit;
+  const { row, waitedAt, at: _at, ...labels } = hit;
   const [t] = await withMessages(c, [row]);
   const context = row.context as Record<string, unknown>;
   const str = (v: unknown) => (typeof v === "string" ? v : null);
@@ -325,7 +372,7 @@ export async function staffTicketById(c: Conn, id: string): Promise<StaffTicket 
     ? {
         ...t,
         ...labels,
-        waitingSince: iso(waitingSince),
+        waitingSince: isoOf(waitedAt),
         pageUrl: str(context.page_url),
         client: ClientContext.nullable()
           .catch(null)
@@ -348,7 +395,6 @@ export type InboxSearch =
   | { number: null; text: string }
   | null;
 
-const unresolved = notInArray(ticket.status, storedAs("resolved"));
 const QUEUES: Record<Queue, (me: string) => SQL | undefined> = {
   unassigned: () => and(unresolved, isNull(ticket.assigneeUserId)),
   mine: (me) => and(unresolved, eq(ticket.assigneeUserId, me)),
@@ -380,11 +426,20 @@ export async function inboxRows(
     orgId: string | null;
     category: CategoryFilter | null;
     limit: number;
+    before: InboxKey | null;
   },
-): Promise<InboxRow[]> {
+): Promise<{ rows: InboxRow[]; next: InboxKey | null }> {
   // A search or an org looks through every ticket, so one in another queue is never missed.
   const everywhere = q.search !== null || q.orgId !== null;
   const byWait = !everywhere && q.queue === "waiting_on_dembrane";
+  // Internal tickets have no wait and list last.
+  const after = ([waited, updatedAt, id]: InboxKey) => {
+    const wait = sql`coalesce(${waitingSince}, 'infinity')`;
+    const w = sql`coalesce(${waited}::timestamptz, 'infinity')`;
+    return byWait
+      ? or(sql`${wait} > ${w}`, and(sql`${wait} = ${w}`, olderThan(updatedAt, id)))
+      : olderThan(updatedAt, id);
+  };
   const rows = await labelled(c)
     .where(
       and(
@@ -396,23 +451,29 @@ export async function inboxRows(
             ? isNull(ticket.category)
             : eq(ticket.category, q.category),
         everywhere ? undefined : QUEUES[q.queue](q.staffUserId),
+        q.before ? after(q.before) : undefined,
       ),
     )
     .orderBy(...(byWait ? [asc(waitingSince)] : []), desc(ticket.updatedAt), desc(ticket.id))
-    .limit(q.limit);
+    .limit(q.limit + 1);
+  const page = rows.slice(0, q.limit);
   const [named, last] = await Promise.all([
-    withPeopleNames(c, rows),
+    withPeopleNames(c, page),
     lastMessages(
       c,
-      rows.map((r) => r.row.id),
+      page.map((r) => r.row.id),
     ),
   ]);
-  return named.map(({ row, waitingSince, ...labels }) => ({
-    ...head(row),
-    ...labels,
-    waitingSince: iso(waitingSince),
-    lastMessage: last.get(row.id) ?? null,
-  }));
+  const end = page.at(-1);
+  return {
+    rows: named.map(({ row, waitedAt, at: _at, ...labels }) => ({
+      ...head(row),
+      ...labels,
+      waitingSince: isoOf(waitedAt),
+      lastMessage: last.get(row.id) ?? null,
+    })),
+    next: rows.length > q.limit && end ? [end.waitedAt, end.at, end.row.id] : null,
+  };
 }
 
 export async function orgName(c: Conn, id: string): Promise<string | null> {

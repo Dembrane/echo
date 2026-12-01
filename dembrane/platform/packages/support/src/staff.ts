@@ -4,6 +4,7 @@ import { fieldErrors } from "@dembrane/http/zod";
 import type { Attach } from "./attachments";
 import type {
   CategoryFilter,
+  InboxKey,
   InboxRow,
   Queue,
   StaffTicket,
@@ -47,7 +48,7 @@ async function workspaceToPlace(c: Conn, requesterUserId: string | null, id: str
   return ws;
 }
 
-/** The newest 200 of the queue, and whether there are more. */
+/** 200 of the queue after `before`, and where the next page starts. */
 export async function inbox(
   c: Conn,
   staffUserId: string,
@@ -55,16 +56,18 @@ export async function inbox(
   search: string | null,
   orgId: string | null = null,
   category: CategoryFilter | null = null,
-): Promise<{ rows: InboxRow[]; more: boolean }> {
-  const rows = await inboxRows(c, {
+  before: InboxKey | null = null,
+): Promise<{ rows: InboxRow[]; more: boolean; next: InboxKey | null }> {
+  const { rows, next } = await inboxRows(c, {
     queue,
     staffUserId,
     search: parseSearch(search),
     orgId,
     category,
-    limit: INBOX_LIMIT + 1,
+    limit: INBOX_LIMIT,
+    before,
   });
-  return { rows: rows.slice(0, INBOX_LIMIT), more: rows.length > INBOX_LIMIT };
+  return { rows, more: next !== null, next };
 }
 
 /** Every message, internal notes included. */

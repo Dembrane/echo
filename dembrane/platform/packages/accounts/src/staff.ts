@@ -1652,32 +1652,29 @@ export async function staffReply(
   who: Signed,
   orgId: string,
   ticketId: string,
-  input: { body: string; close: boolean },
+  input: { body: string; close: boolean; id?: string | undefined },
 ) {
   const org = await staffOrg(d, orgId);
   const ticket = await accountQuestion(d, org.id, ticketId, who);
-  return cardTicket(
-    d,
-    who,
-    await d.db.transaction(async (tx) => {
-      const replied = await postMessage(tx, {
-        ticketId: ticket.id,
-        authorUserId: who.directusUserId,
-        fromStaff: true,
-        body: input.body,
-        resolve: input.close,
-        now: d.now().toISOString(),
-        replyEmail: supportEmail(d),
-      });
-      await emit(d, tx, {
+  const replied = await postMessage(d.db, {
+    ticketId: ticket.id,
+    authorUserId: who.directusUserId,
+    fromStaff: true,
+    body: input.body,
+    resolve: input.close,
+    id: input.id,
+    now: d.now().toISOString(),
+    replyEmail: supportEmail(d),
+    // A replayed reply is told to nobody again.
+    onWritten: (tx) =>
+      emit(d, tx, {
         orgId: org.id,
         actor: actorOf(who),
         type: input.close ? "ticket.closed" : "ticket.replied",
         subject: { type: "ticket", id: ticket.id },
-      });
-      return replied;
-    }),
-  );
+      }),
+  });
+  return cardTicket(d, who, replied);
 }
 
 export async function closeTicket(d: AccountsDeps, who: Signed, orgId: string, ticketId: string) {

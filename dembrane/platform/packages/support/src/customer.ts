@@ -13,10 +13,10 @@ import {
   type Places,
 } from "./came-from";
 import type { ClientContext, Trail } from "./contract";
-import type { Ticket, TicketCategory, TicketSource, ViewerFacts, When } from "./model";
+import type { Ticket, TicketCategory, TicketKey, TicketSource, ViewerFacts, When } from "./model";
 import type { ReplyEmail } from "./reply-email";
 import { openTicket, postMessage, resolveTicket } from "./service";
-import { type Conn, placesById, ticketById, ticketCandidatesFor } from "./storage";
+import { type Conn, markSeen, placesById, ticketById, ticketCandidatesFor } from "./storage";
 import { canSee, visibleMessages } from "./visibility";
 
 const shown = (v: ViewerFacts, t: Ticket): Ticket => ({
@@ -349,25 +349,26 @@ export const limitedAgentTicket =
     return openAgentTicket(c, i);
   };
 
-/** The newest 100 by update, and whether there are more; never internal tickets or notes. */
+/** 100 after `before`, open first then by update, and where the next page starts; never internal tickets or notes. */
 export async function myTickets(
   c: Conn,
   v: ViewerFacts,
-): Promise<{ tickets: Ticket[]; more: boolean }> {
-  const found = await ticketCandidatesFor(c, v, MY_TICKETS_LIMIT + 1);
-  return {
-    tickets: found
-      .slice(0, MY_TICKETS_LIMIT)
-      .filter((t) => canSee(v, t))
-      .map((t) => shown(v, t)),
-    more: found.length > MY_TICKETS_LIMIT,
-  };
+  before: TicketKey | null = null,
+): Promise<{ tickets: Ticket[]; next: TicketKey | null }> {
+  const { tickets, next } = await ticketCandidatesFor(c, v, MY_TICKETS_LIMIT, before);
+  return { tickets: tickets.filter((t) => canSee(v, t)).map((t) => shown(v, t)), next };
 }
 
 export async function myTicket(c: Conn, v: ViewerFacts, id: string): Promise<Ticket> {
   const t = isUuid(id) ? await ticketById(c, id) : null;
   if (!t || !canSee(v, t)) throw new NotFoundError("support.ticket_not_found");
   return shown(v, t);
+}
+
+/** As myTicket; its raiser opening it marks dembrane's messages so far as seen, before the read. */
+export async function readMyTicket(c: Conn, v: ViewerFacts, id: string): Promise<Ticket> {
+  if (isUuid(id)) await markSeen(c, id, v.userId);
+  return myTicket(c, v, id);
 }
 
 export async function requesterReply(
