@@ -13,11 +13,11 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:122
+#: src/components/organisation/microsoft/Enforcement.tsx:134
 msgid "{accounts, plural, one {# account on your verified domains will have to log in with Microsoft.} other {# accounts on your verified domains will have to log in with Microsoft.}}"
 msgstr "{accounts, plural, one {# account on your verified domains will have to log in with Microsoft.} other {# accounts on your verified domains will have to log in with Microsoft.}}"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:131
+#: src/components/organisation/microsoft/Enforcement.tsx:143
 msgid "{outside, plural, one {# of them is not in this organisation.} other {# of them are not in this organisation.}}"
 msgstr "{outside, plural, one {# of them is not in this organisation.} other {# of them are not in this organisation.}}"
 
@@ -37,7 +37,7 @@ msgstr "Add this TXT record where you manage the domain's DNS, then check it."
 msgid "Another organisation has already verified this domain. Contact support if it is yours."
 msgstr "Another organisation has already verified this domain. Contact support if it is yours."
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:105
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:107
 #: src/components/organisation/microsoft/ConnectionForm.tsx:76
 msgid "Application (client) ID"
 msgstr "Application (client) ID"
@@ -50,7 +50,7 @@ msgstr "Cancel"
 msgid "Check DNS record"
 msgstr "Check DNS record"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:106
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:108
 msgid "Client secret"
 msgstr "Client secret"
 
@@ -58,7 +58,7 @@ msgstr "Client secret"
 msgid "Client secret value"
 msgstr "Client secret value"
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:98
+#: src/components/organisation/microsoft/SignInSettings.tsx:108
 msgid "Connection removed. People log in with their password or an emailed code."
 msgstr "Connection removed. People log in with their password or an emailed code."
 
@@ -75,7 +75,7 @@ msgstr "Copy"
 msgid "Copy {label}"
 msgstr "Copy {label}"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:104
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:106
 #: src/components/organisation/microsoft/ConnectionForm.tsx:69
 msgid "Directory (tenant) ID"
 msgstr "Directory (tenant) ID"
@@ -84,7 +84,7 @@ msgstr "Directory (tenant) ID"
 msgid "Domain"
 msgstr "Domain"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:134
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:136
 msgid "Edit details"
 msgstr "Edit details"
 
@@ -92,19 +92,19 @@ msgstr "Edit details"
 msgid "Email domains"
 msgstr "Email domains"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:83
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:84
 msgid "Ends in {lastCharacters}"
 msgstr "Ends in {lastCharacters}"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:82
+#: src/components/organisation/microsoft/Enforcement.tsx:93
 msgid "First test the sign-in yourself."
 msgstr "First test the sign-in yourself."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:77
+#: src/components/organisation/microsoft/Enforcement.tsx:88
 msgid "First verify a domain."
 msgstr "First verify a domain."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:177
+#: src/components/organisation/microsoft/Enforcement.tsx:189
 msgid "If the Microsoft setup stops working, nobody on your domains can log in until dembrane support turns the requirement off."
 msgstr "If the Microsoft setup stops working, nobody on your domains can log in until dembrane support turns the requirement off."
 
@@ -112,7 +112,7 @@ msgstr "If the Microsoft setup stops working, nobody on your domains can log in 
 msgid "Leave empty to keep the saved secret."
 msgstr "Leave empty to keep the saved secret."
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:57
+#: src/components/organisation/microsoft/SignInSettings.tsx:67
 msgid "Let people log in with their work account from Microsoft Entra ID. <0>How to set it up</0>"
 msgstr "Let people log in with their work account from Microsoft Entra ID. <0>How to set it up</0>"
 
@@ -128,7 +128,7 @@ msgstr "Microsoft refused the connection. Check the client ID, the client secret
 msgid "Microsoft sent no email address. Fill in the Email field of the user in Microsoft Entra."
 msgstr "Microsoft sent no email address. Fill in the Email field of the user in Microsoft Entra."
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:54
+#: src/components/organisation/microsoft/SignInSettings.tsx:64
 msgid "Microsoft sign-in"
 msgstr "Microsoft sign-in"
 
@@ -136,11 +136,11 @@ msgstr "Microsoft sign-in"
 msgid "Microsoft sign-in works for email addresses on domains you have verified."
 msgstr "Microsoft sign-in works for email addresses on domains you have verified."
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:87
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:88
 msgid "No date entered"
 msgstr "No date entered"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:146
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:148
 msgid "Nobody can log in with Microsoft until you set it up again, and the requirement turns off. Each domain needs verifying again."
 msgstr "Nobody can log in with Microsoft until you set it up again, and the requirement turns off. Each domain needs verifying again."
 
@@ -148,7 +148,7 @@ msgstr "Nobody can log in with Microsoft until you set it up again, and the requ
 msgid "Not tested"
 msgstr "Not tested"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:65
+#: src/components/organisation/microsoft/Enforcement.tsx:76
 msgid "Owners with two-step verification can still use their password"
 msgstr "Owners with two-step verification can still use their password"
 
@@ -160,11 +160,11 @@ msgstr "People on this domain can no longer log in with Microsoft."
 msgid "People on this domain log in with their password again. Without any verified domain the requirement turns off."
 msgstr "People on this domain log in with their password again. Without any verified domain the requirement turns off."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:163
+#: src/components/organisation/microsoft/Enforcement.tsx:175
 msgid "People on your domains can use their password or an emailed code again. Microsoft sign-in keeps working."
 msgstr "People on your domains can use their password or an emailed code again. Microsoft sign-in keeps working."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:58
+#: src/components/organisation/microsoft/Enforcement.tsx:69
 msgid "People with an email address on your verified domains will only be able to log in with Microsoft."
 msgstr "People with an email address on your verified domains will only be able to log in with Microsoft."
 
@@ -189,34 +189,34 @@ msgstr "Remove"
 msgid "Remove {removingName}?"
 msgstr "Remove {removingName}?"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:182
+#: src/components/organisation/microsoft/Enforcement.tsx:194
 msgid "Remove backup"
 msgstr "Remove backup"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:137
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:151
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:139
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:153
 msgid "Remove connection"
 msgstr "Remove connection"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:144
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:146
 msgid "Remove the Microsoft connection?"
 msgstr "Remove the Microsoft connection?"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:175
+#: src/components/organisation/microsoft/Enforcement.tsx:187
 msgid "Remove the owners' backup?"
 msgstr "Remove the owners' backup?"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:47
-#: src/components/organisation/microsoft/Enforcement.tsx:109
-#: src/components/organisation/microsoft/Enforcement.tsx:154
+#: src/components/organisation/microsoft/Enforcement.tsx:58
+#: src/components/organisation/microsoft/Enforcement.tsx:121
+#: src/components/organisation/microsoft/Enforcement.tsx:166
 msgid "Require Microsoft sign-in"
 msgstr "Require Microsoft sign-in"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:119
+#: src/components/organisation/microsoft/Enforcement.tsx:131
 msgid "Require Microsoft sign-in?"
 msgstr "Require Microsoft sign-in?"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:51
+#: src/components/organisation/microsoft/Enforcement.tsx:62
 msgid "Required for {domains}. Passwords, emailed codes, sign-up and password reset are off for these addresses."
 msgstr "Required for {domains}. Passwords, emailed codes, sign-up and password reset are off for these addresses."
 
@@ -224,7 +224,7 @@ msgstr "Required for {domains}. Passwords, emailed codes, sign-up and password r
 msgid "Save"
 msgstr "Save"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:83
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:84
 msgid "Saved"
 msgstr "Saved"
 
@@ -232,17 +232,17 @@ msgstr "Saved"
 msgid "Secret expired"
 msgstr "Secret expired"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:107
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:109
 #: src/components/organisation/microsoft/ConnectionForm.tsx:94
 msgid "Secret expiry date"
 msgstr "Secret expiry date"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:90
-#: src/components/organisation/microsoft/Enforcement.tsx:168
+#: src/components/organisation/microsoft/Enforcement.tsx:101
+#: src/components/organisation/microsoft/Enforcement.tsx:180
 msgid "Stop requiring Microsoft"
 msgstr "Stop requiring Microsoft"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:161
+#: src/components/organisation/microsoft/Enforcement.tsx:173
 msgid "Stop requiring Microsoft sign-in?"
 msgstr "Stop requiring Microsoft sign-in?"
 
@@ -254,11 +254,11 @@ msgstr "Test failed"
 msgid "Test passed"
 msgstr "Test passed"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:131
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:133
 msgid "Test sign-in"
 msgstr "Test sign-in"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:113
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:115
 msgid "Tested by {tester} on {testedOn}"
 msgstr "Tested by {tester} on {testedOn}"
 
@@ -270,11 +270,11 @@ msgstr "The account is not assigned to the app. Assign it in Microsoft Entra, un
 msgid "The app needs consent. Grant admin consent for openid, profile and email in Microsoft Entra."
 msgstr "The app needs consent. Grant admin consent for openid, profile and email in Microsoft Entra."
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:82
+#: src/components/organisation/microsoft/SignInSettings.tsx:92
 msgid "The client secret expires on {expiresOn}. Add a new one before then."
 msgstr "The client secret expires on {expiresOn}. Add a new one before then."
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:90
+#: src/components/organisation/microsoft/SignInSettings.tsx:100
 msgid "The client secret has expired, so nobody can log in with Microsoft. Add a new one."
 msgstr "The client secret has expired, so nobody can log in with Microsoft. Add a new one."
 
@@ -282,7 +282,7 @@ msgstr "The client secret has expired, so nobody can log in with Microsoft. Add 
 msgid "The client secret has expired. Add a new secret."
 msgstr "The client secret has expired. Add a new secret."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:138
+#: src/components/organisation/microsoft/Enforcement.tsx:150
 msgid "The dembrane mobile app logs in with a password, so these people cannot log in there."
 msgstr "The dembrane mobile app logs in with a password, so these people cannot log in there."
 
@@ -290,7 +290,7 @@ msgstr "The dembrane mobile app logs in with a password, so these people cannot 
 msgid "The email address of the account you used is not on a verified domain. Verify the domain, then test again."
 msgstr "The email address of the account you used is not on a verified domain. Verify the domain, then test again."
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:77
+#: src/components/organisation/microsoft/SignInSettings.tsx:87
 msgid "The test sign-in worked."
 msgstr "The test sign-in worked."
 
@@ -330,7 +330,7 @@ msgstr "We could not look up the domain's DNS. Try again in a minute."
 msgid "We remind owners and admins 30 days before."
 msgstr "We remind owners and admins 30 days before."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:145
+#: src/components/organisation/microsoft/Enforcement.tsx:157
 msgid "You keep your password and two-step code as a backup."
 msgstr "You keep your password and two-step code as a backup."
 
@@ -338,6 +338,6 @@ msgstr "You keep your password and two-step code as a backup."
 msgid "You signed in with an account from another tenant. Use an account from the tenant you entered."
 msgstr "You signed in with an account from another tenant. Use an account from the tenant you entered."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:149
+#: src/components/organisation/microsoft/Enforcement.tsx:161
 msgid "You will have to log in with Microsoft too."
 msgstr "You will have to log in with Microsoft too."
