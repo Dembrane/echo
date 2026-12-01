@@ -40,6 +40,12 @@ export const request = {
     detail: "Payload Too Large",
     description: "The request body is larger than the server accepts.",
   },
+  "request.origin_refused": {
+    action: "none",
+    detail: "Request refused from this origin",
+    audience: "developer",
+    description: "A change arrived without the Origin header of the dashboard.",
+  },
   "request.tampered": {
     action: "none",
     detail: "Invalid request",

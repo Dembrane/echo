@@ -15,6 +15,11 @@ export const sso = {
     detail: "The tenant ID is not a valid ID",
     description: "The tenant ID of a sign-in connection is not a UUID.",
   },
+  "sso.tenant_id_personal": {
+    action: "fix_input",
+    detail: "Personal Microsoft accounts cannot be used",
+    description: "The tenant ID given is the one of Microsoft's personal accounts.",
+  },
   "sso.client_id_invalid": {
     action: "fix_input",
     detail: "The client ID is not a valid ID",

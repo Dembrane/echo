@@ -1,9 +1,11 @@
+import { domainToUnicode } from "node:url";
 import { schema } from "@dembrane/db";
-import { and, asc, eq, inArray, isNotNull, isNull, lte, ne, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, isNull, lte, ne, or, sql } from "drizzle-orm";
 import type { Conn } from "../db";
 
 const {
   app_user,
+  auth_session,
   auth_user,
   directus_users,
   notification,
@@ -73,6 +75,29 @@ export async function updateDomain(
   await db.update(org_sso_domain).set(patch).where(eq(org_sso_domain.id, id));
 }
 
+/**
+ * Marks the domain verified, only as the row stood when its DNS record was looked up: a
+ * check that ends after the token changed verifies nothing. False when nothing was written.
+ */
+export async function markDomainVerified(
+  db: Conn,
+  row: Pick<DomainRow, "id" | "token">,
+  now: Date,
+): Promise<boolean> {
+  const written = await db
+    .update(org_sso_domain)
+    .set({ verifiedAt: now, lastCheckedAt: now })
+    .where(
+      and(
+        eq(org_sso_domain.id, row.id),
+        eq(org_sso_domain.token, row.token),
+        isNull(org_sso_domain.verifiedAt),
+      ),
+    )
+    .returning({ id: org_sso_domain.id });
+  return written.length > 0;
+}
+
 export async function deleteDomain(db: Conn, id: string) {
   await db.delete(org_sso_domain).where(eq(org_sso_domain.id, id));
 }
@@ -102,6 +127,65 @@ export async function releaseDeletedOrgDomains(db: Conn, domain: string) {
     .update(org_sso_domain)
     .set({ verifiedAt: null })
     .where(and(eq(org_sso_domain.domain, domain), inArray(org_sso_domain.orgId, dead)));
+}
+
+/** Whether an account's address is on one of these domains, however the domain is written. */
+const onDomains = (domains: readonly string[]) =>
+  inArray(sql`lower(split_part(${auth_user.email}, '@', 2))`, [
+    ...new Set(domains.flatMap((d) => [d, domainToUnicode(d)])),
+  ]);
+
+/**
+ * The accounts that must use Microsoft from now: every address on these domains, except the
+ * owners whose password is the organisation's way back in (the rule of ownerKeepsPassword).
+ */
+export async function accountsHeldToMicrosoft(
+  db: Conn,
+  orgId: string,
+  domains: readonly string[],
+  ownersKeepPassword: boolean,
+): Promise<string[]> {
+  if (!domains.length) return [];
+  const owners = db
+    .select({ id: app_user.directus_user_id })
+    .from(org_membership)
+    .innerJoin(app_user, eq(app_user.id, org_membership.user_id))
+    .where(
+      and(
+        eq(org_membership.org_id, orgId),
+        eq(org_membership.role, "owner"),
+        isNull(org_membership.deleted_at),
+      ),
+    );
+  const rows = await db
+    .select({ id: auth_user.id })
+    .from(auth_user)
+    .where(
+      and(
+        onDomains(domains),
+        ownersKeepPassword
+          ? sql`not (${auth_user.twoFactorEnabled} is true and ${auth_user.id} in ${owners})`
+          : undefined,
+      ),
+    );
+  return rows.map((r) => r.id);
+}
+
+/** Signs these accounts out everywhere they did not come in through this tenant. */
+export async function endSessionsNotThrough(
+  db: Conn,
+  userIds: readonly string[],
+  tenantId: string,
+) {
+  if (!userIds.length) return;
+  await db
+    .delete(auth_session)
+    .where(
+      and(
+        inArray(auth_session.userId, [...userIds]),
+        or(isNull(auth_session.ssoTenantId), ne(auth_session.ssoTenantId, tenantId)),
+      ),
+    );
 }
 
 /**
@@ -136,7 +220,7 @@ export async function accountsOnDomains(db: Conn, orgId: string, domains: readon
     .leftJoin(directus_users, eq(directus_users.id, auth_user.id))
     .where(
       and(
-        inArray(sql`lower(split_part(${auth_user.email}, '@', 2))`, [...domains]),
+        onDomains(domains),
         sql`coalesce(${directus_users.status}, 'active') not in ('suspended', 'archived')`,
       ),
     );

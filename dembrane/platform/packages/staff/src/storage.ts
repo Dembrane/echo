@@ -17,7 +17,6 @@ const {
   support_access_request,
   support_access_event,
   free_usage,
-  org_sso_connection,
 } = schema;
 
 /** Staff console queries. Each mirrors the Directus query of the old route (id order, soft deletes filtered here). */
@@ -290,16 +289,6 @@ export function staffStorage(db: Db) {
         .update(org)
         .set({ ...patch, updated_at: now.toISOString() })
         .where(eq(org.id, id));
-    },
-
-    /** False when the organisation has no sign-in connection. Domains and details stay. */
-    async stopRequiringSignIn(orgId: string): Promise<boolean> {
-      const rows = await db
-        .update(org_sso_connection)
-        .set({ enforced: false, updatedBy: null })
-        .where(eq(org_sso_connection.orgId, orgId))
-        .returning({ orgId: org_sso_connection.orgId });
-      return rows.length > 0;
     },
 
     async membership(id: string) {

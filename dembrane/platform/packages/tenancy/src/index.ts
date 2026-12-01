@@ -8,5 +8,6 @@ export {
   tenancyWorker,
 } from "./jobs";
 export { tenancyRoutes } from "./routes";
+export { stopRequiringSignIn } from "./sign-in-off";
 export { notifySecretExpired } from "./sign-in-secret";
 export { lockOrgCreate } from "./storage/orgs";

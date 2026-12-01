@@ -5,16 +5,23 @@ import {
   describe,
   expect,
   setDefaultTimeout,
+  spyOn,
   test,
 } from "bun:test";
 import { DrizzleAccessStore, DrizzleStaffAudit } from "@dembrane/access";
 import { codeSignInGate, invitationGate } from "@dembrane/accounts";
+import { revokeAccessOfUsers } from "@dembrane/agent-access";
 import { createAuth, DEVICE_ID_HEADER, type OrgSignInEvent, signInSetup } from "@dembrane/auth";
 import { newId } from "@dembrane/core";
 import { createDb, migrate, schema } from "@dembrane/db";
 import { createLogger } from "@dembrane/observability";
 import { staffRoutes } from "@dembrane/staff";
-import { MemoryJobSink, notifySecretExpired, tenancyRoutes } from "@dembrane/tenancy";
+import {
+  MemoryJobSink,
+  notifySecretExpired,
+  stopRequiringSignIn,
+  tenancyRoutes,
+} from "@dembrane/tenancy";
 import { and, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import postgres from "postgres";
@@ -77,8 +84,11 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
   const events: OrgSignInEvent[] = [];
   const codes = new Map<string, string>();
   const resets: string[] = [];
+  const resetTokens = new Map<string, string>();
   const dns = new Map<string, string[]>();
   let dnsDown = false;
+  /** What happens elsewhere while a DNS answer is on its way. */
+  let duringLookup: (() => Promise<void>) | undefined;
   const jobs = new MemoryJobSink();
   const logger = createLogger({
     level: "silent",
@@ -110,8 +120,9 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
       sendCode: async (email, code) => {
         codes.set(email, code);
       },
-      sendResetPassword: async (email) => {
+      sendResetPassword: async (email, _url, token) => {
         resets.push(email);
+        resetTokens.set(email, token);
       },
       orgSignIn: {
         authority: entra.url,
@@ -141,13 +152,18 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
         jobs,
         dashboardUrl: DASHBOARD,
         inviteSecret: "invite-secret-for-tests",
-        signIn: signInSetup(auth, {
-          authority: entra.url,
-          txtRecords: async (name) => {
-            if (dnsDown) throw new Error("dns timeout");
-            return dns.get(name) ?? [];
-          },
-        }),
+        signIn: {
+          ...signInSetup(auth, {
+            authority: entra.url,
+            txtRecords: async (name) => {
+              if (dnsDown) throw new Error("dns timeout");
+              const records = dns.get(name) ?? [];
+              await duringLookup?.();
+              return records;
+            },
+          }),
+          revokeAgentAccess: revokeAccessOfUsers,
+        },
       }),
     );
     app.route(
@@ -159,6 +175,7 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
         mailer: {} as never,
         logger,
         config: { http: { dashboardUrl: DASHBOARD } },
+        signIn: { stopRequiring: (id, now) => stopRequiringSignIn(database.db, id, now) },
       }),
     );
   });
@@ -174,6 +191,7 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
   beforeEach(() => {
     events.length = 0;
     dnsDown = false;
+    duringLookup = undefined;
   });
 
   // ---- people and organisations ----
@@ -337,12 +355,99 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
     return { orgId, domain, domainId: d.id as string, owner, manager, member, adminBrowser };
   };
 
-  const enforce = async (o: Awaited<ReturnType<typeof configured>>) => {
+  type Configured = Awaited<ReturnType<typeof configured>>;
+
+  /** Switches the requirement on, leaving the sessions it ends as they fall. */
+  const requireMicrosoft = async (o: Configured) => {
     const to = await testSignIn(o.adminBrowser, o.orgId, o.manager.email);
     expect(to.searchParams.get("sso_test")).toBe("ok");
     const res = await call(o.adminBrowser, "PUT", `${base(o.orgId)}/enforce`, { enforced: true });
     expect(res.status).toBe(200);
     expect(res.body.connection.enforced).toBe(true);
+  };
+
+  /** Requires it; the admin, signed out of their password session, comes back through Microsoft. */
+  const enforce = async (o: Configured) => {
+    await requireMicrosoft(o);
+    o.adminBrowser = (await microsoft(o.manager.email)).browser;
+  };
+
+  const owners = (o: Configured, body: Record<string, unknown>) =>
+    call(o.adminBrowser, "PUT", `${base(o.orgId)}/enforce`, body);
+
+  /** An outside agent's grant with its two tokens, as the consent screen leaves them. */
+  const grantAgent = async (who: Person) => {
+    const id = newId();
+    const now = new Date().toISOString();
+    const later = new Date(Date.now() + 86_400_000).toISOString();
+    await database.db.insert(schema.agent_grant).values({
+      id,
+      app_user_id: who.appUserId,
+      directus_user_id: who.id,
+      client_id: newId(),
+      consent_accepted_at: now,
+      created_at: now,
+      expires_at: later,
+    });
+    for (const kind of ["access", "refresh"])
+      await database.db.insert(schema.agent_token).values({
+        id: newId(),
+        grant_id: id,
+        kind,
+        pair_id: id,
+        token_hash: `${kind}-${id}`,
+        created_at: now,
+        expires_at: later,
+      });
+    return id;
+  };
+
+  /** True while the grant and both tokens are usable; false once all three are revoked. */
+  const agentLive = async (grantId: string) => {
+    const [grant] = await database.db
+      .select()
+      .from(schema.agent_grant)
+      .where(eq(schema.agent_grant.id, grantId));
+    const tokens = await database.db
+      .select()
+      .from(schema.agent_token)
+      .where(eq(schema.agent_token.grant_id, grantId));
+    const revoked = [grant?.revoked_at, ...tokens.map((t) => t.revoked_at)].map(Boolean);
+    expect(new Set(revoked).size).toBe(1);
+    return !revoked[0];
+  };
+
+  /** The inbox notices about switching something off, as each owner reads them. */
+  const switchedOff = async (orgId: string) =>
+    (
+      await database.db
+        .select()
+        .from(schema.notification)
+        .where(eq(schema.notification.ref_org_id, orgId))
+    )
+      .filter((n) => ["SSO_REQUIREMENT_OFF", "SSO_BACKUP_REMOVED"].includes(n.event_code ?? ""))
+      .map((n) => ({
+        to: n.audience_user_id,
+        event: n.event_code,
+        title: n.title,
+        message: n.message,
+      }))
+      .sort((a, b) => `${a.event}${a.to}`.localeCompare(`${b.event}${b.to}`));
+
+  /** Two-step set up through sign-in itself, with the backup codes that finish a sign-in. */
+  const twoStepWithCodes = async (who: Person) => {
+    const { browser } = await passwordSignIn(who.email);
+    const enabled = await authPost(browser, "/two-factor/enable", { password: PASSWORD });
+    expect(enabled.status).toBe(200);
+    await database.db
+      .update(schema.auth_user)
+      .set({ twoFactorEnabled: true })
+      .where(eq(schema.auth_user.id, who.id));
+    await database.db
+      .update(schema.auth_two_factor)
+      .set({ verified: true })
+      .where(eq(schema.auth_two_factor.userId, who.id));
+    return enabled.body.backupCodes as string[];
   };
 
   const connectionRow = async (orgId: string) =>
@@ -422,6 +527,135 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
       });
       expect(JSON.stringify(saved.body)).not.toContain(SECRET);
       expect((await connectionRow(orgId))?.clientSecretEnc).not.toContain(SECRET);
+    });
+
+    test("the tenant of personal Microsoft accounts is refused", async () => {
+      const orgId = await makeOrg("personal");
+      const owner = await person("owner@personal.example");
+      await join(orgId, owner, "owner");
+      const browser = (await passwordSignIn(owner.email)).browser;
+      for (const tenant of [
+        "9188040d-6c67-4c5b-b112-36a304b66dad",
+        " 9188040D-6C67-4C5B-B112-36A304B66DAD ",
+      ]) {
+        const res = await call(browser, "PUT", base(orgId), {
+          tenant_id: tenant,
+          client_id: CLIENT,
+          client_secret: SECRET,
+        });
+        expect(res.status).toBe(400);
+        expect(res.body.code).toBe("sso.tenant_id_personal");
+      }
+      expect(await connectionRow(orgId)).toBeUndefined();
+    });
+
+    // ---- a DNS answer that arrives late ----
+
+    /** A second domain whose record is in place but not yet looked up. */
+    const pending = async (o: Configured) => {
+      const added = await call(o.adminBrowser, "POST", `${base(o.orgId)}/domains`, {
+        domain: `late.${o.domain}`,
+      });
+      const d = added.body.domains[1];
+      dns.set(d.record_name, [d.record_value]);
+      return {
+        record: d.record_value as string,
+        verify: () => call(o.adminBrowser, "POST", `${base(o.orgId)}/domains/${d.id}/verify`),
+      };
+    };
+
+    test.each(["a new tenant", "a removed connection"])(
+      "a DNS check that ends after %s verifies nothing",
+      async (change) => {
+        const o = await configured(change === "a new tenant" ? "late-tenant" : "late-removed");
+        const d = await pending(o);
+        duringLookup = async () => {
+          duringLookup = undefined;
+          const res =
+            change === "a new tenant"
+              ? await call(o.adminBrowser, "PUT", base(o.orgId), {
+                  tenant_id: OTHER_TENANT,
+                  client_id: CLIENT,
+                  client_secret: SECRET,
+                })
+              : await call(o.adminBrowser, "DELETE", base(o.orgId));
+          expect(res.status).toBe(200);
+        };
+        const res = await d.verify();
+        expect(res.body.check.result).toBe("record_not_found");
+        expect(res.body.domains.map((x: Json) => x.verified)).toEqual([false, false]);
+        expect(res.body.domains[1].record_value).not.toBe(d.record);
+      },
+    );
+
+    test("a DNS check waits for a change to the connection that is under way", async () => {
+      const o = await configured("late-locked");
+      const d = await pending(o);
+      let checked: Promise<{ body: Json }> | undefined;
+      let done = false;
+      await database.db.transaction(async (tx) => {
+        await tx
+          .select()
+          .from(schema.org_sso_connection)
+          .where(eq(schema.org_sso_connection.orgId, o.orgId))
+          .for("update");
+        checked = d.verify().finally(() => {
+          done = true;
+        });
+        await Bun.sleep(500);
+        expect(done).toBe(false);
+        // What a tenant change does to every domain before it lets go.
+        await tx
+          .update(schema.org_sso_domain)
+          .set({ verifiedAt: null, token: "a-new-token" })
+          .where(eq(schema.org_sso_domain.orgId, o.orgId));
+      });
+      const res = await (checked as Promise<{ body: Json }>);
+      expect(res.body.check.result).toBe("record_not_found");
+      expect(res.body.domains.map((x: Json) => x.verified)).toEqual([false, false]);
+    });
+
+    // ---- requests from other pages ----
+
+    test("a change to the sign-in is taken only from the dashboard's pages", async () => {
+      const o = await configured("origins");
+      const changes: [string, string, unknown][] = [
+        ["PUT", base(o.orgId), { tenant_id: TENANT, client_id: CLIENT, client_secret: SECRET }],
+        ["DELETE", base(o.orgId), undefined],
+        ["POST", `${base(o.orgId)}/domains`, { domain: "more.origins.example" }],
+        ["POST", `${base(o.orgId)}/domains/${o.domainId}/verify`, undefined],
+        ["DELETE", `${base(o.orgId)}/domains/${o.domainId}`, undefined],
+        ["PUT", `${base(o.orgId)}/enforce`, { owners_keep_password: false }],
+      ];
+      const stored = async () => ({
+        connection: await connectionRow(o.orgId),
+        domains: await database.db
+          .select()
+          .from(schema.org_sso_domain)
+          .where(eq(schema.org_sso_domain.orgId, o.orgId)),
+      });
+      const before = await stored();
+      const { cookie } = o.adminBrowser.send();
+      for (const origin of ["https://elsewhere.example", "http://localhost:5174", "null", null])
+        for (const [method, path, body] of changes) {
+          const res = await app.request(`${API}${path}`, {
+            method,
+            headers: {
+              "content-type": "application/json",
+              cookie: cookie as string,
+              ...(origin !== null && { origin }),
+            },
+            ...(body !== undefined && { body: JSON.stringify(body) }),
+          });
+          expect(res.status).toBe(403);
+          expect(((await res.json()) as Json).code).toBe("request.origin_refused");
+        }
+      expect(await stored()).toEqual(before);
+      // Reading changes nothing, so it asks for no origin.
+      const read = await app.request(`${API}${base(o.orgId)}`, {
+        headers: { cookie: cookie as string },
+      });
+      expect(read.status).toBe(200);
     });
 
     test("saving says when Microsoft does not answer", async () => {
@@ -679,8 +913,26 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
         .set({ role: role?.id })
         .where(eq(schema.directus_users.id, staff.id));
       const browser = (await passwordSignIn(staff.email)).browser;
+      for (const origin of ["https://elsewhere.example", ""]) {
+        browser.headers.origin = origin;
+        const foreign = await call(browser, "POST", path);
+        expect(foreign.status).toBe(403);
+        expect(foreign.body.code).toBe("request.origin_refused");
+      }
+      expect((await connectionRow(o.orgId))?.enforced).toBe(true);
+      delete browser.headers.origin;
       expect((await call(browser, "POST", path)).body.enforced).toBe(false);
       expect((await passwordSignIn(o.member.email)).status).toBe(200);
+      const told = {
+        to: o.owner.appUserId,
+        event: "SSO_REQUIREMENT_OFF",
+        title: "Microsoft sign-in is no longer required",
+        message: "dembrane support changed this under Organisation settings, Sign-in and security.",
+      };
+      expect(await switchedOff(o.orgId)).toEqual([told]);
+      // Nothing was required any more, so nothing more is said.
+      await call(browser, "POST", path);
+      expect(await switchedOff(o.orgId)).toEqual([told]);
       const audit = await database.db
         .select()
         .from(schema.staff_audit_event)
@@ -714,6 +966,109 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
       expect((await notices()).filter((n) => n.event_code === "SSO_SECRET_EXPIRED")).toHaveLength(
         2,
       );
+      const said = new Map((await notices()).map((n) => [n.event_code, n.message]));
+      expect(said.get("SSO_SECRET_EXPIRING")).toBe(
+        `It expires on ${soon}. Add a new one under Organisation settings, Sign-in and security.`,
+      );
+      expect(said.get("SSO_SECRET_EXPIRED")).toBe(
+        "Add a new one under Organisation settings, Sign-in and security so people can log in again.",
+      );
+    });
+
+    // ---- switching off ----
+
+    test("every owner hears when the requirement or the backup is switched off", async () => {
+      const o = await configured("told");
+      const dutch = await person("baas@told.example");
+      await join(o.orgId, dutch, "owner");
+      await database.db
+        .update(schema.directus_users)
+        .set({ language: "nl-NL" })
+        .where(eq(schema.directus_users.id, dutch.id));
+      await database.db
+        .update(schema.app_user)
+        .set({ display_name: "Admin Person" })
+        .where(eq(schema.app_user.id, o.manager.appUserId));
+      const clear = () =>
+        database.db.delete(schema.notification).where(eq(schema.notification.ref_org_id, o.orgId));
+      const where = "Organisation settings, Sign-in and security";
+      const requirement = [
+        {
+          to: o.owner.appUserId,
+          title: "Microsoft sign-in is no longer required",
+          message: `Admin Person changed this under ${where}.`,
+        },
+        {
+          to: dutch.appUserId,
+          title: "Inloggen met Microsoft is niet meer verplicht",
+          message:
+            "Admin Person heeft dit gewijzigd bij Organisatie-instellingen, Inloggen en beveiliging.",
+        },
+      ].map((n) => ({ ...n, event: "SSO_REQUIREMENT_OFF" }));
+      const backup = [
+        { ...requirement[0], title: "The owners' backup for Microsoft sign-in was removed" },
+        {
+          ...requirement[1],
+          title: "Het vangnet voor eigenaren bij inloggen met Microsoft is verwijderd",
+        },
+      ].map((n) => ({ ...n, event: "SSO_BACKUP_REMOVED" }));
+      const sorted = (list: Awaited<ReturnType<typeof switchedOff>>) =>
+        [...list].sort((a, b) => `${a.event}${a.to}`.localeCompare(`${b.event}${b.to}`));
+      const expectTold = async (...lists: unknown[][]) =>
+        expect(await switchedOff(o.orgId)).toEqual(sorted(lists.flat() as never));
+
+      // Switching things on says nothing, and neither does switching off what is off.
+      await enforce(o);
+      await owners(o, { owners_keep_password: true });
+      await expectTold();
+
+      await owners(o, { enforced: false });
+      await expectTold(requirement);
+      await owners(o, { enforced: false });
+      await expectTold(requirement);
+
+      // The backup counts whether or not the requirement is on.
+      await clear();
+      await owners(o, { owners_keep_password: false });
+      await expectTold(backup);
+
+      await clear();
+      await owners(o, { owners_keep_password: true });
+      await enforce(o);
+      await owners(o, { enforced: false, owners_keep_password: false });
+      await expectTold(requirement, backup);
+
+      // A new application, a removed last domain and a removed connection end it too.
+      await clear();
+      await owners(o, { owners_keep_password: true });
+      await enforce(o);
+      await call(o.adminBrowser, "PUT", base(o.orgId), {
+        tenant_id: TENANT,
+        client_id: newId(),
+        client_secret: SECRET,
+      });
+      await expectTold(requirement);
+
+      await clear();
+      await call(o.adminBrowser, "PUT", base(o.orgId), {
+        tenant_id: TENANT,
+        client_id: CLIENT,
+        client_secret: SECRET,
+      });
+      await enforce(o);
+      await call(o.adminBrowser, "DELETE", `${base(o.orgId)}/domains/${o.domainId}`);
+      await expectTold(requirement);
+
+      await clear();
+      const added = await call(o.adminBrowser, "POST", `${base(o.orgId)}/domains`, {
+        domain: o.domain,
+      });
+      const d = added.body.domains[0];
+      dns.set(d.record_name, [d.record_value]);
+      await call(o.adminBrowser, "POST", `${base(o.orgId)}/domains/${d.id}/verify`);
+      await enforce(o);
+      await call(o.adminBrowser, "DELETE", base(o.orgId));
+      await expectTold(requirement);
     });
   });
 
@@ -851,6 +1206,20 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
         .where(eq(schema.app_user.directus_user_id, user?.id as string));
       expect(memberships).toHaveLength(0);
       expect(events.at(-1)).toMatchObject({ type: "signed_in", accountCreated: true });
+    });
+
+    test("signing in reaches an account in another organisation and joins none", async () => {
+      const elsewhere = await makeOrg("other-home");
+      const who = await person(`visiting@${o.domain}`);
+      await join(elsewhere, who, "member");
+      const memberships = () =>
+        database.db
+          .select({ org: schema.org_membership.org_id })
+          .from(schema.org_membership)
+          .where(eq(schema.org_membership.user_id, who.appUserId));
+      const res = await microsoft(who.email);
+      expect(await signedInAs(res.browser)).toBe(who.email);
+      expect(await memberships()).toEqual([{ org: elsewhere }]);
     });
 
     test("an account whose address was never proven loses the password made for it", async () => {
@@ -1141,7 +1510,6 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
         const b = new Browser();
         refused(await authPost(b, "/sign-in/email", { email, password: PASSWORD }));
         refused(await authPost(b, "/sign-up/email", { email, password: PASSWORD, name: "N" }));
-        refused(await authPost(b, "/request-password-reset", { email }));
         refused(await authPost(b, "/email-otp/send-verification-otp", { email, type: "sign-in" }));
         refused(
           await authPost(b, "/email-otp/send-verification-otp", {
@@ -1291,12 +1659,251 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
       expect(await userByEmail(`google-new@${o.domain}`)).toBeUndefined();
     });
 
+    test("a wrong password reads the same for everyone, owners with two-step included", async () => {
+      // An owner without two-step. Made elsewhere first: sign-up is closed to the domain.
+      const second = await person("owner-without@later-owner.example");
+      await database.db
+        .update(schema.auth_user)
+        .set({ email: `owner-without@${o.domain}` })
+        .where(eq(schema.auth_user.id, second.id));
+      await join(o.orgId, second, "owner");
+      const verify = spyOn(Bun.password, "verify");
+      const answers: unknown[] = [];
+      try {
+        for (const email of [
+          o.owner.email,
+          o.owner.email.toUpperCase(),
+          `owner-without@${o.domain}`,
+          o.manager.email,
+          o.member.email,
+          `nobody-at-all@${o.domain}`,
+        ]) {
+          verify.mockClear();
+          const res = await app.request(`${API}/api/auth/sign-in/email`, {
+            method: "POST",
+            headers: { "content-type": "application/json", origin: DASHBOARD },
+            body: JSON.stringify({ email, password: "not-the-password" }),
+          });
+          // One password is checked whoever asks, so no answer comes back sooner.
+          expect(verify).toHaveBeenCalledTimes(1);
+          answers.push({
+            status: res.status,
+            headers: [...res.headers].filter(([name]) => name !== "date"),
+            body: await res.text(),
+          });
+        }
+      } finally {
+        verify.mockRestore();
+      }
+      expect(new Set(answers.map((a) => JSON.stringify(a))).size).toBe(1);
+      expect(answers[0]).toMatchObject({ status: 403 });
+      // The right password is the only thing that tells an owner's backup apart.
+      refused(await passwordSignIn(o.manager.email));
+      expect((await passwordSignIn(o.owner.email)).body.twoFactorRedirect).toBe(true);
+    });
+
+    test("a reset link request answers every address alike and mails only the backup", async () => {
+      const addresses = [
+        o.owner.email,
+        o.manager.email,
+        o.member.email,
+        `nobody-at-all@${o.domain}`,
+      ];
+      const ask = async (path: string) => {
+        const answers = [];
+        for (const email of addresses) {
+          const res = await authPost(new Browser(), path, { email, redirectTo: DASHBOARD });
+          answers.push(JSON.stringify([res.status, res.body]));
+        }
+        expect(new Set(answers).size).toBe(1);
+        return JSON.parse(answers[0] as string) as [number, Json];
+      };
+      resets.length = 0;
+      const [status, body] = await ask("/request-password-reset");
+      expect(status).toBe(200);
+      expect(body.status).toBe(true);
+      expect(resets).toEqual([o.owner.email]);
+      // The older name answers every address alike too, and sends nothing.
+      await ask("/forget-password");
+      expect(resets).toEqual([o.owner.email]);
+    });
+
     test("an invitation is enough to come in through Microsoft", async () => {
       const email = `newcomer@${o.domain}`;
       await invite(o.orgId, email, o.owner);
       const res = await microsoft(email);
       expect(res.error).toBeNull();
       expect(await signedInAs(res.browser)).toBe(email);
+    });
+  });
+
+  // ---- what switching it on ends ----
+
+  describe("switching the requirement on", () => {
+    const sessionsOf = (who: Person) =>
+      database.db.select().from(schema.auth_session).where(eq(schema.auth_session.userId, who.id));
+
+    test("ends other sessions and agent access of the accounts it holds", async () => {
+      const o = await configured("ending");
+      const visitor = await person(`visitor@${o.domain}`);
+      const unrelated = await person("unrelated@ending-elsewhere.example");
+      const secondOwner = await person(`second-owner@${o.domain}`);
+      await join(o.orgId, secondOwner, "owner");
+      const browsers = {
+        member: (await passwordSignIn(o.member.email)).browser,
+        visitor: (await passwordSignIn(visitor.email)).browser,
+        unrelated: (await passwordSignIn(unrelated.email)).browser,
+        // Signed in before two-step was switched on, as the backup keeps them.
+        owner: (await passwordSignIn(o.owner.email)).browser,
+        secondOwner: (await passwordSignIn(secondOwner.email)).browser,
+        microsoft: (await microsoft(o.member.email)).browser,
+      };
+      await twoStep(o.owner);
+      const grants = {
+        member: await grantAgent(o.member),
+        visitor: await grantAgent(visitor),
+        unrelated: await grantAgent(unrelated),
+        owner: await grantAgent(o.owner),
+        secondOwner: await grantAgent(secondOwner),
+      };
+      const who = async () =>
+        Object.fromEntries(
+          await Promise.all(
+            Object.entries({ ...browsers, admin: o.adminBrowser }).map(async ([name, b]) => [
+              name,
+              Boolean(await signedInAs(b)),
+            ]),
+          ),
+        );
+      const live = async () =>
+        Object.fromEntries(
+          await Promise.all(
+            Object.entries(grants).map(async ([name, id]) => [name, await agentLive(id)]),
+          ),
+        );
+
+      await requireMicrosoft(o);
+      expect(await who()).toEqual({
+        member: false,
+        visitor: false,
+        unrelated: true,
+        owner: true,
+        // An owner without two-step has no backup.
+        secondOwner: false,
+        microsoft: true,
+        // The admin who switched it on signed in with a password too.
+        admin: false,
+      });
+      expect(await live()).toEqual({
+        member: false,
+        visitor: false,
+        unrelated: true,
+        owner: true,
+        secondOwner: false,
+      });
+      expect((await sessionsOf(o.member)).map((s) => s.ssoTenantId)).toEqual([TENANT]);
+
+      // A session that replaces a Microsoft one still counts as one.
+      const changed = await authPost(browsers.microsoft, "/change-password", {
+        currentPassword: PASSWORD,
+        newPassword: `${PASSWORD}-2`,
+        revokeOtherSessions: true,
+      });
+      expect(changed.status).toBe(200);
+      expect((await sessionsOf(o.member)).map((s) => s.ssoTenantId)).toEqual([TENANT]);
+      o.adminBrowser = (await microsoft(o.manager.email)).browser;
+
+      // Taking the owners' backup away holds them to it too.
+      await owners(o, { owners_keep_password: false });
+      expect(await signedInAs(browsers.owner)).toBeNull();
+      expect(await agentLive(grants.owner)).toBe(false);
+      expect(await signedInAs(browsers.microsoft)).toBe(o.member.email);
+      expect(await signedInAs(browsers.unrelated)).toBe(unrelated.email);
+      expect(await agentLive(grants.unrelated)).toBe(true);
+    });
+
+    test("a domain verified while it is on brings its accounts under it", async () => {
+      const o = await configured("growing");
+      await enforce(o);
+      const late = await person("someone@growing-more.example");
+      const browser = (await passwordSignIn(late.email)).browser;
+      const grant = await grantAgent(late);
+      const added = await call(o.adminBrowser, "POST", `${base(o.orgId)}/domains`, {
+        domain: "growing-more.example",
+      });
+      const d = added.body.domains[1];
+      expect(await signedInAs(browser)).toBe(late.email);
+      dns.set(d.record_name, [d.record_value]);
+      await call(o.adminBrowser, "POST", `${base(o.orgId)}/domains/${d.id}/verify`);
+      expect(await signedInAs(browser)).toBeNull();
+      expect(await agentLive(grant)).toBe(false);
+      expect(await signedInAs(o.adminBrowser)).toBe(o.manager.email);
+    });
+
+    test("a two-step sign-in begun before it cannot be finished after, except as backup", async () => {
+      const o = await configured("midway");
+      const codesOf = {
+        member: await twoStepWithCodes(o.member),
+        owner: await twoStepWithCodes(o.owner),
+      };
+      const member = await passwordSignIn(o.member.email);
+      expect(member.body.twoFactorRedirect).toBe(true);
+      await enforce(o);
+      const late = await authPost(member.browser, "/two-factor/verify-backup-code", {
+        code: codesOf.member[0],
+      });
+      expect(late.status).toBe(403);
+      expect(await signedInAs(member.browser)).toBeNull();
+
+      const owner = await passwordSignIn(o.owner.email);
+      const done = await authPost(owner.browser, "/two-factor/verify-backup-code", {
+        code: codesOf.owner[0],
+      });
+      expect(done.status).toBe(200);
+      expect(await signedInAs(owner.browser)).toBe(o.owner.email);
+    });
+
+    test("a reset link made before it gives no password, except to the backup", async () => {
+      const o = await configured("tokens");
+      await twoStep(o.owner);
+      const linkFor = async (who: Person) => {
+        await authPost(new Browser(), "/request-password-reset", {
+          email: who.email,
+          redirectTo: DASHBOARD,
+        });
+        return resetTokens.get(who.email) as string;
+      };
+      const member = await linkFor(o.member);
+      const owner = await linkFor(o.owner);
+      await enforce(o);
+      const hashOf = async (who: Person) =>
+        (await accountsOf(who.id)).find((a) => a.providerId === "credential")?.password;
+      const before = await hashOf(o.member);
+      const newPassword = "another-long-password";
+      for (const res of [
+        await authPost(new Browser(), "/reset-password", { token: member, newPassword }),
+        await authPost(new Browser(), `/reset-password?token=${member}`, { newPassword }),
+      ]) {
+        expect(res.status).toBe(403);
+        expect(res.body.code).toBe("SSO_REQUIRED");
+      }
+      expect(await hashOf(o.member)).toBe(before as string);
+      const unknown = await authPost(new Browser(), "/reset-password", {
+        token: "no-such-token",
+        newPassword,
+      });
+      expect(unknown.body.code).toBe("INVALID_TOKEN");
+      const ownerBefore = await hashOf(o.owner);
+      expect(
+        (await authPost(new Browser(), "/reset-password", { token: owner, newPassword })).status,
+      ).toBe(200);
+      expect(await hashOf(o.owner)).not.toBe(ownerBefore as string);
+
+      // Without the backup the owner's link is no use either.
+      const again = await linkFor(o.owner);
+      await owners(o, { owners_keep_password: false });
+      const res = await authPost(new Browser(), "/reset-password", { token: again, newPassword });
+      expect(res.body.code).toBe("SSO_REQUIRED");
     });
   });
 });

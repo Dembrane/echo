@@ -3,6 +3,7 @@ import { type Conn, iso } from "./db";
 import {
   insertNotification,
   orgAdminIds,
+  orgOwnerIds,
   projectName,
   staffAppUserIds,
 } from "./storage/notifications";
@@ -24,6 +25,8 @@ const SEVERITY: Record<string, "info" | "action_required" | "destructive"> = {
   TIER_DOWNGRADED: "destructive",
   SSO_SECRET_EXPIRED: "destructive",
   SSO_SECRET_EXPIRING: "action_required",
+  SSO_REQUIREMENT_OFF: "action_required",
+  SSO_BACKUP_REMOVED: "action_required",
   MEMBERSHIP_REQUESTED: "action_required",
   INVITE_RECEIVED: "action_required",
   PARTNER_HANDOFF_PENDING: "action_required",
@@ -98,4 +101,5 @@ export async function emitToAll(db: Conn, now: Date, audience: readonly string[]
 }
 
 export const orgAdmins = orgAdminIds;
+export const orgOwners = orgOwnerIds;
 export const staffAppUsers = staffAppUserIds;

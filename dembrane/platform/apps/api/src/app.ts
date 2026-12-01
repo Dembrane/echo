@@ -8,7 +8,7 @@ import {
   onboardingSignals,
   queueJobs,
 } from "@dembrane/accounts";
-import { agentAccessRoutes } from "@dembrane/agent-access";
+import { agentAccessRoutes, revokeAccessOfUsers } from "@dembrane/agent-access";
 import { agenticRoutes } from "@dembrane/agentic";
 import { analysisRoutes, analysisRuntime, clientOf } from "@dembrane/analysis";
 import { posthogCapture } from "@dembrane/analytics";
@@ -56,7 +56,7 @@ import { reportRoutes } from "@dembrane/reports";
 import { privacyRoutes, staffRoutes } from "@dembrane/staff";
 import { statsRoutes } from "@dembrane/stats";
 import { FilesystemStorage, localStorageHandler } from "@dembrane/storage";
-import { queueSink, tenancyRoutes } from "@dembrane/tenancy";
+import { queueSink, stopRequiringSignIn, tenancyRoutes } from "@dembrane/tenancy";
 import { trainingRoutes } from "@dembrane/training";
 import { verifyRoutes } from "@dembrane/verify";
 import { webhookRoutes } from "@dembrane/webhooks";
@@ -264,12 +264,21 @@ export function buildApp(deps: Deps) {
       inviteSecret: deps.config.account.inviteHashSecret,
       logos: { objects: deps.files, location: deps.config.files.directusLocation },
       onProjectCreated: onboarding.projectCreated,
-      signIn: signInSetup(deps.auth, { callbackOrigin: signInCallbackOrigin(deps.config) }),
+      signIn: {
+        ...signInSetup(deps.auth, { callbackOrigin: signInCallbackOrigin(deps.config) }),
+        revokeAgentAccess: revokeAccessOfUsers,
+      },
     }),
   );
   app.route("/", billingRoutes(deps));
   app.route("/", mollieWebhookRoutes(deps));
-  app.route("/", staffRoutes(deps));
+  app.route(
+    "/",
+    staffRoutes({
+      ...deps,
+      signIn: { stopRequiring: (orgId, now) => stopRequiringSignIn(deps.db, orgId, now) },
+    }),
+  );
   app.route("/", trainingRoutes(deps));
   app.route(
     "/",
