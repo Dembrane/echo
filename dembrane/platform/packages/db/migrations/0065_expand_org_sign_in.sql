@@ -1,6 +1,6 @@
--- Sign-in with an organisation's own identity provider: one connection per organisation and
--- the email domains it speaks for. New tables only: nothing reads them before this release.
--- Safe to run twice.
+-- Sign-in with an organisation's own identity provider: one connection per organisation, the
+-- email domains it speaks for, and the tenant each session came through. New tables and one
+-- nullable column: nothing reads them before this release. Safe to run twice.
 CREATE TABLE IF NOT EXISTS "org_sso_connection" (
 	"org_id" uuid PRIMARY KEY NOT NULL,
 	"tenant_id" text NOT NULL,
@@ -65,4 +65,5 @@ END $$;
 --> statement-breakpoint
 CREATE UNIQUE INDEX IF NOT EXISTS "org_sso_domain_verified_unique" ON "org_sso_domain" USING btree ("domain") WHERE "org_sso_domain"."verified_at" is not null;
 --> statement-breakpoint
-CREATE INDEX IF NOT EXISTS "org_sso_domain_domain_index" ON "org_sso_domain" USING btree ("domain");
+CREATE INDEX IF NOT EXISTS "org_sso_domain_domain_index" ON "org_sso_domain" USING btree ("domain");--> statement-breakpoint
+ALTER TABLE "auth_session" ADD COLUMN IF NOT EXISTS "sso_tenant_id" text;
