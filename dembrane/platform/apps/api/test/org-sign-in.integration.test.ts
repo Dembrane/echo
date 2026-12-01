@@ -562,7 +562,6 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
       expect((await microsoft(o.member.email)).error).toBeNull();
       expect((await microsoft(`stranger@${o.domain}`)).error).toBe("no_access");
       expect(await trail(o.orgId, seen)).toMatchObject([
-        { action: "auth.sign_in_start" },
         { action: "auth.sso_sign_in", actorEmail: o.member.email, result: "ok" },
         { action: "auth.sso_sign_in", actorEmail: null, result: "failed" },
       ]);

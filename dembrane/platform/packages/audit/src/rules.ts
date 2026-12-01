@@ -446,7 +446,6 @@ export const AUTH_ACTIONS: Readonly<Record<string, string>> = {
   "/sign-in/email": "auth.sign_in",
   "/sign-in/email-otp": "auth.sign_in",
   "/sign-in/social": "auth.sign_in_start",
-  "/org-sign-in/start": "auth.sign_in_start",
   "/org-sign-in/callback": "auth.sso_sign_in",
   "/sign-up/email": "auth.sign_up",
   "/sign-out": "auth.sign_out",
@@ -492,6 +491,7 @@ export const AUTH_ACTIONS: Readonly<Record<string, string>> = {
 /** Sign-in routes that are not recorded, by the path under /api/auth. */
 export const AUTH_EXCLUDED: Readonly<Record<string, string>> = {
   "/org-sign-in/discover": "asks only how an address's domain signs in",
+  "/org-sign-in/start": "sends the browser to Microsoft; the callback records what came of it",
 };
 
 type Query = Readonly<Record<string, string>>;

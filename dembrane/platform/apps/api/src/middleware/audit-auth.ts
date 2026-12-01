@@ -26,7 +26,6 @@ const PLAIN_PATH = /^\/[a-z0-9-]+(\/[a-z0-9-]+)?$/;
 const SECOND_STEP = /^\/two-factor\/verify-/;
 /** Where Microsoft sends the browser back: a sign-in, or an admin testing the connection. */
 const ORG_CALLBACK = "/org-sign-in/callback";
-const ORG_START = "/org-sign-in/start";
 /** Routes whose success is a new session. */
 const SIGNS_IN = new Set(["/sign-in/email", "/sign-in/email-otp"]);
 /**
@@ -98,13 +97,6 @@ export function authAudit(
     const callback = path === ORG_CALLBACK;
     const reads = social || callback || path === "/verify-email";
     if (path in AUTH_EXCLUDED || (method !== "POST" && !(method === "GET" && reads))) return next();
-    // A test's start is no sign-in: the test is recorded when Microsoft answers.
-    if (path === ORG_START) {
-      const sent = (await guard(c, "auth body", () => smallJson(c.req.raw), null)) as {
-        test?: unknown;
-      } | null;
-      if (sent?.test === true) return next();
-    }
     const at = new Date();
 
     // Before the route runs: signing out and password resets destroy what says who it was.
