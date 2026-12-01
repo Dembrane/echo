@@ -1411,7 +1411,7 @@ msgid "Access history"
 msgstr "Access history"
 
 #: src/features/sidebar/views/org/OrgSettingsView.tsx:51
-#: src/components/roles/AccessReportPanel.tsx:333
+#: src/components/roles/AccessReportPanel.tsx:334
 msgid "Access report"
 msgstr "Access report"
 
@@ -2034,7 +2034,7 @@ msgstr "All kinds"
 msgid "All projects"
 msgstr "All projects"
 
-#: src/components/roles/AccessReportPanel.tsx:171
+#: src/components/roles/AccessReportPanel.tsx:172
 msgid "All projects that are not private"
 msgstr "All projects that are not private"
 
@@ -3056,7 +3056,7 @@ msgstr "Billing is managed by your organisation"
 msgid "Billing mode"
 msgstr "Billing mode"
 
-#: src/components/roles/AccessReportPanel.tsx:336
+#: src/components/roles/AccessReportPanel.tsx:337
 msgid "Blank fields were not recorded at the time."
 msgstr "Blank fields were not recorded at the time."
 
@@ -5299,7 +5299,7 @@ msgstr "dembrane staff left"
 msgid "dembrane staff requested access"
 msgstr "dembrane staff requested access"
 
-#: src/components/roles/AccessReportPanel.tsx:145
+#: src/components/roles/AccessReportPanel.tsx:148
 msgid "dembrane support"
 msgstr "dembrane support"
 
@@ -5588,7 +5588,7 @@ msgstr "Download audio and organise conversations"
 msgid "Download audio from conversations."
 msgstr "Download audio from conversations."
 
-#: src/components/roles/AccessReportPanel.tsx:353
+#: src/components/roles/AccessReportPanel.tsx:354
 msgid "Download CSV"
 msgstr "Download CSV"
 
@@ -6007,7 +6007,7 @@ msgstr "Enabled"
 msgid "Ended"
 msgstr "Ended"
 
-#: src/components/roles/AccessReportPanel.tsx:201
+#: src/components/roles/AccessReportPanel.tsx:202
 msgid "Ends {ends}"
 msgstr "Ends {ends}"
 
@@ -7182,7 +7182,7 @@ msgstr "Give someone a role on the workspace's members page."
 msgid "Give the session a title"
 msgstr "Give the session a title"
 
-#: src/components/roles/AccessReportPanel.tsx:195
+#: src/components/roles/AccessReportPanel.tsx:196
 msgid "Given by {giver}"
 msgstr "Given by {giver}"
 
@@ -7855,7 +7855,7 @@ msgstr "Invalid PIN or email. Please try again."
 #~ msgid "Invitation"
 #~ msgstr "Invitation"
 
-#: src/components/roles/AccessReportPanel.tsx:189
+#: src/components/roles/AccessReportPanel.tsx:190
 msgid "Invitation accepted {accepted}"
 msgstr "Invitation accepted {accepted}"
 
@@ -7943,7 +7943,7 @@ msgstr "Invite-only workspace"
 msgid "invited by {0}"
 msgstr "invited by {0}"
 
-#: src/components/roles/AccessReportPanel.tsx:185
+#: src/components/roles/AccessReportPanel.tsx:186
 msgid "Invited by {inviter}, accepted {accepted}"
 msgstr "Invited by {inviter}, accepted {accepted}"
 
@@ -9584,7 +9584,7 @@ msgstr "Needs attention"
 msgid "Needs review"
 msgstr "Needs review"
 
-#: src/components/roles/AccessReportPanel.tsx:280
+#: src/components/roles/AccessReportPanel.tsx:281
 msgid "Needs the {plan} plan"
 msgstr "Needs the {plan} plan"
 
@@ -9743,7 +9743,7 @@ msgstr "Next page"
 
 #: src/routes/onboarding/OnboardingRoute.tsx:584
 #: src/routes/onboarding/OnboardingRoute.tsx:598
-#: src/components/roles/AccessReportPanel.tsx:292
+#: src/components/roles/AccessReportPanel.tsx:293
 msgid "No"
 msgstr "No"
 
@@ -10042,7 +10042,7 @@ msgstr "No one is auto-blocked for non-payment. Watch failed charges here and fo
 msgid "No one matches that filter."
 msgstr "No one matches that filter."
 
-#: src/components/roles/AccessReportPanel.tsx:228
+#: src/components/roles/AccessReportPanel.tsx:229
 msgid "No one matches that search."
 msgstr "No one matches that search."
 
@@ -10547,7 +10547,7 @@ msgstr "Observers are only available in workspaces for an external client. Pick 
 msgid "off"
 msgstr "off"
 
-#: src/components/roles/AccessReportPanel.tsx:217
+#: src/components/roles/AccessReportPanel.tsx:218
 #: src/components/project/PortalSettingsOverview.tsx:63
 #: src/components/agent-access/YourOrganisations.tsx:36
 msgid "Off"
@@ -10585,7 +10585,7 @@ msgid "on"
 msgstr "on"
 
 #: src/routes/admin/FreeLimitsPanel.tsx:94
-#: src/components/roles/AccessReportPanel.tsx:216
+#: src/components/roles/AccessReportPanel.tsx:217
 #: src/components/project/PortalSettingsOverview.tsx:59
 #: src/components/agent-access/YourOrganisations.tsx:36
 msgid "On"
@@ -11475,7 +11475,7 @@ msgstr "Pending invites | dembrane"
 #~ msgstr "people"
 
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:734
-#: src/components/roles/AccessReportPanel.tsx:344
+#: src/components/roles/AccessReportPanel.tsx:345
 msgid "People"
 msgstr "People"
 
@@ -11504,7 +11504,7 @@ msgstr "Percent"
 msgid "Period"
 msgstr "Period"
 
-#: src/components/roles/AccessReportPanel.tsx:257
+#: src/components/roles/AccessReportPanel.tsx:258
 msgid "Permission"
 msgstr "Permission"
 
@@ -13589,7 +13589,7 @@ msgstr "Role updated"
 msgid "Roles"
 msgstr "Roles"
 
-#: src/components/roles/AccessReportPanel.tsx:345
+#: src/components/roles/AccessReportPanel.tsx:346
 msgid "Roles and permissions"
 msgstr "Roles and permissions"
 
@@ -14703,7 +14703,7 @@ msgstr "Show less"
 
 #: src/features/sidebar/views/InboxView.tsx:581
 #: src/components/workspace/SupportAccessSection.tsx:206
-#: src/components/roles/AccessReportPanel.tsx:234
+#: src/components/roles/AccessReportPanel.tsx:235
 #: src/components/inbox/Inbox.tsx:493
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:237
 #: src/components/chat/CanvasSuggestionCard.tsx:303
@@ -18849,7 +18849,7 @@ msgstr "Who holds a stake, and how they relate."
 msgid "Who on your team holds a current training license. Book a training from your organisation's Training view."
 msgstr "Who on your team holds a current training license. Book a training from your organisation's Training view."
 
-#: src/components/roles/AccessReportPanel.tsx:162
+#: src/components/roles/AccessReportPanel.tsx:163
 msgid "Whole organisation"
 msgstr "Whole organisation"
 
@@ -19098,7 +19098,7 @@ msgstr "Wrong sources"
 
 #: src/routes/onboarding/OnboardingRoute.tsx:583
 #: src/routes/onboarding/OnboardingRoute.tsx:597
-#: src/components/roles/AccessReportPanel.tsx:292
+#: src/components/roles/AccessReportPanel.tsx:293
 msgid "Yes"
 msgstr "Yes"
 

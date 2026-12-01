@@ -1411,7 +1411,7 @@ msgid "Access history"
 msgstr "Historie přístupů"
 
 #: src/features/sidebar/views/org/OrgSettingsView.tsx:51
-#: src/components/roles/AccessReportPanel.tsx:333
+#: src/components/roles/AccessReportPanel.tsx:334
 msgid "Access report"
 msgstr "Zpráva o přístupu"
 
@@ -2034,7 +2034,7 @@ msgstr "Všechny druhy"
 msgid "All projects"
 msgstr "All projects"
 
-#: src/components/roles/AccessReportPanel.tsx:171
+#: src/components/roles/AccessReportPanel.tsx:172
 msgid "All projects that are not private"
 msgstr "Všechny projekty, které nejsou soukromé"
 
@@ -3056,7 +3056,7 @@ msgstr "Fakturaci spravuje vaše organizace"
 msgid "Billing mode"
 msgstr "Režim fakturace"
 
-#: src/components/roles/AccessReportPanel.tsx:336
+#: src/components/roles/AccessReportPanel.tsx:337
 msgid "Blank fields were not recorded at the time."
 msgstr "Prázdná pole se tehdy nezaznamenávala."
 
@@ -5299,7 +5299,7 @@ msgstr "Tým dembrane se odpojil"
 msgid "dembrane staff requested access"
 msgstr "Tým dembrane požádal o přístup"
 
-#: src/components/roles/AccessReportPanel.tsx:145
+#: src/components/roles/AccessReportPanel.tsx:148
 msgid "dembrane support"
 msgstr "Podpora dembrane"
 
@@ -5588,7 +5588,7 @@ msgstr "Stahuj audio a organizuj rozhovory"
 msgid "Download audio from conversations."
 msgstr "Stáhněte si zvuk z rozhovorů."
 
-#: src/components/roles/AccessReportPanel.tsx:353
+#: src/components/roles/AccessReportPanel.tsx:354
 msgid "Download CSV"
 msgstr "Stáhnout CSV"
 
@@ -6007,7 +6007,7 @@ msgstr "Enabled"
 msgid "Ended"
 msgstr "Ukončeno"
 
-#: src/components/roles/AccessReportPanel.tsx:201
+#: src/components/roles/AccessReportPanel.tsx:202
 msgid "Ends {ends}"
 msgstr "Končí {ends}"
 
@@ -7182,7 +7182,7 @@ msgstr "Roli přidělíte na stránce členů pracovního prostoru."
 msgid "Give the session a title"
 msgstr "Pojmenujte relaci"
 
-#: src/components/roles/AccessReportPanel.tsx:195
+#: src/components/roles/AccessReportPanel.tsx:196
 msgid "Given by {giver}"
 msgstr "Udělil(a) {giver}"
 
@@ -7855,7 +7855,7 @@ msgstr "Neplatný PIN nebo e-mail. Zkuste to prosím znovu."
 #~ msgid "Invitation"
 #~ msgstr "Invitation"
 
-#: src/components/roles/AccessReportPanel.tsx:189
+#: src/components/roles/AccessReportPanel.tsx:190
 msgid "Invitation accepted {accepted}"
 msgstr "Pozvánka přijata {accepted}"
 
@@ -7943,7 +7943,7 @@ msgstr "Pracovní prostor jen na pozvání"
 msgid "invited by {0}"
 msgstr "invited by {0}"
 
-#: src/components/roles/AccessReportPanel.tsx:185
+#: src/components/roles/AccessReportPanel.tsx:186
 msgid "Invited by {inviter}, accepted {accepted}"
 msgstr "Pozval(a) {inviter}, přijato {accepted}"
 
@@ -9584,7 +9584,7 @@ msgstr "Needs attention"
 msgid "Needs review"
 msgstr "Ke kontrole"
 
-#: src/components/roles/AccessReportPanel.tsx:280
+#: src/components/roles/AccessReportPanel.tsx:281
 msgid "Needs the {plan} plan"
 msgstr "Vyžaduje tarif {plan}"
 
@@ -9743,7 +9743,7 @@ msgstr "Další stránka"
 
 #: src/routes/onboarding/OnboardingRoute.tsx:584
 #: src/routes/onboarding/OnboardingRoute.tsx:598
-#: src/components/roles/AccessReportPanel.tsx:292
+#: src/components/roles/AccessReportPanel.tsx:293
 msgid "No"
 msgstr "Ne"
 
@@ -10042,7 +10042,7 @@ msgstr "Nikdo není automaticky blokován z důvodu neplacení. Zde můžete sle
 msgid "No one matches that filter."
 msgstr "No one matches that filter."
 
-#: src/components/roles/AccessReportPanel.tsx:228
+#: src/components/roles/AccessReportPanel.tsx:229
 msgid "No one matches that search."
 msgstr "Hledání neodpovídá nikdo."
 
@@ -10547,7 +10547,7 @@ msgstr "Pozorovatelé jsou k dispozici pouze v pracovních prostorech pro extern
 msgid "off"
 msgstr "vypnuto"
 
-#: src/components/roles/AccessReportPanel.tsx:217
+#: src/components/roles/AccessReportPanel.tsx:218
 #: src/components/project/PortalSettingsOverview.tsx:63
 #: src/components/agent-access/YourOrganisations.tsx:36
 msgid "Off"
@@ -10585,7 +10585,7 @@ msgid "on"
 msgstr "zapnuto"
 
 #: src/routes/admin/FreeLimitsPanel.tsx:94
-#: src/components/roles/AccessReportPanel.tsx:216
+#: src/components/roles/AccessReportPanel.tsx:217
 #: src/components/project/PortalSettingsOverview.tsx:59
 #: src/components/agent-access/YourOrganisations.tsx:36
 msgid "On"
@@ -11475,7 +11475,7 @@ msgstr "Pending invites | dembrane"
 #~ msgstr "people"
 
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:734
-#: src/components/roles/AccessReportPanel.tsx:344
+#: src/components/roles/AccessReportPanel.tsx:345
 msgid "People"
 msgstr "People"
 
@@ -11504,7 +11504,7 @@ msgstr "Percent"
 msgid "Period"
 msgstr "Period"
 
-#: src/components/roles/AccessReportPanel.tsx:257
+#: src/components/roles/AccessReportPanel.tsx:258
 msgid "Permission"
 msgstr "Oprávnění"
 
@@ -13589,7 +13589,7 @@ msgstr "Role updated"
 msgid "Roles"
 msgstr "Role"
 
-#: src/components/roles/AccessReportPanel.tsx:345
+#: src/components/roles/AccessReportPanel.tsx:346
 msgid "Roles and permissions"
 msgstr "Role a oprávnění"
 
@@ -14703,7 +14703,7 @@ msgstr "Show less"
 
 #: src/features/sidebar/views/InboxView.tsx:581
 #: src/components/workspace/SupportAccessSection.tsx:206
-#: src/components/roles/AccessReportPanel.tsx:234
+#: src/components/roles/AccessReportPanel.tsx:235
 #: src/components/inbox/Inbox.tsx:493
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:237
 #: src/components/chat/CanvasSuggestionCard.tsx:303
@@ -18849,7 +18849,7 @@ msgstr "Kdo je zúčastněnou stranou a jaké jsou vzájemné vztahy."
 msgid "Who on your team holds a current training license. Book a training from your organisation's Training view."
 msgstr "Kdo z vašeho týmu má platnou licenci ke školení. Školení si můžete zarezervovat v zobrazení Školení vaší organizace."
 
-#: src/components/roles/AccessReportPanel.tsx:162
+#: src/components/roles/AccessReportPanel.tsx:163
 msgid "Whole organisation"
 msgstr "Celá organizace"
 
@@ -19098,7 +19098,7 @@ msgstr "Nesprávné zdroje"
 
 #: src/routes/onboarding/OnboardingRoute.tsx:583
 #: src/routes/onboarding/OnboardingRoute.tsx:597
-#: src/components/roles/AccessReportPanel.tsx:292
+#: src/components/roles/AccessReportPanel.tsx:293
 msgid "Yes"
 msgstr "Ano"
 
