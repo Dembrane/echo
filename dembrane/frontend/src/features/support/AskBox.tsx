@@ -111,68 +111,74 @@ export function AskBox({
 			<TextInput
 				label={t`Subject`}
 				placeholder={t`What do you need help with?`}
-				variant="unstyled"
 				size="md"
 				value={subject}
 				onChange={(e) => setSubject(e.currentTarget.value)}
 				maxLength={255}
-				classNames={{
-					input: `${classes.askSubject} ${classes.askInput}`,
-					label: classes.askLabel,
-				}}
-			/>
-			<Textarea
-				ref={details}
-				label={t`Details`}
-				placeholder={t`Tell us more. Paste a screenshot here to attach it.`}
-				variant="unstyled"
 				classNames={{ input: classes.askInput, label: classes.askLabel }}
-				value={body}
-				onChange={(e) => setBody(e.currentTarget.value)}
-				onPaste={images.onPaste}
-				autosize
-				minRows={2}
-				maxRows={12}
-				maxLength={8000}
 			/>
-			<ImageDraftList drafts={images} />
-			<AboutPicker things={things} chosen={about} onChoose={setAboutPick} />
-			<div className={classes.askBar}>
-				<div className={classes.askField}>
-					<Text size="xs" c="dimmed" id="support-ask-kind">
-						<Trans>What is it?</Trans>
-					</Text>
-					{/* One radio group: a single Tab stop, arrow keys move the choice. */}
-					<SegmentedControl
-						aria-labelledby="support-ask-kind"
-						data={TOPIC_ORDER.map((k) => ({
-							label: categoryLabel(k),
-							value: k,
-						}))}
-						value={topic ?? ""}
-						onChange={(v) => setTopic(v as Topic)}
-						radius={0}
-						size="xs"
-						className={classes.askKind}
-						data-unset={topic === null || undefined}
-					/>
-				</div>
-				{places.length > 0 && (
-					<div className={`${classes.askField} ${classes.where}`}>
-						<Text size="xs" c="dimmed" id="support-ask-where">
-							<Trans>Workspace</Trans>
+			{/* Details beside what it is and where; stacked on a phone. */}
+			<div className={classes.askGrid}>
+				<Textarea
+					ref={details}
+					label={t`Details`}
+					placeholder={t`Tell us more. What did you expect, what happened?`}
+					classNames={{ input: classes.askInput, label: classes.askLabel }}
+					value={body}
+					onChange={(e) => setBody(e.currentTarget.value)}
+					onPaste={images.onPaste}
+					autosize
+					minRows={5}
+					maxRows={14}
+					maxLength={8000}
+				/>
+				<div className={classes.askSide}>
+					<div className={classes.askField}>
+						<Text size="xs" c="dimmed" id="support-ask-kind">
+							<Trans>What is it?</Trans>
 						</Text>
-						<Select
-							aria-labelledby="support-ask-where"
-							data={places.map(workspaceOption)}
-							value={where}
-							onChange={setPicked}
-							allowDeselect={false}
+						{/* One radio group: a single Tab stop, arrow keys move the choice. */}
+						<SegmentedControl
+							aria-labelledby="support-ask-kind"
+							data={TOPIC_ORDER.map((k) => ({
+								label: categoryLabel(k),
+								value: k,
+							}))}
+							value={topic ?? ""}
+							onChange={(v) => setTopic(v as Topic)}
+							radius={0}
 							size="xs"
+							fullWidth
+							className={classes.askKind}
+							data-unset={topic === null || undefined}
 						/>
 					</div>
-				)}
+					{places.length > 0 && (
+						<div className={classes.askField}>
+							<Text size="xs" c="dimmed" id="support-ask-where">
+								<Trans>Workspace</Trans>
+							</Text>
+							<Select
+								aria-labelledby="support-ask-where"
+								data={places.map(workspaceOption)}
+								value={where}
+								onChange={setPicked}
+								allowDeselect={false}
+								classNames={{ input: classes.askInput }}
+							/>
+						</div>
+					)}
+				</div>
 			</div>
+			<ImageDraftList drafts={images} />
+			{/* Images: a quiet drop area, also the reminder that pasting works. */}
+			<div className={classes.askImages}>
+				<AddImagesButton drafts={images} variant="subtle" />
+				<Text size="xs" c="dimmed">
+					<Trans>or paste a screenshot into Details.</Trans>
+				</Text>
+			</div>
+			<AboutPicker things={things} chosen={about} onChoose={setAboutPick} />
 			{raise.error && <ErrorNotice error={raise.error} />}
 			<div className={classes.askSend}>
 				<Button
@@ -183,7 +189,6 @@ export function AskBox({
 				>
 					<Trans>Send</Trans>
 				</Button>
-				<AddImagesButton drafts={images} variant="subtle" />
 				<Text size="xs" c="dimmed" className={classes.askWho}>
 					<Trans>You, your admins and dembrane can see this ticket.</Trans>
 				</Text>

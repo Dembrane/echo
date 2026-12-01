@@ -5459,7 +5459,7 @@ msgstr "Beschrijving"
 msgid "Destination workspace"
 msgstr "Doelwerkruimte"
 
-#: src/features/support/AskBox.tsx:126
+#: src/features/support/AskBox.tsx:124
 #: src/features/support/staff/InboxPanel.tsx:223
 msgid "Details"
 msgstr "Details"
@@ -11219,6 +11219,10 @@ msgstr "of"
 msgid "Or choose a time"
 msgstr "Of kies een tijd"
 
+#: src/features/support/AskBox.tsx:178
+msgid "or paste a screenshot into Details."
+msgstr "of plak een screenshot in Details."
+
 #: src/components/common/FeedbackPortalModal.tsx:131
 msgid "Or prefer to chat directly?"
 msgstr "Of liever direct chatten?"
@@ -14568,7 +14572,7 @@ msgstr "Self-serve"
 #: src/routes/project/chat/ProjectChatRoute.tsx:1001
 #: src/routes/project/chat/NewChatRoute.tsx:656
 #: src/features/support/SupportTicketRoute.tsx:329
-#: src/features/support/AskBox.tsx:184
+#: src/features/support/AskBox.tsx:190
 #: src/components/feedback/ResponseFeedbackControls.tsx:219
 #: src/components/chat/AgenticChatPanel.tsx:2346
 msgid "Send"
@@ -16047,8 +16051,12 @@ msgstr "Vertel de beheerders van de werkruimte waarvoor je toegang nodig hebt. D
 #~ msgstr "Vertel ons meer"
 
 #: src/features/support/AskBox.tsx:127
-msgid "Tell us more. Paste a screenshot here to attach it."
-msgstr "Vertel ons meer. Plak hier een screenshot om bij te voegen."
+#~ msgid "Tell us more. Paste a screenshot here to attach it."
+#~ msgstr "Vertel ons meer. Plak hier een screenshot om bij te voegen."
+
+#: src/features/support/AskBox.tsx:125
+msgid "Tell us more. What did you expect, what happened?"
+msgstr "Vertel ons meer. Wat verwachtte je en wat gebeurde er?"
 
 #: src/components/workspace/FreeAllowanceCard.tsx:174
 #: src/components/workspace/FeatureGatePopover.tsx:115
@@ -17460,7 +17468,7 @@ msgid "To resolve:"
 msgstr "Op te lossen:"
 
 #. placeholder {0}: listOf(missing, language)
-#: src/features/support/AskBox.tsx:198
+#: src/features/support/AskBox.tsx:203
 msgid "To send, add {0}."
 msgstr "Voeg {0} toe om te versturen."
 
@@ -19100,7 +19108,7 @@ msgstr "Waar gaat het over, wie doet er mee en waar is het? Je kunt ook de agend
 msgid "What is it about?"
 msgstr "Waar gaat het over?"
 
-#: src/features/support/AskBox.tsx:143
+#: src/features/support/AskBox.tsx:138
 msgid "What is it?"
 msgstr "Wat is het?"
 
@@ -19424,7 +19432,7 @@ msgstr "Bezig met je antwoord..."
 #: src/routes/admin/AdminSettingsRoute.tsx:1385
 #: src/routes/admin/AdminSettingsRoute.tsx:1933
 #: src/features/support/parts.tsx:113
-#: src/features/support/AskBox.tsx:163
+#: src/features/support/AskBox.tsx:159
 #: src/features/support/staff/StaffNewTicketModal.tsx:101
 #: src/features/sidebar/hooks/useSearchHits.ts:166
 #: src/components/workspace/OrganisationUsageRollup.tsx:382
@@ -19875,7 +19883,7 @@ msgid "You, the admins of {place} and dembrane can see this ticket."
 msgstr "Jij, de beheerders van {place} en dembrane kunnen deze ticket zien."
 
 #: src/features/support/labels.ts:90
-#: src/features/support/AskBox.tsx:188
+#: src/features/support/AskBox.tsx:193
 msgid "You, your admins and dembrane can see this ticket."
 msgstr "Jij, je beheerders en dembrane kunnen dit ticket zien."
 

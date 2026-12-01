@@ -5462,7 +5462,7 @@ msgstr "Description"
 msgid "Destination workspace"
 msgstr "Cílový pracovní prostor"
 
-#: src/features/support/AskBox.tsx:126
+#: src/features/support/AskBox.tsx:124
 #: src/features/support/staff/InboxPanel.tsx:223
 msgid "Details"
 msgstr "Podrobnosti"
@@ -11222,6 +11222,10 @@ msgstr "or"
 msgid "Or choose a time"
 msgstr "Nebo vyberte čas"
 
+#: src/features/support/AskBox.tsx:178
+msgid "or paste a screenshot into Details."
+msgstr "nebo vložte snímek obrazovky do Podrobností."
+
 #: src/components/common/FeedbackPortalModal.tsx:131
 msgid "Or prefer to chat directly?"
 msgstr "Or prefer to chat directly?"
@@ -14571,7 +14575,7 @@ msgstr "Samoobslužné"
 #: src/routes/project/chat/ProjectChatRoute.tsx:1001
 #: src/routes/project/chat/NewChatRoute.tsx:656
 #: src/features/support/SupportTicketRoute.tsx:329
-#: src/features/support/AskBox.tsx:184
+#: src/features/support/AskBox.tsx:190
 #: src/components/feedback/ResponseFeedbackControls.tsx:219
 #: src/components/chat/AgenticChatPanel.tsx:2346
 msgid "Send"
@@ -16050,8 +16054,12 @@ msgstr "Sdělte správcům pracovního prostoru, k čemu přístup potřebujete.
 #~ msgstr "Řekněte nám víc"
 
 #: src/features/support/AskBox.tsx:127
-msgid "Tell us more. Paste a screenshot here to attach it."
-msgstr "Řekněte nám víc. Vložením snímku obrazovky sem jej přiložíte."
+#~ msgid "Tell us more. Paste a screenshot here to attach it."
+#~ msgstr "Řekněte nám víc. Vložením snímku obrazovky sem jej přiložíte."
+
+#: src/features/support/AskBox.tsx:125
+msgid "Tell us more. What did you expect, what happened?"
+msgstr "Povězte nám víc. Co jste očekávali a co se stalo?"
 
 #: src/components/workspace/FreeAllowanceCard.tsx:174
 #: src/components/workspace/FeatureGatePopover.tsx:115
@@ -17463,7 +17471,7 @@ msgid "To resolve:"
 msgstr "K vyřešení:"
 
 #. placeholder {0}: listOf(missing, language)
-#: src/features/support/AskBox.tsx:198
+#: src/features/support/AskBox.tsx:203
 msgid "To send, add {0}."
 msgstr "Pro odeslání přidejte {0}."
 
@@ -19105,7 +19113,7 @@ msgstr "O čem to je, kdo se účastní a kde? Můžete také vložit program ne
 msgid "What is it about?"
 msgstr "Čeho se to týká?"
 
-#: src/features/support/AskBox.tsx:143
+#: src/features/support/AskBox.tsx:138
 msgid "What is it?"
 msgstr "O co jde?"
 
@@ -19429,7 +19437,7 @@ msgstr "Pracujeme na vaší odpovědi..."
 #: src/routes/admin/AdminSettingsRoute.tsx:1385
 #: src/routes/admin/AdminSettingsRoute.tsx:1933
 #: src/features/support/parts.tsx:113
-#: src/features/support/AskBox.tsx:163
+#: src/features/support/AskBox.tsx:159
 #: src/features/support/staff/StaffNewTicketModal.tsx:101
 #: src/features/sidebar/hooks/useSearchHits.ts:166
 #: src/components/workspace/OrganisationUsageRollup.tsx:382
@@ -19880,7 +19888,7 @@ msgid "You, the admins of {place} and dembrane can see this ticket."
 msgstr "Tento požadavek můžete vidět vy, správci {place} a dembrane."
 
 #: src/features/support/labels.ts:90
-#: src/features/support/AskBox.tsx:188
+#: src/features/support/AskBox.tsx:193
 msgid "You, your admins and dembrane can see this ticket."
 msgstr "Tento požadavek vidíte vy, vaši správci a dembrane."
 

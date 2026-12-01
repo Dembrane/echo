@@ -6,31 +6,26 @@
 	margin-bottom: 20px;
 }
 
-/* A new ticket, written in place: a card between two rules. */
-/* A card to write in: rules above and below. */
+/* A new ticket: a white card of labelled fields, as a form to fill in. */
 .ask {
 	background: var(--app-surface);
-	border-bottom: var(--app-stroke) solid var(--app-quiet);
-	border-top: var(--app-stroke) solid var(--app-quiet);
 	display: flex;
 	flex-direction: column;
-	gap: 6px;
-	padding: 12px 16px 14px;
+	gap: 20px;
+	padding: 24px 28px 22px;
 }
 
-.askSubject {
-	font-size: var(--mantine-font-size-lg);
-	font-weight: 300;
+/* Details on the left; what it is and where beside it. */
+.askGrid {
+	display: grid;
+	gap: 20px 32px;
+	grid-template-columns: minmax(0, 1fr) 320px;
 }
 
-/* What it is and where, each labelled; it wraps on narrow screens. */
-.askBar {
-	align-items: flex-start;
-	border-top: var(--app-stroke) solid var(--app-quiet);
+.askSide {
 	display: flex;
-	flex-wrap: wrap;
-	gap: 12px 32px;
-	padding-top: 10px;
+	flex-direction: column;
+	gap: 20px;
 }
 
 /* Nothing picked yet: no option looks chosen. */
@@ -43,38 +38,42 @@
 	color: var(--app-muted);
 	font-size: var(--app-font-size-xs);
 	font-weight: inherit;
-	margin-bottom: 2px;
+	margin-bottom: 6px;
 }
 
-/* The ask box's fields are unboxed, so focus draws an action-colour outline. */
-.askInput:focus {
-	outline: var(--app-stroke) solid var(--app-action);
-	outline-offset: 4px;
+/* Fields sit on the page tint inside the white card. */
+.ask .askInput {
+	background: var(--app-background);
 }
 
-/* A labelled choice: what it is, and where. */
 .askField {
 	display: flex;
 	flex-direction: column;
-	gap: 4px;
+	gap: 6px;
 }
 
-.where {
-	flex: 0 1 280px;
-	min-width: 180px;
+/* Images: a dashed drop area. */
+.askImages {
+	align-items: center;
+	border: var(--app-stroke) dashed var(--app-control-rule);
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 10px;
+	padding: 10px 14px;
 }
 
 .askWho {
 	flex: 1 1 200px;
 }
 
-/* The one pill leads its row, with who can see the ticket beside it. */
+/* The one pill leads the footer, with who can see the ticket and what goes with it. */
 .askSend {
 	align-items: center;
+	border-top: var(--app-stroke) solid var(--app-quiet);
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px 14px;
-	padding-top: 4px;
+	gap: 8px 16px;
+	padding-top: 16px;
 }
 
 .desk {
@@ -446,6 +445,17 @@ a.row:hover,
 }
 
 @media (max-width: 40em) {
+	.ask {
+		padding: 18px 16px;
+	}
+	.askGrid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	/* The three kinds share the width and may wrap rather than be cut off. */
+	.askKind :global(.mantine-SegmentedControl-label) {
+		padding-inline: 4px;
+		white-space: normal;
+	}
 	.after {
 		margin-left: 0;
 	}
