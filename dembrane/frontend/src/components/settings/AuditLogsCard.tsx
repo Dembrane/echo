@@ -4,7 +4,6 @@ import {
 	ActionIcon,
 	Badge,
 	Button,
-	Code,
 	Group,
 	Menu,
 	MultiSelect,
@@ -16,26 +15,19 @@ import {
 	Switch,
 	Table,
 	Text,
+	TextInput,
 	Title,
+	UnstyledButton,
 } from "@mantine/core";
 import {
 	ArrowClockwiseIcon,
 	ArrowDownIcon,
-	ArrowsDownUpIcon,
 	ArrowUpIcon,
-	DatabaseIcon,
 	DownloadSimpleIcon,
 	FileCsvIcon,
 	FileJsIcon,
 } from "@phosphor-icons/react";
-import {
-	type ColumnDef,
-	flexRender,
-	getCoreRowModel,
-	type SortingState,
-	useReactTable,
-} from "@tanstack/react-table";
-import { Fragment, useCallback, useMemo, useState } from "react";
+import { useState } from "react";
 import { toast } from "@/components/common/Toaster";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { notifyError } from "@/components/error/notifyError";
@@ -47,288 +39,151 @@ import {
 	useAuditLogMetadata,
 	useAuditLogsExport,
 	useAuditLogsQuery,
+	useAuditRetention,
+	useSetAuditRetention,
 } from "./hooks";
 
 const PAGE_SIZE_OPTIONS = ["10", "25", "50"];
 const DEFAULT_PAGE_SIZE = 25;
+/** The Select's value for your own actions; organisations use their id. */
+const OWN = "own";
 
-const ACTION_BADGE_COLORS: Record<string, string> = {
-	create: "green",
-	delete: "red",
-	login: "grape",
-	update: "blue",
-};
+const NO_FILTERS = {
+	actions: [] as string[],
+	from: "",
+	person: null,
+	projectId: null,
+	to: "",
+	workspaceId: null,
+} satisfies Omit<AuditLogFilters, "orgId">;
 
-const extractDeltas = (entry: AuditLogEntry) => {
-	return (entry.revisions ?? [])
-		.map((revision) => revision?.delta)
-		.filter((delta): delta is Record<string, unknown> => {
-			return !!delta && Object.keys(delta).length > 0;
-		});
-};
+const RESULT_COLORS = { denied: "orange", failed: "red", ok: "gray" } as const;
 
 const formatTimestamp = (value: string) => {
 	const date = new Date(value);
 	if (Number.isNaN(date.getTime())) return value;
 	return new Intl.DateTimeFormat(undefined, {
 		dateStyle: "medium",
-		timeStyle: "short",
+		timeStyle: "medium",
 	}).format(date);
 };
 
-const getActorLabel = (entry: AuditLogEntry) => {
-	const name = [entry.user?.first_name, entry.user?.last_name]
-		.filter(Boolean)
-		.join(" ")
-		.trim();
+const resultLabel = (result: AuditLogEntry["result"]) =>
+	result === "ok" ? t`Succeeded` : result === "denied" ? t`Refused` : t`Failed`;
 
-	if (name.length > 0) return name;
-	if (entry.user?.email) return entry.user.email;
-	return t`System`;
+/** Who acted: the address where one is known, otherwise what kind of caller it was. */
+const actorLabel = ({ actor }: AuditLogEntry) => {
+	if (actor.email) return actor.email;
+	if (actor.kind === "participant") return t`Participant`;
+	if (actor.kind === "system") return t`System`;
+	return t`Unknown`;
 };
 
-const toSelectData = (options: AuditLogOption[]) =>
-	options.map((option) => ({
-		label: `${option.label} (${option.count})`,
+const toSelectData = (options: AuditLogOption[] | undefined) =>
+	(options ?? []).map((option) => ({
+		label: `${option.label ?? option.value} (${option.count})`,
 		value: option.value,
 	}));
 
+const RetentionSetting = ({ orgId }: { orgId: string }) => {
+	const { data, error, isError } = useAuditRetention(orgId);
+	const save = useSetAuditRetention();
+
+	if (isError) return <ErrorNotice error={error} />;
+	if (!data) return <Skeleton height={36} width={240} />;
+
+	const months = Array.from(
+		{ length: data.max_months - data.min_months + 1 },
+		(_, i) => data.min_months + i,
+	);
+	const today = new Date().toISOString().slice(0, 10);
+	const held = data.hold_until !== null && data.hold_until >= today;
+	const holdUntil = data.hold_until;
+	const holdMonths = data.hold_months;
+
+	return (
+		<Stack gap={4}>
+			<Select
+				label={t`Keep entries for`}
+				description={t`Older entries are removed every night.`}
+				data={months.map((n) => ({ label: t`${n} months`, value: String(n) }))}
+				value={String(data.months)}
+				onChange={(value) => {
+					if (!value || Number(value) === data.months) return;
+					save.mutate(
+						{ months: Number(value), orgId },
+						{
+							onError: (saveError) => void notifyError(saveError),
+							onSuccess: () => toast.success(t`Saved`),
+						},
+					);
+				}}
+				allowDeselect={false}
+				disabled={save.isPending}
+				className="w-[260px]"
+			/>
+			{held ? (
+				<Text size="sm">
+					<Trans>
+						On hold until {holdUntil}: entries are kept for {holdMonths} months.
+					</Trans>
+				</Text>
+			) : null}
+		</Stack>
+	);
+};
+
 export const AuditLogsCard = () => {
-	const [selectedActions, setSelectedActions] = useState<string[]>([]);
-	const [selectedCollections, setSelectedCollections] = useState<string[]>([]);
+	// Null until chosen: someone who runs an organisation starts on its trail.
+	const [chosen, setChosen] = useState<string | null>(null);
+	const [filters, setFilters] =
+		useState<Omit<AuditLogFilters, "orgId">>(NO_FILTERS);
 	const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
 	// One cursor per page visited, the first page has none; going back drops the last.
 	const [cursors, setCursors] = useState<(number | null)[]>([null]);
-	const pageIndex = cursors.length - 1;
+	const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
 	const [showIps, setShowIps] = useState(false);
-	const [expandedRows, setExpandedRows] = useState<Set<number>>(
-		() => new Set(),
-	);
-	const [sorting, setSorting] = useState<SortingState>([
-		{
-			desc: true,
-			id: "timestamp",
-		},
-	]);
+	const pageIndex = cursors.length - 1;
 
-	const activeSort = sorting[0];
-	const sortDirection: "asc" | "desc" =
-		activeSort?.id === "timestamp" && activeSort?.desc === false
-			? "asc"
-			: "desc";
-
-	const toggleRowExpansion = useCallback((id: number) => {
-		setExpandedRows((prev) => {
-			const next = new Set(prev);
-			if (next.has(id)) {
-				next.delete(id);
-			} else {
-				next.add(id);
-			}
-			return next;
-		});
-	}, []);
-
-	const isRowExpanded = useCallback(
-		(id: number) => {
-			return expandedRows.has(id);
-		},
-		[expandedRows],
-	);
-
-	const filters: AuditLogFilters = useMemo(
-		() => ({
-			actions: selectedActions,
-			collections: selectedCollections,
-		}),
-		[selectedActions, selectedCollections],
-	);
+	const own = useAuditLogMetadata(null);
+	const organisations = own.data?.organisations ?? [];
+	const view = chosen ?? organisations[0]?.id ?? OWN;
+	const orgId = view === OWN ? null : view;
+	// Which view to open on is known once the organisations are.
+	const ready = chosen !== null || !own.isLoading;
+	const metadata = useAuditLogMetadata(orgId, ready);
+	const current: AuditLogFilters = { ...filters, orgId };
 
 	const { data, error, isError, isFetching, isLoading, refetch } =
 		useAuditLogsQuery({
 			cursor: cursors[pageIndex] ?? null,
-			filters,
+			enabled: ready,
+			filters: current,
 			pageSize,
 			sortDirection,
 		});
-
-	const { data: metadata, isLoading: isMetadataLoading } =
-		useAuditLogMetadata();
-
 	const exportMutation = useAuditLogsExport();
 
+	const rows = data?.items ?? [];
 	const hasMore = data?.has_more ?? false;
 	const nextCursor = data?.next_cursor ?? null;
-	const tableData = data?.items ?? [];
-	const displayedRows = useMemo(() => {
-		if (tableData.length <= 1) return tableData;
-		return [...tableData].sort((a, b) => {
-			const aTime = new Date(a.timestamp).getTime();
-			const bTime = new Date(b.timestamp).getTime();
-			return sortDirection === "asc" ? aTime - bTime : bTime - aTime;
-		});
-	}, [tableData, sortDirection]);
-	const goToFirstPage = useCallback(() => setCursors([null]), []);
+	const loading = !ready || isLoading;
+	const displayFrom = rows.length === 0 ? 0 : pageIndex * pageSize + 1;
+	const displayTo = pageIndex * pageSize + rows.length;
 
-	const columns = useMemo<ColumnDef<AuditLogEntry>[]>(
-		() => [
-			{
-				accessorKey: "action",
-				cell: ({ row }) => (
-					<Badge
-						variant="light"
-						color={
-							ACTION_BADGE_COLORS[row.original.action?.toLowerCase() ?? ""] ??
-							"gray"
-						}
-						size="sm"
-						className="w-fit"
-					>
-						{row.original.action}
-					</Badge>
-				),
-				header: () => t`Type`,
-			},
-			{
-				accessorKey: "collection",
-				cell: ({ row }) => <Text size="sm">{row.original.collection}</Text>,
-				header: () => t`Collection`,
-			},
-			{
-				accessorKey: "item",
-				cell: ({ row }) => {
-					const deltas = extractDeltas(row.original);
-					const hasRevisions = deltas.length > 0;
-					const expanded = isRowExpanded(row.original.id);
-
-					return (
-						<Stack gap={4}>
-							<Group
-								gap="sm"
-								wrap="nowrap"
-								align="center"
-								justify="space-between"
-							>
-								<div className="min-w-0">
-									<Text size="sm" className="truncate whitespace-nowrap">
-										{row.original.item}
-									</Text>
-									<Text
-										size="xs"
-										c="dimmed"
-										className="mt-0.5 whitespace-nowrap"
-									>
-										#{row.original.id}
-									</Text>
-								</div>
-								{hasRevisions ? (
-									<Button
-										size="xs"
-										onClick={() => toggleRowExpansion(row.original.id)}
-										leftSection={<DatabaseIcon size={20} />}
-										aria-label={
-											expanded ? t`Hide revision data` : t`Show revision data`
-										}
-									>
-										{expanded ? t`Hide data` : t`Show data`}
-									</Button>
-								) : null}
-							</Group>
-						</Stack>
-					);
-				},
-				header: () => t`Action on`,
-			},
-			{
-				accessorKey: "timestamp",
-				cell: ({ row }) => (
-					<Text size="sm" className="whitespace-nowrap">
-						{formatTimestamp(row.original.timestamp)}
-					</Text>
-				),
-				enableSorting: true,
-				header: () => t`Timestamp`,
-			},
-			{
-				accessorKey: "user",
-				cell: ({ row }) => (
-					<Text size="sm" className="max-w-[180px] truncate">
-						{getActorLabel(row.original)}
-					</Text>
-				),
-				header: () => t`Action by`,
-			},
-			{
-				accessorKey: "ip",
-				cell: ({ row }) => {
-					if (!row.original.ip) {
-						return <Text size="sm">{t`Unknown`}</Text>;
-					}
-
-					return (
-						<Text size="sm" className="font-mono">
-							{showIps ? row.original.ip : t`Hidden`}
-						</Text>
-					);
-				},
-				header: () => t`IP address`,
-			},
-		],
-		[isRowExpanded, showIps, toggleRowExpansion],
-	);
-
-	const table = useReactTable({
-		columns,
-		data: displayedRows,
-		getCoreRowModel: getCoreRowModel(),
-		manualSorting: true,
-		onSortingChange: (updater) => {
-			setSorting((prev) => {
-				const updated = typeof updater === "function" ? updater(prev) : updater;
-				const next = updated.filter((entry) => entry.id === "timestamp");
-				if (next.length === 0) {
-					return [{ desc: true, id: "timestamp" }];
-				}
-				return next;
-			});
-			goToFirstPage();
-		},
-		state: {
-			sorting,
-		},
-	});
-
-	const handlePageSizeChange = useCallback(
-		(value: string | null) => {
-			if (!value) return;
-			const next = Number(value);
-			setPageSize(next);
-			goToFirstPage();
-		},
-		[goToFirstPage],
-	);
-
-	const handleActionsChange = useCallback(
-		(value: string[]) => {
-			setSelectedActions(value);
-			goToFirstPage();
-		},
-		[goToFirstPage],
-	);
-
-	const handleCollectionsChange = useCallback(
-		(value: string[]) => {
-			setSelectedCollections(value);
-			goToFirstPage();
-		},
-		[goToFirstPage],
-	);
+	const goToFirstPage = () => setCursors([null]);
+	const filter = (patch: Partial<typeof filters>) => {
+		setFilters((prev) => ({ ...prev, ...patch }));
+		goToFirstPage();
+	};
 
 	const handleExport = async (format: AuditLogExportFormat) => {
 		try {
-			const result = await exportMutation.mutateAsync({ filters, format });
+			const result = await exportMutation.mutateAsync({
+				filters: current,
+				format,
+			});
 			const blobUrl = URL.createObjectURL(result.blob);
-
 			const link = document.createElement("a");
 			link.href = blobUrl;
 			link.download = result.filename;
@@ -336,7 +191,6 @@ export const AuditLogsCard = () => {
 			link.click();
 			link.remove();
 			URL.revokeObjectURL(blobUrl);
-
 			toast.success(
 				format === "csv"
 					? t`Audit logs exported to CSV`
@@ -346,10 +200,6 @@ export const AuditLogsCard = () => {
 			void notifyError(exportError);
 		}
 	};
-
-	const isEmpty = !isLoading && displayedRows.length === 0;
-	const displayFrom = displayedRows.length === 0 ? 0 : pageIndex * pageSize + 1;
-	const displayTo = pageIndex * pageSize + displayedRows.length;
 
 	return (
 		<Paper
@@ -364,10 +214,14 @@ export const AuditLogsCard = () => {
 							<Trans>Audit logs</Trans>
 						</Title>
 						<Text size="sm" c="dimmed" className="max-w-[520px]">
-							<Trans>
-								Review activity for your workspace. Filter by collection or
-								action, and export the current view for further investigation.
-							</Trans>
+							{orgId ? (
+								<Trans>
+									Everything people in this organisation did in dembrane.
+									Entries cannot be changed.
+								</Trans>
+							) : (
+								<Trans>What you did in dembrane.</Trans>
+							)}
 						</Text>
 					</Stack>
 					<Group gap="xs">
@@ -411,111 +265,140 @@ export const AuditLogsCard = () => {
 					</Group>
 				</Group>
 
-				<Stack gap="sm">
-					<Group align="flex-end" gap="md" wrap="wrap">
-						<MultiSelect
-							label={t`Filter by action`}
-							placeholder={
-								isMetadataLoading ? t`Loading actions...` : t`All actions`
-							}
-							data={toSelectData(metadata?.actions ?? [])}
-							value={selectedActions}
-							onChange={handleActionsChange}
-							searchable
-							clearable
-							nothingFoundMessage={t`No actions found`}
-							className="min-w-[220px]"
-							aria-label={t`Filter audit logs by action`}
-							disabled={isMetadataLoading}
+				{organisations.length > 0 ? (
+					<Group align="flex-start" gap="md" wrap="wrap">
+						<Select
+							label={t`Activity of`}
+							data={[
+								...organisations.map((o) => ({ label: o.name, value: o.id })),
+								{ label: t`Only me`, value: OWN },
+							]}
+							value={view}
+							onChange={(value) => {
+								if (!value) return;
+								setChosen(value);
+								setFilters(NO_FILTERS);
+								goToFirstPage();
+							}}
+							allowDeselect={false}
+							className="w-[260px]"
 						/>
-
-						<MultiSelect
-							label={t`Filter by collection`}
-							placeholder={
-								isMetadataLoading
-									? t`Loading collections...`
-									: t`All collections`
-							}
-							data={toSelectData(metadata?.collections ?? [])}
-							value={selectedCollections}
-							onChange={handleCollectionsChange}
-							searchable
-							clearable
-							nothingFoundMessage={t`No collections found`}
-							className="min-w-[220px]"
-							aria-label={t`Filter audit logs by collection`}
-							disabled={isMetadataLoading}
-						/>
-
-						<Switch
-							label={t`Show IP addresses`}
-							checked={showIps}
-							onChange={(event) => setShowIps(event.currentTarget.checked)}
-							labelPosition="left"
-							size="sm"
-						/>
+						{orgId ? <RetentionSetting key={orgId} orgId={orgId} /> : null}
 					</Group>
-				</Stack>
+				) : null}
+
+				<Group align="flex-end" gap="md" wrap="wrap">
+					<TextInput
+						type="date"
+						label={t`First day`}
+						value={filters.from}
+						onChange={(event) => filter({ from: event.currentTarget.value })}
+					/>
+					<TextInput
+						type="date"
+						label={t`Last day`}
+						value={filters.to}
+						onChange={(event) => filter({ to: event.currentTarget.value })}
+					/>
+					{orgId ? (
+						<Select
+							label={t`Person`}
+							placeholder={t`Everyone`}
+							data={toSelectData(metadata.data?.people)}
+							value={filters.person}
+							onChange={(person) => filter({ person })}
+							searchable
+							clearable
+							className="min-w-[220px]"
+						/>
+					) : null}
+					<MultiSelect
+						label={t`Action`}
+						placeholder={filters.actions.length ? undefined : t`All actions`}
+						data={toSelectData(metadata.data?.actions)}
+						value={filters.actions}
+						onChange={(actions) => filter({ actions })}
+						searchable
+						clearable
+						nothingFoundMessage={t`No actions found`}
+						className="min-w-[220px]"
+					/>
+					<Select
+						label={t`Workspace`}
+						placeholder={t`All workspaces`}
+						data={toSelectData(metadata.data?.workspaces)}
+						value={filters.workspaceId}
+						onChange={(workspaceId) => filter({ workspaceId })}
+						searchable
+						clearable
+						className="min-w-[220px]"
+					/>
+					<Select
+						label={t`Project`}
+						placeholder={t`All projects`}
+						data={toSelectData(metadata.data?.projects)}
+						value={filters.projectId}
+						onChange={(projectId) => filter({ projectId })}
+						searchable
+						clearable
+						className="min-w-[220px]"
+					/>
+					<Switch
+						label={t`Show IP addresses`}
+						checked={showIps}
+						onChange={(event) => setShowIps(event.currentTarget.checked)}
+						labelPosition="left"
+						size="sm"
+					/>
+				</Group>
 
 				{isError ? <ErrorNotice error={error} /> : null}
 
 				<ScrollArea>
 					<Table striped highlightOnHover>
 						<Table.Thead>
-							{table.getHeaderGroups().map((headerGroup) => (
-								<Table.Tr key={headerGroup.id}>
-									{headerGroup.headers.map((header) => {
-										const canSort = header.column.getCanSort();
-										const sortState = header.column.getIsSorted();
-										const sortIcon =
-											sortState === "desc" ? (
+							<Table.Tr>
+								<Table.Th>
+									<UnstyledButton
+										onClick={() => {
+											setSortDirection((d) => (d === "desc" ? "asc" : "desc"));
+											goToFirstPage();
+										}}
+									>
+										<Group gap="xs" wrap="nowrap">
+											<Text size="sm">
+												<Trans>Time</Trans>
+											</Text>
+											{sortDirection === "desc" ? (
 												<ArrowDownIcon size={16} />
-											) : sortState === "asc" ? (
+											) : (
 												<ArrowUpIcon size={16} />
-											) : canSort ? (
-												<ArrowsDownUpIcon
-													size={16}
-													color="var(--mantine-color-dimmed)"
-												/>
-											) : null;
-
-										return (
-											<Table.Th
-												key={header.id}
-												onClick={
-													canSort
-														? header.column.getToggleSortingHandler()
-														: undefined
-												}
-												className={
-													canSort ? "cursor-pointer select-none" : undefined
-												}
-												style={
-													header.column.id === "item"
-														? { width: "1%" }
-														: undefined
-												}
-											>
-												{header.isPlaceholder ? null : (
-													<Group gap="xs" wrap="nowrap" align="center">
-														{flexRender(
-															header.column.columnDef.header,
-															header.getContext(),
-														)}
-														{sortIcon}
-													</Group>
-												)}
-											</Table.Th>
-										);
-									})}
-								</Table.Tr>
-							))}
+											)}
+										</Group>
+									</UnstyledButton>
+								</Table.Th>
+								<Table.Th>
+									<Trans>Person</Trans>
+								</Table.Th>
+								<Table.Th>
+									<Trans>Action</Trans>
+								</Table.Th>
+								<Table.Th>
+									<Trans>Object</Trans>
+								</Table.Th>
+								<Table.Th>
+									<Trans>Result</Trans>
+								</Table.Th>
+								<Table.Th>
+									<Trans>IP address</Trans>
+								</Table.Th>
+							</Table.Tr>
 						</Table.Thead>
 
 						<Table.Tbody>
-							{isLoading ? (
+							{loading ? (
 								<Table.Tr>
-									<Table.Td colSpan={columns.length}>
+									<Table.Td colSpan={6}>
 										<Stack gap="xs" py="xs">
 											<Skeleton height={16} />
 											<Skeleton height={16} />
@@ -525,59 +408,85 @@ export const AuditLogsCard = () => {
 								</Table.Tr>
 							) : null}
 
-							{!isLoading &&
-								table.getRowModel().rows.map((row) => {
-									const deltas = extractDeltas(row.original);
-									const showDelta =
-										deltas.length > 0 && isRowExpanded(row.original.id);
-
+							{!loading &&
+								rows.map((entry) => {
+									const where = [entry.workspace_name, entry.project_name]
+										.filter(Boolean)
+										.join(" / ");
 									return (
-										<Fragment key={row.id}>
-											<Table.Tr>
-												{row.getVisibleCells().map((cell) => (
-													<Table.Td key={cell.id}>
-														{flexRender(
-															cell.column.columnDef.cell,
-															cell.getContext(),
-														)}
-													</Table.Td>
-												))}
-											</Table.Tr>
-											{showDelta ? (
-												<Table.Tr>
-													<Table.Td colSpan={columns.length}>
-														<Stack gap="xs">
-															{deltas.map((delta, index) => {
-																const revisionNumber = index + 1;
-
-																return (
-																	<Stack key={revisionNumber} gap="xs">
-																		<Text size="xs" c="dimmed">
-																			<Trans>Revision #{revisionNumber}</Trans>
-																		</Text>
-																		<Code
-																			block
-																			style={{
-																				whiteSpace: "pre-wrap",
-																				wordBreak: "break-word",
-																			}}
-																		>
-																			{JSON.stringify(delta, null, 2)}
-																		</Code>
-																	</Stack>
-																);
-															})}
-														</Stack>
-													</Table.Td>
-												</Table.Tr>
-											) : null}
-										</Fragment>
+										<Table.Tr key={entry.id}>
+											<Table.Td>
+												<Text size="sm" className="whitespace-nowrap">
+													{formatTimestamp(entry.timestamp)}
+												</Text>
+											</Table.Td>
+											<Table.Td>
+												<Group gap="xs" wrap="nowrap">
+													<Text
+														size="sm"
+														className="max-w-[220px] truncate"
+														title={actorLabel(entry)}
+													>
+														{actorLabel(entry)}
+													</Text>
+													{entry.actor.kind === "staff" ? (
+														<Badge variant="light" size="sm">
+															<Trans>dembrane staff</Trans>
+														</Badge>
+													) : null}
+													{entry.actor.kind === "agent" ? (
+														<Badge variant="light" size="sm">
+															<Trans>Agent</Trans>
+														</Badge>
+													) : null}
+												</Group>
+											</Table.Td>
+											<Table.Td>
+												<Text size="sm" className="font-mono">
+													{entry.action}
+												</Text>
+											</Table.Td>
+											<Table.Td>
+												{entry.object_id ? (
+													<Text
+														size="sm"
+														className="whitespace-nowrap"
+														title={entry.object_id}
+													>
+														{entry.object_type} {entry.object_id.slice(0, 8)}
+													</Text>
+												) : null}
+												{where ? (
+													<Text size="xs" c="dimmed">
+														{where}
+													</Text>
+												) : null}
+											</Table.Td>
+											<Table.Td>
+												<Badge
+													variant="light"
+													color={RESULT_COLORS[entry.result]}
+													size="sm"
+												>
+													{resultLabel(entry.result)}
+												</Badge>
+											</Table.Td>
+											<Table.Td>
+												<Text size="sm" className="font-mono">
+													{!entry.ip
+														? t`Unknown`
+														: showIps
+															? entry.ip
+															: t`Hidden`}
+												</Text>
+											</Table.Td>
+										</Table.Tr>
 									);
 								})}
 
-							{isEmpty ? (
+							{!loading && !isError && rows.length === 0 ? (
 								<Table.Tr>
-									<Table.Td colSpan={columns.length}>
+									<Table.Td colSpan={6}>
 										<Text size="sm" c="dimmed" py="xs">
 											<Trans>No audit logs match the current filters.</Trans>
 										</Text>
@@ -594,13 +503,17 @@ export const AuditLogsCard = () => {
 							label={t`Rows per page`}
 							data={PAGE_SIZE_OPTIONS}
 							value={pageSize.toString()}
-							onChange={handlePageSizeChange}
+							onChange={(value) => {
+								if (!value) return;
+								setPageSize(Number(value));
+								goToFirstPage();
+							}}
 							allowDeselect={false}
 							className="w-[140px]"
 						/>
 
 						<Text size="sm" c="dimmed">
-							{displayedRows.length === 0 && pageIndex === 0 ? (
+							{rows.length === 0 && pageIndex === 0 ? (
 								<Trans>No results</Trans>
 							) : (
 								<Trans>

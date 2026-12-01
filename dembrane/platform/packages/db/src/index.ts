@@ -11,6 +11,7 @@ export {
   withDatabase,
 } from "./database-name";
 export {
+  APPEND_ONLY_TABLES,
   ARCHIVE_EXEMPT_ENVS,
   ARCHIVE_SCRIPT,
   ContractArchiveMissing,

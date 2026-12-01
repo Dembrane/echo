@@ -12,6 +12,7 @@ import {
 import { agenticWorker } from "@dembrane/agentic";
 import { analysisWorker } from "@dembrane/analysis";
 import { posthogCapture } from "@dembrane/analytics";
+import { auditRegistration } from "@dembrane/audit";
 import { type Billing, billingRegistration, overageInboxMessage } from "@dembrane/billing";
 import { canvasWorker } from "@dembrane/canvas";
 import type { Config } from "@dembrane/config";
@@ -282,6 +283,8 @@ export function registrations(deps: {
       },
     }),
     popcornWorker(popcornDeps),
+    // Removes audit entries past each organisation's retention, once a day.
+    auditRegistration({ db, logger }),
     meteringRegistration({
       db,
       logger,

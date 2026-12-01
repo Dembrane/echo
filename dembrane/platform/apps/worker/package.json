@@ -16,6 +16,7 @@
     "@dembrane/analysis": "workspace:*",
     "@dembrane/analytics": "workspace:*",
     "@dembrane/audio": "workspace:*",
+    "@dembrane/audit": "workspace:*",
     "@dembrane/billing": "workspace:*",
     "@dembrane/canvas": "workspace:*",
     "@dembrane/config": "workspace:*",
