@@ -14122,7 +14122,7 @@ msgstr "Nastavte výchozí právní základ pracovního prostoru a upravte jej p
 msgid "set by {0} {relative}"
 msgstr "nastavil/a {0} {relative}"
 
-#: src/components/settings/SessionLimitsNote.tsx:38
+#: src/components/settings/SessionLimitsNote.tsx:39
 msgid "Set by {orgName}."
 msgstr "Nastavila organizace {orgName}."
 
@@ -14130,7 +14130,7 @@ msgstr "Nastavila organizace {orgName}."
 msgid "set by you {relative}"
 msgstr "nastaveno vámi {relative}"
 
-#: src/components/settings/SessionLimitsNote.tsx:40
+#: src/components/settings/SessionLimitsNote.tsx:41
 msgid "Set by your organisations. The strictest limit applies."
 msgstr "Nastavily vaše organizace. Platí nejpřísnější limit."
 
@@ -14613,11 +14613,11 @@ msgstr "Přihlášení a zabezpečení"
 msgid "Sign-in links check your access before opening an organisation or project."
 msgstr "Přihlašovací odkazy před otevřením organizace nebo projektu zkontrolují vaše oprávnění."
 
-#: src/components/settings/SessionLimitsNote.tsx:33
+#: src/components/settings/SessionLimitsNote.tsx:34
 msgid "Signed out {absolute} after logging in."
 msgstr "Odhlášení {absolute} po přihlášení."
 
-#: src/components/settings/SessionLimitsNote.tsx:28
+#: src/components/settings/SessionLimitsNote.tsx:29
 msgid "Signed out after {idle} without activity."
 msgstr "Odhlášení po {idle} bez aktivity."
 
@@ -16752,7 +16752,7 @@ msgstr "Time"
 msgid "Time not recorded"
 msgstr "Čas nebyl zaznamenán"
 
-#: src/components/settings/SessionLimitsNote.tsx:24
+#: src/components/settings/SessionLimitsNote.tsx:25
 #: src/components/organisation/SessionPolicyCard.tsx:171
 msgid "Time-outs"
 msgstr "Časové limity"

@@ -14119,7 +14119,7 @@ msgstr "Stel de standaardrechtsgrondslag van een werkruimte in en pas die per pr
 msgid "set by {0} {relative}"
 msgstr "ingesteld door {0} {relative}"
 
-#: src/components/settings/SessionLimitsNote.tsx:38
+#: src/components/settings/SessionLimitsNote.tsx:39
 msgid "Set by {orgName}."
 msgstr "Ingesteld door {orgName}."
 
@@ -14127,7 +14127,7 @@ msgstr "Ingesteld door {orgName}."
 msgid "set by you {relative}"
 msgstr "ingesteld door jou {relative}"
 
-#: src/components/settings/SessionLimitsNote.tsx:40
+#: src/components/settings/SessionLimitsNote.tsx:41
 msgid "Set by your organisations. The strictest limit applies."
 msgstr "Ingesteld door je organisaties. De strengste limiet geldt."
 
@@ -14610,11 +14610,11 @@ msgstr "Inloggen en beveiliging"
 msgid "Sign-in links check your access before opening an organisation or project."
 msgstr "Inloglinks controleren je toegang voordat ze een organisatie of project openen."
 
-#: src/components/settings/SessionLimitsNote.tsx:33
+#: src/components/settings/SessionLimitsNote.tsx:34
 msgid "Signed out {absolute} after logging in."
 msgstr "Uitgelogd {absolute} na het inloggen."
 
-#: src/components/settings/SessionLimitsNote.tsx:28
+#: src/components/settings/SessionLimitsNote.tsx:29
 msgid "Signed out after {idle} without activity."
 msgstr "Uitgelogd na {idle} zonder activiteit."
 
@@ -16749,7 +16749,7 @@ msgstr "Tijd"
 msgid "Time not recorded"
 msgstr "Tijd niet vastgelegd"
 
-#: src/components/settings/SessionLimitsNote.tsx:24
+#: src/components/settings/SessionLimitsNote.tsx:25
 #: src/components/organisation/SessionPolicyCard.tsx:171
 msgid "Time-outs"
 msgstr "Time-outs"

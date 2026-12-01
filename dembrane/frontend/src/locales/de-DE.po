@@ -14122,7 +14122,7 @@ msgstr "Lege die Standard-Rechtsgrundlage eines Arbeitsbereichs fest und übersc
 msgid "set by {0} {relative}"
 msgstr "festgelegt von {0} {relative}"
 
-#: src/components/settings/SessionLimitsNote.tsx:38
+#: src/components/settings/SessionLimitsNote.tsx:39
 msgid "Set by {orgName}."
 msgstr "Festgelegt von {orgName}."
 
@@ -14130,7 +14130,7 @@ msgstr "Festgelegt von {orgName}."
 msgid "set by you {relative}"
 msgstr "festgelegt von dir {relative}"
 
-#: src/components/settings/SessionLimitsNote.tsx:40
+#: src/components/settings/SessionLimitsNote.tsx:41
 msgid "Set by your organisations. The strictest limit applies."
 msgstr "Von Ihren Organisationen festgelegt. Es gilt die strengste Grenze."
 
@@ -14613,11 +14613,11 @@ msgstr "Anmeldung und Sicherheit"
 msgid "Sign-in links check your access before opening an organisation or project."
 msgstr "Anmelde-Links prüfen deine Zugriffsberechtigung vor dem Öffnen einer Organisation oder eines Projekts."
 
-#: src/components/settings/SessionLimitsNote.tsx:33
+#: src/components/settings/SessionLimitsNote.tsx:34
 msgid "Signed out {absolute} after logging in."
 msgstr "Abmeldung {absolute} nach der Anmeldung."
 
-#: src/components/settings/SessionLimitsNote.tsx:28
+#: src/components/settings/SessionLimitsNote.tsx:29
 msgid "Signed out after {idle} without activity."
 msgstr "Abmeldung nach {idle} ohne Aktivität."
 
@@ -16753,7 +16753,7 @@ msgstr "Uhrzeit"
 msgid "Time not recorded"
 msgstr "Zeit nicht festgehalten"
 
-#: src/components/settings/SessionLimitsNote.tsx:24
+#: src/components/settings/SessionLimitsNote.tsx:25
 #: src/components/organisation/SessionPolicyCard.tsx:171
 msgid "Time-outs"
 msgstr "Zeitlimits"

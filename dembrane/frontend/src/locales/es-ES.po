@@ -14122,7 +14122,7 @@ msgstr "Define la base legal predeterminada de un espacio de trabajo y cámbiala
 msgid "set by {0} {relative}"
 msgstr "definido por {0} {relative}"
 
-#: src/components/settings/SessionLimitsNote.tsx:38
+#: src/components/settings/SessionLimitsNote.tsx:39
 msgid "Set by {orgName}."
 msgstr "Definido por {orgName}."
 
@@ -14130,7 +14130,7 @@ msgstr "Definido por {orgName}."
 msgid "set by you {relative}"
 msgstr "definido por ti {relative}"
 
-#: src/components/settings/SessionLimitsNote.tsx:40
+#: src/components/settings/SessionLimitsNote.tsx:41
 msgid "Set by your organisations. The strictest limit applies."
 msgstr "Definido por tus organizaciones. Se aplica el límite más estricto."
 
@@ -14613,11 +14613,11 @@ msgstr "Acceso y seguridad"
 msgid "Sign-in links check your access before opening an organisation or project."
 msgstr "Los enlaces de inicio de sesión verifican tu acceso antes de abrir una organización o proyecto."
 
-#: src/components/settings/SessionLimitsNote.tsx:33
+#: src/components/settings/SessionLimitsNote.tsx:34
 msgid "Signed out {absolute} after logging in."
 msgstr "Cierre de sesión {absolute} después de entrar."
 
-#: src/components/settings/SessionLimitsNote.tsx:28
+#: src/components/settings/SessionLimitsNote.tsx:29
 msgid "Signed out after {idle} without activity."
 msgstr "Cierre de sesión tras {idle} sin actividad."
 
@@ -16753,7 +16753,7 @@ msgstr "Hora"
 msgid "Time not recorded"
 msgstr "Hora no registrada"
 
-#: src/components/settings/SessionLimitsNote.tsx:24
+#: src/components/settings/SessionLimitsNote.tsx:25
 #: src/components/organisation/SessionPolicyCard.tsx:171
 msgid "Time-outs"
 msgstr "Límites de tiempo"

@@ -14122,7 +14122,7 @@ msgstr "Set a workspace's default legal basis and override it for individual pro
 msgid "set by {0} {relative}"
 msgstr "set by {0} {relative}"
 
-#: src/components/settings/SessionLimitsNote.tsx:38
+#: src/components/settings/SessionLimitsNote.tsx:39
 msgid "Set by {orgName}."
 msgstr "Set by {orgName}."
 
@@ -14130,7 +14130,7 @@ msgstr "Set by {orgName}."
 msgid "set by you {relative}"
 msgstr "set by you {relative}"
 
-#: src/components/settings/SessionLimitsNote.tsx:40
+#: src/components/settings/SessionLimitsNote.tsx:41
 msgid "Set by your organisations. The strictest limit applies."
 msgstr "Set by your organisations. The strictest limit applies."
 
@@ -14613,11 +14613,11 @@ msgstr "Sign-in and security"
 msgid "Sign-in links check your access before opening an organisation or project."
 msgstr "Sign-in links check your access before opening an organisation or project."
 
-#: src/components/settings/SessionLimitsNote.tsx:33
+#: src/components/settings/SessionLimitsNote.tsx:34
 msgid "Signed out {absolute} after logging in."
 msgstr "Signed out {absolute} after logging in."
 
-#: src/components/settings/SessionLimitsNote.tsx:28
+#: src/components/settings/SessionLimitsNote.tsx:29
 msgid "Signed out after {idle} without activity."
 msgstr "Signed out after {idle} without activity."
 
@@ -16752,7 +16752,7 @@ msgstr "Time"
 msgid "Time not recorded"
 msgstr "Time not recorded"
 
-#: src/components/settings/SessionLimitsNote.tsx:24
+#: src/components/settings/SessionLimitsNote.tsx:25
 #: src/components/organisation/SessionPolicyCard.tsx:171
 msgid "Time-outs"
 msgstr "Time-outs"

@@ -175,7 +175,7 @@ export const SessionTimeoutWatcher = () => {
 					<Text size="sm">
 						<Trans>You will be signed out in {left} without activity.</Trans>
 					</Text>
-					<Group justify="flex-end">
+					<Group>
 						<Button variant="filled" onClick={stay}>
 							<Trans>Stay signed in</Trans>
 						</Button>
@@ -202,7 +202,7 @@ export const SessionTimeoutWatcher = () => {
 						Your session ends in {left}. Save your work, then log in again.
 					</Trans>
 				</Text>
-				<Group justify="flex-end">
+				<Group>
 					<Button variant="filled" onClick={close}>
 						<Trans>OK</Trans>
 					</Button>

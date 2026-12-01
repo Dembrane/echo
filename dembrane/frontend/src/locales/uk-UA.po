@@ -14122,7 +14122,7 @@ msgstr "Встановіть правову основу робочого про
 msgid "set by {0} {relative}"
 msgstr "встановлено: {0} {relative}"
 
-#: src/components/settings/SessionLimitsNote.tsx:38
+#: src/components/settings/SessionLimitsNote.tsx:39
 msgid "Set by {orgName}."
 msgstr "Встановлено організацією {orgName}."
 
@@ -14130,7 +14130,7 @@ msgstr "Встановлено організацією {orgName}."
 msgid "set by you {relative}"
 msgstr "встановлено вами {relative}"
 
-#: src/components/settings/SessionLimitsNote.tsx:40
+#: src/components/settings/SessionLimitsNote.tsx:41
 msgid "Set by your organisations. The strictest limit applies."
 msgstr "Встановлено Вашими організаціями. Діє найсуворіше обмеження."
 
@@ -14613,11 +14613,11 @@ msgstr "Вхід і безпека"
 msgid "Sign-in links check your access before opening an organisation or project."
 msgstr "Посилання для входу перевіряють ваш доступ перед відкриттям організації чи проєкту."
 
-#: src/components/settings/SessionLimitsNote.tsx:33
+#: src/components/settings/SessionLimitsNote.tsx:34
 msgid "Signed out {absolute} after logging in."
 msgstr "Вихід через {absolute} після входу."
 
-#: src/components/settings/SessionLimitsNote.tsx:28
+#: src/components/settings/SessionLimitsNote.tsx:29
 msgid "Signed out after {idle} without activity."
 msgstr "Вихід після {idle} без активності."
 
@@ -16753,7 +16753,7 @@ msgstr "Час"
 msgid "Time not recorded"
 msgstr "Час не зафіксовано"
 
-#: src/components/settings/SessionLimitsNote.tsx:24
+#: src/components/settings/SessionLimitsNote.tsx:25
 #: src/components/organisation/SessionPolicyCard.tsx:171
 msgid "Time-outs"
 msgstr "Обмеження часу"
