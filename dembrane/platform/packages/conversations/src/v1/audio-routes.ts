@@ -1,7 +1,7 @@
 import { isFreeLimit, requireAiBudget } from "@dembrane/allowance";
 import { AudioError } from "@dembrane/audio";
 import { BadRequestError, NotFoundError, newId, PlatformError, StatusError } from "@dembrane/core";
-import { schema } from "@dembrane/db";
+import { noteDeletion, schema } from "@dembrane/db";
 import { type Env, requireUser, type Signed } from "@dembrane/http";
 import { p } from "@dembrane/legacy-shape";
 import { and, eq, isNotNull } from "drizzle-orm";
@@ -110,11 +110,20 @@ export function conversationAudioRoutes(d: ConversationsDeps) {
     const { conversation: conv } = await conversationForV1(d, who, cid, "conversation:delete");
     try {
       const now = d.now().toISOString();
-      // Soft delete: audio stays for the grace period; every read filters deleted_at.
-      await d.db
-        .update(conversation)
-        .set({ deleted_at: now, updated_at: now })
-        .where(eq(conversation.id, cid));
+      // Soft delete: restorable for the organisation's undo window, then destroyed
+      // (packages/destruction). Every read filters deleted_at.
+      await d.db.transaction(async (tx) => {
+        await tx
+          .update(conversation)
+          .set({ deleted_at: now, updated_at: now })
+          .where(eq(conversation.id, cid));
+        await noteDeletion(tx, {
+          objectType: "conversation",
+          objectId: cid,
+          requestedBy: who.appUserId,
+          at: now,
+        });
+      });
     } catch (err) {
       throw new StatusError(500, "conversation.delete_failed", {
         params: { reason: (err as Error).message },

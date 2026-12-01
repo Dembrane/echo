@@ -13,7 +13,7 @@ import {
   ValidationError,
   zip,
 } from "@dembrane/core";
-import type { Db } from "@dembrane/db";
+import { type Db, noteDeletion } from "@dembrane/db";
 import type { Signed } from "@dembrane/http";
 import { projectAllows, projectFor, projectSource } from "@dembrane/http";
 import { directusRow, pythonIso } from "@dembrane/legacy-shape";
@@ -67,7 +67,18 @@ export async function pinProject(
 export async function deleteProjectV1(d: ProjectDeps, who: Signed, projectId: string) {
   await projectFor(d.access, who, projectId, "project:delete", "v1");
   const now = d.now().toISOString();
-  await d.store.updateProject(projectId, { deleted_at: now, updated_at: now });
+  await d.db.transaction(async (tx) => {
+    await projectsStorage(tx as unknown as Db).updateProject(projectId, {
+      deleted_at: now,
+      updated_at: now,
+    });
+    await noteDeletion(tx, {
+      objectType: "project",
+      objectId: projectId,
+      requestedBy: who.appUserId,
+      at: now,
+    });
+  });
   return { status: "success" };
 }
 

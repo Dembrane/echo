@@ -7,6 +7,7 @@ import posthog from "posthog-js";
 import { useParams } from "react-router";
 import { ConfirmModal } from "@/components/common/ConfirmModal";
 import { MoveConversationButton } from "@/components/conversation/MoveConversationButton";
+import { DeletionNotice } from "@/components/deletion/DeletionNotice";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { getConversationContentLink } from "@/lib/api";
@@ -99,7 +100,9 @@ export const ConversationDangerZone = ({
 				onClose={closeConfirm}
 				title={t`Delete conversation`}
 				data-testid="conversation-delete-modal"
-				message={t`Are you sure you want to delete this conversation? This action cannot be undone.`}
+				message={
+					<DeletionNotice kind="conversation" workspaceId={workspaceId} />
+				}
 				confirmLabel={<Trans>Delete</Trans>}
 				confirmColor="red"
 				onConfirm={() => {

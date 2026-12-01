@@ -7,6 +7,7 @@ import posthog from "posthog-js";
 import { useState } from "react";
 import { useParams } from "react-router";
 import { ConfirmModal } from "@/components/common/ConfirmModal";
+import { DeletionNotice } from "@/components/deletion/DeletionNotice";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { UpgradeModal } from "@/components/workspace/FeatureGate";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
@@ -175,7 +176,7 @@ export const ProjectDangerZone = ({ project }: { project: Project }) => {
 				onClose={closeDeleteModal}
 				title={t`Delete project`}
 				data-testid="project-delete-modal"
-				message={t`Are you sure you want to delete this project? This action cannot be undone.`}
+				message={<DeletionNotice kind="project" workspaceId={workspaceId} />}
 				confirmLabel={<Trans>Delete</Trans>}
 				confirmColor="red"
 				onConfirm={() => {
@@ -188,7 +189,7 @@ export const ProjectDangerZone = ({ project }: { project: Project }) => {
 				onClose={closeFinalDelete}
 				title={t`Delete project`}
 				data-testid="project-delete-final-modal"
-				message={t`By deleting this project, you will delete all the data associated with it. This action cannot be undone. Are you absolutely sure?`}
+				message={t`This deletes the project and all the data in it. Are you absolutely sure?`}
 				confirmLabel={<Trans>Delete project</Trans>}
 				confirmColor="red"
 				loading={deleteProjectByIdMutation.isPending}

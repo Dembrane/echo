@@ -16,6 +16,7 @@ import { TrashIcon } from "@phosphor-icons/react";
 import { formatDistanceToNow } from "date-fns";
 import posthog from "posthog-js";
 import { useEffect, useMemo, useState } from "react";
+import { useParams } from "react-router";
 
 import { ConfirmModal } from "@/components/common/ConfirmModal";
 import { I18nLink } from "@/components/common/i18nLink";
@@ -25,6 +26,7 @@ import {
 	useUpdateConversationByIdMutation,
 	useUpdateConversationTagsMutation,
 } from "@/components/conversation/hooks";
+import { DeletionNotice } from "@/components/deletion/DeletionNotice";
 import { useProjectById } from "@/components/project/hooks";
 import type {
 	MonitorConversation,
@@ -100,6 +102,7 @@ const ConversationDrilldown = ({
 	const [name, setName] = useState(conversation.label ?? "");
 	const [tagIds, setTagIds] = useState<string[]>(conversation.tag_ids);
 	const [confirmOpened, confirm] = useDisclosure(false);
+	const { workspaceId } = useParams();
 
 	const update = useUpdateConversationByIdMutation();
 	const updateTags = useUpdateConversationTagsMutation();
@@ -255,10 +258,7 @@ const ConversationDrilldown = ({
 				onConfirm={handleDelete}
 				title={t`Delete conversation`}
 				message={
-					<Trans>
-						This removes the conversation from the project. This can't be
-						undone.
-					</Trans>
+					<DeletionNotice kind="conversation" workspaceId={workspaceId} />
 				}
 				confirmLabel={<Trans>Delete</Trans>}
 				confirmColor="red"

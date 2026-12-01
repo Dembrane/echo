@@ -1034,3 +1034,139 @@ msgstr "Read the offer:"
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.footer"
 msgstr "You get this email because {inviter_name} added this address to the account of {org_name} on dembrane."
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.title"
+msgstr "Deletion statement"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.intro_one"
+msgstr "dembrane has permanently deleted the item listed below: its database records, transcripts, audio files and what was made from it."
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.intro_many"
+msgstr "dembrane has permanently deleted the {count} items listed below: their database records, transcripts, audio files and what was made from them."
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.backup"
+msgstr "Copies in database backups expire on {date} at the latest. After that date no copy remains."
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.pending_one"
+msgstr "1 more item from this batch has not been permanently deleted yet and is not part of this statement."
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.pending_many"
+msgstr "{count} more items from this batch have not been permanently deleted yet and are not part of this statement."
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.detail"
+msgstr "Detail"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.value"
+msgstr "Value"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.batch"
+msgstr "Batch"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.organisation"
+msgstr "Organisation"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.workspace"
+msgstr "Workspace"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.period"
+msgstr "Deleted permanently"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.range"
+msgstr "{from} to {to}"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.requested_by"
+msgstr "Requested by"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.executed_by"
+msgstr "Carried out by"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.on_schedule"
+msgstr "dembrane, on schedule"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.backup_expires"
+msgstr "Last backup copy expires"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.made_on"
+msgstr "Statement made"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.items"
+msgstr "Deleted items"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.type_level"
+msgstr "Type and level"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.id"
+msgstr "ID"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.deleted_at"
+msgstr "Deleted permanently (UTC)"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.kept"
+msgstr "Kept details"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.type.conversation"
+msgstr "Conversation"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.type.project"
+msgstr "Project"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.type.workspace"
+msgstr "Workspace"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.level.record"
+msgstr "record"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.level.file"
+msgstr "file"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.level.series"
+msgstr "series"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.meta.title"
+msgstr "title"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.meta.created_at"
+msgstr "created"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.meta.duration_seconds"
+msgstr "seconds"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.meta.language"
+msgstr "language"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.meta.project_id"
+msgstr "project"

@@ -438,6 +438,16 @@ export const schema = defineSchema({
         "Most edges a map view may draw. A host budget above it is refused, never clamped. Unset: no ceiling.",
     }),
   },
+  destruction: {
+    mode: key("DESTRUCTION_MODE", z.enum(["report", "execute"]).default("report"), {
+      description:
+        "Permanent deletion of items deleted longer ago than their organisation's undo window. report only logs what would be destroyed and refuses destroy now; execute destroys database rows and storage objects for good. Execute only locally and in tests until the CTO switches an environment.",
+    }),
+    backupRetentionDays: key("BACKUP_RETENTION_DAYS", int.min(0).default(7), {
+      description:
+        "Days the database provider keeps backups. Dates the last backup copy's expiry on every destruction record and statement, so it must match the provider's backup retention setting, and be no shorter than the days the audio bucket keeps deleted objects recoverable (soft delete).",
+    }),
+  },
   projects: {
     participantEmail: key("ENABLE_PARTICIPANT_EMAIL", bool.default(false), {
       description:

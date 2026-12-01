@@ -1029,3 +1029,139 @@ msgstr "Offerte lezen:"
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.footer"
 msgstr "Je krijgt deze e-mail omdat {inviter_name} dit adres heeft toegevoegd aan het account van {org_name} op dembrane."
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.title"
+msgstr "Verklaring van vernietiging"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.intro_one"
+msgstr "dembrane heeft het onderstaande item definitief verwijderd: de databasegegevens, transcripties, audiobestanden en wat daarvan is gemaakt."
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.intro_many"
+msgstr "dembrane heeft de {count} onderstaande items definitief verwijderd: de databasegegevens, transcripties, audiobestanden en wat daarvan is gemaakt."
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.backup"
+msgstr "Kopieën in back-ups van de database vervallen uiterlijk op {date}. Na die datum bestaat er geen kopie meer."
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.pending_one"
+msgstr "1 ander item uit deze batch is nog niet definitief verwijderd en valt niet onder deze verklaring."
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.pending_many"
+msgstr "{count} andere items uit deze batch zijn nog niet definitief verwijderd en vallen niet onder deze verklaring."
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.detail"
+msgstr "Gegeven"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.value"
+msgstr "Waarde"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.batch"
+msgstr "Batch"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.organisation"
+msgstr "Organisatie"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.workspace"
+msgstr "Werkruimte"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.period"
+msgstr "Definitief verwijderd"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.range"
+msgstr "{from} tot {to}"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.requested_by"
+msgstr "Aangevraagd door"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.executed_by"
+msgstr "Uitgevoerd door"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.on_schedule"
+msgstr "dembrane, volgens planning"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.backup_expires"
+msgstr "Laatste back-upkopie vervalt"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.made_on"
+msgstr "Verklaring gemaakt"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.items"
+msgstr "Verwijderde items"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.type_level"
+msgstr "Soort en aggregatieniveau"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.id"
+msgstr "ID"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.deleted_at"
+msgstr "Definitief verwijderd (UTC)"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.kept"
+msgstr "Bewaarde gegevens"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.type.conversation"
+msgstr "Gesprek"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.type.project"
+msgstr "Project"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.type.workspace"
+msgstr "Werkruimte"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.level.record"
+msgstr "archiefstuk"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.level.file"
+msgstr "dossier"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.level.series"
+msgstr "serie"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.meta.title"
+msgstr "titel"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.meta.created_at"
+msgstr "aangemaakt"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.meta.duration_seconds"
+msgstr "seconden"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.meta.language"
+msgstr "taal"
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.meta.project_id"
+msgstr "project"

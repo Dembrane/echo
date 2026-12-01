@@ -13,4 +13,5 @@ export default {
   popcorn: { showFlow: true },
   accounts: { offerMessages: true },
   samples: { enabled: true },
+  destruction: { mode: "execute" },
 } satisfies Environment;

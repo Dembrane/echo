@@ -1,0 +1,207 @@
+// @vitest-environment jsdom
+import { i18n } from "@lingui/core";
+import { I18nProvider } from "@lingui/react";
+import { MantineProvider } from "@mantine/core";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+	cleanup,
+	fireEvent,
+	render,
+	screen,
+	waitFor,
+} from "@testing-library/react";
+import type { ReactNode } from "react";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { BulkDelete } from "./BulkDelete";
+import { DeletedItemsList } from "./DeletedItemsList";
+import { DeletionNotice } from "./DeletionNotice";
+
+const api = vi.hoisted(() => ({
+	bulk: vi.fn(),
+	bulkOptions: vi.fn(),
+	bulkPreview: vi.fn(),
+	destroy: vi.fn(),
+	recentlyDeleted: vi.fn(),
+	restore: vi.fn(),
+	restoreBatch: vi.fn(),
+	workspaceSettings: vi.fn(),
+}));
+
+vi.mock("./api", async (original) => {
+	const real = await original<typeof import("./api")>();
+	const { useQuery } = await import("@tanstack/react-query");
+	return {
+		...real,
+		deletionApi: api,
+		useWorkspaceDeletionSettings: (id: string) =>
+			useQuery({
+				queryFn: () => api.workspaceSettings(id),
+				queryKey: ["settings", id],
+			}),
+	};
+});
+vi.mock("@/components/common/Toaster", () => ({
+	toast: { success: vi.fn() },
+}));
+// The date field is Mantine's own; these tests drive the count and the confirmation.
+vi.mock("@mantine/dates", () => ({
+	DatePickerInput: ({ onChange }: { onChange: (v: Date) => void }) => (
+		<button type="button" onClick={() => onChange(new Date("2026-01-01"))}>
+			pick-date
+		</button>
+	),
+}));
+
+i18n.load("en-US", {});
+i18n.activate("en-US");
+
+beforeAll(() => {
+	window.matchMedia =
+		window.matchMedia ||
+		((query: string) => ({
+			addEventListener: () => {},
+			addListener: () => {},
+			dispatchEvent: () => false,
+			matches: false,
+			media: query,
+			onchange: null,
+			removeEventListener: () => {},
+			removeListener: () => {},
+		}));
+	window.ResizeObserver =
+		window.ResizeObserver ||
+		class {
+			observe() {}
+			unobserve() {}
+			disconnect() {}
+		};
+});
+
+afterEach(() => {
+	cleanup();
+	for (const mock of Object.values(api)) mock.mockReset();
+});
+
+const show = (node: ReactNode) =>
+	render(
+		<QueryClientProvider
+			client={
+				new QueryClient({ defaultOptions: { queries: { retry: false } } })
+			}
+		>
+			<I18nProvider i18n={i18n}>
+				<MantineProvider>{node}</MantineProvider>
+			</I18nProvider>
+		</QueryClientProvider>,
+	);
+
+describe("bulk delete", () => {
+	it("deletes only after the count is typed", async () => {
+		api.bulkOptions.mockResolvedValue({ projects: [], tags: [] });
+		api.bulkPreview.mockResolvedValue({ conversations: 12 });
+		api.bulk.mockResolvedValue({ batch_id: "b", deleted: 12 });
+		show(<BulkDelete workspaceId="w1" />);
+		const count = screen.getByRole("button", { name: "Count conversations" });
+		expect(count).toHaveProperty("disabled", true);
+		fireEvent.click(screen.getByText("pick-date"));
+		fireEvent.click(count);
+		const confirm = await screen.findByRole("button", {
+			name: "Delete 12 conversations",
+		});
+		expect(confirm).toHaveProperty("disabled", true);
+		const field = screen.getByLabelText("Type 12 to confirm");
+		fireEvent.change(field, { target: { value: "1" } });
+		expect(confirm).toHaveProperty("disabled", true);
+		fireEvent.change(field, { target: { value: "12" } });
+		fireEvent.click(confirm);
+		await waitFor(() =>
+			expect(api.bulk).toHaveBeenCalledWith("w1", {
+				confirm_count: 12,
+				ended_before: new Date("2026-01-01").toISOString(),
+				project_ids: [],
+				tag_ids: [],
+			}),
+		);
+	});
+});
+
+describe("the delete dialog's words", () => {
+	const settings = (grace_days: number, mode: "report" | "execute") =>
+		api.workspaceSettings.mockResolvedValue({ grace_days, mode });
+
+	it("says how long it can be restored and what permanent deletion takes", async () => {
+		settings(7, "execute");
+		const { container } = show(
+			<DeletionNotice kind="conversation" workspaceId="w1" />,
+		);
+		await waitFor(() =>
+			expect(container.textContent).toContain(
+				"A workspace admin can restore it for 7 days. After that it is permanently deleted",
+			),
+		);
+	});
+
+	it("promises no permanent deletion where it is not switched on", async () => {
+		settings(7, "report");
+		const { container } = show(
+			<DeletionNotice kind="project" workspaceId="w1" />,
+		);
+		await waitFor(() =>
+			expect(container.textContent).toContain("restore it for 7 days."),
+		);
+		expect(container.textContent).not.toContain("permanently");
+	});
+
+	it("says it cannot be undone with a window of zero days", async () => {
+		settings(0, "execute");
+		const { container } = show(
+			<DeletionNotice kind="workspace" workspaceId="w1" />,
+		);
+		await waitFor(() =>
+			expect(container.textContent).toContain(
+				"Members lose access at once. This cannot be undone. It is permanently deleted within a day",
+			),
+		);
+	});
+});
+
+describe("recently deleted", () => {
+	const item = {
+		batch_id: null,
+		deleted_at: "2026-11-01T10:00:00.000Z",
+		deleted_by_name: "Anne Admin",
+		destroy_after: "2026-11-08T10:00:00.000Z",
+		destroying: false,
+		id: "c1",
+		name: "Over de kade",
+		type: "conversation" as const,
+	};
+	const page = (mode: "report" | "execute") => ({
+		backup_retention_days: 7,
+		grace_days: 7,
+		items: [item],
+		mode,
+		page: 1,
+		page_size: 100,
+		total: 1,
+	});
+
+	it("restores from the row", async () => {
+		api.recentlyDeleted.mockResolvedValue(page("execute"));
+		api.restore.mockResolvedValue({});
+		show(<DeletedItemsList scope={{ workspaceId: "w1" }} />);
+		fireEvent.click(await screen.findByRole("button", { name: "Restore" }));
+		await waitFor(() =>
+			expect(api.restore).toHaveBeenCalledWith({ workspaceId: "w1" }, item),
+		);
+	});
+
+	it("offers no permanent delete where it is not switched on", async () => {
+		api.recentlyDeleted.mockResolvedValue(page("report"));
+		show(<DeletedItemsList scope={{ workspaceId: "w1" }} />);
+		await screen.findByRole("button", { name: "Restore" });
+		expect(
+			screen.queryByRole("button", { name: "Delete permanently" }),
+		).toBeNull();
+	});
+});

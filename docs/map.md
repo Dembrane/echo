@@ -71,6 +71,7 @@ works.
 - [Collecting conversations](./users/host/collecting-conversations.md)
 - [Transcripts & conversations](./users/host/transcripts-and-conversations.md)
 - [Troubleshooting transcripts & summaries](./users/host/troubleshooting-transcripts-and-summaries.md)
+- [Deleted data](./users/host/deleted-data.md)
 - [Chat & Ask](./users/host/chat-and-ask.md)
 - [Present & Map](./users/host/present-and-map.md)
 - [Reports](./users/host/reports.md)

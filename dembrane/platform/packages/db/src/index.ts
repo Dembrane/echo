@@ -11,6 +11,13 @@ export {
   withDatabase,
 } from "./database-name";
 export {
+  AGGREGATION_LEVEL,
+  type DeletionNote,
+  type DestroyableType,
+  LOOSE_RECORDS,
+  noteDeletion,
+} from "./erasure";
+export {
   ARCHIVE_EXEMPT_ENVS,
   ARCHIVE_SCRIPT,
   ContractArchiveMissing,
