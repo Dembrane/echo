@@ -59,7 +59,7 @@ msgstr "Вбудовані ролі"
 
 #: src/components/roles/OrganisationRolesPanel.tsx:181
 msgid "Cancel"
-msgstr "Cancel"
+msgstr "Скасувати"
 
 #: src/components/roles/permissions.ts:64
 msgid "Change payment details"
@@ -120,7 +120,7 @@ msgstr "Візит підтримки dembrane"
 
 #: src/components/roles/OrganisationRolesPanel.tsx:129
 msgid "Description"
-msgstr "Description"
+msgstr "Опис"
 
 #: src/components/roles/AccessReportPanel.tsx:42
 msgid "Direct membership"
@@ -132,7 +132,7 @@ msgstr "Завантажити CSV"
 
 #: src/components/roles/OrganisationRolesPanel.tsx:230
 msgid "Edit"
-msgstr "Edit"
+msgstr "Редагувати"
 
 #: src/components/roles/permissions.ts:19
 msgid "Edit projects"
@@ -224,7 +224,7 @@ msgstr "Перемістити проєкти"
 
 #: src/components/roles/OrganisationRolesPanel.tsx:121
 msgid "Name"
-msgstr "Name"
+msgstr "Назва"
 
 #: src/components/roles/AccessReportPanel.tsx:282
 msgid "Needs the {plan} plan"

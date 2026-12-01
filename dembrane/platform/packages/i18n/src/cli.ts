@@ -9,8 +9,8 @@
  *   bun packages/i18n/src/cli.ts --write         fill when credentials exist
  *   bun packages/i18n/src/cli.ts --write --require-credentials   fail without them
  *
- * Catalogs: the frontend's main, accounts, error messages, digest (ECHO-1055) and audit log
- * catalogs, and the platform's own server-rendered texts (packages/i18n/locales). Run
+ * Catalogs: the frontend's main, accounts, error messages, digest (ECHO-1055), audit log and
+ * roles catalogs, and the platform's own server-rendered texts (packages/i18n/locales). Run
  * `pnpm messages:compile` in the frontend afterwards so the filled texts reach the bundles.
  */
 import { existsSync } from "node:fs";
@@ -30,6 +30,7 @@ const DIRS = [
   path.join(frontend, "src/features/accounts/locales"),
   path.join(frontend, "src/components/project/digest/locales"),
   path.join(frontend, "src/components/audit/locales"),
+  path.join(frontend, "src/components/roles/locales"),
   path.join(frontend, "src/locales"),
 ].filter((d) => existsSync(path.join(d, "en-US.po")));
 

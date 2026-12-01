@@ -59,7 +59,7 @@ msgstr "Vestavěné role"
 
 #: src/components/roles/OrganisationRolesPanel.tsx:181
 msgid "Cancel"
-msgstr "Cancel"
+msgstr "Zrušit"
 
 #: src/components/roles/permissions.ts:64
 msgid "Change payment details"
@@ -120,7 +120,7 @@ msgstr "Návštěva podpory dembrane"
 
 #: src/components/roles/OrganisationRolesPanel.tsx:129
 msgid "Description"
-msgstr "Description"
+msgstr "Popis"
 
 #: src/components/roles/AccessReportPanel.tsx:42
 msgid "Direct membership"
@@ -132,7 +132,7 @@ msgstr "Stáhnout CSV"
 
 #: src/components/roles/OrganisationRolesPanel.tsx:230
 msgid "Edit"
-msgstr "Edit"
+msgstr "Upravit"
 
 #: src/components/roles/permissions.ts:19
 msgid "Edit projects"
@@ -224,7 +224,7 @@ msgstr "Přesunout projekty"
 
 #: src/components/roles/OrganisationRolesPanel.tsx:121
 msgid "Name"
-msgstr "Name"
+msgstr "Název"
 
 #: src/components/roles/AccessReportPanel.tsx:282
 msgid "Needs the {plan} plan"
