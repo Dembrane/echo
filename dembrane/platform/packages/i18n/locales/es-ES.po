@@ -1032,508 +1032,1432 @@ msgstr "Recibes este correo porque {inviter_name} añadió esta dirección a la 
 
 #. js-lingui-explicit-id
 msgid "audit.action.conversation.delete"
-msgstr "Conversación eliminada"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.conversation.update"
-msgstr "Conversación modificada"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.conversation.move"
-msgstr "Conversación movida"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.conversation.retranscribe"
-msgstr "Conversación transcrita de nuevo"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.conversation.summarize"
-msgstr "Resumen de conversación solicitado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.conversation.generate_title"
-msgstr "Título de conversación generado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.conversation.reply_request"
-msgstr "Respuesta solicitada en una conversación"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.conversation.tag_change"
-msgstr "Etiquetas de una conversación modificadas"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.conversation.start"
-msgstr "Conversación iniciada"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.conversation.finish"
-msgstr "Conversación finalizada"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.conversation.text_submit"
-msgstr "Texto enviado a una conversación"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.conversation.recording_part_delete"
-msgstr "Parte de una grabación eliminada"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.report.subscribe"
-msgstr "Suscripción a novedades de informes"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.report.unsubscribe"
-msgstr "Baja de las novedades de informes"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.project.create"
-msgstr "Proyecto creado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.project.update"
-msgstr "Proyecto modificado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.project.delete"
-msgstr "Proyecto eliminado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.project.clone"
-msgstr "Proyecto copiado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.project.move"
-msgstr "Proyecto movido"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.project.visibility_change"
-msgstr "Visibilidad de un proyecto modificada"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.project.member_add"
-msgstr "Persona añadida a un proyecto"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.project.member_remove"
-msgstr "Persona quitada de un proyecto"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.project.recording_change"
-msgstr "Ajustes de grabación de un proyecto modificados"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.pin_change"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.tags_change"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.goal_change"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.portal_preview"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.setup_digest"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.setup_suggest"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.tag.create"
-msgstr "Etiqueta creada"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.tag.update"
-msgstr "Etiqueta modificada"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.tag.delete"
-msgstr "Etiqueta eliminada"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.tag.reorder"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.report.create"
-msgstr "Informe creado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.report.update"
-msgstr "Informe modificado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.report.delete"
-msgstr "Informe eliminado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.report.schedule_cancel"
-msgstr "Informe programado cancelado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.webhook.create"
-msgstr "Webhook creado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.webhook.update"
-msgstr "Webhook modificado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.webhook.delete"
-msgstr "Webhook eliminado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.webhook.test"
-msgstr "Webhook probado"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.webhook.target_set"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.chat.create"
-msgstr "Chat iniciado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.chat.message_save"
-msgstr "Mensaje de chat guardado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.chat.message_send"
-msgstr "Mensaje de chat enviado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.chat.delete"
-msgstr "Chat eliminado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.chat.update"
-msgstr "Chat modificado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.chat.context_add"
-msgstr "Material añadido a un chat"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.chat.context_remove"
-msgstr "Material quitado de un chat"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.chat.mode_set"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.chat.conversations_lock"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.assistant.run_start"
-msgstr "Asistente iniciado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.assistant.message_send"
-msgstr "Mensaje enviado al asistente"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.assistant.run_stop"
-msgstr "Asistente detenido"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.assistant.memory_save"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.assistant.memory_update"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.assistant.memory_delete"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.assistant.insight_save"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.assistant.insight_update"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.assistant.insight_dismiss"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.assistant.insight_retract"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.canvas.create"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.canvas.update"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.canvas.preview"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.canvas.refresh"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.canvas.item_add"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.canvas.item_remove"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.canvas.live_change"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.canvas.schedule_change"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.popcorn.create"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.popcorn.live_start"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.popcorn.live_stop"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.popcorn.live_extend"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.popcorn.live_change"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.popcorn.refresh"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.popcorn.rerun"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.popcorn.settings_change"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.popcorn.demo_create"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.presentation.create"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.presentation.start"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.presentation.draft_change"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.presentation.opening_change"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.presentation.activity_prepare"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.presentation.results_adopt"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.presentation.publish"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.presentation.translate"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.analysis.run_start"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.analysis.run_cancel"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.analysis.item_update"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.analysis.item_membership_change"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.analysis.item_rollback"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.analysis.feedback_save"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.analysis.feedback_remove"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.analysis.results_opened"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.map.generate"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.map.groups_create"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.map.title_suggest"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.map.fact_check_start"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.map.fact_check_cancel"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.methodology.create"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.methodology.update"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.template.create"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.template.update"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.template.delete"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.template.quick_access_change"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.template.suggestions_change"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.verify.topic_create"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.verify.topic_update"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.verify.topic_delete"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.verify.artifact_generate"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.verify.artifact_update"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.transcription.request"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.org.create"
-msgstr "Organización creada"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.org.update"
-msgstr "Organización modificada"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.org.logo_change"
-msgstr "Logotipo de la organización cambiado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.org.logo_remove"
-msgstr "Logotipo de la organización quitado"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.org.partner_change"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.member.invite"
-msgstr "Persona invitada"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.member.role_change"
-msgstr "Rol de una persona modificado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.member.remove"
-msgstr "Miembro eliminado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.member.join"
-msgstr "Unión a un espacio de trabajo"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.agent_access.setting_change"
-msgstr "Ajuste de acceso de agentes modificado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.agent_access.grant_revoke"
-msgstr "Acceso de un agente retirado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.agent_access.grant_approve"
-msgstr "Acceso concedido a un agente"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.agent_access.grant_deny"
-msgstr "Acceso denegado a un agente"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent_access.authorize_request"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent_access.app_register"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent_access.token_issue"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent_access.token_revoke"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.audit.retention_change"
-msgstr "Plazo de conservación del registro de auditoría modificado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.audit.hold_change"
-msgstr "Bloqueo del registro de auditoría modificado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.audit.export"
-msgstr "Registro de auditoría exportado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.audit.purge"
-msgstr "Entradas caducadas del registro de auditoría eliminadas"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.workspace.create"
-msgstr "Espacio de trabajo creado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.workspace.delete"
-msgstr "Espacio de trabajo eliminado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.workspace.settings_change"
-msgstr "Ajustes de un espacio de trabajo modificados"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.workspace.tier_change"
-msgstr "Plan de un espacio de trabajo modificado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.workspace.data_ownership_change"
-msgstr "Propiedad de los datos de un espacio de trabajo modificada"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.workspace.logo_change"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.workspace.logo_remove"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.workspace.handoff_initiate"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.workspace.handoff_accept"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.workspace.handoff_cancel"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.workspace.usage_reset"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.access_request.create"
-msgstr "Acceso a un espacio de trabajo solicitado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.access_request.approve"
-msgstr "Solicitud de acceso aprobada"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.access_request.reject"
-msgstr "Solicitud de acceso rechazada"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.invite.accept"
-msgstr "Invitación aceptada"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.invite.decline"
-msgstr "Invitación rechazada"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.invite.resend"
-msgstr "Invitación reenviada"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.invite.revoke"
-msgstr "Invitación retirada"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.support.session_start"
-msgstr "Visita de soporte iniciada"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.support.session_end"
-msgstr "Visita de soporte finalizada"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.support.access_request"
-msgstr "Acceso de soporte solicitado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.support.access_withdraw"
-msgstr "Solicitud de acceso de soporte retirada"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.support.access_approve"
-msgstr "Acceso de soporte aprobado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.support.access_deny"
-msgstr "Acceso de soporte denegado"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.help_request"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.person.data_export"
-msgstr "Datos de una persona exportados"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.person.erase"
-msgstr "Datos de una persona borrados"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.participant.email_export"
-msgstr "Direcciones de correo de participantes exportadas"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.sign_up"
-msgstr "Registro"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.sign_in"
-msgstr "Inicio de sesión"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.sign_in_start"
-msgstr "Inicio de sesión comenzado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.sign_in_second_step_needed"
-msgstr "Contraseña aceptada, falta el segundo paso"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.sign_out"
-msgstr "Cierre de sesión"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.sign_in_code_request"
-msgstr "Código de acceso solicitado"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.sign_in_code_check"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.password_check"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.password_reset_request"
-msgstr "Restablecimiento de contraseña solicitado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.password_reset"
-msgstr "Contraseña restablecida"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.password_change"
-msgstr "Contraseña cambiada"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.email_change_request"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.email_change"
-msgstr "Dirección de correo cambiada"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.email_verify"
-msgstr "Dirección de correo confirmada"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.verification_email_request"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.two_factor_setup"
-msgstr "Configuración del inicio de sesión en dos pasos comenzada"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.two_factor_enable"
-msgstr "Inicio de sesión en dos pasos activado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.two_factor_disable"
-msgstr "Inicio de sesión en dos pasos desactivado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.two_factor_check"
-msgstr "Código de dos pasos introducido"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.two_factor_code_request"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.backup_codes_create"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.session_check"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.session_update"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.session_revoke"
-msgstr "Sesión iniciada cerrada"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.session_replace"
-msgstr "Otro dispositivo desconectado para iniciar sesión"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.provider_link"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.provider_unlink"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.provider_token_read"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.provider_token_refresh"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.account.name_change"
-msgstr "Nombre cambiado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.account.update"
-msgstr "Cuenta modificada"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.account.delete"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.account.delete_request"
-msgstr "Eliminación de la cuenta solicitada"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.account.picture_change"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.account.picture_remove"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.account.brand_logo_change"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.account.brand_logo_remove"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.onboarding.answers_save"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.onboarding.complete"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.announcement.read"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.announcement.unread"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.announcement.read_all"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.announcement.publish"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.announcement.expiry_change"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.notification.read"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.notification.read_all"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.feedback.report_send"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.feedback.rating_save"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.feedback.rating_remove"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.transcript.view"
-msgstr "Transcripción consultada"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.transcript.search"
-msgstr "Búsqueda en transcripciones"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.transcript.download"
-msgstr "Transcripción descargada"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.transcript.export"
-msgstr "Transcripciones exportadas"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.conversation.summary_view"
-msgstr "Resumen de conversación consultado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.chat.view"
-msgstr "Chat consultado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.audio.download"
-msgstr "Audio reproducido o descargado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.report.view"
-msgstr "Informe consultado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.invoice.download"
-msgstr "Factura descargada"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.document.download"
-msgstr "Documento descargado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.feedback.attachment_download"
-msgstr "Adjunto de un comentario descargado"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent.request"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.agent.whoami"
-msgstr "Consulta de la cuenta que usa el agente"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.agent.find_projects"
-msgstr "Búsqueda de proyectos"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.agent.get_project"
-msgstr "Proyecto consultado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.agent.list_project_webhooks"
-msgstr "Webhooks de un proyecto listados"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.agent.list_conversations"
-msgstr "Conversaciones listadas"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.agent.report_issue"
-msgstr "Problema notificado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.agent.request_tool"
-msgstr "Nueva herramienta solicitada"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.agent.read_doc"
-msgstr "Página de ayuda leída"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.agent.search_docs"
-msgstr "Búsqueda en la ayuda"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.agent.list_tools"
-msgstr "Herramientas disponibles listadas"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.billing.subscription_cancel"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.billing.subscription_resume"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.billing.checkout_start"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.billing.payment_method_change"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.billing.charge_retry"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.billing.payment_status_refresh"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.billing.details_change"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.billing.provider_notice"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.billing.discount_change"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.billing.trial_grant"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.billing.invoice_issue"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.billing.invoice_mark_paid"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.billing.payment_link_issue"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.billing.managed_set"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.billing.self_service_set"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.billing.account_manager_assign"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.billing.account_manager_remove"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.billing.ai_budget_set"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.billing.ai_budget_remove"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.billing.free_limit_change"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.pricing.configuration_save"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.pricing.site_request"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.training.request"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.training.create"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.training.update"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.training.complete"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.training.license_update"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.training.license_revoke"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.create"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.update"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.enable"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.billing_change"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.peppol_lookup"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.booking_record"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.message_send"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.onboarding_add"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.task_create"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.task_submit"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.task_review"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.ticket_open"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.ticket_reply"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.ticket_close"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.ticket_open_for"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.ticket_answer"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.offer_add"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.offer_update"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.offer_annex_add"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.offer_annex_remove"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.offer_template_change"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.offer_template_reset"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.invoice_save"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.document_add"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.document_fields_set"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.document_send"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.document_view"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.document_sign"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.document_countersign"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.document_decline"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.document_void"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.document_accept_outside"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.signer_set"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.signer_name"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.signer_remind"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.signer_answer"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.signer_invite_accept"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.room_invite_accept"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.room_person_add"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.room_person_remove"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.room_roles_change"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.hint_dismiss"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.tutorial_open"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.demo_check"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.demo_create"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.demo_publish"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.demo_unpublish"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.demo_retry"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.role.create"
-msgstr "Rol creado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.role.update"
-msgstr "Rol modificado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.role.delete"
-msgstr "Rol eliminado"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.role.assign"
-msgstr "Rol asignado a una persona"
+msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.access_report.export"
-msgstr "Informe de accesos exportado"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.org"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.workspace"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.project"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.conversation"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.chunk"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.chat"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.report"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.tag"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.webhook"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.membership"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.user"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.person"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.visitor"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.invite"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.access_request"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.grant"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.authorize_request"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.assistant_run"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.agentic_run"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.analysis_run"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.object"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.map_result"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.node"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.insight"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.memory"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.artifact"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.canvas"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.popcorn"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.presentation"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.prompt_template"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.methodology"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.announcement"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.notification"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.feedback_report"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.target"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.billing_account"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.invoice"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.document"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.task"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.ticket"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.demo"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.training"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.license"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.item"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.role"
+msgstr ""

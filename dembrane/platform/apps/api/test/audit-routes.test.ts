@@ -3,14 +3,20 @@ import { Access, MemoryAccessStore, MemoryStaffAudit } from "@dembrane/access";
 import {
   ACTIONS,
   AUDITED_READS,
+  AUTH_ACTIONS,
   BODY_ACTIONS,
   CREATES,
   EXCLUDED_ROUTES,
+  KINDS,
   MUTATING_METHODS,
+  NAMED_ACTIONS,
+  NAMED_OBJECTS,
+  objectType,
   PERSONAL_ROUTES,
   paramKind,
   ROUTE_REFS,
 } from "@dembrane/audit";
+import { createAuth } from "@dembrane/auth";
 import { loadConfig, publicValues } from "@dembrane/config";
 import { MemoryMailer } from "@dembrane/mail";
 import { createLogger, initTracing } from "@dembrane/observability";
@@ -106,4 +112,71 @@ test("every param of a recorded route says where it acts, or is known not to", (
     }
   }
   expect(unplaced).toEqual([]);
+});
+
+/** The routes the trail records: every change that is not plumbing, and the listed reads. */
+const recordedRoutes = () =>
+  [...routes].filter((route) => {
+    const method = route.split(" ")[0] ?? "";
+    return (MUTATING_METHODS.has(method) && !(route in EXCLUDED_ROUTES)) || route in AUDITED_READS;
+  });
+
+test("every recorded route has a name with words", () => {
+  const unnamed = recordedRoutes().filter((route) => {
+    const [, pattern = ""] = route.split(" ");
+    // Sign-in routes are named by their path under /api/auth.
+    const action = pattern.startsWith("/api/auth/")
+      ? AUTH_ACTIONS[pattern.slice("/api/auth".length)]
+      : (AUDITED_READS[route]?.action ?? ACTIONS[route]);
+    return !action || !NAMED_ACTIONS.has(action);
+  });
+  expect(unnamed).toEqual([]);
+});
+
+test("every change the sign-in library serves has a name", () => {
+  const auth = createAuth({
+    db: {},
+    secret: "s".repeat(48),
+    baseURL: "http://localhost",
+    trustedOrigins: [],
+    sendCode: async () => {},
+    google: { clientId: "id", clientSecret: "secret" },
+  } as unknown as Parameters<typeof createAuth>[0]);
+  const endpoints = Object.values(
+    auth.api as unknown as Record<string, { path?: string; options?: { method?: unknown } }>,
+  );
+  const unnamed = endpoints.flatMap(({ path, options }) =>
+    // The social callback is recorded as a sign-in whatever the provider.
+    path && !path.startsWith("/callback/") && [options?.method].flat().includes("POST")
+      ? AUTH_ACTIONS[path]
+        ? []
+        : [path]
+      : [],
+  );
+  expect(unnamed).toEqual([]);
+});
+
+test("every object an entry can name has words", () => {
+  /** Params that are never an id. */
+  const words = new Set([
+    "action",
+    "block",
+    "filename",
+    "key",
+    "label",
+    "language",
+    "number",
+    "target_type",
+    "template",
+    "topic_key",
+  ]);
+  const named = recordedRoutes().flatMap((route) => {
+    const [, pattern = ""] = route.split(" ");
+    return [...pattern.matchAll(/:([A-Za-z_]+)/g)]
+      .map((m) => m[1] as string)
+      .filter((name) => !words.has(name))
+      .map((name) => objectType(pattern, name) ?? `${route} ${name}`);
+  });
+  const types = new Set([...named, ...Object.values(CREATES), ...KINDS]);
+  expect([...types].filter((type) => !NAMED_OBJECTS.has(type))).toEqual([]);
 });

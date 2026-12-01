@@ -83,6 +83,32 @@ export function paramKind(pattern: string, param: string): Kind | null {
   return PARAM_KINDS[param] ?? null;
 }
 
+/** Params whose name is not the type an entry gives the object. */
+const TYPE_NAMES: Readonly<Record<string, string>> = {
+  doc: "document",
+  exact: "invoice",
+  req: "access_request",
+  request: "access_request",
+};
+
+/** Params that look like ids but count something inside the object before them. */
+const COUNTERS: ReadonlySet<string> = new Set(["number"]);
+
+/** The type an entry gives the object a route param names; null when it names none. */
+export function objectType(pattern: string, name: string): string | null {
+  if (COUNTERS.has(name)) return null;
+  const kind = paramKind(pattern, name);
+  if (name === "id") {
+    const segment = pattern.split("/:id")[0]?.split("/").at(-1) ?? "item";
+    return kind ?? segment.replace(/s$/, "").replaceAll("-", "_");
+  }
+  if (name === "report_id" && !kind) return "feedback_report";
+  // Canvases, Popcorn and presentations are stored as reports; entries say which they are.
+  if (kind && !["canvas_id", "popcorn_id", "presentation_id"].includes(name)) return kind;
+  const base = name.replace(/_id$|Id$/, "").toLowerCase();
+  return TYPE_NAMES[base] ?? base;
+}
+
 /** What each field of ROUTE_REFS points at. */
 export const FIELD_KINDS: Readonly<Record<string, Kind>> = {
   org_id: "org",
