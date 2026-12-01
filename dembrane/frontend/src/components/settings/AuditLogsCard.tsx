@@ -91,8 +91,15 @@ const actorLabel = ({ actor }: AuditLogEntry) => {
 /** Below Mantine's "sm", where six columns no longer fit the screen. */
 const PHONE = "(max-width: 47.99em)";
 
-const Person = ({ entry }: { entry: AuditLogEntry }) => {
+const Person = ({
+	entry,
+	wraps = false,
+}: {
+	entry: AuditLogEntry;
+	wraps?: boolean;
+}) => {
 	const label = actorLabel(entry);
+	const [user, domain] = label.split("@");
 	const { kind, name } = entry.actor;
 	return (
 		<Group gap="xs" wrap="nowrap">
@@ -103,11 +110,21 @@ const Person = ({ entry }: { entry: AuditLogEntry }) => {
 				className={
 					name
 						? "min-w-[140px] sm:max-w-[220px]"
-						: "min-w-0 break-all sm:max-w-[220px] sm:truncate"
+						: wraps
+							? "min-w-0 break-words"
+							: "max-w-[220px] truncate"
 				}
 				title={label}
 			>
-				{label}
+				{/* An address too long for the line breaks before its domain. */}
+				{wraps && domain ? (
+					<>
+						{user}@<wbr />
+						{domain}
+					</>
+				) : (
+					label
+				)}
 			</Text>
 			{kind === "staff" && !name ? (
 				<Badge variant="light" size="sm" className="shrink-0">
@@ -239,7 +256,7 @@ const EntryList = ({
 						</Text>
 						<Result entry={entry} />
 					</Group>
-					<Person entry={entry} />
+					<Person entry={entry} wraps />
 					<Text size="sm" title={entry.action}>
 						{entry.action_label}
 					</Text>
