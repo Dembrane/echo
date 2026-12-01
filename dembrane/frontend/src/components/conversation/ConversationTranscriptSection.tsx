@@ -25,6 +25,8 @@ import {
 import { useInView } from "react-intersection-observer";
 import useSessionStorageState from "use-session-storage-state";
 import { ScrollToBottomButton } from "@/components/common/ScrollToBottom";
+import { useWorkspace } from "@/hooks/useWorkspace";
+import { maySee } from "@/lib/roles";
 import { testId } from "@/lib/testUtils";
 import { ConversationChunkAudioTranscript } from "./ConversationChunkAudioTranscript";
 import { CopyConversationTranscriptActionIcon } from "./CopyConversationTranscript";
@@ -117,6 +119,7 @@ export const ConversationTranscriptSection = ({
 	participantName,
 }: ConversationTranscriptSectionProps) => {
 	const { ref: loadMoreRef, inView } = useInView();
+	const { workspace } = useWorkspace();
 	const { ref: bottomInViewRef, inView: isBottomVisible } = useInView({
 		threshold: 0.2,
 	});
@@ -256,11 +259,13 @@ export const ConversationTranscriptSection = ({
 							<CopyConversationTranscriptActionIcon
 								conversationId={conversationId}
 							/>
-							<RetranscribeConversationModalActionIcon
-								conversationId={conversationId}
-								conversationName={participantName}
-								disabled={isAnonymized}
-							/>
+							{maySee(workspace, "project:update") && (
+								<RetranscribeConversationModalActionIcon
+									conversationId={conversationId}
+									conversationName={participantName}
+									disabled={isAnonymized}
+								/>
+							)}
 						</>
 					)}
 				</Group>

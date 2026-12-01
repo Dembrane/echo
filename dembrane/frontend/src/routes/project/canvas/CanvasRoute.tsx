@@ -21,13 +21,6 @@ import {
 } from "@mantine/core";
 import { useDocumentTitle, useFullscreen } from "@mantine/hooks";
 import {
-	addDays,
-	addHours,
-	format,
-	formatDistanceToNow,
-	isSameDay,
-} from "date-fns";
-import {
 	ArrowsClockwiseIcon,
 	ArrowsInIcon,
 	ArrowsOutIcon,
@@ -37,6 +30,13 @@ import {
 	PencilSimpleIcon,
 	PlayIcon,
 } from "@phosphor-icons/react";
+import {
+	addDays,
+	addHours,
+	format,
+	formatDistanceToNow,
+	isSameDay,
+} from "date-fns";
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router";
 import { CanvasFrame } from "@/components/canvas/CanvasFrame";
@@ -59,6 +59,8 @@ import {
 } from "@/components/workspace/AiBudgetWall";
 import { API_BASE_URL } from "@/config";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
+import { useWorkspace } from "@/hooks/useWorkspace";
+import { maySee } from "@/lib/roles";
 import { testId } from "@/lib/testUtils";
 
 const INITIAL_GENERATION_LIMIT = 10;
@@ -390,6 +392,9 @@ export const CanvasRoute = () => {
 		workspaceId: string;
 	}>();
 	const navigate = useI18nNavigate();
+	const { workspace } = useWorkspace();
+	const canEdit = maySee(workspace, "project:update");
+	const canChat = maySee(workspace, "chat:use");
 	const canvasQuery = useCanvas(canvasId ?? "");
 	const [generationLimit, setGenerationLimit] = useState(
 		INITIAL_GENERATION_LIMIT,
@@ -551,7 +556,7 @@ export const CanvasRoute = () => {
 									{freshnessText}
 								</Text>
 							) : null}
-							{canvasId && canvas?.loop ? (
+							{canEdit && canvasId && canvas?.loop ? (
 								<Popover
 									opened={settingsOpened}
 									onChange={setSettingsOpened}
@@ -591,7 +596,7 @@ export const CanvasRoute = () => {
 						</Group>
 					</Stack>
 					<Group gap="xs" justify="flex-start">
-						{primaryChatPath ? (
+						{canChat && primaryChatPath ? (
 							<Button
 								variant="filled"
 								leftSection={<ChatCircleIcon size={20} />}
@@ -626,78 +631,82 @@ export const CanvasRoute = () => {
 								)}
 							</ActionIcon>
 						</Tooltip>
-						<Menu
-							opened={menuOpened}
-							onChange={setMenuOpened}
-							position="bottom-end"
-							shadow="md"
-							width={260}
-						>
-							<Menu.Target>
-								<ActionIcon
-									variant="subtle"
-									aria-label={t`Canvas settings`}
-									{...testId("canvas-actions-menu-button")}
-								>
-									<DotsThreeIcon size={20} />
-								</ActionIcon>
-							</Menu.Target>
-							<Menu.Dropdown>
-								{openChatPath && chatBasePath ? (
-									<Menu.Item
-										leftSection={<ChatCircleIcon size={16} />}
-										onClick={() => {
-											setMenuOpened(false);
-											navigate(
-												`${chatBasePath}/new?prefill=${encodeURIComponent(
-													newChatMessage,
-												)}`,
-											);
-										}}
+						{(canEdit || (canChat && !!openChatPath)) && (
+							<Menu
+								opened={menuOpened}
+								onChange={setMenuOpened}
+								position="bottom-end"
+								shadow="md"
+								width={260}
+							>
+								<Menu.Target>
+									<ActionIcon
+										variant="subtle"
+										aria-label={t`Canvas settings`}
+										{...testId("canvas-actions-menu-button")}
 									>
-										<Trans>New chat about this canvas</Trans>
-									</Menu.Item>
-								) : null}
-								{canvas?.loop ? (
-									<Menu.Item
-										leftSection={
-											isLoopActive ? (
-												<PauseIcon size={16} />
+										<DotsThreeIcon size={20} />
+									</ActionIcon>
+								</Menu.Target>
+								<Menu.Dropdown>
+									{canChat && openChatPath && chatBasePath ? (
+										<Menu.Item
+											leftSection={<ChatCircleIcon size={16} />}
+											onClick={() => {
+												setMenuOpened(false);
+												navigate(
+													`${chatBasePath}/new?prefill=${encodeURIComponent(
+														newChatMessage,
+													)}`,
+												);
+											}}
+										>
+											<Trans>New chat about this canvas</Trans>
+										</Menu.Item>
+									) : null}
+									{canEdit && canvas?.loop ? (
+										<Menu.Item
+											leftSection={
+												isLoopActive ? (
+													<PauseIcon size={16} />
+												) : (
+													<PlayIcon size={16} />
+												)
+											}
+											disabled={lifecycleDisabled}
+											onClick={() => {
+												lifecycleMutation.mutate(
+													isLoopActive ? "pause" : "resume",
+												);
+												setMenuOpened(false);
+											}}
+											{...testId("canvas-lifecycle-button")}
+										>
+											{isLoopActive ? (
+												<Trans>Pause updates</Trans>
 											) : (
-												<PlayIcon size={16} />
-											)
-										}
-										disabled={lifecycleDisabled}
-										onClick={() => {
-											lifecycleMutation.mutate(
-												isLoopActive ? "pause" : "resume",
-											);
-											setMenuOpened(false);
-										}}
-										{...testId("canvas-lifecycle-button")}
-									>
-										{isLoopActive ? (
-											<Trans>Pause updates</Trans>
-										) : (
-											<Trans>Resume updates</Trans>
-										)}
-									</Menu.Item>
-								) : null}
-								<Menu.Item
-									leftSection={<ArrowsClockwiseIcon size={16} />}
-									disabled={refreshDisabled}
-									onClick={() => {
-										refreshMutation.mutate(undefined, {
-											onError: (error) => aiWall.openFor(error),
-										});
-										setMenuOpened(false);
-									}}
-									{...testId("canvas-refresh-button")}
-								>
-									<Trans>Regenerate</Trans>
-								</Menu.Item>
-							</Menu.Dropdown>
-						</Menu>
+												<Trans>Resume updates</Trans>
+											)}
+										</Menu.Item>
+									) : null}
+									{canEdit && (
+										<Menu.Item
+											leftSection={<ArrowsClockwiseIcon size={16} />}
+											disabled={refreshDisabled}
+											onClick={() => {
+												refreshMutation.mutate(undefined, {
+													onError: (error) => aiWall.openFor(error),
+												});
+												setMenuOpened(false);
+											}}
+											{...testId("canvas-refresh-button")}
+										>
+											<Trans>Regenerate</Trans>
+										</Menu.Item>
+									)}
+								</Menu.Dropdown>
+							</Menu>
+						)}
 					</Group>
 				</Stack>
 

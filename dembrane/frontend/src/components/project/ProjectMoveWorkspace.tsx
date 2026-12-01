@@ -15,7 +15,7 @@ import { UpgradeModal } from "@/components/workspace/FeatureGate";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { isFreeTierLimitError } from "@/lib/freeTier";
-import { isAdminRole } from "@/lib/roles";
+import { isAdminRole, offers } from "@/lib/roles";
 import { testId } from "@/lib/testUtils";
 import { useMoveProjectMutation } from "./hooks";
 import { ProjectSettingsSection } from "./ProjectSettingsSection";
@@ -61,14 +61,15 @@ export const ProjectMoveWorkspace = ({ project }: { project: Project }) => {
 		(w) => w.id === targetWorkspaceId,
 	)?.name;
 
-	// Moving requires admin/owner on the source workspace (the backend
-	// enforces this and would 403 a member). Hide the section entirely for
-	// non-admins so they never see an action they can't complete. Orphaned
-	// projects (no workspace_id) skip the gate; the backend falls back to an
-	// ownership check there.
-	const sourceRole = workspaces.find((w) => w.id === currentWorkspaceId)?.role;
+	// Moving takes project:move on the source workspace. Hide the section from anyone
+	// without it so they never see an action they can't complete. Orphaned projects
+	// (no workspace_id) skip the gate; the backend falls back to an ownership check.
 	const canMove =
-		!project.workspace_id || sourceRole === "admin" || sourceRole === "owner";
+		!project.workspace_id ||
+		offers(
+			workspaces.find((w) => w.id === currentWorkspaceId),
+			"project:move",
+		);
 	if (!canMove) return null;
 
 	const handleMove = async () => {

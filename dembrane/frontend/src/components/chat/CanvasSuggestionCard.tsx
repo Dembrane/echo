@@ -21,6 +21,8 @@ import {
 	AiBudgetWall,
 	useAiBudgetWall,
 } from "@/components/workspace/AiBudgetWall";
+import { useWorkspace } from "@/hooks/useWorkspace";
+import { maySee } from "@/lib/roles";
 import { testId } from "@/lib/testUtils";
 
 export type CanvasSuggestion = CanvasProposal;
@@ -120,6 +122,9 @@ export const CanvasSuggestionCard = ({
 	chatId?: string | null;
 	onApplied?: () => void | Promise<void>;
 }) => {
+	const { workspace } = useWorkspace();
+	// Applying changes the project.
+	const canApply = maySee(workspace, "project:update");
 	const { workspaceId } = useParams<{ workspaceId: string }>();
 	const previewMutation = usePreviewCanvasMutation();
 	const aiWall = useAiBudgetWall();
@@ -326,28 +331,32 @@ export const CanvasSuggestionCard = ({
 				<Group justify="flex-start" gap="xs">
 					{!dismissed ? (
 						<>
-							<Button
-								variant="filled"
-								size="xs"
-								loading={
-									createMutation.isPending ||
-									updateMutation.isPending ||
-									canvasesQuery.isFetching ||
-									targetCanvasQuery.isFetching
-								}
-								onClick={() => void handleApply()}
-								{...testId("canvas-proposal-apply-button")}
-							>
-								<Trans>Apply</Trans>
-							</Button>
-							<Button
-								size="xs"
-								loading={previewMutation.isPending}
-								onClick={() => void handlePreview()}
-								{...testId("canvas-proposal-preview-button")}
-							>
-								<Trans>Try it</Trans>
-							</Button>
+							{canApply && (
+								<Button
+									variant="filled"
+									size="xs"
+									loading={
+										createMutation.isPending ||
+										updateMutation.isPending ||
+										canvasesQuery.isFetching ||
+										targetCanvasQuery.isFetching
+									}
+									onClick={() => void handleApply()}
+									{...testId("canvas-proposal-apply-button")}
+								>
+									<Trans>Apply</Trans>
+								</Button>
+							)}
+							{canApply && (
+								<Button
+									size="xs"
+									loading={previewMutation.isPending}
+									onClick={() => void handlePreview()}
+									{...testId("canvas-proposal-preview-button")}
+								>
+									<Trans>Try it</Trans>
+								</Button>
+							)}
 							<Button
 								variant="subtle"
 								color="gray"

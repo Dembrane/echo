@@ -16,7 +16,7 @@ import { WebhookSection } from "@/components/project/webhooks/WebhookSettingsCar
 import { FeatureGate } from "@/components/workspace/FeatureGate";
 import { ENABLE_CANVAS, ENABLE_WEBHOOKS } from "@/config";
 import { useWorkspace } from "@/hooks/useWorkspace";
-import { mayEditProjects } from "@/lib/roles";
+import { mayEditProjects, offers } from "@/lib/roles";
 import { testId } from "@/lib/testUtils";
 import type { Tier } from "@/lib/tiers";
 
@@ -52,8 +52,7 @@ export const ProjectAdvancedRoute = () => {
 	// Webhooks are a workspace admin surface (workspace:webhooks policy): members never see
 	// the section, and below the changemaker tier the FeatureGate placeholder renders
 	// instead, so no webhook request is ever sent for callers the backend would 403.
-	const isWorkspaceAdmin =
-		workspace?.role === "admin" || workspace?.role === "owner";
+	const isWorkspaceAdmin = offers(workspace, "workspace:webhooks");
 
 	return (
 		<PageContainer>

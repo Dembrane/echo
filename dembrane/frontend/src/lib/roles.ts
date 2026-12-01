@@ -103,6 +103,45 @@ export function mayDeleteConversations(
 	return offers(holder, "conversation:delete", (role) => !isOutsiderRole(role));
 }
 
+/** Whether the screens offer creating a report. */
+export function mayCreateReports(
+	holder: RoleHolder | null | undefined,
+): boolean {
+	return offers(holder, "report:generate", (role) => !isReadOnlyRole(role));
+}
+
+/** Whether the screens offer publishing a report, and cancelling a scheduled one. */
+export function mayPublishReports(
+	holder: RoleHolder | null | undefined,
+): boolean {
+	return offers(holder, "report:publish", (role) => !isOutsiderRole(role));
+}
+
+/** Whether the screens offer creating a project. */
+export function mayCreateProjects(
+	holder: RoleHolder | null | undefined,
+): boolean {
+	return offers(holder, "project:create", (role) => !isOutsiderRole(role));
+}
+
+/** Whether the screens offer pinning a project, which changes it. */
+export function mayPinProjects(holder: RoleHolder | null | undefined): boolean {
+	return offers(holder, "project:update", (role) => !isOutsiderRole(role));
+}
+
+/**
+ * Whether the screens lead to a page or show a part of one. Only one of the organisation's
+ * own roles is held to the permission. While the standing is unknown the way in stays, so
+ * menus do not reshuffle as the workspace loads.
+ */
+export function maySee(
+	holder: RoleHolder | null | undefined,
+	...policies: string[]
+): boolean {
+	const held = holder?.policies;
+	return !held || policies.every((policy) => held.includes(policy));
+}
+
 /** Whether the screens offer chat. */
 export function mayUseChat(holder: RoleHolder | null | undefined): boolean {
 	if (!holder) return false;

@@ -1,4 +1,4 @@
-import { isAdminRole, isOutsiderRole } from "@/lib/roles";
+import { isAdminRole, mayCreateProjects } from "@/lib/roles";
 import type { WorkspaceChoice } from "./WhichWorkspaceModal";
 
 /**
@@ -17,6 +17,7 @@ export const createAccess = ({
 		name: string;
 		org_name: string;
 		role: string;
+		policies?: readonly string[];
 	}[];
 	orgs: readonly { role: string }[];
 	/** The user's `disable_create_project`. */
@@ -26,6 +27,6 @@ export const createAccess = ({
 	projectWorkspaces: projectsBlocked
 		? []
 		: workspaces
-				.filter((w) => !isOutsiderRole(w.role))
+				.filter((w) => mayCreateProjects(w))
 				.map((w) => ({ id: w.id, name: w.name, orgName: w.org_name })),
 });

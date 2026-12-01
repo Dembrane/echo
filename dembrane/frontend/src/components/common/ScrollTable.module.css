@@ -5,7 +5,8 @@
 	background-color: var(--app-background);
 }
 
-/* Narrow screens: the fixed column leaves room for the others and its text wraps. */
+/* Narrow screens: the fixed column leaves room for the others. Its text wraps, except what
+   is cut with an ellipsis. */
 @media (max-width: 36em) {
 	.scroll tr > :first-child {
 		width: 9rem;

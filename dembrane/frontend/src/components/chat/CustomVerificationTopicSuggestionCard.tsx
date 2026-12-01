@@ -17,6 +17,8 @@ import {
 	useCreateCustomTopicMutation,
 	useVerificationTopicsQuery,
 } from "@/components/project/hooks";
+import { useWorkspace } from "@/hooks/useWorkspace";
+import { maySee } from "@/lib/roles";
 import { testId } from "@/lib/testUtils";
 
 export type CustomVerificationTopicSuggestion = {
@@ -40,6 +42,9 @@ export const CustomVerificationTopicSuggestionCard = ({
 }: {
 	suggestion: CustomVerificationTopicSuggestion;
 }) => {
+	const { workspace } = useWorkspace();
+	// Applying changes the project.
+	const canApply = maySee(workspace, "project:update");
 	const createTopicMutation = useCreateCustomTopicMutation();
 	const topicsQuery = useVerificationTopicsQuery(suggestion.projectId);
 
@@ -157,15 +162,17 @@ export const CustomVerificationTopicSuggestionCard = ({
 						</Button>
 					) : (
 						<>
-							<Button
-								variant="filled"
-								size="xs"
-								loading={createTopicMutation.isPending}
-								onClick={() => void handleApply()}
-								{...testId("verification-topic-apply-button")}
-							>
-								<Trans>Add verification prompt</Trans>
-							</Button>
+							{canApply && (
+								<Button
+									variant="filled"
+									size="xs"
+									loading={createTopicMutation.isPending}
+									onClick={() => void handleApply()}
+									{...testId("verification-topic-apply-button")}
+								>
+									<Trans>Add verification prompt</Trans>
+								</Button>
+							)}
 							<Button
 								variant="subtle"
 								color="gray"
