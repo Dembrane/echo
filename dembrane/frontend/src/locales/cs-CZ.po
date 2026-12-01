@@ -174,7 +174,7 @@ msgid "{0, plural, one {# offline} other {# offline}}"
 msgstr "{0, plural, one {# offline} few {# offline} other {# offline}}"
 
 #. placeholder {0}: account.tasks_waiting
-#: src/routes/organisation/OrganisationRoute.tsx:728
+#: src/routes/organisation/OrganisationRoute.tsx:731
 msgid "{0, plural, one {# open task} other {# open tasks}}"
 msgstr "{0, plural, one {# otevřený úkol} few {# otevřené úkoly} many {# otevřených úkolů} other {# otevřených úkolů}}"
 
@@ -262,7 +262,7 @@ msgstr "{0, plural, one {# odebrané slovo} few {# odebraná slova} other {# ode
 
 #. placeholder {0}: organisation.workspace_count
 #. placeholder {0}: rows.length
-#: src/routes/organisation/OrganisationRoute.tsx:734
+#: src/routes/organisation/OrganisationRoute.tsx:737
 #: src/routes/admin/AdminSettingsRoute.tsx:1017
 msgid "{0, plural, one {# workspace} other {# workspaces}}"
 msgstr "{0, plural, one {# workspace} other {# workspaces}}"
@@ -374,7 +374,7 @@ msgid "{0} accounts, {1} workspaces, {2} active"
 msgstr "{0} účtů, {1} pracovních prostorů, {2} aktivních"
 
 #. placeholder {0}: displayRole(reached[0].role as string)
-#: src/routes/organisation/OrganisationRoute.tsx:1813
+#: src/routes/organisation/OrganisationRoute.tsx:1822
 msgid "{0} across all"
 msgstr "{0} across all"
 
@@ -422,7 +422,7 @@ msgid "{0} deleted"
 msgstr "{0} deleted"
 
 #. placeholder {0}: failed.length
-#: src/lib/api.ts:622
+#: src/lib/api.ts:624
 msgid "{0} file(s) failed to upload. Try those again."
 msgstr "{0} souborů se nepodařilo nahrát. Zkuste to znovu."
 
@@ -453,8 +453,8 @@ msgstr "{0} v tomto pracovním prostoru ještě není. Požádejte správce prac
 
 #. placeholder {0}: organisation.name
 #. placeholder {0}: workspace.name
-#: src/routes/organisation/OrganisationRoute.tsx:761
-#: src/routes/organisation/OrganisationRoute.tsx:1626
+#: src/routes/organisation/OrganisationRoute.tsx:764
+#: src/routes/organisation/OrganisationRoute.tsx:1635
 msgid "{0} logo"
 msgstr "{0} logo"
 
@@ -866,7 +866,7 @@ msgstr "{nextCadence} min"
 msgid "{overflow} more people"
 msgstr "{overflow} more people"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1456
+#: src/routes/organisation/OrganisationRoute.tsx:1465
 msgid "{overflowPeople} more"
 msgstr "dalších {overflowPeople}"
 
@@ -878,7 +878,7 @@ msgstr "{overLimit, plural, one {# rozhovor se do tohoto chatu nevešel. Zbytek 
 msgid "{pendingInvites} invite(s) pending. Counted once accepted."
 msgstr "{pendingInvites} nevyřízených pozvánek. Započítají se až po přijetí."
 
-#: src/routes/organisation/OrganisationRoute.tsx:740
+#: src/routes/organisation/OrganisationRoute.tsx:743
 msgid "{peopleCount, plural, one {# member} other {# members}}"
 msgstr "{peopleCount, plural, one {# člen} few {# členové} many {# členů} other {# členů}}"
 
@@ -886,7 +886,7 @@ msgstr "{peopleCount, plural, one {# člen} few {# členové} many {# členů} o
 msgid "{percent}% used"
 msgstr "Využito {percent} %"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1872
+#: src/routes/organisation/OrganisationRoute.tsx:1881
 msgid "{person} will lose access to every workspace in this organisation. Direct-only workspace invites stay intact."
 msgstr "{person} will lose access to every workspace in this organisation. Direct-only workspace invites stay intact."
 
@@ -1285,7 +1285,7 @@ msgstr "Oddělený kontext pro vlastnictví dat a fakturaci. Později jej lze p�
 #~ msgid "A series of sessions"
 #~ msgstr "Série setkání"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1161
+#: src/routes/organisation/OrganisationRoute.tsx:1170
 msgid "A short blurb shown on the organisation overview."
 msgstr "A short blurb shown on the organisation overview."
 
@@ -1422,7 +1422,7 @@ msgstr "Access requests"
 msgid "Account"
 msgstr "Account"
 
-#: src/routes/settings/UserSettingsRoute.tsx:70
+#: src/routes/settings/UserSettingsRoute.tsx:71
 #: src/features/sidebar/views/user/UserSettingsView.tsx:18
 #: src/features/sidebar/hooks/useSearchHits.ts:84
 msgid "Account & security"
@@ -1525,10 +1525,10 @@ msgstr "Active filters"
 msgid "Activity"
 msgstr "Aktivita"
 
-#: src/routes/organisation/OrganisationRoute.tsx:2099
-#: src/routes/organisation/OrganisationRoute.tsx:2106
-#: src/routes/organisation/OrganisationRoute.tsx:2119
-#: src/routes/organisation/OrganisationRoute.tsx:2142
+#: src/routes/organisation/OrganisationRoute.tsx:2108
+#: src/routes/organisation/OrganisationRoute.tsx:2115
+#: src/routes/organisation/OrganisationRoute.tsx:2128
+#: src/routes/organisation/OrganisationRoute.tsx:2151
 #: src/portal/routes/ParticipantPostConversation.tsx:199
 #: src/components/chat/TagsUpdateSuggestionCard.tsx:185
 #: src/components/billing/BillingManager.tsx:1392
@@ -1540,8 +1540,8 @@ msgstr "Add"
 #. placeholder {1}: ws.name
 #. placeholder {2}: displayRole("external")
 #. placeholder {2}: displayRole(roleOpt)
-#: src/routes/organisation/OrganisationRoute.tsx:2089
-#: src/routes/organisation/OrganisationRoute.tsx:2130
+#: src/routes/organisation/OrganisationRoute.tsx:2098
+#: src/routes/organisation/OrganisationRoute.tsx:2139
 msgid "Add {0} to {1} as <0>{2}</0>?"
 msgstr "Add {0} to {1} as <0>{2}</0>?"
 
@@ -1666,8 +1666,8 @@ msgid "Add tip"
 msgstr "Přidat tip"
 
 #. placeholder {0}: ws.name
-#: src/routes/organisation/OrganisationRoute.tsx:2102
-#: src/routes/organisation/OrganisationRoute.tsx:2146
+#: src/routes/organisation/OrganisationRoute.tsx:2111
+#: src/routes/organisation/OrganisationRoute.tsx:2155
 msgid "Add to {0}?"
 msgstr "Add to {0}?"
 
@@ -1746,7 +1746,7 @@ msgstr "Přidal hostitel"
 msgid "Added emails"
 msgstr "Added emails"
 
-#: src/routes/organisation/OrganisationRoute.tsx:583
+#: src/routes/organisation/OrganisationRoute.tsx:586
 msgid "Added to workspace"
 msgstr "Added to workspace"
 
@@ -1828,7 +1828,7 @@ msgstr "Admin"
 msgid "Admin dashboard"
 msgstr "Admin dashboard"
 
-#: src/routes/organisation/OrganisationRoute.tsx:2024
+#: src/routes/organisation/OrganisationRoute.tsx:2033
 msgid "Admin here via organisation role"
 msgstr "Admin here via organisation role"
 
@@ -1837,12 +1837,12 @@ msgid "Admin, dembrane"
 msgstr "Admin, dembrane"
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:817
-#: src/routes/organisation/OrganisationRoute.tsx:909
+#: src/routes/organisation/OrganisationRoute.tsx:918
 #: src/components/project/ProjectUsageAndSharing.tsx:262
 msgid "Admins"
 msgstr "Admins"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1047
+#: src/routes/organisation/OrganisationRoute.tsx:1056
 msgid "Admins can reach every workspace in this organisation. Members and externals only see the workspaces they've been given access to."
 msgstr "Admins can reach every workspace in this organisation. Members and externals only see the workspaces they've been given access to."
 
@@ -1953,7 +1953,7 @@ msgid "AI this month"
 msgstr "AI tento měsíc"
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:816
-#: src/routes/organisation/OrganisationRoute.tsx:908
+#: src/routes/organisation/OrganisationRoute.tsx:917
 #: src/routes/admin/AdminSettingsRoute.tsx:1744
 #: src/routes/admin/AdminSettingsRoute.tsx:2414
 #: src/components/workspace/OrganisationUsageRollup.tsx:573
@@ -1964,7 +1964,7 @@ msgid "All"
 msgstr "All"
 
 #. placeholder {0}: payload.chunks.length
-#: src/lib/api.ts:752
+#: src/lib/api.ts:754
 msgid "All {0} file(s) uploaded successfully"
 msgstr "Všech {0} souborů bylo úspěšně nahráno"
 
@@ -1992,7 +1992,7 @@ msgstr "Všechny rozhovory"
 msgid "all eligible project conversations"
 msgstr "všechny způsobilé rozhovory projektu"
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:959
+#: src/components/dropzone/UploadConversationDropzone.tsx:962
 msgid "All files were uploaded successfully."
 msgstr "All files were uploaded successfully."
 
@@ -2360,7 +2360,7 @@ msgstr "Mohli jsme něco udělat lépe?"
 msgid "Anything you want to add"
 msgstr "Cokoli, co chcete dodat"
 
-#: src/routes/settings/UserSettingsRoute.tsx:106
+#: src/routes/settings/UserSettingsRoute.tsx:109
 #: src/routes/project/present/PresentRoute.tsx:140
 #: src/features/sidebar/views/user/UserSettingsView.tsx:28
 #: src/features/sidebar/hooks/useSearchHits.ts:86
@@ -2631,7 +2631,7 @@ msgstr "Požádejte svého správce"
 msgid "Assign"
 msgstr "Přiřadit"
 
-#: src/routes/settings/UserSettingsRoute.tsx:119
+#: src/routes/settings/UserSettingsRoute.tsx:122
 #: src/features/sidebar/views/user/UserSettingsView.tsx:33
 msgid "Assistant"
 msgstr "Asistent"
@@ -2746,7 +2746,7 @@ msgstr "Audit logs exported to CSV"
 msgid "Audit logs exported to JSON"
 msgstr "Audit logs exported to JSON"
 
-#: src/routes/auth/Login.tsx:602
+#: src/routes/auth/Login.tsx:631
 #: src/components/settings/TwoFactorSettingsCard.tsx:224
 #: src/components/settings/TwoFactorSettingsCard.tsx:349
 msgid "Authenticator code"
@@ -2821,12 +2821,12 @@ msgstr "Pryč"
 #: src/routes/project/CreateProjectRoute.tsx:528
 #: src/routes/project/CreateProjectRoute.tsx:767
 #: src/routes/project/report/ProjectReportRoute.tsx:500
-#: src/routes/organisation/OrganisationRoute.tsx:716
+#: src/routes/organisation/OrganisationRoute.tsx:719
 #: src/routes/onboarding/OnboardingRoute.tsx:551
 #: src/routes/auth/Register.tsx:303
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:323
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:361
-#: src/components/dropzone/UploadConversationDropzone.tsx:976
+#: src/components/dropzone/UploadConversationDropzone.tsx:979
 #: src/components/common/FetchErrorPanel.tsx:35
 #: src/components/chat/TemplatesModal.tsx:456
 msgid "Back"
@@ -2992,10 +2992,10 @@ msgstr "Účtováno v rámci tarifu vaší organizace, společně s ostatními p
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:819
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1063
-#: src/routes/organisation/OrganisationRoute.tsx:859
-#: src/routes/organisation/OrganisationRoute.tsx:911
+#: src/routes/organisation/OrganisationRoute.tsx:862
+#: src/routes/organisation/OrganisationRoute.tsx:920
 #: src/lib/roles.ts:13
-#: src/features/sidebar/views/org/OrgSettingsView.tsx:49
+#: src/features/sidebar/views/org/OrgSettingsView.tsx:50
 #: src/components/invite/RoleSelect.tsx:48
 msgid "Billing"
 msgstr "Billing"
@@ -3130,12 +3130,12 @@ msgstr "Volání, ke kterým nebyl přiřazen žádný účet"
 #: src/routes/project/ProjectsHome.tsx:454
 #: src/routes/project/CreateProjectRoute.tsx:498
 #: src/routes/project/report/ProjectReportRoute.tsx:281
-#: src/routes/organisation/OrganisationRoute.tsx:1837
-#: src/routes/organisation/OrganisationRoute.tsx:1860
-#: src/routes/organisation/OrganisationRoute.tsx:1883
-#: src/routes/organisation/OrganisationRoute.tsx:2059
-#: src/routes/organisation/OrganisationRoute.tsx:2099
-#: src/routes/organisation/OrganisationRoute.tsx:2141
+#: src/routes/organisation/OrganisationRoute.tsx:1846
+#: src/routes/organisation/OrganisationRoute.tsx:1869
+#: src/routes/organisation/OrganisationRoute.tsx:1892
+#: src/routes/organisation/OrganisationRoute.tsx:2068
+#: src/routes/organisation/OrganisationRoute.tsx:2108
+#: src/routes/organisation/OrganisationRoute.tsx:2150
 #: src/routes/invite/MyInvitesRoute.tsx:80
 #: src/routes/admin/AdminSettingsRoute.tsx:866
 #: src/lib/openConfirm.tsx:54
@@ -3163,8 +3163,8 @@ msgstr "Volání, ke kterým nebyl přiřazen žádný účet"
 #: src/components/map/panels/SpotlightPanel.tsx:363
 #: src/components/invite/InviteModal.tsx:800
 #: src/components/goal/ProjectGoalSection.tsx:165
-#: src/components/dropzone/UploadConversationDropzone.tsx:843
-#: src/components/dropzone/UploadConversationDropzone.tsx:986
+#: src/components/dropzone/UploadConversationDropzone.tsx:846
+#: src/components/dropzone/UploadConversationDropzone.tsx:989
 #: src/components/conversation/MoveConversationButton.tsx:250
 #: src/components/conversation/ConversationAccordion.tsx:337
 #: src/components/common/InputModal.tsx:87
@@ -3310,13 +3310,13 @@ msgstr "Změnit"
 
 #. placeholder {0}: displayRole(member.role)
 #. placeholder {1}: displayRole(next)
-#: src/routes/organisation/OrganisationRoute.tsx:1831
+#: src/routes/organisation/OrganisationRoute.tsx:1840
 msgid "Change {person}'s organisation role from <0>{0}</0> to <1>{1}</1>?"
 msgstr "Change {person}'s organisation role from <0>{0}</0> to <1>{1}</1>?"
 
 #. placeholder {0}: displayRole(currentRole)
 #. placeholder {1}: displayRole(next)
-#: src/routes/organisation/OrganisationRoute.tsx:1854
+#: src/routes/organisation/OrganisationRoute.tsx:1863
 msgid "Change {person}'s role on {wsName} from <0>{0}</0> to <1>{1}</1>?"
 msgstr "Change {person}'s role on {wsName} from <0>{0}</0> to <1>{1}</1>?"
 
@@ -3324,7 +3324,7 @@ msgstr "Change {person}'s role on {wsName} from <0>{0}</0> to <1>{1}</1>?"
 msgid "Change anyway"
 msgstr "Change anyway"
 
-#: src/routes/organisation/OrganisationRoute.tsx:2023
+#: src/routes/organisation/OrganisationRoute.tsx:2032
 msgid "Change in workspace settings"
 msgstr "Change in workspace settings"
 
@@ -3332,7 +3332,7 @@ msgstr "Change in workspace settings"
 msgid "Change language"
 msgstr "Change language"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1839
+#: src/routes/organisation/OrganisationRoute.tsx:1848
 msgid "Change organisation role?"
 msgstr "Change organisation role?"
 
@@ -3349,8 +3349,8 @@ msgstr "Změnit platební metodu"
 msgid "change project settings"
 msgstr "změnit nastavení projektu"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1837
-#: src/routes/organisation/OrganisationRoute.tsx:1860
+#: src/routes/organisation/OrganisationRoute.tsx:1846
+#: src/routes/organisation/OrganisationRoute.tsx:1869
 msgid "Change role"
 msgstr "Change role"
 
@@ -3365,7 +3365,7 @@ msgstr "Uprav slova, přečti si doklady, nebo nech zjištění mimo tuto prezen
 msgid "Change tier"
 msgstr "Change tier"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1862
+#: src/routes/organisation/OrganisationRoute.tsx:1871
 msgid "Change workspace role?"
 msgstr "Change workspace role?"
 
@@ -3798,7 +3798,7 @@ msgstr "Clone project"
 #: src/components/results/ResultItem.tsx:860
 #: src/components/results/ResultItem.tsx:870
 #: src/components/map/panels/DetailsSheet.tsx:800
-#: src/components/dropzone/UploadConversationDropzone.tsx:986
+#: src/components/dropzone/UploadConversationDropzone.tsx:989
 #: src/components/conversation/ConversationLinks.tsx:105
 #: src/components/common/FeedbackPortalModal.tsx:155
 #: src/components/agent-access/AgentAccessSection.tsx:98
@@ -3958,7 +3958,7 @@ msgstr "Bezplatná zkušební verze. Výnos 0 €."
 msgid "Comped trial. Expires {0}. €0 revenue."
 msgstr "Bezplatná zkušební verze. Vyprší {0}. Výnos 0 €."
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:911
+#: src/components/dropzone/UploadConversationDropzone.tsx:914
 msgid "Complete"
 msgstr "Complete"
 
@@ -4159,7 +4159,7 @@ msgstr "Pokračovat na dembrane.com"
 msgid "Controls how far charge forces act (higher = more global)"
 msgstr "Určuje, jak daleko působí nábojové síly (vyšší = globálnější)"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1666
+#: src/routes/organisation/OrganisationRoute.tsx:1675
 msgid "conversation"
 msgstr "conversation"
 
@@ -4253,7 +4253,7 @@ msgstr "Štítky rozhovorů jsou lépe čitelné."
 msgid "Conversation transcribed"
 msgstr "Rozhovor přepsán"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1666
+#: src/routes/organisation/OrganisationRoute.tsx:1675
 #: src/components/report/CreateReportForm.tsx:210
 #: src/components/chat/NavigationSuggestionCard.tsx:57
 msgid "conversations"
@@ -4615,7 +4615,7 @@ msgstr "Vzpomínky se nepodařilo načíst. Zkuste to znovu obnovením stránky.
 #~ msgid "Couldn't load organisation ({0})"
 #~ msgstr "Couldn't load organisation ({0})"
 
-#: src/routes/organisation/OrganisationRoute.tsx:923
+#: src/routes/organisation/OrganisationRoute.tsx:932
 msgid "Couldn't load organisation members. Try refreshing, and if it keeps failing, contact support."
 msgstr "Couldn't load organisation members. Try refreshing, and if it keeps failing, contact support."
 
@@ -4688,7 +4688,7 @@ msgid "Create account"
 msgstr "Create account"
 
 #: src/routes/auth/Register.tsx:151
-#: src/routes/auth/Login.tsx:790
+#: src/routes/auth/Login.tsx:819
 msgid "Create an account"
 msgstr "Create an account"
 
@@ -4734,7 +4734,7 @@ msgstr "Create password"
 #: src/routes/project/CreateProjectRoute.tsx:777
 #: src/features/sidebar/views/workspace/WorkspaceHomeView.tsx:78
 #: src/features/sidebar/views/workspace/WorkspaceHomeView.tsx:82
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:209
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:211
 msgid "Create project"
 msgstr "Create project"
 
@@ -4770,7 +4770,7 @@ msgstr "Vytvořit nastavení hlasu"
 
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:427
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:788
-#: src/routes/organisation/OrganisationRoute.tsx:1488
+#: src/routes/organisation/OrganisationRoute.tsx:1497
 msgid "Create workspace"
 msgstr "Create workspace"
 
@@ -4899,7 +4899,7 @@ msgstr "České rozhovory, české odpovědi"
 msgid "d̄_adj: {0}"
 msgstr "d̄_adj: {0}"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1190
+#: src/routes/organisation/OrganisationRoute.tsx:1199
 msgid "Danger"
 msgstr "Danger"
 
@@ -5138,7 +5138,7 @@ msgstr "Deleted successfully"
 #~ msgid "Deleting a organisation is a support-assisted operation. Email <0>support@dembrane.com</0> and we'll walk through it with you — all workspaces must be empty and deleted first."
 #~ msgstr "Deleting a organisation is a support-assisted operation. Email <0>support@dembrane.com</0> and we'll walk through it with you — all workspaces must be empty and deleted first."
 
-#: src/routes/organisation/OrganisationRoute.tsx:1193
+#: src/routes/organisation/OrganisationRoute.tsx:1202
 msgid "Deleting an organisation is a support-assisted operation. Email <0>support@dembrane.com</0> and we'll walk through it with you — all workspaces must be empty and deleted first."
 msgstr "Smazání organizace probíhá s pomocí podpory. Napište na <0>support@dembrane.com</0> a projdeme to s vámi. Všechny pracovní prostory musí být nejprve vyprázdněny a smazány."
 
@@ -5254,7 +5254,7 @@ msgstr "Popište své setkání v kontextu projektu nebo níže přidejte soubor
 #~ msgstr "Popište své setkání v kontextu projektu nebo přidejte odkaz a dembrane navrhne klíčové výrazy."
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1586
-#: src/routes/organisation/OrganisationRoute.tsx:1160
+#: src/routes/organisation/OrganisationRoute.tsx:1169
 #: src/routes/admin/AdminSettingsRoute.tsx:2365
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx:267
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx:333
@@ -5527,7 +5527,7 @@ msgstr "Draft next actions and organize them by priority"
 msgid "Drafting a note you can send to the dembrane team"
 msgstr "Připravuje se zpráva, kterou můžete poslat týmu dembrane"
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:686
+#: src/components/dropzone/UploadConversationDropzone.tsx:689
 msgid "Drag audio files here or click to select files"
 msgstr "Drag audio files here or click to select files"
 
@@ -5672,7 +5672,7 @@ msgstr "Upravit vlastní téma"
 #~ msgid "Edit Custom Topic"
 #~ msgstr "Edit Custom Topic"
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:770
+#: src/components/dropzone/UploadConversationDropzone.tsx:773
 msgid "Edit file name"
 msgstr "Edit file name"
 
@@ -5781,9 +5781,9 @@ msgstr "Část editoru"
 
 #: src/routes/auth/RequestPasswordReset.tsx:51
 #: src/routes/auth/RequestPasswordReset.tsx:54
-#: src/routes/auth/Login.tsx:535
-#: src/routes/auth/Login.tsx:639
-#: src/routes/auth/Login.tsx:643
+#: src/routes/auth/Login.tsx:564
+#: src/routes/auth/Login.tsx:668
+#: src/routes/auth/Login.tsx:672
 #: src/portal/components/ParticipantShareModal.tsx:135
 #: src/components/settings/AccountSettingsCard.tsx:182
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:351
@@ -5800,11 +5800,11 @@ msgstr "Napsat e-mail: {name}"
 msgid "Email address"
 msgstr "Email address"
 
-#: src/routes/auth/Login.tsx:553
+#: src/routes/auth/Login.tsx:582
 msgid "Email me a code"
 msgstr "Poslat kód e-mailem"
 
-#: src/routes/auth/Login.tsx:765
+#: src/routes/auth/Login.tsx:794
 #: src/components/auth/LoginBlockedNotice.tsx:37
 msgid "Email me a sign-in code instead"
 msgstr "Poslat přihlašovací kód raději e-mailem"
@@ -5938,7 +5938,7 @@ msgstr "Enter a valid email address"
 msgid "Enter current password"
 msgstr "Enter current password"
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:727
+#: src/components/dropzone/UploadConversationDropzone.tsx:730
 msgid "Enter filename (without extension)"
 msgstr "Enter filename (without extension)"
 
@@ -5946,7 +5946,7 @@ msgstr "Enter filename (without extension)"
 msgid "Enter new password"
 msgstr "Enter new password"
 
-#: src/routes/auth/Login.tsx:348
+#: src/routes/auth/Login.tsx:374
 msgid "Enter the 6-digit code from your authenticator app."
 msgstr "Enter the 6-digit code from your authenticator app."
 
@@ -5981,8 +5981,8 @@ msgstr "Zadané údaje"
 
 #: src/routes/project/chat/ProjectChatRoute.tsx:837
 #: src/routes/project/canvas/CanvasRoute.tsx:341
-#: src/components/dropzone/UploadConversationDropzone.tsx:825
-#: src/components/dropzone/UploadConversationDropzone.tsx:943
+#: src/components/dropzone/UploadConversationDropzone.tsx:828
+#: src/components/dropzone/UploadConversationDropzone.tsx:946
 #: src/components/conversation/LiveMonitorSection.tsx:274
 #: src/components/chat/AgenticChatPanel.tsx:440
 #: src/components/chat/AgenticChatPanel.tsx:1870
@@ -6213,8 +6213,8 @@ msgstr "Prodloužit o 24 h"
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:948
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1034
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1326
-#: src/routes/organisation/OrganisationRoute.tsx:1434
-#: src/routes/organisation/OrganisationRoute.tsx:1932
+#: src/routes/organisation/OrganisationRoute.tsx:1443
+#: src/routes/organisation/OrganisationRoute.tsx:1941
 #: src/routes/organisation/OrganisationExternalView.tsx:62
 #: src/lib/roles.ts:15
 #: src/features/sidebar/views/user/UserHomeView.tsx:116
@@ -6234,7 +6234,7 @@ msgid "External of partner"
 msgstr "Externí od partnera"
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:823
-#: src/routes/organisation/OrganisationRoute.tsx:915
+#: src/routes/organisation/OrganisationRoute.tsx:924
 #: src/components/workspace/UsageCard.tsx:224
 #: src/components/project/ProjectUsageAndSharing.tsx:265
 msgid "Externals"
@@ -6294,7 +6294,7 @@ msgstr "Na tento objekt se faktický stav nevztahuje."
 #: src/routes/admin/AdminSettingsRoute.tsx:2478
 #: src/features/sidebar/primitives/NavItem.tsx:285
 #: src/components/invite/InviteResultsList.tsx:61
-#: src/components/dropzone/UploadConversationDropzone.tsx:913
+#: src/components/dropzone/UploadConversationDropzone.tsx:916
 #: src/components/billing/BillingManager.tsx:229
 msgid "Failed"
 msgstr "Failed"
@@ -6503,36 +6503,36 @@ msgid "Felt heard"
 msgstr "Pocit vyslyšení"
 
 #. placeholder {0}: errorFile.file.name
-#: src/components/dropzone/UploadConversationDropzone.tsx:676
+#: src/components/dropzone/UploadConversationDropzone.tsx:679
 msgid "File \"{0}\" could not be added. Try another file."
 msgstr "Soubor „{0}“ se nepodařilo přidat. Zkuste jiný soubor."
 
 #. placeholder {0}: errorFile.file.name
 #. placeholder {1}: formatFileSize(MAX_FILE_SIZE)
-#: src/components/dropzone/UploadConversationDropzone.tsx:668
+#: src/components/dropzone/UploadConversationDropzone.tsx:671
 msgid "File \"{0}\" exceeds the maximum size of {1}."
 msgstr "File \"{0}\" exceeds the maximum size of {1}."
 
 #. placeholder {0}: errorFile.file.name
-#: src/components/dropzone/UploadConversationDropzone.tsx:672
+#: src/components/dropzone/UploadConversationDropzone.tsx:675
 msgid "File \"{0}\" has an unsupported format. Only audio files are allowed."
 msgstr "File \"{0}\" has an unsupported format. Only audio files are allowed."
 
 #. placeholder {0}: file.name
-#: src/components/dropzone/UploadConversationDropzone.tsx:459
+#: src/components/dropzone/UploadConversationDropzone.tsx:462
 msgid "File \"{0}\" is not a supported audio format. Only audio files are allowed."
 msgstr "File \"{0}\" is not a supported audio format. Only audio files are allowed."
 
 #. placeholder {0}: file.name
 #. placeholder {1}: formatFileSize(file.size)
 #. placeholder {2}: formatFileSize(MIN_FILE_SIZE)
-#: src/components/dropzone/UploadConversationDropzone.tsx:491
+#: src/components/dropzone/UploadConversationDropzone.tsx:494
 msgid "File \"{0}\" is too small ({1}). Minimum size is {2}."
 msgstr "File \"{0}\" is too small ({1}). Minimum size is {2}."
 
 #. placeholder {0}: formatFileSize(MIN_FILE_SIZE)
 #. placeholder {1}: formatFileSize(MAX_FILE_SIZE)
-#: src/components/dropzone/UploadConversationDropzone.tsx:691
+#: src/components/dropzone/UploadConversationDropzone.tsx:694
 msgid "File size: Min {0}, Max {1}, up to {MAX_FILES} files"
 msgstr "File size: Min {0}, Max {1}, up to {MAX_FILES} files"
 
@@ -6739,7 +6739,7 @@ msgstr "Například: zachovejte vlastní slova členů, vynechejte cokoliv o kon
 msgid "For internal use"
 msgstr "Pro interní použití"
 
-#: src/routes/organisation/OrganisationRoute.tsx:870
+#: src/routes/organisation/OrganisationRoute.tsx:873
 msgid "For invoices, a shared contract, to discuss a partnership, or anything custom, email <0>support@dembrane.com</0>."
 msgstr "Pro faktury, sdílené smlouvy, projednání partnerství nebo individuální požadavky napište na <0>support@dembrane.com</0>."
 
@@ -6786,7 +6786,7 @@ msgstr "Předpověď"
 msgid "Forgetting a saved memory"
 msgstr "Odstraňuje se uložená vzpomínka"
 
-#: src/routes/auth/Login.tsx:775
+#: src/routes/auth/Login.tsx:804
 msgid "Forgot your password?"
 msgstr "Forgot your password?"
 
@@ -6825,7 +6825,7 @@ msgstr "Příděl tarifu Free"
 #~ msgid "Free plan allows 1 report per workspace"
 #~ msgstr "Tarif Free umožňuje 1 zprávu na pracovní prostor"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1492
+#: src/routes/organisation/OrganisationRoute.tsx:1501
 msgid "Free plan allows 1 workspace per organisation"
 msgstr "Tarif Free umožňuje 1 pracovní prostor na organizaci"
 
@@ -6873,12 +6873,12 @@ msgstr "Full transcript (when available)"
 msgid "Fullscreen"
 msgstr "Fullscreen"
 
-#: src/components/present/AudienceScreen.tsx:1309
+#: src/components/present/AudienceScreen.tsx:1314
 msgid "Fullscreen is unavailable in this browser."
 msgstr "V tomto prohlížeči není celá obrazovka k dispozici."
 
 #: src/features/sidebar/views/workspace/WorkspaceSettingsView.tsx:44
-#: src/features/sidebar/views/org/OrgSettingsView.tsx:36
+#: src/features/sidebar/views/org/OrgSettingsView.tsx:37
 msgid "General"
 msgstr "General"
 
@@ -7054,7 +7054,7 @@ msgstr "Pojmenujte relaci"
 #~ msgid "Gives each conversation a title"
 #~ msgstr "Každému rozhovoru dá název"
 
-#: src/routes/settings/UserSettingsRoute.tsx:53
+#: src/routes/settings/UserSettingsRoute.tsx:54
 #: src/components/agent-access/AgentAccessSection.tsx:120
 msgid "Go back"
 msgstr "Go back"
@@ -7257,7 +7257,7 @@ msgstr "Hide"
 msgid "Hide data"
 msgstr "Hide data"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1948
+#: src/routes/organisation/OrganisationRoute.tsx:1957
 msgid "Hide detail"
 msgstr "Hide detail"
 
@@ -7697,7 +7697,7 @@ msgstr "Nadpis úvodu"
 msgid "Invalid code. Please request a new one."
 msgstr "Invalid code. Please request a new one."
 
-#: src/routes/auth/Login.tsx:460
+#: src/routes/auth/Login.tsx:486
 msgid "Invalid credentials."
 msgstr "Invalid credentials."
 
@@ -7744,7 +7744,7 @@ msgid "Invite only"
 msgstr "Jen na pozvání"
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:841
-#: src/routes/organisation/OrganisationRoute.tsx:951
+#: src/routes/organisation/OrganisationRoute.tsx:960
 msgid "Invite people"
 msgstr "Invite people"
 
@@ -7774,7 +7774,7 @@ msgstr "Invite sent."
 msgid "Invite sent. The project is shared once they join."
 msgstr "Pozvánka odeslána. Projekt se nasdílí, jakmile se připojí."
 
-#: src/routes/organisation/OrganisationRoute.tsx:953
+#: src/routes/organisation/OrganisationRoute.tsx:962
 msgid "Invite to a workspace, or just the organisation."
 msgstr "Invite to a workspace, or just the organisation."
 
@@ -7786,7 +7786,7 @@ msgstr "Invite to this workspace, or just the organisation."
 msgid "Invite your team"
 msgstr "Invite your team"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1282
+#: src/routes/organisation/OrganisationRoute.tsx:1291
 msgid "Invite-only workspace"
 msgstr "Pracovní prostor jen na pozvání"
 
@@ -7912,7 +7912,7 @@ msgstr "Italština pro hlavní postupy"
 #~ msgid "Its arguments, and the tree between them"
 #~ msgstr "Jeho argumenty a strom mezi nimi"
 
-#: src/components/present/AudienceScreen.tsx:943
+#: src/components/present/AudienceScreen.tsx:948
 msgid "Its link may have been switched off. Ask the host."
 msgstr "Odkaz byl možná vypnut. Zeptejte se hostitele."
 
@@ -7927,23 +7927,23 @@ msgstr "John"
 msgid "john@doe.com"
 msgstr "john@doe.com"
 
-#: src/routes/organisation/OrganisationRoute.tsx:2059
-#: src/routes/organisation/OrganisationRoute.tsx:2065
+#: src/routes/organisation/OrganisationRoute.tsx:2068
+#: src/routes/organisation/OrganisationRoute.tsx:2074
 msgid "Join"
 msgstr "Join"
 
 #. placeholder {0}: ws.name
-#: src/routes/organisation/OrganisationRoute.tsx:2053
+#: src/routes/organisation/OrganisationRoute.tsx:2062
 msgid "Join {0} as <0>admin</0>? It'll show in your sidebar right after."
 msgstr "Připojit se k {0} jako <0>správce</0>? Hned poté se vám zobrazí v bočním panelu."
 
 #. placeholder {0}: ws.name
-#: src/routes/organisation/OrganisationRoute.tsx:2071
+#: src/routes/organisation/OrganisationRoute.tsx:2080
 msgid "Join {0} as an admin first to add others."
 msgstr "Nejprve se k {0} připojte jako správce, abyste mohli přidávat další."
 
 #. placeholder {0}: ws.name
-#: src/routes/organisation/OrganisationRoute.tsx:2061
+#: src/routes/organisation/OrganisationRoute.tsx:2070
 msgid "Join {0}?"
 msgstr "Připojit se k {0}?"
 
@@ -7960,7 +7960,7 @@ msgstr "Připojit se jako správce"
 msgid "Join as admin?"
 msgstr "Připojit se jako správce?"
 
-#: src/routes/organisation/OrganisationRoute.tsx:2076
+#: src/routes/organisation/OrganisationRoute.tsx:2085
 msgid "Join first"
 msgstr "Nejprve se připojit"
 
@@ -8000,7 +8000,7 @@ msgstr "Join this workspace to collaborate on conversations, share insights, and
 msgid "Joined {subjectName}"
 msgstr "Joined {subjectName}"
 
-#: src/routes/organisation/OrganisationRoute.tsx:616
+#: src/routes/organisation/OrganisationRoute.tsx:619
 msgid "Joined as admin"
 msgstr "Připojeno jako správce"
 
@@ -8600,7 +8600,7 @@ msgstr "Načítá se průvodce pro hostitele"
 msgid "Loading indicators and error messages give clearer feedback."
 msgstr "Indikátory načítání a chybové zprávy poskytují jasnější zpětnou vazbu."
 
-#: src/routes/organisation/OrganisationRoute.tsx:964
+#: src/routes/organisation/OrganisationRoute.tsx:973
 msgid "Loading members"
 msgstr "Načítání členů"
 
@@ -8703,12 +8703,12 @@ msgstr "Locked to match the invite. To use a different address, ask the admin to
 
 #: src/routes/invite/AcceptInviteRoute.tsx:285
 #: src/routes/auth/VerifyEmail.tsx:187
-#: src/routes/auth/Login.tsx:584
-#: src/routes/auth/Login.tsx:688
+#: src/routes/auth/Login.tsx:613
+#: src/routes/auth/Login.tsx:717
 msgid "Log in"
 msgstr "Log in"
 
-#: src/routes/auth/Login.tsx:94
+#: src/routes/auth/Login.tsx:99
 msgid "Log in | dembrane"
 msgstr "Přihlášení | dembrane"
 
@@ -8826,7 +8826,7 @@ msgstr "Spravovat účastníky"
 msgid "Manage billing accounts, payments and workspace upgrade requests."
 msgstr "Spravujte fakturační účty, platby a žádosti o navýšení tarifu pracovního prostoru."
 
-#: src/routes/organisation/OrganisationRoute.tsx:1460
+#: src/routes/organisation/OrganisationRoute.tsx:1469
 msgid "Manage members"
 msgstr "Manage members"
 
@@ -8975,7 +8975,7 @@ msgstr "max. {maximum}"
 msgid "Maybe later"
 msgstr "Možná později"
 
-#: src/features/sidebar/views/org/OrgSettingsView.tsx:56
+#: src/features/sidebar/views/org/OrgSettingsView.tsx:57
 #: src/components/agent-access/YourOrganisations.tsx:58
 #: src/components/agent-access/OrgAgentAccessPanel.tsx:154
 msgid "MCP access"
@@ -9044,8 +9044,8 @@ msgstr "members"
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:800
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:821
-#: src/routes/organisation/OrganisationRoute.tsx:913
-#: src/routes/organisation/OrganisationRoute.tsx:1416
+#: src/routes/organisation/OrganisationRoute.tsx:922
+#: src/routes/organisation/OrganisationRoute.tsx:1425
 #: src/features/sidebar/views/workspace/WorkspaceHomeView.tsx:103
 #: src/features/sidebar/views/org/OrgHomeView.tsx:151
 #: src/components/workspace/UsageCard.tsx:214
@@ -9293,7 +9293,7 @@ msgstr "Multiple languages"
 msgid "Must be at least 10 minutes in the future"
 msgstr "Must be at least 10 minutes in the future"
 
-#: src/routes/settings/UserSettingsRoute.tsx:90
+#: src/routes/settings/UserSettingsRoute.tsx:93
 #: src/features/sidebar/views/user/UserSettingsView.tsx:23
 #: src/features/sidebar/hooks/useSearchHits.ts:85
 msgid "My access"
@@ -9437,7 +9437,7 @@ msgstr "Nikdy nezměněno"
 msgid "new"
 msgstr "nové"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1699
+#: src/routes/organisation/OrganisationRoute.tsx:1708
 #: src/components/workspace/TierStatusBadge.tsx:38
 msgid "New"
 msgstr "New"
@@ -9554,7 +9554,7 @@ msgstr "Další stránka"
 msgid "No"
 msgstr "Ne"
 
-#: src/routes/organisation/OrganisationRoute.tsx:2158
+#: src/routes/organisation/OrganisationRoute.tsx:2167
 msgid "No access"
 msgstr "No access"
 
@@ -9578,7 +9578,7 @@ msgstr "Žádné účty"
 msgid "No actions found"
 msgstr "No actions found"
 
-#: src/components/present/AudienceScreen.tsx:1111
+#: src/components/present/AudienceScreen.tsx:1116
 msgid "No activities are selected for this presentation."
 msgstr "Pro tuto prezentaci nejsou vybrané žádné aktivity."
 
@@ -9652,7 +9652,7 @@ msgstr "Hledání neodpovídají žádné chaty."
 msgid "No chats yet."
 msgstr "Zatím žádné chaty."
 
-#: src/routes/auth/Login.tsx:722
+#: src/routes/auth/Login.tsx:751
 msgid "No code after a minute? Check the address above and your spam folder. If someone shared a dembrane page with you, ask them to add you."
 msgstr "Kód nepřišel ani po minutě? Zkontroluj adresu výše a podívej se do složky se spamem. Pokud s tebou někdo sdílel stránku dembrane, požádej ho, ať tě přidá."
 
@@ -9844,7 +9844,7 @@ msgid "No one is auto-blocked for non-payment. Watch failed charges here and fol
 msgstr "Nikdo není automaticky blokován z důvodu neplacení. Zde můžete sledovat neúspěšné platby a řešit je."
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1212
-#: src/routes/organisation/OrganisationRoute.tsx:1028
+#: src/routes/organisation/OrganisationRoute.tsx:1037
 #: src/components/project/ProjectUsageAndSharing.tsx:371
 msgid "No one matches that filter."
 msgstr "No one matches that filter."
@@ -9852,15 +9852,15 @@ msgstr "No one matches that filter."
 #~ msgid "No one on the organisation yet."
 #~ msgstr "No one on the organisation yet."
 
-#: src/routes/organisation/OrganisationRoute.tsx:973
+#: src/routes/organisation/OrganisationRoute.tsx:982
 msgid "No one on the organisation yet. Organisation members appear here once they join a workspace."
 msgstr "V organizaci zatím nikdo není. Členové organizace se zde zobrazí, jakmile se připojí k pracovnímu prostoru."
 
-#: src/routes/organisation/OrganisationRoute.tsx:935
+#: src/routes/organisation/OrganisationRoute.tsx:944
 msgid "No one on the organisation yet. Organisation members appear here once they join a workspace. Invites are sent from each workspace's Members tab."
 msgstr "V organizaci zatím nikdo není. Členové organizace se zde zobrazí, jakmile se připojí k pracovnímu prostoru. Pozvánky se odesílají z karty Členové v každém pracovním prostoru."
 
-#: src/routes/organisation/OrganisationRoute.tsx:1428
+#: src/routes/organisation/OrganisationRoute.tsx:1437
 msgid "No one on this organisation yet."
 msgstr "No one on this organisation yet."
 
@@ -9873,7 +9873,7 @@ msgstr "No one shared yet"
 msgid "No one's on the workspace yet."
 msgstr "No one's on the workspace yet."
 
-#: src/routes/organisation/OrganisationRoute.tsx:1927
+#: src/routes/organisation/OrganisationRoute.tsx:1936
 msgid "No organisation role. Access via workspace invites."
 msgstr "No organisation role. Access via workspace invites."
 
@@ -10061,7 +10061,7 @@ msgstr "Bez průvodce"
 msgid "No usage yet this cycle."
 msgstr "No usage yet this cycle."
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:469
+#: src/components/dropzone/UploadConversationDropzone.tsx:472
 msgid "No valid audio files were selected. Please select audio files only (MP3, WAV, OGG, etc)."
 msgstr "No valid audio files were selected. Please select audio files only (MP3, WAV, OGG, etc)."
 
@@ -10085,7 +10085,7 @@ msgstr "No webhooks found"
 msgid "No webhooks yet. Add a webhook to automatically receive conversation data when events happen."
 msgstr "Zatím žádné webhooky. Přidejte webhook a data rozhovorů budete dostávat automaticky, když nastanou události."
 
-#: src/routes/organisation/OrganisationRoute.tsx:1810
+#: src/routes/organisation/OrganisationRoute.tsx:1819
 msgid "No workspace access yet"
 msgstr "No workspace access yet"
 
@@ -10093,7 +10093,7 @@ msgstr "No workspace access yet"
 msgid "No workspace picked. They'll be added to {orgName} and can request workspace access themselves."
 msgstr "No workspace picked. They'll be added to {orgName} and can request workspace access themselves."
 
-#: src/routes/organisation/OrganisationRoute.tsx:1992
+#: src/routes/organisation/OrganisationRoute.tsx:2001
 msgid "No workspace role change. Add this person to the organisation, then re-invite from the workspace."
 msgstr "No workspace role change. Add this person to the organisation, then re-invite from the workspace."
 
@@ -10702,7 +10702,7 @@ msgstr "Otevřít pracovní prostor"
 msgid "Open workspace actions"
 msgstr "Otevřít akce pracovního prostoru"
 
-#: src/routes/auth/Login.tsx:630
+#: src/routes/auth/Login.tsx:659
 msgid "Open your authenticator app and enter the current six-digit code."
 msgstr "Open your authenticator app and enter the current six-digit code."
 
@@ -10710,7 +10710,7 @@ msgstr "Open your authenticator app and enter the current six-digit code."
 msgid "Opening and frame"
 msgstr "Úvod a rámec"
 
-#: src/components/present/AudienceScreen.tsx:1018
+#: src/components/present/AudienceScreen.tsx:1023
 msgid "Opening screens"
 msgstr "Úvodní obrazovky"
 
@@ -10753,7 +10753,7 @@ msgid "Options"
 msgstr "Options"
 
 #: src/routes/auth/Register.tsx:367
-#: src/routes/auth/Login.tsx:781
+#: src/routes/auth/Login.tsx:810
 msgid "or"
 msgstr "or"
 
@@ -10793,7 +10793,7 @@ msgstr "Organisation"
 msgid "create-menu.organisation"
 msgstr "Organizace"
 
-#: src/routes/organisation/OrganisationRoute.tsx:415
+#: src/routes/organisation/OrganisationRoute.tsx:418
 msgid "Organisation | dembrane"
 msgstr "Organisation | dembrane"
 
@@ -10820,13 +10820,13 @@ msgstr "Organisation member"
 msgid "Organisation members load faster."
 msgstr "Členové organizace se načítají rychleji."
 
-#: src/routes/organisation/OrganisationRoute.tsx:1137
+#: src/routes/organisation/OrganisationRoute.tsx:1146
 #: src/routes/onboarding/OnboardingRoute.tsx:820
 #: src/components/organisation/CreateOrganisationModal.tsx:225
 msgid "Organisation name"
 msgstr "Organisation name"
 
-#: src/routes/organisation/OrganisationRoute.tsx:713
+#: src/routes/organisation/OrganisationRoute.tsx:716
 msgid "Organisation not found"
 msgstr "Organisation not found"
 
@@ -11107,7 +11107,7 @@ msgstr "Účastníkům se před ukončením rozhovoru zobrazí připomínka k ov
 msgid "Participants will be able to select tags when creating conversations"
 msgstr "Participants will be able to select tags when creating conversations"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1649
+#: src/routes/organisation/OrganisationRoute.tsx:1658
 msgid "partner"
 msgstr "partner"
 
@@ -11121,7 +11121,7 @@ msgstr "Partner"
 msgid "Partner organisation"
 msgstr "Partner organisation"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1645
+#: src/routes/organisation/OrganisationRoute.tsx:1654
 msgid "Partner workspace, billed on its own and not part of the organisation's plan."
 msgstr "Partnerský pracovní prostor, účtovaný zvlášť a nezahrnutý v tarifu organizace."
 
@@ -11130,8 +11130,8 @@ msgid "Partner workspace, billed separately from the organisation."
 msgstr "Partnerský pracovní prostor, účtovaný odděleně od organizace."
 
 #: src/routes/auth/Register.tsx:274
-#: src/routes/auth/Login.tsx:658
-#: src/routes/auth/Login.tsx:662
+#: src/routes/auth/Login.tsx:687
+#: src/routes/auth/Login.tsx:691
 msgid "Password"
 msgstr "Password"
 
@@ -11269,7 +11269,7 @@ msgstr "Lidé, skupiny a to, na čem jim záleží"
 msgid "Per-recipient results:"
 msgstr "Per-recipient results:"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1963
+#: src/routes/organisation/OrganisationRoute.tsx:1972
 msgid "Per-workspace access"
 msgstr "Per-workspace access"
 
@@ -11401,7 +11401,7 @@ msgstr "Planned"
 msgid "Plans, gathers, and checks its work across many conversations."
 msgstr "Plánuje, shromažďuje a kontroluje svou práci napříč mnoha rozhovory."
 
-#: src/components/present/AudienceScreen.tsx:1214
+#: src/components/present/AudienceScreen.tsx:1219
 msgid "Playback and fullscreen"
 msgstr "Přehrávání a celá obrazovka"
 
@@ -11429,7 +11429,7 @@ msgstr "Please enable participation to enable sharing"
 msgid "Please enter a valid email."
 msgstr "Please enter a valid email."
 
-#: src/routes/auth/Login.tsx:505
+#: src/routes/auth/Login.tsx:534
 msgid "Please log in to continue."
 msgstr "Please log in to continue."
 
@@ -11705,7 +11705,7 @@ msgstr "Preparing your experience"
 msgid "Present"
 msgstr "Prezentovat"
 
-#: src/components/present/AudienceScreen.tsx:1052
+#: src/components/present/AudienceScreen.tsx:1057
 msgid "Presentation activities"
 msgstr "Prezentační aktivity"
 
@@ -11798,7 +11798,7 @@ msgstr "Private · only invited people can see this"
 msgid "Private project"
 msgstr "Private project"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1273
+#: src/routes/organisation/OrganisationRoute.tsx:1282
 #: src/components/workspace/OrganisationUsageRollup.tsx:358
 msgid "Private workspace"
 msgstr "Private workspace"
@@ -11840,7 +11840,7 @@ msgstr "Processing your retranscription request..."
 msgid "Procurement help"
 msgstr "Nákup a fakturace"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1659
+#: src/routes/organisation/OrganisationRoute.tsx:1668
 msgid "project"
 msgstr "project"
 
@@ -11980,7 +11980,7 @@ msgstr "Předpokládaný měsíční součet"
 msgid "Projected yearly total"
 msgstr "Předpokládaný roční součet"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1659
+#: src/routes/organisation/OrganisationRoute.tsx:1668
 #: src/routes/organisation/OrganisationExternalView.tsx:105
 msgid "projects"
 msgstr "projects"
@@ -12609,7 +12609,7 @@ msgstr "Připomínka odeslána: přístup podpory je stále aktivní"
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1673
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1740
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1820
-#: src/routes/organisation/OrganisationRoute.tsx:1883
+#: src/routes/organisation/OrganisationRoute.tsx:1892
 #: src/components/settings/WhitelabelLogoCard.tsx:146
 #: src/components/settings/WhitelabelLogoCard.tsx:180
 #: src/components/settings/AccountSettingsCard.tsx:163
@@ -12658,7 +12658,7 @@ msgstr "Odebrat e-mail"
 #~ msgid "Remove Email"
 #~ msgstr "Remove Email"
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:788
+#: src/components/dropzone/UploadConversationDropzone.tsx:791
 msgid "Remove file"
 msgstr "Remove file"
 
@@ -12667,11 +12667,11 @@ msgstr "Remove file"
 msgid "Remove from chat"
 msgstr "Remove from chat"
 
-#: src/routes/organisation/OrganisationRoute.tsx:2176
+#: src/routes/organisation/OrganisationRoute.tsx:2185
 msgid "Remove from organisation"
 msgstr "Remove from organisation"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1885
+#: src/routes/organisation/OrganisationRoute.tsx:1894
 msgid "Remove from organisation?"
 msgstr "Remove from organisation?"
 
@@ -12708,7 +12708,7 @@ msgstr "Odebrat tuto vzpomínku?"
 msgid "Removed"
 msgstr "Odebráno"
 
-#: src/routes/organisation/OrganisationRoute.tsx:540
+#: src/routes/organisation/OrganisationRoute.tsx:543
 msgid "Removed from organisation"
 msgstr "Removed from organisation"
 
@@ -13217,7 +13217,7 @@ msgstr "Zkontrolujte a upravte níže. Tím přidáte kontrolu, která proběhne
 msgid "Review before creating."
 msgstr "Před vytvořením zkontrolujte."
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:705
+#: src/components/dropzone/UploadConversationDropzone.tsx:708
 msgid "Review files before uploading"
 msgstr "Review files before uploading"
 
@@ -13304,8 +13304,8 @@ msgstr "Right-click to highlight"
 msgid "Role"
 msgstr "Role"
 
-#: src/routes/organisation/OrganisationRoute.tsx:490
-#: src/routes/organisation/OrganisationRoute.tsx:515
+#: src/routes/organisation/OrganisationRoute.tsx:493
+#: src/routes/organisation/OrganisationRoute.tsx:518
 msgid "Role changed"
 msgstr "Role changed"
 
@@ -13453,7 +13453,7 @@ msgstr "Save template"
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1449
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1481
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1501
-#: src/routes/organisation/OrganisationRoute.tsx:1127
+#: src/routes/organisation/OrganisationRoute.tsx:1136
 #: src/routes/admin/AdminSettingsRoute.tsx:457
 #: src/components/workspace/WorkspaceDataOwnershipSection.tsx:108
 #: src/components/conversation/ConversationDrilldownModal.tsx:144
@@ -13877,7 +13877,7 @@ msgstr "Select all visible ({remainingCount})"
 msgid "Select at least one event"
 msgstr "Select at least one event"
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:647
+#: src/components/dropzone/UploadConversationDropzone.tsx:650
 msgid "Select audio files"
 msgstr "Vybrat zvukové soubory"
 
@@ -13949,7 +13949,7 @@ msgid "Selected"
 msgstr "Vybráno"
 
 #. placeholder {0}: selectedFiles.length
-#: src/components/dropzone/UploadConversationDropzone.tsx:700
+#: src/components/dropzone/UploadConversationDropzone.tsx:703
 msgid "Selected files ({0}/{MAX_FILES})"
 msgstr "Vybrané soubory ({0}/{MAX_FILES})"
 
@@ -13991,12 +13991,12 @@ msgstr "Send"
 msgid "Send {0} invites"
 msgstr "Send {0} invites"
 
-#: src/routes/auth/Login.tsx:711
+#: src/routes/auth/Login.tsx:740
 msgid "Send a new code"
 msgstr "Odeslat nový kód"
 
 #. placeholder {0}: resendCooldown.wait
-#: src/routes/auth/Login.tsx:709
+#: src/routes/auth/Login.tsx:738
 msgid "Send a new code in {0}s"
 msgstr "Odeslat nový kód za {0} s"
 
@@ -14153,14 +14153,14 @@ msgstr "Setting things up for you"
 msgid "Setting up"
 msgstr "Příprava"
 
-#: src/routes/settings/UserSettingsRoute.tsx:59
+#: src/routes/settings/UserSettingsRoute.tsx:60
 #: src/routes/project/ProjectsHome.tsx:265
 #: src/portal/layout/ParticipantHeader.tsx:125
 #: src/portal/layout/ParticipantHeader.tsx:126
 #: src/features/sidebar/views/workspace/WorkspaceSettingsView.tsx:38
 #: src/features/sidebar/views/workspace/WorkspaceHomeView.tsx:108
 #: src/features/sidebar/views/user/UserSettingsView.tsx:15
-#: src/features/sidebar/views/org/OrgSettingsView.tsx:31
+#: src/features/sidebar/views/org/OrgSettingsView.tsx:32
 #: src/features/sidebar/views/org/OrgHomeView.tsx:165
 #: src/components/present/RoomMapRail.tsx:137
 #: src/components/map/panels/MapSettingsMenu.tsx:385
@@ -14173,7 +14173,7 @@ msgstr "Nastavení"
 msgid "participant.settings.modal.title"
 msgstr "Settings"
 
-#: src/routes/settings/UserSettingsRoute.tsx:36
+#: src/routes/settings/UserSettingsRoute.tsx:37
 msgid "Settings | dembrane"
 msgstr "Settings | dembrane"
 
@@ -14367,7 +14367,7 @@ msgstr "Zobrazit aktuální argumenty"
 msgid "Show data"
 msgstr "Show data"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1948
+#: src/routes/organisation/OrganisationRoute.tsx:1957
 msgid "Show detail"
 msgstr "Show detail"
 
@@ -14457,7 +14457,7 @@ msgstr "Zobrazit celý text"
 msgid "Show the host guide"
 msgstr "Zobrazit průvodce pro hostitele"
 
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:362
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:364
 msgid "Show the path to this page"
 msgstr "Zobrazit cestu k této stránce"
 
@@ -14530,7 +14530,7 @@ msgstr "Zobrazuje se v horní části obrazovky."
 msgid "Shown at the top of the screen. Change it any time."
 msgstr "Zobrazuje se v horní části obrazovky. Kdykoli to můžete změnit."
 
-#: src/routes/organisation/OrganisationRoute.tsx:1138
+#: src/routes/organisation/OrganisationRoute.tsx:1147
 msgid "Shown in the organisation header and in email subject lines."
 msgstr "Shown in the organisation header and in email subject lines."
 
@@ -14552,6 +14552,12 @@ msgstr "Postranní panel se nepodařilo načíst."
 #: src/components/auth/SignedInElsewhere.tsx:150
 msgid "Sign out selected device and continue"
 msgstr "Odhlásit vybrané zařízení a pokračovat"
+
+#: src/features/sidebar/views/org/OrgSettingsView.tsx:64
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:201
+#: src/components/organisation/OrgSecurityPanel.tsx:11
+msgid "Sign-in and security"
+msgstr "Přihlášení a zabezpečení"
 
 #: src/components/release/releaseHistory.ts:29
 msgid "Sign-in links check your access before opening an organisation or project."
@@ -14594,7 +14600,7 @@ msgstr "Některé argumenty vycházejí z dřívější analýzy."
 msgid "Some audio in this conversation could not be transcribed. Open it to see which parts failed."
 msgstr "Část zvuku v tomto rozhovoru se nepodařilo přepsat. Otevřete ho a zjistěte, které části selhaly."
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:509
+#: src/components/dropzone/UploadConversationDropzone.tsx:512
 msgid "Some files were already selected and won't be added twice."
 msgstr "Some files were already selected and won't be added twice."
 
@@ -14647,7 +14653,7 @@ msgid "participant.modal.s3check.message"
 msgstr "Something is blocking your connection. Your audio will not be saved unless this is resolved."
 
 #: src/routes/project/conversation/ProjectConversationRoute.tsx:243
-#: src/routes/auth/Login.tsx:286
+#: src/routes/auth/Login.tsx:312
 #: src/components/report/reportError.ts:22
 #: src/components/project/ProjectAccessGuard.tsx:109
 #: src/components/error/ErrorPageContent.tsx:23
@@ -15102,7 +15108,7 @@ msgstr "Odesláno textem"
 msgid "Subscribe to report notifications."
 msgstr "Přihlaste se k odběru upozornění na zprávy."
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:956
+#: src/components/dropzone/UploadConversationDropzone.tsx:959
 msgid "Success"
 msgstr "Success"
 
@@ -15237,7 +15243,7 @@ msgstr "Přístup podpory byl zapnut"
 #~ msgid "Supported formats: MP3, WAV, OGG, WEBM, M4A, MP4, AAC, FLAC, OPUS"
 #~ msgstr "Supported formats: MP3, WAV, OGG, WEBM, M4A, MP4, AAC, FLAC, OPUS"
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:688
+#: src/components/dropzone/UploadConversationDropzone.tsx:691
 msgid "Supported formats: MP3, WAV, OGG, WEBM, M4A, MP4, AAC, FLAC, OPUS, QTA"
 msgstr "Supported formats: MP3, WAV, OGG, WEBM, M4A, MP4, AAC, FLAC, OPUS, QTA"
 
@@ -15505,7 +15511,7 @@ msgstr "Díky! To nám moc pomůže."
 msgid "That code did not work. Try again with a new code."
 msgstr "Tento kód nefungoval. Zkuste to znovu s novým kódem."
 
-#: src/routes/auth/Login.tsx:370
+#: src/routes/auth/Login.tsx:396
 msgid "That code didn't work. Try again with a fresh code from your authenticator app."
 msgstr "That code didn't work. Try again with a fresh code from your authenticator app."
 
@@ -16267,7 +16273,7 @@ msgstr "This invite link isn't valid for this account"
 msgid "This invite spans {0} billing contexts, each invoiced on its own:"
 msgstr "Tato pozvánka zahrnuje {0} fakturačních kontextů, každý fakturovaný samostatně:"
 
-#: src/routes/settings/UserSettingsRoute.tsx:93
+#: src/routes/settings/UserSettingsRoute.tsx:96
 msgid "This is a map of every organisation and workspace you are a member of."
 msgstr "This is a map of every organisation and workspace you are a member of."
 
@@ -16415,11 +16421,11 @@ msgstr "Tato stránka se týká pouze organizace {orgName}. Chcete-li získat sv
 msgid "This part of the page failed to load. Reloading usually fixes it. If it keeps happening, head back home."
 msgstr "This part of the page failed to load. Reloading usually fixes it. If it keeps happening, head back home."
 
-#: src/routes/organisation/OrganisationRoute.tsx:1827
-#: src/routes/organisation/OrganisationRoute.tsx:1850
-#: src/routes/organisation/OrganisationRoute.tsx:1867
-#: src/routes/organisation/OrganisationRoute.tsx:2093
-#: src/routes/organisation/OrganisationRoute.tsx:2134
+#: src/routes/organisation/OrganisationRoute.tsx:1836
+#: src/routes/organisation/OrganisationRoute.tsx:1859
+#: src/routes/organisation/OrganisationRoute.tsx:1876
+#: src/routes/organisation/OrganisationRoute.tsx:2102
+#: src/routes/organisation/OrganisationRoute.tsx:2143
 msgid "this person"
 msgstr "this person"
 
@@ -16430,11 +16436,11 @@ msgstr "this person"
 msgid "This portal is not accepting new sessions right now."
 msgstr "Tento portál nyní nepřijímá nové relace."
 
-#: src/components/present/AudienceScreen.tsx:938
+#: src/components/present/AudienceScreen.tsx:943
 msgid "This presentation could not be loaded."
 msgstr "Tuto prezentaci se nepodařilo načíst."
 
-#: src/components/present/AudienceScreen.tsx:936
+#: src/components/present/AudienceScreen.tsx:941
 msgid "This presentation is not available."
 msgstr "Tato prezentace není k dispozici."
 
@@ -16847,7 +16853,7 @@ msgstr "Topic-based title describing what was discussed"
 #~ msgid "Topics"
 #~ msgstr "Topics"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1662
+#: src/routes/organisation/OrganisationRoute.tsx:1671
 msgid "total"
 msgstr "total"
 
@@ -17089,7 +17095,7 @@ msgstr "Trouble logging in? Contact support@dembrane.com."
 #: src/components/map/MapPage.tsx:151
 #: src/components/map/panels/SpotlightPanel.tsx:414
 #: src/components/map/panels/HistoryPanel.tsx:165
-#: src/components/dropzone/UploadConversationDropzone.tsx:996
+#: src/components/dropzone/UploadConversationDropzone.tsx:999
 #: src/components/common/FetchErrorPanel.tsx:42
 #: src/components/common/FetchErrorPanel.tsx:52
 #: src/components/billing/BillingManager.tsx:1216
@@ -17119,7 +17125,7 @@ msgstr "Vyzkoušet"
 #~ msgid "Try moving a bit closer to your microphone for better sound quality."
 #~ msgstr "Try moving a bit closer to your microphone for better sound quality."
 
-#: src/components/present/AudienceScreen.tsx:945
+#: src/components/present/AudienceScreen.tsx:950
 msgid "Trying again…"
 msgstr "Zkouší se znovu…"
 
@@ -17271,7 +17277,7 @@ msgid "Unknown device"
 msgstr "Neznámé zařízení"
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:934
-#: src/routes/organisation/OrganisationRoute.tsx:1910
+#: src/routes/organisation/OrganisationRoute.tsx:1919
 #: src/components/agent-access/OrgAgentAccessPanel.tsx:99
 #: src/components/agent-access/AgentGrantsCard.tsx:127
 msgid "Unknown member"
@@ -17346,7 +17352,7 @@ msgstr "Do"
 msgid "until {0}"
 msgstr "do {0}"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1685
+#: src/routes/organisation/OrganisationRoute.tsx:1694
 #: src/features/sidebar/views/workspace/WorkspaceHomeView.tsx:123
 #: src/components/workspace/OrganisationUsageRollup.tsx:848
 #: src/components/workspace/OrganisationProjectsTable.tsx:242
@@ -17520,8 +17526,8 @@ msgstr "Upgrade your workspace to view transcripts for new conversations."
 #: src/components/project/RecordingPausedNotice.tsx:98
 #: src/components/project/ProjectUploadSection.tsx:40
 #: src/components/project/ProjectUploadSection.tsx:53
-#: src/components/dropzone/UploadConversationDropzone.tsx:619
-#: src/components/dropzone/UploadConversationDropzone.tsx:633
+#: src/components/dropzone/UploadConversationDropzone.tsx:622
+#: src/components/dropzone/UploadConversationDropzone.tsx:636
 #: src/components/conversation/ProjectConversationsPanel.tsx:666
 #: src/components/conversation/ConversationAccordion.tsx:405
 #: src/components/conversation/ConversationAccordion.tsx:1113
@@ -17543,22 +17549,22 @@ msgstr "Nahrát zvuk"
 msgid "Upload avatar"
 msgstr "Upload avatar"
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:645
+#: src/components/dropzone/UploadConversationDropzone.tsx:648
 msgid "Upload complete"
 msgstr "Nahrávání dokončeno"
 
 #~ msgid "Upload Complete"
 #~ msgstr "Upload Complete"
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:627
+#: src/components/dropzone/UploadConversationDropzone.tsx:630
 msgid "Upload conversations"
 msgstr "Upload conversations"
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:370
+#: src/components/dropzone/UploadConversationDropzone.tsx:373
 msgid "Upload failed. Please try again."
 msgstr "Upload failed. Please try again."
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:854
+#: src/components/dropzone/UploadConversationDropzone.tsx:857
 msgid "Upload files"
 msgstr "Nahrát soubory"
 
@@ -17583,7 +17589,7 @@ msgstr "Upload logo"
 #~ msgid "upload recordings"
 #~ msgstr "nahrát nahrávky"
 
-#: src/components/dropzone/UploadConversationDropzone.tsx:646
+#: src/components/dropzone/UploadConversationDropzone.tsx:649
 msgid "Uploading audio files"
 msgstr "Nahrávání zvukových souborů"
 
@@ -17629,7 +17635,7 @@ msgid "URL must start with http:// or https://"
 msgstr "URL must start with http:// or https://"
 
 #: src/features/sidebar/views/project/ProjectSettingsView.tsx:31
-#: src/features/sidebar/views/org/OrgSettingsView.tsx:42
+#: src/features/sidebar/views/org/OrgSettingsView.tsx:43
 #: src/components/project/ProjectUsageAndSharing.tsx:435
 msgid "Usage"
 msgstr "Usage"
@@ -17659,7 +17665,7 @@ msgstr "Využití se sleduje pro vaši organizaci. Zobrazit jej můžete v nasta
 msgid "Usage this cycle"
 msgstr "Usage this cycle"
 
-#: src/routes/auth/Login.tsx:738
+#: src/routes/auth/Login.tsx:767
 msgid "Use a different email"
 msgstr "Použít jiný e-mail"
 
@@ -17686,7 +17692,7 @@ msgstr "Používejte italštinu pro chat, zprávy, přepis a karty pro onboardin
 msgid "Use latest results"
 msgstr "Použít nejnovější výsledky"
 
-#: src/routes/auth/Login.tsx:750
+#: src/routes/auth/Login.tsx:779
 msgid "Use my password instead"
 msgstr "Místo toho použít heslo"
 
@@ -17859,7 +17865,7 @@ msgstr "Verify"
 msgid "Verify"
 msgstr "Verify"
 
-#: src/routes/auth/Login.tsx:686
+#: src/routes/auth/Login.tsx:715
 msgid "Verify code"
 msgstr "Verify code"
 
@@ -18073,7 +18079,7 @@ msgstr "Nepodařilo se strhnout platbu z vaší platební metody"
 msgid "We couldn't find the page you were looking for. It may have moved."
 msgstr "We couldn't find the page you were looking for. It may have moved."
 
-#: src/routes/organisation/OrganisationRoute.tsx:691
+#: src/routes/organisation/OrganisationRoute.tsx:694
 msgid "We couldn't load this organisation. Try again in a moment."
 msgstr "We couldn't load this organisation. Try again in a moment."
 
@@ -18081,7 +18087,7 @@ msgstr "We couldn't load this organisation. Try again in a moment."
 msgid "We couldn't load this organisation's usage."
 msgstr "We couldn't load this organisation's usage."
 
-#: src/routes/organisation/OrganisationRoute.tsx:797
+#: src/routes/organisation/OrganisationRoute.tsx:800
 msgid "We couldn't load this organisation's workspaces. Some controls may be missing."
 msgstr "Pracovní prostory této organizace se nepodařilo načíst. Některé ovládací prvky mohou chybět."
 
@@ -18116,7 +18122,7 @@ msgstr "Vaši platební metodu se nepodařilo aktualizovat. Původní zůstává
 msgid "participant.modal.refine.info.reason"
 msgstr "Nejdřív potřebujeme trochu víc z vašeho rozhovoru. Nahrávejte dál."
 
-#: src/routes/auth/Login.tsx:429
+#: src/routes/auth/Login.tsx:455
 msgid "We sent a new code to {codeEmail}."
 msgstr "Poslali jsme nový kód na {codeEmail}."
 
@@ -18128,7 +18134,7 @@ msgstr "Poslali jsme nový ověřovací odkaz."
 msgid "We sent a new verification link. You can send another in {wait} seconds."
 msgstr "Poslali jsme nový ověřovací odkaz. Další můžete odeslat za {wait} s."
 
-#: src/routes/auth/Login.tsx:561
+#: src/routes/auth/Login.tsx:590
 msgid "We sent a six-digit code to {codeEmail}."
 msgstr "Poslali jsme šestimístný kód na {codeEmail}."
 
@@ -18214,14 +18220,14 @@ msgid "Webhooks come with a paid plan."
 msgstr "Webhooky jsou součástí placeného tarifu."
 
 #: src/routes/onboarding/OnboardingRoute.tsx:181
-#: src/routes/auth/Login.tsx:493
+#: src/routes/auth/Login.tsx:519
 #: src/portal/components/conversation/ConversationMessages.tsx:112
 #: src/features/sidebar/views/project/ProjectPortalView.tsx:29
 msgid "Welcome"
 msgstr "Welcome"
 
-#: src/routes/auth/Login.tsx:166
-#: src/routes/auth/Login.tsx:261
+#: src/routes/auth/Login.tsx:175
+#: src/routes/auth/Login.tsx:270
 msgid "Welcome back"
 msgstr "Welcome back"
 
@@ -18230,7 +18236,7 @@ msgid "Welcome back, {displayName}"
 msgstr "Welcome back, {displayName}"
 
 #: src/routes/onboarding/OnboardingRoute.tsx:727
-#: src/routes/auth/Login.tsx:166
+#: src/routes/auth/Login.tsx:175
 msgid "Welcome to dembrane"
 msgstr "Welcome to dembrane"
 
@@ -18693,7 +18699,7 @@ msgstr "Workspace-only guest. Not added to the organisation."
 #~ msgid "workspaces"
 #~ msgstr "workspaces"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1473
+#: src/routes/organisation/OrganisationRoute.tsx:1482
 #: src/routes/admin/AdminSettingsRoute.tsx:1380
 #: src/features/sidebar/views/org/OrgHomeView.tsx:175
 msgid "Workspaces"
@@ -18829,11 +18835,11 @@ msgid "You can now upload Apple Voice Memos (.qta and .m4a files)."
 msgstr "Teď můžeš nahrávat záznamy z aplikace Diktafon od Applu (soubory .qta a .m4a)."
 
 #. placeholder {0}: MAX_FILES - selectedFiles.length
-#: src/components/dropzone/UploadConversationDropzone.tsx:478
+#: src/components/dropzone/UploadConversationDropzone.tsx:481
 msgid "You can only upload up to {MAX_FILES} files at a time. Only the first {0} files will be added."
 msgstr "You can only upload up to {MAX_FILES} files at a time. Only the first {0} files will be added."
 
-#: src/routes/organisation/OrganisationRoute.tsx:1878
+#: src/routes/organisation/OrganisationRoute.tsx:1887
 msgid "You can re-invite them later from any workspace."
 msgstr "You can re-invite them later from any workspace."
 
@@ -18998,7 +19004,7 @@ msgstr "Využili jste bezplatný čas nahrávání pro tento měsíc. Nová nahr
 msgid "You have view-only access to this project, so you can't upload recordings."
 msgstr "K tomuto projektu máte přístup jen pro čtení, nahrávky proto nemůžete nahrát."
 
-#: src/routes/organisation/OrganisationRoute.tsx:1508
+#: src/routes/organisation/OrganisationRoute.tsx:1517
 msgid "You haven't joined any workspace in this organisation yet."
 msgstr "You haven't joined any workspace in this organisation yet."
 
@@ -19006,7 +19012,7 @@ msgstr "You haven't joined any workspace in this organisation yet."
 msgid "You left the workspace"
 msgstr "You left the workspace"
 
-#: src/routes/auth/Login.tsx:465
+#: src/routes/auth/Login.tsx:491
 msgid "You must login with the same provider you used to sign up. If you face any issues, please contact support."
 msgstr "You must login with the same provider you used to sign up. If you face any issues, please contact support."
 
@@ -19190,7 +19196,7 @@ msgstr "Your access to {0} ended on {1}."
 msgid "Your account can be signed in on up to two devices. Choose one to sign out so you can continue here."
 msgstr "Váš účet může být přihlášen nejvýše na dvou zařízeních. Vyberte jedno, které chcete odhlásit, abyste mohli pokračovat zde."
 
-#: src/routes/auth/Login.tsx:285
+#: src/routes/auth/Login.tsx:311
 msgid "Your active devices changed. Choose a device again."
 msgstr "Vaše aktivní zařízení se změnila. Vyberte zařízení znovu."
 
@@ -19251,7 +19257,7 @@ msgstr "Vaše úpravy tohoto průvodce budou ztraceny a vrátí se k výchozímu
 msgid "Your email is not verified yet. Check your inbox for the verification link."
 msgstr "Váš e-mail ještě není ověřený. Zkontrolujte schránku a klikněte na ověřovací odkaz."
 
-#: src/routes/auth/Login.tsx:498
+#: src/routes/auth/Login.tsx:524
 msgid "Your email is verified. Log in to continue."
 msgstr "Your email is verified. Log in to continue."
 
@@ -19322,7 +19328,7 @@ msgstr "Your name"
 msgid "Your name, email and current page are included so we can follow up."
 msgstr "Přikládáme vaše jméno, e-mail a aktuální stránku, abychom se vám mohli ozvat."
 
-#: src/routes/organisation/OrganisationRoute.tsx:862
+#: src/routes/organisation/OrganisationRoute.tsx:865
 msgid "Your organisation is on the free plan by default. One plan covers every workspace, billed per seat once you upgrade."
 msgstr "Vaše organizace má ve výchozím nastavení tarif Free. Jeden tarif pokrývá každý pracovní prostor, po přechodu na placený se účtuje za místo."
 

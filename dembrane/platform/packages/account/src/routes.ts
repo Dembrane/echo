@@ -20,6 +20,7 @@ import { completeOnboarding, submitOnboardingAnswers } from "./onboarding";
 import { passwordProblems } from "./password";
 import { publicInviteStatus, register } from "./registration";
 import { getMe, updateMe } from "./service";
+import { sessionRoutes } from "./session";
 import { settingsRoutes } from "./settings";
 import { accountStorage } from "./storage";
 
@@ -130,6 +131,7 @@ export function accountRoutes(api: AccountApiDeps) {
       await register(ctx(), clientIp(c), body);
       return c.body(null, 204);
     })
+    .route("/", sessionRoutes(deps.db))
     .route("/", settingsRoutes(deps))
     .route("/", auditRoutes(deps))
     .route("/", assetRoutes(deps));

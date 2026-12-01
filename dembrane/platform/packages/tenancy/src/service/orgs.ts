@@ -13,6 +13,7 @@ import {
   isFreeTier,
   usedThisPeriod,
 } from "@dembrane/allowance";
+import { forgetSessionPolicies, SESSION_POLICY_CHANNEL } from "@dembrane/auth";
 import {
   BadRequestError,
   ConflictError,
@@ -23,7 +24,9 @@ import {
 import type { Signed } from "@dembrane/http";
 import { localeOfEmail, localesOfAppUsers } from "@dembrane/i18n";
 import { isoTimestamp } from "@dembrane/legacy-shape";
+import { publish } from "@dembrane/realtime";
 import { seedBestPracticesJob } from "@dembrane/samples/jobs";
+import type postgres from "postgres";
 import { commercial, orgAccountForNewWorkspace, reconcileSeats } from "../billing";
 import { type Member, requireOnboarded, WorkspaceContext } from "../context";
 import { type Conn, iso, isUuid } from "../db";
@@ -51,9 +54,11 @@ import {
   liveProjectsIn,
   lockOrgCreate,
   managedOrgTiers,
+  orgSessionPolicy,
   partnerOrgNamesExternalOf,
   pinnedProjects,
   referralLedger,
+  saveOrgSessionPolicy,
   softDeleteMembershipsInOrg,
   updateOrg,
   updateOrgMembership,
@@ -922,6 +927,40 @@ export function orgService(deps: TenancyDeps) {
             ]
           : [],
       );
+    },
+
+    /** The time-outs this org sets for its people; null where it sets none. */
+    async sessionPolicy(who: Signed, orgId: string) {
+      const member = requireOnboarded(who);
+      await requireOrgRole(orgId, member, "admin");
+      const row = await orgSessionPolicy(db, orgId);
+      return {
+        idle_minutes: row?.idle_minutes ?? null,
+        absolute_minutes: row?.absolute_minutes ?? null,
+      };
+    },
+
+    async setSessionPolicy(
+      who: Signed,
+      orgId: string,
+      body: { idle_minutes: number | null; absolute_minutes: number | null },
+    ) {
+      const member = requireOnboarded(who);
+      await requireOrgRole(orgId, member, "admin");
+      const limits = {
+        idle_minutes: body.idle_minutes,
+        absolute_minutes: body.absolute_minutes,
+      };
+      await saveOrgSessionPolicy(db, orgId, {
+        ...limits,
+        updated_by: member.appUserId,
+        updated_at: clock(deps),
+      });
+      // Applies on the next request here, and in every other process once it hears.
+      forgetSessionPolicies(db);
+      const { $client } = db as unknown as { $client: postgres.Sql };
+      await publish($client, SESSION_POLICY_CHANNEL, { type: "changed" });
+      return limits;
     },
 
     /** The partner's own kickback terms; financial, so admins, owners and billing only. */

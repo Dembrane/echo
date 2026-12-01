@@ -197,7 +197,9 @@ export const AppBreadcrumbs = () => {
 					label: "Settings",
 				});
 				const section = params.section;
-				if (section && ORG_SETTINGS_LABELS[section]) {
+				if (section === "security") {
+					out.push({ label: t`Sign-in and security` });
+				} else if (section && ORG_SETTINGS_LABELS[section]) {
 					out.push({ label: ORG_SETTINGS_LABELS[section] });
 				}
 				return out;

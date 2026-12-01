@@ -161,10 +161,12 @@ export function createAuth(opts: AuthOptions) {
       updateAge: 24 * 3600,
       // Set by the server only (overlap.ts): the browser, whether the session is still
       // waiting for the person to sign out another device, and when it was last used.
+      // lastActiveAt is when the person last did something (session-policy.ts).
       additionalFields: {
         deviceId: { type: "string", required: false, input: false },
         held: { type: "boolean", required: false, defaultValue: false, input: false },
         lastSeenAt: { type: "date", required: false, input: false },
+        lastActiveAt: { type: "date", required: false, input: false },
       },
     },
     advanced: {
@@ -238,7 +240,8 @@ export function createAuth(opts: AuthOptions) {
               session.userId,
               ctx?.headers ?? ctx?.request?.headers,
             );
-            return { data: { ...session, ...hold, lastSeenAt: new Date() } };
+            const now = new Date();
+            return { data: { ...session, ...hold, lastSeenAt: now, lastActiveAt: now } };
           },
           after: async (session) => {
             if (typeof session.deviceId !== "string") return;

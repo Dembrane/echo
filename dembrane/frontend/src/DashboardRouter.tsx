@@ -15,6 +15,7 @@ import { ProjectOverviewLayout } from "./components/layout/ProjectOverviewLayout
 import { WorkspaceLayout } from "./components/layout/WorkspaceLayout";
 import { ProjectAccessGuard } from "./components/project/ProjectAccessGuard";
 import { ENABLE_CANVAS, ENABLE_MONITOR, ENABLE_PRESENT } from "./config";
+import { watchFetchForTimeouts } from "./lib/sessionTimeout";
 import { LegacyProjectRedirect } from "./routes/project/LegacyProjectRedirect";
 import { NewProjectRedirect } from "./routes/project/NewProjectRedirect";
 import { ProjectHomeRoute } from "./routes/project/ProjectHomeRoute";
@@ -31,6 +32,10 @@ import {
 	ProjectUploadRoute,
 	ProjectUsageRoute,
 } from "./routes/project/ProjectRoutes";
+
+// Before the dashboard asks the server anything. A participant has no sign-in to time out,
+// so the portal, which never loads this router, leaves the watching out.
+watchFetchForTimeouts();
 
 // Lazy-loaded route components
 // A project's Brief, its portal editor and Manage's Advanced tab (ECHO-1060).

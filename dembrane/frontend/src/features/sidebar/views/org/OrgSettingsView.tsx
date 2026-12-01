@@ -3,6 +3,7 @@ import {
 	ChartLineIcon,
 	CreditCardIcon,
 	GearIcon,
+	LockKeyIcon,
 	PlugsConnectedIcon,
 } from "@phosphor-icons/react";
 import { useParams } from "react-router";
@@ -55,6 +56,13 @@ export const OrgSettingsView = () => {
 					to={`/o/${orgId}/settings/agents`}
 					label={<Trans>MCP access</Trans>}
 					icon={PlugsConnectedIcon}
+				/>
+			)}
+			{isAdmin && (
+				<NavItem
+					to={`/o/${orgId}/settings/security`}
+					label={<Trans>Sign-in and security</Trans>}
+					icon={LockKeyIcon}
 				/>
 			)}
 		</nav>

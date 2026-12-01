@@ -68,7 +68,7 @@ msgid "{0} incl. VAT"
 msgstr "{0} IVA incluido"
 
 #. placeholder {0}: invite.data.document.title
-#: src/features/accounts/signing/SignGate.tsx:217
+#: src/features/accounts/signing/SignGate.tsx:224
 msgid "{0} is signed"
 msgstr "{0} está firmado"
 
@@ -179,11 +179,11 @@ msgstr "La invitación de {first} se retira y el enlace que enviamos deja de fun
 #~ msgid "{holderName} (you)"
 #~ msgstr ""
 
-#: src/features/accounts/signing/SignGate.tsx:246
+#: src/features/accounts/signing/SignGate.tsx:253
 msgid "{inviter} from {org} invited you to sign"
 msgstr "{inviter} de {org} te ha invitado a firmar"
 
-#: src/features/accounts/signing/SignGate.tsx:715
+#: src/features/accounts/signing/SignGate.tsx:722
 msgid "{inviter} invited you to {org}"
 msgstr "{inviter} te ha invitado a {org}"
 
@@ -235,7 +235,7 @@ msgstr "{newName} sigue siendo quien firma. Su enlace sigue funcionando."
 msgid "{oldName} no longer signs it, and the link we sent {oldFirst} stops working. {newName} gets a new link."
 msgstr "{oldName} ya no lo firma, y el enlace que enviamos a {oldFirst} deja de funcionar. {newName} recibe un enlace nuevo."
 
-#: src/features/accounts/signing/SignGate.tsx:250
+#: src/features/accounts/signing/SignGate.tsx:257
 msgid "{org} invited you to sign"
 msgstr "{org} te ha invitado a firmar"
 
@@ -303,7 +303,7 @@ msgstr "Un número KvK tiene 8 dígitos."
 msgid "A new organisation"
 msgstr "Una organización nueva"
 
-#: src/features/accounts/signing/SignGate.tsx:198
+#: src/features/accounts/signing/SignGate.tsx:205
 msgid "A newer invitation may have replaced it. Ask the person who invited you to send it again."
 msgstr "Puede que una invitación más reciente la haya sustituido. Pide a quien te invitó que la envíe de nuevo."
 
@@ -549,7 +549,7 @@ msgstr "Hacer una pregunta"
 msgid "Ask a workspace's admins to let you in. If they approve your request, you can edit for 24 hours. If they have turned support access on themselves, you can join to read, and still ask to edit."
 msgstr "Pide a los administradores de un espacio de trabajo que te dejen entrar. Si aprueban tu solicitud, puedes editar durante 24 horas. Si ellos mismos activaron el acceso de soporte, puedes unirte para leer, y aun así pedir editar."
 
-#: src/features/accounts/signing/SignGate.tsx:773
+#: src/features/accounts/signing/SignGate.tsx:780
 msgid "Ask the person who invited you to send a new one."
 msgstr "Pide a la persona que te invitó que te envíe una nueva."
 
@@ -776,7 +776,7 @@ msgstr "revisar privacidad y normas de IA"
 msgid "Check this. It should look like {example}."
 msgstr "Revisa este campo. Debe parecerse a {example}."
 
-#: src/features/accounts/signing/SignGate.tsx:203
+#: src/features/accounts/signing/SignGate.tsx:210
 msgid "Check your connection and try again."
 msgstr "Comprueba tu conexión e inténtalo de nuevo."
 
@@ -784,11 +784,11 @@ msgstr "Comprueba tu conexión e inténtalo de nuevo."
 #~ msgid "Check your name, and we'll email you a code to come in. You don't need a password."
 #~ msgstr "Revisa tu nombre y te enviamos un código para entrar. No necesitas contraseña."
 
-#: src/features/accounts/signing/SignGate.tsx:439
+#: src/features/accounts/signing/SignGate.tsx:446
 msgid "Check your name, and we'll email you a code to log in. You don't need a password."
 msgstr "Revisa tu nombre y te enviamos un código para iniciar sesión. No necesitas contraseña."
 
-#: src/features/accounts/signing/SignGate.tsx:434
+#: src/features/accounts/signing/SignGate.tsx:441
 msgid "Check your name, and we'll email you a code to open the document. You don't need a password."
 msgstr "Comprueba tu nombre y te enviaremos por correo un código para abrir el documento. No necesitas contraseña."
 
@@ -1280,7 +1280,7 @@ msgstr "Correo electrónico"
 msgid "Email for {who}"
 msgstr "Correo para {who}"
 
-#: src/features/accounts/signing/SignGate.tsx:479
+#: src/features/accounts/signing/SignGate.tsx:486
 msgid "Email me a code"
 msgstr "Enviarme un código por correo"
 
@@ -1325,7 +1325,7 @@ msgstr "Vacío: la de la plantilla. Una línea en blanco empieza un párrafo."
 msgid "End visit now"
 msgstr "Terminar la visita ahora"
 
-#: src/features/accounts/signing/SignGate.tsx:485
+#: src/features/accounts/signing/SignGate.tsx:492
 msgid "Enter the six-digit code we sent to {email}."
 msgstr "Introduce el código de seis dígitos que enviamos a {email}."
 
@@ -1424,7 +1424,7 @@ msgstr "Rellena lo que falta"
 msgid "Fill in your address"
 msgstr "Rellena tu dirección"
 
-#: src/features/accounts/signing/SignGate.tsx:315
+#: src/features/accounts/signing/SignGate.tsx:322
 msgid "Fill in your first name."
 msgstr "Escribe tu nombre."
 
@@ -1458,7 +1458,7 @@ msgstr "Rellena este campo."
 msgid "Find someone"
 msgstr "Buscar a alguien"
 
-#: src/features/accounts/signing/SignGate.tsx:448
+#: src/features/accounts/signing/SignGate.tsx:455
 msgid "First name"
 msgstr "Nombre"
 
@@ -1564,7 +1564,7 @@ msgstr "Cómo"
 msgid "How do you want to get invoices?"
 msgstr "¿Cómo quieres recibir las facturas?"
 
-#: src/features/accounts/signing/SignGate.tsx:554
+#: src/features/accounts/signing/SignGate.tsx:561
 msgid "How we handle your details"
 msgstr "Cómo tratamos tus datos"
 
@@ -1656,7 +1656,7 @@ msgstr "Los campos de iniciales usarán esta firma salvo que dibujes tus inicial
 msgid "Intro"
 msgstr "Introducción"
 
-#: src/features/accounts/signing/SignGate.tsx:688
+#: src/features/accounts/signing/SignGate.tsx:695
 msgid "Invitation | dembrane"
 msgstr "Invitación | dembrane"
 
@@ -1830,7 +1830,7 @@ msgstr "Etiqueta"
 msgid "Language"
 msgstr "Idioma"
 
-#: src/features/accounts/signing/SignGate.tsx:456
+#: src/features/accounts/signing/SignGate.tsx:463
 msgid "Last name"
 msgstr "Apellidos"
 
@@ -1874,16 +1874,16 @@ msgid "Locked"
 msgstr "Bloqueado"
 
 #: src/features/accounts/signing/signInLink.tsx:29
-#: src/features/accounts/signing/SignGate.tsx:507
-#: src/features/accounts/signing/SignGate.tsx:785
+#: src/features/accounts/signing/SignGate.tsx:514
+#: src/features/accounts/signing/SignGate.tsx:792
 msgid "Log in"
 msgstr "Iniciar sesión"
 
-#: src/features/accounts/signing/SignGate.tsx:224
+#: src/features/accounts/signing/SignGate.tsx:231
 msgid "Log in to download the signed copy."
 msgstr "Inicia sesión para descargar la copia firmada."
 
-#: src/features/accounts/signing/SignGate.tsx:701
+#: src/features/accounts/signing/SignGate.tsx:708
 msgid "Log in to read the offer and the DPA."
 msgstr "Inicia sesión para leer la oferta y el DPA."
 
@@ -2037,7 +2037,7 @@ msgstr "Sin cuenta"
 msgid "No charge"
 msgstr "Sin coste"
 
-#: src/features/accounts/signing/SignGate.tsx:530
+#: src/features/accounts/signing/SignGate.tsx:537
 msgid "No code after a minute? Check your spam folder, or ask the person who shared this with you to add you."
 msgstr "¿Ningún código después de un minuto? Mira en tu carpeta de spam, o pide a la persona que compartió esto contigo que te añada."
 
@@ -2334,7 +2334,7 @@ msgstr "Abrir la cuenta"
 msgid "Open the demo"
 msgstr "Abrir la demo"
 
-#: src/features/accounts/signing/SignGate.tsx:507
+#: src/features/accounts/signing/SignGate.tsx:514
 msgid "Open the document"
 msgstr "Abrir el documento"
 
@@ -2735,7 +2735,7 @@ msgstr "Solo lectura"
 #~ msgid "Read the offer and sign it here. Someone else signs for your organisation? Name them on the offer; they get their own link."
 #~ msgstr "Lee la oferta y fírmala aquí. ¿Firma otra persona por tu organización? Indícala en la oferta y recibirá su propio enlace."
 
-#: src/features/accounts/signing/SignGate.tsx:725
+#: src/features/accounts/signing/SignGate.tsx:732
 msgid "Read the offer and the DPA with your team"
 msgstr "Lee la oferta y el DPA con tu equipo"
 
@@ -2989,12 +2989,12 @@ msgstr "Selecciona un campo para definir su tipo, etiqueta y si es obligatorio. 
 msgid "Send"
 msgstr "Enviar"
 
-#: src/features/accounts/signing/SignGate.tsx:520
+#: src/features/accounts/signing/SignGate.tsx:527
 msgid "Send a new code"
 msgstr "Enviar un código nuevo"
 
 #. placeholder {0}: resendCooldown.wait
-#: src/features/accounts/signing/SignGate.tsx:518
+#: src/features/accounts/signing/SignGate.tsx:525
 msgid "Send a new code in {0}s"
 msgstr "Enviar un nuevo código en {0} s"
 
@@ -3164,7 +3164,7 @@ msgid "Sign {doc}"
 msgstr "Firmar {doc}"
 
 #: src/features/accounts/signing/SignRoute.tsx:104
-#: src/features/accounts/signing/SignGate.tsx:177
+#: src/features/accounts/signing/SignGate.tsx:184
 msgid "Sign | dembrane"
 msgstr "Firmar | dembrane"
 
@@ -3181,7 +3181,7 @@ msgstr "Firmar por dembrane"
 #~ msgid "Sign in with the email address the offer was sent to."
 #~ msgstr ""
 
-#: src/features/accounts/signing/SignGate.tsx:158
+#: src/features/accounts/signing/SignGate.tsx:165
 msgid "Sign out and continue"
 msgstr "Cerrar sesión y continuar"
 
@@ -3331,8 +3331,8 @@ msgstr "Alguien nuevo"
 msgid "Someone who may agree to data processing for your organisation signs it."
 msgstr "Lo firma alguien con autorización para aceptar el tratamiento de datos de tu organización."
 
-#: src/features/accounts/signing/SignGate.tsx:358
-#: src/features/accounts/signing/SignGate.tsx:387
+#: src/features/accounts/signing/SignGate.tsx:365
+#: src/features/accounts/signing/SignGate.tsx:394
 msgid "Something went wrong"
 msgstr "Algo ha salido mal"
 
@@ -3370,7 +3370,7 @@ msgstr "Estado"
 #~ msgid "Stay signed in as {0}"
 #~ msgstr "Seguir con la sesión de {0}"
 
-#: src/features/accounts/signing/SignGate.tsx:162
+#: src/features/accounts/signing/SignGate.tsx:169
 msgid "Stay signed in as {email}"
 msgstr "Seguir con la sesión de {email}"
 
@@ -3595,14 +3595,14 @@ msgstr "El correo también incluye un enlace para firmar la oferta."
 msgid "The file for this document is missing on our side, so it cannot be signed yet. Tell us with a question on your account page and we will send it again."
 msgstr "Falta el archivo de este documento en nuestro sistema, así que aún no se puede firmar. Escríbenos una pregunta en la página de tu cuenta y te lo enviaremos de nuevo."
 
-#: src/features/accounts/signing/SignGate.tsx:467
+#: src/features/accounts/signing/SignGate.tsx:474
 msgid "The invitation was sent to"
 msgstr "La invitación se envió a"
 
 #~ msgid "The invitation was sent to this address."
 #~ msgstr ""
 
-#: src/features/accounts/signing/SignGate.tsx:754
+#: src/features/accounts/signing/SignGate.tsx:761
 msgid "The invitation was withdrawn, or a newer one replaced it. Ask the person who invited you to send it again."
 msgstr "La invitación se retiró o una más reciente la sustituyó. Pide a la persona que te invitó que la vuelva a enviar."
 
@@ -3748,7 +3748,7 @@ msgstr "Este documento no tiene PDF."
 #~ msgid "This document is assigned to {name}, {jobTitle}"
 #~ msgstr "Este documento está asignado a {name}, {jobTitle}"
 
-#: src/features/accounts/signing/SignGate.tsx:219
+#: src/features/accounts/signing/SignGate.tsx:226
 msgid "This document is no longer open for signing"
 msgstr "Este documento ya no se puede firmar"
 
@@ -3772,15 +3772,15 @@ msgstr "Este documento fue rechazado. Haznos una pregunta en la página de tu cu
 msgid "This document was sent. Its fields are fixed; send a new version to change them."
 msgstr "Este documento ya se envió. Sus campos no se pueden cambiar; envía una nueva versión para modificarlos."
 
-#: src/features/accounts/signing/SignGate.tsx:193
+#: src/features/accounts/signing/SignGate.tsx:200
 msgid "This invitation could not be loaded"
 msgstr "No se ha podido cargar esta invitación"
 
-#: src/features/accounts/signing/SignGate.tsx:770
+#: src/features/accounts/signing/SignGate.tsx:777
 msgid "This invitation has closed"
 msgstr "Esta invitación ha caducado"
 
-#: src/features/accounts/signing/SignGate.tsx:144
+#: src/features/accounts/signing/SignGate.tsx:151
 msgid "This invitation is for {invitee}"
 msgstr "Esta invitación es para {invitee}"
 
@@ -3788,8 +3788,8 @@ msgstr "Esta invitación es para {invitee}"
 msgid "This is not an email address."
 msgstr "Esto no es un correo electrónico."
 
-#: src/features/accounts/signing/SignGate.tsx:191
-#: src/features/accounts/signing/SignGate.tsx:751
+#: src/features/accounts/signing/SignGate.tsx:198
+#: src/features/accounts/signing/SignGate.tsx:758
 msgid "This link no longer works"
 msgstr "Este enlace ya no funciona"
 
@@ -4197,7 +4197,7 @@ msgstr "Hemos respondido"
 #~ msgid "We sent {0} a link to sign {1}. You'll see it signed on your account page."
 #~ msgstr "Hemos enviado a {0} un enlace para firmar {1}. Lo verás firmado en la página de tu cuenta."
 
-#: src/features/accounts/signing/SignGate.tsx:327
+#: src/features/accounts/signing/SignGate.tsx:334
 msgid "We sent a new code to {email}."
 msgstr "Enviamos un nuevo código a {email}."
 
@@ -4354,7 +4354,7 @@ msgstr "tú"
 msgid "You"
 msgstr "Tú"
 
-#: src/features/accounts/signing/SignGate.tsx:698
+#: src/features/accounts/signing/SignGate.tsx:705
 msgid "You accepted this invitation"
 msgstr "Has aceptado esta invitación"
 
@@ -4362,18 +4362,18 @@ msgstr "Has aceptado esta invitación"
 #~ msgid "You already have a dembrane account with {email}. We'll email you a code to come in."
 #~ msgstr "Ya tienes una cuenta de dembrane con {email}. Te enviamos un código para entrar."
 
-#: src/features/accounts/signing/SignGate.tsx:424
+#: src/features/accounts/signing/SignGate.tsx:431
 msgid "You already have a dembrane account with {email}. We'll email you a code to log in."
 msgstr "Ya tienes una cuenta de dembrane con {email}. Te enviamos un código para iniciar sesión."
 
-#: src/features/accounts/signing/SignGate.tsx:419
+#: src/features/accounts/signing/SignGate.tsx:426
 msgid "You already have a dembrane account with {email}. We'll email you a code to open the document."
 msgstr "Ya tienes una cuenta de dembrane con {email}. Te enviaremos por correo un código para abrir el documento."
 
 #~ msgid "You are all set. Nothing needs you right now."
 #~ msgstr "Todo listo. Ahora no tienes nada pendiente."
 
-#: src/features/accounts/signing/SignGate.tsx:719
+#: src/features/accounts/signing/SignGate.tsx:726
 msgid "You are invited to {org}"
 msgstr "Estás invitado a {org}"
 
@@ -4425,7 +4425,7 @@ msgstr "Te invitaron. ¿Qué haces tú en esta decisión?"
 msgid "You will not sign it. {newName} gets a link to sign instead."
 msgstr "No firmarás tú. {newName} recibe un enlace para firmar en tu lugar."
 
-#: src/features/accounts/signing/SignGate.tsx:542
+#: src/features/accounts/signing/SignGate.tsx:549
 msgid "You'll sign electronically. Your electronic signature is as binding as one made by hand."
 msgstr "Firmarás de forma electrónica. Tu firma electrónica es tan vinculante como una manuscrita."
 
@@ -4433,11 +4433,11 @@ msgstr "Firmarás de forma electrónica. Tu firma electrónica es tan vinculante
 #~ msgid "You're signed in as {0}. Sign out to open it as {invitee}."
 #~ msgstr "Has iniciado sesión como {0}. Cierra sesión para abrirla como {invitee}."
 
-#: src/features/accounts/signing/SignGate.tsx:147
+#: src/features/accounts/signing/SignGate.tsx:154
 msgid "You're signed in as {email}. Sign out to open it as {invitee}."
 msgstr "Has iniciado sesión como {email}. Cierra sesión para abrirla como {invitee}."
 
-#: src/features/accounts/signing/SignGate.tsx:386
+#: src/features/accounts/signing/SignGate.tsx:393
 msgid "Your active devices changed. Choose a device again."
 msgstr "Tus dispositivos activos han cambiado. Elige un dispositivo de nuevo."
 

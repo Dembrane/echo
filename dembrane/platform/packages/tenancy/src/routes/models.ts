@@ -71,6 +71,12 @@ export const DataOwnership = p.model({
 
 export const ChangeRole = p.model({ role: p.required(p.str()) });
 
+/** Both always sent; null leaves that limit off. The bounds are the table's checks. */
+export const SessionPolicyBody = p.model({
+  idle_minutes: p.required(p.nullable(p.int({ ge: 5, le: 1440 }))),
+  absolute_minutes: p.required(p.nullable(p.int({ ge: 60, le: 10080 }))),
+});
+
 export const ProjectListQuery = {
   search: optStr(),
   offset: p.optional(p.int({ ge: 0 }), 0),

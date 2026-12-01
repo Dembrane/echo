@@ -77,3 +77,16 @@ it("labels /w/new as Create workspace, matching the page heading", () => {
 	expect(screen.getByText("Create workspace")).toBeTruthy();
 	expect(screen.queryByText("Request workspace")).toBeNull();
 });
+
+it("names Sign-in and security in an organisation's settings", () => {
+	render(
+		<MantineProvider>
+			<I18nProvider i18n={i18n}>
+				<MemoryRouter initialEntries={["/en-US/o/org-1/settings/security"]}>
+					<AppBreadcrumbs />
+				</MemoryRouter>
+			</I18nProvider>
+		</MantineProvider>,
+	);
+	expect(screen.getByText("Sign-in and security")).toBeTruthy();
+});

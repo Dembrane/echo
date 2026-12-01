@@ -21,6 +21,7 @@ import {
 } from "@/lib/auth";
 import { emitAuthCacheBoundary } from "@/lib/authCacheBoundary";
 import { ensureOk } from "@/lib/errors/read";
+import { answersStillOut, timedOutReason } from "@/lib/sessionTimeout";
 import { isAuthPath } from "../utils/authPaths";
 import { describeAuthError } from "../utils/errorUtils";
 
@@ -267,8 +268,10 @@ export const useAuthenticated = (doRedirect = false, enabled = true) => {
 		// portal) disable the query so no refresh call is fired at all.
 		enabled,
 		queryFn: async () => {
-			if (!(await hasSession())) throw new Error("No session");
-			return true as const;
+			if (await hasSession()) return true as const;
+			// So the log in page can say why, if it was a time-out.
+			await answersStillOut();
+			throw new Error("No session");
 		},
 		queryKey: ["auth", "session"],
 		retry: false,
@@ -282,10 +285,13 @@ export const useAuthenticated = (doRedirect = false, enabled = true) => {
 			const nextUrl = isAuthPath(location.pathname)
 				? undefined
 				: location.pathname + location.search + location.hash;
+			const timedOut = timedOutReason();
 			logoutMutation.mutate({
 				doRedirect,
 				next: nextUrl,
-				reason: searchParams.get("reason") ?? "",
+				reason: timedOut
+					? `${timedOut}_timeout`
+					: (searchParams.get("reason") ?? ""),
 			});
 		}
 	}, [

@@ -20,6 +20,7 @@ import { MemoryRouter, Route as Path, Routes } from "react-router";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import { TransitionCurtainProvider } from "@/components/layout/TransitionCurtainProvider";
 import { useV2Me } from "@/hooks/useV2Me";
+import { watchFetchForTimeouts } from "@/lib/sessionTimeout";
 import { CheckYourEmailRoute } from "./CheckYourEmail";
 import { LoginRoute } from "./Login";
 import { RegisterRoute } from "./Register";
@@ -812,6 +813,34 @@ it("cancelling a third-device sign-in never asks to replace another device", asy
 		calls.filter((call) => call.url.includes("/other-sessions/replace")),
 	).toHaveLength(0);
 	expect(screen.queryByTestId("auth-login-elsewhere")).toBeNull();
+}, 15_000);
+
+it("a device choice made past a time-out returns to the form, which says why", async () => {
+	stubFetch((url) => {
+		if (url.endsWith("/auth/sign-in/email")) return json(200, {});
+		if (url.endsWith("/auth/other-sessions"))
+			return json(200, { devices: activeDevices, held: true });
+		if (url.endsWith("/auth/other-sessions/replace-device"))
+			return json(401, {
+				code: "session.timed_out",
+				params: { reason: "idle" },
+			});
+		return undefined;
+	});
+	const unwatch = watchFetchForTimeouts();
+	wrap(<LoginRoute />, "/login");
+	logIn("host@example.com");
+	const confirm = await screen.findByTestId(
+		"auth-login-elsewhere-confirm",
+		{},
+		{ timeout: 5000 },
+	);
+	fireEvent.click(screen.getByRole("radio", { name: /Chrome on Windows/ }));
+	fireEvent.click(confirm);
+	await screen.findByTestId("auth-login-idle_timeout");
+	expect(screen.queryByTestId("auth-login-elsewhere")).toBeNull();
+	expect(screen.queryByText("Something went wrong")).toBeNull();
+	unwatch();
 }, 15_000);
 
 it("a stale device choice refreshes the list and requires another explicit selection", async () => {

@@ -41,6 +41,10 @@ import {
 import { I18nLink } from "@/components/common/i18nLink";
 import { toast } from "@/components/common/Toaster";
 import { useTransitionCurtain } from "@/components/layout/TransitionCurtainProvider";
+import {
+	isTimeoutReason,
+	SessionTimeoutNotice,
+} from "@/components/timeouts/SessionTimeoutNotice";
 import { API_BASE_URL } from "@/config";
 import { promptFor } from "@/features/accounts/help/tasksPromptState";
 import {
@@ -57,6 +61,7 @@ import {
 	sendSignInCode,
 	signOut,
 } from "@/lib/auth";
+import { clearTimedOut, timedOutReason } from "@/lib/sessionTimeout";
 import { testId } from "@/lib/testUtils";
 
 // const LoginWithProvider = ({
@@ -92,7 +97,7 @@ export const LOGIN_RETRY_FALLBACK_SECONDS = 30;
 
 export const LoginRoute = () => {
 	useDocumentTitle(t`Log in | dembrane`);
-	const [searchParams, _setSearchParams] = useSearchParams();
+	const [searchParams, setSearchParams] = useSearchParams();
 
 	// When we arrive from /register with ?email=..., pre-seed the email
 	// and lock the input. Prevents Chrome's password manager from quietly
@@ -100,6 +105,10 @@ export const LoginRoute = () => {
 	// 2026-04-23 QA audit where a fresh signup ended up logged in as a
 	// different seeded user.
 	const lockedEmail = searchParams.get("email");
+	const reason = searchParams.get("reason");
+	const timedOut = isTimeoutReason(reason) ? reason : null;
+	// The reason is in the address now; a later sign-out starts with a clean slate.
+	useEffect(() => clearTimedOut(), []);
 
 	const { register, handleSubmit, setValue, getValues } = useForm<{
 		email: string;
@@ -277,6 +286,23 @@ export const LoginRoute = () => {
 			await queryClient.invalidateQueries({ queryKey: ["v2", "me"] });
 			await afterSignIn(elsewhere.email, false);
 		} catch (error) {
+			// The wait for a choice counts towards the time-outs: back to the form,
+			// which says so.
+			const timedOut = timedOutReason();
+			if (timedOut) {
+				clearTimedOut();
+				setElsewhere(null);
+				setOtpRequired(false);
+				setCode("");
+				setSearchParams(
+					(params) => {
+						params.set("reason", `${timedOut}_timeout`);
+						return params;
+					},
+					{ replace: true },
+				);
+				return;
+			}
 			const state = await otherSessions().catch(() => null);
 			if (state?.held) setElsewhere({ ...elsewhere, devices: state.devices });
 			const code = authErrorCode(error);
@@ -499,12 +525,15 @@ export const LoginRoute = () => {
 						</Alert>
 					)}
 
-					{(searchParams.get("new") === "true" ||
-						!!searchParams.get("next")) && (
-						<Text>
-							<Trans>Please log in to continue.</Trans>
-						</Text>
-					)}
+					{timedOut && <SessionTimeoutNotice reason={timedOut} />}
+
+					{!timedOut &&
+						(searchParams.get("new") === "true" ||
+							!!searchParams.get("next")) && (
+							<Text>
+								<Trans>Please log in to continue.</Trans>
+							</Text>
+						)}
 
 					{signedInEmail && (
 						<SignedInRecoveryNotice
