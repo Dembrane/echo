@@ -112,6 +112,12 @@ async function embedFonts(doc: PDFDocument) {
 /** A date's and a PDF's metadata must not change the bytes of the same render. */
 const EPOCH = new Date("2026-01-01T00:00:00Z");
 
+/** How one table of a text document is set: its type size and each column's share. */
+export interface TableShape {
+  readonly size?: number;
+  readonly columns?: readonly number[];
+}
+
 class Writer {
   page: PDFPage;
   y: number;
@@ -164,11 +170,14 @@ class Writer {
     for (const para of this.clean(text, font).split("\n")) {
       let line = "";
       for (const whole of para.split(/ +/)) {
-        // A word wider than the line (a hash, a long address) breaks between characters.
+        // A word wider than the line (an id, a hash, a long address) breaks after the last
+        // hyphen that fits, and between characters when it has none.
         let word = whole;
         while (this.width(word, size, font) > maxWidth && word.length > 1) {
           let n = word.length - 1;
           while (n > 1 && this.width(word.slice(0, n), size, font) > maxWidth) n--;
+          const hyphen = word.lastIndexOf("-", n - 1);
+          if (hyphen > 0) n = hyphen + 1;
           if (line) lines.push(line);
           lines.push(word.slice(0, n));
           line = "";
@@ -234,15 +243,23 @@ class Writer {
     this.y -= 10;
   }
 
-  /** Columns of wrapped cells; the header row is muted and repeats on a new page. */
-  table(header: string[], rows: string[][], size = 8.5) {
-    const n = header.length;
+  /**
+   * Columns of wrapped cells; the header row is muted and repeats on a new page. Columns
+   * are equal unless `shape` gives each its share of the width.
+   */
+  table(header: string[], rows: string[][], shape: TableShape = {}) {
+    const size = shape.size ?? 8.5;
     const total = A4[0] - 2 * MARGIN;
     const pad = 6;
-    const colW = total / n;
+    const shares = shape.columns?.length === header.length ? shape.columns : header.map(() => 1);
+    const sum = shares.reduce((a, b) => a + b, 0);
+    const widths = shares.map((s) => (total * s) / sum);
+    const left = widths.map((_, i) => MARGIN + widths.slice(0, i).reduce((a, b) => a + b, 0));
     const lead = size * 1.35;
     const drawRow = (cells: string[], color: typeof INK) => {
-      const wrapped = cells.map((c) => this.wrap(c, size, this.regular, colW - pad));
+      const wrapped = cells.map((c, i) =>
+        this.wrap(c, size, this.regular, (widths[i] ?? total) - pad),
+      );
       const h = Math.max(...wrapped.map((w) => w.length)) * lead + pad;
       if (this.y - h < MARGIN) {
         this.newPage();
@@ -251,7 +268,7 @@ class Writer {
       wrapped.forEach((lines, i) => {
         lines.forEach((line, j) => {
           this.page.drawText(line, {
-            x: MARGIN + i * colW,
+            x: left[i] ?? MARGIN,
             y: this.y - size - j * lead,
             size,
             font: this.regular,
@@ -537,14 +554,21 @@ export interface SignedBy {
 /**
  * A text document (a DPA, a plan) as a PDF. With `signing`, a signing block follows the
  * text and its blanks are the document's fields. With `signed`, dembrane's signature,
- * applied when the document is sent, follows the customer's blanks, filled in.
+ * applied when the document is sent, follows the customer's blanks, filled in. `tables`
+ * sets the text's tables, in the order they appear.
  */
 export async function textPdf(
   title: string,
   body: string,
-  opts: { signing: boolean; language: Language; signed?: SignedBy | null },
+  opts: {
+    signing: boolean;
+    language: Language;
+    signed?: SignedBy | null;
+    tables?: readonly TableShape[];
+  },
 ): Promise<RenderedPdf> {
   const w = await start();
+  let table = 0;
   w.text(title, { bold: true, size: brand.type.print.display, gap: 14 });
   for (const block of legalBlocks(body)) {
     switch (block.kind) {
@@ -579,7 +603,7 @@ export async function textPdf(
         break;
       case "table":
         w.space(2);
-        w.table(block.header, block.rows);
+        w.table(block.header, block.rows, opts.tables?.[table++]);
         break;
       default:
         w.text(block.text, { size: 9.5, gap: 5 });
