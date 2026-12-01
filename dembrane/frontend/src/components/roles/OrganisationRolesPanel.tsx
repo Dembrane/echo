@@ -231,6 +231,8 @@ const CustomRoleRow = ({
 							<Tooltip
 								label={t`Give its members another role first.`}
 								disabled={role.member_count === 0}
+								// Above the button is the list of what the role allows.
+								position="bottom"
 							>
 								<Button
 									size="xs"
