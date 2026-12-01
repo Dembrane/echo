@@ -4685,7 +4685,7 @@ msgid "Create account"
 msgstr "Account aanmaken"
 
 #: src/routes/auth/Register.tsx:180
-#: src/routes/auth/Login.tsx:975
+#: src/routes/auth/Login.tsx:981
 msgid "Create an account"
 msgstr "Maak een account aan"
 
@@ -5801,7 +5801,7 @@ msgstr "E-mailadres"
 msgid "Email me a code"
 msgstr "Mail me een code"
 
-#: src/routes/auth/Login.tsx:922
+#: src/routes/auth/Login.tsx:928
 #: src/components/auth/LoginBlockedNotice.tsx:37
 msgid "Email me a sign-in code instead"
 msgstr "Mail me liever een inlogcode"
@@ -5967,7 +5967,7 @@ msgstr "Voer je wachtwoord in"
 #~ msgid "Enter your query"
 #~ msgstr "Voer uw query in"
 
-#: src/routes/auth/Login.tsx:957
+#: src/routes/auth/Login.tsx:963
 msgid "Enter your work email above, then choose Log in with Microsoft."
 msgstr "Vul hierboven je werk-e-mailadres in en kies daarna Inloggen met Microsoft."
 
@@ -6787,7 +6787,7 @@ msgstr "Prognose"
 msgid "Forgetting a saved memory"
 msgstr "Een opgeslagen herinnering vergeten"
 
-#: src/routes/auth/Login.tsx:932
+#: src/routes/auth/Login.tsx:938
 msgid "Forgot your password?"
 msgstr "Wachtwoord vergeten?"
 
@@ -8726,7 +8726,7 @@ msgid "Log in to {resolvedWorkspaceName} to continue."
 msgstr "Log in bij {resolvedWorkspaceName} om verder te gaan."
 
 #: src/routes/auth/Login.tsx:826
-#: src/routes/auth/Login.tsx:952
+#: src/routes/auth/Login.tsx:958
 #: src/components/auth/microsoft/MicrosoftRequiredNotice.tsx:39
 msgid "Log in with Microsoft"
 msgstr "Inloggen met Microsoft"
@@ -10792,7 +10792,7 @@ msgid "Options"
 msgstr "Opties"
 
 #: src/routes/auth/Register.tsx:405
-#: src/routes/auth/Login.tsx:940
+#: src/routes/auth/Login.tsx:946
 msgid "or"
 msgstr "of"
 
@@ -10874,7 +10874,7 @@ msgstr "Organisatie niet gevonden"
 msgid "Organisation only"
 msgstr "Alleen organisatie"
 
-#: src/routes/auth/Login.tsx:907
+#: src/routes/auth/Login.tsx:913
 msgid "Organisation owner? Use your password"
 msgstr "Eigenaar van de organisatie? Gebruik je wachtwoord"
 

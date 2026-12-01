@@ -4688,7 +4688,7 @@ msgid "Create account"
 msgstr "Create account"
 
 #: src/routes/auth/Register.tsx:180
-#: src/routes/auth/Login.tsx:975
+#: src/routes/auth/Login.tsx:981
 msgid "Create an account"
 msgstr "Create an account"
 
@@ -5804,7 +5804,7 @@ msgstr "Email address"
 msgid "Email me a code"
 msgstr "Email me a code"
 
-#: src/routes/auth/Login.tsx:922
+#: src/routes/auth/Login.tsx:928
 #: src/components/auth/LoginBlockedNotice.tsx:37
 msgid "Email me a sign-in code instead"
 msgstr "Email me a sign-in code instead"
@@ -5970,7 +5970,7 @@ msgstr "Enter your password"
 #~ msgid "Enter your query"
 #~ msgstr "Enter your query"
 
-#: src/routes/auth/Login.tsx:957
+#: src/routes/auth/Login.tsx:963
 msgid "Enter your work email above, then choose Log in with Microsoft."
 msgstr "Enter your work email above, then choose Log in with Microsoft."
 
@@ -6790,7 +6790,7 @@ msgstr "Forecast"
 msgid "Forgetting a saved memory"
 msgstr "Forgetting a saved memory"
 
-#: src/routes/auth/Login.tsx:932
+#: src/routes/auth/Login.tsx:938
 msgid "Forgot your password?"
 msgstr "Forgot your password?"
 
@@ -8729,7 +8729,7 @@ msgid "Log in to {resolvedWorkspaceName} to continue."
 msgstr "Log in to {resolvedWorkspaceName} to continue."
 
 #: src/routes/auth/Login.tsx:826
-#: src/routes/auth/Login.tsx:952
+#: src/routes/auth/Login.tsx:958
 #: src/components/auth/microsoft/MicrosoftRequiredNotice.tsx:39
 msgid "Log in with Microsoft"
 msgstr "Log in with Microsoft"
@@ -10795,7 +10795,7 @@ msgid "Options"
 msgstr "Options"
 
 #: src/routes/auth/Register.tsx:405
-#: src/routes/auth/Login.tsx:940
+#: src/routes/auth/Login.tsx:946
 msgid "or"
 msgstr "or"
 
@@ -10877,7 +10877,7 @@ msgstr "Organisation not found"
 msgid "Organisation only"
 msgstr "Organisation only"
 
-#: src/routes/auth/Login.tsx:907
+#: src/routes/auth/Login.tsx:913
 msgid "Organisation owner? Use your password"
 msgstr "Organisation owner? Use your password"
 

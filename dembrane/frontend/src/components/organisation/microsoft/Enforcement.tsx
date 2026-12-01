@@ -104,7 +104,7 @@ export const Enforcement = ({
 						h="auto"
 						mih="var(--button-height)"
 						py={6}
-						styles={{ label: { whiteSpace: "normal" } }}
+						styles={{ label: { lineHeight: 1.35, whiteSpace: "normal" } }}
 					>
 						<Trans>Require Microsoft sign-in</Trans>
 					</Button>

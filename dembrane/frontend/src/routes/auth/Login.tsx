@@ -903,6 +903,12 @@ export const LoginRoute = () => {
 									clearNotices();
 								}}
 								{...testId("auth-login-owner-password")}
+								// The Dutch label is wider than a phone.
+								h="auto"
+								mih="var(--button-height)"
+								maw="100%"
+								py={6}
+								styles={{ label: { lineHeight: 1.35, whiteSpace: "normal" } }}
 							>
 								<Trans>Organisation owner? Use your password</Trans>
 							</Button>
