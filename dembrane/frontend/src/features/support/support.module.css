@@ -75,6 +75,13 @@
 	outline-offset: 2px;
 }
 
+/* A chosen workspace reads as chosen, like the picked kind beside it. */
+.ask .askPicked {
+	background: var(--app-action-tint);
+	border-left-color: var(--app-action);
+	border-right-color: var(--app-action);
+}
+
 /* What it is: on the page tint like the fields beside it; its own side rules frame it. */
 .ask .askKind {
 	background: var(--app-background);

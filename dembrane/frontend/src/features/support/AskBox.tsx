@@ -164,7 +164,9 @@ export function AskBox({
 								value={where}
 								onChange={setPicked}
 								allowDeselect={false}
-								classNames={{ input: classes.askInput }}
+								classNames={{
+									input: `${classes.askInput} ${where ? classes.askPicked : ""}`,
+								}}
 							/>
 						</div>
 					)}
