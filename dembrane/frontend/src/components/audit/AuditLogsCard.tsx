@@ -94,10 +94,11 @@ const PHONE = "(max-width: 47.99em)";
 
 const Person = ({
 	entry,
-	wraps = false,
+	phone = false,
 }: {
 	entry: AuditLogEntry;
-	wraps?: boolean;
+	/** A phone's entry: the address wraps, and the person comes after the action. */
+	phone?: boolean;
 }) => {
 	const label = actorLabel(entry);
 	const [user, domain] = label.split("@");
@@ -108,17 +109,18 @@ const Person = ({
 			    keep only who they are with. A phone has no hover, so there all of it shows. */}
 			<Text
 				size="sm"
+				c={phone ? "dimmed" : undefined}
 				className={
 					name
 						? "min-w-[140px] sm:max-w-[220px]"
-						: wraps
+						: phone
 							? "min-w-0 break-words"
 							: "max-w-[220px] truncate"
 				}
 				title={label}
 			>
 				{/* An address too long for the line breaks before its domain. */}
-				{wraps && domain ? (
+				{phone && domain ? (
 					<>
 						{user}@<wbr />
 						{domain}
@@ -145,7 +147,13 @@ const Person = ({
  * What an entry acted on, by name, and below it what kind of thing that is and where. An
  * object without a name, or gone without leaving one, is told apart by its id.
  */
-const ActedOn = ({ entry }: { entry: AuditLogEntry }) => {
+const ActedOn = ({
+	entry,
+	muted = false,
+}: {
+	entry: AuditLogEntry;
+	muted?: boolean;
+}) => {
 	const { object_id: id, object_name: name, object_type: type } = entry;
 	// A named workspace or project is not repeated as the place it is in.
 	const itself = (kind: string) => Boolean(name) && type === kind;
@@ -161,7 +169,12 @@ const ActedOn = ({ entry }: { entry: AuditLogEntry }) => {
 	return (
 		<>
 			{id ? (
-				<Text size="sm" className="break-words" title={id}>
+				<Text
+					size="sm"
+					c={muted ? "dimmed" : undefined}
+					className="break-words"
+					title={id}
+				>
 					{/* The end of an id: items made close together share its start. */}
 					{name ?? `${entry.object_label} ${id.slice(-8)}`}
 				</Text>
@@ -254,23 +267,28 @@ const EntryList = ({
 						borderTop: "1px solid var(--mantine-color-default-border)",
 					}}
 				>
-					<Group justify="space-between" wrap="nowrap" gap="xs">
-						<Text size="xs" c="dimmed" className="whitespace-nowrap">
-							{formatTimestamp(entry.timestamp)}
+					<Group
+						justify="space-between"
+						align="flex-start"
+						wrap="nowrap"
+						gap="xs"
+					>
+						<Text fw={500} className="min-w-0 break-words" title={entry.action}>
+							{entry.action_label}
 						</Text>
 						<Result entry={entry} />
 					</Group>
-					<Person entry={entry} wraps />
-					<Text size="sm" title={entry.action}>
-						{entry.action_label}
-					</Text>
+					<Person entry={entry} phone />
 					{entry.object_id || entry.workspace_name || entry.project_name ? (
 						<div>
-							<ActedOn entry={entry} />
+							<ActedOn entry={entry} muted />
 						</div>
 					) : null}
+					<Text size="xs" c="dimmed">
+						{formatTimestamp(entry.timestamp)}
+					</Text>
 					{showIps && entry.ip ? (
-						<Text size="sm" className="break-all font-mono">
+						<Text size="sm" c="dimmed" className="break-all font-mono">
 							{entry.ip}
 						</Text>
 					) : null}
