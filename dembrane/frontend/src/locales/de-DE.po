@@ -101,10 +101,6 @@ msgstr "(du)"
 #~ msgid "{0, plural, one {(# workspace)} other {(# workspaces)}}"
 #~ msgstr "{0, plural, one {(# Arbeitsbereich)} other {(# Arbeitsbereiche)}}"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:116
-#~ msgid "{0, plural, one {# account on your verified domains will have to log in with Microsoft.} other {# accounts on your verified domains will have to log in with Microsoft.}}"
-#~ msgstr ""
-
 #. placeholder {0}: rows.length
 #: src/routes/admin/AdminSettingsRoute.tsx:2037
 msgid "{0, plural, one {# agreement} other {# agreements}}"
@@ -171,10 +167,6 @@ msgstr "{0, plural, one {# live} other {# live}}"
 #: src/components/workspace/DiscoverableWorkspaces.tsx:278
 msgid "{0, plural, one {# member} other {# members}}"
 msgstr "{0, plural, one {# Mitglied} other {# Mitglieder}}"
-
-#: src/components/organisation/microsoft/Enforcement.tsx:125
-#~ msgid "{0, plural, one {# of them is not in this organisation.} other {# of them are not in this organisation.}}"
-#~ msgstr ""
 
 #. placeholder {0}: summary.offline
 #: src/components/conversation/LiveMonitorSection.tsx:725
@@ -629,10 +621,6 @@ msgstr "{accessCount, plural, one {# Person} other {# Personen}}"
 msgid "{accessCount, plural, one {# person} other {# people}} in {0}"
 msgstr "{accessCount, plural, one {# Person} other {# Personen}} in {0}"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:118
-msgid "{accounts, plural, one {# account on your verified domains will have to log in with Microsoft.} other {# accounts on your verified domains will have to log in with Microsoft.}}"
-msgstr "{accounts, plural, one {# Konto auf Ihren verifizierten Domains muss sich mit Microsoft anmelden.} other {# Konten auf Ihren verifizierten Domains müssen sich mit Microsoft anmelden.}}"
-
 #: src/components/invite/InviteModal.tsx:464
 msgid "{addedCount} added. Check the list below."
 msgstr "Hinzugefügt: {addedCount}. Prüfe die Liste unten."
@@ -872,10 +860,6 @@ msgstr "{newErrors, plural, one {# Gespräch konnte nicht transkribiert werden.}
 #: src/components/chat/CanvasSuggestionCard.tsx:106
 msgid "{nextCadence} min"
 msgstr "{nextCadence} Min."
-
-#: src/components/organisation/microsoft/Enforcement.tsx:127
-msgid "{outside, plural, one {# of them is not in this organisation.} other {# of them are not in this organisation.}}"
-msgstr "{outside, plural, one {# davon gehört nicht zu dieser Organisation.} other {# davon gehören nicht zu dieser Organisation.}}"
 
 #: src/components/project/ProjectListItem.tsx:107
 #: src/components/project/PinnedProjectCard.tsx:82
@@ -1155,10 +1139,6 @@ msgstr "6 bis 15."
 msgid "8 hours"
 msgstr "8 Stunden"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:66
-msgid "A backup in case the Microsoft setup stops working."
-msgstr "Eine Absicherung, falls die Microsoft-Einrichtung nicht mehr funktioniert."
-
 #: src/components/release/releases.ts:155
 msgid "A banner tells you when this month's free hours are used up."
 msgstr "Ein Banner zeigt dir, wenn die kostenlosen Stunden des Monats aufgebraucht sind."
@@ -1236,10 +1216,6 @@ msgstr "Ein neuer kostenloser Tarif"
 #: src/routes/project/report/ProjectReportRoute.tsx:467
 msgid "A new report will be automatically generated and published at the scheduled time."
 msgstr "Ein neuer Bericht wird automatisch zum geplanten Zeitpunkt erstellt und veröffentlicht."
-
-#: src/components/organisation/microsoft/ConnectionForm.tsx:101
-msgid "A new tenant ID turns the requirement off, and each domain needs verifying again with a new DNS record."
-msgstr "Eine neue Mandanten-ID deaktiviert die Pflicht, und jede Domain muss mit einem neuen DNS-Eintrag erneut verifiziert werden."
 
 #: src/components/workspace/gateWalls.ts:222
 msgid "A paid plan gives you more AI every month."
@@ -1632,10 +1608,6 @@ msgstr "Benutzerdefiniertes Thema hinzufügen"
 #~ msgid "Add Custom Topic"
 #~ msgstr "Benutzerdefiniertes Thema hinzufügen"
 
-#: src/components/organisation/microsoft/DomainList.tsx:146
-msgid "Add domain"
-msgstr "Domain hinzufügen"
-
 #: src/components/goal/GoalSuggestionCard.tsx:46
 msgid "Add goal text before applying."
 msgstr "Vor dem Anwenden Zieltext eingeben."
@@ -1688,10 +1660,6 @@ msgstr "Tags hinzufügen"
 #: src/components/project/KeyTermsInput.tsx:46
 msgid "Add the people, places, organisations and jargon you expect to hear."
 msgstr "Füge Personen, Orte, Organisationen und Fachbegriffe hinzu, die du erwartest."
-
-#: src/components/organisation/microsoft/DomainList.tsx:63
-msgid "Add this TXT record where you manage the domain's DNS, then check it."
-msgstr "Fügen Sie diesen TXT-Eintrag dort hinzu, wo Sie das DNS der Domain verwalten, und prüfen Sie ihn dann."
 
 #: src/routes/project/HostGuidePage.tsx:1725
 msgid "Add tip"
@@ -2346,10 +2314,6 @@ msgstr "Anonymer Besucher"
 msgid "Another admin or owner will need to restore you."
 msgstr "Ein anderer Administrator oder Eigentümer muss dich wiederherstellen."
 
-#: src/components/organisation/microsoft/DomainList.tsx:27
-msgid "Another organisation has already verified this domain. Contact support if it is yours."
-msgstr "Eine andere Organisation hat diese Domain bereits verifiziert. Wenden Sie sich an den Support, wenn sie Ihnen gehört."
-
 #: src/components/project/RecordingPausedNotice.tsx:16
 msgid "another project"
 msgstr "ein anderes Projekt"
@@ -2402,11 +2366,6 @@ msgstr "Möchtest du noch etwas hinzufügen?"
 #: src/features/sidebar/hooks/useSearchHits.ts:86
 msgid "Appearance"
 msgstr "Erscheinungsbild"
-
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:93
-#: src/components/organisation/microsoft/ConnectionForm.tsx:76
-msgid "Application (client) ID"
-msgstr "Anwendungs-ID (Client-ID)"
 
 #: src/components/chat/CanvasSuggestionCard.tsx:231
 msgid "Applied. The canvas now shows this design and keeps it fresh."
@@ -3199,7 +3158,6 @@ msgstr "Aufrufe, die keinem Account zugeordnet werden konnten"
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:478
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:632
 #: src/components/organisation/CreateOrganisationModal.tsx:241
-#: src/components/organisation/microsoft/ConnectionForm.tsx:114
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx:299
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx:383
 #: src/components/map/panels/SpotlightPanel.tsx:363
@@ -3562,10 +3520,6 @@ msgstr "Chats erhalten automatisch Titel."
 msgid "Chats set to Czech answer in Czech instead of English."
 msgstr "Auf Tschechisch eingestellte Chats antworten auf Tschechisch statt auf Englisch."
 
-#: src/components/organisation/microsoft/DomainList.tsx:76
-msgid "Check DNS record"
-msgstr "DNS-Eintrag prüfen"
-
 #: src/components/map/attributes.ts:384
 msgid "Check failed"
 msgstr "Prüfung fehlgeschlagen"
@@ -3808,14 +3762,6 @@ msgstr "Kundenorganisation"
 #: src/routes/admin/AdminSettingsRoute.tsx:2124
 msgid "Client orgs from partners"
 msgstr "Kundenorganisationen von Partnern"
-
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:94
-msgid "Client secret"
-msgstr "Client-Geheimnis"
-
-#: src/components/organisation/microsoft/ConnectionForm.tsx:83
-msgid "Client secret value"
-msgstr "Wert des Client-Geheimnisses"
 
 #: src/components/settings/LegalBasisCard.tsx:21
 msgid "Client-managed"
@@ -4104,10 +4050,6 @@ msgstr "Verbindungsproblem"
 msgid "Connection lost. Reload for the answer."
 msgstr "Verbindung verloren. Neu laden für die Antwort."
 
-#: src/components/organisation/MicrosoftSignInCard.tsx:107
-msgid "Connection removed. People log in with their password or an emailed code."
-msgstr "Verbindung entfernt. Personen melden sich mit ihrem Passwort oder einem per E-Mail gesendeten Code an."
-
 #: src/components/agent-access/hooks/index.ts:211
 msgid "Connection revoked"
 msgstr "Verbindung widerrufen"
@@ -4362,8 +4304,6 @@ msgstr "Abkühlung läuft. Verfügbar in {0}"
 #: src/components/sharing/Share.tsx:162
 #: src/components/settings/TwoFactorSettingsCard.tsx:396
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:1023
-#: src/components/organisation/microsoft/CopyField.tsx:21
-#: src/components/organisation/microsoft/CopyField.tsx:26
 #: src/components/conversation/CopyConversationTranscript.tsx:44
 #: src/components/conversation/ConversationEdit.tsx:59
 #: src/components/common/CopyRichTextIconButton.tsx:37
@@ -4384,16 +4324,11 @@ msgid "copy"
 msgstr "Kopie"
 
 #: src/portal/components/conversation/text/ParticipantConversationText.tsx:237
-#: src/components/organisation/microsoft/CopyField.tsx:21
 #: src/components/conversation/ConversationEdit.tsx:59
 #: src/components/common/CopyRichTextIconButton.tsx:37
 #: src/components/common/CopyIconButton.tsx:8
 msgid "Copy"
 msgstr "Kopieren"
-
-#: src/components/organisation/microsoft/CopyField.tsx:26
-msgid "Copy {label}"
-msgstr "{label} kopieren"
 
 #: src/components/conversation/RetranscribeConversation.tsx:240
 msgid "Copy approved outcomes to the new conversation so they aren't lost when the original is deleted."
@@ -5382,11 +5317,6 @@ msgstr "Nicht erhalten? Prüfe deinen Spam-Ordner. Die E-Mail kommt von dembrane
 msgid "Different perspectives and trade-offs"
 msgstr "Verschiedene Perspektiven und Abwägungen"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:92
-#: src/components/organisation/microsoft/ConnectionForm.tsx:69
-msgid "Directory (tenant) ID"
-msgstr "Verzeichnis-ID (Mandanten-ID)"
-
 #: src/components/settings/TwoFactorSettingsCard.tsx:376
 msgid "Disable 2FA"
 msgstr "2FA deaktivieren"
@@ -5501,10 +5431,6 @@ msgstr "Aktualisiert sich nicht von selbst."
 #: src/routes/project/canvas/CanvasRoute.tsx:107
 msgid "Does not update on its own. Updated {updatedAgo}."
 msgstr "Aktualisiert sich nicht von selbst. Aktualisiert vor {updatedAgo}."
-
-#: src/components/organisation/microsoft/DomainList.tsx:135
-msgid "Domain"
-msgstr "Domain"
 
 #: src/routes/onboarding/OnboardingRoute.tsx:674
 #: src/components/invite/InviteModal.tsx:809
@@ -5746,10 +5672,6 @@ msgstr "Benutzerdefiniertes Thema bearbeiten"
 #~ msgid "Edit Custom Topic"
 #~ msgstr "Benutzerdefiniertes Thema bearbeiten"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:120
-msgid "Edit details"
-msgstr "Details bearbeiten"
-
 #: src/components/dropzone/UploadConversationDropzone.tsx:770
 msgid "Edit file name"
 msgstr "Dateiname bearbeiten"
@@ -5878,10 +5800,6 @@ msgstr "E-Mail an {name}"
 msgid "Email address"
 msgstr "E-Mail-Adresse"
 
-#: src/components/organisation/microsoft/DomainList.tsx:116
-msgid "Email domains"
-msgstr "E-Mail-Domains"
-
 #: src/routes/auth/Login.tsx:675
 msgid "Email me a code"
 msgstr "Code per E-Mail senden"
@@ -5975,14 +5893,6 @@ msgstr "Aktiviert"
 #: src/routes/project/canvas/CanvasRoute.tsx:73
 msgid "Ended"
 msgstr "Beendet"
-
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:79
-#~ msgid "Ends in {0}"
-#~ msgstr ""
-
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:79
-msgid "Ends in {lastCharacters}"
-msgstr "Endet auf {lastCharacters}"
 
 #: src/components/billing/BillingManager.tsx:1248
 msgid "Ends on {endDate}, then moves to Free"
@@ -6747,14 +6657,6 @@ msgstr "Erste Seite"
 
 #~ msgid "First pole"
 #~ msgstr ""
-
-#: src/components/organisation/microsoft/Enforcement.tsx:83
-msgid "First test the sign-in yourself."
-msgstr "Testen Sie die Anmeldung zuerst selbst."
-
-#: src/components/organisation/microsoft/Enforcement.tsx:78
-msgid "First verify a domain."
-msgstr "Verifizieren Sie zuerst eine Domain."
 
 #: src/routes/project/library/LibraryRoute.tsx:60
 #: src/components/methodology/ProjectMethodologySection.tsx:89
@@ -7584,10 +7486,6 @@ msgstr "Inaktiv"
 msgid "If an account exists for <0>{0}</0>, we sent it a link to reset your password. Check your inbox and spam folder."
 msgstr "Falls ein Konto für <0>{0}</0> existiert, haben wir einen Link zum Zurücksetzen deines Passworts gesendet. Prüfe deinen Posteingang und Spam-Ordner."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:173
-msgid "If the Microsoft setup stops working, nobody on your domains can log in until dembrane support turns the requirement off."
-msgstr "Falls die Microsoft-Einrichtung nicht mehr funktioniert, kann sich niemand auf Ihren Domains anmelden, bis der dembrane-Support die Pflicht deaktiviert."
-
 #: src/components/common/FeedbackPortalModal.tsx:91
 msgid "If what you've spotted involves data visible to the wrong people, someone having access they shouldn't, or a possible security vulnerability, please use our <0>security reporting form</0> instead. It reaches a different team on a faster track. For anything urgent, email <1>privacy@dembrane.com</1>"
 msgstr "Wenn du etwas entdeckt hast, bei dem Daten für Unbefugte sichtbar sind, jemand Zugriff hat, den er nicht haben sollte, oder eine mögliche Sicherheitslücke, nutze bitte stattdessen unser <0>Meldeformular für Sicherheitsprobleme</0>. Es erreicht ein anderes Team auf einem schnelleren Weg. In dringenden Fällen sendest du eine E-Mail an <1>privacy@dembrane.com</1>"
@@ -8365,10 +8263,6 @@ msgstr "Mehr über Webhooks erfahren"
 msgid "Leave empty to keep existing"
 msgstr "Leer lassen, um das bestehende zu behalten"
 
-#: src/components/organisation/microsoft/ConnectionForm.tsx:85
-msgid "Leave empty to keep the saved secret."
-msgstr "Leer lassen, um das gespeicherte Geheimnis beizubehalten."
-
 #: src/components/results/curate/RowTools.tsx:108
 msgid "Leave feedback"
 msgstr "Feedback geben"
@@ -8413,10 +8307,6 @@ msgstr "Name der juristischen Person"
 #: src/components/map/panels/Legend.tsx:78
 msgid "Legend"
 msgstr "Legende"
-
-#: src/components/organisation/MicrosoftSignInCard.tsx:61
-msgid "Let people log in with their work account from Microsoft Entra ID. <0>How to set it up</0>"
-msgstr "Lassen Sie Personen sich mit ihrem Geschäftskonto von Microsoft Entra ID anmelden. <0>So richten Sie es ein</0>"
 
 #: src/components/workspace/gateWalls.ts:160
 msgid "Let's find what fits you"
@@ -9229,10 +9119,6 @@ msgstr "Methode aktualisiert"
 msgid "Microphone access is still denied. Please check your settings and try again."
 msgstr "Der Mikrofonzugriff ist weiterhin verweigert. Bitte überprüfe deine Einstellungen und versuche es erneut."
 
-#: src/components/auth/microsoft/ssoErrors.ts:76
-msgid "Microsoft did not respond. Test again in a few minutes."
-msgstr "Microsoft hat nicht geantwortet. Testen Sie es in wenigen Minuten erneut."
-
 #: src/components/auth/microsoft/ssoErrors.ts:46
 msgid "Microsoft did not respond. Try again in a few minutes."
 msgstr "Microsoft hat nicht geantwortet. Versuchen Sie es in wenigen Minuten erneut."
@@ -9240,18 +9126,6 @@ msgstr "Microsoft hat nicht geantwortet. Versuchen Sie es in wenigen Minuten ern
 #: src/components/auth/microsoft/ssoErrors.ts:38
 msgid "Microsoft did not share your email address. Ask your IT admin to add it to your account."
 msgstr "Microsoft hat Ihre E-Mail-Adresse nicht übermittelt. Bitten Sie Ihre IT-Administration, sie zu Ihrem Konto hinzuzufügen."
-
-#: src/components/auth/microsoft/ssoErrors.ts:78
-msgid "Microsoft refused the connection. Check the client ID, the client secret value and the redirect URI."
-msgstr "Microsoft hat die Verbindung abgelehnt. Prüfen Sie die Client-ID, den Wert des Client-Geheimnisses und den Umleitungs-URI."
-
-#: src/components/auth/microsoft/ssoErrors.ts:68
-msgid "Microsoft sent no email address. Fill in the Email field of the user in Microsoft Entra."
-msgstr "Microsoft hat keine E-Mail-Adresse gesendet. Füllen Sie das Feld E-Mail des Benutzers in Microsoft Entra aus."
-
-#: src/components/organisation/MicrosoftSignInCard.tsx:58
-msgid "Microsoft sign-in"
-msgstr "Microsoft-Anmeldung"
 
 #: src/components/auth/microsoft/ssoErrors.ts:50
 msgid "Microsoft sign-in has expired for your organisation. Ask your organisation admin."
@@ -9268,10 +9142,6 @@ msgstr "Die Microsoft-Anmeldung ist für diese E-Mail-Adresse nicht eingerichtet
 #: src/components/auth/microsoft/ssoErrors.ts:44
 msgid "Microsoft sign-in was cancelled."
 msgstr "Die Microsoft-Anmeldung wurde abgebrochen."
-
-#: src/components/organisation/microsoft/DomainList.tsx:119
-msgid "Microsoft sign-in works for email addresses on domains you have verified."
-msgstr "Die Microsoft-Anmeldung funktioniert für E-Mail-Adressen auf Domains, die Sie verifiziert haben."
 
 #: src/routes/admin/FreeLimitsPanel.tsx:219
 msgid "min"
@@ -9874,10 +9744,6 @@ msgstr "Noch keine Gespräche."
 msgid "No conversations yet. You can schedule a report now and conversations will be included once they are added."
 msgstr "Noch keine Gesprache. Du kannst jetzt einen Bericht planen und Gesprache werden aufgenommen, sobald sie hinzugefugt werden."
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:83
-msgid "No date entered"
-msgstr "Kein Datum eingegeben"
-
 #: src/components/map/attributes.ts:134
 msgid "No deduplicated arguments saved yet."
 msgstr "Noch keine deduplizierten Argumente gespeichert."
@@ -10277,10 +10143,6 @@ msgstr "Derzeit sind keine Arbeitsbereiche dieser Organisation für dich freigeg
 msgid "No workspaces match \"{search}\"."
 msgstr "Keine Arbeitsbereiche entsprechen „{search}“."
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:132
-msgid "Nobody can log in with Microsoft until you set it up again, and the requirement turns off. Each domain needs verifying again."
-msgstr "Niemand kann sich mit Microsoft anmelden, bis Sie es erneut einrichten, und die Pflicht wird deaktiviert. Jede Domain muss erneut verifiziert werden."
-
 #: src/components/map/panels/MapSettingsMenu.tsx:160
 msgid "Nodes"
 msgstr "Knoten"
@@ -10401,10 +10263,6 @@ msgstr "Nicht gestartet"
 #: src/components/pricing/questions.ts:191
 msgid "Not sure yet."
 msgstr "Noch nicht sicher."
-
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:26
-msgid "Not tested"
-msgstr "Nicht getestet"
 
 #~ msgid "Not this one"
 #~ msgstr "Nicht diese"
@@ -11128,10 +10986,6 @@ msgstr "Übersicht"
 msgid "Overview - Themes & patterns"
 msgstr "Overview – Themes & Patterns"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:65
-msgid "Owners with two-step verification can still use their password"
-msgstr "Inhaber mit Bestätigung in zwei Schritten können weiterhin ihr Passwort verwenden"
-
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:494
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:715
 msgid "Ownership"
@@ -11448,26 +11302,10 @@ msgstr "Ausstehende Einladungen | dembrane"
 msgid "People"
 msgstr "Personen"
 
-#: src/components/organisation/microsoft/DomainList.tsx:163
-msgid "People on this domain can no longer log in with Microsoft."
-msgstr "Personen auf dieser Domain können sich nicht mehr mit Microsoft anmelden."
-
-#: src/components/organisation/microsoft/DomainList.tsx:158
-msgid "People on this domain log in with their password again. Without any verified domain the requirement turns off."
-msgstr "Personen auf dieser Domain melden sich wieder mit ihrem Passwort an. Ohne verifizierte Domain wird die Anforderung deaktiviert."
-
-#: src/components/organisation/microsoft/Enforcement.tsx:159
-msgid "People on your domains can use their password or an emailed code again. Microsoft sign-in keeps working."
-msgstr "Personen auf Ihren Domains können wieder ihr Passwort oder einen per E-Mail gesendeten Code verwenden. Die Anmeldung über Microsoft funktioniert weiterhin."
-
 #: src/components/project/ProjectListItem.tsx:89
 #: src/components/project/PinnedProjectCard.tsx:64
 msgid "People with access"
 msgstr "Personen mit Zugriff"
-
-#: src/components/organisation/microsoft/Enforcement.tsx:58
-msgid "People with an email address on your verified domains will only be able to log in with Microsoft."
-msgstr "Personen mit einer E-Mail-Adresse auf Ihren verifizierten Domains können sich nur noch mit Microsoft anmelden."
 
 #: src/routes/project/present/PresentRoute.tsx:223
 msgid "People, groups and what matters to them"
@@ -12589,14 +12427,6 @@ msgstr "Ein weiteres Gespräch aufnehmen"
 msgid "Record in every project"
 msgstr "In jedem Projekt aufnehmen"
 
-#: src/components/organisation/microsoft/DomainList.tsx:68
-msgid "Record name"
-msgstr "Record-Name"
-
-#: src/components/organisation/microsoft/DomainList.tsx:69
-msgid "Record value"
-msgstr "Record-Wert"
-
 #: src/components/voice/VoiceRecordingBar.tsx:38
 #: src/components/conversation/StatePill.tsx:19
 #: src/components/conversation/FunnelCanvas.tsx:352
@@ -12678,10 +12508,6 @@ msgstr "Aufnahmen für dieses Projekt sind im Free-Tarif pausiert. Neue Aufnahme
 
 #~ msgid "Recurring Themes"
 #~ msgstr "Wiederkehrende Themen"
-
-#: src/components/organisation/microsoft/ConnectionForm.tsx:65
-msgid "Redirect URI (add it as a Web platform)"
-msgstr "Umleitungs-URI (als Web-Plattform hinzufügen)"
 
 #: src/components/pricing/bookingPrefill.ts:168
 #: src/components/pricing/PricingBookingStep.tsx:334
@@ -12835,8 +12661,6 @@ msgstr "Erinnerung gesendet: Support-Zugriff noch aktiv"
 #: src/components/settings/AccountSettingsCard.tsx:163
 #: src/components/settings/AccountSettingsCard.tsx:205
 #: src/components/organisation/InviteEmailList.tsx:57
-#: src/components/organisation/microsoft/DomainList.tsx:57
-#: src/components/organisation/microsoft/DomainList.tsx:168
 #: src/components/memory/MemoryList.tsx:107
 #: src/components/memory/MemoryList.tsx:127
 #: src/components/chat/TagsUpdateSuggestionCard.tsx:193
@@ -12857,17 +12681,9 @@ msgstr "{0} entfernen"
 msgid "Remove {0} from this workspace? They'll lose access to all projects inside it."
 msgstr "{0} aus diesem Arbeitsbereich entfernen? Die Person verliert den Zugriff auf alle enthaltenen Projekte."
 
-#: src/components/organisation/microsoft/DomainList.tsx:154
-#~ msgid "Remove {0}?"
-#~ msgstr ""
-
 #: src/components/project/setup-suggestions/SuggestedTerms/SuggestedTerms.tsx:125
 msgid "Remove {label} from the suggestions"
 msgstr "{label} aus den Vorschlägen entfernen"
-
-#: src/components/organisation/microsoft/DomainList.tsx:155
-msgid "Remove {removingName}?"
-msgstr "{removingName} entfernen?"
 
 #: src/components/project/KeyTermsInput.tsx:134
 msgid "Remove {term}"
@@ -12880,15 +12696,6 @@ msgstr "Zugriff entfernen"
 #: src/components/settings/AccountSettingsCard.tsx:202
 msgid "Remove avatar"
 msgstr "Profilbild entfernen"
-
-#: src/components/organisation/microsoft/Enforcement.tsx:178
-msgid "Remove backup"
-msgstr "Backup entfernen"
-
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:123
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:137
-msgid "Remove connection"
-msgstr "Verbindung entfernen"
 
 #: src/portal/routes/ParticipantPostConversation.tsx:214
 msgid "Remove email"
@@ -12938,14 +12745,6 @@ msgstr "Überschreibung entfernen"
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1816
 msgid "Remove the custom logo? The dembrane default will be used instead."
 msgstr "Individuelles Logo entfernen? Stattdessen wird der Standard von dembrane verwendet."
-
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:130
-msgid "Remove the Microsoft connection?"
-msgstr "Microsoft-Verbindung entfernen?"
-
-#: src/components/organisation/microsoft/Enforcement.tsx:171
-msgid "Remove the owners' backup?"
-msgstr "Backup für Inhaber entfernen?"
 
 #: src/components/memory/MemoryList.tsx:116
 msgid "Remove this memory?"
@@ -13226,23 +13025,9 @@ msgstr "Anfragende Person"
 msgid "participant.alert.microphone.access.loading"
 msgstr "Mikrofonzugriff wird angefragt..."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:47
-#: src/components/organisation/microsoft/Enforcement.tsx:105
-#: src/components/organisation/microsoft/Enforcement.tsx:150
-msgid "Require Microsoft sign-in"
-msgstr "Microsoft-Anmeldung vorschreiben"
-
-#: src/components/organisation/microsoft/Enforcement.tsx:115
-msgid "Require Microsoft sign-in?"
-msgstr "Microsoft-Anmeldung vorschreiben?"
-
 #: src/components/project/CustomTopicModal.tsx:149
 msgid "Required"
 msgstr "Erforderlich"
-
-#: src/components/organisation/microsoft/Enforcement.tsx:51
-msgid "Required for {domains}. Passwords, emailed codes, sign-up and password reset are off for these addresses."
-msgstr "Erforderlich für {domains}. Passwörter, per E-Mail gesendete Codes, Registrierung und Passwort-Zurücksetzung sind für diese Adressen deaktiviert."
 
 #~ msgid "Requires \"Ask for Email?\" to be enabled"
 #~ msgstr "Benötigt \"E-Mail anfordern?\" um aktiviert zu sein"
@@ -13664,7 +13449,6 @@ msgstr "Beispielprojekte erlauben einen Bericht"
 #: src/components/results/resultEditing.tsx:480
 #: src/components/results/ReasonPrompt.tsx:229
 #: src/components/project/CustomTopicModal.tsx:252
-#: src/components/organisation/microsoft/ConnectionForm.tsx:110
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx:375
 #: src/components/goal/ProjectGoalSection.tsx:154
 #: src/components/common/InputModal.tsx:78
@@ -13718,7 +13502,6 @@ msgstr "Vorlage speichern"
 #: src/routes/organisation/OrganisationRoute.tsx:1136
 #: src/routes/admin/AdminSettingsRoute.tsx:457
 #: src/components/workspace/WorkspaceDataOwnershipSection.tsx:108
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:79
 #: src/components/conversation/ConversationDrilldownModal.tsx:144
 msgid "Saved"
 msgstr "Gespeichert"
@@ -14030,15 +13813,6 @@ msgstr "Geheimnis"
 #: src/components/settings/TwoFactorSettingsCard.tsx:401
 msgid "Secret copied"
 msgstr "Geheimnis kopiert"
-
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:25
-msgid "Secret expired"
-msgstr "Geheimnis abgelaufen"
-
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:95
-#: src/components/organisation/microsoft/ConnectionForm.tsx:94
-msgid "Secret expiry date"
-msgstr "Ablaufdatum des Geheimnisses"
 
 #: src/components/release/releaseHistory.ts:680
 msgid "See audio quality indicators for noise, silence and overlapping speech."
@@ -15320,15 +15094,6 @@ msgstr "Live beenden"
 msgid "Stop recording and turn it into text"
 msgstr "Aufnahme beenden und in Text umwandeln"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:91
-#: src/components/organisation/microsoft/Enforcement.tsx:164
-msgid "Stop requiring Microsoft"
-msgstr "Microsoft nicht mehr vorschreiben"
-
-#: src/components/organisation/microsoft/Enforcement.tsx:157
-msgid "Stop requiring Microsoft sign-in?"
-msgstr "Microsoft-Anmeldung nicht mehr vorschreiben?"
-
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx:756
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx:804
 msgid "Stop run"
@@ -15746,21 +15511,9 @@ msgstr "Teste und wähle dein Mikrofon vor der Aufnahme aus."
 msgid "Test Explore and Verify on a sample conversation before participants use them."
 msgstr "Teste Explore und Verify an einem Beispielgespräch, bevor Teilnehmende sie nutzen."
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:23
-msgid "Test failed"
-msgstr "Test fehlgeschlagen"
-
 #: src/routes/admin/AdminSettingsRoute.tsx:2431
 msgid "test mode"
 msgstr "Testmodus"
-
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:24
-msgid "Test passed"
-msgstr "Test bestanden"
-
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:117
-msgid "Test sign-in"
-msgstr "Anmeldung testen"
 
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:577
 msgid "Test webhook"
@@ -15768,14 +15521,6 @@ msgstr "Webhook testen"
 
 #~ msgid "Test Webhook"
 #~ msgstr "Webhook testen"
-
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:101
-#~ msgid "Tested by {0} on {testedOn}"
-#~ msgstr ""
-
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:101
-msgid "Tested by {tester} on {testedOn}"
-msgstr "Getestet von {tester} am {testedOn}"
 
 #: src/components/conversation/ConversationAccordion.tsx:411
 msgid "Text"
@@ -15862,10 +15607,6 @@ msgstr "Die [Hilfedokumentation](https://docs.dembrane.com/) ist neu geschrieben
 msgid "The 15-second skip buttons now sit together, so it is easier to replay a moment."
 msgstr "Die 15-Sekunden-Sprungtasten sitzen jetzt zusammen, damit du leichter zurückspringst."
 
-#: src/components/auth/microsoft/ssoErrors.ts:70
-msgid "The account is not assigned to the app. Assign it in Microsoft Entra, under Enterprise applications."
-msgstr "Das Konto ist der App nicht zugewiesen. Weisen Sie es in Microsoft Entra unter Unternehmensanwendungen zu."
-
 #: src/routes/admin/AiCostsPanel.tsx:667
 msgid "The account rows below"
 msgstr "Die nachfolgenden Account-Zeilen"
@@ -15889,10 +15630,6 @@ msgstr "Die KI konnte diese Frage nicht beantworten. Versuche, sie umzuformulier
 #: src/components/release/releases.ts:225
 msgid "The app feels much faster overall."
 msgstr "Die App fühlt sich insgesamt deutlich schneller an."
-
-#: src/components/auth/microsoft/ssoErrors.ts:72
-msgid "The app needs consent. Grant admin consent for openid, profile and email in Microsoft Entra."
-msgstr "Die App benötigt eine Einwilligung. Erteilen Sie die Administratorzustimmung für openid, profile und email in Microsoft Entra."
 
 #: src/components/map/panels/HistoryPanel.tsx:123
 msgid "The arguments you click are kept here."
@@ -15918,18 +15655,6 @@ msgstr "Auf das Budget wurden in diesem Zeitraum {exact} angerechnet; die Kosten
 #~ msgid "The change could not be published."
 #~ msgstr ""
 
-#: src/components/organisation/MicrosoftSignInCard.tsx:91
-msgid "The client secret expires on {expiresOn}. Add a new one before then."
-msgstr "Der Clientschlüssel läuft am {expiresOn} ab. Fügen Sie vorher einen neuen hinzu."
-
-#: src/components/organisation/MicrosoftSignInCard.tsx:99
-msgid "The client secret has expired, so nobody can log in with Microsoft. Add a new one."
-msgstr "Der Clientschlüssel ist abgelaufen, daher kann sich niemand mehr mit Microsoft anmelden. Fügen Sie einen neuen hinzu."
-
-#: src/components/auth/microsoft/ssoErrors.ts:80
-msgid "The client secret has expired. Add a new secret."
-msgstr "Der Clientschlüssel ist abgelaufen. Fügen Sie ein neues Geheimnis hinzu."
-
 #: src/components/settings/hooks/index.ts:63
 #: src/components/settings/hooks/index.ts:86
 msgid "The code didn't work, please try again."
@@ -15951,10 +15676,6 @@ msgstr "Die Gesprächsliste zeigt übersichtlichere Gesamtzahlen."
 msgid "The default host guide now reminds hosts to turn on focus mode so notifications stay off the screen while recording."
 msgstr "Der Standard-Host-Leitfaden erinnert Hosts jetzt daran, den Fokusmodus zu aktivieren, damit Benachrichtigungen während der Aufnahme nicht auf dem Bildschirm erscheinen."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:134
-msgid "The dembrane mobile app logs in with a password, so these people cannot log in there."
-msgstr "Die mobile dembrane-App erfordert ein Passwort zur Anmeldung, daher können sich diese Personen dort nicht anmelden."
-
 #: src/components/pricing/PricingBookingStep.tsx:159
 msgid "the dembrane team"
 msgstr "das dembrane-Team"
@@ -15970,10 +15691,6 @@ msgstr "Der Entwurf konnte nicht geladen werden"
 #: src/components/map/panels/MapSettingsMenu.tsx:103
 msgid "The edge budget must be a whole number above zero, so {applied} applies."
 msgstr "Das Edge-Budget muss eine ganze Zahl größer als null sein, daher gilt {applied}."
-
-#: src/components/auth/microsoft/ssoErrors.ts:66
-msgid "The email address of the account you used is not on a verified domain. Verify the domain, then test again."
-msgstr "Die E-Mail-Adresse des verwendeten Kontos befindet sich nicht auf einer verifizierten Domain. Verifizieren Sie die Domain und testen Sie es erneut."
 
 #: src/routes/auth/VerifyEmail.tsx:111
 msgid "The email address this link was sent to is verified. You are still signed in to your own account here."
@@ -16304,10 +16021,6 @@ msgstr "Die Seitenleiste passt auf mobilen Bildschirmen jetzt zuverlässiger, in
 msgid "The sidebar scrolls on short screens while keeping its header and footer available."
 msgstr "Die Seitenleiste scrollt auf kurzen Bildschirmen, während Kopf- und Fußzeile stets sichtbar bleiben."
 
-#: src/components/auth/microsoft/ssoErrors.ts:54
-#~ msgid "The sign-in took too long or was already used. Start again."
-#~ msgstr ""
-
 #: src/components/release/releases.ts:124
 msgid "The sign-up form tells you which fields are missing."
 msgstr "Das Registrierungsformular zeigt dir, welche Felder fehlen."
@@ -16322,18 +16035,6 @@ msgstr "Die Zusammenfassung wird neu erstellt. Warte, bis sie verfügbar ist."
 
 #~ msgid "The templates did not load. You can still start blank and set it up yourself."
 #~ msgstr "Die Vorlagen wurden nicht geladen. Sie können trotzdem leer beginnen und alles selbst einrichten."
-
-#: src/components/organisation/MicrosoftSignInCard.tsx:81
-msgid "The test sign-in worked."
-msgstr "Die Test-Anmeldung war erfolgreich."
-
-#: src/components/auth/microsoft/ssoErrors.ts:84
-msgid "The test took too long or was already used. Start it again."
-msgstr "Der Test hat zu lange gedauert oder wurde bereits verwendet. Starten Sie ihn erneut."
-
-#: src/components/auth/microsoft/ssoErrors.ts:74
-msgid "The test was cancelled."
-msgstr "Der Test wurde abgebrochen."
 
 #: src/components/map/panels/HistoryPanel.tsx:69
 msgid "The title could not be generated."
@@ -16478,10 +16179,6 @@ msgstr "Dinge wie: Ein Gespräch mit deinem DSB oder CISO, eine Sicherheitsprüf
 msgid "Thinking..."
 msgstr "Denke nach..."
 
-#: src/components/auth/microsoft/ssoErrors.ts:64
-msgid "This account cannot log in to dembrane."
-msgstr "Dieses Konto kann sich nicht bei dembrane anmelden."
-
 #: src/routes/admin/AdminSettingsRoute.tsx:765
 msgid "This account has a live Mollie subscription. Cancel it first."
 msgstr "Dieses Konto hat ein aktives Mollie-Abonnement. Kündige es zuerst."
@@ -16497,7 +16194,6 @@ msgstr "Dieses Konto hat ein aktives Abonnement. Bitte den Kunden, es auf seiner
 #~ msgstr "Dieses Konto ist woanders angemeldet"
 
 #: src/components/auth/microsoft/ssoErrors.ts:52
-#: src/components/auth/microsoft/ssoErrors.ts:82
 msgid "This account is not active."
 msgstr "Dieses Konto ist nicht aktiv."
 
@@ -18175,13 +17871,6 @@ msgstr "Verifizierung erforderlich"
 msgid "Verification topics"
 msgstr "Verifizierungsthemen"
 
-#: src/components/organisation/microsoft/DomainList.tsx:51
-#: src/components/conversation/ProjectConversationsPanel.tsx:743
-#: src/components/conversation/ConversationsMiniList.tsx:102
-#: src/components/conversation/ConversationsMiniList.tsx:199
-msgid "Verified"
-msgstr "Verifiziert"
-
 #. js-lingui-explicit-id
 #: src/components/conversation/SelectAllConfirmationModal.tsx:95
 msgid "select.all.modal.verified"
@@ -18190,6 +17879,12 @@ msgstr "Verifiziert"
 #. js-lingui-explicit-id
 #: src/components/conversation/SelectAllConfirmationModal.tsx:394
 msgid "select.all.modal.loading.verified"
+msgstr "Verifiziert"
+
+#: src/components/conversation/ProjectConversationsPanel.tsx:743
+#: src/components/conversation/ConversationsMiniList.tsx:102
+#: src/components/conversation/ConversationsMiniList.tsx:199
+msgid "Verified"
 msgstr "Verifiziert"
 
 #. js-lingui-explicit-id
@@ -18384,10 +18079,6 @@ msgstr "Warten auf den Abschluss der Gespräche, bevor ein Bericht erstellt wird
 msgid "Waiting for conversations..."
 msgstr "Warten auf Gespräche..."
 
-#: src/components/organisation/microsoft/DomainList.tsx:53
-msgid "Waiting for DNS"
-msgstr "Warten auf DNS"
-
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx:105
 msgid "Waiting for inputs"
 msgstr "Warten auf Eingaben"
@@ -18425,21 +18116,9 @@ msgstr "Sieh dir das Video als Einführung in Organisationen, Workspaces und Pro
 msgid "participant.alert.microphone.access.issue"
 msgstr "Wir können dich nicht hören. Bitte versuche, dein Mikrofon zu ändern oder ein wenig näher an das Gerät zu kommen."
 
-#: src/components/organisation/microsoft/DomainList.tsx:29
-msgid "We could not find the record yet. DNS changes can take up to an hour."
-msgstr "Wir konnten den Eintrag noch nicht finden. DNS-Änderungen können bis zu einer Stunde dauern."
-
-#: src/routes/auth/Login.tsx:615
-#~ msgid "We could not finish signing you in. Try signing in with Microsoft again."
-#~ msgstr ""
-
 #: src/routes/auth/Login.tsx:615
 msgid "We could not log you in. Choose Log in with Microsoft to try again."
 msgstr "Wir konnten Sie nicht anmelden. Wählen Sie „Mit Microsoft anmelden“, um es erneut zu versuchen."
-
-#: src/components/organisation/microsoft/DomainList.tsx:28
-msgid "We could not look up the domain's DNS. Try again in a minute."
-msgstr "Das DNS der Domain konnte nicht abgefragt werden. Versuchen Sie es in einer Minute erneut."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/present.ts:47
@@ -18507,10 +18186,6 @@ msgstr "Deine Zahlungsmethode konnte nicht aktualisiert werden. Deine bisherige 
 #: src/portal/components/conversation/audio/RefineInfoModal.tsx:77
 msgid "participant.modal.refine.info.reason"
 msgstr "Wir brauchen zuerst noch etwas mehr von eurem Gespräch. Nehmt einfach weiter auf."
-
-#: src/components/organisation/microsoft/ConnectionForm.tsx:95
-msgid "We remind owners and admins 30 days before."
-msgstr "Wir erinnern Eigentümer und Administratoren 30 Tage vorher."
 
 #: src/routes/auth/Login.tsx:502
 msgid "We sent a new code to {codeEmail}."
@@ -19402,10 +19077,6 @@ msgstr "Du hast nur Lesezugriff auf dieses Projekt und kannst daher keine Aufnah
 msgid "You haven't joined any workspace in this organisation yet."
 msgstr "Du bist bisher keinem Arbeitsbereich in dieser Organisation beigetreten."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:141
-msgid "You keep your password and two-step code as a backup."
-msgstr "Sie behalten Ihr Passwort und den Bestätigungscode als Backup."
-
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:423
 msgid "You left the workspace"
 msgstr "Du hast den Arbeitsbereich verlassen"
@@ -19422,10 +19093,6 @@ msgstr "Du benötigst eine Einladung von Kollegen"
 msgid "You seem to be offline, please check your internet connection"
 msgstr "Du scheinst offline zu sein. Bitte überprüfe deine Internetverbindung"
 
-#: src/components/auth/microsoft/ssoErrors.ts:62
-msgid "You signed in with an account from another tenant. Use an account from the tenant ID you entered."
-msgstr "Sie haben sich mit einem Konto aus einem anderen Tenant angemeldet. Verwenden Sie ein Konto der eingegebenen Tenant-ID."
-
 #: src/components/chat/AgenticChatPanel.tsx:215
 msgid "You stopped this run."
 msgstr "Du hast diesen Durchlauf angehalten."
@@ -19433,10 +19100,6 @@ msgstr "Du hast diesen Durchlauf angehalten."
 #: src/components/workspace/gateWalls.ts:227
 msgid "You were trying to {action}."
 msgstr "Du wolltest {action}."
-
-#: src/components/organisation/microsoft/Enforcement.tsx:145
-msgid "You will have to log in with Microsoft too."
-msgstr "Sie müssen sich ebenfalls mit Microsoft anmelden."
 
 #. placeholder {0}: selectedIds.length
 #: src/components/workspace/DiscoverableWorkspaces.tsx:427

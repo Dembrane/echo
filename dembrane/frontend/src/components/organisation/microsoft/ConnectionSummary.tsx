@@ -3,15 +3,13 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Badge, Button, Group, Stack, Text } from "@mantine/core";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
-import {
-	asSsoError,
-	testErrorText,
-} from "@/components/auth/microsoft/ssoErrors";
+import { asSsoError } from "@/components/auth/microsoft/ssoErrors";
 import { ConfirmModal } from "@/components/common/ConfirmModal";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { notifyError } from "@/components/error/notifyError";
 import { startOrgSignIn } from "@/lib/auth";
 import { formatDay } from "./format";
+import { testErrorText } from "./testErrors";
 import {
 	type SignInConnection,
 	type SignInStatus,

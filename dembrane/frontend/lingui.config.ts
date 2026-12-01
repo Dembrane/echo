@@ -13,6 +13,7 @@ const config: LinguiConfig = {
 				"<rootDir>/src/components/project/portal-editor/**",
 				"<rootDir>/src/components/project/brief/**",
 				"<rootDir>/src/components/project/advanced/**",
+				"<rootDir>/src/components/organisation/microsoft/**",
 			],
 			include: ["src"],
 			path: "<rootDir>/src/locales/{locale}",
@@ -46,6 +47,12 @@ const config: LinguiConfig = {
 				"<rootDir>/src/components/project/advanced",
 			],
 			path: "<rootDir>/src/components/project/portal-editor/locales/{locale}",
+		},
+		{
+			// Organisation settings' Microsoft sign-in, loaded when the card shows
+			// (src/components/organisation/microsoft/i18n.ts).
+			include: ["<rootDir>/src/components/organisation/microsoft"],
+			path: "<rootDir>/src/components/organisation/microsoft/locales/{locale}",
 		},
 		{
 			// The friendly message for every error code, loaded with the first error a
