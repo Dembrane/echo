@@ -1904,6 +1904,11 @@ msgid "error.workspace.removed_from"
 msgstr "Вас видалили з цього робочого простору. Попросіть адміністратора робочого простору запросити вас знову."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/session.ts:5
+msgid "error.session.timed_out"
+msgstr "Ви вийшли із системи через обмеження часу. Увійдіть, щоб продовжити."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/access.ts:13
 msgid "error.access.support_session_limited"
 msgstr "Ви тут для підтримки, тож це залишається за адміністраторами робочого простору."

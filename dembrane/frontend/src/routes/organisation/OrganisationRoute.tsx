@@ -45,6 +45,7 @@ import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { notifyError } from "@/components/error/notifyError";
 import { InviteModal } from "@/components/invite/InviteModal";
 import { PageContainer } from "@/components/layout/PageContainer";
+import { OrgSecurityPanel } from "@/components/organisation/OrgSecurityPanel";
 import {
 	InviteMemberCard,
 	MembersToolbar,
@@ -404,6 +405,7 @@ export const OrganisationRoute = () => {
 		"roles",
 		"access-report",
 		"deletion",
+		"security",
 	] as const;
 	type TabValue = (typeof allowedTabs)[number];
 	const segments = (splat ?? "").split("/").filter(Boolean);
@@ -422,6 +424,7 @@ export const OrganisationRoute = () => {
 				if (section === "roles") return "roles";
 				if (section === "access-report") return "access-report";
 				if (section === "deletion") return "deletion";
+				if (section === "security") return "security";
 				// general / anything else → overview (general settings).
 				return "overview";
 			})()
@@ -532,7 +535,8 @@ export const OrganisationRoute = () => {
 			(viewRaw === "agents" ||
 				viewRaw === "roles" ||
 				viewRaw === "access-report" ||
-				viewRaw === "deletion"))
+				viewRaw === "deletion" ||
+				viewRaw === "security"))
 			? "members"
 			: viewRaw;
 
@@ -990,6 +994,12 @@ export const OrganisationRoute = () => {
 					{isAdmin && (
 						<Tabs.Panel value="deletion" pt="md">
 							{organisationId && <OrgDeletionPanel orgId={organisationId} />}
+						</Tabs.Panel>
+					)}
+
+					{isAdmin && (
+						<Tabs.Panel value="security" pt="md">
+							{organisationId && <OrgSecurityPanel orgId={organisationId} />}
 						</Tabs.Panel>
 					)}
 

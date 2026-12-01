@@ -81,6 +81,13 @@ export const OrgSettingsView = () => {
 					icon={TrashIcon}
 				/>
 			)}
+			{isAdmin && (
+				<NavItem
+					to={`/o/${orgId}/settings/security`}
+					label={<Trans>Sign-in and security</Trans>}
+					icon={ShieldCheckIcon}
+				/>
+			)}
 		</nav>
 	);
 };

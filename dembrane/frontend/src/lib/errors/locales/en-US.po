@@ -1904,6 +1904,11 @@ msgid "error.workspace.removed_from"
 msgstr "You were removed from this workspace. Ask a workspace admin to invite you back."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/session.ts:5
+msgid "error.session.timed_out"
+msgstr "You were signed out after a time-out. Log in to continue."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/access.ts:13
 msgid "error.access.support_session_limited"
 msgstr "You're here for support, so this is left to the workspace's admins."

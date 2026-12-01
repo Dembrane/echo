@@ -16,6 +16,7 @@ const config: LinguiConfig = {
 				"<rootDir>/src/components/roles/**",
 				"<rootDir>/src/components/deletion/**",
 				"<rootDir>/src/components/audit/**",
+				"<rootDir>/src/components/timeouts/**",
 			],
 			include: ["src"],
 			path: "<rootDir>/src/locales/{locale}",
@@ -67,6 +68,13 @@ const config: LinguiConfig = {
 			// (src/components/audit/i18n.ts).
 			include: ["<rootDir>/src/components/audit"],
 			path: "<rootDir>/src/components/audit/locales/{locale}",
+		},
+		{
+			// The time-outs an organisation sets, the ones that apply to a person and the
+			// warnings before one, loaded when signed in or when a section shows
+			// (src/components/timeouts/i18n.ts).
+			include: ["<rootDir>/src/components/timeouts"],
+			path: "<rootDir>/src/components/timeouts/locales/{locale}",
 		},
 		{
 			// The friendly message for every error code, loaded with the first error a

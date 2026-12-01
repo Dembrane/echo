@@ -26,6 +26,18 @@ export interface Signed extends Principal {
   readonly staffPolicies?: readonly StaffPolicy[];
 }
 
+/** The session behind a request, as sign-in read it. */
+export interface RequestSession {
+  readonly id: string;
+  readonly userId: string;
+  /** A sign-in still waiting for the person to sign out another device: it is nobody. */
+  readonly held: boolean;
+  readonly userAgent: string | null;
+  readonly createdAt: Date;
+  readonly lastSeenAt: Date | null;
+  readonly lastActiveAt: Date | null;
+}
+
 /** Per-request values every route can read; set by the API's middleware. */
 export type Env = {
   Variables: {
@@ -35,6 +47,10 @@ export type Env = {
     /** The signed-in account's address, set with the principal. */
     sessionEmail: string;
     clientIp: string;
+    /** Unset until sign-in has read it; null when the request carries no session. */
+    session?: RequestSession | null;
+    /** A route asked for a signed-in caller, so what it answers depends on the sign-in. */
+    signedIn?: boolean;
   };
 };
 
@@ -65,6 +81,7 @@ export function clientIp(c: Context<any>): string {
 export function requireUser(c: Ctx): Signed {
   const p = c.get("principal");
   if (!p) throw new UnauthenticatedError("auth.session_expired");
+  c.set("signedIn", true);
   return p;
 }
 

@@ -20,6 +20,7 @@ import { notSample } from "./usage";
 const {
   org,
   org_membership,
+  org_session_policy,
   workspace,
   workspace_membership,
   project,
@@ -33,6 +34,26 @@ export async function insertOrg(db: Conn, row: typeof org.$inferInsert) {
 
 export async function updateOrg(db: Conn, id: string, patch: Partial<typeof org.$inferInsert>) {
   await db.update(org).set(patch).where(eq(org.id, id));
+}
+
+export async function orgSessionPolicy(db: Conn, orgId: string) {
+  const [row] = await db
+    .select()
+    .from(org_session_policy)
+    .where(eq(org_session_policy.org_id, orgId))
+    .limit(1);
+  return row ?? null;
+}
+
+export async function saveOrgSessionPolicy(
+  db: Conn,
+  orgId: string,
+  values: Omit<typeof org_session_policy.$inferInsert, "org_id">,
+) {
+  await db
+    .insert(org_session_policy)
+    .values({ org_id: orgId, ...values })
+    .onConflictDoUpdate({ target: org_session_policy.org_id, set: values });
 }
 
 export async function insertOrgMembership(db: Conn, row: typeof org_membership.$inferInsert) {

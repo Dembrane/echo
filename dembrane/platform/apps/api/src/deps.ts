@@ -61,6 +61,8 @@ export interface Deps {
   readonly transcriber: Transcriber;
   /** Live events from Postgres NOTIFY; null where nothing listens (tests). */
   readonly hub: Hub | null;
+  /** How often a signed-in event stream checks its sign-in; a test shortens it. */
+  readonly streamRecheckMs?: number;
   /** GETs dembrane.com's legal pages when an offer is pushed; a fake in tests. */
   readonly fetchText?: (url: string) => Promise<string>;
 }

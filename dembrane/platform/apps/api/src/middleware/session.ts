@@ -1,11 +1,35 @@
 import { staffKeyClaims } from "@dembrane/accounts";
 import { schema } from "@dembrane/db";
+import type { RequestSession } from "@dembrane/http";
 import { eq } from "drizzle-orm";
 import type { MiddlewareHandler } from "hono";
 import type { Deps, Env, Signed } from "../deps";
 
+/** The session a request carries (cookie or bearer token), or null. */
+export async function readSession(
+  deps: Deps,
+  headers: Headers,
+  opts: { disableRefresh?: boolean } = {},
+): Promise<RequestSession | null> {
+  const found = await deps.auth.api
+    .getSession({ headers, ...(opts.disableRefresh && { query: { disableRefresh: true } }) })
+    .catch(() => null);
+  if (!found?.user) return null;
+  const s = found.session;
+  return {
+    id: s.id,
+    userId: found.user.id,
+    held: s.held === true,
+    userAgent: s.userAgent ?? null,
+    createdAt: new Date(s.createdAt),
+    lastSeenAt: s.lastSeenAt ? new Date(s.lastSeenAt) : null,
+    lastActiveAt: s.lastActiveAt ? new Date(s.lastActiveAt) : null,
+  };
+}
+
 /**
- * Reads the session (cookie or bearer token) once per request and exposes the principal.
+ * Reads the session once per request (session-timeout.ts may have already) and exposes the
+ * principal.
  * It never rejects: routes that need a user call requireUser from @dembrane/http.
  * A staff API key is held to its hard expiry and acts with its scope only: it is never
  * the blanket staff flag, so it reaches no customer data through staff bypasses.
@@ -13,16 +37,18 @@ import type { Deps, Env, Signed } from "../deps";
 export function session(deps: Deps): MiddlewareHandler<Env> {
   return async (c, next) => {
     let principal: Signed | null = null;
-    const found = await deps.auth.api.getSession({ headers: c.req.raw.headers }).catch(() => null);
+    let found = c.get("session");
+    if (found === undefined) {
+      found = await readSession(deps, c.req.raw.headers);
+      c.set("session", found);
+    }
     // A held session is a sign-in still waiting for the person to replace their sessions on
     // other browsers (auth/overlap.ts): until then it is nobody.
-    if (found?.user && found.session.held !== true) {
-      principal = await deps.principalFor(found.user.id);
-      touch(deps, found.session);
+    if (found && !found.held) {
+      principal = await deps.principalFor(found.userId);
+      touch(deps, found);
     }
-    const key = found
-      ? staffKeyClaims(found.session.userAgent, new Date(found.session.createdAt))
-      : null;
+    const key = found ? staffKeyClaims(found.userAgent, found.createdAt) : null;
     if (principal && key)
       principal =
         key.until.getTime() > Date.now()
@@ -40,7 +66,7 @@ const SEEN_EVERY_MS = 5 * 60_000;
  * Keeps auth_session.last_seen_at within a few minutes of the session's last request, so a
  * later sign-in elsewhere can tell a browser in use from one left signed in. Not awaited.
  */
-function touch(deps: Deps, session: { id: string; lastSeenAt?: Date | null | undefined }): void {
+function touch(deps: Deps, session: Pick<RequestSession, "id" | "lastSeenAt">): void {
   const seen = session.lastSeenAt?.getTime() ?? 0;
   if (Date.now() - seen < SEEN_EVERY_MS) return;
   void deps.db

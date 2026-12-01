@@ -456,6 +456,13 @@
       "when": 1796135368683,
       "tag": "0064_expand_destruction_derived",
       "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1796141115331,
+      "tag": "0065_expand_session_policy",
+      "breakpoints": true
     }
   ]
 }

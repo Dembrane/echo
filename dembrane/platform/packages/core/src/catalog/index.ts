@@ -35,6 +35,7 @@ import { report } from "./report";
 import { request } from "./request";
 import { role } from "./role";
 import { room } from "./room";
+import { session } from "./session";
 import { staff } from "./staff";
 import { tag } from "./tag";
 import { task } from "./task";
@@ -56,6 +57,7 @@ export const ERROR_CATALOG = {
   ...field,
   ...validation,
   ...auth,
+  ...session,
   ...access,
   ...internal,
   ...rate_limit,

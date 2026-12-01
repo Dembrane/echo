@@ -1,0 +1,107 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-01 14:06+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: es-ES\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Plural-Forms: \n"
+
+#: src/components/timeouts/sessionDuration.ts:7
+msgid "{days, plural, one {# day} other {# days}}"
+msgstr "{days, plural, one {# día} other {# días}}"
+
+#: src/components/timeouts/sessionDuration.ts:11
+msgid "{hours, plural, one {# hour} other {# hours}}"
+msgstr "{hours, plural, one {# hora} other {# horas}}"
+
+#: src/components/timeouts/sessionDuration.ts:13
+msgid "{minutes, plural, one {# minute} other {# minutes}}"
+msgstr "{minutes, plural, one {# minuto} other {# minutos}}"
+
+#: src/components/timeouts/SessionPolicySettings.tsx:129
+msgid "Anyone already past a new limit is signed out at once, including you."
+msgstr "Quien ya haya superado un límite nuevo cierra sesión al instante, tú incluido."
+
+#: src/components/timeouts/SessionPolicySettings.tsx:171
+msgid "Applies to everyone in this organisation and its workspaces, also when they work in another organisation. The strictest limit applies."
+msgstr "Se aplica a todas las personas de esta organización y sus espacios de trabajo, incluso cuando trabajan en otra organización. Se aplica el límite más estricto."
+
+#: src/components/timeouts/SessionPolicySettings.tsx:121
+msgid "Longest time signed in"
+msgstr "Tiempo máximo con la sesión iniciada"
+
+#: src/components/timeouts/SessionPolicySettings.tsx:67
+msgid "Off"
+msgstr "Desactivado"
+
+#: src/components/timeouts/SessionTimeoutWarnings.tsx:56
+msgid "OK"
+msgstr "Aceptar"
+
+#: src/components/timeouts/SessionPolicySettings.tsx:143
+msgid "Save"
+msgstr "Guardar"
+
+#: src/components/timeouts/SessionPolicySettings.tsx:147
+msgid "Saved"
+msgstr "Guardado"
+
+#: src/components/timeouts/SessionLimits.tsx:44
+msgid "Set by {orgName}."
+msgstr "Definido por {orgName}."
+
+#: src/components/timeouts/SessionLimits.tsx:46
+msgid "Set by your organisations. The strictest limit applies."
+msgstr "Definido por tus organizaciones. Se aplica el límite más estricto."
+
+#: src/components/timeouts/SessionPolicySettings.tsx:114
+msgid "Sign out after inactivity"
+msgstr "Cerrar sesión tras inactividad"
+
+#: src/components/timeouts/SessionLimits.tsx:39
+msgid "Signed out {absolute} after logging in."
+msgstr "Cierre de sesión {absolute} después de entrar."
+
+#: src/components/timeouts/SessionLimits.tsx:34
+msgid "Signed out after {idle} without activity."
+msgstr "Cierre de sesión tras {idle} sin actividad."
+
+#: src/components/timeouts/SessionTimeoutWarnings.tsx:27
+msgid "Stay signed in"
+msgstr "Seguir conectado"
+
+#: src/components/timeouts/SessionTimeoutWarnings.tsx:17
+msgid "Still there?"
+msgstr "¿Sigues ahí?"
+
+#: src/components/timeouts/SessionPolicySettings.tsx:168
+#: src/components/timeouts/SessionLimits.tsx:30
+msgid "Time-outs"
+msgstr "Límites de tiempo"
+
+#: src/components/timeouts/SessionTimeoutNotice.tsx:19
+msgid "You were signed out because there was no activity."
+msgstr "Se ha cerrado tu sesión por inactividad."
+
+#: src/components/timeouts/SessionTimeoutNotice.tsx:21
+msgid "You were signed out because your session reached its time limit."
+msgstr "Se ha cerrado tu sesión porque se ha alcanzado el límite de tiempo."
+
+#: src/components/timeouts/SessionTimeoutWarnings.tsx:23
+msgid "You will be signed out in {left} without activity."
+msgstr "Sin actividad, tu sesión se cerrará en {left}."
+
+#: src/components/timeouts/SessionTimeoutWarnings.tsx:46
+msgid "You will be signed out soon"
+msgstr "Tu sesión se cerrará pronto"
+
+#: src/components/timeouts/SessionTimeoutWarnings.tsx:52
+msgid "Your session ends in {left}. Save your work."
+msgstr "Tu sesión termina en {left}. Guarda tu trabajo."

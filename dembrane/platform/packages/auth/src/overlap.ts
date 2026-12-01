@@ -196,9 +196,10 @@ export function oneBrowser(opts: { db: Db; onOverlap?: OnOverlap | undefined }) 
           const others = await othersOf(tx, found.user.id, row.deviceId ?? "", found.session.id);
           // A slot is already free. No other device needs to be signed out.
           if (summary(others).otherDevices < MAX_DEVICES) {
+            const now = new Date();
             await tx
               .update(s)
-              .set({ held: false, lastSeenAt: new Date() })
+              .set({ held: false, lastSeenAt: now, lastActiveAt: now })
               .where(eq(s.id, found.session.id));
             await recordSignIn(tx, found.user.id);
             return { held: false, since: null, devices: [] };
@@ -264,7 +265,10 @@ export function oneBrowser(opts: { db: Db; onOverlap?: OnOverlap | undefined }) 
                 .returning({ id: s.id });
               replaced = deleted.length;
             }
-            await tx.update(s).set({ held: false, lastSeenAt: now }).where(eq(s.id, sessionId));
+            await tx
+              .update(s)
+              .set({ held: false, lastSeenAt: now, lastActiveAt: now })
+              .where(eq(s.id, sessionId));
             await recordSignIn(tx, found.user.id, now);
             await tx
               .update(schema.auth_sign_in_overlap)

@@ -40,6 +40,7 @@ import { useProjectRecording } from "@/hooks/useProjectRecording";
 import { UploadFailedError } from "@/lib/api";
 import { isFreeTierLimitError } from "@/lib/freeTier";
 import { readMediaSeconds } from "@/lib/mediaDuration";
+import { useKeepActive } from "@/lib/sessionActivity";
 import { testId } from "@/lib/testUtils";
 import { precheckRefusalMessage, precheckUploads } from "@/lib/uploadPrecheck";
 import { toast } from "../common/Toaster";
@@ -294,6 +295,8 @@ export const UploadConversationDropzone = (
 
 	// Use our custom uploader hook
 	const uploader = useConversationUploader();
+	// A large upload is left to run, so it counts as activity.
+	useKeepActive(uploader.isPending || uploader.isUploading);
 	const projectQuery = useProjectById({
 		projectId: props.projectId,
 		query: {

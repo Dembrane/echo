@@ -5,7 +5,7 @@ import { analysisJobs } from "@dembrane/analysis";
 import { posthogCapture } from "@dembrane/analytics";
 import { HttpMedia, LocalMedia, mediaAuth } from "@dembrane/audio";
 import { auditTrail } from "@dembrane/audit";
-import { createAuth, identityAccount } from "@dembrane/auth";
+import { createAuth, followSessionPolicyChanges, identityAccount } from "@dembrane/auth";
 import { billingApiJobs, createBilling, HttpMollie, UnconfiguredMollie } from "@dembrane/billing";
 import { canvasApiJobs } from "@dembrane/canvas";
 import {
@@ -241,6 +241,8 @@ const media = config.media.url
 // One LISTEN connection per instance feeds every open live stream.
 const listener = connect(databaseUrl, { max: FIXED_CONNECTIONS.apiListener, onnotice: () => {} });
 const hub = new Hub(listener, logger);
+// An organisation's new time-outs apply here too, whichever process saved them.
+followSessionPolicyChanges(database.db, hub);
 // postgres.js re-listens after a dropped connection; the first connect is retried here so a
 // database that is briefly away at boot does not leave live streams silent until a restart.
 void (async () => {

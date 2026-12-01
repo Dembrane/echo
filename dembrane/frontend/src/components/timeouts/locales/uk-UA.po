@@ -1,0 +1,107 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-01 14:06+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: uk-UA\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Plural-Forms: \n"
+
+#: src/components/timeouts/sessionDuration.ts:7
+msgid "{days, plural, one {# day} other {# days}}"
+msgstr "{days, plural, one {# день} few {# дні} many {# днів} other {# дня}}"
+
+#: src/components/timeouts/sessionDuration.ts:11
+msgid "{hours, plural, one {# hour} other {# hours}}"
+msgstr "{hours, plural, one {# година} few {# години} many {# годин} other {# години}}"
+
+#: src/components/timeouts/sessionDuration.ts:13
+msgid "{minutes, plural, one {# minute} other {# minutes}}"
+msgstr "{minutes, plural, one {# хвилина} few {# хвилини} many {# хвилин} other {# хвилини}}"
+
+#: src/components/timeouts/SessionPolicySettings.tsx:129
+msgid "Anyone already past a new limit is signed out at once, including you."
+msgstr "Усіх, хто вже перевищив нове обмеження, буде одразу виведено з системи, зокрема й Вас."
+
+#: src/components/timeouts/SessionPolicySettings.tsx:171
+msgid "Applies to everyone in this organisation and its workspaces, also when they work in another organisation. The strictest limit applies."
+msgstr "Застосовується до всіх у цій організації та її робочих просторах, зокрема під час роботи в іншій організації. Діє найсуворіше обмеження."
+
+#: src/components/timeouts/SessionPolicySettings.tsx:121
+msgid "Longest time signed in"
+msgstr "Найдовший час у системі"
+
+#: src/components/timeouts/SessionPolicySettings.tsx:67
+msgid "Off"
+msgstr "Вимкнено"
+
+#: src/components/timeouts/SessionTimeoutWarnings.tsx:56
+msgid "OK"
+msgstr "Гаразд"
+
+#: src/components/timeouts/SessionPolicySettings.tsx:143
+msgid "Save"
+msgstr "Save"
+
+#: src/components/timeouts/SessionPolicySettings.tsx:147
+msgid "Saved"
+msgstr "Збережено"
+
+#: src/components/timeouts/SessionLimits.tsx:44
+msgid "Set by {orgName}."
+msgstr "Встановлено організацією {orgName}."
+
+#: src/components/timeouts/SessionLimits.tsx:46
+msgid "Set by your organisations. The strictest limit applies."
+msgstr "Встановлено Вашими організаціями. Діє найсуворіше обмеження."
+
+#: src/components/timeouts/SessionPolicySettings.tsx:114
+msgid "Sign out after inactivity"
+msgstr "Вихід після бездіяльності"
+
+#: src/components/timeouts/SessionLimits.tsx:39
+msgid "Signed out {absolute} after logging in."
+msgstr "Вихід через {absolute} після входу."
+
+#: src/components/timeouts/SessionLimits.tsx:34
+msgid "Signed out after {idle} without activity."
+msgstr "Вихід після {idle} без активності."
+
+#: src/components/timeouts/SessionTimeoutWarnings.tsx:27
+msgid "Stay signed in"
+msgstr "Залишитися в системі"
+
+#: src/components/timeouts/SessionTimeoutWarnings.tsx:17
+msgid "Still there?"
+msgstr "Ви ще тут?"
+
+#: src/components/timeouts/SessionPolicySettings.tsx:168
+#: src/components/timeouts/SessionLimits.tsx:30
+msgid "Time-outs"
+msgstr "Обмеження часу"
+
+#: src/components/timeouts/SessionTimeoutNotice.tsx:19
+msgid "You were signed out because there was no activity."
+msgstr "Вас було виведено із системи через відсутність активності."
+
+#: src/components/timeouts/SessionTimeoutNotice.tsx:21
+msgid "You were signed out because your session reached its time limit."
+msgstr "Вас було виведено із системи через закінчення терміну дії сесії."
+
+#: src/components/timeouts/SessionTimeoutWarnings.tsx:23
+msgid "You will be signed out in {left} without activity."
+msgstr "Без активності Вас буде виведено з системи через {left}."
+
+#: src/components/timeouts/SessionTimeoutWarnings.tsx:46
+msgid "You will be signed out soon"
+msgstr "Невдовзі Вас буде виведено з системи"
+
+#: src/components/timeouts/SessionTimeoutWarnings.tsx:52
+msgid "Your session ends in {left}. Save your work."
+msgstr "Ваша сесія завершиться через {left}. Збережіть свою роботу."
