@@ -4,6 +4,7 @@ import {
 	CreditCardIcon,
 	GearIcon,
 	ListChecksIcon,
+	LockKeyIcon,
 	PlugsConnectedIcon,
 	ShieldCheckIcon,
 	TrashIcon,
@@ -85,7 +86,7 @@ export const OrgSettingsView = () => {
 				<NavItem
 					to={`/o/${orgId}/settings/security`}
 					label={<Trans>Sign-in and security</Trans>}
-					icon={ShieldCheckIcon}
+					icon={LockKeyIcon}
 				/>
 			)}
 		</nav>

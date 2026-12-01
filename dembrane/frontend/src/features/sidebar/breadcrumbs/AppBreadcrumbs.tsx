@@ -108,6 +108,7 @@ const ORG_SETTINGS_LABELS: Record<string, MessageDescriptor> = {
 	general: msg`General`,
 	members: msg`Members`,
 	roles: msg`Roles`,
+	security: msg`Sign-in and security`,
 	usage: msg`Usage and tier`,
 };
 
