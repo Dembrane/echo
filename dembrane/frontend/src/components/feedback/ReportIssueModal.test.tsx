@@ -12,9 +12,11 @@ import {
 	type Call,
 	fakeApi,
 	png,
+	REQUESTER_ID,
 	renderAt,
 	setupDom,
 } from "@/features/support/testing";
+import { emitAuthCacheBoundary } from "@/lib/authCacheBoundary";
 import { setTrailUser, TRAIL_KEY } from "@/lib/trail";
 
 const { voiceOptions } = vi.hoisted(() => ({ voiceOptions: vi.fn() }));
@@ -24,6 +26,10 @@ vi.mock("posthog-js", () => ({
 }));
 vi.mock("@/hooks/useLanguage", () => ({
 	useLanguage: () => ({ language: "en-US" }),
+}));
+vi.mock("@/hooks/useV2Me", async (real) => ({
+	...(await real<object>()),
+	useV2Me: () => ({ data: { directus_user_id: REQUESTER_ID } }),
 }));
 vi.mock("@/components/voice/useVoiceTranscription", () => ({
 	useVoiceTranscription: (options: unknown) => {
@@ -268,14 +274,14 @@ it("names what it sends along: the pages visited, the browser and the last error
 	);
 	open();
 	expect(screen.getByTestId("support-sent-along").textContent).toBe(
-		"Sent along: the pages you visited in the last 30 minutes, your browser, and the last error you saw",
+		"Sent along: the address of this page, the pages you visited in the last 30 minutes, your browser, and the last error you saw",
 	);
 	cleanup();
 	setTrailUser(null);
 	localStorage.clear();
 	open();
 	expect(screen.getByTestId("support-sent-along").textContent).toBe(
-		"Sent along: your browser",
+		"Sent along: the address of this page and your browser",
 	);
 });
 
@@ -478,4 +484,54 @@ it("each place it opens from keeps its own draft", async () => {
 	cleanup();
 	open();
 	expect(message()).toBe("Written in the sidebar");
+});
+
+it("words typed while feedback is on its way stay in the open dialog and go as new feedback", async () => {
+	let land: (v: unknown) => void = () => {};
+	answer = () =>
+		new Promise((r) => {
+			land = r;
+		});
+	renderAt("/en-US/w/w1/projects/p1/home", <Host />);
+	write("The export spins");
+	await send();
+	write("The export spins. On every project.");
+	await act(async () => {
+		land({ number: 7, ticket_id: "t-1" });
+		await new Promise((r) => setTimeout(r, 400));
+	});
+	await waitFor(() =>
+		expect(
+			screen.getByTestId("report-issue-submit").hasAttribute("data-loading"),
+		).toBe(false),
+	);
+	expect(message()).toBe("The export spins. On every project.");
+	answer = () => ({ number: 8, ticket_id: "t-2" });
+	fireEvent.click(screen.getByTestId("report-issue-submit"));
+	await waitFor(() =>
+		expect(calls.filter((c) => c.method === "POST")).toHaveLength(2),
+	);
+	const [first, second] = calls
+		.filter((c) => c.method === "POST")
+		.map((c) => c.body as { id: string; message: string });
+	expect(second?.message).toBe("The export spins. On every project.");
+	expect(second?.id).not.toBe(first?.id);
+});
+
+it("a pasted screenshot stays with the draft when the dialog goes away and comes back", async () => {
+	open();
+	fireEvent.paste(screen.getByTestId("report-issue-message"), {
+		clipboardData: { files: [png("shot.png")] },
+	});
+	await screen.findByAltText("shot.png");
+	cleanup();
+	open();
+	expect(screen.getByAltText("shot.png")).toBeTruthy();
+	write("See the screenshot");
+	expect((await send())?.body).toMatchObject({ attachments: ["shot.png"] });
+	await screen.findByText(/Thanks, we got it/);
+	cleanup();
+	open();
+	expect(screen.queryByAltText("shot.png")).toBeNull();
+	emitAuthCacheBoundary();
 });

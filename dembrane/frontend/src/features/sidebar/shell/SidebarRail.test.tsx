@@ -58,7 +58,7 @@ vi.mock("@/hooks/useV2Me", () => ({ useV2Me: () => ({ data: {} }) }));
 const waiting = vi.hoisted(() => ({ count: 0 }));
 vi.mock("@/features/support/api", async (original) => ({
 	...(await original<typeof import("@/features/support/api")>()),
-	useWaitingOnMe: () => ({ data: waiting.count }),
+	useUnreadReplies: () => ({ data: waiting.count }),
 }));
 vi.mock("@/hooks/useI18nNavigate", () => ({ useI18nNavigate: () => vi.fn() }));
 vi.mock("@/components/layout/TransitionCurtainProvider", () => ({
@@ -230,7 +230,10 @@ describe("a menu item in the rail", () => {
 				badgeTone="notification"
 			/>,
 		);
-		expect(screen.getByTestId("rail-badge-dot")).toBeTruthy();
+		// Square, as the brand is: only avatars and the primary pill are round.
+		expect(screen.getByTestId("rail-badge-dot").className).not.toMatch(
+			/rounded/,
+		);
 		rerender(
 			<I18nProvider i18n={i18n}>
 				<MantineProvider env="test">
@@ -360,11 +363,11 @@ describe("help in the rail", () => {
 	});
 });
 
-describe("help in the rail, with answers waiting", () => {
-	it("names how many wait in the question mark's name, beside its dot", () => {
+describe("help in the rail, with unread replies", () => {
+	it("names how many replies are unread in the question mark's name, beside its dot", () => {
 		waiting.count = 2;
 		renderIn(<HelpBlock />, { url: "/en-US/o" });
-		const help = screen.getByRole("button", { name: "Help, 2 waiting on you" });
+		const help = screen.getByRole("button", { name: "Help, 2 unread replies" });
 		expect(within(help).getByTestId("rail-badge-dot")).toBeTruthy();
 		fireEvent.click(help);
 		// Bubbled, Support carries the count itself.

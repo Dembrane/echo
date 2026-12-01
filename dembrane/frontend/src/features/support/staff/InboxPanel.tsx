@@ -48,7 +48,9 @@ import {
 	type CategoryFilter,
 	type InboxFilter,
 	type InboxListRow,
+	type InboxQuery,
 	type Queue,
+	type SupportMetrics,
 	useInbox,
 	useRefreshSupport,
 	useStaffTicket,
@@ -90,15 +92,30 @@ const filterOf = (params: URLSearchParams): InboxFilter => ({
 	queue: asQueue(params.get("queue")),
 });
 
-/** A ticket's address, keeping the list's filters and leaving metrics. */
-function ticketPath(id: string, search: string) {
+/** The list's filters as an address query, leaving metrics. */
+function listQuery(search: string | URLSearchParams) {
 	const keep = new URLSearchParams(search);
 	keep.delete("metrics");
 	if (keep.get("queue") === "metrics") keep.delete("queue");
-	return `/admin/support/${id}${keep.size ? `?${keep}` : ""}`;
+	return keep.size ? `?${keep}` : "";
 }
 
+const ticketPath = (id: string, search: string) =>
+	`/admin/support/${id}${listQuery(search)}`;
+
 type Write = (change: (p: URLSearchParams) => void) => void;
+
+/** A queue alone: a search or an organisation spans every queue, so picking one leaves both. */
+const toQueue = (write: Write, v: Queue) =>
+	write((p) => {
+		p.set("queue", v);
+		p.delete("q");
+		p.delete("org");
+	});
+
+/** What an open queue truly holds; Resolved has no count. */
+const openCount = (counts: SupportMetrics | undefined, q: Queue) =>
+	q === "resolved" ? undefined : counts?.open[q];
 
 /** Staff: every support ticket, as queue, conversation and details side by side. */
 export function InboxPanel() {
@@ -154,7 +171,7 @@ function Inbox() {
 	const { ticketId } = useParams();
 	const [params, setParams] = useSearchParams();
 	const navigate = useI18nNavigate();
-	const { data: listed } = useInbox(filterOf(params));
+	const list = useInbox(filterOf(params));
 	const write: Write = (change) =>
 		setParams(
 			(p) => {
@@ -188,10 +205,8 @@ function Inbox() {
 		navigate(`/admin/support?${new URLSearchParams({ org, queue: "all" })}`);
 	// The queue is the whole page until a ticket opens; closing it keeps the queue, search and org.
 	const layout = metrics ? "metrics" : ticketId ? "open" : "list";
-	const keep = new URLSearchParams(params);
-	keep.delete("metrics");
-	const closeTo = `/admin/support${keep.size ? `?${keep}` : ""}`;
-	const rows = listed?.tickets ?? [];
+	const closeTo = `/admin/support${listQuery(params)}`;
+	const rows = list.data?.tickets ?? [];
 	const ids = rows.map((r) => r.id);
 	const at = ids.indexOf(ticketId ?? "");
 	// The list as it last showed the open ticket, so stepping keeps its place once the ticket leaves.
@@ -240,11 +255,17 @@ function Inbox() {
 					{layout === "list" ? (
 						<ListView
 							key={params.get("org") ?? ""}
+							list={list}
 							write={write}
 							params={params}
 						/>
 					) : (
-						<QueueColumn params={params} write={write} closeTo={closeTo} />
+						<QueueColumn
+							list={list}
+							params={params}
+							write={write}
+							closeTo={closeTo}
+						/>
 					)}
 				</section>
 				{metrics ? (
@@ -389,11 +410,13 @@ function Stat({
 	);
 }
 
-/** No ticket open: the views on the left, the filters and the table beside them. */
+/** No ticket open: the views as tabs over the filters and the table. */
 function ListView({
+	list,
 	params,
 	write,
 }: {
+	list: InboxQuery;
 	params: URLSearchParams;
 	write: Write;
 }) {
@@ -410,114 +433,95 @@ function ListView({
 			}),
 		250,
 	);
-	// A search or an org spans every queue, so picking a queue leaves both (and any pending keystroke).
+	// Any pending keystroke goes too.
 	const pickQueue = (v: Queue) => {
 		setSearch("");
 		writeSearch("");
-		write((p) => {
-			p.set("queue", v);
-			p.delete("q");
-			p.delete("org");
-		});
+		toQueue(write, v);
 	};
-	const { data, isLoading, error, refetch } = useInbox(filter);
-	const tickets = data?.tickets;
-	const orgName = data?.org?.name;
+	const tickets = list.data?.tickets;
+	const orgName = list.data?.org?.name;
 	return (
-		<div className={classes.listLayout}>
-			<div className={classes.listMain}>
-				<Views queue={everywhere ? null : queue} onQueue={pickQueue} />
-				<Stack gap="sm" className={classes.head}>
-					<Group gap={6} wrap="nowrap" maw={640}>
-						<TextInput
-							style={{ flex: 1, minWidth: 0 }}
-							aria-label={t`Search`}
-							placeholder={t`Number, subject, organisation or email`}
-							leftSection={<MagnifyingGlassIcon size={16} />}
-							size="xs"
-							value={search}
-							onChange={(e) => {
-								setSearch(e.currentTarget.value);
-								writeSearch(e.currentTarget.value);
-							}}
-							maxLength={255}
-						/>
-						<Select
-							w={180}
-							size="xs"
-							aria-label={t`Filter by category`}
-							data={[
-								{ label: t`Any category`, value: ANY },
-								...CATEGORY_ORDER.map((c) => ({
-									label: categoryLabel(c),
-									value: c,
-								})),
-								{ label: t`Not set`, value: "none" },
-							]}
-							value={category || ANY}
-							onChange={(v) =>
-								write((p) => {
-									const c = asCategory(v);
-									if (c) p.set("category", c);
-									else p.delete("category");
-								})
+		<div className={classes.list}>
+			<Views queue={everywhere ? null : queue} onQueue={pickQueue} />
+			<Stack gap="sm" className={classes.head}>
+				<Group gap={6} wrap="nowrap" maw={640}>
+					<TextInput
+						style={{ flex: 1, minWidth: 0 }}
+						aria-label={t`Search`}
+						placeholder={t`Number, subject, organisation or email`}
+						leftSection={<MagnifyingGlassIcon size={16} />}
+						size="xs"
+						value={search}
+						onChange={(e) => {
+							setSearch(e.currentTarget.value);
+							writeSearch(e.currentTarget.value);
+						}}
+						maxLength={255}
+					/>
+					<Select
+						w={180}
+						size="xs"
+						aria-label={t`Filter by category`}
+						data={[
+							{ label: t`Any category`, value: ANY },
+							...CATEGORY_ORDER.map((c) => ({
+								label: categoryLabel(c),
+								value: c,
+							})),
+							{ label: t`Not set`, value: "none" },
+						]}
+						value={category || ANY}
+						onChange={(v) =>
+							write((p) => {
+								const c = asCategory(v);
+								if (c) p.set("category", c);
+								else p.delete("category");
+							})
+						}
+						allowDeselect={false}
+						comboboxProps={{ position: "bottom-end", width: 200 }}
+						data-testid="support-category-filter"
+					/>
+				</Group>
+				{org && (
+					<Group gap="xs">
+						<Badge
+							size="lg"
+							color="blue"
+							rightSection={
+								<CloseButton
+									size="xs"
+									onClick={() => write((p) => p.delete("org"))}
+									aria-label={t`Clear organisation`}
+								/>
 							}
-							allowDeselect={false}
-							comboboxProps={{ position: "bottom-end", width: 200 }}
-							data-testid="support-category-filter"
-						/>
+							data-testid="support-inbox-org"
+						>
+							{orgName ? (
+								<Trans>Organisation: {orgName}</Trans>
+							) : (
+								<Trans>Organisation</Trans>
+							)}
+						</Badge>
 					</Group>
-					{org && (
-						<Group gap="xs">
-							<Badge
-								size="lg"
-								color="blue"
-								rightSection={
-									<CloseButton
-										size="xs"
-										onClick={() => write((p) => p.delete("org"))}
-										aria-label={t`Clear organisation`}
-									/>
-								}
-								data-testid="support-inbox-org"
-							>
-								{orgName ? (
-									<Trans>Organisation: {orgName}</Trans>
-								) : (
-									<Trans>Organisation</Trans>
-								)}
-							</Badge>
-						</Group>
-					)}
-					{q ? (
-						<Text size="xs" c="dimmed">
-							<Trans>Results in all tickets, open and resolved.</Trans>
-						</Text>
-					) : (
-						org && (
-							<Text size="xs" c="dimmed">
-								<Trans>
-									All tickets of this organisation, open and resolved.
-								</Trans>
-							</Text>
-						)
-					)}
-				</Stack>
-				{isLoading && <Loader size="sm" m="md" />}
-				{error && (
-					<Stack p="md">
-						<ErrorNotice error={error} onRetry={() => refetch()} inSupport />
-					</Stack>
 				)}
-				{tickets?.length === 0 && (
-					<Text size="sm" c="dimmed" p="md">
-						<Trans>No tickets here.</Trans>
+				{q ? (
+					<Text size="xs" c="dimmed">
+						<Trans>Results in all tickets, open and resolved.</Trans>
 					</Text>
+				) : (
+					org && (
+						<Text size="xs" c="dimmed">
+							<Trans>
+								All tickets of this organisation, open and resolved.
+							</Trans>
+						</Text>
+					)
 				)}
-				{tickets && tickets.length > 0 && (
-					<Table tickets={tickets} more={data?.more ?? false} />
-				)}
-			</div>
+			</Stack>
+			<ListState list={list} />
+			{tickets && tickets.length > 0 && <Table list={list} tickets={tickets} />}
 		</div>
 	);
 }
@@ -535,7 +539,7 @@ function Views({
 	return (
 		<nav className={classes.views} aria-label={t`Views`}>
 			{QUEUES.map((x) => {
-				const n = x.value === "resolved" ? undefined : counts?.open[x.value];
+				const n = openCount(counts, x.value);
 				return (
 					<button
 						key={x.value}
@@ -573,12 +577,6 @@ function ViewMenu({
 	// An open queue shows its true count, as its tab does; a search, an organisation or Resolved what it lists.
 	const shown =
 		current && current !== "resolved" ? counts?.open[current] : count;
-	const pickQueue = (v: Queue) =>
-		write((p) => {
-			p.set("queue", v);
-			p.delete("q");
-			p.delete("org");
-		});
 	return (
 		<Menu position="bottom-start" width={260}>
 			<Menu.Target>
@@ -597,11 +595,11 @@ function ViewMenu({
 					<Trans>Views</Trans>
 				</Menu.Label>
 				{QUEUES.map((x) => {
-					const n = x.value === "resolved" ? undefined : counts?.open[x.value];
+					const n = openCount(counts, x.value);
 					return (
 						<Menu.Item
 							key={x.value}
-							onClick={() => pickQueue(x.value)}
+							onClick={() => toQueue(write, x.value)}
 							rightSection={n}
 							color={current === x.value ? "blue" : undefined}
 						>
@@ -615,7 +613,13 @@ function ViewMenu({
 }
 
 /** The list as a table: ticket, requester, status with category, waiting, assignee. */
-function Table({ tickets, more }: { tickets: InboxListRow[]; more: boolean }) {
+function Table({
+	list,
+	tickets,
+}: {
+	list: InboxQuery;
+	tickets: InboxListRow[];
+}) {
 	const now = useNow();
 	const count = tickets.length;
 	return (
@@ -643,16 +647,10 @@ function Table({ tickets, more }: { tickets: InboxListRow[]; more: boolean }) {
 						<TableRow key={row.id} row={row} now={now} />
 					))}
 				</ul>
+				<ShowMore list={list} />
 			</div>
 			<div className={classes.footer}>
-				{more ? (
-					<Trans>
-						Showing the first {count} tickets. Search or filter to find the
-						rest.
-					</Trans>
-				) : (
-					plural(count, { one: "# ticket", other: "# tickets" })
-				)}
+				{plural(count, { one: "# ticket", other: "# tickets" })}
 			</div>
 		</>
 	);
@@ -660,7 +658,6 @@ function Table({ tickets, more }: { tickets: InboxListRow[]; more: boolean }) {
 
 function TableRow({ row, now }: { row: InboxListRow; now: number }) {
 	const { search } = useLocation();
-	const resolved = row.status === "resolved";
 	const place = row.scope === "internal" ? "" : placeLabel(row);
 	const last = row.last_message;
 	return (
@@ -671,17 +668,7 @@ function TableRow({ row, now }: { row: InboxListRow; now: number }) {
 				data-testid="support-inbox-row"
 			>
 				<div className={classes.stack}>
-					<Text
-						size="sm"
-						className={classes.truncate}
-						c={resolved ? "dimmed" : undefined}
-						data-testid="support-inbox-subject"
-					>
-						<Text span c="dimmed" inherit>
-							#{row.number}
-						</Text>{" "}
-						{row.subject}
-					</Text>
+					<RowSubject row={row} />
 					{last && (
 						<Text
 							size="xs"
@@ -729,6 +716,21 @@ function TableRow({ row, now }: { row: InboxListRow; now: number }) {
 	);
 }
 
+/** Its number, then its subject on one line; dimmed once resolved. */
+const RowSubject = ({ row }: { row: InboxListRow }) => (
+	<Text
+		size="sm"
+		className={classes.truncate}
+		c={row.status === "resolved" ? "dimmed" : undefined}
+		data-testid="support-inbox-subject"
+	>
+		<Text span c="dimmed" inherit>
+			#{row.number}
+		</Text>{" "}
+		{row.subject}
+	</Text>
+);
+
 // A waiting ticket shows how long it has waited; any other when it last moved.
 function When({ row, now }: { row: InboxListRow; now: number }) {
 	const dates = useSupportDates();
@@ -743,16 +745,18 @@ function When({ row, now }: { row: InboxListRow; now: number }) {
 
 /** Beside an open ticket or metrics: the list as compact rows under its view's name. */
 function QueueColumn({
+	list,
 	params,
 	write,
 	closeTo,
 }: {
+	list: InboxQuery;
 	params: URLSearchParams;
 	write: Write;
 	closeTo: string;
 }) {
 	const filter = filterOf(params);
-	const { data, isLoading, error, refetch } = useInbox(filter);
+	const data = list.data;
 	const { ticketId } = useParams();
 	const { search } = useLocation();
 	const now = useNow();
@@ -782,17 +786,7 @@ function QueueColumn({
 				</I18nLink>
 			</div>
 			<div className={classes.scroll}>
-				{isLoading && <Loader size="sm" m="md" />}
-				{error && (
-					<Stack p="md">
-						<ErrorNotice error={error} onRetry={() => refetch()} inSupport />
-					</Stack>
-				)}
-				{tickets?.length === 0 && (
-					<Text size="sm" c="dimmed" p="md">
-						<Trans>No tickets here.</Trans>
-					</Text>
-				)}
+				<ListState list={list} />
 				<ul className={classes.rows}>
 					{tickets?.map((row) => (
 						<li key={row.id}>
@@ -813,22 +807,60 @@ function QueueColumn({
 									</Text>
 									<When row={row} now={now} />
 								</div>
-								<Text
-									size="sm"
-									className={classes.truncate}
-									c={row.status === "resolved" ? "dimmed" : undefined}
-									data-testid="support-inbox-subject"
-								>
-									<Text span c="dimmed" inherit>
-										#{row.number}
-									</Text>{" "}
-									{row.subject}
-								</Text>
+								<RowSubject row={row} />
 							</I18nLink>
 						</li>
 					))}
 				</ul>
+				<ShowMore list={list} />
 			</div>
 		</>
+	);
+}
+
+/** The list while it loads, fails or holds nothing. */
+function ListState({ list }: { list: InboxQuery }) {
+	return (
+		<>
+			{list.isLoading && <Loader size="sm" m="md" />}
+			{list.error && !list.isFetchNextPageError && (
+				<Stack p="md">
+					<ErrorNotice
+						error={list.error}
+						onRetry={() => list.refetch()}
+						inSupport
+					/>
+				</Stack>
+			)}
+			{list.data?.tickets.length === 0 && (
+				<Text size="sm" c="dimmed" p="md">
+					<Trans>No tickets here.</Trans>
+				</Text>
+			)}
+		</>
+	);
+}
+
+/** At the end of the list while more is left; a failed page asks again here. */
+function ShowMore({ list }: { list: InboxQuery }) {
+	if (!list.hasNextPage) return null;
+	return (
+		<Stack gap="xs" p="sm" align="flex-start">
+			{list.isFetchNextPageError && (
+				<ErrorNotice
+					error={list.error}
+					onRetry={() => list.fetchNextPage()}
+					inSupport
+				/>
+			)}
+			<Button
+				variant="subtle"
+				size="xs"
+				loading={list.isFetchingNextPage}
+				onClick={() => list.fetchNextPage()}
+			>
+				<Trans>Show more</Trans>
+			</Button>
+		</Stack>
 	);
 }

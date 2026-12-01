@@ -41,7 +41,9 @@ export interface V2MeData {
 		settings: Record<string, any>;
 	}
 
-async function fetchV2Me(): Promise<V2MeData | null> {
+export const V2_ME_KEY = ["v2", "me"] as const;
+
+export async function fetchV2Me(): Promise<V2MeData | null> {
 	const res = await fetch(`${API_BASE_URL}/v2/me`, {
 		credentials: "include",
 	});
@@ -53,7 +55,7 @@ export const useV2Me = ({ enabled = true }: { enabled?: boolean } = {}) =>
 	useQuery({
 		enabled,
 		queryFn: fetchV2Me,
-		queryKey: ["v2", "me"],
+		queryKey: V2_ME_KEY,
 		retry: false,
 		staleTime: 60_000,
 	});

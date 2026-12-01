@@ -1,3 +1,4 @@
+import { plural } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useDisclosure } from "@mantine/hooks";
 import {
@@ -21,7 +22,7 @@ import { useParams } from "react-router";
 import { roles } from "@/colors";
 import { ReleaseVideoModal } from "@/components/release/ReleaseVideoModal";
 import { getDocumentationUrl } from "@/config";
-import { useWaitingOnMe } from "@/features/support/api";
+import { useUnreadReplies } from "@/features/support/api";
 import { useOpenSupport } from "@/features/support/origin";
 import { cn } from "@/lib/utils";
 import { useHelpModals } from "../hooks/useHelpModals";
@@ -33,7 +34,7 @@ export const HelpBlock = () => {
 	const { language } = useParams();
 	const { openFeedback } = useHelpModals();
 	const openSupport = useOpenSupport();
-	const { data: waiting = 0 } = useWaitingOnMe();
+	const { data: unread = 0 } = useUnreadReplies();
 	// The release modal lives here so the button that reopens it can hold its
 	// own state. It also shows itself once per release without being asked.
 	const [releaseRequested, release] = useDisclosure(false);
@@ -68,7 +69,7 @@ export const HelpBlock = () => {
 				<NavButton
 					label={<Trans>Support</Trans>}
 					icon={Lifebuoy}
-					badge={waiting > 0 ? waiting : undefined}
+					badge={unread > 0 ? unread : undefined}
 					badgeTone="notification"
 					onClick={() => {
 						setBubbled(false);
@@ -198,11 +199,14 @@ export const HelpBlock = () => {
 						>
 							<Question size={20} aria-hidden="true" />
 							{/* The dot is hidden from screen readers, so the name says what waits. */}
-							{waiting > 0 && !bubbled ? (
+							{unread > 0 && !bubbled ? (
 								<>
 									<RailDot />
 									<span className="sr-only">
-										<Trans>Help, {waiting} waiting on you</Trans>
+										{plural(unread, {
+											one: "Help, # unread reply",
+											other: "Help, # unread replies",
+										})}
 									</span>
 								</>
 							) : (

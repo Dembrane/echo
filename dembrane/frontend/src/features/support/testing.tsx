@@ -120,6 +120,7 @@ export const ticket = (over: Partial<CustomerTicket> = {}): CustomerTicket => ({
 	status: "waiting_on_dembrane",
 	subject: "Upload stuck",
 	suggested_category: "problem",
+	unread: false,
 	updated_at: "2026-11-24T11:00:00.000Z",
 	workspace: {
 		id: "0199a1bd-0000-7000-8000-0000000000d1",

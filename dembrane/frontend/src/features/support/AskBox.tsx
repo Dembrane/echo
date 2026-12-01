@@ -13,15 +13,12 @@ import {
 import { WarningCircleIcon } from "@phosphor-icons/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocation } from "react-router";
-import {
-	ImageDraftList,
-	ImageDropArea,
-	useImageDrafts,
-} from "@/components/common/ImageDrafts";
+import { ImageDraftList, ImageDropArea } from "@/components/common/ImageDrafts";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { recentError } from "@/lib/errors/recent";
+import { stripLanguagePrefix } from "@/lib/language";
 import { canRaiseSupport } from "@/lib/roles";
 import { AboutPicker } from "./AboutPicker";
 import {
@@ -40,7 +37,7 @@ import {
 	workspaceOption,
 } from "./labels";
 import { type Compose, pageUrl } from "./origin";
-import { SentBefore } from "./parts";
+import { LostImages, SentBefore } from "./parts";
 import { listOf, SentAlong } from "./SentAlong";
 import classes from "./support.module.css";
 import { useRecentThings, useTrail } from "./trail";
@@ -71,7 +68,10 @@ export function AskBox({
 		topic: "",
 		workspace: "",
 	});
-	const raise = useRaiseTicket(ask.clear);
+	// Words typed while it went stay for the next ticket; only what was sent goes.
+	const raise = useRaiseTicket((v) => {
+		if (ask.sent({ body: v.body, subject: v.subject }, v.files)) ask.clear();
+	});
 	const { body, subject } = ask.fields;
 	const topic = TOPIC_ORDER.find((k) => k === ask.fields.topic) ?? null;
 	const picked = places.find((w) => w.id === ask.fields.workspace)?.id;
@@ -88,9 +88,13 @@ export function AskBox({
 			topic: f.topic || draft.topic || "",
 		}));
 	}, [draft]);
-	const images = useImageDrafts();
+	const images = ask.images;
 	const trail = useTrail();
 	const things = useRecentThings(trail);
+	const from = pageUrl(state);
+	const fromThing =
+		from &&
+		things.find((x) => x.path === stripLanguagePrefix(new URL(from).pathname));
 	const aboutPick = ask.fields.about;
 	const about: OpenPlace | null = !aboutPick
 		? (things[0] ?? null)
@@ -137,7 +141,7 @@ export function AskBox({
 				files: images.files,
 				id: ask.id,
 				kind: TOPICS[topic].kind,
-				page_url: pageUrl(state),
+				page_url: from,
 				subject,
 				suggested_category: topic,
 				trail,
@@ -221,6 +225,7 @@ export function AskBox({
 				</div>
 			</div>
 			<ImageDraftList drafts={images} />
+			<LostImages count={ask.lostImages} />
 			{/* Images: the whole area picks or takes dropped images. */}
 			<ImageDropArea drafts={images} className={classes.askImages} />
 			<AboutPicker
@@ -284,6 +289,11 @@ export function AskBox({
 				)}
 				<SentAlong
 					about={about && thingLabel(about)}
+					page={
+						fromThing
+							? t`the page you came from (${thingLabel(fromThing)})`
+							: from && t`the address of the page you came from`
+					}
 					pages={!!trail?.pages.length}
 					lastError={!!(draft?.error_code || recentError())}
 				/>

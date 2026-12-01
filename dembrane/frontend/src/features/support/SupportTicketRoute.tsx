@@ -16,7 +16,6 @@ import { useLocation, useParams } from "react-router";
 import {
 	AddImagesButton,
 	ImageDraftList,
-	useImageDrafts,
 } from "@/components/common/ImageDrafts";
 import { I18nLink } from "@/components/common/i18nLink";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
@@ -38,8 +37,15 @@ import {
 	ticketPlace,
 	whoCanSee,
 } from "./labels";
+import { Linkified } from "./linkify";
 import type { SupportState } from "./origin";
-import { MessageImages, SentBefore, SpeakerAvatar, StatusBadge } from "./parts";
+import {
+	LostImages,
+	MessageImages,
+	SentBefore,
+	SpeakerAvatar,
+	StatusBadge,
+} from "./parts";
 import classes from "./support.module.css";
 
 /** A ticket's own page: its title (which glides in from the list), the thread, and what the ticket is beside it. */
@@ -213,24 +219,31 @@ function Facts({ ticket }: { ticket: CustomerTicket }) {
 function Transcript({ ticket }: { ticket: CustomerTicket }) {
 	const draft = useDraft(`reply:${ticket.id}`, { body: "" });
 	const reply = draft.fields.body;
-	const images = useImageDrafts();
-	const send = useReplyTicket(ticket.id, () => {
-		draft.clear();
-		images.clear();
+	const images = draft.images;
+	// Words typed while it went stay; only what was sent goes.
+	const send = useReplyTicket(ticket.id, (v) => {
+		if (draft.sent({ body: v.body }, v.files)) draft.clear();
 	});
 	const resolve = useResolveTicket(ticket.id);
 	const { full: stamp } = useSupportDates();
 	const resolved = ticket.status === "resolved";
 	const list = useRef<HTMLOListElement>(null);
+	const box = useRef<HTMLTextAreaElement>(null);
 	const count = ticket.messages.length;
 	const seen = useRef(count);
-	// A new message (yours or ours) comes into view from its start; opening the page starts at the title.
+	// Your own message comes into view from its start; ours only when you are at the end and not typing.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: follows new messages alone
 	useEffect(() => {
-		if (count > seen.current)
-			list.current?.lastElementChild?.scrollIntoView({
-				behavior: "smooth",
-				block: "start",
-			});
+		const items = list.current?.children;
+		const first = items?.[seen.current];
+		if (count > seen.current && first) {
+			const before = items[seen.current - 1];
+			const atEnd =
+				!before || before.getBoundingClientRect().bottom <= window.innerHeight;
+			const typing = document.activeElement === box.current;
+			if (ticket.messages.at(-1)?.mine || (atEnd && !typing))
+				first.scrollIntoView({ behavior: "smooth", block: "start" });
+		}
 		seen.current = count;
 	}, [count]);
 	const clearErrors = () => {
@@ -284,7 +297,7 @@ function Transcript({ ticket }: { ticket: CustomerTicket }) {
 								style={{ whiteSpace: "pre-wrap" }}
 								data-testid="support-body"
 							>
-								{m.body}
+								<Linkified text={m.body} />
 							</Text>
 							<MessageImages images={m.attachments} />
 						</div>
@@ -308,7 +321,9 @@ function Transcript({ ticket }: { ticket: CustomerTicket }) {
 			<div className={classes.after}>
 				<div className={classes.replyCard}>
 					<ImageDraftList drafts={images} />
+					<LostImages count={draft.lostImages} />
 					<Textarea
+						ref={box}
 						aria-label={t`Reply`}
 						placeholder={t`Write a reply`}
 						variant="unstyled"

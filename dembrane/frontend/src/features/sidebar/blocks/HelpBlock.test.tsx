@@ -57,17 +57,18 @@ function show(Help: () => ReactNode, answer: (c: Call) => unknown) {
 const support = () => screen.getByRole("button", { name: /^Support/ });
 
 it.each(helps)(
-	"%s shows how many tickets wait on the person beside Support",
+	"%s shows how many tickets hold a reply the person has not opened beside Support",
 	async (_, Help) => {
-		show(Help, () => ({ waiting_on_you: 2 }));
+		show(Help, () => ({ unread: 2, waiting_on_you: 5 }));
 		await waitFor(() => expect(within(support()).getByText("2")).toBeTruthy());
+		expect(within(support()).queryByText("5")).toBeNull();
 	},
 );
 
 it.each(helps)(
-	"%s shows nothing beside Support when nothing waits",
+	"%s shows nothing beside Support when every reply was read, even with tickets waiting",
 	async (_, Help) => {
-		const calls = show(Help, () => ({ waiting_on_you: 0 }));
+		const calls = show(Help, () => ({ unread: 0, waiting_on_you: 3 }));
 		await waitFor(() => expect(asked(calls)).toHaveLength(1));
 		await act(() => Promise.resolve());
 		expect(support().textContent).toBe("Support");
@@ -88,30 +89,39 @@ it.each(helps)(
 	},
 );
 
+it("an older API without the unread count shows nothing beside Support", async () => {
+	const calls = show(HelpBlock, () => ({ waiting_on_you: 2 }));
+	await waitFor(() => expect(asked(calls)).toHaveLength(1));
+	await act(() => Promise.resolve());
+	expect(support().textContent).toBe("Support");
+});
+
 it("asks again when the person comes back to the tab", async () => {
-	let waiting = 1;
-	show(HelpBlock, () => ({ waiting_on_you: waiting }));
+	let unread = 1;
+	show(HelpBlock, () => ({ unread, waiting_on_you: 1 }));
 	await waitFor(() => expect(within(support()).getByText("1")).toBeTruthy());
-	waiting = 0;
+	unread = 0;
 	act(() => {
 		window.dispatchEvent(new Event("visibilitychange"));
 	});
 	await waitFor(() => expect(support().textContent).toBe("Support"));
 });
 
-it("in the collapsed sidebar, a dot on Help says something waits until Help is opened", async () => {
+it("in the collapsed sidebar, a square dot on Help says a reply is unread until Help is opened", async () => {
 	show(
 		() => (
 			<RailProvider inRail>
 				<HelpBlock />
 			</RailProvider>
 		),
-		() => ({ waiting_on_you: 2 }),
+		() => ({ unread: 2, waiting_on_you: 0 }),
 	);
-	const help = screen.getByRole("button", { name: /^Help/ });
-	await waitFor(() =>
-		expect(within(help).getByTestId("rail-badge-dot")).toBeTruthy(),
-	);
+	const help = await screen.findByRole("button", {
+		name: "Help, 2 unread replies",
+	});
+	const dot = within(help).getByTestId("rail-badge-dot");
+	// Square, as the brand is: only avatars and the primary pill are round.
+	expect(dot.className).not.toMatch(/rounded/);
 	fireEvent.click(help);
 	expect(within(help).queryByTestId("rail-badge-dot")).toBeNull();
 });
@@ -123,7 +133,7 @@ it("in the collapsed sidebar, no dot on Help when nothing waits", async () => {
 				<HelpBlock />
 			</RailProvider>
 		),
-		() => ({ waiting_on_you: 0 }),
+		() => ({ unread: 0, waiting_on_you: 2 }),
 	);
 	await waitFor(() => expect(asked(calls)).toHaveLength(1));
 	await act(() => Promise.resolve());

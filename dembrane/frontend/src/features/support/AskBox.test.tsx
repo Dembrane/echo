@@ -18,6 +18,7 @@ import {
 } from "vitest";
 import { provideContactSupport } from "@/components/error/contactSupport";
 import { BUILD_ID } from "@/lib/appVersion";
+import { emitAuthCacheBoundary } from "@/lib/authCacheBoundary";
 import { forgetShownError } from "@/lib/errors/recent";
 import { setTrailUser, TRAIL_KEY } from "@/lib/trail";
 import type { Compose } from "./origin";
@@ -43,6 +44,30 @@ vi.mock("@/hooks/useWorkspace", () => ({
 vi.mock("@/hooks/useLanguage", () => ({
 	useLanguage: () => ({ language: "en-US" }),
 }));
+// Whoever is signed in; their drafts are theirs alone.
+const me = vi.hoisted(() => ({
+	id: "0199a1bd-0000-7000-8000-00000000a001" as string | null,
+	told: new Set<() => void>(),
+}));
+// Like the /v2/me query: who it is can arrive after the first draw.
+const knowMe = (id: string | null) => {
+	me.id = id;
+	for (const tell of me.told) tell();
+};
+vi.mock("@/hooks/useV2Me", async (real) => {
+	const { useSyncExternalStore } = await import("react");
+	const listen = (tell: () => void) => {
+		me.told.add(tell);
+		return () => me.told.delete(tell);
+	};
+	return {
+		...(await real<object>()),
+		useV2Me: () => {
+			const id = useSyncExternalStore(listen, () => me.id);
+			return { data: id ? { directus_user_id: id } : undefined };
+		},
+	};
+});
 const toastError = vi.hoisted(() => vi.fn());
 vi.mock("@/components/common/Toaster", () => ({
 	toast: { error: toastError },
@@ -74,7 +99,12 @@ afterEach(() => {
 	setTrailUser(null);
 	localStorage.clear();
 	sessionStorage.clear();
+	emitAuthCacheBoundary();
+	me.id = ANNA;
 });
+
+const ANNA = "0199a1bd-0000-7000-8000-00000000a001";
+const BEN = "0199a1bd-0000-7000-8000-00000000b001";
 
 const sentTickets: unknown[] = [];
 const open = (from?: string, draft: Compose | null = null) =>
@@ -828,4 +858,140 @@ it("an image dropped beside the drop area never opens in place of the page", () 
 	expect(dropped("drop", "text/plain")).toBe(false);
 	view.unmount();
 	expect(dropped("drop")).toBe(false);
+});
+
+describe("a draft and the person writing it", () => {
+	const subject = () =>
+		(screen.getByLabelText("Subject") as HTMLInputElement).value;
+
+	it("comes back after the session runs out and the same person signs in again", () => {
+		const view = open();
+		fireEvent.change(screen.getByLabelText("Subject"), {
+			target: { value: "Exports fail" },
+		});
+		fireEvent.paste(screen.getByLabelText("Details"), {
+			clipboardData: { files: [png("shot.png")] },
+		});
+		view.unmount();
+		emitAuthCacheBoundary("expired");
+		emitAuthCacheBoundary({ signedIn: ANNA });
+		open();
+		expect(subject()).toBe("Exports fail");
+		expect(
+			screen.getByRole("button", { name: "Remove shot.png" }),
+		).toBeTruthy();
+	});
+
+	it("on a fresh load, comes back once the signed-in person is known", () => {
+		const view = open();
+		fireEvent.change(screen.getByLabelText("Subject"), {
+			target: { value: "Exports fail" },
+		});
+		view.unmount();
+		me.id = null;
+		open();
+		expect(subject()).toBe("");
+		act(() => knowMe(ANNA));
+		expect(subject()).toBe("Exports fail");
+	});
+
+	it("is never shown to someone else who signs in on the same tab", () => {
+		const view = open();
+		fireEvent.change(screen.getByLabelText("Subject"), {
+			target: { value: "Anna's question" },
+		});
+		view.unmount();
+		me.id = BEN;
+		open();
+		expect(subject()).toBe("");
+		cleanup();
+		emitAuthCacheBoundary({ signedIn: BEN });
+		me.id = ANNA;
+		open();
+		expect(subject()).toBe("");
+	});
+
+	it("keeps words typed while the ticket is on its way, under a new id", async () => {
+		let land: (t: unknown) => void = () => {};
+		calls = fakeApi((c) =>
+			isRaise(c)
+				? new Promise((r) => {
+						land = r;
+					})
+				: ticket(),
+		);
+		const view = open();
+		await raise("A question");
+		fireEvent.change(screen.getByLabelText("Details"), {
+			target: { value: "It stops at 80%. Only on Chrome." },
+		});
+		await act(async () => {
+			land(ticket());
+			await new Promise((r) => setTimeout(r, 20));
+		});
+		expect(sentTickets).toEqual([ticket()]);
+		view.unmount();
+		calls = fakeApi(() => ticket());
+		open();
+		expect(subject()).toBe("Upload stuck");
+		expect(
+			(screen.getByLabelText("Details") as HTMLTextAreaElement).value,
+		).toBe("It stops at 80%. Only on Chrome.");
+		fireEvent.click(screen.getByRole("button", { name: "Send" }));
+		await waitFor(() => expect(calls.some(isRaise)).toBe(true));
+		expect((calls.find(isRaise)?.body as { id: string }).id).toMatch(UUID);
+	});
+
+	it("an image added stays when leaving Support, and goes once the ticket is sent", async () => {
+		const view = open();
+		fireEvent.paste(screen.getByLabelText("Details"), {
+			clipboardData: { files: [png("shot.png")] },
+		});
+		view.unmount();
+		open();
+		expect(
+			screen.getByRole("button", { name: "Remove shot.png" }),
+		).toBeTruthy();
+		const sent = await raise("A question");
+		expect(sent?.body).toMatchObject({ attachments: ["shot.png"] });
+		await waitFor(() => expect(sentTickets).toHaveLength(1));
+		cleanup();
+		open();
+		expect(
+			screen.queryByRole("button", { name: "Remove shot.png" }),
+		).toBeNull();
+	});
+});
+
+describe("What we send names the page the ticket came from", () => {
+	beforeEach(() => {
+		vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ["Date"] });
+		vi.setSystemTime(NOW);
+		setTrailUser("u1");
+		forgetShownError();
+	});
+	afterEach(() => vi.useRealTimers());
+
+	it("by name when it is something the person can open", async () => {
+		visited([TALK]);
+		calls = namesPlaces([CONVERSATION]);
+		open(`/en-US${TALK}`);
+		await screen.findByRole("button", {
+			name: "About: Conversation Wijkavond Noord",
+		});
+		expect(screen.getByTestId("support-sent-along").textContent).toBe(
+			"Sent along: Conversation Wijkavond Noord, the page you came from (Conversation Wijkavond Noord), the pages you visited in the last 30 minutes, and your browser",
+		);
+		const sent = await raise("A question");
+		expect(sent?.body).toMatchObject({
+			page_url: `${window.location.origin}/en-US${TALK}`,
+		});
+	});
+
+	it("as its address otherwise", () => {
+		open("/en-US/settings/account");
+		expect(screen.getByTestId("support-sent-along").textContent).toBe(
+			"Sent along: the address of the page you came from and your browser",
+		);
+	});
 });

@@ -48,7 +48,7 @@ export const RailDot = () => (
 	<span
 		data-testid="rail-badge-dot"
 		aria-hidden="true"
-		className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[var(--app-action)] ring-2 ring-[var(--app-background)]"
+		className="absolute right-1.5 top-1.5 h-2 w-2 bg-[var(--app-action)] ring-2 ring-[var(--app-background)]"
 	/>
 );
 

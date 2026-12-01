@@ -9,9 +9,10 @@ import {
 	within,
 } from "@testing-library/react";
 import { Route, Routes } from "react-router";
-import { afterEach, beforeAll, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { provideContactSupport } from "@/components/error/contactSupport";
 import { API_BASE_URL } from "@/config";
+import { DRAFTS_KEY } from "@/lib/drafts";
 import type { CustomerTicket } from "./api";
 import type { SupportState } from "./origin";
 import {
@@ -19,6 +20,7 @@ import {
 	fakeApi,
 	message,
 	png,
+	REQUESTER_ID,
 	renderAt,
 	setupDom,
 	ticket,
@@ -26,6 +28,10 @@ import {
 
 vi.mock("@/hooks/useLanguage", () => ({
 	useLanguage: () => ({ i18n: { locale: "en-US" }, language: "en-US" }),
+}));
+vi.mock("@/hooks/useV2Me", async (real) => ({
+	...(await real<object>()),
+	useV2Me: () => ({ data: { directus_user_id: REQUESTER_ID } }),
 }));
 
 const { SupportTicketRoute } = await import("./SupportTicketRoute");
@@ -711,4 +717,183 @@ it("an answer from us shows up while the ticket is open, without leaving the tab
 	});
 	await waitFor(async () => expect(await thread()).toHaveLength(2));
 	vi.useRealTimers();
+});
+
+it("an address in a message is a link that opens in a new tab", async () => {
+	show(
+		ticket({
+			messages: [
+				message({
+					body: "Steps are on https://docs.dembrane.com/export. Does that help?",
+					from: "dembrane",
+					id: "m1",
+					mine: false,
+				}),
+			],
+		}),
+	);
+	const link = await screen.findByRole("link", {
+		name: "https://docs.dembrane.com/export",
+	});
+	expect(link.getAttribute("href")).toBe("https://docs.dembrane.com/export");
+	expect(link.getAttribute("target")).toBe("_blank");
+	expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+	expect(screen.getByTestId("support-body").textContent).toBe(
+		"Steps are on https://docs.dembrane.com/export. Does that help?",
+	);
+});
+
+it("words typed while a reply is on its way stay in the box once it lands, under a new id", async () => {
+	let land: (t: CustomerTicket) => void = () => {};
+	const calls = show(ticket(), (c) =>
+		c.method === "POST"
+			? new Promise((r) => {
+					land = r;
+				})
+			: ticket(),
+	);
+	const box = (await screen.findByLabelText("Reply")) as HTMLTextAreaElement;
+	fireEvent.change(box, { target: { value: "First part." } });
+	fireEvent.click(screen.getByRole("button", { name: "Send" }));
+	await waitFor(() =>
+		expect(calls.some((c) => c.method === "POST")).toBe(true),
+	);
+	fireEvent.change(box, { target: { value: "First part. And a second." } });
+	await act(async () => {
+		land(
+			ticket({
+				messages: [message(), message({ body: "First part.", id: "m2" })],
+			}),
+		);
+		await new Promise((r) => setTimeout(r, 20));
+	});
+	expect(box.value).toBe("First part. And a second.");
+	fireEvent.click(screen.getByRole("button", { name: "Send" }));
+	await waitFor(() =>
+		expect(calls.filter((c) => c.method === "POST")).toHaveLength(2),
+	);
+	const [first, second] = calls
+		.filter((c) => c.method === "POST")
+		.map((c) => c.body as { id: string; body: string });
+	expect(second?.body).toBe("First part. And a second.");
+	expect(second?.id).not.toBe(first?.id);
+});
+
+describe("an answer arriving while the ticket is open", () => {
+	const answered = () =>
+		ticket({
+			messages: [
+				message({ id: "m1" }),
+				message({
+					body: "Fixed now.",
+					from: "dembrane",
+					id: "m2",
+					mine: false,
+				}),
+			],
+			status: "waiting_on_customer",
+		});
+	async function arrive(before: () => void) {
+		vi.useFakeTimers({ shouldAdvanceTime: true });
+		let current = ticket({ messages: [message({ id: "m1" })] });
+		show(current, () => current);
+		expect(await thread()).toHaveLength(1);
+		before();
+		const scrolled = vi.spyOn(Element.prototype, "scrollIntoView");
+		current = answered();
+		await act(async () => {
+			await vi.advanceTimersByTimeAsync(30_000);
+		});
+		await waitFor(async () => expect(await thread()).toHaveLength(2));
+		vi.useRealTimers();
+		const calls = [...scrolled.mock.contexts];
+		scrolled.mockRestore();
+		return calls;
+	}
+
+	it("comes into view when the person is at the end of the thread", async () => {
+		const scrolled = await arrive(() => {});
+		expect(scrolled).toEqual([(await thread())[1]]);
+	});
+
+	it("never moves the page while the person reads earlier messages", async () => {
+		const scrolled = await arrive(() => {
+			// The last message sits below the fold: the person scrolled up to read.
+			vi.spyOn(
+				screen.getAllByRole("listitem").at(-1) as HTMLElement,
+				"getBoundingClientRect",
+			).mockReturnValue({ bottom: window.innerHeight + 400 } as DOMRect);
+		});
+		expect(scrolled).toEqual([]);
+	});
+
+	it("never moves the page while the person types a reply", async () => {
+		const scrolled = await arrive(() => {
+			const box = screen.getByLabelText("Reply");
+			box.focus();
+			fireEvent.change(box, { target: { value: "Let me che" } });
+		});
+		expect(scrolled).toEqual([]);
+		expect((screen.getByLabelText("Reply") as HTMLTextAreaElement).value).toBe(
+			"Let me che",
+		);
+	});
+});
+
+it("images added to a reply come back after leaving the ticket, and go once sent", async () => {
+	const calls = show(ticket());
+	fireEvent.paste(await screen.findByLabelText("Reply"), {
+		clipboardData: { files: [png("shot.png")] },
+	});
+	await screen.findByRole("button", { name: "Remove shot.png" });
+	cleanup();
+	show(ticket({ id: "0199a1bd-0000-7000-8000-0000000000a2" }));
+	await screen.findByLabelText("Reply");
+	expect(screen.queryByRole("button", { name: "Remove shot.png" })).toBeNull();
+	cleanup();
+	show(ticket(), (c) => {
+		calls.push(c);
+		return ticket();
+	});
+	await screen.findByRole("button", { name: "Remove shot.png" });
+	fireEvent.change(screen.getByLabelText("Reply"), {
+		target: { value: "See this." },
+	});
+	fireEvent.click(screen.getByRole("button", { name: "Send" }));
+	await waitFor(() =>
+		expect(calls.at(-1)?.body).toMatchObject({ attachments: ["shot.png"] }),
+	);
+	await waitFor(() =>
+		expect(
+			screen.queryByRole("button", { name: "Remove shot.png" }),
+		).toBeNull(),
+	);
+	cleanup();
+	show(ticket());
+	await screen.findByLabelText("Reply");
+	expect(screen.queryByRole("button", { name: "Remove shot.png" })).toBeNull();
+});
+
+it("after a reload, says plainly that the images of a kept reply are gone", async () => {
+	// What a reload leaves: the words and how many images there were, but no images.
+	sessionStorage.setItem(
+		DRAFTS_KEY,
+		JSON.stringify({
+			[`${REQUESTER_ID}:reply:${ticket().id}`]: {
+				at: Date.now(),
+				fields: { body: "Half a thought" },
+				id: "0199a1bd-0000-7000-8000-0000000000aa",
+				images: 2,
+			},
+		}),
+	);
+	show(ticket());
+	const box = (await screen.findByLabelText("Reply")) as HTMLTextAreaElement;
+	expect(box.value).toBe("Half a thought");
+	expect(screen.getByTestId("support-images-lost").textContent).toBe(
+		"Your 2 images were not kept when the page reloaded. Add them again.",
+	);
+	fireEvent.paste(box, { clipboardData: { files: [png("again.png")] } });
+	await screen.findByRole("button", { name: "Remove again.png" });
+	expect(screen.queryByTestId("support-images-lost")).toBeNull();
 });

@@ -1,4 +1,11 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+	type InfiniteData,
+	type QueryClient,
+	useInfiniteQuery,
+	useMutation,
+	useQuery,
+	useQueryClient,
+} from "@tanstack/react-query";
 import { API_BASE_URL } from "@/config";
 import { apiJson } from "@/lib/apiJson";
 import { errorCode } from "@/lib/errors/read";
@@ -80,6 +87,8 @@ export interface CustomerTicket {
 	created_at: string;
 	updated_at: string;
 	resolved_at: string | null;
+	/** The requester has not opened a reply from dembrane yet; false for anyone else, absent from an older API. */
+	unread?: boolean;
 	messages: CustomerMessage[];
 }
 
@@ -166,26 +175,55 @@ const listKey = ["support", "tickets"] as const;
 const ticketKey = (id: string) => ["support", "tickets", id] as const;
 const summaryKey = ["support", "summary"] as const;
 
-/** The newest tickets; `more` when older ones exist past the cap. */
+/** A page of tickets, newest first; `next` asks for the page after it, null at the end. */
 export interface MyTickets {
 	tickets: CustomerTicket[];
 	more: boolean;
+	/** Absent from an older API, which has one page only. */
+	next?: string | null;
 }
 
+const listed = (qc: QueryClient) =>
+	qc
+		.getQueryData<InfiniteData<MyTickets>>(listKey)
+		?.pages.flatMap((p) => p.tickets);
+
+/** Every page's tickets in order; a ticket on two pages shows once, on the first. */
+function allTickets(d: InfiniteData<MyTickets>): CustomerTicket[] {
+	const seen = new Set<string>();
+	return d.pages
+		.flatMap((p) => p.tickets)
+		.filter((x) => {
+			if (seen.has(x.id)) return false;
+			seen.add(x.id);
+			return true;
+		});
+}
+
+/** The person's tickets, a page at a time. */
 export const useMyTickets = () =>
-	useQuery({
-		queryFn: ({ signal }) => apiJson<MyTickets>(TICKETS, { signal }),
+	useInfiniteQuery({
+		getNextPageParam: (last: MyTickets) => last.next ?? undefined,
+		initialPageParam: null as string | null,
+		queryFn: ({ pageParam, signal }) =>
+			apiJson<MyTickets>(
+				pageParam
+					? `${TICKETS}?before=${encodeURIComponent(pageParam)}`
+					: TICKETS,
+				{ signal },
+			),
 		queryKey: listKey,
+		select: allTickets,
 	});
 
-/** How many of the person's tickets wait on them; polled, and asked again on focus. */
-export const useWaitingOnMe = () =>
+/** How many of the person's tickets hold a reply they have not opened; polled, and asked again on focus. */
+export const useUnreadReplies = () =>
 	useQuery({
 		queryFn: ({ signal }) =>
-			apiJson<{ waiting_on_you: number }>("/v2/support/summary", { signal }),
+			apiJson<{ unread?: number }>("/v2/support/summary", { signal }),
 		queryKey: summaryKey,
 		refetchInterval: 3 * 60_000,
-		select: (d) => d.waiting_on_you,
+		select: (d) => d.unread ?? 0,
 	});
 
 /** Refetch the person's tickets after one was raised elsewhere (accounts, Give feedback). */
@@ -199,21 +237,28 @@ export const useMyTicket = (id: string) => {
 	const qc = useQueryClient();
 	return useQuery<CustomerTicket>({
 		// The list already holds the ticket, so its page draws at once (and its title can glide in).
-		placeholderData: () =>
-			qc.getQueryData<MyTickets>(listKey)?.tickets.find((x) => x.id === id),
-		queryFn: ({ signal }) =>
-			apiJson<CustomerTicket>(`${TICKETS}/${id}`, { signal }),
+		placeholderData: () => listed(qc)?.find((x) => x.id === id),
+		queryFn: async ({ signal }) => {
+			const t = await apiJson<CustomerTicket>(`${TICKETS}/${id}`, { signal });
+			// Opening it reads its replies: the badge and the list follow when they knew otherwise.
+			const row = listed(qc)?.find((x) => x.id === id);
+			if (!row || row.unread || row.messages.length !== t.messages.length) {
+				qc.invalidateQueries({ exact: true, queryKey: summaryKey });
+				qc.invalidateQueries({ exact: true, queryKey: listKey });
+			}
+			return t;
+		},
 		queryKey: ticketKey(id),
 		refetchInterval: 30_000,
 	});
 };
 
-/** Writes to one ticket go one at a time; `onSent` runs even after the composer has gone. */
+/** Writes to one ticket go one at a time; `onSent` gets what was sent, even after the composer has gone. */
 function useTicketChange<V>(
 	send: (v: V) => Promise<CustomerTicket>,
 	/** The ticket written to, asked again when an earlier send turns out to have landed. */
 	ticketId?: string,
-	onSent?: () => void,
+	onSent?: (v: V) => void,
 ) {
 	const qc = useQueryClient();
 	return useMutation({
@@ -225,11 +270,11 @@ function useTicketChange<V>(
 			if (ticketId)
 				qc.invalidateQueries({ exact: true, queryKey: ticketKey(ticketId) });
 		},
-		onSuccess: async (t) => {
+		onSuccess: async (t, v) => {
 			// An older read still on its way would land over the ticket just written.
 			await qc.cancelQueries({ exact: true, queryKey: ticketKey(t.id) });
 			qc.setQueryData(ticketKey(t.id), t);
-			onSent?.();
+			onSent?.(v);
 			qc.invalidateQueries({ exact: true, queryKey: listKey });
 			qc.invalidateQueries({ exact: true, queryKey: summaryKey });
 		},
@@ -237,9 +282,12 @@ function useTicketChange<V>(
 	});
 }
 
-export const useRaiseTicket = (onSent?: () => void) =>
+type Raise = RaiseRequest & { files: readonly File[] };
+type Reply = { id: string; body: string; files: readonly File[] };
+
+export const useRaiseTicket = (onSent?: (sent: Raise) => void) =>
 	useTicketChange(
-		({ files, ...r }: RaiseRequest & { files: readonly File[] }) =>
+		({ files, ...r }: Raise) =>
 			apiJson<CustomerTicket>(TICKETS, {
 				body: withImages({ ...r }, files),
 				method: "POST",
@@ -248,9 +296,9 @@ export const useRaiseTicket = (onSent?: () => void) =>
 		onSent,
 	);
 
-export const useReplyTicket = (id: string, onSent?: () => void) =>
+export const useReplyTicket = (id: string, onSent?: (sent: Reply) => void) =>
 	useTicketChange(
-		(r: { id: string; body: string; files: readonly File[] }) =>
+		(r: Reply) =>
 			apiJson<CustomerTicket>(`${TICKETS}/${id}/messages`, {
 				body: withImages({ body: r.body, id: r.id }, r.files),
 				method: "POST",
@@ -300,15 +348,14 @@ export interface FeedbackReported {
 	number: number;
 }
 
-/** `onSent` runs even after the dialog has gone. */
-export const useReportFeedback = (onSent?: () => void) => {
+type Report = FeedbackReport & { files: readonly File[] };
+
+/** `onSent` gets what was sent, even after the dialog has gone. */
+export const useReportFeedback = (onSent?: (sent: Report) => void) => {
 	const qc = useQueryClient();
 	return useMutation({
 		meta: { errorToast: false },
-		mutationFn: ({
-			files,
-			...r
-		}: FeedbackReport & { files: readonly File[] }) =>
+		mutationFn: ({ files, ...r }: Report) =>
 			apiJson<FeedbackReported>("/v2/feedback/reports", {
 				body: withImages({ ...r }, files),
 				method: "POST",
@@ -317,8 +364,8 @@ export const useReportFeedback = (onSent?: () => void) => {
 			if (sentBefore(e))
 				qc.invalidateQueries({ exact: true, queryKey: listKey });
 		},
-		onSuccess: () => {
-			onSent?.();
+		onSuccess: (_, v) => {
+			onSent?.(v);
 			qc.invalidateQueries({ exact: true, queryKey: listKey });
 		},
 	});

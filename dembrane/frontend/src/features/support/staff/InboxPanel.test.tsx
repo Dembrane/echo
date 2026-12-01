@@ -69,18 +69,12 @@ function show(
 	tickets: InboxListRow[],
 	url = "/en-US/admin/support",
 	org: { id: string; name: string } | null = null,
-	refuse: (c: Call) => boolean = () => false,
+	/** Answers a call first; undefined leaves it to the defaults. */
+	answer: (c: Call) => unknown = () => undefined,
 ) {
 	const calls = fakeApi((c) => {
-		if (refuse(c))
-			return new Response(
-				JSON.stringify({
-					action: "none",
-					code: "support.failed",
-					detail: "No",
-				}),
-				{ headers: { "Content-Type": "application/json" }, status: 500 },
-			);
+		const custom = answer(c);
+		if (custom !== undefined) return custom;
 		if (c.path === "/v2/me") return staffMe;
 		if (c.path.startsWith("/v2/admin/support/metrics")) return metrics;
 		if (c.path === "/v2/admin/support/staff") return { staff: [] };
@@ -100,6 +94,12 @@ function show(
 	);
 	return calls;
 }
+
+const failure = () =>
+	new Response(
+		JSON.stringify({ action: "none", code: "support.failed", detail: "No" }),
+		{ headers: { "Content-Type": "application/json" }, status: 500 },
+	);
 
 const inboxQueries = (calls: Call[]) =>
 	calls
@@ -926,18 +926,8 @@ it("refreshes the list and its counts every 30 seconds and when the window gets 
 	expect(await screen.findByText("Third")).toBeTruthy();
 });
 
-it("says under the table when the list stops at its cap, and nothing otherwise", async () => {
+it("counts a queue beside an open ticket as its tab does, and a search as a floor past the first page", async () => {
 	more = true;
-	show(
-		[row({ id: "t1" }), row({ id: "t2" })],
-		"/en-US/admin/support?queue=all",
-	);
-	expect(
-		await screen.findByText(
-			"Showing the first 2 tickets. Search or filter to find the rest.",
-		),
-	).toBeTruthy();
-	cleanup();
 	show(
 		[row({ id: "t1" }), row({ id: "t2" })],
 		"/en-US/admin/support/t1?queue=all",
@@ -948,6 +938,8 @@ it("says under the table when the list stops at its cap, and nothing otherwise",
 			"All open6",
 		),
 	);
+	// An older API sends no `next`: nothing more to show, nothing broken.
+	expect(screen.queryByRole("button", { name: "Show more" })).toBeNull();
 	cleanup();
 	show(
 		[row({ id: "t1" }), row({ id: "t2" })],
@@ -958,17 +950,14 @@ it("says under the table when the list stops at its cap, and nothing otherwise",
 			"Search results2+",
 		),
 	);
-	cleanup();
-	more = false;
-	show([row({ id: "t1" })], "/en-US/admin/support?queue=all");
-	await screen.findAllByTestId("support-inbox-row");
-	expect(screen.queryByText(/^Showing the first/)).toBeNull();
 });
 
 it("says quietly when the counts did not load, and asks again", async () => {
 	let fail = true;
 	show([], "/en-US/admin/support", null, (c) =>
-		Boolean(fail && c.path.startsWith("/v2/admin/support/metrics")),
+		fail && c.path.startsWith("/v2/admin/support/metrics")
+			? failure()
+			: undefined,
 	);
 	expect(await screen.findByText("The counts did not load.")).toBeTruthy();
 	fail = false;
@@ -1056,4 +1045,85 @@ it("gives a phone only the note: nothing in the inbox to press or fetch", async 
 	} finally {
 		window.matchMedia = wide;
 	}
+});
+
+it("shows more of the list at its end, page by page, until none is left", async () => {
+	const pages: Record<string, object> = {
+		"": {
+			more: true,
+			next: "c2",
+			org: null,
+			tickets: [
+				row({ id: "t1", number: 1, subject: "First" }),
+				row({ id: "t2", number: 2, subject: "Second" }),
+			],
+		},
+		c2: {
+			more: false,
+			next: null,
+			org: null,
+			tickets: [row({ id: "t3", number: 3, subject: "Third" })],
+		},
+	};
+	const calls = show([], "/en-US/admin/support?queue=all", null, (c) =>
+		c.path.startsWith("/v2/admin/support/tickets?")
+			? pages[new URL(c.path, "http://x").searchParams.get("before") ?? ""]
+			: undefined,
+	);
+	expect(await screen.findByText("Second")).toBeTruthy();
+	expect(screen.queryByText("Third")).toBeNull();
+	expect(screen.queryByText(/^Showing the first/)).toBeNull();
+	fireEvent.click(screen.getByRole("button", { name: "Show more" }));
+	expect(await screen.findByText("Third")).toBeTruthy();
+	expect(screen.getByText("First")).toBeTruthy();
+	expect(inboxQueries(calls).at(-1)).toEqual({ before: "c2", queue: "all" });
+	expect(screen.queryByRole("button", { name: "Show more" })).toBeNull();
+	expect(screen.getByText("3 tickets")).toBeTruthy();
+	// Beside an open ticket the queue shows more at its end too.
+	cleanup();
+	show([], "/en-US/admin/support/t1?queue=all", null, (c) =>
+		c.path.startsWith("/v2/admin/support/tickets?")
+			? pages[new URL(c.path, "http://x").searchParams.get("before") ?? ""]
+			: undefined,
+	);
+	const queue = await screen.findByRole("region", { name: "Tickets" });
+	fireEvent.click(
+		await within(queue).findByRole("button", { name: "Show more" }),
+	);
+	await waitFor(() => expect(rowTo("t3")).toBeTruthy());
+});
+
+it("keeps what staff typed while a reply was sending, once they come back after moving on", async () => {
+	let release: (t: object) => void = () => {};
+	const answer = new Promise<object>((r) => {
+		release = r;
+	});
+	let held = true;
+	const calls = show(three(), "/en-US/admin/support/t1?queue=all", null, (c) =>
+		c.method === "POST" && held ? answer : undefined,
+	);
+	fireEvent.change(await screen.findByLabelText("Message"), {
+		target: { value: "Fixed now." },
+	});
+	fireEvent.click(screen.getByRole("button", { name: "Reply" }));
+	await waitFor(() =>
+		expect(calls.filter((c) => c.method === "POST")).toHaveLength(1),
+	);
+	fireEvent.change(box(), { target: { value: "Fixed now. One more thing." } });
+	held = false;
+	release(staffTicket({ id: "t1", version: 2 }));
+	await waitFor(async () =>
+		expect(await current()).toEqual(["/en-US/admin/support/t2?queue=all"]),
+	);
+	await openRow("t1");
+	await waitFor(() => expect(box().value).toBe("Fixed now. One more thing."));
+	fireEvent.click(screen.getByRole("button", { name: "Reply" }));
+	await waitFor(() =>
+		expect(calls.filter((c) => c.method === "POST")).toHaveLength(2),
+	);
+	const [first, again] = calls
+		.filter((c) => c.method === "POST")
+		.map((c) => c.body as { id: string; body: string });
+	expect(again?.body).toBe("Fixed now. One more thing.");
+	expect(again?.id).not.toBe(first?.id);
 });

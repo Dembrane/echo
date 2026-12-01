@@ -5,6 +5,7 @@ import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import {
 	fakeApi,
 	message,
+	REQUESTER_ID,
 	renderAt,
 	setupDom,
 	ticket,
@@ -20,6 +21,10 @@ vi.mock("@/components/feedback/ReportIssueModal", () => ({
 vi.mock("@/components/common/UserAvatar", () => ({
 	PersonAvatar: () => null,
 	UserAvatar: () => null,
+}));
+vi.mock("@/hooks/useV2Me", async (real) => ({
+	...(await real<object>()),
+	useV2Me: () => ({ data: { directus_user_id: REQUESTER_ID } }),
 }));
 
 const { TalkToUs } = await import("./TalkToUs");

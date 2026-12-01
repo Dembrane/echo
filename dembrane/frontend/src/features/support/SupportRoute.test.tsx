@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import {
+	act,
 	cleanup,
 	fireEvent,
 	screen,
@@ -8,8 +9,17 @@ import {
 } from "@testing-library/react";
 import { type InitialEntry, Route, Routes, useLocation } from "react-router";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
+import { emitAuthCacheBoundary } from "@/lib/authCacheBoundary";
 import type { CustomerTicket } from "./api";
-import { fakeApi, message, renderAt, setupDom, ticket } from "./testing";
+import {
+	type Call,
+	fakeApi,
+	message,
+	REQUESTER_ID,
+	renderAt,
+	setupDom,
+	ticket,
+} from "./testing";
 
 vi.mock("@/hooks/useWorkspace", () => ({
 	useWorkspace: () => ({
@@ -21,6 +31,10 @@ vi.mock("@/hooks/useWorkspace", () => ({
 }));
 vi.mock("@/hooks/useLanguage", () => ({
 	useLanguage: () => ({ i18n: { locale: "en-US" }, language: "en-US" }),
+}));
+vi.mock("@/hooks/useV2Me", async (real) => ({
+	...(await real<object>()),
+	useV2Me: () => ({ data: { directus_user_id: REQUESTER_ID } }),
 }));
 vi.mock("@/components/release/ReleaseVideoModal", () => ({
 	ReleaseVideoModal: () => null,
@@ -54,6 +68,7 @@ beforeEach(() => toastSuccess.mockReset());
 afterEach(() => {
 	cleanup();
 	sessionStorage.clear();
+	emitAuthCacheBoundary();
 });
 
 const Location = () => <output>{useLocation().pathname}</output>;
@@ -684,33 +699,168 @@ it("a new ticket after one was sent is a new draft with its own id", async () =>
 	expect(new Set(ids).size).toBe(2);
 });
 
-it("says when only the most recent tickets are shown", async () => {
-	const newest = Array.from({ length: 100 }, (_, i) =>
-		ticket({ id: `t${i}`, number: i + 1 }),
-	);
-	fakeApi(() => ({ more: true, tickets: newest }));
+// Pages of tickets as the API gives them: newest first, `next` naming the page after.
+function paged(pages: CustomerTicket[][]) {
+	const calls = fakeApi((c) => {
+		const before = new URLSearchParams(c.path.split("?")[1]).get("before");
+		const at = before ? Number(before) : 0;
+		return {
+			more: at + 1 < pages.length,
+			next: at + 1 < pages.length ? String(at + 1) : null,
+			tickets: pages[at] ?? [],
+		};
+	});
 	renderAt(
 		"/en-US/support",
 		<Routes>
 			<Route path="/:language/support" element={<SupportRoute />} />
 		</Routes>,
 	);
+	return calls;
+}
+const many = (from: number, n: number) =>
+	Array.from({ length: n }, (_, i) =>
+		ticket({ id: `t${from + i}`, number: 1000 - from - i }),
+	);
+
+it("Show more at the end of the list brings the next page of tickets, each once", async () => {
+	const first = many(0, 100);
+	// A ticket that moved up between pages comes back on the next one too.
+	const calls = paged([first, [first[99] as CustomerTicket, ...many(100, 3)]]);
 	await screen.findAllByTestId("support-ticket-row");
-	expect(
-		screen.getByText("Showing your 100 most recent tickets."),
-	).toBeTruthy();
+	expect(rows()).toHaveLength(100);
+	expect(screen.queryByText(/most recent tickets/)).toBeNull();
+	fireEvent.click(screen.getByRole("button", { name: "Show more" }));
+	await waitFor(() => expect(rows()).toHaveLength(103));
+	expect(new Set(rows()).size).toBe(103);
+	expect(calls.map((c) => c.path)).toContain("/v2/support/tickets?before=1");
+	expect(screen.queryByRole("button", { name: "Show more" })).toBeNull();
 });
 
-it("says nothing about a cap when every ticket is shown", async () => {
-	fakeApi(() => ({ more: false, tickets: [ticket({ id: "o1" })] }));
+it("offers no Show more when every ticket is shown", async () => {
+	paged([[ticket({ id: "o1" })]]);
+	await screen.findAllByTestId("support-ticket-row");
+	expect(screen.queryByRole("button", { name: "Show more" })).toBeNull();
+});
+
+it("a search with older tickets left offers Show more, and finds them once shown", async () => {
+	paged([many(0, 100), [ticket({ id: "old", number: 4000, subject: "Old" })]]);
+	await screen.findAllByTestId("support-ticket-row");
+	fireEvent.change(screen.getByRole("searchbox", { name: "Search tickets" }), {
+		target: { value: "#4000" },
+	});
+	expect(screen.getByText("No tickets match your search.")).toBeTruthy();
+	fireEvent.click(screen.getByRole("button", { name: "Show more" }));
+	await waitFor(() => expect(rows()).toEqual(["old"]));
+});
+
+it("a reply not yet opened marks its row and the Support badge; opening the ticket clears both", async () => {
+	const unread = ticket({
+		id: "u1",
+		messages: [
+			message(),
+			message({ body: "Fixed now.", from: "dembrane", id: "m2", mine: false }),
+		],
+		status: "waiting_on_customer",
+		subject: "Upload stuck",
+		unread: true,
+	});
+	const read = ticket({ id: "r1", number: 13, subject: "Invoice" });
+	let seen = false;
+	const now = () => [{ ...unread, unread: !seen }, read];
+	const calls = fakeApi((c: Call) => {
+		if (c.path === "/v2/support/summary")
+			return { unread: seen ? 0 : 1, waiting_on_you: 1 };
+		if (c.path === "/v2/support/tickets/u1") {
+			seen = true;
+			return now()[0];
+		}
+		return { more: false, next: null, tickets: now() };
+	});
+	renderAt(
+		"/en-US/support",
+		<Routes>
+			<Route
+				path="/:language/support"
+				element={
+					<>
+						<HelpBlock />
+						<SupportRoute />
+					</>
+				}
+			>
+				<Route index />
+				<Route path=":ticketId" />
+			</Route>
+		</Routes>,
+	);
+	const support = () => screen.getByRole("button", { name: /^Support/ });
+	await waitFor(() => expect(within(support()).getByText("1")).toBeTruthy());
+	const row = await screen.findByRole("link", { name: /Upload stuck/ });
+	expect(within(row).getByTestId("support-unread")).toBeTruthy();
+	expect(row.textContent).toContain("New reply");
+	fireEvent.click(tab(/^Open/));
+	expect(
+		within(screen.getByRole("link", { name: /Invoice/ })).queryByTestId(
+			"support-unread",
+		),
+	).toBeNull();
+	const summaries = () =>
+		calls.filter((c) => c.path === "/v2/support/summary").length;
+	const before = summaries();
+	fireEvent.click(screen.getByRole("link", { name: /Upload stuck/ }));
+	await screen.findByRole("heading", { name: "#12 Upload stuck" });
+	await waitFor(() => expect(summaries()).toBeGreaterThan(before));
+	await waitFor(() => expect(support().textContent).toBe("Support"));
+	fireEvent.click(screen.getByRole("link", { name: "Support" }));
+	const back = await screen.findByRole("link", { name: /Upload stuck/ });
+	await waitFor(() =>
+		expect(within(back).queryByTestId("support-unread")).toBeNull(),
+	);
+});
+
+it("words typed while the ticket is on its way are in the box once it lands", async () => {
+	let land: (t: CustomerTicket) => void = () => {};
+	const calls = fakeApi((c: Call) =>
+		c.method === "POST"
+			? new Promise((r) => {
+					land = r;
+				})
+			: { more: false, next: null, tickets: [] },
+	);
 	renderAt(
 		"/en-US/support",
 		<Routes>
 			<Route path="/:language/support" element={<SupportRoute />} />
 		</Routes>,
 	);
-	await screen.findAllByTestId("support-ticket-row");
-	expect(screen.queryByText(/most recent tickets/)).toBeNull();
+	fireEvent.click(await screen.findByRole("radio", { name: "A question" }));
+	fireEvent.change(screen.getByLabelText("Subject"), {
+		target: { value: "Exports" },
+	});
+	fireEvent.change(screen.getByLabelText("Details"), {
+		target: { value: "Where?" },
+	});
+	fireEvent.click(screen.getByRole("button", { name: "Send" }));
+	await waitFor(() =>
+		expect(calls.some((c) => c.method === "POST")).toBe(true),
+	);
+	fireEvent.change(screen.getByLabelText("Details"), {
+		target: { value: "Where? And can I filter them?" },
+	});
+	await act(async () => {
+		land(ticket({ id: "new", number: 99, subject: "Exports" }));
+		await new Promise((r) => setTimeout(r, 20));
+	});
+	await waitFor(() =>
+		expect(toastSuccess).toHaveBeenCalledWith("Ticket #99 sent."),
+	);
+	expect((screen.getByLabelText("Details") as HTMLTextAreaElement).value).toBe(
+		"Where? And can I filter them?",
+	);
+	expect((screen.getByLabelText("Subject") as HTMLInputElement).value).toBe(
+		"Exports",
+	);
 });
 
 it("an edited resend of a ticket that did reach us says so, shows it, and sends the edit as a new ticket", async () => {
@@ -786,28 +936,4 @@ it("each tab controls a panel that is there, shown or not", async () => {
 		expect(panel?.getAttribute("role")).toBe("tabpanel");
 	}
 	expect(rows()).toEqual(["o1"]);
-});
-
-it("a search past the cap says it covers only the most recent tickets", async () => {
-	const newest = Array.from({ length: 100 }, (_, i) =>
-		ticket({ id: `t${i}`, number: i + 1 }),
-	);
-	fakeApi(() => ({ more: true, tickets: newest }));
-	renderAt(
-		"/en-US/support",
-		<Routes>
-			<Route path="/:language/support" element={<SupportRoute />} />
-		</Routes>,
-	);
-	await screen.findAllByTestId("support-ticket-row");
-	fireEvent.change(screen.getByRole("searchbox", { name: "Search tickets" }), {
-		target: { value: "#4000" },
-	});
-	expect(screen.getByText("No tickets match your search.")).toBeTruthy();
-	expect(
-		screen.getByText("Searching only your 100 most recent tickets."),
-	).toBeTruthy();
-	expect(
-		screen.queryByText("Showing your 100 most recent tickets."),
-	).toBeNull();
 });

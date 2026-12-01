@@ -1,6 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { Loader, Tabs, Text, TextInput, Title } from "@mantine/core";
+import { Button, Loader, Tabs, Text, TextInput, Title } from "@mantine/core";
 import { useDocumentTitle } from "@mantine/hooks";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -65,8 +65,15 @@ export const SupportRoute = () => {
 	}, [open]);
 	// An empty title leaves the open ticket's title in place.
 	useDocumentTitle(open ? "" : t`Support | dembrane`);
-	const { data, isLoading, error, refetch } = useMyTickets();
-	const tickets = data?.tickets;
+	const {
+		data: tickets,
+		isLoading,
+		error,
+		refetch,
+		hasNextPage,
+		fetchNextPage,
+		isFetchingNextPage,
+	} = useMyTickets();
 	const [ask, setAsk] = useState<{ key: number; draft: Compose | null }>({
 		draft: null,
 		key: 0,
@@ -131,7 +138,14 @@ export const SupportRoute = () => {
 							{tickets && (
 								<Desk
 									tickets={tickets}
-									more={!!data?.more}
+									more={
+										hasNextPage
+											? {
+													load: () => fetchNextPage(),
+													loading: isFetchingNextPage,
+												}
+											: null
+									}
 									tab={tab}
 									onTab={setTab}
 									query={query}
@@ -159,8 +173,8 @@ function Desk({
 	fresh,
 }: {
 	tickets: CustomerTicket[];
-	/** Older tickets exist past the ones shown. */
-	more: boolean;
+	/** Older tickets past the ones shown, a page at a time. */
+	more: { load: () => void; loading: boolean } | null;
 	tab: Tab | null;
 	onTab: (tab: Tab) => void;
 	query: string;
@@ -174,7 +188,6 @@ function Desk({
 				<Trans>No tickets yet. Ask us anything, we answer here.</Trans>
 			</Text>
 		);
-	const shown = tickets.length;
 	const by = (k: Tab) => tickets.filter((x) => tabOf(x) === k);
 	const lists = {
 		answered: by("answered"),
@@ -222,11 +235,15 @@ function Desk({
 				</Text>
 			)}
 			{more && (
-				<Text size="xs" c="dimmed" py="sm">
-					{query.trim()
-						? t`Searching only your ${shown} most recent tickets.`
-						: t`Showing your ${shown} most recent tickets.`}
-				</Text>
+				<Button
+					variant="subtle"
+					size="xs"
+					mt="sm"
+					loading={more.loading}
+					onClick={more.load}
+				>
+					<Trans>Show more</Trans>
+				</Button>
 			)}
 		</>
 	);

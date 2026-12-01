@@ -32,13 +32,20 @@ export const MAX_FILES = 4;
 const MAX_FILE_MB = 10;
 
 /** Images waiting to go with a message, added by button or by pasting a screenshot. */
-export function useImageDrafts() {
-	const [files, setFiles] = useState<File[]>([]);
+export function useImageDrafts(
+	initial: readonly File[] = [],
+	/** Told of every change as it happens, even after the composer has gone. */
+	onChange?: (files: readonly File[]) => void,
+) {
+	const [files, setFiles] = useState<File[]>(() => [...initial]);
 	// Changes in one turn build on each other, as a state updater would.
 	const latest = useRef(files);
+	const changed = useRef(onChange);
+	changed.current = onChange;
 	const show = useCallback((next: File[]) => {
 		latest.current = next;
 		setFiles(next);
+		changed.current?.(next);
 	}, []);
 	const resetRef = useRef<() => void>(null);
 	const previews = useMemo(
@@ -93,6 +100,9 @@ export function useImageDrafts() {
 	return {
 		add,
 		clear: () => show([]),
+		/** Takes out these images, e.g. once they were sent. */
+		drop: (sent: readonly File[]) =>
+			show(latest.current.filter((f) => !sent.includes(f))),
 		files,
 		onPaste,
 		previews,

@@ -40,7 +40,6 @@ import type {
 	TaskT,
 } from "../contract/contract.gen";
 import { deliveryFor, InvoiceDelivery } from "../customer/InvoiceDelivery";
-import { Questions } from "../customer/Questions";
 import {
 	dealStageLabel,
 	documentKindLabel,
@@ -62,6 +61,7 @@ import {
 } from "./AcceptedOutsideModals";
 import { EmailCustomerModal, type EmailSubject } from "./EmailCustomerModal";
 import { PushOfferModal } from "./PushOfferModal";
+import { Questions } from "./Questions";
 import { SupportAccess } from "./SupportAccess";
 import { NewTaskModal, SendBackModal } from "./TaskModals";
 import { UploadPdfModal } from "./UploadPdfModal";

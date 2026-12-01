@@ -1,3 +1,4 @@
+import { plural } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import {
 	Alert,
@@ -7,6 +8,7 @@ import {
 	Group,
 	Image,
 	Text,
+	VisuallyHidden,
 } from "@mantine/core";
 import { CheckIcon, InfoIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
@@ -32,6 +34,18 @@ export const SentBefore = ({ children }: { children: ReactNode }) => (
 		<Text size="sm">{children}</Text>
 	</Alert>
 );
+
+/** Images a reload took from a draft, said plainly instead of dropped without a word. */
+export const LostImages = ({ count }: { count: number }) =>
+	count > 0 ? (
+		<Text size="xs" c="dimmed" data-testid="support-images-lost">
+			{plural(count, {
+				one: "Your image was not kept when the page reloaded. Add it again.",
+				other:
+					"Your # images were not kept when the page reloaded. Add them again.",
+			})}
+		</Text>
+	) : null;
 
 export const ResolvedCheck = () => (
 	<CheckIcon size={12} weight="bold" data-testid="support-resolved-check" />
@@ -173,9 +187,22 @@ export function TicketRow({
 				<Text
 					size="sm"
 					truncate
+					fw={ticket.unread ? 600 : undefined}
 					c={ticket.status === "resolved" ? "dimmed" : undefined}
 					style={{ viewTransitionName: gliding ? GLIDE : undefined }}
 				>
+					{ticket.unread && (
+						<>
+							<span
+								className={classes.unread}
+								aria-hidden="true"
+								data-testid="support-unread"
+							/>
+							<VisuallyHidden>
+								<Trans>New reply:</Trans>{" "}
+							</VisuallyHidden>
+						</>
+					)}
 					{ticket.subject}
 				</Text>
 				{last && (

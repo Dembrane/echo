@@ -594,3 +594,20 @@ a.row:hover,
 .aboutClear:hover {
 	background: var(--app-pressed);
 }
+
+/* An address in a message: underlined, and a long one wraps instead of widening the thread. */
+.link {
+	color: var(--app-action);
+	overflow-wrap: anywhere;
+	text-decoration: underline;
+}
+
+/* A reply not yet opened: a square of the action colour before the subject. */
+.unread {
+	background: var(--app-action);
+	display: inline-block;
+	height: 8px;
+	margin-right: 6px;
+	vertical-align: middle;
+	width: 8px;
+}

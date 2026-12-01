@@ -30,17 +30,21 @@ export function listOf(items: string[], locale: string): string {
 /** What goes with a ticket besides what was typed, behind a quiet info control. */
 export function SentAlong({
 	about,
+	page,
 	pages,
 	lastError,
 }: {
 	/** What it is about, as labelled; null when nothing. */
 	about: string | null;
+	/** The page it was sent from, as labelled; null when none goes. */
+	page: string | null;
 	pages: boolean;
 	lastError: boolean;
 }) {
 	const { language } = useLanguage();
 	const parts = [
 		about,
+		page,
 		pages ? t`the pages you visited in the last 30 minutes` : null,
 		t`your browser`,
 		lastError ? t`the last error you saw` : null,

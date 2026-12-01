@@ -48,6 +48,7 @@ import { JoinSupportControl } from "@/routes/admin/JoinSupportControl";
 import { draftId } from "../api";
 import { fullDate, useSupportDates } from "../dates";
 import { CATEGORY_ORDER, categoryLabel, workspaceOption } from "../labels";
+import { Linkified } from "../linkify";
 import {
 	IdeaBadge,
 	MessageImages,
@@ -67,13 +68,14 @@ import {
 	useStaffUpdate,
 } from "./api";
 import {
+	afterSend,
+	draftKey,
 	draftOf,
-	dropDraft,
-	freshDraft,
 	imagesOf,
 	keepDraft,
 	keepImages,
 	type Mode,
+	settleDraft,
 } from "./drafts";
 import classes from "./inbox.module.css";
 import {
@@ -255,12 +257,14 @@ function Author({ message, name }: { message: StaffMessage; name: string }) {
 function Thread({ ticket }: { ticket: StaffTicket }) {
 	const dates = useSupportDates();
 	const scroller = useRef<HTMLDivElement>(null);
+	const atEnd = useRef(true);
 	const count = ticket.messages.length;
-	// Opens at the newest message, and follows a new one.
+	const ownLast = ticket.messages.at(-1)?.mine ?? false;
+	// Opens at the newest message; follows a new one only from the end, or when it is their own.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: scroll on a new message or ticket
 	useEffect(() => {
 		const el = scroller.current;
-		if (el) el.scrollTop = el.scrollHeight;
+		if (el && (atEnd.current || ownLast)) el.scrollTop = el.scrollHeight;
 	}, [ticket.id, count]);
 	// Read to the end, it stays at the end as the composer below grows.
 	useEffect(() => {
@@ -268,15 +272,22 @@ function Thread({ ticket }: { ticket: StaffTicket }) {
 		if (!el) return;
 		let shown = el.clientHeight;
 		const observer = new ResizeObserver(() => {
-			const atEnd = el.scrollHeight - el.scrollTop - shown < 2;
+			const ended = el.scrollHeight - el.scrollTop - shown < 2;
 			shown = el.clientHeight;
-			if (atEnd) el.scrollTop = el.scrollHeight;
+			if (ended) el.scrollTop = el.scrollHeight;
 		});
 		observer.observe(el);
 		return () => observer.disconnect();
 	}, []);
 	return (
-		<div className={classes.scroll} ref={scroller}>
+		<div
+			className={classes.scroll}
+			ref={scroller}
+			onScroll={(e) => {
+				const el = e.currentTarget;
+				atEnd.current = el.scrollHeight - el.scrollTop - el.clientHeight < 2;
+			}}
+		>
 			<ul aria-label={t`Messages`} className={classes.thread}>
 				{ticket.messages.map((m) => {
 					const ours = m.from === "dembrane";
@@ -313,7 +324,7 @@ function Thread({ ticket }: { ticket: StaffTicket }) {
 									style={{ whiteSpace: "pre-wrap" }}
 									data-testid="support-body"
 								>
-									{m.body}
+									<Linkified text={m.body} />
 								</Text>
 								<MessageImages images={m.attachments} />
 							</div>
@@ -365,6 +376,21 @@ function ReplyTo({ ticket }: { ticket: StaffTicket }) {
 	);
 }
 
+/** On a resolved ticket: a reply reopens it, so it never does so unsaid. */
+function Reopens({ resolvedAt }: { resolvedAt: string | null }) {
+	const dates = useSupportDates();
+	const when = resolvedAt ? dates.full(resolvedAt) : null;
+	return (
+		<Text className={classes.to} data-testid="support-staff-resolved">
+			{when ? (
+				<Trans>Resolved {when}. Replying reopens it.</Trans>
+			) : (
+				<Trans>Resolved. Replying reopens it.</Trans>
+			)}
+		</Text>
+	);
+}
+
 function Composer({
 	ticket,
 	openNext,
@@ -377,9 +403,11 @@ function Composer({
 	/** After a reply; a note stays on the ticket. */
 	onSent: () => void;
 }) {
-	// The draft outlives the composer: metrics, another ticket or a reload keep it.
-	const [draft, setDraft] = useState(() => draftOf(ticket.id));
-	useEffect(() => keepDraft(ticket.id, draft), [ticket.id, draft]);
+	// The draft outlives the composer: metrics, another ticket or a reload keep it, for its writer only.
+	const { data: me } = useV2Me();
+	const key = draftKey(me?.directus_user_id ?? "", ticket.id);
+	const [draft, setDraft] = useState(() => draftOf(key));
+	useEffect(() => keepDraft(key, draft), [key, draft]);
 	const { body, mode } = draft;
 	const note = mode === "note";
 	const write = (change: Partial<typeof draft>) =>
@@ -389,12 +417,12 @@ function Composer({
 	// Its images come back once, then follow every change.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: follows the images alone
 	useEffect(() => {
-		const kept = imagesOf(ticket.id);
+		const kept = imagesOf(key);
 		if (!restored.current && kept.length) images.add([...kept]);
-		else keepImages(ticket.id, images.files);
+		else keepImages(key, images.files);
 		restored.current = true;
 	}, [images.files]);
-	const send = useStaffMessage(ticket.id, () => dropDraft(ticket.id));
+	const send = useStaffMessage(ticket.id, (sent) => settleDraft(key, sent));
 	// Buttons stay pressable; the last press with nothing written says so.
 	const [empty, setEmpty] = useState(false);
 	const post = (resolve: boolean) => {
@@ -409,9 +437,10 @@ function Composer({
 					if (errorCode(e) === "support.duplicate_id") write({ id: draftId() });
 				},
 				onSuccess: () => {
-					// New id; a note keeps note mode so no remark reaches the customer by mistake.
-					write({ ...freshDraft(), mode });
+					setDraft((d) => afterSend(d, body));
+					// The images settleDraft left: those added meanwhile.
 					images.clear();
+					images.add([...imagesOf(key)]);
 					if (!note) onSent();
 				},
 			},
@@ -443,6 +472,9 @@ function Composer({
 					</Tabs.Tab>
 				</Tabs.List>
 			</Tabs>
+			{!note && ticket.status === "resolved" && (
+				<Reopens resolvedAt={ticket.resolved_at} />
+			)}
 			{open &&
 				(note ? (
 					<Text className={classes.to}>

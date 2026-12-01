@@ -4,7 +4,6 @@ import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import { provideContactSupport } from "@/components/error/contactSupport";
 import { renderAt, setupDom } from "@/features/support/testing";
 import { ApiRequestError } from "@/lib/errors/read";
-import * as fx from "../contract/fixtures.gen";
 
 const mutation = vi.hoisted(() => ({
 	error: null as unknown,
@@ -15,7 +14,7 @@ vi.mock("../api/hooks", () => ({
 	useAccountsMutation: () => mutation,
 }));
 
-const { Questions, AskForm } = await import("./Questions");
+const { AskForm } = await import("./Questions");
 
 beforeAll(setupDom);
 afterEach(() => {
@@ -41,35 +40,6 @@ const ask = (side: "customer" | "staff") => {
 		target: { value: "Which address?" },
 	});
 };
-
-it("staff see who wrote each customer message and answer with Reply and resolve", () => {
-	const [asked, answered] = fx.ticket.messages;
-	const ticket = {
-		...fx.ticket,
-		messages: [
-			{ ...asked, author_name: "Anna Admin" },
-			answered,
-			{
-				...asked,
-				author_name: null,
-				id: "0199a1ba-0000-7000-8000-000000000003",
-			},
-		],
-	} as typeof fx.ticket;
-	renderAt(
-		"/en-US/admin/accounts/x",
-		<Questions orgId="org" tickets={[ticket]} />,
-	);
-	fireEvent.click(screen.getByText(fx.ticket.subject));
-	const labels = screen
-		.getAllByText(/ · /)
-		.map((el) => el.textContent?.split(" · ")[0]);
-	expect(labels).toEqual(["Anna Admin", "dembrane", "Customer"]);
-	expect(
-		screen.getByRole("button", { name: "Reply and resolve" }),
-	).toBeTruthy();
-	expect(screen.queryByText("Reply and close")).toBeNull();
-});
 
 it("a question that failed to send keeps what was written and offers Try again, not Contact support", async () => {
 	const stop = provideContactSupport(() => {});

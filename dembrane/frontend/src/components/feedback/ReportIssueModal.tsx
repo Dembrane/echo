@@ -15,7 +15,6 @@ import { useLayoutEffect, useRef } from "react";
 import {
 	AddImagesButton,
 	ImageDraftList,
-	useImageDrafts,
 } from "@/components/common/ImageDrafts";
 import { I18nLink } from "@/components/common/i18nLink";
 import { toast } from "@/components/common/Toaster";
@@ -31,6 +30,7 @@ import {
 import { clientContext } from "@/features/support/client";
 import { useDraft } from "@/features/support/draft";
 import { categoryLabel } from "@/features/support/labels";
+import { LostImages } from "@/features/support/parts";
 import { SentAlong } from "@/features/support/SentAlong";
 import { useTrail } from "@/features/support/trail";
 import { ApiRequestError } from "@/lib/errors/read";
@@ -62,7 +62,7 @@ export const ReportIssueModal = ({
 	const category =
 		CATEGORIES.find((k) => k === draft.fields.category) ?? "problem";
 	const message = draft.fields.message;
-	const images = useImageDrafts();
+	const images = draft.images;
 	// Another place may have written the draft while this one was closed.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: on opening alone
 	useLayoutEffect(() => {
@@ -72,7 +72,11 @@ export const ReportIssueModal = ({
 	// A send can land after the dialog closed, when no close animation is left to wait for.
 	const isOpen = useRef(opened);
 	isOpen.current = opened;
-	const mutation = useReportFeedback(draft.markSent);
+	// False when words were typed while it went: those stay, in the open dialog.
+	const done = useRef(true);
+	const mutation = useReportFeedback((v) => {
+		done.current = draft.sent({ message: v.message }, v.files);
+	});
 	const trail = useTrail();
 	// Dictation lands in the textarea to be read over, never sent on its own.
 	const voice = useVoiceTranscription({
@@ -102,7 +106,6 @@ export const ReportIssueModal = ({
 		if (!sent.current) return;
 		sent.current = false;
 		draft.clear();
-		images.clear();
 	};
 
 	const handleSubmit = () => {
@@ -136,10 +139,7 @@ export const ReportIssueModal = ({
 						toast.error(t`Could not send your feedback. Try again`);
 					}
 				},
-				onSuccess: (result) => {
-					const attachmentCount = images.files.length;
-					sent.current = true;
-					if (!isOpen.current) afterClose();
+				onSuccess: (result, { files }) => {
 					// A function, not an element: Sonner shows an element without its icon and title.
 					toast.success(() => (
 						<Trans>
@@ -154,16 +154,19 @@ export const ReportIssueModal = ({
 							.
 						</Trans>
 					));
-					handleClose();
 					try {
 						posthog.capture("issue_report_submitted", {
-							attachment_count: attachmentCount,
+							attachment_count: files.length,
 							category,
 							ticket_id: result.ticket_id,
 						});
 					} catch {
 						// analytics must never block the confirmation
 					}
+					if (!done.current) return;
+					sent.current = true;
+					if (!isOpen.current) afterClose();
+					handleClose();
 				},
 			},
 		);
@@ -208,6 +211,7 @@ export const ReportIssueModal = ({
 					testIdPrefix="report-issue"
 				/>
 				<ImageDraftList drafts={images} />
+				<LostImages count={draft.lostImages} />
 				<Group justify="flex-start" gap="sm">
 					<Button
 						variant="filled"
@@ -229,6 +233,7 @@ export const ReportIssueModal = ({
 				</Text>
 				<SentAlong
 					about={null}
+					page={t`the address of this page`}
 					pages={!!trail?.pages.length}
 					lastError={!!recentError()}
 				/>

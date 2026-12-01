@@ -45,7 +45,7 @@ export function TalkToUs({
 	const [feedback, setFeedback] = useState(false);
 	const [sentId, setSentId] = useState<string | null>(null);
 	const { language } = useParams();
-	const mine = useMyTickets().data?.tickets;
+	const mine = useMyTickets().data;
 	const refresh = useRefreshMyTickets();
 	const { pathname } = useLocation();
 	const tickets = mine?.filter((t) => t.org?.id === orgId) ?? [];

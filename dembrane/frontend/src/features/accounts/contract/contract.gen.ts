@@ -1395,9 +1395,11 @@ export const ReviewTaskRequest = z.object({
 });
 
 export const StaffTicketOpenRequest = z.object({ subject: text(255), body: text(8000) });
+/** `id` as on TicketOpenRequest, for this one message. */
 export const StaffReplyRequest = z.object({
   body: text(8000),
   close: z.boolean().default(false),
+  id: Uuid.optional(),
 });
 
 // ── the signed-in person's tasks across organisations ───────────────────

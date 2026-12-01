@@ -612,7 +612,7 @@ msgstr "Може редагувати"
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:266
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:329
 #: src/features/accounts/customer/WhoSigns.tsx:517
-#: src/features/accounts/customer/Questions.tsx:242
+#: src/features/accounts/customer/Questions.tsx:93
 #: src/features/accounts/customer/BillingForm.tsx:551
 #: src/features/accounts/customer/room/FirstVisitQuestion.tsx:100
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:428
@@ -891,8 +891,8 @@ msgid "Custom"
 msgstr "Індивідуальний"
 
 #: src/features/accounts/format.ts:121
+#: src/features/accounts/staff/Questions.tsx:142
 #: src/features/accounts/staff/AccountCardRoute.tsx:1022
-#: src/features/accounts/customer/Questions.tsx:124
 msgid "Customer"
 msgstr "Клієнт"
 
@@ -1674,7 +1674,7 @@ msgstr "Чи можете ви також надати згоду на обро�
 msgid "Members"
 msgstr "Учасники"
 
-#: src/features/accounts/customer/Questions.tsx:221
+#: src/features/accounts/customer/Questions.tsx:72
 msgid "Message"
 msgstr "Повідомлення"
 
@@ -1717,7 +1717,7 @@ msgstr "Нове демо"
 msgid "New demo | dembrane"
 msgstr "Нове демо | dembrane"
 
-#: src/features/accounts/customer/Questions.tsx:47
+#: src/features/accounts/staff/Questions.tsx:46
 msgid "New message"
 msgstr "Нове повідомлення"
 
@@ -1809,7 +1809,7 @@ msgstr "Варіантів не вибрано. Разом {total} з ПДВ."
 msgid "No organisations match."
 msgstr "Жодної організації не знайдено."
 
-#: src/features/accounts/customer/Questions.tsx:58
+#: src/features/accounts/staff/Questions.tsx:57
 msgid "No questions yet."
 msgstr "Запитань ще немає."
 
@@ -2366,7 +2366,7 @@ msgstr "Запитання відкрито"
 msgid "Question sent. Follow it on <0>Support</0>."
 msgstr "Запитання надіслано. Стежте за ним у розділі <0>Підтримка</0>."
 
-#: src/features/accounts/customer/Questions.tsx:37
+#: src/features/accounts/staff/Questions.tsx:36
 msgid "Questions"
 msgstr "Запитання"
 
@@ -2478,8 +2478,8 @@ msgstr "Замість {now}"
 msgid "Replies come by email and in Support."
 msgstr "Відповіді надходять на пошту та в Підтримку."
 
-#: src/features/accounts/customer/Questions.tsx:133
-#: src/features/accounts/customer/Questions.tsx:156
+#: src/features/accounts/staff/Questions.tsx:151
+#: src/features/accounts/staff/Questions.tsx:176
 #: src/features/accounts/customer/NextSteps.tsx:342
 msgid "Reply"
 msgstr "Відповісти"
@@ -2488,7 +2488,7 @@ msgstr "Відповісти"
 #~ msgid "Reply and close"
 #~ msgstr "Відповісти та закрити"
 
-#: src/features/accounts/customer/Questions.tsx:147
+#: src/features/accounts/staff/Questions.tsx:167
 msgid "Reply and resolve"
 msgstr "Відповісти й вирішити"
 
@@ -2628,7 +2628,7 @@ msgstr "Виберіть поле, щоб налаштувати його тип
 
 #: src/features/accounts/staff/EmailCustomerModal.tsx:131
 #: src/features/accounts/staff/AccountCardRoute.tsx:264
-#: src/features/accounts/customer/Questions.tsx:250
+#: src/features/accounts/customer/Questions.tsx:101
 #: src/features/accounts/customer/NextSteps.tsx:679
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:289
 msgid "Send"
@@ -2970,7 +2970,7 @@ msgstr "Крок {count} з 2"
 
 #: src/features/accounts/staff/SendOfferModals.tsx:156
 #: src/features/accounts/staff/SendOfferModals.tsx:168
-#: src/features/accounts/customer/Questions.tsx:213
+#: src/features/accounts/customer/Questions.tsx:64
 msgid "Subject"
 msgstr "Тема"
 
@@ -3632,7 +3632,7 @@ msgstr "Ми надіслали {offerName} на {offerEmail} посилання
 msgid "We found you in the Peppol directory ({id})."
 msgstr "Ми знайшли вас у каталозі Peppol ({id})."
 
-#: src/features/accounts/customer/Questions.tsx:232
+#: src/features/accounts/customer/Questions.tsx:83
 msgid "We got your earlier version of this question. Send again to send this version as a new question."
 msgstr "Ми отримали вашу попередню версію цього запитання. Надішліть ще раз, щоб надіслати цю версію як нове запитання."
 
@@ -3766,7 +3766,7 @@ msgstr "Відкликано"
 msgid "Workspace"
 msgstr "Робочий простір"
 
-#: src/features/accounts/customer/Questions.tsx:134
+#: src/features/accounts/staff/Questions.tsx:152
 msgid "Write a reply"
 msgstr "Написати відповідь"
 
@@ -3915,7 +3915,7 @@ msgstr "Ваш власний рядок (необов'язково)"
 msgid "Your PO number is empty."
 msgstr "Номер замовлення не вказано."
 
-#: src/features/accounts/customer/Questions.tsx:221
+#: src/features/accounts/customer/Questions.tsx:72
 msgid "Your question"
 msgstr "Ваше запитання"
 

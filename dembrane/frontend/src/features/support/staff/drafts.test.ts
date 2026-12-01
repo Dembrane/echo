@@ -1,9 +1,21 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it } from "vitest";
 import { emitAuthCacheBoundary } from "@/lib/authCacheBoundary";
-import { draftOf, freshDraft, imagesOf, keepDraft, keepImages } from "./drafts";
+import {
+	draftKey,
+	draftOf,
+	freshDraft,
+	imagesOf,
+	keepDraft,
+	keepImages,
+} from "./drafts";
 
-afterEach(() => sessionStorage.clear());
+afterEach(() => {
+	emitAuthCacheBoundary();
+	sessionStorage.clear();
+});
+
+const shot = () => new File(["png"], "shot.png", { type: "image/png" });
 
 it("forgets staff drafts and their images when someone signs out", () => {
 	const kept = {
@@ -11,14 +23,36 @@ it("forgets staff drafts and their images when someone signs out", () => {
 		body: "Half an answer",
 		mode: "note" as const,
 	};
-	keepDraft("t1", kept);
-	keepImages("t1", [new File(["png"], "shot.png", { type: "image/png" })]);
-	expect(draftOf("t1")).toEqual(kept);
+	const ada = draftKey("ada", "t1");
+	keepDraft(ada, kept);
+	keepImages(ada, [shot()]);
+	expect(draftOf(ada)).toEqual(kept);
 
 	emitAuthCacheBoundary();
 
-	expect(draftOf("t1").body).toBe("");
-	expect(draftOf("t1").id).not.toBe(kept.id);
-	expect(imagesOf("t1")).toEqual([]);
+	expect(draftOf(ada).body).toBe("");
+	expect(draftOf(ada).id).not.toBe(kept.id);
+	expect(imagesOf(ada)).toEqual([]);
 	expect(sessionStorage.length).toBe(0);
+});
+
+it("keeps each writer's drafts apart and, at sign-in, only the one who signed in", () => {
+	const ada = draftKey("ada", "t1");
+	const kim = draftKey("kim", "t1");
+	keepDraft(ada, { ...freshDraft(), body: "Ada's answer" });
+	keepImages(ada, [shot()]);
+	keepDraft(kim, { ...freshDraft(), body: "Kim's answer" });
+	keepImages(kim, [shot()]);
+	expect(draftOf(kim).body).toBe("Kim's answer");
+
+	emitAuthCacheBoundary({ signedIn: "ada" });
+	expect(draftOf(ada).body).toBe("Ada's answer");
+	expect(imagesOf(ada)).toHaveLength(1);
+	expect(draftOf(kim).body).toBe("");
+	expect(imagesOf(kim)).toEqual([]);
+
+	// A session that ran out keeps them for the writer's return.
+	emitAuthCacheBoundary("expired");
+	expect(draftOf(ada).body).toBe("Ada's answer");
+	expect(imagesOf(ada)).toHaveLength(1);
 });

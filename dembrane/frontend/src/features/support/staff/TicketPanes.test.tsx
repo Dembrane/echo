@@ -1777,3 +1777,166 @@ it("writes and resends without randomUUID, which a non-secure page lacks", async
 		Reflect.deleteProperty(crypto, "randomUUID");
 	}
 });
+
+it("says on a resolved ticket that a reply reopens it, before staff write; a note does not", async () => {
+	show(
+		staffTicket({
+			resolved_at: "2026-11-24T12:00:00.000Z",
+			status: "resolved",
+		}),
+	);
+	expect(
+		(await screen.findByTestId("support-staff-resolved")).textContent,
+	).toMatch(/^Resolved Nov 24, .+\. Replying reopens it\.$/);
+	fireEvent.click(screen.getByRole("tab", { name: "Internal note" }));
+	expect(screen.queryByTestId("support-staff-resolved")).toBeNull();
+	cleanup();
+	show(staffTicket());
+	await startWriting();
+	expect(screen.queryByTestId("support-staff-resolved")).toBeNull();
+});
+
+it("opens web addresses in a message in a new tab and shows any markup as text", async () => {
+	const body =
+		"Broken on https://dashboard.dembrane.com/p/1. Also <b>this</b> javascript:alert(1)";
+	show(staffTicket({ messages: [staffMessage({ body })] }));
+	const link = await screen.findByRole("link", {
+		name: "https://dashboard.dembrane.com/p/1",
+	});
+	expect(link.getAttribute("href")).toBe("https://dashboard.dembrane.com/p/1");
+	expect(link.getAttribute("target")).toBe("_blank");
+	expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+	const shown = screen.getByTestId("support-body");
+	expect(shown.textContent).toBe(body);
+	expect(within(shown).getAllByRole("link")).toHaveLength(1);
+});
+
+it("keeps what staff typed while a note was sending and sends it later under a new id", async () => {
+	const answer = later<StaffTicket>();
+	let held = true;
+	const calls = show(staffTicket(), {
+		answer: (c) => (c.method === "POST" && held ? answer.promise : undefined),
+	});
+	fireEvent.click(await screen.findByRole("tab", { name: "Internal note" }));
+	const box = screen.getByLabelText("Message");
+	fireEvent.change(box, { target: { value: "Checked the logs." } });
+	fireEvent.click(screen.getByRole("button", { name: "Add internal note" }));
+	await waitFor(() => expect(posts(calls)).toHaveLength(1));
+	fireEvent.change(box, {
+		target: { value: "Checked the logs. Nothing there." },
+	});
+	held = false;
+	answer.release(
+		staffTicket({
+			messages: [
+				staffMessage(),
+				staffMessage({
+					author_name: "Sam Staff",
+					body: "Checked the logs.",
+					from: "dembrane",
+					id: "m2",
+					mine: true,
+					visibility: "internal_note",
+				}),
+			],
+			version: 2,
+		}),
+	);
+	expect(await screen.findByText("Checked the logs.")).toBeTruthy();
+	expect(box).toHaveProperty("value", "Checked the logs. Nothing there.");
+	fireEvent.click(screen.getByRole("button", { name: "Add internal note" }));
+	await waitFor(() => expect(posts(calls)).toHaveLength(2));
+	const [first, again] = posts(calls).map(
+		(c) => c.body as { id: string; body: string },
+	);
+	expect(again?.body).toBe("Checked the logs. Nothing there.");
+	expect(again?.id).toMatch(UUID);
+	expect(again?.id).not.toBe(first?.id);
+});
+
+it("follows new messages only while staff are at the end of the thread, and always their own", async () => {
+	vi.useFakeTimers({ shouldAdvanceTime: true });
+	const customer = (n: number) =>
+		staffMessage({ body: `Customer ${n}`, id: `c${n}` });
+	let latest = staffTicket();
+	show(() => latest);
+	const list = await screen.findByRole("list", { name: "Messages" });
+	const scroller = list.parentElement as HTMLElement;
+	const sized = (height: number) =>
+		Object.defineProperty(scroller, "scrollHeight", {
+			configurable: true,
+			value: height,
+		});
+	Object.defineProperty(scroller, "clientHeight", {
+		configurable: true,
+		value: 300,
+	});
+	const scrollTo = (top: number) => {
+		scroller.scrollTop = top;
+		fireEvent.scroll(scroller);
+	};
+	const poll = async (t: StaffTicket, height: number, text: string) => {
+		latest = t;
+		sized(height);
+		await act(() => vi.advanceTimersByTimeAsync(30_000));
+		await screen.findByText(text);
+	};
+	sized(900);
+	// Scrolled up to read: a polled message leaves the place as it is.
+	scrollTo(100);
+	await poll(
+		staffTicket({ messages: [staffMessage(), customer(1)], version: 2 }),
+		1000,
+		"Customer 1",
+	);
+	expect(scroller.scrollTop).toBe(100);
+	// Back at the end: the next one comes into view.
+	scrollTo(700);
+	await poll(
+		staffTicket({
+			messages: [staffMessage(), customer(1), customer(2)],
+			version: 3,
+		}),
+		1100,
+		"Customer 2",
+	);
+	expect(scroller.scrollTop).toBe(1100);
+	// Their own message shows even from up the thread.
+	scrollTo(100);
+	await poll(
+		staffTicket({
+			messages: [
+				staffMessage(),
+				customer(1),
+				customer(2),
+				staffMessage({
+					author_name: "Sam Staff",
+					body: "My own reply",
+					from: "dembrane",
+					id: "s1",
+					mine: true,
+				}),
+			],
+			version: 4,
+		}),
+		1200,
+		"My own reply",
+	);
+	expect(scroller.scrollTop).toBe(1200);
+});
+
+it("shows a draft only to the staff member who wrote it", async () => {
+	show(staffTicket());
+	fireEvent.change(await screen.findByLabelText("Message"), {
+		target: { value: "Sam's half answer" },
+	});
+	cleanup();
+	show(staffTicket(), { me: { ...staffMe, directus_user_id: KIM } });
+	expect(await screen.findByLabelText("Message")).toHaveProperty("value", "");
+	cleanup();
+	show(staffTicket());
+	expect(await screen.findByLabelText("Message")).toHaveProperty(
+		"value",
+		"Sam's half answer",
+	);
+});

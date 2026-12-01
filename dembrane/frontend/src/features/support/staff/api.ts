@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+	useInfiniteQuery,
+	useMutation,
+	useQuery,
+	useQueryClient,
+} from "@tanstack/react-query";
 import { apiJson } from "@/lib/apiJson";
 import { errorCode } from "@/lib/errors/read";
 import {
@@ -153,6 +158,8 @@ export interface InboxList {
 	org: { id: string; name: string } | null;
 	/** More tickets match than the list carries. */
 	more: boolean;
+	/** Where the next page starts; null at the end. */
+	next: string | null;
 }
 
 export interface InboxFilter {
@@ -162,25 +169,37 @@ export interface InboxFilter {
 	category: CategoryFilter | "";
 }
 
+/** The list page by page; `data` is every page so far as one list. */
 export const useInbox = (
 	{ queue, q, org, category }: InboxFilter,
 	enabled = true,
 ) =>
-	useQuery({
+	useInfiniteQuery({
 		enabled,
-		queryFn: ({ signal }) =>
+		// An older API sends no `next`: the list then ends at its first page.
+		getNextPageParam: (last: InboxList) => last.next ?? null,
+		initialPageParam: "",
+		queryFn: ({ pageParam, signal }) =>
 			apiJson<InboxList>(
 				`${BASE}/tickets?${new URLSearchParams({
 					...(q && { q }),
 					...(org && { org }),
 					...(category && { category }),
 					queue,
+					...(pageParam && { before: pageParam }),
 				})}`,
 				{ signal },
 			),
 		queryKey: [...inboxKey, queue, q, org, category],
 		refetchInterval: LIVE,
+		select: ({ pages }) =>
+			pages.reduce((all, page) => ({
+				...page,
+				tickets: [...all.tickets, ...page.tickets],
+			})),
 	});
+
+export type InboxQuery = ReturnType<typeof useInbox>;
 
 export const useSupportMetrics = (months = 6) =>
 	useQuery({
@@ -286,7 +305,10 @@ export interface StaffMessageSend {
 }
 
 /** `onSent` runs even when the composer has gone, e.g. staff opened another ticket mid-send. */
-export const useStaffMessage = (id: string, onSent?: () => void) =>
+export const useStaffMessage = (
+	id: string,
+	onSent?: (sent: StaffMessageSend) => void,
+) =>
 	useStaffChange(
 		({ files, ...m }: StaffMessageSend, version) =>
 			apiJson<StaffTicket>(`${BASE}/tickets/${id}/messages`, {
