@@ -1746,9 +1746,15 @@ export const deleteProjectById = async (projectId: string) => {
 	return api.delete(`/projects/${projectId}`);
 };
 
-export const deleteConversationById = async (conversationId: string) => {
+export const deleteConversationById = async (
+	conversationId: string,
+	options: { deleteReports?: boolean } = {},
+) => {
 	// Callers present the error with the error presenter (lib/errors).
-	return api.delete(`/conversations/${conversationId}`);
+	const path = `/conversations/${conversationId}`;
+	return options.deleteReports
+		? api.delete(path, { params: { delete_reports: true } })
+		: api.delete(path);
 };
 
 // check if the participant is eligible to unsubscribe

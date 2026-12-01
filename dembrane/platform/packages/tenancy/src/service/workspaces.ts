@@ -8,6 +8,7 @@ import {
   newId,
   StatusError,
 } from "@dembrane/core";
+import { noteDeletion } from "@dembrane/db";
 import type { Signed } from "@dembrane/http";
 import { localeOfEmail, localesOfAppUsers } from "@dembrane/i18n";
 import { isoTimestamp } from "@dembrane/legacy-shape";
@@ -487,6 +488,12 @@ export function workspaceService(deps: TenancyDeps) {
       await db.transaction(async (tx) => {
         await updateWorkspace(tx, ctx.workspaceId, { deleted_at: iso(now), updated_at: iso(now) });
         await deleteSampleProjects(tx, ctx.workspaceId, iso(now));
+        await noteDeletion(tx, {
+          objectType: "workspace",
+          objectId: ctx.workspaceId,
+          requestedBy: ctx.who.appUserId,
+          at: iso(now),
+        });
         const account = await billingAccountById(tx, ws?.billing_account_id);
         if (account) await reconcileSeats(deps.jobs, tx, account.id);
       });

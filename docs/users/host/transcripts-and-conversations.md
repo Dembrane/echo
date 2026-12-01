@@ -113,12 +113,13 @@ moving and deleting go one conversation at a time. See [chat and Ask](./chat-and
 - "Move to another project" sends one conversation to another project you can edit. Its tags,
   chats and outcomes stay with it. A conversation cannot move into or out of a workspace you
   run for an external client.
-- "Delete conversation" cannot be undone. Admins and members can delete. The conversation
-  leaves every list.
+- "Delete conversation" takes it out of every list at once. Admins and members can delete.
+  A workspace admin can restore it from "Deleted data" for the number of days your
+  organisation set. See [deleted data](./deleted-data.md).
 
 > [!NOTE]
-> Deleting does not give hours back. A deleted conversation still counts toward the free
-> plan's hour, and stays in the project's usage under "Deleted".
+> Deleting does not give hours back: a deleted conversation still counts toward the free
+> plan's hour. Once it is permanently deleted, it no longer appears in the usage figures.
 
 ## Download
 

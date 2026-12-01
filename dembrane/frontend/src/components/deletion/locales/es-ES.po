@@ -1,0 +1,367 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-01 02:15+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: es-ES\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Plural-Forms: \n"
+
+#: src/components/deletion/DeletedItemsList.tsx:189
+#~ msgid "{backupDays, plural, one {Copies in backups expire # day later.} other {Copies in backups expire # days later.}}"
+#~ msgstr "{backupDays, plural, one {Las copias de seguridad caducan # día después.} other {Las copias de seguridad caducan # días después.}}"
+
+#: src/components/deletion/BulkDelete.tsx:153
+msgid "{count, plural, =0 {No conversation matches.} one {# conversation matches.} other {# conversations match.}}"
+msgstr "{count, plural, =0 {Ninguna conversación coincide.} one {# conversación coincide.} other {# conversaciones coinciden.}}"
+
+#: src/components/deletion/BulkDelete.tsx:183
+msgid "{count, plural, one {Delete # conversation} other {Delete # conversations}}"
+msgstr "{count, plural, one {Eliminar # conversación} other {Eliminar # conversaciones}}"
+
+#: src/components/deletion/DeletionPanels.tsx:131
+#~ msgid "{days, plural, one {A shorter window also applies to items that are already deleted. Those deleted more than # day ago can no longer be restored.} other {A shorter window also applies to items that are already deleted. Those deleted more than # days ago can no longer be restored.}}"
+#~ msgstr "{days, plural, one {Un plazo más corto también se aplica a los elementos ya eliminados. Los eliminados hace más de # día ya no se podrán restaurar.} other {Un plazo más corto también se aplica a los elementos ya eliminados. Los eliminados hace más de # días ya no se podrán restaurar.}}"
+
+#: src/components/deletion/DeletionPanels.tsx:119
+#~ msgid "{days, plural, one {A shorter window also applies to items that are already deleted. Those deleted more than # day ago will be permanently deleted within a day.} other {A shorter window also applies to items that are already deleted. Those deleted more than # days ago will be permanently deleted within a day.}}"
+#~ msgstr "{days, plural, one {Un plazo más corto también se aplica a los elementos ya eliminados. Los eliminados hace más de # día se eliminarán definitivamente en el plazo de un día.} other {Un plazo más corto también se aplica a los elementos ya eliminados. Los eliminados hace más de # días se eliminarán definitivamente en el plazo de un día.}}"
+
+#: src/components/deletion/DeletionNotice.tsx:97
+msgid "{days, plural, one {A workspace admin can restore it for # day.} other {A workspace admin can restore it for # days.}}"
+msgstr "{days, plural, one {Un administrador del espacio de trabajo puede restaurarlo durante # día.} other {Un administrador del espacio de trabajo puede restaurarlo durante # días.}}"
+
+#: src/components/deletion/DeletionNotice.tsx:91
+msgid "{days, plural, one {An organisation admin can restore it for # day.} other {An organisation admin can restore it for # days.}}"
+msgstr "{days, plural, one {Un administrador de la organización puede restaurarlo durante # día.} other {Un administrador de la organización puede restaurarlo durante # días.}}"
+
+#: src/components/deletion/DeletionPanels.tsx:126
+msgid "{days, plural, one {Items deleted more than # day ago can no longer be restored.} other {Items deleted more than # days ago can no longer be restored.}}"
+msgstr "{days, plural, one {Los elementos eliminados hace más de # día ya no se pueden restaurar.} other {Los elementos eliminados hace más de # días ya no se pueden restaurar.}}"
+
+#: src/components/deletion/DeletionPanels.tsx:117
+msgid "{days, plural, one {Items deleted more than # day ago will be deleted permanently within a day.} other {Items deleted more than # days ago will be deleted permanently within a day.}}"
+msgstr "{days, plural, one {Los elementos eliminados hace más de # día se eliminarán definitivamente en el plazo de un día.} other {Los elementos eliminados hace más de # días se eliminarán definitivamente en el plazo de un día.}}"
+
+#: src/components/deletion/BulkDelete.tsx:59
+msgid "{deleted, plural, one {# conversation deleted} other {# conversations deleted}}"
+msgstr "{deleted, plural, one {# conversación eliminada} other {# conversaciones eliminadas}}"
+
+#: src/components/deletion/DeletedItemsList.tsx:189
+msgid "{name} and everything in it will be deleted for good. This cannot be undone."
+msgstr "{name} y todo su contenido se eliminarán definitivamente. Esta acción no se puede deshacer."
+
+#: src/components/deletion/DeletedItemsList.tsx:176
+#~ msgid "{name} and the reports and analysis made from it will be deleted for good. This cannot be undone."
+#~ msgstr "{name} y los informes y análisis creados a partir de ella se eliminarán definitivamente. Esta acción no se puede deshacer."
+
+#: src/components/deletion/DeletedItemsList.tsx:177
+msgid "{name}, its recording and its transcript will be deleted for good. This cannot be undone."
+msgstr "{name}, su grabación y su transcripción se eliminarán definitivamente. Esta acción no se puede deshacer."
+
+#: src/components/deletion/DeletionPanels.tsx:165
+msgid "0 to 30 days."
+msgstr "De 0 a 30 días."
+
+#: src/components/deletion/DeletionPanels.tsx:170
+#~ msgid "0 to 30. With 0 nothing can be restored."
+#~ msgstr "De 0 a 30. Con 0 no se puede restaurar nada."
+
+#: src/components/deletion/DeletionPanels.tsx:183
+#~ msgid "A change also applies to items that are already deleted."
+#~ msgstr "Un cambio también se aplica a los elementos ya eliminados."
+
+#: src/components/deletion/DeletionPanels.tsx:114
+#~ msgid "A shorter window also applies to items that are already deleted. All of them will be permanently deleted within a day."
+#~ msgstr "Un plazo más corto también se aplica a los elementos ya eliminados. Todos se eliminarán definitivamente en el plazo de un día."
+
+#: src/components/deletion/DeletionPanels.tsx:126
+#~ msgid "A shorter window also applies to items that are already deleted. None of them can be restored."
+#~ msgstr "Un plazo más corto también se aplica a los elementos ya eliminados. Ninguno se podrá restaurar."
+
+#: src/components/deletion/DeletionNotice.tsx:123
+msgid "After that it is permanently deleted, with everything in it."
+msgstr "Después se elimina definitivamente, con todo su contenido."
+
+#: src/components/deletion/DeletionNotice.tsx:113
+msgid "After that it is permanently deleted, with its recording and transcript. Its quotes are removed from analysis."
+msgstr "Después se elimina definitivamente, con su grabación y transcripción. Sus citas se quitan del análisis."
+
+#: src/components/deletion/DeletionPanels.tsx:113
+msgid "All deleted items will be deleted permanently within a day."
+msgstr "Todos los elementos eliminados se eliminarán definitivamente en el plazo de un día."
+
+#: src/components/deletion/DeletionLog.tsx:76
+msgid "All types"
+msgstr "Todos los tipos"
+
+#: src/components/deletion/DeletionPanels.tsx:65
+msgid "Also creation date, length, language and project ID"
+msgstr "También la fecha de creación, la duración, el idioma y el ID del proyecto"
+
+#: src/components/deletion/DeletionNotice.tsx:70
+msgid "Also delete reports that used it"
+msgstr "Eliminar también los informes que la usaron"
+
+#: src/components/deletion/DeletionNotice.tsx:68
+msgid "Also delete reports that used them"
+msgstr "Eliminar también los informes que las usaron"
+
+#: src/components/deletion/DeletionPanels.tsx:70
+msgid "Also the title, which can contain a name"
+msgstr "También el título, que puede contener un nombre"
+
+#: src/components/deletion/DeletedItemsList.tsx:223
+msgid "Being deleted permanently"
+msgstr "Eliminándose definitivamente"
+
+#: src/components/deletion/DeletedDataNotice.tsx:30
+#~ msgid "Built partly on data that has since been deleted."
+#~ msgstr "Elaborado en parte con datos que se han eliminado desde entonces."
+
+#: src/components/deletion/DeletedItemsList.tsx:66
+msgid "Bulk delete undone"
+msgstr "Eliminación masiva deshecha"
+
+#: src/components/deletion/DeletedItemsList.tsx:225
+msgid "Can be restored until {until}"
+msgstr "Se puede restaurar hasta {until}"
+
+#: src/components/deletion/format.tsx:9
+#: src/components/deletion/DeletionLog.tsx:78
+msgid "Conversation"
+msgstr "Conversación"
+
+#: src/components/deletion/BulkDelete.tsx:121
+msgid "Conversation ended before"
+msgstr "Conversación terminada antes de"
+
+#: src/components/deletion/BulkDelete.tsx:147
+msgid "Could not delete conversations"
+msgstr "No se pudieron eliminar las conversaciones"
+
+#: src/components/deletion/DeletedItemsList.tsx:108
+msgid "Could not load deleted items"
+msgstr "No se pudieron cargar los elementos eliminados"
+
+#: src/components/deletion/DeletionLog.tsx:101
+msgid "Could not load the deletion log"
+msgstr "No se pudo cargar el registro de eliminaciones"
+
+#: src/components/deletion/BulkDelete.tsx:141
+msgid "Count conversations"
+msgstr "Contar conversaciones"
+
+#: src/components/deletion/DeletionPanels.tsx:164
+msgid "Days before a deleted item is deleted permanently"
+msgstr "Días antes de eliminar definitivamente un elemento eliminado"
+
+#: src/components/deletion/BulkDelete.tsx:85
+msgid "Delete conversations in bulk"
+msgstr "Eliminar conversaciones en bloque"
+
+#: src/components/deletion/DeletedItemsList.tsx:159
+#: src/components/deletion/DeletedItemsList.tsx:173
+#: src/components/deletion/DeletedItemsList.tsx:195
+msgid "Delete permanently"
+msgstr "Eliminar definitivamente"
+
+#: src/components/deletion/DeletionNotice.tsx:81
+msgid "Delete this conversation?"
+msgstr "¿Eliminar esta conversación?"
+
+#: src/components/deletion/DeletionNotice.tsx:83
+msgid "Delete this project?"
+msgstr "¿Eliminar este proyecto?"
+
+#: src/components/deletion/DeletionNotice.tsx:85
+msgid "Delete this workspace?"
+msgstr "¿Eliminar este espacio de trabajo?"
+
+#: src/components/deletion/DeletedItemsList.tsx:218
+msgid "Deleted {deletedOn}"
+msgstr "Eliminado el {deletedOn}"
+
+#: src/components/deletion/DeletedItemsList.tsx:214
+msgid "Deleted {deletedOn} by {deletedBy}"
+msgstr "Eliminado el {deletedOn} por {deletedBy}"
+
+#: src/components/deletion/DeletedItemsList.tsx:100
+msgid "Deleted items are kept until permanent deletion is switched on."
+msgstr "Los elementos eliminados se conservan hasta que se active la eliminación definitiva."
+
+#: src/components/deletion/DeletionPanels.tsx:124
+msgid "Deleted items can no longer be restored."
+msgstr "Los elementos eliminados ya no se pueden restaurar."
+
+#: src/components/deletion/DeletionLog.tsx:117
+msgid "Deleted permanently"
+msgstr "Eliminado definitivamente"
+
+#: src/components/deletion/DeletedItemsList.tsx:93
+msgid "Deleted workspaces"
+msgstr "Espacios de trabajo eliminados"
+
+#: src/components/deletion/DeletionLog.tsx:51
+msgid "Deletion log"
+msgstr "Registro de eliminaciones"
+
+#: src/components/deletion/DeletionLog.tsx:96
+msgid "Download CSV"
+msgstr "Descargar CSV"
+
+#: src/components/deletion/DeletionLog.tsx:54
+#~ msgid "Each statement lists everything removed by the same deletion."
+#~ msgstr "Cada certificado enumera todo lo que se borró en la misma eliminación."
+
+#: src/components/deletion/DeletionLog.tsx:55
+msgid "From"
+msgstr "Desde"
+
+#: src/components/deletion/DeletionLog.tsx:143
+msgid "In progress"
+msgstr "En curso"
+
+#: src/components/deletion/DeletionNotice.tsx:119
+msgid "It is permanently deleted within a day, with everything in it."
+msgstr "Se elimina definitivamente en un día, con todo su contenido."
+
+#: src/components/deletion/DeletionNotice.tsx:108
+msgid "It is permanently deleted within a day, with its recording and transcript. Its quotes are removed from analysis."
+msgstr "Se elimina definitivamente en el plazo de un día, con su grabación y transcripción. Sus citas se quitan del análisis."
+
+#: src/components/deletion/DeletionLog.tsx:114
+msgid "Item"
+msgstr "Elemento"
+
+#: src/components/deletion/DeletionNotice.tsx:27
+msgid "Members lose access at once."
+msgstr "Los miembros pierden el acceso de inmediato."
+
+#: src/components/deletion/DeletionLog.tsx:105
+msgid "Nothing has been permanently deleted."
+msgstr "No se ha eliminado nada definitivamente."
+
+#: src/components/deletion/DeletedItemsList.tsx:112
+msgid "Nothing to restore."
+msgstr "No hay nada que restaurar."
+
+#: src/components/deletion/BulkDelete.tsx:88
+msgid "Only conversations that match every filter are deleted."
+msgstr "Solo se eliminan las conversaciones que cumplen todos los filtros."
+
+#: src/components/deletion/DeletionPanels.tsx:60
+msgid "Only ID, type, dates and who deleted it"
+msgstr "Solo ID, tipo, fechas y quién lo eliminó"
+
+#: src/components/deletion/DeletedDataNotice.tsx:30
+msgid "Partly built on data that has since been deleted."
+msgstr "Elaborado en parte con datos que se han eliminado desde entonces."
+
+#: src/components/deletion/DeletedItemsList.tsx:101
+#~ msgid "Permanent deletion is not switched on yet. Deleted items are kept."
+#~ msgstr "La eliminación definitiva aún no está activada. Los elementos eliminados se conservan."
+
+#: src/components/deletion/DeletedItemsList.tsx:75
+msgid "Permanent deletion started"
+msgstr "Eliminación definitiva iniciada"
+
+#: src/components/deletion/format.tsx:11
+#: src/components/deletion/DeletionLog.tsx:79
+msgid "Project"
+msgstr "Proyecto"
+
+#: src/components/deletion/BulkDelete.tsx:92
+msgid "Projects"
+msgstr "Proyectos"
+
+#: src/components/deletion/DeletedItemsList.tsx:95
+msgid "Recently deleted"
+msgstr "Eliminados recientemente"
+
+#: src/components/deletion/DeletedItemsList.tsx:184
+msgid "Reports that used it are deleted too."
+msgstr "Los informes que la usaron también se eliminan."
+
+#: src/components/deletion/DeletionLog.tsx:120
+msgid "Requested by"
+msgstr "Solicitado por"
+
+#: src/components/deletion/DeletedItemsList.tsx:150
+msgid "Restore"
+msgstr "Restaurar"
+
+#: src/components/deletion/DeletedItemsList.tsx:54
+msgid "Restored"
+msgstr "Restaurado"
+
+#: src/components/deletion/DeletionPanels.tsx:184
+msgid "Save"
+msgstr "Guardar"
+
+#: src/components/deletion/DeletionPanels.tsx:43
+#: src/components/deletion/DeletionPanels.tsx:152
+msgid "Saved"
+msgstr "Guardado"
+
+#: src/components/deletion/DeletionLog.tsx:124
+msgctxt "deletion statement"
+msgid "Statement"
+msgstr "Declaración"
+
+#: src/components/deletion/DeletionLog.tsx:129
+#~ msgid "Statement"
+#~ msgstr "Declaración"
+
+#: src/components/deletion/BulkDelete.tsx:107
+msgid "Tags"
+msgstr "Etiquetas"
+
+#: src/components/deletion/DeletionNotice.tsx:89
+msgid "This cannot be undone."
+msgstr "Esta acción no se puede deshacer."
+
+#: src/components/deletion/DeletionPanels.tsx:161
+msgid "Time to restore"
+msgstr "Plazo para restaurar"
+
+#: src/components/deletion/DeletionLog.tsx:65
+msgctxt "deletion log filter"
+msgid "To"
+msgstr "Hasta"
+
+#: src/components/deletion/DeletionLog.tsx:65
+#~ msgid "To"
+#~ msgstr "Hasta"
+
+#: src/components/deletion/DeletionLog.tsx:75
+msgctxt "deletion log filter"
+msgid "Type"
+msgstr "Tipo"
+
+#: src/components/deletion/DeletionLog.tsx:75
+#~ msgid "Type"
+#~ msgstr "Tipo"
+
+#: src/components/deletion/BulkDelete.tsx:169
+msgid "Type {count} to confirm"
+msgstr "Escriba {count} para confirmar"
+
+#: src/components/deletion/DeletedItemsList.tsx:139
+msgid "Undo bulk delete"
+msgstr "Deshacer eliminación masiva"
+
+#: src/components/deletion/DeletionPanels.tsx:52
+msgid "What the deletion log keeps"
+msgstr "Qué conserva el registro de eliminaciones"
+
+#: src/components/deletion/format.tsx:13
+#: src/components/deletion/DeletionLog.tsx:80
+msgid "Workspace"
+msgstr "Espacio de trabajo"

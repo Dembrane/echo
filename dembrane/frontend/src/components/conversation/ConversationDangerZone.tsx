@@ -4,9 +4,14 @@ import { Button, Stack, Tooltip } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { DownloadSimpleIcon, TrashIcon } from "@phosphor-icons/react";
 import posthog from "posthog-js";
+import { useState } from "react";
 import { useParams } from "react-router";
 import { ConfirmModal } from "@/components/common/ConfirmModal";
 import { MoveConversationButton } from "@/components/conversation/MoveConversationButton";
+import {
+	DeleteReportsChoice,
+	DeletionNotice,
+} from "@/components/deletion/DeletionNotice";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { getConversationContentLink } from "@/lib/api";
@@ -34,6 +39,7 @@ export const ConversationDangerZone = ({
 	const canDelete = !!workspace && !isOutsiderRole(workspace.role);
 	const [confirmOpened, { open: openConfirm, close: closeConfirm }] =
 		useDisclosure(false);
+	const [deleteReports, setDeleteReports] = useState(false);
 
 	const textOnly = !!conversation.has_only_text_chunks;
 	const noDownload = disableDownloadAudio || locked || textOnly;
@@ -82,7 +88,10 @@ export const ConversationDangerZone = ({
 
 						{canDelete && (
 							<Button
-								onClick={openConfirm}
+								onClick={() => {
+									setDeleteReports(false);
+									openConfirm();
+								}}
 								color="red"
 								leftSection={<TrashIcon size={20} />}
 								{...testId("conversation-delete-button")}
@@ -99,16 +108,30 @@ export const ConversationDangerZone = ({
 				onClose={closeConfirm}
 				title={t`Delete conversation`}
 				data-testid="conversation-delete-modal"
-				message={t`Are you sure you want to delete this conversation? This action cannot be undone.`}
+				message={
+					<DeletionNotice kind="conversation" workspaceId={workspaceId} />
+				}
+				detail={
+					<DeleteReportsChoice
+						workspaceId={workspaceId}
+						checked={deleteReports}
+						onChange={setDeleteReports}
+					/>
+				}
 				confirmLabel={<Trans>Delete</Trans>}
 				confirmColor="red"
 				onConfirm={() => {
 					posthog.capture("conversation_deleted");
 					// Leave only once deleted; a refusal keeps the user here (the hook toasts).
-					deleteConversationByIdMutation.mutate(conversation.id, {
-						onSuccess: () =>
-							navigate(`/w/${workspaceId}/projects/${projectId}/conversations`),
-					});
+					deleteConversationByIdMutation.mutate(
+						{ conversationId: conversation.id, deleteReports },
+						{
+							onSuccess: () =>
+								navigate(
+									`/w/${workspaceId}/projects/${projectId}/conversations`,
+								),
+						},
+					);
 					closeConfirm();
 					onAfterDelete?.();
 				}}

@@ -3,6 +3,7 @@ import {
 	CreditCard,
 	Gear,
 	GraduationCapIcon,
+	Trash,
 	Warning,
 } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
@@ -30,6 +31,8 @@ export const WorkspaceSettingsView = () => {
 	const isAdmin = isAdminRole(workspace?.role);
 	const mayDelete =
 		isAdmin && (settings?.my_policies?.includes("settings:manage") ?? true);
+	const maySeeDeleted =
+		isAdmin && (settings?.my_policies?.includes("project:delete") ?? true);
 
 	return (
 		<nav className="flex h-full flex-col gap-0.5 p-1.5">
@@ -55,6 +58,13 @@ export const WorkspaceSettingsView = () => {
 					to={`${base}/training`}
 					label={<Trans>Training</Trans>}
 					icon={GraduationCapIcon}
+				/>
+			)}
+			{maySeeDeleted && (
+				<NavItem
+					to={`${base}/deletion`}
+					label={<Trans>Deleted data</Trans>}
+					icon={Trash}
 				/>
 			)}
 			{mayDelete && (

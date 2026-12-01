@@ -39,6 +39,7 @@ import { AvatarBubbles, pressable } from "@/components/common/AvatarBubbles";
 import { BeautifulLoading } from "@/components/common/BeautifulLoading";
 import { FetchErrorPanel } from "@/components/common/FetchErrorPanel";
 import { toast } from "@/components/common/Toaster";
+import { OrgDeletionPanel } from "@/components/deletion/DeletionPanels";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { notifyError } from "@/components/error/notifyError";
 import { InviteModal } from "@/components/invite/InviteModal";
@@ -350,6 +351,7 @@ export const OrganisationRoute = () => {
 		...(ENABLE_TRAINING ? (["training"] as const) : []),
 		"billing",
 		"agents",
+		"deletion",
 	] as const;
 	type TabValue = (typeof allowedTabs)[number];
 	const segments = (splat ?? "").split("/").filter(Boolean);
@@ -365,6 +367,7 @@ export const OrganisationRoute = () => {
 				if (section === "training" && ENABLE_TRAINING) return "training";
 				if (section === "billing") return "billing";
 				if (section === "agents") return "agents";
+				if (section === "deletion") return "deletion";
 				// general / anything else → overview (general settings).
 				return "overview";
 			})()
@@ -471,7 +474,7 @@ export const OrganisationRoute = () => {
 	// never an empty panel for them.
 	const view: TabValue =
 		(!canSeeFinancials && (viewRaw === "usage" || viewRaw === "billing")) ||
-		(!isAdmin && viewRaw === "agents")
+		(!isAdmin && (viewRaw === "agents" || viewRaw === "deletion"))
 			? "members"
 			: viewRaw;
 
@@ -894,6 +897,12 @@ export const OrganisationRoute = () => {
 									orgName={organisation.name}
 								/>
 							)}
+						</Tabs.Panel>
+					)}
+
+					{isAdmin && (
+						<Tabs.Panel value="deletion" pt="md">
+							{organisationId && <OrgDeletionPanel orgId={organisationId} />}
 						</Tabs.Panel>
 					)}
 

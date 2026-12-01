@@ -25,6 +25,7 @@
     "@dembrane/conversations": "workspace:*",
     "@dembrane/core": "workspace:*",
     "@dembrane/db": "workspace:*",
+    "@dembrane/destruction": "workspace:*",
     "@dembrane/feedback": "workspace:*",
     "@dembrane/http": "workspace:*",
     "@dembrane/i18n": "workspace:*",
@@ -56,5 +57,8 @@
     "hono": "^4.9.0",
     "postgres": "^3.4.9",
     "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "pdf-lib": "^1.17.1"
   }
 }

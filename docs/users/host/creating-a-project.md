@@ -104,11 +104,8 @@ has one switch, "Living canvas and popcorn" (Beta). See [canvases](../../feature
   projects and press "Move projects". A project in a workspace you run for an external client
   cannot be moved out of it.
 - Delete: "Delete project" under "Actions", for workspace admins only. dembrane asks you to
-  confirm twice.
-
-> [!WARNING]
-> The second confirmation says it plainly: "By deleting this project, you will delete all the
-> data associated with it. This action cannot be undone."
+  confirm twice. The project can be restored from the workspace's
+  [deleted data](./deleted-data.md) until your organisation's time to restore has passed.
 
 ## Related
 

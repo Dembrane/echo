@@ -17,6 +17,7 @@ import {
 import { conversationApiJobs } from "@dembrane/conversations";
 import { bootAssets } from "@dembrane/core";
 import { connect, createDb, withDatabase } from "@dembrane/db";
+import { destroyNow } from "@dembrane/destruction";
 import { localeOfEmail } from "@dembrane/i18n";
 import {
   checkProfileModels,
@@ -158,6 +159,7 @@ const queueReady = (async () => {
         ...webhookJobs,
         ...tenancyApiJobs,
         ...billingApiJobs,
+        destroyNow,
         ...conversationApiJobs,
         ...analysisJobs,
         ...mapJobs,

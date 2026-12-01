@@ -18,6 +18,13 @@ export class ConfigError extends Error {
   }
 }
 
+export interface Requirement {
+  readonly path: string;
+  readonly when: { readonly path: string; readonly is: unknown };
+  /** What to set it to, shown with the problem. */
+  readonly why: string;
+}
+
 export interface Loaded<T extends Section> {
   readonly values: Values<T>;
   readonly resolved: readonly Resolved[];
@@ -29,12 +36,14 @@ export interface Loaded<T extends Section> {
  * shows the whole list, and refuses secrets that arrive from a checked-in file.
  * `together` lists groups of key paths that are all set or all unset; a group whose
  * keys are not all in `schema` (a process that loads only some sections) is not checked.
+ * `requiredWhen` lists keys another key's value makes mandatory.
  */
 export function load<T extends Section>(
   schema: T,
   environmentFile: unknown,
   processEnv: Record<string, string | undefined>,
   together: readonly (readonly string[])[] = [],
+  requiredWhen: readonly Requirement[] = [],
 ): Loaded<T> {
   const problems: string[] = [];
   const resolved: Resolved[] = [];
@@ -81,6 +90,15 @@ export function load<T extends Section>(
     if (unset.length && unset.length < group.length)
       problems.push(
         `${group.map((p) => declared.get(p)).join(", ")} are set together or not at all; missing ${unset.map((p) => declared.get(p)).join(", ")}`,
+      );
+  }
+
+  for (const r of requiredWhen) {
+    const found = byPath.get(r.path);
+    const condition = byPath.get(r.when.path);
+    if (found && condition && found.value === undefined && condition.value === r.when.is)
+      problems.push(
+        `${r.path} (${found.env}): required when ${condition.env} is ${String(r.when.is)}; ${r.why}`,
       );
   }
 

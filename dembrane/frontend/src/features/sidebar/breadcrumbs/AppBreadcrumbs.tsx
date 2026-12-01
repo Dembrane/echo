@@ -43,6 +43,7 @@ const ADMIN_TAB_LABELS: Record<string, string> = {
 const WORKSPACE_SETTINGS_LABELS: Record<string, string> = {
 	billing: "Billing",
 	danger: "Danger zone",
+	deletion: "Deleted data",
 	general: "General",
 	members: "Members",
 };
@@ -100,6 +101,7 @@ const ORG_SECTION_LABELS: Record<string, string> = {
 
 const ORG_SETTINGS_LABELS: Record<string, string> = {
 	billing: "Billing",
+	deletion: "Deleted data",
 	general: "General",
 	members: "Members",
 	usage: "Usage and tier",
