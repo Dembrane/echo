@@ -101,7 +101,8 @@ A person has three linked rows:
 - The `directus_*` tables are still in the schema. The Directus service is gone.
 - The first migration, `0000_baseline`, is the schema the previous stack had. A database the old stack created is adopted: the baseline is recorded as applied and not run again.
 - Migration `0012_contract_dead_features.sql` drops the tables no code reads any more: `view`, `aspect`, `aspect_segment`, `insight`, `project_analysis_run`, `conversation_segment`, `conversation_segment_conversation_chunk`, every `lightrag_*` table, and `workspace_request`.
-- Migration `0060_expand_support_import.sql` imports every `support_request` row once as a support ticket with source `import`. A contract migration in the next release imports rows written since, then drops the table.
+- Migration `0060_expand_support_ticket.sql` renames `account_ticket` and `account_ticket_message` to `support_ticket` and `support_ticket_message`, and leaves updatable views under the old names for the previous release. A contract migration in the next release drops the views.
+- `support_request`, where the previous release kept reports from Give feedback, the assistant and the MCP report tool, is not imported. Support tickets start fresh. The table stays until its old requests are resolved, then it is archived and dropped. See [releasing support ticketing](./support-ticketing-release.md).
 
 ## Related
 
