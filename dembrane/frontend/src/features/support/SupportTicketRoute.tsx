@@ -66,7 +66,7 @@ export const SupportTicketRoute = () => {
 	);
 	return (
 		<PageContainer width="lg" className={classes.page}>
-			<nav aria-label={t`Breadcrumb`} className={classes.crumbs}>
+			<nav aria-label={t`Support pages`} className={classes.crumbs}>
 				<Anchor
 					component={I18nLink}
 					to={back ?? "/support"}

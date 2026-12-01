@@ -649,8 +649,8 @@ msgstr "{changes, plural, one {# změna zatím nezobrazena} few {# změny zatím
 msgid "{clientName} and the company running it will receive the conversation content you allow."
 msgstr "{clientName} a společnost, která jej provozuje, obdrží vámi povolený obsah rozhovoru."
 
-#: src/features/support/staff/TicketPanes.tsx:1275
-#: src/features/support/staff/TicketPanes.tsx:1375
+#: src/features/support/staff/TicketPanes.tsx:1276
+#: src/features/support/staff/TicketPanes.tsx:1376
 msgid "{code} at {time}"
 msgstr "{code} v {time}"
 
@@ -800,7 +800,7 @@ msgstr "{m} min"
 #~ msgid "{mod}+Enter sends · J/K next/previous · Esc list"
 #~ msgstr "{mod}+Enter odeslat · J/K další/předchozí · Esc seznam"
 
-#: src/features/support/staff/TicketPanes.tsx:569
+#: src/features/support/staff/TicketPanes.tsx:570
 msgid "{mod}+Enter sends · K next · J previous · Esc list"
 msgstr "{mod}+Enter odeslat · K další · J předchozí · Esc seznam"
 
@@ -1275,7 +1275,7 @@ msgstr "Překlep"
 msgid "a workspace"
 msgstr "a workspace"
 
-#: src/features/support/staff/TicketPanes.tsx:1215
+#: src/features/support/staff/TicketPanes.tsx:1216
 #: src/features/sidebar/views/project/ProjectPortalView.tsx:21
 msgid "About"
 msgstr "Údaje"
@@ -1284,7 +1284,7 @@ msgstr "Údaje"
 msgid "About key terms"
 msgstr "O klíčových výrazech"
 
-#: src/features/support/staff/TicketPanes.tsx:452
+#: src/features/support/staff/TicketPanes.tsx:453
 msgid "About the email"
 msgstr "O e-mailu"
 
@@ -1584,15 +1584,15 @@ msgstr "Přidat vlastní téma"
 msgid "Add goal text before applying."
 msgstr "Před použitím přidejte text cíle."
 
-#: src/features/support/staff/TicketPanes.tsx:694
-#: src/features/support/staff/TicketPanes.tsx:699
+#: src/features/support/staff/TicketPanes.tsx:695
+#: src/features/support/staff/TicketPanes.tsx:700
 #: src/components/common/ImageDrafts.tsx:160
 #: src/components/common/ImageDrafts.tsx:168
 #: src/components/common/ImageDrafts.tsx:230
 msgid "Add images"
 msgstr "Přidat obrázky"
 
-#: src/features/support/staff/TicketPanes.tsx:626
+#: src/features/support/staff/TicketPanes.tsx:627
 msgid "Add internal note"
 msgstr "Přidat interní poznámku"
 
@@ -1909,7 +1909,7 @@ msgstr "All"
 msgid "All {0} file(s) uploaded successfully"
 msgstr "Všech {0} souborů bylo úspěšně nahráno"
 
-#: src/features/support/staff/TicketPanes.tsx:1003
+#: src/features/support/staff/TicketPanes.tsx:1004
 msgid "All {count} tickets"
 msgstr "Všechny požadavky ({count})"
 
@@ -2067,7 +2067,7 @@ msgstr "Already used in this chat"
 msgid "Also allow it to change project settings"
 msgstr "Povolit také úpravy nastavení projektu"
 
-#: src/features/support/staff/TicketPanes.tsx:967
+#: src/features/support/staff/TicketPanes.tsx:968
 msgid "Also from {org}"
 msgstr "Také od organizace {org}"
 
@@ -2547,7 +2547,7 @@ msgstr "Požádejte svého správce"
 msgid "Assign"
 msgstr "Přiřadit"
 
-#: src/features/support/staff/TicketPanes.tsx:767
+#: src/features/support/staff/TicketPanes.tsx:768
 #: src/features/support/staff/InboxPanel.tsx:585
 msgid "Assignee"
 msgstr "Přiřazeno"
@@ -2568,7 +2568,7 @@ msgstr "Kontext asistenta"
 msgid "Assistant memory"
 msgstr "Paměť asistenta"
 
-#: src/features/support/staff/TicketPanes.tsx:1058
+#: src/features/support/staff/TicketPanes.tsx:1059
 msgid "Assistant's note"
 msgstr "Poznámka asistenta"
 
@@ -2946,8 +2946,8 @@ msgstr "Obojí"
 
 #: src/features/support/SupportTicketRoute.tsx:69
 #: src/features/support/SupportRoute.tsx:160
-msgid "Breadcrumb"
-msgstr "Drobečková navigace"
+#~ msgid "Breadcrumb"
+#~ msgstr "Drobečková navigace"
 
 #. placeholder {0}: convUsage.active.length
 #: src/components/project/ProjectUsageAndSharing.tsx:491
@@ -2966,7 +2966,7 @@ msgstr "Zadání"
 msgid "Bring your own LLM"
 msgstr "Vlastní LLM"
 
-#: src/features/support/staff/TicketPanes.tsx:1378
+#: src/features/support/staff/TicketPanes.tsx:1379
 msgid "Browser"
 msgstr "Prohlížeč"
 
@@ -3019,7 +3019,7 @@ msgstr "C_Med: {0}"
 msgid "Calls no account could be matched to"
 msgstr "Volání, ke kterým nebyl přiřazen žádný účet"
 
-#: src/features/support/staff/TicketPanes.tsx:1197
+#: src/features/support/staff/TicketPanes.tsx:1198
 msgid "Came from"
 msgstr "Odkud přišel"
 
@@ -3205,7 +3205,7 @@ msgstr "Card"
 msgid "Catch up {0}"
 msgstr "Dohnání {0}"
 
-#: src/features/support/staff/TicketPanes.tsx:786
+#: src/features/support/staff/TicketPanes.tsx:787
 #: src/features/support/staff/InboxPanel.tsx:576
 msgid "Category"
 msgstr "Kategorie"
@@ -3651,7 +3651,7 @@ msgstr "Clone project"
 #: src/theme.tsx:319
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx:808
 #: src/features/support/staff/TicketPanes.tsx:211
-#: src/features/support/staff/TicketPanes.tsx:1428
+#: src/features/support/staff/TicketPanes.tsx:1429
 #: src/features/support/staff/InboxPanel.tsx:239
 #: src/components/results/ResultRow.tsx:432
 #: src/components/results/ResultRow.tsx:435
@@ -3932,7 +3932,7 @@ msgid "Contested"
 msgstr "Rozporováno"
 
 #: src/features/support/staff/TicketPanes.tsx:177
-#: src/features/support/staff/TicketPanes.tsx:282
+#: src/features/support/staff/TicketPanes.tsx:283
 msgid "Context"
 msgstr "Context"
 
@@ -3995,8 +3995,8 @@ msgstr "conversation"
 
 #: src/features/support/SupportTicketRoute.tsx:390
 #: src/features/support/staff/TicketPanes.tsx:175
-#: src/features/support/staff/TicketPanes.tsx:261
-#: src/features/support/staff/TicketPanes.tsx:1435
+#: src/features/support/staff/TicketPanes.tsx:262
+#: src/features/support/staff/TicketPanes.tsx:1436
 #: src/features/sidebar/hooks/useSearchHits.ts:226
 #: src/components/results/curate/ArgumentsTab.tsx:236
 #: src/components/map/attributes.ts:422
@@ -4580,7 +4580,7 @@ msgid "Custom workspace logo shown to participants. Recommended aspect ratio is 
 msgstr "Vlastní logo pracovního prostoru zobrazené účastníkům. Doporučený poměr stran je 3:1 (např. 600×200 px na šířku)."
 
 #: src/features/support/staff/TicketPanes.tsx:176
-#: src/features/support/staff/TicketPanes.tsx:274
+#: src/features/support/staff/TicketPanes.tsx:275
 msgid "Customer"
 msgstr "Zákazník"
 
@@ -6307,8 +6307,8 @@ msgstr "Forgot your password?"
 #: src/features/support/staff/parts.tsx:49
 #: src/features/support/staff/labels.ts:51
 #: src/features/support/staff/labels.ts:61
-#: src/features/support/staff/TicketPanes.tsx:731
-#: src/features/support/staff/TicketPanes.tsx:736
+#: src/features/support/staff/TicketPanes.tsx:732
+#: src/features/support/staff/TicketPanes.tsx:737
 msgid "Former user"
 msgstr "Bývalý uživatel"
 
@@ -7113,13 +7113,13 @@ msgstr "Instructions for generating the verification outcome"
 msgid "Internal"
 msgstr "Interní"
 
-#: src/features/support/staff/TicketPanes.tsx:385
-#: src/features/support/staff/TicketPanes.tsx:564
+#: src/features/support/staff/TicketPanes.tsx:386
+#: src/features/support/staff/TicketPanes.tsx:565
 msgid "Internal note"
 msgstr "Interní poznámka"
 
-#: src/features/support/staff/TicketPanes.tsx:430
-#: src/features/support/staff/TicketPanes.tsx:897
+#: src/features/support/staff/TicketPanes.tsx:431
+#: src/features/support/staff/TicketPanes.tsx:898
 msgid "Internal ticket, no customer sees it."
 msgstr "Interní požadavek, žádný zákazník jej neuvidí."
 
@@ -7574,7 +7574,7 @@ msgid "Knowledge graph"
 msgstr "Graf znalostí"
 
 #: src/routes/project/present/PresentRoute.tsx:139
-#: src/features/support/staff/TicketPanes.tsx:1379
+#: src/features/support/staff/TicketPanes.tsx:1380
 #: src/features/sidebar/shell/UserMenu.tsx:159
 #: src/components/settings/LanguageSettingsCard.tsx:10
 #: src/components/report/UpdateReportModalButton.tsx:253
@@ -7599,7 +7599,7 @@ msgstr "Poslední zvuk"
 msgid "Last day on this budget"
 msgstr "Poslední den tohoto rozpočtu"
 
-#: src/features/support/staff/TicketPanes.tsx:1395
+#: src/features/support/staff/TicketPanes.tsx:1396
 msgid "Last error"
 msgstr "Poslední chyba"
 
@@ -8291,7 +8291,7 @@ msgstr "MCP představuje propojení, které umožňuje asistentům AI (jako Clau
 msgid "MCP URL"
 msgstr "MCP URL"
 
-#: src/features/support/staff/TicketPanes.tsx:1200
+#: src/features/support/staff/TicketPanes.tsx:1201
 msgid "MCP: {client}"
 msgstr "MCP: {client}"
 
@@ -8365,7 +8365,7 @@ msgstr "Paměť"
 msgid "Memory removed"
 msgstr "Paměť odstraněna"
 
-#: src/features/support/staff/TicketPanes.tsx:589
+#: src/features/support/staff/TicketPanes.tsx:590
 #: src/features/support/staff/StaffNewTicketModal.tsx:127
 msgid "Message"
 msgstr "Zpráva"
@@ -8375,7 +8375,7 @@ msgid "Message is too long (maximum 32,000 characters). Please attach conversati
 msgstr "Zpráva je příliš dlouhá (maximum je 32 000 znaků). Připojte prosím rozhovory jako přílohu nebo zprávu zkraťte."
 
 #: src/features/support/SupportTicketRoute.tsx:273
-#: src/features/support/staff/TicketPanes.tsx:371
+#: src/features/support/staff/TicketPanes.tsx:372
 msgid "Messages"
 msgstr "Zprávy"
 
@@ -9401,7 +9401,7 @@ msgstr "No workspaces match \"{search}\"."
 msgid "No."
 msgstr "Č."
 
-#: src/features/support/staff/TicketPanes.tsx:459
+#: src/features/support/staff/TicketPanes.tsx:460
 msgid "Nobody by email"
 msgstr "Nikdo e-mailem"
 
@@ -9409,7 +9409,7 @@ msgstr "Nikdo e-mailem"
 msgid "Nodes"
 msgstr "Uzly"
 
-#: src/features/support/staff/TicketPanes.tsx:815
+#: src/features/support/staff/TicketPanes.tsx:816
 #: src/features/support/staff/MetricsView.tsx:30
 #: src/features/support/staff/MetricsView.tsx:341
 #: src/features/support/staff/InboxPanel.tsx:325
@@ -9517,7 +9517,7 @@ msgstr "Bez obnovení"
 msgid "Not scheduled"
 msgstr "Nenaplánováno"
 
-#: src/features/support/staff/TicketPanes.tsx:788
+#: src/features/support/staff/TicketPanes.tsx:789
 #: src/features/support/staff/MetricsView.tsx:364
 #: src/features/support/staff/InboxPanel.tsx:451
 #: src/features/support/staff/InboxPanel.tsx:678
@@ -9607,7 +9607,7 @@ msgstr "Nic se neodešle, dokud to sami neodešlete. Níže můžete cokoli nejd
 msgid "Nothing matches the filter."
 msgstr "Nothing matches the filter."
 
-#: src/features/support/staff/TicketPanes.tsx:1068
+#: src/features/support/staff/TicketPanes.tsx:1069
 msgid "Nothing recorded for this ticket."
 msgstr "K tomuto požadavku není nic zaznamenáno."
 
@@ -9826,11 +9826,11 @@ msgstr "Uvidí jej pouze lidé, které přidáte. Vlastník organizace ho může
 msgid "Only the people you add or invite can see it."
 msgstr "Uvidí ho pouze lidé, které přidáte nebo pozvete."
 
-#: src/features/support/staff/TicketPanes.tsx:577
+#: src/features/support/staff/TicketPanes.tsx:578
 msgid "Only the team sees a note."
 msgstr "Poznámku uvidí jen tým."
 
-#: src/features/support/staff/TicketPanes.tsx:590
+#: src/features/support/staff/TicketPanes.tsx:591
 msgid "Only the team sees this"
 msgstr "Toto vidí pouze tým"
 
@@ -9974,7 +9974,7 @@ msgstr "Otevřít záznam"
 msgid "Open report"
 msgstr "Otevřít zprávu"
 
-#: src/features/support/staff/TicketPanes.tsx:930
+#: src/features/support/staff/TicketPanes.tsx:931
 msgid "Open staff account card"
 msgstr "Otevřít kartu účtu zaměstnance"
 
@@ -10053,7 +10053,7 @@ msgid "Opened"
 msgstr "Otevřeno"
 
 #. placeholder {0}: dates.full(ticket.created_at)
-#: src/features/support/staff/TicketPanes.tsx:230
+#: src/features/support/staff/TicketPanes.tsx:231
 msgid "Opened {0}"
 msgstr "Vytvořeno {0}"
 
@@ -10200,7 +10200,7 @@ msgstr "Organisation not found"
 msgid "Organisation only"
 msgstr "Organisation only"
 
-#: src/features/support/staff/TicketPanes.tsx:1145
+#: src/features/support/staff/TicketPanes.tsx:1146
 msgid "Organisation pages open only for its members."
 msgstr "Stránky organizace se otevřou pouze jejím členům."
 
@@ -10604,7 +10604,7 @@ msgid "Pick a time"
 msgstr "Vyberte čas"
 
 #: src/features/support/AskBox.tsx:282
-#: src/features/support/staff/TicketPanes.tsx:868
+#: src/features/support/staff/TicketPanes.tsx:869
 msgid "Pick a workspace"
 msgstr "Vyberte pracovní prostor"
 
@@ -10636,7 +10636,7 @@ msgstr "Pick the approach that fits your question"
 msgid "Pick what it is"
 msgstr "Vyberte, o co jde"
 
-#: src/features/support/staff/TicketPanes.tsx:1219
+#: src/features/support/staff/TicketPanes.tsx:1220
 msgid "Picked by the customer"
 msgstr "Zvoleno zákazníkem"
 
@@ -10680,11 +10680,11 @@ msgstr "Pinned projects"
 msgid "Pinned templates"
 msgstr "Pinned templates"
 
-#: src/features/support/staff/TicketPanes.tsx:881
+#: src/features/support/staff/TicketPanes.tsx:882
 msgid "Place"
 msgstr "Umístění"
 
-#: src/features/support/staff/TicketPanes.tsx:866
+#: src/features/support/staff/TicketPanes.tsx:867
 msgid "Place in workspace"
 msgstr "Umístit do pracovního prostoru"
 
@@ -11334,7 +11334,7 @@ msgstr "Citace ({clusterQuoteCount})"
 msgid "Quotes ({quoteCount})"
 msgstr "Citace ({quoteCount})"
 
-#: src/features/support/staff/TicketPanes.tsx:1337
+#: src/features/support/staff/TicketPanes.tsx:1338
 msgid "Raised this ticket"
 msgstr "Vytvořil/a tento požadavek"
 
@@ -11922,13 +11922,13 @@ msgid "Replies to participants"
 msgstr "Odpovědi účastníkům"
 
 #: src/features/support/SupportTicketRoute.tsx:356
-#: src/features/support/staff/TicketPanes.tsx:390
-#: src/features/support/staff/TicketPanes.tsx:561
-#: src/features/support/staff/TicketPanes.tsx:644
+#: src/features/support/staff/TicketPanes.tsx:391
+#: src/features/support/staff/TicketPanes.tsx:562
+#: src/features/support/staff/TicketPanes.tsx:645
 msgid "Reply"
 msgstr "Odpovědět"
 
-#: src/features/support/staff/TicketPanes.tsx:636
+#: src/features/support/staff/TicketPanes.tsx:637
 msgid "Reply and resolve"
 msgstr "Odpovědět a vyřešit"
 
@@ -11945,7 +11945,7 @@ msgid "Reply mode"
 msgstr "Režim odpovědi"
 
 #: src/features/support/SupportTicketRoute.tsx:207
-#: src/features/support/staff/TicketPanes.tsx:475
+#: src/features/support/staff/TicketPanes.tsx:476
 msgid "Replying reopens it"
 msgstr "Odpovědí se znovu otevře"
 
@@ -12210,8 +12210,8 @@ msgstr "Vyřešit tento měsíc"
 #: src/features/support/SupportRoute.tsx:443
 #: src/features/support/staff/labels.ts:13
 #: src/features/support/staff/labels.ts:19
-#: src/features/support/staff/TicketPanes.tsx:418
-#: src/features/support/staff/TicketPanes.tsx:472
+#: src/features/support/staff/TicketPanes.tsx:419
+#: src/features/support/staff/TicketPanes.tsx:473
 #: src/features/support/staff/MetricsView.tsx:138
 #: src/features/support/staff/MetricsView.tsx:226
 #: src/features/support/staff/MetricsView.tsx:317
@@ -12219,7 +12219,7 @@ msgid "Resolved"
 msgstr "Vyřešeno"
 
 #: src/features/support/SupportTicketRoute.tsx:204
-#: src/features/support/staff/TicketPanes.tsx:472
+#: src/features/support/staff/TicketPanes.tsx:473
 msgid "Resolved {when}"
 msgstr "Vyřešeno {when}"
 
@@ -12665,7 +12665,7 @@ msgstr "Plánované zprávy a vlastní šablony"
 msgid "Scholarship"
 msgstr "Stipendium"
 
-#: src/features/support/staff/TicketPanes.tsx:1380
+#: src/features/support/staff/TicketPanes.tsx:1381
 #: src/components/popcorn/PopcornScreenSettings.tsx:76
 msgid "Screen"
 msgstr "Obrazovka"
@@ -14184,11 +14184,11 @@ msgstr "Suggest dynamic suggestions based on your conversation."
 msgid "Suggest key terms"
 msgstr "Navrhnout klíčové výrazy"
 
-#: src/features/support/staff/TicketPanes.tsx:803
+#: src/features/support/staff/TicketPanes.tsx:804
 msgid "Suggested"
 msgstr "Navrhované"
 
-#: src/features/support/staff/TicketPanes.tsx:1221
+#: src/features/support/staff/TicketPanes.tsx:1222
 msgid "Suggested from their last page, kept by the customer"
 msgstr "Navrženo z jejich poslední stránky, ponecháno zákazníkem"
 
@@ -14212,7 +14212,7 @@ msgstr "Navrhované zadání pro ověření"
 msgid "Suggested:"
 msgstr "Suggested:"
 
-#: src/features/support/staff/TicketPanes.tsx:788
+#: src/features/support/staff/TicketPanes.tsx:789
 msgid "Suggested: {suggested}"
 msgstr "Navrženo: {suggested}"
 
@@ -14330,6 +14330,11 @@ msgstr "Přístup podpory byl zapnut"
 #: src/features/support/labels.ts:21
 msgid "Support page"
 msgstr "Stránka podpory"
+
+#: src/features/support/SupportTicketRoute.tsx:69
+#: src/features/support/SupportRoute.tsx:160
+msgid "Support pages"
+msgstr "Stránky podpory"
 
 #: src/components/dropzone/UploadConversationDropzone.tsx:688
 msgid "Supported formats: MP3, WAV, OGG, WEBM, M4A, MP4, AAC, FLAC, OPUS, QTA"
@@ -14699,7 +14704,7 @@ msgstr "V seznamu rozhovorů se přehledněji zobrazují součty."
 msgid "The counts did not load."
 msgstr "Počty se nepodařilo načíst."
 
-#: src/features/support/staff/TicketPanes.tsx:250
+#: src/features/support/staff/TicketPanes.tsx:251
 msgid "The customer saw an error"
 msgstr "Zákazníkovi se zobrazila chyba"
 
@@ -14992,11 +14997,11 @@ msgstr "Zpráva končí pozvánkou, abyste přidali svůj hlas."
 msgid "The report may start up to 5 minutes after the chosen time."
 msgstr "The report may start up to 5 minutes after the chosen time."
 
-#: src/features/support/staff/TicketPanes.tsx:859
+#: src/features/support/staff/TicketPanes.tsx:860
 msgid "The requester is not in any workspace"
 msgstr "Žadatel není v žádném pracovním prostoru"
 
-#: src/features/support/staff/TicketPanes.tsx:851
+#: src/features/support/staff/TicketPanes.tsx:852
 msgid "The requester's workspaces did not load."
 msgstr "Pracovní prostory žadatele se nepodařilo načíst."
 
@@ -15028,7 +15033,7 @@ msgstr "Boční panel se na menších obrazovkách posouvá, přičemž záhlav�
 msgid "The sign-up form tells you which fields are missing."
 msgstr "Registrační formulář ti řekne, která pole chybí."
 
-#: src/features/support/staff/TicketPanes.tsx:822
+#: src/features/support/staff/TicketPanes.tsx:823
 msgid "The staff list did not load."
 msgstr "Seznam týmu se nepodařilo načíst."
 
@@ -15040,7 +15045,7 @@ msgstr "The summary is being generated. Please wait for it to be available."
 msgid "The summary is being regenerated. Please wait for it to be available."
 msgstr "The summary is being regenerated. Please wait for it to be available."
 
-#: src/features/support/staff/TicketPanes.tsx:457
+#: src/features/support/staff/TicketPanes.tsx:458
 msgid "The ticket has no requester email."
 msgstr "U požadavku není e-mail žadatele."
 
@@ -15107,7 +15112,7 @@ msgstr "Jejich obrazovka je zamčená nebo je karta skrytá. Nahrávání je poz
 msgid "Theme"
 msgstr "Motiv"
 
-#: src/features/support/staff/TicketPanes.tsx:611
+#: src/features/support/staff/TicketPanes.tsx:612
 msgid "Then open the next ticket"
 msgstr "Pak otevřít další požadavek"
 
@@ -15161,7 +15166,7 @@ msgstr "Tyto pracovní prostory jsou účtovány samostatně. Každá přidaná 
 msgid "These workspaces have their own plan, managed from each workspace. They aren't part of this organisation's plan."
 msgstr "Tyto pracovní prostory mají vlastní tarif spravovaný přímo z nich. Nejsou součástí tarifu této organizace."
 
-#: src/features/support/staff/TicketPanes.tsx:445
+#: src/features/support/staff/TicketPanes.tsx:446
 msgid "They get an email that says there is a reply and links to it."
 msgstr "Dostanou e-mail s informací o odpovědi a odkazem na ni."
 
@@ -15699,7 +15704,7 @@ msgid "Tick the ones you want. The rest stay as the template sets them."
 msgstr "Zaškrtněte, co chcete. Ostatní zůstane tak, jak to nastavuje šablona."
 
 #: src/features/support/parts.tsx:143
-#: src/features/support/staff/TicketPanes.tsx:235
+#: src/features/support/staff/TicketPanes.tsx:236
 #: src/features/support/staff/InboxPanel.tsx:248
 #: src/features/support/staff/InboxPanel.tsx:570
 msgid "Ticket"
@@ -15785,7 +15790,7 @@ msgstr "Title or participant"
 msgid "to"
 msgstr "na"
 
-#: src/features/support/staff/TicketPanes.tsx:438
+#: src/features/support/staff/TicketPanes.tsx:439
 msgid "To"
 msgstr "Komu"
 
@@ -15925,7 +15930,7 @@ msgstr "Celkové náklady"
 msgid "Total due now"
 msgstr "K úhradě nyní"
 
-#: src/features/support/staff/TicketPanes.tsx:1283
+#: src/features/support/staff/TicketPanes.tsx:1284
 #: src/components/map/panels/DetailsSheet.tsx:621
 msgid "Trail"
 msgstr "Cesta"
@@ -16269,7 +16274,7 @@ msgstr "Unable to process this chunk"
 
 #: src/features/support/staff/parts.tsx:41
 #: src/features/support/staff/labels.ts:8
-#: src/features/support/staff/TicketPanes.tsx:738
+#: src/features/support/staff/TicketPanes.tsx:739
 #: src/features/support/staff/InboxPanel.tsx:339
 msgid "Unassigned"
 msgstr "Nepřiřazeno"
@@ -16434,7 +16439,7 @@ msgstr "Až {0} účastníků"
 msgid "Up to {0} participants are included."
 msgstr "Zahrnuje až {0} účastníků."
 
-#: src/features/support/staff/TicketPanes.tsx:694
+#: src/features/support/staff/TicketPanes.tsx:695
 #: src/components/common/ImageDrafts.tsx:80
 #: src/components/common/ImageDrafts.tsx:160
 msgid "Up to {MAX_FILES} images"
@@ -17637,9 +17642,9 @@ msgstr "Pracujeme na vaší odpovědi..."
 #: src/features/support/parts.tsx:146
 #: src/features/support/SupportTicketRoute.tsx:153
 #: src/features/support/AskBox.tsx:273
-#: src/features/support/staff/TicketPanes.tsx:813
-#: src/features/support/staff/TicketPanes.tsx:849
-#: src/features/support/staff/TicketPanes.tsx:857
+#: src/features/support/staff/TicketPanes.tsx:814
+#: src/features/support/staff/TicketPanes.tsx:850
+#: src/features/support/staff/TicketPanes.tsx:858
 #: src/features/support/staff/StaffNewTicketModal.tsx:108
 #: src/features/sidebar/hooks/useSearchHits.ts:166
 #: src/components/workspace/OrganisationUsageRollup.tsx:382
@@ -17756,12 +17761,12 @@ msgid "add.tag.filter.modal.description"
 msgstr "Would you like to add this tag to your current filters?"
 
 #: src/features/support/SupportTicketRoute.tsx:357
-#: src/features/support/staff/TicketPanes.tsx:590
+#: src/features/support/staff/TicketPanes.tsx:591
 msgid "Write a reply"
 msgstr "Napsat odpověď"
 
 #: src/features/support/SupportTicketRoute.tsx:327
-#: src/features/support/staff/TicketPanes.tsx:660
+#: src/features/support/staff/TicketPanes.tsx:661
 msgid "Write a reply first."
 msgstr "Nejprve napište odpověď."
 
@@ -17769,7 +17774,7 @@ msgstr "Nejprve napište odpověď."
 msgid "Write custom host prompts for participant verification."
 msgstr "Napište vlastní výzvy pro hostitele k ověření účastníků."
 
-#: src/features/support/staff/TicketPanes.tsx:658
+#: src/features/support/staff/TicketPanes.tsx:659
 msgid "Write the note first."
 msgstr "Nejprve napište poznámku."
 
@@ -18006,7 +18011,7 @@ msgstr "You must login with the same provider you used to sign up. If you face a
 msgid "You need an invitation from a colleague"
 msgstr "You need an invitation from a colleague"
 
-#: src/features/support/staff/TicketPanes.tsx:1146
+#: src/features/support/staff/TicketPanes.tsx:1147
 msgid "You need support access to this workspace to open it."
 msgstr "K otevření tohoto pracovního prostoru potřebujete přístup pro podporu."
 
@@ -18111,7 +18116,7 @@ msgstr "You're logging in with the wrong email address"
 msgid "You're not in any organisation yet. Create a workspace to start an organisation, or ask a member for an invite."
 msgstr "Zatím nejste v žádné organizaci. Vytvořte pracovní prostor a založte tak organizaci, nebo požádejte některého člena o pozvánku."
 
-#: src/features/support/staff/TicketPanes.tsx:1043
+#: src/features/support/staff/TicketPanes.tsx:1044
 msgid "You're not in this workspace, so you can't open these pages yet. Join for support to see what the customer saw."
 msgstr "V tomto pracovním prostoru nejste, takže tyto stránky zatím nemůžete otevřít. Připojte se jako podpora, abyste viděli to co zákazník."
 
@@ -18248,7 +18253,7 @@ msgstr "Your details"
 msgid "Your draft won't be saved."
 msgstr "Your draft won't be saved."
 
-#: src/features/support/staff/TicketPanes.tsx:666
+#: src/features/support/staff/TicketPanes.tsx:667
 msgid "Your earlier message was sent. Send again to add this edit as a new message."
 msgstr "Vaše předchozí zpráva byla odeslána. Chcete-li tuto úpravu přidat jako novou zprávu, odešlete ji znovu."
 

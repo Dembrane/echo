@@ -145,7 +145,7 @@ it("a first-time visitor writes the ticket on the list page itself", async () =>
 it("New ticket is a page of its own, with the way back and what we send beside it", async () => {
 	list([ticket({ id: "o1", subject: "Upload stuck" })], "/en-US/support");
 	fireEvent.click(await screen.findByRole("link", { name: "New ticket" }));
-	const crumbs = await screen.findByRole("navigation", { name: "Breadcrumb" });
+	const crumbs = await screen.findByRole("navigation", { name: "Support pages" });
 	expect(crumbs.textContent).toBe("Support\u203aNew ticket");
 	expect(screen.getByRole("heading", { name: "New ticket" })).toBeTruthy();
 	// What we send is folded away; who can see it is not.

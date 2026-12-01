@@ -157,7 +157,7 @@ export const SupportRoute = () => {
 			{open && <SupportTicketRoute />}
 			{asking && (
 				<PageContainer width="lg" className={classes.page}>
-					<nav aria-label={t`Breadcrumb`} className={classes.crumbs}>
+					<nav aria-label={t`Support pages`} className={classes.crumbs}>
 						<Anchor component={I18nLink} to="/support" size="sm">
 							<Trans>Support</Trans>
 						</Anchor>

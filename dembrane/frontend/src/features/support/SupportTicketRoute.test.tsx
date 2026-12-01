@@ -663,7 +663,7 @@ it("the subject heads the page, the number sits in the breadcrumb, and the cards
 	expect(title.textContent).toBe("Upload stuck");
 	expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(1);
 	expect(
-		screen.getByRole("navigation", { name: "Breadcrumb" }).textContent,
+		screen.getByRole("navigation", { name: "Support pages" }).textContent,
 	).toContain("#12");
 	expect(
 		screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent),
