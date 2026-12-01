@@ -92,7 +92,7 @@ msgstr "(Partner)"
 msgid "(unknown)"
 msgstr "(unknown)"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:974
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:977
 #: src/components/project/ProjectUsageAndSharing.tsx:334
 msgid "(You)"
 msgstr "(You)"
@@ -141,7 +141,7 @@ msgstr "{0, plural, one {# conversation will be hidden along with it.} other {# 
 #. placeholder {0}: counts.conversations
 #. placeholder {0}: p.conversation_count
 #. placeholder {0}: project.conversations_count ?? project?.conversations?.length ?? 0
-#: src/routes/project/popcorn/PopcornRoute.tsx:50
+#: src/routes/project/popcorn/PopcornRoute.tsx:52
 #: src/components/workspace/OrganisationUsageRollup.tsx:851
 #: src/components/project/ProjectListItem.tsx:219
 #: src/components/popcorn/PopcornStatus.tsx:41
@@ -164,7 +164,7 @@ msgstr "{0, plural, one {# živě} few {# živě} other {# živě}}"
 #. placeholder {0}: workspace.member_count
 #. placeholder {0}: ws.member_count
 #. placeholder {0}: role.member_count
-#: src/routes/project/ProjectsHome.tsx:275
+#: src/routes/project/ProjectsHome.tsx:278
 #: src/components/workspace/DiscoverableWorkspaces.tsx:278
 #: src/components/roles/OrganisationRolesPanel.tsx:207
 msgid "{0, plural, one {# member} other {# members}}"
@@ -200,7 +200,7 @@ msgstr "{0, plural, one {# oprávnění} few {# oprávnění} many {# oprávněn
 #. placeholder {0}: presentation.counts.phrases
 #. placeholder {0}: counts.phrases
 #: src/routes/project/present/PresentRoute.tsx:904
-#: src/routes/project/popcorn/PopcornRoute.tsx:54
+#: src/routes/project/popcorn/PopcornRoute.tsx:56
 msgid "{0, plural, one {# phrase} other {# phrases}}"
 msgstr "{0, plural, one {# fráze} few {# fráze} other {# frází}}"
 
@@ -232,7 +232,7 @@ msgstr "{0, plural, one {# předplacené místo je} few {# předplacená místa 
 
 #. placeholder {0}: selection.count
 #. placeholder {0}: selectedIds.length
-#: src/routes/project/ProjectsHome.tsx:430
+#: src/routes/project/ProjectsHome.tsx:433
 #: src/components/workspace/DiscoverableWorkspaces.tsx:370
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# vybrán} few {# vybrány} other {# vybráno}}"
@@ -248,7 +248,7 @@ msgid "{0, plural, one {# transcribing} other {# transcribing}}"
 msgstr "{0, plural, one {# přepisuje se} few {# přepisují se} other {# přepisuje se}}"
 
 #. placeholder {0}: views?.total ?? 0
-#: src/routes/project/report/ProjectReportRoute.tsx:1082
+#: src/routes/project/report/ProjectReportRoute.tsx:1129
 msgid "{0, plural, one {# view} other {# views}}"
 msgstr "{0, plural, one {# zobrazení} few {# zobrazení} other {# zobrazení}}"
 
@@ -258,12 +258,12 @@ msgid "{0, plural, one {# with errors} other {# with errors}}"
 msgstr "{0, plural, one {# s chybami} few {# s chybami} other {# s chybami}}"
 
 #. placeholder {0}: diff?.addedWords ?? 0
-#: src/components/chat/ProjectUpdateSuggestionCard.tsx:209
+#: src/components/chat/ProjectUpdateSuggestionCard.tsx:211
 msgid "{0, plural, one {# word added} other {# words added}}"
 msgstr "{0, plural, one {# přidané slovo} few {# přidaná slova} other {# přidaných slov}}"
 
 #. placeholder {0}: diff?.removedWords ?? 0
-#: src/components/chat/ProjectUpdateSuggestionCard.tsx:215
+#: src/components/chat/ProjectUpdateSuggestionCard.tsx:217
 msgid "{0, plural, one {# word removed} other {# words removed}}"
 msgstr "{0, plural, one {# odebrané slovo} few {# odebraná slova} other {# odebraných slov}}"
 
@@ -288,7 +288,7 @@ msgid "{0, plural, one {Ask about this} other {Ask about these (#)}}"
 msgstr "{0, plural, one {Zeptat se na tento rozhovor} few {Zeptat se na tyto rozhovory (#)} many {Zeptat se na tyto rozhovory (#)} other {Zeptat se na tyto rozhovory (#)}}"
 
 #. placeholder {0}: focusedContextConversations.length
-#: src/components/chat/AgenticChatPanel.tsx:2219
+#: src/components/chat/AgenticChatPanel.tsx:2226
 msgid "{0, plural, one {Focusing on # conversation:} other {Focusing on # conversations:}}"
 msgstr "{0, plural, one {Zaměřeno na # rozhovor:} few {Zaměřeno na # rozhovory:} other {Zaměřeno na # rozhovorů:}}"
 
@@ -324,7 +324,7 @@ msgid "{0, plural, one {Saving changes access for # member right away.} other {S
 msgstr "{0, plural, one {Uložením se hned změní přístup # člena.} few {Uložením se hned změní přístup # členů.} many {Uložením se hned změní přístup # člena.} other {Uložením se hned změní přístup # členů.}}"
 
 #. placeholder {0}: suggestion.changes.length
-#: src/components/chat/ProjectUpdateSuggestionCard.tsx:701
+#: src/components/chat/ProjectUpdateSuggestionCard.tsx:706
 msgid "{0, plural, one {Show what changes (# field)} other {Show what changes (# fields)}}"
 msgstr "{0, plural, one {Zobrazit změny (# pole)} few {Zobrazit změny (# pole)} other {Zobrazit změny (# polí)}}"
 
@@ -449,7 +449,7 @@ msgid "{0} h ago"
 msgstr "před {0} h"
 
 #. placeholder {0}: counts.held_back
-#: src/routes/project/popcorn/PopcornRoute.tsx:57
+#: src/routes/project/popcorn/PopcornRoute.tsx:59
 msgid "{0} held back"
 msgstr "{0} pozastaveno"
 
@@ -566,7 +566,7 @@ msgid "{0} total rises to {1} when {pendingInvites} pending {2} accepted"
 msgstr "Celková částka ({0}) se zvýší na {1}, jakmile bude přijato {pendingInvites} čekajících {2}"
 
 #. placeholder {0}: counts.validated ?? 0
-#: src/routes/project/popcorn/PopcornRoute.tsx:55
+#: src/routes/project/popcorn/PopcornRoute.tsx:57
 msgid "{0} validated"
 msgstr "{0} ověřeno"
 
@@ -724,7 +724,7 @@ msgstr "{count} z {max} klíčových výrazů"
 msgid "{count} of {max} key terms. That is the most a project holds: remove one to add another."
 msgstr "{count} z {max} klíčových výrazů. Víc jich projekt nepojme: jeden odeberte, abyste mohli přidat jiný."
 
-#: src/routes/project/HostGuidePage.tsx:975
+#: src/routes/project/HostGuidePage.tsx:985
 msgid "{count} on record"
 msgstr "Zaznamenáno: {count}"
 
@@ -732,7 +732,7 @@ msgstr "Zaznamenáno: {count}"
 msgid "{counted} counted"
 msgstr "{counted} započteno"
 
-#: src/components/chat/CanvasSuggestionCard.tsx:107
+#: src/components/chat/CanvasSuggestionCard.tsx:109
 msgid "{currentCadence} min"
 msgstr "{currentCadence} min"
 
@@ -816,7 +816,7 @@ msgstr "{inviterName} invited you to join {resolvedWorkspaceName}"
 #~ msgid "{limit, plural, one {You have used this month's free report. It resets on {date}.} other {You have used this month's # free reports. They reset on {date}.}}"
 #~ msgstr "{limit, plural, one {Využili jste # bezplatnou zprávu na tento měsíc. Obnoví se {date}.} few {Využili jste # bezplatné zprávy na tento měsíc. Obnoví se {date}.} other {Využili jste # bezplatných zpráv na tento měsíc. Obnoví se {date}.}}"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1333
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1336
 msgid "{liveProjectCount, plural, one {Delete the # project in this workspace before deleting the workspace itself.} other {Delete the # projects in this workspace before deleting the workspace itself.}}"
 msgstr "{liveProjectCount, plural, one {Delete the # project in this workspace before deleting the workspace itself.} other {Delete the # projects in this workspace before deleting the workspace itself.}}"
 
@@ -853,15 +853,15 @@ msgstr "{name} vyčerpal bezplatné hodiny nahrávání pro tento měsíc. Nahr�
 msgid "{name}: {rowDone} of {rowTotal}"
 msgstr "{name}: {rowDone} z {rowTotal}"
 
-#: src/components/chat/AgenticChatPanel.tsx:280
+#: src/components/chat/AgenticChatPanel.tsx:281
 msgid "{name}'s conversation"
 msgstr "Rozhovor uživatele {name}"
 
-#: src/components/chat/AgenticChatPanel.tsx:279
+#: src/components/chat/AgenticChatPanel.tsx:280
 msgid "{name}'s transcript excerpt"
 msgstr "Úryvek přepisu uživatele {name}"
 
-#: src/components/chat/ProjectUpdateSuggestionCard.tsx:84
+#: src/components/chat/ProjectUpdateSuggestionCard.tsx:86
 msgid "{names} and {extra} more"
 msgstr "{names} a {extra} dalších"
 
@@ -869,7 +869,7 @@ msgstr "{names} a {extra} dalších"
 msgid "{newErrors, plural, one {# conversation could not be transcribed.} other {# conversations could not be transcribed.}}"
 msgstr "{newErrors, plural, one {# konverzaci se nepodařilo přepsat.} few {# konverzace se nepodařilo přepsat.} many {# konverzace se nepodařilo přepsat.} other {# konverzací se nepodařilo přepsat.}}"
 
-#: src/components/chat/CanvasSuggestionCard.tsx:106
+#: src/components/chat/CanvasSuggestionCard.tsx:108
 msgid "{nextCadence} min"
 msgstr "{nextCadence} min"
 
@@ -898,7 +898,7 @@ msgstr "{peopleCount, plural, one {# člen} few {# členové} many {# členů} o
 msgid "{percent}% used"
 msgstr "Využito {percent} %"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1952
+#: src/routes/organisation/OrganisationRoute.tsx:1955
 msgid "{person} will lose access to every workspace in this organisation. Direct-only workspace invites stay intact."
 msgstr "{person} will lose access to every workspace in this organisation. Direct-only workspace invites stay intact."
 
@@ -922,6 +922,10 @@ msgstr "{quotes, plural, one {# citace z {name}} few {# citace z {name}} many {#
 #: src/components/map/panels/ArgumentAccordion.tsx:28
 msgid "{quotes, plural, one {# quote} other {# quotes}}"
 msgstr "{quotes, plural, one {# citace} few {# citace} many {# citace} other {# citací}}"
+
+#: src/routes/organisation/OrganisationRoute.tsx:1901
+msgid "{r} on {n}"
+msgstr "{r} v {n}"
 
 #: src/components/report/ReportRenderer.tsx:76
 msgid "{readingNow} reading now"
@@ -948,7 +952,7 @@ msgstr "{seats, plural, one {# místo} few {# místa} other {# míst}}"
 #~ msgid "{seats} seats"
 #~ msgstr "{seats} míst"
 
-#: src/components/chat/ProjectUpdateSuggestionCard.tsx:615
+#: src/components/chat/ProjectUpdateSuggestionCard.tsx:620
 msgid "{selectedCount} of {totalCount} fields selected. Accept applies only the ticked ones."
 msgstr "Vybráno {selectedCount} z {totalCount} polí. Tlačítkem Přijmout se použijí pouze zaškrtnutá pole."
 
@@ -1117,7 +1121,7 @@ msgstr "2 až 5."
 msgid "2. When a conversation or report event happens, we automatically send the data to your URL"
 msgstr "2. When a conversation or report event happens, we automatically send the data to your URL"
 
-#: src/routes/project/canvas/CanvasRoute.tsx:223
+#: src/routes/project/canvas/CanvasRoute.tsx:225
 #: src/components/sharing/LiveButton.tsx:84
 msgid "24 hours"
 msgstr "24 hodin"
@@ -1126,7 +1130,7 @@ msgstr "24 hodin"
 msgid "250 to 1000."
 msgstr "250 až 1000."
 
-#: src/routes/project/canvas/CanvasRoute.tsx:224
+#: src/routes/project/canvas/CanvasRoute.tsx:226
 msgid "3 days"
 msgstr "3 dny"
 
@@ -1146,7 +1150,7 @@ msgstr "50 až 250."
 msgid "6 to 15."
 msgstr "6 to 15."
 
-#: src/routes/project/canvas/CanvasRoute.tsx:222
+#: src/routes/project/canvas/CanvasRoute.tsx:224
 #: src/components/sharing/LiveButton.tsx:83
 msgid "8 hours"
 msgstr "8 hodin"
@@ -1225,7 +1229,7 @@ msgstr "Nový asistent a živý monitor"
 msgid "A new free plan"
 msgstr "Nový bezplatný tarif"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:469
+#: src/routes/project/report/ProjectReportRoute.tsx:488
 msgid "A new report will be automatically generated and published at the scheduled time."
 msgstr "A new report will be automatically generated and published at the scheduled time."
 
@@ -1346,7 +1350,7 @@ msgstr "O kontextu projektu"
 msgid "About the project name"
 msgstr "O názvu projektu"
 
-#: src/components/chat/ProjectUpdateSuggestionCard.tsx:432
+#: src/components/chat/ProjectUpdateSuggestionCard.tsx:437
 msgid "About the suggested project update: {hostNote}"
 msgstr "K navrhované aktualizaci projektu: {hostNote}"
 
@@ -1355,7 +1359,7 @@ msgstr "K navrhované aktualizaci projektu: {hostNote}"
 msgid "About you"
 msgstr "O vás"
 
-#: src/components/chat/ProjectUpdateSuggestionCard.tsx:718
+#: src/components/chat/ProjectUpdateSuggestionCard.tsx:724
 msgid "Accept"
 msgstr "Přijmout"
 
@@ -1377,11 +1381,11 @@ msgstr "Pro pokračování přijměte podmínky"
 msgid "Accepted terms"
 msgstr "Podmínky přijaty"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1962
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1965
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:594
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:727
 #: src/routes/project/CreateProjectRoute.tsx:728
-#: src/features/sidebar/views/project/ProjectSettingsView.tsx:26
+#: src/features/sidebar/views/project/ProjectSettingsView.tsx:30
 #: src/components/project/ProjectUsageAndSharing.tsx:217
 msgid "Access"
 msgstr "Access"
@@ -1407,7 +1411,7 @@ msgid "Access history"
 msgstr "Historie přístupů"
 
 #: src/features/sidebar/views/org/OrgSettingsView.tsx:51
-#: src/components/roles/AccessReportPanel.tsx:293
+#: src/components/roles/AccessReportPanel.tsx:311
 msgid "Access report"
 msgstr "Zpráva o přístupu"
 
@@ -1431,7 +1435,7 @@ msgstr "Žádost o přístup stažena"
 msgid "Access requests"
 msgstr "Access requests"
 
-#: src/components/roles/AccessReportPanel.tsx:89
+#: src/components/roles/AccessReportPanel.tsx:105
 msgid "Access through"
 msgstr "Přístup přes"
 
@@ -1550,12 +1554,12 @@ msgstr "Active filters"
 msgid "Activity"
 msgstr "Aktivita"
 
-#: src/routes/organisation/OrganisationRoute.tsx:2183
-#: src/routes/organisation/OrganisationRoute.tsx:2190
-#: src/routes/organisation/OrganisationRoute.tsx:2203
-#: src/routes/organisation/OrganisationRoute.tsx:2226
+#: src/routes/organisation/OrganisationRoute.tsx:2186
+#: src/routes/organisation/OrganisationRoute.tsx:2193
+#: src/routes/organisation/OrganisationRoute.tsx:2206
+#: src/routes/organisation/OrganisationRoute.tsx:2229
 #: src/portal/routes/ParticipantPostConversation.tsx:199
-#: src/components/chat/TagsUpdateSuggestionCard.tsx:185
+#: src/components/chat/TagsUpdateSuggestionCard.tsx:190
 #: src/components/billing/BillingManager.tsx:1392
 msgid "Add"
 msgstr "Add"
@@ -1565,8 +1569,8 @@ msgstr "Add"
 #. placeholder {1}: ws.name
 #. placeholder {2}: displayRole("external")
 #. placeholder {2}: displayRole(roleOpt)
-#: src/routes/organisation/OrganisationRoute.tsx:2173
-#: src/routes/organisation/OrganisationRoute.tsx:2214
+#: src/routes/organisation/OrganisationRoute.tsx:2176
+#: src/routes/organisation/OrganisationRoute.tsx:2217
 msgid "Add {0} to {1} as <0>{2}</0>?"
 msgstr "Add {0} to {1} as <0>{2}</0>?"
 
@@ -1582,7 +1586,7 @@ msgstr "Přidat odkaz"
 msgid "Add a member and pick their access."
 msgstr "Add a member and pick their access."
 
-#: src/components/chat/CustomVerificationTopicSuggestionCard.tsx:70
+#: src/components/chat/CustomVerificationTopicSuggestionCard.tsx:75
 msgid "Add a name and a prompt before applying."
 msgstr "Před použitím zadejte název a prompt."
 
@@ -1590,8 +1594,8 @@ msgstr "Před použitím zadejte název a prompt."
 msgid "Add a name, description, and framing."
 msgstr "Přidejte název, popis a zarámování."
 
-#: src/components/chat/ProjectUpdateSuggestionCard.tsx:647
-#: src/components/chat/ProjectUpdateSuggestionCard.tsx:727
+#: src/components/chat/ProjectUpdateSuggestionCard.tsx:652
+#: src/components/chat/ProjectUpdateSuggestionCard.tsx:734
 msgid "Add a note"
 msgstr "Přidat poznámku"
 
@@ -1633,7 +1637,7 @@ msgstr "Přidat vlastní téma"
 #~ msgid "Add Custom Topic"
 #~ msgstr "Add Custom Topic"
 
-#: src/components/goal/GoalSuggestionCard.tsx:46
+#: src/components/goal/GoalSuggestionCard.tsx:51
 msgid "Add goal text before applying."
 msgstr "Před použitím přidejte text cíle."
 
@@ -1659,7 +1663,7 @@ msgstr "Přidejte lidi pomocí e-mailu. Každý, kdo ještě není v pracovním 
 msgid "Add people from your organisation"
 msgstr "Přidejte lidi ze své organizace"
 
-#: src/routes/project/HostGuidePage.tsx:1688
+#: src/routes/project/HostGuidePage.tsx:1707
 msgid "Add step"
 msgstr "Přidat krok"
 
@@ -1686,13 +1690,13 @@ msgstr "Přidat štítky"
 msgid "Add the people, places, organisations and jargon you expect to hear."
 msgstr "Přidejte lidi, místa, organizace a žargon, které očekáváte, že uslyšíte."
 
-#: src/routes/project/HostGuidePage.tsx:1725
+#: src/routes/project/HostGuidePage.tsx:1745
 msgid "Add tip"
 msgstr "Přidat tip"
 
 #. placeholder {0}: ws.name
-#: src/routes/organisation/OrganisationRoute.tsx:2186
-#: src/routes/organisation/OrganisationRoute.tsx:2230
+#: src/routes/organisation/OrganisationRoute.tsx:2189
+#: src/routes/organisation/OrganisationRoute.tsx:2233
 msgid "Add to {0}?"
 msgstr "Add to {0}?"
 
@@ -1725,7 +1729,7 @@ msgstr "Přidat téma"
 msgid "Add translations"
 msgstr "Add translations"
 
-#: src/components/chat/CustomVerificationTopicSuggestionCard.tsx:167
+#: src/components/chat/CustomVerificationTopicSuggestionCard.tsx:173
 msgid "Add verification prompt"
 msgstr "Přidat ověřovací prompt"
 
@@ -1748,7 +1752,7 @@ msgstr "Přidat webhook"
 #: src/components/project/ProjectSharingModal.tsx:163
 #: src/components/project/ProjectSharingModal.tsx:231
 #: src/components/invite/InviteResultsList.tsx:46
-#: src/components/chat/TagsUpdateSuggestionCard.tsx:139
+#: src/components/chat/TagsUpdateSuggestionCard.tsx:144
 msgid "Added"
 msgstr "Added"
 
@@ -1841,8 +1845,8 @@ msgid "Adjust the base font size for the interface"
 msgstr "Adjust the base font size for the interface"
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:407
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1035
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1051
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1038
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1054
 #: src/routes/admin/AdminSettingsRoute.tsx:2925
 #: src/lib/roles.ts:9
 #: src/components/roles/permissions.ts:87
@@ -1854,7 +1858,7 @@ msgstr "Admin"
 msgid "Admin dashboard"
 msgstr "Admin dashboard"
 
-#: src/routes/organisation/OrganisationRoute.tsx:2107
+#: src/routes/organisation/OrganisationRoute.tsx:2110
 msgid "Admin here via organisation role"
 msgstr "Admin here via organisation role"
 
@@ -1862,7 +1866,7 @@ msgstr "Admin here via organisation role"
 msgid "Admin, dembrane"
 msgstr "Admin, dembrane"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:853
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:856
 #: src/routes/organisation/OrganisationRoute.tsx:978
 #: src/components/project/ProjectUsageAndSharing.tsx:262
 msgid "Admins"
@@ -1872,7 +1876,7 @@ msgstr "Admins"
 msgid "Admins can reach every workspace in this organisation. Members and externals only see the workspaces they've been given access to."
 msgstr "Admins can reach every workspace in this organisation. Members and externals only see the workspaces they've been given access to."
 
-#: src/features/sidebar/views/project/ProjectSettingsView.tsx:42
+#: src/features/sidebar/views/project/ProjectSettingsView.tsx:51
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:882
 msgid "Advanced"
 msgstr "Pokročilé"
@@ -1915,7 +1919,7 @@ msgstr "Proti"
 msgid "Agent"
 msgstr "Agent"
 
-#: src/components/chat/AgenticChatPanel.tsx:416
+#: src/components/chat/AgenticChatPanel.tsx:417
 msgid "Agent run failed"
 msgstr "Spuštění agenta se nezdařilo"
 
@@ -1924,7 +1928,7 @@ msgstr "Spuštění agenta se nezdařilo"
 msgid "Agentic"
 msgstr "Agentic"
 
-#: src/components/chat/ChatAccordion.tsx:62
+#: src/components/chat/ChatAccordion.tsx:64
 msgid "Agentic - Tool-driven execution"
 msgstr "Agentic - Tool-driven execution"
 
@@ -1978,7 +1982,7 @@ msgstr "Funkce AI a nové nahrávky jsou pozastaveny do příštího měsíce."
 msgid "AI this month"
 msgstr "AI tento měsíc"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:852
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:855
 #: src/routes/organisation/OrganisationRoute.tsx:977
 #: src/routes/admin/AdminSettingsRoute.tsx:1744
 #: src/routes/admin/AdminSettingsRoute.tsx:2414
@@ -2026,11 +2030,11 @@ msgstr "All files were uploaded successfully."
 msgid "All kinds"
 msgstr "Všechny druhy"
 
-#: src/routes/project/ProjectsHome.tsx:340
+#: src/routes/project/ProjectsHome.tsx:343
 msgid "All projects"
 msgstr "All projects"
 
-#: src/components/roles/AccessReportPanel.tsx:131
+#: src/components/roles/AccessReportPanel.tsx:149
 msgid "All projects that are not private"
 msgstr "Všechny projekty, které nejsou soukromé"
 
@@ -2046,11 +2050,11 @@ msgstr "All read"
 msgid "All releases on GitHub"
 msgstr "Všechna vydání na GitHubu"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:899
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:902
 msgid "All seats are taken on this tier. Remove a member or external, or upgrade the workspace tier to invite more people."
 msgstr "All seats are taken on this tier. Remove a member or external, or upgrade the workspace tier to invite more people."
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:882
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:885
 msgid "All seats are taken. Free a seat or upgrade to invite more."
 msgstr "All seats are taken. Free a seat or upgrade to invite more."
 
@@ -2086,7 +2090,7 @@ msgstr "Zcela nové funkce prezentace: zobrazte během setkání živé výsledk
 msgid "Allow"
 msgstr "Povolit"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:2058
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:2061
 msgid "Allow dembrane staff to access this workspace for support"
 msgstr "Povolit týmu dembrane přístup do tohoto pracovního prostoru pro podporu"
 
@@ -2182,11 +2186,11 @@ msgstr "Obnoveno dřívější znění"
 #~ msgid "An email notification will be sent to {0} participant{1}. Do you want to proceed?"
 #~ msgstr "An email notification will be sent to {0} participant{1}. Do you want to proceed?"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1246
+#: src/routes/project/report/ProjectReportRoute.tsx:1299
 msgid "An email notification will be sent to {participantCount, plural, one {# participant} other {# participants}}. Do you want to proceed?"
 msgstr "E-mailové upozornění bude odesláno {participantCount, plural, one {# účastníkovi} few {# účastníkům} other {# účastníkům}}. Chcete pokračovat?"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1256
+#: src/routes/project/report/ProjectReportRoute.tsx:1309
 msgid "An email notification will be sent to participants. Do you want to proceed?"
 msgstr "Účastníkům bude odesláno e-mailové upozornění. Chcete pokračovat?"
 
@@ -2205,7 +2209,7 @@ msgstr "An error occurred."
 msgid "An event or a workshop."
 msgstr "Akce nebo workshop."
 
-#: src/components/conversation/ConversationTranscriptSection.tsx:317
+#: src/components/conversation/ConversationTranscriptSection.tsx:322
 msgid "An improved transcript is on its way."
 msgstr "Vylepšený přepis je na cestě."
 
@@ -2247,8 +2251,8 @@ msgstr "Analýza | dembrane"
 #~ msgid "Analysis runs"
 #~ msgstr "Běhy analýzy"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:207
-#: src/routes/project/report/ProjectReportRoute.tsx:1097
+#: src/routes/project/report/ProjectReportRoute.tsx:211
+#: src/routes/project/report/ProjectReportRoute.tsx:1144
 msgid "Analytics"
 msgstr "Analytics"
 
@@ -2340,7 +2344,7 @@ msgstr "Anonymní účastník"
 msgid "Anonymous visitor"
 msgstr "Anonymní návštěvník"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1158
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1161
 msgid "Another admin or owner will need to restore you."
 msgstr "Another admin or owner will need to restore you."
 
@@ -2357,15 +2361,15 @@ msgstr "jiný důvod"
 msgid "Any tag"
 msgstr "Any tag"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1981
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1984
 msgid "Anyone in your organisation can find this workspace. Admins can join; members can request access."
 msgstr "Tento pracovní prostor může najít kdokoli z vaší organizace. Správci se mohou připojit rovnou, členové mohou o přístup požádat."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:971
+#: src/routes/project/report/ProjectReportRoute.tsx:1013
 msgid "Anyone with the link can read it. No login, and no transcripts."
 msgstr "Kdokoli s odkazem si ji může přečíst. Bez přihlášení a bez přepisů."
 
-#: src/components/popcorn/PopcornShare.tsx:50
+#: src/components/popcorn/PopcornShare.tsx:59
 msgid "Anyone with the link can watch. No login, and no transcripts."
 msgstr "Sledovat může kdokoli s odkazem. Bez přihlášení a bez přepisů."
 
@@ -2397,11 +2401,11 @@ msgstr "Cokoli, co chcete dodat"
 msgid "Appearance"
 msgstr "Appearance"
 
-#: src/components/chat/CanvasSuggestionCard.tsx:231
+#: src/components/chat/CanvasSuggestionCard.tsx:236
 msgid "Applied. The canvas now shows this design and keeps it fresh."
 msgstr "Použito. Na plátně se teď zobrazuje tento návrh a udržuje se aktuální."
 
-#: src/components/chat/CanvasSuggestionCard.tsx:282
+#: src/components/chat/CanvasSuggestionCard.tsx:287
 msgid "Applies this wording and refresh behavior to the existing canvas."
 msgstr "Použije toto znění a chování obnovování na stávající plátno."
 
@@ -2410,10 +2414,10 @@ msgid "Applies while the account is on the free plan."
 msgstr "Platí, dokud má účet tarif Free."
 
 #: src/routes/admin/AdminSettingsRoute.tsx:649
-#: src/components/goal/GoalSuggestionCard.tsx:128
+#: src/components/goal/GoalSuggestionCard.tsx:133
 #: src/components/common/ImageCropModal.tsx:143
-#: src/components/chat/TagsUpdateSuggestionCard.tsx:210
-#: src/components/chat/CanvasSuggestionCard.tsx:341
+#: src/components/chat/TagsUpdateSuggestionCard.tsx:216
+#: src/components/chat/CanvasSuggestionCard.tsx:347
 msgid "Apply"
 msgstr "Apply"
 
@@ -2429,7 +2433,7 @@ msgid "Approaching a limit this month"
 msgstr "Approaching a limit this month"
 
 #. placeholder {0}: input.length.toLocaleString()
-#: src/components/chat/AgenticChatPanel.tsx:2374
+#: src/components/chat/AgenticChatPanel.tsx:2381
 msgid "Approaching limit: {0} / 32,000 characters"
 msgstr "Blížíte se k limitu: {0} / 32 000 znaků"
 
@@ -2470,7 +2474,7 @@ msgstr "Archivováno"
 msgid "Are you sure you want to delete the webhook \"{0}\"? This action cannot be undone."
 msgstr "Are you sure you want to delete the webhook \"{0}\"? This action cannot be undone."
 
-#: src/components/chat/ChatAccordion.tsx:159
+#: src/components/chat/ChatAccordion.tsx:165
 msgid "Are you sure you want to delete this chat? This action cannot be undone."
 msgstr "Are you sure you want to delete this chat? This action cannot be undone."
 
@@ -2482,7 +2486,7 @@ msgstr "Are you sure you want to delete this conversation? This action cannot be
 msgid "Are you sure you want to delete this project? This action cannot be undone."
 msgstr "Are you sure you want to delete this project? This action cannot be undone."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1271
+#: src/routes/project/report/ProjectReportRoute.tsx:1324
 msgid "Are you sure you want to delete this report? This action cannot be undone."
 msgstr "Are you sure you want to delete this report? This action cannot be undone."
 
@@ -2557,7 +2561,7 @@ msgstr "Argumenty vyjadřují postoje či preference a neověřují se z hledisk
 msgid "Arranged with dembrane"
 msgstr "Sjednáno s dembrane"
 
-#: src/features/sidebar/views/project/ProjectHomeView.tsx:89
+#: src/features/sidebar/views/project/ProjectHomeView.tsx:91
 msgid "Ask"
 msgstr "Ask"
 
@@ -2565,7 +2569,7 @@ msgstr "Ask"
 msgid "Ask | dembrane"
 msgstr "Ask | dembrane"
 
-#: src/components/chat/AgenticChatPanel.tsx:1919
+#: src/components/chat/AgenticChatPanel.tsx:1926
 msgid "Ask a question about the conversations in this project, or get help setting it up. Any change is proposed for review first, and nothing is saved until it's approved."
 msgstr "Zeptejte se na rozhovory v tomto projektu nebo si nechte pomoct s nastavením. Každá změna se nejprve předloží ke kontrole a nic se neuloží bez vašeho schválení."
 
@@ -2590,7 +2594,7 @@ msgid "Ask about these"
 msgstr "Zeptat se na tyto"
 
 #: src/routes/project/chat/NewChatRoute.tsx:683
-#: src/components/chat/AgenticChatPanel.tsx:2350
+#: src/components/chat/AgenticChatPanel.tsx:2357
 msgid "Ask about your conversations..."
 msgstr "Zeptejte se na své rozhovory..."
 
@@ -2666,11 +2670,11 @@ msgstr "Přiřadit"
 msgid "Assistant"
 msgstr "Asistent"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1671
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1674
 msgid "Assistant context"
 msgstr "Kontext asistenta"
 
-#: src/components/memory/WorkspaceMemorySection.tsx:16
+#: src/components/memory/WorkspaceMemorySection.tsx:19
 #: src/components/memory/ProjectMemorySection.tsx:11
 msgid "Assistant memory"
 msgstr "Paměť asistenta"
@@ -2733,7 +2737,7 @@ msgstr "Zvuk na rozhovor"
 msgid "Audio per month"
 msgstr "Zvuk za měsíc"
 
-#: src/components/conversation/ConversationTranscriptSection.tsx:283
+#: src/components/conversation/ConversationTranscriptSection.tsx:288
 msgid "Audio playback not available for anonymized conversations"
 msgstr "Audio playback not available for anonymized conversations"
 
@@ -2850,7 +2854,7 @@ msgstr "Pryč"
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:762
 #: src/routes/project/CreateProjectRoute.tsx:528
 #: src/routes/project/CreateProjectRoute.tsx:767
-#: src/routes/project/report/ProjectReportRoute.tsx:502
+#: src/routes/project/report/ProjectReportRoute.tsx:521
 #: src/routes/organisation/OrganisationRoute.tsx:765
 #: src/routes/onboarding/OnboardingRoute.tsx:551
 #: src/routes/auth/Register.tsx:303
@@ -2888,7 +2892,7 @@ msgstr "Zpět na rozhovory"
 #~ msgid "Back to dembrane"
 #~ msgstr "Zpět do dembrane"
 
-#: src/routes/project/canvas/CanvasRoute.tsx:315
+#: src/routes/project/canvas/CanvasRoute.tsx:317
 msgid "Back to live"
 msgstr "Zpět na živý přenos"
 
@@ -2962,13 +2966,13 @@ msgid "participant.modal.verify_reminder.title"
 msgstr "Než skončíte"
 
 #: src/routes/project/ProjectMonitorRoute.tsx:86
-#: src/routes/project/popcorn/PopcornRoute.tsx:111
+#: src/routes/project/popcorn/PopcornRoute.tsx:115
 #: src/routes/project/library/LibraryRoute.tsx:98
 #: src/routes/project/chat/NewChatRoute.tsx:711
-#: src/features/sidebar/views/project/ProjectHomeView.tsx:115
-#: src/features/sidebar/views/project/ProjectHomeView.tsx:124
-#: src/features/sidebar/views/project/ProjectHomeView.tsx:146
+#: src/features/sidebar/views/project/ProjectHomeView.tsx:119
+#: src/features/sidebar/views/project/ProjectHomeView.tsx:129
 #: src/features/sidebar/views/project/ProjectHomeView.tsx:158
+#: src/features/sidebar/views/project/ProjectHomeView.tsx:171
 #: src/components/report/UpdateReportModalButton.tsx:200
 #: src/components/report/CreateReportForm.tsx:241
 #: src/components/project/ProjectExperimentalSection.tsx:56
@@ -3021,7 +3025,7 @@ msgid "Billed under your organisation's plan, alongside your other workspaces."
 msgstr "Účtováno v rámci tarifu vaší organizace, společně s ostatními pracovními prostory."
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:406
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:855
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:858
 #: src/routes/organisation/OrganisationRoute.tsx:908
 #: src/routes/organisation/OrganisationRoute.tsx:980
 #: src/lib/roles.ts:13
@@ -3052,7 +3056,7 @@ msgstr "Fakturaci spravuje vaše organizace"
 msgid "Billing mode"
 msgstr "Režim fakturace"
 
-#: src/components/roles/AccessReportPanel.tsx:296
+#: src/components/roles/AccessReportPanel.tsx:314
 msgid "Blank fields were not recorded at the time."
 msgstr "Prázdná pole se tehdy nezaznamenávala."
 
@@ -3091,7 +3095,7 @@ msgstr "Breakdown · {0} active"
 msgid "Breakdown by tier"
 msgstr "Breakdown by tier"
 
-#: src/components/chat/CanvasSuggestionCard.tsx:99
+#: src/components/chat/CanvasSuggestionCard.tsx:101
 msgid "Brief"
 msgstr "Zadání"
 
@@ -3161,21 +3165,21 @@ msgstr "Volání, ke kterým nebyl přiřazen žádný účet"
 #~ msgid "Can you tell us more?"
 #~ msgstr "Můžete nám říct víc?"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1167
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1216
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1250
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1411
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:2046
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1170
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1219
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1253
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1414
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:2049
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:762
-#: src/routes/project/ProjectsHome.tsx:459
+#: src/routes/project/ProjectsHome.tsx:462
 #: src/routes/project/CreateProjectRoute.tsx:498
-#: src/routes/project/report/ProjectReportRoute.tsx:283
-#: src/routes/organisation/OrganisationRoute.tsx:1914
-#: src/routes/organisation/OrganisationRoute.tsx:1940
-#: src/routes/organisation/OrganisationRoute.tsx:1963
-#: src/routes/organisation/OrganisationRoute.tsx:2142
-#: src/routes/organisation/OrganisationRoute.tsx:2183
-#: src/routes/organisation/OrganisationRoute.tsx:2225
+#: src/routes/project/report/ProjectReportRoute.tsx:289
+#: src/routes/organisation/OrganisationRoute.tsx:1917
+#: src/routes/organisation/OrganisationRoute.tsx:1943
+#: src/routes/organisation/OrganisationRoute.tsx:1966
+#: src/routes/organisation/OrganisationRoute.tsx:2145
+#: src/routes/organisation/OrganisationRoute.tsx:2186
+#: src/routes/organisation/OrganisationRoute.tsx:2228
 #: src/routes/invite/MyInvitesRoute.tsx:80
 #: src/routes/admin/AdminSettingsRoute.tsx:866
 #: src/lib/openConfirm.tsx:54
@@ -3211,9 +3215,9 @@ msgstr "Volání, ke kterým nebyl přiřazen žádný účet"
 #: src/components/common/InputModal.tsx:87
 #: src/components/common/ImageCropModal.tsx:146
 #: src/components/common/ConfirmModal.tsx:83
-#: src/components/chat/ProjectUpdateSuggestionCard.tsx:675
-#: src/components/chat/AgenticChatPanel.tsx:755
-#: src/components/chat/AgenticChatPanel.tsx:2257
+#: src/components/chat/ProjectUpdateSuggestionCard.tsx:680
+#: src/components/chat/AgenticChatPanel.tsx:756
+#: src/components/chat/AgenticChatPanel.tsx:2264
 msgid "Cancel"
 msgstr "Cancel"
 
@@ -3251,7 +3255,7 @@ msgstr "Cancel"
 msgid "Cancel anytime. You keep access until the period ends."
 msgstr "Zrušte kdykoli. Přístup vám zůstane až do konce období."
 
-#: src/components/chat/AgenticChatPanel.tsx:743
+#: src/components/chat/AgenticChatPanel.tsx:744
 msgid "Cancel current run"
 msgstr "Zrušit aktuální běh"
 
@@ -3268,7 +3272,7 @@ msgstr "Zrušit tarif"
 msgid "Cancel request"
 msgstr "Zrušit žádost"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:537
+#: src/routes/project/report/ProjectReportRoute.tsx:561
 msgid "Cancel schedule"
 msgstr "Cancel schedule"
 
@@ -3300,13 +3304,13 @@ msgstr "Zrušením se zastaví automatické obnovení vašeho tarifu. Tarif {0} 
 msgid "Cannot add empty conversation"
 msgstr "Cannot add empty conversation"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:516
+#: src/routes/project/report/ProjectReportRoute.tsx:538
 msgid "Cannot reschedule within 10 minutes of the scheduled time"
 msgstr "Cannot reschedule within 10 minutes of the scheduled time"
 
-#: src/routes/project/canvas/CanvasRoute.tsx:415
-#: src/routes/project/canvas/CanvasRoute.tsx:526
-#: src/routes/project/canvas/CanvasRoute.tsx:542
+#: src/routes/project/canvas/CanvasRoute.tsx:420
+#: src/routes/project/canvas/CanvasRoute.tsx:531
+#: src/routes/project/canvas/CanvasRoute.tsx:547
 msgid "Canvas"
 msgstr "Canvas"
 
@@ -3318,7 +3322,7 @@ msgstr "Aktuálnost plátna byla aktualizována"
 msgid "Canvas preview"
 msgstr "Náhled plátna"
 
-#: src/routes/project/canvas/CanvasRoute.tsx:639
+#: src/routes/project/canvas/CanvasRoute.tsx:645
 msgid "Canvas settings"
 msgstr "Nastavení plátna"
 
@@ -3351,7 +3355,7 @@ msgstr "Změnit"
 
 #. placeholder {0}: displayRole(member.role)
 #. placeholder {1}: displayRole(next)
-#: src/routes/organisation/OrganisationRoute.tsx:1908
+#: src/routes/organisation/OrganisationRoute.tsx:1911
 msgid "Change {person}'s organisation role from <0>{0}</0> to <1>{1}</1>?"
 msgstr "Change {person}'s organisation role from <0>{0}</0> to <1>{1}</1>?"
 
@@ -3359,15 +3363,15 @@ msgstr "Change {person}'s organisation role from <0>{0}</0> to <1>{1}</1>?"
 #~ msgid "Change {person}'s role on {wsName} from <0>{0}</0> to <1>{1}</1>?"
 #~ msgstr "Change {person}'s role on {wsName} from <0>{0}</0> to <1>{1}</1>?"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1934
+#: src/routes/organisation/OrganisationRoute.tsx:1937
 msgid "Change {person}'s role on {wsName} from <0>{currentLabel}</0> to <1>{nextLabel}</1>?"
 msgstr "Změnit roli uživatele {person} v prostoru {wsName} z <0>{currentLabel}</0> na <1>{nextLabel}</1>?"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1168
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1171
 msgid "Change anyway"
 msgstr "Change anyway"
 
-#: src/routes/organisation/OrganisationRoute.tsx:2106
+#: src/routes/organisation/OrganisationRoute.tsx:2109
 msgid "Change in workspace settings"
 msgstr "Change in workspace settings"
 
@@ -3375,7 +3379,7 @@ msgstr "Change in workspace settings"
 msgid "Change language"
 msgstr "Change language"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1916
+#: src/routes/organisation/OrganisationRoute.tsx:1919
 msgid "Change organisation role?"
 msgstr "Change organisation role?"
 
@@ -3396,8 +3400,8 @@ msgstr "Změnit platební metodu"
 msgid "change project settings"
 msgstr "změnit nastavení projektu"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1914
-#: src/routes/organisation/OrganisationRoute.tsx:1940
+#: src/routes/organisation/OrganisationRoute.tsx:1917
+#: src/routes/organisation/OrganisationRoute.tsx:1943
 msgid "Change role"
 msgstr "Change role"
 
@@ -3412,11 +3416,11 @@ msgstr "Uprav slova, přečti si doklady, nebo nech zjištění mimo tuto prezen
 msgid "Change tier"
 msgstr "Change tier"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1942
+#: src/routes/organisation/OrganisationRoute.tsx:1945
 msgid "Change workspace role?"
 msgstr "Change workspace role?"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1175
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1178
 msgid "Change your own role?"
 msgstr "Change your own role?"
 
@@ -3432,7 +3436,7 @@ msgstr "Změnil(a)"
 msgid "Changemaker plan takes it off"
 msgstr "Tarif Changemaker to odstraní"
 
-#: src/components/chat/ProjectUpdateSuggestionCard.tsx:409
+#: src/components/chat/ProjectUpdateSuggestionCard.tsx:414
 msgid "Changes applied. You can fine-tune them anytime in project settings."
 msgstr "Změny byly použity. Kdykoli je můžete upravit v nastavení projektu."
 
@@ -3486,7 +3490,7 @@ msgstr "Účtováno na vrub účtů"
 #: src/features/sidebar/hooks/useSearchHits.ts:258
 #: src/features/sidebar/hooks/useSearchHits.ts:259
 #: src/features/sidebar/hooks/useSearchHits.ts:264
-#: src/components/chat/AgenticChatPanel.tsx:1768
+#: src/components/chat/AgenticChatPanel.tsx:1769
 msgid "Chat"
 msgstr "Chat"
 
@@ -3522,7 +3526,7 @@ msgstr "Chat není pro vaši úroveň přístupu dostupný. Požádejte správce
 #~ msgid "Chat limit reached"
 #~ msgstr "Limit chatu byl dosažen"
 
-#: src/components/chat/ChatAccordion.tsx:140
+#: src/components/chat/ChatAccordion.tsx:146
 msgid "Chat name"
 msgstr "Chat name"
 
@@ -3556,7 +3560,7 @@ msgid "chat.accordion.skeleton.title"
 msgstr "Chats"
 
 #. js-lingui-explicit-id
-#: src/components/chat/ChatAccordion.tsx:272
+#: src/components/chat/ChatAccordion.tsx:278
 msgid "project.sidebar.chat.title"
 msgstr "Chats"
 
@@ -3615,11 +3619,11 @@ msgstr "Check your email"
 msgid "Check your email | dembrane"
 msgstr "Zkontrolujte svůj e-mail | dembrane"
 
-#: src/routes/project/canvas/CanvasRoute.tsx:127
+#: src/routes/project/canvas/CanvasRoute.tsx:129
 msgid "Checked {checkedAgo}. A first update will appear when there is enough to show."
 msgstr "Zkontrolováno {checkedAgo}. První aktualizace se zobrazí, jakmile bude k dispozici dostatek dat."
 
-#: src/routes/project/canvas/CanvasRoute.tsx:131
+#: src/routes/project/canvas/CanvasRoute.tsx:133
 msgid "Checked {checkedAgo}. Nothing new since your last conversation. Updated {updatedAgo}."
 msgstr "Zkontrolováno {checkedAgo}. Od vašeho posledního rozhovoru nic nového. Aktualizováno {updatedAgo}."
 
@@ -3743,7 +3747,7 @@ msgid "Clear filters"
 msgstr "Clear filters"
 
 #: src/routes/workspaces/WorkspaceSelectorRoute.tsx:334
-#: src/routes/project/ProjectsHome.tsx:370
+#: src/routes/project/ProjectsHome.tsx:373
 #: src/routes/project/chat/NewChatRoute.tsx:175
 #: src/features/sidebar/blocks/SearchBlock.tsx:168
 #: src/components/invite/WorkspaceSelectList.tsx:98
@@ -3789,7 +3793,7 @@ msgstr "Klikněte na větu a poslechněte si ji od toho místa."
 #~ msgid "Click an argument, or rest the cursor on a cluster until the circle closes, and it is kept here."
 #~ msgstr "Klikněte na argument nebo nechte kurzor na shluku, dokud se kruh neuzavře, a uloží se sem."
 
-#: src/routes/project/HostGuidePage.tsx:1596
+#: src/routes/project/HostGuidePage.tsx:1613
 msgid "Click to edit"
 msgstr "Click to edit"
 
@@ -4059,7 +4063,7 @@ msgstr "Confirm password"
 #~ msgid "Confirm Publishing"
 #~ msgstr "Confirm Publishing"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:494
+#: src/routes/project/report/ProjectReportRoute.tsx:513
 msgid "Confirm reschedule"
 msgstr "Confirm reschedule"
 
@@ -4097,7 +4101,7 @@ msgstr "Připojení agenti"
 msgid "participant.modal.s3check.title"
 msgstr "Connection issue"
 
-#: src/components/chat/AgenticChatPanel.tsx:1872
+#: src/components/chat/AgenticChatPanel.tsx:1879
 msgid "Connection lost. Reload for the answer."
 msgstr "Spojení ztraceno. Načtěte znovu pro odpověď."
 
@@ -4222,14 +4226,14 @@ msgstr "conversation"
 #: src/components/results/curate/ArgumentsTab.tsx:236
 #: src/components/map/attributes.ts:422
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:431
-#: src/components/conversation/ConversationDrilldownModal.tsx:303
+#: src/components/conversation/ConversationDrilldownModal.tsx:306
 #: src/components/chat/ChatHistoryMessage.tsx:180
 msgid "Conversation"
 msgstr "Conversation"
 
 #. placeholder {0}: conv.id.slice(-6)
 #. placeholder {0}: slot + 1
-#: src/routes/project/HostGuidePage.tsx:1005
+#: src/routes/project/HostGuidePage.tsx:1015
 #: src/components/map/attributes.ts:308
 msgid "Conversation {0}"
 msgstr "Rozhovor {0}"
@@ -4314,7 +4318,7 @@ msgstr "Rozhovor přepsán"
 msgid "conversations"
 msgstr "conversations"
 
-#: src/features/sidebar/views/project/ProjectHomeView.tsx:97
+#: src/features/sidebar/views/project/ProjectHomeView.tsx:100
 #: src/components/workspace/OrganisationProjectsTable.tsx:225
 #: src/components/roles/permissions.ts:33
 #: src/components/report/ReportTimeline.tsx:302
@@ -4352,7 +4356,7 @@ msgstr "Rozhovory: {0}"
 msgid "participant.refine.cooling.down"
 msgstr "Cooling down. Available in {0}"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1045
+#: src/routes/project/report/ProjectReportRoute.tsx:1092
 #: src/portal/components/ParticipantShareModal.tsx:111
 #: src/portal/components/start/InAppBrowserNotice.tsx:66
 #: src/portal/components/conversation/text/ParticipantConversationText.tsx:237
@@ -4413,7 +4417,7 @@ msgstr "Kopírovat odkaz"
 #~ msgid "Copy link to clipboard"
 #~ msgstr "Copy link to clipboard"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1047
+#: src/routes/project/report/ProjectReportRoute.tsx:1094
 msgid "Copy report content"
 msgstr "Copy report content"
 
@@ -4457,11 +4461,11 @@ msgstr "Náklady"
 msgid "Could not add your conversations to this chat"
 msgstr "Vaše rozhovory se nepodařilo do tohoto chatu přidat"
 
-#: src/components/chat/TagsUpdateSuggestionCard.tsx:100
+#: src/components/chat/TagsUpdateSuggestionCard.tsx:105
 msgid "Could not apply all the tag changes."
 msgstr "Nepodařilo se použít všechny změny štítků."
 
-#: src/components/chat/ProjectUpdateSuggestionCard.tsx:625
+#: src/components/chat/ProjectUpdateSuggestionCard.tsx:630
 msgid "Could not apply the changes. Nothing was saved."
 msgstr "Změny se nepodařilo použít. Nic nebylo uloženo."
 
@@ -4517,7 +4521,7 @@ msgstr "Platby se nepodařilo načíst. Zkontrolujte přihlášení a záznamy b
 msgid "Could not load the AI costs."
 msgstr "Náklady na AI se nepodařilo načíst."
 
-#: src/routes/project/canvas/CanvasRoute.tsx:528
+#: src/routes/project/canvas/CanvasRoute.tsx:533
 msgid "Could not load the canvas."
 msgstr "Plátno se nepodařilo načíst."
 
@@ -4552,7 +4556,7 @@ msgstr "Could not open the conversation list. Try again."
 msgid "Could not open the presentation. Try again."
 msgstr "Prezentaci se nepodařilo otevřít. Zkuste to znovu."
 
-#: src/components/chat/CanvasSuggestionCard.tsx:188
+#: src/components/chat/CanvasSuggestionCard.tsx:193
 msgid "Could not preview this canvas right now."
 msgstr "Náhled tohoto plátna teď nelze zobrazit."
 
@@ -4571,7 +4575,7 @@ msgstr "Popcorn se nepodařilo znovu spustit"
 msgid "Could not run popcorn"
 msgstr "Popcorn se nepodařilo spustit"
 
-#: src/components/conversation/ConversationDrilldownModal.tsx:141
+#: src/components/conversation/ConversationDrilldownModal.tsx:142
 msgid "Could not save"
 msgstr "Nepodařilo se uložit"
 
@@ -4586,7 +4590,7 @@ msgstr "Zpětnou vazbu se nepodařilo uložit"
 #~ msgid "Could not save popcorn settings"
 #~ msgstr ""
 
-#: src/components/conversation/ConversationDrilldownModal.tsx:166
+#: src/components/conversation/ConversationDrilldownModal.tsx:167
 msgid "Could not save tags"
 msgstr "Štítky se nepodařilo uložit"
 
@@ -4664,7 +4668,7 @@ msgstr "Couldn't join right now"
 msgid "Couldn't load live activity. Retrying automatically."
 msgstr "Živou aktivitu se nepodařilo načíst. Zkoušíme to automaticky znovu."
 
-#: src/components/memory/MemoryList.tsx:54
+#: src/components/memory/MemoryList.tsx:57
 msgid "Couldn't load memories. Refresh to try again."
 msgstr "Vzpomínky se nepodařilo načíst. Zkuste to znovu obnovením stránky."
 
@@ -4881,7 +4885,7 @@ msgstr "Oříznout obrázek"
 #~ msgid "Crop Image"
 #~ msgstr "Crop Image"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1860
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1863
 #: src/components/settings/WhitelabelLogoCard.tsx:199
 msgid "Crop logo"
 msgstr "Crop logo"
@@ -4889,7 +4893,7 @@ msgstr "Crop logo"
 #~ msgid "Crop Logo"
 #~ msgstr "Crop Logo"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1862
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1865
 #: src/components/settings/WhitelabelLogoCard.tsx:201
 msgid "Crop your logo to a 3:1 horizontal aspect ratio (recommended e.g. 600×200px)."
 msgstr "Ořízněte logo na vodorovný poměr stran 3:1 (doporučeno např. 600×200 px)."
@@ -4899,7 +4903,7 @@ msgid "Cross-pollination"
 msgstr "Vzájemné opylení"
 
 #: src/routes/admin/FreeLimitsPanel.tsx:271
-#: src/components/chat/ProjectUpdateSuggestionCard.tsx:225
+#: src/components/chat/ProjectUpdateSuggestionCard.tsx:227
 msgid "Current"
 msgstr "Aktuální"
 
@@ -4921,7 +4925,7 @@ msgstr "Aktuální tarif"
 msgid "Current rate"
 msgstr "Aktuální sazba"
 
-#: src/routes/project/canvas/CanvasRoute.tsx:225
+#: src/routes/project/canvas/CanvasRoute.tsx:227
 msgid "Custom"
 msgstr "Custom"
 
@@ -4943,11 +4947,11 @@ msgstr "Vlastní logo"
 #~ msgid "Custom Logo"
 #~ msgstr "Custom Logo"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1780
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1783
 msgid "Custom workspace logo shown to participants."
 msgstr "Custom workspace logo shown to participants."
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1711
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1714
 msgid "Custom workspace logo shown to participants. Recommended aspect ratio is 3:1 (e.g. 600×200px horizontal format)."
 msgstr "Vlastní logo pracovního prostoru zobrazené účastníkům. Doporučený poměr stran je 3:1 (např. 600×200 px na šířku)."
 
@@ -5071,7 +5075,7 @@ msgstr "Podrobný rozbor"
 #: src/routes/admin/AiBudgetEditor.tsx:144
 #: src/routes/admin/AdminSettingsRoute.tsx:2782
 #: src/routes/admin/AdminSettingsRoute.tsx:2798
-#: src/components/chat/CanvasSuggestionCard.tsx:106
+#: src/components/chat/CanvasSuggestionCard.tsx:108
 msgid "Default"
 msgstr "Default"
 
@@ -5094,7 +5098,7 @@ msgstr "Výchozí: {defaultValue}"
 msgid "Delegate multi-step analysis with live tool execution"
 msgstr "Delegate multi-step analysis with live tool execution"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1272
+#: src/routes/project/report/ProjectReportRoute.tsx:1325
 #: src/portal/components/conversation/UserChunkMessage.tsx:100
 #: src/components/workspace/OrganisationProjectsTable.tsx:164
 #: src/components/roles/OrganisationRolesPanel.tsx:250
@@ -5102,18 +5106,18 @@ msgstr "Delegate multi-step analysis with live tool execution"
 #: src/components/project/ProjectDangerZone.tsx:183
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:591
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:625
-#: src/components/conversation/ConversationDrilldownModal.tsx:252
-#: src/components/conversation/ConversationDrilldownModal.tsx:268
+#: src/components/conversation/ConversationDrilldownModal.tsx:255
+#: src/components/conversation/ConversationDrilldownModal.tsx:271
 #: src/components/conversation/ConversationDangerZone.tsx:102
 #: src/components/chat/TemplatesModal.tsx:429
 #: src/components/chat/TemplatesModal.tsx:521
 #: src/components/chat/TemplatesModal.tsx:632
-#: src/components/chat/ChatAccordion.tsx:160
+#: src/components/chat/ChatAccordion.tsx:166
 msgid "Delete"
 msgstr "Delete"
 
 #. js-lingui-explicit-id
-#: src/components/chat/ChatAccordion.tsx:130
+#: src/components/chat/ChatAccordion.tsx:136
 msgid "project.sidebar.chat.delete"
 msgstr "Delete"
 
@@ -5124,11 +5128,11 @@ msgstr "Delete"
 msgid "Delete {0}?"
 msgstr "Delete {0}?"
 
-#: src/components/chat/ChatAccordion.tsx:158
+#: src/components/chat/ChatAccordion.tsx:164
 msgid "Delete chat"
 msgstr "Delete chat"
 
-#: src/components/conversation/ConversationDrilldownModal.tsx:261
+#: src/components/conversation/ConversationDrilldownModal.tsx:264
 #: src/components/conversation/ConversationDangerZone.tsx:89
 #: src/components/conversation/ConversationDangerZone.tsx:99
 msgid "Delete conversation"
@@ -5155,8 +5159,8 @@ msgstr "Delete project"
 msgid "Delete projects"
 msgstr "Mazat projekty"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1059
-#: src/routes/project/report/ProjectReportRoute.tsx:1270
+#: src/routes/project/report/ProjectReportRoute.tsx:1106
+#: src/routes/project/report/ProjectReportRoute.tsx:1323
 msgid "Delete report"
 msgstr "Delete report"
 
@@ -5181,11 +5185,11 @@ msgstr "Delete template"
 msgid "Delete this project in {0}? All conversations and data are permanently removed."
 msgstr "Delete this project in {0}? All conversations and data are permanently removed."
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1305
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1308
 msgid "Delete this workspace"
 msgstr "Delete this workspace"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1308
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1311
 msgid "Delete this workspace. Members lose access immediately and all conversations and data are permanently removed."
 msgstr "Delete this workspace. Members lose access immediately and all conversations and data are permanently removed."
 
@@ -5196,7 +5200,7 @@ msgstr "Smazat webhook"
 #~ msgid "Delete Webhook"
 #~ msgstr "Delete Webhook"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1366
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1369
 msgid "Delete workspace"
 msgstr "Delete workspace"
 
@@ -5295,13 +5299,13 @@ msgstr "Tým dembrane se odpojil"
 msgid "dembrane staff requested access"
 msgstr "Tým dembrane požádal o přístup"
 
-#: src/components/roles/AccessReportPanel.tsx:44
+#: src/components/roles/AccessReportPanel.tsx:45
 msgid "dembrane support visit"
 msgstr "Návštěva podpory dembrane"
 
 #: src/routes/project/chat/ProjectChatRoute.tsx:1042
 #: src/routes/project/chat/ProjectChatRoute.tsx:1053
-#: src/components/chat/AgenticChatPanel.tsx:2393
+#: src/components/chat/AgenticChatPanel.tsx:2400
 msgid "dembrane uses AI and can make mistakes. Please double-check responses with participants."
 msgstr "dembrane používá AI a může dělat chyby. Odpovědi si prosím ověřte u účastníků."
 
@@ -5340,7 +5344,7 @@ msgstr "Popište své setkání v kontextu projektu nebo níže přidejte soubor
 #~ msgid "Describe your session in the project context, or add a link, and dembrane suggests key terms."
 #~ msgstr "Popište své setkání v kontextu projektu nebo přidejte odkaz a dembrane navrhne klíčové výrazy."
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1648
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1651
 #: src/routes/organisation/OrganisationRoute.tsx:1230
 #: src/routes/admin/AdminSettingsRoute.tsx:2365
 #: src/components/roles/OrganisationRolesPanel.tsx:128
@@ -5350,7 +5354,7 @@ msgstr "Popište své setkání v kontextu projektu nebo níže přidejte soubor
 msgid "Description"
 msgstr "Description"
 
-#: src/components/project/ProjectMoveWorkspace.tsx:118
+#: src/components/project/ProjectMoveWorkspace.tsx:119
 #: src/components/project/BulkMoveProjectsModal.tsx:108
 msgid "Destination workspace"
 msgstr "Cílový pracovní prostor"
@@ -5405,7 +5409,7 @@ msgstr "Didn't get it? Check your spam or junk folder. The email comes from demb
 msgid "Different perspectives and trade-offs"
 msgstr "Různé pohledy a kompromisy"
 
-#: src/components/roles/AccessReportPanel.tsx:40
+#: src/components/roles/AccessReportPanel.tsx:41
 msgid "Direct membership"
 msgstr "Přímé členství"
 
@@ -5447,24 +5451,24 @@ msgid "Discoverable in this organisation"
 msgstr "Discoverable in this organisation"
 
 #: src/components/workspace/DowngradeBanner.tsx:83
-#: src/components/goal/GoalSuggestionCard.tsx:138
-#: src/components/chat/TagsUpdateSuggestionCard.tsx:219
-#: src/components/chat/ProjectUpdateSuggestionCard.tsx:738
+#: src/components/goal/GoalSuggestionCard.tsx:143
+#: src/components/chat/TagsUpdateSuggestionCard.tsx:226
+#: src/components/chat/ProjectUpdateSuggestionCard.tsx:745
 #: src/components/chat/InsightNoteCard.tsx:154
-#: src/components/chat/CustomVerificationTopicSuggestionCard.tsx:175
-#: src/components/chat/CanvasSuggestionCard.tsx:357
+#: src/components/chat/CustomVerificationTopicSuggestionCard.tsx:182
+#: src/components/chat/CanvasSuggestionCard.tsx:366
 #: src/components/announcement/TopAnnouncementBar.tsx:96
 msgid "Dismiss"
 msgstr "Zavřít"
 
-#: src/components/goal/GoalSuggestionCard.tsx:108
-#: src/components/chat/TagsUpdateSuggestionCard.tsx:167
-#: src/components/chat/CustomVerificationTopicSuggestionCard.tsx:113
-#: src/components/chat/CanvasSuggestionCard.tsx:260
+#: src/components/goal/GoalSuggestionCard.tsx:113
+#: src/components/chat/TagsUpdateSuggestionCard.tsx:172
+#: src/components/chat/CustomVerificationTopicSuggestionCard.tsx:118
+#: src/components/chat/CanvasSuggestionCard.tsx:265
 msgid "Dismissed"
 msgstr "Zavřeno"
 
-#: src/components/chat/ProjectUpdateSuggestionCard.tsx:493
+#: src/components/chat/ProjectUpdateSuggestionCard.tsx:498
 msgid "Dismissed. Nothing was changed."
 msgstr "Zavřeno. Nic se nezměnilo."
 
@@ -5515,21 +5519,21 @@ msgstr "Dokumenty"
 msgid "Doe"
 msgstr "Doe"
 
-#: src/routes/project/canvas/CanvasRoute.tsx:108
+#: src/routes/project/canvas/CanvasRoute.tsx:110
 #: src/components/canvas/cadenceLabel.ts:12
 msgid "Does not update on its own."
 msgstr "Neaktualizuje se automaticky."
 
-#: src/routes/project/canvas/CanvasRoute.tsx:107
+#: src/routes/project/canvas/CanvasRoute.tsx:109
 msgid "Does not update on its own. Updated {updatedAgo}."
 msgstr "Neaktualizuje se automaticky. Aktualizováno {updatedAgo}."
 
 #: src/routes/onboarding/OnboardingRoute.tsx:674
 #: src/components/invite/InviteModal.tsx:807
 #: src/components/conversation/ConversationsMiniList.tsx:108
-#: src/components/chat/ProjectUpdateSuggestionCard.tsx:574
+#: src/components/chat/ProjectUpdateSuggestionCard.tsx:579
 #: src/components/chat/AgenticPlanCard.tsx:34
-#: src/components/chat/AgenticChatPanel.tsx:435
+#: src/components/chat/AgenticChatPanel.tsx:436
 msgid "Done"
 msgstr "Done"
 
@@ -5559,7 +5563,7 @@ msgstr "Download all transcripts"
 msgid "Download as"
 msgstr "Download as"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1019
+#: src/routes/project/report/ProjectReportRoute.tsx:1065
 msgid "Download as PDF"
 msgstr "Stáhnout jako PDF"
 
@@ -5580,12 +5584,12 @@ msgstr "Stahuj audio a organizuj rozhovory"
 msgid "Download audio from conversations."
 msgstr "Stáhněte si zvuk z rozhovorů."
 
-#: src/components/roles/AccessReportPanel.tsx:313
+#: src/components/roles/AccessReportPanel.tsx:331
 msgid "Download CSV"
 msgstr "Stáhnout CSV"
 
-#: src/routes/project/HostGuidePage.tsx:1562
-#: src/components/sharing/Share.tsx:252
+#: src/routes/project/HostGuidePage.tsx:1576
+#: src/components/sharing/Share.tsx:255
 msgid "Download event printouts"
 msgstr "Stáhnout tiskoviny k akci"
 
@@ -5627,7 +5631,7 @@ msgstr "Připravuje se zpráva, kterou můžete poslat týmu dembrane"
 msgid "Drag audio files here or click to select files"
 msgstr "Drag audio files here or click to select files"
 
-#: src/routes/project/HostGuidePage.tsx:1608
+#: src/routes/project/HostGuidePage.tsx:1625
 #: src/components/chat/TemplatesModal.tsx:561
 msgid "Drag to reorder"
 msgstr "Drag to reorder"
@@ -5665,7 +5669,7 @@ msgstr "Elektronická faktura"
 msgid "e.g. \"Focus on sustainability themes\" or \"What do participants think about the new policy?\""
 msgstr "e.g. \"Focus on sustainability themes\" or \"What do participants think about the new policy?\""
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1623
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1626
 msgid "e.g. Client Alpha"
 msgstr "e.g. Client Alpha"
 
@@ -5673,7 +5677,7 @@ msgstr "e.g. Client Alpha"
 msgid "e.g. Client Alpha, Q1 Research"
 msgstr "e.g. Client Alpha, Q1 Research"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1650
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1653
 msgid "e.g. Client onboarding interviews, Q1 product research"
 msgstr "e.g. Client onboarding interviews, Q1 product research"
 
@@ -5685,7 +5689,7 @@ msgstr "e.g. Climate Listening, Q1 Research"
 msgid "e.g. investigating the report issue you emailed about"
 msgstr "např. prověření problému se zprávou, o kterém jste psali e-mailem"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1673
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1676
 msgid "e.g. We are a research agency. Reports go to municipal clients, so keep summaries formal and in Dutch."
 msgstr "např. Jsme výzkumná agentura. Zprávy putují městským klientům, shrnutí proto udržujte formální a v nizozemštině."
 
@@ -5704,7 +5708,7 @@ msgstr "např. upozornění ve Slacku, workflow v Make"
 msgid "Each line becomes a paragraph."
 msgstr "Z každého řádku se stane odstavec."
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:887
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:890
 msgid "Each new member is billed per seat on your plan."
 msgstr "Každý nový člen je účtován podle počtu míst ve vašem tarifu."
 
@@ -5751,7 +5755,7 @@ msgstr "Čitelnější přepisy"
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:586
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx:240
 #: src/components/chat/TemplatesModal.tsx:607
-#: src/components/chat/ProjectUpdateSuggestionCard.tsx:574
+#: src/components/chat/ProjectUpdateSuggestionCard.tsx:579
 msgid "Edit"
 msgstr "Edit"
 
@@ -5773,8 +5777,8 @@ msgstr "Upravit vlastní téma"
 msgid "Edit file name"
 msgstr "Edit file name"
 
-#: src/routes/project/canvas/CanvasRoute.tsx:564
-#: src/routes/project/canvas/CanvasRoute.tsx:567
+#: src/routes/project/canvas/CanvasRoute.tsx:569
+#: src/routes/project/canvas/CanvasRoute.tsx:572
 msgid "Edit freshness settings"
 msgstr "Upravit nastavení čerstvosti"
 
@@ -5786,7 +5790,7 @@ msgstr "Upravit cíl"
 msgid "Edit methodology"
 msgstr "Upravit metodologii"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1134
+#: src/routes/project/report/ProjectReportRoute.tsx:1182
 msgid "Edit mode"
 msgstr "Edit mode"
 
@@ -5954,12 +5958,12 @@ msgid "Emoji shown next to the topic e.g. 💡 🔍 📊"
 msgstr "Emoji shown next to the topic e.g. 💡 🔍 📊"
 
 #: src/components/common/settingChange.tsx:96
-#: src/components/chat/ProjectUpdateSuggestionCard.tsx:473
+#: src/components/chat/ProjectUpdateSuggestionCard.tsx:478
 msgid "emptied out"
 msgstr "vyprázdněno"
 
 #: src/components/conversation/ConversationsMiniList.tsx:84
-#: src/components/conversation/ConversationTranscriptSection.tsx:239
+#: src/components/conversation/ConversationTranscriptSection.tsx:242
 msgid "Empty"
 msgstr "Empty"
 
@@ -5978,7 +5982,7 @@ msgstr "Enable 2FA"
 #~ msgid "Enable a visualization from the panel settings menu"
 #~ msgstr "Povolte vizualizaci v nabídce nastavení panelu"
 
-#: src/routes/project/HostGuidePage.tsx:1745
+#: src/routes/project/HostGuidePage.tsx:1765
 msgid "Enable participation"
 msgstr "Enable participation"
 
@@ -5995,11 +5999,11 @@ msgid "Enabled"
 msgstr "Enabled"
 
 #: src/routes/project/library/LibraryRoute.tsx:26
-#: src/routes/project/canvas/CanvasRoute.tsx:73
+#: src/routes/project/canvas/CanvasRoute.tsx:75
 msgid "Ended"
 msgstr "Ukončeno"
 
-#: src/components/roles/AccessReportPanel.tsx:161
+#: src/components/roles/AccessReportPanel.tsx:179
 msgid "Ends {ends}"
 msgstr "Končí {ends}"
 
@@ -6089,12 +6093,12 @@ msgid "Entered details"
 msgstr "Zadané údaje"
 
 #: src/routes/project/chat/ProjectChatRoute.tsx:838
-#: src/routes/project/canvas/CanvasRoute.tsx:341
+#: src/routes/project/canvas/CanvasRoute.tsx:343
 #: src/components/dropzone/UploadConversationDropzone.tsx:825
 #: src/components/dropzone/UploadConversationDropzone.tsx:943
 #: src/components/conversation/LiveMonitorSection.tsx:274
-#: src/components/chat/AgenticChatPanel.tsx:440
-#: src/components/chat/AgenticChatPanel.tsx:1870
+#: src/components/chat/AgenticChatPanel.tsx:441
+#: src/components/chat/AgenticChatPanel.tsx:1877
 msgid "Error"
 msgstr "Error"
 
@@ -6107,8 +6111,8 @@ msgstr "Error cloning project"
 msgid "Error creating report"
 msgstr "Error creating report"
 
-#: src/routes/project/ProjectRoutes.tsx:95
-#: src/routes/project/ProjectRoutes.tsx:129
+#: src/routes/project/ProjectRoutes.tsx:105
+#: src/routes/project/ProjectRoutes.tsx:139
 msgid "Error loading project"
 msgstr "Error loading project"
 
@@ -6146,15 +6150,15 @@ msgstr "Události ke sledování"
 #~ msgid "Events to Listen For"
 #~ msgstr "Events to Listen For"
 
-#: src/routes/project/canvas/CanvasRoute.tsx:254
+#: src/routes/project/canvas/CanvasRoute.tsx:256
 msgid "Every 15 minutes"
 msgstr "Každých 15 minut"
 
-#: src/routes/project/canvas/CanvasRoute.tsx:253
+#: src/routes/project/canvas/CanvasRoute.tsx:255
 msgid "Every 5 minutes"
 msgstr "Každých 5 minut"
 
-#: src/routes/project/canvas/CanvasRoute.tsx:255
+#: src/routes/project/canvas/CanvasRoute.tsx:257
 msgid "Every 60 minutes"
 msgstr "Každých 60 minut"
 
@@ -6195,7 +6199,7 @@ msgstr "Najít ho může kdokoli. Správci se připojí přímo, členové mohou
 msgid "Everyone in {0} can find and open this project."
 msgstr "Everyone in {0} can find and open this project."
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1978
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1981
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:389
 #: src/components/workspace/DiscoverableWorkspaces.tsx:271
 msgid "Everyone in your organisation"
@@ -6239,9 +6243,9 @@ msgstr "Ukázkový payload webhooku"
 msgid "Exceeds seat cap. Overage billing applies."
 msgstr "Exceeds seat cap. Overage billing applies."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1141
-#: src/routes/project/canvas/CanvasRoute.tsx:613
+#: src/routes/project/report/ProjectReportRoute.tsx:1190
 #: src/routes/project/canvas/CanvasRoute.tsx:618
+#: src/routes/project/canvas/CanvasRoute.tsx:623
 msgid "Exit fullscreen"
 msgstr "Exit fullscreen"
 
@@ -6305,7 +6309,7 @@ msgstr "Prozkoumávání"
 #~ msgid "Exploring {conversationCount} conversations"
 #~ msgstr "Exploring {conversationCount} conversations"
 
-#: src/features/sidebar/views/project/ProjectSettingsView.tsx:36
+#: src/features/sidebar/views/project/ProjectSettingsView.tsx:44
 #: src/components/settings/AuditLogsCard.tsx:390
 #: src/components/project/ProjectExportSection.tsx:18
 msgid "Export"
@@ -6323,12 +6327,12 @@ msgstr "Exportovat data pracovního prostoru"
 msgid "Extend 24h"
 msgstr "Prodloužit o 24 h"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:984
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1064
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1095
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1388
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:987
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1067
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1098
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1391
 #: src/routes/organisation/OrganisationRoute.tsx:1504
-#: src/routes/organisation/OrganisationRoute.tsx:2012
+#: src/routes/organisation/OrganisationRoute.tsx:2015
 #: src/routes/organisation/OrganisationExternalView.tsx:62
 #: src/lib/roles.ts:15
 #: src/features/sidebar/views/user/UserHomeView.tsx:116
@@ -6348,7 +6352,7 @@ msgstr "External of {0}"
 msgid "External of partner"
 msgstr "Externí od partnera"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:859
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:862
 #: src/routes/organisation/OrganisationRoute.tsx:984
 #: src/components/workspace/UsageCard.tsx:224
 #: src/components/project/ProjectUsageAndSharing.tsx:265
@@ -6532,7 +6536,7 @@ msgstr "Failed to remove avatar"
 msgid "Failed to remove logo"
 msgstr "Failed to remove logo"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:485
+#: src/routes/project/report/ProjectReportRoute.tsx:504
 msgid "Failed to reschedule. Please choose a time further in the future and try again."
 msgstr "Failed to reschedule. Please choose a time further in the future and try again."
 
@@ -6547,11 +6551,11 @@ msgstr "Failed to retranscribe conversation. Please try again."
 msgid "Failed to stop recording on device change. Please try again."
 msgstr "Failed to stop recording on device change. Please try again."
 
-#: src/components/chat/AgenticChatPanel.tsx:1761
+#: src/components/chat/AgenticChatPanel.tsx:1762
 msgid "Failed to stop run"
 msgstr "Běh se nepodařilo zastavit"
 
-#: src/components/chat/AgenticChatPanel.tsx:1707
+#: src/components/chat/AgenticChatPanel.tsx:1708
 msgid "Failed to submit agentic message"
 msgstr "Zprávu agenta se nepodařilo odeslat"
 
@@ -6780,13 +6784,13 @@ msgstr "Předloha"
 msgid "Focus"
 msgstr "Focus"
 
-#: src/components/chat/AgenticChatPanel.tsx:2261
-#: src/components/chat/AgenticChatPanel.tsx:2262
-#: src/components/chat/AgenticChatPanel.tsx:2404
+#: src/components/chat/AgenticChatPanel.tsx:2268
+#: src/components/chat/AgenticChatPanel.tsx:2269
+#: src/components/chat/AgenticChatPanel.tsx:2411
 msgid "Focus on conversations"
 msgstr "Zaměřit se na rozhovory"
 
-#: src/components/chat/AgenticChatPanel.tsx:253
+#: src/components/chat/AgenticChatPanel.tsx:254
 msgid "Focusing on:"
 msgstr "Zaměřeno na:"
 
@@ -6975,8 +6979,8 @@ msgstr "Od šablony k návrhu"
 msgid "From the transcript"
 msgstr "Z přepisu"
 
-#: src/routes/project/canvas/CanvasRoute.tsx:613
 #: src/routes/project/canvas/CanvasRoute.tsx:618
+#: src/routes/project/canvas/CanvasRoute.tsx:623
 msgid "Full screen"
 msgstr "Celá obrazovka"
 
@@ -6984,7 +6988,7 @@ msgstr "Celá obrazovka"
 msgid "Full transcript (when available)"
 msgstr "Full transcript (when available)"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1141
+#: src/routes/project/report/ProjectReportRoute.tsx:1190
 msgid "Fullscreen"
 msgstr "Fullscreen"
 
@@ -7056,7 +7060,7 @@ msgstr "Generovat názvy rozhovorů automaticky s možností tuto funkci vypnout
 msgid "Generate map"
 msgstr "Vygenerovat mapu"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:512
+#: src/routes/project/report/ProjectReportRoute.tsx:532
 #: src/components/report/UpdateReportModalButton.tsx:349
 #: src/components/report/CreateReportForm.tsx:350
 msgid "Generate now"
@@ -7106,7 +7110,7 @@ msgstr "Vygenerováno z přepisu. Můžete ho upravit."
 msgid "Generating"
 msgstr "Generuje se"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:308
+#: src/routes/project/report/ProjectReportRoute.tsx:315
 msgid "Generating report..."
 msgstr "Generating report..."
 
@@ -7114,7 +7118,7 @@ msgstr "Generating report..."
 msgid "Generating the summary. Please wait..."
 msgstr "Generating the summary. Please wait..."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:261
+#: src/routes/project/report/ProjectReportRoute.tsx:266
 msgid "Generating your report..."
 msgstr "Generating your report..."
 
@@ -7174,7 +7178,7 @@ msgstr "Roli přidělíte na stránce členů pracovního prostoru."
 msgid "Give the session a title"
 msgstr "Pojmenujte relaci"
 
-#: src/components/roles/AccessReportPanel.tsx:155
+#: src/components/roles/AccessReportPanel.tsx:173
 msgid "Given by {giver}"
 msgstr "Udělil(a) {giver}"
 
@@ -7189,7 +7193,7 @@ msgstr "Go back"
 #~ msgid "go beyond this month's free allowance"
 #~ msgstr "překročit bezplatný limit na tento měsíc"
 
-#: src/routes/project/HostGuidePage.tsx:1569
+#: src/routes/project/HostGuidePage.tsx:1583
 msgid "Go fullscreen"
 msgstr "Celá obrazovka"
 
@@ -7307,8 +7311,8 @@ msgstr "Usnadněte si psaní zpráv vlastními pokyny."
 msgid "Guide the report"
 msgstr "Guide the report"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:333
-#: src/routes/project/report/ProjectReportRoute.tsx:1124
+#: src/routes/project/report/ProjectReportRoute.tsx:341
+#: src/routes/project/report/ProjectReportRoute.tsx:1171
 msgid "Guided"
 msgstr "Guided"
 
@@ -7362,7 +7366,7 @@ msgstr "Hidden"
 msgid "Hidden by the Objects filter"
 msgstr "Skryto filtrem objektů"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:2000
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:2003
 msgid "Hidden from organisation members. Organisation admins can still find and join."
 msgstr "Skryto před členy organizace. Správci organizace mohou prostor stále najít a připojit se."
 
@@ -7388,7 +7392,7 @@ msgstr "Hide"
 msgid "Hide data"
 msgstr "Hide data"
 
-#: src/routes/organisation/OrganisationRoute.tsx:2028
+#: src/routes/organisation/OrganisationRoute.tsx:2031
 msgid "Hide detail"
 msgstr "Hide detail"
 
@@ -7408,11 +7412,11 @@ msgstr "Hide projects"
 msgid "Hide revision data"
 msgstr "Hide revision data"
 
-#: src/components/chat/AgenticChatPanel.tsx:646
+#: src/components/chat/AgenticChatPanel.tsx:647
 msgid "Hide steps"
 msgstr "Skrýt kroky"
 
-#: src/components/chat/ProjectUpdateSuggestionCard.tsx:699
+#: src/components/chat/ProjectUpdateSuggestionCard.tsx:704
 msgid "Hide the changes"
 msgstr "Skrýt změny"
 
@@ -7499,7 +7503,7 @@ msgstr "Hostitelé mohou v nastavení portálu povolit odpovědi a upravit jejic
 msgid "Hours"
 msgstr "Hours"
 
-#: src/routes/project/canvas/CanvasRoute.tsx:231
+#: src/routes/project/canvas/CanvasRoute.tsx:233
 msgid "Hours from now"
 msgstr "Hodin od této chvíle"
 
@@ -7510,7 +7514,7 @@ msgstr "Hodin od této chvíle"
 msgid "How Ask works and what it can do."
 msgstr "Jak funguje Ask a co všechno dokáže."
 
-#: src/components/conversation/ConversationTranscriptSection.tsx:68
+#: src/components/conversation/ConversationTranscriptSection.tsx:70
 msgid "How dembrane improves your transcript"
 msgstr "Jak dembrane vylepšuje váš přepis"
 
@@ -7543,11 +7547,11 @@ msgstr "Napište to vlastními slovy. Datum, roční období nebo že zatím nev
 msgid "https://www.youtube.com/watch?v=XSFAF3uSvMg"
 msgstr "https://www.youtube.com/watch?v=XSFAF3uSvMg"
 
-#: src/components/chat/AgenticChatPanel.tsx:2042
+#: src/components/chat/AgenticChatPanel.tsx:2049
 msgid "I applied the canvas."
 msgstr "Plátno bylo použito."
 
-#: src/components/chat/AgenticChatPanel.tsx:2058
+#: src/components/chat/AgenticChatPanel.tsx:2065
 msgid "I applied the goal."
 msgstr "Cíl byl použit."
 
@@ -7665,11 +7669,11 @@ msgstr "Importováno z dřívější analýzy"
 msgid "Imported from an earlier analysis, {day}"
 msgstr "Importováno z dřívější analýzy, {day}"
 
-#: src/components/chat/AgenticChatPanel.tsx:1939
+#: src/components/chat/AgenticChatPanel.tsx:1946
 msgid "Improve my setup"
 msgstr "Vylepšit nastavení"
 
-#: src/components/conversation/ConversationTranscriptSection.tsx:61
+#: src/components/conversation/ConversationTranscriptSection.tsx:63
 msgid "Improved"
 msgstr "Vylepšený"
 
@@ -7722,7 +7726,7 @@ msgstr "Inbox"
 msgid "incl. {deleted} from removed accounts"
 msgstr "vč. {deleted} ze smazaných účtů"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:974
+#: src/routes/project/report/ProjectReportRoute.tsx:1017
 msgid "Include portal link"
 msgstr "Include portal link"
 
@@ -7748,8 +7752,8 @@ msgstr "Nesprávné nebo vymyšlené"
 msgid "Inferred"
 msgstr "Odvozeno"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1000
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1014
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1003
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1017
 msgid "inherited from organisation"
 msgstr "inherited from organisation"
 
@@ -7847,7 +7851,7 @@ msgstr "Neplatný PIN nebo e-mail. Zkuste to prosím znovu."
 #~ msgid "Invitation"
 #~ msgstr "Invitation"
 
-#: src/components/roles/AccessReportPanel.tsx:149
+#: src/components/roles/AccessReportPanel.tsx:167
 msgid "Invitation accepted {accepted}"
 msgstr "Pozvánka přijata {accepted}"
 
@@ -7872,17 +7876,17 @@ msgstr "Pozvěte externí spolupracovníky a pozorovatele s vlastními rolemi p�
 msgid "Invite members"
 msgstr "Zvát členy"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:916
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:919
 msgid "Invite members to collaborate on projects and conversations in this workspace."
 msgstr "Invite members to collaborate on projects and conversations in this workspace."
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1997
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:2000
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:395
 #: src/components/workspace/DiscoverableWorkspaces.tsx:273
 msgid "Invite only"
 msgstr "Jen na pozvání"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:877
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:880
 #: src/routes/organisation/OrganisationRoute.tsx:1020
 msgid "Invite people"
 msgstr "Invite people"
@@ -7917,7 +7921,7 @@ msgstr "Pozvánka odeslána. Projekt se nasdílí, jakmile se připojí."
 msgid "Invite to a workspace, or just the organisation."
 msgstr "Invite to a workspace, or just the organisation."
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:891
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:894
 msgid "Invite to this workspace, or just the organisation."
 msgstr "Invite to this workspace, or just the organisation."
 
@@ -7935,7 +7939,7 @@ msgstr "Pracovní prostor jen na pozvání"
 msgid "invited by {0}"
 msgstr "invited by {0}"
 
-#: src/components/roles/AccessReportPanel.tsx:145
+#: src/components/roles/AccessReportPanel.tsx:163
 msgid "Invited by {inviter}, accepted {accepted}"
 msgstr "Pozval(a) {inviter}, přijato {accepted}"
 
@@ -8070,23 +8074,23 @@ msgstr "John"
 msgid "john@doe.com"
 msgstr "john@doe.com"
 
-#: src/routes/organisation/OrganisationRoute.tsx:2142
-#: src/routes/organisation/OrganisationRoute.tsx:2148
+#: src/routes/organisation/OrganisationRoute.tsx:2145
+#: src/routes/organisation/OrganisationRoute.tsx:2151
 msgid "Join"
 msgstr "Join"
 
 #. placeholder {0}: ws.name
-#: src/routes/organisation/OrganisationRoute.tsx:2136
+#: src/routes/organisation/OrganisationRoute.tsx:2139
 msgid "Join {0} as <0>admin</0>? It'll show in your sidebar right after."
 msgstr "Připojit se k {0} jako <0>správce</0>? Hned poté se vám zobrazí v bočním panelu."
 
 #. placeholder {0}: ws.name
-#: src/routes/organisation/OrganisationRoute.tsx:2155
+#: src/routes/organisation/OrganisationRoute.tsx:2158
 msgid "Join {0} as an admin first to add others."
 msgstr "Nejprve se k {0} připojte jako správce, abyste mohli přidávat další."
 
 #. placeholder {0}: ws.name
-#: src/routes/organisation/OrganisationRoute.tsx:2144
+#: src/routes/organisation/OrganisationRoute.tsx:2147
 msgid "Join {0}?"
 msgstr "Připojit se k {0}?"
 
@@ -8103,7 +8107,7 @@ msgstr "Připojit se jako správce"
 msgid "Join as admin?"
 msgstr "Připojit se jako správce?"
 
-#: src/routes/organisation/OrganisationRoute.tsx:2160
+#: src/routes/organisation/OrganisationRoute.tsx:2163
 msgid "Join first"
 msgstr "Nejprve se připojit"
 
@@ -8151,7 +8155,7 @@ msgstr "Připojeno jako správce"
 msgid "Joined the conversation"
 msgstr "Připojil(a) se k rozhovoru"
 
-#: src/routes/project/ProjectHomeRoute.tsx:243
+#: src/routes/project/ProjectHomeRoute.tsx:245
 msgid "Jump to"
 msgstr "Jump to"
 
@@ -8180,7 +8184,7 @@ msgstr "Jen jeden."
 msgid "Just pausing for now"
 msgstr "Jen si dávám pauzu"
 
-#: src/components/chat/CanvasSuggestionCard.tsx:184
+#: src/components/chat/CanvasSuggestionCard.tsx:189
 msgid "Just previewed. Give it a moment."
 msgstr "Právě byl zobrazen náhled. Chvilku strpení."
 
@@ -8266,7 +8270,7 @@ msgstr "Keep pending"
 msgid "Keep recordings awake"
 msgstr "Udržuj nahrávací zařízení vzhůru"
 
-#: src/routes/project/canvas/CanvasRoute.tsx:208
+#: src/routes/project/canvas/CanvasRoute.tsx:210
 msgid "Keep this canvas fresh"
 msgstr "Udržovat toto plátno aktuální"
 
@@ -8286,7 +8290,7 @@ msgid "Key terms"
 msgstr "Klíčové výrazy"
 
 #: src/components/project/KeyTermsInput.tsx:33
-#: src/components/chat/ProjectUpdateSuggestionCard.tsx:68
+#: src/components/chat/ProjectUpdateSuggestionCard.tsx:70
 msgid "Key terms tell transcription how to spell the names and words that matter in this project."
 msgstr "Klíčové výrazy pomáhají přepisu správně zachytit jména a slova důležitá pro tento projekt."
 
@@ -8362,7 +8366,7 @@ msgstr "Naposledy načteno {startedLabel}"
 msgid "Last saved {0}"
 msgstr "Naposledy uloženo {0}"
 
-#: src/components/roles/AccessReportPanel.tsx:95
+#: src/components/roles/AccessReportPanel.tsx:111
 msgid "Last sign-in"
 msgstr "Poslední přihlášení"
 
@@ -8382,7 +8386,7 @@ msgstr "Naposledy aktualizováno {0}"
 msgid "Last used"
 msgstr "Naposledy použito"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:331
+#: src/routes/project/report/ProjectReportRoute.tsx:339
 msgid "Latest"
 msgstr "Latest"
 
@@ -8390,7 +8394,7 @@ msgstr "Latest"
 msgid "Latest release"
 msgstr "Nejnovější vydání"
 
-#: src/routes/project/ProjectHomeRoute.tsx:213
+#: src/routes/project/ProjectHomeRoute.tsx:215
 msgid "Latest report"
 msgstr "Latest report"
 
@@ -8414,13 +8418,13 @@ msgstr "Zanechat zpětnou vazbu"
 msgid "Leave now"
 msgstr "Odejít hned"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1198
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1217
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1221
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1201
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1220
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1224
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1412
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1416
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1420
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1227
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1415
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1419
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1423
 msgid "Leave workspace"
 msgstr "Leave workspace"
 
@@ -8464,11 +8468,11 @@ msgstr "Pojďme najít, co vám sedí"
 #~ msgstr "Let's hear your first conversation."
 
 #. placeholder {0}: canvas.name
-#: src/routes/project/canvas/CanvasRoute.tsx:453
+#: src/routes/project/canvas/CanvasRoute.tsx:458
 msgid "Let's talk about the canvas \"{0}\"."
 msgstr "Pojďme si promluvit o plátně „{0}“."
 
-#: src/routes/project/canvas/CanvasRoute.tsx:454
+#: src/routes/project/canvas/CanvasRoute.tsx:459
 msgid "Let's talk about this canvas."
 msgstr "Pojďme si promluvit o tomto plátně."
 
@@ -8477,7 +8481,7 @@ msgid "library"
 msgstr "knihovna"
 
 #: src/routes/project/library/LibraryRoute.tsx:148
-#: src/features/sidebar/views/project/ProjectHomeView.tsx:134
+#: src/features/sidebar/views/project/ProjectHomeView.tsx:143
 msgid "Library"
 msgstr "Library"
 
@@ -8589,11 +8593,11 @@ msgstr "Odkaz na stránku o něm"
 msgid "Link to the privacy policy shown to participants"
 msgstr "Odkaz na zásady ochrany osobních údajů zobrazené účastníkům"
 
-#: src/components/chat/AgenticChatPanel.tsx:1929
+#: src/components/chat/AgenticChatPanel.tsx:1936
 msgid "List my conversations"
 msgstr "Zobrazit mé rozhovory"
 
-#: src/components/chat/AgenticChatPanel.tsx:1930
+#: src/components/chat/AgenticChatPanel.tsx:1937
 msgid "List the conversations in this project."
 msgstr "Zobrazit rozhovory v tomto projektu."
 
@@ -8605,7 +8609,7 @@ msgstr "Načítání rozhovorů"
 msgid "Listing documentation pages"
 msgstr "Načítání stránek dokumentace"
 
-#: src/routes/project/canvas/CanvasRoute.tsx:305
+#: src/routes/project/canvas/CanvasRoute.tsx:307
 #: src/components/sharing/StatusLine.tsx:103
 #: src/components/conversation/monitorGrouping.ts:72
 #: src/components/conversation/LiveFunnelSection.tsx:251
@@ -8655,7 +8659,7 @@ msgstr "Živý přehled účastníků: načtení kódu, nastavování, na strán
 #~ msgid "Live Preview"
 #~ msgstr "Live Preview"
 
-#: src/routes/project/HostGuidePage.tsx:1592
+#: src/routes/project/HostGuidePage.tsx:1608
 msgid "Live recordings"
 msgstr "Živé nahrávky"
 
@@ -8683,7 +8687,7 @@ msgid "Live until {0}"
 msgstr "Živě do {0}"
 
 #. placeholder {0}: format(expiry, "EEE d MMM, HH:mm")
-#: src/routes/project/popcorn/PopcornRoute.tsx:63
+#: src/routes/project/popcorn/PopcornRoute.tsx:65
 msgid "live until {0}, reads every {every} min"
 msgstr "živě do {0}, čte se každých {every} min"
 
@@ -8692,7 +8696,7 @@ msgstr "živě do {0}, čte se každých {every} min"
 msgid "Live, {0} phrases so far"
 msgstr "Živě, zatím {0} frází"
 
-#: src/routes/project/popcorn/PopcornRoute.tsx:64
+#: src/routes/project/popcorn/PopcornRoute.tsx:66
 msgid "live, reads every {every} min"
 msgstr "živě, čte se každých {every} min"
 
@@ -8739,7 +8743,7 @@ msgstr "Načítá se koncept"
 #~ msgid "Loading draft…"
 #~ msgstr "Načítá se koncept…"
 
-#: src/routes/project/HostGuidePage.tsx:1477
+#: src/routes/project/HostGuidePage.tsx:1491
 msgid "Loading host guide"
 msgstr "Načítá se průvodce pro hostitele"
 
@@ -8778,7 +8782,7 @@ msgstr "Mapa se načítá."
 msgid "Loading the new scope. The current map stays until then."
 msgstr "Načítá se nový rozsah. Do té doby zůstane stávající mapa."
 
-#: src/components/chat/AgenticChatPanel.tsx:1881
+#: src/components/chat/AgenticChatPanel.tsx:1888
 msgid "Loading this chat..."
 msgstr "Načítání chatu…"
 
@@ -8895,17 +8899,17 @@ msgstr "Zaznamenává se pro tým dembrane"
 #~ msgid "Login | dembrane"
 #~ msgstr "Login | dembrane"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1708
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1777
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1711
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1780
 msgid "Logo"
 msgstr "Logo"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1593
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1596
 #: src/components/settings/WhitelabelLogoCard.tsx:89
 msgid "Logo removed"
 msgstr "Logo removed"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1583
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1586
 #: src/components/settings/WhitelabelLogoCard.tsx:66
 msgid "Logo updated"
 msgstr "Logo updated"
@@ -8961,8 +8965,8 @@ msgstr "Nastavovat projekty jako soukromé"
 msgid "Make the workspace private"
 msgstr "Nastavit pracovní prostor jako soukromý"
 
-#: src/features/sidebar/views/project/ProjectSettingsView.tsx:23
-#: src/features/sidebar/views/project/ProjectHomeView.tsx:172
+#: src/features/sidebar/views/project/ProjectSettingsView.tsx:27
+#: src/features/sidebar/views/project/ProjectHomeView.tsx:188
 #: src/components/training/StaffTrainingPanel.tsx:175
 #: src/components/project/ProjectSharingStrip.tsx:98
 #: src/components/conversation/ProjectConversationsPanel.tsx:382
@@ -9047,7 +9051,7 @@ msgstr "Právě bylo spuštěno generování mnoha map. Zkuste to za chvíli zno
 #~ msgstr "Mnoho stolů nebo skupin mluví současně, každá na svém telefonu."
 
 #: src/routes/project/present/blockLabel.ts:6
-#: src/features/sidebar/views/project/ProjectHomeView.tsx:155
+#: src/features/sidebar/views/project/ProjectHomeView.tsx:168
 #: src/components/map/MapPage.tsx:677
 #: src/components/map/panels/MapSettingsMenu.tsx:405
 msgid "Map"
@@ -9188,7 +9192,7 @@ msgstr "Střední vzdálenosti: {0}"
 msgid "Meeting Notes"
 msgstr "Meeting Notes"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:840
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:843
 msgid "member"
 msgstr "member"
 
@@ -9207,12 +9211,12 @@ msgstr "Member"
 msgid "Member removed"
 msgstr "Member removed"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:840
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:843
 msgid "members"
 msgstr "members"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:836
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:857
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:839
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:860
 #: src/routes/organisation/OrganisationRoute.tsx:982
 #: src/routes/organisation/OrganisationRoute.tsx:1486
 #: src/features/sidebar/views/workspace/WorkspaceHomeView.tsx:103
@@ -9239,11 +9243,11 @@ msgstr "Členové organizace {0} budou moci připojit agenty AI k tomu, k čemu 
 msgid "Memory"
 msgstr "Paměť"
 
-#: src/components/memory/MemoryList.tsx:73
+#: src/components/memory/MemoryList.tsx:76
 msgid "Memory removed"
 msgstr "Paměť odstraněna"
 
-#: src/components/chat/AgenticChatPanel.tsx:2369
+#: src/components/chat/AgenticChatPanel.tsx:2376
 msgid "Message is too long (maximum 32,000 characters). Please attach conversations or shorten your message."
 msgstr "Zpráva je příliš dlouhá (maximum je 32 000 znaků). Připojte prosím rozhovory jako přílohu nebo zprávu zkraťte."
 
@@ -9321,7 +9325,7 @@ msgid "Moments where the group's view changed."
 msgstr "Okamžiky, kdy se pohled skupiny změnil."
 
 #: src/routes/project/ProjectMonitorRoute.tsx:83
-#: src/features/sidebar/views/project/ProjectHomeView.tsx:113
+#: src/features/sidebar/views/project/ProjectHomeView.tsx:117
 msgid "Monitor"
 msgstr "Monitor"
 
@@ -9338,7 +9342,7 @@ msgstr "more"
 msgid "More"
 msgstr "Další"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1028
+#: src/routes/project/report/ProjectReportRoute.tsx:1075
 msgid "More actions"
 msgstr "More actions"
 
@@ -9385,7 +9389,7 @@ msgid "Move"
 msgstr "Move"
 
 #. placeholder {0}: project.name ?? "this project"
-#: src/components/project/ProjectMoveWorkspace.tsx:149
+#: src/components/project/ProjectMoveWorkspace.tsx:150
 msgid "Move \"{0}\" to {targetWorkspaceName}? Members of the current workspace will lose access."
 msgstr "Přesunout „{0}“ do {targetWorkspaceName}? Členové stávajícího pracovního prostoru ztratí přístup."
 
@@ -9411,28 +9415,28 @@ msgstr "Move Conversation"
 msgid "Move conversations between projects and projects between workspaces in bulk."
 msgstr "Hromadně přesouvejte rozhovory mezi projekty a projekty mezi pracovními prostory."
 
-#: src/components/project/ProjectMoveWorkspace.tsx:140
+#: src/components/project/ProjectMoveWorkspace.tsx:141
 #: src/components/conversation/MoveConversationButton.tsx:260
 msgid "Move history"
 msgstr "Historie přesunů"
 
-#: src/components/project/ProjectMoveWorkspace.tsx:132
-#: src/components/project/ProjectMoveWorkspace.tsx:145
-#: src/components/project/ProjectMoveWorkspace.tsx:152
+#: src/components/project/ProjectMoveWorkspace.tsx:133
+#: src/components/project/ProjectMoveWorkspace.tsx:146
+#: src/components/project/ProjectMoveWorkspace.tsx:153
 msgid "Move project"
 msgstr "Přesunout projekt"
 
-#: src/routes/project/ProjectsHome.tsx:449
+#: src/routes/project/ProjectsHome.tsx:452
 #: src/components/roles/permissions.ts:23
 #: src/components/project/BulkMoveProjectsModal.tsx:89
 msgid "Move projects"
 msgstr "Přesunout projekty"
 
-#: src/components/project/ProjectMoveWorkspace.tsx:150
+#: src/components/project/ProjectMoveWorkspace.tsx:151
 msgid "Move this project to the selected workspace?"
 msgstr "Přesunout tento projekt do vybraného pracovního prostoru?"
 
-#: src/components/project/ProjectMoveWorkspace.tsx:100
+#: src/components/project/ProjectMoveWorkspace.tsx:101
 msgid "Move this project, with its conversations and reports, into a workspace you administer. You need to be an admin or owner of the destination workspace."
 msgstr "Přesuňte tento projekt včetně rozhovorů a zpráv do pracovního prostoru, který spravujete. V cílovém pracovním prostoru musíte být správcem nebo vlastníkem."
 
@@ -9443,7 +9447,7 @@ msgstr "Přesunout do jiného projektu"
 #~ msgid "Move to Another Project"
 #~ msgstr "Move to Another Project"
 
-#: src/components/project/ProjectMoveWorkspace.tsx:98
+#: src/components/project/ProjectMoveWorkspace.tsx:99
 msgid "Move to another workspace"
 msgstr "Přesunout do jiného pracovního prostoru"
 
@@ -9477,7 +9481,7 @@ msgstr "My access"
 msgid "My templates"
 msgstr "My templates"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1621
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1624
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:455
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:701
 #: src/routes/project/CreateProjectRoute.tsx:713
@@ -9489,8 +9493,8 @@ msgstr "My templates"
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx:325
 #: src/components/conversation/ConversationEdit.tsx:416
 #: src/components/common/RedactedText.tsx:42
-#: src/components/chat/CustomVerificationTopicSuggestionCard.tsx:131
-#: src/components/chat/CanvasSuggestionCard.tsx:92
+#: src/components/chat/CustomVerificationTopicSuggestionCard.tsx:136
+#: src/components/chat/CanvasSuggestionCard.tsx:94
 msgid "Name"
 msgstr "Name"
 
@@ -9576,7 +9580,7 @@ msgstr "Needs attention"
 msgid "Needs review"
 msgstr "Ke kontrole"
 
-#: src/components/roles/AccessReportPanel.tsx:240
+#: src/components/roles/AccessReportPanel.tsx:258
 msgid "Needs the {plan} plan"
 msgstr "Vyžaduje tarif {plan}"
 
@@ -9621,8 +9625,8 @@ msgstr "nové"
 msgid "New"
 msgstr "New"
 
-#: src/routes/project/canvas/CanvasRoute.tsx:608
-#: src/routes/project/canvas/CanvasRoute.tsx:658
+#: src/routes/project/canvas/CanvasRoute.tsx:613
+#: src/routes/project/canvas/CanvasRoute.tsx:664
 msgid "New chat about this canvas"
 msgstr "Nový chat k tomuto plátnu"
 
@@ -9735,11 +9739,11 @@ msgstr "Další stránka"
 
 #: src/routes/onboarding/OnboardingRoute.tsx:584
 #: src/routes/onboarding/OnboardingRoute.tsx:598
-#: src/components/roles/AccessReportPanel.tsx:252
+#: src/components/roles/AccessReportPanel.tsx:270
 msgid "No"
 msgstr "Ne"
 
-#: src/routes/organisation/OrganisationRoute.tsx:2242
+#: src/routes/organisation/OrganisationRoute.tsx:2245
 msgid "No access"
 msgstr "No access"
 
@@ -9820,12 +9824,12 @@ msgstr "Zatím žádná plátna. Až budete chtít živý přehled rozhovorů, p
 msgid "participant.onboarding.no.card"
 msgstr "Pro aktuální jazyk a sekci není k dispozici žádná karta."
 
-#: src/routes/project/canvas/CanvasRoute.tsx:336
+#: src/routes/project/canvas/CanvasRoute.tsx:338
 msgid "No change"
 msgstr "Beze změny"
 
 #. js-lingui-explicit-id
-#: src/components/chat/ChatAccordion.tsx:281
+#: src/components/chat/ChatAccordion.tsx:287
 msgid "project.sidebar.chat.empty.description"
 msgstr "No chats found. Start a chat using the \"Ask\" button."
 
@@ -9961,8 +9965,8 @@ msgstr "Bez limitu do {until}"
 msgid "No linked arguments."
 msgstr "Žádné propojené argumenty."
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1740
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1814
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1743
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1817
 msgid "No logo set. dembrane default will be used."
 msgstr "No logo set. dembrane default will be used."
 
@@ -10020,7 +10024,7 @@ msgstr "Zatím nikdo nebyl přidán"
 msgid "No one else in this organisation yet"
 msgstr "V této organizaci zatím nikdo další není"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:913
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:916
 msgid "No one here yet."
 msgstr "No one here yet."
 
@@ -10028,13 +10032,13 @@ msgstr "No one here yet."
 msgid "No one is auto-blocked for non-payment. Watch failed charges here and follow up."
 msgstr "Nikdo není automaticky blokován z důvodu neplacení. Zde můžete sledovat neúspěšné platby a řešit je."
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1274
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1277
 #: src/routes/organisation/OrganisationRoute.tsx:1098
 #: src/components/project/ProjectUsageAndSharing.tsx:371
 msgid "No one matches that filter."
 msgstr "No one matches that filter."
 
-#: src/components/roles/AccessReportPanel.tsx:188
+#: src/components/roles/AccessReportPanel.tsx:206
 msgid "No one matches that search."
 msgstr "Hledání neodpovídá nikdo."
 
@@ -10062,7 +10066,7 @@ msgstr "No one shared yet"
 msgid "No one's on the workspace yet."
 msgstr "No one's on the workspace yet."
 
-#: src/routes/organisation/OrganisationRoute.tsx:2007
+#: src/routes/organisation/OrganisationRoute.tsx:2010
 msgid "No organisation role. Access via workspace invites."
 msgstr "No organisation role. Access via workspace invites."
 
@@ -10107,7 +10111,7 @@ msgstr "No project activity this period."
 msgid "No projects found {0}"
 msgstr "No projects found {0}"
 
-#: src/routes/project/ProjectsHome.tsx:399
+#: src/routes/project/ProjectsHome.tsx:402
 msgid "No projects found for search term"
 msgstr "No projects found for search term"
 
@@ -10154,7 +10158,8 @@ msgstr "Nejsou k dispozici žádná data zprávy"
 msgid "No report found"
 msgstr "No report found"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:930
+#: src/routes/project/report/ProjectReportRoute.tsx:807
+#: src/routes/project/report/ProjectReportRoute.tsx:966
 msgid "No reports yet"
 msgstr "No reports yet"
 
@@ -10238,7 +10243,7 @@ msgstr "Zatím žádná školení."
 #~ msgid "No Transcript Available"
 #~ msgstr "No Transcript Available"
 
-#: src/components/conversation/ConversationTranscriptSection.tsx:329
+#: src/components/conversation/ConversationTranscriptSection.tsx:334
 msgid "No transcript exists for this conversation yet. Please check back later."
 msgstr "No transcript exists for this conversation yet. Please check back later."
 
@@ -10286,7 +10291,7 @@ msgstr "No workspace access yet"
 msgid "No workspace picked. They'll be added to {orgName} and can request workspace access themselves."
 msgstr "No workspace picked. They'll be added to {orgName} and can request workspace access themselves."
 
-#: src/routes/organisation/OrganisationRoute.tsx:2073
+#: src/routes/organisation/OrganisationRoute.tsx:2076
 msgid "No workspace role change. Add this person to the organisation, then re-invite from the workspace."
 msgstr "No workspace role change. Add this person to the organisation, then re-invite from the workspace."
 
@@ -10455,7 +10460,7 @@ msgstr "Poznámky, které si asistent ukládá o vašich pracovních zvyklostech
 msgid "Notes the assistant saved about this project from chats. Everyone who chats in this project shares them."
 msgstr "Poznámky, které si asistent k tomuto projektu uložil z chatů. Jsou sdílené pro každého, kdo v tomto projektu chatuje."
 
-#: src/components/memory/WorkspaceMemorySection.tsx:19
+#: src/components/memory/WorkspaceMemorySection.tsx:22
 msgid "Notes the assistant saved about this workspace from chats. Everyone in the workspace shares them."
 msgstr "Poznámky, které si asistent k tomuto pracovnímu prostoru uložil z chatů. Jsou sdílené se všemi v pracovním prostoru."
 
@@ -10464,7 +10469,7 @@ msgstr "Poznámky, které si asistent k tomuto pracovnímu prostoru uložil z ch
 msgid "Nothing from dembrane right now."
 msgstr "Nothing from dembrane right now."
 
-#: src/routes/project/ProjectsHome.tsx:301
+#: src/routes/project/ProjectsHome.tsx:304
 msgid "Nothing here for you yet."
 msgstr "Nothing here for you yet."
 
@@ -10484,7 +10489,7 @@ msgstr "Nic se neodešle, dokud to sami neodešlete. Níže můžete cokoli nejd
 msgid "Nothing matches the filter."
 msgstr "Nothing matches the filter."
 
-#: src/components/memory/MemoryList.tsx:63
+#: src/components/memory/MemoryList.tsx:66
 msgid "Nothing saved yet. The assistant adds notes here as people chat."
 msgstr "Zatím není nic uloženo. Asistent sem přidává poznámky v průběhu konverzace."
 
@@ -10508,7 +10513,7 @@ msgstr "Z tohohle nelze nic navrhnout. Nejvíc pomáhají jména, místa a zkrat
 #~ msgid "Objects ({visibleCount})"
 #~ msgstr ""
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1112
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1115
 #: src/lib/roles.ts:17
 #: src/components/roles/permissions.ts:91
 #: src/components/invite/RoleSelect.tsx:65
@@ -10523,7 +10528,7 @@ msgstr "Pozorovatelé (zdarma)"
 msgid "Observers are free and read-only, and only for external-client workspaces. They can view the workspace but cannot chat, generate reports, or edit. To let them do more, change their role to External."
 msgstr "Pozorovatelé jsou zdarma, mají přístup pouze pro čtení a jsou určeni pouze pro pracovní prostory externích klientů. Mohou si pracovní prostor prohlížet, ale nemohou chatovat, vytvářet zprávy ani provádět úpravy. Chcete-li jim umožnit více, změňte jejich roli na Externí."
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1103
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1106
 msgid "Observers are free, read-only guests. To give edit access, remove them and re-invite as a member."
 msgstr "Pozorovatelé jsou bezplatní hosté s přístupem pouze pro čtení. Chcete-li jim udělit práva k úpravám, odeberte je a znovu pozvěte jako členy."
 
@@ -10533,12 +10538,12 @@ msgstr "Pozorovatelé jsou k dispozici pouze v pracovních prostorech pro extern
 
 #: src/components/results/curate/CurateTabs.tsx:105
 #: src/components/common/settingChange.tsx:106
-#: src/components/chat/ProjectUpdateSuggestionCard.tsx:259
-#: src/components/chat/ProjectUpdateSuggestionCard.tsx:469
+#: src/components/chat/ProjectUpdateSuggestionCard.tsx:261
+#: src/components/chat/ProjectUpdateSuggestionCard.tsx:474
 msgid "off"
 msgstr "vypnuto"
 
-#: src/components/roles/AccessReportPanel.tsx:177
+#: src/components/roles/AccessReportPanel.tsx:195
 #: src/components/project/PortalSettingsOverview.tsx:63
 #: src/components/agent-access/YourOrganisations.tsx:36
 msgid "Off"
@@ -10570,13 +10575,13 @@ msgid "Oldest First"
 msgstr "Oldest First"
 
 #: src/components/common/settingChange.tsx:104
-#: src/components/chat/ProjectUpdateSuggestionCard.tsx:259
-#: src/components/chat/ProjectUpdateSuggestionCard.tsx:467
+#: src/components/chat/ProjectUpdateSuggestionCard.tsx:261
+#: src/components/chat/ProjectUpdateSuggestionCard.tsx:472
 msgid "on"
 msgstr "zapnuto"
 
 #: src/routes/admin/FreeLimitsPanel.tsx:94
-#: src/components/roles/AccessReportPanel.tsx:176
+#: src/components/roles/AccessReportPanel.tsx:194
 #: src/components/project/PortalSettingsOverview.tsx:59
 #: src/components/agent-access/YourOrganisations.tsx:36
 msgid "On"
@@ -10692,7 +10697,7 @@ msgstr "Přikládat lze jen obrázky"
 msgid "Only organisation admins and owners can create workspaces. Ask an admin on your organisation to create one, or to promote you first."
 msgstr "Pracovní prostory mohou vytvářet pouze správci a vlastníci organizace. Požádejte správce své organizace o vytvoření, nebo o přidělení vyšších práv."
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:2020
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:2023
 msgid "Only the people you add can see it. The organisation owner can also find and join."
 msgstr "Uvidí jej pouze lidé, které přidáte. Vlastník organizace ho může také najít a připojit se."
 
@@ -10757,7 +10762,7 @@ msgstr "Otevřít dokumentaci k chatu"
 
 #: src/components/conversation/ProjectConversationsPanel.tsx:397
 #: src/components/conversation/ProjectConversationsPanel.tsx:401
-#: src/components/conversation/ConversationDrilldownModal.tsx:241
+#: src/components/conversation/ConversationDrilldownModal.tsx:244
 #: src/components/chat/ChatHistoryMessage.tsx:190
 msgid "Open conversation"
 msgstr "Open conversation"
@@ -10787,7 +10792,7 @@ msgstr "Otevřít dokumentaci"
 msgid "Open in Analysis"
 msgstr "Otevřít v analýze"
 
-#: src/components/chat/CanvasSuggestionCard.tsx:236
+#: src/components/chat/CanvasSuggestionCard.tsx:241
 msgid "Open in library"
 msgstr "Otevřít v knihovně"
 
@@ -10821,7 +10826,7 @@ msgstr "Open organisation"
 msgid "Open presentation"
 msgstr "Otevřít prezentaci"
 
-#: src/components/popcorn/PopcornActions.tsx:53
+#: src/components/popcorn/PopcornActions.tsx:58
 msgid "Open presenter view"
 msgstr "Otevřít zobrazení pro prezentujícího"
 
@@ -10849,7 +10854,7 @@ msgstr "Otevřené karty se po novém nasazení obnoví, místo aby uvízly na s
 msgid "Open the {0} from here."
 msgstr "Otevřete {0} odtud."
 
-#: src/routes/project/canvas/CanvasRoute.tsx:606
+#: src/routes/project/canvas/CanvasRoute.tsx:611
 msgid "Open the chat"
 msgstr "Otevřít chat"
 
@@ -10943,7 +10948,7 @@ msgstr "Optional (falls back to English)"
 msgid "Optional. An invitation or project page; dembrane reads it once."
 msgstr "Nepovinné. Pozvánka nebo stránka projektu; dembrane ji jednou přečte."
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1649
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1652
 msgid "Optional. What this workspace is for."
 msgstr "Optional. What this workspace is for."
 
@@ -10957,7 +10962,7 @@ msgstr "Options"
 msgid "or"
 msgstr "or"
 
-#: src/routes/project/canvas/CanvasRoute.tsx:239
+#: src/routes/project/canvas/CanvasRoute.tsx:241
 msgid "Or choose a time"
 msgstr "Nebo vyberte čas"
 
@@ -11021,7 +11026,7 @@ msgstr "Organisation member"
 msgid "Organisation members load faster."
 msgstr "Členové organizace se načítají rychleji."
 
-#: src/components/roles/AccessReportPanel.tsx:42
+#: src/components/roles/AccessReportPanel.tsx:43
 msgid "Organisation membership"
 msgstr "Členství v organizaci"
 
@@ -11040,7 +11045,7 @@ msgstr "Organisation not found"
 msgid "Organisation only"
 msgstr "Organisation only"
 
-#: src/components/roles/AccessReportPanel.tsx:41
+#: src/components/roles/AccessReportPanel.tsx:42
 msgid "Organisation role"
 msgstr "Role v organizaci"
 
@@ -11073,7 +11078,7 @@ msgstr "Uspořádejte si projekty do pracovních prostorů v rámci organizace."
 msgid "Organization"
 msgstr "Organizace"
 
-#: src/components/conversation/ConversationTranscriptSection.tsx:62
+#: src/components/conversation/ConversationTranscriptSection.tsx:64
 msgid "Original"
 msgstr "Původní"
 
@@ -11139,13 +11144,13 @@ msgid "Override for this project"
 msgstr "Přepsat pro tento projekt"
 
 #: src/features/sidebar/views/workspace/WorkspaceHomeView.tsx:69
-#: src/features/sidebar/views/project/ProjectHomeView.tsx:76
+#: src/features/sidebar/views/project/ProjectHomeView.tsx:78
 #: src/features/sidebar/views/org/OrgHomeView.tsx:125
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:48
 msgid "Overview"
 msgstr "Overview"
 
-#: src/components/chat/ChatAccordion.tsx:60
+#: src/components/chat/ChatAccordion.tsx:62
 msgid "Overview - Themes & patterns"
 msgstr "Overview - Themes & patterns"
 
@@ -11158,7 +11163,7 @@ msgstr "Vlastník"
 msgid "Ownership"
 msgstr "Vlastnictví"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1028
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1031
 msgid "Ownership is locked. Contact support to transfer."
 msgstr "Ownership is locked. Contact support to transfer."
 
@@ -11224,7 +11229,7 @@ msgstr "Funkce pro účastníky"
 #~ msgid "Participant Features"
 #~ msgstr "Participant Features"
 
-#: src/components/conversation/ConversationDrilldownModal.tsx:193
+#: src/components/conversation/ConversationDrilldownModal.tsx:194
 msgid "Participant name"
 msgstr "Participant name"
 
@@ -11375,21 +11380,21 @@ msgstr "Pozastavit fyziku"
 msgid "Pause reading"
 msgstr "Pause reading"
 
-#: src/routes/project/canvas/CanvasRoute.tsx:680
+#: src/routes/project/canvas/CanvasRoute.tsx:686
 msgid "Pause updates"
 msgstr "Pozastavit aktualizace"
 
 #: src/routes/project/library/LibraryRoute.tsx:24
-#: src/routes/project/canvas/CanvasRoute.tsx:71
+#: src/routes/project/canvas/CanvasRoute.tsx:73
 #: src/components/conversation/StatePill.tsx:21
 msgid "Paused"
 msgstr "Pozastaveno"
 
-#: src/routes/project/canvas/CanvasRoute.tsx:111
+#: src/routes/project/canvas/CanvasRoute.tsx:113
 msgid "Paused."
 msgstr "Pozastaveno."
 
-#: src/routes/project/canvas/CanvasRoute.tsx:111
+#: src/routes/project/canvas/CanvasRoute.tsx:113
 msgid "Paused. Updated {updatedAgo}."
 msgstr "Pozastaveno. Aktualizováno {updatedAgo}."
 
@@ -11429,7 +11434,7 @@ msgstr "Variabilní symbol"
 msgid "Payment went through. Your plan is up to date."
 msgstr "Platba proběhla úspěšně. Váš tarif je aktuální."
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:842
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:845
 msgid "pending"
 msgstr "pending"
 
@@ -11466,7 +11471,7 @@ msgstr "Pending invites | dembrane"
 #~ msgstr "people"
 
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:734
-#: src/components/roles/AccessReportPanel.tsx:304
+#: src/components/roles/AccessReportPanel.tsx:322
 msgid "People"
 msgstr "People"
 
@@ -11483,7 +11488,7 @@ msgstr "Lidé, skupiny a to, na čem jim záleží"
 msgid "Per-recipient results:"
 msgstr "Per-recipient results:"
 
-#: src/routes/organisation/OrganisationRoute.tsx:2043
+#: src/routes/organisation/OrganisationRoute.tsx:2046
 msgid "Per-workspace access"
 msgstr "Per-workspace access"
 
@@ -11495,14 +11500,14 @@ msgstr "Percent"
 msgid "Period"
 msgstr "Period"
 
-#: src/components/roles/AccessReportPanel.tsx:217
+#: src/components/roles/AccessReportPanel.tsx:235
 msgid "Permission"
 msgstr "Oprávnění"
 
 #~ msgid "person"
 #~ msgstr "person"
 
-#: src/components/roles/AccessReportPanel.tsx:80
+#: src/components/roles/AccessReportPanel.tsx:96
 msgid "Person"
 msgstr "Osoba"
 
@@ -11587,7 +11592,7 @@ msgstr "Připněte si až tři projekty na začátek seznamu projektů."
 msgid "Pin your most-used templates directly in chat."
 msgstr "Připněte si nejpoužívanější šablony přímo v chatu."
 
-#: src/routes/project/ProjectsHome.tsx:316
+#: src/routes/project/ProjectsHome.tsx:319
 msgid "Pinned"
 msgstr "Pinned"
 
@@ -11734,7 +11739,7 @@ msgstr "Špatná odpověď"
 #: src/routes/project/present/blockLabel.ts:7
 #: src/routes/project/library/LibraryRoute.tsx:95
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx:406
-#: src/features/sidebar/views/project/ProjectHomeView.tsx:144
+#: src/features/sidebar/views/project/ProjectHomeView.tsx:156
 #: src/components/results/ResultsList.tsx:44
 #: src/components/results/curate/CurateTabs.tsx:11
 #: src/components/popcorn/PopcornStart.tsx:55
@@ -11757,7 +11762,7 @@ msgstr "Popcorn také v jazyce"
 #~ msgid "Popcorn cadence floor"
 #~ msgstr "Minimální kadence Popcorn"
 
-#: src/routes/project/popcorn/PopcornRoute.tsx:191
+#: src/routes/project/popcorn/PopcornRoute.tsx:213
 msgid "Popcorn could not be loaded"
 msgstr "Popcorn se nepodařilo načíst"
 
@@ -11814,7 +11819,7 @@ msgid "portal editor"
 msgstr "editor portálu"
 
 #: src/features/sidebar/views/project/ProjectPortalView.tsx:52
-#: src/features/sidebar/views/project/ProjectHomeView.tsx:104
+#: src/features/sidebar/views/project/ProjectHomeView.tsx:108
 #: src/components/project/PortalSettingsOverview.tsx:161
 msgid "Portal editor"
 msgstr "Portal editor"
@@ -11904,7 +11909,7 @@ msgstr "Připravuje se"
 msgid "Preparing a navigation shortcut"
 msgstr "Připravuje se navigační zkratka"
 
-#: src/routes/project/canvas/CanvasRoute.tsx:128
+#: src/routes/project/canvas/CanvasRoute.tsx:130
 msgid "Preparing the first update."
 msgstr "Připravuje se první aktualizace."
 
@@ -11922,7 +11927,7 @@ msgstr "Preparing your experience"
 #: src/routes/project/present/PresentRoute.tsx:658
 #: src/routes/project/present/PresentRoute.tsx:733
 #: src/routes/project/present/PresentRoute.tsx:994
-#: src/features/sidebar/views/project/ProjectHomeView.tsx:121
+#: src/features/sidebar/views/project/ProjectHomeView.tsx:126
 #: src/components/sharing/PresentButton.tsx:66
 msgid "Present"
 msgstr "Prezentovat"
@@ -11955,7 +11960,7 @@ msgstr "Prezentace aktualizována"
 msgid "Press Enter to add. Separate several with commas."
 msgstr "Stisknutím klávesy Enter položku přidáte. Více položek oddělte čárkami."
 
-#: src/components/chat/CanvasSuggestionCard.tsx:308
+#: src/components/chat/CanvasSuggestionCard.tsx:313
 msgid "Preview"
 msgstr "Náhled"
 
@@ -12000,7 +12005,7 @@ msgstr "URL zásad ochrany osobních údajů"
 #~ msgid "Privacy Policy URL"
 #~ msgstr "URL zásad ochrany osobních údajů"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:2017
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:2020
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:401
 #: src/routes/project/CreateProjectRoute.tsx:677
 #: src/routes/project/CreateProjectRoute.tsx:732
@@ -12070,7 +12075,7 @@ msgstr "Nákup a fakturace"
 msgid "project"
 msgstr "project"
 
-#: src/features/sidebar/views/project/ProjectHomeView.tsx:70
+#: src/features/sidebar/views/project/ProjectHomeView.tsx:72
 #: src/features/sidebar/hooks/useSearchHits.ts:166
 #: src/features/sidebar/hooks/useSearchHits.ts:209
 #: src/features/sidebar/hooks/useSearchHits.ts:210
@@ -12089,7 +12094,7 @@ msgstr "Project actions"
 msgid "Project and conversation search, with branded QR codes."
 msgstr "Vyhledávání projektů a konverzací s vlastními QR kódy."
 
-#: src/features/sidebar/views/project/ProjectHomeView.tsx:83
+#: src/features/sidebar/views/project/ProjectHomeView.tsx:85
 msgid "Project brief"
 msgstr "Zadání projektu"
 
@@ -12159,7 +12164,7 @@ msgstr "Project Meta Summary"
 msgid "Project moved"
 msgstr "Projekt byl přesunut"
 
-#: src/routes/project/ProjectHomeRoute.tsx:270
+#: src/routes/project/ProjectHomeRoute.tsx:272
 #: src/routes/project/CreateProjectRoute.tsx:541
 #: src/components/project/ProjectListItem.tsx:403
 #: src/components/project/ProjectDangerZone.tsx:150
@@ -12198,7 +12203,7 @@ msgstr "nastavení projektu"
 #~ msgid "Project Settings"
 #~ msgstr "Project Settings"
 
-#: src/components/roles/AccessReportPanel.tsx:43
+#: src/components/roles/AccessReportPanel.tsx:44
 msgid "Project share"
 msgstr "Sdílení projektu"
 
@@ -12222,7 +12227,7 @@ msgstr "projects"
 msgid "Projects"
 msgstr "Projects"
 
-#: src/routes/project/ProjectsHome.tsx:67
+#: src/routes/project/ProjectsHome.tsx:69
 msgid "Projects | dembrane"
 msgstr "Projects | dembrane"
 
@@ -12235,21 +12240,21 @@ msgstr "Projects across organisation · {0}"
 msgid "Projects moved"
 msgstr "Projekty byly přesunuty"
 
-#: src/routes/project/ProjectsHome.tsx:304
+#: src/routes/project/ProjectsHome.tsx:307
 msgid "Projects will show up here once someone on the organisation shares one with you."
 msgstr "Projekty se zde zobrazí, jakmile s vámi někdo z organizace nějaký nasdílí."
 
 #: src/components/project/CustomTopicModal.tsx:211
 #: src/components/chat/TemplatesModal.tsx:468
-#: src/components/chat/CustomVerificationTopicSuggestionCard.tsx:137
+#: src/components/chat/CustomVerificationTopicSuggestionCard.tsx:142
 msgid "Prompt"
 msgstr "Prompt"
 
-#: src/components/chat/ProjectUpdateSuggestionCard.tsx:238
+#: src/components/chat/ProjectUpdateSuggestionCard.tsx:240
 msgid "Proposed"
 msgstr "Proposed"
 
-#: src/components/chat/CanvasSuggestionCard.tsx:271
+#: src/components/chat/CanvasSuggestionCard.tsx:276
 msgid "Proposed changes"
 msgstr "Navrhované změny"
 
@@ -12273,18 +12278,18 @@ msgid "Provider: {provider}"
 msgstr "Poskytovatel: {provider}"
 
 #: src/components/sharing/StatusLine.tsx:93
-#: src/components/sharing/Share.tsx:214
+#: src/components/sharing/Share.tsx:216
 msgid "Public page"
 msgstr "Veřejná stránka"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1262
+#: src/routes/project/report/ProjectReportRoute.tsx:1315
 msgid "Publish"
 msgstr "Publish"
 
 #~ msgid "Publish changes"
 #~ msgstr "Publikovat změny"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1243
+#: src/routes/project/report/ProjectReportRoute.tsx:1296
 msgid "Publish report"
 msgstr "Publikovat zprávu"
 
@@ -12363,7 +12368,7 @@ msgstr "Citace ({quoteCount})"
 #~ msgstr "Citace ({quotes})"
 
 #. placeholder {0}: items.length
-#: src/components/chat/AgenticChatPanel.tsx:620
+#: src/components/chat/AgenticChatPanel.tsx:621
 msgid "Ran {0} steps at once"
 msgstr "Provedeno {0} kroků najednou"
 
@@ -12609,7 +12614,7 @@ msgstr "Record"
 
 #: src/components/voice/VoiceTextField.tsx:97
 #: src/components/pricing/PricingTextInput.tsx:267
-#: src/components/chat/AgenticChatPanel.tsx:2285
+#: src/components/chat/AgenticChatPanel.tsx:2292
 msgid "Record a voice message"
 msgstr "Nahrát hlasovou zprávu"
 
@@ -12685,7 +12690,7 @@ msgstr "Nahrávání pozastaveno"
 msgid "Recording started"
 msgstr "Nahrávání začalo"
 
-#: src/components/chat/AgenticChatPanel.tsx:887
+#: src/components/chat/AgenticChatPanel.tsx:888
 msgid "Recording stopped at the five minute limit. Turning what you recorded into text."
 msgstr "Nahrávání se zastavilo na limitu pěti minut. Převádíme nahrávku na text."
 
@@ -12720,10 +12725,10 @@ msgstr "References"
 msgid "Refine shows the correct label and cannot run while another reply is being generated."
 msgstr "Zpřesnění zobrazuje správný popisek a nelze ho spustit, dokud se generuje jiná odpověď."
 
-#: src/components/popcorn/PopcornActions.tsx:62
+#: src/components/popcorn/PopcornActions.tsx:69
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:157
 #: src/components/common/UsageFreshness.tsx:32
-#: src/components/chat/CanvasSuggestionCard.tsx:108
+#: src/components/chat/CanvasSuggestionCard.tsx:110
 msgid "Refresh"
 msgstr "Refresh"
 
@@ -12755,10 +12760,10 @@ msgstr "Refreshing…"
 
 #: src/routes/project/conversation/ProjectConversationRoute.tsx:513
 #: src/routes/project/chat/ProjectChatRoute.tsx:766
-#: src/routes/project/canvas/CanvasRoute.tsx:697
+#: src/routes/project/canvas/CanvasRoute.tsx:704
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx:635
-#: src/components/popcorn/PopcornActions.tsx:70
-#: src/components/popcorn/PopcornActions.tsx:96
+#: src/components/popcorn/PopcornActions.tsx:77
+#: src/components/popcorn/PopcornActions.tsx:105
 #: src/components/map/MapPage.tsx:153
 #: src/components/conversation/ConversationEdit.tsx:455
 #: src/components/conversation/ConversationEdit.tsx:524
@@ -12773,7 +12778,7 @@ msgstr "znovu vygenerovat shrnutí"
 msgid "regenerate a title"
 msgstr "znovu vygenerovat název"
 
-#: src/components/popcorn/PopcornActions.tsx:88
+#: src/components/popcorn/PopcornActions.tsx:97
 msgid "Regenerate popcorn?"
 msgstr "Znovu vygenerovat Popcorn?"
 
@@ -12848,19 +12853,19 @@ msgstr "Reload page"
 msgid "Reminder sent: support access still on"
 msgstr "Připomínka odeslána: přístup podpory je stále aktivní"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1251
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1735
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1802
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1882
-#: src/routes/organisation/OrganisationRoute.tsx:1963
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1254
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1738
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1805
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1885
+#: src/routes/organisation/OrganisationRoute.tsx:1966
 #: src/components/settings/WhitelabelLogoCard.tsx:146
 #: src/components/settings/WhitelabelLogoCard.tsx:180
 #: src/components/settings/AccountSettingsCard.tsx:163
 #: src/components/settings/AccountSettingsCard.tsx:205
 #: src/components/organisation/InviteEmailList.tsx:57
-#: src/components/memory/MemoryList.tsx:107
-#: src/components/memory/MemoryList.tsx:127
-#: src/components/chat/TagsUpdateSuggestionCard.tsx:193
+#: src/components/memory/MemoryList.tsx:111
+#: src/components/memory/MemoryList.tsx:132
+#: src/components/chat/TagsUpdateSuggestionCard.tsx:198
 #: src/components/chat/InsightNoteCard.tsx:197
 #: src/components/chat/InsightNoteCard.tsx:201
 msgid "Remove"
@@ -12874,7 +12879,7 @@ msgid "Remove {0}"
 msgstr "Remove {0}"
 
 #. placeholder {0}: member.display_name
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1240
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1243
 msgid "Remove {0} from this workspace? They'll lose access to all projects inside it."
 msgstr "Remove {0} from this workspace? They'll lose access to all projects inside it."
 
@@ -12910,11 +12915,11 @@ msgstr "Remove file"
 msgid "Remove from chat"
 msgstr "Remove from chat"
 
-#: src/routes/organisation/OrganisationRoute.tsx:2261
+#: src/routes/organisation/OrganisationRoute.tsx:2264
 msgid "Remove from organisation"
 msgstr "Remove from organisation"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1965
+#: src/routes/organisation/OrganisationRoute.tsx:1968
 msgid "Remove from organisation?"
 msgstr "Remove from organisation?"
 
@@ -12922,14 +12927,14 @@ msgstr "Remove from organisation?"
 msgid "Remove from this chat"
 msgstr "Remove from this chat"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1876
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1879
 #: src/components/settings/WhitelabelLogoCard.tsx:177
 msgid "Remove logo"
 msgstr "Remove logo"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1231
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1255
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1234
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1258
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1261
 msgid "Remove member"
 msgstr "Remove member"
 
@@ -12939,15 +12944,15 @@ msgstr "Remove member"
 msgid "Remove override"
 msgstr "Odebrat přepsání"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1878
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1881
 msgid "Remove the custom logo? The dembrane default will be used instead."
 msgstr "Remove the custom logo? The dembrane default will be used instead."
 
-#: src/components/memory/MemoryList.tsx:116
+#: src/components/memory/MemoryList.tsx:121
 msgid "Remove this memory?"
 msgstr "Odebrat tuto vzpomínku?"
 
-#: src/components/chat/TagsUpdateSuggestionCard.tsx:147
+#: src/components/chat/TagsUpdateSuggestionCard.tsx:152
 msgid "Removed"
 msgstr "Odebráno"
 
@@ -12956,18 +12961,18 @@ msgid "Removed from organisation"
 msgstr "Removed from organisation"
 
 #. js-lingui-explicit-id
-#: src/components/chat/ChatAccordion.tsx:122
+#: src/components/chat/ChatAccordion.tsx:128
 msgid "project.sidebar.chat.rename"
 msgstr "Rename"
 
-#: src/components/chat/ChatAccordion.tsx:139
-#: src/components/chat/AgenticChatPanel.tsx:1831
+#: src/components/chat/ChatAccordion.tsx:145
+#: src/components/chat/AgenticChatPanel.tsx:1834
 msgid "Rename chat"
 msgstr "Rename chat"
 
 #: src/routes/project/ProjectHomeRoute.tsx:151
 #: src/routes/project/ProjectHomeRoute.tsx:155
-#: src/routes/project/ProjectHomeRoute.tsx:269
+#: src/routes/project/ProjectHomeRoute.tsx:271
 #: src/components/project/ProjectListItem.tsx:344
 #: src/components/project/ProjectListItem.tsx:402
 msgid "Rename project"
@@ -13016,8 +13021,8 @@ msgid "report"
 msgstr "zpráva"
 
 #: src/routes/project/ProjectHomeRoute.tsx:115
-#: src/routes/project/report/ProjectReportRoute.tsx:176
-#: src/features/sidebar/views/project/ProjectHomeView.tsx:162
+#: src/routes/project/report/ProjectReportRoute.tsx:180
+#: src/features/sidebar/views/project/ProjectHomeView.tsx:177
 #: src/components/report/ReportRenderer.tsx:65
 msgid "Report"
 msgstr "Report"
@@ -13061,12 +13066,12 @@ msgstr "Report generation cancelled"
 msgid "Report generation continues in the background with a visible status."
 msgstr "Generování zprávy pokračuje na pozadí s viditelným stavem."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:239
+#: src/routes/project/report/ProjectReportRoute.tsx:244
 msgid "Report generation in progress..."
 msgstr "Report generation in progress..."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:762
-#: src/routes/project/report/ProjectReportRoute.tsx:1208
+#: src/routes/project/report/ProjectReportRoute.tsx:791
+#: src/routes/project/report/ProjectReportRoute.tsx:1258
 msgid "Report generation was cancelled. You can start a new report below."
 msgstr "Report generation was cancelled. You can start a new report below."
 
@@ -13094,7 +13099,7 @@ msgstr "Zpráva nebyla vygenerována"
 msgid "Report ready"
 msgstr "Zpráva je hotová"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:466
+#: src/routes/project/report/ProjectReportRoute.tsx:485
 msgid "Report scheduled"
 msgstr "Report scheduled"
 
@@ -13122,7 +13127,7 @@ msgstr "Zpráva aktualizována"
 msgid "Report updated · {0}"
 msgstr "Zpráva aktualizována · {0}"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:890
+#: src/routes/project/report/ProjectReportRoute.tsx:926
 msgid "Reports"
 msgstr "Reports"
 
@@ -13239,12 +13244,12 @@ msgstr "Required"
 #~ msgid "Rerun popcorn?"
 #~ msgstr "Spustit Popcorn znovu?"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:527
+#: src/routes/project/report/ProjectReportRoute.tsx:549
 #: src/components/training/TrainingRowActions.tsx:150
 msgid "Reschedule"
 msgstr "Reschedule"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:479
+#: src/routes/project/report/ProjectReportRoute.tsx:498
 msgid "Reschedule to"
 msgstr "Reschedule to"
 
@@ -13260,7 +13265,7 @@ msgstr "Resend invite email"
 msgid "Resend verification email"
 msgstr "Znovu odeslat ověřovací e-mail"
 
-#: src/routes/project/HostGuidePage.tsx:1585
+#: src/routes/project/HostGuidePage.tsx:1600
 #: src/components/map/renderers/MapChrome.tsx:114
 msgid "Reset"
 msgstr "Reset"
@@ -13271,7 +13276,7 @@ msgstr "Reset"
 msgid "Reset filters"
 msgstr "Reset filters"
 
-#: src/routes/project/HostGuidePage.tsx:1579
+#: src/routes/project/HostGuidePage.tsx:1594
 msgid "Reset guide"
 msgstr "Obnovit průvodce"
 
@@ -13296,7 +13301,7 @@ msgstr "Obnovit heslo | dembrane"
 #~ msgid "Reset Password | dembrane"
 #~ msgstr "Reset Password | dembrane"
 
-#: src/routes/project/HostGuidePage.tsx:1581
+#: src/routes/project/HostGuidePage.tsx:1596
 msgid "Reset the guide?"
 msgstr "Obnovit průvodce?"
 
@@ -13380,7 +13385,7 @@ msgstr "Obnovit fyziku"
 msgid "Resume plan"
 msgstr "Obnovit tarif"
 
-#: src/routes/project/canvas/CanvasRoute.tsx:682
+#: src/routes/project/canvas/CanvasRoute.tsx:688
 msgid "Resume updates"
 msgstr "Obnovit aktualizace"
 
@@ -13449,14 +13454,14 @@ msgstr "Review"
 msgid "Review activity for your workspace. Filter by collection or action, and export the current view for further investigation."
 msgstr "Review activity for your workspace. Filter by collection or action, and export the current view for further investigation."
 
-#: src/components/goal/GoalSuggestionCard.tsx:147
-#: src/components/chat/ProjectUpdateSuggestionCard.tsx:502
-#: src/components/chat/CustomVerificationTopicSuggestionCard.tsx:156
-#: src/components/chat/CanvasSuggestionCard.tsx:367
+#: src/components/goal/GoalSuggestionCard.tsx:152
+#: src/components/chat/ProjectUpdateSuggestionCard.tsx:507
+#: src/components/chat/CustomVerificationTopicSuggestionCard.tsx:161
+#: src/components/chat/CanvasSuggestionCard.tsx:376
 msgid "Review again"
 msgstr "Znovu zkontrolovat"
 
-#: src/components/chat/CustomVerificationTopicSuggestionCard.tsx:120
+#: src/components/chat/CustomVerificationTopicSuggestionCard.tsx:125
 msgid "Review and edit below. This adds a check that runs against each conversation. Verification must be enabled for it to run. Nothing changes until you add it."
 msgstr "Zkontrolujte a upravte níže. Tím přidáte kontrolu, která proběhne u každého rozhovoru. Aby se spustila, musí být zapnuto Verify. Dokud ji nepřidáte, nic se nezmění."
 
@@ -13468,7 +13473,7 @@ msgstr "Před vytvořením zkontrolujte."
 msgid "Review files before uploading"
 msgstr "Review files before uploading"
 
-#: src/components/chat/AgenticChatPanel.tsx:1940
+#: src/components/chat/AgenticChatPanel.tsx:1947
 msgid "Review my project settings and suggest improvements."
 msgstr "Zkontrolujte nastavení mého projektu a navrhněte vylepšení."
 
@@ -13542,13 +13547,13 @@ msgstr "Odebrat toto připojení?"
 msgid "Revoked"
 msgstr "Odebráno"
 
-#: src/routes/project/HostGuidePage.tsx:1602
+#: src/routes/project/HostGuidePage.tsx:1619
 msgid "Right-click to highlight"
 msgstr "Right-click to highlight"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1059
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1122
-#: src/components/roles/AccessReportPanel.tsx:86
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1062
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1125
+#: src/components/roles/AccessReportPanel.tsx:102
 msgctxt "access role"
 msgid "Role"
 msgstr "Role"
@@ -13580,7 +13585,7 @@ msgstr "Role updated"
 msgid "Roles"
 msgstr "Role"
 
-#: src/components/roles/AccessReportPanel.tsx:305
+#: src/components/roles/AccessReportPanel.tsx:323
 msgid "Roles and permissions"
 msgstr "Role a oprávnění"
 
@@ -13628,7 +13633,7 @@ msgid "Run transcription again for an existing conversation."
 msgstr "Spustit přepis znovu pro existující rozhovor."
 
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx:103
-#: src/components/chat/AgenticChatPanel.tsx:445
+#: src/components/chat/AgenticChatPanel.tsx:446
 msgid "Running"
 msgstr "Běží"
 
@@ -13664,7 +13669,7 @@ msgstr "Ukázkové projekty umožňují jednu zprávu"
 #~ msgid "Samples, demos and dev tools"
 #~ msgstr "Ukázky, dema a vývojářské nástroje"
 
-#: src/routes/project/canvas/CanvasRoute.tsx:265
+#: src/routes/project/canvas/CanvasRoute.tsx:267
 #: src/routes/admin/FreeLimitsPanel.tsx:229
 #: src/components/workspace/WorkspaceDataOwnershipSection.tsx:204
 #: src/components/training/TrainingRowActions.tsx:196
@@ -13677,7 +13682,7 @@ msgstr "Ukázkové projekty umožňují jednu zprávu"
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx:375
 #: src/components/goal/ProjectGoalSection.tsx:154
 #: src/components/common/InputModal.tsx:78
-#: src/components/chat/ChatAccordion.tsx:142
+#: src/components/chat/ChatAccordion.tsx:148
 msgid "Save"
 msgstr "Save"
 
@@ -13686,7 +13691,7 @@ msgstr "Save"
 msgid "participant.concrete.action.button.save"
 msgstr "Save"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:2038
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:2041
 msgid "Save access"
 msgstr "Uložit přístup"
 
@@ -13724,14 +13729,14 @@ msgstr "Uložit roli"
 msgid "Save template"
 msgstr "Save template"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1492
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1511
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1543
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1563
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1495
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1514
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1546
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1566
 #: src/routes/organisation/OrganisationRoute.tsx:1197
 #: src/routes/admin/AdminSettingsRoute.tsx:457
 #: src/components/workspace/WorkspaceDataOwnershipSection.tsx:108
-#: src/components/conversation/ConversationDrilldownModal.tsx:147
+#: src/components/conversation/ConversationDrilldownModal.tsx:148
 msgid "Saved"
 msgstr "Saved"
 
@@ -13751,7 +13756,7 @@ msgstr "Uloženo jako překlep."
 msgid "Saved as clearer words."
 msgstr "Uloženo jako jasnější formulace."
 
-#: src/components/goal/GoalSuggestionCard.tsx:78
+#: src/components/goal/GoalSuggestionCard.tsx:83
 msgid "Saved as this project's goal."
 msgstr "Uloženo jako cíl tohoto projektu."
 
@@ -13927,8 +13932,8 @@ msgstr "Hledat lidi"
 msgid "Search people, or type an email"
 msgstr "Hledejte lidi nebo zadejte e-mail"
 
-#: src/components/roles/AccessReportPanel.tsx:66
-#: src/components/roles/AccessReportPanel.tsx:67
+#: src/components/roles/AccessReportPanel.tsx:82
+#: src/components/roles/AccessReportPanel.tsx:83
 msgid "Search people, workspaces or projects"
 msgstr "Hledat lidi, pracovní prostory nebo projekty"
 
@@ -13936,7 +13941,7 @@ msgstr "Hledat lidi, pracovní prostory nebo projekty"
 msgid "Search project or workspace"
 msgstr "Search project or workspace"
 
-#: src/routes/project/ProjectsHome.tsx:377
+#: src/routes/project/ProjectsHome.tsx:380
 msgid "Search projects"
 msgstr "Search projects"
 
@@ -14097,7 +14102,7 @@ msgstr "See you soon"
 msgid "Sees usage and invoices. No project or content access."
 msgstr "Sees usage and invoices. No project or content access."
 
-#: src/routes/project/ProjectsHome.tsx:471
+#: src/routes/project/ProjectsHome.tsx:474
 #: src/components/billing/BillingManager.tsx:450
 msgid "Select"
 msgstr "Vybrat"
@@ -14129,16 +14134,16 @@ msgstr "Select a microphone"
 msgid "Select a webhook to clone"
 msgstr "Select a webhook to clone"
 
-#: src/routes/project/HostGuidePage.tsx:1806
+#: src/routes/project/HostGuidePage.tsx:1826
 msgid "Select a word first"
 msgstr "Nejprve vyberte slovo"
 
-#: src/components/project/ProjectMoveWorkspace.tsx:119
+#: src/components/project/ProjectMoveWorkspace.tsx:120
 #: src/components/project/BulkMoveProjectsModal.tsx:109
 msgid "Select a workspace"
 msgstr "Vyberte pracovní prostor"
 
-#: src/routes/project/ProjectsHome.tsx:436
+#: src/routes/project/ProjectsHome.tsx:439
 #: src/components/workspace/DiscoverableWorkspaces.tsx:298
 #: src/components/conversation/ConversationAccordion.tsx:1442
 msgid "Select all"
@@ -14215,7 +14220,7 @@ msgid "Select Project"
 msgstr "Select Project"
 
 #: src/components/conversation/ConversationEdit.tsx:475
-#: src/components/conversation/ConversationDrilldownModal.tsx:204
+#: src/components/conversation/ConversationDrilldownModal.tsx:206
 msgid "Select tags"
 msgstr "Select tags"
 
@@ -14272,7 +14277,7 @@ msgstr "Samoobslužné"
 #: src/routes/project/chat/ProjectChatRoute.tsx:1002
 #: src/routes/project/chat/NewChatRoute.tsx:657
 #: src/components/feedback/ResponseFeedbackControls.tsx:219
-#: src/components/chat/AgenticChatPanel.tsx:2324
+#: src/components/chat/AgenticChatPanel.tsx:2331
 msgid "Send"
 msgstr "Send"
 
@@ -14307,7 +14312,7 @@ msgstr "Send invite"
 msgid "Send invites"
 msgstr "Send invites"
 
-#: src/components/chat/ProjectUpdateSuggestionCard.tsx:662
+#: src/components/chat/ProjectUpdateSuggestionCard.tsx:667
 msgid "Send note"
 msgstr "Odeslat poznámku"
 
@@ -14446,7 +14451,7 @@ msgid "Setting up"
 msgstr "Příprava"
 
 #: src/routes/settings/UserSettingsRoute.tsx:59
-#: src/routes/project/ProjectsHome.tsx:270
+#: src/routes/project/ProjectsHome.tsx:273
 #: src/portal/layout/ParticipantHeader.tsx:125
 #: src/portal/layout/ParticipantHeader.tsx:126
 #: src/features/sidebar/views/workspace/WorkspaceSettingsView.tsx:38
@@ -14493,7 +14498,7 @@ msgstr "Urči, jak účastníci ověřují výsledky"
 #: src/components/sharing/Share.tsx:38
 #: src/components/sharing/Share.tsx:43
 #: src/components/project/ProjectSharingModal.tsx:505
-#: src/components/popcorn/PopcornShare.tsx:68
+#: src/components/popcorn/PopcornShare.tsx:77
 msgid "Share"
 msgstr "Sdílet"
 
@@ -14647,7 +14652,7 @@ msgstr "Zobrazit všech {total}"
 msgid "Show all conversations"
 msgstr "Zobrazit všechny konverzace"
 
-#: src/components/conversation/ConversationTranscriptSection.tsx:293
+#: src/components/conversation/ConversationTranscriptSection.tsx:298
 msgid "Show audio player"
 msgstr "Show audio player"
 
@@ -14663,7 +14668,7 @@ msgstr "Zobrazit aktuální argumenty"
 msgid "Show data"
 msgstr "Show data"
 
-#: src/routes/organisation/OrganisationRoute.tsx:2028
+#: src/routes/organisation/OrganisationRoute.tsx:2031
 msgid "Show detail"
 msgstr "Show detail"
 
@@ -14684,7 +14689,7 @@ msgstr "Show IP addresses"
 
 #: src/features/sidebar/views/InboxView.tsx:581
 #: src/components/inbox/Inbox.tsx:493
-#: src/components/chat/CanvasSuggestionCard.tsx:298
+#: src/components/chat/CanvasSuggestionCard.tsx:303
 #: src/components/announcement/AnnouncementItem.tsx:119
 msgid "Show less"
 msgstr "Show less"
@@ -14694,15 +14699,15 @@ msgstr "Show less"
 
 #: src/features/sidebar/views/InboxView.tsx:581
 #: src/components/workspace/SupportAccessSection.tsx:206
-#: src/components/roles/AccessReportPanel.tsx:194
+#: src/components/roles/AccessReportPanel.tsx:212
 #: src/components/inbox/Inbox.tsx:493
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:237
-#: src/components/chat/CanvasSuggestionCard.tsx:298
+#: src/components/chat/CanvasSuggestionCard.tsx:303
 #: src/components/announcement/AnnouncementItem.tsx:121
 msgid "Show more"
 msgstr "Show more"
 
-#: src/routes/project/canvas/CanvasRoute.tsx:357
+#: src/routes/project/canvas/CanvasRoute.tsx:359
 msgid "Show more versions"
 msgstr "Zobrazit více verzí"
 
@@ -14714,7 +14719,7 @@ msgstr "Zobrazit na mapě"
 msgid "Show only conversations with any of the ticked tags."
 msgstr "Zobrazit jen konverzace s některým ze zaškrtnutých štítků."
 
-#: src/components/chat/ProjectUpdateSuggestionCard.tsx:282
+#: src/components/chat/ProjectUpdateSuggestionCard.tsx:284
 msgid "Show only what changed"
 msgstr "Zobrazit pouze změny"
 
@@ -14742,11 +14747,11 @@ msgstr "Show references"
 msgid "Show revision data"
 msgstr "Show revision data"
 
-#: src/components/chat/AgenticChatPanel.tsx:646
+#: src/components/chat/AgenticChatPanel.tsx:647
 msgid "Show steps"
 msgstr "Zobrazit kroky"
 
-#: src/components/chat/ProjectUpdateSuggestionCard.tsx:284
+#: src/components/chat/ProjectUpdateSuggestionCard.tsx:286
 msgid "Show the full text"
 msgstr "Zobrazit celý text"
 
@@ -14815,7 +14820,7 @@ msgstr "Jsou zobrazeny argumenty jednoho výsledku."
 msgid "Showing the first {0} of {shownCount} matches. Narrow the search to see the rest."
 msgstr "Zobrazuje se prvních {0} z {shownCount} shod. Zpřesněte vyhledávání pro zobrazení zbytku."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:866
+#: src/routes/project/report/ProjectReportRoute.tsx:902
 msgid "Showing your most recent completed report."
 msgstr "Showing your most recent completed report."
 
@@ -14858,7 +14863,7 @@ msgstr "Odhlásit vybrané zařízení a pokračovat"
 msgid "Sign-in links check your access before opening an organisation or project."
 msgstr "Přihlašovací odkazy před otevřením organizace nebo projektu zkontrolují vaše oprávnění."
 
-#: src/components/roles/AccessReportPanel.tsx:92
+#: src/components/roles/AccessReportPanel.tsx:108
 msgid "Since"
 msgstr "Od"
 
@@ -14908,7 +14913,7 @@ msgstr "Some files were already selected and won't be added twice."
 msgid "select.all.modal.skip.disclaimer"
 msgstr "Some may be skipped (no transcript or selection too large)."
 
-#: src/components/conversation/ConversationDrilldownModal.tsx:215
+#: src/components/conversation/ConversationDrilldownModal.tsx:218
 msgid "Some of the recent audio couldn't be transcribed. The recording is saved."
 msgstr "Část nedávného zvuku se nepodařilo přepsat. Nahrávka je uložená."
 
@@ -14966,16 +14971,16 @@ msgstr "Something went wrong"
 msgid "participant.conversation.error"
 msgstr "Something went wrong"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:861
+#: src/routes/project/report/ProjectReportRoute.tsx:897
 msgid "Something went wrong generating your latest report."
 msgstr "Something went wrong generating your latest report."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:769
-#: src/routes/project/report/ProjectReportRoute.tsx:1217
+#: src/routes/project/report/ProjectReportRoute.tsx:799
+#: src/routes/project/report/ProjectReportRoute.tsx:1268
 msgid "Something went wrong generating your report."
 msgstr "Something went wrong generating your report."
 
-#: src/components/chat/AgenticChatPanel.tsx:219
+#: src/components/chat/AgenticChatPanel.tsx:220
 msgid "Something went wrong on my side. Send your message again and I'll retry."
 msgstr "Na mé straně došlo k chybě. Pošlete zprávu znovu a já to zkusím ještě jednou."
 
@@ -15090,7 +15095,7 @@ msgstr "Položte otázku hlasem a před odesláním si text zkontrolujte."
 msgid "Specific Details"
 msgstr "Specific Details"
 
-#: src/components/chat/ChatAccordion.tsx:64
+#: src/components/chat/ChatAccordion.tsx:66
 msgid "Specific Details - Selected conversations"
 msgstr "Specific Details - Selected conversations"
 
@@ -15163,7 +15168,7 @@ msgstr "Postoj"
 msgid "Standard access. Collaborates in the workspaces they're added to."
 msgstr "Standard access. Collaborates in the workspaces they're added to."
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1672
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1675
 msgid "Standing guidance the assistant gets in every project chat in this workspace. Saves automatically."
 msgstr "Stálé pokyny, které asistent dostává v každém projektovém chatu v tomto pracovním prostoru. Ukládá se automaticky."
 
@@ -15261,7 +15266,7 @@ msgstr "Tvrzení"
 msgid "Status"
 msgstr "Status"
 
-#: src/routes/project/canvas/CanvasRoute.tsx:217
+#: src/routes/project/canvas/CanvasRoute.tsx:219
 #: src/components/sharing/LiveButton.tsx:136
 msgid "Stay live for"
 msgstr "Zůstat živě po dobu"
@@ -15272,21 +15277,21 @@ msgstr "Zůstaňte přihlášeni na dvou zařízeních, například na telefonu 
 
 #: src/routes/project/library/LibraryRoute.tsx:28
 #: src/routes/project/library/LibraryRoute.tsx:30
-#: src/routes/project/canvas/CanvasRoute.tsx:75
 #: src/routes/project/canvas/CanvasRoute.tsx:77
+#: src/routes/project/canvas/CanvasRoute.tsx:79
 msgid "Stays up to date"
 msgstr "Zůstává aktuální"
 
 #. placeholder {0}: format(expiry, "HH:mm")
 #. placeholder {0}: format(expiry, "EEE MMM d, HH:mm")
 #: src/routes/project/library/LibraryRoute.tsx:31
-#: src/routes/project/canvas/CanvasRoute.tsx:80
-#: src/routes/project/canvas/CanvasRoute.tsx:85
+#: src/routes/project/canvas/CanvasRoute.tsx:82
+#: src/routes/project/canvas/CanvasRoute.tsx:87
 msgid "Stays up to date until {0}"
 msgstr "Zůstává aktuální do {0}"
 
 #. placeholder {0}: format(expiry, "HH:mm")
-#: src/routes/project/canvas/CanvasRoute.tsx:83
+#: src/routes/project/canvas/CanvasRoute.tsx:85
 msgid "Stays up to date until tomorrow {0}"
 msgstr "Zůstává aktuální do zítřejších {0}"
 
@@ -15312,7 +15317,7 @@ msgstr "Still stuck? Email <0>support@dembrane.com</0>."
 #: src/routes/project/chat/ProjectChatRoute.tsx:801
 #: src/components/voice/VoiceTextField.tsx:93
 #: src/components/pricing/PricingTextInput.tsx:263
-#: src/components/chat/AgenticChatPanel.tsx:2280
+#: src/components/chat/AgenticChatPanel.tsx:2287
 msgid "Stop"
 msgstr "Stop"
 
@@ -15344,7 +15349,7 @@ msgstr "Zastavit živý přenos"
 
 #: src/components/voice/VoiceTextField.tsx:85
 #: src/components/pricing/PricingTextInput.tsx:254
-#: src/components/chat/AgenticChatPanel.tsx:2271
+#: src/components/chat/AgenticChatPanel.tsx:2278
 msgid "Stop recording and turn it into text"
 msgstr "Zastavit nahrávání a převést na text"
 
@@ -15362,19 +15367,19 @@ msgstr "Zastavit běh?"
 msgid "Stopped"
 msgstr "Zastaveno"
 
-#: src/routes/project/canvas/CanvasRoute.tsx:122
+#: src/routes/project/canvas/CanvasRoute.tsx:124
 msgid "Stopped on {stoppedAt}."
 msgstr "Zastaveno {stoppedAt}."
 
-#: src/routes/project/canvas/CanvasRoute.tsx:120
+#: src/routes/project/canvas/CanvasRoute.tsx:122
 msgid "Stopped on {stoppedAt}. Updated {updatedAgo}."
 msgstr "Zastaveno {stoppedAt}. Aktualizováno {updatedAgo}."
 
-#: src/routes/project/canvas/CanvasRoute.tsx:123
+#: src/routes/project/canvas/CanvasRoute.tsx:125
 msgid "Stopped."
 msgstr "Zastaveno."
 
-#: src/routes/project/canvas/CanvasRoute.tsx:123
+#: src/routes/project/canvas/CanvasRoute.tsx:125
 msgid "Stopped. Updated {updatedAgo}."
 msgstr "Zastaveno. Aktualizováno {updatedAgo}."
 
@@ -15427,15 +15432,15 @@ msgstr "Navrhnout klíčové výrazy"
 msgid "Suggested key terms"
 msgstr "Navržené klíčové výrazy"
 
-#: src/components/goal/GoalSuggestionCard.tsx:104
+#: src/components/goal/GoalSuggestionCard.tsx:109
 msgid "Suggested project goal"
 msgstr "Navrhovaný cíl projektu"
 
-#: src/components/chat/TagsUpdateSuggestionCard.tsx:163
+#: src/components/chat/TagsUpdateSuggestionCard.tsx:168
 msgid "Suggested tag changes for your project"
 msgstr "Navrhované změny štítků pro váš projekt"
 
-#: src/components/chat/CustomVerificationTopicSuggestionCard.tsx:109
+#: src/components/chat/CustomVerificationTopicSuggestionCard.tsx:114
 msgid "Suggested verification prompt"
 msgstr "Navrhované zadání pro ověření"
 
@@ -15637,13 +15642,13 @@ msgstr "Tag deleted"
 #: src/components/conversation/ProjectConversationsPanel.tsx:732
 #: src/components/conversation/ConversationsMiniList.tsx:189
 #: src/components/conversation/ConversationEdit.tsx:478
-#: src/components/conversation/ConversationDrilldownModal.tsx:203
+#: src/components/conversation/ConversationDrilldownModal.tsx:205
 #: src/components/conversation/ConversationAccordion.tsx:1275
 #: src/components/conversation/ConversationAccordion.tsx:1278
 msgid "Tags"
 msgstr "Tags"
 
-#: src/components/chat/TagsUpdateSuggestionCard.tsx:174
+#: src/components/chat/TagsUpdateSuggestionCard.tsx:179
 msgid "Tags are the vocabulary participants can pick from in the portal. Nothing changes until you apply."
 msgstr "Štítky jsou výrazy, které mohou účastníci v portálu vybírat. Dokud je nepoužijete, nic se nezmění."
 
@@ -15655,7 +15660,7 @@ msgstr "Štítky zůstanou tam, kam je pustíš, když je přetahuješ do novéh
 msgid "Tags update correctly for ongoing conversations."
 msgstr "Štítky se pro probíhající rozhovory aktualizují správně."
 
-#: src/components/chat/TagsUpdateSuggestionCard.tsx:97
+#: src/components/chat/TagsUpdateSuggestionCard.tsx:102
 msgid "Tags updated. You can fine-tune them anytime in the portal editor."
 msgstr "Štítky byly aktualizovány. Kdykoli je můžete upravit v editoru portálu."
 
@@ -15705,7 +15710,7 @@ msgstr "Šablona"
 
 #: src/routes/project/chat/ProjectChatRoute.tsx:597
 #: src/routes/project/chat/NewChatRoute.tsx:315
-#: src/components/chat/AgenticChatPanel.tsx:1738
+#: src/components/chat/AgenticChatPanel.tsx:1739
 msgid "Template applied"
 msgstr "Template applied"
 
@@ -15885,11 +15890,11 @@ msgstr "Aplikace je celkově mnohem rychlejší."
 msgid "The arguments you click are kept here."
 msgstr "Argumenty, na které kliknete, se ukládají sem."
 
-#: src/components/memory/MemoryList.tsx:123
+#: src/components/memory/MemoryList.tsx:128
 msgid "The assistant forgets it in every future chat."
 msgstr "Asistent to ve všech budoucích chatech zapomene."
 
-#: src/components/chat/ProjectUpdateSuggestionCard.tsx:513
+#: src/components/chat/ProjectUpdateSuggestionCard.tsx:518
 msgid "The assistant suggests updating {headlineFields}. Waiting on you."
 msgstr "Asistent navrhuje aktualizovat {headlineFields}. Čeká se na vás."
 
@@ -16049,7 +16054,7 @@ msgstr "Cíl určuje podobu zpráv, pláten a návrhů asistenta pro tento proje
 msgid "The history could not be loaded."
 msgstr "Historii se nepodařilo načíst."
 
-#: src/components/chat/ProjectUpdateSuggestionCard.tsx:70
+#: src/components/chat/ProjectUpdateSuggestionCard.tsx:72
 msgid "The host guide is what facilitators read before they run a session."
 msgstr "Průvodce hostitele je to, co si facilitátoři čtou před zahájením setkání."
 
@@ -16058,6 +16063,8 @@ msgid "The host guide screen shows the code to take part. Turn on participation 
 msgstr "Obrazovka průvodce pro hostitele ukazuje kód pro zapojení. Pro její použití zapněte účast v editoru portálu."
 
 #: src/routes/project/present/PresentRoute.tsx:998
+#: src/routes/project/popcorn/PopcornRoute.tsx:192
+#: src/routes/project/popcorn/PopcornRoute.tsx:223
 msgid "The host hasn’t prepared a presentation yet."
 msgstr "Hostitel zatím nepřipravil prezentaci."
 
@@ -16214,7 +16221,7 @@ msgstr "Předchozí verze jsou stále k dispozici níže."
 msgid "The project adopts the Business Source License 1.1."
 msgstr "Projekt přechází na licenci Business Source License 1.1."
 
-#: src/components/chat/ProjectUpdateSuggestionCard.tsx:66
+#: src/components/chat/ProjectUpdateSuggestionCard.tsx:68
 msgid "The project context is read by transcription, chat answers and canvas generation, so a change here reaches more than one screen."
 msgstr "Kontext projektu využívá přepis, odpovědi v chatu i generování pláten, takže změna zde ovlivní více než jednu obrazovku."
 
@@ -16230,7 +16237,7 @@ msgstr "Protichůdné zájmy a potřeby lidí, ověřené na základě rozhovor�
 msgid "The random walk will surface nodes here once available."
 msgstr "Až budou uzly dostupné, náhodný průchod je zobrazí zde."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:975
+#: src/routes/project/report/ProjectReportRoute.tsx:1018
 msgid "The report ends with an invitation to add your voice."
 msgstr "Zpráva končí pozvánkou, abyste přidali svůj hlas."
 
@@ -16289,7 +16296,7 @@ msgstr "Název se nepodařilo vygenerovat."
 msgid "The transcript did not come back. Check your connection and try again."
 msgstr "Přepis se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu."
 
-#: src/components/conversation/ConversationTranscriptSection.tsx:319
+#: src/components/conversation/ConversationTranscriptSection.tsx:324
 msgid "The transcript is improved once the conversation ends."
 msgstr "Přepis se vylepší, jakmile rozhovor skončí."
 
@@ -16360,7 +16367,7 @@ msgstr "there"
 msgid "There are no other workspaces you can move these projects into."
 msgstr "Nejsou zde žádné další pracovní prostory, do kterých byste tyto projekty mohli přesunout."
 
-#: src/components/project/ProjectMoveWorkspace.tsx:111
+#: src/components/project/ProjectMoveWorkspace.tsx:112
 msgid "There are no other workspaces you can move this project into."
 msgstr "Nejsou zde žádné další pracovní prostory, do kterých byste tento projekt mohli přesunout."
 
@@ -16380,7 +16387,7 @@ msgstr "Při načítání vašich dat došlo k chybě"
 msgid "There was no speech in that recording."
 msgstr "V této nahrávce nebyl zjištěn žádný hlas."
 
-#: src/components/chat/ProjectUpdateSuggestionCard.tsx:446
+#: src/components/chat/ProjectUpdateSuggestionCard.tsx:451
 msgid "These changes are applied to your project."
 msgstr "Tyto změny jsou u vašeho projektu uplatněny."
 
@@ -16396,7 +16403,7 @@ msgstr "These conversations were excluded due to missing transcripts."
 msgid "These limits apply to every free account. Changes take effect within about a minute."
 msgstr "Tyto limity platí pro každý bezplatný účet. Změny se projeví přibližně do minuty."
 
-#: src/components/chat/TagsUpdateSuggestionCard.tsx:130
+#: src/components/chat/TagsUpdateSuggestionCard.tsx:135
 msgid "These tag changes are applied to your project."
 msgstr "Tyto změny štítků jsou u vašeho projektu uplatněny."
 
@@ -16463,7 +16470,7 @@ msgstr "This can happen when a VPN or firewall is blocking the connection. Try d
 msgid "This canvas could not update."
 msgstr "Toto plátno se nepodařilo aktualizovat."
 
-#: src/components/chat/ProjectUpdateSuggestionCard.tsx:64
+#: src/components/chat/ProjectUpdateSuggestionCard.tsx:66
 msgid "This changes how transcripts are stored from here on. Conversations already recorded keep the form they were saved in."
 msgstr "Tímto se mění způsob ukládání přepisů od nynějška dál. Již nahrané rozhovory zůstanou v podobě, v jaké byly uloženy."
 
@@ -16521,7 +16528,7 @@ msgstr "This email is already in the list."
 msgid "participant.modal.refine.info.available.in"
 msgstr "This feature will be available in {remainingTime} seconds."
 
-#: src/components/chat/ProjectUpdateSuggestionCard.tsx:203
+#: src/components/chat/ProjectUpdateSuggestionCard.tsx:205
 msgid "This field already holds the proposed value."
 msgstr "Toto pole již navrženou hodnotu obsahuje."
 
@@ -16593,7 +16600,7 @@ msgstr "This is an example of the JSON data sent to your webhook URL when a conv
 msgid "error.fallback.none"
 msgstr "Toto není k dispozici."
 
-#: src/components/chat/CanvasSuggestionCard.tsx:311
+#: src/components/chat/CanvasSuggestionCard.tsx:316
 msgid "This is not saved yet."
 msgstr "Toto zatím není uloženo."
 
@@ -16720,11 +16727,11 @@ msgstr "Tato stránka se týká pouze organizace {orgName}. Chcete-li získat sv
 msgid "This part of the page failed to load. Reloading usually fixes it. If it keeps happening, head back home."
 msgstr "This part of the page failed to load. Reloading usually fixes it. If it keeps happening, head back home."
 
-#: src/routes/organisation/OrganisationRoute.tsx:1904
-#: src/routes/organisation/OrganisationRoute.tsx:1927
-#: src/routes/organisation/OrganisationRoute.tsx:1947
-#: src/routes/organisation/OrganisationRoute.tsx:2177
-#: src/routes/organisation/OrganisationRoute.tsx:2218
+#: src/routes/organisation/OrganisationRoute.tsx:1907
+#: src/routes/organisation/OrganisationRoute.tsx:1930
+#: src/routes/organisation/OrganisationRoute.tsx:1950
+#: src/routes/organisation/OrganisationRoute.tsx:2180
+#: src/routes/organisation/OrganisationRoute.tsx:2221
 msgid "this person"
 msgstr "this person"
 
@@ -16792,7 +16799,7 @@ msgstr "Tímto se účet přepne na fakturaci spravovanou dembrane: žádné aut
 msgid "This record has no billing account."
 msgstr "Tento záznam nemá žádný fakturační účet."
 
-#: src/components/conversation/ConversationDrilldownModal.tsx:263
+#: src/components/conversation/ConversationDrilldownModal.tsx:266
 msgid "This removes the conversation from the project. This can't be undone."
 msgstr "Tímto se rozhovor z projektu odstraní. Tuto akci nelze vrátit zpět."
 
@@ -16801,7 +16808,7 @@ msgstr "Tímto se rozhovor z projektu odstraní. Tuto akci nelze vrátit zpět."
 msgid "This removes the one-year license for {0}. They will no longer count as trained and lose access to high-risk settings. Only do this if the license was granted by mistake."
 msgstr "Tímto se odebere roční licence pro uživatele {0}. Již se nebude počítat jako proškolený a ztratí přístup k vysoce rizikovým nastavením. Udělejte to pouze v případě, že byla licence udělena omylem."
 
-#: src/components/popcorn/PopcornActions.tsx:90
+#: src/components/popcorn/PopcornActions.tsx:99
 msgid "This replaces every popcorn, tension and stakeholder on the screen and reads all conversations again. Earlier runs are saved in the history."
 msgstr "Tímto se nahradí každý Popcorn, napětí i zúčastněná strana na obrazovce a znovu se načtou všechny rozhovory. Dřívější běhy jsou uloženy v historii."
 
@@ -16813,7 +16820,7 @@ msgstr "Tato zpráva zatím není k dispozici."
 #~ msgstr "This report is not yet available. "
 
 #. placeholder {0}: views?.total ?? 0
-#: src/routes/project/report/ProjectReportRoute.tsx:215
+#: src/routes/project/report/ProjectReportRoute.tsx:219
 msgid "This report was opened by {0} people"
 msgstr "This report was opened by {0} people"
 
@@ -16821,7 +16828,7 @@ msgstr "This report was opened by {0} people"
 msgid "This request has expired"
 msgstr "Platnost této žádosti vypršela"
 
-#: src/components/chat/AgenticChatPanel.tsx:217
+#: src/components/chat/AgenticChatPanel.tsx:218
 msgid "This request took too long, so I stopped it. Send it again and I'll retry."
 msgstr "Tento požadavek trval příliš dlouho, proto jsem ho zastavil. Pošlete ho znovu a zkusím to ještě jednou."
 
@@ -16856,7 +16863,7 @@ msgstr "Tento ukázkový projekt obsahuje jednu zprávu."
 msgid "This selection is too large to title."
 msgstr "Tento výběr je příliš velký na to, aby měl název."
 
-#: src/components/chat/ProjectUpdateSuggestionCard.tsx:72
+#: src/components/chat/ProjectUpdateSuggestionCard.tsx:74
 msgid "This sets the language participants see in the portal, including the questions they are asked."
 msgstr "Tímto nastavíte jazyk, který se účastníkům zobrazí na portálu, včetně kladených otázek."
 
@@ -16869,7 +16876,7 @@ msgstr "Role tohoto zainteresovaného"
 msgid "This took too long. Try again."
 msgstr "Trvalo to příliš dlouho. Zkuste to znovu."
 
-#: src/components/chat/CustomVerificationTopicSuggestionCard.tsx:97
+#: src/components/chat/CustomVerificationTopicSuggestionCard.tsx:102
 msgid "This verification prompt is added to your project."
 msgstr "Tato výzva k ověření bude přidána do vašeho projektu."
 
@@ -16911,7 +16918,7 @@ msgstr "this workspace"
 msgid "This workspace has reached its recording cap. Upgrade to upload more audio."
 msgstr "This workspace has reached its recording cap. Upgrade to upload more audio."
 
-#: src/components/chat/AgenticChatPanel.tsx:2301
+#: src/components/chat/AgenticChatPanel.tsx:2308
 msgid "This workspace has used its recording hours. Upgrade to keep using voice."
 msgstr "Tento pracovní prostor vyčerpal své nahrávací hodiny. Chcete-li pokračovat v používání hlasu, upgradujte tarif."
 
@@ -17039,7 +17046,7 @@ msgstr "Title or participant"
 #~ msgid "Titles and tags"
 #~ msgstr "Názvy a štítky"
 
-#: src/components/chat/CanvasSuggestionCard.tsx:277
+#: src/components/chat/CanvasSuggestionCard.tsx:282
 msgid "to"
 msgstr "na"
 
@@ -17047,7 +17054,7 @@ msgstr "na"
 msgid "To assign a new tag, please create it first in the portal settings."
 msgstr "Chcete-li přiřadit nový štítek, vytvořte jej nejprve v nastavení portálu."
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1086
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1089
 msgid "To promote to a workspace member, add this person to the organisation first, then re-invite from the workspace."
 msgstr "To promote to a workspace member, add this person to the organisation first, then re-invite from the workspace."
 
@@ -17064,7 +17071,7 @@ msgstr "K vyřešení:"
 msgid "To talk about what you need, email <0>support@dembrane.com</0>."
 msgstr "Napište nám na <0>support@dembrane.com</0> a probereme, co potřebujete."
 
-#: src/routes/project/HostGuidePage.tsx:1802
+#: src/routes/project/HostGuidePage.tsx:1822
 msgid "Toggle highlight \"{contextMenuWord}\""
 msgstr "Přepnout zvýraznění „{contextMenuWord}“"
 
@@ -17097,7 +17104,7 @@ msgstr "Příliš mnoho pokusů o přihlášení. Chvíli počkejte a pak to zku
 #~ msgid "Too many reports. Wait a few minutes and try again"
 #~ msgstr "Příliš mnoho hlášení. Počkejte několik minut a zkuste to znovu"
 
-#: src/components/chat/AgenticChatPanel.tsx:2235
+#: src/components/chat/AgenticChatPanel.tsx:2242
 msgid "Too many to list here. The assistant reads through them in batches."
 msgstr "Příliš mnoho položek k zobrazení. Asistent je prochází po částech."
 
@@ -17228,7 +17235,7 @@ msgstr "Přepiš rozhovor znovu"
 #~ msgstr "Znovu přepsáno z celého záznamu."
 
 #: src/components/conversation/ConversationsMiniList.tsx:94
-#: src/components/conversation/ConversationTranscriptSection.tsx:248
+#: src/components/conversation/ConversationTranscriptSection.tsx:251
 msgid "Transcribing"
 msgstr "Probíhá přepis"
 
@@ -17236,14 +17243,14 @@ msgstr "Probíhá přepis"
 msgid "Transcribing..."
 msgstr "Transcribing..."
 
-#: src/components/chat/AgenticChatPanel.tsx:283
+#: src/components/chat/AgenticChatPanel.tsx:284
 msgid "transcript"
 msgstr "přepis"
 
 #: src/features/sidebar/hooks/useSearchHits.ts:239
 #: src/features/sidebar/hooks/useSearchHits.ts:240
 #: src/features/sidebar/hooks/useSearchHits.ts:248
-#: src/components/conversation/ConversationTranscriptSection.tsx:231
+#: src/components/conversation/ConversationTranscriptSection.tsx:234
 #: src/components/chat/ChatHistoryMessage.tsx:75
 msgid "Transcript"
 msgstr "Transcript"
@@ -17256,7 +17263,7 @@ msgstr "Anonymizace přepisů a opětovný přepis používají jednotná nastav
 msgid "Transcript copied to clipboard"
 msgstr "Transcript copied to clipboard"
 
-#: src/components/chat/AgenticChatPanel.tsx:282
+#: src/components/chat/AgenticChatPanel.tsx:283
 msgid "transcript excerpt"
 msgstr "výňatek z přepisu"
 
@@ -17421,7 +17428,7 @@ msgstr "Zkusit raději Agentic"
 msgid "Try asking"
 msgstr "Try asking"
 
-#: src/components/chat/CanvasSuggestionCard.tsx:349
+#: src/components/chat/CanvasSuggestionCard.tsx:357
 msgid "Try it"
 msgstr "Vyzkoušet"
 
@@ -17493,7 +17500,7 @@ msgstr "Two-factor authentication disabled"
 msgid "Two-factor authentication enabled"
 msgstr "Two-factor authentication enabled"
 
-#: src/components/roles/AccessReportPanel.tsx:98
+#: src/components/roles/AccessReportPanel.tsx:114
 msgid "Two-step sign-in"
 msgstr "Dvoufázové přihlášení"
 
@@ -17506,7 +17513,7 @@ msgid "Type"
 msgstr "Type"
 
 #. placeholder {0}: settings.name
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1345
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1348
 msgid "Type <0>{0}</0> to confirm."
 msgstr "Type <0>{0}</0> to confirm."
 
@@ -17557,7 +17564,7 @@ msgstr "Pod vaší organizací"
 #: src/routes/project/chat/NewChatRoute.tsx:317
 #: src/components/results/resultEditing.tsx:574
 #: src/components/results/ResultRow.tsx:367
-#: src/components/chat/AgenticChatPanel.tsx:1740
+#: src/components/chat/AgenticChatPanel.tsx:1741
 msgid "Undo"
 msgstr "Undo"
 
@@ -17583,8 +17590,8 @@ msgstr "Unknown date"
 msgid "Unknown device"
 msgstr "Neznámé zařízení"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:970
-#: src/routes/organisation/OrganisationRoute.tsx:1990
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:973
+#: src/routes/organisation/OrganisationRoute.tsx:1993
 #: src/components/agent-access/OrgAgentAccessPanel.tsx:99
 #: src/components/agent-access/AgentGrantsCard.tsx:127
 msgid "Unknown member"
@@ -17610,7 +17617,7 @@ msgstr "Webhook bez názvu"
 msgid "Unpin"
 msgstr "Unpin"
 
-#: src/routes/project/ProjectsHome.tsx:200
+#: src/routes/project/ProjectsHome.tsx:202
 msgid "Unpin a project first (max {MAX_PINNED})"
 msgstr "Unpin a project first (max {MAX_PINNED})"
 
@@ -17646,7 +17653,7 @@ msgstr "Odhlásit odběr upozornění"
 msgid "Untagged"
 msgstr "Bez štítku"
 
-#: src/components/chat/ProjectUpdateSuggestionCard.tsx:528
+#: src/components/chat/ProjectUpdateSuggestionCard.tsx:533
 msgid "Untick a field to leave it exactly as it is."
 msgstr "Zrušte zaškrtnutí pole, pokud ho chcete ponechat beze změny."
 
@@ -17687,7 +17694,7 @@ msgstr "Untitled conversation"
 msgid "Untitled methodology"
 msgstr "Metodika bez názvu"
 
-#: src/routes/project/report/ProjectReportRoute.tsx:309
+#: src/routes/project/report/ProjectReportRoute.tsx:316
 msgid "Untitled report"
 msgstr "Untitled report"
 
@@ -17719,7 +17726,7 @@ msgstr "Až {MAX_MESSAGE_CHARS} znaků"
 msgid "Upcoming"
 msgstr "Připravujeme"
 
-#: src/components/chat/CanvasSuggestionCard.tsx:255
+#: src/components/chat/CanvasSuggestionCard.tsx:260
 msgid "Update"
 msgstr "Update"
 
@@ -17727,7 +17734,7 @@ msgstr "Update"
 msgid "Update results"
 msgstr "Aktualizovat výsledky"
 
-#: src/routes/project/canvas/CanvasRoute.tsx:248
+#: src/routes/project/canvas/CanvasRoute.tsx:250
 msgid "Update rhythm"
 msgstr "Interval aktualizace"
 
@@ -17743,7 +17750,7 @@ msgstr "Aktualizováno"
 msgid "Updated {0} · "
 msgstr "Updated {0} · "
 
-#: src/routes/project/canvas/CanvasRoute.tsx:133
+#: src/routes/project/canvas/CanvasRoute.tsx:135
 msgid "Updated {updatedAgo}."
 msgstr "Aktualizováno {updatedAgo}."
 
@@ -17751,7 +17758,7 @@ msgstr "Aktualizováno {updatedAgo}."
 msgid "Updated colours, fonts, icons and logo give dembrane a fresh look."
 msgstr "Nové barvy, písma, ikony a logo dávají dembrane svěží vzhled."
 
-#: src/routes/project/canvas/CanvasRoute.tsx:134
+#: src/routes/project/canvas/CanvasRoute.tsx:136
 msgid "Updated."
 msgstr "Aktualizováno."
 
@@ -17888,8 +17895,8 @@ msgstr "Dosažen limit nahrávání"
 msgid "Upload limit reached. Upgrade your workspace."
 msgstr "Upload limit reached. Upgrade your workspace."
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1759
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1842
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1762
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1845
 msgid "Upload logo"
 msgstr "Upload logo"
 
@@ -17941,7 +17948,7 @@ msgstr "URL is required"
 msgid "URL must start with http:// or https://"
 msgstr "URL must start with http:// or https://"
 
-#: src/features/sidebar/views/project/ProjectSettingsView.tsx:31
+#: src/features/sidebar/views/project/ProjectSettingsView.tsx:36
 #: src/features/sidebar/views/org/OrgSettingsView.tsx:58
 #: src/components/project/ProjectUsageAndSharing.tsx:435
 msgid "Usage"
@@ -18013,7 +18020,7 @@ msgstr "Používejte připnuté a uložené šablony otázek z Ask, včetně zkr
 
 #: src/routes/project/chat/ProjectChatRoute.tsx:1039
 #: src/routes/project/chat/ProjectChatRoute.tsx:1050
-#: src/components/chat/AgenticChatPanel.tsx:2389
+#: src/components/chat/AgenticChatPanel.tsx:2396
 msgid "Use Shift + Enter to add a new line"
 msgstr "Use Shift + Enter to add a new line"
 
@@ -18080,7 +18087,7 @@ msgstr "Používá výchozí hodnotu pro tarif Free."
 msgid "Using default dembrane logo"
 msgstr "Using default dembrane logo"
 
-#: src/routes/project/canvas/CanvasRoute.tsx:588
+#: src/routes/project/canvas/CanvasRoute.tsx:593
 msgid "Using fixture data."
 msgstr "Používají se testovací data."
 
@@ -18203,12 +18210,12 @@ msgstr "Ověřování"
 msgid "Verifying your email address."
 msgstr "Verifying your email address."
 
-#: src/routes/project/canvas/CanvasRoute.tsx:148
+#: src/routes/project/canvas/CanvasRoute.tsx:150
 #: src/components/popcorn/PopcornHistory.tsx:16
 msgid "Version"
 msgstr "Verze"
 
-#: src/routes/project/canvas/CanvasRoute.tsx:297
+#: src/routes/project/canvas/CanvasRoute.tsx:299
 msgid "Versions"
 msgstr "Verze"
 
@@ -18217,7 +18224,7 @@ msgid "Very quiet right now. Check the mic isn't muted."
 msgstr "Právě teď je tu velké ticho. Zkontrolujte, zda není mikrofon ztlumený."
 
 #: src/components/report/ConversationStatusTable.tsx:95
-#: src/components/goal/GoalSuggestionCard.tsx:91
+#: src/components/goal/GoalSuggestionCard.tsx:96
 msgid "View"
 msgstr "View"
 
@@ -18251,7 +18258,7 @@ msgstr "View your responses"
 #~ msgstr "Recreate View"
 
 #. placeholder {0}: generationLabel(selected)
-#: src/routes/project/canvas/CanvasRoute.tsx:301
+#: src/routes/project/canvas/CanvasRoute.tsx:303
 msgid "Viewing {0}"
 msgstr "Zobrazení {0}"
 
@@ -18330,7 +18337,7 @@ msgstr "Zaznělo v rozhovoru"
 msgid "Waiting for conversations to finish before generating a report."
 msgstr "Waiting for conversations to finish before generating a report."
 
-#: src/routes/project/HostGuidePage.tsx:973
+#: src/routes/project/HostGuidePage.tsx:983
 msgid "Waiting for conversations..."
 msgstr "Čeká se na rozhovory..."
 
@@ -18338,7 +18345,7 @@ msgstr "Čeká se na rozhovory..."
 msgid "Waiting for inputs"
 msgstr "Čeká se na vstupy"
 
-#: src/routes/project/popcorn/PopcornRoute.tsx:48
+#: src/routes/project/popcorn/PopcornRoute.tsx:50
 msgid "Waiting for the first conversation"
 msgstr "Čeká se na první rozhovor"
 
@@ -18629,7 +18636,7 @@ msgstr "O čem to je, kdo se účastní a kde? Můžete také vložit program ne
 msgid "What problem are you trying to solve with dembrane?"
 msgstr "Jaký problém chcete s dembrane vyřešit?"
 
-#: src/components/chat/ProjectUpdateSuggestionCard.tsx:648
+#: src/components/chat/ProjectUpdateSuggestionCard.tsx:653
 msgid "What should be different about this?"
 msgstr "Co by zde mělo být jinak?"
 
@@ -18645,11 +18652,11 @@ msgstr "Co bychom měli vědět? Vložte sem snímek obrazovky a připojte ho"
 msgid "What the name box asks for"
 msgstr "Na co se ptá pole pro jméno"
 
-#: src/components/chat/AgenticChatPanel.tsx:1935
+#: src/components/chat/AgenticChatPanel.tsx:1942
 msgid "What themes came up across the conversations in this project?"
 msgstr "Jaká témata se v rozhovorech v tomto projektu objevila?"
 
-#: src/components/chat/AgenticChatPanel.tsx:1934
+#: src/components/chat/AgenticChatPanel.tsx:1941
 msgid "What themes came up?"
 msgstr "Jaká témata se objevila?"
 
@@ -18752,7 +18759,7 @@ msgstr "When are webhooks triggered?"
 msgid "When do you need dembrane?"
 msgstr "Kdy budete dembrane potřebovat?"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:2063
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:2066
 msgid "When on, dembrane support staff can join this workspace to help you. Their access ends automatically after 24 hours."
 msgstr "Pokud je tato možnost zapnutá, podpora dembrane se může připojit k tomuto pracovnímu prostoru a pomoci vám. Její přístup automaticky vyprší po 24 hodinách."
 
@@ -18796,7 +18803,7 @@ msgstr "Kde se názory dál lišily, každá strana jedním řádkem."
 #~ msgstr "Where would you like to go?"
 
 #: src/routes/project/chat/NewChatRoute.tsx:575
-#: src/components/chat/AgenticChatPanel.tsx:1916
+#: src/components/chat/AgenticChatPanel.tsx:1923
 msgid "Where would you like to start?"
 msgstr "Kde byste chtěli začít?"
 
@@ -18838,7 +18845,7 @@ msgstr "Kdo je zúčastněnou stranou a jaké jsou vzájemné vztahy."
 msgid "Who on your team holds a current training license. Book a training from your organisation's Training view."
 msgstr "Kdo z vašeho týmu má platnou licenci ke školení. Školení si můžete zarezervovat v zobrazení Školení vaší organizace."
 
-#: src/components/roles/AccessReportPanel.tsx:122
+#: src/components/roles/AccessReportPanel.tsx:140
 msgid "Whole organisation"
 msgstr "Celá organizace"
 
@@ -18922,7 +18929,7 @@ msgid "Work with the new conversational assistant."
 msgstr "Pracujte s novým konverzačním asistentem."
 
 #. placeholder {0}: items.length
-#: src/components/chat/AgenticChatPanel.tsx:621
+#: src/components/chat/AgenticChatPanel.tsx:622
 msgid "Worked through {0} steps"
 msgstr "Zpracováno {0} kroků"
 
@@ -18930,7 +18937,7 @@ msgstr "Zpracováno {0} kroků"
 msgid "working"
 msgstr "probíhá"
 
-#: src/components/chat/AgenticChatPanel.tsx:1793
+#: src/components/chat/AgenticChatPanel.tsx:1795
 msgid "Working on your answer..."
 msgstr "Pracujeme na vaší odpovědi..."
 
@@ -18969,7 +18976,7 @@ msgstr "Účet pracovního prostoru"
 msgid "Workspace actions"
 msgstr "Akce pracovního prostoru"
 
-#: src/components/roles/AccessReportPanel.tsx:83
+#: src/components/roles/AccessReportPanel.tsx:99
 msgid "Workspace and project"
 msgstr "Pracovní prostor a projekt"
 
@@ -18986,12 +18993,12 @@ msgstr "Výchozí hodnota workspace"
 msgid "Workspace deleted"
 msgstr "Workspace deleted"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:875
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:878
 msgid "Workspace is full"
 msgstr "Workspace is full"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1720
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1787
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1723
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1790
 msgid "Workspace logo"
 msgstr "Workspace logo"
 
@@ -18999,7 +19006,7 @@ msgstr "Workspace logo"
 msgid "Workspace name"
 msgstr "Workspace name"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1622
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1625
 msgid "Workspace name. Saves automatically."
 msgstr "Workspace name. Saves automatically."
 
@@ -19007,7 +19014,7 @@ msgstr "Workspace name. Saves automatically."
 msgid "Workspace permissions, member counts and account-specific data loading are corrected."
 msgstr "Oprávnění pracovního prostoru, počty členů i načítání dat specifických pro účet jsou opraveny."
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1526
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1529
 msgid "Workspace renamed"
 msgstr "Workspace renamed"
 
@@ -19087,7 +19094,7 @@ msgstr "Nesprávné zdroje"
 
 #: src/routes/onboarding/OnboardingRoute.tsx:583
 #: src/routes/onboarding/OnboardingRoute.tsx:597
-#: src/components/roles/AccessReportPanel.tsx:252
+#: src/components/roles/AccessReportPanel.tsx:270
 msgid "Yes"
 msgstr "Ano"
 
@@ -19154,7 +19161,7 @@ msgstr "You can change this later in workspace settings."
 msgid "You can close this page. We'll notify you when it's done."
 msgstr "Tuto stránku můžete zavřít. Až bude hotovo, dáme vám vědět."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:264
+#: src/routes/project/report/ProjectReportRoute.tsx:269
 msgid "You can navigate away and come back later. Your report will continue generating in the background."
 msgstr "You can navigate away and come back later. Your report will continue generating in the background."
 
@@ -19171,7 +19178,7 @@ msgstr "Můžete udělit jen oprávnění, která sami máte."
 msgid "You can only upload up to {MAX_FILES} files at a time. Only the first {0} files will be added."
 msgstr "You can only upload up to {MAX_FILES} files at a time. Only the first {0} files will be added."
 
-#: src/routes/organisation/OrganisationRoute.tsx:1958
+#: src/routes/organisation/OrganisationRoute.tsx:1961
 msgid "You can re-invite them later from any workspace."
 msgstr "You can re-invite them later from any workspace."
 
@@ -19186,7 +19193,7 @@ msgstr "Později to můžete zrušit v sekci <0>Nápověda, Připojte svého age
 #~ msgid "You can skip this and add them later."
 #~ msgstr "Tento krok můžete přeskočit a přidat je později."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:1222
+#: src/routes/project/report/ProjectReportRoute.tsx:1274
 msgid "You can try again below."
 msgstr "You can try again below."
 
@@ -19356,7 +19363,7 @@ msgstr "You need an invitation from a colleague"
 msgid "You seem to be offline, please check your internet connection"
 msgstr "You seem to be offline, please check your internet connection"
 
-#: src/components/chat/AgenticChatPanel.tsx:215
+#: src/components/chat/AgenticChatPanel.tsx:216
 msgid "You stopped this run."
 msgstr "Tento běh jste zastavili."
 
@@ -19381,11 +19388,11 @@ msgstr "You'll find all your projects waiting for you."
 msgid "You'll land in a chat where dembrane helps shape the project before you collect conversations."
 msgstr "Ocitnete se v chatu, kde vám dembrane pomůže vyladit projekt ještě před sběrem rozhovorů."
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1404
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1407
 msgid "You'll lose access to this workspace."
 msgstr "You'll lose access to this workspace."
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1207
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1210
 msgid "You'll lose access to this workspace. Projects you created stay; your role here is removed."
 msgstr "You'll lose access to this workspace. Projects you created stay; your role here is removed."
 
@@ -19399,7 +19406,7 @@ msgid "You'll verify your new payment method on the next screen. You won't be ch
 msgstr "Novou platební metodu ověříte na další obrazovce. Nic vám nenaúčtujeme, jen se tím potvrdí nová karta."
 
 #. placeholder {0}: roleName(v)
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1148
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1151
 msgid "You're about to change your own role to <0>{0}</0>. You'll immediately lose access to workspace settings, invites, and member management."
 msgstr "You're about to change your own role to <0>{0}</0>. You'll immediately lose access to workspace settings, invites, and member management."
 
@@ -19451,7 +19458,7 @@ msgstr "Používáte bezplatný tarif Free, který zahrnuje měsíční přídě
 msgid "You're reusing seats you already paid for this period (someone left), so there's no charge now for those. The renewal reflects them."
 msgstr "Znovu využíváte místa, která už máte v tomto období zaplacená (někdo odešel), takže za ně teď nic neplatíte. Projeví se to při obnovení."
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1044
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1047
 msgid "You're the only admin. Promote someone else before changing your role."
 msgstr "You're the only admin. Promote someone else before changing your role."
 
@@ -19514,7 +19521,7 @@ msgstr "Vyčerpali jste bezplatný přepis na tento měsíc"
 msgid "You've used this sample project's {count} questions. Create your own project or upgrade to keep going."
 msgstr "Využili jste {count} otázek z tohoto ukázkového projektu. Vytvořte si vlastní projekt nebo přejděte na vyšší tarif a pokračujte dál."
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1384
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1387
 msgid "Your access"
 msgstr "Your access"
 
@@ -19577,7 +19584,7 @@ msgstr "Your details"
 msgid "Your draft won't be saved."
 msgstr "Your draft won't be saved."
 
-#: src/routes/project/HostGuidePage.tsx:1577
+#: src/routes/project/HostGuidePage.tsx:1592
 msgid "Your edits to this guide are lost and it goes back to the default text."
 msgstr "Vaše úpravy tohoto průvodce budou ztraceny a vrátí se k výchozímu textu."
 
@@ -19635,7 +19642,7 @@ msgstr "Your invite was already accepted, but you're no longer a member of {reso
 msgid "Your last payment didn't go through. Your plan stays active. Update your payment method or retry the charge to settle up."
 msgstr "Poslední platba neproběhla. Váš tarif zůstává aktivní. Pro vyrovnání platby upravte platební metodu nebo platbu zopakujte."
 
-#: src/routes/project/report/ProjectReportRoute.tsx:852
+#: src/routes/project/report/ProjectReportRoute.tsx:888
 msgid "Your latest report generation was cancelled. Showing your most recent completed report."
 msgstr "Your latest report generation was cancelled. Showing your most recent completed report."
 
@@ -19644,7 +19651,7 @@ msgstr "Your latest report generation was cancelled. Showing your most recent co
 msgid "Your login was stopped before it reached dembrane, so we could not check your details. Try another network or another browser."
 msgstr "Vaše přihlášení bylo zastaveno dřív, než se dostalo k dembrane, takže jsme nemohli ověřit vaše údaje. Zkuste jinou síť nebo jiný prohlížeč."
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1806
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1809
 msgid "Your logo is still active but can't be changed on this tier."
 msgstr "Your logo is still active but can't be changed on this tier."
 
@@ -19741,7 +19748,7 @@ msgstr "Vaše portály dál fungují a nic z toho, co účastníci řeknou, se n
 msgid "Your project context is long, so suggestions read its first 20,000 characters. The whole text is saved."
 msgstr "Kontext vašeho projektu je dlouhý, proto návrhy čtou jeho prvních 20 000 znaků. Celý text se uloží."
 
-#: src/routes/project/ProjectsHome.tsx:387
+#: src/routes/project/ProjectsHome.tsx:390
 msgid "Your projects will appear here. A project holds everything for one topic: the link participants record on, their conversations, and what dembrane makes of them."
 msgstr "Zde se objeví vaše projekty. Projekt obsahuje vše k jednomu tématu: odkaz, přes který účastníci nahrávají, jejich rozhovory a to, co z nich dembrane vytvoří."
 

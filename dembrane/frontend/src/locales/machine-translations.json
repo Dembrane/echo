@@ -204,6 +204,7 @@
     "Billing details saved.": "Fakturační údaje uloženy.",
     "Billing is managed by your organisation": "Fakturaci spravuje vaše organizace",
     "Billing mode": "Režim fakturace",
+    "Blank fields were not recorded at the time.": "Prázdná pole se tehdy nezaznamenávala.",
     "Book a certified training to keep using dembrane in high-risk settings.": "Objednejte si certifikované školení, abyste mohli dembrane i nadále používat ve vysoce rizikových prostředích.",
     "Brief": "Zadání",
     "Bring your own LLM": "Vlastní LLM",
@@ -510,6 +511,7 @@
     "Get a question to go deeper.": "Dostaňte otázku, která vás posune hlouběji.",
     "Give chat responses a thumbs up or thumbs down.": "Ohodnoťte odpovědi v chatu palcem nahoru nebo dolů.",
     "Give its members another role first.": "Nejprve jejím členům přidělte jinou roli.",
+    "Give someone a role on the workspace's members page.": "Roli přidělíte na stránce členů pracovního prostoru.",
     "Give the session a title": "Pojmenujte relaci",
     "Give {0} from dembrane admin access to this workspace for 24 hours? Access ends automatically.": "Udělit uživateli {0} z dembrane přístup správce k tomuto pracovnímu prostoru na 24 hodin? Přístup skončí automaticky.",
     "Given by {giver}": "Udělil(a) {giver}",
@@ -1954,6 +1956,7 @@
     "{phrases, plural, one {# phrase} other {# phrases}}": "{phrases, plural, one {# fráze} few {# fráze} other {# frází}}",
     "{pickedCount, plural, one {Focusing on # conversation} other {Focusing on # conversations}}": "{pickedCount, plural, one {Zaměřeno na # rozhovor} few {Zaměřeno na # rozhovory} other {Zaměřeno na # rozhovorů}}",
     "{pickedCount, plural, one {Using # conversation} other {Using # conversations}}": "{pickedCount, plural, one {Využívá se # rozhovor} few {Využívají se # rozhovory} other {Využívá se # rozhovorů}}",
+    "{r} on {n}": "{r} v {n}",
     "{seats, plural, one {# seat} other {# seats}}": "{seats, plural, one {# místo} few {# místa} other {# míst}}",
     "{selectedCount} of {totalCount} fields selected. Accept applies only the ticked ones.": "Vybráno {selectedCount} z {totalCount} polí. Tlačítkem Přijmout se použijí pouze zaškrtnutá pole.",
     "{sent} invites sent. The project is shared once they join.": "Odesláno {sent} pozvánek. Projekt bude nasdílen, jakmile se připojí.",
@@ -1976,9 +1979,7 @@
     "€20 / seat / month": "€20 / místo / měsíc",
     "€75 / seat / month": "€75 / místo / měsíc",
     "€{0} each, beyond the included {1}": "€{0} za každého nad rámec zahrnutých {1}",
-    "€{0} per extra participant": "€{0} za dalšího účastníka",
-    "Blank fields were not recorded at the time.": "Prázdná pole se tehdy nezaznamenávala.",
-    "Give someone a role on the workspace's members page.": "Roli přidělíte na stránce členů pracovního prostoru."
+    "€{0} per extra participant": "€{0} za dalšího účastníka"
   },
   "de-DE": {
     " · failed": "· fehlgeschlagen",
@@ -2256,6 +2257,7 @@
     "Billing details saved.": "Rechnungsdetails gespeichert.",
     "Billing is managed by your organisation": "Die Abrechnung wird von deiner Organisation verwaltet",
     "Billing mode": "Abrechnungsmodus",
+    "Blank fields were not recorded at the time.": "Leere Felder wurden damals nicht erfasst.",
     "Book a call with us": "Buche einen Termin mit uns",
     "Book a certified training to keep using dembrane in high-risk settings.": "Buche eine zertifizierte Schulung, um dembrane weiterhin in Hochrisikobereichen zu nutzen.",
     "Breakdown by tier": "Aufschlüsselung nach Tarifstufe",
@@ -2682,6 +2684,7 @@
     "Get started": "Loslegen",
     "Give chat responses a thumbs up or thumbs down.": "Chat-Antworten positiv oder negativ bewerten.",
     "Give its members another role first.": "Weisen Sie den Mitgliedern zuerst eine andere Rolle zu.",
+    "Give someone a role on the workspace's members page.": "Weisen Sie Rollen auf der Mitgliederseite des Arbeitsbereichs zu.",
     "Give the session a title": "Gib der Sitzung einen Titel",
     "Give {0} from dembrane admin access to this workspace for 24 hours? Access ends automatically.": "{0} von dembrane für 24 Stunden Administratorzugriff auf diesen Arbeitsbereich gewähren? Der Zugriff endet automatisch.",
     "Given by {giver}": "Erteilt von {giver}",
@@ -4628,6 +4631,7 @@
     "{phrases, plural, one {# phrase} other {# phrases}}": "{phrases, plural, one {# Phrase} other {# Phrasen}}",
     "{pickedCount, plural, one {Focusing on # conversation} other {Focusing on # conversations}}": "{pickedCount, plural, one {Fokus auf # Gespräch} other {Fokus auf # Gespräche}}",
     "{pickedCount, plural, one {Using # conversation} other {Using # conversations}}": "{pickedCount, plural, one {# Gespräch wird verwendet} other {# Gespräche werden verwendet}}",
+    "{r} on {n}": "{r} in {n}",
     "{seats, plural, one {# seat} other {# seats}}": "{seats, plural, one {# Sitzplatz} other {# Sitzplätze}}",
     "{selectedCount} of {totalCount} fields selected. Accept applies only the ticked ones.": "{selectedCount} von {totalCount} Feldern ausgewählt. „Übernehmen“ wendet nur die ausgewählten an.",
     "{sentCount} invites sent.": "{sentCount} Einladungen gesendet.",
@@ -4653,9 +4657,7 @@
     "€20 / seat / month": "20 € / Sitz / Monat",
     "€75 / seat / month": "75 € / Sitz / Monat",
     "€{0} each, beyond the included {1}": "je {0} €, über die enthaltenen {1} hinaus",
-    "€{0} per extra participant": "{0} € pro weiterem Teilnehmer",
-    "Blank fields were not recorded at the time.": "Leere Felder wurden damals nicht erfasst.",
-    "Give someone a role on the workspace's members page.": "Weisen Sie Rollen auf der Mitgliederseite des Arbeitsbereichs zu."
+    "€{0} per extra participant": "{0} € pro weiterem Teilnehmer"
   },
   "es-ES": {
     " · failed": "· con error",
@@ -4913,6 +4915,7 @@
     "Billing details saved.": "Datos de facturación guardados.",
     "Billing is managed by your organisation": "La facturación la gestiona tu organización",
     "Billing mode": "Modo de facturación",
+    "Blank fields were not recorded at the time.": "Los campos vacíos no se registraron en su momento.",
     "Book a certified training to keep using dembrane in high-risk settings.": "Reserva una formación certificada para seguir usando dembrane en entornos de alto riesgo.",
     "Breakdown by tier": "Desglose por plan",
     "Breakdown · {0} active": "Desglose · {0} activos",
@@ -5302,6 +5305,7 @@
     "Get started": "Empezar",
     "Give chat responses a thumbs up or thumbs down.": "Vota las respuestas del chat con un pulgar arriba o abajo.",
     "Give its members another role first.": "Primero asigna otro rol a sus miembros.",
+    "Give someone a role on the workspace's members page.": "Asigna un rol en la página de miembros del espacio de trabajo.",
     "Give the session a title": "Ponle un título a la sesión",
     "Give {0} from dembrane admin access to this workspace for 24 hours? Access ends automatically.": "¿Dar a {0} de dembrane acceso de administrador a este espacio de trabajo durante 24 horas? El acceso terminará automáticamente.",
     "Given by {giver}": "Concedido por {giver}",
@@ -7125,6 +7129,7 @@
     "{phrases, plural, one {# phrase} other {# phrases}}": "{phrases, plural, one {# frase} other {# frases}}",
     "{pickedCount, plural, one {Focusing on # conversation} other {Focusing on # conversations}}": "{pickedCount, plural, one {Centrándose en # conversación} other {Centrándose en # conversaciones}}",
     "{pickedCount, plural, one {Using # conversation} other {Using # conversations}}": "{pickedCount, plural, one {Usando # conversación} other {Usando # conversaciones}}",
+    "{r} on {n}": "{r} en {n}",
     "{seats, plural, one {# seat} other {# seats}}": "{seats, plural, one {# plaza} other {# plazas}}",
     "{selectedCount} of {totalCount} fields selected. Accept applies only the ticked ones.": "{selectedCount} de {totalCount} campos seleccionados. Aceptar solo aplica los marcados.",
     "{sentCount} invites sent.": "{sentCount} invitaciones enviadas.",
@@ -7150,9 +7155,7 @@
     "€20 / seat / month": "20 € / asiento / mes",
     "€75 / seat / month": "75 € / asiento / mes",
     "€{0} each, beyond the included {1}": "€{0} por persona, además de los {1} incluidos",
-    "€{0} per extra participant": "€{0} por participante adicional",
-    "Blank fields were not recorded at the time.": "Los campos vacíos no se registraron en su momento.",
-    "Give someone a role on the workspace's members page.": "Asigna un rol en la página de miembros del espacio de trabajo."
+    "€{0} per extra participant": "€{0} por participante adicional"
   },
   "fr-FR": {
     " · failed": "· échec",
@@ -7403,6 +7406,7 @@
     "Billing details saved.": "Coordonnées de facturation enregistrées.",
     "Billing is managed by your organisation": "La facturation est gérée par votre organisation",
     "Billing mode": "Mode de facturation",
+    "Blank fields were not recorded at the time.": "Les champs vides n'avaient pas été enregistrés à l'époque.",
     "Breakdown by tier": "Répartition par niveau",
     "Breakdown · {0} active": "Détail · {0} actives",
     "Brief": "Brief",
@@ -7783,6 +7787,7 @@
     "Get a question to go deeper.": "Recevez une question pour aller plus loin.",
     "Give chat responses a thumbs up or thumbs down.": "Évaluez les réponses du chat avec un pouce vers le haut ou vers le bas.",
     "Give its members another role first.": "Attribuez d'abord un autre rôle à ses membres.",
+    "Give someone a role on the workspace's members page.": "Attribuez un rôle sur la page des membres de l'espace de travail.",
     "Give the session a title": "Donnez un titre à la session",
     "Give {0} from dembrane admin access to this workspace for 24 hours? Access ends automatically.": "Accorder à {0} de dembrane un accès administrateur à cet espace de travail pendant 24 heures ? L'accès prend fin automatiquement.",
     "Given by {giver}": "Accordé par {giver}",
@@ -9563,6 +9568,7 @@
     "{phrases, plural, one {# phrase} other {# phrases}}": "{phrases, plural, one {# phrase} other {# phrases}}",
     "{pickedCount, plural, one {Focusing on # conversation} other {Focusing on # conversations}}": "{pickedCount, plural, one {Centré sur # conversation} other {Centré sur # conversations}}",
     "{pickedCount, plural, one {Using # conversation} other {Using # conversations}}": "{pickedCount, plural, one {Utilise # conversation} other {Utilise # conversations}}",
+    "{r} on {n}": "{r} dans {n}",
     "{seats, plural, one {# seat} other {# seats}}": "{seats, plural, one {# place} other {# places}}",
     "{selectedCount} of {totalCount} fields selected. Accept applies only the ticked ones.": "{selectedCount} champs sur {totalCount} sélectionnés. « Accepter » n'applique que les éléments cochés.",
     "{sentCount} invites sent.": "{sentCount} invitations envoyées.",
@@ -9588,9 +9594,7 @@
     "€20 / seat / month": "20 € / siège / mois",
     "€75 / seat / month": "75 € / siège / mois",
     "€{0} each, beyond the included {1}": "{0} € chacun, au-delà des {1} inclus",
-    "€{0} per extra participant": "{0} € par participant supplémentaire",
-    "Blank fields were not recorded at the time.": "Les champs vides n'avaient pas été enregistrés à l'époque.",
-    "Give someone a role on the workspace's members page.": "Attribuez un rôle sur la page des membres de l'espace de travail."
+    "€{0} per extra participant": "{0} € par participant supplémentaire"
   },
   "it-IT": {
     " · failed": "· non riuscito",
@@ -9848,6 +9852,7 @@
     "Billing details saved.": "Dati di fatturazione salvati.",
     "Billing is managed by your organisation": "La fatturazione è gestita dalla tua organizzazione",
     "Billing mode": "Modalità di fatturazione",
+    "Blank fields were not recorded at the time.": "I campi vuoti non erano stati registrati allora.",
     "Book a certified training to keep using dembrane in high-risk settings.": "Prenota una formazione certificata per continuare a usare dembrane in contesti ad alto rischio.",
     "Breakdown by tier": "Dettaglio per livello",
     "Breakdown · {0} active": "Dettaglio · {0} attive",
@@ -10235,6 +10240,7 @@
     "Get started": "Inizia",
     "Give chat responses a thumbs up or thumbs down.": "Valuta le risposte della chat con un pollice in su o in giù.",
     "Give its members another role first.": "Prima assegna un altro ruolo ai suoi membri.",
+    "Give someone a role on the workspace's members page.": "Assegna un ruolo nella pagina dei membri dello spazio di lavoro.",
     "Give the session a title": "Dai un titolo alla sessione",
     "Give {0} from dembrane admin access to this workspace for 24 hours? Access ends automatically.": "Vuoi concedere a {0} di dembrane l'accesso come amministratore a questo spazio di lavoro per 24 ore? L'accesso terminerà automaticamente.",
     "Given by {giver}": "Concesso da {giver}",
@@ -12049,6 +12055,7 @@
     "{phrases, plural, one {# phrase} other {# phrases}}": "{phrases, plural, one {# frase} other {# frasi}}",
     "{pickedCount, plural, one {Focusing on # conversation} other {Focusing on # conversations}}": "{pickedCount, plural, one {Focalizzato su # conversazione} other {Focalizzato su # conversazioni}}",
     "{pickedCount, plural, one {Using # conversation} other {Using # conversations}}": "{pickedCount, plural, one {Uso di # conversazione} other {Uso di # conversazioni}}",
+    "{r} on {n}": "{r} in {n}",
     "{seats, plural, one {# seat} other {# seats}}": "{seats, plural, one {# posto} other {# posti}}",
     "{selectedCount} of {totalCount} fields selected. Accept applies only the ticked ones.": "{selectedCount} di {totalCount} campi selezionati. Cliccando su Accetta applichi solo quelli selezionati.",
     "{sentCount} invites sent.": "{sentCount} inviti inviati.",
@@ -12074,9 +12081,7 @@
     "€20 / seat / month": "20 € / posto / mese",
     "€75 / seat / month": "75 € / posto / mese",
     "€{0} each, beyond the included {1}": "€{0} ciascuno, oltre ai {1} inclusi",
-    "€{0} per extra participant": "€{0} per ogni partecipante extra",
-    "Blank fields were not recorded at the time.": "I campi vuoti non erano stati registrati allora.",
-    "Give someone a role on the workspace's members page.": "Assegna un ruolo nella pagina dei membri dello spazio di lavoro."
+    "€{0} per extra participant": "€{0} per ogni partecipante extra"
   },
   "nl-NL": {
     " · failed": "· mislukt",
@@ -12148,6 +12153,7 @@
     "Basic tutorial": "Basistutorial",
     "Before you connect an agent": "Voordat je een agent koppelt",
     "Billing accounts that made AI calls": "Facturatie-accounts met AI-calls",
+    "Blank fields were not recorded at the time.": "Lege velden zijn destijds niet vastgelegd.",
     "Budget": "Budget",
     "Built-in roles": "Standaardrollen",
     "By account": "Per account",
@@ -12268,6 +12274,7 @@
     "Generated": "Gegenereerd",
     "Get a question to go deeper.": "Krijg een vraag om dieper te gaan.",
     "Give its members another role first.": "Geef de leden eerst een andere rol.",
+    "Give someone a role on the workspace's members page.": "Geef iemand een rol op de ledenpagina van de werkruimte.",
     "Give the session a title": "Geef de sessie een titel",
     "Given by {giver}": "Toegekend door {giver}",
     "Go to previous release notes": "Ga naar eerdere release-opmerkingen",
@@ -12799,6 +12806,7 @@
     "{name}: {rowDone} of {rowTotal}": "{name}: {rowDone} van {rowTotal}",
     "{percent}% used": "{percent}% gebruikt",
     "{phrases, plural, one {# phrase} other {# phrases}}": "{phrases, plural, one {# zin} other {# zinnen}}",
+    "{r} on {n}": "{r} in {n}",
     "{seats, plural, one {# seat} other {# seats}}": "{seats, plural, one {# plek} other {# plekken}}",
     "{settings, plural, one {# setting suggested.} other {# settings suggested.}}": "{settings, plural, one {# instelling voorgesteld.} other {# instellingen voorgesteld.}}",
     "{share} of the total": "{share} van het totaal",
@@ -12812,9 +12820,7 @@
     "{total, plural, one {{done} of # conversation} other {{done} of # conversations}}": "{total, plural, one {{done} van # gesprek} other {{done} van # gesprekken}}",
     "{translated} of {total} translated, {failed} could not be translated": "{translated} van {total} vertaald, {failed} kon niet worden vertaald",
     "{used} of {limit}": "{used} van {limit}",
-    "{validated} validated": "{validated} gevalideerd",
-    "Blank fields were not recorded at the time.": "Lege velden zijn destijds niet vastgelegd.",
-    "Give someone a role on the workspace's members page.": "Geef iemand een rol op de ledenpagina van de werkruimte."
+    "{validated} validated": "{validated} gevalideerd"
   },
   "uk-UA": {
     " · failed": "· не вдалося",
@@ -13077,6 +13083,7 @@
     "Billing details saved.": "Платіжні реквізити збережено.",
     "Billing is managed by your organisation": "Оплатою керує ваша організація",
     "Billing mode": "Режим оплати",
+    "Blank fields were not recorded at the time.": "Порожні поля свого часу не записувалися.",
     "Book a certified training to keep using dembrane in high-risk settings.": "Замовте сертифіковане навчання, щоб продовжувати використовувати dembrane у середовищах із високим рівнем ризику.",
     "Breakdown by tier": "Розподіл за рівнями",
     "Breakdown · {0} active": "Деталізація · активних: {0}",
@@ -13464,6 +13471,7 @@
     "Get started": "Розпочати",
     "Give chat responses a thumbs up or thumbs down.": "Оцінюйте відповіді чату схвально або несхвально.",
     "Give its members another role first.": "Спочатку надайте її учасникам іншу роль.",
+    "Give someone a role on the workspace's members page.": "Надайте роль на сторінці учасників робочого простору.",
     "Give the session a title": "Вкажіть назву сесії",
     "Give {0} from dembrane admin access to this workspace for 24 hours? Access ends automatically.": "Надати користувачу {0} з dembrane права адміністратора для цього робочого простору на 24 години? Доступ припиниться автоматично.",
     "Given by {giver}": "Надано: {giver}",
@@ -15302,6 +15310,7 @@
     "{phrases, plural, one {# phrase} other {# phrases}}": "{phrases, plural, one {# фраза} few {# фрази} many {# фраз} other {# фрази}}",
     "{pickedCount, plural, one {Focusing on # conversation} other {Focusing on # conversations}}": "{pickedCount, plural, one {Фокус на # розмові} few {Фокус на # розмовах} many {Фокус на # розмовах} other {Фокус на # розмовах}}",
     "{pickedCount, plural, one {Using # conversation} other {Using # conversations}}": "{pickedCount, plural, one {Використовується # розмова} few {Використовуються # розмови} many {Використовується # розмов} other {Використовується # розмов}}",
+    "{r} on {n}": "{r}: {n}",
     "{seats, plural, one {# seat} other {# seats}}": "{seats, plural, one {# місце} few {# місця} many {# місць} other {# місця}}",
     "{selectedCount} of {totalCount} fields selected. Accept applies only the ticked ones.": "Вибрано {selectedCount} з {totalCount} полів. Підтвердження застосує лише вибрані.",
     "{sentCount} invites sent.": "Надіслано запрошень: {sentCount}.",
@@ -15328,8 +15337,6 @@
     "€20 / seat / month": "€20 / місце / місяць",
     "€75 / seat / month": "€75 / місце / місяць",
     "€{0} each, beyond the included {1}": "€{0} за кожного понад {1} включених",
-    "€{0} per extra participant": "€{0} за додаткового учасника",
-    "Blank fields were not recorded at the time.": "Порожні поля свого часу не записувалися.",
-    "Give someone a role on the workspace's members page.": "Надайте роль на сторінці учасників робочого простору."
+    "€{0} per extra participant": "€{0} за додаткового учасника"
   }
 }
