@@ -14,7 +14,7 @@ import { analysisWorker } from "@dembrane/analysis";
 import { posthogCapture } from "@dembrane/analytics";
 import { type Billing, billingRegistration, overageInboxMessage } from "@dembrane/billing";
 import { canvasWorker } from "@dembrane/canvas";
-import type { Config } from "@dembrane/config";
+import { type Config, REPORT_BACKUP_RETENTION_DAYS } from "@dembrane/config";
 import { conversationWorker, liveRecordings, type PipelineDeps } from "@dembrane/conversations";
 import type { Db } from "@dembrane/db";
 import { type Bucket, destructionWorker } from "@dembrane/destruction";
@@ -270,7 +270,7 @@ export function registrations(deps: {
       audioPaths: deps.conversations.audioUrls,
       logger,
       mode: config.destruction.mode,
-      backupRetentionDays: config.destruction.backupRetentionDays,
+      backupRetentionDays: config.destruction.backupRetentionDays ?? REPORT_BACKUP_RETENTION_DAYS,
     }),
     // Every workspace's best-practices sample where samples are on, but none in the synthetic
     // demo or preview orgs.

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { defineSchema, key } from "./define";
+import type { Requirement } from "./load";
 
 const int = z.coerce.number().int();
 const bool = z
@@ -443,9 +444,9 @@ export const schema = defineSchema({
       description:
         "Permanent deletion of items deleted longer ago than their organisation's undo window. report only logs what would be destroyed and refuses destroy now; execute destroys database rows and storage objects for good. Execute only locally and in tests until the CTO switches an environment.",
     }),
-    backupRetentionDays: key("BACKUP_RETENTION_DAYS", int.min(0).default(7), {
+    backupRetentionDays: key("BACKUP_RETENTION_DAYS", int.min(0).optional(), {
       description:
-        "Days the database provider keeps backups. Dates the last backup copy's expiry on every destruction record and statement, so it must match the provider's backup retention setting, and be no shorter than the days the audio bucket keeps deleted objects recoverable (soft delete).",
+        "Days the database provider keeps backups. Dates the last copy's expiry on every destruction record and statement, so it must match the provider's backup retention setting, and be no shorter than the days the audio bucket keeps deleted objects recoverable (soft delete). Required where DESTRUCTION_MODE is execute; in report mode it is 7 when unset.",
     }),
   },
   projects: {
@@ -686,3 +687,15 @@ export const together: readonly (readonly string[])[] = [
 ];
 
 export type Schema = typeof schema;
+
+/** What BACKUP_RETENTION_DAYS reads as where nothing is destroyed and none is set. */
+export const REPORT_BACKUP_RETENTION_DAYS = 7;
+
+/** Keys that must be set, with no default, when another key has a given value. */
+export const requiredWhen: readonly Requirement[] = [
+  {
+    path: "destruction.backupRetentionDays",
+    when: { path: "destruction.mode", is: "execute" },
+    why: "set it to the number of days database backups and deleted storage objects are kept",
+  },
+];

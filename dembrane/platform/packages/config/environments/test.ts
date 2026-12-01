@@ -8,5 +8,5 @@ export default {
   },
   observability: { logLevel: "warn", traceSampleRatio: 0 },
   webhooks: { allowPrivateTargets: true },
-  destruction: { mode: "execute" },
+  destruction: { mode: "execute", backupRetentionDays: 7 },
 } satisfies Environment;

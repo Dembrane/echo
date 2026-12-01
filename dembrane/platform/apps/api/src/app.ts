@@ -16,6 +16,7 @@ import { AUTH_CLIENT_IP_HEADER } from "@dembrane/auth";
 import { billingRoutes, mollieWebhookRoutes, reconcileAccountSeats } from "@dembrane/billing";
 import { canvasRoutes } from "@dembrane/canvas";
 import { chatRoutes } from "@dembrane/chats";
+import { REPORT_BACKUP_RETENTION_DAYS } from "@dembrane/config";
 import {
   AudioUrls,
   type ConversationsDeps,
@@ -274,7 +275,8 @@ export function buildApp(deps: Deps) {
       accessStore: new DrizzleAccessStore(deps.db),
       jobs: deps.queue,
       mode: deps.config.destruction.mode,
-      backupRetentionDays: deps.config.destruction.backupRetentionDays,
+      backupRetentionDays:
+        deps.config.destruction.backupRetentionDays ?? REPORT_BACKUP_RETENTION_DAYS,
       onWorkspaceRestored: async (accountId) => {
         await deps.queue.enqueue(reconcileAccountSeats, { accountId });
       },

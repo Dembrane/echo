@@ -9,7 +9,14 @@
  */
 import { Glob } from "bun";
 import { walk } from "./define";
-import { describe, type EnvironmentName, environments, schema, together } from "./index";
+import {
+  describe,
+  type EnvironmentName,
+  environments,
+  requiredWhen,
+  schema,
+  together,
+} from "./index";
 import { ConfigError, load } from "./load";
 
 const names = Object.keys(environments) as EnvironmentName[];
@@ -23,7 +30,7 @@ function resolveFor(env: EnvironmentName, withPlaceholders = true) {
       if (k.meta.secret && !grouped.has(path)) processEnv[k.meta.env] = placeholder(k.meta.env);
     }
   }
-  return load(schema, environments[env], processEnv, together);
+  return load(schema, environments[env], processEnv, together, requiredWhen);
 }
 
 function placeholder(envName: string): string {
