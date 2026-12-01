@@ -23,6 +23,7 @@
     "@dembrane/access": "workspace:*",
     "@dembrane/account": "workspace:*",
     "@dembrane/analytics": "workspace:*",
+    "@dembrane/auth": "workspace:*",
     "@dembrane/config": "workspace:*",
     "@dembrane/core": "workspace:*",
     "@dembrane/db": "workspace:*",
@@ -42,8 +43,5 @@
     "pdf-lib": "^1.17.1",
     "postgres": "^3.4.9",
     "zod": "^4.1.0"
-  },
-  "devDependencies": {
-    "@dembrane/auth": "workspace:*"
   }
 }

@@ -12,7 +12,7 @@ import { agentAccessRoutes } from "@dembrane/agent-access";
 import { agenticRoutes } from "@dembrane/agentic";
 import { analysisRoutes, analysisRuntime, clientOf } from "@dembrane/analysis";
 import { posthogCapture } from "@dembrane/analytics";
-import { AUTH_CLIENT_IP_HEADER } from "@dembrane/auth";
+import { AUTH_CLIENT_IP_HEADER, signInSetup } from "@dembrane/auth";
 import { billingRoutes, mollieWebhookRoutes } from "@dembrane/billing";
 import { canvasRoutes } from "@dembrane/canvas";
 import { chatRoutes } from "@dembrane/chats";
@@ -263,6 +263,7 @@ export function buildApp(deps: Deps) {
       inviteSecret: deps.config.account.inviteHashSecret,
       logos: { objects: deps.files, location: deps.config.files.directusLocation },
       onProjectCreated: onboarding.projectCreated,
+      signIn: signInSetup(deps.auth),
     }),
   );
   app.route("/", billingRoutes(deps));
