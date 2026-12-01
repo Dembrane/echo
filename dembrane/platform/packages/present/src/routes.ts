@@ -253,7 +253,7 @@ export function presentRoutes(deps: PresentRoutesDeps) {
     gate();
     const who = requireUser(c);
     const projectId = c.req.param("project_id");
-    const { project } = await projectWith(ad, who, projectId, "project:read");
+    const { project } = await projectWith(ad, who, projectId, "report:view");
     let report = await d.store.popcornReport(projectId);
     // A creation that stopped after the report row: this read stays mutation-free and the
     // authorised default POST repairs the config and loop rows.

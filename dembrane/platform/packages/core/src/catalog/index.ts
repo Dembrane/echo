@@ -32,6 +32,7 @@ import { question } from "./question";
 import { rate_limit } from "./rate_limit";
 import { report } from "./report";
 import { request } from "./request";
+import { role } from "./role";
 import { room } from "./room";
 import { staff } from "./staff";
 import { tag } from "./tag";
@@ -60,6 +61,7 @@ export const ERROR_CATALOG = {
   ...account,
   ...invite,
   ...member,
+  ...role,
   ...organisation,
   ...workspace,
   ...project,

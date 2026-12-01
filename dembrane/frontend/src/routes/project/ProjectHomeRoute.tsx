@@ -46,7 +46,7 @@ import { useLatestProjectReport } from "@/components/report/hooks";
 import { reportStatusLabel } from "@/components/sharing/StatusLine";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { track } from "@/lib/analytics/events";
-import { canUseChat, isReadOnlyRole } from "@/lib/roles";
+import { mayEditProjects, mayUseChat } from "@/lib/roles";
 import { testId } from "@/lib/testUtils";
 
 export const ProjectHomeRoute = () => {
@@ -60,8 +60,8 @@ export const ProjectHomeRoute = () => {
 	const updateProject = useUpdateProjectByIdMutation();
 	// Observers lack project:update, so the rename and settings affordances
 	// are hidden rather than shown and answered with a 403.
-	const canEditProject = !!workspace && !isReadOnlyRole(workspace.role);
-	const canChat = !!workspace && canUseChat(workspace.role);
+	const canEditProject = mayEditProjects(workspace);
+	const canChat = mayUseChat(workspace);
 
 	const projectQuery = useProjectById({
 		projectId: projectId ?? "",

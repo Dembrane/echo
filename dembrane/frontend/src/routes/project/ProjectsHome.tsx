@@ -52,7 +52,7 @@ import { useWorkspace } from "@/hooks/useWorkspace";
 import { useWorkspaceProjects } from "@/hooks/useWorkspaceProjects";
 import { WorkspaceAccessDeniedError } from "@/lib/accessDenied";
 import { track } from "@/lib/analytics/events";
-import { isAdminRole, isOutsiderRole, isReadOnlyRole } from "@/lib/roles";
+import { isAdminRole, isOutsiderRole, mayEditProjects } from "@/lib/roles";
 import { testId } from "@/lib/testUtils";
 import { formatDurationFromHours } from "@/lib/time";
 
@@ -231,7 +231,7 @@ export const ProjectsHomeRoute = () => {
 	const canCreateProject = !isOutsider && !user.data?.disable_create_project;
 	const canPinOnThisWorkspace = !isOutsider;
 	// Observers lack project:update; externals keep it.
-	const canEditProjects = !!workspace && !isReadOnlyRole(workspace.role);
+	const canEditProjects = mayEditProjects(workspace);
 	const totallyEmpty =
 		allProjects.length === 0 &&
 		debouncedSearchValue === "" &&

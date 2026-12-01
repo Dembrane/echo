@@ -32,7 +32,7 @@ import { I18nLink } from "@/components/common/i18nLink";
 import { UpgradeModal } from "@/components/workspace/FeatureGate";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { useWorkspace } from "@/hooks/useWorkspace";
-import { canUseChat } from "@/lib/roles";
+import { mayUseChat } from "@/lib/roles";
 import { testId } from "@/lib/testUtils";
 import { SELLABLE_TIER, type Tier } from "@/lib/tiers";
 import {
@@ -126,7 +126,7 @@ export const ConversationsMiniList = ({
 }: ConversationsMiniListProps) => {
 	const navigate = useI18nNavigate();
 	const { workspace } = useWorkspace();
-	const canAsk = !!workspace && canUseChat(workspace.role);
+	const canAsk = mayUseChat(workspace);
 	const [selection, setSelection] = useState<string[]>([]);
 	const [upgradeOpened, upgradeHandlers] = useDisclosure(false);
 	const list = useConversationList(projectId, { pageSize: 10 });

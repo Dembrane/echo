@@ -1,6 +1,6 @@
 import { ForbiddenError, NotFoundError } from "@dembrane/core";
 import { type OrgPolicy, orgRoleHas } from "./org";
-import { meetsTier, type Policy, roleHas, TIER_REQUIRED } from "./policies";
+import { meetsTier, type Policy, TIER_REQUIRED } from "./policies";
 import {
   type Principal,
   type ProjectAccess,
@@ -29,7 +29,7 @@ export class Access {
   ): Promise<ProjectAccess> {
     const access = await resolveProject(this.store, projectId, who, now);
     if (!access) throw new NotFoundError("project.not_found");
-    check(access.role, policy, access.extra, access.tier, access.limitedTo);
+    check(access.policies, policy, access.tier, access.limitedTo);
     return access;
   }
 
@@ -53,21 +53,20 @@ export class Access {
   ): Promise<WorkspaceAccess> {
     const access = await resolveWorkspace(this.store, workspaceId, who, now);
     if (!access) throw new NotFoundError("workspace.not_found");
-    check(access.role, policy, access.extra, access.workspace.tier, access.limitedTo);
+    check(access.policies, policy, access.workspace.tier, access.limitedTo);
     return access;
   }
 }
 
 function check(
-  role: ProjectAccess["role"],
+  policies: ReadonlySet<Policy>,
   policy: Policy,
-  extra: readonly Policy[],
   tier: string | null,
   limitedTo?: ReadonlySet<Policy>,
 ) {
   if (limitedTo && !limitedTo.has(policy))
     throw new ForbiddenError("access.support_session_limited");
-  if (!roleHas(role, policy, extra))
+  if (!policies.has(policy))
     throw new ForbiddenError("access.forbidden", { message: NO_PERMISSION });
   const required = TIER_REQUIRED[policy];
   if (required && !meetsTier(tier, required)) {

@@ -788,3 +788,104 @@ function routes(h: Harness): string[] {
   for (const r of h.app.routes) if (r.method !== "ALL") seen.add(`${r.method} ${r.path}`);
   return [...seen].sort();
 }
+
+/** An organisation's own roles never reach further than what they list. */
+run("security: custom roles against the whole API", () => {
+  setDefaultTimeout(30_000);
+  let h: Harness;
+  beforeAll(async () => {
+    h = await startHarness("security_roles");
+  });
+  afterAll(async () => {
+    await h?.close();
+  });
+
+  const create = async (who: "alice" | "bob", org: string, policies: string[]) => {
+    const res = await h.req(who, "POST", `/api/v2/orgs/${org}/roles`, {
+      name: `Role ${policies.length} ${who}`,
+      policies,
+    });
+    expect(res.status).toBe(200);
+    return ((await res.json()) as { id: string }).id;
+  };
+  /** The parity admin's seat in org A's Default workspace, a plain member's. */
+  const seat = async () =>
+    (
+      await h.sql`select id from workspace_membership
+        where user_id = ${U.admin.app} and workspace_id = ${WS.aDefault} and deleted_at is null`
+    )[0]?.id as string;
+  const give = async (who: "alice" | "admin", membership: string, body: unknown) =>
+    (await h.req(who, "PATCH", `/api/v2/workspaces/${WS.aDefault}/members/${membership}`, body))
+      .status;
+
+  test("without conversation:read no route answers with what was said", async () => {
+    const reader = await create("alice", ORG.a, ["project:read", "report:view"]);
+    expect(await give("alice", await seat(), { custom_role_id: reader })).toBe(200);
+    for (const path of [
+      `/api/v2/bff/conversations?project_id=${P.p1}`,
+      `/api/v2/bff/conversations/${C.c1}`,
+      `/api/v2/bff/conversations/${C.c1}/chunks`,
+      `/api/projects/${P.p1}/transcripts`,
+      `/api/v2/bff/chats/${CHAT_P1}`,
+    ])
+      expect([path, (await h.req("admin", "GET", path)).status]).toEqual([path, 403]);
+    const search = await h.req("admin", "GET", "/api/home/search?query=charging");
+    const found = (await search.json()) as { transcripts: unknown[]; conversations: unknown[] };
+    expect([found.transcripts, found.conversations]).toEqual([[], []]);
+  });
+
+  test("another organisation's role is not found, and its owner manages nothing here", async () => {
+    const theirs = await create("bob", ORG.b, ["project:read"]);
+    expect(await give("alice", await seat(), { custom_role_id: theirs })).toBe(404);
+    expect((await h.req("bob", "GET", `/api/v2/orgs/${ORG.a}/roles`)).status).toBe(403);
+    expect((await h.req("bob", "GET", `/api/v2/orgs/${ORG.a}/access-report`)).status).toBe(403);
+    for (const method of ["PUT", "DELETE"])
+      expect(
+        (
+          await h.req("alice", method, `/api/v2/orgs/${ORG.a}/roles/${theirs}`, {
+            name: "x",
+            policies: ["project:read"],
+          })
+        ).status,
+      ).toBe(404);
+  });
+
+  test("a member manager under a custom role grants nothing beyond it", async () => {
+    const lead = await create("alice", ORG.a, ["project:read", "member:manage", "member:invite"]);
+    const membership = await seat();
+    expect(await give("alice", membership, { custom_role_id: lead })).toBe(200);
+    for (const role of ["member", "billing", "admin", "owner"])
+      expect(await give("admin", membership, { role })).toBe(403);
+    const invite = await h.req("admin", "POST", `/api/v2/workspaces/${WS.aDefault}/invite`, {
+      email: "someone.new@example.com",
+      role: "admin",
+    });
+    expect(invite.status).toBe(403);
+    expect(
+      (await h.req("admin", "POST", `/api/v2/orgs/${ORG.a}/roles`, { name: "x", policies: [] }))
+        .status,
+    ).toBe(403);
+  });
+
+  test("a staff support visit neither manages roles nor gives them out", async () => {
+    const theirs = await create("bob", ORG.b, ["project:read", "report:view"]);
+    await h.sql`update workspace set allow_support_access = true where id = ${WS.bDefault}`;
+    const joined = await h.req(
+      "admin",
+      "GET",
+      `/api/v2/admin/workspaces/${WS.bDefault}/join-support`,
+    );
+    expect(joined.status).toBe(200);
+    const [bob] = await h.sql`select id from workspace_membership
+      where user_id = ${U.bob.app} and workspace_id = ${WS.bDefault} and deleted_at is null`;
+    const change = await h.req(
+      "admin",
+      "PATCH",
+      `/api/v2/workspaces/${WS.bDefault}/members/${bob?.id}`,
+      { custom_role_id: theirs },
+    );
+    expect(change.status).toBe(403);
+    for (const path of ["roles", "access-report"])
+      expect((await h.req("admin", "GET", `/api/v2/orgs/${ORG.b}/${path}`)).status).toBe(403);
+  });
+});

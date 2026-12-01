@@ -16,13 +16,13 @@ import {
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { getProjectTranscriptsLink } from "@/lib/api";
-import { isReadOnlyRole } from "@/lib/roles";
+import { mayEditProjects } from "@/lib/roles";
 
 // Observers lack project:update, so editing and upload controls are hidden or
 // read-only rather than shown and answered with a 403.
 const useCanEditProject = () => {
 	const { workspace } = useWorkspace();
-	return !!workspace && !isReadOnlyRole(workspace.role);
+	return mayEditProjects(workspace);
 };
 
 export const ProjectConversationsRoute = () => {

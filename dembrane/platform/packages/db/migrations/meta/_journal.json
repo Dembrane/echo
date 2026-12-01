@@ -421,6 +421,13 @@
       "when": 1795627170307,
       "tag": "0059_expand_demo_staff_workspace_membership",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1796083587413,
+      "tag": "0060_expand_org_roles",
+      "breakpoints": true
     }
   ]
 }

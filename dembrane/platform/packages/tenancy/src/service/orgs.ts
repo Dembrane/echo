@@ -65,6 +65,7 @@ import {
   avatars,
   directusUserByEmail,
 } from "../storage/people";
+import { liveRoles } from "../storage/roles";
 import {
   activeOrgMembership,
   anyOrgMembership,
@@ -177,11 +178,16 @@ export function orgService(deps: TenancyDeps) {
     return !a || a.accountId === account.id;
   }
 
-  /** {user: {workspace: role}} and {user: {workspace: membership id}}; a direct row wins a duplicate pair. */
+  /**
+   * {user: {workspace: role}}, {user: {workspace: membership id}} and, for holders of one
+   * of the organisation's own roles, {user: {workspace: that role}}; a direct row wins a
+   * duplicate pair.
+   */
   async function directRoles(orgId: string, userIds: readonly string[]) {
     const roles = new Map<string, Record<string, string>>();
     const ids = new Map<string, Record<string, string>>();
-    if (!userIds.length) return { roles, ids };
+    const custom = new Map<string, Record<string, { id: string; name: string }>>();
+    if (!userIds.length) return { roles, ids, custom };
     const wsIds = (await orgWorkspaces(db, orgId)).map((w) => w.id);
     const byPair = new Map<string, (typeof rows)[number]>();
     const rows = await membershipsIn(db, wsIds, { userIds });
@@ -190,11 +196,17 @@ export function orgService(deps: TenancyDeps) {
       const existing = byPair.get(key);
       if (!existing || (m.source === "direct" && existing.source !== "direct")) byPair.set(key, m);
     }
+    const own = new Map((await liveRoles(db, orgId)).map((r) => [r.id, r.name]));
     for (const m of byPair.values()) {
       roles.set(m.user_id, { ...(roles.get(m.user_id) ?? {}), [m.workspace_id]: m.role });
       ids.set(m.user_id, { ...(ids.get(m.user_id) ?? {}), [m.workspace_id]: m.id });
+      if (m.custom_role_id && m.source !== "staff_support")
+        custom.set(m.user_id, {
+          ...(custom.get(m.user_id) ?? {}),
+          [m.workspace_id]: { id: m.custom_role_id, name: own.get(m.custom_role_id) ?? "" },
+        });
     }
-    return { roles, ids };
+    return { roles, ids, custom };
   }
 
   return {
@@ -266,6 +278,8 @@ export function orgService(deps: TenancyDeps) {
           org_id: orgId,
           user_id: member.appUserId,
           role: "owner",
+          granted_by: member.appUserId,
+          granted_at: iso(now),
           created_at: iso(now),
           updated_at: iso(now),
         });
@@ -286,6 +300,8 @@ export function orgService(deps: TenancyDeps) {
           user_id: member.appUserId,
           role: "owner",
           source: "direct",
+          granted_by: member.appUserId,
+          granted_at: iso(now),
           created_at: iso(now),
           updated_at: iso(now),
         });
@@ -379,17 +395,18 @@ export function orgService(deps: TenancyDeps) {
         [...users.values()].map((u) => u.directus_user_id),
       );
       const counts = await reachCounts(orgId, internalIds);
-      let { roles, ids } = await directRoles(orgId, userIds);
+      let { roles, ids, custom } = await directRoles(orgId, userIds);
       if (!canManage && wsIds.length) {
         const mine = new Set(
           (await membershipsOfUser(db, member.appUserId, { workspaceIds: wsIds })).map(
             (m) => m.workspace_id,
           ),
         );
-        const keep = (rec: Record<string, string>) =>
+        const keep = <T>(rec: Record<string, T>) =>
           Object.fromEntries(Object.entries(rec).filter(([w]) => mine.has(w)));
         roles = new Map([...roles].map(([u, r]) => [u, keep(r)]));
         ids = new Map([...ids].map(([u, r]) => [u, keep(r)]));
+        custom = new Map([...custom].map(([u, r]) => [u, keep(r)]));
       }
       const row = (uid: string, role: string, external: boolean) => {
         const u = users.get(uid);
@@ -408,6 +425,7 @@ export function orgService(deps: TenancyDeps) {
           is_external: external,
           direct_workspace_roles: roles.get(uid) ?? {},
           direct_workspace_membership_ids: ids.get(uid) ?? {},
+          direct_workspace_custom_roles: custom.get(uid) ?? {},
         };
       };
       return [
@@ -680,7 +698,12 @@ export function orgService(deps: TenancyDeps) {
       if (MANAGERS.includes(role)) await requireNotExternal(orgId, userId);
       const now = clock(deps);
       await db.transaction(async (tx) => {
-        await updateOrgMembership(tx, target.id, { role, updated_at: iso(now) });
+        await updateOrgMembership(tx, target.id, {
+          role,
+          granted_by: member.appUserId,
+          granted_at: iso(now),
+          updated_at: iso(now),
+        });
         if (userId !== member.appUserId) {
           const orgName = (await orgById(tx, orgId))?.name || "your organisation";
           await emit(tx, now, userId, {

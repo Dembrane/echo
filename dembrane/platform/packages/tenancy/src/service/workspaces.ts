@@ -1,4 +1,4 @@
-import { DrizzleStaffAudit, requireStaff } from "@dembrane/access";
+import { customPolicies, DrizzleStaffAudit, requireStaff } from "@dembrane/access";
 import { allowanceSnapshot, isFreeTier } from "@dembrane/allowance";
 import {
   BadRequestError,
@@ -33,6 +33,7 @@ import { emitToAll, orgAdmins } from "../notify";
 import { pyInt, pyRound } from "../numbers";
 import { countPendingInvites, insertWorkspaceInvite } from "../storage/invites";
 import { appUser, appUserByEmail, appUsersByIds, avatars } from "../storage/people";
+import { liveRole } from "../storage/roles";
 import {
   activeOrgMembership,
   billingAccountById,
@@ -237,12 +238,23 @@ export function workspaceService(deps: TenancyDeps) {
                 ? "external"
                 : m.role;
           const tier = billing?.tier ?? "";
+          // A custom role says what its holder may do, so the dashboard is told: the
+          // stored role would promise more or less than that.
+          const custom =
+            m.custom_role_id && m.source !== "staff_support"
+              ? await liveRole(db, ws.org_id, m.custom_role_id)
+              : null;
           return {
             id: ws.id,
             name: ws.name ?? "",
             org_id: ws.org_id,
             org_name: orgName.get(ws.org_id) ?? "",
             role,
+            ...(m.custom_role_id &&
+              m.source !== "staff_support" && {
+                custom_role: { id: m.custom_role_id, name: custom?.name ?? "" },
+                policies: customPolicies(custom?.policies),
+              }),
             is_default: ws.is_default,
             tier: billing ? billing.tier : "pioneer",
             bills_separately: account !== null && !account.org_id,
@@ -437,6 +449,8 @@ export function workspaceService(deps: TenancyDeps) {
           user_id: member.appUserId,
           role: "owner",
           source: "direct",
+          granted_by: member.appUserId,
+          granted_at: iso(now),
           created_at: iso(now),
           updated_at: iso(now),
         });

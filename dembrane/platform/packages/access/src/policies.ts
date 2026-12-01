@@ -100,6 +100,44 @@ export const ROLE_POLICIES: Record<WorkspaceRole, ReadonlySet<Policy>> = {
   owner: new Set(POLICIES),
 };
 
+/**
+ * What a policy is no use without. Built-in roles satisfy these by construction; an
+ * organisation's own roles are held to them when saved, so a route that checks one policy
+ * can rely on the ones it implies: nothing that reads, edits or sends transcript content
+ * comes without conversation:read, and nothing inside a project without project:read.
+ */
+export const POLICY_REQUIRES: Partial<Record<Policy, readonly Policy[]>> = {
+  "project:create": ["project:read"],
+  "project:update": ["project:read", "conversation:read"],
+  "project:delete": ["project:read"],
+  "project:share": ["project:read"],
+  "project:set_private": ["project:read"],
+  "project:move": ["project:read"],
+  "conversation:read": ["project:read"],
+  "conversation:delete": ["conversation:read"],
+  "chat:use": ["conversation:read"],
+  "report:view": ["project:read"],
+  "report:generate": ["report:view", "conversation:read"],
+  "report:publish": ["report:view"],
+  "report:delete": ["report:view"],
+  "workspace:export": ["conversation:read"],
+  "workspace:webhooks": ["conversation:read"],
+};
+
+/** The prerequisites a set of policies lacks, direct and indirect, in POLICIES order. */
+export function missingPrerequisites(policies: Iterable<Policy>): Policy[] {
+  const have = new Set(policies);
+  const missing = new Set<Policy>();
+  const queue = [...have];
+  for (let p = queue.pop(); p; p = queue.pop())
+    for (const needed of POLICY_REQUIRES[p] ?? [])
+      if (!have.has(needed) && !missing.has(needed)) {
+        missing.add(needed);
+        queue.push(needed);
+      }
+  return POLICIES.filter((p) => missing.has(p));
+}
+
 export const TIERS = ["free", "innovator", "changemaker", "guardian"] as const;
 export type Tier = (typeof TIERS)[number];
 

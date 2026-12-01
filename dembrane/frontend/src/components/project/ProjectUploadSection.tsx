@@ -8,7 +8,7 @@ import {
 } from "@/hooks/useProjectRecording";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { useWorkspaceUsage } from "@/hooks/useWorkspaceUsage";
-import { isReadOnlyRole } from "@/lib/roles";
+import { mayEditProjects } from "@/lib/roles";
 import { ProjectSettingsSection } from "./ProjectSettingsSection";
 import { RecordingPausedUploadButton } from "./RecordingPausedNotice";
 import { UploadLockedCard } from "./UploadLockedCard";
@@ -30,7 +30,7 @@ export const ProjectUploadSection = ({
 
 	const { workspace } = useWorkspace();
 	// Observers are read-only: no dropzone, and no usage fetch (it 403s for them).
-	const canUpload = !!workspace && !isReadOnlyRole(workspace.role);
+	const canUpload = mayEditProjects(workspace);
 
 	const { usageGates } = useWorkspaceUsage(workspaceId, { enabled: canUpload });
 	const recording = useProjectRecording(canUpload ? projectId : null);

@@ -79,7 +79,7 @@ msgid "error.canvas.just_previewed"
 msgstr "Er is net al een voorbeeld gemaakt. Wacht even voordat je het opnieuw probeert."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:95
+#: src/lib/errors/messages/project.ts:100
 msgid "error.project.pin_order_invalid"
 msgstr "Een project kan op plek 1, 2 of 3 worden vastgepind."
 
@@ -87,6 +87,11 @@ msgstr "Een project kan op plek 1, 2 of 3 worden vastgepind."
 #: src/lib/errors/messages/report.ts:5
 msgid "error.report.already_generating"
 msgstr "Er wordt al een rapport gemaakt voor dit project. Wacht tot het klaar is en probeer het dan opnieuw."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts:19
+msgid "error.role.name_taken"
+msgstr "Er bestaat al een rol met deze naam. Kies een andere naam."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/agent_access.ts:24
@@ -99,7 +104,7 @@ msgid "error.workspace.partner_agreement_required"
 msgstr "Accepteer de partnerovereenkomst om door te gaan."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:104
+#: src/lib/errors/messages/project.ts:109
 msgid "error.project.privacy_policy_required"
 msgstr "Voeg een link naar je privacybeleid toe om toestemming als juridische grondslag te gebruiken."
 
@@ -139,12 +144,12 @@ msgid "error.workspace.admin_joins_directly"
 msgstr "Als organisatiebeheerder kun je direct lid worden van deze werkruimte, zonder verzoek."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:91
+#: src/lib/errors/messages/project.ts:96
 msgid "error.project.participant_email_off"
 msgstr "Deelnemers om hun e-mailadres vragen kan op dit moment niet."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:142
+#: src/lib/errors/messages/project.ts:147
 msgid "error.project.share_role_cannot_access"
 msgstr "Facturatieleden kunnen geen projecten openen. Geef ze eerst een andere rol."
 
@@ -204,7 +209,7 @@ msgid "error.analysis.feature_disabled"
 msgstr "Het bewerken van resultaten is hier niet beschikbaar."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:99
+#: src/lib/errors/messages/project.ts:104
 msgid "error.project.privacy_policy_invalid_url"
 msgstr "Voer een link naar het privacybeleid in die begint met http:// of https://."
 
@@ -234,9 +239,14 @@ msgid "error.document.field_text_invalid"
 msgstr "Voer tekst in voor {label}."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:128
+#: src/lib/errors/messages/project.ts:133
 msgid "error.project.share_needs_private"
 msgstr "Iedereen in de werkruimte kan dit project al zien. Maak het eerst privé om het met individuele personen te delen."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts:23
+msgid "error.role.not_for_externals"
+msgstr "Externen kunnen geen rol krijgen die de werkruimte of de facturatie beheert."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/request.ts:9
@@ -262,6 +272,11 @@ msgstr "Voltooi het instellen van je account om door te gaan."
 #: src/lib/errors/messages/offer.ts:37
 msgid "error.offer.invoice_part_share"
 msgstr "Geef deel {part} een aandeel boven nul."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts:15
+msgid "error.role.name_required"
+msgstr "Geef de rol een naam."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/organisation.ts:28
@@ -304,6 +319,11 @@ msgid "error.conversation.no_summary"
 msgstr "Maak eerst een samenvatting van dit gesprek en probeer het dan opnieuw."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts:5
+msgid "error.role.in_use"
+msgstr "Leden hebben deze rol nog. Geef ze eerst een andere rol en verwijder hem dan."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts:67
 msgid "error.offer.no_charge_total"
 msgstr "Kosteloos betekent een totaal van nul. Zet de prijzen op 0, of kies een andere manier van factureren."
@@ -324,9 +344,19 @@ msgid "error.invite.observer_internal_workspace"
 msgstr "Waarnemers kunnen alleen deelnemen aan werkruimtes voor een externe klant. Kies een andere rol."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts:28
+msgid "error.role.not_for_observers"
+msgstr "Waarnemers houden de rol van waarnemer. Verwijder ze en nodig ze opnieuw uit om meer toegang te geven."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/webhook.ts:5
 msgid "error.webhook.invalid_event"
 msgstr "Een van de gekozen gebeurtenissen is niet beschikbaar. Kies de gebeurtenissen opnieuw."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts:45
+msgid "error.role.unknown_permission"
+msgstr "Een van deze rechten bestaat niet meer. Vernieuw de pagina en probeer het opnieuw."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/template.ts:18
@@ -384,12 +414,12 @@ msgid "error.organisation.owner_only"
 msgstr "Alleen een organisatie-eigenaar kan dit doen."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/member.ts:50
+#: src/lib/errors/messages/member.ts:55
 msgid "error.member.owner_changes_owner"
 msgstr "Alleen een eigenaar kan iemand eigenaar maken of de rol van een andere eigenaar wijzigen."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/member.ts:55
+#: src/lib/errors/messages/member.ts:60
 msgid "error.member.owner_removes_owner"
 msgstr "Alleen een eigenaar kan een andere eigenaar verwijderen."
 
@@ -429,7 +459,7 @@ msgid "error.billing.role_required"
 msgstr "Alleen organisatie-eigenaren, -beheerders en facturatieleden kunnen facturatie beheren."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:87
+#: src/lib/errors/messages/project.ts:92
 msgid "error.project.not_owner"
 msgstr "Alleen de eigenaar van dit project kan dit doen."
 
@@ -459,12 +489,12 @@ msgid "error.project.legal_basis_admin_only"
 msgstr "Alleen werkruimtebeheerders kunnen de rechtsgrond van dit project wijzigen."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:157
+#: src/lib/errors/messages/project.ts:162
 msgid "error.project.visibility_admin_only"
 msgstr "Alleen werkruimtebeheerders kunnen wijzigen wie dit project kan zien."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:124
+#: src/lib/errors/messages/project.ts:129
 msgid "error.project.share_admin_only"
 msgstr "Alleen werkruimtebeheerders kunnen projecten delen."
 
@@ -514,6 +544,11 @@ msgid "error.canvas.expiry_too_far"
 msgstr "Kies een einddatum binnen de komende 7 dagen."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts:41
+msgid "error.role.permissions_required"
+msgstr "Kies minstens één recht."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/project.ts:19
 msgid "error.project.legal_basis_invalid"
 msgstr "Kies een van de opties voor rechtsgrond."
@@ -539,7 +574,7 @@ msgid "error.memory.invalid_scope"
 msgstr "Kies uit de lijst voor wie deze herinnering is."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:114
+#: src/lib/errors/messages/project.ts:119
 msgid "error.project.private_requires_tier"
 msgstr "Privéprojecten zijn beschikbaar vanaf het Innovator-abonnement. Upgrade om dit project privé te maken."
 
@@ -579,12 +614,12 @@ msgid "error.chat.conversation_ids_empty"
 msgstr "Selecteer minstens één gesprek om toe te voegen."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:46
+#: src/lib/errors/messages/project.ts:51
 msgid "error.project.move_none_selected"
 msgstr "Selecteer minstens één project om te verplaatsen."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:147
+#: src/lib/errors/messages/project.ts:152
 msgid "error.project.sharing_tier_required"
 msgstr "Om een privéproject met mensen te delen heb je het {tier}-abonnement of hoger nodig."
 
@@ -604,12 +639,17 @@ msgid "error.analysis.invalid_request"
 msgstr "Een deel van je invoer kon niet worden gebruikt. Controleer het en probeer het opnieuw."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts:10
+msgid "error.role.missing_prerequisite"
+msgstr "Sommige rechten hebben andere nodig die je niet hebt aangevinkt. Vink die ook aan en sla opnieuw op."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts:5
 msgid "error.workspace.access_request_actioned"
 msgstr "Iemand heeft dit verzoek al beantwoord."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/member.ts:9
+#: src/lib/errors/messages/member.ts:14
 msgid "error.member.changed_concurrently"
 msgstr "Iemand heeft dit lidmaatschap tegelijkertijd gewijzigd. Probeer het opnieuw."
 
@@ -644,7 +684,7 @@ msgid "error.internal.unexpected"
 msgstr "Er ging iets mis aan onze kant. Probeer het zo meteen opnieuw."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:119
+#: src/lib/errors/messages/project.ts:124
 msgid "error.project.setup_suggestions_unavailable"
 msgstr "Suggesties zijn nu niet beschikbaar. Je kunt zonder verder."
 
@@ -669,12 +709,12 @@ msgid "error.account.credentials_invalid"
 msgstr "Dat wachtwoord klopt niet. Controleer het en probeer het opnieuw."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:152
+#: src/lib/errors/messages/project.ts:157
 msgid "error.project.template_unknown"
 msgstr "Dat projectsjabloon bestaat niet. Laad de pagina opnieuw en kies er nog een keer een."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/member.ts:13
+#: src/lib/errors/messages/member.ts:18
 msgid "error.member.invalid_role"
 msgstr "Die rol is hier niet beschikbaar. Kies er een uit de lijst."
 
@@ -974,22 +1014,22 @@ msgid "error.invite.not_for_you"
 msgstr "Deze uitnodiging is naar een ander e-mailadres gestuurd. Log in met dat adres om hem te accepteren."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/member.ts:22
+#: src/lib/errors/messages/member.ts:27
 msgid "error.member.last_admin_remove"
 msgstr "Dit is de laatste beheerder. Maak eerst iemand anders beheerder en verwijder deze persoon daarna."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/member.ts:17
+#: src/lib/errors/messages/member.ts:22
 msgid "error.member.last_admin"
 msgstr "Dit is de laatste beheerder. Maak eerst iemand anders beheerder of eigenaar."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/member.ts:27
+#: src/lib/errors/messages/member.ts:32
 msgid "error.member.last_owner"
 msgstr "Dit is de laatste eigenaar. Draag het eigenaarschap eerst over aan iemand anders."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/member.ts:31
+#: src/lib/errors/messages/member.ts:36
 msgid "error.member.last_owner_demote"
 msgstr "Dit is de laatste eigenaar. Maak eerst iemand anders eigenaar."
 
@@ -1049,6 +1089,11 @@ msgid "error.invite.outsider_is_admin"
 msgstr "Deze persoon heeft de rol beheerder, eigenaar of facturering binnen je organisatie en kan niet als externe samenwerker meedoen. Wijzig eerst de rol."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/member.ts:9
+msgid "error.member.beyond_own_permissions"
+msgstr "Deze persoon heeft rechten die jij niet hebt, dus je kunt hun toegang niet wijzigen."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/invite.ts:34
 msgid "error.invite.outsider_is_member"
 msgstr "Deze persoon is al lid van je organisatie en kan daarom niet als externe samenwerker meedoen."
@@ -1064,17 +1109,17 @@ msgid "error.room.person_not_found"
 msgstr "Deze persoon zit er niet meer in."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/member.ts:35
+#: src/lib/errors/messages/member.ts:40
 msgid "error.member.not_found"
 msgstr "Deze persoon is geen lid meer. Vernieuw de pagina om de huidige lijst te zien."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/member.ts:40
+#: src/lib/errors/messages/member.ts:45
 msgid "error.member.not_in_workspace"
 msgstr "Deze persoon is geen lid van deze werkruimte. Vernieuw de pagina om de huidige lijst te zien."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:137
+#: src/lib/errors/messages/project.ts:142
 msgid "error.project.share_not_member"
 msgstr "Deze persoon zit nog niet in de werkruimte. Nodig diegene eerst uit voor de werkruimte."
 
@@ -1109,12 +1154,12 @@ msgid "error.present.draft_conflict"
 msgstr "Deze presentatie is ergens anders gewijzigd. Vernieuw de pagina voor de nieuwste versie en voer je wijziging opnieuw door."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:109
+#: src/lib/errors/messages/project.ts:114
 msgid "error.project.privacy_policy_too_long"
 msgstr "Deze link naar het privacybeleid is te lang. Gebruik een link van maximaal 255 tekens."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:64
+#: src/lib/errors/messages/project.ts:69
 msgid "error.project.no_conversations"
 msgstr "Dit project heeft nog geen gesprekken."
 
@@ -1124,22 +1169,22 @@ msgid "error.map.no_map_yet"
 msgstr "Dit project heeft nog geen kaart. Maak er een aan om hem hier te zien."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:68
+#: src/lib/errors/messages/project.ts:73
 msgid "error.project.no_transcripts"
 msgstr "Dit project heeft nog geen transcripten."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:133
+#: src/lib/errors/messages/project.ts:138
 msgid "error.project.share_not_found"
 msgstr "Dit project wordt niet meer met die persoon gedeeld."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:82
+#: src/lib/errors/messages/project.ts:87
 msgid "error.project.not_in_workspace"
 msgstr "Dit project bevindt zich niet in deze werkruimte. Kies een project uit deze werkruimte."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:72
+#: src/lib/errors/messages/project.ts:77
 msgid "error.project.no_workspace"
 msgstr "Dit project maakt geen deel uit van een werkruimte, waardoor deze instelling niet beschikbaar is. Neem contact op met support om het te verplaatsen."
 
@@ -1152,6 +1197,16 @@ msgstr "Dit rapport is niet beschikbaar. Mogelijk is het nog niet gepubliceerd."
 #: src/lib/errors/messages/report.ts:14
 msgid "error.report.not_scheduled"
 msgstr "Dit rapport is niet ingepland, dus er valt niets eerder te publiceren."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts:37
+msgid "error.role.permission_not_held"
+msgstr "Deze rol heeft rechten die je zelf niet hebt."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts:33
+msgid "error.role.not_found"
+msgstr "Deze rol bestaat niet meer. Vernieuw de pagina om de lijst te zien."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/project.ts:10
@@ -1279,7 +1334,7 @@ msgid "error.offer.invoice_parts_vat"
 msgstr "Geef elke betaalde regel hetzelfde btw-tarief om in delen te factureren."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:37
+#: src/lib/errors/messages/project.ts:42
 msgid "error.project.move_needs_admin"
 msgstr "Om projecten te verplaatsen, moet je beheerder of eigenaar zijn van de {side} werkruimte."
 
@@ -1374,7 +1429,7 @@ msgid "error.workspace.handoff_target_not_found"
 msgstr "We konden die organisatie niet vinden. Controleer de naam en probeer het opnieuw."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:50
+#: src/lib/errors/messages/project.ts:55
 msgid "error.project.move_target_not_found"
 msgstr "We konden de gekozen werkruimte niet vinden. Mogelijk is deze verwijderd."
 
@@ -1479,7 +1534,7 @@ msgid "error.popcorn.not_found"
 msgstr "We konden deze presentatie niet vinden."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:77
+#: src/lib/errors/messages/project.ts:82
 msgid "error.project.not_found"
 msgstr "We konden dit project niet vinden. Mogelijk is het verwijderd of heb je geen toegang."
 
@@ -1694,7 +1749,7 @@ msgid "error.workspace.no_access"
 msgstr "Je bent geen lid van deze werkruimte."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/member.ts:63
+#: src/lib/errors/messages/member.ts:68
 msgid "error.member.sole_admin_leave"
 msgstr "Je bent de enige beheerder. Maak iemand anders beheerder voordat je vertrekt."
 
@@ -1709,7 +1764,7 @@ msgid "error.chat.too_many_conversations"
 msgstr "Je kunt maximaal {max} gesprekken tegelijk toevoegen. Selecteer er minder en probeer het opnieuw."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:55
+#: src/lib/errors/messages/project.ts:60
 msgid "error.project.move_too_many"
 msgstr "Je kunt maximaal {max} projecten tegelijk verplaatsen. Selecteer er minder en probeer het opnieuw."
 
@@ -1724,7 +1779,12 @@ msgid "error.template.read_only_collaborator"
 msgstr "Je kunt deze werkruimte bekijken, maar er geen sjablonen aan toevoegen. Vraag een beheerder van de werkruimte om bewerkrechten."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/member.ts:59
+#: src/lib/errors/messages/project.ts:37
+msgid "error.project.move_beyond_role"
+msgstr "Je kunt dit project daar niet heen verplaatsen: je zou er dan meer mee mogen dan je rol hier toestaat."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/member.ts:64
 msgid "error.member.role_above_own"
 msgstr "Je kunt iemand geen hogere rol geven dan die van jezelf."
 
@@ -1734,7 +1794,7 @@ msgid "error.invite.self"
 msgstr "Je kunt jezelf niet uitnodigen."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/member.ts:45
+#: src/lib/errors/messages/member.ts:50
 msgid "error.member.outsider_role_switch"
 msgstr "Je kunt hier niet wisselen tussen externe medewerker en lid. Nodig diegene opnieuw uit met de nieuwe rol."
 
@@ -1749,7 +1809,7 @@ msgid "error.task.done_by_signing"
 msgstr "Je voltooit deze taak door het document te ondertekenen."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:42
+#: src/lib/errors/messages/project.ts:47
 msgid "error.project.move_no_workspace_access"
 msgstr "Je hebt geen toegang tot de {side}-werkruimte."
 
@@ -1759,7 +1819,7 @@ msgid "error.agent.run_forbidden"
 msgstr "Je hebt geen toegang tot deze chat."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:60
+#: src/lib/errors/messages/project.ts:65
 msgid "error.project.no_access"
 msgstr "Je hebt geen toegang tot dit project."
 

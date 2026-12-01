@@ -71,6 +71,17 @@ export const DataOwnership = p.model({
 
 export const ChangeRole = p.model({ role: p.required(p.str()) });
 
+/** A built-in role, or one of the organisation's own by id. */
+export const ChangeWorkspaceRole = p.model({ role: optStr(), custom_role_id: optStr() });
+
+export const SaveRole = p.model({
+  name: p.required(p.str({ max: 80 })),
+  description: optStr({ max: 500 }),
+  policies: p.required(p.list(p.str(), { max: 100 })),
+});
+
+export const AccessReportQuery = { language: optStr({ max: 10 }) };
+
 export const ProjectListQuery = {
   search: optStr(),
   offset: p.optional(p.int({ ge: 0 }), 0),

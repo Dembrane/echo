@@ -54,7 +54,7 @@ import {
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { useWorkspaceUsage } from "@/hooks/useWorkspaceUsage";
 import { getConversationContentLink } from "@/lib/api";
-import { isReadOnlyRole } from "@/lib/roles";
+import { mayEditProjects } from "@/lib/roles";
 import { testId } from "@/lib/testUtils";
 import { SELLABLE_TIER, type Tier } from "@/lib/tiers";
 import { ConversationStatusIndicators } from "./ConversationAccordion";
@@ -869,7 +869,7 @@ export const ProjectConversationsPanel = ({
 									: `/w/${resolvedWorkspaceId}/projects/${projectId}/conversations/${conversation.id}`
 							}
 							isSelected={selectedConversationIds.has(conversation.id)}
-							canManage={!!workspace && !isReadOnlyRole(workspace.role)}
+							canManage={mayEditProjects(workspace)}
 							onEdit={openEdit}
 							onOpen={openConversation}
 							onLockedClick={upgradeHandlers.open}

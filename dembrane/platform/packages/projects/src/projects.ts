@@ -290,20 +290,28 @@ export async function projectBff(
 /**
  * The move rules shared by single and bulk moves: project:move on the source and the
  * target workspace (spec M-6: the Python compared raw role strings), a legacy project only
- * by its creator, and both sides in one billing and data-ownership context.
+ * by its creator, and both sides in one billing and data-ownership context. Under a custom
+ * role a move never widens what the mover may do with the project.
  */
 async function authorizeMove(
   d: ProjectDeps,
   who: Signed,
-  project: { workspace_id: string | null; directus_user_id: string | null },
+  project: { id: string; workspace_id: string | null; directus_user_id: string | null },
   target: { id: string; usage_context: string | null; data_owner_email: string | null } & Row,
 ) {
   const src = project.workspace_id;
   if (!src) {
     if (project.directus_user_id !== who.directusUserId)
       throw new ForbiddenError("project.not_owner");
-  } else await canMove(d, who, src, "source");
-  await canMove(d, who, target.id, "target");
+  }
+  const from = src ? await canMove(d, who, src, "source") : null;
+  const to = await canMove(d, who, target.id, "target");
+  if (from?.customRole) {
+    // A private project it cannot open is not its to carry elsewhere.
+    await d.access.project(who, project.id, "project:read");
+    if (![...to.policies].every((p) => from.policies.has(p)))
+      throw new ForbiddenError("project.move_beyond_role");
+  }
   if (!(await sameMoveContext(d.store, src, target.id)))
     throw new ForbiddenError("project.move_context_mismatch");
   return src;
@@ -326,7 +334,7 @@ export async function sameMoveContext(
 
 async function canMove(d: ProjectDeps, who: Signed, wsId: string, side: "source" | "target") {
   try {
-    await d.access.workspace(who, wsId, "project:move");
+    return await d.access.workspace(who, wsId, "project:move");
   } catch (err) {
     if (err instanceof NotFoundError)
       throw new ForbiddenError("project.move_no_workspace_access", { params: { side } });
@@ -528,6 +536,10 @@ export async function setVisibility(
     if (visibility === "private") throw new ForbiddenError("project.private_requires_tier");
   }
   if (!ws) throw new NotFoundError("workspace.not_found");
+  // A custom role changes this only for a project it can already open, so it never opens a
+  // private one to itself.
+  const mine = await d.access.workspace(who, wsId, "project:read").catch(() => null);
+  if (mine?.customRole) await d.access.project(who, projectId, "project:read");
   const current = project.visibility || "workspace";
   if (current === visibility) return { status: "unchanged", visibility: current };
 
@@ -574,7 +586,7 @@ export function round2(x: number): number {
 
 /** Audio hours per conversation for the usage tab, deleted ones in their own bucket. */
 export async function conversationUsage(d: ProjectDeps, who: Signed, projectId: string) {
-  await projectFor(d.access, who, projectId, "project:read");
+  await projectFor(d.access, who, projectId, "conversation:read");
   const rows = await d.store.conversationUsage(projectId);
   const active: Row[] = [];
   const deleted: Row[] = [];
