@@ -11,8 +11,8 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router";
 import {
-	AddImagesButton,
 	ImageDraftList,
+	ImageDropArea,
 	useImageDrafts,
 } from "@/components/common/ImageDrafts";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
@@ -171,13 +171,8 @@ export function AskBox({
 				</div>
 			</div>
 			<ImageDraftList drafts={images} />
-			{/* Images: a quiet drop area, also the reminder that pasting works. */}
-			<div className={classes.askImages}>
-				<AddImagesButton drafts={images} variant="subtle" />
-				<Text size="xs" c="dimmed">
-					<Trans>or paste a screenshot into Details.</Trans>
-				</Text>
-			</div>
+			{/* Images: the whole area picks or takes dropped images. */}
+			<ImageDropArea drafts={images} className={classes.askImages} />
 			<AboutPicker things={things} chosen={about} onChoose={setAboutPick} />
 			{raise.error && <ErrorNotice error={raise.error} />}
 			<div className={classes.askSend}>

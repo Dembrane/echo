@@ -223,6 +223,18 @@ const pick = (...files: File[]) =>
 		{ target: { files } },
 	);
 
+it("the whole image area is one button, and images dropped on it are attached", () => {
+	open();
+	const area = screen.getByTestId("image-drop-area");
+	expect(area.tagName).toBe("BUTTON");
+	expect(area.textContent).toContain("Add images");
+	fireEvent.dragOver(area, { dataTransfer: { files: [] } });
+	expect(area.hasAttribute("data-over")).toBe(true);
+	fireEvent.drop(area, { dataTransfer: { files: [png("dropped.png")] } });
+	expect(area.hasAttribute("data-over")).toBe(false);
+	expect(screen.getByRole("img").getAttribute("alt")).toBe("dropped.png");
+});
+
 it("attaches images by button and by paste, drops a removed one, and sends them with the ticket", async () => {
 	open();
 	pick(png("one.png"), png("two.png"));

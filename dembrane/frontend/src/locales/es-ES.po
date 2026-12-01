@@ -1670,7 +1670,8 @@ msgstr "Añadir tema personalizado"
 msgid "Add goal text before applying."
 msgstr "Añade el texto del objetivo antes de aplicar."
 
-#: src/components/common/ImageDrafts.tsx:140
+#: src/components/common/ImageDrafts.tsx:142
+#: src/components/common/ImageDrafts.tsx:192
 msgid "Add images"
 msgstr "Añadir imágenes"
 
@@ -7753,7 +7754,7 @@ msgstr "Si estás intentando unirte a una organización existente, no deberías 
 msgid "Image style"
 msgstr "Estilo de imagen"
 
-#: src/components/common/ImageDrafts.tsx:54
+#: src/components/common/ImageDrafts.tsx:56
 msgid "Images must be under {MAX_FILE_MB}MB"
 msgstr "Las imágenes deben pesar menos de {MAX_FILE_MB} MB"
 
@@ -10880,7 +10881,7 @@ msgstr "En curso"
 msgid "Only change this setting in consultation with the responsible person(s) for data protection within your organisation."
 msgstr "Solo cambia este ajuste en consulta con la(s) persona(s) responsable(s) del cumplimiento de la normativa de protección de datos dentro de tu organización."
 
-#: src/components/common/ImageDrafts.tsx:50
+#: src/components/common/ImageDrafts.tsx:52
 msgid "Only images can be attached"
 msgstr "Solo se pueden adjuntar imágenes"
 
@@ -11223,8 +11224,8 @@ msgid "Or choose a time"
 msgstr "O elige una hora"
 
 #: src/features/support/AskBox.tsx:178
-msgid "or paste a screenshot into Details."
-msgstr "o pega una captura de pantalla en Detalles."
+#~ msgid "or paste a screenshot into Details."
+#~ msgstr "o pega una captura de pantalla en Detalles."
 
 #: src/components/common/FeedbackPortalModal.tsx:131
 msgid "Or prefer to chat directly?"
@@ -13142,7 +13143,7 @@ msgstr "Eliminar"
 #. placeholder {0}: chip.value
 #. placeholder {0}: file.name
 #: src/components/invite/EmailChipsInput.tsx:392
-#: src/components/common/ImageDrafts.tsx:109
+#: src/components/common/ImageDrafts.tsx:111
 msgid "Remove {0}"
 msgstr "Quitar {0}"
 
@@ -14575,7 +14576,7 @@ msgstr "Autoservicio"
 #: src/routes/project/chat/ProjectChatRoute.tsx:1001
 #: src/routes/project/chat/NewChatRoute.tsx:656
 #: src/features/support/SupportTicketRoute.tsx:329
-#: src/features/support/AskBox.tsx:190
+#: src/features/support/AskBox.tsx:185
 #: src/components/feedback/ResponseFeedbackControls.tsx:219
 #: src/components/chat/AgenticChatPanel.tsx:2346
 msgid "Send"
@@ -17472,7 +17473,7 @@ msgid "To resolve:"
 msgstr "Por resolver:"
 
 #. placeholder {0}: listOf(missing, language)
-#: src/features/support/AskBox.tsx:203
+#: src/features/support/AskBox.tsx:198
 msgid "To send, add {0}."
 msgstr "Para enviar, añade {0}."
 
@@ -18153,10 +18154,14 @@ msgstr "Hasta {0} participantes"
 msgid "Up to {0} participants are included."
 msgstr "Incluye hasta {0} participantes."
 
-#: src/components/common/ImageDrafts.tsx:58
-#: src/components/common/ImageDrafts.tsx:145
+#: src/components/common/ImageDrafts.tsx:60
+#: src/components/common/ImageDrafts.tsx:147
 msgid "Up to {MAX_FILES} images"
 msgstr "Hasta {MAX_FILES} imágenes"
+
+#: src/components/common/ImageDrafts.tsx:195
+msgid "Up to {MAX_FILES} images. Click, drop them here, or paste a screenshot."
+msgstr "Hasta {MAX_FILES} imágenes. Haz clic, arrástralas aquí o pega una captura de pantalla."
 
 #: src/components/feedback/ReportIssueModal.tsx:238
 msgid "Up to {MAX_MESSAGE_CHARS} characters"
@@ -19890,7 +19895,7 @@ msgid "You, the admins of {place} and dembrane can see this ticket."
 msgstr "Tú, los administradores de {place} y dembrane podéis ver este ticket."
 
 #: src/features/support/labels.ts:90
-#: src/features/support/AskBox.tsx:193
+#: src/features/support/AskBox.tsx:188
 msgid "You, your admins and dembrane can see this ticket."
 msgstr "Tú, tus administradores y dembrane podéis ver esta solicitud."
 

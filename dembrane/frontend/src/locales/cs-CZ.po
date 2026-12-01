@@ -1670,7 +1670,8 @@ msgstr "Přidat vlastní téma"
 msgid "Add goal text before applying."
 msgstr "Před použitím přidejte text cíle."
 
-#: src/components/common/ImageDrafts.tsx:140
+#: src/components/common/ImageDrafts.tsx:142
+#: src/components/common/ImageDrafts.tsx:192
 msgid "Add images"
 msgstr "Přidat obrázky"
 
@@ -7753,7 +7754,7 @@ msgstr "Pokud se snažíte připojit k existující organizaci, nevytvářejte n
 msgid "Image style"
 msgstr "Styl obrázku"
 
-#: src/components/common/ImageDrafts.tsx:54
+#: src/components/common/ImageDrafts.tsx:56
 msgid "Images must be under {MAX_FILE_MB}MB"
 msgstr "Obrázky musí být menší než {MAX_FILE_MB} MB"
 
@@ -10880,7 +10881,7 @@ msgstr "Ongoing"
 msgid "Only change this setting in consultation with the responsible person(s) for data protection within your organisation."
 msgstr "Only change this setting in consultation with the responsible person(s) for data protection within your organisation."
 
-#: src/components/common/ImageDrafts.tsx:50
+#: src/components/common/ImageDrafts.tsx:52
 msgid "Only images can be attached"
 msgstr "Přikládat lze jen obrázky"
 
@@ -11223,8 +11224,8 @@ msgid "Or choose a time"
 msgstr "Nebo vyberte čas"
 
 #: src/features/support/AskBox.tsx:178
-msgid "or paste a screenshot into Details."
-msgstr "nebo vložte snímek obrazovky do Podrobností."
+#~ msgid "or paste a screenshot into Details."
+#~ msgstr "nebo vložte snímek obrazovky do Podrobností."
 
 #: src/components/common/FeedbackPortalModal.tsx:131
 msgid "Or prefer to chat directly?"
@@ -13142,7 +13143,7 @@ msgstr "Remove"
 #. placeholder {0}: chip.value
 #. placeholder {0}: file.name
 #: src/components/invite/EmailChipsInput.tsx:392
-#: src/components/common/ImageDrafts.tsx:109
+#: src/components/common/ImageDrafts.tsx:111
 msgid "Remove {0}"
 msgstr "Remove {0}"
 
@@ -14575,7 +14576,7 @@ msgstr "Samoobslužné"
 #: src/routes/project/chat/ProjectChatRoute.tsx:1001
 #: src/routes/project/chat/NewChatRoute.tsx:656
 #: src/features/support/SupportTicketRoute.tsx:329
-#: src/features/support/AskBox.tsx:190
+#: src/features/support/AskBox.tsx:185
 #: src/components/feedback/ResponseFeedbackControls.tsx:219
 #: src/components/chat/AgenticChatPanel.tsx:2346
 msgid "Send"
@@ -17471,7 +17472,7 @@ msgid "To resolve:"
 msgstr "K vyřešení:"
 
 #. placeholder {0}: listOf(missing, language)
-#: src/features/support/AskBox.tsx:203
+#: src/features/support/AskBox.tsx:198
 msgid "To send, add {0}."
 msgstr "Pro odeslání přidejte {0}."
 
@@ -18152,10 +18153,14 @@ msgstr "Až {0} účastníků"
 msgid "Up to {0} participants are included."
 msgstr "Zahrnuje až {0} účastníků."
 
-#: src/components/common/ImageDrafts.tsx:58
-#: src/components/common/ImageDrafts.tsx:145
+#: src/components/common/ImageDrafts.tsx:60
+#: src/components/common/ImageDrafts.tsx:147
 msgid "Up to {MAX_FILES} images"
 msgstr "Maximálně {MAX_FILES} obrázků"
+
+#: src/components/common/ImageDrafts.tsx:195
+msgid "Up to {MAX_FILES} images. Click, drop them here, or paste a screenshot."
+msgstr "Až {MAX_FILES} obrázků. Klikněte, přetáhněte je sem nebo vložte snímek obrazovky."
 
 #: src/components/feedback/ReportIssueModal.tsx:238
 msgid "Up to {MAX_MESSAGE_CHARS} characters"
@@ -19888,7 +19893,7 @@ msgid "You, the admins of {place} and dembrane can see this ticket."
 msgstr "Tento požadavek můžete vidět vy, správci {place} a dembrane."
 
 #: src/features/support/labels.ts:90
-#: src/features/support/AskBox.tsx:193
+#: src/features/support/AskBox.tsx:188
 msgid "You, your admins and dembrane can see this ticket."
 msgstr "Tento požadavek vidíte vy, vaši správci a dembrane."
 

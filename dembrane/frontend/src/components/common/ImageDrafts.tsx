@@ -8,10 +8,12 @@ import {
 	Group,
 	Image,
 	Text,
+	UnstyledButton,
 } from "@mantine/core";
 import { Paperclip } from "@phosphor-icons/react";
 import {
 	type ClipboardEvent,
+	type DragEvent,
 	useCallback,
 	useEffect,
 	useMemo,
@@ -145,5 +147,56 @@ export function AddImagesButton({
 				({t`Up to ${MAX_FILES} images`})
 			</Text>
 		</>
+	);
+}
+
+/** The whole area picks images on click and takes them when dropped on it. */
+export function ImageDropArea({
+	drafts,
+	className,
+	hint,
+}: {
+	drafts: ImageDrafts;
+	className?: string;
+	/** A line after the limit, e.g. that pasting works too. */
+	hint?: string;
+}) {
+	const [over, setOver] = useState(false);
+	const drop = (event: DragEvent) => {
+		event.preventDefault();
+		setOver(false);
+		drafts.add(Array.from(event.dataTransfer.files));
+	};
+	return (
+		<FileButton
+			onChange={drafts.add}
+			resetRef={drafts.resetRef}
+			accept={ALLOWED_TYPES.join(",")}
+			multiple
+		>
+			{(props) => (
+				<UnstyledButton
+					{...props}
+					className={className}
+					data-over={over || undefined}
+					onDragOver={(e: DragEvent) => {
+						e.preventDefault();
+						setOver(true);
+					}}
+					onDragLeave={() => setOver(false)}
+					onDrop={drop}
+					data-testid="image-drop-area"
+				>
+					<Paperclip size={18} color="var(--app-action)" aria-hidden />
+					<Text span size="sm" c="var(--app-action)">
+						<Trans>Add images</Trans>
+					</Text>
+					<Text span size="xs" c="dimmed">
+						{t`Up to ${MAX_FILES} images. Click, drop them here, or paste a screenshot.`}
+						{hint ? ` ${hint}` : ""}
+					</Text>
+				</UnstyledButton>
+			)}
+		</FileButton>
 	);
 }

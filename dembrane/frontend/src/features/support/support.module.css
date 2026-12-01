@@ -52,14 +52,33 @@
 	gap: 6px;
 }
 
-/* Images: a dashed drop area. */
+/* Images: a dashed drop area, all of it pressable. */
 .askImages {
 	align-items: center;
 	border: var(--app-stroke) dashed var(--app-control-rule);
+	cursor: pointer;
 	display: flex;
 	flex-wrap: wrap;
 	gap: 4px 10px;
-	padding: 10px 14px;
+	padding: 14px 16px;
+	width: 100%;
+}
+
+.askImages:hover,
+.askImages[data-over] {
+	background: var(--app-action-tint);
+	border-color: var(--app-action);
+}
+
+.askImages:focus-visible {
+	outline: 2px solid var(--app-action);
+	outline-offset: 2px;
+}
+
+/* What it is: on the page tint like the fields beside it; its own side rules frame it. */
+.ask .askKind {
+	background: var(--app-background);
+	padding: 0;
 }
 
 .askWho {
