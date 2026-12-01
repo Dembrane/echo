@@ -825,7 +825,7 @@ msgstr "{m} min"
 #~ msgid "{n} min"
 #~ msgstr "{n} min"
 
-#: src/components/settings/AuditLogsCard.tsx:118
+#: src/components/settings/AuditLogsCard.tsx:120
 msgid "{n} months"
 msgstr "{n} měs."
 
@@ -1485,8 +1485,8 @@ msgstr "Účty s voláními AI"
 #~ msgid "Accounts with AI cost"
 #~ msgstr "Účty s náklady na AI"
 
-#: src/components/settings/AuditLogsCard.tsx:320
-#: src/components/settings/AuditLogsCard.tsx:390
+#: src/components/settings/AuditLogsCard.tsx:355
+#: src/components/settings/AuditLogsCard.tsx:425
 msgid "Action"
 msgstr "Akce"
 
@@ -1542,7 +1542,7 @@ msgstr "Active filters"
 msgid "Activity"
 msgstr "Aktivita"
 
-#: src/components/settings/AuditLogsCard.tsx:275
+#: src/components/settings/AuditLogsCard.tsx:287
 msgid "Activity of"
 msgstr "Aktivita"
 
@@ -1907,7 +1907,7 @@ msgstr "proti"
 msgid "Against"
 msgstr "Proti"
 
-#: src/components/settings/AuditLogsCard.tsx:445
+#: src/components/settings/AuditLogsCard.tsx:480
 #: src/components/agent-access/OrgAgentAccessPanel.tsx:79
 #: src/components/agent-access/AgentGrantsCard.tsx:86
 msgid "Agent"
@@ -1997,7 +1997,7 @@ msgstr "Všech {0} souborů bylo úspěšně nahráno"
 msgid "All {total} texts translated into {language}"
 msgstr "Všech {total} textů přeloženo do jazyka {language}"
 
-#: src/components/settings/AuditLogsCard.tsx:321
+#: src/components/settings/AuditLogsCard.tsx:356
 msgid "All actions"
 msgstr "All actions"
 
@@ -2026,7 +2026,7 @@ msgid "All kinds"
 msgstr "Všechny druhy"
 
 #: src/routes/project/ProjectsHome.tsx:335
-#: src/components/settings/AuditLogsCard.tsx:344
+#: src/components/settings/AuditLogsCard.tsx:379
 msgid "All projects"
 msgstr "All projects"
 
@@ -2071,7 +2071,7 @@ msgid "All visible conversations selected"
 msgstr "All visible conversations selected"
 
 #: src/components/workspace/OrganisationProjectsTable.tsx:190
-#: src/components/settings/AuditLogsCard.tsx:334
+#: src/components/settings/AuditLogsCard.tsx:369
 msgid "All workspaces"
 msgstr "All workspaces"
 
@@ -2764,15 +2764,15 @@ msgstr "Po nahrání audia se vrátíte do seznamu rozhovorů."
 msgid "Audio was coming in but stopped. They may have lost connection or locked their phone."
 msgstr "Zvuk přicházel, ale přestal. Účastníci možná ztratili spojení nebo zamkli telefon."
 
-#: src/components/settings/AuditLogsCard.tsx:223
+#: src/components/settings/AuditLogsCard.tsx:235
 msgid "Audit log"
 msgstr "Auditní protokol"
 
-#: src/components/settings/AuditLogsCard.tsx:205
+#: src/components/settings/AuditLogsCard.tsx:217
 msgid "Audit log exported to CSV"
 msgstr "Auditní protokol exportován do CSV"
 
-#: src/components/settings/AuditLogsCard.tsx:206
+#: src/components/settings/AuditLogsCard.tsx:218
 msgid "Audit log exported to JSON"
 msgstr "Auditní protokol exportován do JSON"
 
@@ -5246,7 +5246,7 @@ msgstr "dembrane neodpovídá za to, jak s tímto obsahem naloží třetí stran
 msgid "dembrane reads the first 4,000 characters on every answer, so keep the essentials near the top: the people, the places and the question."
 msgstr "dembrane při každé odpovědi čte prvních 4 000 znaků, takže dej to podstatné nahoru: lidi, místa a otázku."
 
-#: src/components/settings/AuditLogsCard.tsx:440
+#: src/components/settings/AuditLogsCard.tsx:475
 msgid "dembrane staff"
 msgstr "Tým dembrane"
 
@@ -5522,7 +5522,7 @@ msgstr "Download all conversation transcripts generated for this project."
 msgid "Download all transcripts"
 msgstr "Download all transcripts"
 
-#: src/components/settings/AuditLogsCard.tsx:253
+#: src/components/settings/AuditLogsCard.tsx:265
 msgid "Download as"
 msgstr "Download as"
 
@@ -6136,7 +6136,7 @@ msgstr "Každé zpoplatněné AI volání, všechny tarify"
 msgid "Every week for a year"
 msgstr "Každý týden po dobu jednoho roku"
 
-#: src/components/settings/AuditLogsCard.tsx:310
+#: src/components/settings/AuditLogsCard.tsx:345
 msgid "Everyone"
 msgstr "Všichni"
 
@@ -6267,7 +6267,7 @@ msgstr "Prozkoumávání"
 #: src/features/sidebar/views/project/ProjectSettingsView.tsx:36
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:59
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:303
-#: src/components/settings/AuditLogsCard.tsx:248
+#: src/components/settings/AuditLogsCard.tsx:260
 #: src/components/project/ProjectExportSection.tsx:18
 msgid "Export"
 msgstr "Export"
@@ -6363,7 +6363,7 @@ msgstr "Na tento objekt se faktický stav nevztahuje."
 #: src/routes/admin/AdminSettingsRoute.tsx:2416
 #: src/routes/admin/AdminSettingsRoute.tsx:2478
 #: src/features/sidebar/primitives/NavItem.tsx:285
-#: src/components/settings/AuditLogsCard.tsx:77
+#: src/components/settings/AuditLogsCard.tsx:78
 #: src/components/invite/InviteResultsList.tsx:61
 #: src/components/dropzone/UploadConversationDropzone.tsx:913
 #: src/components/billing/BillingManager.tsx:229
@@ -6644,6 +6644,10 @@ msgstr "Filtrovat a řadit"
 msgid "Filter by name or id"
 msgstr "Filtrovat podle jména nebo ID"
 
+#: src/components/settings/AuditLogsCard.tsx:321
+msgid "Filters"
+msgstr "Filtry"
+
 #~ msgid "Final"
 #~ msgstr "Finální"
 
@@ -6715,7 +6719,7 @@ msgstr "Finished"
 msgid "Finishing"
 msgstr "Dokončuje se"
 
-#: src/components/settings/AuditLogsCard.tsx:297
+#: src/components/settings/AuditLogsCard.tsx:332
 msgid "First day"
 msgstr "První den"
 
@@ -7305,7 +7309,7 @@ msgstr "Hi"
 msgid "Hi {firstName}"
 msgstr "Hi {firstName}"
 
-#: src/components/settings/AuditLogsCard.tsx:484
+#: src/components/settings/AuditLogsCard.tsx:519
 msgid "Hidden"
 msgstr "Hidden"
 
@@ -7908,7 +7912,7 @@ msgstr "Fakturace"
 #~ msgid "Invoked by"
 #~ msgstr ""
 
-#: src/components/settings/AuditLogsCard.tsx:399
+#: src/components/settings/AuditLogsCard.tsx:434
 msgid "IP address"
 msgstr "IP adresa"
 
@@ -8177,7 +8181,7 @@ msgstr "pokračovat v analýze pomocí popcornu"
 msgid "Keep editing"
 msgstr "Keep editing"
 
-#: src/components/settings/AuditLogsCard.tsx:117
+#: src/components/settings/AuditLogsCard.tsx:119
 msgid "Keep entries for"
 msgstr "Uchovávat záznamy po dobu"
 
@@ -8280,7 +8284,7 @@ msgstr "Poslední aktivita: {lastActiveAt}"
 msgid "Last audio"
 msgstr "Poslední zvuk"
 
-#: src/components/settings/AuditLogsCard.tsx:303
+#: src/components/settings/AuditLogsCard.tsx:338
 msgid "Last day"
 msgstr "Poslední den"
 
@@ -9629,7 +9633,7 @@ msgstr "Newest first"
 msgid "Newest First"
 msgstr "Newest First"
 
-#: src/components/settings/AuditLogsCard.tsx:545
+#: src/components/settings/AuditLogsCard.tsx:580
 #: src/components/release/ReleaseTimeline.tsx:48
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:314
 msgid "Next"
@@ -9678,7 +9682,7 @@ msgstr "Tento měsíc nebyl účtován žádný účet."
 msgid "No accounts"
 msgstr "Žádné účty"
 
-#: src/components/settings/AuditLogsCard.tsx:329
+#: src/components/settings/AuditLogsCard.tsx:364
 msgid "No actions found"
 msgstr "No actions found"
 
@@ -9822,7 +9826,7 @@ msgstr "Není nastavena výchozí hodnota (platí správa klientem)"
 msgid "No end date"
 msgstr "Bez data ukončení"
 
-#: src/components/settings/AuditLogsCard.tsx:495
+#: src/components/settings/AuditLogsCard.tsx:530
 msgid "No entries match these filters."
 msgstr "Těmto filtrům neodpovídá žádný záznam."
 
@@ -10077,7 +10081,7 @@ msgstr "No report found"
 msgid "No reports yet"
 msgstr "No reports yet"
 
-#: src/components/settings/AuditLogsCard.tsx:521
+#: src/components/settings/AuditLogsCard.tsx:556
 msgid "No results"
 msgstr "No results"
 
@@ -10417,7 +10421,7 @@ msgstr "Zatím není nic uloženo. Asistent sem přidává poznámky během vaš
 msgid "Nothing to suggest from this. Names, places and abbreviations help most."
 msgstr "Z tohohle nelze nic navrhnout. Nejvíc pomáhají jména, místa a zkratky."
 
-#: src/components/settings/AuditLogsCard.tsx:393
+#: src/components/settings/AuditLogsCard.tsx:428
 msgid "Object"
 msgstr "Objekt"
 
@@ -10506,7 +10510,7 @@ msgstr "On"
 msgid "On dembrane-managed billing. Switching to self-serve keeps the tier and shows the customer the checkout to set up card payment."
 msgstr "Fakturaci spravuje dembrane. Přechod na samoobsluhu zachová úroveň a zákazníkovi zobrazí pokladnu pro nastavení platby kartou."
 
-#: src/components/settings/AuditLogsCard.tsx:136
+#: src/components/settings/AuditLogsCard.tsx:138
 msgid "On hold until {holdUntil}: entries are kept for {holdMonths} months."
 msgstr "Pozastaveno do {holdUntil}: záznamy se uchovávají {holdMonths} měsíců."
 
@@ -10612,7 +10616,7 @@ msgstr "Only change this setting in consultation with the responsible person(s) 
 msgid "Only images can be attached"
 msgstr "Přikládat lze jen obrázky"
 
-#: src/components/settings/AuditLogsCard.tsx:278
+#: src/components/settings/AuditLogsCard.tsx:290
 msgid "Only me"
 msgstr "Jen já"
 
@@ -11114,7 +11118,7 @@ msgstr "částečně dokončeno"
 
 #: src/portal/components/start/ParticipantInitiateForm.tsx:136
 #: src/portal/components/start/ParticipantInitiateForm.tsx:197
-#: src/components/settings/AuditLogsCard.tsx:82
+#: src/components/settings/AuditLogsCard.tsx:84
 #: src/components/report/ConversationStatusTable.tsx:56
 msgid "Participant"
 msgstr "Participant"
@@ -11417,8 +11421,8 @@ msgstr "Period"
 #~ msgid "person"
 #~ msgstr "person"
 
-#: src/components/settings/AuditLogsCard.tsx:309
-#: src/components/settings/AuditLogsCard.tsx:387
+#: src/components/settings/AuditLogsCard.tsx:344
+#: src/components/settings/AuditLogsCard.tsx:422
 msgid "Person"
 msgstr "Osoba"
 
@@ -11887,7 +11891,7 @@ msgstr "Náhled PR #{number}"
 msgid "Preview: The quick brown fox jumps over the lazy dog."
 msgstr "Preview: The quick brown fox jumps over the lazy dog."
 
-#: src/components/settings/AuditLogsCard.tsx:537
+#: src/components/settings/AuditLogsCard.tsx:572
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:305
 msgid "Previous"
 msgstr "Předchozí"
@@ -11995,7 +11999,7 @@ msgstr "project"
 #: src/features/sidebar/hooks/useSearchHits.ts:223
 #: src/features/sidebar/hooks/useSearchHits.ts:256
 #: src/components/workspace/OrganisationProjectsTable.tsx:210
-#: src/components/settings/AuditLogsCard.tsx:343
+#: src/components/settings/AuditLogsCard.tsx:378
 msgid "Project"
 msgstr "Project"
 
@@ -12629,7 +12633,7 @@ msgstr "Zpřesnění zobrazuje správný popisek a nelze ho spustit, dokud se ge
 msgid "Refresh"
 msgstr "Refresh"
 
-#: src/components/settings/AuditLogsCard.tsx:234
+#: src/components/settings/AuditLogsCard.tsx:246
 msgid "Refresh audit log"
 msgstr "Obnovit auditní protokol"
 
@@ -12659,7 +12663,7 @@ msgstr "Obnovení bude fungovat, jakmile bude služba plátna připravena."
 msgid "Refreshing…"
 msgstr "Refreshing…"
 
-#: src/components/settings/AuditLogsCard.tsx:77
+#: src/components/settings/AuditLogsCard.tsx:78
 msgid "Refused"
 msgstr "Odmítnuto"
 
@@ -13255,7 +13259,7 @@ msgstr "Vráceno do analýzy"
 msgid "Restoring that wording."
 msgstr "Obnovujeme toto znění."
 
-#: src/components/settings/AuditLogsCard.tsx:396
+#: src/components/settings/AuditLogsCard.tsx:431
 msgid "Result"
 msgstr "Výsledek"
 
@@ -13478,7 +13482,7 @@ msgstr "Přibližný odhad dokončení přepisu zbývajících nahrávek"
 #~ msgid "Roughly how many?"
 #~ msgstr "Přibližně kolik?"
 
-#: src/components/settings/AuditLogsCard.tsx:507
+#: src/components/settings/AuditLogsCard.tsx:542
 msgid "Rows per page"
 msgstr "Rows per page"
 
@@ -13614,7 +13618,7 @@ msgstr "Save template"
 #: src/routes/organisation/OrganisationRoute.tsx:1127
 #: src/routes/admin/AdminSettingsRoute.tsx:457
 #: src/components/workspace/WorkspaceDataOwnershipSection.tsx:108
-#: src/components/settings/AuditLogsCard.tsx:126
+#: src/components/settings/AuditLogsCard.tsx:128
 #: src/components/conversation/ConversationDrilldownModal.tsx:144
 msgid "Saved"
 msgstr "Saved"
@@ -14543,7 +14547,7 @@ msgstr "Zobrazit všechny štítky"
 msgid "Show introduction"
 msgstr "Zobrazit úvod"
 
-#: src/components/settings/AuditLogsCard.tsx:353
+#: src/components/settings/AuditLogsCard.tsx:388
 msgid "Show IP addresses"
 msgstr "Show IP addresses"
 
@@ -14650,7 +14654,7 @@ msgstr "Ukázka"
 msgid "Showing {0} of {1}"
 msgstr "Showing {0} of {1}"
 
-#: src/components/settings/AuditLogsCard.tsx:523
+#: src/components/settings/AuditLogsCard.tsx:558
 msgid "Showing {displayFrom}–{displayTo}"
 msgstr "Zobrazeno {displayFrom}–{displayTo}"
 
@@ -15263,7 +15267,7 @@ msgstr "Odesláno textem"
 msgid "Subscribe to report notifications."
 msgstr "Přihlaste se k odběru upozornění na zprávy."
 
-#: src/components/settings/AuditLogsCard.tsx:77
+#: src/components/settings/AuditLogsCard.tsx:78
 msgid "Succeeded"
 msgstr "Úspěšné"
 
@@ -15454,7 +15458,7 @@ msgid "Switching to another tool"
 msgstr "Přecházím na jiný nástroj"
 
 #: src/components/settings/ColorSchemeSettingsCard.tsx:43
-#: src/components/settings/AuditLogsCard.tsx:83
+#: src/components/settings/AuditLogsCard.tsx:85
 msgid "System"
 msgstr "Systém"
 
@@ -16837,7 +16841,7 @@ msgstr "Tier"
 msgid "Tier changed"
 msgstr "Úroveň změněna"
 
-#: src/components/settings/AuditLogsCard.tsx:376
+#: src/components/settings/AuditLogsCard.tsx:411
 #: src/components/report/ScheduleDateTimePicker.tsx:95
 msgid "Time"
 msgstr "Time"
@@ -17419,7 +17423,7 @@ msgid "Undo withdrawal"
 msgstr "Zrušit stažení"
 
 #: src/routes/admin/aiCostBreakdown.ts:41
-#: src/components/settings/AuditLogsCard.tsx:84
+#: src/components/settings/AuditLogsCard.tsx:86
 #: src/components/project/ProjectSharingModal.tsx:360
 #: src/components/project/ProjectListItem.tsx:97
 #: src/components/project/ProjectListItem.tsx:258
@@ -18486,7 +18490,7 @@ msgstr "O čem to je, kdo se účastní a kde? Můžete také vložit program ne
 #~ msgid "What is it?"
 #~ msgstr "O co jde?"
 
-#: src/components/settings/AuditLogsCard.tsx:227
+#: src/components/settings/AuditLogsCard.tsx:239
 msgid "What people in this organisation did in dembrane."
 msgstr "Co lidé z této organizace dělali v dembrane."
 
@@ -18804,7 +18808,7 @@ msgstr "Pracujeme na vaší odpovědi..."
 #: src/features/sidebar/hooks/useSearchHits.ts:166
 #: src/components/workspace/OrganisationUsageRollup.tsx:382
 #: src/components/workspace/OrganisationProjectsTable.tsx:215
-#: src/components/settings/AuditLogsCard.tsx:333
+#: src/components/settings/AuditLogsCard.tsx:368
 #: src/components/chat/TemplatesModal.tsx:582
 msgid "Workspace"
 msgstr "Workspace"

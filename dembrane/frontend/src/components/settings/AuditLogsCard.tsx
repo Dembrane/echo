@@ -27,6 +27,7 @@ import {
 	DownloadSimpleIcon,
 	FileCsvIcon,
 	FileJsIcon,
+	FunnelIcon,
 } from "@phosphor-icons/react";
 import { useState } from "react";
 import { toast } from "@/components/common/Toaster";
@@ -153,6 +154,8 @@ export const AuditLogsCard = () => {
 	const [cursors, setCursors] = useState<(number | null)[]>([null]);
 	const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
 	const [showIps, setShowIps] = useState(false);
+	// A phone folds the filters away, so the entries start on the first screen.
+	const [filtersOpen, setFiltersOpen] = useState(false);
 	const pageIndex = cursors.length - 1;
 
 	const own = useAuditLogMetadata(null);
@@ -163,6 +166,14 @@ export const AuditLogsCard = () => {
 	const ready = chosen !== null || !own.isLoading;
 	const metadata = useAuditLogMetadata(orgId, ready);
 	const current: AuditLogFilters = { ...filters, orgId };
+	const activeFilters = [
+		filters.from,
+		filters.to,
+		filters.person,
+		filters.actions.length,
+		filters.workspaceId,
+		filters.projectId,
+	].filter(Boolean).length;
 
 	const { data, error, isError, isFetching, isLoading, refetch } =
 		useAuditLogsQuery({
@@ -292,7 +303,30 @@ export const AuditLogsCard = () => {
 					</Group>
 				) : null}
 
-				<Group align="flex-end" gap="md" wrap="wrap">
+				<Button
+					variant="default"
+					hiddenFrom="sm"
+					className="self-start"
+					leftSection={<FunnelIcon size={16} />}
+					rightSection={
+						activeFilters > 0 ? (
+							<Badge size="sm" circle>
+								{activeFilters}
+							</Badge>
+						) : null
+					}
+					aria-expanded={filtersOpen}
+					onClick={() => setFiltersOpen((open) => !open)}
+				>
+					<Trans>Filters</Trans>
+				</Button>
+
+				<Group
+					align="flex-end"
+					gap="md"
+					wrap="wrap"
+					visibleFrom={filtersOpen ? undefined : "sm"}
+				>
 					<TextInput
 						type="date"
 						label={t`First day`}
