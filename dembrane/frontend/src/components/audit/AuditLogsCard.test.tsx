@@ -21,6 +21,7 @@ const entry = (over: Partial<AuditLogEntry>): AuditLogEntry => ({
 	object_label: "Project",
 	object_name: "Quay plans",
 	object_type: "project",
+	org_id: "o1",
 	project_id: PROJECT,
 	project_name: "Quay plans",
 	result: "ok",
@@ -111,6 +112,29 @@ describe("AuditLogsCard", () => {
 		const row = within(unnamed as HTMLElement);
 		expect(row.getByText("Conversation 11dbf5c4")).toBeDefined();
 		expect(row.getByText("Harbour / Quay plans")).toBeDefined();
+	});
+
+	it("calls an organisation's own setting by what it is", async () => {
+		items.push(
+			entry({
+				action: "session_policy.update",
+				action_label: "Change time-outs",
+				id: 3,
+				object_id: "o1",
+				object_label: "Time-outs",
+				object_name: null,
+				object_type: "session_policy",
+				project_id: null,
+				project_name: null,
+				workspace_id: null,
+				workspace_name: null,
+			}),
+		);
+		renderCard();
+		const rows = await screen.findAllByRole("row");
+		const row = within(rows.at(-1) as HTMLElement);
+		expect(row.getByText("Time-outs")).toBeDefined();
+		items.pop();
 	});
 
 	it("stacks the entries on a phone instead of a table", async () => {

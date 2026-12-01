@@ -175,8 +175,12 @@ const ActedOn = ({
 					className="break-words"
 					title={id}
 				>
-					{/* The end of an id: items made close together share its start. */}
-					{name ?? `${entry.object_label} ${id.slice(-8)}`}
+					{/* The end of an id: items made close together share its start. A setting
+					    the organisation has one of carries its id and needs no telling apart. */}
+					{name ??
+						(id === entry.org_id
+							? entry.object_label
+							: `${entry.object_label} ${id.slice(-8)}`)}
 				</Text>
 			) : null}
 			{below ? (

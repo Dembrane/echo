@@ -20,6 +20,8 @@ export interface AuditLogEntry {
 	object_id: string | null;
 	/** What the object is called; null when it has no name or is gone without one. */
 	object_name: string | null;
+	/** The organisation whose trail holds the entry. */
+	org_id: string | null;
 	result: "ok" | "denied" | "failed";
 	status: number;
 	ip: string | null;
