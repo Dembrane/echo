@@ -13,11 +13,11 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:117
+#: src/components/organisation/microsoft/Enforcement.tsx:122
 msgid "{accounts, plural, one {# account on your verified domains will have to log in with Microsoft.} other {# accounts on your verified domains will have to log in with Microsoft.}}"
 msgstr "{accounts, plural, one {# cuenta en tus dominios verificados tendrá que iniciar sesión con Microsoft.} other {# cuentas en tus dominios verificados tendrán que iniciar sesión con Microsoft.}}"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:126
+#: src/components/organisation/microsoft/Enforcement.tsx:131
 msgid "{outside, plural, one {# of them is not in this organisation.} other {# of them are not in this organisation.}}"
 msgstr "{outside, plural, one {# de ellas no está en esta organización.} other {# de ellas no están en esta organización.}}"
 
@@ -104,7 +104,7 @@ msgstr "Primero prueba tú el inicio de sesión."
 msgid "First verify a domain."
 msgstr "Primero verifica un dominio."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:172
+#: src/components/organisation/microsoft/Enforcement.tsx:177
 msgid "If the Microsoft setup stops working, nobody on your domains can log in until dembrane support turns the requirement off."
 msgstr "Si la configuración de Microsoft deja de funcionar, nadie en tus dominios podrá iniciar sesión hasta que el equipo de soporte de dembrane desactive el requisito."
 
@@ -160,7 +160,7 @@ msgstr "Las personas de este dominio ya no pueden iniciar sesión con Microsoft.
 msgid "People on this domain log in with their password again. Without any verified domain the requirement turns off."
 msgstr "Las personas de este dominio vuelven a iniciar sesión con su contraseña. Sin ningún dominio verificado, el requisito se desactiva."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:158
+#: src/components/organisation/microsoft/Enforcement.tsx:163
 msgid "People on your domains can use their password or an emailed code again. Microsoft sign-in keeps working."
 msgstr "Las personas de tus dominios pueden volver a usar su contraseña o un código por correo. El inicio de sesión con Microsoft sigue funcionando."
 
@@ -189,7 +189,7 @@ msgstr "Eliminar"
 msgid "Remove {removingName}?"
 msgstr "¿Eliminar {removingName}?"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:177
+#: src/components/organisation/microsoft/Enforcement.tsx:182
 msgid "Remove backup"
 msgstr "Eliminar copia de seguridad"
 
@@ -202,17 +202,17 @@ msgstr "Eliminar conexión"
 msgid "Remove the Microsoft connection?"
 msgstr "¿Eliminar la conexión con Microsoft?"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:170
+#: src/components/organisation/microsoft/Enforcement.tsx:175
 msgid "Remove the owners' backup?"
 msgstr "¿Eliminar la copia de seguridad de los propietarios?"
 
 #: src/components/organisation/microsoft/Enforcement.tsx:47
-#: src/components/organisation/microsoft/Enforcement.tsx:104
-#: src/components/organisation/microsoft/Enforcement.tsx:149
+#: src/components/organisation/microsoft/Enforcement.tsx:109
+#: src/components/organisation/microsoft/Enforcement.tsx:154
 msgid "Require Microsoft sign-in"
 msgstr "Exigir inicio de sesión con Microsoft"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:114
+#: src/components/organisation/microsoft/Enforcement.tsx:119
 msgid "Require Microsoft sign-in?"
 msgstr "¿Exigir inicio de sesión con Microsoft?"
 
@@ -238,11 +238,11 @@ msgid "Secret expiry date"
 msgstr "Fecha de caducidad del secreto"
 
 #: src/components/organisation/microsoft/Enforcement.tsx:90
-#: src/components/organisation/microsoft/Enforcement.tsx:163
+#: src/components/organisation/microsoft/Enforcement.tsx:168
 msgid "Stop requiring Microsoft"
 msgstr "Dejar de exigir Microsoft"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:156
+#: src/components/organisation/microsoft/Enforcement.tsx:161
 msgid "Stop requiring Microsoft sign-in?"
 msgstr "¿Dejar de exigir el inicio de sesión con Microsoft?"
 
@@ -282,7 +282,7 @@ msgstr "El secreto de cliente ha caducado, por lo que nadie puede iniciar sesió
 msgid "The client secret has expired. Add a new secret."
 msgstr "El secreto de cliente ha caducado. Añade un nuevo secreto."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:133
+#: src/components/organisation/microsoft/Enforcement.tsx:138
 msgid "The dembrane mobile app logs in with a password, so these people cannot log in there."
 msgstr "La app móvil de dembrane inicia sesión con contraseña, por lo que estas personas no podrán iniciar sesión ahí."
 
@@ -330,7 +330,7 @@ msgstr "No pudimos consultar el DNS del dominio. Vuelve a intentarlo en un minut
 msgid "We remind owners and admins 30 days before."
 msgstr "Avisamos a los propietarios y administradores 30 días antes."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:140
+#: src/components/organisation/microsoft/Enforcement.tsx:145
 msgid "You keep your password and two-step code as a backup."
 msgstr "Conservas tu contraseña y el código en dos pasos como respaldo."
 
@@ -338,6 +338,6 @@ msgstr "Conservas tu contraseña y el código en dos pasos como respaldo."
 msgid "You signed in with an account from another tenant. Use an account from the tenant you entered."
 msgstr "Has iniciado sesión con una cuenta de otro inquilino. Usa una cuenta del inquilino que has indicado."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:144
+#: src/components/organisation/microsoft/Enforcement.tsx:149
 msgid "You will have to log in with Microsoft too."
 msgstr "Tú también tendrás que iniciar sesión con Microsoft."

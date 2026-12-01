@@ -100,6 +100,11 @@ export const Enforcement = ({
 							})
 						}
 						data-testid="sso-require"
+						// The Dutch label is wider than the column on a phone.
+						h="auto"
+						mih="var(--button-height)"
+						py={6}
+						styles={{ label: { whiteSpace: "normal" } }}
 					>
 						<Trans>Require Microsoft sign-in</Trans>
 					</Button>

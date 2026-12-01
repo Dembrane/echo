@@ -13,11 +13,11 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:117
+#: src/components/organisation/microsoft/Enforcement.tsx:122
 msgid "{accounts, plural, one {# account on your verified domains will have to log in with Microsoft.} other {# accounts on your verified domains will have to log in with Microsoft.}}"
 msgstr "{accounts, plural, one {# обліковому запису на ваших підтверджених доменах доведеться входити через Microsoft.} few {# обліковим записам на ваших підтверджених доменах доведеться входити через Microsoft.} other {# обліковим записам на ваших підтверджених доменах доведеться входити через Microsoft.}}"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:126
+#: src/components/organisation/microsoft/Enforcement.tsx:131
 msgid "{outside, plural, one {# of them is not in this organisation.} other {# of them are not in this organisation.}}"
 msgstr "{outside, plural, one {# з них не належить до цієї організації.} few {# з них не належать до цієї організації.} other {# з них не належать до цієї організації.}}"
 
@@ -104,7 +104,7 @@ msgstr "Спочатку перевірте вхід самостійно."
 msgid "First verify a domain."
 msgstr "Спочатку підтвердьте домен."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:172
+#: src/components/organisation/microsoft/Enforcement.tsx:177
 msgid "If the Microsoft setup stops working, nobody on your domains can log in until dembrane support turns the requirement off."
 msgstr "Якщо налаштування Microsoft перестане працювати, ніхто з ваших доменів не зможе увійти, доки підтримка dembrane не скасує цю вимогу."
 
@@ -160,7 +160,7 @@ msgstr "Користувачі з цього домену більше не мо
 msgid "People on this domain log in with their password again. Without any verified domain the requirement turns off."
 msgstr "Користувачі з цього домену знову входять за паролем. Без підтверджених доменів ця вимога вимикається."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:158
+#: src/components/organisation/microsoft/Enforcement.tsx:163
 msgid "People on your domains can use their password or an emailed code again. Microsoft sign-in keeps working."
 msgstr "Користувачі з ваших доменів знову можуть використовувати пароль або код з електронного листа. Вхід через Microsoft продовжує працювати."
 
@@ -189,7 +189,7 @@ msgstr "Remove"
 msgid "Remove {removingName}?"
 msgstr "Вилучити {removingName}?"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:177
+#: src/components/organisation/microsoft/Enforcement.tsx:182
 msgid "Remove backup"
 msgstr "Вилучити резервний спосіб"
 
@@ -202,17 +202,17 @@ msgstr "Вилучити підключення"
 msgid "Remove the Microsoft connection?"
 msgstr "Вилучити підключення до Microsoft?"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:170
+#: src/components/organisation/microsoft/Enforcement.tsx:175
 msgid "Remove the owners' backup?"
 msgstr "Вилучити резервний спосіб для власників?"
 
 #: src/components/organisation/microsoft/Enforcement.tsx:47
-#: src/components/organisation/microsoft/Enforcement.tsx:104
-#: src/components/organisation/microsoft/Enforcement.tsx:149
+#: src/components/organisation/microsoft/Enforcement.tsx:109
+#: src/components/organisation/microsoft/Enforcement.tsx:154
 msgid "Require Microsoft sign-in"
 msgstr "Вимагати вхід через Microsoft"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:114
+#: src/components/organisation/microsoft/Enforcement.tsx:119
 msgid "Require Microsoft sign-in?"
 msgstr "Вимагати вхід через Microsoft?"
 
@@ -238,11 +238,11 @@ msgid "Secret expiry date"
 msgstr "Дата завершення дії секретного ключа"
 
 #: src/components/organisation/microsoft/Enforcement.tsx:90
-#: src/components/organisation/microsoft/Enforcement.tsx:163
+#: src/components/organisation/microsoft/Enforcement.tsx:168
 msgid "Stop requiring Microsoft"
 msgstr "Більше не вимагати вхід через Microsoft"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:156
+#: src/components/organisation/microsoft/Enforcement.tsx:161
 msgid "Stop requiring Microsoft sign-in?"
 msgstr "Припинити вимагати вхід через Microsoft?"
 
@@ -282,7 +282,7 @@ msgstr "Термін дії секретного ключа клієнта ми�
 msgid "The client secret has expired. Add a new secret."
 msgstr "Термін дії секретного ключа клієнта минув. Додайте новий ключ."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:133
+#: src/components/organisation/microsoft/Enforcement.tsx:138
 msgid "The dembrane mobile app logs in with a password, so these people cannot log in there."
 msgstr "Мобільний застосунок dembrane використовує вхід за паролем, тому ці люди не зможуть увійти туди."
 
@@ -330,7 +330,7 @@ msgstr "Не вдалося перевірити DNS домену. Спробу�
 msgid "We remind owners and admins 30 days before."
 msgstr "Ми нагадаємо власникам і адміністраторам за 30 днів."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:140
+#: src/components/organisation/microsoft/Enforcement.tsx:145
 msgid "You keep your password and two-step code as a backup."
 msgstr "Ви зберігаєте пароль і двоетапний код як резервний варіант."
 
@@ -338,6 +338,6 @@ msgstr "Ви зберігаєте пароль і двоетапний код я
 msgid "You signed in with an account from another tenant. Use an account from the tenant you entered."
 msgstr "Ви увійшли через обліковий запис іншого клієнта (tenant). Скористайтеся обліковим записом із вказаного клієнта."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:144
+#: src/components/organisation/microsoft/Enforcement.tsx:149
 msgid "You will have to log in with Microsoft too."
 msgstr "Вам також доведеться увійти через Microsoft."
