@@ -1,3 +1,4 @@
+import { i18n } from "@lingui/core";
 import { t } from "@lingui/core/macro";
 import { Plural, Trans } from "@lingui/react/macro";
 import {
@@ -30,8 +31,8 @@ import {
 	PrinterIcon,
 	TrashIcon,
 } from "@phosphor-icons/react";
+import { formatDistanceToNow } from "date-fns";
 import dayjs from "dayjs";
-import relativeTime from "dayjs/plugin/relativeTime";
 import posthog from "posthog-js";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
@@ -78,10 +79,13 @@ import focusOptionsData from "@/data/reportFocusOptions.json";
 import useCopyToRichText from "@/hooks/useCopyToRichText";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useWorkspace } from "@/hooks/useWorkspace";
-import { offers } from "@/lib/roles";
+import {
+	mayCreateReports,
+	mayEditProjects,
+	mayPublishReports,
+	offers,
+} from "@/lib/roles";
 import { testId } from "@/lib/testUtils";
-
-dayjs.extend(relativeTime);
 
 /** Parse user_instructions into readable labels for the tooltip. */
 function formatGuidedTooltip(instructions: string, language: string): string {
@@ -235,6 +239,7 @@ const ReportProgressView = ({
 	const { progress } = useReportProgress(projectId, reportId);
 	const { mutate: updateReport, isPending: isCancelling } =
 		useUpdateProjectReportMutation();
+	const { workspace } = useWorkspace();
 
 	const progressMessage =
 		progress?.message ?? t`Report generation in progress...`;
@@ -273,17 +278,19 @@ const ReportProgressView = ({
 				isLoading={true}
 				startFrom={startFrom}
 			/>
-			<Group justify="flex-start" mt="md">
-				<Button
-					variant="subtle"
-					color="gray"
-					onClick={handleCancel}
-					loading={isCancelling}
-					{...testId("report-cancel-button")}
-				>
-					<Trans>Cancel</Trans>
-				</Button>
-			</Group>
+			{mayEditProjects(workspace) && (
+				<Group justify="flex-start" mt="md">
+					<Button
+						variant="subtle"
+						color="gray"
+						onClick={handleCancel}
+						loading={isCancelling}
+						{...testId("report-cancel-button")}
+					>
+						<Trans>Cancel</Trans>
+					</Button>
+				</Group>
+			)}
 		</Stack>
 	);
 };
@@ -314,12 +321,13 @@ function VersionItem({
 		: null;
 
 	// Relative time for a compact display
-	const timeAgo =
+	const when =
 		isScheduled && report.scheduled_at
-			? dayjs(report.scheduled_at).fromNow()
-			: report.date_created
-				? dayjs(report.date_created).fromNow()
-				: "";
+			? report.scheduled_at
+			: report.date_created;
+	const timeAgo = when
+		? formatDistanceToNow(new Date(when), { addSuffix: true })
+		: "";
 
 	// Status badge logic — published/scheduled/generating always show their status.
 	// "custom" only shows for archived reports with instructions. Hide badge for plain older archived.
@@ -407,6 +415,11 @@ function ScheduledReportView({
 		error: rescheduleError,
 	} = useUpdateProjectReportMutation();
 	const [showReschedule, setShowReschedule] = useState(false);
+	const { workspace } = useWorkspace();
+	const mayPublish = mayPublishReports(workspace);
+	const mayReschedule = mayEditProjects(workspace);
+	// Generating now cancels the schedule first.
+	const mayGenerateNow = mayPublish && mayCreateReports(workspace);
 	const [newDate, setNewDate] = useState<Date | null>(
 		report.scheduled_at ? new Date(report.scheduled_at) : null,
 	);
@@ -453,7 +466,13 @@ function ScheduledReportView({
 	};
 
 	const scheduledTime = report.scheduled_at
-		? dayjs(report.scheduled_at).format("ddd, MMM D [at] h:mm A")
+		? new Intl.DateTimeFormat(i18n.locale, {
+				day: "numeric",
+				hour: "numeric",
+				minute: "2-digit",
+				month: "short",
+				weekday: "short",
+			}).format(new Date(report.scheduled_at))
 		: "";
 
 	// Disable reschedule if less than 10 minutes until scheduled time
@@ -505,38 +524,44 @@ function ScheduledReportView({
 				</Stack>
 			) : (
 				<>
-					<Button
-						leftSection={<PlayIcon size={20} />}
-						onClick={handleGenerateNow}
-						loading={isCancelling || isCreating}
-					>
-						<Trans>Generate now</Trans>
-					</Button>
-					<Group gap="xs" justify="flex-start">
-						<Tooltip
-							label={t`Cannot reschedule within 10 minutes of the scheduled time`}
-							disabled={canReschedule}
-						>
-							<Box>
-								<Button
-									variant="subtle"
-									color="gray"
-									size="xs"
-									disabled={!canReschedule}
-									onClick={() => setShowReschedule(true)}
-								>
-									<Trans>Reschedule</Trans>
-								</Button>
-							</Box>
-						</Tooltip>
+					{mayGenerateNow && (
 						<Button
-							variant="subtle"
-							color="gray"
-							size="xs"
-							onClick={handleCancelSchedule}
+							leftSection={<PlayIcon size={20} />}
+							onClick={handleGenerateNow}
+							loading={isCancelling || isCreating}
 						>
-							<Trans>Cancel schedule</Trans>
+							<Trans>Generate now</Trans>
 						</Button>
+					)}
+					<Group gap="xs" justify="flex-start">
+						{mayReschedule && (
+							<Tooltip
+								label={t`Cannot reschedule within 10 minutes of the scheduled time`}
+								disabled={canReschedule}
+							>
+								<Box>
+									<Button
+										variant="subtle"
+										color="gray"
+										size="xs"
+										disabled={!canReschedule}
+										onClick={() => setShowReschedule(true)}
+									>
+										<Trans>Reschedule</Trans>
+									</Button>
+								</Box>
+							</Tooltip>
+						)}
+						{mayPublish && (
+							<Button
+								variant="subtle"
+								color="gray"
+								size="xs"
+								onClick={handleCancelSchedule}
+							>
+								<Trans>Cancel schedule</Trans>
+							</Button>
+						)}
 					</Group>
 				</>
 			)}
@@ -659,6 +684,9 @@ export const ProjectReportRoute = () => {
 		useDeleteProjectReportMutation();
 	const { workspace } = useWorkspace();
 	const canDeleteReport = offers(workspace, "report:delete");
+	const canCreate = mayCreateReports(workspace);
+	const canPublish = mayPublishReports(workspace);
+	const canEdit = mayEditProjects(workspace);
 	const [modalOpened, { open, close }] = useDisclosure(false);
 	const [
 		deleteModalOpened,
@@ -760,10 +788,12 @@ export const ProjectReportRoute = () => {
 						title={failedReportAlert(latestReport).title}
 					>
 						{latestReport.status === "cancelled" ? (
-							<Trans>
-								Report generation was cancelled. You can start a new report
-								below.
-							</Trans>
+							canCreate && (
+								<Trans>
+									Report generation was cancelled. You can start a new report
+									below.
+								</Trans>
+							)
 						) : reportErrorText(latestReport) ? (
 							<Text size="sm">{reportErrorText(latestReport)}</Text>
 						) : (
@@ -771,7 +801,13 @@ export const ProjectReportRoute = () => {
 						)}
 					</CloseableAlert>
 				)}
-				<CreateReportForm onSuccess={() => {}} />
+				{canCreate ? (
+					<CreateReportForm onSuccess={() => {}} />
+				) : (
+					<Text size="sm" c="dimmed">
+						<Trans>No reports yet</Trans>
+					</Text>
+				)}
 			</ReportLayout>
 		);
 	}
@@ -833,7 +869,7 @@ export const ProjectReportRoute = () => {
 				rightSection={
 					<Group gap="xs">
 						{/* Update/New report */}
-						{data && (
+						{data && canCreate && (
 							<UpdateReportModalButton
 								reportId={data.id}
 								needsUpdate={!!doesReportNeedUpdate}
@@ -964,66 +1000,77 @@ export const ProjectReportRoute = () => {
 								<Stack gap={0}>
 									{/* Row 1: Share, and what else a host does with the report */}
 									<Group justify="flex-start" wrap="wrap" gap="xs" py="xs">
-										<ShareButton>
-											<ShareControls
-												isPublic={data.status === "published"}
-												pending={isUpdatingReport}
-												onPublicChange={setPublic}
-												description={t`Anyone with the link can read it. No login, and no transcripts.`}
-												settings={
-													<Switch
-														label={t`Include portal link`}
-														description={t`The report ends with an invitation to add your voice.`}
-														checked={includePortalLink}
-														disabled={isUpdatingReport}
-														onChange={(event) => {
-															const enabled = event.currentTarget.checked;
-															posthog.capture("report_made_public", {
-																enabled,
-																report_id: data.id,
-															});
-															updateReport({
-																payload: { show_portal_link: enabled },
-																projectId: projectId ?? "",
-																reportId: data.id,
-															});
-														}}
-														{...testId("report-include-portal-link-checkbox")}
-													/>
-												}
-												qr={
-													<QRShare
-														links={{ url: sharingLink }}
-														fileName="report"
-														onAction={(action) => {
-															if (action === "copy")
-																posthog.capture("report_link_copied", {
-																	report_id: data.id,
-																});
-														}}
-														extras={
-															<Button
-																{...shareAction}
-																component="a"
-																href={`${sharingLink}?print=true`}
-																target="_blank"
-																rel="noopener noreferrer"
-																leftSection={<PrinterIcon size={20} />}
-																onClick={() =>
-																	posthog.capture("report_exported", {
-																		method: "print",
+										{(canPublish || canEdit) && (
+											<ShareButton>
+												<ShareControls
+													isPublic={data.status === "published"}
+													pending={isUpdatingReport}
+													// Publishing takes one permission, taking it back another.
+													onPublicChange={
+														(data.status === "published" ? canEdit : canPublish)
+															? setPublic
+															: undefined
+													}
+													description={t`Anyone with the link can read it. No login, and no transcripts.`}
+													settings={
+														canEdit && (
+															<Switch
+																label={t`Include portal link`}
+																description={t`The report ends with an invitation to add your voice.`}
+																checked={includePortalLink}
+																disabled={isUpdatingReport}
+																onChange={(event) => {
+																	const enabled = event.currentTarget.checked;
+																	posthog.capture("report_made_public", {
+																		enabled,
 																		report_id: data.id,
-																	})
-																}
-																{...testId("report-print-button")}
-															>
-																<Trans>Download as PDF</Trans>
-															</Button>
-														}
-													/>
-												}
-											/>
-										</ShareButton>
+																	});
+																	updateReport({
+																		payload: { show_portal_link: enabled },
+																		projectId: projectId ?? "",
+																		reportId: data.id,
+																	});
+																}}
+																{...testId(
+																	"report-include-portal-link-checkbox",
+																)}
+															/>
+														)
+													}
+													qr={
+														<QRShare
+															links={{ url: sharingLink }}
+															fileName="report"
+															onAction={(action) => {
+																if (action === "copy")
+																	posthog.capture("report_link_copied", {
+																		report_id: data.id,
+																	});
+															}}
+															extras={
+																<Button
+																	{...shareAction}
+																	component="a"
+																	href={`${sharingLink}?print=true`}
+																	target="_blank"
+																	rel="noopener noreferrer"
+																	leftSection={<PrinterIcon size={20} />}
+																	onClick={() =>
+																		posthog.capture("report_exported", {
+																			method: "print",
+																			report_id: data.id,
+																		})
+																	}
+																	{...testId("report-print-button")}
+																>
+																	<Trans>Download as PDF</Trans>
+																</Button>
+															}
+														/>
+													}
+												/>
+											</ShareButton>
+										)}
 										<Menu shadow="md" position="bottom-start">
 											<Menu.Target>
 												<Tooltip label={t`More actions`}>
@@ -1131,13 +1178,15 @@ export const ProjectReportRoute = () => {
 
 										{/* View state controls — closest to preview */}
 										<Group gap="sm" wrap="nowrap">
-											<Switch
-												label={t`Edit mode`}
-												checked={isEditing}
-												onChange={() => setIsEditing(!isEditing)}
-												size="sm"
-												{...testId("report-editing-mode-toggle")}
-											/>
+											{canEdit && (
+												<Switch
+													label={t`Edit mode`}
+													checked={isEditing}
+													onChange={() => setIsEditing(!isEditing)}
+													size="sm"
+													{...testId("report-editing-mode-toggle")}
+												/>
+											)}
 											<Tooltip
 												label={fullscreen ? t`Exit fullscreen` : t`Fullscreen`}
 											>
@@ -1181,7 +1230,7 @@ export const ProjectReportRoute = () => {
 									<ReportRenderer
 										projectId={projectId ?? ""}
 										reportId={data.id}
-										isEditing={isEditing}
+										isEditing={isEditing && canEdit}
 										opts={{
 											contributeLink: data.show_portal_link
 												? contributionLink
@@ -1209,10 +1258,12 @@ export const ProjectReportRoute = () => {
 								title={failedReportAlert(latestReport).title}
 							>
 								{latestReport.status === "cancelled" ? (
-									<Trans>
-										Report generation was cancelled. You can start a new report
-										below.
-									</Trans>
+									canCreate && (
+										<Trans>
+											Report generation was cancelled. You can start a new
+											report below.
+										</Trans>
+									)
 								) : (
 									<>
 										{reportErrorText(latestReport) ? (
@@ -1222,13 +1273,15 @@ export const ProjectReportRoute = () => {
 												Something went wrong generating your report.
 											</Trans>
 										)}
-										<Text size="sm" c="dimmed" mt="xs">
-											<Trans>You can try again below.</Trans>
-										</Text>
+										{canCreate && (
+											<Text size="sm" c="dimmed" mt="xs">
+												<Trans>You can try again below.</Trans>
+											</Text>
+										)}
 									</>
 								)}
 							</Alert>
-							<CreateReportForm onSuccess={() => {}} />
+							{canCreate && <CreateReportForm onSuccess={() => {}} />}
 						</Stack>
 					) : (
 						<Stack>

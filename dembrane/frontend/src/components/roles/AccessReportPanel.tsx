@@ -11,6 +11,7 @@ import {
 	Text,
 	TextInput,
 	Title,
+	Tooltip,
 	VisuallyHidden,
 } from "@mantine/core";
 import { CheckIcon, DownloadSimpleIcon } from "@phosphor-icons/react";
@@ -44,6 +45,21 @@ const accessLabel = (access: AccessRow["access"]) =>
 		project_share: t`Project share`,
 		support: t`dembrane support visit`,
 	})[access];
+
+/** An address on one line, cut with an ellipsis where it does not fit; hover or tap shows it whole. */
+const Address = ({ value, dimmed }: { value: string; dimmed?: boolean }) => (
+	<Tooltip
+		label={value}
+		events={{ focus: true, hover: true, touch: true }}
+		multiline
+		maw="min(20rem, 90vw)"
+		className="break-all"
+	>
+		<Text size="sm" c={dimmed ? "dimmed" : undefined} truncate tabIndex={0}>
+			{value}
+		</Text>
+	</Tooltip>
+);
 
 const PeopleTable = ({ rows }: { rows: AccessRow[] }) => {
 	const { i18n } = useLingui();
@@ -111,11 +127,13 @@ const PeopleTable = ({ rows }: { rows: AccessRow[] }) => {
 									key={`${r.user_id}:${r.workspace_id}:${r.project_id}`}
 								>
 									<Table.Td>
-										<Text size="sm">{r.name || r.email}</Text>
-										{r.name && (
-											<Text size="sm" c="dimmed">
-												{r.email}
-											</Text>
+										{r.name ? (
+											<>
+												<Text size="sm">{r.name}</Text>
+												<Address value={r.email} dimmed />
+											</>
+										) : (
+											<Address value={r.email} />
 										)}
 									</Table.Td>
 									<Table.Td>

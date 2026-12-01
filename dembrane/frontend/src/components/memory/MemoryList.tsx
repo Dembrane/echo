@@ -19,6 +19,8 @@ type MemoryListProps = {
 	isLoading: boolean;
 	isError: boolean;
 	emptyText?: string;
+	/** Off when the reader may not remove what is listed. */
+	canRemove?: boolean;
 };
 
 /**
@@ -31,6 +33,7 @@ export const MemoryList = ({
 	isLoading,
 	isError,
 	emptyText,
+	canRemove = true,
 }: MemoryListProps) => {
 	const deleteMutation = useDeleteMemoryMutation();
 	const [toRemove, setToRemove] = useState<AgentMemory | null>(null);
@@ -97,15 +100,17 @@ export const MemoryList = ({
 							</Text>
 						)}
 					</Stack>
-					<Button
-						variant="subtle"
-						size="compact-sm"
-						color="red"
-						onClick={() => setToRemove(memory)}
-						className="shrink-0"
-					>
-						<Trans>Remove</Trans>
-					</Button>
+					{canRemove && (
+						<Button
+							variant="subtle"
+							size="compact-sm"
+							color="red"
+							onClick={() => setToRemove(memory)}
+							className="shrink-0"
+						>
+							<Trans>Remove</Trans>
+						</Button>
+					)}
 				</Group>
 			))}
 

@@ -36,7 +36,7 @@ import type {
 	MonitorTimelineStep,
 } from "@/hooks/useConversationMonitor";
 import { useWorkspace } from "@/hooks/useWorkspace";
-import { mayDeleteConversations } from "@/lib/roles";
+import { mayDeleteConversations, maySee } from "@/lib/roles";
 import { isProblemState, StatePill } from "./StatePill";
 
 const relativeTime = (stamp: string): string => {
@@ -114,6 +114,7 @@ const ConversationDrilldown = ({
 	const updateTags = useUpdateConversationTagsMutation();
 	const del = useDeleteConversationByIdMutation();
 	const { workspace } = useWorkspace();
+	const canEdit = maySee(workspace, "project:update");
 
 	// Project tags for the editor (minimal payload: id + text + sort).
 	const { data: project } = useProjectById({
@@ -202,6 +203,7 @@ const ConversationDrilldown = ({
 			<TextInput
 				label={t`Participant name`}
 				value={name}
+				readOnly={!canEdit}
 				onChange={(event) => setName(event.currentTarget.value)}
 				onBlur={() => {
 					if (name.trim() !== (conversation.label ?? "").trim()) saveName();
@@ -215,8 +217,9 @@ const ConversationDrilldown = ({
 					data={tagOptions}
 					value={tagIds}
 					onChange={saveTags}
+					readOnly={!canEdit}
 					searchable
-					clearable
+					clearable={canEdit}
 				/>
 			)}
 

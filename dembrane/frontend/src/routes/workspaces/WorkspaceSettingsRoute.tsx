@@ -821,7 +821,10 @@ export const WorkspaceSettingsRoute = () => {
 									<Divider />
 									{/* Read by the chat's policy: a read-only support visit has no chat. */}
 									{settings.my_policies?.includes("chat:use") && (
-										<WorkspaceMemorySection workspaceId={workspaceId} />
+										<WorkspaceMemorySection
+											workspaceId={workspaceId}
+											canRemove={canEditSettings}
+										/>
 									)}
 									<WorkspaceMethodologiesSection
 										workspaceId={workspaceId}

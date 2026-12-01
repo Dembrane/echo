@@ -198,7 +198,8 @@ export function ShareControls({
 	children,
 }: {
 	isPublic: boolean;
-	onPublicChange: (value: boolean) => void;
+	/** Left out when the reader may not change whether the page is public. */
+	onPublicChange?: (value: boolean) => void;
 	pending?: boolean;
 	description: string;
 	/** Settings that only apply to a public page, under the switch. */
@@ -210,14 +211,16 @@ export function ShareControls({
 }) {
 	return (
 		<Stack gap="md" {...testId("share-controls")}>
-			<Switch
-				label={t`Public page`}
-				description={description}
-				checked={isPublic}
-				disabled={pending}
-				onChange={(event) => onPublicChange(event.currentTarget.checked)}
-				{...testId("share-public-toggle")}
-			/>
+			{onPublicChange && (
+				<Switch
+					label={t`Public page`}
+					description={description}
+					checked={isPublic}
+					disabled={pending}
+					onChange={(event) => onPublicChange(event.currentTarget.checked)}
+					{...testId("share-public-toggle")}
+				/>
+			)}
 			{isPublic && settings}
 			{isPublic && qr}
 			{children}

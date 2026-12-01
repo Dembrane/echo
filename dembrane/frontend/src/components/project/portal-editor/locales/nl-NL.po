@@ -48,7 +48,7 @@ msgstr "Over Probeer het"
 msgid "Add topic"
 msgstr "Onderwerp toevoegen"
 
-#: src/components/project/advanced/ProjectAdvancedRoute.tsx:63
+#: src/components/project/advanced/ProjectAdvancedRoute.tsx:62
 msgid "Advanced"
 msgstr "Geavanceerd"
 
@@ -96,7 +96,7 @@ msgstr "Automatisch titels genereren"
 msgid "Automatically generate a short topic-based title for each conversation after summarization. The title describes what was discussed, not who participated. The participant's original name is preserved separately, if they provided one."
 msgstr "Automatisch een korte onderwerp-gebaseerde titel genereren voor elk gesprek na samenvatting. De titel beschrijft wat er werd besproken, niet wie deelnemde. De oorspronkelijke naam van de deelnemer wordt apart bewaard, als ze er een had."
 
-#: src/components/project/advanced/ProjectAdvancedRoute.tsx:66
+#: src/components/project/advanced/ProjectAdvancedRoute.tsx:65
 msgid "Automation, early features, and moving or deleting this project."
 msgstr "Automatisering, vroege functies, en dit project verplaatsen of verwijderen."
 
@@ -231,7 +231,7 @@ msgstr "Engels"
 
 #: src/components/project/portal-editor/PortalEditorRoute.tsx:59
 #: src/components/project/brief/ProjectBriefRoute.tsx:83
-#: src/components/project/advanced/ProjectAdvancedRoute.tsx:74
+#: src/components/project/advanced/ProjectAdvancedRoute.tsx:73
 msgid "Error loading project"
 msgstr "Fout bij laden van project"
 
@@ -402,7 +402,7 @@ msgstr "Eén vraag"
 msgid "One sample cannot show what Explore takes from other conversations."
 msgstr "Eén voorbeeld kan niet laten zien wat Verkennen uit andere gesprekken haalt."
 
-#: src/components/project/advanced/ProjectAdvancedRoute.tsx:86
+#: src/components/project/advanced/ProjectAdvancedRoute.tsx:85
 msgid "Only workspace admins can manage project automation."
 msgstr "Alleen werkruimtebeheerders kunnen projectautomatisering beheren."
 
@@ -638,11 +638,11 @@ msgstr "Verifiëren"
 msgid "Verify topics"
 msgstr "Onderwerpen voor Verifiëren"
 
-#: src/components/project/advanced/ProjectAdvancedRoute.tsx:98
+#: src/components/project/advanced/ProjectAdvancedRoute.tsx:97
 msgid "Webhooks"
 msgstr "Webhooks"
 
-#: src/components/project/advanced/ProjectAdvancedRoute.tsx:81
+#: src/components/project/advanced/ProjectAdvancedRoute.tsx:80
 msgid "Webhooks are not enabled for this environment."
 msgstr "Webhooks zijn niet ingeschakeld voor deze omgeving."
 

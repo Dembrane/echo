@@ -20,7 +20,7 @@ import { useProjectById } from "@/components/project/hooks";
 import { ENABLE_CANVAS, ENABLE_MONITOR, ENABLE_PRESENT } from "@/config";
 import { useToolStatuses } from "@/features/processes/store";
 import { useWorkspace } from "@/hooks/useWorkspace";
-import { mayUseChat } from "@/lib/roles";
+import { maySee, mayUseChat } from "@/lib/roles";
 import { BackButton } from "../../primitives/BackButton";
 import { NavItem } from "../../primitives/NavItem";
 
@@ -34,6 +34,8 @@ export const ProjectHomeView = () => {
 	// Observers are read-only and have no chat access. Hide the Ask tab and skip
 	// its count query (it 403s for them); passing "" disables the query.
 	const isObserver = !!workspace && !mayUseChat(workspace);
+	const readsConversations = maySee(workspace, "conversation:read");
+	const readsReports = maySee(workspace, "report:view");
 	// Fetch by id so the project name renders even when the workspace
 	// context hasn't yet synced from the URL (saves a one-tick flash).
 	const projectQuery = useProjectById({
@@ -92,13 +94,15 @@ export const ProjectHomeView = () => {
 					badge={chatsCountQuery.data || undefined}
 				/>
 			)}
-			<NavItem
-				to={`${base}/conversations`}
-				label={<Trans>Conversations</Trans>}
-				process={{ status: processes.conversations, tool: "conversations" }}
-				icon={ChatCircleTextIcon}
-				badge={conversationsCountQuery.data || undefined}
-			/>
+			{readsConversations && (
+				<NavItem
+					to={`${base}/conversations`}
+					label={<Trans>Conversations</Trans>}
+					process={{ status: processes.conversations, tool: "conversations" }}
+					icon={ChatCircleTextIcon}
+					badge={conversationsCountQuery.data || undefined}
+				/>
+			)}
 			<NavItem
 				to={`${base}/portal/welcome`}
 				label={<Trans>Portal editor</Trans>}
@@ -107,7 +111,7 @@ export const ProjectHomeView = () => {
 				pushes
 			/>
 			<div className="mt-2 flex flex-col gap-0.5">
-				{ENABLE_MONITOR && (
+				{ENABLE_MONITOR && readsConversations && (
 					<NavItem
 						to={`${base}/monitor`}
 						label={<Trans>Monitor</Trans>}
@@ -115,7 +119,8 @@ export const ProjectHomeView = () => {
 						badge={<Trans>Beta</Trans>}
 					/>
 				)}
-				{ENABLE_PRESENT && (
+				{/* The room screen reads the conversations too. */}
+				{ENABLE_PRESENT && readsReports && readsConversations && (
 					<NavItem
 						to={`${base}/present`}
 						label={<Trans>Present</Trans>}
@@ -128,41 +133,52 @@ export const ProjectHomeView = () => {
 			{/* Library is the canvas surface: the env flag mounts the routes,
 			    but each project also opts in via the experimental toggle in
 			    project settings (is_canvas_enabled). */}
-			{!ENABLE_PRESENT && ENABLE_CANVAS && project?.is_canvas_enabled && (
-				<NavItem
-					to={`${base}/library`}
-					label={<Trans>Library</Trans>}
-					icon={BooksIcon}
-					active={libraryActive}
-				/>
-			)}
+			{!ENABLE_PRESENT &&
+				ENABLE_CANVAS &&
+				project?.is_canvas_enabled &&
+				readsReports &&
+				readsConversations && (
+					<NavItem
+						to={`${base}/library`}
+						label={<Trans>Library</Trans>}
+						icon={BooksIcon}
+						active={libraryActive}
+					/>
+				)}
 			{/* Popcorn lives in the Library but earns a shortcut. Before the
 			    project opts in, the page itself explains and offers to turn it on. */}
-			{!ENABLE_PRESENT && ENABLE_CANVAS && (
-				<NavItem
-					to={`${base}/library/popcorn`}
-					label={<Trans>Popcorn</Trans>}
-					icon={PopcornIcon}
-					badge={<Trans>Beta</Trans>}
-					active={popcornActive}
-				/>
-			)}
+			{!ENABLE_PRESENT &&
+				ENABLE_CANVAS &&
+				readsReports &&
+				readsConversations && (
+					<NavItem
+						to={`${base}/library/popcorn`}
+						label={<Trans>Popcorn</Trans>}
+						icon={PopcornIcon}
+						badge={<Trans>Beta</Trans>}
+						active={popcornActive}
+					/>
+				)}
 			<div className="mt-2 flex flex-col gap-0.5">
 				{/* Map takes Analysis's place in the sidebar; /analysis stays
 				    routed for existing links but is not listed. */}
-				<NavItem
-					to={`${base}/map`}
-					label={<Trans>Map</Trans>}
-					process={{ status: processes.map, tool: "map" }}
-					icon={GraphIcon}
-					badge={<Trans>Beta</Trans>}
-				/>
-				<NavItem
-					to={`${base}/report`}
-					label={<Trans>Report</Trans>}
-					process={{ status: processes.report, tool: "report" }}
-					icon={FileTextIcon}
-				/>
+				{readsConversations && (
+					<NavItem
+						to={`${base}/map`}
+						label={<Trans>Map</Trans>}
+						process={{ status: processes.map, tool: "map" }}
+						icon={GraphIcon}
+						badge={<Trans>Beta</Trans>}
+					/>
+				)}
+				{readsReports && (
+					<NavItem
+						to={`${base}/report`}
+						label={<Trans>Report</Trans>}
+						process={{ status: processes.report, tool: "report" }}
+						icon={FileTextIcon}
+					/>
+				)}
 			</div>
 			{/* Who has access, usage, export and the rest (ECHO-1060). Webhooks moved from
 			    Automation to Manage, Advanced. */}

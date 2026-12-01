@@ -1905,9 +1905,12 @@ function OrganisationPersonCard({
 			const key = w.label as string;
 			counts.set(key, (counts.get(key) ?? 0) + 1);
 		}
-		return Array.from(counts.entries())
-			.map(([r, n]) => `${r} on ${n}`)
-			.join(" · ");
+		return (
+			Array.from(counts.entries())
+				// The role, and the number of workspaces it is held on.
+				.map(([r, n]) => t`${r} on ${n}`)
+				.join(" · ")
+		);
 	}, [reached, perWorkspace.length]);
 
 	const handleOrganisationRoleChange = (next: string) => {
