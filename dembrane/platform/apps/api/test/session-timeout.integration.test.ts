@@ -1,14 +1,22 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { Access, DrizzleAccessStore, MemoryStaffAudit } from "@dembrane/access";
 import { mintStaffKey } from "@dembrane/accounts";
-import { createAuth, DEVICE_ID_HEADER, forgetSessionPolicies } from "@dembrane/auth";
+import {
+  createAuth,
+  DEVICE_ID_HEADER,
+  followSessionPolicyChanges,
+  forgetSessionPolicies,
+  policyFor,
+} from "@dembrane/auth";
 import type { Billing } from "@dembrane/billing";
 import { loadConfig, publicValues } from "@dembrane/config";
 import { newId } from "@dembrane/core";
 import { createDb, migrate, schema } from "@dembrane/db";
+import { type FakeModelOptions, fakeModels } from "@dembrane/llm";
 import { MemoryMailer } from "@dembrane/mail";
 import { createLogger, initTracing } from "@dembrane/observability";
 import { MemoryRateCounter, RateLimiter } from "@dembrane/ratelimit";
+import { Hub } from "@dembrane/realtime";
 import { eq } from "drizzle-orm";
 import postgres from "postgres";
 import { buildApp } from "../src/app";
@@ -30,6 +38,7 @@ const loaded = loadConfig({
 const DASHBOARD = new URL(loaded.values.http.dashboardUrl).origin;
 const PORTAL = new URL(loaded.values.http.portalUrl).origin;
 const API = "http://localhost:8080";
+const RECHECK_MS = 50;
 
 interface SessionState {
   idle_minutes: number | null;
@@ -49,13 +58,15 @@ run("session time-outs", () => {
   setDefaultTimeout(60_000);
   let database: ReturnType<typeof createDb>;
   let app: ReturnType<typeof buildApp>;
+  let url: string;
+  const modelCalls: NonNullable<FakeModelOptions["calls"]> = [];
 
   beforeAll(async () => {
     const a = postgres(admin as string, { max: 1, onnotice: () => {} });
     await a.unsafe(`drop database if exists ${dbName} with (force)`);
     await a.unsafe(`create database ${dbName}`);
     await a.end();
-    const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${dbName}`;
+    url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${dbName}`;
     await migrate(url, { appEnv: "test" });
     database = createDb({ url, poolMax: 4 });
     const auth = createAuth({
@@ -78,7 +89,8 @@ run("session time-outs", () => {
       principalFor: principalLookup(database.db),
       access: new Access(new DrizzleAccessStore(database.db)),
       db: database.db,
-      models: {} as Deps["models"],
+      // Never answers, so a reply stays open until something ends it.
+      models: fakeModels({ delayMs: Number.POSITIVE_INFINITY, calls: modelCalls }),
       queue: { enqueue: async () => null },
       deliverWebhook: async () => ({ status: 200, text: "" }),
       identity: {} as Deps["identity"],
@@ -94,6 +106,7 @@ run("session time-outs", () => {
       media: {} as Deps["media"],
       transcriber: {} as Deps["transcriber"],
       hub: null,
+      streamRecheckMs: RECHECK_MS,
     });
   });
 
@@ -168,6 +181,17 @@ run("session time-outs", () => {
     )[0];
 
   const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000);
+
+  const ping = (headers: Record<string, string>, inputAgeMs = 0) =>
+    request("/api/v2/me/activity", {
+      method: "POST",
+      headers: { ...headers, "content-type": "application/json" },
+      body: JSON.stringify({ input_age_ms: inputAgeMs }),
+    });
+
+  /** How long ago the session was last active, in whole seconds. */
+  const idleSeconds = async (token: string) =>
+    Math.round((Date.now() - ((await sessionRow(token))?.lastActiveAt?.getTime() ?? 0)) / 1000);
 
   const age = (token: string, set: { createdAt?: Date; lastActiveAt?: Date | null }) =>
     database.db.update(schema.auth_session).set(set).where(eq(schema.auth_session.token, token));
@@ -263,7 +287,7 @@ run("session time-outs", () => {
     const who = await person({ idle: 15, absolute: 480 });
     const { token, headers } = await signIn(who.email);
     await age(token, { createdAt: ago(100), lastActiveAt: ago(14) });
-    const res = await request("/api/v2/me/activity", { method: "POST", headers });
+    const res = await ping(headers);
     expect(res.status).toBe(200);
     const state = (await res.json()) as SessionState;
     expect(state).toMatchObject({
@@ -279,11 +303,43 @@ run("session time-outs", () => {
     );
   });
 
+  test("a ping counts from the person's last input, at most a minute back", async () => {
+    const who = await person({ idle: 60 });
+    const { token, headers } = await signIn(who.email);
+    await age(token, { lastActiveAt: ago(30) });
+    const res = await ping(headers, 45_000);
+    expect(await idleSeconds(token)).toBeWithin(45, 48);
+    const state = (await res.json()) as SessionState;
+    expect(
+      Date.parse(state.idle_expires_at as string) - Date.parse(state.server_time),
+    ).toBeLessThanOrEqual(60 * 60_000 - 45_000);
+    await age(token, { lastActiveAt: ago(30) });
+    expect((await ping(headers, 3_600_000)).status).toBe(200);
+    expect(await idleSeconds(token)).toBeWithin(60, 63);
+  });
+
+  test("a ping about older input than another tab's takes nothing back", async () => {
+    const who = await person({ idle: 15 });
+    const { token, headers } = await signIn(who.email);
+    const last = ago(0.1);
+    await age(token, { lastActiveAt: last });
+    const state = (await (await ping(headers, 50_000)).json()) as SessionState;
+    expect((await sessionRow(token))?.lastActiveAt).toEqual(last);
+    expect(Date.parse(state.idle_expires_at as string)).toBe(last.getTime() + 15 * 60_000);
+  });
+
+  test("a ping has to say how old the input is", async () => {
+    const who = await person({ idle: 15 });
+    const { headers } = await signIn(who.email);
+    expect((await request("/api/v2/me/activity", { method: "POST", headers })).status).toBe(422);
+    expect((await ping(headers, -1)).status).toBe(422);
+  });
+
   test("a ping that comes too late does not bring the session back", async () => {
     const who = await person({ idle: 15 });
     const { token, headers } = await signIn(who.email);
     await age(token, { lastActiveAt: ago(16) });
-    await timedOut(await request("/api/v2/me/activity", { method: "POST", headers }), "idle");
+    await timedOut(await ping(headers), "idle");
     expect(await sessionRow(token)).toBeUndefined();
   });
 
@@ -301,6 +357,22 @@ run("session time-outs", () => {
     expect(res.status).toBe(401);
     expect(((await res.json()) as Refusal).code).toBe("session.timed_out");
     expect(await sessionRow(token)).toBeUndefined();
+  });
+
+  test("a browser's requests are not activity, whatever token header they carry", async () => {
+    const who = await person({ idle: 15 });
+    const { token, headers } = await signIn(who.email);
+    const last = ago(14);
+    await age(token, { lastActiveAt: last });
+    for (const authorization of [`Bearer ${token}`, "Bearer not.a-signature"]) {
+      const res = await request("/api/v2/me", { headers: { ...headers, authorization } });
+      expect(res.status).toBe(200);
+    }
+    expect((await sessionRow(token))?.lastActiveAt).toEqual(last);
+    // A cookie that signs nobody in, under another name, leaves a bearer client one.
+    const other = { authorization: `Bearer ${token}`, cookie: "theme=dark" };
+    expect((await request("/api/v2/me", { headers: other })).status).toBe(200);
+    expect(await idleSeconds(token)).toBeLessThan(5);
   });
 
   test("a staff API key has no time-out", async () => {
@@ -323,25 +395,62 @@ run("session time-outs", () => {
     expect(await sessionRow(key)).toBeDefined();
   });
 
-  test("a held sign-in is not timed out while the person chooses", async () => {
-    const who = await person({ idle: 5 });
+  const heldSignIn = async (limits: { idle?: number; absolute?: number }) => {
+    const who = await person(limits);
     const device = (n: number) => ({ [DEVICE_ID_HEADER]: `browser-number-000${n}` });
     await signIn(who.email, device(1));
     await signIn(who.email, device(2));
     const third = await signIn(who.email, device(3));
     expect((await sessionRow(third.token))?.held).toBe(true);
-    await age(third.token, { lastActiveAt: ago(30) });
-    const choices = await request("/api/auth/other-sessions", { headers: third.headers });
+    return third;
+  };
+
+  const choose = async (headers: Record<string, string>) => {
+    const choices = await request("/api/auth/other-sessions", { headers });
     expect(choices.status).toBe(200);
     const { devices } = (await choices.json()) as { devices: { id: string }[] };
-    const replaced = await request("/api/auth/other-sessions/replace-device", {
+    return request("/api/auth/other-sessions/replace-device", {
       method: "POST",
-      headers: { ...third.headers, "content-type": "application/json" },
+      headers: { ...headers, "content-type": "application/json" },
       body: JSON.stringify({ sessionId: devices[0]?.id }),
     });
-    expect(replaced.status).toBe(200);
-    // Released as active now, so the wait does not end it at once.
+  };
+
+  test("a held sign-in can choose within its limits and is active from then", async () => {
+    const third = await heldSignIn({ idle: 15, absolute: 480 });
+    await age(third.token, { createdAt: ago(14), lastActiveAt: ago(14) });
+    expect((await choose(third.headers)).status).toBe(200);
+    expect(await idleSeconds(third.token)).toBeLessThan(5);
     expect((await request("/api/v2/me", { headers: third.headers })).status).toBe(200);
+  });
+
+  test("a held sign-in is idle from the moment it signed in", async () => {
+    for (const path of ["/api/auth/other-sessions", "/api/auth/get-session", "/api/v2/me"]) {
+      const third = await heldSignIn({ idle: 5 });
+      await age(third.token, { createdAt: ago(6), lastActiveAt: ago(6) });
+      await timedOut(await request(path, { headers: third.headers }), "idle");
+      expect(await sessionRow(third.token)).toBeUndefined();
+    }
+  });
+
+  test("a held sign-in cannot choose past its longest time signed in", async () => {
+    const third = await heldSignIn({ absolute: 60 });
+    await age(third.token, { createdAt: ago(61) });
+    const res = await request("/api/auth/other-sessions/replace-device", {
+      method: "POST",
+      headers: { ...third.headers, "content-type": "application/json" },
+      body: "{}",
+    });
+    await timedOut(res, "absolute");
+    expect(await sessionRow(third.token)).toBeUndefined();
+  });
+
+  test("a held sign-in's token requests do not keep it going", async () => {
+    const third = await heldSignIn({ idle: 15 });
+    const last = ago(14);
+    await age(third.token, { lastActiveAt: last });
+    await request("/api/v2/me", { headers: { authorization: `Bearer ${third.token}` } });
+    expect((await sessionRow(third.token))?.lastActiveAt).toEqual(last);
   });
 
   test("signing in again with an old session's cookie works and keeps the new cookie", async () => {
@@ -430,6 +539,178 @@ run("session time-outs", () => {
     await age(token, { lastActiveAt: ago(20) });
     expect((await request("/api/v2/me", { headers })).status).toBe(200);
     forgetSessionPolicies(database.db);
+  });
+
+  /** A person with a project of their own, and a chat and an assistant run in it. */
+  const hostWithProject = async (limits: { idle?: number; absolute?: number }) => {
+    const who = await person(limits, "owner");
+    const [account, workspaceId, projectId, chatId, runId] = [1, 2, 3, 4, 5].map(() => newId());
+    const db = database.db;
+    await db.insert(schema.billing_account).values({ id: account as string });
+    await db.insert(schema.workspace).values({
+      id: workspaceId as string,
+      org_id: who.orgId,
+      name: "A workspace",
+      billing_account_id: account as string,
+    });
+    await db.insert(schema.workspace_membership).values({
+      id: newId(),
+      workspace_id: workspaceId as string,
+      user_id: who.appUserId,
+      role: "owner",
+    });
+    await db.insert(schema.project).values({
+      id: projectId as string,
+      name: "A project",
+      language: "en",
+      workspace_id: workspaceId as string,
+      directus_user_id: who.userId,
+      is_conversation_allowed: true,
+    });
+    await db.insert(schema.project_chat).values({
+      id: chatId as string,
+      project_id: projectId as string,
+      name: "A chat",
+      chat_mode: "deep_dive",
+      user_created: who.userId,
+    });
+    await db.insert(schema.project_agentic_run).values({
+      id: runId as string,
+      project_id: projectId as string,
+      project_chat_id: chatId as string,
+      directus_user_id: who.userId,
+      status: "queued",
+    });
+    return { ...who, projectId, chatId, runId };
+  };
+
+  type Host = Awaited<ReturnType<typeof hostWithProject>>;
+
+  /** Every kind of stream a signed-in person holds open, by what opens it. */
+  const STREAMS: Record<
+    string,
+    (h: Host, headers: Record<string, string>) => Response | Promise<Response>
+  > = {
+    "live monitoring": (h, headers) =>
+      request(`/api/v2/bff/conversations/monitor/stream?project_id=${h.projectId}`, { headers }),
+    "a chat reply": (h, headers) =>
+      request(`/api/chats/${h.chatId}`, {
+        method: "POST",
+        headers: { ...headers, "content-type": "application/json" },
+        body: JSON.stringify({ messages: [{ role: "user", content: "hi" }] }),
+      }),
+    "an assistant reply": (h, headers) =>
+      request(`/api/agentic/runs/${h.runId}/stream`, { method: "POST", headers }),
+    "an assistant run's events": (h, headers) =>
+      request(`/api/agentic/runs/${h.runId}/events`, {
+        headers: { ...headers, accept: "text/event-stream" },
+      }),
+  };
+
+  /** Reads a stream to its end in the background; `ended` says whether it got there. */
+  const follow = (res: Response) => {
+    const state = { ended: false };
+    const done = (async () => {
+      const reader = (res.body as ReadableStream<Uint8Array>).getReader();
+      while (!(await reader.read()).done);
+      state.ended = true;
+    })();
+    return {
+      state,
+      endsWithin: (ms: number) =>
+        Promise.race([done.then(() => true), Bun.sleep(ms).then(() => false)]),
+    };
+  };
+
+  for (const [name, open] of Object.entries(STREAMS)) {
+    const ENDINGS: Record<string, (token: string, headers: Record<string, string>) => unknown> = {
+      "goes idle past its limit": (token) => age(token, { lastActiveAt: ago(16) }),
+      "passes its longest time": (token) => age(token, { createdAt: ago(481) }),
+      "signs out": (_, headers) =>
+        request("/api/auth/sign-out", {
+          method: "POST",
+          headers: { ...headers, "content-type": "application/json" },
+          body: "{}",
+        }),
+    };
+    for (const [ending, end] of Object.entries(ENDINGS)) {
+      test(`${name} stops when the person ${ending}`, async () => {
+        const host = await hostWithProject({ idle: 15, absolute: 480 });
+        const { token, headers } = await signIn(host.email);
+        const res = await open(host, headers);
+        expect(res.status).toBe(200);
+        expect(res.headers.get("content-type")).toStartWith("text/event-stream");
+        const stream = follow(res);
+        // Several checks pass while the sign-in stands.
+        expect(await stream.endsWithin(RECHECK_MS * 6)).toBe(false);
+        await end(token, headers);
+        expect(await stream.endsWithin(RECHECK_MS * 20)).toBe(true);
+      });
+    }
+  }
+
+  test("a chat reply cut off by a time-out stops the model call", async () => {
+    const host = await hostWithProject({ idle: 15 });
+    const { token, headers } = await signIn(host.email);
+    modelCalls.length = 0;
+    const stream = follow(
+      await (STREAMS["a chat reply"] as (typeof STREAMS)[string])(host, headers),
+    );
+    await Bun.sleep(RECHECK_MS * 2);
+    await age(token, { lastActiveAt: ago(16) });
+    expect(await stream.endsWithin(RECHECK_MS * 20)).toBe(true);
+    expect(modelCalls.at(-1)?.abortSignal?.aborted).toBe(true);
+  });
+
+  test("a stream that needs no sign-in goes on when one that came with it ends", async () => {
+    const who = await person({ idle: 15 });
+    const { token, headers } = await signIn(who.email);
+    const res = await request(`/api/conversations/health/stream?conversation_ids=${newId()}`, {
+      headers,
+    });
+    const reader = (res.body as ReadableStream<Uint8Array>).getReader();
+    await reader.read();
+    await age(token, { lastActiveAt: ago(16) });
+    const next = (async () => {
+      while (!(await reader.read()).done);
+      return "ended";
+    })();
+    expect(await Promise.race([next, Bun.sleep(RECHECK_MS * 6).then(() => "open")])).toBe("open");
+    await reader.cancel();
+  });
+
+  test("a tightened limit reaches every API process at once", async () => {
+    const who = await person({ idle: 120 }, "admin");
+    const { headers } = await signIn(who.email);
+    // Another process: its own cache, listening on its own connection.
+    const other = createDb({ url, poolMax: 2 });
+    const listener = postgres(url, { max: 1, onnotice: () => {} });
+    const hub = new Hub(
+      listener,
+      createLogger({ level: "silent", service: "t", release: "r", env: "test" }),
+    );
+    try {
+      followSessionPolicyChanges(other.db, hub);
+      await hub.start();
+      expect((await policyFor(other.db, who.userId)).idleMinutes).toBe(120);
+      const saved = await request(`/api/v2/orgs/${who.orgId}/session-policy`, {
+        method: "PUT",
+        headers: { ...headers, "content-type": "application/json" },
+        body: JSON.stringify({ idle_minutes: 60, absolute_minutes: null }),
+      });
+      expect(saved.status).toBe(200);
+      // Well inside the cache's own life, so only the notification can explain it.
+      let seen = 120;
+      for (let i = 0; i < 40 && seen !== 60; i++) {
+        await Bun.sleep(25);
+        seen = (await policyFor(other.db, who.userId)).idleMinutes as number;
+      }
+      expect(seen).toBe(60);
+    } finally {
+      await hub.stop();
+      await listener.end();
+      await other.close();
+    }
   });
 
   test("only owners and admins read or set an organisation's limits", async () => {
