@@ -6,10 +6,12 @@ import {
   supportName,
 } from "@dembrane/access";
 import {
+  type ActorLookup,
   type AuditFilter,
   type AuditRow,
   type AuditStore,
   actionLabels,
+  actorLookup,
   auditStore,
   HOLD_RETENTION_MONTHS,
   isUuidText,
@@ -46,8 +48,16 @@ async function requireManager(store: AuditStore, who: Signed, orgId: string) {
  * Without an organisation, everyone reads their own actions, staff included. With one, its
  * owners and admins read everything in it and nobody else reads anything.
  */
-async function readScope(store: AuditStore, who: Signed, orgId: string | null): Promise<ReadScope> {
-  if (!orgId) return { org: null, accountId: who.directusUserId };
+async function readScope(
+  store: AuditStore,
+  actors: ActorLookup,
+  who: Signed,
+  orgId: string | null,
+): Promise<ReadScope> {
+  if (!orgId) {
+    const memberOf = who.appUserId ? await actors.organisationsOf(who.appUserId, who.isStaff) : [];
+    return { org: null, accountId: who.directusUserId, memberOf };
+  }
   await requireManager(store, who, orgId);
   return { org: orgId };
 }
@@ -65,7 +75,7 @@ function wordsIn(language: string | null) {
 }
 
 export function auditItem(
-  { event: e, staffName, workspaceName, projectName }: AuditRow,
+  { event: e, staffName, workspaceName, projectName, objectName }: AuditRow,
   say: ReturnType<typeof wordsIn>,
   maskStaff: boolean,
 ) {
@@ -78,6 +88,8 @@ export function auditItem(
     action_label: say.action(e.action),
     object_type: e.objectType,
     object_label: say.object(e.objectType),
+    /** Null for an object without a name, or one that is gone and left none behind. */
+    object_name: objectName,
     object_id: e.objectId,
     count: e.itemCount,
     result: e.result,
@@ -116,6 +128,7 @@ const CSV_COLUMNS: readonly (readonly [string, (i: AuditItem) => unknown])[] = [
   ["action_label", (i) => i.action_label],
   ["object_type", (i) => i.object_type],
   ["object_label", (i) => i.object_label],
+  ["object_name", (i) => i.object_name],
   ["object_id", (i) => i.object_id],
   ["count", (i) => i.count],
   ["result", (i) => i.result],
@@ -229,6 +242,7 @@ const filterOf = (q: {
  */
 export function auditRoutes(deps: { db: Db; staffAudit: StaffAudit }) {
   const store = auditStore(deps.db);
+  const actors = actorLookup(deps.db);
   const base = "/api/user-settings/audit-logs";
   const retention = "/api/v2/orgs/:org_id/audit-retention";
 
@@ -254,7 +268,7 @@ export function auditRoutes(deps: { db: Db; staffAudit: StaffAudit }) {
           page_size: v.withDefault(v.int({ ge: 1, le: 500 }), 25),
         },
       });
-      const scope = await readScope(store, who, query.org_id);
+      const scope = await readScope(store, actors, who, query.org_id);
       // One extra row tells whether another page exists, so nothing is counted.
       const fetched = await store.page(scope, filterOf(query), {
         limit: query.page_size + 1,
@@ -277,7 +291,7 @@ export function auditRoutes(deps: { db: Db; staffAudit: StaffAudit }) {
       const { query } = await v.validate(c, {
         query: { org_id: v.optional(uuid), language: LANGUAGE },
       });
-      const scope = await readScope(store, who, query.org_id);
+      const scope = await readScope(store, actors, who, query.org_id);
       const [organisations, options] = await Promise.all([
         managed(store, who),
         store.options(scope),
@@ -303,7 +317,7 @@ export function auditRoutes(deps: { db: Db; staffAudit: StaffAudit }) {
           format: v.withDefault(v.literal(["csv", "json"]), "csv"),
         },
       });
-      const scope = await readScope(store, who, query.org_id);
+      const scope = await readScope(store, actors, who, query.org_id);
       const stamp = new Date().toISOString().replace(/[:.]/g, "-");
       return c.body(
         exportStream(

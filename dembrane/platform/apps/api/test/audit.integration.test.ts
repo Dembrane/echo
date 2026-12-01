@@ -7,7 +7,14 @@ import { Writable } from "node:stream";
 import { Access, DrizzleAccessStore, DrizzleStaffAudit } from "@dembrane/access";
 import { ensureUser } from "@dembrane/accounts";
 import { LocalMedia } from "@dembrane/audio";
-import { auditTrail, auditWriter, KINDS, runAuditPurge } from "@dembrane/audit";
+import {
+  auditTrail,
+  auditWriter,
+  KEPT_NAMES,
+  KINDS,
+  NAMED_BY_OBJECT,
+  runAuditPurge,
+} from "@dembrane/audit";
 import { createAuth, identityAccount } from "@dembrane/auth";
 import { createBilling, FakeMollie } from "@dembrane/billing";
 import { loadConfig, publicValues } from "@dembrane/config";
@@ -61,6 +68,7 @@ interface Entry {
   action: string;
   object_type: string | null;
   object_id: string | null;
+  object_name: string | null;
   status: number;
   result: string;
   ip: string | null;
@@ -289,7 +297,7 @@ run("the organisation audit trail, through the whole API", () => {
   test("a change writes one entry with the organisation, the person, the object and the address", async () => {
     const { res, entries } = await send("PATCH", `/api/v2/bff/projects/${harbour.project}`, {
       as: people.admin,
-      body: { name: "PRIVATE-NAME", context: "PRIVATE-CONTEXT" },
+      body: { name: "Listening round, spring", context: "PRIVATE-CONTEXT" },
       headers: { "x-request-id": REQUEST },
     });
     expect(res.status).toBe(200);
@@ -304,6 +312,8 @@ run("the organisation audit trail, through the whole API", () => {
       action: "project.update",
       object_type: "project",
       object_id: harbour.project,
+      // The name it had when the change arrived.
+      object_name: "Listening round",
       status: 200,
       result: "ok",
       ip: "198.51.100.23",
@@ -343,12 +353,13 @@ run("the organisation audit trail, through the whole API", () => {
     expect(stray.entries.map((e) => e.org_id)).toEqual([null]);
     const created = await send("POST", "/api/v2/bff/tags", {
       as: people.admin,
-      body: { project_id: harbour.project, text: "PRIVATE-TAG" },
+      body: { project_id: harbour.project, text: "Quay" },
     });
     expect(only(created.entries)).toMatchObject({
       org_id: harbour.org,
       project_id: harbour.project,
       action: "tag.create",
+      object_name: "Quay",
     });
   });
 
@@ -605,6 +616,16 @@ run("the organisation audit trail, through the whole API", () => {
     expect(only(rest.entries)).toMatchObject({ actor_kind: "agent", action: "transcript.view" });
   });
 
+  test("every kind of name is looked up in the real schema", async () => {
+    const refs = [...NAMED_BY_OBJECT].flatMap((type) =>
+      [newId(), "999999"].map((id) => ({ orgId: harbour.org, type, id })),
+    );
+    const names = await trail.names.current(refs);
+    expect(refs.map(names).filter(Boolean)).toEqual([]);
+    for (const type of KEPT_NAMES)
+      expect([type, await trail.names.toKeep({ type, id: newId() })]).toEqual([type, null]);
+  });
+
   test("every kind of object a route can name is looked up in the real schema", async () => {
     // A lookup that names a column the schema lacks would only show as a log line.
     for (const kind of KINDS)
@@ -623,8 +644,8 @@ run("the organisation audit trail, through the whole API", () => {
   test("no request body, content or secret is stored", async () => {
     const stored = JSON.stringify(await sql`select * from audit_event`);
     expect(stored).toContain("project.update");
+    // Not a context, a transcript, a conversation's title or a participant's name.
     expect(stored).not.toContain("PRIVATE");
-    expect(stored).not.toContain("Listening round");
     expect(stored).not.toContain("Pim Participant");
     expect(stored).not.toContain(PASSWORD);
     expect(stored).not.toContain(people.admin.token.split(".")[0] as string);
@@ -717,7 +738,7 @@ run("the organisation audit trail, through the whole API", () => {
     expect(new Set(byAction.items.map((i) => i.action))).toEqual(
       new Set(["project.update", "tag.create"]),
     );
-    expect(byAction.items[0]?.project_name).toBe("PRIVATE-NAME");
+    expect(byAction.items[0]?.project_name).toBe("Listening round, spring");
     const byPerson = await list(people.owner, `${org}&person=${people.member.appUserId}`);
     expect(new Set(byPerson.items.map((i) => i.actor.email))).toEqual(
       new Set([people.member.email]),
@@ -1304,6 +1325,95 @@ run("the organisation audit trail, through the whole API", () => {
     const actions = options.actions.map((a) => a.value);
     expect(actions).toContain("test.recent");
     expect(actions).not.toContain("test.long_ago");
+  });
+
+  test("an entry names its object, and no organisation names another's", async () => {
+    type Named = { object_type: string; object_id: string; object_name: string | null };
+    const org = `org_id=${harbour.org}`;
+    const base = "/api/user-settings/audit-logs";
+    const read = async (who: Person, query: string) => {
+      const res = await app.request(`${base}?page_size=500&${query}`, {
+        headers: { authorization: `Bearer ${who.token}` },
+      });
+      return ((await res.json()) as { items: (Named & { action: string })[] }).items;
+    };
+    const insert = (orgId: string, type: string, id: string, action: string) =>
+      sql`insert into audit_event (id, event_id, occurred_at, org_id, actor_kind, action,
+          object_type, object_id, status, result, host, application)
+        values (gen_random_uuid(), gen_random_uuid(), now(), ${orgId}, 'system', ${action},
+          ${type}, ${id}, 200, 'ok', 'localhost', 'api')`;
+    const nameIn = async (query: string, action: string) =>
+      (await read(people.admin, query)).find((i) => i.action === action)?.object_name;
+
+    const tag = newId();
+    const gone = newId();
+    await sql`insert into project_tag (id, project_id, text) values (${tag}, ${harbour.project}, 'Dyke')`;
+    await database.db.insert(schema.conversation).values({
+      id: gone,
+      project_id: harbour.project,
+      participant_name: "Gus Gone",
+    });
+    const [report] = await sql`insert into project_report (project_id, content, kind, status)
+      values (${harbour.project}, ${"Intro\n# What the harbour heard\nPRIVATE-BODY"}, 'report',
+        'published') returning id::text as id`;
+
+    // Entries from before names were written are named from the object as it is now.
+    await insert(harbour.org, "project", harbour.project, "test.old_project");
+    await insert(harbour.org, "conversation", gone, "test.old_conversation");
+    await insert(harbour.org, "report", report?.id, "test.old_report");
+    await insert(harbour.org, "user", people.member.appUserId, "test.old_user");
+    await insert(harbour.org, "conversation", newId(), "test.never_there");
+    // An object of another organisation is never named.
+    await insert(harbour.org, "project", meadow.project, "test.elsewhere");
+    await insert(harbour.org, "user", people.other.appUserId, "test.elsewhere_user");
+    const [current] = await sql`select name from project where id = ${harbour.project}`;
+    expect(await nameIn(org, "test.old_project")).toBe(current?.name);
+    expect(await nameIn(org, "test.old_conversation")).toBe("Gus Gone");
+    expect(await nameIn(org, "test.old_report")).toBe("What the harbour heard");
+    const [milo] = await sql`select display_name from app_user
+      where id = ${people.member.appUserId}`;
+    expect(await nameIn(org, "test.old_user")).toBe(milo?.display_name);
+    for (const action of ["test.never_there", "test.elsewhere", "test.elsewhere_user"])
+      expect([action, await nameIn(org, action)]).toEqual([action, null]);
+
+    // A removed tag keeps the name on its entry.
+    const removed = await send("DELETE", `/api/projects/${harbour.project}/tags/${tag}`, {
+      as: people.admin,
+    });
+    expect(only(removed.entries)).toMatchObject({ action: "tag.delete", object_name: "Dyke" });
+    await sql`delete from project_tag where id = ${tag}`;
+    expect(await nameIn(`${org}&actions=tag.delete`, "tag.delete")).toBe("Dyke");
+
+    // A conversation's name is never written, so it goes when the conversation does.
+    const opened = await send(
+      "GET",
+      `/api/v2/bff/conversations/${gone}`,
+      from("203.0.113.90", { as: people.admin }),
+    );
+    expect(only(opened.entries)).toMatchObject({ object_id: gone, object_name: null });
+    const views = `${org}&actions=conversation.summary_view`;
+    const ofGone = async () => (await read(people.admin, views)).find((i) => i.object_id === gone);
+    expect((await ofGone())?.object_name).toBe("Gus Gone");
+    await sql`delete from conversation where id = ${gone}`;
+    expect(await ofGone()).toMatchObject({ object_name: null });
+
+    // Both exports carry the name.
+    const csv = await app.request(`${base}/export?${org}&actions=tag.delete`, {
+      headers: { authorization: `Bearer ${people.admin.token}` },
+    });
+    const lines = (await csv.text()).trim().split("\r\n");
+    expect(lines[0]).toContain(",object_label,object_name,object_id,");
+    expect(lines[1]).toContain('"Dyke"');
+    const json = await app.request(`${base}/export?${org}&actions=tag.delete&format=json`, {
+      headers: { authorization: `Bearer ${people.admin.token}` },
+    });
+    expect(((await json.json()) as Named[])[0]?.object_name).toBe("Dyke");
+
+    // In one's own entries a refused request names nothing.
+    await send("DELETE", `/api/projects/${harbour.project}`, { as: people.other });
+    const refused = (await read(people.other, "")).filter((i) => i.action === "project.delete");
+    expect(refused.length).toBeGreaterThan(0);
+    expect(new Set(refused.map((i) => i.object_name))).toEqual(new Set([null]));
   });
 
   test("an organisation's admins read dembrane staff by name, with no address", async () => {

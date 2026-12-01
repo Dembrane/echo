@@ -15,8 +15,9 @@ import {
 /**
  * The organisation's audit trail: who did what, on which object, from where, with which
  * result. One row per organisation the action concerns, so each organisation's trail is
- * complete on its own and keeps its own retention. Rows hold identifiers only: never a
- * request body, a transcript, a name of a conversation or any other content.
+ * complete on its own and keeps its own retention. Rows hold identifiers and the name of an
+ * organisation's own item (object_name): never a request body, a transcript, the name of a
+ * person, conversation, chat or report, or any other content.
  *
  * Append-only. The runtime database role may only INSERT and SELECT (grantRuntimeRole
  * revokes the rest after every deploy), and triggers refuse UPDATE, TRUNCATE and DELETE for
@@ -54,6 +55,13 @@ export const audit_event = pgTable(
     action: text("action").notNull(),
     objectType: text("object_type"),
     objectId: text("object_id"),
+    /**
+     * What the object was called when it was acted on, so the entry still reads after the
+     * object is renamed or gone. Only for the kinds in KEPT_NAMES of @dembrane/audit: a
+     * name that can say who a participant is, or what was said, would outlive the deletion
+     * of its object here, so those are read from the object while it exists.
+     */
+    objectName: text("object_name"),
     /** How many items one entry stands for, as a purge's removed entries; usually null. */
     itemCount: integer("item_count"),
     status: smallint("status").notNull(),

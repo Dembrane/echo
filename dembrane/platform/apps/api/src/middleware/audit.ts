@@ -16,6 +16,7 @@ import {
   isAgentRoute,
   isParticipantRoute,
   isStorableId,
+  type KeptName,
   MUTATING_METHODS,
   objectType,
   PERSONAL_ROUTES,
@@ -142,6 +143,8 @@ async function targetsOf(trail: AuditTrail, h: Handler, extra: readonly Ref[]): 
 export interface Draft {
   readonly action: string;
   readonly object: { type: string; id: string } | null;
+  /** The object's name, for the entry of the organisation that holds it. */
+  readonly name?: KeptName | undefined;
   readonly status: number;
   readonly result: AuditResult;
 }
@@ -201,6 +204,7 @@ export function auditMiddleware(deps: Deps): MiddlewareHandler<Env> {
       action: draft.action,
       objectType: draft.object?.type ?? null,
       objectId: draft.object?.id ?? null,
+      objectName: draft.name && draft.name.orgId === place?.orgId ? draft.name.name : null,
       status: draft.status,
       result: draft.result,
       ip: c.get("clientIp") || null,
@@ -226,6 +230,11 @@ export function auditMiddleware(deps: Deps): MiddlewareHandler<Env> {
 
   const auth = authAudit(deps, trail, { entries, guard });
 
+  const nameOf = (c: Context<Env>, object: Draft["object"]) =>
+    object
+      ? guard(c, "object name", () => trail.names.toKeep(object), null)
+      : Promise.resolve(null);
+
   const agentEntries = async (
     c: Context<Env>,
     at: Date,
@@ -245,7 +254,8 @@ export function auditMiddleware(deps: Deps): MiddlewareHandler<Env> {
       }
     }
     const status = { ok: 200, denied: 403, limited: 429 }[call.status] ?? 500;
-    const object = refs.find((r) => r.kind !== "org" && isStorableId(r.id));
+    const ref = refs.find((r) => r.kind !== "org" && isStorableId(r.id));
+    const object = ref ? { type: ref.kind, id: ref.id } : null;
     return entries(
       c,
       at,
@@ -255,7 +265,8 @@ export function auditMiddleware(deps: Deps): MiddlewareHandler<Env> {
       targets,
       {
         action: AGENT_TOOL_ACTIONS[call.tool] ?? `agent.${call.tool.replace(/^dembrane_/, "")}`,
-        object: object ? { type: object.kind, id: object.id } : null,
+        object,
+        name: await nameOf(c, object),
         status,
         result: resultOf(status),
       },
@@ -290,6 +301,16 @@ export function auditMiddleware(deps: Deps): MiddlewareHandler<Env> {
     const targets = PERSONAL_ROUTES.has(key)
       ? [null]
       : await guard(c, "scope", () => targetsOf(trail, handler, refs), [null]);
+
+    // Audio is one object however many parts the screen plays.
+    let object = objectOf(
+      handler,
+      read?.action === "audio.download" ? "conversation_id" : undefined,
+    );
+    const first = refs[0];
+    if (!object && first) object = { type: first.kind, id: first.id };
+    // Before a change runs, which may remove the object and its name with it.
+    const before = mutating ? await nameOf(c, object) : null;
 
     const calls = await collectAgentCalls(next);
     const status = c.res.status;
@@ -333,13 +354,6 @@ export function auditMiddleware(deps: Deps): MiddlewareHandler<Env> {
           : SYSTEM_ROUTES.has(pattern)
             ? "system"
             : "user";
-    // Audio is one object however many parts the screen plays.
-    let object = objectOf(
-      handler,
-      read?.action === "audio.download" ? "conversation_id" : undefined,
-    );
-    const first = refs[0];
-    if (!object && first) object = { type: first.kind, id: first.id };
     const created = status < 300 ? CREATES[key] : undefined;
     const query = c.req.query();
     const asked = read?.transcript?.asked(query) ?? false;
@@ -381,12 +395,15 @@ export function auditMiddleware(deps: Deps): MiddlewareHandler<Env> {
       let places: readonly Target[] = anonymousRefusal ? [null] : targets;
       let named = object;
       let name = action;
+      let called: KeptName = before;
       if (answer) {
         const body = (await answer.json().catch(() => null)) as Record<string, unknown> | null;
         if (holds && typeof body?.[holds] === "string" && body[holds]) name = "transcript.view";
         const id = typeof body?.id === "number" ? String(body.id) : body?.id;
         if (created && isStorableId(id)) {
           named = { type: created, id };
+          // The name read before the route ran belongs to the object it acted in.
+          called = null;
           // A new organisation or workspace is where its own creation belongs.
           if (created === "org" || (created === "workspace" && !places.length)) {
             const r = await trail.resolve({ kind: created, id });
@@ -394,13 +411,15 @@ export function auditMiddleware(deps: Deps): MiddlewareHandler<Env> {
           }
         }
       }
+      // A new object, or one a read returned, is named once the answer has said which.
+      if (!called && !anonymousRefusal) called = await nameOf(c, named);
       return entries(
         c,
         at,
         who,
         kind,
         places,
-        { action: name, object: named, status, result: resultOf(status) },
+        { action: name, object: named, name: called, status, result: resultOf(status) },
         application,
       );
     });
