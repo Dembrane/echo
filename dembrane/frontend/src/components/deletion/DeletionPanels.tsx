@@ -4,6 +4,7 @@ import {
 	Button,
 	Divider,
 	Group,
+	Loader,
 	NumberInput,
 	Radio,
 	Stack,
@@ -23,6 +24,7 @@ import {
 import { BulkDelete } from "./BulkDelete";
 import { DeletedItemsList } from "./DeletedItemsList";
 import { DeletionLog } from "./DeletionLog";
+import { useDeletionCatalog } from "./i18n";
 
 const MetadataSetting = ({
 	workspaceId,
@@ -78,17 +80,21 @@ export const WorkspaceDeletionPanel = ({
 }: {
 	workspaceId: string;
 	canEditSettings: boolean;
-}) => (
-	<Stack gap={24}>
-		<DeletedItemsList scope={{ workspaceId }} />
-		<Divider />
-		<BulkDelete workspaceId={workspaceId} />
-		<Divider />
-		<MetadataSetting workspaceId={workspaceId} canEdit={canEditSettings} />
-		<Divider />
-		<DeletionLog scope={{ workspaceId }} />
-	</Stack>
-);
+}) => {
+	const ready = useDeletionCatalog();
+	if (!ready) return <Loader size="sm" />;
+	return (
+		<Stack gap={24}>
+			<DeletedItemsList scope={{ workspaceId }} />
+			<Divider />
+			<BulkDelete workspaceId={workspaceId} />
+			<Divider />
+			<MetadataSetting workspaceId={workspaceId} canEdit={canEditSettings} />
+			<Divider />
+			<DeletionLog scope={{ workspaceId }} />
+		</Stack>
+	);
+};
 
 const GraceSetting = ({ orgId }: { orgId: string }) => {
 	const queryClient = useQueryClient();
@@ -146,12 +152,16 @@ const GraceSetting = ({ orgId }: { orgId: string }) => {
 	);
 };
 
-export const OrgDeletionPanel = ({ orgId }: { orgId: string }) => (
-	<Stack gap={24}>
-		<GraceSetting orgId={orgId} />
-		<Divider />
-		<DeletedItemsList scope={{ orgId }} />
-		<Divider />
-		<DeletionLog scope={{ orgId }} />
-	</Stack>
-);
+export const OrgDeletionPanel = ({ orgId }: { orgId: string }) => {
+	const ready = useDeletionCatalog();
+	if (!ready) return <Loader size="sm" />;
+	return (
+		<Stack gap={24}>
+			<GraceSetting orgId={orgId} />
+			<Divider />
+			<DeletedItemsList scope={{ orgId }} />
+			<Divider />
+			<DeletionLog scope={{ orgId }} />
+		</Stack>
+	);
+};

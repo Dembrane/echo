@@ -1,5 +1,6 @@
 import { Plural, Trans } from "@lingui/react/macro";
 import { useWorkspaceDeletionSettings } from "./api";
+import { useDeletionCatalog } from "./i18n";
 
 type Kind = "conversation" | "project" | "workspace";
 
@@ -14,8 +15,10 @@ export const DeletionNotice = ({
 	kind: Kind;
 	workspaceId: string | undefined;
 }) => {
+	const ready = useDeletionCatalog();
 	const { data } = useWorkspaceDeletionSettings(workspaceId);
 	const days = data?.grace_days;
+	if (!ready) return null;
 	return (
 		<>
 			{kind === "workspace" && (

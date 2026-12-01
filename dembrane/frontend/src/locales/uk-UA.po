@@ -280,10 +280,6 @@ msgstr "{0, plural, one {і ще # розмова} few {і ще # розмови
 msgid "{0, plural, one {Ask about this} other {Ask about these (#)}}"
 msgstr "{0, plural, one {Запитати про цю розмову} few {Запитати про ці розмови (#)} many {Запитати про ці розмови (#)} other {Запитати про ці розмови (#)}}"
 
-#: src/components/deletion/DeletedItemsList.tsx:207
-#~ msgid "{0, plural, one {Backup copies expire after # more day.} other {Backup copies expire after # more days.}}"
-#~ msgstr ""
-
 #. placeholder {0}: focusedContextConversations.length
 #: src/components/chat/AgenticChatPanel.tsx:2219
 msgid "{0, plural, one {Focusing on # conversation:} other {Focusing on # conversations:}}"
@@ -397,14 +393,6 @@ msgstr "{0} added"
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:738
 msgid "{0} added from your organisation"
 msgstr "{0} додано з вашої організації"
-
-#: src/components/deletion/DeletedItemsList.tsx:198
-#~ msgid "{0} and everything in it will be deleted for good. This cannot be undone."
-#~ msgstr ""
-
-#: src/components/deletion/DeletedItemsList.tsx:193
-#~ msgid "{0} and the reports and analysis made from it will be deleted for good. This cannot be undone."
-#~ msgstr ""
 
 #. placeholder {0}: org.calls_this_month
 #: src/components/agent-access/OrgAgentAccessPanel.tsx:33
@@ -661,10 +649,6 @@ msgstr "{argumentCount, plural, one {# аргумент} few {# аргумент
 msgid "{argumentCount, plural, one {# argument} other {# arguments}} from {conversationCount, plural, one {# conversation} other {# conversations}}"
 msgstr "{argumentCount, plural, one {# аргумент} few {# аргументи} many {# аргументів} other {# аргументу}} з {conversationCount, plural, one {# розмови} few {# розмов} many {# розмов} other {# розмови}}"
 
-#: src/components/deletion/DeletedItemsList.tsx:189
-msgid "{backupDays, plural, one {Copies in backups expire # day later.} other {Copies in backups expire # days later.}}"
-msgstr "{backupDays, plural, one {Копії в резервних копіях зникнуть через # день.} few {Копії в резервних копіях зникнуть через # дні.} many {Копії в резервних копіях зникнуть через # днів.} other {Копії в резервних копіях зникнуть через # дня.}}"
-
 #: src/components/auth/SignedInElsewhere.tsx:98
 msgid "{browser} on {platform}"
 msgstr "{browser} на {platform}"
@@ -712,17 +696,9 @@ msgstr "{conversations, plural, one {# розмова} few {# розмови} ma
 #~ msgid "{conversations} conversations with a transcript, about {minutes} minutes of talk. Ready."
 #~ msgstr "Розмов із транскриптом: {conversations}, близько {minutes} хв мовлення. Готово."
 
-#: src/components/deletion/BulkDelete.tsx:146
-msgid "{count, plural, =0 {No conversation matches.} one {# conversation matches.} other {# conversations match.}}"
-msgstr "{count, plural, =0 {Жодна розмова не відповідає.} one {Відповідає # розмова.} few {Відповідають # розмови.} many {Відповідають # розмов.} other {Відповідають # розмови.}}"
-
 #: src/components/map/MapExperience.tsx:143
 msgid "{count, plural, one {# argument} other {# arguments}}"
 msgstr "{count, plural, one {# аргумент} few {# аргументи} many {# аргументів} other {# аргументи}}"
-
-#: src/components/deletion/BulkDelete.tsx:170
-msgid "{count, plural, one {Delete # conversation} other {Delete # conversations}}"
-msgstr "{count, plural, one {Видалити # розмову} few {Видалити # розмови} many {Видалити # розмов} other {Видалити # розмови}}"
 
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx:46
 msgid "{count} history entries"
@@ -748,25 +724,9 @@ msgstr "{counted} зараховано"
 msgid "{currentCadence} min"
 msgstr "{currentCadence} хв"
 
-#: src/components/deletion/DeletionNotice.tsx:59
-msgid "{days, plural, one {A workspace admin can restore it for # day.} other {A workspace admin can restore it for # days.}}"
-msgstr "{days, plural, one {Адміністратор робочого простору може повернути це протягом # дня.} few {Адміністратор робочого простору може повернути це протягом # днів.} many {Адміністратор робочого простору може повернути це протягом # днів.} other {Адміністратор робочого простору може повернути це протягом # дня.}}"
-
-#: src/components/deletion/DeletionNotice.tsx:53
-msgid "{days, plural, one {An organisation admin can restore it for # day.} other {An organisation admin can restore it for # days.}}"
-msgstr "{days, plural, one {Адміністратор організації може повернути його протягом # дня.} few {Адміністратор організації може повернути його протягом # днів.} many {Адміністратор організації може повернути його протягом # днів.} other {Адміністратор організації може повернути його протягом # дня.}}"
-
 #: src/routes/settings/AgentConsentRoute.tsx:299
 msgid "{days} days"
 msgstr "Днів: {days}"
-
-#: src/components/deletion/BulkDelete.tsx:53
-msgid "{deleted, plural, one {# conversation deleted} other {# conversations deleted}}"
-msgstr "{deleted, plural, one {Видалено # розмову} few {Видалено # розмови} many {Видалено # розмов} other {Видалено # розмови}}"
-
-#: src/components/deletion/BulkDelete.tsx:55
-#~ msgid "{deleted} conversations deleted"
-#~ msgstr ""
 
 #: src/components/billing/BillingManager.tsx:1372
 msgid "{discountPct}% discount applied"
@@ -864,14 +824,6 @@ msgstr "{m} хв"
 
 #~ msgid "{n} min"
 #~ msgstr "{n} хв"
-
-#: src/components/deletion/DeletedItemsList.tsx:181
-msgid "{name} and everything in it will be deleted for good. This cannot be undone."
-msgstr "{name} і весь вміст буде видалено назавжди. Цю дію не можна скасувати."
-
-#: src/components/deletion/DeletedItemsList.tsx:176
-msgid "{name} and the reports and analysis made from it will be deleted for good. This cannot be undone."
-msgstr "{name}, а також звіти й аналізи, створені з неї, буде видалено назавжди. Цю дію не можна скасувати."
 
 #: src/components/workspace/SupportAccessRequestPrompt.tsx:101
 #~ msgid "{name} from dembrane asks for admin access to {workspaceName} for 24 hours, to help you with support. Access ends automatically."
@@ -1115,17 +1067,9 @@ msgstr "€75 / місце / місяць"
 #~ msgid "0 Aspects"
 #~ msgstr "0 Aspects"
 
-#: src/components/deletion/DeletionPanels.tsx:123
-msgid "0 to 30. With 0 nothing can be restored."
-msgstr "Від 0 до 30. За 0 нічого не можна повернути."
-
 #: src/components/invite/EmailChipsInput.tsx:302
 msgid "1 address needs attention"
 msgstr "Зверніть увагу на 1 адресу"
-
-#: src/components/deletion/BulkDelete.tsx:54
-#~ msgid "1 conversation deleted"
-#~ msgstr ""
 
 #~ msgid "1 h recording"
 #~ msgstr "1 год запису"
@@ -1203,17 +1147,9 @@ msgstr "Банер повідомляє, коли безкоштовні год�
 msgid "A blue bar across the top of every tab, with your text and a link back to the opening."
 msgstr "Синя смужка вгорі кожної вкладки з вашим текстом і посиланням назад на початок."
 
-#: src/components/deletion/DeletionPanels.tsx:133
-msgid "A change also applies to items that are already deleted."
-msgstr "Зміна стосується й уже видалених елементів."
-
 #: src/components/release/releases.ts:221
 msgid "A cleaner, more accessible dashboard and portal."
 msgstr "Чистіша й доступніша панель керування та портал."
-
-#: src/components/deletion/BulkDelete.tsx:80
-#~ msgid "A conversation is deleted when it matches every filter you set."
-#~ msgstr ""
 
 #: src/routes/onboarding/OnboardingRoute.tsx:564
 msgid "A couple of quick questions and you're in."
@@ -1937,14 +1873,6 @@ msgstr "Розширена інструкція"
 msgid "Affected by"
 msgstr "Зазнає впливу від"
 
-#: src/components/deletion/DeletionNotice.tsx:85
-msgid "After that it is permanently deleted, with everything in it."
-msgstr "Після цього все буде видалено назавжди разом із вмістом."
-
-#: src/components/deletion/DeletionNotice.tsx:75
-msgid "After that it is permanently deleted, with its recording, transcript, and the reports and analysis made from it."
-msgstr "Після цього її буде видалено назавжди разом із записом, транскриптом, звітами й аналізами, створеними з неї."
-
 #: src/components/results/ResultRow.tsx:107
 #: src/components/results/curate/ArgumentsTab.tsx:42
 #: src/components/results/curate/ArgumentsTab.tsx:230
@@ -2112,10 +2040,6 @@ msgstr "Усі шаблони"
 msgid "All tiers"
 msgstr "Усі тарифи"
 
-#: src/components/deletion/DeletionLog.tsx:82
-msgid "All types"
-msgstr "Усі типи"
-
 #: src/components/conversation/ProjectConversationsPanel.tsx:781
 msgid "All visible conversations selected"
 msgstr "Вибрано всі видимі розмови"
@@ -2188,22 +2112,6 @@ msgstr "Вже використано в цьому чаті"
 #: src/routes/settings/AgentConsentRoute.tsx:257
 msgid "Also allow it to change project settings"
 msgstr "Також дозволити йому змінювати налаштування проєкту"
-
-#: src/components/deletion/DeletionPanels.tsx:63
-msgid "Also creation date, length, language and project ID"
-msgstr "Також дата створення, тривалість, мова та ID проєкту"
-
-#: src/components/deletion/DeletionPanels.tsx:72
-#~ msgid "Also its title, which can contain a name"
-#~ msgstr ""
-
-#: src/components/deletion/DeletionPanels.tsx:68
-msgid "Also the title, which can contain a name"
-msgstr "Також назва, яка може містити ім'я"
-
-#: src/components/deletion/DeletionPanels.tsx:67
-#~ msgid "Also when it was created, its length, language and project ID"
-#~ msgstr ""
 
 #: src/components/pricing/questions.ts:160
 msgid "Always on, it lives on our website"
@@ -3023,10 +2931,6 @@ msgstr "Перш ніж підключити агента"
 msgid "participant.modal.verify_reminder.title"
 msgstr "Перш ніж завершити"
 
-#: src/components/deletion/DeletedItemsList.tsx:224
-msgid "Being deleted permanently"
-msgstr "Видаляється назавжди"
-
 #: src/routes/project/ProjectMonitorRoute.tsx:86
 #: src/routes/project/popcorn/PopcornRoute.tsx:111
 #: src/routes/project/library/LibraryRoute.tsx:98
@@ -3171,10 +3075,6 @@ msgstr "Виправлення помилок"
 msgid "Build custom dashboards with real-time conversation data"
 msgstr "Build custom dashboards with real-time conversation data"
 
-#: src/components/deletion/DeletedItemsList.tsx:66
-msgid "Bulk delete undone"
-msgstr "Масове видалення скасовано"
-
 #: src/components/common/MoveHistory.tsx:51
 msgid "by {by}"
 msgstr "автор: {by}"
@@ -3217,14 +3117,6 @@ msgstr "Запити, яким не вдалося підібрати акаун
 
 #~ msgid "Calls with no account or internal payer"
 #~ msgstr "Виклики без акаунта або внутрішнього платника"
-
-#: src/components/deletion/DeletedItemsList.tsx:141
-#~ msgid "Can be restored until {0}"
-#~ msgstr ""
-
-#: src/components/deletion/DeletedItemsList.tsx:226
-msgid "Can be restored until {until}"
-msgstr "Можна повернути до {until}"
 
 #~ msgid "Can you tell us more?"
 #~ msgstr "Розкажете докладніше?"
@@ -4275,8 +4167,6 @@ msgstr "conversation"
 #: src/components/results/curate/ArgumentsTab.tsx:236
 #: src/components/map/attributes.ts:422
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:431
-#: src/components/deletion/format.tsx:9
-#: src/components/deletion/DeletionLog.tsx:84
 #: src/components/conversation/ConversationDrilldownModal.tsx:298
 #: src/components/chat/ChatHistoryMessage.tsx:180
 msgid "Conversation"
@@ -4309,10 +4199,6 @@ msgstr "Тривалість розмов і клонування проєкті
 #: src/portal/components/conversation/ConversationErrorView.tsx:30
 msgid "participant.conversation.ended"
 msgstr "Розмову завершено"
-
-#: src/components/deletion/BulkDelete.tsx:114
-msgid "Conversation ended before"
-msgstr "Розмова завершилася до"
 
 #: src/components/release/releaseHistory.ts:620
 msgid "Conversation names appear in the Library and the portal's end screen works correctly."
@@ -4551,10 +4437,6 @@ msgstr "Could not copy to clipboard. Please try again."
 #~ msgid "Could not create this methodology"
 #~ msgstr ""
 
-#: src/components/deletion/BulkDelete.tsx:140
-msgid "Could not delete conversations"
-msgstr "Не вдалося видалити розмови"
-
 #~ msgid "Could not delete template"
 #~ msgstr ""
 
@@ -4565,10 +4447,6 @@ msgstr "Не вдалося згенерувати підсумок. Будь л
 #: src/components/popcorn/hooks/index.ts:400
 msgid "Could not go live"
 msgstr "Не вдалося розпочати прямий ефір"
-
-#: src/components/deletion/DeletedItemsList.tsx:109
-msgid "Could not load deleted items"
-msgstr "Не вдалося завантажити видалені елементи"
 
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx:193
 #: src/components/methodology/ProjectMethodologySection.tsx:107
@@ -4586,10 +4464,6 @@ msgstr "Не вдалося завантажити витрати на ШІ."
 #: src/routes/project/canvas/CanvasRoute.tsx:528
 msgid "Could not load the canvas."
 msgstr "Не вдалося завантажити полотно."
-
-#: src/components/deletion/DeletionLog.tsx:107
-msgid "Could not load the deletion log"
-msgstr "Не вдалося завантажити журнал видалень"
 
 #: src/routes/admin/FreeLimitsPanel.tsx:260
 msgid "Could not load the free plan limits."
@@ -4779,10 +4653,6 @@ msgstr "Не вдалося зберегти"
 
 #~ msgid "Couldn't send invite"
 #~ msgstr ""
-
-#: src/components/deletion/BulkDelete.tsx:134
-msgid "Count conversations"
-msgstr "Порахувати розмови"
 
 #: src/components/billing/BillingManager.tsx:492
 msgid "Country"
@@ -5089,10 +4959,6 @@ msgstr "Діапазон дат"
 msgid "Dates that work, context, anything else"
 msgstr "Зручні дати, контекст, будь-що інше"
 
-#: src/components/deletion/DeletionPanels.tsx:122
-msgid "Days before a deleted item is deleted permanently"
-msgstr "Днів до остаточного видалення видаленого елемента"
-
 #: src/routes/invite/MyInvitesRoute.tsx:80
 #: src/routes/invite/MyInvitesRoute.tsx:236
 #: src/components/workspace/SupportAccessSection.tsx:175
@@ -5204,16 +5070,6 @@ msgstr "Delete conversation"
 #~ msgid "Delete Conversation"
 #~ msgstr "Delete Conversation"
 
-#: src/components/deletion/BulkDelete.tsx:78
-msgid "Delete conversations in bulk"
-msgstr "Масове видалення розмов"
-
-#: src/components/deletion/DeletedItemsList.tsx:159
-#: src/components/deletion/DeletedItemsList.tsx:173
-#: src/components/deletion/DeletedItemsList.tsx:196
-msgid "Delete permanently"
-msgstr "Видалити назавжди"
-
 #: src/components/project/ProjectDangerZone.tsx:112
 #: src/components/project/ProjectDangerZone.tsx:177
 #: src/components/project/ProjectDangerZone.tsx:190
@@ -5237,26 +5093,14 @@ msgstr "Delete tag"
 msgid "Delete template"
 msgstr "Delete template"
 
-#: src/components/deletion/DeletionNotice.tsx:43
-msgid "Delete this conversation?"
-msgstr "Видалити цю розмову?"
-
 #. placeholder {0}: p.workspace_name
 #: src/components/workspace/OrganisationProjectsTable.tsx:147
 msgid "Delete this project in {0}? All conversations and data are permanently removed."
 msgstr "Видалити цей проєкт у {0}? Усі розмови та дані буде видалено назавжди."
 
-#: src/components/deletion/DeletionNotice.tsx:45
-msgid "Delete this project?"
-msgstr "Видалити цей проєкт?"
-
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1256
 msgid "Delete this workspace"
 msgstr "Видалити цей робочий простір"
-
-#: src/components/deletion/DeletionNotice.tsx:47
-msgid "Delete this workspace?"
-msgstr "Видалити цей робочий простір?"
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1246
 #~ msgid "Delete this workspace. Members lose access immediately and all conversations and data are permanently removed."
@@ -5287,38 +5131,14 @@ msgstr "Видалено"
 msgid "Deleted · {0}"
 msgstr "Видалено · {0}"
 
-#: src/components/deletion/DeletedItemsList.tsx:134
-#~ msgid "Deleted {0}"
-#~ msgstr ""
-
-#: src/components/deletion/DeletedItemsList.tsx:129
-#~ msgid "Deleted {0} by {1}"
-#~ msgstr ""
-
-#: src/components/deletion/DeletedItemsList.tsx:219
-msgid "Deleted {deletedOn}"
-msgstr "Видалено {deletedOn}"
-
-#: src/components/deletion/DeletedItemsList.tsx:215
-msgid "Deleted {deletedOn} by {deletedBy}"
-msgstr "Видалено {deletedOn}, {deletedBy}"
-
 #: src/features/sidebar/views/workspace/WorkspaceSettingsView.tsx:66
 #: src/features/sidebar/views/org/OrgSettingsView.tsx:64
 msgid "Deleted data"
 msgstr "Видалені дані"
 
-#: src/components/deletion/DeletionLog.tsx:123
-msgid "Deleted permanently"
-msgstr "Видалено назавжди"
-
 #: src/portal/components/conversation/UserChunkMessage.tsx:69
 msgid "Deleted successfully"
 msgstr "Deleted successfully"
-
-#: src/components/deletion/DeletedItemsList.tsx:94
-msgid "Deleted workspaces"
-msgstr "Видалені робочі простори"
 
 #~ msgid "Deleting a organisation is a support-assisted operation. Email <0>support@dembrane.com</0> and we'll walk through it with you — all workspaces must be empty and deleted first."
 #~ msgstr "Видалення організації виконується через службу підтримки. Напишіть на <0>support@dembrane.com</0>, і ми вам допоможемо — спершу потрібно очистити та видалити всі робочі простори."
@@ -5326,10 +5146,6 @@ msgstr "Видалені робочі простори"
 #: src/routes/organisation/OrganisationRoute.tsx:1202
 msgid "Deleting an organisation is a support-assisted operation. Email <0>support@dembrane.com</0> and we'll walk through it with you — all workspaces must be empty and deleted first."
 msgstr "Видалення організації виконується через службу підтримки. Напишіть на <0>support@dembrane.com</0>, і ми пройдемо цей процес разом із вами — спершу потрібно очистити та видалити всі робочі простори."
-
-#: src/components/deletion/DeletionLog.tsx:51
-msgid "Deletion log"
-msgstr "Журнал видалень"
 
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx:219
 #: src/components/methodology/ProjectMethodologySection.tsx:131
@@ -5677,10 +5493,6 @@ msgstr "Завантажуйте аудіо й упорядковуйте роз
 msgid "Download audio from conversations."
 msgstr "Завантажуйте аудіозаписи розмов."
 
-#: src/components/deletion/DeletionLog.tsx:102
-msgid "Download CSV"
-msgstr "Завантажити CSV"
-
 #: src/routes/project/HostGuidePage.tsx:1562
 #: src/components/sharing/Share.tsx:252
 msgid "Download event printouts"
@@ -5808,10 +5620,6 @@ msgstr "Кожен новий учасник оплачується за міс�
 #: src/components/popcorn/PopcornLanguageSettings.tsx:69
 msgid "Each popcorn pops once per language: the original first, then these in random order."
 msgstr "Кожен popcorn показується один раз для кожної мови: спочатку оригінал, потім інші у довільному порядку."
-
-#: src/components/deletion/DeletionLog.tsx:54
-msgid "Each statement lists everything removed by the same deletion."
-msgstr "Кожне підтвердження перелічує все, що прибрано тим самим видаленням."
 
 #: src/components/map/panels/HistoryPanel.tsx:129
 msgid "Earlier in the spotlight"
@@ -7042,10 +6850,6 @@ msgstr "Free, лише перегляд. Бачить проєкти, розмо
 msgid "friction"
 msgstr "тертя"
 
-#: src/components/deletion/DeletionLog.tsx:61
-msgid "From"
-msgstr "Від"
-
 #: src/components/map/panels/DetailsSheet.tsx:199
 msgid "From {quoteCount, plural, one {# quote} other {# quotes}} in {conversationCount, plural, one {# conversation} other {# conversations}}"
 msgstr "З {quoteCount, plural, one {# цитати} few {# цитат} many {# цитат} other {# цитати}} у {conversationCount, plural, one {# розмові} few {# розмовах} many {# розмовах} other {# розмови}}"
@@ -7753,7 +7557,6 @@ msgstr "Покращення"
 msgid "Improvements and bug fixes"
 msgstr "Покращення та виправлення помилок"
 
-#: src/components/deletion/DeletionLog.tsx:148
 #: src/components/chat/AgenticPlanCard.tsx:41
 msgid "In progress"
 msgstr "У процесі"
@@ -8070,14 +7873,6 @@ msgstr "Запитує дозвіл на"
 #~ msgid "It is logged in on two other devices. For security, an account can be logged in on up to two devices at a time."
 #~ msgstr "У нього виконано вхід на двох інших пристроях. З міркувань безпеки в обліковий запис можна ввійти щонайбільше на двох пристроях одночасно."
 
-#: src/components/deletion/DeletionNotice.tsx:81
-msgid "It is permanently deleted within a day, with everything in it."
-msgstr "Протягом доби все буде видалено назавжди разом із вмістом."
-
-#: src/components/deletion/DeletionNotice.tsx:70
-msgid "It is permanently deleted within a day, with its recording, transcript, and the reports and analysis made from it."
-msgstr "Протягом доби її буде видалено назавжди разом із записом, транскриптом, звітами й аналізами, створеними з неї."
-
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/ConversationErrorView.tsx:41
 msgid "participant.conversation.error.deleted"
@@ -8118,10 +7913,6 @@ msgstr "Вас буде повернуто до {0}."
 #: src/components/release/releaseHistory.ts:485
 msgid "Italian for your core workflows"
 msgstr "Італійська для основних процесів"
-
-#: src/components/deletion/DeletionLog.tsx:120
-msgid "Item"
-msgstr "Елемент"
 
 #~ msgid "Its arguments, and the tree between them"
 #~ msgstr "Його аргументи та дерево між ними"
@@ -9267,10 +9058,6 @@ msgstr "учасники"
 #: src/components/project/ProjectUsageAndSharing.tsx:263
 msgid "Members"
 msgstr "Учасники"
-
-#: src/components/deletion/DeletionNotice.tsx:23
-msgid "Members lose access at once."
-msgstr "Учасники одразу втрачають доступ."
 
 #. placeholder {0}: org.name
 #: src/components/agent-access/OrgAgentAccessSwitch.tsx:61
@@ -10489,10 +10276,6 @@ msgstr "Нотатки про цей робочий простір, збереж
 msgid "Nothing from dembrane right now."
 msgstr "Зараз від dembrane нічого немає."
 
-#: src/components/deletion/DeletionLog.tsx:111
-msgid "Nothing has been permanently deleted."
-msgstr "Нічого не видалено назавжди."
-
 #: src/routes/project/ProjectsHome.tsx:296
 msgid "Nothing here for you yet."
 msgstr "Тут для вас поки нічого немає."
@@ -10526,10 +10309,6 @@ msgstr "Ще нічого не збережено. Асистент додава
 
 #~ msgid "Nothing to fill in before recording"
 #~ msgstr "Перед записом нічого не треба заповнювати"
-
-#: src/components/deletion/DeletedItemsList.tsx:113
-msgid "Nothing to restore."
-msgstr "Немає чого повертати."
 
 #: src/components/project/setup-suggestions/SessionBrief/SessionBrief.tsx:176
 msgid "Nothing to suggest from this. Names, places and abbreviations help most."
@@ -10714,21 +10493,9 @@ msgstr "Ongoing"
 msgid "Only change this setting in consultation with the responsible person(s) for data protection within your organisation."
 msgstr "Only change this setting in consultation with the responsible person(s) for data protection within your organisation."
 
-#: src/components/deletion/BulkDelete.tsx:81
-msgid "Only conversations that match every filter are deleted."
-msgstr "Видаляються лише розмови, що відповідають усім фільтрам."
-
-#: src/components/deletion/DeletionPanels.tsx:58
-msgid "Only ID, type, dates and who deleted it"
-msgstr "Лише ID, тип, дати та хто видалив"
-
 #: src/components/feedback/ReportIssueModal.tsx:91
 msgid "Only images can be attached"
 msgstr "Додавати можна лише зображення"
-
-#: src/components/deletion/DeletionPanels.tsx:62
-#~ msgid "Only its ID, type, dates and who deleted it"
-#~ msgstr ""
 
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:361
 msgid "Only organisation admins and owners can create workspaces. Ask an admin on your organisation to create one, or to promote you first."
@@ -11519,22 +11286,6 @@ msgstr "Відсоток"
 msgid "Period"
 msgstr "Період"
 
-#: src/components/deletion/DeletedItemsList.tsx:101
-msgid "Permanent deletion is not switched on yet. Deleted items are kept."
-msgstr "Остаточне видалення ще не ввімкнене. Видалені елементи зберігаються."
-
-#: src/components/deletion/DeletionNotice.tsx:35
-#~ msgid "Permanent deletion removes recordings, transcripts and everything made from them."
-#~ msgstr ""
-
-#: src/components/deletion/DeletionNotice.tsx:30
-#~ msgid "Permanent deletion removes the recording, the transcript and the reports and analysis made from it."
-#~ msgstr ""
-
-#: src/components/deletion/DeletedItemsList.tsx:75
-msgid "Permanent deletion started"
-msgstr "Остаточне видалення розпочато"
-
 #~ msgid "person"
 #~ msgstr "людина"
 
@@ -12106,8 +11857,6 @@ msgstr "проєкт"
 #: src/features/sidebar/hooks/useSearchHits.ts:223
 #: src/features/sidebar/hooks/useSearchHits.ts:256
 #: src/components/workspace/OrganisationProjectsTable.tsx:210
-#: src/components/deletion/format.tsx:11
-#: src/components/deletion/DeletionLog.tsx:85
 msgid "Project"
 msgstr "Проєкт"
 
@@ -12244,7 +11993,6 @@ msgstr "проєкти"
 #: src/routes/admin/FreeLimitsPanel.tsx:105
 #: src/components/workspace/UsageCard.tsx:255
 #: src/components/workspace/FreeAllowanceCard.tsx:29
-#: src/components/deletion/BulkDelete.tsx:85
 msgid "Projects"
 msgstr "Projects"
 
@@ -12575,10 +12323,6 @@ msgstr "Останні платежі в усіх акаунтах"
 #: src/components/goal/ProjectGoalSection.tsx:40
 msgid "recently"
 msgstr "нещодавно"
-
-#: src/components/deletion/DeletedItemsList.tsx:96
-msgid "Recently deleted"
-msgstr "Нещодавно видалені"
 
 #: src/components/results/ResultItem.tsx:824
 #: src/components/map/panels/NodeDetailCard.tsx:378
@@ -13231,10 +12975,6 @@ msgstr "Запитано"
 msgid "Requested and scheduled trainings. Mark a training complete to grant each attendee a one-year license."
 msgstr "Запитані та заплановані тренінги. Позначте тренінг як завершений, щоб надати кожному учаснику ліцензію на один рік."
 
-#: src/components/deletion/DeletionLog.tsx:126
-msgid "Requested by"
-msgstr "Хто запросив"
-
 #: src/components/training/StaffTrainingPanel.tsx:149
 msgid "Requester"
 msgstr "Запитувач"
@@ -13337,7 +13077,6 @@ msgstr "Відгук про відповідь"
 #: src/components/results/ResultRow.tsx:406
 #: src/components/results/ResultRow.tsx:410
 #: src/components/results/ResultItem.tsx:721
-#: src/components/deletion/DeletedItemsList.tsx:150
 msgid "Restore"
 msgstr "Повернути"
 
@@ -13352,10 +13091,6 @@ msgstr "Повернути"
 
 #~ msgid "Restore revision {0} as a new revision?"
 #~ msgstr ""
-
-#: src/components/deletion/DeletedItemsList.tsx:54
-msgid "Restored"
-msgstr "Повернуто"
 
 #. placeholder {0}: revision.revisionNumber
 #: src/components/results/ResultItem.tsx:638
@@ -13675,7 +13410,6 @@ msgstr "Зразкові проєкти дозволяють один звіт"
 #: src/components/project/CustomTopicModal.tsx:252
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx:375
 #: src/components/goal/ProjectGoalSection.tsx:154
-#: src/components/deletion/DeletionPanels.tsx:142
 #: src/components/common/InputModal.tsx:78
 #: src/components/chat/ChatAccordion.tsx:142
 msgid "Save"
@@ -13727,8 +13461,6 @@ msgstr "Save template"
 #: src/routes/organisation/OrganisationRoute.tsx:1136
 #: src/routes/admin/AdminSettingsRoute.tsx:457
 #: src/components/workspace/WorkspaceDataOwnershipSection.tsx:108
-#: src/components/deletion/DeletionPanels.tsx:41
-#: src/components/deletion/DeletionPanels.tsx:110
 #: src/components/conversation/ConversationDrilldownModal.tsx:147
 msgid "Saved"
 msgstr "Збережено"
@@ -15213,7 +14945,6 @@ msgid "Starts now"
 msgstr "Почнеться одразу"
 
 #: src/components/results/curate/ArgumentsTab.tsx:266
-#: src/components/deletion/DeletionLog.tsx:129
 msgid "Statement"
 msgstr "Твердження"
 
@@ -15603,7 +15334,6 @@ msgstr "Тег видалено"
 #: src/portal/components/start/ParticipantInitiateForm.tsx:307
 #: src/components/project/ProjectTagsInput.tsx:281
 #: src/components/map/panels/MapSettingsMenu.tsx:267
-#: src/components/deletion/BulkDelete.tsx:100
 #: src/components/conversation/ProjectConversationsPanel.tsx:732
 #: src/components/conversation/ConversationsMiniList.tsx:189
 #: src/components/conversation/ConversationEdit.tsx:478
@@ -16430,10 +16160,6 @@ msgstr "Цей браузер не може записувати аудіо. Ц�
 msgid "participant.modal.s3check.suggestions"
 msgstr "This can happen when a VPN or firewall is blocking the connection. Try disabling your VPN, switching to a different network (e.g. mobile hotspot), or contact your IT department for help."
 
-#: src/components/deletion/DeletionNotice.tsx:51
-msgid "This cannot be undone."
-msgstr "Цю дію не можна скасувати."
-
 #: src/components/canvas/CanvasFrame.tsx:113
 msgid "This canvas could not update."
 msgstr "Не вдалося оновити це полотно."
@@ -16451,10 +16177,6 @@ msgstr "Це змінить спосіб збереження стенограм
 #: src/components/map/panels/SpotlightPanel.tsx:346
 msgid "This claim has not been fact-checked."
 msgstr "Це твердження ще не перевірено на достовірність."
-
-#: src/components/deletion/DeletionNotice.tsx:19
-#~ msgid "This conversation disappears at once."
-#~ msgstr ""
 
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/audio/WrapUpModal.tsx:31
@@ -16726,10 +16448,6 @@ msgstr "Не вдалося завантажити цю презентацію."
 msgid "This presentation is not available."
 msgstr "Ця презентація недоступна."
 
-#: src/components/deletion/DeletionNotice.tsx:21
-#~ msgid "This project and its conversations disappear at once."
-#~ msgstr ""
-
 #: src/components/voice/VoiceInputError.tsx:43
 msgid "This project could not be reached."
 msgstr "Не вдалося зв'язатися з цим проєктом."
@@ -16890,10 +16608,6 @@ msgstr "This will just take a moment"
 msgid "this workspace"
 msgstr "цей робочий простір"
 
-#: src/components/deletion/DeletionNotice.tsx:23
-#~ msgid "This workspace disappears at once and members lose access."
-#~ msgstr ""
-
 #: src/components/project/UploadLockedCard.tsx:75
 msgid "This workspace has reached its recording cap. Upgrade to upload more audio."
 msgstr "Цей робочий простір досяг ліміту запису. Оновіть тариф, щоб завантажити більше аудіо."
@@ -16976,10 +16690,6 @@ msgstr "Час"
 msgid "Time not recorded"
 msgstr "Час не зафіксовано"
 
-#: src/components/deletion/DeletionPanels.tsx:119
-msgid "Time to restore"
-msgstr "Час на повернення"
-
 #: src/components/conversation/LiveFunnelSection.tsx:64
 #: src/components/conversation/ConversationDrilldownModal.tsx:72
 msgid "Timeline"
@@ -17033,10 +16743,6 @@ msgstr "Назва або учасник"
 #: src/components/chat/CanvasSuggestionCard.tsx:277
 msgid "to"
 msgstr "до"
-
-#: src/components/deletion/DeletionLog.tsx:71
-msgid "To"
-msgstr "До"
 
 #: src/components/conversation/ConversationEdit.tsx:495
 msgid "To assign a new tag, please create it first in the portal settings."
@@ -17493,13 +17199,8 @@ msgstr "Two-factor authentication enabled"
 #: src/components/training/StaffTrainingPanel.tsx:155
 #: src/components/settings/AuditLogsCard.tsx:190
 #: src/components/map/attributes.ts:332
-#: src/components/deletion/DeletionLog.tsx:81
 msgid "Type"
 msgstr "Type"
-
-#: src/components/deletion/BulkDelete.tsx:156
-msgid "Type {count} to confirm"
-msgstr "Введіть {count} для підтвердження"
 
 #. placeholder {0}: settings.name
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1295
@@ -17556,10 +17257,6 @@ msgstr "У вашій організації"
 #: src/components/chat/AgenticChatPanel.tsx:1740
 msgid "Undo"
 msgstr "Undo"
-
-#: src/components/deletion/DeletedItemsList.tsx:139
-msgid "Undo bulk delete"
-msgstr "Скасувати масове видалення"
 
 #: src/components/results/ResultItem.tsx:735
 msgid "Undo withdrawal"
@@ -18634,14 +18331,6 @@ msgstr "What should ECHO analyse or generate from the conversations?"
 msgid "What should we know? Paste a screenshot here to attach it"
 msgstr "Що нам варто знати? Вставте сюди знімок екрана, щоб додати його"
 
-#: src/components/deletion/DeletionPanels.tsx:50
-msgid "What the deletion log keeps"
-msgstr "Що зберігає журнал видалень"
-
-#: src/components/deletion/DeletionPanels.tsx:51
-#~ msgid "What the deletion log keeps about a permanently deleted item"
-#~ msgstr ""
-
 #: src/components/common/settingChange.tsx:17
 msgid "What the name box asks for"
 msgstr "Що запитує поле імені"
@@ -18673,10 +18362,6 @@ msgstr "Скільки ресурсів використовує цей проє
 #: src/components/results/curate/TensionsTab.tsx:131
 msgid "What this tension is about"
 msgstr "Про що це напруження"
-
-#: src/components/deletion/DeletionLog.tsx:54
-#~ msgid "What was permanently deleted. A statement lists everything one deletion removed."
-#~ msgstr ""
 
 #: src/components/feedback/ResponseFeedbackControls.tsx:176
 msgid "What went wrong?"
@@ -18940,8 +18625,6 @@ msgstr "Працюємо над відповіддю..."
 #: src/features/sidebar/hooks/useSearchHits.ts:166
 #: src/components/workspace/OrganisationUsageRollup.tsx:382
 #: src/components/workspace/OrganisationProjectsTable.tsx:215
-#: src/components/deletion/format.tsx:13
-#: src/components/deletion/DeletionLog.tsx:86
 #: src/components/chat/TemplatesModal.tsx:582
 msgid "Workspace"
 msgstr "Робочий простір"

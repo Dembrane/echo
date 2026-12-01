@@ -280,10 +280,6 @@ msgstr "{0, plural, one {a ještě # rozhovor} few {a ještě # rozhovory} other
 msgid "{0, plural, one {Ask about this} other {Ask about these (#)}}"
 msgstr "{0, plural, one {Zeptat se na tento rozhovor} few {Zeptat se na tyto rozhovory (#)} many {Zeptat se na tyto rozhovory (#)} other {Zeptat se na tyto rozhovory (#)}}"
 
-#: src/components/deletion/DeletedItemsList.tsx:207
-#~ msgid "{0, plural, one {Backup copies expire after # more day.} other {Backup copies expire after # more days.}}"
-#~ msgstr ""
-
 #. placeholder {0}: focusedContextConversations.length
 #: src/components/chat/AgenticChatPanel.tsx:2219
 msgid "{0, plural, one {Focusing on # conversation:} other {Focusing on # conversations:}}"
@@ -397,14 +393,6 @@ msgstr "{0} added"
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:738
 msgid "{0} added from your organisation"
 msgstr "{0} přidáno z vaší organizace"
-
-#: src/components/deletion/DeletedItemsList.tsx:198
-#~ msgid "{0} and everything in it will be deleted for good. This cannot be undone."
-#~ msgstr ""
-
-#: src/components/deletion/DeletedItemsList.tsx:193
-#~ msgid "{0} and the reports and analysis made from it will be deleted for good. This cannot be undone."
-#~ msgstr ""
 
 #. placeholder {0}: org.calls_this_month
 #: src/components/agent-access/OrgAgentAccessPanel.tsx:33
@@ -661,10 +649,6 @@ msgstr "{argumentCount, plural, one {# argument} few {# argumenty} other {# argu
 msgid "{argumentCount, plural, one {# argument} other {# arguments}} from {conversationCount, plural, one {# conversation} other {# conversations}}"
 msgstr "{argumentCount, plural, one {# argument} few {# argumenty} other {# argumentů}} z {conversationCount, plural, one {# konverzace} few {# konverzací} other {# konverzací}}"
 
-#: src/components/deletion/DeletedItemsList.tsx:189
-msgid "{backupDays, plural, one {Copies in backups expire # day later.} other {Copies in backups expire # days later.}}"
-msgstr "{backupDays, plural, one {Kopie v zálohách vyprší o # den později.} few {Kopie v zálohách vyprší o # dny později.} many {Kopie v zálohách vyprší o # dne později.} other {Kopie v zálohách vyprší o # dní později.}}"
-
 #: src/components/auth/SignedInElsewhere.tsx:98
 msgid "{browser} on {platform}"
 msgstr "{browser} na {platform}"
@@ -712,17 +696,9 @@ msgstr "{conversations, plural, one {# konverzace} few {# konverzace} many {# ko
 #~ msgid "{conversations} conversations with a transcript, about {minutes} minutes of talk. Ready."
 #~ msgstr "{conversations} rozhovorů s přepisem, zhruba {minutes} minut hovoru. Připraveno."
 
-#: src/components/deletion/BulkDelete.tsx:146
-msgid "{count, plural, =0 {No conversation matches.} one {# conversation matches.} other {# conversations match.}}"
-msgstr "{count, plural, =0 {Žádný rozhovor neodpovídá.} one {Odpovídá # rozhovor.} few {Odpovídají # rozhovory.} many {Odpovídá # rozhovoru.} other {Odpovídá # rozhovorů.}}"
-
 #: src/components/map/MapExperience.tsx:143
 msgid "{count, plural, one {# argument} other {# arguments}}"
 msgstr "{count, plural, one {# argument} few {# argumenty} other {# argumentů}}"
-
-#: src/components/deletion/BulkDelete.tsx:170
-msgid "{count, plural, one {Delete # conversation} other {Delete # conversations}}"
-msgstr "{count, plural, one {Smazat # rozhovor} few {Smazat # rozhovory} many {Smazat # rozhovoru} other {Smazat # rozhovorů}}"
 
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx:46
 msgid "{count} history entries"
@@ -748,25 +724,9 @@ msgstr "{counted} započteno"
 msgid "{currentCadence} min"
 msgstr "{currentCadence} min"
 
-#: src/components/deletion/DeletionNotice.tsx:59
-msgid "{days, plural, one {A workspace admin can restore it for # day.} other {A workspace admin can restore it for # days.}}"
-msgstr "{days, plural, one {Správce pracovního prostoru to může # den vrátit.} few {Správce pracovního prostoru to může # dny vrátit.} many {Správce pracovního prostoru to může # dne vrátit.} other {Správce pracovního prostoru to může # dní vrátit.}}"
-
-#: src/components/deletion/DeletionNotice.tsx:53
-msgid "{days, plural, one {An organisation admin can restore it for # day.} other {An organisation admin can restore it for # days.}}"
-msgstr "{days, plural, one {Správce organizace ho může # den vrátit.} few {Správce organizace ho může # dny vrátit.} many {Správce organizace ho může # dne vrátit.} other {Správce organizace ho může # dní vrátit.}}"
-
 #: src/routes/settings/AgentConsentRoute.tsx:299
 msgid "{days} days"
 msgstr "{days} dní"
-
-#: src/components/deletion/BulkDelete.tsx:53
-msgid "{deleted, plural, one {# conversation deleted} other {# conversations deleted}}"
-msgstr "{deleted, plural, one {Smazán # rozhovor} few {Smazány # rozhovory} many {Smazáno # rozhovoru} other {Smazáno # rozhovorů}}"
-
-#: src/components/deletion/BulkDelete.tsx:55
-#~ msgid "{deleted} conversations deleted"
-#~ msgstr ""
 
 #: src/components/billing/BillingManager.tsx:1372
 msgid "{discountPct}% discount applied"
@@ -864,14 +824,6 @@ msgstr "{m} min"
 
 #~ msgid "{n} min"
 #~ msgstr "{n} min"
-
-#: src/components/deletion/DeletedItemsList.tsx:181
-msgid "{name} and everything in it will be deleted for good. This cannot be undone."
-msgstr "{name} a vše uvnitř bude trvale smazáno. Tuto akci nelze vrátit."
-
-#: src/components/deletion/DeletedItemsList.tsx:176
-msgid "{name} and the reports and analysis made from it will be deleted for good. This cannot be undone."
-msgstr "{name} a z něj vytvořené zprávy a analýzy budou trvale smazány. Tuto akci nelze vrátit."
 
 #: src/components/workspace/SupportAccessRequestPrompt.tsx:101
 #~ msgid "{name} from dembrane asks for admin access to {workspaceName} for 24 hours, to help you with support. Access ends automatically."
@@ -1115,17 +1067,9 @@ msgstr "€75 / místo / měsíc"
 #~ msgid "0 Aspects"
 #~ msgstr "0 Aspects"
 
-#: src/components/deletion/DeletionPanels.tsx:123
-msgid "0 to 30. With 0 nothing can be restored."
-msgstr "0 až 30. Při 0 nelze nic vrátit."
-
 #: src/components/invite/EmailChipsInput.tsx:302
 msgid "1 address needs attention"
 msgstr "1 address needs attention"
-
-#: src/components/deletion/BulkDelete.tsx:54
-#~ msgid "1 conversation deleted"
-#~ msgstr ""
 
 #~ msgid "1 h recording"
 #~ msgstr "1 h záznamu"
@@ -1203,17 +1147,9 @@ msgstr "Banner tě upozorní, když se vyčerpají bezplatné hodiny na tento m�
 msgid "A blue bar across the top of every tab, with your text and a link back to the opening."
 msgstr "Modrý pruh v horní části každé záložky s vaším textem a odkazem zpět na úvod."
 
-#: src/components/deletion/DeletionPanels.tsx:133
-msgid "A change also applies to items that are already deleted."
-msgstr "Změna platí i pro již smazané položky."
-
 #: src/components/release/releases.ts:221
 msgid "A cleaner, more accessible dashboard and portal."
 msgstr "Přehlednější a přístupnější dashboard a portál."
-
-#: src/components/deletion/BulkDelete.tsx:80
-#~ msgid "A conversation is deleted when it matches every filter you set."
-#~ msgstr ""
 
 #: src/routes/onboarding/OnboardingRoute.tsx:564
 msgid "A couple of quick questions and you're in."
@@ -1937,14 +1873,6 @@ msgstr "Pokročilý průvodce"
 msgid "Affected by"
 msgstr "Ovlivněno čím"
 
-#: src/components/deletion/DeletionNotice.tsx:85
-msgid "After that it is permanently deleted, with everything in it."
-msgstr "Poté se trvale smaže se vším, co obsahuje."
-
-#: src/components/deletion/DeletionNotice.tsx:75
-msgid "After that it is permanently deleted, with its recording, transcript, and the reports and analysis made from it."
-msgstr "Poté se trvale smaže i s nahrávkou, přepisem a zprávami a analýzami, které z něj vznikly."
-
 #: src/components/results/ResultRow.tsx:107
 #: src/components/results/curate/ArgumentsTab.tsx:42
 #: src/components/results/curate/ArgumentsTab.tsx:230
@@ -2112,10 +2040,6 @@ msgstr "Všechny šablony"
 msgid "All tiers"
 msgstr "All tiers"
 
-#: src/components/deletion/DeletionLog.tsx:82
-msgid "All types"
-msgstr "Všechny typy"
-
 #: src/components/conversation/ProjectConversationsPanel.tsx:781
 msgid "All visible conversations selected"
 msgstr "All visible conversations selected"
@@ -2188,22 +2112,6 @@ msgstr "Already used in this chat"
 #: src/routes/settings/AgentConsentRoute.tsx:257
 msgid "Also allow it to change project settings"
 msgstr "Povolit také úpravy nastavení projektu"
-
-#: src/components/deletion/DeletionPanels.tsx:63
-msgid "Also creation date, length, language and project ID"
-msgstr "Také datum vytvoření, délka, jazyk a ID projektu"
-
-#: src/components/deletion/DeletionPanels.tsx:72
-#~ msgid "Also its title, which can contain a name"
-#~ msgstr ""
-
-#: src/components/deletion/DeletionPanels.tsx:68
-msgid "Also the title, which can contain a name"
-msgstr "Také název, který může obsahovat jméno"
-
-#: src/components/deletion/DeletionPanels.tsx:67
-#~ msgid "Also when it was created, its length, language and project ID"
-#~ msgstr ""
 
 #: src/components/pricing/questions.ts:160
 msgid "Always on, it lives on our website"
@@ -3023,10 +2931,6 @@ msgstr "Než připojíte agenta"
 msgid "participant.modal.verify_reminder.title"
 msgstr "Než skončíte"
 
-#: src/components/deletion/DeletedItemsList.tsx:224
-msgid "Being deleted permanently"
-msgstr "Probíhá trvalé smazání"
-
 #: src/routes/project/ProjectMonitorRoute.tsx:86
 #: src/routes/project/popcorn/PopcornRoute.tsx:111
 #: src/routes/project/library/LibraryRoute.tsx:98
@@ -3171,10 +3075,6 @@ msgstr "Opravy chyb"
 msgid "Build custom dashboards with real-time conversation data"
 msgstr "Build custom dashboards with real-time conversation data"
 
-#: src/components/deletion/DeletedItemsList.tsx:66
-msgid "Bulk delete undone"
-msgstr "Hromadné smazání vráceno"
-
 #: src/components/common/MoveHistory.tsx:51
 msgid "by {by}"
 msgstr "od {by}"
@@ -3217,14 +3117,6 @@ msgstr "Volání, ke kterým nebyl přiřazen žádný účet"
 
 #~ msgid "Calls with no account or internal payer"
 #~ msgstr "Volání bez účtu nebo interního plátce"
-
-#: src/components/deletion/DeletedItemsList.tsx:141
-#~ msgid "Can be restored until {0}"
-#~ msgstr ""
-
-#: src/components/deletion/DeletedItemsList.tsx:226
-msgid "Can be restored until {until}"
-msgstr "Lze vrátit do {until}"
 
 #~ msgid "Can you tell us more?"
 #~ msgstr "Můžete nám říct víc?"
@@ -4275,8 +4167,6 @@ msgstr "conversation"
 #: src/components/results/curate/ArgumentsTab.tsx:236
 #: src/components/map/attributes.ts:422
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:431
-#: src/components/deletion/format.tsx:9
-#: src/components/deletion/DeletionLog.tsx:84
 #: src/components/conversation/ConversationDrilldownModal.tsx:298
 #: src/components/chat/ChatHistoryMessage.tsx:180
 msgid "Conversation"
@@ -4309,10 +4199,6 @@ msgstr "Délky rozhovorů a klonování projektů jsou spolehlivější."
 #: src/portal/components/conversation/ConversationErrorView.tsx:30
 msgid "participant.conversation.ended"
 msgstr "Rozhovor skončil"
-
-#: src/components/deletion/BulkDelete.tsx:114
-msgid "Conversation ended before"
-msgstr "Rozhovor skončil před"
 
 #: src/components/release/releaseHistory.ts:620
 msgid "Conversation names appear in the Library and the portal's end screen works correctly."
@@ -4551,10 +4437,6 @@ msgstr "Could not copy to clipboard. Please try again."
 #~ msgid "Could not create this methodology"
 #~ msgstr ""
 
-#: src/components/deletion/BulkDelete.tsx:140
-msgid "Could not delete conversations"
-msgstr "Rozhovory se nepodařilo smazat"
-
 #~ msgid "Could not delete template"
 #~ msgstr ""
 
@@ -4565,10 +4447,6 @@ msgstr "Nepodařilo se vygenerovat shrnutí. Zkuste to prosím znovu."
 #: src/components/popcorn/hooks/index.ts:400
 msgid "Could not go live"
 msgstr "Nepodařilo se spustit živý přenos"
-
-#: src/components/deletion/DeletedItemsList.tsx:109
-msgid "Could not load deleted items"
-msgstr "Smazané položky se nepodařilo načíst"
 
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx:193
 #: src/components/methodology/ProjectMethodologySection.tsx:107
@@ -4586,10 +4464,6 @@ msgstr "Náklady na AI se nepodařilo načíst."
 #: src/routes/project/canvas/CanvasRoute.tsx:528
 msgid "Could not load the canvas."
 msgstr "Plátno se nepodařilo načíst."
-
-#: src/components/deletion/DeletionLog.tsx:107
-msgid "Could not load the deletion log"
-msgstr "Protokol mazání se nepodařilo načíst"
 
 #: src/routes/admin/FreeLimitsPanel.tsx:260
 msgid "Could not load the free plan limits."
@@ -4779,10 +4653,6 @@ msgstr "Nepodařilo se uložit"
 
 #~ msgid "Couldn't send invite"
 #~ msgstr ""
-
-#: src/components/deletion/BulkDelete.tsx:134
-msgid "Count conversations"
-msgstr "Spočítat rozhovory"
 
 #: src/components/billing/BillingManager.tsx:492
 msgid "Country"
@@ -5089,10 +4959,6 @@ msgstr "Časové období"
 msgid "Dates that work, context, anything else"
 msgstr "Termíny, které se vám hodí, kontext a cokoliv dalšího"
 
-#: src/components/deletion/DeletionPanels.tsx:122
-msgid "Days before a deleted item is deleted permanently"
-msgstr "Počet dní, než se smazaná položka smaže trvale"
-
 #: src/routes/invite/MyInvitesRoute.tsx:80
 #: src/routes/invite/MyInvitesRoute.tsx:236
 #: src/components/workspace/SupportAccessSection.tsx:175
@@ -5204,16 +5070,6 @@ msgstr "Delete conversation"
 #~ msgid "Delete Conversation"
 #~ msgstr "Delete Conversation"
 
-#: src/components/deletion/BulkDelete.tsx:78
-msgid "Delete conversations in bulk"
-msgstr "Hromadné mazání rozhovorů"
-
-#: src/components/deletion/DeletedItemsList.tsx:159
-#: src/components/deletion/DeletedItemsList.tsx:173
-#: src/components/deletion/DeletedItemsList.tsx:196
-msgid "Delete permanently"
-msgstr "Trvale smazat"
-
 #: src/components/project/ProjectDangerZone.tsx:112
 #: src/components/project/ProjectDangerZone.tsx:177
 #: src/components/project/ProjectDangerZone.tsx:190
@@ -5237,26 +5093,14 @@ msgstr "Delete tag"
 msgid "Delete template"
 msgstr "Delete template"
 
-#: src/components/deletion/DeletionNotice.tsx:43
-msgid "Delete this conversation?"
-msgstr "Smazat tento rozhovor?"
-
 #. placeholder {0}: p.workspace_name
 #: src/components/workspace/OrganisationProjectsTable.tsx:147
 msgid "Delete this project in {0}? All conversations and data are permanently removed."
 msgstr "Delete this project in {0}? All conversations and data are permanently removed."
 
-#: src/components/deletion/DeletionNotice.tsx:45
-msgid "Delete this project?"
-msgstr "Smazat tento projekt?"
-
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1256
 msgid "Delete this workspace"
 msgstr "Delete this workspace"
-
-#: src/components/deletion/DeletionNotice.tsx:47
-msgid "Delete this workspace?"
-msgstr "Smazat tento pracovní prostor?"
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1246
 #~ msgid "Delete this workspace. Members lose access immediately and all conversations and data are permanently removed."
@@ -5287,38 +5131,14 @@ msgstr "Smazáno"
 msgid "Deleted · {0}"
 msgstr "Deleted · {0}"
 
-#: src/components/deletion/DeletedItemsList.tsx:134
-#~ msgid "Deleted {0}"
-#~ msgstr ""
-
-#: src/components/deletion/DeletedItemsList.tsx:129
-#~ msgid "Deleted {0} by {1}"
-#~ msgstr ""
-
-#: src/components/deletion/DeletedItemsList.tsx:219
-msgid "Deleted {deletedOn}"
-msgstr "Smazáno {deletedOn}"
-
-#: src/components/deletion/DeletedItemsList.tsx:215
-msgid "Deleted {deletedOn} by {deletedBy}"
-msgstr "Smazáno {deletedOn} uživatelem {deletedBy}"
-
 #: src/features/sidebar/views/workspace/WorkspaceSettingsView.tsx:66
 #: src/features/sidebar/views/org/OrgSettingsView.tsx:64
 msgid "Deleted data"
 msgstr "Smazaná data"
 
-#: src/components/deletion/DeletionLog.tsx:123
-msgid "Deleted permanently"
-msgstr "Trvale smazáno"
-
 #: src/portal/components/conversation/UserChunkMessage.tsx:69
 msgid "Deleted successfully"
 msgstr "Deleted successfully"
-
-#: src/components/deletion/DeletedItemsList.tsx:94
-msgid "Deleted workspaces"
-msgstr "Smazané pracovní prostory"
 
 #~ msgid "Deleting a organisation is a support-assisted operation. Email <0>support@dembrane.com</0> and we'll walk through it with you — all workspaces must be empty and deleted first."
 #~ msgstr "Deleting a organisation is a support-assisted operation. Email <0>support@dembrane.com</0> and we'll walk through it with you — all workspaces must be empty and deleted first."
@@ -5326,10 +5146,6 @@ msgstr "Smazané pracovní prostory"
 #: src/routes/organisation/OrganisationRoute.tsx:1202
 msgid "Deleting an organisation is a support-assisted operation. Email <0>support@dembrane.com</0> and we'll walk through it with you — all workspaces must be empty and deleted first."
 msgstr "Smazání organizace probíhá s pomocí podpory. Napište na <0>support@dembrane.com</0> a projdeme to s vámi. Všechny pracovní prostory musí být nejprve vyprázdněny a smazány."
-
-#: src/components/deletion/DeletionLog.tsx:51
-msgid "Deletion log"
-msgstr "Protokol mazání"
 
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx:219
 #: src/components/methodology/ProjectMethodologySection.tsx:131
@@ -5677,10 +5493,6 @@ msgstr "Stahuj audio a organizuj rozhovory"
 msgid "Download audio from conversations."
 msgstr "Stáhněte si zvuk z rozhovorů."
 
-#: src/components/deletion/DeletionLog.tsx:102
-msgid "Download CSV"
-msgstr "Stáhnout CSV"
-
 #: src/routes/project/HostGuidePage.tsx:1562
 #: src/components/sharing/Share.tsx:252
 msgid "Download event printouts"
@@ -5808,10 +5620,6 @@ msgstr "Každý nový člen je účtován podle počtu míst ve vašem tarifu."
 #: src/components/popcorn/PopcornLanguageSettings.tsx:69
 msgid "Each popcorn pops once per language: the original first, then these in random order."
 msgstr "Každý popcorn vyskočí jednou v každém jazyce: nejprve v původním a poté v těchto v náhodném pořadí."
-
-#: src/components/deletion/DeletionLog.tsx:54
-msgid "Each statement lists everything removed by the same deletion."
-msgstr "Každé potvrzení uvádí vše, co bylo odstraněno stejným smazáním."
 
 #: src/components/map/panels/HistoryPanel.tsx:129
 msgid "Earlier in the spotlight"
@@ -7042,10 +6850,6 @@ msgstr "Free, pouze pro čtení. Vidí projekty, rozhovory a zprávy. Nemůže c
 msgid "friction"
 msgstr "tření"
 
-#: src/components/deletion/DeletionLog.tsx:61
-msgid "From"
-msgstr "Od"
-
 #: src/components/map/panels/DetailsSheet.tsx:199
 msgid "From {quoteCount, plural, one {# quote} other {# quotes}} in {conversationCount, plural, one {# conversation} other {# conversations}}"
 msgstr "Z {quoteCount, plural, one {# citace} few {# citací} many {# citace} other {# citací}} v {conversationCount, plural, one {# rozhovoru} few {# rozhovorech} many {# rozhovoru} other {# rozhovorech}}"
@@ -7753,7 +7557,6 @@ msgstr "Vylepšení"
 msgid "Improvements and bug fixes"
 msgstr "Vylepšení a opravy chyb"
 
-#: src/components/deletion/DeletionLog.tsx:148
 #: src/components/chat/AgenticPlanCard.tsx:41
 msgid "In progress"
 msgstr "Probíhá"
@@ -8070,14 +7873,6 @@ msgstr "Žádá o oprávnění"
 #~ msgid "It is logged in on two other devices. For security, an account can be logged in on up to two devices at a time."
 #~ msgstr "Je přihlášen na dvou dalších zařízeních. Z bezpečnostních důvodů může být účet přihlášen nejvýše na dvou zařízeních současně."
 
-#: src/components/deletion/DeletionNotice.tsx:81
-msgid "It is permanently deleted within a day, with everything in it."
-msgstr "Do jednoho dne se trvale smaže se vším, co obsahuje."
-
-#: src/components/deletion/DeletionNotice.tsx:70
-msgid "It is permanently deleted within a day, with its recording, transcript, and the reports and analysis made from it."
-msgstr "Do jednoho dne se trvale smaže i s nahrávkou, přepisem a zprávami a analýzami, které z něj vznikly."
-
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/ConversationErrorView.tsx:41
 msgid "participant.conversation.error.deleted"
@@ -8118,10 +7913,6 @@ msgstr "Přesměruje vás zpět na {0}."
 #: src/components/release/releaseHistory.ts:485
 msgid "Italian for your core workflows"
 msgstr "Italština pro hlavní postupy"
-
-#: src/components/deletion/DeletionLog.tsx:120
-msgid "Item"
-msgstr "Položka"
 
 #~ msgid "Its arguments, and the tree between them"
 #~ msgstr "Jeho argumenty a strom mezi nimi"
@@ -9267,10 +9058,6 @@ msgstr "members"
 #: src/components/project/ProjectUsageAndSharing.tsx:263
 msgid "Members"
 msgstr "Members"
-
-#: src/components/deletion/DeletionNotice.tsx:23
-msgid "Members lose access at once."
-msgstr "Členové okamžitě ztratí přístup."
 
 #. placeholder {0}: org.name
 #: src/components/agent-access/OrgAgentAccessSwitch.tsx:61
@@ -10489,10 +10276,6 @@ msgstr "Poznámky, které si asistent k tomuto pracovnímu prostoru uložil z ch
 msgid "Nothing from dembrane right now."
 msgstr "Nothing from dembrane right now."
 
-#: src/components/deletion/DeletionLog.tsx:111
-msgid "Nothing has been permanently deleted."
-msgstr "Nic nebylo trvale smazáno."
-
 #: src/routes/project/ProjectsHome.tsx:296
 msgid "Nothing here for you yet."
 msgstr "Nothing here for you yet."
@@ -10526,10 +10309,6 @@ msgstr "Zatím není nic uloženo. Asistent sem přidává poznámky během vaš
 
 #~ msgid "Nothing to fill in before recording"
 #~ msgstr "Před nahráváním není nic potřeba vyplnit"
-
-#: src/components/deletion/DeletedItemsList.tsx:113
-msgid "Nothing to restore."
-msgstr "Není co vrátit."
 
 #: src/components/project/setup-suggestions/SessionBrief/SessionBrief.tsx:176
 msgid "Nothing to suggest from this. Names, places and abbreviations help most."
@@ -10714,21 +10493,9 @@ msgstr "Ongoing"
 msgid "Only change this setting in consultation with the responsible person(s) for data protection within your organisation."
 msgstr "Only change this setting in consultation with the responsible person(s) for data protection within your organisation."
 
-#: src/components/deletion/BulkDelete.tsx:81
-msgid "Only conversations that match every filter are deleted."
-msgstr "Smažou se jen rozhovory, které odpovídají všem filtrům."
-
-#: src/components/deletion/DeletionPanels.tsx:58
-msgid "Only ID, type, dates and who deleted it"
-msgstr "Jen ID, typ, data a kdo smazal"
-
 #: src/components/feedback/ReportIssueModal.tsx:91
 msgid "Only images can be attached"
 msgstr "Přikládat lze jen obrázky"
-
-#: src/components/deletion/DeletionPanels.tsx:62
-#~ msgid "Only its ID, type, dates and who deleted it"
-#~ msgstr ""
 
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:361
 msgid "Only organisation admins and owners can create workspaces. Ask an admin on your organisation to create one, or to promote you first."
@@ -11519,22 +11286,6 @@ msgstr "Percent"
 msgid "Period"
 msgstr "Period"
 
-#: src/components/deletion/DeletedItemsList.tsx:101
-msgid "Permanent deletion is not switched on yet. Deleted items are kept."
-msgstr "Trvalé mazání zatím není zapnuté. Smazané položky zůstávají."
-
-#: src/components/deletion/DeletionNotice.tsx:35
-#~ msgid "Permanent deletion removes recordings, transcripts and everything made from them."
-#~ msgstr ""
-
-#: src/components/deletion/DeletionNotice.tsx:30
-#~ msgid "Permanent deletion removes the recording, the transcript and the reports and analysis made from it."
-#~ msgstr ""
-
-#: src/components/deletion/DeletedItemsList.tsx:75
-msgid "Permanent deletion started"
-msgstr "Trvalé mazání spuštěno"
-
 #~ msgid "person"
 #~ msgstr "person"
 
@@ -12106,8 +11857,6 @@ msgstr "project"
 #: src/features/sidebar/hooks/useSearchHits.ts:223
 #: src/features/sidebar/hooks/useSearchHits.ts:256
 #: src/components/workspace/OrganisationProjectsTable.tsx:210
-#: src/components/deletion/format.tsx:11
-#: src/components/deletion/DeletionLog.tsx:85
 msgid "Project"
 msgstr "Project"
 
@@ -12244,7 +11993,6 @@ msgstr "projects"
 #: src/routes/admin/FreeLimitsPanel.tsx:105
 #: src/components/workspace/UsageCard.tsx:255
 #: src/components/workspace/FreeAllowanceCard.tsx:29
-#: src/components/deletion/BulkDelete.tsx:85
 msgid "Projects"
 msgstr "Projects"
 
@@ -12575,10 +12323,6 @@ msgstr "Nedávné platby napříč všemi účty"
 #: src/components/goal/ProjectGoalSection.tsx:40
 msgid "recently"
 msgstr "nedávno"
-
-#: src/components/deletion/DeletedItemsList.tsx:96
-msgid "Recently deleted"
-msgstr "Nedávno smazané"
 
 #: src/components/results/ResultItem.tsx:824
 #: src/components/map/panels/NodeDetailCard.tsx:378
@@ -13231,10 +12975,6 @@ msgstr "Vyžádáno"
 msgid "Requested and scheduled trainings. Mark a training complete to grant each attendee a one-year license."
 msgstr "Vyžádaná a naplánovaná školení. Označte školení jako dokončené a udělte každému účastníkovi roční licenci."
 
-#: src/components/deletion/DeletionLog.tsx:126
-msgid "Requested by"
-msgstr "Vyžádal(a)"
-
 #: src/components/training/StaffTrainingPanel.tsx:149
 msgid "Requester"
 msgstr "Requester"
@@ -13337,7 +13077,6 @@ msgstr "Zpětná vazba k odpovědím"
 #: src/components/results/ResultRow.tsx:406
 #: src/components/results/ResultRow.tsx:410
 #: src/components/results/ResultItem.tsx:721
-#: src/components/deletion/DeletedItemsList.tsx:150
 msgid "Restore"
 msgstr "Vrátit"
 
@@ -13352,10 +13091,6 @@ msgstr "Vrátit"
 
 #~ msgid "Restore revision {0} as a new revision?"
 #~ msgstr ""
-
-#: src/components/deletion/DeletedItemsList.tsx:54
-msgid "Restored"
-msgstr "Vráceno"
 
 #. placeholder {0}: revision.revisionNumber
 #: src/components/results/ResultItem.tsx:638
@@ -13675,7 +13410,6 @@ msgstr "Ukázkové projekty umožňují jednu zprávu"
 #: src/components/project/CustomTopicModal.tsx:252
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx:375
 #: src/components/goal/ProjectGoalSection.tsx:154
-#: src/components/deletion/DeletionPanels.tsx:142
 #: src/components/common/InputModal.tsx:78
 #: src/components/chat/ChatAccordion.tsx:142
 msgid "Save"
@@ -13727,8 +13461,6 @@ msgstr "Save template"
 #: src/routes/organisation/OrganisationRoute.tsx:1136
 #: src/routes/admin/AdminSettingsRoute.tsx:457
 #: src/components/workspace/WorkspaceDataOwnershipSection.tsx:108
-#: src/components/deletion/DeletionPanels.tsx:41
-#: src/components/deletion/DeletionPanels.tsx:110
 #: src/components/conversation/ConversationDrilldownModal.tsx:147
 msgid "Saved"
 msgstr "Saved"
@@ -15213,7 +14945,6 @@ msgid "Starts now"
 msgstr "Začne hned"
 
 #: src/components/results/curate/ArgumentsTab.tsx:266
-#: src/components/deletion/DeletionLog.tsx:129
 msgid "Statement"
 msgstr "Tvrzení"
 
@@ -15603,7 +15334,6 @@ msgstr "Tag deleted"
 #: src/portal/components/start/ParticipantInitiateForm.tsx:307
 #: src/components/project/ProjectTagsInput.tsx:281
 #: src/components/map/panels/MapSettingsMenu.tsx:267
-#: src/components/deletion/BulkDelete.tsx:100
 #: src/components/conversation/ProjectConversationsPanel.tsx:732
 #: src/components/conversation/ConversationsMiniList.tsx:189
 #: src/components/conversation/ConversationEdit.tsx:478
@@ -16429,10 +16159,6 @@ msgstr "Tento prohlížeč neumí nahrávat zvuk. Chrome, Edge a Safari ano."
 msgid "participant.modal.s3check.suggestions"
 msgstr "This can happen when a VPN or firewall is blocking the connection. Try disabling your VPN, switching to a different network (e.g. mobile hotspot), or contact your IT department for help."
 
-#: src/components/deletion/DeletionNotice.tsx:51
-msgid "This cannot be undone."
-msgstr "Tuto akci nelze vrátit."
-
 #: src/components/canvas/CanvasFrame.tsx:113
 msgid "This canvas could not update."
 msgstr "Toto plátno se nepodařilo aktualizovat."
@@ -16450,10 +16176,6 @@ msgstr "Tímto se mění způsob ukládání přepisů od nynějška dál. Již 
 #: src/components/map/panels/SpotlightPanel.tsx:346
 msgid "This claim has not been fact-checked."
 msgstr "Toto tvrzení nebylo ověřeno."
-
-#: src/components/deletion/DeletionNotice.tsx:19
-#~ msgid "This conversation disappears at once."
-#~ msgstr ""
 
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/audio/WrapUpModal.tsx:31
@@ -16725,10 +16447,6 @@ msgstr "Tuto prezentaci se nepodařilo načíst."
 msgid "This presentation is not available."
 msgstr "Tato prezentace není k dispozici."
 
-#: src/components/deletion/DeletionNotice.tsx:21
-#~ msgid "This project and its conversations disappear at once."
-#~ msgstr ""
-
 #: src/components/voice/VoiceInputError.tsx:43
 msgid "This project could not be reached."
 msgstr "K tomuto projektu se nepodařilo připojit."
@@ -16889,10 +16607,6 @@ msgstr "This will just take a moment"
 msgid "this workspace"
 msgstr "this workspace"
 
-#: src/components/deletion/DeletionNotice.tsx:23
-#~ msgid "This workspace disappears at once and members lose access."
-#~ msgstr ""
-
 #: src/components/project/UploadLockedCard.tsx:75
 msgid "This workspace has reached its recording cap. Upgrade to upload more audio."
 msgstr "This workspace has reached its recording cap. Upgrade to upload more audio."
@@ -16975,10 +16689,6 @@ msgstr "Time"
 msgid "Time not recorded"
 msgstr "Čas nebyl zaznamenán"
 
-#: src/components/deletion/DeletionPanels.tsx:119
-msgid "Time to restore"
-msgstr "Doba na vrácení"
-
 #: src/components/conversation/LiveFunnelSection.tsx:64
 #: src/components/conversation/ConversationDrilldownModal.tsx:72
 msgid "Timeline"
@@ -17032,10 +16742,6 @@ msgstr "Title or participant"
 #: src/components/chat/CanvasSuggestionCard.tsx:277
 msgid "to"
 msgstr "na"
-
-#: src/components/deletion/DeletionLog.tsx:71
-msgid "To"
-msgstr "Do"
 
 #: src/components/conversation/ConversationEdit.tsx:495
 msgid "To assign a new tag, please create it first in the portal settings."
@@ -17492,13 +17198,8 @@ msgstr "Two-factor authentication enabled"
 #: src/components/training/StaffTrainingPanel.tsx:155
 #: src/components/settings/AuditLogsCard.tsx:190
 #: src/components/map/attributes.ts:332
-#: src/components/deletion/DeletionLog.tsx:81
 msgid "Type"
 msgstr "Type"
-
-#: src/components/deletion/BulkDelete.tsx:156
-msgid "Type {count} to confirm"
-msgstr "Pro potvrzení napište {count}"
 
 #. placeholder {0}: settings.name
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1295
@@ -17555,10 +17256,6 @@ msgstr "Pod vaší organizací"
 #: src/components/chat/AgenticChatPanel.tsx:1740
 msgid "Undo"
 msgstr "Undo"
-
-#: src/components/deletion/DeletedItemsList.tsx:139
-msgid "Undo bulk delete"
-msgstr "Vrátit hromadné smazání"
 
 #: src/components/results/ResultItem.tsx:735
 msgid "Undo withdrawal"
@@ -18632,14 +18329,6 @@ msgstr "What should ECHO analyse or generate from the conversations?"
 msgid "What should we know? Paste a screenshot here to attach it"
 msgstr "Co bychom měli vědět? Vložte sem snímek obrazovky a připojte ho"
 
-#: src/components/deletion/DeletionPanels.tsx:50
-msgid "What the deletion log keeps"
-msgstr "Co uchovává protokol mazání"
-
-#: src/components/deletion/DeletionPanels.tsx:51
-#~ msgid "What the deletion log keeps about a permanently deleted item"
-#~ msgstr ""
-
 #: src/components/common/settingChange.tsx:17
 msgid "What the name box asks for"
 msgstr "Na co se ptá pole pro jméno"
@@ -18671,10 +18360,6 @@ msgstr "Co tento projekt v tomto cyklu čerpá."
 #: src/components/results/curate/TensionsTab.tsx:131
 msgid "What this tension is about"
 msgstr "O čem toto napětí je"
-
-#: src/components/deletion/DeletionLog.tsx:54
-#~ msgid "What was permanently deleted. A statement lists everything one deletion removed."
-#~ msgstr ""
 
 #: src/components/feedback/ResponseFeedbackControls.tsx:176
 msgid "What went wrong?"
@@ -18938,8 +18623,6 @@ msgstr "Pracujeme na vaší odpovědi..."
 #: src/features/sidebar/hooks/useSearchHits.ts:166
 #: src/components/workspace/OrganisationUsageRollup.tsx:382
 #: src/components/workspace/OrganisationProjectsTable.tsx:215
-#: src/components/deletion/format.tsx:13
-#: src/components/deletion/DeletionLog.tsx:86
 #: src/components/chat/TemplatesModal.tsx:582
 msgid "Workspace"
 msgstr "Workspace"

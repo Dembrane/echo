@@ -15,12 +15,29 @@ const xmlText = (v: string) =>
     .replace(/&apos;/g, "'")
     .replace(/&amp;/g, "&");
 
-const blocks = (xml: string, name: string) =>
-  [...xml.matchAll(new RegExp(`<${name}>([\\s\\S]*?)</${name}>`, "g"))].map((m) => m[1] as string);
+/**
+ * The `<name>` elements of a flat answer, and the answer without them. Found by position,
+ * not by a pattern: a bucket's answer is outside input, and this stays linear on any of it.
+ */
+function split(xml: string, name: string): { blocks: string[]; rest: string } {
+  const open = `<${name}>`;
+  const close = `</${name}>`;
+  const blocks: string[] = [];
+  let rest = "";
+  let from = 0;
+  for (let at = xml.indexOf(open); at >= 0; at = xml.indexOf(open, from)) {
+    const end = xml.indexOf(close, at + open.length);
+    if (end < 0) break;
+    blocks.push(xml.slice(at + open.length, end));
+    rest += xml.slice(from, at);
+    from = end + close.length;
+  }
+  return { blocks, rest: rest + xml.slice(from) };
+}
 
 const field = (xml: string, name: string) => {
-  const m = new RegExp(`<${name}>([\\s\\S]*?)</${name}>`).exec(xml);
-  return m ? xmlText(m[1] as string) : null;
+  const [first] = split(xml, name).blocks;
+  return first === undefined ? null : xmlText(first);
 };
 
 const date = (v: string | null) => (v ? new Date(v) : null);
@@ -34,12 +51,13 @@ export interface Page<T> {
 
 /** ListObjectsV2: keys with sizes, and the token for the next page. */
 export function parseListing(xml: string): Page<ListedObject> {
-  const items = blocks(xml, "Contents").map((b) => ({
+  const contents = split(xml, "Contents");
+  const items = contents.blocks.map((b) => ({
     key: field(b, "Key") as string,
     size: Number(field(b, "Size") ?? 0),
     lastModified: date(field(b, "LastModified")),
   }));
-  const token = field(xml.replace(/<Contents>[\s\S]*?<\/Contents>/g, ""), "NextContinuationToken");
+  const token = field(contents.rest, "NextContinuationToken");
   const truncated = field(xml, "IsTruncated") === "true";
   return {
     items,
@@ -59,11 +77,13 @@ export function parseVersions(xml: string): Page<ObjectVersion> {
     size: Number(field(b, "Size") ?? 0),
     lastModified: date(field(b, "LastModified")),
   });
+  const versions = split(xml, "Version");
+  const markers = split(versions.rest, "DeleteMarker");
   const items = [
-    ...blocks(xml, "Version").map((b) => read(b, false)),
-    ...blocks(xml, "DeleteMarker").map((b) => read(b, true)),
+    ...versions.blocks.map((b) => read(b, false)),
+    ...markers.blocks.map((b) => read(b, true)),
   ];
-  const rest = xml.replace(/<(Version|DeleteMarker)>[\s\S]*?<\/\1>/g, "");
+  const rest = markers.rest;
   const truncated = field(rest, "IsTruncated") === "true";
   const keyMarker = field(rest, "NextKeyMarker");
   const versionMarker = field(rest, "NextVersionIdMarker");
