@@ -1,5 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import { Card, Stack, Text, Title } from "@mantine/core";
+import { Paper, Stack, Text, Title } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import { sessionDuration } from "@/lib/sessionDuration";
 import { fetchSessionState, sessionStateKey } from "@/lib/sessionTimeout";
@@ -19,7 +19,12 @@ export const SessionLimitsNote = () => {
 	const orgName = data.strictest_org_name;
 
 	return (
-		<Card withBorder p="lg" data-testid="session-limits">
+		<Paper
+			withBorder
+			p="lg"
+			style={{ backgroundColor: "var(--app-background)" }}
+			data-testid="session-limits"
+		>
 			<Stack gap={4}>
 				<Title order={4}>
 					<Trans>Time-outs</Trans>
@@ -44,6 +49,6 @@ export const SessionLimitsNote = () => {
 					)}
 				</Text>
 			</Stack>
-		</Card>
+		</Paper>
 	);
 };

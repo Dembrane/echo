@@ -172,8 +172,8 @@ export const SessionPolicyCard = ({ orgId }: SessionPolicyCardProps) => {
 				</SectionHeading>
 				<Text size="sm" c="dimmed">
 					<Trans>
-						For everyone in this organisation or its workspaces, also when they
-						work in another organisation. The strictest limit applies.
+						Applies to everyone in this organisation and its workspaces, also
+						when they work in another organisation. The strictest limit applies.
 					</Trans>
 				</Text>
 			</Stack>

@@ -2399,6 +2399,10 @@ msgstr "Applicato. Il canvas ora mostra questo design e lo mantiene aggiornato."
 msgid "Applies this wording and refresh behavior to the existing canvas."
 msgstr "Applica questo testo e il comportamento di aggiornamento al canvas esistente."
 
+#: src/components/organisation/SessionPolicyCard.tsx:174
+msgid "Applies to everyone in this organisation and its workspaces, also when they work in another organisation. The strictest limit applies."
+msgstr "Si applica a tutti i membri di questa organizzazione e dei suoi spazi di lavoro, anche quando lavorano in un'altra organizzazione. Vale il limite più restrittivo."
+
 #: src/routes/admin/AiBudgetEditor.tsx:128
 msgid "Applies while the account is on the free plan."
 msgstr "Si applica finché l'account usa il piano Free."
@@ -2770,7 +2774,7 @@ msgstr "Audit logs exported to CSV"
 msgid "Audit logs exported to JSON"
 msgstr "Audit logs exported to JSON"
 
-#: src/routes/auth/Login.tsx:614
+#: src/routes/auth/Login.tsx:631
 #: src/components/settings/TwoFactorSettingsCard.tsx:224
 #: src/components/settings/TwoFactorSettingsCard.tsx:349
 msgid "Authenticator code"
@@ -4712,7 +4716,7 @@ msgid "Create account"
 msgstr "Crea account"
 
 #: src/routes/auth/Register.tsx:151
-#: src/routes/auth/Login.tsx:802
+#: src/routes/auth/Login.tsx:819
 msgid "Create an account"
 msgstr "Crea un account"
 
@@ -5805,9 +5809,9 @@ msgstr "Sezione dell’editor"
 
 #: src/routes/auth/RequestPasswordReset.tsx:51
 #: src/routes/auth/RequestPasswordReset.tsx:54
-#: src/routes/auth/Login.tsx:547
-#: src/routes/auth/Login.tsx:651
-#: src/routes/auth/Login.tsx:655
+#: src/routes/auth/Login.tsx:564
+#: src/routes/auth/Login.tsx:668
+#: src/routes/auth/Login.tsx:672
 #: src/portal/components/ParticipantShareModal.tsx:135
 #: src/components/settings/AccountSettingsCard.tsx:182
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:351
@@ -5824,11 +5828,11 @@ msgstr "Invia un'email a {name}"
 msgid "Email address"
 msgstr "Indirizzo email"
 
-#: src/routes/auth/Login.tsx:565
+#: src/routes/auth/Login.tsx:582
 msgid "Email me a code"
 msgstr "Inviami un codice via email"
 
-#: src/routes/auth/Login.tsx:777
+#: src/routes/auth/Login.tsx:794
 #: src/components/auth/LoginBlockedNotice.tsx:37
 msgid "Email me a sign-in code instead"
 msgstr "Inviami invece un codice di accesso via email"
@@ -5970,7 +5974,7 @@ msgstr "Enter filename (without extension)"
 msgid "Enter new password"
 msgstr "Enter new password"
 
-#: src/routes/auth/Login.tsx:357
+#: src/routes/auth/Login.tsx:374
 msgid "Enter the 6-digit code from your authenticator app."
 msgstr "Enter the 6-digit code from your authenticator app."
 
@@ -6754,10 +6758,6 @@ msgstr "For advanced users: A secret key to verify webhook authenticity. Only ne
 msgid "For an external organisation"
 msgstr "Per un'organizzazione esterna"
 
-#: src/components/organisation/SessionPolicyCard.tsx:174
-msgid "For everyone in this organisation or its workspaces, also when they work in another organisation. The strictest limit applies."
-msgstr "Per tutte le persone di questa organizzazione o dei suoi spazi di lavoro, anche quando lavorano in un'altra organizzazione. Vale il limite più restrittivo."
-
 #: src/components/popcorn/PopcornVoiceSection.tsx:83
 msgid "For example: keep the members' own words, skip anything about named staff."
 msgstr "Ad esempio: mantieni le parole dei membri, tralascia qualsiasi riferimento al personale nominato."
@@ -6814,7 +6814,7 @@ msgstr "Previsione"
 msgid "Forgetting a saved memory"
 msgstr "Eliminazione di un ricordo salvato"
 
-#: src/routes/auth/Login.tsx:787
+#: src/routes/auth/Login.tsx:804
 msgid "Forgot your password?"
 msgstr "Forgot your password?"
 
@@ -7725,7 +7725,7 @@ msgstr "Titolo dell’introduzione"
 msgid "Invalid code. Please request a new one."
 msgstr "Invalid code. Please request a new one."
 
-#: src/routes/auth/Login.tsx:469
+#: src/routes/auth/Login.tsx:486
 msgid "Invalid credentials."
 msgstr "Invalid credentials."
 
@@ -8731,8 +8731,8 @@ msgstr "Bloccato per corrispondere all'invito. Per usare un altro indirizzo, chi
 
 #: src/routes/invite/AcceptInviteRoute.tsx:285
 #: src/routes/auth/VerifyEmail.tsx:187
-#: src/routes/auth/Login.tsx:596
-#: src/routes/auth/Login.tsx:700
+#: src/routes/auth/Login.tsx:613
+#: src/routes/auth/Login.tsx:717
 msgid "Log in"
 msgstr "Accedi"
 
@@ -9684,7 +9684,7 @@ msgstr "Nessuna chat corrisponde alla tua ricerca."
 msgid "No chats yet."
 msgstr "Nessuna chat per ora."
 
-#: src/routes/auth/Login.tsx:734
+#: src/routes/auth/Login.tsx:751
 msgid "No code after a minute? Check the address above and your spam folder. If someone shared a dembrane page with you, ask them to add you."
 msgstr "Nessun codice dopo un minuto? Controlla l'indirizzo qui sopra e guarda nella cartella spam. Se qualcuno ha condiviso con te una pagina di dembrane, chiedigli di aggiungerti."
 
@@ -10399,7 +10399,7 @@ msgstr "Disattivato: i costi vengono registrati, nessuno viene bloccato"
 msgid "Offline"
 msgstr "Offline"
 
-#: src/components/auth/SessionTimeoutWatcher.tsx:207
+#: src/components/auth/SessionTimeoutWatcher.tsx:209
 msgid "OK"
 msgstr "OK"
 
@@ -10739,7 +10739,7 @@ msgstr "Apri spazio di lavoro"
 msgid "Open workspace actions"
 msgstr "Apri azioni dello spazio di lavoro"
 
-#: src/routes/auth/Login.tsx:642
+#: src/routes/auth/Login.tsx:659
 msgid "Open your authenticator app and enter the current six-digit code."
 msgstr "Open your authenticator app and enter the current six-digit code."
 
@@ -10790,7 +10790,7 @@ msgid "Options"
 msgstr "Options"
 
 #: src/routes/auth/Register.tsx:367
-#: src/routes/auth/Login.tsx:793
+#: src/routes/auth/Login.tsx:810
 msgid "or"
 msgstr "or"
 
@@ -11167,8 +11167,8 @@ msgid "Partner workspace, billed separately from the organisation."
 msgstr "Spazio di lavoro partner, fatturato separatamente dall'organizzazione."
 
 #: src/routes/auth/Register.tsx:274
-#: src/routes/auth/Login.tsx:670
-#: src/routes/auth/Login.tsx:674
+#: src/routes/auth/Login.tsx:687
+#: src/routes/auth/Login.tsx:691
 msgid "Password"
 msgstr "Password"
 
@@ -11466,7 +11466,7 @@ msgstr "Please enable participation to enable sharing"
 msgid "Please enter a valid email."
 msgstr "Please enter a valid email."
 
-#: src/routes/auth/Login.tsx:517
+#: src/routes/auth/Login.tsx:534
 msgid "Please log in to continue."
 msgstr "Accedi per continuare."
 
@@ -14030,12 +14030,12 @@ msgstr "Send"
 msgid "Send {0} invites"
 msgstr "Invia {0} inviti"
 
-#: src/routes/auth/Login.tsx:723
+#: src/routes/auth/Login.tsx:740
 msgid "Send a new code"
 msgstr "Invia un nuovo codice"
 
 #. placeholder {0}: resendCooldown.wait
-#: src/routes/auth/Login.tsx:721
+#: src/routes/auth/Login.tsx:738
 msgid "Send a new code in {0}s"
 msgstr "Invia un nuovo codice tra {0} s"
 
@@ -14122,7 +14122,7 @@ msgstr "Imposta la base giuridica predefinita dello spazio di lavoro e modifical
 msgid "set by {0} {relative}"
 msgstr "impostato da {0} {relative}"
 
-#: src/components/settings/SessionLimitsNote.tsx:39
+#: src/components/settings/SessionLimitsNote.tsx:44
 msgid "Set by {orgName}."
 msgstr "Impostato da {orgName}."
 
@@ -14130,7 +14130,7 @@ msgstr "Impostato da {orgName}."
 msgid "set by you {relative}"
 msgstr "impostato da te {relative}"
 
-#: src/components/settings/SessionLimitsNote.tsx:41
+#: src/components/settings/SessionLimitsNote.tsx:46
 msgid "Set by your organisations. The strictest limit applies."
 msgstr "Impostato dalle tue organizzazioni. Vale il limite più restrittivo."
 
@@ -14613,11 +14613,11 @@ msgstr "Accesso e sicurezza"
 msgid "Sign-in links check your access before opening an organisation or project."
 msgstr "I link di accesso verificano i tuoi permessi prima di aprire un'organizzazione o un progetto."
 
-#: src/components/settings/SessionLimitsNote.tsx:34
+#: src/components/settings/SessionLimitsNote.tsx:39
 msgid "Signed out {absolute} after logging in."
 msgstr "Disconnessione {absolute} dopo l'accesso."
 
-#: src/components/settings/SessionLimitsNote.tsx:29
+#: src/components/settings/SessionLimitsNote.tsx:34
 msgid "Signed out after {idle} without activity."
 msgstr "Disconnessione dopo {idle} senza attività."
 
@@ -14711,7 +14711,7 @@ msgid "participant.modal.s3check.message"
 msgstr "Something is blocking your connection. Your audio will not be saved unless this is resolved."
 
 #: src/routes/project/conversation/ProjectConversationRoute.tsx:243
-#: src/routes/auth/Login.tsx:295
+#: src/routes/auth/Login.tsx:312
 #: src/components/report/reportError.ts:22
 #: src/components/project/ProjectAccessGuard.tsx:109
 #: src/components/error/ErrorPageContent.tsx:23
@@ -15025,7 +15025,7 @@ msgstr "Status"
 msgid "Stay live for"
 msgstr "Rimani in tempo reale per"
 
-#: src/components/auth/SessionTimeoutWatcher.tsx:180
+#: src/components/auth/SessionTimeoutWatcher.tsx:184
 msgid "Stay signed in"
 msgstr "Resta connesso"
 
@@ -15072,7 +15072,7 @@ msgstr "Ancora bloccato? Scrivi a <0>{SUPPORT_EMAIL}</0> e ti aiuteremo ad acced
 msgid "Still stuck? Email <0>support@dembrane.com</0>."
 msgstr "Hai ancora problemi? Scrivi a <0>support@dembrane.com</0>."
 
-#: src/components/auth/SessionTimeoutWatcher.tsx:170
+#: src/components/auth/SessionTimeoutWatcher.tsx:174
 msgid "Still there?"
 msgstr "Ci sei ancora?"
 
@@ -15577,7 +15577,7 @@ msgstr "Grazie! È di grande aiuto."
 msgid "That code did not work. Try again with a new code."
 msgstr "Quel codice non ha funzionato. Riprova con un nuovo codice."
 
-#: src/routes/auth/Login.tsx:379
+#: src/routes/auth/Login.tsx:396
 msgid "That code didn't work. Try again with a fresh code from your authenticator app."
 msgstr "That code didn't work. Try again with a fresh code from your authenticator app."
 
@@ -16753,7 +16753,7 @@ msgstr "Ora"
 msgid "Time not recorded"
 msgstr "Ora non registrata"
 
-#: src/components/settings/SessionLimitsNote.tsx:25
+#: src/components/settings/SessionLimitsNote.tsx:30
 #: src/components/organisation/SessionPolicyCard.tsx:171
 msgid "Time-outs"
 msgstr "Limiti di tempo"
@@ -17737,7 +17737,7 @@ msgstr "L'utilizzo è monitorato per la tua organizzazione. Puoi visualizzarlo n
 msgid "Usage this cycle"
 msgstr "Utilizzo in questo ciclo"
 
-#: src/routes/auth/Login.tsx:750
+#: src/routes/auth/Login.tsx:767
 msgid "Use a different email"
 msgstr "Usa un'altra email"
 
@@ -17764,7 +17764,7 @@ msgstr "Usa l'italiano per la chat, i report, la trascrizione e le schede di onb
 msgid "Use latest results"
 msgstr "Usa gli ultimi risultati"
 
-#: src/routes/auth/Login.tsx:762
+#: src/routes/auth/Login.tsx:779
 msgid "Use my password instead"
 msgstr "Usa invece la password"
 
@@ -17937,7 +17937,7 @@ msgstr "Verify"
 msgid "Verify"
 msgstr "Verify"
 
-#: src/routes/auth/Login.tsx:698
+#: src/routes/auth/Login.tsx:715
 msgid "Verify code"
 msgstr "Verify code"
 
@@ -18195,7 +18195,7 @@ msgstr "Non siamo riusciti ad aggiornare il tuo metodo di pagamento. Quello prec
 msgid "participant.modal.refine.info.reason"
 msgstr "Ci serve prima ancora un po' della vostra conversazione. Continuate a registrare."
 
-#: src/routes/auth/Login.tsx:438
+#: src/routes/auth/Login.tsx:455
 msgid "We sent a new code to {codeEmail}."
 msgstr "Abbiamo inviato un nuovo codice a {codeEmail}."
 
@@ -18207,7 +18207,7 @@ msgstr "Abbiamo inviato un nuovo link di verifica."
 msgid "We sent a new verification link. You can send another in {wait} seconds."
 msgstr "Abbiamo inviato un nuovo link di verifica. Potrai inviarne un altro tra {wait} secondi."
 
-#: src/routes/auth/Login.tsx:573
+#: src/routes/auth/Login.tsx:590
 msgid "We sent a six-digit code to {codeEmail}."
 msgstr "Abbiamo inviato un codice a sei cifre a {codeEmail}."
 
@@ -18293,7 +18293,7 @@ msgid "Webhooks come with a paid plan."
 msgstr "I webhook sono inclusi in un piano a pagamento."
 
 #: src/routes/onboarding/OnboardingRoute.tsx:181
-#: src/routes/auth/Login.tsx:502
+#: src/routes/auth/Login.tsx:519
 #: src/portal/components/conversation/ConversationMessages.tsx:112
 #: src/features/sidebar/views/project/ProjectPortalView.tsx:29
 msgid "Welcome"
@@ -19085,7 +19085,7 @@ msgstr "Non ti sei ancora unito ad alcuno spazio di lavoro in questa organizzazi
 msgid "You left the workspace"
 msgstr "Hai lasciato lo spazio di lavoro"
 
-#: src/routes/auth/Login.tsx:474
+#: src/routes/auth/Login.tsx:491
 msgid "You must login with the same provider you used to sign up. If you face any issues, please contact support."
 msgstr "You must login with the same provider you used to sign up. If you face any issues, please contact support."
 
@@ -19102,22 +19102,22 @@ msgid "You stopped this run."
 msgstr "Hai interrotto questa esecuzione."
 
 #: src/components/auth/SessionTimeoutNotice.tsx:17
-msgid "You were signed out because there was no activity. Log in to continue."
-msgstr "Sei stato disconnesso perché non c'era attività. Accedi per continuare."
+msgid "You were signed out because there was no activity."
+msgstr "La sessione è scaduta per inattività."
 
-#: src/components/auth/SessionTimeoutNotice.tsx:21
-msgid "You were signed out because your session reached its time limit. Log in to continue."
-msgstr "Sei stato disconnesso perché la sessione ha raggiunto il limite di tempo. Accedi per continuare."
+#: src/components/auth/SessionTimeoutNotice.tsx:19
+msgid "You were signed out because your session reached its time limit."
+msgstr "La sessione è scaduta perché è stato raggiunto il limite di tempo massimo."
 
 #: src/components/workspace/gateWalls.ts:227
 msgid "You were trying to {action}."
 msgstr "Stavi cercando di {action}."
 
-#: src/components/auth/SessionTimeoutWatcher.tsx:176
+#: src/components/auth/SessionTimeoutWatcher.tsx:180
 msgid "You will be signed out in {left} without activity."
 msgstr "Senza attività verrai disconnesso tra {left}."
 
-#: src/components/auth/SessionTimeoutWatcher.tsx:195
+#: src/components/auth/SessionTimeoutWatcher.tsx:199
 msgid "You will be signed out soon"
 msgstr "Stai per essere disconnesso"
 
@@ -19285,7 +19285,7 @@ msgstr "Il tuo accesso a {0} è terminato il {1}."
 msgid "Your account can be signed in on up to two devices. Choose one to sign out so you can continue here."
 msgstr "Il tuo account può essere connesso su un massimo di due dispositivi. Scegline uno da disconnettere per continuare qui."
 
-#: src/routes/auth/Login.tsx:294
+#: src/routes/auth/Login.tsx:311
 msgid "Your active devices changed. Choose a device again."
 msgstr "I tuoi dispositivi attivi sono cambiati. Scegli di nuovo un dispositivo."
 
@@ -19346,7 +19346,7 @@ msgstr "Le modifiche a questa guida andranno perse e tornerà al testo predefini
 msgid "Your email is not verified yet. Check your inbox for the verification link."
 msgstr "La tua email non è ancora verificata. Controlla la posta in arrivo per il link di verifica."
 
-#: src/routes/auth/Login.tsx:507
+#: src/routes/auth/Login.tsx:524
 msgid "Your email is verified. Log in to continue."
 msgstr "La tua email è verificata. Accedi per continuare."
 
@@ -19518,9 +19518,9 @@ msgstr "La tua risposta è stata registrata. Ora puoi chiudere questa scheda. Pu
 msgid "Your responses"
 msgstr "Your responses"
 
-#: src/components/auth/SessionTimeoutWatcher.tsx:201
-msgid "Your session ends in {left}. Save your work, then log in again."
-msgstr "La sessione termina tra {left}. Salva il lavoro, poi accedi di nuovo."
+#: src/components/auth/SessionTimeoutWatcher.tsx:205
+msgid "Your session ends in {left}. Save your work."
+msgstr "La tua sessione scade tra {left}. Salva il tuo lavoro."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/present.ts:60

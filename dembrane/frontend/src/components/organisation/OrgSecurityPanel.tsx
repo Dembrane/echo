@@ -10,7 +10,7 @@ export const OrgSecurityPanel = ({ orgId }: { orgId: string }) => (
 		<Title order={4}>
 			<Trans>Sign-in and security</Trans>
 		</Title>
-		<MicrosoftSignInCard orgId={orgId} />
 		<SessionPolicyCard orgId={orgId} />
+		<MicrosoftSignInCard orgId={orgId} />
 	</Stack>
 );

@@ -2399,6 +2399,10 @@ msgstr "Застосовано. На полотні тепер відображ�
 msgid "Applies this wording and refresh behavior to the existing canvas."
 msgstr "Застосовує ці формулювання та поведінку оновлення до наявного полотна."
 
+#: src/components/organisation/SessionPolicyCard.tsx:174
+msgid "Applies to everyone in this organisation and its workspaces, also when they work in another organisation. The strictest limit applies."
+msgstr "Застосовується до всіх у цій організації та її робочих просторах, зокрема під час роботи в іншій організації. Діє найсуворіше обмеження."
+
 #: src/routes/admin/AiBudgetEditor.tsx:128
 msgid "Applies while the account is on the free plan."
 msgstr "Діє, доки акаунт на тарифі Free."
@@ -2770,7 +2774,7 @@ msgstr "Audit logs exported to CSV"
 msgid "Audit logs exported to JSON"
 msgstr "Audit logs exported to JSON"
 
-#: src/routes/auth/Login.tsx:614
+#: src/routes/auth/Login.tsx:631
 #: src/components/settings/TwoFactorSettingsCard.tsx:224
 #: src/components/settings/TwoFactorSettingsCard.tsx:349
 msgid "Authenticator code"
@@ -4712,7 +4716,7 @@ msgid "Create account"
 msgstr "Створити акаунт"
 
 #: src/routes/auth/Register.tsx:151
-#: src/routes/auth/Login.tsx:802
+#: src/routes/auth/Login.tsx:819
 msgid "Create an account"
 msgstr "Створіть акаунт"
 
@@ -5805,9 +5809,9 @@ msgstr "Розділ редактора"
 
 #: src/routes/auth/RequestPasswordReset.tsx:51
 #: src/routes/auth/RequestPasswordReset.tsx:54
-#: src/routes/auth/Login.tsx:547
-#: src/routes/auth/Login.tsx:651
-#: src/routes/auth/Login.tsx:655
+#: src/routes/auth/Login.tsx:564
+#: src/routes/auth/Login.tsx:668
+#: src/routes/auth/Login.tsx:672
 #: src/portal/components/ParticipantShareModal.tsx:135
 #: src/components/settings/AccountSettingsCard.tsx:182
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:351
@@ -5824,11 +5828,11 @@ msgstr "Написати {name}"
 msgid "Email address"
 msgstr "Електронна пошта"
 
-#: src/routes/auth/Login.tsx:565
+#: src/routes/auth/Login.tsx:582
 msgid "Email me a code"
 msgstr "Надіслати код на пошту"
 
-#: src/routes/auth/Login.tsx:777
+#: src/routes/auth/Login.tsx:794
 #: src/components/auth/LoginBlockedNotice.tsx:37
 msgid "Email me a sign-in code instead"
 msgstr "Надіслати код для входу на пошту"
@@ -5970,7 +5974,7 @@ msgstr "Enter filename (without extension)"
 msgid "Enter new password"
 msgstr "Enter new password"
 
-#: src/routes/auth/Login.tsx:357
+#: src/routes/auth/Login.tsx:374
 msgid "Enter the 6-digit code from your authenticator app."
 msgstr "Enter the 6-digit code from your authenticator app."
 
@@ -6754,10 +6758,6 @@ msgstr "For advanced users: A secret key to verify webhook authenticity. Only ne
 msgid "For an external organisation"
 msgstr "Для зовнішньої організації"
 
-#: src/components/organisation/SessionPolicyCard.tsx:174
-msgid "For everyone in this organisation or its workspaces, also when they work in another organisation. The strictest limit applies."
-msgstr "Для всіх у цій організації або її робочих просторах, також коли вони працюють в іншій організації. Діє найсуворіше обмеження."
-
 #: src/components/popcorn/PopcornVoiceSection.tsx:83
 msgid "For example: keep the members' own words, skip anything about named staff."
 msgstr "Наприклад: зберігайте власні слова учасників, пропускайте все про згаданих співробітників."
@@ -6814,7 +6814,7 @@ msgstr "Прогноз"
 msgid "Forgetting a saved memory"
 msgstr "Забуваємо збережений спогад"
 
-#: src/routes/auth/Login.tsx:787
+#: src/routes/auth/Login.tsx:804
 msgid "Forgot your password?"
 msgstr "Forgot your password?"
 
@@ -7725,7 +7725,7 @@ msgstr "Заголовок вступу"
 msgid "Invalid code. Please request a new one."
 msgstr "Invalid code. Please request a new one."
 
-#: src/routes/auth/Login.tsx:469
+#: src/routes/auth/Login.tsx:486
 msgid "Invalid credentials."
 msgstr "Invalid credentials."
 
@@ -8731,8 +8731,8 @@ msgstr "Зафіксовано відповідно до запрошення. �
 
 #: src/routes/invite/AcceptInviteRoute.tsx:285
 #: src/routes/auth/VerifyEmail.tsx:187
-#: src/routes/auth/Login.tsx:596
-#: src/routes/auth/Login.tsx:700
+#: src/routes/auth/Login.tsx:613
+#: src/routes/auth/Login.tsx:717
 msgid "Log in"
 msgstr "Увійти"
 
@@ -9684,7 +9684,7 @@ msgstr "За вашим запитом чатів не знайдено."
 msgid "No chats yet."
 msgstr "Чатів ще немає."
 
-#: src/routes/auth/Login.tsx:734
+#: src/routes/auth/Login.tsx:751
 msgid "No code after a minute? Check the address above and your spam folder. If someone shared a dembrane page with you, ask them to add you."
 msgstr "Код не прийшов за хвилину? Перевір адресу вище й папку зі спамом. Якщо хтось поділився з тобою сторінкою dembrane, попроси цю людину додати тебе."
 
@@ -10399,7 +10399,7 @@ msgstr "Вимкнено: витрати фіксуються, ніхто не �
 msgid "Offline"
 msgstr "Офлайн"
 
-#: src/components/auth/SessionTimeoutWatcher.tsx:207
+#: src/components/auth/SessionTimeoutWatcher.tsx:209
 msgid "OK"
 msgstr "Гаразд"
 
@@ -10739,7 +10739,7 @@ msgstr "Відкрити робочий простір"
 msgid "Open workspace actions"
 msgstr "Відкрити дії робочого простору"
 
-#: src/routes/auth/Login.tsx:642
+#: src/routes/auth/Login.tsx:659
 msgid "Open your authenticator app and enter the current six-digit code."
 msgstr "Open your authenticator app and enter the current six-digit code."
 
@@ -10790,7 +10790,7 @@ msgid "Options"
 msgstr "Options"
 
 #: src/routes/auth/Register.tsx:367
-#: src/routes/auth/Login.tsx:793
+#: src/routes/auth/Login.tsx:810
 msgid "or"
 msgstr "or"
 
@@ -11167,8 +11167,8 @@ msgid "Partner workspace, billed separately from the organisation."
 msgstr "Партнерський робочий простір, оплачується окремо від організації."
 
 #: src/routes/auth/Register.tsx:274
-#: src/routes/auth/Login.tsx:670
-#: src/routes/auth/Login.tsx:674
+#: src/routes/auth/Login.tsx:687
+#: src/routes/auth/Login.tsx:691
 msgid "Password"
 msgstr "Password"
 
@@ -11466,7 +11466,7 @@ msgstr "Please enable participation to enable sharing"
 msgid "Please enter a valid email."
 msgstr "Please enter a valid email."
 
-#: src/routes/auth/Login.tsx:517
+#: src/routes/auth/Login.tsx:534
 msgid "Please log in to continue."
 msgstr "Будь ласка, увійдіть, щоб продовжити."
 
@@ -14030,12 +14030,12 @@ msgstr "Send"
 msgid "Send {0} invites"
 msgstr "Надіслати {0} запрошень"
 
-#: src/routes/auth/Login.tsx:723
+#: src/routes/auth/Login.tsx:740
 msgid "Send a new code"
 msgstr "Надіслати новий код"
 
 #. placeholder {0}: resendCooldown.wait
-#: src/routes/auth/Login.tsx:721
+#: src/routes/auth/Login.tsx:738
 msgid "Send a new code in {0}s"
 msgstr "Надіслати новий код через {0} с"
 
@@ -14122,7 +14122,7 @@ msgstr "Встановіть правову основу робочого про
 msgid "set by {0} {relative}"
 msgstr "встановлено: {0} {relative}"
 
-#: src/components/settings/SessionLimitsNote.tsx:39
+#: src/components/settings/SessionLimitsNote.tsx:44
 msgid "Set by {orgName}."
 msgstr "Встановлено організацією {orgName}."
 
@@ -14130,7 +14130,7 @@ msgstr "Встановлено організацією {orgName}."
 msgid "set by you {relative}"
 msgstr "встановлено вами {relative}"
 
-#: src/components/settings/SessionLimitsNote.tsx:41
+#: src/components/settings/SessionLimitsNote.tsx:46
 msgid "Set by your organisations. The strictest limit applies."
 msgstr "Встановлено Вашими організаціями. Діє найсуворіше обмеження."
 
@@ -14613,11 +14613,11 @@ msgstr "Вхід і безпека"
 msgid "Sign-in links check your access before opening an organisation or project."
 msgstr "Посилання для входу перевіряють ваш доступ перед відкриттям організації чи проєкту."
 
-#: src/components/settings/SessionLimitsNote.tsx:34
+#: src/components/settings/SessionLimitsNote.tsx:39
 msgid "Signed out {absolute} after logging in."
 msgstr "Вихід через {absolute} після входу."
 
-#: src/components/settings/SessionLimitsNote.tsx:29
+#: src/components/settings/SessionLimitsNote.tsx:34
 msgid "Signed out after {idle} without activity."
 msgstr "Вихід після {idle} без активності."
 
@@ -14711,7 +14711,7 @@ msgid "participant.modal.s3check.message"
 msgstr "Something is blocking your connection. Your audio will not be saved unless this is resolved."
 
 #: src/routes/project/conversation/ProjectConversationRoute.tsx:243
-#: src/routes/auth/Login.tsx:295
+#: src/routes/auth/Login.tsx:312
 #: src/components/report/reportError.ts:22
 #: src/components/project/ProjectAccessGuard.tsx:109
 #: src/components/error/ErrorPageContent.tsx:23
@@ -15025,7 +15025,7 @@ msgstr "Status"
 msgid "Stay live for"
 msgstr "Залишатися в ефірі на"
 
-#: src/components/auth/SessionTimeoutWatcher.tsx:180
+#: src/components/auth/SessionTimeoutWatcher.tsx:184
 msgid "Stay signed in"
 msgstr "Залишитися в системі"
 
@@ -15072,7 +15072,7 @@ msgstr "Досі не виходить? Напишіть на <0>{SUPPORT_EMAIL}
 msgid "Still stuck? Email <0>support@dembrane.com</0>."
 msgstr "Усе ще потрібна допомога? Напишіть на <0>support@dembrane.com</0>."
 
-#: src/components/auth/SessionTimeoutWatcher.tsx:170
+#: src/components/auth/SessionTimeoutWatcher.tsx:174
 msgid "Still there?"
 msgstr "Ви ще тут?"
 
@@ -15577,7 +15577,7 @@ msgstr "Дякуємо! Це дуже допомагає."
 msgid "That code did not work. Try again with a new code."
 msgstr "Цей код не підійшов. Спробуйте ще раз із новим кодом."
 
-#: src/routes/auth/Login.tsx:379
+#: src/routes/auth/Login.tsx:396
 msgid "That code didn't work. Try again with a fresh code from your authenticator app."
 msgstr "That code didn't work. Try again with a fresh code from your authenticator app."
 
@@ -16753,7 +16753,7 @@ msgstr "Час"
 msgid "Time not recorded"
 msgstr "Час не зафіксовано"
 
-#: src/components/settings/SessionLimitsNote.tsx:25
+#: src/components/settings/SessionLimitsNote.tsx:30
 #: src/components/organisation/SessionPolicyCard.tsx:171
 msgid "Time-outs"
 msgstr "Обмеження часу"
@@ -17737,7 +17737,7 @@ msgstr "Використання відстежується для вашої о
 msgid "Usage this cycle"
 msgstr "Використання за цей цикл"
 
-#: src/routes/auth/Login.tsx:750
+#: src/routes/auth/Login.tsx:767
 msgid "Use a different email"
 msgstr "Використати іншу пошту"
 
@@ -17764,7 +17764,7 @@ msgstr "Використовуйте італійську для чату, зв�
 msgid "Use latest results"
 msgstr "Використати останні результати"
 
-#: src/routes/auth/Login.tsx:762
+#: src/routes/auth/Login.tsx:779
 msgid "Use my password instead"
 msgstr "Натомість використати пароль"
 
@@ -17937,7 +17937,7 @@ msgstr "Verify"
 msgid "Verify"
 msgstr "Verify"
 
-#: src/routes/auth/Login.tsx:698
+#: src/routes/auth/Login.tsx:715
 msgid "Verify code"
 msgstr "Verify code"
 
@@ -18195,7 +18195,7 @@ msgstr "Не вдалося оновити ваш спосіб оплати. С�
 msgid "participant.modal.refine.info.reason"
 msgstr "Спершу нам потрібно трохи більше вашої розмови. Продовжуйте запис."
 
-#: src/routes/auth/Login.tsx:438
+#: src/routes/auth/Login.tsx:455
 msgid "We sent a new code to {codeEmail}."
 msgstr "Ми надіслали новий код на {codeEmail}."
 
@@ -18207,7 +18207,7 @@ msgstr "Ми надіслали нове посилання для підтве�
 msgid "We sent a new verification link. You can send another in {wait} seconds."
 msgstr "Ми надіслали нове посилання для підтвердження. Ви зможете надіслати ще одне через {wait} с."
 
-#: src/routes/auth/Login.tsx:573
+#: src/routes/auth/Login.tsx:590
 msgid "We sent a six-digit code to {codeEmail}."
 msgstr "Ми надіслали шестизначний код на {codeEmail}."
 
@@ -18293,7 +18293,7 @@ msgid "Webhooks come with a paid plan."
 msgstr "Вебхуки доступні на платному тарифі."
 
 #: src/routes/onboarding/OnboardingRoute.tsx:181
-#: src/routes/auth/Login.tsx:502
+#: src/routes/auth/Login.tsx:519
 #: src/portal/components/conversation/ConversationMessages.tsx:112
 #: src/features/sidebar/views/project/ProjectPortalView.tsx:29
 msgid "Welcome"
@@ -19085,7 +19085,7 @@ msgstr "Ви ще не приєдналися до жодного робочог
 msgid "You left the workspace"
 msgstr "Ви покинули робочий простір"
 
-#: src/routes/auth/Login.tsx:474
+#: src/routes/auth/Login.tsx:491
 msgid "You must login with the same provider you used to sign up. If you face any issues, please contact support."
 msgstr "You must login with the same provider you used to sign up. If you face any issues, please contact support."
 
@@ -19102,22 +19102,22 @@ msgid "You stopped this run."
 msgstr "Ви зупинили цей запуск."
 
 #: src/components/auth/SessionTimeoutNotice.tsx:17
-msgid "You were signed out because there was no activity. Log in to continue."
-msgstr "Ви вийшли із системи через відсутність активності. Увійдіть, щоб продовжити."
+msgid "You were signed out because there was no activity."
+msgstr "Вас було виведено із системи через відсутність активності."
 
-#: src/components/auth/SessionTimeoutNotice.tsx:21
-msgid "You were signed out because your session reached its time limit. Log in to continue."
-msgstr "Ви вийшли із системи, бо час Вашого сеансу вичерпано. Увійдіть, щоб продовжити."
+#: src/components/auth/SessionTimeoutNotice.tsx:19
+msgid "You were signed out because your session reached its time limit."
+msgstr "Вас було виведено із системи через закінчення терміну дії сесії."
 
 #: src/components/workspace/gateWalls.ts:227
 msgid "You were trying to {action}."
 msgstr "Ви намагалися {action}."
 
-#: src/components/auth/SessionTimeoutWatcher.tsx:176
+#: src/components/auth/SessionTimeoutWatcher.tsx:180
 msgid "You will be signed out in {left} without activity."
 msgstr "Без активності Вас буде виведено з системи через {left}."
 
-#: src/components/auth/SessionTimeoutWatcher.tsx:195
+#: src/components/auth/SessionTimeoutWatcher.tsx:199
 msgid "You will be signed out soon"
 msgstr "Невдовзі Вас буде виведено з системи"
 
@@ -19285,7 +19285,7 @@ msgstr "Ваш доступ до {0} завершився {1}."
 msgid "Your account can be signed in on up to two devices. Choose one to sign out so you can continue here."
 msgstr "У ваш обліковий запис можна ввійти щонайбільше на двох пристроях. Виберіть пристрій, на якому завершити сеанс, щоб продовжити тут."
 
-#: src/routes/auth/Login.tsx:294
+#: src/routes/auth/Login.tsx:311
 msgid "Your active devices changed. Choose a device again."
 msgstr "Ваші активні пристрої змінилися. Виберіть пристрій знову."
 
@@ -19346,7 +19346,7 @@ msgstr "Ваші зміни в цьому посібнику буде втрач
 msgid "Your email is not verified yet. Check your inbox for the verification link."
 msgstr "Вашу електронну пошту ще не підтверджено. Перевірте вхідні та перейдіть за посиланням для підтвердження."
 
-#: src/routes/auth/Login.tsx:507
+#: src/routes/auth/Login.tsx:524
 msgid "Your email is verified. Log in to continue."
 msgstr "Вашу електронну пошту підтверджено. Увійдіть, щоб продовжити."
 
@@ -19518,9 +19518,9 @@ msgstr "Вашу відповідь записано. Тепер ви может
 msgid "Your responses"
 msgstr "Your responses"
 
-#: src/components/auth/SessionTimeoutWatcher.tsx:201
-msgid "Your session ends in {left}. Save your work, then log in again."
-msgstr "Ваш сеанс завершиться через {left}. Збережіть роботу й увійдіть знову."
+#: src/components/auth/SessionTimeoutWatcher.tsx:205
+msgid "Your session ends in {left}. Save your work."
+msgstr "Ваша сесія завершиться через {left}. Збережіть свою роботу."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/present.ts:60
