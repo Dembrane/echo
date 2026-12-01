@@ -1,6 +1,6 @@
 ---
 title: Releasing support ticketing
-description: The release checklist for support ticketing. Deploy order, the expand-only migrations, the config and alert to set before the tag, how the previous release keeps working during rollout, how to roll back, the checks on staging and after the deploy, and the contract step in the next release.
+description: The release checklist for support ticketing. Deploy order, the expand-only migrations, the config to set before the tag, how the previous release keeps working during rollout, how to roll back, the checks on staging and after the deploy, and the contract step in the next release.
 audience: developer-internal
 ---
 
@@ -22,7 +22,7 @@ All three are expand-only. None drops a table or a column, so none needs an arch
 
 Nothing is imported. `support_request` is where the previous release kept reports from Give feedback, the assistant and the MCP report tool. The requests it already holds stay there and are answered where they are today. Only the requests that old pods write during the rollout become tickets, through the drain in [While old pods still run](#while-old-pods-still-run).
 
-## Config and alert to set before the tag
+## Config to set before the tag
 
 `SUPPORT_TEAM_EMAIL` is new. It is the shared team address that gets an email when a customer replies on a ticket nobody is assigned to. A ticket with an assignee emails only the assignee. With `SUPPORT_FORWARD_CONTENT=pointer`, the email carries no ticket text, like the other support emails.
 
@@ -33,7 +33,7 @@ The API reads it. Like `SUPPORT_WEBHOOK_URL` and `SUPPORT_FORWARD_CONTENT`, it i
 - Production. Set it for the API in echo-gitops (`prod-v3`) before you tag. Without it, nobody hears about replies on unassigned tickets after the deploy.
 - Staging. Set it before the [staging checks](#on-staging-before-the-tag).
 
-Add an alert on error log lines whose `signal` field is `support.ticket_forward_rejected` or `support.ticket_forward_misconfigured`.
+No new alert is needed. Forwarding to sam is only a heads-up: every ticket is in the staff inbox either way. When forwarding fails, the worker logs an error line whose `signal` field says why, and it shows in the daily error report like any backend error:
 
 - `support.ticket_forward_rejected` means that sam refused one ticket for good, with a status such as 400, 409 or 422. The line carries the ticket `id`, and the `status` and `body` that sam answered. The worker stamps the ticket as forwarded so that newer tickets go on, so nothing retries it. Open the ticket in the inbox and pass it on by hand.
 - `support.ticket_forward_misconfigured` means that sam answered 401, 403 or 404. The credentials are wrong or the route moved, so sam would refuse every ticket. The worker stamps nothing and stops the batch, and every run logs the line again until it is fixed. Check `SAM_INBOX_URL` and `SAM_INBOX_SECRET`, or `SUPPORT_WEBHOOK_URL` and `ECHO_SUPPORT_WEBHOOK_TOKEN` when sam's inbox is not set. Once they are right, the next run sends the backlog.
