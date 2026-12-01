@@ -2767,7 +2767,7 @@ msgstr "Auditlogboeken geëxporteerd naar CSV"
 msgid "Audit logs exported to JSON"
 msgstr "Auditlogboeken geëxporteerd naar JSON"
 
-#: src/routes/auth/Login.tsx:611
+#: src/routes/auth/Login.tsx:614
 #: src/components/settings/TwoFactorSettingsCard.tsx:224
 #: src/components/settings/TwoFactorSettingsCard.tsx:349
 msgid "Authenticator code"
@@ -4709,7 +4709,7 @@ msgid "Create account"
 msgstr "Account aanmaken"
 
 #: src/routes/auth/Register.tsx:151
-#: src/routes/auth/Login.tsx:799
+#: src/routes/auth/Login.tsx:802
 msgid "Create an account"
 msgstr "Maak een account aan"
 
@@ -5802,9 +5802,9 @@ msgstr "Onderdeel van de editor"
 
 #: src/routes/auth/RequestPasswordReset.tsx:51
 #: src/routes/auth/RequestPasswordReset.tsx:54
-#: src/routes/auth/Login.tsx:544
-#: src/routes/auth/Login.tsx:648
-#: src/routes/auth/Login.tsx:652
+#: src/routes/auth/Login.tsx:547
+#: src/routes/auth/Login.tsx:651
+#: src/routes/auth/Login.tsx:655
 #: src/portal/components/ParticipantShareModal.tsx:135
 #: src/components/settings/AccountSettingsCard.tsx:182
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:351
@@ -5821,11 +5821,11 @@ msgstr "E-mail {name}"
 msgid "Email address"
 msgstr "E-mailadres"
 
-#: src/routes/auth/Login.tsx:562
+#: src/routes/auth/Login.tsx:565
 msgid "Email me a code"
 msgstr "Mail me een code"
 
-#: src/routes/auth/Login.tsx:774
+#: src/routes/auth/Login.tsx:777
 #: src/components/auth/LoginBlockedNotice.tsx:37
 msgid "Email me a sign-in code instead"
 msgstr "Mail me liever een inlogcode"
@@ -5967,7 +5967,7 @@ msgstr "Voer bestandsnaam (zonder extensie) in"
 msgid "Enter new password"
 msgstr "Voer het nieuwe wachtwoord in"
 
-#: src/routes/auth/Login.tsx:354
+#: src/routes/auth/Login.tsx:357
 msgid "Enter the 6-digit code from your authenticator app."
 msgstr "Voer de 6-cijferige code uit je authenticator-app in."
 
@@ -6811,7 +6811,7 @@ msgstr "Prognose"
 msgid "Forgetting a saved memory"
 msgstr "Een opgeslagen herinnering vergeten"
 
-#: src/routes/auth/Login.tsx:784
+#: src/routes/auth/Login.tsx:787
 msgid "Forgot your password?"
 msgstr "Wachtwoord vergeten?"
 
@@ -7722,7 +7722,7 @@ msgstr "Titel van de introductie"
 msgid "Invalid code. Please request a new one."
 msgstr "Ongeldige code. Vraag een nieuwe aan."
 
-#: src/routes/auth/Login.tsx:466
+#: src/routes/auth/Login.tsx:469
 msgid "Invalid credentials."
 msgstr "Ongeldige inloggegevens."
 
@@ -8728,12 +8728,12 @@ msgstr "Vergrendeld om bij de uitnodiging te passen. Wil je een ander adres gebr
 
 #: src/routes/invite/AcceptInviteRoute.tsx:285
 #: src/routes/auth/VerifyEmail.tsx:187
-#: src/routes/auth/Login.tsx:593
-#: src/routes/auth/Login.tsx:697
+#: src/routes/auth/Login.tsx:596
+#: src/routes/auth/Login.tsx:700
 msgid "Log in"
 msgstr "Inloggen"
 
-#: src/routes/auth/Login.tsx:98
+#: src/routes/auth/Login.tsx:99
 msgid "Log in | dembrane"
 msgstr "Inloggen | dembrane"
 
@@ -9681,7 +9681,7 @@ msgstr "Geen chats gevonden voor je zoekopdracht."
 msgid "No chats yet."
 msgstr "Nog geen chats."
 
-#: src/routes/auth/Login.tsx:731
+#: src/routes/auth/Login.tsx:734
 msgid "No code after a minute? Check the address above and your spam folder. If someone shared a dembrane page with you, ask them to add you."
 msgstr "Geen code na een minuut? Controleer het adres hierboven en kijk in je spam. Heeft iemand een dembrane-pagina met je gedeeld? Vraag diegene dan om je toe te voegen."
 
@@ -10396,7 +10396,7 @@ msgstr "Uit: kosten worden geregistreerd, niemand wordt geblokkeerd"
 msgid "Offline"
 msgstr "Offline"
 
-#: src/components/auth/SessionTimeoutWatcher.tsx:197
+#: src/components/auth/SessionTimeoutWatcher.tsx:207
 msgid "OK"
 msgstr "OK"
 
@@ -10736,7 +10736,7 @@ msgstr "Werkruimte openen"
 msgid "Open workspace actions"
 msgstr "Werkruimteacties openen"
 
-#: src/routes/auth/Login.tsx:639
+#: src/routes/auth/Login.tsx:642
 msgid "Open your authenticator app and enter the current six-digit code."
 msgstr "Open je authenticator-app en voer de huidige zescijferige code in."
 
@@ -10787,7 +10787,7 @@ msgid "Options"
 msgstr "Opties"
 
 #: src/routes/auth/Register.tsx:367
-#: src/routes/auth/Login.tsx:790
+#: src/routes/auth/Login.tsx:793
 msgid "or"
 msgstr "of"
 
@@ -11164,8 +11164,8 @@ msgid "Partner workspace, billed separately from the organisation."
 msgstr "Partnerwerkruimte, apart gefactureerd van de organisatie."
 
 #: src/routes/auth/Register.tsx:274
-#: src/routes/auth/Login.tsx:667
-#: src/routes/auth/Login.tsx:671
+#: src/routes/auth/Login.tsx:670
+#: src/routes/auth/Login.tsx:674
 msgid "Password"
 msgstr "Wachtwoord"
 
@@ -11463,7 +11463,7 @@ msgstr "Schakel deelneming in om delen mogelijk te maken"
 msgid "Please enter a valid email."
 msgstr "Voer een geldig e-mailadres in."
 
-#: src/routes/auth/Login.tsx:514
+#: src/routes/auth/Login.tsx:517
 msgid "Please log in to continue."
 msgstr "Log in om door te gaan."
 
@@ -14027,12 +14027,12 @@ msgstr "Verzenden"
 msgid "Send {0} invites"
 msgstr "{0} uitnodigingen versturen"
 
-#: src/routes/auth/Login.tsx:720
+#: src/routes/auth/Login.tsx:723
 msgid "Send a new code"
 msgstr "Stuur een nieuwe code"
 
 #. placeholder {0}: resendCooldown.wait
-#: src/routes/auth/Login.tsx:718
+#: src/routes/auth/Login.tsx:721
 msgid "Send a new code in {0}s"
 msgstr "Stuur een nieuwe code over {0}s"
 
@@ -14708,7 +14708,7 @@ msgid "participant.modal.s3check.message"
 msgstr "Iets blokkeert je verbinding. Je audio wordt niet opgeslagen tenzij dit wordt opgelost."
 
 #: src/routes/project/conversation/ProjectConversationRoute.tsx:243
-#: src/routes/auth/Login.tsx:292
+#: src/routes/auth/Login.tsx:295
 #: src/components/report/reportError.ts:22
 #: src/components/project/ProjectAccessGuard.tsx:109
 #: src/components/error/ErrorPageContent.tsx:23
@@ -15022,7 +15022,7 @@ msgstr "Status"
 msgid "Stay live for"
 msgstr "Blijft live gedurende"
 
-#: src/components/auth/SessionTimeoutWatcher.tsx:170
+#: src/components/auth/SessionTimeoutWatcher.tsx:180
 msgid "Stay signed in"
 msgstr "Ingelogd blijven"
 
@@ -15069,7 +15069,7 @@ msgstr "Lukt het nog steeds niet? Mail <0>{SUPPORT_EMAIL}</0> en we helpen je in
 msgid "Still stuck? Email <0>support@dembrane.com</0>."
 msgstr "Kom je er nog niet uit? Mail <0>support@dembrane.com</0>."
 
-#: src/components/auth/SessionTimeoutWatcher.tsx:160
+#: src/components/auth/SessionTimeoutWatcher.tsx:170
 msgid "Still there?"
 msgstr "Ben je er nog?"
 
@@ -15574,7 +15574,7 @@ msgstr "Dank je! Daar hebben we veel aan."
 msgid "That code did not work. Try again with a new code."
 msgstr "Die code werkte niet. Probeer het opnieuw met een nieuwe code."
 
-#: src/routes/auth/Login.tsx:376
+#: src/routes/auth/Login.tsx:379
 msgid "That code didn't work. Try again with a fresh code from your authenticator app."
 msgstr "Die code werkte niet. Probeer het opnieuw met een verse code uit je authenticator-app."
 
@@ -17731,7 +17731,7 @@ msgstr "Gebruik wordt bijgehouden voor je organisatie. Bekijk het in de organisa
 msgid "Usage this cycle"
 msgstr "Gebruik deze cyclus"
 
-#: src/routes/auth/Login.tsx:747
+#: src/routes/auth/Login.tsx:750
 msgid "Use a different email"
 msgstr "Ander e-mailadres gebruiken"
 
@@ -17758,7 +17758,7 @@ msgstr "Gebruik Italiaans voor chat, rapporten, transcriptie en introductiekaart
 msgid "Use latest results"
 msgstr "Nieuwste resultaten gebruiken"
 
-#: src/routes/auth/Login.tsx:759
+#: src/routes/auth/Login.tsx:762
 msgid "Use my password instead"
 msgstr "Liever met mijn wachtwoord"
 
@@ -17931,7 +17931,7 @@ msgstr "Verifiëren"
 msgid "Verify"
 msgstr "Verifiëren"
 
-#: src/routes/auth/Login.tsx:695
+#: src/routes/auth/Login.tsx:698
 msgid "Verify code"
 msgstr "Code controleren"
 
@@ -18188,7 +18188,7 @@ msgstr "We konden je betaalmethode niet bijwerken. Je oude methode is nog actief
 msgid "participant.modal.refine.info.reason"
 msgstr "We hebben eerst nog wat meer van jullie gesprek nodig. Neem gewoon verder op."
 
-#: src/routes/auth/Login.tsx:435
+#: src/routes/auth/Login.tsx:438
 msgid "We sent a new code to {codeEmail}."
 msgstr "We hebben een nieuwe code gestuurd naar {codeEmail}."
 
@@ -18200,7 +18200,7 @@ msgstr "We hebben een nieuwe verificatielink verstuurd."
 msgid "We sent a new verification link. You can send another in {wait} seconds."
 msgstr "We hebben een nieuwe verificatielink verstuurd. Je kunt over {wait} seconden weer een nieuwe sturen."
 
-#: src/routes/auth/Login.tsx:570
+#: src/routes/auth/Login.tsx:573
 msgid "We sent a six-digit code to {codeEmail}."
 msgstr "We hebben een code van zes cijfers gestuurd naar {codeEmail}."
 
@@ -18286,14 +18286,14 @@ msgid "Webhooks come with a paid plan."
 msgstr "Webhooks zijn beschikbaar met een betaald abonnement."
 
 #: src/routes/onboarding/OnboardingRoute.tsx:181
-#: src/routes/auth/Login.tsx:499
+#: src/routes/auth/Login.tsx:502
 #: src/portal/components/conversation/ConversationMessages.tsx:112
 #: src/features/sidebar/views/project/ProjectPortalView.tsx:29
 msgid "Welcome"
 msgstr "Welkom"
 
-#: src/routes/auth/Login.tsx:172
-#: src/routes/auth/Login.tsx:267
+#: src/routes/auth/Login.tsx:175
+#: src/routes/auth/Login.tsx:270
 msgid "Welcome back"
 msgstr "Welkom terug"
 
@@ -18302,7 +18302,7 @@ msgid "Welcome back, {displayName}"
 msgstr "Welkom terug, {displayName}"
 
 #: src/routes/onboarding/OnboardingRoute.tsx:727
-#: src/routes/auth/Login.tsx:172
+#: src/routes/auth/Login.tsx:175
 msgid "Welcome to dembrane"
 msgstr "Welkom bij dembrane"
 
@@ -19078,7 +19078,7 @@ msgstr "Je bent nog geen lid van een werkruimte in deze organisatie."
 msgid "You left the workspace"
 msgstr "Je hebt de werkruimte verlaten"
 
-#: src/routes/auth/Login.tsx:471
+#: src/routes/auth/Login.tsx:474
 msgid "You must login with the same provider you used to sign up. If you face any issues, please contact support."
 msgstr "Je moet inloggen met dezelfde provider die u gebruikte om u aan te melden. Als u problemen ondervindt, neem dan contact op met de ondersteuning."
 
@@ -19106,11 +19106,11 @@ msgstr "Je bent uitgelogd omdat je sessie de tijdslimiet heeft bereikt. Log in o
 msgid "You were trying to {action}."
 msgstr "Je wilde {action}."
 
-#: src/components/auth/SessionTimeoutWatcher.tsx:166
+#: src/components/auth/SessionTimeoutWatcher.tsx:176
 msgid "You will be signed out in {left} without activity."
 msgstr "Zonder activiteit word je over {left} uitgelogd."
 
-#: src/components/auth/SessionTimeoutWatcher.tsx:185
+#: src/components/auth/SessionTimeoutWatcher.tsx:195
 msgid "You will be signed out soon"
 msgstr "Je wordt zo uitgelogd"
 
@@ -19278,7 +19278,7 @@ msgstr "Jouw toegang tot {0} eindigde op {1}."
 msgid "Your account can be signed in on up to two devices. Choose one to sign out so you can continue here."
 msgstr "Je account kan op maximaal twee apparaten tegelijk ingelogd zijn. Kies een apparaat om uit te loggen zodat je hier kunt doorgaan."
 
-#: src/routes/auth/Login.tsx:291
+#: src/routes/auth/Login.tsx:294
 msgid "Your active devices changed. Choose a device again."
 msgstr "Je actieve apparaten zijn gewijzigd. Kies opnieuw een apparaat."
 
@@ -19339,7 +19339,7 @@ msgstr "Je aanpassingen aan deze gids gaan verloren en de standaardtekst komt te
 msgid "Your email is not verified yet. Check your inbox for the verification link."
 msgstr "Je e-mailadres is nog niet geverifieerd. Kijk in je inbox voor de verificatielink."
 
-#: src/routes/auth/Login.tsx:504
+#: src/routes/auth/Login.tsx:507
 msgid "Your email is verified. Log in to continue."
 msgstr "Je e-mailadres is geverifieerd. Log in om door te gaan."
 
@@ -19511,7 +19511,7 @@ msgstr "Je antwoord is opgeslagen. Je kunt dit tabblad sluiten. Je kunt ook de Q
 msgid "Your responses"
 msgstr "Je reacties"
 
-#: src/components/auth/SessionTimeoutWatcher.tsx:191
+#: src/components/auth/SessionTimeoutWatcher.tsx:201
 msgid "Your session ends in {left}. Save your work, then log in again."
 msgstr "Je sessie stopt over {left}. Sla je werk op en log daarna opnieuw in."
 

@@ -2770,7 +2770,7 @@ msgstr "Audit logs exported to CSV"
 msgid "Audit logs exported to JSON"
 msgstr "Audit logs exported to JSON"
 
-#: src/routes/auth/Login.tsx:611
+#: src/routes/auth/Login.tsx:614
 #: src/components/settings/TwoFactorSettingsCard.tsx:224
 #: src/components/settings/TwoFactorSettingsCard.tsx:349
 msgid "Authenticator code"
@@ -4712,7 +4712,7 @@ msgid "Create account"
 msgstr "Create account"
 
 #: src/routes/auth/Register.tsx:151
-#: src/routes/auth/Login.tsx:799
+#: src/routes/auth/Login.tsx:802
 msgid "Create an account"
 msgstr "Create an account"
 
@@ -5805,9 +5805,9 @@ msgstr "Část editoru"
 
 #: src/routes/auth/RequestPasswordReset.tsx:51
 #: src/routes/auth/RequestPasswordReset.tsx:54
-#: src/routes/auth/Login.tsx:544
-#: src/routes/auth/Login.tsx:648
-#: src/routes/auth/Login.tsx:652
+#: src/routes/auth/Login.tsx:547
+#: src/routes/auth/Login.tsx:651
+#: src/routes/auth/Login.tsx:655
 #: src/portal/components/ParticipantShareModal.tsx:135
 #: src/components/settings/AccountSettingsCard.tsx:182
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:351
@@ -5824,11 +5824,11 @@ msgstr "Napsat e-mail: {name}"
 msgid "Email address"
 msgstr "Email address"
 
-#: src/routes/auth/Login.tsx:562
+#: src/routes/auth/Login.tsx:565
 msgid "Email me a code"
 msgstr "Poslat kód e-mailem"
 
-#: src/routes/auth/Login.tsx:774
+#: src/routes/auth/Login.tsx:777
 #: src/components/auth/LoginBlockedNotice.tsx:37
 msgid "Email me a sign-in code instead"
 msgstr "Poslat přihlašovací kód raději e-mailem"
@@ -5970,7 +5970,7 @@ msgstr "Enter filename (without extension)"
 msgid "Enter new password"
 msgstr "Enter new password"
 
-#: src/routes/auth/Login.tsx:354
+#: src/routes/auth/Login.tsx:357
 msgid "Enter the 6-digit code from your authenticator app."
 msgstr "Enter the 6-digit code from your authenticator app."
 
@@ -6814,7 +6814,7 @@ msgstr "Předpověď"
 msgid "Forgetting a saved memory"
 msgstr "Odstraňuje se uložená vzpomínka"
 
-#: src/routes/auth/Login.tsx:784
+#: src/routes/auth/Login.tsx:787
 msgid "Forgot your password?"
 msgstr "Forgot your password?"
 
@@ -7725,7 +7725,7 @@ msgstr "Nadpis úvodu"
 msgid "Invalid code. Please request a new one."
 msgstr "Invalid code. Please request a new one."
 
-#: src/routes/auth/Login.tsx:466
+#: src/routes/auth/Login.tsx:469
 msgid "Invalid credentials."
 msgstr "Invalid credentials."
 
@@ -8731,12 +8731,12 @@ msgstr "Locked to match the invite. To use a different address, ask the admin to
 
 #: src/routes/invite/AcceptInviteRoute.tsx:285
 #: src/routes/auth/VerifyEmail.tsx:187
-#: src/routes/auth/Login.tsx:593
-#: src/routes/auth/Login.tsx:697
+#: src/routes/auth/Login.tsx:596
+#: src/routes/auth/Login.tsx:700
 msgid "Log in"
 msgstr "Log in"
 
-#: src/routes/auth/Login.tsx:98
+#: src/routes/auth/Login.tsx:99
 msgid "Log in | dembrane"
 msgstr "Přihlášení | dembrane"
 
@@ -9684,7 +9684,7 @@ msgstr "Hledání neodpovídají žádné chaty."
 msgid "No chats yet."
 msgstr "Zatím žádné chaty."
 
-#: src/routes/auth/Login.tsx:731
+#: src/routes/auth/Login.tsx:734
 msgid "No code after a minute? Check the address above and your spam folder. If someone shared a dembrane page with you, ask them to add you."
 msgstr "Kód nepřišel ani po minutě? Zkontroluj adresu výše a podívej se do složky se spamem. Pokud s tebou někdo sdílel stránku dembrane, požádej ho, ať tě přidá."
 
@@ -10399,7 +10399,7 @@ msgstr "Vypnuto: náklady se zaznamenávají, nikdo není blokován"
 msgid "Offline"
 msgstr "Offline"
 
-#: src/components/auth/SessionTimeoutWatcher.tsx:197
+#: src/components/auth/SessionTimeoutWatcher.tsx:207
 msgid "OK"
 msgstr "OK"
 
@@ -10739,7 +10739,7 @@ msgstr "Otevřít pracovní prostor"
 msgid "Open workspace actions"
 msgstr "Otevřít akce pracovního prostoru"
 
-#: src/routes/auth/Login.tsx:639
+#: src/routes/auth/Login.tsx:642
 msgid "Open your authenticator app and enter the current six-digit code."
 msgstr "Open your authenticator app and enter the current six-digit code."
 
@@ -10790,7 +10790,7 @@ msgid "Options"
 msgstr "Options"
 
 #: src/routes/auth/Register.tsx:367
-#: src/routes/auth/Login.tsx:790
+#: src/routes/auth/Login.tsx:793
 msgid "or"
 msgstr "or"
 
@@ -11167,8 +11167,8 @@ msgid "Partner workspace, billed separately from the organisation."
 msgstr "Partnerský pracovní prostor, účtovaný odděleně od organizace."
 
 #: src/routes/auth/Register.tsx:274
-#: src/routes/auth/Login.tsx:667
-#: src/routes/auth/Login.tsx:671
+#: src/routes/auth/Login.tsx:670
+#: src/routes/auth/Login.tsx:674
 msgid "Password"
 msgstr "Password"
 
@@ -11466,7 +11466,7 @@ msgstr "Please enable participation to enable sharing"
 msgid "Please enter a valid email."
 msgstr "Please enter a valid email."
 
-#: src/routes/auth/Login.tsx:514
+#: src/routes/auth/Login.tsx:517
 msgid "Please log in to continue."
 msgstr "Please log in to continue."
 
@@ -14030,12 +14030,12 @@ msgstr "Send"
 msgid "Send {0} invites"
 msgstr "Send {0} invites"
 
-#: src/routes/auth/Login.tsx:720
+#: src/routes/auth/Login.tsx:723
 msgid "Send a new code"
 msgstr "Odeslat nový kód"
 
 #. placeholder {0}: resendCooldown.wait
-#: src/routes/auth/Login.tsx:718
+#: src/routes/auth/Login.tsx:721
 msgid "Send a new code in {0}s"
 msgstr "Odeslat nový kód za {0} s"
 
@@ -14711,7 +14711,7 @@ msgid "participant.modal.s3check.message"
 msgstr "Something is blocking your connection. Your audio will not be saved unless this is resolved."
 
 #: src/routes/project/conversation/ProjectConversationRoute.tsx:243
-#: src/routes/auth/Login.tsx:292
+#: src/routes/auth/Login.tsx:295
 #: src/components/report/reportError.ts:22
 #: src/components/project/ProjectAccessGuard.tsx:109
 #: src/components/error/ErrorPageContent.tsx:23
@@ -15025,7 +15025,7 @@ msgstr "Status"
 msgid "Stay live for"
 msgstr "Zůstat živě po dobu"
 
-#: src/components/auth/SessionTimeoutWatcher.tsx:170
+#: src/components/auth/SessionTimeoutWatcher.tsx:180
 msgid "Stay signed in"
 msgstr "Zůstat přihlášený"
 
@@ -15072,7 +15072,7 @@ msgstr "Pořád to nejde? Napište na <0>{SUPPORT_EMAIL}</0> a pomůžeme vám s
 msgid "Still stuck? Email <0>support@dembrane.com</0>."
 msgstr "Still stuck? Email <0>support@dembrane.com</0>."
 
-#: src/components/auth/SessionTimeoutWatcher.tsx:160
+#: src/components/auth/SessionTimeoutWatcher.tsx:170
 msgid "Still there?"
 msgstr "Jste tam ještě?"
 
@@ -15577,7 +15577,7 @@ msgstr "Díky! To nám moc pomůže."
 msgid "That code did not work. Try again with a new code."
 msgstr "Tento kód nefungoval. Zkuste to znovu s novým kódem."
 
-#: src/routes/auth/Login.tsx:376
+#: src/routes/auth/Login.tsx:379
 msgid "That code didn't work. Try again with a fresh code from your authenticator app."
 msgstr "That code didn't work. Try again with a fresh code from your authenticator app."
 
@@ -17736,7 +17736,7 @@ msgstr "Využití se sleduje pro vaši organizaci. Zobrazit jej můžete v nasta
 msgid "Usage this cycle"
 msgstr "Usage this cycle"
 
-#: src/routes/auth/Login.tsx:747
+#: src/routes/auth/Login.tsx:750
 msgid "Use a different email"
 msgstr "Použít jiný e-mail"
 
@@ -17763,7 +17763,7 @@ msgstr "Používejte italštinu pro chat, zprávy, přepis a karty pro onboardin
 msgid "Use latest results"
 msgstr "Použít nejnovější výsledky"
 
-#: src/routes/auth/Login.tsx:759
+#: src/routes/auth/Login.tsx:762
 msgid "Use my password instead"
 msgstr "Místo toho použít heslo"
 
@@ -17936,7 +17936,7 @@ msgstr "Verify"
 msgid "Verify"
 msgstr "Verify"
 
-#: src/routes/auth/Login.tsx:695
+#: src/routes/auth/Login.tsx:698
 msgid "Verify code"
 msgstr "Verify code"
 
@@ -18193,7 +18193,7 @@ msgstr "Vaši platební metodu se nepodařilo aktualizovat. Původní zůstává
 msgid "participant.modal.refine.info.reason"
 msgstr "Nejdřív potřebujeme trochu víc z vašeho rozhovoru. Nahrávejte dál."
 
-#: src/routes/auth/Login.tsx:435
+#: src/routes/auth/Login.tsx:438
 msgid "We sent a new code to {codeEmail}."
 msgstr "Poslali jsme nový kód na {codeEmail}."
 
@@ -18205,7 +18205,7 @@ msgstr "Poslali jsme nový ověřovací odkaz."
 msgid "We sent a new verification link. You can send another in {wait} seconds."
 msgstr "Poslali jsme nový ověřovací odkaz. Další můžete odeslat za {wait} s."
 
-#: src/routes/auth/Login.tsx:570
+#: src/routes/auth/Login.tsx:573
 msgid "We sent a six-digit code to {codeEmail}."
 msgstr "Poslali jsme šestimístný kód na {codeEmail}."
 
@@ -18291,14 +18291,14 @@ msgid "Webhooks come with a paid plan."
 msgstr "Webhooky jsou součástí placeného tarifu."
 
 #: src/routes/onboarding/OnboardingRoute.tsx:181
-#: src/routes/auth/Login.tsx:499
+#: src/routes/auth/Login.tsx:502
 #: src/portal/components/conversation/ConversationMessages.tsx:112
 #: src/features/sidebar/views/project/ProjectPortalView.tsx:29
 msgid "Welcome"
 msgstr "Welcome"
 
-#: src/routes/auth/Login.tsx:172
-#: src/routes/auth/Login.tsx:267
+#: src/routes/auth/Login.tsx:175
+#: src/routes/auth/Login.tsx:270
 msgid "Welcome back"
 msgstr "Welcome back"
 
@@ -18307,7 +18307,7 @@ msgid "Welcome back, {displayName}"
 msgstr "Welcome back, {displayName}"
 
 #: src/routes/onboarding/OnboardingRoute.tsx:727
-#: src/routes/auth/Login.tsx:172
+#: src/routes/auth/Login.tsx:175
 msgid "Welcome to dembrane"
 msgstr "Welcome to dembrane"
 
@@ -19083,7 +19083,7 @@ msgstr "You haven't joined any workspace in this organisation yet."
 msgid "You left the workspace"
 msgstr "You left the workspace"
 
-#: src/routes/auth/Login.tsx:471
+#: src/routes/auth/Login.tsx:474
 msgid "You must login with the same provider you used to sign up. If you face any issues, please contact support."
 msgstr "You must login with the same provider you used to sign up. If you face any issues, please contact support."
 
@@ -19111,11 +19111,11 @@ msgstr "Byli jste odhlášeni, protože relace dosáhla časového limitu. Pro p
 msgid "You were trying to {action}."
 msgstr "Pokusili jste se {action}."
 
-#: src/components/auth/SessionTimeoutWatcher.tsx:166
+#: src/components/auth/SessionTimeoutWatcher.tsx:176
 msgid "You will be signed out in {left} without activity."
 msgstr "Bez aktivity budete za {left} odhlášeni."
 
-#: src/components/auth/SessionTimeoutWatcher.tsx:185
+#: src/components/auth/SessionTimeoutWatcher.tsx:195
 msgid "You will be signed out soon"
 msgstr "Brzy budete odhlášeni"
 
@@ -19283,7 +19283,7 @@ msgstr "Your access to {0} ended on {1}."
 msgid "Your account can be signed in on up to two devices. Choose one to sign out so you can continue here."
 msgstr "Váš účet může být přihlášen nejvýše na dvou zařízeních. Vyberte jedno, které chcete odhlásit, abyste mohli pokračovat zde."
 
-#: src/routes/auth/Login.tsx:291
+#: src/routes/auth/Login.tsx:294
 msgid "Your active devices changed. Choose a device again."
 msgstr "Vaše aktivní zařízení se změnila. Vyberte zařízení znovu."
 
@@ -19344,7 +19344,7 @@ msgstr "Vaše úpravy tohoto průvodce budou ztraceny a vrátí se k výchozímu
 msgid "Your email is not verified yet. Check your inbox for the verification link."
 msgstr "Váš e-mail ještě není ověřený. Zkontrolujte schránku a klikněte na ověřovací odkaz."
 
-#: src/routes/auth/Login.tsx:504
+#: src/routes/auth/Login.tsx:507
 msgid "Your email is verified. Log in to continue."
 msgstr "Your email is verified. Log in to continue."
 
@@ -19516,7 +19516,7 @@ msgstr "Vaše odpověď byla zaznamenána. Tuto kartu můžete zavřít. Můžet
 msgid "Your responses"
 msgstr "Your responses"
 
-#: src/components/auth/SessionTimeoutWatcher.tsx:191
+#: src/components/auth/SessionTimeoutWatcher.tsx:201
 msgid "Your session ends in {left}. Save your work, then log in again."
 msgstr "Relace skončí za {left}. Uložte si práci a pak se znovu přihlaste."
 
