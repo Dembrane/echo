@@ -9,19 +9,30 @@ import {
 	Text,
 	Title,
 } from "@mantine/core";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ConfirmModal } from "@/components/common/ConfirmModal";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { type SignInState, useImpact, useSetEnforcement } from "./useSignIn";
+
+/** The width the app lays out for a phone (rules.css). */
+const PHONE = "(max-width: 639px)";
 
 /** Whether the verified domains must use Microsoft, and the way back in if it breaks. */
 export const Enforcement = ({
 	orgId,
 	state,
+	reveal = false,
 }: {
 	orgId: string;
 	state: SignInState;
+	/** The page came back for this section, which a phone shows below the fold. */
+	reveal?: boolean;
 }) => {
+	const section = useRef<HTMLDivElement>(null);
+	useEffect(() => {
+		if (reveal && window.matchMedia(PHONE).matches)
+			section.current?.scrollIntoView({ block: "start" });
+	}, [reveal]);
 	const set = useSetEnforcement(orgId);
 	const impact = useImpact(orgId);
 	const [asking, setAsking] = useState<"require" | "stop" | "owners" | null>(
@@ -42,7 +53,7 @@ export const Enforcement = ({
 	}) => set.mutate(body, { onSettled: close });
 
 	return (
-		<Stack gap="sm">
+		<Stack gap="sm" ref={section}>
 			<Title order={5}>
 				<Trans>Require Microsoft sign-in</Trans>
 			</Title>
@@ -153,7 +164,7 @@ export const Enforcement = ({
 					</Stack>
 				}
 				confirmLabel={<Trans>Require Microsoft sign-in</Trans>}
-				loading={set.isPending}
+				committing={set.isPending}
 				onConfirm={() => apply({ enforced: true })}
 			/>
 			<ConfirmModal
@@ -182,7 +193,7 @@ export const Enforcement = ({
 				}
 				confirmLabel={<Trans>Remove backup</Trans>}
 				confirmColor="red"
-				loading={set.isPending}
+				committing={set.isPending}
 				onConfirm={() => apply({ owners_keep_password: false })}
 			/>
 		</Stack>

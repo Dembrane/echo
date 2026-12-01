@@ -357,10 +357,37 @@ describe("the Microsoft sign-in settings", () => {
 		screen.getByTestId("sso-connection-form");
 	});
 
+	it.each([
+		["a phone", true, 1],
+		["a wider screen", false, 0],
+	])(
+		"back from Microsoft on %s, show the requirement",
+		async (_, phone, times) => {
+			const scrolled = vi.fn();
+			Element.prototype.scrollIntoView = scrolled;
+			const media = window.matchMedia;
+			window.matchMedia = (query: string) => ({
+				...media(query),
+				matches: phone && query === "(max-width: 639px)",
+			});
+			try {
+				show(ready({ enforced: true }), undefined, "?sso_back=1");
+				await screen.findByTestId("sso-enforced");
+				expect(scrolled).toHaveBeenCalledTimes(times);
+			} finally {
+				window.matchMedia = media;
+				// jsdom has none of its own.
+				delete (Element.prototype as Partial<Element>).scrollIntoView;
+			}
+		},
+	);
+
 	describe("after a change that ends the admin's own session", () => {
 		const PAGE = "/nl-NL/o/o1/settings/security";
 		const MICROSOFT = "https://login.microsoftonline.com/authorize";
 		const LOGIN = `http://localhost:3000/nl-NL/login?next=${encodeURIComponent(PAGE)}`;
+
+		const BACK = `http://localhost:3000${PAGE}?sso_back=1`;
 
 		/** Requires Microsoft, then says where the browser was sent. */
 		const confirm = async (
@@ -400,7 +427,6 @@ describe("the Microsoft sign-in settings", () => {
 			await screen.findByTestId("sso-connection");
 			fireEvent.click(requireButton());
 			fireEvent.click(await screen.findByTestId("sso-impact-confirm"));
-			await screen.findByTestId("sso-enforced");
 			const started = () =>
 				calls.filter((c) => c.path.endsWith("/auth/org-sign-in/start"));
 			return { assign, started };
@@ -411,12 +437,33 @@ describe("the Microsoft sign-in settings", () => {
 			await waitFor(() => expect(assign).toHaveBeenCalledWith(MICROSOFT));
 			expect(started().map((c) => c.body)).toEqual([
 				{
-					callbackURL: `http://localhost:3000${PAGE}`,
+					callbackURL: BACK,
 					email: "admin@example.org",
 					errorCallbackURL: LOGIN,
 					orgId: "o1",
 				},
 			]);
+		});
+
+		it("hold the dialog until the page is gone, with nothing left to call off", async () => {
+			const { assign } = await confirm(() => json(200, null));
+			await waitFor(() => expect(assign).toHaveBeenCalled());
+			const button = screen.getByTestId(
+				"sso-impact-confirm",
+			) as HTMLButtonElement;
+			expect(button.textContent).toBe("Require Microsoft sign-in");
+			expect(button.querySelector(".mantine-Loader-root")).toBeTruthy();
+			expect(button.getAttribute("data-loading")).toBeNull();
+			expect(
+				(screen.getByTestId("sso-impact-cancel") as HTMLButtonElement).disabled,
+			).toBe(true);
+			fireEvent.keyDown(button, { key: "Escape" });
+			expect(screen.getByRole("dialog")).toBeTruthy();
+
+			// The browser's back button shows the page as it was left: it moves on.
+			fireEvent(window, new Event("pageshow"));
+			await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+			screen.getByTestId("sso-enforced");
 		});
 
 		it("go to the login page when Microsoft cannot be reached", async () => {
@@ -432,6 +479,7 @@ describe("the Microsoft sign-in settings", () => {
 			["the session could not be looked up", () => json(500, {})],
 		])("stay where %s", async (_, session) => {
 			const { assign, started } = await confirm(session);
+			await screen.findByTestId("sso-enforced");
 			await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 			expect(started()).toHaveLength(0);
 			expect(assign).not.toHaveBeenCalled();

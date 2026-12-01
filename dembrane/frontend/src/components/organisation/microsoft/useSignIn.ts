@@ -68,10 +68,14 @@ export const useSignInQuery = (orgId: string) =>
 		queryKey: signInKey(orgId),
 	});
 
+/** Marks the address Microsoft sends the admin back to after such a change. */
+export const BACK_PARAM = "sso_back";
+
 /**
  * A change that holds accounts to Microsoft also ends the admin's own session when that was
  * a password one. The page they are on no longer works then, so they go on to Microsoft and
- * come back to it.
+ * come back to it. The change stays pending until the page is gone, so nothing on it answers
+ * in the meantime.
  */
 async function endingOwnSession<Result>(
 	orgId: string,
@@ -89,12 +93,17 @@ async function endingOwnSession<Result>(
 	const login = new URL(`${language}/login`, origin);
 	login.searchParams.set("next", pathname);
 	const microsoft = await startOrgSignIn({
-		callbackURL: `${origin}${pathname}`,
+		callbackURL: `${origin}${pathname}?${BACK_PARAM}=1`,
 		errorCallbackURL: login.toString(),
 		orgId,
 		...(email && { email }),
 	}).catch(() => null);
+	// Settles only if the browser brings this page back, as its back button can.
+	const shownAgain = new Promise((resolve) =>
+		window.addEventListener("pageshow", resolve, { once: true }),
+	);
 	window.location.assign(microsoft ?? login.toString());
+	await shownAgain;
 	return result;
 }
 

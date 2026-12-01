@@ -10,32 +10,42 @@ import { ConnectionSummary } from "./ConnectionSummary";
 import { DomainList } from "./DomainList";
 import { Enforcement } from "./Enforcement";
 import { formatDay } from "./format";
-import { useSignInQuery } from "./useSignIn";
+import { BACK_PARAM, useSignInQuery } from "./useSignIn";
 
-/** The result a test sign-in came back with, taken out of the address once read. */
-function useTestResult() {
+const FROM_MICROSOFT = ["sso_test", "sso_error", BACK_PARAM];
+
+/**
+ * What the page came back from Microsoft with, taken out of the address once read: a test's
+ * result, or a return from a change that ended the admin's own session.
+ */
+function useReturn() {
 	const [params, setParams] = useSearchParams();
-	const [result] = useState(() => {
-		const outcome = params.get("sso_test");
-		if (outcome === "ok") return { ok: true as const };
+	const [came] = useState(() => {
 		const error = asSsoError(params.get("sso_error"));
-		return error ? { error, ok: false as const } : null;
+		return {
+			afterChange: params.has(BACK_PARAM),
+			test:
+				params.get("sso_test") === "ok"
+					? { ok: true as const }
+					: error
+						? { error, ok: false as const }
+						: null,
+		};
 	});
 	useEffect(() => {
-		if (!params.has("sso_test") && !params.has("sso_error")) return;
+		if (!FROM_MICROSOFT.some((name) => params.has(name))) return;
 		const rest = new URLSearchParams(params);
-		rest.delete("sso_test");
-		rest.delete("sso_error");
-		setParams(rest, { replace: true });
+		for (const name of FROM_MICROSOFT) rest.delete(name);
+		setParams(rest, { preventScrollReset: true, replace: true });
 	}, [params, setParams]);
-	return result;
+	return came;
 }
 
 /** Organisation settings > Sign-in and security: Microsoft Entra ID. */
 export const SignInSettings = ({ orgId }: { orgId: string }) => {
 	const { i18n } = useLingui();
 	const query = useSignInQuery(orgId);
-	const testResult = useTestResult();
+	const { afterChange, test: testResult } = useReturn();
 	const [testError, setTestError] = useState(
 		testResult?.ok === false ? testResult.error : null,
 	);
@@ -135,7 +145,7 @@ export const SignInSettings = ({ orgId }: { orgId: string }) => {
 						domains={state.domains}
 						enforced={connection.enforced}
 					/>
-					<Enforcement orgId={orgId} state={state} />
+					<Enforcement orgId={orgId} state={state} reveal={afterChange} />
 				</>
 			)}
 		</Stack>
