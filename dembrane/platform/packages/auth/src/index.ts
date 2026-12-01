@@ -1,4 +1,18 @@
 export { type IdentityAccount, identityAccount } from "./account";
 export { AUTH_CLIENT_IP_HEADER, type Auth, type AuthOptions, createAuth } from "./auth";
+export type { OrgSignInEvent, OrgSignInOptions } from "./org-sign-in";
 export { DEVICE_ID_HEADER, type Overlap } from "./overlap";
+export { type SignInSetup, signInSetup } from "./sso/admin";
+export { type BackupLoss, endLapsedBackup } from "./sso/backup";
+export {
+  connectionOfOrg,
+  domainOfEmail,
+  normalizeDomain,
+  ownerKeepsPassword,
+  requiresOrgSignIn,
+  type SsoConnection,
+  verifiedDomainsOf,
+} from "./sso/domains";
+export type { SsoError } from "./sso/entra";
+export { revokeAccessOfUsers } from "./sso/revoke-agents";
 export { syncIdentitiesFromDirectus } from "./sync";

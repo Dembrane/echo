@@ -1,4 +1,5 @@
 import type { AccessStore } from "@dembrane/access";
+import type { SignInSetup } from "@dembrane/auth";
 import type { Db } from "@dembrane/db";
 import type { JobSink } from "./jobs";
 import type { LogoStore } from "./logos";
@@ -16,6 +17,8 @@ export interface TenancyDeps {
   /** Where uploaded logos go. Without it, logo uploads answer 503. */
   readonly logos?: LogoStore;
   readonly now?: () => Date;
+  /** Managing an organisation's Microsoft sign-in. Without it, those routes answer 503. */
+  readonly signIn?: SignInSetup;
   /**
    * Called once a project is created in a workspace: customer accounts mark "Create a
    * project" done. It must never throw; the project exists.

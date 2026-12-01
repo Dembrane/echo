@@ -1,0 +1,44 @@
+import { type Env, requireOrigin } from "@dembrane/http";
+import { p } from "@dembrane/legacy-shape";
+import { Hono, type MiddlewareHandler } from "hono";
+import type { TenancyDeps } from "../deps";
+import { signInService } from "../service/sign-in";
+import { helpers } from "./common";
+import { AddSignInDomain, SaveSignIn, SetSignInEnforcement } from "./models";
+
+/** An organisation's Microsoft sign-in: its connection, domains and enforcement. */
+export function signInRoutes(deps: TenancyDeps) {
+  const svc = signInService(deps);
+  const h = helpers(deps);
+  const base = "/api/v2/orgs/:org_id/sign-in";
+  const id = (c: { req: { param(n: "org_id"): string } }) => c.req.param("org_id");
+  const fromDashboard: MiddlewareHandler<Env> = async (c, next) => {
+    requireOrigin(c, deps.dashboardUrl);
+    await next();
+  };
+  return new Hono<Env>()
+    .get(base, async (c) => c.json(await svc.get(h.user(c), id(c))))
+    .put(base, fromDashboard, async (c) => {
+      const who = h.user(c);
+      const { body } = await p.validate(c.req, { body: SaveSignIn });
+      return c.json(await svc.save(who, id(c), body.data));
+    })
+    .delete(base, fromDashboard, async (c) => c.json(await svc.remove(h.user(c), id(c))))
+    .post(`${base}/domains`, fromDashboard, async (c) => {
+      const who = h.user(c);
+      const { body } = await p.validate(c.req, { body: AddSignInDomain });
+      return c.json(await svc.addDomain(who, id(c), body.data.domain));
+    })
+    .post(`${base}/domains/:domain_id/verify`, fromDashboard, async (c) =>
+      c.json(await svc.verifyDomain(h.user(c), id(c), c.req.param("domain_id") as string)),
+    )
+    .delete(`${base}/domains/:domain_id`, fromDashboard, async (c) =>
+      c.json(await svc.removeDomain(h.user(c), id(c), c.req.param("domain_id") as string)),
+    )
+    .put(`${base}/enforce`, fromDashboard, async (c) => {
+      const who = h.user(c);
+      const { body } = await p.validate(c.req, { body: SetSignInEnforcement });
+      return c.json(await svc.enforce(who, id(c), body.data));
+    })
+    .get(`${base}/impact`, async (c) => c.json(await svc.impact(h.user(c), id(c))));
+}

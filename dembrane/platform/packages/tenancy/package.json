@@ -20,6 +20,7 @@
   "dependencies": {
     "@dembrane/access": "workspace:*",
     "@dembrane/allowance": "workspace:*",
+    "@dembrane/auth": "workspace:*",
     "@dembrane/billing": "workspace:*",
     "@dembrane/core": "workspace:*",
     "@dembrane/db": "workspace:*",

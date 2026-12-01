@@ -3,6 +3,7 @@ import {
 	Button,
 	Group,
 	getDefaultZIndex,
+	Loader,
 	Modal,
 	Stack,
 	Text,
@@ -24,6 +25,11 @@ type ConfirmModalProps = {
 	confirmColor?: string;
 	loading?: boolean;
 	/**
+	 * For a change that cannot be called off while it runs, such as one that ends on another
+	 * site: the confirm button keeps its label beside the loader, and nothing else answers.
+	 */
+	committing?: boolean;
+	/**
 	 * For a dialog that opens by itself: focus starts on its text, not on a control, so no
 	 * ring shows and Enter answers nothing by accident.
 	 */
@@ -43,6 +49,7 @@ export const ConfirmModal = ({
 	cancelLabel,
 	confirmColor = "primary",
 	loading = false,
+	committing = false,
 	focusBody = false,
 	"data-testid": dataTestId,
 }: ConfirmModalProps) => (
@@ -53,6 +60,11 @@ export const ConfirmModal = ({
 		// Above the dialog that asked for it, whichever mounted first.
 		zIndex={getDefaultZIndex("modal") + 1}
 		data-testid={dataTestId}
+		{...(committing && {
+			closeOnClickOutside: false,
+			closeOnEscape: false,
+			withCloseButton: false,
+		})}
 	>
 		<Stack
 			gap="md"
@@ -68,8 +80,20 @@ export const ConfirmModal = ({
 				<Button
 					variant="filled"
 					color={confirmColor}
-					onClick={onConfirm}
-					loading={loading}
+					// Not disabled and not Mantine's loading, which hides the label.
+					onClick={committing ? undefined : onConfirm}
+					loading={loading && !committing}
+					leftSection={
+						committing ? <Loader size="xs" color="currentColor" /> : undefined
+					}
+					aria-busy={committing || undefined}
+					// A long label has no room beside the loader on a phone, so it wraps.
+					{...(committing && {
+						h: "auto",
+						mih: "var(--button-height)",
+						py: 6,
+						styles: { label: { lineHeight: 1.35, whiteSpace: "normal" } },
+					})}
 					data-testid={dataTestId ? `${dataTestId}-confirm` : undefined}
 				>
 					{confirmLabel ?? <Trans>Confirm</Trans>}
@@ -78,6 +102,7 @@ export const ConfirmModal = ({
 					variant="subtle"
 					color="gray"
 					onClick={onCancel ?? onClose}
+					disabled={committing}
 					data-testid={dataTestId ? `${dataTestId}-cancel` : undefined}
 				>
 					{cancelLabel ?? <Trans>Cancel</Trans>}

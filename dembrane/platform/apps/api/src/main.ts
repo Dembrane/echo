@@ -1,10 +1,10 @@
 import { Access, DrizzleAccessStore, DrizzleStaffAudit } from "@dembrane/access";
 import { render, sendEmail, subjectOf } from "@dembrane/account";
-import { accountsApiJobs, codeSignInGate } from "@dembrane/accounts";
+import { accountsApiJobs, codeSignInGate, invitationGate } from "@dembrane/accounts";
 import { analysisJobs } from "@dembrane/analysis";
 import { posthogCapture } from "@dembrane/analytics";
 import { HttpMedia, LocalMedia, mediaAuth } from "@dembrane/audio";
-import { createAuth, identityAccount } from "@dembrane/auth";
+import { createAuth, identityAccount, type OrgSignInEvent } from "@dembrane/auth";
 import { billingApiJobs, createBilling, HttpMollie, UnconfiguredMollie } from "@dembrane/billing";
 import { canvasApiJobs } from "@dembrane/canvas";
 import {
@@ -15,7 +15,7 @@ import {
   publicValues,
 } from "@dembrane/config";
 import { conversationApiJobs } from "@dembrane/conversations";
-import { bootAssets } from "@dembrane/core";
+import { bootAssets, withoutTrailingSlashes } from "@dembrane/core";
 import { connect, createDb, withDatabase } from "@dembrane/db";
 import { localeOfEmail } from "@dembrane/i18n";
 import {
@@ -45,12 +45,13 @@ import { PostgresRateCounter, RateLimiter } from "@dembrane/ratelimit";
 import { Hub } from "@dembrane/realtime";
 import { samplesApiJobs } from "@dembrane/samples/jobs";
 import { FilesystemStorage, requireBucket, S3Storage } from "@dembrane/storage";
-import { tenancyApiJobs } from "@dembrane/tenancy";
+import { notifySecretExpired, tenancyApiJobs } from "@dembrane/tenancy";
 import { GeminiTranscriber } from "@dembrane/transcription";
 import { httpDeliver, samInboxAll, webhookJobs } from "@dembrane/webhooks";
 import { buildApp } from "./app";
 import { API_ASSETS } from "./assets";
 import { principalLookup } from "./principals";
+import { signInCallbackOrigin } from "./sign-in-origin";
 import { overlapReporter } from "./sign-in-overlap";
 
 // Before anything else, and before the configuration that needs secrets: an image that
@@ -135,9 +136,27 @@ const auth = createAuth({
       tags: ["reset_password"],
     });
   },
+  onResetNotSent: (err) => logger.warn({ err }, "password reset link not sent"),
   defaultDirectusRoleId: null,
   onOverlap: (overlap) => void reportOverlap(overlap),
+  orgSignIn: {
+    loginURL: `${withoutTrailingSlashes(config.http.dashboardUrl)}/login`,
+    callbackOrigin: signInCallbackOrigin(config),
+    mayJoin: invitationGate({ db: database.db, now: () => new Date() }),
+    onEvent: (event) => onSignInEvent(event),
+  },
 });
+
+/** What happens beside a Microsoft sign-in. It never fails the sign-in. */
+async function onSignInEvent(event: OrgSignInEvent): Promise<void> {
+  // AUDIT TRAIL: when the audit package is on main, write `event` to it here. It names the
+  // organisation and, where someone is known, the user.
+  logger.info({ signal: "auth.org_sign_in", ...event }, "organisation sign-in");
+  if (event.type !== "secret_expired") return;
+  await notifySecretExpired(database.db, event.orgId).catch((err: unknown) =>
+    logger.warn({ err, orgId: event.orgId }, "secret expiry notice not written"),
+  );
+}
 
 const reportOverlap = overlapReporter(
   database.db,

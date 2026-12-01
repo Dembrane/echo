@@ -12,7 +12,7 @@ import { agentAccessRoutes } from "@dembrane/agent-access";
 import { agenticRoutes } from "@dembrane/agentic";
 import { analysisRoutes, analysisRuntime, clientOf } from "@dembrane/analysis";
 import { posthogCapture } from "@dembrane/analytics";
-import { AUTH_CLIENT_IP_HEADER } from "@dembrane/auth";
+import { AUTH_CLIENT_IP_HEADER, signInSetup } from "@dembrane/auth";
 import { billingRoutes, mollieWebhookRoutes } from "@dembrane/billing";
 import { canvasRoutes } from "@dembrane/canvas";
 import { chatRoutes } from "@dembrane/chats";
@@ -56,7 +56,7 @@ import { reportRoutes } from "@dembrane/reports";
 import { privacyRoutes, staffRoutes } from "@dembrane/staff";
 import { statsRoutes } from "@dembrane/stats";
 import { FilesystemStorage, localStorageHandler } from "@dembrane/storage";
-import { queueSink, tenancyRoutes } from "@dembrane/tenancy";
+import { queueSink, stopRequiringSignIn, tenancyRoutes } from "@dembrane/tenancy";
 import { trainingRoutes } from "@dembrane/training";
 import { verifyRoutes } from "@dembrane/verify";
 import { webhookRoutes } from "@dembrane/webhooks";
@@ -70,6 +70,7 @@ import { notFound, onError } from "./middleware/errors";
 import { payerMiddleware } from "./middleware/payer";
 import { session } from "./middleware/session";
 import { systemRoutes } from "./routes/system";
+import { signInCallbackOrigin } from "./sign-in-origin";
 
 const EMAIL_CODE_LIMIT = { name: "email_code", capacity: 1, windowSeconds: 60 };
 
@@ -263,11 +264,18 @@ export function buildApp(deps: Deps) {
       inviteSecret: deps.config.account.inviteHashSecret,
       logos: { objects: deps.files, location: deps.config.files.directusLocation },
       onProjectCreated: onboarding.projectCreated,
+      signIn: signInSetup(deps.auth, { callbackOrigin: signInCallbackOrigin(deps.config) }),
     }),
   );
   app.route("/", billingRoutes(deps));
   app.route("/", mollieWebhookRoutes(deps));
-  app.route("/", staffRoutes(deps));
+  app.route(
+    "/",
+    staffRoutes({
+      ...deps,
+      signIn: { stopRequiring: (orgId, now) => stopRequiringSignIn(deps.db, orgId, now) },
+    }),
+  );
   app.route("/", trainingRoutes(deps));
   app.route(
     "/",

@@ -32,6 +32,8 @@ export const auth_session = pgTable(
     held: boolean("held").notNull().default(false),
     // When the session last made a request, to the nearest few minutes.
     lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),
+    // The Microsoft tenant the sign-in came through; null for every other way in.
+    ssoTenantId: text("sso_tenant_id"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },

@@ -134,6 +134,11 @@ msgid "error.offer.no_charge_invoiced"
 msgstr "Безкоштовна пропозиція не має плану рахунків і сторони, що платить."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:10
+msgid "error.sso.domain_claimed"
+msgstr "Інша організація вже підтвердила цей домен. Зверніться до служби підтримки, якщо він належить вам."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts:13
 msgid "error.workspace.admin_joins_directly"
 msgstr "Як адміністратор організації ви можете приєднатися до цього робочого простору напряму, без запиту."
@@ -204,6 +209,11 @@ msgid "error.analysis.feature_disabled"
 msgstr "Редагування результатів тут недоступне."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:15
+msgid "error.sso.domain_invalid"
+msgstr "Введіть домен на зразок example.org."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/project.ts:99
 msgid "error.project.privacy_policy_invalid_url"
 msgstr "Введіть посилання на політику конфіденційності, що починається з http:// або https://."
@@ -219,6 +229,11 @@ msgid "error.field.invalid_email"
 msgstr "Введіть дійсну адресу електронної пошти."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:40
+msgid "error.sso.expiry_invalid"
+msgstr "Введіть дійсну дату закінчення терміну дії."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/webhook.ts:19
 msgid "error.webhook.invalid_url"
 msgstr "Введіть веб-адресу, що починається з http:// або https://."
@@ -232,6 +247,11 @@ msgstr "Введіть веб-адресу, що починається з http:
 #: src/lib/errors/messages/document.ts:49
 msgid "error.document.field_text_invalid"
 msgstr "Введіть текст для «{label}»."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:56
+msgid "error.sso.secret_required"
+msgstr "Введіть значення секрету клієнта."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/project.ts:128
@@ -257,6 +277,21 @@ msgstr "Заповніть це поле."
 #: src/lib/errors/messages/access.ts:9
 msgid "error.access.not_onboarded"
 msgstr "Завершіть налаштування облікового запису, щоб продовжити."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:48
+msgid "error.sso.not_configured"
+msgstr "Спочатку збережіть підключення до Microsoft."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:36
+msgid "error.sso.enforce_needs_test"
+msgstr "Спочатку протестуйте вхід самостійно."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:32
+msgid "error.sso.enforce_needs_domain"
+msgstr "Спочатку підтвердьте домен."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts:37
@@ -302,6 +337,16 @@ msgstr "Рядок {line} не має розділу. Розмістіть ко�
 #: src/lib/errors/messages/conversation.ts:33
 msgid "error.conversation.no_summary"
 msgstr "Спочатку створіть підсумок цієї розмови, а потім спробуйте знову."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:44
+msgid "error.sso.microsoft_unreachable"
+msgstr "Microsoft не відповідає. Спробуйте ще раз за кілька хвилин."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:70
+msgid "error.sso.tenant_not_found"
+msgstr "Microsoft не розпізнає цей ідентифікатор клієнта. Перевірте ідентифікатор каталогу (клієнта)."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts:67
@@ -489,6 +534,11 @@ msgid "error.map.selection_not_in_map"
 msgstr "Частина вибраного більше не відображається на мапі. Оновіть мапу та виберіть знову."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:65
+msgid "error.sso.tenant_id_personal"
+msgstr "Особисті облікові записи Microsoft не підтримуються. Введіть ідентифікатор каталогу (tenant ID) вашої організації."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/webhook.ts:10
 msgid "error.webhook.invalid_status"
 msgstr "Виберіть статус для цього вебхука: опублікований, чернетка або в архіві."
@@ -547,6 +597,11 @@ msgstr "Приватні проєкти доступні на тарифі Innov
 #: src/lib/errors/messages/project.ts:32
 msgid "error.project.move_context_mismatch"
 msgstr "Проєкти можна переміщувати лише між робочими просторами з однаковим білінгом і власником даних. Виберіть інший робочий простір."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:28
+msgid "error.sso.domain_public"
+msgstr "Загальнодоступні поштові служби не підтримуються. Введіть власний домен."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/template.ts:23
@@ -662,6 +717,21 @@ msgstr "Не вдалося розпізнати цю дату завершен�
 #: src/lib/errors/messages/report.ts:19
 msgid "error.report.schedule_invalid"
 msgstr "Не вдалося розпізнати цю дату й час. Виберіть час знову."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:24
+msgid "error.sso.domain_not_found"
+msgstr "Цей домен уже вилучено."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:5
+msgid "error.sso.client_id_invalid"
+msgstr "Це не ідентифікатор клієнта. Скопіюйте ідентифікатор програми (клієнта) з реєстрації програми."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:60
+msgid "error.sso.tenant_id_invalid"
+msgstr "Це не ідентифікатор клієнта організації. Скопіюйте ідентифікатор каталогу (клієнта) з реєстрації програми."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/account.ts:5
@@ -1769,6 +1839,11 @@ msgid "error.access.forbidden"
 msgstr "У вас немає дозволу на цю дію."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:19
+msgid "error.sso.domain_limit"
+msgstr "Ви додали максимально можливу кількість доменів. Зверніться до служби підтримки, якщо потрібно більше."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/verify.ts:18
 msgid "error.verify.no_new_feedback"
 msgstr "Ви ще не додали нічого нового. Вкажіть, що ви б змінили, і спробуйте знову."
@@ -1832,6 +1907,11 @@ msgstr "Ваше повідомлення задовге. Скоротіть й�
 #: src/lib/errors/messages/organisation.ts:36
 msgid "error.organisation.no_billing_account"
 msgstr "У вашої організації не налаштовано оплату, тому ви поки не можете додати робочий простір. Зверніться до підтримки, і ми все владнаємо."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:52
+msgid "error.sso.required"
+msgstr "Ваша організація входить через Microsoft."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/organisation.ts:9

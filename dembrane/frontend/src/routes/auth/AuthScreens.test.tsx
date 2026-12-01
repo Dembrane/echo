@@ -553,7 +553,10 @@ it("Enter moves through the register steps without throwing", async () => {
 	// Enter on an empty password step names the problem and sends nothing.
 	fireEvent.submit(pw);
 	await screen.findByText("Enter a password");
-	expect(calls).toHaveLength(0);
+	// The details step asked about the address's domain; nothing was registered.
+	expect(calls.filter((c) => c.url.endsWith("/v2/auth/register"))).toHaveLength(
+		0,
+	);
 
 	fireEvent.change(pw, { target: { value: "Abcdefgh1!xyz" } });
 	fireEvent.change(screen.getByTestId("auth-register-confirm-password-input"), {
@@ -851,3 +854,179 @@ it("a stale device choice refreshes the list and requires another explicit selec
 	expect((confirm as HTMLButtonElement).disabled).toBe(true);
 	expect(screen.getByTestId("auth-login-elsewhere")).toBeTruthy();
 }, 15_000);
+
+/**
+ * The password is an owner's backup: Microsoft stands above it, and neither of the ways in
+ * that the domain refuses is offered.
+ */
+const expectOwnerBackup = () => {
+	expect(screen.queryByTestId("auth-login-code-mode")).toBeNull();
+	expect(screen.queryByTestId("auth-login-register-button")).toBeNull();
+	screen.getByTestId("auth-login-forgot-password-link");
+	expect(
+		screen
+			.getByTestId("auth-login-microsoft")
+			.compareDocumentPosition(
+				screen.getByTestId("auth-login-password-input"),
+			) & Node.DOCUMENT_POSITION_FOLLOWING,
+	).toBeTruthy();
+};
+
+it("an address whose organisation signs in with Microsoft shows the button in place of the password", async () => {
+	stubFetch((url) =>
+		url.endsWith("/auth/org-sign-in/discover")
+			? json(200, { required: true, start: true })
+			: undefined,
+	);
+	wrap(<LoginRoute />, "/login");
+	const email = screen.getByTestId("auth-login-email-input");
+	fireEvent.change(email, { target: { value: "someone@example.org" } });
+	fireEvent.blur(email);
+	await screen.findByTestId("auth-microsoft-required");
+	expect(screen.queryByTestId("auth-login-password-input")).toBeNull();
+	expect(screen.queryByTestId("auth-login-code-mode")).toBeNull();
+
+	// An owner may ask for the password back.
+	fireEvent.click(screen.getByTestId("auth-login-owner-password"));
+	await screen.findByTestId("auth-login-password-input");
+	expectOwnerBackup();
+});
+
+it("a password refused for the domain says so, with the Microsoft button", async () => {
+	const calls = stubFetch((url) =>
+		url.endsWith("/auth/sign-in/email")
+			? json(403, { code: "SSO_REQUIRED" })
+			: url.endsWith("/auth/org-sign-in/start")
+				? json(200, { url: "#microsoft" })
+				: undefined,
+	);
+	const toasts = wrap(<LoginRoute />, "/login?next=%2Fo");
+	logIn("someone@example.org");
+	await screen.findByText(
+		"Your organisation logs in with Microsoft. Owner with two-step verification? Check your password and try again.",
+	);
+	// An owner's typo is put right where it was made.
+	expect(screen.getByTestId("auth-login-password-input")).toBeTruthy();
+	expectOwnerBackup();
+	expect(toasts).toHaveLength(0);
+	expect(events("user_login_failed")).toEqual([]);
+	fireEvent.click(screen.getByTestId("auth-login-microsoft"));
+	// It leaves for Microsoft without sending the password form.
+	screen.getByText(/Check your password and try again\./);
+	await waitFor(() =>
+		expect(
+			calls.find((c) => c.url.endsWith("/auth/org-sign-in/start"))?.body,
+		).toMatchObject({
+			callbackURL: expect.stringContaining("/login?next=%2Fo&sso=complete"),
+			email: "someone@example.org",
+			errorCallbackURL: expect.stringContaining("/login?next=%2Fo"),
+		}),
+	);
+});
+
+it("a refused password reads the same after asking for the password as an owner", async () => {
+	stubFetch((url) =>
+		url.endsWith("/auth/org-sign-in/discover")
+			? json(200, { required: true, start: true })
+			: url.endsWith("/auth/sign-in/email")
+				? json(403, { code: "SSO_REQUIRED" })
+				: undefined,
+	);
+	wrap(<LoginRoute />, "/login");
+	const email = screen.getByTestId("auth-login-email-input");
+	fireEvent.change(email, { target: { value: "someone@example.org" } });
+	fireEvent.blur(email);
+	fireEvent.click(await screen.findByTestId("auth-login-owner-password"));
+	fireEvent.change(await screen.findByTestId("auth-login-password-input"), {
+		target: { value: "wrong-password" },
+	});
+	fireEvent.click(screen.getByTestId("auth-login-submit-button"));
+	await screen.findByText(/Check your password and try again\./);
+	expect(screen.getByTestId("auth-login-password-input")).toBeTruthy();
+	expectOwnerBackup();
+});
+
+it("another address gets the emailed code and a new account back", async () => {
+	stubFetch((url) =>
+		url.endsWith("/auth/sign-in/email")
+			? json(403, { code: "SSO_REQUIRED" })
+			: undefined,
+	);
+	wrap(<LoginRoute />, "/login");
+	logIn("someone@example.org");
+	await screen.findByText(/Check your password and try again\./);
+	fireEvent.change(screen.getByTestId("auth-login-email-input"), {
+		target: { value: "someone@example.com" },
+	});
+	await screen.findByTestId("auth-login-code-mode");
+	screen.getByTestId("auth-login-register-button");
+});
+
+it("the Microsoft button asks for an email address first", async () => {
+	const calls = stubFetch(() => undefined);
+	wrap(<LoginRoute />, "/login");
+	fireEvent.click(screen.getByTestId("auth-login-microsoft"));
+	await screen.findByText(/Enter your work email above/);
+	expect(calls).toHaveLength(0);
+});
+
+it("an address without Microsoft sign-in is told so beside the button", async () => {
+	stubFetch((url) =>
+		url.endsWith("/auth/org-sign-in/start")
+			? json(404, { code: "SSO_NOT_AVAILABLE" })
+			: undefined,
+	);
+	wrap(<LoginRoute />, "/login");
+	fireEvent.change(screen.getByTestId("auth-login-email-input"), {
+		target: { value: "someone@example.com" },
+	});
+	fireEvent.click(screen.getByTestId("auth-login-microsoft"));
+	await screen.findByText(
+		"Microsoft sign-in is not set up for this email address.",
+	);
+});
+
+it("a sign-in Microsoft sent back says why", () => {
+	stubFetch(() => undefined);
+	wrap(<LoginRoute />, "/login?sso_error=no_access");
+	expect(screen.getByTestId("auth-login-sso-error").textContent).toMatch(
+		/no dembrane account or invitation/,
+	);
+});
+
+const askForReset = (required: boolean) => {
+	const calls = stubFetch((url) =>
+		url.endsWith("/auth/org-sign-in/discover")
+			? json(200, { required, start: required })
+			: url.endsWith("/auth/request-password-reset")
+				? json(200, { status: true })
+				: undefined,
+	);
+	wrap(<RequestPasswordResetRoute />, "/request-password-reset");
+	fireEvent.change(screen.getByTestId("auth-password-reset-email-input"), {
+		target: { value: "someone@example.org" },
+	});
+	fireEvent.click(screen.getByTestId("auth-password-reset-submit-button"));
+	return calls;
+};
+
+const resetRequests = (calls: { url: string }[]) =>
+	calls.filter((c) => c.url.endsWith("/auth/request-password-reset"));
+
+it("a reset asked for a domain that must use Microsoft offers Microsoft, and still sends the request", async () => {
+	const calls = askForReset(true);
+	const notice = await screen.findByTestId("auth-microsoft-required");
+	expect(notice.textContent).toContain(
+		"Your organisation logs in with Microsoft. If you are an owner with two-step verification, we sent you an email to reset your password.",
+	);
+	expect(screen.queryByText(/we sent it a link/)).toBeNull();
+	// Whether a link goes out is the server's call: an owner's backup gets one.
+	expect(resetRequests(calls)).toHaveLength(1);
+});
+
+it("a reset asked for any other domain says a link was sent", async () => {
+	const calls = askForReset(false);
+	await screen.findByText(/we sent it a link/);
+	expect(screen.queryByTestId("auth-microsoft-required")).toBeNull();
+	expect(resetRequests(calls)).toHaveLength(1);
+});

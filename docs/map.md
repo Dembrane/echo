@@ -76,6 +76,7 @@ works.
 - [Reports](./users/host/reports.md)
 - [Managing your workspace](./users/host/managing-your-workspace.md)
 - [Tiers, billing & usage](./users/host/tiers-billing-and-usage.md)
+- [Log in with Microsoft](./users/host/sign-in-with-microsoft.md)
 - [Account & settings](./users/host/account-and-settings.md)
 - [Getting help](./users/host/getting-help.md)
 - [Using dembrane Go on mobile](./users/host/using-dembrane-go-mobile.md)

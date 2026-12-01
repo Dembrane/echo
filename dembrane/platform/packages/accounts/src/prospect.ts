@@ -1,4 +1,5 @@
 import { HELD_FOR_DEMO, heldForDemo } from "@dembrane/access";
+import { requiresOrgSignIn } from "@dembrane/auth";
 import { NotFoundError, newId, ValidationError, withoutTrailingSlashes } from "@dembrane/core";
 import { schema } from "@dembrane/db";
 import type { Signed } from "@dembrane/http";
@@ -338,9 +339,21 @@ export async function ensureUser(
   return { userId, appUserId: (app as { id: string }).id, created };
 }
 
-/** Whether a sign-in code may go to this address (Better Auth's email OTP gate). */
-export function codeSignInGate(d: Pick<AccountsDeps, "db" | "now">) {
+/**
+ * Whether this address may come in: an account in good standing, a pending invitation or a
+ * document waiting for it. Microsoft sign-in asks this before it makes an account.
+ */
+export function invitationGate(d: Pick<AccountsDeps, "db" | "now">) {
   return (email: string) => store.mayReceiveCode(d.db, email, d.now());
+}
+
+/**
+ * Whether a sign-in code may go to this address (Better Auth's email OTP gate): never to
+ * one whose organisation requires Microsoft sign-in.
+ */
+export function codeSignInGate(d: Pick<AccountsDeps, "db" | "now">) {
+  const invited = invitationGate(d);
+  return async (email: string) => !(await requiresOrgSignIn(d.db, email)) && (await invited(email));
 }
 
 /**
