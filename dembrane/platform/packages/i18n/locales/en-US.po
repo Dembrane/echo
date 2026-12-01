@@ -2516,11 +2516,19 @@ msgstr "Deletion statement"
 
 #. js-lingui-explicit-id
 msgid "pdf.deletion_statement.intro_one"
-msgstr "dembrane has permanently deleted the item listed below, with its database records, transcripts and audio files. What was made from it and also deleted or changed is listed at the end."
+msgstr "dembrane has permanently deleted the item listed below, with its database records, transcripts and audio files."
 
 #. js-lingui-explicit-id
 msgid "pdf.deletion_statement.intro_many"
-msgstr "dembrane has permanently deleted the {count} items listed below, with their database records, transcripts and audio files. What was made from them and also deleted or changed is listed at the end."
+msgstr "dembrane has permanently deleted the {count} items listed below, with their database records, transcripts and audio files."
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.made_one"
+msgstr "What was made from it and also deleted or changed is listed at the end."
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.made_many"
+msgstr "What was made from them and also deleted or changed is listed at the end."
 
 #. js-lingui-explicit-id
 msgid "pdf.deletion_statement.backup"

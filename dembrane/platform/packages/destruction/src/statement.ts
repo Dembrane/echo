@@ -14,6 +14,9 @@ export interface Statement {
   readonly generatedAt: Date;
 }
 
+/** A table that holds ids: small enough that a whole id sits on one line of its column. */
+const ID_TYPE_SIZE = 7;
+
 const day = (iso: string) => iso.slice(0, 10);
 const minute = (v: string | null) => {
   const iso = isoOf(v);
@@ -90,7 +93,10 @@ export async function statementPdf(s: Statement, language: StatementLanguage): P
     tr(`effect.${d.effect}`),
   ]);
   const body = [
-    counted("intro", done.length),
+    // The list at the end is only promised when there is one.
+    [counted("intro", done.length), ...(made.length ? [counted("made", done.length)] : [])].join(
+      " ",
+    ),
     tr("backup", { date: lastBackup }),
     ...(s.pending ? [counted("pending", s.pending)] : []),
     table([[tr("detail"), tr("value")], ...facts]),
@@ -103,5 +109,11 @@ export async function statementPdf(s: Statement, language: StatementLanguage): P
         ]
       : []),
   ].join("\n");
-  return (await textPdf(tr("title"), body, { signing: false, language })).bytes;
+  // The facts, the items and what was made from them, in that order.
+  const tables = [
+    {},
+    { size: ID_TYPE_SIZE, columns: withDetails ? [80, 170, 66, 167] : [150, 190, 143] },
+    { size: ID_TYPE_SIZE, columns: [120, 215, 148] },
+  ];
+  return (await textPdf(tr("title"), body, { signing: false, language, tables })).bytes;
 }

@@ -2516,11 +2516,19 @@ msgstr "Verklaring van vernietiging"
 
 #. js-lingui-explicit-id
 msgid "pdf.deletion_statement.intro_one"
-msgstr "dembrane heeft het onderstaande item definitief verwijderd, met de databasegegevens, transcripties en audiobestanden. Wat daarvan is gemaakt en ook is verwijderd of aangepast, staat onderaan."
+msgstr "dembrane heeft het onderstaande item definitief verwijderd, met de databasegegevens, transcripties en audiobestanden."
 
 #. js-lingui-explicit-id
 msgid "pdf.deletion_statement.intro_many"
-msgstr "dembrane heeft de {count} onderstaande items definitief verwijderd, met de databasegegevens, transcripties en audiobestanden. Wat daarvan is gemaakt en ook is verwijderd of aangepast, staat onderaan."
+msgstr "dembrane heeft de {count} onderstaande items definitief verwijderd, met de databasegegevens, transcripties en audiobestanden."
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.made_one"
+msgstr "Wat daarvan is gemaakt en ook is verwijderd of aangepast, staat onderaan."
+
+#. js-lingui-explicit-id
+msgid "pdf.deletion_statement.made_many"
+msgstr "Wat daarvan is gemaakt en ook is verwijderd of aangepast, staat onderaan."
 
 #. js-lingui-explicit-id
 msgid "pdf.deletion_statement.backup"
