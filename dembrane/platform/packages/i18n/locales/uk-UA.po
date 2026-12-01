@@ -1517,3 +1517,23 @@ msgstr "Пошук у довідці"
 #. js-lingui-explicit-id
 msgid "audit.action.agent.list_tools"
 msgstr "Отримано список доступних інструментів"
+
+#. js-lingui-explicit-id
+msgid "audit.action.role.create"
+msgstr "Створено роль"
+
+#. js-lingui-explicit-id
+msgid "audit.action.role.update"
+msgstr "Змінено роль"
+
+#. js-lingui-explicit-id
+msgid "audit.action.role.delete"
+msgstr "Видалено роль"
+
+#. js-lingui-explicit-id
+msgid "audit.action.role.assign"
+msgstr "Людині надано роль"
+
+#. js-lingui-explicit-id
+msgid "audit.action.access_report.export"
+msgstr "Експортовано звіт про доступ"

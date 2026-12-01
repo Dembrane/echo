@@ -1517,3 +1517,23 @@ msgstr "Hilfeseiten durchsucht"
 #. js-lingui-explicit-id
 msgid "audit.action.agent.list_tools"
 msgstr "Verfügbare Werkzeuge abgerufen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.role.create"
+msgstr "Rolle erstellt"
+
+#. js-lingui-explicit-id
+msgid "audit.action.role.update"
+msgstr "Rolle geändert"
+
+#. js-lingui-explicit-id
+msgid "audit.action.role.delete"
+msgstr "Rolle gelöscht"
+
+#. js-lingui-explicit-id
+msgid "audit.action.role.assign"
+msgstr "Person eine Rolle zugewiesen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.access_report.export"
+msgstr "Zugriffsbericht exportiert"

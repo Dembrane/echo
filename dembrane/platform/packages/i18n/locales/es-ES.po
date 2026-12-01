@@ -1517,3 +1517,23 @@ msgstr "Búsqueda en la ayuda"
 #. js-lingui-explicit-id
 msgid "audit.action.agent.list_tools"
 msgstr "Herramientas disponibles listadas"
+
+#. js-lingui-explicit-id
+msgid "audit.action.role.create"
+msgstr "Rol creado"
+
+#. js-lingui-explicit-id
+msgid "audit.action.role.update"
+msgstr "Rol modificado"
+
+#. js-lingui-explicit-id
+msgid "audit.action.role.delete"
+msgstr "Rol eliminado"
+
+#. js-lingui-explicit-id
+msgid "audit.action.role.assign"
+msgstr "Rol asignado a una persona"
+
+#. js-lingui-explicit-id
+msgid "audit.action.access_report.export"
+msgstr "Informe de accesos exportado"

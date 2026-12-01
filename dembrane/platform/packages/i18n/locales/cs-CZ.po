@@ -1517,3 +1517,23 @@ msgstr "Prohledána nápověda"
 #. js-lingui-explicit-id
 msgid "audit.action.agent.list_tools"
 msgstr "Vypsány dostupné nástroje"
+
+#. js-lingui-explicit-id
+msgid "audit.action.role.create"
+msgstr "Role vytvořena"
+
+#. js-lingui-explicit-id
+msgid "audit.action.role.update"
+msgstr "Role upravena"
+
+#. js-lingui-explicit-id
+msgid "audit.action.role.delete"
+msgstr "Role smazána"
+
+#. js-lingui-explicit-id
+msgid "audit.action.role.assign"
+msgstr "Osobě přidělena role"
+
+#. js-lingui-explicit-id
+msgid "audit.action.access_report.export"
+msgstr "Přehled přístupů exportován"

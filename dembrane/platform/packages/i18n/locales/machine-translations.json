@@ -1,5 +1,6 @@
 {
   "cs-CZ": {
+    "audit.action.access_report.export": "Přehled přístupů exportován",
     "audit.action.access_request.approve": "Žádost o přístup schválena",
     "audit.action.access_request.create": "Vyžádán přístup k pracovnímu prostoru",
     "audit.action.access_request.reject": "Žádost o přístup zamítnuta",
@@ -100,6 +101,10 @@
     "audit.action.report.unsubscribe": "Odhlášení z novinek o zprávách",
     "audit.action.report.update": "Zpráva upravena",
     "audit.action.report.view": "Zobrazena zpráva",
+    "audit.action.role.assign": "Osobě přidělena role",
+    "audit.action.role.create": "Role vytvořena",
+    "audit.action.role.delete": "Role smazána",
+    "audit.action.role.update": "Role upravena",
     "audit.action.support.access_approve": "Přístup podpory schválen",
     "audit.action.support.access_deny": "Přístup podpory zamítnut",
     "audit.action.support.access_request": "Vyžádán přístup podpory",
@@ -374,6 +379,7 @@
     "ticket.invoice_delivery.subject": "Jak přijímáme faktury"
   },
   "de-DE": {
+    "audit.action.access_report.export": "Zugriffsbericht exportiert",
     "audit.action.access_request.approve": "Zugriffsanfrage genehmigt",
     "audit.action.access_request.create": "Zugriff auf einen Arbeitsbereich angefragt",
     "audit.action.access_request.reject": "Zugriffsanfrage abgelehnt",
@@ -474,6 +480,10 @@
     "audit.action.report.unsubscribe": "Berichts-Updates abbestellt",
     "audit.action.report.update": "Bericht geändert",
     "audit.action.report.view": "Bericht angesehen",
+    "audit.action.role.assign": "Person eine Rolle zugewiesen",
+    "audit.action.role.create": "Rolle erstellt",
+    "audit.action.role.delete": "Rolle gelöscht",
+    "audit.action.role.update": "Rolle geändert",
     "audit.action.support.access_approve": "Support-Zugriff genehmigt",
     "audit.action.support.access_deny": "Support-Zugriff abgelehnt",
     "audit.action.support.access_request": "Support-Zugriff angefragt",
@@ -747,6 +757,7 @@
     "ticket.invoice_delivery.subject": "Wie wir Rechnungen erhalten"
   },
   "es-ES": {
+    "audit.action.access_report.export": "Informe de accesos exportado",
     "audit.action.access_request.approve": "Solicitud de acceso aprobada",
     "audit.action.access_request.create": "Acceso a un espacio de trabajo solicitado",
     "audit.action.access_request.reject": "Solicitud de acceso rechazada",
@@ -847,6 +858,10 @@
     "audit.action.report.unsubscribe": "Baja de las novedades de informes",
     "audit.action.report.update": "Informe modificado",
     "audit.action.report.view": "Informe consultado",
+    "audit.action.role.assign": "Rol asignado a una persona",
+    "audit.action.role.create": "Rol creado",
+    "audit.action.role.delete": "Rol eliminado",
+    "audit.action.role.update": "Rol modificado",
     "audit.action.support.access_approve": "Acceso de soporte aprobado",
     "audit.action.support.access_deny": "Acceso de soporte denegado",
     "audit.action.support.access_request": "Acceso de soporte solicitado",
@@ -1121,6 +1136,7 @@
     "ticket.invoice_delivery.subject": "Cómo recibimos las facturas"
   },
   "fr-FR": {
+    "audit.action.access_report.export": "Rapport d’accès exporté",
     "audit.action.access_request.approve": "Demande d’accès approuvée",
     "audit.action.access_request.create": "Accès à un espace de travail demandé",
     "audit.action.access_request.reject": "Demande d’accès refusée",
@@ -1221,6 +1237,10 @@
     "audit.action.report.unsubscribe": "Désinscription des nouvelles des rapports",
     "audit.action.report.update": "Rapport modifié",
     "audit.action.report.view": "Rapport consulté",
+    "audit.action.role.assign": "Rôle attribué à une personne",
+    "audit.action.role.create": "Rôle créé",
+    "audit.action.role.delete": "Rôle supprimé",
+    "audit.action.role.update": "Rôle modifié",
     "audit.action.support.access_approve": "Accès d’assistance approuvé",
     "audit.action.support.access_deny": "Accès d’assistance refusé",
     "audit.action.support.access_request": "Accès d’assistance demandé",
@@ -1495,6 +1515,7 @@
     "ticket.invoice_delivery.subject": "Comment nous recevons les factures"
   },
   "it-IT": {
+    "audit.action.access_report.export": "Report degli accessi esportato",
     "audit.action.access_request.approve": "Richiesta di accesso approvata",
     "audit.action.access_request.create": "Richiesto l’accesso a uno spazio di lavoro",
     "audit.action.access_request.reject": "Richiesta di accesso respinta",
@@ -1595,6 +1616,10 @@
     "audit.action.report.unsubscribe": "Disiscrizione dagli aggiornamenti sui report",
     "audit.action.report.update": "Report modificato",
     "audit.action.report.view": "Report visualizzato",
+    "audit.action.role.assign": "Assegnato un ruolo a una persona",
+    "audit.action.role.create": "Ruolo creato",
+    "audit.action.role.delete": "Ruolo eliminato",
+    "audit.action.role.update": "Ruolo modificato",
     "audit.action.support.access_approve": "Accesso per il supporto approvato",
     "audit.action.support.access_deny": "Accesso per il supporto negato",
     "audit.action.support.access_request": "Richiesto l’accesso per il supporto",
@@ -1869,6 +1894,7 @@
     "ticket.invoice_delivery.subject": "Come riceviamo le fatture"
   },
   "nl-NL": {
+    "audit.action.access_report.export": "Toegangsrapport geëxporteerd",
     "audit.action.access_request.approve": "Toegangsverzoek goedgekeurd",
     "audit.action.access_request.create": "Toegang tot werkruimte aangevraagd",
     "audit.action.access_request.reject": "Toegangsverzoek afgewezen",
@@ -1969,6 +1995,10 @@
     "audit.action.report.unsubscribe": "Afgemeld voor updates over rapporten",
     "audit.action.report.update": "Rapport gewijzigd",
     "audit.action.report.view": "Rapport bekeken",
+    "audit.action.role.assign": "Rol aan persoon toegekend",
+    "audit.action.role.create": "Rol aangemaakt",
+    "audit.action.role.delete": "Rol verwijderd",
+    "audit.action.role.update": "Rol gewijzigd",
     "audit.action.support.access_approve": "Supporttoegang goedgekeurd",
     "audit.action.support.access_deny": "Supporttoegang geweigerd",
     "audit.action.support.access_request": "Supporttoegang aangevraagd",
@@ -2223,6 +2253,7 @@
     "ticket.invoice_delivery.subject": "Hoe wij facturen ontvangen"
   },
   "uk-UA": {
+    "audit.action.access_report.export": "Експортовано звіт про доступ",
     "audit.action.access_request.approve": "Схвалено запит на доступ",
     "audit.action.access_request.create": "Запитано доступ до робочого простору",
     "audit.action.access_request.reject": "Відхилено запит на доступ",
@@ -2323,6 +2354,10 @@
     "audit.action.report.unsubscribe": "Скасовано підписку на оновлення звітів",
     "audit.action.report.update": "Змінено звіт",
     "audit.action.report.view": "Переглянуто звіт",
+    "audit.action.role.assign": "Людині надано роль",
+    "audit.action.role.create": "Створено роль",
+    "audit.action.role.delete": "Видалено роль",
+    "audit.action.role.update": "Змінено роль",
     "audit.action.support.access_approve": "Схвалено доступ підтримки",
     "audit.action.support.access_deny": "У доступі підтримки відмовлено",
     "audit.action.support.access_request": "Запитано доступ підтримки",

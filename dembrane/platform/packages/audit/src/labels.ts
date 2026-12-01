@@ -1,5 +1,5 @@
 import { translator } from "@dembrane/i18n";
-import { ACTIONS, AGENT_TOOL_ACTIONS, AUDITED_READS, AUTH_ACTIONS } from "./rules";
+import { ACTIONS, AGENT_TOOL_ACTIONS, AUDITED_READS, AUTH_ACTIONS, BODY_ACTIONS } from "./rules";
 
 /**
  * The plain words for each action, in the reader's language. The words are the server
@@ -28,6 +28,7 @@ export const NAMED_ACTIONS: ReadonlySet<string> = new Set([
   ...Object.values(AUTH_ACTIONS),
   ...Object.values(AUDITED_READS).map((rule) => rule.action),
   ...Object.values(AGENT_TOOL_ACTIONS),
+  ...Object.values(BODY_ACTIONS).map((rule) => rule.action),
   ...OTHER_ACTIONS,
 ]);
 

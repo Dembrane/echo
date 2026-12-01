@@ -1517,3 +1517,23 @@ msgstr "Helppagina’s doorzocht"
 #. js-lingui-explicit-id
 msgid "audit.action.agent.list_tools"
 msgstr "Beschikbare hulpmiddelen opgevraagd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.role.create"
+msgstr "Rol aangemaakt"
+
+#. js-lingui-explicit-id
+msgid "audit.action.role.update"
+msgstr "Rol gewijzigd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.role.delete"
+msgstr "Rol verwijderd"
+
+#. js-lingui-explicit-id
+msgid "audit.action.role.assign"
+msgstr "Rol aan persoon toegekend"
+
+#. js-lingui-explicit-id
+msgid "audit.action.access_report.export"
+msgstr "Toegangsrapport geëxporteerd"

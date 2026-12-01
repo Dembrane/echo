@@ -1522,3 +1522,23 @@ msgstr "Searched the help pages"
 #. js-lingui-explicit-id
 msgid "audit.action.agent.list_tools"
 msgstr "Listed the available tools"
+
+#. js-lingui-explicit-id
+msgid "audit.action.role.create"
+msgstr "Created a role"
+
+#. js-lingui-explicit-id
+msgid "audit.action.role.update"
+msgstr "Changed a role"
+
+#. js-lingui-explicit-id
+msgid "audit.action.role.delete"
+msgstr "Deleted a role"
+
+#. js-lingui-explicit-id
+msgid "audit.action.role.assign"
+msgstr "Gave someone a role"
+
+#. js-lingui-explicit-id
+msgid "audit.action.access_report.export"
+msgstr "Exported the access report"
