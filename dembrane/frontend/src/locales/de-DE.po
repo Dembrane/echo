@@ -6901,7 +6901,7 @@ msgstr "Vollständiges Transkript (wenn verfügbar)"
 msgid "Fullscreen"
 msgstr "Vollbild"
 
-#: src/components/present/AudienceScreen.tsx:1309
+#: src/components/present/AudienceScreen.tsx:1314
 msgid "Fullscreen is unavailable in this browser."
 msgstr "Vollbild ist in diesem Browser nicht verfügbar."
 
@@ -7940,7 +7940,7 @@ msgstr "Italienisch für zentrale Arbeitsabläufe"
 #~ msgid "Its arguments, and the tree between them"
 #~ msgstr "Seine Argumente und der Baum dazwischen"
 
-#: src/components/present/AudienceScreen.tsx:943
+#: src/components/present/AudienceScreen.tsx:948
 msgid "Its link may have been switched off. Ask the host."
 msgstr "Der Link wurde möglicherweise deaktiviert. Frage den Host."
 
@@ -9610,7 +9610,7 @@ msgstr "Keine Konten"
 msgid "No actions found"
 msgstr "Keine Aktionen gefunden"
 
-#: src/components/present/AudienceScreen.tsx:1111
+#: src/components/present/AudienceScreen.tsx:1116
 msgid "No activities are selected for this presentation."
 msgstr "Für diese Präsentation sind keine Aktivitäten ausgewählt."
 
@@ -10747,7 +10747,7 @@ msgstr "Öffne deine Authentifizierungs-App und gib den aktuellen 6-stelligen Co
 msgid "Opening and frame"
 msgstr "Eröffnung und Rahmen"
 
-#: src/components/present/AudienceScreen.tsx:1018
+#: src/components/present/AudienceScreen.tsx:1023
 msgid "Opening screens"
 msgstr "Startbildschirme"
 
@@ -11438,7 +11438,7 @@ msgstr "Geplant"
 msgid "Plans, gathers, and checks its work across many conversations."
 msgstr "Plant, sammelt und überprüft die Arbeit über viele Gespräche hinweg."
 
-#: src/components/present/AudienceScreen.tsx:1214
+#: src/components/present/AudienceScreen.tsx:1219
 msgid "Playback and fullscreen"
 msgstr "Wiedergabe und Vollbild"
 
@@ -11742,7 +11742,7 @@ msgstr "Deine Erfahrung wird vorbereitet"
 msgid "Present"
 msgstr "Präsentieren"
 
-#: src/components/present/AudienceScreen.tsx:1052
+#: src/components/present/AudienceScreen.tsx:1057
 msgid "Presentation activities"
 msgstr "Präsentationsaktivitäten"
 
@@ -16503,11 +16503,11 @@ msgstr "diese Person"
 msgid "This portal is not accepting new sessions right now."
 msgstr "Dieses Portal nimmt derzeit keine neuen Sitzungen an."
 
-#: src/components/present/AudienceScreen.tsx:938
+#: src/components/present/AudienceScreen.tsx:943
 msgid "This presentation could not be loaded."
 msgstr "Diese Präsentation konnte nicht geladen werden."
 
-#: src/components/present/AudienceScreen.tsx:936
+#: src/components/present/AudienceScreen.tsx:941
 msgid "This presentation is not available."
 msgstr "Diese Präsentation ist nicht verfügbar."
 
@@ -17195,7 +17195,7 @@ msgstr "Ausprobieren"
 #~ msgid "Try moving a bit closer to your microphone for better sound quality."
 #~ msgstr "Versuchen Sie, etwas näher an Ihren Mikrofon zu sein, um bessere Audio-Qualität zu erhalten."
 
-#: src/components/present/AudienceScreen.tsx:945
+#: src/components/present/AudienceScreen.tsx:950
 msgid "Trying again…"
 msgstr "Erneuter Versuch…"
 
