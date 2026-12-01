@@ -10,6 +10,7 @@ export {
   PREVIEW_DATABASE,
   withDatabase,
 } from "./database-name";
+export { membershipColumns, standingRole } from "./membership";
 export {
   APPEND_ONLY_TABLES,
   ARCHIVE_EXEMPT_ENVS,

@@ -503,7 +503,17 @@ export function staffRoutes(deps: StaffRouteDeps) {
     if (m.role === "external" || m.role === "observer")
       throw new BadRequestError("staff.outsider_cannot_be_admin");
     if (m.role !== "admin" && m.role !== "owner")
-      await s.updateMembership(m.id, { role: "admin" }, clock());
+      await s.updateMembership(
+        m.id,
+        // The built-in admin: a custom role on the row would otherwise still narrow it.
+        {
+          role: "admin",
+          custom_role_id: null,
+          granted_by: null,
+          granted_at: clock().toISOString(),
+        },
+        clock(),
+      );
     return c.json({
       status: "ok",
       workspace_id: id,

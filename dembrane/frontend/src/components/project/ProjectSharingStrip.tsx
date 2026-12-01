@@ -13,7 +13,7 @@ import { useState } from "react";
 import { useProjectShares } from "@/hooks/useProjectSharing";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { avatarUrl, memberInitials } from "@/lib/avatar";
-import { isAdminRole } from "@/lib/roles";
+import { offers } from "@/lib/roles";
 import { ProjectSharingModal } from "./ProjectSharingModal";
 
 interface ProjectSharingStripProps {
@@ -88,7 +88,7 @@ export function ProjectSharingStrip({
 									)}
 								</>
 							)}
-							{isAdminRole(workspace?.role) && (
+							{offers(workspace, "project:share") && (
 								<Button
 									variant="subtle"
 									size="compact-sm"
@@ -112,7 +112,7 @@ export function ProjectSharingStrip({
 									<Trans>Visible to everyone in this workspace</Trans>
 								)}
 							</Text>
-							{isAdminRole(workspace?.role) && (
+							{offers(workspace, "project:set_private") && (
 								<Button
 									variant="subtle"
 									size="compact-sm"

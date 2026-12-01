@@ -10,7 +10,7 @@ import { createAuth, identityAccount } from "@dembrane/auth";
 import { createBilling, FakeMollie } from "@dembrane/billing";
 import { loadConfig, publicValues } from "@dembrane/config";
 import { newId } from "@dembrane/core";
-import { createDb, schema } from "@dembrane/db";
+import { createDb, migrate, schema } from "@dembrane/db";
 import type { Models } from "@dembrane/llm";
 import { MemoryMailer } from "@dembrane/mail";
 import { Notifier } from "@dembrane/notifications";
@@ -78,11 +78,23 @@ export interface Harness {
   close(): Promise<void>;
 }
 
+export interface HarnessOptions {
+  /**
+   * Starts from a migrated empty database that `seed` fills, instead of the parity
+   * template, so a suite also runs where only a plain Postgres is available. The seed
+   * creates every fixture user of `U`.
+   */
+  readonly seed?: (sql: postgres.Sql) => Promise<void>;
+  /** The Postgres to create the database on; the parity one by default. */
+  readonly adminUrl?: string;
+}
+
 export async function startHarness(
   name: string,
   env: Record<string, string> = {},
+  options: HarnessOptions = {},
 ): Promise<Harness> {
-  const admin = adminUrl as string;
+  const admin = options.adminUrl ?? (adminUrl as string);
   const dbName = `${name}_${process.pid}`;
   const url = `${admin.slice(0, admin.lastIndexOf("/"))}/${dbName}`;
   const a = postgres(admin, { max: 1, onnotice: () => {} });
@@ -90,7 +102,9 @@ export async function startHarness(
   for (let i = 0; ; i++) {
     try {
       await a.unsafe(
-        `create database ${dbName} template ${process.env.PARITY_TEMPLATE ?? "parity_template_platform"}`,
+        options.seed
+          ? `create database ${dbName}`
+          : `create database ${dbName} template ${process.env.PARITY_TEMPLATE ?? "parity_template_platform"}`,
       );
       break;
     } catch (e) {
@@ -100,6 +114,12 @@ export async function startHarness(
     }
   }
   await a.end();
+  if (options.seed) {
+    await migrate(url, { appEnv: "test" });
+    const seeding = postgres(url, { max: 1, onnotice: () => {} });
+    await options.seed(seeding);
+    await seeding.end();
+  }
 
   const loaded = loadConfig({
     APP_ENV: "test",

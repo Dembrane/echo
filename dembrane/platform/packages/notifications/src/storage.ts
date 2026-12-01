@@ -1,5 +1,5 @@
 import type { Db } from "@dembrane/db";
-import { schema } from "@dembrane/db";
+import { schema, standingRole } from "@dembrane/db";
 import { and, asc, desc, eq, exists, gt, inArray, isNull, ne, or, sql } from "drizzle-orm";
 
 const {
@@ -12,6 +12,7 @@ const {
   org_membership,
   workspace_membership,
   project_membership,
+  org_custom_role,
 } = schema;
 
 export type NotificationInsert = typeof notification.$inferInsert;
@@ -162,8 +163,22 @@ export function notificationStorage(db: Db) {
 
     async directMembers(workspaceId: string) {
       return db
-        .select({ userId: workspace_membership.user_id, role: workspace_membership.role })
+        .select({
+          userId: workspace_membership.user_id,
+          role: standingRole,
+          customRoleId: workspace_membership.custom_role_id,
+          customPolicies: org_custom_role.policies,
+        })
         .from(workspace_membership)
+        .innerJoin(workspace, eq(workspace.id, workspace_membership.workspace_id))
+        .leftJoin(
+          org_custom_role,
+          and(
+            eq(org_custom_role.id, workspace_membership.custom_role_id),
+            eq(org_custom_role.orgId, workspace.org_id),
+            isNull(org_custom_role.deletedAt),
+          ),
+        )
         .where(
           and(
             eq(workspace_membership.workspace_id, workspaceId),

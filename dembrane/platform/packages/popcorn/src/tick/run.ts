@@ -436,7 +436,7 @@ export async function gatherTranscripts(d: TickDeps, projectId: string, actingUs
     { appUserId: String(appUser.id), directusUserId: actingUser },
     d.now(),
   );
-  if (!access) throw new ReaderDenied("Project access denied");
+  if (!access?.policies.has("conversation:read")) throw new ReaderDenied("Project access denied");
   const { conversations, chunks } = await d.store.transcripts(projectId);
   const byConversation = new Map<string, string[]>();
   for (const chunk of chunks) {

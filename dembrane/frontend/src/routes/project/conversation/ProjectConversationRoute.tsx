@@ -59,7 +59,7 @@ import { track } from "@/lib/analytics/events";
 import { generateConversationSummary } from "@/lib/api";
 import { readApiError } from "@/lib/errors/read";
 import { aiBudgetDetails } from "@/lib/freeTier";
-import { isReadOnlyRole } from "@/lib/roles";
+import { mayEditProjects } from "@/lib/roles";
 import { testId } from "@/lib/testUtils";
 
 const getTagText = (tag: ConversationProjectTag) => {
@@ -78,7 +78,7 @@ export const ProjectConversationRoute = () => {
 	const navigate = useI18nNavigate();
 	const { workspace } = useWorkspace();
 	// /summarize needs project:update, which observers lack.
-	const canGenerateSummary = !!workspace && !isReadOnlyRole(workspace.role);
+	const canGenerateSummary = mayEditProjects(workspace);
 
 	const conversationQuery = useConversationById({
 		conversationId: conversationId ?? "",

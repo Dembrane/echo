@@ -20,7 +20,7 @@ import { useProjectById } from "@/components/project/hooks";
 import { ENABLE_CANVAS, ENABLE_MONITOR, ENABLE_PRESENT } from "@/config";
 import { useToolStatuses } from "@/features/processes/store";
 import { useWorkspace } from "@/hooks/useWorkspace";
-import { isReadOnlyRole } from "@/lib/roles";
+import { mayUseChat } from "@/lib/roles";
 import { BackButton } from "../../primitives/BackButton";
 import { NavItem } from "../../primitives/NavItem";
 
@@ -33,7 +33,7 @@ export const ProjectHomeView = () => {
 	const { workspace } = useWorkspace();
 	// Observers are read-only and have no chat access. Hide the Ask tab and skip
 	// its count query (it 403s for them); passing "" disables the query.
-	const isObserver = isReadOnlyRole(workspace?.role);
+	const isObserver = !!workspace && !mayUseChat(workspace);
 	// Fetch by id so the project name renders even when the workspace
 	// context hasn't yet synced from the URL (saves a one-tick flash).
 	const projectQuery = useProjectById({

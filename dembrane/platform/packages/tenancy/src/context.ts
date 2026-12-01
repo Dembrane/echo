@@ -3,7 +3,6 @@ import {
   meetsTier,
   type Policy,
   resolveWorkspace,
-  roleHas,
   TIER_REQUIRED,
   type WorkspaceAccess,
 } from "@dembrane/access";
@@ -47,10 +46,10 @@ export class WorkspaceContext {
     return this.access.source === "staff_support";
   }
 
-  /** A support visit's limits, role, custom policies and the tier gate, as access decides them. */
+  /** A support visit's limits, the role's policies and the tier gate, as access decides them. */
   allows(policy: Policy): boolean {
     if (this.limits(policy)) return false;
-    if (!roleHas(this.access.role, policy, this.access.extra)) return false;
+    if (!this.access.policies.has(policy)) return false;
     const required = TIER_REQUIRED[policy];
     return !required || meetsTier(this.access.workspace.tier, required);
   }

@@ -180,6 +180,8 @@ export async function updateReport(
     body.scheduled_at !== null;
   if (publishing) await projectFor(d.access, who, projectId, "report:publish");
   if (editing || !publishing) await projectFor(d.access, who, projectId, "project:update");
+  // The answer carries the report, so changing one also takes reading it.
+  await projectFor(d.access, who, projectId, "report:view");
   await boundReport(d, projectId, rid);
 
   const now = d.now();

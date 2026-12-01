@@ -34,6 +34,7 @@ import { question } from "./question.gen";
 import { rate_limit } from "./rate_limit.gen";
 import { report } from "./report.gen";
 import { request } from "./request.gen";
+import { role } from "./role.gen";
 import { room } from "./room.gen";
 import { staff } from "./staff.gen";
 import { tag } from "./tag.gen";
@@ -62,6 +63,7 @@ export const ERROR_CATALOG = {
   ...account,
   ...invite,
   ...member,
+  ...role,
   ...organisation,
   ...workspace,
   ...project,

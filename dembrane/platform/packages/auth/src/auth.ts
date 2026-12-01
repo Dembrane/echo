@@ -5,7 +5,14 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError } from "better-auth/api";
 import { bearer, emailOTP, twoFactor } from "better-auth/plugins";
 import { and, eq } from "drizzle-orm";
-import { DEVICE_ID_HEADER, holdFor, type OnOverlap, oneBrowser, recordHeld } from "./overlap";
+import {
+  DEVICE_ID_HEADER,
+  holdFor,
+  type OnOverlap,
+  oneBrowser,
+  recordHeld,
+  recordSignIn,
+} from "./overlap";
 
 export interface AuthOptions {
   readonly db: Db;
@@ -241,7 +248,10 @@ export function createAuth(opts: AuthOptions) {
             return { data: { ...session, ...hold, lastSeenAt: new Date() } };
           },
           after: async (session) => {
-            if (typeof session.deviceId !== "string") return;
+            if (typeof session.deviceId !== "string") {
+              await recordSignIn(opts.db, session.userId);
+              return;
+            }
             // Sign-ins can create sessions concurrently. Serialize the final capacity
             // check per account before returning a usable sign-in to the browser.
             const deviceId = session.deviceId;
@@ -264,7 +274,10 @@ export function createAuth(opts: AuthOptions) {
                   .where(eq(schema.auth_session.id, session.id));
               return hold.held;
             });
-            if (!held) return;
+            if (!held) {
+              await recordSignIn(opts.db, session.userId);
+              return;
+            }
             await recordHeld(
               opts.db,
               { id: session.id, userId: session.userId, deviceId: session.deviceId },

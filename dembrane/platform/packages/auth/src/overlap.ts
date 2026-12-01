@@ -132,6 +132,14 @@ export async function holdFor(
   return { deviceId, held: summary(others).otherDevices >= MAX_DEVICES };
 }
 
+/** Notes that someone is signed in now. A held session signs nobody in, so it never counts. */
+export async function recordSignIn(db: Pick<Db, "update">, userId: string, at = new Date()) {
+  await db
+    .update(schema.auth_user)
+    .set({ lastSignInAt: at })
+    .where(eq(schema.auth_user.id, userId));
+}
+
 /** Keeps the overlap a held session was created with, and reports it. */
 export async function recordHeld(
   db: Db,
@@ -192,6 +200,7 @@ export function oneBrowser(opts: { db: Db; onOverlap?: OnOverlap | undefined }) 
               .update(s)
               .set({ held: false, lastSeenAt: new Date() })
               .where(eq(s.id, found.session.id));
+            await recordSignIn(tx, found.user.id);
             return { held: false, since: null, devices: [] };
           }
           const latest = others.reduce<Date | null>(
@@ -256,6 +265,7 @@ export function oneBrowser(opts: { db: Db; onOverlap?: OnOverlap | undefined }) 
               replaced = deleted.length;
             }
             await tx.update(s).set({ held: false, lastSeenAt: now }).where(eq(s.id, sessionId));
+            await recordSignIn(tx, found.user.id, now);
             await tx
               .update(schema.auth_sign_in_overlap)
               .set({ replacedAt: now })

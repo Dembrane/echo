@@ -16,7 +16,7 @@ import { WebhookSection } from "@/components/project/webhooks/WebhookSettingsCar
 import { FeatureGate } from "@/components/workspace/FeatureGate";
 import { ENABLE_CANVAS, ENABLE_WEBHOOKS } from "@/config";
 import { useWorkspace } from "@/hooks/useWorkspace";
-import { isReadOnlyRole } from "@/lib/roles";
+import { mayEditProjects } from "@/lib/roles";
 import { testId } from "@/lib/testUtils";
 import type { Tier } from "@/lib/tiers";
 
@@ -29,7 +29,7 @@ export const ProjectAdvancedRoute = () => {
 	const { projectId } = useParams();
 	const ready = useSettingsCatalog();
 	const { workspace, workspaceId } = useWorkspace();
-	const canEdit = !!workspace && !isReadOnlyRole(workspace.role);
+	const canEdit = mayEditProjects(workspace);
 	const query = useMemo(
 		() => ({
 			fields: [

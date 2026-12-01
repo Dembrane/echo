@@ -1,8 +1,9 @@
 import {
   customPolicies,
   normaliseRole,
+  POLICIES,
   type Policy,
-  roleHas,
+  ROLE_POLICIES,
   SUPPORT_APPROVED,
   SUPPORT_READ_ONLY,
   type WorkspaceRole,
@@ -15,11 +16,23 @@ export interface Principal {
   readonly directusUserId: string;
 }
 
+/** The organisation's own role a person holds, for showing it by name. */
+export interface HeldCustomRole {
+  readonly id: string;
+  readonly name: string;
+}
+
 export interface WorkspaceAccess {
   readonly workspace: WorkspaceRow;
+  /**
+   * The built-in role. With a custom role this is member or external and says nothing
+   * about permissions: decide those with `policies`.
+   */
   readonly role: WorkspaceRole;
   readonly source: "direct" | "inherited" | "staff_support";
-  readonly extra: readonly Policy[];
+  /** Everything the role allows here, before the support session limit and the tier gate. */
+  readonly policies: ReadonlySet<Policy>;
+  readonly customRole?: HeldCustomRole;
   /** Staff support sessions: the only policies the session may use, whatever its role. */
   readonly limitedTo?: ReadonlySet<Policy>;
 }
@@ -28,10 +41,25 @@ export interface ProjectAccess {
   readonly project: ProjectRow;
   readonly role: WorkspaceRole;
   readonly source: "workspace" | "project_share" | "legacy";
-  readonly extra: readonly Policy[];
+  readonly policies: ReadonlySet<Policy>;
+  readonly customRole?: HeldCustomRole;
   readonly limitedTo?: ReadonlySet<Policy>;
   /** Null for legacy projects, which have no workspace and no tier. */
   readonly tier: string | null;
+}
+
+/**
+ * What a stored membership allows. A custom role replaces the built-in set whole, extra
+ * policies included, so it can be narrower than any built-in role; otherwise the built-in
+ * set plus the membership's extra policies. Unknown strings never count.
+ */
+export function membershipPolicies(
+  role: WorkspaceRole,
+  extra: unknown,
+  customRole?: { readonly policies: unknown },
+): ReadonlySet<Policy> {
+  if (customRole) return new Set(customPolicies(customRole.policies));
+  return new Set([...ROLE_POLICIES[role], ...customPolicies(extra)]);
 }
 
 /**
@@ -59,10 +87,17 @@ export async function resolveWorkspace(
         workspace,
         role,
         source: "staff_support",
-        extra: [],
+        policies: ROLE_POLICIES[role],
         limitedTo: direct.supportApproved ? SUPPORT_APPROVED : SUPPORT_READ_ONLY,
       };
-    return { workspace, role, source: "direct", extra: customPolicies(direct.customPolicies) };
+    const { customRole } = direct;
+    return {
+      workspace,
+      role,
+      source: "direct",
+      policies: membershipPolicies(role, direct.customPolicies, customRole),
+      ...(customRole && { customRole: { id: customRole.id, name: customRole.name } }),
+    };
   }
   if (!workspace.orgId) return null;
   const derived = deriveWorkspaceRole(
@@ -70,7 +105,9 @@ export async function resolveWorkspace(
     await store.orgRole(workspace.orgId, who.appUserId),
     who.appUserId,
   );
-  return derived ? { workspace, role: derived, source: "inherited", extra: [] } : null;
+  return derived
+    ? { workspace, role: derived, source: "inherited", policies: ROLE_POLICIES[derived] }
+    : null;
 }
 
 /**
@@ -111,17 +148,24 @@ export async function resolveProject(
     // Legacy projects predate workspaces; only their creator reaches them. Removed once
     // every legacy project is moved into its owner's personal workspace.
     return project.legacyOwnerDirectusUserId === who.directusUserId
-      ? { project, role: "owner", source: "legacy", extra: [], tier: null }
+      ? {
+          project,
+          role: "owner",
+          source: "legacy",
+          policies: new Set(POLICIES),
+          tier: null,
+        }
       : null;
   }
 
   const ws = await resolveWorkspace(store, project.workspaceId, who, now);
-  if (!ws || !roleHas(ws.role, "project:read", ws.extra)) return null;
+  if (!ws?.policies.has("project:read")) return null;
 
   const base = {
     project,
     role: ws.role,
-    extra: ws.extra,
+    policies: ws.policies,
+    ...(ws.customRole && { customRole: ws.customRole }),
     tier: ws.workspace.tier,
     ...(ws.limitedTo && { limitedTo: ws.limitedTo }),
   };

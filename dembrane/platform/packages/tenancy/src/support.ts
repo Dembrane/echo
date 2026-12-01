@@ -292,6 +292,7 @@ export async function grantSupportMembership(
     await updateMembership(tx, membershipId, {
       deleted_at: null,
       role: "admin",
+      custom_role_id: null,
       source: "staff_support",
       expires_at: expires,
       updated_at: iso(now),

@@ -3,7 +3,6 @@ import {
   meetsTier,
   type Policy,
   resolveWorkspace,
-  roleHas,
   TIER_REQUIRED,
   type WorkspaceAccess,
 } from "@dembrane/access";
@@ -40,7 +39,5 @@ export function requirePolicy(access: WorkspaceAccess, policy: Policy): void {
 
 export function hasPolicy(access: WorkspaceAccess, policy: Policy): boolean {
   const tier = TIER_REQUIRED[policy];
-  return (
-    roleHas(access.role, policy, access.extra) && (!tier || meetsTier(access.workspace.tier, tier))
-  );
+  return access.policies.has(policy) && (!tier || meetsTier(access.workspace.tier, tier));
 }

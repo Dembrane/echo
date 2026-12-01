@@ -152,7 +152,7 @@ export async function acceptMyInvite(ctx: InviteCtx, who: Signed, inviteId: stri
     if (!orgRows.length)
       newlyJoinedOrg = await store.createMembership(
         "org",
-        { orgId: ws.org_id, userId: me.id, role: "member" },
+        { orgId: ws.org_id, userId: me.id, role: "member", grantedBy: invite.invited_by },
         now,
       );
   }
@@ -162,7 +162,13 @@ export async function acceptMyInvite(ctx: InviteCtx, who: Signed, inviteId: stri
   if (!wsRows.length)
     await store.createMembership(
       "workspace",
-      { workspaceId: invite.workspace_id, userId: me.id, role, source: "direct" },
+      {
+        workspaceId: invite.workspace_id,
+        userId: me.id,
+        role,
+        source: "direct",
+        grantedBy: invite.invited_by,
+      },
       now,
     );
   await grantInviteProjectShare(store, invite, me.id, now, ctx.deps.logger);
@@ -206,7 +212,14 @@ async function acceptOrgInvite(ctx: InviteCtx, me: AppUser, email: string, inv: 
   const org = await store.org(inv.org_id);
   if (!org || org.deleted_at) throw new NotFoundError("organisation.deleted");
   await ctx.deps.limiter.check(ACCEPT_LIMIT, me.id);
-  const status = await ensureActiveOrgMembership(store, inv.org_id, me.id, role, now);
+  const status = await ensureActiveOrgMembership(
+    store,
+    inv.org_id,
+    me.id,
+    role,
+    now,
+    inv.invited_by,
+  );
   await store.updateOrgInvite(inv.id, { accepted_at: now.toISOString() });
   await consumePendingInOrg(ctx, {
     email,
@@ -388,7 +401,14 @@ export async function acceptByHash(
       const org = await store.org(orgTarget.org_id);
       if (!org || org.deleted_at) throw new NotFoundError("organisation.deleted");
       await ctx.deps.limiter.check(ACCEPT_LIMIT, me.id);
-      const status = await ensureActiveOrgMembership(store, orgTarget.org_id, me.id, role, now);
+      const status = await ensureActiveOrgMembership(
+        store,
+        orgTarget.org_id,
+        me.id,
+        role,
+        now,
+        orgTarget.invited_by,
+      );
       await store.updateOrgInvite(orgTarget.id, { accepted_at: now.toISOString() });
       await consumePendingInOrg(ctx, {
         email,
@@ -421,7 +441,11 @@ export async function acceptByHash(
   if (!outsider && ws.org_id) {
     hadOrgRow = (await store.orgMemberships(ws.org_id, me.id, { activeOnly: true })).length > 0;
     if (!hadOrgRow) {
-      await store.createMembership("org", { orgId: ws.org_id, userId: me.id, role: "member" }, now);
+      await store.createMembership(
+        "org",
+        { orgId: ws.org_id, userId: me.id, role: "member", grantedBy: target.invited_by },
+        now,
+      );
       newlyJoinedOrg = true;
     }
   }
@@ -430,7 +454,13 @@ export async function acceptByHash(
   if (!wsRows.length)
     await store.createMembership(
       "workspace",
-      { workspaceId: target.workspace_id, userId: me.id, role, source: "direct" },
+      {
+        workspaceId: target.workspace_id,
+        userId: me.id,
+        role,
+        source: "direct",
+        grantedBy: target.invited_by,
+      },
       now,
     );
   await grantInviteProjectShare(store, target, me.id, now, ctx.deps.logger);
@@ -504,14 +534,20 @@ async function healByHash(ctx: InviteCtx, me: AppUser, email: string, hash: stri
       if (!orgRows.length)
         await store.createMembership(
           "org",
-          { orgId: ws.org_id, userId: me.id, role: "member" },
+          { orgId: ws.org_id, userId: me.id, role: "member", grantedBy: inv.invited_by },
           now,
         );
     }
     if (outsider && ws.org_id) await reconcileOutsider(store, ws.org_id, me.id, now);
     await store.createMembership(
       "workspace",
-      { workspaceId: inv.workspace_id, userId: me.id, role, source: "direct" },
+      {
+        workspaceId: inv.workspace_id,
+        userId: me.id,
+        role,
+        source: "direct",
+        grantedBy: inv.invited_by,
+      },
       now,
     );
     await grantInviteProjectShare(store, inv, me.id, now, ctx.deps.logger);
@@ -539,6 +575,7 @@ async function healByHash(ctx: InviteCtx, me: AppUser, email: string, hash: stri
       me.id,
       orgInv.role || "member",
       now,
+      orgInv.invited_by,
     );
     await consumePendingInOrg(ctx, {
       email,
@@ -663,7 +700,12 @@ export async function consumePendingInOrg(
         await store.updateMembership(
           "workspace",
           deleted.id,
-          { deleted_at: null, role: inv.role || "member", source: "direct" },
+          {
+            deleted_at: null,
+            role: inv.role || "member",
+            source: "direct",
+            grantedBy: inv.invited_by,
+          },
           now,
         );
       } else if (!active) {
@@ -674,6 +716,7 @@ export async function consumePendingInOrg(
             userId: p.userId,
             role: inv.role || "member",
             source: "direct",
+            grantedBy: inv.invited_by,
           },
           now,
         );
@@ -697,7 +740,7 @@ export async function consumePendingInOrg(
       const role = inv.role || "member";
       // An invite for a higher role promotes the existing membership.
       if (active && rank(role) > rank(currentRole)) {
-        await store.updateMembership("org", active.id, { role }, now);
+        await store.updateMembership("org", active.id, { role, grantedBy: inv.invited_by }, now);
         currentRole = role;
       }
       await store.updateOrgInvite(inv.id, { accepted_at: iso });

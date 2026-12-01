@@ -230,6 +230,31 @@ run("two browsers per account", () => {
     expect(await replace(tablet)).toEqual({ replaced: 0 });
   });
 
+  test("the last sign-in is kept past sign-out, and a held sign-in does not count", async () => {
+    const userId = await person("seen@example.com");
+    const lastSignIn = async () =>
+      (
+        await database.db
+          .select({ at: schema.auth_user.lastSignInAt })
+          .from(schema.auth_user)
+          .where(eq(schema.auth_user.id, userId))
+      )[0]?.at ?? null;
+    expect(await lastSignIn()).toBeNull();
+    await signIn("seen@example.com", null);
+    const withoutDevice = await lastSignIn();
+    expect(withoutDevice).not.toBeNull();
+    await database.db.delete(schema.auth_session).where(eq(schema.auth_session.userId, userId));
+    expect(await lastSignIn()).toEqual(withoutDevice);
+
+    await signIn("seen@example.com", LAPTOP);
+    await signIn("seen@example.com", PHONE);
+    const before = await lastSignIn();
+    const tablet = await signIn("seen@example.com", TABLET);
+    expect(await lastSignIn()).toEqual(before);
+    await replace(tablet);
+    expect((await lastSignIn())?.getTime()).toBeGreaterThan(before?.getTime() ?? 0);
+  });
+
   test("the same browser signing in again is not held", async () => {
     await person("again@example.com");
     await signIn("again@example.com", LAPTOP);

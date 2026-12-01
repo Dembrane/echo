@@ -10,7 +10,7 @@ import {
 	useVerificationTopicsQuery,
 } from "@/components/project/hooks";
 import { useWorkspace } from "@/hooks/useWorkspace";
-import { isReadOnlyRole } from "@/lib/roles";
+import { mayEditProjects } from "@/lib/roles";
 import { useSettingsCatalog } from "./i18n";
 import { PortalSectionEditor } from "./PortalSectionEditor/PortalSectionEditor";
 import { isSectionKey, PORTAL_PROJECT_FIELDS } from "./portalForm";
@@ -27,7 +27,7 @@ export const PortalEditorRoute = () => {
 	const ready = useSettingsCatalog();
 	const { workspace } = useWorkspace();
 	// Observers lack project:update: they see every page read-only, as before.
-	const readOnly = !workspace || isReadOnlyRole(workspace.role);
+	const readOnly = !mayEditProjects(workspace);
 	const query = useMemo(
 		() => ({
 			deep: { tags: { _sort: "sort" } },

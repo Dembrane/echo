@@ -32,7 +32,7 @@ import { FormLabel } from "@/components/form/FormLabel";
 import { useInfiniteProjects } from "@/components/project/hooks";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { useWorkspace } from "@/hooks/useWorkspace";
-import { isReadOnlyRole } from "@/lib/roles";
+import { mayEditProjects } from "@/lib/roles";
 import { testId } from "@/lib/testUtils";
 import { useMoveConversationMutation } from "./hooks";
 
@@ -62,7 +62,7 @@ export const MoveConversationButton = ({
 
 	const { workspace, workspaceId, workspaces } = useWorkspace();
 	// Moving needs project:update, which observers lack.
-	const canMove = !!workspace && !isReadOnlyRole(workspace.role);
+	const canMove = mayEditProjects(workspace);
 
 	// Every reachable workspace: the API refuses only a different billing or data owner.
 	const projectsQuery = useInfiniteProjects({

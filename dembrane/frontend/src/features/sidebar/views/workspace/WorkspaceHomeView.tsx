@@ -10,7 +10,7 @@ import { UnavailableInfo } from "@/components/workspace/UnavailableInfo";
 import { useProjectCap } from "@/hooks/useProjectCap";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { useWorkspaceProjects } from "@/hooks/useWorkspaceProjects";
-import { isAdminRole, isOutsiderRole } from "@/lib/roles";
+import { isOutsiderRole, offers } from "@/lib/roles";
 import { BackButton } from "../../primitives/BackButton";
 import { NavItem } from "../../primitives/NavItem";
 import { SectionLabel } from "../../primitives/SectionLabel";
@@ -39,7 +39,7 @@ export const WorkspaceHomeView = () => {
 	const backLabel = workspace?.org_name ?? "Home";
 	// Outsiders (external + free read-only observer) can't create projects.
 	const canCreateProject = !isOutsiderRole(workspace?.role);
-	const isAdmin = isAdminRole(workspace?.role);
+	const isAdmin = offers(workspace, "settings:manage");
 	const settingsPath = isAdmin
 		? `${base}/settings/general`
 		: `${base}/settings/billing`;

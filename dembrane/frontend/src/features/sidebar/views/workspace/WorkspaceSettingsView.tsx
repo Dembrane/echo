@@ -9,7 +9,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useParams } from "react-router";
 import { ENABLE_TRAINING } from "@/config";
 import { useWorkspace } from "@/hooks/useWorkspace";
-import { isAdminRole } from "@/lib/roles";
+import { offers } from "@/lib/roles";
 import { BackButton } from "../../primitives/BackButton";
 import { NavItem } from "../../primitives/NavItem";
 
@@ -27,7 +27,7 @@ export const WorkspaceSettingsView = () => {
 	const base = `/w/${workspaceId}/settings`;
 
 	const workspace = workspaces.find((w) => w.id === workspaceId);
-	const isAdmin = isAdminRole(workspace?.role);
+	const isAdmin = offers(workspace, "settings:manage");
 	const mayDelete =
 		isAdmin && (settings?.my_policies?.includes("settings:manage") ?? true);
 

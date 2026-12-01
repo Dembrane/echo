@@ -10,6 +10,7 @@ export {
   stickyRemovedIds,
   workspaceReach,
 } from "./drizzle";
+export * from "./grants";
 export { MemoryAccessStore } from "./memory";
 export {
   ORG_MANAGERS,
@@ -23,6 +24,8 @@ export {
 export * from "./policies";
 export {
   deriveWorkspaceRole,
+  type HeldCustomRole,
+  membershipPolicies,
   type Principal,
   type ProjectAccess,
   resolveProject,
@@ -42,4 +45,10 @@ export {
   type StaffSubject,
   staffPoliciesOf,
 } from "./staff";
-export type { AccessStore, MembershipRow, ProjectRow, WorkspaceRow } from "./store";
+export type {
+  AccessStore,
+  CustomRoleRow,
+  MembershipRow,
+  ProjectRow,
+  WorkspaceRow,
+} from "./store";
