@@ -52,6 +52,9 @@ const KEPT: Readonly<Record<string, Source>> = {
   webhook: inProject(sql`project_webhook`, sql`t.name`),
   prompt_template: inWorkspace(sql`prompt_template`, sql`t.title`),
   methodology: inWorkspace(sql`methodology`, sql`t.name`),
+  role: (ids) => sql`
+    select t.id::text as id, t.org_id::text as org_id, t.name
+    from org_custom_role t where t.id in (${ids})`,
 };
 
 /** The title the dashboard shows: a report's first heading, otherwise the name it was given. */

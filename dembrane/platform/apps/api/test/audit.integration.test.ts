@@ -1426,6 +1426,21 @@ run("the organisation audit trail, through the whole API", () => {
     await sql`delete from project_tag where id = ${tag}`;
     expect(await nameIn(`${org}&actions=tag.delete`, "tag.delete")).toBe("Dyke");
 
+    // An organisation's own role is named from the moment it is made.
+    const roles = `/api/v2/orgs/${harbour.org}/roles`;
+    const made = await send("POST", roles, {
+      as: people.owner,
+      body: { name: "Archivist", policies: ["project:read"] },
+    });
+    expect(only(made.entries)).toMatchObject({ action: "role.create", object_name: "Archivist" });
+    const dropped = await send("DELETE", `${roles}/${only(made.entries).object_id}`, {
+      as: people.owner,
+    });
+    expect(only(dropped.entries)).toMatchObject({
+      action: "role.delete",
+      object_name: "Archivist",
+    });
+
     // A conversation's name is never written, so it goes when the conversation does.
     const opened = await send(
       "GET",
