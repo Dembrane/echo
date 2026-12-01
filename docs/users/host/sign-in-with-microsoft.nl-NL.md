@@ -100,12 +100,11 @@ Vanaf dan, voor elk adres op je geverifieerde domeinen:
 - wachtwoorden, codes per e-mail, nieuwe registraties, wachtwoordherstel en inloggen met Google
   worden geweigerd.
 
-Zet je de verplichting aan, dan worden die accounts uitgelogd overal waar ze niet met Microsoft
-zijn ingelogd, ook je eigen account als je met een wachtwoord was ingelogd. Agents die aan die
-accounts gekoppeld zijn, verliezen hun toegang. Hetzelfde gebeurt met de accounts op een domein
-dat je verifieert terwijl de verplichting aanstaat, en met eigenaren als je hun vangnet
-verwijdert. Eigenaren die onder [het vangnet](#het-vangnet-voor-eigenaren) vallen, blijven
-ingelogd.
+Zet je de verplichting aan, dan worden die accounts overal uitgelogd waar ze niet met
+Microsoft inlogden, ook jij als je met een wachtwoord inlogde. Agents die aan die accounts
+gekoppeld zijn, verliezen hun toegang. Hetzelfde gebeurt met de accounts op een domein dat je
+verifieert terwijl de verplichting aanstaat, en met eigenaren als je hun vangnet verwijdert.
+Eigenaren die onder [het vangnet](#het-vangnet-voor-eigenaren) vallen, blijven ingelogd.
 
 > [!IMPORTANT]
 > De mobiele app van dembrane logt in met een wachtwoord. Mensen op een domein waarvoor
@@ -121,7 +120,7 @@ dit vangnet.
 
 Zorg dat minstens één eigenaar tweestapsverificatie aan heeft voordat je Microsoft verplicht.
 Zet je het vangnet uit en werkt de Microsoft-instelling niet meer, dan kan alleen
-dembrane-support de verplichting voor je uitzetten.
+dembrane support de verplichting voor je uitzetten.
 
 Alle eigenaren krijgen in dembrane een melding als de verplichting of het vangnet wordt
 uitgezet.

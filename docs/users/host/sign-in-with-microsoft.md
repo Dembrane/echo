@@ -95,8 +95,8 @@ From then on, for every address on your verified domains:
 
 - passwords, emailed codes, new sign-ups, password reset and Google login are refused.
 
-Switching it on logs those accounts out wherever they did not log in with Microsoft, your own
-included if you logged in with a password. Agents connected to those accounts lose their access.
+Switching it on logs those accounts out everywhere they did not log in with Microsoft,
+including you if you used a password. Agents connected to those accounts lose their access.
 The same happens to the accounts on a domain you verify while the requirement is on, and to
 owners when you remove their backup. Owners covered by [the backup](#the-backup-for-owners)
 stay logged in.
