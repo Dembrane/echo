@@ -1,4 +1,12 @@
-import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
+import {
+  afterAll,
+  beforeAll,
+  describe,
+  expect,
+  setDefaultTimeout,
+  setSystemTime,
+  test,
+} from "bun:test";
 import { newId } from "@dembrane/core";
 import { createDb, migrate, schema } from "@dembrane/db";
 import { eq } from "drizzle-orm";
@@ -153,6 +161,27 @@ run("the policy a person is held to", () => {
       .where(eq(schema.org_session_policy.org_id, orgId));
     forgetSessionPolicies(database.db);
     expect((await policyFor(database.db, who.userId)).idleMinutes).toBe(20);
+  });
+
+  test("a process that missed a change reads it again within ten seconds", async () => {
+    const who = await person();
+    const orgId = await org({ idle: 120 });
+    await member(orgId, who.appUserId);
+    const start = Date.now();
+    setSystemTime(new Date(start));
+    try {
+      expect((await policyFor(database.db, who.userId)).idleMinutes).toBe(120);
+      await database.db
+        .update(schema.org_session_policy)
+        .set({ idle_minutes: 60 })
+        .where(eq(schema.org_session_policy.org_id, orgId));
+      setSystemTime(new Date(start + 9_000));
+      expect((await policyFor(database.db, who.userId)).idleMinutes).toBe(120);
+      setSystemTime(new Date(start + 10_001));
+      expect((await policyFor(database.db, who.userId)).idleMinutes).toBe(60);
+    } finally {
+      setSystemTime();
+    }
   });
 
   test("the database refuses limits outside their bounds", async () => {

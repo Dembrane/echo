@@ -3,11 +3,13 @@ export { AUTH_CLIENT_IP_HEADER, type Auth, type AuthOptions, createAuth } from "
 export { DEVICE_ID_HEADER, type Overlap } from "./overlap";
 export {
   deadlines,
+  followSessionPolicyChanges,
   forgetSessionPolicies,
   markActive,
   NO_SESSION_POLICY,
   type OrgSessionLimits,
   policyFor,
+  SESSION_POLICY_CHANNEL,
   type SessionClock,
   type SessionPolicy,
   strictest,

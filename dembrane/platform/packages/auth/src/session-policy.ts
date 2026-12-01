@@ -77,7 +77,10 @@ export function verdict(
   return idle ? "idle" : absolute ? "absolute" : null;
 }
 
-const CACHE_MS = 30_000;
+/** The notification that tells every API process an organisation's limits changed. */
+export const SESSION_POLICY_CHANNEL = "session-policy";
+/** Short enough that a process that missed the notification still keeps to the new limits. */
+const CACHE_MS = 10_000;
 const CACHE_MAX = 10_000;
 type Cache = Map<string, { readonly until: number; readonly policy: SessionPolicy }>;
 const caches = new WeakMap<Db, Cache>();
@@ -87,9 +90,17 @@ export function forgetSessionPolicies(db: Db): void {
   caches.delete(db);
 }
 
+/** Drops the cache whenever any process announces a change on SESSION_POLICY_CHANNEL. */
+export function followSessionPolicyChanges(
+  db: Db,
+  hub: { subscribe(channels: readonly string[], fn: () => void): () => void },
+): () => void {
+  return hub.subscribe([SESSION_POLICY_CHANNEL], () => forgetSessionPolicies(db));
+}
+
 /**
  * The limits a user is held to: the strictest across every organisation where they are a
- * member, or have a membership in one of its workspaces. Cached for 30 seconds per process;
+ * member, or have a membership in one of its workspaces. Cached for 10 seconds per process;
  * `fresh` reads the database, for a decision that cannot be undone.
  */
 export async function policyFor(
@@ -149,10 +160,16 @@ async function limitsOf(db: Db, userId: string): Promise<OrgSessionLimits[]> {
     .orderBy(asc(org_session_policy.org_id));
 }
 
-/** Records that the person behind this session did something just now. */
-export async function markActive(db: Db, sessionId: string, now = new Date()): Promise<void> {
-  await db
-    .update(schema.auth_session)
-    .set({ lastActiveAt: now })
-    .where(eq(schema.auth_session.id, sessionId));
+/**
+ * Records that the person behind this session did something at `at`, and answers when they
+ * last did. It never moves back: tabs report in any order.
+ */
+export async function markActive(db: Db, sessionId: string, at = new Date()): Promise<Date> {
+  const s = schema.auth_session;
+  const [row] = await db
+    .update(s)
+    .set({ lastActiveAt: sql`greatest(${s.lastActiveAt}, ${sql.param(at, s.lastActiveAt)})` })
+    .where(eq(s.id, sessionId))
+    .returning({ lastActiveAt: s.lastActiveAt });
+  return row?.lastActiveAt ?? at;
 }

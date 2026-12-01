@@ -1,9 +1,13 @@
 import { deadlines, markActive, NO_SESSION_POLICY, policyFor } from "@dembrane/auth";
 import { UnauthenticatedError } from "@dembrane/core";
 import { type Db, schema } from "@dembrane/db";
-import { type Ctx, type Env, type RequestSession, requireUser } from "@dembrane/http";
+import { type Ctx, type Env, type RequestSession, requireUser, v } from "@dembrane/http";
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
+
+/** The oldest input a ping may report; the dashboard keeps back anything older. */
+const MAX_INPUT_AGE_MS = 60_000;
+const activityBody = { input_age_ms: v.int({ ge: 0 }) };
 
 /**
  * The caller's own sign-in: how long it lasts under their organisations' time-outs, and
@@ -45,10 +49,12 @@ export function sessionRoutes(db: Db) {
     })
     .post("/api/v2/me/activity", async (c) => {
       const { who, session } = current(c);
-      const now = new Date();
-      await markActive(db, session.id, now);
+      const { body } = await v.validate(c, { body: activityBody });
+      // Idle runs from the person's last input, not from when the ping about it arrived.
+      const age = Math.min(body.input_age_ms, MAX_INPUT_AGE_MS);
+      const lastActiveAt = await markActive(db, session.id, new Date(Date.now() - age));
       return c.json(
-        await state(session.userId, { ...session, lastActiveAt: now }, Boolean(who.staffPolicies)),
+        await state(session.userId, { ...session, lastActiveAt }, Boolean(who.staffPolicies)),
       );
     });
 }

@@ -13,7 +13,7 @@ import {
   isFreeTier,
   usedThisPeriod,
 } from "@dembrane/allowance";
-import { forgetSessionPolicies } from "@dembrane/auth";
+import { forgetSessionPolicies, SESSION_POLICY_CHANNEL } from "@dembrane/auth";
 import {
   BadRequestError,
   ConflictError,
@@ -24,7 +24,9 @@ import {
 import type { Signed } from "@dembrane/http";
 import { localeOfEmail, localesOfAppUsers } from "@dembrane/i18n";
 import { isoTimestamp } from "@dembrane/legacy-shape";
+import { publish } from "@dembrane/realtime";
 import { seedBestPracticesJob } from "@dembrane/samples/jobs";
+import type postgres from "postgres";
 import { commercial, orgAccountForNewWorkspace, reconcileSeats } from "../billing";
 import { type Member, requireOnboarded, WorkspaceContext } from "../context";
 import { type Conn, iso, isUuid } from "../db";
@@ -954,8 +956,10 @@ export function orgService(deps: TenancyDeps) {
         updated_by: member.appUserId,
         updated_at: clock(deps),
       });
-      // Applies on the next request here; other processes follow within their cache's life.
+      // Applies on the next request here, and in every other process once it hears.
       forgetSessionPolicies(db);
+      const { $client } = db as unknown as { $client: postgres.Sql };
+      await publish($client, SESSION_POLICY_CHANNEL, { type: "changed" });
       return limits;
     },
 
