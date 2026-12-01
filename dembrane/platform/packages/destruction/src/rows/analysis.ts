@@ -118,6 +118,14 @@ const REWRITTEN: readonly {
     ],
   },
   {
+    table: "analysis_outbox",
+    columns: [
+      ["payload", "json"],
+      ["consumers", "json"],
+      ["last_error", "text"],
+    ],
+  },
+  {
     table: "analysis_feedback",
     columns: [
       ["note", "text"],
@@ -180,9 +188,9 @@ const uuidsIn = (v: unknown) => (v == null ? [] : (JSON.stringify(v).match(UUIDS
 
 /**
  * What destroying these conversations does to one project's analysis and maps; reads only.
- * A scope that read one conversation alone goes with it, as do unfinished work, cached model
- * answers and unpublished drafts that name it. Everything else stays and loses that
- * conversation's quotes, evidence and links.
+ * What was made from one conversation alone goes with it (its scope, the findings keyed to
+ * it), as do unfinished runs and cached model answers that name it. Everything else stays
+ * and loses that conversation's quotes, evidence and links.
  */
 export async function planAnalysis(
   tx: Sql,
@@ -244,27 +252,13 @@ export async function planAnalysis(
   await dependants("analysis_object", [["scope_id", "analysis_scope"]], {
     columns: ["lineage_key"],
   });
-  await dependants("analysis_object_revision", [["object_id", "analysis_object"]], {
-    columns: ["payload", "provenance", "attributes"],
-    when: tx`status <> 'published'`,
-  });
-  // An object whose every revision goes is nothing any more.
-  const emptied = await tx<{ id: string; revisions: string[] }[]>`
-    select object_id::text as id, array_agg(id::text) as revisions
-    from analysis_object_revision where project_id = ${projectId}
-    group by object_id
-    having bool_and(id = any(${goneIds("analysis_object_revision")}::uuid[]))`;
-  for (const o of emptied) mark("analysis_object", o.id, reasons(...o.revisions));
-  await dependants(
-    "analysis_relation",
-    [
-      ["from_object_id", "analysis_object"],
-      ["to_object_id", "analysis_object"],
-      ["from_revision_id", "analysis_object_revision"],
-      ["to_revision_id", "analysis_object_revision"],
-    ],
-    { columns: ["provenance", "attributes"], when: tx`status <> 'published'` },
-  );
+  await dependants("analysis_object_revision", [["object_id", "analysis_object"]]);
+  await dependants("analysis_relation", [
+    ["from_object_id", "analysis_object"],
+    ["to_object_id", "analysis_object"],
+    ["from_revision_id", "analysis_object_revision"],
+    ["to_revision_id", "analysis_object_revision"],
+  ]);
   await dependants("analysis_step", [["run_id", "analysis_run"]], {
     columns: ["step_key", "output", "checkpoint", "validation", "usage", "error"],
   });
@@ -280,14 +274,10 @@ export async function planAnalysis(
     ],
     { columns: ["idempotency_key"] },
   );
-  await dependants(
-    "analysis_outbox",
-    [
-      ["run_id", "analysis_run"],
-      ["scope_id", "analysis_scope"],
-    ],
-    { columns: ["payload", "consumers", "last_error"] },
-  );
+  await dependants("analysis_outbox", [
+    ["run_id", "analysis_run"],
+    ["scope_id", "analysis_scope"],
+  ]);
   await dependants("analysis_snapshot", [["scope_id", "analysis_scope"]]);
 
   const refs = [
@@ -364,18 +354,11 @@ export async function planAnalysis(
     }
   }
 
-  const goneRevisions = goneIds("analysis_object_revision");
-  const goneObjects = goneIds("analysis_object");
   const dropped = await tx<Row[]>`
-    select id::text as id, object_id::text as object_id, embedding_refs
-    from analysis_object_revision where project_id = ${projectId}
-      and (id = any(${goneRevisions}::uuid[]) or object_id = any(${goneObjects}::uuid[]))`;
-  for (const r of dropped) {
-    const from = reasons(r.id, r.object_id);
-    // An object takes its revisions along; they are counted and listed all the same.
-    mark("analysis_object_revision", r.id as string, from);
-    orphan(r.embedding_refs, from);
-  }
+    select id::text as id, embedding_refs from analysis_object_revision
+    where project_id = ${projectId}
+      and id = any(${goneIds("analysis_object_revision")}::uuid[])`;
+  for (const r of dropped) orphan(r.embedding_refs, reasons(r.id));
   if (vectors.size) {
     const candidates = [...vectors.keys()];
     const removed = goneIds("analysis_object_revision");

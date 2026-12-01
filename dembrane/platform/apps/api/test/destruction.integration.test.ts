@@ -437,6 +437,7 @@ run("permanent deletion", () => {
       { type: "chat", id: d.chatBoth, effect: "changed" },
       { type: "map", id: d.mapResult, effect: "changed" },
       { type: "analysis", id: d.run, effect: "changed" },
+      { type: "analysis", id: d.ownObject, effect: "destroyed" },
     ])
       expect(listed).toContainEqual(item);
     expect(listed.map((i) => i.id)).not.toContain(d.early);
@@ -918,6 +919,9 @@ run("permanent deletion", () => {
     const { projectId, c, d } = await seeded();
     // Generated after the delete: it never read the conversation.
     const later = await report(projectId, 2);
+    // Written before the conversation existed, with a link to it added by hand since.
+    await sql`update project_report set content = ${`Zie [conversation_id:${c.id}]`}
+      where id = ${d.early}`;
     const res = await call(anne, "DELETE", `/api/conversations/${c.id}?delete_reports=true`);
     expect(res.status).toBe(200);
     await backdate("conversation", c.id, 8);

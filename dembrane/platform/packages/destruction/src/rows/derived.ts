@@ -110,7 +110,10 @@ interface Notice {
 
 export interface DerivedPlan {
   readonly scope: DerivedScope;
-  /** Reports, chats, maps, analysis runs and popcorn or canvas sessions: what records list. */
+  /**
+   * What records list: reports, chats, maps, popcorn or canvas sessions, analysis runs and
+   * destroyed findings.
+   */
   readonly touched: readonly Touched[];
   readonly analysis: AnalysisPlan;
   readonly chats: ChatPlan;
@@ -141,10 +144,12 @@ async function planReports(tx: Sql, s: DerivedScope) {
           and r.date_created <= coalesce(c.deleted_at, ${s.now}::timestamptz)
             + make_interval(mins => ${GENERATION_MINUTES}::int)))
     union all
-    select r.id::text, found.id, true, nullif(r.content, '') is not null, false
+    select r.id::text, found.id, true, nullif(r.content, '') is not null,
+        coalesce(r.date_created >= c.created_at, false)
       from project_report r
       cross join lateral unnest(${named(tx, ["r.content", "r.user_instructions"], ids)})
         as found(id)
+      join conversation c on c.id = found.id::uuid
       where r.project_id = ${s.projectId}
         and coalesce(r.kind, 'report') not in ('popcorn', 'canvas')`;
   const reports = new Map<
@@ -161,8 +166,9 @@ async function planReports(tx: Sql, s: DerivedScope) {
     r.from.add(h.conversation);
     r.cites ||= h.cites;
     r.written ||= h.written;
-    // Only a report with text, made while the conversation could be read, or citing it.
-    if (s.withReports.has(h.conversation) && h.written && (h.used || h.cites)) r.destroy = true;
+    // Only a report with text generated after the conversation was created, while it could
+    // still be read or citing it.
+    if (s.withReports.has(h.conversation) && h.written && h.used) r.destroy = true;
     reports.set(h.id, r);
   }
   return reports;
@@ -261,6 +267,10 @@ export async function planDerived(tx: Sql, s: DerivedScope): Promise<DerivedPlan
   }
 
   const analysis = await planAnalysis(tx, s.projectId, ids);
+  // Findings that were made from a destroyed conversation alone.
+  for (const row of analysis.rows)
+    if (row.table === "analysis_object" && row.effect === "destroyed")
+      touched.push({ type: "analysis", id: row.id, effect: "destroyed", from: row.from });
   const built = await builtWhile(tx, s);
   for (const [table, type, kind, list] of [
     ["analysis_run", "analysis", "analysis_run", built.runs],
