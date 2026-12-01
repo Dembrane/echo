@@ -1,0 +1,410 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-01 06:50+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: de-DE\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Plural-Forms: \n"
+
+#. placeholder {0}: role.member_count
+#: src/components/roles/OrganisationRolesPanel.tsx:208
+msgid "{0, plural, one {# member} other {# members}}"
+msgstr "{0, plural, one {# Mitglied} other {# Mitglieder}}"
+
+#. placeholder {0}: role.policies.length
+#: src/components/roles/OrganisationRolesPanel.tsx:212
+msgid "{0, plural, one {# permission} other {# permissions}}"
+msgstr "{0, plural, one {# Berechtigung} other {# Berechtigungen}}"
+
+#. placeholder {0}: role.member_count
+#: src/components/roles/OrganisationRolesPanel.tsx:166
+msgid "{0, plural, one {Saving changes access for # member right away.} other {Saving changes access for # members right away.}}"
+msgstr "{0, plural, one {Speichern ändert sofort den Zugriff von # Mitglied.} other {Speichern ändert sofort den Zugriff von # Mitgliedern.}}"
+
+#: src/components/roles/AccessReportPanel.tsx:292
+msgid "Access report"
+msgstr "Zugriffsbericht"
+
+#: src/components/roles/AccessReportPanel.tsx:90
+msgid "Access through"
+msgstr "Zugriff über"
+
+#: src/components/roles/permissions.ts:87
+msgid "Admin"
+msgstr "Administrator"
+
+#: src/components/roles/AccessReportPanel.tsx:132
+msgid "All projects that are not private"
+msgstr "Alle Projekte, die nicht privat sind"
+
+#: src/components/roles/permissions.ts:67
+#: src/components/roles/permissions.ts:88
+msgid "Billing"
+msgstr "Abrechnung"
+
+#: src/components/roles/AccessReportPanel.tsx:295
+msgid "Blank fields were not recorded at the time."
+msgstr "Leere Felder wurden damals nicht erfasst."
+
+#: src/components/roles/OrganisationRolesPanel.tsx:333
+msgid "Built-in roles"
+msgstr "Vordefinierte Rollen"
+
+#: src/components/roles/OrganisationRolesPanel.tsx:181
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: src/components/roles/permissions.ts:64
+msgid "Change payment details"
+msgstr "Zahlungsdaten ändern"
+
+#: src/components/roles/permissions.ts:44
+msgid "Chat and reports"
+msgstr "Chat und Berichte"
+
+#: src/components/roles/permissions.ts:79
+msgid "Contact account support"
+msgstr "Kontosupport kontaktieren"
+
+#: src/components/roles/permissions.ts:33
+msgid "Conversations"
+msgstr "Gespräche"
+
+#: src/components/roles/permissions.ts:18
+msgid "Create projects"
+msgstr "Projekte erstellen"
+
+#: src/components/roles/permissions.ts:40
+msgid "Create reports"
+msgstr "Berichte erstellen"
+
+#: src/components/roles/OrganisationRolesPanel.tsx:251
+msgid "Delete"
+msgstr "Löschen"
+
+#. placeholder {0}: role.name
+#: src/components/roles/OrganisationRolesPanel.tsx:247
+msgid "Delete {0}?"
+msgstr "{0} löschen?"
+
+#: src/components/roles/permissions.ts:31
+msgid "Delete conversations"
+msgstr "Gespräche löschen"
+
+#: src/components/roles/permissions.ts:20
+msgid "Delete projects"
+msgstr "Projekte löschen"
+
+#: src/components/roles/permissions.ts:42
+msgid "Delete reports"
+msgstr "Berichte löschen"
+
+#: src/components/roles/OrganisationRolesPanel.tsx:245
+msgid "Delete role"
+msgstr "Rolle löschen"
+
+#: src/components/roles/AccessReportPanel.tsx:45
+msgid "dembrane support visit"
+msgstr "Support-Zugriff von dembrane"
+
+#: src/components/roles/OrganisationRolesPanel.tsx:129
+msgid "Description"
+msgstr "Beschreibung"
+
+#: src/components/roles/AccessReportPanel.tsx:41
+msgid "Direct membership"
+msgstr "Direkte Mitgliedschaft"
+
+#: src/components/roles/AccessReportPanel.tsx:312
+msgid "Download CSV"
+msgstr "CSV herunterladen"
+
+#: src/components/roles/OrganisationRolesPanel.tsx:230
+msgid "Edit"
+msgstr "Bearbeiten"
+
+#: src/components/roles/permissions.ts:19
+msgid "Edit projects"
+msgstr "Projekte bearbeiten"
+
+#: src/components/roles/OrganisationRolesPanel.tsx:111
+msgid "Edit role"
+msgstr "Rolle bearbeiten"
+
+#: src/components/roles/AccessReportPanel.tsx:162
+msgid "Ends {ends}"
+msgstr "Endet am {ends}"
+
+#: src/components/roles/permissions.ts:55
+msgid "Export workspace data"
+msgstr "Daten des Arbeitsbereichs exportieren"
+
+#: src/components/roles/permissions.ts:89
+msgid "External"
+msgstr "Extern"
+
+#: src/components/roles/OrganisationRolesPanel.tsx:233
+msgid "Give its members another role first."
+msgstr "Weisen Sie den Mitgliedern zuerst eine andere Rolle zu."
+
+#: src/components/roles/OrganisationRolesPanel.tsx:293
+msgid "Give someone a role on the workspace's members page."
+msgstr "Weisen Sie Rollen auf der Mitgliederseite des Arbeitsbereichs zu."
+
+#: src/components/roles/AccessReportPanel.tsx:156
+msgid "Given by {giver}"
+msgstr "Erteilt von {giver}"
+
+#: src/components/roles/permissions.ts:78
+msgid "Handle account tasks"
+msgstr "Kontoaufgaben bearbeiten"
+
+#: src/components/roles/AccessReportPanel.tsx:150
+msgid "Invitation accepted {accepted}"
+msgstr "Einladung angenommen am {accepted}"
+
+#: src/components/roles/permissions.ts:49
+msgid "Invite members"
+msgstr "Mitglieder einladen"
+
+#: src/components/roles/AccessReportPanel.tsx:146
+msgid "Invited by {inviter}, accepted {accepted}"
+msgstr "Eingeladen von {inviter}, angenommen am {accepted}"
+
+#: src/components/roles/AccessReportPanel.tsx:96
+msgid "Last sign-in"
+msgstr "Letzte Anmeldung"
+
+#: src/components/roles/permissions.ts:22
+msgid "Make projects private"
+msgstr "Projekte privat machen"
+
+#: src/components/roles/permissions.ts:52
+msgid "Make the workspace private"
+msgstr "Den Arbeitsbereich privat machen"
+
+#: src/components/roles/permissions.ts:77
+msgid "Manage billing details"
+msgstr "Rechnungsdaten verwalten"
+
+#: src/components/roles/permissions.ts:50
+msgid "Manage members"
+msgstr "Mitglieder verwalten"
+
+#: src/components/roles/permissions.ts:54
+msgid "Manage webhooks"
+msgstr "Webhooks verwalten"
+
+#: src/components/roles/permissions.ts:51
+msgid "Manage workspace settings"
+msgstr "Einstellungen des Arbeitsbereichs verwalten"
+
+#: src/components/roles/permissions.ts:90
+msgid "Member"
+msgstr "Mitglied"
+
+#: src/components/roles/permissions.ts:57
+msgid "Members and settings"
+msgstr "Mitglieder und Einstellungen"
+
+#: src/components/roles/permissions.ts:23
+msgid "Move projects"
+msgstr "Projekte verschieben"
+
+#: src/components/roles/OrganisationRolesPanel.tsx:121
+msgid "Name"
+msgstr "Name"
+
+#: src/components/roles/AccessReportPanel.tsx:241
+msgid "Needs the {plan} plan"
+msgstr "Erfordert den Tarif {plan}"
+
+#: src/components/roles/OrganisationRolesPanel.tsx:111
+#: src/components/roles/OrganisationRolesPanel.tsx:311
+msgid "New role"
+msgstr "Neue Rolle"
+
+#: src/components/roles/AccessReportPanel.tsx:250
+msgid "No"
+msgstr "Nein"
+
+#: src/components/roles/AccessReportPanel.tsx:189
+msgid "No one matches that search."
+msgstr "Keine Person passt zu dieser Suche."
+
+#: src/components/roles/OrganisationRolesPanel.tsx:316
+msgid "No roles of your own yet."
+msgstr "Noch keine eigenen Rollen."
+
+#: src/components/roles/permissions.ts:91
+msgid "Observer"
+msgstr "Beobachter"
+
+#: src/components/roles/AccessReportPanel.tsx:178
+msgid "Off"
+msgstr "Aus"
+
+#: src/components/roles/AccessReportPanel.tsx:177
+msgid "On"
+msgstr "Ein"
+
+#: src/components/roles/permissions.ts:17
+msgid "Open projects"
+msgstr "Projekte öffnen"
+
+#: src/components/roles/permissions.ts:81
+msgid "Organisation account"
+msgstr "Organisationskonto"
+
+#: src/components/roles/AccessReportPanel.tsx:43
+msgid "Organisation membership"
+msgstr "Mitgliedschaft in der Organisation"
+
+#: src/components/roles/AccessReportPanel.tsx:42
+msgid "Organisation role"
+msgstr "Rolle in der Organisation"
+
+#: src/components/roles/permissions.ts:92
+msgid "Owner"
+msgstr "Inhaber"
+
+#: src/components/roles/AccessReportPanel.tsx:303
+msgid "People"
+msgstr "Personen"
+
+#: src/components/roles/AccessReportPanel.tsx:218
+msgid "Permission"
+msgstr "Berechtigung"
+
+#: src/components/roles/AccessReportPanel.tsx:81
+msgid "Person"
+msgstr "Person"
+
+#: src/components/roles/OrganisationRolesPanel.tsx:296
+msgid "Private projects open only to admins, owners and the people they are shared with."
+msgstr "Private Projekte können nur Administratoren, Inhaber und Personen öffnen, mit denen sie geteilt wurden."
+
+#: src/components/roles/AccessReportPanel.tsx:44
+msgid "Project share"
+msgstr "Projektfreigabe"
+
+#: src/components/roles/permissions.ts:25
+msgid "Projects"
+msgstr "Projekte"
+
+#: src/components/roles/permissions.ts:41
+msgid "Publish reports"
+msgstr "Berichte veröffentlichen"
+
+#: src/components/roles/permissions.ts:30
+msgid "Read conversations"
+msgstr "Gespräche lesen"
+
+#: src/components/roles/permissions.ts:39
+msgid "Read reports"
+msgstr "Berichte lesen"
+
+#: src/components/roles/permissions.ts:65
+msgid "Request an upgrade"
+msgstr "Ein Upgrade anfragen"
+
+#: src/components/roles/AccessReportPanel.tsx:87
+msgctxt "access role"
+msgid "Role"
+msgstr "Rolle"
+
+#: src/components/roles/OrganisationRolesPanel.tsx:205
+msgid "Role deleted"
+msgstr "Rolle gelöscht"
+
+#: src/components/roles/OrganisationRolesPanel.tsx:101
+msgid "Role saved"
+msgstr "Rolle gespeichert"
+
+#: src/components/roles/OrganisationRolesPanel.tsx:290
+msgid "Roles"
+msgstr "Rollen"
+
+#: src/components/roles/AccessReportPanel.tsx:304
+msgid "Roles and permissions"
+msgstr "Rollen und Berechtigungen"
+
+#: src/components/roles/OrganisationRolesPanel.tsx:178
+msgid "Save role"
+msgstr "Rolle speichern"
+
+#: src/components/roles/AccessReportPanel.tsx:67
+#: src/components/roles/AccessReportPanel.tsx:68
+msgid "Search people, workspaces or projects"
+msgstr "Personen, Arbeitsbereiche oder Projekte suchen"
+
+#: src/components/roles/permissions.ts:63
+msgid "See invoices"
+msgstr "Rechnungen ansehen"
+
+#: src/components/roles/permissions.ts:75
+msgid "See the organisation account"
+msgstr "Das Organisationskonto ansehen"
+
+#: src/components/roles/permissions.ts:62
+msgid "See usage"
+msgstr "Nutzung ansehen"
+
+#: src/components/roles/permissions.ts:21
+msgid "Share private projects"
+msgstr "Private Projekte teilen"
+
+#: src/components/roles/AccessReportPanel.tsx:195
+msgid "Show more"
+msgstr "Mehr anzeigen"
+
+#: src/components/roles/permissions.ts:76
+msgid "Sign agreements"
+msgstr "Verträge unterzeichnen"
+
+#: src/components/roles/AccessReportPanel.tsx:93
+msgid "Since"
+msgstr "Seit"
+
+#: src/components/roles/OrganisationRolesPanel.tsx:257
+msgid "This role has permissions you don't have, so you can't change it."
+msgstr "Diese Rolle hat Berechtigungen, die Sie nicht haben. Sie können sie daher nicht ändern."
+
+#: src/components/roles/AccessReportPanel.tsx:99
+msgid "Two-step sign-in"
+msgstr "Anmeldung in zwei Schritten"
+
+#: src/components/roles/permissions.ts:38
+msgid "Use chat"
+msgstr "Chat verwenden"
+
+#: src/components/roles/permissions.ts:53
+msgid "Use your own logo"
+msgstr "Eigenes Logo verwenden"
+
+#: src/components/roles/AccessReportPanel.tsx:123
+msgid "Whole organisation"
+msgstr "Gesamte Organisation"
+
+#: src/components/roles/AccessReportPanel.tsx:84
+msgid "Workspace and project"
+msgstr "Arbeitsbereich und Projekt"
+
+#: src/components/roles/AccessReportPanel.tsx:250
+msgid "Yes"
+msgstr "Ja"
+
+#: src/components/roles/OrganisationRolesPanel.tsx:161
+msgid "You can only give permissions you have yourself."
+msgstr "Sie können nur Berechtigungen vergeben, die Sie selbst haben."
+
+#: src/components/roles/OrganisationRolesPanel.tsx:305
+msgid "Your roles"
+msgstr "Eigene Rollen"
