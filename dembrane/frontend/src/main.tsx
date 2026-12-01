@@ -16,6 +16,7 @@ import {
 	USE_PARTICIPANT_ROUTER,
 } from "./config";
 import { recoverFromChunkFailure } from "./lib/appVersion";
+import { holdDraftsAtStart } from "./lib/authCacheBoundary";
 import { errorFilter } from "./lib/errorFilter";
 import { pruneTrailAtStart } from "./lib/trail";
 import { loadMainRouter, participantRouter } from "./Router";
@@ -88,7 +89,8 @@ if (IS_PORTAL_PREVIEW) {
 } else if (USE_PARTICIPANT_ROUTER) {
 	render(participantRouter);
 } else {
-	// Stale support trail from an earlier visit goes before anything reads it.
+	// Stale support trail and drafts from an earlier visit go before anything reads them.
 	pruneTrailAtStart();
+	holdDraftsAtStart();
 	void loadMainRouter().then(render);
 }

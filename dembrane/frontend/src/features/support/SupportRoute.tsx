@@ -1,6 +1,14 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { Button, Loader, Tabs, Text, TextInput, Title } from "@mantine/core";
+import {
+	Button,
+	Loader,
+	Tabs,
+	Text,
+	TextInput,
+	Title,
+	VisuallyHidden,
+} from "@mantine/core";
 import { useDocumentTitle } from "@mantine/hooks";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -9,7 +17,7 @@ import { toast } from "@/components/common/Toaster";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { AskBox } from "./AskBox";
-import { type CustomerTicket, useMyTickets } from "./api";
+import { type CustomerTicket, useMyTickets, useUnreadReplies } from "./api";
 import type { Compose, SupportState } from "./origin";
 import { TicketColumns, TicketRow } from "./parts";
 import { SupportTicketRoute } from "./SupportTicketRoute";
@@ -73,13 +81,14 @@ export const SupportRoute = () => {
 		hasNextPage,
 		fetchNextPage,
 		isFetchingNextPage,
+		isFetchNextPageError,
 	} = useMyTickets();
 	const [ask, setAsk] = useState<{ key: number; draft: Compose | null }>({
 		draft: null,
 		key: 0,
 	});
 	const [fresh, setFresh] = useState<string | null>(null);
-	// Unpicked: Answered when something waits on the person, else Open.
+	// Unpicked: the desk shows where a reply waits (see Desk).
 	const [tab, setTab] = useState<Tab | null>(null);
 	const [query, setQuery] = useState("");
 	// Back on the list, the tab holding the ticket just read is shown, once per visit.
@@ -141,6 +150,7 @@ export const SupportRoute = () => {
 									more={
 										hasNextPage
 											? {
+													failed: isFetchNextPageError,
 													load: () => fetchNextPage(),
 													loading: isFetchingNextPage,
 												}
@@ -174,7 +184,7 @@ function Desk({
 }: {
 	tickets: CustomerTicket[];
 	/** Older tickets past the ones shown, a page at a time. */
-	more: { load: () => void; loading: boolean } | null;
+	more: { load: () => void; loading: boolean; failed: boolean } | null;
 	tab: Tab | null;
 	onTab: (tab: Tab) => void;
 	query: string;
@@ -182,12 +192,7 @@ function Desk({
 	selected: string | undefined;
 	fresh: string | null;
 }) {
-	if (!tickets.length)
-		return (
-			<Text size="sm" c="dimmed" py="md" data-testid="support-first">
-				<Trans>No tickets yet. Ask us anything, we answer here.</Trans>
-			</Text>
-		);
+	const { data: unreadTotal = 0 } = useUnreadReplies();
 	const by = (k: Tab) => tickets.filter((x) => tabOf(x) === k);
 	const lists = {
 		answered: by("answered"),
@@ -195,14 +200,59 @@ function Desk({
 		resolved: by("resolved"),
 		team: by("team"),
 	};
-	const chosen = tab ?? (lists.answered.length ? "answered" : "open");
+	const unreadIn = (k: Tab) => lists[k].some((x) => x.unread);
+	// Unpicked: where a reply waits unread, else Answered when something waits on the person, else Open.
+	const chosen =
+		tab ??
+		(["answered", "open", "resolved"] as const).find(unreadIn) ??
+		(lists.answered.length ? "answered" : "open");
 	const showing = lists.team.length || chosen !== "team" ? chosen : "open";
 	const rows = lists[showing].filter((x) => matches(x, query));
-	const count = (n: number, hot = false) => (
-		<span className={classes.count} data-hot={(hot && n > 0) || undefined}>
-			{n}
-		</span>
-	);
+	// A search, an empty tab or an unread reply not yet in the list asks for older pages until found or none are left.
+	const hungry =
+		!!more &&
+		!more.loading &&
+		!more.failed &&
+		(query.trim() !== "" ||
+			rows.length === 0 ||
+			unreadTotal > tickets.filter((x) => x.unread).length);
+	// biome-ignore lint/correctness/useExhaustiveDependencies: asks again each time a page lands
+	useEffect(() => {
+		if (hungry) more?.load();
+	}, [hungry, tickets.length]);
+	if (!tickets.length)
+		return (
+			<Text size="sm" c="dimmed" py="md" data-testid="support-first">
+				<Trans>No tickets yet. Ask us anything, we answer here.</Trans>
+			</Text>
+		);
+	// Open tickets come first, so once a resolved one is loaded every open one is; anything else may have more.
+	const whole = (k: Tab) =>
+		!more ||
+		((k === "open" || k === "answered") &&
+			tickets.at(-1)?.status === "resolved");
+	const count = (k: Tab, hot = false) => {
+		const n = lists[k].length;
+		return (
+			<span className={classes.count} data-hot={(hot && n > 0) || undefined}>
+				{whole(k) ? n : `${n}+`}
+			</span>
+		);
+	};
+	// A tab holding a reply the person has not opened is marked, so the badge's reply can be found.
+	const mark = (k: Tab) =>
+		unreadIn(k) ? (
+			<>
+				<span
+					className={classes.unread}
+					aria-hidden="true"
+					data-testid={`support-tab-unread-${k}`}
+				/>
+				<VisuallyHidden>
+					<Trans>New reply:</Trans>{" "}
+				</VisuallyHidden>
+			</>
+		) : null;
 	const empty = query.trim() ? (
 		<Trans>No tickets match your search.</Trans>
 	) : showing === "resolved" ? (
@@ -260,23 +310,20 @@ function Desk({
 		>
 			<div className={classes.deskBar}>
 				<Tabs.List className={classes.tabs}>
-					<Tabs.Tab value="open" rightSection={count(lists.open.length)}>
+					<Tabs.Tab value="open" rightSection={count("open")}>
+						{mark("open")}
 						<Trans>Open</Trans>
 					</Tabs.Tab>
-					<Tabs.Tab
-						value="answered"
-						rightSection={count(lists.answered.length, true)}
-					>
+					<Tabs.Tab value="answered" rightSection={count("answered", true)}>
+						{mark("answered")}
 						<Trans>Answered</Trans>
 					</Tabs.Tab>
-					<Tabs.Tab
-						value="resolved"
-						rightSection={count(lists.resolved.length)}
-					>
+					<Tabs.Tab value="resolved" rightSection={count("resolved")}>
+						{mark("resolved")}
 						<Trans>Resolved</Trans>
 					</Tabs.Tab>
 					{lists.team.length > 0 && (
-						<Tabs.Tab value="team" rightSection={count(lists.team.length)}>
+						<Tabs.Tab value="team" rightSection={count("team")}>
 							<Trans>From my team</Trans>
 						</Tabs.Tab>
 					)}

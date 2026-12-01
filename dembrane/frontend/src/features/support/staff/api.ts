@@ -192,11 +192,14 @@ export const useInbox = (
 			),
 		queryKey: [...inboxKey, queue, q, org, category],
 		refetchInterval: LIVE,
-		select: ({ pages }) =>
-			pages.reduce((all, page) => ({
-				...page,
-				tickets: [...all.tickets, ...page.tickets],
-			})),
+		// A ticket that moved up while paging is on two pages: it shows once, where it is now.
+		select: ({ pages }) => {
+			const seen = new Set<string>();
+			const tickets = pages
+				.flatMap((p) => p.tickets)
+				.filter((x) => !seen.has(x.id) && !!seen.add(x.id));
+			return { ...(pages.at(-1) as InboxList), tickets };
+		},
 	});
 
 export type InboxQuery = ReturnType<typeof useInbox>;

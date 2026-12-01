@@ -743,16 +743,118 @@ it("offers no Show more when every ticket is shown", async () => {
 	expect(screen.queryByRole("button", { name: "Show more" })).toBeNull();
 });
 
-it("a search with older tickets left offers Show more, and finds them once shown", async () => {
-	paged([many(0, 100), [ticket({ id: "old", number: 4000, subject: "Old" })]]);
+it("a search reaches tickets on older pages by itself before saying nothing matches", async () => {
+	const calls = paged([
+		many(0, 100),
+		[ticket({ id: "old", number: 4000, subject: "Old" })],
+	]);
 	await screen.findAllByTestId("support-ticket-row");
+	const pages = () => calls.filter((c) => c.path.includes("before=")).length;
+	expect(pages()).toBe(0);
 	fireEvent.change(screen.getByRole("searchbox", { name: "Search tickets" }), {
 		target: { value: "#4000" },
 	});
-	expect(screen.getByText("No tickets match your search.")).toBeTruthy();
-	fireEvent.click(screen.getByRole("button", { name: "Show more" }));
 	await waitFor(() => expect(rows()).toEqual(["old"]));
+	expect(pages()).toBe(1);
+	fireEvent.change(screen.getByRole("searchbox", { name: "Search tickets" }), {
+		target: { value: "nothing like it" },
+	});
+	expect(await screen.findByText("No tickets match your search.")).toBeTruthy();
+	expect(screen.queryByRole("button", { name: "Show more" })).toBeNull();
 });
+
+it("tab counts say when older pages may hold more", async () => {
+	paged([
+		many(0, 100),
+		[
+			ticket({
+				id: "done",
+				resolved_at: "2026-11-01T10:00:00Z",
+				status: "resolved",
+			}),
+		],
+	]);
+	await screen.findAllByTestId("support-ticket-row");
+	expect(tab(/^Open/).textContent).toContain("100+");
+	expect(tab(/^Resolved/).textContent).toContain("0+");
+	fireEvent.click(screen.getByRole("button", { name: "Show more" }));
+	await waitFor(() => expect(tab(/^Resolved/).textContent).toMatch(/1$/));
+	expect(tab(/^Open/).textContent).toMatch(/100$/);
+});
+
+it("an unread reply on a resolved ticket opens the list on Resolved, its tab marked", async () => {
+	const answered = ticket({
+		id: "r1",
+		messages: [
+			message(),
+			message({ body: "Done.", from: "dembrane", id: "m2", mine: false }),
+		],
+		resolved_at: "2026-11-30T10:00:00Z",
+		status: "resolved",
+		subject: "Export fixed",
+		unread: true,
+	});
+	fakeApi((c: Call) =>
+		c.path === "/v2/support/summary"
+			? { unread: 1, waiting_on_you: 0 }
+			: {
+					more: false,
+					next: null,
+					tickets: [ticket({ id: "o1", subject: "Still open" }), answered],
+				},
+	);
+	renderAt(
+		"/en-US/support",
+		<Routes>
+			<Route path="/:language/support" element={<SupportRoute />} />
+		</Routes>,
+	);
+	const row = await screen.findByRole("link", { name: /Export fixed/ });
+	expect(within(row).getByTestId("support-unread")).toBeTruthy();
+	expect(tab(/Resolved/).getAttribute("aria-selected")).toBe("true");
+	// Picking another tab leaves the mark on the one holding the reply.
+	fireEvent.click(tab(/Open/));
+	expect(screen.queryByRole("link", { name: /Export fixed/ })).toBeNull();
+	expect(screen.getByTestId("support-tab-unread-resolved")).toBeTruthy();
+	expect(screen.queryByTestId("support-tab-unread-open")).toBeNull();
+});
+
+it("an unread reply on an older page is brought into the list", async () => {
+	const unread = ticket({
+		id: "far",
+		number: 7,
+		resolved_at: "2026-01-01T10:00:00Z",
+		status: "resolved",
+		subject: "Far back",
+		unread: true,
+	});
+	const pages = [many(0, 100), many(100, 100), [unread]];
+	fakeApi((c: Call) => {
+		if (c.path === "/v2/support/summary")
+			return { unread: 1, waiting_on_you: 0 };
+		const at = Number(
+			new URLSearchParams(c.path.split("?")[1]).get("before") ?? 0,
+		);
+		return {
+			more: at + 1 < pages.length,
+			next: at + 1 < pages.length ? String(at + 1) : null,
+			tickets: pages[at] ?? [],
+		};
+	});
+	renderAt(
+		"/en-US/support",
+		<Routes>
+			<Route path="/:language/support" element={<SupportRoute />} />
+		</Routes>,
+	);
+	// Two hundred rows draw first: slow under a loaded test run.
+	const row = await screen.findByRole(
+		"link",
+		{ name: /Far back/ },
+		{ timeout: 10_000 },
+	);
+	expect(within(row).getByTestId("support-unread")).toBeTruthy();
+}, 20_000);
 
 it("a reply not yet opened marks its row and the Support badge; opening the ticket clears both", async () => {
 	const unread = ticket({
@@ -799,7 +901,7 @@ it("a reply not yet opened marks its row and the Support badge; opening the tick
 	const row = await screen.findByRole("link", { name: /Upload stuck/ });
 	expect(within(row).getByTestId("support-unread")).toBeTruthy();
 	expect(row.textContent).toContain("New reply");
-	fireEvent.click(tab(/^Open/));
+	fireEvent.click(tab(/Open/));
 	expect(
 		within(screen.getByRole("link", { name: /Invoice/ })).queryByTestId(
 			"support-unread",

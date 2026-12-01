@@ -611,3 +611,12 @@ a.row:hover,
 	vertical-align: middle;
 	width: 8px;
 }
+
+/* Holds a draft's inputs as if the fieldset were not there. */
+.draftFields {
+	border: 0;
+	display: contents;
+	margin: 0;
+	min-width: 0;
+	padding: 0;
+}

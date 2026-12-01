@@ -26,18 +26,17 @@ export function useDraft<F extends Fields>(name: string, empty: F) {
 	const [held, setHeld] = useState<Held<F>>(
 		() => start?.held ?? { fields: empty, id: draftId() },
 	);
-	// Images a reload took: said until new ones are added or the draft goes.
+	// Images a reload took: said on this visit, until new ones are added or the draft goes; the tab forgets them at once.
 	const [lost, setLost] = useState(start?.lost ?? 0);
 	// Writes in one turn build on each other, as a state updater would; they also land after unmount.
 	const latest = useRef(held);
 	const files = useRef<readonly File[]>(start?.files ?? []);
-	const gone = useRef(lost);
 	// Nothing past the starting values is nothing to keep.
 	const blank = (f: F) =>
 		Object.keys(empty).every((k) => f[k]?.trim() === empty[k]?.trim());
 	const persist = () => {
 		if (!user) return;
-		const images = files.current.length || gone.current;
+		const images = files.current.length;
 		keepImages(user, name, files.current);
 		keepDraft(
 			user,
@@ -51,10 +50,7 @@ export function useDraft<F extends Fields>(name: string, empty: F) {
 		latest.current = next;
 		setHeld(next);
 	};
-	const forgetLost = () => {
-		gone.current = 0;
-		setLost(0);
-	};
+	const forgetLost = () => setLost(0);
 	const images = useImageDrafts(start?.files, (next) => {
 		files.current = next;
 		if (next.length) forgetLost();
@@ -73,10 +69,14 @@ export function useDraft<F extends Fields>(name: string, empty: F) {
 		const k = kept(user, name, empty);
 		if (!k || !blank(latest.current.fields) || files.current.length) return;
 		show(k.held);
-		gone.current = k.lost;
 		setLost(k.lost);
 		if (k.files.length) images.add([...k.files]);
+		if (k.lost) persist();
 	}, [user]);
+	// biome-ignore lint/correctness/useExhaustiveDependencies: once, at the start
+	useEffect(() => {
+		if (start?.lost) persist();
+	}, []);
 	return {
 		/** Nothing written, no images, a new id. */
 		clear: () => {
@@ -90,6 +90,8 @@ export function useDraft<F extends Fields>(name: string, empty: F) {
 		images,
 		/** How many images a reload took from this draft. */
 		lostImages: lost,
+		/** Whose draft it is is known; until then nothing typed could be kept. */
+		ready: user !== null,
 		/** Takes this tab's kept copy, which another view may have written since. */
 		reload: () => {
 			const next = kept(user, name, empty);

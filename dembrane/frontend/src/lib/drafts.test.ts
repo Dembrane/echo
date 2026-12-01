@@ -1,6 +1,10 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from "vitest";
-import { emitAuthCacheBoundary } from "./authCacheBoundary";
+import {
+	DRAFT_GRACE_MS,
+	emitAuthCacheBoundary,
+	holdDraftsAtStart,
+} from "./authCacheBoundary";
 import {
 	DRAFTS_KEY,
 	imagesOf,
@@ -158,4 +162,61 @@ it("a session that runs out keeps every draft for when its writer signs in again
 	emitAuthCacheBoundary("expired");
 	emitAuthCacheBoundary({ signedIn: BEN });
 	expect(readDraft(ANNA, "ask")).toBeNull();
+});
+
+it("a run-out session keeps drafts only for the grace, even with nobody signing in", () => {
+	vi.useFakeTimers();
+	try {
+		keepDraft(ANNA, "ask", draft("Anna's question"));
+		keepImages(ANNA, "ask", [png("a.png")]);
+		emitAuthCacheBoundary("expired");
+		vi.advanceTimersByTime(DRAFT_GRACE_MS - 1000);
+		expect(readDraft(ANNA, "ask")?.fields.body).toBe("Anna's question");
+		vi.advanceTimersByTime(1000);
+		expect(readDraft(ANNA, "ask")).toBeNull();
+		expect(imagesOf(ANNA, "ask")).toEqual([]);
+		expect(sessionStorage.length).toBe(0);
+	} finally {
+		vi.useRealTimers();
+	}
+});
+
+it("a reload after the grace ran out finds no drafts; within it, the writer gets them back", () => {
+	const T0 = 1_800_000_000_000;
+	vi.useFakeTimers({ now: T0 });
+	try {
+		keepDraft(ANNA, "ask", draft("Anna's question"));
+		emitAuthCacheBoundary("expired");
+		// The page is gone while the grace runs: no timer survives a reload.
+		vi.clearAllTimers();
+		vi.setSystemTime(T0 + DRAFT_GRACE_MS - 1000);
+		holdDraftsAtStart();
+		emitAuthCacheBoundary({ signedIn: ANNA });
+		expect(readDraft(ANNA, "ask")?.fields.body).toBe("Anna's question");
+
+		const T1 = T0 + DRAFT_GRACE_MS;
+		vi.setSystemTime(T1);
+		emitAuthCacheBoundary("expired");
+		vi.clearAllTimers();
+		vi.setSystemTime(T1 + DRAFT_GRACE_MS + 1);
+		holdDraftsAtStart();
+		expect(readDraft(ANNA, "ask")).toBeNull();
+	} finally {
+		vi.useRealTimers();
+	}
+});
+
+it("signing in after the grace ran out, before its timer fired, keeps nothing", () => {
+	const T0 = 1_800_000_000_000;
+	vi.useFakeTimers({ now: T0 });
+	try {
+		keepDraft(ANNA, "ask", draft("Anna's question"));
+		emitAuthCacheBoundary("expired");
+		vi.clearAllTimers();
+		vi.setSystemTime(T0 + DRAFT_GRACE_MS + 1);
+		emitAuthCacheBoundary({ signedIn: ANNA });
+		expect(readDraft(ANNA, "ask")).toBeNull();
+	} finally {
+		vi.useRealTimers();
+	}
 });

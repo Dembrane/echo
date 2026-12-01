@@ -51,6 +51,7 @@ import { CATEGORY_ORDER, categoryLabel, workspaceOption } from "../labels";
 import { Linkified } from "../linkify";
 import {
 	IdeaBadge,
+	LostImages,
 	MessageImages,
 	ResolvedCheck,
 	SpeakerAvatar,
@@ -414,12 +415,20 @@ function Composer({
 		setDraft((d) => ({ ...d, ...change }));
 	const images = useImageDrafts();
 	const restored = useRef(false);
+	// Images a reload took: said on this visit until new ones are added; the count is forgotten at once.
+	const [lost, setLost] = useState(() =>
+		imagesOf(key).length ? 0 : (draft.images ?? 0),
+	);
 	// Its images come back once, then follow every change.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: follows the images alone
 	useEffect(() => {
 		const kept = imagesOf(key);
 		if (!restored.current && kept.length) images.add([...kept]);
-		else keepImages(key, images.files);
+		else {
+			keepImages(key, images.files);
+			write({ images: images.files.length });
+			if (images.files.length) setLost(0);
+		}
 		restored.current = true;
 	}, [images.files]);
 	const send = useStaffMessage(ticket.id, (sent) => settleDraft(key, sent));
@@ -500,6 +509,7 @@ function Composer({
 				onPaste={images.onPaste}
 			/>
 			<ImageDraftList drafts={images} />
+			<LostImages count={lost} />
 			{open && (
 				<div className={classes.composerBar}>
 					{note ? (

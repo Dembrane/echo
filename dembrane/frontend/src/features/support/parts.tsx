@@ -36,6 +36,19 @@ export const SentBefore = ({ children }: { children: ReactNode }) => (
 );
 
 /** Images a reload took from a draft, said plainly instead of dropped without a word. */
+/** A draft's inputs, shut until whose draft it is is known (just after a reload), so nothing typed lands over a kept one. */
+export const DraftFields = ({
+	ready,
+	children,
+}: {
+	ready: boolean;
+	children: ReactNode;
+}) => (
+	<fieldset disabled={!ready} className={classes.draftFields}>
+		{children}
+	</fieldset>
+);
+
 export const LostImages = ({ count }: { count: number }) =>
 	count > 0 ? (
 		<Text size="xs" c="dimmed" data-testid="support-images-lost">

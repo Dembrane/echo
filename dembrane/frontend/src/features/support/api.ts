@@ -241,8 +241,14 @@ export const useMyTicket = (id: string) => {
 		queryFn: async ({ signal }) => {
 			const t = await apiJson<CustomerTicket>(`${TICKETS}/${id}`, { signal });
 			// Opening it reads its replies: the badge and the list follow when they knew otherwise.
-			const row = listed(qc)?.find((x) => x.id === id);
-			if (!row || row.unread || row.messages.length !== t.messages.length) {
+			const known =
+				qc.getQueryData<CustomerTicket>(ticketKey(id)) ??
+				listed(qc)?.find((x) => x.id === id);
+			if (
+				!known ||
+				known.unread ||
+				known.messages.length !== t.messages.length
+			) {
 				qc.invalidateQueries({ exact: true, queryKey: summaryKey });
 				qc.invalidateQueries({ exact: true, queryKey: listKey });
 			}

@@ -1,5 +1,9 @@
 // @vitest-environment jsdom
-import { focusManager } from "@tanstack/react-query";
+import {
+	focusManager,
+	type QueryClient,
+	useQueryClient,
+} from "@tanstack/react-query";
 import {
 	act,
 	cleanup,
@@ -35,6 +39,15 @@ vi.mock("@/hooks/useV2Me", async (real) => ({
 }));
 
 const { SupportTicketRoute } = await import("./SupportTicketRoute");
+const { useUnreadReplies } = await import("./api");
+
+// The sidebar badge's query, live as it is in the app; hands the test the query client.
+let client: QueryClient | undefined;
+const Badge = () => {
+	useUnreadReplies();
+	client = useQueryClient();
+	return null;
+};
 
 beforeAll(setupDom);
 afterEach(() => {
@@ -896,4 +909,66 @@ it("after a reload, says plainly that the images of a kept reply are gone", asyn
 	fireEvent.paste(box, { clipboardData: { files: [png("again.png")] } });
 	await screen.findByRole("button", { name: "Remove again.png" });
 	expect(screen.queryByTestId("support-images-lost")).toBeNull();
+});
+
+it("says an image-only draft's images are gone once, then forgets the draft", async () => {
+	// A ticket of its own: no image from another test is in this page for it.
+	const t = ticket({ id: "0199a1bd-0000-7000-8000-0000000000a9" });
+	const key = `${REQUESTER_ID}:reply:${t.id}`;
+	sessionStorage.setItem(
+		DRAFTS_KEY,
+		JSON.stringify({
+			[key]: {
+				at: Date.now(),
+				fields: { body: "" },
+				id: "0199a1bd-0000-7000-8000-0000000000aa",
+				images: 1,
+			},
+		}),
+	);
+	show(t);
+	await screen.findByLabelText("Reply");
+	expect(screen.getByTestId("support-images-lost")).toBeTruthy();
+	await waitFor(() =>
+		expect(sessionStorage.getItem(DRAFTS_KEY) ?? "").not.toContain(key),
+	);
+	cleanup();
+	show(t);
+	await screen.findByLabelText("Reply");
+	expect(screen.queryByTestId("support-images-lost")).toBeNull();
+});
+
+it("a ticket opened from outside the list asks for the badge again once, not on every poll", async () => {
+	const t = ticket();
+	const calls = fakeApi((c) =>
+		c.path === "/v2/support/summary" ? { unread: 0, waiting_on_you: 0 } : t,
+	);
+	renderAt(
+		`/en-US/support/${t.id}`,
+		<Routes>
+			<Route
+				path="/:language/support/:ticketId"
+				element={
+					<>
+						<Badge />
+						<SupportTicketRoute />
+					</>
+				}
+			/>
+		</Routes>,
+	);
+	await thread();
+	const count = (path: string) => calls.filter((c) => c.path === path).length;
+	const summary = "/v2/support/summary";
+	// Its own ask, then once more after the first read of the ticket.
+	await waitFor(() => expect(count(summary)).toBe(2));
+	for (const n of [2, 3]) {
+		// What the 30s poll does.
+		await act(() =>
+			client?.refetchQueries({ queryKey: ["support", "tickets", t.id] }),
+		);
+		expect(count(`/v2/support/tickets/${t.id}`)).toBe(n);
+	}
+	await new Promise((r) => setTimeout(r, 20));
+	expect(count(summary)).toBe(2);
 });

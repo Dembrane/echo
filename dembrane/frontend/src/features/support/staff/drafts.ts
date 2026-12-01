@@ -7,6 +7,8 @@ export interface Draft {
 	id: string;
 	body: string;
 	mode: Mode;
+	/** How many images go with it: a reload keeps the count, not the images. */
+	images?: number;
 }
 
 // Text and mode outlive a reload in this tab; images only in-app navigation.
@@ -30,7 +32,9 @@ const isDraft = (v: unknown): v is Draft => {
 	return (
 		typeof d?.id === "string" &&
 		typeof d.body === "string" &&
-		(d.mode === "reply" || d.mode === "note")
+		(d.mode === "reply" || d.mode === "note") &&
+		(d.images === undefined ||
+			(Number.isInteger(d.images) && d.images >= 0 && d.images <= 10))
 	);
 };
 
@@ -62,7 +66,7 @@ export const draftOf = (key: string): Draft =>
 /** Remembers a ticket's draft, newest last; an untouched one is forgotten. */
 export function keepDraft(key: string, draft: Draft) {
 	const others = stored().filter(([k]) => k !== key);
-	const untouched = !draft.body && draft.mode === "reply";
+	const untouched = !draft.body && draft.mode === "reply" && !draft.images;
 	store(untouched ? others : [...others, [key, draft]]);
 }
 

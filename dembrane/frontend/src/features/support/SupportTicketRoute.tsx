@@ -40,6 +40,7 @@ import {
 import { Linkified } from "./linkify";
 import type { SupportState } from "./origin";
 import {
+	DraftFields,
 	LostImages,
 	MessageImages,
 	SentBefore,
@@ -322,22 +323,24 @@ function Transcript({ ticket }: { ticket: CustomerTicket }) {
 				<div className={classes.replyCard}>
 					<ImageDraftList drafts={images} />
 					<LostImages count={draft.lostImages} />
-					<Textarea
-						ref={box}
-						aria-label={t`Reply`}
-						placeholder={t`Write a reply`}
-						variant="unstyled"
-						autosize
-						minRows={3}
-						maxRows={12}
-						maxLength={8000}
-						value={reply}
-						onChange={(e) => {
-							draft.set({ body: e.currentTarget.value });
-							setEmpty(false);
-						}}
-						onPaste={images.onPaste}
-					/>
+					<DraftFields ready={draft.ready}>
+						<Textarea
+							ref={box}
+							aria-label={t`Reply`}
+							placeholder={t`Write a reply`}
+							variant="unstyled"
+							autosize
+							minRows={3}
+							maxRows={12}
+							maxLength={8000}
+							value={reply}
+							onChange={(e) => {
+								draft.set({ body: e.currentTarget.value });
+								setEmpty(false);
+							}}
+							onPaste={images.onPaste}
+						/>
+					</DraftFields>
 					{empty && (
 						<Text
 							size="xs"

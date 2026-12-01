@@ -11,7 +11,7 @@ import {
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { sentBefore, useRefreshMyTickets } from "@/features/support/api";
 import { useDraft } from "@/features/support/draft";
-import { SentBefore } from "@/features/support/parts";
+import { DraftFields, SentBefore } from "@/features/support/parts";
 import { useAccountsMutation } from "../api/hooks";
 import type { TicketT } from "../contract/contract.gen";
 
@@ -39,6 +39,7 @@ export function AskForm({
 		side === "customer" ? "openTicket" : "staffOpenTicket",
 		{ orgId },
 		draft.clear,
+		true,
 	);
 	const send = () =>
 		mutation.mutate(
@@ -60,23 +61,25 @@ export function AskForm({
 		);
 	const fields = (
 		<Stack gap="xs">
-			<TextInput
-				label={t`Subject`}
-				value={subject}
-				onChange={(e) => draft.set({ subject: e.currentTarget.value })}
-				maxLength={255}
-				data-autofocus
-				data-testid="question-subject"
-			/>
-			<Textarea
-				label={side === "customer" ? t`Your question` : t`Message`}
-				autosize
-				minRows={3}
-				value={body}
-				onChange={(e) => draft.set({ body: e.currentTarget.value })}
-				maxLength={8000}
-				data-testid="question-body"
-			/>
+			<DraftFields ready={draft.ready}>
+				<TextInput
+					label={t`Subject`}
+					value={subject}
+					onChange={(e) => draft.set({ subject: e.currentTarget.value })}
+					maxLength={255}
+					data-autofocus
+					data-testid="question-subject"
+				/>
+				<Textarea
+					label={side === "customer" ? t`Your question` : t`Message`}
+					autosize
+					minRows={3}
+					value={body}
+					onChange={(e) => draft.set({ body: e.currentTarget.value })}
+					maxLength={8000}
+					data-testid="question-body"
+				/>
+			</DraftFields>
 			{mutation.error &&
 				(sentBefore(mutation.error) ? (
 					<SentBefore>

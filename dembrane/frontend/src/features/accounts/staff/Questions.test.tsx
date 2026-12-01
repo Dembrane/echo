@@ -8,13 +8,19 @@ import * as fx from "../contract/fixtures.gen";
 type Sent = { body: { body: string; close: boolean; id?: string } };
 type Done = { onError?: (e: unknown) => void; onSuccess?: () => void };
 const mutation = vi.hoisted(() => ({
+	error: null as unknown,
 	isPending: false,
 	mutate: vi.fn(),
 	variables: undefined as unknown,
 }));
+// The last arguments the card made its mutation with.
+const made = vi.hoisted(() => ({ args: [] as unknown[] }));
 vi.mock("../api/hooks", async (original) => ({
 	...(await original<typeof import("../api/hooks")>()),
-	useAccountsMutation: () => mutation,
+	useAccountsMutation: (...args: unknown[]) => {
+		made.args = args;
+		return mutation;
+	},
 }));
 
 const { Questions } = await import("./Questions");
@@ -22,6 +28,7 @@ const { Questions } = await import("./Questions");
 beforeAll(setupDom);
 afterEach(() => {
 	cleanup();
+	mutation.error = null;
 	mutation.isPending = false;
 	mutation.variables = undefined;
 	mutation.mutate.mockReset();
@@ -117,4 +124,23 @@ it("sends one id per reply: the same on a retry, a new one once sent or once an 
 	expect(ids[3]).toMatch(UUID);
 	expect(ids[3]).not.toBe(ids[2]);
 	expect(sent().map((b) => b.close)).toEqual([false, false, true, true]);
+});
+
+it("a reply whose earlier send landed says so in the card, with no error toast", () => {
+	open();
+	expect(made.args[3]).toBe(true);
+	mutation.error = new ApiRequestError(409, {
+		action: "none",
+		code: "support.duplicate_id",
+	});
+	write("Looking, edited.");
+	expect(
+		screen.getByText(
+			"Your earlier reply was sent. Send again to add this edit as a new reply.",
+		),
+	).toBeTruthy();
+	mutation.error = new ApiRequestError(500, { detail: "boom" });
+	write("Looking, edited again.");
+	expect(screen.queryByText(/Your earlier reply was sent/)).toBeNull();
+	expect(screen.getByRole("button", { name: /Try again/ })).toBeTruthy();
 });

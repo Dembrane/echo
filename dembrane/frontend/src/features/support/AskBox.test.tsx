@@ -895,6 +895,23 @@ describe("a draft and the person writing it", () => {
 		expect(subject()).toBe("Exports fail");
 	});
 
+	it("takes no typing until the signed-in person is known, so a kept draft is never written over", () => {
+		const view = open();
+		fireEvent.change(screen.getByLabelText("Subject"), {
+			target: { value: "Exports fail" },
+		});
+		view.unmount();
+		me.id = null;
+		open();
+		const fields = ["Subject", "Details"].map(
+			(l) => screen.getByLabelText(l) as HTMLInputElement,
+		);
+		for (const f of fields) expect(f.matches(":disabled")).toBe(true);
+		act(() => knowMe(ANNA));
+		for (const f of fields) expect(f.matches(":disabled")).toBe(false);
+		expect(subject()).toBe("Exports fail");
+	});
+
 	it("is never shown to someone else who signs in on the same tab", () => {
 		const view = open();
 		fireEvent.change(screen.getByLabelText("Subject"), {

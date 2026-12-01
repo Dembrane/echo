@@ -14,8 +14,10 @@ import {
 } from "@mantine/core";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { draftId, sentBefore } from "@/features/support/api";
 import { Linkified } from "@/features/support/linkify";
+import { SentBefore } from "@/features/support/parts";
 import { accountKeys, useAccountsMutation } from "../api/hooks";
 import type { TicketT } from "../contract/contract.gen";
 import { AskForm } from "../customer/Questions";
@@ -75,10 +77,12 @@ function TicketItem({ ticket, orgId }: { ticket: TicketT; orgId: string }) {
 	const [reply, setReply] = useState("");
 	// One id per reply: a retry posts it once, a new one goes after it is sent.
 	const [id, setId] = useState(draftId);
-	const mutation = useAccountsMutation("staffReplyTicket", {
-		orgId,
-		ticketId: ticket.id,
-	});
+	const mutation = useAccountsMutation(
+		"staffReplyTicket",
+		{ orgId, ticketId: ticket.id },
+		undefined,
+		true,
+	);
 	const send = (close = false) => {
 		const body = reply;
 		mutation.mutate(
@@ -156,6 +160,21 @@ function TicketItem({ ticket, orgId }: { ticket: TicketT; orgId: string }) {
 								value={reply}
 								onChange={(e) => setReply(e.currentTarget.value)}
 							/>
+							{mutation.error &&
+								(sentBefore(mutation.error) ? (
+									<SentBefore>
+										<Trans>
+											Your earlier reply was sent. Send again to add this edit
+											as a new reply.
+										</Trans>
+									</SentBefore>
+								) : (
+									<ErrorNotice
+										error={mutation.error}
+										onRetry={() => send(mutation.variables?.body?.close)}
+										inSupport
+									/>
+								))}
 							<Group justify="flex-end" gap="xs">
 								<Button
 									variant="default"

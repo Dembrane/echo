@@ -19,6 +19,7 @@ import {
 	staffMe,
 	staffTicket,
 } from "../testing";
+import { emitAuthCacheBoundary } from "@/lib/authCacheBoundary";
 import type { InboxListRow } from "./api";
 
 vi.mock("@/hooks/useLanguage", () => ({
@@ -854,6 +855,35 @@ it("keeps the draft and its mode through a reload of this tab", async () => {
 	expect(modeShown()).toEqual(["Internal note"]);
 });
 
+it("after a reload, says once that a draft's images were not kept", async () => {
+	show(three(), "/en-US/admin/support/t1?queue=all");
+	fireEvent.change(await screen.findByLabelText("Message"), {
+		target: { value: "See the logs." },
+	});
+	fireEvent.paste(box(), { clipboardData: { files: [png("logs.png")] } });
+	expect(await screen.findByRole("img", { name: "logs.png" })).toBeTruthy();
+	cleanup();
+	// A reload: the tab's storage stays, the page's images go.
+	const kept = { ...sessionStorage };
+	emitAuthCacheBoundary();
+	for (const [k, v] of Object.entries(kept)) sessionStorage.setItem(k, v);
+	show(three(), "/en-US/admin/support/t1?queue=all");
+	expect(await screen.findByLabelText("Message")).toHaveProperty(
+		"value",
+		"See the logs.",
+	);
+	expect(screen.getByTestId("support-images-lost").textContent).toBe(
+		"Your image was not kept when the page reloaded. Add it again.",
+	);
+	cleanup();
+	show(three(), "/en-US/admin/support/t1?queue=all");
+	expect(await screen.findByLabelText("Message")).toHaveProperty(
+		"value",
+		"See the logs.",
+	);
+	expect(screen.queryByTestId("support-images-lost")).toBeNull();
+});
+
 it("keeps a draft's images across tickets, sends them with it, then starts an empty note", async () => {
 	const calls = show(three(), "/en-US/admin/support/t1?queue=all");
 	fireEvent.click(await screen.findByRole("tab", { name: "Internal note" }));
@@ -1091,6 +1121,39 @@ it("shows more of the list at its end, page by page, until none is left", async 
 		await within(queue).findByRole("button", { name: "Show more" }),
 	);
 	await waitFor(() => expect(rowTo("t3")).toBeTruthy());
+});
+
+it("a ticket that moved up while paging shows once, where it is now", async () => {
+	const pages: Record<string, object> = {
+		"": {
+			more: true,
+			next: "c2",
+			org: null,
+			tickets: [
+				row({ id: "t1", number: 1, subject: "First" }),
+				row({ id: "t2", number: 2, subject: "Second" }),
+			],
+		},
+		c2: {
+			more: false,
+			next: null,
+			org: null,
+			tickets: [
+				row({ id: "t2", number: 2, subject: "Second, before" }),
+				row({ id: "t3", number: 3, subject: "Third" }),
+			],
+		},
+	};
+	show([], "/en-US/admin/support?queue=all", null, (c) =>
+		c.path.startsWith("/v2/admin/support/tickets?")
+			? pages[new URL(c.path, "http://x").searchParams.get("before") ?? ""]
+			: undefined,
+	);
+	expect(await screen.findByText("Second")).toBeTruthy();
+	fireEvent.click(screen.getByRole("button", { name: "Show more" }));
+	expect(await screen.findByText("Third")).toBeTruthy();
+	expect(screen.queryByText("Second, before")).toBeNull();
+	expect(screen.getAllByTestId("support-inbox-row")).toHaveLength(3);
 });
 
 it("keeps what staff typed while a reply was sending, once they come back after moving on", async () => {

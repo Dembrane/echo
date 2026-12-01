@@ -612,7 +612,7 @@ msgstr "Kan bewerken"
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:266
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:329
 #: src/features/accounts/customer/WhoSigns.tsx:517
-#: src/features/accounts/customer/Questions.tsx:93
+#: src/features/accounts/customer/Questions.tsx:96
 #: src/features/accounts/customer/BillingForm.tsx:551
 #: src/features/accounts/customer/room/FirstVisitQuestion.tsx:100
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:428
@@ -891,7 +891,7 @@ msgid "Custom"
 msgstr "Maatwerk"
 
 #: src/features/accounts/format.ts:121
-#: src/features/accounts/staff/Questions.tsx:142
+#: src/features/accounts/staff/Questions.tsx:146
 #: src/features/accounts/staff/AccountCardRoute.tsx:1022
 msgid "Customer"
 msgstr "Klant"
@@ -1674,7 +1674,7 @@ msgstr "Mag je ook verwerkingsafspraken maken voor je organisatie?"
 msgid "Members"
 msgstr "Leden"
 
-#: src/features/accounts/customer/Questions.tsx:72
+#: src/features/accounts/customer/Questions.tsx:74
 msgid "Message"
 msgstr "Bericht"
 
@@ -1717,7 +1717,7 @@ msgstr "Nieuwe demo"
 msgid "New demo | dembrane"
 msgstr "Nieuwe demo | dembrane"
 
-#: src/features/accounts/staff/Questions.tsx:46
+#: src/features/accounts/staff/Questions.tsx:48
 msgid "New message"
 msgstr "Nieuw bericht"
 
@@ -1809,7 +1809,7 @@ msgstr "Geen opties gekozen. Totaal {total} incl. btw."
 msgid "No organisations match."
 msgstr "Geen organisaties gevonden."
 
-#: src/features/accounts/staff/Questions.tsx:57
+#: src/features/accounts/staff/Questions.tsx:59
 msgid "No questions yet."
 msgstr "Nog geen vragen."
 
@@ -2366,7 +2366,7 @@ msgstr "Vraag gesteld"
 msgid "Question sent. Follow it on <0>Support</0>."
 msgstr "Vraag verstuurd. Volg het via <0>Support</0>."
 
-#: src/features/accounts/staff/Questions.tsx:36
+#: src/features/accounts/staff/Questions.tsx:38
 msgid "Questions"
 msgstr "Vragen"
 
@@ -2478,8 +2478,8 @@ msgstr "In plaats van {now}"
 msgid "Replies come by email and in Support."
 msgstr "Je ontvangt antwoorden via e-mail en in Support."
 
-#: src/features/accounts/staff/Questions.tsx:151
-#: src/features/accounts/staff/Questions.tsx:176
+#: src/features/accounts/staff/Questions.tsx:155
+#: src/features/accounts/staff/Questions.tsx:195
 #: src/features/accounts/customer/NextSteps.tsx:342
 msgid "Reply"
 msgstr "Antwoorden"
@@ -2488,7 +2488,7 @@ msgstr "Antwoorden"
 #~ msgid "Reply and close"
 #~ msgstr "Antwoorden en sluiten"
 
-#: src/features/accounts/staff/Questions.tsx:167
+#: src/features/accounts/staff/Questions.tsx:186
 msgid "Reply and resolve"
 msgstr "Beantwoorden en afronden"
 
@@ -2628,7 +2628,7 @@ msgstr "Kies een veld om soort, label en verplicht in te stellen. Sleep om te ve
 
 #: src/features/accounts/staff/EmailCustomerModal.tsx:131
 #: src/features/accounts/staff/AccountCardRoute.tsx:264
-#: src/features/accounts/customer/Questions.tsx:101
+#: src/features/accounts/customer/Questions.tsx:104
 #: src/features/accounts/customer/NextSteps.tsx:679
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:289
 msgid "Send"
@@ -2970,7 +2970,7 @@ msgstr "Stap {count} van 2"
 
 #: src/features/accounts/staff/SendOfferModals.tsx:156
 #: src/features/accounts/staff/SendOfferModals.tsx:168
-#: src/features/accounts/customer/Questions.tsx:64
+#: src/features/accounts/customer/Questions.tsx:66
 msgid "Subject"
 msgstr "Onderwerp"
 
@@ -3632,7 +3632,7 @@ msgstr "We hebben {offerName} op {offerEmail} een link gemaild om de offerte te 
 msgid "We found you in the Peppol directory ({id})."
 msgstr "We hebben je gevonden in de Peppol-directory ({id})."
 
-#: src/features/accounts/customer/Questions.tsx:83
+#: src/features/accounts/customer/Questions.tsx:86
 msgid "We got your earlier version of this question. Send again to send this version as a new question."
 msgstr "We hebben je eerdere versie van deze vraag ontvangen. Verstuur opnieuw om deze versie als een nieuwe vraag te versturen."
 
@@ -3766,7 +3766,7 @@ msgstr "Ingetrokken"
 msgid "Workspace"
 msgstr "Werkruimte"
 
-#: src/features/accounts/staff/Questions.tsx:152
+#: src/features/accounts/staff/Questions.tsx:156
 msgid "Write a reply"
 msgstr "Schrijf een antwoord"
 
@@ -3883,6 +3883,10 @@ msgstr "Je browser kon dit document niet tonen. Probeer het opnieuw, of open de 
 msgid "Your choice"
 msgstr "Uw keuze"
 
+#: src/features/accounts/staff/Questions.tsx:166
+msgid "Your earlier reply was sent. Send again to add this edit as a new reply."
+msgstr "Je eerdere reactie is verstuurd. Verstuur opnieuw om deze bewerking als nieuwe reactie toe te voegen."
+
 #: src/features/accounts/signing/SignatureCapture.tsx:316
 msgid "Your initials"
 msgstr "Je paraaf"
@@ -3915,7 +3919,7 @@ msgstr "Je eigen regel (optioneel)"
 msgid "Your PO number is empty."
 msgstr "Je PO-nummer is leeg."
 
-#: src/features/accounts/customer/Questions.tsx:72
+#: src/features/accounts/customer/Questions.tsx:74
 msgid "Your question"
 msgstr "Je vraag"
 

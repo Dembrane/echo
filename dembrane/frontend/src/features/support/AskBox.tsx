@@ -37,7 +37,7 @@ import {
 	workspaceOption,
 } from "./labels";
 import { type Compose, pageUrl } from "./origin";
-import { LostImages, SentBefore } from "./parts";
+import { DraftFields, LostImages, SentBefore } from "./parts";
 import { listOf, SentAlong } from "./SentAlong";
 import classes from "./support.module.css";
 import { useRecentThings, useTrail } from "./trail";
@@ -158,81 +158,83 @@ export function AskBox({
 
 	return (
 		<section ref={box} aria-label={t`New ticket`} className={classes.ask}>
-			<TextInput
-				ref={subjectField}
-				label={t`Subject`}
-				placeholder={t`What do you need help with?`}
-				size="md"
-				value={subject}
-				onChange={(e) => ask.set({ subject: e.currentTarget.value })}
-				maxLength={255}
-				classNames={{ input: classes.askInput, label: classes.askLabel }}
-			/>
-			{/* Details beside what it is and where; stacked when the page is narrow. */}
-			<div className={classes.askGrid}>
-				<Textarea
-					ref={details}
-					label={t`Details`}
-					placeholder={t`Tell us more. What did you expect, what happened?`}
+			<DraftFields ready={ask.ready}>
+				<TextInput
+					ref={subjectField}
+					label={t`Subject`}
+					placeholder={t`What do you need help with?`}
+					size="md"
+					value={subject}
+					onChange={(e) => ask.set({ subject: e.currentTarget.value })}
+					maxLength={255}
 					classNames={{ input: classes.askInput, label: classes.askLabel }}
-					value={body}
-					onChange={(e) => ask.set({ body: e.currentTarget.value })}
-					onPaste={images.onPaste}
-					autosize
-					minRows={5}
-					maxRows={14}
-					maxLength={8000}
 				/>
-				<div className={classes.askSide}>
-					<div className={classes.askField}>
-						<Text size="xs" c="dimmed" id="support-ask-kind">
-							<Trans>What is it?</Trans>
-						</Text>
-						{/* One radio group: a single Tab stop, arrow keys move the choice. */}
-						<SegmentedControl
-							ref={kind}
-							aria-labelledby="support-ask-kind"
-							data={TOPIC_ORDER.map((k) => ({
-								label: categoryLabel(k),
-								value: k,
-							}))}
-							value={topic ?? ""}
-							onChange={(v) => ask.set({ topic: v })}
-							radius={0}
-							size="xs"
-							fullWidth
-							className={classes.askKind}
-							data-unset={topic === null || undefined}
-						/>
-					</div>
-					{places.length > 0 && (
+				{/* Details beside what it is and where; stacked when the page is narrow. */}
+				<div className={classes.askGrid}>
+					<Textarea
+						ref={details}
+						label={t`Details`}
+						placeholder={t`Tell us more. What did you expect, what happened?`}
+						classNames={{ input: classes.askInput, label: classes.askLabel }}
+						value={body}
+						onChange={(e) => ask.set({ body: e.currentTarget.value })}
+						onPaste={images.onPaste}
+						autosize
+						minRows={5}
+						maxRows={14}
+						maxLength={8000}
+					/>
+					<div className={classes.askSide}>
 						<div className={classes.askField}>
-							<Text size="xs" c="dimmed" id="support-ask-where">
-								<Trans>Workspace</Trans>
+							<Text size="xs" c="dimmed" id="support-ask-kind">
+								<Trans>What is it?</Trans>
 							</Text>
-							<Select
-								aria-labelledby="support-ask-where"
-								data={places.map(workspaceOption)}
-								value={where}
-								onChange={(v) => ask.set({ workspace: v ?? "" })}
-								allowDeselect={false}
-								classNames={{
-									input: `${classes.askInput} ${where ? classes.askPicked : ""}`,
-								}}
+							{/* One radio group: a single Tab stop, arrow keys move the choice. */}
+							<SegmentedControl
+								ref={kind}
+								aria-labelledby="support-ask-kind"
+								data={TOPIC_ORDER.map((k) => ({
+									label: categoryLabel(k),
+									value: k,
+								}))}
+								value={topic ?? ""}
+								onChange={(v) => ask.set({ topic: v })}
+								radius={0}
+								size="xs"
+								fullWidth
+								className={classes.askKind}
+								data-unset={topic === null || undefined}
 							/>
 						</div>
-					)}
+						{places.length > 0 && (
+							<div className={classes.askField}>
+								<Text size="xs" c="dimmed" id="support-ask-where">
+									<Trans>Workspace</Trans>
+								</Text>
+								<Select
+									aria-labelledby="support-ask-where"
+									data={places.map(workspaceOption)}
+									value={where}
+									onChange={(v) => ask.set({ workspace: v ?? "" })}
+									allowDeselect={false}
+									classNames={{
+										input: `${classes.askInput} ${where ? classes.askPicked : ""}`,
+									}}
+								/>
+							</div>
+						)}
+					</div>
 				</div>
-			</div>
-			<ImageDraftList drafts={images} />
-			<LostImages count={ask.lostImages} />
-			{/* Images: the whole area picks or takes dropped images. */}
-			<ImageDropArea drafts={images} className={classes.askImages} />
-			<AboutPicker
-				things={things}
-				chosen={about}
-				onChoose={(path) => ask.set({ about: path ?? NOTHING })}
-			/>
+				<ImageDraftList drafts={images} />
+				<LostImages count={ask.lostImages} />
+				{/* Images: the whole area picks or takes dropped images. */}
+				<ImageDropArea drafts={images} className={classes.askImages} />
+				<AboutPicker
+					things={things}
+					chosen={about}
+					onChoose={(path) => ask.set({ about: path ?? NOTHING })}
+				/>
+			</DraftFields>
 			{unknownPlaces && (
 				<Alert color="red" icon={<WarningCircleIcon size={20} />}>
 					<Group gap="sm" wrap="wrap">

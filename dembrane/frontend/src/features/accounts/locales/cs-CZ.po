@@ -612,7 +612,7 @@ msgstr "Může upravovat"
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:266
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:329
 #: src/features/accounts/customer/WhoSigns.tsx:517
-#: src/features/accounts/customer/Questions.tsx:93
+#: src/features/accounts/customer/Questions.tsx:96
 #: src/features/accounts/customer/BillingForm.tsx:551
 #: src/features/accounts/customer/room/FirstVisitQuestion.tsx:100
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:428
@@ -891,7 +891,7 @@ msgid "Custom"
 msgstr "Na míru"
 
 #: src/features/accounts/format.ts:121
-#: src/features/accounts/staff/Questions.tsx:142
+#: src/features/accounts/staff/Questions.tsx:146
 #: src/features/accounts/staff/AccountCardRoute.tsx:1022
 msgid "Customer"
 msgstr "Zákazník"
@@ -1674,7 +1674,7 @@ msgstr "Můžete také odsouhlasit zpracování údajů za vaši organizaci?"
 msgid "Members"
 msgstr "Members"
 
-#: src/features/accounts/customer/Questions.tsx:72
+#: src/features/accounts/customer/Questions.tsx:74
 msgid "Message"
 msgstr "Zpráva"
 
@@ -1717,7 +1717,7 @@ msgstr "Nové demo"
 msgid "New demo | dembrane"
 msgstr "Nové demo | dembrane"
 
-#: src/features/accounts/staff/Questions.tsx:46
+#: src/features/accounts/staff/Questions.tsx:48
 msgid "New message"
 msgstr "Nová zpráva"
 
@@ -1809,7 +1809,7 @@ msgstr "Žádné možnosti nevybrány. Celkem {total} vč. DPH."
 msgid "No organisations match."
 msgstr "Žádné odpovídající organizace."
 
-#: src/features/accounts/staff/Questions.tsx:57
+#: src/features/accounts/staff/Questions.tsx:59
 msgid "No questions yet."
 msgstr "Zatím žádné otázky."
 
@@ -2366,7 +2366,7 @@ msgstr "Dotaz otevřen"
 msgid "Question sent. Follow it on <0>Support</0>."
 msgstr "Dotaz odeslán. Sledujte jej v sekci <0>Podpora</0>."
 
-#: src/features/accounts/staff/Questions.tsx:36
+#: src/features/accounts/staff/Questions.tsx:38
 msgid "Questions"
 msgstr "Dotazy"
 
@@ -2478,8 +2478,8 @@ msgstr "Místo {now}"
 msgid "Replies come by email and in Support."
 msgstr "Odpovědi vám přijdou e-mailem a v Podpoře."
 
-#: src/features/accounts/staff/Questions.tsx:151
-#: src/features/accounts/staff/Questions.tsx:176
+#: src/features/accounts/staff/Questions.tsx:155
+#: src/features/accounts/staff/Questions.tsx:195
 #: src/features/accounts/customer/NextSteps.tsx:342
 msgid "Reply"
 msgstr "Odpovědět"
@@ -2488,7 +2488,7 @@ msgstr "Odpovědět"
 #~ msgid "Reply and close"
 #~ msgstr "Odpovědět a uzavřít"
 
-#: src/features/accounts/staff/Questions.tsx:167
+#: src/features/accounts/staff/Questions.tsx:186
 msgid "Reply and resolve"
 msgstr "Odpovědět a vyřešit"
 
@@ -2628,7 +2628,7 @@ msgstr "Vyberte pole a nastavte jeho typ, popisek a zda je povinné. Přetažen�
 
 #: src/features/accounts/staff/EmailCustomerModal.tsx:131
 #: src/features/accounts/staff/AccountCardRoute.tsx:264
-#: src/features/accounts/customer/Questions.tsx:101
+#: src/features/accounts/customer/Questions.tsx:104
 #: src/features/accounts/customer/NextSteps.tsx:679
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:289
 msgid "Send"
@@ -2970,7 +2970,7 @@ msgstr "Krok {count} ze 2"
 
 #: src/features/accounts/staff/SendOfferModals.tsx:156
 #: src/features/accounts/staff/SendOfferModals.tsx:168
-#: src/features/accounts/customer/Questions.tsx:64
+#: src/features/accounts/customer/Questions.tsx:66
 msgid "Subject"
 msgstr "Předmět"
 
@@ -3632,7 +3632,7 @@ msgstr "Poslali jsme {offerName} na {offerEmail} odkaz k podpisu nabídky."
 msgid "We found you in the Peppol directory ({id})."
 msgstr "Našli jsme vás v adresáři Peppol ({id})."
 
-#: src/features/accounts/customer/Questions.tsx:83
+#: src/features/accounts/customer/Questions.tsx:86
 msgid "We got your earlier version of this question. Send again to send this version as a new question."
 msgstr "Dřívější verzi této otázky jsme přijali. Chcete-li tuto verzi odeslat jako novou otázku, pošlete ji znovu."
 
@@ -3766,7 +3766,7 @@ msgstr "Vzato zpět"
 msgid "Workspace"
 msgstr "Pracovní prostor"
 
-#: src/features/accounts/staff/Questions.tsx:152
+#: src/features/accounts/staff/Questions.tsx:156
 msgid "Write a reply"
 msgstr "Napsat odpověď"
 
@@ -3883,6 +3883,10 @@ msgstr "Váš prohlížeč nemohl tento dokument zobrazit. Zkuste to znovu nebo 
 msgid "Your choice"
 msgstr "Vaše volba"
 
+#: src/features/accounts/staff/Questions.tsx:166
+msgid "Your earlier reply was sent. Send again to add this edit as a new reply."
+msgstr "Vaše předchozí odpověď byla odeslána. Odešlete ji znovu, pokud chcete tuto úpravu přidat jako novou odpověď."
+
 #: src/features/accounts/signing/SignatureCapture.tsx:316
 msgid "Your initials"
 msgstr "Vaše iniciály"
@@ -3915,7 +3919,7 @@ msgstr "Vlastní řádek (nepovinné)"
 msgid "Your PO number is empty."
 msgstr "Číslo objednávky je prázdné."
 
-#: src/features/accounts/customer/Questions.tsx:72
+#: src/features/accounts/customer/Questions.tsx:74
 msgid "Your question"
 msgstr "Váš dotaz"
 

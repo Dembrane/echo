@@ -612,7 +612,7 @@ msgstr "Peut modifier"
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:266
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:329
 #: src/features/accounts/customer/WhoSigns.tsx:517
-#: src/features/accounts/customer/Questions.tsx:93
+#: src/features/accounts/customer/Questions.tsx:96
 #: src/features/accounts/customer/BillingForm.tsx:551
 #: src/features/accounts/customer/room/FirstVisitQuestion.tsx:100
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:428
@@ -891,7 +891,7 @@ msgid "Custom"
 msgstr "Sur mesure"
 
 #: src/features/accounts/format.ts:121
-#: src/features/accounts/staff/Questions.tsx:142
+#: src/features/accounts/staff/Questions.tsx:146
 #: src/features/accounts/staff/AccountCardRoute.tsx:1022
 msgid "Customer"
 msgstr "Client"
@@ -1674,7 +1674,7 @@ msgstr "Pouvez-vous également accepter le traitement des données pour votre or
 msgid "Members"
 msgstr "Membres"
 
-#: src/features/accounts/customer/Questions.tsx:72
+#: src/features/accounts/customer/Questions.tsx:74
 msgid "Message"
 msgstr "Message"
 
@@ -1717,7 +1717,7 @@ msgstr "Nouvelle démo"
 msgid "New demo | dembrane"
 msgstr "Nouvelle démo | dembrane"
 
-#: src/features/accounts/staff/Questions.tsx:46
+#: src/features/accounts/staff/Questions.tsx:48
 msgid "New message"
 msgstr "Nouveau message"
 
@@ -1809,7 +1809,7 @@ msgstr "Aucune option choisie. Total {total} TTC."
 msgid "No organisations match."
 msgstr "Aucune organisation correspondante."
 
-#: src/features/accounts/staff/Questions.tsx:57
+#: src/features/accounts/staff/Questions.tsx:59
 msgid "No questions yet."
 msgstr "Aucune question pour l'instant."
 
@@ -2366,7 +2366,7 @@ msgstr "Question ouverte"
 msgid "Question sent. Follow it on <0>Support</0>."
 msgstr "Question envoyée. Suivez-la dans <0>Support</0>."
 
-#: src/features/accounts/staff/Questions.tsx:36
+#: src/features/accounts/staff/Questions.tsx:38
 msgid "Questions"
 msgstr "Questions"
 
@@ -2478,8 +2478,8 @@ msgstr "Remplace {now}"
 msgid "Replies come by email and in Support."
 msgstr "Les réponses arrivent par e-mail et dans Support."
 
-#: src/features/accounts/staff/Questions.tsx:151
-#: src/features/accounts/staff/Questions.tsx:176
+#: src/features/accounts/staff/Questions.tsx:155
+#: src/features/accounts/staff/Questions.tsx:195
 #: src/features/accounts/customer/NextSteps.tsx:342
 msgid "Reply"
 msgstr "Répondre"
@@ -2488,7 +2488,7 @@ msgstr "Répondre"
 #~ msgid "Reply and close"
 #~ msgstr "Répondre et fermer"
 
-#: src/features/accounts/staff/Questions.tsx:167
+#: src/features/accounts/staff/Questions.tsx:186
 msgid "Reply and resolve"
 msgstr "Répondre et résoudre"
 
@@ -2628,7 +2628,7 @@ msgstr "Sélectionnez un champ pour définir son type, son libellé et s'il est 
 
 #: src/features/accounts/staff/EmailCustomerModal.tsx:131
 #: src/features/accounts/staff/AccountCardRoute.tsx:264
-#: src/features/accounts/customer/Questions.tsx:101
+#: src/features/accounts/customer/Questions.tsx:104
 #: src/features/accounts/customer/NextSteps.tsx:679
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:289
 msgid "Send"
@@ -2970,7 +2970,7 @@ msgstr "Étape {count} sur 2"
 
 #: src/features/accounts/staff/SendOfferModals.tsx:156
 #: src/features/accounts/staff/SendOfferModals.tsx:168
-#: src/features/accounts/customer/Questions.tsx:64
+#: src/features/accounts/customer/Questions.tsx:66
 msgid "Subject"
 msgstr "Objet"
 
@@ -3632,7 +3632,7 @@ msgstr "Nous avons envoyé à {offerName} ({offerEmail}) un lien pour signer l�
 msgid "We found you in the Peppol directory ({id})."
 msgstr "Nous vous avons trouvé dans l’annuaire Peppol ({id})."
 
-#: src/features/accounts/customer/Questions.tsx:83
+#: src/features/accounts/customer/Questions.tsx:86
 msgid "We got your earlier version of this question. Send again to send this version as a new question."
 msgstr "Nous avons bien reçu votre version précédente de cette question. Envoyez à nouveau pour envoyer cette version comme une nouvelle question."
 
@@ -3766,7 +3766,7 @@ msgstr "Retiré"
 msgid "Workspace"
 msgstr "Espace de travail"
 
-#: src/features/accounts/staff/Questions.tsx:152
+#: src/features/accounts/staff/Questions.tsx:156
 msgid "Write a reply"
 msgstr "Rédiger une réponse"
 
@@ -3883,6 +3883,10 @@ msgstr "Votre navigateur n'a pas pu afficher ce document. Réessayez ou ouvrez l
 msgid "Your choice"
 msgstr "Votre choix"
 
+#: src/features/accounts/staff/Questions.tsx:166
+msgid "Your earlier reply was sent. Send again to add this edit as a new reply."
+msgstr "Votre réponse précédente a été envoyée. Renvoyez-la pour ajouter cette modification en tant que nouvelle réponse."
+
 #: src/features/accounts/signing/SignatureCapture.tsx:316
 msgid "Your initials"
 msgstr "Vos initiales"
@@ -3915,7 +3919,7 @@ msgstr "Votre propre ligne (facultatif)"
 msgid "Your PO number is empty."
 msgstr "Votre numéro de bon de commande est vide."
 
-#: src/features/accounts/customer/Questions.tsx:72
+#: src/features/accounts/customer/Questions.tsx:74
 msgid "Your question"
 msgstr "Votre question"
 

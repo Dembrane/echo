@@ -30,7 +30,7 @@ import {
 import { clientContext } from "@/features/support/client";
 import { useDraft } from "@/features/support/draft";
 import { categoryLabel } from "@/features/support/labels";
-import { LostImages } from "@/features/support/parts";
+import { DraftFields, LostImages } from "@/features/support/parts";
 import { SentAlong } from "@/features/support/SentAlong";
 import { useTrail } from "@/features/support/trail";
 import { ApiRequestError } from "@/lib/errors/read";
@@ -182,34 +182,36 @@ export const ReportIssueModal = ({
 			data-testid="report-issue-modal"
 		>
 			<Stack>
-				<Radio.Group
-					label={<Trans>What is it about?</Trans>}
-					value={category}
-					onChange={(v) => draft.set({ category: v })}
-				>
-					<Group mt="xs">
-						{CATEGORIES.map((k) => (
-							<Radio key={k} value={k} label={categoryLabel(k)} />
-						))}
-					</Group>
-				</Radio.Group>
-				{voice.errorKind && (
-					<VoiceInputError
-						kind={voice.errorKind}
-						onDismiss={voice.dismissError}
+				<DraftFields ready={draft.ready}>
+					<Radio.Group
+						label={<Trans>What is it about?</Trans>}
+						value={category}
+						onChange={(v) => draft.set({ category: v })}
+					>
+						<Group mt="xs">
+							{CATEGORIES.map((k) => (
+								<Radio key={k} value={k} label={categoryLabel(k)} />
+							))}
+						</Group>
+					</Radio.Group>
+					{voice.errorKind && (
+						<VoiceInputError
+							kind={voice.errorKind}
+							onDismiss={voice.dismissError}
+						/>
+					)}
+					<VoiceTextField
+						value={message}
+						onChange={(v) => draft.set({ message: v })}
+						onPaste={images.onPaste}
+						voice={voice}
+						ariaLabel={t`Your feedback`}
+						placeholder={t`What should we know? Paste a screenshot here to attach it`}
+						maxLength={MAX_MESSAGE_CHARS}
+						maxRows={MAX_MESSAGE_ROWS}
+						testIdPrefix="report-issue"
 					/>
-				)}
-				<VoiceTextField
-					value={message}
-					onChange={(v) => draft.set({ message: v })}
-					onPaste={images.onPaste}
-					voice={voice}
-					ariaLabel={t`Your feedback`}
-					placeholder={t`What should we know? Paste a screenshot here to attach it`}
-					maxLength={MAX_MESSAGE_CHARS}
-					maxRows={MAX_MESSAGE_ROWS}
-					testIdPrefix="report-issue"
-				/>
+				</DraftFields>
 				<ImageDraftList drafts={images} />
 				<LostImages count={draft.lostImages} />
 				<Group justify="flex-start" gap="sm">
