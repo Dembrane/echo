@@ -131,14 +131,14 @@ run("share gate across project creation, cloning, org rename, and unlock endpoin
       headers: unconfirmed.ownerHeaders,
       body: JSON.stringify({ name: "Draft 1", language: "en" }),
     });
-    expect(r1.status).toBe(201);
+    expect(r1.status).toBe(200);
     const p1 = (await r1.json()) as { id: string };
     const [row1] = await sql`select is_share_gate_pending from project where id = ${p1.id}`;
     expect(row1?.is_share_gate_pending).toBe(true);
 
     // 2. Clone under unconfirmed org -> also locked (even if source were unlocked)
     await sql`update project set is_share_gate_pending = false where id = ${p1.id}`;
-    const rClone1 = await app.request(`/api/v1/projects/${p1.id}/clone`, {
+    const rClone1 = await app.request(`/api/projects/${p1.id}/clone`, {
       method: "POST",
       headers: unconfirmed.ownerHeaders,
       body: JSON.stringify({ name: "Clone 1" }),
@@ -154,12 +154,12 @@ run("share gate across project creation, cloning, org rename, and unlock endpoin
       headers: confirmed.ownerHeaders,
       body: JSON.stringify({ name: "Open 1", language: "en" }),
     });
-    expect(r2.status).toBe(201);
+    expect(r2.status).toBe(200);
     const p2 = (await r2.json()) as { id: string };
     const [row2] = await sql`select is_share_gate_pending from project where id = ${p2.id}`;
     expect(row2?.is_share_gate_pending).toBe(false);
 
-    const rClone2 = await app.request(`/api/v1/projects/${p2.id}/clone`, {
+    const rClone2 = await app.request(`/api/projects/${p2.id}/clone`, {
       method: "POST",
       headers: confirmed.ownerHeaders,
       body: JSON.stringify({ name: "Clone 2" }),
@@ -176,7 +176,7 @@ run("share gate across project creation, cloning, org rename, and unlock endpoin
       confirmed: false,
     });
 
-    const renameRes = await app.request(`/api/v2/organisations/${orgId}`, {
+    const renameRes = await app.request(`/api/v2/orgs/${orgId}`, {
       method: "PATCH",
       headers: ownerHeaders,
       body: JSON.stringify({ name: "Civic Lab" }),
@@ -193,7 +193,7 @@ run("share gate across project creation, cloning, org rename, and unlock endpoin
       headers: ownerHeaders,
       body: JSON.stringify({ name: "After Rename", language: "en" }),
     });
-    expect(createRes.status).toBe(201);
+    expect(createRes.status).toBe(200);
     const created = (await createRes.json()) as { id: string };
     const [projRow] = await sql`select is_share_gate_pending from project where id = ${created.id}`;
     expect(projRow?.is_share_gate_pending).toBe(false);
@@ -210,10 +210,11 @@ run("share gate across project creation, cloning, org rename, and unlock endpoin
       headers: ownerHeaders,
       body: JSON.stringify({ name: "Town Hall", language: "en" }),
     });
+    expect(createRes.status).toBe(200);
     const { id: projectId } = (await createRes.json()) as { id: string };
 
-    // Cannot bypass via PATCH /api/v2/projects/:id
-    const patchRes = await app.request(`/api/v2/projects/${projectId}`, {
+    // Cannot bypass via PATCH /api/v2/bff/projects/:id
+    const patchRes = await app.request(`/api/v2/bff/projects/${projectId}`, {
       method: "PATCH",
       headers: ownerHeaders,
       body: JSON.stringify({ is_share_gate_pending: false, name: "Town Hall Renamed" }),
