@@ -49,8 +49,9 @@ const config: LinguiConfig = {
 			path: "<rootDir>/src/components/project/portal-editor/locales/{locale}",
 		},
 		{
-			// The time-outs an organisation sets and the ones that apply to a person, loaded
-			// when either section shows (src/components/timeouts/i18n.ts).
+			// The time-outs an organisation sets, the ones that apply to a person and the
+			// warnings before one, loaded when signed in or when a section shows
+			// (src/components/timeouts/i18n.ts).
 			include: ["<rootDir>/src/components/timeouts"],
 			path: "<rootDir>/src/components/timeouts/locales/{locale}",
 		},

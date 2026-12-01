@@ -41,6 +41,10 @@ msgstr "Durée maximale de connexion"
 msgid "Off"
 msgstr "Désactivé"
 
+#: src/components/timeouts/SessionTimeoutWarnings.tsx:56
+msgid "OK"
+msgstr "OK"
+
 #: src/components/timeouts/SessionPolicySettings.tsx:143
 msgid "Save"
 msgstr "Enregistrer"
@@ -69,7 +73,27 @@ msgstr "Déconnexion {absolute} après la connexion."
 msgid "Signed out after {idle} without activity."
 msgstr "Déconnexion après {idle} sans activité."
 
+#: src/components/timeouts/SessionTimeoutWarnings.tsx:27
+msgid "Stay signed in"
+msgstr "Rester connecté"
+
+#: src/components/timeouts/SessionTimeoutWarnings.tsx:17
+msgid "Still there?"
+msgstr "Toujours là ?"
+
 #: src/components/timeouts/SessionPolicySettings.tsx:168
 #: src/components/timeouts/SessionLimits.tsx:30
 msgid "Time-outs"
 msgstr "Délais d'expiration"
+
+#: src/components/timeouts/SessionTimeoutWarnings.tsx:23
+msgid "You will be signed out in {left} without activity."
+msgstr "Sans activité, vous serez déconnecté dans {left}."
+
+#: src/components/timeouts/SessionTimeoutWarnings.tsx:46
+msgid "You will be signed out soon"
+msgstr "Vous allez bientôt être déconnecté"
+
+#: src/components/timeouts/SessionTimeoutWarnings.tsx:52
+msgid "Your session ends in {left}. Save your work."
+msgstr "Votre session se termine dans {left}. Enregistrez votre travail."

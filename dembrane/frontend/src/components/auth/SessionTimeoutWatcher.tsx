@@ -1,8 +1,10 @@
-import { t } from "@lingui/core/macro";
-import { Trans } from "@lingui/react/macro";
-import { Button, Group, Modal, Stack, Text } from "@mantine/core";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
+import { useTimeoutsCatalog } from "@/components/timeouts/i18n";
+import {
+	AbsoluteWarning,
+	IdleWarning,
+} from "@/components/timeouts/SessionTimeoutWarnings";
 import { readApiError } from "@/lib/errors/read";
 import {
 	type ActivityTracker,
@@ -61,6 +63,8 @@ export function countdown(ms: number): string {
  */
 export const SessionTimeoutWatcher = () => {
 	const queryClient = useQueryClient();
+	// Loaded with the page, so a warning has its words when it is due.
+	const worded = useTimeoutsCatalog();
 	const tracker = useRef<ActivityTracker | null>(null);
 	const [now, setNow] = useState(() => Date.now());
 	// The sign-in whose end-of-session warning the person has closed.
@@ -161,55 +165,19 @@ export const SessionTimeoutWatcher = () => {
 	}, [data, now, refetch]);
 
 	const warning = data ? warningFor(data, now) : null;
-	if (!warning) return null;
+	if (!warning || !worded) return null;
 	const left = countdown(warning.left);
 
-	if (warning.kind === "idle") {
-		const stay = () => tracker.current?.pingNow();
+	if (warning.kind === "idle")
 		return (
-			<Modal
-				opened
-				onClose={stay}
-				withCloseButton={false}
-				title={t`Still there?`}
-				zIndex={1000}
-				data-testid="session-idle-warning"
-			>
-				<Stack gap="md">
-					<Text size="sm">
-						<Trans>You will be signed out in {left} without activity.</Trans>
-					</Text>
-					<Group>
-						<Button variant="filled" onClick={stay}>
-							<Trans>Stay signed in</Trans>
-						</Button>
-					</Group>
-				</Stack>
-			</Modal>
+			<IdleWarning left={left} onStay={() => tracker.current?.pingNow()} />
 		);
-	}
 
 	if (seen === data?.absolute_expires_at) return null;
-	const close = () => setSeen(data?.absolute_expires_at ?? null);
 	return (
-		<Modal
-			opened
-			onClose={close}
-			withCloseButton={false}
-			title={t`You will be signed out soon`}
-			zIndex={1000}
-			data-testid="session-absolute-warning"
-		>
-			<Stack gap="md">
-				<Text size="sm">
-					<Trans>Your session ends in {left}. Save your work.</Trans>
-				</Text>
-				<Group>
-					<Button variant="filled" onClick={close}>
-						<Trans>OK</Trans>
-					</Button>
-				</Group>
-			</Stack>
-		</Modal>
+		<AbsoluteWarning
+			left={left}
+			onClose={() => setSeen(data?.absolute_expires_at ?? null)}
+		/>
 	);
 };

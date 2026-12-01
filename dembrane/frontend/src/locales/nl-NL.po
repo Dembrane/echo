@@ -10363,10 +10363,6 @@ msgstr "Uit: kosten worden geregistreerd, niemand wordt geblokkeerd"
 msgid "Offline"
 msgstr "Offline"
 
-#: src/components/auth/SessionTimeoutWatcher.tsx:209
-msgid "OK"
-msgstr "OK"
-
 #: src/components/conversation/useConversationList.ts:24
 msgid "Oldest first"
 msgstr "Oudste eerst"
@@ -14967,10 +14963,6 @@ msgstr "Status"
 msgid "Stay live for"
 msgstr "Blijft live gedurende"
 
-#: src/components/auth/SessionTimeoutWatcher.tsx:184
-msgid "Stay signed in"
-msgstr "Ingelogd blijven"
-
 #: src/components/release/releases.ts:217
 msgid "Stay signed in on two devices, such as your phone and laptop."
 msgstr "Blijf ingelogd op twee apparaten, zoals je telefoon en laptop."
@@ -15013,10 +15005,6 @@ msgstr "Lukt het nog steeds niet? Mail <0>{SUPPORT_EMAIL}</0> en we helpen je in
 #: src/routes/auth/CheckYourEmail.tsx:54
 msgid "Still stuck? Email <0>support@dembrane.com</0>."
 msgstr "Kom je er nog niet uit? Mail <0>support@dembrane.com</0>."
-
-#: src/components/auth/SessionTimeoutWatcher.tsx:174
-msgid "Still there?"
-msgstr "Ben je er nog?"
 
 #: src/routes/project/chat/ProjectChatRoute.tsx:800
 #: src/components/voice/VoiceTextField.tsx:93
@@ -19046,14 +19034,6 @@ msgstr "Je bent uitgelogd omdat je sessie de tijdslimiet heeft bereikt."
 msgid "You were trying to {action}."
 msgstr "Je wilde {action}."
 
-#: src/components/auth/SessionTimeoutWatcher.tsx:180
-msgid "You will be signed out in {left} without activity."
-msgstr "Zonder activiteit word je over {left} uitgelogd."
-
-#: src/components/auth/SessionTimeoutWatcher.tsx:199
-msgid "You will be signed out soon"
-msgstr "Je wordt zo uitgelogd"
-
 #. placeholder {0}: selectedIds.length
 #: src/components/workspace/DiscoverableWorkspaces.tsx:427
 msgid "You'll be added as an admin to {0} private workspaces. They'll appear in your sidebar right after."
@@ -19450,10 +19430,6 @@ msgstr "Je antwoord is opgeslagen. Je kunt dit tabblad sluiten. Je kunt ook de Q
 #: src/portal/components/conversation/ConversationMessages.tsx:228
 msgid "Your responses"
 msgstr "Je reacties"
-
-#: src/components/auth/SessionTimeoutWatcher.tsx:205
-msgid "Your session ends in {left}. Save your work."
-msgstr "Je sessie stopt over {left}. Sla je werk op."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/present.ts:60

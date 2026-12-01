@@ -41,6 +41,10 @@ msgstr "Longest time signed in"
 msgid "Off"
 msgstr "Off"
 
+#: src/components/timeouts/SessionTimeoutWarnings.tsx:56
+msgid "OK"
+msgstr "OK"
+
 #: src/components/timeouts/SessionPolicySettings.tsx:143
 msgid "Save"
 msgstr "Save"
@@ -69,7 +73,27 @@ msgstr "Signed out {absolute} after logging in."
 msgid "Signed out after {idle} without activity."
 msgstr "Signed out after {idle} without activity."
 
+#: src/components/timeouts/SessionTimeoutWarnings.tsx:27
+msgid "Stay signed in"
+msgstr "Stay signed in"
+
+#: src/components/timeouts/SessionTimeoutWarnings.tsx:17
+msgid "Still there?"
+msgstr "Still there?"
+
 #: src/components/timeouts/SessionPolicySettings.tsx:168
 #: src/components/timeouts/SessionLimits.tsx:30
 msgid "Time-outs"
 msgstr "Time-outs"
+
+#: src/components/timeouts/SessionTimeoutWarnings.tsx:23
+msgid "You will be signed out in {left} without activity."
+msgstr "You will be signed out in {left} without activity."
+
+#: src/components/timeouts/SessionTimeoutWarnings.tsx:46
+msgid "You will be signed out soon"
+msgstr "You will be signed out soon"
+
+#: src/components/timeouts/SessionTimeoutWarnings.tsx:52
+msgid "Your session ends in {left}. Save your work."
+msgstr "Your session ends in {left}. Save your work."

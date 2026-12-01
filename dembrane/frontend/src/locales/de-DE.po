@@ -10366,10 +10366,6 @@ msgstr "Aus: Kosten werden erfasst, niemand wird blockiert"
 msgid "Offline"
 msgstr "Offline"
 
-#: src/components/auth/SessionTimeoutWatcher.tsx:209
-msgid "OK"
-msgstr "OK"
-
 #: src/components/conversation/useConversationList.ts:24
 msgid "Oldest first"
 msgstr "Älteste zuerst"
@@ -14970,10 +14966,6 @@ msgstr "Status"
 msgid "Stay live for"
 msgstr "Live bleiben für"
 
-#: src/components/auth/SessionTimeoutWatcher.tsx:184
-msgid "Stay signed in"
-msgstr "Angemeldet bleiben"
-
 #: src/components/release/releases.ts:217
 msgid "Stay signed in on two devices, such as your phone and laptop."
 msgstr "Bleibe auf zwei Geräten angemeldet, etwa auf deinem Telefon und Laptop."
@@ -15016,10 +15008,6 @@ msgstr "Klappt es immer noch nicht? Schreib an <0>{SUPPORT_EMAIL}</0>, und wir h
 #: src/routes/auth/CheckYourEmail.tsx:54
 msgid "Still stuck? Email <0>support@dembrane.com</0>."
 msgstr "Kommst du nicht weiter? Schreibe an <0>support@dembrane.com</0>."
-
-#: src/components/auth/SessionTimeoutWatcher.tsx:174
-msgid "Still there?"
-msgstr "Sind Sie noch da?"
 
 #: src/routes/project/chat/ProjectChatRoute.tsx:800
 #: src/components/voice/VoiceTextField.tsx:93
@@ -19051,14 +19039,6 @@ msgstr "Sie wurden abgemeldet, da das Zeitlimit Ihrer Sitzung erreicht wurde."
 msgid "You were trying to {action}."
 msgstr "Du wolltest {action}."
 
-#: src/components/auth/SessionTimeoutWatcher.tsx:180
-msgid "You will be signed out in {left} without activity."
-msgstr "Ohne Aktivität werden Sie in {left} abgemeldet."
-
-#: src/components/auth/SessionTimeoutWatcher.tsx:199
-msgid "You will be signed out soon"
-msgstr "Sie werden bald abgemeldet"
-
 #. placeholder {0}: selectedIds.length
 #: src/components/workspace/DiscoverableWorkspaces.tsx:427
 msgid "You'll be added as an admin to {0} private workspaces. They'll appear in your sidebar right after."
@@ -19455,10 +19435,6 @@ msgstr "Deine Antwort wurde aufgezeichnet. Du kannst diesen Tab jetzt schließen
 #: src/portal/components/conversation/ConversationMessages.tsx:228
 msgid "Your responses"
 msgstr "Deine Antworten"
-
-#: src/components/auth/SessionTimeoutWatcher.tsx:205
-msgid "Your session ends in {left}. Save your work."
-msgstr "Ihre Sitzung endet in {left}. Bitte speichern Sie Ihre Änderungen."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/present.ts:60

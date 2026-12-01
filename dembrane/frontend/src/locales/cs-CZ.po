@@ -10366,10 +10366,6 @@ msgstr "Vypnuto: náklady se zaznamenávají, nikdo není blokován"
 msgid "Offline"
 msgstr "Offline"
 
-#: src/components/auth/SessionTimeoutWatcher.tsx:209
-msgid "OK"
-msgstr "OK"
-
 #: src/components/conversation/useConversationList.ts:24
 msgid "Oldest first"
 msgstr "Oldest first"
@@ -14970,10 +14966,6 @@ msgstr "Status"
 msgid "Stay live for"
 msgstr "Zůstat živě po dobu"
 
-#: src/components/auth/SessionTimeoutWatcher.tsx:184
-msgid "Stay signed in"
-msgstr "Zůstat přihlášený"
-
 #: src/components/release/releases.ts:217
 msgid "Stay signed in on two devices, such as your phone and laptop."
 msgstr "Zůstaňte přihlášeni na dvou zařízeních, například na telefonu a notebooku."
@@ -15016,10 +15008,6 @@ msgstr "Pořád to nejde? Napište na <0>{SUPPORT_EMAIL}</0> a pomůžeme vám s
 #: src/routes/auth/CheckYourEmail.tsx:54
 msgid "Still stuck? Email <0>support@dembrane.com</0>."
 msgstr "Still stuck? Email <0>support@dembrane.com</0>."
-
-#: src/components/auth/SessionTimeoutWatcher.tsx:174
-msgid "Still there?"
-msgstr "Jste tam ještě?"
 
 #: src/routes/project/chat/ProjectChatRoute.tsx:800
 #: src/components/voice/VoiceTextField.tsx:93
@@ -19051,14 +19039,6 @@ msgstr "Byli jste odhlášeni, protože vypršel časový limit vaší relace."
 msgid "You were trying to {action}."
 msgstr "Pokusili jste se {action}."
 
-#: src/components/auth/SessionTimeoutWatcher.tsx:180
-msgid "You will be signed out in {left} without activity."
-msgstr "Bez aktivity budete za {left} odhlášeni."
-
-#: src/components/auth/SessionTimeoutWatcher.tsx:199
-msgid "You will be signed out soon"
-msgstr "Brzy budete odhlášeni"
-
 #. placeholder {0}: selectedIds.length
 #: src/components/workspace/DiscoverableWorkspaces.tsx:427
 msgid "You'll be added as an admin to {0} private workspaces. They'll appear in your sidebar right after."
@@ -19455,10 +19435,6 @@ msgstr "Vaše odpověď byla zaznamenána. Tuto kartu můžete zavřít. Můžet
 #: src/portal/components/conversation/ConversationMessages.tsx:228
 msgid "Your responses"
 msgstr "Your responses"
-
-#: src/components/auth/SessionTimeoutWatcher.tsx:205
-msgid "Your session ends in {left}. Save your work."
-msgstr "Vaše relace skončí za {left}. Uložte si svou práci."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/present.ts:60

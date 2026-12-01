@@ -41,6 +41,10 @@ msgstr "Найдовший час у системі"
 msgid "Off"
 msgstr "Вимкнено"
 
+#: src/components/timeouts/SessionTimeoutWarnings.tsx:56
+msgid "OK"
+msgstr "Гаразд"
+
 #: src/components/timeouts/SessionPolicySettings.tsx:143
 msgid "Save"
 msgstr "Save"
@@ -69,7 +73,27 @@ msgstr "Вихід через {absolute} після входу."
 msgid "Signed out after {idle} without activity."
 msgstr "Вихід після {idle} без активності."
 
+#: src/components/timeouts/SessionTimeoutWarnings.tsx:27
+msgid "Stay signed in"
+msgstr "Залишитися в системі"
+
+#: src/components/timeouts/SessionTimeoutWarnings.tsx:17
+msgid "Still there?"
+msgstr "Ви ще тут?"
+
 #: src/components/timeouts/SessionPolicySettings.tsx:168
 #: src/components/timeouts/SessionLimits.tsx:30
 msgid "Time-outs"
 msgstr "Обмеження часу"
+
+#: src/components/timeouts/SessionTimeoutWarnings.tsx:23
+msgid "You will be signed out in {left} without activity."
+msgstr "Без активності Вас буде виведено з системи через {left}."
+
+#: src/components/timeouts/SessionTimeoutWarnings.tsx:46
+msgid "You will be signed out soon"
+msgstr "Невдовзі Вас буде виведено з системи"
+
+#: src/components/timeouts/SessionTimeoutWarnings.tsx:52
+msgid "Your session ends in {left}. Save your work."
+msgstr "Ваша сесія завершиться через {left}. Збережіть свою роботу."

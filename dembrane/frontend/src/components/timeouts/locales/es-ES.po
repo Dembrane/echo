@@ -41,6 +41,10 @@ msgstr "Tiempo máximo con la sesión iniciada"
 msgid "Off"
 msgstr "Desactivado"
 
+#: src/components/timeouts/SessionTimeoutWarnings.tsx:56
+msgid "OK"
+msgstr "Aceptar"
+
 #: src/components/timeouts/SessionPolicySettings.tsx:143
 msgid "Save"
 msgstr "Guardar"
@@ -69,7 +73,27 @@ msgstr "Cierre de sesión {absolute} después de entrar."
 msgid "Signed out after {idle} without activity."
 msgstr "Cierre de sesión tras {idle} sin actividad."
 
+#: src/components/timeouts/SessionTimeoutWarnings.tsx:27
+msgid "Stay signed in"
+msgstr "Seguir conectado"
+
+#: src/components/timeouts/SessionTimeoutWarnings.tsx:17
+msgid "Still there?"
+msgstr "¿Sigues ahí?"
+
 #: src/components/timeouts/SessionPolicySettings.tsx:168
 #: src/components/timeouts/SessionLimits.tsx:30
 msgid "Time-outs"
 msgstr "Límites de tiempo"
+
+#: src/components/timeouts/SessionTimeoutWarnings.tsx:23
+msgid "You will be signed out in {left} without activity."
+msgstr "Sin actividad, tu sesión se cerrará en {left}."
+
+#: src/components/timeouts/SessionTimeoutWarnings.tsx:46
+msgid "You will be signed out soon"
+msgstr "Tu sesión se cerrará pronto"
+
+#: src/components/timeouts/SessionTimeoutWarnings.tsx:52
+msgid "Your session ends in {left}. Save your work."
+msgstr "Tu sesión termina en {left}. Guarda tu trabajo."

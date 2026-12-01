@@ -41,6 +41,10 @@ msgstr "Nejdelší doba přihlášení"
 msgid "Off"
 msgstr "Off"
 
+#: src/components/timeouts/SessionTimeoutWarnings.tsx:56
+msgid "OK"
+msgstr "OK"
+
 #: src/components/timeouts/SessionPolicySettings.tsx:143
 msgid "Save"
 msgstr "Save"
@@ -69,7 +73,27 @@ msgstr "Odhlášení {absolute} po přihlášení."
 msgid "Signed out after {idle} without activity."
 msgstr "Odhlášení po {idle} bez aktivity."
 
+#: src/components/timeouts/SessionTimeoutWarnings.tsx:27
+msgid "Stay signed in"
+msgstr "Zůstat přihlášený"
+
+#: src/components/timeouts/SessionTimeoutWarnings.tsx:17
+msgid "Still there?"
+msgstr "Jste tam ještě?"
+
 #: src/components/timeouts/SessionPolicySettings.tsx:168
 #: src/components/timeouts/SessionLimits.tsx:30
 msgid "Time-outs"
 msgstr "Časové limity"
+
+#: src/components/timeouts/SessionTimeoutWarnings.tsx:23
+msgid "You will be signed out in {left} without activity."
+msgstr "Bez aktivity budete za {left} odhlášeni."
+
+#: src/components/timeouts/SessionTimeoutWarnings.tsx:46
+msgid "You will be signed out soon"
+msgstr "Brzy budete odhlášeni"
+
+#: src/components/timeouts/SessionTimeoutWarnings.tsx:52
+msgid "Your session ends in {left}. Save your work."
+msgstr "Vaše relace skončí za {left}. Uložte si svou práci."
