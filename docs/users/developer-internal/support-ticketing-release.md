@@ -31,10 +31,10 @@ Nothing is imported. `support_request` is where the previous release kept report
 
 Unset, a customer reply on an unassigned ticket emails nobody. The reply still shows in the staff inbox.
 
-The API reads it. Like `SUPPORT_WEBHOOK_URL` and `SUPPORT_FORWARD_CONTENT`, it is not in `packages/config/environments/prod.ts`:
+The API reads it. The address is `support@dembrane.com`:
 
-- Production. Set it for the API in echo-gitops (`prod-v3`) before you tag. Without it, nobody hears about replies on unassigned tickets after the deploy, and the API logs a warning at every start with the `signal` field `support.team_email_unset`.
-- Staging. Set it before the [staging checks](#on-staging-before-the-tag).
+- Production and EU production. echo-gitops sets it for the API in `prod-v3` (`helm/dembrane-web/values-prod.yaml` and `values-eu-prod.yaml`, PR Dembrane/echo-gitops#104). Merge that before you tag. Images from before this release ignore it. Without it, nobody hears about replies on unassigned tickets after the deploy, and the API logs a warning at every start with the `signal` field `support.team_email_unset`.
+- Staging. `packages/config/environments/staging.ts` sets it, so it ships with the code.
 
 No new alert is needed. Forwarding to sam is only a heads-up: every ticket is in the staff inbox either way. When forwarding fails, the worker logs an error line whose `signal` field says why, and it shows in the daily error report like any backend error:
 
@@ -125,7 +125,7 @@ The questions that the rollback step set to `closed` stay `closed`. This release
 - Reply email delivery. Raise a ticket as a person with a real mailbox. Reply as staff: the email arrives and its link opens the ticket.
 - Resolve email. As staff, press **Resolve** on that ticket without a reply: one email says that the ticket is resolved. **Reply and resolve** sends one email, with the reply. When the person marks a ticket as solved, nobody gets an email.
 - Team address. With `SUPPORT_TEAM_EMAIL` set, reply as the customer on an unassigned ticket: the team address gets one email. Assign the ticket and reply again: only the assignee gets the email.
-- Round trip, end to end. From `dembrane/frontend`, against staging with a customer login and a staff login:
+- Round trip, end to end. Every pull request runs this spec already: `22-e2e-support` calls `.github/scripts/e2e-support.sh`, which brings up a stack of its own (a throwaway database, the migrations, two seeded logins, the bun API and the built dashboard), runs the spec against it and tears everything down. The same script, run from the repository root, does the same locally. Staging is worth one more run, because only staging has the real sign-in, email and forwarding. From `dembrane/frontend`, with a customer login and a staff login:
 
   ```bash
   E2E_BASE_URL=https://<staging dashboard> \
@@ -134,7 +134,7 @@ The questions that the rollback step set to `closed` stay `closed`. This release
   pnpm exec playwright test -c e2e/playwright.config.ts e2e/support-roundtrip.spec.ts
   ```
 
-  The customer raises a ticket, staff reply, and the customer sees the reply, the square mark on the row and the count beside Support, which opening the ticket clears. Without the four logins the spec skips. Locally, leave out `E2E_BASE_URL` to run it against the dashboard on `:5173`.
+  The customer raises a ticket, staff reply, and the customer sees the reply, the square mark on the row and the count beside Support, which rises by one and drops back when the ticket is opened. Without the four logins the spec skips. Locally, leave out `E2E_BASE_URL` to run it against the dashboard on `:5173`. A login that already holds unread replies is fine: the spec reads the count before the reply and expects one more, not exactly one.
 
 ## The contract step, next release
 

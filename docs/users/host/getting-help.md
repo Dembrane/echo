@@ -68,17 +68,18 @@ name when it is something you can open), the pages you visited in the last 30 mi
 browser and the last error you saw.
 
 What you write stays when you leave the page or close "Give feedback", and comes back when you
-log in again on the same tab. Images stay while you move around the app. After a reload of the
+log in again on the same tab within 30 minutes of being signed out. Images stay while you move around the app. After a reload of the
 page the words are still there, and a line asks you to add the images again.
 
 Your tickets are listed below the form, newest first. "Answered" holds the ones where dembrane
 replied and waits for you, "Resolved" the ones that are done. Tickets your teammates raised that
-you can see are under "From my team". "Show more" at the end of the list loads older tickets.
+you can see are under "From my team". "Show more" at the end of the list loads older tickets. A
+count with a "+" means older tickets may add to it, and a search looks through older tickets too.
 
 When dembrane replies, you get an email. A ticket with a reply you have not opened yet is marked
 with a square before its subject, and the number of such tickets shows beside "Support" in the
-sidebar (a square dot on the question mark when the sidebar is collapsed). Opening the ticket
-clears both.
+sidebar (a square dot on the question mark when the sidebar is collapsed). The tab that holds such
+a ticket is marked the same way, and the list opens on it. Opening the ticket clears the marks.
 
 Open a ticket to read it and reply. When you have your answer, press "Mark as solved". A reply
 opens a resolved ticket again.
