@@ -8,10 +8,17 @@ import {
   spyOn,
   test,
 } from "bun:test";
+import { createHmac } from "node:crypto";
 import { DrizzleAccessStore, DrizzleStaffAudit } from "@dembrane/access";
 import { codeSignInGate, invitationGate } from "@dembrane/accounts";
 import { revokeAccessOfUsers } from "@dembrane/agent-access";
-import { createAuth, DEVICE_ID_HEADER, type OrgSignInEvent, signInSetup } from "@dembrane/auth";
+import {
+  createAuth,
+  DEVICE_ID_HEADER,
+  identityAccount,
+  type OrgSignInEvent,
+  signInSetup,
+} from "@dembrane/auth";
 import { newId } from "@dembrane/core";
 import { createDb, migrate, schema } from "@dembrane/db";
 import { createLogger } from "@dembrane/observability";
@@ -51,6 +58,18 @@ const TENANT = "11111111-1111-4111-8111-111111111111";
 const OTHER_TENANT = "22222222-2222-4222-8222-222222222222";
 const CLIENT = "33333333-3333-4333-8333-333333333333";
 const SECRET = "fake-secret-value-for-tests-0001";
+
+/** What an authenticator app shows now for a base32 secret (RFC 6238). */
+function totp(secret: string): string {
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  const bits = [...secret].map((c) => alphabet.indexOf(c).toString(2).padStart(5, "0")).join("");
+  const key = Buffer.from((bits.match(/.{8}/g) ?? []).map((b) => Number.parseInt(b, 2)));
+  const step = Buffer.alloc(8);
+  step.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000)));
+  const mac = createHmac("sha1", key).update(step).digest();
+  const at = (mac.at(-1) as number) & 0x0f;
+  return String((mac.readUInt32BE(at) & 0x7fffffff) % 1_000_000).padStart(6, "0");
+}
 
 /** A browser: keeps the cookies it is given and sends them back. */
 class Browser {
@@ -1904,6 +1923,128 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
       await owners(o, { owners_keep_password: false });
       const res = await authPost(new Browser(), "/reset-password", { token: again, newPassword });
       expect(res.body.code).toBe("SSO_REQUIRED");
+    });
+  });
+
+  describe("an owner who loses the backup", () => {
+    /** Another owner on the domain, made while sign-up is still open to it. */
+    const anotherOwner = async (o: Configured, name: string) => {
+      const who = await person(`${name}@${o.domain}`);
+      await join(o.orgId, who, "owner");
+      return { who, codes: await twoStepWithCodes(who) };
+    };
+
+    /** Signs in with password and a two-step backup code. */
+    const withPassword = async (who: Person, codes: string[]) => {
+      const { browser } = await passwordSignIn(who.email);
+      const done = await authPost(browser, "/two-factor/verify-backup-code", { code: codes[0] });
+      expect(done.status).toBe(200);
+      expect(await signedInAs(browser)).toBe(who.email);
+      return browser;
+    };
+
+    const member = (o: Configured, who: Person) =>
+      `/api/v2/orgs/${o.orgId}/members/${who.appUserId}`;
+
+    test("by turning two-step off is signed out of their password sessions", async () => {
+      const o = await configured("unstepped");
+      const codesOf = await twoStepWithCodes(o.owner);
+      const second = await anotherOwner(o, "second-owner");
+      await enforce(o);
+      const password = await withPassword(o.owner, codesOf);
+      const elsewhere = (await microsoft(o.owner.email)).browser;
+      const other = await withPassword(second.who, second.codes);
+
+      const wrong = await authPost(password, "/two-factor/disable", { password: "not-it" });
+      expect(wrong.status).toBe(400);
+      expect(await signedInAs(password)).toBe(o.owner.email);
+
+      const off = await authPost(password, "/two-factor/disable", { password: PASSWORD });
+      expect(off.status).toBe(200);
+      expect(await signedInAs(password)).toBeNull();
+      expect(await signedInAs(elsewhere)).toBe(o.owner.email);
+      expect(await signedInAs(other)).toBe(second.who.email);
+      expect(await signedInAs(o.adminBrowser)).toBe(o.manager.email);
+    });
+
+    test("through the dashboard's two-step setting too", async () => {
+      const o = await configured("settings");
+      const identity = identityAccount(auth, database.db);
+      const set = await identity.generateTotp(o.owner.id, PASSWORD, "dembrane");
+      const { secret } = set as { secret: string };
+      expect(await identity.enableTotp(o.owner.id, totp(secret))).toBe("ok");
+      await enforce(o);
+      const password = (await passwordSignIn(o.owner.email)).browser;
+      await authPost(password, "/two-factor/verify-totp", { code: totp(secret) });
+      expect(await signedInAs(password)).toBe(o.owner.email);
+      const elsewhere = (await microsoft(o.owner.email)).browser;
+
+      expect(await identity.disableTotp(o.owner.id, totp(secret))).toBe("ok");
+      expect(await signedInAs(password)).toBeNull();
+      expect(await signedInAs(elsewhere)).toBe(o.owner.email);
+    });
+
+    test("by no longer being an owner is signed out of their password sessions", async () => {
+      const o = await configured("demoted");
+      const codesOf = await twoStepWithCodes(o.owner);
+      const second = await anotherOwner(o, "second-owner");
+      await enforce(o);
+      const password = await withPassword(o.owner, codesOf);
+      const elsewhere = (await microsoft(o.owner.email)).browser;
+      const other = await withPassword(second.who, second.codes);
+
+      const changed = await call(other, "PATCH", member(o, o.owner), { role: "admin" });
+      expect(changed.status).toBe(200);
+      expect(await signedInAs(password)).toBeNull();
+      expect(await signedInAs(elsewhere)).toBe(o.owner.email);
+      expect(await signedInAs(other)).toBe(second.who.email);
+    });
+
+    test("by being removed, or by leaving, is signed out of their password sessions", async () => {
+      const o = await configured("departing");
+      const codesOf = await twoStepWithCodes(o.owner);
+      const second = await anotherOwner(o, "second-owner");
+      const third = await anotherOwner(o, "third-owner");
+      await enforce(o);
+      const password = await withPassword(o.owner, codesOf);
+      const secondBrowser = await withPassword(second.who, second.codes);
+      const thirdBrowser = await withPassword(third.who, third.codes);
+
+      const removed = await call(secondBrowser, "DELETE", member(o, o.owner));
+      expect(removed.status).toBe(200);
+      expect(await signedInAs(password)).toBeNull();
+      expect(await signedInAs(secondBrowser)).toBe(second.who.email);
+
+      const left = await call(secondBrowser, "DELETE", member(o, second.who));
+      expect(left.status).toBe(200);
+      expect(await signedInAs(secondBrowser)).toBeNull();
+      expect(await signedInAs(thirdBrowser)).toBe(third.who.email);
+    });
+
+    test("not on a required domain stays signed in", async () => {
+      const o = await configured("unheld");
+      const codesOf = await twoStepWithCodes(o.owner);
+      const outside = await person("owner@unheld-elsewhere.example");
+      await join(o.orgId, outside, "owner");
+      await twoStepWithCodes(outside);
+      await enforce(o);
+      const owner = await withPassword(o.owner, codesOf);
+      // Marked off for a moment, so that the password alone signs in.
+      const mark = (twoFactorEnabled: boolean) =>
+        database.db
+          .update(schema.auth_user)
+          .set({ twoFactorEnabled })
+          .where(eq(schema.auth_user.id, outside.id));
+      await mark(false);
+      const { browser } = await passwordSignIn(outside.email);
+      await mark(true);
+
+      const off = await authPost(browser, "/two-factor/disable", { password: PASSWORD });
+      expect(off.status).toBe(200);
+      expect(await signedInAs(browser)).toBe(outside.email);
+      const changed = await call(owner, "PATCH", member(o, outside), { role: "member" });
+      expect(changed.status).toBe(200);
+      expect(await signedInAs(browser)).toBe(outside.email);
     });
   });
 });

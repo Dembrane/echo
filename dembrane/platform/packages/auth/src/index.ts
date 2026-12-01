@@ -3,6 +3,7 @@ export { AUTH_CLIENT_IP_HEADER, type Auth, type AuthOptions, createAuth } from "
 export type { OrgSignInEvent, OrgSignInOptions } from "./org-sign-in";
 export { DEVICE_ID_HEADER, type Overlap } from "./overlap";
 export { type SignInSetup, signInSetup } from "./sso/admin";
+export { endLapsedBackupSessions } from "./sso/backup";
 export {
   connectionOfOrg,
   domainOfEmail,

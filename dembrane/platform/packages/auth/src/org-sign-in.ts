@@ -20,6 +20,7 @@ import {
 import { and, eq, inArray, isNull, ne } from "drizzle-orm";
 import { z } from "zod";
 import { DEVICE_ID_HEADER, deviceIdFrom } from "./overlap";
+import { endLapsedBackupSessions } from "./sso/backup";
 import {
   connectionForEmail,
   connectionOfOrg,
@@ -47,6 +48,7 @@ import {
 
 export const ENTRA_PROVIDER_ID = "entra";
 export const ORG_SIGN_IN_CALLBACK_PATH = "/org-sign-in/callback";
+const TWO_STEP_OFF_PATH = "/two-factor/disable";
 /** Carries the callback's tenant to the new session. Read on the callback only, which sets it. */
 const TENANT_HEADER = "x-sso-tenant";
 
@@ -523,6 +525,17 @@ export function orgSignIn(
       ),
     },
     hooks: {
+      after: [
+        {
+          matcher: (context) => context.path === TWO_STEP_OFF_PATH,
+          // Better Auth swaps the session for a new one while turning two-step off, so the
+          // sessions end once the request is done. A refused request changes nothing here.
+          handler: createAuthMiddleware(async (ctx) => {
+            const userId = (ctx.context.newSession ?? ctx.context.session)?.user.id;
+            if (userId) await endLapsedBackupSessions(db, userId);
+          }),
+        },
+      ],
       before: [
         {
           matcher: (context) => REFUSED_PATHS.has(context.path ?? ""),
@@ -611,7 +624,8 @@ export function sessionTenant(
 
 /**
  * A two-step code finishes a password sign-in that may have begun before Microsoft was
- * required, so the requirement is asked again before the session is made.
+ * required, so the requirement is asked again before the session is made. Turning two-step
+ * off is no sign-in: its session is made, and ended after the request.
  */
 export async function refuseSecondStep(
   db: Db,
@@ -619,7 +633,7 @@ export async function refuseSecondStep(
   userId: string,
   tenantId: string | null,
 ): Promise<void> {
-  if (!path?.startsWith("/two-factor/") || tenantId) return;
+  if (!path?.startsWith("/two-factor/") || path === TWO_STEP_OFF_PATH || tenantId) return;
   const [user] = await db
     .select({ email: schema.auth_user.email })
     .from(schema.auth_user)
