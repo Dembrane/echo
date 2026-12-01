@@ -162,14 +162,21 @@ describe("AuditLogsCard", () => {
 		await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
 	});
 
-	it("keeps a word with a hyphen whole on a phone", async () => {
-		phone = true;
-		renderCard();
-		const [, , third] = await screen.findAllByRole("article");
-		const word = within(third as HTMLElement).getByText("time-outs");
-		expect(word.className).toContain("inline-block");
-		expect(third?.textContent).toMatch(/^Change time-outs/);
-	});
+	it.each([
+		["on a phone", true, "article", 2],
+		// The first row is the table's header.
+		["in the table", false, "row", 3],
+	])(
+		"keeps a word with a hyphen whole %s",
+		async (_where, onPhone, role, at) => {
+			phone = onPhone;
+			renderCard();
+			const third = (await screen.findAllByRole(role))[at] as HTMLElement;
+			const word = within(third).getByText("time-outs");
+			expect(word.className).toContain("inline-block");
+			expect(third.textContent).toContain("Change time-outs");
+		},
+	);
 
 	it("stacks the entries on a phone instead of a table", async () => {
 		phone = true;
