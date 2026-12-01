@@ -422,7 +422,7 @@ msgid "{0} deleted"
 msgstr "{0} eliminadas"
 
 #. placeholder {0}: failed.length
-#: src/lib/api.ts:625
+#: src/lib/api.ts:624
 msgid "{0} file(s) failed to upload. Try those again."
 msgstr "Error al subir {0} archivo(s). Vuelve a intentarlo."
 
@@ -1964,7 +1964,7 @@ msgid "All"
 msgstr "Todo"
 
 #. placeholder {0}: payload.chunks.length
-#: src/lib/api.ts:755
+#: src/lib/api.ts:754
 msgid "All {0} file(s) uploaded successfully"
 msgstr "Los {0} archivo(s) se subieron correctamente"
 
@@ -19028,14 +19028,6 @@ msgstr "Pareces estar desconectado, por favor verifica tu conexión a internet"
 #: src/components/chat/AgenticChatPanel.tsx:215
 msgid "You stopped this run."
 msgstr "Has detenido esta ejecución."
-
-#: src/components/auth/SessionTimeoutNotice.tsx:17
-msgid "You were signed out because there was no activity."
-msgstr "Se ha cerrado tu sesión por inactividad."
-
-#: src/components/auth/SessionTimeoutNotice.tsx:19
-msgid "You were signed out because your session reached its time limit."
-msgstr "Se ha cerrado tu sesión porque se ha alcanzado el límite de tiempo."
 
 #: src/components/workspace/gateWalls.ts:227
 msgid "You were trying to {action}."

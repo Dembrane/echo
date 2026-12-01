@@ -422,7 +422,7 @@ msgid "{0} deleted"
 msgstr "{0} deleted"
 
 #. placeholder {0}: failed.length
-#: src/lib/api.ts:625
+#: src/lib/api.ts:624
 msgid "{0} file(s) failed to upload. Try those again."
 msgstr "{0} souborů se nepodařilo nahrát. Zkuste to znovu."
 
@@ -1964,7 +1964,7 @@ msgid "All"
 msgstr "All"
 
 #. placeholder {0}: payload.chunks.length
-#: src/lib/api.ts:755
+#: src/lib/api.ts:754
 msgid "All {0} file(s) uploaded successfully"
 msgstr "Všech {0} souborů bylo úspěšně nahráno"
 
@@ -19026,14 +19026,6 @@ msgstr "You seem to be offline, please check your internet connection"
 #: src/components/chat/AgenticChatPanel.tsx:215
 msgid "You stopped this run."
 msgstr "Tento běh jste zastavili."
-
-#: src/components/auth/SessionTimeoutNotice.tsx:17
-msgid "You were signed out because there was no activity."
-msgstr "Byli jste odhlášeni z důvodu neaktivity."
-
-#: src/components/auth/SessionTimeoutNotice.tsx:19
-msgid "You were signed out because your session reached its time limit."
-msgstr "Byli jste odhlášeni, protože vypršel časový limit vaší relace."
 
 #: src/components/workspace/gateWalls.ts:227
 msgid "You were trying to {action}."

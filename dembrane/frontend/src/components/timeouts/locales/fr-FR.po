@@ -86,6 +86,14 @@ msgstr "Toujours là ?"
 msgid "Time-outs"
 msgstr "Délais d'expiration"
 
+#: src/components/timeouts/SessionTimeoutNotice.tsx:19
+msgid "You were signed out because there was no activity."
+msgstr "Vous avez été déconnecté en raison de votre inactivité."
+
+#: src/components/timeouts/SessionTimeoutNotice.tsx:21
+msgid "You were signed out because your session reached its time limit."
+msgstr "Vous avez été déconnecté car votre session a atteint sa limite de temps."
+
 #: src/components/timeouts/SessionTimeoutWarnings.tsx:23
 msgid "You will be signed out in {left} without activity."
 msgstr "Sans activité, vous serez déconnecté dans {left}."

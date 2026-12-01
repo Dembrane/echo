@@ -422,7 +422,7 @@ msgid "{0} deleted"
 msgstr "{0} supprimé(s)"
 
 #. placeholder {0}: failed.length
-#: src/lib/api.ts:625
+#: src/lib/api.ts:624
 msgid "{0} file(s) failed to upload. Try those again."
 msgstr "Échec de l'importation de {0} fichier(s). Veuillez réessayer."
 
@@ -1964,7 +1964,7 @@ msgid "All"
 msgstr "Tout"
 
 #. placeholder {0}: payload.chunks.length
-#: src/lib/api.ts:755
+#: src/lib/api.ts:754
 msgid "All {0} file(s) uploaded successfully"
 msgstr "Les {0} fichier(s) ont bien été importés"
 
@@ -19025,14 +19025,6 @@ msgstr "Vous semblez être hors ligne, veuillez vérifier votre connexion intern
 #: src/components/chat/AgenticChatPanel.tsx:215
 msgid "You stopped this run."
 msgstr "Vous avez interrompu cette exécution."
-
-#: src/components/auth/SessionTimeoutNotice.tsx:17
-msgid "You were signed out because there was no activity."
-msgstr "Vous avez été déconnecté en raison de votre inactivité."
-
-#: src/components/auth/SessionTimeoutNotice.tsx:19
-msgid "You were signed out because your session reached its time limit."
-msgstr "Vous avez été déconnecté car votre session a atteint sa limite de temps."
 
 #: src/components/workspace/gateWalls.ts:227
 msgid "You were trying to {action}."

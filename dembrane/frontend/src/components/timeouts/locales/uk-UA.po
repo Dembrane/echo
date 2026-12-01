@@ -86,6 +86,14 @@ msgstr "Ви ще тут?"
 msgid "Time-outs"
 msgstr "Обмеження часу"
 
+#: src/components/timeouts/SessionTimeoutNotice.tsx:19
+msgid "You were signed out because there was no activity."
+msgstr "Вас було виведено із системи через відсутність активності."
+
+#: src/components/timeouts/SessionTimeoutNotice.tsx:21
+msgid "You were signed out because your session reached its time limit."
+msgstr "Вас було виведено із системи через закінчення терміну дії сесії."
+
 #: src/components/timeouts/SessionTimeoutWarnings.tsx:23
 msgid "You will be signed out in {left} without activity."
 msgstr "Без активності Вас буде виведено з системи через {left}."

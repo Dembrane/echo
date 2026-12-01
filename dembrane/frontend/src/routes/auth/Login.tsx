@@ -22,10 +22,6 @@ import { useLoginMutation } from "@/components/auth/hooks";
 import { LoginBlockedNotice } from "@/components/auth/LoginBlockedNotice";
 import { LoginRateLimitNotice } from "@/components/auth/LoginRateLimitNotice";
 import { ResendVerificationEmail } from "@/components/auth/ResendVerificationEmail";
-import {
-	isTimeoutReason,
-	SessionTimeoutNotice,
-} from "@/components/auth/SessionTimeoutNotice";
 import { SignedInElsewhere } from "@/components/auth/SignedInElsewhere";
 import { SignedInRecoveryNotice } from "@/components/auth/SignedInRecoveryNotice";
 import { useResendCooldown } from "@/components/auth/useResendCooldown";
@@ -45,6 +41,10 @@ import {
 import { I18nLink } from "@/components/common/i18nLink";
 import { toast } from "@/components/common/Toaster";
 import { useTransitionCurtain } from "@/components/layout/TransitionCurtainProvider";
+import {
+	isTimeoutReason,
+	SessionTimeoutNotice,
+} from "@/components/timeouts/SessionTimeoutNotice";
 import { API_BASE_URL } from "@/config";
 import { promptFor } from "@/features/accounts/help/tasksPromptState";
 import {

@@ -7,7 +7,7 @@ import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import {
 	isTimeoutReason,
 	SessionTimeoutNotice,
-} from "@/components/auth/SessionTimeoutNotice";
+} from "@/components/timeouts/SessionTimeoutNotice";
 
 beforeAll(() => {
 	i18n.load("en", {});
@@ -36,7 +36,7 @@ describe("SessionTimeoutNotice", () => {
 		expect(isTimeoutReason(null)).toBe(false);
 	});
 
-	it("says which limit signed the person out", () => {
+	it("says which limit signed the person out", async () => {
 		for (const [reason, words] of [
 			["idle_timeout", "no activity"],
 			["absolute_timeout", "time limit"],
@@ -48,9 +48,8 @@ describe("SessionTimeoutNotice", () => {
 					</MantineProvider>
 				</I18nProvider>,
 			);
-			expect(screen.getByTestId(`auth-login-${reason}`).textContent).toContain(
-				words,
-			);
+			const notice = await screen.findByTestId(`auth-login-${reason}`);
+			expect(notice.textContent).toContain(words);
 			cleanup();
 		}
 	});

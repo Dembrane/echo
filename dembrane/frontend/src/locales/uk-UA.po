@@ -422,7 +422,7 @@ msgid "{0} deleted"
 msgstr "Видалено: {0}"
 
 #. placeholder {0}: failed.length
-#: src/lib/api.ts:625
+#: src/lib/api.ts:624
 msgid "{0} file(s) failed to upload. Try those again."
 msgstr "Не вдалося завантажити {0} файл(ів). Спробуйте ще раз."
 
@@ -1964,7 +1964,7 @@ msgid "All"
 msgstr "All"
 
 #. placeholder {0}: payload.chunks.length
-#: src/lib/api.ts:755
+#: src/lib/api.ts:754
 msgid "All {0} file(s) uploaded successfully"
 msgstr "Усі файли ({0}) успішно завантажено"
 
@@ -19028,14 +19028,6 @@ msgstr "You seem to be offline, please check your internet connection"
 #: src/components/chat/AgenticChatPanel.tsx:215
 msgid "You stopped this run."
 msgstr "Ви зупинили цей запуск."
-
-#: src/components/auth/SessionTimeoutNotice.tsx:17
-msgid "You were signed out because there was no activity."
-msgstr "Вас було виведено із системи через відсутність активності."
-
-#: src/components/auth/SessionTimeoutNotice.tsx:19
-msgid "You were signed out because your session reached its time limit."
-msgstr "Вас було виведено із системи через закінчення терміну дії сесії."
 
 #: src/components/workspace/gateWalls.ts:227
 msgid "You were trying to {action}."

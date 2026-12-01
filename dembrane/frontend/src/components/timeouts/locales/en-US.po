@@ -86,6 +86,14 @@ msgstr "Still there?"
 msgid "Time-outs"
 msgstr "Time-outs"
 
+#: src/components/timeouts/SessionTimeoutNotice.tsx:19
+msgid "You were signed out because there was no activity."
+msgstr "You were signed out because there was no activity."
+
+#: src/components/timeouts/SessionTimeoutNotice.tsx:21
+msgid "You were signed out because your session reached its time limit."
+msgstr "You were signed out because your session reached its time limit."
+
 #: src/components/timeouts/SessionTimeoutWarnings.tsx:23
 msgid "You will be signed out in {left} without activity."
 msgstr "You will be signed out in {left} without activity."

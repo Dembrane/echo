@@ -86,6 +86,14 @@ msgstr "Jste tam ještě?"
 msgid "Time-outs"
 msgstr "Časové limity"
 
+#: src/components/timeouts/SessionTimeoutNotice.tsx:19
+msgid "You were signed out because there was no activity."
+msgstr "Byli jste odhlášeni z důvodu neaktivity."
+
+#: src/components/timeouts/SessionTimeoutNotice.tsx:21
+msgid "You were signed out because your session reached its time limit."
+msgstr "Byli jste odhlášeni, protože vypršel časový limit vaší relace."
+
 #: src/components/timeouts/SessionTimeoutWarnings.tsx:23
 msgid "You will be signed out in {left} without activity."
 msgstr "Bez aktivity budete za {left} odhlášeni."
