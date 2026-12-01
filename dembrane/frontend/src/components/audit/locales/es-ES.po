@@ -13,184 +13,180 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#: src/components/audit/AuditLogsCard.tsx:419
+#: src/components/audit/AuditLogsCard.tsx:484
 msgid "{n} months"
 msgstr "{n} meses"
 
-#: src/components/audit/AuditLogsCard.tsx:323
-#: src/components/audit/AuditLogsCard.tsx:656
+#: src/components/audit/AuditLogsCard.tsx:384
+#: src/components/audit/AuditLogsCard.tsx:721
 msgid "Action"
 msgstr "Acción"
 
-#: src/components/audit/AuditLogsCard.tsx:588
+#: src/components/audit/AuditLogsCard.tsx:653
 msgid "Activity of"
 msgstr "Actividad de"
 
-#: src/components/audit/AuditLogsCard.tsx:139
+#: src/components/audit/AuditLogsCard.tsx:190
 msgid "Agent"
 msgstr "Agente"
 
-#: src/components/audit/AuditLogsCard.tsx:657
+#: src/components/audit/AuditLogsCard.tsx:722
 msgid "All actions"
 msgstr "Todas las acciones"
 
-#: src/components/audit/AuditLogsCard.tsx:680
+#: src/components/audit/AuditLogsCard.tsx:745
 msgid "All projects"
 msgstr "Todos los proyectos"
 
-#: src/components/audit/AuditLogsCard.tsx:670
+#: src/components/audit/AuditLogsCard.tsx:735
 msgid "All workspaces"
 msgstr "Todos los espacios de trabajo"
 
-#: src/components/audit/AuditLogsCard.tsx:536
+#: src/components/audit/AuditLogsCard.tsx:601
 msgid "Audit log"
 msgstr "Registro de auditoría"
 
-#: src/components/audit/AuditLogsCard.tsx:518
+#: src/components/audit/AuditLogsCard.tsx:583
 msgid "Audit log exported to CSV"
 msgstr "Registro de auditoría exportado a CSV"
 
-#: src/components/audit/AuditLogsCard.tsx:519
+#: src/components/audit/AuditLogsCard.tsx:584
 msgid "Audit log exported to JSON"
 msgstr "Registro de auditoría exportado a JSON"
 
-#: src/components/audit/AuditLogsCard.tsx:134
+#: src/components/audit/AuditLogsCard.tsx:185
 msgid "dembrane staff"
 msgstr "Equipo de dembrane"
 
-#: src/components/audit/AuditLogsCard.tsx:566
+#: src/components/audit/AuditLogsCard.tsx:631
 msgid "Download as"
 msgstr "Descargar como"
 
-#: src/components/audit/AuditLogsCard.tsx:646
+#: src/components/audit/AuditLogsCard.tsx:711
 msgid "Everyone"
 msgstr "Todos"
 
-#: src/components/audit/AuditLogsCard.tsx:561
+#: src/components/audit/AuditLogsCard.tsx:626
 msgid "Export"
 msgstr "Exportar"
 
-#: src/components/audit/AuditLogsCard.tsx:81
+#: src/components/audit/AuditLogsCard.tsx:82
 msgid "Failed"
 msgstr "Error"
 
-#: src/components/audit/AuditLogsCard.tsx:622
+#: src/components/audit/AuditLogsCard.tsx:687
 msgid "Filters"
 msgstr "Filtros"
 
-#: src/components/audit/AuditLogsCard.tsx:633
+#: src/components/audit/AuditLogsCard.tsx:698
 msgid "First day"
 msgstr "Primer día"
 
-#: src/components/audit/AuditLogsCard.tsx:370
-msgid "Hidden"
-msgstr "Oculto"
-
-#: src/components/audit/AuditLogsCard.tsx:332
+#: src/components/audit/AuditLogsCard.tsx:394
 msgid "IP address"
 msgstr "Dirección IP"
 
-#: src/components/audit/AuditLogsCard.tsx:418
+#: src/components/audit/AuditLogsCard.tsx:483
 msgid "Keep entries for"
 msgstr "Conservar las entradas durante"
 
-#: src/components/audit/AuditLogsCard.tsx:639
+#: src/components/audit/AuditLogsCard.tsx:704
 msgid "Last day"
 msgstr "Último día"
 
-#: src/components/audit/AuditLogsCard.tsx:752
+#: src/components/audit/AuditLogsCard.tsx:817
 msgid "Next"
 msgstr "Siguiente"
 
-#: src/components/audit/AuditLogsCard.tsx:665
+#: src/components/audit/AuditLogsCard.tsx:730
 msgid "No actions found"
 msgstr "No se encontraron acciones"
 
-#: src/components/audit/AuditLogsCard.tsx:216
+#: src/components/audit/AuditLogsCard.tsx:272
 msgid "No entries match these filters."
 msgstr "Ninguna entrada coincide con estos filtros."
 
-#: src/components/audit/AuditLogsCard.tsx:728
+#: src/components/audit/AuditLogsCard.tsx:793
 msgid "No results"
 msgstr "Sin resultados"
 
-#: src/components/audit/AuditLogsCard.tsx:326
+#: src/components/audit/AuditLogsCard.tsx:387
 msgid "Object"
 msgstr "Objeto"
 
-#: src/components/audit/AuditLogsCard.tsx:437
+#: src/components/audit/AuditLogsCard.tsx:502
 msgid "On hold until {holdUntil}: entries are kept for {holdMonths} months."
 msgstr "Retenido hasta {holdUntil}: las entradas se conservan {holdMonths} meses."
 
-#: src/components/audit/AuditLogsCard.tsx:591
+#: src/components/audit/AuditLogsCard.tsx:656
 msgid "Only me"
 msgstr "Solo yo"
 
-#: src/components/audit/AuditLogsCard.tsx:87
+#: src/components/audit/AuditLogsCard.tsx:88
 msgid "Participant"
 msgstr "Participante"
 
-#: src/components/audit/AuditLogsCard.tsx:320
-#: src/components/audit/AuditLogsCard.tsx:645
+#: src/components/audit/AuditLogsCard.tsx:381
+#: src/components/audit/AuditLogsCard.tsx:710
 msgid "Person"
 msgstr "Persona"
 
-#: src/components/audit/AuditLogsCard.tsx:744
+#: src/components/audit/AuditLogsCard.tsx:809
 msgid "Previous"
 msgstr "Anterior"
 
-#: src/components/audit/AuditLogsCard.tsx:679
+#: src/components/audit/AuditLogsCard.tsx:744
 msgid "Project"
 msgstr "Proyecto"
 
-#: src/components/audit/AuditLogsCard.tsx:547
+#: src/components/audit/AuditLogsCard.tsx:612
 msgid "Refresh audit log"
 msgstr "Actualizar el registro de auditoría"
 
-#: src/components/audit/AuditLogsCard.tsx:81
+#: src/components/audit/AuditLogsCard.tsx:82
 msgid "Refused"
 msgstr "Rechazado"
 
-#: src/components/audit/AuditLogsCard.tsx:329
+#: src/components/audit/AuditLogsCard.tsx:390
 msgid "Result"
 msgstr "Resultado"
 
-#: src/components/audit/AuditLogsCard.tsx:714
+#: src/components/audit/AuditLogsCard.tsx:779
 msgid "Rows per page"
 msgstr "Filas por página"
 
-#: src/components/audit/AuditLogsCard.tsx:427
+#: src/components/audit/AuditLogsCard.tsx:492
 msgid "Saved"
 msgstr "Guardado"
 
-#: src/components/audit/AuditLogsCard.tsx:689
+#: src/components/audit/AuditLogsCard.tsx:754
 msgid "Show IP addresses"
 msgstr "Mostrar direcciones IP"
 
-#: src/components/audit/AuditLogsCard.tsx:730
+#: src/components/audit/AuditLogsCard.tsx:795
 msgid "Showing {displayFrom}–{displayTo}"
 msgstr "Mostrando {displayFrom}–{displayTo}"
 
-#: src/components/audit/AuditLogsCard.tsx:81
+#: src/components/audit/AuditLogsCard.tsx:82
 msgid "Succeeded"
 msgstr "Correcto"
 
-#: src/components/audit/AuditLogsCard.tsx:88
+#: src/components/audit/AuditLogsCard.tsx:89
 msgid "System"
 msgstr "Sistema"
 
-#: src/components/audit/AuditLogsCard.tsx:236
+#: src/components/audit/AuditLogsCard.tsx:292
 msgid "Time"
 msgstr "Hora"
 
-#: src/components/audit/AuditLogsCard.tsx:89
+#: src/components/audit/AuditLogsCard.tsx:90
 msgid "Unknown"
 msgstr "Desconocido"
 
-#: src/components/audit/AuditLogsCard.tsx:540
+#: src/components/audit/AuditLogsCard.tsx:605
 msgid "What people in this organisation did in dembrane."
 msgstr "Lo que las personas de esta organización han hecho en dembrane."
 
-#: src/components/audit/AuditLogsCard.tsx:669
+#: src/components/audit/AuditLogsCard.tsx:734
 msgid "Workspace"
 msgstr "Espacio de trabajo"

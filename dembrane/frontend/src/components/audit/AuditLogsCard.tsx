@@ -19,6 +19,7 @@ import {
 	Text,
 	TextInput,
 	Title,
+	Tooltip,
 	UnstyledButton,
 } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
@@ -31,7 +32,7 @@ import {
 	FileJsIcon,
 	FunnelIcon,
 } from "@phosphor-icons/react";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { toast } from "@/components/common/Toaster";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { notifyError } from "@/components/error/notifyError";
@@ -92,6 +93,53 @@ const actorLabel = ({ actor }: AuditLogEntry) => {
 /** Below Mantine's "sm", where six columns no longer fit the screen. */
 const PHONE = "(max-width: 47.99em)";
 
+/**
+ * Text that wraps at its spaces: a word with a hyphen moves to the next line whole, and
+ * breaks only where it is longer than the line.
+ */
+const WholeWords = ({ text }: { text: string }) =>
+	text.split(" ").map((word, index) => (
+		// biome-ignore lint/suspicious/noArrayIndexKey: the words never change places.
+		<Fragment key={index}>
+			{index > 0 ? " " : null}
+			{word.includes("-") ? (
+				<span className="inline-block max-w-full">{word}</span>
+			) : (
+				word
+			)}
+		</Fragment>
+	));
+
+/** An address on one line, cut with an ellipsis where it does not fit; hover or tap shows it whole. */
+const Clipped = ({ value }: { value: string }) => {
+	// Held here: the tooltip's own events do not open it on a tap.
+	const [shown, setShown] = useState(false);
+	return (
+		<Tooltip
+			label={value}
+			opened={shown}
+			multiline
+			maw="min(20rem, 90vw)"
+			classNames={{ tooltip: "break-all" }}
+		>
+			<Text
+				size="sm"
+				truncate
+				className="max-w-[220px]"
+				tabIndex={0}
+				// A touch leaves as the finger lifts, so only a mouse leaving closes it.
+				onPointerEnter={(e) => e.pointerType === "mouse" && setShown(true)}
+				onPointerLeave={(e) => e.pointerType === "mouse" && setShown(false)}
+				onFocus={() => setShown(true)}
+				onBlur={() => setShown(false)}
+				onClick={() => setShown(true)}
+			>
+				{value}
+			</Text>
+		</Tooltip>
+	);
+};
+
 const Person = ({
 	entry,
 	phone = false,
@@ -106,29 +154,32 @@ const Person = ({
 	return (
 		<Group gap="xs" wrap="nowrap">
 			{/* A name given instead of an address wraps: cut, it would lose the name and
-			    keep only who they are with. A phone has no hover, so there all of it shows. */}
-			<Text
-				size="sm"
-				c={phone ? "dimmed" : undefined}
-				className={
-					name
-						? "min-w-[140px] sm:max-w-[220px]"
-						: phone
-							? "min-w-0 break-words"
-							: "max-w-[220px] truncate"
-				}
-				title={label}
-			>
-				{/* An address too long for the line breaks before its domain. */}
-				{phone && domain ? (
-					<>
-						{user}@<wbr />
-						{domain}
-					</>
-				) : (
-					label
-				)}
-			</Text>
+			    keep only who they are with. A phone shows all of either. */}
+			{phone || name ? (
+				<Text
+					size={phone ? "xs" : "sm"}
+					c={phone ? "dimmed" : undefined}
+					className={
+						name ? "min-w-[140px] sm:max-w-[220px]" : "min-w-0 break-words"
+					}
+					title={label}
+				>
+					{/* An address too long for the line breaks before its domain. */}
+					{!phone ? (
+						label
+					) : domain ? (
+						<>
+							<WholeWords text={`${user}@`} />
+							<wbr />
+							<WholeWords text={domain} />
+						</>
+					) : (
+						<WholeWords text={label} />
+					)}
+				</Text>
+			) : (
+				<Clipped value={label} />
+			)}
 			{kind === "staff" && !name ? (
 				<Badge variant="light" size="sm" className="shrink-0">
 					<Trans>dembrane staff</Trans>
@@ -166,26 +217,31 @@ const ActedOn = ({
 	const below = [id && name ? entry.object_label : null, where]
 		.filter(Boolean)
 		.join(" · ");
+	// A table's column takes its width from its words, so only a phone keeps them whole.
+	const words = (text: string | null) =>
+		muted && text ? <WholeWords text={text} /> : text;
 	return (
 		<>
 			{id ? (
 				<Text
-					size="sm"
+					size={muted ? "xs" : "sm"}
 					c={muted ? "dimmed" : undefined}
 					className="break-words"
 					title={id}
 				>
 					{/* The end of an id: items made close together share its start. A setting
 					    the organisation has one of carries its id and needs no telling apart. */}
-					{name ??
-						(id === entry.org_id
-							? entry.object_label
-							: `${entry.object_label} ${id.slice(-8)}`)}
+					{words(
+						name ??
+							(id === entry.org_id
+								? entry.object_label
+								: `${entry.object_label} ${id.slice(-8)}`),
+					)}
 				</Text>
 			) : null}
 			{below ? (
 				<Text size="xs" c="dimmed" className="break-words">
-					{below}
+					{words(below)}
 				</Text>
 			) : null}
 		</>
@@ -277,8 +333,13 @@ const EntryList = ({
 						wrap="nowrap"
 						gap="xs"
 					>
-						<Text fw={500} className="min-w-0 break-words" title={entry.action}>
-							{entry.action_label}
+						<Text
+							size="sm"
+							fw={500}
+							className="min-w-0 break-words"
+							title={entry.action}
+						>
+							<WholeWords text={entry.action_label} />
 						</Text>
 						<Result entry={entry} />
 					</Group>
@@ -292,7 +353,7 @@ const EntryList = ({
 						{formatTimestamp(entry.timestamp)}
 					</Text>
 					{showIps && entry.ip ? (
-						<Text size="sm" c="dimmed" className="break-all font-mono">
+						<Text size="xs" c="dimmed" className="break-all font-mono">
 							{entry.ip}
 						</Text>
 					) : null}
@@ -328,16 +389,18 @@ const EntryTable = ({
 					<Table.Th>
 						<Trans>Result</Trans>
 					</Table.Th>
-					<Table.Th>
-						<Trans>IP address</Trans>
-					</Table.Th>
+					{showIps ? (
+						<Table.Th className="whitespace-nowrap">
+							<Trans>IP address</Trans>
+						</Table.Th>
+					) : null}
 				</Table.Tr>
 			</Table.Thead>
 
 			<Table.Tbody>
 				{loading ? (
 					<Table.Tr>
-						<Table.Td colSpan={6}>
+						<Table.Td colSpan={showIps ? 6 : 5}>
 							<Loading />
 						</Table.Td>
 					</Table.Tr>
@@ -365,17 +428,19 @@ const EntryTable = ({
 							<Table.Td>
 								<Result entry={entry} />
 							</Table.Td>
-							<Table.Td>
-								<Text size="sm" className="font-mono">
-									{entry.ip && (showIps ? entry.ip : t`Hidden`)}
-								</Text>
-							</Table.Td>
+							{showIps ? (
+								<Table.Td>
+									<Text size="sm" className="font-mono">
+										{entry.ip}
+									</Text>
+								</Table.Td>
+							) : null}
 						</Table.Tr>
 					))}
 
 				{empty ? (
 					<Table.Tr>
-						<Table.Td colSpan={6}>
+						<Table.Td colSpan={showIps ? 6 : 5}>
 							<NoEntries />
 						</Table.Td>
 					</Table.Tr>
