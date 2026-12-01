@@ -163,10 +163,8 @@ msgstr "{0, plural, one {# live} other {# live}}"
 
 #. placeholder {0}: workspace.member_count
 #. placeholder {0}: ws.member_count
-#. placeholder {0}: role.member_count
 #: src/routes/project/ProjectsHome.tsx:278
 #: src/components/workspace/DiscoverableWorkspaces.tsx:278
-#: src/components/roles/OrganisationRolesPanel.tsx:207
 msgid "{0, plural, one {# member} other {# members}}"
 msgstr "{0, plural, one {# lid} other {# leden}}"
 
@@ -191,11 +189,6 @@ msgstr "{0, plural, one {# deel te transcriberen} other {# delen te transcribere
 #: src/routes/admin/AdminSettingsRoute.tsx:2539
 msgid "{0, plural, one {# payment} other {# payments}}"
 msgstr "{0, plural, one {# betaling} other {# betalingen}}"
-
-#. placeholder {0}: role.policies.length
-#: src/components/roles/OrganisationRolesPanel.tsx:211
-msgid "{0, plural, one {# permission} other {# permissions}}"
-msgstr "{0, plural, one {# recht} other {# rechten}}"
 
 #. placeholder {0}: presentation.counts.phrases
 #. placeholder {0}: counts.phrases
@@ -317,11 +310,6 @@ msgstr "{0, plural, one {{reading} van # gesprek lezen…} other {{reading} van 
 #: src/features/processes/copy.ts:40
 msgid "{0, plural, one {running a plan} other {running # plans}}"
 msgstr "{0, plural, one {voert een plan uit} other {voert # plannen uit}}"
-
-#. placeholder {0}: role.member_count
-#: src/components/roles/OrganisationRolesPanel.tsx:165
-msgid "{0, plural, one {Saving changes access for # member right away.} other {Saving changes access for # members right away.}}"
-msgstr "{0, plural, one {Opslaan wijzigt direct de toegang van # lid.} other {Opslaan wijzigt direct de toegang van # leden.}}"
 
 #. placeholder {0}: suggestion.changes.length
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx:706
@@ -1263,10 +1251,6 @@ msgstr "Een openbare pagina vraagt om een hoger abonnement. Zet Openbare pagina 
 msgid "A report is already being generated for this project. Please wait for it to complete."
 msgstr "Er wordt al een rapport gegenereerd voor dit project. Wacht tot het klaar is."
 
-#: src/components/roles/OrganisationRolesPanel.tsx:291
-#~ msgid "A role decides what a member can do in a workspace. Give someone a role on the workspace's members page."
-#~ msgstr "Een rol bepaalt wat een lid in een werkruimte kan. Geef iemand een rol op de ledenpagina van de werkruimte."
-
 #~ msgid "A rough number or \"not sure\". Either is useful."
 #~ msgstr "Een schatting of \"weet ik nog niet\". Met allebei kunnen we verder."
 
@@ -1411,7 +1395,6 @@ msgid "Access history"
 msgstr "Toegangsgeschiedenis"
 
 #: src/features/sidebar/views/org/OrgSettingsView.tsx:51
-#: src/components/roles/AccessReportPanel.tsx:334
 msgid "Access report"
 msgstr "Toegangsrapport"
 
@@ -1434,10 +1417,6 @@ msgstr "Toegangsverzoek ingetrokken"
 #: src/components/workspace/AccessRequestsList.tsx:144
 msgid "Access requests"
 msgstr "Toegangsverzoeken"
-
-#: src/components/roles/AccessReportPanel.tsx:125
-msgid "Access through"
-msgstr "Toegang via"
 
 #: src/routes/admin/AiCostsPanel.tsx:742
 #: src/routes/admin/AdminSettingsRoute.tsx:481
@@ -1849,7 +1828,6 @@ msgstr "Pas de basislettergrootte voor de interface aan"
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1054
 #: src/routes/admin/AdminSettingsRoute.tsx:2925
 #: src/lib/roles.ts:9
-#: src/components/roles/permissions.ts:87
 #: src/components/invite/RoleSelect.tsx:53
 msgid "Admin"
 msgstr "Beheerder"
@@ -2033,10 +2011,6 @@ msgstr "Alle soorten"
 #: src/routes/project/ProjectsHome.tsx:343
 msgid "All projects"
 msgstr "Alle projecten"
-
-#: src/components/roles/AccessReportPanel.tsx:172
-msgid "All projects that are not private"
-msgstr "Alle projecten die niet privé zijn"
 
 #: src/components/map/panels/DetailsSheet.tsx:534
 msgid "All quotes"
@@ -3027,8 +3001,6 @@ msgstr "Gefactureerd onder het abonnement van je organisatie, samen met je ander
 #: src/routes/organisation/OrganisationRoute.tsx:997
 #: src/lib/roles.ts:13
 #: src/features/sidebar/views/org/OrgSettingsView.tsx:65
-#: src/components/roles/permissions.ts:67
-#: src/components/roles/permissions.ts:88
 #: src/components/invite/RoleSelect.tsx:48
 msgid "Billing"
 msgstr "Facturering"
@@ -3052,10 +3024,6 @@ msgstr "Facturering wordt beheerd door je organisatie"
 #: src/routes/admin/AdminSettingsRoute.tsx:776
 msgid "Billing mode"
 msgstr "Facturatiemodus"
-
-#: src/components/roles/AccessReportPanel.tsx:337
-msgid "Blank fields were not recorded at the time."
-msgstr "Lege velden zijn destijds niet vastgelegd."
 
 #~ msgid "Blank project"
 #~ msgstr "Leeg project"
@@ -3111,10 +3079,6 @@ msgstr "Bugfixes"
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:809
 msgid "Build custom dashboards with real-time conversation data"
 msgstr "Aangepaste dashboards bouwen met realtime conversatiegegevens"
-
-#: src/components/roles/OrganisationRolesPanel.tsx:333
-msgid "Built-in roles"
-msgstr "Standaardrollen"
 
 #: src/components/common/MoveHistory.tsx:51
 msgid "by {by}"
@@ -3188,7 +3152,6 @@ msgstr "Aanroepen die aan geen enkel account konden worden gekoppeld"
 #: src/components/sharing/PresentButton.tsx:112
 #: src/components/sharing/LiveButton.tsx:289
 #: src/components/settings/TwoFactorSettingsCard.tsx:379
-#: src/components/roles/OrganisationRolesPanel.tsx:180
 #: src/components/results/ResultItem.tsx:432
 #: src/components/results/ReasonPrompt.tsx:180
 #: src/components/results/ReasonPrompt.tsx:236
@@ -3356,10 +3319,6 @@ msgstr "Wijzigen"
 msgid "Change {person}'s organisation role from <0>{0}</0> to <1>{1}</1>?"
 msgstr "De organisatierol van {person} wijzigen van <0>{0}</0> naar <1>{1}</1>?"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1854
-#~ msgid "Change {person}'s role on {wsName} from <0>{0}</0> to <1>{1}</1>?"
-#~ msgstr "De rol van {person} op {wsName} wijzigen van <0>{0}</0> naar <1>{1}</1>?"
-
 #: src/routes/organisation/OrganisationRoute.tsx:1954
 msgid "Change {person}'s role on {wsName} from <0>{currentLabel}</0> to <1>{nextLabel}</1>?"
 msgstr "De rol van {person} in {wsName} wijzigen van <0>{currentLabel}</0> naar <1>{nextLabel}</1>?"
@@ -3383,10 +3342,6 @@ msgstr "Organisatierol wijzigen?"
 #: src/components/settings/ChangePasswordCard.tsx:62
 msgid "Change password"
 msgstr "Wachtwoord wijzigen"
-
-#: src/components/roles/permissions.ts:64
-msgid "Change payment details"
-msgstr "Betaalgegevens wijzigen"
 
 #: src/components/billing/BillingManager.tsx:1223
 #: src/components/billing/BillingManager.tsx:1466
@@ -3494,10 +3449,6 @@ msgstr "Chat"
 #: src/routes/project/chat/ProjectChatRoute.tsx:355
 msgid "Chat | dembrane"
 msgstr "Chat | dembrane"
-
-#: src/components/roles/permissions.ts:44
-msgid "Chat and reports"
-msgstr "Chat en rapporten"
 
 #: src/components/release/releaseHistory.ts:608
 msgid "Chat context includes conversation dates and durations."
@@ -4131,10 +4082,6 @@ msgstr "Verwerking op basis van toestemming is actief zonder link naar het priva
 msgid "Consolidated arguments"
 msgstr "Samengevoegde argumenten"
 
-#: src/components/roles/permissions.ts:79
-msgid "Contact account support"
-msgstr "Contact opnemen met accountsupport"
-
 #. js-lingui-explicit-id
 #: src/components/error/actions.ts:23
 msgid "error.action.contact_support"
@@ -4317,7 +4264,6 @@ msgstr "gesprekken"
 
 #: src/features/sidebar/views/project/ProjectHomeView.tsx:100
 #: src/components/workspace/OrganisationProjectsTable.tsx:225
-#: src/components/roles/permissions.ts:33
 #: src/components/report/ReportTimeline.tsx:302
 #: src/components/project/ProjectUsageAndSharing.tsx:471
 #: src/components/map/panels/MapSettingsMenu.tsx:308
@@ -4799,10 +4745,6 @@ msgstr "Project aanmaken"
 msgid "Create project | dembrane"
 msgstr "Project aanmaken | dembrane"
 
-#: src/components/roles/permissions.ts:18
-msgid "Create projects"
-msgstr "Projecten aanmaken"
-
 #: src/components/report/UpdateReportModalButton.tsx:180
 #: src/components/report/UpdateReportModalButton.tsx:195
 msgid "Create report"
@@ -4810,10 +4752,6 @@ msgstr "Rapport aanmaken"
 
 #~ msgid "Create Report"
 #~ msgstr "Maak rapport"
-
-#: src/components/roles/permissions.ts:40
-msgid "Create reports"
-msgstr "Rapporten maken"
 
 #: src/components/chat/TemplatesModal.tsx:747
 msgid "Create template"
@@ -5098,7 +5036,6 @@ msgstr "Multistap analyse delegeren met live tool uitvoering"
 #: src/routes/project/report/ProjectReportRoute.tsx:1323
 #: src/portal/components/conversation/UserChunkMessage.tsx:100
 #: src/components/workspace/OrganisationProjectsTable.tsx:164
-#: src/components/roles/OrganisationRolesPanel.tsx:252
 #: src/components/project/ProjectTagsInput.tsx:121
 #: src/components/project/ProjectDangerZone.tsx:183
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:591
@@ -5119,9 +5056,7 @@ msgid "project.sidebar.chat.delete"
 msgstr "Chat verwijderen"
 
 #. placeholder {0}: p.name
-#. placeholder {0}: role.name
 #: src/components/workspace/OrganisationProjectsTable.tsx:166
-#: src/components/roles/OrganisationRolesPanel.tsx:248
 msgid "Delete {0}?"
 msgstr "{0} verwijderen?"
 
@@ -5138,10 +5073,6 @@ msgstr "Gesprek verwijderen"
 #~ msgid "Delete Conversation"
 #~ msgstr "Verwijder gesprek"
 
-#: src/components/roles/permissions.ts:31
-msgid "Delete conversations"
-msgstr "Gesprekken verwijderen"
-
 #: src/components/project/ProjectDangerZone.tsx:115
 #: src/components/project/ProjectDangerZone.tsx:180
 #: src/components/project/ProjectDangerZone.tsx:193
@@ -5152,22 +5083,10 @@ msgstr "Project verwijderen"
 #~ msgid "Delete Project"
 #~ msgstr "Verwijder project"
 
-#: src/components/roles/permissions.ts:20
-msgid "Delete projects"
-msgstr "Projecten verwijderen"
-
 #: src/routes/project/report/ProjectReportRoute.tsx:1104
 #: src/routes/project/report/ProjectReportRoute.tsx:1321
 msgid "Delete report"
 msgstr "Rapport verwijderen"
-
-#: src/components/roles/permissions.ts:42
-msgid "Delete reports"
-msgstr "Rapporten verwijderen"
-
-#: src/components/roles/OrganisationRolesPanel.tsx:246
-msgid "Delete role"
-msgstr "Rol verwijderen"
 
 #: src/components/project/ProjectTagsInput.tsx:118
 msgid "Delete tag"
@@ -5296,14 +5215,6 @@ msgstr "dembrane-medewerker is vertrokken"
 msgid "dembrane staff requested access"
 msgstr "dembrane-medewerker heeft toegang aangevraagd"
 
-#: src/components/roles/AccessReportPanel.tsx:148
-msgid "dembrane support"
-msgstr "dembrane support"
-
-#: src/components/roles/AccessReportPanel.tsx:45
-msgid "dembrane support visit"
-msgstr "Supportbezoek van dembrane"
-
 #: src/routes/project/chat/ProjectChatRoute.tsx:1042
 #: src/routes/project/chat/ProjectChatRoute.tsx:1053
 #: src/components/chat/AgenticChatPanel.tsx:2400
@@ -5348,7 +5259,6 @@ msgstr "Beschrijf je sessie in de projectcontext of voeg hieronder een bestand o
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1651
 #: src/routes/organisation/OrganisationRoute.tsx:1247
 #: src/routes/admin/AdminSettingsRoute.tsx:2365
-#: src/components/roles/OrganisationRolesPanel.tsx:128
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx:267
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx:333
 #: src/components/billing/BillingManager.tsx:775
@@ -5409,10 +5319,6 @@ msgstr "Niet ontvangen? Kijk in je spam- of ongewenste-mailmap. De e-mail komt v
 #: src/routes/project/present/PresentRoute.tsx:224
 msgid "Different perspectives and trade-offs"
 msgstr "Verschillende perspectieven en afwegingen"
-
-#: src/components/roles/AccessReportPanel.tsx:41
-msgid "Direct membership"
-msgstr "Direct lidmaatschap"
 
 #: src/components/settings/TwoFactorSettingsCard.tsx:376
 msgid "Disable 2FA"
@@ -5585,10 +5491,6 @@ msgstr "Audio downloaden en gesprekken organiseren"
 msgid "Download audio from conversations."
 msgstr "Download audio van gesprekken."
 
-#: src/components/roles/AccessReportPanel.tsx:354
-msgid "Download CSV"
-msgstr "CSV downloaden"
-
 #: src/routes/project/HostGuidePage.tsx:1576
 #: src/components/sharing/Share.tsx:255
 msgid "Download event printouts"
@@ -5750,7 +5652,6 @@ msgid "Easier-to-read transcripts"
 msgstr "Beter leesbare transcripten"
 
 #: src/portal/components/verify/VerifyArtefact.tsx:463
-#: src/components/roles/OrganisationRolesPanel.tsx:229
 #: src/components/results/curate/RowTools.tsx:290
 #: src/components/results/curate/RowTools.tsx:335
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:586
@@ -5810,10 +5711,6 @@ msgstr "Project bewerken"
 #~ msgid "Edit Project"
 #~ msgstr "Project bewerken"
 
-#: src/components/roles/permissions.ts:19
-msgid "Edit projects"
-msgstr "Projecten bewerken"
-
 #: src/components/report/ReportEditor.tsx:114
 msgid "Edit report content"
 msgstr "Rapportinhoud bewerken"
@@ -5835,10 +5732,6 @@ msgstr "Bewerk rapporten direct in dembrane."
 
 #~ msgid "Edit result"
 #~ msgstr ""
-
-#: src/components/roles/OrganisationRolesPanel.tsx:110
-msgid "Edit role"
-msgstr "Rol bewerken"
 
 #: src/components/sharing/HostGuideSettings.tsx:105
 msgid "Edit the host guide"
@@ -6003,10 +5896,6 @@ msgstr "Ingeschakeld"
 #: src/routes/project/canvas/CanvasRoute.tsx:75
 msgid "Ended"
 msgstr "Afgelopen"
-
-#: src/components/roles/AccessReportPanel.tsx:202
-msgid "Ends {ends}"
-msgstr "Eindigt op {ends}"
 
 #: src/components/billing/BillingManager.tsx:1248
 msgid "Ends on {endDate}, then moves to Free"
@@ -6320,10 +6209,6 @@ msgstr "Exporteer"
 msgid "Export CSV"
 msgstr "CSV exporteren"
 
-#: src/components/roles/permissions.ts:55
-msgid "Export workspace data"
-msgstr "Werkruimtegegevens exporteren"
-
 #: src/routes/admin/JoinSupportControl.tsx:83
 msgid "Extend 24h"
 msgstr "24 uur verlengen"
@@ -6338,7 +6223,6 @@ msgstr "24 uur verlengen"
 #: src/lib/roles.ts:15
 #: src/features/sidebar/views/user/UserHomeView.tsx:116
 #: src/features/sidebar/views/org/OrgHomeView.tsx:183
-#: src/components/roles/permissions.ts:89
 #: src/components/project/ProjectUsageAndSharing.tsx:340
 #: src/components/invite/RoleSelect.tsx:60
 msgid "External"
@@ -7163,25 +7047,13 @@ msgstr "Geef chatantwoorden een duim omhoog of omlaag."
 msgid "Give feedback"
 msgstr "Feedback geven"
 
-#: src/components/roles/OrganisationRolesPanel.tsx:232
-msgid "Give its members another role first."
-msgstr "Geef de leden eerst een andere rol."
-
 #~ msgid "Give me a list of 5-10 topics that are being discussed."
 #~ msgstr "Geef me een lijst van 5-10 onderwerpen die worden besproken."
-
-#: src/components/roles/OrganisationRolesPanel.tsx:293
-msgid "Give someone a role on the workspace's members page."
-msgstr "Geef iemand een rol op de ledenpagina van de werkruimte."
 
 #: src/components/popcorn/PopcornVoiceSection.tsx:161
 #: src/components/popcorn/PopcornStart.tsx:102
 msgid "Give the session a title"
 msgstr "Geef de sessie een titel"
-
-#: src/components/roles/AccessReportPanel.tsx:196
-msgid "Given by {giver}"
-msgstr "Toegekend door {giver}"
 
 #~ msgid "Gives each conversation a title"
 #~ msgstr "Geeft elk gesprek een titel"
@@ -7319,10 +7191,6 @@ msgstr "Begeleid"
 
 #~ msgid "h"
 #~ msgstr "u"
-
-#: src/components/roles/permissions.ts:78
-msgid "Handle account tasks"
-msgstr "Accounttaken afhandelen"
 
 #: src/routes/project/conversation/ProjectConversationRoute.tsx:278
 #: src/components/conversation/ProjectConversationsPanel.tsx:302
@@ -7852,10 +7720,6 @@ msgstr "Ongeldige pincode of e-mail. Probeer het opnieuw."
 #~ msgid "Invitation"
 #~ msgstr "Uitnodiging"
 
-#: src/components/roles/AccessReportPanel.tsx:190
-msgid "Invitation accepted {accepted}"
-msgstr "Uitnodiging geaccepteerd op {accepted}"
-
 #: src/routes/invite/MyInvitesRoute.tsx:143
 msgid "Invitations waiting for you. Accept to get started."
 msgstr "Er staan uitnodigingen voor je klaar. Accepteer om aan de slag te gaan."
@@ -7872,10 +7736,6 @@ msgstr "Uitnodiging afgewezen"
 #: src/components/release/releaseHistory.ts:252
 msgid "Invite external collaborators and observers with their own access roles."
 msgstr "Nodig externe medewerkers en waarnemers uit met eigen toegangsrollen."
-
-#: src/components/roles/permissions.ts:49
-msgid "Invite members"
-msgstr "Leden uitnodigen"
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:919
 msgid "Invite members to collaborate on projects and conversations in this workspace."
@@ -7939,10 +7799,6 @@ msgstr "Werkruimte op uitnodiging"
 #: src/components/members/PendingInvitesSection.tsx:150
 msgid "invited by {0}"
 msgstr "uitgenodigd door {0}"
-
-#: src/components/roles/AccessReportPanel.tsx:186
-msgid "Invited by {inviter}, accepted {accepted}"
-msgstr "Uitgenodigd door {inviter}, geaccepteerd op {accepted}"
 
 #: src/routes/invite/AcceptInviteRoute.tsx:219
 #: src/routes/invite/AcceptInviteRoute.tsx:405
@@ -8366,10 +8222,6 @@ msgstr "Laatst gelezen: {startedLabel}"
 #: src/components/form/SaveStatus.tsx:62
 msgid "Last saved {0}"
 msgstr "Laatst opgeslagen {0}"
-
-#: src/components/roles/AccessReportPanel.tsx:131
-msgid "Last sign-in"
-msgstr "Laatst ingelogd"
 
 #: src/components/report/ConversationStatusTable.tsx:59
 msgid "Last updated"
@@ -8958,14 +8810,6 @@ msgstr "Maak het privé om alleen met specifieke mensen te delen. Privéprojecte
 msgid "Make private"
 msgstr "Privé maken"
 
-#: src/components/roles/permissions.ts:22
-msgid "Make projects private"
-msgstr "Projecten privé maken"
-
-#: src/components/roles/permissions.ts:52
-msgid "Make the workspace private"
-msgstr "De werkruimte privé maken"
-
 #: src/features/sidebar/views/project/ProjectSettingsView.tsx:27
 #: src/features/sidebar/views/project/ProjectHomeView.tsx:188
 #: src/components/training/StaffTrainingPanel.tsx:175
@@ -8986,12 +8830,7 @@ msgstr "Aanwezigen beheren"
 msgid "Manage billing accounts, payments and workspace upgrade requests."
 msgstr "Beheer facturatieaccounts, betalingen en upgradeverzoeken voor werkruimtes."
 
-#: src/components/roles/permissions.ts:77
-msgid "Manage billing details"
-msgstr "Factuurgegevens beheren"
-
 #: src/routes/organisation/OrganisationRoute.tsx:1547
-#: src/components/roles/permissions.ts:50
 msgid "Manage members"
 msgstr "Leden beheren"
 
@@ -9007,17 +8846,9 @@ msgstr "Templates beheren"
 msgid "Manage training"
 msgstr "Training beheren"
 
-#: src/components/roles/permissions.ts:54
-msgid "Manage webhooks"
-msgstr "Webhooks beheren"
-
 #: src/components/release/releaseHistory.ts:260
 msgid "Manage workspace ownership, including internal and external data owners."
 msgstr "Beheer het eigenaarschap van werkruimtes, inclusief interne en externe data-eigenaren."
-
-#: src/components/roles/permissions.ts:51
-msgid "Manage workspace settings"
-msgstr "Werkruimte-instellingen beheren"
 
 #: src/routes/admin/AdminSettingsRoute.tsx:769
 #: src/routes/admin/AdminSettingsRoute.tsx:1112
@@ -9201,7 +9032,6 @@ msgstr "lid"
 #: src/lib/roles.ts:11
 #: src/components/training/TrainingRoster.tsx:44
 #: src/components/training/TrainingRoster.tsx:56
-#: src/components/roles/permissions.ts:90
 #: src/components/invite/RoleSelect.tsx:43
 #: src/components/agent-access/OrgAgentAccessPanel.tsx:76
 #: src/components/agent-access/AgentGrantsCard.tsx:90
@@ -9227,10 +9057,6 @@ msgstr "leden"
 #: src/components/project/ProjectUsageAndSharing.tsx:263
 msgid "Members"
 msgstr "Leden"
-
-#: src/components/roles/permissions.ts:57
-msgid "Members and settings"
-msgstr "Leden en instellingen"
 
 #. placeholder {0}: org.name
 #: src/components/agent-access/OrgAgentAccessSwitch.tsx:61
@@ -9428,7 +9254,6 @@ msgid "Move project"
 msgstr "Project verplaatsen"
 
 #: src/routes/project/ProjectsHome.tsx:452
-#: src/components/roles/permissions.ts:23
 #: src/components/project/BulkMoveProjectsModal.tsx:89
 msgid "Move projects"
 msgstr "Projecten verplaatsen"
@@ -9486,7 +9311,6 @@ msgstr "Mijn sjablonen"
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:455
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:701
 #: src/routes/project/CreateProjectRoute.tsx:713
-#: src/components/roles/OrganisationRolesPanel.tsx:120
 #: src/components/results/curate/StakeholdersTab.tsx:45
 #: src/components/project/ProjectBasicEdit.tsx:124
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:372
@@ -9580,10 +9404,6 @@ msgstr "Vereist aandacht"
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx:100
 msgid "Needs review"
 msgstr "Controle nodig"
-
-#: src/components/roles/AccessReportPanel.tsx:281
-msgid "Needs the {plan} plan"
-msgstr "Vereist het {plan}-abonnement"
 
 #: src/components/map/attributes.ts:346
 #: src/components/map/panels/shared.tsx:38
@@ -9687,11 +9507,6 @@ msgstr "Nieuwe projecten voegen dembrane niet meer als standaard transcriptieter
 #~ msgid "New Report"
 #~ msgstr "Nieuw rapport"
 
-#: src/components/roles/OrganisationRolesPanel.tsx:110
-#: src/components/roles/OrganisationRolesPanel.tsx:311
-msgid "New role"
-msgstr "Nieuwe rol"
-
 #~ msgid "New runs"
 #~ msgstr "Nieuwe uitvoeringen"
 
@@ -9740,7 +9555,6 @@ msgstr "Volgende pagina"
 
 #: src/routes/onboarding/OnboardingRoute.tsx:584
 #: src/routes/onboarding/OnboardingRoute.tsx:598
-#: src/components/roles/AccessReportPanel.tsx:293
 msgid "No"
 msgstr "Nee"
 
@@ -10039,10 +9853,6 @@ msgstr "Niemand wordt automatisch geblokkeerd bij niet-betalen. Houd mislukte be
 msgid "No one matches that filter."
 msgstr "Niemand voldoet aan dat filter."
 
-#: src/components/roles/AccessReportPanel.tsx:229
-msgid "No one matches that search."
-msgstr "Niemand gevonden met deze zoekopdracht."
-
 #~ msgid "No one on the organisation yet."
 #~ msgstr "Nog niemand in de organisatie."
 
@@ -10167,10 +9977,6 @@ msgstr "Nog geen rapporten"
 #: src/components/settings/AuditLogsCard.tsx:604
 msgid "No results"
 msgstr "Geen resultaten"
-
-#: src/components/roles/OrganisationRolesPanel.tsx:316
-msgid "No roles of your own yet."
-msgstr "Nog geen eigen rollen."
 
 #~ msgid "No runs yet"
 #~ msgstr "Nog geen runs"
@@ -10516,7 +10322,6 @@ msgstr "Hier valt niets uit voor te stellen. Namen, plaatsen en afkortingen help
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1115
 #: src/lib/roles.ts:17
-#: src/components/roles/permissions.ts:91
 #: src/components/invite/RoleSelect.tsx:65
 msgid "Observer"
 msgstr "Waarnemer"
@@ -10544,7 +10349,6 @@ msgstr "Waarnemers zijn alleen beschikbaar in werkruimtes voor een externe klant
 msgid "off"
 msgstr "uit"
 
-#: src/components/roles/AccessReportPanel.tsx:218
 #: src/components/project/PortalSettingsOverview.tsx:63
 #: src/components/agent-access/YourOrganisations.tsx:36
 msgid "Off"
@@ -10582,7 +10386,6 @@ msgid "on"
 msgstr "aan"
 
 #: src/routes/admin/FreeLimitsPanel.tsx:94
-#: src/components/roles/AccessReportPanel.tsx:217
 #: src/components/project/PortalSettingsOverview.tsx:59
 #: src/components/agent-access/YourOrganisations.tsx:36
 msgid "On"
@@ -10831,10 +10634,6 @@ msgstr "Presentatie openen"
 msgid "Open presenter view"
 msgstr "Presentatorweergave openen"
 
-#: src/components/roles/permissions.ts:17
-msgid "Open projects"
-msgstr "Projecten openen"
-
 #~ msgid "Open Recipes to prepare results from this project's eligible conversations."
 #~ msgstr "Open Recepten om resultaten voor te bereiden van de geschikte gesprekken van dit project."
 
@@ -11005,7 +10804,6 @@ msgstr "Organisatie | dembrane"
 
 #: src/routes/admin/AdminSettingsRoute.tsx:479
 #: src/routes/admin/AdminSettingsRoute.tsx:1064
-#: src/components/roles/permissions.ts:81
 msgid "Organisation account"
 msgstr "Organisatieaccount"
 
@@ -11027,10 +10825,6 @@ msgstr "Organisatielid"
 msgid "Organisation members load faster."
 msgstr "Organisatieleden laden sneller."
 
-#: src/components/roles/AccessReportPanel.tsx:43
-msgid "Organisation membership"
-msgstr "Lidmaatschap van de organisatie"
-
 #: src/routes/organisation/OrganisationRoute.tsx:1224
 #: src/routes/onboarding/OnboardingRoute.tsx:820
 #: src/components/organisation/CreateOrganisationModal.tsx:225
@@ -11045,10 +10839,6 @@ msgstr "Organisatie niet gevonden"
 #: src/components/invite/InviteResultsList.tsx:102
 msgid "Organisation only"
 msgstr "Alleen organisatie"
-
-#: src/components/roles/AccessReportPanel.tsx:42
-msgid "Organisation role"
-msgstr "Rol in de organisatie"
 
 #: src/components/workspace/OrganisationUsageRollup.tsx:518
 msgid "Organisation usage"
@@ -11154,10 +10944,6 @@ msgstr "Overzicht"
 #: src/components/chat/ChatAccordion.tsx:62
 msgid "Overview - Themes & patterns"
 msgstr "Overview - Thema’s & patronen"
-
-#: src/components/roles/permissions.ts:92
-msgid "Owner"
-msgstr "Eigenaar"
 
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:494
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:715
@@ -11472,7 +11258,6 @@ msgstr "Openstaande uitnodigingen | dembrane"
 #~ msgstr "personen"
 
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:734
-#: src/components/roles/AccessReportPanel.tsx:345
 msgid "People"
 msgstr "Personen"
 
@@ -11501,16 +11286,8 @@ msgstr "Procent"
 msgid "Period"
 msgstr "Periode"
 
-#: src/components/roles/AccessReportPanel.tsx:258
-msgid "Permission"
-msgstr "Recht"
-
 #~ msgid "person"
 #~ msgstr "persoon"
-
-#: src/components/roles/AccessReportPanel.tsx:116
-msgid "Person"
-msgstr "Persoon"
 
 #: src/components/conversation/RetranscribeConversation.tsx:231
 msgid "Personal information will be replaced with placeholders. Audio playback, download, and retranscription will be disabled for the new conversation."
@@ -12026,10 +11803,6 @@ msgstr "Privé · alleen genodigden kunnen dit zien"
 msgid "Private project"
 msgstr "Privéproject"
 
-#: src/components/roles/OrganisationRolesPanel.tsx:296
-msgid "Private projects open only to admins, owners and the people they are shared with."
-msgstr "Privéprojecten zijn alleen te openen door beheerders, eigenaren en de mensen met wie ze gedeeld zijn."
-
 #: src/routes/organisation/OrganisationRoute.tsx:1360
 #: src/components/workspace/OrganisationUsageRollup.tsx:358
 msgid "Private workspace"
@@ -12204,10 +11977,6 @@ msgstr "projectinstellingen"
 #~ msgid "Project Settings"
 #~ msgstr "Project Instellingen"
 
-#: src/components/roles/AccessReportPanel.tsx:44
-msgid "Project share"
-msgstr "Gedeeld project"
-
 #: src/components/billing/BillingManager.tsx:1337
 msgid "Projected monthly total"
 msgstr "Verwacht maandtotaal"
@@ -12224,7 +11993,6 @@ msgstr "projecten"
 #: src/routes/admin/FreeLimitsPanel.tsx:105
 #: src/components/workspace/UsageCard.tsx:255
 #: src/components/workspace/FreeAllowanceCard.tsx:29
-#: src/components/roles/permissions.ts:25
 msgid "Projects"
 msgstr "Projecten"
 
@@ -12293,10 +12061,6 @@ msgstr "Publiceren"
 #: src/routes/project/report/ProjectReportRoute.tsx:1294
 msgid "Publish report"
 msgstr "Rapport publiceren"
-
-#: src/components/roles/permissions.ts:41
-msgid "Publish reports"
-msgstr "Rapporten publiceren"
 
 #~ msgid "Publish revision"
 #~ msgstr ""
@@ -12414,10 +12178,6 @@ msgstr "Lees hardop voor"
 msgid "Read assistant answers as they arrive."
 msgstr "Lees antwoorden van de assistent terwijl ze binnenkomen."
 
-#: src/components/roles/permissions.ts:30
-msgid "Read conversations"
-msgstr "Gesprekken lezen"
-
 #: src/components/agent-access/format.ts:25
 msgid "read conversations, transcripts, projects and settings you can see"
 msgstr "gesprekken, transcripts, projecten en instellingen lezen die je kunt zien"
@@ -12443,10 +12203,6 @@ msgstr "Lees productaankondigingen in het dashboard."
 #: src/components/release/releaseHistory.ts:784
 msgid "Read replies as they arrive."
 msgstr "Lees antwoorden terwijl ze binnenkomen."
-
-#: src/components/roles/permissions.ts:39
-msgid "Read reports"
-msgstr "Rapporten lezen"
 
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx:902
 msgid "Read shared findings, inspect their evidence and see how they were produced."
@@ -13157,10 +12913,6 @@ msgstr "Een training aanvragen"
 msgid "Request access"
 msgstr "Toegang aanvragen"
 
-#: src/components/roles/permissions.ts:65
-msgid "Request an upgrade"
-msgstr "Een upgrade aanvragen"
-
 #: src/components/workspace/AccessRequestsList.tsx:107
 msgid "Request approved"
 msgstr "Aanvraag goedgekeurd"
@@ -13554,7 +13306,6 @@ msgstr "Rechtsklikken om te markeren"
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1062
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1125
-#: src/components/roles/AccessReportPanel.tsx:122
 msgctxt "access role"
 msgid "Role"
 msgstr "Rol"
@@ -13569,26 +13320,13 @@ msgstr "Rol"
 msgid "Role changed"
 msgstr "Rol gewijzigd"
 
-#: src/components/roles/OrganisationRolesPanel.tsx:204
-msgid "Role deleted"
-msgstr "Rol verwijderd"
-
-#: src/components/roles/OrganisationRolesPanel.tsx:100
-msgid "Role saved"
-msgstr "Rol opgeslagen"
-
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:392
 msgid "Role updated"
 msgstr "Rol bijgewerkt"
 
 #: src/features/sidebar/views/org/OrgSettingsView.tsx:44
-#: src/components/roles/OrganisationRolesPanel.tsx:290
 msgid "Roles"
 msgstr "Rollen"
-
-#: src/components/roles/AccessReportPanel.tsx:346
-msgid "Roles and permissions"
-msgstr "Rollen en rechten"
 
 #: src/components/conversation/LiveMonitorSection.tsx:787
 msgid "Rough estimate to finish transcribing the backlog"
@@ -13721,10 +13459,6 @@ msgstr "Korting opslaan"
 
 #~ msgid "Save Error!"
 #~ msgstr "Opslaan fout!"
-
-#: src/components/roles/OrganisationRolesPanel.tsx:177
-msgid "Save role"
-msgstr "Rol opslaan"
 
 #: src/components/chat/TemplatesModal.tsx:513
 msgid "Save template"
@@ -13933,11 +13667,6 @@ msgstr "Zoek mensen"
 msgid "Search people, or type an email"
 msgstr "Zoek mensen of typ een e-mailadres"
 
-#: src/components/roles/AccessReportPanel.tsx:102
-#: src/components/roles/AccessReportPanel.tsx:103
-msgid "Search people, workspaces or projects"
-msgstr "Zoek mensen, werkruimtes of projecten"
-
 #: src/components/workspace/OrganisationProjectsTable.tsx:182
 msgid "Search project or workspace"
 msgstr "Zoek project of werkruimte"
@@ -14058,10 +13787,6 @@ msgstr "Geheim gekopieerd"
 msgid "See audio quality indicators for noise, silence and overlapping speech."
 msgstr "Bekijk audiokwaliteitsindicatoren voor ruis, stilte en overlappende spraak."
 
-#: src/components/roles/permissions.ts:63
-msgid "See invoices"
-msgstr "Facturen bekijken"
-
 #. js-lingui-explicit-id
 #: src/components/error/actions.ts:29
 msgid "error.action.upgrade"
@@ -14070,10 +13795,6 @@ msgstr "Abonnementen bekijken"
 #: src/components/release/releases.ts:209
 msgid "See the arguments from your conversations and the quotes behind them on the Map."
 msgstr "Bekijk de argumenten uit je gesprekken en de citaten erachter op de Map."
-
-#: src/components/roles/permissions.ts:75
-msgid "See the organisation account"
-msgstr "Het organisatieaccount bekijken"
 
 #~ msgid "see transcripts"
 #~ msgstr "transcripten te bekijken"
@@ -14086,10 +13807,6 @@ msgstr "Het organisatieaccount bekijken"
 #: src/components/chat/FreeTierChatGate.tsx:62
 msgid "See upgrade options"
 msgstr "Bekijk upgrade-opties"
-
-#: src/components/roles/permissions.ts:62
-msgid "See usage"
-msgstr "Gebruik bekijken"
 
 #: src/components/release/releaseHistory.ts:570
 msgid "See when transcription is in progress."
@@ -14521,10 +14238,6 @@ msgstr "Portal delen"
 #~ msgid "Share presentation"
 #~ msgstr "Presentatie delen"
 
-#: src/components/roles/permissions.ts:21
-msgid "Share private projects"
-msgstr "Privéprojecten delen"
-
 #~ msgid "Share report"
 #~ msgstr "Rapport delen"
 
@@ -14700,7 +14413,6 @@ msgstr "Minder tonen"
 
 #: src/features/sidebar/views/InboxView.tsx:581
 #: src/components/workspace/SupportAccessSection.tsx:206
-#: src/components/roles/AccessReportPanel.tsx:235
 #: src/components/inbox/Inbox.tsx:493
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:237
 #: src/components/chat/CanvasSuggestionCard.tsx:303
@@ -14849,10 +14561,6 @@ msgstr "Naast elkaar"
 msgid "Sidebar couldn't load."
 msgstr "De zijbalk kon niet worden geladen."
 
-#: src/components/roles/permissions.ts:76
-msgid "Sign agreements"
-msgstr "Overeenkomsten ondertekenen"
-
 #~ msgid "Sign in"
 #~ msgstr "Inloggen"
 
@@ -14863,10 +14571,6 @@ msgstr "Geselecteerd apparaat uitloggen en doorgaan"
 #: src/components/release/releaseHistory.ts:29
 msgid "Sign-in links check your access before opening an organisation or project."
 msgstr "Inloglinks controleren je toegang voordat ze een organisatie of project openen."
-
-#: src/components/roles/AccessReportPanel.tsx:128
-msgid "Since"
-msgstr "Sinds"
 
 #: src/components/pricing/questions.ts:157
 msgid "Six weekends across seven months"
@@ -16851,10 +16555,6 @@ msgstr "Hiermee komt de werkruimte terug bij de gedeelde facturering van je orga
 #~ msgid "This revision is unavailable."
 #~ msgstr ""
 
-#: src/components/roles/OrganisationRolesPanel.tsx:258
-msgid "This role has permissions you don't have, so you can't change it."
-msgstr "Deze rol heeft rechten die jij niet hebt, dus je kunt hem niet wijzigen."
-
 #: src/components/report/UpdateReportModalButton.tsx:214
 #: src/components/report/CreateReportForm.tsx:179
 msgid "This sample project includes one report."
@@ -17499,10 +17199,6 @@ msgstr "Tweestapsverificatie uitgezet"
 msgid "Two-factor authentication enabled"
 msgstr "Tweestapsverificatie aangezet"
 
-#: src/components/roles/AccessReportPanel.tsx:134
-msgid "Two-step sign-in"
-msgstr "Tweestapsverificatie"
-
 #: src/routes/admin/AdminSettingsRoute.tsx:432
 #: src/routes/admin/AdminSettingsRoute.tsx:2355
 #: src/components/training/StaffTrainingPanel.tsx:155
@@ -17985,10 +17681,6 @@ msgstr "Ander e-mailadres gebruiken"
 #~ msgid "use AI features"
 #~ msgstr "AI-functies gebruiken"
 
-#: src/components/roles/permissions.ts:38
-msgid "Use chat"
-msgstr "Chat gebruiken"
-
 #: src/components/release/releaseHistory.ts:275
 msgid "Use dembrane in Czech."
 msgstr "Gebruik dembrane in het Tsjechisch."
@@ -18041,10 +17733,6 @@ msgstr "Gebruik Oekraïens voor chat en antwoorden aan deelnemers."
 
 #~ msgid "use webhooks"
 #~ msgstr "webhooks te gebruiken"
-
-#: src/components/roles/permissions.ts:53
-msgid "Use your own logo"
-msgstr "Je eigen logo gebruiken"
 
 #: src/components/workspace/gateWalls.ts:103
 msgid "use your voice in chat"
@@ -18823,10 +18511,6 @@ msgstr "Welke werkruimte?"
 msgid "While people talk, the text appears piece by piece."
 msgstr "Terwijl mensen praten, verschijnt de tekst stukje voor stukje."
 
-#: src/components/roles/AccessReportPanel.tsx:291
-#~ msgid "Who can open what, how they got that access, and what each role allows. Blank fields were not recorded at the time."
-#~ msgstr "Wie wat kan openen, hoe die toegang is verkregen en wat elke rol toestaat. Lege velden zijn destijds niet vastgelegd."
-
 #: src/components/project/ProjectUsageAndSharing.tsx:220
 msgid "Who can see and collaborate on this project."
 msgstr "Wie dit project kan zien en eraan kan samenwerken."
@@ -18843,10 +18527,6 @@ msgstr "Wie er belang bij heeft, en hoe ze zich tot elkaar verhouden."
 #: src/components/training/WorkspaceTrainingPanel.tsx:46
 msgid "Who on your team holds a current training license. Book a training from your organisation's Training view."
 msgstr "Wie in je team een actuele trainingslicentie heeft. Boek een training via de Training-weergave van je organisatie."
-
-#: src/components/roles/AccessReportPanel.tsx:163
-msgid "Whole organisation"
-msgstr "Hele organisatie"
 
 #: src/components/results/ResultRow.tsx:286
 msgid "Why not in this presentation?"
@@ -18975,10 +18655,6 @@ msgstr "Werkruimte-account"
 msgid "Workspace actions"
 msgstr "Werkruimte-acties"
 
-#: src/components/roles/AccessReportPanel.tsx:119
-msgid "Workspace and project"
-msgstr "Werkruimte en project"
-
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:304
 msgid "Workspace created."
 msgstr "Werkruimte aangemaakt."
@@ -19093,7 +18769,6 @@ msgstr "Verkeerde bronnen"
 
 #: src/routes/onboarding/OnboardingRoute.tsx:583
 #: src/routes/onboarding/OnboardingRoute.tsx:597
-#: src/components/roles/AccessReportPanel.tsx:293
 msgid "Yes"
 msgstr "Ja"
 
@@ -19167,10 +18842,6 @@ msgstr "Je kunt wegnavigeren en later terugkomen. Je rapport wordt op de achterg
 #: src/components/release/releases.ts:107
 msgid "You can now upload Apple Voice Memos (.qta and .m4a files)."
 msgstr "Je kunt nu opnames uit Apple Dictafoon uploaden (.qta- en .m4a-bestanden)."
-
-#: src/components/roles/OrganisationRolesPanel.tsx:160
-msgid "You can only give permissions you have yourself."
-msgstr "Je kunt alleen rechten geven die je zelf hebt."
 
 #. placeholder {0}: MAX_FILES - selectedFiles.length
 #: src/components/dropzone/UploadConversationDropzone.tsx:478
@@ -19769,7 +19440,6 @@ msgstr "Je reacties"
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:410
 #: src/routes/organisation/OrganisationRoute.tsx:320
-#: src/components/roles/OrganisationRolesPanel.tsx:305
 msgid "Your roles"
 msgstr "Eigen rollen"
 

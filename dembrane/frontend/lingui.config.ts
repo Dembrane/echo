@@ -13,6 +13,7 @@ const config: LinguiConfig = {
 				"<rootDir>/src/components/project/portal-editor/**",
 				"<rootDir>/src/components/project/brief/**",
 				"<rootDir>/src/components/project/advanced/**",
+				"<rootDir>/src/components/roles/**",
 			],
 			include: ["src"],
 			path: "<rootDir>/src/locales/{locale}",
@@ -46,6 +47,12 @@ const config: LinguiConfig = {
 				"<rootDir>/src/components/project/advanced",
 			],
 			path: "<rootDir>/src/components/project/portal-editor/locales/{locale}",
+		},
+		{
+			// The roles screens' own catalog, loaded when Roles or the access report opens
+			// (src/components/roles/i18n.ts).
+			include: ["<rootDir>/src/components/roles"],
+			path: "<rootDir>/src/components/roles/locales/{locale}",
 		},
 		{
 			// The friendly message for every error code, loaded with the first error a

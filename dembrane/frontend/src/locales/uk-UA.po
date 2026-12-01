@@ -163,10 +163,8 @@ msgstr "{0, plural, one {# наживо} few {# наживо} many {# нажив
 
 #. placeholder {0}: workspace.member_count
 #. placeholder {0}: ws.member_count
-#. placeholder {0}: role.member_count
 #: src/routes/project/ProjectsHome.tsx:278
 #: src/components/workspace/DiscoverableWorkspaces.tsx:278
-#: src/components/roles/OrganisationRolesPanel.tsx:207
 msgid "{0, plural, one {# member} other {# members}}"
 msgstr "{0, plural, one {# учасник} few {# учасники} many {# учасників} other {# учасників}}"
 
@@ -191,11 +189,6 @@ msgstr "{0, plural, one {# частина для транскрибування}
 #: src/routes/admin/AdminSettingsRoute.tsx:2539
 msgid "{0, plural, one {# payment} other {# payments}}"
 msgstr "{0, plural, one {# платіж} few {# платежі} many {# платежів} other {# платежів}}"
-
-#. placeholder {0}: role.policies.length
-#: src/components/roles/OrganisationRolesPanel.tsx:211
-msgid "{0, plural, one {# permission} other {# permissions}}"
-msgstr "{0, plural, one {# дозвіл} few {# дозволи} many {# дозволів} other {# дозволу}}"
 
 #. placeholder {0}: presentation.counts.phrases
 #. placeholder {0}: counts.phrases
@@ -317,11 +310,6 @@ msgstr "{0, plural, one {Зчитування {reading} з # розмови…} 
 #: src/features/processes/copy.ts:40
 msgid "{0, plural, one {running a plan} other {running # plans}}"
 msgstr "{0, plural, one {виконує план} few {виконує # плани} many {виконує # планів} other {виконує # плану}}"
-
-#. placeholder {0}: role.member_count
-#: src/components/roles/OrganisationRolesPanel.tsx:165
-msgid "{0, plural, one {Saving changes access for # member right away.} other {Saving changes access for # members right away.}}"
-msgstr "{0, plural, one {Збереження одразу змінить доступ # учасника.} few {Збереження одразу змінить доступ # учасників.} many {Збереження одразу змінить доступ # учасників.} other {Збереження одразу змінить доступ # учасника.}}"
 
 #. placeholder {0}: suggestion.changes.length
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx:706
@@ -1263,10 +1251,6 @@ msgstr "Публічна сторінка потребує вищого тари
 msgid "A report is already being generated for this project. Please wait for it to complete."
 msgstr "A report is already being generated for this project. Please wait for it to complete."
 
-#: src/components/roles/OrganisationRolesPanel.tsx:291
-#~ msgid "A role decides what a member can do in a workspace. Give someone a role on the workspace's members page."
-#~ msgstr "Роль визначає, що учасник може робити в робочому просторі. Надайте роль на сторінці учасників робочого простору."
-
 #~ msgid "A rough number or \"not sure\". Either is useful."
 #~ msgstr "Приблизне число або «не знаю». Будь-який варіант підійде."
 
@@ -1411,7 +1395,6 @@ msgid "Access history"
 msgstr "Історія доступу"
 
 #: src/features/sidebar/views/org/OrgSettingsView.tsx:51
-#: src/components/roles/AccessReportPanel.tsx:334
 msgid "Access report"
 msgstr "Звіт про доступ"
 
@@ -1434,10 +1417,6 @@ msgstr "Запит на доступ скасовано"
 #: src/components/workspace/AccessRequestsList.tsx:144
 msgid "Access requests"
 msgstr "Запити на доступ"
-
-#: src/components/roles/AccessReportPanel.tsx:125
-msgid "Access through"
-msgstr "Доступ через"
 
 #: src/routes/admin/AiCostsPanel.tsx:742
 #: src/routes/admin/AdminSettingsRoute.tsx:481
@@ -1849,7 +1828,6 @@ msgstr "Adjust the base font size for the interface"
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1054
 #: src/routes/admin/AdminSettingsRoute.tsx:2925
 #: src/lib/roles.ts:9
-#: src/components/roles/permissions.ts:87
 #: src/components/invite/RoleSelect.tsx:53
 msgid "Admin"
 msgstr "Адміністратор"
@@ -2033,10 +2011,6 @@ msgstr "Усі види"
 #: src/routes/project/ProjectsHome.tsx:343
 msgid "All projects"
 msgstr "Усі проєкти"
-
-#: src/components/roles/AccessReportPanel.tsx:172
-msgid "All projects that are not private"
-msgstr "Усі проєкти, крім приватних"
 
 #: src/components/map/panels/DetailsSheet.tsx:534
 msgid "All quotes"
@@ -3030,8 +3004,6 @@ msgstr "Оплачується за тарифом вашої організац
 #: src/routes/organisation/OrganisationRoute.tsx:997
 #: src/lib/roles.ts:13
 #: src/features/sidebar/views/org/OrgSettingsView.tsx:65
-#: src/components/roles/permissions.ts:67
-#: src/components/roles/permissions.ts:88
 #: src/components/invite/RoleSelect.tsx:48
 msgid "Billing"
 msgstr "Оплата"
@@ -3055,10 +3027,6 @@ msgstr "Оплатою керує ваша організація"
 #: src/routes/admin/AdminSettingsRoute.tsx:776
 msgid "Billing mode"
 msgstr "Режим оплати"
-
-#: src/components/roles/AccessReportPanel.tsx:337
-msgid "Blank fields were not recorded at the time."
-msgstr "Порожні поля свого часу не записувалися."
 
 #~ msgid "Blank project"
 #~ msgstr "Порожній проєкт"
@@ -3114,10 +3082,6 @@ msgstr "Виправлення помилок"
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:809
 msgid "Build custom dashboards with real-time conversation data"
 msgstr "Build custom dashboards with real-time conversation data"
-
-#: src/components/roles/OrganisationRolesPanel.tsx:333
-msgid "Built-in roles"
-msgstr "Вбудовані ролі"
 
 #: src/components/common/MoveHistory.tsx:51
 msgid "by {by}"
@@ -3191,7 +3155,6 @@ msgstr "Запити, яким не вдалося підібрати акаун
 #: src/components/sharing/PresentButton.tsx:112
 #: src/components/sharing/LiveButton.tsx:289
 #: src/components/settings/TwoFactorSettingsCard.tsx:379
-#: src/components/roles/OrganisationRolesPanel.tsx:180
 #: src/components/results/ResultItem.tsx:432
 #: src/components/results/ReasonPrompt.tsx:180
 #: src/components/results/ReasonPrompt.tsx:236
@@ -3359,10 +3322,6 @@ msgstr "Змінити"
 msgid "Change {person}'s organisation role from <0>{0}</0> to <1>{1}</1>?"
 msgstr "Змінити роль користувача {person} в організації з <0>{0}</0> на <1>{1}</1>?"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1854
-#~ msgid "Change {person}'s role on {wsName} from <0>{0}</0> to <1>{1}</1>?"
-#~ msgstr "Змінити роль користувача {person} у просторі {wsName} з <0>{0}</0> на <1>{1}</1>?"
-
 #: src/routes/organisation/OrganisationRoute.tsx:1954
 msgid "Change {person}'s role on {wsName} from <0>{currentLabel}</0> to <1>{nextLabel}</1>?"
 msgstr "Змінити роль {person} у {wsName} з <0>{currentLabel}</0> на <1>{nextLabel}</1>?"
@@ -3386,10 +3345,6 @@ msgstr "Змінити роль в організації?"
 #: src/components/settings/ChangePasswordCard.tsx:62
 msgid "Change password"
 msgstr "Change password"
-
-#: src/components/roles/permissions.ts:64
-msgid "Change payment details"
-msgstr "Змінювати платіжні дані"
 
 #: src/components/billing/BillingManager.tsx:1223
 #: src/components/billing/BillingManager.tsx:1466
@@ -3497,10 +3452,6 @@ msgstr "Chat"
 #: src/routes/project/chat/ProjectChatRoute.tsx:355
 msgid "Chat | dembrane"
 msgstr "Chat | dembrane"
-
-#: src/components/roles/permissions.ts:44
-msgid "Chat and reports"
-msgstr "Чат і звіти"
 
 #: src/components/release/releaseHistory.ts:608
 msgid "Chat context includes conversation dates and durations."
@@ -4134,10 +4085,6 @@ msgstr "Обробка на основі згоди активна без пос
 msgid "Consolidated arguments"
 msgstr "Зведені аргументи"
 
-#: src/components/roles/permissions.ts:79
-msgid "Contact account support"
-msgstr "Звертатися до підтримки облікового запису"
-
 #. js-lingui-explicit-id
 #: src/components/error/actions.ts:23
 msgid "error.action.contact_support"
@@ -4320,7 +4267,6 @@ msgstr "conversations"
 
 #: src/features/sidebar/views/project/ProjectHomeView.tsx:100
 #: src/components/workspace/OrganisationProjectsTable.tsx:225
-#: src/components/roles/permissions.ts:33
 #: src/components/report/ReportTimeline.tsx:302
 #: src/components/project/ProjectUsageAndSharing.tsx:471
 #: src/components/map/panels/MapSettingsMenu.tsx:308
@@ -4802,10 +4748,6 @@ msgstr "Створити проєкт"
 msgid "Create project | dembrane"
 msgstr "Створити проєкт | dembrane"
 
-#: src/components/roles/permissions.ts:18
-msgid "Create projects"
-msgstr "Створювати проєкти"
-
 #: src/components/report/UpdateReportModalButton.tsx:180
 #: src/components/report/UpdateReportModalButton.tsx:195
 msgid "Create report"
@@ -4813,10 +4755,6 @@ msgstr "Створити звіт"
 
 #~ msgid "Create Report"
 #~ msgstr "Create Report"
-
-#: src/components/roles/permissions.ts:40
-msgid "Create reports"
-msgstr "Створювати звіти"
 
 #: src/components/chat/TemplatesModal.tsx:747
 msgid "Create template"
@@ -5101,7 +5039,6 @@ msgstr "Delegate multi-step analysis with live tool execution"
 #: src/routes/project/report/ProjectReportRoute.tsx:1323
 #: src/portal/components/conversation/UserChunkMessage.tsx:100
 #: src/components/workspace/OrganisationProjectsTable.tsx:164
-#: src/components/roles/OrganisationRolesPanel.tsx:252
 #: src/components/project/ProjectTagsInput.tsx:121
 #: src/components/project/ProjectDangerZone.tsx:183
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:591
@@ -5122,9 +5059,7 @@ msgid "project.sidebar.chat.delete"
 msgstr "Delete"
 
 #. placeholder {0}: p.name
-#. placeholder {0}: role.name
 #: src/components/workspace/OrganisationProjectsTable.tsx:166
-#: src/components/roles/OrganisationRolesPanel.tsx:248
 msgid "Delete {0}?"
 msgstr "Видалити {0}?"
 
@@ -5141,10 +5076,6 @@ msgstr "Delete conversation"
 #~ msgid "Delete Conversation"
 #~ msgstr "Delete Conversation"
 
-#: src/components/roles/permissions.ts:31
-msgid "Delete conversations"
-msgstr "Видаляти розмови"
-
 #: src/components/project/ProjectDangerZone.tsx:115
 #: src/components/project/ProjectDangerZone.tsx:180
 #: src/components/project/ProjectDangerZone.tsx:193
@@ -5155,22 +5086,10 @@ msgstr "Delete project"
 #~ msgid "Delete Project"
 #~ msgstr "Delete Project"
 
-#: src/components/roles/permissions.ts:20
-msgid "Delete projects"
-msgstr "Видаляти проєкти"
-
 #: src/routes/project/report/ProjectReportRoute.tsx:1104
 #: src/routes/project/report/ProjectReportRoute.tsx:1321
 msgid "Delete report"
 msgstr "Delete report"
-
-#: src/components/roles/permissions.ts:42
-msgid "Delete reports"
-msgstr "Видаляти звіти"
-
-#: src/components/roles/OrganisationRolesPanel.tsx:246
-msgid "Delete role"
-msgstr "Видалити роль"
 
 #: src/components/project/ProjectTagsInput.tsx:118
 msgid "Delete tag"
@@ -5299,14 +5218,6 @@ msgstr "Команда dembrane вийшла"
 msgid "dembrane staff requested access"
 msgstr "Команда dembrane надіслала запит на доступ"
 
-#: src/components/roles/AccessReportPanel.tsx:148
-msgid "dembrane support"
-msgstr "Підтримка dembrane"
-
-#: src/components/roles/AccessReportPanel.tsx:45
-msgid "dembrane support visit"
-msgstr "Візит підтримки dembrane"
-
 #: src/routes/project/chat/ProjectChatRoute.tsx:1042
 #: src/routes/project/chat/ProjectChatRoute.tsx:1053
 #: src/components/chat/AgenticChatPanel.tsx:2400
@@ -5351,7 +5262,6 @@ msgstr "Опишіть свою сесію в контексті проєкту 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1651
 #: src/routes/organisation/OrganisationRoute.tsx:1247
 #: src/routes/admin/AdminSettingsRoute.tsx:2365
-#: src/components/roles/OrganisationRolesPanel.tsx:128
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx:267
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx:333
 #: src/components/billing/BillingManager.tsx:775
@@ -5412,10 +5322,6 @@ msgstr "Не отримали лист? Перевірте папку зі сп�
 #: src/routes/project/present/PresentRoute.tsx:224
 msgid "Different perspectives and trade-offs"
 msgstr "Різні погляди та компроміси"
-
-#: src/components/roles/AccessReportPanel.tsx:41
-msgid "Direct membership"
-msgstr "Пряме членство"
 
 #: src/components/settings/TwoFactorSettingsCard.tsx:376
 msgid "Disable 2FA"
@@ -5588,10 +5494,6 @@ msgstr "Завантажуйте аудіо й упорядковуйте роз
 msgid "Download audio from conversations."
 msgstr "Завантажуйте аудіозаписи розмов."
 
-#: src/components/roles/AccessReportPanel.tsx:354
-msgid "Download CSV"
-msgstr "Завантажити CSV"
-
 #: src/routes/project/HostGuidePage.tsx:1576
 #: src/components/sharing/Share.tsx:255
 msgid "Download event printouts"
@@ -5753,7 +5655,6 @@ msgid "Easier-to-read transcripts"
 msgstr "Транскрипти, які легше читати"
 
 #: src/portal/components/verify/VerifyArtefact.tsx:463
-#: src/components/roles/OrganisationRolesPanel.tsx:229
 #: src/components/results/curate/RowTools.tsx:290
 #: src/components/results/curate/RowTools.tsx:335
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:586
@@ -5813,10 +5714,6 @@ msgstr "Редагувати проєкт"
 #~ msgid "Edit Project"
 #~ msgstr "Edit Project"
 
-#: src/components/roles/permissions.ts:19
-msgid "Edit projects"
-msgstr "Редагувати проєкти"
-
 #: src/components/report/ReportEditor.tsx:114
 msgid "Edit report content"
 msgstr "Редагувати вміст звіту"
@@ -5838,10 +5735,6 @@ msgstr "Редагуйте звіти безпосередньо в dembrane."
 
 #~ msgid "Edit result"
 #~ msgstr ""
-
-#: src/components/roles/OrganisationRolesPanel.tsx:110
-msgid "Edit role"
-msgstr "Редагувати роль"
 
 #: src/components/sharing/HostGuideSettings.tsx:105
 msgid "Edit the host guide"
@@ -6006,10 +5899,6 @@ msgstr "Enabled"
 #: src/routes/project/canvas/CanvasRoute.tsx:75
 msgid "Ended"
 msgstr "Завершено"
-
-#: src/components/roles/AccessReportPanel.tsx:202
-msgid "Ends {ends}"
-msgstr "Закінчується {ends}"
 
 #: src/components/billing/BillingManager.tsx:1248
 msgid "Ends on {endDate}, then moves to Free"
@@ -6323,10 +6212,6 @@ msgstr "Export"
 msgid "Export CSV"
 msgstr "Експортувати в CSV"
 
-#: src/components/roles/permissions.ts:55
-msgid "Export workspace data"
-msgstr "Експортувати дані робочого простору"
-
 #: src/routes/admin/JoinSupportControl.tsx:83
 msgid "Extend 24h"
 msgstr "Продовжити на 24 год"
@@ -6341,7 +6226,6 @@ msgstr "Продовжити на 24 год"
 #: src/lib/roles.ts:15
 #: src/features/sidebar/views/user/UserHomeView.tsx:116
 #: src/features/sidebar/views/org/OrgHomeView.tsx:183
-#: src/components/roles/permissions.ts:89
 #: src/components/project/ProjectUsageAndSharing.tsx:340
 #: src/components/invite/RoleSelect.tsx:60
 msgid "External"
@@ -7166,25 +7050,13 @@ msgstr "Оцінюйте відповіді чату схвально або н�
 msgid "Give feedback"
 msgstr "Надіслати відгук"
 
-#: src/components/roles/OrganisationRolesPanel.tsx:232
-msgid "Give its members another role first."
-msgstr "Спочатку надайте її учасникам іншу роль."
-
 #~ msgid "Give me a list of 5-10 topics that are being discussed."
 #~ msgstr "Give me a list of 5-10 topics that are being discussed."
-
-#: src/components/roles/OrganisationRolesPanel.tsx:293
-msgid "Give someone a role on the workspace's members page."
-msgstr "Надайте роль на сторінці учасників робочого простору."
 
 #: src/components/popcorn/PopcornVoiceSection.tsx:161
 #: src/components/popcorn/PopcornStart.tsx:102
 msgid "Give the session a title"
 msgstr "Вкажіть назву сесії"
-
-#: src/components/roles/AccessReportPanel.tsx:196
-msgid "Given by {giver}"
-msgstr "Надано: {giver}"
 
 #~ msgid "Gives each conversation a title"
 #~ msgstr "Дає кожній розмові назву"
@@ -7322,10 +7194,6 @@ msgstr "З керiвництвом"
 
 #~ msgid "h"
 #~ msgstr "год"
-
-#: src/components/roles/permissions.ts:78
-msgid "Handle account tasks"
-msgstr "Виконувати завдання облікового запису"
 
 #: src/routes/project/conversation/ProjectConversationRoute.tsx:278
 #: src/components/conversation/ProjectConversationsPanel.tsx:302
@@ -7855,10 +7723,6 @@ msgstr "Недійсний PIN-код або електронна адреса. 
 #~ msgid "Invitation"
 #~ msgstr "Запрошення"
 
-#: src/components/roles/AccessReportPanel.tsx:190
-msgid "Invitation accepted {accepted}"
-msgstr "Запрошення прийнято {accepted}"
-
 #: src/routes/invite/MyInvitesRoute.tsx:143
 msgid "Invitations waiting for you. Accept to get started."
 msgstr "Запрошення чекають на вас. Прийміть їх, щоб розпочати."
@@ -7875,10 +7739,6 @@ msgstr "Запрошення відхилено"
 #: src/components/release/releaseHistory.ts:252
 msgid "Invite external collaborators and observers with their own access roles."
 msgstr "Запрошуйте зовнішніх співавторів і спостерігачів з окремими ролями доступу."
-
-#: src/components/roles/permissions.ts:49
-msgid "Invite members"
-msgstr "Запрошувати учасників"
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:919
 msgid "Invite members to collaborate on projects and conversations in this workspace."
@@ -7942,10 +7802,6 @@ msgstr "Робочий простір лише за запрошенням"
 #: src/components/members/PendingInvitesSection.tsx:150
 msgid "invited by {0}"
 msgstr "запросив(-ла) {0}"
-
-#: src/components/roles/AccessReportPanel.tsx:186
-msgid "Invited by {inviter}, accepted {accepted}"
-msgstr "Запросив(ла) {inviter}, прийнято {accepted}"
 
 #: src/routes/invite/AcceptInviteRoute.tsx:219
 #: src/routes/invite/AcceptInviteRoute.tsx:405
@@ -8369,10 +8225,6 @@ msgstr "Востаннє прочитано: {startedLabel}"
 #: src/components/form/SaveStatus.tsx:62
 msgid "Last saved {0}"
 msgstr "Востаннє збережено {0}"
-
-#: src/components/roles/AccessReportPanel.tsx:131
-msgid "Last sign-in"
-msgstr "Останній вхід"
 
 #: src/components/report/ConversationStatusTable.tsx:59
 msgid "Last updated"
@@ -8961,14 +8813,6 @@ msgstr "Зробіть його приватним, щоб ділитися ли
 msgid "Make private"
 msgstr "Зробити приватним"
 
-#: src/components/roles/permissions.ts:22
-msgid "Make projects private"
-msgstr "Робити проєкти приватними"
-
-#: src/components/roles/permissions.ts:52
-msgid "Make the workspace private"
-msgstr "Робити робочий простір приватним"
-
 #: src/features/sidebar/views/project/ProjectSettingsView.tsx:27
 #: src/features/sidebar/views/project/ProjectHomeView.tsx:188
 #: src/components/training/StaffTrainingPanel.tsx:175
@@ -8989,12 +8833,7 @@ msgstr "Керувати учасниками"
 msgid "Manage billing accounts, payments and workspace upgrade requests."
 msgstr "Керуйте платіжними акаунтами, платежами та запитами на оновлення робочого простору."
 
-#: src/components/roles/permissions.ts:77
-msgid "Manage billing details"
-msgstr "Керувати платіжними реквізитами"
-
 #: src/routes/organisation/OrganisationRoute.tsx:1547
-#: src/components/roles/permissions.ts:50
 msgid "Manage members"
 msgstr "Керувати учасниками"
 
@@ -9010,17 +8849,9 @@ msgstr "Manage templates"
 msgid "Manage training"
 msgstr "Керувати тренінгом"
 
-#: src/components/roles/permissions.ts:54
-msgid "Manage webhooks"
-msgstr "Керувати вебхуками"
-
 #: src/components/release/releaseHistory.ts:260
 msgid "Manage workspace ownership, including internal and external data owners."
 msgstr "Керуйте правами на робочий простір, включно з внутрішніми та зовнішніми власниками даних."
-
-#: src/components/roles/permissions.ts:51
-msgid "Manage workspace settings"
-msgstr "Керувати налаштуваннями робочого простору"
 
 #: src/routes/admin/AdminSettingsRoute.tsx:769
 #: src/routes/admin/AdminSettingsRoute.tsx:1112
@@ -9204,7 +9035,6 @@ msgstr "учасник"
 #: src/lib/roles.ts:11
 #: src/components/training/TrainingRoster.tsx:44
 #: src/components/training/TrainingRoster.tsx:56
-#: src/components/roles/permissions.ts:90
 #: src/components/invite/RoleSelect.tsx:43
 #: src/components/agent-access/OrgAgentAccessPanel.tsx:76
 #: src/components/agent-access/AgentGrantsCard.tsx:90
@@ -9230,10 +9060,6 @@ msgstr "учасники"
 #: src/components/project/ProjectUsageAndSharing.tsx:263
 msgid "Members"
 msgstr "Учасники"
-
-#: src/components/roles/permissions.ts:57
-msgid "Members and settings"
-msgstr "Учасники та налаштування"
 
 #. placeholder {0}: org.name
 #: src/components/agent-access/OrgAgentAccessSwitch.tsx:61
@@ -9431,7 +9257,6 @@ msgid "Move project"
 msgstr "Перемістити проєкт"
 
 #: src/routes/project/ProjectsHome.tsx:452
-#: src/components/roles/permissions.ts:23
 #: src/components/project/BulkMoveProjectsModal.tsx:89
 msgid "Move projects"
 msgstr "Перемістити проєкти"
@@ -9489,7 +9314,6 @@ msgstr "My templates"
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:455
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:701
 #: src/routes/project/CreateProjectRoute.tsx:713
-#: src/components/roles/OrganisationRolesPanel.tsx:120
 #: src/components/results/curate/StakeholdersTab.tsx:45
 #: src/components/project/ProjectBasicEdit.tsx:124
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:372
@@ -9583,10 +9407,6 @@ msgstr "Потребує уваги"
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx:100
 msgid "Needs review"
 msgstr "Потребує перевірки"
-
-#: src/components/roles/AccessReportPanel.tsx:281
-msgid "Needs the {plan} plan"
-msgstr "Потрібен тариф {plan}"
 
 #: src/components/map/attributes.ts:346
 #: src/components/map/panels/shared.tsx:38
@@ -9690,11 +9510,6 @@ msgstr "У нових проєктах dembrane більше не додаєть
 #~ msgid "New Report"
 #~ msgstr "New Report"
 
-#: src/components/roles/OrganisationRolesPanel.tsx:110
-#: src/components/roles/OrganisationRolesPanel.tsx:311
-msgid "New role"
-msgstr "Нова роль"
-
 #~ msgid "New runs"
 #~ msgstr "Нові запуски"
 
@@ -9743,7 +9558,6 @@ msgstr "Наступна сторінка"
 
 #: src/routes/onboarding/OnboardingRoute.tsx:584
 #: src/routes/onboarding/OnboardingRoute.tsx:598
-#: src/components/roles/AccessReportPanel.tsx:293
 msgid "No"
 msgstr "Ні"
 
@@ -10042,10 +9856,6 @@ msgstr "Автоблокування за несплату не застосов
 msgid "No one matches that filter."
 msgstr "Ніхто не відповідає цьому фільтру."
 
-#: src/components/roles/AccessReportPanel.tsx:229
-msgid "No one matches that search."
-msgstr "За цим пошуком нікого не знайдено."
-
 #~ msgid "No one on the organisation yet."
 #~ msgstr "В організації поки нікого немає."
 
@@ -10170,10 +9980,6 @@ msgstr "No reports yet"
 #: src/components/settings/AuditLogsCard.tsx:604
 msgid "No results"
 msgstr "No results"
-
-#: src/components/roles/OrganisationRolesPanel.tsx:316
-msgid "No roles of your own yet."
-msgstr "Власних ролей ще немає."
 
 #~ msgid "No runs yet"
 #~ msgstr "Запусків ще не було"
@@ -10519,7 +10325,6 @@ msgstr "З цього нічого запропонувати. Найбільш�
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1115
 #: src/lib/roles.ts:17
-#: src/components/roles/permissions.ts:91
 #: src/components/invite/RoleSelect.tsx:65
 msgid "Observer"
 msgstr "Спостерігач"
@@ -10547,7 +10352,6 @@ msgstr "Спостерігачі доступні лише в робочих п�
 msgid "off"
 msgstr "вимкнено"
 
-#: src/components/roles/AccessReportPanel.tsx:218
 #: src/components/project/PortalSettingsOverview.tsx:63
 #: src/components/agent-access/YourOrganisations.tsx:36
 msgid "Off"
@@ -10585,7 +10389,6 @@ msgid "on"
 msgstr "увімкнено"
 
 #: src/routes/admin/FreeLimitsPanel.tsx:94
-#: src/components/roles/AccessReportPanel.tsx:217
 #: src/components/project/PortalSettingsOverview.tsx:59
 #: src/components/agent-access/YourOrganisations.tsx:36
 msgid "On"
@@ -10834,10 +10637,6 @@ msgstr "Відкрити презентацію"
 msgid "Open presenter view"
 msgstr "Відкрити режим доповідача"
 
-#: src/components/roles/permissions.ts:17
-msgid "Open projects"
-msgstr "Відкривати проєкти"
-
 #~ msgid "Open Recipes to prepare results from this project's eligible conversations."
 #~ msgstr "Відкрийте «Рецепти», щоб підготувати результати з відповідних розмов цього проєкту."
 
@@ -11008,7 +10807,6 @@ msgstr "Організація | dembrane"
 
 #: src/routes/admin/AdminSettingsRoute.tsx:479
 #: src/routes/admin/AdminSettingsRoute.tsx:1064
-#: src/components/roles/permissions.ts:81
 msgid "Organisation account"
 msgstr "Обліковий запис організації"
 
@@ -11030,10 +10828,6 @@ msgstr "Учасник організації"
 msgid "Organisation members load faster."
 msgstr "Учасники організації завантажуються швидше."
 
-#: src/components/roles/AccessReportPanel.tsx:43
-msgid "Organisation membership"
-msgstr "Членство в організації"
-
 #: src/routes/organisation/OrganisationRoute.tsx:1224
 #: src/routes/onboarding/OnboardingRoute.tsx:820
 #: src/components/organisation/CreateOrganisationModal.tsx:225
@@ -11048,10 +10842,6 @@ msgstr "Організацію не знайдено"
 #: src/components/invite/InviteResultsList.tsx:102
 msgid "Organisation only"
 msgstr "Лише організація"
-
-#: src/components/roles/AccessReportPanel.tsx:42
-msgid "Organisation role"
-msgstr "Роль в організації"
 
 #: src/components/workspace/OrganisationUsageRollup.tsx:518
 msgid "Organisation usage"
@@ -11157,10 +10947,6 @@ msgstr "Overview"
 #: src/components/chat/ChatAccordion.tsx:62
 msgid "Overview - Themes & patterns"
 msgstr "Overview - Themes & patterns"
-
-#: src/components/roles/permissions.ts:92
-msgid "Owner"
-msgstr "Власник"
 
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:494
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:715
@@ -11475,7 +11261,6 @@ msgstr "Запрошення, що очікують | dembrane"
 #~ msgstr "людей"
 
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:734
-#: src/components/roles/AccessReportPanel.tsx:345
 msgid "People"
 msgstr "Люди"
 
@@ -11504,16 +11289,8 @@ msgstr "Відсоток"
 msgid "Period"
 msgstr "Період"
 
-#: src/components/roles/AccessReportPanel.tsx:258
-msgid "Permission"
-msgstr "Дозвіл"
-
 #~ msgid "person"
 #~ msgstr "людина"
-
-#: src/components/roles/AccessReportPanel.tsx:116
-msgid "Person"
-msgstr "Особа"
 
 #: src/components/conversation/RetranscribeConversation.tsx:231
 msgid "Personal information will be replaced with placeholders. Audio playback, download, and retranscription will be disabled for the new conversation."
@@ -12029,10 +11806,6 @@ msgstr "Приватно · бачать лише запрошені"
 msgid "Private project"
 msgstr "Приватний проєкт"
 
-#: src/components/roles/OrganisationRolesPanel.tsx:296
-msgid "Private projects open only to admins, owners and the people they are shared with."
-msgstr "Приватні проєкти відкриваються лише адміністраторам, власникам і тим, з ким ними поділилися."
-
 #: src/routes/organisation/OrganisationRoute.tsx:1360
 #: src/components/workspace/OrganisationUsageRollup.tsx:358
 msgid "Private workspace"
@@ -12207,10 +11980,6 @@ msgstr "налаштування проєкту"
 #~ msgid "Project Settings"
 #~ msgstr "Project Settings"
 
-#: src/components/roles/AccessReportPanel.tsx:44
-msgid "Project share"
-msgstr "Спільний доступ до проєкту"
-
 #: src/components/billing/BillingManager.tsx:1337
 msgid "Projected monthly total"
 msgstr "Прогнозована місячна сума"
@@ -12227,7 +11996,6 @@ msgstr "проєкти"
 #: src/routes/admin/FreeLimitsPanel.tsx:105
 #: src/components/workspace/UsageCard.tsx:255
 #: src/components/workspace/FreeAllowanceCard.tsx:29
-#: src/components/roles/permissions.ts:25
 msgid "Projects"
 msgstr "Projects"
 
@@ -12296,10 +12064,6 @@ msgstr "Publish"
 #: src/routes/project/report/ProjectReportRoute.tsx:1294
 msgid "Publish report"
 msgstr "Опублікувати звіт"
-
-#: src/components/roles/permissions.ts:41
-msgid "Publish reports"
-msgstr "Публікувати звіти"
 
 #~ msgid "Publish revision"
 #~ msgstr ""
@@ -12417,10 +12181,6 @@ msgstr "Read aloud"
 msgid "Read assistant answers as they arrive."
 msgstr "Читайте відповіді асистента в реальному часі."
 
-#: src/components/roles/permissions.ts:30
-msgid "Read conversations"
-msgstr "Читати розмови"
-
 #: src/components/agent-access/format.ts:25
 msgid "read conversations, transcripts, projects and settings you can see"
 msgstr "переглядати доступні вам розмови, стенограми, проєкти та налаштування"
@@ -12446,10 +12206,6 @@ msgstr "Читайте новини про продукт на інформац�
 #: src/components/release/releaseHistory.ts:784
 msgid "Read replies as they arrive."
 msgstr "Читайте відповіді в міру їх надходження."
-
-#: src/components/roles/permissions.ts:39
-msgid "Read reports"
-msgstr "Читати звіти"
 
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx:902
 msgid "Read shared findings, inspect their evidence and see how they were produced."
@@ -13160,10 +12916,6 @@ msgstr "Замовити тренінг"
 msgid "Request access"
 msgstr "Запросити доступ"
 
-#: src/components/roles/permissions.ts:65
-msgid "Request an upgrade"
-msgstr "Надсилати запит на покращення тарифу"
-
 #: src/components/workspace/AccessRequestsList.tsx:107
 msgid "Request approved"
 msgstr "Запит схвалено"
@@ -13557,7 +13309,6 @@ msgstr "Right-click to highlight"
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1062
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1125
-#: src/components/roles/AccessReportPanel.tsx:122
 msgctxt "access role"
 msgid "Role"
 msgstr "Роль"
@@ -13572,26 +13323,13 @@ msgstr "Роль"
 msgid "Role changed"
 msgstr "Роль змінено"
 
-#: src/components/roles/OrganisationRolesPanel.tsx:204
-msgid "Role deleted"
-msgstr "Роль видалено"
-
-#: src/components/roles/OrganisationRolesPanel.tsx:100
-msgid "Role saved"
-msgstr "Роль збережено"
-
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:392
 msgid "Role updated"
 msgstr "Роль оновлено"
 
 #: src/features/sidebar/views/org/OrgSettingsView.tsx:44
-#: src/components/roles/OrganisationRolesPanel.tsx:290
 msgid "Roles"
 msgstr "Ролі"
-
-#: src/components/roles/AccessReportPanel.tsx:346
-msgid "Roles and permissions"
-msgstr "Ролі та дозволи"
 
 #: src/components/conversation/LiveMonitorSection.tsx:787
 msgid "Rough estimate to finish transcribing the backlog"
@@ -13724,10 +13462,6 @@ msgstr "Зберегти знижку"
 
 #~ msgid "Save Error!"
 #~ msgstr "Save Error!"
-
-#: src/components/roles/OrganisationRolesPanel.tsx:177
-msgid "Save role"
-msgstr "Зберегти роль"
 
 #: src/components/chat/TemplatesModal.tsx:513
 msgid "Save template"
@@ -13936,11 +13670,6 @@ msgstr "Пошук людей"
 msgid "Search people, or type an email"
 msgstr "Шукайте людей або введіть email"
 
-#: src/components/roles/AccessReportPanel.tsx:102
-#: src/components/roles/AccessReportPanel.tsx:103
-msgid "Search people, workspaces or projects"
-msgstr "Пошук людей, робочих просторів або проєктів"
-
 #: src/components/workspace/OrganisationProjectsTable.tsx:182
 msgid "Search project or workspace"
 msgstr "Пошук проєкту або робочого простору"
@@ -14061,10 +13790,6 @@ msgstr "Secret copied"
 msgid "See audio quality indicators for noise, silence and overlapping speech."
 msgstr "Переглядайте індикатори якості звуку: шум, тишу та накладання голосів."
 
-#: src/components/roles/permissions.ts:63
-msgid "See invoices"
-msgstr "Переглядати рахунки"
-
 #. js-lingui-explicit-id
 #: src/components/error/actions.ts:29
 msgid "error.action.upgrade"
@@ -14073,10 +13798,6 @@ msgstr "Переглянути тарифи"
 #: src/components/release/releases.ts:209
 msgid "See the arguments from your conversations and the quotes behind them on the Map."
 msgstr "Переглядайте на Карті аргументи з ваших розмов і цитати, на яких вони ґрунтуються."
-
-#: src/components/roles/permissions.ts:75
-msgid "See the organisation account"
-msgstr "Переглядати обліковий запис організації"
 
 #~ msgid "see transcripts"
 #~ msgstr "переглядати стенограми"
@@ -14089,10 +13810,6 @@ msgstr "Переглядати обліковий запис організац�
 #: src/components/chat/FreeTierChatGate.tsx:62
 msgid "See upgrade options"
 msgstr "Варіанти покращення тарифу"
-
-#: src/components/roles/permissions.ts:62
-msgid "See usage"
-msgstr "Переглядати використання"
 
 #: src/components/release/releaseHistory.ts:570
 msgid "See when transcription is in progress."
@@ -14524,10 +14241,6 @@ msgstr "Поділитися порталом"
 #~ msgid "Share presentation"
 #~ msgstr "Поділитися презентацією"
 
-#: src/components/roles/permissions.ts:21
-msgid "Share private projects"
-msgstr "Ділитися приватними проєктами"
-
 #~ msgid "Share report"
 #~ msgstr "Share report"
 
@@ -14703,7 +14416,6 @@ msgstr "Show less"
 
 #: src/features/sidebar/views/InboxView.tsx:581
 #: src/components/workspace/SupportAccessSection.tsx:206
-#: src/components/roles/AccessReportPanel.tsx:235
 #: src/components/inbox/Inbox.tsx:493
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:237
 #: src/components/chat/CanvasSuggestionCard.tsx:303
@@ -14852,10 +14564,6 @@ msgstr "Поруч"
 msgid "Sidebar couldn't load."
 msgstr "Не вдалося завантажити бічну панель."
 
-#: src/components/roles/permissions.ts:76
-msgid "Sign agreements"
-msgstr "Підписувати угоди"
-
 #~ msgid "Sign in"
 #~ msgstr "Увійти"
 
@@ -14866,10 +14574,6 @@ msgstr "Завершити сеанс на вибраному пристрої �
 #: src/components/release/releaseHistory.ts:29
 msgid "Sign-in links check your access before opening an organisation or project."
 msgstr "Посилання для входу перевіряють ваш доступ перед відкриттям організації чи проєкту."
-
-#: src/components/roles/AccessReportPanel.tsx:128
-msgid "Since"
-msgstr "З"
 
 #: src/components/pricing/questions.ts:157
 msgid "Six weekends across seven months"
@@ -16855,10 +16559,6 @@ msgstr "Це повертає робочий простір до спільно�
 #~ msgid "This revision is unavailable."
 #~ msgstr ""
 
-#: src/components/roles/OrganisationRolesPanel.tsx:258
-msgid "This role has permissions you don't have, so you can't change it."
-msgstr "Ця роль має дозволи, яких у Вас немає, тому Ви не можете її змінити."
-
 #: src/components/report/UpdateReportModalButton.tsx:214
 #: src/components/report/CreateReportForm.tsx:179
 msgid "This sample project includes one report."
@@ -17505,10 +17205,6 @@ msgstr "Two-factor authentication disabled"
 msgid "Two-factor authentication enabled"
 msgstr "Two-factor authentication enabled"
 
-#: src/components/roles/AccessReportPanel.tsx:134
-msgid "Two-step sign-in"
-msgstr "Двоетапний вхід"
-
 #: src/routes/admin/AdminSettingsRoute.tsx:432
 #: src/routes/admin/AdminSettingsRoute.tsx:2355
 #: src/components/training/StaffTrainingPanel.tsx:155
@@ -17991,10 +17687,6 @@ msgstr "Використати іншу пошту"
 #~ msgid "use AI features"
 #~ msgstr "використовувати функції ШІ"
 
-#: src/components/roles/permissions.ts:38
-msgid "Use chat"
-msgstr "Користуватися чатом"
-
 #: src/components/release/releaseHistory.ts:275
 msgid "Use dembrane in Czech."
 msgstr "Користуйтеся dembrane чеською мовою."
@@ -18047,10 +17739,6 @@ msgstr "Використовуйте українську мову для чат
 
 #~ msgid "use webhooks"
 #~ msgstr "використовувати вебхуки"
-
-#: src/components/roles/permissions.ts:53
-msgid "Use your own logo"
-msgstr "Використовувати власний логотип"
 
 #: src/components/workspace/gateWalls.ts:103
 msgid "use your voice in chat"
@@ -18830,10 +18518,6 @@ msgstr "Який робочий простір?"
 msgid "While people talk, the text appears piece by piece."
 msgstr "Поки люди говорять, текст з'являється частинами."
 
-#: src/components/roles/AccessReportPanel.tsx:291
-#~ msgid "Who can open what, how they got that access, and what each role allows. Blank fields were not recorded at the time."
-#~ msgstr "Хто що може відкрити, як отримано цей доступ і що дозволяє кожна роль. Порожні поля свого часу не записувалися."
-
 #: src/components/project/ProjectUsageAndSharing.tsx:220
 msgid "Who can see and collaborate on this project."
 msgstr "Хто може бачити цей проєкт і співпрацювати над ним."
@@ -18850,10 +18534,6 @@ msgstr "Хто є стейкхолдером та як вони пов'язан�
 #: src/components/training/WorkspaceTrainingPanel.tsx:46
 msgid "Who on your team holds a current training license. Book a training from your organisation's Training view."
 msgstr "Хто у вашій команді має дійсну ліцензію на навчання. Забронюйте навчання у вкладці «Навчання» вашої організації."
-
-#: src/components/roles/AccessReportPanel.tsx:163
-msgid "Whole organisation"
-msgstr "Уся організація"
 
 #: src/components/results/ResultRow.tsx:286
 msgid "Why not in this presentation?"
@@ -18982,10 +18662,6 @@ msgstr "Акаунт робочого простору"
 msgid "Workspace actions"
 msgstr "Дії з робочим простором"
 
-#: src/components/roles/AccessReportPanel.tsx:119
-msgid "Workspace and project"
-msgstr "Робочий простір і проєкт"
-
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:304
 msgid "Workspace created."
 msgstr "Робочий простір створено."
@@ -19100,7 +18776,6 @@ msgstr "Неправильні джерела"
 
 #: src/routes/onboarding/OnboardingRoute.tsx:583
 #: src/routes/onboarding/OnboardingRoute.tsx:597
-#: src/components/roles/AccessReportPanel.tsx:293
 msgid "Yes"
 msgstr "Так"
 
@@ -19174,10 +18849,6 @@ msgstr "You can navigate away and come back later. Your report will continue gen
 #: src/components/release/releases.ts:107
 msgid "You can now upload Apple Voice Memos (.qta and .m4a files)."
 msgstr "Тепер можна завантажувати записи з Диктофона Apple (файли .qta і .m4a)."
-
-#: src/components/roles/OrganisationRolesPanel.tsx:160
-msgid "You can only give permissions you have yourself."
-msgstr "Ви можете надавати лише ті дозволи, які маєте самі."
 
 #. placeholder {0}: MAX_FILES - selectedFiles.length
 #: src/components/dropzone/UploadConversationDropzone.tsx:478
@@ -19776,7 +19447,6 @@ msgstr "Your responses"
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:410
 #: src/routes/organisation/OrganisationRoute.tsx:320
-#: src/components/roles/OrganisationRolesPanel.tsx:305
 msgid "Your roles"
 msgstr "Ваші ролі"
 

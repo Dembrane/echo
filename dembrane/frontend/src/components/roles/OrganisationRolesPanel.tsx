@@ -30,6 +30,7 @@ import {
 	saveRole,
 	useOrgRoles,
 } from "./api";
+import { useRolesCatalog } from "./i18n";
 import {
 	builtInRoleName,
 	permissionGroups,
@@ -269,11 +270,12 @@ const CustomRoleRow = ({
 
 /** Organisation settings > Roles. Owners and admins only; the route gates it. */
 export const OrganisationRolesPanel = ({ orgId }: { orgId: string }) => {
+	const ready = useRolesCatalog();
 	const { data, isLoading, error, refetch } = useOrgRoles(orgId);
 	// undefined: closed. null: a new role.
 	const [editing, setEditing] = useState<CustomRole | null | undefined>();
 
-	if (isLoading)
+	if (!ready || isLoading)
 		return (
 			<Stack gap="xs">
 				<Skeleton height={32} />

@@ -26,6 +26,7 @@ import {
 	downloadReportCsv,
 	useAccessReport,
 } from "./api";
+import { useRolesCatalog } from "./i18n";
 import {
 	builtInRoleName,
 	organisationPermissions,
@@ -306,6 +307,7 @@ const Matrix = ({
 /** Organisation settings > Access report. Owners and admins only; the route gates it. */
 export const AccessReportPanel = ({ orgId }: { orgId: string }) => {
 	const { i18n } = useLingui();
+	const ready = useRolesCatalog();
 	const { data, isLoading, error, refetch } = useAccessReport(orgId);
 	const [view, setView] = useState<"people" | "permissions">("people");
 	const download = useMutation({
@@ -313,7 +315,7 @@ export const AccessReportPanel = ({ orgId }: { orgId: string }) => {
 		onError: (e: Error) => void notifyError(e),
 	});
 
-	if (isLoading)
+	if (!ready || isLoading)
 		return (
 			<Stack gap="xs">
 				<Skeleton height={32} />
