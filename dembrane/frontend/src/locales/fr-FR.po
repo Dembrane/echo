@@ -825,7 +825,7 @@ msgstr "{m} min"
 #~ msgid "{n} min"
 #~ msgstr "{n} min"
 
-#: src/components/settings/AuditLogsCard.tsx:114
+#: src/components/settings/AuditLogsCard.tsx:118
 msgid "{n} months"
 msgstr "{n} mois"
 
@@ -1497,8 +1497,8 @@ msgstr "Comptes avec appels d'IA"
 #~ msgid "Accounts with AI cost"
 #~ msgstr "Comptes avec des coûts d'IA"
 
-#: src/components/settings/AuditLogsCard.tsx:316
-#: src/components/settings/AuditLogsCard.tsx:386
+#: src/components/settings/AuditLogsCard.tsx:320
+#: src/components/settings/AuditLogsCard.tsx:390
 msgid "Action"
 msgstr "Action"
 
@@ -1554,7 +1554,7 @@ msgstr "Filtres actifs"
 msgid "Activity"
 msgstr "Activité"
 
-#: src/components/settings/AuditLogsCard.tsx:271
+#: src/components/settings/AuditLogsCard.tsx:275
 msgid "Activity of"
 msgstr "Activité de"
 
@@ -1919,7 +1919,7 @@ msgstr "contre"
 msgid "Against"
 msgstr "Contre"
 
-#: src/components/settings/AuditLogsCard.tsx:441
+#: src/components/settings/AuditLogsCard.tsx:445
 #: src/components/agent-access/OrgAgentAccessPanel.tsx:79
 #: src/components/agent-access/AgentGrantsCard.tsx:86
 msgid "Agent"
@@ -2009,7 +2009,7 @@ msgstr "Les {0} fichier(s) ont bien été importés"
 msgid "All {total} texts translated into {language}"
 msgstr "L'ensemble des {total} textes a été traduit en {language}"
 
-#: src/components/settings/AuditLogsCard.tsx:317
+#: src/components/settings/AuditLogsCard.tsx:321
 msgid "All actions"
 msgstr "Toutes les actions"
 
@@ -2038,7 +2038,7 @@ msgid "All kinds"
 msgstr "Tous les types"
 
 #: src/routes/project/ProjectsHome.tsx:343
-#: src/components/settings/AuditLogsCard.tsx:340
+#: src/components/settings/AuditLogsCard.tsx:344
 msgid "All projects"
 msgstr "Tous les projets"
 
@@ -2083,7 +2083,7 @@ msgid "All visible conversations selected"
 msgstr "Toutes les conversations visibles sont sélectionnées"
 
 #: src/components/workspace/OrganisationProjectsTable.tsx:190
-#: src/components/settings/AuditLogsCard.tsx:330
+#: src/components/settings/AuditLogsCard.tsx:334
 msgid "All workspaces"
 msgstr "Tous les espaces de travail"
 
@@ -2776,15 +2776,15 @@ msgstr "L'import audio vous ramène à la liste des conversations."
 msgid "Audio was coming in but stopped. They may have lost connection or locked their phone."
 msgstr "Le son arrivait mais s'est interrompu. La personne a peut-être perdu la connexion ou verrouillé son téléphone."
 
-#: src/components/settings/AuditLogsCard.tsx:219
+#: src/components/settings/AuditLogsCard.tsx:223
 msgid "Audit log"
 msgstr "Journal d’audit"
 
-#: src/components/settings/AuditLogsCard.tsx:201
+#: src/components/settings/AuditLogsCard.tsx:205
 msgid "Audit log exported to CSV"
 msgstr "Journal d’audit exporté en CSV"
 
-#: src/components/settings/AuditLogsCard.tsx:202
+#: src/components/settings/AuditLogsCard.tsx:206
 msgid "Audit log exported to JSON"
 msgstr "Journal d’audit exporté en JSON"
 
@@ -5260,7 +5260,7 @@ msgstr "dembrane n'est pas responsable de ce qu'un tiers fait de ce contenu."
 msgid "dembrane reads the first 4,000 characters on every answer, so keep the essentials near the top: the people, the places and the question."
 msgstr "dembrane lit les 4 000 premiers caractères à chaque réponse : mets l'essentiel en haut, les personnes, les lieux et la question."
 
-#: src/components/settings/AuditLogsCard.tsx:436
+#: src/components/settings/AuditLogsCard.tsx:440
 msgid "dembrane staff"
 msgstr "Équipe dembrane"
 
@@ -5536,7 +5536,7 @@ msgstr "Téléchargez toutes les transcriptions de conversations générées pou
 msgid "Download all transcripts"
 msgstr "Télécharger toutes les transcriptions"
 
-#: src/components/settings/AuditLogsCard.tsx:249
+#: src/components/settings/AuditLogsCard.tsx:253
 msgid "Download as"
 msgstr "Download as"
 
@@ -6150,7 +6150,7 @@ msgstr "Chaque appel IA tarifé, tous niveaux"
 msgid "Every week for a year"
 msgstr "Chaque semaine pendant un an"
 
-#: src/components/settings/AuditLogsCard.tsx:306
+#: src/components/settings/AuditLogsCard.tsx:310
 msgid "Everyone"
 msgstr "Tout le monde"
 
@@ -6281,7 +6281,7 @@ msgstr "Exploration"
 #: src/features/sidebar/views/project/ProjectSettingsView.tsx:44
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:59
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:303
-#: src/components/settings/AuditLogsCard.tsx:244
+#: src/components/settings/AuditLogsCard.tsx:248
 #: src/components/project/ProjectExportSection.tsx:18
 msgid "Export"
 msgstr "Exporter"
@@ -6378,7 +6378,7 @@ msgstr "Le statut factuel ne s'applique pas à cet objet."
 #: src/routes/admin/AdminSettingsRoute.tsx:2416
 #: src/routes/admin/AdminSettingsRoute.tsx:2478
 #: src/features/sidebar/primitives/NavItem.tsx:285
-#: src/components/settings/AuditLogsCard.tsx:73
+#: src/components/settings/AuditLogsCard.tsx:77
 #: src/components/invite/InviteResultsList.tsx:61
 #: src/components/dropzone/UploadConversationDropzone.tsx:913
 #: src/components/billing/BillingManager.tsx:229
@@ -6730,7 +6730,7 @@ msgstr "Terminé"
 msgid "Finishing"
 msgstr "Clôture en cours"
 
-#: src/components/settings/AuditLogsCard.tsx:293
+#: src/components/settings/AuditLogsCard.tsx:297
 msgid "First day"
 msgstr "Premier jour"
 
@@ -7320,7 +7320,7 @@ msgstr "Bonjour"
 msgid "Hi {firstName}"
 msgstr "Bonjour {firstName}"
 
-#: src/components/settings/AuditLogsCard.tsx:480
+#: src/components/settings/AuditLogsCard.tsx:484
 msgid "Hidden"
 msgstr "Masqué"
 
@@ -7923,7 +7923,7 @@ msgstr "Facturation"
 #~ msgid "Invoked by"
 #~ msgstr ""
 
-#: src/components/settings/AuditLogsCard.tsx:395
+#: src/components/settings/AuditLogsCard.tsx:399
 msgid "IP address"
 msgstr "Adresse IP"
 
@@ -8192,7 +8192,7 @@ msgstr "continuer d'analyser avec Popcorn"
 msgid "Keep editing"
 msgstr "Continuer à modifier"
 
-#: src/components/settings/AuditLogsCard.tsx:113
+#: src/components/settings/AuditLogsCard.tsx:117
 msgid "Keep entries for"
 msgstr "Conserver les entrées pendant"
 
@@ -8295,7 +8295,7 @@ msgstr "Dernière activité : {lastActiveAt}"
 msgid "Last audio"
 msgstr "Dernier audio"
 
-#: src/components/settings/AuditLogsCard.tsx:299
+#: src/components/settings/AuditLogsCard.tsx:303
 msgid "Last day"
 msgstr "Dernier jour"
 
@@ -9644,7 +9644,7 @@ msgstr "Les plus récents d'abord"
 msgid "Newest First"
 msgstr "Plus récent en premier"
 
-#: src/components/settings/AuditLogsCard.tsx:541
+#: src/components/settings/AuditLogsCard.tsx:545
 #: src/components/release/ReleaseTimeline.tsx:48
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:314
 msgid "Next"
@@ -9693,7 +9693,7 @@ msgstr "Aucun compte n'a été facturé ce mois-ci."
 msgid "No accounts"
 msgstr "Aucun compte"
 
-#: src/components/settings/AuditLogsCard.tsx:325
+#: src/components/settings/AuditLogsCard.tsx:329
 msgid "No actions found"
 msgstr "Aucune action trouvée"
 
@@ -9837,7 +9837,7 @@ msgstr "Aucune valeur par défaut définie (gestion client s'applique)"
 msgid "No end date"
 msgstr "Aucune date de fin"
 
-#: src/components/settings/AuditLogsCard.tsx:491
+#: src/components/settings/AuditLogsCard.tsx:495
 msgid "No entries match these filters."
 msgstr "Aucune entrée ne correspond à ces filtres."
 
@@ -10093,7 +10093,7 @@ msgstr "Aucun rapport trouvé"
 msgid "No reports yet"
 msgstr "Pas encore de rapports"
 
-#: src/components/settings/AuditLogsCard.tsx:517
+#: src/components/settings/AuditLogsCard.tsx:521
 msgid "No results"
 msgstr "Aucun résultat"
 
@@ -10433,7 +10433,7 @@ msgstr "Rien d'enregistré pour l'instant. L'assistant ajoute des notes ici au f
 msgid "Nothing to suggest from this. Names, places and abbreviations help most."
 msgstr "Rien à suggérer à partir de ceci. Les noms, les lieux et les sigles aident le plus."
 
-#: src/components/settings/AuditLogsCard.tsx:389
+#: src/components/settings/AuditLogsCard.tsx:393
 msgid "Object"
 msgstr "Objet"
 
@@ -10522,7 +10522,7 @@ msgstr "Activé"
 msgid "On dembrane-managed billing. Switching to self-serve keeps the tier and shows the customer the checkout to set up card payment."
 msgstr "Facturation gérée par dembrane. Passer en libre-service conserve le niveau et invite le client à configurer son paiement par carte."
 
-#: src/components/settings/AuditLogsCard.tsx:132
+#: src/components/settings/AuditLogsCard.tsx:136
 msgid "On hold until {holdUntil}: entries are kept for {holdMonths} months."
 msgstr "Gel jusqu'au {holdUntil} : les entrées sont conservées {holdMonths} mois."
 
@@ -10628,7 +10628,7 @@ msgstr "Modifiez uniquement ce paramètre en consultation avec la(les) personne(
 msgid "Only images can be attached"
 msgstr "Seules les images peuvent être jointes"
 
-#: src/components/settings/AuditLogsCard.tsx:274
+#: src/components/settings/AuditLogsCard.tsx:278
 msgid "Only me"
 msgstr "Moi uniquement"
 
@@ -11130,7 +11130,7 @@ msgstr "partiellement terminé"
 
 #: src/portal/components/start/ParticipantInitiateForm.tsx:136
 #: src/portal/components/start/ParticipantInitiateForm.tsx:197
-#: src/components/settings/AuditLogsCard.tsx:78
+#: src/components/settings/AuditLogsCard.tsx:82
 #: src/components/report/ConversationStatusTable.tsx:56
 msgid "Participant"
 msgstr "Participant"
@@ -11433,8 +11433,8 @@ msgstr "Période"
 #~ msgid "person"
 #~ msgstr "personne"
 
-#: src/components/settings/AuditLogsCard.tsx:305
-#: src/components/settings/AuditLogsCard.tsx:383
+#: src/components/settings/AuditLogsCard.tsx:309
+#: src/components/settings/AuditLogsCard.tsx:387
 msgid "Person"
 msgstr "Personne"
 
@@ -11903,7 +11903,7 @@ msgstr "Aperçu de la PR #{number}"
 msgid "Preview: The quick brown fox jumps over the lazy dog."
 msgstr "Aperçu : Le rapide brun fox saute sur le chien paresseux."
 
-#: src/components/settings/AuditLogsCard.tsx:533
+#: src/components/settings/AuditLogsCard.tsx:537
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:305
 msgid "Previous"
 msgstr "Précédent"
@@ -12011,7 +12011,7 @@ msgstr "projet"
 #: src/features/sidebar/hooks/useSearchHits.ts:223
 #: src/features/sidebar/hooks/useSearchHits.ts:256
 #: src/components/workspace/OrganisationProjectsTable.tsx:210
-#: src/components/settings/AuditLogsCard.tsx:339
+#: src/components/settings/AuditLogsCard.tsx:343
 msgid "Project"
 msgstr "Projet"
 
@@ -12645,7 +12645,7 @@ msgstr "Le bouton Affiner affiche le bon libellé et ne peut pas être lancé pe
 msgid "Refresh"
 msgstr "Actualiser"
 
-#: src/components/settings/AuditLogsCard.tsx:230
+#: src/components/settings/AuditLogsCard.tsx:234
 msgid "Refresh audit log"
 msgstr "Actualiser le journal d’audit"
 
@@ -12675,7 +12675,7 @@ msgstr "L'actualisation fonctionnera dès que le service du canvas sera prêt."
 msgid "Refreshing…"
 msgstr "Actualisation…"
 
-#: src/components/settings/AuditLogsCard.tsx:73
+#: src/components/settings/AuditLogsCard.tsx:77
 msgid "Refused"
 msgstr "Refusé"
 
@@ -13271,7 +13271,7 @@ msgstr "Rétabli dans l'analyse"
 msgid "Restoring that wording."
 msgstr "Cette formulation est en cours de rétablissement."
 
-#: src/components/settings/AuditLogsCard.tsx:392
+#: src/components/settings/AuditLogsCard.tsx:396
 msgid "Result"
 msgstr "Résultat"
 
@@ -13504,7 +13504,7 @@ msgstr "Estimation approximative pour terminer la transcription en attente"
 #~ msgid "Roughly how many?"
 #~ msgstr "Environ combien ?"
 
-#: src/components/settings/AuditLogsCard.tsx:503
+#: src/components/settings/AuditLogsCard.tsx:507
 msgid "Rows per page"
 msgstr "Lignes par page"
 
@@ -13640,7 +13640,7 @@ msgstr "Enregistrer le modèle"
 #: src/routes/organisation/OrganisationRoute.tsx:1197
 #: src/routes/admin/AdminSettingsRoute.tsx:457
 #: src/components/workspace/WorkspaceDataOwnershipSection.tsx:108
-#: src/components/settings/AuditLogsCard.tsx:122
+#: src/components/settings/AuditLogsCard.tsx:126
 #: src/components/conversation/ConversationDrilldownModal.tsx:148
 msgid "Saved"
 msgstr "Enregistré"
@@ -14569,7 +14569,7 @@ msgstr "Afficher toutes les étiquettes"
 msgid "Show introduction"
 msgstr "Afficher l’introduction"
 
-#: src/components/settings/AuditLogsCard.tsx:349
+#: src/components/settings/AuditLogsCard.tsx:353
 msgid "Show IP addresses"
 msgstr "Afficher les adresses IP"
 
@@ -14676,7 +14676,7 @@ msgstr "Vitrine"
 msgid "Showing {0} of {1}"
 msgstr "Affichage de {0} sur {1}"
 
-#: src/components/settings/AuditLogsCard.tsx:519
+#: src/components/settings/AuditLogsCard.tsx:523
 msgid "Showing {displayFrom}–{displayTo}"
 msgstr "Affichage de {displayFrom} à {displayTo}"
 
@@ -15289,7 +15289,7 @@ msgstr "Envoyé par saisie de texte"
 msgid "Subscribe to report notifications."
 msgstr "S'abonner aux notifications de rapports."
 
-#: src/components/settings/AuditLogsCard.tsx:73
+#: src/components/settings/AuditLogsCard.tsx:77
 msgid "Succeeded"
 msgstr "Réussi"
 
@@ -15480,7 +15480,7 @@ msgid "Switching to another tool"
 msgstr "Je passe à un autre outil"
 
 #: src/components/settings/ColorSchemeSettingsCard.tsx:43
-#: src/components/settings/AuditLogsCard.tsx:79
+#: src/components/settings/AuditLogsCard.tsx:83
 msgid "System"
 msgstr "Système"
 
@@ -16866,7 +16866,7 @@ msgstr "Forfait"
 msgid "Tier changed"
 msgstr "Forfait modifié"
 
-#: src/components/settings/AuditLogsCard.tsx:372
+#: src/components/settings/AuditLogsCard.tsx:376
 #: src/components/report/ScheduleDateTimePicker.tsx:95
 msgid "Time"
 msgstr "Heure"
@@ -17445,7 +17445,7 @@ msgid "Undo withdrawal"
 msgstr "Annuler le retrait"
 
 #: src/routes/admin/aiCostBreakdown.ts:41
-#: src/components/settings/AuditLogsCard.tsx:80
+#: src/components/settings/AuditLogsCard.tsx:84
 #: src/components/project/ProjectSharingModal.tsx:360
 #: src/components/project/ProjectListItem.tsx:97
 #: src/components/project/ProjectListItem.tsx:258
@@ -18513,7 +18513,7 @@ msgstr "De quoi s'agit-il, qui participe et où ? Vous pouvez aussi coller l'ord
 #~ msgid "What is it?"
 #~ msgstr "De quoi s'agit-il ?"
 
-#: src/components/settings/AuditLogsCard.tsx:223
+#: src/components/settings/AuditLogsCard.tsx:227
 msgid "What people in this organisation did in dembrane."
 msgstr "Ce que les personnes de cette organisation ont fait dans dembrane."
 
@@ -18835,7 +18835,7 @@ msgstr "Préparation de votre réponse..."
 #: src/features/sidebar/hooks/useSearchHits.ts:166
 #: src/components/workspace/OrganisationUsageRollup.tsx:382
 #: src/components/workspace/OrganisationProjectsTable.tsx:215
-#: src/components/settings/AuditLogsCard.tsx:329
+#: src/components/settings/AuditLogsCard.tsx:333
 #: src/components/chat/TemplatesModal.tsx:582
 msgid "Workspace"
 msgstr "Espace de travail"
