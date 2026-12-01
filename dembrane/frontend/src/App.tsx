@@ -21,14 +21,10 @@ import { notifyError } from "./components/error/notifyError";
 import { I18nProvider } from "./components/layout/I18nProvider";
 import { ENABLE_AGENTATION, USE_PARTICIPANT_ROUTER } from "./config";
 import { watchForNewVersion } from "./lib/appVersion";
-import { errorCode, readApiError } from "./lib/errors/read";
+import { errorCode } from "./lib/errors/read";
 import { detectAndEmitPilotBlock } from "./lib/pilotBlock";
 import { queryRetry } from "./lib/queryRetry";
-import {
-	reportTimedOut,
-	timedOutReason,
-	timeoutReasonOf,
-} from "./lib/sessionTimeout";
+import { timedOutReason, watchFetchForTimeouts } from "./lib/sessionTimeout";
 
 // Gated at runtime by ENABLE_AGENTATION (config.ts), not at build time, so no
 // per-deploy env var is needed. The chunk stays lazy: environments where the
@@ -58,11 +54,6 @@ import { cssVariablesResolver, theme } from "./theme";
 // server confirms the session is gone, Protected signs out, which also stops every poll.
 const recheckSessionOnExpiry = (error: unknown) => {
 	const code = errorCode(error);
-	if (code === "session.timed_out") {
-		const { params } = readApiError(error);
-		const reason = timeoutReasonOf({ code, params });
-		if (reason) reportTimedOut(reason);
-	}
 	if (code === "auth.session_expired" || code === "session.timed_out")
 		// Several polls can fail together; keep one check running instead of restarting it.
 		void queryClient.invalidateQueries(
@@ -70,6 +61,9 @@ const recheckSessionOnExpiry = (error: unknown) => {
 			{ cancelRefetch: false },
 		);
 };
+
+// A participant has no sign-in to time out.
+if (!USE_PARTICIPANT_ROUTER) watchFetchForTimeouts();
 
 // Pilot hard-block (matrix §8): intercept 402 + copy-locked body from
 // host-side mutations and fan out a level-3 modal. Detection is

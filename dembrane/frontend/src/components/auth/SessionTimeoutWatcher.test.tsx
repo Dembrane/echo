@@ -16,6 +16,7 @@ import {
 	rememberSessionState,
 	type SessionState,
 	timedOutReason,
+	watchFetchForTimeouts,
 } from "@/lib/sessionTimeout";
 import {
 	countdown,
@@ -108,6 +109,32 @@ describe("timedOutReason", () => {
 	});
 });
 
+describe("watchFetchForTimeouts", () => {
+	const answer = (body: unknown, status: number) =>
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(async () => new Response(JSON.stringify(body), { status })),
+		);
+
+	it("hears the reason on any request and leaves the answer readable", async () => {
+		const body = { code: "session.timed_out", params: { reason: "idle" } };
+		answer(body, 401);
+		const unwatch = watchFetchForTimeouts();
+		const res = await fetch("/api/v2/workspaces");
+		expect(timedOutReason()).toBe("idle");
+		expect(await res.json()).toEqual(body);
+		unwatch();
+	});
+
+	it("says nothing about any other refusal", async () => {
+		answer({ code: "auth.session_expired" }, 401);
+		const unwatch = watchFetchForTimeouts();
+		await fetch("/api/v2/me");
+		expect(timedOutReason()).toBeNull();
+		unwatch();
+	});
+});
+
 describe("SessionTimeoutWatcher", () => {
 	const mount = () => {
 		const client = new QueryClient({
@@ -156,11 +183,13 @@ describe("SessionTimeoutWatcher", () => {
 				),
 			),
 		);
+		const unwatch = watchFetchForTimeouts();
 		const { invalidate } = mount();
 		await waitFor(() => expect(timedOutReason()).toBe("absolute"));
 		expect(invalidate).toHaveBeenCalledWith(
 			{ queryKey: ["auth", "session"] },
 			{ cancelRefetch: false },
 		);
+		unwatch();
 	});
 });

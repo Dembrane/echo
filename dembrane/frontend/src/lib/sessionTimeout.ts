@@ -61,6 +61,32 @@ export function reportTimedOut(
 	for (const listener of listeners) listener(reason, fromAnotherTab);
 }
 
+/**
+ * Reads the reason off every refused fetch. The server says why only to the requests that
+ * meet the session as it ends, often several at once as a page loads, and many callers
+ * keep just the status. Returns what removes it again.
+ */
+export function watchFetchForTimeouts(): () => void {
+	const inner = globalThis.fetch;
+	const watched: typeof fetch = async (input, init) => {
+		const res = await inner.call(globalThis, input, init);
+		if (res.status === 401) {
+			// Before the caller sees the answer, so a redirect it causes has the reason.
+			const body = await res
+				.clone()
+				.json()
+				.catch(() => null);
+			const reason = timeoutReasonOf(body);
+			if (reason) reportTimedOut(reason);
+		}
+		return res;
+	};
+	globalThis.fetch = watched;
+	return () => {
+		if (globalThis.fetch === watched) globalThis.fetch = inner;
+	};
+}
+
 export function rememberSessionState(state: SessionState): void {
 	latest = state;
 }
@@ -94,11 +120,7 @@ async function read(path: string, init?: RequestInit): Promise<SessionState> {
 		...init,
 	});
 	const body = await res.json().catch(() => null);
-	if (!res.ok) {
-		const reason = timeoutReasonOf(body);
-		if (reason) reportTimedOut(reason);
-		throw new ApiRequestError(res.status, body);
-	}
+	if (!res.ok) throw new ApiRequestError(res.status, body);
 	const state = body as Omit<SessionState, "clock_offset_ms">;
 	return {
 		...state,
