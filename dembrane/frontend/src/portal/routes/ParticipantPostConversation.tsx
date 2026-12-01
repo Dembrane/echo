@@ -20,10 +20,11 @@ import {
 	QrCodeIcon,
 	RepeatIcon,
 } from "@phosphor-icons/react";
-import { type KeyboardEvent, useRef, useState } from "react";
+import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { useParams } from "react-router";
 import { I18nLink } from "@/components/common/i18nLink";
 import { Markdown } from "@/components/common/Markdown";
+import { clearParticipantToken } from "@/lib/participantToken";
 import { testId } from "@/lib/testUtils";
 import { DembraneEventCta } from "@/portal/components/finish/DembraneEventCta";
 import { ParticipantShareModal } from "@/portal/components/ParticipantShareModal";
@@ -44,6 +45,26 @@ export const ParticipantPostConversation = () => {
 
 	const initiateLink = `/${projectId}/start`;
 
+	// Keep the token only while the optional report-subscribe form on this screen
+	// still needs it; clear immediately otherwise and whenever leaving /finish.
+	useEffect(() => {
+		if (!conversationId) return;
+		if (
+			project.data &&
+			!project.data.default_conversation_ask_for_participant_email
+		) {
+			clearParticipantToken(conversationId);
+		}
+	}, [conversationId, project.data]);
+
+	useEffect(() => {
+		return () => {
+			if (conversationId) {
+				clearParticipantToken(conversationId);
+			}
+		};
+	}, [conversationId]);
+
 	const variables = {
 		"{{CONVERSATION_ID}}": conversationId ?? "null",
 		"{{PROJECT_ID}}": projectId ?? "null",
@@ -62,7 +83,10 @@ export const ParticipantPostConversation = () => {
 		mutate(
 			{ conversationId: conversationId ?? "", emails, projectId },
 			{
-				onSuccess: () => setIsSubmitted(true),
+				onSuccess: () => {
+					clearParticipantToken(conversationId);
+					setIsSubmitted(true);
+				},
 			},
 		);
 	};

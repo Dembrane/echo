@@ -6,20 +6,29 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter, Outlet, Route, Routes } from "react-router";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import {
-	clearParticipantTokensInMemory,
+	clearAllParticipantTokens,
+	getParticipantToken,
 	PARTICIPANT_TOKEN_HEADER,
 	setParticipantToken,
 } from "@/lib/participantToken";
 import { ParticipantConversationAudioContent } from "./ParticipantConversationAudioContent";
 
 const state = vi.hoisted(() => ({
-	chatOptions: undefined as { headers?: Record<string, string> } | undefined,
+	chatOptions: undefined as
+		| {
+				headers?: Record<string, string>;
+				onError?: (error: Error) => void;
+		  }
+		| undefined,
 	echoError: undefined as Error | undefined,
 	project: {} as Record<string, unknown>,
 }));
 
 vi.mock("@ai-sdk/react", () => ({
-	useChat: (options: { headers?: Record<string, string> }) => {
+	useChat: (options: {
+		headers?: Record<string, string>;
+		onError?: (error: Error) => void;
+	}) => {
 		state.chatOptions = options;
 		return {
 			data: undefined,
@@ -77,8 +86,8 @@ beforeAll(() => {
 
 afterEach(() => {
 	cleanup();
-	localStorage.clear();
-	clearParticipantTokensInMemory();
+	sessionStorage.clear();
+	clearAllParticipantTokens();
 	state.chatOptions = undefined;
 	state.echoError = undefined;
 	state.project = {};
@@ -149,4 +158,14 @@ it("attaches X-Participant-Token to Explore replies when stored for the conversa
 it("omits X-Participant-Token from Explore replies when no token is stored", () => {
 	renderPage();
 	expect(state.chatOptions?.headers).toEqual({});
+});
+
+it("clears the stored token when Explore fails with participant.token_invalid", () => {
+	vi.spyOn(console, "error").mockImplementation(() => {});
+	setParticipantToken("c-1", "p1.rotated.sig");
+	renderPage();
+	state.chatOptions?.onError?.(
+		new Error(JSON.stringify({ code: "participant.token_invalid" })),
+	);
+	expect(getParticipantToken("c-1")).toBeNull();
 });

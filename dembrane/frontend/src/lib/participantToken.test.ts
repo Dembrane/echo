@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import axios, { type AxiosAdapter } from "axios";
+import axios, { type AxiosAdapter, AxiosError } from "axios";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	apiNoAuth,
@@ -7,6 +7,7 @@ import {
 	confirmConversationChunkUpload,
 	deleteParticipantConversationChunk,
 	finishConversation,
+	generateConversationSummary,
 	generateVerificationArtefact,
 	getParticipantConversationById,
 	getParticipantConversationChunks,
@@ -23,8 +24,8 @@ import {
 	uploadConversationText,
 } from "./api";
 import {
+	clearAllParticipantTokens,
 	clearParticipantToken,
-	clearParticipantTokensInMemory,
 	getParticipantToken,
 	PARTICIPANT_TOKEN_HEADER,
 	participantTokenKey,
@@ -38,29 +39,44 @@ vi.mock("@/components/common/Toaster", () => ({
 const originalAdapter = apiNoAuth.defaults.adapter;
 
 beforeEach(() => {
+	sessionStorage.clear();
 	localStorage.clear();
-	clearParticipantTokensInMemory();
+	clearAllParticipantTokens();
 });
 
 afterEach(() => {
 	apiNoAuth.defaults.adapter = originalAdapter;
+	sessionStorage.clear();
 	localStorage.clear();
-	clearParticipantTokensInMemory();
+	clearAllParticipantTokens();
 	vi.restoreAllMocks();
 });
 
 describe("participantToken storage", () => {
-	it("stores and reads tokens in localStorage under portal:token:<conversationId>", () => {
+	it("stores and reads tokens in sessionStorage under portal:token:<conversationId>", () => {
 		setParticipantToken("conv-1", "p1.body.sig");
-		expect(localStorage.getItem("portal:token:conv-1")).toBe("p1.body.sig");
+		expect(sessionStorage.getItem("portal:token:conv-1")).toBe("p1.body.sig");
+		expect(localStorage.getItem("portal:token:conv-1")).toBeNull();
 		expect(getParticipantToken("conv-1")).toBe("p1.body.sig");
 
 		clearParticipantToken("conv-1");
-		expect(localStorage.getItem("portal:token:conv-1")).toBeNull();
+		expect(sessionStorage.getItem("portal:token:conv-1")).toBeNull();
 		expect(getParticipantToken("conv-1")).toBeNull();
 	});
 
-	it("falls back to in-memory storage when localStorage throws in private browsing", () => {
+	it("clears only participant token keys on clearAllParticipantTokens", () => {
+		sessionStorage.setItem("unrelated-key", "keep");
+		setParticipantToken("conv-1", "p1.one.sig");
+		setParticipantToken("conv-2", "p1.two.sig");
+
+		clearAllParticipantTokens();
+
+		expect(getParticipantToken("conv-1")).toBeNull();
+		expect(getParticipantToken("conv-2")).toBeNull();
+		expect(sessionStorage.getItem("unrelated-key")).toBe("keep");
+	});
+
+	it("falls back to in-memory storage when sessionStorage throws in private browsing", () => {
 		vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
 			throw new DOMException("QuotaExceededError");
 		});
@@ -151,7 +167,10 @@ describe("apiNoAuth participant token plumbing", () => {
 			tagIdList: [],
 		});
 		expect(conversation.id).toBe("c-1");
-		expect(localStorage.getItem(participantTokenKey("c-1"))).toBe("p1.c1.sig");
+		expect(sessionStorage.getItem(participantTokenKey("c-1"))).toBe(
+			"p1.c1.sig",
+		);
+		expect(localStorage.getItem(participantTokenKey("c-1"))).toBeNull();
 		expect(
 			seenHeaders.get("POST /participant/projects/p-1/conversations/initiate"),
 		).toBeUndefined();
@@ -170,6 +189,7 @@ describe("apiNoAuth participant token plumbing", () => {
 			timestamp: new Date("2026-11-30T10:01:00Z"),
 		});
 		await finishConversation("c-1");
+		await generateConversationSummary("c-1");
 		await getParticipantConversationById("p-1", "c-1");
 		await getParticipantConversationChunks("p-1", "c-1");
 		await getParticipantConversationReplies("p-1", "c-1");
@@ -198,6 +218,7 @@ describe("apiNoAuth participant token plumbing", () => {
 			"POST /participant/conversations/c-1/confirm-upload",
 			"POST /participant/conversations/c-1/upload-text",
 			"POST /participant/conversations/c-1/finish",
+			"POST /conversations/c-1/summarize",
 			"GET /participant/projects/p-1/conversations/c-1",
 			"GET participant/projects/p-1/conversations/c-1/chunks",
 			"GET /participant/projects/p-1/conversations/c-1/replies",
@@ -233,5 +254,79 @@ describe("apiNoAuth participant token plumbing", () => {
 				PARTICIPANT_TOKEN_HEADER
 			],
 		).toBe("p1.c1.sig");
+	});
+
+	it("clears a stored token when a portal call gets a 403 participant.token_invalid error", async () => {
+		setParticipantToken("c-stale", "p1.stale.sig");
+		setParticipantToken("c-fresh", "p1.fresh.sig");
+
+		const sentOnRetry: Array<string | undefined> = [];
+		let attempt = 0;
+		const adapter = vi.fn<AxiosAdapter>(async (config) => {
+			attempt++;
+			sentOnRetry.push(
+				config.headers.get(PARTICIPANT_TOKEN_HEADER)?.toString(),
+			);
+			if (attempt === 1) {
+				throw new AxiosError(
+					"Forbidden",
+					"ERR_BAD_REQUEST",
+					config,
+					{},
+					{
+						config,
+						data: { code: "participant.token_invalid" },
+						headers: {},
+						status: 403,
+						statusText: "Forbidden",
+					},
+				);
+			}
+			return {
+				config,
+				data: { id: "c-stale" },
+				headers: {},
+				status: 200,
+				statusText: "OK",
+			};
+		});
+		apiNoAuth.defaults.adapter = adapter;
+
+		await expect(
+			getParticipantConversationById("p-1", "c-stale"),
+		).rejects.toThrow();
+
+		// Stale token was cleared; other conversations' tokens remain untouched.
+		expect(getParticipantToken("c-stale")).toBeNull();
+		expect(getParticipantToken("c-fresh")).toBe("p1.fresh.sig");
+
+		// Subsequent retry sends no stale token.
+		await getParticipantConversationById("p-1", "c-stale");
+		expect(sentOnRetry).toEqual(["p1.stale.sig", undefined]);
+	});
+
+	it("keeps the stored token on unrelated 403 errors", async () => {
+		setParticipantToken("c-1", "p1.valid.sig");
+
+		apiNoAuth.defaults.adapter = vi.fn<AxiosAdapter>(async (config) => {
+			throw new AxiosError(
+				"Forbidden",
+				"ERR_BAD_REQUEST",
+				config,
+				{},
+				{
+					config,
+					data: { code: "billing.tier_required" },
+					headers: {},
+					status: 403,
+					statusText: "Forbidden",
+				},
+			);
+		});
+
+		await expect(
+			getParticipantConversationById("p-1", "c-1"),
+		).rejects.toThrow();
+		expect(getParticipantToken("c-1")).toBe("p1.valid.sig");
 	});
 });

@@ -13,7 +13,11 @@ import {
 import { API_BASE_URL } from "@/config";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useLoadNotification } from "@/hooks/useLoadNotification";
-import { participantTokenHeaders } from "@/lib/participantToken";
+import {
+	clearParticipantToken,
+	isParticipantTokenRejection,
+	participantTokenHeaders,
+} from "@/lib/participantToken";
 import {
 	useConversationQuery,
 	useConversationRepliesQuery,
@@ -87,6 +91,9 @@ export const ParticipantConversationAudioContent = () => {
 				role: msg.type === "assistant_reply" ? "assistant" : "user",
 			})) ?? [],
 		onError: (error) => {
+			if (isParticipantTokenRejection(error)) {
+				clearParticipantToken(conversationId);
+			}
 			console.error("onError", error);
 			removeValue();
 		},
