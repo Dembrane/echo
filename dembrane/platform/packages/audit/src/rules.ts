@@ -24,6 +24,7 @@ export const EXCLUDED_ROUTES: Readonly<Record<string, string>> = {
   "POST /api/v2/bff/popcorn/:popcorn_id/view/data/latency": "screen timing telemetry",
   "POST /api/agentic/runs/:run_id/stream": "event stream of a run already recorded",
   "DELETE /api/mcp": "stateless protocol housekeeping",
+  "POST /api/v2/me/activity": "a sign-in's activity ping",
   "POST /api/v2/workspaces/:workspace_id/deletion/bulk/preview":
     "a count shown while bulk delete filters are chosen",
 };
@@ -101,6 +102,8 @@ export const ACTIONS: Readonly<Record<string, string>> = {
   "POST /api/v2/agent-access/authorize-requests/:id/deny": "agent_access.grant_deny",
   "PUT /api/v2/orgs/:org_id/audit-retention": "audit.retention_change",
   "PUT /api/v2/admin/orgs/:org_id/audit-hold": "audit.hold_change",
+
+  "PUT /api/v2/orgs/:org_id/session-policy": "session_policy.update",
 
   "PATCH /api/v2/orgs/:org_id/deletion/settings": "deletion.window_change",
   "PATCH /api/v2/workspaces/:workspace_id/deletion/settings": "deletion.log_setting_change",
@@ -396,6 +399,14 @@ export const BODY_OBJECTS: Readonly<Record<string, BodyObject>> = {
     id: "batch_id",
     type: "deletion_batch",
   },
+};
+
+/**
+ * Routes that change a setting an organisation has one of: the entry names that setting
+ * rather than the organisation.
+ */
+export const SETTING_OBJECTS: Readonly<Record<string, string>> = {
+  "PUT /api/v2/orgs/:org_id/session-policy": "session_policy",
 };
 
 /** Sign-in and account routes of the sign-in library, by the path under /api/auth. */

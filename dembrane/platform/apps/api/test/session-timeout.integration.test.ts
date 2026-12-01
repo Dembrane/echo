@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { Access, DrizzleAccessStore, MemoryStaffAudit } from "@dembrane/access";
 import { mintStaffKey } from "@dembrane/accounts";
+import { auditTrail } from "@dembrane/audit";
 import {
   createAuth,
   DEVICE_ID_HEADER,
@@ -106,6 +107,10 @@ run("session time-outs", () => {
       media: {} as Deps["media"],
       transcriber: {} as Deps["transcriber"],
       hub: null,
+      audit: auditTrail(
+        database.db,
+        createLogger({ level: "silent", service: "t", release: "r", env: "test" }),
+      ),
       streamRecheckMs: RECHECK_MS,
     });
   });
@@ -238,6 +243,52 @@ run("session time-outs", () => {
     const again = await request("/api/v2/me", { headers });
     expect(again.status).toBe(401);
     expect(((await again.json()) as Refusal).code).toBe("auth.session_expired");
+  });
+
+  const trailOf = async (userId: string) =>
+    (
+      await database.db
+        .select()
+        .from(schema.audit_event)
+        .where(eq(schema.audit_event.actorAccountId, userId))
+    ).filter((e) => !e.action.startsWith("auth.sign_"));
+
+  test("a time-out is on the organisation's trail once, however many requests meet it", async () => {
+    const who = await person({ idle: 15 });
+    const { token, headers } = await signIn(who.email);
+    await age(token, { lastActiveAt: ago(16) });
+    await Promise.all([1, 2, 3].map(() => request("/api/v2/me", { headers })));
+    expect(await trailOf(who.userId)).toMatchObject([
+      {
+        action: "auth.session_timeout",
+        orgId: who.orgId,
+        actorUserId: who.appUserId,
+        actorEmail: who.email,
+        actorKind: "user",
+        result: "ok",
+      },
+    ]);
+  });
+
+  test("changing the time-outs is on the trail, and the activity ping is not", async () => {
+    const who = await person(null, "owner");
+    const { headers } = await signIn(who.email);
+    expect((await ping(headers)).status).toBe(200);
+    const saved = await request(`/api/v2/orgs/${who.orgId}/session-policy`, {
+      method: "PUT",
+      headers: { ...headers, "content-type": "application/json" },
+      body: JSON.stringify({ idle_minutes: 30, absolute_minutes: null }),
+    });
+    expect(saved.status).toBe(200);
+    expect(await trailOf(who.userId)).toMatchObject([
+      {
+        action: "session_policy.update",
+        orgId: who.orgId,
+        objectType: "session_policy",
+        objectId: who.orgId,
+        result: "ok",
+      },
+    ]);
   });
 
   test("a session past its maximum length is ended however active", async () => {

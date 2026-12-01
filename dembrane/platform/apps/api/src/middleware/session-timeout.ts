@@ -7,6 +7,7 @@ import { RECHECK_MS, recheckedResponse } from "@dembrane/realtime";
 import { eq } from "drizzle-orm";
 import type { Context, MiddlewareHandler } from "hono";
 import type { Deps, Env } from "../deps";
+import { recordSessionEnd } from "./audit";
 import { readSession } from "./session";
 
 const AUTH_PREFIX = "/api/auth/";
@@ -49,9 +50,10 @@ export function sessionTimeout(deps: Deps): MiddlewareHandler<Env> {
     const reason = verdict(found, policy, now);
     if (!reason) return next();
 
-    const cookies = await endSession(deps, c.req.raw.headers, found.id);
+    const { cookies, ended } = await endSession(deps, c.req.raw.headers, found.id);
     c.set("session", null);
-    recordTimeout(c, { userId: found.userId, reason, orgId: policy.orgId });
+    // Several requests can meet a session as it ends; one of them ends it and records that.
+    if (ended) await recordTimeout(deps, c, { userId: found.userId, reason, orgId: policy.orgId });
     if (goesOnSignedOut(deps, c)) return next();
     for (const cookie of cookies) c.header("set-cookie", cookie, { append: true });
     throw new UnauthenticatedError("session.timed_out", { params: { reason } });
@@ -129,11 +131,17 @@ function signedInByToken(deps: Deps, c: Context<Env>): boolean {
     .some((key) => key === name || key === `__Secure-${name}`);
 }
 
-/** Deletes the session and returns the cookies that clear it from the browser. */
-async function endSession(deps: Deps, headers: Headers, sessionId: string): Promise<string[]> {
-  await deps.db.delete(schema.auth_session).where(eq(schema.auth_session.id, sessionId));
+/**
+ * Deletes the session and returns the cookies that clear it from the browser, and whether
+ * this call is the one that deleted it.
+ */
+async function endSession(deps: Deps, headers: Headers, sessionId: string) {
+  const gone = await deps.db
+    .delete(schema.auth_session)
+    .where(eq(schema.auth_session.id, sessionId))
+    .returning({ id: schema.auth_session.id });
   const signedOut = await deps.auth.api.signOut({ headers, asResponse: true });
-  return signedOut.headers.getSetCookie();
+  return { cookies: signedOut.headers.getSetCookie(), ended: gone.length > 0 };
 }
 
 /**
@@ -150,14 +158,12 @@ function goesOnSignedOut(deps: Deps, c: Context<Env>): boolean {
   return c.req.header("origin") === portal && portal !== new URL(dashboardUrl).origin;
 }
 
-/**
- * AUDIT TRAIL: the one place a time-out is recorded. When the audit package lands, write
- * `auth.session_timeout` here with the user as actor. The policy change itself,
- * `session_policy.update`, is a route rule for PUT /api/v2/orgs/:org_id/session-policy.
- */
-function recordTimeout(
+/** On the log with the limit that ended it, and on the audit trail. */
+async function recordTimeout(
+  deps: Deps,
   c: Context<Env>,
   event: { userId: string; reason: TimeoutReason; orgId: string | null },
-): void {
+): Promise<void> {
   c.get("logger")?.info(event, "session timed out");
+  await recordSessionEnd(deps, c, event.userId, "auth.session_timeout");
 }

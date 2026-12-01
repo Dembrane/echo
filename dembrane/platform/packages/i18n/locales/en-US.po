@@ -2327,6 +2327,14 @@ msgid "audit.action.workspace.destroy_now"
 msgstr "Request permanent deletion of workspace"
 
 #. js-lingui-explicit-id
+msgid "audit.action.session_policy.update"
+msgstr "Change time-outs"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.session_timeout"
+msgstr "End session after time-out"
+
+#. js-lingui-explicit-id
 msgid "audit.object.org"
 msgstr "Organisation"
 
@@ -2509,6 +2517,10 @@ msgstr "Role"
 #. js-lingui-explicit-id
 msgid "audit.object.deletion_batch"
 msgstr "Bulk deletion"
+
+#. js-lingui-explicit-id
+msgid "audit.object.session_policy"
+msgstr "Time-outs"
 
 #. js-lingui-explicit-id
 msgid "pdf.deletion_statement.title"

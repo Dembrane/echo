@@ -2327,6 +2327,14 @@ msgid "audit.action.workspace.destroy_now"
 msgstr "Definitief verwijderen van werkruimte aanvragen"
 
 #. js-lingui-explicit-id
+msgid "audit.action.session_policy.update"
+msgstr "Time-outs wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.session_timeout"
+msgstr "Sessie beëindigen na time-out"
+
+#. js-lingui-explicit-id
 msgid "audit.object.org"
 msgstr "Organisatie"
 
@@ -2509,6 +2517,10 @@ msgstr "Rol"
 #. js-lingui-explicit-id
 msgid "audit.object.deletion_batch"
 msgstr "Bulkverwijdering"
+
+#. js-lingui-explicit-id
+msgid "audit.object.session_policy"
+msgstr "Time-outs"
 
 #. js-lingui-explicit-id
 msgid "pdf.deletion_statement.title"

@@ -16,6 +16,7 @@ import {
   PERSONAL_ROUTES,
   paramKind,
   ROUTE_REFS,
+  SETTING_OBJECTS,
 } from "@dembrane/audit";
 import { createAuth } from "@dembrane/auth";
 import { loadConfig, publicValues } from "@dembrane/config";
@@ -104,6 +105,7 @@ test("every audit rule names a route the API has", () => {
     CREATES,
     BODY_ACTIONS,
     BODY_OBJECTS,
+    SETTING_OBJECTS,
   ])
     expect(Object.keys(rules).filter((key) => !routes.has(key))).toEqual([]);
   expect([...PERSONAL_ROUTES].filter((key) => !routes.has(key))).toEqual([]);
@@ -190,6 +192,12 @@ test("every object an entry can name has words", () => {
   const sent = Object.values(BODY_OBJECTS).flatMap(({ type }) =>
     typeof type === "string" ? [type] : type.of,
   );
-  const types = new Set([...named, ...sent, ...Object.values(CREATES), ...KINDS]);
+  const types = new Set([
+    ...named,
+    ...sent,
+    ...Object.values(CREATES),
+    ...Object.values(SETTING_OBJECTS),
+    ...KINDS,
+  ]);
   expect([...types].filter((type) => !NAMED_OBJECTS.has(type))).toEqual([]);
 });

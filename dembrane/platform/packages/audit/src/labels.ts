@@ -11,6 +11,7 @@ import { ACTIONS, AGENT_TOOL_ACTIONS, AUDITED_READS, AUTH_ACTIONS, BODY_ACTIONS 
 const OTHER_ACTIONS = [
   "auth.sign_in",
   "auth.sign_in_second_step_needed",
+  "auth.session_timeout",
   "audit.purge",
   "deletion.destroy",
   "agent.whoami",
@@ -47,6 +48,7 @@ export const NAMED_OBJECTS: ReadonlySet<string> = new Set([
   "membership",
   "role",
   "deletion_batch",
+  "session_policy",
   "user",
   "person",
   "visitor",

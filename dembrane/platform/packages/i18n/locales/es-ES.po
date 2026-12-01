@@ -2327,6 +2327,14 @@ msgid "audit.action.workspace.destroy_now"
 msgstr ""
 
 #. js-lingui-explicit-id
+msgid "audit.action.session_policy.update"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.session_timeout"
+msgstr ""
+
+#. js-lingui-explicit-id
 msgid "audit.object.org"
 msgstr ""
 
@@ -2508,4 +2516,8 @@ msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.object.deletion_batch"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.object.session_policy"
 msgstr ""

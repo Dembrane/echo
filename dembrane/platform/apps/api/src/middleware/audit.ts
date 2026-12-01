@@ -29,6 +29,7 @@ import {
   ROUTE_REFS,
   resultOf,
   type Scope,
+  SETTING_OBJECTS,
   SYSTEM_ROUTES,
 } from "@dembrane/audit";
 import { newId } from "@dembrane/core";
@@ -114,6 +115,12 @@ function objectOf(h: Handler, only?: string): { type: string; id: string } | nul
   return null;
 }
 
+/** The organisation's one setting of a kind, which the entry knows by the organisation's id. */
+function settingOf(h: Handler, type: string | undefined): { type: string; id: string } | null {
+  const org = type && h.params.find(([name]) => name === "org_id")?.[1];
+  return type && org && isStorableId(org) ? { type, id: org } : null;
+}
+
 /**
  * Where the request acts, looked up before the route runs, since the route may delete or
  * move the thing. An empty list means the request concerns no object: it is the person's
@@ -152,29 +159,9 @@ export interface Draft {
   readonly result: AuditResult;
 }
 
-/**
- * The one place requests enter the audit trail: every change, sign-in and listed read of
- * the API. A change is written before its response leaves, a read after it. Only
- * identifiers are kept; a body is looked at for the ids named in ROUTE_REFS, on sign-in
- * for which account it names, and on a read for whether it carries a transcript.
- */
-export function auditMiddleware(deps: Deps): MiddlewareHandler<Env> {
-  const trail = deps.audit;
-  if (!trail) return (_c, next) => next();
-  const host = new URL(deps.config.http.publicUrl).host;
-  const repeats = new Map<string, number>();
-
-  /** Whether this read repeats one recorded a moment ago. */
-  const repeated = (key: string, now: number): boolean => {
-    const last = repeats.get(key);
-    if (last !== undefined && now - last < READ_REPEAT_MS) return true;
-    if (repeats.size >= REPEATS_MAX) repeats.clear();
-    repeats.set(key, now);
-    return false;
-  };
-
-  /** One entry per organisation the action concerns, all sharing an event id. */
-  const entries = async (
+/** One entry per organisation the action concerns, all sharing an event id. */
+function entriesFor(trail: AuditTrail, host: string) {
+  return async (
     c: Context<Env>,
     at: Date,
     who: Identity | null,
@@ -217,6 +204,55 @@ export function auditMiddleware(deps: Deps): MiddlewareHandler<Env> {
       application,
     }));
   };
+}
+
+/**
+ * Records a session that dembrane ended while answering a request, with its owner as the
+ * actor. No route says this, so the code that ends the session does. Like a sign-out it
+ * reaches each of the person's organisations.
+ */
+export async function recordSessionEnd(
+  deps: Deps,
+  c: Context<Env>,
+  userId: string,
+  action: "auth.session_timeout",
+): Promise<void> {
+  const trail = deps.audit;
+  if (!trail) return;
+  const entries = entriesFor(trail, new URL(deps.config.http.publicUrl).host);
+  const at = new Date();
+  await trail.writer.write(
+    async () => {
+      const who = await trail.actors.byAccount(userId);
+      const draft: Draft = { action, object: null, status: 200, result: "ok" };
+      return entries(c, at, who, who?.isStaff ? "staff" : "user", [], draft, "api");
+    },
+    { action, requestId: c.get("requestId") },
+  );
+}
+
+/**
+ * The one place requests enter the audit trail: every change, sign-in and listed read of
+ * the API. A change is written before its response leaves, a read after it. Only
+ * identifiers are kept; a body is looked at for the ids named in ROUTE_REFS, on sign-in
+ * for which account it names, and on a read for whether it carries a transcript.
+ */
+export function auditMiddleware(deps: Deps): MiddlewareHandler<Env> {
+  const trail = deps.audit;
+  if (!trail) return (_c, next) => next();
+  const host = new URL(deps.config.http.publicUrl).host;
+  const repeats = new Map<string, number>();
+
+  /** Whether this read repeats one recorded a moment ago. */
+  const repeated = (key: string, now: number): boolean => {
+    const last = repeats.get(key);
+    if (last !== undefined && now - last < READ_REPEAT_MS) return true;
+    if (repeats.size >= REPEATS_MAX) repeats.clear();
+    repeats.set(key, now);
+    return false;
+  };
+
+  const entries = entriesFor(trail, host);
 
   /** A lookup that fails costs the entry its detail, never the request. */
   const guard = async <T>(c: Context<Env>, what: string, run: () => Promise<T>, or: T) => {
@@ -314,6 +350,7 @@ export function auditMiddleware(deps: Deps): MiddlewareHandler<Env> {
     // Audio is one object however many parts the screen plays.
     let object =
       (item ? bodyObject(sent, item) : null) ??
+      settingOf(handler, SETTING_OBJECTS[key]) ??
       objectOf(handler, read?.action === "audio.download" ? "conversation_id" : undefined);
     const first = refs[0];
     if (!object && first) object = { type: first.kind, id: first.id };
