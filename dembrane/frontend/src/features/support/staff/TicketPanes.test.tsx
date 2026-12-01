@@ -43,9 +43,10 @@ const WS = {
 	org_name: "Testdorp",
 };
 const KIM = "0199a1bd-0000-7000-8000-0000000000e2";
+const KIM_PICTURE = "0199a1bd-0000-7000-8000-00000000f0e2";
 const STAFF = [
-	{ id: KIM, name: "Kim Staff" },
-	{ id: STAFF_ID, name: "Sam Staff" },
+	{ avatar: KIM_PICTURE, id: KIM, name: "Kim Staff" },
+	{ avatar: null, id: STAFF_ID, name: "Sam Staff" },
 ];
 
 function show(
@@ -95,10 +96,11 @@ function show(
 	return calls;
 }
 
-// Context sits in the one scrolling rail, no tab to open.
-const openContext = async () => {
-	await screen.findByText("Context");
-};
+// Context and the customer each have a tab in the drawer.
+const openTab = async (name: string) =>
+	fireEvent.click(await screen.findByRole("tab", { name }));
+const openContext = () => openTab("Context");
+const openCustomer = () => openTab("Customer");
 
 const sent = (calls: Call[], method: string) =>
 	waitFor(() => {
@@ -138,7 +140,12 @@ it("shows the whole thread, notes marked, each author named for staff", async ()
 					visibility: "internal_note",
 				}),
 				staffMessage({ author_name: null, body: "Any news?", id: "m4" }),
-				staffMessage({ body: "I raised it myself.", id: "m5", mine: true }),
+				staffMessage({
+					author_name: "Sam Staff",
+					body: "I raised it myself.",
+					id: "m5",
+					mine: true,
+				}),
 				staffMessage({
 					author_name: null,
 					body: "Checked the job log.",
@@ -160,10 +167,10 @@ it("shows the whole thread, notes marked, each author named for staff", async ()
 		]),
 	).toEqual([
 		["Ada Lovelace", "The upload stops at 80%.", false],
-		["You", "Looking into it.", false],
+		["Sam Staff", "Looking into it.", false],
 		["Kim Staff", "Same bug as #9.", true],
 		["Former user", "Any news?", false],
-		["You", "I raised it myself.", false],
+		["Sam Staff", "I raised it myself.", false],
 		["dembrane", "Checked the job log.", true],
 	]);
 });
@@ -291,6 +298,7 @@ it("keeps Reply and the note on an internal ticket, so replies still move it up 
 	expect(screen.getByRole("tab", { name: "Reply" })).toBeTruthy();
 	fireEvent.click(screen.getByRole("tab", { name: "Internal note" }));
 	expect(box.placeholder).toBe("Only the team sees this");
+	await openCustomer();
 	expect(
 		screen.getByText("Internal ticket, no customer sees it."),
 	).toBeTruthy();
@@ -298,6 +306,14 @@ it("keeps Reply and the note on an internal ticket, so replies still move it up 
 		screen.queryByRole("link", { name: "Open staff account card" }),
 	).toBeNull();
 });
+
+// An option's words, without the picture beside them.
+const shownName = (o: HTMLElement) => {
+	const copy = o.cloneNode(true) as HTMLElement;
+	for (const hidden of copy.querySelectorAll('[aria-hidden="true"]'))
+		hidden.remove();
+	return copy.textContent;
+};
 
 const assignee = () =>
 	screen.findByRole("textbox", {
@@ -308,15 +324,15 @@ const pickAssignee = async (name: string) => {
 	fireEvent.click(await screen.findByRole("option", { name }));
 };
 
-it("lists me first as You, then every other staff member, then Unassigned", async () => {
+it("lists me first by name, then every other staff member, then Unassigned", async () => {
 	show(staffTicket());
 	await waitFor(async () =>
 		expect((await assignee()).value).toBe("Unassigned"),
 	);
 	fireEvent.click(await assignee());
 	await waitFor(() =>
-		expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual([
-			"You",
+		expect(screen.getAllByRole("option").map(shownName)).toEqual([
+			"Sam Staff",
 			"Kim Staff",
 			"Unassigned",
 		]),
@@ -325,7 +341,7 @@ it("lists me first as You, then every other staff member, then Unassigned", asyn
 
 it("assigns an unassigned ticket to me", async () => {
 	const calls = show(staffTicket());
-	await pickAssignee("You");
+	await pickAssignee("Sam Staff");
 	expect(await sent(calls, "PATCH")).toMatchObject({
 		body: { assignee: "me", version: 1 },
 		path: path(),
@@ -352,7 +368,7 @@ it("shows the colleague who took the ticket, even once they left staff", async (
 
 it("unassigns a ticket assigned to me", async () => {
 	const calls = show(staffTicket({ assignee_user_id: STAFF_ID }));
-	await waitFor(async () => expect((await assignee()).value).toBe("You"));
+	await waitFor(async () => expect((await assignee()).value).toBe("Sam Staff"));
 	await pickAssignee("Unassigned");
 	expect(await sent(calls, "PATCH")).toMatchObject({
 		body: { assignee: null, version: 1 },
@@ -361,10 +377,11 @@ it("unassigns a ticket assigned to me", async () => {
 
 it("sets the category and shows the customer's suggestion while it differs", async () => {
 	const calls = show(staffTicket({ category: null }));
-	expect(
-		await screen.findByText("· suggested: Something's wrong"),
-	).toBeTruthy();
-	fireEvent.click(screen.getByRole("textbox", { name: "Category" }));
+	const category = (await screen.findByRole("textbox", {
+		name: "Category",
+	})) as HTMLInputElement;
+	expect(category.placeholder).toBe("Suggested: Something's wrong");
+	fireEvent.click(category);
 	fireEvent.click(screen.getByRole("option", { name: "Billing" }));
 	expect(await sent(calls, "PATCH")).toMatchObject({
 		body: { category: "billing", version: 1 },
@@ -435,20 +452,19 @@ it.each([
 	},
 );
 
-it("resolves an open ticket from the conversation header and links to its account", async () => {
+it("resolves an open ticket from the drawer header and links to its account", async () => {
 	const calls = show(staffTicket());
+	const details = await screen.findByRole("region", { name: "Details" });
+	expect(
+		within(details).queryByRole("textbox", { name: "Place in workspace" }),
+	).toBeNull();
+	await openCustomer();
 	expect(
 		(
 			await screen.findByRole("link", { name: "Open staff account card" })
 		).getAttribute("href"),
 	).toBe(`/en-US/admin/accounts/${staffTicket().org_id}`);
-	expect(
-		screen.queryByRole("textbox", { name: "Place in workspace" }),
-	).toBeNull();
-	const details = screen.getByRole("region", { name: "Details" });
-	expect(within(details).queryByRole("button", { name: "Resolve" })).toBeNull();
-	const middle = screen.getByRole("region", { name: "Conversation" });
-	fireEvent.click(within(middle).getByRole("button", { name: "Resolve" }));
+	fireEvent.click(within(details).getByRole("button", { name: "Resolve" }));
 	expect(await sent(calls, "POST")).toEqual({
 		body: { version: 1 },
 		method: "POST",
@@ -461,23 +477,56 @@ const orgRow = (over: Partial<InboxListRow> = {}): InboxListRow => {
 	return { ...t, last_message: null, ...over } as InboxListRow;
 };
 
-it("shows context first, then triage, the customer and the organisation's other tickets, in one rail", async () => {
+it("triages in the drawer head and keeps the conversation, the customer and the context as tabs", async () => {
 	show(staffTicket(), {
 		orgTickets: [
 			orgRow({ id: staffTicket().id }),
 			orgRow({ id: "o1", number: 9, status: "resolved", subject: "Old" }),
 		],
 	});
+	// Triage stays in view whichever tab is open.
 	const details = await screen.findByRole("region", { name: "Details" });
-	expect(await within(details).findByText("Ada Lovelace")).toBeTruthy();
-	expect(within(details).getByText("ada@testdorp.example")).toBeTruthy();
-	expect(await within(details).findByText("Also from Testdorp")).toBeTruthy();
 	expect(
 		within(details)
-			.getAllByText(/^(Triage|Customer|Also from Testdorp|Context)$/)
-			.map((h) => h.textContent),
-	).toEqual(["Context", "Triage", "Customer", "Also from Testdorp"]);
-	expect(within(details).queryByRole("tab")).toBeNull();
+			.getAllByRole("tab")
+			.map((x) => [x.textContent, x.getAttribute("aria-selected")]),
+	).toEqual([
+		["Conversation", "true"],
+		["Customer", "false"],
+		["Context", "false"],
+	]);
+	for (const name of ["Assignee", "Category", "Workspace"])
+		expect(within(details).getByText(new RegExp(`^${name}`))).toBeTruthy();
+	expect(screen.getByRole("region", { name: "Conversation" })).toBeTruthy();
+	expect(screen.queryByRole("region", { name: "Customer" })).toBeNull();
+	await openCustomer();
+	const customer = screen.getByRole("region", { name: "Customer" });
+	expect(await within(customer).findByText("Ada Lovelace")).toBeTruthy();
+	expect(within(customer).getByText("ada@testdorp.example")).toBeTruthy();
+	expect(await within(customer).findByText("Also from Testdorp")).toBeTruthy();
+	expect(screen.queryByRole("region", { name: "Conversation" })).toBeNull();
+	expect(
+		within(details).getByRole("textbox", { name: "Assignee" }),
+	).toBeTruthy();
+	await openContext();
+	expect(screen.getByRole("region", { name: "Context" })).toBeTruthy();
+	expect(screen.queryByRole("region", { name: "Customer" })).toBeNull();
+});
+
+it("marks the Context tab when the customer saw an error, and not otherwise", async () => {
+	show(
+		staffTicket({
+			client: {
+				browser: "Chrome 131 on Windows",
+				last_error: { at: "2026-11-24T10:02:00.000Z", code: "support.failed" },
+			},
+		}),
+	);
+	expect(await screen.findByTestId("support-context-error")).toBeTruthy();
+	cleanup();
+	show(staffTicket({ client: { browser: "Chrome 131 on Windows" } }));
+	await screen.findByRole("tab", { name: "Context" });
+	expect(screen.queryByTestId("support-context-error")).toBeNull();
 });
 
 it("lists up to three other tickets of the organisation, open first, each opening that ticket", async () => {
@@ -501,6 +550,8 @@ it("lists up to three other tickets of the organisation, open first, each openin
 		],
 		search: "?queue=mine",
 	});
+	// The organisation's other tickets are asked for when the tab opens.
+	await openCustomer();
 	await waitFor(() =>
 		expect(calls.map((c) => c.path)).toContain(
 			`/v2/admin/support/tickets?org=${staffTicket().org_id}&queue=all`,
@@ -561,7 +612,7 @@ it.each([
 	],
 ])("hides Also from with %s", async (_, t, orgTickets) => {
 	show(t, { orgTickets });
-	await screen.findByText("Customer");
+	await openCustomer();
 	await new Promise((r) => setTimeout(r, 50));
 	expect(screen.queryByTestId("support-also-from")).toBeNull();
 	expect(screen.queryByText(/^All \d+ tickets$/)).toBeNull();
@@ -590,7 +641,7 @@ it("names where the ticket started and opens the page the customer came from", a
 	);
 	expect(
 		await screen.findByText(
-			/^#12 · Testdorp · Gemeente Testdorp · Support page · Opened /,
+			/^#12 · Ada Lovelace · Testdorp · Gemeente Testdorp · Support page · Opened /,
 		),
 	).toBeTruthy();
 	await openContext();
@@ -714,7 +765,7 @@ it("heads an idea from an outside agent with MCP and an Idea badge, an unplaced 
 		}),
 	);
 	expect((await screen.findByText(/^#12 · /)).textContent).toMatch(
-		/^#12 · Testdorp \(unplaced\) · MCP · Opened /,
+		/^#12 · Ada Lovelace · Testdorp \(unplaced\) · MCP · Opened /,
 	);
 	expect(screen.getByText("Idea")).toBeTruthy();
 	cleanup();
@@ -1048,7 +1099,7 @@ it("adds an internal note with a pasted screenshot as multipart", async () => {
 	});
 });
 
-it("shows a note's images as thumbnails through the staff link", async () => {
+it("opens a note's image in the viewer, through the staff link", async () => {
 	const url = path("/messages/m1/attachments/0").replace("/v2/", "/api/v2/");
 	show(
 		staffTicket({
@@ -1069,10 +1120,12 @@ it("shows a note's images as thumbnails through the staff link", async () => {
 			],
 		}),
 	);
-	const link = await screen.findByRole("link", { name: "logs.png" });
-	expect(link.getAttribute("href")).toBe(
-		`${API_BASE_URL}${path("/messages/m1/attachments/0")}`,
-	);
+	const thumb = await screen.findByRole("button", { name: "Open logs.png" });
+	fireEvent.click(thumb);
+	const viewer = await screen.findByRole("dialog");
+	expect(
+		within(viewer).getByRole("img", { name: "logs.png" }).getAttribute("src"),
+	).toBe(`${API_BASE_URL}${path("/messages/m1/attachments/0")}`);
 });
 
 it("says when the ticket was opened in the conversation header", async () => {
@@ -1087,9 +1140,14 @@ const startWriting = async () =>
 it("says who a reply reaches, and that a note reaches only the team", async () => {
 	show(staffTicket());
 	await startWriting();
-	expect((await screen.findByTestId("support-reply-to")).textContent).toBe(
-		"To: Ada Lovelace (ada@testdorp.example). The email says there is a reply and links to it.",
-	);
+	const to = await screen.findByTestId("support-reply-to");
+	expect(to.textContent).toBe("ToAda Lovelaceada@testdorp.example");
+	fireEvent.mouseEnter(within(to).getByLabelText("About the email"));
+	expect(
+		await screen.findByText(
+			"They get an email that says there is a reply and links to it.",
+		),
+	).toBeTruthy();
 	fireEvent.click(screen.getByRole("tab", { name: "Internal note" }));
 	expect(screen.getByText("Only the team sees a note.")).toBeTruthy();
 	expect(screen.queryByTestId("support-reply-to")).toBeNull();
@@ -1105,28 +1163,17 @@ it("says a reply emails no one when the ticket has no requester email", async ()
 		}),
 	);
 	await startWriting();
-	expect((await screen.findByTestId("support-reply-to")).textContent).toBe(
-		"No one gets an email about this reply. The ticket has no requester email.",
-	);
-	expect(screen.queryByText(/^To: /)).toBeNull();
+	const to = await screen.findByTestId("support-reply-to");
+	expect(to.textContent).toBe("ToNobody by email");
+	fireEvent.mouseEnter(within(to).getByText("Nobody by email"));
+	expect(
+		await screen.findByText("The ticket has no requester email."),
+	).toBeTruthy();
 });
 
-it("keeps the composer to one line until staff start writing, the open-next choice and the shortcuts in view", async () => {
+it("shows the whole composer from the start, at the same height for a reply and a note", async () => {
 	show(staffTicket());
 	await screen.findByLabelText("Message");
-	expect(
-		screen.getByRole("checkbox", { name: "Then open the next ticket" }),
-	).toBeTruthy();
-	expect(
-		screen.getByText("Ctrl+Enter sends · J/K next/previous · Esc list"),
-	).toBeTruthy();
-	expect(screen.queryByTestId("support-reply-to")).toBeNull();
-	expect(screen.queryByRole("button", { name: "Reply" })).toBeNull();
-	expect(
-		screen.queryByRole("button", { name: "Reply and resolve" }),
-	).toBeNull();
-	expect(screen.queryByRole("button", { name: "Add images" })).toBeNull();
-	await startWriting();
 	expect(screen.getByTestId("support-reply-to")).toBeTruthy();
 	expect(screen.getByRole("button", { name: "Reply" })).toBeTruthy();
 	expect(
@@ -1135,8 +1182,16 @@ it("keeps the composer to one line until staff start writing, the open-next choi
 	fireEvent.mouseEnter(screen.getByRole("button", { name: "Add images" }));
 	expect(await screen.findByText("Add images (Up to 4 images)")).toBeTruthy();
 	expect(
-		screen.getByRole("checkbox", { name: "Then open the next ticket" }),
+		screen.getByText("Ctrl+Enter sends · K next · J previous · Esc list"),
 	).toBeTruthy();
+	const choice = screen.getByRole("checkbox", {
+		name: "Then open the next ticket",
+	});
+	// A note keeps every piece in its place: the open-next choice is hidden, not removed.
+	fireEvent.click(screen.getByRole("tab", { name: "Internal note" }));
+	expect(screen.getByText("Only the team sees a note.")).toBeTruthy();
+	expect(choice.isConnected).toBe(true);
+	expect(screen.getByRole("button", { name: "Add images" })).toBeTruthy();
 });
 
 it("opens the composer at once on a kept draft and on a switch to the note", async () => {
@@ -1417,6 +1472,7 @@ it("counts the organisation's tickets as a floor when its list stops at the cap"
 		orgMore: true,
 		orgTickets: [orgRow({ id: staffTicket().id }), orgRow({ id: "o1" })],
 	});
+	await openCustomer();
 	expect(
 		await screen.findByRole("button", { name: "All 2+ tickets" }),
 	).toBeTruthy();
@@ -1465,7 +1521,7 @@ it("sets the category after an assign on the version the assign returned, refusi
 	const calls = show(() => current, {
 		answer: (c) => (c.method === "PATCH" ? patch(c) : undefined),
 	});
-	await pickAssignee("You");
+	await pickAssignee("Sam Staff");
 	fireEvent.click(screen.getByRole("textbox", { name: "Category" }));
 	fireEvent.click(screen.getByRole("option", { name: "Billing" }));
 	assigned.release();
@@ -1482,7 +1538,7 @@ it("sets the category after an assign on the version the assign returned, refusi
 				.value,
 		).toBe("Billing"),
 	);
-	expect((await assignee()).value).toBe("You");
+	expect((await assignee()).value).toBe("Sam Staff");
 	const details = screen.getByRole("region", { name: "Details" });
 	expect(within(details).queryByRole("alert")).toBeNull();
 });
@@ -1691,11 +1747,9 @@ it("a failed Resolve offers Try again, never Contact support", async () => {
 	const calls = show(staffTicket(), {
 		answer: failOnce((c) => c.path.endsWith("/resolve")),
 	});
-	const middle = await screen.findByRole("region", { name: "Conversation" });
-	fireEvent.click(
-		await within(middle).findByRole("button", { name: "Resolve" }),
-	);
-	await tryAgain(middle);
+	const head = await screen.findByRole("region", { name: "Details" });
+	fireEvent.click(await within(head).findByRole("button", { name: "Resolve" }));
+	await tryAgain(head);
 	await waitFor(() =>
 		expect(posts(calls).map((c) => c.path)).toEqual([
 			path("/resolve"),
@@ -1785,9 +1839,10 @@ it("says on a resolved ticket that a reply reopens it, before staff write; a not
 			status: "resolved",
 		}),
 	);
-	expect(
-		(await screen.findByTestId("support-staff-resolved")).textContent,
-	).toMatch(/^Resolved Nov 24, .+\. Replying reopens it\.$/);
+	const tag = await screen.findByTestId("support-staff-resolved");
+	expect(tag.textContent).toBe("Replying reopens it");
+	fireEvent.mouseEnter(tag);
+	expect(await screen.findByText(/^Resolved Nov 24, /)).toBeTruthy();
 	fireEvent.click(screen.getByRole("tab", { name: "Internal note" }));
 	expect(screen.queryByTestId("support-staff-resolved")).toBeNull();
 	cleanup();
@@ -1939,4 +1994,40 @@ it("shows a draft only to the staff member who wrote it", async () => {
 		"value",
 		"Sam's half answer",
 	);
+});
+
+it("shows each person's picture: the assignee, the people to pick and who wrote a note", async () => {
+	const picture = "0199a1bd-0000-7000-8000-00000000f0e1";
+	show(
+		staffTicket({
+			assignee_avatar: picture,
+			assignee_name: "Ada Admin",
+			assignee_user_id: "0199a1bd-0000-7000-8000-0000000000e9",
+			messages: [
+				staffMessage({
+					author_avatar: KIM_PICTURE,
+					author_name: "Kim Staff",
+					body: "Same bug as #9.",
+					from: "dembrane",
+					id: "m3",
+					visibility: "internal_note",
+				}),
+			],
+		}),
+	);
+	const src = (el: Element | null) =>
+		el?.querySelector("img")?.getAttribute("src");
+	const field = await assignee();
+	await waitFor(() =>
+		expect(src(field.closest(".mantine-InputWrapper-root"))).toBe(
+			`${API_BASE_URL}/assets/${picture}`,
+		),
+	);
+	const note = within(
+		await screen.findByRole("list", { name: "Messages" }),
+	).getByRole("listitem");
+	expect(src(note)).toBe(`${API_BASE_URL}/assets/${KIM_PICTURE}`);
+	fireEvent.click(field);
+	const kim = await screen.findByRole("option", { name: "Kim Staff" });
+	expect(src(kim)).toBe(`${API_BASE_URL}/assets/${KIM_PICTURE}`);
 });

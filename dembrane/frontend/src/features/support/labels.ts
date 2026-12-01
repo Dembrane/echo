@@ -102,6 +102,22 @@ export const whoCanSee = (ticket: CustomerTicket): string | null => {
 	}
 };
 
+/** The same, in a few words for a narrow card; whoCanSee spells it out. */
+export const whoCanSeeShort = (ticket: CustomerTicket): string | null => {
+	switch (ticket.scope) {
+		case "workspace":
+			return ticket.mine
+				? t`You, your admins, dembrane`
+				: t`The opener, your admins, dembrane`;
+		case "account":
+			return t`Owners, admins, billing, dembrane`;
+		case "unplaced":
+			return t`Only you and dembrane`;
+		default:
+			return null;
+	}
+};
+
 /** A thing someone visited, e.g. "Conversation Wijkavond Noord"; a report is named by its project. */
 export const thingLabel = ({ kind, name }: { kind: ThingKind; name: string }) =>
 	({

@@ -1,6 +1,7 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import {
+	Anchor,
 	Button,
 	Loader,
 	Tabs,
@@ -10,14 +11,23 @@ import {
 	VisuallyHidden,
 } from "@mantine/core";
 import { useDocumentTitle } from "@mantine/hooks";
-import { MagnifyingGlassIcon } from "@phosphor-icons/react";
+import {
+	CheckIcon,
+	MagnifyingGlassIcon,
+	PlusIcon,
+} from "@phosphor-icons/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router";
+import { I18nLink } from "@/components/common/i18nLink";
 import { toast } from "@/components/common/Toaster";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { PageContainer } from "@/components/layout/PageContainer";
+import { useI18nNavigate } from "@/hooks/useI18nNavigate";
+import { stripLanguagePrefix } from "@/lib/language";
 import { AskBox } from "./AskBox";
 import { type CustomerTicket, useMyTickets, useUnreadReplies } from "./api";
+import { SideCard } from "./cards";
+import { statusLabel } from "./labels";
 import type { Compose, SupportState } from "./origin";
 import { TicketColumns, TicketRow } from "./parts";
 import { SupportTicketRoute } from "./SupportTicketRoute";
@@ -45,23 +55,32 @@ const matches = (x: CustomerTicket, query: string) => {
 	);
 };
 
-/** Ask, then find any ticket by tab; each opens as its own page and its title glides. */
+/** Support's three pages under one shell: the list, New ticket, and a ticket. */
 export const SupportRoute = () => {
 	const { ticketId } = useParams();
 	const open = !!ticketId;
+	const location = useLocation();
+	// /support/new is its own page; the static segment wins over :ticketId.
+	const asking =
+		!open &&
+		stripLanguagePrefix(location.pathname)
+			.replace(/\/$/, "")
+			.endsWith("/support/new");
+	// Anywhere but the list: the list keeps its place while the person is away.
+	const away = open || asking;
 	// The ticket last opened: its row stays marked and in sight, and its title glides home.
 	const lastOpen = useRef<string | undefined>(undefined);
 	if (ticketId) lastOpen.current = ticketId;
 	const here = useRef<HTMLDivElement>(null);
 	const listScroll = useRef(0);
-	const openRef = useRef(open);
-	openRef.current = open;
+	const awayRef = useRef(away);
+	awayRef.current = away;
 	// Remember how far down the list was read, so Back returns to the same place.
 	useEffect(() => {
 		const root = here.current?.closest("[data-app-scroll-root]");
 		if (!root) return;
 		const keep = () => {
-			if (!openRef.current) listScroll.current = root.scrollTop;
+			if (!awayRef.current) listScroll.current = root.scrollTop;
 		};
 		root.addEventListener("scroll", keep, { passive: true });
 		return () => root.removeEventListener("scroll", keep);
@@ -69,10 +88,12 @@ export const SupportRoute = () => {
 	// Runs inside the page transition, before the new page is captured.
 	useLayoutEffect(() => {
 		const root = here.current?.closest("[data-app-scroll-root]");
-		if (root) root.scrollTop = open ? 0 : listScroll.current;
-	}, [open]);
+		if (root) root.scrollTop = away ? 0 : listScroll.current;
+	}, [away]);
 	// An empty title leaves the open ticket's title in place.
-	useDocumentTitle(open ? "" : t`Support | dembrane`);
+	useDocumentTitle(
+		open ? "" : asking ? t`New ticket | dembrane` : t`Support | dembrane`,
+	);
 	const {
 		data: tickets,
 		isLoading,
@@ -87,25 +108,20 @@ export const SupportRoute = () => {
 		draft: null,
 		key: 0,
 	});
-	const [fresh, setFresh] = useState<string | null>(null);
 	// Unpicked: the desk shows where a reply waits (see Desk).
 	const [tab, setTab] = useState<Tab | null>(null);
 	const [query, setQuery] = useState("");
-	// Back on the list, the tab holding the ticket just read is shown, once per visit.
-	const [placed, setPlaced] = useState<string | undefined>(undefined);
-	if (open && placed) setPlaced(undefined);
-	if (open && fresh) setFresh(null);
-	const back = open
-		? undefined
-		: tickets?.find((x) => x.id === lastOpen.current);
-	if (back && placed !== back.id) {
-		setPlaced(back.id);
-		setTab(tabOf(back));
-	}
-	const location = useLocation();
+	// The tab the list is on, picked or not, so Back returns to it.
+	const shownTab = useRef<Tab | undefined>(undefined);
+	// Opening a ticket settles an unpicked tab: reading the reply must not move
+	// the default out from under the person on the way back.
+	useEffect(() => {
+		if (open && shownTab.current) setTab((x) => x ?? shownTab.current ?? null);
+	}, [open]);
 	const navigate = useNavigate();
+	const goTo = useI18nNavigate();
 	const state = location.state as SupportState;
-	// Hand the ask box the draft once: clear compose so back/refresh does not refill it.
+	// Hand the form the draft once: clear compose so back/refresh does not refill it.
 	useEffect(() => {
 		const compose = state?.compose;
 		if (!compose) return;
@@ -115,82 +131,172 @@ export const SupportRoute = () => {
 			state: state.from ? { from: state.from } : null,
 		});
 	}, [state, location.pathname, location.search, navigate]);
+	// Sent: the ticket's own page opens on it, where the answer will arrive.
 	const sent = (ticket: CustomerTicket) => {
 		const number = ticket.number;
 		setAsk((a) => ({ draft: null, key: a.key + 1 }));
-		setFresh(ticket.id);
 		setTab("open");
 		setQuery("");
 		toast.success(t`Ticket #${number} sent.`);
+		goTo(`/support/${ticket.id}`);
 	};
+	const form = (
+		<AskBox
+			key={ask.key}
+			draft={ask.draft}
+			cancelTo={asking ? "/support" : undefined}
+			aside={asking ? <OpenTickets tickets={tickets ?? []} /> : undefined}
+			onSent={sent}
+		/>
+	);
 	return (
 		<div ref={here}>
 			{open && <SupportTicketRoute />}
-			{/* Kept while a ticket is open, so a half-written ticket survives the visit. */}
-			<div hidden={open}>
+			{asking && (
 				<PageContainer width="lg" className={classes.page}>
-					<header className={classes.pageHead}>
-						<Title order={3}>
+					<nav aria-label={t`Breadcrumb`} className={classes.crumbs}>
+						<Anchor component={I18nLink} to="/support" size="sm">
 							<Trans>Support</Trans>
+						</Anchor>
+						<span aria-hidden="true">›</span>
+						<span>
+							<Trans>New ticket</Trans>
+						</span>
+					</nav>
+					<header className={classes.pageHeadText}>
+						<Title
+							order={2}
+							fz={{ base: "h3", sm: "h2" }}
+							m={0}
+							className={classes.title}
+						>
+							<Trans>New ticket</Trans>
 						</Title>
 						<Text size="sm" c="dimmed">
-							<Trans>
-								Ask us anything. We answer here and email you when we do.
-							</Trans>
+							<Trans>We answer here and email you when we do.</Trans>
 						</Text>
 					</header>
-					<AskBox key={ask.key} draft={ask.draft} onSent={sent} />
-					{!open && (
-						<>
-							{isLoading && <Loader size="sm" m="md" />}
-							{error && <ErrorNotice error={error} onRetry={() => refetch()} />}
-							{tickets && (
-								<Desk
-									tickets={tickets}
-									more={
-										hasNextPage
-											? {
-													failed: isFetchNextPageError,
-													load: () => fetchNextPage(),
-													loading: isFetchingNextPage,
-												}
-											: null
-									}
-									tab={tab}
-									onTab={setTab}
-									query={query}
-									onQuery={setQuery}
-									selected={lastOpen.current}
-									fresh={fresh}
-								/>
-							)}
-						</>
-					)}
+					{form}
 				</PageContainer>
-			</div>
+			)}
+			{!away && (
+				<PageContainer width="lg" className={classes.page}>
+					<header className={classes.pageHead}>
+						<div className={classes.pageHeadText}>
+							<Title
+								order={2}
+								fz={{ base: "h3", sm: "h2" }}
+								m={0}
+								className={classes.title}
+							>
+								<Trans>Support</Trans>
+							</Title>
+							<Text size="sm" c="dimmed">
+								<Trans>
+									Ask us anything. We answer here and email you when we do.
+								</Trans>
+							</Text>
+						</div>
+						{!!tickets?.length && (
+							<Button
+								component={I18nLink}
+								to="/support/new"
+								variant="filled"
+								leftSection={<PlusIcon size={16} />}
+								data-testid="support-new"
+							>
+								<Trans>New ticket</Trans>
+							</Button>
+						)}
+					</header>
+					{isLoading && <Loader size="sm" m="md" />}
+					{error && <ErrorNotice error={error} onRetry={() => refetch()} />}
+					{tickets &&
+						(tickets.length ? (
+							<Desk
+								tickets={tickets}
+								more={
+									hasNextPage
+										? {
+												failed: isFetchNextPageError,
+												load: () => fetchNextPage(),
+												loading: isFetchingNextPage,
+											}
+										: null
+								}
+								tab={tab}
+								onTab={setTab}
+								onShown={(k) => {
+									shownTab.current = k;
+								}}
+								query={query}
+								onQuery={setQuery}
+								selected={lastOpen.current}
+							/>
+						) : (
+							// Nothing to list yet: the form is the page.
+							<div data-testid="support-first">{form}</div>
+						))}
+				</PageContainer>
+			)}
 		</div>
 	);
 };
+
+/** The person's open tickets, so they can follow one up instead of asking twice. */
+function OpenTickets({ tickets }: { tickets: CustomerTicket[] }) {
+	const open = tickets.filter((x) => x.mine && x.status !== "resolved");
+	if (!open.length) return null;
+	return (
+		<SideCard
+			title={<Trans>Already asked? Your open tickets</Trans>}
+			testId="support-open-tickets"
+		>
+			{open.slice(0, 5).map((x) => (
+				<I18nLink
+					key={x.id}
+					to={`/support/${x.id}`}
+					className={classes.sideTicket}
+				>
+					<span className={classes.truncate}>
+						#{x.number} {x.subject}
+					</span>
+					<span
+						className={classes.sideTicketState}
+						style={
+							x.status === "waiting_on_customer"
+								? { color: "var(--app-success)" }
+								: undefined
+						}
+					>
+						{statusLabel(x.status)}
+					</span>
+				</I18nLink>
+			))}
+		</SideCard>
+	);
+}
 
 function Desk({
 	tickets,
 	more,
 	tab,
 	onTab,
+	onShown,
 	query,
 	onQuery,
 	selected,
-	fresh,
 }: {
 	tickets: CustomerTicket[];
 	/** Older tickets past the ones shown, a page at a time. */
 	more: { load: () => void; loading: boolean; failed: boolean } | null;
 	tab: Tab | null;
 	onTab: (tab: Tab) => void;
+	/** The tab actually shown, picked or defaulted, so the shell can hold it. */
+	onShown: (tab: Tab) => void;
 	query: string;
 	onQuery: (query: string) => void;
 	selected: string | undefined;
-	fresh: string | null;
 }) {
 	const { data: unreadTotal = 0 } = useUnreadReplies();
 	const by = (k: Tab) => tickets.filter((x) => tabOf(x) === k);
@@ -207,6 +313,7 @@ function Desk({
 		(["answered", "open", "resolved"] as const).find(unreadIn) ??
 		(lists.answered.length ? "answered" : "open");
 	const showing = lists.team.length || chosen !== "team" ? chosen : "open";
+	onShown(showing);
 	const rows = lists[showing].filter((x) => matches(x, query));
 	// Open tickets come first, so once a resolved one is loaded every open one is; anything else may have more.
 	const whole = (k: Tab) =>
@@ -225,12 +332,6 @@ function Desk({
 	useEffect(() => {
 		if (hungry) more?.load();
 	}, [hungry, tickets.length]);
-	if (!tickets.length)
-		return (
-			<Text size="sm" c="dimmed" py="md" data-testid="support-first">
-				<Trans>No tickets yet. Ask us anything, we answer here.</Trans>
-			</Text>
-		);
 	const count = (k: Tab, hot = false) => {
 		const n = lists[k].length;
 		return (
@@ -265,20 +366,21 @@ function Desk({
 	const panel = (
 		<>
 			{rows.length ? (
-				<>
-					<TicketColumns />
-					<ul className={classes.list}>
-						{rows.map((ticket) => (
-							<li key={ticket.id}>
-								<TicketRow
-									ticket={ticket}
-									selected={ticket.id === selected}
-									fresh={ticket.id === fresh}
-								/>
-							</li>
-						))}
-					</ul>
-				</>
+				<div className={classes.table}>
+					<div className={classes.tableBody}>
+						<TicketColumns />
+						<ul className={classes.list}>
+							{rows.map((ticket) => (
+								<li key={ticket.id}>
+									<TicketRow
+										ticket={ticket}
+										selected={ticket.id === selected}
+									/>
+								</li>
+							))}
+						</ul>
+					</div>
+				</div>
 			) : (
 				<Text size="sm" c="dimmed" py="md">
 					{empty}
@@ -306,7 +408,6 @@ function Desk({
 			value={showing}
 			onChange={(v) => v && onTab(v as Tab)}
 			keepMounted={false}
-			className={classes.desk}
 		>
 			<div className={classes.deskBar}>
 				<Tabs.List className={classes.tabs}>
@@ -318,7 +419,18 @@ function Desk({
 						{mark("answered")}
 						<Trans>Answered</Trans>
 					</Tabs.Tab>
-					<Tabs.Tab value="resolved" rightSection={count("resolved")}>
+					<Tabs.Tab
+						value="resolved"
+						leftSection={
+							<CheckIcon
+								size={13}
+								weight="bold"
+								className={classes.resolvedCheck}
+								aria-hidden="true"
+							/>
+						}
+						rightSection={count("resolved")}
+					>
 						{mark("resolved")}
 						<Trans>Resolved</Trans>
 					</Tabs.Tab>
@@ -339,7 +451,7 @@ function Desk({
 				/>
 			</div>
 			{shownTabs.map((k) => (
-				<Tabs.Panel key={k} value={k}>
+				<Tabs.Panel key={k} value={k} pt="md">
 					{panel}
 				</Tabs.Panel>
 			))}

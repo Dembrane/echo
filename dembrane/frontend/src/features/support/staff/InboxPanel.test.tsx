@@ -19,6 +19,7 @@ import {
 	staffMe,
 	staffTicket,
 } from "../testing";
+import { API_BASE_URL } from "@/config";
 import { emitAuthCacheBoundary } from "@/lib/authCacheBoundary";
 import type { InboxListRow } from "./api";
 
@@ -139,26 +140,28 @@ it("counts the open tickets in each queue; Resolved has no count", async () => {
 			screen.getAllByTestId("support-queue").map((b) => b.textContent),
 		).toEqual([
 			"Unassigned4",
+			"All open6",
 			"Mine1",
 			"Waiting on dembrane5",
 			"Answered2",
-			"All open6",
 			"Resolved",
 		]),
 	);
 	expect(pressedChips()).toEqual(["Unassigned4"]);
 });
 
-it("shows the queue alone until a ticket opens; opening one adds the conversation and details, and Close returns", async () => {
+it("shows the queue alone until a ticket opens; opening one lays the ticket over it, and Close returns", async () => {
 	show([row({ id: "t1" })], "/en-US/admin/support?queue=all");
 	await screen.findAllByTestId("support-inbox-row");
 	expect(screen.queryByRole("region", { name: "Conversation" })).toBeNull();
-	expect(screen.queryByRole("region", { name: "Details" })).toBeNull();
+	expect(screen.queryByRole("complementary", { name: "Ticket" })).toBeNull();
 	fireEvent.click(screen.getByTestId("support-inbox-row"));
+	expect(await screen.findByRole("region", { name: "Details" })).toBeTruthy();
+	expect(screen.getByRole("region", { name: "Conversation" })).toBeTruthy();
+	// The list stays under the drawer, the open row marked.
 	expect(
-		await screen.findByRole("region", { name: "Conversation" }),
-	).toBeTruthy();
-	expect(screen.getByRole("region", { name: "Details" })).toBeTruthy();
+		screen.getByTestId("support-inbox-row").getAttribute("aria-current"),
+	).toBe("page");
 	const close = await screen.findByTestId("support-staff-close");
 	expect(close.getAttribute("href")).toBe("/en-US/admin/support?queue=all");
 	fireEvent.click(close);
@@ -256,6 +259,8 @@ const KIM = "0199a1bd-0000-7000-8000-0000000000e2";
 it("labels each ticket for staff", async () => {
 	show([
 		row({
+			assignee_avatar: "0199a1bd-0000-7000-8000-00000000f0e1",
+			assignee_name: "Sam Staff",
 			assignee_user_id: STAFF_ID,
 			category: "billing",
 			id: "t1",
@@ -307,62 +312,73 @@ it("labels each ticket for staff", async () => {
 	const rows = await screen.findAllByTestId("support-inbox-row");
 	const text = (r: HTMLElement, id: string) =>
 		within(r).queryByTestId(id)?.textContent ?? null;
-	await waitFor(() => expect(text(rows[0], "support-assignee")).toBe("You"));
+	await waitFor(() =>
+		expect(text(rows[0], "support-assignee")).toBe("Sam Staff"),
+	);
+	expect(rows[0]?.querySelector("img")?.getAttribute("src")).toBe(
+		`${API_BASE_URL}/assets/0199a1bd-0000-7000-8000-00000000f0e1`,
+	);
 	expect(
 		rows.map((r) => [
 			text(r, "support-inbox-who"),
+			text(r, "support-inbox-place"),
 			text(r, "support-inbox-subject"),
-			text(r, "support-inbox-preview"),
+			r.getAttribute("title"),
 			text(r, "support-status"),
 			within(r).queryByText("Idea") !== null,
 			text(r, "support-assignee") ??
-				(within(r).queryByText("Unassigned") ? "(Unassigned tag)" : null),
+				(within(r).queryByText("Unassigned") ? "(Unassigned)" : null),
 		]),
 	).toEqual([
 		[
-			"Ada LovelaceTestdorp",
-			"#12 Upload stuck",
+			"Ada Lovelace",
+			"Testdorp",
+			"Upload stuck",
 			"The upload stops at 80%.",
 			"Answered",
 			false,
-			"You",
+			"Sam Staff",
 		],
 		[
-			"ada@testdorp.exampleUnplaced",
-			"#13 Cannot log in",
+			"ada@testdorp.example",
+			"Unplaced",
+			"Cannot log in",
 			"Note: Same bug as #9.",
 			"Waiting on dembrane",
 			false,
 			"Kim Staff",
 		],
 		[
-			"Ada LovelaceTestdorp (unplaced)",
-			"#15 Dark mode",
+			"Ada Lovelace",
+			"Testdorp (unplaced)",
+			"Dark mode",
 			null,
 			"Waiting on dembrane",
 			true,
-			"(Unassigned tag)",
+			"(Unassigned)",
 		],
 		[
 			"Internal",
-			"#14 Check the invoices",
+			"Internal",
+			"Check the invoices",
 			"The upload stops at 80%.",
 			"Internal",
 			false,
-			"(Unassigned tag)",
+			"(Unassigned)",
 		],
 	]);
-	// The category staff set sits under the status.
+	// Its number heads the row, the category has a column of its own.
+	expect(rows.map((r) => within(r).getByText(/^#\d+$/).textContent)).toEqual([
+		"#12",
+		"#13",
+		"#15",
+		"#14",
+	]);
 	expect(
 		rows.map(
 			(r) => within(r).getByTestId("support-inbox-category").textContent,
 		),
-	).toEqual([
-		"Billing",
-		"Category not set",
-		"Category not set",
-		"Category not set",
-	]);
+	).toEqual(["Billing", "Not set", "Not set", "Not set"]);
 	expect(rows[0].getAttribute("href")).toBe("/en-US/admin/support/t1");
 });
 
@@ -400,11 +416,11 @@ it("opens a ticket beside the list, keeping the queue and search", async () => {
 	fireEvent.click(first);
 	expect(await screen.findByRole("list", { name: "Messages" })).toBeTruthy();
 	expect(calls.map((c) => c.path)).toContain("/v2/admin/support/tickets/t1");
-	// Beside the ticket the list is compact, headed by what it shows.
+	// The drawer's crumb says which list it came from, and Close goes back to it.
 	expect(screen.getByTestId("support-queue-name").textContent).toBe(
 		"Search results",
 	);
-	expect(screen.getByTestId("support-back-to-list").getAttribute("href")).toBe(
+	expect(screen.getByTestId("support-staff-close").getAttribute("href")).toBe(
 		"/en-US/admin/support?queue=mine&q=Upload",
 	);
 	expect(
@@ -444,7 +460,7 @@ it("shows metrics in place of the ticket, and a picked ticket leaves them", asyn
 
 it("opens metrics from an older link that named them as a queue", async () => {
 	show([], "/en-US/admin/support?queue=metrics");
-	await screen.findByTestId("support-queue-name");
+	await screen.findByRole("complementary", { name: "All metrics" });
 	expect(
 		screen
 			.getByRole("button", { name: "All metrics" })
@@ -537,7 +553,7 @@ it.each([
 	expect((await stat("First reply this month")).textContent).toBe("None");
 });
 
-it("shows how long each waiting ticket has waited, or the date it last moved, under Waiting or updated", async () => {
+it("shows how long each waiting ticket has waited, or the date it last moved, under Waiting", async () => {
 	show(
 		[
 			row({ id: "t1", waiting_since: ago(26 * HOUR) }),
@@ -554,7 +570,7 @@ it("shows how long each waiting ticket has waited, or the date it last moved, un
 		"/en-US/admin/support?queue=all",
 	);
 	const rows = await screen.findAllByTestId("support-inbox-row");
-	expect(screen.getByText("Waiting or updated")).toBeTruthy();
+	expect(screen.getByText("Waiting")).toBeTruthy();
 	expect(screen.queryByText("Updated")).toBeNull();
 	const clocks = rows.map((r) => within(r).queryByTestId("support-wait"));
 	expect(clocks.map((c) => c?.textContent ?? null)).toEqual([
@@ -693,10 +709,8 @@ it("moves to the one before after Reply and resolve on the last ticket", async (
 
 it("moves on after Resolve in the header too", async () => {
 	const calls = show(three(), "/en-US/admin/support/t1?queue=all");
-	const middle = await screen.findByRole("region", { name: "Conversation" });
-	fireEvent.click(
-		await within(middle).findByRole("button", { name: "Resolve" }),
-	);
+	const head = await screen.findByRole("region", { name: "Details" });
+	fireEvent.click(await within(head).findByRole("button", { name: "Resolve" }));
 	await waitFor(() => expect(opened(calls)).toContain("t2"));
 });
 
@@ -767,7 +781,7 @@ it("still moves on when the browser refuses storage", async () => {
 
 it("steps to the tickets before and after in the list from the header", async () => {
 	show(three(), "/en-US/admin/support/t2?queue=all");
-	const middle = await screen.findByRole("region", { name: "Conversation" });
+	const middle = await screen.findByRole("region", { name: "Details" });
 	await waitFor(() =>
 		expect(
 			within(middle)
@@ -782,7 +796,7 @@ it("steps to the tickets before and after in the list from the header", async ()
 	).toBe("/en-US/admin/support/t3?queue=all");
 	cleanup();
 	show(three(), "/en-US/admin/support/t1?queue=all");
-	const first = await screen.findByRole("region", { name: "Conversation" });
+	const first = await screen.findByRole("region", { name: "Details" });
 	await waitFor(() =>
 		expect(
 			(
@@ -808,10 +822,16 @@ const openRow = async (id: string) => {
 	);
 };
 const box = () => screen.getByLabelText("Message") as HTMLTextAreaElement;
+// The composer's own switch, not the drawer's tabs.
+const MODES = ["Reply", "Internal note"];
 const modeShown = () =>
 	screen
 		.getAllByRole("tab")
-		.filter((t) => t.getAttribute("aria-selected") === "true")
+		.filter(
+			(t) =>
+				t.getAttribute("aria-selected") === "true" &&
+				MODES.includes(t.textContent ?? ""),
+		)
 		.map((t) => t.textContent);
 
 it("keeps each ticket's draft and its mode across metrics, other tickets and the list", async () => {
@@ -833,7 +853,7 @@ it("keeps each ticket's draft and its mode across metrics, other tickets and the
 	await openRow("t1");
 	await waitFor(() => expect(box().value).toBe("Checking the logs."));
 	expect(modeShown()).toEqual(["Internal note"]);
-	fireEvent.click(screen.getByTestId("support-back-to-list"));
+	fireEvent.click(screen.getByTestId("support-staff-close"));
 	await waitFor(() => expect(screen.queryByLabelText("Message")).toBeNull());
 	fireEvent.click(
 		(await screen.findAllByTestId("support-inbox-row"))[1] as HTMLElement,
@@ -909,21 +929,21 @@ it("keeps a draft's images across tickets, sends them with it, then starts an em
 	expect(screen.queryByRole("img", { name: "logs.png" })).toBeNull();
 });
 
-it("opens the next and previous ticket with J and K and goes back with Esc, unless staff are typing", async () => {
+it("opens the next ticket with K, the previous with J, and goes back with Esc, unless staff are typing", async () => {
 	show(three(), "/en-US/admin/support/t2?queue=all");
 	await waitFor(async () =>
 		expect(await current()).toEqual(["/en-US/admin/support/t2?queue=all"]),
 	);
 	await screen.findByLabelText("Message");
-	fireEvent.keyDown(document.body, { key: "j" });
+	fireEvent.keyDown(document.body, { key: "k" });
 	await waitFor(async () =>
 		expect(await current()).toEqual(["/en-US/admin/support/t3?queue=all"]),
 	);
-	fireEvent.keyDown(document.body, { key: "k" });
+	fireEvent.keyDown(document.body, { key: "j" });
 	await waitFor(async () =>
 		expect(await current()).toEqual(["/en-US/admin/support/t2?queue=all"]),
 	);
-	fireEvent.keyDown(await screen.findByLabelText("Message"), { key: "j" });
+	fireEvent.keyDown(await screen.findByLabelText("Message"), { key: "k" });
 	fireEvent.keyDown(screen.getByLabelText("Message"), { key: "Escape" });
 	fireEvent.click(screen.getByTestId("support-staff-new-ticket"));
 	fireEvent.keyDown(await screen.findByRole("dialog"), { key: "Escape" });
@@ -956,17 +976,15 @@ it("refreshes the list and its counts every 30 seconds and when the window gets 
 	expect(await screen.findByText("Third")).toBeTruthy();
 });
 
-it("counts a queue beside an open ticket as its tab does, and a search as a floor past the first page", async () => {
+it("counts a queue under the list as its chip does, and a search as a floor past the first page", async () => {
 	more = true;
 	show(
 		[row({ id: "t1" }), row({ id: "t2" })],
 		"/en-US/admin/support/t1?queue=all",
 	);
-	// A queue counts what it truly holds, as its tab does; a search counts what it lists.
+	// A queue counts what it truly holds, as its chip does; a search counts what it lists.
 	await waitFor(() =>
-		expect(screen.getByRole("button", { name: "Views" }).textContent).toBe(
-			"All open6",
-		),
+		expect(screen.getByText("Showing 2 of 6 tickets")).toBeTruthy(),
 	);
 	// An older API sends no `next`: nothing more to show, nothing broken.
 	expect(screen.queryByRole("button", { name: "Show more" })).toBeNull();
@@ -976,9 +994,10 @@ it("counts a queue beside an open ticket as its tab does, and a search as a floo
 		"/en-US/admin/support/t1?queue=all&q=Upload",
 	);
 	await waitFor(() =>
-		expect(screen.getByRole("button", { name: "Views" }).textContent).toBe(
-			"Search results2+",
-		),
+		expect(screen.getByText("Showing 2 of 2+ tickets")).toBeTruthy(),
+	);
+	expect(screen.getByTestId("support-queue-name").textContent).toBe(
+		"Search results",
 	);
 });
 
@@ -1039,7 +1058,7 @@ it("steps from where the open ticket was once it has left the list, in the heade
 		window.dispatchEvent(new Event("focus"));
 	});
 	await waitFor(() => expect(rowTo("t2")).toBeUndefined());
-	const middle = screen.getByRole("region", { name: "Conversation" });
+	const middle = screen.getByRole("region", { name: "Details" });
 	expect(
 		within(middle)
 			.getByRole("link", { name: "Previous ticket" })
@@ -1050,7 +1069,7 @@ it("steps from where the open ticket was once it has left the list, in the heade
 			.getByRole("link", { name: "Next ticket" })
 			.getAttribute("href"),
 	).toBe("/en-US/admin/support/t3?queue=unassigned");
-	fireEvent.keyDown(document.body, { key: "j" });
+	fireEvent.keyDown(document.body, { key: "k" });
 	await waitFor(async () =>
 		expect(await current()).toEqual([
 			"/en-US/admin/support/t3?queue=unassigned",
@@ -1108,7 +1127,7 @@ it("shows more of the list at its end, page by page, until none is left", async 
 	expect(screen.getByText("First")).toBeTruthy();
 	expect(inboxQueries(calls).at(-1)).toEqual({ before: "c2", queue: "all" });
 	expect(screen.queryByRole("button", { name: "Show more" })).toBeNull();
-	expect(screen.getByText("3 tickets")).toBeTruthy();
+	expect(screen.getByText("Showing 3 of 6 tickets")).toBeTruthy();
 	// Beside an open ticket the queue shows more at its end too.
 	cleanup();
 	show([], "/en-US/admin/support/t1?queue=all", null, (c) =>

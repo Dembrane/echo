@@ -8,6 +8,7 @@ import {
 	Group,
 	Image,
 	Text,
+	Tooltip,
 	UnstyledButton,
 } from "@mantine/core";
 import { Paperclip } from "@phosphor-icons/react";
@@ -139,7 +140,7 @@ export function ImageDraftList({ drafts }: { drafts: ImageDrafts }) {
 	);
 }
 
-/** "Add images" and the limit beside it. */
+/** "Add images", with the limit in its tooltip. */
 export function AddImagesButton({
 	drafts,
 	variant,
@@ -148,14 +149,14 @@ export function AddImagesButton({
 	variant?: ButtonVariant;
 }) {
 	return (
-		<>
-			<FileButton
-				onChange={drafts.add}
-				resetRef={drafts.resetRef}
-				accept={ALLOWED_TYPES.join(",")}
-				multiple
-			>
-				{(props) => (
+		<FileButton
+			onChange={drafts.add}
+			resetRef={drafts.resetRef}
+			accept={ALLOWED_TYPES.join(",")}
+			multiple
+		>
+			{(props) => (
+				<Tooltip label={`${t`Add images`} (${t`Up to ${MAX_FILES} images`})`}>
 					<Button
 						{...props}
 						variant={variant}
@@ -163,12 +164,9 @@ export function AddImagesButton({
 					>
 						<Trans>Add images</Trans>
 					</Button>
-				)}
-			</FileButton>
-			<Text size="xs" c="dimmed" className="app-muted">
-				({t`Up to ${MAX_FILES} images`})
-			</Text>
-		</>
+				</Tooltip>
+			)}
+		</FileButton>
 	);
 }
 

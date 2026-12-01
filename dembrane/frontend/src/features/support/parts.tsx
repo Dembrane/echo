@@ -1,27 +1,13 @@
 import { plural } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import {
-	Alert,
-	Anchor,
-	Avatar,
-	Badge,
-	Group,
-	Image,
-	Text,
-	VisuallyHidden,
-} from "@mantine/core";
+import { Alert, Avatar, Badge, Text, VisuallyHidden } from "@mantine/core";
 import { CheckIcon, InfoIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import { useLocation, useParams } from "react-router";
 import logomark from "@/assets/logomark-no-bg.svg";
 import { I18nLink } from "@/components/common/i18nLink";
 import { PersonAvatar, UserAvatar } from "@/components/common/UserAvatar";
-import {
-	type Attachment,
-	attachmentHref,
-	type CustomerMessage,
-	type CustomerTicket,
-} from "./api";
+import type { CustomerMessage, CustomerTicket } from "./api";
 import { useSupportDates } from "./dates";
 import { GLIDE, useGliding } from "./glide";
 import { authorLabel, statusLabel, ticketPlace } from "./labels";
@@ -71,6 +57,33 @@ const STATUS_COLOR = {
 	waiting_on_dembrane: "cyan",
 } as const;
 
+// A square of the state's colour: blue while it is with us, green once answered or done.
+const STATUS_DOT = {
+	resolved: "var(--app-success)",
+	waiting_on_customer: "var(--app-success)",
+	waiting_on_dembrane: "var(--app-action)",
+} as const;
+
+/** A ticket's state: a small square and the word for it, a check once resolved. */
+export const StatusMark = ({ ticket }: { ticket: CustomerTicket }) => (
+	<span
+		className={classes.statusMark}
+		data-resolved={ticket.status === "resolved" || undefined}
+		data-testid="support-status"
+	>
+		{ticket.status === "resolved" ? (
+			<ResolvedCheck />
+		) : (
+			<span
+				className={classes.dot}
+				style={{ background: STATUS_DOT[ticket.status] }}
+				aria-hidden="true"
+			/>
+		)}
+		<span className={classes.truncate}>{statusLabel(ticket.status)}</span>
+	</span>
+);
+
 export const StatusBadge = ({ ticket }: { ticket: CustomerTicket }) => (
 	<Badge
 		size="sm"
@@ -97,30 +110,7 @@ export const IdeaBadge = ({ kind }: { kind: CustomerTicket["kind"] }) =>
 	) : null;
 
 /** A message's images as thumbnails, each opening the full image in a new tab. */
-export function MessageImages({ images }: { images: Attachment[] }) {
-	if (images.length === 0) return null;
-	return (
-		<Group gap="xs" mt="xs">
-			{images.map((a) => (
-				<Anchor
-					key={a.id}
-					href={attachmentHref(a.url)}
-					target="_blank"
-					rel="noreferrer"
-				>
-					<Image
-						src={attachmentHref(a.url)}
-						w={96}
-						h={96}
-						fit="cover"
-						radius={0}
-						alt={a.filename}
-					/>
-				</Anchor>
-			))}
-		</Group>
-	);
-}
+export { MessageImages } from "./ImageViewer";
 
 /** Whoever wrote the message: dembrane's mark, the viewer, or a teammate's initials. */
 export function SpeakerAvatar({
@@ -143,7 +133,7 @@ export function SpeakerAvatar({
 	return <PersonAvatar person={{ name: message.author_name }} size={size} />;
 }
 
-/** The list's column names, above the rows; a phone drops them. */
+/** The list's column names, above the rows. */
 export const TicketColumns = () => (
 	<div className={`${classes.row} ${classes.columns}`} aria-hidden="true">
 		<span className={classes.num}>
@@ -168,12 +158,9 @@ export const TicketColumns = () => (
 export function TicketRow({
 	ticket,
 	selected,
-	fresh = false,
 }: {
 	ticket: CustomerTicket;
 	selected: boolean;
-	/** Just sent: drawn on the action tint for a moment, so the eye finds it. */
-	fresh?: boolean;
 }) {
 	const { state } = useLocation();
 	const { language } = useParams();
@@ -190,7 +177,6 @@ export function TicketRow({
 			viewTransition
 			className={classes.row}
 			aria-current={selected ? "true" : undefined}
-			data-fresh={fresh || undefined}
 			data-testid="support-ticket-row"
 		>
 			<Text size="sm" c="dimmed" className={classes.num}>
@@ -234,7 +220,7 @@ export function TicketRow({
 				{place}
 			</Text>
 			<span className={classes.status}>
-				<StatusBadge ticket={ticket} />
+				<StatusMark ticket={ticket} />
 			</span>
 			<Text size="xs" c="dimmed" className={classes.date}>
 				<time dateTime={ticket.updated_at}>{short(ticket.updated_at)}</time>

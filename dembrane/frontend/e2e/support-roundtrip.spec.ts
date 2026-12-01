@@ -83,11 +83,17 @@ test("a customer's ticket gets a staff reply the customer sees, with the unread 
 	const answer = `E2E staff reply ${stamp}`;
 
 	const anna = await signedIn(browser, customer);
-	await anna.goto("/support");
+	// New ticket is a page of its own, registered before :ticketId.
+	await anna.goto("/support/new");
 	await anna.getByLabel("Subject").fill(subject);
 	await anna.getByLabel("Details").fill("Raised by the support e2e spec.");
 	await anna.locator("label", { hasText: "A question" }).click();
 	await anna.getByTestId("support-ask-send").click();
+	// Sending opens the ticket's own page; the list then holds its row.
+	await expect(anna.getByRole("heading", { name: subject })).toBeVisible({
+		timeout: 15_000,
+	});
+	await anna.goto("/support");
 	const row = anna
 		.getByTestId("support-ticket-row")
 		.filter({ hasText: subject });

@@ -7,7 +7,13 @@ import {
 	waitFor,
 	within,
 } from "@testing-library/react";
-import { type InitialEntry, Route, Routes, useLocation } from "react-router";
+import {
+	type InitialEntry,
+	Link,
+	Route,
+	Routes,
+	useLocation,
+} from "react-router";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { emitAuthCacheBoundary } from "@/lib/authCacheBoundary";
 import type { CustomerTicket } from "./api";
@@ -71,7 +77,13 @@ afterEach(() => {
 	emitAuthCacheBoundary();
 });
 
-const Location = () => <output>{useLocation().pathname}</output>;
+// The page a ticket opens on in these tests, with the way to write another.
+const Location = () => (
+	<>
+		<output>{useLocation().pathname}</output>
+		<Link to="/en-US/support/new">Write another</Link>
+	</>
+);
 const State = () => (
 	<output data-testid="state">{JSON.stringify(useLocation().state)}</output>
 );
@@ -90,20 +102,20 @@ function list(
 		shown = [raised, ...shown];
 		return raised;
 	});
+	const page = (
+		<>
+			<Help />
+			<SupportRoute />
+			<State />
+		</>
+	);
 	renderAt(
 		url,
 		<Routes>
 			<Route path="/:language/w/:workspaceId/projects" element={<Help />} />
-			<Route
-				path="/:language/support"
-				element={
-					<>
-						<Help />
-						<SupportRoute />
-						<State />
-					</>
-				}
-			/>
+			<Route path="/:language/support" element={page} />
+			{/* Before :ticketId, as the app registers it. */}
+			<Route path="/:language/support/new" element={page} />
 			<Route path="/:language/support/:ticketId" element={<Location />} />
 		</Routes>,
 	);
@@ -116,17 +128,43 @@ const rows = () =>
 		.map((a) => a.getAttribute("href")?.replace("/en-US/support/", ""));
 const tab = (name: RegExp) => screen.getByRole("tab", { name });
 
-it("a first-time visitor sees the ask box and one quiet line, nothing else", async () => {
+it("a first-time visitor writes the ticket on the list page itself", async () => {
 	list([]);
 	expect(
-		await screen.findByText("No tickets yet. Ask us anything, we answer here."),
+		await screen.findByRole("region", { name: "New ticket" }),
 	).toBeTruthy();
-	expect(screen.getByRole("region", { name: "New ticket" })).toBeTruthy();
 	expect(screen.getByLabelText("Subject")).toBeTruthy();
+	// No empty table, no tabs, and nothing to press to reach the form.
+	expect(screen.queryByTestId("support-ticket-row")).toBeNull();
 	expect(screen.queryByRole("tab")).toBeNull();
 	expect(screen.queryByRole("searchbox")).toBeNull();
-	expect(screen.queryByRole("region", { name: "Needs your reply" })).toBeNull();
-	expect(screen.queryByRole("button", { name: "New ticket" })).toBeNull();
+	expect(screen.queryByRole("link", { name: /New ticket/ })).toBeNull();
+	expect(screen.queryByRole("link", { name: "Cancel" })).toBeNull();
+});
+
+it("New ticket is a page of its own, with the way back and what we send beside it", async () => {
+	list([ticket({ id: "o1", subject: "Upload stuck" })], "/en-US/support");
+	fireEvent.click(await screen.findByRole("link", { name: "New ticket" }));
+	const crumbs = await screen.findByRole("navigation", { name: "Breadcrumb" });
+	expect(crumbs.textContent).toBe("Support\u203aNew ticket");
+	expect(screen.getByRole("heading", { name: "New ticket" })).toBeTruthy();
+	// What we send is folded away; who can see it is not.
+	expect(screen.getByTestId("support-what-we-send")).toBeTruthy();
+	expect(screen.queryByTestId("support-sent-along")).toBeNull();
+	expect(screen.getByTestId("support-who-can-see")).toBeTruthy();
+	// Its own tickets, so an answer already on its way is easy to find.
+	const asked = screen.getByTestId("support-open-tickets");
+	expect(within(asked).getByRole("link").textContent).toBe(
+		"#12 Upload stuckWe are on it",
+	);
+	fireEvent.click(screen.getByRole("link", { name: "Cancel" }));
+	expect(await screen.findByTestId("support-ticket-row")).toBeTruthy();
+});
+
+it("the form names no open tickets when every one is resolved", async () => {
+	list([resolved({ id: "r1" })], "/en-US/support/new");
+	await screen.findByRole("region", { name: "New ticket" });
+	expect(screen.queryByTestId("support-open-tickets")).toBeNull();
 });
 
 it("each row shows #number, subject, status, place and date, and opens the ticket", async () => {
@@ -312,6 +350,7 @@ function panels(tickets: CustomerTicket[], url: InitialEntry) {
 				}
 			>
 				<Route index />
+				<Route path="new" />
 				<Route path=":ticketId" />
 			</Route>
 		</Routes>,
@@ -325,9 +364,7 @@ const two = [
 
 it("a ticket opens as its own page, without the list or the ask box", async () => {
 	panels(two, "/en-US/support/t2");
-	expect(
-		await screen.findByRole("heading", { name: "#13 No audio" }),
-	).toBeTruthy();
+	expect(await screen.findByRole("heading", { name: "No audio" })).toBeTruthy();
 	expect(screen.queryByTestId("support-ticket-row")).toBeNull();
 	expect(screen.queryByRole("region", { name: "New ticket" })).toBeNull();
 	expect(
@@ -336,14 +373,19 @@ it("a ticket opens as its own page, without the list or the ask box", async () =
 	await waitFor(() => expect(document.title).toBe("#13 No audio | dembrane"));
 });
 
-it("with no ticket open, the ask box and the list are the page, Send the pill", async () => {
+it("with no ticket open the list is the page; New ticket leads to the form, Send its pill", async () => {
 	panels(two, "/en-US/support");
 	await screen.findAllByTestId("support-ticket-row");
 	expect(screen.queryByRole("region", { name: "Conversation" })).toBeNull();
+	expect(screen.queryByRole("region", { name: "New ticket" })).toBeNull();
+	expect(document.title).toBe("Support | dembrane");
+	fireEvent.click(screen.getByRole("link", { name: "New ticket" }));
+	await screen.findByRole("region", { name: "New ticket" });
+	expect(screen.queryByTestId("support-ticket-row")).toBeNull();
 	expect(
 		screen.getByTestId("support-ask-send").getAttribute("data-variant"),
 	).toBe("filled");
-	expect(document.title).toBe("Support | dembrane");
+	await waitFor(() => expect(document.title).toBe("New ticket | dembrane"));
 });
 
 it("opens a ticket from the list, carrying where Support was opened from", async () => {
@@ -352,9 +394,7 @@ it("opens a ticket from the list, carrying where Support was opened from", async
 		state: { from: "/en-US/o/x/overview" },
 	});
 	fireEvent.click(await screen.findByRole("link", { name: /No audio/ }));
-	expect(
-		await screen.findByRole("heading", { name: "#13 No audio" }),
-	).toBeTruthy();
+	expect(await screen.findByRole("heading", { name: "No audio" })).toBeTruthy();
 	expect(JSON.parse(screen.getByTestId("state").textContent ?? "")).toEqual({
 		from: "/en-US/o/x/overview",
 	});
@@ -364,50 +404,116 @@ it("opens a ticket from the list, carrying where Support was opened from", async
 	).toBe("/en-US/support");
 });
 
-it("back on the list, the ticket just read is marked, on the Resolved tab if it was resolved", async () => {
+it("back from a ticket lands on the tab the person was on, with their search", async () => {
+	panels(
+		[
+			...two,
+			ticket({
+				id: "a1",
+				status: "waiting_on_customer",
+				subject: "Answered one",
+			}),
+		],
+		"/en-US/support",
+	);
+	await screen.findAllByTestId("support-ticket-row");
+	// Something waits, so the list opens on Answered; the person moves to Open.
+	fireEvent.click(tab(/^Open/));
+	fireEvent.change(screen.getByRole("searchbox", { name: "Search tickets" }), {
+		target: { value: "Answered" },
+	});
+	fireEvent.click(await screen.findByRole("link", { name: /Answered one/ }));
+	await screen.findByRole("heading", { name: "Answered one" });
+	fireEvent.click(screen.getByRole("link", { name: "Support" }));
+	// Not the tab that holds the ticket: the one it was opened from.
+	await waitFor(() =>
+		expect(tab(/^Open/).getAttribute("aria-selected")).toBe("true"),
+	);
+	expect(
+		(
+			screen.getByRole("searchbox", {
+				name: "Search tickets",
+			}) as HTMLInputElement
+		).value,
+	).toBe("Answered");
+	expect(
+		screen
+			.getByRole("link", { name: /Answered one/ })
+			.getAttribute("aria-current"),
+	).toBe("true");
+});
+
+it("the ticket just read is marked, and the way back leaves the list where it was", async () => {
 	panels(
 		[...two, ticket({ id: "r1", status: "resolved", subject: "Old export" })],
 		{ pathname: "/en-US/support/r1", state: { from: "/en-US/p" } },
 	);
 	fireEvent.click(await screen.findByRole("link", { name: "Support" }));
-	await waitFor(() =>
-		expect(tab(/^Resolved/).getAttribute("aria-selected")).toBe("true"),
-	);
+	await screen.findAllByTestId("support-ticket-row");
+	// Opened from outside the list: the list keeps its own first tab.
+	expect(tab(/^Open/).getAttribute("aria-selected")).toBe("true");
+	expect(JSON.parse(screen.getByTestId("state").textContent ?? "")).toEqual({
+		from: "/en-US/p",
+	});
+	fireEvent.click(tab(/^Resolved/));
 	expect(
 		screen
 			.getByRole("link", { name: /Old export/ })
 			.getAttribute("aria-current"),
 	).toBe("true");
-	expect(JSON.parse(screen.getByTestId("state").textContent ?? "")).toEqual({
-		from: "/en-US/p",
+});
+
+it("reading an unread reply does not move the tab under the person", async () => {
+	const unread = ticket({
+		id: "u1",
+		resolved_at: "2026-11-30T10:00:00Z",
+		status: "resolved",
+		subject: "Old export",
+		unread: true,
 	});
-	// The person can still move on to another tab.
-	fireEvent.click(tab(/^Open/));
-	expect(rows()).toEqual(["t1", "t2"]);
-});
-
-it("a teammate's ticket brings back the From my team tab", async () => {
-	panels(
-		[...two, ticket({ id: "m1", mine: false, subject: "Theirs" })],
-		"/en-US/support/m1",
+	fakeApi((c) => {
+		const id = c.path.split("/").at(-1);
+		if (id === "u1") {
+			// Opening it reads the reply, as the API does.
+			unread.unread = false;
+			return unread;
+		}
+		return { tickets: [...two, unread] };
+	});
+	renderAt(
+		"/en-US/support",
+		<Routes>
+			<Route path="/:language/support" element={<SupportRoute />}>
+				<Route index />
+				<Route path=":ticketId" />
+			</Route>
+		</Routes>,
 	);
-	fireEvent.click(await screen.findByRole("link", { name: "Support" }));
+	await screen.findAllByTestId("support-ticket-row");
+	// The unread reply sits on Resolved, so the list opens there unasked.
+	expect(tab(/Resolved/).getAttribute("aria-selected")).toBe("true");
+	fireEvent.click(await screen.findByRole("link", { name: /Old export/ }));
+	await screen.findByRole("heading", { name: "Old export" });
+	fireEvent.click(screen.getByRole("link", { name: "Support" }));
+	await screen.findAllByTestId("support-ticket-row");
 	await waitFor(() =>
-		expect(tab(/^From my team/).getAttribute("aria-selected")).toBe("true"),
+		expect(tab(/Resolved/).getAttribute("aria-selected")).toBe("true"),
 	);
-	expect(rows()).toEqual(["m1"]);
 });
 
-it("a half-written ticket survives reading another ticket", async () => {
-	panels(two, "/en-US/support");
+it("a half-written ticket survives a look at the list and at another ticket", async () => {
+	panels(two, "/en-US/support/new");
 	fireEvent.change(await screen.findByLabelText("Subject"), {
 		target: { value: "Half" },
 	});
+	fireEvent.click(screen.getByRole("link", { name: "Cancel" }));
 	fireEvent.click(await screen.findByRole("link", { name: /No audio/ }));
 	fireEvent.click(await screen.findByRole("link", { name: "Support" }));
-	await screen.findAllByTestId("support-ticket-row");
-	expect((screen.getByLabelText("Subject") as HTMLInputElement).value).toBe(
-		"Half",
+	fireEvent.click(await screen.findByRole("link", { name: "New ticket" }));
+	await waitFor(() =>
+		expect((screen.getByLabelText("Subject") as HTMLInputElement).value).toBe(
+			"Half",
+		),
 	);
 });
 
@@ -448,16 +554,15 @@ it.each(helps)(
 	},
 );
 
-it("sending from the ask box stays on Support: the box resets, a toast confirms, the ticket glows in Open", async () => {
-	list([
-		resolved({ id: "r1", subject: "Old export" }),
-		ticket({ id: "o1", subject: "Upload stuck" }),
-	]);
-	await screen.findAllByTestId("support-ticket-row");
-	fireEvent.click(tab(/^Resolved/));
-	fireEvent.change(screen.getByRole("searchbox"), {
-		target: { value: "export" },
-	});
+it("sending opens the new ticket's page with a toast, and leaves an empty form behind", async () => {
+	list(
+		[
+			resolved({ id: "r1", subject: "Old export" }),
+			ticket({ id: "o1", subject: "Upload stuck" }),
+		],
+		"/en-US/support/new",
+	);
+	await screen.findByRole("region", { name: "New ticket" });
 	fireEvent.click(screen.getByRole("radio", { name: "A question" }));
 	fireEvent.change(screen.getByLabelText("Subject"), {
 		target: { value: "Raised" },
@@ -469,10 +574,10 @@ it("sending from the ask box stays on Support: the box resets, a toast confirms,
 	await waitFor(() =>
 		expect(toastSuccess).toHaveBeenCalledWith("Ticket #99 sent."),
 	);
-	const fresh = await screen.findByRole("link", { name: /Raised/ });
-	expect(fresh.getAttribute("data-fresh")).toBe("true");
-	expect(tab(/^Open/).getAttribute("aria-selected")).toBe("true");
-	expect(rows()).toEqual(["new-ticket", "o1"]);
+	expect(await screen.findByText("/en-US/support/new-ticket")).toBeTruthy();
+	// Writing another starts from nothing.
+	fireEvent.click(screen.getByRole("link", { name: "Write another" }));
+	await screen.findByRole("region", { name: "New ticket" });
 	expect((screen.getByLabelText("Subject") as HTMLInputElement).value).toBe("");
 	expect((screen.getByLabelText("Details") as HTMLTextAreaElement).value).toBe(
 		"",
@@ -509,7 +614,7 @@ async function sendFilledIn(calls: ReturnType<typeof list>) {
 it("fills the ask box from an error once, focuses the details, then forgets it", async () => {
 	const scrolled = vi.spyOn(Element.prototype, "scrollIntoView");
 	const calls = list([], {
-		pathname: "/en-US/support",
+		pathname: "/en-US/support/new",
 		state: {
 			compose: {
 				error_code: "billing.request_failed",
@@ -556,6 +661,7 @@ it("an error's Contact support fills the ask box from the page it showed on", as
 		<Routes>
 			<Route path="/:language/w/:workspaceId/projects" element={<Failing />} />
 			<Route path="/:language/support" element={<SupportRoute />} />
+			<Route path="/:language/support/new" element={<SupportRoute />} />
 			<Route path="/:language/support/:ticketId" element={<Location />} />
 		</Routes>,
 	);
@@ -564,6 +670,8 @@ it("an error's Contact support fills the ask box from the page it showed on", as
 	);
 	const subject = (await screen.findByLabelText("Subject")) as HTMLInputElement;
 	expect(subject.value).toMatch(/^Problem: \S/);
+	// It opened the New ticket page, not the list.
+	expect(screen.getByRole("heading", { name: "New ticket" })).toBeTruthy();
 	const sent = await sendFilledIn(calls);
 	expect(sent).toMatchObject({
 		page_url: `${window.location.origin}/en-US/w/ws-a/projects`,
@@ -576,18 +684,18 @@ it("an error's Contact support on Support keeps what was typed, adds only what i
 	const calls = fakeApi((c) =>
 		c.method === "POST" ? ticket({ id: "new-ticket" }) : { tickets: [] },
 	);
+	const page = (
+		<>
+			<Failing />
+			<SupportRoute />
+		</>
+	);
 	renderAt(
 		"/en-US/support",
 		<Routes>
-			<Route
-				path="/:language/support"
-				element={
-					<>
-						<Failing />
-						<SupportRoute />
-					</>
-				}
-			/>
+			<Route path="/:language/support" element={page} />
+			<Route path="/:language/support/new" element={page} />
+			<Route path="/:language/support/:ticketId" element={<Location />} />
 		</Routes>,
 	);
 	fireEvent.change(await screen.findByLabelText("Subject"), {
@@ -674,7 +782,7 @@ it("on Support, the ask box's own failure keeps what was written and offers Try 
 });
 
 it("a new ticket after one was sent is a new draft with its own id", async () => {
-	const calls = list([]);
+	const calls = list([], "/en-US/support/new");
 	const send = async (subject: string) => {
 		fireEvent.click(await screen.findByRole("radio", { name: "A question" }));
 		fireEvent.change(screen.getByLabelText("Subject"), {
@@ -684,6 +792,8 @@ it("a new ticket after one was sent is a new draft with its own id", async () =>
 			target: { value: "Where?" },
 		});
 		fireEvent.click(screen.getByRole("button", { name: "Send" }));
+		// The ticket's page opens; writing another starts from nothing.
+		fireEvent.click(await screen.findByRole("link", { name: "Write another" }));
 		await waitFor(() =>
 			expect((screen.getByLabelText("Subject") as HTMLInputElement).value).toBe(
 				"",
@@ -930,7 +1040,7 @@ it("a reply not yet opened marks its row and the Support badge; opening the tick
 		calls.filter((c) => c.path === "/v2/support/summary").length;
 	const before = summaries();
 	fireEvent.click(screen.getByRole("link", { name: /Upload stuck/ }));
-	await screen.findByRole("heading", { name: "#12 Upload stuck" });
+	await screen.findByRole("heading", { name: "Upload stuck" });
 	await waitFor(() => expect(summaries()).toBeGreaterThan(before));
 	await waitFor(() => expect(support().textContent).toBe("Support"));
 	fireEvent.click(screen.getByRole("link", { name: "Support" }));
@@ -950,9 +1060,11 @@ it("words typed while the ticket is on its way are in the box once it lands", as
 			: { more: false, next: null, tickets: [] },
 	);
 	renderAt(
-		"/en-US/support",
+		"/en-US/support/new",
 		<Routes>
 			<Route path="/:language/support" element={<SupportRoute />} />
+			<Route path="/:language/support/new" element={<SupportRoute />} />
+			<Route path="/:language/support/:ticketId" element={<Location />} />
 		</Routes>,
 	);
 	fireEvent.click(await screen.findByRole("radio", { name: "A question" }));
@@ -970,12 +1082,14 @@ it("words typed while the ticket is on its way are in the box once it lands", as
 		target: { value: "Where? And can I filter them?" },
 	});
 	await act(async () => {
-		land(ticket({ id: "new", number: 99, subject: "Exports" }));
+		land(ticket({ id: "t-sent", number: 99, subject: "Exports" }));
 		await new Promise((r) => setTimeout(r, 20));
 	});
 	await waitFor(() =>
 		expect(toastSuccess).toHaveBeenCalledWith("Ticket #99 sent."),
 	);
+	// The ticket's page opened; what was typed since is still in the form.
+	fireEvent.click(await screen.findByRole("link", { name: "Write another" }));
 	expect((screen.getByLabelText("Details") as HTMLTextAreaElement).value).toBe(
 		"Where? And can I filter them?",
 	);
@@ -1005,12 +1119,14 @@ it("an edited resend of a ticket that did reach us says so, shows it, and sends 
 		return raised;
 	});
 	renderAt(
-		"/en-US/support",
+		"/en-US/support/new",
 		<Routes>
 			<Route path="/:language/support" element={<SupportRoute />} />
+			<Route path="/:language/support/new" element={<SupportRoute />} />
+			<Route path="/:language/support/:ticketId" element={<Location />} />
 		</Routes>,
 	);
-	await screen.findByTestId("support-first");
+	await screen.findByRole("region", { name: "New ticket" });
 	fireEvent.click(screen.getByRole("radio", { name: "A question" }));
 	fireEvent.change(screen.getByLabelText("Subject"), {
 		target: { value: "Exports" },
@@ -1029,7 +1145,13 @@ it("an edited resend of a ticket that did reach us says so, shows it, and sends 
 			"We got your earlier version of this ticket. Send again to send this version as a new ticket.",
 		),
 	).toBeTruthy();
-	await waitFor(() => expect(rows()).toEqual(["first"]));
+	// The ticket it did land as is now beside the form, among the open ones.
+	await waitFor(() =>
+		expect(
+			within(screen.getByTestId("support-open-tickets")).getByRole("link")
+				.textContent,
+		).toContain("#98 Exports"),
+	);
 	expect((screen.getByLabelText("Details") as HTMLTextAreaElement).value).toBe(
 		"Where are they?",
 	);

@@ -6,10 +6,10 @@ import type { Crumb, InboxRow, Queue, StaffMessage } from "./api";
 
 export const QUEUES: { value: Queue; label: () => string }[] = [
 	{ label: () => t`Unassigned`, value: "unassigned" },
+	{ label: () => t`All open`, value: "all" },
 	{ label: () => t`Mine`, value: "mine" },
 	{ label: () => t`Waiting on dembrane`, value: "waiting_on_dembrane" },
 	{ label: () => t`Answered`, value: "answered" },
-	{ label: () => t`All open`, value: "all" },
 	{ label: () => t`Resolved`, value: "resolved" },
 ];
 
@@ -32,13 +32,14 @@ export const placeLabel = (row: InboxRow): string => {
 	}[row.scope];
 };
 
-/** Blue is staff's move, cyan the customer's, green done; internal tickets are mauve. */
-export const staffStatusColor = (row: InboxRow): string => {
-	if (row.scope === "internal" && row.status !== "resolved") return "mauve";
+/** The square beside a status: blue is staff's move, green the customer's or done. */
+export const staffStatusDot = (row: InboxRow): string => {
+	if (row.scope === "internal" && row.status !== "resolved")
+		return "var(--app-muted)";
 	return {
-		resolved: "green",
-		waiting_on_customer: "cyan",
-		waiting_on_dembrane: "blue",
+		resolved: "var(--app-success)",
+		waiting_on_customer: "var(--app-success)",
+		waiting_on_dembrane: "var(--app-action)",
 	}[row.status];
 };
 
@@ -54,9 +55,8 @@ export const requesterLabel = (row: InboxRow): string => {
 export const staffSourceLabel = (s: TicketSource): string =>
 	s === "mcp" ? "MCP" : sourceLabel(s);
 
-// A staff message with no author (an erased staff member) reads as dembrane.
+// Staff read everyone by name, themselves too; no author (an erased staff member) reads as dembrane.
 export const staffAuthorLabel = (m: StaffMessage): string => {
-	if (m.mine) return t`You`;
 	if (m.author_name) return m.author_name;
 	return m.from === "dembrane" ? t`dembrane` : t`Former user`;
 };

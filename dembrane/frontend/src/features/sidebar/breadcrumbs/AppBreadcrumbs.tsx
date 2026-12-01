@@ -12,6 +12,7 @@ import {
 	isSectionKey,
 	type SectionKey,
 } from "@/components/project/portal-editor/sectionKeys";
+import { useMyTicket } from "@/features/support/api";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { useSidebarView } from "../hooks/useSidebarView";
 
@@ -110,6 +111,13 @@ const ORG_SETTINGS_LABELS: Record<string, string> = {
 export const AppBreadcrumbs = () => {
 	const { t } = useLingui();
 	const isReleaseNotesPage = !!useMatch("/:language?/release-notes");
+	// Support's own pages sit under the user's home; name them in the trail.
+	const supportPage = !!useMatch("/:language?/support");
+	const supportNew = !!useMatch("/:language?/support/new");
+	const supportTicketId = useMatch("/:language?/support/:ticketId")?.params
+		.ticketId;
+	const openTicket = supportNew ? "" : (supportTicketId ?? "");
+	const ticketQuery = useMyTicket(openTicket);
 	const { view, params } = useSidebarView();
 	const { pathname } = useLocation();
 	const isPopcornPath = pathname
@@ -143,6 +151,15 @@ export const AppBreadcrumbs = () => {
 		return workspaces.find((w) => w.org_id === id)?.org_name ?? null;
 	}, [workspaces, orgId, params.orgId]);
 
+	// Where in Support the page is, and the open ticket's number once it is known.
+	const support = useMemo(() => {
+		if (supportNew) return { number: undefined, where: "new" as const };
+		if (supportTicketId)
+			return { number: ticketQuery.data?.number, where: "ticket" as const };
+		if (supportPage) return { number: undefined, where: "list" as const };
+		return null;
+	}, [supportNew, supportTicketId, supportPage, ticketQuery.data?.number]);
+
 	const crumbs: Crumb[] = useMemo(() => {
 		// Always start with Home so the trail is anchored to a real
 		// clickable parent.
@@ -155,6 +172,17 @@ export const AppBreadcrumbs = () => {
 			}
 			out.push({ href: `/w/${ws.id}/home`, label: ws.name });
 		};
+		// Support is a page under Home of its own, whatever the sidebar shows.
+		if (support) {
+			out.push(
+				support.where === "list"
+					? { label: t`Support` }
+					: { href: "/support", label: t`Support` },
+			);
+			if (support.where === "new") out.push({ label: t`New ticket` });
+			if (support.number) out.push({ label: `#${support.number}` });
+			return out;
+		}
 		switch (view) {
 			case "inbox":
 			case "help":
@@ -334,6 +362,7 @@ export const AppBreadcrumbs = () => {
 		canvasQuery.data?.name,
 		isPopcornPath,
 		isReleaseNotesPage,
+		support,
 		t,
 	]);
 

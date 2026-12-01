@@ -236,6 +236,8 @@ export const useRefreshMyTickets = () => {
 export const useMyTicket = (id: string) => {
 	const qc = useQueryClient();
 	return useQuery<CustomerTicket>({
+		// No ticket named: the app's crumb asks for one only while a ticket is open.
+		enabled: !!id,
 		// The list already holds the ticket, so its page draws at once (and its title can glide in).
 		placeholderData: () => listed(qc)?.find((x) => x.id === id),
 		queryFn: async ({ signal }) => {

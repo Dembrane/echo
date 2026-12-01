@@ -49,6 +49,8 @@ export interface InboxRow {
 	opened_by: string | null;
 	assignee_user_id: string | null;
 	assignee_name: string | null;
+	/** Their avatar file id; absent from an older API. */
+	assignee_avatar?: string | null;
 	category: TicketCategory | null;
 	suggested_category: TicketCategory | null;
 	created_at: string;
@@ -67,9 +69,13 @@ export interface InboxListRow extends InboxRow {
 export interface StaffMember {
 	id: string;
 	name: string;
+	/** Their avatar file id; absent from an older API. */
+	avatar?: string | null;
 }
 
 export interface StaffMessage extends CustomerMessage {
+	/** The author's avatar file id; absent from an older API. */
+	author_avatar?: string | null;
 	visibility: "public" | "internal_note";
 }
 

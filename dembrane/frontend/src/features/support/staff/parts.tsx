@@ -1,49 +1,81 @@
 import { Trans } from "@lingui/react/macro";
-import { Anchor, Badge, Group, Text } from "@mantine/core";
+import { Anchor, Group, Text } from "@mantine/core";
 import { ClockIcon } from "@phosphor-icons/react";
 import { type ReactNode, useEffect, useState } from "react";
 import { PersonAvatar } from "@/components/common/UserAvatar";
-import { useV2Me } from "@/hooks/useV2Me";
 import { ResolvedCheck } from "../parts";
 import type { InboxRow } from "./api";
+import classes from "./inbox.module.css";
 import {
 	humanDuration,
 	minutesSince,
-	staffStatusColor,
+	staffStatusDot,
 	staffStatusLabel,
 	waitColor,
 } from "./labels";
 
-export const StaffStatusBadge = ({ row }: { row: InboxRow }) => (
-	<Badge
-		size="sm"
-		color={staffStatusColor(row)}
-		leftSection={row.status === "resolved" ? <ResolvedCheck /> : undefined}
-		style={{ flexShrink: 0 }}
+/** A ticket's state: a small coloured square and the word, a check once resolved. */
+export const StaffStatusMark = ({ row }: { row: InboxRow }) => (
+	<span
+		className={classes.statusMark}
+		data-resolved={row.status === "resolved" || undefined}
 		data-testid="support-status"
 	>
-		{staffStatusLabel(row)}
-	</Badge>
+		{row.status === "resolved" ? (
+			<ResolvedCheck />
+		) : (
+			<span
+				className={classes.dot}
+				style={{ background: staffStatusDot(row) }}
+			/>
+		)}
+		<span className={classes.truncate}>{staffStatusLabel(row)}</span>
+	</span>
 );
 
-/** Who holds the ticket; an open one nobody holds says so in the warning tint. */
+/** Who holds the ticket; an open one nobody holds says so quietly. */
 export function AssigneeMark({ row }: { row: InboxRow }) {
-	const { data: me } = useV2Me();
 	if (!row.assignee_user_id)
 		return row.status === "resolved" ? null : (
-			<Badge size="sm" color="yellow" style={{ flexShrink: 0 }}>
+			<Text size="xs" c="dimmed">
 				<Trans>Unassigned</Trans>
-			</Badge>
+			</Text>
 		);
-	const mine = me?.directus_user_id === row.assignee_user_id;
 	const name = row.assignee_name;
 	return (
-		<Group gap={6} wrap="nowrap" miw={0}>
-			<PersonAvatar person={{ name }} size={22} />
-			<Text size="xs" c="dimmed" truncate data-testid="support-assignee">
-				{mine ? <Trans>You</Trans> : (name ?? <Trans>Former user</Trans>)}
+		<Group gap={8} wrap="nowrap" miw={0}>
+			<PersonAvatar person={{ name, avatar: row.assignee_avatar }} size={24} />
+			<Text size="xs" truncate data-testid="support-assignee">
+				{name ?? <Trans>Former user</Trans>}
 			</Text>
 		</Group>
+	);
+}
+
+/** The open ticket or the metrics, over the list and the scrim. */
+export function Drawer({
+	label,
+	onClose,
+	children,
+}: {
+	label: string;
+	onClose: () => void;
+	children: ReactNode;
+}) {
+	return (
+		<>
+			{/* The list behind it stays put; Esc and the close button are the keyboard's way out. */}
+			<button
+				type="button"
+				aria-hidden="true"
+				tabIndex={-1}
+				className={classes.scrim}
+				onClick={onClose}
+			/>
+			<aside className={classes.drawer} aria-label={label}>
+				{children}
+			</aside>
+		</>
 	);
 }
 

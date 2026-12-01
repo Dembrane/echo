@@ -749,9 +749,11 @@ export const mainRouter = createBrowserRouter([
 			{
 				children: [
 					{
-						// The list stays beside an open ticket.
+						// The list keeps its place behind New ticket and an open ticket.
 						children: [
 							{ index: true },
+							// Before :ticketId, so "new" is a page of its own and never read as an id.
+							{ path: "new" },
 							// SupportRoute draws the ticket itself, so its first open never waits on a lazy chunk.
 							{ path: ":ticketId" },
 						],

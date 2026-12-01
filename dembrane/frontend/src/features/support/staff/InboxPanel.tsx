@@ -1,18 +1,15 @@
-import { plural, t } from "@lingui/core/macro";
+import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import {
-	Badge,
 	Button,
 	CloseButton,
 	Group,
 	Loader,
-	Menu,
 	Select,
 	Stack,
 	Text,
 	TextInput,
 	Title,
-	UnstyledButton,
 } from "@mantine/core";
 import {
 	useDebouncedCallback,
@@ -23,18 +20,12 @@ import {
 	useWindowEvent,
 } from "@mantine/hooks";
 import {
-	CaretDownIcon,
 	ChartBarIcon,
+	CheckIcon,
 	MagnifyingGlassIcon,
 	PlusIcon,
 } from "@phosphor-icons/react";
-import {
-	type CSSProperties,
-	useEffect,
-	useLayoutEffect,
-	useRef,
-	useState,
-} from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation, useParams, useSearchParams } from "react-router";
 import { I18nLink } from "@/components/common/i18nLink";
 import { StaffOnlyNotice } from "@/components/common/StaffOnlyNotice";
@@ -68,13 +59,14 @@ import {
 import { MetricsView } from "./MetricsView";
 import {
 	AssigneeMark,
+	Drawer,
 	QuietError,
-	StaffStatusBadge,
+	StaffStatusMark,
 	useNow,
 	WaitClock,
 } from "./parts";
 import { StaffNewTicketModal } from "./StaffNewTicketModal";
-import { Conversation, TicketInfo, TicketState } from "./TicketPanes";
+import { TicketState, TicketView } from "./TicketPanes";
 
 const asQueue = (v: string | null): Queue =>
 	QUEUES.find((q) => q.value === v)?.value ?? "unassigned";
@@ -117,7 +109,15 @@ const toQueue = (write: Write, v: Queue) =>
 const openCount = (counts: SupportMetrics | undefined, q: Queue) =>
 	q === "resolved" ? undefined : counts?.open[q];
 
-/** Staff: every support ticket, as queue, conversation and details side by side. */
+/** What the list is showing: a queue by name, a search, or one organisation. */
+const listName = (filter: InboxFilter, orgName: string | undefined) => {
+	if (filter.q) return t`Search results`;
+	if (filter.org)
+		return orgName ? t`Organisation: ${orgName}` : t`Organisation`;
+	return QUEUES.find((x) => x.value === filter.queue)?.label() ?? "";
+};
+
+/** Staff: every support ticket, as one queue with the open one over it. */
 export function InboxPanel() {
 	const { data: me, isLoading } = useV2Me();
 	// Staff answer at a desk; a phone gets a note instead of the inbox.
@@ -138,33 +138,6 @@ export function InboxPanel() {
 	) : (
 		<Inbox />
 	);
-}
-
-/** Fills the admin page down to its bottom padding, so each panel scrolls on its own. */
-function useFillHeight() {
-	const ref = useRef<HTMLDivElement>(null);
-	const [height, setHeight] = useState<number>();
-	useLayoutEffect(() => {
-		const el = ref.current;
-		const root = el?.closest("[data-app-scroll-root]");
-		if (!el || !root) return;
-		const measure = () => {
-			const top =
-				el.getBoundingClientRect().top -
-				root.getBoundingClientRect().top +
-				root.scrollTop;
-			const page = el.closest(".mantine-Container-root");
-			const bottom = page
-				? Number.parseFloat(getComputedStyle(page).paddingBottom) || 0
-				: 0;
-			setHeight(Math.max(480, root.clientHeight - top - bottom));
-		};
-		measure();
-		const watch = new ResizeObserver(measure);
-		watch.observe(root);
-		return () => watch.disconnect();
-	}, []);
-	return { height, ref };
 }
 
 function Inbox() {
@@ -199,12 +172,10 @@ function Inbox() {
 			? `#${ticket.number} ${ticket.subject} | dembrane`
 			: t`Support | dembrane`,
 	);
-	const { height, ref } = useFillHeight();
 	// The whole list, filtered to the organisation: its chip says what is shown.
 	const showOrg = (org: string) =>
 		navigate(`/admin/support?${new URLSearchParams({ org, queue: "all" })}`);
-	// The queue is the whole page until a ticket opens; closing it keeps the queue, search and org.
-	const layout = metrics ? "metrics" : ticketId ? "open" : "list";
+	// Closing the open ticket keeps the queue, search and organisation.
 	const closeTo = `/admin/support${listQuery(params)}`;
 	const rows = list.data?.tickets ?? [];
 	const ids = rows.map((r) => r.id);
@@ -226,7 +197,7 @@ function Inbox() {
 	const openNext = () => navigate(near(1) ?? near(-1) ?? closeTo);
 	const refresh = useRefreshSupport();
 	useWindowEvent("focus", refresh);
-	// J/K step through the queue, Esc closes the ticket; text fields, menus and dialogs keep their keys.
+	// K steps to the next ticket, J to the previous, Esc closes it; text fields, menus and dialogs keep their keys.
 	const go = (to: string | null) => (e: KeyboardEvent) => {
 		const inside =
 			e.target instanceof Element &&
@@ -237,136 +208,90 @@ function Inbox() {
 	useHotkeys(
 		ticketId
 			? [
-					["j", go(near(1)), keepDefault],
-					["k", go(near(-1)), keepDefault],
+					["k", go(near(1)), keepDefault],
+					["j", go(near(-1)), keepDefault],
 					["esc", go(closeTo), keepDefault],
 				]
 			: [],
 	);
+	const open = !!ticketId && !metrics;
 	return (
-		<div
-			ref={ref}
-			className={classes.page}
-			style={{ "--fill": height ? `${height}px` : undefined } as CSSProperties}
-		>
-			<HealthStrip metrics={metrics} onMetrics={toggleMetrics} />
-			<div className={classes.panels} data-layout={layout}>
-				<section className={classes.panel} aria-label={t`Tickets`}>
-					{layout === "list" ? (
-						<ListView
-							key={params.get("org") ?? ""}
-							list={list}
-							write={write}
-							params={params}
+		<div className={classes.page}>
+			<PageHead metrics={metrics} onMetrics={toggleMetrics} />
+			<StatStrip />
+			<section aria-label={t`Tickets`}>
+				<ListView
+					key={params.get("org") ?? ""}
+					list={list}
+					write={write}
+					params={params}
+				/>
+			</section>
+			{metrics && (
+				<Drawer onClose={toggleMetrics} label={t`All metrics`}>
+					<div className={`${classes.drawerHead} ${classes.plainHead}`}>
+						<div className={classes.crumbRow}>
+							<Title order={4} fw={300}>
+								<Trans>All metrics</Trans>
+							</Title>
+							<CloseButton onClick={toggleMetrics} aria-label={t`Close`} />
+						</div>
+					</div>
+					<div className={`${classes.scroll} ${classes.metrics}`}>
+						<MetricsView />
+					</div>
+				</Drawer>
+			)}
+			{open && (
+				<Drawer onClose={() => navigate(closeTo)} label={t`Ticket`}>
+					{ticket ? (
+						<TicketView
+							key={ticket.id}
+							ticket={ticket}
+							closeTo={closeTo}
+							prevTo={near(-1)}
+							nextTo={near(1)}
+							onNext={openNext}
+							listName={listName(filterOf(params), list.data?.org?.name)}
+							onOrg={showOrg}
+							ticketPath={(id) => ticketPath(id, params.toString())}
 						/>
 					) : (
-						<QueueColumn
-							list={list}
-							params={params}
-							write={write}
+						<TicketState
+							isLoading={isLoading}
+							error={error}
+							retry={() => refetch()}
 							closeTo={closeTo}
 						/>
 					)}
-				</section>
-				{metrics ? (
-					<section className={`${classes.panel} ${classes.scroll}`}>
-						<div className={classes.metrics}>
-							<MetricsView />
-						</div>
-					</section>
-				) : (
-					ticketId && (
-						<>
-							<section className={classes.panel} aria-label={t`Conversation`}>
-								{ticket ? (
-									<Conversation
-										key={ticket.id}
-										ticket={ticket}
-										closeTo={closeTo}
-										prevTo={near(-1)}
-										nextTo={near(1)}
-										onNext={openNext}
-									/>
-								) : (
-									<TicketState
-										isLoading={isLoading}
-										error={error}
-										retry={() => refetch()}
-									/>
-								)}
-							</section>
-							<section className={classes.panel} aria-label={t`Details`}>
-								{ticket && (
-									<TicketInfo
-										key={ticket.id}
-										ticket={ticket}
-										onOrg={showOrg}
-										ticketPath={(id) => ticketPath(id, params.toString())}
-									/>
-								)}
-							</section>
-						</>
-					)
-				)}
-			</div>
+				</Drawer>
+			)}
 		</div>
 	);
 }
 
-/** Open work and this month's pace, above the list and the ticket alike. */
-function HealthStrip({
+/** The page's name and what staff do from here. */
+function PageHead({
 	metrics,
 	onMetrics,
 }: {
 	metrics: boolean;
 	onMetrics: () => void;
 }) {
-	const { data, error, refetch } = useSupportMetrics();
-	const now = useNow();
 	const [opening, open] = useDisclosure(false);
-	const month = data?.months[0];
-	const oldest = data?.open.oldest_waiting_since;
-	const waited = oldest ? minutesSince(oldest, now) : null;
-	const median = (m: number | null | undefined) =>
-		m == null ? t`None` : humanDuration(m);
 	return (
-		<div className={classes.strip}>
-			<Group gap="lg" wrap="wrap" align="baseline" style={{ rowGap: 4 }}>
-				<Title order={3} fw={300}>
+		<div className={classes.head}>
+			<div className={classes.headText}>
+				<Title order={2} fw={300}>
 					<Trans>Support</Trans>
 				</Title>
-				{/* The queues' tab counts come from the same request, so this line speaks for them too. */}
-				{!data && error ? (
-					<QuietError onRetry={() => refetch()}>
-						<Trans>The counts did not load.</Trans>
-					</QuietError>
-				) : (
-					<>
-						<Stat label={t`Open`} value={data?.open.all} />
-						<Stat label={t`Unassigned`} value={data?.open.unassigned} />
-						<Stat
-							label={t`Oldest waiting`}
-							value={
-								data && (waited === null ? t`None` : humanDuration(waited))
-							}
-							color={waited === null ? undefined : waitColor(waited)}
-							testId="support-oldest-waiting"
-						/>
-						<Stat
-							label={t`First reply this month`}
-							value={data && median(month?.median_first_response_minutes)}
-						/>
-						<Stat
-							label={t`Resolve this month`}
-							value={data && median(month?.median_resolve_minutes)}
-						/>
-					</>
-				)}
-			</Group>
+				<Text size="sm" c="dimmed">
+					<Trans>Every customer question, across organisations.</Trans>
+				</Text>
+			</div>
 			<Group gap={6} wrap="nowrap">
 				<Button
 					variant="subtle"
-					size="xs"
 					leftSection={<ChartBarIcon size={16} />}
 					aria-pressed={metrics}
 					onClick={onMetrics}
@@ -374,7 +299,7 @@ function HealthStrip({
 					<Trans>All metrics</Trans>
 				</Button>
 				<Button
-					size="xs"
+					variant="filled"
 					leftSection={<PlusIcon size={16} />}
 					onClick={open.open}
 					data-testid="support-staff-new-ticket"
@@ -387,30 +312,80 @@ function HealthStrip({
 	);
 }
 
+/** Open work and this month's pace, in one strip of five. */
+function StatStrip() {
+	const { data, error, refetch } = useSupportMetrics();
+	const now = useNow();
+	const month = data?.months[0];
+	const oldest = data?.open.oldest_waiting_since;
+	const waited = oldest ? minutesSince(oldest, now) : null;
+	const median = (m: number | null | undefined) =>
+		m == null ? t`None` : humanDuration(m);
+	// The queues' counts come from the same request, so this line speaks for them too.
+	if (!data && error)
+		return (
+			<div className={`${classes.stats} ${classes.statsError}`}>
+				<QuietError onRetry={() => refetch()}>
+					<Trans>The counts did not load.</Trans>
+				</QuietError>
+			</div>
+		);
+	return (
+		<div className={classes.stats}>
+			<Stat label={t`Open`} value={data?.open.all} dot="var(--app-action)" />
+			<Stat
+				label={t`Unassigned`}
+				value={data?.open.unassigned}
+				dot="var(--app-muted)"
+			/>
+			<Stat
+				label={t`Oldest waiting`}
+				value={data && (waited === null ? t`None` : humanDuration(waited))}
+				dot={waited === null ? "var(--app-success)" : waitColor(waited)}
+				color={waited === null ? undefined : waitColor(waited)}
+				testId="support-oldest-waiting"
+			/>
+			<Stat
+				label={t`First reply this month`}
+				value={data && median(month?.median_first_response_minutes)}
+				dot="var(--app-success)"
+			/>
+			<Stat
+				label={t`Resolve this month`}
+				value={data && median(month?.median_resolve_minutes)}
+				dot="var(--app-success)"
+			/>
+		</div>
+	);
+}
+
 function Stat({
 	label,
 	value,
+	dot,
 	color,
 	testId,
 }: {
 	label: string;
 	value: string | number | undefined;
+	dot: string;
 	color?: string;
 	testId?: string;
 }) {
 	return (
-		<Group gap={6} wrap="nowrap" align="baseline" data-testid={testId}>
-			<Text size="xs" c="dimmed">
+		<div className={classes.stat} data-testid={testId}>
+			<span className={classes.statLabel}>
+				<span className={classes.dot} style={{ background: dot }} />
 				{label}
-			</Text>
-			<Text size="sm" c={color} style={{ fontVariantNumeric: "tabular-nums" }}>
-				{value ?? " "}
-			</Text>
-		</Group>
+			</span>
+			<span className={classes.statValue} style={{ color }}>
+				{value ?? " "}
+			</span>
+		</div>
 	);
 }
 
-/** No ticket open: the views as tabs over the filters and the table. */
+/** The queues, the filters and the table of tickets. */
 function ListView({
 	list,
 	params,
@@ -442,16 +417,17 @@ function ListView({
 	const tickets = list.data?.tickets;
 	const orgName = list.data?.org?.name;
 	return (
-		<div className={classes.list}>
-			<Views queue={everywhere ? null : queue} onQueue={pickQueue} />
-			<Stack gap="sm" className={classes.head}>
-				<Group gap={6} wrap="nowrap" maw={640}>
+		<Stack gap="sm">
+			<div className={classes.toolbar}>
+				<Queues queue={everywhere ? null : queue} onQueue={pickQueue} />
+				<div className={classes.filters}>
 					<TextInput
-						style={{ flex: 1, minWidth: 0 }}
-						aria-label={t`Search`}
-						placeholder={t`Number, subject, organisation or email`}
-						leftSection={<MagnifyingGlassIcon size={16} />}
+						w={282}
 						size="xs"
+						classNames={{ input: classes.filterInput }}
+						aria-label={t`Search`}
+						placeholder={t`Number, subject, organisation, email`}
+						leftSection={<MagnifyingGlassIcon size={14} />}
 						value={search}
 						onChange={(e) => {
 							setSearch(e.currentTarget.value);
@@ -460,8 +436,9 @@ function ListView({
 						maxLength={255}
 					/>
 					<Select
-						w={180}
+						w={164}
 						size="xs"
+						classNames={{ input: classes.filterInput }}
 						aria-label={t`Filter by category`}
 						data={[
 							{ label: t`Any category`, value: ANY },
@@ -483,51 +460,47 @@ function ListView({
 						comboboxProps={{ position: "bottom-end", width: 200 }}
 						data-testid="support-category-filter"
 					/>
-				</Group>
-				{org && (
-					<Group gap="xs">
-						<Badge
-							size="lg"
-							color="blue"
-							rightSection={
-								<CloseButton
-									size="xs"
-									onClick={() => write((p) => p.delete("org"))}
-									aria-label={t`Clear organisation`}
-								/>
-							}
-							data-testid="support-inbox-org"
-						>
+					{org && (
+						<span className={classes.orgChip} data-testid="support-inbox-org">
 							{orgName ? (
 								<Trans>Organisation: {orgName}</Trans>
 							) : (
 								<Trans>Organisation</Trans>
 							)}
-						</Badge>
-					</Group>
-				)}
-				{q ? (
-					<Text size="xs" c="dimmed">
-						<Trans>Results in all tickets, open and resolved.</Trans>
-					</Text>
-				) : (
-					org && (
-						<Text size="xs" c="dimmed">
-							<Trans>
-								All tickets of this organisation, open and resolved.
-							</Trans>
-						</Text>
-					)
-				)}
-			</Stack>
-			<ListState list={list} />
-			{tickets && tickets.length > 0 && <Table list={list} tickets={tickets} />}
-		</div>
+							<CloseButton
+								size="sm"
+								onClick={() => write((p) => p.delete("org"))}
+								aria-label={t`Clear organisation`}
+							/>
+						</span>
+					)}
+				</div>
+			</div>
+			{q ? (
+				<span className={classes.scopeNote}>
+					<Trans>Results in all tickets, open and resolved.</Trans>
+				</span>
+			) : (
+				org && (
+					<span className={classes.scopeNote}>
+						<Trans>All tickets of this organisation, open and resolved.</Trans>
+					</span>
+				)
+			)}
+			<div className={classes.table}>
+				<div className={classes.grid}>
+					<ListState list={list} />
+					{tickets && tickets.length > 0 && (
+						<Table list={list} tickets={tickets} filter={filter} />
+					)}
+				</div>
+			</div>
+		</Stack>
 	);
 }
 
-/** The queues with their counts, as one row of tabs over the list. */
-function Views({
+/** The queues with their counts, as one segmented control over the table. */
+function Queues({
 	queue,
 	onQueue,
 }: {
@@ -537,18 +510,26 @@ function Views({
 }) {
 	const { data: counts } = useSupportMetrics();
 	return (
-		<nav className={classes.views} aria-label={t`Views`}>
+		<nav className={classes.queues} aria-label={t`Views`}>
 			{QUEUES.map((x) => {
 				const n = openCount(counts, x.value);
 				return (
 					<button
 						key={x.value}
 						type="button"
-						className={classes.view}
+						className={classes.queue}
 						aria-pressed={queue === x.value}
 						onClick={() => onQueue(x.value)}
 						data-testid="support-queue"
 					>
+						{x.value === "resolved" && (
+							<CheckIcon
+								size={13}
+								weight="bold"
+								className={classes.queueCheck}
+								aria-hidden="true"
+							/>
+						)}
 						{x.label()}
 						{n !== undefined && <span className={classes.count}>{n}</span>}
 					</button>
@@ -558,178 +539,151 @@ function Views({
 	);
 }
 
-/** The same views as the list's tabs, in a menu at the top of the queue beside an open ticket. */
-function ViewMenu({
-	params,
-	write,
-	name,
-	count,
-}: {
-	params: URLSearchParams;
-	write: Write;
-	name: string;
-	/** What the list carries, a floor when it stops at its cap. */
-	count: string | undefined;
-}) {
-	const { data: counts } = useSupportMetrics();
-	const { queue, q, org } = filterOf(params);
-	const current = q || org ? null : queue;
-	// An open queue shows its true count, as its tab does; a search, an organisation or Resolved what it lists.
-	const shown =
-		current && current !== "resolved" ? counts?.open[current] : count;
-	return (
-		<Menu position="bottom-start" width={260}>
-			<Menu.Target>
-				<UnstyledButton className={classes.viewMenu} aria-label={t`Views`}>
-					<span className={classes.truncate} data-testid="support-queue-name">
-						{name}
-					</span>
-					{shown !== undefined && (
-						<span className={classes.count}>{shown}</span>
-					)}
-					<CaretDownIcon size={14} aria-hidden />
-				</UnstyledButton>
-			</Menu.Target>
-			<Menu.Dropdown>
-				<Menu.Label>
-					<Trans>Views</Trans>
-				</Menu.Label>
-				{QUEUES.map((x) => {
-					const n = openCount(counts, x.value);
-					return (
-						<Menu.Item
-							key={x.value}
-							onClick={() => toQueue(write, x.value)}
-							rightSection={n}
-							color={current === x.value ? "blue" : undefined}
-						>
-							{x.label()}
-						</Menu.Item>
-					);
-				})}
-			</Menu.Dropdown>
-		</Menu>
-	);
-}
-
-/** The list as a table: ticket, requester, status with category, waiting, assignee. */
+/** The list as a table of single-line rows, with how much of it is shown. */
 function Table({
 	list,
 	tickets,
+	filter,
 }: {
 	list: InboxQuery;
 	tickets: InboxListRow[];
+	filter: InboxFilter;
 }) {
 	const now = useNow();
-	const count = tickets.length;
+	const { data: counts } = useSupportMetrics();
+	const shown = tickets.length;
+	// An open queue knows its true count; a search or Resolved gives a floor.
+	const whole =
+		filter.q || filter.org ? undefined : openCount(counts, filter.queue);
+	const total = whole ?? `${shown}${list.data?.more ? "+" : ""}`;
 	return (
 		<>
-			<div className={classes.scroll}>
-				<div className={classes.columns} aria-hidden="true">
-					<span>
-						<Trans>Ticket</Trans>
-					</span>
-					<span>
-						<Trans>Requester</Trans>
-					</span>
-					<span>
-						<Trans>Status</Trans>
-					</span>
-					<span>
-						<Trans>Waiting or updated</Trans>
-					</span>
-					<span>
-						<Trans>Assignee</Trans>
-					</span>
-				</div>
-				<ul className={classes.rows}>
-					{tickets.map((row) => (
-						<TableRow key={row.id} row={row} now={now} />
-					))}
-				</ul>
-				<ShowMore list={list} />
+			<div className={classes.columns} aria-hidden="true">
+				<span>
+					<Trans>No.</Trans>
+				</span>
+				<span>
+					<Trans>Ticket</Trans>
+				</span>
+				<span>
+					<Trans>Organisation</Trans>
+				</span>
+				<span className={classes.categoryCell}>
+					<Trans>Category</Trans>
+				</span>
+				<span>
+					<Trans>Status</Trans>
+				</span>
+				<span>
+					<Trans>Waiting</Trans>
+				</span>
+				<span>
+					<Trans>Assignee</Trans>
+				</span>
 			</div>
+			<ul className={classes.rows}>
+				{tickets.map((row) => (
+					<TableRow key={row.id} row={row} now={now} />
+				))}
+			</ul>
+			{list.isFetchNextPageError && (
+				<div className={classes.listState}>
+					<ErrorNotice
+						error={list.error}
+						onRetry={() => list.fetchNextPage()}
+						inSupport
+					/>
+				</div>
+			)}
 			<div className={classes.footer}>
-				{plural(count, { one: "# ticket", other: "# tickets" })}
+				<span>
+					<Trans>
+						Showing {shown} of {total} tickets
+					</Trans>
+				</span>
+				{list.hasNextPage && (
+					<Button
+						variant="default"
+						size="xs"
+						loading={list.isFetchingNextPage}
+						onClick={() => list.fetchNextPage()}
+					>
+						<Trans>Show more</Trans>
+					</Button>
+				)}
 			</div>
 		</>
 	);
 }
 
 function TableRow({ row, now }: { row: InboxListRow; now: number }) {
+	const { ticketId } = useParams();
 	const { search } = useLocation();
-	const place = row.scope === "internal" ? "" : placeLabel(row);
 	const last = row.last_message;
 	return (
 		<li>
 			<I18nLink
 				to={ticketPath(row.id, search)}
 				className={classes.rowLink}
+				aria-current={row.id === ticketId ? "page" : undefined}
+				title={
+					last
+						? last.visibility === "internal_note"
+							? t`Note: ${last.body}`
+							: last.body
+						: undefined
+				}
 				data-testid="support-inbox-row"
 			>
-				<div className={classes.stack}>
-					<RowSubject row={row} />
-					{last && (
-						<Text
-							size="xs"
-							c="dimmed"
-							className={classes.truncate}
-							data-testid="support-inbox-preview"
-						>
-							{last.visibility === "internal_note"
-								? t`Note: ${last.body}`
-								: last.body}
-						</Text>
-					)}
-				</div>
-				<div className={classes.stack} data-testid="support-inbox-who">
-					<Text size="sm" className={classes.truncate}>
-						{requesterLabel(row)}
+				<Text size="xs" c="dimmed">
+					#{row.number}
+				</Text>
+				<span className={classes.ticketCell}>
+					<IdeaBadge kind={row.kind} />
+					<Text
+						size="sm"
+						fw={500}
+						c={row.status === "resolved" ? "dimmed" : undefined}
+						data-testid="support-inbox-subject"
+						className={`${classes.truncate} ${classes.rowSubject}`}
+					>
+						{row.subject}
 					</Text>
-					{place && (
-						<Text size="xs" c="dimmed" className={classes.truncate}>
-							{place}
-						</Text>
-					)}
-				</div>
-				{/* Status, then its category under it. */}
-				<div className={classes.stack}>
-					<Group gap={6} wrap="nowrap" miw={0}>
-						<StaffStatusBadge row={row} />
-						<IdeaBadge kind={row.kind} />
-					</Group>
 					<Text
 						size="xs"
 						c="dimmed"
-						className={classes.truncate}
-						data-testid="support-inbox-category"
+						className={`${classes.truncate} ${classes.rowWho}`}
+						data-testid="support-inbox-who"
 					>
-						{row.category ? categoryLabel(row.category) : t`Category not set`}
+						{requesterLabel(row)}
 					</Text>
-				</div>
+				</span>
+				<Text
+					size="xs"
+					className={classes.truncate}
+					data-testid="support-inbox-place"
+				>
+					{placeLabel(row)}
+				</Text>
+				<Text
+					size="xs"
+					c={row.category ? undefined : "dimmed"}
+					className={`${classes.truncate} ${classes.categoryCell}`}
+					data-testid="support-inbox-category"
+				>
+					{row.category ? categoryLabel(row.category) : t`Not set`}
+				</Text>
+				<span className={classes.cell}>
+					<StaffStatusMark row={row} />
+				</span>
 				<When row={row} now={now} />
-				<div className={classes.cell}>
+				<span className={classes.cell}>
 					<AssigneeMark row={row} />
-				</div>
+				</span>
 			</I18nLink>
 		</li>
 	);
 }
-
-/** Its number, then its subject on one line; dimmed once resolved. */
-const RowSubject = ({ row }: { row: InboxListRow }) => (
-	<Text
-		size="sm"
-		className={classes.truncate}
-		c={row.status === "resolved" ? "dimmed" : undefined}
-		data-testid="support-inbox-subject"
-	>
-		<Text span c="dimmed" inherit>
-			#{row.number}
-		</Text>{" "}
-		{row.subject}
-	</Text>
-);
 
 // A waiting ticket shows how long it has waited; any other when it last moved.
 function When({ row, now }: { row: InboxListRow; now: number }) {
@@ -743,124 +697,25 @@ function When({ row, now }: { row: InboxListRow; now: number }) {
 	);
 }
 
-/** Beside an open ticket or metrics: the list as compact rows under its view's name. */
-function QueueColumn({
-	list,
-	params,
-	write,
-	closeTo,
-}: {
-	list: InboxQuery;
-	params: URLSearchParams;
-	write: Write;
-	closeTo: string;
-}) {
-	const filter = filterOf(params);
-	const data = list.data;
-	const { ticketId } = useParams();
-	const { search } = useLocation();
-	const now = useNow();
-	const tickets = data?.tickets;
-	const name = filter.q
-		? t`Search results`
-		: filter.org
-			? data?.org
-				? t`Organisation: ${data.org.name}`
-				: t`Organisation`
-			: (QUEUES.find((x) => x.value === filter.queue)?.label() ?? "");
-	return (
-		<>
-			<div className={classes.queueHead}>
-				<ViewMenu
-					params={params}
-					write={write}
-					name={name}
-					count={tickets && `${tickets.length}${data?.more ? "+" : ""}`}
-				/>
-				<I18nLink
-					to={closeTo}
-					className={classes.backLink}
-					data-testid="support-back-to-list"
-				>
-					<Trans>Back to list</Trans>
-				</I18nLink>
-			</div>
-			<div className={classes.scroll}>
-				<ListState list={list} />
-				<ul className={classes.rows}>
-					{tickets?.map((row) => (
-						<li key={row.id}>
-							<I18nLink
-								to={ticketPath(row.id, search)}
-								className={classes.row}
-								aria-current={row.id === ticketId ? "page" : undefined}
-								data-testid="support-inbox-row"
-							>
-								<div className={classes.line}>
-									<Text
-										size="xs"
-										c="dimmed"
-										className={classes.truncate}
-										data-testid="support-inbox-who"
-									>
-										{requesterLabel(row)}
-									</Text>
-									<When row={row} now={now} />
-								</div>
-								<RowSubject row={row} />
-							</I18nLink>
-						</li>
-					))}
-				</ul>
-				<ShowMore list={list} />
-			</div>
-		</>
-	);
-}
-
 /** The list while it loads, fails or holds nothing. */
 function ListState({ list }: { list: InboxQuery }) {
 	return (
 		<>
 			{list.isLoading && <Loader size="sm" m="md" />}
 			{list.error && !list.isFetchNextPageError && (
-				<Stack p="md">
+				<div className={classes.listState}>
 					<ErrorNotice
 						error={list.error}
 						onRetry={() => list.refetch()}
 						inSupport
 					/>
-				</Stack>
+				</div>
 			)}
 			{list.data?.tickets.length === 0 && (
-				<Text size="sm" c="dimmed" p="md">
+				<Text size="sm" c="dimmed" className={classes.listState}>
 					<Trans>No tickets here.</Trans>
 				</Text>
 			)}
 		</>
-	);
-}
-
-/** At the end of the list while more is left; a failed page asks again here. */
-function ShowMore({ list }: { list: InboxQuery }) {
-	if (!list.hasNextPage) return null;
-	return (
-		<Stack gap="xs" p="sm" align="flex-start">
-			{list.isFetchNextPageError && (
-				<ErrorNotice
-					error={list.error}
-					onRetry={() => list.fetchNextPage()}
-					inSupport
-				/>
-			)}
-			<Button
-				variant="subtle"
-				size="xs"
-				loading={list.isFetchingNextPage}
-				onClick={() => list.fetchNextPage()}
-			>
-				<Trans>Show more</Trans>
-			</Button>
-		</Stack>
 	);
 }

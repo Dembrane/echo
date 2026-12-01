@@ -46,7 +46,7 @@ export function useProvideContactSupport(signedIn: boolean) {
 	useEffect(() => {
 		if (!signedIn) return;
 		return provideContactSupport(({ subject, error_code }) =>
-			latest.current.navigate("/support", {
+			latest.current.navigate("/support/new", {
 				state: {
 					compose: { error_code, subject, topic: "problem" },
 					from: latest.current.pathname,

@@ -122,6 +122,14 @@ it("says We replied while dembrane waits on the customer", async () => {
 	expect(await screen.findByText("We replied")).toBeTruthy();
 });
 
+it("puts the image limit in Add images' tooltip, not beside it", async () => {
+	show(ticket());
+	await thread();
+	expect(screen.queryByText("(Up to 4 images)")).toBeNull();
+	fireEvent.mouseEnter(screen.getByRole("button", { name: "Add images" }));
+	expect(await screen.findByText("Add images (Up to 4 images)")).toBeTruthy();
+});
+
 it("keeps the reply box on a resolved ticket, without Mark as solved", async () => {
 	const calls = show(
 		ticket({ resolved_at: "2026-11-24T12:00:00.000Z", status: "resolved" }),
@@ -129,9 +137,20 @@ it("keeps the reply box on a resolved ticket, without Mark as solved", async () 
 	await thread();
 	expect(screen.queryByRole("button", { name: "Mark as solved" })).toBeNull();
 	expect(screen.queryByText("Got your answer?")).toBeNull();
+	// An amber tag over the box says a reply opens it again; the card only says Solved.
+	expect(screen.getByTestId("support-reopens").textContent).toBe(
+		"Replying reopens it",
+	);
+	fireEvent.mouseEnter(screen.getByTestId("support-reopens"));
 	expect(
-		screen.getByText("This ticket is resolved. A reply opens it again."),
-	).toBeTruthy();
+		(await screen.findAllByText(/^Resolved Nov 24/)).length,
+	).toBeGreaterThan(0);
+	expect(screen.getByTestId("support-solved-note").textContent).toMatch(
+		/Nov 24/,
+	);
+	expect(
+		screen.queryByText("This ticket is resolved. A reply opens it again."),
+	).toBeNull();
 	expect(screen.getByTestId("support-resolved-mark")).toBeTruthy();
 	fireEvent.change(screen.getByLabelText("Reply"), {
 		target: { value: "It is back." },
@@ -146,7 +165,7 @@ it("keeps the reply box on a resolved ticket, without Mark as solved", async () 
 	);
 });
 
-it("marks an open ticket as solved from the quiet line above the reply box", async () => {
+it("marks an open ticket as solved from the card beside the thread", async () => {
 	const calls = show(ticket());
 	expect(await screen.findByText("Got your answer?")).toBeTruthy();
 	fireEvent.click(
@@ -186,25 +205,14 @@ it.each([
 	},
 );
 
-// The aside sits beside the thread only on a wide screen.
-function wideScreen() {
-	const narrow = window.matchMedia;
-	window.matchMedia = ((q: string) => ({
-		...narrow(q),
-		matches: q.includes("min-width: 80em"),
-	})) as typeof window.matchMedia;
-	return () => {
-		window.matchMedia = narrow;
-	};
-}
-
-it("folds the facts above the thread when there is no room beside it", async () => {
+it("keeps what the ticket is beside the thread, never behind a fold", async () => {
 	show(ticket());
 	await screen.findByTestId("support-timeline");
-	expect(screen.queryByRole("complementary")).toBeNull();
-	expect(document.querySelector("details summary")?.textContent).toMatch(
-		/^This ticket: received /,
-	);
+	// It stacks under the thread on a narrow page; it is never hidden.
+	expect(
+		screen.getByRole("complementary", { name: "About this ticket" }),
+	).toBeTruthy();
+	expect(document.querySelector("details")).toBeNull();
 });
 
 it("Send stays pressable; pressing it empty asks for a reply and sends nothing", async () => {
@@ -221,8 +229,16 @@ it("Send stays pressable; pressing it empty asks for a reply and sends nothing",
 	expect(screen.queryByTestId("support-reply-empty")).toBeNull();
 });
 
-it("beside the thread: when it was received, answered and solved, and where it lives", async () => {
-	const restore = wideScreen();
+const facts = () => {
+	const card = screen.getByTestId("support-timeline");
+	const values = card.querySelectorAll("dd");
+	return Array.from(card.querySelectorAll("dt")).map((dt, i) => [
+		dt.textContent,
+		values[i]?.textContent,
+	]);
+};
+
+it("beside the thread: when it was received and answered, where it lives and who can see it", async () => {
 	show(
 		ticket({
 			messages: [
@@ -236,27 +252,52 @@ it("beside the thread: when it was received, answered and solved, and where it l
 			],
 		}),
 	);
-	const timeline = await screen.findByTestId("support-timeline");
-	const steps = within(timeline).getAllByRole("listitem");
-	expect(
-		steps.map((li) => [
-			li.children[1]?.textContent,
-			li.hasAttribute("data-done"),
-		]),
-	).toEqual([
-		["Received", true],
-		["First reply from us", true],
-		["Solved", false],
+	await screen.findByTestId("support-timeline");
+	expect(facts().map(([name]) => name)).toEqual([
+		"Received",
+		"First reply",
+		"Workspace",
+		"Who can see it",
 	]);
-	expect(within(steps[2] as HTMLElement).getByText("Not yet")).toBeTruthy();
+	expect(facts()[1]?.[1]).toMatch(/Nov 24/);
 	expect(screen.getByTestId("support-where").textContent).toBe(
 		"Testdorp › Gemeente Testdorp",
 	);
 	expect(
 		screen.getByRole("complementary", { name: "About this ticket" }),
 	).toBeTruthy();
-	expect(document.querySelector("details")).toBeNull();
-	restore();
+});
+
+it("Details is a card title like every other, and each fact is one line of its own", async () => {
+	show(ticket());
+	await screen.findByTestId("support-timeline");
+	const aside = screen.getByRole("complementary", {
+		name: "About this ticket",
+	});
+	const titles = within(aside).getAllByRole("heading", { level: 3 });
+	expect(titles.map((h) => h.textContent)).toEqual([
+		"Got your answer?",
+		"Details",
+	]);
+	// One title style across the side cards, a step above the facts under them.
+	expect(new Set(titles.map((h) => h.className)).size).toBe(1);
+	// A row per fact, so its name and its value share a line.
+	const rows = screen.getByTestId("support-timeline").children;
+	expect(rows.length).toBe(facts().length);
+	for (const row of rows) {
+		expect(row.querySelectorAll("dt").length).toBe(1);
+		expect(row.querySelectorAll("dd").length).toBe(1);
+	}
+});
+
+it("says a reply is not here yet, and names the day it was solved", async () => {
+	show(ticket());
+	await screen.findByTestId("support-timeline");
+	expect(facts()).toContainEqual(["First reply", "Not yet"]);
+	cleanup();
+	show(ticket({ resolved_at: "2026-11-24T12:00:00.000Z", status: "resolved" }));
+	await screen.findByTestId("support-timeline");
+	expect(facts().map(([name]) => name)).toContain("Solved");
 });
 
 it("our replies carry dembrane's mark", async () => {
@@ -335,35 +376,49 @@ it("says a ticket it cannot find is gone, offering no retry", async () => {
 	).toBe("/en-US/support");
 });
 
-it("shows a message's images as thumbnails that open the full image in a new tab", async () => {
-	const url = `/api/v2/support/tickets/${ticket().id}/messages/m1/attachments/0`;
+it("shows a message's images as thumbnails that open in a viewer in the app, never a new tab", async () => {
+	const at = (n: number) =>
+		`/api/v2/support/tickets/${ticket().id}/messages/m1/attachments/${n}`;
+	const full = (n: number) =>
+		`${API_BASE_URL}/v2/support/tickets/${ticket().id}/messages/m1/attachments/${n}`;
 	show(
 		ticket({
 			messages: [
 				message({
-					attachments: [
-						{
-							content_type: "image/png",
-							filename: "crash.png",
-							id: 0,
-							size: 3,
-							url,
-						},
-					],
+					attachments: [0, 1].map((n) => ({
+						content_type: "image/png",
+						filename: n ? "after.png" : "crash.png",
+						id: n,
+						size: 3,
+						url: at(n),
+					})),
 					id: "m1",
 				}),
 			],
 		}),
 	);
-	const link = await screen.findByRole("link", { name: "crash.png" });
-	const full = `${API_BASE_URL}/v2/support/tickets/${ticket().id}/messages/m1/attachments/0`;
-	expect(link.getAttribute("href")).toBe(full);
-	expect(link.getAttribute("target")).toBe("_blank");
-	expect(within(link).getByRole("img").getAttribute("src")).toBe(full);
+	const thumb = await screen.findByRole("button", { name: "Open crash.png" });
+	expect(screen.queryByRole("link", { name: "crash.png" })).toBeNull();
+	expect(within(thumb).getByRole("img").getAttribute("src")).toBe(full(0));
 	// Square, as the brand is.
 	expect(
-		within(link).getByRole("img").style.getPropertyValue("--image-radius"),
+		within(thumb).getByRole("img").style.getPropertyValue("--image-radius"),
 	).not.toMatch(/radius-/);
+	fireEvent.click(thumb);
+	const viewer = await screen.findByRole("dialog");
+	expect(within(viewer).getByText("1 of 2")).toBeTruthy();
+	expect(
+		within(viewer).getByRole("img", { name: "crash.png" }).getAttribute("src"),
+	).toBe(full(0));
+	const download = within(viewer).getByRole("link", { name: "Download" });
+	expect(download.getAttribute("download")).toBe("crash.png");
+	expect(download.getAttribute("target")).toBeNull();
+	fireEvent.click(within(viewer).getByRole("button", { name: "Next image" }));
+	expect(
+		within(viewer).getByRole("img", { name: "after.png" }).getAttribute("src"),
+	).toBe(full(1));
+	fireEvent.keyDown(viewer, { key: "Escape" });
+	await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 });
 
 it("replies with a pasted screenshot and clears it once sent", async () => {
@@ -434,30 +489,36 @@ it("reads as a transcript: who spoke beside what they said, dembrane's lines mar
 	).toBe("dembrane");
 });
 
+// Short in the card, the whole of it on hover.
 it.each([
 	[
 		{ mine: true, scope: "workspace" },
+		"You, your admins, dembrane",
 		"You, the admins of Gemeente Testdorp and dembrane can see this ticket.",
 	],
 	[
 		{ mine: false, scope: "workspace" },
+		"The opener, your admins, dembrane",
 		"The person who opened it, the admins of Gemeente Testdorp and dembrane can see this ticket.",
 	],
 	[
 		{ scope: "account", workspace: null },
+		"Owners, admins, billing, dembrane",
 		"The owners, admins and billing members of Testdorp and dembrane can see this ticket.",
 	],
 	[
 		{ org: null, scope: "unplaced", workspace: null },
+		"Only you and dembrane",
 		"Only you and dembrane can see this ticket.",
 	],
-] as [Partial<CustomerTicket>, string][])(
+] as [Partial<CustomerTicket>, string, string][])(
 	"says who can see the ticket (%o)",
-	async (over, line) => {
+	async (over, short, whole) => {
 		show(ticket(over));
-		expect((await screen.findByTestId("support-who-can-see")).textContent).toBe(
-			line,
-		);
+		const fact = await screen.findByTestId("support-who-can-see");
+		expect(fact.textContent).toBe(short);
+		fireEvent.mouseEnter(fact.firstElementChild as HTMLElement);
+		expect((await screen.findAllByText(whole)).length).toBeGreaterThan(0);
 	},
 );
 
@@ -595,16 +656,17 @@ it("a new message brings the newest message into view, from its start, not the r
 	scrolled.mockRestore();
 });
 
-it("the ticket's title heads the page and what the ticket is sits a level under it", async () => {
-	const restore = wideScreen();
+it("the subject heads the page, the number sits in the breadcrumb, and the cards a level under", async () => {
 	show(ticket());
 	const title = await screen.findByRole("heading", { level: 2 });
-	expect(title.textContent).toBe("#12 Upload stuck");
+	expect(title.textContent).toBe("Upload stuck");
 	expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(1);
 	expect(
+		screen.getByRole("navigation", { name: "Breadcrumb" }).textContent,
+	).toContain("#12");
+	expect(
 		screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent),
-	).toEqual(["This ticket", "Where", "Who can see it"]);
-	restore();
+	).toEqual(["Got your answer?", "Details"]);
 });
 
 it("a reply that lands after leaving the ticket is gone on coming back, and the next reply has a new id", async () => {

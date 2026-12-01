@@ -1,43 +1,181 @@
-/* The list page: the ask box, then the tickets by tab, laid out by its own width (an open sidebar narrows it). */
+/* Support's customer pages: the list, New ticket and a ticket. Each is a page
+   of white bordered cards on the page tint, in the staff screens' language. */
 .page {
 	container: support / inline-size;
+	display: flex;
+	flex-direction: column;
+	gap: 22px;
 }
 
 .pageHead {
+	align-items: flex-end;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px;
+	justify-content: space-between;
+}
+
+.pageHeadText {
 	display: flex;
 	flex-direction: column;
 	gap: 4px;
-	margin-bottom: 20px;
+	min-width: 0;
 }
 
-/* A new ticket: a white card of labelled fields, as a form to fill in. */
-.ask {
+/* Support › New ticket: where the page sits, and the way back. */
+.crumbs {
+	align-items: center;
+	color: var(--app-muted);
+	display: flex;
+	flex-wrap: wrap;
+	font-size: var(--app-font-size-xs);
+	gap: 8px;
+}
+
+/* The main column beside its side column; the side column drops under it when narrow. */
+.split {
+	align-items: flex-start;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 28px;
+}
+
+.mainCol {
+	display: flex;
+	flex: 999 1 520px;
+	flex-direction: column;
+	gap: 16px;
+	max-width: 720px;
+	min-width: 0;
+}
+
+/* Wide enough that a workspace path and who can see it hold one line each. */
+.aside {
+	display: flex;
+	flex: 1 1 340px;
+	flex-direction: column;
+	gap: 14px;
+	max-width: 340px;
+	min-width: 0;
+}
+
+.sideCard {
 	background: var(--app-surface);
+	border: var(--app-stroke) solid var(--app-quiet);
 	display: flex;
 	flex-direction: column;
-	gap: 20px;
-	padding: 24px 28px 22px;
+	gap: 8px;
+	padding: 16px 18px;
 }
 
-/* Details on the left; what it is and where beside it. */
-.askGrid {
-	display: grid;
-	gap: 20px 32px;
-	grid-template-columns: minmax(0, 1fr) 320px;
+/* Every side card's title reads the same: the page's text, a step above what it holds. */
+.sideHead {
+	color: var(--app-text);
+	font-size: var(--app-font-size-sm);
+	font-weight: 500;
+	margin: 0;
 }
 
-.askSide {
+.sideList {
+	font-size: var(--app-font-size-xs);
+	line-height: var(--app-line-height-md);
+	list-style: disc;
+	margin: 0;
+	padding-left: 18px;
+}
+
+.sideList li {
+	display: list-item;
+}
+
+/* An open ticket in the side column: its subject, its state at the end of the line. */
+.sideTicket {
+	align-items: baseline;
+	color: inherit;
+	display: flex;
+	font-size: var(--app-font-size-xs);
+	gap: 8px;
+	justify-content: space-between;
+	text-decoration: none;
+}
+
+.sideTicket:hover {
+	color: var(--app-action);
+}
+
+.sideTicket .truncate {
+	flex: 1 1 auto;
+}
+
+.sideTicketState {
+	color: var(--app-muted);
+	font-size: var(--app-font-size-xs);
+	white-space: nowrap;
+}
+
+/* What the ticket is, line by line: its name at the left, the fact at the right
+   edge; a fact too long for the line takes one of its own, still at that edge. */
+.facts {
 	display: flex;
 	flex-direction: column;
-	gap: 20px;
+	gap: 8px;
+	margin: 0;
 }
 
-/* Nothing picked yet: no option looks chosen. */
-.askKind[data-unset] :global(.mantine-SegmentedControl-indicator) {
-	display: none;
+.fact {
+	align-items: baseline;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2px 14px;
+	justify-content: space-between;
+}
+
+.fact dt {
+	color: var(--app-muted);
+	flex: 0 0 auto;
+	font-size: var(--app-font-size-xs);
+}
+
+.fact dd {
+	flex: 1 1 auto;
+	font-size: var(--app-font-size-xs);
+	margin: 0;
+	min-width: 0;
+	overflow-wrap: anywhere;
+	text-align: right;
+}
+
+/* A fact with more behind it: the dotted line says the rest is on hover. */
+.factHint {
+	text-decoration: underline dotted var(--app-control-rule);
+	text-underline-offset: 3px;
+}
+
+/* A new ticket: one white card of labelled fields. */
+.askCard {
+	background: var(--app-surface);
+	border: var(--app-stroke) solid var(--app-quiet);
+	display: flex;
+	flex: 999 1 520px;
+	flex-direction: column;
+	gap: 20px;
+	max-width: 720px;
+	min-width: 0;
+	padding: 26px 28px;
 }
 
 /* A field's name above it, small and muted. */
+/* Every field's error in the same small type. */
+.askError {
+	font-size: var(--app-font-size-xs);
+}
+
+/* A field in error keeps its hint grey: the red rules and the line under it say enough. */
+.askField[data-error] {
+	--input-color: var(--app-text);
+	--input-placeholder-color: var(--app-muted);
+}
+
 .askLabel {
 	color: var(--app-muted);
 	font-size: var(--app-font-size-xs);
@@ -45,15 +183,17 @@
 	margin-bottom: 6px;
 }
 
-/* Fields sit on the page tint inside the white card. */
-.ask .askInput {
-	background: var(--app-background);
-}
-
 .askField {
 	display: flex;
 	flex-direction: column;
 	gap: 6px;
+}
+
+/* Where it belongs and what it is about, side by side. */
+.askPair {
+	display: grid;
+	gap: 14px;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 /* Images: a dashed drop area, all of it pressable. */
@@ -64,7 +204,8 @@
 	display: flex;
 	flex-wrap: wrap;
 	gap: 4px 10px;
-	padding: 14px 16px;
+	justify-content: center;
+	padding: 18px 16px;
 	width: 100%;
 }
 
@@ -79,60 +220,87 @@
 	outline-offset: 2px;
 }
 
-/* A chosen workspace reads as chosen, like the picked kind beside it. */
-.ask .askPicked {
-	background: var(--app-action-tint);
-	border-left-color: var(--app-action);
-	border-right-color: var(--app-action);
+/* Nothing picked yet: no option looks chosen. */
+.askKind[data-unset] :global(.mantine-SegmentedControl-indicator) {
+	display: none;
 }
 
-/* What it is: on the page tint like the fields beside it; its own side rules frame it. */
-.ask .askKind {
-	background: var(--app-background);
+/* Send pressed with nothing picked: the control's lines turn red, as a field's do. */
+.askKind[data-error],
+.askKind[data-error] :global(.mantine-SegmentedControl-control) {
+	--app-rule-color: var(--app-danger);
+}
+
+/* What it is: the three kinds framed as one control across the card. */
+.askCard .askKind {
+	background: var(--app-surface);
 	padding: 0;
 }
 
-.askWho {
-	flex: 1 1 200px;
-}
-
-/* The one pill leads the footer, with who can see the ticket and what goes with it. */
+/* Cancel and the one pill close the card. */
 .askSend {
 	align-items: center;
 	border-top: var(--app-stroke) solid var(--app-quiet);
 	display: flex;
 	flex-wrap: wrap;
 	gap: 8px 16px;
-	padding-top: 16px;
+	justify-content: flex-end;
+	padding-top: 18px;
 }
 
-.desk {
-	margin-top: 24px;
-}
-
-/* Tabs and search share one bottom rule. */
+/* Tabs and the search share one line. */
 .deskBar {
-	align-items: flex-end;
+	align-items: center;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px 0;
+	gap: 12px;
+	justify-content: space-between;
 }
 
-.tabs {
-	flex: 1 1 280px;
-	min-width: 0;
+/* The tabs as one bordered segmented control. */
+.tabs:global(.mantine-Tabs-list) {
+	--tabs-list-border-width: 0;
+	background: var(--app-surface);
+	border: var(--app-stroke) solid var(--app-quiet);
+	flex-wrap: wrap;
+	gap: 0;
+	overflow-x: visible;
+}
+
+/* The box itself carries the rule, so no tab draws one under it. */
+.tabs:global(.mantine-Tabs-list)::before,
+.tabs:global(.mantine-Tabs-list)::after {
+	display: none;
+}
+
+.tabs:global(.mantine-Tabs-list) :global(.mantine-Tabs-tab) {
+	border: 0;
+	border-radius: 0;
+	color: var(--app-text);
+	font-size: var(--app-font-size-xs);
+	gap: 8px;
+	height: 38px;
+	padding: 0 14px;
+}
+
+.tabs:global(.mantine-Tabs-list)
+	:global(.mantine-Tabs-tab)
+	+ :global(.mantine-Tabs-tab) {
+	border-left: var(--app-stroke) solid var(--app-quiet);
+}
+
+.tabs:global(.mantine-Tabs-list) :global(.mantine-Tabs-tab):hover {
+	background: var(--app-background);
+}
+
+.tabs:global(.mantine-Tabs-list) :global(.mantine-Tabs-tab)[data-active] {
+	background: var(--app-action-tint);
+	border-bottom-color: transparent;
+	color: var(--app-action);
 }
 
 .search {
-	border-bottom: var(--app-stroke) solid var(--app-rule-color);
-	flex: 0 1 240px;
-	padding: 0 0 4px 16px;
-}
-
-/* Every tab stays in sight: the row wraps rather than scrolls. */
-.deskBar .tabs:global(.mantine-Tabs-list) {
-	flex-wrap: wrap;
-	overflow-x: visible;
+	flex: 0 1 280px;
 }
 
 .count {
@@ -141,19 +309,28 @@
 }
 
 /* Something waits on the person: the count in the action colour. */
-.count[data-hot] {
+.count[data-hot],
+.tabs:global(.mantine-Tabs-list)
+	:global(.mantine-Tabs-tab)[data-active]
+	.count {
 	color: var(--app-action);
+}
+
+/* The tickets as one table in a white box; a narrow page scrolls it sideways. */
+.table {
+	background: var(--app-surface);
+	border: var(--app-stroke) solid var(--app-quiet);
+	overflow-x: auto;
+}
+
+.tableBody {
+	min-width: 760px;
 }
 
 .list {
 	list-style: none;
 	margin: 0;
 	padding: 0;
-}
-
-.subject {
-	flex: 1;
-	min-width: 0;
 }
 
 /* Number, subject over its last line, place, status, date: columns at a desk. */
@@ -163,33 +340,34 @@
 	color: inherit;
 	display: grid;
 	gap: 4px 16px;
-	grid-template-areas: "num subject place status date";
-	grid-template-columns: 44px minmax(0, 1fr) minmax(0, 200px) 128px 72px;
-	padding: 12px 16px;
+	grid-template-columns: 56px minmax(0, 1fr) 180px 150px 90px;
+	height: 56px;
+	padding: 0 20px;
 	position: relative;
 	text-decoration: none;
 }
 
-/* The column names: muted, ruled in the text colour under them. */
+/* The column names over the rows, ruled off like a table's head. */
 .columns {
-	border-bottom-color: var(--app-text);
 	color: var(--app-muted);
 	font-size: var(--app-font-size-xs);
-	padding-bottom: 6px;
-	padding-top: 8px;
+	height: 40px;
+}
+
+.list li:last-child .row {
+	border-bottom: 0;
 }
 
 .num {
 	font-variant-numeric: tabular-nums;
-	grid-area: num;
 }
 
 a.row:hover,
 .row[aria-current="true"] {
-	background: var(--app-surface);
+	background: var(--app-background);
 }
 
-/* The open ticket: a bar of the action colour on its left edge. */
+/* The ticket last read: a bar of the action colour on its left edge. */
 .row[aria-current="true"]::before {
 	background: var(--app-action);
 	bottom: 0;
@@ -200,41 +378,69 @@ a.row:hover,
 	width: 2px;
 }
 
-/* Just sent: the action tint, fading back to the page. */
-.row[data-fresh] {
-	animation: fresh 4s ease-out forwards;
-}
-
-@keyframes fresh {
-	0%,
-	50% {
-		background: var(--app-action-tint);
-	}
-	100% {
-		background: transparent;
-	}
-}
-
 .row .subject {
 	display: flex;
 	flex-direction: column;
 	gap: 2px;
-	grid-area: subject;
+	min-width: 0;
+}
+
+.subject {
 	min-width: 0;
 }
 
 .status {
 	display: inline-flex;
-	grid-area: status;
+	min-width: 0;
 }
 
 .place {
-	grid-area: place;
+	min-width: 0;
 }
 
 .date {
-	grid-area: date;
 	text-align: right;
+	white-space: nowrap;
+}
+
+/* A state: a small square and the word for it, never a coloured chip. */
+.statusMark {
+	align-items: center;
+	display: inline-flex;
+	font-size: var(--app-font-size-xs);
+	gap: 8px;
+	min-width: 0;
+}
+
+/* Solved, in the thread and its card: the check and the word in green. */
+.solved {
+	align-items: center;
+	color: var(--app-success);
+	display: inline-flex;
+	font-weight: 500;
+	gap: 6px;
+}
+
+/* The Resolved tab carries the same green check. */
+.resolvedCheck {
+	color: var(--app-success);
+}
+
+/* Done reads as done: the check and the word in green. */
+.statusMark[data-resolved] {
+	color: var(--app-success);
+	font-weight: 500;
+}
+
+.dot {
+	flex-shrink: 0;
+	height: 8px;
+	width: 8px;
+}
+
+.truncate {
+	overflow: hidden;
+	text-overflow: ellipsis;
 	white-space: nowrap;
 }
 
@@ -249,19 +455,11 @@ a.row:hover,
 	padding: 5px;
 }
 
-/* The ticket page: Back, the title that glides in from the list, then the transcript. */
-.back {
-	display: inline-block;
-	margin-bottom: 16px;
-}
-
+/* A ticket's page: the subject, then what it is in one line under it. */
 .head {
-	border-bottom: var(--app-stroke) solid var(--app-quiet);
 	display: flex;
 	flex-direction: column;
 	gap: 8px;
-	margin-bottom: 8px;
-	padding-bottom: 16px;
 }
 
 .title {
@@ -269,105 +467,31 @@ a.row:hover,
 	line-height: 1.25;
 }
 
-.number {
+.meta {
+	align-items: center;
 	color: var(--app-muted);
-}
-
-/* The thread beside the facts; the facts drop below when narrow. */
-.split {
-	align-items: flex-start;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 32px;
+	gap: 6px 16px;
 }
 
-.threadCol {
-	flex: 999 1 480px;
-	min-width: 0;
-}
-
-.aside {
-	flex: 1 1 280px;
-	max-width: 320px;
-}
-
-.fact {
-	border-top: var(--app-stroke) solid var(--app-quiet);
-	display: flex;
-	flex-direction: column;
-	gap: 8px;
-	padding: 14px 0;
-}
-
-.factHead {
-	color: var(--app-muted);
-	font-size: var(--app-font-size-xs);
-	font-weight: inherit;
-	letter-spacing: 0.05em;
-	margin: 0;
-	text-transform: uppercase;
-}
-
-/* Received, first and last reply, solved: a filled dot once it happened. */
-.steps {
-	display: flex;
-	flex-direction: column;
-	gap: 6px;
-	list-style: none;
-	margin: 0;
-	padding: 0;
-}
-
-.steps li {
-	align-items: baseline;
-	color: var(--app-muted);
-	display: grid;
-	font-size: var(--mantine-font-size-sm);
-	gap: 10px;
-	grid-template-columns: 9px minmax(0, 1fr) auto;
-}
-
-.steps li[data-done] {
-	color: var(--app-text);
-}
-
-.dot {
-	border: var(--app-stroke) solid var(--app-control-rule);
-	box-sizing: border-box;
-	height: 9px;
-	width: 9px;
-}
-
-.steps li[data-done] .dot,
-.activity .dot {
-	background: var(--app-control-rule);
-	border-color: var(--app-control-rule);
-}
-
-.steps li[data-done] .dot {
-	background: var(--app-action);
-	border-color: var(--app-action);
-}
-
-.stepWhen {
-	color: var(--app-muted);
-	white-space: nowrap;
-}
-
-/* Each message: the speaker's picture, who and when, then the words between two rules. */
+/* Each message its own card: the speaker's picture, who and when, then the words. */
 .tx {
 	display: flex;
 	flex-direction: column;
+	gap: 14px;
 	list-style: none;
 	margin: 0;
 	padding: 0;
 }
 
 .txLine {
+	background: var(--app-surface);
+	border: var(--app-stroke) solid var(--app-quiet);
 	display: grid;
 	gap: 4px 12px;
-	grid-template-columns: 28px minmax(0, 1fr);
-	padding: 12px 0;
+	grid-template-columns: 32px minmax(0, 1fr);
+	padding: 16px 18px;
 }
 
 .txLine > :first-child {
@@ -382,11 +506,9 @@ a.row:hover,
 }
 
 .txText {
-	background: var(--app-surface);
 	grid-column: 2;
 	min-width: 0;
 	overflow-wrap: anywhere;
-	padding: 12px 16px;
 }
 
 /* Something that happened, not said: one quiet line. */
@@ -394,166 +516,95 @@ a.row:hover,
 	align-items: center;
 	color: var(--app-muted);
 	display: flex;
-	font-size: var(--mantine-font-size-sm);
+	font-size: var(--app-font-size-xs);
 	gap: 10px;
-	padding: 10px 0 10px 40px;
+	padding: 2px 0;
+}
+
+/* Marked as solved: the check and the words green, the time quiet. */
+.activity.solved {
+	color: var(--app-success);
+	font-weight: 500;
+}
+
+.activity.solved > span:last-child {
+	color: var(--app-muted);
+	font-weight: 400;
 }
 
 .activity .dot {
+	background: var(--app-control-rule);
 	height: 6px;
 	width: 6px;
 }
 
-/* The reply card, then Mark as solved under it. */
-.after {
-	display: flex;
-	flex-direction: column;
-	gap: 14px;
-	margin: 18px 0 0 40px;
+/* Over the reply box of a solved ticket: a reply opens it again, said before it does. */
+.reopens {
+	align-items: center;
+	align-self: flex-start;
+	background: var(--app-tag-amber);
+	color: var(--app-warning);
+	display: inline-flex;
+	flex-shrink: 0;
+	font-size: var(--app-font-size-xs);
+	gap: 5px;
+	padding: 2px 8px;
+	white-space: nowrap;
 }
 
+/* What we send with a ticket: one quiet line that opens onto the list. */
+.disclosure {
+	align-items: center;
+	background: none;
+	border: 0;
+	color: var(--app-muted);
+	cursor: pointer;
+	display: flex;
+	font-size: var(--app-font-size-xs);
+	gap: 6px;
+	padding: 0;
+	text-align: left;
+}
+
+.disclosure:hover {
+	color: var(--app-text);
+}
+
+.disclosureMark {
+	flex-shrink: 0;
+	transition: transform 0.15s ease;
+}
+
+.disclosure[aria-expanded="true"] .disclosureMark {
+	transform: rotate(90deg);
+}
+
+/* The reply box: a card you write in, Add images and the pill along its foot. */
 .replyCard {
 	background: var(--app-surface);
-	border-bottom: var(--app-stroke) solid var(--app-quiet);
-	border-top: var(--app-stroke) solid var(--app-quiet);
+	border: var(--app-stroke) solid var(--app-control-rule);
 	display: flex;
 	flex-direction: column;
-	gap: 10px;
-	padding: 12px 16px;
 }
 
 .replyBar {
 	align-items: center;
+	border-top: var(--app-stroke) solid var(--app-quiet);
 	display: flex;
 	flex-wrap: wrap;
 	gap: 8px 16px;
+	justify-content: space-between;
+	padding: 8px 12px 10px;
 }
 
-/* Add images and its limit stay together; on a phone the limit gives way. */
-.attach {
-	align-items: center;
+.replyCard .replyText {
+	padding: 12px 14px 0;
+}
+
+/* Over the box, inside its card: what a reply does to a solved ticket. */
+.replyTop {
 	display: flex;
-	gap: 4px;
-	min-width: 0;
-}
-
-.solved {
-	align-items: center;
-	display: flex;
-	flex-wrap: wrap;
-	gap: 8px 12px;
-}
-
-/* A phone: the facts fold into one line above the thread. */
-.fold {
-	border-bottom: var(--app-stroke) solid var(--app-quiet);
-	font-size: var(--mantine-font-size-sm);
-	margin-bottom: 8px;
-}
-
-.fold summary {
-	color: var(--app-muted);
-	cursor: pointer;
-	min-height: 44px;
-	padding: 11px 0;
-}
-
-.fold .fact:first-child {
-	border-top: 0;
-	padding-top: 0;
-}
-
-::view-transition-group(support-title) {
-	animation-duration: 0.34s;
-	animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
-}
-
-@media (prefers-reduced-motion: reduce) {
-	::view-transition-group(*),
-	::view-transition-old(*),
-	::view-transition-new(*) {
-		animation: none;
-	}
-	.row[data-fresh] {
-		animation: none;
-		background: var(--app-action-tint);
-	}
-}
-
-/* Too narrow for Details beside its fields, or for the row's columns. */
-@container support (max-width: 832px) {
-	.askGrid {
-		grid-template-columns: minmax(0, 1fr);
-	}
-	/* A row takes two lines: number and subject with the date, then status and place. */
-	.row {
-		grid-template-areas:
-			"num subject subject date"
-			". status place place";
-		grid-template-columns: 40px auto minmax(0, 1fr) auto;
-		padding: 10px 12px;
-	}
-	.columns {
-		display: none;
-	}
-}
-
-@container support (max-width: 640px) {
-	.ask {
-		padding: 18px 16px;
-	}
-	/* The three kinds share the width and may wrap rather than be cut off. */
-	.askKind :global(.mantine-SegmentedControl-label) {
-		padding-inline: 4px;
-		white-space: normal;
-	}
-	.search {
-		flex: 1 1 100%;
-		padding-left: 0;
-	}
-	.tabs :global(.mantine-Tabs-tab) {
-		padding-inline: 10px;
-	}
-}
-
-/* A phone: the ticket page. */
-@media (max-width: 40em) {
-	/* Mark as solved stays in the page; the reply card rides the bottom edge of the whole thread. */
-	.threadCol {
-		display: flex;
-		flex-direction: column;
-	}
-	.after {
-		display: contents;
-	}
-	.solved {
-		margin-top: 18px;
-	}
-	.replyCard {
-		bottom: 0;
-		box-shadow: 0 -1px 0 var(--app-quiet);
-		margin: 14px -24px 0;
-		order: 1;
-		padding-inline: 24px;
-		position: sticky;
-		z-index: 1;
-	}
-	.replyBar :global(.mantine-Button-root) {
-		min-height: 44px;
-	}
-	.activity {
-		padding-left: 0;
-	}
-	/* The words take the full width under who and when. */
-	.txLine > :first-child {
-		grid-row: auto;
-	}
-	.txText {
-		grid-column: 1 / -1;
-	}
-	.attach > p {
-		display: none;
-	}
+	padding: 12px 14px 0;
 }
 
 /* What the ticket is about: a tinted tag to change or clear. */
@@ -619,4 +670,109 @@ a.row:hover,
 	margin: 0;
 	min-width: 0;
 	padding: 0;
+}
+
+::view-transition-group(support-title) {
+	animation-duration: 0.34s;
+	animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	::view-transition-group(*),
+	::view-transition-old(*),
+	::view-transition-new(*) {
+		animation: none;
+	}
+}
+
+/* Too narrow for the card's roomier padding or two fields side by side. */
+@container support (max-width: 640px) {
+	.askCard {
+		padding: 18px 16px;
+	}
+	.askPair {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	/* The three kinds share the width and may wrap rather than be cut off. */
+	.askKind :global(.mantine-SegmentedControl-label) {
+		padding-inline: 4px;
+		white-space: normal;
+	}
+	.search {
+		flex: 1 1 100%;
+	}
+	.tabs:global(.mantine-Tabs-list) {
+		flex-wrap: nowrap;
+		overflow-x: auto;
+	}
+	.tabs:global(.mantine-Tabs-list) :global(.mantine-Tabs-tab) {
+		flex-shrink: 0;
+		padding-inline: 10px;
+	}
+	/* A phone: each row is the subject and its status; the rest is on the ticket's page. */
+	.tableBody {
+		min-width: 0;
+	}
+	.columns {
+		display: none;
+	}
+	.row {
+		grid-template-columns: minmax(0, 1fr) auto;
+		height: auto;
+		padding: 10px 14px;
+	}
+	.num,
+	.place,
+	.date {
+		display: none;
+	}
+}
+
+/* A phone: the reply box rides the bottom edge of the thread. */
+@media (max-width: 40em) {
+	.replyCard {
+		bottom: 0;
+		position: sticky;
+		z-index: 1;
+	}
+	.replyBar :global(.mantine-Button-root) {
+		min-height: 44px;
+	}
+	/* The words take the full width under who and when. */
+	.txLine > :first-child {
+		grid-row: auto;
+	}
+	.txText {
+		grid-column: 1 / -1;
+	}
+}
+
+/* A message's image, opened over the page. */
+.thumb {
+	display: block;
+}
+
+.thumb:focus-visible {
+	outline: 2px solid var(--app-action);
+	outline-offset: 2px;
+}
+
+.viewer {
+	align-items: center;
+	display: flex;
+	gap: 12px;
+	justify-content: center;
+}
+
+.viewerImage {
+	display: block;
+	max-height: 75vh;
+	max-width: min(80vw, 1100px);
+	object-fit: contain;
+}
+
+.viewerDownload {
+	align-items: center;
+	display: inline-flex;
+	gap: 6px;
 }

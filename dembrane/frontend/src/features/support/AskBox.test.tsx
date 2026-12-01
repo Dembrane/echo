@@ -374,15 +374,19 @@ it("sends the browser context, never a session replay link (replay is off)", asy
 	expect(client).not.toHaveProperty("replay_url");
 });
 
-it("Send names what is still missing instead of sending; images are never needed", () => {
+it("Send marks each field still needed instead of sending; images are never needed", () => {
 	open();
 	const send = screen.getByRole("button", { name: "Send" });
 	expect(send.hasAttribute("disabled")).toBe(false);
-	expect(screen.queryByTestId("support-ask-missing")).toBeNull();
+	expect(screen.queryByText("Add a subject")).toBeNull();
 	fireEvent.click(send);
-	// Announced, not only shown.
-	expect(screen.getByRole("alert").textContent).toMatch(
-		/^To send, add a subject, a few details,? and what it is\.$/,
+	// Each field says what it needs, where it is.
+	expect(screen.getByRole("alert").textContent).toBe("Pick what it is");
+	expect(screen.getByText("Add a subject")).toBeTruthy();
+	expect(screen.getByText("Add a few details")).toBeTruthy();
+	// The field itself carries the error, not only the words under it.
+	expect(screen.getByLabelText("Subject").getAttribute("aria-invalid")).toBe(
+		"true",
 	);
 	fireEvent.click(screen.getByRole("radio", { name: "A question" }));
 	fireEvent.change(screen.getByLabelText("Subject"), {
@@ -391,15 +395,16 @@ it("Send names what is still missing instead of sending; images are never needed
 	fireEvent.change(screen.getByLabelText("Details"), {
 		target: { value: "   " },
 	});
+	// Filled in, each error goes on its own.
+	expect(screen.queryByText("Pick what it is")).toBeNull();
+	expect(screen.queryByText("Add a subject")).toBeNull();
 	fireEvent.click(send);
-	expect(screen.getByTestId("support-ask-missing").textContent).toBe(
-		"To send, add a few details.",
-	);
+	expect(screen.getByText("Add a few details")).toBeTruthy();
 	expect(calls.some((c) => c.method === "POST")).toBe(false);
 	fireEvent.change(screen.getByLabelText("Details"), {
 		target: { value: "Where?" },
 	});
-	expect(screen.queryByTestId("support-ask-missing")).toBeNull();
+	expect(screen.queryByText("Add a few details")).toBeNull();
 });
 
 it("What is it? is one labelled radio group: one Tab stop, arrow keys move the choice", () => {
@@ -579,6 +584,15 @@ const namesPlaces = (places: object[]) =>
 const placesAsked = () =>
 	calls.filter((c) => c.path === "/v2/support/places").map((c) => c.body);
 
+// What the disclosure says goes with the ticket, line by line; it opens closed.
+const sentAlong = () => {
+	const line = screen.getByTestId("support-what-we-send");
+	if (line.getAttribute("aria-expanded") !== "true") fireEvent.click(line);
+	return Array.from(
+		screen.getByTestId("support-sent-along").querySelectorAll("li"),
+	).map((li) => li.textContent);
+};
+
 describe("About and Sent along", () => {
 	beforeEach(() => {
 		vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ["Date"] });
@@ -639,9 +653,7 @@ describe("About and Sent along", () => {
 		expect(
 			screen.getByRole("button", { name: "About: Nothing specific" }),
 		).toBeTruthy();
-		expect(screen.getByTestId("support-sent-along").textContent).not.toContain(
-			"Wijkavond",
-		);
+		expect(sentAlong().join(" ")).not.toContain("Wijkavond");
 		const sent = await raise("A question");
 		expect(sent?.body).toMatchObject({ about_path: null });
 	});
@@ -661,9 +673,7 @@ describe("About and Sent along", () => {
 
 	it("names what is sent along, only the parts that are there", async () => {
 		open();
-		expect(screen.getByTestId("support-sent-along").textContent).toBe(
-			"Sent along: your browser",
-		);
+		expect(sentAlong()).toEqual(["your browser"]);
 		cleanup();
 		visited([TALK], [{ at: NOW - 60_000, code: "boom", path: TALK }]);
 		calls = namesPlaces([CONVERSATION]);
@@ -671,9 +681,12 @@ describe("About and Sent along", () => {
 		await screen.findByRole("button", {
 			name: "About: Conversation Wijkavond Noord",
 		});
-		expect(screen.getByTestId("support-sent-along").textContent).toBe(
-			"Sent along: Conversation Wijkavond Noord, the pages you visited in the last 30 minutes, your browser, and the last error you saw",
-		);
+		expect(sentAlong()).toEqual([
+			"Conversation Wijkavond Noord",
+			"the pages you visited in the last 30 minutes",
+			"your browser",
+			"the last error you saw",
+		]);
 		const sent = await raise("A question");
 		expect(sent?.body).toMatchObject({
 			about_path: TALK,
@@ -686,16 +699,16 @@ describe("About and Sent along", () => {
 		visited([TALK]);
 		calls = namesPlaces([CONVERSATION]);
 		open();
-		expect(screen.getByTestId("support-sent-along").textContent).toBe(
-			"Sent along: your browser",
-		);
+		expect(sentAlong()).toEqual(["your browser"]);
 		act(() => setTrailUser("u1"));
 		await screen.findByRole("button", {
 			name: "About: Conversation Wijkavond Noord",
 		});
-		expect(screen.getByTestId("support-sent-along").textContent).toBe(
-			"Sent along: Conversation Wijkavond Noord, the pages you visited in the last 30 minutes, and your browser",
-		);
+		expect(sentAlong()).toEqual([
+			"Conversation Wijkavond Noord",
+			"the pages you visited in the last 30 minutes",
+			"your browser",
+		]);
 		const sent = await raise("A question");
 		expect(sent?.body).toMatchObject({
 			about_path: TALK,
@@ -819,27 +832,21 @@ it("a ticket that lands after leaving Support is gone on coming back, and the ne
 	);
 });
 
-it("names what is missing above Send and moves focus to the first missing field", () => {
+it("moves focus to the first missing field, in the order they are read", () => {
 	open();
 	const send = screen.getByRole("button", { name: "Send" });
 	fireEvent.click(send);
-	const missing = screen.getByRole("alert");
-	expect(
-		missing.compareDocumentPosition(send) & Node.DOCUMENT_POSITION_FOLLOWING,
-	).toBeTruthy();
+	expect(document.activeElement).toBe(
+		screen.getByRole("radio", { name: "Something's wrong" }),
+	);
+	fireEvent.click(screen.getByRole("radio", { name: "A question" }));
+	fireEvent.click(send);
 	expect(document.activeElement).toBe(screen.getByLabelText("Subject"));
 	fireEvent.change(screen.getByLabelText("Subject"), {
 		target: { value: "Exports" },
 	});
 	fireEvent.click(send);
 	expect(document.activeElement).toBe(screen.getByLabelText("Details"));
-	fireEvent.change(screen.getByLabelText("Details"), {
-		target: { value: "Where?" },
-	});
-	fireEvent.click(send);
-	expect(document.activeElement).toBe(
-		screen.getByRole("radio", { name: "Something's wrong" }),
-	);
 });
 
 it("an image dropped beside the drop area never opens in place of the page", () => {
@@ -996,9 +1003,12 @@ describe("What we send names the page the ticket came from", () => {
 		await screen.findByRole("button", {
 			name: "About: Conversation Wijkavond Noord",
 		});
-		expect(screen.getByTestId("support-sent-along").textContent).toBe(
-			"Sent along: Conversation Wijkavond Noord, the page you came from (Conversation Wijkavond Noord), the pages you visited in the last 30 minutes, and your browser",
-		);
+		expect(sentAlong()).toEqual([
+			"Conversation Wijkavond Noord",
+			"the page you came from (Conversation Wijkavond Noord)",
+			"the pages you visited in the last 30 minutes",
+			"your browser",
+		]);
 		const sent = await raise("A question");
 		expect(sent?.body).toMatchObject({
 			page_url: `${window.location.origin}/en-US${TALK}`,
@@ -1007,8 +1017,22 @@ describe("What we send names the page the ticket came from", () => {
 
 	it("as its address otherwise", () => {
 		open("/en-US/settings/account");
-		expect(screen.getByTestId("support-sent-along").textContent).toBe(
-			"Sent along: the address of the page you came from and your browser",
-		);
+		expect(sentAlong()).toEqual([
+			"the address of the page you came from",
+			"your browser",
+		]);
+	});
+
+	it("stays folded away until it is asked for", () => {
+		open("/en-US/settings/account");
+		const line = screen.getByTestId("support-what-we-send");
+		expect(line.textContent).toBe("What we send");
+		expect(line.getAttribute("aria-expanded")).toBe("false");
+		expect(screen.queryByTestId("support-sent-along")).toBeNull();
+		fireEvent.click(line);
+		expect(line.getAttribute("aria-expanded")).toBe("true");
+		expect(screen.getByTestId("support-sent-along")).toBeTruthy();
+		fireEvent.click(line);
+		expect(screen.queryByTestId("support-sent-along")).toBeNull();
 	});
 });

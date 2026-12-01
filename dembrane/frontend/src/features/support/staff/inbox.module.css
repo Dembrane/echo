@@ -1,227 +1,386 @@
-/* The health strip on top, then the panels filling the rest. */
+/* The queue page: header, the numbers, the toolbar, the table. */
 .page {
 	display: flex;
 	flex-direction: column;
-	min-height: 0;
-	height: var(--fill, auto);
-}
-/* One compact line: the title and the numbers, then the actions. */
-.strip {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 4px 24px;
-	align-items: center;
-	justify-content: space-between;
-	padding: 0 0 8px;
-}
-/* The staff inbox: queue, conversation and details side by side, each scrolling on its own. */
-.panels {
-	flex: 1;
-	display: grid;
-	grid-template-columns: minmax(320px, 360px) minmax(0, 1fr) minmax(
-			260px,
-			300px
-		);
-	min-height: 0;
-	border-top: var(--app-stroke) solid var(--app-quiet);
-	border-bottom: var(--app-stroke) solid var(--app-quiet);
-}
-/* No ticket open: the queue alone. Metrics: the queue beside them. */
-.panels[data-layout="list"] {
-	grid-template-columns: minmax(0, 1fr);
-}
-.panels[data-layout="metrics"] {
-	grid-template-columns: minmax(320px, 360px) minmax(0, 1fr);
-}
-/* The list: one panel, views as tabs over the filters and the table. */
-.list {
-	flex: 1;
-	display: flex;
-	flex-direction: column;
-	min-height: 0;
+	gap: 20px;
 	min-width: 0;
 }
-.views {
+.head {
 	display: flex;
 	flex-wrap: wrap;
-	align-items: stretch;
-	padding: 0 16px;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 16px;
+}
+.headText {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+/* The five numbers as one strip of cells. */
+.stats {
+	display: grid;
+	grid-template-columns: repeat(5, minmax(0, 1fr));
+	background: var(--app-surface);
+	border: var(--app-stroke) solid var(--app-quiet);
+}
+.stat {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+	padding: 14px 20px;
+}
+.stat + .stat {
+	border-left: var(--app-stroke) solid var(--app-quiet);
+}
+.statLabel {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+	color: var(--app-muted);
+	font-size: var(--app-font-size-xs);
+}
+.statValue {
+	font-size: var(--app-font-size-lg);
+	font-variant-numeric: tabular-nums;
+}
+.statsError {
+	padding: 14px 20px;
+}
+/* A small square standing for a state: a stat, a status, a tab's warning. */
+.dot {
+	flex-shrink: 0;
+	width: 8px;
+	height: 8px;
+}
+
+/* The queues as one segmented control, the filters on the right. */
+.toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+.queues {
+	display: flex;
+	flex-wrap: wrap;
+	background: var(--app-surface);
+	border: var(--app-stroke) solid var(--app-quiet);
+}
+.queue {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	height: 38px;
+	padding: 0 12px;
+	border: 0;
+	background: transparent;
+	color: var(--app-text);
+	font: inherit;
+	font-size: var(--app-font-size-xs);
+	white-space: nowrap;
+	cursor: pointer;
+}
+.queue + .queue {
+	border-left: var(--app-stroke) solid var(--app-quiet);
+}
+.queue:hover {
+	background: var(--app-background);
+}
+.queue[aria-pressed="true"] {
+	background: var(--app-action-tint);
+	color: var(--app-action);
+}
+.queue[aria-pressed="true"] .count {
+	color: var(--app-action);
+}
+.count {
+	color: var(--app-muted);
+}
+.filters {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+/* Search and category: as tall as the queues beside them, in their small type. */
+.filterInput {
+	height: 40px;
+	min-height: 40px;
+	font-size: var(--app-font-size-xs);
+}
+/* The organisation a link from the account card asked for, with a way out. */
+.orgChip {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	height: 36px;
+	padding: 0 6px 0 12px;
+	background: var(--app-surface);
+	border: var(--app-stroke) solid var(--app-control-rule);
+	color: var(--app-text);
+	font-size: var(--app-font-size-xs);
+}
+.scopeNote {
+	color: var(--app-muted);
+	font-size: var(--app-font-size-xs);
+}
+
+/* One white table of single-line rows. */
+.table {
+	background: var(--app-surface);
+	border: var(--app-stroke) solid var(--app-quiet);
+	overflow-x: auto;
+	container-type: inline-size;
+}
+.grid {
+	min-width: 760px;
+}
+.columns,
+.rowLink {
+	display: grid;
+	grid-template-columns:
+		52px minmax(220px, 1fr) 150px 120px 165px 96px
+		130px;
+	gap: 16px;
+	align-items: center;
+	padding: 0 20px;
+}
+.columns {
+	height: 40px;
+	border-bottom: var(--app-stroke) solid var(--app-quiet);
+	color: var(--app-muted);
+	font-size: var(--app-font-size-xs);
+}
+.rowLink {
+	height: 52px;
+	border-bottom: var(--app-stroke) solid var(--app-quiet);
+	color: inherit;
+	text-decoration: none;
+}
+.rowLink:hover {
+	background: var(--app-background);
+}
+.rowLink[aria-current="page"] {
+	background: var(--app-action-tint);
+}
+.rowLink:focus-visible,
+.queue:focus-visible,
+.tab:focus-visible,
+.alsoRow:focus-visible {
+	outline: 2px solid var(--app-action);
+	outline-offset: -2px;
+}
+/* Narrow: category goes from the row (it is in the drawer), so the subject keeps its room. */
+@container (max-width: 1080px) {
+	.columns,
+	.rowLink {
+		grid-template-columns: 52px minmax(200px, 1fr) 140px 160px 92px 120px;
+	}
+	.categoryCell {
+		display: none;
+	}
+}
+/* The subject, then the requester; the requester gives way first. */
+.ticketCell {
+	display: flex;
+	align-items: baseline;
+	gap: 10px;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+}
+.rowSubject {
+	flex-shrink: 1;
+}
+.rowWho {
+	flex-shrink: 3;
+	max-width: 40%;
+}
+.cell {
+	display: flex;
+	align-items: center;
+	min-width: 0;
+}
+.truncate {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.rows {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+.footer {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 12px;
+	padding: 12px 20px;
+	color: var(--app-muted);
+	font-size: var(--app-font-size-xs);
+}
+.listState {
+	padding: 16px 20px;
+}
+
+/* A ticket opens over the list, which stays where it was. */
+.scrim {
+	position: fixed;
+	inset: 0;
+	z-index: 190;
+	padding: 0;
+	border: 0;
+	background: rgba(45, 45, 44, 0.16);
+	cursor: default;
+}
+.drawer {
+	position: fixed;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	z-index: 200;
+	display: flex;
+	flex-direction: column;
+	width: 780px;
+	max-width: 100%;
+	background: var(--app-surface);
+	box-shadow: var(--app-float);
+}
+.drawerHead {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 14px 24px 0;
 	border-bottom: var(--app-stroke) solid var(--app-quiet);
 }
-/* A view is a setting: on, it takes the action colour and a rule under it. */
-.view {
+.plainHead {
+	padding-bottom: 12px;
+}
+.crumbRow {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+.crumb {
+	display: flex;
+	align-items: baseline;
+	gap: 6px;
+	min-width: 0;
+	color: var(--app-muted);
+	font-size: var(--app-font-size-xs);
+}
+/* A long unbroken subject wraps instead of pushing the actions off the row. */
+.drawerHead h1,
+.drawerHead h3 {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+/* A subject cut at two lines: the heading's own type, a click opens the rest. */
+.subject {
+	display: block;
+	width: 100%;
+	font: inherit;
+	color: inherit;
+	text-align: left;
+}
+.meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 12px;
+	min-width: 0;
+}
+.statusMark {
 	display: inline-flex;
 	align-items: center;
 	gap: 6px;
-	padding: 10px 12px;
+	flex-shrink: 0;
+	min-width: 0;
+	font-size: var(--app-font-size-xs);
+}
+/* Done reads as done: the check and the word in green. */
+.statusMark[data-resolved] {
+	color: var(--app-success);
+	font-weight: 500;
+}
+/* The Resolved queue carries the same check. */
+.queueCheck {
+	color: var(--app-success);
+	flex-shrink: 0;
+}
+/* Assignee, category and workspace, side by side under the subject. */
+.fields {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 12px;
+	align-items: start;
+}
+.tabs {
+	display: flex;
+	gap: 24px;
+}
+.tab {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	height: 40px;
+	padding: 0;
 	border: 0;
 	border-bottom: 2px solid transparent;
 	margin-bottom: calc(-1 * var(--app-stroke));
 	background: transparent;
 	color: var(--app-text);
 	font: inherit;
-	font-size: var(--mantine-font-size-sm);
-	white-space: nowrap;
+	font-size: var(--app-font-size-xs);
 	cursor: pointer;
 }
-.view:hover,
-.rowLink:hover,
-.row:hover {
-	background: var(--app-surface);
-}
-.view[aria-pressed="true"] {
+.tab[aria-selected="true"] {
 	border-bottom-color: var(--app-action);
 	color: var(--app-action);
 }
-.view:focus-visible,
-.viewMenu:focus-visible,
-.backLink:focus-visible,
-.rowLink:focus-visible,
-.row:focus-visible {
-	outline: 2px solid var(--app-action);
-	outline-offset: -2px;
+.errorMark {
+	width: 6px;
+	height: 6px;
+	background: var(--app-danger);
 }
-/* The view picker at the top of the queue beside an open ticket. */
-.viewMenu {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	min-width: 0;
-	font-size: var(--mantine-font-size-sm);
-}
-.viewMenu:hover {
-	color: var(--app-action);
-}
-
-/* A table row: ticket, requester, status over its category, waiting, assignee. */
-.rowLink,
-.columns {
-	display: grid;
-	grid-template-columns:
-		minmax(0, 2.4fr) minmax(0, 1.3fr) minmax(172px, 1.1fr)
-		96px minmax(116px, 0.9fr);
-	gap: 16px;
-	align-items: center;
-	padding: 10px 16px;
-	color: inherit;
-	text-decoration: none;
-}
-.rowLink {
-	border-bottom: var(--app-stroke) solid var(--app-quiet);
-}
-.columns {
-	position: sticky;
-	top: 0;
-	z-index: 1;
-	padding: 8px 16px 6px;
-	background: var(--app-background);
-	border-bottom: var(--app-stroke) solid var(--app-text);
-	color: var(--app-muted);
-	font-size: var(--app-font-size-xs);
-}
-.stack {
-	display: flex;
-	flex-direction: column;
-	gap: 2px;
-	min-width: 0;
-}
-.footer {
-	padding: 8px 16px;
-	border-top: var(--app-stroke) solid var(--app-quiet);
-	color: var(--app-muted);
-	font-size: var(--app-font-size-xs);
-}
-
-/* Beside an open ticket: the view's name and a way back to the whole list. */
-.queueHead {
-	display: flex;
-	align-items: baseline;
-	justify-content: space-between;
-	gap: 8px;
-	padding: 12px 16px;
-	border-bottom: var(--app-stroke) solid var(--app-quiet);
-}
-.backLink {
-	flex-shrink: 0;
-	color: var(--app-action);
-	font-size: var(--mantine-font-size-sm);
-	text-decoration: none;
-}
-
-.cell {
-	display: flex;
-	min-width: 0;
-}
+/* The tab's own panel: the conversation keeps its composer at the foot. */
 .panel {
 	display: flex;
 	flex-direction: column;
+	flex: 1;
 	min-height: 0;
-	min-width: 0;
 	overflow: hidden;
-}
-.panel + .panel {
-	border-left: var(--app-stroke) solid var(--app-quiet);
 }
 .scroll {
 	flex: 1;
 	min-height: 0;
 	overflow-y: auto;
 }
-.head {
-	padding: 14px 16px 12px;
-	border-bottom: var(--app-stroke) solid var(--app-quiet);
+.pane {
+	padding: 16px 24px 24px;
+}
+.metrics {
+	padding: 18px 24px 24px;
 }
 
-.count {
-	color: var(--app-muted);
-	margin-left: 4px;
-}
-
-.rows {
-	list-style: none;
-	margin: 0;
-	padding: 0;
-}
-.row {
-	display: flex;
-	flex-direction: column;
-	gap: 2px;
-	padding: 12px 16px 12px 14px;
-	border-bottom: var(--app-stroke) solid var(--app-quiet);
-	border-left: 2px solid transparent;
-	color: inherit;
-	text-decoration: none;
-}
-.row[aria-current="page"] {
-	background: var(--app-surface);
-	border-left-color: var(--app-action);
-}
-.line {
-	display: flex;
-	gap: 8px;
-	align-items: center;
-	min-width: 0;
-}
-.truncate {
-	flex: 1;
-	min-width: 0;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-
-.conversationHead {
-	padding: 12px 20px;
-	border-bottom: var(--app-stroke) solid var(--app-quiet);
-}
 .thread {
 	list-style: none;
 	margin: 0;
-	padding: 8px 20px 18px;
+	padding: 8px 24px 18px;
 	display: flex;
 	flex-direction: column;
 }
-/* One message: avatar, who and when, then the body ruled above and below. */
+/* One message: avatar, who and when, then the body. */
 .message {
 	display: grid;
 	grid-template-columns: 28px minmax(0, 1fr);
@@ -242,12 +401,11 @@
 	grid-column: 2;
 	min-width: 0;
 	max-width: 72ch;
-	padding: 10px 14px;
-	background: var(--app-surface);
 	overflow-wrap: anywhere;
 }
-/* Notes only the team sees: the lime tag tint. */
+/* Notes only the team sees keep their warm tint. */
 .body[data-tone="note"] {
+	padding: 10px 14px;
 	background: var(--app-tag-lime);
 }
 .noteTag {
@@ -260,72 +418,133 @@
 	display: flex;
 	align-items: center;
 	gap: 8px;
-	padding: 10px 0 10px 40px;
-	color: var(--app-muted);
+	padding: 10px 0 10px 64px;
+	color: var(--app-success);
 	font-size: var(--app-font-size-xs);
+	font-weight: 500;
 }
 
-.conversationTitle {
-	display: flex;
-	align-items: flex-start;
-	justify-content: space-between;
-	gap: 12px;
-}
-/* A long unbroken subject wraps beside the buttons instead of pushing past them. */
-.conversationTitle > :first-child {
-	min-width: 0;
-	overflow-wrap: anywhere;
-}
-/* A subject cut at two lines: the heading's own type, a click opens the rest. */
-.subject {
-	display: block;
-	width: 100%;
-	font: inherit;
-	color: inherit;
-	text-align: left;
-}
-.meta {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 4px 10px;
-	margin-top: 6px;
+.composer {
+	padding: 10px 24px 14px;
+	border-top: var(--app-stroke) solid var(--app-quiet);
 }
 .to {
 	color: var(--app-muted);
 	font-size: var(--app-font-size-xs);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+/* The reply or note switch, the shortcuts beside it. */
+.modeRow {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px 12px;
+}
+/* Who a reply reaches, and a tag when replying reopens the ticket: one line. */
+.toSlot {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	height: 26px;
+	min-width: 0;
+}
+.toLine {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+	color: var(--app-muted);
+	font-size: var(--app-font-size-xs);
+	white-space: nowrap;
+}
+.toLabel {
+	color: var(--app-muted);
+}
+.toName {
+	color: var(--app-text);
+	font-weight: 500;
+}
+.toEmail {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	color: var(--app-muted);
+}
+.toInfo {
+	flex-shrink: 0;
+	color: var(--app-muted);
+}
+/* A resolved ticket: replying reopens it. */
+.reopens {
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	gap: 5px;
+	padding: 2px 8px;
+	background: var(--app-tag-amber);
+	color: var(--app-warning);
+	font-size: var(--app-font-size-xs);
+	white-space: nowrap;
+}
+/* A value that cannot be changed here: plain text at a field's height. */
+.plainField {
+	display: flex;
+	align-items: center;
+	min-height: 40px;
+}
+/* The switch between a reply and a note: the one in use takes the tint. */
+.modeList {
+	gap: 2px;
+	border: 0;
+}
+.modeTab.modeTab {
+	height: 30px;
+	padding: 0 12px;
+	border: 0;
+	color: var(--app-muted);
+	font-size: var(--app-font-size-xs);
+}
+.modeTab.modeTab[data-active] {
+	background: var(--app-action-tint);
+	color: var(--app-action);
 }
 .composerBar {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
+	justify-content: space-between;
 	gap: 8px 12px;
-}
-.attach {
-	margin-left: auto;
 }
 .composerFoot {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 2px 16px;
+	gap: 2px 14px;
+	color: var(--app-muted);
+}
+.sendButtons {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-left: auto;
 }
 
-.composer {
-	padding: 10px 20px 14px;
-	border-top: var(--app-stroke) solid var(--app-quiet);
-}
-
-.info {
-	padding: 0 16px 16px;
-}
 .section {
 	padding: 14px 0;
 	border-bottom: var(--app-stroke) solid var(--app-quiet);
 }
+.section:first-child {
+	padding-top: 0;
+}
+.section:last-child {
+	border-bottom: 0;
+}
 .facts {
 	display: grid;
-	grid-template-columns: 72px minmax(0, 1fr);
+	grid-template-columns: 90px minmax(0, 1fr);
 	gap: 4px 10px;
 	margin: 0;
 	font-size: var(--app-font-size-xs);
@@ -338,12 +557,6 @@
 	min-width: 0;
 	overflow-wrap: anywhere;
 }
-.metrics {
-	padding: 18px 24px;
-}
-.info .section:last-child {
-	border-bottom: 0;
-}
 /* Another ticket of the same organisation: its subject, then its wait or a check. */
 .alsoRow {
 	display: flex;
@@ -355,10 +568,6 @@
 }
 .alsoRow:hover {
 	color: var(--app-action);
-}
-.alsoRow:focus-visible {
-	outline: 2px solid var(--app-action);
-	outline-offset: 2px;
 }
 
 /* The pages a customer visited, oldest first: a timeline down a quiet rule, ending where they raised it. */
@@ -461,49 +670,23 @@
 	white-space: pre-wrap;
 }
 
-/* Narrower desks: with a ticket open the queue gives way, "Back to list" stays. */
+/* Narrower desks: the drawer gives up its fixed width, the table its last columns. */
 @media (max-width: 1280px) {
-	.panels[data-layout="open"] {
-		grid-template-columns: minmax(0, 1fr) minmax(260px, 300px);
-	}
-	.panels[data-layout="open"] > :first-child {
-		display: none;
-	}
-	.panels[data-layout="open"] > :nth-child(2) {
-		border-left: 0;
+	.drawer {
+		width: 680px;
 	}
 }
-/* Below a 1024 laptop: one column, the details under the conversation, the page scrolling as one. */
-@media (max-width: 1023px) {
-	.page {
-		height: auto;
+@media (max-width: 1100px) {
+	.stats {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
 	}
-	.panels[data-layout="open"],
-	.panels[data-layout="metrics"] {
-		grid-template-columns: minmax(0, 1fr);
-	}
-	.panels[data-layout="metrics"] > :first-child {
-		display: none;
-	}
-	.panel + .panel {
+	.stat:nth-child(3n + 1) {
 		border-left: 0;
+	}
+	.stat:nth-child(n + 4) {
 		border-top: var(--app-stroke) solid var(--app-quiet);
 	}
-	.panel,
-	.scroll {
-		overflow: visible;
-	}
-}
-/* The list keeps ticket, status and waiting. */
-@media (max-width: 1024px) {
-	.rowLink,
-	.columns {
-		grid-template-columns: minmax(0, 1fr) minmax(160px, auto) 96px;
-	}
-	.rowLink > :nth-child(2),
-	.rowLink > :nth-child(5),
-	.columns > :nth-child(2),
-	.columns > :nth-child(5) {
-		display: none;
+	.drawer {
+		width: 100%;
 	}
 }

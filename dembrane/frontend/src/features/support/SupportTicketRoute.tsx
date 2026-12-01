@@ -3,14 +3,14 @@ import { Trans } from "@lingui/react/macro";
 import {
 	Anchor,
 	Button,
-	Group,
 	Loader,
 	Text,
 	Textarea,
 	Title,
+	Tooltip,
 } from "@mantine/core";
-import { useDocumentTitle, useMediaQuery } from "@mantine/hooks";
-import { ArrowLeftIcon } from "@phosphor-icons/react";
+import { useDocumentTitle } from "@mantine/hooks";
+import { ArrowCounterClockwiseIcon, CheckIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useParams } from "react-router";
 import {
@@ -27,6 +27,7 @@ import {
 	useReplyTicket,
 	useResolveTicket,
 } from "./api";
+import { SideCard } from "./cards";
 import { useSupportDates } from "./dates";
 import { useDraft } from "./draft";
 import { GLIDE } from "./glide";
@@ -36,6 +37,7 @@ import {
 	placeTrail,
 	ticketPlace,
 	whoCanSee,
+	whoCanSeeShort,
 } from "./labels";
 import { Linkified } from "./linkify";
 import type { SupportState } from "./origin";
@@ -43,13 +45,14 @@ import {
 	DraftFields,
 	LostImages,
 	MessageImages,
+	ResolvedCheck,
 	SentBefore,
 	SpeakerAvatar,
-	StatusBadge,
+	StatusMark,
 } from "./parts";
 import classes from "./support.module.css";
 
-/** A ticket's own page: its title (which glides in from the list), the thread, and what the ticket is beside it. */
+/** A ticket's own page: where it sits, its subject (which glides in from the list), the thread, and what it is beside it. */
 export const SupportTicketRoute = () => {
 	const { ticketId = "" } = useParams();
 	const { state } = useLocation();
@@ -61,32 +64,33 @@ export const SupportTicketRoute = () => {
 			: t`Support | dembrane`,
 	);
 	return (
-		<PageContainer width="lg">
-			<section aria-label={t`Conversation`}>
+		<PageContainer width="lg" className={classes.page}>
+			<nav aria-label={t`Breadcrumb`} className={classes.crumbs}>
 				<Anchor
 					component={I18nLink}
 					to={back ?? "/support"}
 					state={back ? null : state}
 					viewTransition={!back}
 					size="sm"
-					c="dimmed"
-					className={classes.back}
 					data-testid="support-back"
 				>
-					<Group gap={4} wrap="nowrap">
-						<ArrowLeftIcon size={14} />
-						{back ? <Trans>Back</Trans> : <Trans>Support</Trans>}
-					</Group>
+					{back ? <Trans>Back</Trans> : <Trans>Support</Trans>}
 				</Anchor>
-				{isLoading && <Loader size="sm" />}
-				{error && <ErrorNotice error={error} onRetry={() => refetch()} />}
 				{ticket && (
 					<>
-						<Head ticket={ticket} />
-						<Body ticket={ticket} />
+						<span aria-hidden="true">›</span>
+						<span>#{ticket.number}</span>
 					</>
 				)}
-			</section>
+			</nav>
+			{isLoading && <Loader size="sm" />}
+			{error && <ErrorNotice error={error} onRetry={() => refetch()} />}
+			{ticket && (
+				<>
+					<Head ticket={ticket} />
+					<Body key={ticket.id} ticket={ticket} />
+				</>
+			)}
 		</PageContainer>
 	);
 };
@@ -106,15 +110,14 @@ function Head({ ticket }: { ticket: CustomerTicket }) {
 				className={classes.title}
 				style={{ viewTransitionName: GLIDE }}
 			>
-				<span className={classes.number}>#{ticket.number}</span>{" "}
 				{ticket.subject}
 			</Title>
-			<Group gap="sm" wrap="wrap">
-				<StatusBadge ticket={ticket} />
+			<div className={classes.meta}>
+				<StatusMark ticket={ticket} />
 				<Text size="sm" c="dimmed" data-testid="support-facts">
 					{facts.join(" · ")}
 				</Text>
-			</Group>
+			</div>
 		</header>
 	);
 }
@@ -122,43 +125,8 @@ function Head({ ticket }: { ticket: CustomerTicket }) {
 const fromUs = (ticket: CustomerTicket) =>
 	ticket.messages.filter((m) => m.from === "dembrane");
 
-// Beside the thread only with room for both (about 960px of content); else folded above it.
-const WIDE = "(min-width: 80em)";
-
-/** The thread beside what the ticket is; narrower, the facts fold above it. */
-function Body({ ticket }: { ticket: CustomerTicket }) {
-	// Read at once, so a wide screen never flashes the folded facts.
-	const narrow = !useMediaQuery(WIDE, undefined, {
-		getInitialValueInEffect: false,
-	});
-	const { full: stamp } = useSupportDates();
-	const last = fromUs(ticket).at(-1);
-	const received = stamp(ticket.created_at);
-	return (
-		<>
-			{narrow && (
-				<details className={classes.fold}>
-					<summary>
-						{last
-							? t`This ticket: received ${received}, last reply ${stamp(last.created_at)}`
-							: t`This ticket: received ${received}`}
-					</summary>
-					<Facts ticket={ticket} />
-				</details>
-			)}
-			<div className={classes.split}>
-				<div className={classes.threadCol}>
-					<Transcript key={ticket.id} ticket={ticket} />
-				</div>
-				{!narrow && (
-					<aside aria-label={t`About this ticket`} className={classes.aside}>
-						<Facts ticket={ticket} />
-					</aside>
-				)}
-			</div>
-		</>
-	);
-}
+/** One fact: its name at the left, the fact at the right edge, the rest of it on hover. */
+type Fact = { name: string; value: string; hint?: string; testId?: string };
 
 /** When it was received, answered and solved; where it lives; who can read it. */
 function Facts({ ticket }: { ticket: CustomerTicket }) {
@@ -166,58 +134,76 @@ function Facts({ ticket }: { ticket: CustomerTicket }) {
 	const ours = fromUs(ticket);
 	const first = ours[0];
 	const last = ours.length > 1 ? ours.at(-1) : undefined;
-	const steps = [
-		{ at: ticket.created_at, label: t`Received` },
-		{ at: first?.created_at ?? null, label: t`First reply from us` },
-		...(last ? [{ at: last.created_at, label: t`Last reply from us` }] : []),
-		{ at: ticket.resolved_at, label: t`Solved` },
-	];
 	const place = placeTrail(ticket);
-	const who = whoCanSee(ticket);
+	const who = whoCanSeeShort(ticket);
+	const lines: Fact[] = [
+		{ name: t`Received`, value: stamp(ticket.created_at) },
+		{
+			name: t`First reply`,
+			value: first ? stamp(first.created_at) : t`Not yet`,
+		},
+		...(last ? [{ name: t`Last reply`, value: stamp(last.created_at) }] : []),
+		...(ticket.resolved_at
+			? [{ name: t`Solved`, value: stamp(ticket.resolved_at) }]
+			: []),
+		...(place.length
+			? [
+					{
+						name: t`Workspace`,
+						testId: "support-where",
+						value: place.join(" › "),
+					},
+				]
+			: []),
+		...(who
+			? [
+					{
+						hint: whoCanSee(ticket) ?? undefined,
+						name: t`Who can see it`,
+						testId: "support-who-can-see",
+						value: who,
+					},
+				]
+			: []),
+	];
 	return (
-		<>
-			<div className={classes.fact}>
-				<h3 className={classes.factHead}>
-					<Trans>This ticket</Trans>
-				</h3>
-				<ol className={classes.steps} data-testid="support-timeline">
-					{steps.map((s) => (
-						<li key={s.label} data-done={s.at ? true : undefined}>
-							<span className={classes.dot} aria-hidden="true" />
-							<span>{s.label}</span>
-							<span className={classes.stepWhen}>
-								{s.at ? stamp(s.at) : t`Not yet`}
-							</span>
-						</li>
-					))}
-				</ol>
-			</div>
-			{place.length > 0 && (
-				<div className={classes.fact}>
-					<h3 className={classes.factHead}>
-						<Trans>Where</Trans>
-					</h3>
-					<Text size="sm" data-testid="support-where">
-						{place.join(" › ")}
-					</Text>
-				</div>
-			)}
-			{who && (
-				<div className={classes.fact}>
-					<h3 className={classes.factHead}>
-						<Trans>Who can see it</Trans>
-					</h3>
-					<Text size="sm" data-testid="support-who-can-see">
-						{who}
-					</Text>
-				</div>
-			)}
-		</>
+		<SideCard title={<Trans>Details</Trans>}>
+			<dl className={classes.facts} data-testid="support-timeline">
+				{lines.map(({ name, value, hint, testId }) => (
+					<div key={name} className={classes.fact}>
+						<dt>{name}</dt>
+						<dd data-testid={testId}>
+							{hint ? (
+								<Tooltip label={hint} multiline w={260}>
+									<span className={classes.factHint}>{value}</span>
+								</Tooltip>
+							) : (
+								value
+							)}
+						</dd>
+					</div>
+				))}
+			</dl>
+		</SideCard>
 	);
 }
 
-/** Each message under who wrote it, our replies under dembrane's mark; replying writes the next one. */
-function Transcript({ ticket }: { ticket: CustomerTicket }) {
+/** A reply to a solved ticket opens it again, so it never does so unsaid. */
+function Reopens({ resolvedAt }: { resolvedAt: string | null }) {
+	const { full: stamp } = useSupportDates();
+	const when = resolvedAt ? stamp(resolvedAt) : null;
+	return (
+		<Tooltip label={when ? t`Resolved ${when}` : t`Resolved`}>
+			<span className={classes.reopens} data-testid="support-reopens">
+				<ArrowCounterClockwiseIcon size={13} aria-hidden="true" />
+				<Trans>Replying reopens it</Trans>
+			</span>
+		</Tooltip>
+	);
+}
+
+/** The thread and the reply box, with what the ticket is beside them; narrower, that column stacks under. */
+function Body({ ticket }: { ticket: CustomerTicket }) {
 	const draft = useDraft(`reply:${ticket.id}`, { body: "" });
 	const reply = draft.fields.body;
 	const images = draft.images;
@@ -274,7 +260,7 @@ function Transcript({ ticket }: { ticket: CustomerTicket }) {
 		clearErrors();
 		resolve.mutate();
 	};
-	return (
+	const thread = (
 		<>
 			<ol ref={list} aria-label={t`Messages`} className={classes.tx}>
 				{ticket.messages.map((m) => (
@@ -284,7 +270,7 @@ function Transcript({ ticket }: { ticket: CustomerTicket }) {
 						data-us={m.from === "dembrane" || undefined}
 						data-mine={m.mine || undefined}
 					>
-						<SpeakerAvatar message={m} />
+						<SpeakerAvatar message={m} size={32} />
 						<div className={classes.txWho}>
 							<Text size="sm" data-testid="support-author">
 								{authorLabel(m)}
@@ -306,8 +292,11 @@ function Transcript({ ticket }: { ticket: CustomerTicket }) {
 				))}
 			</ol>
 			{resolved && (
-				<div className={classes.activity} data-testid="support-resolved-mark">
-					<span className={classes.dot} aria-hidden="true" />
+				<div
+					className={`${classes.activity} ${classes.solved}`}
+					data-testid="support-resolved-mark"
+				>
+					<ResolvedCheck />
 					<span>
 						<Trans>Marked as solved</Trans>
 					</span>
@@ -319,81 +308,101 @@ function Transcript({ ticket }: { ticket: CustomerTicket }) {
 					)}
 				</div>
 			)}
-			<div className={classes.after}>
-				<div className={classes.replyCard}>
-					<ImageDraftList drafts={images} />
-					<LostImages count={draft.lostImages} />
-					<DraftFields ready={draft.ready}>
-						<Textarea
-							ref={box}
-							aria-label={t`Reply`}
-							placeholder={t`Write a reply`}
-							variant="unstyled"
-							autosize
-							minRows={3}
-							maxRows={12}
-							maxLength={8000}
-							value={reply}
-							onChange={(e) => {
-								draft.set({ body: e.currentTarget.value });
-								setEmpty(false);
-							}}
-							onPaste={images.onPaste}
-						/>
-					</DraftFields>
-					{empty && (
-						<Text
-							size="xs"
-							c="var(--app-danger)"
-							role="alert"
-							data-testid="support-reply-empty"
-						>
-							<Trans>Write a reply first.</Trans>
-						</Text>
-					)}
-					<div className={classes.replyBar}>
-						<Button
-							variant="filled"
-							loading={send.isPending}
-							// A reply landing after Mark as solved would open the ticket again.
-							disabled={resolve.isPending}
-							onClick={submit}
-							data-testid="support-send"
-						>
-							<Trans>Send</Trans>
-						</Button>
-						<span className={classes.attach}>
-							<AddImagesButton drafts={images} variant="subtle" />
-						</span>
+			<ImageDraftList drafts={images} />
+			<LostImages count={draft.lostImages} />
+			<div className={classes.replyCard}>
+				{/* In the box, so a phone's sticky reply card carries it too. */}
+				{resolved && (
+					<div className={classes.replyTop}>
+						<Reopens resolvedAt={ticket.resolved_at} />
 					</div>
-					{sentBefore(send.error) ? (
-						<SentBefore>
-							<Trans>
-								We got your earlier version of this reply. Send again to send
-								this version as a new message.
-							</Trans>
-						</SentBefore>
-					) : (
-						<ErrorNotice
-							error={send.error ?? resolve.error}
-							onRetry={send.error ? submit : markSolved}
-							inSupport
-						/>
-					)}
+				)}
+				<DraftFields ready={draft.ready}>
+					<Textarea
+						ref={box}
+						aria-label={t`Reply`}
+						placeholder={t`Write a reply`}
+						variant="unstyled"
+						className={classes.replyText}
+						autosize
+						minRows={4}
+						maxRows={12}
+						maxLength={8000}
+						value={reply}
+						onChange={(e) => {
+							draft.set({ body: e.currentTarget.value });
+							setEmpty(false);
+						}}
+						onPaste={images.onPaste}
+					/>
+				</DraftFields>
+				<div className={classes.replyBar}>
+					<AddImagesButton drafts={images} variant="subtle" />
+					<Button
+						variant="filled"
+						loading={send.isPending}
+						// A reply landing after Mark as solved would open the ticket again.
+						disabled={resolve.isPending}
+						onClick={submit}
+						data-testid="support-send"
+					>
+						<Trans>Send</Trans>
+					</Button>
 				</div>
+			</div>
+			{empty && (
+				<Text
+					size="xs"
+					c="var(--app-danger)"
+					role="alert"
+					data-testid="support-reply-empty"
+				>
+					<Trans>Write a reply first.</Trans>
+				</Text>
+			)}
+			{sentBefore(send.error) ? (
+				<SentBefore>
+					<Trans>
+						We got your earlier version of this reply. Send again to send this
+						version as a new message.
+					</Trans>
+				</SentBefore>
+			) : (
+				<ErrorNotice
+					error={send.error ?? resolve.error}
+					onRetry={send.error ? submit : markSolved}
+					inSupport
+				/>
+			)}
+		</>
+	);
+	return (
+		<div className={classes.split}>
+			<section aria-label={t`Conversation`} className={classes.mainCol}>
+				{thread}
+			</section>
+			<aside aria-label={t`About this ticket`} className={classes.aside}>
 				{resolved ? (
-					<Text size="sm" c="dimmed" className={classes.solved}>
-						<Trans>This ticket is resolved. A reply opens it again.</Trans>
-					</Text>
+					<SideCard
+						title={
+							<span className={classes.solved}>
+								<ResolvedCheck />
+								<Trans>Solved</Trans>
+							</span>
+						}
+					>
+						{ticket.resolved_at && (
+							<Text size="xs" c="dimmed" data-testid="support-solved-note">
+								{stamp(ticket.resolved_at)}
+							</Text>
+						)}
+					</SideCard>
 				) : (
 					ticket.mine && (
-						<div className={classes.solved}>
-							<Text size="sm" c="dimmed">
-								<Trans>Got your answer?</Trans>
-							</Text>
+						<SideCard title={<Trans>Got your answer?</Trans>}>
 							<Button
 								variant="default"
-								size="xs"
+								leftSection={<CheckIcon size={16} />}
 								loading={resolve.isPending}
 								// A reply on its way would land on a solved ticket and open it again.
 								disabled={send.isPending}
@@ -401,10 +410,11 @@ function Transcript({ ticket }: { ticket: CustomerTicket }) {
 							>
 								<Trans>Mark as solved</Trans>
 							</Button>
-						</div>
+						</SideCard>
 					)
 				)}
-			</div>
-		</>
+				<Facts ticket={ticket} />
+			</aside>
+		</div>
 	);
 }
