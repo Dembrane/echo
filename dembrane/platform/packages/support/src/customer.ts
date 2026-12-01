@@ -300,13 +300,13 @@ type AgentTicket = {
   now: string;
 };
 
-/** The ticket id one call stands for, so its retries meet the ticket it opened. */
+/** The ticket id one call stands for, so its retries meet the ticket it opened: a UUIDv8 from SHA-256. */
 function agentTicketId(i: AgentTicket): string | undefined {
   if (!i.messageId) return undefined;
-  const h = createHash("sha1")
+  const h = createHash("sha256")
     .update(JSON.stringify(["support.agent", i.source, i.requesterUserId, i.messageId, i.body]))
     .digest();
-  h[6] = ((h[6] ?? 0) & 0x0f) | 0x50;
+  h[6] = ((h[6] ?? 0) & 0x0f) | 0x80;
   h[8] = ((h[8] ?? 0) & 0x3f) | 0x80;
   const x = h.subarray(0, 16).toString("hex");
   return `${x.slice(0, 8)}-${x.slice(8, 12)}-${x.slice(12, 16)}-${x.slice(16, 20)}-${x.slice(20)}`;
