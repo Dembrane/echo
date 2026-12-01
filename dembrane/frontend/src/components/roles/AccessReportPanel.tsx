@@ -45,8 +45,8 @@ const accessLabel = (access: AccessRow["access"]) =>
 		support: t`dembrane support visit`,
 	})[access];
 
-/** An address on one line, cut with an ellipsis where it does not fit; hover or tap shows it whole. */
-const Address = ({ value, dimmed }: { value: string; dimmed?: boolean }) => {
+/** A name or address on one line, cut with an ellipsis where it does not fit; hover or tap shows it whole. */
+const Clipped = ({ value, dimmed }: { value: string; dimmed?: boolean }) => {
 	// Held here: the tooltip's own events do not open it on a tap.
 	const [shown, setShown] = useState(false);
 	return (
@@ -150,11 +150,11 @@ const PeopleTable = ({ rows }: { rows: AccessRow[] }) => {
 									<Table.Td>
 										{r.name ? (
 											<>
-												<Text size="sm">{r.name}</Text>
-												<Address value={detail} dimmed />
+												<Clipped value={r.name} />
+												<Clipped value={detail} dimmed />
 											</>
 										) : (
-											<Address value={detail} />
+											<Clipped value={detail} />
 										)}
 									</Table.Td>
 									<Table.Td>
