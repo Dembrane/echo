@@ -13,6 +13,7 @@ import {
   isFreeTier,
   usedThisPeriod,
 } from "@dembrane/allowance";
+import { forgetSessionPolicies } from "@dembrane/auth";
 import {
   BadRequestError,
   ConflictError,
@@ -51,9 +52,11 @@ import {
   liveProjectsIn,
   lockOrgCreate,
   managedOrgTiers,
+  orgSessionPolicy,
   partnerOrgNamesExternalOf,
   pinnedProjects,
   referralLedger,
+  saveOrgSessionPolicy,
   softDeleteMembershipsInOrg,
   updateOrg,
   updateOrgMembership,
@@ -922,6 +925,38 @@ export function orgService(deps: TenancyDeps) {
             ]
           : [],
       );
+    },
+
+    /** The time-outs this org sets for its people; null where it sets none. */
+    async sessionPolicy(who: Signed, orgId: string) {
+      const member = requireOnboarded(who);
+      await requireOrgRole(orgId, member, "admin");
+      const row = await orgSessionPolicy(db, orgId);
+      return {
+        idle_minutes: row?.idle_minutes ?? null,
+        absolute_minutes: row?.absolute_minutes ?? null,
+      };
+    },
+
+    async setSessionPolicy(
+      who: Signed,
+      orgId: string,
+      body: { idle_minutes: number | null; absolute_minutes: number | null },
+    ) {
+      const member = requireOnboarded(who);
+      await requireOrgRole(orgId, member, "admin");
+      const limits = {
+        idle_minutes: body.idle_minutes,
+        absolute_minutes: body.absolute_minutes,
+      };
+      await saveOrgSessionPolicy(db, orgId, {
+        ...limits,
+        updated_by: member.appUserId,
+        updated_at: clock(deps),
+      });
+      // Applies on the next request here; other processes follow within their cache's life.
+      forgetSessionPolicies(db);
+      return limits;
     },
 
     /** The partner's own kickback terms; financial, so admins, owners and billing only. */

@@ -26,9 +26,28 @@ export interface Signed extends Principal {
   readonly staffPolicies?: readonly StaffPolicy[];
 }
 
+/** The session behind a request, as sign-in read it. */
+export interface RequestSession {
+  readonly id: string;
+  readonly userId: string;
+  /** A sign-in still waiting for the person to sign out another device: it is nobody. */
+  readonly held: boolean;
+  readonly userAgent: string | null;
+  readonly createdAt: Date;
+  readonly lastSeenAt: Date | null;
+  readonly lastActiveAt: Date | null;
+}
+
 /** Per-request values every route can read; set by the API's middleware. */
 export type Env = {
-  Variables: { requestId: string; logger: Logger; principal: Signed | null; clientIp: string };
+  Variables: {
+    requestId: string;
+    logger: Logger;
+    principal: Signed | null;
+    clientIp: string;
+    /** Unset until sign-in has read it; null when the request carries no session. */
+    session?: RequestSession | null;
+  };
 };
 
 export type Ctx = Context<Env>;

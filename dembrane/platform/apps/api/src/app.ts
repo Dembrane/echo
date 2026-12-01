@@ -69,6 +69,7 @@ import { correlation } from "./middleware/correlation";
 import { notFound, onError } from "./middleware/errors";
 import { payerMiddleware } from "./middleware/payer";
 import { session } from "./middleware/session";
+import { sessionTimeout } from "./middleware/session-timeout";
 import { systemRoutes } from "./routes/system";
 
 const EMAIL_CODE_LIMIT = { name: "email_code", capacity: 1, windowSeconds: 60 };
@@ -121,6 +122,8 @@ export function buildApp(deps: Deps) {
     await deps.limiter.check(EMAIL_CODE_LIMIT, email);
     await next();
   });
+  // Before sign-in's own routes, so asking who is signed in is held to the time-outs too.
+  app.use("/api/*", sessionTimeout(deps));
   // Sign-in keys its rate limits on the address the API resolved, never on a header the
   // caller sent.
   app.on(["GET", "POST"], "/api/auth/*", (c) => {

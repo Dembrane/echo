@@ -9,6 +9,7 @@ import {
   CreateOrg,
   InviteToOrg,
   PendingInvitesQuery,
+  SessionPolicyBody,
   UpdateOrg,
   UsageQuery,
 } from "./models";
@@ -65,5 +66,11 @@ export function orgRoutes(deps: TenancyDeps) {
       return c.json(await svc.usage(who, id(c), query.month_offset));
     })
     .get(`${org}/projects`, async (c) => c.json(await svc.projects(h.user(c), id(c))))
+    .get(`${org}/session-policy`, async (c) => c.json(await svc.sessionPolicy(h.user(c), id(c))))
+    .put(`${org}/session-policy`, async (c) => {
+      const who = h.user(c);
+      const { body } = await p.validate(c.req, { body: SessionPolicyBody });
+      return c.json(await svc.setSessionPolicy(who, id(c), body.data));
+    })
     .get(`${org}/referral-ledger`, async (c) => c.json(await svc.referralLedger(h.user(c), id(c))));
 }

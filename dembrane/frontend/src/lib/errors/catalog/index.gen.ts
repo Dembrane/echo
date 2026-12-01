@@ -35,6 +35,7 @@ import { rate_limit } from "./rate_limit.gen";
 import { report } from "./report.gen";
 import { request } from "./request.gen";
 import { room } from "./room.gen";
+import { session } from "./session.gen";
 import { staff } from "./staff.gen";
 import { tag } from "./tag.gen";
 import { task } from "./task.gen";
@@ -56,6 +57,7 @@ export const ERROR_CATALOG = {
   ...field,
   ...validation,
   ...auth,
+  ...session,
   ...access,
   ...internal,
   ...rate_limit,
