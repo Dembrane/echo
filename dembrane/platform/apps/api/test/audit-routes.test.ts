@@ -55,6 +55,7 @@ const routes = new Set(
  */
 const OTHER_PARAMS = new Set([
   "action",
+  "batch_id",
   "block",
   "chunk_id",
   "docId",

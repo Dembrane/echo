@@ -841,6 +841,55 @@ run("the organisation audit trail, through the whole API", () => {
     expect(only(removed.entries)).toMatchObject({ action: "role.delete", object_id: id });
   });
 
+  test("what an admin does with deleted data is named; counting a selection is not recorded", async () => {
+    const owner = people.owner;
+    const ws = `/api/v2/workspaces/${harbour.workspace}/deletion`;
+    const org = `/api/v2/orgs/${harbour.org}/deletion`;
+    const batch = newId();
+    for (const [method, path, body, action] of [
+      ["PATCH", `${org}/settings`, { grace_days: 14 }, "deletion.window_change"],
+      [
+        "PATCH",
+        `${ws}/settings`,
+        { metadata_on_destruction: "keep" },
+        "deletion.log_setting_change",
+      ],
+      ["POST", `${ws}/restore`, { type: "conversation", id: batch }, "deletion.restore"],
+      ["POST", `${ws}/restore-batch`, { batch_id: batch }, "deletion.bulk_restore"],
+      ["POST", `${ws}/destroy`, { type: "conversation", id: batch }, "deletion.destroy_now"],
+      [
+        "POST",
+        `${ws}/bulk`,
+        { project_ids: [harbour.project], confirm_count: 99 },
+        "conversation.bulk_delete",
+      ],
+      ["POST", `${org}/workspaces/${harbour.workspace}/restore`, undefined, "workspace.restore"],
+      [
+        "POST",
+        `${org}/workspaces/${harbour.workspace}/destroy`,
+        undefined,
+        "workspace.destroy_now",
+      ],
+      ["GET", `${ws}/log.csv`, undefined, "deletion.log_export"],
+      ["GET", `${org}/log.csv`, undefined, "deletion.log_export"],
+      ["GET", `${ws}/batches/${batch}/statement.pdf`, undefined, "deletion.statement_download"],
+      ["GET", `${org}/batches/${batch}/statement.pdf`, undefined, "deletion.statement_download"],
+    ] as const) {
+      const sent = await send(method, path, { as: owner, body });
+      expect([path, only(sent.entries).action, only(sent.entries).org_id]).toEqual([
+        path,
+        action,
+        harbour.org,
+      ]);
+    }
+    const counted = await send("POST", `${ws}/bulk/preview`, {
+      as: owner,
+      body: { project_ids: [harbour.project] },
+    });
+    expect(counted.res.status).toBe(200);
+    expect(counted.entries).toEqual([]);
+  });
+
   test("nobody edits or removes an entry: the runtime login lacks the right, triggers hold for the owner", async () => {
     const runtimeUrl = new URL(url);
     runtimeUrl.username = ROLE;

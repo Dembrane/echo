@@ -23,6 +23,8 @@ export const EXCLUDED_ROUTES: Readonly<Record<string, string>> = {
   "POST /api/v2/bff/popcorn/:popcorn_id/view/data/latency": "screen timing telemetry",
   "POST /api/agentic/runs/:run_id/stream": "event stream of a run already recorded",
   "DELETE /api/mcp": "stateless protocol housekeeping",
+  "POST /api/v2/workspaces/:workspace_id/deletion/bulk/preview":
+    "a count shown while bulk delete filters are chosen",
 };
 
 /**
@@ -98,6 +100,15 @@ export const ACTIONS: Readonly<Record<string, string>> = {
   "POST /api/v2/agent-access/authorize-requests/:id/deny": "agent_access.grant_deny",
   "PUT /api/v2/orgs/:org_id/audit-retention": "audit.retention_change",
   "PUT /api/v2/admin/orgs/:org_id/audit-hold": "audit.hold_change",
+
+  "PATCH /api/v2/orgs/:org_id/deletion/settings": "deletion.window_change",
+  "PATCH /api/v2/workspaces/:workspace_id/deletion/settings": "deletion.log_setting_change",
+  "POST /api/v2/workspaces/:workspace_id/deletion/restore": "deletion.restore",
+  "POST /api/v2/workspaces/:workspace_id/deletion/restore-batch": "deletion.bulk_restore",
+  "POST /api/v2/workspaces/:workspace_id/deletion/destroy": "deletion.destroy_now",
+  "POST /api/v2/workspaces/:workspace_id/deletion/bulk": "conversation.bulk_delete",
+  "POST /api/v2/orgs/:org_id/deletion/workspaces/:workspace_id/restore": "workspace.restore",
+  "POST /api/v2/orgs/:org_id/deletion/workspaces/:workspace_id/destroy": "workspace.destroy_now",
 
   "POST /api/v2/orgs/:org_id/roles": "role.create",
   "PUT /api/v2/orgs/:org_id/roles/:role_id": "role.update",
@@ -256,6 +267,14 @@ export const AUDITED_READS: Readonly<Record<string, ReadRule>> = {
     repeats: true,
   },
   "GET /api/user-settings/audit-logs/export": { action: "audit.export" },
+  "GET /api/v2/workspaces/:workspace_id/deletion/log.csv": { action: "deletion.log_export" },
+  "GET /api/v2/orgs/:org_id/deletion/log.csv": { action: "deletion.log_export" },
+  "GET /api/v2/workspaces/:workspace_id/deletion/batches/:batch_id/statement.pdf": {
+    action: "deletion.statement_download",
+  },
+  "GET /api/v2/orgs/:org_id/deletion/batches/:batch_id/statement.pdf": {
+    action: "deletion.statement_download",
+  },
   "GET /api/v2/orgs/:org_id/access-report/people.csv": { action: "access_report.export" },
   "GET /api/v2/orgs/:org_id/access-report/permissions.csv": { action: "access_report.export" },
   "GET /api/v2/billing-accounts/:account_id/invoices/:invoice_id/pdf": {
