@@ -58,6 +58,7 @@ export const audit_event = pgTable(
     itemCount: integer("item_count"),
     status: smallint("status").notNull(),
     result: text("result").notNull(),
+    /** A participant's is written shortened (shortAddress); everyone else's whole. */
     ip: text("ip"),
     userAgent: text("user_agent"),
     requestId: text("request_id"),

@@ -507,6 +507,27 @@ run("the organisation audit trail, through the whole API", () => {
     });
   });
 
+  test("a participant's address is stored shortened, a signed-in person's whole", async () => {
+    const path = `/api/participant/projects/${harbour.project}/conversations/initiate`;
+    const body = { name: "PRIVATE-PARTICIPANT", pin: "", source: "PORTAL_AUDIO" };
+    for (const [sent, stored] of [
+      ["198.51.100.123", "198.51.100.0"],
+      ["2001:db8:abcd:12:3456:789a:bcde:f012", "2001:db8:abcd::"],
+    ] as const) {
+      const start = await send("POST", path, { body, headers: { "x-forwarded-for": sent } });
+      expect(start.res.status).toBe(200);
+      expect(only(start.entries)).toMatchObject({ actor_kind: "participant", ip: stored });
+      const [whole] = await sql`select count(*)::int as n from audit_event where ip = ${sent}`;
+      expect(whole?.n).toBe(0);
+    }
+    const signedIn = await send("POST", path, {
+      as: people.member,
+      body,
+      headers: { "x-forwarded-for": "198.51.100.123" },
+    });
+    expect(only(signedIn.entries)).toMatchObject({ actor_kind: "user", ip: "198.51.100.123" });
+  });
+
   test("transcript reads are recorded once while open; downloads every time", async () => {
     const chunks = `/api/v2/bff/conversations/${conversation}/chunks`;
     const first = await send("GET", `${chunks}?fields=id,transcript&limit=10`, {
