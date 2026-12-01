@@ -174,7 +174,7 @@ msgid "{0, plural, one {# offline} other {# offline}}"
 msgstr "{0, plural, one {# desconectada} other {# desconectadas}}"
 
 #. placeholder {0}: account.tasks_waiting
-#: src/routes/organisation/OrganisationRoute.tsx:781
+#: src/routes/organisation/OrganisationRoute.tsx:793
 msgid "{0, plural, one {# open task} other {# open tasks}}"
 msgstr "{0, plural, one {# tarea pendiente} other {# tareas pendientes}}"
 
@@ -262,7 +262,7 @@ msgstr "{0, plural, one {# palabra eliminada} other {# palabras eliminadas}}"
 
 #. placeholder {0}: organisation.workspace_count
 #. placeholder {0}: rows.length
-#: src/routes/organisation/OrganisationRoute.tsx:787
+#: src/routes/organisation/OrganisationRoute.tsx:799
 #: src/routes/admin/AdminSettingsRoute.tsx:1017
 msgid "{0, plural, one {# workspace} other {# workspaces}}"
 msgstr "{0, plural, one {# espacio de trabajo} other {# espacios de trabajo}}"
@@ -374,7 +374,7 @@ msgid "{0} accounts, {1} workspaces, {2} active"
 msgstr "{0} cuentas, {1} espacios de trabajo, {2} activos"
 
 #. placeholder {0}: reached[0].label
-#: src/routes/organisation/OrganisationRoute.tsx:1900
+#: src/routes/organisation/OrganisationRoute.tsx:1912
 msgid "{0} across all"
 msgstr "{0} en todos"
 
@@ -453,8 +453,8 @@ msgstr "{0} aún no está en este espacio de trabajo. Pide a un administrador de
 
 #. placeholder {0}: organisation.name
 #. placeholder {0}: workspace.name
-#: src/routes/organisation/OrganisationRoute.tsx:814
-#: src/routes/organisation/OrganisationRoute.tsx:1706
+#: src/routes/organisation/OrganisationRoute.tsx:826
+#: src/routes/organisation/OrganisationRoute.tsx:1718
 msgid "{0} logo"
 msgstr "Logo de {0}"
 
@@ -825,7 +825,7 @@ msgstr "{m} min"
 #~ msgid "{n} min"
 #~ msgstr "{n} min"
 
-#: src/components/settings/AuditLogsCard.tsx:120
+#: src/components/settings/AuditLogsCard.tsx:376
 msgid "{n} months"
 msgstr "{n} meses"
 
@@ -870,7 +870,7 @@ msgstr "{nextCadence} min"
 msgid "{overflow} more people"
 msgstr "{overflow} personas más"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1536
+#: src/routes/organisation/OrganisationRoute.tsx:1548
 msgid "{overflowPeople} more"
 msgstr "{overflowPeople} más"
 
@@ -882,7 +882,7 @@ msgstr "{overLimit, plural, one {# conversación no cupo en este chat. Inicia ot
 msgid "{pendingInvites} invite(s) pending. Counted once accepted."
 msgstr "{pendingInvites} invitación(es) pendiente(s). Se contarán una vez aceptadas."
 
-#: src/routes/organisation/OrganisationRoute.tsx:793
+#: src/routes/organisation/OrganisationRoute.tsx:805
 msgid "{peopleCount, plural, one {# member} other {# members}}"
 msgstr "{peopleCount, plural, one {# miembro} other {# miembros}}"
 
@@ -890,7 +890,7 @@ msgstr "{peopleCount, plural, one {# miembro} other {# miembros}}"
 msgid "{percent}% used"
 msgstr "{percent} % usado"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1965
+#: src/routes/organisation/OrganisationRoute.tsx:1977
 msgid "{person} will lose access to every workspace in this organisation. Direct-only workspace invites stay intact."
 msgstr "{person} perderá el acceso a todos los espacios de trabajo de esta organización. Las invitaciones directas a espacios de trabajo se mantendrán."
 
@@ -915,7 +915,7 @@ msgstr "{quotes, plural, one {# cita de {name}} other {# citas de {name}}}"
 msgid "{quotes, plural, one {# quote} other {# quotes}}"
 msgstr "{quotes, plural, one {# cita} other {# citas}}"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1911
+#: src/routes/organisation/OrganisationRoute.tsx:1923
 msgid "{r} on {n}"
 msgstr "{r} en {n}"
 
@@ -1297,7 +1297,7 @@ msgstr "Un contexto separado de facturación y titularidad de datos. Se puede tr
 #~ msgid "A series of sessions"
 #~ msgstr "Una serie de sesiones"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1241
+#: src/routes/organisation/OrganisationRoute.tsx:1253
 msgid "A short blurb shown on the organisation overview."
 msgstr "Una breve descripción que se muestra en la vista general de la organización."
 
@@ -1498,8 +1498,8 @@ msgstr "Cuentas con llamadas a la IA"
 #~ msgid "Accounts with AI cost"
 #~ msgstr "Cuentas con costes de IA"
 
-#: src/components/settings/AuditLogsCard.tsx:355
-#: src/components/settings/AuditLogsCard.tsx:425
+#: src/components/settings/AuditLogsCard.tsx:280
+#: src/components/settings/AuditLogsCard.tsx:613
 msgid "Action"
 msgstr "Acción"
 
@@ -1555,14 +1555,14 @@ msgstr "Filtros activos"
 msgid "Activity"
 msgstr "Actividad"
 
-#: src/components/settings/AuditLogsCard.tsx:287
+#: src/components/settings/AuditLogsCard.tsx:545
 msgid "Activity of"
 msgstr "Actividad de"
 
-#: src/routes/organisation/OrganisationRoute.tsx:2196
-#: src/routes/organisation/OrganisationRoute.tsx:2203
-#: src/routes/organisation/OrganisationRoute.tsx:2216
-#: src/routes/organisation/OrganisationRoute.tsx:2239
+#: src/routes/organisation/OrganisationRoute.tsx:2208
+#: src/routes/organisation/OrganisationRoute.tsx:2215
+#: src/routes/organisation/OrganisationRoute.tsx:2228
+#: src/routes/organisation/OrganisationRoute.tsx:2251
 #: src/portal/routes/ParticipantPostConversation.tsx:199
 #: src/components/chat/TagsUpdateSuggestionCard.tsx:190
 #: src/components/billing/BillingManager.tsx:1392
@@ -1574,8 +1574,8 @@ msgstr "Añadir"
 #. placeholder {1}: ws.name
 #. placeholder {2}: displayRole("external")
 #. placeholder {2}: displayRole(roleOpt)
-#: src/routes/organisation/OrganisationRoute.tsx:2186
-#: src/routes/organisation/OrganisationRoute.tsx:2227
+#: src/routes/organisation/OrganisationRoute.tsx:2198
+#: src/routes/organisation/OrganisationRoute.tsx:2239
 msgid "Add {0} to {1} as <0>{2}</0>?"
 msgstr "¿Añadir a {0} a {1} como <0>{2}</0>?"
 
@@ -1700,8 +1700,8 @@ msgid "Add tip"
 msgstr "Añadir consejo"
 
 #. placeholder {0}: ws.name
-#: src/routes/organisation/OrganisationRoute.tsx:2199
-#: src/routes/organisation/OrganisationRoute.tsx:2243
+#: src/routes/organisation/OrganisationRoute.tsx:2211
+#: src/routes/organisation/OrganisationRoute.tsx:2255
 msgid "Add to {0}?"
 msgstr "¿Añadir a {0}?"
 
@@ -1780,7 +1780,7 @@ msgstr "Añadido por un host"
 msgid "Added emails"
 msgstr "E-mails añadidos"
 
-#: src/routes/organisation/OrganisationRoute.tsx:636
+#: src/routes/organisation/OrganisationRoute.tsx:648
 msgid "Added to workspace"
 msgstr "Añadido al espacio de trabajo"
 
@@ -1863,7 +1863,7 @@ msgstr "Administrador"
 msgid "Admin dashboard"
 msgstr "Panel de administrador"
 
-#: src/routes/organisation/OrganisationRoute.tsx:2120
+#: src/routes/organisation/OrganisationRoute.tsx:2132
 msgid "Admin here via organisation role"
 msgstr "Administrador aquí por rol de organización"
 
@@ -1872,12 +1872,12 @@ msgid "Admin, dembrane"
 msgstr "Administrador, dembrane"
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:869
-#: src/routes/organisation/OrganisationRoute.tsx:988
+#: src/routes/organisation/OrganisationRoute.tsx:1000
 #: src/components/project/ProjectUsageAndSharing.tsx:262
 msgid "Admins"
 msgstr "Administradores"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1127
+#: src/routes/organisation/OrganisationRoute.tsx:1139
 msgid "Admins can reach every workspace in this organisation. Members and externals only see the workspaces they've been given access to."
 msgstr "Los administradores pueden acceder a todos los espacios de trabajo de esta organización. Los miembros y externos solo ven aquellos a los que se les ha dado acceso."
 
@@ -1920,7 +1920,7 @@ msgstr "en contra"
 msgid "Against"
 msgstr "En contra"
 
-#: src/components/settings/AuditLogsCard.tsx:486
+#: src/components/settings/AuditLogsCard.tsx:119
 #: src/components/agent-access/OrgAgentAccessPanel.tsx:79
 #: src/components/agent-access/AgentGrantsCard.tsx:86
 msgid "Agent"
@@ -1991,7 +1991,7 @@ msgid "AI this month"
 msgstr "IA de este mes"
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:868
-#: src/routes/organisation/OrganisationRoute.tsx:987
+#: src/routes/organisation/OrganisationRoute.tsx:999
 #: src/routes/admin/AdminSettingsRoute.tsx:1744
 #: src/routes/admin/AdminSettingsRoute.tsx:2414
 #: src/components/workspace/OrganisationUsageRollup.tsx:573
@@ -2010,7 +2010,7 @@ msgstr "Los {0} archivo(s) se subieron correctamente"
 msgid "All {total} texts translated into {language}"
 msgstr "Los {total} textos se han traducido al {language}"
 
-#: src/components/settings/AuditLogsCard.tsx:356
+#: src/components/settings/AuditLogsCard.tsx:614
 msgid "All actions"
 msgstr "Todas las acciones"
 
@@ -2039,7 +2039,7 @@ msgid "All kinds"
 msgstr "Todos los tipos"
 
 #: src/routes/project/ProjectsHome.tsx:343
-#: src/components/settings/AuditLogsCard.tsx:379
+#: src/components/settings/AuditLogsCard.tsx:637
 msgid "All projects"
 msgstr "Todos los proyectos"
 
@@ -2084,7 +2084,7 @@ msgid "All visible conversations selected"
 msgstr "Todas las conversaciones visibles seleccionadas"
 
 #: src/components/workspace/OrganisationProjectsTable.tsx:190
-#: src/components/settings/AuditLogsCard.tsx:369
+#: src/components/settings/AuditLogsCard.tsx:627
 msgid "All workspaces"
 msgstr "Todos los espacios de trabajo"
 
@@ -2777,15 +2777,15 @@ msgstr "Al subir audio, vuelves a la lista de conversaciones."
 msgid "Audio was coming in but stopped. They may have lost connection or locked their phone."
 msgstr "Llegaba señal de audio, pero se ha detenido. Es posible que hayan perdido la conexión o bloqueado el teléfono."
 
-#: src/components/settings/AuditLogsCard.tsx:235
+#: src/components/settings/AuditLogsCard.tsx:493
 msgid "Audit log"
 msgstr "Registro de auditoría"
 
-#: src/components/settings/AuditLogsCard.tsx:217
+#: src/components/settings/AuditLogsCard.tsx:475
 msgid "Audit log exported to CSV"
 msgstr "Registro de auditoría exportado a CSV"
 
-#: src/components/settings/AuditLogsCard.tsx:218
+#: src/components/settings/AuditLogsCard.tsx:476
 msgid "Audit log exported to JSON"
 msgstr "Registro de auditoría exportado a JSON"
 
@@ -2880,7 +2880,7 @@ msgstr "Ausente"
 #: src/routes/project/CreateProjectRoute.tsx:528
 #: src/routes/project/CreateProjectRoute.tsx:767
 #: src/routes/project/report/ProjectReportRoute.tsx:520
-#: src/routes/organisation/OrganisationRoute.tsx:769
+#: src/routes/organisation/OrganisationRoute.tsx:781
 #: src/routes/onboarding/OnboardingRoute.tsx:551
 #: src/routes/auth/Register.tsx:303
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:323
@@ -3051,8 +3051,8 @@ msgstr "Facturado bajo el plan de tu organización, junto con tus otros espacios
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:409
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:871
-#: src/routes/organisation/OrganisationRoute.tsx:912
-#: src/routes/organisation/OrganisationRoute.tsx:990
+#: src/routes/organisation/OrganisationRoute.tsx:924
+#: src/routes/organisation/OrganisationRoute.tsx:1002
 #: src/lib/roles.ts:13
 #: src/features/sidebar/views/org/OrgSettingsView.tsx:66
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:46
@@ -3192,12 +3192,12 @@ msgstr "Llamadas no asociadas a ninguna cuenta"
 #: src/routes/project/ProjectsHome.tsx:462
 #: src/routes/project/CreateProjectRoute.tsx:498
 #: src/routes/project/report/ProjectReportRoute.tsx:290
-#: src/routes/organisation/OrganisationRoute.tsx:1927
-#: src/routes/organisation/OrganisationRoute.tsx:1953
-#: src/routes/organisation/OrganisationRoute.tsx:1976
-#: src/routes/organisation/OrganisationRoute.tsx:2155
-#: src/routes/organisation/OrganisationRoute.tsx:2196
-#: src/routes/organisation/OrganisationRoute.tsx:2238
+#: src/routes/organisation/OrganisationRoute.tsx:1939
+#: src/routes/organisation/OrganisationRoute.tsx:1965
+#: src/routes/organisation/OrganisationRoute.tsx:1988
+#: src/routes/organisation/OrganisationRoute.tsx:2167
+#: src/routes/organisation/OrganisationRoute.tsx:2208
+#: src/routes/organisation/OrganisationRoute.tsx:2250
 #: src/routes/invite/MyInvitesRoute.tsx:80
 #: src/routes/admin/AdminSettingsRoute.tsx:866
 #: src/lib/openConfirm.tsx:54
@@ -3373,7 +3373,7 @@ msgstr "Cambiar"
 
 #. placeholder {0}: displayRole(member.role)
 #. placeholder {1}: displayRole(next)
-#: src/routes/organisation/OrganisationRoute.tsx:1921
+#: src/routes/organisation/OrganisationRoute.tsx:1933
 msgid "Change {person}'s organisation role from <0>{0}</0> to <1>{1}</1>?"
 msgstr "¿Cambiar el rol en la organización de {person} de <0>{0}</0> a <1>{1}</1>?"
 
@@ -3381,7 +3381,7 @@ msgstr "¿Cambiar el rol en la organización de {person} de <0>{0}</0> a <1>{1}<
 #~ msgid "Change {person}'s role on {wsName} from <0>{0}</0> to <1>{1}</1>?"
 #~ msgstr "¿Cambiar el rol de {person} en {wsName} de <0>{0}</0> a <1>{1}</1>?"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1947
+#: src/routes/organisation/OrganisationRoute.tsx:1959
 msgid "Change {person}'s role on {wsName} from <0>{currentLabel}</0> to <1>{nextLabel}</1>?"
 msgstr "¿Cambiar el rol de {person} en {wsName} de <0>{currentLabel}</0> a <1>{nextLabel}</1>?"
 
@@ -3389,7 +3389,7 @@ msgstr "¿Cambiar el rol de {person} en {wsName} de <0>{currentLabel}</0> a <1>{
 msgid "Change anyway"
 msgstr "Cambiar de todos modos"
 
-#: src/routes/organisation/OrganisationRoute.tsx:2119
+#: src/routes/organisation/OrganisationRoute.tsx:2131
 msgid "Change in workspace settings"
 msgstr "Cambiar en los ajustes del espacio de trabajo"
 
@@ -3397,7 +3397,7 @@ msgstr "Cambiar en los ajustes del espacio de trabajo"
 msgid "Change language"
 msgstr "Cambiar idioma"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1929
+#: src/routes/organisation/OrganisationRoute.tsx:1941
 msgid "Change organisation role?"
 msgstr "¿Cambiar el rol en la organización?"
 
@@ -3414,8 +3414,8 @@ msgstr "Cambiar método de pago"
 msgid "change project settings"
 msgstr "cambiar los ajustes del proyecto"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1927
-#: src/routes/organisation/OrganisationRoute.tsx:1953
+#: src/routes/organisation/OrganisationRoute.tsx:1939
+#: src/routes/organisation/OrganisationRoute.tsx:1965
 msgid "Change role"
 msgstr "Cambiar rol"
 
@@ -3430,7 +3430,7 @@ msgstr "Cambia las palabras, lee las pruebas o deja un hallazgo fuera de esta pr
 msgid "Change tier"
 msgstr "Cambiar nivel"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1955
+#: src/routes/organisation/OrganisationRoute.tsx:1967
 msgid "Change workspace role?"
 msgstr "¿Cambiar el rol en el espacio de trabajo?"
 
@@ -4224,7 +4224,7 @@ msgstr "Continuar en dembrane.com"
 msgid "Controls how far charge forces act (higher = more global)"
 msgstr "Controla el alcance de las fuerzas de carga (mayor = más global)"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1746
+#: src/routes/organisation/OrganisationRoute.tsx:1758
 msgid "conversation"
 msgstr "conversación"
 
@@ -4319,7 +4319,7 @@ msgstr "Las etiquetas de las conversaciones son más fáciles de leer."
 msgid "Conversation transcribed"
 msgstr "Conversación transcrita"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1746
+#: src/routes/organisation/OrganisationRoute.tsx:1758
 #: src/components/report/CreateReportForm.tsx:210
 #: src/components/chat/NavigationSuggestionCard.tsx:57
 msgid "conversations"
@@ -4682,7 +4682,7 @@ msgstr "No se pudieron cargar los recuerdos. Recarga para intentarlo de nuevo."
 #~ msgid "Couldn't load organisation ({0})"
 #~ msgstr ""
 
-#: src/routes/organisation/OrganisationRoute.tsx:1002
+#: src/routes/organisation/OrganisationRoute.tsx:1014
 msgid "Couldn't load organisation members. Try refreshing, and if it keeps failing, contact support."
 msgstr "No se pudieron cargar los miembros de la organización. Intenta recargar y, si sigue fallando, contacta con soporte."
 
@@ -4837,7 +4837,7 @@ msgstr "Crear ajustes de voz"
 
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:427
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:788
-#: src/routes/organisation/OrganisationRoute.tsx:1568
+#: src/routes/organisation/OrganisationRoute.tsx:1580
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:99
 msgid "Create workspace"
 msgstr "Crear espacio de trabajo"
@@ -4967,7 +4967,7 @@ msgstr "Conversaciones en checo, respuestas en checo"
 msgid "d̄_adj: {0}"
 msgstr "d̄_adj: {0}"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1270
+#: src/routes/organisation/OrganisationRoute.tsx:1282
 msgid "Danger"
 msgstr "Peligro"
 
@@ -5214,7 +5214,7 @@ msgstr "Eliminado con éxito"
 #~ msgid "Deleting a organisation is a support-assisted operation. Email <0>support@dembrane.com</0> and we'll walk through it with you — all workspaces must be empty and deleted first."
 #~ msgstr "Eliminar una organización requiere la ayuda de soporte. Escribe a <0>support@dembrane.com</0> y te guiaremos en el proceso: todos los espacios de trabajo deben estar vacíos y eliminarse primero."
 
-#: src/routes/organisation/OrganisationRoute.tsx:1273
+#: src/routes/organisation/OrganisationRoute.tsx:1285
 msgid "Deleting an organisation is a support-assisted operation. Email <0>support@dembrane.com</0> and we'll walk through it with you — all workspaces must be empty and deleted first."
 msgstr "Eliminar una organización requiere la ayuda de soporte. Escribe a <0>support@dembrane.com</0> y te guiaremos en el proceso: todos los espacios de trabajo deben estar vacíos y eliminarse primero."
 
@@ -5268,7 +5268,7 @@ msgstr "dembrane no se hace responsable de lo que un tercero haga con ese conten
 msgid "dembrane reads the first 4,000 characters on every answer, so keep the essentials near the top: the people, the places and the question."
 msgstr "dembrane lee los primeros 4.000 caracteres en cada respuesta, así que pon lo esencial arriba: las personas, los lugares y la pregunta."
 
-#: src/components/settings/AuditLogsCard.tsx:481
+#: src/components/settings/AuditLogsCard.tsx:114
 msgid "dembrane staff"
 msgstr "Equipo de dembrane"
 
@@ -5334,7 +5334,7 @@ msgstr "Describe tu sesión en el contexto del proyecto o añade un archivo o en
 #~ msgstr "Describe tu sesión en el contexto del proyecto o añade un enlace, y dembrane sugerirá términos clave."
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1663
-#: src/routes/organisation/OrganisationRoute.tsx:1240
+#: src/routes/organisation/OrganisationRoute.tsx:1252
 #: src/routes/admin/AdminSettingsRoute.tsx:2365
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx:267
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx:333
@@ -5544,7 +5544,7 @@ msgstr "Descargar todas las transcripciones de conversaciones generadas para est
 msgid "Download all transcripts"
 msgstr "Descargar todas las transcripciones"
 
-#: src/components/settings/AuditLogsCard.tsx:265
+#: src/components/settings/AuditLogsCard.tsx:523
 msgid "Download as"
 msgstr "Descargar como"
 
@@ -6158,7 +6158,7 @@ msgstr "Todas las llamadas de IA tasadas, todos los planes"
 msgid "Every week for a year"
 msgstr "Cada semana durante un año"
 
-#: src/components/settings/AuditLogsCard.tsx:345
+#: src/components/settings/AuditLogsCard.tsx:603
 msgid "Everyone"
 msgstr "Todos"
 
@@ -6289,7 +6289,7 @@ msgstr "Explorando"
 #: src/features/sidebar/views/project/ProjectSettingsView.tsx:44
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:60
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:307
-#: src/components/settings/AuditLogsCard.tsx:260
+#: src/components/settings/AuditLogsCard.tsx:518
 #: src/components/project/ProjectExportSection.tsx:18
 msgid "Export"
 msgstr "Exportar"
@@ -6306,8 +6306,8 @@ msgstr "Ampliar 24 h"
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1080
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1111
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1403
-#: src/routes/organisation/OrganisationRoute.tsx:1514
-#: src/routes/organisation/OrganisationRoute.tsx:2025
+#: src/routes/organisation/OrganisationRoute.tsx:1526
+#: src/routes/organisation/OrganisationRoute.tsx:2037
 #: src/routes/organisation/OrganisationExternalView.tsx:62
 #: src/lib/roles.ts:15
 #: src/features/sidebar/views/user/UserHomeView.tsx:116
@@ -6327,7 +6327,7 @@ msgid "External of partner"
 msgstr "Externo del socio"
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:875
-#: src/routes/organisation/OrganisationRoute.tsx:994
+#: src/routes/organisation/OrganisationRoute.tsx:1006
 #: src/components/workspace/UsageCard.tsx:224
 #: src/components/project/ProjectUsageAndSharing.tsx:265
 msgid "Externals"
@@ -6386,7 +6386,7 @@ msgstr "El estado factual no se aplica a este objeto."
 #: src/routes/admin/AdminSettingsRoute.tsx:2416
 #: src/routes/admin/AdminSettingsRoute.tsx:2478
 #: src/features/sidebar/primitives/NavItem.tsx:285
-#: src/components/settings/AuditLogsCard.tsx:78
+#: src/components/settings/AuditLogsCard.tsx:80
 #: src/components/invite/InviteResultsList.tsx:61
 #: src/components/dropzone/UploadConversationDropzone.tsx:913
 #: src/components/billing/BillingManager.tsx:229
@@ -6667,7 +6667,7 @@ msgstr "Filtrar y ordenar"
 msgid "Filter by name or id"
 msgstr "Filtrar por nombre o ID"
 
-#: src/components/settings/AuditLogsCard.tsx:321
+#: src/components/settings/AuditLogsCard.tsx:579
 msgid "Filters"
 msgstr "Filtros"
 
@@ -6742,7 +6742,7 @@ msgstr "Finalizado"
 msgid "Finishing"
 msgstr "Terminando"
 
-#: src/components/settings/AuditLogsCard.tsx:332
+#: src/components/settings/AuditLogsCard.tsx:590
 msgid "First day"
 msgstr "Primer día"
 
@@ -6842,7 +6842,7 @@ msgstr "Por ejemplo: mantén las palabras de los miembros, omite cualquier menci
 msgid "For internal use"
 msgstr "Para uso interno"
 
-#: src/routes/organisation/OrganisationRoute.tsx:923
+#: src/routes/organisation/OrganisationRoute.tsx:935
 msgid "For invoices, a shared contract, to discuss a partnership, or anything custom, email <0>support@dembrane.com</0>."
 msgstr "Para facturas, contratos compartidos, colaboraciones o personalizaciones, escribe a <0>support@dembrane.com</0>."
 
@@ -6928,7 +6928,7 @@ msgstr "Cuota del plan Free"
 #~ msgid "Free plan allows 1 report per workspace"
 #~ msgstr "El plan Free permite 1 informe por espacio de trabajo"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1572
+#: src/routes/organisation/OrganisationRoute.tsx:1584
 msgid "Free plan allows 1 workspace per organisation"
 msgstr "El plan Free permite 1 espacio de trabajo por organización"
 
@@ -7332,7 +7332,7 @@ msgstr "Hola"
 msgid "Hi {firstName}"
 msgstr "Hola, {firstName}"
 
-#: src/components/settings/AuditLogsCard.tsx:525
+#: src/components/settings/AuditLogsCard.tsx:327
 msgid "Hidden"
 msgstr "Oculto"
 
@@ -7366,7 +7366,7 @@ msgstr "Ocultar"
 #~ msgid "Hide data"
 #~ msgstr "Ocultar datos"
 
-#: src/routes/organisation/OrganisationRoute.tsx:2041
+#: src/routes/organisation/OrganisationRoute.tsx:2053
 msgid "Hide detail"
 msgstr "Ocultar detalle"
 
@@ -7855,7 +7855,7 @@ msgid "Invite only"
 msgstr "Solo con invitación"
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:893
-#: src/routes/organisation/OrganisationRoute.tsx:1030
+#: src/routes/organisation/OrganisationRoute.tsx:1042
 msgid "Invite people"
 msgstr "Invitar a personas"
 
@@ -7885,7 +7885,7 @@ msgstr "Invitación enviada."
 msgid "Invite sent. The project is shared once they join."
 msgstr "Invitación enviada. El proyecto se comparte cuando se una."
 
-#: src/routes/organisation/OrganisationRoute.tsx:1032
+#: src/routes/organisation/OrganisationRoute.tsx:1044
 msgid "Invite to a workspace, or just the organisation."
 msgstr "Invita a un espacio de trabajo, o solo a la organización."
 
@@ -7897,7 +7897,7 @@ msgstr "Invita a este espacio de trabajo, o solo a la organización."
 msgid "Invite your team"
 msgstr "Invita a tu equipo"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1362
+#: src/routes/organisation/OrganisationRoute.tsx:1374
 msgid "Invite-only workspace"
 msgstr "Espacio de trabajo solo por invitación"
 
@@ -7935,7 +7935,7 @@ msgstr "Facturación"
 #~ msgid "Invoked by"
 #~ msgstr ""
 
-#: src/components/settings/AuditLogsCard.tsx:434
+#: src/components/settings/AuditLogsCard.tsx:289
 msgid "IP address"
 msgstr "Dirección IP"
 
@@ -8038,23 +8038,23 @@ msgstr "Juan"
 msgid "john@doe.com"
 msgstr "juan@ejemplo.com"
 
-#: src/routes/organisation/OrganisationRoute.tsx:2155
-#: src/routes/organisation/OrganisationRoute.tsx:2161
+#: src/routes/organisation/OrganisationRoute.tsx:2167
+#: src/routes/organisation/OrganisationRoute.tsx:2173
 msgid "Join"
 msgstr "Unirse"
 
 #. placeholder {0}: ws.name
-#: src/routes/organisation/OrganisationRoute.tsx:2149
+#: src/routes/organisation/OrganisationRoute.tsx:2161
 msgid "Join {0} as <0>admin</0>? It'll show in your sidebar right after."
 msgstr "¿Unirte a {0} como <0>administrador</0>? Aparecerá en tu barra lateral justo después."
 
 #. placeholder {0}: ws.name
-#: src/routes/organisation/OrganisationRoute.tsx:2168
+#: src/routes/organisation/OrganisationRoute.tsx:2180
 msgid "Join {0} as an admin first to add others."
 msgstr "Únete a {0} primero como administrador para añadir a otras personas."
 
 #. placeholder {0}: ws.name
-#: src/routes/organisation/OrganisationRoute.tsx:2157
+#: src/routes/organisation/OrganisationRoute.tsx:2169
 msgid "Join {0}?"
 msgstr "¿Unirte a {0}?"
 
@@ -8071,7 +8071,7 @@ msgstr "Unirse como administrador"
 msgid "Join as admin?"
 msgstr "¿Unirse como administrador?"
 
-#: src/routes/organisation/OrganisationRoute.tsx:2173
+#: src/routes/organisation/OrganisationRoute.tsx:2185
 msgid "Join first"
 msgstr "Únete primero"
 
@@ -8111,7 +8111,7 @@ msgstr "Únete a este espacio de trabajo para colaborar en conversaciones, compa
 msgid "Joined {subjectName}"
 msgstr "Te has unido a {subjectName}"
 
-#: src/routes/organisation/OrganisationRoute.tsx:669
+#: src/routes/organisation/OrganisationRoute.tsx:681
 msgid "Joined as admin"
 msgstr "Te has unido como administrador"
 
@@ -8204,7 +8204,7 @@ msgstr "seguir analizando con Popcorn"
 msgid "Keep editing"
 msgstr "Seguir editando"
 
-#: src/components/settings/AuditLogsCard.tsx:119
+#: src/components/settings/AuditLogsCard.tsx:375
 msgid "Keep entries for"
 msgstr "Conservar las entradas durante"
 
@@ -8307,7 +8307,7 @@ msgstr "Última actividad: {lastActiveAt}"
 msgid "Last audio"
 msgstr "Último audio"
 
-#: src/components/settings/AuditLogsCard.tsx:338
+#: src/components/settings/AuditLogsCard.tsx:596
 msgid "Last day"
 msgstr "Último día"
 
@@ -8721,7 +8721,7 @@ msgstr "Cargando la guía del anfitrión"
 msgid "Loading indicators and error messages give clearer feedback."
 msgstr "Los indicadores de carga y los mensajes de error ofrecen una respuesta más clara."
 
-#: src/routes/organisation/OrganisationRoute.tsx:1043
+#: src/routes/organisation/OrganisationRoute.tsx:1055
 msgid "Loading members"
 msgstr "Cargando miembros"
 
@@ -8949,7 +8949,7 @@ msgstr "Gestionar asistentes"
 msgid "Manage billing accounts, payments and workspace upgrade requests."
 msgstr "Gestiona cuentas de facturación, pagos y solicitudes para mejorar espacios de trabajo."
 
-#: src/routes/organisation/OrganisationRoute.tsx:1540
+#: src/routes/organisation/OrganisationRoute.tsx:1552
 msgid "Manage members"
 msgstr "Gestionar miembros"
 
@@ -9168,8 +9168,8 @@ msgstr "miembros"
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:852
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:873
-#: src/routes/organisation/OrganisationRoute.tsx:992
-#: src/routes/organisation/OrganisationRoute.tsx:1496
+#: src/routes/organisation/OrganisationRoute.tsx:1004
+#: src/routes/organisation/OrganisationRoute.tsx:1508
 #: src/features/sidebar/views/workspace/WorkspaceHomeView.tsx:103
 #: src/features/sidebar/views/org/OrgHomeView.tsx:151
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:50
@@ -9568,7 +9568,7 @@ msgstr "Nunca modificado"
 msgid "new"
 msgstr "nuevo"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1779
+#: src/routes/organisation/OrganisationRoute.tsx:1791
 #: src/components/workspace/TierStatusBadge.tsx:38
 msgid "New"
 msgstr "Nuevo"
@@ -9656,7 +9656,7 @@ msgstr "Más recientes primero"
 msgid "Newest First"
 msgstr "Más nuevos primero"
 
-#: src/components/settings/AuditLogsCard.tsx:586
+#: src/components/settings/AuditLogsCard.tsx:709
 #: src/components/release/ReleaseTimeline.tsx:48
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:314
 msgid "Next"
@@ -9685,7 +9685,7 @@ msgstr "Página siguiente"
 msgid "No"
 msgstr "No"
 
-#: src/routes/organisation/OrganisationRoute.tsx:2255
+#: src/routes/organisation/OrganisationRoute.tsx:2267
 msgid "No access"
 msgstr "Sin acceso"
 
@@ -9705,7 +9705,7 @@ msgstr "No se le cobró a ninguna cuenta este mes."
 msgid "No accounts"
 msgstr "No hay cuentas"
 
-#: src/components/settings/AuditLogsCard.tsx:364
+#: src/components/settings/AuditLogsCard.tsx:622
 msgid "No actions found"
 msgstr "No se encontraron acciones"
 
@@ -9849,7 +9849,7 @@ msgstr "Sin valor predeterminado (se aplica la gestión por el cliente)"
 msgid "No end date"
 msgstr "Sin fecha de fin"
 
-#: src/components/settings/AuditLogsCard.tsx:536
+#: src/components/settings/AuditLogsCard.tsx:181
 msgid "No entries match these filters."
 msgstr "Ninguna entrada coincide con estos filtros."
 
@@ -9979,7 +9979,7 @@ msgid "No one is auto-blocked for non-payment. Watch failed charges here and fol
 msgstr "No se bloquea automáticamente a nadie por falta de pago. Revisa aquí los cobros fallidos y haz seguimiento."
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1290
-#: src/routes/organisation/OrganisationRoute.tsx:1108
+#: src/routes/organisation/OrganisationRoute.tsx:1120
 #: src/components/project/ProjectUsageAndSharing.tsx:371
 msgid "No one matches that filter."
 msgstr "Nadie coincide con ese filtro."
@@ -9987,15 +9987,15 @@ msgstr "Nadie coincide con ese filtro."
 #~ msgid "No one on the organisation yet."
 #~ msgstr "Aún no hay nadie en la organización."
 
-#: src/routes/organisation/OrganisationRoute.tsx:1052
+#: src/routes/organisation/OrganisationRoute.tsx:1064
 msgid "No one on the organisation yet. Organisation members appear here once they join a workspace."
 msgstr "Aún no hay nadie en la organización. Los miembros de la organización aparecen aquí en cuanto se unen a un espacio de trabajo."
 
-#: src/routes/organisation/OrganisationRoute.tsx:1014
+#: src/routes/organisation/OrganisationRoute.tsx:1026
 msgid "No one on the organisation yet. Organisation members appear here once they join a workspace. Invites are sent from each workspace's Members tab."
 msgstr "Aún no hay nadie en la organización. Los miembros de la organización aparecen aquí en cuanto se unen a un espacio de trabajo. Las invitaciones se envían desde la pestaña Miembros de cada espacio de trabajo."
 
-#: src/routes/organisation/OrganisationRoute.tsx:1508
+#: src/routes/organisation/OrganisationRoute.tsx:1520
 msgid "No one on this organisation yet."
 msgstr "Aún no hay nadie en esta organización."
 
@@ -10008,7 +10008,7 @@ msgstr "Aún no se ha compartido con nadie"
 msgid "No one's on the workspace yet."
 msgstr "Aún no hay nadie en el espacio de trabajo."
 
-#: src/routes/organisation/OrganisationRoute.tsx:2020
+#: src/routes/organisation/OrganisationRoute.tsx:2032
 msgid "No organisation role. Access via workspace invites."
 msgstr "Sin rol en la organización. Acceso mediante invitaciones al espacio de trabajo."
 
@@ -10105,7 +10105,7 @@ msgstr "No se encontró ningún informe"
 msgid "No reports yet"
 msgstr "Aún no hay informes"
 
-#: src/components/settings/AuditLogsCard.tsx:562
+#: src/components/settings/AuditLogsCard.tsx:685
 msgid "No results"
 msgstr "Sin resultados"
 
@@ -10221,7 +10221,7 @@ msgstr "No se encontraron webhooks"
 msgid "No webhooks yet. Add a webhook to automatically receive conversation data when events happen."
 msgstr "Aún no hay webhooks. Añade un webhook para recibir automáticamente los datos de las conversaciones cuando ocurran eventos."
 
-#: src/routes/organisation/OrganisationRoute.tsx:1897
+#: src/routes/organisation/OrganisationRoute.tsx:1909
 msgid "No workspace access yet"
 msgstr "Aún no hay acceso al espacio de trabajo"
 
@@ -10229,7 +10229,7 @@ msgstr "Aún no hay acceso al espacio de trabajo"
 msgid "No workspace picked. They'll be added to {orgName} and can request workspace access themselves."
 msgstr "No se ha elegido ningún espacio de trabajo. Se les añadirá a {orgName} y podrán solicitar acceso al espacio de trabajo por su cuenta."
 
-#: src/routes/organisation/OrganisationRoute.tsx:2086
+#: src/routes/organisation/OrganisationRoute.tsx:2098
 msgid "No workspace role change. Add this person to the organisation, then re-invite from the workspace."
 msgstr "No hay cambio de rol en el espacio de trabajo. Añade a esta persona a la organización y luego vuelve a invitarla desde el espacio de trabajo."
 
@@ -10445,7 +10445,7 @@ msgstr "Aún no hay nada guardado. El asistente añade notas aquí a medida que 
 msgid "Nothing to suggest from this. Names, places and abbreviations help most."
 msgstr "No hay nada que sugerir con esto. Los nombres, lugares y siglas son lo que más ayuda."
 
-#: src/components/settings/AuditLogsCard.tsx:428
+#: src/components/settings/AuditLogsCard.tsx:283
 msgid "Object"
 msgstr "Objeto"
 
@@ -10534,7 +10534,7 @@ msgstr "Activado"
 msgid "On dembrane-managed billing. Switching to self-serve keeps the tier and shows the customer the checkout to set up card payment."
 msgstr "Con facturación gestionada por dembrane. Cambiar al modo autoservicio mantiene el plan y muestra al cliente la pantalla de pago para configurar la tarjeta."
 
-#: src/components/settings/AuditLogsCard.tsx:138
+#: src/components/settings/AuditLogsCard.tsx:394
 msgid "On hold until {holdUntil}: entries are kept for {holdMonths} months."
 msgstr "Retenido hasta {holdUntil}: las entradas se conservan {holdMonths} meses."
 
@@ -10640,7 +10640,7 @@ msgstr "Solo cambia este ajuste en consulta con la(s) persona(s) responsable(s) 
 msgid "Only images can be attached"
 msgstr "Solo se pueden adjuntar imágenes"
 
-#: src/components/settings/AuditLogsCard.tsx:290
+#: src/components/settings/AuditLogsCard.tsx:548
 msgid "Only me"
 msgstr "Solo yo"
 
@@ -10947,7 +10947,7 @@ msgstr "Organización"
 msgid "create-menu.organisation"
 msgstr "Organización"
 
-#: src/routes/organisation/OrganisationRoute.tsx:455
+#: src/routes/organisation/OrganisationRoute.tsx:467
 msgid "Organisation | dembrane"
 msgstr "Organización | dembrane"
 
@@ -10974,13 +10974,13 @@ msgstr "Miembro de la organización"
 msgid "Organisation members load faster."
 msgstr "Los miembros de la organización cargan más rápido."
 
-#: src/routes/organisation/OrganisationRoute.tsx:1217
+#: src/routes/organisation/OrganisationRoute.tsx:1229
 #: src/routes/onboarding/OnboardingRoute.tsx:820
 #: src/components/organisation/CreateOrganisationModal.tsx:225
 msgid "Organisation name"
 msgstr "Nombre de la organización"
 
-#: src/routes/organisation/OrganisationRoute.tsx:766
+#: src/routes/organisation/OrganisationRoute.tsx:778
 msgid "Organisation not found"
 msgstr "Organización no encontrada"
 
@@ -11142,7 +11142,7 @@ msgstr "completado parcialmente"
 
 #: src/portal/components/start/ParticipantInitiateForm.tsx:136
 #: src/portal/components/start/ParticipantInitiateForm.tsx:197
-#: src/components/settings/AuditLogsCard.tsx:84
+#: src/components/settings/AuditLogsCard.tsx:86
 #: src/components/report/ConversationStatusTable.tsx:56
 msgid "Participant"
 msgstr "Participante"
@@ -11264,7 +11264,7 @@ msgstr "Los participantes reciben un recordatorio para verificar antes de finali
 msgid "Participants will be able to select tags when creating conversations"
 msgstr "Los participantes podrán seleccionar etiquetas al crear conversaciones"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1729
+#: src/routes/organisation/OrganisationRoute.tsx:1741
 msgid "partner"
 msgstr "socio"
 
@@ -11278,7 +11278,7 @@ msgstr "Socio"
 msgid "Partner organisation"
 msgstr "Organización asociada"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1725
+#: src/routes/organisation/OrganisationRoute.tsx:1737
 msgid "Partner workspace, billed on its own and not part of the organisation's plan."
 msgstr "Espacio de trabajo asociado, facturado por separado y no incluido en el plan de la organización."
 
@@ -11430,7 +11430,7 @@ msgstr "Personas, grupos y lo que les importa"
 msgid "Per-recipient results:"
 msgstr "Resultados por destinatario:"
 
-#: src/routes/organisation/OrganisationRoute.tsx:2056
+#: src/routes/organisation/OrganisationRoute.tsx:2068
 msgid "Per-workspace access"
 msgstr "Acceso por espacio de trabajo"
 
@@ -11445,8 +11445,8 @@ msgstr "Periodo"
 #~ msgid "person"
 #~ msgstr "persona"
 
-#: src/components/settings/AuditLogsCard.tsx:344
-#: src/components/settings/AuditLogsCard.tsx:422
+#: src/components/settings/AuditLogsCard.tsx:277
+#: src/components/settings/AuditLogsCard.tsx:602
 msgid "Person"
 msgstr "Persona"
 
@@ -11915,7 +11915,7 @@ msgstr "Vista previa de la PR #{number}"
 msgid "Preview: The quick brown fox jumps over the lazy dog."
 msgstr "Vista previa: El zorro rápido salta sobre el perro perezoso."
 
-#: src/components/settings/AuditLogsCard.tsx:578
+#: src/components/settings/AuditLogsCard.tsx:701
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:305
 msgid "Previous"
 msgstr "Anterior"
@@ -11969,7 +11969,7 @@ msgstr "Privado · solo las personas invitadas pueden ver esto"
 msgid "Private project"
 msgstr "Proyecto privado"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1353
+#: src/routes/organisation/OrganisationRoute.tsx:1365
 #: src/components/workspace/OrganisationUsageRollup.tsx:358
 msgid "Private workspace"
 msgstr "Espacio de trabajo privado"
@@ -12011,7 +12011,7 @@ msgstr "Procesando tu solicitud de retranscripción..."
 msgid "Procurement help"
 msgstr "Ayuda con adquisiciones"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1739
+#: src/routes/organisation/OrganisationRoute.tsx:1751
 msgid "project"
 msgstr "proyecto"
 
@@ -12023,7 +12023,7 @@ msgstr "proyecto"
 #: src/features/sidebar/hooks/useSearchHits.ts:223
 #: src/features/sidebar/hooks/useSearchHits.ts:256
 #: src/components/workspace/OrganisationProjectsTable.tsx:210
-#: src/components/settings/AuditLogsCard.tsx:378
+#: src/components/settings/AuditLogsCard.tsx:636
 msgid "Project"
 msgstr "Proyecto"
 
@@ -12153,7 +12153,7 @@ msgstr "Total mensual previsto"
 msgid "Projected yearly total"
 msgstr "Total anual previsto"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1739
+#: src/routes/organisation/OrganisationRoute.tsx:1751
 #: src/routes/organisation/OrganisationExternalView.tsx:105
 msgid "projects"
 msgstr "proyectos"
@@ -12657,7 +12657,7 @@ msgstr "Refinar muestra la etiqueta correcta y no se puede ejecutar mientras se 
 msgid "Refresh"
 msgstr "Actualizar"
 
-#: src/components/settings/AuditLogsCard.tsx:246
+#: src/components/settings/AuditLogsCard.tsx:504
 msgid "Refresh audit log"
 msgstr "Actualizar el registro de auditoría"
 
@@ -12687,7 +12687,7 @@ msgstr "Podrás actualizar cuando el servicio de lienzo esté listo."
 msgid "Refreshing…"
 msgstr "Actualizando…"
 
-#: src/components/settings/AuditLogsCard.tsx:78
+#: src/components/settings/AuditLogsCard.tsx:80
 msgid "Refused"
 msgstr "Rechazado"
 
@@ -12790,7 +12790,7 @@ msgstr "Recordatorio enviado: el acceso de soporte sigue activo"
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1750
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1817
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1897
-#: src/routes/organisation/OrganisationRoute.tsx:1976
+#: src/routes/organisation/OrganisationRoute.tsx:1988
 #: src/components/settings/WhitelabelLogoCard.tsx:146
 #: src/components/settings/WhitelabelLogoCard.tsx:180
 #: src/components/settings/AccountSettingsCard.tsx:163
@@ -12848,11 +12848,11 @@ msgstr "Eliminar archivo"
 msgid "Remove from chat"
 msgstr "Eliminar del chat"
 
-#: src/routes/organisation/OrganisationRoute.tsx:2274
+#: src/routes/organisation/OrganisationRoute.tsx:2286
 msgid "Remove from organisation"
 msgstr "Eliminar de la organización"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1978
+#: src/routes/organisation/OrganisationRoute.tsx:1990
 msgid "Remove from organisation?"
 msgstr "¿Eliminar de la organización?"
 
@@ -12889,7 +12889,7 @@ msgstr "¿Eliminar este recuerdo?"
 msgid "Removed"
 msgstr "Eliminado"
 
-#: src/routes/organisation/OrganisationRoute.tsx:593
+#: src/routes/organisation/OrganisationRoute.tsx:605
 msgid "Removed from organisation"
 msgstr "Eliminado de la organización"
 
@@ -13283,7 +13283,7 @@ msgstr "Devuelto al análisis"
 msgid "Restoring that wording."
 msgstr "Se está restaurando esa redacción."
 
-#: src/components/settings/AuditLogsCard.tsx:431
+#: src/components/settings/AuditLogsCard.tsx:286
 msgid "Result"
 msgstr "Resultado"
 
@@ -13496,8 +13496,8 @@ msgstr "Rol"
 msgid "Role"
 msgstr "Rol"
 
-#: src/routes/organisation/OrganisationRoute.tsx:543
-#: src/routes/organisation/OrganisationRoute.tsx:568
+#: src/routes/organisation/OrganisationRoute.tsx:555
+#: src/routes/organisation/OrganisationRoute.tsx:580
 msgid "Role changed"
 msgstr "Rol cambiado"
 
@@ -13517,7 +13517,7 @@ msgstr "Estimación aproximada para terminar de transcribir lo pendiente"
 #~ msgid "Roughly how many?"
 #~ msgstr "¿Aproximadamente cuántos?"
 
-#: src/components/settings/AuditLogsCard.tsx:548
+#: src/components/settings/AuditLogsCard.tsx:671
 msgid "Rows per page"
 msgstr "Filas por página"
 
@@ -13650,10 +13650,10 @@ msgstr "Guardar plantilla"
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1526
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1558
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1578
-#: src/routes/organisation/OrganisationRoute.tsx:1207
+#: src/routes/organisation/OrganisationRoute.tsx:1219
 #: src/routes/admin/AdminSettingsRoute.tsx:457
 #: src/components/workspace/WorkspaceDataOwnershipSection.tsx:108
-#: src/components/settings/AuditLogsCard.tsx:128
+#: src/components/settings/AuditLogsCard.tsx:384
 #: src/components/conversation/ConversationDrilldownModal.tsx:155
 msgid "Saved"
 msgstr "Guardado"
@@ -14567,7 +14567,7 @@ msgstr "Mostrar argumentos actuales"
 #~ msgid "Show data"
 #~ msgstr "Mostrar datos"
 
-#: src/routes/organisation/OrganisationRoute.tsx:2041
+#: src/routes/organisation/OrganisationRoute.tsx:2053
 msgid "Show detail"
 msgstr "Mostrar detalles"
 
@@ -14582,7 +14582,7 @@ msgstr "Mostrar todas las etiquetas"
 msgid "Show introduction"
 msgstr "Mostrar introducción"
 
-#: src/components/settings/AuditLogsCard.tsx:388
+#: src/components/settings/AuditLogsCard.tsx:646
 msgid "Show IP addresses"
 msgstr "Mostrar direcciones IP"
 
@@ -14689,7 +14689,7 @@ msgstr "Escaparate"
 msgid "Showing {0} of {1}"
 msgstr "Mostrando {0} de {1}"
 
-#: src/components/settings/AuditLogsCard.tsx:564
+#: src/components/settings/AuditLogsCard.tsx:687
 msgid "Showing {displayFrom}–{displayTo}"
 msgstr "Mostrando {displayFrom}–{displayTo}"
 
@@ -14730,7 +14730,7 @@ msgstr "Se muestra en la parte superior de la pantalla."
 msgid "Shown at the top of the screen. Change it any time."
 msgstr "Se muestra en la parte superior de la pantalla. Cámbialo cuando quieras."
 
-#: src/routes/organisation/OrganisationRoute.tsx:1218
+#: src/routes/organisation/OrganisationRoute.tsx:1230
 msgid "Shown in the organisation header and in email subject lines."
 msgstr "Se muestra en el encabezado de la organización y en los asuntos de los correos."
 
@@ -15302,7 +15302,7 @@ msgstr "Enviado mediante texto"
 msgid "Subscribe to report notifications."
 msgstr "Suscríbete a las notificaciones de informes."
 
-#: src/components/settings/AuditLogsCard.tsx:78
+#: src/components/settings/AuditLogsCard.tsx:80
 msgid "Succeeded"
 msgstr "Correcto"
 
@@ -15493,7 +15493,7 @@ msgid "Switching to another tool"
 msgstr "Me cambio a otra herramienta"
 
 #: src/components/settings/ColorSchemeSettingsCard.tsx:43
-#: src/components/settings/AuditLogsCard.tsx:85
+#: src/components/settings/AuditLogsCard.tsx:87
 msgid "System"
 msgstr "Sistema"
 
@@ -16631,11 +16631,11 @@ msgstr "Esta página es solo para {orgName}. Para obtener tu URL de MCP o gestio
 msgid "This part of the page failed to load. Reloading usually fixes it. If it keeps happening, head back home."
 msgstr "Esta parte de la página no se ha cargado. Recargarla suele solucionarlo. Si sigue pasando, vuelve al inicio."
 
-#: src/routes/organisation/OrganisationRoute.tsx:1917
-#: src/routes/organisation/OrganisationRoute.tsx:1940
-#: src/routes/organisation/OrganisationRoute.tsx:1960
-#: src/routes/organisation/OrganisationRoute.tsx:2190
-#: src/routes/organisation/OrganisationRoute.tsx:2231
+#: src/routes/organisation/OrganisationRoute.tsx:1929
+#: src/routes/organisation/OrganisationRoute.tsx:1952
+#: src/routes/organisation/OrganisationRoute.tsx:1972
+#: src/routes/organisation/OrganisationRoute.tsx:2202
+#: src/routes/organisation/OrganisationRoute.tsx:2243
 msgid "this person"
 msgstr "esta persona"
 
@@ -16887,7 +16887,7 @@ msgstr "Nivel"
 msgid "Tier changed"
 msgstr "Nivel cambiado"
 
-#: src/components/settings/AuditLogsCard.tsx:411
+#: src/components/settings/AuditLogsCard.tsx:201
 #: src/components/report/ScheduleDateTimePicker.tsx:95
 msgid "Time"
 msgstr "Hora"
@@ -17064,7 +17064,7 @@ msgstr "Título basado en temas que describe lo que se discutió"
 #~ msgid "Topics"
 #~ msgstr "Temas"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1742
+#: src/routes/organisation/OrganisationRoute.tsx:1754
 msgid "total"
 msgstr "total"
 
@@ -17469,7 +17469,7 @@ msgid "Undo withdrawal"
 msgstr "Deshacer la retirada"
 
 #: src/routes/admin/aiCostBreakdown.ts:41
-#: src/components/settings/AuditLogsCard.tsx:86
+#: src/components/settings/AuditLogsCard.tsx:88
 #: src/components/project/ProjectSharingModal.tsx:360
 #: src/components/project/ProjectListItem.tsx:97
 #: src/components/project/ProjectListItem.tsx:258
@@ -17487,7 +17487,7 @@ msgid "Unknown device"
 msgstr "Dispositivo desconocido"
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:986
-#: src/routes/organisation/OrganisationRoute.tsx:2003
+#: src/routes/organisation/OrganisationRoute.tsx:2015
 #: src/components/agent-access/OrgAgentAccessPanel.tsx:99
 #: src/components/agent-access/AgentGrantsCard.tsx:127
 msgid "Unknown member"
@@ -17562,7 +17562,7 @@ msgstr "Hasta"
 msgid "until {0}"
 msgstr "hasta el {0}"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1765
+#: src/routes/organisation/OrganisationRoute.tsx:1777
 #: src/features/sidebar/views/workspace/WorkspaceHomeView.tsx:123
 #: src/components/workspace/OrganisationUsageRollup.tsx:848
 #: src/components/workspace/OrganisationProjectsTable.tsx:242
@@ -18304,7 +18304,7 @@ msgstr "No pudimos cobrar a tu método de pago"
 msgid "We couldn't find the page you were looking for. It may have moved."
 msgstr "No encontramos la página que buscabas. Puede que se haya movido."
 
-#: src/routes/organisation/OrganisationRoute.tsx:744
+#: src/routes/organisation/OrganisationRoute.tsx:756
 msgid "We couldn't load this organisation. Try again in a moment."
 msgstr "No pudimos cargar esta organización. Inténtalo de nuevo en unos momentos."
 
@@ -18312,7 +18312,7 @@ msgstr "No pudimos cargar esta organización. Inténtalo de nuevo en unos moment
 msgid "We couldn't load this organisation's usage."
 msgstr "No pudimos cargar el uso de esta organización."
 
-#: src/routes/organisation/OrganisationRoute.tsx:850
+#: src/routes/organisation/OrganisationRoute.tsx:862
 msgid "We couldn't load this organisation's workspaces. Some controls may be missing."
 msgstr "No pudimos cargar los espacios de trabajo de esta organización. Puede que falten algunos controles."
 
@@ -18537,7 +18537,7 @@ msgstr "¿De qué trata, quién participa y dónde? También puedes pegar el ord
 #~ msgid "What is it?"
 #~ msgstr "¿Qué es?"
 
-#: src/components/settings/AuditLogsCard.tsx:239
+#: src/components/settings/AuditLogsCard.tsx:497
 msgid "What people in this organisation did in dembrane."
 msgstr "Lo que las personas de esta organización han hecho en dembrane."
 
@@ -18859,7 +18859,7 @@ msgstr "Preparando tu respuesta..."
 #: src/features/sidebar/hooks/useSearchHits.ts:166
 #: src/components/workspace/OrganisationUsageRollup.tsx:382
 #: src/components/workspace/OrganisationProjectsTable.tsx:215
-#: src/components/settings/AuditLogsCard.tsx:368
+#: src/components/settings/AuditLogsCard.tsx:626
 #: src/components/chat/TemplatesModal.tsx:582
 msgid "Workspace"
 msgstr "Espacio de trabajo"
@@ -18939,7 +18939,7 @@ msgstr "Invitado solo a este espacio de trabajo. No se añade a la organización
 #~ msgid "workspaces"
 #~ msgstr "espacios de trabajo"
 
-#: src/routes/organisation/OrganisationRoute.tsx:1553
+#: src/routes/organisation/OrganisationRoute.tsx:1565
 #: src/routes/admin/AdminSettingsRoute.tsx:1380
 #: src/features/sidebar/views/org/OrgHomeView.tsx:175
 msgid "Workspaces"
@@ -19079,7 +19079,7 @@ msgstr "Ahora puedes subir Notas de Voz de Apple (archivos .qta y .m4a)."
 msgid "You can only upload up to {MAX_FILES} files at a time. Only the first {0} files will be added."
 msgstr "Solo puedes subir hasta {MAX_FILES} archivos a la vez. Solo los primeros {0} archivos se agregarán."
 
-#: src/routes/organisation/OrganisationRoute.tsx:1971
+#: src/routes/organisation/OrganisationRoute.tsx:1983
 msgid "You can re-invite them later from any workspace."
 msgstr "Puedes volver a invitarles más tarde desde cualquier espacio de trabajo."
 
@@ -19244,7 +19244,7 @@ msgstr "Has usado el tiempo de grabación gratuito de este mes. Las nuevas graba
 msgid "You have view-only access to this project, so you can't upload recordings."
 msgstr "Solo tienes acceso de lectura a este proyecto, así que no puedes subir grabaciones."
 
-#: src/routes/organisation/OrganisationRoute.tsx:1588
+#: src/routes/organisation/OrganisationRoute.tsx:1600
 msgid "You haven't joined any workspace in this organisation yet."
 msgstr "Aún no te has unido a ningún espacio de trabajo de esta organización."
 
@@ -19568,7 +19568,7 @@ msgstr "Su nombre"
 msgid "Your name, email and current page are included so we can follow up."
 msgstr "Se incluyen su nombre, su correo y la página actual para que podamos responderle."
 
-#: src/routes/organisation/OrganisationRoute.tsx:915
+#: src/routes/organisation/OrganisationRoute.tsx:927
 msgid "Your organisation is on the free plan by default. One plan covers every workspace, billed per seat once you upgrade."
 msgstr "Tu organización está en el plan Free por defecto. Un solo plan cubre cada espacio de trabajo, facturado por asiento al mejorar de plan."
 
@@ -19670,6 +19670,7 @@ msgid "Your responses"
 msgstr "Tus respuestas"
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:413
+#: src/routes/organisation/OrganisationRoute.tsx:316
 msgid "Your roles"
 msgstr "Tus roles"
 

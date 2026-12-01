@@ -911,7 +911,7 @@ export const ProjectReportRoute = () => {
 						alignItems: "start",
 						display: "grid",
 						gap: "1.5rem",
-						gridTemplateColumns: "240px 1fr",
+						gridTemplateColumns: "240px minmax(0, 1fr)",
 					}}
 					className="report-grid"
 				>
@@ -1335,7 +1335,7 @@ export const ProjectReportRoute = () => {
 			<style>{`
 				@media (max-width: 768px) {
 					.report-grid {
-						grid-template-columns: 1fr !important;
+						grid-template-columns: minmax(0, 1fr) !important;
 					}
 				}
 			`}</style>

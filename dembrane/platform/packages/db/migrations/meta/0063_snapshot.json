@@ -1,6 +1,6 @@
 {
-  "id": "302d9b58-f9a8-4064-9deb-452fc8f827e5",
-  "prevId": "96e97f75-833b-4cf6-a715-3f77f02fc33f",
+  "id": "2c7b44fc-93b2-46fc-ad45-f9ed15695f1a",
+  "prevId": "79e24f0a-1e0f-42f3-899a-8872cc85aafc",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -16284,6 +16284,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "object_name": {
+          "name": "object_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "item_count": {
           "name": "item_count",
           "type": "integer",
@@ -17091,72 +17097,6 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.destruction_notice": {
-      "name": "destruction_notice",
-      "schema": "",
-      "columns": {
-        "kind": {
-          "name": "kind",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "item_id": {
-          "name": "item_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "project_id": {
-          "name": "project_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "noted_at": {
-          "name": "noted_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {
-        "destruction_notice_project_index": {
-          "name": "destruction_notice_project_index",
-          "columns": [
-            {
-              "expression": "project_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {},
-      "compositePrimaryKeys": {
-        "destruction_notice_pkey": {
-          "name": "destruction_notice_pkey",
-          "columns": [
-            "kind",
-            "item_id"
-          ]
-        }
-      },
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "destruction_notice_kind_check": {
-          "name": "destruction_notice_kind_check",
-          "value": "\"destruction_notice\".\"kind\" in ('report', 'analysis_run', 'map')"
-        }
-      },
-      "isRLSEnabled": false
-    },
     "public.destruction_record": {
       "name": "destruction_record",
       "schema": "",
@@ -17265,19 +17205,6 @@
         },
         "metadata": {
           "name": "metadata",
-          "type": "json",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "with_reports": {
-          "name": "with_reports",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
-        },
-        "derived": {
-          "name": "derived",
           "type": "json",
           "primaryKey": false,
           "notNull": false

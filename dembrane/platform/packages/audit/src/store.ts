@@ -2,6 +2,7 @@ import type { Db } from "@dembrane/db";
 import { schema } from "@dembrane/db";
 import { and, asc, desc, eq, gt, gte, inArray, isNull, lt, type SQL, sql } from "drizzle-orm";
 import { currentName } from "./actors";
+import { type ObjectRef, objectNames } from "./names";
 
 const { audit_event: e, audit_retention, org, org_membership, workspace, project } = schema;
 
@@ -18,7 +19,12 @@ export const FILTER_OPTION_DAYS = 90;
  */
 export type ReadScope =
   | { readonly org: string }
-  | { readonly org: null; readonly accountId: string };
+  | {
+      readonly org: null;
+      readonly accountId: string;
+      /** The organisations the person belongs to now: only their objects are named anew. */
+      readonly memberOf?: readonly string[];
+    };
 
 export interface AuditFilter {
   readonly from?: Date | undefined;
@@ -60,10 +66,20 @@ function matching(scope: ReadScope, f: AuditFilter): SQL | undefined {
  */
 const named = (scope: ReadScope) => (scope.org === null ? sql`${e.result} = 'ok'` : sql`true`);
 
+/** The object a reader may have named from the object itself; null for any other entry. */
+function nameable(scope: ReadScope, event: typeof e.$inferSelect): ObjectRef | null {
+  const { orgId, objectType: type, objectId: id } = event;
+  if (!orgId || !type || !id) return null;
+  if (scope.org === null && (event.result !== "ok" || !scope.memberOf?.includes(orgId)))
+    return null;
+  return { orgId, type, id };
+}
+
 export function auditStore(db: Db) {
+  const names = objectNames(db);
   return {
     /** Entries in the order they were written. `after` is the last seq already seen. */
-    page(
+    async page(
       scope: ReadScope,
       f: AuditFilter,
       opts: { limit: number; after?: number | undefined; ascending: boolean },
@@ -74,7 +90,7 @@ export function auditStore(db: Db) {
           : opts.ascending
             ? gt(e.seq, opts.after)
             : lt(e.seq, opts.after);
-      return db
+      const rows = await db
         .select({
           event: e,
           /** Only for dembrane staff, whom some readers are shown by name. */
@@ -89,6 +105,17 @@ export function auditStore(db: Db) {
         .where(and(matching(scope, f), seen))
         .orderBy(opts.ascending ? asc(e.seq) : desc(e.seq))
         .limit(opts.limit);
+      // The name written on the entry, otherwise the object's name as it reads now.
+      const wanted = rows.flatMap(({ event }) =>
+        event.objectName ? [] : (nameable(scope, event) ?? []),
+      );
+      const current = await names.current(wanted);
+      return rows.map((row) => {
+        const ref = nameable(scope, row.event);
+        const written =
+          scope.org !== null || row.event.result === "ok" ? row.event.objectName : null;
+        return { ...row, objectName: written ?? (ref ? current(ref) : null) };
+      });
     },
 
     /** The values of the last FILTER_OPTION_DAYS in the scope, for the filter pickers. */
