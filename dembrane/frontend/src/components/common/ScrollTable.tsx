@@ -10,16 +10,23 @@ import classes from "./ScrollTable.module.css";
  */
 export const ScrollTable = ({
 	minWidth,
+	narrowFirst,
 	children,
 }: {
 	minWidth: number;
+	/** Holds the fixed column to about two fifths of a phone's table. */
+	narrowFirst?: boolean;
 	children: ReactNode;
 }) => {
 	const { i18n } = useLingui();
 	return (
 		<Table.ScrollContainer
 			minWidth={minWidth}
-			className={classes.scroll}
+			className={
+				narrowFirst
+					? `${classes.scroll} ${classes.narrowFirst}`
+					: classes.scroll
+			}
 			// The words are in the interface language, which hyphenation goes by.
 			lang={i18n.locale}
 			// Shown whenever there is more to the side, not only on hover.
