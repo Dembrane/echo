@@ -7,6 +7,7 @@ import {
 	Badge,
 	Button,
 	Center,
+	Divider,
 	Group,
 	Image,
 	Menu,
@@ -304,7 +305,18 @@ function RoleBadgeMenu({
 						{displayRole(role)}
 					</Menu.Item>
 				))}
-				{customOptions.length > 0 && <Menu.Divider />}
+				{customOptions.length > 0 && (
+					<Divider
+						labelPosition="left"
+						my={4}
+						px="xs"
+						label={
+							<Text span size="xs" fw={600}>
+								<Trans>Your roles</Trans>
+							</Text>
+						}
+					/>
+				)}
 				{customOptions.map((o) => (
 					<Menu.Item
 						key={o.value}
