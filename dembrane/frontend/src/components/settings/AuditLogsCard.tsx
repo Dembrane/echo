@@ -60,10 +60,14 @@ const NO_FILTERS = {
 
 const RESULT_COLORS = { denied: "orange", failed: "red", ok: "gray" } as const;
 
+/** Dates follow the interface language; English keeps the browser's own regional order. */
+const dateLocale = () =>
+	i18n.locale.startsWith("en") ? undefined : i18n.locale;
+
 const formatTimestamp = (value: string) => {
 	const date = new Date(value);
 	if (Number.isNaN(date.getTime())) return value;
-	return new Intl.DateTimeFormat(i18n.locale, {
+	return new Intl.DateTimeFormat(dateLocale(), {
 		dateStyle: "medium",
 		timeStyle: "medium",
 	}).format(date);
@@ -101,7 +105,7 @@ const RetentionSetting = ({ orgId }: { orgId: string }) => {
 	const held = data.hold_until !== null && data.hold_until >= today;
 	// A calendar day, read as one in the reader's own time zone.
 	const holdUntil = data.hold_until
-		? new Intl.DateTimeFormat(i18n.locale, { dateStyle: "medium" }).format(
+		? new Intl.DateTimeFormat(dateLocale(), { dateStyle: "medium" }).format(
 				new Date(`${data.hold_until}T00:00:00`),
 			)
 		: null;
