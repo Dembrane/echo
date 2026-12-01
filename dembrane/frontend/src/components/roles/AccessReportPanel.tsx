@@ -46,8 +46,8 @@ const accessLabel = (access: AccessRow["access"]) =>
 		support: t`dembrane support visit`,
 	})[access];
 
-/** An address on one line, cut with an ellipsis where it does not fit; hover or tap shows it whole. */
-const Address = ({ value, dimmed }: { value: string; dimmed?: boolean }) => {
+/** A name or address on one line, cut with an ellipsis where it does not fit; hover or tap shows it whole. */
+const Clipped = ({ value, dimmed }: { value: string; dimmed?: boolean }) => {
 	// Held here: the tooltip's own events do not open it on a tap.
 	const [shown, setShown] = useState(false);
 	return (
@@ -86,9 +86,14 @@ const PeopleTable = ({ rows }: { rows: AccessRow[] }) => {
 		const q = search.trim().toLowerCase();
 		if (!q) return rows;
 		return rows.filter((r) =>
-			[r.name, r.email, r.workspace_name, r.project_name, r.custom_role].some(
-				(v) => v?.toLowerCase().includes(q),
-			),
+			[
+				r.name,
+				r.email,
+				r.dembrane_support ? "dembrane support" : null,
+				r.workspace_name,
+				r.project_name,
+				r.custom_role,
+			].some((v) => v?.toLowerCase().includes(q)),
 		);
 	}, [rows, search]);
 
@@ -137,6 +142,8 @@ const PeopleTable = ({ rows }: { rows: AccessRow[] }) => {
 							const inviter = r.invited_by;
 							const giver = r.granted_by;
 							const ends = date(r.expires_at);
+							// Under the name: the address, or who the person is with.
+							const detail = r.dembrane_support ? t`dembrane support` : r.email;
 							return (
 								<Table.Tr
 									key={`${r.user_id}:${r.workspace_id}:${r.project_id}`}
@@ -144,11 +151,11 @@ const PeopleTable = ({ rows }: { rows: AccessRow[] }) => {
 									<Table.Td>
 										{r.name ? (
 											<>
-												<Text size="sm">{r.name}</Text>
-												<Address value={r.email} dimmed />
+												<Clipped value={r.name} />
+												<Clipped value={detail} dimmed />
 											</>
 										) : (
-											<Address value={r.email} />
+											<Clipped value={detail} />
 										)}
 									</Table.Td>
 									<Table.Td>

@@ -1,3 +1,8 @@
+/* The first column's width on a narrow screen follows the table's own box. */
+.scroll {
+	container-type: inline-size;
+}
+
 .scroll tr > :first-child {
 	position: sticky;
 	left: 0;
@@ -5,15 +10,16 @@
 	background-color: var(--app-background);
 }
 
-/* Narrow screens: the fixed column leaves room for the others. Its text wraps, except what
-   is cut with an ellipsis. */
+/* Narrow screens: the fixed column takes two fifths and leaves the rest to the others. Its
+   text wraps, except what is cut with an ellipsis. */
 @media (max-width: 36em) {
 	.scroll tr > :first-child {
-		width: 9rem;
+		width: 40cqw;
 		overflow-wrap: anywhere;
+		hyphens: auto;
 	}
 
 	.scroll tr > :first-child > * {
-		max-width: 9rem;
+		max-width: calc(40cqw - 2 * var(--table-horizontal-spacing, 0.625rem));
 	}
 }
