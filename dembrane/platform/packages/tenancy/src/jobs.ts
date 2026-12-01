@@ -6,6 +6,7 @@ import { z } from "zod";
 import type { Conn } from "./db";
 import type { TenancyDeps } from "./deps";
 import { expireOverdueSupportMemberships, runDueScheduledTasks } from "./scheduled";
+import { warnExpiringSecrets } from "./sign-in-secret";
 
 /** One rendered email. Retried by the queue until SendGrid accepts it. */
 export const emailJob = defineJob(
@@ -29,6 +30,13 @@ export const scheduledTasksJob = defineJob("tenancy.scheduled-tasks", z.object({
 
 /** Every 15 minutes: end staff support grants whose 24 hours passed but whose revoke row was lost. */
 export const expireSupportJob = defineJob("tenancy.expire-staff-support", z.object({}), {
+  policy: "singleton",
+  retryLimit: 0,
+  expireInSeconds: 5 * 60,
+});
+
+/** Daily: tell admins whose Microsoft sign-in secret runs out within a month, or has. */
+export const signInSecretsJob = defineJob("tenancy.sign-in-secrets", z.object({}), {
   policy: "singleton",
   retryLimit: 0,
   expireInSeconds: 5 * 60,
@@ -82,7 +90,7 @@ export interface TenancyWorkerDeps extends Pick<TenancyDeps, "db" | "jobs" | "da
 }
 
 export function tenancyWorker(deps: TenancyWorkerDeps) {
-  const jobs: JobDefinition[] = [emailJob, scheduledTasksJob, expireSupportJob];
+  const jobs: JobDefinition[] = [emailJob, scheduledTasksJob, expireSupportJob, signInSecretsJob];
   return {
     jobs,
     async register(queue: Queue) {
@@ -103,7 +111,12 @@ export function tenancyWorker(deps: TenancyWorkerDeps) {
         const n = await expireOverdueSupportMemberships(deps);
         if (n) deps.logger.info({ memberships: n }, "overdue staff support ended");
       });
+      await queue.work(signInSecretsJob, { concurrency: 1 }, async () => {
+        const n = await warnExpiringSecrets(deps.db, deps.now?.() ?? new Date());
+        if (n) deps.logger.info({ organisations: n }, "sign-in secret notices sent");
+      });
       await queue.schedule(scheduledTasksJob, "* * * * *", {});
+      await queue.schedule(signInSecretsJob, "0 7 * * *", {});
       await queue.schedule(expireSupportJob, "*/15 * * * *", {});
     },
   };

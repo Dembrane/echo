@@ -8,4 +8,5 @@ export {
   tenancyWorker,
 } from "./jobs";
 export { tenancyRoutes } from "./routes";
+export { notifySecretExpired } from "./sign-in-secret";
 export { lockOrgCreate } from "./storage/orgs";

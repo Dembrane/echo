@@ -437,6 +437,15 @@ export function staffRoutes(deps: StaffRouteDeps) {
     return c.json({ status: "ok", org_id: id, is_partner: body.is_partner });
   });
 
+  // The way out when an organisation's Microsoft setup locks its people out.
+  app.post(`${A}/orgs/:org_id/sign-in/stop-requiring`, async (c) => {
+    const id = c.req.param("org_id");
+    await staff(c, "staff:workspaces", "org.sign_in.stop_requiring", ["org", id]);
+    if (!isUuid(id) || !(await s.stopRequiringSignIn(id)))
+      throw new NotFoundError("sso.not_configured");
+    return c.json({ status: "ok", org_id: id, enforced: false });
+  });
+
   app.post(`${A}/billing-accounts/:account_id/grant-trial`, async (c) => {
     const raw = await v.rawRequest(c.req);
     requireUser(c);
