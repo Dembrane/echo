@@ -314,6 +314,7 @@
         "@dembrane/db": "workspace:*",
         "better-auth": "^1.7.6",
         "drizzle-orm": "^0.45.3",
+        "jose": "^6.2.12",
         "postgres": "^3.4.9",
         "zod": "^4.1.0",
       },

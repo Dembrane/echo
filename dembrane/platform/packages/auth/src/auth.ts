@@ -5,6 +5,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError } from "better-auth/api";
 import { bearer, emailOTP, twoFactor } from "better-auth/plugins";
 import { and, eq } from "drizzle-orm";
+import { type OrgSignInOptions, orgSignIn, refuseOtherProviders } from "./org-sign-in";
 import { DEVICE_ID_HEADER, holdFor, type OnOverlap, oneBrowser, recordHeld } from "./overlap";
 
 export interface AuthOptions {
@@ -50,6 +51,8 @@ export interface AuthOptions {
    * again when they choose another device to sign out. For analytics; never awaited.
    */
   readonly onOverlap?: OnOverlap;
+  /** Sign-in with an organisation's own Microsoft Entra ID tenant (org-sign-in.ts). */
+  readonly orgSignIn?: OrgSignInOptions;
 }
 
 /**
@@ -193,10 +196,17 @@ export function createAuth(opts: AuthOptions) {
       twoFactor({ issuer: "dembrane" }),
       bearer(),
       oneBrowser({ db: opts.db, onOverlap: opts.onOverlap }),
+      orgSignIn(opts.db, {
+        ...opts.orgSignIn,
+        loginURL: opts.orgSignIn?.loginURL ?? `${opts.trustedOrigins[0] ?? opts.baseURL}/login`,
+      }),
     ],
     databaseHooks: {
       user: {
         create: {
+          before: async (user, ctx) => {
+            await refuseOtherProviders(opts.db, ctx?.path, async () => user.email);
+          },
           // Until the contract phase, every user also has the directus_users row the rest
           // of the schema points at. The app_user row is not made here: creating it is what
           // completes onboarding (POST /api/v2/onboarding/complete), which /me reports.
@@ -226,6 +236,14 @@ export function createAuth(opts: AuthOptions) {
           // A sign-in from the dashboard while the account is signed in on two other browsers
           // is created held: it signs nobody in until the person signs out a selected device.
           before: async (session, ctx) => {
+            await refuseOtherProviders(opts.db, ctx?.path, async () => {
+              const [user] = await opts.db
+                .select({ email: schema.auth_user.email })
+                .from(schema.auth_user)
+                .where(eq(schema.auth_user.id, session.userId))
+                .limit(1);
+              return user?.email;
+            });
             const [row] = await opts.db
               .select({ status: schema.directus_users.status })
               .from(schema.directus_users)

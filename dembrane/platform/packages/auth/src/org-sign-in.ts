@@ -1,0 +1,495 @@
+import type { Db } from "@dembrane/db";
+import { schema } from "@dembrane/db";
+import type { BetterAuthPlugin } from "better-auth";
+import {
+  APIError,
+  addOAuthServerContext,
+  createAuthEndpoint,
+  createAuthMiddleware,
+  getSessionFromCtx,
+} from "better-auth/api";
+import { setSessionCookie } from "better-auth/cookies";
+import { generateRandomString, symmetricDecrypt } from "better-auth/crypto";
+import { revokeUnprovenAccountAccess } from "better-auth/db";
+import {
+  createAuthorizationURL,
+  generateState,
+  handleOAuthUserInfo,
+  parseState,
+} from "better-auth/oauth2";
+import { and, eq, inArray, isNull, ne } from "drizzle-orm";
+import { z } from "zod";
+import { DEVICE_ID_HEADER, deviceIdFrom } from "./overlap";
+import {
+  connectionForEmail,
+  connectionOfOrg,
+  domainOfEmail,
+  ownerKeepsPassword,
+  requiresOrgSignIn,
+  type SsoConnection,
+  verifiedDomainsOf,
+} from "./sso/domains";
+import {
+  ENTRA_AUTHORITY,
+  type EntraClaims,
+  entraEndpoints,
+  entraError,
+  entraKeys,
+  exchangeCode,
+  readIdToken,
+  type SsoError,
+} from "./sso/entra";
+
+// Sign-in with an organisation's own Microsoft Entra ID tenant. Every organisation registers
+// the same redirect URI; the server-side state says which connection a callback belongs to.
+// An account is made only for someone who is already invited: Microsoft proves who a person
+// is, never what they may join.
+
+export const ENTRA_PROVIDER_ID = "entra";
+export const ORG_SIGN_IN_CALLBACK_PATH = "/org-sign-in/callback";
+
+const SCOPES = ["openid", "profile", "email"];
+const MANAGERS = ["owner", "admin"];
+// Failures that say something about the connection; the others are about one attempt.
+const NOT_THE_SETUP: readonly SsoError[] = ["cancelled", "link_expired", "idp_unavailable"];
+
+export type OrgSignInEvent =
+  | {
+      readonly type: "signed_in";
+      readonly orgId: string;
+      readonly userId: string;
+      readonly accountCreated: boolean;
+    }
+  | { readonly type: "sign_in_failed"; readonly orgId: string; readonly error: SsoError }
+  | { readonly type: "test_passed"; readonly orgId: string; readonly userId: string }
+  | {
+      readonly type: "test_failed";
+      readonly orgId: string;
+      readonly userId: string;
+      readonly error: SsoError;
+    }
+  /** Microsoft refused the client secret as expired; reported once per secret. */
+  | { readonly type: "secret_expired"; readonly orgId: string };
+
+export interface OrgSignInOptions {
+  /** The dashboard's sign-in page: where a callback that cannot be trusted ends up. */
+  readonly loginURL?: string | undefined;
+  /**
+   * Whether someone without an account may get one: they hold a pending invitation. Unset
+   * creates no accounts.
+   */
+  readonly mayJoin?: (email: string) => Promise<boolean>;
+  /** Told what happened, for the audit trail and notices. Awaited; it must not throw. */
+  readonly onEvent?: (event: OrgSignInEvent) => void | Promise<void>;
+  /** The identity provider's origin. Only tests set it. */
+  readonly authority?: string | undefined;
+}
+
+const flowSchema = z.object({
+  orgId: z.string(),
+  tenantId: z.string(),
+  clientId: z.string(),
+  errorURL: z.string(),
+  deviceId: z.string().nullable(),
+  /** The signed-in admin testing the connection; null for a sign-in. */
+  testUserId: z.string().nullable(),
+});
+
+/** The routes that sign in, or set up signing in, with a password or an emailed code. */
+const PASSWORD_PATHS = new Set(["/sign-in/email", "/request-password-reset", "/forget-password"]);
+const REFUSED_PATHS = new Set([
+  ...PASSWORD_PATHS,
+  "/sign-up/email",
+  "/sign-in/email-otp",
+  "/email-otp/send-verification-otp",
+  "/email-otp/request-password-reset",
+  "/email-otp/reset-password",
+  "/forget-password/email-otp",
+]);
+
+export function ssoRequired(): APIError {
+  return new APIError("FORBIDDEN", {
+    code: "SSO_REQUIRED",
+    message: "Your organisation signs in with Microsoft",
+  });
+}
+
+const withParams = (url: string, params: Record<string, string>) => {
+  const out = new URL(url);
+  for (const [name, value] of Object.entries(params)) out.searchParams.set(name, value);
+  return out.toString();
+};
+
+export function orgSignIn(
+  db: Db,
+  opts: OrgSignInOptions & { loginURL: string },
+): BetterAuthPlugin & { id: "org-sign-in" } {
+  const authority = opts.authority ?? ENTRA_AUTHORITY;
+  const keys = entraKeys(authority);
+  const { app_user, directus_users, org_membership, org_sso_connection } = schema;
+
+  const emit = async (event: OrgSignInEvent) => {
+    await opts.onEvent?.(event);
+  };
+
+  /** The app user of a signed-in owner or admin of the organisation. */
+  async function managerOf(orgId: string, userId: string): Promise<string | null> {
+    const [row] = await db
+      .select({ id: app_user.id })
+      .from(app_user)
+      .innerJoin(org_membership, eq(org_membership.user_id, app_user.id))
+      .where(
+        and(
+          eq(app_user.directus_user_id, userId),
+          eq(org_membership.org_id, orgId),
+          inArray(org_membership.role, MANAGERS),
+          isNull(org_membership.deleted_at),
+        ),
+      )
+      .limit(1);
+    return row?.id ?? null;
+  }
+
+  /** Marks the secret expired and says so once, when it was not already marked. */
+  async function secretExpired(connection: SsoConnection) {
+    const marked = await db
+      .update(org_sso_connection)
+      .set({ status: "secret_expired", lastError: "secret_expired" })
+      .where(
+        and(
+          eq(org_sso_connection.orgId, connection.orgId),
+          eq(org_sso_connection.updatedAt, connection.updatedAt),
+          ne(org_sso_connection.status, "secret_expired"),
+        ),
+      )
+      .returning({ orgId: org_sso_connection.orgId });
+    if (marked.length) await emit({ type: "secret_expired", orgId: connection.orgId });
+  }
+
+  return {
+    id: "org-sign-in",
+    endpoints: {
+      /** Answers about the address's domain only, never about whether the person exists. */
+      orgSignInDiscover: createAuthEndpoint(
+        "/org-sign-in/discover",
+        { method: "POST", body: z.object({ email: z.string().max(320) }) },
+        async (ctx) => {
+          const connection = await connectionForEmail(db, ctx.body.email);
+          if (!connection) return ctx.json({ required: false, start: false });
+          const usable = connection.status === "ok" || connection.status === "secret_expired";
+          return ctx.json({
+            required: connection.enforced,
+            start: connection.enforced || usable,
+          });
+        },
+      ),
+
+      orgSignInStart: createAuthEndpoint(
+        "/org-sign-in/start",
+        {
+          method: "POST",
+          body: z.object({
+            email: z.string().max(320).optional(),
+            orgId: z.uuid().optional(),
+            // Checked against the trusted origins by Better Auth, as every callback URL is.
+            callbackURL: z.string(),
+            errorCallbackURL: z.string().optional(),
+            /** An owner or admin trying the connection; nobody is signed in or created. */
+            test: z.boolean().optional(),
+          }),
+        },
+        async (ctx) => {
+          const { email, orgId, test } = ctx.body;
+          let connection: SsoConnection | null = null;
+          let testUserId: string | null = null;
+          if (test) {
+            const found = await getSessionFromCtx(ctx);
+            const session = found?.session as { held?: boolean } | undefined;
+            if (!found || session?.held) throw new APIError("UNAUTHORIZED");
+            if (!orgId || !(await managerOf(orgId, found.user.id)))
+              throw new APIError("FORBIDDEN", {
+                code: "SSO_NOT_ALLOWED",
+                message: "Organisation admins or owners only",
+              });
+            testUserId = found.user.id;
+            connection = await connectionOfOrg(db, orgId);
+          } else if (email) {
+            connection = await connectionForEmail(db, email);
+          } else if (orgId) {
+            connection = await connectionOfOrg(db, orgId);
+          }
+          if (!connection)
+            throw new APIError("NOT_FOUND", {
+              code: "SSO_NOT_AVAILABLE",
+              message: "Microsoft sign-in is not set up for this address",
+            });
+          const nonce = generateRandomString(32);
+          await addOAuthServerContext({
+            orgSignIn: {
+              orgId: connection.orgId,
+              tenantId: connection.tenantId,
+              clientId: connection.clientId,
+              errorURL: new URL(
+                ctx.body.errorCallbackURL ?? opts.loginURL,
+                opts.loginURL,
+              ).toString(),
+              deviceId: deviceIdFrom(ctx.headers),
+              testUserId,
+            } satisfies z.infer<typeof flowSchema>,
+          });
+          const { state, codeVerifier } = await generateState(ctx, { idTokenNonce: nonce });
+          const url = await createAuthorizationURL({
+            id: ENTRA_PROVIDER_ID,
+            options: { clientId: connection.clientId },
+            authorizationEndpoint: entraEndpoints(authority, connection.tenantId).authorization,
+            redirectURI: `${ctx.context.baseURL}${ORG_SIGN_IN_CALLBACK_PATH}`,
+            state,
+            codeVerifier,
+            nonce,
+            scopes: SCOPES,
+            ...(email && { loginHint: email.trim() }),
+            // An admin testing may be signed in to Microsoft with another account.
+            ...(test && { prompt: "select_account" }),
+          });
+          return ctx.json({ url: url.toString(), redirect: true });
+        },
+      ),
+
+      orgSignInCallback: createAuthEndpoint(
+        ORG_SIGN_IN_CALLBACK_PATH,
+        {
+          method: "GET",
+          query: z.object({
+            code: z.string().optional(),
+            state: z.string().optional(),
+            error: z.string().optional(),
+            error_description: z.string().optional(),
+          }),
+          metadata: { isAction: false },
+        },
+        async (ctx) => {
+          const expired = () =>
+            ctx.redirect(withParams(opts.loginURL, { sso_error: "link_expired" }));
+          // An unknown, used or old state, or one from another browser.
+          const state = await parseState(ctx).catch(() => null);
+          const flow = flowSchema.safeParse(state?.serverContext?.orgSignIn);
+          if (!state || !flow.success || !state.idTokenNonce) throw expired();
+          const { orgId, errorURL, testUserId, deviceId } = flow.data;
+
+          const connection = await connectionOfOrg(db, orgId);
+          let testerAppUserId: string | null = null;
+          if (testUserId) {
+            // The test belongs to the admin who started it, still signed in on this browser.
+            const found = await getSessionFromCtx(ctx);
+            if (found?.user.id === testUserId)
+              testerAppUserId = await managerOf(orgId, testUserId);
+            if (!testerAppUserId) throw expired();
+          }
+
+          const fail = async (error: SsoError, detail?: string) => {
+            ctx.context.logger.warn(`Microsoft sign-in failed: ${error}`, { orgId, detail });
+            if (testUserId) {
+              if (connection && !NOT_THE_SETUP.includes(error))
+                await db
+                  .update(org_sso_connection)
+                  .set({
+                    status: error === "secret_expired" ? "secret_expired" : "failed",
+                    lastError: error,
+                    lastTestedAt: new Date(),
+                    lastTestedBy: testerAppUserId,
+                  })
+                  .where(
+                    and(
+                      eq(org_sso_connection.orgId, orgId),
+                      eq(org_sso_connection.updatedAt, connection.updatedAt),
+                    ),
+                  );
+              await emit({ type: "test_failed", orgId, userId: testUserId, error });
+            } else await emit({ type: "sign_in_failed", orgId, error });
+            return ctx.redirect(
+              withParams(errorURL, { sso_error: error, ...(testUserId && { sso_test: "failed" }) }),
+            );
+          };
+
+          if (!connection) throw await fail("misconfigured", "the connection was removed");
+          // The setup changed between leaving and coming back.
+          if (
+            connection.tenantId !== flow.data.tenantId ||
+            connection.clientId !== flow.data.clientId
+          )
+            throw await fail("link_expired", "the connection changed");
+          const { error, error_description, code } = ctx.query;
+          // What the address bar says is not proof: only the token endpoint marks a secret.
+          if (error) throw await fail(entraError(error, error_description), error);
+          if (!code) throw await fail("misconfigured", "no code");
+
+          const clientSecret = await symmetricDecrypt({
+            key: ctx.context.secretConfig,
+            data: connection.clientSecretEnc,
+          }).catch(() => null);
+          if (!clientSecret) throw await fail("misconfigured", "the stored secret cannot be read");
+          const exchanged = await exchangeCode({
+            authority,
+            tenantId: connection.tenantId,
+            clientId: connection.clientId,
+            clientSecret,
+            code,
+            codeVerifier: state.codeVerifier,
+            redirectURI: `${ctx.context.baseURL}${ORG_SIGN_IN_CALLBACK_PATH}`,
+          });
+          if ("error" in exchanged) {
+            if (exchanged.error === "secret_expired") await secretExpired(connection);
+            throw await fail(exchanged.error, exchanged.detail);
+          }
+          const read = await readIdToken({
+            idToken: exchanged.idToken,
+            keys: keys(connection.tenantId),
+            authority,
+            tenantId: connection.tenantId,
+            clientId: connection.clientId,
+            nonce: state.idTokenNonce,
+          });
+          if ("error" in read) throw await fail(read.error, read.detail);
+
+          const domains = new Set(await verifiedDomainsOf(db, orgId));
+          const verified = (address: string) => domains.has(domainOfEmail(address) ?? "");
+          const email = emailOf(read.claims, verified);
+          if (!email) throw await fail("email_missing");
+          if (!verified(email)) throw await fail("domain_not_verified");
+
+          if (testUserId) {
+            await db
+              .update(org_sso_connection)
+              .set({
+                status: "ok",
+                lastError: null,
+                lastTestedAt: new Date(),
+                lastTestedBy: testerAppUserId,
+              })
+              .where(
+                and(
+                  eq(org_sso_connection.orgId, orgId),
+                  eq(org_sso_connection.updatedAt, connection.updatedAt),
+                ),
+              );
+            await emit({ type: "test_passed", orgId, userId: testUserId });
+            throw ctx.redirect(
+              withParams(new URL(state.callbackURL, opts.loginURL).toString(), { sso_test: "ok" }),
+            );
+          }
+
+          const accountId = `${read.claims.tenantId}:${read.claims.objectId}`;
+          const linked = await ctx.context.internalAdapter.findAccountOwnerByKey({
+            providerId: ENTRA_PROVIDER_ID,
+            accountId,
+          });
+          if (linked?.kind === "orphaned")
+            throw await fail("no_access", "linked to a missing user");
+          // A linked account is found by its directory id, whatever the token's address says,
+          // so the account's own address must be on this organisation's domains too.
+          if (linked && !verified(linked.user.email)) throw await fail("domain_not_verified");
+          const existing =
+            linked?.user ?? (await ctx.context.internalAdapter.findUserByEmail(email))?.user;
+          const invited = existing ? false : Boolean(await opts.mayJoin?.(email));
+          if (!existing && !invited) throw await fail("no_access");
+          if (existing) {
+            const [row] = await db
+              .select({ status: directus_users.status })
+              .from(directus_users)
+              .where(eq(directus_users.id, existing.id))
+              .limit(1);
+            if (["draft", "suspended", "archived"].includes(row?.status ?? ""))
+              throw await fail("account_inactive");
+            // Whoever made an account without proving the address keeps no way into it.
+            if (!linked && !existing.emailVerified) {
+              await revokeUnprovenAccountAccess(ctx, existing.id);
+              // The Directus row loses the same password and turns active, as a reset does.
+              await db
+                .update(directus_users)
+                .set({ password: null, status: "active" })
+                .where(
+                  and(eq(directus_users.id, existing.id), eq(directus_users.status, "unverified")),
+                );
+            }
+          }
+
+          // The browser that started the sign-in, so the limit on browsers per account counts it.
+          if (deviceId) ctx.headers?.set(DEVICE_ID_HEADER, deviceId);
+          const result = await handleOAuthUserInfo(ctx, {
+            userInfo: { id: accountId, email, name: read.claims.name, emailVerified: true },
+            account: { providerId: ENTRA_PROVIDER_ID, accountId },
+            callbackURL: state.callbackURL,
+            disableSignUp: !invited,
+            isTrustedProvider: true,
+            requireExactAccountBinding: true,
+            source: { method: "oauth", oauth: { providerId: ENTRA_PROVIDER_ID } },
+          }).catch((err: unknown) => {
+            // The session hook refuses a suspended or archived account.
+            if (err instanceof APIError && err.statusCode === 403)
+              return { error: "account_inactive" as const, data: null };
+            throw err;
+          });
+          if (result.error || !result.data) {
+            if (result.error === "account_inactive") throw await fail("account_inactive");
+            if (result.error === "signup disabled") throw await fail("no_access");
+            throw await fail("misconfigured", result.error ?? "no session");
+          }
+          await setSessionCookie(ctx, result.data);
+          if (connection.status === "secret_expired")
+            await db
+              .update(org_sso_connection)
+              .set({ status: "ok", lastError: null })
+              .where(eq(org_sso_connection.orgId, orgId));
+          await emit({
+            type: "signed_in",
+            orgId,
+            userId: result.data.user.id,
+            accountCreated: !existing,
+          });
+          throw ctx.redirect(new URL(state.callbackURL, opts.loginURL).toString());
+        },
+      ),
+    },
+    hooks: {
+      before: [
+        {
+          matcher: (context) => REFUSED_PATHS.has(context.path ?? ""),
+          handler: createAuthMiddleware(async (ctx) => {
+            const email = (ctx.body as { email?: unknown } | undefined)?.email;
+            if (typeof email !== "string") return;
+            const connection = await connectionForEmail(db, email);
+            if (!connection?.enforced) return;
+            if (PASSWORD_PATHS.has(ctx.path) && (await ownerKeepsPassword(db, connection, email)))
+              return;
+            throw ssoRequired();
+          }),
+        },
+      ],
+    },
+    rateLimit: [
+      { pathMatcher: (path) => path === "/org-sign-in/discover", window: 60, max: 30 },
+      { pathMatcher: (path) => path === "/org-sign-in/start", window: 60, max: 20 },
+    ],
+  };
+}
+
+/** The `email` claim; the username stands in only when it is an address on a verified domain. */
+function emailOf(claims: EntraClaims, verified: (address: string) => boolean): string | null {
+  if (claims.email) return claims.email;
+  const username = claims.preferredUsername;
+  return username && verified(username) ? username : null;
+}
+
+/**
+ * Sign-ins through another provider (Google) are refused for addresses that must use their
+ * organisation's Microsoft account: before an account is made, and before a session is.
+ */
+export async function refuseOtherProviders(
+  db: Db,
+  path: string | undefined,
+  email: () => Promise<string | undefined>,
+): Promise<void> {
+  if (path !== "/callback/:id" && path !== "/sign-in/social") return;
+  const address = await email();
+  if (address && (await requiresOrgSignIn(db, address))) throw ssoRequired();
+}
