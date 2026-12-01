@@ -224,7 +224,8 @@ export function TicketView({
 					)}
 					<Text size="xs" c="dimmed" miw={0}>
 						#{ticket.number}
-						{requester && ` · ${requester}`} · {placeLabel(ticket)}
+						{requester && ` · ${requester}`}
+						{placeLabel(ticket) && ` · ${placeLabel(ticket)}`}
 						{ticket.workspace_name && ` · ${ticket.workspace_name}`}
 						{` · ${staffSourceLabel(ticket.source)}`}
 						{` · ${t`Opened ${dates.full(ticket.created_at)}`}`}

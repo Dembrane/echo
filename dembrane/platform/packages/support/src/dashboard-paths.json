@@ -38,6 +38,7 @@
   "/settings/agents/authorize",
   "/support",
   "/support/:ticketId",
+  "/support/new",
   "/verify-email",
   "/w/:workspaceId",
   "/w/:workspaceId/home",
