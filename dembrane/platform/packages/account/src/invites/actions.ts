@@ -1,4 +1,9 @@
-import { DrizzleAccessStore, resolveWorkspace, roleHas } from "@dembrane/access";
+import {
+  DrizzleAccessStore,
+  mayGrantRole,
+  normaliseRole,
+  resolveWorkspace,
+} from "@dembrane/access";
 import { BadRequestError, ForbiddenError, NotFoundError } from "@dembrane/core";
 import type { Signed } from "@dembrane/http";
 import { sendEmail } from "../jobs";
@@ -70,7 +75,12 @@ export async function resendInvite(ctx: InviteCtx, who: Signed, inviteId: string
       { appUserId: me.id, directusUserId: who.directusUserId },
       now,
     );
-    stillMayInvite = Boolean(access && roleHas(access.role, "member:invite", access.extra));
+    // A custom role resends only invites it could send today.
+    const invited = normaliseRole(l.invite.role || "member");
+    stillMayInvite = Boolean(
+      access?.policies.has("member:invite") &&
+        (!access.customRole || (invited && mayGrantRole(access, invited))),
+    );
   }
   if (!(stillMayInvite || orgAdmin)) throw new ForbiddenError("invite.resend_forbidden");
   await deps.limiter.check(RESEND_LIMIT, me.id);

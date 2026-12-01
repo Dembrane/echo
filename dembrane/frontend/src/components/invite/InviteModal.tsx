@@ -49,6 +49,7 @@ import {
 	invalidatePendingInvitesEverywhere,
 	orgQueryKeys,
 } from "@/lib/orgQueryKeys";
+import { offers } from "@/lib/roles";
 
 interface Props {
 	opened: boolean;
@@ -241,15 +242,12 @@ export function InviteModal({
 			.map((m) => ({ displayName: m.display_name, email: m.email }));
 	}, [canInviteOrgOnly, orgMembers, me?.email]);
 
-	// Org admins/owners can invite everywhere; workspace admins only to workspaces they admin.
+	// Org admins/owners can invite everywhere; others only where their role may invite.
 	const inviteableWorkspaces = useMemo<InviteableWorkspace[]>(() => {
 		if (canInviteOrgOnly) return allWorkspaces;
 		const myAdminWsIds = new Set(
 			myWorkspaces
-				.filter(
-					(w) =>
-						w.org_id === orgId && (w.role === "admin" || w.role === "owner"),
-				)
+				.filter((w) => w.org_id === orgId && offers(w, "member:invite"))
 				.map((w) => w.id),
 		);
 		return allWorkspaces.filter((w) => myAdminWsIds.has(w.id));

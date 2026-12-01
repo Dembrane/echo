@@ -10,7 +10,7 @@ import { MoveConversationButton } from "@/components/conversation/MoveConversati
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { getConversationContentLink } from "@/lib/api";
-import { isOutsiderRole } from "@/lib/roles";
+import { mayDeleteConversations } from "@/lib/roles";
 import { testId } from "@/lib/testUtils";
 import { useDeleteConversationByIdMutation } from "./hooks";
 
@@ -30,8 +30,7 @@ export const ConversationDangerZone = ({
 	const navigate = useI18nNavigate();
 	const { projectId, workspaceId } = useParams();
 	const { workspace } = useWorkspace();
-	// conversation:delete is held by members and admins, not outsiders.
-	const canDelete = !!workspace && !isOutsiderRole(workspace.role);
+	const canDelete = mayDeleteConversations(workspace);
 	const [confirmOpened, { open: openConfirm, close: closeConfirm }] =
 		useDisclosure(false);
 

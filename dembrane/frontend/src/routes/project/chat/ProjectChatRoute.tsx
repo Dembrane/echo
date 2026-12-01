@@ -84,7 +84,7 @@ import { useLanguage } from "@/hooks/useLanguage";
 import { useLoadNotification } from "@/hooks/useLoadNotification";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { track } from "@/lib/analytics/events";
-import { isReadOnlyRole } from "@/lib/roles";
+import { mayUseChat } from "@/lib/roles";
 import { testId } from "@/lib/testUtils";
 import { resolveChatScreen } from "./chatModeRouting";
 import { isNoAnswer } from "./noAnswer";
@@ -359,7 +359,8 @@ export const ProjectChatRoute = () => {
 	const { workspace } = useWorkspace();
 	// Observers are free, read-only: chat is the upgrade wall. Server denies
 	// chat:use (403); the UI blocks here with a clear path to upgrade.
-	const isObserver = isReadOnlyRole(workspace?.role);
+	// Observers and custom roles without chat see the same wall.
+	const isObserver = !!workspace && !mayUseChat(workspace);
 	const chatQuery = useProjectChat(chatId ?? "");
 	const chatContextQuery = useProjectChatContext(chatId ?? "");
 	const clearChatContextMutation = useClearChatContextMutation();

@@ -3,7 +3,9 @@ import {
 	ChartLineIcon,
 	CreditCardIcon,
 	GearIcon,
+	ListChecksIcon,
 	PlugsConnectedIcon,
+	ShieldCheckIcon,
 } from "@phosphor-icons/react";
 import { useParams } from "react-router";
 import { useV2Me } from "@/hooks/useV2Me";
@@ -36,6 +38,20 @@ export const OrgSettingsView = () => {
 				label={<Trans>General</Trans>}
 				icon={GearIcon}
 			/>
+			{isAdmin && (
+				<NavItem
+					to={`/o/${orgId}/settings/roles`}
+					label={<Trans>Roles</Trans>}
+					icon={ShieldCheckIcon}
+				/>
+			)}
+			{isAdmin && (
+				<NavItem
+					to={`/o/${orgId}/settings/access-report`}
+					label={<Trans>Access report</Trans>}
+					icon={ListChecksIcon}
+				/>
+			)}
 			{canSeeFinancials && (
 				<NavItem
 					to={`/o/${orgId}/settings/usage`}

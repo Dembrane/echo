@@ -3,6 +3,7 @@ import { Hono } from "hono";
 import type { TenancyDeps } from "./deps";
 import { accessRoutes } from "./routes/access";
 import { orgRoutes } from "./routes/orgs";
+import { roleRoutes } from "./routes/roles";
 import { settingsRoutes } from "./routes/settings";
 import { workspaceRoutes } from "./routes/workspaces";
 
@@ -12,5 +13,6 @@ export function tenancyRoutes(deps: TenancyDeps) {
     .route("/", workspaceRoutes(deps))
     .route("/", settingsRoutes(deps))
     .route("/", accessRoutes(deps))
-    .route("/", orgRoutes(deps));
+    .route("/", orgRoutes(deps))
+    .route("/", roleRoutes(deps));
 }

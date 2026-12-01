@@ -12,7 +12,7 @@ import { UpgradeModal } from "@/components/workspace/FeatureGate";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { isFreeTierLimitError } from "@/lib/freeTier";
-import { isAdminRole, isOutsiderRole } from "@/lib/roles";
+import { isAdminRole, isOutsiderRole, offers } from "@/lib/roles";
 import { testId } from "@/lib/testUtils";
 import { ExponentialProgress } from "../common/ExponentialProgress";
 import {
@@ -28,8 +28,12 @@ export const ProjectDangerZone = ({ project }: { project: Project }) => {
 	const { workspaceId } = useParams();
 	const { workspace } = useWorkspace();
 	// Clone needs project:create (no outsiders), delete needs project:delete (admins only).
-	const canClone = !!workspace && !isOutsiderRole(workspace.role);
-	const canDelete = !!workspace && isAdminRole(workspace.role);
+	const canClone = offers(
+		workspace,
+		"project:create",
+		(role) => !isOutsiderRole(role),
+	);
+	const canDelete = offers(workspace, "project:delete");
 
 	const [isCloneModalOpen, { open: openCloneModal, close: closeCloneModal }] =
 		useDisclosure(false);

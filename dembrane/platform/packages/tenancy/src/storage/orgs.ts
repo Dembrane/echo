@@ -1,4 +1,4 @@
-import { schema } from "@dembrane/db";
+import { schema, standingRole } from "@dembrane/db";
 import {
   and,
   asc,
@@ -57,7 +57,7 @@ export async function countExternals(db: Conn, orgId: string) {
       and(
         eq(workspace.org_id, orgId),
         isNull(workspace.deleted_at),
-        eq(workspace_membership.role, "external"),
+        eq(standingRole, "external"),
         isNull(workspace_membership.deleted_at),
         sql`not exists (select 1 from "org_membership" om where om.org_id = ${orgId} and om.user_id = "workspace_membership"."user_id" and om.deleted_at is null)`,
       ),
@@ -166,7 +166,7 @@ export async function partnerOrgNamesExternalOf(db: Conn, userId: string): Promi
     .where(
       and(
         eq(workspace_membership.user_id, userId),
-        eq(workspace_membership.role, "external"),
+        eq(standingRole, "external"),
         isNull(workspace_membership.deleted_at),
         eq(org.is_partner, true),
       ),
@@ -200,7 +200,7 @@ export async function softDeleteMembershipsInOrg(
         isNull(workspace.deleted_at),
         eq(workspace_membership.user_id, userId),
         isNull(workspace_membership.deleted_at),
-        roles ? inArray(workspace_membership.role, [...roles]) : undefined,
+        roles ? inArray(standingRole, [...roles]) : undefined,
       ),
     )
     .orderBy(asc(workspace_membership.id));

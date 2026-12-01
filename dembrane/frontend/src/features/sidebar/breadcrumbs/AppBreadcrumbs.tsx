@@ -99,9 +99,11 @@ const ORG_SECTION_LABELS: Record<string, string> = {
 };
 
 const ORG_SETTINGS_LABELS: Record<string, string> = {
+	"access-report": "Access report",
 	billing: "Billing",
 	general: "General",
 	members: "Members",
+	roles: "Roles",
 	usage: "Usage and tier",
 };
 

@@ -33,17 +33,25 @@
 	}
 }
 
-/* A narrow column (the portal's card): a long label wraps inside its button
-   rather than being cut off. */
-@container (max-width: 279px) {
-	.links :global(.mantine-Button-root) {
-		height: auto;
-		min-height: 48px;
-		padding-block: var(--mantine-spacing-xs);
-	}
+/* A label longer than its button wraps inside it and the button grows, so no
+   language is cut off. A link styled as a button needs the centring a button has. */
+.links :global(.mantine-Button-root) {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	height: auto;
+	min-height: var(--button-height);
+	padding-block: var(--mantine-spacing-xs);
+}
 
-	.links :global(.mantine-Button-label) {
-		white-space: normal;
-		text-align: left;
-	}
+.links :global(.mantine-Button-inner) {
+	flex: 1;
+	height: auto;
+}
+
+.links :global(.mantine-Button-label) {
+	height: auto;
+	white-space: normal;
+	text-align: left;
+	line-height: 1.4;
 }

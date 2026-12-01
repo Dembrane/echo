@@ -1,5 +1,5 @@
 import { shownToOrganisation } from "@dembrane/access";
-import { schema } from "@dembrane/db";
+import { membershipColumns, schema, standingRole } from "@dembrane/db";
 import { and, asc, desc, eq, gte, inArray, isNull, ne, or, type SQL, sql } from "drizzle-orm";
 import { type Conn, isUuid } from "../db";
 
@@ -189,7 +189,7 @@ export async function countOrgWorkspaces(db: Conn, orgId: string, billingAccount
 export async function membershipById(db: Conn, id: string) {
   if (!isUuid(id)) return null;
   const [row] = await db
-    .select()
+    .select(membershipColumns)
     .from(workspace_membership)
     .where(eq(workspace_membership.id, id))
     .limit(1);
@@ -204,7 +204,7 @@ export async function membershipsOfUser(
 ) {
   if (opts.workspaceIds && !opts.workspaceIds.length) return [];
   return db
-    .select()
+    .select(membershipColumns)
     .from(workspace_membership)
     .where(
       and(
@@ -213,7 +213,7 @@ export async function membershipsOfUser(
         opts.workspaceIds
           ? inArray(workspace_membership.workspace_id, [...opts.workspaceIds])
           : undefined,
-        opts.role ? eq(workspace_membership.role, opts.role) : undefined,
+        opts.role ? eq(standingRole, opts.role) : undefined,
       ),
     )
     .orderBy(asc(workspace_membership.id));
@@ -223,7 +223,7 @@ export async function membershipsOfUser(
 export async function activeMembership(db: Conn, workspaceId: string, userId: string) {
   if (!isUuid(workspaceId) || !isUuid(userId)) return null;
   const [row] = await db
-    .select()
+    .select(membershipColumns)
     .from(workspace_membership)
     .where(
       and(
@@ -239,7 +239,7 @@ export async function activeMembership(db: Conn, workspaceId: string, userId: st
 
 export async function allMembershipsForPair(db: Conn, workspaceId: string, userId: string) {
   return db
-    .select()
+    .select(membershipColumns)
     .from(workspace_membership)
     .where(
       and(
@@ -257,14 +257,14 @@ export async function workspaceMembers(
   opts: { includeSupport?: boolean; roles?: readonly string[] } = {},
 ) {
   return db
-    .select()
+    .select(membershipColumns)
     .from(workspace_membership)
     .where(
       and(
         eq(workspace_membership.workspace_id, workspaceId),
         isNull(workspace_membership.deleted_at),
         opts.includeSupport ? undefined : ne(workspace_membership.source, "staff_support"),
-        opts.roles ? inArray(workspace_membership.role, [...opts.roles]) : undefined,
+        opts.roles ? inArray(standingRole, [...opts.roles]) : undefined,
       ),
     )
     .orderBy(asc(workspace_membership.id));
@@ -278,14 +278,14 @@ export async function membershipsIn(
 ) {
   if (!workspaceIds.length || (opts.userIds && !opts.userIds.length)) return [];
   return db
-    .select()
+    .select(membershipColumns)
     .from(workspace_membership)
     .where(
       and(
         inArray(workspace_membership.workspace_id, [...workspaceIds]),
         isNull(workspace_membership.deleted_at),
         opts.userIds ? inArray(workspace_membership.user_id, [...opts.userIds]) : undefined,
-        opts.role ? eq(workspace_membership.role, opts.role) : undefined,
+        opts.role ? eq(standingRole, opts.role) : undefined,
       ),
     )
     .orderBy(asc(workspace_membership.id));
@@ -361,7 +361,7 @@ export async function countManagers(db: Conn, workspaceId: string, roles: readon
     .where(
       and(
         eq(workspace_membership.workspace_id, workspaceId),
-        inArray(workspace_membership.role, [...roles]),
+        inArray(standingRole, [...roles]),
         isNull(workspace_membership.deleted_at),
         ne(workspace_membership.source, "staff_support"),
       ),

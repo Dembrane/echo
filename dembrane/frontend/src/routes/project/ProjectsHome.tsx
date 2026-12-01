@@ -52,7 +52,14 @@ import { useWorkspace } from "@/hooks/useWorkspace";
 import { useWorkspaceProjects } from "@/hooks/useWorkspaceProjects";
 import { WorkspaceAccessDeniedError } from "@/lib/accessDenied";
 import { track } from "@/lib/analytics/events";
-import { isAdminRole, isOutsiderRole, isReadOnlyRole } from "@/lib/roles";
+import {
+	isAdminRole,
+	isOutsiderRole,
+	mayCreateProjects,
+	mayEditProjects,
+	mayPinProjects,
+	offers,
+} from "@/lib/roles";
 import { testId } from "@/lib/testUtils";
 import { formatDurationFromHours } from "@/lib/time";
 
@@ -223,15 +230,16 @@ export const ProjectsHomeRoute = () => {
 		setSelectMode(false);
 	}, [selection]);
 
-	const canManageWorkspace =
-		workspace?.role === "owner" || workspace?.role === "admin";
+	// Selecting several projects is for moving them.
+	const canManageWorkspace = offers(workspace, "project:move");
 	// Outsiders (external + observer) can't create projects or pin; gate the CTAs
 	// up front so we don't lure them into a click that 403s.
 	const isOutsider = isOutsiderRole(workspace?.role);
-	const canCreateProject = !isOutsider && !user.data?.disable_create_project;
-	const canPinOnThisWorkspace = !isOutsider;
+	const canCreateProject =
+		mayCreateProjects(workspace) && !user.data?.disable_create_project;
+	const canPinOnThisWorkspace = mayPinProjects(workspace);
 	// Observers lack project:update; externals keep it.
-	const canEditProjects = !!workspace && !isReadOnlyRole(workspace.role);
+	const canEditProjects = mayEditProjects(workspace);
 	const totallyEmpty =
 		allProjects.length === 0 &&
 		debouncedSearchValue === "" &&

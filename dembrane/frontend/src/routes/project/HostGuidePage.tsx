@@ -55,7 +55,9 @@ import {
 	type ActiveConversation,
 	useLiveConversations,
 } from "@/hooks/useLiveConversations";
+import { useWorkspace } from "@/hooks/useWorkspace";
 import { openConfirm } from "@/lib/openConfirm";
+import { mayEditProjects } from "@/lib/roles";
 
 // ============================================================================
 // DESIGN SYSTEM - the app's roles and type ladder, as inline values because
@@ -579,6 +581,7 @@ const StepRow = ({
 	onContextMenu,
 	onDelete,
 	showDelete,
+	readOnly,
 }: {
 	id: string;
 	number: number;
@@ -588,6 +591,7 @@ const StepRow = ({
 	onContextMenu: (e: React.MouseEvent) => void;
 	onDelete?: () => void;
 	showDelete?: boolean;
+	readOnly?: boolean;
 }) => {
 	const [hovered, setHovered] = useState(false);
 	const [isEditing, setIsEditing] = useState(false);
@@ -623,23 +627,25 @@ const StepRow = ({
 					position: "relative",
 				}}
 			>
-				<div
-					{...attributes}
-					{...listeners}
-					className="no-print"
-					style={{
-						alignItems: "center",
-						cursor: "grab",
-						display: "flex",
-						left: "-24px",
-						opacity: hovered ? 0.4 : 0,
-						position: "absolute",
-						top: "4px",
-						transition: "opacity 0.15s",
-					}}
-				>
-					<DotsSixVerticalIcon size={16} color={colors.graphite} />
-				</div>
+				{!readOnly && (
+					<div
+						{...attributes}
+						{...listeners}
+						className="no-print"
+						style={{
+							alignItems: "center",
+							cursor: "grab",
+							display: "flex",
+							left: "-24px",
+							opacity: hovered ? 0.4 : 0,
+							position: "absolute",
+							top: "4px",
+							transition: "opacity 0.15s",
+						}}
+					>
+						<DotsSixVerticalIcon size={16} color={colors.graphite} />
+					</div>
+				)}
 				<span
 					style={{
 						color: colors.action,
@@ -652,7 +658,7 @@ const StepRow = ({
 					{number}.
 				</span>
 				<span
-					contentEditable
+					contentEditable={!readOnly}
 					suppressContentEditableWarning
 					onFocus={() => setIsEditing(true)}
 					onContextMenu={onContextMenu}
@@ -751,6 +757,7 @@ const TipRow = ({
 	onContextMenu,
 	onDelete,
 	showDelete,
+	readOnly,
 }: {
 	id: string;
 	tip: TipItem | string;
@@ -759,6 +766,7 @@ const TipRow = ({
 	onContextMenu: (e: React.MouseEvent) => void;
 	onDelete?: () => void;
 	showDelete?: boolean;
+	readOnly?: boolean;
 }) => {
 	const [hovered, setHovered] = useState(false);
 	const [isEditing, setIsEditing] = useState(false);
@@ -794,23 +802,25 @@ const TipRow = ({
 					position: "relative",
 				}}
 			>
-				<div
-					{...attributes}
-					{...listeners}
-					className="no-print"
-					style={{
-						alignItems: "center",
-						cursor: "grab",
-						display: "flex",
-						left: "-24px",
-						opacity: hovered ? 0.4 : 0,
-						position: "absolute",
-						top: "4px",
-						transition: "opacity 0.15s",
-					}}
-				>
-					<DotsSixVerticalIcon size={16} color={colors.graphite} />
-				</div>
+				{!readOnly && (
+					<div
+						{...attributes}
+						{...listeners}
+						className="no-print"
+						style={{
+							alignItems: "center",
+							cursor: "grab",
+							display: "flex",
+							left: "-24px",
+							opacity: hovered ? 0.4 : 0,
+							position: "absolute",
+							top: "4px",
+							transition: "opacity 0.15s",
+						}}
+					>
+						<DotsSixVerticalIcon size={16} color={colors.graphite} />
+					</div>
+				)}
 				<span
 					style={{
 						color: colors.action,
@@ -824,7 +834,7 @@ const TipRow = ({
 					•
 				</span>
 				<span
-					contentEditable
+					contentEditable={!readOnly}
 					suppressContentEditableWarning
 					onFocus={() => setIsEditing(true)}
 					onContextMenu={onContextMenu}
@@ -1106,6 +1116,9 @@ export const HostGuidePage = () => {
 		}
 	});
 	const [contextMenu, setContextMenu] = useState<ContextMenuState>(null);
+	const { workspace } = useWorkspace();
+	// The guide is part of the project: readers see and print it as it is.
+	const canEdit = !workspace || mayEditProjects(workspace);
 
 	// Persist live toggle setting
 	useEffect(() => {
@@ -1272,21 +1285,21 @@ export const HostGuidePage = () => {
 	// Debounced autosave; last write wins between hosts
 	const [debouncedData] = useDebouncedValue(data, 800);
 	useEffect(() => {
-		if (!debouncedData || !dirtyRef.current || !projectId) return;
+		if (!debouncedData || !dirtyRef.current || !projectId || !canEdit) return;
 		dirtyRef.current = false;
 		clearLegacyGuide();
 		saveGuideRef.current.mutate({
 			hostGuide: { ...debouncedData, language: langCode },
 			id: projectId,
 		});
-	}, [debouncedData, projectId, langCode, clearLegacyGuide]);
+	}, [debouncedData, projectId, langCode, clearLegacyGuide, canEdit]);
 
 	// Flush a pending edit on leave so edit-and-navigate isn't lost
 	const dataRef = useRef(data);
 	dataRef.current = data;
 	useEffect(
 		() => () => {
-			if (dirtyRef.current && dataRef.current && projectId) {
+			if (dirtyRef.current && dataRef.current && projectId && canEdit) {
 				dirtyRef.current = false;
 				saveGuideRef.current.mutate({
 					hostGuide: { ...dataRef.current, language: langCode },
@@ -1294,7 +1307,7 @@ export const HostGuidePage = () => {
 				});
 			}
 		},
-		[projectId, langCode],
+		[projectId, langCode, canEdit],
 	);
 
 	const editData = (updater: (d: HostGuideData) => HostGuideData) => {
@@ -1396,6 +1409,7 @@ export const HostGuidePage = () => {
 		type: "step" | "tip",
 		index: number,
 	) => {
+		if (!canEdit) return;
 		e.preventDefault();
 		const word = getSelectedWord();
 		setContextMenu({
@@ -1568,22 +1582,24 @@ export const HostGuidePage = () => {
 					>
 						<Trans>Go fullscreen</Trans>
 					</Button>
-					<Button
-						variant="subtle"
-						color="gray"
-						size="xs"
-						onClick={() =>
-							openConfirm({
-								children: t`Your edits to this guide are lost and it goes back to the default text.`,
-								danger: true,
-								labels: { confirm: t`Reset guide` },
-								onConfirm: resetData,
-								title: t`Reset the guide?`,
-							})
-						}
-					>
-						<Trans>Reset</Trans>
-					</Button>
+					{canEdit && (
+						<Button
+							variant="subtle"
+							color="gray"
+							size="xs"
+							onClick={() =>
+								openConfirm({
+									children: t`Your edits to this guide are lost and it goes back to the default text.`,
+									danger: true,
+									labels: { confirm: t`Reset guide` },
+									onConfirm: resetData,
+									title: t`Reset the guide?`,
+								})
+							}
+						>
+							<Trans>Reset</Trans>
+						</Button>
+					)}
 					<Switch
 						checked={showLiveRecordings}
 						onChange={(event) =>
@@ -1591,23 +1607,25 @@ export const HostGuidePage = () => {
 						}
 						label={<Trans>Live recordings</Trans>}
 					/>
-					<Group gap="xs">
-						<Text size="sm" c="dimmed">
-							<Trans>Click to edit</Trans>
-						</Text>
-						<Text size="sm" c="dimmed">
-							·
-						</Text>
-						<Text size="sm" c="dimmed">
-							<Trans>Right-click to highlight</Trans>
-						</Text>
-						<Text size="sm" c="dimmed">
-							·
-						</Text>
-						<Text size="sm" c="dimmed">
-							<Trans>Drag to reorder</Trans>
-						</Text>
-					</Group>
+					{canEdit && (
+						<Group gap="xs">
+							<Text size="sm" c="dimmed">
+								<Trans>Click to edit</Trans>
+							</Text>
+							<Text size="sm" c="dimmed">
+								·
+							</Text>
+							<Text size="sm" c="dimmed">
+								<Trans>Right-click to highlight</Trans>
+							</Text>
+							<Text size="sm" c="dimmed">
+								·
+							</Text>
+							<Text size="sm" c="dimmed">
+								<Trans>Drag to reorder</Trans>
+							</Text>
+						</Group>
+					)}
 				</Group>
 			</Box>
 
@@ -1640,7 +1658,7 @@ export const HostGuidePage = () => {
 						{/* HOW TO RECORD - aligns with QR code top */}
 						<div style={{ marginBottom: space.afterHeadline }}>
 							<span
-								contentEditable
+								contentEditable={canEdit}
 								suppressContentEditableWarning
 								onBlur={(e) => updateTitle((e.target as HTMLElement).innerText)}
 								onKeyDown={(e) => {
@@ -1680,12 +1698,13 @@ export const HostGuidePage = () => {
 										onChange={(v) => updateStep(i, v)}
 										onContextMenu={(e) => handleContextMenu(e, "step", i)}
 										onDelete={() => deleteStep(i)}
-										showDelete={data.steps.length > 1}
+										showDelete={canEdit && data.steps.length > 1}
+										readOnly={!canEdit}
 									/>
 								))}
 							</SortableContext>
 						</DndContext>
-						<AddButton onClick={addStep} label={t`Add step`} />
+						{canEdit && <AddButton onClick={addStep} label={t`Add step`} />}
 
 						{/* TIPS */}
 						<div style={{ marginTop: space.beforeTips }}>
@@ -1717,12 +1736,13 @@ export const HostGuidePage = () => {
 											onChange={(v) => updateTip(i, v)}
 											onContextMenu={(e) => handleContextMenu(e, "tip", i)}
 											onDelete={() => deleteTip(i)}
-											showDelete={data.tips.length > 1}
+											showDelete={canEdit && data.tips.length > 1}
+											readOnly={!canEdit}
 										/>
 									))}
 								</SortableContext>
 							</DndContext>
-							<AddButton onClick={addTip} label={t`Add tip`} />
+							{canEdit && <AddButton onClick={addTip} label={t`Add tip`} />}
 						</div>
 					</div>
 

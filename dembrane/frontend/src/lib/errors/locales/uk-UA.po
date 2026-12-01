@@ -79,7 +79,7 @@ msgid "error.canvas.just_previewed"
 msgstr "Попередній перегляд щойно створено. Зачекайте хвилинку, перш ніж спробувати знову."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:95
+#: src/lib/errors/messages/project.ts:100
 msgid "error.project.pin_order_invalid"
 msgstr "Проєкт можна закріпити на 1-му, 2-му або 3-му місці."
 
@@ -87,6 +87,11 @@ msgstr "Проєкт можна закріпити на 1-му, 2-му або 3-
 #: src/lib/errors/messages/report.ts:5
 msgid "error.report.already_generating"
 msgstr "Звіт для цього проєкту вже створюється. Зачекайте на завершення і спробуйте знову."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts:19
+msgid "error.role.name_taken"
+msgstr "Роль із такою назвою вже існує. Виберіть іншу назву."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/agent_access.ts:24
@@ -99,7 +104,7 @@ msgid "error.workspace.partner_agreement_required"
 msgstr "Прийміть партнерську угоду, щоб продовжити."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:104
+#: src/lib/errors/messages/project.ts:109
 msgid "error.project.privacy_policy_required"
 msgstr "Додайте посилання на вашу політику конфіденційності, щоб використовувати згоду як правову основу."
 
@@ -139,12 +144,12 @@ msgid "error.workspace.admin_joins_directly"
 msgstr "Як адміністратор організації ви можете приєднатися до цього робочого простору напряму, без запиту."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:91
+#: src/lib/errors/messages/project.ts:96
 msgid "error.project.participant_email_off"
 msgstr "Запитувати в учасників їхню електронну пошту зараз неможливо."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:142
+#: src/lib/errors/messages/project.ts:147
 msgid "error.project.share_role_cannot_access"
 msgstr "Учасники з доступом до білінгу не можуть відкривати проєкти. Спочатку призначте їм іншу роль."
 
@@ -204,7 +209,7 @@ msgid "error.analysis.feature_disabled"
 msgstr "Редагування результатів тут недоступне."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:99
+#: src/lib/errors/messages/project.ts:104
 msgid "error.project.privacy_policy_invalid_url"
 msgstr "Введіть посилання на політику конфіденційності, що починається з http:// або https://."
 
@@ -234,9 +239,14 @@ msgid "error.document.field_text_invalid"
 msgstr "Введіть текст для «{label}»."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:128
+#: src/lib/errors/messages/project.ts:133
 msgid "error.project.share_needs_private"
 msgstr "Усі в робочому просторі вже бачать цей проєкт. Зробіть його приватним, щоб поділитися з окремими людьми."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts:23
+msgid "error.role.not_for_externals"
+msgstr "Зовнішні учасники не можуть мати роль, яка керує робочим простором або його оплатою."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/request.ts:9
@@ -262,6 +272,11 @@ msgstr "Завершіть налаштування облікового зап�
 #: src/lib/errors/messages/offer.ts:37
 msgid "error.offer.invoice_part_share"
 msgstr "Дайте частині {part} частку більше нуля."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts:15
+msgid "error.role.name_required"
+msgstr "Дайте ролі назву."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/organisation.ts:28
@@ -304,6 +319,11 @@ msgid "error.conversation.no_summary"
 msgstr "Спочатку створіть підсумок цієї розмови, а потім спробуйте знову."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts:5
+msgid "error.role.in_use"
+msgstr "Цю роль досі мають учасники. Спочатку надайте їм іншу роль, а потім видаліть її."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts:67
 msgid "error.offer.no_charge_total"
 msgstr "Безкоштовно означає нульовий підсумок. Встановіть ціни на 0 або виберіть інший спосіб виставлення рахунку."
@@ -324,9 +344,19 @@ msgid "error.invite.observer_internal_workspace"
 msgstr "Спостерігачі можуть приєднуватися лише до робочих просторів для зовнішніх клієнтів. Виберіть іншу роль."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts:28
+msgid "error.role.not_for_observers"
+msgstr "Спостерігачі зберігають роль спостерігача. Видаліть їх і запросіть знову, щоб надати більше доступу."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/webhook.ts:5
 msgid "error.webhook.invalid_event"
 msgstr "Одна з вибраних подій недоступна. Виберіть події ще раз."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts:45
+msgid "error.role.unknown_permission"
+msgstr "Одного з цих дозволів більше немає. Оновіть сторінку та спробуйте ще раз."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/template.ts:18
@@ -384,12 +414,12 @@ msgid "error.organisation.owner_only"
 msgstr "Це може зробити лише власник організації."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/member.ts:50
+#: src/lib/errors/messages/member.ts:55
 msgid "error.member.owner_changes_owner"
 msgstr "Лише власник може призначити іншого власника або змінити його роль."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/member.ts:55
+#: src/lib/errors/messages/member.ts:60
 msgid "error.member.owner_removes_owner"
 msgstr "Лише власник може видалити іншого власника."
 
@@ -429,7 +459,7 @@ msgid "error.billing.role_required"
 msgstr "Керувати білінгом можуть лише власники, адміністратори та відповідальні за білінг в організації."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:87
+#: src/lib/errors/messages/project.ts:92
 msgid "error.project.not_owner"
 msgstr "Це може зробити лише власник цього проєкту."
 
@@ -459,12 +489,12 @@ msgid "error.project.legal_basis_admin_only"
 msgstr "Лише адміністратори робочого простору можуть змінювати правову основу цього проєкту."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:157
+#: src/lib/errors/messages/project.ts:162
 msgid "error.project.visibility_admin_only"
 msgstr "Лише адміністратори робочого простору можуть змінювати видимість цього проєкту."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:124
+#: src/lib/errors/messages/project.ts:129
 msgid "error.project.share_admin_only"
 msgstr "Лише адміністратори робочого простору можуть ділитися проєктами."
 
@@ -514,6 +544,11 @@ msgid "error.canvas.expiry_too_far"
 msgstr "Виберіть дату завершення протягом наступних 7 днів."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts:41
+msgid "error.role.permissions_required"
+msgstr "Виберіть принаймні один дозвіл."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/project.ts:19
 msgid "error.project.legal_basis_invalid"
 msgstr "Виберіть один із варіантів правової основи."
@@ -539,7 +574,7 @@ msgid "error.memory.invalid_scope"
 msgstr "Виберіть зі списку, для кого призначений цей спогад."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:114
+#: src/lib/errors/messages/project.ts:119
 msgid "error.project.private_requires_tier"
 msgstr "Приватні проєкти доступні на тарифі Innovator і вище. Оновіть тариф, щоб зробити цей проєкт приватним."
 
@@ -579,12 +614,12 @@ msgid "error.chat.conversation_ids_empty"
 msgstr "Виберіть принаймні одну розмову для додавання."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:46
+#: src/lib/errors/messages/project.ts:51
 msgid "error.project.move_none_selected"
 msgstr "Виберіть принаймні один проєкт для переміщення."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:147
+#: src/lib/errors/messages/project.ts:152
 msgid "error.project.sharing_tier_required"
 msgstr "Для надання доступу до приватного проєкту потрібен тариф {tier} або вище."
 
@@ -604,12 +639,17 @@ msgid "error.analysis.invalid_request"
 msgstr "Частину введених даних не вдалося використати. Перевірте їх і спробуйте ще раз."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts:10
+msgid "error.role.missing_prerequisite"
+msgstr "Деякі дозволи потребують інших, які Ви не позначили. Позначте їх також і збережіть знову."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts:5
 msgid "error.workspace.access_request_actioned"
 msgstr "Хтось уже відповів на цей запит."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/member.ts:9
+#: src/lib/errors/messages/member.ts:14
 msgid "error.member.changed_concurrently"
 msgstr "Хтось одночасно змінив це членство. Спробуйте ще раз."
 
@@ -644,7 +684,7 @@ msgid "error.internal.unexpected"
 msgstr "Щось пішло не так із нашого боку. Спробуйте ще раз за мить."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:119
+#: src/lib/errors/messages/project.ts:124
 msgid "error.project.setup_suggestions_unavailable"
 msgstr "Пропозиції зараз недоступні. Ви можете продовжити без них."
 
@@ -669,12 +709,12 @@ msgid "error.account.credentials_invalid"
 msgstr "Цей пароль неправильний. Перевірте його та спробуйте ще раз."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:152
+#: src/lib/errors/messages/project.ts:157
 msgid "error.project.template_unknown"
 msgstr "Такого шаблону проєкту немає. Перезавантажте сторінку й оберіть ще раз."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/member.ts:13
+#: src/lib/errors/messages/member.ts:18
 msgid "error.member.invalid_role"
 msgstr "Ця роль тут недоступна. Виберіть роль зі списку."
 
@@ -974,22 +1014,22 @@ msgid "error.invite.not_for_you"
 msgstr "Це запрошення було надіслано на іншу адресу електронної пошти. Увійдіть під цією адресою, щоб прийняти його."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/member.ts:22
+#: src/lib/errors/messages/member.ts:27
 msgid "error.member.last_admin_remove"
 msgstr "Це останній адміністратор. Спочатку призначте іншого адміністратора, а потім видаліть цього."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/member.ts:17
+#: src/lib/errors/messages/member.ts:22
 msgid "error.member.last_admin"
 msgstr "Це останній адміністратор. Спочатку призначте когось іншого адміністратором або власником."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/member.ts:27
+#: src/lib/errors/messages/member.ts:32
 msgid "error.member.last_owner"
 msgstr "Це останній власник. Спочатку передайте права власності комусь іншому."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/member.ts:31
+#: src/lib/errors/messages/member.ts:36
 msgid "error.member.last_owner_demote"
 msgstr "Це останній власник. Спочатку призначте іншого власника."
 
@@ -1049,6 +1089,11 @@ msgid "error.invite.outsider_is_admin"
 msgstr "Ця людина має роль адміністратора, власника або білінгу у вашій організації, тому не може приєднатися як зовнішній співавтор. Спочатку змініть її роль."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/member.ts:9
+msgid "error.member.beyond_own_permissions"
+msgstr "Ця особа має дозволи, яких у Вас немає, тому Ви не можете змінити її доступ."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/invite.ts:34
 msgid "error.invite.outsider_is_member"
 msgstr "Ця людина вже є учасником вашої організації, тому не може приєднатися як зовнішній співавтор."
@@ -1064,17 +1109,17 @@ msgid "error.room.person_not_found"
 msgstr "Цієї людини тут більше немає."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/member.ts:35
+#: src/lib/errors/messages/member.ts:40
 msgid "error.member.not_found"
 msgstr "Ця людина більше не є учасником. Оновіть сторінку, щоб переглянути актуальний список."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/member.ts:40
+#: src/lib/errors/messages/member.ts:45
 msgid "error.member.not_in_workspace"
 msgstr "Ця людина не є учасником цього робочого простору. Оновіть сторінку, щоб переглянути актуальний список."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:137
+#: src/lib/errors/messages/project.ts:142
 msgid "error.project.share_not_member"
 msgstr "Цієї людини ще немає в робочому просторі. Спочатку запросіть її до нього."
 
@@ -1109,12 +1154,12 @@ msgid "error.present.draft_conflict"
 msgstr "Цю презентацію було змінено в іншому місці. Оновіть сторінку, щоб побачити останню версію, і внесіть зміни знову."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:109
+#: src/lib/errors/messages/project.ts:114
 msgid "error.project.privacy_policy_too_long"
 msgstr "Посилання на політику конфіденційності задовге. Використовуйте посилання до 255 символів."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:64
+#: src/lib/errors/messages/project.ts:69
 msgid "error.project.no_conversations"
 msgstr "У цьому проєкті ще немає розмов."
 
@@ -1124,22 +1169,22 @@ msgid "error.map.no_map_yet"
 msgstr "У цьому проєкті ще немає мапи. Створіть її, щоб переглянути тут."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:68
+#: src/lib/errors/messages/project.ts:73
 msgid "error.project.no_transcripts"
 msgstr "У цьому проєкті ще немає транскриптів."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:133
+#: src/lib/errors/messages/project.ts:138
 msgid "error.project.share_not_found"
 msgstr "Цей проєкт більше не надано у спільний доступ цій людині."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:82
+#: src/lib/errors/messages/project.ts:87
 msgid "error.project.not_in_workspace"
 msgstr "Цього проєкту немає в цьому робочому просторі. Оберіть проєкт із цього робочого простору."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:72
+#: src/lib/errors/messages/project.ts:77
 msgid "error.project.no_workspace"
 msgstr "Цей проєкт не належить до жодного робочого простору, тому це налаштування недоступне. Зверніться до підтримки, щоб перемістити його."
 
@@ -1152,6 +1197,16 @@ msgstr "Цей звіт недоступний. Можливо, його ще н
 #: src/lib/errors/messages/report.ts:14
 msgid "error.report.not_scheduled"
 msgstr "Цей звіт не заплановано, тому публікувати достроково нічого."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts:37
+msgid "error.role.permission_not_held"
+msgstr "Ця роль має дозволи, яких у Вас самих немає."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts:33
+msgid "error.role.not_found"
+msgstr "Цієї ролі більше немає. Оновіть сторінку, щоб побачити список."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/project.ts:10
@@ -1279,7 +1334,7 @@ msgid "error.offer.invoice_parts_vat"
 msgstr "Щоб виставляти рахунок частинами, дайте всім платним рядкам однакову ставку ПДВ."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:37
+#: src/lib/errors/messages/project.ts:42
 msgid "error.project.move_needs_admin"
 msgstr "Щоб переміщувати проєкти, ви маєте бути адміністратором або власником {side} робочого простору."
 
@@ -1374,7 +1429,7 @@ msgid "error.workspace.handoff_target_not_found"
 msgstr "Не вдалося знайти цю організацію. Перевірте назву та спробуйте ще раз."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:50
+#: src/lib/errors/messages/project.ts:55
 msgid "error.project.move_target_not_found"
 msgstr "Не вдалося знайти вибраний робочий простір. Можливо, його було видалено."
 
@@ -1479,7 +1534,7 @@ msgid "error.popcorn.not_found"
 msgstr "Не вдалося знайти цю презентацію."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:77
+#: src/lib/errors/messages/project.ts:82
 msgid "error.project.not_found"
 msgstr "Не вдалося знайти цей проєкт. Можливо, його було видалено або ви не маєте доступу."
 
@@ -1694,7 +1749,7 @@ msgid "error.workspace.no_access"
 msgstr "Ви не є учасником цього робочого простору."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/member.ts:63
+#: src/lib/errors/messages/member.ts:68
 msgid "error.member.sole_admin_leave"
 msgstr "Ви єдиний адміністратор. Призначте іншого адміністратора перед тим, як вийти."
 
@@ -1709,7 +1764,7 @@ msgid "error.chat.too_many_conversations"
 msgstr "Можна додати щонайбільше {max} розмов за раз. Виберіть менше та спробуйте знову."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:55
+#: src/lib/errors/messages/project.ts:60
 msgid "error.project.move_too_many"
 msgstr "Можна перемістити щонайбільше {max} проєктів за раз. Виберіть менше та спробуйте знову."
 
@@ -1724,7 +1779,12 @@ msgid "error.template.read_only_collaborator"
 msgstr "Ви можете переглядати цей робочий простір, але не додавати шаблони. Попросіть адміністратора робочого простору надати права на редагування."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/member.ts:59
+#: src/lib/errors/messages/project.ts:37
+msgid "error.project.move_beyond_role"
+msgstr "Ви не можете перемістити туди цей проєкт: там Ви мали б щодо нього більше дозволів, ніж дає Ваша роль тут."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/member.ts:64
 msgid "error.member.role_above_own"
 msgstr "Ви не можете надати комусь роль, вищу за вашу власну."
 
@@ -1734,7 +1794,7 @@ msgid "error.invite.self"
 msgstr "Ви не можете запросити себе."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/member.ts:45
+#: src/lib/errors/messages/member.ts:50
 msgid "error.member.outsider_role_switch"
 msgstr "Тут не можна змінювати статус між зовнішнім співавтором і учасником. Запросіть людину знову з новою роллю."
 
@@ -1749,7 +1809,7 @@ msgid "error.task.done_by_signing"
 msgstr "Це завдання завершується підписанням документа."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:42
+#: src/lib/errors/messages/project.ts:47
 msgid "error.project.move_no_workspace_access"
 msgstr "У вас немає доступу до робочого простору {side}."
 
@@ -1759,7 +1819,7 @@ msgid "error.agent.run_forbidden"
 msgstr "У вас немає доступу до цього чату."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:60
+#: src/lib/errors/messages/project.ts:65
 msgid "error.project.no_access"
 msgstr "У вас немає доступу до цього проєкту."
 

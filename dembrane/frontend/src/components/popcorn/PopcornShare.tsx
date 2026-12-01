@@ -9,6 +9,8 @@ import {
 	usePopcornSettingsMutation,
 } from "@/components/popcorn/hooks";
 import { QRShare, ShareControls } from "@/components/sharing/Share";
+import { useWorkspace } from "@/hooks/useWorkspace";
+import { maySee } from "@/lib/roles";
 import { testId } from "@/lib/testUtils";
 
 // Share, as on every outcome: the Public page switch, then the code.
@@ -27,6 +29,7 @@ export function PopcornShare({
 	extras?: ReactNode;
 }) {
 	const settings = usePopcornSettingsMutation(projectId, popcorn.id);
+	const { workspace } = useWorkspace();
 	const token = popcorn.public_token;
 	const publicUrl = token
 		? presentation
@@ -45,7 +48,13 @@ export function PopcornShare({
 	const controls = (
 		<ShareControls
 			isPublic={popcorn.settings.public}
-			onPublicChange={(value) => settings.mutate({ public: value })}
+			// Making it public takes sharing and publishing; taking it back does not.
+			onPublicChange={
+				popcorn.settings.public ||
+				maySee(workspace, "project:share", "report:publish")
+					? (value) => settings.mutate({ public: value })
+					: undefined
+			}
 			pending={settings.isPending}
 			description={t`Anyone with the link can watch. No login, and no transcripts.`}
 			qr={

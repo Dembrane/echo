@@ -79,7 +79,7 @@ msgid "error.canvas.just_previewed"
 msgstr "Se acaba de generar una vista previa. Espera un momento antes de volver a intentarlo."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:95
+#: src/lib/errors/messages/project.ts:100
 msgid "error.project.pin_order_invalid"
 msgstr "Un proyecto se puede fijar en la posición 1, 2 o 3."
 
@@ -87,6 +87,11 @@ msgstr "Un proyecto se puede fijar en la posición 1, 2 o 3."
 #: src/lib/errors/messages/report.ts:5
 msgid "error.report.already_generating"
 msgstr "Ya se está creando un informe para este proyecto. Espera a que termine e inténtalo de nuevo."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts:19
+msgid "error.role.name_taken"
+msgstr "Ya existe un rol con este nombre. Elige otro."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/agent_access.ts:24
@@ -99,7 +104,7 @@ msgid "error.workspace.partner_agreement_required"
 msgstr "Acepta el acuerdo de colaboración para continuar."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:104
+#: src/lib/errors/messages/project.ts:109
 msgid "error.project.privacy_policy_required"
 msgstr "Añade un enlace a tu política de privacidad para usar el consentimiento como base legal."
 
@@ -139,12 +144,12 @@ msgid "error.workspace.admin_joins_directly"
 msgstr "Como administrador de la organización puedes unirte directamente a este espacio de trabajo, sin necesidad de solicitarlo."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:91
+#: src/lib/errors/messages/project.ts:96
 msgid "error.project.participant_email_off"
 msgstr "Pedir el correo electrónico a los participantes no está disponible en este momento."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:142
+#: src/lib/errors/messages/project.ts:147
 msgid "error.project.share_role_cannot_access"
 msgstr "Los miembros de facturación no pueden abrir proyectos. Asígnales otro rol primero."
 
@@ -204,7 +209,7 @@ msgid "error.analysis.feature_disabled"
 msgstr "La edición de resultados no está disponible aquí."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:99
+#: src/lib/errors/messages/project.ts:104
 msgid "error.project.privacy_policy_invalid_url"
 msgstr "Introduce un enlace a la política de privacidad que empiece por http:// o https://."
 
@@ -234,9 +239,14 @@ msgid "error.document.field_text_invalid"
 msgstr "Introduce un texto para {label}."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:128
+#: src/lib/errors/messages/project.ts:133
 msgid "error.project.share_needs_private"
 msgstr "Todos los miembros del espacio de trabajo ya pueden ver este proyecto. Hazlo privado primero para compartirlo con personas concretas."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts:23
+msgid "error.role.not_for_externals"
+msgstr "Los externos no pueden tener un rol que gestione el espacio de trabajo o su facturación."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/request.ts:9
@@ -262,6 +272,11 @@ msgstr "Termina de configurar tu cuenta para continuar."
 #: src/lib/errors/messages/offer.ts:37
 msgid "error.offer.invoice_part_share"
 msgstr "Da al plazo {part} una parte mayor que cero."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts:15
+msgid "error.role.name_required"
+msgstr "Ponle un nombre al rol."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/organisation.ts:28
@@ -304,6 +319,11 @@ msgid "error.conversation.no_summary"
 msgstr "Crea primero un resumen de esta conversación y luego inténtalo de nuevo."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts:5
+msgid "error.role.in_use"
+msgstr "Aún hay miembros con este rol. Asígnales otro primero y luego elimínalo."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts:67
 msgid "error.offer.no_charge_total"
 msgstr "Sin coste significa un total de cero. Pon los precios a 0 o elige otra forma de facturar."
@@ -324,9 +344,19 @@ msgid "error.invite.observer_internal_workspace"
 msgstr "Los observadores solo pueden unirse a espacios de trabajo para un cliente externo. Elige otro rol."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts:28
+msgid "error.role.not_for_observers"
+msgstr "Los observadores conservan el rol de observador. Quítalos y vuelve a invitarlos para darles más acceso."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/webhook.ts:5
 msgid "error.webhook.invalid_event"
 msgstr "Uno de los eventos elegidos no está disponible. Vuelve a seleccionar los eventos."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts:45
+msgid "error.role.unknown_permission"
+msgstr "Uno de estos permisos ya no existe. Actualiza la página e inténtalo de nuevo."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/template.ts:18
@@ -384,12 +414,12 @@ msgid "error.organisation.owner_only"
 msgstr "Solo un propietario de la organización puede hacer esto."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/member.ts:50
+#: src/lib/errors/messages/member.ts:55
 msgid "error.member.owner_changes_owner"
 msgstr "Solo un propietario puede nombrar a otro propietario o cambiar el rol de un propietario."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/member.ts:55
+#: src/lib/errors/messages/member.ts:60
 msgid "error.member.owner_removes_owner"
 msgstr "Solo un propietario puede eliminar a otro propietario."
 
@@ -429,7 +459,7 @@ msgid "error.billing.role_required"
 msgstr "Solo los propietarios, administradores y miembros de facturación de la organización pueden gestionar la facturación."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:87
+#: src/lib/errors/messages/project.ts:92
 msgid "error.project.not_owner"
 msgstr "Solo el propietario de este proyecto puede hacer esto."
 
@@ -459,12 +489,12 @@ msgid "error.project.legal_basis_admin_only"
 msgstr "Solo los administradores del espacio de trabajo pueden cambiar la base legal de este proyecto."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:157
+#: src/lib/errors/messages/project.ts:162
 msgid "error.project.visibility_admin_only"
 msgstr "Solo los administradores del espacio de trabajo pueden cambiar quién ve este proyecto."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:124
+#: src/lib/errors/messages/project.ts:129
 msgid "error.project.share_admin_only"
 msgstr "Solo los administradores del espacio de trabajo pueden compartir proyectos."
 
@@ -514,6 +544,11 @@ msgid "error.canvas.expiry_too_far"
 msgstr "Elige una fecha de finalización dentro de los próximos 7 días."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts:41
+msgid "error.role.permissions_required"
+msgstr "Elige al menos un permiso."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/project.ts:19
 msgid "error.project.legal_basis_invalid"
 msgstr "Elige una de las opciones de base legal."
@@ -539,7 +574,7 @@ msgid "error.memory.invalid_scope"
 msgstr "Elige de la lista para quién es este recuerdo."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:114
+#: src/lib/errors/messages/project.ts:119
 msgid "error.project.private_requires_tier"
 msgstr "Los proyectos privados están incluidos en el plan Innovator y superiores. Actualiza tu plan para hacer este proyecto privado."
 
@@ -579,12 +614,12 @@ msgid "error.chat.conversation_ids_empty"
 msgstr "Selecciona al menos una conversación para añadirla."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:46
+#: src/lib/errors/messages/project.ts:51
 msgid "error.project.move_none_selected"
 msgstr "Selecciona al menos un proyecto para moverlo."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:147
+#: src/lib/errors/messages/project.ts:152
 msgid "error.project.sharing_tier_required"
 msgstr "Compartir un proyecto privado con otras personas requiere el plan {tier} o superior."
 
@@ -604,12 +639,17 @@ msgid "error.analysis.invalid_request"
 msgstr "Parte de lo que has introducido no se ha podido usar. Compruébalo e inténtalo de nuevo."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts:10
+msgid "error.role.missing_prerequisite"
+msgstr "Algunos permisos necesitan otros que no has marcado. Márcalos también y guarda de nuevo."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts:5
 msgid "error.workspace.access_request_actioned"
 msgstr "Alguien ya ha respondido a esta solicitud."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/member.ts:9
+#: src/lib/errors/messages/member.ts:14
 msgid "error.member.changed_concurrently"
 msgstr "Alguien ha modificado esta membresía al mismo tiempo. Inténtalo de nuevo."
 
@@ -644,7 +684,7 @@ msgid "error.internal.unexpected"
 msgstr "Algo ha fallado por nuestra parte. Inténtalo de nuevo en un momento."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:119
+#: src/lib/errors/messages/project.ts:124
 msgid "error.project.setup_suggestions_unavailable"
 msgstr "Las sugerencias no están disponibles ahora. Puedes seguir sin ellas."
 
@@ -669,12 +709,12 @@ msgid "error.account.credentials_invalid"
 msgstr "Esa contraseña no es correcta. Compruébala e inténtalo de nuevo."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:152
+#: src/lib/errors/messages/project.ts:157
 msgid "error.project.template_unknown"
 msgstr "Esa plantilla de proyecto no existe. Vuelve a cargar la página y elige otra vez."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/member.ts:13
+#: src/lib/errors/messages/member.ts:18
 msgid "error.member.invalid_role"
 msgstr "Ese rol no está disponible aquí. Elige uno de la lista."
 
@@ -974,22 +1014,22 @@ msgid "error.invite.not_for_you"
 msgstr "Esta invitación se envió a otra dirección de correo electrónico. Inicia sesión con esa dirección para aceptarla."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/member.ts:22
+#: src/lib/errors/messages/member.ts:27
 msgid "error.member.last_admin_remove"
 msgstr "Es el último administrador. Asigna el rol de administrador a otra persona antes de eliminarla."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/member.ts:17
+#: src/lib/errors/messages/member.ts:22
 msgid "error.member.last_admin"
 msgstr "Es el último administrador. Asigna primero el rol de administrador o propietario a otra persona."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/member.ts:27
+#: src/lib/errors/messages/member.ts:32
 msgid "error.member.last_owner"
 msgstr "Es el último propietario. Traspasa primero la propiedad a otra persona."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/member.ts:31
+#: src/lib/errors/messages/member.ts:36
 msgid "error.member.last_owner_demote"
 msgstr "Es el último propietario. Asigna primero el rol de propietario a otra persona."
 
@@ -1049,6 +1089,11 @@ msgid "error.invite.outsider_is_admin"
 msgstr "Esta persona tiene un rol de administrador, propietario o facturación en tu organización, por lo que no puede unirse como colaborador externo. Cambia su rol primero."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/member.ts:9
+msgid "error.member.beyond_own_permissions"
+msgstr "Esta persona tiene permisos que tú no tienes, así que no puedes cambiar su acceso."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/invite.ts:34
 msgid "error.invite.outsider_is_member"
 msgstr "Esta persona ya es miembro de tu organización, por lo que no puede unirse como colaborador externo."
@@ -1064,17 +1109,17 @@ msgid "error.room.person_not_found"
 msgstr "Esta persona ya no está."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/member.ts:35
+#: src/lib/errors/messages/member.ts:40
 msgid "error.member.not_found"
 msgstr "Esta persona ya no es miembro. Recarga la página para ver la lista actualizada."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/member.ts:40
+#: src/lib/errors/messages/member.ts:45
 msgid "error.member.not_in_workspace"
 msgstr "Esta persona no es miembro de este espacio de trabajo. Recarga la página para ver la lista actualizada."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:137
+#: src/lib/errors/messages/project.ts:142
 msgid "error.project.share_not_member"
 msgstr "Esta persona todavía no está en el espacio de trabajo. Invítala primero al espacio de trabajo."
 
@@ -1109,12 +1154,12 @@ msgid "error.present.draft_conflict"
 msgstr "Esta presentación se modificó en otro lugar. Recarga para ver la última versión y vuelve a hacer el cambio."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:109
+#: src/lib/errors/messages/project.ts:114
 msgid "error.project.privacy_policy_too_long"
 msgstr "Este enlace a la política de privacidad es demasiado largo. Usa un enlace de 255 caracteres como máximo."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:64
+#: src/lib/errors/messages/project.ts:69
 msgid "error.project.no_conversations"
 msgstr "Este proyecto aún no tiene conversaciones."
 
@@ -1124,22 +1169,22 @@ msgid "error.map.no_map_yet"
 msgstr "Este proyecto aún no tiene mapa. Crea uno para verlo aquí."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:68
+#: src/lib/errors/messages/project.ts:73
 msgid "error.project.no_transcripts"
 msgstr "Este proyecto aún no tiene transcripciones."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:133
+#: src/lib/errors/messages/project.ts:138
 msgid "error.project.share_not_found"
 msgstr "Este proyecto ya no está compartido con esa persona."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:82
+#: src/lib/errors/messages/project.ts:87
 msgid "error.project.not_in_workspace"
 msgstr "Este proyecto no está en este espacio de trabajo. Elige un proyecto de este espacio de trabajo."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:72
+#: src/lib/errors/messages/project.ts:77
 msgid "error.project.no_workspace"
 msgstr "Este proyecto no forma parte de un espacio de trabajo, por lo que este ajuste no está disponible. Contacta con soporte para moverlo."
 
@@ -1152,6 +1197,16 @@ msgstr "Este informe no está disponible. Puede que aún no se haya publicado."
 #: src/lib/errors/messages/report.ts:14
 msgid "error.report.not_scheduled"
 msgstr "Este informe no está programado, así que no hay nada que publicar antes de tiempo."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts:37
+msgid "error.role.permission_not_held"
+msgstr "Este rol tiene permisos que tú no tienes."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts:33
+msgid "error.role.not_found"
+msgstr "Este rol ya no existe. Actualiza la página para ver la lista."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/project.ts:10
@@ -1279,7 +1334,7 @@ msgid "error.offer.invoice_parts_vat"
 msgstr "Para facturar a plazos, pon el mismo tipo de IVA en cada línea cobrada."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:37
+#: src/lib/errors/messages/project.ts:42
 msgid "error.project.move_needs_admin"
 msgstr "Para mover proyectos, necesitas ser administrador o propietario del espacio de trabajo {side}."
 
@@ -1374,7 +1429,7 @@ msgid "error.workspace.handoff_target_not_found"
 msgstr "No pudimos encontrar esa organización. Comprueba el nombre e inténtalo de nuevo."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:50
+#: src/lib/errors/messages/project.ts:55
 msgid "error.project.move_target_not_found"
 msgstr "No pudimos encontrar el espacio de trabajo que elegiste. Puede que haya sido eliminado."
 
@@ -1479,7 +1534,7 @@ msgid "error.popcorn.not_found"
 msgstr "No pudimos encontrar esta presentación."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:77
+#: src/lib/errors/messages/project.ts:82
 msgid "error.project.not_found"
 msgstr "No pudimos encontrar este proyecto. Puede que se haya eliminado o que no tengas acceso."
 
@@ -1694,7 +1749,7 @@ msgid "error.workspace.no_access"
 msgstr "No eres miembro de este espacio de trabajo."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/member.ts:63
+#: src/lib/errors/messages/member.ts:68
 msgid "error.member.sole_admin_leave"
 msgstr "Eres el único administrador. Nombra a otro administrador antes de salir."
 
@@ -1709,7 +1764,7 @@ msgid "error.chat.too_many_conversations"
 msgstr "Puedes añadir hasta {max} conversaciones a la vez. Selecciona menos e inténtalo de nuevo."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:55
+#: src/lib/errors/messages/project.ts:60
 msgid "error.project.move_too_many"
 msgstr "Puedes mover hasta {max} proyectos a la vez. Selecciona menos e inténtalo de nuevo."
 
@@ -1724,7 +1779,12 @@ msgid "error.template.read_only_collaborator"
 msgstr "Puedes ver este espacio de trabajo, pero no añadir plantillas. Pide permisos de edición a un administrador del espacio de trabajo."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/member.ts:59
+#: src/lib/errors/messages/project.ts:37
+msgid "error.project.move_beyond_role"
+msgstr "No puedes mover este proyecto allí: tendrías más permisos sobre él de los que tu rol te da aquí."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/member.ts:64
 msgid "error.member.role_above_own"
 msgstr "No puedes asignar a nadie un rol superior al tuyo."
 
@@ -1734,7 +1794,7 @@ msgid "error.invite.self"
 msgstr "No puedes invitarte a ti mismo."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/member.ts:45
+#: src/lib/errors/messages/member.ts:50
 msgid "error.member.outsider_role_switch"
 msgstr "No puedes cambiar aquí entre colaborador externo y miembro. Envíale una nueva invitación con el nuevo rol."
 
@@ -1749,7 +1809,7 @@ msgid "error.task.done_by_signing"
 msgstr "Completas esta tarea firmando el documento."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:42
+#: src/lib/errors/messages/project.ts:47
 msgid "error.project.move_no_workspace_access"
 msgstr "No tienes acceso al espacio de trabajo de {side}."
 
@@ -1759,7 +1819,7 @@ msgid "error.agent.run_forbidden"
 msgstr "No tienes acceso a este chat."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:60
+#: src/lib/errors/messages/project.ts:65
 msgid "error.project.no_access"
 msgstr "No tienes acceso a este proyecto."
 

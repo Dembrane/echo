@@ -8,6 +8,13 @@ export const member = {
     detail: "Cannot grant a role higher than your own",
     description: "The caller tried to give someone a role above the caller's own.",
   },
+  "member.beyond_own_permissions": {
+    action: "contact_admin",
+    detail: "You cannot change someone who has permissions you do not have",
+    params: ["admin_name", "admin_email"],
+    description:
+      "A role change or removal involved a custom role, and the member holds permissions the caller lacks.",
+  },
   "member.changed_concurrently": {
     action: "retry",
     detail: "Membership changed concurrently, please retry.",

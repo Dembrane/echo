@@ -197,7 +197,7 @@ export function ReportTimeline({
 	];
 
 	return (
-		<ResponsiveContainer width="100%" minWidth={300} height={200}>
+		<ResponsiveContainer width="100%" minWidth={0} height={200}>
 			<AreaChart
 				data={paddedData}
 				margin={{ bottom: 20, left: 40, right: 40, top: 40 }}

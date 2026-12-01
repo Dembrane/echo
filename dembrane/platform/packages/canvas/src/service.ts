@@ -119,7 +119,7 @@ export async function canvasPayload(d: CanvasDeps, report: Row): Promise<Json> {
 // ── reads ─────────────────────────────────────────────────────────────
 
 export async function listCanvases(d: CanvasDeps, who: Signed, projectId: string) {
-  await canvasProject(d, who, projectId, "project:read");
+  await canvasProject(d, who, projectId, "report:view");
   const out: Json[] = [];
   for (const report of await d.store.canvasReports(projectId)) {
     const reportId = String(report.id);

@@ -18,6 +18,8 @@ import {
 	useRerunPopcornMutation,
 } from "@/components/popcorn/hooks";
 import { LiveButton } from "@/components/sharing/LiveButton";
+import { useWorkspace } from "@/hooks/useWorkspace";
+import { maySee } from "@/lib/roles";
 import { testId } from "@/lib/testUtils";
 
 // What a host can do with a session: open the wall, read once, read from
@@ -38,6 +40,9 @@ export function PopcornActions({
 	const booking = liveBooking(popcorn.loop);
 	// A free account's AI budget is used up: nothing new can start.
 	const usedUp = !!popcorn.ai_budget?.exhausted;
+	const { workspace } = useWorkspace();
+	// Everything but opening the screen changes the project.
+	const canEdit = maySee(workspace, "project:update");
 
 	return (
 		<Group gap="xs" wrap="wrap" {...testId("popcorn-actions")}>
@@ -52,33 +57,37 @@ export function PopcornActions({
 			>
 				<Trans>Open presenter view</Trans>
 			</Button>
-			<Button
-				leftSection={<ArrowsClockwiseIcon size={20} />}
-				loading={refresh.isPending}
-				disabled={usedUp}
-				onClick={() => refresh.mutate()}
-				{...testId("popcorn-refresh-button")}
-			>
-				<Trans>Refresh</Trans>
-			</Button>
-			<Button
-				leftSection={<ArrowCounterClockwiseIcon size={20} />}
-				disabled={usedUp}
-				onClick={rerunModal.open}
-				{...testId("popcorn-rerun-button")}
-			>
-				<Trans>Regenerate</Trans>
-			</Button>
-			<LiveButton
-				live={isLive}
-				booking={booking}
-				pending={live.isPending || stopLive.isPending}
-				analysisDisabled={usedUp}
-				onGoLive={(hours) => live.mutate({ hours })}
-				onReadyBy={(hours, readyBy) => live.mutate({ hours, readyBy })}
-				onStop={() => stopLive.mutate()}
-				onAnalyseNow={() => refresh.mutate()}
-			/>
+			{canEdit && (
+				<>
+					<Button
+						leftSection={<ArrowsClockwiseIcon size={20} />}
+						loading={refresh.isPending}
+						disabled={usedUp}
+						onClick={() => refresh.mutate()}
+						{...testId("popcorn-refresh-button")}
+					>
+						<Trans>Refresh</Trans>
+					</Button>
+					<Button
+						leftSection={<ArrowCounterClockwiseIcon size={20} />}
+						disabled={usedUp}
+						onClick={rerunModal.open}
+						{...testId("popcorn-rerun-button")}
+					>
+						<Trans>Regenerate</Trans>
+					</Button>
+					<LiveButton
+						live={isLive}
+						booking={booking}
+						pending={live.isPending || stopLive.isPending}
+						analysisDisabled={usedUp}
+						onGoLive={(hours) => live.mutate({ hours })}
+						onReadyBy={(hours, readyBy) => live.mutate({ hours, readyBy })}
+						onStop={() => stopLive.mutate()}
+						onAnalyseNow={() => refresh.mutate()}
+					/>
+				</>
+			)}
 			<ConfirmModal
 				opened={rerunOpened}
 				onClose={rerunModal.close}
