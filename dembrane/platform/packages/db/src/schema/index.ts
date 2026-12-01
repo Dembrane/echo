@@ -3579,6 +3579,7 @@ export const verification_topic = pgTable(
   ],
 );
 export * from "./accounts";
+export * from "./audit";
 export * from "./auth";
 export * from "./platform";
 export * from "./staff";

@@ -4,6 +4,7 @@ import { accountsApiJobs, codeSignInGate } from "@dembrane/accounts";
 import { analysisJobs } from "@dembrane/analysis";
 import { posthogCapture } from "@dembrane/analytics";
 import { HttpMedia, LocalMedia, mediaAuth } from "@dembrane/audio";
+import { auditTrail } from "@dembrane/audit";
 import { createAuth, identityAccount } from "@dembrane/auth";
 import { billingApiJobs, createBilling, HttpMollie, UnconfiguredMollie } from "@dembrane/billing";
 import { canvasApiJobs } from "@dembrane/canvas";
@@ -323,6 +324,8 @@ const liveModels =
     ? models
     : createModels(modelsConfigOf(liveSettings, profile), modelHooks);
 
+const audit = auditTrail(database.db, logger);
+
 const app = buildApp({
   config,
   publicConfig: publicValues(loaded),
@@ -351,6 +354,7 @@ const app = buildApp({
   ),
   jobs: enqueuer,
   files,
+  audit,
   staffAudit: new DrizzleStaffAudit(database.db),
   mailer,
   billing,
@@ -377,7 +381,8 @@ async function shutdown(signal: string) {
   stopping = true;
   logger.info({ signal }, "shutting down");
   await server.stop();
-  // Held rows and spend land before the pool closes.
+  // Audit entries, held rows and spend land before the pool closes.
+  await audit.writer.flush();
   await metering.flush().catch((err) => logger.warn({ err }, "metering flush at shutdown failed"));
   await Promise.allSettled([
     queue.stop(),

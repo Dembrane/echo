@@ -1,0 +1,364 @@
+import { p } from "@dembrane/legacy-shape";
+
+/**
+ * What enters the audit trail and under which name. Every request that changes something is
+ * recorded unless it is listed in EXCLUDED_ROUTES; a read is recorded only when it is listed
+ * in AUDITED_READS. Routes are the API's route patterns, so no id or content is ever part of
+ * a name.
+ */
+
+export const MUTATING_METHODS: ReadonlySet<string> = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+
+/**
+ * High-frequency plumbing: requests a browser or the portal repeats while someone records or
+ * watches, which say nothing a person did. A conversation's start and finish are recorded.
+ */
+export const EXCLUDED_ROUTES: Readonly<Record<string, string>> = {
+  "POST /api/participant/conversations/:conversation_id/get-upload-url": "audio chunk upload",
+  "POST /api/participant/conversations/:conversation_id/confirm-upload": "audio chunk upload",
+  "POST /api/participant/conversations/:conversation_id/check-s3": "audio chunk upload",
+  "POST /api/participant/conversations/:conversation_id/ping": "recording heartbeat",
+  "POST /api/participant/projects/:project_id/visitors/:visitor_id/ping": "presence ping",
+  "POST /api/participant/:project_id/report/metric": "report view counter",
+  "POST /api/v2/bff/popcorn/:popcorn_id/view/data/latency": "screen timing telemetry",
+  "POST /api/agentic/runs/:run_id/stream": "event stream of a run already recorded",
+  "DELETE /api/mcp": "stateless protocol housekeeping",
+};
+
+/**
+ * The agent protocol endpoint: recorded when a tool ran (agent access says which) or the
+ * caller was refused, not for the protocol's own handshake messages.
+ */
+export const AGENT_PROTOCOL_ROUTE = "POST /api/mcp";
+
+export const ACTIONS: Readonly<Record<string, string>> = {
+  "DELETE /api/conversations/:conversation_id": "conversation.delete",
+  "PATCH /api/v2/bff/conversations/:conversation_id": "conversation.update",
+  "POST /api/v2/bff/conversations/:conversation_id/move": "conversation.move",
+  "POST /api/conversations/:conversation_id/retranscribe": "conversation.retranscribe",
+  "POST /api/conversations/:conversation_id/summarize": "conversation.summarize",
+  "POST /api/conversations/:conversation_id/generate-title": "conversation.generate_title",
+  "POST /api/conversations/:conversation_id/get-reply": "conversation.reply_request",
+  "POST /api/v2/bff/conversation-project-tags/replace": "conversation.tag_change",
+  "POST /api/participant/projects/:project_id/conversations/initiate": "conversation.start",
+  "POST /api/participant/conversations/:conversation_id/finish": "conversation.finish",
+  "POST /api/participant/conversations/:conversation_id/upload-text": "conversation.text_submit",
+  "DELETE /api/participant/projects/:project_id/conversations/:conversation_id/chunks/:chunk_id":
+    "conversation.recording_part_delete",
+  "POST /api/participant/report/subscribe": "report.subscribe",
+  "POST /api/participant/:project_id/report/unsubscribe": "report.unsubscribe",
+
+  "POST /api/v2/workspaces/:workspace_id/projects": "project.create",
+  "PATCH /api/v2/bff/projects/:project_id": "project.update",
+  "PATCH /api/v2/agent/projects/:id": "project.update",
+  "DELETE /api/projects/:project_id": "project.delete",
+  "POST /api/projects/:project_id/clone": "project.clone",
+  "POST /api/v2/projects/:project_id/move": "project.move",
+  "POST /api/v2/projects/bulk-move": "project.move",
+  "PATCH /api/v2/projects/:project_id/visibility": "project.visibility_change",
+  "POST /api/v2/projects/:project_id/members": "project.member_add",
+  "DELETE /api/v2/projects/:project_id/members/:user_id": "project.member_remove",
+  "POST /api/v2/projects/:project_id/recording": "project.recording_change",
+  "POST /api/v2/bff/tags": "tag.create",
+  "PATCH /api/v2/bff/tags/:tag_id": "tag.update",
+  "DELETE /api/projects/:project_id/tags/:tag_id": "tag.delete",
+
+  "POST /api/projects/:project_id/create-report": "report.create",
+  "PATCH /api/projects/:project_id/reports/:report_id": "report.update",
+  "DELETE /api/projects/:project_id/reports/:report_id": "report.delete",
+  "POST /api/projects/:project_id/reports/:report_id/cancel-schedule": "report.schedule_cancel",
+
+  "POST /api/projects/:project_id/webhooks": "webhook.create",
+  "PATCH /api/projects/:project_id/webhooks/:webhook_id": "webhook.update",
+  "DELETE /api/projects/:project_id/webhooks/:webhook_id": "webhook.delete",
+  "POST /api/projects/:project_id/webhooks/:webhook_id/test": "webhook.test",
+
+  "POST /api/v2/bff/chats": "chat.create",
+  "POST /api/v2/bff/chat-messages": "chat.message_save",
+  "POST /api/chats/:chat_id": "chat.message_send",
+  "DELETE /api/chats/:chat_id": "chat.delete",
+  "PATCH /api/v2/bff/chats/:chat_id": "chat.update",
+  "POST /api/chats/:chat_id/add-context": "chat.context_add",
+  "POST /api/chats/:chat_id/delete-context": "chat.context_remove",
+  "POST /api/agentic/runs": "assistant.run_start",
+  "POST /api/agentic/runs/:run_id/messages": "assistant.message_send",
+  "POST /api/agentic/runs/:run_id/stop": "assistant.run_stop",
+
+  "POST /api/v2/orgs": "org.create",
+  "PATCH /api/v2/orgs/:org_id": "org.update",
+  "POST /api/v2/orgs/:org_id/invites": "member.invite",
+  "PATCH /api/v2/orgs/:org_id/members/:user_id": "member.role_change",
+  "DELETE /api/v2/orgs/:org_id/members/:user_id": "member.remove",
+  "POST /api/v2/orgs/:org_id/logo": "org.logo_change",
+  "DELETE /api/v2/orgs/:org_id/logo": "org.logo_remove",
+  "PATCH /api/v2/agent-access/organisations/:org": "agent_access.setting_change",
+  "DELETE /api/v2/agent-access/organisations/:org/grants/:grant": "agent_access.grant_revoke",
+  "DELETE /api/v2/agent-access/grants/:id": "agent_access.grant_revoke",
+  "POST /api/v2/agent-access/authorize-requests/:id/approve": "agent_access.grant_approve",
+  "POST /api/v2/agent-access/authorize-requests/:id/deny": "agent_access.grant_deny",
+  "PUT /api/v2/orgs/:org_id/audit-retention": "audit.retention_change",
+  "PUT /api/v2/admin/orgs/:org_id/audit-hold": "audit.hold_change",
+
+  "POST /api/v2/workspaces": "workspace.create",
+  "DELETE /api/v2/workspaces/:workspace_id": "workspace.delete",
+  "PATCH /api/v2/workspaces/:workspace_id/settings": "workspace.settings_change",
+  "PATCH /api/v2/workspaces/:workspace_id/tier": "workspace.tier_change",
+  "PATCH /api/v2/workspaces/:workspace_id/data-ownership": "workspace.data_ownership_change",
+  "POST /api/v2/workspaces/:workspaceId/invite": "member.invite",
+  "PATCH /api/v2/workspaces/:workspace_id/members/:membership_id": "member.role_change",
+  "DELETE /api/v2/workspaces/:workspace_id/members/:membership_id": "member.remove",
+  "POST /api/v2/workspaces/:workspace_id/join": "member.join",
+  "POST /api/v2/workspaces/:workspace_id/access-requests": "access_request.create",
+  "POST /api/v2/workspaces/:workspace_id/access-requests/:req_id/approve": "access_request.approve",
+  "POST /api/v2/workspaces/:workspace_id/access-requests/:req_id/reject": "access_request.reject",
+  "POST /api/v2/me/invites/:id/accept": "invite.accept",
+  "POST /api/v2/me/invites/accept-by-hash": "invite.accept",
+  "POST /api/v2/me/invites/:id/decline": "invite.decline",
+  "POST /api/v2/invites/:id/resend": "invite.resend",
+  "DELETE /api/v2/invites/:id": "invite.revoke",
+
+  "POST /api/v2/admin/workspaces/:workspace_id/join-support": "support.session_start",
+  "DELETE /api/v2/admin/workspaces/:workspace_id/join-support": "support.session_end",
+  "POST /api/v2/admin/workspaces/:workspace_id/support-access/request": "support.access_request",
+  "DELETE /api/v2/admin/workspaces/:workspace_id/support-access/request": "support.access_withdraw",
+  "POST /api/v2/workspaces/:workspace_id/support-access/requests/:request_id/approve":
+    "support.access_approve",
+  "POST /api/v2/workspaces/:workspace_id/support-access/requests/:request_id/deny":
+    "support.access_deny",
+  "POST /api/v2/admin/workspaces/:workspace_id/change-admin": "member.role_change",
+  "POST /api/v2/admin/people/export": "person.data_export",
+  "POST /api/v2/admin/people/erase": "person.erase",
+
+  "PATCH /api/user-settings/password": "auth.password_change",
+  "POST /api/user-settings/tfa/generate": "auth.two_factor_setup",
+  "POST /api/user-settings/tfa/enable": "auth.two_factor_enable",
+  "POST /api/user-settings/tfa/disable": "auth.two_factor_disable",
+  "PATCH /api/user-settings/name": "account.name_change",
+  "DELETE /api/user-settings/account": "account.delete_request",
+  "PATCH /api/v2/me": "account.update",
+  "POST /api/v2/auth/register": "auth.sign_up",
+};
+
+/** Sign-in and account routes of the sign-in library, by the path under /api/auth. */
+export const AUTH_ACTIONS: Readonly<Record<string, string>> = {
+  "/sign-in/email": "auth.sign_in",
+  "/sign-in/email-otp": "auth.sign_in",
+  "/sign-in/social": "auth.sign_in_start",
+  "/sign-up/email": "auth.sign_up",
+  "/sign-out": "auth.sign_out",
+  "/email-otp/send-verification-otp": "auth.sign_in_code_request",
+  "/request-password-reset": "auth.password_reset_request",
+  "/forget-password": "auth.password_reset_request",
+  "/reset-password": "auth.password_reset",
+  "/change-password": "auth.password_change",
+  "/change-email": "auth.email_change",
+  "/verify-email": "auth.email_verify",
+  "/two-factor/enable": "auth.two_factor_enable",
+  "/two-factor/disable": "auth.two_factor_disable",
+  "/two-factor/verify-totp": "auth.two_factor_check",
+  "/two-factor/verify-otp": "auth.two_factor_check",
+  "/two-factor/verify-backup-code": "auth.two_factor_check",
+  "/revoke-session": "auth.session_revoke",
+  "/revoke-sessions": "auth.session_revoke",
+  "/revoke-other-sessions": "auth.session_revoke",
+  "/other-sessions/replace": "auth.session_replace",
+};
+
+type Query = Readonly<Record<string, string>>;
+
+export interface ReadRule {
+  readonly action: string;
+  /**
+   * Screens ask for the same content again while it stays open. Repeats by the same person
+   * from the same address within READ_REPEAT_MS are one entry.
+   */
+  readonly repeats?: boolean;
+  /** Whether this request returns the content, judged by its query. */
+  readonly when?: (query: Query) => boolean;
+  /**
+   * A read that can also carry what was said. It is a transcript view when the query asks
+   * for that text, or when this field of the answer holds some.
+   */
+  readonly transcript?: { readonly asked: (query: Query) => boolean; readonly field: string };
+}
+
+export const READ_REPEAT_MS = 10 * 60_000;
+
+const flagField = p.bool();
+/** The routes' own reading of a yes or no in a query, so no accepted spelling is missed. */
+const asks = (v: string | undefined) => v !== undefined && flagField.parse(v, [], []) === true;
+
+/** A `fields` list as the conversation routes split it. */
+const names = (v: string | undefined) => (v ?? "").split(",").map((f) => f.trim());
+
+/** Chunk fields that hold what was said. A chunk read naming no fields returns it too. */
+const CHUNK_TEXT = new Set(["*", "transcript", "raw_transcript", "segments", "diarization"]);
+const CONVERSATION_TEXT = new Set(["*", "merged_transcript"]);
+
+/** Transcripts, summaries, chats, audio, reports and exports: reading these is recorded. */
+export const AUDITED_READS: Readonly<Record<string, ReadRule>> = {
+  "GET /api/v2/bff/conversations/:conversation_id/chunks": {
+    action: "transcript.view",
+    repeats: true,
+    when: (q) => !q.fields || names(q.fields).some((f) => CHUNK_TEXT.has(f)),
+  },
+  "GET /api/v2/bff/conversations/:conversation_id/final-transcript": {
+    action: "transcript.view",
+    repeats: true,
+  },
+  // Always answers with the whole conversation, its summary included.
+  "GET /api/v2/bff/conversations/:conversation_id": {
+    action: "conversation.summary_view",
+    repeats: true,
+    transcript: { asked: (q) => asks(q.include_chunks), field: "merged_transcript" },
+  },
+  "GET /api/v2/bff/conversations": {
+    action: "transcript.view",
+    repeats: true,
+    when: (q) => asks(q.include_chunks) || names(q.fields).some((f) => CONVERSATION_TEXT.has(f)),
+  },
+  "GET /api/v2/bff/chat-messages": { action: "chat.view", repeats: true },
+  "GET /api/agentic/chats/:chat_id/messages": { action: "chat.view", repeats: true },
+  "GET /api/agentic/runs/:run_id/events": { action: "chat.view", repeats: true },
+  "GET /api/conversations/:conversation_id/transcript": { action: "transcript.download" },
+  "GET /api/projects/:project_id/transcripts": { action: "transcript.export" },
+  "GET /api/conversations/:conversation_id/content": { action: "audio.download", repeats: true },
+  "GET /api/conversations/:conversation_id/chunks/:chunk_id/content": {
+    action: "audio.download",
+    repeats: true,
+  },
+  "GET /api/conversations/:conversation_id/emails": { action: "participant.email_export" },
+  "GET /api/projects/:project_id/reports/:report_id/detail": {
+    action: "report.view",
+    repeats: true,
+  },
+  "GET /api/agentic/projects/:project_id/reports/:report_id": {
+    action: "report.view",
+    repeats: true,
+  },
+  "GET /api/participant/:project_id/report/:report_id/detail": {
+    action: "report.view",
+    repeats: true,
+  },
+  "GET /api/user-settings/audit-logs/export": { action: "audit.export" },
+  "GET /api/v2/billing-accounts/:account_id/invoices/:invoice_id/pdf": {
+    action: "invoice.download",
+  },
+  "GET /api/v2/orgs/:orgId/account/documents/:docId/file": { action: "document.download" },
+  "GET /api/v2/orgs/:orgId/account/documents/:docId/signed.pdf": { action: "document.download" },
+  "GET /api/v2/admin/accounts/:orgId/documents/:docId/file": { action: "document.download" },
+  "GET /api/v2/admin/accounts/:orgId/documents/:docId/signed.pdf": { action: "document.download" },
+  "GET /api/v2/admin/accounts/:orgId/documents/:docId/evidence": { action: "document.download" },
+  "GET /api/v2/feedback/attachments/:report_id/:filename": {
+    action: "feedback.attachment_download",
+  },
+};
+
+/** Agent tools, by the name the tool log uses. Others are `agent.<tool>`. */
+export const AGENT_TOOL_ACTIONS: Readonly<Record<string, string>> = {
+  dembrane_read_transcript: "transcript.view",
+  dembrane_grep_conversation: "transcript.search",
+  dembrane_search_transcripts: "transcript.search",
+  dembrane_get_conversation: "conversation.summary_view",
+  dembrane_update_project: "project.update",
+};
+
+/** Agent tool actions recorded even when the request itself only reads. */
+export const AGENT_READ_ACTIONS: ReadonlySet<string> = new Set([
+  "transcript.view",
+  "transcript.search",
+  "conversation.summary_view",
+]);
+
+/**
+ * Changes to a person's own settings and inbox. No organisation is concerned, so each is
+ * one entry that only the person sees. Sign-in, password and two-step changes are not
+ * here: the person's organisations need those.
+ */
+export const PERSONAL_ROUTES: ReadonlySet<string> = new Set([
+  "PATCH /api/v2/me",
+  "POST /api/v2/onboarding/answers",
+  "POST /api/v2/onboarding/complete",
+  "PATCH /api/user-settings/name",
+  "POST /api/user-settings/avatar",
+  "DELETE /api/user-settings/avatar",
+  "POST /api/user-settings/whitelabel-logo",
+  "DELETE /api/user-settings/whitelabel-logo",
+  "PUT /api/templates/quick-access",
+  "PATCH /api/templates/ai-suggestions",
+  "POST /api/v2/me/notifications/read-all",
+  "POST /api/v2/me/notifications/:id/read",
+  "POST /api/v2/me/announcements/read-all",
+  "POST /api/v2/me/announcements/:id/read",
+  "POST /api/v2/me/announcements/:id/unread",
+]);
+
+/** Successful creations whose new object's id is read from the response. */
+export const CREATES: Readonly<Record<string, string>> = {
+  "POST /api/participant/projects/:project_id/conversations/initiate": "conversation",
+  "POST /api/v2/workspaces/:workspace_id/projects": "project",
+  "POST /api/projects/:project_id/clone": "project",
+  "POST /api/v2/workspaces": "workspace",
+  "POST /api/v2/orgs": "org",
+  "POST /api/v2/bff/chats": "chat",
+  "POST /api/v2/bff/tags": "tag",
+  "POST /api/projects/:project_id/webhooks": "webhook",
+  "POST /api/projects/:project_id/create-report": "report",
+  "POST /api/agentic/runs": "assistant_run",
+};
+
+/**
+ * Routes whose path does not say which organisation they act in: the body fields (the query
+ * fields, for reads) that do. Only these routes are read, and only these fields, so a field
+ * added to any other request cannot move its entry to another organisation's trail.
+ */
+export const ROUTE_REFS: Readonly<Record<string, readonly string[]>> = {
+  "POST /api/v2/bff/chats": ["project_id"],
+  "POST /api/v2/bff/chat-messages": ["project_chat_id"],
+  "POST /api/v2/bff/tags": ["project_id"],
+  "POST /api/v2/bff/tags/reorder": ["project_id"],
+  "POST /api/v2/bff/conversation-project-tags/replace": ["conversation_id"],
+  "POST /api/v2/bff/canvases": ["project_id"],
+  "POST /api/v2/bff/canvases/preview": ["project_id"],
+  "POST /api/v2/bff/popcorn": ["project_id"],
+  "POST /api/v2/bff/methodologies": ["workspace_id"],
+  "POST /api/v2/workspaces": ["org_id"],
+  "POST /api/agentic/runs": ["project_id"],
+  "POST /api/verify/generate": ["conversation_id"],
+  "POST /api/participant/report/subscribe": ["project_id"],
+  "POST /api/templates/prompt-templates": ["workspace_id"],
+  "POST /api/v2/pricing-configurations": ["workspace_id", "org_id"],
+  // Moves also concern where the thing is going.
+  "POST /api/v2/projects/:project_id/move": ["target_workspace_id"],
+  "POST /api/v2/projects/bulk-move": ["project_ids", "target_workspace_id"],
+  "POST /api/v2/bff/conversations/:conversation_id/move": ["target_project_id"],
+  "GET /api/v2/bff/conversations": ["project_id"],
+  "GET /api/v2/bff/chat-messages": ["chat_id"],
+  "GET /api/user-settings/audit-logs/export": ["org_id"],
+};
+
+/** Requests from the participant portal, recorded as a participant when nobody is signed in. */
+export const isParticipantRoute = (pattern: string) =>
+  pattern.startsWith("/api/participant/") ||
+  pattern.startsWith("/api/verify/") ||
+  pattern === "/api/conversations/:conversation_id/get-reply";
+
+export const isAgentRoute = (pattern: string) =>
+  pattern === "/api/mcp" || pattern.startsWith("/api/mcp/") || pattern.startsWith("/api/v2/agent/");
+
+/** Calls from other systems, not from a person. */
+export const SYSTEM_ROUTES: ReadonlySet<string> = new Set([
+  "/api/v2/billing/mollie/webhook",
+  "/api/v2/pricing-configurations/site",
+]);
+
+export type AuditResult = "ok" | "denied" | "failed";
+
+export function resultOf(status: number): AuditResult {
+  if (status < 400) return "ok";
+  return status === 401 || status === 403 || status === 429 ? "denied" : "failed";
+}
+
+export function actionOf(method: string, pattern: string): string {
+  return ACTIONS[`${method} ${pattern}`] ?? `${method} ${pattern}`;
+}

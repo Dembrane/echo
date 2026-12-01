@@ -1,40 +1,46 @@
-import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
-import { API_BASE_URL } from "@/config";
-
-export interface AuditLogUser {
-	email?: string | null;
-	first_name?: string | null;
-	id?: string | null;
-	last_name?: string | null;
-}
-
-export interface AuditLogRevision {
-	delta?: Record<string, unknown> | null;
-}
+import { useLingui } from "@lingui/react";
+import {
+	keepPreviousData,
+	useMutation,
+	useQuery,
+	useQueryClient,
+} from "@tanstack/react-query";
+import { api } from "@/lib/api";
 
 export interface AuditLogEntry {
-	action: string;
-	collection: string;
 	id: number;
-	ip?: string | null;
-	item: string;
+	event_id: string;
 	timestamp: string;
-	user?: AuditLogUser | null;
-	user_agent?: string | null;
-	revisions?: AuditLogRevision[] | null;
+	action: string;
+	/** The action in your language; the code where it has no words. */
+	action_label: string;
+	object_type: string | null;
+	object_id: string | null;
+	result: "ok" | "denied" | "failed";
+	status: number;
+	ip: string | null;
+	user_agent: string | null;
+	actor: {
+		id: string | null;
+		email: string | null;
+		kind: "user" | "participant" | "staff" | "agent" | "system";
+	};
+	workspace_id: string | null;
+	workspace_name: string | null;
+	project_id: string | null;
+	project_name: string | null;
 }
 
 export interface AuditLogFilters {
-	actions?: string[];
-	collections?: string[];
-}
-
-export interface AuditLogQueryArgs {
-	/** Last row id of the page before; leave out for the first page. */
-	cursor?: number | null;
-	filters?: AuditLogFilters;
-	pageSize: number;
-	sortDirection?: "asc" | "desc";
+	/** The organisation whose whole trail to show; null for your own actions. */
+	orgId: string | null;
+	/** Calendar days in your own time zone, as YYYY-MM-DD; empty for no limit. */
+	from: string;
+	to: string;
+	person: string | null;
+	actions: string[];
+	workspaceId: string | null;
+	projectId: string | null;
 }
 
 export interface AuditLogQueryResult {
@@ -45,199 +51,130 @@ export interface AuditLogQueryResult {
 
 export interface AuditLogOption {
 	count: number;
-	label: string;
+	label?: string;
 	value: string;
 }
 
 export interface AuditLogMetadata {
+	/** The organisations whose whole trail you can read. */
+	organisations: { id: string; name: string }[];
 	actions: AuditLogOption[];
-	collections: AuditLogOption[];
+	people: AuditLogOption[];
+	workspaces: AuditLogOption[];
+	projects: AuditLogOption[];
+}
+
+export interface AuditRetention {
+	months: number;
+	hold_until: string | null;
+	min_months: number;
+	max_months: number;
+	hold_months: number;
 }
 
 export type AuditLogExportFormat = "csv" | "json";
 
-export interface AuditLogExportArgs {
-	filters?: AuditLogFilters;
-	format: AuditLogExportFormat;
-}
+const BASE = "/user-settings/audit-logs";
 
-export interface AuditLogExportResult {
-	blob: Blob;
-	filename: string;
-}
-
-const AGGREGATE_BATCH_SIZE = 500;
-
-/**
- * /user-settings/audit-logs answers with the rows the caller may see: staff all activity,
- * everyone else the rows by or about themselves, the scope Directus applied.
- */
-const getJson = async <T>(
-	path: string,
-	params: Record<string, string | number | undefined> = {},
-): Promise<T> => {
-	const url = new URL(
-		`${API_BASE_URL}/user-settings/audit-logs${path}`,
-		window.location.origin,
-	);
-	for (const [k, v] of Object.entries(params))
-		if (v !== undefined && v !== "") url.searchParams.set(k, String(v));
-	const res = await fetch(url, { credentials: "include" });
-	if (!res.ok) throw new Error(`Audit log request failed: ${res.status}`);
-	return res.json();
+/** The start of a local day, as the moment the API filters on. */
+const dayStart = (day: string, offsetDays = 0) => {
+	const [y, m, d] = day.split("-").map(Number);
+	if (!y || !m || !d) return undefined;
+	return new Date(y, m - 1, d + offsetDays).toISOString();
 };
 
-const filterParams = (filters?: AuditLogFilters) => ({
-	actions: filters?.actions?.join(","),
-	collections: filters?.collections?.join(","),
+export const auditFilterParams = (f: AuditLogFilters) => ({
+	actions: f.actions.join(",") || undefined,
+	from: dayStart(f.from),
+	org_id: f.orgId ?? undefined,
+	person: f.person ?? undefined,
+	project_id: f.projectId ?? undefined,
+	// The API's end is exclusive: the whole of the last day counts.
+	to: dayStart(f.to, 1),
+	workspace_id: f.workspaceId ?? undefined,
 });
 
-const fetchAuditLogsPage = async ({
-	cursor,
-	filters,
-	pageSize,
-	sortDirection,
-}: AuditLogQueryArgs): Promise<AuditLogQueryResult> =>
-	getJson<AuditLogQueryResult>("", {
-		...filterParams(filters),
-		cursor: cursor ?? undefined,
-		page_size: pageSize,
-		sort: sortDirection === "asc" ? "asc" : "desc",
-	});
-
-const fetchAuditLogOptions = async (): Promise<AuditLogMetadata> =>
-	getJson<AuditLogMetadata>("/options");
-
-const fetchAuditLogsForExport = async ({
-	filters,
-}: {
-	filters?: AuditLogFilters;
+export const useAuditLogsQuery = (args: {
+	cursor: number | null;
+	filters: AuditLogFilters;
+	pageSize: number;
+	sortDirection: "asc" | "desc";
+	enabled: boolean;
 }) => {
-	const records: AuditLogEntry[] = [];
-
-	let cursor: number | null = null;
-	do {
-		const page: AuditLogQueryResult = await getJson<AuditLogQueryResult>("", {
-			...filterParams(filters),
-			cursor: cursor ?? undefined,
-			page_size: AGGREGATE_BATCH_SIZE,
-			sort: "desc",
-		});
-		records.push(...page.items);
-		cursor = page.has_more ? page.next_cursor : null;
-	} while (cursor !== null);
-
-	return records;
-};
-
-const toCsv = (rows: AuditLogEntry[]) => {
-	const header = [
-		"action",
-		"collection",
-		"action_on",
-		"action_by",
-		"timestamp",
-		"ip_address",
-		"user_agent",
-	];
-
-	const csvEscape = (value: unknown) => {
-		if (value === null || value === undefined) return "";
-		const stringValue = String(value);
-		if (
-			stringValue.includes('"') ||
-			stringValue.includes(",") ||
-			stringValue.includes("\n")
-		) {
-			return `"${stringValue.replace(/"/g, '""')}"`;
-		}
-		return stringValue;
-	};
-
-	const rowsAsString = rows
-		.map((row) => {
-			const actionBy =
-				[row.user?.first_name, row.user?.last_name]
-					.filter(Boolean)
-					.join(" ")
-					.trim() ||
-				row.user?.email ||
-				"System";
-
-			return [
-				csvEscape(row.action),
-				csvEscape(row.collection),
-				csvEscape(row.item),
-				csvEscape(actionBy),
-				csvEscape(row.timestamp),
-				csvEscape(row.ip),
-				csvEscape(row.user_agent),
-			].join(",");
-		})
-		.join("\n");
-
-	return `${header.join(",")}\n${rowsAsString}`;
-};
-
-const toJson = (rows: AuditLogEntry[]) => {
-	return JSON.stringify(rows, null, 2);
-};
-
-const createExportBlob = (
-	rows: AuditLogEntry[],
-	format: AuditLogExportFormat,
-) => {
-	if (format === "csv") {
-		return new Blob([toCsv(rows)], { type: "text/csv" });
-	}
-
-	return new Blob([toJson(rows)], { type: "application/json" });
-};
-
-export const useAuditLogsQuery = (args: AuditLogQueryArgs) => {
-	const queryKey = ["settings", "auditLogs", "list", args] as const;
-
-	return useQuery<AuditLogQueryResult>({
-		meta: {
-			description: "Fetches paginated audit logs",
-		},
+	const { locale } = useLingui().i18n;
+	return useQuery({
+		enabled: args.enabled,
 		placeholderData: keepPreviousData,
-		queryFn: () => fetchAuditLogsPage(args),
-		queryKey,
+		queryFn: () =>
+			api.get<unknown, AuditLogQueryResult>(BASE, {
+				params: {
+					...auditFilterParams(args.filters),
+					cursor: args.cursor ?? undefined,
+					language: locale,
+					page_size: args.pageSize,
+					sort: args.sortDirection,
+				},
+			}),
+		queryKey: ["settings", "auditLogs", "list", locale, args],
 	});
 };
 
-export const useAuditLogMetadata = () => {
-	const queryKey = ["settings", "auditLogs", "metadata"] as const;
-
-	return useQuery<AuditLogMetadata>({
-		meta: {
-			description:
-				"Fetches available action and collection filters for audit logs",
-		},
-		queryFn: fetchAuditLogOptions,
-		queryKey,
+export const useAuditLogMetadata = (orgId: string | null, enabled = true) => {
+	const { locale } = useLingui().i18n;
+	return useQuery({
+		enabled,
+		queryFn: () =>
+			api.get<unknown, AuditLogMetadata>(`${BASE}/options`, {
+				params: { language: locale, org_id: orgId ?? undefined },
+			}),
+		queryKey: ["settings", "auditLogs", "metadata", locale, orgId],
 		staleTime: 5 * 60 * 1000,
 	});
 };
 
 export const useAuditLogsExport = () => {
+	const { locale } = useLingui().i18n;
 	return useMutation({
-		meta: {
-			description: "Exports filtered audit logs as CSV or JSON",
-		},
-		mutationFn: async ({
-			filters,
-			format,
-		}: AuditLogExportArgs): Promise<AuditLogExportResult> => {
-			const rows = await fetchAuditLogsForExport({ filters });
-			const blob = createExportBlob(rows, format);
+		mutationFn: async (args: {
+			filters: AuditLogFilters;
+			format: AuditLogExportFormat;
+		}) => {
+			const blob = await api.get<unknown, Blob>(`${BASE}/export`, {
+				params: {
+					...auditFilterParams(args.filters),
+					format: args.format,
+					language: locale,
+				},
+				responseType: "blob",
+			});
 			const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+			return { blob, filename: `audit-logs-${stamp}.${args.format}` };
+		},
+	});
+};
 
-			return {
-				blob,
-				filename: `audit-logs-${stamp}.${format}`,
-			};
+const retentionPath = (orgId: string) => `/v2/orgs/${orgId}/audit-retention`;
+
+export const useAuditRetention = (orgId: string | null) =>
+	useQuery({
+		enabled: !!orgId,
+		queryFn: () =>
+			api.get<unknown, AuditRetention>(retentionPath(orgId as string)),
+		queryKey: ["settings", "auditLogs", "retention", orgId],
+	});
+
+export const useSetAuditRetention = () => {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: (args: { orgId: string; months: number }) =>
+			api.put<unknown, AuditRetention>(retentionPath(args.orgId), {
+				months: args.months,
+			}),
+		onSuccess: (data, args) => {
+			queryClient.setQueryData(
+				["settings", "auditLogs", "retention", args.orgId],
+				data,
+			);
 		},
 	});
 };

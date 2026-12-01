@@ -1,3 +1,4 @@
+import type { StaffAudit } from "@dembrane/access";
 import type { Config } from "@dembrane/config";
 import { clientIp, type Env, requireUser, v } from "@dembrane/http";
 import { audiences } from "@dembrane/notifications";
@@ -24,7 +25,11 @@ import { settingsRoutes } from "./settings";
 import { accountStorage } from "./storage";
 
 /** The API's dependencies this area reads; its settings come from config. */
-export type AccountApiDeps = Omit<AccountDeps, "settings"> & { readonly config: Config };
+export type AccountApiDeps = Omit<AccountDeps, "settings"> & {
+  readonly config: Config;
+  /** Records staff changing how long an organisation keeps its audit trail. */
+  readonly staffAudit: StaffAudit;
+};
 
 export function accountDeps(d: AccountApiDeps): AccountDeps {
   return {
@@ -40,7 +45,7 @@ export function accountDeps(d: AccountApiDeps): AccountDeps {
 
 /**
  * The signed-in user's own account (/api/v2/me, onboarding, user settings), invites in
- * both directions, public registration, the caller's audit log, and the avatar and logo
+ * both directions, public registration, the audit trail, and the avatar and logo
  * files Directus used to serve.
  */
 export function accountRoutes(api: AccountApiDeps) {
@@ -131,7 +136,7 @@ export function accountRoutes(api: AccountApiDeps) {
       return c.body(null, 204);
     })
     .route("/", settingsRoutes(deps))
-    .route("/", auditRoutes(deps))
+    .route("/", auditRoutes({ db: deps.db, staffAudit: api.staffAudit }))
     .route("/", assetRoutes(deps));
 }
 
