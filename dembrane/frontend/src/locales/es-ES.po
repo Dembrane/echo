@@ -1907,7 +1907,7 @@ msgstr "en contra"
 msgid "Against"
 msgstr "En contra"
 
-#: src/components/settings/AuditLogsCard.tsx:480
+#: src/components/settings/AuditLogsCard.tsx:486
 #: src/components/agent-access/OrgAgentAccessPanel.tsx:79
 #: src/components/agent-access/AgentGrantsCard.tsx:86
 msgid "Agent"
@@ -5246,7 +5246,7 @@ msgstr "dembrane no se hace responsable de lo que un tercero haga con ese conten
 msgid "dembrane reads the first 4,000 characters on every answer, so keep the essentials near the top: the people, the places and the question."
 msgstr "dembrane lee los primeros 4.000 caracteres en cada respuesta, así que pon lo esencial arriba: las personas, los lugares y la pregunta."
 
-#: src/components/settings/AuditLogsCard.tsx:475
+#: src/components/settings/AuditLogsCard.tsx:481
 msgid "dembrane staff"
 msgstr "Equipo de dembrane"
 
@@ -7309,7 +7309,7 @@ msgstr "Hola"
 msgid "Hi {firstName}"
 msgstr "Hola, {firstName}"
 
-#: src/components/settings/AuditLogsCard.tsx:519
+#: src/components/settings/AuditLogsCard.tsx:525
 msgid "Hidden"
 msgstr "Oculto"
 
@@ -9633,7 +9633,7 @@ msgstr "Más recientes primero"
 msgid "Newest First"
 msgstr "Más nuevos primero"
 
-#: src/components/settings/AuditLogsCard.tsx:580
+#: src/components/settings/AuditLogsCard.tsx:586
 #: src/components/release/ReleaseTimeline.tsx:48
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:314
 msgid "Next"
@@ -9826,7 +9826,7 @@ msgstr "Sin valor predeterminado (se aplica la gestión por el cliente)"
 msgid "No end date"
 msgstr "Sin fecha de fin"
 
-#: src/components/settings/AuditLogsCard.tsx:530
+#: src/components/settings/AuditLogsCard.tsx:536
 msgid "No entries match these filters."
 msgstr "Ninguna entrada coincide con estos filtros."
 
@@ -10081,7 +10081,7 @@ msgstr "No se encontró ningún informe"
 msgid "No reports yet"
 msgstr "Aún no hay informes"
 
-#: src/components/settings/AuditLogsCard.tsx:556
+#: src/components/settings/AuditLogsCard.tsx:562
 msgid "No results"
 msgstr "Sin resultados"
 
@@ -11891,7 +11891,7 @@ msgstr "Vista previa de la PR #{number}"
 msgid "Preview: The quick brown fox jumps over the lazy dog."
 msgstr "Vista previa: El zorro rápido salta sobre el perro perezoso."
 
-#: src/components/settings/AuditLogsCard.tsx:572
+#: src/components/settings/AuditLogsCard.tsx:578
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:305
 msgid "Previous"
 msgstr "Anterior"
@@ -13482,7 +13482,7 @@ msgstr "Estimación aproximada para terminar de transcribir lo pendiente"
 #~ msgid "Roughly how many?"
 #~ msgstr "¿Aproximadamente cuántos?"
 
-#: src/components/settings/AuditLogsCard.tsx:542
+#: src/components/settings/AuditLogsCard.tsx:548
 msgid "Rows per page"
 msgstr "Filas por página"
 
@@ -14654,7 +14654,7 @@ msgstr "Escaparate"
 msgid "Showing {0} of {1}"
 msgstr "Mostrando {0} de {1}"
 
-#: src/components/settings/AuditLogsCard.tsx:558
+#: src/components/settings/AuditLogsCard.tsx:564
 msgid "Showing {displayFrom}–{displayTo}"
 msgstr "Mostrando {displayFrom}–{displayTo}"
 

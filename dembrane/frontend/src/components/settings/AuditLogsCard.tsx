@@ -131,7 +131,7 @@ const RetentionSetting = ({ orgId }: { orgId: string }) => {
 				}}
 				allowDeselect={false}
 				disabled={save.isPending}
-				className="w-[260px]"
+				className="w-[260px] max-w-full"
 			/>
 			{held ? (
 				<Text size="sm">
@@ -297,7 +297,7 @@ export const AuditLogsCard = () => {
 								goToFirstPage();
 							}}
 							allowDeselect={false}
-							className="w-[260px]"
+							className="w-[260px] max-w-full"
 						/>
 						{orgId ? <RetentionSetting key={orgId} orgId={orgId} /> : null}
 					</Group>
@@ -463,9 +463,15 @@ export const AuditLogsCard = () => {
 											</Table.Td>
 											<Table.Td>
 												<Group gap="xs" wrap="nowrap">
+													{/* A name given instead of an address wraps: cut, it would
+													    lose the name and keep only who they are with. */}
 													<Text
 														size="sm"
-														className="max-w-[220px] truncate"
+														className={
+															entry.actor.name
+																? "min-w-[140px] max-w-[220px]"
+																: "max-w-[220px] truncate"
+														}
 														title={actorLabel(entry)}
 													>
 														{actorLabel(entry)}

@@ -1907,7 +1907,7 @@ msgstr "contre"
 msgid "Against"
 msgstr "Contre"
 
-#: src/components/settings/AuditLogsCard.tsx:480
+#: src/components/settings/AuditLogsCard.tsx:486
 #: src/components/agent-access/OrgAgentAccessPanel.tsx:79
 #: src/components/agent-access/AgentGrantsCard.tsx:86
 msgid "Agent"
@@ -5246,7 +5246,7 @@ msgstr "dembrane n'est pas responsable de ce qu'un tiers fait de ce contenu."
 msgid "dembrane reads the first 4,000 characters on every answer, so keep the essentials near the top: the people, the places and the question."
 msgstr "dembrane lit les 4 000 premiers caractères à chaque réponse : mets l'essentiel en haut, les personnes, les lieux et la question."
 
-#: src/components/settings/AuditLogsCard.tsx:475
+#: src/components/settings/AuditLogsCard.tsx:481
 msgid "dembrane staff"
 msgstr "Équipe dembrane"
 
@@ -7309,7 +7309,7 @@ msgstr "Bonjour"
 msgid "Hi {firstName}"
 msgstr "Bonjour {firstName}"
 
-#: src/components/settings/AuditLogsCard.tsx:519
+#: src/components/settings/AuditLogsCard.tsx:525
 msgid "Hidden"
 msgstr "Masqué"
 
@@ -9633,7 +9633,7 @@ msgstr "Les plus récents d'abord"
 msgid "Newest First"
 msgstr "Plus récent en premier"
 
-#: src/components/settings/AuditLogsCard.tsx:580
+#: src/components/settings/AuditLogsCard.tsx:586
 #: src/components/release/ReleaseTimeline.tsx:48
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:314
 msgid "Next"
@@ -9826,7 +9826,7 @@ msgstr "Aucune valeur par défaut définie (gestion client s'applique)"
 msgid "No end date"
 msgstr "Aucune date de fin"
 
-#: src/components/settings/AuditLogsCard.tsx:530
+#: src/components/settings/AuditLogsCard.tsx:536
 msgid "No entries match these filters."
 msgstr "Aucune entrée ne correspond à ces filtres."
 
@@ -10081,7 +10081,7 @@ msgstr "Aucun rapport trouvé"
 msgid "No reports yet"
 msgstr "Pas encore de rapports"
 
-#: src/components/settings/AuditLogsCard.tsx:556
+#: src/components/settings/AuditLogsCard.tsx:562
 msgid "No results"
 msgstr "Aucun résultat"
 
@@ -11891,7 +11891,7 @@ msgstr "Aperçu de la PR #{number}"
 msgid "Preview: The quick brown fox jumps over the lazy dog."
 msgstr "Aperçu : Le rapide brun fox saute sur le chien paresseux."
 
-#: src/components/settings/AuditLogsCard.tsx:572
+#: src/components/settings/AuditLogsCard.tsx:578
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:305
 msgid "Previous"
 msgstr "Précédent"
@@ -13482,7 +13482,7 @@ msgstr "Estimation approximative pour terminer la transcription en attente"
 #~ msgid "Roughly how many?"
 #~ msgstr "Environ combien ?"
 
-#: src/components/settings/AuditLogsCard.tsx:542
+#: src/components/settings/AuditLogsCard.tsx:548
 msgid "Rows per page"
 msgstr "Lignes par page"
 
@@ -14654,7 +14654,7 @@ msgstr "Vitrine"
 msgid "Showing {0} of {1}"
 msgstr "Affichage de {0} sur {1}"
 
-#: src/components/settings/AuditLogsCard.tsx:558
+#: src/components/settings/AuditLogsCard.tsx:564
 msgid "Showing {displayFrom}–{displayTo}"
 msgstr "Affichage de {displayFrom} à {displayTo}"
 

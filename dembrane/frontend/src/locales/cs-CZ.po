@@ -1907,7 +1907,7 @@ msgstr "proti"
 msgid "Against"
 msgstr "Proti"
 
-#: src/components/settings/AuditLogsCard.tsx:480
+#: src/components/settings/AuditLogsCard.tsx:486
 #: src/components/agent-access/OrgAgentAccessPanel.tsx:79
 #: src/components/agent-access/AgentGrantsCard.tsx:86
 msgid "Agent"
@@ -5246,7 +5246,7 @@ msgstr "dembrane neodpovídá za to, jak s tímto obsahem naloží třetí stran
 msgid "dembrane reads the first 4,000 characters on every answer, so keep the essentials near the top: the people, the places and the question."
 msgstr "dembrane při každé odpovědi čte prvních 4 000 znaků, takže dej to podstatné nahoru: lidi, místa a otázku."
 
-#: src/components/settings/AuditLogsCard.tsx:475
+#: src/components/settings/AuditLogsCard.tsx:481
 msgid "dembrane staff"
 msgstr "Tým dembrane"
 
@@ -7309,7 +7309,7 @@ msgstr "Hi"
 msgid "Hi {firstName}"
 msgstr "Hi {firstName}"
 
-#: src/components/settings/AuditLogsCard.tsx:519
+#: src/components/settings/AuditLogsCard.tsx:525
 msgid "Hidden"
 msgstr "Hidden"
 
@@ -9633,7 +9633,7 @@ msgstr "Newest first"
 msgid "Newest First"
 msgstr "Newest First"
 
-#: src/components/settings/AuditLogsCard.tsx:580
+#: src/components/settings/AuditLogsCard.tsx:586
 #: src/components/release/ReleaseTimeline.tsx:48
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:314
 msgid "Next"
@@ -9826,7 +9826,7 @@ msgstr "Není nastavena výchozí hodnota (platí správa klientem)"
 msgid "No end date"
 msgstr "Bez data ukončení"
 
-#: src/components/settings/AuditLogsCard.tsx:530
+#: src/components/settings/AuditLogsCard.tsx:536
 msgid "No entries match these filters."
 msgstr "Těmto filtrům neodpovídá žádný záznam."
 
@@ -10081,7 +10081,7 @@ msgstr "No report found"
 msgid "No reports yet"
 msgstr "No reports yet"
 
-#: src/components/settings/AuditLogsCard.tsx:556
+#: src/components/settings/AuditLogsCard.tsx:562
 msgid "No results"
 msgstr "No results"
 
@@ -11891,7 +11891,7 @@ msgstr "Náhled PR #{number}"
 msgid "Preview: The quick brown fox jumps over the lazy dog."
 msgstr "Preview: The quick brown fox jumps over the lazy dog."
 
-#: src/components/settings/AuditLogsCard.tsx:572
+#: src/components/settings/AuditLogsCard.tsx:578
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:305
 msgid "Previous"
 msgstr "Předchozí"
@@ -13482,7 +13482,7 @@ msgstr "Přibližný odhad dokončení přepisu zbývajících nahrávek"
 #~ msgid "Roughly how many?"
 #~ msgstr "Přibližně kolik?"
 
-#: src/components/settings/AuditLogsCard.tsx:542
+#: src/components/settings/AuditLogsCard.tsx:548
 msgid "Rows per page"
 msgstr "Rows per page"
 
@@ -14654,7 +14654,7 @@ msgstr "Ukázka"
 msgid "Showing {0} of {1}"
 msgstr "Showing {0} of {1}"
 
-#: src/components/settings/AuditLogsCard.tsx:558
+#: src/components/settings/AuditLogsCard.tsx:564
 msgid "Showing {displayFrom}–{displayTo}"
 msgstr "Zobrazeno {displayFrom}–{displayTo}"
 
