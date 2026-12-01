@@ -116,7 +116,9 @@ Make sure at least one owner has two-step verification on before you require Mic
 switch the backup off and the Microsoft setup breaks, only dembrane support can switch the
 requirement off for you.
 
-Every owner gets a notice in dembrane when the requirement or the backup is switched off.
+Every owner gets a notice in dembrane when the requirement or the backup is switched off. An
+owner who turns two-step verification off, or stops being an owner, is logged out of password
+sessions and their agents lose access.
 
 ## The client secret expires
 

@@ -123,7 +123,8 @@ Zet je het vangnet uit en werkt de Microsoft-instelling niet meer, dan kan allee
 dembrane support de verplichting voor je uitzetten.
 
 Alle eigenaren krijgen in dembrane een melding als de verplichting of het vangnet wordt
-uitgezet.
+uitgezet. Een eigenaar die tweestapsverificatie uitzet of geen eigenaar meer is, wordt
+uitgelogd uit sessies met een wachtwoord, en de gekoppelde agents verliezen hun toegang.
 
 ## Het clientgeheim verloopt
 
