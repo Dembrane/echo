@@ -10,7 +10,6 @@ import { ConnectionSummary } from "./ConnectionSummary";
 import { DomainList } from "./DomainList";
 import { Enforcement } from "./Enforcement";
 import { formatDay } from "./format";
-import { testErrorText } from "./testErrors";
 import { useSignInQuery } from "./useSignIn";
 
 /** The result a test sign-in came back with, taken out of the address once read. */
@@ -37,6 +36,9 @@ export const SignInSettings = ({ orgId }: { orgId: string }) => {
 	const { i18n } = useLingui();
 	const query = useSignInQuery(orgId);
 	const testResult = useTestResult();
+	const [testError, setTestError] = useState(
+		testResult?.ok === false ? testResult.error : null,
+	);
 	const [editing, setEditing] = useState(false);
 	const [removed, setRemoved] = useState(false);
 	const state = query.data;
@@ -75,11 +77,6 @@ export const SignInSettings = ({ orgId }: { orgId: string }) => {
 						<Trans>The test sign-in worked.</Trans>
 					</Alert>
 				)}
-				{testResult?.ok === false && (
-					<Alert color="red" data-testid="sso-test-result">
-						{testErrorText(testResult.error)}
-					</Alert>
-				)}
 				{connection?.secret_state === "expiring" && (
 					<Alert color="yellow" data-testid="sso-secret-expiring">
 						<Trans>
@@ -110,6 +107,7 @@ export const SignInSettings = ({ orgId }: { orgId: string }) => {
 						<ConnectionSummary
 							orgId={orgId}
 							connection={connection}
+							testError={testError}
 							onEdit={() => setEditing(true)}
 							onRemoved={() => setRemoved(true)}
 						/>
@@ -120,6 +118,8 @@ export const SignInSettings = ({ orgId }: { orgId: string }) => {
 							orgId={orgId}
 							state={state}
 							onDone={() => {
+								// The last test says nothing about the details just saved.
+								setTestError(null);
 								setEditing(false);
 								setRemoved(false);
 							}}

@@ -3,7 +3,10 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Badge, Button, Group, Stack, Text } from "@mantine/core";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
-import { asSsoError } from "@/components/auth/microsoft/ssoErrors";
+import {
+	asSsoError,
+	type SsoError,
+} from "@/components/auth/microsoft/ssoErrors";
 import { ConfirmModal } from "@/components/common/ConfirmModal";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { notifyError } from "@/components/error/notifyError";
@@ -45,11 +48,14 @@ const Row = ({ label, value }: { label: string; value: string }) => (
 export const ConnectionSummary = ({
 	orgId,
 	connection,
+	testError,
 	onEdit,
 	onRemoved,
 }: {
 	orgId: string;
 	connection: SignInConnection;
+	/** What the test this page just came back from failed on. */
+	testError: SsoError | null;
 	onEdit: () => void;
 	onRemoved: () => void;
 }) => {
@@ -79,7 +85,15 @@ export const ConnectionSummary = ({
 	const expiry = connection.secret_expires_on
 		? formatDay(connection.secret_expires_on, i18n.locale)
 		: t`No date entered`;
-	const error = asSsoError(connection.last_error);
+	// Some failures (a cancelled test) leave the connection as it was, so the one the page
+	// came back with goes before the saved one. An expired secret has its own warning.
+	const failure =
+		testError ??
+		(connection.status === "failed" ? asSsoError(connection.last_error) : null);
+	const error =
+		failure === "secret_expired" && connection.secret_state === "expired"
+			? null
+			: failure;
 	const testedOn = connection.last_tested_at
 		? formatDay(connection.last_tested_at, i18n.locale)
 		: null;
@@ -102,8 +116,10 @@ export const ConnectionSummary = ({
 					</Text>
 				)}
 			</Group>
-			{connection.status === "failed" && error && (
-				<Text size="sm">{testErrorText(error)}</Text>
+			{error && (
+				<Text size="sm" role="status" data-testid="sso-test-error">
+					{testErrorText(error)}
+				</Text>
 			)}
 			<Group gap="sm" wrap="wrap">
 				<Button
