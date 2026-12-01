@@ -2,7 +2,14 @@
 import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
 import { MantineProvider } from "@mantine/core";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import {
+	cleanup,
+	fireEvent,
+	render,
+	screen,
+	waitFor,
+	within,
+} from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { AuditLogEntry } from "@/components/settings/hooks";
 import { AuditLogsCard } from "./AuditLogsCard";
@@ -42,6 +49,19 @@ const items = [
 		object_label: "Conversation",
 		object_name: null,
 		object_type: "conversation",
+	}),
+	entry({
+		action: "session_policy.change",
+		action_label: "Change time-outs",
+		id: 3,
+		object_id: "o1",
+		object_label: "Time-outs",
+		object_name: null,
+		object_type: "session_policy",
+		project_id: null,
+		project_name: null,
+		workspace_id: null,
+		workspace_name: null,
 	}),
 ];
 
@@ -111,6 +131,44 @@ describe("AuditLogsCard", () => {
 		const row = within(unnamed as HTMLElement);
 		expect(row.getByText("Conversation 11dbf5c4")).toBeDefined();
 		expect(row.getByText("Harbour / Quay plans")).toBeDefined();
+	});
+
+	it("has an address column only while addresses are shown", async () => {
+		renderCard();
+		await screen.findAllByRole("row");
+		expect(screen.getAllByRole("columnheader")).toHaveLength(5);
+		expect(screen.queryByText("198.51.100.23")).toBeNull();
+		fireEvent.click(screen.getByLabelText("Show IP addresses"));
+		expect(screen.getAllByRole("columnheader")).toHaveLength(6);
+		expect(screen.getAllByText("198.51.100.23")).toHaveLength(items.length);
+	});
+
+	it("shows a cut address whole on hover and on tap", async () => {
+		renderCard();
+		const [, first] = await screen.findAllByRole("row");
+		const address = within(first as HTMLElement).getByText(
+			"ada@harbour.example",
+		);
+		expect(screen.queryByRole("tooltip")).toBeNull();
+		fireEvent.pointerEnter(address, { pointerType: "mouse" });
+		expect((await screen.findByRole("tooltip")).textContent).toBe(
+			"ada@harbour.example",
+		);
+		fireEvent.pointerLeave(address, { pointerType: "mouse" });
+		await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
+		fireEvent.click(address);
+		expect(await screen.findByRole("tooltip")).toBeDefined();
+		fireEvent.blur(address);
+		await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
+	});
+
+	it("keeps a word with a hyphen whole on a phone", async () => {
+		phone = true;
+		renderCard();
+		const [, , third] = await screen.findAllByRole("article");
+		const word = within(third as HTMLElement).getByText("time-outs");
+		expect(word.className).toContain("inline-block");
+		expect(third?.textContent).toMatch(/^Change time-outs/);
 	});
 
 	it("stacks the entries on a phone instead of a table", async () => {
