@@ -235,9 +235,12 @@ const EntryList = ({
 	...sort
 }: EntriesProps) => (
 	<Stack gap={0}>
-		<Box pb="xs" className="self-start">
-			<SortByTime {...sort} />
-		</Box>
+		{/* Nothing to order without entries, and no header row to keep in place. */}
+		{loading || rows.length > 0 ? (
+			<Box pb="xs" className="self-start">
+				<SortByTime {...sort} />
+			</Box>
+		) : null}
 		{loading ? <Loading /> : null}
 		{!loading &&
 			rows.map((entry) => (
