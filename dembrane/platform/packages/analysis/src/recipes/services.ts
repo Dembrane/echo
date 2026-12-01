@@ -53,7 +53,7 @@ export async function loadTranscripts(
   const conversations = await q<{
     id: string;
     participant_name: string | null;
-    created_at: string | null;
+    created_at: string | Date | null;
     landscape_status: string | null;
     landscape_text: string | null;
   }>(
@@ -95,7 +95,12 @@ export async function loadTranscripts(
       id: c.id,
       label: name || `Conversation ${i + 1}`,
       // Directus served timestamps as ISO with milliseconds; the pinned sources keep that form.
-      createdAt: isoTimestamp(c.created_at) || null,
+      createdAt:
+        (c.created_at instanceof Date
+          ? Number.isNaN(c.created_at.getTime())
+            ? null
+            : c.created_at.toISOString()
+          : isoTimestamp(c.created_at)) || null,
       text,
     });
   });
