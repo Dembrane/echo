@@ -18,6 +18,8 @@ export interface AuditLogEntry {
 	/** The kind of object in your language. */
 	object_label: string | null;
 	object_id: string | null;
+	/** What the object is called; null when it has no name or is gone without one. */
+	object_name: string | null;
 	result: "ok" | "denied" | "failed";
 	status: number;
 	ip: string | null;

@@ -4,6 +4,7 @@ import { Trans } from "@lingui/react/macro";
 import {
 	ActionIcon,
 	Badge,
+	Box,
 	Button,
 	Group,
 	Menu,
@@ -20,6 +21,7 @@ import {
 	Title,
 	UnstyledButton,
 } from "@mantine/core";
+import { useMediaQuery } from "@mantine/hooks";
 import {
 	ArrowClockwiseIcon,
 	ArrowDownIcon,
@@ -85,6 +87,260 @@ const actorLabel = ({ actor }: AuditLogEntry) => {
 	if (actor.kind === "system") return t`System`;
 	return t`Unknown`;
 };
+
+/** Below Mantine's "sm", where six columns no longer fit the screen. */
+const PHONE = "(max-width: 47.99em)";
+
+const Person = ({ entry }: { entry: AuditLogEntry }) => {
+	const label = actorLabel(entry);
+	const { kind, name } = entry.actor;
+	return (
+		<Group gap="xs" wrap="nowrap">
+			{/* A name given instead of an address wraps: cut, it would lose the name and
+			    keep only who they are with. A phone has no hover, so there all of it shows. */}
+			<Text
+				size="sm"
+				className={
+					name
+						? "min-w-[140px] sm:max-w-[220px]"
+						: "min-w-0 break-all sm:max-w-[220px] sm:truncate"
+				}
+				title={label}
+			>
+				{label}
+			</Text>
+			{kind === "staff" && !name ? (
+				<Badge variant="light" size="sm" className="shrink-0">
+					<Trans>dembrane staff</Trans>
+				</Badge>
+			) : null}
+			{kind === "agent" ? (
+				<Badge variant="light" size="sm" className="shrink-0">
+					<Trans>Agent</Trans>
+				</Badge>
+			) : null}
+		</Group>
+	);
+};
+
+/**
+ * What an entry acted on, by name, and below it what kind of thing that is and where. An
+ * object without a name, or gone without leaving one, is told apart by its id.
+ */
+const ActedOn = ({ entry }: { entry: AuditLogEntry }) => {
+	const { object_id: id, object_name: name, object_type: type } = entry;
+	// A named workspace or project is not repeated as the place it is in.
+	const itself = (kind: string) => Boolean(name) && type === kind;
+	const where = [
+		itself("workspace") ? null : entry.workspace_name,
+		itself("project") ? null : entry.project_name,
+	]
+		.filter(Boolean)
+		.join(" / ");
+	const below = [id && name ? entry.object_label : null, where]
+		.filter(Boolean)
+		.join(" · ");
+	return (
+		<>
+			{id ? (
+				<Text size="sm" className="break-words" title={id}>
+					{/* The end of an id: items made close together share its start. */}
+					{name ?? `${entry.object_label} ${id.slice(-8)}`}
+				</Text>
+			) : null}
+			{below ? (
+				<Text size="xs" c="dimmed" className="break-words">
+					{below}
+				</Text>
+			) : null}
+		</>
+	);
+};
+
+const Result = ({ entry }: { entry: AuditLogEntry }) => (
+	<Badge
+		variant="light"
+		color={RESULT_COLORS[entry.result]}
+		size="sm"
+		miw="max-content"
+	>
+		{resultLabel(entry.result)}
+	</Badge>
+);
+
+const Loading = () => (
+	<Stack gap="xs" py="xs">
+		<Skeleton height={16} />
+		<Skeleton height={16} />
+		<Skeleton height={16} />
+	</Stack>
+);
+
+const NoEntries = () => (
+	<Text size="sm" c="dimmed" py="xs">
+		<Trans>No entries match these filters.</Trans>
+	</Text>
+);
+
+interface EntriesProps {
+	rows: AuditLogEntry[];
+	loading: boolean;
+	empty: boolean;
+	showIps: boolean;
+	sortDirection: "asc" | "desc";
+	onSort: () => void;
+}
+
+const SortByTime = ({
+	sortDirection,
+	onSort,
+}: Pick<EntriesProps, "sortDirection" | "onSort">) => (
+	<UnstyledButton onClick={onSort}>
+		<Group gap="xs" wrap="nowrap">
+			<Text size="sm">
+				<Trans>Time</Trans>
+			</Text>
+			{sortDirection === "desc" ? (
+				<ArrowDownIcon size={16} />
+			) : (
+				<ArrowUpIcon size={16} />
+			)}
+		</Group>
+	</UnstyledButton>
+);
+
+/** A phone's entries: one below the other, so nothing is read by scrolling sideways. */
+const EntryList = ({
+	rows,
+	loading,
+	empty,
+	showIps,
+	...sort
+}: EntriesProps) => (
+	<Stack gap={0}>
+		<Box pb="xs" className="self-start">
+			<SortByTime {...sort} />
+		</Box>
+		{loading ? <Loading /> : null}
+		{!loading &&
+			rows.map((entry) => (
+				<Stack
+					key={entry.id}
+					component="article"
+					gap={4}
+					py="sm"
+					style={{
+						borderTop: "1px solid var(--mantine-color-default-border)",
+					}}
+				>
+					<Group justify="space-between" wrap="nowrap" gap="xs">
+						<Text size="sm" c="dimmed">
+							{formatTimestamp(entry.timestamp)}
+						</Text>
+						<Result entry={entry} />
+					</Group>
+					<Person entry={entry} />
+					<Text size="sm" title={entry.action}>
+						{entry.action_label}
+					</Text>
+					{entry.object_id || entry.workspace_name || entry.project_name ? (
+						<div>
+							<ActedOn entry={entry} />
+						</div>
+					) : null}
+					{showIps && entry.ip ? (
+						<Text size="sm" className="break-all font-mono">
+							{entry.ip}
+						</Text>
+					) : null}
+				</Stack>
+			))}
+		{empty ? <NoEntries /> : null}
+	</Stack>
+);
+
+const EntryTable = ({
+	rows,
+	loading,
+	empty,
+	showIps,
+	...sort
+}: EntriesProps) => (
+	<ScrollArea>
+		<Table striped highlightOnHover>
+			<Table.Thead>
+				<Table.Tr>
+					<Table.Th>
+						<SortByTime {...sort} />
+					</Table.Th>
+					<Table.Th>
+						<Trans>Person</Trans>
+					</Table.Th>
+					<Table.Th>
+						<Trans>Action</Trans>
+					</Table.Th>
+					<Table.Th>
+						<Trans>Object</Trans>
+					</Table.Th>
+					<Table.Th>
+						<Trans>Result</Trans>
+					</Table.Th>
+					<Table.Th>
+						<Trans>IP address</Trans>
+					</Table.Th>
+				</Table.Tr>
+			</Table.Thead>
+
+			<Table.Tbody>
+				{loading ? (
+					<Table.Tr>
+						<Table.Td colSpan={6}>
+							<Loading />
+						</Table.Td>
+					</Table.Tr>
+				) : null}
+
+				{!loading &&
+					rows.map((entry) => (
+						<Table.Tr key={entry.id}>
+							<Table.Td>
+								<Text size="sm" className="whitespace-nowrap">
+									{formatTimestamp(entry.timestamp)}
+								</Text>
+							</Table.Td>
+							<Table.Td>
+								<Person entry={entry} />
+							</Table.Td>
+							<Table.Td>
+								<Text size="sm" title={entry.action}>
+									{entry.action_label}
+								</Text>
+							</Table.Td>
+							<Table.Td className="min-w-[180px] max-w-[280px]">
+								<ActedOn entry={entry} />
+							</Table.Td>
+							<Table.Td>
+								<Result entry={entry} />
+							</Table.Td>
+							<Table.Td>
+								<Text size="sm" className="font-mono">
+									{entry.ip && (showIps ? entry.ip : t`Hidden`)}
+								</Text>
+							</Table.Td>
+						</Table.Tr>
+					))}
+
+				{empty ? (
+					<Table.Tr>
+						<Table.Td colSpan={6}>
+							<NoEntries />
+						</Table.Td>
+					</Table.Tr>
+				) : null}
+			</Table.Tbody>
+		</Table>
+	</ScrollArea>
+);
 
 const toSelectData = (options: AuditLogOption[] | undefined) =>
 	(options ?? []).map((option) => ({
@@ -157,6 +413,8 @@ export const AuditLogsCard = () => {
 	// A phone folds the filters away, so the entries start on the first screen.
 	const [filtersOpen, setFiltersOpen] = useState(false);
 	const pageIndex = cursors.length - 1;
+	const phone = useMediaQuery(PHONE) ?? false;
+	const Entries = phone ? EntryList : EntryTable;
 
 	const own = useAuditLogMetadata(null);
 	const organisations = own.data?.organisations ?? [];
@@ -395,152 +653,17 @@ export const AuditLogsCard = () => {
 
 				{isError ? <ErrorNotice error={error} /> : null}
 
-				<ScrollArea>
-					<Table striped highlightOnHover>
-						<Table.Thead>
-							<Table.Tr>
-								<Table.Th>
-									<UnstyledButton
-										onClick={() => {
-											setSortDirection((d) => (d === "desc" ? "asc" : "desc"));
-											goToFirstPage();
-										}}
-									>
-										<Group gap="xs" wrap="nowrap">
-											<Text size="sm">
-												<Trans>Time</Trans>
-											</Text>
-											{sortDirection === "desc" ? (
-												<ArrowDownIcon size={16} />
-											) : (
-												<ArrowUpIcon size={16} />
-											)}
-										</Group>
-									</UnstyledButton>
-								</Table.Th>
-								<Table.Th>
-									<Trans>Person</Trans>
-								</Table.Th>
-								<Table.Th>
-									<Trans>Action</Trans>
-								</Table.Th>
-								<Table.Th>
-									<Trans>Object</Trans>
-								</Table.Th>
-								<Table.Th>
-									<Trans>Result</Trans>
-								</Table.Th>
-								<Table.Th>
-									<Trans>IP address</Trans>
-								</Table.Th>
-							</Table.Tr>
-						</Table.Thead>
-
-						<Table.Tbody>
-							{loading ? (
-								<Table.Tr>
-									<Table.Td colSpan={6}>
-										<Stack gap="xs" py="xs">
-											<Skeleton height={16} />
-											<Skeleton height={16} />
-											<Skeleton height={16} />
-										</Stack>
-									</Table.Td>
-								</Table.Tr>
-							) : null}
-
-							{!loading &&
-								rows.map((entry) => {
-									const where = [entry.workspace_name, entry.project_name]
-										.filter(Boolean)
-										.join(" / ");
-									return (
-										<Table.Tr key={entry.id}>
-											<Table.Td>
-												<Text size="sm" className="whitespace-nowrap">
-													{formatTimestamp(entry.timestamp)}
-												</Text>
-											</Table.Td>
-											<Table.Td>
-												<Group gap="xs" wrap="nowrap">
-													{/* A name given instead of an address wraps: cut, it would
-													    lose the name and keep only who they are with. */}
-													<Text
-														size="sm"
-														className={
-															entry.actor.name
-																? "min-w-[140px] max-w-[220px]"
-																: "max-w-[220px] truncate"
-														}
-														title={actorLabel(entry)}
-													>
-														{actorLabel(entry)}
-													</Text>
-													{entry.actor.kind === "staff" && !entry.actor.name ? (
-														<Badge variant="light" size="sm">
-															<Trans>dembrane staff</Trans>
-														</Badge>
-													) : null}
-													{entry.actor.kind === "agent" ? (
-														<Badge variant="light" size="sm">
-															<Trans>Agent</Trans>
-														</Badge>
-													) : null}
-												</Group>
-											</Table.Td>
-											<Table.Td>
-												<Text size="sm" title={entry.action}>
-													{entry.action_label}
-												</Text>
-											</Table.Td>
-											<Table.Td>
-												{entry.object_id ? (
-													<Text
-														size="sm"
-														className="whitespace-nowrap"
-														title={entry.object_id}
-													>
-														{/* The end of an id: items made close together share its start. */}
-														{entry.object_label} {entry.object_id.slice(-8)}
-													</Text>
-												) : null}
-												{where ? (
-													<Text size="xs" c="dimmed">
-														{where}
-													</Text>
-												) : null}
-											</Table.Td>
-											<Table.Td>
-												<Badge
-													variant="light"
-													color={RESULT_COLORS[entry.result]}
-													size="sm"
-													miw="max-content"
-												>
-													{resultLabel(entry.result)}
-												</Badge>
-											</Table.Td>
-											<Table.Td>
-												<Text size="sm" className="font-mono">
-													{entry.ip && (showIps ? entry.ip : t`Hidden`)}
-												</Text>
-											</Table.Td>
-										</Table.Tr>
-									);
-								})}
-
-							{!loading && !isError && rows.length === 0 ? (
-								<Table.Tr>
-									<Table.Td colSpan={6}>
-										<Text size="sm" c="dimmed" py="xs">
-											<Trans>No entries match these filters.</Trans>
-										</Text>
-									</Table.Td>
-								</Table.Tr>
-							) : null}
-						</Table.Tbody>
-					</Table>
-				</ScrollArea>
+				<Entries
+					rows={rows}
+					loading={loading}
+					empty={!loading && !isError && rows.length === 0}
+					showIps={showIps}
+					sortDirection={sortDirection}
+					onSort={() => {
+						setSortDirection((d) => (d === "desc" ? "asc" : "desc"));
+						goToFirstPage();
+					}}
+				/>
 
 				<Group justify="space-between" align="center">
 					<Group gap="sm" align="center">
