@@ -56,9 +56,10 @@ const AuthLayoutInner = (props: PropsWithChildren) => {
 	const auth = useAuthenticated();
 	const { isActive } = useTransitionCurtain();
 	const location = useLocation();
-	const skipRedirect = SKIP_REDIRECT_PATHS.some((p) =>
-		location.pathname.endsWith(p),
-	);
+	// Coming back from Microsoft, the login page finishes the sign-in itself.
+	const skipRedirect =
+		query.get("sso") === "complete" ||
+		SKIP_REDIRECT_PATHS.some((p) => location.pathname.endsWith(p));
 
 	// Checked against their workspaces, as Login does, so a /w/ link of theirs still opens.
 	const { workspaces, isLoading: workspacesLoading } = useWorkspace();

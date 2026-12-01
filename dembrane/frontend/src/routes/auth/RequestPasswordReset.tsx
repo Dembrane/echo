@@ -5,6 +5,8 @@ import { useDocumentTitle } from "@mantine/hooks";
 import { useForm } from "react-hook-form";
 import { useSearchParams } from "react-router";
 import { useRequestPasswordResetMutation } from "@/components/auth/hooks";
+import { MicrosoftRequiredNotice } from "@/components/auth/microsoft/MicrosoftRequiredNotice";
+import { authErrorCode } from "@/components/auth/utils/errorUtils";
 import { I18nLink } from "@/components/common/i18nLink";
 import { testId } from "@/lib/testUtils";
 
@@ -17,6 +19,9 @@ export const RequestPasswordResetRoute = () => {
 	});
 
 	const requestPasswordResetMutation = useRequestPasswordResetMutation();
+
+	const needsMicrosoft =
+		authErrorCode(requestPasswordResetMutation.error) === "SSO_REQUIRED";
 
 	const onSubmit = handleSubmit(async (data) => {
 		requestPasswordResetMutation.mutate(data.email);
@@ -55,6 +60,11 @@ export const RequestPasswordResetRoute = () => {
 									required
 									type="email"
 								/>
+								{needsMicrosoft && (
+									<MicrosoftRequiredNotice
+										email={requestPasswordResetMutation.variables as string}
+									/>
+								)}
 								<Button
 									variant="filled"
 									size="md"

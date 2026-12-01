@@ -1,5 +1,10 @@
 import { usePostHog } from "@posthog/react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+	type QueryClient,
+	useMutation,
+	useQuery,
+	useQueryClient,
+} from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { useLocation, useSearchParams } from "react-router";
 import { toast } from "@/components/common/Toaster";
@@ -22,7 +27,7 @@ import {
 import { emitAuthCacheBoundary } from "@/lib/authCacheBoundary";
 import { ensureOk } from "@/lib/errors/read";
 import { isAuthPath } from "../utils/authPaths";
-import { describeAuthError } from "../utils/errorUtils";
+import { authErrorCode, describeAuthError } from "../utils/errorUtils";
 
 const buildLoginQuery = ({
 	next,
@@ -90,6 +95,8 @@ export const useRequestPasswordResetMutation = () => {
 			return true;
 		},
 		onError: (e) => {
+			// The page answers this one in place, with the way in beside it.
+			if (authErrorCode(e) === "SSO_REQUIRED") return;
 			toast.error(describeAuthError(e));
 		},
 	});
@@ -180,24 +187,27 @@ export const useLoginMutation = () => {
 			if (code) return signInWithCode(email, code);
 			return signIn(email, password ?? "", otp || undefined);
 		},
-		onSuccess: async () => {
-			// Clear everything, not an allowlist: a targeted list silently leaks
-			// any user-scoped query it forgets to the next user.
-			queryClient.clear();
-			if (typeof window !== "undefined") {
-				try {
-					sessionStorage.removeItem("dembrane_ws_selected");
-				} catch {}
-				// A new sign-in may see the tasks banner and the support access
-				// requests again, and starts with no half-filled signing drafts.
-				resetPromptSeen();
-				resetSupportRequestSeen();
-				clearAllDrafts();
-			}
-			emitAuthCacheBoundary();
-			await queryClient.invalidateQueries({ queryKey: ["auth", "session"] });
-		},
+		onSuccess: () => resetForNewSignIn(queryClient),
 	});
+};
+
+/** What every new sign-in clears, however it happened. */
+export const resetForNewSignIn = async (queryClient: QueryClient) => {
+	// Clear everything, not an allowlist: a targeted list silently leaks
+	// any user-scoped query it forgets to the next user.
+	queryClient.clear();
+	if (typeof window !== "undefined") {
+		try {
+			sessionStorage.removeItem("dembrane_ws_selected");
+		} catch {}
+		// A new sign-in may see the tasks banner and the support access
+		// requests again, and starts with no half-filled signing drafts.
+		resetPromptSeen();
+		resetSupportRequestSeen();
+		clearAllDrafts();
+	}
+	emitAuthCacheBoundary();
+	await queryClient.invalidateQueries({ queryKey: ["auth", "session"] });
 };
 
 export const useLogoutMutation = () => {

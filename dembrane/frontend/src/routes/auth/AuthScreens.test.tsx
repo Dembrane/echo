@@ -553,7 +553,10 @@ it("Enter moves through the register steps without throwing", async () => {
 	// Enter on an empty password step names the problem and sends nothing.
 	fireEvent.submit(pw);
 	await screen.findByText("Enter a password");
-	expect(calls).toHaveLength(0);
+	// The details step asked about the address's domain; nothing was registered.
+	expect(
+		calls.filter((c) => c.url.endsWith("/v2/auth/register")),
+	).toHaveLength(0);
 
 	fireEvent.change(pw, { target: { value: "Abcdefgh1!xyz" } });
 	fireEvent.change(screen.getByTestId("auth-register-confirm-password-input"), {
@@ -851,3 +854,79 @@ it("a stale device choice refreshes the list and requires another explicit selec
 	expect((confirm as HTMLButtonElement).disabled).toBe(true);
 	expect(screen.getByTestId("auth-login-elsewhere")).toBeTruthy();
 }, 15_000);
+
+it("an address whose organisation signs in with Microsoft shows the button in place of the password", async () => {
+	stubFetch((url) =>
+		url.endsWith("/auth/org-sign-in/discover")
+			? json(200, { required: true, start: true })
+			: undefined,
+	);
+	wrap(<LoginRoute />, "/login");
+	const email = screen.getByTestId("auth-login-email-input");
+	fireEvent.change(email, { target: { value: "someone@example.org" } });
+	fireEvent.blur(email);
+	await screen.findByTestId("auth-microsoft-required");
+	expect(screen.queryByTestId("auth-login-password-input")).toBeNull();
+	expect(screen.queryByTestId("auth-login-code-mode")).toBeNull();
+
+	// An owner may ask for the password back.
+	fireEvent.click(screen.getByTestId("auth-login-owner-password"));
+	await screen.findByTestId("auth-login-password-input");
+});
+
+it("a password refused for the domain says so, with the Microsoft button", async () => {
+	const calls = stubFetch((url) =>
+		url.endsWith("/auth/sign-in/email")
+			? json(403, { code: "SSO_REQUIRED" })
+			: url.endsWith("/auth/org-sign-in/start")
+				? json(200, { url: "#microsoft" })
+				: undefined,
+	);
+	const toasts = wrap(<LoginRoute />, "/login?next=%2Fo");
+	logIn("someone@example.org");
+	await screen.findByTestId("auth-microsoft-required");
+	expect(toasts).toHaveLength(0);
+	expect(events("user_login_failed")).toEqual([]);
+	fireEvent.click(screen.getByTestId("auth-login-submit-button"));
+	await waitFor(() =>
+		expect(
+			calls.find((c) => c.url.endsWith("/auth/org-sign-in/start"))?.body,
+		).toMatchObject({
+			callbackURL: expect.stringContaining("/login?next=%2Fo&sso=complete"),
+			email: "someone@example.org",
+			errorCallbackURL: expect.stringContaining("/login?next=%2Fo"),
+		}),
+	);
+});
+
+it("the Microsoft button asks for an email address first", async () => {
+	const calls = stubFetch(() => undefined);
+	wrap(<LoginRoute />, "/login");
+	fireEvent.click(screen.getByTestId("auth-login-microsoft"));
+	await screen.findByText(/Enter your work email above/);
+	expect(calls).toHaveLength(0);
+});
+
+it("an address without Microsoft sign-in is told so beside the button", async () => {
+	stubFetch((url) =>
+		url.endsWith("/auth/org-sign-in/start")
+			? json(404, { code: "SSO_NOT_AVAILABLE" })
+			: undefined,
+	);
+	wrap(<LoginRoute />, "/login");
+	fireEvent.change(screen.getByTestId("auth-login-email-input"), {
+		target: { value: "someone@example.com" },
+	});
+	fireEvent.click(screen.getByTestId("auth-login-microsoft"));
+	await screen.findByText(
+		"Microsoft sign-in is not set up for this email address.",
+	);
+});
+
+it("a sign-in Microsoft sent back says why", () => {
+	stubFetch(() => undefined);
+	wrap(<LoginRoute />, "/login?sso_error=no_access");
+	expect(screen.getByTestId("auth-login-sso-error").textContent).toMatch(
+		/no dembrane account or invitation/,
+	);
+});

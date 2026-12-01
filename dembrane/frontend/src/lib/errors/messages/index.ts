@@ -35,6 +35,7 @@ import { rate_limit } from "./rate_limit";
 import { report } from "./report";
 import { request } from "./request";
 import { room } from "./room";
+import { sso } from "./sso";
 import { staff } from "./staff";
 import { tag } from "./tag";
 import { task } from "./task";
@@ -86,6 +87,7 @@ export const ERROR_MESSAGES: Partial<Record<ErrorCode, MessageDescriptor>> = {
 	...report,
 	...request,
 	...room,
+	...sso,
 	...staff,
 	...tag,
 	...task,

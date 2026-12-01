@@ -1,0 +1,33 @@
+import { Trans } from "@lingui/react/macro";
+import { Alert, Button, Stack, Text } from "@mantine/core";
+import { InfoIcon } from "@phosphor-icons/react";
+import { useSearchParams } from "react-router";
+import { testId } from "@/lib/testUtils";
+import { useMicrosoftSignIn } from "./useMicrosoftSignIn";
+
+/**
+ * Shown where a password, a code, a sign-up or a reset was refused because the address's
+ * organisation signs in with Microsoft: the reason, with the way in beside it.
+ */
+export const MicrosoftRequiredNotice = ({ email }: { email: string }) => {
+	const [searchParams] = useSearchParams();
+	const microsoft = useMicrosoftSignIn();
+	return (
+		<Alert icon={<InfoIcon size={20} />} {...testId("auth-microsoft-required")}>
+			<Stack gap="xs" align="flex-start">
+				<Text size="sm">
+					<Trans>Your organisation logs in with Microsoft.</Trans>
+				</Text>
+				{microsoft.error && <Text size="sm">{microsoft.error}</Text>}
+				<Button
+					size="xs"
+					loading={microsoft.leaving}
+					onClick={() => void microsoft.start(email, searchParams)}
+					{...testId("auth-microsoft-required-start")}
+				>
+					<Trans>Log in with Microsoft</Trans>
+				</Button>
+			</Stack>
+		</Alert>
+	);
+};

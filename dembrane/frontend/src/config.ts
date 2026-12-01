@@ -238,6 +238,8 @@ export const COMMUNITY_SLACK_URL =
 	"https://join.slack.com/t/dembranecommunity/shared_invite/zt-3qzvryh8l-M6w3u5BvuM8LssOhMbJGgQ";
 
 // Documentation, locale-aware. Dutch lives at index.nl-NL.html.
+export const microsoftSignInDocsUrl = (locale: string) =>
+	`${DOCS_BASE_URL}/users/host/sign-in-with-microsoft${locale === "nl-NL" ? ".nl-NL" : ""}.html`;
 export const DOCS_URL_EN = `${DOCS_BASE_URL}/`;
 export const DOCS_URL_NL = `${DOCS_BASE_URL}/index.nl-NL.html`;
 

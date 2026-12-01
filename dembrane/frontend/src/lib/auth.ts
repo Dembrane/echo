@@ -105,6 +105,8 @@ function messageFor(code: string, fallback?: string): string {
 			return "Too many tries. Request a new code.";
 		case "INVALID_TOKEN":
 			return "Invalid or expired link. Request a new one.";
+		case "SSO_REQUIRED":
+			return "Your organisation logs in with Microsoft.";
 		default:
 			return fallback || "Something went wrong";
 	}
@@ -147,6 +149,41 @@ export async function signInWithCode(
 	otp: string,
 ): Promise<void> {
 	await post("/sign-in/email-otp", { email, otp });
+}
+
+/** What an address's domain says about Microsoft sign-in; never whether the person exists. */
+export async function discoverOrgSignIn(
+	email: string,
+): Promise<{ required: boolean; start: boolean }> {
+	const res = await post<{ required?: boolean; start?: boolean }>(
+		"/org-sign-in/discover",
+		{ email },
+	);
+	return { required: res.required === true, start: res.start === true };
+}
+
+/**
+ * Where to send the browser to sign in with Microsoft. `test` is an organisation admin
+ * trying the connection: it comes back with the result and signs nobody in.
+ */
+export async function startOrgSignIn(body: {
+	email?: string;
+	orgId?: string;
+	test?: boolean;
+	callbackURL: string;
+	errorCallbackURL: string;
+}): Promise<string> {
+	const res = await post<{ url?: string }>("/org-sign-in/start", body);
+	if (!res.url) throw new AuthError("Something went wrong", "SSO_NO_URL");
+	return res.url;
+}
+
+/** The address of the signed-in session, a held one included; null without a session. */
+export async function sessionEmail(): Promise<string | null> {
+	const res = await fetch(`${AUTH}/get-session`, { credentials: "include" });
+	if (!res.ok) return null;
+	const data = await res.json().catch(() => null);
+	return typeof data?.user?.email === "string" ? data.user.email : null;
 }
 
 export async function signOut(): Promise<void> {
