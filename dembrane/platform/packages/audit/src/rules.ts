@@ -1,4 +1,5 @@
 import { p } from "@dembrane/legacy-shape";
+import type { BodyObject } from "./scope";
 
 /**
  * What enters the audit trail and under which name. Every request that changes something is
@@ -375,6 +376,25 @@ export const BODY_ACTIONS: Readonly<Record<string, { field: string; action: stri
   "PATCH /api/v2/workspaces/:workspace_id/members/:membership_id": {
     field: "custom_role_id",
     action: "role.assign",
+  },
+};
+
+/** A deleted item as restoring and destroying name it. */
+const DELETED_ITEM: BodyObject = {
+  id: "id",
+  type: { field: "type", of: ["conversation", "project"] },
+};
+
+/**
+ * Routes whose body names the thing acted on, where the path only says where it is. The
+ * entry names that thing.
+ */
+export const BODY_OBJECTS: Readonly<Record<string, BodyObject>> = {
+  "POST /api/v2/workspaces/:workspace_id/deletion/restore": DELETED_ITEM,
+  "POST /api/v2/workspaces/:workspace_id/deletion/destroy": DELETED_ITEM,
+  "POST /api/v2/workspaces/:workspace_id/deletion/restore-batch": {
+    id: "batch_id",
+    type: "deletion_batch",
   },
 };
 

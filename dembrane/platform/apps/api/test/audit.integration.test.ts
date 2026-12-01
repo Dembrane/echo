@@ -882,6 +882,22 @@ run("the organisation audit trail, through the whole API", () => {
         harbour.org,
       ]);
     }
+    // Restoring and destroying name the item, not only the workspace it was in. A type or
+    // id the route would not take is not copied into the entry.
+    for (const [path, body, object] of [
+      ["restore", { type: "project", id: harbour.project }, ["project", harbour.project]],
+      ["destroy", { type: "conversation", id: batch }, ["conversation", batch]],
+      ["restore-batch", { batch_id: batch }, ["deletion_batch", batch]],
+      ["destroy", { type: "organisation", id: "free text" }, ["workspace", harbour.workspace]],
+    ] as const) {
+      const entry = only((await send("POST", `${ws}/${path}`, { as: owner, body })).entries);
+      expect([entry.object_type, entry.object_id]).toEqual([...object]);
+    }
+    const statement = await send("GET", `${org}/batches/${batch}/statement.pdf`, { as: owner });
+    expect(only(statement.entries)).toMatchObject({
+      object_type: "deletion_batch",
+      object_id: batch,
+    });
     const counted = await send("POST", `${ws}/bulk/preview`, {
       as: owner,
       body: { project_ids: [harbour.project] },

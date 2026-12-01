@@ -4,6 +4,8 @@ export { actionLabels, NAMED_ACTIONS, NAMED_OBJECTS, objectLabels } from "./labe
 export { type AgentCall, collectAgentCalls, noteAgentCall } from "./note";
 export * from "./rules";
 export {
+  type BodyObject,
+  bodyObject,
   FIELD_KINDS,
   fieldRefs,
   isStorableId,

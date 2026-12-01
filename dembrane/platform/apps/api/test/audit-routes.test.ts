@@ -5,6 +5,7 @@ import {
   AUDITED_READS,
   AUTH_ACTIONS,
   BODY_ACTIONS,
+  BODY_OBJECTS,
   CREATES,
   EXCLUDED_ROUTES,
   KINDS,
@@ -95,7 +96,15 @@ const OTHER_PARAMS = new Set([
 ]);
 
 test("every audit rule names a route the API has", () => {
-  for (const rules of [ACTIONS, EXCLUDED_ROUTES, AUDITED_READS, ROUTE_REFS, CREATES, BODY_ACTIONS])
+  for (const rules of [
+    ACTIONS,
+    EXCLUDED_ROUTES,
+    AUDITED_READS,
+    ROUTE_REFS,
+    CREATES,
+    BODY_ACTIONS,
+    BODY_OBJECTS,
+  ])
     expect(Object.keys(rules).filter((key) => !routes.has(key))).toEqual([]);
   expect([...PERSONAL_ROUTES].filter((key) => !routes.has(key))).toEqual([]);
 });
@@ -178,6 +187,9 @@ test("every object an entry can name has words", () => {
       .filter((name) => !words.has(name))
       .map((name) => objectType(pattern, name) ?? `${route} ${name}`);
   });
-  const types = new Set([...named, ...Object.values(CREATES), ...KINDS]);
+  const sent = Object.values(BODY_OBJECTS).flatMap(({ type }) =>
+    typeof type === "string" ? [type] : type.of,
+  );
+  const types = new Set([...named, ...sent, ...Object.values(CREATES), ...KINDS]);
   expect([...types].filter((type) => !NAMED_OBJECTS.has(type))).toEqual([]);
 });

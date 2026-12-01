@@ -85,6 +85,7 @@ export function paramKind(pattern: string, param: string): Kind | null {
 
 /** Params whose name is not the type an entry gives the object. */
 const TYPE_NAMES: Readonly<Record<string, string>> = {
+  batch: "deletion_batch",
   doc: "document",
   exact: "invoice",
   req: "access_request",
@@ -130,6 +131,29 @@ export const isUuidText = (v: unknown): v is string => typeof v === "string" && 
 /** An id safe to store: a UUID or a number, never free text. */
 export const isStorableId = (v: unknown): v is string =>
   typeof v === "string" && (UUID.test(v) || SERIAL.test(v));
+
+/**
+ * Where a body names what is acted on: the field holding its id, and its type, fixed or
+ * read from a field that may only hold one of the listed ones.
+ */
+export interface BodyObject {
+  readonly id: string;
+  readonly type: string | { readonly field: string; readonly of: readonly string[] };
+}
+
+/** The object a body names under `rule`; null unless it gives a listed type and an id. */
+export function bodyObject(body: unknown, rule: BodyObject): { type: string; id: string } | null {
+  if (!body || typeof body !== "object") return null;
+  const sent = body as Record<string, unknown>;
+  let type = rule.type;
+  if (typeof type !== "string") {
+    const given = sent[type.field];
+    if (typeof given !== "string" || !type.of.includes(given)) return null;
+    type = given;
+  }
+  const id = sent[rule.id];
+  return isStorableId(id) ? { type, id } : null;
+}
 
 /** The objects the named fields of a body or query point at. */
 export function fieldRefs(body: unknown, fields: readonly string[]): Ref[] {

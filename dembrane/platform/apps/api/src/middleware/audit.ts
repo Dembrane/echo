@@ -9,6 +9,8 @@ import {
   type AuditTrail,
   actionOf,
   BODY_ACTIONS,
+  BODY_OBJECTS,
+  bodyObject,
   CREATES,
   collectAgentCalls,
   EXCLUDED_ROUTES,
@@ -279,9 +281,10 @@ export function auditMiddleware(deps: Deps): MiddlewareHandler<Env> {
     const at = new Date();
     const fields = ROUTE_REFS[key];
     const second = BODY_ACTIONS[key];
+    const item = BODY_OBJECTS[key];
     // Read before the route runs, which consumes the body.
     const sent =
-      fields || second
+      fields || second || item
         ? await guard(
             c,
             "request ids",
@@ -343,10 +346,9 @@ export function auditMiddleware(deps: Deps): MiddlewareHandler<Env> {
             ? "system"
             : "user";
     // Audio is one object however many parts the screen plays.
-    let object = objectOf(
-      handler,
-      read?.action === "audio.download" ? "conversation_id" : undefined,
-    );
+    let object =
+      (item ? bodyObject(sent, item) : null) ??
+      objectOf(handler, read?.action === "audio.download" ? "conversation_id" : undefined);
     const first = refs[0];
     if (!object && first) object = { type: first.kind, id: first.id };
     const created = status < 300 ? CREATES[key] : undefined;
