@@ -10,7 +10,7 @@ const canonical = (v6: string) => new URL(`http://[${v6}]`).hostname.slice(1, -1
  */
 export function shortAddress(address: string | null | undefined): string | null {
   const [text = ""] = (address ?? "").trim().split("%");
-  if (isIP(text) === 4) return text.replace(/\d+$/, "0");
+  if (isIP(text) === 4) return `${text.slice(0, text.lastIndexOf("."))}.0`;
   if (isIP(text) !== 6) return null;
   const [head = "", tail = ""] = canonical(text).split("::");
   const front = head ? head.split(":") : [];
