@@ -109,7 +109,7 @@ const PeopleTable = ({ rows }: { rows: AccessRow[] }) => {
 				}}
 				maw={400}
 			/>
-			<ScrollTable minWidth={960}>
+			<ScrollTable minWidth={960} narrowFirst>
 				<Table verticalSpacing="xs" data-testid="access-people-table">
 					<Table.Thead>
 						<Table.Tr>
@@ -251,7 +251,7 @@ const Matrix = ({
 	roles: AccessReport["matrix"]["roles"];
 	plans: Map<string, string | null>;
 }) => (
-	<ScrollTable minWidth={240 + roles.length * 112}>
+	<ScrollTable minWidth={240 + roles.length * 112} narrowFirst>
 		<Table verticalSpacing="xs" data-testid="access-matrix">
 			<Table.Thead>
 				<Table.Tr>
