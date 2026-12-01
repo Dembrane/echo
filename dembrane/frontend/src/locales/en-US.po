@@ -1372,7 +1372,7 @@ msgstr "Accepted terms"
 #: src/routes/project/CreateProjectRoute.tsx:728
 #: src/features/sidebar/views/project/ProjectSettingsView.tsx:30
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:54
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:305
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:306
 #: src/components/project/ProjectUsageAndSharing.tsx:217
 msgid "Access"
 msgstr "Access"
@@ -1397,7 +1397,7 @@ msgstr "Access granted for 24 hours."
 msgid "Access history"
 msgstr "Access history"
 
-#: src/features/sidebar/views/org/OrgSettingsView.tsx:52
+#: src/features/sidebar/views/org/OrgSettingsView.tsx:53
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:105
 msgid "Access report"
 msgstr "Access report"
@@ -1834,7 +1834,7 @@ msgid "Admin"
 msgstr "Admin"
 
 #: src/features/sidebar/views/user/UserHomeView.tsx:147
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:181
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:182
 msgid "Admin dashboard"
 msgstr "Admin dashboard"
 
@@ -1857,7 +1857,7 @@ msgid "Admins can reach every workspace in this organisation. Members and extern
 msgstr "Admins can reach every workspace in this organisation. Members and externals only see the workspaces they've been given access to."
 
 #: src/features/sidebar/views/project/ProjectSettingsView.tsx:51
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:308
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:309
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:882
 msgid "Advanced"
 msgstr "Advanced"
@@ -2986,7 +2986,7 @@ msgstr "Billed under your organisation's plan, alongside your other workspaces."
 #: src/routes/organisation/OrganisationRoute.tsx:933
 #: src/routes/organisation/OrganisationRoute.tsx:1017
 #: src/lib/roles.ts:13
-#: src/features/sidebar/views/org/OrgSettingsView.tsx:66
+#: src/features/sidebar/views/org/OrgSettingsView.tsx:67
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:46
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:94
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:106
@@ -3256,7 +3256,7 @@ msgstr "Cannot reschedule within 10 minutes of the scheduled time"
 #: src/routes/project/canvas/CanvasRoute.tsx:420
 #: src/routes/project/canvas/CanvasRoute.tsx:531
 #: src/routes/project/canvas/CanvasRoute.tsx:547
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:283
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:284
 msgid "Canvas"
 msgstr "Canvas"
 
@@ -4721,7 +4721,7 @@ msgstr "Create password"
 #: src/routes/project/CreateProjectRoute.tsx:777
 #: src/features/sidebar/views/workspace/WorkspaceHomeView.tsx:78
 #: src/features/sidebar/views/workspace/WorkspaceHomeView.tsx:82
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:215
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:216
 msgid "Create project"
 msgstr "Create project"
 
@@ -5117,7 +5117,7 @@ msgid "Deleted · {0}"
 msgstr "Deleted · {0}"
 
 #: src/features/sidebar/views/workspace/WorkspaceSettingsView.tsx:68
-#: src/features/sidebar/views/org/OrgSettingsView.tsx:80
+#: src/features/sidebar/views/org/OrgSettingsView.tsx:81
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:48
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:107
 msgid "Deleted data"
@@ -6188,7 +6188,7 @@ msgstr "Exploring"
 
 #: src/features/sidebar/views/project/ProjectSettingsView.tsx:44
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:60
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:307
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:308
 #: src/components/project/ProjectExportSection.tsx:18
 msgid "Export"
 msgstr "Export"
@@ -6859,7 +6859,7 @@ msgid "Fullscreen is unavailable in this browser."
 msgstr "Fullscreen is unavailable in this browser."
 
 #: src/features/sidebar/views/workspace/WorkspaceSettingsView.tsx:49
-#: src/features/sidebar/views/org/OrgSettingsView.tsx:39
+#: src/features/sidebar/views/org/OrgSettingsView.tsx:40
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:49
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:108
 msgid "General"
@@ -7302,7 +7302,7 @@ msgid "Holds position"
 msgstr "Holds position"
 
 #: src/features/sidebar/views/user/UserHomeView.tsx:78
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:154
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:155
 msgid "Home"
 msgstr "Home"
 
@@ -8772,7 +8772,7 @@ msgstr "Make private"
 #: src/features/sidebar/views/project/ProjectSettingsView.tsx:27
 #: src/features/sidebar/views/project/ProjectHomeView.tsx:188
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:67
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:303
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:304
 #: src/components/training/StaffTrainingPanel.tsx:175
 #: src/components/project/ProjectSharingStrip.tsx:98
 #: src/components/conversation/ProjectConversationsPanel.tsx:382
@@ -8941,7 +8941,7 @@ msgstr "max {maximum}"
 msgid "Maybe later"
 msgstr "Maybe later"
 
-#: src/features/sidebar/views/org/OrgSettingsView.tsx:73
+#: src/features/sidebar/views/org/OrgSettingsView.tsx:74
 #: src/components/agent-access/YourOrganisations.tsx:58
 #: src/components/agent-access/OrgAgentAccessPanel.tsx:154
 msgid "MCP access"
@@ -9018,7 +9018,7 @@ msgstr "members"
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:96
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:98
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:109
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:219
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:220
 #: src/components/workspace/UsageCard.tsx:214
 #: src/components/project/ProjectUsageAndSharing.tsx:233
 #: src/components/project/ProjectUsageAndSharing.tsx:263
@@ -10737,8 +10737,8 @@ msgstr "Org only"
 #: src/routes/onboarding/OnboardingRoute.tsx:182
 #: src/features/sidebar/views/org/OrgHomeView.tsx:80
 #: src/features/sidebar/hooks/useSearchHits.ts:136
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:190
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:199
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:191
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:200
 #: src/components/training/StaffTrainingPanel.tsx:146
 #: src/components/organisation/CreateOrganisationModal.tsx:205
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:174
@@ -11561,7 +11561,7 @@ msgstr "portal editor"
 #: src/features/sidebar/views/project/ProjectHomeView.tsx:108
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:69
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:70
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:323
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:324
 #: src/components/project/PortalSettingsOverview.tsx:161
 msgid "Portal editor"
 msgstr "Portal editor"
@@ -12529,7 +12529,7 @@ msgid "Relationships"
 msgstr "Relationships"
 
 #: src/routes/ReleaseNotesRoute.tsx:21
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:168
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:169
 msgid "Release notes"
 msgstr "Release notes"
 
@@ -13278,7 +13278,7 @@ msgstr "Role changed"
 msgid "Role updated"
 msgstr "Role updated"
 
-#: src/features/sidebar/views/org/OrgSettingsView.tsx:45
+#: src/features/sidebar/views/org/OrgSettingsView.tsx:46
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:110
 msgid "Roles"
 msgstr "Roles"
@@ -14126,10 +14126,10 @@ msgstr "Setting up"
 #: src/features/sidebar/views/workspace/WorkspaceSettingsView.tsx:43
 #: src/features/sidebar/views/workspace/WorkspaceHomeView.tsx:108
 #: src/features/sidebar/views/user/UserSettingsView.tsx:15
-#: src/features/sidebar/views/org/OrgSettingsView.tsx:34
+#: src/features/sidebar/views/org/OrgSettingsView.tsx:35
 #: src/features/sidebar/views/org/OrgHomeView.tsx:165
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:203
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:227
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:204
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:228
 #: src/components/present/RoomMapRail.tsx:137
 #: src/components/map/panels/MapSettingsMenu.tsx:385
 #: src/components/map/panels/MapSettingsMenu.tsx:393
@@ -14413,7 +14413,7 @@ msgstr "Show the full text"
 msgid "Show the host guide"
 msgstr "Show the host guide"
 
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:369
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:370
 msgid "Show the path to this page"
 msgstr "Show the path to this page"
 
@@ -14505,7 +14505,8 @@ msgstr "Sidebar couldn't load."
 msgid "Sign out selected device and continue"
 msgstr "Sign out selected device and continue"
 
-#: src/features/sidebar/views/org/OrgSettingsView.tsx:87
+#: src/features/sidebar/views/org/OrgSettingsView.tsx:88
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:111
 #: src/components/organisation/OrgSecurityPanel.tsx:11
 msgid "Sign-in and security"
 msgstr "Sign-in and security"
@@ -17587,10 +17588,10 @@ msgid "URL must start with http:// or https://"
 msgstr "URL must start with http:// or https://"
 
 #: src/features/sidebar/views/project/ProjectSettingsView.tsx:36
-#: src/features/sidebar/views/org/OrgSettingsView.tsx:59
+#: src/features/sidebar/views/org/OrgSettingsView.tsx:60
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:73
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:101
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:306
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:307
 #: src/components/project/ProjectUsageAndSharing.tsx:435
 msgid "Usage"
 msgstr "Usage"
@@ -17613,7 +17614,7 @@ msgstr "Usage and billing, {cycleLabel}"
 msgid "Usage and billing, payments, partner ledger. Any Directus admin has access."
 msgstr "Usage and billing, payments, partner ledger. Any Directus admin has access."
 
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:111
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:112
 msgid "Usage and tier"
 msgstr "Usage and tier"
 
@@ -17706,7 +17707,7 @@ msgid "Used the wrong address? <0>Register again</0>."
 msgstr "Used the wrong address? <0>Register again</0>."
 
 #: src/features/sidebar/shell/UserMenu.tsx:179
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:171
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:172
 msgid "User settings"
 msgstr "User settings"
 
