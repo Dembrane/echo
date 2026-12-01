@@ -3,6 +3,7 @@ import { Access, MemoryAccessStore, MemoryStaffAudit } from "@dembrane/access";
 import {
   ACTIONS,
   AUDITED_READS,
+  BODY_ACTIONS,
   CREATES,
   EXCLUDED_ROUTES,
   MUTATING_METHODS,
@@ -73,6 +74,7 @@ const OTHER_PARAMS = new Set([
   "report_id",
   "req_id",
   "request_id",
+  "role_id",
   "target_id",
   "target_type",
   "taskId",
@@ -86,7 +88,7 @@ const OTHER_PARAMS = new Set([
 ]);
 
 test("every audit rule names a route the API has", () => {
-  for (const rules of [ACTIONS, EXCLUDED_ROUTES, AUDITED_READS, ROUTE_REFS, CREATES])
+  for (const rules of [ACTIONS, EXCLUDED_ROUTES, AUDITED_READS, ROUTE_REFS, CREATES, BODY_ACTIONS])
     expect(Object.keys(rules).filter((key) => !routes.has(key))).toEqual([]);
   expect([...PERSONAL_ROUTES].filter((key) => !routes.has(key))).toEqual([]);
 });

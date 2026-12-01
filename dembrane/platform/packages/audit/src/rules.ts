@@ -99,6 +99,10 @@ export const ACTIONS: Readonly<Record<string, string>> = {
   "PUT /api/v2/orgs/:org_id/audit-retention": "audit.retention_change",
   "PUT /api/v2/admin/orgs/:org_id/audit-hold": "audit.hold_change",
 
+  "POST /api/v2/orgs/:org_id/roles": "role.create",
+  "PUT /api/v2/orgs/:org_id/roles/:role_id": "role.update",
+  "DELETE /api/v2/orgs/:org_id/roles/:role_id": "role.delete",
+
   "POST /api/v2/workspaces": "workspace.create",
   "DELETE /api/v2/workspaces/:workspace_id": "workspace.delete",
   "PATCH /api/v2/workspaces/:workspace_id/settings": "workspace.settings_change",
@@ -137,6 +141,17 @@ export const ACTIONS: Readonly<Record<string, string>> = {
   "DELETE /api/user-settings/account": "account.delete_request",
   "PATCH /api/v2/me": "account.update",
   "POST /api/v2/auth/register": "auth.sign_up",
+};
+
+/**
+ * Routes that do a second thing under the same pattern: the body field that says so, and
+ * the name the entry takes when it is filled.
+ */
+export const BODY_ACTIONS: Readonly<Record<string, { field: string; action: string }>> = {
+  "PATCH /api/v2/workspaces/:workspace_id/members/:membership_id": {
+    field: "custom_role_id",
+    action: "role.assign",
+  },
 };
 
 /** Sign-in and account routes of the sign-in library, by the path under /api/auth. */
@@ -241,6 +256,8 @@ export const AUDITED_READS: Readonly<Record<string, ReadRule>> = {
     repeats: true,
   },
   "GET /api/user-settings/audit-logs/export": { action: "audit.export" },
+  "GET /api/v2/orgs/:org_id/access-report/people.csv": { action: "access_report.export" },
+  "GET /api/v2/orgs/:org_id/access-report/permissions.csv": { action: "access_report.export" },
   "GET /api/v2/billing-accounts/:account_id/invoices/:invoice_id/pdf": {
     action: "invoice.download",
   },
@@ -300,6 +317,7 @@ export const CREATES: Readonly<Record<string, string>> = {
   "POST /api/projects/:project_id/clone": "project",
   "POST /api/v2/workspaces": "workspace",
   "POST /api/v2/orgs": "org",
+  "POST /api/v2/orgs/:org_id/roles": "role",
   "POST /api/v2/bff/chats": "chat",
   "POST /api/v2/bff/tags": "tag",
   "POST /api/projects/:project_id/webhooks": "webhook",

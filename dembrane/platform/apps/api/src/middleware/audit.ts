@@ -8,6 +8,7 @@ import {
   type AuditResult,
   type AuditTrail,
   actionOf,
+  BODY_ACTIONS,
   CREATES,
   collectAgentCalls,
   EXCLUDED_ROUTES,
@@ -291,15 +292,20 @@ export function auditMiddleware(deps: Deps): MiddlewareHandler<Env> {
 
     const at = new Date();
     const fields = ROUTE_REFS[key];
-    const refs = fields
-      ? await guard(
-          c,
-          "request ids",
-          async () =>
-            fieldRefs(method === "GET" ? c.req.query() : await smallJson(c.req.raw), fields),
-          [],
-        )
-      : [];
+    const second = BODY_ACTIONS[key];
+    // Read before the route runs, which consumes the body.
+    const sent =
+      fields || second
+        ? await guard(
+            c,
+            "request ids",
+            async () => (method === "GET" ? c.req.query() : await smallJson(c.req.raw)),
+            null,
+          )
+        : null;
+    const refs = fields ? fieldRefs(sent, fields) : [];
+    const given = second && (sent as Record<string, unknown> | null)?.[second.field];
+    const own = typeof given === "string" && given ? second?.action : undefined;
     const targets = PERSONAL_ROUTES.has(key)
       ? [null]
       : await guard(c, "scope", () => targetsOf(trail, handler, refs), [null]);
@@ -307,7 +313,11 @@ export function auditMiddleware(deps: Deps): MiddlewareHandler<Env> {
     const calls = await collectAgentCalls(next);
     const status = c.res.status;
     const principal = c.get("principal") as Signed | null | undefined;
-    const context = { action: actionOf(method, pattern), requestId: c.get("requestId"), status };
+    const context = {
+      action: own ?? actionOf(method, pattern),
+      requestId: c.get("requestId"),
+      status,
+    };
     /** A change is on record before its response leaves; a read does not wait. */
     const save = async (build: () => Promise<AuditEntry[]>, about = context) => {
       if (mutating) await trail.writer.write(build, about);
@@ -356,7 +366,7 @@ export function auditMiddleware(deps: Deps): MiddlewareHandler<Env> {
     const created = status < 300 ? CREATES[key] : undefined;
     const query = c.req.query();
     const asked = read?.transcript?.asked(query) ?? false;
-    const action = asked ? "transcript.view" : (read?.action ?? actionOf(method, pattern));
+    const action = asked ? "transcript.view" : (read?.action ?? context.action);
     // The answer is copied only where something in it is needed.
     const holds = !asked && status < 300 ? read?.transcript?.field : undefined;
     const answer = created || holds ? c.res.clone() : null;

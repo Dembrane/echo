@@ -799,6 +799,48 @@ run("the organisation audit trail, through the whole API", () => {
       (err: Error) => err.message,
     );
 
+  test("the organisation's own roles are named as made, changed, assigned, exported and deleted", async () => {
+    const roles = `/api/v2/orgs/${harbour.org}/roles`;
+    const owner = people.owner;
+    const body = { name: "Report reader", policies: ["project:read", "report:view"] };
+    const made = await send("POST", roles, { as: owner, body });
+    const id = (JSON.parse(made.text) as { id: string }).id;
+    expect(only(made.entries)).toMatchObject({
+      action: "role.create",
+      org_id: harbour.org,
+      object_type: "role",
+      object_id: id,
+    });
+    const changed = await send("PUT", `${roles}/${id}`, {
+      as: owner,
+      body: { ...body, name: "Reader" },
+    });
+    expect(only(changed.entries)).toMatchObject({ action: "role.update", object_id: id });
+
+    const [membership] = await sql`select id from workspace_membership
+      where workspace_id = ${harbour.workspace} and user_id = ${people.member.appUserId}`;
+    const member = `/api/v2/workspaces/${harbour.workspace}/members/${membership?.id}`;
+    const assigned = await send("PATCH", member, { as: owner, body: { custom_role_id: id } });
+    expect(assigned.res.status).toBe(200);
+    expect(only(assigned.entries)).toMatchObject({
+      action: "role.assign",
+      org_id: harbour.org,
+      workspace_id: harbour.workspace,
+    });
+    const back = await send("PATCH", member, { as: owner, body: { role: "member" } });
+    expect(only(back.entries)).toMatchObject({ action: "member.role_change" });
+
+    const exported = await send("GET", `/api/v2/orgs/${harbour.org}/access-report/people.csv`, {
+      as: owner,
+    });
+    expect(only(exported.entries)).toMatchObject({
+      action: "access_report.export",
+      org_id: harbour.org,
+    });
+    const removed = await send("DELETE", `${roles}/${id}`, { as: owner });
+    expect(only(removed.entries)).toMatchObject({ action: "role.delete", object_id: id });
+  });
+
   test("nobody edits or removes an entry: the runtime login lacks the right, triggers hold for the owner", async () => {
     const runtimeUrl = new URL(url);
     runtimeUrl.username = ROLE;
