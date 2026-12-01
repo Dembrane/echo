@@ -4941,7 +4941,7 @@ msgstr "d̄_adj: {0}"
 msgid "Danger"
 msgstr "Danger"
 
-#: src/features/sidebar/views/workspace/WorkspaceSettingsView.tsx:73
+#: src/features/sidebar/views/workspace/WorkspaceSettingsView.tsx:75
 msgid "Danger zone"
 msgstr "Danger zone"
 
@@ -5169,7 +5169,7 @@ msgstr "Deleted"
 msgid "Deleted · {0}"
 msgstr "Deleted · {0}"
 
-#: src/features/sidebar/views/workspace/WorkspaceSettingsView.tsx:66
+#: src/features/sidebar/views/workspace/WorkspaceSettingsView.tsx:68
 #: src/features/sidebar/views/org/OrgSettingsView.tsx:80
 msgid "Deleted data"
 msgstr "Deleted data"
@@ -6938,7 +6938,7 @@ msgstr "Fullscreen"
 msgid "Fullscreen is unavailable in this browser."
 msgstr "Fullscreen is unavailable in this browser."
 
-#: src/features/sidebar/views/workspace/WorkspaceSettingsView.tsx:47
+#: src/features/sidebar/views/workspace/WorkspaceSettingsView.tsx:49
 #: src/features/sidebar/views/org/OrgSettingsView.tsx:39
 msgid "General"
 msgstr "General"
@@ -14276,7 +14276,7 @@ msgstr "Setting up"
 #: src/routes/project/ProjectsHome.tsx:270
 #: src/portal/layout/ParticipantHeader.tsx:125
 #: src/portal/layout/ParticipantHeader.tsx:126
-#: src/features/sidebar/views/workspace/WorkspaceSettingsView.tsx:41
+#: src/features/sidebar/views/workspace/WorkspaceSettingsView.tsx:43
 #: src/features/sidebar/views/workspace/WorkspaceHomeView.tsx:108
 #: src/features/sidebar/views/user/UserSettingsView.tsx:15
 #: src/features/sidebar/views/org/OrgSettingsView.tsx:34
@@ -17007,7 +17007,7 @@ msgstr "Trained"
 msgid "Trained until {until}"
 msgstr "Trained until {until}"
 
-#: src/features/sidebar/views/workspace/WorkspaceSettingsView.tsx:59
+#: src/features/sidebar/views/workspace/WorkspaceSettingsView.tsx:61
 #: src/features/sidebar/views/org/OrgHomeView.tsx:157
 #: src/components/training/WorkspaceTrainingPanel.tsx:43
 #: src/components/training/TrainingRoster.tsx:47
@@ -17770,7 +17770,7 @@ msgstr "Usage"
 msgid "Usage · {0}"
 msgstr "Usage · {0}"
 
-#: src/features/sidebar/views/workspace/WorkspaceSettingsView.tsx:53
+#: src/features/sidebar/views/workspace/WorkspaceSettingsView.tsx:55
 msgid "Usage and billing"
 msgstr "Usage and billing"
 
