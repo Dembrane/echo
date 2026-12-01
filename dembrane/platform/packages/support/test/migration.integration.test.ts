@@ -58,7 +58,7 @@ run("0058 expand support_ticket", () => {
   let apply58: () => Promise<void>;
 
   beforeAll(async () => {
-    ({ sql, applyTag: apply58 } = await migrateUpTo(dbName, "0058_expand_support_ticket"));
+    ({ sql, applyTag: apply58 } = await migrateUpTo(dbName, "0060_expand_support_ticket"));
 
     await sql`insert into org (id, name) values (${ORG}, 'Org')`;
     await sql`insert into account_ticket (id, org_id, subject, status, opened_by, created_at, updated_at) values
@@ -225,7 +225,7 @@ run("0059 support_ticket forwarded_at", () => {
   beforeAll(async () => {
     ({ sql, applyTag: apply59 } = await migrateUpTo(
       dbName,
-      "0059_expand_support_ticket_forwarded_at",
+      "0061_expand_support_ticket_forwarded_at",
     ));
     await sql`insert into org (id, name) values (${ORG}, 'Org')`;
     await sql`insert into support_ticket (id, org_id, subject, source, requester_user_id, created_at, updated_at)

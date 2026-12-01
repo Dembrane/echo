@@ -102,12 +102,19 @@ export function routerPaths(
 	};
 
 	const out: RouterPath[] = [];
-	const walk = (list: ts.Expression, prefix: string, router: Router) => {
+	// A child with no element of its own shows its parent's page (SupportRoute draws the
+	// list and the open ticket itself), so it counts as that page at its own path.
+	const walk = (
+		list: ts.Expression,
+		prefix: string,
+		router: Router,
+		inherited = "",
+	) => {
 		const arr = unwrap(list);
 		if (!ts.isArrayLiteralExpression(arr)) return;
 		for (const el of arr.elements) {
 			if (ts.isSpreadElement(el)) {
-				walk(el.expression, prefix, router);
+				walk(el.expression, prefix, router, inherited);
 				continue;
 			}
 			const o = unwrap(el);
@@ -115,12 +122,13 @@ export function routerPaths(
 			const p = prop(o, "path");
 			const here =
 				p && ts.isStringLiteral(p) ? join(prefix, p.text) : join(prefix, "");
+			const own = tagOf(prop(o, "element"));
 			const children = prop(o, "children");
 			if (children) {
-				walk(children, here, router);
+				walk(children, here, router, own || inherited);
 				continue;
 			}
-			const element = tagOf(prop(o, "element"));
+			const element = own || inherited;
 			if (!element) continue;
 			out.push({
 				element,

@@ -1,7 +1,13 @@
 export { Access } from "./authorize";
 export {
   DrizzleAccessStore,
+  endSupportApprovals,
+  HELD_FOR_DEMO,
+  heldForDemo,
   liveWorkspaceMembership,
+  MADE_FOR_DEMO,
+  madeForDemo,
+  shownToOrganisation,
   stickyRemovedIds,
   workspaceReach,
 } from "./drizzle";
@@ -24,6 +30,7 @@ export {
   resolveWorkspace,
   type WorkspaceAccess,
 } from "./resolve";
+export { staffGuestTakesNoSeat } from "./seats";
 export {
   DrizzleStaffAudit,
   hasStaffPolicy,

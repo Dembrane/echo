@@ -1,6 +1,6 @@
 {
-  "id": "4df7a5e2-1a57-4be8-98a2-d22949b505c8",
-  "prevId": "94b22a8e-e2ce-425f-8a9b-b7ff7df8a938",
+  "id": "e666928e-91ab-4d77-b6ee-9fca12237b03",
+  "prevId": "ba30c86b-a91e-4be0-bb05-308692d420db",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -15676,6 +15676,186 @@
       },
       "isRLSEnabled": false
     },
+    "public.account_ticket": {
+      "name": "account_ticket",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "org_id": {
+          "name": "org_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "subject": {
+          "name": "subject",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'waiting_on_dembrane'"
+        },
+        "opened_by": {
+          "name": "opened_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "closed_at": {
+          "name": "closed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "account_ticket_org_id_index": {
+          "name": "account_ticket_org_id_index",
+          "columns": [
+            {
+              "expression": "org_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "account_ticket_org_id_foreign": {
+          "name": "account_ticket_org_id_foreign",
+          "tableFrom": "account_ticket",
+          "tableTo": "org",
+          "columnsFrom": [
+            "org_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "account_ticket_status_check": {
+          "name": "account_ticket_status_check",
+          "value": "\"account_ticket\".\"status\" in ('open', 'waiting_on_customer', 'waiting_on_dembrane', 'closed')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.account_ticket_message": {
+      "name": "account_ticket_message",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "ticket_id": {
+          "name": "ticket_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "author_user_id": {
+          "name": "author_user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "from_staff": {
+          "name": "from_staff",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "body": {
+          "name": "body",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "account_ticket_message_ticket_id_index": {
+          "name": "account_ticket_message_ticket_id_index",
+          "columns": [
+            {
+              "expression": "ticket_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "account_ticket_message_ticket_id_foreign": {
+          "name": "account_ticket_message_ticket_id_foreign",
+          "tableFrom": "account_ticket_message",
+          "tableTo": "account_ticket",
+          "columnsFrom": [
+            "ticket_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.legal_text": {
       "name": "legal_text",
       "schema": "",
@@ -17539,354 +17719,6 @@
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.support_ticket": {
-      "name": "support_ticket",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "number": {
-          "name": "number",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "identity": {
-            "type": "byDefault",
-            "name": "support_ticket_number_seq",
-            "schema": "public",
-            "increment": "1",
-            "startWith": "1",
-            "minValue": "1",
-            "maxValue": "2147483647",
-            "cache": "1",
-            "cycle": false
-          }
-        },
-        "kind": {
-          "name": "kind",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'request'"
-        },
-        "scope": {
-          "name": "scope",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'account'"
-        },
-        "org_id": {
-          "name": "org_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "workspace_id": {
-          "name": "workspace_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "subject": {
-          "name": "subject",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "status": {
-          "name": "status",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'waiting_on_dembrane'"
-        },
-        "category": {
-          "name": "category",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "suggested_category": {
-          "name": "suggested_category",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "opened_by": {
-          "name": "opened_by",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "requester_user_id": {
-          "name": "requester_user_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "assignee_user_id": {
-          "name": "assignee_user_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "source": {
-          "name": "source",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'accounts'"
-        },
-        "context": {
-          "name": "context",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'{}'::jsonb"
-        },
-        "first_response_at": {
-          "name": "first_response_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "resolved_at": {
-          "name": "resolved_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "forwarded_at": {
-          "name": "forwarded_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "now()"
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "support_ticket_org_id_index": {
-          "name": "support_ticket_org_id_index",
-          "columns": [
-            {
-              "expression": "org_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "support_ticket_unforwarded_index": {
-          "name": "support_ticket_unforwarded_index",
-          "columns": [
-            {
-              "expression": "created_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "where": "\"support_ticket\".\"forwarded_at\" is null",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "support_ticket_org_id_foreign": {
-          "name": "support_ticket_org_id_foreign",
-          "tableFrom": "support_ticket",
-          "tableTo": "org",
-          "columnsFrom": [
-            "org_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "support_ticket_workspace_id_foreign": {
-          "name": "support_ticket_workspace_id_foreign",
-          "tableFrom": "support_ticket",
-          "tableTo": "workspace",
-          "columnsFrom": [
-            "workspace_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "support_ticket_number_unique": {
-          "name": "support_ticket_number_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "number"
-          ]
-        }
-      },
-      "policies": {},
-      "checkConstraints": {
-        "support_ticket_status_check": {
-          "name": "support_ticket_status_check",
-          "value": "\"support_ticket\".\"status\" in ('waiting_on_dembrane', 'waiting_on_customer', 'resolved', 'open', 'closed')"
-        },
-        "support_ticket_kind_check": {
-          "name": "support_ticket_kind_check",
-          "value": "\"support_ticket\".\"kind\" in ('request', 'feedback', 'internal')"
-        },
-        "support_ticket_scope_check": {
-          "name": "support_ticket_scope_check",
-          "value": "\"support_ticket\".\"scope\" in ('workspace', 'account', 'unplaced', 'internal')"
-        },
-        "support_ticket_category_check": {
-          "name": "support_ticket_category_check",
-          "value": "\"support_ticket\".\"category\" is null or \"support_ticket\".\"category\" in ('problem', 'question', 'billing', 'account_access', 'idea')"
-        },
-        "support_ticket_suggested_category_check": {
-          "name": "support_ticket_suggested_category_check",
-          "value": "\"support_ticket\".\"suggested_category\" is null or \"support_ticket\".\"suggested_category\" in ('problem', 'question', 'billing', 'account_access', 'idea')"
-        },
-        "support_ticket_org_scope_check": {
-          "name": "support_ticket_org_scope_check",
-          "value": "\"support_ticket\".\"org_id\" is not null or \"support_ticket\".\"scope\" in ('unplaced', 'internal')"
-        },
-        "support_ticket_source_check": {
-          "name": "support_ticket_source_check",
-          "value": "\"support_ticket\".\"source\" in ('app', 'feedback', 'assistant', 'mcp', 'staff', 'accounts')"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "public.support_ticket_message": {
-      "name": "support_ticket_message",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "ticket_id": {
-          "name": "ticket_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "author_user_id": {
-          "name": "author_user_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "from_staff": {
-          "name": "from_staff",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
-        },
-        "visibility": {
-          "name": "visibility",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'public'"
-        },
-        "body": {
-          "name": "body",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "attachments": {
-          "name": "attachments",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'[]'::jsonb"
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "support_ticket_message_ticket_id_index": {
-          "name": "support_ticket_message_ticket_id_index",
-          "columns": [
-            {
-              "expression": "ticket_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "support_ticket_message_ticket_id_foreign": {
-          "name": "support_ticket_message_ticket_id_foreign",
-          "tableFrom": "support_ticket_message",
-          "tableTo": "support_ticket",
-          "columnsFrom": [
-            "ticket_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "support_ticket_message_visibility_check": {
-          "name": "support_ticket_message_visibility_check",
-          "value": "\"support_ticket_message\".\"visibility\" in ('public', 'internal_note')"
-        }
-      },
       "isRLSEnabled": false
     }
   },

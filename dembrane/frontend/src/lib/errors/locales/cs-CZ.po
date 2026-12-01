@@ -754,6 +754,11 @@ msgid "error.map.selection_other_snapshot"
 msgstr "Mapa byla od vašeho výběru aktualizována. Obnovte mapu a vyberte položky znovu."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/demo.ts:12
+msgid "error.demo.organisation_deleted"
+msgstr "Organizace tohoto dema byla smazána, takže se nic nestalo. Obnovte ji a zkuste to znovu, nebo zveřejněte s vypnutým e-mailem."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts:54
 msgid "error.offer.invoice_shares_total"
 msgstr "Splátky dávají dohromady {total}. Musí dát 100%."
@@ -812,6 +817,11 @@ msgstr "Zatím nelze aktualizovat žádnou platební metodu. Nejprve si vyberte 
 #: src/lib/errors/messages/room.ts:30
 msgid "error.room.no_labels_question"
 msgstr "Tady není na co odpovídat."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/demo.ts:7
+msgid "error.demo.contact_not_in_organisation"
+msgstr "Tato osoba už v této organizaci není, takže demo nebylo zveřejněno. Přidejte ji znovu, nebo zveřejněte s vypnutým e-mailem."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/billing.ts:9
@@ -1817,6 +1827,11 @@ msgstr "Už jste podepsali. Jako druhý podepisuje někdo jiný z vaší organiz
 #: src/lib/errors/messages/workspace.ts:123
 msgid "error.workspace.removed_from"
 msgstr "Byli jste odebráni z tohoto pracovního prostoru. Požádejte správce pracovního prostoru o opětovné pozvání."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/access.ts:13
+msgid "error.access.support_session_limited"
+msgstr "Jste tu kvůli podpoře, takže tohle zůstává na správcích pracovního prostoru."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/account.ts:9

@@ -411,15 +411,29 @@
     {
       "idx": 58,
       "version": "7",
-      "when": 1795445136072,
-      "tag": "0058_expand_support_ticket",
+      "when": 1795518631177,
+      "tag": "0058_expand_demo_workspace_membership",
       "breakpoints": true
     },
     {
       "idx": 59,
       "version": "7",
+      "when": 1795627170307,
+      "tag": "0059_expand_demo_staff_workspace_membership",
+      "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1795445136072,
+      "tag": "0060_expand_support_ticket",
+      "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
       "when": 1795510253865,
-      "tag": "0059_expand_support_ticket_forwarded_at",
+      "tag": "0061_expand_support_ticket_forwarded_at",
       "breakpoints": true
     }
   ]

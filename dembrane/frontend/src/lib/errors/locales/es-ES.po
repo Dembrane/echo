@@ -754,6 +754,11 @@ msgid "error.map.selection_other_snapshot"
 msgstr "El mapa se ha actualizado desde que hiciste esta selección. Recarga el mapa y vuelve a seleccionar."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/demo.ts:12
+msgid "error.demo.organisation_deleted"
+msgstr "La organización de esta demo se ha eliminado, así que no se ha hecho nada. Restáurala y vuelve a intentarlo, o publica con el correo desactivado."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts:54
 msgid "error.offer.invoice_shares_total"
 msgstr "Los plazos suman {total}. Deben sumar 100%."
@@ -812,6 +817,11 @@ msgstr "Aún no hay ningún método de pago que actualizar. Elige un plan primer
 #: src/lib/errors/messages/room.ts:30
 msgid "error.room.no_labels_question"
 msgstr "Aquí no hay nada que responder."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/demo.ts:7
+msgid "error.demo.contact_not_in_organisation"
+msgstr "Esta persona ya no está en esta organización, así que la demo no se ha publicado. Vuelve a añadirla o publica con el correo desactivado."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/billing.ts:9
@@ -1817,6 +1827,11 @@ msgstr "Ya has firmado. Otra persona de tu organización firma en segundo lugar.
 #: src/lib/errors/messages/workspace.ts:123
 msgid "error.workspace.removed_from"
 msgstr "Te han eliminado de este espacio de trabajo. Pide a un administrador del espacio de trabajo que te vuelva a invitar."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/access.ts:13
+msgid "error.access.support_session_limited"
+msgstr "Estás aquí para dar soporte, así que esto queda en manos de los administradores del espacio de trabajo."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/account.ts:9

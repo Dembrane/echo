@@ -31,6 +31,7 @@ import {
   updateBilling,
 } from "./customer";
 import {
+  checkDemo,
   createDemo,
   demoStatus,
   listDemos,
@@ -70,6 +71,7 @@ import {
   staffCreateTask,
   staffDocument,
   staffFile,
+  staffNameSigner,
   staffOpenTicket,
   staffReply,
   updateAccount,
@@ -316,6 +318,19 @@ export function accountsRoutes(d: AccountsDeps) {
     requireDemoSettings();
     return c.json(await createDemo(d, who, b), 201);
   });
+  // Before the /:demoId routes, though no POST matches /demos/:demoId alone.
+  // The answer says whether an address has an account: staff only, and the email is read
+  // from the body, never from the URL.
+  app.post(R.checkDemo.path, async (c) => {
+    const who = requireUser(c);
+    const b = await body(c, K.DemoCheckRequest);
+    // The audit row says which address and name were asked about.
+    await staffCan(d, who, "accounts.demo.check", undefined, c.get("requestId"), {
+      contact_email: b.contact_email?.trim() || null,
+      organisation_name: b.organisation_name?.trim() || null,
+    });
+    return c.json(await checkDemo(d, b));
+  });
   app.get(R.demoStatus.path, async (c) => {
     await staffCan(d, requireUser(c), "accounts.demo.read", demo(c), c.get("requestId"));
     return c.json(await demoStatus(d, p(c, "demoId")));
@@ -414,6 +429,13 @@ export function accountsRoutes(d: AccountsDeps) {
     const who = await staff(c, "accounts.document.send");
     const b = await body(c, K.SendDocumentRequest);
     return c.json(await sendDocument(d, who, p(c, "orgId"), p(c, "docId"), b.task, b.notify));
+  });
+  app.post(R.staffNameSigner.path, async (c) => {
+    const who = await staff(c, "accounts.document.signer.set");
+    // Before the body is read: naming emails the signer, and a staff key never emails.
+    assertPersonSends(who);
+    const b = await body(c, K.NameSignerRequest);
+    return c.json(await staffNameSigner(d, who, p(c, "orgId"), p(c, "docId"), b));
   });
   app.post(R.voidDocument.path, async (c) => {
     const who = await staff(c, "accounts.document.void");

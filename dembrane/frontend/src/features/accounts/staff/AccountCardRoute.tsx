@@ -62,6 +62,7 @@ import {
 } from "./AcceptedOutsideModals";
 import { EmailCustomerModal, type EmailSubject } from "./EmailCustomerModal";
 import { PushOfferModal } from "./PushOfferModal";
+import { SupportAccess } from "./SupportAccess";
 import { NewTaskModal, SendBackModal } from "./TaskModals";
 import { UploadPdfModal } from "./UploadPdfModal";
 
@@ -156,6 +157,7 @@ function Card() {
 							<Documents orgId={orgId} card={data} />
 							<Tasks orgId={orgId} card={data} />
 							<Questions orgId={orgId} tickets={data.tickets} />
+							<SupportAccess orgId={orgId} />
 						</Stack>
 					</Box>
 					<Box
@@ -210,7 +212,7 @@ function Documents({ orgId, card }: { orgId: string; card: AccountCardT }) {
 		<Menu position="bottom-end" withinPortal>
 			<Menu.Target>
 				<UnstyledButton aria-label={t`Actions`} p={4}>
-					<DotsThreeIcon size={18} />
+					<DotsThreeIcon size={20} />
 				</UnstyledButton>
 			</Menu.Target>
 			<Menu.Dropdown>
@@ -949,6 +951,7 @@ const eventLabel = (type: string): string =>
 		"document.signed_outside": t`Signed outside dembrane`,
 		"document.signer_named": t`Signer named`,
 		"document.signer_reminded": t`Signer reminded`,
+		"document.signer_removed": t`Signer taken off`,
 		"document.signer_replaced": t`Signer replaced`,
 		"document.updated": t`Draft changed`,
 		"document.viewed": t`Document viewed`,

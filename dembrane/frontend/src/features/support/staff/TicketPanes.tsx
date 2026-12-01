@@ -34,9 +34,10 @@ import {
 import { I18nLink } from "@/components/common/i18nLink";
 import { PersonAvatar } from "@/components/common/UserAvatar";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
-import { JoinSupportControl } from "@/components/workspace/JoinSupportControl";
+import { useSupportVisit } from "@/components/workspace/supportVisit";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useV2Me } from "@/hooks/useV2Me";
+import { JoinSupportControl } from "@/routes/admin/JoinSupportControl";
 import { fullDate, useSupportDates } from "../dates";
 import { CATEGORY_ORDER, categoryLabel, workspaceOption } from "../labels";
 import {
@@ -679,7 +680,6 @@ function AlsoFrom({
 }
 
 function Context({ ticket }: { ticket: StaffTicket }) {
-	const qc = useQueryClient();
 	// The trail stands in for Came from only when it has pages.
 	const visited = !!ticket.trail?.pages.length;
 	const errorsOnly = !visited && !!ticket.trail?.errors.length;
@@ -721,13 +721,9 @@ function Context({ ticket }: { ticket: StaffTicket }) {
 									yet. Join for support to see what the customer saw.
 								</Trans>
 							</Text>
-							<JoinSupportControl
+							<JoinToOpen
 								workspaceId={ticket.workspace_id}
-								onChange={() =>
-									qc.invalidateQueries({
-										queryKey: ["support", "staff", "ticket"],
-									})
-								}
+								workspaceName={ticket.workspace_name ?? ""}
 							/>
 						</Stack>
 					)}
@@ -749,6 +745,30 @@ function Context({ ticket }: { ticket: StaffTicket }) {
 				</Text>
 			)}
 		</Stack>
+	);
+}
+
+/** Join for support; once the visit starts or ends, the trail's locks are asked again. */
+function JoinToOpen({
+	workspaceId,
+	workspaceName,
+}: {
+	workspaceId: string;
+	workspaceName: string;
+}) {
+	const qc = useQueryClient();
+	const { active } = useSupportVisit(workspaceId);
+	const seen = useRef(active);
+	useEffect(() => {
+		if (seen.current === active) return;
+		seen.current = active;
+		qc.invalidateQueries({ queryKey: ["support", "staff", "ticket"] });
+	}, [active, qc]);
+	return (
+		<JoinSupportControl
+			workspaceId={workspaceId}
+			workspaceName={workspaceName}
+		/>
 	);
 }
 

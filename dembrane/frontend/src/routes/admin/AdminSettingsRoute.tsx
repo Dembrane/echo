@@ -65,7 +65,6 @@ import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { notifyError } from "@/components/error/notifyError";
 import { AdminResponseFeedbackPanel } from "@/components/feedback/AdminResponseFeedbackPanel";
 import { StaffTrainingPanel } from "@/components/training";
-import { JoinSupportControl } from "@/components/workspace/JoinSupportControl";
 import { API_BASE_URL } from "@/config";
 import type { AiBudgetOverride } from "@/hooks/useAiCosts";
 import { useV2Me } from "@/hooks/useV2Me";
@@ -77,6 +76,7 @@ import {
 	type Tier,
 } from "@/lib/tiers";
 import { AiBudgetEditor } from "./AiBudgetEditor";
+import { JoinSupportControl } from "./JoinSupportControl";
 
 const _tierRank = (tier: string): number => TIER_ORDER.indexOf(tier as Tier);
 
@@ -963,7 +963,10 @@ function WorkspaceActionsModal({
 						</Stack>
 					</Paper>
 				)}
-				<JoinSupportControl workspaceId={row.workspace_id} />
+				<JoinSupportControl
+					workspaceId={row.workspace_id}
+					workspaceName={row.workspace_name}
+				/>
 			</Stack>
 		</Modal>
 	);
