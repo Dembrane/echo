@@ -234,7 +234,7 @@ const EntryList = ({
 					}}
 				>
 					<Group justify="space-between" wrap="nowrap" gap="xs">
-						<Text size="sm" c="dimmed">
+						<Text size="xs" c="dimmed" className="whitespace-nowrap">
 							{formatTimestamp(entry.timestamp)}
 						</Text>
 						<Result entry={entry} />
@@ -483,7 +483,7 @@ export const AuditLogsCard = () => {
 	return (
 		<Paper
 			withBorder
-			p="lg"
+			p={{ base: "sm", sm: "lg" }}
 			style={{ backgroundColor: "var(--app-background)" }}
 		>
 			<Stack gap="xl">
