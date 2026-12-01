@@ -54,3 +54,10 @@ test("a response is not held past the wait when the database does not answer", a
   await w.write(async () => [entry], {});
   expect(performance.now() - started).toBeLessThan(1_000);
 });
+
+test("a participant's address is shortened before it reaches the table or the log", async () => {
+  const w = writer(failing);
+  const from = (actorKind: string) => ({ actorKind, ip: "198.51.100.23" }) as AuditEntry;
+  await w.write(async () => [from("participant"), from("user")], {});
+  expect(w.logged).toMatchObject([{ entries: [{ ip: "198.51.100.0" }, { ip: "198.51.100.23" }] }]);
+});

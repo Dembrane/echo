@@ -1,5 +1,5 @@
 import type { Db } from "@dembrane/db";
-import { sql } from "drizzle-orm";
+import { type Column, type SQL, sql } from "drizzle-orm";
 
 /** A person as an entry names them: the address they had at the time. */
 export interface Identity {
@@ -23,6 +23,16 @@ function remember<T>(now: () => number) {
     return value;
   };
 }
+
+/**
+ * A person's name as it reads now: the trail stores none. From their app user, or from the
+ * sign-in account for someone who has no app user yet.
+ */
+export const currentName = (appUserId: SQL | Column, accountId: SQL | Column) => sql<
+  string | null
+>`coalesce(
+  (select nullif(trim(display_name), '') from app_user where id = ${appUserId}),
+  (select nullif(trim(name), '') from auth_user where id = ${accountId}))`;
 
 /** Who a request came from, including the sign-in requests that have no session yet. */
 export function actorLookup(db: Db, now: () => number = Date.now) {

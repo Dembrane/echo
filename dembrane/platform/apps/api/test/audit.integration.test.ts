@@ -507,6 +507,27 @@ run("the organisation audit trail, through the whole API", () => {
     });
   });
 
+  test("a participant's address is stored shortened, a signed-in person's whole", async () => {
+    const path = `/api/participant/projects/${harbour.project}/conversations/initiate`;
+    const body = { name: "PRIVATE-PARTICIPANT", pin: "", source: "PORTAL_AUDIO" };
+    for (const [sent, stored] of [
+      ["198.51.100.123", "198.51.100.0"],
+      ["2001:db8:abcd:12:3456:789a:bcde:f012", "2001:db8:abcd::"],
+    ] as const) {
+      const start = await send("POST", path, { body, headers: { "x-forwarded-for": sent } });
+      expect(start.res.status).toBe(200);
+      expect(only(start.entries)).toMatchObject({ actor_kind: "participant", ip: stored });
+      const [whole] = await sql`select count(*)::int as n from audit_event where ip = ${sent}`;
+      expect(whole?.n).toBe(0);
+    }
+    const signedIn = await send("POST", path, {
+      as: people.member,
+      body,
+      headers: { "x-forwarded-for": "198.51.100.123" },
+    });
+    expect(only(signedIn.entries)).toMatchObject({ actor_kind: "user", ip: "198.51.100.123" });
+  });
+
   test("transcript reads are recorded once while open; downloads every time", async () => {
     const chunks = `/api/v2/bff/conversations/${conversation}/chunks`;
     const first = await send("GET", `${chunks}?fields=id,transcript&limit=10`, {
@@ -622,6 +643,7 @@ run("the organisation audit trail, through the whole API", () => {
         action: string;
         timestamp: string;
         project_name: string | null;
+        ip: string | null;
         actor: { id: string | null; email: string | null };
       }[];
       has_more: boolean;
@@ -1323,5 +1345,104 @@ run("the organisation audit trail, through the whole API", () => {
     const actions = options.actions.map((a) => a.value);
     expect(actions).toContain("test.recent");
     expect(actions).not.toContain("test.long_ago");
+  });
+
+  test("an organisation's admins read dembrane staff by name, with no address", async () => {
+    const IP = "203.0.113.177";
+    const email = "sam.support@dembrane.example";
+    const nowIso = new Date().toISOString();
+    const hash = await Bun.password.hash(PASSWORD, { algorithm: "argon2id" });
+    const u = await database.db.transaction((tx) =>
+      ensureUser(tx, { email, name: "Sam Support", passwordHash: hash, nowIso }),
+    );
+    const role = newId();
+    await sql`insert into directus_roles (id, name) values (${role}, 'Administrator')`;
+    await sql`update directus_users set role = ${role} where id = ${u.userId}`;
+    await database.db
+      .insert(schema.org_membership)
+      .values({ id: newId(), org_id: harbour.org, user_id: u.appUserId, role: "admin" });
+    await database.db.insert(schema.workspace_membership).values({
+      id: newId(),
+      workspace_id: harbour.workspace,
+      user_id: u.appUserId,
+      role: "admin",
+    });
+    const signIn = await app.request("/api/auth/sign-in/email", {
+      method: "POST",
+      headers: { "content-type": "application/json", origin: DASHBOARD, "x-forwarded-for": IP },
+      body: JSON.stringify({ email, password: PASSWORD }),
+    });
+    const staff: Person = {
+      userId: u.userId,
+      appUserId: u.appUserId,
+      email,
+      token: signIn.headers.get("set-auth-token") as string,
+    };
+    const changed = await send("PATCH", `/api/v2/bff/projects/${harbour.project}`, {
+      as: staff,
+      body: { name: "Listening round two" },
+      headers: { "x-forwarded-for": IP },
+    });
+    expect(only(changed.entries)).toMatchObject({
+      actor_kind: "staff",
+      actor_email: email,
+      ip: IP,
+    });
+
+    // Through an agent the entry is a staff entry too.
+    const grant = newId();
+    const client = newId();
+    const later = new Date(Date.now() + 3_600_000).toISOString();
+    await sql`update org set agent_access_enabled = true where id = ${harbour.org}`;
+    await sql`insert into agent_client (id, client_name, created_at)
+      values (${client}, 'Support agent', ${nowIso})`;
+    await sql`insert into agent_grant (id, client_id, app_user_id, directus_user_id, org_ids,
+        scopes, created_at, expires_at, consent_accepted_at)
+      values (${grant}, ${client}, ${u.appUserId}, ${u.userId}, ${sql.json([harbour.org])},
+        ${sql.json(["read"])}, ${nowIso}, ${later}, ${nowIso})`;
+    await sql`insert into agent_token (id, grant_id, pair_id, kind, token_hash, created_at, expires_at)
+      values (${newId()}, ${grant}, ${newId()}, 'access', ${hashToken("support-agent-token")},
+        ${nowIso}, ${later})`;
+    const agent = await send("GET", `/api/v2/agent/conversations/${conversation}/transcript`, {
+      headers: { authorization: "Bearer support-agent-token", "x-forwarded-for": IP },
+    });
+    expect(only(agent.entries)).toMatchObject({ actor_kind: "staff", application: "agent" });
+
+    const as = (who: Person, path: string) =>
+      app.request(path, { headers: { authorization: `Bearer ${who.token}` } });
+    const org = `org_id=${harbour.org}`;
+    const base = "/api/user-settings/audit-logs";
+    for (const path of [
+      `${base}?page_size=500&${org}`,
+      `${base}/options?${org}`,
+      `${base}/export?${org}`,
+      `${base}/export?${org}&format=json`,
+    ]) {
+      const res = await as(people.admin, path);
+      expect(res.status).toBe(200);
+      const text = await res.text();
+      expect([path, text.includes(email), text.includes(IP)]).toEqual([path, false, false]);
+      expect(text).toContain("dembrane support, Sam Support");
+    }
+
+    const mine = (items: Awaited<ReturnType<typeof list>>["items"]) =>
+      items.filter((i) => i.actor.id === u.appUserId);
+    const theirs = mine((await list(people.admin, `&${org}`)).items);
+    expect(theirs.length).toBeGreaterThanOrEqual(3);
+    for (const item of theirs)
+      expect(item).toMatchObject({
+        ip: null,
+        actor: { email: null, name: "dembrane support, Sam Support", kind: "staff" },
+      });
+    // Everyone else still reads with their address.
+    expect((await list(people.owner, `&${org}`)).items.map((i) => i.actor.email)).toContain(
+      people.admin.email,
+    );
+    // Staff, reading the same trail or their own entries, see all of it.
+    for (const query of [`&${org}`, ""]) {
+      const seen = mine((await list(staff, query)).items);
+      expect(seen.map((i) => i.actor.email)).toContain(email);
+      expect(seen.map((i) => i.ip)).toContain(IP);
+    }
   });
 });

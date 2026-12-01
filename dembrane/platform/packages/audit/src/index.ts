@@ -1,4 +1,5 @@
 export { type ActorLookup, actorLookup, type Identity } from "./actors";
+export { shortAddress } from "./address";
 export { AUDIT_PURGE_CRON, auditPurge, auditRegistration, runAuditPurge } from "./jobs";
 export { actionLabels, NAMED_ACTIONS, NAMED_OBJECTS, objectLabels } from "./labels";
 export { type AgentCall, collectAgentCalls, noteAgentCall } from "./note";

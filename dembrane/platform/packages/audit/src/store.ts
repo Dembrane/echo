@@ -1,6 +1,7 @@
 import type { Db } from "@dembrane/db";
 import { schema } from "@dembrane/db";
 import { and, asc, desc, eq, gt, gte, inArray, isNull, lt, type SQL, sql } from "drizzle-orm";
+import { currentName } from "./actors";
 
 const { audit_event: e, audit_retention, org, org_membership, workspace, project } = schema;
 
@@ -76,6 +77,9 @@ export function auditStore(db: Db) {
       return db
         .select({
           event: e,
+          /** Only for dembrane staff, whom some readers are shown by name. */
+          staffName: sql<string | null>`case when ${e.actorKind} = 'staff'
+            then ${currentName(e.actorUserId, e.actorAccountId)} end`,
           workspaceName: sql<string | null>`case when ${named(scope)} then ${workspace.name} end`,
           projectName: sql<string | null>`case when ${named(scope)} then ${project.name} end`,
         })
@@ -103,6 +107,11 @@ export function auditStore(db: Db) {
             value: sql<string>`${e.actorUserId}::text`,
             // The address of the person's latest entry.
             label: sql<string>`(array_agg(${e.actorEmail} order by ${e.seq} desc))[1]`,
+            staff: sql<boolean>`bool_or(${e.actorKind} = 'staff')`,
+            name: currentName(
+              e.actorUserId,
+              sql`(select directus_user_id from app_user where id = ${e.actorUserId})`,
+            ),
             count: sql<number>`count(*)::int`,
           })
           .from(e)

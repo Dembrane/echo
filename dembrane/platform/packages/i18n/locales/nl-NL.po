@@ -1384,7 +1384,7 @@ msgstr "Analyse annuleren"
 
 #. js-lingui-explicit-id
 msgid "audit.action.analysis.item_update"
-msgstr "Analyseonderdeel bewerken"
+msgstr "Analyseonderdeel wijzigen"
 
 #. js-lingui-explicit-id
 msgid "audit.action.analysis.item_membership_change"
@@ -1552,7 +1552,7 @@ msgstr "Bewaartermijn van auditlog wijzigen"
 
 #. js-lingui-explicit-id
 msgid "audit.action.audit.hold_change"
-msgstr "Blokkering van auditlog wijzigen"
+msgstr "Juridische bewaring van auditlog wijzigen"
 
 #. js-lingui-explicit-id
 msgid "audit.action.audit.export"
@@ -1604,7 +1604,7 @@ msgstr "Overdracht van werkruimte annuleren"
 
 #. js-lingui-explicit-id
 msgid "audit.action.workspace.usage_reset"
-msgstr "Verbruik van werkruimte opnieuw instellen"
+msgstr "Verbruik van werkruimte op nul zetten"
 
 #. js-lingui-explicit-id
 msgid "audit.action.access_request.create"
@@ -1616,7 +1616,7 @@ msgstr "Toegangsverzoek goedkeuren"
 
 #. js-lingui-explicit-id
 msgid "audit.action.access_request.reject"
-msgstr "Toegangsverzoek afwijzen"
+msgstr "Toegangsverzoek weigeren"
 
 #. js-lingui-explicit-id
 msgid "audit.action.invite.accept"
@@ -1688,7 +1688,7 @@ msgstr "Inloggen starten"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.sign_in_second_step_needed"
-msgstr "Wachtwoord invoeren vóór tweede stap"
+msgstr "Inloggen, wacht op code voor tweestapsverificatie"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.sign_out"
@@ -2324,7 +2324,7 @@ msgstr "Lid"
 
 #. js-lingui-explicit-id
 msgid "audit.object.user"
-msgstr "Lid"
+msgstr "Persoon"
 
 #. js-lingui-explicit-id
 msgid "audit.object.person"
@@ -2332,7 +2332,7 @@ msgstr "Persoon"
 
 #. js-lingui-explicit-id
 msgid "audit.object.visitor"
-msgstr "Bezoeker"
+msgstr "Deelnemer"
 
 #. js-lingui-explicit-id
 msgid "audit.object.invite"
