@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { Access, Policy, Principal, WorkspaceAccess } from "@dembrane/access";
 import { ForbiddenError, isUuid, NotFoundError } from "@dembrane/core";
 import type { Logger } from "@dembrane/observability";
@@ -12,7 +13,8 @@ import {
   type Places,
 } from "./came-from";
 import type { ClientContext, Trail } from "./contract";
-import type { Ticket, TicketCategory, TicketSource, ViewerFacts } from "./model";
+import type { Ticket, TicketCategory, TicketSource, ViewerFacts, When } from "./model";
+import type { ReplyEmail } from "./reply-email";
 import { openTicket, postMessage, resolveTicket } from "./service";
 import { type Conn, placesById, ticketById, ticketCandidatesFor } from "./storage";
 import { canSee, visibleMessages } from "./visibility";
@@ -30,13 +32,14 @@ const SUBJECT_MAX = 80;
 type Workspace = Pick<WorkspaceAccess["workspace"], "id" | "orgId">;
 
 type Raised = {
+  id?: string | undefined;
   kind: "request" | "feedback";
   source: TicketSource;
   subject: string;
   body: string;
   suggestedCategory: TicketCategory | null;
   context: Record<string, unknown>;
-  now: string;
+  now: When;
   attach?: Attach | undefined;
 };
 
@@ -145,6 +148,22 @@ async function openTrail(
   return pages.length || trail.errors.length ? { pages, errors: trail.errors } : null;
 }
 
+/** The page raised from, kept only when the requester opens every place in it. */
+async function openPage(
+  c: Conn,
+  access: Access,
+  who: Principal,
+  page: string | null,
+  log: Logger | undefined,
+): Promise<string | null> {
+  if (!page) return null;
+  const [open] = await namesAll([page], openableLookup(c, access, who)).catch((err) => {
+    log?.warn({ err, signal: "support.page_dropped" }, "page lookup failed");
+    return [false];
+  });
+  return open ? page : null;
+}
+
 export async function raiseTicket(
   c: Conn,
   access: Access,
@@ -161,7 +180,9 @@ export async function raiseTicket(
     aboutPath?: string | null;
     /** Chosen in the picker, not kept as suggested. */
     aboutPicked?: boolean;
-    now: string;
+    /** A client id: a replay answers the first ticket. */
+    id?: string | undefined;
+    now: When;
     attach?: Attach;
     log?: Logger | undefined;
   },
@@ -177,13 +198,14 @@ export async function raiseTicket(
   );
   const trail = await openTrail(c, access, who, i.trail, i.log);
   return raise(c, who.directusUserId, ws, {
+    id: i.id,
     kind: i.kind,
     source: "app",
     subject: i.subject,
     body: i.body,
     suggestedCategory: i.suggestedCategory,
     context: {
-      page_url: i.pageUrl,
+      page_url: await openPage(c, access, who, i.pageUrl, i.log),
       ...(i.client && { client: i.client }),
       ...(trail && { trail }),
       ...(about && { about }),
@@ -193,7 +215,8 @@ export async function raiseTicket(
   });
 }
 
-function subjectOf(message: string, fallback: string): string {
+/** The message's first line, cut to fit a subject. */
+export function ticketSubject(message: string, fallback: string): string {
   const line = [...(message.trim().split("\n")[0]?.trim() ?? "")];
   if (line.length <= SUBJECT_MAX) return line.join("") || fallback;
   const cut = line.slice(0, SUBJECT_MAX - 3).join("");
@@ -230,7 +253,9 @@ export async function reportFeedback(
     pageUrl: string | null;
     client: ClientContext | null;
     trail?: Trail | null;
-    now: string;
+    /** A client id: a replay answers the first ticket. */
+    id?: string | undefined;
+    now: When;
     attach?: Attach;
     log?: Logger | undefined;
   },
@@ -244,13 +269,14 @@ export async function reportFeedback(
   );
   const trail = await openTrail(c, access, who, i.trail, i.log);
   return raise(c, who.directusUserId, ws, {
+    id: i.id,
     kind: i.category === "idea" ? "feedback" : "request",
     source: "feedback",
-    subject: subjectOf(i.message, "Feedback from the dashboard"),
+    subject: ticketSubject(i.message, "Feedback from the dashboard"),
     body: i.message,
     suggestedCategory: i.category,
     context: {
-      page_url: i.pageUrl,
+      page_url: await openPage(c, access, who, i.pageUrl, i.log),
       ...(projectId && { project_id: projectId }),
       ...(i.client && { client: i.client }),
       ...(trail && { trail }),
@@ -269,8 +295,22 @@ type AgentTicket = {
   body: string;
   suggestedCategory: TicketCategory | null;
   context: Record<string, unknown>;
+  /** The assistant message, or MCP's retry window, the call came from: a retry answers its first ticket. */
+  messageId?: string | null | undefined;
   now: string;
 };
+
+/** The ticket id one call stands for, so its retries meet the ticket it opened. */
+function agentTicketId(i: AgentTicket): string | undefined {
+  if (!i.messageId) return undefined;
+  const h = createHash("sha1")
+    .update(JSON.stringify(["support.agent", i.source, i.requesterUserId, i.messageId, i.body]))
+    .digest();
+  h[6] = ((h[6] ?? 0) & 0x0f) | 0x50;
+  h[8] = ((h[8] ?? 0) & 0x3f) | 0x80;
+  const x = h.subarray(0, 16).toString("hex");
+  return `${x.slice(0, 8)}-${x.slice(8, 12)}-${x.slice(12, 16)}-${x.slice(16, 20)}-${x.slice(20)}`;
+}
 
 /** Caller must have checked the requester's access. */
 export async function openAgentTicket(c: Conn, i: AgentTicket): Promise<Ticket> {
@@ -279,9 +319,10 @@ export async function openAgentTicket(c: Conn, i: AgentTicket): Promise<Ticket> 
     ? (await placesById(c, [{ kind: "workspace", id }])).workspace?.get(id)?.org
     : null;
   return raise(c, i.requesterUserId, id && org ? { id, orgId: org.id } : null, {
+    id: agentTicketId(i),
     kind: "request",
     source: i.source,
-    subject: subjectOf(i.title, "Request from the assistant"),
+    subject: ticketSubject(i.title, "Request from the assistant"),
     body: i.body,
     suggestedCategory: i.suggestedCategory,
     context: i.context,
@@ -300,15 +341,27 @@ export const AGENT_RAISE_LIMIT: Limit = {
 export const limitedAgentTicket =
   (c: Conn, limiter: RateLimiter) =>
   async (i: AgentTicket): Promise<Ticket> => {
+    // A retry is not a new ticket, so it never spends the limit.
+    const id = agentTicketId(i);
+    const prior = id ? await ticketById(c, id) : null;
+    if (prior) return prior;
     await limiter.checkUser(AGENT_RAISE_LIMIT, i.requesterUserId);
     return openAgentTicket(c, i);
   };
 
-/** The newest 100 by update; never internal tickets or notes. */
-export async function myTickets(c: Conn, v: ViewerFacts): Promise<Ticket[]> {
-  return (await ticketCandidatesFor(c, v, MY_TICKETS_LIMIT))
-    .filter((t) => canSee(v, t))
-    .map((t) => shown(v, t));
+/** The newest 100 by update, and whether there are more; never internal tickets or notes. */
+export async function myTickets(
+  c: Conn,
+  v: ViewerFacts,
+): Promise<{ tickets: Ticket[]; more: boolean }> {
+  const found = await ticketCandidatesFor(c, v, MY_TICKETS_LIMIT + 1);
+  return {
+    tickets: found
+      .slice(0, MY_TICKETS_LIMIT)
+      .filter((t) => canSee(v, t))
+      .map((t) => shown(v, t)),
+    more: found.length > MY_TICKETS_LIMIT,
+  };
 }
 
 export async function myTicket(c: Conn, v: ViewerFacts, id: string): Promise<Ticket> {
@@ -321,18 +374,26 @@ export async function requesterReply(
   c: Conn,
   v: ViewerFacts,
   id: string,
-  body: string,
-  now: string,
-  attach?: Attach,
+  i: {
+    body: string;
+    now: When;
+    attach?: Attach;
+    /** A client id: a replay by the same person writes nothing. */
+    id?: string | undefined;
+    /** Emails the ticket's assignee; absent, nobody is emailed. */
+    replyEmail?: ReplyEmail;
+  },
 ): Promise<Ticket> {
   const t = await myTicket(c, v, id);
   const replied = await postMessage(c, {
     ticketId: t.id,
     authorUserId: v.userId,
     fromStaff: false,
-    body,
-    now,
-    attach,
+    body: i.body,
+    now: i.now,
+    attach: i.attach,
+    id: i.id,
+    replyEmail: i.replyEmail,
   });
   return shown(v, replied);
 }

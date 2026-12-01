@@ -52,11 +52,21 @@ export const support_ticket = pgTable(
     firstResponseAt: timestamp("first_response_at", { withTimezone: true }),
     resolvedAt: timestamp("resolved_at", { withTimezone: true }),
     forwardedAt: timestamp("forwarded_at", { withTimezone: true }).defaultNow(),
+    // Bumped by every write staff can see (not the forward stamp), so a stale staff tab is refused.
+    version: integer("version").notNull().default(0),
     createdAt: created(),
     updatedAt: updated(),
   },
   (t) => [
     index("support_ticket_org_id_index").on(t.orgId),
+    index("support_ticket_requester_user_id_index").on(t.requesterUserId),
+    index("support_ticket_workspace_id_index").on(t.workspaceId),
+    index("support_ticket_assignee_user_id_index").on(t.assigneeUserId),
+    index("support_ticket_status_updated_at_index").on(t.status, t.updatedAt),
+    index("support_ticket_updated_at_index").on(t.updatedAt, t.id),
+    index("support_ticket_created_at_index").on(t.createdAt),
+    index("support_ticket_resolved_at_index").on(t.resolvedAt),
+    index("support_ticket_first_response_at_index").on(t.firstResponseAt),
     index("support_ticket_unforwarded_index").on(t.createdAt).where(sql`${t.forwardedAt} is null`),
     unique("support_ticket_number_unique").on(t.number),
     foreignKey({

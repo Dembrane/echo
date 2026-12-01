@@ -1,3 +1,4 @@
+import { orgRoleHas } from "@dembrane/access";
 import { sendEmail } from "@dembrane/account";
 import {
   ConflictError,
@@ -33,7 +34,7 @@ import {
 } from "./access";
 import { checkBilling, countryCodeOf, countryName, type Delivery } from "./billing-rules";
 import { customerEmailFor } from "./customer-email";
-import { type AccountsDeps, type Conn, isUuid, type Tx } from "./deps";
+import { type AccountsDeps, type Conn, isUuid, supportEmail, type Tx } from "./deps";
 import { type Actor, billingPayload, emit, orgPayload, taskPayload } from "./events";
 import { signerInviteUrl } from "./invite";
 import { customerSignUrl, requestInvoices, staffAccountUrl, staffDocumentUrl } from "./invoice";
@@ -70,12 +71,14 @@ import {
 export async function accountPage(d: AccountsDeps, who: Signed, orgId: string) {
   const { org, via, role } = await roomOrg(d, who, orgId);
   const room = via === "room";
+  // Questions follow account:support, as their own routes do, not the page's account:read.
+  const support = !room && orgRoleHas(role, "account:support");
   const mayNameSigner = bringsInNewPeople(role);
   const [allDocs, sigs, allTasks, tickets, billing, reminded] = await Promise.all([
     store.documents(d.db, org.id),
     store.signatures(d.db, org.id),
     store.tasks(d.db, org.id),
-    room ? [] : orgTickets(d.db, org.id, asCustomer(who, org.id), "account"),
+    support ? orgTickets(d.db, org.id, asCustomer(who, org.id), "account") : [],
     room ? null : store.billing(d.db, org.id),
     store.lastReminders(d.db, org.id),
   ]);
@@ -1054,7 +1057,7 @@ export async function openTicket(
   d: AccountsDeps,
   who: Signed,
   orgId: string,
-  input: { subject: string; body: string },
+  input: { subject: string; body: string; id?: string | undefined },
 ) {
   const org = await customerOrg(d, who, orgId, "account:support");
   const me = await store.identity(d.db, who.directusUserId);
@@ -1074,9 +1077,12 @@ async function insertQuestion(
   org: Awaited<ReturnType<typeof customerOrg>>,
   who: Signed,
   email: string | null,
-  input: { subject: string; body: string },
+  input: { subject: string; body: string; id?: string | undefined },
 ): Promise<Ticket> {
-  const ticket = await openSupportTicket(tx, {
+  const content = d.settings.ticketContent;
+  const link = staffAccountUrl(d.settings.dashboardUrl, org.id);
+  return openSupportTicket(tx, {
+    id: input.id,
     orgId: org.id,
     scope: "account",
     kind: "request",
@@ -1087,29 +1093,28 @@ async function insertQuestion(
     by: "requester",
     requesterUserId: who.directusUserId,
     now: d.now().toISOString(),
+    // A replayed question is told to nobody again.
+    onWritten: (w, ticket) =>
+      emit(d, w, {
+        orgId: org.id,
+        actor: { kind: "customer", userId: who.directusUserId },
+        type: "ticket.opened",
+        subject: { type: "ticket", id: ticket.id },
+        webhook: {
+          event: "account.ticket.opened",
+          org: orgPayload(org),
+          ticket: ticketWebhookTicket(content, ticket, input.body, link),
+          opened_by: content === "full" ? email : null,
+        },
+        slack: ticketSlackLine(content, {
+          orgName: org.name,
+          number: ticket.number,
+          subject: ticket.subject,
+          email,
+          link,
+        }),
+      }),
   });
-  const content = d.settings.ticketContent;
-  const link = staffAccountUrl(d.settings.dashboardUrl, org.id);
-  await emit(d, tx, {
-    orgId: org.id,
-    actor: { kind: "customer", userId: who.directusUserId },
-    type: "ticket.opened",
-    subject: { type: "ticket", id: ticket.id },
-    webhook: {
-      event: "account.ticket.opened",
-      org: orgPayload(org),
-      ticket: ticketWebhookTicket(content, ticket, input.body, link),
-      opened_by: content === "full" ? email : null,
-    },
-    slack: ticketSlackLine(content, {
-      orgName: org.name,
-      number: ticket.number,
-      subject: ticket.subject,
-      email,
-      link,
-    }),
-  });
-  return ticket;
 }
 
 export async function customerReply(
@@ -1117,29 +1122,27 @@ export async function customerReply(
   who: Signed,
   orgId: string,
   ticketId: string,
-  body: string,
+  input: { body: string; id?: string | undefined },
 ) {
   const org = await customerOrg(d, who, orgId, "account:support");
   const ticket = await visibleTicket(d, org.id, ticketId, asCustomer(who, org.id));
-  return ticketView(
-    await d.db.transaction(async (tx) => {
-      const replied = await postMessage(tx, {
-        ticketId: ticket.id,
-        authorUserId: who.directusUserId,
-        fromStaff: false,
-        body,
-        now: d.now().toISOString(),
-      });
-      await emit(d, tx, {
+  const replied = await postMessage(d.db, {
+    ticketId: ticket.id,
+    authorUserId: who.directusUserId,
+    fromStaff: false,
+    body: input.body,
+    id: input.id,
+    now: d.now().toISOString(),
+    replyEmail: supportEmail(d),
+    onWritten: (tx) =>
+      emit(d, tx, {
         orgId: org.id,
         actor: { kind: "customer", userId: who.directusUserId },
         type: "ticket.replied",
         subject: { type: "ticket", id: ticket.id },
-      });
-      return replied;
-    }),
-    asCustomer(who, org.id),
-  );
+      }),
+  });
+  return ticketView(replied, asCustomer(who, org.id));
 }
 
 /** A call booked through the cal.com step, on the timeline and on the staff card. */

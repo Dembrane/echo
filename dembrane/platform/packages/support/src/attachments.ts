@@ -1,4 +1,4 @@
-import { BadRequestError } from "@dembrane/core";
+import { BadRequestError, newId } from "@dembrane/core";
 import type { Logger } from "@dembrane/observability";
 import type { ObjectStorage } from "@dembrane/storage";
 import { z } from "zod";
@@ -77,11 +77,13 @@ export async function withImages<T>(
 ): Promise<T> {
   if (!attach?.images.length) return write([]);
   const stored: StoredAttachment[] = [];
+  // Two sends under one client id each keep, and clean up, only their own keys.
+  const attempt = newId();
   try {
     for (const [i, { file, extension }] of attach.images.entries()) {
       const filename = safeFilename(file.name);
       const stem = filename.replace(/\.[^.]*$/, "") || "image";
-      const key = `support/${ticketId}/${messageId}/${i}-${stem}.${extension}`;
+      const key = `support/${ticketId}/${messageId}/${attempt}/${i}-${stem}.${extension}`;
       await attach.storage.put(key, await file.arrayBuffer(), file.type);
       stored.push({ key, filename, content_type: file.type, size: file.size });
     }

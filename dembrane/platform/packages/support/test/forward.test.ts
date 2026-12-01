@@ -50,6 +50,7 @@ function harness(rows: TicketRow[], statuses: (number | Error)[], content: Ticke
     markForwarded: async (id: string) => {
       stamped.push(id);
     },
+    adoptRequests: async () => 0,
   };
   return {
     sent,
@@ -65,15 +66,48 @@ function harness(rows: TicketRow[], statuses: (number | Error)[], content: Ticke
   };
 }
 
-test("2xx stamps, 4xx is skipped and left, 5xx stops the batch; the next run retries the rest", async () => {
+test("2xx stamps, a refusal is stamped too, 5xx stops the batch; the next run retries the rest", async () => {
   const { sent, stamped, d } = harness([row("1"), row("2"), row("3"), row("4")], [200, 422, 503]);
   expect(await runForwardTickets(d)).toBe(1);
   expect(sent.map((p) => p.id)).toEqual(["1", "2", "3"]);
-  expect(stamped).toEqual(["1"]);
-  expect(await runForwardTickets(d)).toBe(3);
+  expect(stamped).toEqual(["1", "2"]);
+  expect(await runForwardTickets(d)).toBe(2);
   expect(stamped).toEqual(["1", "2", "3", "4"]);
   expect(await runForwardTickets(d)).toBe(0);
-  expect(sent).toHaveLength(6);
+  expect(sent).toHaveLength(5);
+});
+
+test("408 and 429 are a busy receiver: the batch stops and nothing is stamped", async () => {
+  for (const status of [408, 429]) {
+    const { sent, stamped, d } = harness([row("1"), row("2")], [status]);
+    expect(await runForwardTickets(d)).toBe(0);
+    expect(sent).toHaveLength(1);
+    expect(stamped).toEqual([]);
+  }
+});
+
+test("401, 403 and 404 are a bad token or moved route: nothing is stamped, an error names it, a fix sends the backlog", async () => {
+  for (const status of [401, 403, 404]) {
+    const { sent, stamped, d } = harness([row("1"), row("2")], [status]);
+    const logged: { level: string; signal?: string; status?: number }[] = [];
+    const logger = createLogger(
+      { service: "t", release: "r", env: "test", level: "warn" },
+      new Writable({
+        write: (c, _e, cb) => {
+          logged.push(JSON.parse(String(c)));
+          cb();
+        },
+      }),
+    );
+    expect(await runForwardTickets({ ...d, logger })).toBe(0);
+    expect(sent).toHaveLength(1);
+    expect(stamped).toEqual([]);
+    expect(logged.map((l) => [l.level, l.signal, l.status])).toEqual([
+      ["error", "support.ticket_forward_misconfigured", status],
+    ]);
+    expect(await runForwardTickets(d)).toBe(2);
+    expect(stamped).toEqual(["1", "2"]);
+  }
 });
 
 test("a network failure stops the batch without stamping; forwarding off posts nothing", async () => {

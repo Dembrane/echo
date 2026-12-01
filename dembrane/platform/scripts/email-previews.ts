@@ -201,6 +201,52 @@ const previews: Record<string, Preview> = {
       first_name: "Anna",
     },
   }),
+  support_resolved: catalog({
+    template: "support_resolved",
+    data: {
+      content: "full",
+      ticket_number: "42",
+      ticket_url: `${D}/en-US/support/1`,
+      first_name: "Anna",
+      subject: "Export to PDF spins forever",
+    },
+  }),
+  support_resolved_pointer: catalog({
+    template: "support_resolved",
+    data: { content: "pointer", ticket_number: "42", ticket_url: `${D}/en-US/support/1` },
+  }),
+  support_unassigned_reply_pointer: catalog({
+    template: "support_unassigned_reply",
+    data: {
+      content: "pointer",
+      ticket_number: "42",
+      ticket_url: `${D}/en-US/admin/support/1`,
+      resolved: "no",
+    },
+  }),
+  support_requester_replied: catalog({
+    template: "support_requester_replied",
+    data: {
+      content: "full",
+      ticket_number: "42",
+      ticket_url: `${D}/en-US/admin/support/1`,
+      resolved: "no",
+      first_name: "Sameer",
+      subject: "Export to PDF spins forever",
+      message: "I tried again this morning and it still stops at 80%.",
+      author_name: "Anna",
+    },
+  }),
+  support_requester_replied_pointer: catalog({
+    template: "support_requester_replied",
+    data: {
+      content: "pointer",
+      ticket_number: "42",
+      ticket_url: `${D}/en-US/admin/support/1`,
+      resolved: "no",
+      first_name: "Sameer",
+    },
+  }),
   support_request: (l) =>
     supportAccessEmail(
       "Participatie 2027",

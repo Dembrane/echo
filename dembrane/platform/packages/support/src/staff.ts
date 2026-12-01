@@ -8,10 +8,11 @@ import type {
   Queue,
   StaffTicket,
   TicketCategory,
+  When,
   WorkspaceChoice,
 } from "./model";
 import type { ReplyEmail } from "./reply-email";
-import { openTicket, postMessage, resolveTicket } from "./service";
+import { changeTicket, openTicket, postMessage, resolveTicket } from "./service";
 import {
   activeStaff,
   type Conn,
@@ -20,7 +21,6 @@ import {
   liveWorkspace,
   staffTicketById,
   userIdByEmail,
-  writePlacement,
   writeQuietFields,
 } from "./storage";
 import { workspacesOf } from "./viewer";
@@ -47,22 +47,24 @@ async function workspaceToPlace(c: Conn, requesterUserId: string | null, id: str
   return ws;
 }
 
-export function inbox(
+/** The newest 200 of the queue, and whether there are more. */
+export async function inbox(
   c: Conn,
   staffUserId: string,
   queue: Queue,
   search: string | null,
   orgId: string | null = null,
   category: CategoryFilter | null = null,
-): Promise<InboxRow[]> {
-  return inboxRows(c, {
+): Promise<{ rows: InboxRow[]; more: boolean }> {
+  const rows = await inboxRows(c, {
     queue,
     staffUserId,
     search: parseSearch(search),
     orgId,
     category,
-    limit: INBOX_LIMIT,
+    limit: INBOX_LIMIT + 1,
   });
+  return { rows: rows.slice(0, INBOX_LIMIT), more: rows.length > INBOX_LIMIT };
 }
 
 /** Every message, internal notes included. */
@@ -76,7 +78,17 @@ export async function staffMessage(
   c: Conn,
   who: Principal,
   id: string,
-  i: { body: string; note: boolean; resolve: boolean; now: string; attach?: Attach },
+  i: {
+    body: string;
+    note: boolean;
+    resolve: boolean;
+    now: When;
+    attach?: Attach;
+    /** A client id: a replay by the same staff member writes nothing. */
+    id?: string | undefined;
+    /** The version the tab saw; an older one than the ticket's is refused. */
+    version?: number | undefined;
+  },
   replyEmail: ReplyEmail,
 ): Promise<StaffTicket> {
   const t = await staffTicket(c, id);
@@ -88,15 +100,24 @@ export async function staffMessage(
     visibility: i.note ? "internal_note" : "public",
     resolve: i.resolve,
     now: i.now,
+    id: i.id,
+    version: i.version,
     replyEmail,
     attach: i.attach,
   });
   return staffTicket(c, t.id);
 }
 
-export async function staffResolve(c: Conn, id: string, now: string): Promise<StaffTicket> {
+/** With `email`, the requester hears it was resolved. */
+export async function staffResolve(
+  c: Conn,
+  id: string,
+  now: string,
+  version?: number,
+  email?: { email: ReplyEmail; by: string },
+): Promise<StaffTicket> {
   const t = await staffTicket(c, id);
-  await resolveTicket(c, { ticketId: t.id, now });
+  await resolveTicket(c, { ticketId: t.id, now, version, email });
   return staffTicket(c, t.id);
 }
 
@@ -104,9 +125,10 @@ export async function assign(
   c: Conn,
   id: string,
   assigneeUserId: string | null,
+  version?: number,
 ): Promise<StaffTicket> {
   const t = await staffTicket(c, id);
-  await writeQuietFields(c, t.id, { assigneeUserId });
+  await changeTicket(c, t.id, version, (tx) => writeQuietFields(tx, t.id, { assigneeUserId }));
   return staffTicket(c, t.id);
 }
 
@@ -116,21 +138,23 @@ export async function assignStaff(
   who: Principal,
   id: string,
   assignee: "me" | string | null,
+  version?: number,
 ): Promise<StaffTicket> {
   const userId = assignee === "me" ? who.directusUserId : assignee;
   const t = await staffTicket(c, id);
   if (userId !== null && userId !== who.directusUserId && !(await activeStaff(c, [userId])).length)
     throw new ValidationError("support.assignee_not_staff");
-  return assign(c, t.id, userId);
+  return assign(c, t.id, userId, version);
 }
 
 export async function setCategory(
   c: Conn,
   id: string,
   category: TicketCategory | null,
+  version?: number,
 ): Promise<StaffTicket> {
   const t = await staffTicket(c, id);
-  await writeQuietFields(c, t.id, { category });
+  await changeTicket(c, t.id, version, (tx) => writeQuietFields(tx, t.id, { category }));
   return staffTicket(c, t.id);
 }
 
@@ -138,16 +162,19 @@ export async function staffOpen(
   c: Conn,
   who: Principal,
   i: {
+    /** A client id: a replay by the same staff member answers the first ticket. */
+    id?: string | undefined;
     requesterEmail: string | null;
     workspaceId: string | null;
     internal: boolean;
     subject: string;
     body: string;
-    now: string;
+    now: When;
   },
   replyEmail: ReplyEmail,
 ): Promise<StaffTicket> {
   const opened = {
+    id: i.id,
     source: "staff",
     subject: i.subject,
     body: i.body,
@@ -180,10 +207,18 @@ export async function staffOpen(
   return staffTicket(c, t.id);
 }
 
-export async function placeTicket(c: Conn, id: string, workspaceId: string): Promise<StaffTicket> {
+export async function placeTicket(
+  c: Conn,
+  id: string,
+  workspaceId: string,
+  version?: number,
+): Promise<StaffTicket> {
   const t = await staffTicket(c, id);
   const ws = await workspaceToPlace(c, t.requesterUserId, workspaceId);
-  if (!(await writePlacement(c, t.id, ws))) throw new ConflictError("support.only_unplaced");
+  await changeTicket(c, t.id, version, async (tx, locked) => {
+    if (locked.scope !== "unplaced") throw new ConflictError("support.only_unplaced");
+    await writeQuietFields(tx, t.id, { scope: "workspace", workspaceId: ws.id, orgId: ws.orgId });
+  });
   return staffTicket(c, t.id);
 }
 

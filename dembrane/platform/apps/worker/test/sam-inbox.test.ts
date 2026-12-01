@@ -79,6 +79,7 @@ describe("outboxes to sam", () => {
         markForwarded: async (id: string) => {
           stamped.push(id);
         },
+        adoptRequests: async () => 0,
       },
     };
   };
@@ -196,6 +197,7 @@ describe("outboxes to sam", () => {
         markForwarded: async (id: string) => {
           stamped.push(id);
         },
+        adoptRequests: async () => 0,
       },
       forwarder: samInboxForwarder(q, supportInboxMessage),
       environment: "echo-next",
@@ -243,6 +245,7 @@ describe("outboxes to sam", () => {
         markForwarded: async (id: string) => {
           stamped.push(id);
         },
+        adoptRequests: async () => 0,
       },
       forwarder: samInboxForwarder(q, supportInboxMessage),
       environment: "echo-next",

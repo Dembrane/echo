@@ -1,6 +1,6 @@
 import type { Db } from "@dembrane/db";
 import { schema } from "@dembrane/db";
-import { and, asc, eq, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, ne, or, sql } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 
 const {
@@ -86,8 +86,22 @@ const lowerEq = (col: AnyPgColumn, email: string) => sql`lower(${col}) = ${email
 
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
-const eraseTicketsWithThreads = (tx: Tx, requesterId: string) =>
-  tx.delete(support_ticket).where(eq(support_ticket.requesterUserId, requesterId));
+// Tickets the person raised: theirs as requester, or an older account question they wrote (support's raiserOf).
+const raisedBy = (id: string) =>
+  or(
+    eq(support_ticket.requesterUserId, id),
+    and(
+      isNull(support_ticket.requesterUserId),
+      eq(support_ticket.openedBy, id),
+      eq(support_ticket.scope, "account"),
+      ne(support_ticket.kind, "internal"),
+      ne(support_ticket.source, "staff"),
+      sql`exists (select 1 from ${support_ticket_message} where ${support_ticket_message.ticketId} = ${support_ticket.id} and ${support_ticket_message.authorUserId} = ${id} and not ${support_ticket_message.fromStaff})`,
+    ),
+  );
+
+const eraseTicketsWithThreads = (tx: Tx, personId: string) =>
+  tx.delete(support_ticket).where(raisedBy(personId));
 
 type ImageMeta = { key: string; filename: string; content_type: string; size: number };
 // Ticket message images (support_ticket_message.attachments); a malformed entry is skipped.
@@ -334,15 +348,12 @@ export function privacyStorage(db: Db) {
           subject: support_ticket.subject,
           status: support_ticket.status,
           created_at: support_ticket.createdAt,
-          requester: support_ticket.requesterUserId,
           context: support_ticket.context,
         })
         .from(support_ticket)
-        .where(or(eq(support_ticket.requesterUserId, p.id), eq(support_ticket.openedBy, p.id)))
+        .where(raisedBy(p.id))
         .orderBy(asc(support_ticket.createdAt), asc(support_ticket.number));
-      const tickets = rows.map(({ id: _id, requester, context, ...t }) =>
-        requester === p.id ? { ...t, context } : t,
-      );
+      const tickets = rows.map(({ id: _id, ...t }) => t);
       const publicMessages = await db
         .select({
           id: support_ticket_message.id,
@@ -570,10 +581,8 @@ export function privacyStorage(db: Db) {
             ),
         ),
         projects_created: projects.length,
-        support_tickets: await n(
-          db.select({ n: c }).from(support_ticket).where(eq(support_ticket.requesterUserId, p.id)),
-        ),
-        // Their own messages plus every message on the tickets they requested, which go too.
+        support_tickets: await n(db.select({ n: c }).from(support_ticket).where(raisedBy(p.id))),
+        // Their own messages plus every message on the tickets they raised, which go too.
         support_ticket_messages: await n(
           db
             .select({ n: c })
@@ -583,10 +592,7 @@ export function privacyStorage(db: Db) {
                 eq(support_ticket_message.authorUserId, p.id),
                 inArray(
                   support_ticket_message.ticketId,
-                  db
-                    .select({ id: support_ticket.id })
-                    .from(support_ticket)
-                    .where(eq(support_ticket.requesterUserId, p.id)),
+                  db.select({ id: support_ticket.id }).from(support_ticket).where(raisedBy(p.id)),
                 ),
               ),
             ),
@@ -644,25 +650,30 @@ export function privacyStorage(db: Db) {
               eq(support_ticket_message.authorUserId, p.id),
               inArray(
                 support_ticket_message.ticketId,
-                tx
-                  .select({ id: support_ticket.id })
-                  .from(support_ticket)
-                  .where(eq(support_ticket.requesterUserId, p.id)),
+                tx.select({ id: support_ticket.id }).from(support_ticket).where(raisedBy(p.id)),
               ),
             ),
           );
         const images = threads.flatMap((m) => imagesOf(m.attachments).map((a) => a.key));
         await eraseTicketsWithThreads(tx, p.id);
-        await tx
+        const lostMessages = await tx
           .delete(support_ticket_message)
-          .where(eq(support_ticket_message.authorUserId, p.id));
+          .where(eq(support_ticket_message.authorUserId, p.id))
+          .returning({ ticketId: support_ticket_message.ticketId });
+        // Each changed ticket moves on, so a staff tab opened before cannot write over the erase.
+        const bump = { version: sql`${support_ticket.version} + 1` };
+        if (lostMessages.length)
+          await tx
+            .update(support_ticket)
+            .set(bump)
+            .where(inArray(support_ticket.id, [...new Set(lostMessages.map((m) => m.ticketId))]));
         await tx
           .update(support_ticket)
-          .set({ openedBy: null })
+          .set({ openedBy: null, ...bump })
           .where(eq(support_ticket.openedBy, p.id));
         await tx
           .update(support_ticket)
-          .set({ assigneeUserId: null })
+          .set({ assigneeUserId: null, ...bump })
           .where(eq(support_ticket.assigneeUserId, p.id));
 
         const ids = [p.id, ...(p.appId ? [p.appId] : [])];

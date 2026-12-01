@@ -73,6 +73,7 @@ export async function supportRequest(
       message_id: body.message_id ?? null,
       page_context: note && clip(note),
     },
+    messageId: body.message_id ?? null,
     now: d.now().toISOString(),
   });
   return { id: t.id, number: t.number };

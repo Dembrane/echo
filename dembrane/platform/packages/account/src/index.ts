@@ -4,6 +4,7 @@ export {
   render,
   type SupportEmail,
   type SupportReplyData,
+  type SupportResolvedData,
   subjectOf,
 } from "./emails";
 export { inviteAcceptUrl, inviteHash } from "./invites/hash";

@@ -181,3 +181,117 @@ test("the team that answers is named the way it signs, in every language", () =>
       expect(w.get(id), `${locale} ${id}`).toContain(signoff);
   }
 });
+
+const ADMIN_URL = "https://dash.test/en-US/admin/support/t-1";
+const toAssignee = (data: Record<string, string> = {}) =>
+  ({
+    template: "support_requester_replied",
+    data: {
+      ...reply().data,
+      ticket_url: ADMIN_URL,
+      first_name: "Sam",
+      author_name: "Ada",
+      ...data,
+    },
+  }) as const;
+
+test("a customer reply tells the assignee who wrote what, and links the staff thread", () => {
+  expect(subjectOf(toAssignee())).toBe("Customer reply on ticket #12: Export fails");
+  expect(render(toAssignee()).text).toBe(
+    `The customer replied on ticket #12\n\nHi Sam,\n\nAda wrote:\n\nLine one\n<b>two</b> & three\n\nView and reply:\n${ADMIN_URL}\n\n${NO_REPLY}\n\nThe dembrane team\n`,
+  );
+  expect(render(toAssignee({ author_name: "" })).text).toContain("The customer wrote:");
+  const hidden = {
+    template: "support_requester_replied",
+    data: { ...pointer.data, ticket_url: ADMIN_URL, first_name: "Sam" },
+  } as const;
+  expect(subjectOf(hidden)).toBe("Customer reply on ticket #12");
+  const { html, text } = render(hidden);
+  expect(text).toContain("There is a new customer reply on ticket #12, which is assigned to you.");
+  for (const part of [html, text]) expect(part).not.toContain("Export fails");
+  expect(html).toContain(`href="${ADMIN_URL}"`);
+});
+
+test("the assignee email has its own words in every language, with no em dash", () => {
+  const ids = ["subject", "subject_pointer", "heading", "wrote", "someone_wrote", "pointer"].map(
+    (k) => `email.support_requester_replied.${k}`,
+  );
+  const english = words("en-US");
+  for (const locale of LOCALES)
+    for (const id of ids) {
+      const text = words(locale).get(id);
+      expect(text, `${locale} ${id}`).toBeTruthy();
+      expect(text, `${locale} ${id}`).not.toContain(String.fromCharCode(0x2014));
+      if (locale !== "en-US" && !id.endsWith(".wrote"))
+        expect(text, `${locale} ${id}`).not.toBe(english.get(id));
+    }
+});
+
+const resolvedOnly = (content: "full" | "pointer") =>
+  ({
+    template: "support_resolved",
+    data:
+      content === "full"
+        ? {
+            content,
+            ticket_number: "12",
+            ticket_url: URL,
+            subject: "Export fails",
+            first_name: "Ada",
+          }
+        : { content, ticket_number: "12", ticket_url: URL, first_name: "Ada" },
+  }) as const;
+
+test("a resolve without a message tells the requester the ticket is solved and how to reopen it", () => {
+  const solved = "We marked this ticket as solved. Reply on dembrane if you still need help.";
+  expect(subjectOf(resolvedOnly("full"))).toBe("Your ticket #12 is solved: Export fails");
+  expect(render(resolvedOnly("full")).text).toBe(
+    `Your ticket #12 is solved\n\nHi Ada,\n\n${solved}\n\nView and reply:\n${URL}\n\n${NO_REPLY}\n\nThe dembrane team\n`,
+  );
+  expect(subjectOf(resolvedOnly("pointer"))).toBe("Your ticket #12 is solved");
+  const { html, text } = render(resolvedOnly("pointer"));
+  for (const part of [html, text]) expect(part).not.toContain("Export fails");
+  expect(html).toContain(solved);
+  expect(html).toContain(`href="${URL}"`);
+  const bare = render({
+    template: "support_resolved",
+    data: { ...resolvedOnly("pointer").data, first_name: "<b>" },
+  });
+  expect(bare.html).toContain("Hi &lt;b&gt;,");
+});
+
+test("a customer reply on an unassigned ticket tells the team nobody has it yet", () => {
+  const { first_name: _, ...nameless } = pointer.data;
+  const team = {
+    template: "support_unassigned_reply",
+    data: { ...nameless, ticket_url: ADMIN_URL },
+  } as const;
+  expect(subjectOf(team)).toBe("Customer reply on ticket #12");
+  const { html, text } = render(team);
+  expect(text).toContain(
+    "Hi,\n\nThere is a new customer reply on ticket #12. Nobody is assigned to it yet.",
+  );
+  for (const part of [html, text]) expect(part).not.toContain("Export fails");
+  const full = {
+    template: "support_unassigned_reply",
+    data: { ...toAssignee().data, first_name: "" },
+  } as const;
+  expect(subjectOf(full)).toBe("Customer reply on ticket #12: Export fails");
+  expect(render(full).text).toContain("Hi,\n\nAda wrote:\n\nLine one");
+});
+
+test("the resolved and team emails have their own words in every language, with no em dash", () => {
+  const ids = [
+    "email.support_resolved.subject",
+    "email.support_resolved.subject_pointer",
+    "email.support_requester_replied.pointer_unassigned",
+  ];
+  const english = words("en-US");
+  for (const locale of LOCALES)
+    for (const id of ids) {
+      const text = words(locale).get(id);
+      expect(text, `${locale} ${id}`).toBeTruthy();
+      expect(text, `${locale} ${id}`).not.toContain(String.fromCharCode(0x2014));
+      if (locale !== "en-US") expect(text, `${locale} ${id}`).not.toBe(english.get(id));
+    }
+});

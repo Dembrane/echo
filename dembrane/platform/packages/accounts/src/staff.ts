@@ -31,7 +31,7 @@ import {
   visibleTicket,
 } from "./customer";
 import { type DealStage, dealMilestones, dealStage } from "./deal-stage";
-import { type AccountsDeps, type Conn, isStaffEmail, isUuid } from "./deps";
+import { type AccountsDeps, type Conn, isStaffEmail, isUuid, supportEmail } from "./deps";
 import { fieldProblems, sha256Hex, storePdf, storeRendered, writeFields } from "./documents";
 import { accountManagerPayload, documentPayload, emit, orgPayload } from "./events";
 import { customerSignUrl, invoiceWaits, staffDocumentUrl, uninvoicedOffers } from "./invoice";
@@ -1667,11 +1667,7 @@ export async function staffReply(
         body: input.body,
         resolve: input.close,
         now: d.now().toISOString(),
-        replyEmail: {
-          jobs: d.jobs,
-          dashboardUrl: d.settings.dashboardUrl,
-          content: d.settings.ticketContent,
-        },
+        replyEmail: supportEmail(d),
       });
       await emit(d, tx, {
         orgId: org.id,
@@ -1691,7 +1687,11 @@ export async function closeTicket(d: AccountsDeps, who: Signed, orgId: string, t
     d,
     who,
     await d.db.transaction(async (tx) => {
-      const resolved = await resolveTicket(tx, { ticketId: ticket.id, now: d.now().toISOString() });
+      const resolved = await resolveTicket(tx, {
+        ticketId: ticket.id,
+        now: d.now().toISOString(),
+        email: { email: supportEmail(d), by: who.directusUserId },
+      });
       await emit(d, tx, {
         orgId: org.id,
         actor: actorOf(who),

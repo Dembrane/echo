@@ -14,9 +14,11 @@ import {
   type ReplyJobs,
   raiseTicket,
   requesterReply,
+  requesterResolve,
   type StaffTicket,
   staffMessage,
   staffOpen,
+  staffResolve,
   viewerFacts,
 } from "../src";
 
@@ -191,7 +193,10 @@ run("reply emails to the requester", () => {
     const { jobs, email } = mailer();
     const t = await raise(requester);
     await say(email, staff, t.id, "Internal: check the logs", { note: true });
-    await requesterReply(db, await viewerFacts(db, requester), t.id, "Any news?", at(2));
+    await requesterReply(db, await viewerFacts(db, requester), t.id, {
+      body: "Any news?",
+      now: at(2),
+    });
 
     const internal = await staffOpen(
       db,
@@ -276,6 +281,32 @@ run("reply emails to the requester", () => {
     expect(jobs.queued.map((j) => j.payload.to)).toEqual([requester.email]);
   });
 
+  // The previous release writes questions through account_ticket with no requester until 0060 runs again.
+  test("an old release's question emails its asker on a staff reply and resolve; one staff opened emails nobody", async () => {
+    const [asker, staff] = [await person({ first: "Ada" }), await person({ first: "Sam" })];
+    const orgId = newId();
+    await sql`insert into org (id, name) values (${orgId}, 'Acme')`;
+    const old = async (by: Person, fromStaff: boolean) => {
+      const [id, messageId] = [newId(), newId()];
+      await sql`insert into account_ticket (id, org_id, subject, status, opened_by, created_at, updated_at)
+        values (${id}, ${orgId}, 'Invoices?', 'open', ${by.directusUserId}, now(), now())`;
+      await sql`insert into account_ticket_message (id, ticket_id, author_user_id, from_staff, body, created_at)
+        values (${messageId}, ${id}, ${by.directusUserId}, ${fromStaff}, 'Quarterly?', now())`;
+      return id;
+    };
+    const asked = await old(asker, false);
+    const offered = await old(staff, true);
+    const { jobs, email } = mailer();
+    await say(email, staff, asked, "Yes");
+    await resolve(email, staff, asked, 2);
+    await say(email, await person(), offered, "Still there?");
+    await resolve(email, await person(), offered, 2);
+    expect(jobs.queued.map((j) => [j.payload.template, j.payload.to])).toEqual([
+      ["support_reply", asker.email],
+      ["support_resolved", asker.email],
+    ]);
+  });
+
   test("a ticket staff open for a customer emails them what staff wrote", async () => {
     const [requester, staff] = [await person({ first: "Ada" }), await person({ first: "Sam" })];
     const { jobs, email } = mailer();
@@ -345,6 +376,249 @@ run("reply emails to the requester", () => {
     for (const part of [shown.html, shown.text])
       for (const word of ["Secret subject", "Secret question", "Sam"])
         expect(part).not.toContain(word);
+  });
+
+  const assigned = async (assignee: Person, requester: Person) => {
+    const t = await raise(requester, "Secret subject", "Secret question");
+    await sql`update support_ticket set assignee_user_id = ${assignee.directusUserId} where id = ${t.id}`;
+    return t;
+  };
+  const customerSays = (email: ReplyEmail, who: Person, id: string, body: string) =>
+    postMessage(db, {
+      ticketId: id,
+      authorUserId: who.directusUserId,
+      fromStaff: false,
+      body,
+      now: at(2),
+      replyEmail: email,
+    });
+
+  test("a customer reply emails the assignee in their language, linking the staff thread", async () => {
+    const [requester, kim] = [
+      await person({ first: "Ada" }),
+      await person({ first: "Kim", language: "nl" }),
+    ];
+    const t = await assigned(kim, requester);
+    const { jobs, email } = mailer();
+    const replied = await customerSays(email, requester, t.id, "Still broken");
+    const messageId = replied.messages.at(-1)?.id;
+    expect(jobs.queued).toEqual([
+      {
+        name: "account.send-email",
+        workflowId: `support.requester_replied:${messageId}`,
+        payload: {
+          to: kim.email,
+          subject: `Reactie van de klant op ticket #${t.number}: Secret subject`,
+          template: "support_requester_replied",
+          language: "nl-NL",
+          context: `support requester replied ${messageId}`,
+          data: {
+            content: "full",
+            ticket_number: String(t.number),
+            ticket_url: `https://dash.test/nl-NL/admin/support/${t.id}`,
+            resolved: "no",
+            subject: "Secret subject",
+            message: "Still broken",
+            first_name: "Kim",
+            author_name: "Ada",
+          },
+        },
+      },
+    ]);
+  });
+
+  test("in pointer mode the assignee's email carries no ticket text", async () => {
+    const [requester, kim] = [await person({ first: "Ada" }), await person({ first: "Kim" })];
+    const t = await assigned(kim, requester);
+    const { jobs, email } = mailer("pointer");
+    await customerSays(email, requester, t.id, "Secret answer");
+    const p = jobs.queued[0]?.payload as { subject: string; data: Record<string, string> };
+    expect(p.subject).toBe(`Customer reply on ticket #${t.number}`);
+    expect(p.data).toEqual({
+      content: "pointer",
+      ticket_number: String(t.number),
+      ticket_url: `https://dash.test/en-US/admin/support/${t.id}`,
+      resolved: "no",
+      first_name: "Kim",
+    });
+    const { html, text } = render({ template: "support_requester_replied", data: p.data as never });
+    for (const part of [html, text, p.subject])
+      for (const secret of ["Secret subject", "Secret question", "Secret answer", "Ada"])
+        expect(part).not.toContain(secret);
+  });
+
+  test("no assignee email when unassigned, on the assignee's own reply, on staff messages or internal tickets", async () => {
+    const [requester, kim] = [await person({ first: "Ada" }), await person({ first: "Kim" })];
+    const { jobs, email } = mailer();
+    await customerSays(email, requester, (await raise(requester)).id, "Unassigned");
+    const mine = await raise(kim);
+    await sql`update support_ticket set assignee_user_id = ${kim.directusUserId} where id = ${mine.id}`;
+    await customerSays(email, kim, mine.id, "My own");
+    const t = await assigned(kim, requester);
+    await say(email, kim, t.id, "Staff reply goes to the requester only");
+    await say(email, await person(), t.id, "A colleague's note", { note: true });
+    const internal = await staffOpen(
+      db,
+      kim,
+      {
+        requesterEmail: null,
+        workspaceId: null,
+        internal: true,
+        subject: "Ops",
+        body: "Keys",
+        now: at(0),
+      },
+      email,
+    );
+    await sql`update support_ticket set assignee_user_id = ${kim.directusUserId} where id = ${internal.id}`;
+    await customerSays(email, requester, internal.id, "Should not reach anyone");
+    expect(jobs.queued.map((j) => [j.payload.template, j.payload.to])).toEqual([
+      ["support_reply", requester.email],
+    ]);
+  });
+
+  const resolve = (email: ReplyEmail, who: Person, id: string, h: number) =>
+    staffResolve(db, id, at(h), undefined, { email, by: who.directusUserId });
+
+  test("a staff resolve without a message emails the requester once per resolve, in their language", async () => {
+    const [requester, staff] = [
+      await person({ first: "Ada", language: "nl" }),
+      await person({ first: "Sam" }),
+    ];
+    const t = await raise(requester);
+    const { jobs, email } = mailer();
+    const first = await resolve(email, staff, t.id, 1);
+    await resolve(email, staff, t.id, 2);
+    expect(jobs.queued).toEqual([
+      {
+        name: "account.send-email",
+        workflowId: `support.resolved:${t.id}:${first.version}`,
+        payload: {
+          to: requester.email,
+          subject: `Je ticket #${t.number} is opgelost: Export fails`,
+          template: "support_resolved",
+          language: "nl-NL",
+          context: `support resolved ${t.id}`,
+          data: {
+            content: "full",
+            ticket_number: String(t.number),
+            ticket_url: `https://dash.test/nl-NL/support/${t.id}`,
+            subject: "Export fails",
+            first_name: "Ada",
+          },
+        },
+      },
+    ]);
+    await requesterReply(db, await viewerFacts(db, requester), t.id, {
+      body: "It broke again",
+      now: at(3),
+    });
+    const again = await resolve(email, staff, t.id, 4);
+    expect(jobs.queued.map((j) => j.workflowId)).toEqual([
+      `support.resolved:${t.id}:${first.version}`,
+      `support.resolved:${t.id}:${again.version}`,
+    ]);
+  });
+
+  test("no resolved email for internal tickets, the requester's own resolve or a staff member's own ticket", async () => {
+    const [requester, staff] = [await person({ first: "Ada" }), await person({ first: "Sam" })];
+    const { jobs, email } = mailer();
+    const own = await raise(requester);
+    await requesterResolve(db, await viewerFacts(db, requester), own.id, at(1));
+    const internal = await staffOpen(
+      db,
+      staff,
+      {
+        requesterEmail: null,
+        workspaceId: null,
+        internal: true,
+        subject: "Ops",
+        body: "Keys",
+        now: at(0),
+      },
+      email,
+    );
+    await resolve(email, staff, internal.id, 1);
+    await resolve(email, staff, (await raise(staff)).id, 1);
+    expect(jobs.queued).toEqual([]);
+  });
+
+  test("in pointer mode the resolved email carries no ticket text", async () => {
+    const [requester, staff] = [await person({ first: "Ada" }), await person({ first: "Sam" })];
+    const t = await raise(requester, "Secret subject", "Secret question");
+    const { jobs, email } = mailer("pointer");
+    await resolve(email, staff, t.id, 1);
+    const p = jobs.queued[0]?.payload as { subject: string; data: Record<string, string> };
+    expect(p.subject).toBe(`Your ticket #${t.number} is solved`);
+    expect(p.data).toEqual({
+      content: "pointer",
+      ticket_number: String(t.number),
+      ticket_url: `https://dash.test/en-US/support/${t.id}`,
+      first_name: "Ada",
+    });
+    const { html, text } = render({ template: "support_resolved", data: p.data as never });
+    for (const part of [html, text, p.subject])
+      for (const secret of ["Secret subject", "Secret question", "Sam"])
+        expect(part).not.toContain(secret);
+  });
+
+  const toTeam = (content: "full" | "pointer" = "full") => {
+    const m = mailer(content);
+    return { ...m, email: { ...m.email, teamEmail: "support@dembrane.test" } };
+  };
+
+  test("a customer reply on an unassigned ticket emails the team address, once", async () => {
+    const requester = await person({ first: "Ada", language: "nl" });
+    const t = await raise(requester, "Secret subject", "Secret question");
+    const { jobs, email } = toTeam();
+    const replied = await customerSays(email, requester, t.id, "Still broken");
+    const messageId = replied.messages.at(-1)?.id;
+    expect(jobs.queued).toEqual([
+      {
+        name: "account.send-email",
+        workflowId: `support.requester_replied:${messageId}`,
+        payload: {
+          to: "support@dembrane.test",
+          subject: `Customer reply on ticket #${t.number}: Secret subject`,
+          template: "support_unassigned_reply",
+          language: "en-US",
+          context: `support requester replied ${messageId}`,
+          data: {
+            content: "full",
+            ticket_number: String(t.number),
+            ticket_url: `https://dash.test/en-US/admin/support/${t.id}`,
+            resolved: "no",
+            subject: "Secret subject",
+            message: "Still broken",
+            author_name: "Ada",
+          },
+        },
+      },
+    ]);
+  });
+
+  test("with a team address, an assigned ticket still emails only its assignee; pointer mode keeps text out", async () => {
+    const [requester, kim] = [await person({ first: "Ada" }), await person({ first: "Kim" })];
+    const { jobs, email } = toTeam("pointer");
+    const t = await assigned(kim, requester);
+    await customerSays(email, requester, t.id, "Secret answer");
+    const loose = await raise(requester, "Secret subject", "Secret question");
+    await customerSays(email, requester, loose.id, "Secret answer");
+    expect(jobs.queued.map((j) => [j.payload.template, j.payload.to])).toEqual([
+      ["support_requester_replied", kim.email],
+      ["support_unassigned_reply", "support@dembrane.test"],
+    ]);
+    const p = jobs.queued[1]?.payload as { subject: string; data: Record<string, string> };
+    expect(p.data).toEqual({
+      content: "pointer",
+      ticket_number: String(loose.number),
+      ticket_url: `https://dash.test/en-US/admin/support/${loose.id}`,
+      resolved: "no",
+    });
+    const { html, text } = render({ template: "support_unassigned_reply", data: p.data as never });
+    for (const part of [html, text, p.subject])
+      for (const secret of ["Secret subject", "Secret question", "Secret answer", "Ada"])
+        expect(part).not.toContain(secret);
   });
 
   describe("on the real queue", () => {

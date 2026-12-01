@@ -49,8 +49,17 @@ import {
   staffResolve,
   staffTicket,
 } from "./staff";
-import { activeStaff, type Conn, displayNames, orgName, placeNames, placesById } from "./storage";
+import {
+  activeStaff,
+  type Conn,
+  displayNames,
+  orgName,
+  placeNames,
+  placesById,
+  waitingOnRequester,
+} from "./storage";
 import { viewerFacts, workspacesOf } from "./viewer";
+import { visibleMessages } from "./visibility";
 
 export interface SupportDeps {
   readonly db: Db;
@@ -160,7 +169,7 @@ function customerTicket(v: ViewerFacts, t: Ticket, n: Names): K.CustomerTicket {
     created_at: t.createdAt,
     updated_at: t.updatedAt,
     resolved_at: t.resolvedAt,
-    messages: t.messages.map((m) => {
+    messages: visibleMessages(v, t.messages).map((m) => {
       const mine = m.authorUserId === v.userId;
       return {
         id: m.id,
@@ -236,6 +245,7 @@ async function staffView(
   ]);
   return {
     ...ticketHead(t),
+    version: t.version,
     page_url: t.pageUrl,
     came_from: opened(came),
     client: t.client,
@@ -289,14 +299,22 @@ export function supportRoutes(d: SupportDeps) {
 
   app.get(C, async (c) => {
     const v = await viewer(c);
-    const ts = await myTickets(d.db, v);
-    const n = await customerNames(d.db, ts);
-    return c.json({ tickets: ts.map((t) => customerTicket(v, t, n)) });
+    const { tickets, more } = await myTickets(d.db, v);
+    const n = await customerNames(d.db, tickets);
+    return c.json({
+      tickets: tickets.map((t) => customerTicket(v, t, n)),
+      more,
+    } satisfies K.CustomerTicketList);
+  });
+  app.get("/api/v2/support/summary", async (c) => {
+    const who = requireUser(c);
+    const waiting = await waitingOnRequester(d.db, who.directusUserId);
+    return c.json({ waiting_on_you: waiting } satisfies K.SupportSummary);
   });
   app.post(C, messageSize, async (c) => {
     const who = requireUser(c);
-    const { b, images } = await messageBody(c, K.RaiseRequest, ["client", "trail", "about_picked"]);
     await d.limiter.checkUser(RAISE_LIMIT, who.directusUserId);
+    const { b, images } = await messageBody(c, K.RaiseRequest, ["client", "trail", "about_picked"]);
     const t = await raiseTicket(d.db, d.access, who, {
       workspaceId: b.workspace_id,
       kind: b.kind,
@@ -308,7 +326,8 @@ export function supportRoutes(d: SupportDeps) {
       trail: b.trail,
       aboutPath: b.about_path,
       aboutPicked: b.about_picked,
-      now: now(),
+      id: b.id,
+      now,
       attach: attach(c, images),
       log: c.get("logger"),
     });
@@ -316,8 +335,8 @@ export function supportRoutes(d: SupportDeps) {
   });
   app.post("/api/v2/feedback/reports", messageSize, async (c) => {
     const who = requireUser(c);
-    const { b, images } = await messageBody(c, K.FeedbackReport, ["client", "trail"]);
     await d.limiter.checkUser(FEEDBACK_LIMIT, who.directusUserId);
+    const { b, images } = await messageBody(c, K.FeedbackReport, ["client", "trail"]);
     const t = await reportFeedback(d.db, d.access, who, {
       category: b.suggested_category,
       message: b.message,
@@ -326,7 +345,8 @@ export function supportRoutes(d: SupportDeps) {
       pageUrl: b.page_url,
       client: b.client,
       trail: b.trail,
-      now: now(),
+      id: b.id,
+      now,
       attach: attach(c, images),
       log: c.get("logger"),
     });
@@ -345,9 +365,15 @@ export function supportRoutes(d: SupportDeps) {
   });
   app.post(`${C}/:id/messages`, messageSize, async (c) => {
     const v = await viewer(c);
-    const { b, images } = await messageBody(c, K.ReplyRequest);
     await d.limiter.checkUser(REPLY_LIMIT, v.userId);
-    const t = await requesterReply(d.db, v, p(c, "id"), b.body, now(), attach(c, images));
+    const { b, images } = await messageBody(c, K.ReplyRequest);
+    const t = await requesterReply(d.db, v, p(c, "id"), {
+      body: b.body,
+      now,
+      attach: attach(c, images),
+      id: b.id,
+      replyEmail: d.replyEmail,
+    });
     return c.json(await customerView(d.db, v, t));
   });
   app.get(`${C}/:id/messages/:messageId/attachments/:index`, async (c) =>
@@ -428,13 +454,14 @@ export function supportRoutes(d: SupportDeps) {
       },
       "query",
     );
-    const [rows, name] = await Promise.all([
+    const [{ rows, more }, name] = await Promise.all([
       inbox(d.db, who.directusUserId, q.queue, q.q, q.org, q.category),
       q.org ? orgName(d.db, q.org) : null,
     ]);
     return c.json({
       tickets: rows.map(inboxRow),
       org: q.org && name !== null ? { id: q.org, name } : null,
+      more,
     } satisfies K.InboxList);
   });
   app.post(`${S}/tickets`, async (c) => {
@@ -444,12 +471,13 @@ export function supportRoutes(d: SupportDeps) {
       d.db,
       who,
       {
+        id: b.id,
         requesterEmail: b.requester_email,
         workspaceId: b.workspace_id,
         internal: b.internal,
         subject: b.subject,
         body: b.body,
-        now: now(),
+        now,
       },
       d.replyEmail,
     );
@@ -462,12 +490,16 @@ export function supportRoutes(d: SupportDeps) {
   });
   app.post(`${S}/tickets/:id/messages`, messageSize, async (c) => {
     const who = await staff(c, "support.ticket.message", ticket(c));
-    const { b, images } = await messageBody(c, K.StaffMessageRequest, ["note", "resolve"]);
+    const { b, images } = await messageBody(c, K.StaffMessageRequest, [
+      "note",
+      "resolve",
+      "version",
+    ]);
     const t = await staffMessage(
       d.db,
       who,
       p(c, "id"),
-      { ...b, now: now(), attach: attach(c, images) },
+      { ...b, now, attach: attach(c, images) },
       d.replyEmail,
     );
     return c.json(await staffView(d.db, d.access, who, t, c.get("logger")));
@@ -478,7 +510,11 @@ export function supportRoutes(d: SupportDeps) {
   });
   app.post(`${S}/tickets/:id/resolve`, async (c) => {
     const who = await staff(c, "support.ticket.resolve", ticket(c));
-    const t = await staffResolve(d.db, p(c, "id"), now());
+    const b = await body(c, K.ResolveRequest);
+    const t = await staffResolve(d.db, p(c, "id"), now(), b.version, {
+      email: d.replyEmail,
+      by: who.directusUserId,
+    });
     return c.json(await staffView(d.db, d.access, who, t, c.get("logger")));
   });
   app.patch(`${S}/tickets/:id`, async (c) => {
@@ -486,14 +522,14 @@ export function supportRoutes(d: SupportDeps) {
     const b = await body(c, K.StaffUpdateRequest);
     const t =
       "assignee" in b
-        ? await assignStaff(d.db, who, p(c, "id"), b.assignee)
-        : await setCategory(d.db, p(c, "id"), b.category);
+        ? await assignStaff(d.db, who, p(c, "id"), b.assignee, b.version)
+        : await setCategory(d.db, p(c, "id"), b.category, b.version);
     return c.json(await staffView(d.db, d.access, who, t, c.get("logger")));
   });
   app.post(`${S}/tickets/:id/place`, async (c) => {
     const who = await staff(c, "support.ticket.place", ticket(c));
     const b = await body(c, K.PlaceRequest);
-    const t = await placeTicket(d.db, p(c, "id"), b.workspace_id);
+    const t = await placeTicket(d.db, p(c, "id"), b.workspace_id, b.version);
     return c.json(await staffView(d.db, d.access, who, t, c.get("logger")));
   });
 

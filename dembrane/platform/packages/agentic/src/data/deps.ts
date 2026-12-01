@@ -17,6 +17,8 @@ export type OpenTicket = (t: {
   readonly body: string;
   readonly suggestedCategory: "question";
   readonly context: Record<string, unknown>;
+  /** The assistant message the call came from; its retries answer the first ticket. */
+  readonly messageId: string | null;
   readonly now: string;
 }) => Promise<{ id: string; number: number }>;
 

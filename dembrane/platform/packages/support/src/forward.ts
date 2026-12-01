@@ -1,12 +1,20 @@
-import { withoutTrailingSlashes } from "@dembrane/core";
+import { isUuid, withoutTrailingSlashes } from "@dembrane/core";
 import { type Db, schema } from "@dembrane/db";
 import type { Logger } from "@dembrane/observability";
 import { defineJob, type Queue } from "@dembrane/queue";
-import { and, asc, eq, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, gte, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
+import { ticketSubject } from "./customer";
 import { FORWARDED_AS, type StaffTicket, type TicketContent, type TicketSource } from "./model";
+import { openTicket } from "./service";
 
-const { support_ticket: ticket, support_ticket_message: message, directus_users } = schema;
+const {
+  support_ticket: ticket,
+  support_ticket_message: message,
+  support_request: request,
+  directus_users,
+  workspace,
+} = schema;
 
 export const forwardTickets = defineJob("support.forward-tickets", z.object({}), {
   policy: "singleton",
@@ -127,19 +135,75 @@ export function ticketOutbox(db: Db) {
       }));
     },
 
+    // Leaves version alone: staff never see the stamp, so it must not refuse their next write.
     async markForwarded(id: string, at: Date): Promise<void> {
       await db
         .update(ticket)
         .set({ forwardedAt: at })
         .where(and(eq(ticket.id, id), isNull(ticket.forwardedAt)));
     },
+
+    /** Removed in the contract release: up to BATCH support requests the previous release wrote, as tickets under their ids. */
+    async adoptRequests(now: Date): Promise<number> {
+      return db.transaction(async (tx) => {
+        const rows = await tx
+          .select({ r: request, orgId: workspace.org_id, workspaceId: workspace.id })
+          .from(request)
+          .leftJoin(
+            workspace,
+            and(sql`${workspace.id}::text = ${request.workspace_id}`, isNull(workspace.deleted_at)),
+          )
+          .where(
+            and(
+              isNull(request.forwarded_at),
+              eq(request.status, "new"),
+              gte(request.created_at, new Date(now.getTime() - ADOPT_WINDOW_MS).toISOString()),
+            ),
+          )
+          .orderBy(asc(request.created_at), asc(request.id))
+          .limit(BATCH)
+          .for("update", { of: request });
+        for (const { r, orgId, workspaceId } of rows) {
+          const requester =
+            r.directus_user_id && isUuid(r.directus_user_id) ? r.directus_user_id : null;
+          const body = r.message?.trim() ? r.message : "(empty message)";
+          await openTicket(tx, {
+            id: r.id,
+            orgId: workspaceId ? orgId : null,
+            workspaceId,
+            scope: workspaceId ? "workspace" : "unplaced",
+            kind: "request",
+            source: ADOPTED_AS[r.source ?? ""] ?? "feedback",
+            subject: ticketSubject(body, "Support request"),
+            body,
+            openedBy: requester,
+            by: "requester",
+            requesterUserId: requester,
+            context: { project_id: r.project_id, chat_id: r.chat_id, page_context: r.page_context },
+            now: new Date(r.created_at ?? now).toISOString(),
+          });
+          await tx
+            .update(request)
+            .set({ forwarded_at: now.toISOString() })
+            .where(eq(request.id, r.id));
+        }
+        return rows.length;
+      });
+    },
   };
 }
+
+// Only the rollout window; older unforwarded rows predate this release.
+const ADOPT_WINDOW_MS = 24 * 3_600_000;
+const ADOPTED_AS: Readonly<Record<string, TicketSource>> = {
+  assistant: "assistant",
+  agent_mcp: "mcp",
+};
 
 export type TicketOutbox = ReturnType<typeof ticketOutbox>;
 
 export interface TicketForwardDeps {
-  readonly outbox: Pick<TicketOutbox, "unforwarded" | "markForwarded">;
+  readonly outbox: Pick<TicketOutbox, "unforwarded" | "markForwarded" | "adoptRequests">;
   /** null disables forwarding. */
   readonly forwarder: TicketForwarder | null;
   readonly environment: string;
@@ -149,8 +213,17 @@ export interface TicketForwardDeps {
   readonly clock?: () => Date;
 }
 
-/** At-least-once, stamped on 2xx; 4xx is skipped, 5xx or network error ends the batch. */
+// As sam's inbox reads answers: 408, 429 and 5xx are busy or down; any other refusal is final.
+const busy = (status: number) => status === 408 || status === 429 || status >= 500;
+// A bad token or a moved route refuses every ticket, so nothing is stamped until it is fixed.
+const misconfigured = (status: number) => status === 401 || status === 403 || status === 404;
+
+/** At-least-once, stamped on 2xx; a refusal is logged and stamped; busy, misconfigured or a network error ends the batch. */
 export async function runForwardTickets(d: TicketForwardDeps): Promise<number> {
+  const now = d.clock ?? (() => new Date());
+  await d.outbox.adoptRequests(now()).catch((err: unknown) => {
+    d.logger.error({ err, signal: "support.request_adopt_failed" }, "support requests not adopted");
+  });
   if (!d.forwarder) return 0;
   const rows = await d.outbox.unforwarded(BATCH);
   let delivered = 0;
@@ -166,9 +239,15 @@ export async function runForwardTickets(d: TicketForwardDeps): Promise<number> {
       break;
     }
     if (res.status >= 200 && res.status < 300) {
-      await d.outbox.markForwarded(row.id, (d.clock ?? (() => new Date()))());
+      await d.outbox.markForwarded(row.id, now());
       delivered++;
-    } else if (res.status >= 400 && res.status < 500) {
+    } else if (misconfigured(res.status)) {
+      d.logger.error(
+        { status: res.status, body: res.text, signal: "support.ticket_forward_misconfigured" },
+        "ticket receiver refused the token or route; stopping batch, nothing stamped until fixed",
+      );
+      break;
+    } else if (!busy(res.status)) {
       d.logger.error(
         {
           id: row.id,
@@ -176,8 +255,9 @@ export async function runForwardTickets(d: TicketForwardDeps): Promise<number> {
           body: res.text,
           signal: "support.ticket_forward_rejected",
         },
-        "ticket forward rejected; ticket stays unstamped until fixed",
+        "ticket forward rejected; stamped so newer tickets go on",
       );
+      await d.outbox.markForwarded(row.id, now());
     } else {
       d.logger.warn(
         { status: res.status, signal: "support.ticket_forward_failed" },

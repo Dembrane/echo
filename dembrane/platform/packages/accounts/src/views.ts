@@ -278,10 +278,12 @@ export function ticketView(
   return {
     id: t.id,
     subject: t.subject,
-    status: t.status,
+    // The previous release's words for resolved, until the contract release (see contract Ticket).
+    status: t.status === "resolved" ? ("closed" as const) : t.status,
     created_at: t.createdAt,
     updated_at: t.updatedAt,
     resolved_at: t.resolvedAt,
+    closed_at: t.resolvedAt,
     messages: visibleMessages(v, t.messages).map((m) => ({
       id: m.id,
       body: m.body,

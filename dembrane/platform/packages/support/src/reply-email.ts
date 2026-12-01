@@ -1,8 +1,15 @@
-import { type EmailTemplate, type SupportReplyData, sendEmail, subjectOf } from "@dembrane/account";
+import {
+  type EmailTemplate,
+  type SupportEmail,
+  type SupportReplyData,
+  type SupportResolvedData,
+  sendEmail,
+  subjectOf,
+} from "@dembrane/account";
 import { withoutTrailingSlashes } from "@dembrane/core";
 import { resolveLocale } from "@dembrane/i18n";
 import type { Payload } from "@dembrane/queue";
-import type { Ticket, TicketContent, TicketMessage } from "./model";
+import { raiserOf, type Ticket, type TicketContent, type TicketMessage } from "./model";
 import { type Conn, contacts } from "./storage";
 
 /** Enqueues in the caller's transaction, so the email exists only if the reply committed. */
@@ -19,31 +26,87 @@ export interface ReplyEmail {
   readonly dashboardUrl: string;
   /** "pointer" keeps ticket text out of the email (EU deployments). */
   readonly content: TicketContent;
+  /** Where a customer reply on an unassigned ticket goes (SUPPORT_TEAM_EMAIL); unset, nowhere. */
+  readonly teamEmail?: string | null | undefined;
 }
 
-/** Which staff message the requester hears about. */
-export type StaffMessageEvent = "replied" | "resolved" | "opened";
+/** What the message was: a staff reply, resolve or opening tells the requester; a customer reply tells the assignee, else the team. */
+export type TicketEmailEvent = "replied" | "resolved" | "opened" | "requester_replied";
 
-/** One email per staff message to the requester; none for notes, internal tickets or their own. */
-export async function queueReplyEmail(
+const REPLY = {
+  staff: true,
+  to: "requester",
+  path: "support",
+  workflow: "replied",
+  context: "reply",
+} as const;
+const HEARS = {
+  replied: { ...REPLY, template: "support_reply" },
+  resolved: { ...REPLY, template: "support_reply" },
+  opened: { ...REPLY, template: "support_opened", workflow: "opened", context: "opened" },
+  requester_replied: {
+    staff: false,
+    to: "assignee",
+    template: "support_requester_replied",
+    path: "admin/support",
+    workflow: "requester_replied",
+    context: "requester replied",
+  },
+} as const;
+
+// A customer reply nobody is assigned to goes to the team address in these words.
+const TEAM = { ...HEARS.requester_replied, template: "support_unassigned_reply" } as const;
+
+type Addressee = { email: string | null; firstName: string | null; language: string | null };
+
+const ticketUrl = (d: ReplyEmail, locale: string, path: string, id: string) =>
+  `${withoutTrailingSlashes(d.dashboardUrl)}/${locale}/${path}/${id}`;
+
+async function send(
+  tx: Conn,
+  d: ReplyEmail,
+  to: string,
+  locale: string,
+  email: Extract<EmailTemplate, { template: SupportEmail | "support_resolved" }>,
+  ids: { context: string; workflowId: string },
+) {
+  await d.jobs.enqueue(
+    sendEmail,
+    {
+      ...email,
+      to,
+      subject: subjectOf(email, locale) ?? "",
+      language: locale,
+      context: ids.context,
+    },
+    { tx, workflowId: ids.workflowId },
+  );
+}
+
+/** One email per public message to the other side; none for notes, internal tickets or the recipient's own. */
+export async function queueTicketEmail(
   tx: Conn,
   d: ReplyEmail,
   t: Ticket,
   m: TicketMessage,
-  event: StaffMessageEvent,
+  event: TicketEmailEvent,
 ): Promise<void> {
-  const requester = t.requesterUserId;
-  if (!m.fromStaff || m.visibility !== "public" || !requester) return;
-  if (t.kind === "internal" || t.scope === "internal" || m.authorUserId === requester) return;
-  const people = await contacts(tx, [requester, m.authorUserId]);
-  const to = people.get(requester);
+  const recipient = HEARS[event].to === "requester" ? raiserOf(t) : t.assigneeUserId;
+  const toTeam = !recipient && event === "requester_replied" && Boolean(d.teamEmail);
+  const h = toTeam ? TEAM : HEARS[event];
+  if (m.fromStaff !== h.staff || m.visibility !== "public" || !(recipient || toTeam)) return;
+  if (t.kind === "internal" || t.scope === "internal" || m.authorUserId === recipient) return;
+  const people = await contacts(tx, [recipient, m.authorUserId]);
+  const to: Addressee | undefined = toTeam
+    ? { email: d.teamEmail ?? null, firstName: null, language: null }
+    : people.get(recipient ?? "");
   if (!to?.email) return;
   const locale = resolveLocale(to.language);
   const first = to.firstName?.trim();
   const author = people.get(m.authorUserId ?? "")?.firstName?.trim();
   const shared = {
     ticket_number: String(t.number),
-    ticket_url: `${withoutTrailingSlashes(d.dashboardUrl)}/${locale}/support/${t.id}`,
+    ticket_url: ticketUrl(d, locale, h.path, t.id),
     resolved: event === "resolved" ? "yes" : "no",
     ...(first && { first_name: first }),
   } as const;
@@ -57,20 +120,43 @@ export async function queueReplyEmail(
           ...(author && { author_name: author }),
         }
       : { ...shared, content: "pointer" };
-  const opened = event === "opened";
-  const email = {
-    template: opened ? "support_opened" : "support_reply",
-    data,
-  } satisfies EmailTemplate;
-  await d.jobs.enqueue(
-    sendEmail,
+  await send(tx, d, to.email, locale, { template: h.template, data } satisfies EmailTemplate, {
+    context: `support ${h.context} ${m.id}`,
+    workflowId: `support.${h.workflow}:${m.id}`,
+  });
+}
+
+/** A staff resolve without a message tells the requester, once per resolve; never internal tickets or their own. */
+export async function queueResolvedEmail(
+  tx: Conn,
+  d: ReplyEmail,
+  t: Ticket,
+  by: string,
+): Promise<void> {
+  const recipient = raiserOf(t);
+  if (!recipient || recipient === by || t.kind === "internal" || t.scope === "internal") return;
+  const to = (await contacts(tx, [recipient])).get(recipient);
+  if (!to?.email) return;
+  const locale = resolveLocale(to.language);
+  const first = to.firstName?.trim();
+  const shared = {
+    ticket_number: String(t.number),
+    ticket_url: ticketUrl(d, locale, "support", t.id),
+    ...(first && { first_name: first }),
+  } as const;
+  const data: SupportResolvedData =
+    d.content === "full"
+      ? { ...shared, content: "full", subject: t.subject }
+      : { ...shared, content: "pointer" };
+  await send(
+    tx,
+    d,
+    to.email,
+    locale,
+    { template: "support_resolved", data },
     {
-      ...email,
-      to: to.email,
-      subject: subjectOf(email, locale) ?? "",
-      language: locale,
-      context: `support ${opened ? "opened" : "reply"} ${m.id}`,
+      context: `support resolved ${t.id}`,
+      workflowId: `support.resolved:${t.id}:${t.version}`,
     },
-    { tx, workflowId: `support.${opened ? "opened" : "replied"}:${m.id}` },
   );
 }

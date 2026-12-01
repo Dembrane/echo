@@ -53,6 +53,8 @@ const ALICE_CONTEXT = {
   about: { kind: "project", id: "0199a1bd-0000-7000-8000-0000000000e1", path: "/w/x/projects/y" },
 };
 const T_BOB = n("e1", 2);
+// A question Alice raised before tickets named a requester: no requester, opened by her.
+const T_ALICE_ALONE = n("e1", 3);
 const shot = (ticket: string, message: string, name: string) => ({
   key: `support/${ticket}/${message}/0-${name}`,
   filename: name,
@@ -65,6 +67,7 @@ const SHOTS = {
   staffOnAlice: shot(T_ALICE, n("e2", 2), "resent.png"),
   aliceOnBob: shot(T_BOB, n("e2", 5), "same.png"),
   bobOwn: shot(T_BOB, n("e2", 4), "slow.png"),
+  staffOnAliceAlone: shot(T_ALICE_ALONE, n("e2", 7), "answer.png"),
 };
 // Staff notices with Alice as actor: the two onboarding ones quote her answers.
 const N_FOLLOWUP = n("d6", 1);
@@ -215,10 +218,11 @@ run("data subject export and erasure against Postgres", () => {
         context: ALICE_CONTEXT,
       },
       {
-        number: 102,
-        subject: "Exports are slow",
-        status: "waiting_on_dembrane",
-        created_at: "2026-09-06T10:00:00.000Z",
+        number: 103,
+        subject: "Old question from Alice",
+        status: "waiting_on_customer",
+        created_at: "2026-09-07T10:00:00.000Z",
+        context: {},
       },
     ]);
     expect(documents.support_ticket_messages).toEqual([
@@ -235,6 +239,13 @@ run("data subject export and erasure against Postgres", () => {
         body: "Same here.",
         created_at: "2026-09-06T11:00:00.000Z",
         attachments: [{ filename: "same.png", content_type: "image/png", size: 3 }],
+      },
+      {
+        id: n("e2", 12),
+        ticket_number: 103,
+        body: "How do I add a seat?",
+        created_at: "2026-09-07T10:00:00.000Z",
+        attachments: [],
       },
     ]);
     expect(documents.account_ticket_messages).toBeUndefined();
@@ -261,8 +272,8 @@ run("data subject export and erasure against Postgres", () => {
     };
     expect(plan.status).toBe("dry_run");
     expect(plan.keeps.signatures).toBe(1);
-    expect(plan.removes.support_tickets).toBe(1);
-    expect(plan.removes.support_ticket_messages).toBe(5);
+    expect(plan.removes.support_tickets).toBe(2);
+    expect(plan.removes.support_ticket_messages).toBe(7);
     expect(plan.sole_admin_orgs).toEqual([]);
     expect(
       await db().select().from(schema.auth_user).where(eq(schema.auth_user.id, ALICE.id)),
@@ -301,7 +312,7 @@ run("data subject export and erasure against Postgres", () => {
       confirm_email: ALICE.email.toUpperCase(),
     });
     expect(res.status).toBe(200);
-    expect(((await res.json()) as { files_deleted: number }).files_deleted).toBe(5);
+    expect(((await res.json()) as { files_deleted: number }).files_deleted).toBe(6);
 
     const count = async (q: string) =>
       Number(([...(await db().execute<{ n: number }>(sql.raw(q)))][0] as { n: number }).n);
@@ -322,6 +333,9 @@ run("data subject export and erasure against Postgres", () => {
       `select count(*) n from support_ticket_message where author_user_id = '${ALICE.id}'`,
       `select count(*) n from support_ticket_message where id = '${n("e2", 6)}'`,
       `select count(*) n from support_ticket_message where ticket_id = '${T_ALICE}'`,
+      `select count(*) n from support_ticket where id = '${T_ALICE_ALONE}'`,
+      `select count(*) n from support_ticket where subject like '%Alice%'`,
+      `select count(*) n from support_ticket_message where ticket_id = '${T_ALICE_ALONE}'`,
     ];
     for (const q of gone) expect([q, await count(q)]).toEqual([q, 0]);
     const kept = [
@@ -334,6 +348,8 @@ run("data subject export and erasure against Postgres", () => {
       `select count(*) n from staff_audit_event where target_id = '${ALICE.id}'`,
       `select count(*) n from support_ticket where id = '${T_BOB}' and requester_user_id = '${BOB.id}'`,
       `select count(*) n from support_ticket_message where ticket_id = '${T_BOB}' and author_user_id = '${BOB.id}'`,
+      // A ticket the erase changed moves on, so a staff tab opened before cannot write over it.
+      `select count(*) n from support_ticket where id = '${T_BOB}' and version > 0`,
     ];
     for (const q of kept) expect([q, (await count(q)) > 0]).toEqual([q, true]);
     expect(await files.exists(exportKey.key)).toBe(false);
@@ -341,6 +357,81 @@ run("data subject export and erasure against Postgres", () => {
     expect(await files.exists("signed/doc.pdf")).toBe(true);
     for (const [who, a] of Object.entries(SHOTS))
       expect([who, await files.exists(a.key)]).toEqual([who, who === "bobOwn"]);
+  });
+
+  test("erase: a former staff member's questions to customers and internal tickets stay; only their messages go", async () => {
+    const former = { id: n("d0", 7), email: "former@dembrane.com" };
+    const toBob = n("e1", 4);
+    const internal = n("e1", 5);
+    await db()
+      .insert(schema.directus_users)
+      .values({ id: former.id, email: former.email, role: ROLE_BASIC });
+    await db()
+      .insert(schema.support_ticket)
+      .values([
+        {
+          id: toBob,
+          orgId: ORG_B,
+          subject: "About your invoice",
+          source: "staff",
+          openedBy: former.id,
+        },
+        {
+          id: internal,
+          kind: "internal",
+          scope: "internal",
+          subject: "Check the exports",
+          source: "staff",
+          openedBy: former.id,
+        },
+      ]);
+    const mine = { authorUserId: former.id, fromStaff: true };
+    await db()
+      .insert(schema.support_ticket_message)
+      .values([
+        { id: n("e2", 8), ticketId: toBob, ...mine, body: "We noticed your invoice." },
+        { id: n("e2", 9), ticketId: toBob, authorUserId: BOB.id, body: "Here are my details." },
+        { id: n("e2", 10), ticketId: internal, ...mine, body: "The exports look stuck." },
+        {
+          id: n("e2", 11),
+          ticketId: internal,
+          authorUserId: STAFF.id,
+          fromStaff: true,
+          body: "On it.",
+        },
+      ]);
+    const exported = (await (
+      await call("/api/v2/admin/people/export", { email: former.email })
+    ).json()) as { key: string };
+    const zip = unzip(
+      new Uint8Array(await ((await files.get(exported.key)) as Blob).arrayBuffer()),
+    );
+    const documents = JSON.parse(
+      new TextDecoder().decode(zip.find((e) => e.name === "documents.json")?.data),
+    );
+    expect(documents.support_tickets).toEqual([]);
+    const plan = (await (
+      await call("/api/v2/admin/people/erase", { email: former.email })
+    ).json()) as {
+      removes: { support_tickets: number; support_ticket_messages: number };
+    };
+    expect(plan.removes).toMatchObject({ support_tickets: 0, support_ticket_messages: 2 });
+    const res = await call("/api/v2/admin/people/erase", {
+      email: former.email,
+      dry_run: false,
+      confirm_email: former.email,
+    });
+    expect(res.status).toBe(200);
+    const db0 = database.client;
+    const tickets =
+      await db0`select id, opened_by from support_ticket where id in ${db0([toBob, internal])} order by id`;
+    expect(tickets.map((t) => [t.id, t.opened_by])).toEqual([
+      [toBob, null],
+      [internal, null],
+    ]);
+    const left =
+      await db0`select id from support_ticket_message where ticket_id in ${db0([toBob, internal])} order by id`;
+    expect(left.map((m) => m.id)).toEqual([n("e2", 9), n("e2", 11)]);
   });
 
   test("while support_request lives, a person's rows there are exported and erased", async () => {
@@ -667,6 +758,16 @@ async function seed(
       assigneeUserId: ALICE.id,
       createdAt: new Date("2026-09-06T10:00:00Z"),
     },
+    {
+      id: T_ALICE_ALONE,
+      number: 103,
+      orgId: ORG_A,
+      subject: "Old question from Alice",
+      status: "waiting_on_customer",
+      openedBy: ALICE.id,
+      requesterUserId: null,
+      createdAt: new Date("2026-09-07T10:00:00Z"),
+    },
   ]);
   await db.insert(s.support_ticket_message).values([
     {
@@ -719,6 +820,22 @@ async function seed(
       visibility: "internal_note",
       body: "Bob is on the old plan.",
       createdAt: new Date("2026-09-06T12:00:00Z"),
+    },
+    {
+      id: n("e2", 12),
+      ticketId: T_ALICE_ALONE,
+      authorUserId: ALICE.id,
+      body: "How do I add a seat?",
+      createdAt: new Date("2026-09-07T10:00:00Z"),
+    },
+    {
+      id: n("e2", 7),
+      ticketId: T_ALICE_ALONE,
+      authorUserId: STAFF.id,
+      fromStaff: true,
+      body: "Here is how.",
+      attachments: [SHOTS.staffOnAliceAlone],
+      createdAt: new Date("2026-09-07T11:00:00Z"),
     },
   ]);
   const notice = (id: string, actor: string, code: string, title: string) => ({

@@ -23,6 +23,10 @@ const nullish = <T extends z.ZodType>(s: T) => s.nullish().transform((v) => v ??
 const IsoTime = z.iso.datetime({ offset: true });
 const MAX_PAGE_URL = 2048;
 export const Id = z.guid();
+/** Made by the client, one per draft: a resend of the same draft answers the first call. */
+const ClientId = Id.transform((v) => v.toLowerCase()).optional();
+/** The ticket version a staff tab saw; a write naming an older one is refused. */
+const Version = z.number().int().min(0).optional();
 const Category = z.enum(TICKET_CATEGORIES);
 const clientText = z.string().trim().min(1).max(120);
 const kept = <T extends z.ZodType>(s: T) => s.optional().catch(undefined);
@@ -69,15 +73,20 @@ export const About = z.object({
   picked: z.boolean().default(false),
 });
 
+// Only the path is kept, so no customer-chosen origin reaches staff or sam.
 const PageUrl = z
   .string()
   .nullish()
-  .transform((v) => (v && v.length <= MAX_PAGE_URL ? safeHttpUrl(v) : null));
+  .transform((v) => {
+    const url = v && v.length <= MAX_PAGE_URL ? safeHttpUrl(v) : null;
+    return url ? new URL(url).pathname : null;
+  });
 const Client = ClientContext.nullish()
   .catch(null)
   .transform((v) => v ?? null);
 
 export const RaiseRequest = z.object({
+  id: ClientId,
   workspace_id: nullish(Id),
   kind: z.enum(["request", "feedback"]),
   subject: text(255),
@@ -96,6 +105,7 @@ const PageId = Id.nullish()
   .transform((v) => v ?? null);
 
 export const FeedbackReport = z.object({
+  id: ClientId,
   message: text(5000),
   suggested_category: z.enum(["problem", "idea"]).default("problem"),
   workspace_id: PageId,
@@ -105,7 +115,7 @@ export const FeedbackReport = z.object({
   trail: TrailField,
 });
 export const FeedbackReported = z.object({ ticket_id: Id, number: z.number().int() });
-export const ReplyRequest = z.object({ body: text(8000) });
+export const ReplyRequest = z.object({ id: ClientId, body: text(8000) });
 
 export const InboxQuery = z.object({
   queue: z.enum(INBOX_QUEUES).default("all"),
@@ -116,6 +126,7 @@ export const InboxQuery = z.object({
   category: nullish(z.enum([...TICKET_CATEGORIES, "none"])),
 });
 export const StaffOpenRequest = z.object({
+  id: ClientId,
   internal: z.boolean().default(false),
   requester_email: nullish(z.string().trim().max(255)),
   workspace_id: nullish(Id),
@@ -123,16 +134,19 @@ export const StaffOpenRequest = z.object({
   body: text(8000),
 });
 export const StaffMessageRequest = z.object({
+  id: ClientId,
   body: text(8000),
   note: z.boolean().default(false),
   resolve: z.boolean().default(false),
+  version: Version,
 });
+export const ResolveRequest = z.object({ version: Version });
 /** "me" is the staff member calling; any other assignee is an active staff member's user id. */
 export const StaffUpdateRequest = z.union([
-  z.strictObject({ assignee: z.union([z.literal("me"), Id]).nullable() }),
-  z.strictObject({ category: Category.nullable() }),
+  z.strictObject({ assignee: z.union([z.literal("me"), Id]).nullable(), version: Version }),
+  z.strictObject({ category: Category.nullable(), version: Version }),
 ]);
-export const PlaceRequest = z.object({ workspace_id: Id });
+export const PlaceRequest = z.object({ workspace_id: Id, version: Version });
 /** Dashboard paths to name, as the trail holds them. */
 export const PlacesRequest = z.object({
   paths: z.array(z.string().max(MAX_PAGE_URL)).max(TRAIL_PAGES),
@@ -183,7 +197,13 @@ export const CustomerTicket = z.object({
   resolved_at: IsoTime.nullable(),
   messages: z.array(CustomerMessage),
 });
-export const CustomerTicketList = z.object({ tickets: z.array(CustomerTicket) });
+export const CustomerTicketList = z.object({
+  tickets: z.array(CustomerTicket),
+  /** More tickets than the 100 listed. */
+  more: z.boolean(),
+});
+/** Tickets the viewer raised that wait on their answer. */
+export const SupportSummary = z.object({ waiting_on_you: z.number().int() });
 
 export const InboxRow = z.object({
   id: Id,
@@ -221,6 +241,8 @@ export const InboxList = z.object({
   tickets: z.array(InboxListRow),
   /** The organisation filtered on; null without a filter or when it does not exist. */
   org: z.object({ id: Id, name: z.string() }).nullable(),
+  /** More tickets than the 200 listed. */
+  more: z.boolean(),
 });
 
 const Crumb = z.object({ kind: z.enum(PLACE_KINDS), name: z.string(), path: z.string() });
@@ -242,6 +264,8 @@ export const OpenPlaces = z.object({
 
 export const StaffMessage = CustomerMessage.extend({ visibility: z.enum(MESSAGE_VISIBILITIES) });
 export const StaffTicket = InboxRow.extend({
+  /** Moves on every write; send it back to have a stale write refused. */
+  version: z.number().int(),
   /** The page the customer opened Support from. */
   page_url: z.string().nullable(),
   /** That page as named places, empty when unknown. */
@@ -304,6 +328,8 @@ export type ClientContext = z.infer<typeof ClientContext>;
 export type OpenPlaces = z.infer<typeof OpenPlaces>;
 export type Trail = z.infer<typeof Trail>;
 export type CustomerTicket = z.infer<typeof CustomerTicket>;
+export type CustomerTicketList = z.infer<typeof CustomerTicketList>;
+export type SupportSummary = z.infer<typeof SupportSummary>;
 export type FeedbackReported = z.infer<typeof FeedbackReported>;
 export type InboxRow = z.infer<typeof InboxRow>;
 export type InboxListRow = z.infer<typeof InboxListRow>;

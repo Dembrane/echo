@@ -7,7 +7,7 @@ import { errorBody, newId, PlatformError } from "@dembrane/core";
 import { createDb, migrate } from "@dembrane/db";
 import type { Env, Signed } from "@dembrane/http";
 import { MemoryRateCounter, RateLimiter } from "@dembrane/ratelimit";
-import { FilesystemStorage } from "@dembrane/storage";
+import { FilesystemStorage, type ObjectStorage } from "@dembrane/storage";
 import { Hono } from "hono";
 import postgres from "postgres";
 import { contract as K, openAgentTicket, raiseTicket, supportRoutes } from "../src";
@@ -35,7 +35,30 @@ run("support routes", () => {
   let staff: Signed;
   const fileRoot = mkdtempSync(join(tmpdir(), "support-files-"));
   const files = new FilesystemStorage(fileRoot, "http://files.test");
+  // An upload waits here while a test holds it.
+  let uploadGate: Promise<void> = Promise.resolve();
+  let uploading = () => {};
+  const storage: ObjectStorage = {
+    put: async (key, body, type) => {
+      uploading();
+      await uploadGate;
+      return files.put(key, body, type);
+    },
+    get: (key) => files.get(key),
+    exists: (key) => files.exists(key),
+    delete: (key) => files.delete(key),
+    size: (key) => files.size(key),
+    presignUpload: (key, o) => files.presignUpload(key, o),
+    presignDownload: (key, o) => files.presignDownload(key, o),
+    presignPost: (key, o) => files.presignPost(key, o),
+  };
   const emails: { to: string; data: Record<string, string> }[] = [];
+  const queued: {
+    template: string;
+    workflowId: string;
+    to: string;
+    data: Record<string, string>;
+  }[] = [];
 
   type Who = Signed & { appUserId: string; email: string };
   const ADMIN_ROLE = newId();
@@ -87,14 +110,20 @@ run("support routes", () => {
         },
         replyEmail: {
           jobs: {
-            enqueue: async (_def, p) => {
+            enqueue: async (_def, p, o) => {
               emails.push({ to: p.to, data: p.data });
+              queued.push({
+                template: p.template,
+                workflowId: o.workflowId,
+                to: p.to,
+                data: p.data,
+              });
             },
           },
           dashboardUrl: "https://dash.test",
           content: "full",
         },
-        storage: files,
+        storage,
       }),
     );
     app.onError((err, c) =>
@@ -147,9 +176,11 @@ run("support routes", () => {
     const res = await app.request(url, { headers: { "x-as": as.directusUserId } });
     return [res.status, res.headers.get("location")];
   };
+  // Keys as message/index-name; each send's own folder between them is dropped.
   const storedUnder = (ticketId: string) => {
     const dir = join(fileRoot, "support", ticketId);
-    return existsSync(dir) ? [...new Bun.Glob("**/*").scanSync({ cwd: dir })].sort() : [];
+    const keys = existsSync(dir) ? [...new Bun.Glob("**/*").scanSync({ cwd: dir })] : [];
+    return keys.map((k) => k.replace(/\/[0-9a-f-]{36}\//, "/")).sort();
   };
 
   const team = async () => {
@@ -266,6 +297,7 @@ run("support routes", () => {
     expect(await thread(requester, t.id)).toEqual(t);
     expect(K.CustomerTicketList.parse((await call(requester, "GET", T)).data)).toEqual({
       tickets: [t],
+      more: false,
     });
   });
 
@@ -438,9 +470,7 @@ run("support routes", () => {
     const { ws, requester } = await team();
     const t = await raised(requester, ws);
     const asStaff = await call(staff, "GET", `${S}/tickets/${t.id}`);
-    expect(K.StaffTicket.parse(asStaff.data).page_url).toBe(
-      "https://dashboard.example/en-US/projects",
-    );
+    expect(K.StaffTicket.parse(asStaff.data).page_url).toBe("/en-US/projects");
     expect((await call(requester, "GET", `${T}/${t.id}`)).data).not.toHaveProperty("page_url");
     const blank = await raised(requester, ws, { page_url: null });
     const opened = await call(staff, "POST", `${S}/tickets`, {
@@ -504,11 +534,15 @@ run("support routes", () => {
       values (${theirProject}, 'Their project', ${theirs.ws}, true)`;
     await sql`insert into conversation (id, project_id, participant_name)
       values (${theirConversation}, ${theirProject}, 'Their participant')`;
+    // A page the requester cannot open is not kept, so a crafted pairing names nothing.
     const crafted = `/w/${ws}/projects/${theirProject}/conversations/${theirConversation}`;
-    expect(await trailOf(crafted)).toEqual(head.slice(0, 2));
-    expect(await trailOf(`${base}/conversations/${theirConversation}`)).toEqual(head);
+    expect(await trailOf(crafted)).toEqual([]);
+    expect(await trailOf(`${base}/conversations/${theirConversation}`)).toEqual([]);
+    const later = await raise(requester, ws, {
+      page_url: `https://dashboard.example/nl-NL${base}/conversations/${conversation}`,
+    });
     await sql`update conversation set deleted_at = now() where id = ${conversation}`;
-    expect(await trailOf(`${base}/conversations/${conversation}`)).toEqual(head);
+    expect((await staffSees(later.data.id)).came_from).toEqual(head);
     expect(await trailOf("/projects")).toEqual([]);
   });
 
@@ -619,7 +653,7 @@ run("support routes", () => {
     expect(await clientOf(undefined)).toBeNull();
   });
 
-  test("a page_url that is not an http(s) link is dropped, never refused", async () => {
+  test("a page_url that is not an http(s) link is dropped, never refused; only its path is kept", async () => {
     const { ws, requester } = await team();
     const pageOf = async (page_url: unknown) => {
       const r = await raise(requester, ws, { page_url });
@@ -634,9 +668,8 @@ run("support routes", () => {
       `https://dashboard.example/${"a".repeat(2048)}`,
     ])
       expect(await pageOf(bad)).toBeNull();
-    expect(await pageOf("http://localhost:5173/en-US/projects")).toBe(
-      "http://localhost:5173/en-US/projects",
-    );
+    expect(await pageOf("http://localhost:5173/en-US/projects")).toBe("/en-US/projects");
+    expect(await pageOf("https://elsewhere.example/en-US/projects?x=1#y")).toBe("/en-US/projects");
   });
 
   const surveyIn = async (ws: string) => {
@@ -997,8 +1030,10 @@ run("support routes", () => {
     expect(storedUnder(t.id)).toEqual([`${first}/0-Screen_Shot_1.png`, `${first}/1-crash.png`]);
     const [status, location] = await open(requester, `${base}/1`);
     expect(status).toBe(307);
-    expect(location).toStartWith(
-      `http://files.test/_local-storage/support/${t.id}/${first}/1-crash.png?expires=`,
+    expect(location).toMatch(
+      new RegExp(
+        `^http://files.test/_local-storage/support/${t.id}/${first}/[0-9a-f-]{36}/1-crash.png\\?expires=`,
+      ),
     );
     expect((await open(wsAdmin, `${base}/0`))[0]).toBe(307);
     for (const [as, url] of [
@@ -1026,7 +1061,7 @@ run("support routes", () => {
     expect((await open(staff, staffUrl))[0]).toBe(307);
   });
 
-  test("images past feedback's limits are refused before anything is stored or counted", async () => {
+  test("images past feedback's limits are refused before anything is stored", async () => {
     const { ws, requester } = await team();
     const five = [1, 2, 3, 4, 5].map((i) => png(`${i}.png`));
     const tooMany = await raiseWith(requester, ws, five);
@@ -1059,12 +1094,29 @@ run("support routes", () => {
     });
     expect(broken.status).toBe(400);
     expect((await call(requester, "GET", T)).data.tickets).toEqual([]);
-    for (let i = 0; i < 10; i++)
-      expect((await raiseWith(requester, ws, five.slice(0, 4))).status).toBe(201);
-    expect(refused(await raiseWith(requester, ws, [png("one.png")]))).toEqual([
+  });
+
+  test("raises, replies and feedback are counted before the body is read: past the limit a bad body is 429", async () => {
+    const { ws, requester } = await team();
+    for (let i = 0; i < 10; i++) expect((await raise(requester, ws)).status).toBe(201);
+    const t = await raised(await person(), null);
+    const bad = { subject: "", body: "" };
+    expect(refused(await call(requester, "POST", T, bad))).toEqual([429, "rate_limit.exceeded"]);
+    const replier = await person();
+    for (let i = 0; i < 60; i++)
+      expect((await call(replier, "POST", `${T}/${t.id}/messages`, bad)).status).toBe(422);
+    expect(refused(await call(replier, "POST", `${T}/${t.id}/messages`, bad))).toEqual([
       429,
       "rate_limit.exceeded",
     ]);
+    const reporter = await person();
+    for (let i = 0; i < 5; i++)
+      expect((await call(reporter, "POST", F, { message: "" })).status).toBe(422);
+    expect(refused(await call(reporter, "POST", F, { message: "" }))).toEqual([
+      429,
+      "rate_limit.exceeded",
+    ]);
+    await settle(requester);
   });
 
   test("replies with images count toward the reply limit", async () => {
@@ -1226,7 +1278,7 @@ run("support routes", () => {
     });
     expect(storedUnder(t.id)).toEqual([`${first}/0-Screen_Shot.png`]);
     const asStaff = K.StaffTicket.parse((await call(staff, "GET", `${S}/tickets/${t.id}`)).data);
-    expect(asStaff).toMatchObject({ page_url: page, client });
+    expect(asStaff).toMatchObject({ page_url: new URL(page).pathname, client });
     const [row] = await sql`select context from support_ticket where id = ${t.id}`;
     expect(row?.context.project_id).toBe(projectId);
   });
@@ -1292,13 +1344,8 @@ run("support routes", () => {
     expect(t.messages[0]?.body).toBe(lines);
   });
 
-  test("five feedback reports per person in ten minutes; a refused one is not counted", async () => {
+  test("five feedback reports per person in ten minutes", async () => {
     const reporter = await person();
-    const five = [1, 2, 3, 4, 5].map((i) => png(`${i}.png`));
-    expect(refused(await post(reporter, F, form({ message: "x" }, five)))).toEqual([
-      400,
-      "support.too_many_attachments",
-    ]);
     for (let i = 0; i < 5; i++)
       expect((await call(reporter, "POST", F, { message: `Report ${i}` })).status).toBe(201);
     expect(refused(await call(reporter, "POST", F, { message: "One more" }))).toEqual([
@@ -1377,7 +1424,7 @@ run("support routes", () => {
     expect((await call(staff, "GET", `${S}/tickets?org=nope`)).status).toBe(422);
     expect(
       K.InboxList.parse((await call(staff, "GET", `${S}/tickets?org=${newId()}`)).data),
-    ).toEqual({ tickets: [], org: null });
+    ).toEqual({ tickets: [], org: null, more: false });
   });
 
   test("staff see who took a ticket by name, on the inbox and the ticket", async () => {
@@ -1695,5 +1742,382 @@ run("support routes", () => {
     const asked = await sql`select 1 from staff_audit_event
       where staff_user_id = ${requester.directusUserId}`;
     expect(asked).toHaveLength(0);
+  });
+  const staffJson = async (as: Signed, id: string) =>
+    (await call(as, "GET", `${S}/tickets/${id}`)).data;
+
+  test("a staff tab that saw an older version is refused and writes nothing; every write moves the version", async () => {
+    const { ws, requester } = await team();
+    const t = await raised(requester, ws);
+    const colleague = await person({ staff: true });
+    const version = async () => (await staffJson(staff, t.id)).version as number;
+    const at = `${S}/tickets/${t.id}`;
+    const seen = await version();
+    expect(seen).toBe(0);
+    const done = await call(colleague, "POST", `${at}/resolve`, { version: seen });
+    expect([done.status, done.data.version]).toEqual([200, seen + 1]);
+    const mailed = emails.length;
+    expect(
+      refused(await call(staff, "POST", `${at}/messages`, { body: "Try again", version: seen })),
+    ).toEqual([409, "support.ticket_changed"]);
+    expect(
+      refused(
+        await post(
+          staff,
+          `${at}/messages`,
+          form({ body: "Try again", version: seen }, [png("a.png")]),
+        ),
+      ),
+    ).toEqual([409, "support.ticket_changed"]);
+    for (const [method, path, body] of [
+      ["POST", `${at}/resolve`, { version: seen }],
+      ["PATCH", at, { assignee: "me", version: seen }],
+      ["PATCH", at, { category: "billing", version: seen }],
+    ] as const)
+      expect(refused(await call(staff, method, path, body))).toEqual([
+        409,
+        "support.ticket_changed",
+      ]);
+    const kept = K.StaffTicket.parse(await staffJson(staff, t.id));
+    expect([kept.status, kept.messages.length, kept.assignee_user_id, kept.category]).toEqual([
+      "resolved",
+      1,
+      null,
+      null,
+    ]);
+    expect([await version(), emails.length, storedUnder(t.id)]).toEqual([seen + 1, mailed, []]);
+    let v = seen + 1;
+    for (const [method, path, body] of [
+      ["POST", `${at}/messages`, { body: "Reopened" }],
+      ["POST", `${at}/messages`, { body: "Checked the logs", note: true }],
+      ["PATCH", at, { assignee: "me" }],
+      ["PATCH", at, { category: "billing" }],
+      ["POST", `${at}/resolve`, {}],
+    ] as const) {
+      const r = await call(staff, method, path, { ...body, version: v });
+      expect([r.status, r.data.version]).toEqual([200, v + 1]);
+      v++;
+    }
+    expect((await call(staff, "POST", `${at}/messages`, { body: "No version sent" })).status).toBe(
+      200,
+    );
+    expect(
+      (await call(requester, "POST", `${T}/${t.id}/messages`, { body: "Thanks" })).status,
+    ).toBe(200);
+    expect(await version()).toBe(v + 2);
+  });
+
+  test("placing a ticket another tab changed is refused", async () => {
+    const { ws, requester } = await team();
+    const t = await raised(requester, null);
+    const at = `${S}/tickets/${t.id}`;
+    await call(staff, "POST", `${at}/messages`, { body: "Which workspace?", note: true });
+    expect(
+      refused(await call(staff, "POST", `${at}/place`, { workspace_id: ws, version: 0 })),
+    ).toEqual([409, "support.ticket_changed"]);
+    expect((await staffJson(staff, t.id)).scope).toBe("unplaced");
+    const placed = await call(staff, "POST", `${at}/place`, { workspace_id: ws, version: 1 });
+    expect([placed.status, placed.data.scope, placed.data.version]).toEqual([200, "workspace", 2]);
+  });
+
+  test("a replayed raise or Give feedback writes nothing new and answers as the first call", async () => {
+    const { ws, requester, wsAdmin } = await team();
+    const id = newId();
+    const first = await raise(requester, ws, { id });
+    const again = await raise(requester, ws, { id });
+    expect([first.status, again.status, first.data.id]).toEqual([201, 201, id]);
+    expect(again.data).toEqual(first.data);
+    expect(refused(await raise(wsAdmin, ws, { id }))).toEqual([409, "support.duplicate_id"]);
+    for (const edit of [{ subject: "Export still fails" }, { body: "It spins, then stops" }])
+      expect(refused(await raise(requester, ws, { id, ...edit }))).toEqual([
+        409,
+        "support.duplicate_id",
+      ]);
+    const fid = newId();
+    const report = (who: Signed) =>
+      post(who, F, form({ id: fid, message: "Export fails", workspace_id: ws }, [png("a.png")]));
+    const f1 = await report(requester);
+    const f2 = await report(requester);
+    expect([f1.status, f2.status, f1.data.ticket_id]).toEqual([201, 201, fid]);
+    expect(f2.data).toEqual(f1.data);
+    expect(refused(await raise(requester, ws, { id: fid }))).toEqual([409, "support.duplicate_id"]);
+    expect(refused(await report(wsAdmin))).toEqual([409, "support.duplicate_id"]);
+    const edited = await call(requester, "POST", F, { id: fid, message: "Export fails twice" });
+    expect(refused(edited)).toEqual([409, "support.duplicate_id"]);
+    const rows = await sql`select id from support_ticket where id in ${sql([id, fid])}`;
+    const messages =
+      await sql`select ticket_id from support_ticket_message where ticket_id in ${sql([id, fid])}`;
+    expect([rows.length, messages.length, storedUnder(fid).length]).toEqual([2, 2, 1]);
+  });
+
+  test("a replayed raise never answers with the team's internal notes", async () => {
+    const { ws, requester } = await team();
+    const id = newId();
+    await raise(requester, ws, { id });
+    const v = (await staffJson(staff, id)).version as number;
+    const noted = await call(staff, "POST", `${S}/tickets/${id}/messages`, {
+      body: "Team only: suspect the export worker",
+      note: true,
+      version: v,
+    });
+    expect(noted.status).toBe(200);
+    const again = await raise(requester, ws, { id });
+    expect(again.status).toBe(201);
+    expect(JSON.stringify(again.data)).not.toContain("Team only");
+  });
+
+  test("a replayed reply or staff reply writes, uploads and emails nothing new", async () => {
+    const { ws, requester, wsAdmin } = await team();
+    const t = await raised(requester, ws);
+    const other = await raised(requester, ws);
+    const mid = newId();
+    const reply = (who: Signed, ticket = t.id) =>
+      call(who, "POST", `${T}/${ticket}/messages`, { id: mid, body: "Any news?" });
+    const r1 = await reply(requester);
+    const r2 = await reply(requester);
+    expect([r1.status, r2.status]).toEqual([200, 200]);
+    expect(r2.data).toEqual(r1.data);
+    expect(refused(await reply(wsAdmin))).toEqual([409, "support.duplicate_id"]);
+    expect(refused(await reply(requester, other.id))).toEqual([409, "support.duplicate_id"]);
+    const edit = await call(requester, "POST", `${T}/${t.id}/messages`, {
+      id: mid,
+      body: "Any news yet?",
+    });
+    expect(refused(edit)).toEqual([409, "support.duplicate_id"]);
+    const v = (await staffJson(staff, t.id)).version as number;
+    const sid = newId();
+    const say = (as: Signed) =>
+      post(
+        as,
+        `${S}/tickets/${t.id}/messages`,
+        form({ id: sid, body: "Fixed", version: v }, [png("fix.png")]),
+      );
+    const mailed = emails.length;
+    const s1 = await say(staff);
+    const s2 = await say(staff);
+    expect([s1.status, s2.status]).toEqual([200, 200]);
+    expect(s2.data).toEqual(s1.data);
+    expect(refused(await say(await person({ staff: true })))).toEqual([
+      409,
+      "support.duplicate_id",
+    ]);
+    const reworded = await call(staff, "POST", `${S}/tickets/${t.id}/messages`, {
+      id: sid,
+      body: "Fixed now",
+    });
+    expect(refused(reworded)).toEqual([409, "support.duplicate_id"]);
+    const seen = K.StaffTicket.parse(await staffJson(staff, t.id));
+    expect(seen.messages.map((m) => m.id).filter((id) => id === mid || id === sid)).toEqual([
+      mid,
+      sid,
+    ]);
+    expect([emails.length - mailed, storedUnder(t.id).filter((k) => k.startsWith(sid))]).toEqual([
+      1,
+      [`${sid}/0-fix.png`],
+    ]);
+  });
+
+  test("a replayed staff open writes and emails nothing new and answers as the first call", async () => {
+    const { ws, requester, wsAdmin } = await team();
+    const id = newId();
+    const open = (as: Signed, edit: Record<string, unknown> = {}) =>
+      call(as, "POST", `${S}/tickets`, {
+        id,
+        requester_email: requester.email,
+        workspace_id: ws,
+        internal: false,
+        subject: "We saw your export fail",
+        body: "Want a hand?",
+        ...edit,
+      });
+    const mailed = emails.length;
+    const first = await open(staff);
+    const again = await open(staff);
+    expect([first.status, again.status, first.data.id]).toEqual([201, 201, id]);
+    expect(again.data).toEqual(first.data);
+    expect(refused(await open(await person({ staff: true })))).toEqual([
+      409,
+      "support.duplicate_id",
+    ]);
+    for (const edit of [
+      { subject: "Export still fails" },
+      { body: "Need a hand?" },
+      { requester_email: wsAdmin.email },
+      { workspace_id: null },
+      { internal: true, requester_email: null, workspace_id: null },
+    ])
+      expect([edit, refused(await open(staff, edit))]).toEqual([
+        edit,
+        [409, "support.duplicate_id"],
+      ]);
+    expect((await sql`select id from support_ticket where id = ${id}`).length).toBe(1);
+    expect(emails.length - mailed).toBe(1);
+  });
+
+  test("a reply whose images upload slowly lands after a reply sent meanwhile", async () => {
+    const { ws, requester } = await team();
+    const t = await raised(requester, ws);
+    let release = () => {};
+    uploadGate = new Promise((r) => {
+      release = r;
+    });
+    const reached = new Promise<void>((r) => {
+      uploading = r;
+    });
+    const slow = post(
+      requester,
+      `${T}/${t.id}/messages`,
+      form({ body: "With a screenshot" }, [png("a.png")]),
+    );
+    await reached;
+    const quick = await call(staff, "POST", `${S}/tickets/${t.id}/messages`, { body: "Meanwhile" });
+    release();
+    uploadGate = Promise.resolve();
+    uploading = () => {};
+    expect([quick.status, (await slow).status]).toEqual([200, 200]);
+    expect((await thread(requester, t.id)).messages.map((m) => m.body)).toEqual([
+      "It spins forever",
+      "Meanwhile",
+      "With a screenshot",
+    ]);
+  });
+
+  test("a customer reply emails the ticket's assignee once, linking the staff thread", async () => {
+    const { ws, requester, wsAdmin } = await team();
+    const t = await raised(requester, ws);
+    const kim = await person({ first: "Kim", staff: true });
+    const told = () =>
+      queued.filter(
+        (j) => j.template === "support_requester_replied" && j.data.ticket_url?.endsWith(t.id),
+      );
+    await call(requester, "POST", `${T}/${t.id}/messages`, { body: "Any news?" });
+    expect(told()).toEqual([]);
+    await call(staff, "PATCH", `${S}/tickets/${t.id}`, { assignee: kim.directusUserId });
+    const id = newId();
+    for (let i = 0; i < 2; i++)
+      await call(requester, "POST", `${T}/${t.id}/messages`, { id, body: "Still broken" });
+    await call(kim, "POST", `${S}/tickets/${t.id}/messages`, { body: "On it" });
+    await call(wsAdmin, "POST", `${T}/${t.id}/messages`, { body: "Same for me" });
+    expect(told()).toEqual([
+      {
+        template: "support_requester_replied",
+        workflowId: `support.requester_replied:${id}`,
+        to: kim.email,
+        data: {
+          content: "full",
+          ticket_number: String(t.number),
+          ticket_url: `https://dash.test/en-US/admin/support/${t.id}`,
+          resolved: "no",
+          subject: "Export fails",
+          message: "Still broken",
+          first_name: "Kim",
+          author_name: "Ada",
+        },
+      },
+      expect.objectContaining({
+        to: kim.email,
+        data: expect.objectContaining({ message: "Same for me" }),
+      }),
+    ]);
+  });
+
+  test("staff Resolve emails the requester once; the requester marking it solved emails nobody", async () => {
+    const { ws, requester } = await team();
+    const told = (id: string) =>
+      queued.filter((j) => j.template === "support_resolved" && j.data.ticket_url?.endsWith(id));
+    const t = await raised(requester, ws);
+    for (let i = 0; i < 2; i++) await call(staff, "POST", `${S}/tickets/${t.id}/resolve`);
+    expect(told(t.id).map((j) => j.to)).toEqual([requester.email]);
+    const own = await raised(requester, ws);
+    await call(requester, "POST", `${T}/${own.id}/resolve`);
+    expect(told(own.id)).toEqual([]);
+  });
+
+  test("the Support page and the inbox say when there are tickets past their cap", async () => {
+    const few = await team();
+    await raised(few.requester, few.ws);
+    expect((await call(few.requester, "GET", T)).data.more).toBe(false);
+    const many = await team();
+    await sql`insert into support_ticket (id, kind, scope, org_id, workspace_id, subject, source, requester_user_id)
+      select gen_random_uuid(), 'request', 'workspace', ${many.orgId}, ${many.ws}, 'Bulk', 'app',
+        ${many.requester.directusUserId} from generate_series(1, 201)`;
+    const mine = (await call(many.requester, "GET", T)).data;
+    expect([(mine.tickets as unknown[]).length, mine.more]).toEqual([100, true]);
+    const listed = async (orgId: string) => {
+      const r = (await call(staff, "GET", `${S}/tickets?org=${orgId}`)).data;
+      return [(r.tickets as unknown[]).length, r.more];
+    };
+    expect(await listed(many.orgId)).toEqual([200, true]);
+    expect(await listed(few.orgId)).toEqual([1, false]);
+    await settle(few.requester, many.requester);
+  });
+
+  test("the summary counts only the viewer's own tickets waiting on them, never internal ones", async () => {
+    const { ws, requester, wsAdmin } = await team();
+    const summary = async (who: Signed | null) => {
+      const r = await call(who, "GET", "/api/v2/support/summary");
+      return [r.status, r.data.waiting_on_you ?? r.data.code];
+    };
+    const answer = (id: string) =>
+      call(staff, "POST", `${S}/tickets/${id}/messages`, { body: "Try this" });
+    const [answered, unplaced, waiting, solved] = [
+      await raised(requester, ws),
+      await raised(requester, null),
+      await raised(requester, ws),
+      await raised(requester, ws),
+    ];
+    await answer(answered.id);
+    await answer(unplaced.id);
+    await call(staff, "POST", `${S}/tickets/${solved.id}/messages`, {
+      body: "Done",
+      resolve: true,
+    });
+    await answer((await raised(wsAdmin, ws)).id);
+    await sql`insert into support_ticket (id, kind, scope, subject, source, status, requester_user_id)
+      values (${newId()}, 'internal', 'internal', 'Ops', 'staff', 'waiting_on_customer', ${requester.directusUserId})`;
+    expect(waiting.status).toBe("waiting_on_dembrane");
+    expect(await summary(requester)).toEqual([200, 2]);
+    expect(await summary(wsAdmin)).toEqual([200, 1]);
+    expect(await summary(await person())).toEqual([200, 0]);
+    expect(await summary(null)).toEqual([401, "auth.session_expired"]);
+    await settle(requester, wsAdmin);
+  });
+
+  test("the summary counts an old release's question for its asker, not for the staff who opened one", async () => {
+    const { orgId } = await team();
+    const [asker, opener] = [await person(), await person({ staff: true })];
+    const old = async (by: Who, fromStaff: boolean) => {
+      const id = newId();
+      await sql`insert into account_ticket (id, org_id, subject, status, opened_by, created_at, updated_at)
+        values (${id}, ${orgId}, 'Invoices?', 'waiting_on_customer', ${by.directusUserId}, now(), now())`;
+      await sql`insert into account_ticket_message (id, ticket_id, author_user_id, from_staff, body, created_at)
+        values (${newId()}, ${id}, ${by.directusUserId}, ${fromStaff}, 'Quarterly?', now())`;
+      return id;
+    };
+    const ids = [await old(asker, false), await old(opener, true)];
+    const waiting = async (who: Signed) =>
+      (await call(who, "GET", "/api/v2/support/summary")).data.waiting_on_you;
+    expect([await waiting(asker), await waiting(opener)]).toEqual([1, 0]);
+    await sql`update support_ticket set status = 'resolved' where id in ${sql(ids)}`;
+  });
+
+  test("page_url is kept only when the requester can open that page", async () => {
+    const { ws, requester } = await team();
+    const mine = await surveyIn(ws);
+    const elsewhere = await team();
+    const other = await surveyIn(elsewhere.ws);
+    const page = (path: string) => `https://dashboard.example/en-US${path}`;
+    const kept = await raised(requester, ws, { page_url: page(mine.talk) });
+    const foreign = await raised(requester, ws, { page_url: page(other.talk) });
+    const fed = await call(requester, "POST", F, {
+      message: "Stuck",
+      page_url: page(`${other.base}/home`),
+    });
+    expect((await staffSees(kept.id)).page_url).toBe(`/en-US${mine.talk}`);
+    expect((await staffSees(foreign.id)).page_url).toBeNull();
+    expect((await staffSees(fed.data.ticket_id)).page_url).toBeNull();
+    const [row] = await sql`select context from support_ticket where id = ${foreign.id}`;
+    expect(JSON.stringify(row?.context)).not.toContain(other.project);
+    await settle(requester);
   });
 });

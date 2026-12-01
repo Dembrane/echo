@@ -168,6 +168,7 @@ export function buildApp(deps: Deps) {
       samInbox: inboxAll,
       offerMessages: deps.config.accounts.offerMessages,
       ticketContent: deps.config.support.forwardContent,
+      supportTeamEmail: deps.config.support.teamEmail ?? null,
       reminderIntervalDays: deps.config.accounts.reminderIntervalDays,
       inviteSecret: deps.config.account.inviteHashSecret,
       demo: {
@@ -284,6 +285,7 @@ export function buildApp(deps: Deps) {
         jobs: accounts.jobs,
         dashboardUrl: deps.config.http.dashboardUrl,
         content: deps.config.support.forwardContent,
+        teamEmail: deps.config.support.teamEmail ?? null,
       },
       storage: deps.files,
     }),

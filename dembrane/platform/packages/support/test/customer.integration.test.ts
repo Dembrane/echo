@@ -151,7 +151,8 @@ run("support, customer side", () => {
       ...over,
     });
   const as = (who: Principal) => viewerFacts(db, who);
-  const seen = async (who: Principal) => (await myTickets(db, await as(who))).map((t) => t.id);
+  const seen = async (who: Principal) =>
+    (await myTickets(db, await as(who))).tickets.map((t) => t.id);
   const staffSays = (ticketId: string, body: string, now: string, note = false) =>
     postMessage(db, {
       ticketId,
@@ -509,6 +510,34 @@ run("support, customer side", () => {
     expect((await ticket(other, "assistant")).requesterUserId).toBe(other.directusUserId);
   });
 
+  test("a retried assistant call for one message answers its first ticket, even at the hourly cap", async () => {
+    const [host, other] = [await person(), await person()];
+    const open = limitedAgentTicket(db, new RateLimiter(new MemoryRateCounter()));
+    const ask = (who: Principal, messageId: string | null, body = "Stuck on export") =>
+      open({
+        source: "assistant",
+        requesterUserId: who.directusUserId,
+        workspaceId: null,
+        title: body,
+        body,
+        suggestedCategory: "question",
+        context: { message_id: messageId },
+        messageId,
+        now: at(0),
+      });
+    const first = await ask(host, "m-1");
+    expect((await ask(host, "m-1")).id).toBe(first.id);
+    // A second, different call in the same turn says something new.
+    expect((await ask(host, "m-1", "Also the PDF")).id).not.toBe(first.id);
+    expect((await ask(other, "m-1")).id).not.toBe(first.id);
+    for (let k = 0; k < 8; k++) await ask(host, `m-${k + 2}`);
+    expect((await ask(host, null).catch((e: unknown) => e)) instanceof RateLimitedError).toBe(true);
+    expect((await ask(host, "m-1")).id).toBe(first.id);
+    const [n] = await sql`select count(*)::int as n from support_ticket
+      where requester_user_id = ${host.directusUserId}`;
+    expect(n?.n).toBe(10);
+  });
+
   test("an assistant ticket from a blank message still has a subject", async () => {
     const t = await agent(await person(), null, { title: "  \n ", body: "  \n " });
     expect(t.subject).toBe("Request from the assistant");
@@ -531,7 +560,10 @@ run("support, customer side", () => {
     const t = await raise(requester, ws);
     expect((await staffSays(t.id, "Try again", at(1))).status).toBe("waiting_on_customer");
     await staffSays(t.id, "Their export queue is stuck", at(2), true);
-    const replied = await requesterReply(db, await as(requester), t.id, "Still spinning", at(3));
+    const replied = await requesterReply(db, await as(requester), t.id, {
+      body: "Still spinning",
+      now: at(3),
+    });
     expect(replied).toMatchObject({ status: "waiting_on_dembrane", resolvedAt: null });
     expect(replied.messages.map((m) => m.body)).toEqual([
       "It spins forever",
@@ -539,7 +571,7 @@ run("support, customer side", () => {
       "Still spinning",
     ]);
     await expect(
-      requesterReply(db, await as(member), t.id, "Me too", at(4)),
+      requesterReply(db, await as(member), t.id, { body: "Me too", now: at(4) }),
     ).rejects.toBeInstanceOf(NotFoundError);
     const byAdmin = requesterResolve(db, await as(wsAdmin), t.id, at(4));
     await expect(byAdmin).rejects.toBeInstanceOf(ForbiddenError);
@@ -589,7 +621,7 @@ run("support, customer side", () => {
       now: at(2),
     });
     expect(await seen(billing)).toEqual([offered.id, asked.id]);
-    await requesterReply(db, await as(owner), asked.id, "Found it", at(3));
+    await requesterReply(db, await as(owner), asked.id, { body: "Found it", now: at(3) });
     expect(await seen(billing)).toEqual([asked.id, offered.id]);
     expect(await seen(member)).toEqual([]);
   });

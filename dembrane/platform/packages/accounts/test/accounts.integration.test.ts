@@ -8,6 +8,7 @@ import { deliverSamMessage } from "@dembrane/webhooks";
 import { and, eq, sql } from "drizzle-orm";
 import { PDFDocument } from "pdf-lib";
 import postgres from "postgres";
+import { z } from "zod";
 import * as K from "../src/contract";
 import { runRemindersTick, runTaskReminder } from "../src/jobs";
 import { accountsRoutes } from "../src/routes";
@@ -1412,6 +1413,141 @@ run("accounts routes against Postgres", () => {
       (await call(w, "POST", `${C()}/tickets/${ticket.id}/messages`, "outsider", { body: "x" }))
         .status,
     ).toBe(404);
+  });
+
+  test("a customer reply on a question someone took emails its assignee", async () => {
+    const opened = await call(w, "POST", `${C()}/tickets`, "admin", {
+      subject: "BTW?",
+      body: "Hoe?",
+    });
+    const ticket = K.Ticket.parse(opened.data);
+    await w.db.execute(
+      sql`update support_ticket set assignee_user_id = ${w.people.staff.directusUserId} where id = ${ticket.id}`,
+    );
+    w.jobs.jobs.length = 0;
+    await call(w, "POST", `${C()}/tickets/${ticket.id}/messages`, "billing", { body: "Nog iets" });
+    expect(
+      w.jobs
+        .of(sendEmail.name)
+        .map((m) => [(m as { template: string }).template, (m as { to: string }).to]),
+    ).toEqual([["support_requester_replied", w.people.staff.email]]);
+  });
+
+  // main's frontend/src/features/accounts/contract/contract.gen.ts, which tabs opened before this release run.
+  const MainTicket = z.object({
+    id: z.uuid(),
+    subject: z.string(),
+    status: z.enum(["open", "waiting_on_customer", "waiting_on_dembrane", "closed"]),
+    created_at: z.iso.datetime({ offset: true }),
+    updated_at: z.iso.datetime({ offset: true }),
+    closed_at: z.iso.datetime({ offset: true }).nullable(),
+    messages: z.array(
+      z.object({
+        id: z.uuid(),
+        body: z.string(),
+        from: z.enum(["customer", "dembrane"]),
+        created_at: z.iso.datetime({ offset: true }),
+      }),
+    ),
+  });
+
+  test("a tab still on the previous release reads every question answer, resolved ones included", async () => {
+    const opened = await call(w, "POST", `${C()}/tickets`, "admin", {
+      subject: "Oud tabblad?",
+      body: "Werkt dit nog?",
+    });
+    const id = K.Ticket.parse(opened.data).id;
+    const answered = await call(w, "POST", `${S()}/tickets/${id}/messages`, "staff", {
+      body: "Ja.",
+    });
+    const replied = await call(w, "POST", `${C()}/tickets/${id}/messages`, "billing", {
+      body: "Dank",
+    });
+    const closed = await call(w, "POST", `${S()}/tickets/${id}/close`, "staff");
+    const staffOpened = await call(w, "POST", `${S()}/tickets`, "staff", {
+      subject: "Logo?",
+      body: "Welke kleur?",
+    });
+    const page = (await call(w, "GET", C(), "admin")).data as { tickets: unknown[] };
+    const card = (await call(w, "GET", S(), "staff")).data as { tickets: unknown[] };
+    const answers = [opened, answered, replied, closed, staffOpened].map((r) => r.data);
+    for (const a of [...answers, ...page.tickets, ...card.tickets]) {
+      expect(MainTicket.safeParse(a).error?.issues ?? []).toEqual([]);
+      expect(K.Ticket.safeParse(a).error?.issues ?? []).toEqual([]);
+    }
+    expect(MainTicket.parse(closed.data)).toMatchObject({
+      status: "closed",
+      closed_at: expect.any(String),
+    });
+    expect(K.Ticket.parse(closed.data)).toMatchObject({
+      status: "resolved",
+      resolved_at: expect.any(String),
+    });
+  });
+
+  test("a question or reply sent twice under one id is written once and answers as the first did", async () => {
+    w.jobs.jobs.length = 0;
+    const id = newId();
+    const ask = (as: "admin" | "billing", body = "Kan dat?") =>
+      call(w, "POST", `${C()}/tickets`, as, { id, subject: "Dubbel?", body });
+    const first = await ask("admin");
+    const again = await ask("admin");
+    expect([first.status, again.status]).toEqual([201, 201]);
+    expect(K.Ticket.parse(again.data)).toEqual(K.Ticket.parse(first.data));
+    const code = (r: { status: number; data: unknown }) => [
+      r.status,
+      (r.data as { code?: string }).code,
+    ];
+    expect(code(await ask("billing"))).toEqual([409, "support.duplicate_id"]);
+    expect(code(await ask("admin", "Toch anders"))).toEqual([409, "support.duplicate_id"]);
+    const told = w.jobs
+      .of("accounts.deliver-event")
+      .filter((j) => (j.payload as { ticket?: { id: string } }).ticket?.id === id);
+    expect([told.length, w.jobs.of("accounts.notify-slack").length]).toEqual([1, 1]);
+
+    const rid = newId();
+    const reply = (as: "admin" | "billing", body = "Nog iets") =>
+      call(w, "POST", `${C()}/tickets/${id}/messages`, as, { id: rid, body });
+    const replied = await reply("billing");
+    const replayed = await reply("billing");
+    expect([replied.status, replayed.status]).toEqual([200, 200]);
+    expect(K.Ticket.parse(replayed.data).messages.map((m) => m.id)).toEqual(
+      K.Ticket.parse(replied.data).messages.map((m) => m.id),
+    );
+    expect(code(await reply("admin"))).toEqual([409, "support.duplicate_id"]);
+    const timeline = await w.db
+      .select({ type: schema.account_event.type })
+      .from(schema.account_event)
+      .where(eq(schema.account_event.subjectId, id));
+    expect(timeline.map((e) => e.type).sort()).toEqual(["ticket.opened", "ticket.replied"]);
+  });
+
+  test("a reply on a question nobody took emails the team address; staff closing it tells the asker once", async () => {
+    const settings = w.deps.settings as { supportTeamEmail?: string | null };
+    settings.supportTeamEmail = "team@dembrane.test";
+    try {
+      const opened = await call(w, "POST", `${C()}/tickets`, "admin", {
+        subject: "Factuur?",
+        body: "Waar?",
+      });
+      const ticket = K.Ticket.parse(opened.data);
+      w.jobs.jobs.length = 0;
+      await call(w, "POST", `${C()}/tickets/${ticket.id}/messages`, "billing", {
+        body: "Nog iets",
+      });
+      for (let i = 0; i < 2; i++)
+        await call(w, "POST", `${S()}/tickets/${ticket.id}/close`, "staff");
+      expect(
+        w.jobs
+          .of(sendEmail.name)
+          .map((m) => [(m as { template: string }).template, (m as { to: string }).to]),
+      ).toEqual([
+        ["support_unassigned_reply", "team@dembrane.test"],
+        ["support_resolved", w.people.admin.email],
+      ]);
+    } finally {
+      settings.supportTeamEmail = null;
+    }
   });
 
   test("staff account routes reach account questions only, not the org's support tickets", async () => {

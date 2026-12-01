@@ -119,7 +119,7 @@ run("support, staff side", () => {
       ...over,
     });
   const seen = async (who: Person) =>
-    (await myTickets(db, await viewerFacts(db, who))).map((t) => t.id);
+    (await myTickets(db, await viewerFacts(db, who))).tickets.map((t) => t.id);
   const noEmail: ReplyEmail = {
     jobs: { enqueue: async () => null },
     dashboardUrl: "https://dash.test",
@@ -155,7 +155,9 @@ run("support, staff side", () => {
     await staffResolve(db, doneMine.id, at(12));
     const seeded = new Set([open.id, answered.id, theirs.id, done.id, doneMine.id]);
     const queue = async (q: Queue) =>
-      (await inbox(db, me.directusUserId, q, null)).map((r) => r.id).filter((id) => seeded.has(id));
+      (await inbox(db, me.directusUserId, q, null)).rows
+        .map((r) => r.id)
+        .filter((id) => seeded.has(id));
     expect(await queue("unassigned")).toEqual([open.id]);
     expect(await queue("mine")).toEqual([answered.id]);
     expect(await queue("waiting_on_dembrane")).toEqual([open.id, theirs.id]);
@@ -169,7 +171,7 @@ run("support, staff side", () => {
     const v = await viewerFacts(db, requester);
     const t = await raise(requester, null, { now: at(0) });
     const since = async () => {
-      const row = (await inbox(db, staff.directusUserId, "all", `#${t.number}`))[0];
+      const row = (await inbox(db, staff.directusUserId, "all", `#${t.number}`)).rows[0];
       const read = await staffTicket(db, t.id);
       expect(read.waitingSince).toBe(row?.waitingSince ?? null);
       return read.waitingSince;
@@ -177,10 +179,10 @@ run("support, staff side", () => {
     expect(await since()).toBe(at(0));
     await say(staff, t.id, "Try again", at(1));
     expect(await since()).toBeNull();
-    await requesterReply(db, v, t.id, "Still broken", at(3));
+    await requesterReply(db, v, t.id, { body: "Still broken", now: at(3) });
     expect(await since()).toBe(at(3));
     // Chasing ("any news?") does not restart the wait.
-    await requesterReply(db, v, t.id, "Any news?", at(4));
+    await requesterReply(db, v, t.id, { body: "Any news?", now: at(4) });
     expect(await since()).toBe(at(3));
     // A note does not restart or stop the wait.
     await say(staff, t.id, "Checking logs", at(5), { note: true });
@@ -201,13 +203,13 @@ run("support, staff side", () => {
     const early = await raise(requester, null, { now: at(1) });
     const middle = await raise(requester, null, { now: at(3) });
     await say(staff, late.id, "Try again", at(2));
-    await requesterReply(db, v, late.id, "Still broken", at(6));
+    await requesterReply(db, v, late.id, { body: "Still broken", now: at(6) });
     const internal = await staffOpen(db, staff, { ...opening, internal: true }, noEmail);
     await sql`update support_ticket set status = 'waiting_on_dembrane', updated_at = ${at(7)}
       where id = ${internal.id}`;
     const seeded = new Set([late.id, early.id, middle.id, internal.id]);
     const queue = async (q: Queue) =>
-      (await inbox(db, staff.directusUserId, q, null)).filter((r) => seeded.has(r.id));
+      (await inbox(db, staff.directusUserId, q, null)).rows.filter((r) => seeded.has(r.id));
     const waiting = await queue("waiting_on_dembrane");
     expect(waiting.map((r) => [r.id, r.waitingSince])).toEqual([
       [early.id, at(1)],
@@ -228,7 +230,9 @@ run("support, staff side", () => {
     const t = await staffOpen(db, staff, { ...opening, internal: true }, noEmail);
     expect(t).toMatchObject({ status: "waiting_on_customer", waitingSince: null });
     const ids = async (q: Queue) =>
-      (await inbox(db, staff.directusUserId, q, null)).map((r) => r.id).filter((id) => id === t.id);
+      (await inbox(db, staff.directusUserId, q, null)).rows
+        .map((r) => r.id)
+        .filter((id) => id === t.id);
     expect(await ids("answered")).toEqual([]);
     expect(await ids("all")).toEqual([t.id]);
     await sql`update support_ticket set status = 'waiting_on_dembrane' where id = ${t.id}`;
@@ -254,7 +258,7 @@ run("support, staff side", () => {
       category: Parameters<typeof inbox>[5],
       o: { q?: string; org?: string } = {},
     ) =>
-      (await inbox(db, staff.directusUserId, queue, o.q ?? null, o.org ?? null, category))
+      (await inbox(db, staff.directusUserId, queue, o.q ?? null, o.org ?? null, category)).rows
         .map((r) => r.id)
         .filter((id) => seeded.has(id));
     expect(await listed("all", "billing")).toEqual([elsewhere.id, billing.id]);
@@ -273,7 +277,7 @@ run("support, staff side", () => {
     await sql`update support_ticket set status = 'closed' where id = ${closed.id}`;
     const ids = new Set([waiting.id, closed.id]);
     const queue = async (q: Queue) =>
-      (await inbox(db, me.directusUserId, q, null)).filter((r) => ids.has(r.id));
+      (await inbox(db, me.directusUserId, q, null)).rows.filter((r) => ids.has(r.id));
     const [row] = await queue("waiting_on_dembrane");
     expect(row).toMatchObject({ id: waiting.id, status: "waiting_on_dembrane" });
     expect((await queue("all")).map((r) => r.id)).toEqual([waiting.id]);
@@ -283,7 +287,7 @@ run("support, staff side", () => {
   test("someone with no org raises a ticket and staff find it unplaced in Unassigned", async () => {
     const [staff, loner] = [await person(), await person()];
     const t = await raise(loner, null);
-    const row = (await inbox(db, staff.directusUserId, "unassigned", null)).find(
+    const row = (await inbox(db, staff.directusUserId, "unassigned", null)).rows.find(
       (r) => r.id === t.id,
     );
     expect(row).toMatchObject({
@@ -326,7 +330,10 @@ run("support, staff side", () => {
     });
     const replied = await say(staff, t.id, "Try again", at(2));
     expect(replied).toMatchObject({ status: "waiting_on_customer", firstResponseAt: at(2) });
-    await requesterReply(db, await viewerFacts(db, requester), t.id, "Still broken", at(3));
+    await requesterReply(db, await viewerFacts(db, requester), t.id, {
+      body: "Still broken",
+      now: at(3),
+    });
     const again = await say(staff, t.id, "Fixed now", at(4), { resolve: true });
     expect(again).toMatchObject({
       status: "resolved",
@@ -387,7 +394,9 @@ run("support, staff side", () => {
     const [me, requester] = [await person(), await person()];
     const t = await raise(requester, null);
     const ids = async (q: Queue) =>
-      (await inbox(db, me.directusUserId, q, null)).map((r) => r.id).filter((id) => id === t.id);
+      (await inbox(db, me.directusUserId, q, null)).rows
+        .map((r) => r.id)
+        .filter((id) => id === t.id);
     expect(await ids("unassigned")).toEqual([t.id]);
     const mine = await assign(db, t.id, me.directusUserId);
     expect(mine).toMatchObject({
@@ -440,7 +449,7 @@ run("support, staff side", () => {
       status: "waiting_on_customer",
       firstResponseAt: null,
     });
-    const all = await inbox(db, staff.directusUserId, "all", null);
+    const all = (await inbox(db, staff.directusUserId, "all", null)).rows;
     expect(all.map((r) => r.id)).toContain(t.id);
     // Even naming an org and a requester, an internal ticket stays with staff.
     const orgId = await newOrg();
@@ -594,7 +603,7 @@ run("support, staff side", () => {
       now: at(1),
     });
     const hits = async (q: string, queue: Queue = "all") =>
-      (await inbox(db, staff.directusUserId, queue, q)).map((r) => r.id);
+      (await inbox(db, staff.directusUserId, queue, q)).rows.map((r) => r.id);
     expect(await hits(`#${byOrg.number}`)).toEqual([byOrg.id]);
     expect(await hits(` ${byOrg.number} `)).toEqual(
       expect.arrayContaining([mentions.id, byOrg.id]),
@@ -604,8 +613,8 @@ run("support, staff side", () => {
     expect(await hits(inEmail)).toEqual([byEmail.id]);
     expect(await hits("%")).toEqual([]);
     expect(await hits("_")).toEqual([]);
-    const everything = await inbox(db, staff.directusUserId, "all", null);
-    expect(await inbox(db, staff.directusUserId, "all", "   ")).toEqual(everything);
+    const everything = (await inbox(db, staff.directusUserId, "all", null)).rows;
+    expect((await inbox(db, staff.directusUserId, "all", "   ")).rows).toEqual(everything);
   });
 
   test("a search looks through every ticket, open or resolved, whatever the queue", async () => {
@@ -624,7 +633,7 @@ run("support, staff side", () => {
     ] as const)
       for (const t of [theirs, done])
         expect(
-          (await inbox(db, me.directusUserId, queue, `#${t.number}`)).map((r) => r.id),
+          (await inbox(db, me.directusUserId, queue, `#${t.number}`)).rows.map((r) => r.id),
         ).toEqual([t.id]);
   });
 
@@ -641,7 +650,7 @@ run("support, staff side", () => {
     await raise(labs, labsWs, { subject: "Acme export" });
     await raise(await person(), null, { subject: `Acme ${orgId}` });
     const listed = async (queue: Queue, q: string | null = null) =>
-      (await inbox(db, staff.directusUserId, queue, q, orgId)).map((r) => r.id);
+      (await inbox(db, staff.directusUserId, queue, q, orgId)).rows.map((r) => r.id);
     for (const queue of ["unassigned", "mine", "resolved"] as const)
       expect(await listed(queue)).toEqual([unplaced, done.id, open.id]);
     expect(await listed("all", `#${open.number}`)).toEqual([open.id]);
@@ -656,7 +665,8 @@ run("support, staff side", () => {
     await sql`insert into support_ticket (id, subject, scope, kind, status, source)
       select gen_random_uuid(), ${`Bulk ${tag}`}, 'unplaced', 'request', 'waiting_on_dembrane', 'app'
       from generate_series(1, 201)`;
-    expect(await inbox(db, staff.directusUserId, "all", tag)).toHaveLength(200);
+    expect(await inbox(db, staff.directusUserId, "all", tag)).toMatchObject({ more: true });
+    expect((await inbox(db, staff.directusUserId, "all", tag)).rows).toHaveLength(200);
     await sql`delete from support_ticket where subject = ${`Bulk ${tag}`}`;
   });
 

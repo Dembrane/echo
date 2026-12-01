@@ -51,14 +51,14 @@ const migrateUpTo = async (name: string, tag: string) => {
   return { sql, applyTag };
 };
 
-run("0058 expand support_ticket", () => {
+run("0060 expand support_ticket", () => {
   setDefaultTimeout(60_000);
   const dbName = `support_migration_${process.pid}`;
   let sql: postgres.Sql;
-  let apply58: () => Promise<void>;
+  let apply60: () => Promise<void>;
 
   beforeAll(async () => {
-    ({ sql, applyTag: apply58 } = await migrateUpTo(dbName, "0060_expand_support_ticket"));
+    ({ sql, applyTag: apply60 } = await migrateUpTo(dbName, "0060_expand_support_ticket"));
 
     await sql`insert into org (id, name) values (${ORG}, 'Org')`;
     await sql`insert into account_ticket (id, org_id, subject, status, opened_by, created_at, updated_at) values
@@ -73,7 +73,7 @@ run("0058 expand support_ticket", () => {
       (${M(5)}, ${T_LATE}, ${STAFF}, true, 'hello', ${at(0)}),
       (${M(6)}, ${T_LATE}, ${U}, false, 'question', ${at(3)}),
       (${M(7)}, ${T_LATE}, ${STAFF}, true, 'answer', ${at(5)})`;
-    await apply58();
+    await apply60();
   });
 
   afterAll(async () => {
@@ -108,9 +108,9 @@ run("0058 expand support_ticket", () => {
     }
   });
 
-  test("running 0058 again changes nothing", async () => {
+  test("running 0060 again changes nothing", async () => {
     const before = await tickets();
-    await apply58();
+    await apply60();
     expect(await tickets()).toEqual(before);
   });
 
@@ -121,7 +121,7 @@ run("0058 expand support_ticket", () => {
       (${M(20)}, ${T_NOTED}, ${U}, false, 'public', 'help', ${at(0)}),
       (${M(21)}, ${T_NOTED}, ${STAFF}, true, 'internal_note', 'free tier', ${at(1)})`;
     const before = await tickets();
-    await apply58();
+    await apply60();
     expect(await tickets()).toEqual(before);
     const [row] = await sql`select first_response_at from support_ticket where id = ${T_NOTED}`;
     expect(row?.first_response_at).toBeNull();
@@ -146,6 +146,15 @@ run("0058 expand support_ticket", () => {
     const [msg] =
       await sql`select visibility, attachments from support_ticket_message where id = ${M(10)}`;
     expect(msg).toMatchObject({ visibility: "public", attachments: [] });
+  });
+
+  test("an old release's question has no requester until 0060 runs again, then its asker", async () => {
+    const requester = async () =>
+      (await sql`select requester_user_id from support_ticket where id = ${T_COMPAT}`)[0]
+        ?.requester_user_id;
+    expect(await requester()).toBeNull();
+    await apply60();
+    expect(await requester()).toBe(U);
   });
 
   test("compat views show the old release only account tickets and public messages", async () => {
@@ -204,7 +213,7 @@ run("0058 expand support_ticket", () => {
   });
 });
 
-run("0059 support_ticket forwarded_at", () => {
+run("0061 support_ticket forwarded_at", () => {
   setDefaultTimeout(60_000);
   const dbName = `support_migration_59_${process.pid}`;
   const T_OLD = id("73", 1);
@@ -214,7 +223,7 @@ run("0059 support_ticket forwarded_at", () => {
   const T_RERUN = id("73", 5);
   const T_RAW = id("73", 6);
   let sql: postgres.Sql;
-  let apply59: () => Promise<void>;
+  let apply61: () => Promise<void>;
 
   const forwardedAt = async (ticket: string) => {
     const [row] = await sql`select forwarded_at from support_ticket where id = ${ticket}`;
@@ -223,7 +232,7 @@ run("0059 support_ticket forwarded_at", () => {
   };
 
   beforeAll(async () => {
-    ({ sql, applyTag: apply59 } = await migrateUpTo(
+    ({ sql, applyTag: apply61 } = await migrateUpTo(
       dbName,
       "0061_expand_support_ticket_forwarded_at",
     ));
@@ -232,7 +241,7 @@ run("0059 support_ticket forwarded_at", () => {
       values (${T_OLD}, ${ORG}, 'Old', 'app', ${U}, ${at(0)}, ${at(4)})`;
     await sql`insert into account_ticket (id, org_id, subject, status, opened_by, created_at, updated_at)
       values (${T_OLD_VIA_VIEW}, ${ORG}, 'Old, previous release', 'waiting_on_dembrane', ${U}, ${at(1)}, ${at(3)})`;
-    await apply59();
+    await apply61();
   });
 
   afterAll(async () => {
@@ -240,12 +249,12 @@ run("0059 support_ticket forwarded_at", () => {
     await dropDatabase(dbName);
   });
 
-  test("tickets from before 0059 count as forwarded when they were opened", async () => {
+  test("tickets from before 0061 count as forwarded when they were opened", async () => {
     expect(await forwardedAt(T_OLD)).toEqual(at(0));
     expect(await forwardedAt(T_OLD_VIA_VIEW)).toEqual(at(1));
   });
 
-  test("after 0059 a ticket counts as forwarded on insert unless its writer leaves it waiting", async () => {
+  test("after 0061 a ticket counts as forwarded on insert unless its writer leaves it waiting", async () => {
     await sql`insert into support_ticket (id, org_id, subject, source, requester_user_id, forwarded_at)
       values (${T_NEW}, ${ORG}, 'New', 'app', ${U}, null)`;
     expect(await forwardedAt(T_NEW)).toBeNull();
@@ -268,11 +277,108 @@ run("0059 support_ticket forwarded_at", () => {
     expect(ix?.indexdef).toEndWith("WHERE (forwarded_at IS NULL)");
   });
 
-  test("running 0059 again leaves waiting tickets waiting", async () => {
+  test("running 0061 again leaves waiting tickets waiting", async () => {
     await sql`insert into support_ticket (id, org_id, subject, source, requester_user_id, forwarded_at)
       values (${T_RERUN}, ${ORG}, 'Waiting', 'app', ${U}, null)`;
-    await apply59();
+    await apply61();
     expect(await forwardedAt(T_RERUN)).toBeNull();
     expect(await forwardedAt(T_OLD)).toEqual(at(0));
+  });
+});
+
+run("0062 support_ticket version and list indexes", () => {
+  setDefaultTimeout(60_000);
+  const dbName = `support_migration_62_${process.pid}`;
+  const T_BEFORE = id("74", 1);
+  const T_PREVIOUS_RELEASE = id("74", 2);
+  let sql: postgres.Sql;
+  let apply62: () => Promise<void>;
+  const versionOf = async (ticket: string) => {
+    const [row] = await sql`select version from support_ticket where id = ${ticket}`;
+    return row?.version as number | undefined;
+  };
+
+  beforeAll(async () => {
+    ({ sql, applyTag: apply62 } = await migrateUpTo(dbName, "0062_expand_support_ticket_version"));
+    await sql`insert into org (id, name) values (${ORG}, 'Org')`;
+    await sql`insert into support_ticket (id, org_id, subject, source, requester_user_id)
+      values (${T_BEFORE}, ${ORG}, 'Before', 'app', ${U})`;
+    await apply62();
+  });
+
+  afterAll(async () => {
+    await sql?.end();
+    await dropDatabase(dbName);
+  });
+
+  test("existing tickets and the previous release's inserts start at version 0", async () => {
+    expect(await versionOf(T_BEFORE)).toBe(0);
+    await sql`insert into account_ticket (id, org_id, subject, status, opened_by)
+      values (${T_PREVIOUS_RELEASE}, ${ORG}, 'Q', default, ${U})`;
+    expect(await versionOf(T_PREVIOUS_RELEASE)).toBe(0);
+  });
+
+  test("the list queries have their indexes, and a rerun changes nothing", async () => {
+    await apply62();
+    const names = (
+      await sql`select indexname from pg_indexes where tablename = 'support_ticket'`
+    ).map((r) => r.indexname as string);
+    expect(names).toEqual(
+      expect.arrayContaining([
+        "support_ticket_requester_user_id_index",
+        "support_ticket_workspace_id_index",
+        "support_ticket_assignee_user_id_index",
+        "support_ticket_status_updated_at_index",
+        "support_ticket_updated_at_index",
+        "support_ticket_created_at_index",
+        "support_ticket_resolved_at_index",
+        "support_ticket_first_response_at_index",
+      ]),
+    );
+    expect(await versionOf(T_BEFORE)).toBe(0);
+  });
+
+  // The runbook's rollback step, verbatim: the previous release knows resolved as closed.
+  const ROLLBACK = `UPDATE support_ticket SET status = 'closed' WHERE status = 'resolved' AND scope = 'account';`;
+  // Back on this release: the 0060 backfill again, for questions the previous release opened meanwhile.
+  const REFORWARD = () => {
+    const file = readMigrationFiles({ migrationsFolder: assetPath("db", "migrations") }).find((m) =>
+      m.sql.some((x) => x.includes('RENAME TO "support_ticket"')),
+    );
+    return (file?.sql ?? []).filter((x) => x.trim().startsWith("UPDATE"));
+  };
+
+  test("after the rollback step the previous release reads every account question; forward again restores them", async () => {
+    const [resolved, open, elsewhere, meanwhile] = [
+      id("75", 1),
+      id("75", 2),
+      id("75", 3),
+      id("75", 4),
+    ];
+    await sql`insert into support_ticket (id, org_id, scope, subject, status, resolved_at, requester_user_id, opened_by) values
+      (${resolved}, ${ORG}, 'account', 'Done', 'resolved', now(), ${U}, ${U}),
+      (${open}, ${ORG}, 'account', 'Open', 'waiting_on_customer', null, ${U}, ${U}),
+      (${elsewhere}, ${ORG}, 'workspace', 'W', 'resolved', now(), ${U}, ${U})`;
+    await sql.unsafe(ROLLBACK);
+    const seen =
+      await sql`select id, status, closed_at from account_ticket where id in ${sql([resolved, open, elsewhere])}`;
+    const old = new Set(["open", "waiting_on_customer", "waiting_on_dembrane", "closed"]);
+    expect(seen.every((r) => old.has(r.status as string))).toBe(true);
+    expect(seen.find((r) => r.id === resolved)).toMatchObject({ status: "closed" });
+    expect(seen.find((r) => r.id === resolved)?.closed_at).toBeInstanceOf(Date);
+    const [kept] = await sql`select status from support_ticket where id = ${elsewhere}`;
+    expect(kept?.status).toBe("resolved");
+
+    // The previous release opens a question through its view, then this release is back.
+    await sql`insert into account_ticket (id, org_id, subject, status, opened_by) values
+      (${meanwhile}, ${ORG}, 'While rolled back', default, ${U})`;
+    await sql`insert into account_ticket_message (id, ticket_id, author_user_id, from_staff, body) values
+      (${id("e5", 1)}, ${meanwhile}, ${U}, false, 'Hello')`;
+    const steps = REFORWARD();
+    expect(steps).toHaveLength(3);
+    for (const step of steps) await sql.unsafe(step);
+    const [back] =
+      await sql`select requester_user_id, source from support_ticket where id = ${meanwhile}`;
+    expect(back).toEqual({ requester_user_id: U, source: "accounts" });
   });
 });

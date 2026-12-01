@@ -4,7 +4,7 @@ import type { Db } from "@dembrane/db";
 import type { Logger } from "@dembrane/observability";
 import type { RateLimiter } from "@dembrane/ratelimit";
 import type { ObjectStorage } from "@dembrane/storage";
-import type { TicketContent } from "@dembrane/support";
+import type { ReplyEmail, TicketContent } from "@dembrane/support";
 import type { AccountsJobs } from "./sink";
 
 /** A Drizzle transaction handle; storage functions accept it or the pool. */
@@ -53,6 +53,8 @@ export interface AccountsSettings {
    */
   readonly offerMessages: boolean;
   readonly ticketContent: TicketContent;
+  /** SUPPORT_TEAM_EMAIL: told of a customer reply on a question nobody is assigned to. */
+  readonly supportTeamEmail?: string | null;
   readonly reminderIntervalDays: number;
   /** Signs invite links like every other invite (account.inviteHashSecret). */
   readonly inviteSecret: string;
@@ -98,3 +100,11 @@ export async function httpFetchText(url: string): Promise<string> {
   if (!res.ok) throw new Error(`GET ${url} answered ${res.status}`);
   return res.text();
 }
+
+/** How a question's emails go out, as the Support page sends them. */
+export const supportEmail = (d: AccountsDeps): ReplyEmail => ({
+  jobs: d.jobs,
+  dashboardUrl: d.settings.dashboardUrl,
+  content: d.settings.ticketContent,
+  teamEmail: d.settings.supportTeamEmail ?? null,
+});

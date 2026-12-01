@@ -227,7 +227,7 @@ export function accountsRoutes(d: AccountsDeps) {
   app.post(R.replyTicket.path, async (c) => {
     const who = requireUser(c);
     const b = await body(c, K.TicketReplyRequest);
-    return c.json(await customerReply(d, who, p(c, "orgId"), p(c, "ticketId"), b.body));
+    return c.json(await customerReply(d, who, p(c, "orgId"), p(c, "ticketId"), b));
   });
   app.post(R.recordBooking.path, async (c) => {
     const who = requireUser(c);

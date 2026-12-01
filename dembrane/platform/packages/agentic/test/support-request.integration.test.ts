@@ -1,13 +1,17 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { Writable } from "node:stream";
 import { Access, DrizzleAccessStore } from "@dembrane/access";
-import { ForbiddenError, NotFoundError, newId } from "@dembrane/core";
+import { ForbiddenError, NotFoundError, newId, PlatformError } from "@dembrane/core";
 import { connect, createDb, migrate } from "@dembrane/db";
-import type { Signed } from "@dembrane/http";
+import type { Env, Signed } from "@dembrane/http";
 import { createLogger } from "@dembrane/observability";
+import { Hono } from "hono";
 import type postgres from "postgres";
+import { canvasRoutes } from "../src/canvas/routes";
 import type { DataDeps, OpenTicket } from "../src/data/deps";
 import { supportRequest } from "../src/data/insights";
+import { dataRoutes } from "../src/data/routes";
+import type { AgenticRoutesDeps } from "../src/routes";
 
 const admin = process.env.TEST_DATABASE_ADMIN_URL;
 const run = admin ? describe : describe.skip;
@@ -103,6 +107,7 @@ run("the assistant's support request", () => {
           message_id: "42",
           page_context: "On the Report page",
         },
+        messageId: "42",
         now: NOW.toISOString(),
       },
     ]);
@@ -146,5 +151,49 @@ run("the assistant's support request", () => {
       supportRequest(d, host, project, { message: "Hi", chat_id: theirs }),
     ).rejects.toBeInstanceOf(NotFoundError);
     expect(opened).toEqual([]);
+  });
+
+  test("a message id past 255 characters or a body past 256 KB is refused before anything is written", async () => {
+    const app = new Hono<Env>();
+    app.use(async (c, next) => {
+      c.set("principal", host);
+      await next();
+    });
+    const deps = { ...d, config: { canvas: { enabled: true } } } as unknown as AgenticRoutesDeps;
+    app.route("/", dataRoutes(deps));
+    app.route("/", canvasRoutes(deps));
+    app.onError((err, c) =>
+      c.json(
+        { code: (err as { code?: string }).code },
+        err instanceof PlatformError ? (err.status as 400) : 500,
+      ),
+    );
+    const send = (path: string, body: unknown) =>
+      app.request(`/api/agentic/projects/${project}/${path}`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(body),
+      });
+    opened.length = 0;
+    const id = (n: number) => "m".repeat(n);
+    expect((await send("support-request", { message: "Hi", message_id: id(256) })).status).toBe(
+      422,
+    );
+    expect(
+      (await send("insight", { kind: "wish", content: "More", message_id: id(256) })).status,
+    ).toBe(422);
+    await sql`update project set is_canvas_enabled = true where id = ${project}`;
+    const item = await send("canvases/7/host-items", { text: "Night buses", message_id: id(256) });
+    expect(item.status).toBe(422);
+    const big = await send("support-request", { message: "x".repeat(300 * 1024) });
+    expect([big.status, ((await big.json()) as { code: string }).code]).toEqual([
+      413,
+      "request.too_large",
+    ]);
+    expect(opened).toEqual([]);
+    expect((await send("support-request", { message: "Hi", message_id: id(255) })).status).toBe(
+      201,
+    );
+    expect(opened.map((t) => t.context.message_id)).toEqual([id(255)]);
   });
 });

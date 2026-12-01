@@ -192,7 +192,7 @@ run("support metrics", () => {
       all: 7,
       oldestWaitingSince: "2026-05-31T23:59:59.000Z",
     });
-    const listed = async (queue: Queue) => (await inbox(database.db, me, queue, null)).length;
+    const listed = async (queue: Queue) => (await inbox(database.db, me, queue, null)).rows.length;
     expect({
       unassigned: await listed("unassigned"),
       mine: await listed("mine"),

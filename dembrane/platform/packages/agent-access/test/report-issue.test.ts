@@ -168,3 +168,29 @@ test("a blank report is refused and opens nothing", async () => {
   await expect(reportIssue(d, ctx, "   ", null, null)).rejects.toBeInstanceOf(BadRequestError);
   expect(opened).toEqual([]);
 });
+
+test("a retried report answers with the ticket the first call opened", async () => {
+  const { d } = fakes();
+  // As the real port: a call naming a messageId it saw for this person and text meets that ticket.
+  const seen = new Map<string, string>();
+  let opened = 0;
+  let clock = NOW.getTime();
+  const port = {
+    ...d,
+    now: () => new Date(clock),
+    openTicket: async (t: Parameters<OpenTicket>[0] & { messageId?: string }) => {
+      const key = t.messageId && JSON.stringify([t.requesterUserId, t.messageId, t.body]);
+      const id = (key && seen.get(key)) || `ticket-${++opened}`;
+      if (key) seen.set(key, id);
+      return { id, number: 1, scope: "unplaced", status: "waiting_on_dembrane" };
+    },
+  } as unknown as ToolDeps;
+  const report = async (message = "Upload hangs") =>
+    (await reportIssue(port, ctx, message, null, null)).id;
+  const first = await report();
+  clock += 60_000;
+  expect(await report()).toBe(first);
+  expect(await report("Export hangs")).not.toBe(first);
+  clock += 24 * 3_600_000;
+  expect(await report()).not.toBe(first);
+});

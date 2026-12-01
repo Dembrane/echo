@@ -52,7 +52,7 @@ const {
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 export type Conn = Db | Tx;
 
-type NewTicket = Omit<Ticket, "number" | "assigneeUserId" | "category" | "messages"> & {
+type NewTicket = Omit<Ticket, "number" | "assigneeUserId" | "category" | "messages" | "version"> & {
   context: Record<string, unknown>;
   forwardedAt: string | null;
 };
@@ -81,26 +81,33 @@ export async function insertMessage(c: Conn, ticketId: string, m: TicketMessage)
   await c.insert(message).values({ ...m, ticketId, createdAt: new Date(m.createdAt) });
 }
 
+/** Where a message id is taken, by whom and with what; null when it is free. */
+export async function messageOwner(c: Conn, id: string) {
+  const [m] = await c
+    .select({
+      ticketId: message.ticketId,
+      authorUserId: message.authorUserId,
+      body: message.body,
+      visibility: message.visibility,
+      attachments: message.attachments,
+    })
+    .from(message)
+    .where(eq(message.id, id));
+  return m ? { ...m, images: storedAttachments(m.attachments).length } : null;
+}
+
+const bumped = { version: sql`${ticket.version} + 1` };
+
 type QuietFields = Partial<
   Pick<Ticket, "assigneeUserId" | "category" | "scope" | "orgId" | "workspaceId">
 >;
 
+/** Every write moves the version; quiet ones leave updated_at, which the customer sees. */
 export async function writeQuietFields(c: Conn, id: string, f: QuietFields): Promise<void> {
-  await c.update(ticket).set(f).where(eq(ticket.id, id));
-}
-
-/** False when the ticket is no longer unplaced. */
-export async function writePlacement(
-  c: Conn,
-  id: string,
-  ws: { id: string; orgId: string },
-): Promise<boolean> {
-  const placed = await c
+  await c
     .update(ticket)
-    .set({ scope: "workspace", workspaceId: ws.id, orgId: ws.orgId })
-    .where(and(eq(ticket.id, id), eq(ticket.scope, "unplaced")))
-    .returning({ id: ticket.id });
-  return placed.length > 0;
+    .set({ ...f, ...bumped })
+    .where(eq(ticket.id, id));
 }
 
 export async function writeClock(c: Conn, id: string, k: Clock, now: string): Promise<void> {
@@ -111,6 +118,7 @@ export async function writeClock(c: Conn, id: string, k: Clock, now: string): Pr
       firstResponseAt: date(k.firstResponseAt),
       resolvedAt: date(k.resolvedAt),
       updatedAt: new Date(now),
+      ...bumped,
     })
     .where(eq(ticket.id, id));
 }
@@ -137,6 +145,7 @@ const head = (r: Row): Omit<Ticket, "messages"> => ({
   updatedAt: r.updatedAt.toISOString(),
   firstResponseAt: iso(r.firstResponseAt),
   resolvedAt: iso(r.resolvedAt),
+  version: r.version,
 });
 
 async function withMessages(c: Conn, rows: Row[]): Promise<Ticket[]> {
@@ -186,6 +195,31 @@ export async function ticketsOfOrg(c: Conn, orgId: string, scope?: TicketScope):
 }
 
 const resolved = inArray(ticket.status, storedAs("resolved"));
+
+/** Tickets the person raised that wait on their answer. */
+export async function waitingOnRequester(c: Conn, userId: string): Promise<number> {
+  const [r] = await c
+    .select({ n: sql<number>`count(*)::int` })
+    .from(ticket)
+    .where(
+      and(
+        or(
+          eq(ticket.requesterUserId, userId),
+          // A previous-release question its asker wrote, as raiserOf reads it.
+          and(
+            isNull(ticket.requesterUserId),
+            eq(ticket.scope, "account"),
+            eq(ticket.openedBy, userId),
+            sql`exists (select 1 from ${message} where ${message.ticketId} = ${ticket.id} and ${message.authorUserId} = ${userId} and not ${message.fromStaff})`,
+          ),
+        ),
+        ne(ticket.kind, "internal"),
+        ne(ticket.scope, "internal"),
+        inArray(ticket.status, storedAs("waiting_on_customer")),
+      ),
+    );
+  return r?.n ?? 0;
+}
 
 /** Open first, so the cap drops old resolved tickets before any open one. */
 export async function ticketCandidatesFor(

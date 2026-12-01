@@ -523,11 +523,15 @@ export const schema = defineSchema({
     }),
     forwardContent: key("SUPPORT_FORWARD_CONTENT", z.enum(["full", "pointer"]).default("full"), {
       description:
-        "What sam is told about a support ticket, and what the Slack line about a new one says. full sends its subject, first message, the requester's email and page. pointer sends only ids, the environment, source, time, its number and a link to the staff inbox, never the subject, message, email or page, so customer text stays in this deployment.",
+        "What sam is told about a support ticket, and what the Slack line about a new one says. full sends its subject, first message, the requester's email and page. pointer sends only ids, the environment, source, time, its number and a link to the staff inbox, never the subject, message, email or page, so customer text stays in this deployment; the pointer Slack line still names the organisation.",
     }),
     forwardWebhookToken: key("ECHO_SUPPORT_WEBHOOK_TOKEN", z.string().optional(), {
       description: "Shared token sent as X-Echo-Support-Token with every forward.",
       secret: true,
+    }),
+    teamEmail: key("SUPPORT_TEAM_EMAIL", z.email().optional(), {
+      description:
+        "Shared team address told when a customer replies on a support ticket nobody is assigned to; an assigned ticket emails only its assignee. SUPPORT_FORWARD_CONTENT=pointer keeps the ticket text out of it. Unset sends no email for unassigned tickets.",
     }),
   },
   site: {

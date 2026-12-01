@@ -60,8 +60,20 @@ export type Ticket = Clock & {
   suggestedCategory: TicketCategory | null;
   createdAt: string;
   updatedAt: string;
+  /** Moves on every write staff can see (not the forward stamp); a staff write naming an older one is refused. */
+  version: number;
   messages: TicketMessage[];
 };
+
+/** The requester, else the asker of a previous-release account question (no requester until 0060 runs again). */
+export const raiserOf = (t: Pick<Ticket, "requesterUserId" | "openedBy" | "scope" | "messages">) =>
+  t.requesterUserId ??
+  (t.scope === "account" && t.messages.some((m) => !m.fromStaff && m.authorUserId === t.openedBy)
+    ? t.openedBy
+    : null);
+
+/** A fixed time, or a clock read once the ticket is locked, so a slow upload cannot order a thread backwards. */
+export type When = string | (() => string);
 
 export type TicketLabels = {
   orgName: string | null;

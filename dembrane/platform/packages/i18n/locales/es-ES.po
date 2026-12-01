@@ -1109,3 +1109,39 @@ msgstr "El equipo de dembrane ha escrito:"
 #. js-lingui-explicit-id
 msgid "email.support_opened.pointer"
 msgstr "Tienes un nuevo mensaje de dembrane en el ticket #{number}."
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.subject"
+msgstr "Respuesta del cliente en el ticket #{number}: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.subject_pointer"
+msgstr "Respuesta del cliente en el ticket #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.heading"
+msgstr "El cliente ha respondido en el ticket #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.wrote"
+msgstr "{name} ha escrito:"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.someone_wrote"
+msgstr "El cliente ha escrito:"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.pointer"
+msgstr "Hay una nueva respuesta del cliente en el ticket #{number}, que tienes asignado."
+
+#. js-lingui-explicit-id
+msgid "email.support_resolved.subject"
+msgstr "Tu ticket #{number} está resuelto: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_resolved.subject_pointer"
+msgstr "Tu ticket #{number} está resuelto"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.pointer_unassigned"
+msgstr "Hay una nueva respuesta del cliente en el ticket #{number}. Todavía no está asignado a nadie."

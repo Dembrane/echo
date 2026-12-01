@@ -1114,3 +1114,39 @@ msgstr "The dembrane team wrote:"
 #. js-lingui-explicit-id
 msgid "email.support_opened.pointer"
 msgstr "You have a new message from dembrane on ticket #{number}."
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.subject"
+msgstr "Customer reply on ticket #{number}: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.subject_pointer"
+msgstr "Customer reply on ticket #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.heading"
+msgstr "The customer replied on ticket #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.wrote"
+msgstr "{name} wrote:"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.someone_wrote"
+msgstr "The customer wrote:"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.pointer"
+msgstr "There is a new customer reply on ticket #{number}, which is assigned to you."
+
+#. js-lingui-explicit-id
+msgid "email.support_resolved.subject"
+msgstr "Your ticket #{number} is solved: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_resolved.subject_pointer"
+msgstr "Your ticket #{number} is solved"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.pointer_unassigned"
+msgstr "There is a new customer reply on ticket #{number}. Nobody is assigned to it yet."

@@ -1109,3 +1109,39 @@ msgstr "Tým dembrane píše:"
 #. js-lingui-explicit-id
 msgid "email.support_opened.pointer"
 msgstr "Máte novou zprávu od dembrane k požadavku #{number}."
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.subject"
+msgstr "Odpověď zákazníka k požadavku #{number}: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.subject_pointer"
+msgstr "Odpověď zákazníka k požadavku #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.heading"
+msgstr "Zákazník odpověděl k požadavku #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.wrote"
+msgstr "{name} píše:"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.someone_wrote"
+msgstr "Zákazník píše:"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.pointer"
+msgstr "Máte novou odpověď zákazníka k požadavku #{number}, který je přidělen vám."
+
+#. js-lingui-explicit-id
+msgid "email.support_resolved.subject"
+msgstr "Váš požadavek #{number} je vyřešený: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_resolved.subject_pointer"
+msgstr "Váš požadavek #{number} je vyřešený"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.pointer_unassigned"
+msgstr "Máte novou odpověď zákazníka k požadavku #{number}. Zatím není nikomu přidělen."

@@ -36,4 +36,17 @@ export const support = {
     description:
       "The message has no image at that position, or the signed-in person may not see the message.",
   },
+  "support.ticket_changed": {
+    action: "none",
+    detail: "The ticket changed since it was loaded",
+    audience: "staff",
+    description:
+      "Staff wrote to a ticket with a version that is no longer current: someone replied, resolved, assigned or placed it in the meantime. Nothing was written.",
+  },
+  "support.duplicate_id": {
+    action: "none",
+    detail: "This id is already taken",
+    description:
+      "A client id on a new ticket or message was already used by someone else or on another ticket. A replay by the same author is answered as the first call.",
+  },
 } as const satisfies Codes<"support">;

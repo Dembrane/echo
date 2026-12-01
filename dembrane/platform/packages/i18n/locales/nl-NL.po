@@ -1109,3 +1109,39 @@ msgstr "Het dembrane-team schreef:"
 #. js-lingui-explicit-id
 msgid "email.support_opened.pointer"
 msgstr "Je hebt een nieuw bericht van dembrane over ticket #{number}."
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.subject"
+msgstr "Reactie van de klant op ticket #{number}: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.subject_pointer"
+msgstr "Reactie van de klant op ticket #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.heading"
+msgstr "De klant heeft gereageerd op ticket #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.wrote"
+msgstr "{name} schreef:"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.someone_wrote"
+msgstr "De klant schreef:"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.pointer"
+msgstr "Er is een nieuwe reactie van de klant op ticket #{number}, dat aan jou is toegewezen."
+
+#. js-lingui-explicit-id
+msgid "email.support_resolved.subject"
+msgstr "Je ticket #{number} is opgelost: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_resolved.subject_pointer"
+msgstr "Je ticket #{number} is opgelost"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.pointer_unassigned"
+msgstr "Er is een nieuwe reactie van de klant op ticket #{number}. Het is nog aan niemand toegewezen."

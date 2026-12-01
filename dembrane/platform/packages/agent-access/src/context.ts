@@ -23,6 +23,8 @@ export type OpenTicket = (t: {
   readonly body: string;
   readonly suggestedCategory: "problem";
   readonly context: Record<string, unknown>;
+  /** A retry naming the same key, for the same person and text, answers the ticket it opened. */
+  readonly messageId: string;
   readonly now: string;
 }) => Promise<{ id: string; number: number; scope: string; status: string }>;
 

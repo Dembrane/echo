@@ -70,6 +70,40 @@ describe("contract fixtures", () => {
     );
   });
 
+  // main's views.ts ticketView: a new web pod can be served by an API pod still on the previous release.
+  test("a ticket from the previous release's API parses, legacy statuses read as today's", () => {
+    const msg = {
+      id: crypto.randomUUID(),
+      body: "Hoe?",
+      from: "customer",
+      created_at: "2026-11-24T12:00:00.000Z",
+    };
+    const old = (status: string, closed_at: string | null) => ({
+      id: crypto.randomUUID(),
+      subject: "Vraag",
+      status,
+      created_at: "2026-11-24T12:00:00.000Z",
+      updated_at: "2026-11-24T12:00:00.000Z",
+      closed_at,
+      messages: [msg],
+    });
+    expect(C.Ticket.parse(old("open", null))).toMatchObject({
+      status: "waiting_on_dembrane",
+      resolved_at: null,
+      messages: [{ author_name: null }],
+    });
+    expect(C.Ticket.parse(old("closed", "2026-11-25T12:00:00.000Z"))).toMatchObject({
+      status: "resolved",
+      resolved_at: null,
+    });
+    expect(C.Ticket.parse(old("waiting_on_customer", null)).status).toBe("waiting_on_customer");
+  });
+
+  test("an account card from the previous release's API parses with no ticket counts", () => {
+    const { open_tickets: _open, total_tickets: _total, ...old } = F.accountCard;
+    expect(C.AccountCard.parse(old)).toMatchObject({ open_tickets: 0, total_tickets: 0 });
+  });
+
   test("every route names a permission and zod schemas", () => {
     for (const [name, r] of Object.entries(C.ROUTES)) {
       expect(r.path.startsWith("/api/v2/")).toBe(true);

@@ -445,6 +445,9 @@ async function mayRaiseOn(d: ToolDeps, ctx: AgentContext, workspaceId: string) {
   );
 }
 
+// MCP has no idempotency key: one client's same report within this window is one ticket.
+const REPORT_RETRY_WINDOW_MS = 10 * 60_000;
+
 /** Opens a ticket on the named project's or conversation's workspace; never includes transcript content. */
 export async function reportIssue(
   d: ToolDeps,
@@ -467,6 +470,7 @@ export async function reportIssue(
   }
   if (projectId) workspaceId = (await projectAccess(d, ctx, projectId)).pa.project.workspaceId;
   if (workspaceId && !(await mayRaiseOn(d, ctx, workspaceId))) workspaceId = null;
+  const now = d.now();
   const t = await d.openTicket({
     source: "mcp",
     requesterUserId: ctx.directusUserId,
@@ -481,7 +485,8 @@ export async function reportIssue(
       project_id: projectId,
       conversation_id: conversationId,
     },
-    now: d.now().toISOString(),
+    messageId: `${ctx.clientId}:${Math.floor(now.getTime() / REPORT_RETRY_WINDOW_MS)}`,
+    now: now.toISOString(),
   });
   return {
     id: t.id,

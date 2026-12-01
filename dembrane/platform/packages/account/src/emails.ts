@@ -67,9 +67,10 @@ export type EmailTemplate =
       };
     }
   | { readonly template: SupportEmail; readonly data: SupportReplyData }
+  | { readonly template: "support_resolved"; readonly data: SupportResolvedData }
   | { readonly template: "plain"; readonly data: { text: string } };
 
-/** A staff message to the ticket's requester; "pointer" (EU) carries no ticket text. */
+/** A staff message to the ticket's requester, or a customer's to its assignee; "pointer" (EU) carries no ticket text. */
 export type SupportReplyData = {
   ticket_number: string;
   ticket_url: string;
@@ -82,7 +83,14 @@ export type SupportReplyData = {
   | { content: "pointer" }
 );
 
-/** The words that differ between a reply and a ticket staff opened for the customer. */
+/** Staff marked the requester's ticket solved without writing; "pointer" (EU) carries no ticket text. */
+export type SupportResolvedData = {
+  ticket_number: string;
+  ticket_url: string;
+  first_name?: string;
+} & ({ content: "full"; subject: string } | { content: "pointer" });
+
+/** The words that differ between a reply, a ticket staff opened for the customer, and a customer reply to its assignee or the team. */
 const SUPPORT_WORDS = {
   support_reply: {
     subject: "email.support_reply.subject",
@@ -101,6 +109,24 @@ const SUPPORT_WORDS = {
     sender: "email.support_opened.wrote",
     team: "email.support_opened.team_wrote",
     pointer: "email.support_opened.pointer",
+  },
+  support_requester_replied: {
+    subject: "email.support_requester_replied.subject",
+    subjectPointer: "email.support_requester_replied.subject_pointer",
+    heading: "email.support_requester_replied.heading",
+    headingPointer: "email.support_requester_replied.heading",
+    sender: "email.support_requester_replied.wrote",
+    team: "email.support_requester_replied.someone_wrote",
+    pointer: "email.support_requester_replied.pointer",
+  },
+  support_unassigned_reply: {
+    subject: "email.support_requester_replied.subject",
+    subjectPointer: "email.support_requester_replied.subject_pointer",
+    heading: "email.support_requester_replied.heading",
+    headingPointer: "email.support_requester_replied.heading",
+    sender: "email.support_requester_replied.wrote",
+    team: "email.support_requester_replied.someone_wrote",
+    pointer: "email.support_requester_replied.pointer_unassigned",
   },
 } as const;
 export type SupportEmail = keyof typeof SUPPORT_WORDS;
@@ -226,8 +252,17 @@ export function subjectOf(t: EmailTemplate, locale?: string | null): string | nu
       });
     case "report_published":
       return tr("email.report_published.subject");
+    case "support_resolved":
+      return t.data.content === "full"
+        ? tr("email.support_resolved.subject", {
+            number: t.data.ticket_number,
+            subject: clip(oneLine(t.data.subject), SUBJECT_CHARS).text,
+          })
+        : tr("email.support_resolved.subject_pointer", { number: t.data.ticket_number });
     case "support_reply":
-    case "support_opened": {
+    case "support_opened":
+    case "support_requester_replied":
+    case "support_unassigned_reply": {
       const [d, w] = [t.data, SUPPORT_WORDS[t.template]];
       return d.content === "full"
         ? tr(w.subject, {
@@ -617,7 +652,11 @@ export function render(t: EmailTemplate, locale?: string | null): { html: string
     }
     case "support_reply":
     case "support_opened":
+    case "support_requester_replied":
+    case "support_unassigned_reply":
       return supportEmail(t, tr, c);
+    case "support_resolved":
+      return supportResolvedEmail(t, tr, c);
     case "plain":
       return {
         html: `<pre style="font-family:inherit; white-space:pre-wrap;">${esc(t.data.text)}</pre>`,
@@ -695,6 +734,39 @@ function managerMessage(
       `${action.text}\n${action.url}`,
       questions,
       manager ? `${manager}\ndembrane` : c.signoff.name,
+    ]),
+  };
+}
+
+/** The support reply email without a message: the ticket is solved, and replying reopens it. */
+function supportResolvedEmail(
+  t: Extract<EmailTemplate, { template: "support_resolved" }>,
+  tr: Translate,
+  c: ReturnType<typeof common>,
+): { html: string; text: string } {
+  const [d, k] = [t.data, "email.support_reply"];
+  const first = d.first_name?.trim();
+  const greeting = (name: string | undefined) =>
+    name ? tr(`${k}.greeting`, { first_name: name }) : tr(`${k}.greeting_anonymous`);
+  const heading = tr("email.support_resolved.subject_pointer", { number: d.ticket_number });
+  const solved = tr(`${k}.resolved`);
+  return {
+    html: emailFrame({
+      ...c,
+      title: subjectOf(t, c.lang) ?? "",
+      preview: solved,
+      heading,
+      body: `${e.p(greeting(first && esc(first)))}${e.p(solved)}`,
+      action: { label: tr(`${k}.cta`), url: d.ticket_url, fallback: c.fallback },
+      after: e.note(tr(`${k}.no_reply`)),
+    }),
+    text: emailText([
+      heading,
+      greeting(first),
+      solved,
+      `${tr(`${k}.text_cta`)}\n${d.ticket_url}`,
+      tr(`${k}.no_reply`),
+      c.signoff.name,
     ]),
   };
 }

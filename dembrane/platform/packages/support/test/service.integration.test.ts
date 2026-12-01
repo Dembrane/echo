@@ -1,7 +1,12 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
+import { mkdtempSync, readdirSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { newId } from "@dembrane/core";
 import { createDb, migrate } from "@dembrane/db";
+import { FilesystemStorage } from "@dembrane/storage";
 import postgres from "postgres";
+import { checkImages } from "../src/attachments";
 import { STAFF_VIEWER, type TicketScope, type ViewerFacts } from "../src/model";
 import {
   getTicketUnchecked,
@@ -296,5 +301,157 @@ run("support service", () => {
     commit();
     await resolving;
     expect(await replying).toMatchObject({ status: "waiting_on_customer", resolvedAt: null });
+  });
+
+  const refusal = (p: Promise<unknown>) =>
+    p.then(
+      () => "answered",
+      (err: { code?: string }) => err.code,
+    );
+  const oneImage = () => ({
+    storage: new FilesystemStorage(mkdtempSync(join(tmpdir(), "replay-")), "http://files.test"),
+    images: checkImages([new File(["x"], "shot.png", { type: "image/png" })]),
+  });
+
+  test("a resend under one message id that changes what it does is refused, not answered with the first", async () => {
+    const opened = await customerOpens(await newOrg(), "Replay", at(0));
+    const id = newId();
+    const note = {
+      ticketId: opened.id,
+      authorUserId: STAFF,
+      fromStaff: true,
+      body: "Same words",
+      visibility: "internal_note" as const,
+      id,
+      now: at(1),
+    };
+    await postMessage(db, note);
+    const changed = [{ visibility: "public" as const }, { resolve: true }, { attach: oneImage() }];
+    for (const change of changed)
+      expect([change, await refusal(postMessage(db, { ...note, ...change }))]).toEqual([
+        change,
+        "support.duplicate_id",
+      ]);
+    expect(await refusal(postMessage(db, note))).toBe("answered");
+    const kept = await getTicketUnchecked(db, opened.id);
+    expect(kept?.messages.map((m) => m.visibility)).toEqual(["public", "internal_note"]);
+    expect(kept?.messages[1]?.id).toBe(id);
+    expect(kept?.status).toBe("waiting_on_dembrane");
+  });
+
+  test("a resend asking to resolve matches once the ticket is resolved; one without never undoes it", async () => {
+    const opened = await customerOpens(await newOrg(), "Resolve", at(0));
+    const answer = {
+      ticketId: opened.id,
+      authorUserId: STAFF,
+      fromStaff: true,
+      body: "Done",
+      id: newId(),
+      now: at(1),
+    };
+    await postMessage(db, { ...answer, resolve: true });
+    expect(await refusal(postMessage(db, { ...answer, resolve: true }))).toBe("answered");
+    expect((await postMessage(db, answer)).status).toBe("resolved");
+    const plain = { ...answer, id: newId(), body: "Also", now: at(2) };
+    await postMessage(db, plain);
+    await resolveTicket(db, { ticketId: opened.id, now: at(3) });
+    expect(await refusal(postMessage(db, { ...plain, resolve: true }))).toBe("answered");
+    expect((await getTicketUnchecked(db, opened.id))?.messages).toHaveLength(3);
+  });
+
+  test("a raise resent under one id with another place, kind, category or images is refused", async () => {
+    const orgId = await newOrg();
+    const [wsA, wsB, billing] = [newId(), newId(), newId()];
+    await sql`insert into billing_account (id) values (${billing})`;
+    await sql`insert into workspace (id, org_id, billing_account_id, name) values
+      (${wsA}, ${orgId}, ${billing}, 'A'), (${wsB}, ${orgId}, ${billing}, 'B')`;
+    const raise = {
+      id: newId(),
+      orgId,
+      workspaceId: wsA,
+      scope: "workspace" as const,
+      kind: "request" as const,
+      source: "app" as const,
+      subject: "Export fails",
+      body: "It spins",
+      openedBy: CUSTOMER,
+      by: "requester" as const,
+      requesterUserId: CUSTOMER,
+      suggestedCategory: "problem" as const,
+      now: at(0),
+    };
+    const first = await openTicket(db, raise);
+    const changed = [
+      { workspaceId: wsB },
+      { scope: "unplaced" as const, workspaceId: null },
+      { kind: "feedback" as const },
+      { suggestedCategory: "idea" as const },
+      { attach: oneImage() },
+    ];
+    for (const change of changed)
+      expect([change, await refusal(openTicket(db, { ...raise, ...change }))]).toEqual([
+        change,
+        "support.duplicate_id",
+      ]);
+    expect((await openTicket(db, raise)).messages).toEqual(first.messages);
+    expect(await getTicketUnchecked(db, raise.id)).toMatchObject({
+      workspaceId: wsA,
+      kind: "request",
+      suggestedCategory: "problem",
+    });
+  });
+
+  /** A send under one client id held open in its transaction while a second send of it starts. */
+  const racedSends = async (secondBody: string) => {
+    const opened = await customerOpens(await newOrg(), "Images", at(0));
+    const id = newId();
+    const root = mkdtempSync(join(tmpdir(), "race-"));
+    const files = new FilesystemStorage(root, "http://files.test");
+    const send = (k: typeof db, body: string) =>
+      postMessage(k, {
+        ticketId: opened.id,
+        authorUserId: CUSTOMER,
+        fromStaff: false,
+        body,
+        now: at(1),
+        id,
+        attach: {
+          storage: files,
+          images: checkImages([new File([body], "shot.png", { type: "image/png" })]),
+        },
+      });
+    const { promise: held, resolve: hold } = Promise.withResolvers<void>();
+    const { promise: gate, resolve: commit } = Promise.withResolvers<void>();
+    const first = db.transaction(async (tx) => {
+      await send(tx as unknown as typeof db, "See the image");
+      hold();
+      await gate;
+    });
+    await held;
+    const second = send(db, secondBody).catch((err: unknown) => err);
+    while (!(await lockWaiters()).length) await Bun.sleep(10);
+    commit();
+    await first;
+    const outcome = await second;
+    const kept = (await getTicketUnchecked(db, opened.id))?.messages.find((m) => m.id === id);
+    const stored = readdirSync(join(root, "support", opened.id, id), { recursive: true })
+      .map(String)
+      .filter((f) => f.endsWith(".png"));
+    return { outcome, kept, files, stored };
+  };
+
+  test("an edited resend racing its first send leaves the first one's image in place", async () => {
+    const { outcome, kept, files, stored } = await racedSends("Another text");
+    expect((outcome as { code?: string }).code).toBe("support.duplicate_id");
+    const key = kept?.attachments[0]?.key as string;
+    expect(await (await files.get(key))?.text()).toBe("See the image");
+    expect(stored).toHaveLength(1);
+  });
+
+  test("a resend that loses the race to its first send keeps none of its own uploads", async () => {
+    const { outcome, kept, stored } = await racedSends("See the image");
+    expect((outcome as { messages: { id: string }[] }).messages.at(-1)?.id).toBe(kept?.id);
+    expect(stored).toHaveLength(1);
+    expect(kept?.attachments).toHaveLength(1);
   });
 });

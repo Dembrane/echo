@@ -1109,3 +1109,39 @@ msgstr "Команда dembrane написала:"
 #. js-lingui-explicit-id
 msgid "email.support_opened.pointer"
 msgstr "Ви маєте нове повідомлення від dembrane щодо тікета #{number}."
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.subject"
+msgstr "Відповідь клієнта щодо запиту #{number}: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.subject_pointer"
+msgstr "Відповідь клієнта щодо запиту #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.heading"
+msgstr "Клієнт відповів щодо запиту #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.wrote"
+msgstr "{name} пише:"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.someone_wrote"
+msgstr "Клієнт пише:"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.pointer"
+msgstr "Є нова відповідь клієнта щодо запиту #{number}, який призначено вам."
+
+#. js-lingui-explicit-id
+msgid "email.support_resolved.subject"
+msgstr "Ваш запит #{number} вирішено: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_resolved.subject_pointer"
+msgstr "Ваш запит #{number} вирішено"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.pointer_unassigned"
+msgstr "Є нова відповідь клієнта щодо запиту #{number}. Його ще нікому не призначено."

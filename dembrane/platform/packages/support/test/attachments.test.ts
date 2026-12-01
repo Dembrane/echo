@@ -1,7 +1,11 @@
 import { expect, test } from "bun:test";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { Writable } from "node:stream";
+import { ConflictError } from "@dembrane/core";
 import { createLogger } from "@dembrane/observability";
-import type { ObjectStorage } from "@dembrane/storage";
+import { FilesystemStorage, type ObjectStorage } from "@dembrane/storage";
 import { checkImages, safeFilename, withImages } from "../src/attachments";
 
 const png = (name: string) => new File(["png"], name, { type: "image/png" });
@@ -28,9 +32,11 @@ test("the stored key takes its extension from the image type, never from the nam
     "m",
     async (s) => s,
   );
+  const key = (name: string) =>
+    expect.stringMatching(new RegExp(`^support/t/m/[0-9a-f-]{36}/${name}$`));
   expect(stored).toEqual([
-    { key: "support/t/m/0-evil.png", filename: "evil.html", content_type: "image/png", size: 3 },
-    { key: "support/t/m/1-photo.jpg", filename: "photo", content_type: "image/jpeg", size: 3 },
+    { key: key("0-evil\\.png"), filename: "evil.html", content_type: "image/png", size: 3 },
+    { key: key("1-photo\\.jpg"), filename: "photo", content_type: "image/jpeg", size: 3 },
   ]);
 });
 
@@ -55,8 +61,25 @@ test("a failed write deletes the stored images and warns about one that stays", 
     throw new Error("db down");
   };
   await expect(withImages(attach, "t", "m", write)).rejects.toThrow("db down");
-  expect(deleted).toEqual(["support/t/m/0-a.png"]);
+  expect(deleted).toEqual([expect.stringMatching(/^support\/t\/m\/[0-9a-f-]{36}\/0-a\.png$/)]);
   expect(lines).toEqual([
-    expect.objectContaining({ key: "support/t/m/1-b.png", signal: "support.attachment_orphaned" }),
+    expect.objectContaining({
+      key: expect.stringMatching(/\/1-b\.png$/),
+      signal: "support.attachment_orphaned",
+    }),
   ]);
+});
+
+test("a second send of one message never overwrites or deletes the first one's images", async () => {
+  const files = new FilesystemStorage(mkdtempSync(join(tmpdir(), "attach-")), "http://files.test");
+  const image = (text: string) => ({
+    storage: files,
+    images: checkImages([new File([text], "a.png", { type: "image/png" })]),
+  });
+  const [first] = await withImages(image("first"), "t", "m", async (s) => s);
+  const refused = withImages(image("second"), "t", "m", async () => {
+    throw new ConflictError("support.duplicate_id");
+  });
+  await expect(refused).rejects.toThrow();
+  expect(await (await files.get(first?.key as string))?.text()).toBe("first");
 });
