@@ -1357,7 +1357,7 @@ msgstr "Прийняти всі"
 msgid "Accept and join"
 msgstr "Прийняти та приєднатися"
 
-#: src/routes/auth/Register.tsx:84
+#: src/routes/auth/Register.tsx:102
 msgid "Accept the terms to continue"
 msgstr "Прийміть умови, щоб продовжити"
 
@@ -2093,7 +2093,7 @@ msgid "Already added to this chat"
 msgstr "Already added to this chat"
 
 #: src/routes/invite/AcceptInviteRoute.tsx:324
-#: src/routes/auth/Register.tsx:380
+#: src/routes/auth/Register.tsx:418
 msgid "Already have an account? Log in"
 msgstr "Уже маєте акаунт? Увійдіть"
 
@@ -2733,7 +2733,7 @@ msgstr "Після завантаження аудіо ви повертаєте
 msgid "Audio was coming in but stopped. They may have lost connection or locked their phone."
 msgstr "Аудіо надходило, але припинилося. Можливо, зник зв'язок або заблоковано телефон."
 
-#: src/routes/auth/Login.tsx:631
+#: src/routes/auth/Login.tsx:757
 #: src/components/settings/TwoFactorSettingsCard.tsx:224
 #: src/components/settings/TwoFactorSettingsCard.tsx:349
 msgid "Authenticator code"
@@ -2814,7 +2814,7 @@ msgstr "Немає на місці"
 #: src/routes/project/report/ProjectReportRoute.tsx:520
 #: src/routes/organisation/OrganisationRoute.tsx:790
 #: src/routes/onboarding/OnboardingRoute.tsx:551
-#: src/routes/auth/Register.tsx:303
+#: src/routes/auth/Register.tsx:341
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:323
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:361
 #: src/components/dropzone/UploadConversationDropzone.tsx:979
@@ -2853,7 +2853,7 @@ msgstr "Назад до розмов"
 msgid "Back to live"
 msgstr "Назад до наживо"
 
-#: src/routes/auth/RequestPasswordReset.tsx:43
+#: src/routes/auth/RequestPasswordReset.tsx:61
 #: src/components/auth/SignedInElsewhere.tsx:163
 msgid "Back to log in"
 msgstr "Назад до входу"
@@ -3159,7 +3159,7 @@ msgstr "Запити, яким не вдалося підібрати акаун
 #: src/components/conversation/ConversationAccordion.tsx:337
 #: src/components/common/InputModal.tsx:87
 #: src/components/common/ImageCropModal.tsx:146
-#: src/components/common/ConfirmModal.tsx:83
+#: src/components/common/ConfirmModal.tsx:108
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx:680
 #: src/components/chat/AgenticChatPanel.tsx:756
 #: src/components/chat/AgenticChatPanel.tsx:2264
@@ -3544,7 +3544,7 @@ msgstr "Перевірити, що ми зафіксували разом? Це 
 msgid "Check what we captured together."
 msgstr "Перевірте, що ми зафіксували разом."
 
-#: src/routes/auth/Register.tsx:322
+#: src/routes/auth/Register.tsx:360
 #: src/routes/auth/CheckYourEmail.tsx:21
 msgid "Check your email"
 msgstr "Check your email"
@@ -3969,7 +3969,7 @@ msgid "participant.mic.settings.modal.second.confirm.button"
 msgstr "Confirm"
 
 #: src/lib/openConfirm.tsx:47
-#: src/components/common/ConfirmModal.tsx:75
+#: src/components/common/ConfirmModal.tsx:99
 msgid "Confirm"
 msgstr "Confirm"
 
@@ -3986,7 +3986,7 @@ msgstr "Confirm new password"
 #~ msgid "Confirm New Password"
 #~ msgstr "Confirm New Password"
 
-#: src/routes/auth/Register.tsx:285
+#: src/routes/auth/Register.tsx:323
 msgid "Confirm password"
 msgstr "Підтвердьте пароль"
 
@@ -3997,7 +3997,7 @@ msgstr "Підтвердьте пароль"
 msgid "Confirm reschedule"
 msgstr "Confirm reschedule"
 
-#: src/routes/auth/Register.tsx:290
+#: src/routes/auth/Register.tsx:328
 msgid "Confirm your password"
 msgstr "Підтвердьте пароль"
 
@@ -4099,7 +4099,7 @@ msgstr "Contextual suggestions"
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:775
 #: src/routes/onboarding/OnboardingRoute.tsx:674
 #: src/routes/onboarding/OnboardingRoute.tsx:806
-#: src/routes/auth/Register.tsx:251
+#: src/routes/auth/Register.tsx:287
 #: src/components/organisation/CreateOrganisationModal.tsx:249
 #: src/components/language/LanguagePicker.tsx:159
 #: src/components/invite/InviteModal.tsx:785
@@ -4670,12 +4670,12 @@ msgstr "створити звіт"
 msgid "Create a research brief from recent conversations"
 msgstr "Create a research brief from recent conversations"
 
-#: src/routes/auth/Register.tsx:313
+#: src/routes/auth/Register.tsx:351
 msgid "Create account"
 msgstr "Створити акаунт"
 
-#: src/routes/auth/Register.tsx:151
-#: src/routes/auth/Login.tsx:819
+#: src/routes/auth/Register.tsx:180
+#: src/routes/auth/Login.tsx:979
 msgid "Create an account"
 msgstr "Створіть акаунт"
 
@@ -4713,7 +4713,7 @@ msgstr "Створити методологію"
 msgid "Create organisation"
 msgstr "Створити організацію"
 
-#: src/routes/auth/Register.tsx:160
+#: src/routes/auth/Register.tsx:189
 msgid "Create password"
 msgstr "Створити пароль"
 
@@ -5301,7 +5301,7 @@ msgstr "Не очікували цього? Можете спокійно про
 msgid "Didn't get it? Check spam or junk first. The message comes from dembrane.com."
 msgstr "Не отримали лист? Спершу перевірте спам. Повідомлення надходить від dembrane.com."
 
-#: src/routes/auth/Register.tsx:335
+#: src/routes/auth/Register.tsx:373
 msgid "Didn't get it? Check your spam or junk folder. The email comes from dembrane.com."
 msgstr "Не отримали лист? Перевірте папку зі спамом. Лист надходить від dembrane.com."
 
@@ -5412,7 +5412,7 @@ msgstr "Documentation"
 msgid "Documents"
 msgstr "Документи"
 
-#: src/routes/auth/Register.tsx:193
+#: src/routes/auth/Register.tsx:222
 msgid "Doe"
 msgstr "Шевченко"
 
@@ -5768,11 +5768,11 @@ msgstr "Редагування розмови більше не спричиня
 msgid "Editor section"
 msgstr "Розділ редактора"
 
-#: src/routes/auth/RequestPasswordReset.tsx:51
-#: src/routes/auth/RequestPasswordReset.tsx:54
-#: src/routes/auth/Login.tsx:564
-#: src/routes/auth/Login.tsx:668
-#: src/routes/auth/Login.tsx:672
+#: src/routes/auth/RequestPasswordReset.tsx:69
+#: src/routes/auth/RequestPasswordReset.tsx:72
+#: src/routes/auth/Login.tsx:689
+#: src/routes/auth/Login.tsx:794
+#: src/routes/auth/Login.tsx:806
 #: src/portal/components/ParticipantShareModal.tsx:135
 #: src/components/settings/AccountSettingsCard.tsx:182
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:351
@@ -5785,15 +5785,15 @@ msgstr "Email"
 msgid "error.action.contact_admin_named"
 msgstr "Написати {name}"
 
-#: src/routes/auth/Register.tsx:197
+#: src/routes/auth/Register.tsx:226
 msgid "Email address"
 msgstr "Електронна пошта"
 
-#: src/routes/auth/Login.tsx:582
+#: src/routes/auth/Login.tsx:707
 msgid "Email me a code"
 msgstr "Надіслати код на пошту"
 
-#: src/routes/auth/Login.tsx:794
+#: src/routes/auth/Login.tsx:950
 #: src/components/auth/LoginBlockedNotice.tsx:37
 msgid "Email me a sign-in code instead"
 msgstr "Надіслати код для входу на пошту"
@@ -5903,7 +5903,7 @@ msgstr "Enter a name for the new conversation"
 msgid "Enter a name for your cloned project"
 msgstr "Enter a name for your cloned project"
 
-#: src/routes/auth/Register.tsx:278
+#: src/routes/auth/Register.tsx:316
 msgid "Enter a password"
 msgstr "Введіть пароль"
 
@@ -5919,7 +5919,7 @@ msgstr "Enter a secret key"
 msgid "Enter a valid code to turn off two-factor authentication."
 msgstr "Enter a valid code to turn off two-factor authentication."
 
-#: src/routes/auth/Register.tsx:208
+#: src/routes/auth/Register.tsx:239
 msgid "Enter a valid email address"
 msgstr "Введіть дійсну адресу електронної пошти"
 
@@ -5935,7 +5935,7 @@ msgstr "Enter filename (without extension)"
 msgid "Enter new password"
 msgstr "Enter new password"
 
-#: src/routes/auth/Login.tsx:374
+#: src/routes/auth/Login.tsx:439
 msgid "Enter the 6-digit code from your authenticator app."
 msgstr "Enter the 6-digit code from your authenticator app."
 
@@ -5943,12 +5943,12 @@ msgstr "Enter the 6-digit code from your authenticator app."
 msgid "Enter the current six-digit code from your authenticator app."
 msgstr "Enter the current six-digit code from your authenticator app."
 
-#: src/routes/auth/Register.tsx:204
+#: src/routes/auth/Register.tsx:235
 msgid "Enter your email"
 msgstr "Введіть свою електронну адресу"
 
-#: src/routes/auth/Register.tsx:179
-#: src/routes/auth/Register.tsx:181
+#: src/routes/auth/Register.tsx:208
+#: src/routes/auth/Register.tsx:210
 msgid "Enter your first name"
 msgstr "Введіть своє ім'я"
 
@@ -6620,7 +6620,7 @@ msgstr "Finished"
 msgid "Finishing"
 msgstr "Завершення"
 
-#: src/routes/auth/Register.tsx:176
+#: src/routes/auth/Register.tsx:205
 msgid "First name"
 msgstr "Ім'я"
 
@@ -6763,7 +6763,7 @@ msgstr "Прогноз"
 msgid "Forgetting a saved memory"
 msgstr "Забуваємо збережений спогад"
 
-#: src/routes/auth/Login.tsx:804
+#: src/routes/auth/Login.tsx:960
 msgid "Forgot your password?"
 msgstr "Forgot your password?"
 
@@ -7397,7 +7397,7 @@ msgstr "Я застосував ціль."
 msgid "I have lots of big events coming up"
 msgstr "У мене попереду багато великих подій"
 
-#: src/routes/auth/Register.tsx:232
+#: src/routes/auth/Register.tsx:268
 msgid "I have read and accept the <0>terms</0>"
 msgstr "Я ознайомився(-лася) та приймаю <0>умови</0>"
 
@@ -7451,7 +7451,7 @@ msgid "Idle"
 msgstr "Очікування"
 
 #. placeholder {0}: requestPasswordResetMutation.variables
-#: src/routes/auth/RequestPasswordReset.tsx:36
+#: src/routes/auth/RequestPasswordReset.tsx:52
 msgid "If an account exists for <0>{0}</0>, we sent it a link to reset your password. Check your inbox and spam folder."
 msgstr "Якщо обліковий запис для <0>{0}</0> існує, ми надіслали посилання для скидання пароля. Перевірте вхідні та папку зі спамом."
 
@@ -7480,7 +7480,7 @@ msgstr "If you're not sure, you probably don't need it yet. Webhooks are an adva
 msgid "If you're setting up webhook integrations, we'd love to learn about your use case. We're also building observability features including audit logs and delivery tracking."
 msgstr "If you're setting up webhook integrations, we'd love to learn about your use case. We're also building observability features including audit logs and delivery tracking."
 
-#: src/routes/auth/Register.tsx:402
+#: src/routes/auth/Register.tsx:440
 msgid "If you're trying to join an existing organisation, you should not create a new one. Some reasons that you may accidentally end up here are:"
 msgstr "Якщо ви намагаєтеся приєднатися до наявної організації, не створюйте нову. Можливі причини, чому ви опинилися тут:"
 
@@ -7670,7 +7670,7 @@ msgstr "Заголовок вступу"
 msgid "Invalid code. Please request a new one."
 msgstr "Invalid code. Please request a new one."
 
-#: src/routes/auth/Login.tsx:486
+#: src/routes/auth/Login.tsx:575
 msgid "Invalid credentials."
 msgstr "Invalid credentials."
 
@@ -7888,11 +7888,11 @@ msgstr "Посилання могло бути вимкнене. Зверніт�
 #~ msgid "Its neighbours in the tree, and its relationships"
 #~ msgstr "Його сусіди в дереві та його зв’язки"
 
-#: src/routes/auth/Register.tsx:184
+#: src/routes/auth/Register.tsx:213
 msgid "John"
 msgstr "Тарас"
 
-#: src/routes/auth/Register.tsx:211
+#: src/routes/auth/Register.tsx:242
 msgid "john@doe.com"
 msgstr "taras@shevchenko.com"
 
@@ -8171,7 +8171,7 @@ msgstr "Останній день з цим бюджетом"
 msgid "Last month"
 msgstr "Минулого місяця"
 
-#: src/routes/auth/Register.tsx:188
+#: src/routes/auth/Register.tsx:217
 msgid "Last name"
 msgstr "Прізвище"
 
@@ -8660,18 +8660,18 @@ msgstr "Заблоковано"
 msgid "Locked conversation, upgrade to view"
 msgstr "Розмова заблокована, оновіть тариф для перегляду"
 
-#: src/routes/auth/Register.tsx:216
+#: src/routes/auth/Register.tsx:247
 msgid "Locked to match the invite. To use a different address, ask the admin to re-invite that email."
 msgstr "Зафіксовано відповідно до запрошення. Щоб використати іншу адресу, попросіть адміністратора надіслати запрошення повторно."
 
 #: src/routes/invite/AcceptInviteRoute.tsx:285
 #: src/routes/auth/VerifyEmail.tsx:187
-#: src/routes/auth/Login.tsx:613
-#: src/routes/auth/Login.tsx:717
+#: src/routes/auth/Login.tsx:738
+#: src/routes/auth/Login.tsx:861
 msgid "Log in"
 msgstr "Увійти"
 
-#: src/routes/auth/Login.tsx:99
+#: src/routes/auth/Login.tsx:114
 msgid "Log in | dembrane"
 msgstr "Увійти | dembrane"
 
@@ -9616,7 +9616,7 @@ msgstr "За вашим запитом чатів не знайдено."
 msgid "No chats yet."
 msgstr "Чатів ще немає."
 
-#: src/routes/auth/Login.tsx:751
+#: src/routes/auth/Login.tsx:898
 msgid "No code after a minute? Check the address above and your spam folder. If someone shared a dembrane page with you, ask them to add you."
 msgstr "Код не прийшов за хвилину? Перевір адресу вище й папку зі спамом. Якщо хтось поділився з тобою сторінкою dembrane, попроси цю людину додати тебе."
 
@@ -10659,7 +10659,7 @@ msgstr "Відкрити робочий простір"
 msgid "Open workspace actions"
 msgstr "Відкрити дії робочого простору"
 
-#: src/routes/auth/Login.tsx:659
+#: src/routes/auth/Login.tsx:785
 msgid "Open your authenticator app and enter the current six-digit code."
 msgstr "Open your authenticator app and enter the current six-digit code."
 
@@ -10682,7 +10682,7 @@ msgstr "Думка"
 msgid "Opt-in to experimental features and help shape dembrane. These features might change or be removed at any time."
 msgstr "Увімкніть експериментальні функції та допомагайте вдосконалювати dembrane. Ці функції можуть змінитися або зникнути будь-коли."
 
-#: src/routes/auth/Register.tsx:190
+#: src/routes/auth/Register.tsx:219
 #: src/components/project/CustomTopicModal.tsx:234
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:417
 #: src/components/feedback/ResponseFeedbackControls.tsx:197
@@ -10709,8 +10709,8 @@ msgstr "Необов'язково. Для чого призначений цей
 msgid "Options"
 msgstr "Options"
 
-#: src/routes/auth/Register.tsx:367
-#: src/routes/auth/Login.tsx:810
+#: src/routes/auth/Register.tsx:405
+#: src/routes/auth/Login.tsx:968
 msgid "or"
 msgstr "or"
 
@@ -11094,9 +11094,9 @@ msgstr "Партнерський робочий простір, оплачуєт
 msgid "Partners"
 msgstr "Партнери"
 
-#: src/routes/auth/Register.tsx:274
-#: src/routes/auth/Login.tsx:687
-#: src/routes/auth/Login.tsx:691
+#: src/routes/auth/Register.tsx:312
+#: src/routes/auth/Login.tsx:824
+#: src/routes/auth/Login.tsx:828
 msgid "Password"
 msgstr "Password"
 
@@ -11104,12 +11104,12 @@ msgstr "Password"
 msgid "Password changed"
 msgstr "Password changed"
 
-#: src/routes/auth/Register.tsx:107
+#: src/routes/auth/Register.tsx:126
 #: src/routes/auth/PasswordReset.tsx:28
 msgid "Password does not meet the requirements."
 msgstr "Пароль не відповідає вимогам."
 
-#: src/routes/auth/Register.tsx:111
+#: src/routes/auth/Register.tsx:130
 #: src/routes/auth/PasswordReset.tsx:32
 #: src/components/settings/ChangePasswordCard.tsx:88
 msgid "Passwords do not match"
@@ -11394,7 +11394,7 @@ msgstr "Please enable participation to enable sharing"
 msgid "Please enter a valid email."
 msgstr "Please enter a valid email."
 
-#: src/routes/auth/Login.tsx:534
+#: src/routes/auth/Login.tsx:653
 msgid "Please log in to continue."
 msgstr "Будь ласка, увійдіть, щоб продовжити."
 
@@ -12150,11 +12150,11 @@ msgstr "переглядати доступні вам розмови, стен�
 #~ msgid "Read every 2 minutes for"
 #~ msgstr "Зчитувати кожні 2 хвилини для"
 
-#: src/routes/auth/Register.tsx:394
+#: src/routes/auth/Register.tsx:432
 msgid "Read less"
 msgstr "Згорнути"
 
-#: src/routes/auth/Register.tsx:396
+#: src/routes/auth/Register.tsx:434
 msgid "Read more"
 msgstr "Докладніше"
 
@@ -12517,7 +12517,7 @@ msgstr "Regenerating the outcome"
 msgid "Regenerating the summary. Please wait..."
 msgstr "Regenerating the summary. Please wait..."
 
-#: src/routes/auth/Register.tsx:37
+#: src/routes/auth/Register.tsx:39
 msgid "Register | dembrane"
 msgstr "Register | dembrane"
 
@@ -12893,14 +12893,14 @@ msgstr "Запит відхилено."
 #~ msgid "Request failed"
 #~ msgstr ""
 
-#: src/routes/auth/RequestPasswordReset.tsx:30
+#: src/routes/auth/RequestPasswordReset.tsx:41
 msgid "Request password reset"
 msgstr "Запит на скидання пароля"
 
 #~ msgid "Request Password Reset"
 #~ msgstr "Request Password Reset"
 
-#: src/routes/auth/RequestPasswordReset.tsx:12
+#: src/routes/auth/RequestPasswordReset.tsx:16
 msgid "Request password reset | dembrane"
 msgstr "Запит на скидання пароля | dembrane"
 
@@ -13957,12 +13957,12 @@ msgstr "Send"
 msgid "Send {0} invites"
 msgstr "Надіслати {0} запрошень"
 
-#: src/routes/auth/Login.tsx:740
+#: src/routes/auth/Login.tsx:887
 msgid "Send a new code"
 msgstr "Надіслати новий код"
 
 #. placeholder {0}: resendCooldown.wait
-#: src/routes/auth/Login.tsx:738
+#: src/routes/auth/Login.tsx:885
 msgid "Send a new code in {0}s"
 msgstr "Надіслати новий код через {0} с"
 
@@ -13993,7 +13993,7 @@ msgstr "Надіслати примітку"
 msgid "Send request"
 msgstr "Надіслати запит"
 
-#: src/routes/auth/RequestPasswordReset.tsx:65
+#: src/routes/auth/RequestPasswordReset.tsx:86
 msgid "Send reset link"
 msgstr "Надіслати посилання для скидання"
 
@@ -14604,7 +14604,7 @@ msgid "participant.modal.s3check.message"
 msgstr "Something is blocking your connection. Your audio will not be saved unless this is resolved."
 
 #: src/routes/project/conversation/ProjectConversationRoute.tsx:243
-#: src/routes/auth/Login.tsx:312
+#: src/routes/auth/Login.tsx:345
 #: src/components/report/reportError.ts:22
 #: src/components/project/ProjectAccessGuard.tsx:109
 #: src/components/error/ErrorPageContent.tsx:23
@@ -15462,7 +15462,7 @@ msgstr "Дякуємо! Це дуже допомагає."
 msgid "That code did not work. Try again with a new code."
 msgstr "Цей код не підійшов. Спробуйте ще раз із новим кодом."
 
-#: src/routes/auth/Login.tsx:396
+#: src/routes/auth/Login.tsx:461
 msgid "That code didn't work. Try again with a fresh code from your authenticator app."
 msgstr "That code didn't work. Try again with a fresh code from your authenticator app."
 
@@ -16591,7 +16591,7 @@ msgstr "Цей робочий простір використовує спіль
 msgid "This workspace was downgraded to {tier} on {sinceDate}. Some features are limited."
 msgstr "Тариф цього робочого простору знижено до {tier} {sinceDate}. Деякі функції обмежено."
 
-#: src/routes/auth/Register.tsx:154
+#: src/routes/auth/Register.tsx:183
 msgid "Three quick steps and you're in."
 msgstr "Три швидкі кроки, і ви всередині."
 
@@ -17079,7 +17079,7 @@ msgstr "Спробувати"
 msgid "Trying again…"
 msgstr "Повторна спроба…"
 
-#: src/routes/auth/Register.tsx:385
+#: src/routes/auth/Register.tsx:423
 msgid "Trying to join an existing organisation?"
 msgstr "Хочете приєднатися до наявної організації?"
 
@@ -17626,7 +17626,7 @@ msgstr "Використання відстежується для вашої о
 msgid "Usage this cycle"
 msgstr "Використання за цей цикл"
 
-#: src/routes/auth/Login.tsx:767
+#: src/routes/auth/Login.tsx:914
 msgid "Use a different email"
 msgstr "Використати іншу пошту"
 
@@ -17653,7 +17653,7 @@ msgstr "Використовуйте італійську для чату, зв�
 msgid "Use latest results"
 msgstr "Використати останні результати"
 
-#: src/routes/auth/Login.tsx:779
+#: src/routes/auth/Login.tsx:926
 msgid "Use my password instead"
 msgstr "Натомість використати пароль"
 
@@ -17828,11 +17828,11 @@ msgstr "Verify"
 msgid "Verify"
 msgstr "Verify"
 
-#: src/routes/auth/Login.tsx:715
+#: src/routes/auth/Login.tsx:857
 msgid "Verify code"
 msgstr "Verify code"
 
-#: src/routes/auth/Register.tsx:161
+#: src/routes/auth/Register.tsx:190
 msgid "Verify email"
 msgstr "Підтвердити електронну пошту"
 
@@ -18086,7 +18086,7 @@ msgstr "Не вдалося оновити ваш спосіб оплати. С�
 msgid "participant.modal.refine.info.reason"
 msgstr "Спершу нам потрібно трохи більше вашої розмови. Продовжуйте запис."
 
-#: src/routes/auth/Login.tsx:455
+#: src/routes/auth/Login.tsx:540
 msgid "We sent a new code to {codeEmail}."
 msgstr "Ми надіслали новий код на {codeEmail}."
 
@@ -18098,7 +18098,7 @@ msgstr "Ми надіслали нове посилання для підтве�
 msgid "We sent a new verification link. You can send another in {wait} seconds."
 msgstr "Ми надіслали нове посилання для підтвердження. Ви зможете надіслати ще одне через {wait} с."
 
-#: src/routes/auth/Login.tsx:590
+#: src/routes/auth/Login.tsx:715
 msgid "We sent a six-digit code to {codeEmail}."
 msgstr "Ми надіслали шестизначний код на {codeEmail}."
 
@@ -18146,7 +18146,7 @@ msgstr "Ми додали організації, щоб ви могли впо�
 #~ msgstr "Ми додали організації, щоб ви могли впорядковувати проєкти та ділитися ними з колегами. Усе створене раніше збереглося. Залишилося лише вказати назву вашої організації."
 
 #. placeholder {0}: submittedEmail ?? emailWatch
-#: src/routes/auth/Register.tsx:325
+#: src/routes/auth/Register.tsx:363
 msgid "We've sent a verification link to <0>{0}</0>. Open the email and click the link to continue."
 msgstr "Ми надіслали посилання для підтвердження на <0>{0}</0>. Відкрийте лист і перейдіть за посиланням, щоб продовжити."
 
@@ -18184,15 +18184,15 @@ msgid "Webhooks come with a paid plan."
 msgstr "Вебхуки доступні на платному тарифі."
 
 #: src/routes/onboarding/OnboardingRoute.tsx:181
-#: src/routes/auth/Login.tsx:519
+#: src/routes/auth/Login.tsx:638
 #: src/portal/components/conversation/ConversationMessages.tsx:112
 #: src/features/sidebar/views/project/ProjectPortalView.tsx:29
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:83
 msgid "Welcome"
 msgstr "Welcome"
 
-#: src/routes/auth/Login.tsx:175
-#: src/routes/auth/Login.tsx:270
+#: src/routes/auth/Login.tsx:208
+#: src/routes/auth/Login.tsx:303
 msgid "Welcome back"
 msgstr "Welcome back"
 
@@ -18201,7 +18201,7 @@ msgid "Welcome back, {displayName}"
 msgstr "З поверненням, {displayName}"
 
 #: src/routes/onboarding/OnboardingRoute.tsx:727
-#: src/routes/auth/Login.tsx:175
+#: src/routes/auth/Login.tsx:208
 msgid "Welcome to dembrane"
 msgstr "Ласкаво просимо до dembrane"
 
@@ -18711,7 +18711,7 @@ msgstr "Написано ведучим"
 msgid "Written by a host, {day}"
 msgstr "Написано організатором, {day}"
 
-#: src/routes/auth/Register.tsx:357
+#: src/routes/auth/Register.tsx:395
 msgid "Wrong address? Change email"
 msgstr "Неправильна адреса? Змінити email"
 
@@ -18977,11 +18977,11 @@ msgstr "Ви ще не приєдналися до жодного робочог
 msgid "You left the workspace"
 msgstr "Ви покинули робочий простір"
 
-#: src/routes/auth/Login.tsx:491
+#: src/routes/auth/Login.tsx:580
 msgid "You must login with the same provider you used to sign up. If you face any issues, please contact support."
 msgstr "You must login with the same provider you used to sign up. If you face any issues, please contact support."
 
-#: src/routes/auth/Register.tsx:415
+#: src/routes/auth/Register.tsx:453
 msgid "You need an invitation from a colleague"
 msgstr "Вам потрібне запрошення від колеги"
 
@@ -19061,7 +19061,7 @@ msgstr "Ви всередині"
 msgid "You’re live, so changes wait until you show them."
 msgstr "Ви в ефірі, тож зміни чекають, доки ви їх не покажете."
 
-#: src/routes/auth/Register.tsx:410
+#: src/routes/auth/Register.tsx:448
 msgid "You're logging in with the wrong email address"
 msgstr "Ви входите не з тієї електронної адреси"
 
@@ -19161,7 +19161,7 @@ msgstr "Ваш доступ до {0} завершився {1}."
 msgid "Your account can be signed in on up to two devices. Choose one to sign out so you can continue here."
 msgstr "У ваш обліковий запис можна ввійти щонайбільше на двох пристроях. Виберіть пристрій, на якому завершити сеанс, щоб продовжити тут."
 
-#: src/routes/auth/Login.tsx:311
+#: src/routes/auth/Login.tsx:344
 msgid "Your active devices changed. Choose a device again."
 msgstr "Ваші активні пристрої змінилися. Виберіть пристрій знову."
 
@@ -19201,7 +19201,7 @@ msgstr "Ця функція недоступна у вашому поточно�
 msgid "Your data will leave dembrane"
 msgstr "Ваші дані залишать dembrane"
 
-#: src/routes/auth/Register.tsx:159
+#: src/routes/auth/Register.tsx:188
 msgid "Your details"
 msgstr "Ваші дані"
 
@@ -19222,7 +19222,7 @@ msgstr "Ваші зміни в цьому посібнику буде втрач
 msgid "Your email is not verified yet. Check your inbox for the verification link."
 msgstr "Вашу електронну пошту ще не підтверджено. Перевірте вхідні та перейдіть за посиланням для підтвердження."
 
-#: src/routes/auth/Login.tsx:524
+#: src/routes/auth/Login.tsx:643
 msgid "Your email is verified. Log in to continue."
 msgstr "Вашу електронну пошту підтверджено. Увійдіть, щоб продовжити."
 

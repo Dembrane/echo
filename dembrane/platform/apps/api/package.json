@@ -60,6 +60,7 @@
     "zod": "^4.1.0"
   },
   "devDependencies": {
-    "pdf-lib": "^1.17.1"
+    "pdf-lib": "^1.17.1",
+    "jose": "^6.2.12"
   }
 }

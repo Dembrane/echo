@@ -5,6 +5,7 @@ import { accessRoutes } from "./routes/access";
 import { orgRoutes } from "./routes/orgs";
 import { roleRoutes } from "./routes/roles";
 import { settingsRoutes } from "./routes/settings";
+import { signInRoutes } from "./routes/sign-in";
 import { workspaceRoutes } from "./routes/workspaces";
 
 /** Orgs, workspaces, their settings and members, access requests, support access and project shares. */
@@ -13,6 +14,7 @@ export function tenancyRoutes(deps: TenancyDeps) {
     .route("/", workspaceRoutes(deps))
     .route("/", settingsRoutes(deps))
     .route("/", accessRoutes(deps))
+    .route("/", signInRoutes(deps))
     .route("/", orgRoutes(deps))
     .route("/", roleRoutes(deps));
 }

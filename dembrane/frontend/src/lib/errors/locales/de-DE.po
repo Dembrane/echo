@@ -139,6 +139,11 @@ msgid "error.offer.no_charge_invoiced"
 msgstr "Ein kostenloses Angebot hat keinen Rechnungsplan und keine zahlende Partei."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:10
+msgid "error.sso.domain_claimed"
+msgstr "Eine andere Organisation hat diese Domain bereits verifiziert. Wenden Sie sich an den Support, wenn sie Ihnen gehört."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts:13
 msgid "error.workspace.admin_joins_directly"
 msgstr "Als Organisations-Administrator kannst du diesem Arbeitsbereich direkt beitreten, ohne Anfrage."
@@ -214,6 +219,11 @@ msgid "error.analysis.feature_disabled"
 msgstr "Das Bearbeiten von Ergebnissen ist hier nicht verfügbar."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:15
+msgid "error.sso.domain_invalid"
+msgstr "Geben Sie eine Domain wie beispiel.de ein."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/project.ts:104
 msgid "error.project.privacy_policy_invalid_url"
 msgstr "Gib einen Link zur Datenschutzerklärung ein, der mit http:// oder https:// beginnt."
@@ -229,6 +239,11 @@ msgid "error.field.invalid_email"
 msgstr "Gib eine gültige E-Mail-Adresse ein."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:40
+msgid "error.sso.expiry_invalid"
+msgstr "Geben Sie ein gültiges Ablaufdatum ein."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/webhook.ts:19
 msgid "error.webhook.invalid_url"
 msgstr "Gib eine Webadresse ein, die mit http:// oder https:// beginnt."
@@ -242,6 +257,11 @@ msgstr "Gib eine Webadresse ein, die mit http:// oder https:// beginnt."
 #: src/lib/errors/messages/document.ts:49
 msgid "error.document.field_text_invalid"
 msgstr "Gib Text für {label} ein."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:56
+msgid "error.sso.secret_required"
+msgstr "Geben Sie den Wert für das Client-Geheimnis ein."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/project.ts:133
@@ -272,6 +292,21 @@ msgstr "Fülle dieses Feld aus."
 #: src/lib/errors/messages/access.ts:9
 msgid "error.access.not_onboarded"
 msgstr "Schließe die Einrichtung deines Kontos ab, um fortzufahren."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:48
+msgid "error.sso.not_configured"
+msgstr "Speichern Sie zuerst die Microsoft-Verbindung."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:36
+msgid "error.sso.enforce_needs_test"
+msgstr "Testen Sie die Anmeldung zuerst selbst."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:32
+msgid "error.sso.enforce_needs_domain"
+msgstr "Verifizieren Sie zuerst eine Domain."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts:37
@@ -327,6 +362,16 @@ msgstr "Erstelle zuerst eine Zusammenfassung dieses Gesprächs und versuche es d
 #: src/lib/errors/messages/role.ts:5
 msgid "error.role.in_use"
 msgstr "Mitglieder haben diese Rolle noch. Weisen Sie ihnen zuerst eine andere zu und löschen Sie sie dann."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:44
+msgid "error.sso.microsoft_unreachable"
+msgstr "Microsoft hat nicht geantwortet. Versuchen Sie es in wenigen Minuten erneut."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:70
+msgid "error.sso.tenant_not_found"
+msgstr "Microsoft kennt diese Mandanten-ID nicht. Überprüfen Sie die Verzeichnis-ID (Mandant)."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts:67
@@ -534,6 +579,11 @@ msgid "error.destruction.disabled"
 msgstr "Endgültiges Löschen ist noch nicht aktiviert."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:65
+msgid "error.sso.tenant_id_personal"
+msgstr "Persönliche Microsoft-Konten können nicht verwendet werden. Geben Sie die Verzeichnis-ID (Mandanten-ID) Ihrer Organisation ein."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/webhook.ts:10
 msgid "error.webhook.invalid_status"
 msgstr "Wähle einen Status für diesen Webhook: veröffentlicht, Entwurf oder archiviert."
@@ -597,6 +647,11 @@ msgstr "Private Projekte sind ab dem Innovator-Tarif verfügbar. Führe ein Upgr
 #: src/lib/errors/messages/project.ts:32
 msgid "error.project.move_context_mismatch"
 msgstr "Projekte können nur zwischen Arbeitsbereichen mit demselben Abrechnungs- und Dateneigentümer verschoben werden. Wähle einen anderen Arbeitsbereich."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:28
+msgid "error.sso.domain_public"
+msgstr "Öffentliche E-Mail-Dienste können nicht verwendet werden. Geben Sie Ihre eigene Domain ein."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/template.ts:23
@@ -722,6 +777,21 @@ msgstr "Dieses Abschlussdatum konnte nicht gelesen werden. Gib es erneut ein."
 #: src/lib/errors/messages/report.ts:19
 msgid "error.report.schedule_invalid"
 msgstr "Dieses Datum und diese Uhrzeit konnten nicht gelesen werden. Wähle den Zeitpunkt erneut aus."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:24
+msgid "error.sso.domain_not_found"
+msgstr "Diese Domain wurde bereits entfernt."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:5
+msgid "error.sso.client_id_invalid"
+msgstr "Das ist keine Client-ID. Kopieren Sie die Anwendungs-ID (Client) aus der App-Registrierung."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:60
+msgid "error.sso.tenant_id_invalid"
+msgstr "Das ist keine Mandanten-ID. Kopieren Sie die Verzeichnis-ID (Mandant) aus der App-Registrierung."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/account.ts:5
@@ -1869,6 +1939,11 @@ msgid "error.access.forbidden"
 msgstr "Du hast keine Berechtigung für diese Aktion."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:19
+msgid "error.sso.domain_limit"
+msgstr "Sie haben die maximal mögliche Anzahl an Domains hinzugefügt. Wenden Sie sich an den Support, wenn Sie weitere benötigen."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/verify.ts:18
 msgid "error.verify.no_new_feedback"
 msgstr "Du hast noch nichts Neues hinzugefügt. Gib an, was du ändern möchtest, und versuche es erneut."
@@ -1937,6 +2012,11 @@ msgstr "Deine Nachricht ist zu lang. Kürze sie und sende sie erneut ab."
 #: src/lib/errors/messages/organisation.ts:36
 msgid "error.organisation.no_billing_account"
 msgstr "Für deine Organisation ist keine Abrechnung eingerichtet, daher kannst du noch keinen Arbeitsbereich hinzufügen. Kontaktiere den Support, damit wir das beheben können."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:52
+msgid "error.sso.required"
+msgstr "Ihre Organisation meldet sich mit Microsoft an."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/organisation.ts:9

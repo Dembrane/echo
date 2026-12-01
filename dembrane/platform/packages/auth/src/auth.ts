@@ -6,6 +6,14 @@ import { APIError } from "better-auth/api";
 import { bearer, emailOTP, twoFactor } from "better-auth/plugins";
 import { and, eq } from "drizzle-orm";
 import {
+  deliverReset,
+  type OrgSignInOptions,
+  orgSignIn,
+  refuseOtherProviders,
+  refuseSecondStep,
+  sessionTenant,
+} from "./org-sign-in";
+import {
   DEVICE_ID_HEADER,
   holdFor,
   type OnOverlap,
@@ -47,6 +55,8 @@ export interface AuthOptions {
    * the token and redirects to the dashboard page the request named with `?token=`.
    */
   readonly sendResetPassword?: (email: string, url: string, token: string) => Promise<void>;
+  /** Told when a reset link sent without waiting for it did not go out. */
+  readonly onResetNotSent?: (err: unknown) => void;
   /**
    * Directus role every new signup gets while Directus tables still back foreign keys.
    * Null reads Directus's public registration role, so each environment keeps its own.
@@ -57,6 +67,8 @@ export interface AuthOptions {
    * again when they choose another device to sign out. For analytics; never awaited.
    */
   readonly onOverlap?: OnOverlap;
+  /** Sign-in with an organisation's own Microsoft Entra ID tenant (org-sign-in.ts). */
+  readonly orgSignIn?: OrgSignInOptions;
 }
 
 /**
@@ -99,7 +111,12 @@ export function createAuth(opts: AuthOptions) {
         verify: ({ hash, password }) => Bun.password.verify(password, hash),
       },
       sendResetPassword: async ({ user, url, token }) => {
-        await opts.sendResetPassword?.(user.email, url, token);
+        await deliverReset(
+          opts.db,
+          user.email,
+          async () => opts.sendResetPassword?.(user.email, url, token),
+          (err) => opts.onResetNotSent?.(err),
+        );
       },
       revokeSessionsOnPasswordReset: true,
       // The link came to the inbox, so it verifies the email as a code sign-in does, and
@@ -167,9 +184,12 @@ export function createAuth(opts: AuthOptions) {
       expiresIn: 7 * 24 * 3600,
       updateAge: 24 * 3600,
       // Set by the server only (overlap.ts): the browser, whether the session is still
-      // waiting for the person to sign out another device, and when it was last used.
-      // lastActiveAt is when the person last did something (session-policy.ts).
+      // Set by the server only (overlap.ts): the browser, whether the session is still
+      // waiting for the person to sign out another device, when it was last used, when the
+      // person last did something (session-policy.ts), and the Microsoft tenant it came
+      // through (org-sign-in.ts).
       additionalFields: {
+        ssoTenantId: { type: "string", required: false, input: false },
         deviceId: { type: "string", required: false, input: false },
         held: { type: "boolean", required: false, defaultValue: false, input: false },
         lastSeenAt: { type: "date", required: false, input: false },
@@ -202,10 +222,17 @@ export function createAuth(opts: AuthOptions) {
       twoFactor({ issuer: "dembrane" }),
       bearer(),
       oneBrowser({ db: opts.db, onOverlap: opts.onOverlap }),
+      orgSignIn(opts.db, {
+        ...opts.orgSignIn,
+        loginURL: opts.orgSignIn?.loginURL ?? `${opts.trustedOrigins[0] ?? opts.baseURL}/login`,
+      }),
     ],
     databaseHooks: {
       user: {
         create: {
+          before: async (user, ctx) => {
+            await refuseOtherProviders(opts.db, ctx?.path, async () => user.email);
+          },
           // Until the contract phase, every user also has the directus_users row the rest
           // of the schema points at. The app_user row is not made here: creating it is what
           // completes onboarding (POST /api/v2/onboarding/complete), which /me reports.
@@ -235,6 +262,16 @@ export function createAuth(opts: AuthOptions) {
           // A sign-in from the dashboard while the account is signed in on two other browsers
           // is created held: it signs nobody in until the person signs out a selected device.
           before: async (session, ctx) => {
+            await refuseOtherProviders(opts.db, ctx?.path, async () => {
+              const [user] = await opts.db
+                .select({ email: schema.auth_user.email })
+                .from(schema.auth_user)
+                .where(eq(schema.auth_user.id, session.userId))
+                .limit(1);
+              return user?.email;
+            });
+            const ssoTenantId = sessionTenant(ctx, session);
+            await refuseSecondStep(opts.db, ctx?.path, session.userId, ssoTenantId);
             const [row] = await opts.db
               .select({ status: schema.directus_users.status })
               .from(schema.directus_users)
@@ -248,7 +285,9 @@ export function createAuth(opts: AuthOptions) {
               ctx?.headers ?? ctx?.request?.headers,
             );
             const now = new Date();
-            return { data: { ...session, ...hold, lastSeenAt: now, lastActiveAt: now } };
+            return {
+              data: { ...session, ...hold, ssoTenantId, lastSeenAt: now, lastActiveAt: now },
+            };
           },
           after: async (session) => {
             if (typeof session.deviceId !== "string") {

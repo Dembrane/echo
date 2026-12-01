@@ -139,6 +139,11 @@ msgid "error.offer.no_charge_invoiced"
 msgstr "An offer of no charge has no invoice plan and no paying party."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:10
+msgid "error.sso.domain_claimed"
+msgstr "Another organisation has already verified this domain. Contact support if it is yours."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts:13
 msgid "error.workspace.admin_joins_directly"
 msgstr "As an organisation admin you can join this workspace directly, no request needed."
@@ -214,6 +219,11 @@ msgid "error.analysis.feature_disabled"
 msgstr "Editing results is not available here."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:15
+msgid "error.sso.domain_invalid"
+msgstr "Enter a domain like example.org."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/project.ts:104
 msgid "error.project.privacy_policy_invalid_url"
 msgstr "Enter a privacy policy link that starts with http:// or https://."
@@ -229,6 +239,11 @@ msgid "error.field.invalid_email"
 msgstr "Enter a valid email address."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:40
+msgid "error.sso.expiry_invalid"
+msgstr "Enter a valid expiry date."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/webhook.ts:19
 msgid "error.webhook.invalid_url"
 msgstr "Enter a web address that starts with http:// or https://."
@@ -242,6 +257,11 @@ msgstr "Enter a web address that starts with http:// or https://."
 #: src/lib/errors/messages/document.ts:49
 msgid "error.document.field_text_invalid"
 msgstr "Enter text for {label}."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:56
+msgid "error.sso.secret_required"
+msgstr "Enter the client secret value."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/project.ts:133
@@ -272,6 +292,21 @@ msgstr "Fill in this field."
 #: src/lib/errors/messages/access.ts:9
 msgid "error.access.not_onboarded"
 msgstr "Finish setting up your account to continue."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:48
+msgid "error.sso.not_configured"
+msgstr "First save the Microsoft connection."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:36
+msgid "error.sso.enforce_needs_test"
+msgstr "First test the sign-in yourself."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:32
+msgid "error.sso.enforce_needs_domain"
+msgstr "First verify a domain."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts:37
@@ -327,6 +362,16 @@ msgstr "Make a summary of this conversation first, then try again."
 #: src/lib/errors/messages/role.ts:5
 msgid "error.role.in_use"
 msgstr "Members still have this role. Give them another role first, then delete it."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:44
+msgid "error.sso.microsoft_unreachable"
+msgstr "Microsoft did not respond. Try again in a few minutes."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:70
+msgid "error.sso.tenant_not_found"
+msgstr "Microsoft does not know this tenant ID. Check the Directory (tenant) ID."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts:67
@@ -534,6 +579,11 @@ msgid "error.destruction.disabled"
 msgstr "Permanent deletion is not switched on yet."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:65
+msgid "error.sso.tenant_id_personal"
+msgstr "Personal Microsoft accounts cannot be used. Enter your organisation's Directory (tenant) ID."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/webhook.ts:10
 msgid "error.webhook.invalid_status"
 msgstr "Pick a status for this webhook: published, draft or archived."
@@ -597,6 +647,11 @@ msgstr "Private projects come with the Innovator plan and above. Upgrade to make
 #: src/lib/errors/messages/project.ts:32
 msgid "error.project.move_context_mismatch"
 msgstr "Projects can only move between workspaces with the same billing and data owner. Pick another workspace."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:28
+msgid "error.sso.domain_public"
+msgstr "Public email services cannot be used. Enter your own domain."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/template.ts:23
@@ -722,6 +777,21 @@ msgstr "That completion date could not be read. Enter it again."
 #: src/lib/errors/messages/report.ts:19
 msgid "error.report.schedule_invalid"
 msgstr "That date and time could not be read. Pick the time again."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:24
+msgid "error.sso.domain_not_found"
+msgstr "That domain was already removed."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:5
+msgid "error.sso.client_id_invalid"
+msgstr "That is not a client ID. Copy the Application (client) ID from the app registration."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:60
+msgid "error.sso.tenant_id_invalid"
+msgstr "That is not a tenant ID. Copy the Directory (tenant) ID from the app registration."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/account.ts:5
@@ -1869,6 +1939,11 @@ msgid "error.access.forbidden"
 msgstr "You do not have permission to do this."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:19
+msgid "error.sso.domain_limit"
+msgstr "You have added the most domains possible. Contact support if you need more."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/verify.ts:18
 msgid "error.verify.no_new_feedback"
 msgstr "You have not added anything new yet. Say what you would change, then try again."
@@ -1937,6 +2012,11 @@ msgstr "Your message is too long. Make it shorter and send it again."
 #: src/lib/errors/messages/organisation.ts:36
 msgid "error.organisation.no_billing_account"
 msgstr "Your organisation has no billing set up, so you cannot add a workspace yet. Contact support and we will sort it out."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:52
+msgid "error.sso.required"
+msgstr "Your organisation logs in with Microsoft."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/organisation.ts:9

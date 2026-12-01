@@ -38,6 +38,7 @@ import { request } from "./request.gen";
 import { role } from "./role.gen";
 import { room } from "./room.gen";
 import { session } from "./session.gen";
+import { sso } from "./sso.gen";
 import { staff } from "./staff.gen";
 import { tag } from "./tag.gen";
 import { task } from "./task.gen";
@@ -103,6 +104,7 @@ export const ERROR_CATALOG = {
   ...question,
   ...room,
   ...destruction,
+  ...sso,
 } as const;
 
 export type ErrorCatalog = typeof ERROR_CATALOG;

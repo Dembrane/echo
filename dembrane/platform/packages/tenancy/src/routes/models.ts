@@ -130,3 +130,17 @@ export const InviteToOrg = p.model({
   email: p.required(p.email()),
   role: p.optional(p.literal("member", "admin", "billing", "owner"), "member"),
 });
+
+export const SaveSignIn = p.model({
+  tenant_id: p.required(p.str({ min: 1, max: 100 })),
+  client_id: p.required(p.str({ min: 1, max: 100 })),
+  client_secret: optStr({ max: 500 }),
+  secret_expires_on: optStr({ max: 10 }),
+});
+
+export const AddSignInDomain = p.model({ domain: p.required(p.str({ min: 1, max: 253 })) });
+
+export const SetSignInEnforcement = p.model({
+  enforced: optBool(),
+  owners_keep_password: optBool(),
+});

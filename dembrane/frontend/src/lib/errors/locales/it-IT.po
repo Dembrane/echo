@@ -139,6 +139,11 @@ msgid "error.offer.no_charge_invoiced"
 msgstr "Un'offerta gratuita non ha un piano di fatturazione né una parte pagante."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:10
+msgid "error.sso.domain_claimed"
+msgstr "Un'altra organizzazione ha già verificato questo dominio. Contatta l'assistenza se appartiene a te."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts:13
 msgid "error.workspace.admin_joins_directly"
 msgstr "Come amministratore dell'organizzazione puoi accedere direttamente a questo spazio di lavoro, senza bisogno di fare richiesta."
@@ -214,6 +219,11 @@ msgid "error.analysis.feature_disabled"
 msgstr "La modifica dei risultati non è disponibile qui."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:15
+msgid "error.sso.domain_invalid"
+msgstr "Inserisci un dominio come example.org."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/project.ts:104
 msgid "error.project.privacy_policy_invalid_url"
 msgstr "Inserisci un link all'informativa sulla privacy che inizi con http:// o https://."
@@ -229,6 +239,11 @@ msgid "error.field.invalid_email"
 msgstr "Inserisci un indirizzo email valido."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:40
+msgid "error.sso.expiry_invalid"
+msgstr "Inserisci una data di scadenza valida."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/webhook.ts:19
 msgid "error.webhook.invalid_url"
 msgstr "Inserisci un indirizzo web che inizi con http:// o https://."
@@ -242,6 +257,11 @@ msgstr "Inserisci un indirizzo web che inizi con http:// o https://."
 #: src/lib/errors/messages/document.ts:49
 msgid "error.document.field_text_invalid"
 msgstr "Inserisci il testo per {label}."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:56
+msgid "error.sso.secret_required"
+msgstr "Inserisci il valore del client secret."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/project.ts:133
@@ -272,6 +292,21 @@ msgstr "Compila questo campo."
 #: src/lib/errors/messages/access.ts:9
 msgid "error.access.not_onboarded"
 msgstr "Completa la configurazione del tuo account per continuare."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:48
+msgid "error.sso.not_configured"
+msgstr "Prima salva la connessione Microsoft."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:36
+msgid "error.sso.enforce_needs_test"
+msgstr "Prima prova tu stesso ad accedere."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:32
+msgid "error.sso.enforce_needs_domain"
+msgstr "Prima verifica un dominio."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts:37
@@ -327,6 +362,16 @@ msgstr "Crea prima un riassunto di questa conversazione, poi riprova."
 #: src/lib/errors/messages/role.ts:5
 msgid "error.role.in_use"
 msgstr "Ci sono ancora membri con questo ruolo. Assegna loro un altro ruolo, poi eliminalo."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:44
+msgid "error.sso.microsoft_unreachable"
+msgstr "Microsoft non ha risposto. Riprova tra qualche minuto."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:70
+msgid "error.sso.tenant_not_found"
+msgstr "Microsoft non riconosce questo ID tenant. Controlla l'ID directory (tenant)."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts:67
@@ -534,6 +579,11 @@ msgid "error.destruction.disabled"
 msgstr "L'eliminazione definitiva non è ancora attiva."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:65
+msgid "error.sso.tenant_id_personal"
+msgstr "Non è possibile utilizzare account Microsoft personali. Inserisci l'ID della directory (tenant) della tua organizzazione."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/webhook.ts:10
 msgid "error.webhook.invalid_status"
 msgstr "Scegli uno stato per questo webhook: pubblicato, bozza o archiviato."
@@ -597,6 +647,11 @@ msgstr "I progetti privati sono inclusi a partire dal piano Innovator. Effettua 
 #: src/lib/errors/messages/project.ts:32
 msgid "error.project.move_context_mismatch"
 msgstr "I progetti possono essere spostati solo tra spazi di lavoro con la stessa fatturazione e titolarità dei dati. Scegli un altro spazio di lavoro."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:28
+msgid "error.sso.domain_public"
+msgstr "Non è possibile usare servizi email pubblici. Inserisci il tuo dominio."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/template.ts:23
@@ -722,6 +777,21 @@ msgstr "Impossibile leggere questa data di completamento. Inseriscila di nuovo."
 #: src/lib/errors/messages/report.ts:19
 msgid "error.report.schedule_invalid"
 msgstr "Impossibile leggere questa data e ora. Seleziona di nuovo l'orario."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:24
+msgid "error.sso.domain_not_found"
+msgstr "Quel dominio è già stato rimosso."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:5
+msgid "error.sso.client_id_invalid"
+msgstr "Questo non è un ID client. Copia l'ID applicazione (client) dalla registrazione dell'app."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:60
+msgid "error.sso.tenant_id_invalid"
+msgstr "Questo non è un ID tenant. Copia l'ID directory (tenant) dalla registrazione dell'app."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/account.ts:5
@@ -1869,6 +1939,11 @@ msgid "error.access.forbidden"
 msgstr "Non hai i permessi per farlo."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:19
+msgid "error.sso.domain_limit"
+msgstr "Hai aggiunto il numero massimo di domini consentito. Contatta l'assistenza se ne hai bisogno di altri."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/verify.ts:18
 msgid "error.verify.no_new_feedback"
 msgstr "Non hai ancora aggiunto nulla di nuovo. Indica cosa cambieresti, poi riprova."
@@ -1937,6 +2012,11 @@ msgstr "Il tuo messaggio è troppo lungo. Accorcialo e invialo di nuovo."
 #: src/lib/errors/messages/organisation.ts:36
 msgid "error.organisation.no_billing_account"
 msgstr "La tua organizzazione non ha una fatturazione configurata, quindi non puoi ancora aggiungere uno spazio di lavoro. Contatta l'assistenza e risolveremo il problema."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:52
+msgid "error.sso.required"
+msgstr "La tua organizzazione accede con Microsoft."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/organisation.ts:9

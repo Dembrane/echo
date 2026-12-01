@@ -28,7 +28,7 @@ export interface Deps {
   readonly pingDb: () => Promise<unknown>;
   /** How recently a worker (of the given release) heartbeat and finished a job; /ready/worker. */
   readonly workerFreshness: (release?: string) => Promise<WorkerFreshness>;
-  readonly auth: Pick<Auth, "handler" | "api">;
+  readonly auth: Pick<Auth, "handler" | "api" | "$context">;
   /** Maps a signed-in user to the ids memberships use; null when the user has no app_user row. */
   readonly principalFor: (userId: string) => Promise<Signed | null>;
   readonly access: Access;

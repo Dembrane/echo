@@ -463,6 +463,13 @@
       "when": 1796141115331,
       "tag": "0065_expand_session_policy",
       "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1796141267661,
+      "tag": "0066_expand_org_sign_in",
+      "breakpoints": true
     }
   ]
 }

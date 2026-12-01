@@ -1357,7 +1357,7 @@ msgstr "Alles accepteren"
 msgid "Accept and join"
 msgstr "Accepteren en deelnemen"
 
-#: src/routes/auth/Register.tsx:84
+#: src/routes/auth/Register.tsx:102
 msgid "Accept the terms to continue"
 msgstr "Accepteer de voorwaarden om door te gaan"
 
@@ -2093,7 +2093,7 @@ msgid "Already added to this chat"
 msgstr "Al toegevoegd aan dit gesprek"
 
 #: src/routes/invite/AcceptInviteRoute.tsx:324
-#: src/routes/auth/Register.tsx:380
+#: src/routes/auth/Register.tsx:418
 msgid "Already have an account? Log in"
 msgstr "Heb je al een account? Log in"
 
@@ -2730,7 +2730,7 @@ msgstr "Na het uploaden van audio keer je terug naar de gesprekslijst."
 msgid "Audio was coming in but stopped. They may have lost connection or locked their phone."
 msgstr "Er kwam audio binnen, maar dat is gestopt. De verbinding is misschien weggevallen of de telefoon is vergrendeld."
 
-#: src/routes/auth/Login.tsx:631
+#: src/routes/auth/Login.tsx:757
 #: src/components/settings/TwoFactorSettingsCard.tsx:224
 #: src/components/settings/TwoFactorSettingsCard.tsx:349
 msgid "Authenticator code"
@@ -2811,7 +2811,7 @@ msgstr "Afwezig"
 #: src/routes/project/report/ProjectReportRoute.tsx:520
 #: src/routes/organisation/OrganisationRoute.tsx:790
 #: src/routes/onboarding/OnboardingRoute.tsx:551
-#: src/routes/auth/Register.tsx:303
+#: src/routes/auth/Register.tsx:341
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:323
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:361
 #: src/components/dropzone/UploadConversationDropzone.tsx:979
@@ -2850,7 +2850,7 @@ msgstr "Terug naar gesprekken"
 msgid "Back to live"
 msgstr "Terug naar live"
 
-#: src/routes/auth/RequestPasswordReset.tsx:43
+#: src/routes/auth/RequestPasswordReset.tsx:61
 #: src/components/auth/SignedInElsewhere.tsx:163
 msgid "Back to log in"
 msgstr "Terug naar inloggen"
@@ -3156,7 +3156,7 @@ msgstr "Aanroepen die aan geen enkel account konden worden gekoppeld"
 #: src/components/conversation/ConversationAccordion.tsx:337
 #: src/components/common/InputModal.tsx:87
 #: src/components/common/ImageCropModal.tsx:146
-#: src/components/common/ConfirmModal.tsx:83
+#: src/components/common/ConfirmModal.tsx:108
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx:680
 #: src/components/chat/AgenticChatPanel.tsx:756
 #: src/components/chat/AgenticChatPanel.tsx:2264
@@ -3541,7 +3541,7 @@ msgstr "Controleren wat we samen hebben vastgelegd? Het duurt ongeveer een minuu
 msgid "Check what we captured together."
 msgstr "Controleer wat we samen hebben vastgelegd."
 
-#: src/routes/auth/Register.tsx:322
+#: src/routes/auth/Register.tsx:360
 #: src/routes/auth/CheckYourEmail.tsx:21
 msgid "Check your email"
 msgstr "Controleer je email"
@@ -3966,7 +3966,7 @@ msgid "participant.mic.settings.modal.second.confirm.button"
 msgstr "Doorgaan"
 
 #: src/lib/openConfirm.tsx:47
-#: src/components/common/ConfirmModal.tsx:75
+#: src/components/common/ConfirmModal.tsx:99
 msgid "Confirm"
 msgstr "Bevestigen"
 
@@ -3983,7 +3983,7 @@ msgstr "Bevestig nieuw wachtwoord"
 #~ msgid "Confirm New Password"
 #~ msgstr "Bevestig nieuw wachtwoord"
 
-#: src/routes/auth/Register.tsx:285
+#: src/routes/auth/Register.tsx:323
 msgid "Confirm password"
 msgstr "Wachtwoord bevestigen"
 
@@ -3994,7 +3994,7 @@ msgstr "Wachtwoord bevestigen"
 msgid "Confirm reschedule"
 msgstr "Herplanning bevestigen"
 
-#: src/routes/auth/Register.tsx:290
+#: src/routes/auth/Register.tsx:328
 msgid "Confirm your password"
 msgstr "Bevestig je wachtwoord"
 
@@ -4096,7 +4096,7 @@ msgstr "Contextuele suggesties"
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:775
 #: src/routes/onboarding/OnboardingRoute.tsx:674
 #: src/routes/onboarding/OnboardingRoute.tsx:806
-#: src/routes/auth/Register.tsx:251
+#: src/routes/auth/Register.tsx:287
 #: src/components/organisation/CreateOrganisationModal.tsx:249
 #: src/components/language/LanguagePicker.tsx:159
 #: src/components/invite/InviteModal.tsx:785
@@ -4667,12 +4667,12 @@ msgstr "een rapport maken"
 msgid "Create a research brief from recent conversations"
 msgstr "Een onderzoeksbrief maken van recente gesprekken"
 
-#: src/routes/auth/Register.tsx:313
+#: src/routes/auth/Register.tsx:351
 msgid "Create account"
 msgstr "Account aanmaken"
 
-#: src/routes/auth/Register.tsx:151
-#: src/routes/auth/Login.tsx:819
+#: src/routes/auth/Register.tsx:180
+#: src/routes/auth/Login.tsx:979
 msgid "Create an account"
 msgstr "Maak een account aan"
 
@@ -4710,7 +4710,7 @@ msgstr "Methodologie aanmaken"
 msgid "Create organisation"
 msgstr "Organisatie aanmaken"
 
-#: src/routes/auth/Register.tsx:160
+#: src/routes/auth/Register.tsx:189
 msgid "Create password"
 msgstr "Wachtwoord aanmaken"
 
@@ -5298,7 +5298,7 @@ msgstr "Verwachtte je dit niet? Je kunt deze pagina rustig negeren."
 msgid "Didn't get it? Check spam or junk first. The message comes from dembrane.com."
 msgstr "Niet ontvangen? Kijk eerst in je spam of ongewenste mail. Het bericht komt van dembrane.com."
 
-#: src/routes/auth/Register.tsx:335
+#: src/routes/auth/Register.tsx:373
 msgid "Didn't get it? Check your spam or junk folder. The email comes from dembrane.com."
 msgstr "Niet ontvangen? Kijk in je spam- of ongewenste-mailmap. De e-mail komt van dembrane.com."
 
@@ -5409,7 +5409,7 @@ msgstr "Documentatie"
 msgid "Documents"
 msgstr "Documenten"
 
-#: src/routes/auth/Register.tsx:193
+#: src/routes/auth/Register.tsx:222
 msgid "Doe"
 msgstr "Doe"
 
@@ -5765,11 +5765,11 @@ msgstr "Het bewerken van een gesprek veroorzaakt de betreffende opslagfout niet 
 msgid "Editor section"
 msgstr "Onderdeel van de editor"
 
-#: src/routes/auth/RequestPasswordReset.tsx:51
-#: src/routes/auth/RequestPasswordReset.tsx:54
-#: src/routes/auth/Login.tsx:564
-#: src/routes/auth/Login.tsx:668
-#: src/routes/auth/Login.tsx:672
+#: src/routes/auth/RequestPasswordReset.tsx:69
+#: src/routes/auth/RequestPasswordReset.tsx:72
+#: src/routes/auth/Login.tsx:689
+#: src/routes/auth/Login.tsx:794
+#: src/routes/auth/Login.tsx:806
 #: src/portal/components/ParticipantShareModal.tsx:135
 #: src/components/settings/AccountSettingsCard.tsx:182
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:351
@@ -5782,15 +5782,15 @@ msgstr "E-mail"
 msgid "error.action.contact_admin_named"
 msgstr "E-mail {name}"
 
-#: src/routes/auth/Register.tsx:197
+#: src/routes/auth/Register.tsx:226
 msgid "Email address"
 msgstr "E-mailadres"
 
-#: src/routes/auth/Login.tsx:582
+#: src/routes/auth/Login.tsx:707
 msgid "Email me a code"
 msgstr "Mail me een code"
 
-#: src/routes/auth/Login.tsx:794
+#: src/routes/auth/Login.tsx:950
 #: src/components/auth/LoginBlockedNotice.tsx:37
 msgid "Email me a sign-in code instead"
 msgstr "Mail me liever een inlogcode"
@@ -5900,7 +5900,7 @@ msgstr "Voer een naam in voor het nieuwe gesprek"
 msgid "Enter a name for your cloned project"
 msgstr "Voer een naam in voor je nieuwe project"
 
-#: src/routes/auth/Register.tsx:278
+#: src/routes/auth/Register.tsx:316
 msgid "Enter a password"
 msgstr "Voer een wachtwoord in"
 
@@ -5916,7 +5916,7 @@ msgstr "Voer een geheime sleutel in"
 msgid "Enter a valid code to turn off two-factor authentication."
 msgstr "Voer een geldige code in om tweestapsverificatie uit te schakelen."
 
-#: src/routes/auth/Register.tsx:208
+#: src/routes/auth/Register.tsx:239
 msgid "Enter a valid email address"
 msgstr "Voer een geldig e-mailadres in"
 
@@ -5932,7 +5932,7 @@ msgstr "Voer bestandsnaam (zonder extensie) in"
 msgid "Enter new password"
 msgstr "Voer het nieuwe wachtwoord in"
 
-#: src/routes/auth/Login.tsx:374
+#: src/routes/auth/Login.tsx:439
 msgid "Enter the 6-digit code from your authenticator app."
 msgstr "Voer de 6-cijferige code uit je authenticator-app in."
 
@@ -5940,12 +5940,12 @@ msgstr "Voer de 6-cijferige code uit je authenticator-app in."
 msgid "Enter the current six-digit code from your authenticator app."
 msgstr "Voer de huidige zescijferige code uit je authenticator-app in."
 
-#: src/routes/auth/Register.tsx:204
+#: src/routes/auth/Register.tsx:235
 msgid "Enter your email"
 msgstr "Voer je e-mailadres in"
 
-#: src/routes/auth/Register.tsx:179
-#: src/routes/auth/Register.tsx:181
+#: src/routes/auth/Register.tsx:208
+#: src/routes/auth/Register.tsx:210
 msgid "Enter your first name"
 msgstr "Voer je voornaam in"
 
@@ -6617,7 +6617,7 @@ msgstr "Voltooid"
 msgid "Finishing"
 msgstr "Afronden"
 
-#: src/routes/auth/Register.tsx:176
+#: src/routes/auth/Register.tsx:205
 msgid "First name"
 msgstr "Voornaam"
 
@@ -6760,7 +6760,7 @@ msgstr "Prognose"
 msgid "Forgetting a saved memory"
 msgstr "Een opgeslagen herinnering vergeten"
 
-#: src/routes/auth/Login.tsx:804
+#: src/routes/auth/Login.tsx:960
 msgid "Forgot your password?"
 msgstr "Wachtwoord vergeten?"
 
@@ -7394,7 +7394,7 @@ msgstr "Ik heb het doel toegepast."
 msgid "I have lots of big events coming up"
 msgstr "Ik heb binnenkort veel grote evenementen"
 
-#: src/routes/auth/Register.tsx:232
+#: src/routes/auth/Register.tsx:268
 msgid "I have read and accept the <0>terms</0>"
 msgstr "Ik heb de <0>voorwaarden</0> gelezen en ga ermee akkoord"
 
@@ -7448,7 +7448,7 @@ msgid "Idle"
 msgstr "Inactief"
 
 #. placeholder {0}: requestPasswordResetMutation.variables
-#: src/routes/auth/RequestPasswordReset.tsx:36
+#: src/routes/auth/RequestPasswordReset.tsx:52
 msgid "If an account exists for <0>{0}</0>, we sent it a link to reset your password. Check your inbox and spam folder."
 msgstr "Als er een account bestaat voor <0>{0}</0>, hebben we een link gestuurd om je wachtwoord te resetten. Controleer je inbox en spammap."
 
@@ -7477,7 +7477,7 @@ msgstr "Als je niet zeker bent, is het waarschijnlijk nog niet nodig. Webhooks z
 msgid "If you're setting up webhook integrations, we'd love to learn about your use case. We're also building observability features including audit logs and delivery tracking."
 msgstr "Als je webhook-integraties instelt, zouden we graag weten wat je voor gebruik hebt. We zijn ook bezig met observability-functies, waaronder auditlogboeken en leveringstracking."
 
-#: src/routes/auth/Register.tsx:402
+#: src/routes/auth/Register.tsx:440
 msgid "If you're trying to join an existing organisation, you should not create a new one. Some reasons that you may accidentally end up here are:"
 msgstr "Als je je bij een bestaande organisatie wilt aansluiten, maak dan geen nieuwe aan. Je kunt hier per ongeluk terechtkomen door:"
 
@@ -7667,7 +7667,7 @@ msgstr "Titel van de introductie"
 msgid "Invalid code. Please request a new one."
 msgstr "Ongeldige code. Vraag een nieuwe aan."
 
-#: src/routes/auth/Login.tsx:486
+#: src/routes/auth/Login.tsx:575
 msgid "Invalid credentials."
 msgstr "Ongeldige inloggegevens."
 
@@ -7885,11 +7885,11 @@ msgstr "De link staat mogelijk uit. Vraag het de host."
 #~ msgid "Its neighbours in the tree, and its relationships"
 #~ msgstr "De buren in de boom, en de relaties"
 
-#: src/routes/auth/Register.tsx:184
+#: src/routes/auth/Register.tsx:213
 msgid "John"
 msgstr "Jan"
 
-#: src/routes/auth/Register.tsx:211
+#: src/routes/auth/Register.tsx:242
 msgid "john@doe.com"
 msgstr "jan@voorbeeld.com"
 
@@ -8168,7 +8168,7 @@ msgstr "Laatste dag met dit budget"
 msgid "Last month"
 msgstr "Vorige maand"
 
-#: src/routes/auth/Register.tsx:188
+#: src/routes/auth/Register.tsx:217
 msgid "Last name"
 msgstr "Achternaam"
 
@@ -8657,18 +8657,18 @@ msgstr "Vergrendeld"
 msgid "Locked conversation, upgrade to view"
 msgstr "Gesprek vergrendeld, upgrade om te bekijken"
 
-#: src/routes/auth/Register.tsx:216
+#: src/routes/auth/Register.tsx:247
 msgid "Locked to match the invite. To use a different address, ask the admin to re-invite that email."
 msgstr "Vergrendeld om bij de uitnodiging te passen. Wil je een ander adres gebruiken? Vraag de admin om dat e-mailadres opnieuw uit te nodigen."
 
 #: src/routes/invite/AcceptInviteRoute.tsx:285
 #: src/routes/auth/VerifyEmail.tsx:187
-#: src/routes/auth/Login.tsx:613
-#: src/routes/auth/Login.tsx:717
+#: src/routes/auth/Login.tsx:738
+#: src/routes/auth/Login.tsx:861
 msgid "Log in"
 msgstr "Inloggen"
 
-#: src/routes/auth/Login.tsx:99
+#: src/routes/auth/Login.tsx:114
 msgid "Log in | dembrane"
 msgstr "Inloggen | dembrane"
 
@@ -9613,7 +9613,7 @@ msgstr "Geen chats gevonden voor je zoekopdracht."
 msgid "No chats yet."
 msgstr "Nog geen chats."
 
-#: src/routes/auth/Login.tsx:751
+#: src/routes/auth/Login.tsx:898
 msgid "No code after a minute? Check the address above and your spam folder. If someone shared a dembrane page with you, ask them to add you."
 msgstr "Geen code na een minuut? Controleer het adres hierboven en kijk in je spam. Heeft iemand een dembrane-pagina met je gedeeld? Vraag diegene dan om je toe te voegen."
 
@@ -10656,7 +10656,7 @@ msgstr "Werkruimte openen"
 msgid "Open workspace actions"
 msgstr "Werkruimteacties openen"
 
-#: src/routes/auth/Login.tsx:659
+#: src/routes/auth/Login.tsx:785
 msgid "Open your authenticator app and enter the current six-digit code."
 msgstr "Open je authenticator-app en voer de huidige zescijferige code in."
 
@@ -10679,7 +10679,7 @@ msgstr "Mening"
 msgid "Opt-in to experimental features and help shape dembrane. These features might change or be removed at any time."
 msgstr "Zet experimentele functies aan en help dembrane vormgeven. Deze functies kunnen op elk moment veranderen of verdwijnen."
 
-#: src/routes/auth/Register.tsx:190
+#: src/routes/auth/Register.tsx:219
 #: src/components/project/CustomTopicModal.tsx:234
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:417
 #: src/components/feedback/ResponseFeedbackControls.tsx:197
@@ -10706,8 +10706,8 @@ msgstr "Optioneel. Waar deze werkruimte voor is."
 msgid "Options"
 msgstr "Opties"
 
-#: src/routes/auth/Register.tsx:367
-#: src/routes/auth/Login.tsx:810
+#: src/routes/auth/Register.tsx:405
+#: src/routes/auth/Login.tsx:968
 msgid "or"
 msgstr "of"
 
@@ -11091,9 +11091,9 @@ msgstr "Partnerwerkruimte, apart gefactureerd van de organisatie."
 msgid "Partners"
 msgstr "Partners"
 
-#: src/routes/auth/Register.tsx:274
-#: src/routes/auth/Login.tsx:687
-#: src/routes/auth/Login.tsx:691
+#: src/routes/auth/Register.tsx:312
+#: src/routes/auth/Login.tsx:824
+#: src/routes/auth/Login.tsx:828
 msgid "Password"
 msgstr "Wachtwoord"
 
@@ -11101,12 +11101,12 @@ msgstr "Wachtwoord"
 msgid "Password changed"
 msgstr "Wachtwoord gewijzigd"
 
-#: src/routes/auth/Register.tsx:107
+#: src/routes/auth/Register.tsx:126
 #: src/routes/auth/PasswordReset.tsx:28
 msgid "Password does not meet the requirements."
 msgstr "Wachtwoord voldoet niet aan de vereisten."
 
-#: src/routes/auth/Register.tsx:111
+#: src/routes/auth/Register.tsx:130
 #: src/routes/auth/PasswordReset.tsx:32
 #: src/components/settings/ChangePasswordCard.tsx:88
 msgid "Passwords do not match"
@@ -11391,7 +11391,7 @@ msgstr "Schakel deelneming in om delen mogelijk te maken"
 msgid "Please enter a valid email."
 msgstr "Voer een geldig e-mailadres in."
 
-#: src/routes/auth/Login.tsx:534
+#: src/routes/auth/Login.tsx:653
 msgid "Please log in to continue."
 msgstr "Log in om door te gaan."
 
@@ -12147,11 +12147,11 @@ msgstr "gesprekken, transcripts, projecten en instellingen lezen die je kunt zie
 #~ msgid "Read every 2 minutes for"
 #~ msgstr "Elke 2 minuten uitlezen voor"
 
-#: src/routes/auth/Register.tsx:394
+#: src/routes/auth/Register.tsx:432
 msgid "Read less"
 msgstr "Minder lezen"
 
-#: src/routes/auth/Register.tsx:396
+#: src/routes/auth/Register.tsx:434
 msgid "Read more"
 msgstr "Meer lezen"
 
@@ -12514,7 +12514,7 @@ msgstr "Uitkomst wordt opnieuw gegenereerd"
 msgid "Regenerating the summary. Please wait..."
 msgstr "Samenvatting wordt opnieuw gemaakt. Even wachten..."
 
-#: src/routes/auth/Register.tsx:37
+#: src/routes/auth/Register.tsx:39
 msgid "Register | dembrane"
 msgstr "Registreer | dembrane"
 
@@ -12890,14 +12890,14 @@ msgstr "Verzoek afgewezen."
 #~ msgid "Request failed"
 #~ msgstr ""
 
-#: src/routes/auth/RequestPasswordReset.tsx:30
+#: src/routes/auth/RequestPasswordReset.tsx:41
 msgid "Request password reset"
 msgstr "Wachtwoordreset aanvragen"
 
 #~ msgid "Request Password Reset"
 #~ msgstr "Wachtwoord reset aanvragen"
 
-#: src/routes/auth/RequestPasswordReset.tsx:12
+#: src/routes/auth/RequestPasswordReset.tsx:16
 msgid "Request password reset | dembrane"
 msgstr "Wachtwoordreset aanvragen | dembrane"
 
@@ -13954,12 +13954,12 @@ msgstr "Verzenden"
 msgid "Send {0} invites"
 msgstr "{0} uitnodigingen versturen"
 
-#: src/routes/auth/Login.tsx:740
+#: src/routes/auth/Login.tsx:887
 msgid "Send a new code"
 msgstr "Stuur een nieuwe code"
 
 #. placeholder {0}: resendCooldown.wait
-#: src/routes/auth/Login.tsx:738
+#: src/routes/auth/Login.tsx:885
 msgid "Send a new code in {0}s"
 msgstr "Stuur een nieuwe code over {0}s"
 
@@ -13990,7 +13990,7 @@ msgstr "Notitie versturen"
 msgid "Send request"
 msgstr "Verzoek versturen"
 
-#: src/routes/auth/RequestPasswordReset.tsx:65
+#: src/routes/auth/RequestPasswordReset.tsx:86
 msgid "Send reset link"
 msgstr "Resetlink versturen"
 
@@ -14601,7 +14601,7 @@ msgid "participant.modal.s3check.message"
 msgstr "Iets blokkeert je verbinding. Je audio wordt niet opgeslagen tenzij dit wordt opgelost."
 
 #: src/routes/project/conversation/ProjectConversationRoute.tsx:243
-#: src/routes/auth/Login.tsx:312
+#: src/routes/auth/Login.tsx:345
 #: src/components/report/reportError.ts:22
 #: src/components/project/ProjectAccessGuard.tsx:109
 #: src/components/error/ErrorPageContent.tsx:23
@@ -15459,7 +15459,7 @@ msgstr "Dank je! Daar hebben we veel aan."
 msgid "That code did not work. Try again with a new code."
 msgstr "Die code werkte niet. Probeer het opnieuw met een nieuwe code."
 
-#: src/routes/auth/Login.tsx:396
+#: src/routes/auth/Login.tsx:461
 msgid "That code didn't work. Try again with a fresh code from your authenticator app."
 msgstr "Die code werkte niet. Probeer het opnieuw met een verse code uit je authenticator-app."
 
@@ -16587,7 +16587,7 @@ msgstr "Deze werkruimte deelt de facturering van de organisatie. Pas het niveau 
 msgid "This workspace was downgraded to {tier} on {sinceDate}. Some features are limited."
 msgstr "Deze werkruimte is op {sinceDate} teruggezet naar {tier}. Sommige functies zijn beperkt."
 
-#: src/routes/auth/Register.tsx:154
+#: src/routes/auth/Register.tsx:183
 msgid "Three quick steps and you're in."
 msgstr "Drie snelle stappen en je bent binnen."
 
@@ -17073,7 +17073,7 @@ msgstr "Probeer het"
 msgid "Trying again…"
 msgstr "Opnieuw proberen…"
 
-#: src/routes/auth/Register.tsx:385
+#: src/routes/auth/Register.tsx:423
 msgid "Trying to join an existing organisation?"
 msgstr "Wil je je aansluiten bij een bestaande organisatie?"
 
@@ -17620,7 +17620,7 @@ msgstr "Gebruik wordt bijgehouden voor je organisatie. Bekijk het in de organisa
 msgid "Usage this cycle"
 msgstr "Gebruik deze cyclus"
 
-#: src/routes/auth/Login.tsx:767
+#: src/routes/auth/Login.tsx:914
 msgid "Use a different email"
 msgstr "Ander e-mailadres gebruiken"
 
@@ -17647,7 +17647,7 @@ msgstr "Gebruik Italiaans voor chat, rapporten, transcriptie en introductiekaart
 msgid "Use latest results"
 msgstr "Nieuwste resultaten gebruiken"
 
-#: src/routes/auth/Login.tsx:779
+#: src/routes/auth/Login.tsx:926
 msgid "Use my password instead"
 msgstr "Liever met mijn wachtwoord"
 
@@ -17822,11 +17822,11 @@ msgstr "Verifiëren"
 msgid "Verify"
 msgstr "Verifiëren"
 
-#: src/routes/auth/Login.tsx:715
+#: src/routes/auth/Login.tsx:857
 msgid "Verify code"
 msgstr "Code controleren"
 
-#: src/routes/auth/Register.tsx:161
+#: src/routes/auth/Register.tsx:190
 msgid "Verify email"
 msgstr "E-mail verifiëren"
 
@@ -18079,7 +18079,7 @@ msgstr "We konden je betaalmethode niet bijwerken. Je oude methode is nog actief
 msgid "participant.modal.refine.info.reason"
 msgstr "We hebben eerst nog wat meer van jullie gesprek nodig. Neem gewoon verder op."
 
-#: src/routes/auth/Login.tsx:455
+#: src/routes/auth/Login.tsx:540
 msgid "We sent a new code to {codeEmail}."
 msgstr "We hebben een nieuwe code gestuurd naar {codeEmail}."
 
@@ -18091,7 +18091,7 @@ msgstr "We hebben een nieuwe verificatielink verstuurd."
 msgid "We sent a new verification link. You can send another in {wait} seconds."
 msgstr "We hebben een nieuwe verificatielink verstuurd. Je kunt over {wait} seconden weer een nieuwe sturen."
 
-#: src/routes/auth/Login.tsx:590
+#: src/routes/auth/Login.tsx:715
 msgid "We sent a six-digit code to {codeEmail}."
 msgstr "We hebben een code van zes cijfers gestuurd naar {codeEmail}."
 
@@ -18139,7 +18139,7 @@ msgstr "We hebben organisaties toegevoegd zodat je projecten kunt ordenen en del
 #~ msgstr "We hebben organisaties toegevoegd zodat je projecten kunt ordenen en delen met collega's. Alles wat je eerder had, is er nog. We hebben alleen een naam voor je organisatie nodig."
 
 #. placeholder {0}: submittedEmail ?? emailWatch
-#: src/routes/auth/Register.tsx:325
+#: src/routes/auth/Register.tsx:363
 msgid "We've sent a verification link to <0>{0}</0>. Open the email and click the link to continue."
 msgstr "We hebben een verificatielink naar <0>{0}</0> gestuurd. Open de e-mail en klik op de link om verder te gaan."
 
@@ -18177,15 +18177,15 @@ msgid "Webhooks come with a paid plan."
 msgstr "Webhooks zijn beschikbaar met een betaald abonnement."
 
 #: src/routes/onboarding/OnboardingRoute.tsx:181
-#: src/routes/auth/Login.tsx:519
+#: src/routes/auth/Login.tsx:638
 #: src/portal/components/conversation/ConversationMessages.tsx:112
 #: src/features/sidebar/views/project/ProjectPortalView.tsx:29
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:83
 msgid "Welcome"
 msgstr "Welkom"
 
-#: src/routes/auth/Login.tsx:175
-#: src/routes/auth/Login.tsx:270
+#: src/routes/auth/Login.tsx:208
+#: src/routes/auth/Login.tsx:303
 msgid "Welcome back"
 msgstr "Welkom terug"
 
@@ -18194,7 +18194,7 @@ msgid "Welcome back, {displayName}"
 msgstr "Welkom terug, {displayName}"
 
 #: src/routes/onboarding/OnboardingRoute.tsx:727
-#: src/routes/auth/Login.tsx:175
+#: src/routes/auth/Login.tsx:208
 msgid "Welcome to dembrane"
 msgstr "Welkom bij dembrane"
 
@@ -18704,7 +18704,7 @@ msgstr "Geschreven door een host"
 msgid "Written by a host, {day}"
 msgstr "Geschreven door een host, {day}"
 
-#: src/routes/auth/Register.tsx:357
+#: src/routes/auth/Register.tsx:395
 msgid "Wrong address? Change email"
 msgstr "Verkeerd adres? E-mail wijzigen"
 
@@ -18970,11 +18970,11 @@ msgstr "Je bent nog geen lid van een werkruimte in deze organisatie."
 msgid "You left the workspace"
 msgstr "Je hebt de werkruimte verlaten"
 
-#: src/routes/auth/Login.tsx:491
+#: src/routes/auth/Login.tsx:580
 msgid "You must login with the same provider you used to sign up. If you face any issues, please contact support."
 msgstr "Je moet inloggen met dezelfde provider die u gebruikte om u aan te melden. Als u problemen ondervindt, neem dan contact op met de ondersteuning."
 
-#: src/routes/auth/Register.tsx:415
+#: src/routes/auth/Register.tsx:453
 msgid "You need an invitation from a colleague"
 msgstr "Je hebt een uitnodiging van een collega nodig"
 
@@ -19054,7 +19054,7 @@ msgstr "Je zit erin"
 msgid "You’re live, so changes wait until you show them."
 msgstr "Je bent live, dus wijzigingen wachten tot je ze toont."
 
-#: src/routes/auth/Register.tsx:410
+#: src/routes/auth/Register.tsx:448
 msgid "You're logging in with the wrong email address"
 msgstr "Je logt in met het verkeerde e-mailadres"
 
@@ -19154,7 +19154,7 @@ msgstr "Jouw toegang tot {0} eindigde op {1}."
 msgid "Your account can be signed in on up to two devices. Choose one to sign out so you can continue here."
 msgstr "Je account kan op maximaal twee apparaten tegelijk ingelogd zijn. Kies een apparaat om uit te loggen zodat je hier kunt doorgaan."
 
-#: src/routes/auth/Login.tsx:311
+#: src/routes/auth/Login.tsx:344
 msgid "Your active devices changed. Choose a device again."
 msgstr "Je actieve apparaten zijn gewijzigd. Kies opnieuw een apparaat."
 
@@ -19194,7 +19194,7 @@ msgstr "Je huidige abonnement bevat dit niet. Upgrade om dit te gebruiken."
 msgid "Your data will leave dembrane"
 msgstr "Je gegevens verlaten dembrane"
 
-#: src/routes/auth/Register.tsx:159
+#: src/routes/auth/Register.tsx:188
 msgid "Your details"
 msgstr "Jouw gegevens"
 
@@ -19215,7 +19215,7 @@ msgstr "Je aanpassingen aan deze gids gaan verloren en de standaardtekst komt te
 msgid "Your email is not verified yet. Check your inbox for the verification link."
 msgstr "Je e-mailadres is nog niet geverifieerd. Kijk in je inbox voor de verificatielink."
 
-#: src/routes/auth/Login.tsx:524
+#: src/routes/auth/Login.tsx:643
 msgid "Your email is verified. Log in to continue."
 msgstr "Je e-mailadres is geverifieerd. Log in om door te gaan."
 

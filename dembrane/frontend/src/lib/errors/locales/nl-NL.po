@@ -139,6 +139,11 @@ msgid "error.offer.no_charge_invoiced"
 msgstr "Een kosteloze offerte heeft geen factuurplan en geen betalende partij."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:10
+msgid "error.sso.domain_claimed"
+msgstr "Een andere organisatie heeft dit domein al geverifieerd. Neem contact op met support als het van jou is."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts:13
 msgid "error.workspace.admin_joins_directly"
 msgstr "Als organisatiebeheerder kun je direct lid worden van deze werkruimte, zonder verzoek."
@@ -214,6 +219,11 @@ msgid "error.analysis.feature_disabled"
 msgstr "Het bewerken van resultaten is hier niet beschikbaar."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:15
+msgid "error.sso.domain_invalid"
+msgstr "Vul een domein in zoals example.org."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/project.ts:104
 msgid "error.project.privacy_policy_invalid_url"
 msgstr "Voer een link naar het privacybeleid in die begint met http:// of https://."
@@ -229,6 +239,11 @@ msgid "error.field.invalid_email"
 msgstr "Voer een geldig e-mailadres in."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:40
+msgid "error.sso.expiry_invalid"
+msgstr "Vul een geldige verloopdatum in."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/webhook.ts:19
 msgid "error.webhook.invalid_url"
 msgstr "Voer een webadres in dat begint met http:// of https://."
@@ -242,6 +257,11 @@ msgstr "Voer een webadres in dat begint met http:// of https://."
 #: src/lib/errors/messages/document.ts:49
 msgid "error.document.field_text_invalid"
 msgstr "Voer tekst in voor {label}."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:56
+msgid "error.sso.secret_required"
+msgstr "Vul de waarde van het clientgeheim in."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/project.ts:133
@@ -272,6 +292,21 @@ msgstr "Vul dit veld in."
 #: src/lib/errors/messages/access.ts:9
 msgid "error.access.not_onboarded"
 msgstr "Voltooi het instellen van je account om door te gaan."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:48
+msgid "error.sso.not_configured"
+msgstr "Sla eerst de Microsoft-koppeling op."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:36
+msgid "error.sso.enforce_needs_test"
+msgstr "Test eerst zelf het inloggen."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:32
+msgid "error.sso.enforce_needs_domain"
+msgstr "Verifieer eerst een domein."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts:37
@@ -327,6 +362,16 @@ msgstr "Maak eerst een samenvatting van dit gesprek en probeer het dan opnieuw."
 #: src/lib/errors/messages/role.ts:5
 msgid "error.role.in_use"
 msgstr "Leden hebben deze rol nog. Geef ze eerst een andere rol en verwijder hem dan."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:44
+msgid "error.sso.microsoft_unreachable"
+msgstr "Microsoft reageerde niet. Probeer het over een paar minuten opnieuw."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:70
+msgid "error.sso.tenant_not_found"
+msgstr "Microsoft kent deze tenant-id niet. Controleer de Map-id (tenant-id)."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts:67
@@ -534,6 +579,11 @@ msgid "error.destruction.disabled"
 msgstr "Definitief verwijderen staat nog niet aan."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:65
+msgid "error.sso.tenant_id_personal"
+msgstr "Persoonlijke Microsoft-accounts kun je niet gebruiken. Vul de Map-id (tenant-id) van je organisatie in."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/webhook.ts:10
 msgid "error.webhook.invalid_status"
 msgstr "Kies een status voor deze webhook: gepubliceerd, concept of gearchiveerd."
@@ -597,6 +647,11 @@ msgstr "Privéprojecten zijn beschikbaar vanaf het Innovator-abonnement. Upgrade
 #: src/lib/errors/messages/project.ts:32
 msgid "error.project.move_context_mismatch"
 msgstr "Projecten kunnen alleen worden verplaatst tussen werkruimtes met dezelfde facturatie- en data-eigenaar. Kies een andere werkruimte."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:28
+msgid "error.sso.domain_public"
+msgstr "Openbare e-maildiensten kun je niet gebruiken. Vul je eigen domein in."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/template.ts:23
@@ -722,6 +777,21 @@ msgstr "Die afrondingsdatum kon niet worden gelezen. Voer deze opnieuw in."
 #: src/lib/errors/messages/report.ts:19
 msgid "error.report.schedule_invalid"
 msgstr "Die datum en tijd konden niet worden gelezen. Kies de tijd opnieuw."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:24
+msgid "error.sso.domain_not_found"
+msgstr "Dat domein was al verwijderd."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:5
+msgid "error.sso.client_id_invalid"
+msgstr "Dat is geen client-id. Kopieer de Toepassings-id (client-id) uit de app-registratie."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:60
+msgid "error.sso.tenant_id_invalid"
+msgstr "Dat is geen tenant-id. Kopieer de Map-id (tenant-id) uit de app-registratie."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/account.ts:5
@@ -1869,6 +1939,11 @@ msgid "error.access.forbidden"
 msgstr "Je hebt geen toestemming om dit te doen."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:19
+msgid "error.sso.domain_limit"
+msgstr "Je hebt het maximale aantal domeinen toegevoegd. Neem contact op met support als je er meer nodig hebt."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/verify.ts:18
 msgid "error.verify.no_new_feedback"
 msgstr "Je hebt nog niets nieuws toegevoegd. Geef aan wat je zou veranderen en probeer het opnieuw."
@@ -1937,6 +2012,11 @@ msgstr "Je bericht is te lang. Maak het korter en verstuur het opnieuw."
 #: src/lib/errors/messages/organisation.ts:36
 msgid "error.organisation.no_billing_account"
 msgstr "Er zijn nog geen factuurgegevens ingesteld voor je organisatie, dus je kunt nog geen werkruimte toevoegen. Neem contact op met support, dan lossen we het op."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:52
+msgid "error.sso.required"
+msgstr "Je organisatie logt in met Microsoft."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/organisation.ts:9

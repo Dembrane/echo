@@ -1,5 +1,5 @@
 import type { Principal, StaffPolicy } from "@dembrane/access";
-import { UnauthenticatedError } from "@dembrane/core";
+import { ForbiddenError, UnauthenticatedError } from "@dembrane/core";
 import type { Logger } from "@dembrane/observability";
 import type { Context } from "hono";
 import { getConnInfo } from "hono/bun";
@@ -85,6 +85,16 @@ export function requireUser(c: Ctx): Signed {
   if (!p) throw new UnauthenticatedError("auth.session_expired");
   c.set("signedIn", true);
   return p;
+}
+
+/**
+ * Refuses a change not sent by the pages of this URL's origin. Cookies also travel with a
+ * request another site under the same domain makes, and a browser always names the page a
+ * change comes from.
+ */
+export function requireOrigin(c: Ctx, url: string): void {
+  if (c.req.header("origin") !== new URL(url).origin)
+    throw new ForbiddenError("request.origin_refused");
 }
 
 export * as v from "./validate";

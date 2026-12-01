@@ -68,7 +68,7 @@ msgid "{0} incl. VAT"
 msgstr "{0} incl. VAT"
 
 #. placeholder {0}: invite.data.document.title
-#: src/features/accounts/signing/SignGate.tsx:224
+#: src/features/accounts/signing/SignGate.tsx:225
 msgid "{0} is signed"
 msgstr "{0} is signed"
 
@@ -179,11 +179,11 @@ msgstr "{first}'s invitation is withdrawn and the link we sent stops working."
 #~ msgid "{holderName} (you)"
 #~ msgstr "{holderName} (you)"
 
-#: src/features/accounts/signing/SignGate.tsx:253
+#: src/features/accounts/signing/SignGate.tsx:254
 msgid "{inviter} from {org} invited you to sign"
 msgstr "{inviter} from {org} invited you to sign"
 
-#: src/features/accounts/signing/SignGate.tsx:722
+#: src/features/accounts/signing/SignGate.tsx:731
 msgid "{inviter} invited you to {org}"
 msgstr "{inviter} invited you to {org}"
 
@@ -235,7 +235,7 @@ msgstr "{newName} stays the signer. Their link still works."
 msgid "{oldName} no longer signs it, and the link we sent {oldFirst} stops working. {newName} gets a new link."
 msgstr "{oldName} no longer signs it, and the link we sent {oldFirst} stops working. {newName} gets a new link."
 
-#: src/features/accounts/signing/SignGate.tsx:257
+#: src/features/accounts/signing/SignGate.tsx:258
 msgid "{org} invited you to sign"
 msgstr "{org} invited you to sign"
 
@@ -303,7 +303,7 @@ msgstr "A KvK number has 8 digits."
 msgid "A new organisation"
 msgstr "A new organisation"
 
-#: src/features/accounts/signing/SignGate.tsx:205
+#: src/features/accounts/signing/SignGate.tsx:206
 msgid "A newer invitation may have replaced it. Ask the person who invited you to send it again."
 msgstr "A newer invitation may have replaced it. Ask the person who invited you to send it again."
 
@@ -549,7 +549,7 @@ msgstr "Ask a question"
 msgid "Ask a workspace's admins to let you in. If they approve your request, you can edit for 24 hours. If they have turned support access on themselves, you can join to read, and still ask to edit."
 msgstr "Ask a workspace's admins to let you in. If they approve your request, you can edit for 24 hours. If they have turned support access on themselves, you can join to read, and still ask to edit."
 
-#: src/features/accounts/signing/SignGate.tsx:780
+#: src/features/accounts/signing/SignGate.tsx:789
 msgid "Ask the person who invited you to send a new one."
 msgstr "Ask the person who invited you to send a new one."
 
@@ -776,7 +776,7 @@ msgstr "check privacy and AI rules"
 msgid "Check this. It should look like {example}."
 msgstr "Check this. It should look like {example}."
 
-#: src/features/accounts/signing/SignGate.tsx:210
+#: src/features/accounts/signing/SignGate.tsx:211
 msgid "Check your connection and try again."
 msgstr "Check your connection and try again."
 
@@ -784,11 +784,11 @@ msgstr "Check your connection and try again."
 #~ msgid "Check your name, and we'll email you a code to come in. You don't need a password."
 #~ msgstr "Check your name, and we'll email you a code to come in. You don't need a password."
 
-#: src/features/accounts/signing/SignGate.tsx:446
+#: src/features/accounts/signing/SignGate.tsx:455
 msgid "Check your name, and we'll email you a code to log in. You don't need a password."
 msgstr "Check your name, and we'll email you a code to log in. You don't need a password."
 
-#: src/features/accounts/signing/SignGate.tsx:441
+#: src/features/accounts/signing/SignGate.tsx:450
 msgid "Check your name, and we'll email you a code to open the document. You don't need a password."
 msgstr "Check your name, and we'll email you a code to open the document. You don't need a password."
 
@@ -1280,7 +1280,7 @@ msgstr "Email address"
 msgid "Email for {who}"
 msgstr "Email for {who}"
 
-#: src/features/accounts/signing/SignGate.tsx:486
+#: src/features/accounts/signing/SignGate.tsx:495
 msgid "Email me a code"
 msgstr "Email me a code"
 
@@ -1325,7 +1325,7 @@ msgstr "Empty: the template's. A blank line starts a paragraph."
 msgid "End visit now"
 msgstr "End visit now"
 
-#: src/features/accounts/signing/SignGate.tsx:492
+#: src/features/accounts/signing/SignGate.tsx:501
 msgid "Enter the six-digit code we sent to {email}."
 msgstr "Enter the six-digit code we sent to {email}."
 
@@ -1424,7 +1424,7 @@ msgstr "Fill in what is left"
 msgid "Fill in your address"
 msgstr "Fill in your address"
 
-#: src/features/accounts/signing/SignGate.tsx:322
+#: src/features/accounts/signing/SignGate.tsx:325
 msgid "Fill in your first name."
 msgstr "Fill in your first name."
 
@@ -1458,7 +1458,7 @@ msgstr "Fill this in."
 msgid "Find someone"
 msgstr "Find someone"
 
-#: src/features/accounts/signing/SignGate.tsx:455
+#: src/features/accounts/signing/SignGate.tsx:464
 msgid "First name"
 msgstr "First name"
 
@@ -1564,7 +1564,7 @@ msgstr "How"
 msgid "How do you want to get invoices?"
 msgstr "How do you want to get invoices?"
 
-#: src/features/accounts/signing/SignGate.tsx:561
+#: src/features/accounts/signing/SignGate.tsx:570
 msgid "How we handle your details"
 msgstr "How we handle your details"
 
@@ -1656,7 +1656,7 @@ msgstr "Initials fields use this signature unless you draw initials."
 msgid "Intro"
 msgstr "Intro"
 
-#: src/features/accounts/signing/SignGate.tsx:695
+#: src/features/accounts/signing/SignGate.tsx:704
 msgid "Invitation | dembrane"
 msgstr "Invitation | dembrane"
 
@@ -1830,7 +1830,7 @@ msgstr "Label"
 msgid "Language"
 msgstr "Language"
 
-#: src/features/accounts/signing/SignGate.tsx:463
+#: src/features/accounts/signing/SignGate.tsx:472
 msgid "Last name"
 msgstr "Last name"
 
@@ -1874,16 +1874,16 @@ msgid "Locked"
 msgstr "Locked"
 
 #: src/features/accounts/signing/signInLink.tsx:29
-#: src/features/accounts/signing/SignGate.tsx:514
-#: src/features/accounts/signing/SignGate.tsx:792
+#: src/features/accounts/signing/SignGate.tsx:523
+#: src/features/accounts/signing/SignGate.tsx:801
 msgid "Log in"
 msgstr "Log in"
 
-#: src/features/accounts/signing/SignGate.tsx:231
+#: src/features/accounts/signing/SignGate.tsx:232
 msgid "Log in to download the signed copy."
 msgstr "Log in to download the signed copy."
 
-#: src/features/accounts/signing/SignGate.tsx:708
+#: src/features/accounts/signing/SignGate.tsx:717
 msgid "Log in to read the offer and the DPA."
 msgstr "Log in to read the offer and the DPA."
 
@@ -2037,7 +2037,7 @@ msgstr "No account"
 msgid "No charge"
 msgstr "No charge"
 
-#: src/features/accounts/signing/SignGate.tsx:537
+#: src/features/accounts/signing/SignGate.tsx:546
 msgid "No code after a minute? Check your spam folder, or ask the person who shared this with you to add you."
 msgstr "No code after a minute? Check your spam folder, or ask the person who shared this with you to add you."
 
@@ -2334,7 +2334,7 @@ msgstr "Open the account"
 msgid "Open the demo"
 msgstr "Open the demo"
 
-#: src/features/accounts/signing/SignGate.tsx:514
+#: src/features/accounts/signing/SignGate.tsx:523
 msgid "Open the document"
 msgstr "Open the document"
 
@@ -2735,7 +2735,7 @@ msgstr "Read only"
 #~ msgid "Read the offer and sign it here. Someone else signs for your organisation? Name them on the offer; they get their own link."
 #~ msgstr "Read the offer and sign it here. Someone else signs for your organisation? Name them on the offer; they get their own link."
 
-#: src/features/accounts/signing/SignGate.tsx:732
+#: src/features/accounts/signing/SignGate.tsx:741
 msgid "Read the offer and the DPA with your team"
 msgstr "Read the offer and the DPA with your team"
 
@@ -2989,12 +2989,12 @@ msgstr "Select a field to set its kind, label and whether it is required. Drag t
 msgid "Send"
 msgstr "Send"
 
-#: src/features/accounts/signing/SignGate.tsx:527
+#: src/features/accounts/signing/SignGate.tsx:536
 msgid "Send a new code"
 msgstr "Send a new code"
 
 #. placeholder {0}: resendCooldown.wait
-#: src/features/accounts/signing/SignGate.tsx:525
+#: src/features/accounts/signing/SignGate.tsx:534
 msgid "Send a new code in {0}s"
 msgstr "Send a new code in {0}s"
 
@@ -3164,7 +3164,7 @@ msgid "Sign {doc}"
 msgstr "Sign {doc}"
 
 #: src/features/accounts/signing/SignRoute.tsx:104
-#: src/features/accounts/signing/SignGate.tsx:184
+#: src/features/accounts/signing/SignGate.tsx:185
 msgid "Sign | dembrane"
 msgstr "Sign | dembrane"
 
@@ -3181,7 +3181,7 @@ msgstr "Sign for dembrane"
 #~ msgid "Sign in with the email address the offer was sent to."
 #~ msgstr "Sign in with the email address the offer was sent to."
 
-#: src/features/accounts/signing/SignGate.tsx:165
+#: src/features/accounts/signing/SignGate.tsx:166
 msgid "Sign out and continue"
 msgstr "Sign out and continue"
 
@@ -3331,8 +3331,8 @@ msgstr "Someone new"
 msgid "Someone who may agree to data processing for your organisation signs it."
 msgstr "Someone who may agree to data processing for your organisation signs it."
 
-#: src/features/accounts/signing/SignGate.tsx:365
-#: src/features/accounts/signing/SignGate.tsx:394
+#: src/features/accounts/signing/SignGate.tsx:369
+#: src/features/accounts/signing/SignGate.tsx:398
 msgid "Something went wrong"
 msgstr "Something went wrong"
 
@@ -3370,7 +3370,7 @@ msgstr "Status"
 #~ msgid "Stay signed in as {0}"
 #~ msgstr "Stay signed in as {0}"
 
-#: src/features/accounts/signing/SignGate.tsx:169
+#: src/features/accounts/signing/SignGate.tsx:170
 msgid "Stay signed in as {email}"
 msgstr "Stay signed in as {email}"
 
@@ -3595,14 +3595,14 @@ msgstr "The email also has a link to sign the offer."
 msgid "The file for this document is missing on our side, so it cannot be signed yet. Tell us with a question on your account page and we will send it again."
 msgstr "The file for this document is missing on our side, so it cannot be signed yet. Tell us with a question on your account page and we will send it again."
 
-#: src/features/accounts/signing/SignGate.tsx:474
+#: src/features/accounts/signing/SignGate.tsx:483
 msgid "The invitation was sent to"
 msgstr "The invitation was sent to"
 
 #~ msgid "The invitation was sent to this address."
 #~ msgstr "The invitation was sent to this address."
 
-#: src/features/accounts/signing/SignGate.tsx:761
+#: src/features/accounts/signing/SignGate.tsx:770
 msgid "The invitation was withdrawn, or a newer one replaced it. Ask the person who invited you to send it again."
 msgstr "The invitation was withdrawn, or a newer one replaced it. Ask the person who invited you to send it again."
 
@@ -3748,7 +3748,7 @@ msgstr "This document has no PDF."
 #~ msgid "This document is assigned to {name}, {jobTitle}"
 #~ msgstr "This document is assigned to {name}, {jobTitle}"
 
-#: src/features/accounts/signing/SignGate.tsx:226
+#: src/features/accounts/signing/SignGate.tsx:227
 msgid "This document is no longer open for signing"
 msgstr "This document is no longer open for signing"
 
@@ -3772,15 +3772,15 @@ msgstr "This document was declined. Ask us a question on your account page if th
 msgid "This document was sent. Its fields are fixed; send a new version to change them."
 msgstr "This document was sent. Its fields are fixed; send a new version to change them."
 
-#: src/features/accounts/signing/SignGate.tsx:200
+#: src/features/accounts/signing/SignGate.tsx:201
 msgid "This invitation could not be loaded"
 msgstr "This invitation could not be loaded"
 
-#: src/features/accounts/signing/SignGate.tsx:777
+#: src/features/accounts/signing/SignGate.tsx:786
 msgid "This invitation has closed"
 msgstr "This invitation has closed"
 
-#: src/features/accounts/signing/SignGate.tsx:151
+#: src/features/accounts/signing/SignGate.tsx:152
 msgid "This invitation is for {invitee}"
 msgstr "This invitation is for {invitee}"
 
@@ -3788,8 +3788,8 @@ msgstr "This invitation is for {invitee}"
 msgid "This is not an email address."
 msgstr "This is not an email address."
 
-#: src/features/accounts/signing/SignGate.tsx:198
-#: src/features/accounts/signing/SignGate.tsx:758
+#: src/features/accounts/signing/SignGate.tsx:199
+#: src/features/accounts/signing/SignGate.tsx:767
 msgid "This link no longer works"
 msgstr "This link no longer works"
 
@@ -4197,7 +4197,7 @@ msgstr "We replied"
 #~ msgid "We sent {0} a link to sign {1}. You'll see it signed on your account page."
 #~ msgstr "We sent {0} a link to sign {1}. You'll see it signed on your account page."
 
-#: src/features/accounts/signing/SignGate.tsx:334
+#: src/features/accounts/signing/SignGate.tsx:337
 msgid "We sent a new code to {email}."
 msgstr "We sent a new code to {email}."
 
@@ -4354,7 +4354,7 @@ msgstr "you"
 msgid "You"
 msgstr "You"
 
-#: src/features/accounts/signing/SignGate.tsx:705
+#: src/features/accounts/signing/SignGate.tsx:714
 msgid "You accepted this invitation"
 msgstr "You accepted this invitation"
 
@@ -4362,18 +4362,18 @@ msgstr "You accepted this invitation"
 #~ msgid "You already have a dembrane account with {email}. We'll email you a code to come in."
 #~ msgstr "You already have a dembrane account with {email}. We'll email you a code to come in."
 
-#: src/features/accounts/signing/SignGate.tsx:431
+#: src/features/accounts/signing/SignGate.tsx:440
 msgid "You already have a dembrane account with {email}. We'll email you a code to log in."
 msgstr "You already have a dembrane account with {email}. We'll email you a code to log in."
 
-#: src/features/accounts/signing/SignGate.tsx:426
+#: src/features/accounts/signing/SignGate.tsx:435
 msgid "You already have a dembrane account with {email}. We'll email you a code to open the document."
 msgstr "You already have a dembrane account with {email}. We'll email you a code to open the document."
 
 #~ msgid "You are all set. Nothing needs you right now."
 #~ msgstr "You are all set. Nothing needs you right now."
 
-#: src/features/accounts/signing/SignGate.tsx:726
+#: src/features/accounts/signing/SignGate.tsx:735
 msgid "You are invited to {org}"
 msgstr "You are invited to {org}"
 
@@ -4425,7 +4425,7 @@ msgstr "You were invited. What do you do in this decision?"
 msgid "You will not sign it. {newName} gets a link to sign instead."
 msgstr "You will not sign it. {newName} gets a link to sign instead."
 
-#: src/features/accounts/signing/SignGate.tsx:549
+#: src/features/accounts/signing/SignGate.tsx:558
 msgid "You'll sign electronically. Your electronic signature is as binding as one made by hand."
 msgstr "You'll sign electronically. Your electronic signature is as binding as one made by hand."
 
@@ -4433,11 +4433,11 @@ msgstr "You'll sign electronically. Your electronic signature is as binding as o
 #~ msgid "You're signed in as {0}. Sign out to open it as {invitee}."
 #~ msgstr "You're signed in as {0}. Sign out to open it as {invitee}."
 
-#: src/features/accounts/signing/SignGate.tsx:154
+#: src/features/accounts/signing/SignGate.tsx:155
 msgid "You're signed in as {email}. Sign out to open it as {invitee}."
 msgstr "You're signed in as {email}. Sign out to open it as {invitee}."
 
-#: src/features/accounts/signing/SignGate.tsx:393
+#: src/features/accounts/signing/SignGate.tsx:397
 msgid "Your active devices changed. Choose a device again."
 msgstr "Your active devices changed. Choose a device again."
 

@@ -68,7 +68,7 @@ msgid "{0} incl. VAT"
 msgstr "{0} з ПДВ"
 
 #. placeholder {0}: invite.data.document.title
-#: src/features/accounts/signing/SignGate.tsx:224
+#: src/features/accounts/signing/SignGate.tsx:225
 msgid "{0} is signed"
 msgstr "{0} підписано"
 
@@ -179,11 +179,11 @@ msgstr "Запрошення для {first} скасовано, і посила�
 #~ msgid "{holderName} (you)"
 #~ msgstr ""
 
-#: src/features/accounts/signing/SignGate.tsx:253
+#: src/features/accounts/signing/SignGate.tsx:254
 msgid "{inviter} from {org} invited you to sign"
 msgstr "{inviter} з {org} запрошує вас підписати"
 
-#: src/features/accounts/signing/SignGate.tsx:722
+#: src/features/accounts/signing/SignGate.tsx:731
 msgid "{inviter} invited you to {org}"
 msgstr "{inviter} запросив тебе до {org}"
 
@@ -235,7 +235,7 @@ msgstr "{newName} і далі підписує. Посилання досі пр
 msgid "{oldName} no longer signs it, and the link we sent {oldFirst} stops working. {newName} gets a new link."
 msgstr "{oldName} більше не підписує, і посилання, яке ми надіслали {oldFirst}, більше не працює. {newName} отримає нове посилання."
 
-#: src/features/accounts/signing/SignGate.tsx:257
+#: src/features/accounts/signing/SignGate.tsx:258
 msgid "{org} invited you to sign"
 msgstr "{org} запрошує вас підписати"
 
@@ -303,7 +303,7 @@ msgstr "Номер KvK має 8 цифр."
 msgid "A new organisation"
 msgstr "Нова організація"
 
-#: src/features/accounts/signing/SignGate.tsx:205
+#: src/features/accounts/signing/SignGate.tsx:206
 msgid "A newer invitation may have replaced it. Ask the person who invited you to send it again."
 msgstr "Можливо, його замінило новіше запрошення. Попросіть людину, яка вас запросила, надіслати його ще раз."
 
@@ -549,7 +549,7 @@ msgstr "Поставити запитання"
 msgid "Ask a workspace's admins to let you in. If they approve your request, you can edit for 24 hours. If they have turned support access on themselves, you can join to read, and still ask to edit."
 msgstr "Попросіть адміністраторів робочого простору впустити вас. Якщо вони схвалять запит, ви зможете редагувати протягом 24 годин. Якщо вони самі ввімкнули доступ для підтримки, ви можете приєднатися для перегляду й однаково попросити про редагування."
 
-#: src/features/accounts/signing/SignGate.tsx:780
+#: src/features/accounts/signing/SignGate.tsx:789
 msgid "Ask the person who invited you to send a new one."
 msgstr "Попроси людину, яка тебе запросила, надіслати нове."
 
@@ -776,7 +776,7 @@ msgstr "перевіряти приватність і правила щодо �
 msgid "Check this. It should look like {example}."
 msgstr "Перевірте це поле. Воно має виглядати так: {example}."
 
-#: src/features/accounts/signing/SignGate.tsx:210
+#: src/features/accounts/signing/SignGate.tsx:211
 msgid "Check your connection and try again."
 msgstr "Перевірте з'єднання і спробуйте ще раз."
 
@@ -784,11 +784,11 @@ msgstr "Перевірте з'єднання і спробуйте ще раз."
 #~ msgid "Check your name, and we'll email you a code to come in. You don't need a password."
 #~ msgstr "Перевір своє ім’я, і ми надішлемо тобі код для входу. Пароль не потрібен."
 
-#: src/features/accounts/signing/SignGate.tsx:446
+#: src/features/accounts/signing/SignGate.tsx:455
 msgid "Check your name, and we'll email you a code to log in. You don't need a password."
 msgstr "Перевір своє ім’я, і ми надішлемо тобі код для входу. Пароль не потрібен."
 
-#: src/features/accounts/signing/SignGate.tsx:441
+#: src/features/accounts/signing/SignGate.tsx:450
 msgid "Check your name, and we'll email you a code to open the document. You don't need a password."
 msgstr "Перевірте своє ім'я, і ми надішлемо вам код електронною поштою, щоб відкрити документ. Пароль не потрібен."
 
@@ -1280,7 +1280,7 @@ msgstr "Електронна пошта"
 msgid "Email for {who}"
 msgstr "Лист для {who}"
 
-#: src/features/accounts/signing/SignGate.tsx:486
+#: src/features/accounts/signing/SignGate.tsx:495
 msgid "Email me a code"
 msgstr "Надіслати мені код"
 
@@ -1325,7 +1325,7 @@ msgstr "Порожньо: текст шаблону. Порожній рядок
 msgid "End visit now"
 msgstr "Завершити візит зараз"
 
-#: src/features/accounts/signing/SignGate.tsx:492
+#: src/features/accounts/signing/SignGate.tsx:501
 msgid "Enter the six-digit code we sent to {email}."
 msgstr "Введіть шестизначний код, який ми надіслали на {email}."
 
@@ -1424,7 +1424,7 @@ msgstr "Заповніть решту"
 msgid "Fill in your address"
 msgstr "Вкажіть адресу"
 
-#: src/features/accounts/signing/SignGate.tsx:322
+#: src/features/accounts/signing/SignGate.tsx:325
 msgid "Fill in your first name."
 msgstr "Вкажіть своє ім'я."
 
@@ -1458,7 +1458,7 @@ msgstr "Заповніть це поле."
 msgid "Find someone"
 msgstr "Знайти когось"
 
-#: src/features/accounts/signing/SignGate.tsx:455
+#: src/features/accounts/signing/SignGate.tsx:464
 msgid "First name"
 msgstr "Ім'я"
 
@@ -1564,7 +1564,7 @@ msgstr "Як"
 msgid "How do you want to get invoices?"
 msgstr "Як ви хочете отримувати рахунки?"
 
-#: src/features/accounts/signing/SignGate.tsx:561
+#: src/features/accounts/signing/SignGate.tsx:570
 msgid "How we handle your details"
 msgstr "Як ми обробляємо ваші дані"
 
@@ -1656,7 +1656,7 @@ msgstr "Поля ініціалів використовують цей підп
 msgid "Intro"
 msgstr "Вступ"
 
-#: src/features/accounts/signing/SignGate.tsx:695
+#: src/features/accounts/signing/SignGate.tsx:704
 msgid "Invitation | dembrane"
 msgstr "Запрошення | dembrane"
 
@@ -1830,7 +1830,7 @@ msgstr "Мітка"
 msgid "Language"
 msgstr "Мова"
 
-#: src/features/accounts/signing/SignGate.tsx:463
+#: src/features/accounts/signing/SignGate.tsx:472
 msgid "Last name"
 msgstr "Прізвище"
 
@@ -1874,16 +1874,16 @@ msgid "Locked"
 msgstr "Заблоковано"
 
 #: src/features/accounts/signing/signInLink.tsx:29
-#: src/features/accounts/signing/SignGate.tsx:514
-#: src/features/accounts/signing/SignGate.tsx:792
+#: src/features/accounts/signing/SignGate.tsx:523
+#: src/features/accounts/signing/SignGate.tsx:801
 msgid "Log in"
 msgstr "Увійти"
 
-#: src/features/accounts/signing/SignGate.tsx:231
+#: src/features/accounts/signing/SignGate.tsx:232
 msgid "Log in to download the signed copy."
 msgstr "Увійдіть, щоб завантажити підписаний примірник."
 
-#: src/features/accounts/signing/SignGate.tsx:708
+#: src/features/accounts/signing/SignGate.tsx:717
 msgid "Log in to read the offer and the DPA."
 msgstr "Увійди, щоб прочитати пропозицію і DPA."
 
@@ -2037,7 +2037,7 @@ msgstr "Немає акаунту"
 msgid "No charge"
 msgstr "Безкоштовно"
 
-#: src/features/accounts/signing/SignGate.tsx:537
+#: src/features/accounts/signing/SignGate.tsx:546
 msgid "No code after a minute? Check your spam folder, or ask the person who shared this with you to add you."
 msgstr "Код не прийшов за хвилину? Перевір папку зі спамом або попроси людину, яка поділилася цим із тобою, додати тебе."
 
@@ -2334,7 +2334,7 @@ msgstr "Відкрити обліковий запис"
 msgid "Open the demo"
 msgstr "Відкрити демо"
 
-#: src/features/accounts/signing/SignGate.tsx:514
+#: src/features/accounts/signing/SignGate.tsx:523
 msgid "Open the document"
 msgstr "Відкрити документ"
 
@@ -2735,7 +2735,7 @@ msgstr "Лише перегляд"
 #~ msgid "Read the offer and sign it here. Someone else signs for your organisation? Name them on the offer; they get their own link."
 #~ msgstr "Ознайомтеся з пропозицією та підпишіть її тут. За вашу організацію підписує хтось інший? Вкажіть цю людину в пропозиції, і вона отримає власне посилання."
 
-#: src/features/accounts/signing/SignGate.tsx:732
+#: src/features/accounts/signing/SignGate.tsx:741
 msgid "Read the offer and the DPA with your team"
 msgstr "Читай пропозицію і DPA разом зі своєю командою"
 
@@ -2989,12 +2989,12 @@ msgstr "Виберіть поле, щоб налаштувати його тип
 msgid "Send"
 msgstr "Надіслати"
 
-#: src/features/accounts/signing/SignGate.tsx:527
+#: src/features/accounts/signing/SignGate.tsx:536
 msgid "Send a new code"
 msgstr "Надіслати новий код"
 
 #. placeholder {0}: resendCooldown.wait
-#: src/features/accounts/signing/SignGate.tsx:525
+#: src/features/accounts/signing/SignGate.tsx:534
 msgid "Send a new code in {0}s"
 msgstr "Надіслати новий код через {0} с"
 
@@ -3164,7 +3164,7 @@ msgid "Sign {doc}"
 msgstr "Підписати {doc}"
 
 #: src/features/accounts/signing/SignRoute.tsx:104
-#: src/features/accounts/signing/SignGate.tsx:184
+#: src/features/accounts/signing/SignGate.tsx:185
 msgid "Sign | dembrane"
 msgstr "Підписання | dembrane"
 
@@ -3181,7 +3181,7 @@ msgstr "Підписати від dembrane"
 #~ msgid "Sign in with the email address the offer was sent to."
 #~ msgstr ""
 
-#: src/features/accounts/signing/SignGate.tsx:165
+#: src/features/accounts/signing/SignGate.tsx:166
 msgid "Sign out and continue"
 msgstr "Вийти і продовжити"
 
@@ -3331,8 +3331,8 @@ msgstr "Хтось новий"
 msgid "Someone who may agree to data processing for your organisation signs it."
 msgstr "Підписує особа, уповноважена погоджувати обробку даних для вашої організації."
 
-#: src/features/accounts/signing/SignGate.tsx:365
-#: src/features/accounts/signing/SignGate.tsx:394
+#: src/features/accounts/signing/SignGate.tsx:369
+#: src/features/accounts/signing/SignGate.tsx:398
 msgid "Something went wrong"
 msgstr "Щось пішло не так"
 
@@ -3370,7 +3370,7 @@ msgstr "Статус"
 #~ msgid "Stay signed in as {0}"
 #~ msgstr "Залишитися в системі як {0}"
 
-#: src/features/accounts/signing/SignGate.tsx:169
+#: src/features/accounts/signing/SignGate.tsx:170
 msgid "Stay signed in as {email}"
 msgstr "Залишитися в системі як {email}"
 
@@ -3595,14 +3595,14 @@ msgstr "У листі також є посилання, щоб підписат�
 msgid "The file for this document is missing on our side, so it cannot be signed yet. Tell us with a question on your account page and we will send it again."
 msgstr "Файл для цього документа відсутній з нашого боку, тому його ще не можна підписати. Повідомте нас через запитання на сторінці акаунта, і ми надішлемо його знову."
 
-#: src/features/accounts/signing/SignGate.tsx:474
+#: src/features/accounts/signing/SignGate.tsx:483
 msgid "The invitation was sent to"
 msgstr "Запрошення надіслано на"
 
 #~ msgid "The invitation was sent to this address."
 #~ msgstr ""
 
-#: src/features/accounts/signing/SignGate.tsx:761
+#: src/features/accounts/signing/SignGate.tsx:770
 msgid "The invitation was withdrawn, or a newer one replaced it. Ask the person who invited you to send it again."
 msgstr "Запрошення скасовано або замінено новішим. Попроси людину, яка тебе запросила, надіслати його знову."
 
@@ -3748,7 +3748,7 @@ msgstr "Цей документ не має PDF."
 #~ msgid "This document is assigned to {name}, {jobTitle}"
 #~ msgstr "Цей документ призначено: {name}, {jobTitle}"
 
-#: src/features/accounts/signing/SignGate.tsx:226
+#: src/features/accounts/signing/SignGate.tsx:227
 msgid "This document is no longer open for signing"
 msgstr "Цей документ більше не можна підписати"
 
@@ -3772,15 +3772,15 @@ msgstr "Цей документ відхилено. Якщо це помилка
 msgid "This document was sent. Its fields are fixed; send a new version to change them."
 msgstr "Цей документ надіслано. Його поля зафіксовано; щоб змінити їх, надішліть нову версію."
 
-#: src/features/accounts/signing/SignGate.tsx:200
+#: src/features/accounts/signing/SignGate.tsx:201
 msgid "This invitation could not be loaded"
 msgstr "Не вдалося завантажити це запрошення"
 
-#: src/features/accounts/signing/SignGate.tsx:777
+#: src/features/accounts/signing/SignGate.tsx:786
 msgid "This invitation has closed"
 msgstr "Це запрошення закінчилося"
 
-#: src/features/accounts/signing/SignGate.tsx:151
+#: src/features/accounts/signing/SignGate.tsx:152
 msgid "This invitation is for {invitee}"
 msgstr "Це запрошення для {invitee}"
 
@@ -3788,8 +3788,8 @@ msgstr "Це запрошення для {invitee}"
 msgid "This is not an email address."
 msgstr "Це не адреса електронної пошти."
 
-#: src/features/accounts/signing/SignGate.tsx:198
-#: src/features/accounts/signing/SignGate.tsx:758
+#: src/features/accounts/signing/SignGate.tsx:199
+#: src/features/accounts/signing/SignGate.tsx:767
 msgid "This link no longer works"
 msgstr "Це посилання більше не працює"
 
@@ -4197,7 +4197,7 @@ msgstr "Ми відповіли"
 #~ msgid "We sent {0} a link to sign {1}. You'll see it signed on your account page."
 #~ msgstr "Ми надіслали {0} посилання, щоб підписати {1}. Підписаний документ ви побачите на сторінці свого облікового запису."
 
-#: src/features/accounts/signing/SignGate.tsx:334
+#: src/features/accounts/signing/SignGate.tsx:337
 msgid "We sent a new code to {email}."
 msgstr "Ми надіслали новий код на {email}."
 
@@ -4354,7 +4354,7 @@ msgstr "ти"
 msgid "You"
 msgstr "Ви"
 
-#: src/features/accounts/signing/SignGate.tsx:705
+#: src/features/accounts/signing/SignGate.tsx:714
 msgid "You accepted this invitation"
 msgstr "Ти прийняв це запрошення"
 
@@ -4362,18 +4362,18 @@ msgstr "Ти прийняв це запрошення"
 #~ msgid "You already have a dembrane account with {email}. We'll email you a code to come in."
 #~ msgstr "У тебе вже є акаунт dembrane з адресою {email}. Ми надішлемо тобі код для входу."
 
-#: src/features/accounts/signing/SignGate.tsx:431
+#: src/features/accounts/signing/SignGate.tsx:440
 msgid "You already have a dembrane account with {email}. We'll email you a code to log in."
 msgstr "У тебе вже є акаунт dembrane з адресою {email}. Ми надішлемо тобі код для входу."
 
-#: src/features/accounts/signing/SignGate.tsx:426
+#: src/features/accounts/signing/SignGate.tsx:435
 msgid "You already have a dembrane account with {email}. We'll email you a code to open the document."
 msgstr "У вас уже є обліковий запис dembrane з {email}. Ми надішлемо вам код електронною поштою, щоб відкрити документ."
 
 #~ msgid "You are all set. Nothing needs you right now."
 #~ msgstr "Усе готово. Зараз від вас нічого не потрібно."
 
-#: src/features/accounts/signing/SignGate.tsx:726
+#: src/features/accounts/signing/SignGate.tsx:735
 msgid "You are invited to {org}"
 msgstr "Тебе запрошено до {org}"
 
@@ -4425,7 +4425,7 @@ msgstr "Тебе запросили. Яка твоя роль у цьому рі
 msgid "You will not sign it. {newName} gets a link to sign instead."
 msgstr "Ти не підписуватимеш. {newName} отримає посилання, щоб підписати замість тебе."
 
-#: src/features/accounts/signing/SignGate.tsx:549
+#: src/features/accounts/signing/SignGate.tsx:558
 msgid "You'll sign electronically. Your electronic signature is as binding as one made by hand."
 msgstr "Ви підпишете електронно. Ваш електронний підпис має таку ж силу, як і власноручний."
 
@@ -4433,11 +4433,11 @@ msgstr "Ви підпишете електронно. Ваш електронн�
 #~ msgid "You're signed in as {0}. Sign out to open it as {invitee}."
 #~ msgstr "Ви увійшли як {0}. Вийдіть, щоб відкрити його як {invitee}."
 
-#: src/features/accounts/signing/SignGate.tsx:154
+#: src/features/accounts/signing/SignGate.tsx:155
 msgid "You're signed in as {email}. Sign out to open it as {invitee}."
 msgstr "Ви увійшли як {email}. Вийдіть, щоб відкрити його як {invitee}."
 
-#: src/features/accounts/signing/SignGate.tsx:393
+#: src/features/accounts/signing/SignGate.tsx:397
 msgid "Your active devices changed. Choose a device again."
 msgstr "Ваші активні пристрої змінилися. Виберіть пристрій знову."
 

@@ -51,6 +51,8 @@ export const auth_session = pgTable(
     // When the person last did something: what the idle time-out measures. Background
     // requests do not move it. Null reads as createdAt.
     lastActiveAt: timestamp("last_active_at", { withTimezone: true }),
+    // The Microsoft tenant the sign-in came through; null for every other way in.
+    ssoTenantId: text("sso_tenant_id"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },

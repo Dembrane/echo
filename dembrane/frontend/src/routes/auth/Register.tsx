@@ -18,10 +18,11 @@ import {
 } from "@mantine/core";
 import { useDisclosure, useDocumentTitle } from "@mantine/hooks";
 import { usePostHog } from "@posthog/react";
-import { type FormEvent, useRef, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import { useForm, useFormState, useWatch } from "react-hook-form";
 import { useSearchParams } from "react-router";
 import { useRegisterMutation } from "@/components/auth/hooks";
+import { MicrosoftRequiredNotice } from "@/components/auth/microsoft/MicrosoftRequiredNotice";
 import { PasswordRequirements } from "@/components/auth/PasswordRequirements";
 import { ResendVerificationEmail } from "@/components/auth/ResendVerificationEmail";
 import { I18nLink } from "@/components/common/i18nLink";
@@ -29,6 +30,7 @@ import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { ADMIN_BASE_URL, LEGAL_TERMS_URL } from "@/config";
 import { track } from "@/lib/analytics/events";
 import { identifyHost } from "@/lib/analytics/identity";
+import { discoverOrgSignIn } from "@/lib/auth";
 import { isValidEmail } from "@/lib/emailRule";
 import { validatePassword } from "@/lib/passwordPolicy";
 import { testId } from "@/lib/testUtils";
@@ -76,9 +78,25 @@ export const RegisterRoute = () => {
 	const [passwordError, setPasswordError] = useState("");
 	const [confirmError, setConfirmError] = useState("");
 	const termsRef = useRef<HTMLInputElement>(null);
+	// The address when its organisation signs in with Microsoft: no password is made here.
+	const [microsoftEmail, setMicrosoftEmail] = useState<string | null>(null);
 
 	const registerMutation = useRegisterMutation();
 	const posthog = usePostHog();
+
+	// A failed look-up changes nothing: registration refuses what it must anyway.
+	const checkDomain = async (value: string) => {
+		const email = value.trim();
+		if (!isValidEmail(email)) return false;
+		const found = await discoverOrgSignIn(email).catch(() => null);
+		setMicrosoftEmail(found?.required ? email : null);
+		return found?.required === true;
+	};
+	// An invite's address is checked as the page opens.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: only the address changes it
+	useEffect(() => {
+		if (lockedEmail) void checkDomain(invitedEmail);
+	}, [lockedEmail, invitedEmail]);
 
 	const checkTerms = () => {
 		if (!termsAccepted) setTermsError(t`Accept the terms to continue`);
@@ -88,7 +106,8 @@ export const RegisterRoute = () => {
 	// handleSubmit, not trigger(): only a submitted form re-validates as you type.
 	// Built per event, not at render, so React Compiler accepts the ref read.
 	const submitDetails = (e: FormEvent<HTMLFormElement>) =>
-		handleSubmit(() => {
+		handleSubmit(async (data) => {
+			if (await checkDomain(data.email)) return;
 			if (!checkTerms()) {
 				termsRef.current?.focus();
 				return;
@@ -121,6 +140,16 @@ export const RegisterRoute = () => {
 				...(data.last_name?.trim() ? { last_name: data.last_name.trim() } : {}),
 			},
 			{
+				// The domain began to require Microsoft after the first step was passed.
+				onError: (error) => {
+					if (
+						(error as { body?: { code?: string } }).body?.code !==
+						"sso.required"
+					)
+						return;
+					setMicrosoftEmail(data.email);
+					setStep(0);
+				},
 				onSuccess: () => {
 					identifyHost(posthog, { email: data.email, isInvited: lockedEmail });
 					track("user_registered", { from_invite: lockedEmail });
@@ -163,7 +192,7 @@ export const RegisterRoute = () => {
 
 				<form onSubmit={onSubmit} noValidate>
 					<Stack gap="md">
-						{registerMutation.error && (
+						{registerMutation.error && !microsoftEmail && (
 							<ErrorNotice error={registerMutation.error} />
 						)}
 
@@ -201,6 +230,8 @@ export const RegisterRoute = () => {
 									// it with the new password.
 									autoComplete="username"
 									{...register("email", {
+										onBlur: (e) => void checkDomain(e.target.value),
+										onChange: () => setMicrosoftEmail(null),
 										required: t`Enter your email`,
 										// The rule the server applies; it drops other addresses
 										// without saying so.
@@ -217,39 +248,46 @@ export const RegisterRoute = () => {
 											: undefined
 									}
 								/>
-								<Checkbox
-									size="md"
-									ref={termsRef}
-									checked={termsAccepted}
-									error={termsError || undefined}
-									onChange={(e) => {
-										setTermsAccepted(e.currentTarget.checked);
-										if (e.currentTarget.checked) setTermsError("");
-									}}
-									{...testId("auth-register-terms-checkbox")}
-									label={
-										<Text size="sm">
-											<Trans>
-												I have read and accept the{" "}
-												<Anchor
-													href={LEGAL_TERMS_URL}
-													target="_blank"
-													rel="noreferrer"
-												>
-													terms
-												</Anchor>
-											</Trans>
-										</Text>
-									}
-								/>
-								<Button
-									variant="filled"
-									size="md"
-									type="submit"
-									{...testId("auth-register-continue-button")}
-								>
-									<Trans>Continue</Trans>
-								</Button>
+								{microsoftEmail && (
+									<MicrosoftRequiredNotice email={microsoftEmail} />
+								)}
+								{!microsoftEmail && (
+									<>
+										<Checkbox
+											size="md"
+											ref={termsRef}
+											checked={termsAccepted}
+											error={termsError || undefined}
+											onChange={(e) => {
+												setTermsAccepted(e.currentTarget.checked);
+												if (e.currentTarget.checked) setTermsError("");
+											}}
+											{...testId("auth-register-terms-checkbox")}
+											label={
+												<Text size="sm">
+													<Trans>
+														I have read and accept the{" "}
+														<Anchor
+															href={LEGAL_TERMS_URL}
+															target="_blank"
+															rel="noreferrer"
+														>
+															terms
+														</Anchor>
+													</Trans>
+												</Text>
+											}
+										/>
+										<Button
+											variant="filled"
+											size="md"
+											type="submit"
+											{...testId("auth-register-continue-button")}
+										>
+											<Trans>Continue</Trans>
+										</Button>
+									</>
+								)}
 							</>
 						)}
 

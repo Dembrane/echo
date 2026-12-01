@@ -37,6 +37,7 @@ worth reading. The judgement stays with you and the people in the room.
 ## Run your workspace
 
 - [Managing your workspace](./managing-your-workspace.md): members, invites and workspace settings.
+- [Log in with Microsoft](./sign-in-with-microsoft.md): connect your Microsoft Entra ID tenant.
 - [Account and settings](./account-and-settings.md): your sign-in, security and preferences.
 - [Tiers, billing and usage](./tiers-billing-and-usage.md): what each plan includes, and the limits of the free plan.
 - [Getting help](./getting-help.md): how to reach the dembrane team.

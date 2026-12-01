@@ -1,0 +1,212 @@
+import { authorizationCodeRequest } from "better-auth/oauth2";
+import { createRemoteJWKSet, errors, type JWTPayload, type JWTVerifyGetKey, jwtVerify } from "jose";
+
+// The little of Microsoft Entra ID that sign-in needs: one tenant's endpoints, the code
+// exchange and the ID token's checks. No Graph call, and no access or refresh token is kept.
+
+export const ENTRA_AUTHORITY = "https://login.microsoftonline.com";
+
+const TIMEOUT_MS = 10_000;
+
+/** Why a Microsoft sign-in failed; the dashboard has a message for each. */
+export const SSO_ERRORS = [
+  "tenant_mismatch",
+  "no_access",
+  "domain_not_verified",
+  "email_missing",
+  "not_assigned",
+  "consent_required",
+  "cancelled",
+  "idp_unavailable",
+  "misconfigured",
+  "secret_expired",
+  "account_inactive",
+  "link_expired",
+] as const;
+export type SsoError = (typeof SSO_ERRORS)[number];
+
+export function entraEndpoints(authority: string, tenantId: string) {
+  const base = `${authority}/${tenantId}`;
+  return {
+    issuer: `${base}/v2.0`,
+    discovery: `${base}/v2.0/.well-known/openid-configuration`,
+    authorization: `${base}/oauth2/v2.0/authorize`,
+    token: `${base}/oauth2/v2.0/token`,
+    keys: `${base}/discovery/v2.0/keys`,
+  };
+}
+
+/** Whether Microsoft knows the tenant, asked of the tenant's own discovery document. */
+export async function lookUpTenant(
+  authority: string,
+  tenantId: string,
+): Promise<"found" | "not_found" | "unreachable"> {
+  const { discovery, issuer } = entraEndpoints(authority, tenantId);
+  try {
+    const res = await fetch(discovery, {
+      redirect: "manual",
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (res.status >= 500 || res.status === 429) return "unreachable";
+    if (res.status !== 200) return "not_found";
+    const body = (await res.json()) as { issuer?: unknown };
+    return body.issuer === issuer ? "found" : "not_found";
+  } catch {
+    return "unreachable";
+  }
+}
+
+const BY_CODE: Readonly<Record<string, SsoError>> = {
+  // Signed in, but not assigned to the application.
+  "50105": "not_assigned",
+  "65001": "consent_required",
+  "65004": "cancelled",
+  "7000222": "secret_expired",
+  // Unknown application, wrong secret, wrong redirect URI, unknown tenant.
+  "50011": "misconfigured",
+  "90002": "misconfigured",
+  "700016": "misconfigured",
+  "700025": "misconfigured",
+  "900023": "misconfigured",
+  "7000215": "misconfigured",
+  "7000218": "misconfigured",
+  // An account of another directory, or a personal Microsoft account.
+  "50020": "tenant_mismatch",
+  "50177": "tenant_mismatch",
+  "50178": "tenant_mismatch",
+  "90072": "tenant_mismatch",
+  // The code was already used or is too old.
+  "54005": "link_expired",
+  "70008": "link_expired",
+};
+
+/** Microsoft's `error` and `error_description` (AADSTS codes) as one of our reasons. */
+export function entraError(error: string, description: string | undefined): SsoError {
+  for (const [, code] of (description ?? "").matchAll(/AADSTS(\d+)/g)) {
+    const known = BY_CODE[code as string];
+    if (known) return known;
+  }
+  if (error === "access_denied") return "cancelled";
+  if (error === "consent_required") return "consent_required";
+  if (error === "temporarily_unavailable" || error === "server_error") return "idp_unavailable";
+  if (error === "invalid_grant") return "link_expired";
+  return "misconfigured";
+}
+
+/** Swaps the authorization code for the ID token. Anything else in the answer is dropped. */
+export async function exchangeCode(input: {
+  authority: string;
+  tenantId: string;
+  clientId: string;
+  clientSecret: string;
+  code: string;
+  codeVerifier: string;
+  redirectURI: string;
+}): Promise<{ idToken: string } | { error: SsoError; detail: string }> {
+  const { token } = entraEndpoints(input.authority, input.tenantId);
+  const request = await authorizationCodeRequest({
+    code: input.code,
+    codeVerifier: input.codeVerifier,
+    redirectURI: input.redirectURI,
+    options: { clientId: input.clientId, clientSecret: input.clientSecret },
+    authentication: "post",
+    tokenEndpoint: token,
+  });
+  let status: number;
+  let body: { id_token?: unknown; error?: unknown; error_description?: unknown };
+  try {
+    const res = await fetch(token, {
+      method: "POST",
+      body: request.body,
+      headers: request.headers as Record<string, string>,
+      redirect: "manual",
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    status = res.status;
+    body = (await res.json()) as typeof body;
+  } catch (err) {
+    return { error: "idp_unavailable", detail: (err as Error).message };
+  }
+  if (typeof body.error === "string") {
+    const description =
+      typeof body.error_description === "string" ? body.error_description : undefined;
+    // The AADSTS code only: the rest of the text carries trace ids and account names.
+    const detail = `${body.error} ${description?.match(/AADSTS\d+/)?.[0] ?? ""}`.trim();
+    return { error: entraError(body.error, description), detail };
+  }
+  if (status !== 200) return { error: "idp_unavailable", detail: `token endpoint ${status}` };
+  if (typeof body.id_token !== "string") return { error: "misconfigured", detail: "no id_token" };
+  return { idToken: body.id_token };
+}
+
+export interface EntraClaims {
+  readonly tenantId: string;
+  /** The person's object id in the directory: the same across app registrations. */
+  readonly objectId: string;
+  readonly email: string | null;
+  readonly preferredUsername: string | null;
+  readonly name: string;
+}
+
+/** Each tenant's signing keys, fetched once and again when Microsoft rotates them. */
+export function entraKeys(authority: string) {
+  const sets = new Map<string, JWTVerifyGetKey>();
+  return (tenantId: string): JWTVerifyGetKey => {
+    let set = sets.get(tenantId);
+    if (!set) {
+      set = createRemoteJWKSet(new URL(entraEndpoints(authority, tenantId).keys), {
+        timeoutDuration: TIMEOUT_MS,
+      });
+      sets.set(tenantId, set);
+    }
+    return set;
+  };
+}
+
+/** Checks signature, expiry, audience, issuer, tenant and nonce. */
+export async function readIdToken(input: {
+  idToken: string;
+  keys: JWTVerifyGetKey;
+  authority: string;
+  tenantId: string;
+  clientId: string;
+  nonce: string;
+}): Promise<{ claims: EntraClaims } | { error: SsoError; detail: string }> {
+  let payload: JWTPayload;
+  try {
+    ({ payload } = await jwtVerify(input.idToken, input.keys, {
+      audience: input.clientId,
+      algorithms: ["RS256"],
+      requiredClaims: ["exp", "iat", "iss", "aud"],
+      clockTolerance: 60,
+    }));
+  } catch (err) {
+    const detail = (err as Error).message;
+    if (err instanceof errors.JWTExpired) return { error: "link_expired", detail };
+    // A JOSE error of no particular kind is the key set not answering.
+    const unreachable =
+      err instanceof errors.JWKSTimeout ||
+      !(err instanceof errors.JOSEError) ||
+      err.code === "ERR_JOSE_GENERIC";
+    return { error: unreachable ? "idp_unavailable" : "misconfigured", detail };
+  }
+  const { issuer } = entraEndpoints(input.authority, input.tenantId);
+  const text = (name: string) => {
+    const value = payload[name];
+    return typeof value === "string" && value.trim() ? value.trim() : null;
+  };
+  if (payload.iss !== issuer || text("tid")?.toLowerCase() !== input.tenantId)
+    return { error: "tenant_mismatch", detail: "issuer or tenant differs" };
+  if (payload.nonce !== input.nonce) return { error: "link_expired", detail: "nonce differs" };
+  const objectId = text("oid");
+  if (!objectId) return { error: "misconfigured", detail: "no oid claim" };
+  return {
+    claims: {
+      tenantId: input.tenantId,
+      objectId: objectId.toLowerCase(),
+      email: text("email")?.toLowerCase() ?? null,
+      preferredUsername: text("preferred_username")?.toLowerCase() ?? null,
+      name: text("name") ?? "",
+    },
+  };
+}

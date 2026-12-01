@@ -33,6 +33,21 @@ export async function orgAdminIds(db: Conn, orgId: string): Promise<string[]> {
   return rows.map((r) => r.user_id);
 }
 
+export async function orgOwnerIds(db: Conn, orgId: string): Promise<string[]> {
+  const rows = await db
+    .select({ user_id: org_membership.user_id })
+    .from(org_membership)
+    .where(
+      and(
+        eq(org_membership.org_id, orgId),
+        eq(org_membership.role, "owner"),
+        isNull(org_membership.deleted_at),
+      ),
+    )
+    .orderBy(asc(org_membership.id));
+  return rows.map((r) => r.user_id);
+}
+
 /**
  * app_user ids of staff, in primary key order. Staff is the Directus Administrator role, the
  * same rule the API's principal lookup applies.

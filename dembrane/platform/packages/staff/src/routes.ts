@@ -35,9 +35,10 @@ import {
   isUuid,
   NotFoundError,
   newId,
+  UnavailableError,
 } from "@dembrane/core";
 import { type Db, schema } from "@dembrane/db";
-import { type Ctx, type Env, requireUser, v } from "@dembrane/http";
+import { type Ctx, type Env, requireOrigin, requireUser, v } from "@dembrane/http";
 import { directusTime } from "@dembrane/legacy-shape";
 import type { Mailer } from "@dembrane/mail";
 import type { Logger } from "@dembrane/observability";
@@ -57,6 +58,14 @@ export interface StaffRouteDeps {
   readonly logger: Logger;
   readonly config: { readonly http: { readonly dashboardUrl: string } };
   readonly clock?: () => Date;
+  /**
+   * Organisations' Microsoft sign-in, which tenancy owns. Without it, stop-requiring
+   * answers 503.
+   */
+  readonly signIn?: {
+    /** False when the organisation has no sign-in connection. */
+    stopRequiring(orgId: string, now: Date): Promise<boolean>;
+  };
 }
 
 const MOLLIE_DASHBOARD_LIVE = "https://www.mollie.com/dashboard/payments";
@@ -435,6 +444,18 @@ export function staffRoutes(deps: StaffRouteDeps) {
     if (!org || org.deleted_at) throw new NotFoundError("organisation.not_found");
     await s.updateOrg(id, { is_partner: body.is_partner }, clock());
     return c.json({ status: "ok", org_id: id, is_partner: body.is_partner });
+  });
+
+  // The way out when an organisation's Microsoft setup locks its people out.
+  app.post(`${A}/orgs/:org_id/sign-in/stop-requiring`, async (c) => {
+    // The staff console is part of the dashboard.
+    requireOrigin(c, deps.config.http.dashboardUrl);
+    const id = c.req.param("org_id");
+    await staff(c, "staff:workspaces", "org.sign_in.stop_requiring", ["org", id]);
+    if (!deps.signIn) throw new UnavailableError("internal.unavailable");
+    if (!isUuid(id) || !(await deps.signIn.stopRequiring(id, clock())))
+      throw new NotFoundError("sso.not_configured");
+    return c.json({ status: "ok", org_id: id, enforced: false });
   });
 
   app.post(`${A}/billing-accounts/:account_id/grant-trial`, async (c) => {

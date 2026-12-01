@@ -13,16 +13,16 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#: src/components/audit/AuditLogsCard.tsx:415
+#: src/components/audit/AuditLogsCard.tsx:419
 msgid "{n} months"
 msgstr "{n} міс."
 
-#: src/components/audit/AuditLogsCard.tsx:319
-#: src/components/audit/AuditLogsCard.tsx:652
+#: src/components/audit/AuditLogsCard.tsx:323
+#: src/components/audit/AuditLogsCard.tsx:656
 msgid "Action"
 msgstr "Дія"
 
-#: src/components/audit/AuditLogsCard.tsx:584
+#: src/components/audit/AuditLogsCard.tsx:588
 msgid "Activity of"
 msgstr "Дії користувача"
 
@@ -30,27 +30,27 @@ msgstr "Дії користувача"
 msgid "Agent"
 msgstr "Агент"
 
-#: src/components/audit/AuditLogsCard.tsx:653
+#: src/components/audit/AuditLogsCard.tsx:657
 msgid "All actions"
 msgstr "All actions"
 
-#: src/components/audit/AuditLogsCard.tsx:676
+#: src/components/audit/AuditLogsCard.tsx:680
 msgid "All projects"
 msgstr "Усі проєкти"
 
-#: src/components/audit/AuditLogsCard.tsx:666
+#: src/components/audit/AuditLogsCard.tsx:670
 msgid "All workspaces"
 msgstr "Усі робочі простори"
 
-#: src/components/audit/AuditLogsCard.tsx:532
+#: src/components/audit/AuditLogsCard.tsx:536
 msgid "Audit log"
 msgstr "Журнал аудиту"
 
-#: src/components/audit/AuditLogsCard.tsx:514
+#: src/components/audit/AuditLogsCard.tsx:518
 msgid "Audit log exported to CSV"
 msgstr "Журнал аудиту експортовано в CSV"
 
-#: src/components/audit/AuditLogsCard.tsx:515
+#: src/components/audit/AuditLogsCard.tsx:519
 msgid "Audit log exported to JSON"
 msgstr "Журнал аудиту експортовано в JSON"
 
@@ -58,15 +58,15 @@ msgstr "Журнал аудиту експортовано в JSON"
 msgid "dembrane staff"
 msgstr "Команда dembrane"
 
-#: src/components/audit/AuditLogsCard.tsx:562
+#: src/components/audit/AuditLogsCard.tsx:566
 msgid "Download as"
 msgstr "Download as"
 
-#: src/components/audit/AuditLogsCard.tsx:642
+#: src/components/audit/AuditLogsCard.tsx:646
 msgid "Everyone"
 msgstr "Усі"
 
-#: src/components/audit/AuditLogsCard.tsx:557
+#: src/components/audit/AuditLogsCard.tsx:561
 msgid "Export"
 msgstr "Export"
 
@@ -74,55 +74,55 @@ msgstr "Export"
 msgid "Failed"
 msgstr "Failed"
 
-#: src/components/audit/AuditLogsCard.tsx:618
+#: src/components/audit/AuditLogsCard.tsx:622
 msgid "Filters"
 msgstr "Фільтри"
 
-#: src/components/audit/AuditLogsCard.tsx:629
+#: src/components/audit/AuditLogsCard.tsx:633
 msgid "First day"
 msgstr "Перший день"
 
-#: src/components/audit/AuditLogsCard.tsx:366
+#: src/components/audit/AuditLogsCard.tsx:370
 msgid "Hidden"
 msgstr "Hidden"
 
-#: src/components/audit/AuditLogsCard.tsx:328
+#: src/components/audit/AuditLogsCard.tsx:332
 msgid "IP address"
 msgstr "IP-адреса"
 
-#: src/components/audit/AuditLogsCard.tsx:414
+#: src/components/audit/AuditLogsCard.tsx:418
 msgid "Keep entries for"
 msgstr "Зберігати записи"
 
-#: src/components/audit/AuditLogsCard.tsx:635
+#: src/components/audit/AuditLogsCard.tsx:639
 msgid "Last day"
 msgstr "Останній день"
 
-#: src/components/audit/AuditLogsCard.tsx:748
+#: src/components/audit/AuditLogsCard.tsx:752
 msgid "Next"
 msgstr "Next"
 
-#: src/components/audit/AuditLogsCard.tsx:661
+#: src/components/audit/AuditLogsCard.tsx:665
 msgid "No actions found"
 msgstr "No actions found"
 
-#: src/components/audit/AuditLogsCard.tsx:212
+#: src/components/audit/AuditLogsCard.tsx:216
 msgid "No entries match these filters."
 msgstr "Жоден запис не відповідає цим фільтрам."
 
-#: src/components/audit/AuditLogsCard.tsx:724
+#: src/components/audit/AuditLogsCard.tsx:728
 msgid "No results"
 msgstr "No results"
 
-#: src/components/audit/AuditLogsCard.tsx:322
+#: src/components/audit/AuditLogsCard.tsx:326
 msgid "Object"
 msgstr "Об'єкт"
 
-#: src/components/audit/AuditLogsCard.tsx:433
+#: src/components/audit/AuditLogsCard.tsx:437
 msgid "On hold until {holdUntil}: entries are kept for {holdMonths} months."
 msgstr "Утримання до {holdUntil}: записи зберігаються {holdMonths} міс."
 
-#: src/components/audit/AuditLogsCard.tsx:587
+#: src/components/audit/AuditLogsCard.tsx:591
 msgid "Only me"
 msgstr "Лише мої"
 
@@ -130,20 +130,20 @@ msgstr "Лише мої"
 msgid "Participant"
 msgstr "Participant"
 
-#: src/components/audit/AuditLogsCard.tsx:316
-#: src/components/audit/AuditLogsCard.tsx:641
+#: src/components/audit/AuditLogsCard.tsx:320
+#: src/components/audit/AuditLogsCard.tsx:645
 msgid "Person"
 msgstr "Особа"
 
-#: src/components/audit/AuditLogsCard.tsx:740
+#: src/components/audit/AuditLogsCard.tsx:744
 msgid "Previous"
 msgstr "Попередній"
 
-#: src/components/audit/AuditLogsCard.tsx:675
+#: src/components/audit/AuditLogsCard.tsx:679
 msgid "Project"
 msgstr "Проєкт"
 
-#: src/components/audit/AuditLogsCard.tsx:543
+#: src/components/audit/AuditLogsCard.tsx:547
 msgid "Refresh audit log"
 msgstr "Оновити журнал аудиту"
 
@@ -151,23 +151,23 @@ msgstr "Оновити журнал аудиту"
 msgid "Refused"
 msgstr "Відхилено"
 
-#: src/components/audit/AuditLogsCard.tsx:325
+#: src/components/audit/AuditLogsCard.tsx:329
 msgid "Result"
 msgstr "Результат"
 
-#: src/components/audit/AuditLogsCard.tsx:710
+#: src/components/audit/AuditLogsCard.tsx:714
 msgid "Rows per page"
 msgstr "Rows per page"
 
-#: src/components/audit/AuditLogsCard.tsx:423
+#: src/components/audit/AuditLogsCard.tsx:427
 msgid "Saved"
 msgstr "Збережено"
 
-#: src/components/audit/AuditLogsCard.tsx:685
+#: src/components/audit/AuditLogsCard.tsx:689
 msgid "Show IP addresses"
 msgstr "Show IP addresses"
 
-#: src/components/audit/AuditLogsCard.tsx:726
+#: src/components/audit/AuditLogsCard.tsx:730
 msgid "Showing {displayFrom}–{displayTo}"
 msgstr "Показано {displayFrom}–{displayTo}"
 
@@ -179,7 +179,7 @@ msgstr "Успішно"
 msgid "System"
 msgstr "Система"
 
-#: src/components/audit/AuditLogsCard.tsx:232
+#: src/components/audit/AuditLogsCard.tsx:236
 msgid "Time"
 msgstr "Час"
 
@@ -187,10 +187,10 @@ msgstr "Час"
 msgid "Unknown"
 msgstr "Unknown"
 
-#: src/components/audit/AuditLogsCard.tsx:536
+#: src/components/audit/AuditLogsCard.tsx:540
 msgid "What people in this organisation did in dembrane."
 msgstr "Що люди з цієї організації робили в dembrane."
 
-#: src/components/audit/AuditLogsCard.tsx:665
+#: src/components/audit/AuditLogsCard.tsx:669
 msgid "Workspace"
 msgstr "Робочий простір"

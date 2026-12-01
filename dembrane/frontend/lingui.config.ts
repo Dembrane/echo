@@ -17,6 +17,8 @@ const config: LinguiConfig = {
 				"<rootDir>/src/components/deletion/**",
 				"<rootDir>/src/components/audit/**",
 				"<rootDir>/src/components/timeouts/**",
+				"<rootDir>/src/components/organisation/microsoft/**",
+				"<rootDir>/src/components/auth/microsoft/**",
 			],
 			include: ["src"],
 			path: "<rootDir>/src/locales/{locale}",
@@ -75,6 +77,15 @@ const config: LinguiConfig = {
 			// (src/components/timeouts/i18n.ts).
 			include: ["<rootDir>/src/components/timeouts"],
 			path: "<rootDir>/src/components/timeouts/locales/{locale}",
+		},
+		{
+			// Microsoft sign-in: organisation settings' card and what the log in pages add,
+			// loaded when either shows (src/components/organisation/microsoft/i18n.ts).
+			include: [
+				"<rootDir>/src/components/organisation/microsoft",
+				"<rootDir>/src/components/auth/microsoft",
+			],
+			path: "<rootDir>/src/components/organisation/microsoft/locales/{locale}",
 		},
 		{
 			// The friendly message for every error code, loaded with the first error a
