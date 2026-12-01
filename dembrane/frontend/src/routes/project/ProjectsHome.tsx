@@ -55,7 +55,9 @@ import { track } from "@/lib/analytics/events";
 import {
 	isAdminRole,
 	isOutsiderRole,
+	mayCreateProjects,
 	mayEditProjects,
+	mayPinProjects,
 	offers,
 } from "@/lib/roles";
 import { testId } from "@/lib/testUtils";
@@ -233,8 +235,9 @@ export const ProjectsHomeRoute = () => {
 	// Outsiders (external + observer) can't create projects or pin; gate the CTAs
 	// up front so we don't lure them into a click that 403s.
 	const isOutsider = isOutsiderRole(workspace?.role);
-	const canCreateProject = !isOutsider && !user.data?.disable_create_project;
-	const canPinOnThisWorkspace = !isOutsider;
+	const canCreateProject =
+		mayCreateProjects(workspace) && !user.data?.disable_create_project;
+	const canPinOnThisWorkspace = mayPinProjects(workspace);
 	// Observers lack project:update; externals keep it.
 	const canEditProjects = mayEditProjects(workspace);
 	const totallyEmpty =

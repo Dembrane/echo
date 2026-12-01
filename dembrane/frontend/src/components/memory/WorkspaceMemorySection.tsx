@@ -5,8 +5,11 @@ import { MemoryList } from "./MemoryList";
 
 export const WorkspaceMemorySection = ({
 	workspaceId,
+	canRemove,
 }: {
 	workspaceId: string;
+	/** Removing what everyone shares takes managing the workspace's settings. */
+	canRemove: boolean;
 }) => {
 	const memoriesQuery = useWorkspaceMemories(workspaceId);
 
@@ -25,6 +28,7 @@ export const WorkspaceMemorySection = ({
 				memories={memoriesQuery.data}
 				isLoading={memoriesQuery.isLoading}
 				isError={memoriesQuery.isError}
+				canRemove={canRemove}
 			/>
 		</Stack>
 	);

@@ -33,8 +33,10 @@ import {
 	useProjectById,
 	useUpdateProjectByIdMutation,
 } from "@/components/project/hooks";
+import { useWorkspace } from "@/hooks/useWorkspace";
 import { keyTermCount, track } from "@/lib/analytics/events";
 import { presentError } from "@/lib/errors/present";
+import { maySee } from "@/lib/roles";
 import { testId } from "@/lib/testUtils";
 
 /** Why the server refused the apply: one line per field it named, or the one
@@ -326,6 +328,9 @@ export const ProjectUpdateSuggestionCard = ({
 	/** Sends the host's note back into the chat so the assistant can revise. */
 	onSendNote?: (message: string) => void | Promise<void>;
 }) => {
+	const { workspace } = useWorkspace();
+	// Applying changes the project.
+	const canApply = maySee(workspace, "project:update");
 	const panelId = useId();
 	// The card shows a refusal itself, so the global error toast stays quiet.
 	const updateProjectMutation = useUpdateProjectByIdMutation({
@@ -706,17 +711,19 @@ export const ProjectUpdateSuggestionCard = ({
 							)}
 						</Button>
 						<Group gap="xs" wrap="wrap">
-							<Button
-								variant="filled"
-								size="xs"
-								className={COARSE_TAP_TARGET}
-								loading={updateProjectMutation.isPending}
-								disabled={selectedChanges.length === 0}
-								onClick={() => void handleApply()}
-								{...testId("suggestion-apply-button")}
-							>
-								<Trans>Accept</Trans>
-							</Button>
+							{canApply && (
+								<Button
+									variant="filled"
+									size="xs"
+									className={COARSE_TAP_TARGET}
+									loading={updateProjectMutation.isPending}
+									disabled={selectedChanges.length === 0}
+									onClick={() => void handleApply()}
+									{...testId("suggestion-apply-button")}
+								>
+									<Trans>Accept</Trans>
+								</Button>
+							)}
 							{onSendNote ? (
 								<Button
 									size="xs"
