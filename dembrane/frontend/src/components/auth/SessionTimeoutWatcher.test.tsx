@@ -174,7 +174,7 @@ describe("SessionTimeoutWatcher", () => {
 		new Response(JSON.stringify(body), { status });
 
 	it("pings when someone asks to stay signed in, and the warning closes", async () => {
-		const fetched = vi.fn(async (url: string) =>
+		const fetched = vi.fn(async (url: string, _init?: RequestInit) =>
 			json(
 				String(url).endsWith("/activity") ? state(900, null) : state(90, null),
 			),
@@ -185,9 +185,12 @@ describe("SessionTimeoutWatcher", () => {
 		await waitFor(() =>
 			expect(screen.queryByText("Stay signed in")).toBeNull(),
 		);
-		expect(
-			fetched.mock.calls.some(([url]) => String(url).endsWith("/activity")),
-		).toBe(true);
+		const [, init] =
+			fetched.mock.calls.find(([url]) => String(url).endsWith("/activity")) ??
+			[];
+		const body = JSON.parse(String(init?.body));
+		expect(body.input_age_ms).toBeGreaterThanOrEqual(0);
+		expect(body.input_age_ms).toBeLessThan(5_000);
 	});
 
 	it("checks the signed-in state when the server says the session timed out", async () => {

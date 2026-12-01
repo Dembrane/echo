@@ -61,7 +61,7 @@ import {
 	sendSignInCode,
 	signOut,
 } from "@/lib/auth";
-import { clearTimedOut } from "@/lib/sessionTimeout";
+import { clearTimedOut, timedOutReason } from "@/lib/sessionTimeout";
 import { testId } from "@/lib/testUtils";
 
 // const LoginWithProvider = ({
@@ -97,7 +97,7 @@ export const LOGIN_RETRY_FALLBACK_SECONDS = 30;
 
 export const LoginRoute = () => {
 	useDocumentTitle(t`Log in | dembrane`);
-	const [searchParams, _setSearchParams] = useSearchParams();
+	const [searchParams, setSearchParams] = useSearchParams();
 
 	// When we arrive from /register with ?email=..., pre-seed the email
 	// and lock the input. Prevents Chrome's password manager from quietly
@@ -286,6 +286,23 @@ export const LoginRoute = () => {
 			await queryClient.invalidateQueries({ queryKey: ["v2", "me"] });
 			await afterSignIn(elsewhere.email, false);
 		} catch (error) {
+			// The wait for a choice counts towards the time-outs: back to the form,
+			// which says so.
+			const timedOut = timedOutReason();
+			if (timedOut) {
+				clearTimedOut();
+				setElsewhere(null);
+				setOtpRequired(false);
+				setCode("");
+				setSearchParams(
+					(params) => {
+						params.set("reason", `${timedOut}_timeout`);
+						return params;
+					},
+					{ replace: true },
+				);
+				return;
+			}
 			const state = await otherSessions().catch(() => null);
 			if (state?.held) setElsewhere({ ...elsewhere, devices: state.devices });
 			const code = authErrorCode(error);

@@ -76,7 +76,7 @@ describe("startActivityTracker", () => {
 	});
 
 	it("leaves it to another tab that has just pinged", () => {
-		tracker.heard(Date.now());
+		tracker.heard({ at: Date.now(), inputAt: Date.now() });
 		seconds(1);
 		key();
 		expect(ping).not.toHaveBeenCalled();
@@ -89,9 +89,41 @@ describe("startActivityTracker", () => {
 		seconds(10);
 		key();
 		seconds(10);
-		tracker.heard(Date.now());
+		tracker.heard({ at: Date.now(), inputAt: Date.now() });
 		seconds(600);
 		expect(ping).toHaveBeenCalledTimes(1);
+	});
+
+	it("says how long ago the input it reports was", () => {
+		key();
+		expect(ping).toHaveBeenLastCalledWith(0);
+		seconds(45);
+		key();
+		seconds(15);
+		expect(ping).toHaveBeenLastCalledWith(15_000);
+	});
+
+	it("reports input that another tab's older ping did not cover", () => {
+		key();
+		seconds(30);
+		key();
+		seconds(10);
+		tracker.heard({ at: Date.now(), inputAt: Date.now() - 20_000 });
+		seconds(20);
+		expect(ping).toHaveBeenCalledTimes(2);
+		expect(ping).toHaveBeenLastCalledWith(30_000);
+	});
+
+	it("keeps back input too old to report truthfully", () => {
+		key();
+		seconds(30);
+		key();
+		// The computer sleeps: the clock moves on before the waiting ping runs.
+		vi.setSystemTime(Date.now() + 30 * 60_000);
+		seconds(600);
+		expect(ping).toHaveBeenCalledTimes(1);
+		key();
+		expect(ping).toHaveBeenLastCalledWith(0);
 	});
 
 	it("sends one ping for a press that asks to stay signed in", () => {

@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { readApiError } from "@/lib/errors/read";
 import {
 	type ActivityTracker,
+	type SentPing,
 	startActivityTracker,
 } from "@/lib/sessionActivity";
 import {
@@ -31,10 +32,10 @@ const REFRESH_MS = 5 * 60_000;
 const CONFIRM_EVERY_MS = 5_000;
 
 // Outlives the watcher, which is mounted again on some page changes.
-let pingedAt = 0;
+let pinged: SentPing = { at: 0, inputAt: 0 };
 
 type Message =
-	| { type: "ping"; at: number }
+	| ({ type: "ping" } & SentPing)
 	| { type: "state"; state: SessionState }
 	| { type: "ended"; reason: TimeoutReason };
 
@@ -86,12 +87,12 @@ export const SessionTimeoutWatcher = () => {
 				: new BroadcastChannel(CHANNEL);
 		const tell = (message: Message) => channel?.postMessage(message);
 		const activity = startActivityTracker({
-			onPing: (at) => {
-				pingedAt = at;
-				tell({ at, type: "ping" });
+			onPing: (ping) => {
+				pinged = ping;
+				tell({ ...ping, type: "ping" });
 			},
-			ping: () => {
-				pingActivity()
+			ping: (inputAgeMs) => {
+				pingActivity(inputAgeMs)
 					.then((state) => {
 						queryClient.setQueryData(sessionStateKey, state);
 						tell({ state, type: "state" });
@@ -100,14 +101,17 @@ export const SessionTimeoutWatcher = () => {
 					// next ping.
 					.catch(() => {});
 			},
-			since: pingedAt,
+			since: pinged,
 		});
 		tracker.current = activity;
 		if (channel)
 			channel.onmessage = ({ data: message }: MessageEvent<Message>) => {
 				if (message.type === "ping") {
-					pingedAt = Math.max(pingedAt, message.at);
-					activity.heard(message.at);
+					pinged = {
+						at: Math.max(pinged.at, message.at),
+						inputAt: Math.max(pinged.inputAt, message.inputAt),
+					};
+					activity.heard(message);
 				}
 				if (message.type === "state")
 					queryClient.setQueryData(sessionStateKey, message.state);
@@ -198,9 +202,7 @@ export const SessionTimeoutWatcher = () => {
 		>
 			<Stack gap="md">
 				<Text size="sm">
-					<Trans>
-						Your session ends in {left}. Save your work, then log in again.
-					</Trans>
+					<Trans>Your session ends in {left}. Save your work.</Trans>
 				</Text>
 				<Group>
 					<Button variant="filled" onClick={close}>

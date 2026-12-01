@@ -14,13 +14,10 @@ export const SessionTimeoutNotice = ({
 }) => (
 	<Alert variant="light" data-testid={`auth-login-${reason}`}>
 		{reason === "idle_timeout" ? (
-			<Trans>
-				You were signed out because there was no activity. Log in to continue.
-			</Trans>
+			<Trans>You were signed out because there was no activity.</Trans>
 		) : (
 			<Trans>
-				You were signed out because your session reached its time limit. Log in
-				to continue.
+				You were signed out because your session reached its time limit.
 			</Trans>
 		)}
 	</Alert>

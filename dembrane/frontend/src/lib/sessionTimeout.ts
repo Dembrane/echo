@@ -130,4 +130,9 @@ async function read(path: string, init?: RequestInit): Promise<SessionState> {
 
 export const fetchSessionState = () => read("/v2/me/session");
 
-export const pingActivity = () => read("/v2/me/activity", { method: "POST" });
+export const pingActivity = (inputAgeMs: number) =>
+	read("/v2/me/activity", {
+		body: JSON.stringify({ input_age_ms: Math.round(inputAgeMs) }),
+		headers: { "Content-Type": "application/json" },
+		method: "POST",
+	});
