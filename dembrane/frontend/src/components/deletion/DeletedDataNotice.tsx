@@ -27,7 +27,7 @@ const Words = () => {
 	if (!useDeletionCatalog()) return null;
 	return (
 		<Alert color="gray" data-testid="deleted-data-notice">
-			<Trans>Built partly on data that has since been deleted.</Trans>
+			<Trans>Partly built on data that has since been deleted.</Trans>
 		</Alert>
 	);
 };

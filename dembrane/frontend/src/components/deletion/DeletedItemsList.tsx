@@ -1,5 +1,5 @@
 import { t } from "@lingui/core/macro";
-import { Plural, Trans } from "@lingui/react/macro";
+import { Trans } from "@lingui/react/macro";
 import {
 	Badge,
 	Button,
@@ -79,7 +79,6 @@ export const DeletedItemsList = ({ scope }: { scope: Scope }) => {
 
 	const pages = data ? Math.ceil(data.total / data.page_size) : 0;
 	const name = destroying?.name || destroying?.id;
-	const backupDays = data?.backup_retention_days ?? 0;
 	// One undo per bulk delete, on its first row of the page.
 	const undoRows = new Map<string, string>();
 	for (const item of data?.items ?? [])
@@ -99,7 +98,7 @@ export const DeletedItemsList = ({ scope }: { scope: Scope }) => {
 				{data?.mode === "report" && (
 					<Text size="sm">
 						<Trans>
-							Permanent deletion is not switched on yet. Deleted items are kept.
+							Deleted items are kept until permanent deletion is switched on.
 						</Trans>
 					</Text>
 				)}
@@ -116,9 +115,10 @@ export const DeletedItemsList = ({ scope }: { scope: Scope }) => {
 			{data?.items.map((item) => (
 				<Paper withBorder p="sm" key={item.id} data-testid="deleted-item">
 					<Group justify="space-between" align="center" gap="sm">
-						<Stack gap={2} style={{ flex: 1, minWidth: 0 }}>
-							<Group gap="xs" wrap="nowrap">
-								<Text size="sm" truncate>
+						{/* The buttons go below once the name and dates need the width. */}
+						<Stack gap={2} style={{ flex: "1 1 16rem", minWidth: 0 }}>
+							<Group gap="xs">
+								<Text size="sm" style={{ overflowWrap: "anywhere" }}>
 									{item.name || item.id}
 								</Text>
 								<Badge size="xs" variant="light" color="gray">
@@ -173,25 +173,24 @@ export const DeletedItemsList = ({ scope }: { scope: Scope }) => {
 				title={t`Delete permanently`}
 				message={
 					destroying?.type === "conversation" ? (
-						<Trans>
-							{name} and the reports and analysis made from it will be deleted
-							for good. This cannot be undone.
-						</Trans>
+						<>
+							<Trans>
+								{name}, its recording and its transcript will be deleted for
+								good. This cannot be undone.
+							</Trans>
+							{destroying.with_reports && (
+								<>
+									{" "}
+									<Trans>Reports that used it are deleted too.</Trans>
+								</>
+							)}
+						</>
 					) : (
 						<Trans>
 							{name} and everything in it will be deleted for good. This cannot
 							be undone.
 						</Trans>
 					)
-				}
-				detail={
-					<Text size="sm">
-						<Plural
-							value={backupDays}
-							one="Copies in backups expire # day later."
-							other="Copies in backups expire # days later."
-						/>
-					</Text>
 				}
 				confirmLabel={<Trans>Delete permanently</Trans>}
 				confirmColor="red"

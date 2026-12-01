@@ -9,7 +9,6 @@ import {
 	NumberInput,
 	Radio,
 	Stack,
-	Text,
 	Title,
 } from "@mantine/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -112,26 +111,22 @@ const ShorterWindow = ({
 		{mode === "execute" ? (
 			days === 0 ? (
 				<Trans>
-					A shorter window also applies to items that are already deleted. All
-					of them will be permanently deleted within a day.
+					All deleted items will be deleted permanently within a day.
 				</Trans>
 			) : (
 				<Plural
 					value={days}
-					one="A shorter window also applies to items that are already deleted. Those deleted more than # day ago will be permanently deleted within a day."
-					other="A shorter window also applies to items that are already deleted. Those deleted more than # days ago will be permanently deleted within a day."
+					one="Items deleted more than # day ago will be deleted permanently within a day."
+					other="Items deleted more than # days ago will be deleted permanently within a day."
 				/>
 			)
 		) : days === 0 ? (
-			<Trans>
-				A shorter window also applies to items that are already deleted. None of
-				them can be restored.
-			</Trans>
+			<Trans>Deleted items can no longer be restored.</Trans>
 		) : (
 			<Plural
 				value={days}
-				one="A shorter window also applies to items that are already deleted. Those deleted more than # day ago can no longer be restored."
-				other="A shorter window also applies to items that are already deleted. Those deleted more than # days ago can no longer be restored."
+				one="Items deleted more than # day ago can no longer be restored."
+				other="Items deleted more than # days ago can no longer be restored."
 			/>
 		)}
 	</Alert>
@@ -167,7 +162,7 @@ export const GraceSetting = ({ orgId }: { orgId: string }) => {
 			</Title>
 			<NumberInput
 				label={<Trans>Days before a deleted item is deleted permanently</Trans>}
-				description={t`0 to 30. With 0 nothing can be restored.`}
+				description={t`0 to 30 days.`}
 				min={0}
 				max={30}
 				allowDecimal={false}
@@ -176,14 +171,8 @@ export const GraceSetting = ({ orgId }: { orgId: string }) => {
 				value={value}
 				onChange={setEdited}
 			/>
-			{typeof value === "number" && valid && value < data.grace_days ? (
+			{typeof value === "number" && valid && value < data.grace_days && (
 				<ShorterWindow days={value} mode={data.mode} />
-			) : (
-				<Text size="sm">
-					<Trans>
-						A change also applies to items that are already deleted.
-					</Trans>
-				</Text>
 			)}
 			<Group>
 				<Button

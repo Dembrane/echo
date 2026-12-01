@@ -1365,7 +1365,6 @@
     "This claim has not been fact-checked.": "Toto tvrzení nebylo ověřeno.",
     "This conversation is no longer available": "Tento rozhovor už není k dispozici",
     "This conversation is text only, so there is no audio to download": "Tento rozhovor je pouze textový, takže k němu není žádný zvuk ke stažení",
-    "This deletes the project and all the data in it. Are you absolutely sure?": "Tím se smaže projekt a všechna jeho data. Jste si naprosto jistí?",
     "This deployment shows up to {applied} edges.": "Toto nasazení zobrazuje až {applied} hran.",
     "This deployment shows up to {applied} nodes.": "Toto nasazení zobrazuje až {applied} uzlů.",
     "This field already holds the proposed value.": "Toto pole již navrženou hodnotu obsahuje.",
@@ -1905,7 +1904,8 @@
     "€20 / seat / month": "€20 / místo / měsíc",
     "€75 / seat / month": "€75 / místo / měsíc",
     "€{0} each, beyond the included {1}": "€{0} za každého nad rámec zahrnutých {1}",
-    "€{0} per extra participant": "€{0} za dalšího účastníka"
+    "€{0} per extra participant": "€{0} za dalšího účastníka",
+    "This deletes the project and all the data in it.": "Tímto se smaže projekt i všechna data v něm."
   },
   "de-DE": {
     " · failed": "· fehlgeschlagen",
@@ -3749,7 +3749,6 @@
     "This claim has not been fact-checked.": "Diese Behauptung wurde nicht auf ihren Wahrheitsgehalt geprüft.",
     "This conversation is no longer available": "Dieses Gespräch ist nicht mehr verfügbar",
     "This conversation is text only, so there is no audio to download": "Dieses Gespräch enthält nur Text, daher gibt es kein Audio zum Herunterladen",
-    "This deletes the project and all the data in it. Are you absolutely sure?": "Das löscht das Projekt und alle Daten darin. Bist du ganz sicher?",
     "This deployment shows up to {applied} edges.": "Diese Bereitstellung zeigt bis zu {applied} Kanten.",
     "This deployment shows up to {applied} nodes.": "Diese Bereitstellung zeigt bis zu {applied} Knoten.",
     "This field already holds the proposed value.": "Dieses Feld enthält bereits den vorgeschlagenen Wert.",
@@ -4509,7 +4508,8 @@
     "€20 / seat / month": "20 € / Sitz / Monat",
     "€75 / seat / month": "75 € / Sitz / Monat",
     "€{0} each, beyond the included {1}": "je {0} €, über die enthaltenen {1} hinaus",
-    "€{0} per extra participant": "{0} € pro weiterem Teilnehmer"
+    "€{0} per extra participant": "{0} € pro weiterem Teilnehmer",
+    "This deletes the project and all the data in it.": "Damit werden das Projekt und alle darin enthaltenen Daten gelöscht."
   },
   "es-ES": {
     " · failed": "· con error",
@@ -6240,7 +6240,6 @@
     "This claim has not been fact-checked.": "Esta afirmación no ha sido verificada.",
     "This conversation is no longer available": "Esta conversación ya no está disponible",
     "This conversation is text only, so there is no audio to download": "Esta conversación es solo de texto, así que no hay audio para descargar",
-    "This deletes the project and all the data in it. Are you absolutely sure?": "Esto elimina el proyecto y todos sus datos. ¿Está completamente seguro?",
     "This deployment shows up to {applied} edges.": "Este despliegue muestra hasta {applied} conexiones.",
     "This deployment shows up to {applied} nodes.": "Este despliegue muestra hasta {applied} nodos.",
     "This field already holds the proposed value.": "Este campo ya tiene el valor propuesto.",
@@ -6933,7 +6932,8 @@
     "€20 / seat / month": "20 € / asiento / mes",
     "€75 / seat / month": "75 € / asiento / mes",
     "€{0} each, beyond the included {1}": "€{0} por persona, además de los {1} incluidos",
-    "€{0} per extra participant": "€{0} por participante adicional"
+    "€{0} per extra participant": "€{0} por participante adicional",
+    "This deletes the project and all the data in it.": "Esto elimina el proyecto y todos los datos que contiene."
   },
   "fr-FR": {
     " · failed": "· échec",
@@ -8620,7 +8620,6 @@
     "This claim has not been fact-checked.": "Cette affirmation n'a pas été vérifiée.",
     "This conversation is no longer available": "Cette conversation n'est plus disponible",
     "This conversation is text only, so there is no audio to download": "Cette conversation est uniquement textuelle, il n'y a donc aucun fichier audio à télécharger",
-    "This deletes the project and all the data in it. Are you absolutely sure?": "Le projet et toutes ses données seront supprimés. Êtes-vous absolument sûr ?",
     "This deployment shows up to {applied} edges.": "Ce déploiement affiche jusqu'à {applied} liens.",
     "This deployment shows up to {applied} nodes.": "Ce déploiement affiche jusqu'à {applied} nœuds.",
     "This field already holds the proposed value.": "Ce champ contient déjà la valeur proposée.",
@@ -9298,7 +9297,8 @@
     "€20 / seat / month": "20 € / siège / mois",
     "€75 / seat / month": "75 € / siège / mois",
     "€{0} each, beyond the included {1}": "{0} € chacun, au-delà des {1} inclus",
-    "€{0} per extra participant": "{0} € par participant supplémentaire"
+    "€{0} per extra participant": "{0} € par participant supplémentaire",
+    "This deletes the project and all the data in it.": "Cela supprime le projet et toutes les données qu’il contient."
   },
   "it-IT": {
     " · failed": "· non riuscito",
@@ -11028,7 +11028,6 @@
     "This claim has not been fact-checked.": "Questa affermazione non è stata verificata.",
     "This conversation is no longer available": "Questa conversazione non è più disponibile",
     "This conversation is text only, so there is no audio to download": "Questa conversazione è solo testo, quindi non c'è audio da scaricare",
-    "This deletes the project and all the data in it. Are you absolutely sure?": "Questo elimina il progetto e tutti i suoi dati. Sei assolutamente sicuro?",
     "This deployment shows up to {applied} edges.": "Questa distribuzione mostra fino a {applied} collegamenti.",
     "This deployment shows up to {applied} nodes.": "Questa distribuzione mostra fino a {applied} nodi.",
     "This field already holds the proposed value.": "Questo campo contiene già il valore proposto.",
@@ -11711,7 +11710,8 @@
     "€20 / seat / month": "20 € / posto / mese",
     "€75 / seat / month": "75 € / posto / mese",
     "€{0} each, beyond the included {1}": "€{0} ciascuno, oltre ai {1} inclusi",
-    "€{0} per extra participant": "€{0} per ogni partecipante extra"
+    "€{0} per extra participant": "€{0} per ogni partecipante extra",
+    "This deletes the project and all the data in it.": "In questo modo vengono eliminati il progetto e tutti i dati che contiene."
   },
   "nl-NL": {
     " · failed": "· mislukt",
@@ -12152,7 +12152,6 @@
     "This claim has not been fact-checked.": "Deze bewering is nog niet gecheckt op feiten.",
     "This conversation is no longer available": "Dit gesprek is niet meer beschikbaar",
     "This conversation is text only, so there is no audio to download": "Dit gesprek bevat alleen tekst, dus er is geen audio om te downloaden",
-    "This deletes the project and all the data in it. Are you absolutely sure?": "Dit verwijdert het project en alle gegevens erin. Weet je het heel zeker?",
     "This deployment shows up to {applied} edges.": "Deze implementatie toont maximaal {applied} randen.",
     "This deployment shows up to {applied} nodes.": "Deze implementatie toont maximaal {applied} knooppunten.",
     "This file is {file} long. Files can be at most {limit} long on the free plan.": "Dit bestand is {file} lang. Bestanden mogen maximaal {limit} lang zijn met het Free-abonnement.",
@@ -12376,7 +12375,8 @@
     "{total, plural, one {{done} of # conversation} other {{done} of # conversations}}": "{total, plural, one {{done} van # gesprek} other {{done} van # gesprekken}}",
     "{translated} of {total} translated, {failed} could not be translated": "{translated} van {total} vertaald, {failed} kon niet worden vertaald",
     "{used} of {limit}": "{used} van {limit}",
-    "{validated} validated": "{validated} gevalideerd"
+    "{validated} validated": "{validated} gevalideerd",
+    "This deletes the project and all the data in it.": "Hiermee verwijder je het project en alle gegevens erin."
   },
   "uk-UA": {
     " · failed": "· не вдалося",
@@ -14116,7 +14116,6 @@
     "This claim has not been fact-checked.": "Це твердження ще не перевірено на достовірність.",
     "This conversation is no longer available": "Ця розмова більше недоступна",
     "This conversation is text only, so there is no audio to download": "Ця розмова лише текстова, тому аудіозапису для завантаження немає",
-    "This deletes the project and all the data in it. Are you absolutely sure?": "Це видалить проєкт і всі дані в ньому. Ви точно впевнені?",
     "This deployment shows up to {applied} edges.": "У цьому розгортанні показується до {applied} ребер.",
     "This deployment shows up to {applied} nodes.": "У цьому розгортанні показується до {applied} вузлів.",
     "This field already holds the proposed value.": "Це поле вже містить запропоноване значення.",
@@ -14819,6 +14818,7 @@
     "€20 / seat / month": "€20 / місце / місяць",
     "€75 / seat / month": "€75 / місце / місяць",
     "€{0} each, beyond the included {1}": "€{0} за кожного понад {1} включених",
-    "€{0} per extra participant": "€{0} за додаткового учасника"
+    "€{0} per extra participant": "€{0} за додаткового учасника",
+    "This deletes the project and all the data in it.": "Це видаляє проєкт і всі дані в ньому."
   }
 }

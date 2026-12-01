@@ -16202,8 +16202,12 @@ msgid "This conversation is text only, so there is no audio to download"
 msgstr "Cette conversation est uniquement textuelle, il n'y a donc aucun fichier audio à télécharger"
 
 #: src/components/project/ProjectDangerZone.tsx:192
-msgid "This deletes the project and all the data in it. Are you absolutely sure?"
-msgstr "Le projet et toutes ses données seront supprimés. Êtes-vous absolument sûr ?"
+msgid "This deletes the project and all the data in it."
+msgstr "Cela supprime le projet et toutes les données qu’il contient."
+
+#: src/components/project/ProjectDangerZone.tsx:192
+#~ msgid "This deletes the project and all the data in it. Are you absolutely sure?"
+#~ msgstr "Le projet et toutes ses données seront supprimés. Êtes-vous absolument sûr ?"
 
 #: src/components/map/panels/BudgetStates.tsx:58
 msgid "This deployment can open maps with up to {maximumCount} arguments."

@@ -25,10 +25,10 @@ const api = vi.hoisted(() => ({
 	destroy: vi.fn(),
 	notices: vi.fn(),
 	orgSettings: vi.fn(),
-	setGraceDays: vi.fn(),
 	recentlyDeleted: vi.fn(),
 	restore: vi.fn(),
 	restoreBatch: vi.fn(),
+	setGraceDays: vi.fn(),
 	workspaceSettings: vi.fn(),
 }));
 
@@ -237,7 +237,7 @@ describe("the undo window", () => {
 		expect(screen.queryByRole("alert")).toBeNull();
 		fireEvent.change(field, { target: { value: "2" } });
 		expect(screen.getByRole("alert").textContent).toContain(
-			"Those deleted more than 2 days ago will be permanently deleted within a day.",
+			"Items deleted more than 2 days ago will be deleted permanently within a day.",
 		);
 		fireEvent.change(field, { target: { value: "30" } });
 		expect(screen.queryByRole("alert")).toBeNull();
@@ -258,7 +258,7 @@ describe("the notice beside what was built on deleted data", () => {
 		await waitFor(() =>
 			expect(
 				screen.getAllByText(
-					"Built partly on data that has since been deleted.",
+					"Partly built on data that has since been deleted.",
 				),
 			).toHaveLength(1),
 		);
@@ -294,6 +294,29 @@ describe("recently deleted", () => {
 		await waitFor(() =>
 			expect(api.restore).toHaveBeenCalledWith({ workspaceId: "w1" }, item),
 		);
+	});
+
+	it.each([
+		[false, "will be deleted for good. This cannot be undone."],
+		[true, "This cannot be undone. Reports that used it are deleted too."],
+	])("confirms what goes, reports ticked: %s", async (with_reports, words) => {
+		api.recentlyDeleted.mockResolvedValue({
+			...page("execute"),
+			items: [{ ...item, with_reports }],
+		});
+		show(<DeletedItemsList scope={{ workspaceId: "w1" }} />);
+		fireEvent.click(
+			await screen.findByRole("button", { name: "Delete permanently" }),
+		);
+		const dialog = await screen.findByRole("dialog");
+		expect(dialog.textContent).toContain(
+			"Over de kade, its recording and its transcript will be deleted for good.",
+		);
+		expect(dialog.textContent).toContain(words);
+		expect(dialog.textContent?.includes("Reports that used it")).toBe(
+			with_reports,
+		);
+		expect(dialog.textContent).not.toContain("analysis");
 	});
 
 	it("offers no permanent delete where it is not switched on", async () => {

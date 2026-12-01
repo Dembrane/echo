@@ -234,7 +234,7 @@ export function destructionService(d: DestructionDeps) {
           where p.workspace_id = ${workspaceId} and not p.is_sample and p.deleted_at is null
             and c.deleted_at is not null and c.source is distinct from ${METERING_SOURCE}
         )
-        select i.*, r.status, r.batch_id, r.trigger,
+        select i.*, r.status, r.batch_id, r.trigger, r.with_reports,
           coalesce(nullif(u.display_name, ''), u.email) as deleted_by_name
         from items i
         left join destruction_record r on r.object_type = i.type and r.object_id = i.id
@@ -259,6 +259,7 @@ export function destructionService(d: DestructionDeps) {
           destroy_after: deadline(r.deleted_at as string, grace).toISOString(),
           deleted_by_name: (r.deleted_by_name as string | null) ?? null,
           batch_id: r.trigger === "bulk" ? (r.batch_id as string) : null,
+          with_reports: r.with_reports === true,
           destroying: r.status === "destroying",
         })),
       };

@@ -69,6 +69,7 @@ interface Reply {
     deleted_at: string;
     destroy_after: string;
     destroying: boolean;
+    with_reports?: boolean;
   }[];
   readonly projects: { id: string }[];
   readonly tags: { id: string }[];
@@ -924,6 +925,9 @@ run("permanent deletion", () => {
       where id = ${d.early}`;
     const res = await call(anne, "DELETE", `/api/conversations/${c.id}?delete_reports=true`);
     expect(res.status).toBe(200);
+    // The permanent delete confirmation says the reports go too.
+    const listed = await call(anne, "GET", `${base()}/recently-deleted`);
+    expect(listed.data.items.find((i) => i.id === c.id)?.with_reports).toBe(true);
     await backdate("conversation", c.id, 8);
     expect((await record(c.id))?.with_reports).toBe(true);
     // Asking again cannot change the choice.

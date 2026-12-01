@@ -15,6 +15,7 @@ import { DatePickerInput } from "@mantine/dates";
 import { useQuery } from "@tanstack/react-query";
 import { addDays } from "date-fns";
 import { useState } from "react";
+import { ScrollTable } from "@/components/common/ScrollTable";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import {
 	deletionApi,
@@ -46,16 +47,9 @@ export const DeletionLog = ({ scope }: { scope: Scope }) => {
 
 	return (
 		<Stack gap="sm" data-testid="deletion-log">
-			<Stack gap={4}>
-				<Title order={5}>
-					<Trans>Deletion log</Trans>
-				</Title>
-				<Text size="sm">
-					<Trans>
-						Each statement lists everything removed by the same deletion.
-					</Trans>
-				</Text>
-			</Stack>
+			<Title order={5}>
+				<Trans>Deletion log</Trans>
+			</Title>
 			<Group gap="sm" align="flex-end">
 				<DatePickerInput
 					label={<Trans>From</Trans>}
@@ -68,7 +62,7 @@ export const DeletionLog = ({ scope }: { scope: Scope }) => {
 					w={160}
 				/>
 				<DatePickerInput
-					label={<Trans>To</Trans>}
+					label={<Trans context="deletion log filter">To</Trans>}
 					value={to}
 					onChange={(v) => {
 						setTo(v);
@@ -78,7 +72,7 @@ export const DeletionLog = ({ scope }: { scope: Scope }) => {
 					w={160}
 				/>
 				<Select
-					label={<Trans>Type</Trans>}
+					label={<Trans context="deletion log filter">Type</Trans>}
 					placeholder={t`All types`}
 					data={[
 						{ label: t`Conversation`, value: "conversation" },
@@ -112,7 +106,7 @@ export const DeletionLog = ({ scope }: { scope: Scope }) => {
 				</Text>
 			)}
 			{data && data.records.length > 0 && (
-				<Table.ScrollContainer minWidth={720}>
+				<ScrollTable minWidth={720}>
 					<Table verticalSpacing="xs">
 						<Table.Thead>
 							<Table.Tr>
@@ -126,7 +120,8 @@ export const DeletionLog = ({ scope }: { scope: Scope }) => {
 									<Trans>Requested by</Trans>
 								</Table.Th>
 								<Table.Th>
-									<Trans>Statement</Trans>
+									{/* The document; the analysis screen has its own "Statement". */}
+									<Trans context="deletion statement">Statement</Trans>
 								</Table.Th>
 							</Table.Tr>
 						</Table.Thead>
@@ -186,7 +181,7 @@ export const DeletionLog = ({ scope }: { scope: Scope }) => {
 							))}
 						</Table.Tbody>
 					</Table>
-				</Table.ScrollContainer>
+				</ScrollTable>
 			)}
 			{pages > 1 && (
 				<Pagination total={pages} value={page} onChange={setPage} />

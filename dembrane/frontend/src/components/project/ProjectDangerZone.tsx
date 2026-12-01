@@ -189,7 +189,7 @@ export const ProjectDangerZone = ({ project }: { project: Project }) => {
 				onClose={closeFinalDelete}
 				title={t`Delete project`}
 				data-testid="project-delete-final-modal"
-				message={t`This deletes the project and all the data in it. Are you absolutely sure?`}
+				message={t`This deletes the project and all the data in it.`}
 				confirmLabel={<Trans>Delete project</Trans>}
 				confirmColor="red"
 				loading={deleteProjectByIdMutation.isPending}

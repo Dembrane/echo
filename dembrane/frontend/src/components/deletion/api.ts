@@ -26,6 +26,8 @@ export interface DeletedItem {
 	deleted_by_name: string | null;
 	/** Set when the item went in a bulk delete, which can be undone as one. */
 	batch_id?: string | null;
+	/** A conversation deleted with "Also delete reports that used it" ticked. */
+	with_reports?: boolean;
 	destroying: boolean;
 }
 
