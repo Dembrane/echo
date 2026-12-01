@@ -181,7 +181,7 @@ export function roleHas(
  * The role stored under one of the organisation's own roles, which only a release without
  * custom roles reads: observer, or billing, when everything it allows is within the custom
  * set, so rolling back narrows the holder. A set no built-in role fits within is stored as
- * the holder's standing, which a rollback widens to (see migration 0060).
+ * the holder's standing, which a rollback widens to (see migration 0061).
  */
 export function roleUnderCustom<S extends "member" | "external">(
   standing: S,
