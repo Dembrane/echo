@@ -6,7 +6,7 @@ import { schema } from "@dembrane/db";
 import { generateRandomString, symmetricDecrypt, symmetricEncrypt } from "better-auth/crypto";
 import { and, eq } from "drizzle-orm";
 import type { Auth } from "./auth";
-import { endLapsedBackupSessions } from "./sso/backup";
+import { endLapsedBackup } from "./sso/backup";
 
 const { auth_user, auth_account, auth_session, auth_two_factor, directus_users } = schema;
 
@@ -146,7 +146,7 @@ export function identityAccount(auth: Pick<Auth, "$context">, db: Db) {
           .update(directus_users)
           .set({ tfa_secret: null })
           .where(eq(directus_users.id, userId));
-        await endLapsedBackupSessions(tx, userId);
+        await endLapsedBackup(tx, userId, "two_step");
       });
       return "ok";
     },

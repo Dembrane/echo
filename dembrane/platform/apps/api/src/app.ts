@@ -8,7 +8,7 @@ import {
   onboardingSignals,
   queueJobs,
 } from "@dembrane/accounts";
-import { agentAccessRoutes, revokeAccessOfUsers } from "@dembrane/agent-access";
+import { agentAccessRoutes } from "@dembrane/agent-access";
 import { agenticRoutes } from "@dembrane/agentic";
 import { analysisRoutes, analysisRuntime, clientOf } from "@dembrane/analysis";
 import { posthogCapture } from "@dembrane/analytics";
@@ -264,10 +264,7 @@ export function buildApp(deps: Deps) {
       inviteSecret: deps.config.account.inviteHashSecret,
       logos: { objects: deps.files, location: deps.config.files.directusLocation },
       onProjectCreated: onboarding.projectCreated,
-      signIn: {
-        ...signInSetup(deps.auth, { callbackOrigin: signInCallbackOrigin(deps.config) }),
-        revokeAgentAccess: revokeAccessOfUsers,
-      },
+      signIn: signInSetup(deps.auth, { callbackOrigin: signInCallbackOrigin(deps.config) }),
     }),
   );
   app.route("/", billingRoutes(deps));

@@ -1,5 +1,5 @@
 import { ORG_MANAGERS } from "@dembrane/access";
-import { normalizeDomain } from "@dembrane/auth";
+import { normalizeDomain, revokeAccessOfUsers } from "@dembrane/auth";
 import {
   BadRequestError,
   ConflictError,
@@ -101,7 +101,7 @@ export function signInService(deps: TenancyDeps) {
       c.ownersKeepPassword,
     );
     await endSessionsNotThrough(tx, users, c.tenantId);
-    await setup().revokeAgentAccess(tx, users, clock(deps));
+    await revokeAccessOfUsers(tx, users, clock(deps));
   }
 
   const domainView = (d: DomainRow) => ({

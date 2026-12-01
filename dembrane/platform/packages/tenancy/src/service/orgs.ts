@@ -13,7 +13,7 @@ import {
   isFreeTier,
   usedThisPeriod,
 } from "@dembrane/allowance";
-import { endLapsedBackupSessions } from "@dembrane/auth";
+import { endLapsedBackup } from "@dembrane/auth";
 import {
   BadRequestError,
   ConflictError,
@@ -96,9 +96,10 @@ const ORG_ROLES = new Set(["member", "admin", "billing", "owner"]);
 const MANAGERS = ORG_MANAGERS;
 
 /** An owner's password may have been their only way past a required Microsoft sign-in. */
-async function endOwnerBackup(tx: Conn, appUserId: string) {
+async function endOwnerBackup(tx: Conn, orgId: string, appUserId: string, now: Date) {
   const person = await appUser(tx, appUserId);
-  if (person?.directus_user_id) await endLapsedBackupSessions(tx, person.directus_user_id);
+  if (person?.directus_user_id)
+    await endLapsedBackup(tx, person.directus_user_id, { ownerOf: orgId }, now);
 }
 
 export function orgService(deps: TenancyDeps) {
@@ -688,7 +689,8 @@ export function orgService(deps: TenancyDeps) {
       const now = clock(deps);
       await db.transaction(async (tx) => {
         await updateOrgMembership(tx, target.id, { role, updated_at: iso(now) });
-        if (target.role === "owner" && role !== "owner") await endOwnerBackup(tx, userId);
+        if (target.role === "owner" && role !== "owner")
+          await endOwnerBackup(tx, orgId, userId, now);
         if (userId !== member.appUserId) {
           const orgName = (await orgById(tx, orgId))?.name || "your organisation";
           await emit(tx, now, userId, {
@@ -737,7 +739,7 @@ export function orgService(deps: TenancyDeps) {
       }
       const affected = await db.transaction(async (tx) => {
         await updateOrgMembership(tx, target.id, { deleted_at: iso(now), updated_at: iso(now) });
-        if (target.role === "owner") await endOwnerBackup(tx, userId);
+        if (target.role === "owner") await endOwnerBackup(tx, orgId, userId, now);
         const rows = await softDeleteMembershipsInOrg(tx, orgId, userId, iso(now));
         const wsIds = [...new Set(rows.map((r) => r.workspace_id))];
         for (const a of await distinctAccountsOf(tx, wsIds)) await reconcileSeats(deps.jobs, tx, a);

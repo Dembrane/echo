@@ -1,17 +1,10 @@
 import type { AccessStore } from "@dembrane/access";
 import type { SignInSetup } from "@dembrane/auth";
 import type { Db } from "@dembrane/db";
-import type { Conn } from "./db";
 import type { JobSink } from "./jobs";
 import type { LogoStore } from "./logos";
 
 /** Everything the tenancy namespace needs, built once by the app and replaced by fakes in tests. */
-/** What managing an organisation's Microsoft sign-in needs from outside tenancy. */
-export interface TenancySignIn extends SignInSetup {
-  /** Ends outside agents' access to these accounts, in the caller's transaction. */
-  revokeAgentAccess(db: Conn, userIds: readonly string[], now: Date): Promise<void>;
-}
-
 export interface TenancyDeps {
   readonly db: Db;
   /** Reads access decisions from; the Drizzle store in the app, the memory twin in tests. */
@@ -25,7 +18,7 @@ export interface TenancyDeps {
   readonly logos?: LogoStore;
   readonly now?: () => Date;
   /** Managing an organisation's Microsoft sign-in. Without it, those routes answer 503. */
-  readonly signIn?: TenancySignIn;
+  readonly signIn?: SignInSetup;
   /**
    * Called once a project is created in a workspace: customer accounts mark "Create a
    * project" done. It must never throw; the project exists.

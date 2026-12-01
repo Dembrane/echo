@@ -3,7 +3,7 @@ export { AUTH_CLIENT_IP_HEADER, type Auth, type AuthOptions, createAuth } from "
 export type { OrgSignInEvent, OrgSignInOptions } from "./org-sign-in";
 export { DEVICE_ID_HEADER, type Overlap } from "./overlap";
 export { type SignInSetup, signInSetup } from "./sso/admin";
-export { endLapsedBackupSessions } from "./sso/backup";
+export { type BackupLoss, endLapsedBackup } from "./sso/backup";
 export {
   connectionOfOrg,
   domainOfEmail,
@@ -14,4 +14,5 @@ export {
   verifiedDomainsOf,
 } from "./sso/domains";
 export type { SsoError } from "./sso/entra";
+export { revokeAccessOfUsers } from "./sso/revoke-agents";
 export { syncIdentitiesFromDirectus } from "./sync";

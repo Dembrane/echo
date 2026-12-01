@@ -11,7 +11,6 @@ import {
 import { createHmac } from "node:crypto";
 import { DrizzleAccessStore, DrizzleStaffAudit } from "@dembrane/access";
 import { codeSignInGate, invitationGate } from "@dembrane/accounts";
-import { revokeAccessOfUsers } from "@dembrane/agent-access";
 import {
   createAuth,
   DEVICE_ID_HEADER,
@@ -171,18 +170,15 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
         jobs,
         dashboardUrl: DASHBOARD,
         inviteSecret: "invite-secret-for-tests",
-        signIn: {
-          ...signInSetup(auth, {
-            authority: entra.url,
-            txtRecords: async (name) => {
-              if (dnsDown) throw new Error("dns timeout");
-              const records = dns.get(name) ?? [];
-              await duringLookup?.();
-              return records;
-            },
-          }),
-          revokeAgentAccess: revokeAccessOfUsers,
-        },
+        signIn: signInSetup(auth, {
+          authority: entra.url,
+          txtRecords: async (name) => {
+            if (dnsDown) throw new Error("dns timeout");
+            const records = dns.get(name) ?? [];
+            await duringLookup?.();
+            return records;
+          },
+        }),
       }),
     );
     app.route(
@@ -1946,7 +1942,7 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
     const member = (o: Configured, who: Person) =>
       `/api/v2/orgs/${o.orgId}/members/${who.appUserId}`;
 
-    test("by turning two-step off is signed out of their password sessions", async () => {
+    test("by turning two-step off loses password sessions and agent access", async () => {
       const o = await configured("unstepped");
       const codesOf = await twoStepWithCodes(o.owner);
       const second = await anotherOwner(o, "second-owner");
@@ -1954,10 +1950,13 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
       const password = await withPassword(o.owner, codesOf);
       const elsewhere = (await microsoft(o.owner.email)).browser;
       const other = await withPassword(second.who, second.codes);
+      const grant = await grantAgent(o.owner);
+      const others = await grantAgent(second.who);
 
       const wrong = await authPost(password, "/two-factor/disable", { password: "not-it" });
       expect(wrong.status).toBe(400);
       expect(await signedInAs(password)).toBe(o.owner.email);
+      expect(await agentLive(grant)).toBe(true);
 
       const off = await authPost(password, "/two-factor/disable", { password: PASSWORD });
       expect(off.status).toBe(200);
@@ -1965,6 +1964,8 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
       expect(await signedInAs(elsewhere)).toBe(o.owner.email);
       expect(await signedInAs(other)).toBe(second.who.email);
       expect(await signedInAs(o.adminBrowser)).toBe(o.manager.email);
+      expect(await agentLive(grant)).toBe(false);
+      expect(await agentLive(others)).toBe(true);
     });
 
     test("through the dashboard's two-step setting too", async () => {
@@ -1978,13 +1979,15 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
       await authPost(password, "/two-factor/verify-totp", { code: totp(secret) });
       expect(await signedInAs(password)).toBe(o.owner.email);
       const elsewhere = (await microsoft(o.owner.email)).browser;
+      const grant = await grantAgent(o.owner);
 
       expect(await identity.disableTotp(o.owner.id, totp(secret))).toBe("ok");
       expect(await signedInAs(password)).toBeNull();
       expect(await signedInAs(elsewhere)).toBe(o.owner.email);
+      expect(await agentLive(grant)).toBe(false);
     });
 
-    test("by no longer being an owner is signed out of their password sessions", async () => {
+    test("by no longer being an owner loses password sessions and agent access", async () => {
       const o = await configured("demoted");
       const codesOf = await twoStepWithCodes(o.owner);
       const second = await anotherOwner(o, "second-owner");
@@ -1992,15 +1995,19 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
       const password = await withPassword(o.owner, codesOf);
       const elsewhere = (await microsoft(o.owner.email)).browser;
       const other = await withPassword(second.who, second.codes);
+      const grant = await grantAgent(o.owner);
+      const others = await grantAgent(second.who);
 
       const changed = await call(other, "PATCH", member(o, o.owner), { role: "admin" });
       expect(changed.status).toBe(200);
       expect(await signedInAs(password)).toBeNull();
       expect(await signedInAs(elsewhere)).toBe(o.owner.email);
       expect(await signedInAs(other)).toBe(second.who.email);
+      expect(await agentLive(grant)).toBe(false);
+      expect(await agentLive(others)).toBe(true);
     });
 
-    test("by being removed, or by leaving, is signed out of their password sessions", async () => {
+    test("by being removed, or by leaving, loses password sessions and agent access", async () => {
       const o = await configured("departing");
       const codesOf = await twoStepWithCodes(o.owner);
       const second = await anotherOwner(o, "second-owner");
@@ -2009,16 +2016,44 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
       const password = await withPassword(o.owner, codesOf);
       const secondBrowser = await withPassword(second.who, second.codes);
       const thirdBrowser = await withPassword(third.who, third.codes);
+      const grants = {
+        removed: await grantAgent(o.owner),
+        left: await grantAgent(second.who),
+        staying: await grantAgent(third.who),
+      };
 
       const removed = await call(secondBrowser, "DELETE", member(o, o.owner));
       expect(removed.status).toBe(200);
       expect(await signedInAs(password)).toBeNull();
       expect(await signedInAs(secondBrowser)).toBe(second.who.email);
+      expect(await agentLive(grants.removed)).toBe(false);
+      expect(await agentLive(grants.left)).toBe(true);
 
       const left = await call(secondBrowser, "DELETE", member(o, second.who));
       expect(left.status).toBe(200);
       expect(await signedInAs(secondBrowser)).toBeNull();
       expect(await signedInAs(thirdBrowser)).toBe(third.who.email);
+      expect(await agentLive(grants.left)).toBe(false);
+      expect(await agentLive(grants.staying)).toBe(true);
+    });
+
+    test("without having been an owner there keeps agent access", async () => {
+      const o = await configured("never-owner");
+      await twoStepWithCodes(o.member);
+      const elsewhere = await configured("never-owner-other");
+      await join(elsewhere.orgId, o.member, "owner");
+      await enforce(o);
+      const browser = (await microsoft(o.member.email)).browser;
+      const grant = await grantAgent(o.member);
+
+      // The owner role of an organisation that does not hold the account.
+      const other = (await passwordSignIn(elsewhere.owner.email)).browser;
+      const demoted = await call(other, "PATCH", member(elsewhere, o.member), { role: "member" });
+      expect(demoted.status).toBe(200);
+      expect(await agentLive(grant)).toBe(true);
+      const off = await authPost(browser, "/two-factor/disable", { password: PASSWORD });
+      expect(off.status).toBe(200);
+      expect(await agentLive(grant)).toBe(true);
     });
 
     test("not on a required domain stays signed in", async () => {
@@ -2029,6 +2064,7 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
       await twoStepWithCodes(outside);
       await enforce(o);
       const owner = await withPassword(o.owner, codesOf);
+      const grant = await grantAgent(outside);
       // Marked off for a moment, so that the password alone signs in.
       const mark = (twoFactorEnabled: boolean) =>
         database.db
@@ -2045,6 +2081,7 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
       const changed = await call(owner, "PATCH", member(o, outside), { role: "member" });
       expect(changed.status).toBe(200);
       expect(await signedInAs(browser)).toBe(outside.email);
+      expect(await agentLive(grant)).toBe(true);
     });
   });
 });

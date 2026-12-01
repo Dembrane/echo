@@ -20,7 +20,7 @@ import {
 import { and, eq, inArray, isNull, ne } from "drizzle-orm";
 import { z } from "zod";
 import { DEVICE_ID_HEADER, deviceIdFrom } from "./overlap";
-import { endLapsedBackupSessions } from "./sso/backup";
+import { endLapsedBackup } from "./sso/backup";
 import {
   connectionForEmail,
   connectionOfOrg,
@@ -529,10 +529,11 @@ export function orgSignIn(
         {
           matcher: (context) => context.path === TWO_STEP_OFF_PATH,
           // Better Auth swaps the session for a new one while turning two-step off, so the
-          // sessions end once the request is done. A refused request changes nothing here.
+          // access ends once the request is done. A refused request changes nothing here.
           handler: createAuthMiddleware(async (ctx) => {
+            if (ctx.context.returned instanceof APIError) return;
             const userId = (ctx.context.newSession ?? ctx.context.session)?.user.id;
-            if (userId) await endLapsedBackupSessions(db, userId);
+            if (userId) await db.transaction((tx) => endLapsedBackup(tx, userId, "two_step"));
           }),
         },
       ],
