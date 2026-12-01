@@ -191,7 +191,6 @@ export function orgSignIn(
           body: z.object({
             email: z.string().max(320).optional(),
             orgId: z.uuid().optional(),
-            // Checked against the trusted origins by Better Auth, as every callback URL is.
             callbackURL: z.string(),
             errorCallbackURL: z.string().optional(),
             /** An owner or admin trying the connection; nobody is signed in or created. */
@@ -199,7 +198,15 @@ export function orgSignIn(
           }),
         },
         async (ctx) => {
-          const { email, orgId, test } = ctx.body;
+          const { email, orgId, test, callbackURL, errorCallbackURL } = ctx.body;
+          // Both are redirected to from here, so both must be one of ours. Checked here as
+          // well as by Better Auth, whose check is off outside production builds.
+          for (const url of [callbackURL, errorCallbackURL])
+            if (url && !ctx.context.isTrustedOrigin(url, { allowRelativePaths: true }))
+              throw new APIError("FORBIDDEN", {
+                code: "INVALID_CALLBACK_URL",
+                message: "Invalid callback URL",
+              });
           let connection: SsoConnection | null = null;
           let testUserId: string | null = null;
           if (test) {
@@ -281,8 +288,7 @@ export function orgSignIn(
           if (testUserId) {
             // The test belongs to the admin who started it, still signed in on this browser.
             const found = await getSessionFromCtx(ctx);
-            if (found?.user.id === testUserId)
-              testerAppUserId = await managerOf(orgId, testUserId);
+            if (found?.user.id === testUserId) testerAppUserId = await managerOf(orgId, testUserId);
             if (!testerAppUserId) throw expired();
           }
 
