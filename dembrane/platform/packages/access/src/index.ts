@@ -41,5 +41,6 @@ export {
   type StaffPolicy,
   type StaffSubject,
   staffPoliciesOf,
+  supportName,
 } from "./staff";
 export type { AccessStore, MembershipRow, ProjectRow, WorkspaceRow } from "./store";

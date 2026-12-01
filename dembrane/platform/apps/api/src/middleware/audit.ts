@@ -250,7 +250,8 @@ export function auditMiddleware(deps: Deps): MiddlewareHandler<Env> {
       c,
       at,
       who,
-      "agent",
+      // Staff are recorded as staff through an agent too: who reads the entry decides on that.
+      who?.isStaff ? "staff" : "agent",
       targets,
       {
         action: AGENT_TOOL_ACTIONS[call.tool] ?? `agent.${call.tool.replace(/^dembrane_/, "")}`,

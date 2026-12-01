@@ -76,9 +76,10 @@ const formatTimestamp = (value: string) => {
 const resultLabel = (result: AuditLogEntry["result"]) =>
 	result === "ok" ? t`Succeeded` : result === "denied" ? t`Refused` : t`Failed`;
 
-/** Who acted: the address where one is known, otherwise what kind of caller it was. */
+/** Who acted: the address or name given, otherwise what kind of caller it was. */
 const actorLabel = ({ actor }: AuditLogEntry) => {
 	if (actor.email) return actor.email;
+	if (actor.name) return actor.name;
 	if (actor.kind === "participant") return t`Participant`;
 	if (actor.kind === "system") return t`System`;
 	return t`Unknown`;
@@ -435,7 +436,7 @@ export const AuditLogsCard = () => {
 													>
 														{actorLabel(entry)}
 													</Text>
-													{entry.actor.kind === "staff" ? (
+													{entry.actor.kind === "staff" && !entry.actor.name ? (
 														<Badge variant="light" size="sm">
 															<Trans>dembrane staff</Trans>
 														</Badge>
