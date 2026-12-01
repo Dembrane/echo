@@ -4,8 +4,8 @@ import { I18nProvider } from "@lingui/react";
 import { MantineProvider } from "@mantine/core";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import type { AuditLogEntry } from "@/components/settings/hooks";
 import { AuditLogsCard } from "./AuditLogsCard";
-import type { AuditLogEntry } from "./hooks";
 
 const PROJECT = "0192f5a0-7b1c-7e3a-9c4d-2a5b9d7d0e9d";
 const GONE = "0192f5a0-7b1c-7e3a-9c4d-2a5b11dbf5c4";
@@ -45,7 +45,7 @@ const items = [
 	}),
 ];
 
-vi.mock("./hooks", () => ({
+vi.mock("@/components/settings/hooks", () => ({
 	useAuditLogMetadata: () => ({
 		data: { organisations: [] },
 		isLoading: false,
@@ -96,18 +96,18 @@ const renderCard = () =>
 	);
 
 describe("AuditLogsCard", () => {
-	it("names an object, with its kind and place below", () => {
+	it("names an object, with its kind and place below", async () => {
 		renderCard();
-		const [, named] = screen.getAllByRole("row");
+		const [, named] = await screen.findAllByRole("row");
 		const row = within(named as HTMLElement);
 		expect(row.getByText("Quay plans")).toBeDefined();
 		// The project is the object, so its name is not repeated as the place.
 		expect(row.getByText("Project · Harbour")).toBeDefined();
 	});
 
-	it("tells an object without a name apart by the end of its id", () => {
+	it("tells an object without a name apart by the end of its id", async () => {
 		renderCard();
-		const [, , unnamed] = screen.getAllByRole("row");
+		const [, , unnamed] = await screen.findAllByRole("row");
 		const row = within(unnamed as HTMLElement);
 		expect(row.getByText("Conversation 11dbf5c4")).toBeDefined();
 		expect(row.getByText("Harbour / Quay plans")).toBeDefined();
@@ -118,6 +118,10 @@ describe("AuditLogsCard", () => {
 		renderCard();
 		const [first] = await screen.findAllByRole("article");
 		expect(screen.queryByRole("table")).toBeNull();
+		// The action leads; who, what it was done to and when follow it.
+		expect(first?.textContent).toMatch(
+			/^Change project.*ada@harbour\.example.*Quay plans.*2026/,
+		);
 		const row = within(first as HTMLElement);
 		expect(row.getByText("ada@harbour.example")).toBeDefined();
 		expect(row.getByText("Change project")).toBeDefined();
