@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTimeoutsCatalog } from "@/components/timeouts/i18n";
 import {
 	AbsoluteWarning,
@@ -57,14 +57,16 @@ export function countdown(ms: number): string {
 	return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
+/** Mounted while there is a limit, so a warning has its words by the time it is due. */
+const Worded = ({ children }: { children: ReactNode }) =>
+	useTimeoutsCatalog() ? children : null;
+
 /**
  * Mounted wherever someone is signed in: reports their activity, warns before a time-out
  * and, once the server has ended the session, sends them to the login page.
  */
 export const SessionTimeoutWatcher = () => {
 	const queryClient = useQueryClient();
-	// Loaded with the page, so a warning has its words when it is due.
-	const worded = useTimeoutsCatalog();
 	const tracker = useRef<ActivityTracker | null>(null);
 	const [now, setNow] = useState(() => Date.now());
 	// The sign-in whose end-of-session warning the person has closed.
@@ -164,20 +166,21 @@ export const SessionTimeoutWatcher = () => {
 		void refetch();
 	}, [data, now, refetch]);
 
-	const warning = data ? warningFor(data, now) : null;
-	if (!warning || !worded) return null;
-	const left = countdown(warning.left);
+	if (!data || !limited) return null;
+	const warning = warningFor(data, now);
+	const left = warning ? countdown(warning.left) : "";
 
-	if (warning.kind === "idle")
-		return (
-			<IdleWarning left={left} onStay={() => tracker.current?.pingNow()} />
-		);
-
-	if (seen === data?.absolute_expires_at) return null;
 	return (
-		<AbsoluteWarning
-			left={left}
-			onClose={() => setSeen(data?.absolute_expires_at ?? null)}
-		/>
+		<Worded>
+			{warning?.kind === "idle" && (
+				<IdleWarning left={left} onStay={() => tracker.current?.pingNow()} />
+			)}
+			{warning?.kind === "absolute" && seen !== data.absolute_expires_at && (
+				<AbsoluteWarning
+					left={left}
+					onClose={() => setSeen(data.absolute_expires_at)}
+				/>
+			)}
+		</Worded>
 	);
 };
