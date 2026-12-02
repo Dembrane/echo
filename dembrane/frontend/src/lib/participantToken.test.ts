@@ -256,7 +256,7 @@ describe("apiNoAuth participant token plumbing", () => {
 		).toBe("p1.c1.sig");
 	});
 
-	it("clears a stored token when a portal call gets a 403 participant.token_invalid error", async () => {
+	it("on participant.token_invalid clears the token and sends the call once more without it", async () => {
 		setParticipantToken("c-stale", "p1.stale.sig");
 		setParticipantToken("c-fresh", "p1.fresh.sig");
 
@@ -292,17 +292,108 @@ describe("apiNoAuth participant token plumbing", () => {
 		});
 		apiNoAuth.defaults.adapter = adapter;
 
+		// The caller gets the answer of the retry, not the rejection.
 		await expect(
 			getParticipantConversationById("p-1", "c-stale"),
-		).rejects.toThrow();
+		).resolves.toEqual({ id: "c-stale" });
+		expect(sentOnRetry).toEqual(["p1.stale.sig", undefined]);
 
 		// Stale token was cleared; other conversations' tokens remain untouched.
 		expect(getParticipantToken("c-stale")).toBeNull();
 		expect(getParticipantToken("c-fresh")).toBe("p1.fresh.sig");
+	});
 
-		// Subsequent retry sends no stale token.
-		await getParticipantConversationById("p-1", "c-stale");
-		expect(sentOnRetry).toEqual(["p1.stale.sig", undefined]);
+	it("a chunk upload rejected for its token is not lost", async () => {
+		setParticipantToken("c-1", "p1.rotated.sig");
+		const calls: Array<string | undefined> = [];
+		apiNoAuth.defaults.adapter = vi.fn<AxiosAdapter>(async (config) => {
+			const token = config.headers.get(PARTICIPANT_TOKEN_HEADER)?.toString();
+			calls.push(token);
+			if (token) {
+				throw new AxiosError(
+					"Forbidden",
+					"ERR_BAD_REQUEST",
+					config,
+					{},
+					{
+						config,
+						data: { code: "participant.token_invalid" },
+						headers: {},
+						status: 403,
+						statusText: "Forbidden",
+					},
+				);
+			}
+			return {
+				config,
+				data: { chunk_id: "chunk-1" },
+				headers: {},
+				status: 200,
+				statusText: "OK",
+			};
+		});
+
+		await expect(
+			confirmConversationChunkUpload({
+				chunk_id: "chunk-1",
+				conversationId: "c-1",
+				file_url: "https://s3/x",
+				source: "PORTAL_AUDIO",
+				timestamp: "2026-11-30T10:00:00Z",
+			}),
+		).resolves.toBeDefined();
+		expect(calls).toEqual(["p1.rotated.sig", undefined]);
+	});
+
+	it("retries a token rejection only once", async () => {
+		setParticipantToken("c-1", "p1.bad.sig");
+		const adapter = vi.fn<AxiosAdapter>(async (config) => {
+			throw new AxiosError(
+				"Forbidden",
+				"ERR_BAD_REQUEST",
+				config,
+				{},
+				{
+					config,
+					data: { code: "participant.token_invalid" },
+					headers: {},
+					status: 403,
+					statusText: "Forbidden",
+				},
+			);
+		});
+		apiNoAuth.defaults.adapter = adapter;
+
+		await expect(
+			getParticipantConversationById("p-1", "c-1"),
+		).rejects.toThrow();
+		expect(adapter).toHaveBeenCalledTimes(2);
+	});
+
+	it("keeps the token and does not retry on a 403 without a code", async () => {
+		setParticipantToken("c-1", "p1.valid.sig");
+		const adapter = vi.fn<AxiosAdapter>(async (config) => {
+			throw new AxiosError(
+				"Forbidden",
+				"ERR_BAD_REQUEST",
+				config,
+				{},
+				{
+					config,
+					data: "Forbidden",
+					headers: {},
+					status: 403,
+					statusText: "Forbidden",
+				},
+			);
+		});
+		apiNoAuth.defaults.adapter = adapter;
+
+		await expect(
+			getParticipantConversationById("p-1", "c-1"),
+		).rejects.toThrow();
+		expect(adapter).toHaveBeenCalledTimes(1);
+		expect(getParticipantToken("c-1")).toBe("p1.valid.sig");
 	});
 
 	it("keeps the stored token on unrelated 403 errors", async () => {

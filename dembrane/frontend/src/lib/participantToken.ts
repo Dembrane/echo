@@ -142,12 +142,12 @@ export const readResponseHeader = (
 };
 
 /**
- * Matches a 403 participant token rejection from either axios or a useChat stream.
+ * Matches the server's participant.token_invalid from either axios or a useChat stream.
+ * Other 403s (a closed project, a Verify switched off) say nothing about the token.
  */
 export const isParticipantTokenRejection = (err: unknown): boolean => {
 	const parsed = readApiError(err);
 	if (parsed.code === "participant.token_invalid") return true;
-	if (parsed.status === 403 && parsed.code === null) return true;
 	if (err instanceof Error) {
 		try {
 			return JSON.parse(err.message)?.code === "participant.token_invalid";

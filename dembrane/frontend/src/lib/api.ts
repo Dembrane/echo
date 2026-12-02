@@ -2,7 +2,11 @@
 
 import { i18n } from "@lingui/core";
 import { t } from "@lingui/core/macro";
-import axios, { type AxiosError, type CreateAxiosDefaults } from "axios";
+import axios, {
+	type AxiosError,
+	type CreateAxiosDefaults,
+	type InternalAxiosRequestConfig,
+} from "axios";
 import { toast } from "@/components/common/Toaster";
 import { VOICE_TRANSCRIBE_TIMEOUT_MS } from "@/components/voice/voiceInput";
 import { API_BASE_URL } from "@/config";
@@ -45,13 +49,24 @@ apiNoAuth.interceptors.response.use(
 		return response.data;
 	},
 	(error) => {
-		if (isParticipantTokenRejection(error)) {
-			const sentToken = readResponseHeader(
-				(error as AxiosError)?.config?.headers,
-				PARTICIPANT_TOKEN_HEADER,
-			);
-			if (sentToken) {
-				clearParticipantTokenValue(sentToken);
+		const config = (error as AxiosError)?.config as
+			| (InternalAxiosRequestConfig & { tokenRetried?: boolean })
+			| undefined;
+		const sentToken = readResponseHeader(
+			config?.headers,
+			PARTICIPANT_TOKEN_HEADER,
+		);
+		if (sentToken && isParticipantTokenRejection(error)) {
+			clearParticipantTokenValue(sentToken);
+			// The server checks the token before it does anything, so the rejected call did
+			// nothing: once more without it keeps a recording's chunk instead of losing it.
+			if (config && !config.tokenRetried) {
+				console.warn(
+					`[participant token] rejected on ${config.method?.toUpperCase()} ${config.url}; retrying without it`,
+				);
+				config.headers.delete(PARTICIPANT_TOKEN_HEADER);
+				const retry: typeof config = { ...config, tokenRetried: true };
+				return apiNoAuth.request(retry);
 			}
 		}
 		// Start loading the error messages now, so the screen that shows this error has
@@ -1720,7 +1735,7 @@ export const generateVerificationArtefact = async (payload: {
 
 export type UpdateVerificationArtefactPayload = {
 	artifactId: string;
-	conversationId?: string;
+	conversationId: string;
 	useConversation?: {
 		conversationId: string;
 		timestamp: string;
@@ -1748,7 +1763,7 @@ export const updateVerificationArtefact = async ({
 					}
 				: undefined,
 		},
-		participantTokenConfig(conversationId ?? useConversation?.conversationId),
+		participantTokenConfig(conversationId),
 	);
 	return response;
 };
@@ -1762,7 +1777,7 @@ export const getVerificationArtefacts = async (conversationId: string) => {
 
 export const getVerificationArtefactById = async (
 	artifactId: string,
-	conversationId?: string,
+	conversationId: string,
 ) => {
 	return apiNoAuth.get<unknown, VerificationArtifactDetail>(
 		`/verify/artifact/${artifactId}`,
