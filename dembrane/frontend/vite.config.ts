@@ -245,6 +245,11 @@ export default defineConfig(({ mode }) => {
 			// e2e/ holds Playwright specs; they run against a live app, not in vitest.
 			exclude: [...configDefaults.exclude, "e2e/**"],
 			pool: "threads",
+			// A loaded machine (several sessions, a browser) makes a first render that loads a
+			// heavy module outlast the 5 s default; the cut-off test's late render then lands in
+			// the next test and doubles its elements. Give tests and waits room under load.
+			testTimeout: 20_000,
+			setupFiles: ["./src/setupTests.ts"],
 			// These barrels resolve thousands of modules, and every isolated test file
 			// imports them again; prebundling them cuts the suite's CPU by about a third.
 			// React stays external to the bundle, so their hooks share the tests' React.
