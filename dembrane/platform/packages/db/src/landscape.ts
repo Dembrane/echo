@@ -1,14 +1,7 @@
 /**
- * The landscape gate on `conversation`.
- *
- * Null `landscape_status` marks a legacy conversation, a conversation in an `off` project, or a
- * host upload: it enters room producers from its transcript, unchanged from before. A non-null
- * `landscape_status` marks a gated participant conversation: it enters room producers only once
- * `landscape_entered_at` is set, and then contributes `landscape_text`, never its raw transcript
- * or summary.
- *
- * Host-private reads (search, Ask, reports) are not gated: the host owns every conversation
- * in the project and sees pending, held and host-rejected ones; they drop soft-deleted rows only.
+ * Landscape gate. Null status (legacy, `off` project, host upload) reads the transcript; a gated row
+ * enters room producers only once `landscape_entered_at` is set, and then only as `landscape_text`.
+ * Host-private reads (search, Ask, reports) are ungated and drop soft-deleted rows only.
  */
 
 export const LANDSCAPE_STATUSES = ["pending", "accepted", "rejected"] as const;
