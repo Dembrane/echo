@@ -31,10 +31,10 @@ Nothing is imported. `support_request` is where the previous release kept report
 
 Unset, a customer reply on an unassigned ticket emails nobody. The reply still shows in the staff inbox.
 
-The API reads it. The address is `support@dembrane.com`:
+The API reads it. In production the address is `support@dembrane.com`:
 
 - Production and EU production. echo-gitops sets it for the API in `prod-v3` (`helm/dembrane-web/values-prod.yaml` and `values-eu-prod.yaml`, PR Dembrane/echo-gitops#104). Merge that before you tag. Images from before this release ignore it. Without it, nobody hears about replies on unassigned tickets after the deploy, and the API logs a warning at every start with the `signal` field `support.team_email_unset`.
-- Staging. `packages/config/environments/staging.ts` sets it, so it ships with the code.
+- Staging. `packages/config/environments/staging.ts` sets it to `usama+support@dembrane.com`, so test replies stay out of the real support inbox.
 
 No new alert is needed. Forwarding to sam is only a heads-up: every ticket is in the staff inbox either way. When forwarding fails, the worker logs an error line whose `signal` field says why, and it shows in the daily error report like any backend error:
 
