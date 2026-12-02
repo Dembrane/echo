@@ -52,7 +52,7 @@ export const verify = {
     action: "retry",
     detail: "Failed to generate verification artifact",
     description:
-      "The model call behind an artefact (made or revised) failed; sent as a 500 with the old text.",
+      "The model call behind an artefact (made, revised, or a hand edit redacted on an anonymised project) failed; sent as a 500 with the old text.",
   },
   "verify.content_conflict": {
     action: "fix_input",

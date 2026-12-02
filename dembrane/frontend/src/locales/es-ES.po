@@ -422,7 +422,7 @@ msgid "{0} deleted"
 msgstr "{0} eliminadas"
 
 #. placeholder {0}: failed.length
-#: src/lib/api.ts:672
+#: src/lib/api.ts:687
 msgid "{0} file(s) failed to upload. Try those again."
 msgstr "Error al subir {0} archivo(s). Vuelve a intentarlo."
 
@@ -1529,7 +1529,7 @@ msgstr "Actividad"
 #: src/routes/organisation/OrganisationRoute.tsx:2106
 #: src/routes/organisation/OrganisationRoute.tsx:2119
 #: src/routes/organisation/OrganisationRoute.tsx:2142
-#: src/portal/routes/ParticipantPostConversation.tsx:223
+#: src/portal/routes/ParticipantPostConversation.tsx:220
 #: src/components/chat/TagsUpdateSuggestionCard.tsx:185
 #: src/components/billing/BillingManager.tsx:1392
 msgid "Add"
@@ -1742,7 +1742,7 @@ msgstr "{granted} personas añadidas"
 msgid "Added by a host"
 msgstr "Añadido por un host"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:232
+#: src/portal/routes/ParticipantPostConversation.tsx:229
 msgid "Added emails"
 msgstr "E-mails añadidos"
 
@@ -1964,7 +1964,7 @@ msgid "All"
 msgstr "Todo"
 
 #. placeholder {0}: payload.chunks.length
-#: src/lib/api.ts:802
+#: src/lib/api.ts:817
 msgid "All {0} file(s) uploaded successfully"
 msgstr "Los {0} archivo(s) se subieron correctamente"
 
@@ -5405,7 +5405,7 @@ msgstr "¿Necesito esto?"
 msgid "Do you plan to use dembrane in health, education, recruitment, critical infrastructure management, law enforcement or justice contexts?"
 msgstr "¿Planeas usar dembrane en contextos de salud, educación, selección de personal, gestión de infraestructuras críticas, orden público o justicia?"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:198
+#: src/portal/routes/ParticipantPostConversation.tsx:195
 msgid "Do you want to stay in the loop?"
 msgstr "¿Quieres estar en el bucle?"
 
@@ -5822,7 +5822,7 @@ msgstr "Verificación de correo | dembrane"
 msgid "error.action.contact_admin"
 msgstr "Escribe a tu administrador"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:207
+#: src/portal/routes/ParticipantPostConversation.tsx:204
 msgid "email@work.com"
 msgstr "email@trabajo.com"
 
@@ -11425,7 +11425,7 @@ msgstr "Por favor, revisa tus entradas para errores."
 msgid "Please enable participation to enable sharing"
 msgstr "Por favor, habilite la participación para habilitar el uso compartido"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:116
+#: src/portal/routes/ParticipantPostConversation.tsx:113
 msgid "Please enter a valid email."
 msgstr "Por favor, ingrese un correo electrónico válido."
 
@@ -12370,7 +12370,7 @@ msgstr "Grabar"
 msgid "Record a voice message"
 msgstr "Grabar un mensaje de voz"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:185
+#: src/portal/routes/ParticipantPostConversation.tsx:182
 msgid "Record another conversation"
 msgstr "Registrar otra conversación"
 
@@ -12651,7 +12651,7 @@ msgstr "Quitar acceso"
 msgid "Remove avatar"
 msgstr "Eliminar avatar"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:238
+#: src/portal/routes/ParticipantPostConversation.tsx:235
 msgid "Remove email"
 msgstr "Eliminar correo electrónico"
 
@@ -14247,7 +14247,7 @@ msgstr "Compartir con todo el espacio de trabajo"
 msgid "Share with workspace"
 msgstr "Compartir con el espacio de trabajo"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:201
+#: src/portal/routes/ParticipantPostConversation.tsx:198
 msgid "Share your details here"
 msgstr "Comparte tus detalles aquí"
 
@@ -14429,7 +14429,7 @@ msgstr "Muestra popcorn en hasta tres idiomas adicionales a la vez."
 msgid "Show projects"
 msgstr "Mostrar proyectos"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:176
+#: src/portal/routes/ParticipantPostConversation.tsx:173
 msgid "Show QR code"
 msgstr "Mostrar código QR"
 
@@ -15085,7 +15085,7 @@ msgstr "Planificación Estratégica"
 msgid "Strong password"
 msgstr "Contraseña segura"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:271
+#: src/portal/routes/ParticipantPostConversation.tsx:268
 msgid "Submit"
 msgstr "Enviar"
 
@@ -15479,14 +15479,14 @@ msgstr "Texto"
 msgid "Text contributions and follow-up forms."
 msgstr "Aportaciones de texto y formularios de seguimiento."
 
-#: src/portal/routes/ParticipantPostConversation.tsx:157
+#: src/portal/routes/ParticipantPostConversation.tsx:154
 msgid "Thank you for participating!"
 msgstr "¡Gracias por participar!"
 
 #~ msgid "Thank You Page Content"
 #~ msgstr "Contenido de la Página de Gracias"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:280
+#: src/portal/routes/ParticipantPostConversation.tsx:277
 msgid "Thank you!"
 msgstr "¡Gracias!"
 
@@ -16208,7 +16208,7 @@ msgstr "Este despliegue muestra hasta {applied} conexiones."
 msgid "This deployment shows up to {applied} nodes."
 msgstr "Este despliegue muestra hasta {applied} nodos."
 
-#: src/portal/routes/ParticipantPostConversation.tsx:112
+#: src/portal/routes/ParticipantPostConversation.tsx:109
 msgid "This email is already in the list."
 msgstr "Este correo electrónico ya está en la lista."
 
@@ -18150,7 +18150,7 @@ msgstr "Configuramos el proyecto, te acompañamos el día del evento y te ayudam
 msgid "We still couldn't charge your method. Update it and try again."
 msgstr "Seguimos sin poder cobrar a tu método de pago. Actualízalo e inténtalo de nuevo."
 
-#: src/portal/routes/ParticipantPostConversation.tsx:291
+#: src/portal/routes/ParticipantPostConversation.tsx:288
 msgid "We will only send you a message if your host generates a report, we never share your details with anyone. You can opt out at any time."
 msgstr "Solo te enviaremos un mensaje si tu host genera un informe, nunca compartimos tus detalles con nadie. Puedes optar por no recibir más mensajes en cualquier momento."
 
@@ -19417,7 +19417,7 @@ msgstr "Tu grabación, {0}"
 #~ msgid "Your request is in."
 #~ msgstr "Hemos recibido tu solicitud."
 
-#: src/portal/routes/ParticipantPostConversation.tsx:161
+#: src/portal/routes/ParticipantPostConversation.tsx:158
 msgid "Your response has been recorded. You may now close this tab. You may also share the QR code so others can contribute, or record another conversation."
 msgstr "Tu respuesta ha sido registrada. Puedes cerrar esta pestaña ahora. También puedes compartir el código QR para que otras personas puedan contribuir, o registrar otra conversación."
 

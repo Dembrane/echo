@@ -31,6 +31,9 @@ import { ParticipantShareModal } from "@/portal/components/ParticipantShareModal
 import { useParticipantProjectById } from "@/portal/hooks/useParticipantProjectById";
 import { useSubmitNotificationParticipant } from "@/portal/routes/useSubmitNotificationParticipant";
 
+// Pending token clears per conversation, so a remount of the same one cancels only its own.
+const leaving = new Map<string, ReturnType<typeof setTimeout>>();
+
 export const ParticipantPostConversation = () => {
 	const { projectId, conversationId } = useParams();
 	const project = useParticipantProjectById(projectId ?? "");
@@ -45,23 +48,20 @@ export const ParticipantPostConversation = () => {
 
 	const initiateLink = `/${projectId}/start`;
 
-	// Keep the token only while the optional report-subscribe form on this screen
-	// still needs it; clear immediately otherwise and whenever leaving /finish.
+	// The token serves this screen (report sign-up, the landscape choice) and goes when the
+	// participant leaves it, so a shared tablet does not carry it on. Deferred, so
+	// StrictMode's dev remount does not count as leaving.
 	useEffect(() => {
 		if (!conversationId) return;
-		if (
-			project.data &&
-			!project.data.default_conversation_ask_for_participant_email
-		) {
-			clearParticipantToken(conversationId);
-		}
-	}, [conversationId, project.data]);
-
-	useEffect(() => {
+		clearTimeout(leaving.get(conversationId));
 		return () => {
-			if (conversationId) {
-				clearParticipantToken(conversationId);
-			}
+			leaving.set(
+				conversationId,
+				setTimeout(() => {
+					leaving.delete(conversationId);
+					clearParticipantToken(conversationId);
+				}, 0),
+			);
 		};
 	}, [conversationId]);
 
@@ -83,10 +83,7 @@ export const ParticipantPostConversation = () => {
 		mutate(
 			{ conversationId: conversationId ?? "", emails, projectId },
 			{
-				onSuccess: () => {
-					clearParticipantToken(conversationId);
-					setIsSubmitted(true);
-				},
+				onSuccess: () => setIsSubmitted(true),
 			},
 		);
 	};

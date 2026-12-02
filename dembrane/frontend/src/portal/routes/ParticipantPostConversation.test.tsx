@@ -3,6 +3,7 @@ import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
 import { MantineProvider } from "@mantine/core";
 import { cleanup, render } from "@testing-library/react";
+import { StrictMode } from "react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import {
@@ -90,18 +91,36 @@ const renderFinish = () =>
 		</I18nProvider>,
 	);
 
-it("clears the participant token on finish when no email subscription form is shown", () => {
+// The finish screen is where a participant still acts on their conversation (report
+// sign-up, and the landscape choice that follows), so the token stays while it is open.
+it("keeps the participant token on the finish screen and clears it on leaving", async () => {
 	setParticipantToken("c-1", "p1.done.sig");
-	renderFinish();
+	const view = renderFinish();
+	expect(getParticipantToken("c-1")).toBe("p1.done.sig");
+
+	view.unmount();
+	await new Promise((r) => setTimeout(r, 0));
 	expect(getParticipantToken("c-1")).toBeNull();
 });
 
-it("keeps the token while the finish email form is open and clears it on exit", () => {
-	projectState.data.default_conversation_ask_for_participant_email = true;
-	setParticipantToken("c-1", "p1.email.sig");
-	const view = renderFinish();
-	expect(getParticipantToken("c-1")).toBe("p1.email.sig");
-
-	view.unmount();
-	expect(getParticipantToken("c-1")).toBeNull();
+it("a remount, as StrictMode does in dev, keeps the token", async () => {
+	setParticipantToken("c-1", "p1.done.sig");
+	render(
+		<StrictMode>
+			<I18nProvider i18n={i18n}>
+				<MantineProvider>
+					<MemoryRouter initialEntries={["/p-1/conversation/c-1/finish"]}>
+						<Routes>
+							<Route
+								path="/:projectId/conversation/:conversationId/finish"
+								element={<ParticipantPostConversation />}
+							/>
+						</Routes>
+					</MemoryRouter>
+				</MantineProvider>
+			</I18nProvider>
+		</StrictMode>,
+	);
+	await new Promise((r) => setTimeout(r, 0));
+	expect(getParticipantToken("c-1")).toBe("p1.done.sig");
 });
