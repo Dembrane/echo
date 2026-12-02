@@ -6,6 +6,7 @@ import { installQueueSchema, Queue } from "@dembrane/queue";
 import { deliverSamMessage } from "@dembrane/webhooks";
 import { eq } from "drizzle-orm";
 import postgres from "postgres";
+import { openTicket } from "../src/customer";
 import type { AccountsDeps } from "../src/deps";
 import {
   ACCOUNT_EVENT_CODES,
@@ -15,8 +16,9 @@ import {
   type InboxEvent,
 } from "../src/events";
 import { deliverEvent, notifySlack } from "../src/jobs";
+import { accountsRoutes } from "../src/routes";
 import { type AccountsJobs, MemoryJobs, queueJobs } from "../src/sink";
-import { admin, dropDatabase, freshDatabase, silent } from "./helpers";
+import { admin, dropDatabase, freshDatabase, silent, type World, world } from "./helpers";
 
 const run = admin ? describe : describe.skip;
 const NAME = "accounts_sam_inbox_test";
@@ -255,6 +257,52 @@ run("account events and sam's inbox", () => {
         where s.name = ${deliverSamMessage.name} and i.inputs like ${`%${marker}%`}`;
       expect(row?.inputs).toContain("anne@dembrane.com");
       expect(row?.inputs).not.toContain("bram@dembrane.com");
+    });
+  });
+
+  describe("a question in pointer mode", () => {
+    const POINTER = `accounts_sam_pointer_${process.pid}`;
+    let w: World;
+    beforeAll(async () => {
+      w = await world(POINTER, accountsRoutes);
+    });
+    afterAll(async () => {
+      await w?.close();
+      await dropDatabase(POINTER);
+    });
+
+    const ask = async (samInbox: boolean) => {
+      const jobs = new MemoryJobs();
+      const d: AccountsDeps = {
+        ...w.deps,
+        jobs,
+        settings: { ...w.deps.settings, samInbox, ticketContent: "pointer" },
+      };
+      const asked = await openTicket(d, w.people.admin, w.orgId, {
+        subject: "Jan de Vries data",
+        body: "Jan said X",
+      });
+      const [row] = await w.db
+        .select({ number: schema.support_ticket.number })
+        .from(schema.support_ticket)
+        .where(eq(schema.support_ticket.id, asked.id));
+      return { jobs, number: row?.number };
+    };
+
+    test("pointer mode keeps ticket text home", async () => {
+      const email = w.people.admin.email;
+      const inbox = await ask(true);
+      const [sam] = inbox.jobs.of(deliverSamMessage.name) as { body: string }[];
+      expect(sam?.body).toContain(`#${inbox.number}`);
+      expect(sam?.body).not.toContain("Jan");
+      expect(sam?.body).not.toContain(email);
+
+      const slack = await ask(false);
+      expect(slack.jobs.of(notifySlack.name)).toHaveLength(1);
+      const leaving = JSON.stringify(slack.jobs.jobs);
+      expect(leaving).toContain(`#${slack.number}`);
+      expect(leaving).not.toContain("Jan");
+      expect(leaving).not.toContain(email);
     });
   });
 });

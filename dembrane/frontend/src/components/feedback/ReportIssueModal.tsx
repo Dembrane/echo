@@ -1,39 +1,46 @@
+import { i18n } from "@lingui/core";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import {
+	Anchor,
 	Button,
-	CloseButton,
-	FileButton,
 	Group,
-	Image,
 	Modal,
+	Radio,
 	Stack,
 	Text,
 } from "@mantine/core";
-import { Paperclip } from "@phosphor-icons/react";
 import posthog from "posthog-js";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useRef } from "react";
+import {
+	AddImagesButton,
+	ImageDraftList,
+} from "@/components/common/ImageDrafts";
+import { I18nLink } from "@/components/common/i18nLink";
 import { toast } from "@/components/common/Toaster";
 import { useVoiceTranscription } from "@/components/voice/useVoiceTranscription";
 import { VoiceInputError } from "@/components/voice/VoiceInputError";
 import { VoiceTextField } from "@/components/voice/VoiceTextField";
 import { mergeTranscriptIntoDraft } from "@/components/voice/voiceInput";
-import { IssueReportError, useSubmitIssueReportMutation } from "./hooks";
+import {
+	type FeedbackReport,
+	sentBefore,
+	useReportFeedback,
+} from "@/features/support/api";
+import { clientContext } from "@/features/support/client";
+import { useDraft } from "@/features/support/draft";
+import { categoryLabel } from "@/features/support/labels";
+import { DraftFields, LostImages } from "@/features/support/parts";
+import { SentAlong } from "@/features/support/SentAlong";
+import { useTrail } from "@/features/support/trail";
+import { ApiRequestError } from "@/lib/errors/read";
+import { recentError } from "@/lib/errors/recent";
 
-const ALLOWED_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
-const MAX_FILES = 4;
-const MAX_FILE_MB = 10;
+type Category = FeedbackReport["suggested_category"];
+const CATEGORIES: Category[] = ["problem", "idea"];
 const MAX_MESSAGE_CHARS = 5000;
 // Past this the field scrolls instead of the modal.
 const MAX_MESSAGE_ROWS = 20;
-
-const getReplayUrl = (): string | undefined => {
-	try {
-		return posthog.get_session_replay_url({ withTimestamp: true });
-	} catch {
-		return undefined;
-	}
-};
 
 export const ReportIssueModal = ({
 	opened,
@@ -41,27 +48,46 @@ export const ReportIssueModal = ({
 	locale,
 	workspaceId,
 	projectId,
+	draftName = "feedback",
 }: {
 	opened: boolean;
 	onClose: () => void;
 	locale?: string;
 	workspaceId?: string;
 	projectId?: string;
+	/** One per place it opens from, so two hosts never share writing. */
+	draftName?: string;
 }) => {
-	const [message, setMessage] = useState("");
-	const [files, setFiles] = useState<File[]>([]);
-	const resetFileInput = useRef<() => void>(null);
-	const mutation = useSubmitIssueReportMutation();
+	const draft = useDraft(draftName, { category: "problem", message: "" });
+	const category =
+		CATEGORIES.find((k) => k === draft.fields.category) ?? "problem";
+	const message = draft.fields.message;
+	const images = draft.images;
+	// Another place may have written the draft while this one was closed.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: on opening alone
+	useLayoutEffect(() => {
+		if (opened) draft.reload();
+	}, [opened]);
+	const sent = useRef(false);
+	// A send can land after the dialog closed, when no close animation is left to wait for.
+	const isOpen = useRef(opened);
+	isOpen.current = opened;
+	// False when words were typed while it went: those stay, in the open dialog.
+	const done = useRef(true);
+	const mutation = useReportFeedback((v) => {
+		done.current = draft.sent({ message: v.message }, v.files);
+	});
+	const trail = useTrail();
 	// Dictation lands in the textarea to be read over, never sent on its own.
 	const voice = useVoiceTranscription({
 		language: locale?.split("-")[0],
 		onTranscript: (transcript) =>
-			setMessage((current) =>
-				mergeTranscriptIntoDraft(current, transcript).slice(
+			draft.set((f) => ({
+				message: mergeTranscriptIntoDraft(f.message, transcript).slice(
 					0,
 					MAX_MESSAGE_CHARS,
 				),
-			),
+			})),
 		// The workspace pays, never the project: a viewer lacks project:update, and issue
 		// reports are never budget-checked.
 		purpose: "issue_report",
@@ -69,81 +95,41 @@ export const ReportIssueModal = ({
 	});
 	const isVoiceActive = voice.status !== "idle";
 
-	const previews = useMemo(
-		() => files.map((file) => URL.createObjectURL(file)),
-		[files],
-	);
-
-	useEffect(
-		() => () => {
-			for (const url of previews) URL.revokeObjectURL(url);
-		},
-		[previews],
-	);
-
-	// Validation happens outside setState so the updater stays pure and toasts fire once.
-	const addFiles = useCallback(
-		(incoming: File[]) => {
-			const accepted: File[] = [];
-			let error: string | undefined;
-			for (const file of incoming) {
-				if (!ALLOWED_TYPES.includes(file.type)) {
-					error ??= t`Only images can be attached`;
-					continue;
-				}
-				if (file.size > MAX_FILE_MB * 1024 * 1024) {
-					error ??= t`Images must be under ${MAX_FILE_MB}MB`;
-					continue;
-				}
-				if (files.length + accepted.length >= MAX_FILES) {
-					error ??= t`Up to ${MAX_FILES} images`;
-					break;
-				}
-				accepted.push(file);
-			}
-			if (error) toast.error(error);
-			if (accepted.length > 0) setFiles([...files, ...accepted]);
-			// Without this the same file cannot be picked again after removing it.
-			resetFileInput.current?.();
-		},
-		[files],
-	);
-
-	const handlePaste = useCallback(
-		(event: React.ClipboardEvent) => {
-			const pasted = Array.from(event.clipboardData.files);
-			if (pasted.length > 0) addFiles(pasted);
-		},
-		[addFiles],
-	);
-
 	const handleClose = () => {
 		voice.cancel();
 		onClose();
 	};
 
-	// Reset only after the close animation, so the content does not blank mid-fade.
-	const resetForm = () => {
-		setMessage("");
-		setFiles([]);
+	// Closing without sending keeps the draft; once sent, it clears after the close
+	// animation, so the content does not blank mid-fade.
+	const afterClose = () => {
+		if (!sent.current) return;
+		sent.current = false;
+		draft.clear();
 	};
 
 	const handleSubmit = () => {
 		mutation.mutate(
 			{
-				attachments: files,
-				locale,
+				client: clientContext(locale ?? i18n.locale),
+				files: images.files,
+				id: draft.id,
 				message: message.trim(),
-				pageUrl: window.location.href,
-				projectId,
-				sessionReplayUrl: getReplayUrl(),
-				userAgent: navigator.userAgent,
-				workspaceId,
+				page_url: `${window.location.origin}${window.location.pathname}`,
+				project_id: projectId ?? null,
+				suggested_category: category,
+				trail,
+				workspace_id: workspaceId ?? null,
 			},
 			{
 				onError: (error) => {
-					const status = error instanceof IssueReportError ? error.status : 0;
-					if (status === 429) {
+					const status = error instanceof ApiRequestError ? error.status : 0;
+					if (sentBefore(error)) {
+						draft.renew();
+						toast.info(
+							t`We got your earlier version of this feedback. Send again to send this version too.`,
+						);
+					} else if (status === 429) {
 						toast.error(
 							t`Too much feedback at once. Wait a few minutes and try again`,
 						);
@@ -153,19 +139,34 @@ export const ReportIssueModal = ({
 						toast.error(t`Could not send your feedback. Try again`);
 					}
 				},
-				onSuccess: (result) => {
-					const attachmentCount = files.length;
-					toast.success(t`Feedback sent. Thank you`);
-					handleClose();
+				onSuccess: (result, { files }) => {
+					// A function, not an element: Sonner shows an element without its icon and title.
+					toast.success(() => (
+						<Trans>
+							Thanks, we got it. Follow it on{" "}
+							<Anchor
+								component={I18nLink}
+								to={`/support/${result.ticket_id}`}
+								inherit
+							>
+								Support
+							</Anchor>
+							.
+						</Trans>
+					));
 					try {
 						posthog.capture("issue_report_submitted", {
-							attachment_count: attachmentCount,
-							report_id: result.report_id,
-							support_request_id: result.support_request_id,
+							attachment_count: files.length,
+							category,
+							ticket_id: result.ticket_id,
 						});
 					} catch {
 						// analytics must never block the confirmation
 					}
+					if (!done.current) return;
+					sent.current = true;
+					if (!isOpen.current) afterClose();
+					handleClose();
 				},
 			},
 		);
@@ -175,52 +176,44 @@ export const ReportIssueModal = ({
 		<Modal
 			opened={opened}
 			onClose={handleClose}
-			onExitTransitionEnd={resetForm}
+			onExitTransitionEnd={afterClose}
 			title={<Trans>Give feedback</Trans>}
 			size="lg"
 			data-testid="report-issue-modal"
 		>
 			<Stack>
-				{voice.errorKind && (
-					<VoiceInputError
-						kind={voice.errorKind}
-						onDismiss={voice.dismissError}
+				<DraftFields ready={draft.ready}>
+					<Radio.Group
+						label={<Trans>What is it about?</Trans>}
+						value={category}
+						onChange={(v) => draft.set({ category: v })}
+					>
+						<Group mt="xs">
+							{CATEGORIES.map((k) => (
+								<Radio key={k} value={k} label={categoryLabel(k)} />
+							))}
+						</Group>
+					</Radio.Group>
+					{voice.errorKind && (
+						<VoiceInputError
+							kind={voice.errorKind}
+							onDismiss={voice.dismissError}
+						/>
+					)}
+					<VoiceTextField
+						value={message}
+						onChange={(v) => draft.set({ message: v })}
+						onPaste={images.onPaste}
+						voice={voice}
+						ariaLabel={t`Your feedback`}
+						placeholder={t`What should we know? Paste a screenshot here to attach it`}
+						maxLength={MAX_MESSAGE_CHARS}
+						maxRows={MAX_MESSAGE_ROWS}
+						testIdPrefix="report-issue"
 					/>
-				)}
-				<VoiceTextField
-					value={message}
-					onChange={setMessage}
-					onPaste={handlePaste}
-					voice={voice}
-					ariaLabel={t`Your feedback`}
-					placeholder={t`What should we know? Paste a screenshot here to attach it`}
-					maxLength={MAX_MESSAGE_CHARS}
-					maxRows={MAX_MESSAGE_ROWS}
-					testIdPrefix="report-issue"
-				/>
-				{files.length > 0 && (
-					<Group gap="xs">
-						{files.map((file, index) => (
-							<Group key={`${file.name}-${index}`} gap="xs">
-								<Image
-									src={previews[index]}
-									w={56}
-									h={56}
-									fit="cover"
-									radius="sm"
-									alt={file.name}
-								/>
-								<CloseButton
-									size="sm"
-									aria-label={t`Remove ${file.name}`}
-									onClick={() =>
-										setFiles((current) => current.filter((_, i) => i !== index))
-									}
-								/>
-							</Group>
-						))}
-					</Group>
-				)}
+				</DraftFields>
+				<ImageDraftList drafts={images} />
+				<LostImages count={draft.lostImages} />
 				<Group justify="flex-start" gap="sm">
 					<Button
 						variant="filled"
@@ -231,27 +224,21 @@ export const ReportIssueModal = ({
 					>
 						<Trans>Send feedback</Trans>
 					</Button>
-					<FileButton
-						onChange={(picked) => addFiles(picked)}
-						resetRef={resetFileInput}
-						accept={ALLOWED_TYPES.join(",")}
-						multiple
-					>
-						{(props) => (
-							<Button {...props} leftSection={<Paperclip size={20} />}>
-								<Trans>Add images</Trans>
-							</Button>
-						)}
-					</FileButton>
-					<Text size="xs" c="dimmed" className="app-muted">
-						({t`Up to ${MAX_FILES} images`})
-					</Text>
+					<AddImagesButton drafts={images} />
 				</Group>
 				<Text size="sm">
-					<Trans>
-						Your name, email and current page are included so we can follow up.
-					</Trans>
+					{workspaceId ? (
+						<Trans>You, your admins and dembrane can see this.</Trans>
+					) : (
+						<Trans>You and dembrane can see this.</Trans>
+					)}
 				</Text>
+				<SentAlong
+					about={null}
+					page={t`the address of this page`}
+					pages={!!trail?.pages.length}
+					lastError={!!recentError()}
+				/>
 			</Stack>
 		</Modal>
 	);

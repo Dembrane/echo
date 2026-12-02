@@ -95,8 +95,7 @@ export const taskStatusLabel = (status: TaskT["status"]): string =>
 
 export const ticketStatusLabel = (status: TicketT["status"]): string =>
 	({
-		closed: t`Closed`,
-		open: t`Open`,
+		resolved: t`Resolved`,
 		waiting_on_customer: t`Answered`,
 		waiting_on_dembrane: t`Waiting on dembrane`,
 	})[status];

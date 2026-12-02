@@ -1,0 +1,153 @@
+/* Ways to reach us; with recent conversations, they sit beside them. */
+.layout {
+	display: grid;
+	gap: 32px;
+	padding-top: var(--mantine-spacing-md);
+}
+
+.layout[data-split] {
+	grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+}
+
+.reach {
+	display: flex;
+	flex-direction: column;
+	gap: var(--mantine-spacing-md);
+	min-width: 0;
+}
+
+.choices {
+	display: grid;
+	gap: 10px;
+	grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
+.choice {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding: 12px 14px;
+}
+
+/* The icon on a square of the action tint; square like every box. */
+.icon {
+	align-items: center;
+	background: var(--app-action-tint);
+	color: var(--app-action);
+	display: flex;
+	height: 28px;
+	justify-content: center;
+	margin-bottom: 8px;
+	width: 28px;
+}
+
+/* dembrane's mark in a white circle, as a person's picture is round. */
+.us {
+	background: var(--app-surface);
+	border: var(--app-stroke) solid var(--app-quiet);
+	flex-shrink: 0;
+}
+
+.us img {
+	padding: 5px;
+}
+
+.list {
+	border-top: var(--app-stroke) solid var(--app-quiet);
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.list > li {
+	border-bottom: var(--app-stroke) solid var(--app-quiet);
+}
+
+.conversation {
+	align-items: flex-start;
+	color: inherit;
+	display: flex;
+	gap: var(--mantine-spacing-sm);
+	padding: 10px 0;
+	text-decoration: none;
+}
+
+/* Just sent: the action tint, fading back to the page. */
+.conversation[data-fresh] {
+	animation: fresh 4s ease-out forwards;
+}
+
+@keyframes fresh {
+	0%,
+	50% {
+		background: var(--app-action-tint);
+	}
+	100% {
+		background: transparent;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.conversation[data-fresh] {
+		animation: none;
+		background: var(--app-action-tint);
+	}
+}
+
+.conversation:hover .title {
+	text-decoration: underline;
+}
+
+.main {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.top {
+	align-items: center;
+	display: flex;
+	gap: var(--mantine-spacing-sm);
+}
+
+.subject {
+	flex: 1;
+	min-width: 0;
+}
+
+.when {
+	flex-shrink: 0;
+	white-space: nowrap;
+}
+
+.all {
+	align-items: center;
+	display: inline-flex;
+	gap: 4px;
+	white-space: nowrap;
+}
+
+/* A tablet or phone: one column, recent conversations under the ways to reach us. */
+@media (max-width: 62em) {
+	.layout[data-split] {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/* A phone: each box is one row, its icon beside the words; the date gives way to the subject. */
+@media (max-width: 40em) {
+	.choice {
+		column-gap: 12px;
+		display: grid;
+		grid-template-columns: 28px minmax(0, 1fr);
+	}
+	.icon {
+		grid-row: span 2;
+		margin-bottom: 0;
+	}
+	.when {
+		display: none;
+	}
+}

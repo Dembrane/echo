@@ -1,6 +1,7 @@
 import { BadRequestError, type FieldErrorCode, ValidationError } from "@dembrane/core";
-import type { Ctx, v } from "@dembrane/http";
 import type { z } from "zod";
+import type { Ctx } from "./index";
+import type { FieldProblem } from "./validate";
 
 /**
  * Parses a JSON body against a zod schema. Failures answer 422 with the same list shape
@@ -65,7 +66,7 @@ function zodFieldParams(i: Issue): Record<string, string | number> {
 export function fieldErrors(
   problems: readonly { readonly field: string; readonly code: FieldErrorCode }[],
 ): ValidationError {
-  const fields: v.FieldProblem[] = problems.map((p) => ({
+  const fields: FieldProblem[] = problems.map((p) => ({
     field: p.field,
     loc: ["body", p.field],
     code: p.code,
@@ -78,19 +79,23 @@ export function fieldErrors(
   });
 }
 
-export function parse<S extends z.ZodType>(schema: S, raw: unknown): z.output<S> {
+export function parse<S extends z.ZodType>(
+  schema: S,
+  raw: unknown,
+  where: "body" | "query" | "path" = "body",
+): z.output<S> {
   const r = schema.safeParse(raw);
   if (r.success) return r.data;
   const path = (i: Issue) => i.path.map((p) => (typeof p === "symbol" ? String(p) : p));
   const issues = r.error.issues.map((i) => ({
     type: i.code,
-    loc: ["body", ...path(i)],
+    loc: [where, ...path(i)],
     msg: i.message,
     input: undefined,
   }));
-  const fields: v.FieldProblem[] = r.error.issues.map((i) => ({
+  const fields: FieldProblem[] = r.error.issues.map((i) => ({
     field: path(i).join("."),
-    loc: ["body", ...path(i)],
+    loc: [where, ...path(i)],
     code: zodFieldCode(i),
     params: zodFieldParams(i),
   }));

@@ -1,0 +1,1446 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
+import {
+	ActionIcon,
+	Anchor,
+	Button,
+	Checkbox,
+	FileButton,
+	Group,
+	Input,
+	Loader,
+	Select,
+	Stack,
+	Tabs,
+	Text,
+	Textarea,
+	Title,
+	Tooltip,
+	UnstyledButton,
+} from "@mantine/core";
+import { getHotkeyHandler, useOs } from "@mantine/hooks";
+import {
+	ArrowCounterClockwiseIcon,
+	ArrowSquareOutIcon,
+	CaretLeftIcon,
+	CaretRightIcon,
+	CheckIcon,
+	InfoIcon,
+	LockSimpleIcon,
+	PaperclipIcon,
+	XIcon,
+} from "@phosphor-icons/react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Fragment, type ReactNode, useEffect, useRef, useState } from "react";
+import {
+	ALLOWED_TYPES,
+	ImageDraftList,
+	type ImageDrafts,
+	MAX_FILES,
+	useImageDrafts,
+} from "@/components/common/ImageDrafts";
+import { I18nLink } from "@/components/common/i18nLink";
+import { PersonAvatar } from "@/components/common/UserAvatar";
+import { ErrorNotice } from "@/components/error/ErrorNotice";
+import { useSupportVisit } from "@/components/workspace/supportVisit";
+import { useLanguage } from "@/hooks/useLanguage";
+import { useV2Me } from "@/hooks/useV2Me";
+import { errorCode } from "@/lib/errors/read";
+import { JoinSupportControl } from "@/routes/admin/JoinSupportControl";
+import { draftId } from "../api";
+import { fullDate, useSupportDates } from "../dates";
+import { CATEGORY_ORDER, categoryLabel, workspaceOption } from "../labels";
+import { Linkified } from "../linkify";
+import {
+	IdeaBadge,
+	LostImages,
+	MessageImages,
+	ResolvedCheck,
+	SpeakerAvatar,
+} from "../parts";
+import {
+	type Crumb,
+	type StaffMessage,
+	type StaffTicket,
+	useInbox,
+	usePersonWorkspaces,
+	usePlaceTicket,
+	useStaffList,
+	useStaffMessage,
+	useStaffResolve,
+	useStaffUpdate,
+} from "./api";
+import {
+	afterSend,
+	draftKey,
+	draftOf,
+	imagesOf,
+	keepDraft,
+	keepImages,
+	type Mode,
+	settleDraft,
+} from "./drafts";
+import classes from "./inbox.module.css";
+import {
+	appPath,
+	crumbLabel,
+	placeLabel,
+	requesterLabel,
+	staffAuthorLabel,
+	staffSourceLabel,
+} from "./labels";
+import { QuietError, StaffStatusMark, useNow, WaitClock } from "./parts";
+
+const OPEN_NEXT_KEY = "dembrane.support.staff.open-next";
+
+/** "Then open the next ticket": on unless this browser turned it off. */
+function useOpenNext(): [boolean, (on: boolean) => void] {
+	const [on, setOn] = useState(() => {
+		try {
+			return localStorage.getItem(OPEN_NEXT_KEY) !== "off";
+		} catch {
+			return true;
+		}
+	});
+	const remember = (v: boolean) => {
+		setOn(v);
+		try {
+			localStorage.setItem(OPEN_NEXT_KEY, v ? "on" : "off");
+		} catch {
+			// Kept for this visit only.
+		}
+	};
+	return [on, remember];
+}
+
+type Tab = "conversation" | "customer" | "context";
+
+/** The open ticket in the drawer: its head and triage, then one of its three tabs. */
+export function TicketView({
+	ticket,
+	closeTo,
+	prevTo,
+	nextTo,
+	onNext,
+	listName,
+	onOrg,
+	ticketPath,
+}: {
+	ticket: StaffTicket;
+	/** Back to the queue alone. */
+	closeTo: string;
+	/** The tickets around this one in the list as shown; null at either end. */
+	prevTo: string | null;
+	nextTo: string | null;
+	/** Opens the next ticket in the list, or the list when none is left. */
+	onNext: () => void;
+	/** What the list behind the drawer is showing, for the crumb. */
+	listName: string;
+	/** Lists all tickets of the ticket's organisation. */
+	onOrg: (orgId: string) => void;
+	/** Where another ticket opens, keeping the list's filters. */
+	ticketPath: (id: string) => string;
+}) {
+	const dates = useSupportDates();
+	const now = useNow();
+	const [openNext, setOpenNext] = useOpenNext();
+	const [tab, setTab] = useState<Tab>("conversation");
+	const resolve = useStaffResolve(ticket.id);
+	const done = () => {
+		if (openNext) onNext();
+	};
+	const markResolved = () => resolve.mutate(undefined, { onSuccess: done });
+	const step = (to: string | null, label: string, icon: ReactNode) =>
+		to ? (
+			<ActionIcon
+				component={I18nLink}
+				to={to}
+				variant="subtle"
+				color="gray"
+				aria-label={label}
+			>
+				{icon}
+			</ActionIcon>
+		) : (
+			<ActionIcon variant="subtle" color="gray" aria-label={label} disabled>
+				{icon}
+			</ActionIcon>
+		);
+	// The customer hit something: the Context tab says so before it is opened.
+	const lastError = !!(
+		ticket.trail?.errors.length || ticket.client?.last_error
+	);
+	const requester = ticket.scope === "internal" ? null : requesterLabel(ticket);
+	const tabs: { value: Tab; label: string; mark?: boolean }[] = [
+		{ label: t`Conversation`, value: "conversation" },
+		{ label: t`Customer`, value: "customer" },
+		{ label: t`Context`, mark: lastError, value: "context" },
+	];
+	return (
+		<>
+			<section className={classes.drawerHead} aria-label={t`Details`}>
+				{/* Where this ticket sits in the list, beside Resolve, previous, next and Close. */}
+				<div className={classes.crumbRow}>
+					<span className={classes.crumb}>
+						<span className={classes.truncate} data-testid="support-queue-name">
+							{listName}
+						</span>
+						<span aria-hidden="true">/</span>
+						<span>#{ticket.number}</span>
+					</span>
+					<Group gap={4} wrap="nowrap" style={{ flexShrink: 0 }}>
+						{ticket.status !== "resolved" && (
+							<Button
+								variant="default"
+								size="xs"
+								mr={6}
+								leftSection={<CheckIcon size={14} />}
+								loading={resolve.isPending}
+								onClick={markResolved}
+							>
+								<Trans>Resolve</Trans>
+							</Button>
+						)}
+						{step(prevTo, t`Previous ticket`, <CaretLeftIcon size={18} />)}
+						{step(nextTo, t`Next ticket`, <CaretRightIcon size={18} />)}
+						<ActionIcon
+							component={I18nLink}
+							to={closeTo}
+							variant="subtle"
+							color="gray"
+							aria-label={t`Close`}
+							data-testid="support-staff-close"
+						>
+							<XIcon size={18} />
+						</ActionIcon>
+					</Group>
+				</div>
+				<Subject text={ticket.subject} />
+				<div className={classes.meta}>
+					<StaffStatusMark row={ticket} />
+					<IdeaBadge kind={ticket.kind} />
+					{ticket.waiting_since && (
+						<WaitClock since={ticket.waiting_since} now={now} />
+					)}
+					<Text size="xs" c="dimmed" miw={0}>
+						#{ticket.number}
+						{requester && ` · ${requester}`}
+						{placeLabel(ticket) && ` · ${placeLabel(ticket)}`}
+						{ticket.workspace_name && ` · ${ticket.workspace_name}`}
+						{` · ${staffSourceLabel(ticket.source)}`}
+						{` · ${t`Opened ${dates.full(ticket.created_at)}`}`}
+					</Text>
+				</div>
+				<ErrorNotice error={resolve.error} onRetry={markResolved} inSupport />
+				<Triage ticket={ticket} />
+				<div role="tablist" aria-label={t`Ticket`} className={classes.tabs}>
+					{tabs.map((x) => (
+						<button
+							key={x.value}
+							type="button"
+							role="tab"
+							aria-selected={tab === x.value}
+							className={classes.tab}
+							onClick={() => setTab(x.value)}
+						>
+							{x.label}
+							{x.mark && (
+								<span
+									aria-hidden="true"
+									className={classes.errorMark}
+									title={t`The customer saw an error`}
+									data-testid="support-context-error"
+								/>
+							)}
+						</button>
+					))}
+				</div>
+			</section>
+			{/* Kept mounted behind the other tabs: a send in flight still reports, and the thread keeps its place. */}
+			<section
+				className={classes.panel}
+				aria-label={t`Conversation`}
+				hidden={tab !== "conversation"}
+			>
+				<Thread ticket={ticket} />
+				<Composer
+					key={ticket.id}
+					ticket={ticket}
+					openNext={openNext}
+					onOpenNext={setOpenNext}
+					onSent={done}
+				/>
+			</section>
+			{tab === "customer" && (
+				<section className={classes.panel} aria-label={t`Customer`}>
+					<div className={`${classes.scroll} ${classes.pane}`}>
+						<Customer ticket={ticket} />
+						<AlsoFrom ticket={ticket} onOrg={onOrg} ticketPath={ticketPath} />
+					</div>
+				</section>
+			)}
+			{tab === "context" && (
+				<section className={classes.panel} aria-label={t`Context`}>
+					<div className={`${classes.scroll} ${classes.pane}`}>
+						<Context ticket={ticket} />
+					</div>
+				</section>
+			)}
+		</>
+	);
+}
+
+/** The subject on two lines at most; a longer one opens in full on click. */
+function Subject({ text }: { text: string }) {
+	const [el, setEl] = useState<HTMLElement | null>(null);
+	const [cut, setCut] = useState(false);
+	const [full, setFull] = useState(false);
+	useEffect(() => {
+		if (!el || full) return;
+		const check = () => setCut(el.scrollHeight > el.clientHeight + 1);
+		check();
+		const observer = new ResizeObserver(check);
+		observer.observe(el);
+		return () => observer.disconnect();
+	}, [el, full]);
+	const lines = (
+		<Text ref={setEl} span inherit lineClamp={full ? undefined : 2}>
+			{text}
+		</Text>
+	);
+	return (
+		<Title order={3} fw={300} fz="var(--app-font-size-lg)" miw={0} mt={0}>
+			{cut || full ? (
+				<UnstyledButton
+					className={classes.subject}
+					aria-expanded={full}
+					title={full ? undefined : text}
+					onClick={() => setFull(!full)}
+				>
+					{lines}
+				</UnstyledButton>
+			) : (
+				lines
+			)}
+		</Title>
+	);
+}
+
+/** Who wrote it: dembrane's mark on a reply, as the customer sees it; else the person's picture or initials. */
+function Author({ message, name }: { message: StaffMessage; name: string }) {
+	if (message.from === "dembrane" && message.visibility === "public")
+		return <SpeakerAvatar message={message} size={28} />;
+	return (
+		<PersonAvatar person={{ name, avatar: message.author_avatar }} size={28} />
+	);
+}
+
+function Thread({ ticket }: { ticket: StaffTicket }) {
+	const dates = useSupportDates();
+	const scroller = useRef<HTMLDivElement>(null);
+	const atEnd = useRef(true);
+	const count = ticket.messages.length;
+	const ownLast = ticket.messages.at(-1)?.mine ?? false;
+	// Opens at the newest message; follows a new one only from the end, or when it is their own.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: scroll on a new message or ticket
+	useEffect(() => {
+		const el = scroller.current;
+		if (el && (atEnd.current || ownLast)) el.scrollTop = el.scrollHeight;
+	}, [ticket.id, count]);
+	// Read to the end, it stays at the end as the composer below grows.
+	useEffect(() => {
+		const el = scroller.current;
+		if (!el) return;
+		let shown = el.clientHeight;
+		const observer = new ResizeObserver(() => {
+			const ended = el.scrollHeight - el.scrollTop - shown < 2;
+			shown = el.clientHeight;
+			if (ended) el.scrollTop = el.scrollHeight;
+		});
+		observer.observe(el);
+		return () => observer.disconnect();
+	}, []);
+	return (
+		<div
+			className={classes.scroll}
+			ref={scroller}
+			onScroll={(e) => {
+				const el = e.currentTarget;
+				atEnd.current = el.scrollHeight - el.scrollTop - el.clientHeight < 2;
+			}}
+		>
+			<ul aria-label={t`Messages`} className={classes.thread}>
+				{ticket.messages.map((m) => {
+					const ours = m.from === "dembrane";
+					const note = m.visibility === "internal_note";
+					const author = staffAuthorLabel(m);
+					return (
+						<li key={m.id} className={classes.message}>
+							<Author message={m} name={author} />
+							<div className={classes.messageHead}>
+								<Text size="sm" span data-testid="support-author">
+									{author}
+								</Text>
+								{note ? (
+									<span className={classes.noteTag}>
+										<Trans>Internal note</Trans>
+									</span>
+								) : (
+									ours && (
+										<Text size="xs" c="dimmed" span>
+											<Trans>Reply</Trans>
+										</Text>
+									)
+								)}
+								<Text size="xs" c="dimmed" span>
+									{dates.full(m.created_at)}
+								</Text>
+							</div>
+							<div
+								className={classes.body}
+								data-tone={note ? "note" : undefined}
+							>
+								<Text
+									size="sm"
+									style={{ whiteSpace: "pre-wrap" }}
+									data-testid="support-body"
+								>
+									<Linkified text={m.body} />
+								</Text>
+								<MessageImages images={m.attachments} />
+							</div>
+						</li>
+					);
+				})}
+			</ul>
+			{ticket.status === "resolved" && (
+				<div className={classes.resolvedMark}>
+					<ResolvedCheck />
+					<Trans>Resolved</Trans>
+				</div>
+			)}
+		</div>
+	);
+}
+
+/** Who a reply reaches; an internal ticket reaches no customer. */
+function ReplyTo({ ticket }: { ticket: StaffTicket }) {
+	if (ticket.scope === "internal")
+		return (
+			<Text className={classes.to}>
+				<Trans>Internal ticket, no customer sees it.</Trans>
+			</Text>
+		);
+	const name = requesterLabel(ticket);
+	const email = ticket.requester_email;
+	return (
+		<span className={classes.toLine} data-testid="support-reply-to">
+			<span className={classes.toLabel}>
+				<Trans>To</Trans>
+			</span>
+			{email ? (
+				<>
+					<span className={classes.toName}>{name}</span>
+					{email !== name && <span className={classes.toEmail}>{email}</span>}
+					<Tooltip
+						label={t`They get an email that says there is a reply and links to it.`}
+						multiline
+						w={240}
+					>
+						<InfoIcon
+							size={14}
+							className={classes.toInfo}
+							aria-label={t`About the email`}
+						/>
+					</Tooltip>
+				</>
+			) : (
+				<Tooltip label={t`The ticket has no requester email.`}>
+					<span className={classes.toEmail}>
+						<Trans>Nobody by email</Trans>
+					</span>
+				</Tooltip>
+			)}
+		</span>
+	);
+}
+
+/** On a resolved ticket: a reply reopens it, so it never does so unsaid; when it was resolved is on hover. */
+function Reopens({ resolvedAt }: { resolvedAt: string | null }) {
+	const dates = useSupportDates();
+	const when = resolvedAt ? dates.full(resolvedAt) : null;
+	return (
+		<Tooltip label={when ? t`Resolved ${when}` : t`Resolved`}>
+			<span className={classes.reopens} data-testid="support-staff-resolved">
+				<ArrowCounterClockwiseIcon size={13} aria-hidden="true" />
+				<Trans>Replying reopens it</Trans>
+			</span>
+		</Tooltip>
+	);
+}
+
+function Composer({
+	ticket,
+	openNext,
+	onOpenNext,
+	onSent,
+}: {
+	ticket: StaffTicket;
+	openNext: boolean;
+	onOpenNext: (on: boolean) => void;
+	/** After a reply; a note stays on the ticket. */
+	onSent: () => void;
+}) {
+	// The draft outlives the composer: metrics, another ticket or a reload keep it, for its writer only.
+	const { data: me } = useV2Me();
+	const key = draftKey(me?.directus_user_id ?? "", ticket.id);
+	const [draft, setDraft] = useState(() => draftOf(key));
+	useEffect(() => keepDraft(key, draft), [key, draft]);
+	const { body, mode } = draft;
+	const note = mode === "note";
+	const write = (change: Partial<typeof draft>) =>
+		setDraft((d) => ({ ...d, ...change }));
+	const images = useImageDrafts();
+	const restored = useRef(false);
+	// Images a reload took: said on this visit until new ones are added; the count is forgotten at once.
+	const [lost, setLost] = useState(() =>
+		imagesOf(key).length ? 0 : (draft.images ?? 0),
+	);
+	// Its images come back once, then follow every change.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: follows the images alone
+	useEffect(() => {
+		const kept = imagesOf(key);
+		if (!restored.current && kept.length) images.add([...kept]);
+		else {
+			keepImages(key, images.files);
+			write({ images: images.files.length });
+			if (images.files.length) setLost(0);
+		}
+		restored.current = true;
+	}, [images.files]);
+	const send = useStaffMessage(ticket.id, (sent) => settleDraft(key, sent));
+	// Buttons stay pressable; the last press with nothing written says so.
+	const [empty, setEmpty] = useState(false);
+	const post = (resolve: boolean) => {
+		if (send.isPending) return;
+		setEmpty(!body.trim());
+		if (!body.trim()) return;
+		send.mutate(
+			{ body, files: images.files, id: draft.id, note, resolve },
+			{
+				// Sent before under this id, then edited: the edit goes as a new message.
+				onError: (e) => {
+					if (errorCode(e) === "support.duplicate_id") write({ id: draftId() });
+				},
+				onSuccess: () => {
+					setDraft((d) => afterSend(d, body));
+					// The images settleDraft left: those added meanwhile.
+					images.clear();
+					images.add([...imagesOf(key)]);
+					if (!note) onSent();
+				},
+			},
+		);
+	};
+	const mod = useOs() === "macos" ? "⌘" : "Ctrl";
+	const busy = (resolve: boolean) =>
+		send.isPending && send.variables?.resolve === resolve;
+	const disabled = send.isPending;
+	return (
+		<Stack gap="xs" className={classes.composer}>
+			<div className={classes.modeRow}>
+				<Tabs
+					value={mode}
+					classNames={{ list: classes.modeList, tab: classes.modeTab }}
+					onChange={(v) => {
+						if (!v) return;
+						write({ mode: v as Mode });
+					}}
+				>
+					<Tabs.List>
+						<Tabs.Tab value="reply">
+							<Trans>Reply</Trans>
+						</Tabs.Tab>
+						<Tabs.Tab value="note">
+							<Trans>Internal note</Trans>
+						</Tabs.Tab>
+					</Tabs.List>
+				</Tabs>
+				<Text size="xs" c="dimmed">
+					<Trans>{mod}+Enter sends · K next · J previous · Esc list</Trans>
+				</Text>
+			</div>
+			{/* One line in both modes, so switching never moves the box. */}
+			<div className={classes.toSlot}>
+				{note ? (
+					<span className={classes.toLine}>
+						<LockSimpleIcon size={13} aria-hidden="true" />
+						<Trans>Only the team sees a note.</Trans>
+					</span>
+				) : (
+					<>
+						<ReplyTo ticket={ticket} />
+						{ticket.status === "resolved" && (
+							<Reopens resolvedAt={ticket.resolved_at} />
+						)}
+					</>
+				)}
+			</div>
+			<Textarea
+				aria-label={t`Message`}
+				placeholder={note ? t`Only the team sees this` : t`Write a reply`}
+				styles={
+					note ? { input: { background: "var(--app-tag-lime)" } } : undefined
+				}
+				autosize
+				minRows={4}
+				maxRows={10}
+				maxLength={8000}
+				value={body}
+				onChange={(e) => write({ body: e.currentTarget.value })}
+				onKeyDown={getHotkeyHandler([["mod+Enter", () => post(false)]])}
+				onPaste={images.onPaste}
+			/>
+			<ImageDraftList drafts={images} />
+			<LostImages count={lost} />
+			<div className={classes.composerBar}>
+				<div className={classes.composerFoot}>
+					<AddImages drafts={images} />
+					{/* A note stays on the ticket; the choice keeps its place so nothing shifts. */}
+					<Checkbox
+						size="xs"
+						label={t`Then open the next ticket`}
+						checked={openNext}
+						onChange={(e) => onOpenNext(e.currentTarget.checked)}
+						style={note ? { visibility: "hidden" } : undefined}
+						aria-hidden={note || undefined}
+					/>
+				</div>
+				<div className={classes.sendButtons}>
+					{note ? (
+						<Button
+							variant="filled"
+							disabled={disabled}
+							loading={busy(false)}
+							onClick={() => post(false)}
+						>
+							<Trans>Add internal note</Trans>
+						</Button>
+					) : (
+						<>
+							<Button
+								variant="default"
+								disabled={disabled}
+								loading={busy(true)}
+								onClick={() => post(true)}
+							>
+								<Trans>Reply and resolve</Trans>
+							</Button>
+							<Button
+								variant="filled"
+								disabled={disabled}
+								loading={busy(false)}
+								onClick={() => post(false)}
+							>
+								<Trans>Reply</Trans>
+							</Button>
+						</>
+					)}
+				</div>
+			</div>
+			{empty && !body.trim() && (
+				<Text
+					size="xs"
+					c="var(--app-danger)"
+					role="alert"
+					data-testid="support-staff-empty"
+				>
+					{note ? (
+						<Trans>Write the note first.</Trans>
+					) : (
+						<Trans>Write a reply first.</Trans>
+					)}
+				</Text>
+			)}
+			{errorCode(send.error) === "support.duplicate_id" ? (
+				<Text size="sm" role="status" data-testid="support-staff-sent-before">
+					<Trans>
+						Your earlier message was sent. Send again to add this edit as a new
+						message.
+					</Trans>
+				</Text>
+			) : (
+				<ErrorNotice
+					error={send.error}
+					onRetry={() => post(send.variables?.resolve ?? false)}
+					inSupport
+				/>
+			)}
+		</Stack>
+	);
+}
+
+const IMAGE_TYPES = ALLOWED_TYPES.join(",");
+
+/** A paperclip on the send row; the limit sits in its tooltip. */
+function AddImages({ drafts }: { drafts: ImageDrafts }) {
+	return (
+		<FileButton
+			onChange={drafts.add}
+			resetRef={drafts.resetRef}
+			accept={IMAGE_TYPES}
+			multiple
+		>
+			{(props) => (
+				<Tooltip label={`${t`Add images`} (${t`Up to ${MAX_FILES} images`})`}>
+					<ActionIcon
+						{...props}
+						variant="subtle"
+						size="lg"
+						aria-label={t`Add images`}
+					>
+						<PaperclipIcon size={20} />
+					</ActionIcon>
+				</Tooltip>
+			)}
+		</FileButton>
+	);
+}
+
+const Heading = ({ children }: { children: ReactNode }) => (
+	<Text size="xs" c="dimmed" tt="uppercase" lts="0.05em">
+		{children}
+	</Text>
+);
+
+const UNASSIGNED = "unassigned";
+
+function Triage({ ticket }: { ticket: StaffTicket }) {
+	const { data: me } = useV2Me();
+	const {
+		data: staff,
+		error: staffError,
+		refetch: refetchStaff,
+	} = useStaffList();
+	const assign = useStaffUpdate(ticket.id);
+	const categorise = useStaffUpdate(ticket.id);
+	const myId = me?.directus_user_id;
+	const holder = ticket.assignee_user_id;
+	const others = (staff ?? []).filter((s) => s.id !== myId);
+	// Someone no longer on staff still shows as who holds it.
+	if (holder && holder !== myId && !others.some((s) => s.id === holder))
+		others.push({ id: holder, name: ticket.assignee_name ?? t`Former user` });
+	// Everyone by name, as in the list; the one signed in comes first.
+	const myName =
+		(staff ?? []).find((s) => s.id === myId)?.name || me?.display_name;
+	const people = [
+		...(myId ? [{ label: myName || t`Former user`, value: myId }] : []),
+		...others.map((s) => ({ label: s.name, value: s.id })),
+		{ label: t`Unassigned`, value: UNASSIGNED },
+	];
+	// Each person's picture, as in the list.
+	const pictures = new Map<string, string | null | undefined>([
+		...(staff ?? []).map((s) => [s.id, s.avatar] as const),
+		...(myId ? [[myId, me?.avatar] as const] : []),
+		...(holder ? [[holder, ticket.assignee_avatar] as const] : []),
+	]);
+	// The name is beside it, so the picture is not read out.
+	const face = (id: string, name: string) => (
+		<span aria-hidden="true" style={{ display: "inline-flex" }}>
+			<PersonAvatar person={{ name, avatar: pictures.get(id) }} size={20} />
+		</span>
+	);
+	const pick = (v: string | null) => {
+		if (!v || v === (holder ?? UNASSIGNED)) return;
+		assign.mutate({
+			assignee: v === UNASSIGNED ? null : v === myId ? "me" : v,
+		});
+	};
+	const suggested =
+		ticket.suggested_category !== null &&
+		ticket.suggested_category !== ticket.category
+			? categoryLabel(ticket.suggested_category)
+			: null;
+	return (
+		<Stack gap={6}>
+			<div className={classes.fields}>
+				<Select
+					label={t`Assignee`}
+					size="xs"
+					data={people}
+					value={holder ?? UNASSIGNED}
+					onChange={pick}
+					leftSection={
+						holder ? face(holder, ticket.assignee_name ?? "") : undefined
+					}
+					renderOption={({ option }) => (
+						<Group gap={8} wrap="nowrap">
+							{option.value !== UNASSIGNED && face(option.value, option.label)}
+							{option.label}
+						</Group>
+					)}
+					allowDeselect={false}
+					disabled={assign.isPending}
+					searchable
+				/>
+				<Select
+					label={t`Category`}
+					size="xs"
+					placeholder={suggested ? t`Suggested: ${suggested}` : t`Not set`}
+					data={CATEGORY_ORDER.map((c) => ({
+						label: categoryLabel(c),
+						value: c,
+					}))}
+					value={ticket.category}
+					onChange={(c) =>
+						categorise.mutate({ category: c as StaffTicket["category"] })
+					}
+					// The customer's pick stays findable after staff choose another.
+					renderOption={({ option }) => (
+						<Group gap={8} wrap="nowrap" justify="space-between" w="100%">
+							{option.label}
+							{option.value === ticket.suggested_category && (
+								<Text size="xs" c="dimmed" data-testid="support-suggested">
+									<Trans>Suggested</Trans>
+								</Text>
+							)}
+						</Group>
+					)}
+					clearable
+				/>
+				{ticket.scope === "unplaced" ? (
+					<Place ticket={ticket} />
+				) : (
+					<Input.Wrapper label={t`Workspace`} size="xs">
+						<Text size="xs" className={classes.plainField} truncate>
+							{ticket.workspace_name || placeLabel(ticket) || t`None`}
+						</Text>
+					</Input.Wrapper>
+				)}
+			</div>
+			{!staff && staffError && (
+				<QuietError onRetry={() => refetchStaff()}>
+					<Trans>The staff list did not load.</Trans>
+				</QuietError>
+			)}
+			<ErrorNotice
+				error={assign.error ?? categorise.error}
+				onRetry={() =>
+					assign.error && assign.variables
+						? assign.mutate(assign.variables)
+						: categorise.variables && categorise.mutate(categorise.variables)
+				}
+				inSupport
+			/>
+		</Stack>
+	);
+}
+
+/** An unplaced ticket: the workspace field puts it in one of the requester's. */
+function Place({ ticket }: { ticket: StaffTicket }) {
+	const {
+		data: workspaces,
+		error,
+		refetch,
+	} = usePersonWorkspaces(ticket.requester_user_id);
+	const place = usePlaceTicket(ticket.id);
+	const [picked, setPicked] = useState<string | null>(null);
+	if (ticket.requester_user_id !== null && !workspaces && error)
+		return (
+			<Input.Wrapper label={t`Workspace`} size="xs">
+				<QuietError onRetry={() => refetch()}>
+					<Trans>The requester's workspaces did not load.</Trans>
+				</QuietError>
+			</Input.Wrapper>
+		);
+	if (ticket.requester_user_id === null || workspaces?.length === 0)
+		return (
+			<Input.Wrapper label={t`Workspace`} size="xs">
+				<Text size="xs" c="dimmed">
+					<Trans>The requester is not in any workspace</Trans>
+				</Text>
+			</Input.Wrapper>
+		);
+	return (
+		<Stack gap={6}>
+			<Select
+				label={t`Place in workspace`}
+				size="xs"
+				placeholder={t`Pick a workspace`}
+				data={(workspaces ?? []).map(workspaceOption)}
+				value={picked}
+				onChange={setPicked}
+			/>
+			<Button
+				size="xs"
+				variant="default"
+				disabled={!picked}
+				loading={place.isPending}
+				onClick={() => picked && place.mutate({ workspace_id: picked })}
+				style={{ alignSelf: "flex-start" }}
+			>
+				<Trans>Place</Trans>
+			</Button>
+			<ErrorNotice
+				error={place.error}
+				onRetry={() => place.variables && place.mutate(place.variables)}
+				inSupport
+			/>
+		</Stack>
+	);
+}
+
+function Customer({ ticket }: { ticket: StaffTicket }) {
+	return (
+		<Stack gap="xs" className={classes.section}>
+			{ticket.scope === "internal" ? (
+				<Text size="xs" c="dimmed">
+					<Trans>Internal ticket, no customer sees it.</Trans>
+				</Text>
+			) : (
+				<Group gap="sm" wrap="nowrap">
+					<PersonAvatar
+						person={{
+							email: ticket.requester_email,
+							name: ticket.requester_name,
+						}}
+						size={36}
+					/>
+					<Stack gap={0} miw={0}>
+						<Text size="sm">{requesterLabel(ticket)}</Text>
+						{(ticket.requester_email || ticket.org_name) && (
+							<Text size="xs" c="dimmed" style={{ overflowWrap: "anywhere" }}>
+								{ticket.requester_email && (
+									<span>{ticket.requester_email}</span>
+								)}
+								{ticket.requester_email && ticket.org_name && " · "}
+								{ticket.org_name && <span>{ticket.org_name}</span>}
+							</Text>
+						)}
+					</Stack>
+				</Group>
+			)}
+			{ticket.org_id && (
+				<Anchor
+					component={I18nLink}
+					to={`/admin/accounts/${ticket.org_id}`}
+					size="sm"
+				>
+					<Group gap={4} wrap="nowrap">
+						<ArrowSquareOutIcon size={14} />
+						<Trans>Open staff account card</Trans>
+					</Group>
+				</Anchor>
+			)}
+		</Stack>
+	);
+}
+
+const ALSO_FROM = 3;
+
+/** Up to three other tickets of the organisation, open ones first, and a way to list them all. */
+function AlsoFrom({
+	ticket,
+	onOrg,
+	ticketPath,
+}: {
+	ticket: StaffTicket;
+	onOrg: (orgId: string) => void;
+	ticketPath: (id: string) => string;
+}) {
+	const orgId = ticket.scope === "internal" ? null : ticket.org_id;
+	const { data } = useInbox(
+		{ category: "", org: orgId ?? "", q: "", queue: "all" },
+		orgId !== null,
+	);
+	const now = useNow();
+	const all = data?.tickets ?? [];
+	const others = all
+		.filter((r) => r.id !== ticket.id)
+		.sort((a, b) => +(a.status === "resolved") - +(b.status === "resolved"));
+	const org = data?.org?.name ?? ticket.org_name;
+	if (!orgId || !others.length) return null;
+	// The list is capped; past the cap the count is a floor.
+	const count = data?.more ? `${all.length}+` : String(all.length);
+	return (
+		<Stack gap={6} className={classes.section} data-testid="support-also-from">
+			<Heading>
+				<Trans>Also from {org}</Trans>
+			</Heading>
+			{others.slice(0, ALSO_FROM).map((r) => (
+				<I18nLink
+					key={r.id}
+					to={ticketPath(r.id)}
+					className={classes.alsoRow}
+					data-testid="support-also-from-row"
+				>
+					<Text
+						size="sm"
+						className={classes.truncate}
+						c={r.status === "resolved" ? "dimmed" : undefined}
+					>
+						<Text span c="dimmed" inherit>
+							#{r.number}
+						</Text>{" "}
+						{r.subject}
+					</Text>
+					{r.waiting_since ? (
+						<WaitClock since={r.waiting_since} now={now} />
+					) : (
+						r.status === "resolved" && (
+							<Text span c="dimmed" lh={0}>
+								<ResolvedCheck />
+							</Text>
+						)
+					)}
+				</I18nLink>
+			))}
+			<UnstyledButton
+				onClick={() => onOrg(orgId)}
+				c="var(--app-action)"
+				fz="sm"
+				style={{ alignSelf: "flex-start" }}
+			>
+				<Trans>All {count} tickets</Trans>
+			</UnstyledButton>
+		</Stack>
+	);
+}
+
+function Context({ ticket }: { ticket: StaffTicket }) {
+	// The trail stands in for Came from only when it has pages.
+	const visited = !!ticket.trail?.pages.length;
+	const errorsOnly = !visited && !!ticket.trail?.errors.length;
+	// The trail pins its errors under their pages; the single last error is the fallback.
+	const client = withoutTrailError(ticket);
+	const known =
+		!!ticket.about ||
+		visited ||
+		errorsOnly ||
+		hasCameFrom(ticket) ||
+		hasClient(client) ||
+		!!ticket.page_context;
+	// A workspace page shut to this staff member opens after joining for support.
+	const shut = allCrumbs(ticket).some(
+		(c) => c.open === false && c.kind !== "org",
+	);
+	return (
+		<Stack gap="md" className={classes.section}>
+			{known ? (
+				<>
+					<About ticket={ticket} />
+					{visited ? (
+						<TrailList ticket={ticket} />
+					) : (
+						<>
+							<CameFrom ticket={ticket} />
+							{errorsOnly && <TrailList ticket={ticket} />}
+						</>
+					)}
+					{shut && ticket.workspace_id && (
+						<Stack gap={6} data-testid="support-context-locked">
+							<Text size="xs" c="dimmed" className={classes.lockLine}>
+								<LockSimpleIcon size={14} aria-hidden />
+								<Trans>
+									You're not in this workspace, so you can't open these pages
+									yet. Join for support to see what the customer saw.
+								</Trans>
+							</Text>
+							<JoinToOpen
+								workspaceId={ticket.workspace_id}
+								workspaceName={ticket.workspace_name ?? ""}
+							/>
+						</Stack>
+					)}
+					<ClientLine client={client} />
+					{ticket.page_context && (
+						<Stack gap={4}>
+							<Text size="xs" c="dimmed">
+								<Trans>Assistant's note</Trans>
+							</Text>
+							<Text size="sm" className={classes.note}>
+								{ticket.page_context}
+							</Text>
+						</Stack>
+					)}
+				</>
+			) : (
+				<Text size="xs" c="dimmed">
+					<Trans>Nothing recorded for this ticket.</Trans>
+				</Text>
+			)}
+		</Stack>
+	);
+}
+
+/** Join for support; once the visit starts or ends, the trail's locks are asked again. */
+function JoinToOpen({
+	workspaceId,
+	workspaceName,
+}: {
+	workspaceId: string;
+	workspaceName: string;
+}) {
+	const qc = useQueryClient();
+	const { active } = useSupportVisit(workspaceId);
+	const seen = useRef(active);
+	useEffect(() => {
+		if (seen.current === active) return;
+		seen.current = active;
+		qc.invalidateQueries({ queryKey: ["support", "staff", "ticket"] });
+	}, [active, qc]);
+	return (
+		<JoinSupportControl
+			workspaceId={workspaceId}
+			workspaceName={workspaceName}
+		/>
+	);
+}
+
+const allCrumbs = (ticket: StaffTicket) => [
+	...ticket.came_from,
+	...(ticket.about?.crumbs ?? []),
+	...(ticket.trail?.pages.flatMap((p) => p.crumbs) ?? []),
+];
+
+type Link = { label: string; to: string; kind: Crumb["kind"]; open: boolean };
+
+// Named places; a page no longer named falls back to its own path.
+function placeLinks(crumbs: Crumb[], path: string | null): Link[] {
+	const named = crumbs.flatMap((c) => {
+		const to = appPath(c.path);
+		return to
+			? [{ kind: c.kind, label: crumbLabel(c), open: c.open !== false, to }]
+			: [];
+	});
+	const page = appPath(path);
+	return named.length
+		? named
+		: page
+			? [{ kind: "page" as const, label: page, open: true, to: page }]
+			: [];
+}
+
+/** A place: a link when this staff member can open it, else its name, with a lock unless `quiet`. */
+function PlaceLink({ link, quiet = false }: { link: Link; quiet?: boolean }) {
+	if (link.open)
+		return (
+			<Anchor
+				component={I18nLink}
+				to={link.to}
+				target="_blank"
+				rel="noreferrer"
+				size="sm"
+			>
+				{link.label}
+			</Anchor>
+		);
+	return (
+		<Text
+			span
+			size="sm"
+			c="dimmed"
+			className={classes.lockLine}
+			title={
+				link.kind === "org"
+					? t`Organisation pages open only for its members.`
+					: t`You need support access to this workspace to open it.`
+			}
+			data-testid="support-place-locked"
+		>
+			{link.label}
+			{!quiet && <LockSimpleIcon size={14} aria-hidden />}
+		</Text>
+	);
+}
+
+/** A chain of places; only the last shut one carries the lock. */
+function CrumbLinks({
+	links,
+	lead,
+	quiet = false,
+}: {
+	links: Link[];
+	lead?: string | null;
+	/** No lock at all: the place itself shows it elsewhere. */
+	quiet?: boolean;
+}) {
+	return (
+		<>
+			{lead}
+			{links.map((l, i) => (
+				<Fragment key={`${i}-${l.to}`}>
+					{(i > 0 || lead) && (
+						<span className={classes.crumbSep} aria-hidden="true">
+							{" › "}
+						</span>
+					)}
+					<PlaceLink link={l} quiet={quiet || i < links.length - 1} />
+				</Fragment>
+			))}
+		</>
+	);
+}
+
+const crumbLinks = (ticket: StaffTicket) =>
+	placeLinks(ticket.came_from, ticket.page_url);
+
+const hasCameFrom = (ticket: StaffTicket) =>
+	crumbLinks(ticket).length > 0 || !!ticket.mcp_client;
+
+function CameFrom({ ticket }: { ticket: StaffTicket }) {
+	const links = crumbLinks(ticket);
+	const client = ticket.mcp_client;
+	if (!links.length && !client) return null;
+	return (
+		<Stack gap={2}>
+			<Text size="xs" c="dimmed">
+				<Trans>Came from</Trans>
+			</Text>
+			<Text size="sm" data-testid="support-came-from">
+				<CrumbLinks links={links} lead={client && t`MCP: ${client}`} />
+			</Text>
+		</Stack>
+	);
+}
+
+/** What the customer picked as the ticket's subject in the ask box: a tinted card. */
+function About({ ticket }: { ticket: StaffTicket }) {
+	if (!ticket.about) return null;
+	const links = placeLinks(ticket.about.crumbs, ticket.about.path);
+	const leaf = links.at(-1);
+	return (
+		<div className={classes.aboutCard}>
+			<div className={classes.aboutTop}>
+				<Text size="xs" c="dimmed">
+					<Trans>About</Trans>
+				</Text>
+				<Text size="xs" c="dimmed" data-testid="support-about-confirmed">
+					{ticket.about.picked ? (
+						<Trans>Picked by the customer</Trans>
+					) : (
+						<Trans>Suggested from their last page, kept by the customer</Trans>
+					)}
+				</Text>
+			</div>
+			{leaf && (
+				<Text size="sm" className={classes.aboutLeaf}>
+					<PlaceLink link={leaf} />
+				</Text>
+			)}
+			{links.length > 1 && (
+				<Text size="xs" data-testid="support-about-crumbs">
+					<CrumbLinks links={links.slice(0, -1)} quiet />
+				</Text>
+			)}
+		</div>
+	);
+}
+
+type Visit = NonNullable<StaffTicket["trail"]>["pages"][number];
+type ShownError = NonNullable<StaffTicket["trail"]>["errors"][number];
+
+// Each error goes under the latest visit to its page at or before it was shown.
+function pinErrors(pages: Visit[], errors: ShownError[]) {
+	const pinned = pages.map(() => [] as ShownError[]);
+	const loose: ShownError[] = [];
+	for (const e of errors) {
+		const same = pages.flatMap((p, i) => (p.path === e.path ? [i] : []));
+		const i =
+			[...same].reverse().find((j) => (pages[j]?.at ?? "") <= e.at) ??
+			same.at(-1);
+		if (i === undefined) loose.push(e);
+		else pinned[i]?.push(e);
+	}
+	return { loose, pinned };
+}
+
+/** Pages the customer visited before raising, oldest first, as a timeline ending where they raised it. */
+function TrailList({ ticket }: { ticket: StaffTicket }) {
+	const { language } = useLanguage();
+	const trail = ticket.trail;
+	if (!trail) return null;
+	const raised = new Date(ticket.created_at);
+	// The clock time of each visit; the date too when it was not the day it was raised.
+	const clock = (at: string) => {
+		const d = new Date(at);
+		return d.toDateString() === raised.toDateString()
+			? d.toLocaleTimeString(language, { timeStyle: "short" })
+			: fullDate(at, language);
+	};
+	const errorLine = (e: ShownError) => {
+		const code = e.code;
+		const time = clock(e.at);
+		return (
+			<span key={`${e.code}-${e.at}`} className={classes.errorTag}>
+				{t`${code} at ${time}`}
+			</span>
+		);
+	};
+	const { pinned, loose } = pinErrors(trail.pages, trail.errors);
+	return (
+		<Stack gap={6}>
+			<Text size="xs" c="dimmed">
+				<Trans>Trail</Trans>
+			</Text>
+			<ol className={classes.trail} data-testid="support-trail">
+				{trail.pages.map((p, i) => {
+					// The place itself up front; where it sits, quieter under it.
+					const links = placeLinks(p.crumbs, p.path);
+					const leaf = links.at(-1);
+					const errors = pinned[i] ?? [];
+					return (
+						<li
+							key={`${i}-${p.at}`}
+							className={classes.step}
+							data-error={errors.length > 0 || undefined}
+						>
+							<div className={classes.stepTop}>
+								<Text size="sm" lineClamp={2} className={classes.stepName}>
+									{leaf ? <PlaceLink link={leaf} /> : p.path}
+								</Text>
+								<Text span size="xs" c="dimmed" className={classes.stepWhen}>
+									{clock(p.at)}
+								</Text>
+							</div>
+							{links.length > 1 && (
+								<Text size="xs" c="dimmed" lineClamp={2}>
+									{links
+										.slice(0, -1)
+										.map((l) => l.label)
+										.join(" › ")}
+								</Text>
+							)}
+							{errors.map(errorLine)}
+						</li>
+					);
+				})}
+				{loose.map((e) => (
+					<li
+						key={`loose-${e.code}-${e.at}`}
+						className={classes.step}
+						data-error
+					>
+						<div className={classes.stepTop}>
+							<Text size="sm" lineClamp={2} className={classes.stepName}>
+								{appPath(e.path) ?? e.path}
+							</Text>
+							<Text span size="xs" c="dimmed" className={classes.stepWhen}>
+								{clock(e.at)}
+							</Text>
+						</div>
+						{errorLine(e)}
+					</li>
+				))}
+				<li className={classes.step} data-end>
+					<div className={classes.stepTop}>
+						<Text size="sm">
+							<Trans>Raised this ticket</Trans>
+						</Text>
+						<Text span size="xs" c="dimmed" className={classes.stepWhen}>
+							{clock(ticket.created_at)}
+						</Text>
+					</div>
+				</li>
+			</ol>
+		</Stack>
+	);
+}
+
+const hasClient = (client: StaffTicket["client"]) =>
+	!!(
+		client?.browser ||
+		client?.release ||
+		client?.locale ||
+		client?.viewport ||
+		client?.last_error
+	);
+
+function withoutTrailError(ticket: StaffTicket): StaffTicket["client"] {
+	if (!ticket.client || !ticket.trail?.errors.length) return ticket.client;
+	const { last_error: _, ...rest } = ticket.client;
+	return rest;
+}
+
+/** The browser they raised it from, as facts. */
+function ClientLine({ client }: { client: StaffTicket["client"] }) {
+	const { language } = useLanguage();
+	if (!hasClient(client)) return null;
+	const err = client?.last_error;
+	let lastError: string | undefined;
+	if (err) {
+		const code = err.code;
+		const time = new Date(err.at).toLocaleTimeString(language, {
+			timeStyle: "short",
+		});
+		lastError = t`${code} at ${time}`;
+	}
+	const facts: [string, string | undefined][] = [
+		[t`Browser`, client?.browser],
+		[t`Language`, client?.locale],
+		[t`Screen`, client?.viewport],
+	];
+	return (
+		<dl className={classes.facts} data-testid="support-client">
+			{facts.map(([k, v]) =>
+				v ? (
+					<Fragment key={k}>
+						<dt>{k} </dt>
+						<dd>{v}</dd>
+					</Fragment>
+				) : null,
+			)}
+			{lastError && (
+				<>
+					<dt>
+						<Trans>Last error</Trans>{" "}
+					</dt>
+					<dd>
+						<span className={classes.errorTag}>{lastError}</span>
+					</dd>
+				</>
+			)}
+		</dl>
+	);
+}
+
+/** While a ticket loads or fails, in the drawer, with a way back to the list. */
+export function TicketState({
+	isLoading,
+	error,
+	retry,
+	closeTo,
+}: {
+	isLoading: boolean;
+	error: unknown;
+	retry: () => void;
+	closeTo: string;
+}) {
+	return (
+		<>
+			<div className={`${classes.drawerHead} ${classes.plainHead}`}>
+				<div className={classes.crumbRow}>
+					<span className={classes.crumb} />
+					<ActionIcon
+						component={I18nLink}
+						to={closeTo}
+						variant="subtle"
+						color="gray"
+						aria-label={t`Close`}
+						data-testid="support-staff-close"
+					>
+						<XIcon size={18} />
+					</ActionIcon>
+				</div>
+			</div>
+			<section className={classes.panel} aria-label={t`Conversation`}>
+				<Stack p="lg">
+					{isLoading && <Loader size="sm" />}
+					{error ? (
+						<ErrorNotice error={error} onRetry={retry} inSupport />
+					) : null}
+				</Stack>
+			</section>
+		</>
+	);
+}

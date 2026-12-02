@@ -15,6 +15,15 @@ const {
 
 type Conn = Db | Parameters<Parameters<Db["transaction"]>[0]>[0];
 
+export const liveWorkspaceMembership = (now: Date) =>
+  and(
+    isNull(workspace_membership.deleted_at),
+    or(
+      isNull(workspace_membership.expires_at),
+      gt(workspace_membership.expires_at, now.toISOString()),
+    ),
+  );
+
 /** How long an approved support request lets its visit make changes. */
 const SUPPORT_APPROVAL_MS = 86_400_000;
 
@@ -69,11 +78,7 @@ export class DrizzleAccessStore implements AccessStore {
         and(
           eq(workspace_membership.workspace_id, workspaceId),
           eq(workspace_membership.user_id, appUserId),
-          isNull(workspace_membership.deleted_at),
-          or(
-            isNull(workspace_membership.expires_at),
-            gt(workspace_membership.expires_at, now.toISOString()),
-          ),
+          liveWorkspaceMembership(now),
         ),
       )
       .limit(1);

@@ -1029,3 +1029,119 @@ msgstr "Leer la oferta:"
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.footer"
 msgstr "Recibes este correo porque {inviter_name} añadió esta dirección a la cuenta de {org_name} en dembrane."
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.subject"
+msgstr "Hemos respondido a tu ticket #{number}: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.subject_pointer"
+msgstr "Tienes una respuesta en tu ticket #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.heading"
+msgstr "Hemos respondido a tu ticket #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.greeting"
+msgstr "Hola, {first_name}:"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.greeting_anonymous"
+msgstr "Hola:"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.replied"
+msgstr "{name} de dembrane ha respondido:"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.team_replied"
+msgstr "El equipo de dembrane ha respondido:"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.pointer"
+msgstr "Tienes una nueva respuesta de dembrane en el ticket #{number}."
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.read_rest"
+msgstr "Lee el resto en dembrane"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.read_rest_text"
+msgstr "Lee el resto en dembrane:"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.resolved"
+msgstr "Hemos marcado este ticket como resuelto. Responde en dembrane si aún necesitas ayuda."
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.cta"
+msgstr "Ver y responder"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.text_cta"
+msgstr "Ver y responder:"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.no_reply"
+msgstr "Las respuestas a este correo no se leen. Responde en dembrane en su lugar."
+
+#. js-lingui-explicit-id
+msgid "email.support_opened.subject"
+msgstr "Hemos abierto el ticket #{number} para ti: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_opened.subject_pointer"
+msgstr "dembrane ha abierto un ticket para ti: #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_opened.heading"
+msgstr "Hemos abierto un ticket para ti: #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_opened.wrote"
+msgstr "{name} de dembrane ha escrito:"
+
+#. js-lingui-explicit-id
+msgid "email.support_opened.team_wrote"
+msgstr "El equipo de dembrane ha escrito:"
+
+#. js-lingui-explicit-id
+msgid "email.support_opened.pointer"
+msgstr "Tienes un nuevo mensaje de dembrane en el ticket #{number}."
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.subject"
+msgstr "Respuesta del cliente en el ticket #{number}: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.subject_pointer"
+msgstr "Respuesta del cliente en el ticket #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.heading"
+msgstr "El cliente ha respondido en el ticket #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.wrote"
+msgstr "{name} ha escrito:"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.someone_wrote"
+msgstr "El cliente ha escrito:"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.pointer"
+msgstr "Hay una nueva respuesta del cliente en el ticket #{number}, que tienes asignado."
+
+#. js-lingui-explicit-id
+msgid "email.support_resolved.subject"
+msgstr "Tu ticket #{number} está resuelto: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_resolved.subject_pointer"
+msgstr "Tu ticket #{number} está resuelto"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.pointer_unassigned"
+msgstr "Hay una nueva respuesta del cliente en el ticket #{number}. Todavía no está asignado a nadie."
