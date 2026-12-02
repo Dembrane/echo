@@ -66,12 +66,21 @@ function matching(scope: ReadScope, f: AuditFilter): SQL | undefined {
  */
 const named = (scope: ReadScope) => (scope.org === null ? sql`${e.result} = 'ok'` : sql`true`);
 
+/**
+ * Whether a person's own view may name this entry's object. A refused or failed request may
+ * have aimed at something they cannot open, except their own organisation itself.
+ */
+function ownMayName(scope: ReadScope, event: typeof e.$inferSelect): boolean {
+  const { orgId, objectType: type, objectId: id } = event;
+  if (scope.org !== null || !orgId || !scope.memberOf?.includes(orgId)) return false;
+  return event.result === "ok" || (type === "org" && id === orgId);
+}
+
 /** The object a reader may have named from the object itself; null for any other entry. */
 function nameable(scope: ReadScope, event: typeof e.$inferSelect): ObjectRef | null {
   const { orgId, objectType: type, objectId: id } = event;
   if (!orgId || !type || !id) return null;
-  if (scope.org === null && (event.result !== "ok" || !scope.memberOf?.includes(orgId)))
-    return null;
+  if (scope.org === null && !ownMayName(scope, event)) return null;
   return { orgId, type, id };
 }
 
@@ -113,7 +122,9 @@ export function auditStore(db: Db) {
       return rows.map((row) => {
         const ref = nameable(scope, row.event);
         const written =
-          scope.org !== null || row.event.result === "ok" ? row.event.objectName : null;
+          scope.org !== null || row.event.result === "ok" || ownMayName(scope, row.event)
+            ? row.event.objectName
+            : null;
         return { ...row, objectName: written ?? (ref ? current(ref) : null) };
       });
     },

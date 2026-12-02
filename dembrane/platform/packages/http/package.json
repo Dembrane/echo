@@ -8,12 +8,14 @@
   },
   "exports": {
     ".": "./src/index.ts",
-    "./client-ip": "./src/client-ip.ts"
+    "./client-ip": "./src/client-ip.ts",
+    "./zod": "./src/zod.ts"
   },
   "dependencies": {
     "@dembrane/access": "workspace:*",
     "@dembrane/core": "workspace:*",
     "@dembrane/observability": "workspace:*",
-    "hono": "^4.9.0"
+    "hono": "^4.9.0",
+    "zod": "^4.1.0"
   }
 }

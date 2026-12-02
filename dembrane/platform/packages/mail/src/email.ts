@@ -66,6 +66,10 @@ export const em = (v: string) => `<span style="color:${color.action};">${esc(v)}
 export const link = (url: string, label: string) =>
   `<a href="${esc(url)}" style="color:${color.action}; text-decoration:underline;">${esc(label)}</a>`;
 
+/** Escaped user text with line breaks, between rules. */
+export const quote = (v: string) =>
+  `<p style="margin:0 0 ${space[6]}px; padding:${space[4]}px 0; border-top:${RULE}; border-bottom:${RULE}; ${BODY} overflow-wrap:anywhere; word-break:break-word;">${esc(v).replace(/\r?\n/g, "<br>")}</p>`;
+
 /** A short list of things, e.g. the features a plan change touched. Escapes each item. */
 export const list = (items: readonly string[]) =>
   `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:0 0 ${space[4]}px;">${items

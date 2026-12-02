@@ -84,53 +84,43 @@ export const SignedInElsewhere = ({
 								</Trans>
 							</Text>
 						</Stack>
+						<Radio.Group
+							value={selected}
+							onChange={setChoice}
+							aria-label={t`Choose a device to sign out`}
+						>
+							<Stack gap="md">
+								{devices.map((device) => {
+									const { browser, platform } = device;
+									const label =
+										browser && platform
+											? t`${browser} on ${platform}`
+											: browser || platform || t`Unknown device`;
+									const lastActiveAt = new Date(
+										device.lastActiveAt,
+									).toLocaleString(undefined, {
+										dateStyle: "medium",
+										timeStyle: "short",
+									});
+									return (
+										<Radio
+											key={device.id}
+											value={device.id}
+											disabled={loading}
+											label={
+												<Stack gap={0}>
+													<Text size="sm">{label}</Text>
+													<Text size="xs" c="dimmed">
+														<Trans>Last active {lastActiveAt}</Trans>
+													</Text>
+												</Stack>
+											}
+										/>
+									);
+								})}
+							</Stack>
+						</Radio.Group>
 						<Stack gap="sm">
-							<Radio.Group
-								value={selected}
-								onChange={setChoice}
-								aria-label={t`Choose a device to sign out`}
-							>
-								<Stack gap="sm">
-									{devices.map((device) => {
-										const { browser, platform } = device;
-										const label =
-											browser && platform
-												? t`${browser} on ${platform}`
-												: browser || platform || t`Unknown device`;
-										const lastActiveAt = new Date(
-											device.lastActiveAt,
-										).toLocaleString(undefined, {
-											dateStyle: "medium",
-											timeStyle: "short",
-										});
-										return (
-											<Radio
-												key={device.id}
-												value={device.id}
-												disabled={loading}
-												label={
-													<Stack gap={2}>
-														<Text size="sm" fw={500}>
-															{label}
-														</Text>
-														<Text size="xs" c="dimmed">
-															<Trans>Last active {lastActiveAt}</Trans>
-														</Text>
-													</Stack>
-												}
-												styles={{
-													root: {
-														border:
-															"1px solid var(--mantine-color-default-border)",
-														borderRadius: 8,
-														padding: 14,
-													},
-												}}
-											/>
-										);
-									})}
-								</Stack>
-							</Radio.Group>
 							{error && (
 								<Text role="alert" c="red" size="sm">
 									{error}

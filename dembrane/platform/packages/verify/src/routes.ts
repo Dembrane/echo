@@ -46,7 +46,7 @@ const useConversation = nested(
 // ignored by pydantic 2, so approved_at and use_conversation were silently dropped.
 const updateArtifactBody = model({
   useConversation: optional(nullable(useConversation), null),
-  content: optional(nullable(str()), null),
+  content: optional(nullable(str({ max: 20_000 })), null),
   approvedAt: optional(nullable(str()), null),
 });
 

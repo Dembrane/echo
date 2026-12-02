@@ -65,17 +65,30 @@ const items = [
 	}),
 ];
 
+const mocks = vi.hoisted(() => ({
+	mutate: vi.fn(),
+	organisations: [] as { id: string; name: string }[],
+}));
+
 vi.mock("@/components/settings/hooks", () => ({
 	useAuditLogMetadata: () => ({
-		data: { organisations: [] },
+		data: { organisations: mocks.organisations },
 		isLoading: false,
 	}),
 	useAuditLogsExport: () => ({ isPending: false }),
 	useAuditLogsQuery: () => ({
 		data: { has_more: false, items, next_cursor: null },
 	}),
-	useAuditRetention: () => ({}),
-	useSetAuditRetention: () => ({}),
+	useAuditRetention: () => ({
+		data: {
+			hold_months: 36,
+			hold_until: null,
+			max_months: 24,
+			min_months: 6,
+			months: 24,
+		},
+	}),
+	useSetAuditRetention: () => ({ isPending: false, mutate: mocks.mutate }),
 }));
 
 i18n.load("en-US", {});
@@ -94,6 +107,7 @@ beforeAll(() => {
 		removeEventListener: () => {},
 		removeListener: () => {},
 	})) as unknown as typeof window.matchMedia;
+	Element.prototype.scrollIntoView = () => {};
 	window.ResizeObserver = class {
 		observe() {}
 		unobserve() {}
@@ -104,6 +118,8 @@ beforeAll(() => {
 afterEach(() => {
 	cleanup();
 	phone = false;
+	mocks.organisations = [];
+	mocks.mutate.mockReset();
 });
 
 const renderCard = () =>
@@ -194,5 +210,27 @@ describe("AuditLogsCard", () => {
 		expect(row.getByText("Succeeded")).toBeDefined();
 		// Addresses stay off until asked for.
 		expect(row.queryByText("198.51.100.23")).toBeNull();
+	});
+
+	it("asks before a shorter retention deletes entries", async () => {
+		mocks.organisations = [{ id: "org1", name: "Harbour" }];
+		renderCard();
+		const pick = async (label: string) => {
+			fireEvent.click(await screen.findByTestId("audit-retention-select"));
+			fireEvent.click(await screen.findByRole("option", { name: label }));
+		};
+
+		await pick("6 months");
+		expect(mocks.mutate).not.toHaveBeenCalled();
+		expect(
+			await screen.findByText(
+				"Entries older than 6 months will be deleted for good tonight. This cannot be undone.",
+			),
+		).toBeTruthy();
+		fireEvent.click(screen.getByTestId("audit-retention-confirm-confirm"));
+		expect(mocks.mutate).toHaveBeenCalledWith(
+			{ months: 6, orgId: "org1" },
+			expect.anything(),
+		);
 	});
 });

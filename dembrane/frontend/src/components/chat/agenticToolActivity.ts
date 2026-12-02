@@ -16,6 +16,7 @@ export type ToolActivity = {
 	endSeq: number;
 	timestamp: string;
 	headline: string;
+	link: string | null;
 	rawInput: string | null;
 	rawOutput: string | null;
 	rawError: string | null;
@@ -97,6 +98,7 @@ const humanizeToolName = (toolName: string) => {
 type ToolContext = {
 	query: string | null;
 	participantName: string | null;
+	ticketNumber: number | null;
 };
 
 // Gerund phrasing throughout: these lines double as the live status text in
@@ -167,8 +169,12 @@ const buildHeadline = (toolName: string, context: ToolContext) => {
 		case "forgetMemory":
 			return t`Forgetting a saved memory`;
 		case "reachOutToDembraneSupport":
-		case "reachOutToDembrane":
-			return t`Logging this with the dembrane team`;
+		case "reachOutToDembrane": {
+			const n = context.ticketNumber;
+			return n === null
+				? t`Logging this with the dembrane team`
+				: t`Logged as ticket #${n}`;
+		}
 		default: {
 			return humanizeToolName(toolName);
 		}
@@ -249,9 +255,17 @@ const parseToolEvent = (event: AgenticRunEvent): ParsedToolEvent | null => {
 		outputContent?.participant_name,
 		input?.participant_name,
 	);
+	// Non-Support paths stay plain text.
+	const ticketNumber = outputContent?.ticket_number;
+	const ticketUrl = asString(outputContent?.ticket_url);
+	const ticket =
+		typeof ticketNumber === "number" && ticketUrl?.startsWith("/support/")
+			? { number: ticketNumber, url: ticketUrl }
+			: null;
 	const context: ToolContext = {
 		participantName,
 		query,
+		ticketNumber: ticket?.number ?? null,
 	};
 
 	const headline = buildHeadline(toolName, context);
@@ -262,6 +276,7 @@ const parseToolEvent = (event: AgenticRunEvent): ParsedToolEvent | null => {
 	return {
 		callId,
 		headline,
+		link: ticket?.url ?? null,
 		rawError,
 		rawInput,
 		rawOutput,
@@ -337,6 +352,7 @@ export const extractTopLevelToolActivity = (
 			...existing,
 			endSeq: parsed.seq,
 			headline: parsed.headline || existing.headline,
+			link: parsed.link ?? existing.link,
 			rawError: parsed.rawError ?? existing.rawError,
 			rawInput: existing.rawInput ?? parsed.rawInput,
 			rawOutput: parsed.rawOutput ?? existing.rawOutput,

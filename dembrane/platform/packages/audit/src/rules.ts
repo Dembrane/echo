@@ -23,6 +23,7 @@ export const EXCLUDED_ROUTES: Readonly<Record<string, string>> = {
   "POST /api/v2/bff/popcorn/:popcorn_id/view/data/latency": "screen timing telemetry",
   "POST /api/agentic/runs/:run_id/stream": "event stream of a run already recorded",
   "DELETE /api/mcp": "stateless protocol housekeeping",
+  "POST /api/v2/support/places": "read of which pages a support request can point at",
 };
 
 /**
@@ -150,6 +151,14 @@ export const ACTIONS: Readonly<Record<string, string>> = {
   "POST /api/agentic/insights/:insight_id/dismiss": "assistant.insight_dismiss",
   "POST /api/agentic/insights/:insight_id/retract": "assistant.insight_retract",
   "POST /api/agentic/projects/:project_id/support-request": "support.help_request",
+  "POST /api/v2/support/tickets": "support.ticket_open",
+  "POST /api/v2/support/tickets/:id/messages": "support.ticket_reply",
+  "POST /api/v2/support/tickets/:id/resolve": "support.ticket_resolve",
+  "POST /api/v2/admin/support/tickets": "support.ticket_open",
+  "POST /api/v2/admin/support/tickets/:id/messages": "support.ticket_reply",
+  "POST /api/v2/admin/support/tickets/:id/resolve": "support.ticket_resolve",
+  "PATCH /api/v2/admin/support/tickets/:id": "support.ticket_update",
+  "POST /api/v2/admin/support/tickets/:id/place": "support.ticket_move",
   "POST /api/agentic/projects/:project_id/tags": "project.tags_change",
   "PATCH /api/projects/:project_id/pin": "project.pin_change",
   "POST /api/v2/bff/projects/:project_id/goal": "project.goal_change",
@@ -527,6 +536,21 @@ export const PERSONAL_ROUTES: ReadonlySet<string> = new Set([
   "POST /api/v2/me/announcements/:id/unread",
 ]);
 
+/** Screen state kept in a person's settings: marking it says nothing about their account. */
+const SCREEN_STATE_SETTINGS: ReadonlySet<string> = new Set(["release_video_seen"]);
+
+/** Changes that are not recorded when their body only does what the rule describes. */
+export const QUIET_CHANGES: Readonly<Record<string, (body: unknown) => boolean>> = {
+  // Closing "What's new" marks the release seen.
+  "PATCH /api/v2/me": (body) => {
+    if (!body || typeof body !== "object" || Array.isArray(body)) return false;
+    const { settings, ...rest } = body as Record<string, unknown>;
+    if (Object.keys(rest).length || !settings || typeof settings !== "object") return false;
+    const keys = Object.keys(settings);
+    return keys.length > 0 && keys.every((k) => SCREEN_STATE_SETTINGS.has(k));
+  },
+};
+
 /** Successful creations whose new object's id is read from the response. */
 export const CREATES: Readonly<Record<string, string>> = {
   "POST /api/participant/projects/:project_id/conversations/initiate": "conversation",
@@ -539,6 +563,13 @@ export const CREATES: Readonly<Record<string, string>> = {
   "POST /api/projects/:project_id/webhooks": "webhook",
   "POST /api/projects/:project_id/create-report": "report",
   "POST /api/agentic/runs": "assistant_run",
+  // Onboarding makes the person's first organisation; its trail starts with this entry.
+  "POST /api/v2/onboarding/complete": "org",
+};
+
+/** Creations whose answer gives the new object's id under another field than `id`. */
+export const CREATED_ID_FIELDS: Readonly<Record<string, string>> = {
+  "POST /api/v2/onboarding/complete": "org_id",
 };
 
 /**
@@ -557,6 +588,9 @@ export const ROUTE_REFS: Readonly<Record<string, readonly string[]>> = {
   "POST /api/v2/bff/popcorn": ["project_id"],
   "POST /api/v2/bff/methodologies": ["workspace_id"],
   "POST /api/v2/workspaces": ["org_id"],
+  "POST /api/v2/support/tickets": ["workspace_id"],
+  "POST /api/v2/admin/support/tickets": ["workspace_id"],
+  "POST /api/v2/admin/support/tickets/:id/place": ["workspace_id"],
   "POST /api/agentic/runs": ["project_id"],
   "POST /api/verify/generate": ["conversation_id"],
   "POST /api/participant/report/subscribe": ["project_id"],

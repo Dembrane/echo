@@ -14,9 +14,6 @@ msgstr ""
 "Plural-Forms: \n"
 "X-Generator: @lingui/cli\n"
 
-#~ msgid "{0, plural, one {{1} of # step done} other {{2} of # steps done}}"
-#~ msgstr ""
-
 #. placeholder {0}: demo.conversations
 #: src/features/accounts/staff/DemoRoute.tsx:333
 msgid "{0, plural, one {# fictional conversation authored.} other {# fictional conversations authored.}}"
@@ -27,21 +24,10 @@ msgstr "{0, plural, one {Створено # вигадану розмову.} fe
 msgid "{0, plural, one {# field} other {# fields}}"
 msgstr "{0, plural, one {# поле} few {# поля} many {# полів} other {# поля}}"
 
-#~ msgid "{0, plural, one {# step done} other {# steps done}}"
-#~ msgstr ""
-
 #. placeholder {0}: props.tasksWaiting
 #: src/features/accounts/help/SignPromptBanner/SignPromptBanner.tsx:32
 msgid "{0, plural, one {You have # thing to do in {name}} other {You have # things to do in {name}}}"
 msgstr "{0, plural, one {У {name} на Вас чекає # завдання} few {У {name} на Вас чекають # завдання} many {У {name} на Вас чекають # завдань} other {У {name} на Вас чекають # завдання}}"
-
-#: src/features/accounts/customer/room/RoomPictures.tsx:34
-#~ msgid "{0} · invited, not joined yet"
-#~ msgstr ""
-
-#: src/features/accounts/customer/WhoSigns.tsx:381
-#~ msgid "{0} (you)"
-#~ msgstr ""
 
 #. placeholder {0}: demo.contact_email
 #: src/features/accounts/staff/DemoRoute.tsx:398
@@ -58,9 +44,6 @@ msgstr "Надіслано листів: {0}"
 #: src/features/accounts/staff/PushOfferModal.tsx:711
 msgid "{0} excl. VAT, {1} incl."
 msgstr "{0} без ПДВ, {1} з ПДВ"
-
-#~ msgid "{0} fictional conversations authored."
-#~ msgstr "Створено {0} вигаданих розмов."
 
 #. placeholder {0}: formatMoney(d.total_cents, d.currency, i18n.locale)
 #: src/features/accounts/staff/DocumentRoute.tsx:145
@@ -135,22 +118,6 @@ msgstr "Заповнено {done} з {total}"
 msgid "{email} already has the email with the link to the demo. Publishing sends no new email."
 msgstr "{email} уже має лист із посиланням на демо. Публікація не надсилає нового листа."
 
-#: src/features/accounts/customer/room/AddPersonSteps.tsx:478
-#~ msgid "{first} also gets a link to sign the DPA."
-#~ msgstr "{first} також отримає посилання, щоб підписати DPA."
-
-#: src/features/accounts/customer/room/AddPersonSteps.tsx:474
-#~ msgid "{first} also gets a link to sign the offer and the DPA."
-#~ msgstr "{first} також отримає посилання, щоб підписати пропозицію і DPA."
-
-#: src/features/accounts/customer/room/AddPersonSteps.tsx:476
-#~ msgid "{first} also gets a link to sign the offer."
-#~ msgstr "{first} також отримає посилання, щоб підписати пропозицію."
-
-#: src/features/accounts/customer/room/AddPersonSteps.tsx:492
-#~ msgid "{first} is already here. Only what {first} does changes."
-#~ msgstr "{first} вже тут. Зміниться лише те, що робить {first}."
-
 #: src/features/accounts/customer/room/copy.ts:102
 msgid "{first} stays a member of your organisation, but can no longer read the offer and the DPA here."
 msgstr "{first} лишається учасником твоєї організації, але більше не може читати тут пропозицію і DPA."
@@ -167,17 +134,9 @@ msgstr "{first} і далі підписує пропозицію і DPA. Пот
 msgid "{first} still signs the offer. Choose someone else to sign it after this."
 msgstr "{first} і далі підписує пропозицію. Потім обери іншу людину для підпису."
 
-#: src/features/accounts/customer/room/AddPersonSteps.tsx:519
-#~ msgid "{first} was already here. What {first} does is updated."
-#~ msgstr "{first} вже був тут. Те, що робить {first}, оновлено."
-
 #: src/features/accounts/customer/room/copy.ts:101
 msgid "{first}'s invitation is withdrawn and the link we sent stops working."
 msgstr "Запрошення для {first} скасовано, і посилання, яке ми надіслали, більше не працює."
-
-#: src/features/accounts/customer/WhoSigns.tsx:346
-#~ msgid "{holderName} (you)"
-#~ msgstr ""
 
 #: src/features/accounts/signing/SignGate.tsx:246
 msgid "{inviter} from {org} invited you to sign"
@@ -190,9 +149,6 @@ msgstr "{inviter} запросив тебе до {org}"
 #: src/features/accounts/signing/SignRoute.tsx:1162
 msgid "{label} is empty."
 msgstr "{label} порожнє."
-
-#~ msgid "{mine, plural, one {One thing needs you.} other {# things need you.}}"
-#~ msgstr "{mine, plural, one {На вас чекає # справа.} few {На вас чекають # справи.} many {На вас чекають # справ.} other {На вас чекають # справи.}}"
 
 #. placeholder {0}: money(monthly)
 #: src/features/accounts/staff/InvoicePlanFields.tsx:155
@@ -243,17 +199,9 @@ msgstr "{org} запрошує вас підписати"
 msgid "{reach, plural, one {{first} will also be a member of # workspace that is open to everyone in your organisation.} other {{first} will also be a member of # workspaces that are open to everyone in your organisation.}}"
 msgstr "{reach, plural, one {{first} також стане учасником # робочого простору, відкритого для всіх у твоїй організації.} few {{first} також стане учасником # робочих просторів, відкритих для всіх у твоїй організації.} many {{first} також стане учасником # робочих просторів, відкритих для всіх у твоїй організації.} other {{first} також стане учасником # робочих просторів, відкритих для всіх у твоїй організації.}}"
 
-#: src/features/accounts/customer/room/AddPersonSteps.tsx:541
-#~ msgid "{reach, plural, one {Once {first} joins, they are also in # workspace that every member joins.} other {Once {first} joins, they are also in # workspaces that every member joins.}}"
-#~ msgstr "{reach, plural, one {Щойно {first} приєднається, ця людина також буде в # робочому просторі, де є кожен учасник.} few {Щойно {first} приєднається, ця людина також буде в # робочих просторах, де є кожен учасник.} many {Щойно {first} приєднається, ця людина також буде в # робочих просторах, де є кожен учасник.} other {Щойно {first} приєднається, ця людина також буде в # робочих просторах, де є кожен учасник.}}"
-
 #: src/features/accounts/customer/NextSteps.tsx:276
 msgid "{signerName} is named to sign the offer."
 msgstr "{signerName} вказано підписантом пропозиції."
-
-#: src/features/accounts/help/SignPromptBanner/SignPromptBanner.tsx:32
-#~ msgid "{tasksWaiting, plural, one {You have # thing to do in {orgName}.} other {You have # things to do in {orgName}.}}"
-#~ msgstr ""
 
 #: src/features/accounts/customer/room/copy.ts:83
 msgid "{who} invited you as “{own}”."
@@ -278,10 +226,6 @@ msgstr "1 стор."
 #: src/features/accounts/customer/NextSteps.tsx:278
 msgid "2 questions"
 msgstr "2 запитання"
-
-#: src/features/accounts/customer/NextSteps.tsx:272
-#~ msgid "3 questions"
-#~ msgstr "3 запитання"
 
 #: src/features/accounts/customer/BillingForm.tsx:430
 msgid "8 digits"
@@ -327,7 +271,7 @@ msgstr "Робочий простір в організації {name}."
 msgid "About support access"
 msgstr "Про доступ для підтримки"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:925
+#: src/features/accounts/staff/AccountCardRoute.tsx:944
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:341
 msgid "Acceptance voided"
 msgstr "Прийняття анульовано"
@@ -349,34 +293,25 @@ msgid "Accepted by order letter, {day}"
 msgstr "Прийнято листом-замовленням, {day}"
 
 #: src/features/accounts/staff/DocumentRoute.tsx:263
-#: src/features/accounts/staff/AccountCardRoute.tsx:258
-#: src/features/accounts/staff/AccountCardRoute.tsx:926
+#: src/features/accounts/staff/AccountCardRoute.tsx:277
+#: src/features/accounts/staff/AccountCardRoute.tsx:945
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:144
 msgid "Accepted outside dembrane"
 msgstr "Прийнято поза dembrane"
 
-#~ msgid "Account"
-#~ msgstr ""
-
-#~ msgid "Account | dembrane"
-#~ msgstr "Обліковий запис | dembrane"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx:915
+#: src/features/accounts/staff/AccountCardRoute.tsx:934
 msgid "Account created"
 msgstr "Обліковий запис створено"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:916
+#: src/features/accounts/staff/AccountCardRoute.tsx:935
 msgid "Account enabled"
 msgstr "Обліковий запис активовано"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:947
+#: src/features/accounts/staff/AccountCardRoute.tsx:966
 msgid "Account manager asked to check in"
 msgstr "Менеджера акаунта попросили зв'язатися з клієнтом"
 
-#~ msgid "Account name"
-#~ msgstr "Назва облікового запису"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx:918
+#: src/features/accounts/staff/AccountCardRoute.tsx:937
 msgid "Account updated"
 msgstr "Обліковий запис оновлено"
 
@@ -395,7 +330,7 @@ msgid "Accounts could not be loaded."
 msgstr "Не вдалося завантажити облікові записи."
 
 #: src/features/accounts/staff/SupportAccess.tsx:212
-#: src/features/accounts/staff/AccountCardRoute.tsx:195
+#: src/features/accounts/staff/AccountCardRoute.tsx:214
 msgid "Actions"
 msgstr "Дії"
 
@@ -403,10 +338,6 @@ msgstr "Дії"
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:280
 msgid "Add"
 msgstr "Додати"
-
-#: src/features/accounts/customer/room/PersonRow.tsx:89
-#~ msgid "Add {first}"
-#~ msgstr "Додати: {first}"
 
 #: src/features/accounts/staff/PushOfferModal.tsx:702
 msgid "Add a change"
@@ -437,9 +368,6 @@ msgstr "Додати PDF"
 msgid "Add a section"
 msgstr "Додати розділ"
 
-#~ msgid "add a signature field to send"
-#~ msgstr ""
-
 #: src/features/accounts/staff/LinesEditor.tsx:289
 msgid "Add bullets"
 msgstr "Додати пункти"
@@ -461,7 +389,7 @@ msgstr "Спершу додайте свій підпис."
 
 #: src/features/accounts/staff/FieldEditorRoute.tsx:407
 #: src/features/accounts/staff/BillToFields.tsx:106
-#: src/features/accounts/staff/AccountCardRoute.tsx:868
+#: src/features/accounts/staff/AccountCardRoute.tsx:887
 #: src/features/accounts/customer/BillingForm.tsx:391
 #: src/features/accounts/customer/BillingForm.tsx:584
 msgid "Address"
@@ -471,19 +399,25 @@ msgstr "Адреса"
 msgid "Address line 2"
 msgstr "Адреса (рядок 2)"
 
-#: src/features/accounts/customer/room/PersonRow.tsx:140
-#~ msgid "Admin"
-#~ msgstr "Адміністратор"
-
-#: src/features/accounts/staff/AccountsPanel.tsx:78
-#~ msgid "All"
-#~ msgstr "Усі"
-
 #: src/features/accounts/staff/AccountsPanel.tsx:91
 msgid "All stages"
 msgstr "Усі етапи"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:363
+#. placeholder {0}: card.open_tickets
+#. placeholder {1}: card.total_tickets
+#: src/features/accounts/staff/AccountCardRoute.tsx:192
+msgid "All support tickets: {0} open · {1} total"
+msgstr "Усі запити підтримки: {0} відкритих · {1} усього"
+
+#: src/features/accounts/customer/TalkToUs.tsx:73
+msgid "All tickets"
+msgstr "Усі звернення"
+
+#: src/features/accounts/customer/TalkToUs.tsx:71
+msgid "All tickets ({openCount} open)"
+msgstr "Усі звернення ({openCount} відкритих)"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx:382
 #: src/features/accounts/customer/Pay.tsx:211
 msgid "Amount"
 msgstr "Сума"
@@ -516,15 +450,11 @@ msgstr "Іншим способом"
 msgid "Answer the question"
 msgstr "Дайте відповідь на питання"
 
-#: src/features/accounts/customer/room/ReadOnlyTasks.tsx:64
-#~ msgid "Answer: {0}"
-#~ msgstr ""
-
 #: src/features/accounts/customer/room/ReadOnlyTasks.tsx:80
 msgid "Answer: {answer}"
 msgstr "Відповідь: {answer}"
 
-#: src/features/accounts/format.ts:100
+#: src/features/accounts/format.ts:99
 msgid "Answered"
 msgstr "З відповіддю"
 
@@ -532,7 +462,7 @@ msgstr "З відповіддю"
 msgid "Any options"
 msgstr "Будь-які варіанти"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:577
+#: src/features/accounts/staff/AccountCardRoute.tsx:596
 msgid "Approve"
 msgstr "Схвалити"
 
@@ -540,8 +470,8 @@ msgstr "Схвалити"
 msgid "Approve and place the offer"
 msgstr "Схвалити та розмістити пропозицію"
 
-#: src/features/accounts/customer/TalkToUs.tsx:59
-#: src/features/accounts/customer/Questions.tsx:55
+#: src/features/accounts/customer/TalkToUs.tsx:103
+#: src/features/accounts/customer/TalkToUs.tsx:144
 msgid "Ask a question"
 msgstr "Поставити запитання"
 
@@ -564,9 +494,6 @@ msgstr "Запитує"
 #: src/features/accounts/customer/DocumentPreview.tsx:36
 msgid "Assigned to {who}. Only they can sign it."
 msgstr "Призначено: {who}. Підписати може лише ця особа."
-
-#~ msgid "At least one of the three."
-#~ msgstr "Принаймні одне з трьох."
 
 #: src/features/accounts/staff/InvoicePlanFields.tsx:129
 msgid "At once"
@@ -599,24 +526,14 @@ msgstr "Назад до облікового запису"
 msgid "Back to the demo"
 msgstr "Назад до демо"
 
-#~ msgid "Before {date}"
-#~ msgstr "До {date}"
-
 #: src/features/accounts/customer/NextSteps.tsx:282
 msgid "Before {due}"
 msgstr "До {due}"
 
-#~ msgid "Billed per"
-#~ msgstr "Оплата за"
-
-#: src/features/accounts/customer/room/PersonRow.tsx:141
-#~ msgid "Billing"
-#~ msgstr "Оплата"
-
-#: src/features/accounts/format.ts:172
-#: src/features/accounts/staff/AccountsPanel.tsx:164
-#: src/features/accounts/staff/AccountCardRoute.tsx:644
-#: src/features/accounts/staff/AccountCardRoute.tsx:880
+#: src/features/accounts/format.ts:171
+#: src/features/accounts/staff/AccountsPanel.tsx:167
+#: src/features/accounts/staff/AccountCardRoute.tsx:663
+#: src/features/accounts/staff/AccountCardRoute.tsx:899
 #: src/features/accounts/customer/BillingForm.tsx:299
 #: src/features/accounts/customer/BillingForm.tsx:338
 msgid "Billing details"
@@ -626,7 +543,7 @@ msgstr "Платіжні реквізити"
 msgid "Billing details saved"
 msgstr "Платіжні реквізити збережено"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:919
+#: src/features/accounts/staff/AccountCardRoute.tsx:938
 msgid "Billing details updated"
 msgstr "Платіжні реквізити оновлено"
 
@@ -634,13 +551,13 @@ msgstr "Платіжні реквізити оновлено"
 msgid "Body"
 msgstr "Текст"
 
-#: src/features/accounts/customer/TalkToUs.tsx:67
+#: src/features/accounts/customer/TalkToUs.tsx:118
 #: src/features/accounts/customer/NextSteps.tsx:574
 #: src/features/accounts/customer/BookCallModal.tsx:26
 msgid "Book a call"
 msgstr "Запланувати дзвінок"
 
-#: src/features/accounts/format.ts:192
+#: src/features/accounts/format.ts:191
 msgid "Book a call with us"
 msgstr "Заплануйте дзвінок із нами"
 
@@ -648,14 +565,11 @@ msgstr "Заплануйте дзвінок із нами"
 msgid "Brief"
 msgstr "Бриф"
 
-#~ msgid "Bring in someone who would run a session with you."
-#~ msgstr "Залучіть когось, хто проводив би сесію разом із Вами."
-
 #: src/features/accounts/staff/NewDemoRoute.tsx:451
 msgid "Build the demo"
 msgstr "Зібрати демо"
 
-#: src/features/accounts/staff/AccountsPanel.tsx:267
+#: src/features/accounts/staff/AccountsPanel.tsx:279
 msgid "building"
 msgstr "створюється"
 
@@ -666,9 +580,6 @@ msgstr "Створюємо демо. Ця сторінка оновлюєтьс�
 #: src/features/accounts/staff/LinesEditor.tsx:273
 msgid "Bullets"
 msgstr "Маркери списку"
-
-#~ msgid "by {due}"
-#~ msgstr ""
 
 #: src/features/accounts/customer/Pay.tsx:173
 msgid "By bank transfer"
@@ -683,11 +594,11 @@ msgstr "Електронною поштою"
 msgid "By selecting Sign, you sign electronically. Your electronic signature is as binding as one made by hand."
 msgstr "Натиснувши «Підписати», ви підписуєте електронно. Ваш електронний підпис має таку саму силу, як власноручний."
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:824
+#: src/features/accounts/staff/AccountCardRoute.tsx:843
 msgid "Call"
 msgstr "Дзвінок"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:920
+#: src/features/accounts/staff/AccountCardRoute.tsx:939
 msgid "Call booked"
 msgstr "Дзвінок заплановано"
 
@@ -701,7 +612,7 @@ msgstr "Може редагувати"
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:266
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:329
 #: src/features/accounts/customer/WhoSigns.tsx:517
-#: src/features/accounts/customer/Questions.tsx:250
+#: src/features/accounts/customer/Questions.tsx:96
 #: src/features/accounts/customer/BillingForm.tsx:551
 #: src/features/accounts/customer/room/FirstVisitQuestion.tsx:100
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:428
@@ -727,10 +638,6 @@ msgstr "Змінити"
 #: src/features/accounts/staff/PushOfferModal.tsx:119
 msgid "Change the draft"
 msgstr "Змінити чернетку"
-
-#: src/features/accounts/customer/room/AddPersonModal.tsx:54
-#~ msgid "Change what {0} does"
-#~ msgstr ""
 
 #: src/features/accounts/customer/room/PersonRow.tsx:122
 msgid "Change what {first} does"
@@ -764,7 +671,7 @@ msgstr "Нараховано"
 msgid "check IT and security"
 msgstr "перевіряти ІТ і безпеку"
 
-#: src/features/accounts/format.ts:177
+#: src/features/accounts/format.ts:176
 msgid "Check out the demo we made for you"
 msgstr "Перегляньте демо, яке ми підготували для Вас"
 
@@ -780,10 +687,6 @@ msgstr "Перевірте це поле. Воно має виглядати т�
 msgid "Check your connection and try again."
 msgstr "Перевірте з'єднання і спробуйте ще раз."
 
-#: src/features/accounts/signing/SignGate.tsx:435
-#~ msgid "Check your name, and we'll email you a code to come in. You don't need a password."
-#~ msgstr "Перевір своє ім’я, і ми надішлемо тобі код для входу. Пароль не потрібен."
-
 #: src/features/accounts/signing/SignGate.tsx:439
 msgid "Check your name, and we'll email you a code to log in. You don't need a password."
 msgstr "Перевір своє ім’я, і ми надішлемо тобі код для входу. Пароль не потрібен."
@@ -793,7 +696,7 @@ msgid "Check your name, and we'll email you a code to open the document. You don
 msgstr "Перевірте своє ім'я, і ми надішлемо вам код електронною поштою, щоб відкрити документ. Пароль не потрібен."
 
 #. placeholder {0}: formatDate(task.next_reminder_at, i18n.locale)
-#: src/features/accounts/staff/AccountCardRoute.tsx:532
+#: src/features/accounts/staff/AccountCardRoute.tsx:551
 msgid "Check-in due {0}"
 msgstr "Зв'язатися з клієнтом: {0}"
 
@@ -865,7 +768,7 @@ msgstr "Вибери, хто підписує DPA"
 msgid "Choose who signs the offer"
 msgstr "Вибери, хто підписує пропозицію"
 
-#: src/features/accounts/format.ts:124
+#: src/features/accounts/format.ts:123
 msgid "Churned"
 msgstr "Втрачено"
 
@@ -885,16 +788,12 @@ msgstr "Закрити"
 
 #: src/features/accounts/format.ts:98
 #: src/features/accounts/customer/Questions.tsx:274
-msgid "Closed"
-msgstr "Закрито"
+#~ msgid "Closed"
+#~ msgstr "Закрито"
 
 #: src/features/accounts/staff/LinesEditor.tsx:372
 msgid "Co-development"
 msgstr "Спільна розробка"
-
-#: src/features/accounts/signing/SignGate.tsx:506
-#~ msgid "Come in"
-#~ msgstr "Увійти"
 
 #: src/features/accounts/customer/NextSteps.tsx:133
 msgid "Coming up"
@@ -918,13 +817,10 @@ msgstr "Ел. пошта контакту"
 msgid "Contact name"
 msgstr "Ім'я контакту"
 
-#~ msgid "Continue"
-#~ msgstr "Продовжити"
-
 #: src/features/accounts/staff/SendOfferModals.tsx:118
 #: src/features/accounts/staff/SendOfferModals.tsx:179
 #: src/features/accounts/staff/DocumentRoute.tsx:354
-#: src/features/accounts/staff/AccountCardRoute.tsx:724
+#: src/features/accounts/staff/AccountCardRoute.tsx:743
 #: src/features/accounts/customer/Pay.tsx:237
 msgid "Copied"
 msgstr "Скопійовано"
@@ -941,10 +837,7 @@ msgstr "Копіювати"
 msgid "Copy {label}"
 msgstr "Копіювати {label}"
 
-#~ msgid "Copy IBAN"
-#~ msgstr ""
-
-#: src/features/accounts/staff/AccountCardRoute.tsx:724
+#: src/features/accounts/staff/AccountCardRoute.tsx:743
 msgid "Copy message"
 msgstr "Скопіювати повідомлення"
 
@@ -952,7 +845,7 @@ msgstr "Скопіювати повідомлення"
 msgid "Copy the whole email"
 msgstr "Скопіювати весь лист"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:696
+#: src/features/accounts/staff/AccountCardRoute.tsx:715
 msgid "Copy this message and paste it in #team-customer_support."
 msgstr "Скопіюйте це повідомлення та вставте його в #team-customer_support."
 
@@ -977,7 +870,7 @@ msgstr "Країна"
 msgid "Counts as their signature."
 msgstr "Зараховується як їхній підпис."
 
-#: src/features/accounts/format.ts:187
+#: src/features/accounts/format.ts:186
 msgid "Create a project"
 msgstr "Створіть проєкт"
 
@@ -997,16 +890,13 @@ msgstr "Валюта"
 msgid "Custom"
 msgstr "Індивідуальний"
 
-#: src/features/accounts/format.ts:122
-#: src/features/accounts/staff/AccountCardRoute.tsx:1003
-#: src/features/accounts/customer/Questions.tsx:171
+#: src/features/accounts/format.ts:121
+#: src/features/accounts/staff/Questions.tsx:145
+#: src/features/accounts/staff/AccountCardRoute.tsx:1022
 msgid "Customer"
 msgstr "Клієнт"
 
-#~ msgid "Customer accounts: what each one still has to do, and what waits on us."
-#~ msgstr ""
-
-#: src/features/accounts/staff/AccountCardRoute.tsx:942
+#: src/features/accounts/staff/AccountCardRoute.tsx:961
 msgid "Customer emailed"
 msgstr "Клієнту надіслано лист"
 
@@ -1018,18 +908,10 @@ msgstr "Ім'я клієнта в назві"
 msgid "Customer reference"
 msgstr "Референс клієнта"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:738
-#: src/features/accounts/staff/AccountCardRoute.tsx:740
+#: src/features/accounts/staff/AccountCardRoute.tsx:757
+#: src/features/accounts/staff/AccountCardRoute.tsx:759
 msgid "Customer status"
 msgstr "Статус клієнта"
-
-#: src/features/accounts/staff/AccountsPanel.tsx:80
-#~ msgid "Customers"
-#~ msgstr "Клієнти"
-
-#: src/features/accounts/signing/SignRoute.tsx:1494
-#~ msgid "Data processing agreement"
-#~ msgstr "Угода про обробку даних"
 
 #: src/features/accounts/staff/InvoicePlanFields.tsx:188
 #: src/features/accounts/staff/FieldEditorRoute.tsx:64
@@ -1068,13 +950,17 @@ msgstr "Далі підписує dembrane."
 msgid "dembrane signs too"
 msgstr "dembrane теж підписує"
 
+#: src/features/accounts/customer/TalkToUs.tsx:282
+msgid "dembrane: {text}"
+msgstr "dembrane: {text}"
+
 #: src/features/accounts/staff/DocumentRoute.tsx:126
 msgid "dembrane's signature"
 msgstr "підпис dembrane"
 
 #: src/features/accounts/staff/DemoRoute.tsx:88
 #: src/features/accounts/staff/DemoDraftRoute.tsx:42
-#: src/features/accounts/staff/AccountCardRoute.tsx:832
+#: src/features/accounts/staff/AccountCardRoute.tsx:851
 msgid "Demo"
 msgstr "Демо"
 
@@ -1092,23 +978,23 @@ msgstr "Чернетка демо"
 msgid "Demo language"
 msgstr "Мова демо"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:921
+#: src/features/accounts/staff/AccountCardRoute.tsx:940
 msgid "Demo opened by staff"
 msgstr "Демо відкрив працівник"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:922
+#: src/features/accounts/staff/AccountCardRoute.tsx:941
 msgid "Demo published"
 msgstr "Демо опубліковано"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:923
+#: src/features/accounts/staff/AccountCardRoute.tsx:942
 msgid "Demo seeded"
 msgstr "Демо наповнено даними"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:924
+#: src/features/accounts/staff/AccountCardRoute.tsx:943
 msgid "Demo unpublished"
 msgstr "Публікацію демо скасовано"
 
-#: src/features/accounts/staff/AccountsPanel.tsx:241
+#: src/features/accounts/staff/AccountsPanel.tsx:253
 msgid "Demos"
 msgstr "Демо"
 
@@ -1130,40 +1016,40 @@ msgstr "Чи потрібна вам власна оцінка впливу на
 
 #: src/features/accounts/format.ts:46
 #: src/features/accounts/staff/UploadPdfModal.tsx:138
-#: src/features/accounts/staff/AccountCardRoute.tsx:357
+#: src/features/accounts/staff/AccountCardRoute.tsx:376
 msgid "Document"
 msgstr "Документ"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:927
+#: src/features/accounts/staff/AccountCardRoute.tsx:946
 msgid "Document declined"
 msgstr "Документ відхилено"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:928
+#: src/features/accounts/staff/AccountCardRoute.tsx:947
 msgid "Document drafted"
 msgstr "Документ створено як чернетку"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:930
+#: src/features/accounts/staff/AccountCardRoute.tsx:949
 msgid "Document sent"
 msgstr "Документ надіслано"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:931
+#: src/features/accounts/staff/AccountCardRoute.tsx:950
 msgid "Document signed"
 msgstr "Документ підписано"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:938
+#: src/features/accounts/staff/AccountCardRoute.tsx:957
 msgid "Document viewed"
 msgstr "Документ переглянуто"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:939
+#: src/features/accounts/staff/AccountCardRoute.tsx:958
 msgid "Document withdrawn"
 msgstr "Документ відкликано"
 
-#: src/features/accounts/staff/AccountsPanel.tsx:167
-#: src/features/accounts/staff/AccountCardRoute.tsx:315
-#: src/features/accounts/staff/AccountCardRoute.tsx:645
+#: src/features/accounts/staff/AccountsPanel.tsx:170
+#: src/features/accounts/staff/AccountCardRoute.tsx:334
+#: src/features/accounts/staff/AccountCardRoute.tsx:664
 #: src/features/accounts/customer/DocumentsTable.tsx:37
-#: src/features/accounts/customer/AccountRoute.tsx:123
-#: src/features/accounts/customer/AccountRoute.tsx:123
+#: src/features/accounts/customer/AccountRoute.tsx:122
+#: src/features/accounts/customer/AccountRoute.tsx:122
 msgid "Documents"
 msgstr "Документи"
 
@@ -1206,11 +1092,11 @@ msgstr "DPA: угода про обробку даних"
 
 #: src/features/accounts/format.ts:61
 #: src/features/accounts/staff/FieldEditorRoute.tsx:268
-#: src/features/accounts/staff/AccountCardRoute.tsx:412
+#: src/features/accounts/staff/AccountCardRoute.tsx:431
 msgid "Draft"
 msgstr "Чернетка"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:937
+#: src/features/accounts/staff/AccountCardRoute.tsx:956
 msgid "Draft changed"
 msgstr "Чернетку змінено"
 
@@ -1249,9 +1135,6 @@ msgstr "Намалюйте свій підпис"
 msgid "Draw your signature in the box first."
 msgstr "Спершу намалюйте підпис у полі."
 
-#~ msgid "Due"
-#~ msgstr "Термін"
-
 #: src/features/accounts/customer/Pay.tsx:74
 msgid "Due {due}"
 msgstr "Сплатити до {due}"
@@ -1267,7 +1150,7 @@ msgstr "Редагувати"
 #: src/features/accounts/staff/PushOfferModal.tsx:523
 #: src/features/accounts/staff/PushOfferModal.tsx:584
 #: src/features/accounts/staff/CustomerSigner.tsx:97
-#: src/features/accounts/staff/AccountCardRoute.tsx:823
+#: src/features/accounts/staff/AccountCardRoute.tsx:842
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:181
 msgid "Email"
 msgstr "Електронна пошта"
@@ -1289,7 +1172,7 @@ msgid "Email sent"
 msgstr "Лист надіслано"
 
 #: src/features/accounts/staff/EmailCustomerModal.tsx:75
-#: src/features/accounts/staff/AccountCardRoute.tsx:306
+#: src/features/accounts/staff/AccountCardRoute.tsx:325
 msgid "Email the customer"
 msgstr "Написати клієнту"
 
@@ -1312,14 +1195,6 @@ msgstr "Порожньо: не позначається"
 #: src/features/accounts/staff/PushOfferModal.tsx:446
 msgid "Empty: the template's. A blank line starts a paragraph."
 msgstr "Порожньо: текст шаблону. Порожній рядок починає новий абзац."
-
-#: src/features/accounts/staff/AccountCardRoute.tsx:626
-#~ msgid "Enable account"
-#~ msgstr "Увімкнути обліковий запис"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx:583
-#~ msgid "Enable it to push offers and tasks. They get an Account page with a billing details step."
-#~ msgstr "Увімкніть, щоб надсилати пропозиції та завдання. З'явиться сторінка облікового запису з кроком платіжних даних."
 
 #: src/features/accounts/staff/SupportAccess.tsx:259
 msgid "End visit now"
@@ -1354,9 +1229,6 @@ msgstr "Рівно один"
 msgid "Expires {date}"
 msgstr "Спливає {date}"
 
-#~ msgid "Explore your demo"
-#~ msgstr "Перегляньте своє демо"
-
 #: src/features/accounts/staff/SupportAccess.tsx:254
 msgid "Extend visit by 24 hours"
 msgstr "Подовжити візит на 24 години"
@@ -1365,7 +1237,7 @@ msgstr "Подовжити візит на 24 години"
 msgid "Extraction"
 msgstr "Вилучення"
 
-#: src/features/accounts/staff/AccountsPanel.tsx:264
+#: src/features/accounts/staff/AccountsPanel.tsx:276
 msgid "failed"
 msgstr "не вдалося"
 
@@ -1385,13 +1257,6 @@ msgstr "Поля збережено"
 msgid "File:"
 msgstr "Файл:"
 
-#: src/features/accounts/customer/room/ReadOnlyTasks.tsx:69
-#~ msgid "File: "
-#~ msgstr ""
-
-#~ msgid "Fill in"
-#~ msgstr "Заповнити"
-
 #: src/features/accounts/signing/SignRoute.tsx:1162
 msgid "Fill in {label}"
 msgstr "Заповніть {label}"
@@ -1403,18 +1268,6 @@ msgstr "Заповнити платіжні дані"
 #: src/features/accounts/signing/SignRoute.tsx:1136
 msgid "Fill in the date"
 msgstr "Вкажіть дату"
-
-#: src/features/accounts/customer/WhoSigns.tsx:110
-#: src/features/accounts/customer/WhoSigns.tsx:119
-#: src/features/accounts/customer/SendToSomeoneElse.tsx:235
-#~ msgid "Fill in their email"
-#~ msgstr "Вкажіть електронну пошту"
-
-#: src/features/accounts/customer/WhoSigns.tsx:111
-#: src/features/accounts/customer/WhoSigns.tsx:120
-#: src/features/accounts/customer/SendToSomeoneElse.tsx:241
-#~ msgid "Fill in their name"
-#~ msgstr "Вкажіть ім'я"
 
 #: src/features/accounts/signing/SignRoute.tsx:1484
 msgid "Fill in what is left"
@@ -1462,8 +1315,9 @@ msgstr "Знайти когось"
 msgid "First name"
 msgstr "Ім'я"
 
-#~ msgid "For e-invoicing"
-#~ msgstr "Для електронних рахунків"
+#: src/features/accounts/customer/TalkToUs.tsx:160
+msgid "Follow it on <0>Support</0>."
+msgstr "Стежте за ним у розділі <0>Підтримка</0>."
 
 #: src/features/accounts/customer/BillingForm.tsx:177
 msgid "For example {example}"
@@ -1477,10 +1331,6 @@ msgstr "Наприклад, портал рахунків"
 msgid "For the attention of"
 msgstr "До уваги"
 
-#: src/features/accounts/customer/room/ReadOnlyTasks.tsx:75
-#~ msgid "From dembrane: {0}"
-#~ msgstr ""
-
 #: src/features/accounts/customer/room/ReadOnlyTasks.tsx:91
 msgid "From dembrane: {note}"
 msgstr "Від dembrane: {note}"
@@ -1489,14 +1339,15 @@ msgstr "Від dembrane: {note}"
 msgid "General terms and conditions"
 msgstr "Загальні умови"
 
+#: src/features/accounts/customer/TalkToUs.tsx:104
+msgid "Get an answer from our team."
+msgstr "Отримайте відповідь від нашої команди."
+
 #: src/features/accounts/customer/NextSteps.tsx:123
 msgid "Get started"
 msgstr "Початок роботи"
 
-#~ msgid "Give a VAT, KvK or KBO number."
-#~ msgstr "Вкажіть номер VAT, KvK або KBO."
-
-#: src/features/accounts/customer/TalkToUs.tsx:52
+#: src/features/accounts/customer/TalkToUs.tsx:110
 msgid "Give feedback"
 msgstr "Надіслати відгук"
 
@@ -1512,9 +1363,6 @@ msgstr "Дає згоду"
 msgid "Go to the account page"
 msgstr "Перейти до облікового запису"
 
-#~ msgid "Go to the next one"
-#~ msgstr "Перейти до наступного"
-
 #: src/features/accounts/help/SignPromptBanner/SignPromptBanner.tsx:77
 msgid "Go to your tasks"
 msgstr "До Ваших завдань"
@@ -1522,13 +1370,6 @@ msgstr "До Ваших завдань"
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:198
 msgid "Goes on the invoice"
 msgstr "Буде в рахунку"
-
-#~ msgid "Greeting names"
-#~ msgstr ""
-
-#: src/features/accounts/customer/room/copy.ts:29
-#~ msgid "handle contract and purchasing"
-#~ msgstr "вести договір і закупівлю"
 
 #: src/features/accounts/customer/room/copy.ts:29
 msgid "handle the contract"
@@ -1538,19 +1379,9 @@ msgstr "вести договір"
 msgid "Handles contract"
 msgstr "Веде договір"
 
-#: src/features/accounts/customer/room/copy.ts:15
-#~ msgid "Handles contract and purchasing"
-#~ msgstr "Веде договір і закупівлю"
-
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:285
 msgid "Have {first} sign"
 msgstr "Нехай підпише {first}"
-
-#~ msgid "Hide bank details"
-#~ msgstr "Сховати банківські реквізити"
-
-#~ msgid "Hide done steps"
-#~ msgstr ""
 
 #: src/features/accounts/customer/NextSteps.tsx:146
 msgid "Hide finished"
@@ -1571,15 +1402,6 @@ msgstr "Як ми обробляємо ваші дані"
 #: src/features/accounts/staff/InvoicePlanFields.tsx:123
 msgid "How we invoice"
 msgstr "Як ми виставляємо рахунки"
-
-#: src/features/accounts/customer/WhoSigns.tsx:277
-#: src/features/accounts/customer/WhoSigns.tsx:318
-#~ msgid "I do"
-#~ msgstr "Я"
-
-#: src/features/accounts/signing/SignRoute.tsx:1408
-#~ msgid "If not, the data processing agreement becomes a separate document for someone who may."
-#~ msgstr "Якщо ні, договір про обробку даних стане окремим документом для того, хто має право підпису."
 
 #: src/features/accounts/signing/SignRoute.tsx:1435
 msgid "If not, the DPA becomes a separate document for someone who may."
@@ -1609,7 +1431,7 @@ msgstr "В організації, де вони вже працюють, дем
 msgid "In instalments"
 msgstr "Частинами"
 
-#: src/features/accounts/format.ts:107
+#: src/features/accounts/format.ts:106
 msgid "In progress (call booked)"
 msgstr "У роботі (дзвінок заплановано)"
 
@@ -1631,12 +1453,6 @@ msgstr "зокрема ПДВ {vat}"
 #: src/features/accounts/staff/LinesEditor.tsx:353
 msgid "Included"
 msgstr "Включено"
-
-#: src/features/accounts/customer/NextSteps.tsx:269
-#: src/features/accounts/customer/NextSteps.tsx:399
-#: src/features/accounts/customer/NextSteps.tsx:492
-#~ msgid "Includes the data processing agreement"
-#~ msgstr "Разом з угодою про обробку даних"
 
 #: src/features/accounts/customer/NextSteps.tsx:270
 #: src/features/accounts/customer/NextSteps.tsx:408
@@ -1660,12 +1476,6 @@ msgstr "Вступ"
 msgid "Invitation | dembrane"
 msgstr "Запрошення | dembrane"
 
-#~ msgid "Invite"
-#~ msgstr "Запросити"
-
-#~ msgid "Invite a colleague"
-#~ msgstr "Запросіть колегу"
-
 #: src/features/accounts/customer/room/PersonRow.tsx:71
 msgid "invited"
 msgstr "запрошений"
@@ -1679,11 +1489,11 @@ msgid "Invoice"
 msgstr "Рахунок"
 
 #. placeholder {0}: doc.invoice.number
-#: src/features/accounts/format.ts:218
+#: src/features/accounts/format.ts:217
 msgid "Invoice {0}"
 msgstr "Рахунок {0}"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:940
+#: src/features/accounts/staff/AccountCardRoute.tsx:959
 msgid "Invoice added"
 msgstr "Рахунок додано"
 
@@ -1692,25 +1502,25 @@ msgid "Invoice another organisation"
 msgstr "Виставити рахунок іншій організації"
 
 #: src/features/accounts/staff/BillToFields.tsx:97
-#: src/features/accounts/staff/AccountCardRoute.tsx:867
+#: src/features/accounts/staff/AccountCardRoute.tsx:886
 #: src/features/accounts/customer/BillingForm.tsx:385
 #: src/features/accounts/customer/BillingForm.tsx:585
 msgid "Invoice email"
 msgstr "Email для рахунків"
 
-#: src/features/accounts/format.ts:108
+#: src/features/accounts/format.ts:107
 msgid "Invoice sent"
 msgstr "Рахунок надіслано"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:911
+#: src/features/accounts/staff/AccountCardRoute.tsx:930
 msgid "Invoice waits for the billing details"
 msgstr "Рахунок чекає на платіжні реквізити"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:908
+#: src/features/accounts/staff/AccountCardRoute.tsx:927
 msgid "Invoice waits for the billing details and the DPA signature"
 msgstr "Рахунок чекає на платіжні реквізити та підпис DPA"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:910
+#: src/features/accounts/staff/AccountCardRoute.tsx:929
 msgid "Invoice waits for the DPA signature"
 msgstr "Рахунок чекає на підпис DPA"
 
@@ -1729,18 +1539,6 @@ msgstr "Рахунки надсилаються електронною пошт�
 #: src/features/accounts/customer/InvoiceDelivery.tsx:144
 msgid "Invoices go by email, not via Peppol ({id})."
 msgstr "Рахунки надсилаються електронною поштою, а не через Peppol ({id})."
-
-#: src/features/accounts/customer/BillingForm.tsx:260
-#~ msgid "Invoices go to"
-#~ msgstr "Рахунки надсилаються на"
-
-#: src/features/accounts/customer/InvoiceDelivery.tsx:128
-#~ msgid "Invoices go to the customer's invoice portal: {portal}. Add each one there by hand."
-#~ msgstr "Рахунки надходять на портал рахунків клієнта: {portal}. Додавайте туди кожен рахунок вручну."
-
-#: src/features/accounts/customer/InvoiceDelivery.tsx:123
-#~ msgid "Invoices go to your invoice portal: {portal}. Someone at dembrane adds each one by hand."
-#~ msgstr "Рахунки надходять на ваш портал рахунків: {portal}. Хтось із dembrane додає кожен рахунок вручну."
 
 #: src/features/accounts/customer/InvoiceDelivery.tsx:137
 msgid "Invoices go via Peppol ({id})."
@@ -1774,14 +1572,6 @@ msgstr "Це так?"
 msgid "It becomes a prospect in Accounts, with {email} as its admin."
 msgstr "Вона стане потенційним клієнтом в Облікових записах, з {email} як адміністратором."
 
-#: src/features/accounts/customer/WhoSigns.tsx:308
-#~ msgid "It is a separate document. Some organisations have it signed by someone else, such as their data protection officer."
-#~ msgstr "Це окремий документ. Деякі організації доручають його підписати іншій особі, наприклад відповідальному за захист даних."
-
-#: src/features/accounts/customer/WhoSigns.tsx:305
-#~ msgid "It is a separate document. Some organisations have it signed by someone else, such as their legal representative."
-#~ msgstr "Це окремий документ. Деякі організації доручають його підписання іншій особі, наприклад своєму законному представнику."
-
 #: src/features/accounts/staff/CustomerSigner.tsx:105
 #: src/features/accounts/customer/room/SigningChoice.tsx:94
 msgid "Job title"
@@ -1791,34 +1581,22 @@ msgstr "Посада"
 msgid "Join read-only"
 msgstr "Переглядати"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:874
+#: src/features/accounts/staff/AccountCardRoute.tsx:893
 #: src/features/accounts/customer/BillingForm.tsx:438
 #: src/features/accounts/customer/BillingForm.tsx:588
 msgid "KBO number"
 msgstr "Номер KBO"
-
-#: src/features/accounts/customer/BillingForm.tsx:257
-#~ msgid "KBO number (Belgium)"
-#~ msgstr "Номер KBO (Бельгія)"
 
 #: src/features/accounts/staff/UploadPdfModal.tsx:131
 #: src/features/accounts/staff/FieldEditorRoute.tsx:376
 msgid "Kind"
 msgstr "Тип"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:873
+#: src/features/accounts/staff/AccountCardRoute.tsx:892
 #: src/features/accounts/customer/BillingForm.tsx:429
 #: src/features/accounts/customer/BillingForm.tsx:587
 msgid "KvK number"
 msgstr "Номер KvK"
-
-#: src/features/accounts/customer/BillingForm.tsx:254
-#~ msgid "KvK number (Netherlands)"
-#~ msgstr "Номер KvK (Нідерланди)"
-
-#: src/features/accounts/customer/BillingForm.tsx:406
-#~ msgid "KvK number or VAT number: fill in at least one"
-#~ msgstr "Номер KvK або номер VAT: вкажіть принаймні один"
 
 #: src/features/accounts/staff/FieldEditorRoute.tsx:389
 msgid "Label"
@@ -1834,14 +1612,7 @@ msgstr "Мова"
 msgid "Last name"
 msgstr "Прізвище"
 
-#: src/features/accounts/help/TasksPrompt.tsx:81
-#~ msgid "Later"
-#~ msgstr "Пізніше"
-
-#~ msgid "Leave feedback"
-#~ msgstr "Залишити відгук"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx:866
+#: src/features/accounts/staff/AccountCardRoute.tsx:885
 msgid "Legal name"
 msgstr "Юридична назва"
 
@@ -1895,7 +1666,7 @@ msgstr "Увійти з іншою адресою"
 msgid "Log in with the email address the offer was sent to."
 msgstr "Увійдіть з адресою електронної пошти, на яку надіслали пропозицію."
 
-#: src/features/accounts/format.ts:109
+#: src/features/accounts/format.ts:108
 msgid "Lost"
 msgstr "Втрачено"
 
@@ -1903,28 +1674,17 @@ msgstr "Втрачено"
 msgid "May you also agree to data processing for your organisation?"
 msgstr "Чи можете ви також надати згоду на обробку даних для вашої організації?"
 
-#: src/features/accounts/customer/room/PersonRow.tsx:142
-#~ msgid "Member"
-#~ msgstr "Учасник"
-
 #: src/features/accounts/customer/room/PeopleList.tsx:103
 msgid "Members"
 msgstr "Учасники"
 
-#: src/features/accounts/customer/Questions.tsx:240
+#: src/features/accounts/customer/Questions.tsx:74
 msgid "Message"
 msgstr "Повідомлення"
-
-#~ msgid "Month"
-#~ msgstr "Місяць"
 
 #: src/features/accounts/staff/InvoicePlanFields.tsx:130
 msgid "Monthly"
 msgstr "Щомісяця"
-
-#: src/features/accounts/staff/LinesEditor.tsx:163
-#~ msgid "months"
-#~ msgstr "місяці"
 
 #: src/features/accounts/staff/PushOfferModal.tsx:516
 #: src/features/accounts/staff/PushOfferModal.tsx:576
@@ -1939,10 +1699,6 @@ msgstr "Назва"
 msgid "Name in the greeting"
 msgstr "Ім'я у привітанні"
 
-#: src/features/accounts/customer/BillingForm.tsx:511
-#~ msgid "Name or link of the portal"
-#~ msgstr "Назва порталу або посилання на нього"
-
 #: src/features/accounts/staff/CustomerSigner.tsx:173
 #: src/features/accounts/staff/CustomerSigner.tsx:329
 msgid "Name the signer"
@@ -1952,7 +1708,7 @@ msgstr "Вказати підписанта"
 msgid "Needs a signature"
 msgstr "Потрібен підпис"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:812
+#: src/features/accounts/staff/AccountCardRoute.tsx:831
 msgid "Needs form and demo"
 msgstr "Потрібна форма та демо"
 
@@ -1965,7 +1721,7 @@ msgstr "Нове демо"
 msgid "New demo | dembrane"
 msgstr "Нове демо | dembrane"
 
-#: src/features/accounts/customer/Questions.tsx:57
+#: src/features/accounts/staff/Questions.tsx:47
 msgid "New message"
 msgstr "Нове повідомлення"
 
@@ -1979,7 +1735,7 @@ msgid "New project"
 msgstr "Новий проєкт"
 
 #: src/features/accounts/staff/TaskModals.tsx:41
-#: src/features/accounts/staff/AccountCardRoute.tsx:493
+#: src/features/accounts/staff/AccountCardRoute.tsx:512
 msgid "New task"
 msgstr "Нове завдання"
 
@@ -1995,12 +1751,6 @@ msgstr "Новий у dembrane. Демо отримає нову організ�
 msgid "Next"
 msgstr "Далі"
 
-#~ msgid "Next reminder {0}"
-#~ msgstr "Наступне нагадування: {0}"
-
-#~ msgid "Next steps"
-#~ msgstr "Наступні кроки"
-
 #: src/features/accounts/staff/UploadPdfModal.tsx:162
 msgid "Next you place the fields, then send it."
 msgstr "Далі розташуйте поля, а потім надішліть."
@@ -2014,10 +1764,6 @@ msgstr "Далі: {0}"
 msgid "Next: {next}"
 msgstr "Далі: {next}"
 
-#: src/features/accounts/help/SignPromptBanner/SignPromptBanner.tsx:52
-#~ msgid "Next: {nextTask}"
-#~ msgstr ""
-
 #: src/features/accounts/customer/WhoSigns.tsx:497
 msgid "No"
 msgstr "Ні"
@@ -2026,12 +1772,9 @@ msgstr "Ні"
 msgid "No access"
 msgstr "Немає доступу"
 
-#: src/features/accounts/format.ts:125
+#: src/features/accounts/format.ts:124
 msgid "No account"
 msgstr "Немає акаунту"
-
-#~ msgid "No accounts in this stage."
-#~ msgstr ""
 
 #: src/features/accounts/staff/InvoicePlanFields.tsx:132
 msgid "No charge"
@@ -2045,7 +1788,7 @@ msgstr "Код не прийшов за хвилину? Перевір папк�
 msgid "No country found"
 msgstr "Країну не знайдено"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:350
+#: src/features/accounts/staff/AccountCardRoute.tsx:369
 msgid "No documents yet."
 msgstr "Документів ще немає."
 
@@ -2058,7 +1801,7 @@ msgstr "Клієнту не надіслано жодного листа. Над
 msgid "No file chosen"
 msgstr "Файл не вибрано"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:815
+#: src/features/accounts/staff/AccountCardRoute.tsx:834
 msgid "No needs form or demo linked."
 msgstr "Не прив'язано жодної форми потреб чи демо."
 
@@ -2070,14 +1813,11 @@ msgstr "Варіантів не вибрано. Разом {total} з ПДВ."
 msgid "No organisations match."
 msgstr "Жодної організації не знайдено."
 
-#: src/features/accounts/customer/Questions.tsx:70
+#: src/features/accounts/staff/Questions.tsx:58
 msgid "No questions yet."
 msgstr "Запитань ще немає."
 
-#~ msgid "No stage"
-#~ msgstr ""
-
-#: src/features/accounts/staff/AccountCardRoute.tsx:500
+#: src/features/accounts/staff/AccountCardRoute.tsx:519
 msgid "No tasks."
 msgstr "Завдань немає."
 
@@ -2110,10 +1850,6 @@ msgid "Nobody gives the go-ahead yet."
 msgstr "Ще ніхто не дає згоди."
 
 #: src/features/accounts/customer/room/copy.ts:40
-#~ msgid "Nobody handles contract and purchasing yet."
-#~ msgstr "Ще ніхто не веде договір і закупівлю."
-
-#: src/features/accounts/customer/room/copy.ts:40
 msgid "Nobody handles the contract yet."
 msgstr "Ще ніхто не веде договір."
 
@@ -2142,17 +1878,13 @@ msgstr "ще не додано"
 msgid "Not added yet"
 msgstr "Ще не додано"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:824
+#: src/features/accounts/staff/AccountCardRoute.tsx:843
 msgid "Not booked"
 msgstr "Не заброньовано"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:895
+#: src/features/accounts/staff/AccountCardRoute.tsx:914
 msgid "Not given yet."
 msgstr "Ще не вказано."
-
-#: src/features/accounts/customer/InvoiceDelivery.tsx:104
-#~ msgid "Not in the Peppol directory: invoices go by email."
-#~ msgstr "Немає в каталозі Peppol: рахунки надсилаються електронною поштою."
 
 #: src/features/accounts/staff/LinesEditor.tsx:346
 msgid "Not in the total"
@@ -2166,11 +1898,11 @@ msgstr "недоступно, доки ви не опублікуєте"
 msgid "Not needed"
 msgstr "Не потрібно"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:397
+#: src/features/accounts/staff/AccountCardRoute.tsx:416
 msgid "Not sent"
 msgstr "Не надіслано"
 
-#: src/features/accounts/format.ts:120
+#: src/features/accounts/format.ts:119
 msgid "Not yet a customer"
 msgstr "Ще не клієнт"
 
@@ -2182,17 +1914,10 @@ msgstr "Примітка"
 msgid "Nothing here yet."
 msgstr "Тут поки нічого немає."
 
-#~ msgid "Nothing needs you right now. We are working on our part."
-#~ msgstr "Зараз від вас нічого не потрібно. Ми працюємо над своєю частиною."
-
-#: src/features/accounts/customer/AccountRoute.tsx:192
+#: src/features/accounts/customer/AccountRoute.tsx:191
 #: src/features/accounts/customer/AccountPickerRoute.tsx:54
 msgid "Nothing to do right now."
 msgstr "Зараз немає завдань."
-
-#: src/features/accounts/customer/room/SigningChoice.tsx:77
-#~ msgid "Now: {now}"
-#~ msgstr "Зараз: {now}"
 
 #: src/features/accounts/staff/InvoicePlanFields.tsx:145
 msgid "Number of months"
@@ -2203,12 +1928,12 @@ msgstr "Кількість місяців"
 msgid "Offer"
 msgstr "Пропозиція"
 
-#: src/features/accounts/format.ts:110
+#: src/features/accounts/format.ts:109
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:134
 msgid "Offer accepted"
 msgstr "Пропозицію прийнято"
 
-#: src/features/accounts/format.ts:111
+#: src/features/accounts/format.ts:110
 msgid "Offer drafted"
 msgstr "Чернетка пропозиції"
 
@@ -2220,7 +1945,7 @@ msgstr "Мова пропозиції"
 msgid "Offer link"
 msgstr "Посилання на пропозицію"
 
-#: src/features/accounts/format.ts:112
+#: src/features/accounts/format.ts:111
 msgid "Offer sent"
 msgstr "Пропозицію надіслано"
 
@@ -2235,9 +1960,6 @@ msgstr "Пропозицію надіслано. Вона в обліковом�
 #: src/features/accounts/staff/PushOfferModal.tsx:328
 msgid "Offer sent. The customer sees it the next time they log in."
 msgstr "Пропозицію надіслано. Клієнт побачить її під час наступного входу."
-
-#~ msgid "Offer sent. The customer sees it the next time they sign in."
-#~ msgstr "Пропозицію надіслано. Клієнт побачить її під час наступного входу."
 
 #: src/features/accounts/customer/DocumentsTable.tsx:56
 msgid "Offers, agreements and invoices appear here once we send them."
@@ -2255,11 +1977,11 @@ msgstr "Під час підписання"
 msgid "On the offer and the DPA"
 msgstr "Щодо пропозиції і DPA"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:943
+#: src/features/accounts/staff/AccountCardRoute.tsx:962
 msgid "Onboarding tasks added"
 msgstr "Додано завдання для початку роботи"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:944
+#: src/features/accounts/staff/AccountCardRoute.tsx:963
 msgid "Onboarding tasks withdrawn"
 msgstr "Завдання для початку роботи відкликано"
 
@@ -2275,27 +1997,15 @@ msgstr "Кожен документ підписує одна людина."
 msgid "Online"
 msgstr "Онлайн"
 
-#: src/features/accounts/customer/BillingForm.tsx:277
-#~ msgid "Only if you get invoices through Peppol"
-#~ msgstr "Лише якщо ви отримуєте рахунки через Peppol"
-
-#: src/features/accounts/staff/DocumentRoute.tsx:181
-#~ msgid "Only staff see this draft. When you send it, it gets that day's date and is valid for 14 days."
-#~ msgstr "Цю чернетку бачать лише працівники. Коли ви її надішлете, вона отримає дату того дня і буде дійсна 14 днів."
-
 #: src/features/accounts/staff/DocumentRoute.tsx:304
 msgid "Only staff see this draft. When you send it, it gets that day's date and its validity counts from then."
 msgstr "Цю чернетку бачать лише співробітники. Під час надсилання вона отримує дату того дня, і строк дії рахується від нього."
 
-#~ msgid "Only the organisation's admins and billing contacts see the account."
-#~ msgstr "Лише адміністратори організації та контактні особи з питань оплати бачать цей акаунт."
-
-#: src/features/accounts/customer/AccountRoute.tsx:268
+#: src/features/accounts/customer/AccountRoute.tsx:267
 msgid "Only the organisation's admins and billing contacts see this page."
 msgstr "Цю сторінку бачать лише адміністратори та контакти з оплати організації."
 
 #: src/features/accounts/format.ts:91
-#: src/features/accounts/format.ts:99
 msgid "Open"
 msgstr "Відкрито"
 
@@ -2312,18 +2022,14 @@ msgstr "Відкрити підтвердження"
 msgid "Open in your mail app"
 msgstr "Відкрити в поштовій програмі"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:264
+#: src/features/accounts/staff/AccountCardRoute.tsx:283
 msgid "Open PDF"
 msgstr "Відкрити PDF"
 
 #: src/features/accounts/staff/DocumentRoute.tsx:284
-#: src/features/accounts/staff/AccountCardRoute.tsx:269
+#: src/features/accounts/staff/AccountCardRoute.tsx:288
 msgid "Open signed PDF"
 msgstr "Відкрити підписаний PDF"
-
-#: src/features/accounts/staff/AccountsPanel.tsx:118
-#~ msgid "Open tasks"
-#~ msgstr "Відкрити завдання"
 
 #: src/features/accounts/staff/NewDemoRoute.tsx:518
 msgid "Open the account"
@@ -2337,10 +2043,6 @@ msgstr "Відкрити демо"
 #: src/features/accounts/signing/SignGate.tsx:507
 msgid "Open the document"
 msgstr "Відкрити документ"
-
-#: src/features/accounts/customer/room/Tags.tsx:63
-#~ msgid "Open the DPA"
-#~ msgstr "Відкрити DPA"
 
 #: src/features/accounts/DpaHint.tsx:11
 msgid "Open the DPA (data processing agreement)"
@@ -2358,12 +2060,6 @@ msgstr "Відкрити пропозицію"
 #: src/features/accounts/pdf/PdfPages.tsx:155
 msgid "Open the PDF"
 msgstr "Відкрити PDF"
-
-#~ msgid "Open the project"
-#~ msgstr ""
-
-#~ msgid "Open the public demo"
-#~ msgstr ""
 
 #: src/features/accounts/staff/DocumentRoute.tsx:282
 msgid "Open the record"
@@ -2387,15 +2083,6 @@ msgstr "Відкрити для підпису"
 msgid "Opens after signing"
 msgstr "Відкривається після підписання"
 
-#~ msgid "Opens after signing."
-#~ msgstr "Відкривається після підписання."
-
-#~ msgid "Opens after you sign {0}"
-#~ msgstr ""
-
-#~ msgid "Opens after you sign {0}."
-#~ msgstr "Відкриється після того, як ви підпишете {0}."
-
 #: src/features/accounts/customer/NextSteps.tsx:477
 msgid "Opens after you sign {until}"
 msgstr "Відкриється після підписання {until}"
@@ -2403,9 +2090,6 @@ msgstr "Відкриється після підписання {until}"
 #: src/features/accounts/customer/NextSteps.tsx:474
 msgid "Opens after you tell us who signs"
 msgstr "Відкриється, коли ви повідомите, хто підписує"
-
-#~ msgid "Opens after you tell us who signs."
-#~ msgstr "Відкриється, коли ви повідомите, хто підписує."
 
 #: src/features/accounts/staff/LinesEditor.tsx:294
 msgid "Option name"
@@ -2483,8 +2167,8 @@ msgid "Other members"
 msgstr "Інші учасники"
 
 #: src/features/accounts/customer/TalkToUs.tsx:60
-msgid "Our answer appears here, on this page."
-msgstr "Наша відповідь з’явиться тут, на цій сторінці."
+#~ msgid "Our answer appears here, on this page."
+#~ msgstr "Наша відповідь з’явиться тут, на цій сторінці."
 
 #: src/features/accounts/staff/PushOfferModal.tsx:399
 msgid "Outside the EU"
@@ -2494,13 +2178,6 @@ msgstr "Поза ЄС"
 #: src/features/accounts/customer/Pay.tsx:62
 msgid "Overdue"
 msgstr "Прострочено"
-
-#~ msgid "Overdue since {due}"
-#~ msgstr "Прострочено з {due}"
-
-#: src/features/accounts/customer/room/PersonRow.tsx:143
-#~ msgid "Owner"
-#~ msgstr "Власник"
 
 #: src/features/accounts/staff/FieldEditorRoute.tsx:339
 msgid "Page"
@@ -2512,25 +2189,19 @@ msgid "Page {0}"
 msgstr "Сторінка {0}"
 
 #: src/features/accounts/format.ts:55
-#: src/features/accounts/format.ts:113
+#: src/features/accounts/format.ts:112
 msgid "Paid"
 msgstr "Оплачено"
 
-#: src/features/accounts/format.ts:114
+#: src/features/accounts/format.ts:113
 msgid "Parked"
 msgstr "Відкладено"
 
 #. placeholder {0}: d.part
 #. placeholder {1}: d.of
-#: src/features/accounts/staff/AccountCardRoute.tsx:966
+#: src/features/accounts/staff/AccountCardRoute.tsx:985
 msgid "part {0} of {1}"
 msgstr "частина {0} з {1}"
-
-#~ msgid "Pay"
-#~ msgstr ""
-
-#~ msgid "Pay {0}"
-#~ msgstr ""
 
 #: src/features/accounts/customer/Pay.tsx:94
 msgid "Pay {amount}"
@@ -2540,12 +2211,6 @@ msgstr "Сплатити {amount}"
 msgid "Pay {title}"
 msgstr "Сплатити {title}"
 
-#~ msgid "Pay by bank transfer"
-#~ msgstr "Оплатити банківським переказом"
-
-#~ msgid "Pay invoice {0}"
-#~ msgstr ""
-
 #: src/features/accounts/customer/Pay.tsx:105
 msgid "Pay invoice {number}"
 msgstr "Сплатити рахунок {number}"
@@ -2554,20 +2219,17 @@ msgstr "Сплатити рахунок {number}"
 msgid "Pay online"
 msgstr "Оплатити онлайн"
 
-#~ msgid "Payment details"
-#~ msgstr "Платіжні реквізити"
-
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:254
 msgid "PDF, or the email as EML"
 msgstr "PDF або лист у форматі EML"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:876
+#: src/features/accounts/staff/AccountCardRoute.tsx:895
 #: src/features/accounts/customer/BillingForm.tsx:498
 #: src/features/accounts/customer/BillingForm.tsx:590
 msgid "Peppol ID"
 msgstr "Peppol ID"
 
-#: src/features/accounts/customer/TalkToUs.tsx:68
+#: src/features/accounts/customer/TalkToUs.tsx:119
 msgid "Pick a time that suits you."
 msgstr "Оберіть зручний для вас час."
 
@@ -2576,16 +2238,16 @@ msgid "Pick a time. {host} reads your account before the call."
 msgstr "Оберіть час. {host} ознайомиться з вашим акаунтом перед дзвінком."
 
 #: src/features/accounts/staff/DocumentRoute.tsx:242
-#: src/features/accounts/staff/AccountCardRoute.tsx:230
+#: src/features/accounts/staff/AccountCardRoute.tsx:249
 msgid "Place fields"
 msgstr "Розмістити поля"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:702
+#: src/features/accounts/staff/AccountCardRoute.tsx:721
 msgid "Plan"
 msgstr "Тариф"
 
 #: src/features/accounts/staff/FieldEditorRoute.tsx:409
-#: src/features/accounts/staff/AccountCardRoute.tsx:875
+#: src/features/accounts/staff/AccountCardRoute.tsx:894
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:199
 #: src/features/accounts/customer/BillingForm.tsx:524
 #: src/features/accounts/customer/BillingForm.tsx:589
@@ -2623,14 +2285,6 @@ msgstr "Проєкт на панелі керування ({0})"
 #: src/features/accounts/staff/OfferExtras.tsx:110
 msgid "Project plan"
 msgstr "План проєкту"
-
-#: src/features/accounts/format.ts:118
-#~ msgid "Prospect"
-#~ msgstr "Потенційний клієнт"
-
-#: src/features/accounts/staff/AccountsPanel.tsx:79
-#~ msgid "Prospects"
-#~ msgstr "Потенційні клієнти"
 
 #. placeholder {0}: l.language.toUpperCase()
 #: src/features/accounts/staff/DemoRoute.tsx:299
@@ -2680,9 +2334,6 @@ msgstr "Публікація відкриває доступ до демо. Ли
 msgid "Publishing makes the demo live. No email goes out."
 msgstr "Публікація відкриває доступ до демо. Лист не надсилається."
 
-#~ msgid "Publishing sends {0} a sign-in invitation with an email code."
-#~ msgstr ""
-
 #: src/features/accounts/staff/NewDemoRoute.tsx:203
 msgid "Publishing sends them the sign-in invitation. Off: no email goes out."
 msgstr "Публікація надсилає запрошення увійти. Якщо вимкнено: лист не надсилається."
@@ -2691,7 +2342,7 @@ msgstr "Публікація надсилає запрошення увійти.
 msgid "Push an offer"
 msgstr "Надіслати пропозицію"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:333
+#: src/features/accounts/staff/AccountCardRoute.tsx:352
 msgid "Push offer"
 msgstr "Надіслати пропозицію"
 
@@ -2703,19 +2354,27 @@ msgstr "Вкажіть призначення платежу в переказі
 msgid "Quantity"
 msgstr "Кількість"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:957
+#: src/features/accounts/staff/AccountCardRoute.tsx:976
 msgid "Question answered"
 msgstr "На запитання відповіли"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:955
+#: src/features/accounts/staff/AccountCardRoute.tsx:974
 msgid "Question closed"
 msgstr "Запитання закрито"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:956
+#: src/features/accounts/staff/AccountCardRoute.tsx:975
 msgid "Question opened"
 msgstr "Запитання відкрито"
 
-#: src/features/accounts/customer/Questions.tsx:42
+#: src/features/accounts/customer/TalkToUs.tsx:159
+msgid "Question sent."
+msgstr "Запитання надіслано."
+
+#: src/features/accounts/customer/TalkToUs.tsx:158
+#~ msgid "Question sent. Follow it on <0>Support</0>."
+#~ msgstr "Запитання надіслано. Стежте за ним у розділі <0>Підтримка</0>."
+
+#: src/features/accounts/staff/Questions.tsx:38
 msgid "Questions"
 msgstr "Запитання"
 
@@ -2732,9 +2391,6 @@ msgstr "Читання ввімкнено"
 msgid "Read only"
 msgstr "Лише перегляд"
 
-#~ msgid "Read the offer and sign it here. Someone else signs for your organisation? Name them on the offer; they get their own link."
-#~ msgstr "Ознайомтеся з пропозицією та підпишіть її тут. За вашу організацію підписує хтось інший? Вкажіть цю людину в пропозиції, і вона отримає власне посилання."
-
 #: src/features/accounts/signing/SignGate.tsx:725
 msgid "Read the offer and the DPA with your team"
 msgstr "Читай пропозицію і DPA разом зі своєю командою"
@@ -2748,11 +2404,11 @@ msgstr "Відображається як \"{0} x dembrane\""
 msgid "Reads the offer and the DPA"
 msgstr "Читає пропозицію і DPA"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:941
+#: src/features/accounts/staff/AccountCardRoute.tsx:960
 msgid "Ready to invoice"
 msgstr "Можна виставляти рахунок"
 
-#: src/features/accounts/staff/AccountsPanel.tsx:266
+#: src/features/accounts/staff/AccountsPanel.tsx:278
 msgid "ready to publish"
 msgstr "готово до публікації"
 
@@ -2760,8 +2416,9 @@ msgstr "готово до публікації"
 msgid "Reason"
 msgstr "Причина"
 
-#~ msgid "Record a test conversation"
-#~ msgstr "Запишіть тестову розмову"
+#: src/features/accounts/customer/TalkToUs.tsx:129
+msgid "Recent conversations"
+msgstr "Нещодавні розмови"
 
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:283
 msgid "Record acceptance"
@@ -2771,19 +2428,12 @@ msgstr "Зафіксувати прийняття"
 msgid "Record signature"
 msgstr "Зафіксувати підпис"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:822
+#: src/features/accounts/staff/AccountCardRoute.tsx:841
 #: src/features/accounts/customer/Pay.tsx:217
 msgid "Reference"
 msgstr "Номер посилання"
 
-#~ msgid "reference {0}"
-#~ msgstr ""
-
-#: src/features/accounts/customer/BillingForm.tsx:248
-#~ msgid "Registration number: fill in at least one"
-#~ msgstr "Реєстраційний номер: вкажіть принаймні один"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx:594
+#: src/features/accounts/staff/AccountCardRoute.tsx:613
 msgid "Remind"
 msgstr "Нагадати"
 
@@ -2832,15 +2482,23 @@ msgstr "Вилучити розділ"
 msgid "Replaces {now}"
 msgstr "Замість {now}"
 
-#: src/features/accounts/customer/Questions.tsx:179
-#: src/features/accounts/customer/Questions.tsx:204
+#: src/features/accounts/customer/TalkToUs.tsx:96
+msgid "Replies come by email and in Support."
+msgstr "Відповіді надходять на пошту та в Підтримку."
+
+#: src/features/accounts/staff/Questions.tsx:154
+#: src/features/accounts/staff/Questions.tsx:185
 #: src/features/accounts/customer/NextSteps.tsx:342
 msgid "Reply"
 msgstr "Відповісти"
 
 #: src/features/accounts/customer/Questions.tsx:194
-msgid "Reply and close"
-msgstr "Відповісти та закрити"
+#~ msgid "Reply and close"
+#~ msgstr "Відповісти та закрити"
+
+#: src/features/accounts/staff/Questions.tsx:194
+msgid "Reply and resolve"
+msgstr "Відповісти й вирішити"
 
 #: src/features/accounts/customer/room/copy.ts:34
 msgid "represent staff or stakeholders"
@@ -2867,6 +2525,10 @@ msgstr "Обов'язкове"
 msgid "Research"
 msgstr "Дослідження"
 
+#: src/features/accounts/format.ts:98
+msgid "Resolved"
+msgstr "Вирішено"
+
 #: src/features/accounts/staff/DemoRoute.tsx:244
 msgid "Retry"
 msgstr "Повторити"
@@ -2875,7 +2537,7 @@ msgstr "Повторити"
 msgid "Reverse charge"
 msgstr "Зворотне оподаткування"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:206
+#: src/features/accounts/staff/AccountCardRoute.tsx:225
 msgid "Review and send"
 msgstr "Переглянути й надіслати"
 
@@ -2885,24 +2547,24 @@ msgstr "Переглянути й надіслати"
 msgid "Review and sign"
 msgstr "Переглянути та підписати"
 
-#: src/features/accounts/format.ts:146
+#: src/features/accounts/format.ts:145
 msgid "Review and sign {doc}"
 msgstr "Переглянути та підписати {doc}"
 
-#: src/features/accounts/format.ts:142
+#: src/features/accounts/format.ts:141
 msgid "Review and sign event offer {number}"
 msgstr "Переглянути й підписати пропозицію на захід {number}"
 
-#: src/features/accounts/format.ts:147
+#: src/features/accounts/format.ts:146
 msgid "Review and sign the offer"
 msgstr "Переглянути та підписати пропозицію"
 
-#: src/features/accounts/format.ts:144
+#: src/features/accounts/format.ts:143
 msgid "Review and sign yearly license offer {number}"
 msgstr "Переглянути й підписати пропозицію річної ліцензії {number}"
 
 #: src/features/accounts/staff/DocumentRoute.tsx:233
-#: src/features/accounts/staff/AccountCardRoute.tsx:219
+#: src/features/accounts/staff/AccountCardRoute.tsx:238
 msgid "Revise"
 msgstr "Переглянути"
 
@@ -2936,12 +2598,6 @@ msgstr "Зберегти платіжні дані"
 msgid "Save draft"
 msgstr "Зберегти чернетку"
 
-#~ msgid "Saved"
-#~ msgstr "Збережено"
-
-#~ msgid "Saving failed"
-#~ msgstr ""
-
 #: src/features/accounts/staff/LinesEditor.tsx:296
 msgid "Scenario A"
 msgstr "Сценарій A"
@@ -2954,9 +2610,6 @@ msgstr "Пошук за ім'ям або email учасника"
 msgid "Search organisations"
 msgstr "Пошук організацій"
 
-#~ msgid "Seat"
-#~ msgstr "Місце"
-
 #: src/features/accounts/staff/PushOfferModal.tsx:556
 msgid "Second signature"
 msgstr "Другий підпис"
@@ -2965,11 +2618,11 @@ msgstr "Другий підпис"
 msgid "Section"
 msgstr "Розділ"
 
-#: src/features/accounts/format.ts:181
+#: src/features/accounts/format.ts:180
 msgid "See how dembrane works, from setting up a project to reading what people said."
 msgstr "Дізнайтеся, як працює dembrane: від створення проєкту до читання того, що сказали люди."
 
-#: src/features/accounts/format.ts:176
+#: src/features/accounts/format.ts:175
 msgid "See popcorn, tensions and the map on sample conversations written for your organisation."
 msgstr "Перегляньте popcorn, напруги та мапу на прикладах розмов, написаних для Вашої організації."
 
@@ -2982,8 +2635,8 @@ msgid "Select a field to set its kind, label and whether it is required. Drag to
 msgstr "Виберіть поле, щоб налаштувати його тип, назву та обов'язковість. Перетягуйте, щоб перемістити, потягніть за кут, щоб змінити розмір."
 
 #: src/features/accounts/staff/EmailCustomerModal.tsx:131
-#: src/features/accounts/staff/AccountCardRoute.tsx:245
-#: src/features/accounts/customer/Questions.tsx:263
+#: src/features/accounts/staff/AccountCardRoute.tsx:264
+#: src/features/accounts/customer/Questions.tsx:104
 #: src/features/accounts/customer/NextSteps.tsx:679
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:289
 msgid "Send"
@@ -3000,7 +2653,7 @@ msgstr "Надіслати новий код через {0} с"
 
 #: src/features/accounts/staff/TaskModals.tsx:135
 #: src/features/accounts/staff/TaskModals.tsx:167
-#: src/features/accounts/staff/AccountCardRoute.tsx:570
+#: src/features/accounts/staff/AccountCardRoute.tsx:589
 msgid "Send back"
 msgstr "Повернути"
 
@@ -3016,9 +2669,6 @@ msgstr "Надіслати пропозицію"
 #: src/features/accounts/staff/SendOfferModals.tsx:42
 msgid "Send offer to {org}"
 msgstr "Надіслати пропозицію для {org}"
-
-#~ msgid "Send the link"
-#~ msgstr "Надіслати посилання"
 
 #: src/features/accounts/staff/DemoRoute.tsx:424
 msgid "Send the sign-in invitation"
@@ -3039,9 +2689,6 @@ msgstr "Надіслати іншій особі"
 msgid "Send us your PO number"
 msgstr "Надішліть нам номер замовлення (PO)"
 
-#~ msgid "Sending failed"
-#~ msgstr ""
-
 #: src/features/accounts/staff/PushOfferModal.tsx:718
 msgid "Sending replaces the sent version."
 msgstr "Надсилання замінить надіслану версію."
@@ -3049,7 +2696,7 @@ msgstr "Надсилання замінить надіслану версію."
 #: src/features/accounts/format.ts:62
 #: src/features/accounts/staff/UploadPdfModal.tsx:96
 #: src/features/accounts/staff/FieldEditorRoute.tsx:268
-#: src/features/accounts/staff/AccountCardRoute.tsx:240
+#: src/features/accounts/staff/AccountCardRoute.tsx:259
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:175
 msgid "Sent"
 msgstr "Надіслано"
@@ -3071,15 +2718,6 @@ msgstr "Повернуто"
 msgid "Sent right away, to read."
 msgstr "Надсилається одразу для ознайомлення."
 
-#~ msgid "sent to {0}"
-#~ msgstr ""
-
-#~ msgid "sent to {email}"
-#~ msgstr "надіслано на {email}"
-
-#~ msgid "Sent to {name}"
-#~ msgstr "Надіслано {name}"
-
 #: src/features/accounts/customer/NextSteps.tsx:621
 msgid "Sent to dembrane"
 msgstr "Надіслано до dembrane"
@@ -3089,9 +2727,6 @@ msgstr "Надіслано до dembrane"
 msgid "sent today"
 msgstr "надіслано сьогодні"
 
-#~ msgid "Sent with the demo when you publish."
-#~ msgstr ""
-
 #: src/features/accounts/staff/FieldEditorRoute.tsx:210
 msgid "Sent. The customer has a signing task."
 msgstr "Надіслано. Клієнт отримав завдання підписати."
@@ -3100,7 +2735,7 @@ msgstr "Надіслано. Клієнт отримав завдання під�
 msgid "Service level agreement"
 msgstr "Угода про рівень обслуговування"
 
-#: src/features/accounts/format.ts:186
+#: src/features/accounts/format.ts:185
 msgid "Set up a project of your own for your first real session."
 msgstr "Налаштуйте власний проєкт для своєї першої справжньої сесії."
 
@@ -3115,7 +2750,7 @@ msgstr "Частка (%)"
 #: src/features/accounts/signing/SignRoute.tsx:209
 #: src/features/accounts/customer/DocumentsTable.tsx:188
 #: src/features/accounts/customer/DocumentsTable.tsx:193
-#: src/features/accounts/customer/AccountRoute.tsx:146
+#: src/features/accounts/customer/AccountRoute.tsx:145
 msgid "Share with a colleague"
 msgstr "Поділитися з колегою"
 
@@ -3125,7 +2760,7 @@ msgid "Shares add up to {0}%"
 msgstr "Частки разом становлять {0}%"
 
 #: src/features/accounts/staff/DemoRoute.tsx:348
-#: src/features/accounts/staff/AccountCardRoute.tsx:1017
+#: src/features/accounts/staff/AccountCardRoute.tsx:1036
 msgid "Show all"
 msgstr "Показати всі"
 
@@ -3139,7 +2774,7 @@ msgid "Show finished ({0})"
 msgstr "Показати завершені ({0})"
 
 #: src/features/accounts/staff/DemoRoute.tsx:349
-#: src/features/accounts/staff/AccountCardRoute.tsx:1017
+#: src/features/accounts/staff/AccountCardRoute.tsx:1036
 msgid "Show less"
 msgstr "Показати менше"
 
@@ -3159,7 +2794,7 @@ msgstr "Видно в пропозиції до підписання"
 msgid "Sign"
 msgstr "Підписати"
 
-#: src/features/accounts/format.ts:167
+#: src/features/accounts/format.ts:166
 msgid "Sign {doc}"
 msgstr "Підписати {doc}"
 
@@ -3173,23 +2808,11 @@ msgstr "Підписання | dembrane"
 msgid "Sign for dembrane"
 msgstr "Підписати від dembrane"
 
-#: src/features/accounts/signing/DocumentLoadError.tsx:106
-#~ msgid "Sign in with another address"
-#~ msgstr ""
-
-#: src/features/accounts/signing/DocumentLoadError.tsx:96
-#~ msgid "Sign in with the email address the offer was sent to."
-#~ msgstr ""
-
 #: src/features/accounts/signing/SignGate.tsx:158
 msgid "Sign out and continue"
 msgstr "Вийти і продовжити"
 
-#: src/features/accounts/format.ts:167
-#~ msgid "Sign the data processing agreement"
-#~ msgstr "Підписати договір про обробку даних"
-
-#: src/features/accounts/format.ts:167
+#: src/features/accounts/format.ts:166
 msgid "Sign the DPA"
 msgstr "Підписати DPA"
 
@@ -3205,7 +2828,7 @@ msgstr "Посилання для входу"
 msgid "Signature"
 msgstr "Підпис"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:929
+#: src/features/accounts/staff/AccountCardRoute.tsx:948
 msgid "Signature fields placed"
 msgstr "Поля для підпису розміщено"
 
@@ -3214,8 +2837,8 @@ msgid "Signatures"
 msgstr "Підписи"
 
 #: src/features/accounts/format.ts:64
-#: src/features/accounts/staff/AccountsPanel.tsx:161
-#: src/features/accounts/staff/AccountCardRoute.tsx:643
+#: src/features/accounts/staff/AccountsPanel.tsx:164
+#: src/features/accounts/staff/AccountCardRoute.tsx:662
 #: src/features/accounts/signing/SignRoute.tsx:1665
 msgid "Signed"
 msgstr "Підписано"
@@ -3246,8 +2869,8 @@ msgid "Signed on paper, {day}"
 msgstr "Підписано на папері, {day}"
 
 #: src/features/accounts/staff/DocumentRoute.tsx:261
-#: src/features/accounts/staff/AccountCardRoute.tsx:256
-#: src/features/accounts/staff/AccountCardRoute.tsx:932
+#: src/features/accounts/staff/AccountCardRoute.tsx:275
+#: src/features/accounts/staff/AccountCardRoute.tsx:951
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:144
 msgid "Signed outside dembrane"
 msgstr "Підписано поза dembrane"
@@ -3256,19 +2879,19 @@ msgstr "Підписано поза dembrane"
 msgid "Signed, never invoiced"
 msgstr "Підписано, рахунок не виставляється"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:933
+#: src/features/accounts/staff/AccountCardRoute.tsx:952
 msgid "Signer named"
 msgstr "Підписанта вказано"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:934
+#: src/features/accounts/staff/AccountCardRoute.tsx:953
 msgid "Signer reminded"
 msgstr "Підписантові нагадано"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:936
+#: src/features/accounts/staff/AccountCardRoute.tsx:955
 msgid "Signer replaced"
 msgstr "Підписанта замінено"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:935
+#: src/features/accounts/staff/AccountCardRoute.tsx:954
 msgid "Signer taken off"
 msgstr "Підписанта прибрано"
 
@@ -3276,9 +2899,6 @@ msgstr "Підписанта прибрано"
 #: src/features/accounts/customer/room/SigningChoice.tsx:50
 msgid "Signing"
 msgstr "Підписання"
-
-#~ msgid "Signing failed. Try again."
-#~ msgstr ""
 
 #. placeholder {0}: doc.title
 #: src/features/accounts/staff/OfferExtras.tsx:188
@@ -3294,7 +2914,7 @@ msgid "Signs the offer"
 msgstr "Підписує пропозицію"
 
 #. placeholder {0}: formatDate(a.created_at, i18n.locale)
-#: src/features/accounts/staff/AccountsPanel.tsx:189
+#: src/features/accounts/staff/AccountsPanel.tsx:192
 msgid "Since {0}"
 msgstr "З {0}"
 
@@ -3306,28 +2926,16 @@ msgstr "Щоб запис про підпис міг це зчитати"
 msgid "Some required fields are still empty."
 msgstr "Деякі обов’язкові поля все ще не заповнені."
 
-#: src/features/accounts/customer/BillingForm.tsx:487
-#~ msgid "Someone at dembrane adds each invoice there by hand"
-#~ msgstr "Хтось із dembrane додає туди кожен рахунок вручну"
-
-#: src/features/accounts/customer/WhoSigns.tsx:280
-#: src/features/accounts/customer/WhoSigns.tsx:319
-#~ msgid "Someone else"
-#~ msgstr "Хтось інший"
-
 #: src/features/accounts/signing/SignRoute.tsx:333
 msgid "Someone else from your organisation signs next."
 msgstr "Далі підписує хтось інший із вашої організації."
-
-#~ msgid "Someone else signs"
-#~ msgstr "Підписує інша особа"
 
 #: src/features/accounts/customer/WhoSigns.tsx:258
 #: src/features/accounts/customer/WhoSigns.tsx:456
 msgid "Someone new"
 msgstr "Хтось новий"
 
-#: src/features/accounts/format.ts:166
+#: src/features/accounts/format.ts:165
 msgid "Someone who may agree to data processing for your organisation signs it."
 msgstr "Підписує особа, уповноважена погоджувати обробку даних для вашої організації."
 
@@ -3336,7 +2944,7 @@ msgstr "Підписує особа, уповноважена погоджува
 msgid "Something went wrong"
 msgstr "Щось пішло не так"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:1005
+#: src/features/accounts/staff/AccountCardRoute.tsx:1024
 msgid "Staff"
 msgstr "Команда"
 
@@ -3345,8 +2953,8 @@ msgstr "Команда"
 msgid "Stage"
 msgstr "Етап"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:748
-#: src/features/accounts/staff/AccountCardRoute.tsx:917
+#: src/features/accounts/staff/AccountCardRoute.tsx:767
+#: src/features/accounts/staff/AccountCardRoute.tsx:936
 msgid "Stage set"
 msgstr "Етап встановлено"
 
@@ -3354,21 +2962,11 @@ msgstr "Етап встановлено"
 msgid "Start"
 msgstr "Почати"
 
-#~ msgid "Start a project"
-#~ msgstr "Створити проєкт"
-
-#~ msgid "Start a project of your own and record a few minutes, with a colleague or on your own."
-#~ msgstr "Створіть власний проєкт і запишіть кілька хвилин, з колегою або самостійно."
-
 #: src/features/accounts/staff/SupportAccess.tsx:94
-#: src/features/accounts/staff/AccountCardRoute.tsx:360
-#: src/features/accounts/staff/AccountCardRoute.tsx:510
+#: src/features/accounts/staff/AccountCardRoute.tsx:379
+#: src/features/accounts/staff/AccountCardRoute.tsx:529
 msgid "Status"
 msgstr "Статус"
-
-#: src/features/accounts/signing/SignGate.tsx:155
-#~ msgid "Stay signed in as {0}"
-#~ msgstr "Залишитися в системі як {0}"
 
 #: src/features/accounts/signing/SignGate.tsx:162
 msgid "Stay signed in as {email}"
@@ -3378,18 +2976,13 @@ msgstr "Залишитися в системі як {email}"
 msgid "Step {count} of 2"
 msgstr "Крок {count} з 2"
 
-#: src/features/accounts/customer/WhoSigns.tsx:263
-#: src/features/accounts/customer/SendToSomeoneElse.tsx:161
-#~ msgid "Step {count} of 3"
-#~ msgstr "Крок {count} з 3"
-
 #: src/features/accounts/staff/SendOfferModals.tsx:156
 #: src/features/accounts/staff/SendOfferModals.tsx:168
-#: src/features/accounts/customer/Questions.tsx:234
+#: src/features/accounts/customer/Questions.tsx:66
 msgid "Subject"
 msgstr "Тема"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:530
+#: src/features/accounts/staff/AccountCardRoute.tsx:549
 msgid "Submitted"
 msgstr "Надіслано"
 
@@ -3406,7 +2999,7 @@ msgstr "Проміжний підсумок"
 msgid "Support access"
 msgstr "Доступ для підтримки"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:1006
+#: src/features/accounts/staff/AccountCardRoute.tsx:1025
 msgid "System"
 msgstr "Система"
 
@@ -3414,46 +3007,46 @@ msgstr "Система"
 msgid "Takes the public link down until you publish again."
 msgstr "Публічне посилання не працюватиме, доки ви не опублікуєте знову."
 
-#: src/features/accounts/customer/TalkToUs.tsx:40
+#: src/features/accounts/customer/TalkToUs.tsx:80
 msgid "Talk to us"
 msgstr "Зв’язатися з нами"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:507
+#: src/features/accounts/staff/AccountCardRoute.tsx:526
 msgid "Task"
 msgstr "Завдання"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:945
-#: src/features/accounts/staff/AccountCardRoute.tsx:946
+#: src/features/accounts/staff/AccountCardRoute.tsx:964
+#: src/features/accounts/staff/AccountCardRoute.tsx:965
 msgid "Task approved"
 msgstr "Завдання схвалено"
 
 #: src/features/accounts/staff/TaskModals.tsx:100
-#: src/features/accounts/staff/AccountCardRoute.tsx:948
+#: src/features/accounts/staff/AccountCardRoute.tsx:967
 msgid "Task created"
 msgstr "Завдання створено"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:949
+#: src/features/accounts/staff/AccountCardRoute.tsx:968
 msgid "Task done"
 msgstr "Завдання виконано"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:950
-#: src/features/accounts/staff/AccountCardRoute.tsx:951
+#: src/features/accounts/staff/AccountCardRoute.tsx:969
+#: src/features/accounts/staff/AccountCardRoute.tsx:970
 msgid "Task sent back"
 msgstr "Завдання повернуто"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:952
+#: src/features/accounts/staff/AccountCardRoute.tsx:971
 msgid "Task submitted"
 msgstr "Завдання надіслано"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:953
-#: src/features/accounts/staff/AccountCardRoute.tsx:954
+#: src/features/accounts/staff/AccountCardRoute.tsx:972
+#: src/features/accounts/staff/AccountCardRoute.tsx:973
 msgid "Task withdrawn"
 msgstr "Завдання відкликано"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:483
+#: src/features/accounts/staff/AccountCardRoute.tsx:502
 #: src/features/accounts/help/SignPromptBanner/SignPromptBanner.tsx:40
-#: src/features/accounts/customer/AccountRoute.tsx:114
-#: src/features/accounts/customer/AccountRoute.tsx:114
+#: src/features/accounts/customer/AccountRoute.tsx:113
+#: src/features/accounts/customer/AccountRoute.tsx:113
 #: src/features/accounts/customer/AccountPickerRoute.tsx:44
 msgid "Tasks"
 msgstr "Завдання"
@@ -3467,18 +3060,18 @@ msgid "Tell us how your organisation receives invoices"
 msgstr "Розкажіть, як ваша організація отримує рахунки"
 
 #: src/features/accounts/customer/TalkToUs.tsx:53
-msgid "Tell us what works and what does not."
-msgstr "Розкажіть, що працює, а що ні."
+#~ msgid "Tell us what works and what does not."
+#~ msgstr "Розкажіть, що працює, а що ні."
 
-#: src/features/accounts/format.ts:155
+#: src/features/accounts/format.ts:154
 msgid "Tell us who signs event offer {number}"
 msgstr "Повідомте, хто підписує пропозицію на захід {number}"
 
-#: src/features/accounts/format.ts:158
+#: src/features/accounts/format.ts:157
 msgid "Tell us who signs the offer"
 msgstr "Повідомте, хто підписує пропозицію"
 
-#: src/features/accounts/format.ts:157
+#: src/features/accounts/format.ts:156
 msgid "Tell us who signs yearly license offer {number}"
 msgstr "Повідомте, хто підписує пропозицію річної ліцензії {number}"
 
@@ -3499,9 +3092,6 @@ msgstr "Текст"
 msgid "Thank you"
 msgstr "Дякуємо"
 
-#~ msgid "That did not go through. Try again."
-#~ msgstr ""
-
 #: src/features/accounts/staff/OfferExtras.tsx:59
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:108
 msgid "That file is over 10 MB."
@@ -3519,9 +3109,6 @@ msgstr "Цей PDF-файл перевищує 10 МБ."
 msgid "The account"
 msgstr "Акаунт"
 
-#~ msgid "The account could not be loaded. Try again in a moment."
-#~ msgstr "Не вдалося завантажити акаунт. Спробуйте знову за мить."
-
 #: src/features/accounts/signing/SignRoute.tsx:1138
 msgid "The box is not ticked yet."
 msgstr "Позначку ще не встановлено."
@@ -3535,9 +3122,6 @@ msgstr "клієнта"
 msgid "The customer answers with"
 msgstr "Клієнт відповідає у форматі"
 
-#~ msgid "The customer gets a reminder every seven days until it is done."
-#~ msgstr "Клієнт отримує нагадування кожні сім днів, доки завдання не буде виконано."
-
 #: src/features/accounts/customer/InvoiceDelivery.tsx:126
 msgid "The customer gets invoices another way. What they wrote is under Questions. Send each invoice by hand."
 msgstr "Клієнт отримує рахунки іншим способом. Те, що він написав, є в розділі «Запитання». Надсилайте кожен рахунок вручну."
@@ -3546,13 +3130,17 @@ msgstr "Клієнт отримує рахунки іншим способом. 
 msgid "The customer gets no automatic reminder. After seven days the account manager is asked to check in."
 msgstr "Клієнт не отримує автоматичних нагадувань. Через сім днів менеджера акаунта просять зв'язатися з клієнтом."
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:871
+#: src/features/accounts/staff/AccountCardRoute.tsx:890
 msgid "The customer has no VAT number"
 msgstr "Клієнт не має номера VAT"
 
 #: src/features/accounts/signing/SignRoute.tsx:1136
 msgid "The date is empty."
 msgstr "Дату не вказано."
+
+#: src/features/accounts/customer/TalkToUs.tsx:93
+msgid "The dembrane team"
+msgstr "Команда dembrane"
 
 #: src/features/accounts/signing/SignRoute.tsx:1737
 msgid "The document could not be loaded. Check your connection and try again."
@@ -3599,9 +3187,6 @@ msgstr "Файл для цього документа відсутній з на
 msgid "The invitation was sent to"
 msgstr "Запрошення надіслано на"
 
-#~ msgid "The invitation was sent to this address."
-#~ msgstr ""
-
 #: src/features/accounts/signing/SignGate.tsx:754
 msgid "The invitation was withdrawn, or a newer one replaced it. Ask the person who invited you to send it again."
 msgstr "Запрошення скасовано або замінено новішим. Попроси людину, яка тебе запросила, надіслати його знову."
@@ -3621,10 +3206,6 @@ msgstr "Запис збереже вашу причину."
 #: src/features/accounts/customer/RemindSigner.tsx:52
 msgid "The reminder did not go out. Try again in a moment."
 msgstr "Нагадування не надіслано. Спробуйте ще раз за мить."
-
-#: src/features/accounts/customer/WhoSigns.tsx:316
-#~ msgid "The same person who signs the offer"
-#~ msgstr "Та сама особа, що підписує пропозицію"
 
 #: src/features/accounts/signing/SignRoute.tsx:1675
 msgid "The signed copy is in your documents."
@@ -3650,18 +3231,6 @@ msgstr "Їхня адреса @dembrane.com"
 #: src/features/accounts/staff/PushOfferModal.tsx:611
 msgid "Their data processing terms"
 msgstr "Їхні умови обробки даних"
-
-#: src/features/accounts/customer/room/AddPersonSteps.tsx:295
-#~ msgid "Their email address"
-#~ msgstr "Їхня електронна пошта"
-
-#: src/features/accounts/customer/room/SigningChoice.tsx:86
-#~ msgid "Their job title"
-#~ msgstr "Їхня посада"
-
-#: src/features/accounts/customer/room/AddPersonSteps.tsx:351
-#~ msgid "Their name"
-#~ msgstr "Їхнє ім'я"
 
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:30
 msgid "Their order letter"
@@ -3735,18 +3304,9 @@ msgstr "Цей розділ лише для команди dembrane."
 msgid "This document could not be loaded."
 msgstr "Не вдалося завантажити цей документ."
 
-#~ msgid "This document could not be shown. Reload the page to try again."
-#~ msgstr ""
-
 #: src/features/accounts/staff/DocumentRoute.tsx:370
 msgid "This document has no PDF."
 msgstr "Цей документ не має PDF."
-
-#~ msgid "This document is assigned to {name}"
-#~ msgstr "Цей документ призначено: {name}"
-
-#~ msgid "This document is assigned to {name}, {jobTitle}"
-#~ msgstr "Цей документ призначено: {name}, {jobTitle}"
 
 #: src/features/accounts/signing/SignGate.tsx:219
 msgid "This document is no longer open for signing"
@@ -3759,10 +3319,6 @@ msgstr "Цей документ більше не доступний для пі
 #: src/features/accounts/signing/DocumentLoadError.tsx:81
 msgid "This document is not shared with the address you use."
 msgstr "Цей документ не відкрито для адреси, з якою ви увійшли."
-
-#: src/features/accounts/signing/SignRoute.tsx:99
-#~ msgid "This document is not shared with you. Sign in with the email address the link was sent to."
-#~ msgstr "Цей документ не надано вам. Будь ласка, увійдіть з адреси електронної пошти, на яку було надіслано посилання."
 
 #: src/features/accounts/signing/SignRoute.tsx:239
 msgid "This document was declined. Ask us a question on your account page if that was a mistake."
@@ -3793,17 +3349,9 @@ msgstr "Це не адреса електронної пошти."
 msgid "This link no longer works"
 msgstr "Це посилання більше не працює"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:580
-#~ msgid "This organisation has no account yet"
-#~ msgstr "Ця організація ще не має облікового запису"
-
-#: src/features/accounts/customer/AccountRoute.tsx:273
+#: src/features/accounts/customer/AccountRoute.tsx:272
 msgid "This page could not be loaded. Try again in a moment."
 msgstr "Не вдалося завантажити сторінку. Спробуйте трохи згодом."
-
-#: src/features/accounts/customer/BillingForm.tsx:486
-#~ msgid "Through an invoice portal"
-#~ msgstr "Через портал рахунків"
 
 #: src/features/accounts/customer/BillingForm.tsx:475
 msgid "Through Peppol"
@@ -3813,7 +3361,11 @@ msgstr "Через Peppol"
 msgid "Tick the box"
 msgstr "Поставте позначку"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:980
+#: src/features/accounts/staff/AccountsPanel.tsx:159
+msgid "Tickets"
+msgstr "Тікети"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx:999
 msgid "Timeline"
 msgstr "Хронологія"
 
@@ -3866,9 +3418,6 @@ msgstr "На ваш email для рахунків"
 msgid "To: {0}"
 msgstr "Кому: {0}"
 
-#~ msgid "Transfer {amount} to {0}, IBAN {1}, BIC {2}"
-#~ msgstr ""
-
 #: src/features/accounts/signing/SignRoute.tsx:1751
 #: src/features/accounts/pdf/PdfPages.tsx:144
 msgid "Try again"
@@ -3894,17 +3443,9 @@ msgstr "Одиниця"
 msgid "Unit price ({currency})"
 msgstr "Ціна за одиницю ({currency})"
 
-#: src/features/accounts/staff/LinesEditor.tsx:131
-#~ msgid "Unit price (EUR)"
-#~ msgstr "Ціна за одиницю (EUR)"
-
 #: src/features/accounts/staff/DemoRoute.tsx:380
 msgid "Unpublish"
 msgstr "Скасувати публікацію"
-
-#: src/features/accounts/staff/AccountsPanel.tsx:124
-#~ msgid "Unsigned"
-#~ msgstr "Не підписано"
 
 #: src/features/accounts/staff/SupportAccess.tsx:309
 #: src/features/accounts/staff/SupportAccess.tsx:321
@@ -3915,11 +3456,11 @@ msgstr "До {until}"
 msgid "Until {until}. Request to edit sent"
 msgstr "До {until}. Запит на редагування надіслано"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:687
+#: src/features/accounts/staff/AccountCardRoute.tsx:706
 msgid "Upgrade account"
 msgstr "Покращити акаунт"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:692
+#: src/features/accounts/staff/AccountCardRoute.tsx:711
 msgid "Upgrade this account"
 msgstr "Покращити цей акаунт"
 
@@ -3940,7 +3481,7 @@ msgstr "Завантажити та розмістити поля"
 msgid "Upload and send"
 msgstr "Завантажити та надіслати"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:326
+#: src/features/accounts/staff/AccountCardRoute.tsx:345
 msgid "Upload PDF"
 msgstr "Завантажити PDF"
 
@@ -3948,15 +3489,9 @@ msgstr "Завантажити PDF"
 msgid "Use these initials"
 msgstr "Використати ці ініціали"
 
-#~ msgid "Use this"
-#~ msgstr "Використати цей"
-
 #: src/features/accounts/signing/SignatureCapture.tsx:220
 msgid "Use this signature"
 msgstr "Використати цей підпис"
-
-#~ msgid "Valid 14 days. The terms, SLA and DPA versions in force today are pinned."
-#~ msgstr "Діє 14 днів. Закріплено версії умов, SLA та DPA, чинні сьогодні."
 
 #: src/features/accounts/staff/PushOfferModal.tsx:418
 msgid "Valid for (days)"
@@ -3981,7 +3516,7 @@ msgstr "VAT %"
 
 #: src/features/accounts/staff/FieldEditorRoute.tsx:408
 #: src/features/accounts/staff/BillToFields.tsx:143
-#: src/features/accounts/staff/AccountCardRoute.tsx:870
+#: src/features/accounts/staff/AccountCardRoute.tsx:889
 #: src/features/accounts/customer/BillingForm.tsx:411
 #: src/features/accounts/customer/BillingForm.tsx:586
 msgid "VAT number"
@@ -3994,12 +3529,9 @@ msgstr "Номер VAT або податковий номер"
 #. placeholder {0}: d.version
 #. placeholder {0}: doc.version
 #: src/features/accounts/staff/DocumentRoute.tsx:142
-#: src/features/accounts/staff/AccountCardRoute.tsx:395
+#: src/features/accounts/staff/AccountCardRoute.tsx:414
 msgid "Version {0}"
 msgstr "Версія {0}"
-
-#~ msgid "View"
-#~ msgstr "Переглянути"
 
 #: src/features/accounts/customer/NextSteps.tsx:433
 msgid "View agreement"
@@ -4013,15 +3545,12 @@ msgstr "Переглянути документ"
 msgid "View offer"
 msgstr "Переглянути пропозицію"
 
-#~ msgid "View payment details"
-#~ msgstr "Переглянути деталі оплати"
-
 #: src/features/accounts/format.ts:65
 msgid "Viewed"
 msgstr "Переглянуто"
 
 #: src/features/accounts/staff/DocumentRoute.tsx:295
-#: src/features/accounts/staff/AccountCardRoute.tsx:293
+#: src/features/accounts/staff/AccountCardRoute.tsx:312
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:348
 msgid "Void acceptance"
 msgstr "Анулювати прийняття"
@@ -4039,40 +3568,24 @@ msgstr "Очікує: {waitingFor}"
 msgid "Waiting on {assignee}"
 msgstr "Очікує: {assignee}"
 
-#~ msgid "Waiting on {name} to sign"
-#~ msgstr "Очікує на підпис {name}"
-
-#~ msgid "Waiting on {who}, {0}. We emailed them a link to sign."
-#~ msgstr ""
-
-#~ msgid "Waiting on {who}, {jobTitle}. We emailed them a link to sign."
-#~ msgstr "Очікуємо на {who}, {jobTitle}. Ми надіслали посилання для підпису."
-
-#~ msgid "Waiting on {who}. We emailed them a link to sign."
-#~ msgstr "Очікуємо на {who}. Ми надіслали посилання для підпису."
-
 #: src/features/accounts/format.ts:92
-#: src/features/accounts/format.ts:101
+#: src/features/accounts/format.ts:100
 #: src/features/accounts/customer/AccountPickerRoute.tsx:92
 msgid "Waiting on dembrane"
 msgstr "Очікує на dembrane"
-
-#: src/features/accounts/staff/AccountsPanel.tsx:121
-#~ msgid "Waiting on us"
-#~ msgstr "Очікує на нас"
 
 #: src/features/accounts/customer/Pay.tsx:68
 msgid "was due {due}"
 msgstr "строк сплати {due}"
 
-#: src/features/accounts/format.ts:182
+#: src/features/accounts/format.ts:181
 msgid "Watch the tutorial"
 msgstr "Перегляньте посібник"
 
 #: src/features/accounts/customer/Questions.tsx:275
 #: src/features/accounts/customer/Questions.tsx:277
-msgid "We are on it"
-msgstr "Ми працюємо над цим"
+#~ msgid "We are on it"
+#~ msgstr "Ми працюємо над цим"
 
 #: src/features/accounts/customer/NextSteps.tsx:486
 msgid "We are on it."
@@ -4095,14 +3608,6 @@ msgstr "Ми не знайшли цей документ для {email}. Мож�
 msgid "We could not find this document for the address you use. It may have been sent to another address."
 msgstr "Ми не знайшли цей документ для адреси, з якою ви увійшли. Можливо, його надіслали на іншу адресу."
 
-#: src/features/accounts/customer/room/AddPersonSteps.tsx:489
-#~ msgid "We email {first} a link to join your organisation. There, {first} reads the offer and the DPA."
-#~ msgstr "Ми надішлемо {first} посилання, щоб приєднатися до твоєї організації. Там {first} читає пропозицію і DPA."
-
-#: src/features/accounts/customer/room/AddPersonSteps.tsx:491
-#~ msgid "We email {first} a link. {first} can then read the offer and the DPA."
-#~ msgstr "Ми надішлемо {first} посилання. Потім {first} зможе читати пропозицію і DPA."
-
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:492
 msgid "We email {name} at {email} a link to join your organisation and read the offer and the DPA."
 msgstr "Ми надішлемо {name} на {email} посилання, щоб приєднатися до твоєї організації і прочитати пропозицію та DPA."
@@ -4111,57 +3616,17 @@ msgstr "Ми надішлемо {name} на {email} посилання, щоб �
 msgid "We email {name} at {email} a link to read the offer and the DPA."
 msgstr "Ми надішлемо {name} на {email} посилання, щоб прочитати пропозицію та DPA."
 
-#~ msgid "We emailed {0} at {1} a link to sign the data processing agreement."
-#~ msgstr ""
-
-#~ msgid "We emailed {0} at {1} a link to sign the offer and the data processing agreement."
-#~ msgstr ""
-
-#~ msgid "We emailed {0} at {1} a link to sign the offer."
-#~ msgstr ""
-
-#~ msgid "We emailed {0} at {1} with a link to sign. The task now waits on {first}, and their signature completes it."
-#~ msgstr ""
-
-#: src/features/accounts/customer/WhoSigns.tsx:213
-#~ msgid "We emailed {dpaName} at {dpaEmail} a link to sign the data processing agreement."
-#~ msgstr "Ми надіслали {dpaName} на {dpaEmail} посилання для підписання угоди про обробку даних."
-
 #: src/features/accounts/customer/WhoSigns.tsx:324
 msgid "We emailed {dpaName} at {dpaEmail} a link to sign the DPA."
 msgstr "Ми надіслали {dpaName} ({dpaEmail}) посилання, щоб підписати DPA."
-
-#: src/features/accounts/customer/room/AddPersonSteps.tsx:515
-#~ msgid "We emailed {name} at {email} a link to join. There, {first} can read the offer and the DPA."
-#~ msgstr "Ми надіслали {name} ({email}) посилання, щоб приєднатися. Там {first} може читати пропозицію і DPA."
-
-#: src/features/accounts/customer/room/AddPersonSteps.tsx:523
-#~ msgid "We emailed {name} at {email} a link to sign the DPA."
-#~ msgstr "Ми надіслали {name} ({email}) посилання, щоб підписати DPA."
-
-#: src/features/accounts/customer/room/AddPersonSteps.tsx:521
-#~ msgid "We emailed {name} at {email} a link to sign the offer and the DPA."
-#~ msgstr "Ми надіслали {name} ({email}) посилання, щоб підписати пропозицію і DPA."
-
-#: src/features/accounts/customer/room/AddPersonSteps.tsx:524
-#~ msgid "We emailed {name} at {email} a link to sign the offer."
-#~ msgstr "Ми надіслали {name} ({email}) посилання, щоб підписати пропозицію."
 
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:529
 msgid "We emailed {name} at {email}."
 msgstr "Ми надіслали лист {name} на {email}."
 
-#: src/features/accounts/customer/room/AddPersonSteps.tsx:517
-#~ msgid "We emailed {name} at {email}. {first} can now read the offer and the DPA."
-#~ msgstr "Ми написали {name} ({email}). Тепер {first} може читати пропозицію і DPA."
-
 #: src/features/accounts/customer/RemindSigner.tsx:47
 msgid "We emailed {name} the link again."
 msgstr "Ми знову надіслали посилання: {name}."
-
-#: src/features/accounts/customer/WhoSigns.tsx:198
-#~ msgid "We emailed {offerName} at {offerEmail} a link to sign the offer and the data processing agreement."
-#~ msgstr "Ми надіслали {offerName} на {offerEmail} посилання для підписання пропозиції та угоди про обробку даних."
 
 #: src/features/accounts/customer/WhoSigns.tsx:309
 msgid "We emailed {offerName} at {offerEmail} a link to sign the offer and the DPA."
@@ -4171,37 +3636,28 @@ msgstr "Ми надіслали {offerName} ({offerEmail}) посилання, �
 msgid "We emailed {offerName} at {offerEmail} a link to sign the offer."
 msgstr "Ми надіслали {offerName} на {offerEmail} посилання для підписання пропозиції."
 
-#: src/features/accounts/customer/SendToSomeoneElse.tsx:141
-#~ msgid "We emailed {theirName} at {theirEmail} with a link to sign. The task now waits on {first}, and their signature completes it."
-#~ msgstr "Ми надіслали {theirName} ({theirEmail}) посилання для підпису. Завдання тепер чекає на {first}, і їхній підпис його завершить."
-
 #: src/features/accounts/customer/BillingForm.tsx:490
 msgid "We found you in the Peppol directory ({id})."
 msgstr "Ми знайшли вас у каталозі Peppol ({id})."
+
+#: src/features/accounts/customer/Questions.tsx:86
+msgid "We got your earlier version of this question. Send again to send this version as a new question."
+msgstr "Ми отримали вашу попередню версію цього запитання. Надішліть ще раз, щоб надіслати цю версію як нове запитання."
 
 #: src/features/accounts/customer/BillingForm.tsx:419
 #: src/features/accounts/customer/BillingForm.tsx:586
 msgid "We have no VAT number"
 msgstr "У нас немає номера VAT"
 
-#~ msgid "We put these on your invoice."
-#~ msgstr "Ці дані ми вказуємо у вашому рахунку."
-
 #: src/features/accounts/customer/Questions.tsx:276
-msgid "We replied"
-msgstr "Ми відповіли"
-
-#~ msgid "We send them their own link to this document."
-#~ msgstr "Ми надішлемо їм окреме посилання на цей документ."
-
-#~ msgid "We sent {0} a link to sign {1}. You'll see it signed on your account page."
-#~ msgstr "Ми надіслали {0} посилання, щоб підписати {1}. Підписаний документ ви побачите на сторінці свого облікового запису."
+#~ msgid "We replied"
+#~ msgstr "Ми відповіли"
 
 #: src/features/accounts/signing/SignGate.tsx:327
 msgid "We sent a new code to {email}."
 msgstr "Ми надіслали новий код на {email}."
 
-#: src/features/accounts/format.ts:191
+#: src/features/accounts/format.ts:190
 msgid "We walk through your demo with you and plan a first session."
 msgstr "Ми разом із Вами переглянемо демо й сплануємо першу сесію."
 
@@ -4259,6 +3715,10 @@ msgstr "Що ми просимо"
 msgid "What we put on your invoices."
 msgstr "Що ми вказуємо у ваших рахунках."
 
+#: src/features/accounts/customer/TalkToUs.tsx:111
+msgid "What works, what does not."
+msgstr "Що працює, а що ні."
+
 #: src/features/accounts/staff/InvoicePlanFields.tsx:173
 msgid "When"
 msgstr "Коли"
@@ -4271,10 +3731,6 @@ msgstr "Коли надішлете лист, напишіть \"sent\" у гі�
 msgid "Where the demo goes"
 msgstr "Куди потрапить демо"
 
-#: src/features/accounts/customer/room/PeopleList.tsx:126
-#~ msgid "Who is involved"
-#~ msgstr "Хто залучений"
-
 #: src/features/accounts/customer/room/PeopleList.tsx:138
 msgid "Who reads what"
 msgstr "Хто що читає"
@@ -4283,19 +3739,11 @@ msgstr "Хто що читає"
 msgid "Who signs for the customer?"
 msgstr "Хто підписує від імені клієнта?"
 
-#: src/features/accounts/customer/WhoSigns.tsx:304
-#~ msgid "Who signs the data processing agreement?"
-#~ msgstr "Хто підписує угоду про обробку даних?"
-
 #: src/features/accounts/staff/CustomerSigner.tsx:210
 msgid "Who signs the DPA?"
 msgstr "Хто підписує DPA?"
 
-#: src/features/accounts/format.ts:160
-#~ msgid "Who signs the offer and the data processing agreement, and whether you need your own DPIA."
-#~ msgstr "Хто підписує пропозицію та угоду про обробку даних і чи потрібна вам власна DPIA."
-
-#: src/features/accounts/format.ts:160
+#: src/features/accounts/format.ts:159
 msgid "Who signs the offer and the DPA, and whether you need your own DPIA."
 msgstr "Хто підписує пропозицію і DPA, і чи потрібна тобі власна DPIA."
 
@@ -4303,7 +3751,7 @@ msgstr "Хто підписує пропозицію і DPA, і чи потрі�
 msgid "Who signs the offer?"
 msgstr "Хто підписує пропозицію?"
 
-#: src/features/accounts/format.ts:171
+#: src/features/accounts/format.ts:170
 msgid "Who we invoice: legal name, address, VAT or KvK number, invoice email and, if you use one, a PO number."
 msgstr "Кому виставляти рахунок: юридична назва, адреса, номер VAT або KvK, електронна пошта для рахунків і номер замовлення (PO), якщо ви його використовуєте."
 
@@ -4311,17 +3759,14 @@ msgstr "Кому виставляти рахунок: юридична назв�
 msgid "Will run the rollout"
 msgstr "Керує впровадженням"
 
-#~ msgid "With dembrane"
-#~ msgstr "З dembrane"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx:284
-#: src/features/accounts/staff/AccountCardRoute.tsx:606
+#: src/features/accounts/staff/AccountCardRoute.tsx:303
+#: src/features/accounts/staff/AccountCardRoute.tsx:625
 msgid "Withdraw"
 msgstr "Відкликати"
 
 #: src/features/accounts/format.ts:66
 #: src/features/accounts/format.ts:93
-#: src/features/accounts/staff/AccountCardRoute.tsx:280
+#: src/features/accounts/staff/AccountCardRoute.tsx:299
 msgid "Withdrawn"
 msgstr "Відкликано"
 
@@ -4329,7 +3774,7 @@ msgstr "Відкликано"
 msgid "Workspace"
 msgstr "Робочий простір"
 
-#: src/features/accounts/customer/Questions.tsx:180
+#: src/features/accounts/staff/Questions.tsx:155
 msgid "Write a reply"
 msgstr "Написати відповідь"
 
@@ -4351,16 +3796,12 @@ msgid "you"
 msgstr "ти"
 
 #: src/features/accounts/customer/Questions.tsx:170
-msgid "You"
-msgstr "Ви"
+#~ msgid "You"
+#~ msgstr "Ви"
 
 #: src/features/accounts/signing/SignGate.tsx:698
 msgid "You accepted this invitation"
 msgstr "Ти прийняв це запрошення"
-
-#: src/features/accounts/signing/SignGate.tsx:420
-#~ msgid "You already have a dembrane account with {email}. We'll email you a code to come in."
-#~ msgstr "У тебе вже є акаунт dembrane з адресою {email}. Ми надішлемо тобі код для входу."
 
 #: src/features/accounts/signing/SignGate.tsx:424
 msgid "You already have a dembrane account with {email}. We'll email you a code to log in."
@@ -4369,9 +3810,6 @@ msgstr "У тебе вже є акаунт dembrane з адресою {email}. �
 #: src/features/accounts/signing/SignGate.tsx:419
 msgid "You already have a dembrane account with {email}. We'll email you a code to open the document."
 msgstr "У вас уже є обліковий запис dembrane з {email}. Ми надішлемо вам код електронною поштою, щоб відкрити документ."
-
-#~ msgid "You are all set. Nothing needs you right now."
-#~ msgstr "Усе готово. Зараз від вас нічого не потрібно."
 
 #: src/features/accounts/signing/SignGate.tsx:719
 msgid "You are invited to {org}"
@@ -4388,10 +3826,6 @@ msgstr "Ви вийшли з системи. Увійдіть знову, щоб
 #: src/features/accounts/signing/SignRoute.tsx:287
 msgid "You can read this document. {signer} signs it."
 msgstr "Ти можеш читати цей документ. Його підписує {signer}."
-
-#: src/features/accounts/signing/SignRoute.tsx:262
-#~ msgid "You can read this document. An owner, admin or Billing signs it."
-#~ msgstr "Ти можеш читати цей документ. Його підписує власник, адміністратор чи Оплата."
 
 #: src/features/accounts/signing/SignRoute.tsx:289
 msgid "You can read this document. Who signs it is not chosen yet."
@@ -4425,13 +3859,13 @@ msgstr "Тебе запросили. Яка твоя роль у цьому рі
 msgid "You will not sign it. {newName} gets a link to sign instead."
 msgstr "Ти не підписуватимеш. {newName} отримає посилання, щоб підписати замість тебе."
 
+#: src/features/accounts/customer/TalkToUs.tsx:283
+msgid "You: {text}"
+msgstr "Ви: {text}"
+
 #: src/features/accounts/signing/SignGate.tsx:542
 msgid "You'll sign electronically. Your electronic signature is as binding as one made by hand."
 msgstr "Ви підпишете електронно. Ваш електронний підпис має таку ж силу, як і власноручний."
-
-#: src/features/accounts/signing/SignGate.tsx:139
-#~ msgid "You're signed in as {0}. Sign out to open it as {invitee}."
-#~ msgstr "Ви увійшли як {0}. Вийдіть, щоб відкрити його як {invitee}."
 
 #: src/features/accounts/signing/SignGate.tsx:147
 msgid "You're signed in as {email}. Sign out to open it as {invitee}."
@@ -4456,6 +3890,10 @@ msgstr "Ваш браузер не зміг відобразити цей док
 #: src/features/accounts/signing/SignRoute.tsx:511
 msgid "Your choice"
 msgstr "Ваш вибір"
+
+#: src/features/accounts/staff/Questions.tsx:165
+msgid "Your earlier reply was sent. Send again to add this edit as a new reply."
+msgstr "Вашу попередню відповідь надіслано. Надішліть ще раз, щоб додати це редагування як нову відповідь."
 
 #: src/features/accounts/signing/SignatureCapture.tsx:316
 msgid "Your initials"
@@ -4489,7 +3927,7 @@ msgstr "Ваш власний рядок (необов'язково)"
 msgid "Your PO number is empty."
 msgstr "Номер замовлення не вказано."
 
-#: src/features/accounts/customer/Questions.tsx:240
+#: src/features/accounts/customer/Questions.tsx:74
 msgid "Your question"
 msgstr "Ваше запитання"
 

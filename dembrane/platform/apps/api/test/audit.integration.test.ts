@@ -479,6 +479,41 @@ run("the organisation audit trail, through the whole API", () => {
     });
   });
 
+  test("onboarding's new organisation starts its trail with the person who made it", async () => {
+    const email = "nina@newcomer.example";
+    const passwordHash = await Bun.password.hash(PASSWORD, { algorithm: "argon2id" });
+    const nowIso = new Date().toISOString();
+    const u = await database.db.transaction((tx) =>
+      ensureUser(tx, { email, name: "Nina Newcomer", passwordHash, nowIso }),
+    );
+    // As after sign-up: an account, and no app user until onboarding makes one.
+    await sql`delete from app_user where id = ${u.appUserId}`;
+    const signIn = await app.request("/api/auth/sign-in/email", {
+      method: "POST",
+      headers: { "content-type": "application/json", origin: DASHBOARD },
+      body: JSON.stringify({ email, password: PASSWORD }),
+    });
+    const nina = { ...u, email, token: signIn.headers.get("set-auth-token") as string };
+    const { res, text, entries } = await send("POST", "/api/v2/onboarding/complete", {
+      as: nina,
+      body: { org_name: "Newcomer Collective" },
+    });
+    expect(res.status).toBe(200);
+    const { org_id } = JSON.parse(text) as { org_id: string };
+    expect(only(entries)).toMatchObject({
+      org_id,
+      actor_email: email,
+      action: "onboarding.complete",
+      object_type: "org",
+      object_id: org_id,
+      object_name: "Newcomer Collective",
+    });
+    // Signed in before onboarding made their app user, they are still found by it.
+    const [made] =
+      await sql`select id::text as id from app_user where directus_user_id = ${u.userId}`;
+    expect(only(entries).actor_user_id).toBe(made?.id);
+  });
+
   test("a person with no organisation keeps their own entry", async () => {
     const { entries } = await send("POST", "/api/v2/me/notifications/read-all", {
       as: people.guest,
@@ -664,6 +699,7 @@ run("the organisation audit trail, through the whole API", () => {
         action: string;
         timestamp: string;
         project_name: string | null;
+        object_name: string | null;
         ip: string | null;
         user_agent: string | null;
         actor: { id: string | null; email: string | null };
@@ -1211,6 +1247,39 @@ run("the organisation audit trail, through the whole API", () => {
     }
     const own = await list(nia);
     expect(own.items.filter((i) => i.action === "notification.read_all")).toHaveLength(1);
+  });
+
+  test("closing What's new records nothing; other settings changes are still recorded", async () => {
+    const seen = await send("PATCH", "/api/v2/me", {
+      as: people.member,
+      body: { settings: { release_video_seen: "3.7.0" } },
+    });
+    expect(seen.res.status).toBe(200);
+    expect(seen.entries).toEqual([]);
+    const accepted = await send("PATCH", "/api/v2/me", {
+      as: people.member,
+      body: { settings: { agent_notice_accepted_at: "2026-12-02T10:00:00.000Z" } },
+    });
+    expect(accepted.res.status).toBe(200);
+    expect(accepted.entries.map((e) => e.action)).toContain("account.update");
+    const both = await send("PATCH", "/api/v2/me", {
+      as: people.member,
+      body: { display_name: "Milo", settings: { release_video_seen: "3.7.0" } },
+    });
+    expect(both.entries.length).toBeGreaterThan(0);
+  });
+
+  test("your own view names your organisation on an action of yours that failed", async () => {
+    const { res, entries } = await send("PATCH", `/api/v2/orgs/${harbour.org}`, {
+      as: people.owner,
+      body: { name: "" },
+    });
+    expect(res.status).toBeGreaterThanOrEqual(400);
+    const [entry] = entries;
+    expect(entry).toMatchObject({ object_type: "org", object_id: harbour.org });
+    const own = await list(people.owner);
+    const item = own.items.find((i) => i.id === Number(entry?.seq));
+    expect(item?.object_name).toBe("Example Harbour Council");
   });
 
   test("a change is on record before its response leaves; a read does not wait", async () => {

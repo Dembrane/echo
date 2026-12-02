@@ -39,7 +39,8 @@ export const INSTRUCTIONS =
   "Every id is a UUID; pass ids between tools verbatim. Answers are capped at about " +
   "15k tokens: a truncated answer says so and how to page or narrow. For how dembrane " +
   "itself works, dembrane_search_docs then dembrane_read_doc. If something looks " +
-  "wrong, dembrane_report_issue; if you need a tool that does not exist, " +
+  "wrong, dembrane_report_issue opens a support ticket the person follows on " +
+  "dembrane's Support page; if you need a tool that does not exist, " +
   "dembrane_request_tool; if a name you remember is rejected, dembrane_list_tools.";
 
 /** About 15k tokens. Above this an answer is cut, with a note, never dropped. */

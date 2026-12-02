@@ -23,7 +23,7 @@ import {
   PARTICIPANT_TOKEN_HEADER,
   ParticipantTokens,
 } from "@dembrane/conversations";
-import { reportRoutes as feedbackReportRoutes, responseRoutes } from "@dembrane/feedback";
+import { reportAttachmentRoutes, responseRoutes } from "@dembrane/feedback";
 import {
   completerConfigOf,
   embedderConfigOf,
@@ -56,6 +56,7 @@ import { reportRoutes } from "@dembrane/reports";
 import { privacyRoutes, staffRoutes } from "@dembrane/staff";
 import { statsRoutes } from "@dembrane/stats";
 import { FilesystemStorage, localStorageHandler } from "@dembrane/storage";
+import { limitedAgentTicket, supportRoutes } from "@dembrane/support";
 import { queueSink, tenancyRoutes } from "@dembrane/tenancy";
 import { trainingRoutes } from "@dembrane/training";
 import { verifyRoutes } from "@dembrane/verify";
@@ -169,6 +170,8 @@ export function buildApp(deps: Deps) {
       // The config check sets SAM_INBOX_* together, so the URL stands for all three.
       samInbox: inboxAll,
       offerMessages: deps.config.accounts.offerMessages,
+      ticketContent: deps.config.support.forwardContent,
+      supportTeamEmail: deps.config.support.teamEmail ?? null,
       reminderIntervalDays: deps.config.accounts.reminderIntervalDays,
       inviteSecret: deps.config.account.inviteHashSecret,
       demo: {
@@ -272,13 +275,24 @@ export function buildApp(deps: Deps) {
   app.route("/", mollieWebhookRoutes(deps));
   app.route("/", staffRoutes(deps));
   app.route("/", trainingRoutes(deps));
-  app.route(
-    "/",
-    feedbackReportRoutes({ ...deps, storage: deps.files, apiBaseUrl: deps.config.http.publicUrl }),
-  );
+  app.route("/", reportAttachmentRoutes({ ...deps, storage: deps.files }));
   app.route("/", responseRoutes(deps));
   app.route("/", pricingRoutes({ ...deps, storage: deps.files }));
   app.route("/", statsRoutes(deps));
+  app.route(
+    "/",
+    supportRoutes({
+      ...deps,
+      now: () => new Date(),
+      replyEmail: {
+        jobs: accounts.jobs,
+        dashboardUrl: deps.config.http.dashboardUrl,
+        content: deps.config.support.forwardContent,
+        teamEmail: deps.config.support.teamEmail ?? null,
+      },
+      storage: deps.files,
+    }),
+  );
   const conversations: ConversationsDeps = {
     db: deps.db,
     access: deps.access,
@@ -332,10 +346,16 @@ export function buildApp(deps: Deps) {
       app.all(`${store.routePath}/*`, (c) => handle(c.req.raw));
     }
   const capture = posthogCapture(deps.config.http.dashboardUrl, deps.logger);
+  const openTicket = limitedAgentTicket(deps.db, deps.limiter);
   app.route("/", chatRoutes({ ...deps, capture }));
   app.route(
     "/",
-    agenticRoutes({ ...deps, capture, participantEmail: deps.config.projects.participantEmail }),
+    agenticRoutes({
+      ...deps,
+      capture,
+      participantEmail: deps.config.projects.participantEmail,
+      openTicket,
+    }),
   );
   const sql = clientOf(deps.db);
   // Popcorn and Present read the deck and the map from the analysis store, and a deck
@@ -407,6 +427,7 @@ export function buildApp(deps: Deps) {
       samInbox: inboxAll
         ? { sink: deps.queue, environment: environmentName(deps.config.http.dashboardUrl) }
         : null,
+      openTicket,
     }),
   );
   app.onError(onError);

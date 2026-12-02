@@ -5,6 +5,11 @@ import { MantineProvider } from "@mantine/core";
 import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
+import {
+	clearAllParticipantTokens,
+	getParticipantToken,
+	setParticipantToken,
+} from "@/lib/participantToken";
 import { ParticipantStartRoute } from "./ParticipantStart";
 
 vi.mock("posthog-js", () => ({ default: { capture: vi.fn() } }));
@@ -48,6 +53,8 @@ beforeAll(() => {
 
 afterEach(() => {
 	cleanup();
+	sessionStorage.clear();
+	clearAllParticipantTokens();
 	project.current = {
 		id: "p-1",
 		is_ai_available: true,
@@ -113,4 +120,10 @@ it("shows the not-taking-recordings page under the portal logo", () => {
 	expect(header.className).toContain("mx-auto");
 	expect(header.contains(screen.getByTestId("logo"))).toBe(true);
 	expect(screen.queryByTestId("onboarding")).toBeNull();
+});
+
+it("clears leftover participant tokens when starting a new session", () => {
+	setParticipantToken("c-previous", "p1.old.sig");
+	renderStart("/p-1/start?mode=text");
+	expect(getParticipantToken("c-previous")).toBeNull();
 });

@@ -9,6 +9,7 @@ import DembraneLoadingSpinner from "@/components/common/DembraneLoadingSpinner";
 import { Logo } from "@/components/common/Logo";
 import { ENABLE_MONITOR } from "@/config";
 import { useVisitorBeacon } from "@/hooks/useVisitorBeacon";
+import { clearAllParticipantTokens } from "@/lib/participantToken";
 import { testId } from "@/lib/testUtils";
 import { NotTakingRecordings } from "@/portal/components/NotTakingRecordings";
 import { resolvePortalMode } from "@/portal/components/recordingCap";
@@ -25,6 +26,10 @@ type FunnelStageReport = {
 export const ParticipantStartRoute = () => {
 	const { projectId } = useParams<{ projectId: string }>();
 	const [searchParams] = useSearchParams();
+
+	useEffect(() => {
+		clearAllParticipantTokens();
+	}, []);
 
 	// One visitor beacon for the whole portal onboarding, owned here so it
 	// fires "scanned" the moment the QR link opens — before the project even

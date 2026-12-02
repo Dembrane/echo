@@ -24,7 +24,8 @@ export function canvasDeps(deps: AgenticRoutesDeps): CanvasDeps {
   };
 }
 
-const optionalId = optional(nullable(str()), null);
+// As agent_insight holds chat and message ids.
+const optionalId = optional(nullable(str({ max: 255 })), null);
 
 /**
  * The assistant's canvas routes under /api/agentic/projects/{project_id}. Every one sits

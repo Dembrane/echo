@@ -77,6 +77,7 @@ export class Queue {
   private readonly concurrency = new Map<string, number>();
   private readonly schedules: { def: JobDefinition; cron: string; payload: unknown; tz: string }[] =
     [];
+  private readonly retired: string[] = [];
   private client: DBOSClient | null = null;
   private heartbeat: ExecutorHeartbeat | null = null;
   private running = false;
@@ -241,6 +242,12 @@ export class Queue {
     this.schedules.push({ def, cron, payload: def.schema.parse(payload), tz });
   }
 
+  /** Jobs removed from the code: DBOS stores schedules, and would keep firing runs nobody executes. */
+  retireSchedules(names: readonly string[]): void {
+    if (this.running) throw new Error("retire schedules before run()");
+    this.retired.push(...names);
+  }
+
   /** Starts executing: launches DBOS, registers queues and schedules, and starts dead-worker recovery. */
   async run(): Promise<void> {
     const executorId =
@@ -290,6 +297,7 @@ export class Queue {
         automaticBackfill: false,
       })),
     );
+    for (const name of this.retired) await DBOS.deleteSchedule(name);
     this.heartbeat = new ExecutorHeartbeat(
       this.connectionString,
       executorId,

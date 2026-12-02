@@ -1,6 +1,7 @@
 import type { I18n } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import { type PresentedError, say } from "@/lib/errors/present";
+import { type ContactSupport, supportDraft } from "./contactSupport";
 
 export const SUPPORT_EMAIL = "support@dembrane.com";
 
@@ -37,12 +38,17 @@ function currentOrganisation(): string | null {
 /**
  * The button for a presented error. retry needs the caller's retry function; fix_input,
  * wait and none have no button (the message says what to do); contact_admin has one only
- * when the API named the admin's email.
+ * when the API named the admin's email; contact_support opens a ticket when signed in.
  */
 export function actionTarget(
 	presented: PresentedError,
 	i18n: I18n,
-	opts: { onRetry?: () => void } = {},
+	opts: {
+		onRetry?: () => void;
+		contactSupport?: ContactSupport | null;
+		/** Already writing to support: offer the retry, never a new ticket over the draft. */
+		inSupport?: boolean;
+	} = {},
 ): ActionTarget | null {
 	switch (presented.action) {
 		case "retry":
@@ -77,6 +83,21 @@ export function actionTarget(
 			};
 		}
 		case "contact_support": {
+			if (opts.inSupport)
+				return opts.onRetry
+					? { label: i18n._(LABELS.retry), onClick: opts.onRetry }
+					: null;
+			const compose = opts.contactSupport;
+			if (compose) {
+				const code =
+					presented.code ??
+					(presented.status ? `http_${presented.status}` : null);
+				const draft = supportDraft(i18n, presented.message, code);
+				return {
+					label: i18n._(LABELS.contactSupport),
+					onClick: () => compose(draft),
+				};
+			}
 			const subject = presented.code
 				? `dembrane: ${presented.code}`
 				: "dembrane: something went wrong";

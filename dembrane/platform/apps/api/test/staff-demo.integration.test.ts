@@ -253,6 +253,7 @@ run("a staff demo where the deployment is production", () => {
         slackEnabled: false,
         samInbox: false,
         offerMessages: false,
+        ticketContent: "full",
         reminderIntervalDays: 7,
         inviteSecret: "x".repeat(32),
         demo: demoSettings,

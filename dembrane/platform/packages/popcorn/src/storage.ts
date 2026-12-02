@@ -1,5 +1,5 @@
 import { newId } from "@dembrane/core";
-import type { Db } from "@dembrane/db";
+import { type Db, inRoomSql, usesAcceptedText } from "@dembrane/db";
 import { scheduledTasks } from "@dembrane/queue";
 import type postgres from "postgres";
 import { directusTime, type Json } from "./py";
@@ -299,16 +299,45 @@ export function popcornStore(sql: Sql) {
 
     /** Conversations oldest first with their transcribed chunks, as gather_transcripts read them. */
     async transcripts(projectId: string): Promise<{ conversations: Row[]; chunks: Row[] }> {
-      const conversations = await sql`select id, participant_name, created_at, duration
-        from conversation where project_id = ${projectId} and deleted_at is null
+      const conversations = await sql`select id,
+          case when landscape_status is null then participant_name else null end as participant_name,
+          created_at, duration, landscape_status, landscape_text
+        from conversation
+        where project_id = ${projectId}
+          and deleted_at is null
+          and ${sql.unsafe(inRoomSql("conversation"))}
         order by created_at`;
       if (!conversations.length) return { conversations: [], chunks: [] };
-      const ids = conversations.map((c) => String(c.id));
-      const chunks = await sql`select id, conversation_id, transcript, created_at, timestamp
-        from conversation_chunk
-        where conversation_id in ${sql(ids)} and transcript is not null
-        order by timestamp, created_at`;
-      return { conversations: [...conversations], chunks: [...chunks] };
+      const ungatedIds: string[] = [];
+      const gatedChunks: Row[] = [];
+      for (const c of conversations) {
+        const status = (c.landscape_status as string | null) ?? null;
+        if (usesAcceptedText({ landscape_status: status })) {
+          if (c.landscape_text !== null && c.landscape_text !== undefined) {
+            gatedChunks.push({
+              id: c.id,
+              conversation_id: c.id,
+              transcript: c.landscape_text,
+              created_at: c.created_at,
+              timestamp: c.created_at,
+            });
+          }
+        } else {
+          ungatedIds.push(String(c.id));
+        }
+      }
+      const rawChunks = ungatedIds.length
+        ? await sql`select ch.id, ch.conversation_id, ch.transcript, ch.created_at, ch.timestamp
+            from conversation_chunk ch
+            join conversation c on c.id = ch.conversation_id
+            where ch.conversation_id in ${sql(ungatedIds)}
+              and c.deleted_at is null
+              and ${sql.unsafe(inRoomSql("c"))}
+              and c.landscape_status is null
+              and ch.transcript is not null
+            order by ch.timestamp, ch.created_at`
+        : [];
+      return { conversations: [...conversations], chunks: [...rawChunks, ...gatedChunks] };
     },
 
     /**
@@ -322,9 +351,20 @@ export function popcornStore(sql: Sql) {
     ): Promise<{ recording: number; finished: string[] }> {
       const rows = await sql`select c.id, c.is_finished from conversation c
         where c.project_id = ${projectId} and c.deleted_at is null
-          and (c.is_finished = false or (c.is_finished = true and exists (
-            select 1 from conversation_chunk ch
-            where ch.conversation_id = c.id and btrim(ch.transcript) <> '')))`;
+          and ${sql.unsafe(inRoomSql("c"))}
+          and (
+            c.is_finished = false
+            or (
+              c.is_finished = true
+              and (
+                (c.landscape_status is null and exists (
+                  select 1 from conversation_chunk ch
+                  where ch.conversation_id = c.id and btrim(ch.transcript) <> ''
+                ))
+                or (c.landscape_status is not null and btrim(coalesce(c.landscape_text, '')) <> '')
+              )
+            )
+          )`;
       const finished = rows.filter((r) => r.is_finished === true).map((r) => String(r.id));
       return { recording: rows.length - finished.length, finished };
     },

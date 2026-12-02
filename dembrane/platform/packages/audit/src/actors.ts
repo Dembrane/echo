@@ -12,12 +12,14 @@ export interface Identity {
 const TTL_MS = 30_000;
 const CACHE_MAX = 5_000;
 
-function remember<T>(now: () => number) {
+/** `keep` says whether a loaded value may be reused; one that may change soon is not. */
+function remember<T>(now: () => number, keep: (value: T) => boolean = () => true) {
   const cache = new Map<string, { value: T; until: number }>();
   return async (key: string, load: () => Promise<T>): Promise<T> => {
     const hit = cache.get(key);
     if (hit && hit.until > now()) return hit.value;
     const value = await load();
+    if (!keep(value)) return value;
     if (cache.size >= CACHE_MAX) cache.clear();
     cache.set(key, { value, until: now() + TTL_MS });
     return value;
@@ -36,7 +38,8 @@ export const currentName = (appUserId: SQL | Column, accountId: SQL | Column) =>
 
 /** Who a request came from, including the sign-in requests that have no session yet. */
 export function actorLookup(db: Db, now: () => number = Date.now) {
-  const identities = remember<Identity | null>(now);
+  // Someone not yet onboarded gets an app user any moment, so they are looked up each time.
+  const identities = remember<Identity | null>(now, (who) => Boolean(who?.appUserId));
 
   const identity = async (where: ReturnType<typeof sql>): Promise<Identity | null> => {
     const [row] = (await db.execute(sql`

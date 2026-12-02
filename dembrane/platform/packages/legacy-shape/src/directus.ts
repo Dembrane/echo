@@ -7,9 +7,10 @@
 
 const PG_TIMESTAMP = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(\.\d+)?([+-]\d{2}(:?\d{2})?|Z)$/;
 
-/** A Postgres timestamptz text value as Directus prints it: 2026-09-27T15:41:55.247Z. */
-export function isoTimestamp(v: string | null | undefined): string | null {
+/** A Postgres timestamptz value as Directus prints it: 2026-09-27T15:41:55.247Z. */
+export function isoTimestamp(v: string | Date | null | undefined): string | null {
   if (v === null || v === undefined) return null;
+  if (v instanceof Date) return Number.isNaN(v.getTime()) ? null : v.toISOString();
   const normal = v.replace(" ", "T").replace(/([+-]\d{2})$/, "$1:00");
   const d = new Date(normal);
   return Number.isNaN(d.getTime()) ? v : d.toISOString();

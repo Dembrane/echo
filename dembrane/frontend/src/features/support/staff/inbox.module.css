@@ -1,0 +1,692 @@
+/* The queue page: header, the numbers, the toolbar, the table. */
+.page {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+	min-width: 0;
+}
+.head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 16px;
+}
+.headText {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+/* The five numbers as one strip of cells. */
+.stats {
+	display: grid;
+	grid-template-columns: repeat(5, minmax(0, 1fr));
+	background: var(--app-surface);
+	border: var(--app-stroke) solid var(--app-quiet);
+}
+.stat {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+	padding: 14px 20px;
+}
+.stat + .stat {
+	border-left: var(--app-stroke) solid var(--app-quiet);
+}
+.statLabel {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+	color: var(--app-muted);
+	font-size: var(--app-font-size-xs);
+}
+.statValue {
+	font-size: var(--app-font-size-lg);
+	font-variant-numeric: tabular-nums;
+}
+.statsError {
+	padding: 14px 20px;
+}
+/* A small square standing for a state: a stat, a status, a tab's warning. */
+.dot {
+	flex-shrink: 0;
+	width: 8px;
+	height: 8px;
+}
+
+/* The queues as one segmented control, the filters on the right. */
+.toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+.queues {
+	display: flex;
+	flex-wrap: wrap;
+	background: var(--app-surface);
+	border: var(--app-stroke) solid var(--app-quiet);
+}
+.queue {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	height: 38px;
+	padding: 0 12px;
+	border: 0;
+	background: transparent;
+	color: var(--app-text);
+	font: inherit;
+	font-size: var(--app-font-size-xs);
+	white-space: nowrap;
+	cursor: pointer;
+}
+.queue + .queue {
+	border-left: var(--app-stroke) solid var(--app-quiet);
+}
+.queue:hover {
+	background: var(--app-background);
+}
+.queue[aria-pressed="true"] {
+	background: var(--app-action-tint);
+	color: var(--app-action);
+}
+.queue[aria-pressed="true"] .count {
+	color: var(--app-action);
+}
+.count {
+	color: var(--app-muted);
+}
+.filters {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+/* Search and category: as tall as the queues beside them, in their small type. */
+.filterInput {
+	height: 40px;
+	min-height: 40px;
+	font-size: var(--app-font-size-xs);
+}
+/* The organisation a link from the account card asked for, with a way out. */
+.orgChip {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	height: 36px;
+	padding: 0 6px 0 12px;
+	background: var(--app-surface);
+	border: var(--app-stroke) solid var(--app-control-rule);
+	color: var(--app-text);
+	font-size: var(--app-font-size-xs);
+}
+.scopeNote {
+	color: var(--app-muted);
+	font-size: var(--app-font-size-xs);
+}
+
+/* One white table of single-line rows. */
+.table {
+	background: var(--app-surface);
+	border: var(--app-stroke) solid var(--app-quiet);
+	overflow-x: auto;
+	container-type: inline-size;
+}
+.grid {
+	min-width: 760px;
+}
+.columns,
+.rowLink {
+	display: grid;
+	grid-template-columns:
+		52px minmax(220px, 1fr) 150px 120px 165px 96px
+		130px;
+	gap: 16px;
+	align-items: center;
+	padding: 0 20px;
+}
+.columns {
+	height: 40px;
+	border-bottom: var(--app-stroke) solid var(--app-quiet);
+	color: var(--app-muted);
+	font-size: var(--app-font-size-xs);
+}
+.rowLink {
+	height: 52px;
+	border-bottom: var(--app-stroke) solid var(--app-quiet);
+	color: inherit;
+	text-decoration: none;
+}
+.rowLink:hover {
+	background: var(--app-background);
+}
+.rowLink[aria-current="page"] {
+	background: var(--app-action-tint);
+}
+.rowLink:focus-visible,
+.queue:focus-visible,
+.tab:focus-visible,
+.alsoRow:focus-visible {
+	outline: 2px solid var(--app-action);
+	outline-offset: -2px;
+}
+/* Narrow: category goes from the row (it is in the drawer), so the subject keeps its room. */
+@container (max-width: 1080px) {
+	.columns,
+	.rowLink {
+		grid-template-columns: 52px minmax(200px, 1fr) 140px 160px 92px 120px;
+	}
+	.categoryCell {
+		display: none;
+	}
+}
+/* The subject, then the requester; the requester gives way first. */
+.ticketCell {
+	display: flex;
+	align-items: baseline;
+	gap: 10px;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+}
+.rowSubject {
+	flex-shrink: 1;
+}
+.rowWho {
+	flex-shrink: 3;
+	max-width: 40%;
+}
+.cell {
+	display: flex;
+	align-items: center;
+	min-width: 0;
+}
+.truncate {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.rows {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+.footer {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 12px;
+	padding: 12px 20px;
+	color: var(--app-muted);
+	font-size: var(--app-font-size-xs);
+}
+.listState {
+	padding: 16px 20px;
+}
+
+/* A ticket opens over the list, which stays where it was. */
+.scrim {
+	position: fixed;
+	inset: 0;
+	z-index: 190;
+	padding: 0;
+	border: 0;
+	background: rgba(45, 45, 44, 0.16);
+	cursor: default;
+}
+.drawer {
+	position: fixed;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	z-index: 200;
+	display: flex;
+	flex-direction: column;
+	width: 780px;
+	max-width: 100%;
+	background: var(--app-surface);
+	box-shadow: var(--app-float);
+}
+.drawerHead {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 14px 24px 0;
+	border-bottom: var(--app-stroke) solid var(--app-quiet);
+}
+.plainHead {
+	padding-bottom: 12px;
+}
+.crumbRow {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+.crumb {
+	display: flex;
+	align-items: baseline;
+	gap: 6px;
+	min-width: 0;
+	color: var(--app-muted);
+	font-size: var(--app-font-size-xs);
+}
+/* A long unbroken subject wraps instead of pushing the actions off the row. */
+.drawerHead h1,
+.drawerHead h3 {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+/* A subject cut at two lines: the heading's own type, a click opens the rest. */
+.subject {
+	display: block;
+	width: 100%;
+	font: inherit;
+	color: inherit;
+	text-align: left;
+}
+.meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 12px;
+	min-width: 0;
+}
+.statusMark {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	flex-shrink: 0;
+	min-width: 0;
+	font-size: var(--app-font-size-xs);
+}
+/* Done reads as done: the check and the word in green. */
+.statusMark[data-resolved] {
+	color: var(--app-success);
+}
+/* The Resolved queue carries the same check. */
+.queueCheck {
+	color: var(--app-success);
+	flex-shrink: 0;
+}
+/* Assignee, category and workspace, side by side under the subject. */
+.fields {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 12px;
+	align-items: start;
+}
+.tabs {
+	display: flex;
+	gap: 24px;
+}
+.tab {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	height: 40px;
+	padding: 0;
+	border: 0;
+	border-bottom: 2px solid transparent;
+	margin-bottom: calc(-1 * var(--app-stroke));
+	background: transparent;
+	color: var(--app-text);
+	font: inherit;
+	font-size: var(--app-font-size-xs);
+	cursor: pointer;
+}
+.tab[aria-selected="true"] {
+	border-bottom-color: var(--app-action);
+	color: var(--app-action);
+}
+.errorMark {
+	width: 6px;
+	height: 6px;
+	background: var(--app-danger);
+}
+/* The tab's own panel: the conversation keeps its composer at the foot. */
+.panel {
+	display: flex;
+	flex-direction: column;
+	flex: 1;
+	min-height: 0;
+	overflow: hidden;
+}
+.panel[hidden] {
+	display: none;
+}
+.scroll {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+}
+.pane {
+	padding: 16px 24px 24px;
+}
+.metrics {
+	padding: 18px 24px 24px;
+}
+
+.thread {
+	list-style: none;
+	margin: 0;
+	padding: 8px 24px 18px;
+	display: flex;
+	flex-direction: column;
+}
+/* One message: avatar, who and when, then the body. */
+.message {
+	display: grid;
+	grid-template-columns: 28px minmax(0, 1fr);
+	gap: 4px 12px;
+	padding: 12px 0;
+}
+.message > :first-child {
+	grid-row: span 2;
+}
+.messageHead {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 4px 8px;
+	min-width: 0;
+}
+.body {
+	grid-column: 2;
+	min-width: 0;
+	max-width: 72ch;
+	overflow-wrap: anywhere;
+}
+/* Notes only the team sees keep their warm tint. */
+.body[data-tone="note"] {
+	padding: 10px 14px;
+	background: var(--app-tag-lime);
+}
+.noteTag {
+	padding: 0 6px;
+	background: var(--app-tag-lime);
+	color: var(--app-text);
+	font-size: var(--app-font-size-xs);
+}
+.resolvedMark {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 10px 0 10px 64px;
+	color: var(--app-success);
+	font-size: var(--app-font-size-xs);
+}
+
+.composer {
+	padding: 10px 24px 14px;
+	border-top: var(--app-stroke) solid var(--app-quiet);
+}
+.to {
+	color: var(--app-muted);
+	font-size: var(--app-font-size-xs);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+/* The reply or note switch, the shortcuts beside it. */
+.modeRow {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px 12px;
+}
+/* Who a reply reaches, and a tag when replying reopens the ticket: one line. */
+.toSlot {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	height: 26px;
+	min-width: 0;
+}
+.toLine {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+	color: var(--app-muted);
+	font-size: var(--app-font-size-xs);
+	white-space: nowrap;
+}
+.toLabel {
+	color: var(--app-muted);
+}
+.toName {
+	color: var(--app-text);
+}
+.toEmail {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	color: var(--app-muted);
+}
+.toInfo {
+	flex-shrink: 0;
+	color: var(--app-muted);
+}
+/* A resolved ticket: replying reopens it. */
+.reopens {
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	gap: 5px;
+	padding: 2px 8px;
+	background: var(--app-tag-amber);
+	color: var(--app-warning);
+	font-size: var(--app-font-size-xs);
+	white-space: nowrap;
+}
+/* A value that cannot be changed here: plain text at a field's height. */
+.plainField {
+	display: flex;
+	align-items: center;
+	min-height: 40px;
+}
+/* The switch between a reply and a note: the one in use takes the tint. */
+.modeList {
+	gap: 2px;
+	border: 0;
+}
+.modeTab.modeTab {
+	height: 30px;
+	padding: 0 12px;
+	border: 0;
+	color: var(--app-muted);
+	font-size: var(--app-font-size-xs);
+}
+.modeTab.modeTab[data-active] {
+	background: var(--app-action-tint);
+	color: var(--app-action);
+}
+.composerBar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 12px;
+}
+.composerFoot {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 2px 14px;
+	color: var(--app-muted);
+}
+.sendButtons {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-left: auto;
+}
+
+.section {
+	padding: 14px 0;
+	border-bottom: var(--app-stroke) solid var(--app-quiet);
+}
+.section:first-child {
+	padding-top: 0;
+}
+.section:last-child {
+	border-bottom: 0;
+}
+.facts {
+	display: grid;
+	grid-template-columns: 90px minmax(0, 1fr);
+	gap: 4px 10px;
+	margin: 0;
+	font-size: var(--app-font-size-xs);
+}
+.facts dt {
+	color: var(--app-muted);
+}
+.facts dd {
+	margin: 0;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+/* Another ticket of the same organisation: its subject, then its wait or a check. */
+.alsoRow {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	min-width: 0;
+	color: inherit;
+	text-decoration: none;
+}
+.alsoRow:hover {
+	color: var(--app-action);
+}
+
+/* The pages a customer visited, oldest first: a timeline down a quiet rule, ending where they raised it. */
+.trail {
+	display: flex;
+	flex-direction: column;
+	list-style: none;
+	margin: 0 0 0 4px;
+	padding: 0 0 0 16px;
+	border-left: var(--app-stroke) solid var(--app-quiet);
+}
+.step {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+	padding: 0 0 12px;
+}
+.step::before {
+	content: "";
+	position: absolute;
+	left: -21px;
+	top: 6px;
+	width: 9px;
+	height: 9px;
+	box-sizing: border-box;
+	background: var(--app-surface);
+	border: var(--app-stroke) solid var(--app-control-rule);
+}
+.step[data-error]::before {
+	background: var(--app-danger);
+	border-color: var(--app-danger);
+}
+.step[data-end] {
+	padding-bottom: 0;
+}
+.step[data-end]::before {
+	background: var(--app-action);
+	border-color: var(--app-action);
+}
+.stepName {
+	flex: 1;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.stepTop {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+	min-width: 0;
+}
+.stepWhen {
+	flex-shrink: 0;
+	margin-left: auto;
+	white-space: nowrap;
+}
+/* An error the customer saw: a coral tag, no border. */
+.errorTag {
+	align-self: flex-start;
+	padding: 1px 6px;
+	background: var(--app-tag-coral);
+	color: var(--app-text);
+	font-size: var(--app-font-size-xs);
+	overflow-wrap: anywhere;
+}
+/* What the ticket is about: the customer's choice, on the action tint. */
+.aboutCard {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding: 10px 12px;
+	background: var(--app-action-tint);
+}
+.aboutTop {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 0 8px;
+}
+.aboutLeaf {
+	overflow-wrap: anywhere;
+}
+.crumbSep {
+	color: var(--app-muted);
+}
+/* A place this staff member cannot open: its name, a lock, no link. */
+.lockLine {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+.lockLine svg {
+	flex-shrink: 0;
+}
+/* The assistant's words, set apart by a side rule. */
+.note {
+	padding-left: 10px;
+	border-left: 2px solid var(--app-quiet);
+	white-space: pre-wrap;
+}
+
+/* Narrower desks: the drawer gives up its fixed width, the table its last columns. */
+@media (max-width: 1280px) {
+	.drawer {
+		width: 680px;
+	}
+}
+@media (max-width: 1100px) {
+	.stats {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+	.stat:nth-child(3n + 1) {
+		border-left: 0;
+	}
+	.stat:nth-child(n + 4) {
+		border-top: var(--app-stroke) solid var(--app-quiet);
+	}
+	.drawer {
+		width: 100%;
+	}
+}

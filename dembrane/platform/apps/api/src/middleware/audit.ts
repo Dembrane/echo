@@ -8,6 +8,7 @@ import {
   type AuditResult,
   type AuditTrail,
   actionOf,
+  CREATED_ID_FIELDS,
   CREATES,
   collectAgentCalls,
   EXCLUDED_ROUTES,
@@ -21,6 +22,7 @@ import {
   objectType,
   PERSONAL_ROUTES,
   paramKind,
+  QUIET_CHANGES,
   READ_REPEAT_MS,
   type Ref,
   ROUTE_REFS,
@@ -132,10 +134,12 @@ async function targetsOf(trail: AuditTrail, h: Handler, extra: readonly Ref[]): 
     if (r) break;
   }
   const unique = new Map(extra.map((r) => [`${r.kind}:${r.id}`, r]));
-  for (const ref of [...unique.values()].slice(0, MAX_REFS)) {
-    const r = await trail.resolve(ref);
+  // Looked up together; kept in request order so the first place named still wins.
+  const placed = await Promise.all(
+    [...unique.values()].slice(0, MAX_REFS).map((ref) => trail.resolve(ref)),
+  );
+  for (const r of placed)
     if (r && r !== "personal") for (const s of r) if (!found.has(s.orgId)) found.set(s.orgId, s);
-  }
   if (found.size) return [...found.values()];
   return named && !personal ? [null] : [];
 }
@@ -180,10 +184,17 @@ export function auditMiddleware(deps: Deps): MiddlewareHandler<Env> {
     draft: Draft,
     application: string,
   ): Promise<AuditEntry[]> => {
+    // A session signed in before onboarding has no app user yet; the account may have one now.
+    const appUserId =
+      who?.appUserId ??
+      (who
+        ? ((await guard(c, "actor", () => trail.actors.byAccount(who.accountId), null))
+            ?.appUserId ?? null)
+        : null);
     let places = targets;
     if (!places.length) {
-      const orgs = who?.appUserId
-        ? await trail.actors.organisationsOf(who.appUserId, who.isStaff)
+      const orgs = appUserId
+        ? await trail.actors.organisationsOf(appUserId, who?.isStaff ?? false)
         : [];
       places = orgs.length
         ? orgs.map((orgId) => ({ orgId, workspaceId: null, projectId: null }))
@@ -197,7 +208,7 @@ export function auditMiddleware(deps: Deps): MiddlewareHandler<Env> {
       orgId: place?.orgId ?? null,
       workspaceId: place?.workspaceId ?? null,
       projectId: place?.projectId ?? null,
-      actorUserId: who?.appUserId ?? null,
+      actorUserId: appUserId,
       actorAccountId: who?.accountId ?? null,
       actorEmail: who?.email ?? null,
       actorKind: kind,
@@ -286,6 +297,12 @@ export function auditMiddleware(deps: Deps): MiddlewareHandler<Env> {
     const read = rule && (!rule.when || rule.when(c.req.query())) ? rule : undefined;
     const agent = isAgentRoute(pattern) && !(key in EXCLUDED_ROUTES);
     if (!mutating && !read && !agent) return next();
+    const quiet = QUIET_CHANGES[key];
+    if (
+      quiet &&
+      (await guard(c, "quiet change", async () => quiet(await smallJson(c.req.raw)), false))
+    )
+      return next();
 
     const at = new Date();
     const fields = ROUTE_REFS[key];
@@ -399,7 +416,8 @@ export function auditMiddleware(deps: Deps): MiddlewareHandler<Env> {
       if (answer) {
         const body = (await answer.json().catch(() => null)) as Record<string, unknown> | null;
         if (holds && typeof body?.[holds] === "string" && body[holds]) name = "transcript.view";
-        const id = typeof body?.id === "number" ? String(body.id) : body?.id;
+        const raw = body?.[CREATED_ID_FIELDS[key] ?? "id"];
+        const id = typeof raw === "number" ? String(raw) : raw;
         if (created && isStorableId(id)) {
           named = { type: created, id };
           // The name read before the route ran belongs to the object it acted in.

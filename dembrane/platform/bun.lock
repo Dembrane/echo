@@ -51,6 +51,7 @@
         "@dembrane/staff": "workspace:*",
         "@dembrane/stats": "workspace:*",
         "@dembrane/storage": "workspace:*",
+        "@dembrane/support": "workspace:*",
         "@dembrane/tenancy": "workspace:*",
         "@dembrane/training": "workspace:*",
         "@dembrane/transcription": "workspace:*",
@@ -118,7 +119,6 @@
         "@dembrane/conversations": "workspace:*",
         "@dembrane/core": "workspace:*",
         "@dembrane/db": "workspace:*",
-        "@dembrane/feedback": "workspace:*",
         "@dembrane/i18n": "workspace:*",
         "@dembrane/llm": "workspace:*",
         "@dembrane/mail": "workspace:*",
@@ -137,6 +137,7 @@
         "@dembrane/reports": "workspace:*",
         "@dembrane/samples": "workspace:*",
         "@dembrane/storage": "workspace:*",
+        "@dembrane/support": "workspace:*",
         "@dembrane/tenancy": "workspace:*",
         "@dembrane/transcription": "workspace:*",
         "@dembrane/webhooks": "workspace:*",
@@ -208,6 +209,7 @@
         "@dembrane/queue": "workspace:*",
         "@dembrane/ratelimit": "workspace:*",
         "@dembrane/storage": "workspace:*",
+        "@dembrane/support": "workspace:*",
         "@dembrane/webhooks": "workspace:*",
         "@pdf-lib/fontkit": "1.1.1",
         "drizzle-orm": "^0.45.3",
@@ -465,16 +467,10 @@
         "@dembrane/db": "workspace:*",
         "@dembrane/http": "workspace:*",
         "@dembrane/legacy-shape": "workspace:*",
-        "@dembrane/observability": "workspace:*",
-        "@dembrane/queue": "workspace:*",
         "@dembrane/ratelimit": "workspace:*",
         "@dembrane/storage": "workspace:*",
         "drizzle-orm": "^0.45.3",
         "hono": "^4.9.0",
-        "zod": "^4.1.0",
-      },
-      "devDependencies": {
-        "postgres": "^3.4.9",
       },
     },
     "packages/http": {
@@ -484,6 +480,7 @@
         "@dembrane/core": "workspace:*",
         "@dembrane/observability": "workspace:*",
         "hono": "^4.9.0",
+        "zod": "^4.1.0",
       },
     },
     "packages/i18n": {
@@ -791,6 +788,27 @@
     "packages/storage": {
       "name": "@dembrane/storage",
     },
+    "packages/support": {
+      "name": "@dembrane/support",
+      "dependencies": {
+        "@dembrane/access": "workspace:*",
+        "@dembrane/account": "workspace:*",
+        "@dembrane/core": "workspace:*",
+        "@dembrane/db": "workspace:*",
+        "@dembrane/http": "workspace:*",
+        "@dembrane/i18n": "workspace:*",
+        "@dembrane/observability": "workspace:*",
+        "@dembrane/queue": "workspace:*",
+        "@dembrane/ratelimit": "workspace:*",
+        "@dembrane/storage": "workspace:*",
+        "drizzle-orm": "^0.45.3",
+        "hono": "^4.9.0",
+        "zod": "^4.1.0",
+      },
+      "devDependencies": {
+        "postgres": "^3.4.9",
+      },
+    },
     "packages/tenancy": {
       "name": "@dembrane/tenancy",
       "dependencies": {
@@ -854,6 +872,7 @@
         "@dembrane/projects": "workspace:*",
         "@dembrane/prompts": "workspace:*",
         "@dembrane/ratelimit": "workspace:*",
+        "@dembrane/transcription": "workspace:*",
         "ai": "^7.0.118",
         "drizzle-orm": "^0.45.3",
         "hono": "^4.9.0",
@@ -1031,6 +1050,8 @@
     "@dembrane/stats": ["@dembrane/stats@workspace:packages/stats"],
 
     "@dembrane/storage": ["@dembrane/storage@workspace:packages/storage"],
+
+    "@dembrane/support": ["@dembrane/support@workspace:packages/support"],
 
     "@dembrane/tenancy": ["@dembrane/tenancy@workspace:packages/tenancy"],
 

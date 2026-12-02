@@ -33,6 +33,7 @@ import {
 	FunnelIcon,
 } from "@phosphor-icons/react";
 import { Fragment, useState } from "react";
+import { ConfirmModal } from "@/components/common/ConfirmModal";
 import { toast } from "@/components/common/Toaster";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { notifyError } from "@/components/error/notifyError";
@@ -329,7 +330,6 @@ const EntryList = ({
 					>
 						<Text
 							size="sm"
-							fw={500}
 							className="min-w-0 break-words"
 							title={entry.action}
 						>
@@ -453,6 +453,8 @@ const toSelectData = (options: AuditLogOption[] | undefined) =>
 const RetentionSetting = ({ orgId }: { orgId: string }) => {
 	const { data, error, isError } = useAuditRetention(orgId);
 	const save = useSetAuditRetention();
+	// A shorter period deletes entries at the next purge, so it waits for a yes.
+	const [shorterTo, setShorterTo] = useState<number | null>(null);
 
 	if (isError) return <ErrorNotice error={error} />;
 	if (!data) return <Skeleton height={36} width={240} />;
@@ -470,26 +472,38 @@ const RetentionSetting = ({ orgId }: { orgId: string }) => {
 			)
 		: null;
 	const holdMonths = data.hold_months;
+	const current = data.months;
+	const shorter = shorterTo ?? current;
+	const holdEnd = holdUntil ?? "";
+
+	const apply = (next: number) =>
+		save.mutate(
+			{ months: next, orgId },
+			{
+				onError: (saveError) => void notifyError(saveError),
+				onSuccess: () => {
+					setShorterTo(null);
+					toast.success(t`Saved`);
+				},
+			},
+		);
 
 	return (
 		<Stack gap={4} className="max-w-full">
 			<Select
 				label={t`Keep entries for`}
 				data={months.map((n) => ({ label: t`${n} months`, value: String(n) }))}
-				value={String(data.months)}
+				value={String(current)}
 				onChange={(value) => {
-					if (!value || Number(value) === data.months) return;
-					save.mutate(
-						{ months: Number(value), orgId },
-						{
-							onError: (saveError) => void notifyError(saveError),
-							onSuccess: () => toast.success(t`Saved`),
-						},
-					);
+					const next = Number(value);
+					if (!value || next === current) return;
+					if (next < current) setShorterTo(next);
+					else apply(next);
 				}}
 				allowDeselect={false}
 				disabled={save.isPending}
 				className="w-[260px] max-w-full"
+				data-testid="audit-retention-select"
 			/>
 			{held ? (
 				<Text size="sm">
@@ -498,6 +512,21 @@ const RetentionSetting = ({ orgId }: { orgId: string }) => {
 					</Trans>
 				</Text>
 			) : null}
+			<ConfirmModal
+				opened={shorterTo !== null}
+				onClose={() => setShorterTo(null)}
+				onConfirm={() => shorterTo !== null && apply(shorterTo)}
+				title={t`Keep entries for less time?`}
+				message={
+					held
+						? t`Entries older than ${shorter} months will be deleted for good once the hold ends on ${holdEnd}. This cannot be undone.`
+						: t`Entries older than ${shorter} months will be deleted for good tonight. This cannot be undone.`
+				}
+				confirmLabel={<Trans>Delete older entries</Trans>}
+				confirmColor="red"
+				loading={save.isPending}
+				data-testid="audit-retention-confirm"
+			/>
 		</Stack>
 	);
 };
@@ -669,11 +698,7 @@ const AuditLog = () => {
 					className="self-start"
 					leftSection={<FunnelIcon size={16} />}
 					rightSection={
-						activeFilters > 0 ? (
-							<Badge size="sm" circle>
-								{activeFilters}
-							</Badge>
-						) : null
+						activeFilters > 0 ? <Badge size="sm">{activeFilters}</Badge> : null
 					}
 					aria-expanded={filtersOpen}
 					onClick={() => setFiltersOpen((open) => !open)}
