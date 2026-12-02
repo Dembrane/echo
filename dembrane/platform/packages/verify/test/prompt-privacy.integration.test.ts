@@ -84,7 +84,11 @@ run("verify prompt privacy", () => {
     ok = verifyRoutes({
       ...base,
       models: fakeModels({
-        text: "Draft for this table to correct.\n- Benches.\nIs this right?",
+        // The edit redaction call gets the spans it asks for; every other call a draft.
+        text: (prompt) =>
+          JSON.stringify(prompt).includes("You find personal details")
+            ? JSON.stringify({ spans: [{ text: NAME, kind: "name" }] })
+            : "Draft for this table to correct.\n- Benches.\nIs this right?",
         calls: calls as never,
       }),
     });
@@ -180,9 +184,9 @@ run("verify prompt privacy", () => {
   test("manual edits redact PII when anonymize_transcripts is true and keep text when false", async () => {
     const [artifact] = await sql<{ id: string }[]>`
       select id from conversation_artifact where conversation_id = ${conversation} limit 1`;
-    const input = "Mail jan@example.nl or call 06-12345678, postcode 1234 AB.";
+    const input = `I am ${NAME}.\n\n- Mail jan@example.nl or call 06-12345678, postcode 1234 AB.`;
     const redacted =
-      "Mail <redacted_email> or call <redacted_phone>, postcode <redacted_postcode>.";
+      "I am <redacted_name>.\n\n- Mail <redacted_email> or call <redacted_phone>, postcode <redacted_postcode>.";
 
     await sql`update project set anonymize_transcripts = true where id = ${project}`;
     try {
