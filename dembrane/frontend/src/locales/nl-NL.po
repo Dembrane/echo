@@ -536,7 +536,7 @@ msgstr "{0} totaal stijgt naar {1} zodra {pendingInvites} openstaande {2} geacce
 
 #. placeholder {0}: num(open.unassigned)
 #. placeholder {1}: num(open.waiting_on_dembrane)
-#: src/features/support/staff/MetricsView.tsx:290
+#: src/features/support/staff/MetricsView.tsx:289
 msgid "{0} unassigned · {1} waiting on dembrane"
 msgstr "{0} niet toegewezen · {1} wachten op dembrane"
 
@@ -1522,7 +1522,7 @@ msgstr "{0} toevoegen aan {1} als <0>{2}</0>?"
 msgid "Add a conversation directly to chat context."
 msgstr "Voeg een gesprek direct toe aan de chatcontext."
 
-#: src/features/support/AskBox.tsx:266
+#: src/features/support/AskBox.tsx:265
 msgid "Add a few details"
 msgstr "Voeg wat details toe"
 
@@ -1551,7 +1551,7 @@ msgstr "Notitie toevoegen"
 msgid "Add a project goal before saving."
 msgstr "Voeg een projectdoel toe voordat je opslaat."
 
-#: src/features/support/AskBox.tsx:247
+#: src/features/support/AskBox.tsx:246
 msgid "Add a subject"
 msgstr "Voeg een onderwerp toe"
 
@@ -2545,7 +2545,7 @@ msgid "Assign"
 msgstr "Toewijzen"
 
 #: src/features/support/staff/TicketPanes.tsx:768
-#: src/features/support/staff/InboxPanel.tsx:585
+#: src/features/support/staff/InboxPanel.tsx:584
 msgid "Assignee"
 msgstr "Toegewezen aan"
 
@@ -2827,7 +2827,7 @@ msgstr "Voordat je een agent koppelt"
 msgid "participant.modal.verify_reminder.title"
 msgstr "Voordat je afrondt"
 
-#: src/features/support/AskBox.tsx:349
+#: src/features/support/AskBox.tsx:348
 msgid "Before you send"
 msgstr "Voordat je verstuurt"
 
@@ -3038,7 +3038,7 @@ msgstr "Kwam van"
 #: src/routes/invite/MyInvitesRoute.tsx:80
 #: src/routes/admin/AdminSettingsRoute.tsx:867
 #: src/lib/openConfirm.tsx:54
-#: src/features/support/AskBox.tsx:336
+#: src/features/support/AskBox.tsx:335
 #: src/components/workspace/SupportRequestNoteModal.tsx:64
 #: src/components/workspace/OrganisationProjectsTable.tsx:164
 #: src/components/training/TrainingRowActions.tsx:199
@@ -3203,7 +3203,7 @@ msgid "Catch up {0}"
 msgstr "Ingehaald in {0}"
 
 #: src/features/support/staff/TicketPanes.tsx:787
-#: src/features/support/staff/InboxPanel.tsx:576
+#: src/features/support/staff/InboxPanel.tsx:575
 msgid "Category"
 msgstr "Categorie"
 
@@ -4931,7 +4931,7 @@ msgid "Destination workspace"
 msgstr "Doelwerkruimte"
 
 #: src/features/support/SupportTicketRoute.tsx:171
-#: src/features/support/AskBox.tsx:252
+#: src/features/support/AskBox.tsx:251
 #: src/features/support/staff/TicketPanes.tsx:181
 msgid "Details"
 msgstr "Details"
@@ -6366,7 +6366,7 @@ msgstr "Uit {quoteCount, plural, one {# citaat} other {# citaten}} in {conversat
 msgid "From dembrane"
 msgstr "Van dembrane"
 
-#: src/features/support/SupportRoute.tsx:447
+#: src/features/support/SupportRoute.tsx:446
 msgid "From my team"
 msgstr "Van mijn team"
 
@@ -7606,7 +7606,7 @@ msgstr "Laatste fout"
 msgid "Last month"
 msgstr "Vorige maand"
 
-#: src/features/support/staff/MetricsView.tsx:279
+#: src/features/support/staff/MetricsView.tsx:278
 msgid "Last month {v}"
 msgstr "Vorige maand {v}"
 
@@ -8292,13 +8292,13 @@ msgstr "MCP-URL"
 msgid "MCP: {client}"
 msgstr "MCP: {client}"
 
-#: src/features/support/staff/MetricsView.tsx:229
-#: src/features/support/staff/MetricsView.tsx:298
+#: src/features/support/staff/MetricsView.tsx:228
+#: src/features/support/staff/MetricsView.tsx:297
 msgid "Median first response"
 msgstr "Mediaan eerste reactie"
 
-#: src/features/support/staff/MetricsView.tsx:232
-#: src/features/support/staff/MetricsView.tsx:303
+#: src/features/support/staff/MetricsView.tsx:231
+#: src/features/support/staff/MetricsView.tsx:302
 msgid "Median time to resolve"
 msgstr "Mediaan tijd tot oplossing"
 
@@ -8458,7 +8458,7 @@ msgstr "Momenten waarop het beeld van de groep veranderde."
 msgid "Monitor"
 msgstr "Monitoren"
 
-#: src/features/support/staff/MetricsView.tsx:220
+#: src/features/support/staff/MetricsView.tsx:219
 msgid "Month"
 msgstr "Maand"
 
@@ -8786,7 +8786,7 @@ msgstr "Nieuw wachtwoord"
 msgid "New projects no longer add dembrane as a default transcription term."
 msgstr "Nieuwe projecten voegen dembrane niet meer als standaard transcriptieterm toe."
 
-#: src/features/support/parts.tsx:201
+#: src/features/support/parts.tsx:200
 #: src/features/support/SupportRoute.tsx:361
 msgid "New reply:"
 msgstr "Nieuw antwoord:"
@@ -8794,7 +8794,7 @@ msgstr "Nieuw antwoord:"
 #: src/features/support/SupportRoute.tsx:166
 #: src/features/support/SupportRoute.tsx:176
 #: src/features/support/SupportRoute.tsx:216
-#: src/features/support/AskBox.tsx:206
+#: src/features/support/AskBox.tsx:205
 #: src/features/support/staff/StaffNewTicketModal.tsx:35
 #: src/features/support/staff/InboxPanel.tsx:309
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:193
@@ -9312,7 +9312,7 @@ msgstr "Nog geen spanningen opgeslagen."
 msgid "No tensions yet. They appear after the first analysis."
 msgstr "Nog geen spanningen. Die verschijnen na de eerste analyse."
 
-#: src/features/support/staff/InboxPanel.tsx:720
+#: src/features/support/staff/InboxPanel.tsx:718
 msgid "No tickets here."
 msgstr "Geen tickets hier."
 
@@ -9394,7 +9394,7 @@ msgid "No workspaces match \"{search}\"."
 msgstr "Geen werkruimtes komen overeen met \"{search}\"."
 
 #: src/features/support/parts.tsx:140
-#: src/features/support/staff/InboxPanel.tsx:567
+#: src/features/support/staff/InboxPanel.tsx:566
 msgid "No."
 msgstr "Nr."
 
@@ -9407,8 +9407,8 @@ msgid "Nodes"
 msgstr "Knooppunten"
 
 #: src/features/support/staff/TicketPanes.tsx:816
-#: src/features/support/staff/MetricsView.tsx:30
-#: src/features/support/staff/MetricsView.tsx:341
+#: src/features/support/staff/MetricsView.tsx:31
+#: src/features/support/staff/MetricsView.tsx:340
 #: src/features/support/staff/InboxPanel.tsx:325
 #: src/features/support/staff/InboxPanel.tsx:345
 #: src/components/map/attributes.ts:315
@@ -9515,9 +9515,9 @@ msgid "Not scheduled"
 msgstr "Niet ingepland"
 
 #: src/features/support/staff/TicketPanes.tsx:789
-#: src/features/support/staff/MetricsView.tsx:364
+#: src/features/support/staff/MetricsView.tsx:363
 #: src/features/support/staff/InboxPanel.tsx:451
-#: src/features/support/staff/InboxPanel.tsx:678
+#: src/features/support/staff/InboxPanel.tsx:676
 #: src/components/project/PortalSettingsOverview.tsx:53
 #: src/components/billing/BillingManager.tsx:1397
 msgid "Not set"
@@ -9554,7 +9554,7 @@ msgid "Note from {name}"
 msgstr "Notitie van {name}"
 
 #. placeholder {0}: last.body
-#: src/features/support/staff/InboxPanel.tsx:636
+#: src/features/support/staff/InboxPanel.tsx:635
 msgid "Note: {0}"
 msgstr "Notitie: {0}"
 
@@ -9947,7 +9947,7 @@ msgstr "Menu openen"
 msgid "Open Mollie dashboard"
 msgstr "Mollie-dashboard openen"
 
-#: src/features/support/staff/MetricsView.tsx:288
+#: src/features/support/staff/MetricsView.tsx:287
 msgid "Open now"
 msgstr "Nu open"
 
@@ -10043,9 +10043,9 @@ msgstr "Werkruimteacties openen"
 msgid "Open your authenticator app and enter the current six-digit code."
 msgstr "Open je authenticator-app en voer de huidige zescijferige code in."
 
-#: src/features/support/staff/MetricsView.tsx:137
-#: src/features/support/staff/MetricsView.tsx:223
-#: src/features/support/staff/MetricsView.tsx:316
+#: src/features/support/staff/MetricsView.tsx:138
+#: src/features/support/staff/MetricsView.tsx:222
+#: src/features/support/staff/MetricsView.tsx:315
 msgid "Opened"
 msgstr "Geopend"
 
@@ -10062,7 +10062,7 @@ msgstr "Geopend op {date}"
 msgid "Opened {date} by {name}"
 msgstr "Geopend op {date} door {name}"
 
-#: src/features/support/staff/MetricsView.tsx:313
+#: src/features/support/staff/MetricsView.tsx:312
 msgid "Opened and resolved per month"
 msgstr "Geopend en opgelost per maand"
 
@@ -10070,7 +10070,7 @@ msgstr "Geopend en opgelost per maand"
 msgid "Opened by dembrane"
 msgstr "Geopend door dembrane"
 
-#: src/features/support/staff/MetricsView.tsx:293
+#: src/features/support/staff/MetricsView.tsx:292
 msgid "Opened this month"
 msgstr "Deze maand geopend"
 
@@ -10145,7 +10145,7 @@ msgstr "Alleen organisatie"
 #: src/routes/onboarding/OnboardingRoute.tsx:182
 #: src/features/support/staff/InboxPanel.tsx:116
 #: src/features/support/staff/InboxPanel.tsx:470
-#: src/features/support/staff/InboxPanel.tsx:573
+#: src/features/support/staff/InboxPanel.tsx:572
 #: src/features/sidebar/views/org/OrgHomeView.tsx:80
 #: src/features/sidebar/hooks/useSearchHits.ts:136
 #: src/components/training/StaffTrainingPanel.tsx:146
@@ -10600,7 +10600,7 @@ msgstr "Kies een datum"
 msgid "Pick a time"
 msgstr "Kies een tijd"
 
-#: src/features/support/AskBox.tsx:282
+#: src/features/support/AskBox.tsx:281
 #: src/features/support/staff/TicketPanes.tsx:869
 msgid "Pick a workspace"
 msgstr "Kies een werkruimte"
@@ -10629,7 +10629,7 @@ msgstr "Kies er een"
 msgid "Pick the approach that fits your question"
 msgstr "Kies de aanpak die past bij je vraag"
 
-#: src/features/support/AskBox.tsx:230
+#: src/features/support/AskBox.tsx:229
 msgid "Pick what it is"
 msgstr "Kies wat het is"
 
@@ -12204,14 +12204,14 @@ msgstr "Opgelost deze maand"
 
 #: src/features/support/labels.ts:13
 #: src/features/support/SupportTicketRoute.tsx:204
-#: src/features/support/SupportRoute.tsx:443
+#: src/features/support/SupportRoute.tsx:442
 #: src/features/support/staff/labels.ts:13
 #: src/features/support/staff/labels.ts:19
 #: src/features/support/staff/TicketPanes.tsx:419
 #: src/features/support/staff/TicketPanes.tsx:473
-#: src/features/support/staff/MetricsView.tsx:138
-#: src/features/support/staff/MetricsView.tsx:226
-#: src/features/support/staff/MetricsView.tsx:317
+#: src/features/support/staff/MetricsView.tsx:139
+#: src/features/support/staff/MetricsView.tsx:225
+#: src/features/support/staff/MetricsView.tsx:316
 msgid "Resolved"
 msgstr "Opgelost"
 
@@ -12794,8 +12794,8 @@ msgstr "Zoek templates..."
 msgid "select.all.modal.search.text"
 msgstr "Zoektekst:"
 
+#: src/features/support/SupportRoute.tsx:451
 #: src/features/support/SupportRoute.tsx:452
-#: src/features/support/SupportRoute.tsx:453
 msgid "Search tickets"
 msgstr "Tickets zoeken"
 
@@ -13060,7 +13060,7 @@ msgstr "Self-serve"
 #: src/routes/project/chat/ProjectChatRoute.tsx:1001
 #: src/routes/project/chat/NewChatRoute.tsx:656
 #: src/features/support/SupportTicketRoute.tsx:382
-#: src/features/support/AskBox.tsx:345
+#: src/features/support/AskBox.tsx:344
 #: src/components/feedback/ResponseFeedbackControls.tsx:219
 #: src/components/chat/AgenticChatPanel.tsx:2346
 msgid "Send"
@@ -13424,7 +13424,7 @@ msgstr "Toon audiospeler"
 msgid "Show breakdown"
 msgstr "Uitsplitsing weergeven"
 
-#: src/features/support/staff/MetricsView.tsx:325
+#: src/features/support/staff/MetricsView.tsx:324
 msgid "Show chart"
 msgstr "Grafiek tonen"
 
@@ -13460,7 +13460,7 @@ msgid "Show less"
 msgstr "Minder tonen"
 
 #: src/features/support/SupportRoute.tsx:405
-#: src/features/support/staff/InboxPanel.tsx:615
+#: src/features/support/staff/InboxPanel.tsx:614
 #: src/features/sidebar/views/InboxView.tsx:581
 #: src/components/workspace/SupportAccessSection.tsx:206
 #: src/components/inbox/Inbox.tsx:493
@@ -13511,7 +13511,7 @@ msgstr "Revisiegegevens tonen"
 msgid "Show steps"
 msgstr "Stappen tonen"
 
-#: src/features/support/staff/MetricsView.tsx:325
+#: src/features/support/staff/MetricsView.tsx:324
 msgid "Show table"
 msgstr "Tabel tonen"
 
@@ -13567,7 +13567,7 @@ msgstr "{drawn} van {available} verbindingen getoond"
 msgid "Showing {rangeStart}-{rangeEnd} of {total}"
 msgstr "{rangeStart}-{rangeEnd} van {total}"
 
-#: src/features/support/staff/InboxPanel.tsx:604
+#: src/features/support/staff/InboxPanel.tsx:603
 msgid "Showing {shown} of {total} tickets"
 msgstr "{shown} van {total} tickets weergegeven"
 
@@ -14008,7 +14008,7 @@ msgstr "Uitspraak"
 #: src/routes/admin/AdminSettingsRoute.tsx:1393
 #: src/routes/admin/AdminSettingsRoute.tsx:2335
 #: src/features/support/parts.tsx:149
-#: src/features/support/staff/InboxPanel.tsx:579
+#: src/features/support/staff/InboxPanel.tsx:578
 #: src/components/workspace/OrganisationUsageRollup.tsx:430
 #: src/components/training/StaffTrainingPanel.tsx:167
 #: src/components/results/ResultsList.tsx:283
@@ -14143,7 +14143,7 @@ msgstr "Strategische Planning"
 msgid "Strong password"
 msgstr "Sterk wachtwoord"
 
-#: src/features/support/AskBox.tsx:236
+#: src/features/support/AskBox.tsx:235
 #: src/features/support/staff/StaffNewTicketModal.tsx:121
 msgid "Subject"
 msgstr "Onderwerp"
@@ -14477,7 +14477,7 @@ msgstr "Vertel de beheerders van {workspaceName} waarvoor je toegang nodig hebt.
 #~ msgid "Tell the workspace admins what you need access for. This note is optional."
 #~ msgstr "Vertel de beheerders van de werkruimte waarvoor je toegang nodig hebt. Deze notitie is optioneel."
 
-#: src/features/support/AskBox.tsx:253
+#: src/features/support/AskBox.tsx:252
 msgid "Tell us more. What did you expect, what happened?"
 msgstr "Vertel ons meer. Wat verwachtte je en wat gebeurde er?"
 
@@ -14635,7 +14635,7 @@ msgstr "De knoppen om 15 seconden te verspringen staan nu samen, zodat je makkel
 msgid "The account rows below"
 msgstr "De accountrijen hieronder"
 
-#: src/features/support/AskBox.tsx:368
+#: src/features/support/AskBox.tsx:367
 msgid "the address of the page you came from"
 msgstr "het adres van de pagina waar je vandaan kwam"
 
@@ -14937,7 +14937,7 @@ msgid "The page this answer refers to."
 msgstr "De pagina waar dit antwoord naar verwijst."
 
 #. placeholder {0}: thingLabel(fromThing)
-#: src/features/support/AskBox.tsx:367
+#: src/features/support/AskBox.tsx:366
 msgid "the page you came from ({0})"
 msgstr "de pagina waar je vandaan kwam ({0})"
 
@@ -15703,7 +15703,7 @@ msgstr "Vink aan wat je wilt. De rest blijft zoals het sjabloon het instelt."
 #: src/features/support/parts.tsx:143
 #: src/features/support/staff/TicketPanes.tsx:236
 #: src/features/support/staff/InboxPanel.tsx:248
-#: src/features/support/staff/InboxPanel.tsx:570
+#: src/features/support/staff/InboxPanel.tsx:569
 msgid "Ticket"
 msgstr "Ticket"
 
@@ -15882,7 +15882,7 @@ msgstr "Tool"
 msgid "Tools"
 msgstr "Gereedschap"
 
-#: src/features/support/staff/MetricsView.tsx:337
+#: src/features/support/staff/MetricsView.tsx:336
 msgid "Top categories this month"
 msgstr "Topcategorieën deze maand"
 
@@ -16144,7 +16144,7 @@ msgstr "Problemen met inloggen? Neem contact op via support@dembrane.com."
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx:466
 #: src/routes/invite/MyInvitesRoute.tsx:225
 #: src/routes/invite/AcceptInviteRoute.tsx:567
-#: src/features/support/AskBox.tsx:312
+#: src/features/support/AskBox.tsx:311
 #: src/features/support/staff/parts.tsx:127
 #: src/components/results/resultEditing.tsx:555
 #: src/components/pricing/PricingTextInput.tsx:346
@@ -16784,7 +16784,7 @@ msgstr "Gebruikt fixture-data."
 msgid "Using webhooks? We'd love to hear from you"
 msgstr "Gebruik webhooks? We zouden graag van je horen"
 
-#: src/features/support/staff/MetricsView.tsx:383
+#: src/features/support/staff/MetricsView.tsx:382
 msgid "UTC months. Medians count requests only and leave out tickets dembrane opened. Internal tickets are left out of the monthly counts. A reopened ticket leaves the month it was resolved in."
 msgstr "UTC-maanden. Medianen tellen alleen verzoeken en sluiten tickets uit die dembrane heeft geopend. Interne tickets tellen niet mee in de maandtotalen. Een heropend ticket verdwijnt uit de maand waarin het was opgelost."
 
@@ -17007,7 +17007,7 @@ msgstr "Spraakmemo's en soepelere chat"
 msgid "Voiced in a conversation"
 msgstr "Genoemd in een gesprek"
 
-#: src/features/support/staff/InboxPanel.tsx:582
+#: src/features/support/staff/InboxPanel.tsx:581
 msgid "Waiting"
 msgstr "Wachten"
 
@@ -17073,7 +17073,7 @@ msgstr "We zijn ermee bezig"
 msgid "participant.alert.microphone.access.issue"
 msgstr "We kunnen je niet horen. Probeer je microfoon te wisselen of een beetje dichter bij het apparaat te komen."
 
-#: src/features/support/AskBox.tsx:306
+#: src/features/support/AskBox.tsx:305
 msgid "We could not load your workspaces, so this ticket would go without one."
 msgstr "We konden je werkruimtes niet laden, dus dit ticket wordt zonder werkruimte verstuurd."
 
@@ -17134,7 +17134,7 @@ msgstr "We hebben je eerdere versie van deze feedback ontvangen. Verstuur opnieu
 msgid "We got your earlier version of this reply. Send again to send this version as a new message."
 msgstr "We hebben je eerdere versie van dit antwoord ontvangen. Verstuur opnieuw om deze versie als een nieuw bericht te sturen."
 
-#: src/features/support/AskBox.tsx:320
+#: src/features/support/AskBox.tsx:319
 msgid "We got your earlier version of this ticket. Send again to send this version as a new ticket."
 msgstr "We hebben je eerdere versie van dit ticket ontvangen. Verstuur opnieuw om deze versie als een nieuw ticket te sturen."
 
@@ -17288,7 +17288,7 @@ msgstr "Wat gegevens worden verzonden?"
 msgid "What did you change?"
 msgstr "Wat heb je veranderd?"
 
-#: src/features/support/AskBox.tsx:237
+#: src/features/support/AskBox.tsx:236
 msgid "What do you need help with?"
 msgstr "Waar heb je hulp bij nodig?"
 
@@ -17322,7 +17322,7 @@ msgstr "Waar gaat het over, wie doet er mee en waar is het? Je kunt ook de agend
 msgid "What is it about?"
 msgstr "Waar gaat het over?"
 
-#: src/features/support/AskBox.tsx:210
+#: src/features/support/AskBox.tsx:209
 msgid "What is it?"
 msgstr "Wat is het?"
 
@@ -17376,7 +17376,7 @@ msgid "What this tension is about"
 msgstr "Waar deze spanning over gaat"
 
 #: src/features/support/SentAlong.tsx:79
-#: src/features/support/AskBox.tsx:75
+#: src/features/support/AskBox.tsx:74
 msgid "What we send"
 msgstr "Wat we meesturen"
 
@@ -17531,7 +17531,7 @@ msgid "Who can see and collaborate on this project."
 msgstr "Wie dit project kan zien en eraan kan samenwerken."
 
 #: src/features/support/SupportTicketRoute.tsx:163
-#: src/features/support/AskBox.tsx:351
+#: src/features/support/AskBox.tsx:350
 msgid "Who can see it"
 msgstr "Wie dit kan zien"
 
@@ -17636,7 +17636,7 @@ msgstr "Bezig met je antwoord..."
 #: src/routes/admin/AdminSettingsRoute.tsx:1936
 #: src/features/support/parts.tsx:146
 #: src/features/support/SupportTicketRoute.tsx:153
-#: src/features/support/AskBox.tsx:273
+#: src/features/support/AskBox.tsx:272
 #: src/features/support/staff/TicketPanes.tsx:814
 #: src/features/support/staff/TicketPanes.tsx:850
 #: src/features/support/staff/TicketPanes.tsx:858
@@ -17807,7 +17807,7 @@ msgstr "Jij"
 msgid "You already have access to this workspace."
 msgstr "Je hebt al toegang tot deze werkruimte."
 
-#: src/features/support/AskBox.tsx:358
+#: src/features/support/AskBox.tsx:357
 msgid "You and dembrane can see this ticket."
 msgstr "Jij en dembrane kunnen dit ticket zien."
 
@@ -18027,7 +18027,7 @@ msgid "You, the admins of {place} and dembrane can see this ticket."
 msgstr "Jij, de beheerders van {place} en dembrane kunnen deze ticket zien."
 
 #: src/features/support/labels.ts:90
-#: src/features/support/AskBox.tsx:354
+#: src/features/support/AskBox.tsx:353
 msgid "You, your admins and dembrane can see this ticket."
 msgstr "Jij, je beheerders en dembrane kunnen dit ticket zien."
 

@@ -67,8 +67,7 @@ function WhatWeSend(parts: SentAlongParts) {
 				data-testid="support-what-we-send"
 			>
 				<CaretRightIcon
-					size={12}
-					weight="bold"
+					size={16}
 					className={classes.disclosureMark}
 					aria-hidden="true"
 				/>

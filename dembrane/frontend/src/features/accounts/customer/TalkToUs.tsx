@@ -72,7 +72,7 @@ export function TalkToUs({
 			) : (
 				<Trans>All tickets</Trans>
 			)}
-			<CaretRightIcon size={14} aria-hidden />
+			<CaretRightIcon size={16} aria-hidden />
 		</Anchor>
 	);
 	return (
@@ -99,14 +99,14 @@ export function TalkToUs({
 					</Group>
 					<div className={classes.choices}>
 						<Choice
-							icon={<ChatTextIcon size={18} aria-hidden />}
+							icon={<ChatTextIcon size={20} aria-hidden />}
 							title={<Trans>Ask a question</Trans>}
 							body={<Trans>Get an answer from our team.</Trans>}
 							onClick={() => setAsking(true)}
 							testId="ask-question"
 						/>
 						<Choice
-							icon={<ChatCircleIcon size={18} aria-hidden />}
+							icon={<ChatCircleIcon size={20} aria-hidden />}
 							title={<Trans>Give feedback</Trans>}
 							body={<Trans>What works, what does not.</Trans>}
 							onClick={() => setFeedback(true)}
@@ -114,7 +114,7 @@ export function TalkToUs({
 						/>
 						{onBookCall && (
 							<Choice
-								icon={<CalendarBlankIcon size={18} aria-hidden />}
+								icon={<CalendarBlankIcon size={20} aria-hidden />}
 								title={<Trans>Book a call</Trans>}
 								body={<Trans>Pick a time that suits you.</Trans>}
 								onClick={onBookCall}
@@ -155,18 +155,21 @@ export function TalkToUs({
 						setSentId(sent.id);
 						refresh();
 						toast.success(() => (
-							<Trans>
-								Question sent. Follow it on{" "}
-								<Anchor
-									component={I18nLink}
-									to={`/support/${sent.id}`}
-									state={{ back: pathname, from: pathname }}
-									inherit
-								>
-									Support
-								</Anchor>
-								.
-							</Trans>
+							<>
+								<Trans>Question sent.</Trans>{" "}
+								<Trans>
+									Follow it on{" "}
+									<Anchor
+										component={I18nLink}
+										to={`/support/${sent.id}`}
+										state={{ back: pathname, from: pathname }}
+										inherit
+									>
+										Support
+									</Anchor>
+									.
+								</Trans>
+							</>
 						));
 					}}
 				/>

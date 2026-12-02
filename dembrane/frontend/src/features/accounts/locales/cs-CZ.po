@@ -891,7 +891,7 @@ msgid "Custom"
 msgstr "Na míru"
 
 #: src/features/accounts/format.ts:121
-#: src/features/accounts/staff/Questions.tsx:146
+#: src/features/accounts/staff/Questions.tsx:145
 #: src/features/accounts/staff/AccountCardRoute.tsx:1022
 msgid "Customer"
 msgstr "Zákazník"
@@ -950,7 +950,7 @@ msgstr "Dál podepisuje dembrane."
 msgid "dembrane signs too"
 msgstr "dembrane podepisuje také"
 
-#: src/features/accounts/customer/TalkToUs.tsx:279
+#: src/features/accounts/customer/TalkToUs.tsx:282
 msgid "dembrane: {text}"
 msgstr "dembrane: {text}"
 
@@ -1314,6 +1314,10 @@ msgstr "Najít někoho"
 #: src/features/accounts/signing/SignGate.tsx:448
 msgid "First name"
 msgstr "Jméno"
+
+#: src/features/accounts/customer/TalkToUs.tsx:160
+msgid "Follow it on <0>Support</0>."
+msgstr "Sledujte jej v sekci <0>Podpora</0>."
 
 #: src/features/accounts/customer/BillingForm.tsx:177
 msgid "For example {example}"
@@ -1717,7 +1721,7 @@ msgstr "Nové demo"
 msgid "New demo | dembrane"
 msgstr "Nové demo | dembrane"
 
-#: src/features/accounts/staff/Questions.tsx:48
+#: src/features/accounts/staff/Questions.tsx:47
 msgid "New message"
 msgstr "Nová zpráva"
 
@@ -1809,7 +1813,7 @@ msgstr "Žádné možnosti nevybrány. Celkem {total} vč. DPH."
 msgid "No organisations match."
 msgstr "Žádné odpovídající organizace."
 
-#: src/features/accounts/staff/Questions.tsx:59
+#: src/features/accounts/staff/Questions.tsx:58
 msgid "No questions yet."
 msgstr "Zatím žádné otázky."
 
@@ -2362,9 +2366,13 @@ msgstr "Dotaz uzavřen"
 msgid "Question opened"
 msgstr "Dotaz otevřen"
 
+#: src/features/accounts/customer/TalkToUs.tsx:159
+msgid "Question sent."
+msgstr "Dotaz odeslán."
+
 #: src/features/accounts/customer/TalkToUs.tsx:158
-msgid "Question sent. Follow it on <0>Support</0>."
-msgstr "Dotaz odeslán. Sledujte jej v sekci <0>Podpora</0>."
+#~ msgid "Question sent. Follow it on <0>Support</0>."
+#~ msgstr "Dotaz odeslán. Sledujte jej v sekci <0>Podpora</0>."
 
 #: src/features/accounts/staff/Questions.tsx:38
 msgid "Questions"
@@ -2478,8 +2486,8 @@ msgstr "Místo {now}"
 msgid "Replies come by email and in Support."
 msgstr "Odpovědi vám přijdou e-mailem a v Podpoře."
 
-#: src/features/accounts/staff/Questions.tsx:155
-#: src/features/accounts/staff/Questions.tsx:195
+#: src/features/accounts/staff/Questions.tsx:154
+#: src/features/accounts/staff/Questions.tsx:185
 #: src/features/accounts/customer/NextSteps.tsx:342
 msgid "Reply"
 msgstr "Odpovědět"
@@ -2488,7 +2496,7 @@ msgstr "Odpovědět"
 #~ msgid "Reply and close"
 #~ msgstr "Odpovědět a uzavřít"
 
-#: src/features/accounts/staff/Questions.tsx:186
+#: src/features/accounts/staff/Questions.tsx:194
 msgid "Reply and resolve"
 msgstr "Odpovědět a vyřešit"
 
@@ -3766,7 +3774,7 @@ msgstr "Vzato zpět"
 msgid "Workspace"
 msgstr "Pracovní prostor"
 
-#: src/features/accounts/staff/Questions.tsx:156
+#: src/features/accounts/staff/Questions.tsx:155
 msgid "Write a reply"
 msgstr "Napsat odpověď"
 
@@ -3851,7 +3859,7 @@ msgstr "Byl jsi pozván. Jakou roli máš v tomto rozhodnutí?"
 msgid "You will not sign it. {newName} gets a link to sign instead."
 msgstr "Nepodepíšeš ty. {newName} místo tebe dostane odkaz k podpisu."
 
-#: src/features/accounts/customer/TalkToUs.tsx:280
+#: src/features/accounts/customer/TalkToUs.tsx:283
 msgid "You: {text}"
 msgstr "Vy: {text}"
 
@@ -3883,7 +3891,7 @@ msgstr "Váš prohlížeč nemohl tento dokument zobrazit. Zkuste to znovu nebo 
 msgid "Your choice"
 msgstr "Vaše volba"
 
-#: src/features/accounts/staff/Questions.tsx:166
+#: src/features/accounts/staff/Questions.tsx:165
 msgid "Your earlier reply was sent. Send again to add this edit as a new reply."
 msgstr "Vaše předchozí odpověď byla odeslána. Odešlete ji znovu, pokud chcete tuto úpravu přidat jako novou odpověď."
 

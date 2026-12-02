@@ -311,7 +311,6 @@
 /* Done reads as done: the check and the word in green. */
 .statusMark[data-resolved] {
 	color: var(--app-success);
-	font-weight: 500;
 }
 /* The Resolved queue carries the same check. */
 .queueCheck {
@@ -424,7 +423,6 @@
 	padding: 10px 0 10px 64px;
 	color: var(--app-success);
 	font-size: var(--app-font-size-xs);
-	font-weight: 500;
 }
 
 .composer {
@@ -469,7 +467,6 @@
 }
 .toName {
 	color: var(--app-text);
-	font-weight: 500;
 }
 .toEmail {
 	overflow: hidden;

@@ -72,7 +72,7 @@
 .sideHead {
 	color: var(--app-text);
 	font-size: var(--app-font-size-sm);
-	font-weight: 500;
+	font-weight: 320;
 	margin: 0;
 }
 
@@ -420,7 +420,6 @@ a.row:hover,
 	align-items: center;
 	color: var(--app-success);
 	display: inline-flex;
-	font-weight: 500;
 	gap: 6px;
 }
 
@@ -432,7 +431,6 @@ a.row:hover,
 /* Done reads as done: the check and the word in green. */
 .statusMark[data-resolved] {
 	color: var(--app-success);
-	font-weight: 500;
 }
 
 .dot {
@@ -466,7 +464,6 @@ a.row:hover,
 }
 
 .title {
-	font-weight: 300;
 	line-height: 1.25;
 }
 
@@ -527,12 +524,10 @@ a.row:hover,
 /* Marked as solved: the check and the words green, the time quiet. */
 .activity.solved {
 	color: var(--app-success);
-	font-weight: 500;
 }
 
 .activity.solved > span:last-child {
 	color: var(--app-muted);
-	font-weight: 400;
 }
 
 .activity .dot {

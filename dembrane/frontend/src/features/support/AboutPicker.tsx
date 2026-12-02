@@ -25,7 +25,7 @@ export function AboutPicker({
 						<span className={classes.aboutText}>
 							{label ? t`About: ${label}` : t`About: Nothing specific`}
 						</span>
-						<CaretDownIcon size={12} aria-hidden />
+						<CaretDownIcon size={16} aria-hidden />
 					</UnstyledButton>
 				</Menu.Target>
 				<Menu.Dropdown>
@@ -35,7 +35,7 @@ export function AboutPicker({
 							key={x.path}
 							onClick={() => onChoose(x.path)}
 							rightSection={
-								x === chosen ? <CheckIcon size={14} aria-hidden /> : null
+								x === chosen ? <CheckIcon size={16} aria-hidden /> : null
 							}
 						>
 							{thingLabel(x)}
@@ -44,7 +44,7 @@ export function AboutPicker({
 					<Menu.Divider />
 					<Menu.Item
 						onClick={() => onChoose(null)}
-						rightSection={chosen ? null : <CheckIcon size={14} aria-hidden />}
+						rightSection={chosen ? null : <CheckIcon size={16} aria-hidden />}
 					>
 						{t`Nothing specific`}
 					</Menu.Item>
@@ -56,7 +56,7 @@ export function AboutPicker({
 					aria-label={t`Remove ${label}`}
 					onClick={() => onChoose(null)}
 				>
-					<XIcon size={12} aria-hidden />
+					<XIcon size={16} aria-hidden />
 				</UnstyledButton>
 			)}
 		</div>

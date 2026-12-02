@@ -891,7 +891,7 @@ msgid "Custom"
 msgstr "Maatwerk"
 
 #: src/features/accounts/format.ts:121
-#: src/features/accounts/staff/Questions.tsx:146
+#: src/features/accounts/staff/Questions.tsx:145
 #: src/features/accounts/staff/AccountCardRoute.tsx:1022
 msgid "Customer"
 msgstr "Klant"
@@ -950,7 +950,7 @@ msgstr "dembrane ondertekent hierna."
 msgid "dembrane signs too"
 msgstr "dembrane ondertekent ook"
 
-#: src/features/accounts/customer/TalkToUs.tsx:279
+#: src/features/accounts/customer/TalkToUs.tsx:282
 msgid "dembrane: {text}"
 msgstr "dembrane: {text}"
 
@@ -1314,6 +1314,10 @@ msgstr "Zoek iemand"
 #: src/features/accounts/signing/SignGate.tsx:448
 msgid "First name"
 msgstr "Voornaam"
+
+#: src/features/accounts/customer/TalkToUs.tsx:160
+msgid "Follow it on <0>Support</0>."
+msgstr "Volg het via <0>Support</0>."
 
 #: src/features/accounts/customer/BillingForm.tsx:177
 msgid "For example {example}"
@@ -1717,7 +1721,7 @@ msgstr "Nieuwe demo"
 msgid "New demo | dembrane"
 msgstr "Nieuwe demo | dembrane"
 
-#: src/features/accounts/staff/Questions.tsx:48
+#: src/features/accounts/staff/Questions.tsx:47
 msgid "New message"
 msgstr "Nieuw bericht"
 
@@ -1809,7 +1813,7 @@ msgstr "Geen opties gekozen. Totaal {total} incl. btw."
 msgid "No organisations match."
 msgstr "Geen organisaties gevonden."
 
-#: src/features/accounts/staff/Questions.tsx:59
+#: src/features/accounts/staff/Questions.tsx:58
 msgid "No questions yet."
 msgstr "Nog geen vragen."
 
@@ -2362,9 +2366,13 @@ msgstr "Vraag gesloten"
 msgid "Question opened"
 msgstr "Vraag gesteld"
 
+#: src/features/accounts/customer/TalkToUs.tsx:159
+msgid "Question sent."
+msgstr "Vraag verstuurd."
+
 #: src/features/accounts/customer/TalkToUs.tsx:158
-msgid "Question sent. Follow it on <0>Support</0>."
-msgstr "Vraag verstuurd. Volg het via <0>Support</0>."
+#~ msgid "Question sent. Follow it on <0>Support</0>."
+#~ msgstr "Vraag verstuurd. Volg het via <0>Support</0>."
 
 #: src/features/accounts/staff/Questions.tsx:38
 msgid "Questions"
@@ -2478,8 +2486,8 @@ msgstr "In plaats van {now}"
 msgid "Replies come by email and in Support."
 msgstr "Je ontvangt antwoorden via e-mail en in Support."
 
-#: src/features/accounts/staff/Questions.tsx:155
-#: src/features/accounts/staff/Questions.tsx:195
+#: src/features/accounts/staff/Questions.tsx:154
+#: src/features/accounts/staff/Questions.tsx:185
 #: src/features/accounts/customer/NextSteps.tsx:342
 msgid "Reply"
 msgstr "Antwoorden"
@@ -2488,7 +2496,7 @@ msgstr "Antwoorden"
 #~ msgid "Reply and close"
 #~ msgstr "Antwoorden en sluiten"
 
-#: src/features/accounts/staff/Questions.tsx:186
+#: src/features/accounts/staff/Questions.tsx:194
 msgid "Reply and resolve"
 msgstr "Beantwoorden en afronden"
 
@@ -3766,7 +3774,7 @@ msgstr "Ingetrokken"
 msgid "Workspace"
 msgstr "Werkruimte"
 
-#: src/features/accounts/staff/Questions.tsx:156
+#: src/features/accounts/staff/Questions.tsx:155
 msgid "Write a reply"
 msgstr "Schrijf een antwoord"
 
@@ -3851,7 +3859,7 @@ msgstr "Je bent uitgenodigd. Wat doe je bij dit besluit?"
 msgid "You will not sign it. {newName} gets a link to sign instead."
 msgstr "Dan onderteken jij niet. {newName} krijgt een link om te ondertekenen."
 
-#: src/features/accounts/customer/TalkToUs.tsx:280
+#: src/features/accounts/customer/TalkToUs.tsx:283
 msgid "You: {text}"
 msgstr "Jij: {text}"
 
@@ -3883,7 +3891,7 @@ msgstr "Je browser kon dit document niet tonen. Probeer het opnieuw, of open de 
 msgid "Your choice"
 msgstr "Uw keuze"
 
-#: src/features/accounts/staff/Questions.tsx:166
+#: src/features/accounts/staff/Questions.tsx:165
 msgid "Your earlier reply was sent. Send again to add this edit as a new reply."
 msgstr "Je eerdere reactie is verstuurd. Verstuur opnieuw om deze bewerking als nieuwe reactie toe te voegen."
 

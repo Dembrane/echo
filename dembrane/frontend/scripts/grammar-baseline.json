@@ -136,9 +136,7 @@
 			"space.off-scale": 1
 		},
 		"src/features/accounts/customer/Questions.tsx": {
-			"action.right-aligned": 2,
-			"color.button-light": 1,
-			"space.off-scale": 2
+			"action.right-aligned": 1
 		},
 		"src/features/accounts/pdf/PdfPages.tsx": {
 			"color.button-light": 1,

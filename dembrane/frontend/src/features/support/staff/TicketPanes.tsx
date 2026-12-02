@@ -193,16 +193,16 @@ export function TicketView({
 							<Button
 								variant="default"
 								size="xs"
-								mr={6}
-								leftSection={<CheckIcon size={14} />}
+								mr="xs"
+								leftSection={<CheckIcon size={16} />}
 								loading={resolve.isPending}
 								onClick={markResolved}
 							>
 								<Trans>Resolve</Trans>
 							</Button>
 						)}
-						{step(prevTo, t`Previous ticket`, <CaretLeftIcon size={18} />)}
-						{step(nextTo, t`Next ticket`, <CaretRightIcon size={18} />)}
+						{step(prevTo, t`Previous ticket`, <CaretLeftIcon size={20} />)}
+						{step(nextTo, t`Next ticket`, <CaretRightIcon size={20} />)}
 						<ActionIcon
 							component={I18nLink}
 							to={closeTo}
@@ -211,7 +211,7 @@ export function TicketView({
 							aria-label={t`Close`}
 							data-testid="support-staff-close"
 						>
-							<XIcon size={18} />
+							<XIcon size={20} />
 						</ActionIcon>
 					</Group>
 				</div>
@@ -309,7 +309,7 @@ function Subject({ text }: { text: string }) {
 		</Text>
 	);
 	return (
-		<Title order={3} fw={300} fz="var(--app-font-size-lg)" miw={0} mt={0}>
+		<Title order={4} fz="var(--app-font-size-lg)" miw={0} mt={0}>
 			{cut || full ? (
 				<UnstyledButton
 					className={classes.subject}
@@ -448,7 +448,7 @@ function ReplyTo({ ticket }: { ticket: StaffTicket }) {
 						w={240}
 					>
 						<InfoIcon
-							size={14}
+							size={16}
 							className={classes.toInfo}
 							aria-label={t`About the email`}
 						/>
@@ -472,7 +472,7 @@ function Reopens({ resolvedAt }: { resolvedAt: string | null }) {
 	return (
 		<Tooltip label={when ? t`Resolved ${when}` : t`Resolved`}>
 			<span className={classes.reopens} data-testid="support-staff-resolved">
-				<ArrowCounterClockwiseIcon size={13} aria-hidden="true" />
+				<ArrowCounterClockwiseIcon size={16} aria-hidden="true" />
 				<Trans>Replying reopens it</Trans>
 			</span>
 		</Tooltip>
@@ -574,7 +574,7 @@ function Composer({
 			<div className={classes.toSlot}>
 				{note ? (
 					<span className={classes.toLine}>
-						<LockSimpleIcon size={13} aria-hidden="true" />
+						<LockSimpleIcon size={16} aria-hidden="true" />
 						<Trans>Only the team sees a note.</Trans>
 					</span>
 				) : (
@@ -708,7 +708,7 @@ function AddImages({ drafts }: { drafts: ImageDrafts }) {
 }
 
 const Heading = ({ children }: { children: ReactNode }) => (
-	<Text size="xs" c="dimmed" tt="uppercase" lts="0.05em">
+	<Text size="xs" c="dimmed">
 		{children}
 	</Text>
 );
@@ -762,7 +762,7 @@ function Triage({ ticket }: { ticket: StaffTicket }) {
 			? categoryLabel(ticket.suggested_category)
 			: null;
 	return (
-		<Stack gap={6}>
+		<Stack gap="xs">
 			<div className={classes.fields}>
 				<Select
 					label={t`Assignee`}
@@ -862,7 +862,7 @@ function Place({ ticket }: { ticket: StaffTicket }) {
 			</Input.Wrapper>
 		);
 	return (
-		<Stack gap={6}>
+		<Stack gap="xs">
 			<Select
 				label={t`Place in workspace`}
 				size="xs"
@@ -927,7 +927,7 @@ function Customer({ ticket }: { ticket: StaffTicket }) {
 					size="sm"
 				>
 					<Group gap={4} wrap="nowrap">
-						<ArrowSquareOutIcon size={14} />
+						<ArrowSquareOutIcon size={16} />
 						<Trans>Open staff account card</Trans>
 					</Group>
 				</Anchor>
@@ -963,7 +963,7 @@ function AlsoFrom({
 	// The list is capped; past the cap the count is a floor.
 	const count = data?.more ? `${all.length}+` : String(all.length);
 	return (
-		<Stack gap={6} className={classes.section} data-testid="support-also-from">
+		<Stack gap="xs" className={classes.section} data-testid="support-also-from">
 			<Heading>
 				<Trans>Also from {org}</Trans>
 			</Heading>
@@ -1038,9 +1038,9 @@ function Context({ ticket }: { ticket: StaffTicket }) {
 						</>
 					)}
 					{shut && ticket.workspace_id && (
-						<Stack gap={6} data-testid="support-context-locked">
+						<Stack gap="xs" data-testid="support-context-locked">
 							<Text size="xs" c="dimmed" className={classes.lockLine}>
-								<LockSimpleIcon size={14} aria-hidden />
+								<LockSimpleIcon size={16} aria-hidden />
 								<Trans>
 									You're not in this workspace, so you can't open these pages
 									yet. Join for support to see what the customer saw.
@@ -1149,7 +1149,7 @@ function PlaceLink({ link, quiet = false }: { link: Link; quiet?: boolean }) {
 			data-testid="support-place-locked"
 		>
 			{link.label}
-			{!quiet && <LockSimpleIcon size={14} aria-hidden />}
+			{!quiet && <LockSimpleIcon size={16} aria-hidden />}
 		</Text>
 	);
 }
@@ -1193,7 +1193,7 @@ function CameFrom({ ticket }: { ticket: StaffTicket }) {
 	const client = ticket.mcp_client;
 	if (!links.length && !client) return null;
 	return (
-		<Stack gap={2}>
+		<Stack gap="xs">
 			<Text size="xs" c="dimmed">
 				<Trans>Came from</Trans>
 			</Text>
@@ -1279,7 +1279,7 @@ function TrailList({ ticket }: { ticket: StaffTicket }) {
 	};
 	const { pinned, loose } = pinErrors(trail.pages, trail.errors);
 	return (
-		<Stack gap={6}>
+		<Stack gap="xs">
 			<Text size="xs" c="dimmed">
 				<Trans>Trail</Trans>
 			</Text>
@@ -1429,7 +1429,7 @@ export function TicketState({
 						aria-label={t`Close`}
 						data-testid="support-staff-close"
 					>
-						<XIcon size={18} />
+						<XIcon size={20} />
 					</ActionIcon>
 				</div>
 			</div>

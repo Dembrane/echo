@@ -891,7 +891,7 @@ msgid "Custom"
 msgstr "Індивідуальний"
 
 #: src/features/accounts/format.ts:121
-#: src/features/accounts/staff/Questions.tsx:146
+#: src/features/accounts/staff/Questions.tsx:145
 #: src/features/accounts/staff/AccountCardRoute.tsx:1022
 msgid "Customer"
 msgstr "Клієнт"
@@ -950,7 +950,7 @@ msgstr "Далі підписує dembrane."
 msgid "dembrane signs too"
 msgstr "dembrane теж підписує"
 
-#: src/features/accounts/customer/TalkToUs.tsx:279
+#: src/features/accounts/customer/TalkToUs.tsx:282
 msgid "dembrane: {text}"
 msgstr "dembrane: {text}"
 
@@ -1314,6 +1314,10 @@ msgstr "Знайти когось"
 #: src/features/accounts/signing/SignGate.tsx:448
 msgid "First name"
 msgstr "Ім'я"
+
+#: src/features/accounts/customer/TalkToUs.tsx:160
+msgid "Follow it on <0>Support</0>."
+msgstr "Стежте за ним у розділі <0>Підтримка</0>."
 
 #: src/features/accounts/customer/BillingForm.tsx:177
 msgid "For example {example}"
@@ -1717,7 +1721,7 @@ msgstr "Нове демо"
 msgid "New demo | dembrane"
 msgstr "Нове демо | dembrane"
 
-#: src/features/accounts/staff/Questions.tsx:48
+#: src/features/accounts/staff/Questions.tsx:47
 msgid "New message"
 msgstr "Нове повідомлення"
 
@@ -1809,7 +1813,7 @@ msgstr "Варіантів не вибрано. Разом {total} з ПДВ."
 msgid "No organisations match."
 msgstr "Жодної організації не знайдено."
 
-#: src/features/accounts/staff/Questions.tsx:59
+#: src/features/accounts/staff/Questions.tsx:58
 msgid "No questions yet."
 msgstr "Запитань ще немає."
 
@@ -2362,9 +2366,13 @@ msgstr "Запитання закрито"
 msgid "Question opened"
 msgstr "Запитання відкрито"
 
+#: src/features/accounts/customer/TalkToUs.tsx:159
+msgid "Question sent."
+msgstr "Запитання надіслано."
+
 #: src/features/accounts/customer/TalkToUs.tsx:158
-msgid "Question sent. Follow it on <0>Support</0>."
-msgstr "Запитання надіслано. Стежте за ним у розділі <0>Підтримка</0>."
+#~ msgid "Question sent. Follow it on <0>Support</0>."
+#~ msgstr "Запитання надіслано. Стежте за ним у розділі <0>Підтримка</0>."
 
 #: src/features/accounts/staff/Questions.tsx:38
 msgid "Questions"
@@ -2478,8 +2486,8 @@ msgstr "Замість {now}"
 msgid "Replies come by email and in Support."
 msgstr "Відповіді надходять на пошту та в Підтримку."
 
-#: src/features/accounts/staff/Questions.tsx:155
-#: src/features/accounts/staff/Questions.tsx:195
+#: src/features/accounts/staff/Questions.tsx:154
+#: src/features/accounts/staff/Questions.tsx:185
 #: src/features/accounts/customer/NextSteps.tsx:342
 msgid "Reply"
 msgstr "Відповісти"
@@ -2488,7 +2496,7 @@ msgstr "Відповісти"
 #~ msgid "Reply and close"
 #~ msgstr "Відповісти та закрити"
 
-#: src/features/accounts/staff/Questions.tsx:186
+#: src/features/accounts/staff/Questions.tsx:194
 msgid "Reply and resolve"
 msgstr "Відповісти й вирішити"
 
@@ -3766,7 +3774,7 @@ msgstr "Відкликано"
 msgid "Workspace"
 msgstr "Робочий простір"
 
-#: src/features/accounts/staff/Questions.tsx:156
+#: src/features/accounts/staff/Questions.tsx:155
 msgid "Write a reply"
 msgstr "Написати відповідь"
 
@@ -3851,7 +3859,7 @@ msgstr "Тебе запросили. Яка твоя роль у цьому рі
 msgid "You will not sign it. {newName} gets a link to sign instead."
 msgstr "Ти не підписуватимеш. {newName} отримає посилання, щоб підписати замість тебе."
 
-#: src/features/accounts/customer/TalkToUs.tsx:280
+#: src/features/accounts/customer/TalkToUs.tsx:283
 msgid "You: {text}"
 msgstr "Ви: {text}"
 
@@ -3883,7 +3891,7 @@ msgstr "Ваш браузер не зміг відобразити цей док
 msgid "Your choice"
 msgstr "Ваш вибір"
 
-#: src/features/accounts/staff/Questions.tsx:166
+#: src/features/accounts/staff/Questions.tsx:165
 msgid "Your earlier reply was sent. Send again to add this edit as a new reply."
 msgstr "Вашу попередню відповідь надіслано. Надішліть ще раз, щоб додати це редагування як нову відповідь."
 

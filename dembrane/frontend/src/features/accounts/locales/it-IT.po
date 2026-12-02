@@ -891,7 +891,7 @@ msgid "Custom"
 msgstr "Su misura"
 
 #: src/features/accounts/format.ts:121
-#: src/features/accounts/staff/Questions.tsx:146
+#: src/features/accounts/staff/Questions.tsx:145
 #: src/features/accounts/staff/AccountCardRoute.tsx:1022
 msgid "Customer"
 msgstr "Cliente"
@@ -950,7 +950,7 @@ msgstr "dembrane firma dopo."
 msgid "dembrane signs too"
 msgstr "Firma anche dembrane"
 
-#: src/features/accounts/customer/TalkToUs.tsx:279
+#: src/features/accounts/customer/TalkToUs.tsx:282
 msgid "dembrane: {text}"
 msgstr "dembrane: {text}"
 
@@ -1314,6 +1314,10 @@ msgstr "Cerca qualcuno"
 #: src/features/accounts/signing/SignGate.tsx:448
 msgid "First name"
 msgstr "Nome"
+
+#: src/features/accounts/customer/TalkToUs.tsx:160
+msgid "Follow it on <0>Support</0>."
+msgstr "Seguila su <0>Supporto</0>."
 
 #: src/features/accounts/customer/BillingForm.tsx:177
 msgid "For example {example}"
@@ -1717,7 +1721,7 @@ msgstr "Nuova demo"
 msgid "New demo | dembrane"
 msgstr "Nuova demo | dembrane"
 
-#: src/features/accounts/staff/Questions.tsx:48
+#: src/features/accounts/staff/Questions.tsx:47
 msgid "New message"
 msgstr "Nuovo messaggio"
 
@@ -1809,7 +1813,7 @@ msgstr "Nessuna opzione scelta. Totale {total} IVA inclusa."
 msgid "No organisations match."
 msgstr "Nessuna organizzazione corrispondente."
 
-#: src/features/accounts/staff/Questions.tsx:59
+#: src/features/accounts/staff/Questions.tsx:58
 msgid "No questions yet."
 msgstr "Nessuna domanda finora."
 
@@ -2362,9 +2366,13 @@ msgstr "Domanda chiusa"
 msgid "Question opened"
 msgstr "Domanda aperta"
 
+#: src/features/accounts/customer/TalkToUs.tsx:159
+msgid "Question sent."
+msgstr "Domanda inviata."
+
 #: src/features/accounts/customer/TalkToUs.tsx:158
-msgid "Question sent. Follow it on <0>Support</0>."
-msgstr "Domanda inviata. Seguila su <0>Supporto</0>."
+#~ msgid "Question sent. Follow it on <0>Support</0>."
+#~ msgstr "Domanda inviata. Seguila su <0>Supporto</0>."
 
 #: src/features/accounts/staff/Questions.tsx:38
 msgid "Questions"
@@ -2478,8 +2486,8 @@ msgstr "Al posto di {now}"
 msgid "Replies come by email and in Support."
 msgstr "Le risposte arrivano via email e nella sezione Supporto."
 
-#: src/features/accounts/staff/Questions.tsx:155
-#: src/features/accounts/staff/Questions.tsx:195
+#: src/features/accounts/staff/Questions.tsx:154
+#: src/features/accounts/staff/Questions.tsx:185
 #: src/features/accounts/customer/NextSteps.tsx:342
 msgid "Reply"
 msgstr "Rispondi"
@@ -2488,7 +2496,7 @@ msgstr "Rispondi"
 #~ msgid "Reply and close"
 #~ msgstr "Rispondi e chiudi"
 
-#: src/features/accounts/staff/Questions.tsx:186
+#: src/features/accounts/staff/Questions.tsx:194
 msgid "Reply and resolve"
 msgstr "Rispondi e risolvi"
 
@@ -3766,7 +3774,7 @@ msgstr "Ritirato"
 msgid "Workspace"
 msgstr "Spazio di lavoro"
 
-#: src/features/accounts/staff/Questions.tsx:156
+#: src/features/accounts/staff/Questions.tsx:155
 msgid "Write a reply"
 msgstr "Scrivi una risposta"
 
@@ -3851,7 +3859,7 @@ msgstr "Sei stato invitato. Che cosa fai in questa decisione?"
 msgid "You will not sign it. {newName} gets a link to sign instead."
 msgstr "Non firmi tu. {newName} riceve un link per firmare al posto tuo."
 
-#: src/features/accounts/customer/TalkToUs.tsx:280
+#: src/features/accounts/customer/TalkToUs.tsx:283
 msgid "You: {text}"
 msgstr "Tu: {text}"
 
@@ -3883,7 +3891,7 @@ msgstr "Il tuo browser non è riuscito a visualizzare questo documento. Riprova 
 msgid "Your choice"
 msgstr "La tua scelta"
 
-#: src/features/accounts/staff/Questions.tsx:166
+#: src/features/accounts/staff/Questions.tsx:165
 msgid "Your earlier reply was sent. Send again to add this edit as a new reply."
 msgstr "La tua risposta precedente è stata inviata. Invia di nuovo per aggiungere questa modifica come nuova risposta."
 
