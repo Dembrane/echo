@@ -14,6 +14,20 @@ import type postgres from "postgres";
 import { FREE_TIER_MONTHLY_CALLS, SCOPE_WRITE } from "./constants";
 import type { AgentStorage, Row } from "./storage";
 
+/** Wired to openAgentTicket by the app. */
+export type OpenTicket = (t: {
+  readonly source: "mcp";
+  readonly requesterUserId: string;
+  readonly workspaceId: string | null;
+  readonly title: string;
+  readonly body: string;
+  readonly suggestedCategory: "problem";
+  readonly context: Record<string, unknown>;
+  /** A retry naming the same key, for the same person and text, answers the ticket it opened. */
+  readonly messageId: string;
+  readonly now: string;
+}) => Promise<{ id: string; number: number; scope: string; status: string }>;
+
 /** Everything agent access needs from the API; built once in app.ts. */
 export interface AgentDeps {
   readonly db: Db;
@@ -32,6 +46,7 @@ export interface AgentDeps {
    * transaction as their insight row. Absent, they stay in the insights table only.
    */
   readonly samInbox?: SamInboxDeps | null;
+  readonly openTicket: OpenTicket;
 }
 
 /** Queues inbox messages in a postgres.js transaction; `environment` labels them for sam. */

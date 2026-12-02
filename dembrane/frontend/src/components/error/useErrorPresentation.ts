@@ -5,6 +5,7 @@ import {
 	type PresentedError,
 	presentErrorNow,
 } from "@/lib/errors/present";
+import { noteShownError } from "@/lib/errors/recent";
 
 /**
  * The presented form of `error` (null when there is none): the action's fallback at once,
@@ -19,6 +20,10 @@ export function useErrorPresentation(error: unknown): PresentedError | null {
 		locale: string;
 		presented: PresentedError;
 	} | null>(null);
+	// Keyed on the error alone, so a language switch keeps its first-shown time.
+	useEffect(() => {
+		if (error) noteShownError(error);
+	}, [error]);
 	useEffect(() => {
 		if (!error) return;
 		let live = true;

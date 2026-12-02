@@ -1,28 +1,6 @@
 import type { Codes } from "./types";
 
-/** Issue reports from the dashboard and thumbs up or down on model output. */
 export const feedback = {
-  "feedback.message_required": {
-    action: "fix_input",
-    detail: "Message is required.",
-    description: "An issue report came without text.",
-  },
-  "feedback.message_too_long": {
-    action: "fix_input",
-    detail: "Message is too long.",
-    description: "An issue report's text is over the length limit.",
-  },
-  "feedback.too_many_attachments": {
-    action: "fix_input",
-    detail: "At most {max} attachments.",
-    description: "An issue report carries more screenshots than allowed.",
-  },
-  "feedback.save_failed": {
-    action: "retry",
-    detail: "Could not save the report.",
-    description:
-      "The issue report's support request could not be written; stored images were removed. Sent as a 502.",
-  },
   "feedback.attachment_path_invalid": {
     action: "none",
     detail: "Invalid path.",

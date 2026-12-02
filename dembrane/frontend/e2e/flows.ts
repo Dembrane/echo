@@ -100,6 +100,7 @@ export const flows: Record<string, Flow> = {
 				"usage-and-billing",
 				"payments",
 				"accounts",
+				"support",
 				"partners",
 				"managed-billing",
 				"training",
@@ -126,6 +127,9 @@ export const flows: Record<string, Flow> = {
 		roles: ["staff"],
 	},
 	"/admin/accounts/new-demo": { roles: ["staff"] },
+	"/admin/support/:ticketId": {
+		skip: "needs a support ticket; no fixture raises one",
+	},
 	"/check-your-email": { auth: false },
 	"/connect-agent": {},
 	"/invite/accept": TOKEN("invite"),
@@ -165,6 +169,15 @@ export const flows: Record<string, Flow> = {
 	},
 	"/settings/agents/authorize": {
 		skip: "an OAuth consent step: needs a pending agent authorisation request",
+	},
+	"/support": {
+		states: [{ clicks: ["support-ask-send"], name: "send empty" }],
+	},
+	"/support/new": {
+		states: [{ clicks: ["support-ask-send"], name: "send empty" }],
+	},
+	"/support/:ticketId": {
+		skip: "needs a support ticket the check's login can see; no fixture raises one",
 	},
 	"/verify-email": TOKEN("email-verification"),
 

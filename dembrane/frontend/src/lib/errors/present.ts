@@ -3,6 +3,7 @@ import { msg } from "@lingui/core/macro";
 import type { ErrorCode } from "./catalog/index.gen";
 import type { ErrorAction } from "./catalog/types.gen";
 import { type ApiError, readApiError } from "./read";
+import { noteShownError } from "./recent";
 
 /**
  * The one error presenter: turns anything a request threw into a short, friendly sentence
@@ -194,6 +195,7 @@ export async function presentError(
 	err: unknown,
 	i18n: I18n,
 ): Promise<PresentedError> {
+	noteShownError(err);
 	await loadErrorMessages(i18n);
 	return presentErrorNow(err, i18n);
 }

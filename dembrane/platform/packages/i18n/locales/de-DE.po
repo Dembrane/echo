@@ -1029,3 +1029,119 @@ msgstr "Angebot lesen:"
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.footer"
 msgstr "Du erhältst diese E-Mail, weil {inviter_name} diese Adresse zum Konto von {org_name} bei dembrane hinzugefügt hat."
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.subject"
+msgstr "Wir haben auf Ihr Ticket #{number} geantwortet: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.subject_pointer"
+msgstr "Sie haben eine Antwort zu Ihrem Ticket #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.heading"
+msgstr "Wir haben auf Ihr Ticket #{number} geantwortet"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.greeting"
+msgstr "Hallo {first_name},"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.greeting_anonymous"
+msgstr "Hallo,"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.replied"
+msgstr "{name} von dembrane hat geantwortet:"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.team_replied"
+msgstr "Das dembrane-Team hat geantwortet:"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.pointer"
+msgstr "Sie haben eine neue Antwort von dembrane zu Ticket #{number}."
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.read_rest"
+msgstr "Den Rest auf dembrane lesen"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.read_rest_text"
+msgstr "Den Rest auf dembrane lesen:"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.resolved"
+msgstr "Wir haben dieses Ticket als gelöst markiert. Antworten Sie auf dembrane, wenn Sie noch Hilfe benötigen."
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.cta"
+msgstr "Ansehen und antworten"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.text_cta"
+msgstr "Ansehen und antworten:"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.no_reply"
+msgstr "Antworten auf diese E-Mail werden nicht gelesen. Antworten Sie stattdessen auf dembrane."
+
+#. js-lingui-explicit-id
+msgid "email.support_opened.subject"
+msgstr "Wir haben Ticket #{number} für Sie eröffnet: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_opened.subject_pointer"
+msgstr "dembrane hat ein Ticket für Sie eröffnet: #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_opened.heading"
+msgstr "Wir haben ein Ticket für Sie eröffnet: #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_opened.wrote"
+msgstr "{name} von dembrane hat geschrieben:"
+
+#. js-lingui-explicit-id
+msgid "email.support_opened.team_wrote"
+msgstr "Das dembrane-Team hat geschrieben:"
+
+#. js-lingui-explicit-id
+msgid "email.support_opened.pointer"
+msgstr "Sie haben eine neue Nachricht von dembrane zu Ticket #{number}."
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.subject"
+msgstr "Kundenantwort zu Ticket #{number}: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.subject_pointer"
+msgstr "Kundenantwort zu Ticket #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.heading"
+msgstr "Die Kundin oder der Kunde hat auf Ticket #{number} geantwortet"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.wrote"
+msgstr "{name} hat geschrieben:"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.someone_wrote"
+msgstr "Die Kundin oder der Kunde hat geschrieben:"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.pointer"
+msgstr "Es gibt eine neue Kundenantwort zu Ticket #{number}, das Ihnen zugewiesen ist."
+
+#. js-lingui-explicit-id
+msgid "email.support_resolved.subject"
+msgstr "Ihr Ticket #{number} ist gelöst: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_resolved.subject_pointer"
+msgstr "Ihr Ticket #{number} ist gelöst"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.pointer_unassigned"
+msgstr "Es gibt eine neue Kundenantwort zu Ticket #{number}. Es ist noch niemandem zugewiesen."

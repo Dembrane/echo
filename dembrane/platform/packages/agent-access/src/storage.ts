@@ -450,26 +450,6 @@ export function agentStorage(db: Db) {
       );
     },
 
-    // ── tickets ────────────────────────────────────────────────────────
-
-    async fileSupportRequest(r: {
-      source: string;
-      directusUserId: string;
-      appUserId: string;
-      workspaceId: string | null;
-      projectId: string | null;
-      message: string;
-      pageContext: string;
-      now: Date;
-    }): Promise<string> {
-      const id = newId();
-      await sql`insert into support_request (id, source, directus_user_id, app_user_id, workspace_id,
-          project_id, chat_id, message_id, message, page_context, status, created_at)
-        values (${id}, ${r.source}, ${r.directusUserId}, ${r.appUserId}, ${r.workspaceId},
-          ${r.projectId}, null, null, ${r.message}, ${r.pageContext}, 'new', ${r.now.toISOString()})`;
-      return id;
-    },
-
     /** `inTransaction` runs in the insert's transaction, so what it queues exists only with the row. */
     async fileInsight(r: {
       source: string;

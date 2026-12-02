@@ -10,6 +10,7 @@ import {
 } from "@dembrane/core";
 import { schema } from "@dembrane/db";
 import type { Signed } from "@dembrane/http";
+import { fieldErrors } from "@dembrane/http/zod";
 import { localeOfEmail, resolveLocale } from "@dembrane/i18n";
 import { and, desc, eq } from "drizzle-orm";
 import { assertPersonSends, staffCan } from "../access";
@@ -18,7 +19,6 @@ import { isUuid } from "../deps";
 import { emit } from "../events";
 import { handOverDemo, releaseHeldContacts } from "../prospect";
 import { store } from "../storage";
-import { fieldErrors } from "../validate";
 import { iso, staffBase } from "../views";
 import {
   DEMO_STEPS,

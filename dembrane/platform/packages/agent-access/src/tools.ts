@@ -1,6 +1,11 @@
 import { type ProjectAccess, resolveProject, resolveWorkspace } from "@dembrane/access";
 import { conversationForBff, enrich } from "@dembrane/conversations";
-import { BadRequestError, ForbiddenError, NotFoundError } from "@dembrane/core";
+import {
+  BadRequestError,
+  ForbiddenError,
+  NotFoundError,
+  withoutTrailingSlashes,
+} from "@dembrane/core";
 import { projectFor } from "@dembrane/http";
 import { directusRow } from "@dembrane/legacy-shape";
 import { enqueueSamMessage } from "@dembrane/webhooks";
@@ -429,25 +434,21 @@ function clip(t: string, limit = MAX_TICKET_CHARS): string {
   return chars.length <= limit ? chars.join("") : `${chars.slice(0, limit - 1).join("")}…`;
 }
 
-/** Python's json.dumps with default separators and ensure_ascii, for stored JSON text. */
-export function pyDumps(v: unknown): string {
-  if (v === null || v === undefined) return "null";
-  if (typeof v === "string")
-    return JSON.stringify(v).replace(
-      /[\u007f-￿]/g,
-      (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`,
-    );
-  if (typeof v === "number" || typeof v === "boolean") return JSON.stringify(v);
-  if (Array.isArray(v)) return `[${v.map(pyDumps).join(", ")}]`;
-  return `{${Object.entries(v as Row)
-    .map(([k, x]) => `${pyDumps(k)}: ${pyDumps(x)}`)
-    .join(", ")}}`;
+/** The Support page's rule for a workspace ticket: chat:use there, else it stays unplaced. */
+async function mayRaiseOn(d: ToolDeps, ctx: AgentContext, workspaceId: string) {
+  return d.access.workspace(ctx.who, workspaceId, "chat:use").then(
+    () => true,
+    (err) => {
+      if (err instanceof ForbiddenError || err instanceof NotFoundError) return false;
+      throw err;
+    },
+  );
 }
 
-/**
- * Files a support ticket in the person's name, source agent_mcp, on the same outbox table
- * the dashboard form and the assistant write. Never transcript content.
- */
+// MCP has no idempotency key: one client's same report within this window is one ticket.
+const REPORT_RETRY_WINDOW_MS = 10 * 60_000;
+
+/** Opens a ticket on the named project's or conversation's workspace; never includes transcript content. */
 export async function reportIssue(
   d: ToolDeps,
   ctx: AgentContext,
@@ -458,7 +459,6 @@ export async function reportIssue(
   if (!message.trim()) throw new BadRequestError("agent_access.message_required");
   let projectId = projectIdIn;
   let workspaceId: string | null = null;
-  let orgId: string | null = null;
   if (conversationId) {
     // The conversation must be one the person can read, and when a project is named too it
     // must belong to it (spec L-24: the Python tool stored an unchecked conversation id
@@ -468,32 +468,33 @@ export async function reportIssue(
       throw new NotFoundError("conversation.not_found");
     projectId = conversation.project_id;
   }
-  if (projectId) {
-    const r = await projectAccess(d, ctx, projectId);
-    workspaceId = r.pa.project.workspaceId;
-    orgId = r.orgId;
-  }
-  let body = `[${ctx.clientName} via MCP] ${clip(message)}`;
-  if (conversationId) body += `\nConversation: ${conversationId}`;
-  const id = await d.store.fileSupportRequest({
-    source: SOURCE_AGENT_MCP,
-    directusUserId: ctx.directusUserId,
-    appUserId: ctx.appUserId,
+  if (projectId) workspaceId = (await projectAccess(d, ctx, projectId)).pa.project.workspaceId;
+  if (workspaceId && !(await mayRaiseOn(d, ctx, workspaceId))) workspaceId = null;
+  const now = d.now();
+  const t = await d.openTicket({
+    source: "mcp",
+    requesterUserId: ctx.directusUserId,
     workspaceId,
-    projectId,
-    message: body,
-    pageContext: pyDumps({
-      source: SOURCE_AGENT_MCP,
-      kind: "issue",
+    title: `${ctx.clientName} report: ${message.trim()}`,
+    body: clip(message),
+    suggestedCategory: "problem",
+    context: {
       client_name: ctx.clientName,
       client_id: ctx.clientId,
       grant_id: ctx.grantId,
+      project_id: projectId,
       conversation_id: conversationId,
-      org_id: orgId,
-    }),
-    now: d.now(),
+    },
+    messageId: `${ctx.clientId}:${Math.floor(now.getTime() / REPORT_RETRY_WINDOW_MS)}`,
+    now: now.toISOString(),
   });
-  return { id, status: "new", kind: "issue" };
+  return {
+    id: t.id,
+    number: t.number,
+    status: t.status,
+    url: `${withoutTrailingSlashes(d.dashboardUrl)}/support/${t.id}`,
+    ...(t.scope === "workspace" && { note: "Your workspace admins can see this ticket too." }),
+  };
 }
 
 /** sam's code for a tool request; report_issue rows reach sam through the support outbox. */
