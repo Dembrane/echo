@@ -409,7 +409,7 @@ msgid "{0} deleted"
 msgstr "Видалено: {0}"
 
 #. placeholder {0}: failed.length
-#: src/lib/api.ts:622
+#: src/lib/api.ts:687
 msgid "{0} file(s) failed to upload. Try those again."
 msgstr "Не вдалося завантажити {0} файл(ів). Спробуйте ще раз."
 
@@ -1502,7 +1502,7 @@ msgstr "Активність"
 #: src/routes/organisation/OrganisationRoute.tsx:2106
 #: src/routes/organisation/OrganisationRoute.tsx:2119
 #: src/routes/organisation/OrganisationRoute.tsx:2142
-#: src/portal/routes/ParticipantPostConversation.tsx:199
+#: src/portal/routes/ParticipantPostConversation.tsx:220
 #: src/components/chat/TagsUpdateSuggestionCard.tsx:185
 #: src/components/billing/BillingManager.tsx:1392
 msgid "Add"
@@ -1698,7 +1698,7 @@ msgstr "Додано {granted} користувачів"
 msgid "Added by a host"
 msgstr "Додано ведучим"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:208
+#: src/portal/routes/ParticipantPostConversation.tsx:229
 msgid "Added emails"
 msgstr "Added emails"
 
@@ -1905,7 +1905,7 @@ msgid "All"
 msgstr "All"
 
 #. placeholder {0}: payload.chunks.length
-#: src/lib/api.ts:752
+#: src/lib/api.ts:817
 msgid "All {0} file(s) uploaded successfully"
 msgstr "Усі файли ({0}) успішно завантажено"
 
@@ -2112,7 +2112,7 @@ msgstr "Сповіщення електронною поштою буде над
 msgid "An email notification will be sent to participants. Do you want to proceed?"
 msgstr "Учасникам буде надіслано сповіщення електронною поштою. Продовжити?"
 
-#: src/portal/routes/ParticipantStart.tsx:85
+#: src/portal/routes/ParticipantStart.tsx:90
 msgid "An error occurred while loading the portal. Please contact the support team."
 msgstr "Під час завантаження порталу сталася помилка. Зверніться до служби підтримки."
 
@@ -5071,7 +5071,7 @@ msgstr "Do I need this?"
 msgid "Do you plan to use dembrane in health, education, recruitment, critical infrastructure management, law enforcement or justice contexts?"
 msgstr "Чи плануєте ви використовувати dembrane у сфері охорони здоров’я, освіти, найму персоналу, управління критичною інфраструктурою, правоохоронної діяльності чи правосуддя?"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:174
+#: src/portal/routes/ParticipantPostConversation.tsx:195
 msgid "Do you want to stay in the loop?"
 msgstr "Do you want to stay in the loop?"
 
@@ -5444,7 +5444,7 @@ msgstr "Підтвердження електронної пошти | dembrane"
 msgid "error.action.contact_admin"
 msgstr "Написати адміністратору"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:183
+#: src/portal/routes/ParticipantPostConversation.tsx:204
 msgid "email@work.com"
 msgstr "email@work.com"
 
@@ -10726,7 +10726,7 @@ msgstr "Please check your inputs for errors."
 msgid "Please enable participation to enable sharing"
 msgstr "Please enable participation to enable sharing"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:92
+#: src/portal/routes/ParticipantPostConversation.tsx:113
 msgid "Please enter a valid email."
 msgstr "Please enter a valid email."
 
@@ -11561,7 +11561,7 @@ msgstr "Record"
 msgid "Record a voice message"
 msgstr "Записати голосове повідомлення"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:161
+#: src/portal/routes/ParticipantPostConversation.tsx:182
 msgid "Record another conversation"
 msgstr "Record another conversation"
 
@@ -11825,7 +11825,7 @@ msgstr "Скасувати доступ"
 msgid "Remove avatar"
 msgstr "Remove avatar"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:214
+#: src/portal/routes/ParticipantPostConversation.tsx:235
 msgid "Remove email"
 msgstr "Видалити адресу"
 
@@ -13315,7 +13315,7 @@ msgstr "Поділитися з усім робочим простором"
 msgid "Share with workspace"
 msgstr "Поділитися з робочим простором"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:177
+#: src/portal/routes/ParticipantPostConversation.tsx:198
 msgid "Share your details here"
 msgstr "Share your details here"
 
@@ -13497,7 +13497,7 @@ msgstr "Показуйте popcorn одночасно ще до трьох мо�
 msgid "Show projects"
 msgstr "Показати проєкти"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:152
+#: src/portal/routes/ParticipantPostConversation.tsx:173
 msgid "Show QR code"
 msgstr "Показати QR-код"
 
@@ -14151,7 +14151,7 @@ msgstr "Надійний пароль"
 msgid "Subject"
 msgstr "Тема"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:247
+#: src/portal/routes/ParticipantPostConversation.tsx:268
 msgid "Submit"
 msgstr "Submit"
 
@@ -14569,11 +14569,11 @@ msgstr "Text"
 msgid "Text contributions and follow-up forms."
 msgstr "Текстові внески та форми для подальшого зв’язку."
 
-#: src/portal/routes/ParticipantPostConversation.tsx:133
+#: src/portal/routes/ParticipantPostConversation.tsx:154
 msgid "Thank you for participating!"
 msgstr "Thank you for participating!"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:256
+#: src/portal/routes/ParticipantPostConversation.tsx:277
 msgid "Thank you!"
 msgstr "Thank you!"
 
@@ -15262,7 +15262,7 @@ msgstr "У цьому розгортанні показується до {applie
 msgid "This deployment shows up to {applied} nodes."
 msgstr "У цьому розгортанні показується до {applied} вузлів."
 
-#: src/portal/routes/ParticipantPostConversation.tsx:88
+#: src/portal/routes/ParticipantPostConversation.tsx:109
 msgid "This email is already in the list."
 msgstr "This email is already in the list."
 
@@ -16823,7 +16823,7 @@ msgid "Verification prompts allow 10,000 characters, and verified outcomes have 
 msgstr "Підказки для перевірки можуть містити до 10 000 символів, а перевірені результати мають кнопку копіювання."
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx:167
+#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx:176
 msgid "participant.banner.verification_required"
 msgstr "Verification required"
 
@@ -17184,7 +17184,7 @@ msgstr "Ми налаштовуємо проєкт, підтримуємо ва�
 msgid "We still couldn't charge your method. Update it and try again."
 msgstr "Усе ще не вдалося списати кошти. Оновіть спосіб оплати та спробуйте знову."
 
-#: src/portal/routes/ParticipantPostConversation.tsx:267
+#: src/portal/routes/ParticipantPostConversation.tsx:288
 msgid "We will only send you a message if your host generates a report, we never share your details with anyone. You can opt out at any time."
 msgstr "We will only send you a message if your host generates a report, we never share your details with anyone. You can opt out at any time."
 
@@ -18421,7 +18421,7 @@ msgstr "Тут з’являться ваші проєкти. Проєкт мі�
 msgid "Your recording, {0}"
 msgstr "Ваш запис, {0}"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:137
+#: src/portal/routes/ParticipantPostConversation.tsx:158
 msgid "Your response has been recorded. You may now close this tab. You may also share the QR code so others can contribute, or record another conversation."
 msgstr "Вашу відповідь записано. Тепер ви можете закрити цю вкладку. Ви також можете поділитися QR-кодом, щоб інші могли долучитися, або записати ще одну розмову."
 

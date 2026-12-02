@@ -24,6 +24,23 @@ test("without a token the conversation id still works, until tokens are required
   );
 });
 
+test("require rejects missing, wrong, and forged tokens even when PARTICIPANT_TOKEN_REQUIRED is false", () => {
+  const t = new ParticipantTokens("s".repeat(48), false);
+  const token = t.issue({ conversationId: C, projectId: P });
+
+  expect(() => t.require(undefined, C, P)).toThrow(UnauthenticatedError);
+  expect(() => t.require("", C, P)).toThrow(UnauthenticatedError);
+  expect(() => t.require(token, "other", P)).toThrow(ForbiddenError);
+  expect(() => t.require(token, C, "other")).toThrow(ForbiddenError);
+  expect(() => t.require(`${token}x`, C, P)).toThrow(ForbiddenError);
+  expect(() => new ParticipantTokens("x".repeat(48), false).require(token, C, P)).toThrow(
+    ForbiddenError,
+  );
+
+  expect(t.require(token, C, P)).toEqual({ conversationId: C, projectId: P });
+  expect(t.require(token, C)).toEqual({ conversationId: C, projectId: P });
+});
+
 test("stored audio paths round-trip to keys the way get_sanitized_s3_key parsed them", () => {
   const u = new AudioUrls("https://ams3.digitaloceanspaces.com", "dembrane");
   const key = `conversation/${C}/chunks/x-a.webm`;

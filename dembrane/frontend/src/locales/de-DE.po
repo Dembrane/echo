@@ -409,7 +409,7 @@ msgid "{0} deleted"
 msgstr "{0} gelöscht"
 
 #. placeholder {0}: failed.length
-#: src/lib/api.ts:622
+#: src/lib/api.ts:687
 msgid "{0} file(s) failed to upload. Try those again."
 msgstr "{0} Datei(en) konnten nicht hochgeladen werden. Versuche es erneut."
 
@@ -1502,7 +1502,7 @@ msgstr "Aktivität"
 #: src/routes/organisation/OrganisationRoute.tsx:2106
 #: src/routes/organisation/OrganisationRoute.tsx:2119
 #: src/routes/organisation/OrganisationRoute.tsx:2142
-#: src/portal/routes/ParticipantPostConversation.tsx:199
+#: src/portal/routes/ParticipantPostConversation.tsx:220
 #: src/components/chat/TagsUpdateSuggestionCard.tsx:185
 #: src/components/billing/BillingManager.tsx:1392
 msgid "Add"
@@ -1698,7 +1698,7 @@ msgstr "{granted} Personen hinzugefügt"
 msgid "Added by a host"
 msgstr "Von einem Host hinzugefügt"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:208
+#: src/portal/routes/ParticipantPostConversation.tsx:229
 msgid "Added emails"
 msgstr "Hinzugefügte E-Mails"
 
@@ -1905,7 +1905,7 @@ msgid "All"
 msgstr "Alle"
 
 #. placeholder {0}: payload.chunks.length
-#: src/lib/api.ts:752
+#: src/lib/api.ts:817
 msgid "All {0} file(s) uploaded successfully"
 msgstr "Alle {0} Datei(en) erfolgreich hochgeladen"
 
@@ -2112,7 +2112,7 @@ msgstr "Eine E-Mail-Benachrichtigung wird an {participantCount, plural, one {# T
 msgid "An email notification will be sent to participants. Do you want to proceed?"
 msgstr "Eine E-Mail-Benachrichtigung wird an die Teilnehmer gesendet. Möchtest du fortfahren?"
 
-#: src/portal/routes/ParticipantStart.tsx:85
+#: src/portal/routes/ParticipantStart.tsx:90
 msgid "An error occurred while loading the portal. Please contact the support team."
 msgstr "Beim Laden des Portals ist ein Fehler aufgetreten. Bitte kontaktiere das Support-Team."
 
@@ -5071,7 +5071,7 @@ msgstr "Benötige ich dies?"
 msgid "Do you plan to use dembrane in health, education, recruitment, critical infrastructure management, law enforcement or justice contexts?"
 msgstr "Planst du, dembrane im Gesundheitswesen, in der Bildung, Personalbeschaffung, bei kritischen Infrastrukturen, bei Strafverfolgung oder Justiz einzusetzen?"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:174
+#: src/portal/routes/ParticipantPostConversation.tsx:195
 msgid "Do you want to stay in the loop?"
 msgstr "Möchtest du auf dem Laufenden bleiben?"
 
@@ -5444,7 +5444,7 @@ msgstr "E-Mail-Bestätigung | dembrane"
 msgid "error.action.contact_admin"
 msgstr "E-Mail an deinen Administrator"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:183
+#: src/portal/routes/ParticipantPostConversation.tsx:204
 msgid "email@work.com"
 msgstr "email@work.com"
 
@@ -10726,7 +10726,7 @@ msgstr "Bitte überprüfe deine Eingaben auf Fehler."
 msgid "Please enable participation to enable sharing"
 msgstr "Bitte aktiviere die Teilnahme, um das Teilen zu ermöglichen"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:92
+#: src/portal/routes/ParticipantPostConversation.tsx:113
 msgid "Please enter a valid email."
 msgstr "Bitte gib eine gültige E-Mail-Adresse ein."
 
@@ -11561,7 +11561,7 @@ msgstr "Aufnehmen"
 msgid "Record a voice message"
 msgstr "Sprachnachricht aufnehmen"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:161
+#: src/portal/routes/ParticipantPostConversation.tsx:182
 msgid "Record another conversation"
 msgstr "Ein weiteres Gespräch aufnehmen"
 
@@ -11825,7 +11825,7 @@ msgstr "Zugriff entfernen"
 msgid "Remove avatar"
 msgstr "Profilbild entfernen"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:214
+#: src/portal/routes/ParticipantPostConversation.tsx:235
 msgid "Remove email"
 msgstr "E-Mail entfernen"
 
@@ -13315,7 +13315,7 @@ msgstr "Mit gesamtem Workspace teilen"
 msgid "Share with workspace"
 msgstr "Für Arbeitsbereich freigeben"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:177
+#: src/portal/routes/ParticipantPostConversation.tsx:198
 msgid "Share your details here"
 msgstr "Teile hier deine Daten"
 
@@ -13497,7 +13497,7 @@ msgstr "Zeige Popcorn in bis zu drei zusätzlichen Sprachen gleichzeitig."
 msgid "Show projects"
 msgstr "Projekte anzeigen"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:152
+#: src/portal/routes/ParticipantPostConversation.tsx:173
 msgid "Show QR code"
 msgstr "QR-Code anzeigen"
 
@@ -14151,7 +14151,7 @@ msgstr "Sicheres Passwort"
 msgid "Subject"
 msgstr "Betreff"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:247
+#: src/portal/routes/ParticipantPostConversation.tsx:268
 msgid "Submit"
 msgstr "Absenden"
 
@@ -14569,11 +14569,11 @@ msgstr "Text"
 msgid "Text contributions and follow-up forms."
 msgstr "Textbeiträge und Formulare zur Nachbereitung."
 
-#: src/portal/routes/ParticipantPostConversation.tsx:133
+#: src/portal/routes/ParticipantPostConversation.tsx:154
 msgid "Thank you for participating!"
 msgstr "Vielen Dank für deine Teilnahme!"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:256
+#: src/portal/routes/ParticipantPostConversation.tsx:277
 msgid "Thank you!"
 msgstr "Vielen Dank!"
 
@@ -15262,7 +15262,7 @@ msgstr "Diese Bereitstellung zeigt bis zu {applied} Kanten."
 msgid "This deployment shows up to {applied} nodes."
 msgstr "Diese Bereitstellung zeigt bis zu {applied} Knoten."
 
-#: src/portal/routes/ParticipantPostConversation.tsx:88
+#: src/portal/routes/ParticipantPostConversation.tsx:109
 msgid "This email is already in the list."
 msgstr "Diese E-Mail ist bereits in der Liste."
 
@@ -16821,7 +16821,7 @@ msgid "Verification prompts allow 10,000 characters, and verified outcomes have 
 msgstr "Verifizierungs-Prompts erlauben 10.000 Zeichen, und verifizierte Ergebnisse haben einen Kopier-Button."
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx:167
+#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx:176
 msgid "participant.banner.verification_required"
 msgstr "Verifizierung erforderlich"
 
@@ -17182,7 +17182,7 @@ msgstr "Wir richten das Projekt ein, stehen dir am Tag der Veranstaltung zur Sei
 msgid "We still couldn't charge your method. Update it and try again."
 msgstr "Deine Zahlungsmethode konnte noch immer nicht belastet werden. Bitte aktualisiere sie und versuche es erneut."
 
-#: src/portal/routes/ParticipantPostConversation.tsx:267
+#: src/portal/routes/ParticipantPostConversation.tsx:288
 msgid "We will only send you a message if your host generates a report, we never share your details with anyone. You can opt out at any time."
 msgstr "Wir werden dir nur eine Nachricht senden, wenn dein Gastgeber einen Bericht erstellt. Wir geben deine Daten niemals an Dritte weiter. Du kannst dich jederzeit abmelden."
 
@@ -18419,7 +18419,7 @@ msgstr "Hier erscheinen deine Projekte. Ein Projekt enthält alles zu einem Them
 msgid "Your recording, {0}"
 msgstr "Deine Aufnahme, {0}"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:137
+#: src/portal/routes/ParticipantPostConversation.tsx:158
 msgid "Your response has been recorded. You may now close this tab. You may also share the QR code so others can contribute, or record another conversation."
 msgstr "Deine Antwort wurde aufgezeichnet. Du kannst diesen Tab jetzt schließen. Du kannst auch den QR-Code teilen, damit andere beitragen können, oder ein weiteres Gespräch aufnehmen."
 
