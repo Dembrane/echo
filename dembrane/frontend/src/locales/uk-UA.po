@@ -2753,7 +2753,7 @@ msgstr "Back"
 
 #. js-lingui-explicit-id
 #: src/portal/layout/ParticipantHeader.tsx:94
-#: src/portal/components/start/ParticipantOnboardingCards.tsx:458
+#: src/portal/components/start/ParticipantOnboardingCards.tsx:463
 msgid "participant.button.back"
 msgstr "Back"
 
@@ -3967,7 +3967,7 @@ msgid "participant.verify.instructions.button.next"
 msgstr "Продовжити"
 
 #. js-lingui-explicit-id
-#: src/portal/components/start/ParticipantOnboardingCards.tsx:476
+#: src/portal/components/start/ParticipantOnboardingCards.tsx:481
 msgid "participant.button.next"
 msgstr "Продовжити"
 
@@ -8929,7 +8929,7 @@ msgid "No canvases yet. Ask in chat when you want a live view of the conversatio
 msgstr "Полотен ще немає. Запитайте в чаті, коли захочете переглянути розмови наживо. Перше полотно залишиться тут."
 
 #. js-lingui-explicit-id
-#: src/portal/components/start/ParticipantOnboardingCards.tsx:299
+#: src/portal/components/start/ParticipantOnboardingCards.tsx:301
 msgid "participant.onboarding.no.card"
 msgstr "Для поточної мови та розділу немає картки."
 
@@ -11485,7 +11485,7 @@ msgid "Ready by"
 msgstr "Готово о"
 
 #. js-lingui-explicit-id
-#: src/portal/components/start/ParticipantOnboardingCards.tsx:366
+#: src/portal/components/start/ParticipantOnboardingCards.tsx:371
 msgid "participant.ready.to.begin"
 msgstr "Готові почати?"
 

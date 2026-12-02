@@ -2753,7 +2753,7 @@ msgstr "Zurück"
 
 #. js-lingui-explicit-id
 #: src/portal/layout/ParticipantHeader.tsx:94
-#: src/portal/components/start/ParticipantOnboardingCards.tsx:458
+#: src/portal/components/start/ParticipantOnboardingCards.tsx:463
 msgid "participant.button.back"
 msgstr "Zurück"
 
@@ -3967,7 +3967,7 @@ msgid "participant.verify.instructions.button.next"
 msgstr "Weiter"
 
 #. js-lingui-explicit-id
-#: src/portal/components/start/ParticipantOnboardingCards.tsx:476
+#: src/portal/components/start/ParticipantOnboardingCards.tsx:481
 msgid "participant.button.next"
 msgstr "Weiter"
 
@@ -8929,7 +8929,7 @@ msgid "No canvases yet. Ask in chat when you want a live view of the conversatio
 msgstr "Noch keine Canvases. Frage im Chat, wenn du eine Live-Ansicht der Gespräche wünschst. Das erste Canvas bleibt hier."
 
 #. js-lingui-explicit-id
-#: src/portal/components/start/ParticipantOnboardingCards.tsx:299
+#: src/portal/components/start/ParticipantOnboardingCards.tsx:301
 msgid "participant.onboarding.no.card"
 msgstr "Für die aktuelle Sprache und den aktuellen Abschnitt ist keine Karte verfügbar."
 
@@ -11485,7 +11485,7 @@ msgid "Ready by"
 msgstr "Bereit um"
 
 #. js-lingui-explicit-id
-#: src/portal/components/start/ParticipantOnboardingCards.tsx:366
+#: src/portal/components/start/ParticipantOnboardingCards.tsx:371
 msgid "participant.ready.to.begin"
 msgstr "Bereit zum Start?"
 

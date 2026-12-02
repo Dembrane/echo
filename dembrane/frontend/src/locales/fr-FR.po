@@ -2753,7 +2753,7 @@ msgstr "Retour"
 
 #. js-lingui-explicit-id
 #: src/portal/layout/ParticipantHeader.tsx:94
-#: src/portal/components/start/ParticipantOnboardingCards.tsx:458
+#: src/portal/components/start/ParticipantOnboardingCards.tsx:463
 msgid "participant.button.back"
 msgstr "Retour"
 
@@ -3967,7 +3967,7 @@ msgid "participant.verify.instructions.button.next"
 msgstr "Continuer"
 
 #. js-lingui-explicit-id
-#: src/portal/components/start/ParticipantOnboardingCards.tsx:476
+#: src/portal/components/start/ParticipantOnboardingCards.tsx:481
 msgid "participant.button.next"
 msgstr "Continuer"
 
@@ -8929,7 +8929,7 @@ msgid "No canvases yet. Ask in chat when you want a live view of the conversatio
 msgstr "Aucun canevas pour l'instant. Demandez dans le chat lorsque vous souhaitez une vue en direct des conversations. Le premier canevas restera ici."
 
 #. js-lingui-explicit-id
-#: src/portal/components/start/ParticipantOnboardingCards.tsx:299
+#: src/portal/components/start/ParticipantOnboardingCards.tsx:301
 msgid "participant.onboarding.no.card"
 msgstr "Aucune fiche disponible pour la langue et la section actuelles."
 
@@ -11485,7 +11485,7 @@ msgid "Ready by"
 msgstr "Prêt à"
 
 #. js-lingui-explicit-id
-#: src/portal/components/start/ParticipantOnboardingCards.tsx:366
+#: src/portal/components/start/ParticipantOnboardingCards.tsx:371
 msgid "participant.ready.to.begin"
 msgstr "Prêt à commencer ?"
 

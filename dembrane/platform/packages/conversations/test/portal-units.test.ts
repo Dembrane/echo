@@ -115,28 +115,31 @@ test("InitiateBody accepts optional consent and enforces max 32 chars on consent
   expect(emptyIssues[0]?.type).toBe("string_too_short");
 });
 
-test("resolveConsentColumns always stamps server basis and stamps accepted timestamp and version only when accepted", () => {
+test("resolveConsentColumns: basis from the server, version when a card was shown, accepted only on a consent basis", () => {
   const now = "2026-11-30T12:00:00.000Z";
-  expect(resolveConsentColumns("consent", { accepted: true, version: "2026-11-30" }, now)).toEqual({
+  const v = "2026-11-30";
+  expect(resolveConsentColumns("consent", { accepted: true, version: v }, now)).toEqual({
     consent_basis: "consent",
     consent_accepted_at: now,
-    consent_version: "2026-11-30",
+    consent_version: v,
   });
-  expect(resolveConsentColumns("client-managed", null, now)).toEqual({
-    consent_basis: "client-managed",
-    consent_accepted_at: null,
-    consent_version: null,
-  });
-  expect(resolveConsentColumns("dembrane-events", undefined, now)).toEqual({
-    consent_basis: "dembrane-events",
-    consent_accepted_at: null,
-    consent_version: null,
-  });
-  expect(resolveConsentColumns("consent", { accepted: false, version: "2026-11-30" }, now)).toEqual(
-    {
-      consent_basis: "consent",
+  // Older clients send nothing: only the basis.
+  for (const basis of ["client-managed", "dembrane-events", "consent"])
+    expect(resolveConsentColumns(basis, null, now)).toEqual({
+      consent_basis: basis,
       consent_accepted_at: null,
       consent_version: null,
-    },
-  );
+    });
+  // Notice-only cards have no checkbox, so a claimed acceptance is not recorded.
+  for (const basis of ["client-managed", "dembrane-events"])
+    expect(resolveConsentColumns(basis, { accepted: true, version: v }, now)).toEqual({
+      consent_basis: basis,
+      consent_accepted_at: null,
+      consent_version: v,
+    });
+  expect(resolveConsentColumns("consent", { accepted: false, version: v }, now)).toEqual({
+    consent_basis: "consent",
+    consent_accepted_at: null,
+    consent_version: v,
+  });
 });

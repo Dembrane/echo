@@ -74,6 +74,7 @@ const ParticipantOnboardingCards = ({
 	const [checkboxStates, setCheckboxStates] = useState<Record<string, boolean>>(
 		{},
 	);
+	const [privacySeen, setPrivacySeen] = useState(false);
 	const [consentAccepted, setConsentAccepted] = useState(false);
 	const [animationDirection, setAnimationDirection] = useState("");
 	// The form refused to start: nothing to begin and nowhere to go back to.
@@ -106,12 +107,13 @@ const ParticipantOnboardingCards = ({
 			.filter(Boolean);
 	}, [searchParams, project.tags]);
 
+	// Accepted only means a ticked checkbox; notice-only cards just record the version shown.
 	const consent = useMemo(
 		() =>
-			consentAccepted
-				? { accepted: true, version: CONSENT_VERSION }
+			privacySeen
+				? { accepted: consentAccepted, version: CONSENT_VERSION }
 				: undefined,
-		[consentAccepted],
+		[privacySeen, consentAccepted],
 	);
 
 	const InitiateFormComponent = useMemo(
@@ -315,7 +317,10 @@ const ParticipantOnboardingCards = ({
 			posthog.capture("consent_given", { project_id: project.id });
 		}
 		if (currentCard.type === "privacy") {
-			setConsentAccepted(true);
+			setPrivacySeen(true);
+			setConsentAccepted(
+				Boolean(currentCard.checkbox && checkboxStates[`${currentSlideIndex}`]),
+			);
 		}
 		if (currentSlideIndex < allSlides.length - 1) {
 			setAnimationDirection("slide-left");
