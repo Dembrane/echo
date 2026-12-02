@@ -21,6 +21,7 @@
         "@dembrane/analysis": "workspace:*",
         "@dembrane/analytics": "workspace:*",
         "@dembrane/audio": "workspace:*",
+        "@dembrane/audit": "workspace:*",
         "@dembrane/auth": "workspace:*",
         "@dembrane/billing": "workspace:*",
         "@dembrane/canvas": "workspace:*",
@@ -111,6 +112,7 @@
         "@dembrane/analysis": "workspace:*",
         "@dembrane/analytics": "workspace:*",
         "@dembrane/audio": "workspace:*",
+        "@dembrane/audit": "workspace:*",
         "@dembrane/billing": "workspace:*",
         "@dembrane/canvas": "workspace:*",
         "@dembrane/config": "workspace:*",
@@ -168,6 +170,7 @@
       "name": "@dembrane/account",
       "dependencies": {
         "@dembrane/access": "workspace:*",
+        "@dembrane/audit": "workspace:*",
         "@dembrane/auth": "workspace:*",
         "@dembrane/billing": "workspace:*",
         "@dembrane/config": "workspace:*",
@@ -224,6 +227,7 @@
       "dependencies": {
         "@dembrane/access": "workspace:*",
         "@dembrane/analytics": "workspace:*",
+        "@dembrane/audit": "workspace:*",
         "@dembrane/config": "workspace:*",
         "@dembrane/conversations": "workspace:*",
         "@dembrane/core": "workspace:*",
@@ -307,6 +311,19 @@
     },
     "packages/audio": {
       "name": "@dembrane/audio",
+    },
+    "packages/audit": {
+      "name": "@dembrane/audit",
+      "dependencies": {
+        "@dembrane/core": "workspace:*",
+        "@dembrane/db": "workspace:*",
+        "@dembrane/i18n": "workspace:*",
+        "@dembrane/legacy-shape": "workspace:*",
+        "@dembrane/observability": "workspace:*",
+        "@dembrane/queue": "workspace:*",
+        "drizzle-orm": "^0.45.3",
+        "zod": "^4.1.0",
+      },
     },
     "packages/auth": {
       "name": "@dembrane/auth",
@@ -962,6 +979,8 @@
     "@dembrane/api": ["@dembrane/api@workspace:apps/api"],
 
     "@dembrane/audio": ["@dembrane/audio@workspace:packages/audio"],
+
+    "@dembrane/audit": ["@dembrane/audit@workspace:packages/audit"],
 
     "@dembrane/auth": ["@dembrane/auth@workspace:packages/auth"],
 

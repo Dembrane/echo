@@ -61,13 +61,29 @@ msgstr "Wijzig"
 msgid "Change any part, then create the project. Nothing is saved before."
 msgstr "Wijzig wat je wilt en maak dan het project. Tot dan wordt er niets opgeslagen."
 
+#: src/components/project/digest/DigestReview/ReviewSummary.tsx:103
+#~ msgid "Change: {0}"
+#~ msgstr ""
+
 #: src/components/project/digest/DigestReview/ReviewSummary.tsx:107
 msgid "Change: {part}"
 msgstr "Wijzig: {part}"
 
+#: src/components/project/digest/DigestReview/DigestReview.tsx:108
+#~ msgid "Check each part, change what's off and switch off what you don't want. Nothing is saved until you create the project."
+#~ msgstr "Kijk elk onderdeel na, pas aan wat niet klopt en zet uit wat je niet wilt. Er wordt niets opgeslagen tot je het project aanmaakt."
+
+#: src/components/project/digest/DigestConnected.tsx:226
+#~ msgid "Choose a format below to continue."
+#~ msgstr "Kies hieronder een werkvorm om verder te gaan."
+
 #: src/components/project/digest/DigestConnected.tsx:226
 msgid "Choose a template above to continue."
 msgstr "Kies hierboven een sjabloon om verder te gaan."
+
+#: src/components/project/digest/DigestConnected.tsx:204
+#~ msgid "Choose a template below to continue."
+#~ msgstr "Kies hieronder een sjabloon om verder te gaan."
 
 #: src/components/project/digest/DigestReview/DigestReview.tsx:491
 msgid "Choose the template that fits the session."
@@ -133,6 +149,10 @@ msgstr "Geef het project een naam om het aan te maken."
 #: src/components/project/digest/DigestReview/DigestReview.tsx:409
 msgid "Goal"
 msgstr "Doel"
+
+#: src/components/project/digest/DigestEntry/DigestEntry.tsx:97
+#~ msgid "Have an agenda or invitation? Drop it here and dembrane sets the project up."
+#~ msgstr "Heb je een agenda of uitnodiging? Sleep die hierheen en dembrane richt het project in."
 
 #: src/components/project/digest/DigestEntry/DigestEntry.tsx:98
 msgid "Have an agenda, invitation or run sheet? Drop it here and dembrane sets the project up."
@@ -327,6 +347,38 @@ msgstr "Deze PDF is een scan, dus er is geen tekst om te lezen. Plak de tekst, o
 msgid "This takes up to half a minute for long documents."
 msgstr "Bij lange documenten duurt dit tot een halve minuut."
 
+#: src/components/project/digest/DigestReview/DigestReview.tsx:431
+#~ msgid "Use these host script steps"
+#~ msgstr "Deze hostscriptstappen gebruiken"
+
+#: src/components/project/digest/DigestReview/DigestReview.tsx:220
+#~ msgid "Use these key terms"
+#~ msgstr "Deze kernbegrippen gebruiken"
+
+#: src/components/project/digest/DigestReview/DigestReview.tsx:335
+#~ msgid "Use these tags"
+#~ msgstr "Deze tags gebruiken"
+
+#: src/components/project/digest/DigestReview/DigestReview.tsx:355
+#~ msgid "Use these Verify options"
+#~ msgstr "Deze Verifiëren-opties gebruiken"
+
+#: src/components/project/digest/DigestReview/DigestReview.tsx:200
+#~ msgid "Use this context"
+#~ msgstr "Deze context gebruiken"
+
+#: src/components/project/digest/DigestReview/DigestReview.tsx:410
+#~ msgid "Use this Explore question"
+#~ msgstr "Deze Verkennen-vraag gebruiken"
+
+#: src/components/project/digest/DigestReview/DigestReview.tsx:179
+#~ msgid "Use this goal"
+#~ msgstr "Dit doel gebruiken"
+
+#: src/components/project/digest/DigestReview/DigestReview.tsx:389
+#~ msgid "Use this name box label"
+#~ msgstr "Dit label voor het naamvak gebruiken"
+
 #: src/components/project/digest/DigestReview/DigestReview.tsx:190
 msgid "Verify"
 msgstr "Verifiëren"
@@ -381,8 +433,16 @@ msgid "Your material was long, so dembrane read its start and a condensed versio
 msgstr "Je materiaal was lang, dus dembrane las het begin en een ingekorte versie. Kijk of er niets belangrijks ontbreekt."
 
 #: src/components/project/digest/DigestConnected.tsx:221
+#~ msgid "Your text is in the project context: choose a format below to continue."
+#~ msgstr "Je tekst staat in de projectcontext: kies hieronder een werkvorm om verder te gaan."
+
+#: src/components/project/digest/DigestConnected.tsx:221
 msgid "Your text is in the project context: choose a template above to continue."
 msgstr "Je tekst staat in de projectcontext: kies hierboven een sjabloon om verder te gaan."
+
+#: src/components/project/digest/DigestConnected.tsx:199
+#~ msgid "Your text is in the project context: choose a template below to continue."
+#~ msgstr "Je tekst staat in de projectcontext: kies hieronder een sjabloon om verder te gaan."
 
 #: src/components/project/digest/DigestConnected.tsx:208
 msgid "Your workspace's AI budget for this month is used up, so dembrane can't read this now."

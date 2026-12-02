@@ -190,6 +190,23 @@ run("portal uploads and audio routes", () => {
     expect(legacyRow?.consent_basis).toBe("client-managed");
     expect(legacyRow?.consent_accepted_at).toBeNull();
     expect(legacyRow?.consent_version).toBeNull();
+
+    // A notice-only card has no checkbox: the card version is kept, acceptance never is.
+    const noticeOnly = await post(`/api/participant/projects/${PROJECT}/conversations/initiate`, {
+      name: "NoticeOnly",
+      pin: "",
+      consent: { accepted: true, version: "2026-11-30" },
+    });
+    expect(noticeOnly.status).toBe(200);
+    const { id: noticeId } = (await noticeOnly.json()) as { id: string };
+    const [noticeRow] = await sql`
+      select consent_accepted_at, consent_version, consent_basis
+      from conversation
+      where id = ${noticeId}
+    `;
+    expect(noticeRow?.consent_basis).toBe("client-managed");
+    expect(noticeRow?.consent_version).toBe("2026-11-30");
+    expect(noticeRow?.consent_accepted_at).toBeNull();
   });
 
   test("replies: oldest first, only through the conversation's own project", async () => {

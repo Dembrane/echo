@@ -14,6 +14,36 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/billing.ts:50
+#~ msgid "error.billing.tax_id_required"
+#~ msgstr "Inserisci almeno uno tra i numeri di VAT, KvK o KBO."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:6
+#~ msgid "error.support.only_requester"
+#~ msgstr "Solo la persona che ha aperto questo ticket può modificare chi lo vede."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts:17
+#~ msgid "error.feedback.save_failed"
+#~ msgstr "Non siamo riusciti a inviare la tua segnalazione. Riprova."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts:9
+#~ msgid "error.feedback.message_required"
+#~ msgstr "Scrivi un breve messaggio sul problema."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts:21
+#~ msgid "error.feedback.too_many_attachments"
+#~ msgstr "Puoi aggiungere al massimo {max} screenshot."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts:13
+#~ msgid "error.feedback.message_too_long"
+#~ msgstr "Il tuo messaggio è troppo lungo. Accorcialo e invialo di nuovo."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/request.ts:5
 msgid "error.request.field_empty"
 msgstr "{field} non può essere vuoto. Compilalo o rimuovilo."
@@ -379,7 +409,7 @@ msgid "error.workspace.data_ownership_admin_only"
 msgstr "Solo un amministratore dell'organizzazione può cambiare la proprietà dei dati di questo spazio di lavoro."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/share_gate.ts:5
+#: src/lib/errors/messages/share_gate.ts:10
 msgid "error.share_gate.needs_org_admin"
 msgstr "Solo un amministratore o proprietario dell'organizzazione può impostare o modificare il nome dell'organizzatore."
 
@@ -1012,6 +1042,11 @@ msgstr "Questo tipo di risultato non può essere modificato."
 #: src/lib/errors/messages/participant.ts:13
 msgid "error.participant.token_invalid"
 msgstr "Questo link non corrisponde a questa conversazione. Apri di nuovo il link che hai ricevuto."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/share_gate.ts:5
+msgid "error.share_gate.awaiting_organiser"
+msgstr "Questo link non è ancora aperto. L'organizzatore lo sta ancora configurando. Riprova più tardi."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts:97

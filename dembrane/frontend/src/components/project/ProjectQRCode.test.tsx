@@ -5,6 +5,7 @@ import { MantineProvider } from "@mantine/core";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
 	cleanup,
+	configure,
 	fireEvent,
 	render,
 	screen,
@@ -14,12 +15,15 @@ import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { ProjectQRCode } from "./ProjectQRCode";
 
+// The unlock box loads Mantine's modal and the legal snapshot; 1s is too tight on a busy runner.
+configure({ asyncUtilTimeout: 5000 });
+
 vi.mock("@/components/auth/hooks", () => ({
 	useCurrentUser: () => ({ data: { email: "host@example.org" } }),
 }));
 
 vi.mock("@/components/common/Toaster", () => ({
-	toast: { success: vi.fn(), error: vi.fn() },
+	toast: { error: vi.fn(), success: vi.fn() },
 }));
 
 vi.mock("@/components/error/notifyError", () => ({
@@ -92,10 +96,10 @@ describe("ProjectQRCode share gate", () => {
 	it("shows a locked overlay without exposing any participant link while is_share_gate_pending is true", () => {
 		const { container } = renderQr({
 			id: "p1",
-			name: "Town hall",
-			language: "en",
 			is_conversation_allowed: true,
 			is_share_gate_pending: true,
+			language: "en",
+			name: "Town hall",
 		});
 
 		expect(screen.getByTestId("share-gate-locked")).toBeTruthy();
@@ -112,22 +116,22 @@ describe("ProjectQRCode share gate", () => {
 				if (url.includes("/bff")) {
 					return new Response(
 						JSON.stringify({
-							legal_basis: null,
-							privacy_policy_url: null,
 							_legal: {
 								effective: {
-									legal_basis: "client-managed",
-									privacy_policy_url: null,
+									legal_basis: "consent",
+									privacy_policy_url: "https://example.org/privacy",
 								},
 								organiser_name: null,
 							},
+							legal_basis: null,
+							privacy_policy_url: null,
 						}),
-						{ status: 200, headers: { "Content-Type": "application/json" } },
+						{ headers: { "Content-Type": "application/json" }, status: 200 },
 					);
 				}
 				return new Response(
 					JSON.stringify({ id: "p1", is_share_gate_pending: false }),
-					{ status: 200, headers: { "Content-Type": "application/json" } },
+					{ headers: { "Content-Type": "application/json" }, status: 200 },
 				);
 			},
 		);
@@ -135,10 +139,10 @@ describe("ProjectQRCode share gate", () => {
 
 		renderQr({
 			id: "p1",
-			name: "Town hall",
-			language: "en",
 			is_conversation_allowed: true,
 			is_share_gate_pending: true,
+			language: "en",
+			name: "Town hall",
 		});
 
 		fireEvent.click(screen.getByTestId("share-gate-unlock-button"));
@@ -146,12 +150,19 @@ describe("ProjectQRCode share gate", () => {
 			await screen.findByText(/Before you share with participants/i),
 		).toBeTruthy();
 
-		const input = screen.getByTestId("share-gate-host-name");
+		// The form appears once the project's legal details have loaded.
+		const input = await screen.findByTestId("share-gate-host-name");
 		fireEvent.change(input, { target: { value: "City of Utrecht" } });
 
-		expect(screen.getByTestId("share-gate-preview").textContent).toContain(
-			"City of Utrecht is responsible for how your data is used in this project. dembrane processes your conversation on their behalf.",
+		// The consent card's own words, exactly as the portal shows them.
+		expect(screen.getByTestId("share-gate-preview").textContent).toBe(
+			"City of Utrecht is responsible for how your data is used in this session. dembrane processes your conversation on their behalf.",
 		);
+		expect(
+			screen.getByLabelText(
+				"I consent to my conversation being recorded and processed.",
+			),
+		).toBeTruthy();
 
 		fireEvent.click(screen.getByTestId("share-gate-submit"));
 
@@ -168,6 +179,54 @@ describe("ProjectQRCode share gate", () => {
 		});
 	});
 
+	it("previews the card of the basis being chosen: a notice names no host", async () => {
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(
+				async () =>
+					new Response(
+						JSON.stringify({
+							_legal: {
+								effective: {
+									legal_basis: "consent",
+									privacy_policy_url: "https://example.org/privacy",
+								},
+								organiser_name: null,
+							},
+							legal_basis: null,
+							privacy_policy_url: null,
+						}),
+						{ headers: { "Content-Type": "application/json" }, status: 200 },
+					),
+			),
+		);
+		renderQr({
+			id: "p1",
+			is_conversation_allowed: true,
+			is_share_gate_pending: true,
+			language: "en",
+			name: "Town hall",
+		});
+		fireEvent.click(screen.getByTestId("share-gate-unlock-button"));
+		fireEvent.change(await screen.findByTestId("share-gate-host-name"), {
+			target: { value: "City of Utrecht" },
+		});
+		fireEvent.click(screen.getByTestId("share-gate-legal-toggle"));
+		fireEvent.click(
+			await screen.findByRole("radio", { name: /client-managed/i }),
+		);
+		expect(screen.getByTestId("share-gate-preview").textContent).toBe(
+			"The organiser is responsible for how your data is used in this session. dembrane processes your conversation on their behalf.",
+		);
+		expect(screen.queryByTestId("share-gate-preview-checkbox")).toBeNull();
+		// The name still confirms the org, but this card does not show it.
+		expect(
+			screen.getByText(
+				'Confirms your organisation\'s name. With this legal basis, participants read "the organiser" instead.',
+			),
+		).toBeTruthy();
+	});
+
 	it("shows an inline alert when the backend returns 403 share_gate.needs_org_admin", async () => {
 		const fetchMock = vi.fn(
 			async (input: RequestInfo | URL, _init?: RequestInit) => {
@@ -175,8 +234,6 @@ describe("ProjectQRCode share gate", () => {
 				if (url.includes("/bff")) {
 					return new Response(
 						JSON.stringify({
-							legal_basis: null,
-							privacy_policy_url: null,
 							_legal: {
 								effective: {
 									legal_basis: "client-managed",
@@ -184,8 +241,10 @@ describe("ProjectQRCode share gate", () => {
 								},
 								organiser_name: null,
 							},
+							legal_basis: null,
+							privacy_policy_url: null,
 						}),
-						{ status: 200, headers: { "Content-Type": "application/json" } },
+						{ headers: { "Content-Type": "application/json" }, status: 200 },
 					);
 				}
 				return new Response(
@@ -194,7 +253,7 @@ describe("ProjectQRCode share gate", () => {
 						detail:
 							"Only an organisation admin or owner can confirm the host name.",
 					}),
-					{ status: 403, headers: { "Content-Type": "application/json" } },
+					{ headers: { "Content-Type": "application/json" }, status: 403 },
 				);
 			},
 		);
@@ -202,10 +261,10 @@ describe("ProjectQRCode share gate", () => {
 
 		renderQr({
 			id: "p1",
-			name: "Town hall",
-			language: "en",
 			is_conversation_allowed: true,
 			is_share_gate_pending: true,
+			language: "en",
+			name: "Town hall",
 		});
 
 		fireEvent.click(screen.getByTestId("share-gate-unlock-button"));
@@ -217,13 +276,69 @@ describe("ProjectQRCode share gate", () => {
 		expect(await screen.findByTestId("share-gate-admin-error")).toBeTruthy();
 	});
 
+	it("shows a workspace-named organiser read-only and unlocks without renaming the org", async () => {
+		const fetchMock = vi.fn(
+			async (input: RequestInfo | URL, _init?: RequestInit) => {
+				const url = String(input);
+				if (url.includes("/bff")) {
+					return new Response(
+						JSON.stringify({
+							_legal: {
+								effective: {
+									legal_basis: "client-managed",
+									privacy_policy_url: null,
+								},
+								organiser_from_workspace: true,
+								organiser_name: "City of Utrecht",
+							},
+							legal_basis: null,
+							privacy_policy_url: null,
+						}),
+						{ headers: { "Content-Type": "application/json" }, status: 200 },
+					);
+				}
+				return new Response(
+					JSON.stringify({ id: "p1", is_share_gate_pending: false }),
+					{ headers: { "Content-Type": "application/json" }, status: 200 },
+				);
+			},
+		);
+		vi.stubGlobal("fetch", fetchMock);
+
+		renderQr({
+			id: "p1",
+			is_conversation_allowed: true,
+			is_share_gate_pending: true,
+			language: "en",
+			name: "Town hall",
+		});
+
+		fireEvent.click(screen.getByTestId("share-gate-unlock-button"));
+		const input = (await screen.findByTestId(
+			"share-gate-host-name",
+		)) as HTMLInputElement;
+		expect(input.value).toBe("City of Utrecht");
+		expect(input.readOnly).toBe(true);
+
+		fireEvent.click(screen.getByTestId("share-gate-submit"));
+		await waitFor(() => {
+			const postCall = fetchMock.mock.calls.find(([url]) =>
+				String(url).includes("/v2/projects/p1/share-gate"),
+			);
+			expect(postCall).toBeTruthy();
+			expect(JSON.parse(String((postCall?.[1] as RequestInit).body))).toEqual(
+				{},
+			);
+		});
+	});
+
 	it("renders the live QR share controls once is_share_gate_pending is false", () => {
 		renderQr({
 			id: "p1",
-			name: "Town hall",
-			language: "en",
 			is_conversation_allowed: true,
 			is_share_gate_pending: false,
+			language: "en",
+			name: "Town hall",
 		});
 
 		expect(screen.queryByTestId("share-gate-locked")).toBeNull();

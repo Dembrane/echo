@@ -25,11 +25,12 @@ vi.mock("@/portal/components/start/ParticipantOnboardingCards", () => ({
 }));
 const project = vi.hoisted(() => ({
 	current: { id: "p-1", is_ai_available: true, is_taking_recordings: false },
+	error: null as unknown,
 }));
 vi.mock("@/portal/hooks/useParticipantProjectById", () => ({
 	useParticipantProjectById: () => ({
-		data: project.current,
-		error: null,
+		data: project.error ? undefined : project.current,
+		error: project.error,
 		isLoading: false,
 	}),
 }));
@@ -55,6 +56,7 @@ afterEach(() => {
 	cleanup();
 	sessionStorage.clear();
 	clearAllParticipantTokens();
+	project.error = null;
 	project.current = {
 		id: "p-1",
 		is_ai_available: true,
@@ -126,4 +128,29 @@ it("clears leftover participant tokens when starting a new session", () => {
 	setParticipantToken("c-previous", "p1.old.sig");
 	renderStart("/p-1/start?mode=text");
 	expect(getParticipantToken("c-previous")).toBeNull();
+});
+
+const apiError = (code: string) =>
+	Object.assign(new Error("Forbidden"), {
+		isAxiosError: true,
+		response: { data: { code }, status: 403 },
+	});
+
+it("tells participants a held link is not open yet, under the portal logo", async () => {
+	project.error = apiError("share_gate.awaiting_organiser");
+	renderStart();
+	expect(
+		(await screen.findByTestId("portal-not-open-yet")).textContent,
+	).toContain(
+		"This link is not open yet. The organiser is still setting it up.",
+	);
+	expect(screen.getByTestId("logo")).toBeTruthy();
+	expect(screen.queryByTestId("portal-error-alert")).toBeNull();
+});
+
+it("keeps the support message for other load errors", async () => {
+	project.error = apiError("project.not_found");
+	renderStart();
+	expect(await screen.findByTestId("portal-error-alert")).toBeTruthy();
+	expect(screen.queryByTestId("portal-not-open-yet")).toBeNull();
 });

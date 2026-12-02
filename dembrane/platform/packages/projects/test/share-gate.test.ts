@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { ForbiddenError } from "@dembrane/core";
 import type { Signed } from "@dembrane/http";
-import { admitsParticipants, initialShareGatePending, organiserName } from "../src/legal";
+import { admitsParticipants, organiserName, shareGateHeld } from "../src/legal";
 import { completeShareGate, PROJECT_UPDATE_FIELDS, type ProjectDeps } from "../src/projects";
 
 describe("organiserName", () => {
@@ -42,18 +42,69 @@ describe("organiserName", () => {
   });
 });
 
-describe("initialShareGatePending", () => {
-  test("is true when org exists and name_confirmed_at is null", () => {
-    expect(initialShareGatePending({ name_confirmed_at: null })).toBe(true);
+describe("shareGateHeld", () => {
+  const consentWs = {
+    data_owner_org_name: null,
+    usage_context: "internal",
+    legal_basis: "consent",
+  };
+  const unconfirmed = { name_confirmed_at: null };
+
+  test("holds a consent project while the org name is unconfirmed", () => {
+    expect(shareGateHeld({ workspace: consentWs, org: unconfirmed }, null)).toBe(true);
   });
 
-  test("is false when org has confirmed its name", () => {
-    expect(initialShareGatePending({ name_confirmed_at: "2026-11-30T10:00:00Z" })).toBe(false);
+  test("never holds a notice-only basis: the card names no host", () => {
+    const ws = { ...consentWs, legal_basis: "client-managed" };
+    expect(shareGateHeld({ workspace: ws, org: unconfirmed }, null)).toBe(false);
+    expect(
+      shareGateHeld({ workspace: ws, org: unconfirmed }, { legal_basis: "dembrane-events" }),
+    ).toBe(false);
+    expect(
+      shareGateHeld({ workspace: { ...consentWs, legal_basis: null }, org: unconfirmed }, null),
+    ).toBe(false);
+  });
+
+  test("follows the cascade: a project override or the legacy owner can make it consent", () => {
+    const ws = { ...consentWs, legal_basis: null };
+    expect(shareGateHeld({ workspace: ws, org: unconfirmed }, { legal_basis: "consent" })).toBe(
+      true,
+    );
+    expect(
+      shareGateHeld({ workspace: ws, org: unconfirmed, owner: { legal_basis: "consent" } }, null),
+    ).toBe(true);
+    expect(
+      shareGateHeld({ workspace: consentWs, org: unconfirmed }, { legal_basis: "client-managed" }),
+    ).toBe(false);
+  });
+
+  test("is false once the org has confirmed its name", () => {
+    expect(
+      shareGateHeld(
+        { workspace: consentWs, org: { name_confirmed_at: "2026-11-30T10:00:00Z" } },
+        null,
+      ),
+    ).toBe(false);
+  });
+
+  test("is false when an external-client workspace names the organiser", () => {
+    expect(
+      shareGateHeld(
+        {
+          workspace: {
+            ...consentWs,
+            data_owner_org_name: "City of Utrecht",
+            usage_context: "external",
+          },
+          org: unconfirmed,
+        },
+        null,
+      ),
+    ).toBe(false);
   });
 
   test("is false for legacy projects with no org", () => {
-    expect(initialShareGatePending(null)).toBe(false);
-    expect(initialShareGatePending(undefined)).toBe(false);
+    expect(shareGateHeld({ workspace: null, org: null }, { legal_basis: "consent" })).toBe(false);
   });
 });
 
@@ -86,6 +137,7 @@ describe("completeShareGate", () => {
     orgConfirmedAt: string | null;
     orgName?: string;
     canManageSettings?: boolean;
+    workspace?: { data_owner_org_name: string | null; usage_context: string };
   }) {
     const state = {
       org: {
@@ -112,8 +164,7 @@ describe("completeShareGate", () => {
         workspace: {
           id: "ws-1",
           org_id: "org-1",
-          data_owner_org_name: null,
-          usage_context: "internal",
+          ...(opts.workspace ?? { data_owner_org_name: null, usage_context: "internal" }),
         },
         org: state.org,
         owner: null,
@@ -238,5 +289,25 @@ describe("completeShareGate", () => {
       new Set(["host_name"]),
     );
     expect(state.project.is_share_gate_pending).toBe(false);
+  });
+
+  test("an external-client workspace unlocks without requiring or renaming the org", async () => {
+    const { deps, state, renamed } = makeDeps({
+      orgRole: "member",
+      orgConfirmedAt: null,
+      workspace: { data_owner_org_name: "City of Utrecht", usage_context: "external" },
+    });
+    const out = await completeShareGate(
+      deps,
+      who,
+      "11111111-1111-4111-8111-111111111111",
+      { host_name: "City of Utrecht", legal_basis: null, privacy_policy_url: null },
+      new Set(["host_name"]),
+    );
+    expect(renamed).toEqual([]);
+    expect(state.org.name).toBe("Alex's Organisation");
+    expect(state.project.is_share_gate_pending).toBe(false);
+    expect(out._legal.organiser_name).toBe("City of Utrecht");
+    expect(out._legal.organiser_from_workspace).toBe(true);
   });
 });

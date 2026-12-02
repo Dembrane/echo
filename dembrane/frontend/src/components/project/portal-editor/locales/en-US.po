@@ -14,6 +14,16 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
+#. js-lingui-explicit-id
+#: src/components/project/portal-editor/sections/verify.tsx:347
+#~ msgid "dashboard.dembrane.verify.beta"
+#~ msgstr "Beta"
+
+#. js-lingui-explicit-id
+#: src/components/project/portal-editor/sections/explore.tsx:39
+#~ msgid "dashboard.dembrane.concrete.beta"
+#~ msgstr "Beta"
+
 #: src/components/project/portal-editor/sectionLabels.ts:31
 msgid "A question from dembrane, when a group asks for one, to go deeper."
 msgstr "A question from dembrane, when a group asks for one, to go deeper."
@@ -109,6 +119,14 @@ msgstr "Beta"
 #: src/components/project/portal-editor/sections/explore.tsx:19
 msgid "Brainstorm ideas"
 msgstr "Brainstorm ideas"
+
+#: src/components/project/brief/ProjectBriefRoute.tsx:58
+#~ msgid "Brief"
+#~ msgstr "Brief"
+
+#: src/components/project/portal-editor/sections/verify.tsx:404
+#~ msgid "Change the key terms in Brief"
+#~ msgstr "Change the key terms in Brief"
 
 #: src/components/project/portal-editor/sections/verify.tsx:399
 msgid "Change the key terms in the project brief"
@@ -524,6 +542,10 @@ msgstr "Switching it off comes with a paid plan."
 #: src/components/project/portal-editor/sections/about.tsx:195
 msgid "Tags"
 msgstr "Tags"
+
+#: src/components/project/portal-editor/sections/finish.tsx:191
+#~ msgid "Thank you for participating!"
+#~ msgstr "Thank you for participating!"
 
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:35
 msgid "Thank you page"

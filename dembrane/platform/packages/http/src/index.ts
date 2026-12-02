@@ -28,7 +28,14 @@ export interface Signed extends Principal {
 
 /** Per-request values every route can read; set by the API's middleware. */
 export type Env = {
-  Variables: { requestId: string; logger: Logger; principal: Signed | null; clientIp: string };
+  Variables: {
+    requestId: string;
+    logger: Logger;
+    principal: Signed | null;
+    /** The signed-in account's address, set with the principal. */
+    sessionEmail: string;
+    clientIp: string;
+  };
 };
 
 export type Ctx = Context<Env>;

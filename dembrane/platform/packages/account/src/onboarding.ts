@@ -1,7 +1,6 @@
 import { NotFoundError } from "@dembrane/core";
 import type { Signed } from "@dembrane/http";
 import { seedBestPracticesJob } from "@dembrane/samples/jobs";
-import { isDefaultOrgName } from "@dembrane/tenancy";
 import { type InviteCtx, notifyWorkspaceJoin, onboardedUser } from "./invites/accept";
 import { grantInviteProjectShare, isOutsider } from "./invites/membership";
 import { withOrgCreateLock } from "./invites/storage";
@@ -146,11 +145,18 @@ export async function completeOnboarding(
       let id = await tx.ownedOrgId(userId);
       if (!id) {
         // A code sign-in has no name to suggest one, so an unnamed org is named after the email.
-        // Prefilled defaults ("<name>'s Organisation", "My Organisation") stay unconfirmed so
-        // the pre-share gate still arms until the host confirms who is hosting their project.
+        // A name onboarding filled in by itself stays unconfirmed, so the pre-share gate arms
+        // until the host says who is hosting; a name the person typed counts as confirmed.
         const explicitName = body.org_name?.trim() || null;
-        const name = explicitName ?? defaultOrgName(email ?? profile?.email ?? "");
-        const nameConfirmedAt = explicitName && !isDefaultOrgName(explicitName) ? now : null;
+        const fallbackEmail = email ?? profile?.email ?? "";
+        const name = explicitName ?? defaultOrgName(fallbackEmail);
+        const typed =
+          explicitName &&
+          !isPrefilledOrgName(explicitName, {
+            firstName: profile?.firstName ?? null,
+            email: fallbackEmail,
+          });
+        const nameConfirmedAt = typed ? now : null;
         id = await tx.createOrg({ name, createdBy: userId, nameConfirmedAt }, now);
         await tx.createMembership("org", { orgId: id, userId, role: "owner" }, now);
       }
@@ -385,6 +391,16 @@ async function notifyStaff(
       context: `onboarding follow-up / ${me.id}`,
     });
   }
+}
+
+/** The names onboarding suggests: the dashboard's "<first name>'s Organisation" and our own defaults. */
+export function isPrefilledOrgName(
+  name: string,
+  who: { firstName: string | null; email: string },
+): boolean {
+  const n = name.trim();
+  if (n === defaultOrgName(who.email) || n === "My Organisation") return true;
+  return Boolean(who.firstName && n === `${who.firstName}'s Organisation`);
 }
 
 /** "jane's Organisation" for jane@acme.com. */

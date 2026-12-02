@@ -8,10 +8,11 @@ export { generateReport, notifyReportSubscribers, projectJobs } from "./jobs";
 export {
   admitsParticipants,
   effectiveLegalBasis,
-  initialShareGatePending,
   isExternalClient,
   type OrganiserCascade,
   organiserName,
+  refreshShareGates,
+  shareGateHeld,
 } from "./legal";
 export { REPORT_PROGRESS_CHANNEL } from "./progress";
 export {

@@ -885,9 +885,9 @@ msgstr "{pickedCount, plural, one {Zaměřeno na # rozhovor} few {Zaměřeno na 
 msgid "{pickedCount, plural, one {Using # conversation} other {Using # conversations}}"
 msgstr "{pickedCount, plural, one {Využívá se # rozhovor} few {Využívají se # rozhovory} other {Využívá se # rozhovorů}}"
 
-#: src/components/project/ShareGateModal.tsx:200
-msgid "{previewName} is responsible for how your data is used in this project. dembrane processes your conversation on their behalf."
-msgstr "{previewName} odpovídá za to, jak jsou vaše údaje v tomto projektu použity. dembrane zpracovává váš rozhovor jejich jménem."
+#: src/components/project/ShareGateModal.tsx:235
+#~ msgid "{previewName} is responsible for how your data is used in this project. dembrane processes your conversation on their behalf."
+#~ msgstr "{previewName} odpovídá za to, jak jsou vaše údaje v tomto projektu použity. dembrane zpracovává váš rozhovor jejich jménem."
 
 #: src/components/results/resultContent.ts:262
 msgid "{quotes, plural, one {# quote from {name}} other {# quotes from {name}}}"
@@ -1281,6 +1281,7 @@ msgstr "a workspace"
 
 #: src/features/support/staff/TicketPanes.tsx:1216
 #: src/features/sidebar/views/project/ProjectPortalView.tsx:21
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:80
 msgid "About"
 msgstr "Údaje"
 
@@ -1348,6 +1349,8 @@ msgstr "Podmínky přijaty"
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:727
 #: src/routes/project/CreateProjectRoute.tsx:728
 #: src/features/sidebar/views/project/ProjectSettingsView.tsx:26
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:56
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:341
 #: src/components/project/ProjectUsageAndSharing.tsx:217
 msgid "Access"
 msgstr "Access"
@@ -1407,6 +1410,7 @@ msgstr "Account"
 #: src/routes/settings/UserSettingsRoute.tsx:70
 #: src/features/sidebar/views/user/UserSettingsView.tsx:18
 #: src/features/sidebar/hooks/useSearchHits.ts:84
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:90
 msgid "Account & security"
 msgstr "Account & security"
 
@@ -1444,6 +1448,10 @@ msgstr "Účet byl nastaven na spravovanou fakturaci."
 msgid "Account set to managed."
 msgstr "Účet byl nastaven jako spravovaný."
 
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:39
+msgid "Accounts"
+msgstr "Účty"
+
 #: src/routes/admin/AiCostsPanel.tsx:667
 msgid "Accounts and providers"
 msgstr "Účty a poskytovatelé"
@@ -1457,8 +1465,8 @@ msgid "Accounts with AI calls"
 msgstr "Účty s voláními AI"
 
 #: src/components/settings/AuditLogsCard.tsx:259
-msgid "Action by"
-msgstr "Autor akce"
+#~ msgid "Action by"
+#~ msgstr "Autor akce"
 
 #: src/features/sidebar/views/InboxView.tsx:486
 #: src/components/inbox/Inbox.tsx:458
@@ -1466,8 +1474,8 @@ msgid "Action needed"
 msgstr "Action needed"
 
 #: src/components/settings/AuditLogsCard.tsx:240
-msgid "Action on"
-msgstr "Objekt akce"
+#~ msgid "Action on"
+#~ msgstr "Objekt akce"
 
 #: src/components/project/ProjectDangerZone.tsx:87
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:930
@@ -1782,6 +1790,7 @@ msgid "Admin"
 msgstr "Admin"
 
 #: src/features/sidebar/views/user/UserHomeView.tsx:147
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:217
 msgid "Admin dashboard"
 msgstr "Admin dashboard"
 
@@ -1804,6 +1813,7 @@ msgid "Admins can reach every workspace in this organisation. Members and extern
 msgstr "Admins can reach every workspace in this organisation. Members and externals only see the workspaces they've been given access to."
 
 #: src/features/sidebar/views/project/ProjectSettingsView.tsx:42
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:344
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:882
 msgid "Advanced"
 msgstr "Pokročilé"
@@ -1882,6 +1892,7 @@ msgid "AI budget used up"
 msgstr "Rozpočet na AI byl vyčerpán"
 
 #: src/routes/admin/AiCostsPanel.tsx:590
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:40
 msgid "AI costs"
 msgstr "Náklady na AI"
 
@@ -1922,12 +1933,12 @@ msgid "All {total} texts translated into {language}"
 msgstr "Všech {total} textů přeloženo do jazyka {language}"
 
 #: src/components/settings/AuditLogsCard.tsx:419
-msgid "All actions"
-msgstr "All actions"
+#~ msgid "All actions"
+#~ msgstr "All actions"
 
 #: src/components/settings/AuditLogsCard.tsx:437
-msgid "All collections"
-msgstr "All collections"
+#~ msgid "All collections"
+#~ msgstr "All collections"
 
 #: src/components/results/curate/ArgumentsTab.tsx:245
 #: src/components/conversation/ConversationLinks.tsx:78
@@ -2116,7 +2127,7 @@ msgstr "E-mailové upozornění bude odesláno {participantCount, plural, one {#
 msgid "An email notification will be sent to participants. Do you want to proceed?"
 msgstr "Účastníkům bude odesláno e-mailové upozornění. Chcete pokračovat?"
 
-#: src/portal/routes/ParticipantStart.tsx:90
+#: src/portal/routes/ParticipantStart.tsx:129
 msgid "An error occurred while loading the portal. Please contact the support team."
 msgstr "Při načítání portálu došlo k chybě. Kontaktujte prosím tým podpory."
 
@@ -2316,6 +2327,7 @@ msgstr "Cokoli, co chcete dodat"
 #: src/routes/project/present/PresentRoute.tsx:140
 #: src/features/sidebar/views/user/UserSettingsView.tsx:28
 #: src/features/sidebar/hooks/useSearchHits.ts:86
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:91
 msgid "Appearance"
 msgstr "Appearance"
 
@@ -2471,6 +2483,7 @@ msgid "Arranged with dembrane"
 msgstr "Sjednáno s dembrane"
 
 #: src/features/sidebar/views/project/ProjectHomeView.tsx:89
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:59
 msgid "Ask"
 msgstr "Ask"
 
@@ -2560,6 +2573,7 @@ msgstr "Přiřazeno"
 #: src/features/support/labels.ts:22
 #: src/features/support/labels.ts:24
 #: src/features/sidebar/views/user/UserSettingsView.tsx:33
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:92
 msgid "Assistant"
 msgstr "Asistent"
 
@@ -2660,16 +2674,16 @@ msgid "Audio was coming in but stopped. They may have lost connection or locked 
 msgstr "Zvuk přicházel, ale přestal. Účastníci možná ztratili spojení nebo zamkli telefon."
 
 #: src/components/settings/AuditLogsCard.tsx:364
-msgid "Audit logs"
-msgstr "Audit logs"
+#~ msgid "Audit logs"
+#~ msgstr "Audit logs"
 
 #: src/components/settings/AuditLogsCard.tsx:342
-msgid "Audit logs exported to CSV"
-msgstr "Audit logs exported to CSV"
+#~ msgid "Audit logs exported to CSV"
+#~ msgstr "Audit logs exported to CSV"
 
 #: src/components/settings/AuditLogsCard.tsx:343
-msgid "Audit logs exported to JSON"
-msgstr "Audit logs exported to JSON"
+#~ msgid "Audit logs exported to JSON"
+#~ msgstr "Audit logs exported to JSON"
 
 #: src/routes/auth/Login.tsx:602
 #: src/components/settings/TwoFactorSettingsCard.tsx:224
@@ -2717,6 +2731,10 @@ msgstr "Automaticky vybírejte relevantní rozhovory pro vaši otázku."
 msgid "Automatically send conversation data to your other tools and services when events occur."
 msgstr "Automatically send conversation data to your other tools and services when events occur."
 
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:65
+msgid "Automation"
+msgstr "Automatizace"
+
 #: src/components/workspace/FeatureGate.tsx:162
 msgid "Available on a paid plan"
 msgstr "K dispozici v placeném tarifu"
@@ -2757,7 +2775,7 @@ msgstr "Back"
 
 #. js-lingui-explicit-id
 #: src/portal/layout/ParticipantHeader.tsx:94
-#: src/portal/components/start/ParticipantOnboardingCards.tsx:458
+#: src/portal/components/start/ParticipantOnboardingCards.tsx:463
 msgid "participant.button.back"
 msgstr "Back"
 
@@ -2838,7 +2856,7 @@ msgstr "Než skončíte"
 msgid "Before you send"
 msgstr "Než odešlete"
 
-#: src/components/project/ShareGateModal.tsx:174
+#: src/components/project/ShareGateModal.tsx:80
 msgid "Before you share with participants"
 msgstr "Než odkaz nasdílíte účastníkům"
 
@@ -2908,6 +2926,9 @@ msgstr "Účtováno v rámci tarifu vaší organizace, společně s ostatními p
 #: src/lib/roles.ts:13
 #: src/features/support/labels.ts:31
 #: src/features/sidebar/views/org/OrgSettingsView.tsx:49
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:49
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:96
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:107
 #: src/components/invite/RoleSelect.tsx:48
 msgid "Billing"
 msgstr "Billing"
@@ -3061,7 +3082,7 @@ msgstr "Odkud přišel"
 #: src/components/results/ResultItem.tsx:432
 #: src/components/results/ReasonPrompt.tsx:180
 #: src/components/results/ReasonPrompt.tsx:236
-#: src/components/project/ShareGateModal.tsx:307
+#: src/components/project/ShareGateModal.tsx:337
 #: src/components/project/ProjectSharingModal.tsx:319
 #: src/components/project/ProjectSharingModal.tsx:523
 #: src/components/project/ProjectDangerZone.tsx:168
@@ -3178,6 +3199,7 @@ msgstr "Cannot reschedule within 10 minutes of the scheduled time"
 #: src/routes/project/canvas/CanvasRoute.tsx:415
 #: src/routes/project/canvas/CanvasRoute.tsx:526
 #: src/routes/project/canvas/CanvasRoute.tsx:542
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:319
 msgid "Canvas"
 msgstr "Canvas"
 
@@ -3724,8 +3746,8 @@ msgid "Collecting people's stories without you being there, like an audio-based 
 msgstr "Sběr příběhů od lidí bez vaší přítomnosti, podobně jako audio dotazník."
 
 #: src/components/settings/AuditLogsCard.tsx:195
-msgid "Collection"
-msgstr "Collection"
+#~ msgid "Collection"
+#~ msgstr "Collection"
 
 #. placeholder {0}: collisionRadius.toFixed(1)
 #: src/components/map/renderers/LocalMapGraph.tsx:1334
@@ -3873,6 +3895,10 @@ msgstr "Potvrďte své heslo"
 msgid "Confirm your password to generate a new secret for your authenticator app."
 msgstr "Confirm your password to generate a new secret for your authenticator app."
 
+#: src/components/project/ShareGateModal.tsx:204
+msgid "Confirms your organisation's name. With this legal basis, participants read \"the organiser\" instead."
+msgstr "Potvrzuje název vaší organizace. S tímto právním základem účastníci místo něj čtou \"the organiser\"."
+
 #: src/components/agent-access/AgentAccessSection.tsx:175
 msgid "Connect"
 msgstr "Připojit"
@@ -3984,7 +4010,7 @@ msgid "participant.verify.instructions.button.next"
 msgstr "Pokračovat"
 
 #. js-lingui-explicit-id
-#: src/portal/components/start/ParticipantOnboardingCards.tsx:476
+#: src/portal/components/start/ParticipantOnboardingCards.tsx:481
 msgid "participant.button.next"
 msgstr "Pokračovat"
 
@@ -4015,6 +4041,7 @@ msgstr "conversation"
 #: src/features/support/staff/TicketPanes.tsx:262
 #: src/features/support/staff/TicketPanes.tsx:1436
 #: src/features/sidebar/hooks/useSearchHits.ts:226
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:60
 #: src/components/results/curate/ArgumentsTab.tsx:236
 #: src/components/map/attributes.ts:422
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:431
@@ -4110,6 +4137,7 @@ msgid "conversations"
 msgstr "conversations"
 
 #: src/features/sidebar/views/project/ProjectHomeView.tsx:97
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:61
 #: src/components/workspace/OrganisationProjectsTable.tsx:225
 #: src/components/report/ReportTimeline.tsx:302
 #: src/components/project/ProjectUsageAndSharing.tsx:471
@@ -4299,6 +4327,10 @@ msgstr "Could not load the rollup. Check auth and backend logs."
 msgid "Could not load this project's goal."
 msgstr "Cíl tohoto projektu se nepodařilo načíst."
 
+#: src/components/project/ShareGateModal.tsx:93
+msgid "Could not load this project's host details. Try again."
+msgstr "Údaje o hostiteli tohoto projektu se nepodařilo načíst. Zkuste to znovu."
+
 #: src/routes/project/chat/NewChatRoute.tsx:461
 msgid "Could not open the conversation list. Try again."
 msgstr "Could not open the conversation list. Try again."
@@ -4470,7 +4502,7 @@ msgstr "Create password"
 #: src/routes/project/CreateProjectRoute.tsx:777
 #: src/features/sidebar/views/workspace/WorkspaceHomeView.tsx:78
 #: src/features/sidebar/views/workspace/WorkspaceHomeView.tsx:82
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:249
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:251
 msgid "Create project"
 msgstr "Create project"
 
@@ -4498,6 +4530,7 @@ msgstr "Vytvořit nastavení hlasu"
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:427
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:788
 #: src/routes/organisation/OrganisationRoute.tsx:1488
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:101
 msgid "Create workspace"
 msgstr "Create workspace"
 
@@ -4615,6 +4648,7 @@ msgid "Danger"
 msgstr "Danger"
 
 #: src/features/sidebar/views/workspace/WorkspaceSettingsView.tsx:63
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:50
 msgid "Danger zone"
 msgstr "Danger zone"
 
@@ -5099,6 +5133,7 @@ msgid "Documentation"
 msgstr "Documentation"
 
 #: src/features/sidebar/views/org/OrgHomeView.tsx:144
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:97
 msgid "Documents"
 msgstr "Dokumenty"
 
@@ -5142,8 +5177,8 @@ msgid "Download all transcripts"
 msgstr "Download all transcripts"
 
 #: src/components/settings/AuditLogsCard.tsx:395
-msgid "Download as"
-msgstr "Download as"
+#~ msgid "Download as"
+#~ msgstr "Download as"
 
 #: src/routes/project/report/ProjectReportRoute.tsx:1015
 msgid "Download as PDF"
@@ -5238,7 +5273,7 @@ msgstr "Elektronická faktura"
 msgid "e.g. \"Focus on sustainability themes\" or \"What do participants think about the new policy?\""
 msgstr "e.g. \"Focus on sustainability themes\" or \"What do participants think about the new policy?\""
 
-#: src/components/project/ShareGateModal.tsx:183
+#: src/components/project/ShareGateModal.tsx:207
 msgid "e.g. City of Utrecht or Community Health Team"
 msgstr "např. Město Utrecht nebo Komunitní zdravotní tým"
 
@@ -5565,7 +5600,7 @@ msgstr "Enter a valid code to turn off two-factor authentication."
 msgid "Enter a valid email address"
 msgstr "Enter a valid email address"
 
-#: src/components/project/ShareGateModal.tsx:264
+#: src/components/project/ShareGateModal.tsx:295
 msgid "Enter a valid link starting with http:// or https:// (up to 255 characters)."
 msgstr "Zadejte platný odkaz začínající http:// nebo https:// (nejvýše 255 znaků)."
 
@@ -5787,6 +5822,7 @@ msgid "participant.button.refine.explore"
 msgstr "Explore"
 
 #: src/features/sidebar/views/project/ProjectPortalView.tsx:22
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:81
 #: src/components/project/PortalSettingsOverview.tsx:126
 msgid "Explore"
 msgstr "Explore"
@@ -5812,7 +5848,8 @@ msgid "Exploring"
 msgstr "Prozkoumávání"
 
 #: src/features/sidebar/views/project/ProjectSettingsView.tsx:36
-#: src/components/settings/AuditLogsCard.tsx:390
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:62
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:343
 #: src/components/project/ProjectExportSection.tsx:18
 msgid "Export"
 msgstr "Export"
@@ -6100,24 +6137,24 @@ msgid "Filter and sort"
 msgstr "Filtrovat a řadit"
 
 #: src/components/settings/AuditLogsCard.tsx:428
-msgid "Filter audit logs by action"
-msgstr "Filter audit logs by action"
+#~ msgid "Filter audit logs by action"
+#~ msgstr "Filter audit logs by action"
 
 #: src/components/settings/AuditLogsCard.tsx:446
-msgid "Filter audit logs by collection"
-msgstr "Filter audit logs by collection"
+#~ msgid "Filter audit logs by collection"
+#~ msgstr "Filter audit logs by collection"
 
 #: src/components/settings/AuditLogsCard.tsx:417
-msgid "Filter by action"
-msgstr "Filter by action"
+#~ msgid "Filter by action"
+#~ msgstr "Filter by action"
 
 #: src/features/support/staff/InboxPanel.tsx:444
 msgid "Filter by category"
 msgstr "Filtrovat podle kategorie"
 
 #: src/components/settings/AuditLogsCard.tsx:433
-msgid "Filter by collection"
-msgstr "Filter by collection"
+#~ msgid "Filter by collection"
+#~ msgstr "Filter by collection"
 
 #: src/components/training/StaffTrainingPanel.tsx:115
 msgid "Filter by name or id"
@@ -6165,6 +6202,7 @@ msgid "participant.button.finish"
 msgstr "Finish"
 
 #: src/features/sidebar/views/project/ProjectPortalView.tsx:23
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:82
 msgid "Finish"
 msgstr "Závěr"
 
@@ -6374,6 +6412,10 @@ msgstr "Tarif Free umožňuje 1 pracovní prostor na organizaci"
 msgid "Free plan limits"
 msgstr "Limity tarifu Free"
 
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:41
+msgid "Free tier limits"
+msgstr "Limity bezplatného tarifu"
+
 #: src/components/release/releaseHistory.ts:214
 msgid "Free-plan limits and upgrade options are clearer."
 msgstr "Limity tarifu Free a možnosti přechodu na vyšší verzi jsou přehlednější."
@@ -6425,6 +6467,8 @@ msgstr "V tomto prohlížeči není celá obrazovka k dispozici."
 
 #: src/features/sidebar/views/workspace/WorkspaceSettingsView.tsx:44
 #: src/features/sidebar/views/org/OrgSettingsView.tsx:36
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:51
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:108
 msgid "General"
 msgstr "General"
 
@@ -6731,8 +6775,8 @@ msgid "Hi {firstName}"
 msgstr "Hi {firstName}"
 
 #: src/components/settings/AuditLogsCard.tsx:270
-msgid "Hidden"
-msgstr "Hidden"
+#~ msgid "Hidden"
+#~ msgstr "Hidden"
 
 #: src/components/map/panels/NodeDetailCard.tsx:232
 msgid "Hidden by the Objects filter"
@@ -6761,8 +6805,8 @@ msgid "Hide"
 msgstr "Hide"
 
 #: src/components/settings/AuditLogsCard.tsx:233
-msgid "Hide data"
-msgstr "Hide data"
+#~ msgid "Hide data"
+#~ msgstr "Hide data"
 
 #: src/routes/organisation/OrganisationRoute.tsx:1948
 msgid "Hide detail"
@@ -6781,8 +6825,8 @@ msgid "Hide projects"
 msgstr "Hide projects"
 
 #: src/components/settings/AuditLogsCard.tsx:230
-msgid "Hide revision data"
-msgstr "Hide revision data"
+#~ msgid "Hide revision data"
+#~ msgstr "Hide revision data"
 
 #: src/components/chat/AgenticChatPanel.tsx:661
 msgid "Hide steps"
@@ -6829,6 +6873,7 @@ msgid "Holds position"
 msgstr "Drží pozici"
 
 #: src/features/sidebar/views/user/UserHomeView.tsx:78
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:179
 msgid "Home"
 msgstr "Home"
 
@@ -6842,6 +6887,7 @@ msgstr "průvodce pro hostitele"
 
 #: src/routes/project/ProjectHomeRoute.tsx:111
 #: src/routes/project/present/PresentRoute.tsx:137
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:64
 #: src/components/project/ProjectHostGuideLink.tsx:34
 #: src/components/common/settingChange.tsx:31
 msgid "Host guide"
@@ -7294,8 +7340,8 @@ msgid "Invoicing"
 msgstr "Fakturace"
 
 #: src/components/settings/AuditLogsCard.tsx:274
-msgid "IP address"
-msgstr "IP adresa"
+#~ msgid "IP address"
+#~ msgstr "IP adresa"
 
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:499
 msgid "Is this for your organisation's internal use, or for an external organisation?"
@@ -7723,13 +7769,13 @@ msgid "Left"
 msgstr "Odešel/odešla"
 
 #: src/components/settings/LegalBasisCard.tsx:118
-#: src/components/project/ShareGateModal.tsx:235
+#: src/components/project/ShareGateModal.tsx:266
 #: src/components/project/ProjectLegalBasisSection.tsx:168
 #: src/components/common/settingChange.tsx:41
 msgid "Legal basis"
 msgstr "Právní základ"
 
-#: src/components/project/ShareGateModal.tsx:224
+#: src/components/project/ShareGateModal.tsx:255
 msgid "Legal basis and privacy link"
 msgstr "Právní základ a odkaz na zásady soukromí"
 
@@ -7771,6 +7817,8 @@ msgstr "knihovna"
 
 #: src/routes/project/library/LibraryRoute.tsx:148
 #: src/features/sidebar/views/project/ProjectHomeView.tsx:134
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:58
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:66
 msgid "Library"
 msgstr "Library"
 
@@ -7929,8 +7977,8 @@ msgid "Loading"
 msgstr "Načítání"
 
 #: src/components/settings/AuditLogsCard.tsx:419
-msgid "Loading actions..."
-msgstr "Loading actions..."
+#~ msgid "Loading actions..."
+#~ msgstr "Loading actions..."
 
 #. js-lingui-explicit-id
 #: src/portal/components/verify/VerifyArtefactLoading.tsx:13
@@ -7938,8 +7986,8 @@ msgid "participant.concrete.loading.artefact"
 msgstr "Loading artefact"
 
 #: src/components/settings/AuditLogsCard.tsx:436
-msgid "Loading collections..."
-msgstr "Loading collections..."
+#~ msgid "Loading collections..."
+#~ msgstr "Loading collections..."
 
 #: src/routes/project/present/PresentRoute.tsx:894
 msgid "Loading draft"
@@ -8123,6 +8171,8 @@ msgstr "Make private"
 
 #: src/features/sidebar/views/project/ProjectSettingsView.tsx:23
 #: src/features/sidebar/views/project/ProjectHomeView.tsx:172
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:69
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:339
 #: src/components/training/StaffTrainingPanel.tsx:175
 #: src/components/project/ProjectSharingStrip.tsx:98
 #: src/components/conversation/ProjectConversationsPanel.tsx:382
@@ -8192,6 +8242,7 @@ msgstr "Právě bylo spuštěno generování mnoha map. Zkuste to za chvíli zno
 
 #: src/routes/project/present/blockLabel.ts:6
 #: src/features/sidebar/views/project/ProjectHomeView.tsx:155
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:67
 #: src/components/map/MapPage.tsx:677
 #: src/components/map/panels/MapSettingsMenu.tsx:405
 msgid "Map"
@@ -8376,6 +8427,11 @@ msgstr "members"
 #: src/routes/organisation/OrganisationRoute.tsx:1416
 #: src/features/sidebar/views/workspace/WorkspaceHomeView.tsx:103
 #: src/features/sidebar/views/org/OrgHomeView.tsx:151
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:52
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:98
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:100
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:109
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:255
 #: src/components/workspace/UsageCard.tsx:214
 #: src/components/project/ProjectUsageAndSharing.tsx:233
 #: src/components/project/ProjectUsageAndSharing.tsx:263
@@ -8488,6 +8544,7 @@ msgstr "Okamžiky, kdy se pohled skupiny změnil."
 
 #: src/routes/project/ProjectMonitorRoute.tsx:94
 #: src/features/sidebar/views/project/ProjectHomeView.tsx:113
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:68
 msgid "Monitor"
 msgstr "Monitor"
 
@@ -8636,6 +8693,7 @@ msgstr "Must be at least 10 minutes in the future"
 #: src/routes/settings/UserSettingsRoute.tsx:90
 #: src/features/sidebar/views/user/UserSettingsView.tsx:23
 #: src/features/sidebar/hooks/useSearchHits.ts:85
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:89
 msgid "My access"
 msgstr "My access"
 
@@ -8830,7 +8888,7 @@ msgstr "Nová odpověď:"
 #: src/features/support/AskBox.tsx:205
 #: src/features/support/staff/StaffNewTicketModal.tsx:35
 #: src/features/support/staff/InboxPanel.tsx:309
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:193
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:195
 msgid "New ticket"
 msgstr "Nový požadavek"
 
@@ -8854,7 +8912,6 @@ msgstr "Newest first"
 msgid "Newest First"
 msgstr "Newest First"
 
-#: src/components/settings/AuditLogsCard.tsx:628
 #: src/components/release/ReleaseTimeline.tsx:48
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:314
 msgid "Next"
@@ -8906,8 +8963,8 @@ msgid "No accounts"
 msgstr "Žádné účty"
 
 #: src/components/settings/AuditLogsCard.tsx:426
-msgid "No actions found"
-msgstr "No actions found"
+#~ msgid "No actions found"
+#~ msgstr "No actions found"
 
 #: src/components/present/AudienceScreen.tsx:1111
 msgid "No activities are selected for this presentation."
@@ -8943,8 +9000,8 @@ msgid "No arguments yet. They appear after the first analysis."
 msgstr "Zatím žádné argumenty. Zobrazí se po první analýze."
 
 #: src/components/settings/AuditLogsCard.tsx:582
-msgid "No audit logs match the current filters."
-msgstr "No audit logs match the current filters."
+#~ msgid "No audit logs match the current filters."
+#~ msgstr "No audit logs match the current filters."
 
 #: src/components/billing/BillingManager.tsx:1094
 msgid "No billing account yet. Email <0>support@dembrane.com</0> and we'll set one up."
@@ -8959,7 +9016,7 @@ msgid "No canvases yet. Ask in chat when you want a live view of the conversatio
 msgstr "Zatím žádná plátna. Až budete chtít živý přehled rozhovorů, požádejte v chatu. První plátno zůstane tady."
 
 #. js-lingui-explicit-id
-#: src/portal/components/start/ParticipantOnboardingCards.tsx:299
+#: src/portal/components/start/ParticipantOnboardingCards.tsx:301
 msgid "participant.onboarding.no.card"
 msgstr "Pro aktuální jazyk a sekci není k dispozici žádná karta."
 
@@ -8985,8 +9042,8 @@ msgid "No code after a minute? Check the address above and your spam folder. If 
 msgstr "Kód nepřišel ani po minutě? Zkontroluj adresu výše a podívej se do složky se spamem. Pokud s tebou někdo sdílel stránku dembrane, požádej ho, ať tě přidá."
 
 #: src/components/settings/AuditLogsCard.tsx:444
-msgid "No collections found"
-msgstr "No collections found"
+#~ msgid "No collections found"
+#~ msgstr "No collections found"
 
 #: src/components/map/attributes.ts:313
 msgid "No colour"
@@ -9298,8 +9355,8 @@ msgid "No resolved tickets yet."
 msgstr "Zatím žádné vyřešené požadavky."
 
 #: src/components/settings/AuditLogsCard.tsx:604
-msgid "No results"
-msgstr "No results"
+#~ msgid "No results"
+#~ msgstr "No results"
 
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx:843
 msgid "No runs yet. Preparation and updates will appear here."
@@ -9836,7 +9893,7 @@ msgstr "Ongoing"
 msgid "conversation.ongoing"
 msgstr "Ongoing"
 
-#: src/components/project/ShareGateModal.tsx:284
+#: src/components/project/ShareGateModal.tsx:315
 msgid "Only an organisation admin or owner can set or change the host name. Ask an admin to confirm it here or in organisation settings."
 msgstr "Název hostitele může nastavit nebo změnit pouze správce nebo vlastník organizace. Požádejte správce o potvrzení zde nebo v nastavení organizace."
 
@@ -10185,6 +10242,8 @@ msgstr "Org only"
 #: src/features/support/staff/InboxPanel.tsx:572
 #: src/features/sidebar/views/org/OrgHomeView.tsx:80
 #: src/features/sidebar/hooks/useSearchHits.ts:136
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:226
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:235
 #: src/components/training/StaffTrainingPanel.tsx:146
 #: src/components/organisation/CreateOrganisationModal.tsx:205
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:174
@@ -10341,6 +10400,8 @@ msgstr "Přepsat pro tento projekt"
 #: src/features/sidebar/views/workspace/WorkspaceHomeView.tsx:69
 #: src/features/sidebar/views/project/ProjectHomeView.tsx:76
 #: src/features/sidebar/views/org/OrgHomeView.tsx:125
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:63
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:99
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:48
 msgid "Overview"
 msgstr "Overview"
@@ -10403,7 +10464,7 @@ msgstr "E-maily účastníků"
 msgid "Participant features"
 msgstr "Funkce pro účastníky"
 
-#: src/components/project/ShareGateModal.tsx:153
+#: src/components/project/ShareGateModal.tsx:184
 msgid "Participant link unlocked"
 msgstr "Odkaz pro účastníky odemčen"
 
@@ -10451,7 +10512,7 @@ msgstr "Účastníci mohou ověřovat výstupy a upřesňovat odpovědi."
 msgid "Participants receive a reminder to verify before ending a conversation."
 msgstr "Účastníkům se před ukončením rozhovoru zobrazí připomínka k ověření."
 
-#: src/components/project/ShareGateModal.tsx:182
+#: src/components/project/ShareGateModal.tsx:203
 msgid "Participants see this exact name before recording starts."
 msgstr "Účastníci uvidí přesně tento název před zahájením nahrávání."
 
@@ -10480,6 +10541,10 @@ msgstr "Partnerský pracovní prostor, účtovaný zvlášť a nezahrnutý v tar
 #: src/components/invite/WorkspaceSelectList.tsx:175
 msgid "Partner workspace, billed separately from the organisation."
 msgstr "Partnerský pracovní prostor, účtovaný odděleně od organizace."
+
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:42
+msgid "Partners"
+msgstr "Partneři"
 
 #: src/routes/auth/Register.tsx:274
 #: src/routes/auth/Login.tsx:658
@@ -10830,6 +10895,7 @@ msgstr "Špatná odpověď"
 #: src/routes/project/library/LibraryRoute.tsx:95
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx:406
 #: src/features/sidebar/views/project/ProjectHomeView.tsx:144
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:70
 #: src/components/results/ResultsList.tsx:44
 #: src/components/results/curate/CurateTabs.tsx:11
 #: src/components/popcorn/PopcornStart.tsx:55
@@ -10877,6 +10943,9 @@ msgstr "editor portálu"
 
 #: src/features/sidebar/views/project/ProjectPortalView.tsx:52
 #: src/features/sidebar/views/project/ProjectHomeView.tsx:104
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:71
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:72
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:359
 #: src/components/project/PortalSettingsOverview.tsx:161
 msgid "Portal editor"
 msgstr "Portal editor"
@@ -11022,7 +11091,6 @@ msgstr "Náhled PR #{number}"
 msgid "Preview: The quick brown fox jumps over the lazy dog."
 msgstr "Preview: The quick brown fox jumps over the lazy dog."
 
-#: src/components/settings/AuditLogsCard.tsx:620
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:305
 msgid "Previous"
 msgstr "Předchozí"
@@ -11040,11 +11108,12 @@ msgid "Previous ticket"
 msgstr "Předchozí požadavek"
 
 #: src/features/sidebar/views/project/ProjectPortalView.tsx:24
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:83
 #: src/components/layout/Footer.tsx:32
 msgid "Privacy"
 msgstr "Soukromí"
 
-#: src/components/project/ShareGateModal.tsx:254
+#: src/components/project/ShareGateModal.tsx:285
 msgid "Privacy policy link"
 msgstr "Odkaz na zásady ochrany soukromí"
 
@@ -11144,6 +11213,7 @@ msgid "Project and conversation search, with branded QR codes."
 msgstr "Vyhledávání projektů a konverzací s vlastními QR kódy."
 
 #: src/features/sidebar/views/project/ProjectHomeView.tsx:83
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:57
 msgid "Project brief"
 msgstr "Zadání projektu"
 
@@ -11531,7 +11601,7 @@ msgid "Ready by"
 msgstr "Připraveno v"
 
 #. js-lingui-explicit-id
-#: src/portal/components/start/ParticipantOnboardingCards.tsx:366
+#: src/portal/components/start/ParticipantOnboardingCards.tsx:371
 msgid "participant.ready.to.begin"
 msgstr "Připraveni začít?"
 
@@ -11710,8 +11780,8 @@ msgid "Refresh"
 msgstr "Refresh"
 
 #: src/components/settings/AuditLogsCard.tsx:376
-msgid "Refresh audit logs"
-msgstr "Refresh audit logs"
+#~ msgid "Refresh audit logs"
+#~ msgstr "Refresh audit logs"
 
 #: src/components/canvas/hooks/index.ts:277
 msgid "Refresh started"
@@ -11779,7 +11849,7 @@ msgid "Relationships"
 msgstr "Vztahy"
 
 #: src/routes/ReleaseNotesRoute.tsx:21
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:202
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:204
 msgid "Release notes"
 msgstr "Poznámky k vydání"
 
@@ -12002,6 +12072,7 @@ msgstr "zpráva"
 #: src/routes/project/ProjectHomeRoute.tsx:116
 #: src/routes/project/report/ProjectReportRoute.tsx:174
 #: src/features/sidebar/views/project/ProjectHomeView.tsx:162
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:73
 #: src/components/report/ReportRenderer.tsx:65
 msgid "Report"
 msgstr "Report"
@@ -12385,8 +12456,8 @@ msgid "Review"
 msgstr "Review"
 
 #: src/components/settings/AuditLogsCard.tsx:367
-msgid "Review activity for your workspace. Filter by collection or action, and export the current view for further investigation."
-msgstr "Review activity for your workspace. Filter by collection or action, and export the current view for further investigation."
+#~ msgid "Review activity for your workspace. Filter by collection or action, and export the current view for further investigation."
+#~ msgstr "Review activity for your workspace. Filter by collection or action, and export the current view for further investigation."
 
 #: src/components/goal/GoalSuggestionCard.tsx:147
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx:502
@@ -12426,8 +12497,8 @@ msgid "participant.concrete.action.button.revise"
 msgstr "Revise"
 
 #: src/components/settings/AuditLogsCard.tsx:556
-msgid "Revision #{revisionNumber}"
-msgstr "Revision #{revisionNumber}"
+#~ msgid "Revision #{revisionNumber}"
+#~ msgstr "Revision #{revisionNumber}"
 
 #: src/components/goal/ProjectGoalSection.tsx:197
 msgid "Revision history"
@@ -12492,8 +12563,8 @@ msgid "Rough estimate to finish transcribing the backlog"
 msgstr "Přibližný odhad dokončení přepisu zbývajících nahrávek"
 
 #: src/components/settings/AuditLogsCard.tsx:594
-msgid "Rows per page"
-msgstr "Rows per page"
+#~ msgid "Rows per page"
+#~ msgstr "Rows per page"
 
 #: src/components/popcorn/PopcornStart.tsx:115
 msgid "Run"
@@ -12579,7 +12650,7 @@ msgstr "Uložit přístup"
 msgid "Save AI budget"
 msgstr "Uložit rozpočet na AI"
 
-#: src/components/project/ShareGateModal.tsx:300
+#: src/components/project/ShareGateModal.tsx:330
 msgid "Save and unlock participant link"
 msgstr "Uložit a odemknout odkaz pro účastníky"
 
@@ -13229,6 +13300,10 @@ msgstr "Nastavit název hostitele a odemknout odkaz"
 msgid "Set host name on Overview to unlock QR code"
 msgstr "Nastavte název hostitele v Přehledu pro odemknutí QR kódu"
 
+#: src/components/project/ShareGateModal.tsx:201
+msgid "Set in this workspace's data ownership settings. Participants see this exact name before recording starts."
+msgstr "Nastavuje se v nastavení vlastnictví dat tohoto pracovního prostoru. Účastníci uvidí přesně tento název před zahájením nahrávání."
+
 #: src/routes/project/ProjectHomeRoute.tsx:121
 msgid "Set key terms"
 msgstr "Nastavit klíčové pojmy"
@@ -13300,6 +13375,8 @@ msgstr "Příprava"
 #: src/features/sidebar/views/user/UserSettingsView.tsx:15
 #: src/features/sidebar/views/org/OrgSettingsView.tsx:31
 #: src/features/sidebar/views/org/OrgHomeView.tsx:165
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:239
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:263
 #: src/components/present/RoomMapRail.tsx:137
 #: src/components/map/panels/MapSettingsMenu.tsx:385
 #: src/components/map/panels/MapSettingsMenu.tsx:393
@@ -13494,8 +13571,8 @@ msgid "Show current arguments"
 msgstr "Zobrazit aktuální argumenty"
 
 #: src/components/settings/AuditLogsCard.tsx:233
-msgid "Show data"
-msgstr "Show data"
+#~ msgid "Show data"
+#~ msgstr "Show data"
 
 #: src/routes/organisation/OrganisationRoute.tsx:1948
 msgid "Show detail"
@@ -13510,8 +13587,8 @@ msgid "Show introduction"
 msgstr "Zobrazit úvod"
 
 #: src/components/settings/AuditLogsCard.tsx:451
-msgid "Show IP addresses"
-msgstr "Show IP addresses"
+#~ msgid "Show IP addresses"
+#~ msgstr "Show IP addresses"
 
 #: src/features/sidebar/views/InboxView.tsx:581
 #: src/components/inbox/Inbox.tsx:493
@@ -13565,8 +13642,8 @@ msgid "Show references"
 msgstr "Show references"
 
 #: src/components/settings/AuditLogsCard.tsx:230
-msgid "Show revision data"
-msgstr "Show revision data"
+#~ msgid "Show revision data"
+#~ msgstr "Show revision data"
 
 #: src/components/chat/AgenticChatPanel.tsx:661
 msgid "Show steps"
@@ -13584,7 +13661,7 @@ msgstr "Zobrazit celý text"
 msgid "Show the host guide"
 msgstr "Zobrazit průvodce pro hostitele"
 
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:403
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:406
 msgid "Show the path to this page"
 msgstr "Zobrazit cestu k této stránce"
 
@@ -13617,8 +13694,8 @@ msgid "Showing {0} of {1}"
 msgstr "Showing {0} of {1}"
 
 #: src/components/settings/AuditLogsCard.tsx:606
-msgid "Showing {displayFrom}–{displayTo}"
-msgstr "Zobrazeno {displayFrom}–{displayTo}"
+#~ msgid "Showing {displayFrom}–{displayTo}"
+#~ msgstr "Zobrazeno {displayFrom}–{displayTo}"
 
 #: src/components/map/MapExperience.tsx:109
 msgid "Showing {drawn} of {available} connections"
@@ -14345,8 +14422,9 @@ msgstr "Nahrazeno"
 #: src/features/support/staff/InboxPanel.tsx:132
 #: src/features/support/staff/InboxPanel.tsx:288
 #: src/features/sidebar/views/HelpView.tsx:30
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:190
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:191
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:43
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:192
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:193
 #: src/features/sidebar/blocks/HelpBlock.tsx:70
 msgid "Support"
 msgstr "Podpora"
@@ -14446,7 +14524,6 @@ msgid "Switching to another tool"
 msgstr "Přecházím na jiný nástroj"
 
 #: src/components/settings/ColorSchemeSettingsCard.tsx:43
-#: src/components/settings/AuditLogsCard.tsx:87
 msgid "System"
 msgstr "Systém"
 
@@ -14523,6 +14600,7 @@ msgid "Tapping Record twice no longer creates duplicate conversations."
 msgstr "Dvojité klepnutí na Nahrávat už nevytváří duplicitní rozhovory."
 
 #: src/features/sidebar/views/org/OrgHomeView.tsx:133
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:102
 msgid "Tasks"
 msgstr "Úkoly"
 
@@ -14971,9 +15049,9 @@ msgstr "Autor, vaši správci, dembrane"
 msgid "The organisation this invite was for has been deleted. There's nothing to join."
 msgstr "The organisation this invite was for has been deleted. There's nothing to join."
 
-#: src/components/project/ShareGateModal.tsx:115
-msgid "the organiser"
-msgstr "pořadatel"
+#: src/components/project/ShareGateModal.tsx:149
+#~ msgid "the organiser"
+#~ msgstr "pořadatel"
 
 #: src/components/map/panels/NodeDetailCard.tsx:166
 msgid "The original statements are unavailable for this older result."
@@ -15429,6 +15507,10 @@ msgstr "This isn't available to you"
 msgid "This link is no longer valid"
 msgstr "This link is no longer valid"
 
+#: src/portal/routes/ParticipantStart.tsx:113
+msgid "This link is not open yet. The organiser is still setting it up. Please try again later."
+msgstr "Tento odkaz ještě není otevřený. Organizátor ho stále nastavuje. Zkuste to prosím později."
+
 #: src/components/auth/utils/errorUtils.ts:105
 msgid "This link is not valid or has expired. Request a new one."
 msgstr "Tento odkaz je neplatný nebo vypršel. Požádejte o nový."
@@ -15807,8 +15889,8 @@ msgid "Timeline"
 msgstr "Časová osa"
 
 #: src/components/settings/AuditLogsCard.tsx:250
-msgid "Timestamp"
-msgstr "Timestamp"
+#~ msgid "Timestamp"
+#~ msgstr "Timestamp"
 
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:765
 msgid "Timestamps and duration"
@@ -16299,7 +16381,6 @@ msgstr "Two-factor authentication enabled"
 #: src/routes/admin/AdminSettingsRoute.tsx:433
 #: src/routes/admin/AdminSettingsRoute.tsx:2356
 #: src/components/training/StaffTrainingPanel.tsx:155
-#: src/components/settings/AuditLogsCard.tsx:190
 #: src/components/map/attributes.ts:332
 msgid "Type"
 msgstr "Type"
@@ -16366,7 +16447,6 @@ msgid "Undo withdrawal"
 msgstr "Zrušit stažení"
 
 #: src/routes/admin/aiCostBreakdown.ts:41
-#: src/components/settings/AuditLogsCard.tsx:265
 #: src/components/project/ProjectSharingModal.tsx:360
 #: src/components/project/ProjectListItem.tsx:97
 #: src/components/project/ProjectListItem.tsx:258
@@ -16622,6 +16702,11 @@ msgstr "Upgrade your workspace to view this conversation"
 msgid "Upgrade your workspace to view transcripts for new conversations."
 msgstr "Upgrade your workspace to view transcripts for new conversations."
 
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:44
+msgid "Upgrades"
+msgstr "Upgrady"
+
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:74
 #: src/components/project/RecordingPausedNotice.tsx:98
 #: src/components/project/ProjectUploadSection.tsx:40
 #: src/components/project/ProjectUploadSection.tsx:53
@@ -16720,6 +16805,9 @@ msgstr "URL must start with http:// or https://"
 
 #: src/features/sidebar/views/project/ProjectSettingsView.tsx:31
 #: src/features/sidebar/views/org/OrgSettingsView.tsx:42
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:75
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:103
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:342
 #: src/components/project/ProjectUsageAndSharing.tsx:435
 msgid "Usage"
 msgstr "Usage"
@@ -16730,6 +16818,7 @@ msgid "Usage · {0}"
 msgstr "Usage · {0}"
 
 #: src/features/sidebar/views/workspace/WorkspaceSettingsView.tsx:50
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:45
 msgid "Usage and billing"
 msgstr "Usage and billing"
 
@@ -16740,6 +16829,10 @@ msgstr "Usage and billing, {cycleLabel}"
 #: src/routes/admin/AdminSettingsRoute.tsx:2929
 msgid "Usage and billing, payments, partner ledger. Any Directus admin has access."
 msgstr "Využití a fakturace, platby, partnerská kniha. Přístup má každý správce Directus."
+
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:110
+msgid "Usage and tier"
+msgstr "Využití a tarif"
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:695
 msgid "Usage is tracked for your organisation. View it in organisation settings."
@@ -16824,6 +16917,7 @@ msgid "Used the wrong address? <0>Register again</0>."
 msgstr "Used the wrong address? <0>Register again</0>."
 
 #: src/features/sidebar/shell/UserMenu.tsx:179
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:207
 msgid "User settings"
 msgstr "Uživatelská nastavení"
 
@@ -16943,6 +17037,7 @@ msgstr "Verify"
 msgid "dashboard.dembrane.verify.title"
 msgstr "Verify"
 
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:84
 #: src/components/project/PortalSettingsOverview.tsx:129
 msgid "Verify"
 msgstr "Verify"
@@ -17309,6 +17404,7 @@ msgstr "Webhooky jsou součástí placeného tarifu."
 #: src/routes/auth/Login.tsx:493
 #: src/portal/components/conversation/ConversationMessages.tsx:112
 #: src/features/sidebar/views/project/ProjectPortalView.tsx:29
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:85
 msgid "Welcome"
 msgstr "Welcome"
 
@@ -17397,7 +17493,7 @@ msgstr "O co jde?"
 #~ msgid "what it is"
 #~ msgstr "o co jde"
 
-#: src/components/project/ShareGateModal.tsx:197
+#: src/components/project/ShareGateModal.tsx:221
 msgid "What participants will see"
 msgstr "Co uvidí účastníci"
 
@@ -17615,7 +17711,7 @@ msgstr "Who can see this project?"
 msgid "Who holds a stake, and how they relate."
 msgstr "Kdo je zúčastněnou stranou a jaké jsou vzájemné vztahy."
 
-#: src/components/project/ShareGateModal.tsx:181
+#: src/components/project/ShareGateModal.tsx:198
 msgid "Who is hosting this project?"
 msgstr "Kdo tento projekt pořádá?"
 

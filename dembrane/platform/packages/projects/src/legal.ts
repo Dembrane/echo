@@ -54,20 +54,63 @@ export interface OrganiserCascade {
 export function organiserName(rows: OrganiserCascade): string | null {
   const ws = rows.workspace;
   if (ws?.data_owner_org_name) return ws.data_owner_org_name;
-  if (ws && isExternalClient(ws)) return null;
+  if (workspaceNamesOrganiser(ws)) return null;
   if (!rows.org || rows.org.name_confirmed_at === null || rows.org.name_confirmed_at === undefined)
     return null;
   return rows.org.name ?? null;
 }
 
+/** An external-client workspace names the organiser itself, so the org's name never shows. */
+export function workspaceNamesOrganiser(ws: OrganiserCascade["workspace"]): boolean {
+  return Boolean(ws && (ws.data_owner_org_name || isExternalClient(ws)));
+}
+
 /**
- * Whether a newly created project starts behind the pre-share organiser gate.
- * True when the workspace's organisation has not confirmed its host name yet.
+ * Whether a project's participant link waits for the organiser's name. Only the consent card
+ * names the host, so only a consent basis holds it, and only while the org's name is
+ * unconfirmed and no workspace names the organiser instead.
  */
-export function initialShareGatePending(
-  org: { name_confirmed_at?: string | null } | null | undefined,
+export function shareGateHeld(
+  rows: {
+    workspace: (NonNullable<OrganiserCascade["workspace"]> & Level) | null;
+    org: OrganiserCascade["org"];
+    owner?: Level | null;
+  },
+  project: Level | null,
 ): boolean {
-  return Boolean(org && (org.name_confirmed_at === null || org.name_confirmed_at === undefined));
+  if (workspaceNamesOrganiser(rows.workspace)) return false;
+  if (!rows.org || rows.org.name_confirmed_at) return false;
+  const basis = effectiveLegalBasis({
+    project,
+    workspace: rows.workspace,
+    owner: rows.owner ?? null,
+  });
+  return basis.legal_basis === "consent";
+}
+
+/**
+ * Re-decides the share gate after a legal basis, organiser or workspace change, holding or
+ * opening each project in scope. Projects whose answer is unchanged are not written.
+ */
+export async function refreshShareGates(
+  store: ProjectsStorage,
+  scope: { projectIds: string[] } | { workspaceId: string },
+  nowIso: string,
+) {
+  const cascades = new Map<string, ReturnType<ProjectsStorage["legalCascade"]>>();
+  const flips: Record<"hold" | "open", string[]> = { hold: [], open: [] };
+  for (const p of await store.shareGateProjects(scope)) {
+    const key = `${p.workspace_id}:${p.directus_user_id}`;
+    let rows = cascades.get(key);
+    if (!rows) {
+      rows = store.legalCascade(p.workspace_id, p.directus_user_id);
+      cascades.set(key, rows);
+    }
+    const held = shareGateHeld(await rows, p);
+    if (held !== p.is_share_gate_pending) flips[held ? "hold" : "open"].push(p.id);
+  }
+  await store.setShareGatePending(flips.hold, true, nowIso);
+  await store.setShareGatePending(flips.open, false, nowIso);
 }
 
 /**
@@ -92,6 +135,7 @@ export async function legalBlock(
     effective: effectiveLegalBasis({ project, workspace: ws, owner: rows.owner }),
     inherited: effectiveLegalBasis({ workspace: ws, owner: rows.owner }),
     organiser_name: organiserName(rows),
+    organiser_from_workspace: workspaceNamesOrganiser(ws),
   };
 }
 

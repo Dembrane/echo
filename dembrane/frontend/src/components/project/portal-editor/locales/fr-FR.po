@@ -14,6 +14,16 @@ msgstr ""
 "Plural-Forms: \n"
 "X-Generator: @lingui/cli\n"
 
+#. js-lingui-explicit-id
+#: src/components/project/portal-editor/sections/verify.tsx:347
+#~ msgid "dashboard.dembrane.verify.beta"
+#~ msgstr "Bêta"
+
+#. js-lingui-explicit-id
+#: src/components/project/portal-editor/sections/explore.tsx:39
+#~ msgid "dashboard.dembrane.concrete.beta"
+#~ msgstr "Bêta"
+
 #: src/components/project/portal-editor/sectionLabels.ts:31
 msgid "A question from dembrane, when a group asks for one, to go deeper."
 msgstr "Une question de dembrane pour aller plus loin, quand un groupe en demande une."
@@ -109,6 +119,14 @@ msgstr "Bêta"
 #: src/components/project/portal-editor/sections/explore.tsx:19
 msgid "Brainstorm ideas"
 msgstr "Brainstorming d'idées"
+
+#: src/components/project/brief/ProjectBriefRoute.tsx:58
+#~ msgid "Brief"
+#~ msgstr "Brief"
+
+#: src/components/project/portal-editor/sections/verify.tsx:404
+#~ msgid "Change the key terms in Brief"
+#~ msgstr "Modifier les termes clés dans le Briefing"
 
 #: src/components/project/portal-editor/sections/verify.tsx:399
 msgid "Change the key terms in the project brief"
@@ -524,6 +542,9 @@ msgstr "La désactiver fait partie d'un forfait payant."
 #: src/components/project/portal-editor/sections/about.tsx:195
 msgid "Tags"
 msgstr "Étiquettes"
+
+#~ msgid "Thank you for participating!"
+#~ msgstr "Merci pour votre participation !"
 
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:35
 msgid "Thank you page"

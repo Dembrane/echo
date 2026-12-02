@@ -69,21 +69,21 @@ export interface InitiateInput {
 }
 
 /**
- * Resolves the three recording-consent columns stamped at initiate. The legal basis always
- * comes from the server's effective basis (never the client); accepted timestamp and version
- * are stamped only when the participant accepted.
+ * The three recording-consent columns stamped at initiate. The basis is always the server's.
+ * The version is the privacy card the participant saw; only a consent basis has a checkbox,
+ * so accepted is recorded for that basis alone.
  */
 export function resolveConsentColumns(
   legalBasis: string,
   consent: InitiateConsentInput | null | undefined,
   now: string,
 ) {
-  const accepted = consent?.accepted === true;
-  const version = accepted ? clip(consent.version, 32) : "";
+  const version = consent ? clip(consent.version, 32) : "";
+  const accepted = legalBasis === "consent" && consent?.accepted === true && Boolean(version);
   return {
     consent_basis: clip(legalBasis, 32),
-    consent_accepted_at: accepted && version ? now : null,
-    consent_version: accepted && version ? version : null,
+    consent_accepted_at: accepted ? now : null,
+    consent_version: version || null,
   };
 }
 
@@ -198,6 +198,9 @@ export async function publicProject(d: PortalDeps, projectId: string) {
   const store = conversationStore(d.db);
   const project = await store.project(projectId);
   if (!project) throw new NotFoundError("project.not_found");
+  // A held link is open but waits for the host name; the portal says so instead of "closed".
+  if (project.is_conversation_allowed === true && project.is_share_gate_pending !== false)
+    throw new ForbiddenError("share_gate.awaiting_organiser");
   if (!admitsParticipants(project)) throw new ForbiddenError("conversation.not_open");
   const portal = portalStore(d.db);
   const [tags, rows, audio] = await Promise.all([

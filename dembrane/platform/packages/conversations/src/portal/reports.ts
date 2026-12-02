@@ -13,6 +13,12 @@ const SUBSCRIBE_LIMIT = { name: "participant_report_subscribe", capacity: 20, wi
 
 const reportId = (id: bigint | number) => Number(id);
 
+// A project behind the pre-share gate never hands out its "take part" link.
+const portalLinkShown = (row: {
+  show_portal_link: boolean | null;
+  is_share_gate_pending: boolean;
+}) => (row.is_share_gate_pending ? false : row.show_portal_link);
+
 /**
  * The portal's published-report pages and report notification sign-up (v1
  * /api/participant/.../report/*). No session: a published report is public by design;
@@ -30,7 +36,7 @@ export function publicReportRoutes(d: ConversationsDeps) {
             id: reportId(row.id),
             status: row.status,
             project_id: row.project_id,
-            show_portal_link: row.show_portal_link,
+            show_portal_link: portalLinkShown(row),
           }
         : null,
     );
@@ -63,7 +69,7 @@ export function publicReportRoutes(d: ConversationsDeps) {
       content: row.content,
       status: row.status,
       project_id: row.project_id,
-      show_portal_link: row.show_portal_link,
+      show_portal_link: portalLinkShown(row),
     });
   });
 

@@ -85,15 +85,15 @@ run("onboarding share gate arming for default vs explicit organisation names", (
     await a.end();
   });
 
-  async function seedNewUser(email: string) {
+  async function seedNewUser(email: string, firstName: string | null = null) {
     const directusId = newId();
-    await sql`insert into directus_users (id, email) values (${directusId}, ${email})`;
+    await sql`insert into directus_users (id, email, first_name) values (${directusId}, ${email}, ${firstName})`;
     await sql`insert into auth_user (id, email, email_verified, name) values (${directusId}, ${email}, true, ${email})`;
     return directusId;
   }
 
-  test("posting prefilled 'Jane's Organisation' through onboarding leaves name_confirmed_at null and arms share gate on first project", async () => {
-    const directusId = await seedNewUser("jane@example.org");
+  test("posting prefilled 'Jane's Organisation' through onboarding leaves name_confirmed_at null and holds the first consent project", async () => {
+    const directusId = await seedNewUser("jane@example.org", "Jane");
 
     const onboardRes = await app.request("/api/v2/onboarding/complete", {
       method: "POST",
@@ -126,8 +126,26 @@ run("onboarding share gate arming for default vs explicit organisation names", (
     });
     expect(createRes.status).toBe(200);
     const created = (await createRes.json()) as { id: string };
+    // The default basis shows a notice that names no host, so nothing waits for the name.
     const [projRow] = await sql`select is_share_gate_pending from project where id = ${created.id}`;
-    expect(projRow?.is_share_gate_pending).toBe(true);
+    expect(projRow?.is_share_gate_pending).toBe(false);
+
+    // Choosing consent, the card that names the host, holds it until the name is confirmed.
+    const consentRes = await app.request(`/api/v2/workspaces/${onboarded.workspace_id}/settings`, {
+      method: "PATCH",
+      headers: {
+        "x-directus": directusId,
+        "x-app": String(appUser?.id),
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        legal_basis: "consent",
+        privacy_policy_url: "https://example.org/privacy",
+      }),
+    });
+    expect(consentRes.status).toBe(200);
+    const [heldRow] = await sql`select is_share_gate_pending from project where id = ${created.id}`;
+    expect(heldRow?.is_share_gate_pending).toBe(true);
   });
 
   test("posting a custom organisation name through onboarding stamps name_confirmed_at and leaves first project unlocked", async () => {
@@ -151,6 +169,9 @@ run("onboarding share gate arming for default vs explicit organisation names", (
 
     const [appUser] =
       await sql`select id from app_user where directus_user_id = ${directusId} limit 1`;
+    // Consent is the basis that names the host, so it is the one a confirmed name must open.
+    await sql`update workspace set legal_basis = 'consent', privacy_policy_url = 'https://example.org/privacy'
+      where id = ${onboarded.workspace_id}`;
     const createRes = await app.request(`/api/v2/workspaces/${onboarded.workspace_id}/projects`, {
       method: "POST",
       headers: {
@@ -164,5 +185,33 @@ run("onboarding share gate arming for default vs explicit organisation names", (
     const created = (await createRes.json()) as { id: string };
     const [projRow] = await sql`select is_share_gate_pending from project where id = ${created.id}`;
     expect(projRow?.is_share_gate_pending).toBe(false);
+  });
+
+  test("a typed name that only looks like a default ('Women's Organisation') still confirms the org", async () => {
+    const directusId = await seedNewUser("kim@example.org", "Kim");
+    const onboardRes = await app.request("/api/v2/onboarding/complete", {
+      method: "POST",
+      headers: { "x-directus": directusId, "content-type": "application/json" },
+      body: JSON.stringify({ org_name: "Women's Organisation" }),
+    });
+    expect(onboardRes.status).toBe(200);
+    const { org_id } = (await onboardRes.json()) as { org_id: string };
+    const [orgRow] = await sql`select name, name_confirmed_at from org where id = ${org_id}`;
+    expect(orgRow?.name).toBe("Women's Organisation");
+    expect(orgRow?.name_confirmed_at).not.toBeNull();
+  });
+
+  test("a code sign-in with no name gets the email default, unconfirmed", async () => {
+    const directusId = await seedNewUser("sam@example.org");
+    const onboardRes = await app.request("/api/v2/onboarding/complete", {
+      method: "POST",
+      headers: { "x-directus": directusId, "content-type": "application/json" },
+      body: JSON.stringify({}),
+    });
+    expect(onboardRes.status).toBe(200);
+    const { org_id } = (await onboardRes.json()) as { org_id: string };
+    const [orgRow] = await sql`select name, name_confirmed_at from org where id = ${org_id}`;
+    expect(orgRow?.name).toBe("sam's Organisation");
+    expect(orgRow?.name_confirmed_at).toBeNull();
   });
 });

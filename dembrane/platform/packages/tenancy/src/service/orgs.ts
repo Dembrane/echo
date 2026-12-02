@@ -20,7 +20,6 @@ import {
   NotFoundError,
   newId,
 } from "@dembrane/core";
-import type { Db } from "@dembrane/db";
 import type { Signed } from "@dembrane/http";
 import { localeOfEmail, localesOfAppUsers } from "@dembrane/i18n";
 import { isoTimestamp } from "@dembrane/legacy-shape";
@@ -55,6 +54,7 @@ import {
   partnerOrgNamesExternalOf,
   pinnedProjects,
   referralLedger,
+  releaseShareGates,
   softDeleteMembershipsInOrg,
   updateOrg,
   updateOrgMembership,
@@ -96,27 +96,18 @@ const ORG_ROLES = new Set(["member", "admin", "billing", "owner"]);
 const MANAGERS = ORG_MANAGERS;
 
 /**
- * Matches the auto-generated signup organisation names (`"My Organisation"` or
- * `"<name>'s Organisation"`), matching the `0062_expand_share_gate` backfill rule.
- * Prefilled defaults submitted during onboarding stay unconfirmed so the share gate arms.
+ * Renames an organisation, stamps `name_confirmed_at` and opens its projects held by the
+ * pre-share gate. Shared by Org General settings and the share-gate unlock flow so future
+ * org rename side effects (such as activity logging) stay in one place.
  */
-export function isDefaultOrgName(name: string): boolean {
-  const trimmed = name.trim();
-  return trimmed === "My Organisation" || trimmed.endsWith("'s Organisation");
-}
-
-/**
- * Renames an organisation and stamps `name_confirmed_at` in one write. Shared by
- * Org General settings and the project share-gate unlock flow so future org rename
- * side effects (such as activity logging) stay in one place.
- */
-export async function confirmOrgName(db: Db, orgId: string, rawName: string, now: Date) {
+export async function confirmOrgName(db: Conn, orgId: string, rawName: string, now: Date) {
   const nowIso = iso(now);
   await updateOrg(db, orgId, {
     name: oneLine(rawName),
     name_confirmed_at: nowIso,
     updated_at: nowIso,
   });
+  await releaseShareGates(db, orgId, nowIso);
 }
 
 export function orgService(deps: TenancyDeps) {
@@ -353,8 +344,11 @@ export function orgService(deps: TenancyDeps) {
       if (body.logo_url !== null) patch.logo_url = validLogoUrl(body.logo_url) || null;
       if (body.name === null && !Object.keys(patch).length)
         throw new BadRequestError("request.nothing_to_update", { message: "Nothing to update" });
-      if (body.name !== null) await confirmOrgName(db, orgId, body.name, nowDate);
-      if (Object.keys(patch).length) await updateOrg(db, orgId, { ...patch, updated_at: now });
+      // The rename and the projects it opens commit together.
+      await db.transaction(async (tx) => {
+        if (body.name !== null) await confirmOrgName(tx, orgId, body.name, nowDate);
+        if (Object.keys(patch).length) await updateOrg(tx, orgId, { ...patch, updated_at: now });
+      });
       return detail(orgId, role);
     },
 

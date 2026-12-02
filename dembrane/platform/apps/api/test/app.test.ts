@@ -47,6 +47,7 @@ function deps(overrides: Partial<Deps> = {}): Deps {
     limiter: new RateLimiter(new MemoryRateCounter()),
     jobs: { enqueue: async () => null },
     files: {} as Deps["files"],
+    audit: null,
     staffAudit: new MemoryStaffAudit(),
     mailer: new MemoryMailer(),
     billing: { service: {}, store: {}, notifier: {}, mollie: {} } as unknown as Billing,

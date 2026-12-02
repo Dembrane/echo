@@ -855,22 +855,42 @@ export function projectsStorage(db: Db) {
       if (rows.length) await db.insert(notification).values(rows);
     },
 
-    /** Directus rows for a project's workspace and org, for the legal basis cascade. */
-    async orgForWorkspace(workspaceId: string) {
-      if (!isUuid(workspaceId)) return null;
-      const [row] = await db
-        .select({ org })
-        .from(workspace)
-        .innerJoin(org, eq(org.id, workspace.org_id))
-        .where(eq(workspace.id, workspaceId))
-        .limit(1);
-      return row?.org ?? null;
-    },
-
     async updateOrg(id: string, values: Partial<typeof org.$inferInsert>) {
       await db.update(org).set(values).where(eq(org.id, id));
     },
 
+    /** Live projects whose share gate may change, with the fields the gate reads. */
+    async shareGateProjects(scope: { projectIds: string[] } | { workspaceId: string }) {
+      if ("projectIds" in scope && !scope.projectIds.length) return [];
+      return db
+        .select({
+          id: project.id,
+          workspace_id: project.workspace_id,
+          directus_user_id: project.directus_user_id,
+          legal_basis: project.legal_basis,
+          privacy_policy_url: project.privacy_policy_url,
+          is_share_gate_pending: project.is_share_gate_pending,
+        })
+        .from(project)
+        .where(
+          and(
+            isNull(project.deleted_at),
+            "projectIds" in scope
+              ? inArray(project.id, scope.projectIds)
+              : eq(project.workspace_id, scope.workspaceId),
+          ),
+        );
+    },
+
+    async setShareGatePending(ids: string[], held: boolean, nowIso: string) {
+      if (!ids.length) return;
+      await db
+        .update(project)
+        .set({ is_share_gate_pending: held, updated_at: nowIso })
+        .where(inArray(project.id, ids));
+    },
+
+    /** Directus rows for a project's workspace and org, for the legal basis cascade. */
     async legalCascade(workspaceId: string | null, ownerDirectusId: string | null) {
       let ws: typeof workspace.$inferSelect | null = null;
       let orgRow: typeof org.$inferSelect | null = null;

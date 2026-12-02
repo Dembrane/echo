@@ -8,5 +8,5 @@ export {
   tenancyWorker,
 } from "./jobs";
 export { tenancyRoutes } from "./routes";
-export { confirmOrgName, isDefaultOrgName } from "./service/orgs";
+export { confirmOrgName } from "./service/orgs";
 export { lockOrgCreate } from "./storage/orgs";

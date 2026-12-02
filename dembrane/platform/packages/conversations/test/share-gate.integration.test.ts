@@ -5,6 +5,7 @@ import { createDb } from "@dembrane/db";
 import type { Signed } from "@dembrane/http";
 import { completeShareGate, projectsStorage } from "@dembrane/projects";
 import postgres from "postgres";
+import { publicReportRoutes } from "../src/portal/reports";
 import {
   initiate,
   type PortalDeps,
@@ -95,8 +96,9 @@ run("portal share gate enforcement and verified host-upload bypass", () => {
   });
 
   test("locked project refuses publicProject, ownConversation, anonymous initiate, signed-in host QR initiate, and spoofed uploads", async () => {
+    // The portal's first call says the link is held, so participants see "not open yet".
     await expect(publicProject(portalDeps, projectId)).rejects.toMatchObject({
-      code: "conversation.not_open",
+      code: "share_gate.awaiting_organiser",
     });
 
     await expect(
@@ -198,5 +200,38 @@ run("portal share gate enforcement and verified host-upload bypass", () => {
 
     const conv = await participantConversation(portalDeps, projectId, existingConvId);
     expect(conv.id).toBe(existingConvId);
+  });
+
+  test("a held project whose portal is also switched off reads as closed, not as held", async () => {
+    const closed = newId();
+    await sql`insert into project (id, name, language, workspace_id, is_conversation_allowed, is_share_gate_pending)
+      values (${closed}, 'Closed and held', 'en', ${wsId}, false, true)`;
+    await expect(publicProject(portalDeps, closed)).rejects.toMatchObject({
+      code: "conversation.not_open",
+    });
+  });
+
+  test("a held project's published report hides its take-part link until the gate opens", async () => {
+    const reportProject = newId();
+    await sql`insert into project (id, name, language, workspace_id, is_conversation_allowed, is_share_gate_pending)
+      values (${reportProject}, 'Held report', 'en', ${wsId}, true, true)`;
+    const [r] = await sql`insert into project_report
+      (project_id, status, language, kind, content, show_portal_link, date_created)
+      values (${reportProject}, 'published', 'en', 'report', '# Findings', true, now())
+      returning id::int`;
+    const app = publicReportRoutes({ db: database.db, now: () => new Date() } as never);
+    const read = async () => {
+      const latest = (await (
+        await app.request(`/api/participant/${reportProject}/report/latest`)
+      ).json()) as { show_portal_link: boolean };
+      const detail = (await (
+        await app.request(`/api/participant/${reportProject}/report/${r?.id}/detail`)
+      ).json()) as { show_portal_link: boolean };
+      return [latest.show_portal_link, detail.show_portal_link];
+    };
+
+    expect(await read()).toEqual([false, false]);
+    await sql`update project set is_share_gate_pending = false where id = ${reportProject}`;
+    expect(await read()).toEqual([true, true]);
   });
 });

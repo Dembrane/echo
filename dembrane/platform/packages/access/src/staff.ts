@@ -59,6 +59,16 @@ export function hasStaffPolicy(who: StaffSubject | null, policy: StaffPolicy): b
   return staffPoliciesOf(who).has(policy);
 }
 
+/**
+ * A person of dembrane as an organisation's owners and admins read them: "dembrane support"
+ * and their name, never an address, so a name that holds one is left out. A reader who is
+ * staff is shown the person as they are.
+ */
+export function supportName(name: string | null | undefined): string {
+  const own = name?.trim();
+  return own && !own.includes("@") ? `dembrane support, ${own}` : "dembrane support";
+}
+
 export interface StaffAuditEntry {
   readonly permission: StaffPolicy;
   /** What was done, as a stable verb phrase, e.g. "billing_account.discount.update". */

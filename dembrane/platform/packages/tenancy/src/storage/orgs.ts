@@ -35,6 +35,22 @@ export async function updateOrg(db: Conn, id: string, patch: Partial<typeof org.
   await db.update(org).set(patch).where(eq(org.id, id));
 }
 
+/** Opens every project still behind the pre-share gate in an org, once its name is confirmed. */
+export async function releaseShareGates(db: Conn, orgId: string, nowIso: string) {
+  await db
+    .update(project)
+    .set({ is_share_gate_pending: false, updated_at: nowIso })
+    .where(
+      and(
+        eq(project.is_share_gate_pending, true),
+        inArray(
+          project.workspace_id,
+          db.select({ id: workspace.id }).from(workspace).where(eq(workspace.org_id, orgId)),
+        ),
+      ),
+    );
+}
+
 export async function insertOrgMembership(db: Conn, row: typeof org_membership.$inferInsert) {
   await db.insert(org_membership).values(row);
 }

@@ -18,7 +18,14 @@ import type { Signed } from "@dembrane/http";
 import { projectAllows, projectFor, projectSource } from "@dembrane/http";
 import { directusRow, pythonIso } from "@dembrane/legacy-shape";
 import type { JobSink } from "@dembrane/queue";
-import { initialShareGatePending, isExternalClient, legalBlock, legalWrite } from "./legal";
+import {
+  isExternalClient,
+  legalBlock,
+  legalWrite,
+  refreshShareGates,
+  shareGateHeld,
+  workspaceNamesOrganiser,
+} from "./legal";
 import { type ProjectsStorage, projectsStorage, type Row } from "./storage";
 
 export interface ProjectDeps {
@@ -124,13 +131,13 @@ async function writeClone(
       ?.split(",")
       .map((k) => renamed.get(k.trim()) ?? k.trim())
       .join(",") ?? null;
-  const orgRow = src.workspace_id ? await store.orgForWorkspace(src.workspace_id) : null;
+  const gateRows = await store.legalCascade(src.workspace_id, src.directus_user_id);
   await store.insertProject({
     id,
     name: body.name || src.name,
     language: body.language || src.language,
     is_conversation_allowed: src.is_conversation_allowed,
-    is_share_gate_pending: initialShareGatePending(orgRow),
+    is_share_gate_pending: shareGateHeld(gateRows, src),
     directus_user_id: src.directus_user_id,
     context: src.context,
     default_conversation_title: src.default_conversation_title,
@@ -415,8 +422,8 @@ export async function moveProject(
   const fromLabel = src ? ((await d.store.workspace(src))?.name ?? null) : null;
   const now = d.now();
   const by = who.appUserId;
-  await moveUnderCap(d, who, targetId, [project], (store) =>
-    store.updateProject(projectId, {
+  await moveUnderCap(d, who, targetId, [project], async (store) => {
+    await store.updateProject(projectId, {
       workspace_id: targetId,
       move_history: moveEntry(
         project.move_history,
@@ -431,8 +438,9 @@ export async function moveProject(
         now,
       ),
       updated_at: now.toISOString(),
-    }),
-  );
+    });
+    await refreshShareGates(store, { projectIds: [projectId] }, now.toISOString());
+  });
   return { project_id: projectId, workspace_id: targetId };
 }
 
@@ -490,6 +498,7 @@ export async function bulkMoveProjects(
       });
       moved.push(project.id);
     }
+    await refreshShareGates(store, { projectIds: moved }, now.toISOString());
   });
   return { moved, count: moved.length };
 }
@@ -767,7 +776,11 @@ export async function updateProject(
   // tutorial_slug is accepted by the whitelist but has no column; Directus dropped it too.
   delete payload.tutorial_slug;
   void pa;
-  await d.store.updateProject(projectId, { ...payload, updated_at: d.now().toISOString() });
+  const nowIso = d.now().toISOString();
+  await d.store.transaction(async ({ store }) => {
+    await store.updateProject(projectId, { ...payload, updated_at: nowIso });
+    if (legal) await refreshShareGates(store, { projectIds: [projectId] }, nowIso);
+  });
   return (await d.store.projectItem(projectId)) ?? {};
 }
 
@@ -799,9 +812,10 @@ export async function completeShareGate(
       message: "Host name cannot be empty",
     });
 
-  const orgRow = cascade.org;
-  const externalWithOwner = Boolean(cascade.workspace?.data_owner_org_name);
-  const orgUnconfirmed = Boolean(orgRow && !externalWithOwner && orgRow.name_confirmed_at === null);
+  // An external-client workspace names the organiser itself; the org name is never shown,
+  // so it is neither required nor renamed here.
+  const orgRow = workspaceNamesOrganiser(cascade.workspace) ? null : cascade.org;
+  const orgUnconfirmed = Boolean(orgRow && !orgRow.name_confirmed_at);
   const orgChanging = Boolean(
     orgRow && normalizedHostName !== null && normalizedHostName !== orgRow.name,
   );

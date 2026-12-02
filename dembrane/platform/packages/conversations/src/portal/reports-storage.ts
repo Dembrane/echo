@@ -36,6 +36,7 @@ export function reportsStorage(db: Db) {
           status: project_report.status,
           project_id: project_report.project_id,
           show_portal_link: project_report.show_portal_link,
+          is_share_gate_pending: project.is_share_gate_pending,
         })
         .from(project_report)
         .innerJoin(project, eq(project.id, project_report.project_id))
@@ -55,6 +56,7 @@ export function reportsStorage(db: Db) {
           status: project_report.status,
           project_id: project_report.project_id,
           show_portal_link: project_report.show_portal_link,
+          is_share_gate_pending: project.is_share_gate_pending,
         })
         .from(project_report)
         .innerJoin(project, eq(project.id, project_report.project_id))

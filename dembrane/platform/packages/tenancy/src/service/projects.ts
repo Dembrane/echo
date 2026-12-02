@@ -7,11 +7,11 @@ import {
   applyOverrides,
   applyProjectTemplate,
   digestOverrides,
-  initialShareGatePending,
   parseDigestApply,
   parseOverrides,
   projectsStorage,
   projectTemplate,
+  shareGateHeld,
 } from "@dembrane/projects";
 import type { WorkspaceContext } from "../context";
 import { iso } from "../db";
@@ -154,7 +154,8 @@ export function projectService(deps: TenancyDeps) {
       const id = newId();
       const insert = async (conn: Db) => {
         const store = projectsStorage(conn);
-        const orgRow = await store.orgForWorkspace(ctx.workspaceId);
+        // Templates never preset a legal basis, so the new project inherits its workspace's.
+        const gateRows = await store.legalCascade(ctx.workspaceId, ctx.who.directusUserId);
         await insertProject(conn, {
           id,
           name: body.name,
@@ -162,7 +163,7 @@ export function projectService(deps: TenancyDeps) {
           workspace_id: ctx.workspaceId,
           directus_user_id: ctx.who.directusUserId,
           is_conversation_allowed: true,
-          is_share_gate_pending: initialShareGatePending(orgRow),
+          is_share_gate_pending: shareGateHeld(gateRows, null),
           created_at: iso(now),
           updated_at: iso(now),
         });

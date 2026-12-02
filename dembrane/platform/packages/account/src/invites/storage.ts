@@ -108,7 +108,7 @@ export function inviteStorage(db: Conn) {
         .limit(1);
       if (!row) return null;
       const display = `${row.first ?? ""} ${row.last ?? ""}`.trim() || (row.email ?? "");
-      return { email: row.email ?? "", displayName: display };
+      return { email: row.email ?? "", displayName: display, firstName: row.first?.trim() || null };
     },
 
     async directusUserByEmail(email: string) {

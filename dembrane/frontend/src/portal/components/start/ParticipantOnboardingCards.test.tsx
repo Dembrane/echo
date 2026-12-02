@@ -138,7 +138,7 @@ it("passes accepted consent after the participant checks and accepts the privacy
 	});
 });
 
-it("passes accepted consent after advancing past a non-checkbox privacy card", () => {
+it("passes the card version but not acceptance after a non-checkbox privacy card", () => {
 	systemCards.current = [
 		{
 			section: "Privacy",
@@ -155,7 +155,7 @@ it("passes accepted consent after advancing past a non-checkbox privacy card", (
 	fireEvent.click(screen.getByTestId("portal-onboarding-next-button"));
 
 	expect(initiateProps.lastConsent).toEqual({
-		accepted: true,
+		accepted: false,
 		version: "2026-11-30",
 	});
 });
