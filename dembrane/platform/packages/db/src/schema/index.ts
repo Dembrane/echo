@@ -1151,6 +1151,15 @@ export const conversation = pgTable(
     recording_started_at: timestamp({ withTimezone: true, mode: "string" }),
     // When a live recording first got the AI budget stop; its grace runs from here.
     ai_stopped_at: timestamp({ withTimezone: true, mode: "string" }),
+    // Landscape gate: null landscape_status means a legacy or ungated conversation.
+    landscape_status: varchar({ length: 16 }),
+    landscape_review: varchar({ length: 16 }),
+    landscape_text: text(),
+    landscape_text_hash: varchar({ length: 64 }),
+    landscape_consent_version: varchar({ length: 32 }),
+    landscape_decided_at: timestamp({ withTimezone: true, mode: "string" }),
+    landscape_moderation: jsonb(),
+    landscape_entered_at: timestamp({ withTimezone: true, mode: "string" }),
   },
   (table): PgTableExtraConfigValue[] => [
     foreignKey({
@@ -1158,6 +1167,18 @@ export const conversation = pgTable(
       foreignColumns: [project.id],
       name: "conversation_project_id_foreign",
     }).onDelete("cascade"),
+    check(
+      "conversation_landscape_status",
+      sql`${table.landscape_status} in ('pending', 'accepted', 'rejected')`,
+    ),
+    check(
+      "conversation_landscape_review",
+      sql`${table.landscape_review} in ('auto_approved', 'held', 'host_approved', 'host_rejected')`,
+    ),
+    check(
+      "conversation_landscape_entry",
+      sql`${table.landscape_entered_at} is null or (coalesce(${table.landscape_status}, '') = 'accepted' and coalesce(${table.landscape_review}, '') in ('auto_approved', 'host_approved') and ${table.landscape_text} is not null)`,
+    ),
   ],
 );
 
