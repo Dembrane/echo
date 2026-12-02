@@ -19,6 +19,31 @@ msgstr ""
 #~ msgstr "Introduce al menos uno de tus números de VAT, KvK o KBO."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:6
+#~ msgid "error.support.only_requester"
+#~ msgstr "Solo la persona que creó este ticket puede cambiar quién lo ve."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts:17
+#~ msgid "error.feedback.save_failed"
+#~ msgstr "No pudimos enviar tu informe. Inténtalo de nuevo."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts:9
+#~ msgid "error.feedback.message_required"
+#~ msgstr "Escribe un mensaje breve sobre el problema."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts:21
+#~ msgid "error.feedback.too_many_attachments"
+#~ msgstr "Puedes añadir como máximo {max} capturas de pantalla."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts:13
+#~ msgid "error.feedback.message_too_long"
+#~ msgstr "Tu mensaje es demasiado largo. Hazlo más corto y envíalo de nuevo."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/request.ts:5
 msgid "error.request.field_empty"
 msgstr "{field} no puede estar vacío. Rellénalo o elimínalo."
@@ -372,6 +397,11 @@ msgstr "Solo los administradores de la organización que inició esta transferen
 #: src/lib/errors/messages/workspace.ts:49
 msgid "error.workspace.handoff_accept_target_admin_only"
 msgstr "Solo los administradores de la organización receptora pueden aceptar esta transferencia."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:6
+msgid "error.support.assignee_not_staff"
+msgstr "Solo se puede asignar a un miembro activo del equipo. Elige a otra persona."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts:31
@@ -1194,6 +1224,16 @@ msgid "error.template.quick_access_duplicate"
 msgstr "Esta plantilla ya está en el acceso rápido."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:24
+msgid "error.support.ticket_changed"
+msgstr "Este ticket cambió mientras escribías. Revisa lo más reciente y vuelve a enviarlo."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:19
+msgid "error.support.only_unplaced"
+msgstr "Esta incidencia ya está asignada. Solo se pueden ubicar incidencias sin asignar en un espacio de trabajo."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/training.ts:13
 msgid "error.training.no_license"
 msgstr "Esta formación no incluye licencia."
@@ -1222,6 +1262,11 @@ msgstr "Este valor no es del tipo correcto. Revísalo e inténtalo de nuevo."
 #: src/lib/errors/messages/analysis.ts:32
 msgid "error.analysis.revision_not_found"
 msgstr "Esta versión del resultado ya no existe. Recarga la página para ver la más reciente."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:15
+msgid "error.support.duplicate_id"
+msgstr "Esto ya se ha enviado."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/popcorn.ts:27
@@ -1429,6 +1474,11 @@ msgid "error.upload.file_not_found"
 msgstr "No pudimos encontrar este archivo. Puede que haya sido eliminado."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:10
+msgid "error.support.attachment_not_found"
+msgstr "No pudimos encontrar esta imagen. Puede que se haya eliminado o que no tengas acceso."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent.ts:13
 msgid "error.agent.insight_not_found"
 msgstr "No pudimos encontrar este insight. Puede que haya sido eliminado."
@@ -1524,6 +1574,11 @@ msgid "error.template.not_found"
 msgstr "No pudimos encontrar esta plantilla. Puede que se haya eliminado."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:29
+msgid "error.support.ticket_not_found"
+msgstr "No pudimos encontrar este ticket. Puede que se haya eliminado o que no tengas acceso."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/verify.ts:32
 msgid "error.verify.topic_unknown"
 msgstr "No pudimos encontrar este tema. Vuelve atrás y elige otro."
@@ -1604,11 +1659,6 @@ msgid "error.pricing.reference_unavailable"
 msgstr "No pudimos guardar tus respuestas en este momento. Inténtalo de nuevo en unos instantes."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts:17
-msgid "error.feedback.save_failed"
-msgstr "No pudimos enviar tu informe. Inténtalo de nuevo."
-
-#. js-lingui-explicit-id
 #: src/lib/errors/messages/participant.ts:9
 msgid "error.participant.subscribe_failed"
 msgstr "No pudimos registrar todas las direcciones de correo. Inténtalo de nuevo."
@@ -1659,11 +1709,6 @@ msgid "error.participant.token_required"
 msgstr "Hemos perdido el rastro de tu conversación. Recarga la página para continuar."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts:9
-msgid "error.feedback.message_required"
-msgstr "Escribe un mensaje breve sobre el problema."
-
-#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent.ts:9
 msgid "error.agent.insight_content_required"
 msgstr "Escribe algo para el insight."
@@ -1699,9 +1744,9 @@ msgid "error.member.sole_admin_leave"
 msgstr "Eres el único administrador. Nombra a otro administrador antes de salir."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts:21
-msgid "error.feedback.too_many_attachments"
-msgstr "Puedes añadir como máximo {max} capturas de pantalla."
+#: src/lib/errors/messages/support.ts:34
+msgid "error.support.too_many_attachments"
+msgstr "Puedes añadir {max} imágenes como máximo."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/chat.ts:40
@@ -1822,11 +1867,6 @@ msgstr "Tu contraseña actual no es correcta. Compruébala e inténtalo de nuevo
 #: src/lib/errors/messages/upload.ts:5
 msgid "error.upload.confirm_failed"
 msgstr "Tu archivo ha llegado, pero no pudimos guardarlo. Inténtalo de nuevo."
-
-#. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts:13
-msgid "error.feedback.message_too_long"
-msgstr "Tu mensaje es demasiado largo. Hazlo más corto y envíalo de nuevo."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/organisation.ts:36

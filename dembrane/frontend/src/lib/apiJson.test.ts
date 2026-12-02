@@ -23,6 +23,18 @@ describe("apiJson", () => {
 		});
 	});
 
+	it("sends a form as it is, so the browser sets the multipart type", async () => {
+		const fetch = answer(200, { ok: 1 });
+		vi.stubGlobal("fetch", fetch);
+		const form = new FormData();
+		form.append("body", "Hi");
+		await postJson("/v2/x", form);
+		expect(fetch).toHaveBeenCalledWith(
+			`${API_BASE_URL}/v2/x`,
+			expect.objectContaining({ body: form, headers: undefined }),
+		);
+	});
+
 	it("a GET sends no body", async () => {
 		const fetch = answer(200, []);
 		vi.stubGlobal("fetch", fetch);

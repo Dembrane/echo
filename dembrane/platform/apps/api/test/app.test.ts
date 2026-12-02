@@ -302,6 +302,18 @@ test("tenancy routes are registered: tier capacities are public, workspaces need
   });
 });
 
+test("support routes are registered: the Support page and the staff inbox need a session", async () => {
+  const app = buildApp(deps());
+  for (const path of ["/api/v2/support/tickets", "/api/v2/admin/support/tickets"]) {
+    const res = await app.request(path);
+    expect([path, res.status, ((await res.json()) as { code: string }).code]).toEqual([
+      path,
+      401,
+      "auth.session_expired",
+    ]);
+  }
+});
+
 /**
  * No route answers an error without a code. Every registered route is called without a
  * session and with a body that fails validation; the fake deps make most handlers throw

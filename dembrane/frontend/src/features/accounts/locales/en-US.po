@@ -14,9 +14,6 @@ msgstr ""
 "Plural-Forms: \n"
 "X-Generator: @lingui/cli\n"
 
-#~ msgid "{0, plural, one {{1} of # step done} other {{2} of # steps done}}"
-#~ msgstr "{0, plural, one {{1} of # step done} other {{2} of # steps done}}"
-
 #. placeholder {0}: demo.conversations
 #: src/features/accounts/staff/DemoRoute.tsx:333
 msgid "{0, plural, one {# fictional conversation authored.} other {# fictional conversations authored.}}"
@@ -27,21 +24,10 @@ msgstr "{0, plural, one {# fictional conversation authored.} other {# fictional 
 msgid "{0, plural, one {# field} other {# fields}}"
 msgstr "{0, plural, one {# field} other {# fields}}"
 
-#~ msgid "{0, plural, one {# step done} other {# steps done}}"
-#~ msgstr "{0, plural, one {# step done} other {# steps done}}"
-
 #. placeholder {0}: props.tasksWaiting
 #: src/features/accounts/help/SignPromptBanner/SignPromptBanner.tsx:32
 msgid "{0, plural, one {You have # thing to do in {name}} other {You have # things to do in {name}}}"
 msgstr "{0, plural, one {You have # thing to do in {name}} other {You have # things to do in {name}}}"
-
-#: src/features/accounts/customer/room/RoomPictures.tsx:34
-#~ msgid "{0} · invited, not joined yet"
-#~ msgstr "{0} · invited, not joined yet"
-
-#: src/features/accounts/customer/WhoSigns.tsx:381
-#~ msgid "{0} (you)"
-#~ msgstr "{0} (you)"
 
 #. placeholder {0}: demo.contact_email
 #: src/features/accounts/staff/DemoRoute.tsx:398
@@ -58,9 +44,6 @@ msgstr "{0} emails sent"
 #: src/features/accounts/staff/PushOfferModal.tsx:711
 msgid "{0} excl. VAT, {1} incl."
 msgstr "{0} excl. VAT, {1} incl."
-
-#~ msgid "{0} fictional conversations authored."
-#~ msgstr "{0} fictional conversations authored."
 
 #. placeholder {0}: formatMoney(d.total_cents, d.currency, i18n.locale)
 #: src/features/accounts/staff/DocumentRoute.tsx:145
@@ -135,22 +118,6 @@ msgstr "{done} of {total} filled"
 msgid "{email} already has the email with the link to the demo. Publishing sends no new email."
 msgstr "{email} already has the email with the link to the demo. Publishing sends no new email."
 
-#: src/features/accounts/customer/room/AddPersonSteps.tsx:478
-#~ msgid "{first} also gets a link to sign the DPA."
-#~ msgstr "{first} also gets a link to sign the DPA."
-
-#: src/features/accounts/customer/room/AddPersonSteps.tsx:474
-#~ msgid "{first} also gets a link to sign the offer and the DPA."
-#~ msgstr "{first} also gets a link to sign the offer and the DPA."
-
-#: src/features/accounts/customer/room/AddPersonSteps.tsx:476
-#~ msgid "{first} also gets a link to sign the offer."
-#~ msgstr "{first} also gets a link to sign the offer."
-
-#: src/features/accounts/customer/room/AddPersonSteps.tsx:492
-#~ msgid "{first} is already here. Only what {first} does changes."
-#~ msgstr "{first} is already here. Only what {first} does changes."
-
 #: src/features/accounts/customer/room/copy.ts:102
 msgid "{first} stays a member of your organisation, but can no longer read the offer and the DPA here."
 msgstr "{first} stays a member of your organisation, but can no longer read the offer and the DPA here."
@@ -167,17 +134,9 @@ msgstr "{first} still signs the offer and the DPA. Choose someone else to sign t
 msgid "{first} still signs the offer. Choose someone else to sign it after this."
 msgstr "{first} still signs the offer. Choose someone else to sign it after this."
 
-#: src/features/accounts/customer/room/AddPersonSteps.tsx:519
-#~ msgid "{first} was already here. What {first} does is updated."
-#~ msgstr "{first} was already here. What {first} does is updated."
-
 #: src/features/accounts/customer/room/copy.ts:101
 msgid "{first}'s invitation is withdrawn and the link we sent stops working."
 msgstr "{first}'s invitation is withdrawn and the link we sent stops working."
-
-#: src/features/accounts/customer/WhoSigns.tsx:346
-#~ msgid "{holderName} (you)"
-#~ msgstr "{holderName} (you)"
 
 #: src/features/accounts/signing/SignGate.tsx:246
 msgid "{inviter} from {org} invited you to sign"
@@ -190,9 +149,6 @@ msgstr "{inviter} invited you to {org}"
 #: src/features/accounts/signing/SignRoute.tsx:1162
 msgid "{label} is empty."
 msgstr "{label} is empty."
-
-#~ msgid "{mine, plural, one {One thing needs you.} other {# things need you.}}"
-#~ msgstr "{mine, plural, one {One thing needs you.} other {# things need you.}}"
 
 #. placeholder {0}: money(monthly)
 #: src/features/accounts/staff/InvoicePlanFields.tsx:155
@@ -243,17 +199,9 @@ msgstr "{org} invited you to sign"
 msgid "{reach, plural, one {{first} will also be a member of # workspace that is open to everyone in your organisation.} other {{first} will also be a member of # workspaces that are open to everyone in your organisation.}}"
 msgstr "{reach, plural, one {{first} will also be a member of # workspace that is open to everyone in your organisation.} other {{first} will also be a member of # workspaces that are open to everyone in your organisation.}}"
 
-#: src/features/accounts/customer/room/AddPersonSteps.tsx:541
-#~ msgid "{reach, plural, one {Once {first} joins, they are also in # workspace that every member joins.} other {Once {first} joins, they are also in # workspaces that every member joins.}}"
-#~ msgstr "{reach, plural, one {Once {first} joins, they are also in # workspace that every member joins.} other {Once {first} joins, they are also in # workspaces that every member joins.}}"
-
 #: src/features/accounts/customer/NextSteps.tsx:276
 msgid "{signerName} is named to sign the offer."
 msgstr "{signerName} is named to sign the offer."
-
-#: src/features/accounts/help/SignPromptBanner/SignPromptBanner.tsx:32
-#~ msgid "{tasksWaiting, plural, one {You have # thing to do in {orgName}.} other {You have # things to do in {orgName}.}}"
-#~ msgstr "{tasksWaiting, plural, one {You have # thing to do in {orgName}.} other {You have # things to do in {orgName}.}}"
 
 #: src/features/accounts/customer/room/copy.ts:83
 msgid "{who} invited you as “{own}”."
@@ -278,10 +226,6 @@ msgstr "1 page"
 #: src/features/accounts/customer/NextSteps.tsx:278
 msgid "2 questions"
 msgstr "2 questions"
-
-#: src/features/accounts/customer/NextSteps.tsx:272
-#~ msgid "3 questions"
-#~ msgstr "3 questions"
 
 #: src/features/accounts/customer/BillingForm.tsx:430
 msgid "8 digits"
@@ -327,7 +271,7 @@ msgstr "A workspace in {name}."
 msgid "About support access"
 msgstr "About support access"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:925
+#: src/features/accounts/staff/AccountCardRoute.tsx:944
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:341
 msgid "Acceptance voided"
 msgstr "Acceptance voided"
@@ -349,34 +293,25 @@ msgid "Accepted by order letter, {day}"
 msgstr "Accepted by order letter, {day}"
 
 #: src/features/accounts/staff/DocumentRoute.tsx:263
-#: src/features/accounts/staff/AccountCardRoute.tsx:258
-#: src/features/accounts/staff/AccountCardRoute.tsx:926
+#: src/features/accounts/staff/AccountCardRoute.tsx:277
+#: src/features/accounts/staff/AccountCardRoute.tsx:945
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:144
 msgid "Accepted outside dembrane"
 msgstr "Accepted outside dembrane"
 
-#~ msgid "Account"
-#~ msgstr "Account"
-
-#~ msgid "Account | dembrane"
-#~ msgstr "Account | dembrane"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx:915
+#: src/features/accounts/staff/AccountCardRoute.tsx:934
 msgid "Account created"
 msgstr "Account created"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:916
+#: src/features/accounts/staff/AccountCardRoute.tsx:935
 msgid "Account enabled"
 msgstr "Account enabled"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:947
+#: src/features/accounts/staff/AccountCardRoute.tsx:966
 msgid "Account manager asked to check in"
 msgstr "Account manager asked to check in"
 
-#~ msgid "Account name"
-#~ msgstr "Account name"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx:918
+#: src/features/accounts/staff/AccountCardRoute.tsx:937
 msgid "Account updated"
 msgstr "Account updated"
 
@@ -395,7 +330,7 @@ msgid "Accounts could not be loaded."
 msgstr "Accounts could not be loaded."
 
 #: src/features/accounts/staff/SupportAccess.tsx:212
-#: src/features/accounts/staff/AccountCardRoute.tsx:195
+#: src/features/accounts/staff/AccountCardRoute.tsx:214
 msgid "Actions"
 msgstr "Actions"
 
@@ -403,10 +338,6 @@ msgstr "Actions"
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:280
 msgid "Add"
 msgstr "Add"
-
-#: src/features/accounts/customer/room/PersonRow.tsx:89
-#~ msgid "Add {first}"
-#~ msgstr "Add {first}"
 
 #: src/features/accounts/staff/PushOfferModal.tsx:702
 msgid "Add a change"
@@ -437,9 +368,6 @@ msgstr "Add a PDF"
 msgid "Add a section"
 msgstr "Add a section"
 
-#~ msgid "add a signature field to send"
-#~ msgstr "add a signature field to send"
-
 #: src/features/accounts/staff/LinesEditor.tsx:289
 msgid "Add bullets"
 msgstr "Add bullets"
@@ -461,7 +389,7 @@ msgstr "Add your signature first."
 
 #: src/features/accounts/staff/FieldEditorRoute.tsx:407
 #: src/features/accounts/staff/BillToFields.tsx:106
-#: src/features/accounts/staff/AccountCardRoute.tsx:868
+#: src/features/accounts/staff/AccountCardRoute.tsx:887
 #: src/features/accounts/customer/BillingForm.tsx:391
 #: src/features/accounts/customer/BillingForm.tsx:584
 msgid "Address"
@@ -471,19 +399,25 @@ msgstr "Address"
 msgid "Address line 2"
 msgstr "Address line 2"
 
-#: src/features/accounts/customer/room/PersonRow.tsx:140
-#~ msgid "Admin"
-#~ msgstr "Admin"
-
-#: src/features/accounts/staff/AccountsPanel.tsx:78
-#~ msgid "All"
-#~ msgstr "All"
-
 #: src/features/accounts/staff/AccountsPanel.tsx:91
 msgid "All stages"
 msgstr "All stages"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:363
+#. placeholder {0}: card.open_tickets
+#. placeholder {1}: card.total_tickets
+#: src/features/accounts/staff/AccountCardRoute.tsx:192
+msgid "All support tickets: {0} open · {1} total"
+msgstr "All support tickets: {0} open · {1} total"
+
+#: src/features/accounts/customer/TalkToUs.tsx:73
+msgid "All tickets"
+msgstr "All tickets"
+
+#: src/features/accounts/customer/TalkToUs.tsx:71
+msgid "All tickets ({openCount} open)"
+msgstr "All tickets ({openCount} open)"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx:382
 #: src/features/accounts/customer/Pay.tsx:211
 msgid "Amount"
 msgstr "Amount"
@@ -516,15 +450,11 @@ msgstr "Another way"
 msgid "Answer the question"
 msgstr "Answer the question"
 
-#: src/features/accounts/customer/room/ReadOnlyTasks.tsx:64
-#~ msgid "Answer: {0}"
-#~ msgstr "Answer: {0}"
-
 #: src/features/accounts/customer/room/ReadOnlyTasks.tsx:80
 msgid "Answer: {answer}"
 msgstr "Answer: {answer}"
 
-#: src/features/accounts/format.ts:100
+#: src/features/accounts/format.ts:99
 msgid "Answered"
 msgstr "Answered"
 
@@ -532,7 +462,7 @@ msgstr "Answered"
 msgid "Any options"
 msgstr "Any options"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:577
+#: src/features/accounts/staff/AccountCardRoute.tsx:596
 msgid "Approve"
 msgstr "Approve"
 
@@ -540,8 +470,8 @@ msgstr "Approve"
 msgid "Approve and place the offer"
 msgstr "Approve and place the offer"
 
-#: src/features/accounts/customer/TalkToUs.tsx:59
-#: src/features/accounts/customer/Questions.tsx:55
+#: src/features/accounts/customer/TalkToUs.tsx:103
+#: src/features/accounts/customer/TalkToUs.tsx:144
 msgid "Ask a question"
 msgstr "Ask a question"
 
@@ -564,9 +494,6 @@ msgstr "Asks for"
 #: src/features/accounts/customer/DocumentPreview.tsx:36
 msgid "Assigned to {who}. Only they can sign it."
 msgstr "Assigned to {who}. Only they can sign it."
-
-#~ msgid "At least one of the three."
-#~ msgstr "At least one of the three."
 
 #: src/features/accounts/staff/InvoicePlanFields.tsx:129
 msgid "At once"
@@ -599,24 +526,14 @@ msgstr "Back to the account"
 msgid "Back to the demo"
 msgstr "Back to the demo"
 
-#~ msgid "Before {date}"
-#~ msgstr "Before {date}"
-
 #: src/features/accounts/customer/NextSteps.tsx:282
 msgid "Before {due}"
 msgstr "Before {due}"
 
-#~ msgid "Billed per"
-#~ msgstr "Billed per"
-
-#: src/features/accounts/customer/room/PersonRow.tsx:141
-#~ msgid "Billing"
-#~ msgstr "Billing"
-
-#: src/features/accounts/format.ts:172
-#: src/features/accounts/staff/AccountsPanel.tsx:164
-#: src/features/accounts/staff/AccountCardRoute.tsx:644
-#: src/features/accounts/staff/AccountCardRoute.tsx:880
+#: src/features/accounts/format.ts:171
+#: src/features/accounts/staff/AccountsPanel.tsx:167
+#: src/features/accounts/staff/AccountCardRoute.tsx:663
+#: src/features/accounts/staff/AccountCardRoute.tsx:899
 #: src/features/accounts/customer/BillingForm.tsx:299
 #: src/features/accounts/customer/BillingForm.tsx:338
 msgid "Billing details"
@@ -626,7 +543,7 @@ msgstr "Billing details"
 msgid "Billing details saved"
 msgstr "Billing details saved"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:919
+#: src/features/accounts/staff/AccountCardRoute.tsx:938
 msgid "Billing details updated"
 msgstr "Billing details updated"
 
@@ -634,13 +551,13 @@ msgstr "Billing details updated"
 msgid "Body"
 msgstr "Body"
 
-#: src/features/accounts/customer/TalkToUs.tsx:67
+#: src/features/accounts/customer/TalkToUs.tsx:118
 #: src/features/accounts/customer/NextSteps.tsx:574
 #: src/features/accounts/customer/BookCallModal.tsx:26
 msgid "Book a call"
 msgstr "Book a call"
 
-#: src/features/accounts/format.ts:192
+#: src/features/accounts/format.ts:191
 msgid "Book a call with us"
 msgstr "Book a call with us"
 
@@ -648,14 +565,11 @@ msgstr "Book a call with us"
 msgid "Brief"
 msgstr "Brief"
 
-#~ msgid "Bring in someone who would run a session with you."
-#~ msgstr "Bring in someone who would run a session with you."
-
 #: src/features/accounts/staff/NewDemoRoute.tsx:451
 msgid "Build the demo"
 msgstr "Build the demo"
 
-#: src/features/accounts/staff/AccountsPanel.tsx:267
+#: src/features/accounts/staff/AccountsPanel.tsx:279
 msgid "building"
 msgstr "building"
 
@@ -666,9 +580,6 @@ msgstr "Building the demo. This page follows along."
 #: src/features/accounts/staff/LinesEditor.tsx:273
 msgid "Bullets"
 msgstr "Bullets"
-
-#~ msgid "by {due}"
-#~ msgstr "by {due}"
 
 #: src/features/accounts/customer/Pay.tsx:173
 msgid "By bank transfer"
@@ -683,11 +594,11 @@ msgstr "By email"
 msgid "By selecting Sign, you sign electronically. Your electronic signature is as binding as one made by hand."
 msgstr "By selecting Sign, you sign electronically. Your electronic signature is as binding as one made by hand."
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:824
+#: src/features/accounts/staff/AccountCardRoute.tsx:843
 msgid "Call"
 msgstr "Call"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:920
+#: src/features/accounts/staff/AccountCardRoute.tsx:939
 msgid "Call booked"
 msgstr "Call booked"
 
@@ -701,7 +612,7 @@ msgstr "Can edit"
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:266
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:329
 #: src/features/accounts/customer/WhoSigns.tsx:517
-#: src/features/accounts/customer/Questions.tsx:250
+#: src/features/accounts/customer/Questions.tsx:96
 #: src/features/accounts/customer/BillingForm.tsx:551
 #: src/features/accounts/customer/room/FirstVisitQuestion.tsx:100
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:428
@@ -727,10 +638,6 @@ msgstr "Change"
 #: src/features/accounts/staff/PushOfferModal.tsx:119
 msgid "Change the draft"
 msgstr "Change the draft"
-
-#: src/features/accounts/customer/room/AddPersonModal.tsx:54
-#~ msgid "Change what {0} does"
-#~ msgstr "Change what {0} does"
 
 #: src/features/accounts/customer/room/PersonRow.tsx:122
 msgid "Change what {first} does"
@@ -764,7 +671,7 @@ msgstr "Charged"
 msgid "check IT and security"
 msgstr "check IT and security"
 
-#: src/features/accounts/format.ts:177
+#: src/features/accounts/format.ts:176
 msgid "Check out the demo we made for you"
 msgstr "Check out the demo we made for you"
 
@@ -780,10 +687,6 @@ msgstr "Check this. It should look like {example}."
 msgid "Check your connection and try again."
 msgstr "Check your connection and try again."
 
-#: src/features/accounts/signing/SignGate.tsx:435
-#~ msgid "Check your name, and we'll email you a code to come in. You don't need a password."
-#~ msgstr "Check your name, and we'll email you a code to come in. You don't need a password."
-
 #: src/features/accounts/signing/SignGate.tsx:439
 msgid "Check your name, and we'll email you a code to log in. You don't need a password."
 msgstr "Check your name, and we'll email you a code to log in. You don't need a password."
@@ -793,7 +696,7 @@ msgid "Check your name, and we'll email you a code to open the document. You don
 msgstr "Check your name, and we'll email you a code to open the document. You don't need a password."
 
 #. placeholder {0}: formatDate(task.next_reminder_at, i18n.locale)
-#: src/features/accounts/staff/AccountCardRoute.tsx:532
+#: src/features/accounts/staff/AccountCardRoute.tsx:551
 msgid "Check-in due {0}"
 msgstr "Check-in due {0}"
 
@@ -865,7 +768,7 @@ msgstr "Choose who signs the DPA"
 msgid "Choose who signs the offer"
 msgstr "Choose who signs the offer"
 
-#: src/features/accounts/format.ts:124
+#: src/features/accounts/format.ts:123
 msgid "Churned"
 msgstr "Churned"
 
@@ -885,16 +788,12 @@ msgstr "Close"
 
 #: src/features/accounts/format.ts:98
 #: src/features/accounts/customer/Questions.tsx:274
-msgid "Closed"
-msgstr "Closed"
+#~ msgid "Closed"
+#~ msgstr "Closed"
 
 #: src/features/accounts/staff/LinesEditor.tsx:372
 msgid "Co-development"
 msgstr "Co-development"
-
-#: src/features/accounts/signing/SignGate.tsx:506
-#~ msgid "Come in"
-#~ msgstr "Come in"
 
 #: src/features/accounts/customer/NextSteps.tsx:133
 msgid "Coming up"
@@ -918,13 +817,10 @@ msgstr "Contact email"
 msgid "Contact name"
 msgstr "Contact name"
 
-#~ msgid "Continue"
-#~ msgstr "Continue"
-
 #: src/features/accounts/staff/SendOfferModals.tsx:118
 #: src/features/accounts/staff/SendOfferModals.tsx:179
 #: src/features/accounts/staff/DocumentRoute.tsx:354
-#: src/features/accounts/staff/AccountCardRoute.tsx:724
+#: src/features/accounts/staff/AccountCardRoute.tsx:743
 #: src/features/accounts/customer/Pay.tsx:237
 msgid "Copied"
 msgstr "Copied"
@@ -941,10 +837,7 @@ msgstr "Copy"
 msgid "Copy {label}"
 msgstr "Copy {label}"
 
-#~ msgid "Copy IBAN"
-#~ msgstr "Copy IBAN"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx:724
+#: src/features/accounts/staff/AccountCardRoute.tsx:743
 msgid "Copy message"
 msgstr "Copy message"
 
@@ -952,7 +845,7 @@ msgstr "Copy message"
 msgid "Copy the whole email"
 msgstr "Copy the whole email"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:696
+#: src/features/accounts/staff/AccountCardRoute.tsx:715
 msgid "Copy this message and paste it in #team-customer_support."
 msgstr "Copy this message and paste it in #team-customer_support."
 
@@ -977,7 +870,7 @@ msgstr "Country"
 msgid "Counts as their signature."
 msgstr "Counts as their signature."
 
-#: src/features/accounts/format.ts:187
+#: src/features/accounts/format.ts:186
 msgid "Create a project"
 msgstr "Create a project"
 
@@ -997,16 +890,13 @@ msgstr "Currency"
 msgid "Custom"
 msgstr "Custom"
 
-#: src/features/accounts/format.ts:122
-#: src/features/accounts/staff/AccountCardRoute.tsx:1003
-#: src/features/accounts/customer/Questions.tsx:171
+#: src/features/accounts/format.ts:121
+#: src/features/accounts/staff/Questions.tsx:146
+#: src/features/accounts/staff/AccountCardRoute.tsx:1022
 msgid "Customer"
 msgstr "Customer"
 
-#~ msgid "Customer accounts: what each one still has to do, and what waits on us."
-#~ msgstr "Customer accounts: what each one still has to do, and what waits on us."
-
-#: src/features/accounts/staff/AccountCardRoute.tsx:942
+#: src/features/accounts/staff/AccountCardRoute.tsx:961
 msgid "Customer emailed"
 msgstr "Customer emailed"
 
@@ -1018,18 +908,10 @@ msgstr "Customer name in the title"
 msgid "Customer reference"
 msgstr "Customer reference"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:738
-#: src/features/accounts/staff/AccountCardRoute.tsx:740
+#: src/features/accounts/staff/AccountCardRoute.tsx:757
+#: src/features/accounts/staff/AccountCardRoute.tsx:759
 msgid "Customer status"
 msgstr "Customer status"
-
-#: src/features/accounts/staff/AccountsPanel.tsx:80
-#~ msgid "Customers"
-#~ msgstr "Customers"
-
-#: src/features/accounts/signing/SignRoute.tsx:1494
-#~ msgid "Data processing agreement"
-#~ msgstr "Data processing agreement"
 
 #: src/features/accounts/staff/InvoicePlanFields.tsx:188
 #: src/features/accounts/staff/FieldEditorRoute.tsx:64
@@ -1068,13 +950,17 @@ msgstr "dembrane signs next."
 msgid "dembrane signs too"
 msgstr "dembrane signs too"
 
+#: src/features/accounts/customer/TalkToUs.tsx:279
+msgid "dembrane: {text}"
+msgstr "dembrane: {text}"
+
 #: src/features/accounts/staff/DocumentRoute.tsx:126
 msgid "dembrane's signature"
 msgstr "dembrane's signature"
 
 #: src/features/accounts/staff/DemoRoute.tsx:88
 #: src/features/accounts/staff/DemoDraftRoute.tsx:42
-#: src/features/accounts/staff/AccountCardRoute.tsx:832
+#: src/features/accounts/staff/AccountCardRoute.tsx:851
 msgid "Demo"
 msgstr "Demo"
 
@@ -1092,23 +978,23 @@ msgstr "Demo draft"
 msgid "Demo language"
 msgstr "Demo language"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:921
+#: src/features/accounts/staff/AccountCardRoute.tsx:940
 msgid "Demo opened by staff"
 msgstr "Demo opened by staff"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:922
+#: src/features/accounts/staff/AccountCardRoute.tsx:941
 msgid "Demo published"
 msgstr "Demo published"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:923
+#: src/features/accounts/staff/AccountCardRoute.tsx:942
 msgid "Demo seeded"
 msgstr "Demo seeded"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:924
+#: src/features/accounts/staff/AccountCardRoute.tsx:943
 msgid "Demo unpublished"
 msgstr "Demo unpublished"
 
-#: src/features/accounts/staff/AccountsPanel.tsx:241
+#: src/features/accounts/staff/AccountsPanel.tsx:253
 msgid "Demos"
 msgstr "Demos"
 
@@ -1130,40 +1016,40 @@ msgstr "Do you need your own data protection impact assessment (DPIA)?"
 
 #: src/features/accounts/format.ts:46
 #: src/features/accounts/staff/UploadPdfModal.tsx:138
-#: src/features/accounts/staff/AccountCardRoute.tsx:357
+#: src/features/accounts/staff/AccountCardRoute.tsx:376
 msgid "Document"
 msgstr "Document"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:927
+#: src/features/accounts/staff/AccountCardRoute.tsx:946
 msgid "Document declined"
 msgstr "Document declined"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:928
+#: src/features/accounts/staff/AccountCardRoute.tsx:947
 msgid "Document drafted"
 msgstr "Document drafted"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:930
+#: src/features/accounts/staff/AccountCardRoute.tsx:949
 msgid "Document sent"
 msgstr "Document sent"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:931
+#: src/features/accounts/staff/AccountCardRoute.tsx:950
 msgid "Document signed"
 msgstr "Document signed"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:938
+#: src/features/accounts/staff/AccountCardRoute.tsx:957
 msgid "Document viewed"
 msgstr "Document viewed"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:939
+#: src/features/accounts/staff/AccountCardRoute.tsx:958
 msgid "Document withdrawn"
 msgstr "Document withdrawn"
 
-#: src/features/accounts/staff/AccountsPanel.tsx:167
-#: src/features/accounts/staff/AccountCardRoute.tsx:315
-#: src/features/accounts/staff/AccountCardRoute.tsx:645
+#: src/features/accounts/staff/AccountsPanel.tsx:170
+#: src/features/accounts/staff/AccountCardRoute.tsx:334
+#: src/features/accounts/staff/AccountCardRoute.tsx:664
 #: src/features/accounts/customer/DocumentsTable.tsx:37
-#: src/features/accounts/customer/AccountRoute.tsx:123
-#: src/features/accounts/customer/AccountRoute.tsx:123
+#: src/features/accounts/customer/AccountRoute.tsx:122
+#: src/features/accounts/customer/AccountRoute.tsx:122
 msgid "Documents"
 msgstr "Documents"
 
@@ -1206,11 +1092,11 @@ msgstr "DPA: data processing agreement"
 
 #: src/features/accounts/format.ts:61
 #: src/features/accounts/staff/FieldEditorRoute.tsx:268
-#: src/features/accounts/staff/AccountCardRoute.tsx:412
+#: src/features/accounts/staff/AccountCardRoute.tsx:431
 msgid "Draft"
 msgstr "Draft"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:937
+#: src/features/accounts/staff/AccountCardRoute.tsx:956
 msgid "Draft changed"
 msgstr "Draft changed"
 
@@ -1249,9 +1135,6 @@ msgstr "Draw your signature"
 msgid "Draw your signature in the box first."
 msgstr "Draw your signature in the box first."
 
-#~ msgid "Due"
-#~ msgstr "Due"
-
 #: src/features/accounts/customer/Pay.tsx:74
 msgid "Due {due}"
 msgstr "Due {due}"
@@ -1267,7 +1150,7 @@ msgstr "Edit"
 #: src/features/accounts/staff/PushOfferModal.tsx:523
 #: src/features/accounts/staff/PushOfferModal.tsx:584
 #: src/features/accounts/staff/CustomerSigner.tsx:97
-#: src/features/accounts/staff/AccountCardRoute.tsx:823
+#: src/features/accounts/staff/AccountCardRoute.tsx:842
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:181
 msgid "Email"
 msgstr "Email"
@@ -1289,7 +1172,7 @@ msgid "Email sent"
 msgstr "Email sent"
 
 #: src/features/accounts/staff/EmailCustomerModal.tsx:75
-#: src/features/accounts/staff/AccountCardRoute.tsx:306
+#: src/features/accounts/staff/AccountCardRoute.tsx:325
 msgid "Email the customer"
 msgstr "Email the customer"
 
@@ -1312,14 +1195,6 @@ msgstr "Empty: not ticked at signing"
 #: src/features/accounts/staff/PushOfferModal.tsx:446
 msgid "Empty: the template's. A blank line starts a paragraph."
 msgstr "Empty: the template's. A blank line starts a paragraph."
-
-#: src/features/accounts/staff/AccountCardRoute.tsx:626
-#~ msgid "Enable account"
-#~ msgstr "Enable account"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx:583
-#~ msgid "Enable it to push offers and tasks. They get an Account page with a billing details step."
-#~ msgstr "Enable it to push offers and tasks. They get an Account page with a billing details step."
 
 #: src/features/accounts/staff/SupportAccess.tsx:259
 msgid "End visit now"
@@ -1354,9 +1229,6 @@ msgstr "Exactly one"
 msgid "Expires {date}"
 msgstr "Expires {date}"
 
-#~ msgid "Explore your demo"
-#~ msgstr "Explore your demo"
-
 #: src/features/accounts/staff/SupportAccess.tsx:254
 msgid "Extend visit by 24 hours"
 msgstr "Extend visit by 24 hours"
@@ -1365,7 +1237,7 @@ msgstr "Extend visit by 24 hours"
 msgid "Extraction"
 msgstr "Extraction"
 
-#: src/features/accounts/staff/AccountsPanel.tsx:264
+#: src/features/accounts/staff/AccountsPanel.tsx:276
 msgid "failed"
 msgstr "failed"
 
@@ -1385,13 +1257,6 @@ msgstr "Fields saved"
 msgid "File:"
 msgstr "File:"
 
-#: src/features/accounts/customer/room/ReadOnlyTasks.tsx:69
-#~ msgid "File: "
-#~ msgstr "File: "
-
-#~ msgid "Fill in"
-#~ msgstr "Fill in"
-
 #: src/features/accounts/signing/SignRoute.tsx:1162
 msgid "Fill in {label}"
 msgstr "Fill in {label}"
@@ -1403,18 +1268,6 @@ msgstr "Fill in billing details"
 #: src/features/accounts/signing/SignRoute.tsx:1136
 msgid "Fill in the date"
 msgstr "Fill in the date"
-
-#: src/features/accounts/customer/WhoSigns.tsx:110
-#: src/features/accounts/customer/WhoSigns.tsx:119
-#: src/features/accounts/customer/SendToSomeoneElse.tsx:235
-#~ msgid "Fill in their email"
-#~ msgstr "Fill in their email"
-
-#: src/features/accounts/customer/WhoSigns.tsx:111
-#: src/features/accounts/customer/WhoSigns.tsx:120
-#: src/features/accounts/customer/SendToSomeoneElse.tsx:241
-#~ msgid "Fill in their name"
-#~ msgstr "Fill in their name"
 
 #: src/features/accounts/signing/SignRoute.tsx:1484
 msgid "Fill in what is left"
@@ -1462,9 +1315,6 @@ msgstr "Find someone"
 msgid "First name"
 msgstr "First name"
 
-#~ msgid "For e-invoicing"
-#~ msgstr "For e-invoicing"
-
 #: src/features/accounts/customer/BillingForm.tsx:177
 msgid "For example {example}"
 msgstr "For example {example}"
@@ -1477,10 +1327,6 @@ msgstr "For example an invoice portal"
 msgid "For the attention of"
 msgstr "For the attention of"
 
-#: src/features/accounts/customer/room/ReadOnlyTasks.tsx:75
-#~ msgid "From dembrane: {0}"
-#~ msgstr "From dembrane: {0}"
-
 #: src/features/accounts/customer/room/ReadOnlyTasks.tsx:91
 msgid "From dembrane: {note}"
 msgstr "From dembrane: {note}"
@@ -1489,14 +1335,15 @@ msgstr "From dembrane: {note}"
 msgid "General terms and conditions"
 msgstr "General terms and conditions"
 
+#: src/features/accounts/customer/TalkToUs.tsx:104
+msgid "Get an answer from our team."
+msgstr "Get an answer from our team."
+
 #: src/features/accounts/customer/NextSteps.tsx:123
 msgid "Get started"
 msgstr "Get started"
 
-#~ msgid "Give a VAT, KvK or KBO number."
-#~ msgstr "Give a VAT, KvK or KBO number."
-
-#: src/features/accounts/customer/TalkToUs.tsx:52
+#: src/features/accounts/customer/TalkToUs.tsx:110
 msgid "Give feedback"
 msgstr "Give feedback"
 
@@ -1512,9 +1359,6 @@ msgstr "Gives the go-ahead"
 msgid "Go to the account page"
 msgstr "Go to the account page"
 
-#~ msgid "Go to the next one"
-#~ msgstr "Go to the next one"
-
 #: src/features/accounts/help/SignPromptBanner/SignPromptBanner.tsx:77
 msgid "Go to your tasks"
 msgstr "Go to your tasks"
@@ -1522,13 +1366,6 @@ msgstr "Go to your tasks"
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:198
 msgid "Goes on the invoice"
 msgstr "Goes on the invoice"
-
-#~ msgid "Greeting names"
-#~ msgstr "Greeting names"
-
-#: src/features/accounts/customer/room/copy.ts:29
-#~ msgid "handle contract and purchasing"
-#~ msgstr "handle contract and purchasing"
 
 #: src/features/accounts/customer/room/copy.ts:29
 msgid "handle the contract"
@@ -1538,19 +1375,9 @@ msgstr "handle the contract"
 msgid "Handles contract"
 msgstr "Handles contract"
 
-#: src/features/accounts/customer/room/copy.ts:15
-#~ msgid "Handles contract and purchasing"
-#~ msgstr "Handles contract and purchasing"
-
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:285
 msgid "Have {first} sign"
 msgstr "Have {first} sign"
-
-#~ msgid "Hide bank details"
-#~ msgstr "Hide bank details"
-
-#~ msgid "Hide done steps"
-#~ msgstr "Hide done steps"
 
 #: src/features/accounts/customer/NextSteps.tsx:146
 msgid "Hide finished"
@@ -1571,15 +1398,6 @@ msgstr "How we handle your details"
 #: src/features/accounts/staff/InvoicePlanFields.tsx:123
 msgid "How we invoice"
 msgstr "How we invoice"
-
-#: src/features/accounts/customer/WhoSigns.tsx:277
-#: src/features/accounts/customer/WhoSigns.tsx:318
-#~ msgid "I do"
-#~ msgstr "I do"
-
-#: src/features/accounts/signing/SignRoute.tsx:1408
-#~ msgid "If not, the data processing agreement becomes a separate document for someone who may."
-#~ msgstr "If not, the data processing agreement becomes a separate document for someone who may."
 
 #: src/features/accounts/signing/SignRoute.tsx:1435
 msgid "If not, the DPA becomes a separate document for someone who may."
@@ -1609,7 +1427,7 @@ msgstr "In an organisation they already work in, the demo gets its own workspace
 msgid "In instalments"
 msgstr "In instalments"
 
-#: src/features/accounts/format.ts:107
+#: src/features/accounts/format.ts:106
 msgid "In progress (call booked)"
 msgstr "In progress (call booked)"
 
@@ -1631,12 +1449,6 @@ msgstr "incl. {vat} VAT"
 #: src/features/accounts/staff/LinesEditor.tsx:353
 msgid "Included"
 msgstr "Included"
-
-#: src/features/accounts/customer/NextSteps.tsx:269
-#: src/features/accounts/customer/NextSteps.tsx:399
-#: src/features/accounts/customer/NextSteps.tsx:492
-#~ msgid "Includes the data processing agreement"
-#~ msgstr "Includes the data processing agreement"
 
 #: src/features/accounts/customer/NextSteps.tsx:270
 #: src/features/accounts/customer/NextSteps.tsx:408
@@ -1660,12 +1472,6 @@ msgstr "Intro"
 msgid "Invitation | dembrane"
 msgstr "Invitation | dembrane"
 
-#~ msgid "Invite"
-#~ msgstr "Invite"
-
-#~ msgid "Invite a colleague"
-#~ msgstr "Invite a colleague"
-
 #: src/features/accounts/customer/room/PersonRow.tsx:71
 msgid "invited"
 msgstr "invited"
@@ -1679,11 +1485,11 @@ msgid "Invoice"
 msgstr "Invoice"
 
 #. placeholder {0}: doc.invoice.number
-#: src/features/accounts/format.ts:218
+#: src/features/accounts/format.ts:217
 msgid "Invoice {0}"
 msgstr "Invoice {0}"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:940
+#: src/features/accounts/staff/AccountCardRoute.tsx:959
 msgid "Invoice added"
 msgstr "Invoice added"
 
@@ -1692,25 +1498,25 @@ msgid "Invoice another organisation"
 msgstr "Invoice another organisation"
 
 #: src/features/accounts/staff/BillToFields.tsx:97
-#: src/features/accounts/staff/AccountCardRoute.tsx:867
+#: src/features/accounts/staff/AccountCardRoute.tsx:886
 #: src/features/accounts/customer/BillingForm.tsx:385
 #: src/features/accounts/customer/BillingForm.tsx:585
 msgid "Invoice email"
 msgstr "Invoice email"
 
-#: src/features/accounts/format.ts:108
+#: src/features/accounts/format.ts:107
 msgid "Invoice sent"
 msgstr "Invoice sent"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:911
+#: src/features/accounts/staff/AccountCardRoute.tsx:930
 msgid "Invoice waits for the billing details"
 msgstr "Invoice waits for the billing details"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:908
+#: src/features/accounts/staff/AccountCardRoute.tsx:927
 msgid "Invoice waits for the billing details and the DPA signature"
 msgstr "Invoice waits for the billing details and the DPA signature"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:910
+#: src/features/accounts/staff/AccountCardRoute.tsx:929
 msgid "Invoice waits for the DPA signature"
 msgstr "Invoice waits for the DPA signature"
 
@@ -1729,18 +1535,6 @@ msgstr "Invoices go by email to {email}, not via Peppol ({id})."
 #: src/features/accounts/customer/InvoiceDelivery.tsx:144
 msgid "Invoices go by email, not via Peppol ({id})."
 msgstr "Invoices go by email, not via Peppol ({id})."
-
-#: src/features/accounts/customer/BillingForm.tsx:260
-#~ msgid "Invoices go to"
-#~ msgstr "Invoices go to"
-
-#: src/features/accounts/customer/InvoiceDelivery.tsx:128
-#~ msgid "Invoices go to the customer's invoice portal: {portal}. Add each one there by hand."
-#~ msgstr "Invoices go to the customer's invoice portal: {portal}. Add each one there by hand."
-
-#: src/features/accounts/customer/InvoiceDelivery.tsx:123
-#~ msgid "Invoices go to your invoice portal: {portal}. Someone at dembrane adds each one by hand."
-#~ msgstr "Invoices go to your invoice portal: {portal}. Someone at dembrane adds each one by hand."
 
 #: src/features/accounts/customer/InvoiceDelivery.tsx:137
 msgid "Invoices go via Peppol ({id})."
@@ -1774,14 +1568,6 @@ msgstr "Is that right?"
 msgid "It becomes a prospect in Accounts, with {email} as its admin."
 msgstr "It becomes a prospect in Accounts, with {email} as its admin."
 
-#: src/features/accounts/customer/WhoSigns.tsx:308
-#~ msgid "It is a separate document. Some organisations have it signed by someone else, such as their data protection officer."
-#~ msgstr "It is a separate document. Some organisations have it signed by someone else, such as their data protection officer."
-
-#: src/features/accounts/customer/WhoSigns.tsx:305
-#~ msgid "It is a separate document. Some organisations have it signed by someone else, such as their legal representative."
-#~ msgstr "It is a separate document. Some organisations have it signed by someone else, such as their legal representative."
-
 #: src/features/accounts/staff/CustomerSigner.tsx:105
 #: src/features/accounts/customer/room/SigningChoice.tsx:94
 msgid "Job title"
@@ -1791,34 +1577,22 @@ msgstr "Job title"
 msgid "Join read-only"
 msgstr "Join read-only"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:874
+#: src/features/accounts/staff/AccountCardRoute.tsx:893
 #: src/features/accounts/customer/BillingForm.tsx:438
 #: src/features/accounts/customer/BillingForm.tsx:588
 msgid "KBO number"
 msgstr "KBO number"
-
-#: src/features/accounts/customer/BillingForm.tsx:257
-#~ msgid "KBO number (Belgium)"
-#~ msgstr "KBO number (Belgium)"
 
 #: src/features/accounts/staff/UploadPdfModal.tsx:131
 #: src/features/accounts/staff/FieldEditorRoute.tsx:376
 msgid "Kind"
 msgstr "Kind"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:873
+#: src/features/accounts/staff/AccountCardRoute.tsx:892
 #: src/features/accounts/customer/BillingForm.tsx:429
 #: src/features/accounts/customer/BillingForm.tsx:587
 msgid "KvK number"
 msgstr "KvK number"
-
-#: src/features/accounts/customer/BillingForm.tsx:254
-#~ msgid "KvK number (Netherlands)"
-#~ msgstr "KvK number (Netherlands)"
-
-#: src/features/accounts/customer/BillingForm.tsx:406
-#~ msgid "KvK number or VAT number: fill in at least one"
-#~ msgstr "KvK number or VAT number: fill in at least one"
 
 #: src/features/accounts/staff/FieldEditorRoute.tsx:389
 msgid "Label"
@@ -1834,14 +1608,7 @@ msgstr "Language"
 msgid "Last name"
 msgstr "Last name"
 
-#: src/features/accounts/help/TasksPrompt.tsx:81
-#~ msgid "Later"
-#~ msgstr "Later"
-
-#~ msgid "Leave feedback"
-#~ msgstr "Leave feedback"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx:866
+#: src/features/accounts/staff/AccountCardRoute.tsx:885
 msgid "Legal name"
 msgstr "Legal name"
 
@@ -1895,7 +1662,7 @@ msgstr "Log in with another address"
 msgid "Log in with the email address the offer was sent to."
 msgstr "Log in with the email address the offer was sent to."
 
-#: src/features/accounts/format.ts:109
+#: src/features/accounts/format.ts:108
 msgid "Lost"
 msgstr "Lost"
 
@@ -1903,28 +1670,17 @@ msgstr "Lost"
 msgid "May you also agree to data processing for your organisation?"
 msgstr "May you also agree to data processing for your organisation?"
 
-#: src/features/accounts/customer/room/PersonRow.tsx:142
-#~ msgid "Member"
-#~ msgstr "Member"
-
 #: src/features/accounts/customer/room/PeopleList.tsx:103
 msgid "Members"
 msgstr "Members"
 
-#: src/features/accounts/customer/Questions.tsx:240
+#: src/features/accounts/customer/Questions.tsx:74
 msgid "Message"
 msgstr "Message"
-
-#~ msgid "Month"
-#~ msgstr "Month"
 
 #: src/features/accounts/staff/InvoicePlanFields.tsx:130
 msgid "Monthly"
 msgstr "Monthly"
-
-#: src/features/accounts/staff/LinesEditor.tsx:163
-#~ msgid "months"
-#~ msgstr "months"
 
 #: src/features/accounts/staff/PushOfferModal.tsx:516
 #: src/features/accounts/staff/PushOfferModal.tsx:576
@@ -1939,10 +1695,6 @@ msgstr "Name"
 msgid "Name in the greeting"
 msgstr "Name in the greeting"
 
-#: src/features/accounts/customer/BillingForm.tsx:511
-#~ msgid "Name or link of the portal"
-#~ msgstr "Name or link of the portal"
-
 #: src/features/accounts/staff/CustomerSigner.tsx:173
 #: src/features/accounts/staff/CustomerSigner.tsx:329
 msgid "Name the signer"
@@ -1952,7 +1704,7 @@ msgstr "Name the signer"
 msgid "Needs a signature"
 msgstr "Needs a signature"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:812
+#: src/features/accounts/staff/AccountCardRoute.tsx:831
 msgid "Needs form and demo"
 msgstr "Needs form and demo"
 
@@ -1965,7 +1717,7 @@ msgstr "New demo"
 msgid "New demo | dembrane"
 msgstr "New demo | dembrane"
 
-#: src/features/accounts/customer/Questions.tsx:57
+#: src/features/accounts/staff/Questions.tsx:48
 msgid "New message"
 msgstr "New message"
 
@@ -1979,7 +1731,7 @@ msgid "New project"
 msgstr "New project"
 
 #: src/features/accounts/staff/TaskModals.tsx:41
-#: src/features/accounts/staff/AccountCardRoute.tsx:493
+#: src/features/accounts/staff/AccountCardRoute.tsx:512
 msgid "New task"
 msgstr "New task"
 
@@ -1995,12 +1747,6 @@ msgstr "New to dembrane. The demo gets a new organisation."
 msgid "Next"
 msgstr "Next"
 
-#~ msgid "Next reminder {0}"
-#~ msgstr "Next reminder {0}"
-
-#~ msgid "Next steps"
-#~ msgstr "Next steps"
-
 #: src/features/accounts/staff/UploadPdfModal.tsx:162
 msgid "Next you place the fields, then send it."
 msgstr "Next you place the fields, then send it."
@@ -2014,10 +1760,6 @@ msgstr "Next: {0}"
 msgid "Next: {next}"
 msgstr "Next: {next}"
 
-#: src/features/accounts/help/SignPromptBanner/SignPromptBanner.tsx:52
-#~ msgid "Next: {nextTask}"
-#~ msgstr "Next: {nextTask}"
-
 #: src/features/accounts/customer/WhoSigns.tsx:497
 msgid "No"
 msgstr "No"
@@ -2026,12 +1768,9 @@ msgstr "No"
 msgid "No access"
 msgstr "No access"
 
-#: src/features/accounts/format.ts:125
+#: src/features/accounts/format.ts:124
 msgid "No account"
 msgstr "No account"
-
-#~ msgid "No accounts in this stage."
-#~ msgstr "No accounts in this stage."
 
 #: src/features/accounts/staff/InvoicePlanFields.tsx:132
 msgid "No charge"
@@ -2045,7 +1784,7 @@ msgstr "No code after a minute? Check your spam folder, or ask the person who sh
 msgid "No country found"
 msgstr "No country found"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:350
+#: src/features/accounts/staff/AccountCardRoute.tsx:369
 msgid "No documents yet."
 msgstr "No documents yet."
 
@@ -2058,7 +1797,7 @@ msgstr "No email went to the customer. Send them these links in your own email."
 msgid "No file chosen"
 msgstr "No file chosen"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:815
+#: src/features/accounts/staff/AccountCardRoute.tsx:834
 msgid "No needs form or demo linked."
 msgstr "No needs form or demo linked."
 
@@ -2070,14 +1809,11 @@ msgstr "No options chosen. Total {total} incl. VAT."
 msgid "No organisations match."
 msgstr "No organisations match."
 
-#: src/features/accounts/customer/Questions.tsx:70
+#: src/features/accounts/staff/Questions.tsx:59
 msgid "No questions yet."
 msgstr "No questions yet."
 
-#~ msgid "No stage"
-#~ msgstr "No stage"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx:500
+#: src/features/accounts/staff/AccountCardRoute.tsx:519
 msgid "No tasks."
 msgstr "No tasks."
 
@@ -2110,10 +1846,6 @@ msgid "Nobody gives the go-ahead yet."
 msgstr "Nobody gives the go-ahead yet."
 
 #: src/features/accounts/customer/room/copy.ts:40
-#~ msgid "Nobody handles contract and purchasing yet."
-#~ msgstr "Nobody handles contract and purchasing yet."
-
-#: src/features/accounts/customer/room/copy.ts:40
 msgid "Nobody handles the contract yet."
 msgstr "Nobody handles the contract yet."
 
@@ -2142,17 +1874,13 @@ msgstr "not added yet"
 msgid "Not added yet"
 msgstr "Not added yet"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:824
+#: src/features/accounts/staff/AccountCardRoute.tsx:843
 msgid "Not booked"
 msgstr "Not booked"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:895
+#: src/features/accounts/staff/AccountCardRoute.tsx:914
 msgid "Not given yet."
 msgstr "Not given yet."
-
-#: src/features/accounts/customer/InvoiceDelivery.tsx:104
-#~ msgid "Not in the Peppol directory: invoices go by email."
-#~ msgstr "Not in the Peppol directory: invoices go by email."
 
 #: src/features/accounts/staff/LinesEditor.tsx:346
 msgid "Not in the total"
@@ -2166,11 +1894,11 @@ msgstr "not live until you publish"
 msgid "Not needed"
 msgstr "Not needed"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:397
+#: src/features/accounts/staff/AccountCardRoute.tsx:416
 msgid "Not sent"
 msgstr "Not sent"
 
-#: src/features/accounts/format.ts:120
+#: src/features/accounts/format.ts:119
 msgid "Not yet a customer"
 msgstr "Not yet a customer"
 
@@ -2182,17 +1910,10 @@ msgstr "Note"
 msgid "Nothing here yet."
 msgstr "Nothing here yet."
 
-#~ msgid "Nothing needs you right now. We are working on our part."
-#~ msgstr "Nothing needs you right now. We are working on our part."
-
-#: src/features/accounts/customer/AccountRoute.tsx:192
+#: src/features/accounts/customer/AccountRoute.tsx:191
 #: src/features/accounts/customer/AccountPickerRoute.tsx:54
 msgid "Nothing to do right now."
 msgstr "Nothing to do right now."
-
-#: src/features/accounts/customer/room/SigningChoice.tsx:77
-#~ msgid "Now: {now}"
-#~ msgstr "Now: {now}"
 
 #: src/features/accounts/staff/InvoicePlanFields.tsx:145
 msgid "Number of months"
@@ -2203,12 +1924,12 @@ msgstr "Number of months"
 msgid "Offer"
 msgstr "Offer"
 
-#: src/features/accounts/format.ts:110
+#: src/features/accounts/format.ts:109
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:134
 msgid "Offer accepted"
 msgstr "Offer accepted"
 
-#: src/features/accounts/format.ts:111
+#: src/features/accounts/format.ts:110
 msgid "Offer drafted"
 msgstr "Offer drafted"
 
@@ -2220,7 +1941,7 @@ msgstr "Offer language"
 msgid "Offer link"
 msgstr "Offer link"
 
-#: src/features/accounts/format.ts:112
+#: src/features/accounts/format.ts:111
 msgid "Offer sent"
 msgstr "Offer sent"
 
@@ -2235,9 +1956,6 @@ msgstr "Offer sent. It is in the customer's account; no email went out."
 #: src/features/accounts/staff/PushOfferModal.tsx:328
 msgid "Offer sent. The customer sees it the next time they log in."
 msgstr "Offer sent. The customer sees it the next time they log in."
-
-#~ msgid "Offer sent. The customer sees it the next time they sign in."
-#~ msgstr "Offer sent. The customer sees it the next time they sign in."
 
 #: src/features/accounts/customer/DocumentsTable.tsx:56
 msgid "Offers, agreements and invoices appear here once we send them."
@@ -2255,11 +1973,11 @@ msgstr "On signing"
 msgid "On the offer and the DPA"
 msgstr "On the offer and the DPA"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:943
+#: src/features/accounts/staff/AccountCardRoute.tsx:962
 msgid "Onboarding tasks added"
 msgstr "Onboarding tasks added"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:944
+#: src/features/accounts/staff/AccountCardRoute.tsx:963
 msgid "Onboarding tasks withdrawn"
 msgstr "Onboarding tasks withdrawn"
 
@@ -2275,27 +1993,15 @@ msgstr "One person signs each document."
 msgid "Online"
 msgstr "Online"
 
-#: src/features/accounts/customer/BillingForm.tsx:277
-#~ msgid "Only if you get invoices through Peppol"
-#~ msgstr "Only if you get invoices through Peppol"
-
-#: src/features/accounts/staff/DocumentRoute.tsx:181
-#~ msgid "Only staff see this draft. When you send it, it gets that day's date and is valid for 14 days."
-#~ msgstr "Only staff see this draft. When you send it, it gets that day's date and is valid for 14 days."
-
 #: src/features/accounts/staff/DocumentRoute.tsx:304
 msgid "Only staff see this draft. When you send it, it gets that day's date and its validity counts from then."
 msgstr "Only staff see this draft. When you send it, it gets that day's date and its validity counts from then."
 
-#~ msgid "Only the organisation's admins and billing contacts see the account."
-#~ msgstr "Only the organisation's admins and billing contacts see the account."
-
-#: src/features/accounts/customer/AccountRoute.tsx:268
+#: src/features/accounts/customer/AccountRoute.tsx:267
 msgid "Only the organisation's admins and billing contacts see this page."
 msgstr "Only the organisation's admins and billing contacts see this page."
 
 #: src/features/accounts/format.ts:91
-#: src/features/accounts/format.ts:99
 msgid "Open"
 msgstr "Open"
 
@@ -2312,18 +2018,14 @@ msgstr "Open evidence"
 msgid "Open in your mail app"
 msgstr "Open in your mail app"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:264
+#: src/features/accounts/staff/AccountCardRoute.tsx:283
 msgid "Open PDF"
 msgstr "Open PDF"
 
 #: src/features/accounts/staff/DocumentRoute.tsx:284
-#: src/features/accounts/staff/AccountCardRoute.tsx:269
+#: src/features/accounts/staff/AccountCardRoute.tsx:288
 msgid "Open signed PDF"
 msgstr "Open signed PDF"
-
-#: src/features/accounts/staff/AccountsPanel.tsx:118
-#~ msgid "Open tasks"
-#~ msgstr "Open tasks"
 
 #: src/features/accounts/staff/NewDemoRoute.tsx:518
 msgid "Open the account"
@@ -2337,10 +2039,6 @@ msgstr "Open the demo"
 #: src/features/accounts/signing/SignGate.tsx:507
 msgid "Open the document"
 msgstr "Open the document"
-
-#: src/features/accounts/customer/room/Tags.tsx:63
-#~ msgid "Open the DPA"
-#~ msgstr "Open the DPA"
 
 #: src/features/accounts/DpaHint.tsx:11
 msgid "Open the DPA (data processing agreement)"
@@ -2358,12 +2056,6 @@ msgstr "Open the offer"
 #: src/features/accounts/pdf/PdfPages.tsx:155
 msgid "Open the PDF"
 msgstr "Open the PDF"
-
-#~ msgid "Open the project"
-#~ msgstr "Open the project"
-
-#~ msgid "Open the public demo"
-#~ msgstr "Open the public demo"
 
 #: src/features/accounts/staff/DocumentRoute.tsx:282
 msgid "Open the record"
@@ -2387,15 +2079,6 @@ msgstr "Open to sign"
 msgid "Opens after signing"
 msgstr "Opens after signing"
 
-#~ msgid "Opens after signing."
-#~ msgstr "Opens after signing."
-
-#~ msgid "Opens after you sign {0}"
-#~ msgstr "Opens after you sign {0}"
-
-#~ msgid "Opens after you sign {0}."
-#~ msgstr "Opens after you sign {0}."
-
 #: src/features/accounts/customer/NextSteps.tsx:477
 msgid "Opens after you sign {until}"
 msgstr "Opens after you sign {until}"
@@ -2403,9 +2086,6 @@ msgstr "Opens after you sign {until}"
 #: src/features/accounts/customer/NextSteps.tsx:474
 msgid "Opens after you tell us who signs"
 msgstr "Opens after you tell us who signs"
-
-#~ msgid "Opens after you tell us who signs."
-#~ msgstr "Opens after you tell us who signs."
 
 #: src/features/accounts/staff/LinesEditor.tsx:294
 msgid "Option name"
@@ -2483,8 +2163,8 @@ msgid "Other members"
 msgstr "Other members"
 
 #: src/features/accounts/customer/TalkToUs.tsx:60
-msgid "Our answer appears here, on this page."
-msgstr "Our answer appears here, on this page."
+#~ msgid "Our answer appears here, on this page."
+#~ msgstr "Our answer appears here, on this page."
 
 #: src/features/accounts/staff/PushOfferModal.tsx:399
 msgid "Outside the EU"
@@ -2494,13 +2174,6 @@ msgstr "Outside the EU"
 #: src/features/accounts/customer/Pay.tsx:62
 msgid "Overdue"
 msgstr "Overdue"
-
-#~ msgid "Overdue since {due}"
-#~ msgstr "Overdue since {due}"
-
-#: src/features/accounts/customer/room/PersonRow.tsx:143
-#~ msgid "Owner"
-#~ msgstr "Owner"
 
 #: src/features/accounts/staff/FieldEditorRoute.tsx:339
 msgid "Page"
@@ -2512,25 +2185,19 @@ msgid "Page {0}"
 msgstr "Page {0}"
 
 #: src/features/accounts/format.ts:55
-#: src/features/accounts/format.ts:113
+#: src/features/accounts/format.ts:112
 msgid "Paid"
 msgstr "Paid"
 
-#: src/features/accounts/format.ts:114
+#: src/features/accounts/format.ts:113
 msgid "Parked"
 msgstr "Parked"
 
 #. placeholder {0}: d.part
 #. placeholder {1}: d.of
-#: src/features/accounts/staff/AccountCardRoute.tsx:966
+#: src/features/accounts/staff/AccountCardRoute.tsx:985
 msgid "part {0} of {1}"
 msgstr "part {0} of {1}"
-
-#~ msgid "Pay"
-#~ msgstr "Pay"
-
-#~ msgid "Pay {0}"
-#~ msgstr "Pay {0}"
 
 #: src/features/accounts/customer/Pay.tsx:94
 msgid "Pay {amount}"
@@ -2540,12 +2207,6 @@ msgstr "Pay {amount}"
 msgid "Pay {title}"
 msgstr "Pay {title}"
 
-#~ msgid "Pay by bank transfer"
-#~ msgstr "Pay by bank transfer"
-
-#~ msgid "Pay invoice {0}"
-#~ msgstr "Pay invoice {0}"
-
 #: src/features/accounts/customer/Pay.tsx:105
 msgid "Pay invoice {number}"
 msgstr "Pay invoice {number}"
@@ -2554,20 +2215,17 @@ msgstr "Pay invoice {number}"
 msgid "Pay online"
 msgstr "Pay online"
 
-#~ msgid "Payment details"
-#~ msgstr "Payment details"
-
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:254
 msgid "PDF, or the email as EML"
 msgstr "PDF, or the email as EML"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:876
+#: src/features/accounts/staff/AccountCardRoute.tsx:895
 #: src/features/accounts/customer/BillingForm.tsx:498
 #: src/features/accounts/customer/BillingForm.tsx:590
 msgid "Peppol ID"
 msgstr "Peppol ID"
 
-#: src/features/accounts/customer/TalkToUs.tsx:68
+#: src/features/accounts/customer/TalkToUs.tsx:119
 msgid "Pick a time that suits you."
 msgstr "Pick a time that suits you."
 
@@ -2576,16 +2234,16 @@ msgid "Pick a time. {host} reads your account before the call."
 msgstr "Pick a time. {host} reads your account before the call."
 
 #: src/features/accounts/staff/DocumentRoute.tsx:242
-#: src/features/accounts/staff/AccountCardRoute.tsx:230
+#: src/features/accounts/staff/AccountCardRoute.tsx:249
 msgid "Place fields"
 msgstr "Place fields"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:702
+#: src/features/accounts/staff/AccountCardRoute.tsx:721
 msgid "Plan"
 msgstr "Plan"
 
 #: src/features/accounts/staff/FieldEditorRoute.tsx:409
-#: src/features/accounts/staff/AccountCardRoute.tsx:875
+#: src/features/accounts/staff/AccountCardRoute.tsx:894
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:199
 #: src/features/accounts/customer/BillingForm.tsx:524
 #: src/features/accounts/customer/BillingForm.tsx:589
@@ -2623,14 +2281,6 @@ msgstr "Project in the dashboard ({0})"
 #: src/features/accounts/staff/OfferExtras.tsx:110
 msgid "Project plan"
 msgstr "Project plan"
-
-#: src/features/accounts/format.ts:118
-#~ msgid "Prospect"
-#~ msgstr "Prospect"
-
-#: src/features/accounts/staff/AccountsPanel.tsx:79
-#~ msgid "Prospects"
-#~ msgstr "Prospects"
 
 #. placeholder {0}: l.language.toUpperCase()
 #: src/features/accounts/staff/DemoRoute.tsx:299
@@ -2680,9 +2330,6 @@ msgstr "Publishing makes the demo live. No email goes out and they are not added
 msgid "Publishing makes the demo live. No email goes out."
 msgstr "Publishing makes the demo live. No email goes out."
 
-#~ msgid "Publishing sends {0} a sign-in invitation with an email code."
-#~ msgstr "Publishing sends {0} a sign-in invitation with an email code."
-
 #: src/features/accounts/staff/NewDemoRoute.tsx:203
 msgid "Publishing sends them the sign-in invitation. Off: no email goes out."
 msgstr "Publishing sends them the sign-in invitation. Off: no email goes out."
@@ -2691,7 +2338,7 @@ msgstr "Publishing sends them the sign-in invitation. Off: no email goes out."
 msgid "Push an offer"
 msgstr "Push an offer"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:333
+#: src/features/accounts/staff/AccountCardRoute.tsx:352
 msgid "Push offer"
 msgstr "Push offer"
 
@@ -2703,19 +2350,23 @@ msgstr "Put the reference on the transfer so we can match your payment."
 msgid "Quantity"
 msgstr "Quantity"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:957
+#: src/features/accounts/staff/AccountCardRoute.tsx:976
 msgid "Question answered"
 msgstr "Question answered"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:955
+#: src/features/accounts/staff/AccountCardRoute.tsx:974
 msgid "Question closed"
 msgstr "Question closed"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:956
+#: src/features/accounts/staff/AccountCardRoute.tsx:975
 msgid "Question opened"
 msgstr "Question opened"
 
-#: src/features/accounts/customer/Questions.tsx:42
+#: src/features/accounts/customer/TalkToUs.tsx:158
+msgid "Question sent. Follow it on <0>Support</0>."
+msgstr "Question sent. Follow it on <0>Support</0>."
+
+#: src/features/accounts/staff/Questions.tsx:38
 msgid "Questions"
 msgstr "Questions"
 
@@ -2732,9 +2383,6 @@ msgstr "Read access on"
 msgid "Read only"
 msgstr "Read only"
 
-#~ msgid "Read the offer and sign it here. Someone else signs for your organisation? Name them on the offer; they get their own link."
-#~ msgstr "Read the offer and sign it here. Someone else signs for your organisation? Name them on the offer; they get their own link."
-
 #: src/features/accounts/signing/SignGate.tsx:725
 msgid "Read the offer and the DPA with your team"
 msgstr "Read the offer and the DPA with your team"
@@ -2748,11 +2396,11 @@ msgstr "Reads \"{0} x dembrane\""
 msgid "Reads the offer and the DPA"
 msgstr "Reads the offer and the DPA"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:941
+#: src/features/accounts/staff/AccountCardRoute.tsx:960
 msgid "Ready to invoice"
 msgstr "Ready to invoice"
 
-#: src/features/accounts/staff/AccountsPanel.tsx:266
+#: src/features/accounts/staff/AccountsPanel.tsx:278
 msgid "ready to publish"
 msgstr "ready to publish"
 
@@ -2760,8 +2408,9 @@ msgstr "ready to publish"
 msgid "Reason"
 msgstr "Reason"
 
-#~ msgid "Record a test conversation"
-#~ msgstr "Record a test conversation"
+#: src/features/accounts/customer/TalkToUs.tsx:129
+msgid "Recent conversations"
+msgstr "Recent conversations"
 
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:283
 msgid "Record acceptance"
@@ -2771,19 +2420,12 @@ msgstr "Record acceptance"
 msgid "Record signature"
 msgstr "Record signature"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:822
+#: src/features/accounts/staff/AccountCardRoute.tsx:841
 #: src/features/accounts/customer/Pay.tsx:217
 msgid "Reference"
 msgstr "Reference"
 
-#~ msgid "reference {0}"
-#~ msgstr "reference {0}"
-
-#: src/features/accounts/customer/BillingForm.tsx:248
-#~ msgid "Registration number: fill in at least one"
-#~ msgstr "Registration number: fill in at least one"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx:594
+#: src/features/accounts/staff/AccountCardRoute.tsx:613
 msgid "Remind"
 msgstr "Remind"
 
@@ -2832,15 +2474,23 @@ msgstr "Remove section"
 msgid "Replaces {now}"
 msgstr "Replaces {now}"
 
-#: src/features/accounts/customer/Questions.tsx:179
-#: src/features/accounts/customer/Questions.tsx:204
+#: src/features/accounts/customer/TalkToUs.tsx:96
+msgid "Replies come by email and in Support."
+msgstr "Replies come by email and in Support."
+
+#: src/features/accounts/staff/Questions.tsx:155
+#: src/features/accounts/staff/Questions.tsx:195
 #: src/features/accounts/customer/NextSteps.tsx:342
 msgid "Reply"
 msgstr "Reply"
 
 #: src/features/accounts/customer/Questions.tsx:194
-msgid "Reply and close"
-msgstr "Reply and close"
+#~ msgid "Reply and close"
+#~ msgstr "Reply and close"
+
+#: src/features/accounts/staff/Questions.tsx:186
+msgid "Reply and resolve"
+msgstr "Reply and resolve"
 
 #: src/features/accounts/customer/room/copy.ts:34
 msgid "represent staff or stakeholders"
@@ -2867,6 +2517,10 @@ msgstr "Required"
 msgid "Research"
 msgstr "Research"
 
+#: src/features/accounts/format.ts:98
+msgid "Resolved"
+msgstr "Resolved"
+
 #: src/features/accounts/staff/DemoRoute.tsx:244
 msgid "Retry"
 msgstr "Retry"
@@ -2875,7 +2529,7 @@ msgstr "Retry"
 msgid "Reverse charge"
 msgstr "Reverse charge"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:206
+#: src/features/accounts/staff/AccountCardRoute.tsx:225
 msgid "Review and send"
 msgstr "Review and send"
 
@@ -2885,24 +2539,24 @@ msgstr "Review and send"
 msgid "Review and sign"
 msgstr "Review and sign"
 
-#: src/features/accounts/format.ts:146
+#: src/features/accounts/format.ts:145
 msgid "Review and sign {doc}"
 msgstr "Review and sign {doc}"
 
-#: src/features/accounts/format.ts:142
+#: src/features/accounts/format.ts:141
 msgid "Review and sign event offer {number}"
 msgstr "Review and sign event offer {number}"
 
-#: src/features/accounts/format.ts:147
+#: src/features/accounts/format.ts:146
 msgid "Review and sign the offer"
 msgstr "Review and sign the offer"
 
-#: src/features/accounts/format.ts:144
+#: src/features/accounts/format.ts:143
 msgid "Review and sign yearly license offer {number}"
 msgstr "Review and sign yearly license offer {number}"
 
 #: src/features/accounts/staff/DocumentRoute.tsx:233
-#: src/features/accounts/staff/AccountCardRoute.tsx:219
+#: src/features/accounts/staff/AccountCardRoute.tsx:238
 msgid "Revise"
 msgstr "Revise"
 
@@ -2936,12 +2590,6 @@ msgstr "Save billing details"
 msgid "Save draft"
 msgstr "Save draft"
 
-#~ msgid "Saved"
-#~ msgstr "Saved"
-
-#~ msgid "Saving failed"
-#~ msgstr "Saving failed"
-
 #: src/features/accounts/staff/LinesEditor.tsx:296
 msgid "Scenario A"
 msgstr "Scenario A"
@@ -2954,9 +2602,6 @@ msgstr "Search by name or member email"
 msgid "Search organisations"
 msgstr "Search organisations"
 
-#~ msgid "Seat"
-#~ msgstr "Seat"
-
 #: src/features/accounts/staff/PushOfferModal.tsx:556
 msgid "Second signature"
 msgstr "Second signature"
@@ -2965,11 +2610,11 @@ msgstr "Second signature"
 msgid "Section"
 msgstr "Section"
 
-#: src/features/accounts/format.ts:181
+#: src/features/accounts/format.ts:180
 msgid "See how dembrane works, from setting up a project to reading what people said."
 msgstr "See how dembrane works, from setting up a project to reading what people said."
 
-#: src/features/accounts/format.ts:176
+#: src/features/accounts/format.ts:175
 msgid "See popcorn, tensions and the map on sample conversations written for your organisation."
 msgstr "See popcorn, tensions and the map on sample conversations written for your organisation."
 
@@ -2982,8 +2627,8 @@ msgid "Select a field to set its kind, label and whether it is required. Drag to
 msgstr "Select a field to set its kind, label and whether it is required. Drag to move, pull the corner to resize."
 
 #: src/features/accounts/staff/EmailCustomerModal.tsx:131
-#: src/features/accounts/staff/AccountCardRoute.tsx:245
-#: src/features/accounts/customer/Questions.tsx:263
+#: src/features/accounts/staff/AccountCardRoute.tsx:264
+#: src/features/accounts/customer/Questions.tsx:104
 #: src/features/accounts/customer/NextSteps.tsx:679
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:289
 msgid "Send"
@@ -3000,7 +2645,7 @@ msgstr "Send a new code in {0}s"
 
 #: src/features/accounts/staff/TaskModals.tsx:135
 #: src/features/accounts/staff/TaskModals.tsx:167
-#: src/features/accounts/staff/AccountCardRoute.tsx:570
+#: src/features/accounts/staff/AccountCardRoute.tsx:589
 msgid "Send back"
 msgstr "Send back"
 
@@ -3016,9 +2661,6 @@ msgstr "Send offer"
 #: src/features/accounts/staff/SendOfferModals.tsx:42
 msgid "Send offer to {org}"
 msgstr "Send offer to {org}"
-
-#~ msgid "Send the link"
-#~ msgstr "Send the link"
 
 #: src/features/accounts/staff/DemoRoute.tsx:424
 msgid "Send the sign-in invitation"
@@ -3039,9 +2681,6 @@ msgstr "Send to someone else"
 msgid "Send us your PO number"
 msgstr "Send us your PO number"
 
-#~ msgid "Sending failed"
-#~ msgstr "Sending failed"
-
 #: src/features/accounts/staff/PushOfferModal.tsx:718
 msgid "Sending replaces the sent version."
 msgstr "Sending replaces the sent version."
@@ -3049,7 +2688,7 @@ msgstr "Sending replaces the sent version."
 #: src/features/accounts/format.ts:62
 #: src/features/accounts/staff/UploadPdfModal.tsx:96
 #: src/features/accounts/staff/FieldEditorRoute.tsx:268
-#: src/features/accounts/staff/AccountCardRoute.tsx:240
+#: src/features/accounts/staff/AccountCardRoute.tsx:259
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:175
 msgid "Sent"
 msgstr "Sent"
@@ -3071,15 +2710,6 @@ msgstr "Sent back"
 msgid "Sent right away, to read."
 msgstr "Sent right away, to read."
 
-#~ msgid "sent to {0}"
-#~ msgstr "sent to {0}"
-
-#~ msgid "sent to {email}"
-#~ msgstr "sent to {email}"
-
-#~ msgid "Sent to {name}"
-#~ msgstr "Sent to {name}"
-
 #: src/features/accounts/customer/NextSteps.tsx:621
 msgid "Sent to dembrane"
 msgstr "Sent to dembrane"
@@ -3089,9 +2719,6 @@ msgstr "Sent to dembrane"
 msgid "sent today"
 msgstr "sent today"
 
-#~ msgid "Sent with the demo when you publish."
-#~ msgstr "Sent with the demo when you publish."
-
 #: src/features/accounts/staff/FieldEditorRoute.tsx:210
 msgid "Sent. The customer has a signing task."
 msgstr "Sent. The customer has a signing task."
@@ -3100,7 +2727,7 @@ msgstr "Sent. The customer has a signing task."
 msgid "Service level agreement"
 msgstr "Service level agreement"
 
-#: src/features/accounts/format.ts:186
+#: src/features/accounts/format.ts:185
 msgid "Set up a project of your own for your first real session."
 msgstr "Set up a project of your own for your first real session."
 
@@ -3115,7 +2742,7 @@ msgstr "Share (%)"
 #: src/features/accounts/signing/SignRoute.tsx:209
 #: src/features/accounts/customer/DocumentsTable.tsx:188
 #: src/features/accounts/customer/DocumentsTable.tsx:193
-#: src/features/accounts/customer/AccountRoute.tsx:146
+#: src/features/accounts/customer/AccountRoute.tsx:145
 msgid "Share with a colleague"
 msgstr "Share with a colleague"
 
@@ -3125,7 +2752,7 @@ msgid "Shares add up to {0}%"
 msgstr "Shares add up to {0}%"
 
 #: src/features/accounts/staff/DemoRoute.tsx:348
-#: src/features/accounts/staff/AccountCardRoute.tsx:1017
+#: src/features/accounts/staff/AccountCardRoute.tsx:1036
 msgid "Show all"
 msgstr "Show all"
 
@@ -3139,7 +2766,7 @@ msgid "Show finished ({0})"
 msgstr "Show finished ({0})"
 
 #: src/features/accounts/staff/DemoRoute.tsx:349
-#: src/features/accounts/staff/AccountCardRoute.tsx:1017
+#: src/features/accounts/staff/AccountCardRoute.tsx:1036
 msgid "Show less"
 msgstr "Show less"
 
@@ -3159,7 +2786,7 @@ msgstr "Shown on the offer before signing"
 msgid "Sign"
 msgstr "Sign"
 
-#: src/features/accounts/format.ts:167
+#: src/features/accounts/format.ts:166
 msgid "Sign {doc}"
 msgstr "Sign {doc}"
 
@@ -3173,23 +2800,11 @@ msgstr "Sign | dembrane"
 msgid "Sign for dembrane"
 msgstr "Sign for dembrane"
 
-#: src/features/accounts/signing/DocumentLoadError.tsx:106
-#~ msgid "Sign in with another address"
-#~ msgstr "Sign in with another address"
-
-#: src/features/accounts/signing/DocumentLoadError.tsx:96
-#~ msgid "Sign in with the email address the offer was sent to."
-#~ msgstr "Sign in with the email address the offer was sent to."
-
 #: src/features/accounts/signing/SignGate.tsx:158
 msgid "Sign out and continue"
 msgstr "Sign out and continue"
 
-#: src/features/accounts/format.ts:167
-#~ msgid "Sign the data processing agreement"
-#~ msgstr "Sign the data processing agreement"
-
-#: src/features/accounts/format.ts:167
+#: src/features/accounts/format.ts:166
 msgid "Sign the DPA"
 msgstr "Sign the DPA"
 
@@ -3205,7 +2820,7 @@ msgstr "Sign-in link"
 msgid "Signature"
 msgstr "Signature"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:929
+#: src/features/accounts/staff/AccountCardRoute.tsx:948
 msgid "Signature fields placed"
 msgstr "Signature fields placed"
 
@@ -3214,8 +2829,8 @@ msgid "Signatures"
 msgstr "Signatures"
 
 #: src/features/accounts/format.ts:64
-#: src/features/accounts/staff/AccountsPanel.tsx:161
-#: src/features/accounts/staff/AccountCardRoute.tsx:643
+#: src/features/accounts/staff/AccountsPanel.tsx:164
+#: src/features/accounts/staff/AccountCardRoute.tsx:662
 #: src/features/accounts/signing/SignRoute.tsx:1665
 msgid "Signed"
 msgstr "Signed"
@@ -3246,8 +2861,8 @@ msgid "Signed on paper, {day}"
 msgstr "Signed on paper, {day}"
 
 #: src/features/accounts/staff/DocumentRoute.tsx:261
-#: src/features/accounts/staff/AccountCardRoute.tsx:256
-#: src/features/accounts/staff/AccountCardRoute.tsx:932
+#: src/features/accounts/staff/AccountCardRoute.tsx:275
+#: src/features/accounts/staff/AccountCardRoute.tsx:951
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:144
 msgid "Signed outside dembrane"
 msgstr "Signed outside dembrane"
@@ -3256,19 +2871,19 @@ msgstr "Signed outside dembrane"
 msgid "Signed, never invoiced"
 msgstr "Signed, never invoiced"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:933
+#: src/features/accounts/staff/AccountCardRoute.tsx:952
 msgid "Signer named"
 msgstr "Signer named"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:934
+#: src/features/accounts/staff/AccountCardRoute.tsx:953
 msgid "Signer reminded"
 msgstr "Signer reminded"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:936
+#: src/features/accounts/staff/AccountCardRoute.tsx:955
 msgid "Signer replaced"
 msgstr "Signer replaced"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:935
+#: src/features/accounts/staff/AccountCardRoute.tsx:954
 msgid "Signer taken off"
 msgstr "Signer taken off"
 
@@ -3276,9 +2891,6 @@ msgstr "Signer taken off"
 #: src/features/accounts/customer/room/SigningChoice.tsx:50
 msgid "Signing"
 msgstr "Signing"
-
-#~ msgid "Signing failed. Try again."
-#~ msgstr "Signing failed. Try again."
 
 #. placeholder {0}: doc.title
 #: src/features/accounts/staff/OfferExtras.tsx:188
@@ -3294,7 +2906,7 @@ msgid "Signs the offer"
 msgstr "Signs the offer"
 
 #. placeholder {0}: formatDate(a.created_at, i18n.locale)
-#: src/features/accounts/staff/AccountsPanel.tsx:189
+#: src/features/accounts/staff/AccountsPanel.tsx:192
 msgid "Since {0}"
 msgstr "Since {0}"
 
@@ -3306,28 +2918,16 @@ msgstr "So the signature record can read it"
 msgid "Some required fields are still empty."
 msgstr "Some required fields are still empty."
 
-#: src/features/accounts/customer/BillingForm.tsx:487
-#~ msgid "Someone at dembrane adds each invoice there by hand"
-#~ msgstr "Someone at dembrane adds each invoice there by hand"
-
-#: src/features/accounts/customer/WhoSigns.tsx:280
-#: src/features/accounts/customer/WhoSigns.tsx:319
-#~ msgid "Someone else"
-#~ msgstr "Someone else"
-
 #: src/features/accounts/signing/SignRoute.tsx:333
 msgid "Someone else from your organisation signs next."
 msgstr "Someone else from your organisation signs next."
-
-#~ msgid "Someone else signs"
-#~ msgstr "Someone else signs"
 
 #: src/features/accounts/customer/WhoSigns.tsx:258
 #: src/features/accounts/customer/WhoSigns.tsx:456
 msgid "Someone new"
 msgstr "Someone new"
 
-#: src/features/accounts/format.ts:166
+#: src/features/accounts/format.ts:165
 msgid "Someone who may agree to data processing for your organisation signs it."
 msgstr "Someone who may agree to data processing for your organisation signs it."
 
@@ -3336,7 +2936,7 @@ msgstr "Someone who may agree to data processing for your organisation signs it.
 msgid "Something went wrong"
 msgstr "Something went wrong"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:1005
+#: src/features/accounts/staff/AccountCardRoute.tsx:1024
 msgid "Staff"
 msgstr "Staff"
 
@@ -3345,8 +2945,8 @@ msgstr "Staff"
 msgid "Stage"
 msgstr "Stage"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:748
-#: src/features/accounts/staff/AccountCardRoute.tsx:917
+#: src/features/accounts/staff/AccountCardRoute.tsx:767
+#: src/features/accounts/staff/AccountCardRoute.tsx:936
 msgid "Stage set"
 msgstr "Stage set"
 
@@ -3354,21 +2954,11 @@ msgstr "Stage set"
 msgid "Start"
 msgstr "Start"
 
-#~ msgid "Start a project"
-#~ msgstr "Start a project"
-
-#~ msgid "Start a project of your own and record a few minutes, with a colleague or on your own."
-#~ msgstr "Start a project of your own and record a few minutes, with a colleague or on your own."
-
 #: src/features/accounts/staff/SupportAccess.tsx:94
-#: src/features/accounts/staff/AccountCardRoute.tsx:360
-#: src/features/accounts/staff/AccountCardRoute.tsx:510
+#: src/features/accounts/staff/AccountCardRoute.tsx:379
+#: src/features/accounts/staff/AccountCardRoute.tsx:529
 msgid "Status"
 msgstr "Status"
-
-#: src/features/accounts/signing/SignGate.tsx:155
-#~ msgid "Stay signed in as {0}"
-#~ msgstr "Stay signed in as {0}"
 
 #: src/features/accounts/signing/SignGate.tsx:162
 msgid "Stay signed in as {email}"
@@ -3378,18 +2968,13 @@ msgstr "Stay signed in as {email}"
 msgid "Step {count} of 2"
 msgstr "Step {count} of 2"
 
-#: src/features/accounts/customer/WhoSigns.tsx:263
-#: src/features/accounts/customer/SendToSomeoneElse.tsx:161
-#~ msgid "Step {count} of 3"
-#~ msgstr "Step {count} of 3"
-
 #: src/features/accounts/staff/SendOfferModals.tsx:156
 #: src/features/accounts/staff/SendOfferModals.tsx:168
-#: src/features/accounts/customer/Questions.tsx:234
+#: src/features/accounts/customer/Questions.tsx:66
 msgid "Subject"
 msgstr "Subject"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:530
+#: src/features/accounts/staff/AccountCardRoute.tsx:549
 msgid "Submitted"
 msgstr "Submitted"
 
@@ -3406,7 +2991,7 @@ msgstr "Subtotal"
 msgid "Support access"
 msgstr "Support access"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:1006
+#: src/features/accounts/staff/AccountCardRoute.tsx:1025
 msgid "System"
 msgstr "System"
 
@@ -3414,46 +2999,46 @@ msgstr "System"
 msgid "Takes the public link down until you publish again."
 msgstr "Takes the public link down until you publish again."
 
-#: src/features/accounts/customer/TalkToUs.tsx:40
+#: src/features/accounts/customer/TalkToUs.tsx:80
 msgid "Talk to us"
 msgstr "Talk to us"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:507
+#: src/features/accounts/staff/AccountCardRoute.tsx:526
 msgid "Task"
 msgstr "Task"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:945
-#: src/features/accounts/staff/AccountCardRoute.tsx:946
+#: src/features/accounts/staff/AccountCardRoute.tsx:964
+#: src/features/accounts/staff/AccountCardRoute.tsx:965
 msgid "Task approved"
 msgstr "Task approved"
 
 #: src/features/accounts/staff/TaskModals.tsx:100
-#: src/features/accounts/staff/AccountCardRoute.tsx:948
+#: src/features/accounts/staff/AccountCardRoute.tsx:967
 msgid "Task created"
 msgstr "Task created"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:949
+#: src/features/accounts/staff/AccountCardRoute.tsx:968
 msgid "Task done"
 msgstr "Task done"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:950
-#: src/features/accounts/staff/AccountCardRoute.tsx:951
+#: src/features/accounts/staff/AccountCardRoute.tsx:969
+#: src/features/accounts/staff/AccountCardRoute.tsx:970
 msgid "Task sent back"
 msgstr "Task sent back"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:952
+#: src/features/accounts/staff/AccountCardRoute.tsx:971
 msgid "Task submitted"
 msgstr "Task submitted"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:953
-#: src/features/accounts/staff/AccountCardRoute.tsx:954
+#: src/features/accounts/staff/AccountCardRoute.tsx:972
+#: src/features/accounts/staff/AccountCardRoute.tsx:973
 msgid "Task withdrawn"
 msgstr "Task withdrawn"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:483
+#: src/features/accounts/staff/AccountCardRoute.tsx:502
 #: src/features/accounts/help/SignPromptBanner/SignPromptBanner.tsx:40
-#: src/features/accounts/customer/AccountRoute.tsx:114
-#: src/features/accounts/customer/AccountRoute.tsx:114
+#: src/features/accounts/customer/AccountRoute.tsx:113
+#: src/features/accounts/customer/AccountRoute.tsx:113
 #: src/features/accounts/customer/AccountPickerRoute.tsx:44
 msgid "Tasks"
 msgstr "Tasks"
@@ -3467,18 +3052,18 @@ msgid "Tell us how your organisation receives invoices"
 msgstr "Tell us how your organisation receives invoices"
 
 #: src/features/accounts/customer/TalkToUs.tsx:53
-msgid "Tell us what works and what does not."
-msgstr "Tell us what works and what does not."
+#~ msgid "Tell us what works and what does not."
+#~ msgstr "Tell us what works and what does not."
 
-#: src/features/accounts/format.ts:155
+#: src/features/accounts/format.ts:154
 msgid "Tell us who signs event offer {number}"
 msgstr "Tell us who signs event offer {number}"
 
-#: src/features/accounts/format.ts:158
+#: src/features/accounts/format.ts:157
 msgid "Tell us who signs the offer"
 msgstr "Tell us who signs the offer"
 
-#: src/features/accounts/format.ts:157
+#: src/features/accounts/format.ts:156
 msgid "Tell us who signs yearly license offer {number}"
 msgstr "Tell us who signs yearly license offer {number}"
 
@@ -3499,9 +3084,6 @@ msgstr "Text"
 msgid "Thank you"
 msgstr "Thank you"
 
-#~ msgid "That did not go through. Try again."
-#~ msgstr "That did not go through. Try again."
-
 #: src/features/accounts/staff/OfferExtras.tsx:59
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:108
 msgid "That file is over 10 MB."
@@ -3519,9 +3101,6 @@ msgstr "That PDF is over 10 MB."
 msgid "The account"
 msgstr "The account"
 
-#~ msgid "The account could not be loaded. Try again in a moment."
-#~ msgstr "The account could not be loaded. Try again in a moment."
-
 #: src/features/accounts/signing/SignRoute.tsx:1138
 msgid "The box is not ticked yet."
 msgstr "The box is not ticked yet."
@@ -3535,9 +3114,6 @@ msgstr "the customer"
 msgid "The customer answers with"
 msgstr "The customer answers with"
 
-#~ msgid "The customer gets a reminder every seven days until it is done."
-#~ msgstr "The customer gets a reminder every seven days until it is done."
-
 #: src/features/accounts/customer/InvoiceDelivery.tsx:126
 msgid "The customer gets invoices another way. What they wrote is under Questions. Send each invoice by hand."
 msgstr "The customer gets invoices another way. What they wrote is under Questions. Send each invoice by hand."
@@ -3546,13 +3122,17 @@ msgstr "The customer gets invoices another way. What they wrote is under Questio
 msgid "The customer gets no automatic reminder. After seven days the account manager is asked to check in."
 msgstr "The customer gets no automatic reminder. After seven days the account manager is asked to check in."
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:871
+#: src/features/accounts/staff/AccountCardRoute.tsx:890
 msgid "The customer has no VAT number"
 msgstr "The customer has no VAT number"
 
 #: src/features/accounts/signing/SignRoute.tsx:1136
 msgid "The date is empty."
 msgstr "The date is empty."
+
+#: src/features/accounts/customer/TalkToUs.tsx:93
+msgid "The dembrane team"
+msgstr "The dembrane team"
 
 #: src/features/accounts/signing/SignRoute.tsx:1737
 msgid "The document could not be loaded. Check your connection and try again."
@@ -3599,9 +3179,6 @@ msgstr "The file for this document is missing on our side, so it cannot be signe
 msgid "The invitation was sent to"
 msgstr "The invitation was sent to"
 
-#~ msgid "The invitation was sent to this address."
-#~ msgstr "The invitation was sent to this address."
-
 #: src/features/accounts/signing/SignGate.tsx:754
 msgid "The invitation was withdrawn, or a newer one replaced it. Ask the person who invited you to send it again."
 msgstr "The invitation was withdrawn, or a newer one replaced it. Ask the person who invited you to send it again."
@@ -3621,10 +3198,6 @@ msgstr "The record keeps your reason."
 #: src/features/accounts/customer/RemindSigner.tsx:52
 msgid "The reminder did not go out. Try again in a moment."
 msgstr "The reminder did not go out. Try again in a moment."
-
-#: src/features/accounts/customer/WhoSigns.tsx:316
-#~ msgid "The same person who signs the offer"
-#~ msgstr "The same person who signs the offer"
 
 #: src/features/accounts/signing/SignRoute.tsx:1675
 msgid "The signed copy is in your documents."
@@ -3650,18 +3223,6 @@ msgstr "Their @dembrane.com address"
 #: src/features/accounts/staff/PushOfferModal.tsx:611
 msgid "Their data processing terms"
 msgstr "Their data processing terms"
-
-#: src/features/accounts/customer/room/AddPersonSteps.tsx:295
-#~ msgid "Their email address"
-#~ msgstr "Their email address"
-
-#: src/features/accounts/customer/room/SigningChoice.tsx:86
-#~ msgid "Their job title"
-#~ msgstr "Their job title"
-
-#: src/features/accounts/customer/room/AddPersonSteps.tsx:351
-#~ msgid "Their name"
-#~ msgstr "Their name"
 
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:30
 msgid "Their order letter"
@@ -3735,18 +3296,9 @@ msgstr "This area is for dembrane staff."
 msgid "This document could not be loaded."
 msgstr "This document could not be loaded."
 
-#~ msgid "This document could not be shown. Reload the page to try again."
-#~ msgstr "This document could not be shown. Reload the page to try again."
-
 #: src/features/accounts/staff/DocumentRoute.tsx:370
 msgid "This document has no PDF."
 msgstr "This document has no PDF."
-
-#~ msgid "This document is assigned to {name}"
-#~ msgstr "This document is assigned to {name}"
-
-#~ msgid "This document is assigned to {name}, {jobTitle}"
-#~ msgstr "This document is assigned to {name}, {jobTitle}"
 
 #: src/features/accounts/signing/SignGate.tsx:219
 msgid "This document is no longer open for signing"
@@ -3759,10 +3311,6 @@ msgstr "This document is no longer open for signing."
 #: src/features/accounts/signing/DocumentLoadError.tsx:81
 msgid "This document is not shared with the address you use."
 msgstr "This document is not shared with the address you use."
-
-#: src/features/accounts/signing/SignRoute.tsx:99
-#~ msgid "This document is not shared with you. Sign in with the email address the link was sent to."
-#~ msgstr "This document is not shared with you. Sign in with the email address the link was sent to."
 
 #: src/features/accounts/signing/SignRoute.tsx:239
 msgid "This document was declined. Ask us a question on your account page if that was a mistake."
@@ -3793,17 +3341,9 @@ msgstr "This is not an email address."
 msgid "This link no longer works"
 msgstr "This link no longer works"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:580
-#~ msgid "This organisation has no account yet"
-#~ msgstr "This organisation has no account yet"
-
-#: src/features/accounts/customer/AccountRoute.tsx:273
+#: src/features/accounts/customer/AccountRoute.tsx:272
 msgid "This page could not be loaded. Try again in a moment."
 msgstr "This page could not be loaded. Try again in a moment."
-
-#: src/features/accounts/customer/BillingForm.tsx:486
-#~ msgid "Through an invoice portal"
-#~ msgstr "Through an invoice portal"
 
 #: src/features/accounts/customer/BillingForm.tsx:475
 msgid "Through Peppol"
@@ -3813,7 +3353,11 @@ msgstr "Through Peppol"
 msgid "Tick the box"
 msgstr "Tick the box"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:980
+#: src/features/accounts/staff/AccountsPanel.tsx:159
+msgid "Tickets"
+msgstr "Tickets"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx:999
 msgid "Timeline"
 msgstr "Timeline"
 
@@ -3866,9 +3410,6 @@ msgstr "To your invoice email"
 msgid "To: {0}"
 msgstr "To: {0}"
 
-#~ msgid "Transfer {amount} to {0}, IBAN {1}, BIC {2}"
-#~ msgstr "Transfer {amount} to {0}, IBAN {1}, BIC {2}"
-
 #: src/features/accounts/signing/SignRoute.tsx:1751
 #: src/features/accounts/pdf/PdfPages.tsx:144
 msgid "Try again"
@@ -3894,17 +3435,9 @@ msgstr "Unit"
 msgid "Unit price ({currency})"
 msgstr "Unit price ({currency})"
 
-#: src/features/accounts/staff/LinesEditor.tsx:131
-#~ msgid "Unit price (EUR)"
-#~ msgstr "Unit price (EUR)"
-
 #: src/features/accounts/staff/DemoRoute.tsx:380
 msgid "Unpublish"
 msgstr "Unpublish"
-
-#: src/features/accounts/staff/AccountsPanel.tsx:124
-#~ msgid "Unsigned"
-#~ msgstr "Unsigned"
 
 #: src/features/accounts/staff/SupportAccess.tsx:309
 #: src/features/accounts/staff/SupportAccess.tsx:321
@@ -3915,11 +3448,11 @@ msgstr "Until {until}"
 msgid "Until {until}. Request to edit sent"
 msgstr "Until {until}. Request to edit sent"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:687
+#: src/features/accounts/staff/AccountCardRoute.tsx:706
 msgid "Upgrade account"
 msgstr "Upgrade account"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:692
+#: src/features/accounts/staff/AccountCardRoute.tsx:711
 msgid "Upgrade this account"
 msgstr "Upgrade this account"
 
@@ -3940,7 +3473,7 @@ msgstr "Upload and place fields"
 msgid "Upload and send"
 msgstr "Upload and send"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx:326
+#: src/features/accounts/staff/AccountCardRoute.tsx:345
 msgid "Upload PDF"
 msgstr "Upload PDF"
 
@@ -3948,15 +3481,9 @@ msgstr "Upload PDF"
 msgid "Use these initials"
 msgstr "Use these initials"
 
-#~ msgid "Use this"
-#~ msgstr "Use this"
-
 #: src/features/accounts/signing/SignatureCapture.tsx:220
 msgid "Use this signature"
 msgstr "Use this signature"
-
-#~ msgid "Valid 14 days. The terms, SLA and DPA versions in force today are pinned."
-#~ msgstr "Valid 14 days. The terms, SLA and DPA versions in force today are pinned."
 
 #: src/features/accounts/staff/PushOfferModal.tsx:418
 msgid "Valid for (days)"
@@ -3981,7 +3508,7 @@ msgstr "VAT %"
 
 #: src/features/accounts/staff/FieldEditorRoute.tsx:408
 #: src/features/accounts/staff/BillToFields.tsx:143
-#: src/features/accounts/staff/AccountCardRoute.tsx:870
+#: src/features/accounts/staff/AccountCardRoute.tsx:889
 #: src/features/accounts/customer/BillingForm.tsx:411
 #: src/features/accounts/customer/BillingForm.tsx:586
 msgid "VAT number"
@@ -3994,12 +3521,9 @@ msgstr "VAT or tax number"
 #. placeholder {0}: d.version
 #. placeholder {0}: doc.version
 #: src/features/accounts/staff/DocumentRoute.tsx:142
-#: src/features/accounts/staff/AccountCardRoute.tsx:395
+#: src/features/accounts/staff/AccountCardRoute.tsx:414
 msgid "Version {0}"
 msgstr "Version {0}"
-
-#~ msgid "View"
-#~ msgstr "View"
 
 #: src/features/accounts/customer/NextSteps.tsx:433
 msgid "View agreement"
@@ -4013,15 +3537,12 @@ msgstr "View document"
 msgid "View offer"
 msgstr "View offer"
 
-#~ msgid "View payment details"
-#~ msgstr "View payment details"
-
 #: src/features/accounts/format.ts:65
 msgid "Viewed"
 msgstr "Viewed"
 
 #: src/features/accounts/staff/DocumentRoute.tsx:295
-#: src/features/accounts/staff/AccountCardRoute.tsx:293
+#: src/features/accounts/staff/AccountCardRoute.tsx:312
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx:348
 msgid "Void acceptance"
 msgstr "Void acceptance"
@@ -4039,40 +3560,24 @@ msgstr "Waiting for {waitingFor}"
 msgid "Waiting on {assignee}"
 msgstr "Waiting on {assignee}"
 
-#~ msgid "Waiting on {name} to sign"
-#~ msgstr "Waiting on {name} to sign"
-
-#~ msgid "Waiting on {who}, {0}. We emailed them a link to sign."
-#~ msgstr "Waiting on {who}, {0}. We emailed them a link to sign."
-
-#~ msgid "Waiting on {who}, {jobTitle}. We emailed them a link to sign."
-#~ msgstr "Waiting on {who}, {jobTitle}. We emailed them a link to sign."
-
-#~ msgid "Waiting on {who}. We emailed them a link to sign."
-#~ msgstr "Waiting on {who}. We emailed them a link to sign."
-
 #: src/features/accounts/format.ts:92
-#: src/features/accounts/format.ts:101
+#: src/features/accounts/format.ts:100
 #: src/features/accounts/customer/AccountPickerRoute.tsx:92
 msgid "Waiting on dembrane"
 msgstr "Waiting on dembrane"
-
-#: src/features/accounts/staff/AccountsPanel.tsx:121
-#~ msgid "Waiting on us"
-#~ msgstr "Waiting on us"
 
 #: src/features/accounts/customer/Pay.tsx:68
 msgid "was due {due}"
 msgstr "was due {due}"
 
-#: src/features/accounts/format.ts:182
+#: src/features/accounts/format.ts:181
 msgid "Watch the tutorial"
 msgstr "Watch the tutorial"
 
 #: src/features/accounts/customer/Questions.tsx:275
 #: src/features/accounts/customer/Questions.tsx:277
-msgid "We are on it"
-msgstr "We are on it"
+#~ msgid "We are on it"
+#~ msgstr "We are on it"
 
 #: src/features/accounts/customer/NextSteps.tsx:486
 msgid "We are on it."
@@ -4095,14 +3600,6 @@ msgstr "We could not find this document for {email}. It may have been sent to an
 msgid "We could not find this document for the address you use. It may have been sent to another address."
 msgstr "We could not find this document for the address you use. It may have been sent to another address."
 
-#: src/features/accounts/customer/room/AddPersonSteps.tsx:489
-#~ msgid "We email {first} a link to join your organisation. There, {first} reads the offer and the DPA."
-#~ msgstr "We email {first} a link to join your organisation. There, {first} reads the offer and the DPA."
-
-#: src/features/accounts/customer/room/AddPersonSteps.tsx:491
-#~ msgid "We email {first} a link. {first} can then read the offer and the DPA."
-#~ msgstr "We email {first} a link. {first} can then read the offer and the DPA."
-
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:492
 msgid "We email {name} at {email} a link to join your organisation and read the offer and the DPA."
 msgstr "We email {name} at {email} a link to join your organisation and read the offer and the DPA."
@@ -4111,57 +3608,17 @@ msgstr "We email {name} at {email} a link to join your organisation and read the
 msgid "We email {name} at {email} a link to read the offer and the DPA."
 msgstr "We email {name} at {email} a link to read the offer and the DPA."
 
-#~ msgid "We emailed {0} at {1} a link to sign the data processing agreement."
-#~ msgstr "We emailed {0} at {1} a link to sign the data processing agreement."
-
-#~ msgid "We emailed {0} at {1} a link to sign the offer and the data processing agreement."
-#~ msgstr "We emailed {0} at {1} a link to sign the offer and the data processing agreement."
-
-#~ msgid "We emailed {0} at {1} a link to sign the offer."
-#~ msgstr "We emailed {0} at {1} a link to sign the offer."
-
-#~ msgid "We emailed {0} at {1} with a link to sign. The task now waits on {first}, and their signature completes it."
-#~ msgstr "We emailed {0} at {1} with a link to sign. The task now waits on {first}, and their signature completes it."
-
-#: src/features/accounts/customer/WhoSigns.tsx:213
-#~ msgid "We emailed {dpaName} at {dpaEmail} a link to sign the data processing agreement."
-#~ msgstr "We emailed {dpaName} at {dpaEmail} a link to sign the data processing agreement."
-
 #: src/features/accounts/customer/WhoSigns.tsx:324
 msgid "We emailed {dpaName} at {dpaEmail} a link to sign the DPA."
 msgstr "We emailed {dpaName} at {dpaEmail} a link to sign the DPA."
-
-#: src/features/accounts/customer/room/AddPersonSteps.tsx:515
-#~ msgid "We emailed {name} at {email} a link to join. There, {first} can read the offer and the DPA."
-#~ msgstr "We emailed {name} at {email} a link to join. There, {first} can read the offer and the DPA."
-
-#: src/features/accounts/customer/room/AddPersonSteps.tsx:523
-#~ msgid "We emailed {name} at {email} a link to sign the DPA."
-#~ msgstr "We emailed {name} at {email} a link to sign the DPA."
-
-#: src/features/accounts/customer/room/AddPersonSteps.tsx:521
-#~ msgid "We emailed {name} at {email} a link to sign the offer and the DPA."
-#~ msgstr "We emailed {name} at {email} a link to sign the offer and the DPA."
-
-#: src/features/accounts/customer/room/AddPersonSteps.tsx:524
-#~ msgid "We emailed {name} at {email} a link to sign the offer."
-#~ msgstr "We emailed {name} at {email} a link to sign the offer."
 
 #: src/features/accounts/customer/room/AddPersonSteps.tsx:529
 msgid "We emailed {name} at {email}."
 msgstr "We emailed {name} at {email}."
 
-#: src/features/accounts/customer/room/AddPersonSteps.tsx:517
-#~ msgid "We emailed {name} at {email}. {first} can now read the offer and the DPA."
-#~ msgstr "We emailed {name} at {email}. {first} can now read the offer and the DPA."
-
 #: src/features/accounts/customer/RemindSigner.tsx:47
 msgid "We emailed {name} the link again."
 msgstr "We emailed {name} the link again."
-
-#: src/features/accounts/customer/WhoSigns.tsx:198
-#~ msgid "We emailed {offerName} at {offerEmail} a link to sign the offer and the data processing agreement."
-#~ msgstr "We emailed {offerName} at {offerEmail} a link to sign the offer and the data processing agreement."
 
 #: src/features/accounts/customer/WhoSigns.tsx:309
 msgid "We emailed {offerName} at {offerEmail} a link to sign the offer and the DPA."
@@ -4171,37 +3628,28 @@ msgstr "We emailed {offerName} at {offerEmail} a link to sign the offer and the 
 msgid "We emailed {offerName} at {offerEmail} a link to sign the offer."
 msgstr "We emailed {offerName} at {offerEmail} a link to sign the offer."
 
-#: src/features/accounts/customer/SendToSomeoneElse.tsx:141
-#~ msgid "We emailed {theirName} at {theirEmail} with a link to sign. The task now waits on {first}, and their signature completes it."
-#~ msgstr "We emailed {theirName} at {theirEmail} with a link to sign. The task now waits on {first}, and their signature completes it."
-
 #: src/features/accounts/customer/BillingForm.tsx:490
 msgid "We found you in the Peppol directory ({id})."
 msgstr "We found you in the Peppol directory ({id})."
+
+#: src/features/accounts/customer/Questions.tsx:86
+msgid "We got your earlier version of this question. Send again to send this version as a new question."
+msgstr "We got your earlier version of this question. Send again to send this version as a new question."
 
 #: src/features/accounts/customer/BillingForm.tsx:419
 #: src/features/accounts/customer/BillingForm.tsx:586
 msgid "We have no VAT number"
 msgstr "We have no VAT number"
 
-#~ msgid "We put these on your invoice."
-#~ msgstr "We put these on your invoice."
-
 #: src/features/accounts/customer/Questions.tsx:276
-msgid "We replied"
-msgstr "We replied"
-
-#~ msgid "We send them their own link to this document."
-#~ msgstr "We send them their own link to this document."
-
-#~ msgid "We sent {0} a link to sign {1}. You'll see it signed on your account page."
-#~ msgstr "We sent {0} a link to sign {1}. You'll see it signed on your account page."
+#~ msgid "We replied"
+#~ msgstr "We replied"
 
 #: src/features/accounts/signing/SignGate.tsx:327
 msgid "We sent a new code to {email}."
 msgstr "We sent a new code to {email}."
 
-#: src/features/accounts/format.ts:191
+#: src/features/accounts/format.ts:190
 msgid "We walk through your demo with you and plan a first session."
 msgstr "We walk through your demo with you and plan a first session."
 
@@ -4259,6 +3707,10 @@ msgstr "What we ask"
 msgid "What we put on your invoices."
 msgstr "What we put on your invoices."
 
+#: src/features/accounts/customer/TalkToUs.tsx:111
+msgid "What works, what does not."
+msgstr "What works, what does not."
+
 #: src/features/accounts/staff/InvoicePlanFields.tsx:173
 msgid "When"
 msgstr "When"
@@ -4271,10 +3723,6 @@ msgstr "When you have sent it, reply sent in the offer's thread in Slack so sam 
 msgid "Where the demo goes"
 msgstr "Where the demo goes"
 
-#: src/features/accounts/customer/room/PeopleList.tsx:126
-#~ msgid "Who is involved"
-#~ msgstr "Who is involved"
-
 #: src/features/accounts/customer/room/PeopleList.tsx:138
 msgid "Who reads what"
 msgstr "Who reads what"
@@ -4283,19 +3731,11 @@ msgstr "Who reads what"
 msgid "Who signs for the customer?"
 msgstr "Who signs for the customer?"
 
-#: src/features/accounts/customer/WhoSigns.tsx:304
-#~ msgid "Who signs the data processing agreement?"
-#~ msgstr "Who signs the data processing agreement?"
-
 #: src/features/accounts/staff/CustomerSigner.tsx:210
 msgid "Who signs the DPA?"
 msgstr "Who signs the DPA?"
 
-#: src/features/accounts/format.ts:160
-#~ msgid "Who signs the offer and the data processing agreement, and whether you need your own DPIA."
-#~ msgstr "Who signs the offer and the data processing agreement, and whether you need your own DPIA."
-
-#: src/features/accounts/format.ts:160
+#: src/features/accounts/format.ts:159
 msgid "Who signs the offer and the DPA, and whether you need your own DPIA."
 msgstr "Who signs the offer and the DPA, and whether you need your own DPIA."
 
@@ -4303,7 +3743,7 @@ msgstr "Who signs the offer and the DPA, and whether you need your own DPIA."
 msgid "Who signs the offer?"
 msgstr "Who signs the offer?"
 
-#: src/features/accounts/format.ts:171
+#: src/features/accounts/format.ts:170
 msgid "Who we invoice: legal name, address, VAT or KvK number, invoice email and, if you use one, a PO number."
 msgstr "Who we invoice: legal name, address, VAT or KvK number, invoice email and, if you use one, a PO number."
 
@@ -4311,17 +3751,14 @@ msgstr "Who we invoice: legal name, address, VAT or KvK number, invoice email an
 msgid "Will run the rollout"
 msgstr "Will run the rollout"
 
-#~ msgid "With dembrane"
-#~ msgstr "With dembrane"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx:284
-#: src/features/accounts/staff/AccountCardRoute.tsx:606
+#: src/features/accounts/staff/AccountCardRoute.tsx:303
+#: src/features/accounts/staff/AccountCardRoute.tsx:625
 msgid "Withdraw"
 msgstr "Withdraw"
 
 #: src/features/accounts/format.ts:66
 #: src/features/accounts/format.ts:93
-#: src/features/accounts/staff/AccountCardRoute.tsx:280
+#: src/features/accounts/staff/AccountCardRoute.tsx:299
 msgid "Withdrawn"
 msgstr "Withdrawn"
 
@@ -4329,7 +3766,7 @@ msgstr "Withdrawn"
 msgid "Workspace"
 msgstr "Workspace"
 
-#: src/features/accounts/customer/Questions.tsx:180
+#: src/features/accounts/staff/Questions.tsx:156
 msgid "Write a reply"
 msgstr "Write a reply"
 
@@ -4351,16 +3788,12 @@ msgid "you"
 msgstr "you"
 
 #: src/features/accounts/customer/Questions.tsx:170
-msgid "You"
-msgstr "You"
+#~ msgid "You"
+#~ msgstr "You"
 
 #: src/features/accounts/signing/SignGate.tsx:698
 msgid "You accepted this invitation"
 msgstr "You accepted this invitation"
-
-#: src/features/accounts/signing/SignGate.tsx:420
-#~ msgid "You already have a dembrane account with {email}. We'll email you a code to come in."
-#~ msgstr "You already have a dembrane account with {email}. We'll email you a code to come in."
 
 #: src/features/accounts/signing/SignGate.tsx:424
 msgid "You already have a dembrane account with {email}. We'll email you a code to log in."
@@ -4369,9 +3802,6 @@ msgstr "You already have a dembrane account with {email}. We'll email you a code
 #: src/features/accounts/signing/SignGate.tsx:419
 msgid "You already have a dembrane account with {email}. We'll email you a code to open the document."
 msgstr "You already have a dembrane account with {email}. We'll email you a code to open the document."
-
-#~ msgid "You are all set. Nothing needs you right now."
-#~ msgstr "You are all set. Nothing needs you right now."
 
 #: src/features/accounts/signing/SignGate.tsx:719
 msgid "You are invited to {org}"
@@ -4388,10 +3818,6 @@ msgstr "You are signed out. Log in again to open this document."
 #: src/features/accounts/signing/SignRoute.tsx:287
 msgid "You can read this document. {signer} signs it."
 msgstr "You can read this document. {signer} signs it."
-
-#: src/features/accounts/signing/SignRoute.tsx:262
-#~ msgid "You can read this document. An owner, admin or Billing signs it."
-#~ msgstr "You can read this document. An owner, admin or Billing signs it."
 
 #: src/features/accounts/signing/SignRoute.tsx:289
 msgid "You can read this document. Who signs it is not chosen yet."
@@ -4425,13 +3851,13 @@ msgstr "You were invited. What do you do in this decision?"
 msgid "You will not sign it. {newName} gets a link to sign instead."
 msgstr "You will not sign it. {newName} gets a link to sign instead."
 
+#: src/features/accounts/customer/TalkToUs.tsx:280
+msgid "You: {text}"
+msgstr "You: {text}"
+
 #: src/features/accounts/signing/SignGate.tsx:542
 msgid "You'll sign electronically. Your electronic signature is as binding as one made by hand."
 msgstr "You'll sign electronically. Your electronic signature is as binding as one made by hand."
-
-#: src/features/accounts/signing/SignGate.tsx:139
-#~ msgid "You're signed in as {0}. Sign out to open it as {invitee}."
-#~ msgstr "You're signed in as {0}. Sign out to open it as {invitee}."
 
 #: src/features/accounts/signing/SignGate.tsx:147
 msgid "You're signed in as {email}. Sign out to open it as {invitee}."
@@ -4456,6 +3882,10 @@ msgstr "Your browser could not display this document. Try again, or open the PDF
 #: src/features/accounts/signing/SignRoute.tsx:511
 msgid "Your choice"
 msgstr "Your choice"
+
+#: src/features/accounts/staff/Questions.tsx:166
+msgid "Your earlier reply was sent. Send again to add this edit as a new reply."
+msgstr "Your earlier reply was sent. Send again to add this edit as a new reply."
 
 #: src/features/accounts/signing/SignatureCapture.tsx:316
 msgid "Your initials"
@@ -4489,7 +3919,7 @@ msgstr "Your own line (optional)"
 msgid "Your PO number is empty."
 msgstr "Your PO number is empty."
 
-#: src/features/accounts/customer/Questions.tsx:240
+#: src/features/accounts/customer/Questions.tsx:74
 msgid "Your question"
 msgstr "Your question"
 

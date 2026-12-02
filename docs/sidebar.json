@@ -170,6 +170,9 @@
             "path": "users/developer-internal/deployment-and-releases.md"
           },
           {
+            "path": "users/developer-internal/support-ticketing-release.md"
+          },
+          {
             "path": "users/developer-internal/maintaining-docs.md"
           }
         ]

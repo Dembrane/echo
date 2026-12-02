@@ -781,12 +781,18 @@ export const TOOLS: readonly ToolDef[] = [
           sent: false,
           error:
             "The request could not be logged. Tell the host plainly that " +
-            "it did not go through, and give them the direct alternatives " +
-            "from the Getting help page (docs: users/host/getting-help.md), " +
-            "including emailing support@dembrane.com with the details.",
+            "it did not go through. Point them first to the Support page " +
+            "(Help > Support) to raise it themselves, then the direct " +
+            "alternatives from the Getting help page (docs: " +
+            "users/host/getting-help.md), including emailing " +
+            "support@dembrane.com with the details.",
         };
       }
-      return { sent: true, support_request_id: result.id ?? null };
+      return {
+        sent: true,
+        ticket_number: result.number ?? null,
+        ticket_url: `/support/${s(result.id)}`,
+      };
     },
   ),
 

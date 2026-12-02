@@ -50,6 +50,9 @@ const reg = agenticWorker({
     },
   }),
   capture: async (_id, event) => log(`capture ${event}`),
+  openTicket: async () => {
+    throw new Error("no tickets in this fixture");
+  },
 });
 
 const queue = new Queue(url, logger, tracer, {

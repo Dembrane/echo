@@ -421,6 +421,34 @@
       "when": 1795627170307,
       "tag": "0059_expand_demo_staff_workspace_membership",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1795445136072,
+      "tag": "0060_expand_support_ticket",
+      "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1795510253865,
+      "tag": "0061_expand_support_ticket_forwarded_at",
+      "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1796123066725,
+      "tag": "0062_expand_support_ticket_version",
+      "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1796139784129,
+      "tag": "0063_expand_support_ticket_requester_seen_at",
+      "breakpoints": true
     }
   ]
 }

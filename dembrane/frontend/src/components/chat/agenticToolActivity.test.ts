@@ -14,6 +14,7 @@ const baseActivity = (
 	endSeq: 2,
 	headline: "Noting this for the dembrane team",
 	id: "tool-noteInsight-call-1",
+	link: null,
 	rawError: null,
 	rawInput: null,
 	rawOutput: null,
@@ -172,6 +173,42 @@ describe("extractTopLevelToolActivity", () => {
 		project_agentic_run_id: "run-1",
 		seq,
 		timestamp: "2026-07-09T00:00:00Z",
+	});
+
+	const supportEnd = (seq: number, result: Record<string, unknown>) => ({
+		...toolEvent(seq, "end", "reachOutToDembraneSupport"),
+		payload: {
+			data: { output: { kwargs: { content: JSON.stringify(result) } } },
+			name: "reachOutToDembraneSupport",
+			run_id: "call-reachOutToDembraneSupport",
+		},
+	});
+
+	it("names the ticket a logged support request became and links to it", () => {
+		const [logged] = extractTopLevelToolActivity([
+			toolEvent(1, "start", "reachOutToDembraneSupport"),
+			supportEnd(2, {
+				sent: true,
+				ticket_number: 12,
+				ticket_url: "/support/0199a1bd-0000-7000-8000-0000000000a1",
+			}),
+		]);
+		expect(logged?.headline).toBe("Logged as ticket #12");
+		expect(logged?.link).toBe("/support/0199a1bd-0000-7000-8000-0000000000a1");
+	});
+
+	it("keeps the plain line when no ticket came back or the link leaves Support", () => {
+		for (const result of [
+			{ error: "down", sent: false },
+			{ sent: true, ticket_number: 12, ticket_url: "https://evil.example/x" },
+		]) {
+			const [step] = extractTopLevelToolActivity([
+				toolEvent(1, "start", "reachOutToDembraneSupport"),
+				supportEnd(2, result),
+			]);
+			expect(step?.headline).toBe("Logging this with the dembrane team");
+			expect(step?.link).toBeNull();
+		}
 	});
 
 	it("hides sendProgressUpdate steps; its output is already a chat message", () => {

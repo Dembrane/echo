@@ -6,6 +6,7 @@ import {
 	Gauge,
 	GraduationCap,
 	Handshake,
+	Lifebuoy,
 	ThumbsUp,
 } from "@phosphor-icons/react";
 import { BackButton } from "../../primitives/BackButton";
@@ -22,6 +23,7 @@ export const AdminHomeView = () => {
 			/>
 			<NavItem to="/admin/payments" label="Payments" icon={CreditCard} />
 			<NavItem to="/admin/accounts" label="Accounts" icon={Buildings} />
+			<NavItem to="/admin/support" label="Support" icon={Lifebuoy} />
 			<NavItem to="/admin/training" label="Training" icon={GraduationCap} />
 			<NavItem
 				to="/admin/free-tier-limits"

@@ -133,7 +133,7 @@ function AccountsTable() {
 				</Text>
 			)}
 			{data && data.accounts.length > 0 && (
-				<Table.ScrollContainer minWidth={900}>
+				<Table.ScrollContainer minWidth={980}>
 					<Table highlightOnHover verticalSpacing="xs">
 						<Table.Thead>
 							<Table.Tr>
@@ -154,6 +154,9 @@ function AccountsTable() {
 								</Table.Th>
 								<Table.Th rowSpan={2} w={100}>
 									{dealStageLabel("invoice_sent")}
+								</Table.Th>
+								<Table.Th rowSpan={2} w={80}>
+									<Trans>Tickets</Trans>
 								</Table.Th>
 							</Table.Tr>
 							<Table.Tr>
@@ -213,6 +216,15 @@ function AccountsTable() {
 									</Table.Td>
 									<Table.Td>
 										<Step at={a.milestones.invoice_sent} />
+									</Table.Td>
+									<Table.Td>
+										<Text
+											size="sm"
+											c={a.open_tickets ? undefined : "dimmed"}
+											data-testid="account-open-tickets"
+										>
+											{a.open_tickets}
+										</Text>
 									</Table.Td>
 								</Table.Tr>
 							))}
