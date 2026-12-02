@@ -66,7 +66,86 @@ export type EmailTemplate =
         conversation_name: string;
       };
     }
+  | { readonly template: SupportEmail; readonly data: SupportReplyData }
+  | { readonly template: "support_resolved"; readonly data: SupportResolvedData }
   | { readonly template: "plain"; readonly data: { text: string } };
+
+/** A staff message to the ticket's requester, or a customer's to its assignee; "pointer" (EU) carries no ticket text. */
+export type SupportReplyData = {
+  ticket_number: string;
+  ticket_url: string;
+  /** "yes" when the reply also marked the ticket solved. */
+  resolved: "yes" | "no";
+  /** The requester's first name; the greeting goes without it when absent. */
+  first_name?: string;
+} & (
+  | { content: "full"; subject: string; message: string; author_name?: string }
+  | { content: "pointer" }
+);
+
+/** Staff marked the requester's ticket solved without writing; "pointer" (EU) carries no ticket text. */
+export type SupportResolvedData = {
+  ticket_number: string;
+  ticket_url: string;
+  first_name?: string;
+} & ({ content: "full"; subject: string } | { content: "pointer" });
+
+/** The words that differ between a reply, a ticket staff opened for the customer, and a customer reply to its assignee or the team. */
+const SUPPORT_WORDS = {
+  support_reply: {
+    subject: "email.support_reply.subject",
+    subjectPointer: "email.support_reply.subject_pointer",
+    heading: "email.support_reply.heading",
+    headingPointer: "email.support_reply.heading",
+    sender: "email.support_reply.replied",
+    team: "email.support_reply.team_replied",
+    pointer: "email.support_reply.pointer",
+  },
+  support_opened: {
+    subject: "email.support_opened.subject",
+    subjectPointer: "email.support_opened.subject_pointer",
+    heading: "email.support_opened.heading",
+    headingPointer: "email.support_opened.subject_pointer",
+    sender: "email.support_opened.wrote",
+    team: "email.support_opened.team_wrote",
+    pointer: "email.support_opened.pointer",
+  },
+  support_requester_replied: {
+    subject: "email.support_requester_replied.subject",
+    subjectPointer: "email.support_requester_replied.subject_pointer",
+    heading: "email.support_requester_replied.heading",
+    headingPointer: "email.support_requester_replied.heading",
+    sender: "email.support_requester_replied.wrote",
+    team: "email.support_requester_replied.someone_wrote",
+    pointer: "email.support_requester_replied.pointer",
+  },
+  support_unassigned_reply: {
+    subject: "email.support_requester_replied.subject",
+    subjectPointer: "email.support_requester_replied.subject_pointer",
+    heading: "email.support_requester_replied.heading",
+    headingPointer: "email.support_requester_replied.heading",
+    sender: "email.support_requester_replied.wrote",
+    team: "email.support_requester_replied.someone_wrote",
+    pointer: "email.support_requester_replied.pointer_unassigned",
+  },
+} as const;
+export type SupportEmail = keyof typeof SUPPORT_WORDS;
+
+const REPLY_CHARS = 1500;
+const SUBJECT_CHARS = 80;
+
+/** Line breaks, tabs and control characters as single spaces. */
+const oneLine = (s: string) => s.replace(/[\s\p{Cc}]+/gu, " ").trim();
+
+/** `s` cut to about `max` characters at a word, ending in "...", and whether it was cut. */
+function clip(s: string, max: number): { text: string; cut: boolean } {
+  const chars = Array.from(s);
+  if (chars.length <= max) return { text: s, cut: false };
+  const head = chars.slice(0, max).join("");
+  const space = head.search(/\s\S*$/);
+  const text = (space > max * 0.8 ? head.slice(0, space) : head).trimEnd();
+  return { text: `${text}...`, cut: true };
+}
 
 /**
  * The offer email's data. Everything past sign_url is optional: jobs queued before those
@@ -173,6 +252,25 @@ export function subjectOf(t: EmailTemplate, locale?: string | null): string | nu
       });
     case "report_published":
       return tr("email.report_published.subject");
+    case "support_resolved":
+      return t.data.content === "full"
+        ? tr("email.support_resolved.subject", {
+            number: t.data.ticket_number,
+            subject: clip(oneLine(t.data.subject), SUBJECT_CHARS).text,
+          })
+        : tr("email.support_resolved.subject_pointer", { number: t.data.ticket_number });
+    case "support_reply":
+    case "support_opened":
+    case "support_requester_replied":
+    case "support_unassigned_reply": {
+      const [d, w] = [t.data, SUPPORT_WORDS[t.template]];
+      return d.content === "full"
+        ? tr(w.subject, {
+            number: d.ticket_number,
+            subject: clip(oneLine(d.subject), SUBJECT_CHARS).text,
+          })
+        : tr(w.subjectPointer, { number: d.ticket_number });
+    }
     case "plain":
       return null;
   }
@@ -552,6 +650,13 @@ export function render(t: EmailTemplate, locale?: string | null): { html: string
         ]),
       };
     }
+    case "support_reply":
+    case "support_opened":
+    case "support_requester_replied":
+    case "support_unassigned_reply":
+      return supportEmail(t, tr, c);
+    case "support_resolved":
+      return supportResolvedEmail(t, tr, c);
     case "plain":
       return {
         html: `<pre style="font-family:inherit; white-space:pre-wrap;">${esc(t.data.text)}</pre>`,
@@ -629,6 +734,98 @@ function managerMessage(
       `${action.text}\n${action.url}`,
       questions,
       manager ? `${manager}\ndembrane` : c.signoff.name,
+    ]),
+  };
+}
+
+/** The support reply email without a message: the ticket is solved, and replying reopens it. */
+function supportResolvedEmail(
+  t: Extract<EmailTemplate, { template: "support_resolved" }>,
+  tr: Translate,
+  c: ReturnType<typeof common>,
+): { html: string; text: string } {
+  const [d, k] = [t.data, "email.support_reply"];
+  const first = d.first_name?.trim();
+  const greeting = (name: string | undefined) =>
+    name ? tr(`${k}.greeting`, { first_name: name }) : tr(`${k}.greeting_anonymous`);
+  const heading = tr("email.support_resolved.subject_pointer", { number: d.ticket_number });
+  const solved = tr(`${k}.resolved`);
+  return {
+    html: emailFrame({
+      ...c,
+      title: subjectOf(t, c.lang) ?? "",
+      preview: solved,
+      heading,
+      body: `${e.p(greeting(first && esc(first)))}${e.p(solved)}`,
+      action: { label: tr(`${k}.cta`), url: d.ticket_url, fallback: c.fallback },
+      after: e.note(tr(`${k}.no_reply`)),
+    }),
+    text: emailText([
+      heading,
+      greeting(first),
+      solved,
+      `${tr(`${k}.text_cta`)}\n${d.ticket_url}`,
+      tr(`${k}.no_reply`),
+      c.signoff.name,
+    ]),
+  };
+}
+
+/** Replies to this email reach nobody, so it sends the requester to the thread. */
+function supportEmail(
+  t: Extract<EmailTemplate, { template: SupportEmail }>,
+  tr: Translate,
+  c: ReturnType<typeof common>,
+): { html: string; text: string } {
+  const [d, w] = [t.data, SUPPORT_WORDS[t.template]];
+  const k = "email.support_reply";
+  const number = { number: d.ticket_number };
+  const first = d.first_name?.trim();
+  const greeting = (name: string | undefined) =>
+    name ? tr(`${k}.greeting`, { first_name: name }) : tr(`${k}.greeting_anonymous`);
+  const solved = d.resolved === "yes" ? tr(`${k}.resolved`) : null;
+  let heading: string;
+  let body: string;
+  let lines: (string | null)[];
+  let preview: string;
+  if (d.content === "full") {
+    const author = d.author_name?.trim();
+    const sender = (name: string | undefined) => (name ? tr(w.sender, { name }) : tr(w.team));
+    const message = clip(d.message, REPLY_CHARS);
+    const rest = message.cut ? e.p(e.link(d.ticket_url, tr(`${k}.read_rest`))) : "";
+    heading = tr(w.heading, number);
+    body = `${e.p(greeting(first && esc(first)))}${e.p(sender(author && esc(author)))}${e.quote(message.text)}${rest}`;
+    lines = [
+      greeting(first),
+      sender(author),
+      message.text,
+      message.cut ? `${tr(`${k}.read_rest_text`)}\n${d.ticket_url}` : null,
+    ];
+    preview = clip(oneLine(d.message), 140).text;
+  } else {
+    const said = tr(w.pointer, number);
+    heading = tr(w.headingPointer, number);
+    body = `${e.p(greeting(first && esc(first)))}${e.p(said)}`;
+    lines = [greeting(first), said];
+    preview = said;
+  }
+  return {
+    html: emailFrame({
+      ...c,
+      title: subjectOf(t, c.lang) ?? "",
+      preview,
+      heading,
+      body: `${body}${solved ? e.p(solved) : ""}`,
+      action: { label: tr(`${k}.cta`), url: d.ticket_url, fallback: c.fallback },
+      after: e.note(tr(`${k}.no_reply`)),
+    }),
+    text: emailText([
+      heading,
+      ...lines,
+      solved,
+      `${tr(`${k}.text_cta`)}\n${d.ticket_url}`,
+      tr(`${k}.no_reply`),
+      c.signoff.name,
     ]),
   };
 }

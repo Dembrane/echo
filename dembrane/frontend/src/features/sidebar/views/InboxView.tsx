@@ -420,7 +420,7 @@ const NotificationRowItem = ({
 				{!row.read && (
 					<span
 						aria-hidden="true"
-						className="absolute right-2 top-2 inline-block h-1.5 w-1.5 rounded-full"
+						className="absolute right-2 top-2 inline-block h-1.5 w-1.5"
 						style={{ backgroundColor: dotColor }}
 					/>
 				)}
@@ -545,7 +545,7 @@ const AnnouncementRowItem = ({
 			{!isRead && (
 				<span
 					aria-hidden="true"
-					className="absolute right-2 top-2 inline-block h-1.5 w-1.5 rounded-full"
+					className="absolute right-2 top-2 inline-block h-1.5 w-1.5"
 					style={{ backgroundColor: accent }}
 				/>
 			)}

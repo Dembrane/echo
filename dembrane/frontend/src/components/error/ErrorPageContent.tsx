@@ -1,7 +1,15 @@
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { Box, Button, Group, Paper, Stack, Text, Title } from "@mantine/core";
 import { isRouteErrorResponse, useRouteError } from "react-router";
 import { DEBUG_MODE } from "@/config";
+import { readApiError } from "@/lib/errors/read";
+import { supportDraft, useContactSupport } from "./contactSupport";
+
+function errorCode(error: unknown): string {
+	if (isRouteErrorResponse(error)) return `http_${error.status}`;
+	const info = readApiError(error);
+	return info.code ?? (info.status ? `http_${info.status}` : "page_error");
+}
 
 /**
  * The route error (or 404) message on its own, with no layout around it, so the
@@ -10,6 +18,8 @@ import { DEBUG_MODE } from "@/config";
  */
 export const ErrorPageContent = ({ homeHref = "/" }: { homeHref?: string }) => {
 	const error = useRouteError();
+	const { i18n, t } = useLingui();
+	const contactSupport = useContactSupport();
 
 	// An unmatched URL (catch-all route) carries no route error: treat as 404.
 	const isNotFound =
@@ -51,6 +61,23 @@ export const ErrorPageContent = ({ homeHref = "/" }: { homeHref?: string }) => {
 					{!isNotFound && (
 						<Button variant="filled" onClick={() => window.location.reload()}>
 							<Trans>Reload page</Trans>
+						</Button>
+					)}
+					{!isNotFound && contactSupport && (
+						<Button
+							onClick={() =>
+								contactSupport(
+									supportDraft(
+										i18n,
+										isRouteErrorResponse(error)
+											? `${error.status} ${error.statusText}`
+											: t`Something went wrong`,
+										errorCode(error),
+									),
+								)
+							}
+						>
+							<Trans>Contact support</Trans>
 						</Button>
 					)}
 					<Button

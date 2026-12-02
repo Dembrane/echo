@@ -3,6 +3,7 @@ import { i18n as globalI18n } from "@lingui/core";
 import { toast } from "@/components/common/Toaster";
 import { presentError } from "@/lib/errors/present";
 import { actionTarget } from "./actions";
+import { contactSupportNow } from "./contactSupport";
 
 /**
  * A toast for a failed request: the friendly message and its action button. Replaces
@@ -15,11 +16,10 @@ export async function notifyError(
 ): Promise<void> {
 	const i18n = opts.i18n ?? globalI18n;
 	const presented = await presentError(error, i18n);
-	const target = actionTarget(
-		presented,
-		i18n,
-		opts.onRetry ? { onRetry: opts.onRetry } : {},
-	);
+	const target = actionTarget(presented, i18n, {
+		contactSupport: contactSupportNow(),
+		onRetry: opts.onRetry,
+	});
 	toast.error(presented.message, {
 		id: `error:${presented.code ?? presented.status ?? "unknown"}`,
 		...(target && {

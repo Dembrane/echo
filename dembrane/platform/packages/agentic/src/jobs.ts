@@ -20,6 +20,7 @@ import { z } from "zod";
 import { createAgent } from "./agent";
 import type { AgentData, TurnContext } from "./agent/data";
 import type { Agent } from "./agent/types";
+import type { OpenTicket } from "./data/deps";
 import { bindAgentData } from "./runs/binding";
 import { publishEvent } from "./runs/live";
 import { runsStorage } from "./runs/storage";
@@ -59,6 +60,7 @@ export interface AgenticWorkerDeps {
   readonly now?: () => Date;
   /** ENABLE_PARTICIPANT_EMAIL, for the assistant's view of a project's settings. */
   readonly participantEmail?: boolean;
+  readonly openTicket: OpenTicket;
 }
 
 /** Jobs the API enqueues for this namespace. */
@@ -94,6 +96,7 @@ export function agenticWorker(deps: AgenticWorkerDeps): {
             logger: deps.logger,
             enableCanvas: deps.config.canvas.enabled,
             participantEmail: deps.participantEmail ?? false,
+            openTicket: deps.openTicket,
           },
           who,
           ctx,

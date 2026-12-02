@@ -19,6 +19,31 @@ msgstr ""
 #~ msgstr "Inserisci almeno uno tra i numeri di VAT, KvK o KBO."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:6
+#~ msgid "error.support.only_requester"
+#~ msgstr "Solo la persona che ha aperto questo ticket può modificare chi lo vede."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts:17
+#~ msgid "error.feedback.save_failed"
+#~ msgstr "Non siamo riusciti a inviare la tua segnalazione. Riprova."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts:9
+#~ msgid "error.feedback.message_required"
+#~ msgstr "Scrivi un breve messaggio sul problema."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts:21
+#~ msgid "error.feedback.too_many_attachments"
+#~ msgstr "Puoi aggiungere al massimo {max} screenshot."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts:13
+#~ msgid "error.feedback.message_too_long"
+#~ msgstr "Il tuo messaggio è troppo lungo. Accorcialo e invialo di nuovo."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/request.ts:5
 msgid "error.request.field_empty"
 msgstr "{field} non può essere vuoto. Compilalo o rimuovilo."
@@ -372,6 +397,11 @@ msgstr "Solo gli amministratori dell'organizzazione che ha avviato il trasferime
 #: src/lib/errors/messages/workspace.ts:49
 msgid "error.workspace.handoff_accept_target_admin_only"
 msgstr "Solo gli amministratori dell'organizzazione ricevente possono accettare questo trasferimento."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:6
+msgid "error.support.assignee_not_staff"
+msgstr "È possibile assegnare solo un membro attivo dello staff. Scegli qualcun altro."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts:31
@@ -1194,6 +1224,16 @@ msgid "error.template.quick_access_duplicate"
 msgstr "Questo modello è già presente nell'accesso rapido."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:24
+msgid "error.support.ticket_changed"
+msgstr "Questo ticket è cambiato mentre scrivevi. Controlla le ultime novità e invia di nuovo."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:19
+msgid "error.support.only_unplaced"
+msgstr "Questo ticket è già posizionato. Solo un ticket non posizionato può essere inserito in uno spazio di lavoro."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/training.ts:13
 msgid "error.training.no_license"
 msgstr "Questo corso non include una licenza."
@@ -1222,6 +1262,11 @@ msgstr "Il valore non è del tipo corretto. Controlla e riprova."
 #: src/lib/errors/messages/analysis.ts:32
 msgid "error.analysis.revision_not_found"
 msgstr "Questa versione del risultato non esiste più. Ricarica la pagina per visualizzare la più recente."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:15
+msgid "error.support.duplicate_id"
+msgstr "È già stato inviato."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/popcorn.ts:27
@@ -1429,6 +1474,11 @@ msgid "error.upload.file_not_found"
 msgstr "Non siamo riusciti a trovare questo file. Potrebbe essere stato rimosso."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:10
+msgid "error.support.attachment_not_found"
+msgstr "Impossibile trovare questa immagine. Potrebbe essere stata rimossa oppure potresti non avere l'accesso."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent.ts:13
 msgid "error.agent.insight_not_found"
 msgstr "Non siamo riusciti a trovare questo insight. Potrebbe essere stato rimosso."
@@ -1524,6 +1574,11 @@ msgid "error.template.not_found"
 msgstr "Non siamo riusciti a trovare questo modello. Potrebbe essere stato eliminato."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts:29
+msgid "error.support.ticket_not_found"
+msgstr "Non riusciamo a trovare questo ticket. Potrebbe essere stato rimosso o potresti non avere l'accesso."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/verify.ts:32
 msgid "error.verify.topic_unknown"
 msgstr "Non siamo riusciti a trovare questo argomento. Torna indietro e scegline un altro."
@@ -1604,11 +1659,6 @@ msgid "error.pricing.reference_unavailable"
 msgstr "Non siamo riusciti a salvare le tue risposte in questo momento. Riprova tra poco."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts:17
-msgid "error.feedback.save_failed"
-msgstr "Non siamo riusciti a inviare la tua segnalazione. Riprova."
-
-#. js-lingui-explicit-id
 #: src/lib/errors/messages/participant.ts:9
 msgid "error.participant.subscribe_failed"
 msgstr "Non siamo riusciti a registrare tutti gli indirizzi email. Riprova."
@@ -1659,11 +1709,6 @@ msgid "error.participant.token_required"
 msgstr "Abbiamo perso le tracce della tua conversazione. Ricarica la pagina per continuare."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts:9
-msgid "error.feedback.message_required"
-msgstr "Scrivi un breve messaggio sul problema."
-
-#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent.ts:9
 msgid "error.agent.insight_content_required"
 msgstr "Scrivi qualcosa per l'insight."
@@ -1699,9 +1744,9 @@ msgid "error.member.sole_admin_leave"
 msgstr "Sei l'unico amministratore. Nomina un altro amministratore prima di uscire."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts:21
-msgid "error.feedback.too_many_attachments"
-msgstr "Puoi aggiungere al massimo {max} screenshot."
+#: src/lib/errors/messages/support.ts:34
+msgid "error.support.too_many_attachments"
+msgstr "Puoi aggiungere al massimo {max} immagini."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/chat.ts:40
@@ -1822,11 +1867,6 @@ msgstr "La password attuale non è corretta. Controllala e riprova."
 #: src/lib/errors/messages/upload.ts:5
 msgid "error.upload.confirm_failed"
 msgstr "Il tuo file è arrivato, ma non siamo riusciti a salvarlo. Riprova."
-
-#. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts:13
-msgid "error.feedback.message_too_long"
-msgstr "Il tuo messaggio è troppo lungo. Accorcialo e invialo di nuovo."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/organisation.ts:36

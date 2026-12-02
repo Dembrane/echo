@@ -91,6 +91,18 @@ describe("presentError", { timeout: 30_000 }, () => {
 		expect(p.message).toBe("Not available right now.");
 	});
 
+	it("says the staff inbox's assign and place refusals in their own words", async () => {
+		const said = async (code: string) =>
+			(await presentError(axiosError(409, { action: "none", code }), i18n))
+				.message;
+		expect(await said("support.assignee_not_staff")).toBe(
+			"Only an active staff member can be assigned. Pick someone else.",
+		);
+		expect(await said("support.only_unplaced")).toBe(
+			"This ticket is already placed. Only an unplaced ticket can be placed in a workspace.",
+		);
+	});
+
 	it("never shows backend text for an unknown code or a body without one", async () => {
 		await loadErrorMessages(i18n);
 		for (const body of [

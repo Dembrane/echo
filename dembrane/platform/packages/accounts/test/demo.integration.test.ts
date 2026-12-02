@@ -264,8 +264,8 @@ run("bun run seed:accounts-demo", () => {
       account_document: schema.account_document,
       account_document_field: schema.account_document_field,
       account_task: schema.account_task,
-      account_ticket: schema.account_ticket,
-      account_ticket_message: schema.account_ticket_message,
+      account_ticket: schema.support_ticket,
+      account_ticket_message: schema.support_ticket_message,
       account_event: schema.account_event,
       legal_text: schema.legal_text,
     }))
@@ -390,8 +390,8 @@ run("bun run seed:accounts-demo", () => {
     expect(offers.find((o) => o.id === nl.offer_id)?.language).toBe("nl");
     const [ticket] = await database.db
       .select()
-      .from(schema.account_ticket)
-      .where(eq(schema.account_ticket.id, DEMO_IDS.ticket));
+      .from(schema.support_ticket)
+      .where(eq(schema.support_ticket.id, DEMO_IDS.ticket));
     expect(ticket?.subject).toBe("Kunnen we per kwartaal betalen?");
     // Back to English for the tests after this one.
     await seedAccountsDemo(await options());

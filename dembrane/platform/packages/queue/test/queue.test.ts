@@ -82,6 +82,11 @@ run("queue on DBOS", () => {
       ticks++;
     });
     await queue.schedule(tick, "* * * * * *", {});
+    // A schedule left by a job a previous release had.
+    await sql`insert into dbos.workflow_schedules
+      (schedule_id, schedule_name, workflow_name, schedule, context, application_name)
+      values ('gone-1', 'test.gone', 'test.gone.scheduled', '* * * * *', '{}', 'echo')`;
+    queue.retireSchedules(["test.gone"]);
     await queue.run();
   });
   afterAll(async () => {
@@ -139,6 +144,11 @@ run("queue on DBOS", () => {
 
   test("a schedule fires", async () => {
     await until(() => ticks >= 2);
+  });
+
+  test("a retired job's stored schedule is deleted, so nothing fires runs no worker can execute", async () => {
+    const names = await sql`select schedule_name from dbos.workflow_schedules order by 1`;
+    expect(names.map((r) => r.schedule_name)).toEqual(["test.tick"]);
   });
 
   test("health reports every queue", async () => {

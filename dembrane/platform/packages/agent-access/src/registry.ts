@@ -262,9 +262,11 @@ export const TOOLS: readonly ToolDef[] = [
     name: "dembrane_report_issue",
     description:
       "Tell the dembrane team something is wrong: a transcript that looks broken, a " +
-      "tool that errored, data that does not add up. Files a support ticket in the " +
-      "person's name and returns its id. Name the project_id or conversation_id when " +
-      "you have one so the team can look. Not for missing features: that is " +
+      "tool that errored, data that does not add up. Opens a support ticket in the " +
+      "person's name and returns its number and url: they follow it and see the team's " +
+      "reply on dembrane's Support page, and get an email. Name the project_id or " +
+      "conversation_id when you have one so the team can look; the ticket then sits in " +
+      "that workspace, whose admins can see it too. Not for missing features: that is " +
       "dembrane_request_tool.",
     params: [str("message"), optstr("project_id"), optstr("conversation_id")],
     annotations: WRITE,

@@ -7,6 +7,7 @@ import type {
   LanguageModelV4CallOptions,
   LanguageModelV4StreamPart,
 } from "@ai-sdk/provider";
+import { RateLimitedError } from "@dembrane/core";
 import { type FakeStreamItem, fakeLanguageModel } from "@dembrane/llm";
 import { withPayer } from "@dembrane/observability";
 import type { ModelMessage } from "ai";
@@ -82,7 +83,7 @@ function fakeData(calls: Calls, over: Partial<Record<keyof AgentData, unknown>> 
     writeMemory: { id: "mem2", scope: "project", action: "created" },
     amendMemory: { id: "mem1", scope: "project", action: "amended" },
     forgetMemory: { id: "mem1", deleted: true },
-    supportRequest: { id: "sr1", status: "new" },
+    supportRequest: { id: "t1", number: 12 },
     noteInsight: { id: "i1", status: "new" },
     editInsight: {
       id: "i1",
@@ -706,7 +707,7 @@ describe("tool results", () => {
     [
       "reachOutToDembraneSupport",
       { message: "Broken" },
-      (o) => expect(o).toEqual({ sent: true, support_request_id: "sr1" }),
+      (o) => expect(o).toEqual({ sent: true, ticket_number: 12, ticket_url: "/support/t1" }),
     ],
     [
       "noteInsight",
@@ -910,7 +911,31 @@ describe("tool results", () => {
       { model: model(turn(call("a", "reachOutToDembraneSupport", { message: "x" }))) },
       fakeData(calls, { supportRequest: new Error("down") }),
     );
-    expect(outputOf(events, "reachOutToDembraneSupport")).toMatchObject({ sent: false });
+    const out = outputOf(events, "reachOutToDembraneSupport") as { sent: boolean; error: string };
+    expect(out.sent).toBe(false);
+    expect(out.error).toContain("did not go through");
+    const support = out.error.indexOf("Support page (Help > Support)");
+    expect(support).toBeGreaterThan(-1);
+    expect(support).toBeLessThan(out.error.indexOf("support@dembrane.com"));
+  });
+
+  test("a support request over the hourly limit is reported as not sent", async () => {
+    const { events } = await runStep(
+      { model: model(turn(call("a", "reachOutToDembraneSupport", { message: "x" }))) },
+      fakeData([], { supportRequest: new RateLimitedError("rate_limit.exceeded") }),
+    );
+    const out = outputOf(events, "reachOutToDembraneSupport") as { sent: boolean; error: string };
+    expect(out).toMatchObject({ sent: false });
+    expect(out.error).toContain("did not go through");
+  });
+
+  test("the prompt tells the host where a logged request is followed and who else sees it", () => {
+    const after = systemPromptFor(false).split("## Getting help from the dembrane team\n")[1];
+    const help = (after?.split("\n## ")[0] ?? "").replace(/\s+/g, " ");
+    expect(help).toContain("ticket number on the Support page (Help > Support)");
+    expect(help).toContain("they get an email");
+    expect(help).toContain("Their workspace admins can see the ticket too.");
+    expect(help).toContain("Never promise when");
   });
 
   test("keyword searches stop after three empty results in a turn", async () => {

@@ -8,6 +8,20 @@ import type postgres from "postgres";
 
 export type Row = Record<string, unknown>;
 
+/** Wired to openAgentTicket by the app. */
+export type OpenTicket = (t: {
+  readonly source: "assistant";
+  readonly requesterUserId: string;
+  readonly workspaceId: string | null;
+  readonly title: string;
+  readonly body: string;
+  readonly suggestedCategory: "question";
+  readonly context: Record<string, unknown>;
+  /** The assistant message the call came from; its retries answer the first ticket. */
+  readonly messageId: string | null;
+  readonly now: string;
+}) => Promise<{ id: string; number: number }>;
+
 /** What the assistant's data operations need; built once per route app or agent turn. */
 export interface DataDeps {
   readonly db: Db;
@@ -16,6 +30,7 @@ export interface DataDeps {
   readonly now: () => Date;
   /** ENABLE_PARTICIPANT_EMAIL. Unset means off. */
   readonly participantEmail?: boolean;
+  readonly openTicket: OpenTicket;
 }
 
 export const sqlOf = (d: DataDeps): postgres.Sql =>

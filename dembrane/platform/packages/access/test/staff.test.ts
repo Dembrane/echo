@@ -1,6 +1,12 @@
 import { expect, test } from "bun:test";
 import { ForbiddenError } from "@dembrane/core";
-import { MemoryStaffAudit, requireStaff, STAFF_POLICIES, staffPoliciesOf } from "../src";
+import {
+  hasStaffPolicy,
+  MemoryStaffAudit,
+  requireStaff,
+  STAFF_POLICIES,
+  staffPoliciesOf,
+} from "../src";
 
 const staff = { directusUserId: "d1", isStaff: true };
 const user = { directusUserId: "d2", isStaff: false };
@@ -9,6 +15,11 @@ test("a Directus administrator holds every named staff permission, nobody else h
   expect([...staffPoliciesOf(staff)]).toEqual([...STAFF_POLICIES]);
   expect(staffPoliciesOf(user).size).toBe(0);
   expect(staffPoliciesOf(null).size).toBe(0);
+});
+
+test("staff answer support tickets, other users do not", () => {
+  expect(hasStaffPolicy(staff, "staff:support")).toBe(true);
+  expect(hasStaffPolicy(user, "staff:support")).toBe(false);
 });
 
 test("a stored policy set replaces the derivation", () => {

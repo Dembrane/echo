@@ -3063,6 +3063,7 @@ export const training_license = pgTable(
   ],
 );
 
+// Legacy: support_ticket replaced it; the next release's contract migration drops it.
 export const support_request = pgTable("support_request", {
   created_at: timestamp({ withTimezone: true, mode: "string" }),
   directus_user_id: varchar({ length: 255 }).default(sql`NULL`),
@@ -3582,3 +3583,4 @@ export * from "./accounts";
 export * from "./auth";
 export * from "./platform";
 export * from "./staff";
+export * from "./support";
