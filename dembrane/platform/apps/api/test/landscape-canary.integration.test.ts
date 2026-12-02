@@ -420,6 +420,17 @@ run("landscape gate canary across all five room producer sites", () => {
     expect(await search.chunks(CANARY.rejected.transcript, 20, who)).toEqual([]);
   });
 
+  test("host-private search still finds gated conversations that are not deleted", async () => {
+    const search = searchStorage(database.db);
+    const who = { appUserId: hostAppUserId, directusUserId: hostDirectusId };
+    for (const c of [CANARY.pending, CANARY.held, CANARY.hostRejected]) {
+      const convs = await search.conversations(c.summary, 20);
+      expect(convs.map((r) => String(r.id))).toEqual([c.id]);
+      const chunks = await search.chunks(c.transcript, 20, who);
+      expect(chunks.map((r) => String(r.conversation_id))).toEqual([c.id]);
+    }
+  });
+
   test("database check constraints block invalid landscape states and unreviewed entry", async () => {
     // Wrap postgres.js lazy PendingQuery in a native Promise: Bun's expect(p).rejects
     // inspects internal Promise slots without invoking custom .then(), which otherwise hangs.

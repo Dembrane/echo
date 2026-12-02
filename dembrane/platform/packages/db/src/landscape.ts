@@ -6,6 +6,9 @@
  * `landscape_status` marks a gated participant conversation: it enters room producers only once
  * `landscape_entered_at` is set, and then contributes `landscape_text`, never its raw transcript
  * or summary.
+ *
+ * Host-private reads (search, Ask, reports) are not gated: the host owns every conversation
+ * in the project and sees pending, held and host-rejected ones; they drop soft-deleted rows only.
  */
 
 export const LANDSCAPE_STATUSES = ["pending", "accepted", "rejected"] as const;
