@@ -1145,3 +1145,1430 @@ msgstr "Je ticket #{number} is opgelost"
 #. js-lingui-explicit-id
 msgid "email.support_requester_replied.pointer_unassigned"
 msgstr "Er is een nieuwe reactie van de klant op ticket #{number}. Het is nog aan niemand toegewezen."
+
+msgid "audit.action.conversation.delete"
+msgstr "Gesprek verwijderen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.update"
+msgstr "Gesprek wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.move"
+msgstr "Gesprek verplaatsen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.retranscribe"
+msgstr "Gesprek opnieuw transcriberen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.summarize"
+msgstr "Samenvatting van gesprek aanvragen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.generate_title"
+msgstr "Titel voor gesprek genereren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.reply_request"
+msgstr "Reactie in gesprek vragen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.tag_change"
+msgstr "Tags van gesprek wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.start"
+msgstr "Gesprek starten"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.finish"
+msgstr "Gesprek afronden"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.text_submit"
+msgstr "Tekst insturen bij gesprek"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.recording_part_delete"
+msgstr "Deel van opname verwijderen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.report.subscribe"
+msgstr "Aanmelden voor updates over rapporten"
+
+#. js-lingui-explicit-id
+msgid "audit.action.report.unsubscribe"
+msgstr "Afmelden voor updates over rapporten"
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.create"
+msgstr "Project aanmaken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.update"
+msgstr "Project wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.delete"
+msgstr "Project verwijderen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.clone"
+msgstr "Project kopiëren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.move"
+msgstr "Project verplaatsen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.visibility_change"
+msgstr "Zichtbaarheid van project wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.member_add"
+msgstr "Lid aan project toevoegen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.member_remove"
+msgstr "Lid uit project verwijderen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.recording_change"
+msgstr "Opname-instellingen van project wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.pin_change"
+msgstr "Vastgepinde projecten wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.tags_change"
+msgstr "Tags van project wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.goal_change"
+msgstr "Doel van project instellen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.portal_preview"
+msgstr "Portalinstellingen uitproberen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.setup_digest"
+msgstr "Antwoorden voor projectopzet samenvatten"
+
+#. js-lingui-explicit-id
+msgid "audit.action.project.setup_suggest"
+msgstr "Projectopzet voorstellen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.tag.create"
+msgstr "Tag aanmaken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.tag.update"
+msgstr "Tag wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.tag.delete"
+msgstr "Tag verwijderen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.tag.reorder"
+msgstr "Volgorde van tags wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.report.create"
+msgstr "Rapport aanmaken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.report.update"
+msgstr "Rapport wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.report.delete"
+msgstr "Rapport verwijderen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.report.schedule_cancel"
+msgstr "Gepland rapport annuleren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.webhook.create"
+msgstr "Webhook aanmaken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.webhook.update"
+msgstr "Webhook wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.webhook.delete"
+msgstr "Webhook verwijderen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.webhook.test"
+msgstr "Webhook testen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.webhook.target_set"
+msgstr "Bestemming van webhook instellen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.chat.create"
+msgstr "Chat starten"
+
+#. js-lingui-explicit-id
+msgid "audit.action.chat.message_save"
+msgstr "Chatbericht opslaan"
+
+#. js-lingui-explicit-id
+msgid "audit.action.chat.message_send"
+msgstr "Chatbericht versturen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.chat.delete"
+msgstr "Chat verwijderen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.chat.update"
+msgstr "Chat wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.chat.context_add"
+msgstr "Materiaal aan chat toevoegen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.chat.context_remove"
+msgstr "Materiaal uit chat verwijderen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.chat.mode_set"
+msgstr "Chatmodus instellen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.chat.conversations_lock"
+msgstr "Gesprekken van chat vastzetten"
+
+#. js-lingui-explicit-id
+msgid "audit.action.assistant.run_start"
+msgstr "Assistent starten"
+
+#. js-lingui-explicit-id
+msgid "audit.action.assistant.message_send"
+msgstr "Bericht naar assistent versturen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.assistant.run_stop"
+msgstr "Assistent stoppen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.assistant.memory_save"
+msgstr "Geheugen van assistent opslaan"
+
+#. js-lingui-explicit-id
+msgid "audit.action.assistant.memory_update"
+msgstr "Geheugen van assistent wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.assistant.memory_delete"
+msgstr "Geheugen van assistent verwijderen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.assistant.insight_save"
+msgstr "Inzicht opslaan"
+
+#. js-lingui-explicit-id
+msgid "audit.action.assistant.insight_update"
+msgstr "Inzicht wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.assistant.insight_dismiss"
+msgstr "Inzicht negeren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.assistant.insight_retract"
+msgstr "Inzicht intrekken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.canvas.create"
+msgstr "Canvas aanmaken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.canvas.update"
+msgstr "Canvas wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.canvas.preview"
+msgstr "Voorbeeld van canvas bekijken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.canvas.refresh"
+msgstr "Canvas vernieuwen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.canvas.item_add"
+msgstr "Onderdeel aan canvas toevoegen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.canvas.item_remove"
+msgstr "Onderdeel van canvas verwijderen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.canvas.live_change"
+msgstr "Updates van canvas pauzeren, hervatten of stoppen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.canvas.schedule_change"
+msgstr "Updateschema van canvas wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.popcorn.create"
+msgstr "Popcorn aanmaken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.popcorn.live_start"
+msgstr "Live Popcorn starten"
+
+#. js-lingui-explicit-id
+msgid "audit.action.popcorn.live_stop"
+msgstr "Live Popcorn stoppen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.popcorn.live_extend"
+msgstr "Eindtijd van live Popcorn wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.popcorn.live_change"
+msgstr "Popcorn pauzeren, hervatten of stoppen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.popcorn.refresh"
+msgstr "Popcorn vernieuwen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.popcorn.rerun"
+msgstr "Popcorn opnieuw uitvoeren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.popcorn.settings_change"
+msgstr "Instellingen van Popcorn wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.popcorn.demo_create"
+msgstr "Demogegevens voor Popcorn aanmaken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.presentation.create"
+msgstr "Projectpresentatie klaarzetten"
+
+#. js-lingui-explicit-id
+msgid "audit.action.presentation.start"
+msgstr "Presentatie starten"
+
+#. js-lingui-explicit-id
+msgid "audit.action.presentation.draft_change"
+msgstr "Concept van presentatie wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.presentation.opening_change"
+msgstr "Opening van presentatie wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.presentation.activity_prepare"
+msgstr "Onderdeel van presentatie voorbereiden"
+
+#. js-lingui-explicit-id
+msgid "audit.action.presentation.results_adopt"
+msgstr "Nieuwste resultaten in presentatie gebruiken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.presentation.publish"
+msgstr "Presentatie publiceren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.presentation.translate"
+msgstr "Presentatie vertalen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.analysis.run_start"
+msgstr "Analyse starten"
+
+#. js-lingui-explicit-id
+msgid "audit.action.analysis.run_cancel"
+msgstr "Analyse annuleren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.analysis.item_update"
+msgstr "Analyseonderdeel wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.analysis.item_membership_change"
+msgstr "Analyseonderdeel opnemen of uitsluiten"
+
+#. js-lingui-explicit-id
+msgid "audit.action.analysis.item_rollback"
+msgstr "Eerdere versie van analyseonderdeel terugzetten"
+
+#. js-lingui-explicit-id
+msgid "audit.action.analysis.feedback_save"
+msgstr "Analyseonderdeel beoordelen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.analysis.feedback_remove"
+msgstr "Beoordeling van analyse verwijderen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.analysis.results_opened"
+msgstr "Resultaten als geopend markeren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.map.generate"
+msgstr "Kaart genereren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.map.groups_create"
+msgstr "Onderdelen van kaart groeperen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.map.title_suggest"
+msgstr "Titel voor kaart voorstellen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.map.fact_check_start"
+msgstr "Feitencontrole starten"
+
+#. js-lingui-explicit-id
+msgid "audit.action.map.fact_check_cancel"
+msgstr "Feitencontrole annuleren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.methodology.create"
+msgstr "Methodiek aanmaken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.methodology.update"
+msgstr "Methodiek wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.template.create"
+msgstr "Sjabloon aanmaken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.template.update"
+msgstr "Sjabloon wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.template.delete"
+msgstr "Sjabloon verwijderen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.template.quick_access_change"
+msgstr "Snelkoppelingen naar sjablonen wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.template.suggestions_change"
+msgstr "Instelling voor AI-suggesties wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.verify.topic_create"
+msgstr "Verificatieonderwerp aanmaken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.verify.topic_update"
+msgstr "Verificatieonderwerp wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.verify.topic_delete"
+msgstr "Verificatieonderwerp verwijderen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.verify.artifact_generate"
+msgstr "Te controleren uitkomst genereren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.verify.artifact_update"
+msgstr "Gecontroleerde uitkomst wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.transcription.request"
+msgstr "Spraakinvoer transcriberen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.org.create"
+msgstr "Organisatie aanmaken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.org.update"
+msgstr "Organisatie wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.org.logo_change"
+msgstr "Logo van organisatie wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.org.logo_remove"
+msgstr "Logo van organisatie verwijderen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.org.partner_change"
+msgstr "Partnerstatus wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.member.invite"
+msgstr "Persoon uitnodigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.member.role_change"
+msgstr "Rol van lid wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.member.remove"
+msgstr "Lid verwijderen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.member.join"
+msgstr "Toetreden tot werkruimte"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent_access.setting_change"
+msgstr "Instelling voor agenttoegang wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent_access.grant_revoke"
+msgstr "Agenttoegang intrekken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent_access.grant_approve"
+msgstr "Agenttoegang goedkeuren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent_access.grant_deny"
+msgstr "Agenttoegang weigeren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent_access.authorize_request"
+msgstr "Agenttoegang aanvragen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent_access.app_register"
+msgstr "Agentapp registreren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent_access.token_issue"
+msgstr "Token voor agent uitgeven"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent_access.token_revoke"
+msgstr "Token van agent intrekken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.audit.retention_change"
+msgstr "Bewaartermijn van auditlog wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.audit.hold_change"
+msgstr "Juridische bewaring van auditlog wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.audit.export"
+msgstr "Auditlog exporteren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.audit.purge"
+msgstr "Verlopen regels uit auditlog verwijderen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.workspace.create"
+msgstr "Werkruimte aanmaken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.workspace.delete"
+msgstr "Werkruimte verwijderen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.workspace.settings_change"
+msgstr "Instellingen van werkruimte wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.workspace.tier_change"
+msgstr "Abonnement van werkruimte wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.workspace.data_ownership_change"
+msgstr "Eigenaar van werkruimtegegevens wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.workspace.logo_change"
+msgstr "Logo van werkruimte wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.workspace.logo_remove"
+msgstr "Logo van werkruimte verwijderen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.workspace.handoff_initiate"
+msgstr "Overdracht van werkruimte starten"
+
+#. js-lingui-explicit-id
+msgid "audit.action.workspace.handoff_accept"
+msgstr "Overdracht van werkruimte accepteren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.workspace.handoff_cancel"
+msgstr "Overdracht van werkruimte annuleren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.workspace.usage_reset"
+msgstr "Verbruik van werkruimte op nul zetten"
+
+#. js-lingui-explicit-id
+msgid "audit.action.access_request.create"
+msgstr "Toegang tot werkruimte aanvragen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.access_request.approve"
+msgstr "Toegangsverzoek goedkeuren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.access_request.reject"
+msgstr "Toegangsverzoek weigeren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.invite.accept"
+msgstr "Uitnodiging accepteren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.invite.decline"
+msgstr "Uitnodiging afwijzen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.invite.resend"
+msgstr "Uitnodiging opnieuw versturen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.invite.revoke"
+msgstr "Uitnodiging intrekken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.session_start"
+msgstr "Supportbezoek starten"
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.session_end"
+msgstr "Supportbezoek beëindigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.access_request"
+msgstr "Supporttoegang aanvragen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.access_withdraw"
+msgstr "Verzoek om supporttoegang intrekken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.access_approve"
+msgstr "Supporttoegang goedkeuren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.access_deny"
+msgstr "Supporttoegang weigeren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.help_request"
+msgstr "Support om hulp vragen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.ticket_open"
+msgstr "Supportverzoek openen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.ticket_reply"
+msgstr "Supportverzoek beantwoorden"
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.ticket_resolve"
+msgstr "Supportverzoek afronden"
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.ticket_update"
+msgstr "Supportverzoek bijwerken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.ticket_move"
+msgstr "Supportverzoek verplaatsen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.person.data_export"
+msgstr "Persoonsgegevens exporteren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.person.erase"
+msgstr "Persoonsgegevens wissen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.participant.email_export"
+msgstr "E-mailadressen van deelnemers exporteren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.sign_up"
+msgstr "Registreren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.sign_in"
+msgstr "Inloggen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.sign_in_start"
+msgstr "Inloggen starten"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.sign_in_second_step_needed"
+msgstr "Inloggen, wacht op code voor tweestapsverificatie"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.sign_out"
+msgstr "Uitloggen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.sign_in_code_request"
+msgstr "Inlogcode aanvragen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.sign_in_code_check"
+msgstr "Inlogcode controleren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.password_check"
+msgstr "Wachtwoord controleren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.password_reset_request"
+msgstr "Wachtwoordherstel aanvragen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.password_reset"
+msgstr "Wachtwoord opnieuw instellen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.password_change"
+msgstr "Wachtwoord wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.email_change_request"
+msgstr "Wijziging van e-mailadres aanvragen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.email_change"
+msgstr "E-mailadres wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.email_verify"
+msgstr "E-mailadres bevestigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.verification_email_request"
+msgstr "Bevestigingsmail aanvragen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.two_factor_setup"
+msgstr "Tweestapsverificatie instellen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.two_factor_enable"
+msgstr "Tweestapsverificatie inschakelen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.two_factor_disable"
+msgstr "Tweestapsverificatie uitschakelen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.two_factor_check"
+msgstr "Code voor tweestapsverificatie invoeren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.two_factor_code_request"
+msgstr "Code voor tweestapsverificatie aanvragen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.backup_codes_create"
+msgstr "Reservecodes aanmaken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.session_check"
+msgstr "Sessie controleren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.session_update"
+msgstr "Sessie wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.session_revoke"
+msgstr "Sessie beëindigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.session_replace"
+msgstr "Ander apparaat uitloggen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.provider_link"
+msgstr "Inlogaanbieder koppelen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.provider_unlink"
+msgstr "Inlogaanbieder ontkoppelen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.provider_token_read"
+msgstr "Token van inlogaanbieder ophalen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.auth.provider_token_refresh"
+msgstr "Token van inlogaanbieder vernieuwen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.account.name_change"
+msgstr "Naam wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.account.update"
+msgstr "Account wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.account.delete"
+msgstr "Account verwijderen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.account.delete_request"
+msgstr "Verwijdering van account aanvragen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.account.picture_change"
+msgstr "Profielfoto wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.account.picture_remove"
+msgstr "Profielfoto verwijderen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.account.brand_logo_change"
+msgstr "Eigen logo wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.account.brand_logo_remove"
+msgstr "Eigen logo verwijderen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.onboarding.answers_save"
+msgstr "Antwoorden bij kennismaking opslaan"
+
+#. js-lingui-explicit-id
+msgid "audit.action.onboarding.complete"
+msgstr "Kennismaking afronden"
+
+#. js-lingui-explicit-id
+msgid "audit.action.announcement.read"
+msgstr "Mededeling als gelezen markeren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.announcement.unread"
+msgstr "Mededeling als ongelezen markeren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.announcement.read_all"
+msgstr "Alle mededelingen als gelezen markeren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.announcement.publish"
+msgstr "Mededeling publiceren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.announcement.expiry_change"
+msgstr "Einddatum van mededeling wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.notification.read"
+msgstr "Melding als gelezen markeren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.notification.read_all"
+msgstr "Alle meldingen als gelezen markeren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.feedback.report_send"
+msgstr "Probleemmelding versturen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.feedback.rating_save"
+msgstr "Feedback geven"
+
+#. js-lingui-explicit-id
+msgid "audit.action.feedback.rating_remove"
+msgstr "Feedback verwijderen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.transcript.view"
+msgstr "Transcript bekijken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.transcript.search"
+msgstr "Transcripten doorzoeken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.transcript.download"
+msgstr "Transcript downloaden"
+
+#. js-lingui-explicit-id
+msgid "audit.action.transcript.export"
+msgstr "Transcripten exporteren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.conversation.summary_view"
+msgstr "Samenvatting van gesprek bekijken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.chat.view"
+msgstr "Chat bekijken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.audio.download"
+msgstr "Audio afspelen of downloaden"
+
+#. js-lingui-explicit-id
+msgid "audit.action.report.view"
+msgstr "Rapport bekijken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.invoice.download"
+msgstr "Factuur downloaden"
+
+#. js-lingui-explicit-id
+msgid "audit.action.document.download"
+msgstr "Document downloaden"
+
+#. js-lingui-explicit-id
+msgid "audit.action.feedback.attachment_download"
+msgstr "Bijlage bij feedback downloaden"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent.request"
+msgstr "Agentverbinding gebruiken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent.whoami"
+msgstr "Account van agent controleren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent.find_projects"
+msgstr "Projecten zoeken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent.get_project"
+msgstr "Project bekijken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent.list_project_webhooks"
+msgstr "Webhooks van project opvragen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent.list_conversations"
+msgstr "Gesprekken opvragen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent.report_issue"
+msgstr "Probleem melden via agent"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent.request_tool"
+msgstr "Nieuwe agentfunctie aanvragen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent.read_doc"
+msgstr "Helppagina lezen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent.search_docs"
+msgstr "Helppagina’s doorzoeken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.agent.list_tools"
+msgstr "Agentfuncties opvragen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.billing.subscription_cancel"
+msgstr "Abonnement opzeggen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.billing.subscription_resume"
+msgstr "Abonnement hervatten"
+
+#. js-lingui-explicit-id
+msgid "audit.action.billing.checkout_start"
+msgstr "Afrekenen starten"
+
+#. js-lingui-explicit-id
+msgid "audit.action.billing.payment_method_change"
+msgstr "Betaalmethode wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.billing.charge_retry"
+msgstr "Betaling opnieuw proberen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.billing.payment_status_refresh"
+msgstr "Betaalstatus vernieuwen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.billing.details_change"
+msgstr "Factuurgegevens wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.billing.provider_notice"
+msgstr "Betaalupdate ontvangen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.billing.discount_change"
+msgstr "Korting wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.billing.trial_grant"
+msgstr "Proefperiode toekennen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.billing.invoice_issue"
+msgstr "Factuur opstellen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.billing.invoice_mark_paid"
+msgstr "Factuur als betaald markeren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.billing.payment_link_issue"
+msgstr "Betaallink aanmaken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.billing.managed_set"
+msgstr "Beheerd abonnement instellen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.billing.self_service_set"
+msgstr "Zelfserviceabonnement instellen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.billing.account_manager_assign"
+msgstr "Accountmanager toewijzen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.billing.account_manager_remove"
+msgstr "Accountmanager verwijderen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.billing.ai_budget_set"
+msgstr "AI-budget instellen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.billing.ai_budget_remove"
+msgstr "AI-budget verwijderen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.billing.free_limit_change"
+msgstr "Limiet van gratis abonnement wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.pricing.configuration_save"
+msgstr "Prijsaanvraag opslaan"
+
+#. js-lingui-explicit-id
+msgid "audit.action.pricing.site_request"
+msgstr "Prijsaanvraag van website ontvangen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.training.request"
+msgstr "Training aanvragen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.training.create"
+msgstr "Training aanmaken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.training.update"
+msgstr "Training wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.training.complete"
+msgstr "Training afronden"
+
+#. js-lingui-explicit-id
+msgid "audit.action.training.license_update"
+msgstr "Trainingslicentie wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.training.license_revoke"
+msgstr "Trainingslicentie intrekken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.create"
+msgstr "Klantaccount aanmaken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.update"
+msgstr "Klantaccount wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.enable"
+msgstr "Klantaccount inschakelen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.billing_change"
+msgstr "Factuurgegevens van klantaccount wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.peppol_lookup"
+msgstr "Adres voor e-facturatie opzoeken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.booking_record"
+msgstr "Afspraak vastleggen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.message_send"
+msgstr "Bericht naar klant versturen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.onboarding_add"
+msgstr "Kennismakingsstappen toevoegen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.task_create"
+msgstr "Klanttaak aanmaken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.task_submit"
+msgstr "Taak insturen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.task_review"
+msgstr "Klanttaak beoordelen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.ticket_open"
+msgstr "Ticket openen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.ticket_reply"
+msgstr "Op ticket reageren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.ticket_close"
+msgstr "Ticket sluiten"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.ticket_open_for"
+msgstr "Ticket voor klant openen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.ticket_answer"
+msgstr "Ticket van klant beantwoorden"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.offer_add"
+msgstr "Offerte toevoegen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.offer_update"
+msgstr "Offerte wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.offer_annex_add"
+msgstr "Bijlage aan offerte toevoegen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.offer_annex_remove"
+msgstr "Bijlage van offerte verwijderen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.offer_template_change"
+msgstr "Offertesjabloon wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.offer_template_reset"
+msgstr "Offertesjabloon herstellen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.invoice_save"
+msgstr "Klantfactuur opslaan"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.document_add"
+msgstr "Klantdocument toevoegen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.document_fields_set"
+msgstr "Invulvelden van document instellen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.document_send"
+msgstr "Document versturen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.document_view"
+msgstr "Document openen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.document_sign"
+msgstr "Document ondertekenen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.document_countersign"
+msgstr "Document medeondertekenen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.document_decline"
+msgstr "Document afwijzen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.document_void"
+msgstr "Document ongeldig maken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.document_accept_outside"
+msgstr "Akkoord buiten dembrane vastleggen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.signer_set"
+msgstr "Ondertekenaar voor klant instellen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.signer_name"
+msgstr "Ondertekenaar aanwijzen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.signer_remind"
+msgstr "Ondertekenaar herinneren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.signer_answer"
+msgstr "Aangeven wie ondertekent"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.signer_invite_accept"
+msgstr "Uitnodiging om te ondertekenen accepteren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.room_invite_accept"
+msgstr "Uitnodiging voor klantaccount accepteren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.room_person_add"
+msgstr "Persoon aan klantaccount toevoegen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.room_person_remove"
+msgstr "Persoon uit klantaccount verwijderen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.room_roles_change"
+msgstr "Eigen rollen in klantaccount kiezen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.hint_dismiss"
+msgstr "Tip sluiten"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.tutorial_open"
+msgstr "Uitleg openen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.demo_check"
+msgstr "Demogegevens controleren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.demo_create"
+msgstr "Demo aanmaken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.demo_publish"
+msgstr "Demo publiceren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.demo_unpublish"
+msgstr "Publicatie van demo intrekken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.customer.demo_retry"
+msgstr "Demo opnieuw proberen"
+
+#. js-lingui-explicit-id
+msgid "audit.object.org"
+msgstr "Organisatie"
+
+#. js-lingui-explicit-id
+msgid "audit.object.workspace"
+msgstr "Werkruimte"
+
+#. js-lingui-explicit-id
+msgid "audit.object.project"
+msgstr "Project"
+
+#. js-lingui-explicit-id
+msgid "audit.object.conversation"
+msgstr "Gesprek"
+
+#. js-lingui-explicit-id
+msgid "audit.object.chunk"
+msgstr "Opnamedeel"
+
+#. js-lingui-explicit-id
+msgid "audit.object.chat"
+msgstr "Chat"
+
+#. js-lingui-explicit-id
+msgid "audit.object.report"
+msgstr "Rapport"
+
+#. js-lingui-explicit-id
+msgid "audit.object.tag"
+msgstr "Tag"
+
+#. js-lingui-explicit-id
+msgid "audit.object.webhook"
+msgstr "Webhook"
+
+#. js-lingui-explicit-id
+msgid "audit.object.membership"
+msgstr "Lid"
+
+#. js-lingui-explicit-id
+msgid "audit.object.user"
+msgstr "Persoon"
+
+#. js-lingui-explicit-id
+msgid "audit.object.person"
+msgstr "Persoon"
+
+#. js-lingui-explicit-id
+msgid "audit.object.visitor"
+msgstr "Deelnemer"
+
+#. js-lingui-explicit-id
+msgid "audit.object.invite"
+msgstr "Uitnodiging"
+
+#. js-lingui-explicit-id
+msgid "audit.object.access_request"
+msgstr "Toegangsverzoek"
+
+#. js-lingui-explicit-id
+msgid "audit.object.grant"
+msgstr "Agenttoegang"
+
+#. js-lingui-explicit-id
+msgid "audit.object.authorize_request"
+msgstr "Verzoek om agenttoegang"
+
+#. js-lingui-explicit-id
+msgid "audit.object.assistant_run"
+msgstr "Assistentsessie"
+
+#. js-lingui-explicit-id
+msgid "audit.object.agentic_run"
+msgstr "Assistentsessie"
+
+#. js-lingui-explicit-id
+msgid "audit.object.analysis_run"
+msgstr "Analyse"
+
+#. js-lingui-explicit-id
+msgid "audit.object.object"
+msgstr "Analyseonderdeel"
+
+#. js-lingui-explicit-id
+msgid "audit.object.map_result"
+msgstr "Kaart"
+
+#. js-lingui-explicit-id
+msgid "audit.object.node"
+msgstr "Kaartonderdeel"
+
+#. js-lingui-explicit-id
+msgid "audit.object.insight"
+msgstr "Inzicht"
+
+#. js-lingui-explicit-id
+msgid "audit.object.memory"
+msgstr "Geheugen van assistent"
+
+#. js-lingui-explicit-id
+msgid "audit.object.artifact"
+msgstr "Gecontroleerde uitkomst"
+
+#. js-lingui-explicit-id
+msgid "audit.object.canvas"
+msgstr "Canvas"
+
+#. js-lingui-explicit-id
+msgid "audit.object.popcorn"
+msgstr "Popcorn"
+
+#. js-lingui-explicit-id
+msgid "audit.object.presentation"
+msgstr "Presentatie"
+
+#. js-lingui-explicit-id
+msgid "audit.object.prompt_template"
+msgstr "Sjabloon"
+
+#. js-lingui-explicit-id
+msgid "audit.object.methodology"
+msgstr "Methodiek"
+
+#. js-lingui-explicit-id
+msgid "audit.object.announcement"
+msgstr "Mededeling"
+
+#. js-lingui-explicit-id
+msgid "audit.object.notification"
+msgstr "Melding"
+
+#. js-lingui-explicit-id
+msgid "audit.object.feedback_report"
+msgstr "Probleemmelding"
+
+#. js-lingui-explicit-id
+msgid "audit.object.target"
+msgstr "Onderdeel"
+
+#. js-lingui-explicit-id
+msgid "audit.object.billing_account"
+msgstr "Factureringsaccount"
+
+#. js-lingui-explicit-id
+msgid "audit.object.invoice"
+msgstr "Factuur"
+
+#. js-lingui-explicit-id
+msgid "audit.object.document"
+msgstr "Document"
+
+#. js-lingui-explicit-id
+msgid "audit.object.task"
+msgstr "Taak"
+
+#. js-lingui-explicit-id
+msgid "audit.object.ticket"
+msgstr "Ticket"
+
+#. js-lingui-explicit-id
+msgid "audit.object.demo"
+msgstr "Demo"
+
+#. js-lingui-explicit-id
+msgid "audit.object.training"
+msgstr "Training"
+
+#. js-lingui-explicit-id
+msgid "audit.object.license"
+msgstr "Licentie"
+
+#. js-lingui-explicit-id
+msgid "audit.object.item"
+msgstr "Onderdeel"

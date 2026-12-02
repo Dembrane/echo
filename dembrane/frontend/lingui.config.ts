@@ -13,6 +13,7 @@ const config: LinguiConfig = {
 				"<rootDir>/src/components/project/portal-editor/**",
 				"<rootDir>/src/components/project/brief/**",
 				"<rootDir>/src/components/project/advanced/**",
+				"<rootDir>/src/components/audit/**",
 			],
 			include: ["src"],
 			path: "<rootDir>/src/locales/{locale}",
@@ -46,6 +47,12 @@ const config: LinguiConfig = {
 				"<rootDir>/src/components/project/advanced",
 			],
 			path: "<rootDir>/src/components/project/portal-editor/locales/{locale}",
+		},
+		{
+			// The audit log's own catalog, loaded when the log shows
+			// (src/components/audit/i18n.ts).
+			include: ["<rootDir>/src/components/audit"],
+			path: "<rootDir>/src/components/audit/locales/{locale}",
 		},
 		{
 			// The friendly message for every error code, loaded with the first error a

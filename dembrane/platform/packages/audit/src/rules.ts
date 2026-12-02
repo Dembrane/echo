@@ -1,0 +1,632 @@
+import { p } from "@dembrane/legacy-shape";
+
+/**
+ * What enters the audit trail and under which name. Every request that changes something is
+ * recorded unless it is listed in EXCLUDED_ROUTES; a read is recorded only when it is listed
+ * in AUDITED_READS. Routes are the API's route patterns, so no id or content is ever part of
+ * a name.
+ */
+
+export const MUTATING_METHODS: ReadonlySet<string> = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+
+/**
+ * High-frequency plumbing: requests a browser or the portal repeats while someone records or
+ * watches, which say nothing a person did. A conversation's start and finish are recorded.
+ */
+export const EXCLUDED_ROUTES: Readonly<Record<string, string>> = {
+  "POST /api/participant/conversations/:conversation_id/get-upload-url": "audio chunk upload",
+  "POST /api/participant/conversations/:conversation_id/confirm-upload": "audio chunk upload",
+  "POST /api/participant/conversations/:conversation_id/check-s3": "audio chunk upload",
+  "POST /api/participant/conversations/:conversation_id/ping": "recording heartbeat",
+  "POST /api/participant/projects/:project_id/visitors/:visitor_id/ping": "presence ping",
+  "POST /api/participant/:project_id/report/metric": "report view counter",
+  "POST /api/v2/bff/popcorn/:popcorn_id/view/data/latency": "screen timing telemetry",
+  "POST /api/agentic/runs/:run_id/stream": "event stream of a run already recorded",
+  "DELETE /api/mcp": "stateless protocol housekeeping",
+  "POST /api/v2/support/places": "read of which pages a support request can point at",
+};
+
+/**
+ * The agent protocol endpoint: recorded when a tool ran (agent access says which) or the
+ * caller was refused, not for the protocol's own handshake messages.
+ */
+export const AGENT_PROTOCOL_ROUTE = "POST /api/mcp";
+
+export const ACTIONS: Readonly<Record<string, string>> = {
+  "DELETE /api/conversations/:conversation_id": "conversation.delete",
+  "PATCH /api/v2/bff/conversations/:conversation_id": "conversation.update",
+  "POST /api/v2/bff/conversations/:conversation_id/move": "conversation.move",
+  "POST /api/conversations/:conversation_id/retranscribe": "conversation.retranscribe",
+  "POST /api/conversations/:conversation_id/summarize": "conversation.summarize",
+  "POST /api/conversations/:conversation_id/generate-title": "conversation.generate_title",
+  "POST /api/conversations/:conversation_id/get-reply": "conversation.reply_request",
+  "POST /api/v2/bff/conversation-project-tags/replace": "conversation.tag_change",
+  "POST /api/participant/projects/:project_id/conversations/initiate": "conversation.start",
+  "POST /api/participant/conversations/:conversation_id/finish": "conversation.finish",
+  "POST /api/participant/conversations/:conversation_id/upload-text": "conversation.text_submit",
+  "DELETE /api/participant/projects/:project_id/conversations/:conversation_id/chunks/:chunk_id":
+    "conversation.recording_part_delete",
+  "POST /api/participant/report/subscribe": "report.subscribe",
+  "POST /api/participant/:project_id/report/unsubscribe": "report.unsubscribe",
+
+  "POST /api/v2/workspaces/:workspace_id/projects": "project.create",
+  "PATCH /api/v2/bff/projects/:project_id": "project.update",
+  "PATCH /api/v2/agent/projects/:id": "project.update",
+  "DELETE /api/projects/:project_id": "project.delete",
+  "POST /api/projects/:project_id/clone": "project.clone",
+  "POST /api/v2/projects/:project_id/move": "project.move",
+  "POST /api/v2/projects/bulk-move": "project.move",
+  "PATCH /api/v2/projects/:project_id/visibility": "project.visibility_change",
+  "POST /api/v2/projects/:project_id/members": "project.member_add",
+  "DELETE /api/v2/projects/:project_id/members/:user_id": "project.member_remove",
+  "POST /api/v2/projects/:project_id/recording": "project.recording_change",
+  "POST /api/v2/bff/tags": "tag.create",
+  "PATCH /api/v2/bff/tags/:tag_id": "tag.update",
+  "DELETE /api/projects/:project_id/tags/:tag_id": "tag.delete",
+
+  "POST /api/projects/:project_id/create-report": "report.create",
+  "PATCH /api/projects/:project_id/reports/:report_id": "report.update",
+  "DELETE /api/projects/:project_id/reports/:report_id": "report.delete",
+  "POST /api/projects/:project_id/reports/:report_id/cancel-schedule": "report.schedule_cancel",
+
+  "POST /api/projects/:project_id/webhooks": "webhook.create",
+  "PATCH /api/projects/:project_id/webhooks/:webhook_id": "webhook.update",
+  "DELETE /api/projects/:project_id/webhooks/:webhook_id": "webhook.delete",
+  "POST /api/projects/:project_id/webhooks/:webhook_id/test": "webhook.test",
+
+  "POST /api/v2/bff/chats": "chat.create",
+  "POST /api/v2/bff/chat-messages": "chat.message_save",
+  "POST /api/chats/:chat_id": "chat.message_send",
+  "DELETE /api/chats/:chat_id": "chat.delete",
+  "PATCH /api/v2/bff/chats/:chat_id": "chat.update",
+  "POST /api/chats/:chat_id/add-context": "chat.context_add",
+  "POST /api/chats/:chat_id/delete-context": "chat.context_remove",
+  "POST /api/agentic/runs": "assistant.run_start",
+  "POST /api/agentic/runs/:run_id/messages": "assistant.message_send",
+  "POST /api/agentic/runs/:run_id/stop": "assistant.run_stop",
+
+  "POST /api/v2/orgs": "org.create",
+  "PATCH /api/v2/orgs/:org_id": "org.update",
+  "POST /api/v2/orgs/:org_id/invites": "member.invite",
+  "PATCH /api/v2/orgs/:org_id/members/:user_id": "member.role_change",
+  "DELETE /api/v2/orgs/:org_id/members/:user_id": "member.remove",
+  "POST /api/v2/orgs/:org_id/logo": "org.logo_change",
+  "DELETE /api/v2/orgs/:org_id/logo": "org.logo_remove",
+  "PATCH /api/v2/agent-access/organisations/:org": "agent_access.setting_change",
+  "DELETE /api/v2/agent-access/organisations/:org/grants/:grant": "agent_access.grant_revoke",
+  "DELETE /api/v2/agent-access/grants/:id": "agent_access.grant_revoke",
+  "POST /api/v2/agent-access/authorize-requests/:id/approve": "agent_access.grant_approve",
+  "POST /api/v2/agent-access/authorize-requests/:id/deny": "agent_access.grant_deny",
+  "PUT /api/v2/orgs/:org_id/audit-retention": "audit.retention_change",
+  "PUT /api/v2/admin/orgs/:org_id/audit-hold": "audit.hold_change",
+
+  "POST /api/v2/workspaces": "workspace.create",
+  "DELETE /api/v2/workspaces/:workspace_id": "workspace.delete",
+  "PATCH /api/v2/workspaces/:workspace_id/settings": "workspace.settings_change",
+  "PATCH /api/v2/workspaces/:workspace_id/tier": "workspace.tier_change",
+  "PATCH /api/v2/workspaces/:workspace_id/data-ownership": "workspace.data_ownership_change",
+  "POST /api/v2/workspaces/:workspaceId/invite": "member.invite",
+  "PATCH /api/v2/workspaces/:workspace_id/members/:membership_id": "member.role_change",
+  "DELETE /api/v2/workspaces/:workspace_id/members/:membership_id": "member.remove",
+  "POST /api/v2/workspaces/:workspace_id/join": "member.join",
+  "POST /api/v2/workspaces/:workspace_id/access-requests": "access_request.create",
+  "POST /api/v2/workspaces/:workspace_id/access-requests/:req_id/approve": "access_request.approve",
+  "POST /api/v2/workspaces/:workspace_id/access-requests/:req_id/reject": "access_request.reject",
+  "POST /api/v2/me/invites/:id/accept": "invite.accept",
+  "POST /api/v2/me/invites/accept-by-hash": "invite.accept",
+  "POST /api/v2/me/invites/:id/decline": "invite.decline",
+  "POST /api/v2/invites/:id/resend": "invite.resend",
+  "DELETE /api/v2/invites/:id": "invite.revoke",
+
+  "POST /api/v2/admin/workspaces/:workspace_id/join-support": "support.session_start",
+  "DELETE /api/v2/admin/workspaces/:workspace_id/join-support": "support.session_end",
+  "POST /api/v2/admin/workspaces/:workspace_id/support-access/request": "support.access_request",
+  "DELETE /api/v2/admin/workspaces/:workspace_id/support-access/request": "support.access_withdraw",
+  "POST /api/v2/workspaces/:workspace_id/support-access/requests/:request_id/approve":
+    "support.access_approve",
+  "POST /api/v2/workspaces/:workspace_id/support-access/requests/:request_id/deny":
+    "support.access_deny",
+  "POST /api/v2/admin/workspaces/:workspace_id/change-admin": "member.role_change",
+  "POST /api/v2/admin/people/export": "person.data_export",
+  "POST /api/v2/admin/people/erase": "person.erase",
+
+  "PATCH /api/user-settings/password": "auth.password_change",
+  "POST /api/user-settings/tfa/generate": "auth.two_factor_setup",
+  "POST /api/user-settings/tfa/enable": "auth.two_factor_enable",
+  "POST /api/user-settings/tfa/disable": "auth.two_factor_disable",
+  "PATCH /api/user-settings/name": "account.name_change",
+  "DELETE /api/user-settings/account": "account.delete_request",
+  "PATCH /api/v2/me": "account.update",
+  "POST /api/v2/auth/register": "auth.sign_up",
+
+  // Chats, the assistant and what it keeps.
+  "POST /api/chats/:chat_id/initialize-mode": "chat.mode_set",
+  "POST /api/chats/:chat_id/lock-conversations": "chat.conversations_lock",
+  "POST /api/agentic/projects/:project_id/memory": "assistant.memory_save",
+  "PATCH /api/agentic/memories/:memory_id": "assistant.memory_update",
+  "DELETE /api/agentic/memories/:memory_id": "assistant.memory_delete",
+  "DELETE /api/v2/bff/memory/:memory_id": "assistant.memory_delete",
+  "POST /api/agentic/projects/:project_id/insight": "assistant.insight_save",
+  "PATCH /api/agentic/insights/:insight_id": "assistant.insight_update",
+  "POST /api/agentic/insights/:insight_id/dismiss": "assistant.insight_dismiss",
+  "POST /api/agentic/insights/:insight_id/retract": "assistant.insight_retract",
+  "POST /api/agentic/projects/:project_id/support-request": "support.help_request",
+  "POST /api/v2/support/tickets": "support.ticket_open",
+  "POST /api/v2/support/tickets/:id/messages": "support.ticket_reply",
+  "POST /api/v2/support/tickets/:id/resolve": "support.ticket_resolve",
+  "POST /api/v2/admin/support/tickets": "support.ticket_open",
+  "POST /api/v2/admin/support/tickets/:id/messages": "support.ticket_reply",
+  "POST /api/v2/admin/support/tickets/:id/resolve": "support.ticket_resolve",
+  "PATCH /api/v2/admin/support/tickets/:id": "support.ticket_update",
+  "POST /api/v2/admin/support/tickets/:id/place": "support.ticket_move",
+  "POST /api/agentic/projects/:project_id/tags": "project.tags_change",
+  "PATCH /api/projects/:project_id/pin": "project.pin_change",
+  "POST /api/v2/bff/projects/:project_id/goal": "project.goal_change",
+  "POST /api/v2/projects/:project_id/portal-editor/try": "project.portal_preview",
+  "POST /api/v2/workspaces/:workspace_id/project-setup/digest": "project.setup_digest",
+  "POST /api/v2/workspaces/:workspace_id/project-setup/suggestions": "project.setup_suggest",
+  "POST /api/v2/bff/tags/reorder": "tag.reorder",
+  "POST /api/stateless/transcribe": "transcription.request",
+  "PUT /api/v2/admin/projects/:project_id/webhooks/:webhook_id/target": "webhook.target_set",
+
+  // Canvases, Popcorn and presentations.
+  "POST /api/v2/bff/canvases": "canvas.create",
+  "PATCH /api/v2/bff/canvases/:canvas_id": "canvas.update",
+  "POST /api/agentic/projects/:project_id/canvases/:canvas_id/edit": "canvas.update",
+  "POST /api/v2/bff/canvases/preview": "canvas.preview",
+  "POST /api/v2/bff/canvases/:canvas_id/refresh": "canvas.refresh",
+  "POST /api/agentic/projects/:project_id/canvases/:canvas_id/host-items": "canvas.item_add",
+  "POST /api/agentic/projects/:project_id/canvases/:canvas_id/host-items/remove":
+    "canvas.item_remove",
+  "POST /api/v2/bff/canvases/:canvas_id/loop/:action": "canvas.live_change",
+  "POST /api/agentic/projects/:project_id/canvases/:canvas_id/loop/:action": "canvas.live_change",
+  "PATCH /api/v2/bff/canvases/:canvas_id/loop": "canvas.schedule_change",
+  "POST /api/v2/bff/popcorn": "popcorn.create",
+  "POST /api/v2/bff/popcorn/:popcorn_id/live": "popcorn.live_start",
+  "POST /api/v2/bff/popcorn/:popcorn_id/live/stop": "popcorn.live_stop",
+  "PATCH /api/v2/bff/popcorn/:popcorn_id/loop": "popcorn.live_extend",
+  "POST /api/v2/bff/popcorn/:popcorn_id/loop/:action": "popcorn.live_change",
+  "POST /api/v2/bff/popcorn/:popcorn_id/refresh": "popcorn.refresh",
+  "POST /api/v2/bff/popcorn/:popcorn_id/rerun": "popcorn.rerun",
+  "PATCH /api/v2/bff/popcorn/:popcorn_id/settings": "popcorn.settings_change",
+  "POST /api/v2/admin/popcorn/demos": "popcorn.demo_create",
+  "POST /api/v2/bff/present/projects/:project_id/default": "presentation.create",
+  "POST /api/v2/bff/present/projects/:project_id/start": "presentation.start",
+  "PATCH /api/v2/bff/present/:presentation_id/draft": "presentation.draft_change",
+  "POST /api/v2/bff/present/:presentation_id/opening": "presentation.opening_change",
+  "POST /api/v2/bff/present/:presentation_id/prepare/:block": "presentation.activity_prepare",
+  "POST /api/v2/bff/present/:presentation_id/adopt": "presentation.results_adopt",
+  "POST /api/v2/bff/present/:presentation_id/publish": "presentation.publish",
+  "POST /api/v2/bff/present/:presentation_id/translate": "presentation.translate",
+
+  // Analysis, maps, methodologies, templates and verification.
+  "POST /api/v2/bff/analysis/projects/:project_id/runs": "analysis.run_start",
+  "POST /api/v2/bff/analysis/runs/:run_id/cancel": "analysis.run_cancel",
+  "POST /api/v2/bff/analysis/projects/:project_id/objects/:object_id/revisions":
+    "analysis.item_update",
+  "POST /api/v2/bff/analysis/projects/:project_id/objects/:object_id/membership":
+    "analysis.item_membership_change",
+  "POST /api/v2/bff/analysis/projects/:project_id/objects/:object_id/rollback":
+    "analysis.item_rollback",
+  "PUT /api/v2/bff/analysis/projects/:project_id/objects/:object_id/feedback":
+    "analysis.feedback_save",
+  "DELETE /api/v2/bff/analysis/projects/:project_id/objects/:object_id/feedback":
+    "analysis.feedback_remove",
+  "PUT /api/v2/bff/analysis/projects/:project_id/results/last-opened": "analysis.results_opened",
+  "POST /api/v2/bff/map/projects/:project_id/generate": "map.generate",
+  "POST /api/v2/bff/map/results/:result_id/groups": "map.groups_create",
+  "POST /api/v2/bff/map/results/:result_id/title": "map.title_suggest",
+  "POST /api/v2/bff/map/results/:result_id/fact-checks/:node_id": "map.fact_check_start",
+  "DELETE /api/v2/bff/map/results/:result_id/fact-checks/:node_id": "map.fact_check_cancel",
+  "POST /api/v2/bff/methodologies": "methodology.create",
+  "POST /api/v2/bff/methodologies/:methodology_id/versions": "methodology.update",
+  "POST /api/templates/prompt-templates": "template.create",
+  "PATCH /api/templates/prompt-templates/:template_id": "template.update",
+  "DELETE /api/templates/prompt-templates/:template_id": "template.delete",
+  "PUT /api/templates/quick-access": "template.quick_access_change",
+  "PATCH /api/templates/ai-suggestions": "template.suggestions_change",
+  "POST /api/verify/topics/:project_id/custom": "verify.topic_create",
+  "PATCH /api/verify/topics/:project_id/custom/:topic_key": "verify.topic_update",
+  "DELETE /api/verify/topics/:project_id/custom/:topic_key": "verify.topic_delete",
+  "POST /api/verify/generate": "verify.artifact_generate",
+  "PUT /api/verify/artifact/:artifact_id": "verify.artifact_update",
+
+  // A person's own account, inbox and feedback.
+  "POST /api/user-settings/avatar": "account.picture_change",
+  "DELETE /api/user-settings/avatar": "account.picture_remove",
+  "POST /api/user-settings/whitelabel-logo": "account.brand_logo_change",
+  "DELETE /api/user-settings/whitelabel-logo": "account.brand_logo_remove",
+  "POST /api/v2/onboarding/answers": "onboarding.answers_save",
+  "POST /api/v2/onboarding/complete": "onboarding.complete",
+  "POST /api/v2/me/announcements/:id/read": "announcement.read",
+  "POST /api/v2/me/announcements/:id/unread": "announcement.unread",
+  "POST /api/v2/me/announcements/read-all": "announcement.read_all",
+  "POST /api/v2/admin/announcements": "announcement.publish",
+  "PATCH /api/v2/admin/announcements/:id": "announcement.expiry_change",
+  "POST /api/v2/me/notifications/:id/read": "notification.read",
+  "POST /api/v2/me/notifications/read-all": "notification.read_all",
+  "POST /api/v2/feedback/reports": "feedback.report_send",
+  "PUT /api/v2/feedback/responses": "feedback.rating_save",
+  "DELETE /api/v2/feedback/responses/:target_type/:target_id": "feedback.rating_remove",
+
+  // Agents connecting and what they send.
+  "POST /api/mcp": "agent.request",
+  "POST /api/mcp/authorize": "agent_access.authorize_request",
+  "POST /api/mcp/register": "agent_access.app_register",
+  "POST /api/mcp/token": "agent_access.token_issue",
+  "POST /api/mcp/revoke": "agent_access.token_revoke",
+  "POST /api/v2/agent/issues": "agent.report_issue",
+  "POST /api/v2/agent/tool-requests": "agent.request_tool",
+
+  // Workspace logo, handover and usage.
+  "POST /api/v2/workspaces/:workspace_id/logo": "workspace.logo_change",
+  "DELETE /api/v2/workspaces/:workspace_id/logo": "workspace.logo_remove",
+  "POST /api/v2/workspaces/:workspace_id/handoff/initiate": "workspace.handoff_initiate",
+  "POST /api/v2/workspaces/:workspace_id/handoff/accept": "workspace.handoff_accept",
+  "POST /api/v2/workspaces/:workspace_id/handoff/cancel": "workspace.handoff_cancel",
+  "POST /api/v2/admin/workspaces/:workspace_id/reset-usage": "workspace.usage_reset",
+  "PATCH /api/v2/admin/orgs/:org_id/partner": "org.partner_change",
+
+  // Billing, pricing and training.
+  "POST /api/v2/billing-accounts/:account_id/cancel": "billing.subscription_cancel",
+  "POST /api/v2/billing-accounts/:account_id/resume": "billing.subscription_resume",
+  "POST /api/v2/billing-accounts/:account_id/checkout": "billing.checkout_start",
+  "POST /api/v2/billing-accounts/:account_id/payment-method/checkout":
+    "billing.payment_method_change",
+  "POST /api/v2/billing-accounts/:account_id/retry-charge": "billing.charge_retry",
+  "POST /api/v2/billing-accounts/:account_id/sync": "billing.payment_status_refresh",
+  "PUT /api/v2/billing-accounts/:account_id/billing-details": "billing.details_change",
+  "POST /api/v2/billing/mollie/webhook": "billing.provider_notice",
+  "PATCH /api/v2/admin/billing-accounts/:account_id/discount": "billing.discount_change",
+  "PATCH /api/v2/admin/workspaces/:workspace_id/discount": "billing.discount_change",
+  "POST /api/v2/admin/billing-accounts/:account_id/grant-trial": "billing.trial_grant",
+  "POST /api/v2/admin/billing-accounts/:account_id/issue-invoice": "billing.invoice_issue",
+  "POST /api/v2/admin/billing-accounts/:account_id/mark-invoice-paid": "billing.invoice_mark_paid",
+  "POST /api/v2/admin/billing-accounts/:account_id/issue-payment-link":
+    "billing.payment_link_issue",
+  "POST /api/v2/admin/billing-accounts/:account_id/set-managed": "billing.managed_set",
+  "POST /api/v2/admin/billing-accounts/:account_id/set-saas": "billing.self_service_set",
+  "POST /api/v2/admin/billing-accounts/:account_id/account-manager":
+    "billing.account_manager_assign",
+  "DELETE /api/v2/admin/billing-accounts/:account_id/account-manager":
+    "billing.account_manager_remove",
+  "PUT /api/v2/admin/billing-accounts/:account_id/ai-budget": "billing.ai_budget_set",
+  "DELETE /api/v2/admin/billing-accounts/:account_id/ai-budget": "billing.ai_budget_remove",
+  "PUT /api/v2/admin/free-limits/:key": "billing.free_limit_change",
+  "POST /api/v2/pricing-configurations": "pricing.configuration_save",
+  "POST /api/v2/pricing-configurations/site": "pricing.site_request",
+  "POST /api/v2/training/orgs/:org_id/request": "training.request",
+  "POST /api/v2/admin/trainings": "training.create",
+  "PATCH /api/v2/admin/trainings/:training_id": "training.update",
+  "POST /api/v2/admin/trainings/:training_id/complete": "training.complete",
+  "PATCH /api/v2/admin/licenses/:license_id": "training.license_update",
+  "POST /api/v2/admin/licenses/:license_id/revoke": "training.license_revoke",
+
+  // The customer account: what the customer does.
+  "PUT /api/v2/orgs/:orgId/account/billing": "customer.billing_change",
+  "POST /api/v2/orgs/:orgId/account/peppol-lookup": "customer.peppol_lookup",
+  "POST /api/v2/orgs/:orgId/account/booking": "customer.booking_record",
+  "POST /api/v2/orgs/:orgId/account/tasks/:taskId/submit": "customer.task_submit",
+  "POST /api/v2/orgs/:orgId/account/tasks/:taskId/who-signs": "customer.signer_answer",
+  "POST /api/v2/orgs/:orgId/account/tickets": "customer.ticket_open",
+  "POST /api/v2/orgs/:orgId/account/tickets/:ticketId/messages": "customer.ticket_reply",
+  "POST /api/v2/orgs/:orgId/account/documents/:docId/view": "customer.document_view",
+  "POST /api/v2/orgs/:orgId/account/documents/:docId/sign": "customer.document_sign",
+  "POST /api/v2/orgs/:orgId/account/documents/:docId/decline": "customer.document_decline",
+  "POST /api/v2/orgs/:orgId/account/documents/:docId/signer": "customer.signer_name",
+  "POST /api/v2/orgs/:orgId/account/documents/:docId/signer/remind": "customer.signer_remind",
+  "POST /api/v2/orgs/:orgId/account/documents/:docId/invite/accept":
+    "customer.signer_invite_accept",
+  "POST /api/v2/orgs/:orgId/account/room/invite/accept": "customer.room_invite_accept",
+  "POST /api/v2/orgs/:orgId/account/room/people": "customer.room_person_add",
+  "POST /api/v2/orgs/:orgId/account/room/people/:personId/remove": "customer.room_person_remove",
+  "POST /api/v2/orgs/:orgId/account/room/me/labels": "customer.room_roles_change",
+  "POST /api/v2/orgs/:orgId/account/room/hints/:label/dismiss": "customer.hint_dismiss",
+  "POST /api/v2/orgs/:orgId/account/tutorial-opened": "customer.tutorial_open",
+
+  // The customer account: what staff do.
+  "POST /api/v2/admin/accounts": "customer.create",
+  "PATCH /api/v2/admin/accounts/:orgId": "customer.update",
+  "POST /api/v2/admin/accounts/:orgId/enable": "customer.enable",
+  "POST /api/v2/admin/accounts/:orgId/messages": "customer.message_send",
+  "POST /api/v2/admin/accounts/:orgId/onboarding": "customer.onboarding_add",
+  "POST /api/v2/admin/accounts/:orgId/tasks": "customer.task_create",
+  "POST /api/v2/admin/accounts/:orgId/tasks/:taskId/review": "customer.task_review",
+  "POST /api/v2/admin/accounts/:orgId/tickets": "customer.ticket_open_for",
+  "POST /api/v2/admin/accounts/:orgId/tickets/:ticketId/messages": "customer.ticket_answer",
+  "POST /api/v2/admin/accounts/:orgId/tickets/:ticketId/close": "customer.ticket_close",
+  "POST /api/v2/admin/accounts/:orgId/offers": "customer.offer_add",
+  "PUT /api/v2/admin/accounts/:orgId/offers/:docId": "customer.offer_update",
+  "POST /api/v2/admin/accounts/:orgId/offers/:docId/annexes": "customer.offer_annex_add",
+  "POST /api/v2/admin/accounts/:orgId/offers/:docId/annexes/:number/remove":
+    "customer.offer_annex_remove",
+  "PUT /api/v2/admin/accounts/offer-templates/:template/:language":
+    "customer.offer_template_change",
+  "POST /api/v2/admin/accounts/offer-templates/:template/:language/reset":
+    "customer.offer_template_reset",
+  "PUT /api/v2/admin/accounts/:orgId/invoices/:exactId": "customer.invoice_save",
+  "POST /api/v2/admin/accounts/:orgId/documents": "customer.document_add",
+  "PUT /api/v2/admin/accounts/:orgId/documents/:docId/fields": "customer.document_fields_set",
+  "POST /api/v2/admin/accounts/:orgId/documents/:docId/send": "customer.document_send",
+  "POST /api/v2/admin/accounts/:orgId/documents/:docId/countersign":
+    "customer.document_countersign",
+  "POST /api/v2/admin/accounts/:orgId/documents/:docId/void": "customer.document_void",
+  "POST /api/v2/admin/accounts/:orgId/documents/:docId/accepted-outside":
+    "customer.document_accept_outside",
+  "POST /api/v2/admin/accounts/:orgId/documents/:docId/signer": "customer.signer_set",
+  "POST /api/v2/admin/accounts/demos/check": "customer.demo_check",
+  "POST /api/v2/admin/accounts/demos": "customer.demo_create",
+  "POST /api/v2/admin/accounts/demos/:demoId/publish": "customer.demo_publish",
+  "POST /api/v2/admin/accounts/demos/:demoId/unpublish": "customer.demo_unpublish",
+  "POST /api/v2/admin/accounts/demos/:demoId/retry": "customer.demo_retry",
+};
+
+/** Sign-in and account routes of the sign-in library, by the path under /api/auth. */
+export const AUTH_ACTIONS: Readonly<Record<string, string>> = {
+  "/sign-in/email": "auth.sign_in",
+  "/sign-in/email-otp": "auth.sign_in",
+  "/sign-in/social": "auth.sign_in_start",
+  "/sign-up/email": "auth.sign_up",
+  "/sign-out": "auth.sign_out",
+  "/email-otp/send-verification-otp": "auth.sign_in_code_request",
+  "/request-password-reset": "auth.password_reset_request",
+  "/forget-password": "auth.password_reset_request",
+  "/reset-password": "auth.password_reset",
+  "/change-password": "auth.password_change",
+  "/change-email": "auth.email_change",
+  "/verify-email": "auth.email_verify",
+  "/two-factor/enable": "auth.two_factor_enable",
+  "/two-factor/disable": "auth.two_factor_disable",
+  "/two-factor/verify-totp": "auth.two_factor_check",
+  "/two-factor/verify-otp": "auth.two_factor_check",
+  "/two-factor/verify-backup-code": "auth.two_factor_check",
+  "/revoke-session": "auth.session_revoke",
+  "/revoke-sessions": "auth.session_revoke",
+  "/revoke-other-sessions": "auth.session_revoke",
+  "/other-sessions/replace": "auth.session_replace",
+  "/delete-user": "account.delete",
+  "/email-otp/change-email": "auth.email_change",
+  "/email-otp/check-verification-otp": "auth.sign_in_code_check",
+  "/email-otp/request-email-change": "auth.email_change_request",
+  "/email-otp/request-password-reset": "auth.password_reset_request",
+  "/email-otp/reset-password": "auth.password_reset",
+  "/email-otp/verify-email": "auth.email_verify",
+  "/forget-password/email-otp": "auth.password_reset_request",
+  "/get-access-token": "auth.provider_token_read",
+  "/get-session": "auth.session_check",
+  "/link-social": "auth.provider_link",
+  "/other-sessions/replace-device": "auth.session_replace",
+  "/refresh-token": "auth.provider_token_refresh",
+  "/send-verification-email": "auth.verification_email_request",
+  "/two-factor/generate-backup-codes": "auth.backup_codes_create",
+  "/two-factor/get-totp-uri": "auth.two_factor_setup",
+  "/two-factor/send-otp": "auth.two_factor_code_request",
+  "/unlink-account": "auth.provider_unlink",
+  "/update-session": "auth.session_update",
+  "/update-user": "account.update",
+  "/verify-password": "auth.password_check",
+};
+
+type Query = Readonly<Record<string, string>>;
+
+export interface ReadRule {
+  readonly action: string;
+  /**
+   * Screens ask for the same content again while it stays open. Repeats by the same person
+   * from the same address within READ_REPEAT_MS are one entry.
+   */
+  readonly repeats?: boolean;
+  /** Whether this request returns the content, judged by its query. */
+  readonly when?: (query: Query) => boolean;
+  /**
+   * A read that can also carry what was said. It is a transcript view when the query asks
+   * for that text, or when this field of the answer holds some.
+   */
+  readonly transcript?: { readonly asked: (query: Query) => boolean; readonly field: string };
+}
+
+export const READ_REPEAT_MS = 10 * 60_000;
+
+const flagField = p.bool();
+/** The routes' own reading of a yes or no in a query, so no accepted spelling is missed. */
+const asks = (v: string | undefined) => v !== undefined && flagField.parse(v, [], []) === true;
+
+/** A `fields` list as the conversation routes split it. */
+const names = (v: string | undefined) => (v ?? "").split(",").map((f) => f.trim());
+
+/** Chunk fields that hold what was said. A chunk read naming no fields returns it too. */
+const CHUNK_TEXT = new Set(["*", "transcript", "raw_transcript", "segments", "diarization"]);
+const CONVERSATION_TEXT = new Set(["*", "merged_transcript"]);
+
+/** Transcripts, summaries, chats, audio, reports and exports: reading these is recorded. */
+export const AUDITED_READS: Readonly<Record<string, ReadRule>> = {
+  "GET /api/v2/bff/conversations/:conversation_id/chunks": {
+    action: "transcript.view",
+    repeats: true,
+    when: (q) => !q.fields || names(q.fields).some((f) => CHUNK_TEXT.has(f)),
+  },
+  "GET /api/v2/bff/conversations/:conversation_id/final-transcript": {
+    action: "transcript.view",
+    repeats: true,
+  },
+  // Always answers with the whole conversation, its summary included.
+  "GET /api/v2/bff/conversations/:conversation_id": {
+    action: "conversation.summary_view",
+    repeats: true,
+    transcript: { asked: (q) => asks(q.include_chunks), field: "merged_transcript" },
+  },
+  "GET /api/v2/bff/conversations": {
+    action: "transcript.view",
+    repeats: true,
+    when: (q) => asks(q.include_chunks) || names(q.fields).some((f) => CONVERSATION_TEXT.has(f)),
+  },
+  "GET /api/v2/bff/chat-messages": { action: "chat.view", repeats: true },
+  "GET /api/agentic/chats/:chat_id/messages": { action: "chat.view", repeats: true },
+  "GET /api/agentic/runs/:run_id/events": { action: "chat.view", repeats: true },
+  "GET /api/conversations/:conversation_id/transcript": { action: "transcript.download" },
+  "GET /api/projects/:project_id/transcripts": { action: "transcript.export" },
+  "GET /api/conversations/:conversation_id/content": { action: "audio.download", repeats: true },
+  "GET /api/conversations/:conversation_id/chunks/:chunk_id/content": {
+    action: "audio.download",
+    repeats: true,
+  },
+  "GET /api/conversations/:conversation_id/emails": { action: "participant.email_export" },
+  "GET /api/projects/:project_id/reports/:report_id/detail": {
+    action: "report.view",
+    repeats: true,
+  },
+  "GET /api/agentic/projects/:project_id/reports/:report_id": {
+    action: "report.view",
+    repeats: true,
+  },
+  "GET /api/participant/:project_id/report/:report_id/detail": {
+    action: "report.view",
+    repeats: true,
+  },
+  "GET /api/user-settings/audit-logs/export": { action: "audit.export" },
+  "GET /api/v2/billing-accounts/:account_id/invoices/:invoice_id/pdf": {
+    action: "invoice.download",
+  },
+  "GET /api/v2/orgs/:orgId/account/documents/:docId/file": { action: "document.download" },
+  "GET /api/v2/orgs/:orgId/account/documents/:docId/signed.pdf": { action: "document.download" },
+  "GET /api/v2/admin/accounts/:orgId/documents/:docId/file": { action: "document.download" },
+  "GET /api/v2/admin/accounts/:orgId/documents/:docId/signed.pdf": { action: "document.download" },
+  "GET /api/v2/admin/accounts/:orgId/documents/:docId/evidence": { action: "document.download" },
+  "GET /api/v2/feedback/attachments/:report_id/:filename": {
+    action: "feedback.attachment_download",
+  },
+};
+
+/** Agent tools, by the name the tool log uses. Others are `agent.<tool>`. */
+export const AGENT_TOOL_ACTIONS: Readonly<Record<string, string>> = {
+  dembrane_read_transcript: "transcript.view",
+  dembrane_grep_conversation: "transcript.search",
+  dembrane_search_transcripts: "transcript.search",
+  dembrane_get_conversation: "conversation.summary_view",
+  dembrane_update_project: "project.update",
+};
+
+/** Agent tool actions recorded even when the request itself only reads. */
+export const AGENT_READ_ACTIONS: ReadonlySet<string> = new Set([
+  "transcript.view",
+  "transcript.search",
+  "conversation.summary_view",
+]);
+
+/**
+ * Changes to a person's own settings and inbox. No organisation is concerned, so each is
+ * one entry that only the person sees. Sign-in, password and two-step changes are not
+ * here: the person's organisations need those.
+ */
+export const PERSONAL_ROUTES: ReadonlySet<string> = new Set([
+  "PATCH /api/v2/me",
+  "POST /api/v2/onboarding/answers",
+  "POST /api/v2/onboarding/complete",
+  "PATCH /api/user-settings/name",
+  "POST /api/user-settings/avatar",
+  "DELETE /api/user-settings/avatar",
+  "POST /api/user-settings/whitelabel-logo",
+  "DELETE /api/user-settings/whitelabel-logo",
+  "PUT /api/templates/quick-access",
+  "PATCH /api/templates/ai-suggestions",
+  "POST /api/v2/me/notifications/read-all",
+  "POST /api/v2/me/notifications/:id/read",
+  "POST /api/v2/me/announcements/read-all",
+  "POST /api/v2/me/announcements/:id/read",
+  "POST /api/v2/me/announcements/:id/unread",
+]);
+
+/** Screen state kept in a person's settings: marking it says nothing about their account. */
+const SCREEN_STATE_SETTINGS: ReadonlySet<string> = new Set(["release_video_seen"]);
+
+/** Changes that are not recorded when their body only does what the rule describes. */
+export const QUIET_CHANGES: Readonly<Record<string, (body: unknown) => boolean>> = {
+  // Closing "What's new" marks the release seen.
+  "PATCH /api/v2/me": (body) => {
+    if (!body || typeof body !== "object" || Array.isArray(body)) return false;
+    const { settings, ...rest } = body as Record<string, unknown>;
+    if (Object.keys(rest).length || !settings || typeof settings !== "object") return false;
+    const keys = Object.keys(settings);
+    return keys.length > 0 && keys.every((k) => SCREEN_STATE_SETTINGS.has(k));
+  },
+};
+
+/** Successful creations whose new object's id is read from the response. */
+export const CREATES: Readonly<Record<string, string>> = {
+  "POST /api/participant/projects/:project_id/conversations/initiate": "conversation",
+  "POST /api/v2/workspaces/:workspace_id/projects": "project",
+  "POST /api/projects/:project_id/clone": "project",
+  "POST /api/v2/workspaces": "workspace",
+  "POST /api/v2/orgs": "org",
+  "POST /api/v2/bff/chats": "chat",
+  "POST /api/v2/bff/tags": "tag",
+  "POST /api/projects/:project_id/webhooks": "webhook",
+  "POST /api/projects/:project_id/create-report": "report",
+  "POST /api/agentic/runs": "assistant_run",
+  // Onboarding makes the person's first organisation; its trail starts with this entry.
+  "POST /api/v2/onboarding/complete": "org",
+};
+
+/** Creations whose answer gives the new object's id under another field than `id`. */
+export const CREATED_ID_FIELDS: Readonly<Record<string, string>> = {
+  "POST /api/v2/onboarding/complete": "org_id",
+};
+
+/**
+ * Routes whose path does not say which organisation they act in: the body fields (the query
+ * fields, for reads) that do. Only these routes are read, and only these fields, so a field
+ * added to any other request cannot move its entry to another organisation's trail.
+ */
+export const ROUTE_REFS: Readonly<Record<string, readonly string[]>> = {
+  "POST /api/v2/bff/chats": ["project_id"],
+  "POST /api/v2/bff/chat-messages": ["project_chat_id"],
+  "POST /api/v2/bff/tags": ["project_id"],
+  "POST /api/v2/bff/tags/reorder": ["project_id"],
+  "POST /api/v2/bff/conversation-project-tags/replace": ["conversation_id"],
+  "POST /api/v2/bff/canvases": ["project_id"],
+  "POST /api/v2/bff/canvases/preview": ["project_id"],
+  "POST /api/v2/bff/popcorn": ["project_id"],
+  "POST /api/v2/bff/methodologies": ["workspace_id"],
+  "POST /api/v2/workspaces": ["org_id"],
+  "POST /api/v2/support/tickets": ["workspace_id"],
+  "POST /api/v2/admin/support/tickets": ["workspace_id"],
+  "POST /api/v2/admin/support/tickets/:id/place": ["workspace_id"],
+  "POST /api/agentic/runs": ["project_id"],
+  "POST /api/verify/generate": ["conversation_id"],
+  "POST /api/participant/report/subscribe": ["project_id"],
+  "POST /api/templates/prompt-templates": ["workspace_id"],
+  "POST /api/v2/pricing-configurations": ["workspace_id", "org_id"],
+  // Moves also concern where the thing is going.
+  "POST /api/v2/projects/:project_id/move": ["target_workspace_id"],
+  "POST /api/v2/projects/bulk-move": ["project_ids", "target_workspace_id"],
+  "POST /api/v2/bff/conversations/:conversation_id/move": ["target_project_id"],
+  "GET /api/v2/bff/conversations": ["project_id"],
+  "GET /api/v2/bff/chat-messages": ["chat_id"],
+  "GET /api/user-settings/audit-logs/export": ["org_id"],
+};
+
+/** Requests from the participant portal, recorded as a participant when nobody is signed in. */
+export const isParticipantRoute = (pattern: string) =>
+  pattern.startsWith("/api/participant/") ||
+  pattern.startsWith("/api/verify/") ||
+  pattern === "/api/conversations/:conversation_id/get-reply";
+
+export const isAgentRoute = (pattern: string) =>
+  pattern === "/api/mcp" || pattern.startsWith("/api/mcp/") || pattern.startsWith("/api/v2/agent/");
+
+/** Calls from other systems, not from a person. */
+export const SYSTEM_ROUTES: ReadonlySet<string> = new Set([
+  "/api/v2/billing/mollie/webhook",
+  "/api/v2/pricing-configurations/site",
+]);
+
+export type AuditResult = "ok" | "denied" | "failed";
+
+export function resultOf(status: number): AuditResult {
+  if (status < 400) return "ok";
+  return status === 401 || status === 403 || status === 429 ? "denied" : "failed";
+}
+
+export function actionOf(method: string, pattern: string): string {
+  return ACTIONS[`${method} ${pattern}`] ?? `${method} ${pattern}`;
+}

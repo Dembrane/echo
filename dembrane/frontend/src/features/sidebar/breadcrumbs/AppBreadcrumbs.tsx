@@ -1,3 +1,5 @@
+import type { MessageDescriptor } from "@lingui/core";
+import { msg } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import { Box, Menu, UnstyledButton } from "@mantine/core";
 import { CaretRightIcon, DotsThreeIcon } from "@phosphor-icons/react";
@@ -33,79 +35,79 @@ const truncateMiddle = (text: string, maxLength = MAX_CRUMB_LABEL_LENGTH) => {
 	return `${text.slice(0, head)}${ellipsis}${text.slice(text.length - tail)}`;
 };
 
-const ADMIN_TAB_LABELS: Record<string, string> = {
-	accounts: "Accounts",
-	"ai-costs": "AI costs",
-	"free-tier-limits": "Free tier limits",
-	partners: "Partners",
-	support: "Support",
-	upgrades: "Upgrades",
-	"usage-and-billing": "Usage and billing",
+const ADMIN_TAB_LABELS: Record<string, MessageDescriptor> = {
+	accounts: msg`Accounts`,
+	"ai-costs": msg`AI costs`,
+	"free-tier-limits": msg`Free tier limits`,
+	partners: msg`Partners`,
+	support: msg`Support`,
+	upgrades: msg`Upgrades`,
+	"usage-and-billing": msg`Usage and billing`,
 };
 
-const WORKSPACE_SETTINGS_LABELS: Record<string, string> = {
-	billing: "Billing",
-	danger: "Danger zone",
-	general: "General",
-	members: "Members",
+const WORKSPACE_SETTINGS_LABELS: Record<string, MessageDescriptor> = {
+	billing: msg`Billing`,
+	danger: msg`Danger zone`,
+	general: msg`General`,
+	members: msg`Members`,
 };
 
-const PROJECT_SECTION_LABELS: Record<string, string> = {
-	access: "Access",
-	brief: "Project brief",
-	canvases: "Library",
-	chats: "Ask",
-	conversation: "Conversation",
-	conversations: "Conversations",
-	export: "Export",
-	home: "Overview",
-	"host-guide": "Host guide",
-	integrations: "Automation",
-	library: "Library",
-	map: "Map",
-	monitor: "Monitor",
-	overview: "Manage",
-	popcorn: "Popcorn",
-	portal: "Portal editor",
-	"portal-editor": "Portal editor",
-	report: "Report",
-	upload: "Upload",
-	usage: "Usage",
+const PROJECT_SECTION_LABELS: Record<string, MessageDescriptor> = {
+	access: msg`Access`,
+	brief: msg`Project brief`,
+	canvases: msg`Library`,
+	chats: msg`Ask`,
+	conversation: msg`Conversation`,
+	conversations: msg`Conversations`,
+	export: msg`Export`,
+	home: msg`Overview`,
+	"host-guide": msg`Host guide`,
+	integrations: msg`Automation`,
+	library: msg`Library`,
+	map: msg`Map`,
+	monitor: msg`Monitor`,
+	overview: msg`Manage`,
+	popcorn: msg`Popcorn`,
+	portal: msg`Portal editor`,
+	"portal-editor": msg`Portal editor`,
+	report: msg`Report`,
+	upload: msg`Upload`,
+	usage: msg`Usage`,
 };
 
 // The portal editor's pages (ECHO-1060), one label for each of SECTION_KEYS.
-const PORTAL_PAGE_LABELS: Record<SectionKey, string> = {
-	about: "About",
-	explore: "Explore",
-	finish: "Finish",
-	privacy: "Privacy",
-	verify: "Verify",
-	welcome: "Welcome",
+const PORTAL_PAGE_LABELS: Record<SectionKey, MessageDescriptor> = {
+	about: msg`About`,
+	explore: msg`Explore`,
+	finish: msg`Finish`,
+	privacy: msg`Privacy`,
+	verify: msg`Verify`,
+	welcome: msg`Welcome`,
 };
 
-const USER_SETTINGS_LABELS: Record<string, string> = {
-	access: "My access",
-	account: "Account & security",
-	appearance: "Appearance",
-	assistant: "Assistant",
+const USER_SETTINGS_LABELS: Record<string, MessageDescriptor> = {
+	access: msg`My access`,
+	account: msg`Account & security`,
+	appearance: msg`Appearance`,
+	assistant: msg`Assistant`,
 };
 
-const ORG_SECTION_LABELS: Record<string, string> = {
-	billing: "Billing",
-	documents: "Documents",
-	members: "Members",
-	overview: "Overview",
-	people: "Members",
-	"request-workspace": "Create workspace",
-	tasks: "Tasks",
-	usage: "Usage",
+const ORG_SECTION_LABELS: Record<string, MessageDescriptor> = {
+	billing: msg`Billing`,
+	documents: msg`Documents`,
+	members: msg`Members`,
+	overview: msg`Overview`,
+	people: msg`Members`,
+	"request-workspace": msg`Create workspace`,
+	tasks: msg`Tasks`,
+	usage: msg`Usage`,
 };
 
-const ORG_SETTINGS_LABELS: Record<string, string> = {
-	billing: "Billing",
-	general: "General",
-	members: "Members",
-	usage: "Usage and tier",
+const ORG_SETTINGS_LABELS: Record<string, MessageDescriptor> = {
+	billing: msg`Billing`,
+	general: msg`General`,
+	members: msg`Members`,
+	usage: msg`Usage and tier`,
 };
 
 const isLanguage = (v: string | undefined) =>
@@ -113,7 +115,7 @@ const isLanguage = (v: string | undefined) =>
 
 // Render when there is at least 1 meaningful crumb to show.
 export const AppBreadcrumbs = () => {
-	const { t } = useLingui();
+	const { i18n, t } = useLingui();
 	const isReleaseNotesPage = !!useMatch("/:language?/release-notes");
 	// Support's own pages sit under the user's home; name them in the trail.
 	// The optional segment is a language only when it is one: /admin/support/:id is the staff inbox.
@@ -174,7 +176,7 @@ export const AppBreadcrumbs = () => {
 	const crumbs: Crumb[] = useMemo(() => {
 		// Always start with Home so the trail is anchored to a real
 		// clickable parent.
-		const out: Crumb[] = [{ href: "/o", label: "Home" }];
+		const out: Crumb[] = [{ href: "/o", label: t`Home` }];
 		// Emit the org crumb before the workspace one, so workspace/project
 		// trails read Home › Org › Workspace › Project.
 		const pushWorkspaceCrumbs = (ws: NonNullable<typeof workspace>) => {
@@ -202,43 +204,43 @@ export const AppBreadcrumbs = () => {
 				if (isReleaseNotesPage) out.push({ label: t`Release notes` });
 				return out;
 			case "user-settings": {
-				out.push({ href: "/settings/account", label: "User settings" });
+				out.push({ href: "/settings/account", label: t`User settings` });
 				const section = params.section;
 				if (section && USER_SETTINGS_LABELS[section]) {
-					out.push({ label: USER_SETTINGS_LABELS[section] });
+					out.push({ label: i18n._(USER_SETTINGS_LABELS[section]) });
 				}
 				return out;
 			}
 			case "admin-home": {
 				out.push({
 					href: "/admin/usage-and-billing",
-					label: "Admin dashboard",
+					label: t`Admin dashboard`,
 				});
 				const section = params.section ?? "usage-and-billing";
 				if (ADMIN_TAB_LABELS[section]) {
-					out.push({ label: ADMIN_TAB_LABELS[section] });
+					out.push({ label: i18n._(ADMIN_TAB_LABELS[section]) });
 				}
 				return out;
 			}
 			case "org-home": {
-				const name = orgNameForId ?? "Organisation";
+				const name = orgNameForId ?? t`Organisation`;
 				out.push({ href: `/o/${params.orgId}/overview`, label: name });
 				const section = params.section;
 				if (section && ORG_SECTION_LABELS[section]) {
-					out.push({ label: ORG_SECTION_LABELS[section] });
+					out.push({ label: i18n._(ORG_SECTION_LABELS[section]) });
 				}
 				return out;
 			}
 			case "org-settings": {
-				const name = orgNameForId ?? "Organisation";
+				const name = orgNameForId ?? t`Organisation`;
 				out.push({ href: `/o/${params.orgId}/overview`, label: name });
 				out.push({
 					href: `/o/${params.orgId}/settings/general`,
-					label: "Settings",
+					label: t`Settings`,
 				});
 				const section = params.section;
 				if (section && ORG_SETTINGS_LABELS[section]) {
-					out.push({ label: ORG_SETTINGS_LABELS[section] });
+					out.push({ label: i18n._(ORG_SETTINGS_LABELS[section]) });
 				}
 				return out;
 			}
@@ -250,7 +252,7 @@ export const AppBreadcrumbs = () => {
 				}
 				const section = params.section;
 				if (section === "members") {
-					out.push({ label: "Members" });
+					out.push({ label: t`Members` });
 				}
 				return out;
 			}
@@ -258,10 +260,10 @@ export const AppBreadcrumbs = () => {
 				if (workspace) {
 					pushWorkspaceCrumbs(workspace);
 				}
-				out.push({ label: "Settings" });
+				out.push({ label: t`Settings` });
 				const section = params.section;
 				if (section && WORKSPACE_SETTINGS_LABELS[section]) {
-					out.push({ label: WORKSPACE_SETTINGS_LABELS[section] });
+					out.push({ label: i18n._(WORKSPACE_SETTINGS_LABELS[section]) });
 				}
 				return out;
 			}
@@ -280,13 +282,13 @@ export const AppBreadcrumbs = () => {
 					// Detail page: link back to the conversations list first.
 					out.push({
 						href: `/w/${params.workspaceId}/projects/${params.projectId}/conversations`,
-						label: PROJECT_SECTION_LABELS.conversations,
+						label: i18n._(PROJECT_SECTION_LABELS.conversations),
 					});
 					out.push({
 						label:
 							conversationQuery.data?.title?.trim() ||
 							conversationQuery.data?.participant_name?.trim() ||
-							PROJECT_SECTION_LABELS.conversation,
+							i18n._(PROJECT_SECTION_LABELS.conversation),
 					});
 				} else if (
 					section === "chats" &&
@@ -295,7 +297,7 @@ export const AppBreadcrumbs = () => {
 				) {
 					out.push({
 						href: `/w/${params.workspaceId}/projects/${params.projectId}/chats/new`,
-						label: PROJECT_SECTION_LABELS.chats,
+						label: i18n._(PROJECT_SECTION_LABELS.chats),
 					});
 					// An unnamed chat would just repeat the section label; one
 					// linked "Ask" crumb reads better than "Ask > Ask".
@@ -306,21 +308,21 @@ export const AppBreadcrumbs = () => {
 				} else if (section === "library" && isPopcornPath) {
 					out.push({
 						href: `/w/${params.workspaceId}/projects/${params.projectId}/library`,
-						label: PROJECT_SECTION_LABELS.library,
+						label: i18n._(PROJECT_SECTION_LABELS.library),
 					});
-					out.push({ label: PROJECT_SECTION_LABELS.popcorn });
+					out.push({ label: i18n._(PROJECT_SECTION_LABELS.popcorn) });
 				} else if (section === "canvases" && params.canvasId) {
 					out.push({
 						href: `/w/${params.workspaceId}/projects/${params.projectId}/library`,
-						label: PROJECT_SECTION_LABELS.library,
+						label: i18n._(PROJECT_SECTION_LABELS.library),
 					});
-					out.push({ label: canvasQuery.data?.name?.trim() || "Canvas" });
+					out.push({ label: canvasQuery.data?.name?.trim() || t`Canvas` });
 				} else if (
 					section &&
 					section !== "home" &&
 					PROJECT_SECTION_LABELS[section]
 				) {
-					out.push({ label: PROJECT_SECTION_LABELS[section] });
+					out.push({ label: i18n._(PROJECT_SECTION_LABELS[section]) });
 				}
 				return out;
 			}
@@ -334,12 +336,12 @@ export const AppBreadcrumbs = () => {
 						label: projectQuery.data.name,
 					});
 				}
-				out.push({ label: "Manage" });
+				out.push({ label: t`Manage` });
 				const section = params.section;
-				if (section === "access") out.push({ label: "Access" });
-				else if (section === "usage") out.push({ label: "Usage" });
-				else if (section === "export") out.push({ label: "Export" });
-				else if (section === "advanced") out.push({ label: "Advanced" });
+				if (section === "access") out.push({ label: t`Access` });
+				else if (section === "usage") out.push({ label: t`Usage` });
+				else if (section === "export") out.push({ label: t`Export` });
+				else if (section === "advanced") out.push({ label: t`Advanced` });
 				return out;
 			}
 			case "project-portal": {
@@ -354,10 +356,10 @@ export const AppBreadcrumbs = () => {
 				}
 				out.push({
 					href: `/w/${params.workspaceId}/projects/${params.projectId}/portal/welcome`,
-					label: "Portal editor",
+					label: t`Portal editor`,
 				});
 				if (isSectionKey(params.section))
-					out.push({ label: PORTAL_PAGE_LABELS[params.section] });
+					out.push({ label: i18n._(PORTAL_PAGE_LABELS[params.section]) });
 				return out;
 			}
 		}
@@ -374,6 +376,7 @@ export const AppBreadcrumbs = () => {
 		isPopcornPath,
 		isReleaseNotesPage,
 		support,
+		i18n,
 		t,
 	]);
 

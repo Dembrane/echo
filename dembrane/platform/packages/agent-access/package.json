@@ -19,6 +19,7 @@
   "dependencies": {
     "@dembrane/access": "workspace:*",
     "@dembrane/analytics": "workspace:*",
+    "@dembrane/audit": "workspace:*",
     "@dembrane/config": "workspace:*",
     "@dembrane/conversations": "workspace:*",
     "@dembrane/core": "workspace:*",
