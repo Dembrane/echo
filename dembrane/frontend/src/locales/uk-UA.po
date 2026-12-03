@@ -301,12 +301,12 @@ msgid "(direct workspace access)"
 msgstr "(прямий доступ до робочого простору)"
 
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:703
-#: src/routes/project/CreateProjectRoute.tsx:714
+#: src/routes/project/CreateProjectRoute.tsx:810
 msgid "(missing)"
 msgstr "(відсутнє)"
 
-#: src/routes/project/CreateProjectRoute.tsx:720
-#: src/routes/project/CreateProjectRoute.tsx:723
+#: src/routes/project/CreateProjectRoute.tsx:816
+#: src/routes/project/CreateProjectRoute.tsx:819
 msgid "(none)"
 msgstr "(немає)"
 
@@ -1190,7 +1190,7 @@ msgstr "{seats, plural, one {# місце} few {# місця} many {# місць
 msgid "{selectedCount} of {totalCount} fields selected. Accept applies only the ticked ones."
 msgstr "Вибрано {selectedCount} з {totalCount} полів. Підтвердження застосує лише вибрані."
 
-#: src/routes/onboarding/OnboardingRoute.tsx:341
+#: src/routes/onboarding/OnboardingRoute.tsx:352
 #: src/components/organisation/CreateOrganisationModal.tsx:159
 msgid "{sent} invites sent"
 msgstr "Надіслано запрошень: {sent}"
@@ -1388,7 +1388,7 @@ msgstr "Синя смужка вгорі кожної вкладки з ваши
 msgid "A cleaner, more accessible dashboard and portal."
 msgstr "Чистіша й доступніша панель керування та портал."
 
-#: src/routes/onboarding/OnboardingRoute.tsx:564
+#: src/routes/onboarding/OnboardingRoute.tsx:575
 msgid "A couple of quick questions and you're in."
 msgstr "Кілька швидких запитань, і ви всередині."
 
@@ -1478,7 +1478,7 @@ msgstr "Публічна сторінка потребує вищого тари
 msgid "A question"
 msgstr "Запитання"
 
-#: src/portal/preview/fixtures.ts:62
+#: src/portal/preview/fixtures.ts:79
 msgid "A quiet park is not an empty park"
 msgstr "Тихий парк не означає порожній парк"
 
@@ -1487,7 +1487,7 @@ msgstr "Тихий парк не означає порожній парк"
 msgid "A report is already being generated for this project. Please wait for it to complete."
 msgstr "A report is already being generated for this project. Please wait for it to complete."
 
-#: src/portal/preview/fixtures.ts:70
+#: src/portal/preview/fixtures.ts:87
 msgid "A safe crossing near the school"
 msgstr "Безпечний перехід біля школи"
 
@@ -1515,7 +1515,7 @@ msgstr "Одне місце: це один учасник команди. Дод
 msgid "A seat is one member. Seats stay available until the plan ends; changes won't be charged."
 msgstr "Одне місце: це один учасник команди. Місця залишаються доступними до завершення дії тарифу; плата за зміни не стягується."
 
-#: src/routes/onboarding/OnboardingRoute.tsx:636
+#: src/routes/onboarding/OnboardingRoute.tsx:647
 msgid "A sentence or two is plenty. Type it or record it."
 msgstr "Достатньо одного-двох речень. Напишіть їх або запишіть голосом."
 
@@ -1548,7 +1548,7 @@ msgstr "Заголовок і підзаголовок перед зворотн
 msgid "A typo"
 msgstr "Помилка друку"
 
-#: src/portal/preview/fixtures.ts:66
+#: src/portal/preview/fixtures.ts:83
 msgid "A weekly market on the square"
 msgstr "Щотижневий ярмарок на площі"
 
@@ -1562,7 +1562,7 @@ msgstr "робочий простір"
 msgid "About"
 msgstr "Про учасника"
 
-#: src/routes/project/CreateProjectRoute.tsx:631
+#: src/routes/project/CreateProjectRoute.tsx:727
 msgid "About key terms"
 msgstr "Про ключові терміни"
 
@@ -1574,7 +1574,7 @@ msgstr "Про електронну пошту"
 msgid "About the project context"
 msgstr "Про контекст проєкту"
 
-#: src/routes/project/CreateProjectRoute.tsx:542
+#: src/routes/project/CreateProjectRoute.tsx:638
 msgid "About the project name"
 msgstr "Про назву проєкту"
 
@@ -1586,8 +1586,8 @@ msgstr "Про запропоноване оновлення проєкту: {ho
 msgid "About this ticket"
 msgstr "Про цей тікет"
 
-#: src/routes/onboarding/OnboardingRoute.tsx:181
 #: src/routes/onboarding/OnboardingRoute.tsx:182
+#: src/routes/onboarding/OnboardingRoute.tsx:183
 msgid "About you"
 msgstr "Про вас"
 
@@ -1624,7 +1624,7 @@ msgstr "Умови прийнято"
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1900
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:594
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:727
-#: src/routes/project/CreateProjectRoute.tsx:728
+#: src/routes/project/CreateProjectRoute.tsx:824
 #: src/features/sidebar/views/project/ProjectSettingsView.tsx:26
 #: src/components/project/ProjectUsageAndSharing.tsx:217
 msgid "Access"
@@ -1784,7 +1784,7 @@ msgstr "Активність"
 #: src/routes/organisation/OrganisationRoute.tsx:2106
 #: src/routes/organisation/OrganisationRoute.tsx:2119
 #: src/routes/organisation/OrganisationRoute.tsx:2142
-#: src/portal/routes/ParticipantPostConversation.tsx:400
+#: src/portal/routes/ParticipantPostConversation.tsx:407
 #: src/components/chat/TagsUpdateSuggestionCard.tsx:185
 #: src/components/billing/BillingManager.tsx:1392
 msgid "Add"
@@ -1980,7 +1980,7 @@ msgstr "Додано {granted} користувачів"
 msgid "Added by a host"
 msgstr "Додано ведучим"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:409
+#: src/portal/routes/ParticipantPostConversation.tsx:416
 msgid "Added emails"
 msgstr "Added emails"
 
@@ -2309,7 +2309,7 @@ msgstr "Дозволити доступ через MCP у {0}"
 msgid "participant.receipt.done.almost"
 msgstr "Майже готово"
 
-#: src/routes/onboarding/OnboardingRoute.tsx:561
+#: src/routes/onboarding/OnboardingRoute.tsx:572
 msgid "Almost ready"
 msgstr "Майже готово"
 
@@ -2764,7 +2764,7 @@ msgstr "Поставте запитання про розмови в цьому 
 msgid "Ask a workspace admin for an invite, or pick a different workspace from your list."
 msgstr "Попросіть адміністратора робочого простору про запрошення або виберіть інший робочий простір зі списку."
 
-#: src/routes/project/CreateProjectRoute.tsx:422
+#: src/routes/project/CreateProjectRoute.tsx:506
 msgid "Ask a workspace admin to create the project for you."
 msgstr "Попросіть адміністратора робочого простору створити проєкт для вас."
 
@@ -2822,7 +2822,7 @@ msgstr "Запитувати в учасників їхні імена"
 msgid "ask the assistant"
 msgstr "запитати в асистента"
 
-#: src/portal/preview/fixtures.ts:90
+#: src/portal/preview/fixtures.ts:107
 msgid "Ask the council about the bus times"
 msgstr "Запитати в ради про розклад автобусів"
 
@@ -2958,7 +2958,7 @@ msgstr "Audit logs exported to CSV"
 msgid "Audit logs exported to JSON"
 msgstr "Audit logs exported to JSON"
 
-#: src/routes/auth/Login.tsx:602
+#: src/routes/auth/Login.tsx:609
 #: src/components/settings/TwoFactorSettingsCard.tsx:224
 #: src/components/settings/TwoFactorSettingsCard.tsx:349
 msgid "Authenticator code"
@@ -3032,11 +3032,11 @@ msgstr "Немає на місці"
 
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:372
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:762
-#: src/routes/project/CreateProjectRoute.tsx:528
-#: src/routes/project/CreateProjectRoute.tsx:767
+#: src/routes/project/CreateProjectRoute.tsx:623
+#: src/routes/project/CreateProjectRoute.tsx:863
 #: src/routes/project/report/ProjectReportRoute.tsx:500
 #: src/routes/organisation/OrganisationRoute.tsx:716
-#: src/routes/onboarding/OnboardingRoute.tsx:551
+#: src/routes/onboarding/OnboardingRoute.tsx:562
 #: src/routes/auth/Register.tsx:303
 #: src/features/support/SupportTicketRoute.tsx:78
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:323
@@ -3048,7 +3048,8 @@ msgid "Back"
 msgstr "Back"
 
 #. js-lingui-explicit-id
-#: src/portal/routes/ParticipantPostConversation.tsx:323
+#: src/portal/routes/ParticipantSharedReceipt.tsx:212
+#: src/portal/routes/ParticipantPostConversation.tsx:330
 msgid "participant.finish.back"
 msgstr "Назад"
 
@@ -3097,7 +3098,7 @@ msgstr "Назад до входу"
 msgid "Back to my workspaces"
 msgstr "Назад до моїх робочих просторів"
 
-#: src/routes/project/CreateProjectRoute.tsx:425
+#: src/routes/project/CreateProjectRoute.tsx:509
 msgid "Back to projects"
 msgstr "Назад до проєктів"
 
@@ -3291,7 +3292,7 @@ msgstr "Виправлення помилок"
 msgid "Build custom dashboards with real-time conversation data"
 msgstr "Build custom dashboards with real-time conversation data"
 
-#: src/portal/preview/fixtures.ts:147
+#: src/portal/preview/fixtures.ts:164
 msgid "Buses for the north"
 msgstr "Автобуси на північ"
 
@@ -3343,7 +3344,7 @@ msgstr "Звідки надійшов"
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1984
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:762
 #: src/routes/project/ProjectsHome.tsx:454
-#: src/routes/project/CreateProjectRoute.tsx:498
+#: src/routes/project/CreateProjectRoute.tsx:593
 #: src/routes/project/report/ProjectReportRoute.tsx:281
 #: src/routes/organisation/OrganisationRoute.tsx:1837
 #: src/routes/organisation/OrganisationRoute.tsx:1860
@@ -3788,7 +3789,7 @@ msgid "Checked {checkedAgo}. Nothing new since your last conversation. Updated {
 msgstr "Перевірено {checkedAgo}. Нічого нового з часу вашої останньої розмови. Оновлено {updatedAgo}."
 
 #. js-lingui-explicit-id
-#: src/portal/routes/ParticipantSharedReceipt.tsx:73
+#: src/portal/routes/ParticipantSharedReceipt.tsx:82
 msgid "participant.receipt.read_only"
 msgstr "Перевірено за столом · Лише перегляд"
 
@@ -4001,7 +4002,7 @@ msgstr "Close"
 msgid "Close and go to dembrane"
 msgstr "Закрити й перейти до dembrane"
 
-#: src/portal/preview/fixtures.ts:58
+#: src/portal/preview/fixtures.ts:75
 msgid "Close the street to cars on Sundays"
 msgstr "Перекривати вулицю для автівок щонеділі"
 
@@ -4036,7 +4037,7 @@ msgstr "Кластери"
 msgid "Collapse sidebar"
 msgstr "Згорнути бічну панель"
 
-#: src/routes/onboarding/OnboardingRoute.tsx:442
+#: src/routes/onboarding/OnboardingRoute.tsx:453
 #: src/components/organisation/CreateOrganisationModal.tsx:257
 msgid "Colleagues you invite can explore conversations, share insights, and build reports with you."
 msgstr "Запрошені колеги зможуть досліджувати розмови, ділитися висновками та створювати звіти разом із вами."
@@ -4293,8 +4294,8 @@ msgid "Contextual suggestions"
 msgstr "Contextual suggestions"
 
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:775
-#: src/routes/onboarding/OnboardingRoute.tsx:674
-#: src/routes/onboarding/OnboardingRoute.tsx:806
+#: src/routes/onboarding/OnboardingRoute.tsx:685
+#: src/routes/onboarding/OnboardingRoute.tsx:817
 #: src/routes/auth/Register.tsx:251
 #: src/components/organisation/CreateOrganisationModal.tsx:249
 #: src/components/language/LanguagePicker.tsx:159
@@ -4763,7 +4764,7 @@ msgid "Create account"
 msgstr "Створити акаунт"
 
 #: src/routes/auth/Register.tsx:151
-#: src/routes/auth/Login.tsx:790
+#: src/routes/auth/Login.tsx:797
 msgid "Create an account"
 msgstr "Створіть акаунт"
 
@@ -4793,15 +4794,15 @@ msgstr "Створити організацію"
 msgid "Create password"
 msgstr "Створити пароль"
 
-#: src/routes/project/CreateProjectRoute.tsx:450
-#: src/routes/project/CreateProjectRoute.tsx:777
+#: src/routes/project/CreateProjectRoute.tsx:544
+#: src/routes/project/CreateProjectRoute.tsx:873
 #: src/features/sidebar/views/workspace/WorkspaceHomeView.tsx:78
 #: src/features/sidebar/views/workspace/WorkspaceHomeView.tsx:82
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:249
 msgid "Create project"
 msgstr "Створити проєкт"
 
-#: src/routes/project/CreateProjectRoute.tsx:165
+#: src/routes/project/CreateProjectRoute.tsx:232
 msgid "Create project | dembrane"
 msgstr "Створити проєкт | dembrane"
 
@@ -4850,7 +4851,7 @@ msgid "Created on"
 msgstr "Created on"
 
 #. placeholder {0}: workspace.name
-#: src/routes/project/CreateProjectRoute.tsx:453
+#: src/routes/project/CreateProjectRoute.tsx:547
 msgid "Creating in <0>{0}</0>"
 msgstr "Створення в <0>{0}</0>"
 
@@ -5176,7 +5177,7 @@ msgstr "dembrane"
 msgid "dembrane - the default"
 msgstr "dembrane: стандартно"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:109
+#: src/portal/routes/ParticipantPostConversation.tsx:114
 #: src/portal/components/finish/DembraneEventCta.tsx:61
 msgid "dembrane at your event?"
 msgstr "dembrane на вашій події?"
@@ -5351,11 +5352,11 @@ msgid "Disabled"
 msgstr "Disabled"
 
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:336
-#: src/routes/project/CreateProjectRoute.tsx:395
+#: src/routes/project/CreateProjectRoute.tsx:479
 msgid "Discard"
 msgstr "Скасувати"
 
-#: src/routes/project/CreateProjectRoute.tsx:397
+#: src/routes/project/CreateProjectRoute.tsx:481
 msgid "Discard this project?"
 msgstr "Скасувати створення цього проєкту?"
 
@@ -5425,11 +5426,11 @@ msgstr "Відмінність"
 msgid "Do I need this?"
 msgstr "Do I need this?"
 
-#: src/routes/onboarding/OnboardingRoute.tsx:571
+#: src/routes/onboarding/OnboardingRoute.tsx:582
 msgid "Do you plan to use dembrane in health, education, recruitment, critical infrastructure management, law enforcement or justice contexts?"
 msgstr "Чи плануєте ви використовувати dembrane у сфері охорони здоров’я, освіти, найму персоналу, управління критичною інфраструктурою, правоохоронної діяльності чи правосуддя?"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:375
+#: src/portal/routes/ParticipantPostConversation.tsx:382
 msgid "Do you want to stay in the loop?"
 msgstr "Do you want to stay in the loop?"
 
@@ -5456,8 +5457,8 @@ msgstr "Не оновлюється автоматично."
 msgid "Does not update on its own. Updated {updatedAgo}."
 msgstr "Не оновлюється автоматично. Оновлено {updatedAgo}."
 
-#: src/routes/onboarding/OnboardingRoute.tsx:674
-#: src/portal/routes/ParticipantPostConversation.tsx:581
+#: src/routes/onboarding/OnboardingRoute.tsx:685
+#: src/portal/routes/ParticipantPostConversation.tsx:588
 #: src/components/invite/InviteModal.tsx:809
 #: src/components/conversation/ConversationsMiniList.tsx:108
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx:574
@@ -5596,7 +5597,7 @@ msgstr "наприклад, Клієнт Альфа, Дослідження за
 msgid "e.g. Client onboarding interviews, Q1 product research"
 msgstr "наприклад, Інтерв'ю онбордингу клієнтів, дослідження продукту за Q1"
 
-#: src/routes/project/CreateProjectRoute.tsx:549
+#: src/routes/project/CreateProjectRoute.tsx:645
 msgid "e.g. Climate Listening, Q1 Research"
 msgstr "наприклад, Кліматичні обговорення, Дослідження за Q1"
 
@@ -5660,7 +5661,7 @@ msgstr "Зручніше відтворення"
 msgid "Easier-to-read transcripts"
 msgstr "Транскрипти, які легше читати"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:581
+#: src/portal/routes/ParticipantPostConversation.tsx:588
 #: src/portal/components/verify/ReceiptItem.tsx:204
 #: src/portal/components/verify/ReceiptDock.tsx:80
 #: src/portal/components/verify/ReceiptCard.tsx:144
@@ -5769,9 +5770,9 @@ msgstr "Розділ редактора"
 
 #: src/routes/auth/RequestPasswordReset.tsx:51
 #: src/routes/auth/RequestPasswordReset.tsx:54
-#: src/routes/auth/Login.tsx:535
-#: src/routes/auth/Login.tsx:639
-#: src/routes/auth/Login.tsx:643
+#: src/routes/auth/Login.tsx:542
+#: src/routes/auth/Login.tsx:646
+#: src/routes/auth/Login.tsx:650
 #: src/portal/components/ParticipantShareModal.tsx:138
 #: src/components/settings/AccountSettingsCard.tsx:182
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:351
@@ -5788,11 +5789,11 @@ msgstr "Написати {name}"
 msgid "Email address"
 msgstr "Електронна пошта"
 
-#: src/routes/auth/Login.tsx:553
+#: src/routes/auth/Login.tsx:560
 msgid "Email me a code"
 msgstr "Надіслати код на пошту"
 
-#: src/routes/auth/Login.tsx:765
+#: src/routes/auth/Login.tsx:772
 #: src/components/auth/LoginBlockedNotice.tsx:37
 msgid "Email me a sign-in code instead"
 msgstr "Надіслати код для входу на пошту"
@@ -5810,7 +5811,7 @@ msgstr "Підтвердження електронної пошти | dembrane"
 msgid "error.action.contact_admin"
 msgstr "Написати адміністратору"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:384
+#: src/portal/routes/ParticipantPostConversation.tsx:391
 msgid "email@work.com"
 msgstr "email@work.com"
 
@@ -5926,7 +5927,7 @@ msgstr "Enter filename (without extension)"
 msgid "Enter new password"
 msgstr "Enter new password"
 
-#: src/routes/auth/Login.tsx:348
+#: src/routes/auth/Login.tsx:355
 msgid "Enter the 6-digit code from your authenticator app."
 msgstr "Enter the 6-digit code from your authenticator app."
 
@@ -6054,7 +6055,7 @@ msgid "Everyone can find it. Admins join directly; members can ask."
 msgstr "Знайти може кожен. Адміністратори приєднуються напряму; учасники можуть надіслати запит."
 
 #. placeholder {0}: workspace.name
-#: src/routes/project/CreateProjectRoute.tsx:660
+#: src/routes/project/CreateProjectRoute.tsx:756
 msgid "Everyone in {0} can find and open this project."
 msgstr "Кожен у {0} може знайти та відкрити цей проєкт."
 
@@ -6085,7 +6086,7 @@ msgstr "Докази"
 msgid "Evidenced connections"
 msgstr "Підтверджені зв'язки"
 
-#: src/portal/preview/fixtures.ts:171
+#: src/portal/preview/fixtures.ts:188
 msgid "Example answer"
 msgstr "Приклад відповіді"
 
@@ -6672,7 +6673,7 @@ msgstr "Прогноз"
 msgid "Forgetting a saved memory"
 msgstr "Забуваємо збережений спогад"
 
-#: src/routes/auth/Login.tsx:775
+#: src/routes/auth/Login.tsx:782
 msgid "Forgot your password?"
 msgstr "Forgot your password?"
 
@@ -6896,7 +6897,7 @@ msgstr "Отримати запитання для заглиблення"
 msgid "Get a reply during a conversation"
 msgstr "Отримуйте відповідь під час розмови"
 
-#: src/routes/onboarding/OnboardingRoute.tsx:836
+#: src/routes/onboarding/OnboardingRoute.tsx:847
 #: src/features/sidebar/views/user/UserHomeView.tsx:83
 msgid "Get started"
 msgstr "Розпочати"
@@ -6984,7 +6985,7 @@ msgstr "Перейти до редактора порталу"
 #~ msgid "Go to previous release notes"
 #~ msgstr "До попередніх приміток до випуску"
 
-#: src/routes/project/CreateProjectRoute.tsx:742
+#: src/routes/project/CreateProjectRoute.tsx:838
 msgid "Go to project home"
 msgstr "На головну проєкту"
 
@@ -6996,7 +6997,7 @@ msgstr "Перейти до звіту"
 msgid "Go to settings"
 msgstr "Перейти до налаштувань"
 
-#: src/routes/project/CreateProjectRoute.tsx:740
+#: src/routes/project/CreateProjectRoute.tsx:836
 msgid "Go to the upload page"
 msgstr "На сторінку завантаження"
 
@@ -7060,7 +7061,7 @@ msgstr "З керiвництвом"
 msgid "Has verified artifacts"
 msgstr "Has verified artifacts"
 
-#: src/routes/onboarding/OnboardingRoute.tsx:593
+#: src/routes/onboarding/OnboardingRoute.tsx:604
 msgid "Have you completed a training?"
 msgstr "Ви пройшли навчання?"
 
@@ -7268,7 +7269,7 @@ msgstr "Я застосував канвас."
 msgid "I applied the goal."
 msgstr "Я застосував ціль."
 
-#: src/portal/preview/fixtures.ts:75
+#: src/portal/preview/fixtures.ts:92
 msgid "I do not want to lose the trees for cars."
 msgstr "Я не хочу втрачати дерева заради автівок."
 
@@ -7464,7 +7465,7 @@ msgstr "успадковано від організації"
 msgid "Initial"
 msgstr "Початковий"
 
-#: src/routes/project/CreateProjectRoute.tsx:681
+#: src/routes/project/CreateProjectRoute.tsx:777
 msgid "Innovator or higher"
 msgstr "Innovator або вище"
 
@@ -7529,7 +7530,7 @@ msgstr "Заголовок вступу"
 msgid "Invalid code. Please request a new one."
 msgstr "Invalid code. Please request a new one."
 
-#: src/routes/auth/Login.tsx:460
+#: src/routes/auth/Login.tsx:467
 msgid "Invalid credentials."
 msgstr "Invalid credentials."
 
@@ -7549,7 +7550,7 @@ msgstr "Недійсний PIN-код або електронна адреса. 
 msgid "Invitations waiting for you. Accept to get started."
 msgstr "Запрошення чекають на вас. Прийміть їх, щоб розпочати."
 
-#: src/routes/onboarding/OnboardingRoute.tsx:182
+#: src/routes/onboarding/OnboardingRoute.tsx:183
 #: src/components/organisation/CreateOrganisationModal.tsx:206
 msgid "Invite"
 msgstr "Запросити"
@@ -7590,7 +7591,7 @@ msgstr "Запрошення надіслано повторно"
 msgid "Invite revoked"
 msgstr "Запрошення скасовано"
 
-#: src/routes/onboarding/OnboardingRoute.tsx:341
+#: src/routes/onboarding/OnboardingRoute.tsx:352
 #: src/components/organisation/CreateOrganisationModal.tsx:159
 msgid "Invite sent"
 msgstr "Запрошення надіслано"
@@ -7611,7 +7612,7 @@ msgstr "Запросити до робочого простору або лиш�
 msgid "Invite to this workspace, or just the organisation."
 msgstr "Запросити до цього робочого простору або лише до організації."
 
-#: src/routes/onboarding/OnboardingRoute.tsx:439
+#: src/routes/onboarding/OnboardingRoute.tsx:450
 msgid "Invite your team"
 msgstr "Запросіть свою команду"
 
@@ -7710,7 +7711,7 @@ msgstr "Можливо, термін дії посилання минув. Ви 
 msgid "It will send you back to {0}."
 msgstr "Вас буде повернуто до {0}."
 
-#: src/portal/preview/fixtures.ts:67
+#: src/portal/preview/fixtures.ts:84
 msgid "It would bring people out of their houses."
 msgstr "Це допомогло б людям вийти з дому."
 
@@ -7898,7 +7899,7 @@ msgid "participant.receipt.explainer.card"
 msgstr "Продовжуйте перевіряти наступні картки, поки dembrane оновлює цю на основі ваших слів. Вона знову з'явиться для швидкої перевірки, щойно буде готова."
 
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:336
-#: src/routes/project/CreateProjectRoute.tsx:395
+#: src/routes/project/CreateProjectRoute.tsx:479
 msgid "Keep editing"
 msgstr "Продовжити редагування"
 
@@ -7954,8 +7955,8 @@ msgstr "Зберігає тариф до вказаної нижче дати, �
 msgid "Key points and any differing views."
 msgstr "Основні моменти та різні погляди."
 
-#: src/routes/project/CreateProjectRoute.tsx:628
-#: src/routes/project/CreateProjectRoute.tsx:722
+#: src/routes/project/CreateProjectRoute.tsx:724
+#: src/routes/project/CreateProjectRoute.tsx:818
 #: src/components/project/KeyTermsInput.tsx:103
 #: src/components/common/settingChange.tsx:26
 msgid "Key terms"
@@ -8448,12 +8449,12 @@ msgstr "Зафіксовано відповідно до запрошення. �
 
 #: src/routes/invite/AcceptInviteRoute.tsx:285
 #: src/routes/auth/VerifyEmail.tsx:187
-#: src/routes/auth/Login.tsx:584
-#: src/routes/auth/Login.tsx:688
+#: src/routes/auth/Login.tsx:591
+#: src/routes/auth/Login.tsx:695
 msgid "Log in"
 msgstr "Увійти"
 
-#: src/routes/auth/Login.tsx:94
+#: src/routes/auth/Login.tsx:95
 msgid "Log in | dembrane"
 msgstr "Увійти | dembrane"
 
@@ -8942,11 +8943,11 @@ msgstr "More actions"
 msgid "More dependable anonymisation and recording"
 msgstr "Надійніша анонімізація та запис"
 
-#: src/routes/project/CreateProjectRoute.tsx:617
+#: src/routes/project/CreateProjectRoute.tsx:713
 msgid "More options"
 msgstr "Більше параметрів"
 
-#: src/portal/preview/fixtures.ts:74
+#: src/portal/preview/fixtures.ts:91
 msgid "More parking takes space from the trees"
 msgstr "Більше парковок забирає простір у дерев"
 
@@ -9081,7 +9082,7 @@ msgstr "My templates"
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1559
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:455
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:701
-#: src/routes/project/CreateProjectRoute.tsx:713
+#: src/routes/project/CreateProjectRoute.tsx:809
 #: src/components/results/curate/StakeholdersTab.tsx:45
 #: src/components/project/ProjectBasicEdit.tsx:124
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:372
@@ -9107,7 +9108,7 @@ msgstr "Name is required"
 msgid "Name it after the client, engagement, or purpose."
 msgstr "Назвіть його на честь клієнта, ініціативи чи мети."
 
-#: src/routes/project/CreateProjectRoute.tsx:543
+#: src/routes/project/CreateProjectRoute.tsx:639
 msgid "Name it after the topic, engagement, or question you're exploring."
 msgstr "Назвіть його відповідно до теми, ініціативи або питання, яке ви досліджуєте."
 
@@ -9115,7 +9116,7 @@ msgstr "Назвіть його відповідно до теми, ініціа
 msgid "Name updated"
 msgstr "Name updated"
 
-#: src/routes/onboarding/OnboardingRoute.tsx:782
+#: src/routes/onboarding/OnboardingRoute.tsx:793
 msgid "Name your organisation to get started. You can invite members right after, or join other organisations later from settings."
 msgstr "Назвіть вашу організацію, щоб розпочати. Одразу після цього ви зможете запросити колег або пізніше приєднатися до інших організацій у налаштуваннях."
 
@@ -9196,7 +9197,7 @@ msgstr "Притягання сусідів: {0}"
 msgid "Neighbours in the tree"
 msgstr "Сусіди в дереві"
 
-#: src/portal/preview/fixtures.ts:82
+#: src/portal/preview/fixtures.ts:99
 msgid "Neighbours share one lawnmower"
 msgstr "Сусіди користуються однією газонокосаркою"
 
@@ -9343,8 +9344,8 @@ msgstr "Наступний тікет"
 msgid "participant.receipt.done.ready"
 msgstr "Чудова робота, ваш підсумок готовий"
 
-#: src/routes/onboarding/OnboardingRoute.tsx:584
-#: src/routes/onboarding/OnboardingRoute.tsx:598
+#: src/routes/onboarding/OnboardingRoute.tsx:595
+#: src/routes/onboarding/OnboardingRoute.tsx:609
 msgid "No"
 msgstr "Ні"
 
@@ -9448,7 +9449,7 @@ msgstr "За вашим запитом чатів не знайдено."
 msgid "No chats yet."
 msgstr "Чатів ще немає."
 
-#: src/routes/auth/Login.tsx:722
+#: src/routes/auth/Login.tsx:729
 msgid "No code after a minute? Check the address above and your spam folder. If someone shared a dembrane page with you, ask them to add you."
 msgstr "Код не прийшов за хвилину? Перевір адресу вище й папку зі спамом. Якщо хтось поділився з тобою сторінкою dembrane, попроси цю людину додати тебе."
 
@@ -9908,7 +9909,7 @@ msgstr "№"
 msgid "Nobody by email"
 msgstr "Нікому електронною поштою"
 
-#: src/portal/preview/fixtures.ts:87
+#: src/portal/preview/fixtures.ts:104
 msgid "Nobody seems to know who to call."
 msgstr "Здається, ніхто не знає, кому телефонувати."
 
@@ -10358,7 +10359,7 @@ msgstr "Це бачить лише команда"
 msgid "Only when recording an invoice already paid out-of-band."
 msgstr "Лише під час реєстрації рахунку, вже сплаченого в інший спосіб."
 
-#: src/routes/project/CreateProjectRoute.tsx:686
+#: src/routes/project/CreateProjectRoute.tsx:782
 msgid "Only workspace admins and the people you invite can open this project."
 msgstr "Лише адміністратори робочого простору та запрошені вами люди можуть відкрити цей проєкт."
 
@@ -10535,8 +10536,8 @@ msgstr "Відкрий цю сторінку у своєму браузері ч
 msgid "Open ticket"
 msgstr "Відкрити тікет"
 
-#: src/routes/project/CreateProjectRoute.tsx:657
-#: src/routes/project/CreateProjectRoute.tsx:730
+#: src/routes/project/CreateProjectRoute.tsx:753
+#: src/routes/project/CreateProjectRoute.tsx:826
 msgid "Open to the workspace"
 msgstr "Відкрити для робочого простору"
 
@@ -10562,7 +10563,7 @@ msgstr "Відкрити робочий простір"
 msgid "Open workspace actions"
 msgstr "Відкрити дії робочого простору"
 
-#: src/routes/auth/Login.tsx:630
+#: src/routes/auth/Login.tsx:637
 msgid "Open your authenticator app and enter the current six-digit code."
 msgstr "Open your authenticator app and enter the current six-digit code."
 
@@ -10641,7 +10642,7 @@ msgid "Options"
 msgstr "Options"
 
 #: src/routes/auth/Register.tsx:367
-#: src/routes/auth/Login.tsx:781
+#: src/routes/auth/Login.tsx:788
 msgid "or"
 msgstr "or"
 
@@ -10670,7 +10671,7 @@ msgstr "Лише орг."
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:477
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:707
 #: src/routes/organisation/OrganisationExternalView.tsx:39
-#: src/routes/onboarding/OnboardingRoute.tsx:182
+#: src/routes/onboarding/OnboardingRoute.tsx:183
 #: src/features/support/staff/InboxPanel.tsx:116
 #: src/features/support/staff/InboxPanel.tsx:470
 #: src/features/support/staff/InboxPanel.tsx:572
@@ -10711,7 +10712,7 @@ msgid "Organisation members load faster."
 msgstr "Учасники організації завантажуються швидше."
 
 #: src/routes/organisation/OrganisationRoute.tsx:1137
-#: src/routes/onboarding/OnboardingRoute.tsx:820
+#: src/routes/onboarding/OnboardingRoute.tsx:831
 #: src/components/organisation/CreateOrganisationModal.tsx:225
 msgid "Organisation name"
 msgstr "Назва організації"
@@ -10973,8 +10974,8 @@ msgid "Partner workspace, billed separately from the organisation."
 msgstr "Партнерський робочий простір, оплачується окремо від організації."
 
 #: src/routes/auth/Register.tsx:274
-#: src/routes/auth/Login.tsx:658
-#: src/routes/auth/Login.tsx:662
+#: src/routes/auth/Login.tsx:665
+#: src/routes/auth/Login.tsx:669
 msgid "Password"
 msgstr "Password"
 
@@ -11259,11 +11260,11 @@ msgstr "Please check your inputs for errors."
 msgid "Please enable participation to enable sharing"
 msgstr "Please enable participation to enable sharing"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:237
+#: src/portal/routes/ParticipantPostConversation.tsx:244
 msgid "Please enter a valid email."
 msgstr "Please enter a valid email."
 
-#: src/routes/auth/Login.tsx:505
+#: src/routes/auth/Login.tsx:512
 msgid "Please log in to continue."
 msgstr "Будь ласка, увійдіть, щоб продовжити."
 
@@ -11320,7 +11321,7 @@ msgstr "Погана відповідь"
 #: src/routes/project/present/blockLabel.ts:7
 #: src/routes/project/library/LibraryRoute.tsx:95
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx:406
-#: src/portal/routes/ParticipantSharedReceipt.tsx:31
+#: src/portal/routes/ParticipantSharedReceipt.tsx:40
 #: src/features/sidebar/views/project/ProjectHomeView.tsx:144
 #: src/components/results/ResultsList.tsx:44
 #: src/components/results/curate/CurateTabs.tsx:11
@@ -11359,7 +11360,7 @@ msgstr "Popcorn готовий о {ready}"
 msgid "Popcorn shows a room its own words while it is still talking: live slides from this project's conversations, for a big screen. It is early, and you can turn it off again in the project settings."
 msgstr "Popcorn показує аудиторії її власні слова безпосередньо під час розмови: інтерактивні слайди з розмов цього проєкту для великого екрана. Функція ще вдосконалюється, її можна будь-коли вимкнути в налаштуваннях проєкту."
 
-#: src/portal/routes/ParticipantSharedReceipt.tsx:218
+#: src/portal/routes/ParticipantSharedReceipt.tsx:327
 #: src/portal/components/verify/receiptLabels.ts:84
 #: src/portal/components/verify/ReceiptSection.tsx:132
 msgid "Popcorns"
@@ -11566,8 +11567,8 @@ msgstr "URL політики конфіденційності"
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1955
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:401
-#: src/routes/project/CreateProjectRoute.tsx:677
-#: src/routes/project/CreateProjectRoute.tsx:732
+#: src/routes/project/CreateProjectRoute.tsx:773
+#: src/routes/project/CreateProjectRoute.tsx:828
 #: src/components/workspace/OrganisationProjectsTable.tsx:246
 #: src/components/workspace/DiscoverableWorkspaces.tsx:275
 #: src/components/sharing/StatusLine.tsx:93
@@ -11667,15 +11668,15 @@ msgstr "Картки проєктів тепер показують мову п�
 msgid "project chats"
 msgstr "чати проєкту"
 
-#: src/routes/project/CreateProjectRoute.tsx:717
+#: src/routes/project/CreateProjectRoute.tsx:813
 #: src/components/project/ProjectContextInput.tsx:41
 #: src/components/project/ProjectBasicEdit.tsx:144
 #: src/components/common/settingChange.tsx:15
 msgid "Project context"
 msgstr "Контекст проєкту"
 
-#: src/routes/project/CreateProjectRoute.tsx:310
-#: src/routes/project/CreateProjectRoute.tsx:364
+#: src/routes/project/CreateProjectRoute.tsx:379
+#: src/routes/project/CreateProjectRoute.tsx:447
 #: src/components/report/ReportTimeline.tsx:277
 #: src/components/report/ReportTimeline.tsx:313
 msgid "Project created"
@@ -11723,7 +11724,7 @@ msgid "Project moved"
 msgstr "Проєкт переміщено"
 
 #: src/routes/project/ProjectHomeRoute.tsx:271
-#: src/routes/project/CreateProjectRoute.tsx:541
+#: src/routes/project/CreateProjectRoute.tsx:637
 #: src/components/project/ProjectListItem.tsx:403
 #: src/components/project/ProjectDangerZone.tsx:146
 #: src/components/common/settingChange.tsx:42
@@ -11894,7 +11895,7 @@ msgstr "Швидкий старт тепер перший шаблон: поро
 msgid "Quicker ways to start"
 msgstr "Швидший старт"
 
-#: src/portal/preview/fixtures.ts:63
+#: src/portal/preview/fixtures.ts:80
 msgid "Quiet does not mean nobody uses it."
 msgstr "Тихо не означає, що ніхто не користується."
 
@@ -12093,7 +12094,7 @@ msgid "Receipt"
 msgstr "Підсумок"
 
 #. js-lingui-explicit-id
-#: src/portal/routes/ParticipantSharedReceipt.tsx:104
+#: src/portal/routes/ParticipantSharedReceipt.tsx:113
 msgid "participant.receipt.save.copied"
 msgstr "Підсумок скопійовано"
 
@@ -12161,7 +12162,7 @@ msgid "Record a voice message"
 msgstr "Записати голосове повідомлення"
 
 #. js-lingui-explicit-id
-#: src/portal/routes/ParticipantPostConversation.tsx:276
+#: src/portal/routes/ParticipantPostConversation.tsx:283
 msgid "participant.finish.record_another"
 msgstr "Записати ще одну"
 
@@ -12174,7 +12175,7 @@ msgid "Record in every project"
 msgstr "Записуйте в кожному проєкті"
 
 #. js-lingui-explicit-id
-#: src/portal/routes/ParticipantSharedReceipt.tsx:241
+#: src/portal/routes/ParticipantSharedReceipt.tsx:292
 msgid "participant.receipt.shared.record_own"
 msgstr "Записати власну"
 
@@ -12434,7 +12435,7 @@ msgstr "Скасувати доступ"
 msgid "Remove avatar"
 msgstr "Remove avatar"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:415
+#: src/portal/routes/ParticipantPostConversation.tsx:422
 msgid "Remove email"
 msgstr "Видалити адресу"
 
@@ -13149,8 +13150,8 @@ msgid "Save"
 msgstr "Save"
 
 #. js-lingui-explicit-id
-#: src/portal/routes/ParticipantSharedReceipt.tsx:200
-#: src/portal/routes/ParticipantPostConversation.tsx:548
+#: src/portal/routes/ParticipantSharedReceipt.tsx:309
+#: src/portal/routes/ParticipantPostConversation.tsx:555
 msgid "participant.receipt.save"
 msgstr "Зберегти"
 
@@ -13729,12 +13730,12 @@ msgstr "Send"
 msgid "Send {0} invites"
 msgstr "Надіслати {0} запрошень"
 
-#: src/routes/auth/Login.tsx:711
+#: src/routes/auth/Login.tsx:718
 msgid "Send a new code"
 msgstr "Надіслати новий код"
 
 #. placeholder {0}: resendCooldown.wait
-#: src/routes/auth/Login.tsx:709
+#: src/routes/auth/Login.tsx:716
 msgid "Send a new code in {0}s"
 msgstr "Надіслати новий код через {0} с"
 
@@ -13748,7 +13749,7 @@ msgstr "Надіслати відгук"
 msgid "Send invite"
 msgstr "Надіслати запрошення"
 
-#: src/routes/onboarding/OnboardingRoute.tsx:475
+#: src/routes/onboarding/OnboardingRoute.tsx:486
 #: src/components/organisation/CreateOrganisationModal.tsx:283
 msgid "Send invites"
 msgstr "Надіслати запрошення"
@@ -13804,8 +13805,8 @@ msgid "Session name"
 msgstr "Назва сесії"
 
 #. js-lingui-explicit-id
-#: src/portal/routes/ParticipantPostConversation.tsx:514
-#: src/portal/routes/ParticipantPostConversation.tsx:560
+#: src/portal/routes/ParticipantPostConversation.tsx:521
+#: src/portal/routes/ParticipantPostConversation.tsx:567
 #: src/portal/components/verify/ReceiptShareTray.tsx:138
 msgid "participant.receipt.share.session_qr"
 msgstr "QR сесії"
@@ -13873,7 +13874,7 @@ msgstr "Перевести на керований білінг"
 msgid "Set up a new webhook from scratch"
 msgstr "Налаштувати новий вебхук з нуля"
 
-#: src/routes/project/CreateProjectRoute.tsx:703
+#: src/routes/project/CreateProjectRoute.tsx:799
 msgid "Set up with the assistant after creating"
 msgstr "Налаштувати з асистентом після створення"
 
@@ -13885,7 +13886,7 @@ msgstr "Налаштувати робочий простір"
 msgid "Set up your first organisation"
 msgstr "Налаштуйте свою першу організацію"
 
-#: src/routes/onboarding/OnboardingRoute.tsx:734
+#: src/routes/onboarding/OnboardingRoute.tsx:745
 #: src/features/sidebar/views/user/UserHomeView.tsx:130
 msgid "Set up your organisation"
 msgstr "Налаштуйте вашу організацію"
@@ -13894,7 +13895,7 @@ msgstr "Налаштуйте вашу організацію"
 msgid "Set up your portal page by page, with a live preview of what participants see."
 msgstr "Налаштовуй портал сторінка за сторінкою з живим переглядом того, що бачать учасники."
 
-#: src/routes/onboarding/OnboardingRoute.tsx:230
+#: src/routes/onboarding/OnboardingRoute.tsx:232
 msgid "Set up your workspace | dembrane"
 msgstr "Налаштуйте ваш робочий простір | dembrane"
 
@@ -13902,7 +13903,7 @@ msgstr "Налаштуйте ваш робочий простір | dembrane"
 msgid "Set who can see and join."
 msgstr "Вкажіть, хто може переглядати та приєднуватися."
 
-#: src/routes/onboarding/OnboardingRoute.tsx:405
+#: src/routes/onboarding/OnboardingRoute.tsx:416
 msgid "Setting things up for you"
 msgstr "Усе налаштовуємо для вас"
 
@@ -13948,7 +13949,7 @@ msgstr "Налаштування для зміни"
 msgid "Settings updated"
 msgstr "Налаштування оновлено"
 
-#: src/routes/project/CreateProjectRoute.tsx:736
+#: src/routes/project/CreateProjectRoute.tsx:832
 #: src/features/sidebar/views/user/UserHomeView.tsx:76
 msgid "Setup"
 msgstr "Налаштування"
@@ -13958,7 +13959,7 @@ msgid "Shape how participants verify outcomes"
 msgstr "Налаштовуйте перевірку результатів"
 
 #. js-lingui-explicit-id
-#: src/portal/routes/ParticipantPostConversation.tsx:535
+#: src/portal/routes/ParticipantPostConversation.tsx:542
 msgid "participant.receipt.share"
 msgstr "Поділитися"
 
@@ -14009,7 +14010,7 @@ msgstr "Поділитися з усім робочим простором"
 msgid "Share with workspace"
 msgstr "Поділитися з робочим простором"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:378
+#: src/portal/routes/ParticipantPostConversation.tsx:385
 msgid "Share your details here"
 msgstr "Share your details here"
 
@@ -14332,8 +14333,8 @@ msgstr "Посилання для входу перевіряють ваш до�
 msgid "Six weekends across seven months"
 msgstr "Шість вихідних протягом семи місяців"
 
-#: src/routes/onboarding/OnboardingRoute.tsx:463
-#: src/routes/onboarding/OnboardingRoute.tsx:664
+#: src/routes/onboarding/OnboardingRoute.tsx:474
+#: src/routes/onboarding/OnboardingRoute.tsx:675
 #: src/components/organisation/CreateOrganisationModal.tsx:275
 #: src/components/feedback/ResponseFeedbackControls.tsx:227
 msgid "Skip"
@@ -14414,7 +14415,7 @@ msgstr "Хтось це переписав"
 msgid "Someone reworded this after you did. Their words stand. Open it to read them"
 msgstr "Хтось переписав це після тебе. Його слова лишаються. Відкрий, щоб прочитати"
 
-#: src/portal/preview/fixtures.ts:91
+#: src/portal/preview/fixtures.ts:108
 msgid "Someone should just write to them."
 msgstr "Хтось мав би просто написати їм."
 
@@ -14437,7 +14438,7 @@ msgid "participant.modal.s3check.message"
 msgstr "Something is blocking your connection. Your audio will not be saved unless this is resolved."
 
 #: src/routes/project/conversation/ProjectConversationRoute.tsx:243
-#: src/routes/auth/Login.tsx:286
+#: src/routes/auth/Login.tsx:293
 #: src/components/report/reportError.ts:22
 #: src/components/project/ProjectAccessGuard.tsx:114
 #: src/components/error/ErrorPageContent.tsx:33
@@ -14668,7 +14669,7 @@ msgstr "Start fresh"
 msgid "Start from a template, like a focus group or citizens' assembly, already set up for you."
 msgstr "Почни з шаблону, як-от фокус-група чи громадянська асамблея, уже налаштованого за тебе."
 
-#: src/routes/project/CreateProjectRoute.tsx:738
+#: src/routes/project/CreateProjectRoute.tsx:834
 msgid "Start in assistant chat"
 msgstr "Почати в чаті з асистентом"
 
@@ -14698,7 +14699,7 @@ msgstr "Користуйся dembrane безкоштовно, з годинам�
 msgid "Started recording"
 msgstr "Запис розпочато"
 
-#: src/routes/project/CreateProjectRoute.tsx:537
+#: src/routes/project/CreateProjectRoute.tsx:632
 msgid "Starting from: {templateLabel}"
 msgstr "Основа: {templateLabel}"
 
@@ -14864,7 +14865,7 @@ msgstr "Надійний пароль"
 msgid "Subject"
 msgstr "Тема"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:450
+#: src/portal/routes/ParticipantPostConversation.tsx:457
 msgid "Submit"
 msgstr "Submit"
 
@@ -14970,7 +14971,7 @@ msgid "Summarize this interview into a shareable article"
 msgstr "Summarize this interview into a shareable article"
 
 #: src/routes/project/conversation/ProjectConversationRoute.tsx:354
-#: src/portal/preview/fixtures.ts:157
+#: src/portal/preview/fixtures.ts:174
 #: src/portal/components/verify/receiptLabels.ts:66
 #: src/portal/components/verify/receiptLabels.ts:80
 #: src/components/conversation/ConversationEdit.tsx:509
@@ -15220,7 +15221,7 @@ msgstr "Скажіть уголос, якщо хочете щось додати
 msgid "Tell us what you need"
 msgstr "Розкажіть нам про ваші потреби"
 
-#: src/routes/project/CreateProjectRoute.tsx:712
+#: src/routes/project/CreateProjectRoute.tsx:808
 msgid "Template"
 msgstr "Шаблон"
 
@@ -15299,11 +15300,11 @@ msgstr "Text"
 msgid "Text contributions and follow-up forms."
 msgstr "Текстові внески та форми для подальшого зв’язку."
 
-#: src/portal/routes/ParticipantPostConversation.tsx:347
+#: src/portal/routes/ParticipantPostConversation.tsx:354
 msgid "Thank you for participating!"
 msgstr "Thank you for participating!"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:463
+#: src/portal/routes/ParticipantPostConversation.tsx:470
 msgid "Thank you!"
 msgstr "Thank you!"
 
@@ -15323,7 +15324,7 @@ msgstr "Дякуємо! Це дуже допомагає."
 msgid "That code did not work. Try again with a new code."
 msgstr "Цей код не підійшов. Спробуйте ще раз із новим кодом."
 
-#: src/routes/auth/Login.tsx:370
+#: src/routes/auth/Login.tsx:377
 msgid "That code didn't work. Try again with a fresh code from your authenticator app."
 msgstr "That code didn't work. Try again with a fresh code from your authenticator app."
 
@@ -15416,7 +15417,7 @@ msgstr "Аудіоплеєр залишається на виду під час 
 msgid "The budget counted {exact} this period; the cost column covers every call this month."
 msgstr "У бюджет за цей період зараховано {exact}; стовпець витрат охоплює всі виклики цього місяця."
 
-#: src/portal/preview/fixtures.ts:78
+#: src/portal/preview/fixtures.ts:95
 msgid "The bus stop has no shelter"
 msgstr "На автобусній зупинці немає накриття"
 
@@ -16005,7 +16006,7 @@ msgstr "У цьому розгортанні показується до {applie
 msgid "This deployment shows up to {applied} nodes."
 msgstr "У цьому розгортанні показується до {applied} вузлів."
 
-#: src/portal/routes/ParticipantPostConversation.tsx:233
+#: src/portal/routes/ParticipantPostConversation.tsx:240
 msgid "This email is already in the list."
 msgstr "This email is already in the list."
 
@@ -16266,7 +16267,8 @@ msgid "This puts the account on dembrane-managed billing: no automatic Mollie ch
 msgstr "Це переводить обліковий запис на білінг під керуванням dembrane: жодних автоматичних списань Mollie чи автоматичного завершення строку дії."
 
 #. js-lingui-explicit-id
-#: src/portal/routes/ParticipantSharedReceipt.tsx:177
+#: src/portal/routes/ParticipantSharedReceipt.tsx:194
+#: src/portal/routes/ParticipantSharedReceipt.tsx:271
 msgid "participant.receipt.shared.unavailable"
 msgstr "Цей підсумок недоступний."
 
@@ -16459,7 +16461,7 @@ msgstr "Тікет #{number} надіслано."
 msgid "Tickets"
 msgstr "Тікети"
 
-#: src/routes/project/CreateProjectRoute.tsx:746
+#: src/routes/project/CreateProjectRoute.tsx:842
 #: src/routes/admin/AdminSettingsRoute.tsx:1282
 #: src/routes/admin/AdminSettingsRoute.tsx:2309
 #: src/routes/admin/AdminSettingsRoute.tsx:2731
@@ -17459,7 +17461,7 @@ msgstr "Використання відстежується для вашої о
 msgid "Usage this cycle"
 msgstr "Використання за цей цикл"
 
-#: src/routes/auth/Login.tsx:738
+#: src/routes/auth/Login.tsx:745
 msgid "Use a different email"
 msgstr "Використати іншу пошту"
 
@@ -17483,7 +17485,7 @@ msgstr "Використовуйте італійську для чату, зв�
 msgid "Use latest results"
 msgstr "Використати останні результати"
 
-#: src/routes/auth/Login.tsx:750
+#: src/routes/auth/Login.tsx:757
 msgid "Use my password instead"
 msgstr "Натомість використати пароль"
 
@@ -17643,7 +17645,7 @@ msgstr "Verify"
 msgid "Verify"
 msgstr "Verify"
 
-#: src/routes/auth/Login.tsx:686
+#: src/routes/auth/Login.tsx:693
 msgid "Verify code"
 msgstr "Verify code"
 
@@ -17698,7 +17700,7 @@ msgid "View results"
 msgstr "Переглянути результати"
 
 #. js-lingui-explicit-id
-#: src/portal/routes/ParticipantPostConversation.tsx:597
+#: src/portal/routes/ParticipantPostConversation.tsx:620
 msgid "participant.finish.view_receipt"
 msgstr "Переглянути свій підсумок"
 
@@ -17828,7 +17830,7 @@ msgstr "Стежте за записами наживо, процесом роз
 msgid "Watch the walkthrough for an introduction to organisations, workspaces and projects."
 msgstr "Перегляньте відео, щоб познайомитися з організаціями, робочими просторами та проєктами."
 
-#: src/portal/preview/fixtures.ts:59
+#: src/portal/preview/fixtures.ts:76
 msgid "We all agreed to try it this summer."
 msgstr "Ми всі погодилися спробувати це влітку."
 
@@ -17898,7 +17900,7 @@ msgstr "Не вдалося завантажити ваші очікувані �
 msgid "We couldn't update your payment method. Your old one is still active. Please try again."
 msgstr "Не вдалося оновити ваш спосіб оплати. Старий спосіб досі активний. Будь ласка, спробуйте ще раз."
 
-#: src/portal/preview/fixtures.ts:71
+#: src/portal/preview/fixtures.ts:88
 msgid "We cross there every morning with the children."
 msgstr "Ми переходимо там щоранку з дітьми."
 
@@ -17914,7 +17916,7 @@ msgstr "Ми отримали попередню версію цієї відп�
 msgid "We got your earlier version of this ticket. Send again to send this version as a new ticket."
 msgstr "Ми отримали попередню версію цього запиту. Надішліть ще раз, щоб надіслати цю версію як новий запит."
 
-#: src/portal/preview/fixtures.ts:83
+#: src/portal/preview/fixtures.ts:100
 msgid "We keep it in my shed and pass the key around."
 msgstr "Ми тримаємо її в моєму сараї та передаємо ключ."
 
@@ -17922,7 +17924,7 @@ msgstr "Ми тримаємо її в моєму сараї та передає�
 msgid "We replied"
 msgstr "Ми відповіли"
 
-#: src/routes/auth/Login.tsx:429
+#: src/routes/auth/Login.tsx:436
 msgid "We sent a new code to {codeEmail}."
 msgstr "Ми надіслали новий код на {codeEmail}."
 
@@ -17934,7 +17936,7 @@ msgstr "Ми надіслали нове посилання для підтве�
 msgid "We sent a new verification link. You can send another in {wait} seconds."
 msgstr "Ми надіслали нове посилання для підтвердження. Ви зможете надіслати ще одне через {wait} с."
 
-#: src/routes/auth/Login.tsx:561
+#: src/routes/auth/Login.tsx:568
 msgid "We sent a six-digit code to {codeEmail}."
 msgstr "Ми надіслали шестизначний код на {codeEmail}."
 
@@ -17954,7 +17956,7 @@ msgstr "Ми налаштовуємо проєкт, підтримуємо ва�
 msgid "We still couldn't charge your method. Update it and try again."
 msgstr "Усе ще не вдалося списати кошти. Оновіть спосіб оплати та спробуйте знову."
 
-#: src/portal/routes/ParticipantPostConversation.tsx:474
+#: src/portal/routes/ParticipantPostConversation.tsx:481
 msgid "We will only send you a message if your host generates a report, we never share your details with anyone. You can opt out at any time."
 msgstr "We will only send you a message if your host generates a report, we never share your details with anyone. You can opt out at any time."
 
@@ -17971,7 +17973,7 @@ msgstr "Нам дуже хочеться дізнатися, як ви кори�
 msgid "participant.test.microphone.description"
 msgstr "We'll test your microphone to ensure the best experience for everyone in the session."
 
-#: src/routes/onboarding/OnboardingRoute.tsx:776
+#: src/routes/onboarding/OnboardingRoute.tsx:787
 msgid "We've added organisations so you can organise projects and share them with colleagues. Everything you had before is still here. We just need a name for your organisation."
 msgstr "Ми додали організації, щоб ви могли впорядковувати проєкти та ділитися ними з колегами. Усе, що у вас було раніше, на місці. Залишилося лише вказати назву вашої організації."
 
@@ -18013,24 +18015,24 @@ msgstr "Вебхуки доступні в платних тарифах"
 msgid "Webhooks come with a paid plan."
 msgstr "Вебхуки доступні на платному тарифі."
 
-#: src/routes/onboarding/OnboardingRoute.tsx:181
-#: src/routes/auth/Login.tsx:493
+#: src/routes/onboarding/OnboardingRoute.tsx:182
+#: src/routes/auth/Login.tsx:500
 #: src/portal/components/conversation/ConversationMessages.tsx:115
 #: src/features/sidebar/views/project/ProjectPortalView.tsx:29
 msgid "Welcome"
 msgstr "Welcome"
 
-#: src/routes/auth/Login.tsx:166
-#: src/routes/auth/Login.tsx:261
+#: src/routes/auth/Login.tsx:167
+#: src/routes/auth/Login.tsx:268
 msgid "Welcome back"
 msgstr "Welcome back"
 
-#: src/routes/onboarding/OnboardingRoute.tsx:730
+#: src/routes/onboarding/OnboardingRoute.tsx:741
 msgid "Welcome back, {displayName}"
 msgstr "З поверненням, {displayName}"
 
-#: src/routes/onboarding/OnboardingRoute.tsx:727
-#: src/routes/auth/Login.tsx:166
+#: src/routes/onboarding/OnboardingRoute.tsx:738
+#: src/routes/auth/Login.tsx:167
 msgid "Welcome to dembrane"
 msgstr "Ласкаво просимо до dembrane"
 
@@ -18046,8 +18048,8 @@ msgstr "Welcome to dembrane!"
 msgid "Welcome to Overview Mode! I have summaries of all your conversations loaded. Ask me about patterns, themes, and insights across your data. For exact quotes, start a new chat in Specific Context mode."
 msgstr "Ласкаво просимо в режим Огляду! Я завантажив підсумки всіх ваших розмов. Запитуйте мене про закономірності, теми та висновки у ваших даних. Для точних цитат розпочніть нову бесіду в режимі Конкретного Контексту."
 
-#: src/routes/onboarding/OnboardingRoute.tsx:725
-#: src/routes/onboarding/OnboardingRoute.tsx:732
+#: src/routes/onboarding/OnboardingRoute.tsx:736
+#: src/routes/onboarding/OnboardingRoute.tsx:743
 msgid "Welcome, {displayName}"
 msgstr "Вітаємо, {displayName}"
 
@@ -18067,7 +18069,7 @@ msgstr "Що ти змінив?"
 msgid "What do you need help with?"
 msgstr "З чим вам потрібна допомога?"
 
-#: src/routes/onboarding/OnboardingRoute.tsx:607
+#: src/routes/onboarding/OnboardingRoute.tsx:618
 msgid "What do you plan to use dembrane for?"
 msgstr "Для чого ви плануєте використовувати dembrane?"
 
@@ -18104,7 +18106,7 @@ msgstr "Що це таке?"
 msgid "What participants will see"
 msgstr "Що побачать учасники"
 
-#: src/routes/onboarding/OnboardingRoute.tsx:629
+#: src/routes/onboarding/OnboardingRoute.tsx:640
 msgid "What problem are you trying to solve with dembrane?"
 msgstr "Яку проблему ви хочете вирішити за допомогою dembrane?"
 
@@ -18308,7 +18310,7 @@ msgstr "Хто може бачити цей проєкт і співпрацюв
 msgid "Who can see it"
 msgstr "Хто може бачити"
 
-#: src/routes/project/CreateProjectRoute.tsx:646
+#: src/routes/project/CreateProjectRoute.tsx:742
 #: src/components/project/ProjectSharingModal.tsx:283
 msgid "Who can see this project?"
 msgstr "Хто може бачити цей проєкт?"
@@ -18321,7 +18323,7 @@ msgstr "Хто є стейкхолдером та як вони пов'язан�
 msgid "Who is hosting this project?"
 msgstr "Хто організовує цей проєкт?"
 
-#: src/portal/preview/fixtures.ts:86
+#: src/portal/preview/fixtures.ts:103
 msgid "Who looks after the new park?"
 msgstr "Хто доглядає за новим парком?"
 
@@ -18352,7 +18354,7 @@ msgstr "will be included in your report"
 msgid "wish"
 msgstr "побажання"
 
-#: src/routes/onboarding/OnboardingRoute.tsx:619
+#: src/routes/onboarding/OnboardingRoute.tsx:630
 msgid "With external clients"
 msgstr "Із зовнішніми клієнтами"
 
@@ -18392,7 +18394,7 @@ msgstr "Вилучено з аналізу"
 msgid "Withdrawn from the analysis."
 msgstr "Вилучено з аналізу."
 
-#: src/routes/onboarding/OnboardingRoute.tsx:614
+#: src/routes/onboarding/OnboardingRoute.tsx:625
 msgid "Within my organisation"
 msgstr "У моїй організації"
 
@@ -18417,7 +18419,7 @@ msgstr "триває"
 msgid "Working on your answer..."
 msgstr "Працюємо над відповіддю..."
 
-#: src/routes/project/CreateProjectRoute.tsx:725
+#: src/routes/project/CreateProjectRoute.tsx:821
 #: src/routes/admin/AdminSettingsRoute.tsx:1388
 #: src/routes/admin/AdminSettingsRoute.tsx:1936
 #: src/features/support/parts.tsx:146
@@ -18589,8 +18591,8 @@ msgstr "Неправильна мова або тон"
 msgid "Wrong sources"
 msgstr "Неправильні джерела"
 
-#: src/routes/onboarding/OnboardingRoute.tsx:583
-#: src/routes/onboarding/OnboardingRoute.tsx:597
+#: src/routes/onboarding/OnboardingRoute.tsx:594
+#: src/routes/onboarding/OnboardingRoute.tsx:608
 msgid "Yes"
 msgstr "Так"
 
@@ -18640,12 +18642,12 @@ msgstr "У вас тариф Free. Поки що немає платежів д�
 msgid "You are the data owner"
 msgstr "Ви є власником даних"
 
-#: src/routes/onboarding/OnboardingRoute.tsx:819
+#: src/routes/onboarding/OnboardingRoute.tsx:830
 #: src/components/organisation/CreateOrganisationModal.tsx:226
 msgid "You can change this anytime in settings."
 msgstr "Ви можете змінити це будь-коли в налаштуваннях."
 
-#: src/routes/project/CreateProjectRoute.tsx:647
+#: src/routes/project/CreateProjectRoute.tsx:743
 msgid "You can change this later in project settings."
 msgstr "Ви можете змінити це пізніше в налаштуваннях проєкту."
 
@@ -18702,7 +18704,7 @@ msgstr "Тепер можна спробувати ще раз."
 msgid "You can't create a workspace yet"
 msgstr "Ви ще не можете створити робочий простір"
 
-#: src/routes/project/CreateProjectRoute.tsx:419
+#: src/routes/project/CreateProjectRoute.tsx:503
 msgid "You can't create projects in this workspace."
 msgstr "Ви не можете створювати проєкти в цьому робочому просторі."
 
@@ -18799,7 +18801,7 @@ msgstr "Ви ще не приєдналися до жодного робочог
 msgid "You left the workspace"
 msgstr "Ви покинули робочий простір"
 
-#: src/routes/auth/Login.tsx:465
+#: src/routes/auth/Login.tsx:472
 msgid "You must login with the same provider you used to sign up. If you face any issues, please contact support."
 msgstr "You must login with the same provider you used to sign up. If you face any issues, please contact support."
 
@@ -18815,7 +18817,7 @@ msgstr "Щоб відкрити цей робочий простір, вам п�
 msgid "You seem to be offline, please check your internet connection"
 msgstr "You seem to be offline, please check your internet connection"
 
-#: src/portal/preview/fixtures.ts:79
+#: src/portal/preview/fixtures.ts:96
 msgid "You stand in the rain for twenty minutes."
 msgstr "Ви стоїте під дощем двадцять хвилин."
 
@@ -18853,11 +18855,11 @@ msgstr "Вас буде додано як адміністратора до {0} 
 msgid "You'll be added as an admin to {singleName}. It'll appear in your sidebar right after."
 msgstr "Вас буде додано як адміністратора до {singleName}. Він одразу з'явиться на вашій бічній панелі."
 
-#: src/routes/onboarding/OnboardingRoute.tsx:841
+#: src/routes/onboarding/OnboardingRoute.tsx:852
 msgid "You'll find all your projects waiting for you."
 msgstr "Усі ваші проєкти вже чекають на вас."
 
-#: src/routes/project/CreateProjectRoute.tsx:704
+#: src/routes/project/CreateProjectRoute.tsx:800
 msgid "You'll land in a chat where dembrane helps shape the project before you collect conversations."
 msgstr "Ви потрапите в чат, де dembrane допоможе сформувати проєкт, перш ніж ви почнете збирати розмови."
 
@@ -18932,22 +18934,22 @@ msgid "You're the only admin. Promote someone else before changing your role."
 msgstr "Ви єдиний адміністратор. Призначте когось іншого перед тим, як змінювати свою роль."
 
 #. placeholder {0}: inviteOrganisations.length
-#: src/routes/onboarding/OnboardingRoute.tsx:747
+#: src/routes/onboarding/OnboardingRoute.tsx:758
 msgid "You've been invited to collaborate with {0} organisations. We'll take you in once you continue."
 msgstr "Вас запросили співпрацювати з {0} організаціями. Ви перейдете туди, щойно продовжите."
 
 #. placeholder {0}: inviteOrganisations[0]
-#: src/routes/onboarding/OnboardingRoute.tsx:741
+#: src/routes/onboarding/OnboardingRoute.tsx:752
 msgid "You've been invited to collaborate with <0>{0}</0>. We'll take you there in a moment."
 msgstr "Вас запросили співпрацювати з <0>{0}</0>. Зараз ми вас переспрямуємо."
 
 #. placeholder {0}: inviteOrganisations.length
-#: src/routes/onboarding/OnboardingRoute.tsx:765
+#: src/routes/onboarding/OnboardingRoute.tsx:776
 msgid "You've been invited to join {0} organisations. We'll take you in once you continue."
 msgstr "Вас запросили приєднатися до {0} організацій. Ми переведемо вас туди, щойно ви продовжите."
 
 #. placeholder {0}: inviteOrganisations[0]
-#: src/routes/onboarding/OnboardingRoute.tsx:759
+#: src/routes/onboarding/OnboardingRoute.tsx:770
 msgid "You've been invited to join <0>{0}</0>. We'll take you there in a moment."
 msgstr "Вас запросили приєднатися до <0>{0}</0>. Зараз ми переведемо вас туди."
 
@@ -19001,7 +19003,7 @@ msgstr "Ваш доступ до {0} завершився {1}."
 msgid "Your account can be signed in on up to two devices. Choose one to sign out so you can continue here."
 msgstr "У ваш обліковий запис можна ввійти щонайбільше на двох пристроях. Виберіть пристрій, на якому завершити сеанс, щоб продовжити тут."
 
-#: src/routes/auth/Login.tsx:285
+#: src/routes/auth/Login.tsx:292
 msgid "Your active devices changed. Choose a device again."
 msgstr "Ваші активні пристрої змінилися. Виберіть пристрій знову."
 
@@ -19009,7 +19011,7 @@ msgstr "Ваші активні пристрої змінилися. Вибер�
 msgid "Your agent will open dembrane and ask your permission before it can read anything."
 msgstr "Ваш агент відкриє dembrane і попросить у вас дозвіл перед тим, як щось прочитати."
 
-#: src/routes/onboarding/OnboardingRoute.tsx:635
+#: src/routes/onboarding/OnboardingRoute.tsx:646
 msgid "Your answer"
 msgstr "Ваша відповідь"
 
@@ -19047,7 +19049,7 @@ msgid "Your details"
 msgstr "Ваші дані"
 
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:332
-#: src/routes/project/CreateProjectRoute.tsx:391
+#: src/routes/project/CreateProjectRoute.tsx:475
 msgid "Your draft won't be saved."
 msgstr "Вашу чернетку не буде збережено."
 
@@ -19067,7 +19069,7 @@ msgstr "Ваші зміни в цьому посібнику буде втрач
 msgid "Your email is not verified yet. Check your inbox for the verification link."
 msgstr "Вашу електронну пошту ще не підтверджено. Перевірте вхідні та перейдіть за посиланням для підтвердження."
 
-#: src/routes/auth/Login.tsx:498
+#: src/routes/auth/Login.tsx:505
 msgid "Your email is verified. Log in to continue."
 msgstr "Вашу електронну пошту підтверджено. Увійдіть, щоб продовжити."
 
@@ -19133,11 +19135,11 @@ msgstr "Your name"
 msgid "Your organisation is on the free plan by default. One plan covers every workspace, billed per seat once you upgrade."
 msgstr "Ваша організація за замовчуванням на тарифі Free. Один тариф діє на кожен робочий простір, оплата за користувача після оновлення тарифу."
 
-#: src/routes/onboarding/OnboardingRoute.tsx:770
+#: src/routes/onboarding/OnboardingRoute.tsx:781
 msgid "Your organisation is waiting for you. Click continue to join."
 msgstr "Ваша організація чекає на вас. Натисніть «Продовжити», щоб приєднатися."
 
-#: src/routes/onboarding/OnboardingRoute.tsx:822
+#: src/routes/onboarding/OnboardingRoute.tsx:833
 #: src/components/organisation/CreateOrganisationModal.tsx:227
 msgid "Your organisation or company"
 msgstr "Ваша організація або компанія"
@@ -19225,11 +19227,11 @@ msgid "Your recording, {0}"
 msgstr "Ваш запис, {0}"
 
 #. js-lingui-explicit-id
-#: src/portal/routes/ParticipantPostConversation.tsx:352
+#: src/portal/routes/ParticipantPostConversation.tsx:359
 msgid "participant.finish.recorded"
 msgstr "Вашу відповідь записано."
 
-#: src/portal/routes/ParticipantPostConversation.tsx:358
+#: src/portal/routes/ParticipantPostConversation.tsx:365
 msgid "Your response has been recorded. You may now close this tab. You may also share the QR code so others can contribute, or record another conversation."
 msgstr "Вашу відповідь записано. Тепер ви можете закрити цю вкладку. Ви також можете поділитися QR-кодом, щоб інші могли долучитися, або записати ще одну розмову."
 
@@ -19245,7 +19247,7 @@ msgstr "Ваш сеанс завершився. Увійдіть знову, щ�
 #~ msgid "Your view has been created. Please wait as we process and analyse the data."
 #~ msgstr "Your view has been created. Please wait as we process and analyse the data."
 
-#: src/routes/onboarding/OnboardingRoute.tsx:753
+#: src/routes/onboarding/OnboardingRoute.tsx:764
 msgid "Your workspace is waiting for you. Click continue to collaborate."
 msgstr "Ваш робочий простір чекає на вас. Натисніть «Продовжити», щоб розпочати співпрацю."
 

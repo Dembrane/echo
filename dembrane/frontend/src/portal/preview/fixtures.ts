@@ -8,6 +8,8 @@ import {
 	type ReceiptKind,
 	type ReceiptPlanEntry,
 	type ReceiptView,
+	type SharedReceiptItem,
+	type SharedReceiptView,
 } from "@/lib/api";
 import { localeForLanguage } from "@/lib/locale";
 import type {
@@ -15,10 +17,25 @@ import type {
 	PreviewMessage,
 	PreviewScreen,
 } from "@/lib/portalPreview/protocol";
+import type { PopcornMapView } from "@/portal/components/map/types";
 
 /** The made-up conversation every preview screen reads. */
 export const PREVIEW_CONVERSATION_ID = "preview";
 const RECEIPT_KEY = ["verify", "receipt", PREVIEW_CONVERSATION_ID];
+/** The made-up receipt's share token: its read-only page and its map read under it. */
+export const PREVIEW_SHARE_TOKEN = "preview";
+const sharedKey = (projectId: string) => [
+	"verify",
+	"receipt-shared",
+	projectId,
+	PREVIEW_SHARE_TOKEN,
+];
+const mapKey = (projectId: string) => [
+	"verify",
+	"receipt-map",
+	projectId,
+	PREVIEW_SHARE_TOKEN,
+];
 
 /** Where a screen opens inside the preview's own router. */
 export function previewEntry(
@@ -199,9 +216,88 @@ export function previewReceipt(message: PreviewMessage): ReceiptView {
 		markdown: "",
 		plan,
 		seq: 1,
-		share_token: "preview",
+		share_token: PREVIEW_SHARE_TOKEN,
 		title_max: 60,
 		upgrade: { due: false, state: null },
+	};
+}
+
+/** The made-up receipt as its share link reads it: approved cards only, no who took part. */
+export function previewSharedReceipt(
+	message: PreviewMessage,
+): SharedReceiptView {
+	const { items } = previewReceipt({ ...message, screen: "receipt" });
+	return {
+		checked_at: new Date().toISOString(),
+		items: items.flatMap((i): SharedReceiptItem[] => {
+			switch (i.block) {
+				case "title":
+					return [{ block: "title", id: i.id, text: i.text }];
+				case "summary":
+					return [{ block: "summary", id: i.id, label: i.label, text: i.text }];
+				case "popcorn":
+					return [
+						{
+							block: "popcorn",
+							id: i.id,
+							kind: i.kind,
+							phrase: i.phrase,
+							quote: i.quote,
+						},
+					];
+				default:
+					return [];
+			}
+		}),
+		language: message.project.language,
+		markdown: "",
+	};
+}
+
+const MAP_KINDS = Object.keys(EXAMPLE_POPCORNS) as ReceiptKind[];
+
+/**
+ * The project's map in the preview: a dozen Popcorns, four of them the made-up receipt's
+ * (the host's kinds, first in receipt order), on one spanning tree. Only the example
+ * popcorns' words, so the preview adds nothing to translate: once a kind's phrase is on
+ * the map, its quote stands in as the next phrase of that kind.
+ */
+export function previewMap({ project }: PreviewMessage): PopcornMapView {
+	const kinds = project.receipt_template.popcorns.kinds;
+	const date = new Date().toISOString().slice(0, 10);
+	const used = new Set<string>();
+	const node = (n: number, kind: ReceiptKind, mine: boolean) => {
+		const example = examplePopcorn(kind);
+		const phrase = used.has(example.phrase) ? example.quote : example.phrase;
+		used.add(phrase);
+		return {
+			date,
+			id: `n${String(n).padStart(2, "0")}`,
+			kind,
+			mine,
+			phrase,
+			quote: mine && phrase !== example.quote ? example.quote : null,
+		};
+	};
+	// Yours first, so they keep the receipt's words; spread through the map by id.
+	const mine = [0, 1, 2, 3].map((m) =>
+		node(m * 3, kinds[m % kinds.length], true),
+	);
+	const others = [1, 2, 4, 5, 7, 8, 10, 11].map((n, o) =>
+		node(n, MAP_KINDS[o % MAP_KINDS.length], false),
+	);
+	const nodes = [...mine, ...others].sort((a, b) => a.id.localeCompare(b.id));
+	return {
+		capped: false,
+		// A binary tree over the ids: n - 1 edges, distances spread over 0.15 to 0.6.
+		edges: nodes.slice(1).map((n, i) => ({
+			distance: 0.15 + (((i + 1) * 7) % 10) / 20,
+			source: nodes[Math.floor(i / 2)].id,
+			target: n.id,
+		})),
+		focus: mine[0].id,
+		nodes,
+		scope: "project",
 	};
 }
 
@@ -283,6 +379,17 @@ export function seedPreview(
 	if (project.is_verify_enabled)
 		client.setQueryData(RECEIPT_KEY, previewReceipt(message));
 	else client.removeQueries({ exact: true, queryKey: RECEIPT_KEY });
+	// With Popcorns on, the receipt screen offers "See the map": its read-only receipt and
+	// its map are the made-up receipt's.
+	if (
+		project.is_verify_enabled &&
+		previewPlan(message).some((p) => p.block === "popcorns")
+	) {
+		client.setQueryData(sharedKey(projectId), previewSharedReceipt(message));
+		client.setQueryData(mapKey(projectId), previewMap(message));
+	} else
+		for (const queryKey of [sharedKey(projectId), mapKey(projectId)])
+			client.removeQueries({ exact: true, queryKey });
 }
 
 /**
@@ -386,6 +493,8 @@ export function previewAnswer(
 				PREVIEW_CONVERSATION_ID,
 			],
 			[receiptPath]: RECEIPT_KEY,
+			"/verify/receipt/shared": sharedKey(projectId),
+			"/verify/receipt/shared/map": mapKey(projectId),
 		};
 		return reads[path] ? read(reads[path]) : undefined;
 	}

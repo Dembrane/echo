@@ -12,15 +12,18 @@ import {
 	within,
 } from "@testing-library/react";
 import { type ReactNode, StrictMode } from "react";
-import { MemoryRouter, Route, Routes } from "react-router";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
-import { getReceipt } from "@/lib/api";
+import { getReceipt, type ReceiptView } from "@/lib/api";
 import {
 	clearAllParticipantTokens,
 	getParticipantToken,
 	setParticipantToken,
 } from "@/lib/participantToken";
-import { ParticipantPostConversation } from "./ParticipantPostConversation";
+import {
+	ParticipantPostConversation,
+	receiptNextStep,
+} from "./ParticipantPostConversation";
 
 const projectState = vi.hoisted(() => ({
 	data: {
@@ -217,6 +220,18 @@ afterEach(() => {
 const FINISH = "/p-1/conversation/c-1/finish";
 const RECEIPT = `${FINISH}?step=receipt`;
 
+/** Where "See the map" lands, with what it carried. */
+const MapProbe = () => {
+	const location = useLocation();
+	return (
+		<div
+			data-testid="map-probe"
+			data-path={`${location.pathname}${location.search}`}
+			data-own={String((location.state as { own?: boolean } | null)?.own)}
+		/>
+	);
+};
+
 const finish = (path = FINISH): ReactNode => (
 	<QueryClientProvider
 		client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
@@ -229,6 +244,8 @@ const finish = (path = FINISH): ReactNode => (
 							path="/:projectId/conversation/:conversationId/finish"
 							element={<ParticipantPostConversation />}
 						/>
+						{/* useI18nNavigate puts the language in front. */}
+						<Route path="*" element={<MapProbe />} />
 					</Routes>
 				</MemoryRouter>
 			</MantineProvider>
@@ -426,9 +443,13 @@ it("the receipt dock gives Share, Save and Edit equal room, each with its label"
 		const text = within(button).getByText(label);
 		expect(text.className).not.toContain("sr-only");
 	}
+	// The approved Popcorn makes the map the pill; Record another steps aside.
 	expect(
 		within(bar).getByTestId("portal-finish-record-another-button").dataset
 			.variant,
+	).toBe("subtle");
+	expect(
+		(await within(bar).findByTestId("portal-map-entry-button")).dataset.variant,
 	).toBe("filled");
 });
 
@@ -626,4 +647,80 @@ it("starts a popcorn's quote where its highlighted phrase's text starts", async 
 	const quote = within(item("p1")).getByText("“We need somewhere to sit”");
 	expect(phrase.className).toContain("px-2");
 	expect(quote.className).toContain("ps-2");
+});
+
+it("receiptNextStep offers the map only for an approved Popcorn with a share token", () => {
+	const view = server.view() as unknown as Pick<
+		ReceiptView,
+		"items" | "share_token"
+	>;
+	expect(receiptNextStep("p-1")).toEqual({
+		kind: "record_another",
+		to: "/p-1/start",
+	});
+	expect(receiptNextStep("p-1", view)).toEqual({
+		kind: "map",
+		to: "/p-1/receipt?k=share-token&view=map",
+	});
+	const pending = {
+		...view,
+		items: view.items.filter(
+			(i) => i.block !== "popcorn" || i.status !== "approved",
+		),
+	};
+	expect(receiptNextStep("p-1", pending).kind).toBe("record_another");
+	expect(receiptNextStep("p-1", { ...view, share_token: "" }).kind).toBe(
+		"record_another",
+	);
+});
+
+it("with an approved Popcorn, the receipt's pill opens the map as the participant's own", async () => {
+	server.s.exists = true;
+	renderFinish(RECEIPT);
+	const bar = await screen.findByTestId("portal-finish-bar");
+	const pill = await within(bar).findByTestId("portal-map-entry-button");
+	expect(pill.textContent).toBe("See the map");
+	// The address holds the share token: a button, never an href.
+	expect(pill.tagName).toBe("BUTTON");
+	expect(pill.getAttribute("href")).toBeNull();
+	const record = within(bar).getByTestId("portal-finish-record-another-button");
+	expect(record.getAttribute("href")).toContain("/p-1/start");
+	expect(
+		record.compareDocumentPosition(pill) & Node.DOCUMENT_POSITION_FOLLOWING,
+	).toBeTruthy();
+	expect(screen.queryByTestId("portal-start-project-link")).toBeNull();
+
+	fireEvent.click(pill);
+	const probe = await screen.findByTestId("map-probe");
+	expect(probe.dataset.path).toMatch(
+		/^(\/[a-z]{2}(-[A-Z]{2})?)?\/p-1\/receipt\?k=share-token&view=map$/,
+	);
+	expect(probe.dataset.own).toBe("true");
+});
+
+it("without a Popcorn, the receipt step keeps Record another and offers the quiet start link", async () => {
+	server.s.exists = true;
+	projectState.data.is_dembrane_event_cta_enabled = true;
+	server.s.items = server.s.items.filter((i) => i.block !== "popcorn");
+	renderFinish(RECEIPT);
+	const bar = await screen.findByTestId("portal-finish-bar");
+	const link = await within(bar).findByTestId("portal-start-project-link");
+	expect(link.tagName).toBe("BUTTON");
+	expect(link.textContent).toBe("Start a dembrane project from your receipt");
+	expect(within(bar).getByTestId("portal-finish-event-cta")).toBeTruthy();
+	expect(
+		within(bar).getByTestId("portal-finish-record-another-button").dataset
+			.variant,
+	).toBe("filled");
+	expect(within(bar).queryByTestId("portal-map-entry-button")).toBeNull();
+});
+
+it("the quiet start link follows the host's dembrane offer switch", async () => {
+	server.s.exists = true;
+	server.s.items = server.s.items.filter((i) => i.block !== "popcorn");
+	renderFinish(RECEIPT);
+	await screen.findByTestId("portal-finish-share-button");
+	await new Promise((r) => setTimeout(r, 0));
+	expect(screen.queryByTestId("portal-start-project-link")).toBeNull();
+	expect(screen.queryByTestId("portal-finish-event-cta")).toBeNull();
 });

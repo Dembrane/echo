@@ -24,12 +24,16 @@ import { type FilePart, generateText, Output, type TextPart } from "ai";
 import type { z } from "zod";
 import { DEFAULT_TOPIC_KEY, defaultTopicPrompt } from "./defaults";
 import { RECEIPT_KEY } from "./receipt/model";
+import type { PhraseVectors } from "./receipt/vectors";
 import { type ArtifactRow, type VerifyStorage, verifyStorage } from "./storage";
 
 export type VerifyDeps = Pick<
   ConversationsDeps,
   "db" | "access" | "audio" | "audioUrls" | "models" | "tokens" | "limiter" | "logger" | "now"
->;
+> & {
+  /** Popcorn phrase vectors for the map; without it the map draws the distance-1 chain. */
+  readonly vectors?: PhraseVectors;
+};
 
 export interface TopicView {
   key: string;

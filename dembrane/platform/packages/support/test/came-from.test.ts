@@ -335,6 +335,7 @@ describe("every dashboard path is named for staff", () => {
     "/projects/new",
     "/register",
     "/request-password-reset",
+    "/start/receipt",
     "/verify-email",
     "/w/:workspaceId/projects",
     "/w/:workspaceId/projects/:projectId/",

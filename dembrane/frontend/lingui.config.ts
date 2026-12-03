@@ -13,6 +13,7 @@ const config: LinguiConfig = {
 				"<rootDir>/src/components/project/portal-editor/**",
 				"<rootDir>/src/components/project/brief/**",
 				"<rootDir>/src/components/project/advanced/**",
+				"<rootDir>/src/portal/components/map/**",
 			],
 			include: ["src"],
 			path: "<rootDir>/src/locales/{locale}",
@@ -46,6 +47,12 @@ const config: LinguiConfig = {
 				"<rootDir>/src/components/project/advanced",
 			],
 			path: "<rootDir>/src/components/project/portal-editor/locales/{locale}",
+		},
+		{
+			// The participant portal's Popcorn map: its walkthrough, controls and the start
+			// button, loaded when the map opens (src/portal/components/map/i18n.ts).
+			include: ["<rootDir>/src/portal/components/map"],
+			path: "<rootDir>/src/portal/components/map/locales/{locale}",
 		},
 		{
 			// The friendly message for every error code, loaded with the first error a

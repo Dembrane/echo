@@ -22,6 +22,21 @@ it("removes the share token from every URL the event carries", () => {
 	expect(out).toContain(CLEAN);
 });
 
+it("removes the share token from a heatmap's page-URL key", () => {
+	const page =
+		"https://portal.dembrane.com/en-US/p-1/receipt?k=r1.secret&view=map";
+	const points = [{ target_fixed: false, type: "click", x: 0.5, y: 0.2 }];
+	const event = {
+		event: "$$heatmap",
+		properties: { $heatmap_data: { [page]: points } },
+	} as unknown as CaptureResult;
+	expect(stripShareToken(event)?.properties).toEqual({
+		$heatmap_data: {
+			"https://portal.dembrane.com/en-US/p-1/receipt?view=map": points,
+		},
+	});
+});
+
 it("leaves other URLs and values as they are", () => {
 	const keep = "https://portal.dembrane.com/en-US/p-1/start?k=1";
 	const event = {

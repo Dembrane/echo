@@ -10,7 +10,7 @@ import {
 } from "@dembrane/accounts";
 import { agentAccessRoutes } from "@dembrane/agent-access";
 import { agenticRoutes } from "@dembrane/agentic";
-import { analysisRoutes, analysisRuntime, clientOf } from "@dembrane/analysis";
+import { AnalysisStore, analysisRoutes, analysisRuntime, clientOf } from "@dembrane/analysis";
 import { posthogCapture } from "@dembrane/analytics";
 import { AUTH_CLIENT_IP_HEADER } from "@dembrane/auth";
 import { billingRoutes, mollieWebhookRoutes } from "@dembrane/billing";
@@ -59,7 +59,7 @@ import { FilesystemStorage, localStorageHandler } from "@dembrane/storage";
 import { limitedAgentTicket, supportRoutes } from "@dembrane/support";
 import { confirmOrgName, queueSink, tenancyRoutes } from "@dembrane/tenancy";
 import { trainingRoutes } from "@dembrane/training";
-import { verifyRoutes } from "@dembrane/verify";
+import { phraseVectors, verifyRoutes } from "@dembrane/verify";
 import { webhookRoutes } from "@dembrane/webhooks";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
@@ -324,7 +324,13 @@ export function buildApp(deps: Deps) {
     capture: posthogCapture(deps.config.http.dashboardUrl, deps.logger),
   };
   app.route("/", conversationRoutes(conversations));
-  app.route("/", verifyRoutes(conversations));
+  app.route(
+    "/",
+    verifyRoutes({
+      ...conversations,
+      vectors: phraseVectors({ store: new AnalysisStore(clientOf(deps.db)), embedder }),
+    }),
+  );
   app.route(
     "/",
     privacyRoutes({ ...deps, audioKeyOf: (path) => conversations.audioUrls.keyOf(path) }),

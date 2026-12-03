@@ -168,7 +168,7 @@ msgstr "Schede da verificare"
 #~ msgid "Change the key terms in the project brief"
 #~ msgstr "Modifica i termini chiave nel brief del progetto"
 
-#: src/components/project/brief/ProjectBriefRoute.tsx:74
+#: src/components/project/brief/ProjectBriefRoute.tsx:76
 msgid "Change the privacy settings in the portal editor"
 msgstr "Modifica le impostazioni della privacy nell'editor del portale"
 
@@ -281,7 +281,7 @@ msgid "English"
 msgstr "English"
 
 #: src/components/project/portal-editor/PortalEditorRoute.tsx:59
-#: src/components/project/brief/ProjectBriefRoute.tsx:83
+#: src/components/project/brief/ProjectBriefRoute.tsx:89
 #: src/components/project/advanced/ProjectAdvancedRoute.tsx:74
 msgid "Error loading project"
 msgstr "Error loading project"
@@ -527,6 +527,10 @@ msgstr "Un solo esempio non può mostrare cosa Explore prende da altre conversaz
 msgid "Only workspace admins can manage project automation."
 msgstr "Solo gli amministratori dello spazio di lavoro possono gestire l'automazione del progetto."
 
+#: src/components/project/brief/ReceiptOriginLink.tsx:39
+msgid "Open the receipt"
+msgstr "Apri la ricevuta"
+
 #: src/components/project/portal-editor/sections/about.tsx:101
 #~ msgid "Optional field on the start page"
 #~ msgstr "Optional field on the start page"
@@ -588,7 +592,7 @@ msgstr "Privacy"
 msgid "Privacy card"
 msgstr "Scheda privacy"
 
-#: src/components/project/brief/ProjectBriefRoute.tsx:60
+#: src/components/project/brief/ProjectBriefRoute.tsx:62
 msgid "Project brief"
 msgstr "Brief del progetto"
 
@@ -775,6 +779,10 @@ msgstr "This page is shown after the participant has completed the conversation.
 msgid "This page is shown to participants when they start a conversation after they successfully complete the tutorial."
 msgstr "This page is shown to participants when they start a conversation after they successfully complete the tutorial."
 
+#: src/components/project/brief/ReceiptOriginLink.tsx:30
+msgid "This project started from a receipt."
+msgstr "Questo progetto è iniziato da una ricevuta."
+
 #: src/components/project/portal-editor/sections/explore.tsx:174
 msgid "This prompt guides how the AI responds to participants. Customize it to shape the type of feedback or engagement you want to encourage."
 msgstr "This prompt guides how the AI responds to participants. Customize it to shape the type of feedback or engagement you want to encourage."
@@ -866,7 +874,7 @@ msgstr "Cosa richiede il campo"
 msgid "What the start screen asks, and how conversations get their titles."
 msgstr "Cosa chiede la schermata iniziale e come le conversazioni ricevono il titolo."
 
-#: src/components/project/brief/ProjectBriefRoute.tsx:63
+#: src/components/project/brief/ProjectBriefRoute.tsx:65
 msgid "What this project is about. dembrane reads it for transcripts, summaries, chats and reports."
 msgstr "Di cosa parla questo progetto. dembrane lo legge per trascrizioni, riassunti, chat e report."
 

@@ -1,0 +1,571 @@
+import { t } from "@lingui/core/macro";
+import { useLingui } from "@lingui/react";
+import { Trans } from "@lingui/react/macro";
+import {
+	ActionIcon,
+	Box,
+	Button,
+	Group,
+	Loader,
+	Stack,
+	Text,
+} from "@mantine/core";
+import {
+	ArrowRightIcon,
+	CornersOutIcon,
+	type Icon,
+	MagnifyingGlassMinusIcon,
+	MagnifyingGlassPlusIcon,
+	PopcornIcon,
+} from "@phosphor-icons/react";
+import { useQuery } from "@tanstack/react-query";
+import {
+	type ReactNode,
+	useCallback,
+	useLayoutEffect,
+	useMemo,
+	useRef,
+	useState,
+} from "react";
+import { useLocation } from "react-router";
+import { findGraphCenter } from "@/components/map/graph/mst";
+import { useI18nNavigate } from "@/hooks/useI18nNavigate";
+import type { ReceiptKind } from "@/lib/api";
+import { testId } from "@/lib/testUtils";
+import { KIND_ICON, kindLabel } from "@/portal/components/verify/receiptLabels";
+import { useParticipantProjectById } from "@/portal/hooks/useParticipantProjectById";
+import { getPopcornMap } from "./api";
+import {
+	type Camera,
+	centreAt,
+	fitTransform,
+	focusTransform,
+	type Size,
+	TAP_K,
+	type Tier,
+	tierOf,
+	zoomRange,
+} from "./camera";
+import { usePortalMapCatalog } from "./i18n";
+import { settleLayout } from "./layout";
+import classes from "./PopcornMap.module.css";
+import { startProjectFromReceipt } from "./paths";
+import type { PopcornMapView } from "./types";
+import { usePanZoom } from "./usePanZoom";
+
+type Step = 1 | 2;
+
+const kindIcon = (kind: ReceiptKind): Icon =>
+	(KIND_ICON as Partial<Record<string, Icon>>)[kind] ?? PopcornIcon;
+
+/** A wrapping label, so the long pill fits a phone in every language. */
+const WRAP = {
+	h: "auto",
+	py: "xs",
+	styles: { label: { whiteSpace: "normal" as const } },
+} as const;
+
+/** The map's controls that lead elsewhere. Buttons, never links: the receipt's address holds its token. */
+const useMapNav = (projectId: string, token: string) => {
+	const navigate = useI18nNavigate();
+	return {
+		receipt: () =>
+			navigate(`/${projectId}/receipt?${new URLSearchParams({ k: token })}`),
+		start: () => navigate(`/${projectId}/start`),
+	};
+};
+
+const BackToReceipt = ({ onClick }: { onClick: () => void }) => (
+	<Button
+		variant="subtle"
+		color="gray"
+		size="md"
+		onClick={onClick}
+		{...testId("portal-map-back-to-receipt")}
+	>
+		<Trans>Back to receipt</Trans>
+	</Button>
+);
+
+/**
+ * The map's last pill: start a dembrane project from this receipt, or, where the host
+ * turned dembrane's offers off, record another conversation.
+ */
+const FinishPill = ({
+	projectId,
+	token,
+	own,
+}: {
+	projectId: string;
+	token: string;
+	own: boolean;
+}) => {
+	const { i18n } = useLingui();
+	const project = useParticipantProjectById(projectId);
+	const nav = useMapNav(projectId, token);
+	if (!project.data) return null;
+	const arrow = <ArrowRightIcon size={16} weight="light" />;
+	if (project.data.is_dembrane_event_cta_enabled !== false)
+		return (
+			<Button
+				variant="filled"
+				size="md"
+				rightSection={arrow}
+				{...WRAP}
+				onClick={() =>
+					startProjectFromReceipt({
+						language: i18n.locale,
+						projectId,
+						surface: "map",
+						token,
+					})
+				}
+				{...testId("portal-map-start-project")}
+			>
+				{own ? (
+					<Trans>Start a dembrane project from your contribution</Trans>
+				) : (
+					<Trans>Start a dembrane project from this receipt</Trans>
+				)}
+			</Button>
+		);
+	if (project.data.is_conversation_allowed === false) return null;
+	return (
+		<Button
+			variant="filled"
+			size="md"
+			rightSection={arrow}
+			{...WRAP}
+			onClick={nav.start}
+			{...testId("portal-map-record")}
+		>
+			{own ? <Trans>Record another</Trans> : <Trans>Record your own</Trans>}
+		</Button>
+	);
+};
+
+const Bar = ({ children }: { children: ReactNode }) => (
+	<Box
+		bg="var(--app-background)"
+		className="border-t px-4 py-2"
+		style={{ borderColor: "var(--app-rule-color)" }}
+	>
+		<Group data-steps wrap="nowrap" gap="sm">
+			{children}
+		</Group>
+	</Box>
+);
+
+const Page = ({ children }: { children: ReactNode }) => (
+	<div
+		className="absolute inset-0 flex flex-col"
+		{...testId("portal-popcorn-map")}
+	>
+		{children}
+	</div>
+);
+
+/** The map of a project's approved Popcorns, read with a receipt's share token. */
+export function PopcornMap({
+	projectId,
+	token,
+}: {
+	projectId: string;
+	token: string;
+}) {
+	const ready = usePortalMapCatalog();
+	const location = useLocation();
+	const own = (location.state as { own?: unknown } | null)?.own === true;
+	const nav = useMapNav(projectId, token);
+	const map = useQuery({
+		queryFn: () => getPopcornMap(token, projectId),
+		queryKey: ["verify", "receipt-map", projectId, token],
+		refetchOnWindowFocus: false,
+		retry: false,
+		staleTime: 300_000,
+	});
+
+	if (!ready || map.isLoading)
+		return (
+			<Stack align="center" className="px-4 py-8">
+				<Loader size="sm" />
+			</Stack>
+		);
+
+	if (!map.data)
+		return (
+			<Page>
+				<Text
+					size="lg"
+					className="flex-1 px-4 py-8"
+					{...testId("portal-map-unavailable")}
+				>
+					<Trans>This map is not available.</Trans>
+				</Text>
+				<Bar>
+					<BackToReceipt onClick={nav.receipt} />
+				</Bar>
+			</Page>
+		);
+
+	if (map.data.nodes.length === 0)
+		return (
+			<Page>
+				<Text
+					size="lg"
+					className="flex-1 px-4 py-8"
+					{...testId("portal-map-empty")}
+				>
+					<Trans>No Popcorns on this map yet.</Trans>
+				</Text>
+				<Bar>
+					<BackToReceipt onClick={nav.receipt} />
+					<FinishPill projectId={projectId} token={token} own={own} />
+				</Bar>
+			</Page>
+		);
+
+	return (
+		<MapView view={map.data} projectId={projectId} token={token} own={own} />
+	);
+}
+
+/** Step 1's line: whose contributions these are and what the map is. */
+const OverviewCopy = ({
+	view,
+	own,
+}: {
+	view: PopcornMapView;
+	own: boolean;
+}) => {
+	if (view.scope === "own")
+		return (
+			<Trans>
+				Here you can see your contributions and how they relate to each other.
+			</Trans>
+		);
+	if (view.nodes.every((n) => n.mine))
+		return (
+			<Trans>
+				You are the first on this map. Others appear here as they add theirs.
+			</Trans>
+		);
+	return own ? (
+		<Trans>
+			Here you can see your contributions and how they relate to others.
+		</Trans>
+	) : (
+		<Trans>
+			Here you can see this receipt's contributions and how they relate to
+			others.
+		</Trans>
+	);
+};
+
+const MapView = ({
+	view,
+	projectId,
+	token,
+	own,
+}: {
+	view: PopcornMapView;
+	projectId: string;
+	token: string;
+	own: boolean;
+}) => {
+	const { i18n } = useLingui();
+	const nav = useMapNav(projectId, token);
+	const stageRef = useRef<HTMLElement>(null);
+	const worldRef = useRef<HTMLDivElement>(null);
+	const [step, setStep] = useState<Step>(1);
+	const stepRef = useRef<Step>(1);
+	stepRef.current = step;
+	const tierRef = useRef<Tier>("icon");
+	const [size, setSize] = useState<Size>({ h: 0, w: 0 });
+
+	const positions = useMemo(() => settleLayout(view.nodes, view.edges), [view]);
+	const fit = useMemo(
+		() => fitTransform(positions.values(), size, 24),
+		[positions, size],
+	);
+	const range = zoomRange(fit.k);
+	const formatDate = useMemo(() => {
+		const f = new Intl.DateTimeFormat(i18n.locale, {
+			dateStyle: "medium",
+			timeZone: "UTC",
+		});
+		return (day: string) => {
+			const d = new Date(`${day}T00:00:00Z`);
+			return Number.isNaN(d.getTime()) ? null : f.format(d);
+		};
+	}, [i18n.locale]);
+
+	// Each frame writes the camera straight to the world; React does not re-render.
+	const write = useCallback((cam: Camera) => {
+		const el = worldRef.current;
+		if (!el) return;
+		el.style.transform = `translate(${cam.x}px, ${cam.y}px) scale(${cam.k})`;
+		el.style.setProperty("--k", String(cam.k));
+		el.style.setProperty(
+			"--lines",
+			String(Math.max(1, Math.floor((132 * cam.k - 48) / 20))),
+		);
+		const tier =
+			stepRef.current === 1 ? "icon" : tierOf(cam.k, tierRef.current);
+		tierRef.current = tier;
+		el.dataset.tier = tier;
+	}, []);
+
+	const tap = (target: EventTarget | null) => {
+		const id = (target as Element | null)
+			?.closest?.("[data-node]")
+			?.getAttribute("data-node");
+		const p = id ? positions.get(id) : undefined;
+		if (!p) return false;
+		pz.animateTo(centreAt(p, TAP_K, size));
+		return true;
+	};
+
+	const pz = usePanZoom(stageRef, {
+		enabled: step === 2,
+		max: range.max,
+		min: range.min,
+		onChange: write,
+		onTap: tap,
+	});
+
+	useLayoutEffect(() => {
+		const el = stageRef.current;
+		if (!el) return;
+		const measure = () =>
+			setSize((prev) =>
+				prev.w === el.clientWidth && prev.h === el.clientHeight
+					? prev
+					: { h: el.clientHeight, w: el.clientWidth },
+			);
+		measure();
+		if (typeof ResizeObserver === "undefined") return;
+		const observer = new ResizeObserver(measure);
+		observer.observe(el);
+		return () => observer.disconnect();
+	}, []);
+
+	// Step 1 shows the whole map, re-fitted when the stage changes size. In step 2 a
+	// resize leaves the camera where the person put it.
+	useLayoutEffect(() => {
+		if (size.w === 0 || size.h === 0 || stepRef.current !== 1) return;
+		pz.set(fit);
+	}, [fit, pz, size.w, size.h]);
+
+	// A step change moves the camera: back to the whole map, or to the caller's Popcorn
+	// and its tree neighbours. The stage is read now; the size state can be a resize behind.
+	const shownStep = useRef<Step>(1);
+	// biome-ignore lint/correctness/useExhaustiveDependencies: only a step change moves the camera
+	useLayoutEffect(() => {
+		if (shownStep.current === step) return;
+		shownStep.current = step;
+		const stage = {
+			h: stageRef.current?.clientHeight ?? 0,
+			w: stageRef.current?.clientWidth ?? 0,
+		};
+		if (step === 1) {
+			pz.animateTo(fitTransform(positions.values(), stage, 24));
+			return;
+		}
+		const focusId =
+			view.focus && positions.has(view.focus)
+				? view.focus
+				: findGraphCenter(view.nodes, view.edges);
+		const focus = focusId ? positions.get(focusId) : undefined;
+		if (!focus) return;
+		const neighbours = view.edges.flatMap((e) =>
+			e.source === focusId
+				? [positions.get(e.target)]
+				: e.target === focusId
+					? [positions.get(e.source)]
+					: [],
+		);
+		pz.animateTo(
+			focusTransform(
+				focus,
+				neighbours.filter((p) => p !== undefined),
+				stage,
+			),
+		);
+	}, [step]);
+
+	const mine = new Set(view.nodes.filter((n) => n.mine).map((n) => n.id));
+
+	return (
+		<Page>
+			<Stack gap={4} className="px-4 py-2" aria-live="polite">
+				<Text size="md" {...testId("portal-map-copy")}>
+					{step === 1 ? (
+						<OverviewCopy view={view} own={own} />
+					) : (
+						<Trans>
+							Pinch to zoom and drag to look around. Zoom in on a Popcorn to
+							read its quote.
+						</Trans>
+					)}
+				</Text>
+				{view.capped && (
+					<Text size="sm" c="dimmed">
+						<Trans>Showing the 300 newest Popcorns.</Trans>
+					</Text>
+				)}
+			</Stack>
+			<div className="relative flex-1">
+				<section
+					ref={stageRef}
+					className={classes.stage}
+					data-gestures={step === 2 ? "on" : "off"}
+					tabIndex={step === 2 ? 0 : -1}
+					aria-label={t`Popcorn map`}
+					{...testId("portal-map-stage")}
+				>
+					<div
+						ref={worldRef}
+						className={classes.world}
+						data-step={step}
+						aria-hidden
+						{...testId("portal-map-world")}
+					>
+						<svg className={classes.edges} role="presentation">
+							{view.edges.map((e) => {
+								const a = positions.get(e.source);
+								const b = positions.get(e.target);
+								if (!a || !b) return null;
+								return (
+									<line
+										key={`${e.source}-${e.target}`}
+										className={classes.edge}
+										data-mine={
+											mine.has(e.source) || mine.has(e.target) || undefined
+										}
+										x1={a.x}
+										y1={a.y}
+										x2={b.x}
+										y2={b.y}
+									/>
+								);
+							})}
+						</svg>
+						{view.nodes.map((node) => {
+							const p = positions.get(node.id);
+							if (!p) return null;
+							const KindIcon = kindIcon(node.kind);
+							const date = node.date ? formatDate(node.date) : null;
+							return (
+								<div
+									key={node.id}
+									className={classes.node}
+									data-node={node.id}
+									data-mine={node.mine || undefined}
+									style={{ left: p.x, top: p.y }}
+								>
+									<div className={classes.content}>
+										<span className={classes.chip}>
+											<KindIcon size={16} weight="light" />
+										</span>
+										<div className={classes.card}>
+											<span className={classes.kind}>
+												<KindIcon size={16} weight="light" />
+												<Text component="span" size="sm" c="dimmed">
+													{kindLabel(node.kind)}
+												</Text>
+											</span>
+											<Text size="sm" className={classes.phrase}>
+												{node.phrase}
+											</Text>
+											<div className={classes.detail}>
+												{node.quote && (
+													<Text size="xs" c="dimmed" className={classes.quote}>
+														“{node.quote}”
+													</Text>
+												)}
+												{date && (
+													<Text size="xs" c="dimmed">
+														{date}
+													</Text>
+												)}
+											</div>
+										</div>
+									</div>
+								</div>
+							);
+						})}
+					</div>
+				</section>
+				{step === 2 && (
+					<div className={classes.controls}>
+						<ActionIcon
+							variant="subtle"
+							size="lg"
+							aria-label={t`Zoom in`}
+							onClick={() => pz.zoomBy(1.5)}
+							{...testId("portal-map-zoom-in")}
+						>
+							<MagnifyingGlassPlusIcon size={20} weight="light" />
+						</ActionIcon>
+						<ActionIcon
+							variant="subtle"
+							size="lg"
+							aria-label={t`Zoom out`}
+							onClick={() => pz.zoomBy(1 / 1.5)}
+							{...testId("portal-map-zoom-out")}
+						>
+							<MagnifyingGlassMinusIcon size={20} weight="light" />
+						</ActionIcon>
+						<ActionIcon
+							variant="subtle"
+							size="lg"
+							aria-label={t`Show the whole map`}
+							onClick={() => pz.animateTo(fit)}
+							{...testId("portal-map-fit")}
+						>
+							<CornersOutIcon size={20} weight="light" />
+						</ActionIcon>
+					</div>
+				)}
+				<ul className="sr-only">
+					{view.nodes.map((node) => (
+						<li key={node.id}>
+							{kindLabel(node.kind)}: {node.phrase}
+							{node.mine ? `, ${t`yours`}` : ""}
+						</li>
+					))}
+				</ul>
+			</div>
+			<Bar>
+				{step === 1 ? (
+					<>
+						<BackToReceipt onClick={nav.receipt} />
+						<Button
+							variant="filled"
+							size="md"
+							rightSection={<ArrowRightIcon size={16} weight="light" />}
+							onClick={() => setStep(2)}
+							{...testId("portal-map-next")}
+						>
+							<Trans>Next</Trans>
+						</Button>
+					</>
+				) : (
+					<>
+						<Button
+							variant="subtle"
+							color="gray"
+							size="md"
+							onClick={() => setStep(1)}
+							{...testId("portal-map-back")}
+						>
+							<Trans>Back</Trans>
+						</Button>
+						<FinishPill projectId={projectId} token={token} own={own} />
+					</>
+				)}
+			</Bar>
+		</Page>
+	);
+};

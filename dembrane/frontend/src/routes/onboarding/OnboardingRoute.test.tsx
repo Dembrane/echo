@@ -11,8 +11,9 @@ import {
 	screen,
 	waitFor,
 } from "@testing-library/react";
-import { MemoryRouter, Route as Path, Routes } from "react-router";
-import { afterEach, beforeAll, expect, it, vi } from "vitest";
+import { MemoryRouter, Route as Path, Routes, useLocation } from "react-router";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { readReceiptHandoff, saveReceiptHandoff } from "@/lib/receiptHandoff";
 import { OnboardingRoute } from "./OnboardingRoute";
 
 const { tracked, voice } = vi.hoisted(() => ({
@@ -96,6 +97,7 @@ afterEach(() => {
 	voice.cancel.mockClear();
 	try {
 		window.sessionStorage.clear();
+		window.localStorage.clear();
 	} catch {}
 });
 
@@ -415,4 +417,88 @@ it("a voice error shows under the box, above Skip and Done", async () => {
 	expect(follows(box, sentence)).toBe(true);
 	expect(follows(sentence, button("Skip"))).toBe(true);
 	expect(follows(screen.getByText(QUESTION), box)).toBe(true);
+});
+
+// A receipt handed over from the portal ends a new host's onboarding at the organisation step.
+describe("onboarding with a receipt waiting", () => {
+	const PROJECT = "0b6f2c1e-6d3a-4c8e-9a1b-2f4d5e6a7b8c";
+	const TOKEN = `r1.${"A1b2-C3d4_".repeat(5)}`;
+	const Where = () => <p data-testid="where">{useLocation().pathname}</p>;
+
+	const newHost = () => {
+		const orgs: unknown[] = [];
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+				const url = String(input);
+				if (url.endsWith("/v2/me"))
+					return json(200, {
+						has_legacy_projects: false,
+						has_pending_invites: false,
+						onboarding_answer_json: null,
+						onboarding_completed: false,
+					});
+				if (url.endsWith("/user-settings/me"))
+					return json(200, { first_name: "Nina" });
+				if (url.endsWith("/v2/onboarding/complete")) {
+					orgs.push(JSON.parse(String(init?.body)));
+					return json(200, { workspace_id: "ws9" });
+				}
+				return json(404, {});
+			}),
+		);
+		render(
+			<QueryClientProvider
+				client={
+					new QueryClient({ defaultOptions: { queries: { retry: false } } })
+				}
+			>
+				<I18nProvider i18n={i18n}>
+					<MantineProvider>
+						<MemoryRouter initialEntries={["/en-US/onboarding"]}>
+							<Routes>
+								<Path
+									path="/:language/onboarding"
+									element={<OnboardingRoute />}
+								/>
+								<Path path="/:language/*" element={<Where />} />
+							</Routes>
+						</MemoryRouter>
+					</MantineProvider>
+				</I18nProvider>
+			</QueryClientProvider>,
+		);
+		return orgs;
+	};
+
+	const createOrganisation = async () => {
+		fireEvent.click(
+			await screen.findByRole(
+				"button",
+				{ name: "Get started" },
+				{ timeout: 4000 },
+			),
+		);
+	};
+
+	it("goes from the organisation step to Create project in the new workspace", async () => {
+		saveReceiptHandoff(PROJECT, TOKEN);
+		const orgs = newHost();
+		await createOrganisation();
+		expect(
+			(await screen.findByTestId("where", {}, { timeout: 4000 })).textContent,
+		).toBe("/en-US/w/ws9/projects/new");
+		expect(orgs).toHaveLength(1);
+		expect(screen.queryByText("Invite your team")).toBeNull();
+		expect(readReceiptHandoff()?.redirected).toBe(true);
+	}, 10_000);
+
+	it("without a receipt the invite step follows as before", async () => {
+		newHost();
+		await createOrganisation();
+		expect(
+			await screen.findByText("Invite your team", {}, { timeout: 4000 }),
+		).toBeTruthy();
+		expect(screen.queryByTestId("where")).toBeNull();
+	}, 10_000);
 });

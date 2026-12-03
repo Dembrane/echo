@@ -1,0 +1,176 @@
+/* The Popcorn map. A card has one fixed box in map units (176 x 132); the world scales by
+ * --k and each card's content scales back by 1 / --k, so text keeps its real size and a
+ * closer zoom only gives a card more room. data-tier on the world picks what a card shows. */
+
+.stage {
+	inset: 0;
+	overflow: hidden;
+	overscroll-behavior: contain;
+	position: absolute;
+	touch-action: none;
+	user-select: none;
+	-webkit-touch-callout: none;
+}
+
+.stage[data-gestures="on"] {
+	cursor: grab;
+}
+
+.stage:focus-visible {
+	outline: 2px solid var(--app-action);
+	outline-offset: -2px;
+}
+
+.world {
+	left: 0;
+	position: absolute;
+	top: 0;
+	transform-origin: 0 0;
+	will-change: transform;
+}
+
+.edges {
+	height: 1px;
+	left: 0;
+	overflow: visible;
+	pointer-events: none;
+	position: absolute;
+	top: 0;
+	width: 1px;
+}
+
+.edge {
+	stroke: var(--app-rule-color);
+	stroke-width: 1;
+	vector-effect: non-scaling-stroke;
+}
+
+.world[data-step="1"] .edge[data-mine] {
+	stroke: var(--app-action);
+}
+
+.node {
+	height: 132px;
+	margin: -66px 0 0 -88px;
+	position: absolute;
+	width: 176px;
+}
+
+.content {
+	height: calc(132px * var(--k, 1));
+	overflow: hidden;
+	position: relative;
+	transform: scale(calc(1 / var(--k, 1)));
+	transform-origin: 0 0;
+	width: calc(176px * var(--k, 1));
+}
+
+/* The icon level: a round chip, shrunk at far zoom so chips never touch. */
+.chip {
+	align-items: center;
+	background: var(--app-background);
+	border: 1px solid var(--app-text);
+	border-radius: 9999px;
+	color: var(--app-text);
+	display: inline-flex;
+	height: 28px;
+	justify-content: center;
+	left: 50%;
+	margin: -14px 0 0 -14px;
+	position: absolute;
+	top: 50%;
+	/* Shrinks with the world at low zoom, but never below a legible dot on a 300-node map. */
+	transform: scale(clamp(0.28, calc((132 * var(--k, 1) - 4) / 28), 1));
+	transition: opacity 180ms;
+	width: 28px;
+}
+
+.node[data-mine] .chip {
+	background: var(--app-action-fill);
+	border-color: var(--app-action-fill);
+	color: var(--app-on-fill);
+	transform: scale(clamp(0.44, calc((132 * var(--k, 1) - 4) / 28), 1));
+}
+
+/* The phrase and detail levels: a square card with a 1 px border. */
+.card {
+	background: var(--app-background);
+	border: 1px solid var(--app-rule-color);
+	color: var(--app-text);
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	inset: 0;
+	opacity: 0;
+	padding: 8px;
+	position: absolute;
+	transition: opacity 180ms;
+}
+
+.node[data-mine] .card {
+	background: var(--app-action-tint);
+	border-color: var(--app-action);
+}
+
+.world[data-tier="phrase"] .card,
+.world[data-tier="detail"] .card {
+	opacity: 1;
+}
+
+.world[data-tier="phrase"] .chip,
+.world[data-tier="detail"] .chip {
+	opacity: 0;
+}
+
+.kind {
+	align-items: center;
+	display: inline-flex;
+	flex: none;
+	gap: 4px;
+}
+
+/* --lines is the number of phrase lines the card has room for at this zoom. */
+.phrase {
+	-webkit-box-orient: vertical;
+	display: -webkit-box;
+	-webkit-line-clamp: var(--lines, 3);
+	overflow: hidden;
+}
+
+.world[data-tier="detail"] .phrase {
+	display: block;
+	-webkit-line-clamp: none;
+}
+
+.detail {
+	display: none;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.world[data-tier="detail"] .detail {
+	display: flex;
+}
+
+.quote {
+	-webkit-box-orient: vertical;
+	display: -webkit-box;
+	-webkit-line-clamp: 3;
+	overflow: hidden;
+}
+
+.controls {
+	bottom: 8px;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	position: absolute;
+	right: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.chip,
+	.card {
+		transition: none;
+	}
+}

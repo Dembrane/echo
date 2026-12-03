@@ -301,12 +301,12 @@ msgid "(direct workspace access)"
 msgstr "(direct workspace access)"
 
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:703
-#: src/routes/project/CreateProjectRoute.tsx:714
+#: src/routes/project/CreateProjectRoute.tsx:810
 msgid "(missing)"
 msgstr "(missing)"
 
-#: src/routes/project/CreateProjectRoute.tsx:720
-#: src/routes/project/CreateProjectRoute.tsx:723
+#: src/routes/project/CreateProjectRoute.tsx:816
+#: src/routes/project/CreateProjectRoute.tsx:819
 msgid "(none)"
 msgstr "(none)"
 
@@ -1190,7 +1190,7 @@ msgstr "{seats, plural, one {# místo} few {# místa} other {# míst}}"
 msgid "{selectedCount} of {totalCount} fields selected. Accept applies only the ticked ones."
 msgstr "Vybráno {selectedCount} z {totalCount} polí. Tlačítkem Přijmout se použijí pouze zaškrtnutá pole."
 
-#: src/routes/onboarding/OnboardingRoute.tsx:341
+#: src/routes/onboarding/OnboardingRoute.tsx:352
 #: src/components/organisation/CreateOrganisationModal.tsx:159
 msgid "{sent} invites sent"
 msgstr "{sent} invites sent"
@@ -1388,7 +1388,7 @@ msgstr "Modrý pruh v horní části každé záložky s vaším textem a odkaze
 msgid "A cleaner, more accessible dashboard and portal."
 msgstr "Přehlednější a přístupnější dashboard a portál."
 
-#: src/routes/onboarding/OnboardingRoute.tsx:564
+#: src/routes/onboarding/OnboardingRoute.tsx:575
 msgid "A couple of quick questions and you're in."
 msgstr "Pár rychlých otázek a jste uvnitř."
 
@@ -1478,7 +1478,7 @@ msgstr "Veřejná stránka vyžaduje vyšší tarif. Vypni Veřejná stránka v 
 msgid "A question"
 msgstr "Dotaz"
 
-#: src/portal/preview/fixtures.ts:62
+#: src/portal/preview/fixtures.ts:79
 msgid "A quiet park is not an empty park"
 msgstr "Tichý park neznamená prázdný park"
 
@@ -1487,7 +1487,7 @@ msgstr "Tichý park neznamená prázdný park"
 msgid "A report is already being generated for this project. Please wait for it to complete."
 msgstr "A report is already being generated for this project. Please wait for it to complete."
 
-#: src/portal/preview/fixtures.ts:70
+#: src/portal/preview/fixtures.ts:87
 msgid "A safe crossing near the school"
 msgstr "Bezpečný přechod u školy"
 
@@ -1515,7 +1515,7 @@ msgstr "Místo představuje jednoho člena. Členy můžete přidávat či odeb�
 msgid "A seat is one member. Seats stay available until the plan ends; changes won't be charged."
 msgstr "Místo představuje jednoho člena. Místa zůstávají k dispozici až do konce tarifu; za změny nebudou účtovány žádné poplatky."
 
-#: src/routes/onboarding/OnboardingRoute.tsx:636
+#: src/routes/onboarding/OnboardingRoute.tsx:647
 msgid "A sentence or two is plenty. Type it or record it."
 msgstr "Stačí věta nebo dvě. Napište je, nebo je nahrajte."
 
@@ -1548,7 +1548,7 @@ msgstr "Název a podnázev před odpočtem."
 msgid "A typo"
 msgstr "Překlep"
 
-#: src/portal/preview/fixtures.ts:66
+#: src/portal/preview/fixtures.ts:83
 msgid "A weekly market on the square"
 msgstr "Týdenní trh na náměstí"
 
@@ -1562,7 +1562,7 @@ msgstr "a workspace"
 msgid "About"
 msgstr "Údaje"
 
-#: src/routes/project/CreateProjectRoute.tsx:631
+#: src/routes/project/CreateProjectRoute.tsx:727
 msgid "About key terms"
 msgstr "O klíčových výrazech"
 
@@ -1574,7 +1574,7 @@ msgstr "O e-mailu"
 msgid "About the project context"
 msgstr "O kontextu projektu"
 
-#: src/routes/project/CreateProjectRoute.tsx:542
+#: src/routes/project/CreateProjectRoute.tsx:638
 msgid "About the project name"
 msgstr "O názvu projektu"
 
@@ -1586,8 +1586,8 @@ msgstr "K navrhované aktualizaci projektu: {hostNote}"
 msgid "About this ticket"
 msgstr "O tomto požadavku"
 
-#: src/routes/onboarding/OnboardingRoute.tsx:181
 #: src/routes/onboarding/OnboardingRoute.tsx:182
+#: src/routes/onboarding/OnboardingRoute.tsx:183
 msgid "About you"
 msgstr "O vás"
 
@@ -1624,7 +1624,7 @@ msgstr "Podmínky přijaty"
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1900
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:594
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:727
-#: src/routes/project/CreateProjectRoute.tsx:728
+#: src/routes/project/CreateProjectRoute.tsx:824
 #: src/features/sidebar/views/project/ProjectSettingsView.tsx:26
 #: src/components/project/ProjectUsageAndSharing.tsx:217
 msgid "Access"
@@ -1784,7 +1784,7 @@ msgstr "Aktivita"
 #: src/routes/organisation/OrganisationRoute.tsx:2106
 #: src/routes/organisation/OrganisationRoute.tsx:2119
 #: src/routes/organisation/OrganisationRoute.tsx:2142
-#: src/portal/routes/ParticipantPostConversation.tsx:400
+#: src/portal/routes/ParticipantPostConversation.tsx:407
 #: src/components/chat/TagsUpdateSuggestionCard.tsx:185
 #: src/components/billing/BillingManager.tsx:1392
 msgid "Add"
@@ -1980,7 +1980,7 @@ msgstr "Přidáno lidí: {granted}"
 msgid "Added by a host"
 msgstr "Přidal hostitel"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:409
+#: src/portal/routes/ParticipantPostConversation.tsx:416
 msgid "Added emails"
 msgstr "Added emails"
 
@@ -2309,7 +2309,7 @@ msgstr "Povolit přístup k MCP v {0}"
 msgid "participant.receipt.done.almost"
 msgstr "Už skoro hotovo"
 
-#: src/routes/onboarding/OnboardingRoute.tsx:561
+#: src/routes/onboarding/OnboardingRoute.tsx:572
 msgid "Almost ready"
 msgstr "Téměř hotovo"
 
@@ -2764,7 +2764,7 @@ msgstr "Zeptejte se na rozhovory v tomto projektu nebo si nechte pomoct s nastav
 msgid "Ask a workspace admin for an invite, or pick a different workspace from your list."
 msgstr "Ask a workspace admin for an invite, or pick a different workspace from your list."
 
-#: src/routes/project/CreateProjectRoute.tsx:422
+#: src/routes/project/CreateProjectRoute.tsx:506
 msgid "Ask a workspace admin to create the project for you."
 msgstr "Požádejte správce pracovního prostoru, aby projekt vytvořil za vás."
 
@@ -2822,7 +2822,7 @@ msgstr "Požádat účastníky o jméno"
 msgid "ask the assistant"
 msgstr "zeptat se asistenta"
 
-#: src/portal/preview/fixtures.ts:90
+#: src/portal/preview/fixtures.ts:107
 msgid "Ask the council about the bus times"
 msgstr "Zeptat se na obci na jízdní řády autobusů"
 
@@ -2958,7 +2958,7 @@ msgstr "Audit logs exported to CSV"
 msgid "Audit logs exported to JSON"
 msgstr "Audit logs exported to JSON"
 
-#: src/routes/auth/Login.tsx:602
+#: src/routes/auth/Login.tsx:609
 #: src/components/settings/TwoFactorSettingsCard.tsx:224
 #: src/components/settings/TwoFactorSettingsCard.tsx:349
 msgid "Authenticator code"
@@ -3032,11 +3032,11 @@ msgstr "Pryč"
 
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:372
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:762
-#: src/routes/project/CreateProjectRoute.tsx:528
-#: src/routes/project/CreateProjectRoute.tsx:767
+#: src/routes/project/CreateProjectRoute.tsx:623
+#: src/routes/project/CreateProjectRoute.tsx:863
 #: src/routes/project/report/ProjectReportRoute.tsx:500
 #: src/routes/organisation/OrganisationRoute.tsx:716
-#: src/routes/onboarding/OnboardingRoute.tsx:551
+#: src/routes/onboarding/OnboardingRoute.tsx:562
 #: src/routes/auth/Register.tsx:303
 #: src/features/support/SupportTicketRoute.tsx:78
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:323
@@ -3048,7 +3048,8 @@ msgid "Back"
 msgstr "Back"
 
 #. js-lingui-explicit-id
-#: src/portal/routes/ParticipantPostConversation.tsx:323
+#: src/portal/routes/ParticipantSharedReceipt.tsx:212
+#: src/portal/routes/ParticipantPostConversation.tsx:330
 msgid "participant.finish.back"
 msgstr "Zpět"
 
@@ -3097,7 +3098,7 @@ msgstr "Zpět na přihlášení"
 msgid "Back to my workspaces"
 msgstr "Back to my workspaces"
 
-#: src/routes/project/CreateProjectRoute.tsx:425
+#: src/routes/project/CreateProjectRoute.tsx:509
 msgid "Back to projects"
 msgstr "Zpět na projekty"
 
@@ -3291,7 +3292,7 @@ msgstr "Opravy chyb"
 msgid "Build custom dashboards with real-time conversation data"
 msgstr "Build custom dashboards with real-time conversation data"
 
-#: src/portal/preview/fixtures.ts:147
+#: src/portal/preview/fixtures.ts:164
 msgid "Buses for the north"
 msgstr "Autobusy na sever"
 
@@ -3343,7 +3344,7 @@ msgstr "Odkud přišel"
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1984
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:762
 #: src/routes/project/ProjectsHome.tsx:454
-#: src/routes/project/CreateProjectRoute.tsx:498
+#: src/routes/project/CreateProjectRoute.tsx:593
 #: src/routes/project/report/ProjectReportRoute.tsx:281
 #: src/routes/organisation/OrganisationRoute.tsx:1837
 #: src/routes/organisation/OrganisationRoute.tsx:1860
@@ -3788,7 +3789,7 @@ msgid "Checked {checkedAgo}. Nothing new since your last conversation. Updated {
 msgstr "Zkontrolováno {checkedAgo}. Od vašeho posledního rozhovoru nic nového. Aktualizováno {updatedAgo}."
 
 #. js-lingui-explicit-id
-#: src/portal/routes/ParticipantSharedReceipt.tsx:73
+#: src/portal/routes/ParticipantSharedReceipt.tsx:82
 msgid "participant.receipt.read_only"
 msgstr "Zkontrolováno stolem · Jen pro čtení"
 
@@ -4001,7 +4002,7 @@ msgstr "Close"
 msgid "Close and go to dembrane"
 msgstr "Zavřít a přejít do dembrane"
 
-#: src/portal/preview/fixtures.ts:58
+#: src/portal/preview/fixtures.ts:75
 msgid "Close the street to cars on Sundays"
 msgstr "V neděli uzavřít ulici pro auta"
 
@@ -4036,7 +4037,7 @@ msgstr "Shluky"
 msgid "Collapse sidebar"
 msgstr "Sbalit postranní panel"
 
-#: src/routes/onboarding/OnboardingRoute.tsx:442
+#: src/routes/onboarding/OnboardingRoute.tsx:453
 #: src/components/organisation/CreateOrganisationModal.tsx:257
 msgid "Colleagues you invite can explore conversations, share insights, and build reports with you."
 msgstr "Colleagues you invite can explore conversations, share insights, and build reports with you."
@@ -4293,8 +4294,8 @@ msgid "Contextual suggestions"
 msgstr "Contextual suggestions"
 
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:775
-#: src/routes/onboarding/OnboardingRoute.tsx:674
-#: src/routes/onboarding/OnboardingRoute.tsx:806
+#: src/routes/onboarding/OnboardingRoute.tsx:685
+#: src/routes/onboarding/OnboardingRoute.tsx:817
 #: src/routes/auth/Register.tsx:251
 #: src/components/organisation/CreateOrganisationModal.tsx:249
 #: src/components/language/LanguagePicker.tsx:159
@@ -4763,7 +4764,7 @@ msgid "Create account"
 msgstr "Create account"
 
 #: src/routes/auth/Register.tsx:151
-#: src/routes/auth/Login.tsx:790
+#: src/routes/auth/Login.tsx:797
 msgid "Create an account"
 msgstr "Create an account"
 
@@ -4793,15 +4794,15 @@ msgstr "Vytvořit organizaci"
 msgid "Create password"
 msgstr "Create password"
 
-#: src/routes/project/CreateProjectRoute.tsx:450
-#: src/routes/project/CreateProjectRoute.tsx:777
+#: src/routes/project/CreateProjectRoute.tsx:544
+#: src/routes/project/CreateProjectRoute.tsx:873
 #: src/features/sidebar/views/workspace/WorkspaceHomeView.tsx:78
 #: src/features/sidebar/views/workspace/WorkspaceHomeView.tsx:82
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:249
 msgid "Create project"
 msgstr "Create project"
 
-#: src/routes/project/CreateProjectRoute.tsx:165
+#: src/routes/project/CreateProjectRoute.tsx:232
 msgid "Create project | dembrane"
 msgstr "Vytvořit projekt | dembrane"
 
@@ -4850,7 +4851,7 @@ msgid "Created on"
 msgstr "Created on"
 
 #. placeholder {0}: workspace.name
-#: src/routes/project/CreateProjectRoute.tsx:453
+#: src/routes/project/CreateProjectRoute.tsx:547
 msgid "Creating in <0>{0}</0>"
 msgstr "Creating in <0>{0}</0>"
 
@@ -5176,7 +5177,7 @@ msgstr "dembrane"
 msgid "dembrane - the default"
 msgstr "dembrane – výchozí"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:109
+#: src/portal/routes/ParticipantPostConversation.tsx:114
 #: src/portal/components/finish/DembraneEventCta.tsx:61
 msgid "dembrane at your event?"
 msgstr "dembrane na vaší akci?"
@@ -5351,11 +5352,11 @@ msgid "Disabled"
 msgstr "Disabled"
 
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:336
-#: src/routes/project/CreateProjectRoute.tsx:395
+#: src/routes/project/CreateProjectRoute.tsx:479
 msgid "Discard"
 msgstr "Discard"
 
-#: src/routes/project/CreateProjectRoute.tsx:397
+#: src/routes/project/CreateProjectRoute.tsx:481
 msgid "Discard this project?"
 msgstr "Discard this project?"
 
@@ -5425,11 +5426,11 @@ msgstr "Rozlišení"
 msgid "Do I need this?"
 msgstr "Do I need this?"
 
-#: src/routes/onboarding/OnboardingRoute.tsx:571
+#: src/routes/onboarding/OnboardingRoute.tsx:582
 msgid "Do you plan to use dembrane in health, education, recruitment, critical infrastructure management, law enforcement or justice contexts?"
 msgstr "Plánujete dembrane používat ve zdravotnictví, školství, náboru, správě kritické infrastruktury, vymáhání práva nebo justici?"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:375
+#: src/portal/routes/ParticipantPostConversation.tsx:382
 msgid "Do you want to stay in the loop?"
 msgstr "Do you want to stay in the loop?"
 
@@ -5456,8 +5457,8 @@ msgstr "Neaktualizuje se automaticky."
 msgid "Does not update on its own. Updated {updatedAgo}."
 msgstr "Neaktualizuje se automaticky. Aktualizováno {updatedAgo}."
 
-#: src/routes/onboarding/OnboardingRoute.tsx:674
-#: src/portal/routes/ParticipantPostConversation.tsx:581
+#: src/routes/onboarding/OnboardingRoute.tsx:685
+#: src/portal/routes/ParticipantPostConversation.tsx:588
 #: src/components/invite/InviteModal.tsx:809
 #: src/components/conversation/ConversationsMiniList.tsx:108
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx:574
@@ -5596,7 +5597,7 @@ msgstr "e.g. Client Alpha, Q1 Research"
 msgid "e.g. Client onboarding interviews, Q1 product research"
 msgstr "e.g. Client onboarding interviews, Q1 product research"
 
-#: src/routes/project/CreateProjectRoute.tsx:549
+#: src/routes/project/CreateProjectRoute.tsx:645
 msgid "e.g. Climate Listening, Q1 Research"
 msgstr "e.g. Climate Listening, Q1 Research"
 
@@ -5660,7 +5661,7 @@ msgstr "Snadnější přehrávání"
 msgid "Easier-to-read transcripts"
 msgstr "Čitelnější přepisy"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:581
+#: src/portal/routes/ParticipantPostConversation.tsx:588
 #: src/portal/components/verify/ReceiptItem.tsx:204
 #: src/portal/components/verify/ReceiptDock.tsx:80
 #: src/portal/components/verify/ReceiptCard.tsx:144
@@ -5769,9 +5770,9 @@ msgstr "Část editoru"
 
 #: src/routes/auth/RequestPasswordReset.tsx:51
 #: src/routes/auth/RequestPasswordReset.tsx:54
-#: src/routes/auth/Login.tsx:535
-#: src/routes/auth/Login.tsx:639
-#: src/routes/auth/Login.tsx:643
+#: src/routes/auth/Login.tsx:542
+#: src/routes/auth/Login.tsx:646
+#: src/routes/auth/Login.tsx:650
 #: src/portal/components/ParticipantShareModal.tsx:138
 #: src/components/settings/AccountSettingsCard.tsx:182
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:351
@@ -5788,11 +5789,11 @@ msgstr "Napsat e-mail: {name}"
 msgid "Email address"
 msgstr "Email address"
 
-#: src/routes/auth/Login.tsx:553
+#: src/routes/auth/Login.tsx:560
 msgid "Email me a code"
 msgstr "Poslat kód e-mailem"
 
-#: src/routes/auth/Login.tsx:765
+#: src/routes/auth/Login.tsx:772
 #: src/components/auth/LoginBlockedNotice.tsx:37
 msgid "Email me a sign-in code instead"
 msgstr "Poslat přihlašovací kód raději e-mailem"
@@ -5810,7 +5811,7 @@ msgstr "Email verification | dembrane"
 msgid "error.action.contact_admin"
 msgstr "Napište svému správci"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:384
+#: src/portal/routes/ParticipantPostConversation.tsx:391
 msgid "email@work.com"
 msgstr "email@work.com"
 
@@ -5926,7 +5927,7 @@ msgstr "Enter filename (without extension)"
 msgid "Enter new password"
 msgstr "Enter new password"
 
-#: src/routes/auth/Login.tsx:348
+#: src/routes/auth/Login.tsx:355
 msgid "Enter the 6-digit code from your authenticator app."
 msgstr "Enter the 6-digit code from your authenticator app."
 
@@ -6054,7 +6055,7 @@ msgid "Everyone can find it. Admins join directly; members can ask."
 msgstr "Najít ho může kdokoli. Správci se připojí přímo, členové mohou požádat."
 
 #. placeholder {0}: workspace.name
-#: src/routes/project/CreateProjectRoute.tsx:660
+#: src/routes/project/CreateProjectRoute.tsx:756
 msgid "Everyone in {0} can find and open this project."
 msgstr "Everyone in {0} can find and open this project."
 
@@ -6085,7 +6086,7 @@ msgstr "Podklady"
 msgid "Evidenced connections"
 msgstr "Doložená spojení"
 
-#: src/portal/preview/fixtures.ts:171
+#: src/portal/preview/fixtures.ts:188
 msgid "Example answer"
 msgstr "Příklad odpovědi"
 
@@ -6672,7 +6673,7 @@ msgstr "Předpověď"
 msgid "Forgetting a saved memory"
 msgstr "Odstraňuje se uložená vzpomínka"
 
-#: src/routes/auth/Login.tsx:775
+#: src/routes/auth/Login.tsx:782
 msgid "Forgot your password?"
 msgstr "Forgot your password?"
 
@@ -6896,7 +6897,7 @@ msgstr "Získat otázku pro hlubší vhled"
 msgid "Get a reply during a conversation"
 msgstr "Získej odpověď během rozhovoru"
 
-#: src/routes/onboarding/OnboardingRoute.tsx:836
+#: src/routes/onboarding/OnboardingRoute.tsx:847
 #: src/features/sidebar/views/user/UserHomeView.tsx:83
 msgid "Get started"
 msgstr "Get started"
@@ -6984,7 +6985,7 @@ msgstr "Přejít do editoru portálu"
 #~ msgid "Go to previous release notes"
 #~ msgstr "Přejít na předchozí poznámky k vydání"
 
-#: src/routes/project/CreateProjectRoute.tsx:742
+#: src/routes/project/CreateProjectRoute.tsx:838
 msgid "Go to project home"
 msgstr "Přejít na domovskou stránku projektu"
 
@@ -6996,7 +6997,7 @@ msgstr "Přejít na zprávu"
 msgid "Go to settings"
 msgstr "Přejít do nastavení"
 
-#: src/routes/project/CreateProjectRoute.tsx:740
+#: src/routes/project/CreateProjectRoute.tsx:836
 msgid "Go to the upload page"
 msgstr "Přejít na stránku nahrávání souborů"
 
@@ -7060,7 +7061,7 @@ msgstr "Guided"
 msgid "Has verified artifacts"
 msgstr "Has verified artifacts"
 
-#: src/routes/onboarding/OnboardingRoute.tsx:593
+#: src/routes/onboarding/OnboardingRoute.tsx:604
 msgid "Have you completed a training?"
 msgstr "Absolvovali jste školení?"
 
@@ -7268,7 +7269,7 @@ msgstr "Plátno bylo použito."
 msgid "I applied the goal."
 msgstr "Cíl byl použit."
 
-#: src/portal/preview/fixtures.ts:75
+#: src/portal/preview/fixtures.ts:92
 msgid "I do not want to lose the trees for cars."
 msgstr "Nechci přijít o stromy kvůli autům."
 
@@ -7464,7 +7465,7 @@ msgstr "inherited from organisation"
 msgid "Initial"
 msgstr "Výchozí"
 
-#: src/routes/project/CreateProjectRoute.tsx:681
+#: src/routes/project/CreateProjectRoute.tsx:777
 msgid "Innovator or higher"
 msgstr "Innovator or higher"
 
@@ -7529,7 +7530,7 @@ msgstr "Nadpis úvodu"
 msgid "Invalid code. Please request a new one."
 msgstr "Invalid code. Please request a new one."
 
-#: src/routes/auth/Login.tsx:460
+#: src/routes/auth/Login.tsx:467
 msgid "Invalid credentials."
 msgstr "Invalid credentials."
 
@@ -7549,7 +7550,7 @@ msgstr "Neplatný PIN nebo e-mail. Zkuste to prosím znovu."
 msgid "Invitations waiting for you. Accept to get started."
 msgstr "Invitations waiting for you. Accept to get started."
 
-#: src/routes/onboarding/OnboardingRoute.tsx:182
+#: src/routes/onboarding/OnboardingRoute.tsx:183
 #: src/components/organisation/CreateOrganisationModal.tsx:206
 msgid "Invite"
 msgstr "Pozvat"
@@ -7590,7 +7591,7 @@ msgstr "Invite resent"
 msgid "Invite revoked"
 msgstr "Invite revoked"
 
-#: src/routes/onboarding/OnboardingRoute.tsx:341
+#: src/routes/onboarding/OnboardingRoute.tsx:352
 #: src/components/organisation/CreateOrganisationModal.tsx:159
 msgid "Invite sent"
 msgstr "Invite sent"
@@ -7611,7 +7612,7 @@ msgstr "Invite to a workspace, or just the organisation."
 msgid "Invite to this workspace, or just the organisation."
 msgstr "Invite to this workspace, or just the organisation."
 
-#: src/routes/onboarding/OnboardingRoute.tsx:439
+#: src/routes/onboarding/OnboardingRoute.tsx:450
 msgid "Invite your team"
 msgstr "Invite your team"
 
@@ -7710,7 +7711,7 @@ msgstr "Jeho platnost mohla vypršet. Zde jste stále přihlášeni ke svému vl
 msgid "It will send you back to {0}."
 msgstr "Přesměruje vás zpět na {0}."
 
-#: src/portal/preview/fixtures.ts:67
+#: src/portal/preview/fixtures.ts:84
 msgid "It would bring people out of their houses."
 msgstr "Vytáhlo by to lidi z domů."
 
@@ -7898,7 +7899,7 @@ msgid "participant.receipt.explainer.card"
 msgstr "Pokračujte v kontrole dalších karet, zatímco je dembrane upravuje podle toho, co jste řekli. Jakmile bude hotovo, karta se vrátí k rychlé kontrole."
 
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:336
-#: src/routes/project/CreateProjectRoute.tsx:395
+#: src/routes/project/CreateProjectRoute.tsx:479
 msgid "Keep editing"
 msgstr "Keep editing"
 
@@ -7954,8 +7955,8 @@ msgstr "Ponechá úroveň do data níže, poté se vrátí na Free, pokud si nep
 msgid "Key points and any differing views."
 msgstr "Klíčové body a odlišné názory."
 
-#: src/routes/project/CreateProjectRoute.tsx:628
-#: src/routes/project/CreateProjectRoute.tsx:722
+#: src/routes/project/CreateProjectRoute.tsx:724
+#: src/routes/project/CreateProjectRoute.tsx:818
 #: src/components/project/KeyTermsInput.tsx:103
 #: src/components/common/settingChange.tsx:26
 msgid "Key terms"
@@ -8448,12 +8449,12 @@ msgstr "Locked to match the invite. To use a different address, ask the admin to
 
 #: src/routes/invite/AcceptInviteRoute.tsx:285
 #: src/routes/auth/VerifyEmail.tsx:187
-#: src/routes/auth/Login.tsx:584
-#: src/routes/auth/Login.tsx:688
+#: src/routes/auth/Login.tsx:591
+#: src/routes/auth/Login.tsx:695
 msgid "Log in"
 msgstr "Log in"
 
-#: src/routes/auth/Login.tsx:94
+#: src/routes/auth/Login.tsx:95
 msgid "Log in | dembrane"
 msgstr "Přihlášení | dembrane"
 
@@ -8942,11 +8943,11 @@ msgstr "More actions"
 msgid "More dependable anonymisation and recording"
 msgstr "Spolehlivější anonymizace a nahrávání"
 
-#: src/routes/project/CreateProjectRoute.tsx:617
+#: src/routes/project/CreateProjectRoute.tsx:713
 msgid "More options"
 msgstr "Další možnosti"
 
-#: src/portal/preview/fixtures.ts:74
+#: src/portal/preview/fixtures.ts:91
 msgid "More parking takes space from the trees"
 msgstr "Více parkování ubírá prostor stromům"
 
@@ -9081,7 +9082,7 @@ msgstr "My templates"
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1559
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:455
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:701
-#: src/routes/project/CreateProjectRoute.tsx:713
+#: src/routes/project/CreateProjectRoute.tsx:809
 #: src/components/results/curate/StakeholdersTab.tsx:45
 #: src/components/project/ProjectBasicEdit.tsx:124
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:372
@@ -9107,7 +9108,7 @@ msgstr "Name is required"
 msgid "Name it after the client, engagement, or purpose."
 msgstr "Name it after the client, engagement, or purpose."
 
-#: src/routes/project/CreateProjectRoute.tsx:543
+#: src/routes/project/CreateProjectRoute.tsx:639
 msgid "Name it after the topic, engagement, or question you're exploring."
 msgstr "Name it after the topic, engagement, or question you're exploring."
 
@@ -9115,7 +9116,7 @@ msgstr "Name it after the topic, engagement, or question you're exploring."
 msgid "Name updated"
 msgstr "Name updated"
 
-#: src/routes/onboarding/OnboardingRoute.tsx:782
+#: src/routes/onboarding/OnboardingRoute.tsx:793
 msgid "Name your organisation to get started. You can invite members right after, or join other organisations later from settings."
 msgstr "Name your organisation to get started. You can invite members right after, or join other organisations later from settings."
 
@@ -9196,7 +9197,7 @@ msgstr "Přitahování sousedů: {0}"
 msgid "Neighbours in the tree"
 msgstr "Sousedé ve stromu"
 
-#: src/portal/preview/fixtures.ts:82
+#: src/portal/preview/fixtures.ts:99
 msgid "Neighbours share one lawnmower"
 msgstr "Sousidé sdílejí jednu sekačku"
 
@@ -9343,8 +9344,8 @@ msgstr "Další požadavek"
 msgid "participant.receipt.done.ready"
 msgstr "Skvělá práce, váš přehled je hotový"
 
-#: src/routes/onboarding/OnboardingRoute.tsx:584
-#: src/routes/onboarding/OnboardingRoute.tsx:598
+#: src/routes/onboarding/OnboardingRoute.tsx:595
+#: src/routes/onboarding/OnboardingRoute.tsx:609
 msgid "No"
 msgstr "Ne"
 
@@ -9448,7 +9449,7 @@ msgstr "Hledání neodpovídají žádné chaty."
 msgid "No chats yet."
 msgstr "Zatím žádné chaty."
 
-#: src/routes/auth/Login.tsx:722
+#: src/routes/auth/Login.tsx:729
 msgid "No code after a minute? Check the address above and your spam folder. If someone shared a dembrane page with you, ask them to add you."
 msgstr "Kód nepřišel ani po minutě? Zkontroluj adresu výše a podívej se do složky se spamem. Pokud s tebou někdo sdílel stránku dembrane, požádej ho, ať tě přidá."
 
@@ -9908,7 +9909,7 @@ msgstr "Č."
 msgid "Nobody by email"
 msgstr "Nikdo e-mailem"
 
-#: src/portal/preview/fixtures.ts:87
+#: src/portal/preview/fixtures.ts:104
 msgid "Nobody seems to know who to call."
 msgstr "Zdá se, že nikdo neví, komu zavolat."
 
@@ -10358,7 +10359,7 @@ msgstr "Toto vidí pouze tým"
 msgid "Only when recording an invoice already paid out-of-band."
 msgstr "Pouze při evidenci faktury již uhrazené mimo systém."
 
-#: src/routes/project/CreateProjectRoute.tsx:686
+#: src/routes/project/CreateProjectRoute.tsx:782
 msgid "Only workspace admins and the people you invite can open this project."
 msgstr "Only workspace admins and the people you invite can open this project."
 
@@ -10535,8 +10536,8 @@ msgstr "Otevřete tuto stránku ve svém prohlížeči přes nabídku aplikace, 
 msgid "Open ticket"
 msgstr "Otevřít požadavek"
 
-#: src/routes/project/CreateProjectRoute.tsx:657
-#: src/routes/project/CreateProjectRoute.tsx:730
+#: src/routes/project/CreateProjectRoute.tsx:753
+#: src/routes/project/CreateProjectRoute.tsx:826
 msgid "Open to the workspace"
 msgstr "Open to the workspace"
 
@@ -10562,7 +10563,7 @@ msgstr "Otevřít pracovní prostor"
 msgid "Open workspace actions"
 msgstr "Otevřít akce pracovního prostoru"
 
-#: src/routes/auth/Login.tsx:630
+#: src/routes/auth/Login.tsx:637
 msgid "Open your authenticator app and enter the current six-digit code."
 msgstr "Open your authenticator app and enter the current six-digit code."
 
@@ -10641,7 +10642,7 @@ msgid "Options"
 msgstr "Options"
 
 #: src/routes/auth/Register.tsx:367
-#: src/routes/auth/Login.tsx:781
+#: src/routes/auth/Login.tsx:788
 msgid "or"
 msgstr "or"
 
@@ -10670,7 +10671,7 @@ msgstr "Org only"
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:477
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:707
 #: src/routes/organisation/OrganisationExternalView.tsx:39
-#: src/routes/onboarding/OnboardingRoute.tsx:182
+#: src/routes/onboarding/OnboardingRoute.tsx:183
 #: src/features/support/staff/InboxPanel.tsx:116
 #: src/features/support/staff/InboxPanel.tsx:470
 #: src/features/support/staff/InboxPanel.tsx:572
@@ -10711,7 +10712,7 @@ msgid "Organisation members load faster."
 msgstr "Členové organizace se načítají rychleji."
 
 #: src/routes/organisation/OrganisationRoute.tsx:1137
-#: src/routes/onboarding/OnboardingRoute.tsx:820
+#: src/routes/onboarding/OnboardingRoute.tsx:831
 #: src/components/organisation/CreateOrganisationModal.tsx:225
 msgid "Organisation name"
 msgstr "Organisation name"
@@ -10973,8 +10974,8 @@ msgid "Partner workspace, billed separately from the organisation."
 msgstr "Partnerský pracovní prostor, účtovaný odděleně od organizace."
 
 #: src/routes/auth/Register.tsx:274
-#: src/routes/auth/Login.tsx:658
-#: src/routes/auth/Login.tsx:662
+#: src/routes/auth/Login.tsx:665
+#: src/routes/auth/Login.tsx:669
 msgid "Password"
 msgstr "Password"
 
@@ -11259,11 +11260,11 @@ msgstr "Please check your inputs for errors."
 msgid "Please enable participation to enable sharing"
 msgstr "Please enable participation to enable sharing"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:237
+#: src/portal/routes/ParticipantPostConversation.tsx:244
 msgid "Please enter a valid email."
 msgstr "Please enter a valid email."
 
-#: src/routes/auth/Login.tsx:505
+#: src/routes/auth/Login.tsx:512
 msgid "Please log in to continue."
 msgstr "Please log in to continue."
 
@@ -11320,7 +11321,7 @@ msgstr "Špatná odpověď"
 #: src/routes/project/present/blockLabel.ts:7
 #: src/routes/project/library/LibraryRoute.tsx:95
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx:406
-#: src/portal/routes/ParticipantSharedReceipt.tsx:31
+#: src/portal/routes/ParticipantSharedReceipt.tsx:40
 #: src/features/sidebar/views/project/ProjectHomeView.tsx:144
 #: src/components/results/ResultsList.tsx:44
 #: src/components/results/curate/CurateTabs.tsx:11
@@ -11359,7 +11360,7 @@ msgstr "Popcorn připraven v {ready}"
 msgid "Popcorn shows a room its own words while it is still talking: live slides from this project's conversations, for a big screen. It is early, and you can turn it off again in the project settings."
 msgstr "Popcorn ukazuje publiku jeho vlastní slova, zatímco ještě mluví: živé snímky z rozhovorů v tomto projektu pro velkou obrazovku. Funkce je v rané fázi a můžete ji v nastavení projektu kdykoli vypnout."
 
-#: src/portal/routes/ParticipantSharedReceipt.tsx:218
+#: src/portal/routes/ParticipantSharedReceipt.tsx:327
 #: src/portal/components/verify/receiptLabels.ts:84
 #: src/portal/components/verify/ReceiptSection.tsx:132
 msgid "Popcorns"
@@ -11566,8 +11567,8 @@ msgstr "URL zásad ochrany osobních údajů"
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1955
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:401
-#: src/routes/project/CreateProjectRoute.tsx:677
-#: src/routes/project/CreateProjectRoute.tsx:732
+#: src/routes/project/CreateProjectRoute.tsx:773
+#: src/routes/project/CreateProjectRoute.tsx:828
 #: src/components/workspace/OrganisationProjectsTable.tsx:246
 #: src/components/workspace/DiscoverableWorkspaces.tsx:275
 #: src/components/sharing/StatusLine.tsx:93
@@ -11667,15 +11668,15 @@ msgstr "Karty projektů zobrazují jazyk projektu."
 msgid "project chats"
 msgstr "chaty projektu"
 
-#: src/routes/project/CreateProjectRoute.tsx:717
+#: src/routes/project/CreateProjectRoute.tsx:813
 #: src/components/project/ProjectContextInput.tsx:41
 #: src/components/project/ProjectBasicEdit.tsx:144
 #: src/components/common/settingChange.tsx:15
 msgid "Project context"
 msgstr "Kontext projektu"
 
-#: src/routes/project/CreateProjectRoute.tsx:310
-#: src/routes/project/CreateProjectRoute.tsx:364
+#: src/routes/project/CreateProjectRoute.tsx:379
+#: src/routes/project/CreateProjectRoute.tsx:447
 #: src/components/report/ReportTimeline.tsx:277
 #: src/components/report/ReportTimeline.tsx:313
 msgid "Project created"
@@ -11723,7 +11724,7 @@ msgid "Project moved"
 msgstr "Projekt byl přesunut"
 
 #: src/routes/project/ProjectHomeRoute.tsx:271
-#: src/routes/project/CreateProjectRoute.tsx:541
+#: src/routes/project/CreateProjectRoute.tsx:637
 #: src/components/project/ProjectListItem.tsx:403
 #: src/components/project/ProjectDangerZone.tsx:146
 #: src/components/common/settingChange.tsx:42
@@ -11894,7 +11895,7 @@ msgstr "Rychlý start je teď první šablona: prázdný projekt, který si nast
 msgid "Quicker ways to start"
 msgstr "Rychlejší začátek"
 
-#: src/portal/preview/fixtures.ts:63
+#: src/portal/preview/fixtures.ts:80
 msgid "Quiet does not mean nobody uses it."
 msgstr "Klid neznamená, že to nikdo nepoužívá."
 
@@ -12093,7 +12094,7 @@ msgid "Receipt"
 msgstr "Přehled"
 
 #. js-lingui-explicit-id
-#: src/portal/routes/ParticipantSharedReceipt.tsx:104
+#: src/portal/routes/ParticipantSharedReceipt.tsx:113
 msgid "participant.receipt.save.copied"
 msgstr "Přehled zkopírován"
 
@@ -12161,7 +12162,7 @@ msgid "Record a voice message"
 msgstr "Nahrát hlasovou zprávu"
 
 #. js-lingui-explicit-id
-#: src/portal/routes/ParticipantPostConversation.tsx:276
+#: src/portal/routes/ParticipantPostConversation.tsx:283
 msgid "participant.finish.record_another"
 msgstr "Nahrát další"
 
@@ -12174,7 +12175,7 @@ msgid "Record in every project"
 msgstr "Nahrávejte v každém projektu"
 
 #. js-lingui-explicit-id
-#: src/portal/routes/ParticipantSharedReceipt.tsx:241
+#: src/portal/routes/ParticipantSharedReceipt.tsx:292
 msgid "participant.receipt.shared.record_own"
 msgstr "Nahrát vlastní"
 
@@ -12434,7 +12435,7 @@ msgstr "Odebrat přístup"
 msgid "Remove avatar"
 msgstr "Remove avatar"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:415
+#: src/portal/routes/ParticipantPostConversation.tsx:422
 msgid "Remove email"
 msgstr "Odebrat e-mail"
 
@@ -13149,8 +13150,8 @@ msgid "Save"
 msgstr "Save"
 
 #. js-lingui-explicit-id
-#: src/portal/routes/ParticipantSharedReceipt.tsx:200
-#: src/portal/routes/ParticipantPostConversation.tsx:548
+#: src/portal/routes/ParticipantSharedReceipt.tsx:309
+#: src/portal/routes/ParticipantPostConversation.tsx:555
 msgid "participant.receipt.save"
 msgstr "Uložit"
 
@@ -13729,12 +13730,12 @@ msgstr "Send"
 msgid "Send {0} invites"
 msgstr "Send {0} invites"
 
-#: src/routes/auth/Login.tsx:711
+#: src/routes/auth/Login.tsx:718
 msgid "Send a new code"
 msgstr "Odeslat nový kód"
 
 #. placeholder {0}: resendCooldown.wait
-#: src/routes/auth/Login.tsx:709
+#: src/routes/auth/Login.tsx:716
 msgid "Send a new code in {0}s"
 msgstr "Odeslat nový kód za {0} s"
 
@@ -13748,7 +13749,7 @@ msgstr "Odeslat zpětnou vazbu"
 msgid "Send invite"
 msgstr "Send invite"
 
-#: src/routes/onboarding/OnboardingRoute.tsx:475
+#: src/routes/onboarding/OnboardingRoute.tsx:486
 #: src/components/organisation/CreateOrganisationModal.tsx:283
 msgid "Send invites"
 msgstr "Send invites"
@@ -13804,8 +13805,8 @@ msgid "Session name"
 msgstr "Název setkání"
 
 #. js-lingui-explicit-id
-#: src/portal/routes/ParticipantPostConversation.tsx:514
-#: src/portal/routes/ParticipantPostConversation.tsx:560
+#: src/portal/routes/ParticipantPostConversation.tsx:521
+#: src/portal/routes/ParticipantPostConversation.tsx:567
 #: src/portal/components/verify/ReceiptShareTray.tsx:138
 msgid "participant.receipt.share.session_qr"
 msgstr "QR kód relace"
@@ -13873,7 +13874,7 @@ msgstr "Nastavit na spravovanou fakturaci"
 msgid "Set up a new webhook from scratch"
 msgstr "Nastavit nový webhook od začátku"
 
-#: src/routes/project/CreateProjectRoute.tsx:703
+#: src/routes/project/CreateProjectRoute.tsx:799
 msgid "Set up with the assistant after creating"
 msgstr "Nastavit po vytvoření s asistentem"
 
@@ -13885,7 +13886,7 @@ msgstr "Set up workspace"
 msgid "Set up your first organisation"
 msgstr "Set up your first organisation"
 
-#: src/routes/onboarding/OnboardingRoute.tsx:734
+#: src/routes/onboarding/OnboardingRoute.tsx:745
 #: src/features/sidebar/views/user/UserHomeView.tsx:130
 msgid "Set up your organisation"
 msgstr "Set up your organisation"
@@ -13894,7 +13895,7 @@ msgstr "Set up your organisation"
 msgid "Set up your portal page by page, with a live preview of what participants see."
 msgstr "Nastav portál stránku po stránce, s živým náhledem toho, co uvidí účastníci."
 
-#: src/routes/onboarding/OnboardingRoute.tsx:230
+#: src/routes/onboarding/OnboardingRoute.tsx:232
 msgid "Set up your workspace | dembrane"
 msgstr "Set up your workspace | dembrane"
 
@@ -13902,7 +13903,7 @@ msgstr "Set up your workspace | dembrane"
 msgid "Set who can see and join."
 msgstr "Set who can see and join."
 
-#: src/routes/onboarding/OnboardingRoute.tsx:405
+#: src/routes/onboarding/OnboardingRoute.tsx:416
 msgid "Setting things up for you"
 msgstr "Setting things up for you"
 
@@ -13948,7 +13949,7 @@ msgstr "Nastavení ke změně"
 msgid "Settings updated"
 msgstr "Nastavení byla aktualizována"
 
-#: src/routes/project/CreateProjectRoute.tsx:736
+#: src/routes/project/CreateProjectRoute.tsx:832
 #: src/features/sidebar/views/user/UserHomeView.tsx:76
 msgid "Setup"
 msgstr "Setup"
@@ -13958,7 +13959,7 @@ msgid "Shape how participants verify outcomes"
 msgstr "Urči, jak účastníci ověřují výsledky"
 
 #. js-lingui-explicit-id
-#: src/portal/routes/ParticipantPostConversation.tsx:535
+#: src/portal/routes/ParticipantPostConversation.tsx:542
 msgid "participant.receipt.share"
 msgstr "Sdílet"
 
@@ -14009,7 +14010,7 @@ msgstr "Sdílet s celým pracovním prostorem"
 msgid "Share with workspace"
 msgstr "Sdílet s pracovním prostorem"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:378
+#: src/portal/routes/ParticipantPostConversation.tsx:385
 msgid "Share your details here"
 msgstr "Share your details here"
 
@@ -14332,8 +14333,8 @@ msgstr "Přihlašovací odkazy před otevřením organizace nebo projektu zkontr
 msgid "Six weekends across seven months"
 msgstr "Šest víkendů v průběhu sedmi měsíců"
 
-#: src/routes/onboarding/OnboardingRoute.tsx:463
-#: src/routes/onboarding/OnboardingRoute.tsx:664
+#: src/routes/onboarding/OnboardingRoute.tsx:474
+#: src/routes/onboarding/OnboardingRoute.tsx:675
 #: src/components/organisation/CreateOrganisationModal.tsx:275
 #: src/components/feedback/ResponseFeedbackControls.tsx:227
 msgid "Skip"
@@ -14414,7 +14415,7 @@ msgstr "Někdo to přeformuloval"
 msgid "Someone reworded this after you did. Their words stand. Open it to read them"
 msgstr "Někdo to přeformuloval po tobě. Jeho slova zůstávají. Otevři to a přečti si je"
 
-#: src/portal/preview/fixtures.ts:91
+#: src/portal/preview/fixtures.ts:108
 msgid "Someone should just write to them."
 msgstr "Někdo by jim měl prostě napsat."
 
@@ -14437,7 +14438,7 @@ msgid "participant.modal.s3check.message"
 msgstr "Something is blocking your connection. Your audio will not be saved unless this is resolved."
 
 #: src/routes/project/conversation/ProjectConversationRoute.tsx:243
-#: src/routes/auth/Login.tsx:286
+#: src/routes/auth/Login.tsx:293
 #: src/components/report/reportError.ts:22
 #: src/components/project/ProjectAccessGuard.tsx:114
 #: src/components/error/ErrorPageContent.tsx:33
@@ -14668,7 +14669,7 @@ msgstr "Start fresh"
 msgid "Start from a template, like a focus group or citizens' assembly, already set up for you."
 msgstr "Začni šablonou, třeba fokusní skupinou nebo občanským shromážděním, už nastavenou za tebe."
 
-#: src/routes/project/CreateProjectRoute.tsx:738
+#: src/routes/project/CreateProjectRoute.tsx:834
 msgid "Start in assistant chat"
 msgstr "Začít v chatu s asistentem"
 
@@ -14698,7 +14699,7 @@ msgstr "Používej dembrane zdarma, s hodinami nahrávání zahrnutými každý 
 msgid "Started recording"
 msgstr "Nahrávání zahájeno"
 
-#: src/routes/project/CreateProjectRoute.tsx:537
+#: src/routes/project/CreateProjectRoute.tsx:632
 msgid "Starting from: {templateLabel}"
 msgstr "Výchozí bod: {templateLabel}"
 
@@ -14864,7 +14865,7 @@ msgstr "Silné heslo"
 msgid "Subject"
 msgstr "Předmět"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:450
+#: src/portal/routes/ParticipantPostConversation.tsx:457
 msgid "Submit"
 msgstr "Submit"
 
@@ -14970,7 +14971,7 @@ msgid "Summarize this interview into a shareable article"
 msgstr "Summarize this interview into a shareable article"
 
 #: src/routes/project/conversation/ProjectConversationRoute.tsx:354
-#: src/portal/preview/fixtures.ts:157
+#: src/portal/preview/fixtures.ts:174
 #: src/portal/components/verify/receiptLabels.ts:66
 #: src/portal/components/verify/receiptLabels.ts:80
 #: src/components/conversation/ConversationEdit.tsx:509
@@ -15220,7 +15221,7 @@ msgstr "Pokud chcete něco přidat nebo změnit, řekněte to nahlas a pak klepn
 msgid "Tell us what you need"
 msgstr "Dejte nám vědět, co potřebujete"
 
-#: src/routes/project/CreateProjectRoute.tsx:712
+#: src/routes/project/CreateProjectRoute.tsx:808
 msgid "Template"
 msgstr "Šablona"
 
@@ -15299,11 +15300,11 @@ msgstr "Text"
 msgid "Text contributions and follow-up forms."
 msgstr "Textové příspěvky a navazující formuláře."
 
-#: src/portal/routes/ParticipantPostConversation.tsx:347
+#: src/portal/routes/ParticipantPostConversation.tsx:354
 msgid "Thank you for participating!"
 msgstr "Thank you for participating!"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:463
+#: src/portal/routes/ParticipantPostConversation.tsx:470
 msgid "Thank you!"
 msgstr "Thank you!"
 
@@ -15323,7 +15324,7 @@ msgstr "Díky! To nám moc pomůže."
 msgid "That code did not work. Try again with a new code."
 msgstr "Tento kód nefungoval. Zkuste to znovu s novým kódem."
 
-#: src/routes/auth/Login.tsx:370
+#: src/routes/auth/Login.tsx:377
 msgid "That code didn't work. Try again with a fresh code from your authenticator app."
 msgstr "That code didn't work. Try again with a fresh code from your authenticator app."
 
@@ -15416,7 +15417,7 @@ msgstr "Přehrávač zůstává při posouvání na očích, takže můžeš pos
 msgid "The budget counted {exact} this period; the cost column covers every call this month."
 msgstr "Do rozpočtu se v tomto období započetlo {exact}; sloupec nákladů zahrnuje všechna volání v tomto měsíci."
 
-#: src/portal/preview/fixtures.ts:78
+#: src/portal/preview/fixtures.ts:95
 msgid "The bus stop has no shelter"
 msgstr "Autobusová zastávka nemá přístřešek"
 
@@ -16005,7 +16006,7 @@ msgstr "Toto nasazení zobrazuje až {applied} hran."
 msgid "This deployment shows up to {applied} nodes."
 msgstr "Toto nasazení zobrazuje až {applied} uzlů."
 
-#: src/portal/routes/ParticipantPostConversation.tsx:233
+#: src/portal/routes/ParticipantPostConversation.tsx:240
 msgid "This email is already in the list."
 msgstr "This email is already in the list."
 
@@ -16266,7 +16267,8 @@ msgid "This puts the account on dembrane-managed billing: no automatic Mollie ch
 msgstr "Tímto se účet přepne na fakturaci spravovanou dembrane: žádné automatické platby přes Mollie ani automatické vypršení platnosti."
 
 #. js-lingui-explicit-id
-#: src/portal/routes/ParticipantSharedReceipt.tsx:177
+#: src/portal/routes/ParticipantSharedReceipt.tsx:194
+#: src/portal/routes/ParticipantSharedReceipt.tsx:271
 msgid "participant.receipt.shared.unavailable"
 msgstr "Tento souhrn není k dispozici."
 
@@ -16459,7 +16461,7 @@ msgstr "Požadavek #{number} byl odeslán."
 msgid "Tickets"
 msgstr "Požadavky"
 
-#: src/routes/project/CreateProjectRoute.tsx:746
+#: src/routes/project/CreateProjectRoute.tsx:842
 #: src/routes/admin/AdminSettingsRoute.tsx:1282
 #: src/routes/admin/AdminSettingsRoute.tsx:2309
 #: src/routes/admin/AdminSettingsRoute.tsx:2731
@@ -17459,7 +17461,7 @@ msgstr "Využití se sleduje pro vaši organizaci. Zobrazit jej můžete v nasta
 msgid "Usage this cycle"
 msgstr "Usage this cycle"
 
-#: src/routes/auth/Login.tsx:738
+#: src/routes/auth/Login.tsx:745
 msgid "Use a different email"
 msgstr "Použít jiný e-mail"
 
@@ -17483,7 +17485,7 @@ msgstr "Používejte italštinu pro chat, zprávy, přepis a karty pro onboardin
 msgid "Use latest results"
 msgstr "Použít nejnovější výsledky"
 
-#: src/routes/auth/Login.tsx:750
+#: src/routes/auth/Login.tsx:757
 msgid "Use my password instead"
 msgstr "Místo toho použít heslo"
 
@@ -17643,7 +17645,7 @@ msgstr "Verify"
 msgid "Verify"
 msgstr "Verify"
 
-#: src/routes/auth/Login.tsx:686
+#: src/routes/auth/Login.tsx:693
 msgid "Verify code"
 msgstr "Verify code"
 
@@ -17698,7 +17700,7 @@ msgid "View results"
 msgstr "Zobrazit výsledky"
 
 #. js-lingui-explicit-id
-#: src/portal/routes/ParticipantPostConversation.tsx:597
+#: src/portal/routes/ParticipantPostConversation.tsx:620
 msgid "participant.finish.view_receipt"
 msgstr "Zobrazit váš přehled"
 
@@ -17828,7 +17830,7 @@ msgstr "Sledujte živé nahrávky, průběh přepisu a chyby v tomto projektu v 
 msgid "Watch the walkthrough for an introduction to organisations, workspaces and projects."
 msgstr "Podívej se na video s úvodem do organizací, pracovních prostorů a projektů."
 
-#: src/portal/preview/fixtures.ts:59
+#: src/portal/preview/fixtures.ts:76
 msgid "We all agreed to try it this summer."
 msgstr "Všichni jsme se shodli, že to letos v létě vyzkoušíme."
 
@@ -17898,7 +17900,7 @@ msgstr "We couldn't load your pending invites. Try again in a moment."
 msgid "We couldn't update your payment method. Your old one is still active. Please try again."
 msgstr "Vaši platební metodu se nepodařilo aktualizovat. Původní zůstává aktivní. Zkuste to prosím znovu."
 
-#: src/portal/preview/fixtures.ts:71
+#: src/portal/preview/fixtures.ts:88
 msgid "We cross there every morning with the children."
 msgstr "Každé ráno tam přecházíme s dětmi."
 
@@ -17914,7 +17916,7 @@ msgstr "Vaši předchozí verzi této odpovědi jsme obdrželi. Chcete-li tuto v
 msgid "We got your earlier version of this ticket. Send again to send this version as a new ticket."
 msgstr "Vaši předchozí verzi tohoto požadavku jsme obdrželi. Chcete-li tuto verzi odeslat jako nový požadavek, odešlete ji znovu."
 
-#: src/portal/preview/fixtures.ts:83
+#: src/portal/preview/fixtures.ts:100
 msgid "We keep it in my shed and pass the key around."
 msgstr "Máme ji u mě v kůlně a klíč si půjčujeme."
 
@@ -17922,7 +17924,7 @@ msgstr "Máme ji u mě v kůlně a klíč si půjčujeme."
 msgid "We replied"
 msgstr "Odpověděli jsme"
 
-#: src/routes/auth/Login.tsx:429
+#: src/routes/auth/Login.tsx:436
 msgid "We sent a new code to {codeEmail}."
 msgstr "Poslali jsme nový kód na {codeEmail}."
 
@@ -17934,7 +17936,7 @@ msgstr "Poslali jsme nový ověřovací odkaz."
 msgid "We sent a new verification link. You can send another in {wait} seconds."
 msgstr "Poslali jsme nový ověřovací odkaz. Další můžete odeslat za {wait} s."
 
-#: src/routes/auth/Login.tsx:561
+#: src/routes/auth/Login.tsx:568
 msgid "We sent a six-digit code to {codeEmail}."
 msgstr "Poslali jsme šestimístný kód na {codeEmail}."
 
@@ -17954,7 +17956,7 @@ msgstr "Nastavíme projekt, budeme vám v den akce po boku a pomůžeme s násle
 msgid "We still couldn't charge your method. Update it and try again."
 msgstr "Platbu se stále nepodařilo strhnout. Aktualizujte platební metodu a zkuste to znovu."
 
-#: src/portal/routes/ParticipantPostConversation.tsx:474
+#: src/portal/routes/ParticipantPostConversation.tsx:481
 msgid "We will only send you a message if your host generates a report, we never share your details with anyone. You can opt out at any time."
 msgstr "We will only send you a message if your host generates a report, we never share your details with anyone. You can opt out at any time."
 
@@ -17971,7 +17973,7 @@ msgstr "Rádi bychom se dozvěděli, jak dembrane používáte, abychom vám moh
 msgid "participant.test.microphone.description"
 msgstr "We'll test your microphone to ensure the best experience for everyone in the session."
 
-#: src/routes/onboarding/OnboardingRoute.tsx:776
+#: src/routes/onboarding/OnboardingRoute.tsx:787
 msgid "We've added organisations so you can organise projects and share them with colleagues. Everything you had before is still here. We just need a name for your organisation."
 msgstr "Přidali jsme organizace, abyste mohli organizovat projekty a sdílet je s kolegy. Vše, co jste měli dříve, tu stále je. Potřebujeme jen název vaší organizace."
 
@@ -18013,24 +18015,24 @@ msgstr "Webhooky jsou součástí placeného tarifu"
 msgid "Webhooks come with a paid plan."
 msgstr "Webhooky jsou součástí placeného tarifu."
 
-#: src/routes/onboarding/OnboardingRoute.tsx:181
-#: src/routes/auth/Login.tsx:493
+#: src/routes/onboarding/OnboardingRoute.tsx:182
+#: src/routes/auth/Login.tsx:500
 #: src/portal/components/conversation/ConversationMessages.tsx:115
 #: src/features/sidebar/views/project/ProjectPortalView.tsx:29
 msgid "Welcome"
 msgstr "Welcome"
 
-#: src/routes/auth/Login.tsx:166
-#: src/routes/auth/Login.tsx:261
+#: src/routes/auth/Login.tsx:167
+#: src/routes/auth/Login.tsx:268
 msgid "Welcome back"
 msgstr "Welcome back"
 
-#: src/routes/onboarding/OnboardingRoute.tsx:730
+#: src/routes/onboarding/OnboardingRoute.tsx:741
 msgid "Welcome back, {displayName}"
 msgstr "Welcome back, {displayName}"
 
-#: src/routes/onboarding/OnboardingRoute.tsx:727
-#: src/routes/auth/Login.tsx:166
+#: src/routes/onboarding/OnboardingRoute.tsx:738
+#: src/routes/auth/Login.tsx:167
 msgid "Welcome to dembrane"
 msgstr "Welcome to dembrane"
 
@@ -18046,8 +18048,8 @@ msgstr "Welcome to dembrane!"
 msgid "Welcome to Overview Mode! I have summaries of all your conversations loaded. Ask me about patterns, themes, and insights across your data. For exact quotes, start a new chat in Specific Context mode."
 msgstr "Welcome to Overview Mode! I have summaries of all your conversations loaded. Ask me about patterns, themes, and insights across your data. For exact quotes, start a new chat in Specific Context mode."
 
-#: src/routes/onboarding/OnboardingRoute.tsx:725
-#: src/routes/onboarding/OnboardingRoute.tsx:732
+#: src/routes/onboarding/OnboardingRoute.tsx:736
+#: src/routes/onboarding/OnboardingRoute.tsx:743
 msgid "Welcome, {displayName}"
 msgstr "Welcome, {displayName}"
 
@@ -18067,7 +18069,7 @@ msgstr "Co jsi změnil?"
 msgid "What do you need help with?"
 msgstr "S čím potřebujete pomoct?"
 
-#: src/routes/onboarding/OnboardingRoute.tsx:607
+#: src/routes/onboarding/OnboardingRoute.tsx:618
 msgid "What do you plan to use dembrane for?"
 msgstr "K čemu plánujete dembrane používat?"
 
@@ -18104,7 +18106,7 @@ msgstr "O co jde?"
 msgid "What participants will see"
 msgstr "Co uvidí účastníci"
 
-#: src/routes/onboarding/OnboardingRoute.tsx:629
+#: src/routes/onboarding/OnboardingRoute.tsx:640
 msgid "What problem are you trying to solve with dembrane?"
 msgstr "Jaký problém chcete s dembrane vyřešit?"
 
@@ -18308,7 +18310,7 @@ msgstr "Kdo může tento projekt vidět a spolupracovat na něm."
 msgid "Who can see it"
 msgstr "Kdo to vidí"
 
-#: src/routes/project/CreateProjectRoute.tsx:646
+#: src/routes/project/CreateProjectRoute.tsx:742
 #: src/components/project/ProjectSharingModal.tsx:283
 msgid "Who can see this project?"
 msgstr "Who can see this project?"
@@ -18321,7 +18323,7 @@ msgstr "Kdo je zúčastněnou stranou a jaké jsou vzájemné vztahy."
 msgid "Who is hosting this project?"
 msgstr "Kdo tento projekt pořádá?"
 
-#: src/portal/preview/fixtures.ts:86
+#: src/portal/preview/fixtures.ts:103
 msgid "Who looks after the new park?"
 msgstr "Kdo se stará o nový park?"
 
@@ -18352,7 +18354,7 @@ msgstr "will be included in your report"
 msgid "wish"
 msgstr "přání"
 
-#: src/routes/onboarding/OnboardingRoute.tsx:619
+#: src/routes/onboarding/OnboardingRoute.tsx:630
 msgid "With external clients"
 msgstr "S externími klienty"
 
@@ -18392,7 +18394,7 @@ msgstr "Staženo z analýzy"
 msgid "Withdrawn from the analysis."
 msgstr "Staženo z analýzy."
 
-#: src/routes/onboarding/OnboardingRoute.tsx:614
+#: src/routes/onboarding/OnboardingRoute.tsx:625
 msgid "Within my organisation"
 msgstr "V rámci mé organizace"
 
@@ -18417,7 +18419,7 @@ msgstr "probíhá"
 msgid "Working on your answer..."
 msgstr "Pracujeme na vaší odpovědi..."
 
-#: src/routes/project/CreateProjectRoute.tsx:725
+#: src/routes/project/CreateProjectRoute.tsx:821
 #: src/routes/admin/AdminSettingsRoute.tsx:1388
 #: src/routes/admin/AdminSettingsRoute.tsx:1936
 #: src/features/support/parts.tsx:146
@@ -18589,8 +18591,8 @@ msgstr "Nesprávný jazyk nebo tón"
 msgid "Wrong sources"
 msgstr "Nesprávné zdroje"
 
-#: src/routes/onboarding/OnboardingRoute.tsx:583
-#: src/routes/onboarding/OnboardingRoute.tsx:597
+#: src/routes/onboarding/OnboardingRoute.tsx:594
+#: src/routes/onboarding/OnboardingRoute.tsx:608
 msgid "Yes"
 msgstr "Ano"
 
@@ -18640,12 +18642,12 @@ msgstr "Využíváte tarif Free. Zatím není třeba spravovat žádné platby."
 msgid "You are the data owner"
 msgstr "Jste vlastníkem dat"
 
-#: src/routes/onboarding/OnboardingRoute.tsx:819
+#: src/routes/onboarding/OnboardingRoute.tsx:830
 #: src/components/organisation/CreateOrganisationModal.tsx:226
 msgid "You can change this anytime in settings."
 msgstr "You can change this anytime in settings."
 
-#: src/routes/project/CreateProjectRoute.tsx:647
+#: src/routes/project/CreateProjectRoute.tsx:743
 msgid "You can change this later in project settings."
 msgstr "You can change this later in project settings."
 
@@ -18702,7 +18704,7 @@ msgstr "Teď to můžete zkusit znovu."
 msgid "You can't create a workspace yet"
 msgstr "You can't create a workspace yet"
 
-#: src/routes/project/CreateProjectRoute.tsx:419
+#: src/routes/project/CreateProjectRoute.tsx:503
 msgid "You can't create projects in this workspace."
 msgstr "V tomto pracovním prostoru nemůžete vytvářet projekty."
 
@@ -18799,7 +18801,7 @@ msgstr "You haven't joined any workspace in this organisation yet."
 msgid "You left the workspace"
 msgstr "You left the workspace"
 
-#: src/routes/auth/Login.tsx:465
+#: src/routes/auth/Login.tsx:472
 msgid "You must login with the same provider you used to sign up. If you face any issues, please contact support."
 msgstr "You must login with the same provider you used to sign up. If you face any issues, please contact support."
 
@@ -18815,7 +18817,7 @@ msgstr "K otevření tohoto pracovního prostoru potřebujete přístup pro podp
 msgid "You seem to be offline, please check your internet connection"
 msgstr "You seem to be offline, please check your internet connection"
 
-#: src/portal/preview/fixtures.ts:79
+#: src/portal/preview/fixtures.ts:96
 msgid "You stand in the rain for twenty minutes."
 msgstr "Stojíte dvacet minut v dešti."
 
@@ -18853,11 +18855,11 @@ msgstr "Budete přidáni jako správce do {0, plural, one {# soukromého pracovn
 msgid "You'll be added as an admin to {singleName}. It'll appear in your sidebar right after."
 msgstr "Budete přidáni jako správce do {singleName}. Hned poté se objeví ve vašem bočním panelu."
 
-#: src/routes/onboarding/OnboardingRoute.tsx:841
+#: src/routes/onboarding/OnboardingRoute.tsx:852
 msgid "You'll find all your projects waiting for you."
 msgstr "You'll find all your projects waiting for you."
 
-#: src/routes/project/CreateProjectRoute.tsx:704
+#: src/routes/project/CreateProjectRoute.tsx:800
 msgid "You'll land in a chat where dembrane helps shape the project before you collect conversations."
 msgstr "Ocitnete se v chatu, kde vám dembrane pomůže vyladit projekt ještě před sběrem rozhovorů."
 
@@ -18932,22 +18934,22 @@ msgid "You're the only admin. Promote someone else before changing your role."
 msgstr "You're the only admin. Promote someone else before changing your role."
 
 #. placeholder {0}: inviteOrganisations.length
-#: src/routes/onboarding/OnboardingRoute.tsx:747
+#: src/routes/onboarding/OnboardingRoute.tsx:758
 msgid "You've been invited to collaborate with {0} organisations. We'll take you in once you continue."
 msgstr "Máte pozvánku ke spolupráci s {0} organizacemi. Jakmile budete pokračovat, přesuneme vás tam."
 
 #. placeholder {0}: inviteOrganisations[0]
-#: src/routes/onboarding/OnboardingRoute.tsx:741
+#: src/routes/onboarding/OnboardingRoute.tsx:752
 msgid "You've been invited to collaborate with <0>{0}</0>. We'll take you there in a moment."
 msgstr "Máte pozvánku ke spolupráci s <0>{0}</0>. Za chvilku vás tam přesuneme."
 
 #. placeholder {0}: inviteOrganisations.length
-#: src/routes/onboarding/OnboardingRoute.tsx:765
+#: src/routes/onboarding/OnboardingRoute.tsx:776
 msgid "You've been invited to join {0} organisations. We'll take you in once you continue."
 msgstr "You've been invited to join {0} organisations. We'll take you in once you continue."
 
 #. placeholder {0}: inviteOrganisations[0]
-#: src/routes/onboarding/OnboardingRoute.tsx:759
+#: src/routes/onboarding/OnboardingRoute.tsx:770
 msgid "You've been invited to join <0>{0}</0>. We'll take you there in a moment."
 msgstr "You've been invited to join <0>{0}</0>. We'll take you there in a moment."
 
@@ -19001,7 +19003,7 @@ msgstr "Your access to {0} ended on {1}."
 msgid "Your account can be signed in on up to two devices. Choose one to sign out so you can continue here."
 msgstr "Váš účet může být přihlášen nejvýše na dvou zařízeních. Vyberte jedno, které chcete odhlásit, abyste mohli pokračovat zde."
 
-#: src/routes/auth/Login.tsx:285
+#: src/routes/auth/Login.tsx:292
 msgid "Your active devices changed. Choose a device again."
 msgstr "Vaše aktivní zařízení se změnila. Vyberte zařízení znovu."
 
@@ -19009,7 +19011,7 @@ msgstr "Vaše aktivní zařízení se změnila. Vyberte zařízení znovu."
 msgid "Your agent will open dembrane and ask your permission before it can read anything."
 msgstr "Váš agent otevře dembrane a než si bude moci cokoli přečíst, požádá vás o povolení."
 
-#: src/routes/onboarding/OnboardingRoute.tsx:635
+#: src/routes/onboarding/OnboardingRoute.tsx:646
 msgid "Your answer"
 msgstr "Vaše odpověď"
 
@@ -19047,7 +19049,7 @@ msgid "Your details"
 msgstr "Your details"
 
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:332
-#: src/routes/project/CreateProjectRoute.tsx:391
+#: src/routes/project/CreateProjectRoute.tsx:475
 msgid "Your draft won't be saved."
 msgstr "Your draft won't be saved."
 
@@ -19067,7 +19069,7 @@ msgstr "Vaše úpravy tohoto průvodce budou ztraceny a vrátí se k výchozímu
 msgid "Your email is not verified yet. Check your inbox for the verification link."
 msgstr "Váš e-mail ještě není ověřený. Zkontrolujte schránku a klikněte na ověřovací odkaz."
 
-#: src/routes/auth/Login.tsx:498
+#: src/routes/auth/Login.tsx:505
 msgid "Your email is verified. Log in to continue."
 msgstr "Your email is verified. Log in to continue."
 
@@ -19133,11 +19135,11 @@ msgstr "Your name"
 msgid "Your organisation is on the free plan by default. One plan covers every workspace, billed per seat once you upgrade."
 msgstr "Vaše organizace má ve výchozím nastavení tarif Free. Jeden tarif pokrývá každý pracovní prostor, po přechodu na placený se účtuje za místo."
 
-#: src/routes/onboarding/OnboardingRoute.tsx:770
+#: src/routes/onboarding/OnboardingRoute.tsx:781
 msgid "Your organisation is waiting for you. Click continue to join."
 msgstr "Your organisation is waiting for you. Click continue to join."
 
-#: src/routes/onboarding/OnboardingRoute.tsx:822
+#: src/routes/onboarding/OnboardingRoute.tsx:833
 #: src/components/organisation/CreateOrganisationModal.tsx:227
 msgid "Your organisation or company"
 msgstr "Your organisation or company"
@@ -19225,11 +19227,11 @@ msgid "Your recording, {0}"
 msgstr "Vaše nahrávka, {0}"
 
 #. js-lingui-explicit-id
-#: src/portal/routes/ParticipantPostConversation.tsx:352
+#: src/portal/routes/ParticipantPostConversation.tsx:359
 msgid "participant.finish.recorded"
 msgstr "Vaše odpověď byla zaznamenána."
 
-#: src/portal/routes/ParticipantPostConversation.tsx:358
+#: src/portal/routes/ParticipantPostConversation.tsx:365
 msgid "Your response has been recorded. You may now close this tab. You may also share the QR code so others can contribute, or record another conversation."
 msgstr "Vaše odpověď byla zaznamenána. Tuto kartu můžete zavřít. Můžete také sdílet QR kód, aby mohli přispět i ostatní, nebo nahrát další rozhovor."
 
@@ -19245,7 +19247,7 @@ msgstr "Vaše relace vypršela. Chcete-li pokračovat, znovu se přihlaste."
 #~ msgid "Your view has been created. Please wait as we process and analyse the data."
 #~ msgstr "Your view has been created. Please wait as we process and analyse the data."
 
-#: src/routes/onboarding/OnboardingRoute.tsx:753
+#: src/routes/onboarding/OnboardingRoute.tsx:764
 msgid "Your workspace is waiting for you. Click continue to collaborate."
 msgstr "Váš pracovní prostor na vás čeká. Klikněte na pokračovat a pusťte se do spolupráce."
 

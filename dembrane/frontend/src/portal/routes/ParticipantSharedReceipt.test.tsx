@@ -3,9 +3,9 @@ import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
 import { MantineProvider } from "@mantine/core";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { AxiosAdapter, InternalAxiosRequestConfig } from "axios";
-import { MemoryRouter, Route, Routes } from "react-router";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import { apiNoAuth, type SharedReceiptView } from "@/lib/api";
 import {
@@ -14,12 +14,30 @@ import {
 } from "@/lib/participantToken";
 import { ParticipantSharedReceipt } from "./ParticipantSharedReceipt";
 
-vi.mock("@/portal/hooks/useParticipantProjectById", () => ({
-	useParticipantProjectById: () => ({
-		data: { id: "p-1", is_conversation_allowed: true },
-		isLoading: false,
-	}),
+const project = vi.hoisted(() => ({
+	data: {
+		id: "p-1",
+		is_conversation_allowed: true,
+		is_dembrane_event_cta_enabled: true,
+	},
 }));
+
+vi.mock("@/portal/hooks/useParticipantProjectById", () => ({
+	useParticipantProjectById: () => ({ data: project.data, isLoading: false }),
+}));
+
+// The map is slice B's; here only what the route hands it matters.
+vi.mock("@/portal/components/map/PopcornMap", () => ({
+	PopcornMap: (props: { projectId: string; token: string }) => (
+		<div
+			data-testid="popcorn-map"
+			data-project={props.projectId}
+			data-token={props.token}
+		/>
+	),
+}));
+
+vi.mock("posthog-js", () => ({ default: { capture: vi.fn() } }));
 
 const shared: SharedReceiptView = {
 	checked_at: "2026-12-03T10:00:00.000Z",
@@ -83,7 +101,24 @@ afterEach(() => {
 	requests.length = 0;
 	answer = { data: shared, status: 200 };
 	clearAllParticipantTokens();
+	project.data = {
+		id: "p-1",
+		is_conversation_allowed: true,
+		is_dembrane_event_cta_enabled: true,
+	};
 });
+
+/** Where a navigation lands, with what it carried. */
+const Probe = () => {
+	const location = useLocation();
+	return (
+		<div
+			data-testid="probe"
+			data-path={`${location.pathname}${location.search}`}
+			data-own={String((location.state as { own?: boolean } | null)?.own)}
+		/>
+	);
+};
 
 const renderShared = (path = "/p-1/receipt?k=r1.token") =>
 	render(
@@ -100,6 +135,8 @@ const renderShared = (path = "/p-1/receipt?k=r1.token") =>
 								path="/:projectId/receipt"
 								element={<ParticipantSharedReceipt />}
 							/>
+							{/* useI18nNavigate puts the language in front. */}
+							<Route path="*" element={<Probe />} />
 						</Routes>
 					</MemoryRouter>
 				</MantineProvider>
@@ -208,4 +245,66 @@ it("reads a popcorn of a kind this build does not know as a plain popcorn", asyn
 	expect(screen.getByText("Need")).toBeTruthy();
 	expect(screen.getByText("Popcorn")).toBeTruthy();
 	expect(screen.queryByText(/undefined/)).toBeNull();
+});
+
+const withoutPopcorns = () => ({
+	data: { ...shared, items: shared.items.filter((i) => i.block !== "popcorn") },
+	status: 200,
+});
+
+it("with a Popcorn, the pill opens the map, as a reader's and not as the participant's own", async () => {
+	renderShared();
+	const pill = await screen.findByTestId("portal-map-entry-button");
+	expect(pill.textContent).toBe("See the map");
+	expect(pill.tagName).toBe("BUTTON");
+	expect(pill.getAttribute("href")).toBeNull();
+	const record = screen.getByTestId("portal-receipt-shared-record-button");
+	expect(record.dataset.variant).toBe("subtle");
+	expect(screen.queryByTestId("portal-start-project-link")).toBeNull();
+
+	fireEvent.click(pill);
+	const probe = await screen.findByTestId("probe");
+	expect(probe.dataset.path).toMatch(
+		/^(\/[a-z]{2}(-[A-Z]{2})?)?\/p-1\/receipt\?k=r1\.token&view=map$/,
+	);
+	expect(probe.dataset.own).toBe("false");
+});
+
+it("?view=map mounts the map with the share token and spends no receipt read", async () => {
+	renderShared("/p-1/receipt?k=r1.token&view=map");
+	const map = await screen.findByTestId("popcorn-map");
+	expect(map.dataset.project).toBe("p-1");
+	expect(map.dataset.token).toBe("r1.token");
+	expect(requests).toHaveLength(0);
+	expect(screen.queryByText("Market day")).toBeNull();
+});
+
+it("?view=map without a token is the receipt page's unavailable view", async () => {
+	renderShared("/p-1/receipt?view=map");
+	expect(
+		await screen.findByTestId("portal-receipt-shared-unavailable"),
+	).toBeTruthy();
+	expect(screen.queryByTestId("popcorn-map")).toBeNull();
+});
+
+it("without a Popcorn, the bar is as before and the quiet start link reads from this receipt", async () => {
+	answer = withoutPopcorns();
+	renderShared();
+	const link = await screen.findByTestId("portal-start-project-link");
+	expect(link.tagName).toBe("BUTTON");
+	expect(link.getAttribute("href")).toBeNull();
+	expect(link.textContent).toBe("Start a dembrane project from this receipt");
+	expect(
+		screen.getByTestId("portal-receipt-shared-record-button").dataset.variant,
+	).toBe("filled");
+	expect(screen.queryByTestId("portal-map-entry-button")).toBeNull();
+});
+
+it("the quiet start link follows the host's dembrane offer switch", async () => {
+	answer = withoutPopcorns();
+	project.data.is_dembrane_event_cta_enabled = false;
+	renderShared();
+	await screen.findByText("Market day");
+	await new Promise((r) => setTimeout(r, 0));
+	expect(screen.queryByTestId("portal-start-project-link")).toBeNull();
 });

@@ -11,6 +11,7 @@ import {
 } from "@/lib/portalPreview/protocol";
 import { ReceiptDeck } from "../components/verify/ReceiptDeck";
 import { ParticipantLayout } from "../layout/ParticipantLayout";
+import { ParticipantSharedReceipt } from "../routes/ParticipantSharedReceipt";
 import {
 	answerRequests,
 	previewEntry,
@@ -135,6 +136,12 @@ export const PortalPreviewApp = ({ projectId }: { projectId: string }) => {
 								{
 									element: <FinishScreen />,
 									path: "conversation/:conversationId/finish",
+								},
+								{
+									// The read-only receipt and its map (?view=map), reached from
+									// the receipt screen's "See the map".
+									element: <ParticipantSharedReceipt />,
+									path: "receipt",
 								},
 							],
 							element: <ParticipantLayout />,

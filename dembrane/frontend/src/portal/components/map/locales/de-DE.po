@@ -1,0 +1,103 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-03 20:08+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: de-DE\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Plural-Forms: \n"
+
+#: src/portal/components/map/PopcornMap.tsx:563
+msgid "Back"
+msgstr "Zurück"
+
+#: src/portal/components/map/PopcornMap.tsx:86
+msgid "Back to receipt"
+msgstr "Zurück zum Beleg"
+
+#: src/portal/components/map/PopcornMap.tsx:258
+msgid "Here you can see this receipt's contributions and how they relate to others."
+msgstr "Hier sehen Sie die Beiträge dieses Belegs und wie sie mit anderen zusammenhängen."
+
+#: src/portal/components/map/PopcornMap.tsx:243
+msgid "Here you can see your contributions and how they relate to each other."
+msgstr "Hier sehen Sie Ihre Beiträge und wie sie miteinander zusammenhängen."
+
+#: src/portal/components/map/PopcornMap.tsx:254
+msgid "Here you can see your contributions and how they relate to others."
+msgstr "Hier sehen Sie Ihre Beiträge und wie sie mit anderen zusammenhängen."
+
+#: src/portal/components/map/PopcornMap.tsx:551
+msgid "Next"
+msgstr "Weiter"
+
+#: src/portal/components/map/PopcornMap.tsx:219
+msgid "No Popcorns on this map yet."
+msgstr "Noch keine Popcorns auf dieser Karte."
+
+#: src/portal/components/map/PopcornMap.tsx:406
+msgid "Pinch to zoom and drag to look around. Zoom in on a Popcorn to read its quote."
+msgstr "Ziehen Sie die Finger zusammen zum Zoomen und wischen Sie, um sich umzusehen. Zoomen Sie auf ein Popcorn heran, um das Zitat zu lesen."
+
+#: src/portal/components/map/PopcornMap.tsx:424
+msgid "Popcorn map"
+msgstr "Popcorn-Karte"
+
+#: src/portal/components/map/PopcornMap.tsx:142
+msgid "Record another"
+msgstr "Noch etwas aufnehmen"
+
+#: src/portal/components/map/PopcornMap.tsx:142
+msgid "Record your own"
+msgstr "Eigenen Beitrag aufnehmen"
+
+#: src/portal/components/map/MapEntry.tsx:38
+msgid "See the map"
+msgstr "Karte ansehen"
+
+#: src/portal/components/map/PopcornMap.tsx:523
+msgid "Show the whole map"
+msgstr "Ganze Karte anzeigen"
+
+#: src/portal/components/map/PopcornMap.tsx:414
+msgid "Showing the 300 newest Popcorns."
+msgstr "Die 300 neuesten Popcorns werden angezeigt."
+
+#: src/portal/components/map/PopcornMap.tsx:128
+#: src/portal/components/map/MapEntry.tsx:85
+msgid "Start a dembrane project from this receipt"
+msgstr "Ein dembrane-Projekt aus diesem Beleg starten"
+
+#: src/portal/components/map/PopcornMap.tsx:126
+msgid "Start a dembrane project from your contribution"
+msgstr "Ein dembrane-Projekt aus Ihrem Beitrag starten"
+
+#: src/portal/components/map/MapEntry.tsx:83
+msgid "Start a dembrane project from your receipt"
+msgstr "Ein dembrane-Projekt aus Ihrem Beleg starten"
+
+#: src/portal/components/map/PopcornMap.tsx:203
+msgid "This map is not available."
+msgstr "Diese Karte ist nicht verfügbar."
+
+#: src/portal/components/map/PopcornMap.tsx:249
+msgid "You are the first on this map. Others appear here as they add theirs."
+msgstr "Sie sind die ersten auf dieser Karte. Andere erscheinen hier, sobald sie ihre Beiträge hinzufügen."
+
+#: src/portal/components/map/PopcornMap.tsx:535
+msgid "yours"
+msgstr "Ihre"
+
+#: src/portal/components/map/PopcornMap.tsx:505
+msgid "Zoom in"
+msgstr "Vergrößern"
+
+#: src/portal/components/map/PopcornMap.tsx:514
+msgid "Zoom out"
+msgstr "Verkleinern"
