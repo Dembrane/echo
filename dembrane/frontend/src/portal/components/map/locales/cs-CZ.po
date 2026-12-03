@@ -57,7 +57,7 @@ msgstr "Nahrát další"
 msgid "Record your own"
 msgstr "Nahrát vlastní"
 
-#: src/portal/components/map/MapEntry.tsx:38
+#: src/portal/components/map/MapEntry.tsx:35
 msgid "See the map"
 msgstr "Zobrazit mapu"
 
@@ -70,7 +70,7 @@ msgid "Showing the 300 newest Popcorns."
 msgstr "Zobrazuje se 300 nejnovějších Popcorns."
 
 #: src/portal/components/map/PopcornMap.tsx:128
-#: src/portal/components/map/MapEntry.tsx:85
+#: src/portal/components/map/MapEntry.tsx:82
 msgid "Start a dembrane project from this receipt"
 msgstr "Vytvořit dembrane projekt z této stvrzenky"
 
@@ -78,7 +78,7 @@ msgstr "Vytvořit dembrane projekt z této stvrzenky"
 msgid "Start a dembrane project from your contribution"
 msgstr "Vytvořit dembrane projekt z vašeho příspěvku"
 
-#: src/portal/components/map/MapEntry.tsx:83
+#: src/portal/components/map/MapEntry.tsx:80
 msgid "Start a dembrane project from your receipt"
 msgstr "Vytvořit dembrane projekt z vaší stvrzenky"
 

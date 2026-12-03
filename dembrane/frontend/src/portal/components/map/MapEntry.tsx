@@ -28,9 +28,6 @@ export function MapEntryButton({
 		<Button
 			variant="filled"
 			size="md"
-			h="auto"
-			py="xs"
-			styles={{ label: { whiteSpace: "normal" } }}
 			rightSection={<ArrowRightIcon size={16} weight="light" />}
 			onClick={() => navigate(to, { state: { own } })}
 			{...testId("portal-map-entry-button")}

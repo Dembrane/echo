@@ -57,7 +57,7 @@ msgstr "Registrane un altro"
 msgid "Record your own"
 msgstr "Registra il tuo"
 
-#: src/portal/components/map/MapEntry.tsx:38
+#: src/portal/components/map/MapEntry.tsx:35
 msgid "See the map"
 msgstr "Vedi la mappa"
 
@@ -70,7 +70,7 @@ msgid "Showing the 300 newest Popcorns."
 msgstr "Vengono mostrati i 300 Popcorns più recenti."
 
 #: src/portal/components/map/PopcornMap.tsx:128
-#: src/portal/components/map/MapEntry.tsx:85
+#: src/portal/components/map/MapEntry.tsx:82
 msgid "Start a dembrane project from this receipt"
 msgstr "Avvia un progetto dembrane da questa ricevuta"
 
@@ -78,7 +78,7 @@ msgstr "Avvia un progetto dembrane da questa ricevuta"
 msgid "Start a dembrane project from your contribution"
 msgstr "Avvia un progetto dembrane dal tuo contributo"
 
-#: src/portal/components/map/MapEntry.tsx:83
+#: src/portal/components/map/MapEntry.tsx:80
 msgid "Start a dembrane project from your receipt"
 msgstr "Avvia un progetto dembrane dalla tua ricevuta"
 

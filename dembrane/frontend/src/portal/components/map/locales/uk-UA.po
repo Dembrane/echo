@@ -57,7 +57,7 @@ msgstr "Записати ще"
 msgid "Record your own"
 msgstr "Записати власний"
 
-#: src/portal/components/map/MapEntry.tsx:38
+#: src/portal/components/map/MapEntry.tsx:35
 msgid "See the map"
 msgstr "Переглянути мапу"
 
@@ -70,7 +70,7 @@ msgid "Showing the 300 newest Popcorns."
 msgstr "Показано 300 найновіших Popcorns."
 
 #: src/portal/components/map/PopcornMap.tsx:128
-#: src/portal/components/map/MapEntry.tsx:85
+#: src/portal/components/map/MapEntry.tsx:82
 msgid "Start a dembrane project from this receipt"
 msgstr "Створити проєкт dembrane на основі цієї квитанції"
 
@@ -78,7 +78,7 @@ msgstr "Створити проєкт dembrane на основі цієї кви
 msgid "Start a dembrane project from your contribution"
 msgstr "Створити проєкт dembrane на основі вашого внеску"
 
-#: src/portal/components/map/MapEntry.tsx:83
+#: src/portal/components/map/MapEntry.tsx:80
 msgid "Start a dembrane project from your receipt"
 msgstr "Створити проєкт dembrane на основі вашої квитанції"
 
