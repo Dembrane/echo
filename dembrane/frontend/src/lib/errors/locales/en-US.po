@@ -169,7 +169,7 @@ msgid "error.project.participant_email_off"
 msgstr "Asking participants for their email is not available right now."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:142
+#: src/lib/errors/messages/project.ts:147
 msgid "error.project.share_role_cannot_access"
 msgstr "Billing members cannot open projects. Give them another role first."
 
@@ -182,6 +182,11 @@ msgstr "Billing members cannot open projects. Pick another role to share this pr
 #: src/lib/errors/messages/canvas.ts:18
 msgid "error.canvas.feature_off"
 msgstr "Canvases are not switched on for this project."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/project.ts:119
+msgid "error.project.receipt_template_invalid"
+msgstr "Check the receipt settings. Turn on at least one part, add a field to Who took part, and pick a kind of moment."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/field.ts:5
@@ -259,7 +264,7 @@ msgid "error.document.field_text_invalid"
 msgstr "Enter text for {label}."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:128
+#: src/lib/errors/messages/project.ts:133
 msgid "error.project.share_needs_private"
 msgstr "Everyone in the workspace can already see this project. Make it private first to share it with individual people."
 
@@ -494,12 +499,12 @@ msgid "error.project.legal_basis_admin_only"
 msgstr "Only workspace admins can change the legal basis of this project."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:157
+#: src/lib/errors/messages/project.ts:162
 msgid "error.project.visibility_admin_only"
 msgstr "Only workspace admins can change who sees this project."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:124
+#: src/lib/errors/messages/project.ts:129
 msgid "error.project.share_admin_only"
 msgstr "Only workspace admins can share projects."
 
@@ -619,7 +624,7 @@ msgid "error.project.move_none_selected"
 msgstr "Select at least one project to move."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:147
+#: src/lib/errors/messages/project.ts:152
 msgid "error.project.sharing_tier_required"
 msgstr "Sharing a private project with people needs the {tier} plan or higher."
 
@@ -679,7 +684,7 @@ msgid "error.internal.unexpected"
 msgstr "Something went wrong on our side. Try again in a moment."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:119
+#: src/lib/errors/messages/project.ts:124
 msgid "error.project.setup_suggestions_unavailable"
 msgstr "Suggestions are not available right now. You can carry on without them."
 
@@ -704,7 +709,7 @@ msgid "error.account.credentials_invalid"
 msgstr "That password is not right. Check it and try again."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:152
+#: src/lib/errors/messages/project.ts:157
 msgid "error.project.template_unknown"
 msgstr "That project template does not exist. Reload the page and pick one again."
 
@@ -862,6 +867,11 @@ msgstr "This canvas has stopped refreshing. Create a new canvas to keep it up to
 #: src/lib/errors/messages/canvas.ts:31
 msgid "error.canvas.just_refreshed"
 msgstr "This canvas was just refreshed. Wait a moment before refreshing it again."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts:32
+msgid "error.verify.receipt_item_changed"
+msgstr "This card changed in the meantime. Check it again."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/chat.ts:31
@@ -1114,7 +1124,7 @@ msgid "error.member.not_in_workspace"
 msgstr "This person is not a member of this workspace. Refresh the page to see the current list."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:137
+#: src/lib/errors/messages/project.ts:142
 msgid "error.project.share_not_member"
 msgstr "This person is not in the workspace yet. Invite them to the workspace first."
 
@@ -1169,7 +1179,7 @@ msgid "error.project.no_transcripts"
 msgstr "This project has no transcripts yet."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:133
+#: src/lib/errors/messages/project.ts:138
 msgid "error.project.share_not_found"
 msgstr "This project is no longer shared with that person."
 
@@ -1459,6 +1469,11 @@ msgid "error.canvas.not_found"
 msgstr "We could not find this canvas. It may have been deleted."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts:36
+msgid "error.verify.receipt_item_not_found"
+msgstr "We could not find this card. It may have been removed."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent.ts:33
 msgid "error.agent.run_not_found"
 msgstr "We could not find this chat run. Reload the page and try again."
@@ -1589,12 +1604,12 @@ msgid "error.support.ticket_not_found"
 msgstr "We could not find this ticket. It may have been removed, or you may not have access."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/verify.ts:32
+#: src/lib/errors/messages/verify.ts:48
 msgid "error.verify.topic_unknown"
 msgstr "We could not find this topic. Go back and pick another one."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/verify.ts:28
+#: src/lib/errors/messages/verify.ts:44
 msgid "error.verify.topic_not_found"
 msgstr "We could not find this topic. It may have been removed."
 
@@ -1622,6 +1637,11 @@ msgstr "We could not find this workspace. It may have been deleted, or you may n
 #: src/lib/errors/messages/verify.ts:5
 msgid "error.verify.artifact_not_found"
 msgstr "We could not find this. It may have been removed."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts:40
+msgid "error.verify.receipt_not_found"
+msgstr "We could not find what you checked. Go back and try again."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/map.ts:13
@@ -1707,6 +1727,11 @@ msgstr "We could not work out the seat price just now. Try again in a moment."
 #: src/lib/errors/messages/verify.ts:9
 msgid "error.verify.generation_failed"
 msgstr "We could not write this just now. Try again."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts:28
+msgid "error.verify.receipt_block_unknown"
+msgstr "We could not write this part. Try again."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/training.ts:25

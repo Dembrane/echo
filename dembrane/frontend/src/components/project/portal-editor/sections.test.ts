@@ -26,16 +26,18 @@ describe("portal editor sections", () => {
 	it("lists each page's options in order", () => {
 		expect(keys("welcome")).toEqual([
 			"language",
+			"tutorial",
 			"title",
 			"description",
-			"tutorial",
+			"instructions",
 		]);
 		expect(keys("privacy")).toEqual(["legal-basis", "anonymise"]);
 		expect(keys("finish")).toEqual(["text", "event"]);
 	});
 
 	it("shows a conditional option only while it applies", () => {
-		expect(keys("about")).toEqual(["ask-name", "tags", "auto-titles"]);
+		// The label's box sits inside "ask-name"; titles are set on Verify's title card.
+		expect(keys("about")).toEqual(["ask-name", "tags"]);
 		expect(
 			keys(
 				"about",
@@ -46,14 +48,7 @@ describe("portal editor sections", () => {
 				},
 				{ ...flags, showAskForEmail: true },
 			),
-		).toEqual([
-			"ask-name",
-			"name-label",
-			"tags",
-			"auto-titles",
-			"title-prompt",
-			"ask-email",
-		]);
+		).toEqual(["ask-name", "tags", "ask-email"]);
 		expect(keys("explore")).toEqual(["enabled"]);
 		expect(keys("explore", { ...values, is_get_reply_enabled: true })).toEqual([
 			"enabled",
@@ -70,10 +65,12 @@ describe("portal editor sections", () => {
 		expect(keys("verify")).toEqual(["enabled"]);
 		expect(keys("verify", { ...values, is_verify_enabled: true })).toEqual([
 			"enabled",
+			"title",
 			"topics",
 			"custom-topics",
+			"who",
+			"moments",
 			"remind",
-			"key-terms",
 		]);
 		expect(
 			keys("finish", values, { ...flags, showReportNotifications: true }),
@@ -127,19 +124,18 @@ describe("preview examples", () => {
 			for (const key of EXAMPLE_TOPIC_KEYS) {
 				const r = exampleResult("verify", key, lang);
 				expect(r.source).toBe("example");
-				expect(r.text.split("\n").length).toBeGreaterThan(3);
+				expect(r.text.startsWith("- ")).toBe(true);
 			}
 			for (const mode of EXAMPLE_EXPLORE_MODES)
 				expect(
 					exampleResult("explore", mode, lang).text.length,
 				).toBeGreaterThan(10);
 		}
-		// The Verify drafts open and close as the prompt asks.
+		// The Verify examples are plain points, no draft framing around them.
 		const en = exampleResult("verify", "agreements", "en").text;
-		expect(en.startsWith("Draft to correct together.")).toBe(true);
-		expect(en.endsWith("Is this right? What is missing or too strong?")).toBe(
-			true,
-		);
+		expect(en.startsWith("- ")).toBe(true);
+		expect(en).not.toContain("Draft to correct together.");
+		expect(en).not.toContain("Is this right?");
 		// A custom topic or mode gets a fitting example, never nothing.
 		expect(exampleResult("verify", "our-own", "en").text).toContain(
 			"Saturdays",

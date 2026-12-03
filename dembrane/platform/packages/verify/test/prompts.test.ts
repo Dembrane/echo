@@ -1,5 +1,8 @@
 import { expect, test } from "bun:test";
 import { DEFAULT_TOPICS, defaultTopicPrompt } from "../src/defaults";
+import { SUPERSEDED_PROMPTS } from "../src/previous-defaults";
+import { newPopcornItem, newSummaryItem, RECEIPT_KINDS } from "../src/receipt/model";
+import { receiptBlockSystem, receiptBlockText, receiptReviseSystem } from "../src/receipt/service";
 import { audienceOf, generationInput, keyTermList, revisionSystem, selected } from "../src/service";
 
 // ECHO-1052: the rendered Verify prompts, per built-in topic and language, with the project
@@ -102,6 +105,23 @@ test("an edited global topic keeps its own text in every language", () => {
   expect(defaultTopicPrompt("not-a-default", "Custom.", "nl")).toBe("Custom.");
 });
 
+test("a stored superseded prompt reads as the current text: Dutch for nl, English otherwise", () => {
+  for (const [key, olds] of Object.entries(SUPERSEDED_PROMPTS)) {
+    const topic = DEFAULT_TOPICS.find((t) => t.key === key);
+    if (!topic) throw new Error(`no default topic ${key}`);
+    for (const old of olds) {
+      expect(old).not.toBe(topic.prompt);
+      expect(defaultTopicPrompt(key, old, "nl")).toBe(topic.promptNl);
+      expect(defaultTopicPrompt(key, old, "nl-NL")).toBe(topic.promptNl);
+      expect(defaultTopicPrompt(key, old, "en")).toBe(topic.prompt);
+      expect(defaultTopicPrompt(key, old, null)).toBe(topic.prompt);
+    }
+  }
+  expect(Object.keys(SUPERSEDED_PROMPTS).sort()).toEqual(
+    ["actions", "agreements", "disagreements", "heard", "moments", "truths"].sort(),
+  );
+});
+
 test("key terms are listed once each", () => {
   expect(keyTermList(" Lindenpad,lindenpad , Lindenwijk,, ")).toBe("Lindenpad, Lindenwijk");
 });
@@ -112,4 +132,137 @@ test("nothing selected means the table check alone; a selection is kept", () => 
   expect(selected("", topics)).toEqual(["agreements"]);
   expect(selected("gone-custom-topic", topics)).toEqual(["agreements"]);
   expect(selected("heard, actions", topics)).toEqual(["heard", "actions"]);
+});
+
+// ── the receipt's prompts (portal-receipt spec, 3.6) ──────────────────
+
+const FOCUS = [
+  { label: "Table check", prompt: "List the agreements." },
+  { label: "Differences", prompt: "List where views stayed different." },
+];
+
+const blockInput = (block: "title" | "summary" | "demographics" | "popcorns") => ({
+  project: project("nl"),
+  block,
+  tier: "fast" as const,
+  prompt: "",
+  focus: block === "summary" ? FOCUS : [],
+  kinds: ["need", "idea"] as const,
+  fields: [{ key: "age", label: "Leeftijd" }],
+  locked: [] as { id: string; phrase: string }[],
+  open: [] as { id: string; phrase: string }[],
+});
+
+for (const block of ["title", "summary", "demographics", "popcorns"] as const)
+  test(`the receipt ${block} prompt renders, in English, answering in the project language`, () => {
+    const system = receiptBlockSystem({ ...blockInput(block), kinds: ["need", "idea"] });
+    expect(system).toMatchSnapshot();
+    expect(system).toContain("Project language: nl");
+    expect(system).toContain('JSON field names and the values of "kind" stay in English.');
+    expect(system).toContain("<key_terms>\nLindenpad, Lindenwijk\n</key_terms>");
+    expect(system).not.toContain("Draft for this table to correct.");
+    expect(system).not.toContain("—");
+    expect(system).not.toMatch(/Participant (name|email)/);
+  });
+
+test("the popcorn prompt lists locked and open popcorns, and says read-aloud is not a popcorn", () => {
+  const first = receiptBlockSystem({ ...blockInput("popcorns"), kinds: ["need"] });
+  expect(first).not.toContain("Already checked or on screen");
+  expect(first).not.toContain("That speech is not a new popcorn.");
+  expect(first).toContain("Return at most 8 items");
+  const later = receiptBlockSystem({
+    ...blockInput("popcorns"),
+    kinds: ["need"],
+    tier: "pro",
+    locked: [{ id: "p1", phrase: "Shade" }],
+    open: [{ id: "p2", phrase: "Bins" }],
+  });
+  expect(later).toContain(
+    "Already checked or on screen: do not repeat or rephrase these.\n- p1: Shade",
+  );
+  expect(later).toContain('return it with "replaces" set to its id.\n- p2: Bins');
+  expect(later).toContain("That speech is not a new popcorn.");
+  expect(later).not.toContain("Return at most 8 items");
+});
+
+test("the popcorn prompt defines every kind the template allows, and only those", () => {
+  const all = receiptBlockSystem({ ...blockInput("popcorns"), kinds: [...RECEIPT_KINDS] });
+  for (const kind of RECEIPT_KINDS) expect(all).toMatch(new RegExp(`\\n  - ${kind}: \\S`));
+  const two = receiptBlockSystem({ ...blockInput("popcorns"), kinds: ["need", "idea"] });
+  expect(two).not.toContain("  - decision:");
+});
+
+test("no receipt prompt assumes a group or asks for a line that nobody disagreed", () => {
+  const revise = (block: "title" | "summary" | "popcorn") =>
+    receiptReviseSystem({
+      project: project("en"),
+      item:
+        block === "popcorn"
+          ? newPopcornItem("p1", { phrase: "Shade", kind: "need", quote: null }, 1, "ai_fast", "t")
+          : newSummaryItem("summary", "", "Summary", "- Shade.", "ai_fast", "t"),
+      transcript: "t",
+      feedback: "f",
+      clips: [],
+      cardShownAt: "2026-12-01T10:00:50.000Z",
+      kinds: ["need"],
+    });
+  const rendered = [
+    ...(["title", "summary", "demographics", "popcorns"] as const).map((b) =>
+      receiptBlockSystem(blockInput(b)),
+    ),
+    revise("summary"),
+    revise("popcorn"),
+  ];
+  for (const text of rendered)
+    for (const banned of [
+      "this group",
+      "suggested by some",
+      "Nobody clearly disagreed",
+      "'one person' or 'some'",
+    ])
+      expect([banned, text.includes(banned)]).toEqual([banned, false]);
+});
+
+test("a popcorn phrase is the thing itself, with no attribution in front", () => {
+  const system = receiptBlockSystem(blockInput("popcorns"));
+  expect(system).toContain("Task: popcorns from the conversation.");
+  expect(system).toContain('no "One person suggests"');
+  expect(system).not.toMatch(/\bmoments?\b/);
+});
+
+test("the summary is one list that names each focus once, not one section per topic", () => {
+  const system = receiptBlockSystem(blockInput("summary"));
+  expect(system).toContain("Task: one summary of this conversation, as a markdown list.");
+  for (const f of FOCUS) {
+    expect(system.split(f.label).length - 1).toBe(1);
+    expect(system).toContain(`- ${f.label}: ${f.prompt}`);
+  }
+  const bare = receiptBlockSystem({ ...blockInput("summary"), focus: [] });
+  expect(bare).not.toContain("The host asks the summary to pay attention");
+});
+
+test("the rewrite prompt names when the card appeared and each clip's window", () => {
+  const system = receiptReviseSystem({
+    project: { ...project("en"), anonymize_transcripts: true },
+    item: newPopcornItem("p1", { phrase: "Shade", kind: "need", quote: null }, 1, "ai_fast", "t"),
+    transcript: "We need more benches along the Lindenpad.",
+    feedback: "[2026-12-01T10:01:00.000Z] Make it trees, not roofs.",
+    clips: [{ from: "2026-12-01T10:00:30.000Z", until: "2026-12-01T10:01:30.000Z" }],
+    cardShownAt: "2026-12-01T10:00:50.000Z",
+    kinds: ["need", "idea"],
+  });
+  expect(system).toMatchSnapshot();
+  expect(system).toContain("The card appeared on screen at 2026-12-01T10:00:50.000Z.");
+  expect(system).toContain("- from 2026-12-01T10:00:30.000Z to 2026-12-01T10:01:30.000Z");
+  expect(system).toContain("need: Shade");
+  expect(system).toContain("PII Redaction (MANDATORY)");
+});
+
+test("the block text says what audio is attached", () => {
+  expect(receiptBlockText("", [])).toBe(
+    "Conversation transcript:\nNo transcript available.\n\nAudio attachments: None.",
+  );
+  expect(receiptBlockText("t", [{ id: "c1", timestamp: "2026-12-01 10:00:00+00" }])).toContain(
+    "- chunk_id=c1 timestamp=2026-12-01T10:00:00.000Z",
+  );
 });

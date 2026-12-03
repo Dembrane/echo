@@ -1,7 +1,9 @@
 import { isUuid } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
 import { schema } from "@dembrane/db";
+import type { Translate } from "@dembrane/i18n";
 import { and, asc, eq, inArray, isNull, or } from "drizzle-orm";
+import { applyUnlock, RECEIPT_KEY, type Receipt, renderReceipt } from "./receipt/model";
 
 const {
   project,
@@ -15,6 +17,43 @@ const {
 export type ArtifactRow = typeof conversation_artifact.$inferSelect;
 export type TopicRow = typeof verification_topic.$inferSelect;
 export type TranslationRow = typeof translations.$inferSelect;
+
+/**
+ * What a receipt change asks for: the new receipt and, optionally, a conversation title to
+ * set, or the title to clear (only while the conversation still holds exactly that title).
+ */
+export interface ReceiptChange {
+  readonly receipt: Receipt;
+  readonly title?: string;
+  readonly untitle?: string;
+}
+
+/**
+ * The columns every receipt write sets, from the changed receipt: `seq` + 1, `unlocked_at`
+ * once it unlocks, `content` as the approved markdown, `approved_at` kept from the first
+ * approval and null again when nothing is approved.
+ */
+export function sealReceipt(
+  next: Receipt,
+  approvedAt: string | null,
+  now: Date,
+  t: Translate,
+): { receipt: Receipt; content: string; approved_at: string | null; last_updated_at: string } {
+  const receipt = applyUnlock({ ...next, seq: next.seq + 1 }, now);
+  const anyApproved = receipt.items.some((i) => i.status === "approved");
+  return {
+    receipt,
+    content: renderReceipt(receipt, t),
+    approved_at: anyApproved ? (approvedAt ?? now.toISOString()) : null,
+    last_updated_at: now.toISOString(),
+  };
+}
+
+const receiptWhere = (conversationId: string) =>
+  and(
+    eq(conversation_artifact.conversation_id, conversationId),
+    eq(conversation_artifact.key, RECEIPT_KEY),
+  );
 
 /** The verify routes' queries. The Python API read projects and conversations without a deleted filter; callers decide. */
 export function verifyStorage(db: Db) {
@@ -184,6 +223,97 @@ export function verifyStorage(db: Db) {
         })
         .returning();
       return row as ArtifactRow;
+    },
+
+    /** The conversation's receipt row, read without a lock. */
+    async receipt(conversationId: string): Promise<ArtifactRow | null> {
+      if (!isUuid(conversationId)) return null;
+      const [row] = await db
+        .select()
+        .from(conversation_artifact)
+        .where(receiptWhere(conversationId))
+        .limit(1);
+      return row ?? null;
+    },
+
+    /**
+     * Creates the receipt row unless the conversation has one; the partial unique index
+     * makes a second, concurrent start a no-op. Answers the row that is there afterwards.
+     */
+    async createReceipt(a: {
+      id: string;
+      conversationId: string;
+      receipt: Receipt;
+      now: Date;
+    }): Promise<ArtifactRow> {
+      const at = a.now.toISOString();
+      await db
+        .insert(conversation_artifact)
+        .values({
+          id: a.id,
+          conversation_id: a.conversationId,
+          key: RECEIPT_KEY,
+          topic_label: "Receipt",
+          content: "",
+          receipt: a.receipt,
+          read_aloud_stream_url: "",
+          date_created: at,
+          last_updated_at: at,
+        })
+        .onConflictDoNothing();
+      const [row] = await db
+        .select()
+        .from(conversation_artifact)
+        .where(receiptWhere(a.conversationId))
+        .limit(1);
+      if (!row) throw new Error("receipt row missing after insert");
+      return row;
+    },
+
+    /**
+     * The one writer of a receipt. In one transaction: lock the row, run `fn` on its receipt,
+     * and write what it returns (sealReceipt), with a conversation title set or cleared
+     * when it asks for that. `fn` is synchronous, so no model, budget or limit check runs under the lock. `fn`
+     * returning null writes nothing; a throw rolls back. Null when there is no receipt.
+     */
+    async mutateReceipt(
+      conversationId: string,
+      fn: (receipt: Receipt) => ReceiptChange | null,
+      now: Date,
+      t: Translate,
+    ): Promise<{ row: ArtifactRow; changed: boolean } | null> {
+      if (!isUuid(conversationId)) return null;
+      return db.transaction(async (tx) => {
+        const [row] = await tx
+          .select()
+          .from(conversation_artifact)
+          .where(receiptWhere(conversationId))
+          .limit(1)
+          .for("update");
+        if (!row?.receipt) return null;
+        const change = fn(row.receipt as Receipt);
+        if (!change) return { row, changed: false };
+        const sealed = sealReceipt(change.receipt, row.approved_at, now, t);
+        const [written] = await tx
+          .update(conversation_artifact)
+          .set(sealed)
+          .where(eq(conversation_artifact.id, row.id))
+          .returning();
+        if (change.title !== undefined)
+          await tx
+            .update(conversation)
+            .set({ title: change.title, updated_at: now.toISOString() })
+            .where(eq(conversation.id, conversationId));
+        else if (change.untitle !== undefined)
+          // A title a host typed in the meantime is not the receipt's to clear.
+          await tx
+            .update(conversation)
+            .set({ title: null, updated_at: now.toISOString() })
+            .where(
+              and(eq(conversation.id, conversationId), eq(conversation.title, change.untitle)),
+            );
+        return { row: written ?? row, changed: true };
+      });
     },
 
     async updateArtifact(id: string, fields: { content?: string; approved_at?: string }) {

@@ -100,8 +100,8 @@ export const StopRecordingConfirmationModal = ({
 								leftSection={<SealCheckIcon size={20} />}
 								{...testId("portal-audio-verify-button")}
 							>
-								<Trans id="participant.button.verify_prompt.verify">
-									Verify
+								<Trans id="participant.button.verify_prompt.check_receipt">
+									Check receipt
 								</Trans>
 							</Button>
 							<Button

@@ -1145,3 +1145,51 @@ msgstr "Ваш запит #{number} вирішено"
 #. js-lingui-explicit-id
 msgid "email.support_requester_replied.pointer_unassigned"
 msgstr "Є нова відповідь клієнта щодо запиту #{number}. Його ще нікому не призначено."
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.who_took_part"
+msgstr "Хто брав участь"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.popcorns"
+msgstr "Popcorns"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.summary"
+msgstr "Підсумок"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.need"
+msgstr "Потреба"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.observation"
+msgstr "Спостереження"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.distinction"
+msgstr "Розрізнення"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.practice"
+msgstr "Практика"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.idea"
+msgstr "Ідея"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.objection"
+msgstr "Заперечення"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.question"
+msgstr "Питання"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.decision"
+msgstr "Рішення"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.todo"
+msgstr "Зробити"

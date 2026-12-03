@@ -1197,6 +1197,7 @@ export const conversation_artifact = pgTable(
     key: varchar({ length: 255 }).default(sql`NULL`),
     last_updated_at: timestamp({ mode: "string" }),
     read_aloud_stream_url: text(),
+    receipt: jsonb(),
     topic_label: varchar({ length: 255 }).default(sql`NULL`),
     user_created: uuid(),
     user_updated: uuid(),
@@ -1217,6 +1218,9 @@ export const conversation_artifact = pgTable(
       foreignColumns: [directus_users.id],
       name: "conversation_artifact_user_updated_foreign",
     }),
+    uniqueIndex("conversation_artifact_receipt_key")
+      .using("btree", table.conversation_id.asc().nullsLast())
+      .where(sql`((key)::text = 'receipt'::text)`),
   ],
 );
 
@@ -2809,6 +2813,8 @@ export const project = pgTable(
     template_version: integer(),
     /** Held true until an unconfirmed organisation confirms its host name via the share gate. */
     is_share_gate_pending: boolean().default(false).notNull(),
+    /** The receipt template (packages/projects receipt-template.ts); null means the default. */
+    receipt_template: jsonb(),
   },
   (table): PgTableExtraConfigValue[] => [
     foreignKey({

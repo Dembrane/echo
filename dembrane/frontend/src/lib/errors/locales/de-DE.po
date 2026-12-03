@@ -169,7 +169,7 @@ msgid "error.project.participant_email_off"
 msgstr "Teilnehmende nach ihrer E-Mail-Adresse zu fragen, ist gerade nicht möglich."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:142
+#: src/lib/errors/messages/project.ts:147
 msgid "error.project.share_role_cannot_access"
 msgstr "Rechnungsmitglieder können keine Projekte öffnen. Weise ihnen zuerst eine andere Rolle zu."
 
@@ -182,6 +182,11 @@ msgstr "Rechnungsmitglieder können keine Projekte öffnen. Wähle eine andere R
 #: src/lib/errors/messages/canvas.ts:18
 msgid "error.canvas.feature_off"
 msgstr "Canvases sind für dieses Projekt nicht aktiviert."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/project.ts:119
+msgid "error.project.receipt_template_invalid"
+msgstr "Prüfen Sie die Belegeinstellungen. Aktivieren Sie mindestens einen Teil, fügen Sie ein Feld zu „Wer teilgenommen hat“ hinzu und wählen Sie eine Art von Moment aus."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/field.ts:5
@@ -259,7 +264,7 @@ msgid "error.document.field_text_invalid"
 msgstr "Gib Text für {label} ein."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:128
+#: src/lib/errors/messages/project.ts:133
 msgid "error.project.share_needs_private"
 msgstr "Jeder im Arbeitsbereich kann dieses Projekt bereits sehen. Stelle es zuerst auf privat, um es mit einzelnen Personen zu teilen."
 
@@ -494,12 +499,12 @@ msgid "error.project.legal_basis_admin_only"
 msgstr "Nur Administratoren des Arbeitsbereichs können die Rechtsgrundlage dieses Projekts ändern."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:157
+#: src/lib/errors/messages/project.ts:162
 msgid "error.project.visibility_admin_only"
 msgstr "Nur Administratoren des Arbeitsbereichs können ändern, wer dieses Projekt sehen kann."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:124
+#: src/lib/errors/messages/project.ts:129
 msgid "error.project.share_admin_only"
 msgstr "Nur Administratoren des Arbeitsbereichs können Projekte teilen."
 
@@ -619,7 +624,7 @@ msgid "error.project.move_none_selected"
 msgstr "Wähle mindestens ein Projekt zum Verschieben aus."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:147
+#: src/lib/errors/messages/project.ts:152
 msgid "error.project.sharing_tier_required"
 msgstr "Um ein privates Projekt mit anderen zu teilen, ist der Tarif {tier} oder höher erforderlich."
 
@@ -679,7 +684,7 @@ msgid "error.internal.unexpected"
 msgstr "Auf unserer Seite ist etwas schiefgelaufen. Versuche es gleich noch einmal."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:119
+#: src/lib/errors/messages/project.ts:124
 msgid "error.project.setup_suggestions_unavailable"
 msgstr "Vorschläge sind gerade nicht verfügbar. Du kannst ohne sie weitermachen."
 
@@ -704,7 +709,7 @@ msgid "error.account.credentials_invalid"
 msgstr "Dieses Passwort stimmt nicht. Überprüfe es und versuche es erneut."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:152
+#: src/lib/errors/messages/project.ts:157
 msgid "error.project.template_unknown"
 msgstr "Diese Projektvorlage gibt es nicht. Lade die Seite neu und wähle erneut."
 
@@ -862,6 +867,11 @@ msgstr "Dieses Canvas wird nicht mehr aktualisiert. Erstelle ein neues Canvas, u
 #: src/lib/errors/messages/canvas.ts:31
 msgid "error.canvas.just_refreshed"
 msgstr "Dieses Canvas wurde gerade aktualisiert. Warte einen Moment, bevor du es erneut aktualisierst."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts:32
+msgid "error.verify.receipt_item_changed"
+msgstr "Diese Karte wurde in der Zwischenzeit geändert. Prüfen Sie sie erneut."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/chat.ts:31
@@ -1114,7 +1124,7 @@ msgid "error.member.not_in_workspace"
 msgstr "Diese Person ist kein Mitglied dieses Arbeitsbereichs. Aktualisiere die Seite, um die aktuelle Liste zu sehen."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:137
+#: src/lib/errors/messages/project.ts:142
 msgid "error.project.share_not_member"
 msgstr "Diese Person ist noch nicht im Arbeitsbereich. Lade sie zuerst in den Arbeitsbereich ein."
 
@@ -1169,7 +1179,7 @@ msgid "error.project.no_transcripts"
 msgstr "Dieses Projekt hat noch keine Transkripte."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:133
+#: src/lib/errors/messages/project.ts:138
 msgid "error.project.share_not_found"
 msgstr "Dieses Projekt wird nicht mehr mit dieser Person geteilt."
 
@@ -1459,6 +1469,11 @@ msgid "error.canvas.not_found"
 msgstr "Dieses Canvas konnte nicht gefunden werden. Es wurde möglicherweise gelöscht."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts:36
+msgid "error.verify.receipt_item_not_found"
+msgstr "Wir konnten diese Karte nicht finden. Sie wurde möglicherweise entfernt."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent.ts:33
 msgid "error.agent.run_not_found"
 msgstr "Dieser Chat-Lauf konnte nicht gefunden werden. Lade die Seite neu und versuche es erneut."
@@ -1589,12 +1604,12 @@ msgid "error.support.ticket_not_found"
 msgstr "Wir konnten dieses Ticket nicht finden. Möglicherweise wurde es entfernt oder Sie haben keinen Zugriff darauf."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/verify.ts:32
+#: src/lib/errors/messages/verify.ts:48
 msgid "error.verify.topic_unknown"
 msgstr "Wir konnten dieses Thema nicht finden. Gehe zurück und wähle ein anderes aus."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/verify.ts:28
+#: src/lib/errors/messages/verify.ts:44
 msgid "error.verify.topic_not_found"
 msgstr "Wir konnten dieses Thema nicht finden. Es wurde möglicherweise entfernt."
 
@@ -1622,6 +1637,11 @@ msgstr "Wir konnten diesen Arbeitsbereich nicht finden. Er wurde möglicherweise
 #: src/lib/errors/messages/verify.ts:5
 msgid "error.verify.artifact_not_found"
 msgstr "Wir konnten dies nicht finden. Es wurde möglicherweise entfernt."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts:40
+msgid "error.verify.receipt_not_found"
+msgstr "Wir konnten das Geprüfte nicht finden. Gehen Sie zurück und versuchen Sie es erneut."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/map.ts:13
@@ -1707,6 +1727,11 @@ msgstr "Wir konnten den Preis pro Sitzplatz gerade nicht ermitteln. Versuche es 
 #: src/lib/errors/messages/verify.ts:9
 msgid "error.verify.generation_failed"
 msgstr "Wir konnten dies gerade nicht verfassen. Versuche es noch einmal."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts:28
+msgid "error.verify.receipt_block_unknown"
+msgstr "Dieser Teil konnte nicht geschrieben werden. Versuchen Sie es erneut."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/training.ts:25

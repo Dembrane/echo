@@ -46,6 +46,8 @@ export const ConversationMessages = ({
 	const chunksQuery = useConversationChunksQuery(projectId, conversationId);
 	const repliesQuery = useConversationRepliesQuery(projectId, conversationId);
 	const isOnline = useOnlineStatus();
+	const description =
+		projectQuery.data?.default_conversation_description?.trim() ?? "";
 
 	const combinedMessages = useMemo(() => {
 		const userChunks = (chunksQuery.data ?? []).map((chunk) => ({
@@ -108,8 +110,10 @@ export const ConversationMessages = ({
 		<Stack ref={ref} className="max-h-full">
 			{/* Always, so nothing above the conversation moves as recording
 			    starts, pauses or resumes. */}
-			<Title order={2} mt="sm" {...testId("portal-welcome-heading")}>
-				<Trans>Welcome</Trans>
+			<Title order={2} mt="sm" {...testId("portal-conversation-title")}>
+				{projectQuery.data?.default_conversation_title?.trim() || (
+					<Trans>Welcome</Trans>
+				)}
 			</Title>
 
 			{!isOnline && (
@@ -131,40 +135,32 @@ export const ConversationMessages = ({
 
 			{projectQuery.data && (
 				<Stack ref={chatRef} pt="xs" pb="xl">
-					{projectQuery.data.default_conversation_title && (
-						<Title order={4} {...testId("portal-conversation-title")}>
-							{projectQuery.data.default_conversation_title}
-						</Title>
-					)}
-
-					{projectQuery.data.default_conversation_description && (
-						<div {...testId("portal-conversation-description")}>
-							<SystemMessage
-								markdown={
-									projectQuery.data.default_conversation_description ?? ""
-								}
-							/>
-						</div>
-					)}
-
-					<SystemMessage
-						markdown={
-							mode === "text"
-								? isAnonymized
-									? t`Please type your response in the box below. You may also choose to record your response by clicking the microphone icon.
+					{/* The host's page content comes first; the recording guidance always follows,
+					    so a participant knows to keep the screen on. StageScroll pads the sides,
+					    so the messages do not. */}
+					<div {...testId("portal-conversation-description")}>
+						{description && (
+							<SystemMessage markdown={description} className="px-0" />
+						)}
+						<SystemMessage
+							markdown={
+								mode === "text"
+									? isAnonymized
+										? t`Please type your response in the box below. You may also choose to record your response by clicking the microphone icon.
 This transcript will be anonymized.`
-									: t`Please type your response in the box below. You may also choose to record your response by clicking the microphone icon.`
-								: isAnonymized
-									? t`Please record your response by clicking the "Record" button below. You may also choose to respond in text by clicking the text icon.
+										: t`Please type your response in the box below. You may also choose to record your response by clicking the microphone icon.`
+									: isAnonymized
+										? t`Please record your response by clicking the "Record" button below. You may also choose to respond in text by clicking the text icon.
 **Please keep this screen lit up**
 (locked screen = not recording).
 This transcript will be anonymized and your host will not be able to listen to your recording.`
-									: t`Please record your response by clicking the "Record" button below. You may also choose to respond in text by clicking the text icon.
+										: t`Please record your response by clicking the "Record" button below. You may also choose to respond in text by clicking the text icon.
 **Please keep this screen lit up**
 (locked screen = not recording)`
-						}
-						className="mb-4"
-					/>
+							}
+							className="px-0"
+						/>
+					</div>
 
 					{children}
 

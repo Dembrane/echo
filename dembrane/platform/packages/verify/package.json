@@ -6,6 +6,7 @@
   "dembrane": {
     "layer": "namespace",
     "allow": {
+      "analysis": "The receipt keeps the popcorn room's phrase length, so a verified popcorn fits the room.",
       "conversations": "A portal feature: reuses conversations' participant token and dependencies.",
       "projects": "Reads projects' template registry: the Explore modes Try it allows, and who a draft speaks to."
     }
@@ -20,6 +21,7 @@
   "dependencies": {
     "@dembrane/access": "workspace:*",
     "@dembrane/allowance": "workspace:*",
+    "@dembrane/analysis": "workspace:*",
     "@dembrane/conversations": "workspace:*",
     "@dembrane/core": "workspace:*",
     "@dembrane/db": "workspace:*",
@@ -34,7 +36,8 @@
     "@dembrane/transcription": "workspace:*",
     "ai": "^7.0.118",
     "drizzle-orm": "^0.45.3",
-    "hono": "^4.9.0"
+    "hono": "^4.9.0",
+    "zod": "^4.1.0"
   },
   "devDependencies": {
     "@dembrane/storage": "workspace:*",

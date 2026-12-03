@@ -169,7 +169,7 @@ msgid "error.project.participant_email_off"
 msgstr "Chiedere l'email ai partecipanti non è disponibile al momento."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:142
+#: src/lib/errors/messages/project.ts:147
 msgid "error.project.share_role_cannot_access"
 msgstr "I membri addetti alla fatturazione non possono aprire i progetti. Assegna loro prima un altro ruolo."
 
@@ -182,6 +182,11 @@ msgstr "I membri addetti alla fatturazione non possono aprire i progetti. Scegli
 #: src/lib/errors/messages/canvas.ts:18
 msgid "error.canvas.feature_off"
 msgstr "I canvas non sono abilitati per questo progetto."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/project.ts:119
+msgid "error.project.receipt_template_invalid"
+msgstr "Controlla le impostazioni del riepilogo. Attiva almeno una parte, aggiungi un campo a Chi ha partecipato e scegli un tipo di momento."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/field.ts:5
@@ -259,7 +264,7 @@ msgid "error.document.field_text_invalid"
 msgstr "Inserisci il testo per {label}."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:128
+#: src/lib/errors/messages/project.ts:133
 msgid "error.project.share_needs_private"
 msgstr "Tutti nello spazio di lavoro possono già vedere questo progetto. Impostalo prima come privato per condividerlo con singole persone."
 
@@ -494,12 +499,12 @@ msgid "error.project.legal_basis_admin_only"
 msgstr "Solo gli amministratori dello spazio di lavoro possono modificare la base giuridica di questo progetto."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:157
+#: src/lib/errors/messages/project.ts:162
 msgid "error.project.visibility_admin_only"
 msgstr "Solo gli amministratori dello spazio di lavoro possono modificare chi può vedere questo progetto."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:124
+#: src/lib/errors/messages/project.ts:129
 msgid "error.project.share_admin_only"
 msgstr "Solo gli amministratori dello spazio di lavoro possono condividere i progetti."
 
@@ -619,7 +624,7 @@ msgid "error.project.move_none_selected"
 msgstr "Seleziona almeno un progetto da spostare."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:147
+#: src/lib/errors/messages/project.ts:152
 msgid "error.project.sharing_tier_required"
 msgstr "Per condividere un progetto privato con altre persone serve il piano {tier} o superiore."
 
@@ -679,7 +684,7 @@ msgid "error.internal.unexpected"
 msgstr "Qualcosa è andato storto da parte nostra. Riprova tra un attimo."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:119
+#: src/lib/errors/messages/project.ts:124
 msgid "error.project.setup_suggestions_unavailable"
 msgstr "I suggerimenti non sono disponibili ora. Puoi continuare senza."
 
@@ -704,7 +709,7 @@ msgid "error.account.credentials_invalid"
 msgstr "Questa password non è corretta. Controllala e riprova."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:152
+#: src/lib/errors/messages/project.ts:157
 msgid "error.project.template_unknown"
 msgstr "Questo modello di progetto non esiste. Ricarica la pagina e scegline di nuovo uno."
 
@@ -862,6 +867,11 @@ msgstr "Questo canvas ha smesso di aggiornarsi. Creane uno nuovo per mantenerlo 
 #: src/lib/errors/messages/canvas.ts:31
 msgid "error.canvas.just_refreshed"
 msgstr "Questo canvas è appena stato aggiornato. Attendi un momento prima di aggiornarlo di nuovo."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts:32
+msgid "error.verify.receipt_item_changed"
+msgstr "Questa scheda è cambiata nel frattempo. Ricontrollala."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/chat.ts:31
@@ -1114,7 +1124,7 @@ msgid "error.member.not_in_workspace"
 msgstr "Questa persona non fa parte di questo spazio di lavoro. Ricarica la pagina per visualizzare l'elenco aggiornato."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:137
+#: src/lib/errors/messages/project.ts:142
 msgid "error.project.share_not_member"
 msgstr "Questa persona non fa ancora parte dello spazio di lavoro. Invitala prima qui."
 
@@ -1169,7 +1179,7 @@ msgid "error.project.no_transcripts"
 msgstr "Questo progetto non ha ancora trascrizioni."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:133
+#: src/lib/errors/messages/project.ts:138
 msgid "error.project.share_not_found"
 msgstr "Questo progetto non è più condiviso con quella persona."
 
@@ -1459,6 +1469,11 @@ msgid "error.canvas.not_found"
 msgstr "Non siamo riusciti a trovare questo canvas. Potrebbe essere stato eliminato."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts:36
+msgid "error.verify.receipt_item_not_found"
+msgstr "Non siamo riusciti a trovare questa scheda. Potrebbe essere stata rimossa."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent.ts:33
 msgid "error.agent.run_not_found"
 msgstr "Non siamo riusciti a trovare questa sessione di chat. Ricarica la pagina e riprova."
@@ -1589,12 +1604,12 @@ msgid "error.support.ticket_not_found"
 msgstr "Non riusciamo a trovare questo ticket. Potrebbe essere stato rimosso o potresti non avere l'accesso."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/verify.ts:32
+#: src/lib/errors/messages/verify.ts:48
 msgid "error.verify.topic_unknown"
 msgstr "Non siamo riusciti a trovare questo argomento. Torna indietro e scegline un altro."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/verify.ts:28
+#: src/lib/errors/messages/verify.ts:44
 msgid "error.verify.topic_not_found"
 msgstr "Non siamo riusciti a trovare questo argomento. Potrebbe essere stato rimosso."
 
@@ -1622,6 +1637,11 @@ msgstr "Non siamo riusciti a trovare questo spazio di lavoro. Potrebbe essere st
 #: src/lib/errors/messages/verify.ts:5
 msgid "error.verify.artifact_not_found"
 msgstr "Non siamo riusciti a trovarlo. Potrebbe essere stato rimosso."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts:40
+msgid "error.verify.receipt_not_found"
+msgstr "Non siamo riusciti a trovare quello che hai verificato. Torna indietro e riprova."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/map.ts:13
@@ -1707,6 +1727,11 @@ msgstr "Non siamo riusciti a calcolare il prezzo per utente in questo momento. R
 #: src/lib/errors/messages/verify.ts:9
 msgid "error.verify.generation_failed"
 msgstr "Non siamo riusciti a scrivere questo testo in questo momento. Riprova."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts:28
+msgid "error.verify.receipt_block_unknown"
+msgstr "Non siamo riusciti a scrivere questa parte. Riprova."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/training.ts:25

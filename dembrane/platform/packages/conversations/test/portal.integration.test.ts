@@ -371,8 +371,13 @@ run("portal uploads and audio routes", () => {
       await (await fetch(redirect.headers.get("location") as string)).arrayBuffer(),
     ).toBeTruthy();
 
+    const receipt = { v: 1, seq: 3, items: [{ id: "title", block: "title", status: "approved" }] };
+    await sql`update conversation set title = 'Buses' where id = ${cid}`;
+    await sql`insert into conversation_artifact (id, conversation_id, key, topic_label, content, receipt, approved_at, read_aloud_stream_url)
+      values (${newId()}, ${cid}, 'receipt', 'Receipt', '# Buses', ${sql.json(receipt)}, now(), '')`;
     const clone = await post(`/api/conversations/${cid}/retranscribe`, {
       new_conversation_name: "Again",
+      attach_verified_artifacts: true,
     });
     const body = (await clone.json()) as { status: string; new_conversation_id: string };
     expect(body.status).toBe("success");
@@ -382,6 +387,29 @@ run("portal uploads and audio routes", () => {
     const links =
       await sql`select link_type from conversation_link where target_conversation_id = ${body.new_conversation_id}`;
     expect(links.map((l) => l.link_type)).toEqual(["CLONE"]);
+    // The clone keeps the receipt, cards and history included, and its verified title.
+    const [titled] =
+      await sql`select title from conversation where id = ${body.new_conversation_id}`;
+    const [source] = await sql`select title from conversation where id = ${cid}`;
+    expect(titled?.title).toBe(source?.title);
+    const [copied] =
+      await sql`select key, content, receipt from conversation_artifact where conversation_id = ${body.new_conversation_id}`;
+    expect(copied).toMatchObject({ key: "receipt", content: "# Buses", receipt });
+
+    // An anonymised clone of a conversation that was not takes neither the title nor the receipt.
+    const anon = await post(`/api/conversations/${cid}/retranscribe`, {
+      new_conversation_name: "Again, anonymised",
+      use_pii_redaction: true,
+      attach_verified_artifacts: true,
+    });
+    const anonBody = (await anon.json()) as { status: string; new_conversation_id: string };
+    expect(anonBody.status).toBe("success");
+    const [anonTitled] =
+      await sql`select title, is_anonymized from conversation where id = ${anonBody.new_conversation_id}`;
+    expect(anonTitled).toMatchObject({ title: null, is_anonymized: true });
+    const anonCopied =
+      await sql`select key from conversation_artifact where conversation_id = ${anonBody.new_conversation_id}`;
+    expect(anonCopied).toHaveLength(0);
   });
 
   test("a chunk the free limit refused serves no audio", async () => {

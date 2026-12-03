@@ -152,15 +152,38 @@ run("portal editor try it", () => {
     // Switched off in the project: a host tries before switching on.
     const verify = await tryIt(owner, { kind: "verify", language: "en", topic_key: "agreements" });
     expect(verify.status).toBe(200);
-    expect(((await verify.json()) as { text: string }).text).toContain("Shade first.");
+    expect(await verify.json()).toMatchObject({ kind: "verify", key: "summary" });
+    expect(prompts.at(-1)).toContain("- Table check: ");
 
     expect(await stored()).toEqual(before);
   });
 
-  test("refuses an unknown topic", async () => {
+  test("Verify is one summary steered by the topics in the editor, else the saved selection", async () => {
     const owner = await projectWith("owner");
-    const res = await tryIt(owner, { kind: "verify", topic_key: "nope" });
-    expect(res.status).toBe(400);
+    const named = await tryIt(owner, {
+      kind: "verify",
+      topic_keys: ["actions", "gone", "agreements"],
+      topic_key: "truths",
+    });
+    expect(named.status).toBe(200);
+    expect(((await named.json()) as { text: string }).text).toContain("Shade first.");
+    const system = prompts.at(-1) ?? "";
+    expect(system.indexOf("- Decisions and actions: ")).toBeGreaterThan(-1);
+    expect(system.indexOf("- Decisions and actions: ")).toBeLessThan(
+      system.indexOf("- Table check: "),
+    );
+    expect(system).not.toContain("Hard points");
+
+    await sql`update project set selected_verification_key_list = 'heard' where id = ${owner.project}`;
+    expect((await tryIt(owner, { kind: "verify" })).status).toBe(200);
+    expect(prompts.at(-1)).toContain("- What we heard: ");
+    expect(prompts.at(-1)).not.toContain("Table check");
+  });
+
+  test("refuses topics of which none exists", async () => {
+    const owner = await projectWith("owner");
+    expect((await tryIt(owner, { kind: "verify", topic_key: "nope" })).status).toBe(400);
+    expect((await tryIt(owner, { kind: "verify", topic_keys: ["nope", "gone"] })).status).toBe(400);
   });
 
   test("an observer may not run it", async () => {

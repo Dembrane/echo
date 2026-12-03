@@ -14,14 +14,16 @@ import {
 } from "@dembrane/core";
 import type { Signed } from "@dembrane/http";
 import { directusRow, isoTimestamp } from "@dembrane/legacy-shape";
-import { modelErrorShape, speechHint } from "@dembrane/llm";
+import { type ModelGroup, modelErrorShape, speechHint } from "@dembrane/llm";
 import { withPayer } from "@dembrane/observability";
 import { PROJECT_TEMPLATES } from "@dembrane/projects";
 import { renderPrompt } from "@dembrane/prompts";
 import type { Limit } from "@dembrane/ratelimit";
 import { regexRedactPii } from "@dembrane/transcription";
-import { type FilePart, generateText, type TextPart } from "ai";
+import { type FilePart, generateText, Output, type TextPart } from "ai";
+import type { z } from "zod";
 import { DEFAULT_TOPIC_KEY, defaultTopicPrompt } from "./defaults";
+import { RECEIPT_KEY } from "./receipt/model";
 import { type ArtifactRow, type VerifyStorage, verifyStorage } from "./storage";
 
 export type VerifyDeps = Pick<
@@ -52,7 +54,10 @@ const iso = (v: string | null | undefined) => isoTimestamp(v ?? null);
 // ── topics ────────────────────────────────────────────────────────────
 
 /** Defaults by (sort, key), then the project's own topics oldest first. */
-export async function topicsFor(ctx: Ctx, projectId: string): Promise<TopicView[]> {
+export async function topicsFor(
+  ctx: { readonly store: Pick<VerifyStorage, "topics"> },
+  projectId: string,
+): Promise<TopicView[]> {
   const rows = await ctx.store.topics(projectId);
   const views = rows.map(({ topic, translations }) => {
     const map: Record<string, { label: string }> = {};
@@ -253,7 +258,7 @@ function artifactView(a: ArtifactRow, fallbackConversation: string) {
  * The portal's capability on a conversation (Q7): a participant token, when sent, must
  * name it; without one the conversation id still works unless tokens are required.
  */
-function checkToken(
+export function checkToken(
   ctx: { readonly d: Pick<VerifyDeps, "tokens"> },
   header: string | undefined,
   conversationId: string,
@@ -297,20 +302,28 @@ export async function getArtifact(ctx: Ctx, artifactId: string, token: string | 
  * project too, and the project must have verify switched on. The Python API checked
  * none of these.
  */
-async function verifiableConversation(
+export async function verifiableConversation<
+  R extends {
+    conversation: { readonly deleted_at: string | null };
+    project: {
+      readonly deleted_at: string | null;
+      readonly is_verify_enabled: boolean | null;
+    } | null;
+  },
+>(
   ctx: {
     readonly d: Pick<VerifyDeps, "tokens">;
-    readonly store: Pick<UpdateArtifactCtx["store"], "conversation">;
+    readonly store: { conversation(id: string): Promise<R | null> };
   },
   conversationId: string,
   token: string | undefined,
-) {
+): Promise<R & { project: NonNullable<R["project"]> }> {
   const row = await ctx.store.conversation(conversationId);
   if (!row || row.conversation.deleted_at || !row.project || row.project.deleted_at)
     throw new NotFoundError("conversation.not_found");
   checkToken(ctx, token, conversationId);
   if (!row.project.is_verify_enabled) throw new ForbiddenError("verify.not_enabled");
-  return row;
+  return row as R & { project: NonNullable<R["project"]> };
 }
 
 /** Python's datetime.isoformat() of a Directus timestamp: microseconds only when present. */
@@ -323,10 +336,11 @@ export function pyIsoformat(v: string | null): string {
     .replace(/\.\d{3}Z$/, ms ? `.${String(ms).padStart(3, "0")}000+00:00` : "+00:00");
 }
 
-type Chunk = Awaited<ReturnType<VerifyStorage["chunks"]>>[number];
-const time = (v: string | null) => (v ? new Date(isoTimestamp(v) ?? v).getTime() : null);
+export type Chunk = Awaited<ReturnType<VerifyStorage["chunks"]>>[number];
+/** A stored timestamp in milliseconds; every receipt time comparison goes through this. */
+export const time = (v: string | null) => (v ? new Date(isoTimestamp(v) ?? v).getTime() : null);
 
-function transcriptText(chunks: Chunk[]): string {
+export function transcriptText(chunks: Chunk[]): string {
   return chunks
     .map((c) => (c.transcript ?? "").trim())
     .filter(Boolean)
@@ -334,7 +348,7 @@ function transcriptText(chunks: Chunk[]): string {
 }
 
 /** Chunks with audio but no transcript after the reference time: sent to the model as sound. */
-function audioChunks(chunks: Chunk[], after: number | null): Chunk[] {
+export function audioChunks(chunks: Chunk[], after: number | null): Chunk[] {
   return chunks.filter((c) => {
     if ((c.transcript ?? "").trim()) return false;
     const t = time(c.timestamp);
@@ -343,7 +357,7 @@ function audioChunks(chunks: Chunk[], after: number | null): Chunk[] {
   });
 }
 
-async function audioParts(
+export async function audioParts(
   ctx: { readonly d: Pick<VerifyDeps, "audio" | "audioUrls" | "logger"> },
   chunks: Chunk[],
 ) {
@@ -367,30 +381,50 @@ async function audioParts(
   return out;
 }
 
-async function complete(
+export interface CompleteRequest<T> {
+  readonly system: string;
+  readonly content: (TextPart | FilePart)[];
+  /** The message of the 500 when the call fails. */
+  readonly failure: string;
+  readonly language?: string;
+  /** multi_modal_pro with a thinking budget of 2048 unless said otherwise. */
+  readonly group?: ModelGroup;
+  readonly thinking?: number;
+  /** A structured answer, parsed and checked; without one the answer is the text. */
+  readonly schema?: z.ZodType<T>;
+  /** Aborts the call early; it is cut off after COMPLETE_TIMEOUT_MS regardless. */
+  readonly signal?: AbortSignal;
+}
+
+/** A stalled model call fails as a 500 before the portal's 90s request timeout. */
+const COMPLETE_TIMEOUT_MS = 75_000;
+
+export async function complete<T = string>(
   ctx: { readonly d: Pick<VerifyDeps, "models" | "logger"> },
-  system: string,
-  content: (TextPart | FilePart)[],
-  failure: string,
-  language?: string,
-) {
+  req: CompleteRequest<T>,
+): Promise<T> {
   try {
-    const { text } = await generateText({
-      model: ctx.d.models.model("multi_modal_pro"),
-      system,
-      messages: [{ role: "user", content }],
+    const res = await generateText({
+      model: ctx.d.models.model(req.group ?? "multi_modal_pro"),
+      system: req.system,
+      messages: [{ role: "user", content: req.content }],
       providerOptions: {
-        vertex: { thinkingConfig: { thinkingBudget: 2048 } },
-        ...speechHint(ctx.d.models, language),
+        vertex: { thinkingConfig: { thinkingBudget: req.thinking ?? 2048 } },
+        ...speechHint(ctx.d.models, req.language),
       },
+      ...(req.schema && { output: Output.object({ schema: req.schema }) }),
+      abortSignal: req.signal
+        ? AbortSignal.any([req.signal, AbortSignal.timeout(COMPLETE_TIMEOUT_MS)])
+        : AbortSignal.timeout(COMPLETE_TIMEOUT_MS),
     });
-    return text;
+    // Read inside the try: a structured answer is parsed here and can fail here.
+    return (req.schema ? res.output : res.text) as T;
   } catch (err) {
     // Never the error itself: the model SDK's errors carry the request body, which holds
     // the transcript. Its name and status say enough to find the call.
     ctx.d.logger.error({ error: modelErrorShape(err) }, "verify completion failed");
     // A 500 with the text the old API sent when the model call failed.
-    throw new StatusError(500, "verify.generation_failed", { message: failure });
+    throw new StatusError(500, "verify.generation_failed", { message: req.failure });
   }
 }
 
@@ -443,7 +477,7 @@ export function audienceOf(templateKey: string | null | undefined): "table" | "s
 const wrapperLanguage = (language: string | null) =>
   (language ?? "").toLowerCase().startsWith("nl") ? "nl" : "en";
 
-function referenceVars(project: VerifyProject) {
+export function referenceVars(project: VerifyProject) {
   return {
     language: project.language || "en",
     pii_redaction: Boolean(project.anonymize_transcripts),
@@ -525,9 +559,9 @@ export function topicPromptOf(
 }
 
 /**
- * A Verify draft: the prompt generationInput builds, then the model call. The live draft
- * (generateArtifact) and the portal editor's "Try it" (try-it/service.ts) both write theirs here,
- * so a host sees what participants would get.
+ * A legacy Verify draft (POST /api/verify/generate, kept for portal bundles still open):
+ * the prompt generationInput builds, then the model call. "Try it" now writes the receipt's
+ * summary card instead (receipt/service.ts, writeSummaryCard).
  */
 export function writeDraft(
   ctx: Ctx,
@@ -535,13 +569,12 @@ export function writeDraft(
   audio: readonly (TextPart | FilePart)[] = [],
 ): Promise<string> {
   const { system, text } = generationInput(input);
-  return complete(
-    ctx,
+  return complete(ctx, {
     system,
-    [{ type: "text", text }, ...audio],
-    "Failed to generate verification artifact",
-    input.project.language || "en",
-  );
+    content: [{ type: "text", text }, ...audio],
+    failure: "Failed to generate verification artifact",
+    language: input.project.language || "en",
+  });
 }
 
 export async function generateArtifact(
@@ -635,7 +668,9 @@ export async function updateArtifact(
   if (body.useConversation && body.content !== null)
     throw new BadRequestError("verify.content_conflict");
   const artifact = await ctx.store.artifact(artifactId);
-  if (!artifact) throw new NotFoundError("verify.artifact_not_found");
+  // The receipt row is written through the receipt routes only; here it does not exist.
+  if (!artifact || artifact.key === RECEIPT_KEY)
+    throw new NotFoundError("verify.artifact_not_found");
   // H-2: the artifact's own conversation is the one that must be open for verify.
   if (!artifact.conversation_id) throw new NotFoundError("conversation.not_found");
   const row = await verifiableConversation(ctx, artifact.conversation_id, token);
@@ -671,26 +706,25 @@ export async function updateArtifact(
       outcome: artifact.content || "",
       feedback,
     });
-    updates.content = await complete(
-      ctx,
+    updates.content = await complete(ctx, {
       system,
-      [
+      content: [
         {
           type: "text",
           text: "Please revise the outcome using the feedback provided. Audio clips accompany segments without transcripts.",
         },
         ...(await audioParts(ctx, audio)),
       ],
-      "Failed to revise verification artifact",
-      project.language || "en",
-    );
+      failure: "Failed to revise verification artifact",
+      language: project.language || "en",
+    });
   } else if (body.content !== null) {
     // The stored text is the model's draft or an edit already redacted, so only a change
     // needs the check.
     const edited = body.content !== (artifact.content ?? "") && body.content.trim() !== "";
     updates.content =
       edited && project.anonymize_transcripts === true
-        ? await redactEdit(ctx, artifact.conversation_id, body.content)
+        ? await redactEdit(ctx, artifact.conversation_id, body.content, EDIT_REDACTION_LIMIT)
         : body.content;
   }
   if (!Object.keys(updates).length)
@@ -768,13 +802,14 @@ function parseSpans(raw: string): { text: string; kind: string }[] | null {
  * those, so the markdown and the rest of the words stay as typed. Not gated on the AI
  * allowance: privacy is not a feature. Any failure saves nothing, so raw text never lands.
  */
-async function redactEdit(
+export async function redactEdit(
   ctx: { readonly d: Pick<VerifyDeps, "models" | "limiter" | "logger"> },
   conversationId: string,
   text: string,
+  limit: Limit,
 ): Promise<string> {
   // Each check is a model call outside the AI allowance; cap them per conversation.
-  await ctx.d.limiter.check(EDIT_REDACTION_LIMIT, conversationId);
+  await ctx.d.limiter.check(limit, conversationId);
   const fail = () =>
     new StatusError(500, "verify.generation_failed", {
       message: "Failed to redact the edited verification artifact",

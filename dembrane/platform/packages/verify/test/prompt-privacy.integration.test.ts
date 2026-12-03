@@ -8,11 +8,18 @@ import { AudioUrls, ParticipantTokens } from "@dembrane/conversations";
 import { createDb, migrate } from "@dembrane/db";
 import { fakeModels } from "@dembrane/llm";
 import { createLogger, withPayer } from "@dembrane/observability";
+import { DEFAULT_RECEIPT_TEMPLATE } from "@dembrane/projects";
 import { MemoryRateCounter, RateLimiter } from "@dembrane/ratelimit";
 import { FilesystemStorage } from "@dembrane/storage";
 import postgres from "postgres";
 import { verifyRoutes } from "../src";
 import { seedDefaultTopics } from "../src/defaults";
+
+/** The default receipt template with popcorns on: the failing-pass test asks for popcorns. */
+const POPCORNS_ON = {
+  ...DEFAULT_RECEIPT_TEMPLATE,
+  popcorns: { ...DEFAULT_RECEIPT_TEMPLATE.popcorns, on: true },
+};
 
 /**
  * ECHO-1052: the participant's email (and name) never reach the model in Verify, in
@@ -60,9 +67,10 @@ run("verify prompt privacy", () => {
     await seedDefaultTopics(database.db);
     sql = postgres(url, { max: 1, onnotice: () => {} });
     await sql`insert into project (id, name, language, is_conversation_allowed, is_verify_enabled,
-        context, default_conversation_transcript_prompt, template_key)
+        context, default_conversation_transcript_prompt, template_key, receipt_template)
       values (${project}, 'Benches for Lindenwijk', 'en', true, true,
-        'A neighbourhood session about public seating.', 'Lindenpad, Lindenwijk, Lindenpad', 'event')`;
+        'A neighbourhood session about public seating.', 'Lindenpad, Lindenwijk, Lindenpad', 'event',
+        ${sql.json(POPCORNS_ON as never)})`;
     await sql`insert into conversation (id, project_id, participant_name, participant_email)
       values (${conversation}, ${project}, ${NAME}, ${EMAIL})`;
     await sql`insert into conversation_chunk (id, conversation_id, transcript, timestamp)
@@ -210,6 +218,62 @@ run("verify prompt privacy", () => {
       const [rowOff] = await sql<{ content: string | null }[]>`
         select content from conversation_artifact where id = ${artifact?.id ?? ""}`;
       expect(rowOff?.content).toBe(input);
+    } finally {
+      await sql`update project set anonymize_transcripts = false where id = ${project}`;
+    }
+  });
+
+  test("the receipt's passes and rewrite send neither the email nor the name", async () => {
+    const base = `/api/verify/receipt/${conversation}`;
+    expect((await send(ok, `${base}/start`, "POST", {})).status).toBe(200);
+    calls.length = 0;
+    for (const block of ["title", "summary"])
+      expect((await send(ok, `${base}/blocks/${block}/generate`, "POST", {})).status).toBe(200);
+    await sql`insert into conversation_chunk (id, conversation_id, transcript, timestamp)
+      values ('c9300000-0000-4000-8000-000000000003', ${conversation}, ${FEEDBACK}, '2026-11-10T11:30:00Z')`;
+    const revised = await send(ok, `${base}/items/title/revise`, "POST", {
+      card_shown_at: "2026-11-10T11:15:00Z",
+      until: "2026-11-10T11:30:00Z",
+      rev: 1,
+    });
+    expect(revised.status).toBe(200);
+    expect(calls).toHaveLength(3);
+    const payload = JSON.stringify(calls);
+    expect(payload).not.toContain(EMAIL);
+    expect(payload).not.toContain(NAME);
+    expect(payload).toContain(SAID);
+    expect(payload).toContain(FEEDBACK);
+    expect(payload).toContain("<key_terms>\\nLindenpad, Lindenwijk\\n</key_terms>");
+  });
+
+  test("a failed receipt pass logs neither the email, the name nor what was said", async () => {
+    logs.length = 0;
+    const gen = await send(
+      failing,
+      `/api/verify/receipt/${conversation}/blocks/popcorns/generate`,
+      "POST",
+      {},
+    );
+    expect(gen.status).toBe(500);
+    const written = logs.join("");
+    expect(written).toContain("verify completion failed");
+    expect(written).not.toContain(EMAIL);
+    expect(written).not.toContain(NAME);
+    expect(written).not.toContain(SAID);
+  });
+
+  test("a receipt edit on an anonymised project stores the redacted text only", async () => {
+    await sql`update project set anonymize_transcripts = true where id = ${project}`;
+    try {
+      const res = await send(ok, `/api/verify/receipt/${conversation}/items/title`, "PUT", {
+        rev: 2,
+        text: `Benches for ${NAME}`,
+      });
+      expect(res.status).toBe(200);
+      const [row] = await sql`select receipt::text as r, content from conversation_artifact
+        where conversation_id = ${conversation} and key = 'receipt'`;
+      expect(row?.r).not.toContain(NAME);
+      expect(row?.r).toContain("Benches for <redacted_name>");
     } finally {
       await sql`update project set anonymize_transcripts = false where id = ${project}`;
     }

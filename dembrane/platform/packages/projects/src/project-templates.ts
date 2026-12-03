@@ -4,6 +4,7 @@ import { resolveLocale } from "@dembrane/i18n";
 import { z } from "zod";
 import { invalidBodyField } from "./body-issues";
 import type { PROJECT_UPDATE_FIELDS } from "./projects";
+import { parseReceiptTemplate, type ReceiptTemplate } from "./receipt-template";
 import type { ProjectsStorage } from "./storage";
 
 /**
@@ -126,6 +127,10 @@ const Preset = z
     tags: z.array(Localized).max(12).default([]),
     /** Verify topics participants choose from; empty means the table check alone (ECHO-1052). */
     verification_topics: z.array(z.enum(BUILT_IN_TOPICS)).default([]),
+    /** The receipt template; absent means the default. No preset sets it yet. */
+    receipt_template: z
+      .custom<ReceiptTemplate>((v) => parseReceiptTemplate(v) !== null, "invalid receipt template")
+      .optional(),
     /** Where the host lands after creating. */
     landing: z.enum(["home", "upload"]).default("home"),
     /** The host script the project's host guide starts with. */
@@ -1744,7 +1749,7 @@ export function templateColumns(
   t: ProjectTemplate,
   language: string | null | undefined,
 ): ProjectColumns {
-  const { fields, name_label, verification_topics } = t.preset;
+  const { fields, name_label, verification_topics, receipt_template } = t.preset;
   const set = Object.fromEntries(
     Object.entries(fields).filter(([, v]) => v !== undefined),
   ) as ProjectColumns;
@@ -1755,6 +1760,7 @@ export function templateColumns(
     ...(verification_topics.length && {
       selected_verification_key_list: verification_topics.join(","),
     }),
+    ...(receipt_template && { receipt_template }),
     ...(guide && { host_guide: guide }),
     template_key: t.key,
     template_version: t.version,

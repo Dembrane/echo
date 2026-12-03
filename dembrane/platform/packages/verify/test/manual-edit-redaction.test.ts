@@ -65,6 +65,7 @@ function setup(anonymizeTranscripts: boolean | null, models = namingModel([])) {
     date_created: "2026-11-30T10:00:00.000Z",
     last_updated_at: null,
     read_aloud_stream_url: "",
+    receipt: null,
     user_created: null,
     user_updated: null,
   };
@@ -304,6 +305,21 @@ describe("manual Verify artifact edit PII redaction", () => {
       updateArtifact(ctx, ARTIFACT_ID, edit(`${EDIT} again`, null), undefined),
     ).rejects.toMatchObject({ code: "rate_limit.exceeded" });
     expect(seen).toHaveLength(20);
+  });
+
+  test("a receipt row is not an artifact this route can write", async () => {
+    const { ctx, lastWrite } = setup(true);
+    const read = ctx.store.artifact;
+    ctx.store.artifact = async (id) => {
+      const row = await read(id);
+      return row && { ...row, key: "receipt" };
+    };
+
+    await expect(updateArtifact(ctx, ARTIFACT_ID, edit(EDIT), undefined)).rejects.toMatchObject({
+      status: 404,
+      code: "verify.artifact_not_found",
+    });
+    expect(lastWrite()).toBeNull();
   });
 
   test("a fenced JSON answer is read too", async () => {

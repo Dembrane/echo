@@ -15,7 +15,9 @@ const state = vi.hoisted(() => ({
 	chunks: [] as unknown[],
 	isRecording: false,
 	navigate: vi.fn(),
-	onChunkAccepted: undefined as (() => void) | undefined,
+	onChunkAccepted: undefined as
+		| ((variables: { timestamp: string }) => void)
+		| undefined,
 	onRecordingInterrupted: undefined as (() => void) | undefined,
 	onRecordingStop: undefined as
 		| ((r: string, accepted: boolean) => void)
@@ -55,7 +57,7 @@ vi.mock("@/portal/hooks/useParticipantProjectById", () => ({
 }));
 vi.mock("./hooks/useUploadConversationChunk", () => ({
 	useUploadConversationChunk: (options: {
-		onChunkAccepted?: () => void;
+		onChunkAccepted?: (variables: { timestamp: string }) => void;
 		onRecordingStop?: (r: string, accepted: boolean) => void;
 	}) => {
 		state.onChunkAccepted = options.onChunkAccepted;
@@ -74,6 +76,7 @@ vi.mock("./hooks/useChunkedAudioRecorder", () => ({
 			isPaused: false,
 			isRecording: state.isRecording,
 			isStarting: false,
+			peekAudioLevel: () => 0,
 			permissionError: null,
 			recordingTime: state.recordingTime,
 			startRecording: vi.fn(),
@@ -93,6 +96,7 @@ vi.mock("./hooks/useS3ConnectivityCheck", () => ({
 }));
 vi.mock("../../verify/hooks", () => ({
 	useConversationArtefacts: () => ({ data: [] }),
+	useReceipt: () => ({ data: null }),
 }));
 vi.mock("@/components/project/useProjectSharingLink", () => ({
 	useProjectSharingLink: () => "",
@@ -110,9 +114,7 @@ vi.mock("@/hooks/useWakeLock", () => ({
 vi.mock("@/hooks/useVideoWakeLockFallback", () => ({
 	useVideoWakeLockFallback: vi.fn(),
 }));
-vi.mock("./ParticipantRecordingWaveform", () => ({
-	ParticipantRecordingWaveform: () => null,
-}));
+vi.mock("../../frame/LiveSpline", () => ({ LiveSpline: () => null }));
 vi.mock("./StopRecordingConfirmationModal", () => ({
 	StopRecordingConfirmationModal: ({
 		showVerifyOnFinish,
@@ -280,7 +282,7 @@ it("keeps the wrap-up when a chunk was kept here before the refusal", async () =
 	state.isRecording = true;
 	renderPage();
 
-	act(() => state.onChunkAccepted?.());
+	act(() => state.onChunkAccepted?.({ timestamp: "2026-12-03T10:00:00.000Z" }));
 	act(() => state.onRecordingStop?.("ai_budget", false));
 
 	expect(
@@ -308,62 +310,3 @@ it.each([
 		expect(screen.getByTestId("stop-modal").dataset.verify).toBe(offered);
 	},
 );
-
-// ECHO-1052: the button under the recorder is named after where it goes, and goes there.
-const recordingAMinute = (project: Record<string, unknown>) => {
-	state.taking = true;
-	state.chunks = [{ id: "ch-1" }];
-	state.isRecording = true;
-	state.recordingTime = 61;
-	state.project = project;
-	renderPage();
-	return screen.queryByTestId("portal-audio-echo-button");
-};
-
-it("with only Verify on, the button says Verify and goes straight to Verify", () => {
-	const button = recordingAMinute({
-		is_get_reply_enabled: false,
-		is_verify_enabled: true,
-	});
-	expect(button?.textContent).toBe("Verify");
-	expect(button?.getAttribute("data-mode")).toBe("verify");
-	act(() => button?.click());
-	expect(state.navigate).toHaveBeenCalledWith("/p-1/conversation/c-1/verify");
-});
-
-it("with only Explore on, the button says Explore and asks for a question at once", () => {
-	const button = recordingAMinute({
-		is_get_reply_enabled: true,
-		is_verify_enabled: false,
-	});
-	expect(button?.textContent).toBe("Explore");
-	act(() => button?.click());
-	expect(state.navigate).toHaveBeenCalledWith("/p-1/conversation/c-1?echo=1");
-	expect(localStorage.getItem("cooldown_c-1_echo")).not.toBeNull();
-});
-
-it("with both on, the button is named ECHO and offers the choice", () => {
-	const button = recordingAMinute({
-		is_get_reply_enabled: true,
-		is_verify_enabled: true,
-	});
-	expect(button?.textContent).toBe("ECHO");
-	act(() => button?.click());
-	expect(state.navigate).toHaveBeenCalledWith("/p-1/conversation/c-1/refine");
-});
-
-it("with neither on, there is no button", () => {
-	expect(
-		recordingAMinute({ is_get_reply_enabled: false, is_verify_enabled: false }),
-	).toBeNull();
-});
-
-it("a locked single feature opens the choice screen, which says why", () => {
-	const button = recordingAMinute({
-		is_ai_available: false,
-		is_get_reply_enabled: false,
-		is_verify_enabled: true,
-	});
-	act(() => button?.click());
-	expect(state.navigate).toHaveBeenCalledWith("/p-1/conversation/c-1/refine");
-});

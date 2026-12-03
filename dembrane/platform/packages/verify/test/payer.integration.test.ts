@@ -75,4 +75,14 @@ run("verify generation payer", () => {
     expect(res.status).toBe(200);
     expect(lastPayer()).toEqual({ ref: "conversation", id: conversation });
   });
+
+  test("the receipt's model calls are billed to the path's conversation", async () => {
+    const base = `/api/verify/receipt/${conversation}`;
+    expect((await routes.request(`${base}/start`, { method: "POST" })).status).toBe(200);
+    takeUnscopedFakeCalls();
+    const res = await routes.request(`${base}/blocks/title/generate`, { method: "POST" });
+    expect(res.status).toBe(200);
+    expect(lastPayer()).toEqual({ ref: "conversation", id: conversation });
+    expect(takeUnscopedFakeCalls()).toEqual([]);
+  });
 });
