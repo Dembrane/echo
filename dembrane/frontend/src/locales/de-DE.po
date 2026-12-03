@@ -1281,7 +1281,6 @@ msgstr "ein Arbeitsbereich"
 
 #: src/features/support/staff/TicketPanes.tsx:1216
 #: src/features/sidebar/views/project/ProjectPortalView.tsx:21
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:80
 msgid "About"
 msgstr "Angaben"
 
@@ -1349,8 +1348,6 @@ msgstr "Bedingungen akzeptiert"
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:727
 #: src/routes/project/CreateProjectRoute.tsx:728
 #: src/features/sidebar/views/project/ProjectSettingsView.tsx:26
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:56
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:341
 #: src/components/project/ProjectUsageAndSharing.tsx:217
 msgid "Access"
 msgstr "Zugriff"
@@ -1410,7 +1407,6 @@ msgstr "Konto"
 #: src/routes/settings/UserSettingsRoute.tsx:70
 #: src/features/sidebar/views/user/UserSettingsView.tsx:18
 #: src/features/sidebar/hooks/useSearchHits.ts:84
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:90
 msgid "Account & security"
 msgstr "Konto & Sicherheit"
 
@@ -1448,10 +1444,6 @@ msgstr "Konto auf verwaltete Abrechnung umgestellt."
 msgid "Account set to managed."
 msgstr "Konto auf verwaltet gesetzt."
 
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:39
-msgid "Accounts"
-msgstr "Konten"
-
 #: src/routes/admin/AiCostsPanel.tsx:667
 msgid "Accounts and providers"
 msgstr "Accounts und Provider"
@@ -1465,8 +1457,8 @@ msgid "Accounts with AI calls"
 msgstr "Accounts mit KI-Aufrufen"
 
 #: src/components/settings/AuditLogsCard.tsx:259
-#~ msgid "Action by"
-#~ msgstr "Aktion von"
+msgid "Action by"
+msgstr "Aktion von"
 
 #: src/features/sidebar/views/InboxView.tsx:486
 #: src/components/inbox/Inbox.tsx:458
@@ -1474,8 +1466,8 @@ msgid "Action needed"
 msgstr "Handlungsbedarf"
 
 #: src/components/settings/AuditLogsCard.tsx:240
-#~ msgid "Action on"
-#~ msgstr "Aktion am"
+msgid "Action on"
+msgstr "Aktion am"
 
 #: src/components/project/ProjectDangerZone.tsx:87
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:930
@@ -1790,7 +1782,6 @@ msgid "Admin"
 msgstr "Administrator"
 
 #: src/features/sidebar/views/user/UserHomeView.tsx:147
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:217
 msgid "Admin dashboard"
 msgstr "Administrator-Dashboard"
 
@@ -1813,7 +1804,6 @@ msgid "Admins can reach every workspace in this organisation. Members and extern
 msgstr "Administratoren haben Zugriff auf alle Arbeitsbereiche dieser Organisation. Mitglieder und Externe sehen nur die Arbeitsbereiche, für die sie freigeschaltet sind."
 
 #: src/features/sidebar/views/project/ProjectSettingsView.tsx:42
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:344
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:882
 msgid "Advanced"
 msgstr "Erweitert"
@@ -1892,7 +1882,6 @@ msgid "AI budget used up"
 msgstr "KI-Budget aufgebraucht"
 
 #: src/routes/admin/AiCostsPanel.tsx:590
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:40
 msgid "AI costs"
 msgstr "KI-Kosten"
 
@@ -1933,12 +1922,12 @@ msgid "All {total} texts translated into {language}"
 msgstr "Alle {total} Texte wurden ins {language} übersetzt"
 
 #: src/components/settings/AuditLogsCard.tsx:419
-#~ msgid "All actions"
-#~ msgstr "Alle Aktionen"
+msgid "All actions"
+msgstr "Alle Aktionen"
 
 #: src/components/settings/AuditLogsCard.tsx:437
-#~ msgid "All collections"
-#~ msgstr "Alle Sammlungen"
+msgid "All collections"
+msgstr "Alle Sammlungen"
 
 #: src/components/results/curate/ArgumentsTab.tsx:245
 #: src/components/conversation/ConversationLinks.tsx:78
@@ -2327,7 +2316,6 @@ msgstr "Möchtest du noch etwas hinzufügen?"
 #: src/routes/project/present/PresentRoute.tsx:140
 #: src/features/sidebar/views/user/UserSettingsView.tsx:28
 #: src/features/sidebar/hooks/useSearchHits.ts:86
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:91
 msgid "Appearance"
 msgstr "Erscheinungsbild"
 
@@ -2483,7 +2471,6 @@ msgid "Arranged with dembrane"
 msgstr "Mit dembrane vereinbart"
 
 #: src/features/sidebar/views/project/ProjectHomeView.tsx:89
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:59
 msgid "Ask"
 msgstr "Fragen"
 
@@ -2573,7 +2560,6 @@ msgstr "Zugewiesen an"
 #: src/features/support/labels.ts:22
 #: src/features/support/labels.ts:24
 #: src/features/sidebar/views/user/UserSettingsView.tsx:33
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:92
 msgid "Assistant"
 msgstr "Assistent"
 
@@ -2674,16 +2660,16 @@ msgid "Audio was coming in but stopped. They may have lost connection or locked 
 msgstr "Audiosignal wurde empfangen, brach aber ab. Möglicherweise wurde die Verbindung getrennt oder das Smartphone gesperrt."
 
 #: src/components/settings/AuditLogsCard.tsx:364
-#~ msgid "Audit logs"
-#~ msgstr "Audit-Protokolle"
+msgid "Audit logs"
+msgstr "Audit-Protokolle"
 
 #: src/components/settings/AuditLogsCard.tsx:342
-#~ msgid "Audit logs exported to CSV"
-#~ msgstr "Audit-Protokolle als CSV exportiert"
+msgid "Audit logs exported to CSV"
+msgstr "Audit-Protokolle als CSV exportiert"
 
 #: src/components/settings/AuditLogsCard.tsx:343
-#~ msgid "Audit logs exported to JSON"
-#~ msgstr "Audit-Protokolle als JSON exportiert"
+msgid "Audit logs exported to JSON"
+msgstr "Audit-Protokolle als JSON exportiert"
 
 #: src/routes/auth/Login.tsx:602
 #: src/components/settings/TwoFactorSettingsCard.tsx:224
@@ -2730,10 +2716,6 @@ msgstr "Wähle automatisch relevante Gespräche für deine Frage aus."
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:887
 msgid "Automatically send conversation data to your other tools and services when events occur."
 msgstr "Gesprächdaten automatisch an deine anderen Tools und Dienste senden, wenn Ereignisse auftreten."
-
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:65
-msgid "Automation"
-msgstr "Automatisierung"
 
 #: src/components/workspace/FeatureGate.tsx:162
 msgid "Available on a paid plan"
@@ -2926,9 +2908,6 @@ msgstr "Wird über den Tarif deiner Organisation abgerechnet, zusammen mit deine
 #: src/lib/roles.ts:13
 #: src/features/support/labels.ts:31
 #: src/features/sidebar/views/org/OrgSettingsView.tsx:49
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:49
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:96
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:107
 #: src/components/invite/RoleSelect.tsx:48
 msgid "Billing"
 msgstr "Abrechnung"
@@ -3199,7 +3178,6 @@ msgstr "Kann nicht innerhalb von 10 Minuten vor dem geplanten Zeitpunkt umgeplan
 #: src/routes/project/canvas/CanvasRoute.tsx:415
 #: src/routes/project/canvas/CanvasRoute.tsx:526
 #: src/routes/project/canvas/CanvasRoute.tsx:542
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:319
 msgid "Canvas"
 msgstr "Canvas"
 
@@ -3746,8 +3724,8 @@ msgid "Collecting people's stories without you being there, like an audio-based 
 msgstr "Erzählungen von Menschen sammeln, ohne dass du vor Ort bist – wie eine Audio-Umfrage."
 
 #: src/components/settings/AuditLogsCard.tsx:195
-#~ msgid "Collection"
-#~ msgstr "Sammlung"
+msgid "Collection"
+msgstr "Sammlung"
 
 #. placeholder {0}: collisionRadius.toFixed(1)
 #: src/components/map/renderers/LocalMapGraph.tsx:1334
@@ -4041,7 +4019,6 @@ msgstr "Gespräch"
 #: src/features/support/staff/TicketPanes.tsx:262
 #: src/features/support/staff/TicketPanes.tsx:1436
 #: src/features/sidebar/hooks/useSearchHits.ts:226
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:60
 #: src/components/results/curate/ArgumentsTab.tsx:236
 #: src/components/map/attributes.ts:422
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:431
@@ -4137,7 +4114,6 @@ msgid "conversations"
 msgstr "Gespräche"
 
 #: src/features/sidebar/views/project/ProjectHomeView.tsx:97
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:61
 #: src/components/workspace/OrganisationProjectsTable.tsx:225
 #: src/components/report/ReportTimeline.tsx:302
 #: src/components/project/ProjectUsageAndSharing.tsx:471
@@ -4502,7 +4478,7 @@ msgstr "Passwort erstellen"
 #: src/routes/project/CreateProjectRoute.tsx:777
 #: src/features/sidebar/views/workspace/WorkspaceHomeView.tsx:78
 #: src/features/sidebar/views/workspace/WorkspaceHomeView.tsx:82
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:251
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:249
 msgid "Create project"
 msgstr "Projekt erstellen"
 
@@ -4530,7 +4506,6 @@ msgstr "Sprachstil-Einstellungen erstellen"
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:427
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:788
 #: src/routes/organisation/OrganisationRoute.tsx:1488
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:101
 msgid "Create workspace"
 msgstr "Arbeitsbereich erstellen"
 
@@ -4648,7 +4623,6 @@ msgid "Danger"
 msgstr "Gefahr"
 
 #: src/features/sidebar/views/workspace/WorkspaceSettingsView.tsx:63
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:50
 msgid "Danger zone"
 msgstr "Gefahrenbereich"
 
@@ -5133,7 +5107,6 @@ msgid "Documentation"
 msgstr "Dokumentation"
 
 #: src/features/sidebar/views/org/OrgHomeView.tsx:144
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:97
 msgid "Documents"
 msgstr "Dokumente"
 
@@ -5177,8 +5150,8 @@ msgid "Download all transcripts"
 msgstr "Alle Transkripte herunterladen"
 
 #: src/components/settings/AuditLogsCard.tsx:395
-#~ msgid "Download as"
-#~ msgstr "Herunterladen als"
+msgid "Download as"
+msgstr "Herunterladen als"
 
 #: src/routes/project/report/ProjectReportRoute.tsx:1015
 msgid "Download as PDF"
@@ -5822,7 +5795,6 @@ msgid "participant.button.refine.explore"
 msgstr "Erkunden"
 
 #: src/features/sidebar/views/project/ProjectPortalView.tsx:22
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:81
 #: src/components/project/PortalSettingsOverview.tsx:126
 msgid "Explore"
 msgstr "Explore"
@@ -5848,8 +5820,7 @@ msgid "Exploring"
 msgstr "Wird erkundet"
 
 #: src/features/sidebar/views/project/ProjectSettingsView.tsx:36
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:62
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:343
+#: src/components/settings/AuditLogsCard.tsx:390
 #: src/components/project/ProjectExportSection.tsx:18
 msgid "Export"
 msgstr "Exportieren"
@@ -6137,24 +6108,24 @@ msgid "Filter and sort"
 msgstr "Filtern und sortieren"
 
 #: src/components/settings/AuditLogsCard.tsx:428
-#~ msgid "Filter audit logs by action"
-#~ msgstr "Audit-Protokolle nach Aktion filtern"
+msgid "Filter audit logs by action"
+msgstr "Audit-Protokolle nach Aktion filtern"
 
 #: src/components/settings/AuditLogsCard.tsx:446
-#~ msgid "Filter audit logs by collection"
-#~ msgstr "Audit-Protokolle nach Sammlung filtern"
+msgid "Filter audit logs by collection"
+msgstr "Audit-Protokolle nach Sammlung filtern"
 
 #: src/components/settings/AuditLogsCard.tsx:417
-#~ msgid "Filter by action"
-#~ msgstr "Nach Aktion filtern"
+msgid "Filter by action"
+msgstr "Nach Aktion filtern"
 
 #: src/features/support/staff/InboxPanel.tsx:444
 msgid "Filter by category"
 msgstr "Nach Kategorie filtern"
 
 #: src/components/settings/AuditLogsCard.tsx:433
-#~ msgid "Filter by collection"
-#~ msgstr "Nach Sammlung filtern"
+msgid "Filter by collection"
+msgstr "Nach Sammlung filtern"
 
 #: src/components/training/StaffTrainingPanel.tsx:115
 msgid "Filter by name or id"
@@ -6202,7 +6173,6 @@ msgid "participant.button.finish"
 msgstr "Beenden"
 
 #: src/features/sidebar/views/project/ProjectPortalView.tsx:23
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:82
 msgid "Finish"
 msgstr "Abschluss"
 
@@ -6412,10 +6382,6 @@ msgstr "Der Free-Tarif erlaubt 1 Arbeitsbereich pro Organisation"
 msgid "Free plan limits"
 msgstr "Limits des Free-Tarifs"
 
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:41
-msgid "Free tier limits"
-msgstr "Grenzen des kostenlosen Tarifs"
-
 #: src/components/release/releaseHistory.ts:214
 msgid "Free-plan limits and upgrade options are clearer."
 msgstr "Limits und Upgrade-Optionen für den Free-Tarif sind jetzt übersichtlicher."
@@ -6467,8 +6433,6 @@ msgstr "Vollbild ist in diesem Browser nicht verfügbar."
 
 #: src/features/sidebar/views/workspace/WorkspaceSettingsView.tsx:44
 #: src/features/sidebar/views/org/OrgSettingsView.tsx:36
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:51
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:108
 msgid "General"
 msgstr "Allgemein"
 
@@ -6775,8 +6739,8 @@ msgid "Hi {firstName}"
 msgstr "Hallo {firstName}"
 
 #: src/components/settings/AuditLogsCard.tsx:270
-#~ msgid "Hidden"
-#~ msgstr "Verborgen"
+msgid "Hidden"
+msgstr "Verborgen"
 
 #: src/components/map/panels/NodeDetailCard.tsx:232
 msgid "Hidden by the Objects filter"
@@ -6805,8 +6769,8 @@ msgid "Hide"
 msgstr "Verstecken"
 
 #: src/components/settings/AuditLogsCard.tsx:233
-#~ msgid "Hide data"
-#~ msgstr "Daten verbergen"
+msgid "Hide data"
+msgstr "Daten verbergen"
 
 #: src/routes/organisation/OrganisationRoute.tsx:1948
 msgid "Hide detail"
@@ -6825,8 +6789,8 @@ msgid "Hide projects"
 msgstr "Projekte ausblenden"
 
 #: src/components/settings/AuditLogsCard.tsx:230
-#~ msgid "Hide revision data"
-#~ msgstr "Revisionsdaten verbergen"
+msgid "Hide revision data"
+msgstr "Revisionsdaten verbergen"
 
 #: src/components/chat/AgenticChatPanel.tsx:661
 msgid "Hide steps"
@@ -6873,7 +6837,6 @@ msgid "Holds position"
 msgstr "Behält Position bei"
 
 #: src/features/sidebar/views/user/UserHomeView.tsx:78
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:179
 msgid "Home"
 msgstr "Startseite"
 
@@ -6887,7 +6850,6 @@ msgstr "Host-Leitfaden"
 
 #: src/routes/project/ProjectHomeRoute.tsx:111
 #: src/routes/project/present/PresentRoute.tsx:137
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:64
 #: src/components/project/ProjectHostGuideLink.tsx:34
 #: src/components/common/settingChange.tsx:31
 msgid "Host guide"
@@ -7340,8 +7302,8 @@ msgid "Invoicing"
 msgstr "Abrechnung"
 
 #: src/components/settings/AuditLogsCard.tsx:274
-#~ msgid "IP address"
-#~ msgstr "IP-Adresse"
+msgid "IP address"
+msgstr "IP-Adresse"
 
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:499
 msgid "Is this for your organisation's internal use, or for an external organisation?"
@@ -7817,8 +7779,6 @@ msgstr "Bibliothek"
 
 #: src/routes/project/library/LibraryRoute.tsx:148
 #: src/features/sidebar/views/project/ProjectHomeView.tsx:134
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:58
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:66
 msgid "Library"
 msgstr "Bibliothek"
 
@@ -7977,8 +7937,8 @@ msgid "Loading"
 msgstr "Laden"
 
 #: src/components/settings/AuditLogsCard.tsx:419
-#~ msgid "Loading actions..."
-#~ msgstr "Aktionen werden geladen..."
+msgid "Loading actions..."
+msgstr "Aktionen werden geladen..."
 
 #. js-lingui-explicit-id
 #: src/portal/components/verify/VerifyArtefactLoading.tsx:13
@@ -7986,8 +7946,8 @@ msgid "participant.concrete.loading.artefact"
 msgstr "Artefakt wird geladen…"
 
 #: src/components/settings/AuditLogsCard.tsx:436
-#~ msgid "Loading collections..."
-#~ msgstr "Sammlungen werden geladen..."
+msgid "Loading collections..."
+msgstr "Sammlungen werden geladen..."
 
 #: src/routes/project/present/PresentRoute.tsx:894
 msgid "Loading draft"
@@ -8171,8 +8131,6 @@ msgstr "Auf privat stellen"
 
 #: src/features/sidebar/views/project/ProjectSettingsView.tsx:23
 #: src/features/sidebar/views/project/ProjectHomeView.tsx:172
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:69
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:339
 #: src/components/training/StaffTrainingPanel.tsx:175
 #: src/components/project/ProjectSharingStrip.tsx:98
 #: src/components/conversation/ProjectConversationsPanel.tsx:382
@@ -8242,7 +8200,6 @@ msgstr "Gerade wurden viele Karten gestartet. Versuche es gleich noch einmal."
 
 #: src/routes/project/present/blockLabel.ts:6
 #: src/features/sidebar/views/project/ProjectHomeView.tsx:155
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:67
 #: src/components/map/MapPage.tsx:677
 #: src/components/map/panels/MapSettingsMenu.tsx:405
 msgid "Map"
@@ -8427,11 +8384,6 @@ msgstr "Mitglieder"
 #: src/routes/organisation/OrganisationRoute.tsx:1416
 #: src/features/sidebar/views/workspace/WorkspaceHomeView.tsx:103
 #: src/features/sidebar/views/org/OrgHomeView.tsx:151
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:52
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:98
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:100
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:109
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:255
 #: src/components/workspace/UsageCard.tsx:214
 #: src/components/project/ProjectUsageAndSharing.tsx:233
 #: src/components/project/ProjectUsageAndSharing.tsx:263
@@ -8544,7 +8496,6 @@ msgstr "Momente, in denen sich die Sicht der Gruppe verändert hat."
 
 #: src/routes/project/ProjectMonitorRoute.tsx:94
 #: src/features/sidebar/views/project/ProjectHomeView.tsx:113
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:68
 msgid "Monitor"
 msgstr "Überwachen"
 
@@ -8693,7 +8644,6 @@ msgstr "Muss mindestens 10 Minuten in der Zukunft liegen"
 #: src/routes/settings/UserSettingsRoute.tsx:90
 #: src/features/sidebar/views/user/UserSettingsView.tsx:23
 #: src/features/sidebar/hooks/useSearchHits.ts:85
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:89
 msgid "My access"
 msgstr "Mein Zugriff"
 
@@ -8888,7 +8838,7 @@ msgstr "Neue Antwort:"
 #: src/features/support/AskBox.tsx:205
 #: src/features/support/staff/StaffNewTicketModal.tsx:35
 #: src/features/support/staff/InboxPanel.tsx:309
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:195
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:193
 msgid "New ticket"
 msgstr "Neues Ticket"
 
@@ -8912,6 +8862,7 @@ msgstr "Neueste zuerst"
 msgid "Newest First"
 msgstr "Neueste zuerst"
 
+#: src/components/settings/AuditLogsCard.tsx:628
 #: src/components/release/ReleaseTimeline.tsx:48
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:314
 msgid "Next"
@@ -8963,8 +8914,8 @@ msgid "No accounts"
 msgstr "Keine Konten"
 
 #: src/components/settings/AuditLogsCard.tsx:426
-#~ msgid "No actions found"
-#~ msgstr "Keine Aktionen gefunden"
+msgid "No actions found"
+msgstr "Keine Aktionen gefunden"
 
 #: src/components/present/AudienceScreen.tsx:1111
 msgid "No activities are selected for this presentation."
@@ -9000,8 +8951,8 @@ msgid "No arguments yet. They appear after the first analysis."
 msgstr "Noch keine Argumente. Sie erscheinen nach der ersten Analyse."
 
 #: src/components/settings/AuditLogsCard.tsx:582
-#~ msgid "No audit logs match the current filters."
-#~ msgstr "Keine Audit-Protokolle entsprechen den aktuellen Filtern."
+msgid "No audit logs match the current filters."
+msgstr "Keine Audit-Protokolle entsprechen den aktuellen Filtern."
 
 #: src/components/billing/BillingManager.tsx:1094
 msgid "No billing account yet. Email <0>support@dembrane.com</0> and we'll set one up."
@@ -9042,8 +8993,8 @@ msgid "No code after a minute? Check the address above and your spam folder. If 
 msgstr "Nach einer Minute noch kein Code? Prüfe die Adresse oben und schau in deinen Spam-Ordner. Wenn jemand eine dembrane-Seite mit dir geteilt hat, bitte die Person, dich hinzuzufügen."
 
 #: src/components/settings/AuditLogsCard.tsx:444
-#~ msgid "No collections found"
-#~ msgstr "Keine Sammlungen gefunden"
+msgid "No collections found"
+msgstr "Keine Sammlungen gefunden"
 
 #: src/components/map/attributes.ts:313
 msgid "No colour"
@@ -9355,8 +9306,8 @@ msgid "No resolved tickets yet."
 msgstr "Noch keine gelösten Tickets."
 
 #: src/components/settings/AuditLogsCard.tsx:604
-#~ msgid "No results"
-#~ msgstr "Keine Ergebnisse"
+msgid "No results"
+msgstr "Keine Ergebnisse"
 
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx:843
 msgid "No runs yet. Preparation and updates will appear here."
@@ -10242,8 +10193,6 @@ msgstr "Nur Organisation"
 #: src/features/support/staff/InboxPanel.tsx:572
 #: src/features/sidebar/views/org/OrgHomeView.tsx:80
 #: src/features/sidebar/hooks/useSearchHits.ts:136
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:226
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:235
 #: src/components/training/StaffTrainingPanel.tsx:146
 #: src/components/organisation/CreateOrganisationModal.tsx:205
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:174
@@ -10400,8 +10349,6 @@ msgstr "Für dieses Projekt überschreiben"
 #: src/features/sidebar/views/workspace/WorkspaceHomeView.tsx:69
 #: src/features/sidebar/views/project/ProjectHomeView.tsx:76
 #: src/features/sidebar/views/org/OrgHomeView.tsx:125
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:63
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:99
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:48
 msgid "Overview"
 msgstr "Übersicht"
@@ -10541,10 +10488,6 @@ msgstr "Partner-Arbeitsbereich, wird separat abgerechnet und ist nicht Teil des 
 #: src/components/invite/WorkspaceSelectList.tsx:175
 msgid "Partner workspace, billed separately from the organisation."
 msgstr "Partner-Arbeitsbereich, wird getrennt von der Organisation abgerechnet."
-
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:42
-msgid "Partners"
-msgstr "Partner"
 
 #: src/routes/auth/Register.tsx:274
 #: src/routes/auth/Login.tsx:658
@@ -10895,7 +10838,6 @@ msgstr "Schlechte Antwort"
 #: src/routes/project/library/LibraryRoute.tsx:95
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx:406
 #: src/features/sidebar/views/project/ProjectHomeView.tsx:144
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:70
 #: src/components/results/ResultsList.tsx:44
 #: src/components/results/curate/CurateTabs.tsx:11
 #: src/components/popcorn/PopcornStart.tsx:55
@@ -10943,9 +10885,6 @@ msgstr "Portal-Editor"
 
 #: src/features/sidebar/views/project/ProjectPortalView.tsx:52
 #: src/features/sidebar/views/project/ProjectHomeView.tsx:104
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:71
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:72
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:359
 #: src/components/project/PortalSettingsOverview.tsx:161
 msgid "Portal editor"
 msgstr "Portal-Editor"
@@ -11091,6 +11030,7 @@ msgstr "Vorschau von PR #{number}"
 msgid "Preview: The quick brown fox jumps over the lazy dog."
 msgstr "Vorschau: Der schnelle braune Fuchs springt über den faulen Hund."
 
+#: src/components/settings/AuditLogsCard.tsx:620
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:305
 msgid "Previous"
 msgstr "Zurück"
@@ -11108,7 +11048,6 @@ msgid "Previous ticket"
 msgstr "Vorheriges Ticket"
 
 #: src/features/sidebar/views/project/ProjectPortalView.tsx:24
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:83
 #: src/components/layout/Footer.tsx:32
 msgid "Privacy"
 msgstr "Datenschutz"
@@ -11213,7 +11152,6 @@ msgid "Project and conversation search, with branded QR codes."
 msgstr "Projekt- und Gesprächssuche mit QR-Codes im eigenen Design."
 
 #: src/features/sidebar/views/project/ProjectHomeView.tsx:83
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:57
 msgid "Project brief"
 msgstr "Projektbriefing"
 
@@ -11780,8 +11718,8 @@ msgid "Refresh"
 msgstr "Aktualisieren"
 
 #: src/components/settings/AuditLogsCard.tsx:376
-#~ msgid "Refresh audit logs"
-#~ msgstr "Audit-Protokolle aktualisieren"
+msgid "Refresh audit logs"
+msgstr "Audit-Protokolle aktualisieren"
 
 #: src/components/canvas/hooks/index.ts:277
 msgid "Refresh started"
@@ -11849,7 +11787,7 @@ msgid "Relationships"
 msgstr "Beziehungen"
 
 #: src/routes/ReleaseNotesRoute.tsx:21
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:204
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:202
 msgid "Release notes"
 msgstr "Versionshinweise"
 
@@ -12072,7 +12010,6 @@ msgstr "Bericht"
 #: src/routes/project/ProjectHomeRoute.tsx:116
 #: src/routes/project/report/ProjectReportRoute.tsx:174
 #: src/features/sidebar/views/project/ProjectHomeView.tsx:162
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:73
 #: src/components/report/ReportRenderer.tsx:65
 msgid "Report"
 msgstr "Bericht"
@@ -12456,8 +12393,8 @@ msgid "Review"
 msgstr "Prüfen"
 
 #: src/components/settings/AuditLogsCard.tsx:367
-#~ msgid "Review activity for your workspace. Filter by collection or action, and export the current view for further investigation."
-#~ msgstr "Überprüfe die Aktivität für deinen Arbeitsbereich. Filtere nach Sammlung oder Aktion und exportiere die aktuelle Ansicht für weitere Untersuchungen."
+msgid "Review activity for your workspace. Filter by collection or action, and export the current view for further investigation."
+msgstr "Überprüfe die Aktivität für deinen Arbeitsbereich. Filtere nach Sammlung oder Aktion und exportiere die aktuelle Ansicht für weitere Untersuchungen."
 
 #: src/components/goal/GoalSuggestionCard.tsx:147
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx:502
@@ -12497,8 +12434,8 @@ msgid "participant.concrete.action.button.revise"
 msgstr "Überarbeiten"
 
 #: src/components/settings/AuditLogsCard.tsx:556
-#~ msgid "Revision #{revisionNumber}"
-#~ msgstr "Revision #{revisionNumber}"
+msgid "Revision #{revisionNumber}"
+msgstr "Revision #{revisionNumber}"
 
 #: src/components/goal/ProjectGoalSection.tsx:197
 msgid "Revision history"
@@ -12563,8 +12500,8 @@ msgid "Rough estimate to finish transcribing the backlog"
 msgstr "Grobe Schätzung bis zum Abschluss der Transkription des Backlogs"
 
 #: src/components/settings/AuditLogsCard.tsx:594
-#~ msgid "Rows per page"
-#~ msgstr "Zeilen pro Seite"
+msgid "Rows per page"
+msgstr "Zeilen pro Seite"
 
 #: src/components/popcorn/PopcornStart.tsx:115
 msgid "Run"
@@ -13375,8 +13312,6 @@ msgstr "Wird eingerichtet"
 #: src/features/sidebar/views/user/UserSettingsView.tsx:15
 #: src/features/sidebar/views/org/OrgSettingsView.tsx:31
 #: src/features/sidebar/views/org/OrgHomeView.tsx:165
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:239
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:263
 #: src/components/present/RoomMapRail.tsx:137
 #: src/components/map/panels/MapSettingsMenu.tsx:385
 #: src/components/map/panels/MapSettingsMenu.tsx:393
@@ -13571,8 +13506,8 @@ msgid "Show current arguments"
 msgstr "Aktuelle Argumente anzeigen"
 
 #: src/components/settings/AuditLogsCard.tsx:233
-#~ msgid "Show data"
-#~ msgstr "Daten anzeigen"
+msgid "Show data"
+msgstr "Daten anzeigen"
 
 #: src/routes/organisation/OrganisationRoute.tsx:1948
 msgid "Show detail"
@@ -13587,8 +13522,8 @@ msgid "Show introduction"
 msgstr "Einführung anzeigen"
 
 #: src/components/settings/AuditLogsCard.tsx:451
-#~ msgid "Show IP addresses"
-#~ msgstr "IP-Adressen anzeigen"
+msgid "Show IP addresses"
+msgstr "IP-Adressen anzeigen"
 
 #: src/features/sidebar/views/InboxView.tsx:581
 #: src/components/inbox/Inbox.tsx:493
@@ -13642,8 +13577,8 @@ msgid "Show references"
 msgstr "Referenzen anzeigen"
 
 #: src/components/settings/AuditLogsCard.tsx:230
-#~ msgid "Show revision data"
-#~ msgstr "Revisionsdaten anzeigen"
+msgid "Show revision data"
+msgstr "Revisionsdaten anzeigen"
 
 #: src/components/chat/AgenticChatPanel.tsx:661
 msgid "Show steps"
@@ -13661,7 +13596,7 @@ msgstr "Vollständigen Text anzeigen"
 msgid "Show the host guide"
 msgstr "Host-Leitfaden zeigen"
 
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:406
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:403
 msgid "Show the path to this page"
 msgstr "Pfad zu dieser Seite anzeigen"
 
@@ -13694,8 +13629,8 @@ msgid "Showing {0} of {1}"
 msgstr "{0} von {1} werden angezeigt"
 
 #: src/components/settings/AuditLogsCard.tsx:606
-#~ msgid "Showing {displayFrom}–{displayTo}"
-#~ msgstr "{displayFrom}–{displayTo} werden angezeigt"
+msgid "Showing {displayFrom}–{displayTo}"
+msgstr "{displayFrom}–{displayTo} werden angezeigt"
 
 #: src/components/map/MapExperience.tsx:109
 msgid "Showing {drawn} of {available} connections"
@@ -14422,9 +14357,8 @@ msgstr "Ersetzt"
 #: src/features/support/staff/InboxPanel.tsx:132
 #: src/features/support/staff/InboxPanel.tsx:288
 #: src/features/sidebar/views/HelpView.tsx:30
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:43
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:192
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:193
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:190
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:191
 #: src/features/sidebar/blocks/HelpBlock.tsx:70
 msgid "Support"
 msgstr "Support"
@@ -14524,6 +14458,7 @@ msgid "Switching to another tool"
 msgstr "Ich wechsle zu einem anderen Tool"
 
 #: src/components/settings/ColorSchemeSettingsCard.tsx:43
+#: src/components/settings/AuditLogsCard.tsx:87
 msgid "System"
 msgstr "System"
 
@@ -14600,7 +14535,6 @@ msgid "Tapping Record twice no longer creates duplicate conversations."
 msgstr "Zweimaliges Tippen auf „Aufnehmen“ erstellt keine doppelten Gespräche mehr."
 
 #: src/features/sidebar/views/org/OrgHomeView.tsx:133
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:102
 msgid "Tasks"
 msgstr "Aufgaben"
 
@@ -15889,8 +15823,8 @@ msgid "Timeline"
 msgstr "Zeitleiste"
 
 #: src/components/settings/AuditLogsCard.tsx:250
-#~ msgid "Timestamp"
-#~ msgstr "Zeitstempel"
+msgid "Timestamp"
+msgstr "Zeitstempel"
 
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:765
 msgid "Timestamps and duration"
@@ -16379,6 +16313,7 @@ msgstr "Zwei-Faktor-Authentifizierung aktiviert"
 #: src/routes/admin/AdminSettingsRoute.tsx:433
 #: src/routes/admin/AdminSettingsRoute.tsx:2356
 #: src/components/training/StaffTrainingPanel.tsx:155
+#: src/components/settings/AuditLogsCard.tsx:190
 #: src/components/map/attributes.ts:332
 msgid "Type"
 msgstr "Typ"
@@ -16445,6 +16380,7 @@ msgid "Undo withdrawal"
 msgstr "Zurückziehen rückgängig machen"
 
 #: src/routes/admin/aiCostBreakdown.ts:41
+#: src/components/settings/AuditLogsCard.tsx:265
 #: src/components/project/ProjectSharingModal.tsx:360
 #: src/components/project/ProjectListItem.tsx:97
 #: src/components/project/ProjectListItem.tsx:258
@@ -16700,11 +16636,6 @@ msgstr "Stufe deinen Arbeitsbereich hoch, um dieses Gespräch anzuzeigen"
 msgid "Upgrade your workspace to view transcripts for new conversations."
 msgstr "Stufe deinen Arbeitsbereich hoch, um Transkripte für neue Gespräche anzuzeigen."
 
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:44
-msgid "Upgrades"
-msgstr "Upgrades"
-
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:74
 #: src/components/project/RecordingPausedNotice.tsx:98
 #: src/components/project/ProjectUploadSection.tsx:40
 #: src/components/project/ProjectUploadSection.tsx:53
@@ -16803,9 +16734,6 @@ msgstr "URL muss mit http:// oder https:// beginnen"
 
 #: src/features/sidebar/views/project/ProjectSettingsView.tsx:31
 #: src/features/sidebar/views/org/OrgSettingsView.tsx:42
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:75
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:103
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:342
 #: src/components/project/ProjectUsageAndSharing.tsx:435
 msgid "Usage"
 msgstr "Nutzung"
@@ -16816,7 +16744,6 @@ msgid "Usage · {0}"
 msgstr "Nutzung · {0}"
 
 #: src/features/sidebar/views/workspace/WorkspaceSettingsView.tsx:50
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:45
 msgid "Usage and billing"
 msgstr "Nutzung und Abrechnung"
 
@@ -16827,10 +16754,6 @@ msgstr "Nutzung und Abrechnung, {cycleLabel}"
 #: src/routes/admin/AdminSettingsRoute.tsx:2929
 msgid "Usage and billing, payments, partner ledger. Any Directus admin has access."
 msgstr "Nutzung und Abrechnung, Zahlungen, Partnerbuchhaltung. Jeder Directus-Administrator hat Zugriff."
-
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:110
-msgid "Usage and tier"
-msgstr "Nutzung und Tarif"
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:695
 msgid "Usage is tracked for your organisation. View it in organisation settings."
@@ -16915,7 +16838,6 @@ msgid "Used the wrong address? <0>Register again</0>."
 msgstr "Falsche Adresse verwendet? <0>Erneut registrieren</0>."
 
 #: src/features/sidebar/shell/UserMenu.tsx:179
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:207
 msgid "User settings"
 msgstr "Benutzereinstellungen"
 
@@ -17035,7 +16957,6 @@ msgstr "Verifizieren"
 msgid "dashboard.dembrane.verify.title"
 msgstr "Verifizieren"
 
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:84
 #: src/components/project/PortalSettingsOverview.tsx:129
 msgid "Verify"
 msgstr "Verify"
@@ -17402,7 +17323,6 @@ msgstr "Webhooks sind in kostenpflichtigen Tarifen enthalten."
 #: src/routes/auth/Login.tsx:493
 #: src/portal/components/conversation/ConversationMessages.tsx:112
 #: src/features/sidebar/views/project/ProjectPortalView.tsx:29
-#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:85
 msgid "Welcome"
 msgstr "Willkommen"
 

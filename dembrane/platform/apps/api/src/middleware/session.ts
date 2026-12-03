@@ -29,7 +29,6 @@ export function session(deps: Deps): MiddlewareHandler<Env> {
           ? { ...principal, isStaff: false, staffPolicies: key.scope }
           : null;
     c.set("principal", principal);
-    c.set("sessionEmail", found?.user.email ?? "");
     await next();
   };
 }

@@ -251,19 +251,8 @@ async function one<T>(query: postgres.PendingQuery<postgres.Row[]>): Promise<T> 
 }
 
 /**
- * Tables the runtime login may only read and add to, with their identity sequences. The
- * schema-wide grant below gives more, so it is taken back each time grants run; triggers on
- * each table refuse the same for every role (migration 0066), which also covers the moment
- * between a migration and this grant.
- */
-export const APPEND_ONLY_TABLES: readonly { table: string; sequence: string }[] = [
-  { table: "audit_event", sequence: "audit_event_seq_seq" },
-];
-
-/**
  * Gives the runtime login data rights and nothing else: no DDL, no ownership. Default
  * privileges cover tables later migrations create, so a new table never needs a manual grant.
- * The append-only tables are the exception: select and insert.
  */
 export async function grantRuntimeRole(
   url: string,
@@ -293,14 +282,6 @@ export async function grantRuntimeRole(
         `alter default privileges in schema ${schema} grant execute on functions to ${role}`,
       );
     }
-    if (schemas.includes("public"))
-      for (const { table, sequence } of APPEND_ONLY_TABLES) {
-        if (!(await one<boolean>(sql`select to_regclass(${`public.${table}`}) is not null as v`)))
-          continue;
-        await sql.unsafe(`revoke update, delete, truncate on public.${table} from ${role}`);
-        // Update on a sequence allows setval, which would let numbers repeat.
-        await sql.unsafe(`revoke update on sequence public.${sequence} from ${role}`);
-      }
   } finally {
     await sql.end();
   }

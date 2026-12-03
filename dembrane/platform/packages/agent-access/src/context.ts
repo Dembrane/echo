@@ -1,5 +1,4 @@
 import type { Access, AccessStore } from "@dembrane/access";
-import { noteAgentCall } from "@dembrane/audit";
 import {
   ForbiddenError,
   NotFoundError,
@@ -133,21 +132,9 @@ export class AgentContext {
       });
   }
 
-  /**
-   * The tool log's row, and the call's note for the organisation's audit trail. Best
-   * effort: a failed write never changes the answer it records.
-   */
+  /** The audit row. Best effort: a failed write never changes the answer it records. */
   async record(tool: string, params: Row, orgId: string | null, status: string): Promise<void> {
     const now = this.d.now();
-    const id = (v: unknown) => (typeof v === "string" ? v : undefined);
-    noteAgentCall({
-      accountId: this.directusUserId,
-      tool,
-      projectId: id(params.project_id),
-      conversationId: id(params.conversation_id),
-      orgId: orgId ?? this.touchedOrgId ?? undefined,
-      status,
-    });
     try {
       await this.d.store.writeAudit({
         grantId: this.grantId,

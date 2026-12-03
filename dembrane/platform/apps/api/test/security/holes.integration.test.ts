@@ -536,15 +536,10 @@ run("security holes (critical and high) against the whole API", () => {
       `/api/agentic/projects/${P.p3}/conversations`,
     ])
       expect([path, (await h.req("admin", "GET", path)).status]).toEqual([path, 404]);
-    // The audit trail is the caller's own unless they run the organisation, staff included.
+    // The activity log is the caller's own, staff included.
     await h.sql`
-      insert into audit_event (id, event_id, occurred_at, org_id, actor_account_id, actor_kind,
-        action, status, result, ip, host, application)
-      values (gen_random_uuid(), gen_random_uuid(), now(), ${ORG.b}, ${U.bob.directus}, 'user',
-        'project.update', 200, 'ok', '10.0.0.9', 'localhost', 'api')`;
-    expect(
-      (await h.req("admin", "GET", `/api/user-settings/audit-logs?org_id=${ORG.b}`)).status,
-    ).toBe(403);
+      insert into directus_activity (action, "user", timestamp, collection, item, ip)
+      values ('update', ${U.bob.directus}, now(), 'project', ${P.p3}, '10.0.0.9')`;
     const log = await h.req("admin", "GET", "/api/user-settings/audit-logs?page_size=500");
     expect(log.status).toBe(200);
     expect(await log.text()).not.toContain(U.bob.directus);

@@ -5,7 +5,6 @@ import { Writable } from "node:stream";
 import { Access, DrizzleAccessStore, DrizzleStaffAudit } from "@dembrane/access";
 import { codeSignInGate } from "@dembrane/accounts";
 import { LocalMedia } from "@dembrane/audio";
-import { auditTrail } from "@dembrane/audit";
 import { createAuth, identityAccount } from "@dembrane/auth";
 import { createBilling, FakeMollie } from "@dembrane/billing";
 import { loadConfig, publicValues } from "@dembrane/config";
@@ -155,10 +154,6 @@ export async function startHarness(
     limiter: new RateLimiter(new MemoryRateCounter()),
     jobs: { enqueue: async () => null } as unknown as Deps["jobs"],
     files,
-    audit: auditTrail(
-      database.db,
-      createLogger({ service: "t", release: "r", env: "test", level: "error" }, silent),
-    ),
     staffAudit: new DrizzleStaffAudit(database.db),
     mailer,
     billing: createBilling({

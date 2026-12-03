@@ -1,7 +1,6 @@
 import type { Access, StaffAudit } from "@dembrane/access";
 import type { Jobs } from "@dembrane/account";
 import type { Media } from "@dembrane/audio";
-import type { AuditTrail } from "@dembrane/audit";
 import type { Auth, IdentityAccount } from "@dembrane/auth";
 import type { Billing } from "@dembrane/billing";
 import type { Config } from "@dembrane/config";
@@ -46,8 +45,6 @@ export interface Deps {
   readonly jobs: Jobs;
   /** The object store (the bucket Directus serves from until cutover) for every upload. */
   readonly files: ObjectStorage;
-  /** The organisations' audit trail; null only where there is no database (tests). */
-  readonly audit: AuditTrail | null;
   /** Durable trail of every staff permission use. */
   readonly staffAudit: StaffAudit;
   readonly mailer: Mailer;

@@ -65,7 +65,6 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { secureHeaders } from "hono/secure-headers";
 import type { Deps, Env } from "./deps";
-import { auditMiddleware } from "./middleware/audit";
 import { clientAddress } from "./middleware/client-ip";
 import { correlation } from "./middleware/correlation";
 import { notFound, onError } from "./middleware/errors";
@@ -112,8 +111,6 @@ export function buildApp(deps: Deps) {
       exposeHeaders: ["x-request-id", PARTICIPANT_TOKEN_HEADER, "X-Retry-After", "Retry-After"],
     }),
   );
-  // Before sign-in and the session, so sign-ins, refusals and rate limits are recorded.
-  app.use("/api/*", auditMiddleware(deps));
   // One emailed code per address a minute, checked here: Better Auth replaces the stored code
   // before its send hook runs, so a refusal there would void the code already in the inbox.
   app.post("/api/auth/email-otp/send-verification-otp", async (c, next) => {
