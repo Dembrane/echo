@@ -318,6 +318,31 @@ describe("a voice rewrite", () => {
 		});
 	});
 
+	it("restarts the next card's time once the explainer that covered it goes", () => {
+		const s = run(
+			started(V),
+			{ id: "title", type: "reviseStarted", ...at(V, 3000, 500) },
+			{ type: "reshown", ...at(V, 9000, 4000) },
+		);
+		expect(s.current).toBe("summary");
+		expect(s.shownAt).toBe(9000);
+		expect(s.speechAtShow).toBe(4000);
+		// Speech during the explainer does not count toward the tap guard.
+		expect(reviseAllowed(s, 11_000, 4600)).toBe(false);
+		expect(reviseAllowed(s, 11_500, 4600)).toBe(true);
+	});
+
+	it("leaves the waiting card alone when the explainer goes", () => {
+		const waiting = view(stamped([title()]), { plan: PLAN.slice(0, 1) });
+		const s = run(started(waiting), {
+			id: "title",
+			type: "reviseStarted",
+			...at(waiting, 3000),
+		});
+		expect(s.current).toBe("wait");
+		expect(reduce(s, { type: "reshown", ...at(waiting, 9000) })).toBe(s);
+	});
+
 	it("returns without interrupting the card being read", () => {
 		const s = run(
 			started(V),

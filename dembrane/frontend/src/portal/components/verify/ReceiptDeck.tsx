@@ -1,5 +1,5 @@
 import { t } from "@lingui/core/macro";
-import { Trans } from "@lingui/react/macro";
+import { Plural, Trans } from "@lingui/react/macro";
 import {
 	ActionIcon,
 	Box,
@@ -14,6 +14,8 @@ import { useLocalStorage, useReducedMotion } from "@mantine/hooks";
 import {
 	ArrowCounterClockwiseIcon,
 	ArrowLeftIcon,
+	ArrowUpIcon,
+	SealCheckIcon,
 } from "@phosphor-icons/react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -51,7 +53,13 @@ import {
 	useUpgradeReceiptPopcorns,
 } from "./hooks/receipt";
 import { type Draft, draftOf, emptyDraft, ReceiptCard } from "./ReceiptCard";
-import { CompassDock, EditDock, FinishDock, StartDock } from "./ReceiptDock";
+import {
+	CompassDock,
+	EditDock,
+	ExplainerDock,
+	FinishDock,
+	StartDock,
+} from "./ReceiptDock";
 import { ReceiptOnboarding } from "./ReceiptOnboarding";
 import {
 	allFailed,
@@ -215,6 +223,8 @@ export const ReceiptDeck = () => {
 	waitingForAudio.current = needsAudio;
 	const [hintFor, setHintFor] = useState<string | null>(null);
 	const [finishing, setFinishing] = useState(false);
+	/** `finishing` for the rail's Finish and the Dock's, which may both be tapped. */
+	const finishingNow = useRef(false);
 	const [seenTick, setSeenTick] = useState(0);
 	const [draft, setDraft] = useState<{ id: string; value: Draft } | null>(null);
 	/** The item whose rewrite the explainer names. */
@@ -555,7 +565,6 @@ export const ReceiptDeck = () => {
 				// The server cleared revising_at; take that before the card comes back.
 				await queryClient.invalidateQueries({ queryKey }).catch(() => {});
 			}
-			setExplainer((shown) => (shown === item.id ? null : shown));
 			const done = moment();
 			if (done) dispatch({ id: item.id, note, type: "reviseLanded", ...done });
 		})();
@@ -569,6 +578,8 @@ export const ReceiptDeck = () => {
 	};
 
 	const onFinish = async () => {
+		if (finishingNow.current) return;
+		finishingNow.current = true;
 		setFinishing(true);
 		await Promise.race([
 			Promise.allSettled([...rewrites.current]),
@@ -580,6 +591,7 @@ export const ReceiptDeck = () => {
 			void notifyError(error);
 		} finally {
 			// Leaving is the recording screen's; if it stays, so does the deck.
+			finishingNow.current = false;
 			setFinishing(false);
 		}
 	};
@@ -631,6 +643,15 @@ export const ReceiptDeck = () => {
 	const explainerItem =
 		explainer && view?.items.find((i) => i.id === explainer);
 	const label = explainerItem ? receiptItemLabel(explainerItem) : "";
+	const rail = view && deck.phase === "deck" ? railOf(deck, view) : null;
+	const undoable = !!view && canUndo(deck, view);
+
+	/** The explainer goes on the tap only, so a rewrite landing never moves the Dock. */
+	const dismissExplainer = () => {
+		setExplainer(null);
+		const m = moment();
+		if (m) dispatch({ type: "reshown", ...m });
+	};
 
 	let body: ReactNode;
 	let dock: ReactNode = null;
@@ -644,6 +665,36 @@ export const ReceiptDeck = () => {
 				}}
 			/>
 		);
+	} else if (explainerItem) {
+		body = (
+			<CardStage key="explainer">
+				<Stack gap="md" {...testId("portal-receipt-revise-explainer")}>
+					{/* Named like the button that brought it here. */}
+					<Text size="md" className="inline-flex items-center gap-2">
+						<ArrowUpIcon
+							size={20}
+							weight="light"
+							aria-hidden
+							className="flex-none"
+						/>
+						<Trans id="participant.receipt.action.revise">Revise</Trans>
+					</Text>
+					<Text size="xl">
+						<Trans id="participant.receipt.explainer.heading">
+							Rewriting {label} in the background
+						</Trans>
+					</Text>
+					<Text size="lg">
+						<Trans id="participant.receipt.explainer.card">
+							Keep checking the next cards while dembrane updates it from what
+							you said. It will come back for a quick check as soon as it is
+							ready.
+						</Trans>
+					</Text>
+				</Stack>
+			</CardStage>
+		);
+		dock = <ExplainerDock onDismiss={dismissExplainer} />;
 	} else if (needsAudio && screen?.kind !== "card") {
 		body = (
 			<Box {...testId("portal-receipt-needs-audio")}>
@@ -696,8 +747,9 @@ export const ReceiptDeck = () => {
 				onRight={moves.onRight}
 			/>
 		);
-	} else if (screen?.kind === "done" && view) {
+	} else if (screen?.kind === "done" && view && rail) {
 		const n = skippedCount(deck, view);
+		const ready = n === 0 && failedLabels.length === 0;
 		body = (
 			<CardStage key="done">
 				<Stack
@@ -706,10 +758,40 @@ export const ReceiptDeck = () => {
 					justify="center"
 					{...testId("portal-receipt-done")}
 				>
+					<Text
+						size="md"
+						className="inline-flex items-center gap-2"
+						{...testId("portal-receipt-done-count")}
+					>
+						<SealCheckIcon
+							size={20}
+							weight="light"
+							aria-hidden
+							className="flex-none text-[var(--app-success)]"
+						/>
+						{rail.checked === rail.total ? (
+							<Trans id="participant.receipt.done.all_checked">
+								<Plural
+									value={rail.total}
+									one="# card checked"
+									other="All # cards checked"
+								/>
+							</Trans>
+						) : (
+							// The rail's words, so the two never disagree.
+							<Trans id="participant.receipt.rail.count">
+								{rail.checked} of {rail.total} checked
+							</Trans>
+						)}
+					</Text>
 					<Text size="xl">
-						<Trans id="participant.receipt.done">
-							That is every card for now.
-						</Trans>
+						{ready ? (
+							<Trans id="participant.receipt.done.ready">
+								Nice work, your receipt is ready
+							</Trans>
+						) : (
+							<Trans id="participant.receipt.done.almost">Almost done</Trans>
+						)}
 					</Text>
 					{n > 0 && (
 						<Text size="md" c="dimmed">
@@ -756,16 +838,15 @@ export const ReceiptDeck = () => {
 		);
 	}
 
-	const rail = view && deck.phase === "deck" ? railOf(deck, view) : null;
-	const undoable = !!view && canUndo(deck, view);
+	const finishLink = !rail?.status && unlocked && screen?.kind !== "done";
 
 	return (
 		<>
 			{rail && (
 				<Box
 					px="md"
-					py="sm"
-					className="grid flex-none grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1 border-b"
+					py="xs"
+					className="grid flex-none grid-cols-[auto_1fr_auto] items-center gap-x-3 border-b"
 					style={{ borderColor: "var(--app-rule-color)" }}
 					{...testId("portal-receipt-rail")}
 				>
@@ -781,7 +862,7 @@ export const ReceiptDeck = () => {
 					>
 						<ArrowCounterClockwiseIcon size={20} weight="light" />
 					</ActionIcon>
-					<Group gap="xs" wrap="nowrap" aria-hidden>
+					<Group gap={4} wrap="nowrap" aria-hidden>
 						{rail.pips.map((pip) => (
 							<Box
 								key={pip.id}
@@ -790,14 +871,24 @@ export const ReceiptDeck = () => {
 							/>
 						))}
 					</Group>
-					{/* Row 2 lines up with the pips. */}
-					<span />
-					<Group gap="sm" justify="space-between" wrap="nowrap" align="center">
-						<Text size="sm" c="dimmed" {...testId("portal-receipt-count")}>
-							<Trans id="participant.receipt.rail.count">
-								{rail.checked} of {rail.total} checked
-							</Trans>
-						</Text>
+					<Text
+						size="sm"
+						c="dimmed"
+						className="whitespace-nowrap"
+						{...testId("portal-receipt-count")}
+					>
+						<Trans id="participant.receipt.rail.count">
+							{rail.checked} of {rail.total} checked
+						</Trans>
+					</Text>
+					{/* A second line only while there is something to say or Finish to offer. */}
+					<Group
+						gap="sm"
+						justify="space-between"
+						wrap="nowrap"
+						align="center"
+						className={`col-span-2 col-start-2 ${rail.status || finishLink ? "mt-1" : ""}`}
+					>
 						<Text
 							size="sm"
 							aria-live="polite"
@@ -813,7 +904,7 @@ export const ReceiptDeck = () => {
 								</Trans>
 							) : null}
 						</Text>
-						{!rail.status && unlocked && screen?.kind !== "done" && (
+						{finishLink && (
 							<Button
 								variant="subtle"
 								size="compact-sm"
@@ -830,36 +921,9 @@ export const ReceiptDeck = () => {
 			<StageScroll>
 				<Box
 					ref={setStageBody}
-					className="flex min-h-full flex-col gap-4"
+					className="flex min-h-full flex-col"
 					{...testId("portal-receipt-deck")}
 				>
-					{explainerItem && (
-						<Group
-							gap="sm"
-							wrap="nowrap"
-							align="center"
-							justify="space-between"
-							px="sm"
-							py="xs"
-							className="border-y bg-[var(--app-action-tint)]"
-							style={{ borderColor: "var(--app-action)" }}
-							{...testId("portal-receipt-revise-explainer")}
-						>
-							<Text size="sm">
-								<Trans id="participant.receipt.explainer.body">
-									Rewriting {label} in the background. Keep checking the next
-									card while we work.
-								</Trans>
-							</Text>
-							<Button
-								variant="subtle"
-								size="compact-sm"
-								onClick={() => setExplainer(null)}
-							>
-								<Trans id="participant.receipt.explainer.dismiss">Got it</Trans>
-							</Button>
-						</Group>
-					)}
 					{body}
 				</Box>
 			</StageScroll>

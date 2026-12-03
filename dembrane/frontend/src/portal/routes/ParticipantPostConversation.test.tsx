@@ -178,7 +178,7 @@ vi.mock("@/components/common/QRCode", () => ({
 }));
 
 vi.mock("@/portal/components/finish/DembraneEventCta", () => ({
-	DembraneEventCta: () => null,
+	DembraneEventCta: () => <div data-testid="event-cta-card" />,
 }));
 
 beforeAll(() => {
@@ -214,13 +214,16 @@ afterEach(() => {
 	};
 });
 
-const finish = (): ReactNode => (
+const FINISH = "/p-1/conversation/c-1/finish";
+const RECEIPT = `${FINISH}?step=receipt`;
+
+const finish = (path = FINISH): ReactNode => (
 	<QueryClientProvider
 		client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
 	>
 		<I18nProvider i18n={i18n}>
 			<MantineProvider>
-				<MemoryRouter initialEntries={["/p-1/conversation/c-1/finish"]}>
+				<MemoryRouter initialEntries={[path]}>
 					<Routes>
 						<Route
 							path="/:projectId/conversation/:conversationId/finish"
@@ -233,7 +236,7 @@ const finish = (): ReactNode => (
 	</QueryClientProvider>
 );
 
-const renderFinish = () => render(finish());
+const renderFinish = (path?: string) => render(finish(path));
 
 // The finish screen is where a participant still acts on their conversation (report
 // sign-up, and the landscape choice that follows), so the token stays while it is open.
@@ -281,7 +284,7 @@ it("asks for no receipt when the project has Verify off", async () => {
 
 it("shows decided items above and pending ones under Not checked yet", async () => {
 	server.s.exists = true;
-	renderFinish();
+	renderFinish(RECEIPT);
 	await screen.findByTestId("portal-receipt-section");
 
 	expect(screen.getByText("Market day")).toBeTruthy();
@@ -309,7 +312,7 @@ const startEditing = () =>
 
 it("reads as a document until Edit, which shows every item's controls until Done", async () => {
 	server.s.exists = true;
-	renderFinish();
+	renderFinish(RECEIPT);
 	await screen.findByTestId("portal-receipt-section");
 
 	expect(screen.queryAllByTestId("portal-receipt-edit-button")).toHaveLength(0);
@@ -342,23 +345,122 @@ it("reads as a document until Edit, which shows every item's controls until Done
 	expect(edit.textContent).toBe("Edit");
 });
 
-it("puts a clear Your receipt heading above the items and keeps the thank-you short", async () => {
+it("with a receipt, opens on the thank-you and shows the receipt on its own step", async () => {
 	server.s.exists = true;
 	renderFinish();
-	const section = await screen.findByTestId("portal-receipt-section");
-	expect(
-		within(section).getByRole("heading", { level: 4, name: "Your receipt" }),
-	).toBeTruthy();
+	const view = await screen.findByTestId("portal-finish-view-receipt-button");
 	expect(
 		screen.getByRole("heading", {
-			level: 4,
+			level: 2,
 			name: "Thank you for participating!",
 		}),
 	).toBeTruthy();
 	expect(screen.getByTestId("portal-finish-recorded").textContent).toBe(
 		"Your response has been recorded.",
 	);
-	expect(screen.queryByText(/share the QR code/)).toBeNull();
+	expect(screen.queryByTestId("portal-receipt-section")).toBeNull();
+	expect(screen.queryByTestId("portal-finish-share-button")).toBeNull();
+	expect(screen.queryByTestId("portal-finish-edit-button")).toBeNull();
+	const bar = screen.getByTestId("portal-finish-bar");
+	expect(
+		within(bar).getByTestId("portal-finish-record-another-button").dataset
+			.variant,
+	).toBe("subtle");
+	expect(view.dataset.variant).toBe("filled");
+
+	fireEvent.click(view);
+	const section = await screen.findByTestId("portal-receipt-section");
+	expect(
+		within(section).getByRole("heading", { level: 2, name: "Your receipt" }),
+	).toBeTruthy();
+	expect(screen.queryByText("Thank you for participating!")).toBeNull();
+	expect(screen.queryByTestId("portal-finish-recorded")).toBeNull();
+	expect(within(bar).getByTestId("portal-finish-share-button")).toBeTruthy();
+
+	fireEvent.click(screen.getByTestId("portal-finish-back-button"));
+	await screen.findByTestId("portal-finish-view-receipt-button");
+	expect(screen.queryByTestId("portal-receipt-section")).toBeNull();
+});
+
+it("opens on the receipt, with no Back, when the link says so", async () => {
+	server.s.exists = true;
+	renderFinish(`${FINISH}?view=receipt`);
+	// The thank-you never shows while the receipt loads.
+	expect(screen.queryByText("Thank you for participating!")).toBeNull();
+	await screen.findByTestId("portal-receipt-section");
+	expect(screen.queryByText("Thank you for participating!")).toBeNull();
+	expect(screen.queryByTestId("portal-finish-back-button")).toBeNull();
+});
+
+it("reads the receipt as one document: a header with the date, then ruled parts", async () => {
+	server.s.exists = true;
+	server.s.items[0].decided_at = "2026-12-03T10:05:00.000Z";
+	renderFinish(RECEIPT);
+	const section = await screen.findByTestId("portal-receipt-section");
+	expect(section.className).toContain("border-b");
+	const header = within(section).getByRole("heading", {
+		level: 2,
+		name: "Your receipt",
+	});
+	expect(header.closest(".border-t-2")).toBeTruthy();
+	expect(within(section).getByTestId("portal-receipt-checked")).toBeTruthy();
+	for (const id of ["title", "summary:gems", "demographics"])
+		expect(item(id).parentElement?.className).toContain("border-t");
+	expect(
+		within(section).getByTestId("portal-receipt-popcorns").className,
+	).toContain("border-t");
+});
+
+it("the receipt dock gives Share, Save and Edit equal room, each with its label", async () => {
+	server.s.exists = true;
+	renderFinish(RECEIPT);
+	const bar = await screen.findByTestId("portal-finish-bar");
+	await within(bar).findByTestId("portal-finish-share-button");
+	for (const [id, label] of [
+		["portal-finish-share-button", "Share"],
+		["portal-finish-save-button", "Save"],
+		["portal-finish-edit-button", "Edit"],
+	]) {
+		const button = within(bar).getByTestId(id);
+		expect(button.className).toContain("flex-1");
+		const text = within(button).getByText(label);
+		expect(text.className).not.toContain("sr-only");
+	}
+	expect(
+		within(bar).getByTestId("portal-finish-record-another-button").dataset
+			.variant,
+	).toBe("filled");
+});
+
+it("with a receipt, the event offer is a quiet link under the dock's buttons", async () => {
+	server.s.exists = true;
+	projectState.data.is_dembrane_event_cta_enabled = true;
+	renderFinish();
+	const pill = await screen.findByTestId("portal-finish-view-receipt-button");
+	const bar = screen.getByTestId("portal-finish-bar");
+	const link = within(bar).getByTestId("portal-finish-event-cta");
+	expect(link.tagName).toBe("A");
+	expect(link.className).not.toContain("mantine-Button");
+	expect(link.getAttribute("target")).toBe("_blank");
+	expect(link.textContent).toBe("dembrane at your event?");
+	expect(
+		pill.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING,
+	).toBeTruthy();
+	expect(screen.getByTestId("portal-finish-event-cta-art")).toBeTruthy();
+	expect(screen.queryByTestId("event-cta-card")).toBeNull();
+
+	fireEvent.click(pill);
+	await screen.findByTestId("portal-receipt-section");
+	expect(screen.queryByTestId("portal-finish-event-cta-art")).toBeNull();
+	expect(within(bar).getByTestId("portal-finish-event-cta")).toBeTruthy();
+});
+
+it("without a receipt, keeps the event card", async () => {
+	projectState.data.is_dembrane_event_cta_enabled = true;
+	renderFinish();
+	await screen.findByTestId("portal-finish-show-qr-button");
+	expect(screen.getByTestId("event-cta-card")).toBeTruthy();
+	expect(screen.queryByTestId("portal-finish-event-cta")).toBeNull();
 });
 
 it("without a receipt, keeps the full thank-you", async () => {
@@ -376,7 +478,7 @@ it("without a receipt, keeps the full thank-you", async () => {
 
 it("leaves a popcorn out and puts it back", async () => {
 	server.s.exists = true;
-	renderFinish();
+	renderFinish(RECEIPT);
 	await screen.findByTestId("portal-receipt-section");
 	startEditing();
 
@@ -413,7 +515,7 @@ it("leaves a popcorn out and puts it back", async () => {
 
 it("edits an item and saves it", async () => {
 	server.s.exists = true;
-	renderFinish();
+	renderFinish(RECEIPT);
 	await screen.findByTestId("portal-receipt-section");
 	startEditing();
 
@@ -447,9 +549,9 @@ it("without a receipt, the bar offers the session QR and record another", async 
 
 it("with an approved card, the bar offers Share, Save and Edit in place of the session QR", async () => {
 	server.s.exists = true;
-	renderFinish();
+	renderFinish(RECEIPT);
+	await screen.findByTestId("portal-finish-share-button");
 	const bar = screen.getByTestId("portal-finish-bar");
-	await within(bar).findByTestId("portal-finish-share-button");
 	expect(within(bar).getByTestId("portal-finish-save-button")).toBeTruthy();
 	expect(within(bar).getByTestId("portal-finish-edit-button")).toBeTruthy();
 	expect(within(bar).queryByTestId("portal-finish-show-qr-button")).toBeNull();
@@ -461,7 +563,7 @@ it("with an approved card, the bar offers Share, Save and Edit in place of the s
 it("offers neither Share nor Save when nothing is approved", async () => {
 	server.s.exists = true;
 	for (const i of server.s.items) i.status = "pending";
-	renderFinish();
+	renderFinish(RECEIPT);
 	await screen.findByTestId("portal-receipt-not-checked");
 	expect(screen.queryByTestId("portal-finish-share-button")).toBeNull();
 	expect(screen.queryByTestId("portal-finish-save-button")).toBeNull();
@@ -471,7 +573,7 @@ it("offers neither Share nor Save when nothing is approved", async () => {
 
 it("the share tray's link carries the share token, not the conversation id", async () => {
 	server.s.exists = true;
-	renderFinish();
+	renderFinish(RECEIPT);
 	fireEvent.click(await screen.findByTestId("portal-finish-share-button"));
 	expect(
 		await screen.findByTestId("portal-receipt-share-link-button"),
@@ -497,19 +599,31 @@ it("Save downloads the receipt's markdown", async () => {
 		.mockImplementation(function (this: HTMLAnchorElement) {
 			expect(this.download).toBe("market-day.md");
 		});
-	renderFinish();
+	renderFinish(RECEIPT);
 	fireEvent.click(await screen.findByTestId("portal-finish-save-button"));
 	await waitFor(() => expect(click).toHaveBeenCalled());
 	expect(await (saved as unknown as Blob).text()).toBe(server.view().markdown);
 	click.mockRestore();
 });
 
-it("reads an empty who-took-part row as not said yet, and a popcorn's kind under its kicker", async () => {
+it("reads an empty who-took-part row as not said yet, and a popcorn's kind as its kicker", async () => {
 	server.s.exists = true;
-	renderFinish();
+	renderFinish(RECEIPT);
 	await screen.findByTestId("portal-receipt-section");
 	const who = item("demographics");
 	expect(within(who).getByText("Not said yet")).toBeTruthy();
 	expect(within(who).getByText("Utrecht")).toBeTruthy();
-	expect(within(item("p1")).getByText("Popcorn · Need")).toBeTruthy();
+	expect(within(item("p1")).getByText("Need")).toBeTruthy();
+	expect(within(item("p1")).queryByText(/Popcorn/)).toBeNull();
+});
+
+it("starts a popcorn's quote where its highlighted phrase's text starts", async () => {
+	server.s.exists = true;
+	server.s.items[2].quote = "We need somewhere to sit";
+	renderFinish(RECEIPT);
+	await screen.findByTestId("portal-receipt-section");
+	const phrase = within(item("p1")).getByText("More benches");
+	const quote = within(item("p1")).getByText("“We need somewhere to sit”");
+	expect(phrase.className).toContain("px-2");
+	expect(quote.className).toContain("ps-2");
 });

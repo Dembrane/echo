@@ -311,7 +311,7 @@ describe("portal editor pages: stepping", () => {
 	});
 
 	it("the last option leads to the next page", () => {
-		renderPage("welcome", "description");
+		renderPage("welcome", "instructions");
 		fireEvent.click(screen.getByTestId("portal-option-next"));
 		expect(navigate).toHaveBeenCalledWith("/w/w1/projects/p1/portal/privacy");
 	});

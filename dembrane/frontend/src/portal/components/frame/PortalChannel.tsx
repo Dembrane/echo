@@ -50,6 +50,8 @@ export interface PortalChannelProps {
 	seconds: number;
 	/** The recorder's non-resetting level read (peekAudioLevel). */
 	level: () => number;
+	/** The recorder's voice-band spectrum (getFrequencyData). Without it the line follows `level`. */
+	frequencyData?: () => Uint8Array | null;
 	tone: ChannelTone;
 	/** "live" and "held". */
 	onStop?: () => void;
@@ -69,6 +71,7 @@ export const PortalChannel = ({
 	state,
 	seconds,
 	level,
+	frequencyData,
 	tone,
 	onStop,
 	stopDisabled,
@@ -116,7 +119,12 @@ export const PortalChannel = ({
 							{formatRecordingTime(seconds)}
 						</Text>
 					</Group>
-					<LiveSpline level={level} tone={tone} paused={state === "held"} />
+					<LiveSpline
+						level={level}
+						frequencyData={frequencyData}
+						tone={tone}
+						paused={state === "held"}
+					/>
 				</>
 			) : (
 				<Box className="flex-1" />

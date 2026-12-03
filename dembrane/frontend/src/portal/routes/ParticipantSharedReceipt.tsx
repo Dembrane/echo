@@ -26,17 +26,39 @@ import { useParticipantProjectById } from "@/portal/hooks/useParticipantProjectB
 export const popcornIcon = (kind: ReceiptKind): Icon =>
 	(KIND_ICON as Partial<Record<string, Icon>>)[kind] ?? PopcornIcon;
 
-/** "Popcorn · <kind>", or "Popcorn" for a kind this build does not know yet. */
-export const popcornKicker = (raw: ReceiptKind): string => {
-	// The catalog's placeholder is {kind}, so the variable keeps that name.
-	const kind = (kindLabel as (k: string) => string | undefined)(raw);
-	return kind
-		? t({
-				id: "participant.receipt.popcorn_kicker",
-				message: `Popcorn · ${kind}`,
-			})
-		: t`Popcorn`;
-};
+/** A popcorn's kind ("Need"), or "Popcorn" for a kind this build does not know yet. */
+export const popcornKicker = (raw: ReceiptKind): string =>
+	(kindLabel as (k: string) => string | undefined)(raw) ?? t`Popcorn`;
+
+/**
+ * A popcorn's phrase on its highlight and its quote. The quote takes the highlight's
+ * padding, so the phrase's text and the quote start on one line.
+ */
+export const PopcornBody = ({
+	phrase,
+	quote,
+	td,
+}: {
+	phrase: string;
+	quote: string | null;
+	td?: "line-through";
+}) => (
+	<>
+		<Text size="lg" td={td}>
+			<Box
+				component="span"
+				className="bg-[var(--app-success-tint)] box-decoration-clone px-2"
+			>
+				{phrase}
+			</Box>
+		</Text>
+		{quote && (
+			<Text size="sm" c="dimmed" td={td} className="ps-2">
+				“{quote}”
+			</Text>
+		)}
+	</>
+);
 
 /** "Checked by table · Read-only", with its lock. On the share tray and the shared page. */
 export const ReadOnlyBadge = () => (
@@ -111,19 +133,7 @@ const Item = ({ item }: { item: SharedReceiptItem }) => {
 							{kicker}
 						</Text>
 					</Group>
-					<Text size="lg">
-						<Box
-							component="span"
-							className="bg-[var(--app-success-tint)] box-decoration-clone px-2"
-						>
-							{item.phrase}
-						</Box>
-					</Text>
-					{item.quote && (
-						<Text size="sm" c="dimmed">
-							“{item.quote}”
-						</Text>
-					)}
+					<PopcornBody phrase={item.phrase} quote={item.quote} />
 				</Stack>
 			);
 		}

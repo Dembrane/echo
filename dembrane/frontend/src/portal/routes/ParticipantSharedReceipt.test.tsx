@@ -118,6 +118,17 @@ it("renders the approved items with the read-only badge", async () => {
 	expect(screen.getByText("Checked by table · Read-only")).toBeTruthy();
 });
 
+it("names a popcorn by its kind, and starts its quote where the phrase's text starts", async () => {
+	renderShared();
+	const phrase = await screen.findByText("More benches");
+	expect(screen.getByText("Need")).toBeTruthy();
+	expect(screen.queryByText(/Popcorn ·/)).toBeNull();
+	expect(phrase.className).toContain("px-2");
+	expect(screen.getByText("“We need somewhere to sit”").className).toContain(
+		"ps-2",
+	);
+});
+
 it("offers no control that changes the receipt", async () => {
 	renderShared();
 	await screen.findByText("Market day");
@@ -194,7 +205,7 @@ it("reads a popcorn of a kind this build does not know as a plain popcorn", asyn
 	};
 	renderShared();
 	expect(await screen.findByText("Too much traffic")).toBeTruthy();
-	expect(screen.getByText("Popcorn · Need")).toBeTruthy();
+	expect(screen.getByText("Need")).toBeTruthy();
 	expect(screen.getByText("Popcorn")).toBeTruthy();
 	expect(screen.queryByText(/undefined/)).toBeNull();
 });

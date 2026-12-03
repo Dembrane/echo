@@ -1,6 +1,7 @@
 import { type Message, useChat } from "@ai-sdk/react";
 import { Trans } from "@lingui/react/macro";
 import { Box, Button, Group, Text } from "@mantine/core";
+import { ArrowRightIcon } from "@phosphor-icons/react";
 import { type RefObject, useEffect, useRef } from "react";
 import {
 	useLocation,
@@ -88,8 +89,9 @@ const ListenStage = ({
 };
 
 /**
- * The Explore lens: the replies, and one button in the Dock that asks for the next one.
- * The body and its Dock are one component, so a later build can swap this alone.
+ * The Explore lens: the replies, and a Dock that asks for the next one. With Verify on,
+ * the Dock also leads on to the receipt. The body and its Dock are one component, so a
+ * later build can swap this alone.
  */
 const ExploreStage = ({
 	messages,
@@ -101,6 +103,7 @@ const ExploreStage = ({
 	askBlocked,
 	cooldownTime,
 	onAsk,
+	onVerify,
 	bottomRef,
 }: {
 	messages: Message[];
@@ -114,6 +117,8 @@ const ExploreStage = ({
 	/** "m:ss" while the cooldown runs. */
 	cooldownTime: string | null;
 	onAsk: () => void;
+	/** Opens Verify; set when Verify is on. */
+	onVerify?: () => void;
 	bottomRef: RefObject<HTMLDivElement | null>;
 }) => {
 	const hasReply = messages.some((m) => m.role === "assistant");
@@ -139,6 +144,41 @@ const ExploreStage = ({
 			<Dock>
 				{aiUnavailable ? (
 					<AiUnavailableText />
+				) : onVerify ? (
+					<Group data-steps wrap="nowrap" gap="sm">
+						<Button
+							variant="subtle"
+							color="gray"
+							size="md"
+							className="app-flush"
+							disabled={askBlocked}
+							onClick={onAsk}
+							{...testId("portal-explore-ask-button")}
+						>
+							{cooldownTime ? (
+								<Trans id="participant.explore.next_angle_in">
+									Next angle in {cooldownTime}
+								</Trans>
+							) : hasReply ? (
+								<Trans id="participant.explore.next_angle">Next angle</Trans>
+							) : (
+								<Trans id="participant.explore.get_question">
+									Get a question
+								</Trans>
+							)}
+						</Button>
+						<Button
+							variant="filled"
+							size="md"
+							rightSection={<ArrowRightIcon size={16} />}
+							onClick={onVerify}
+							{...testId("portal-explore-verify-button")}
+						>
+							<Trans id="participant.button.verify_prompt.check_receipt">
+								Check receipt
+							</Trans>
+						</Button>
+					</Group>
 				) : (
 					<Group gap="sm" wrap="nowrap" align="center">
 						<Button
@@ -178,7 +218,7 @@ const ExploreStage = ({
 export const ParticipantConversationAudioContent = () => {
 	const { iso639_1 } = useLanguage();
 	const { projectId, conversationId } = useParams();
-	const { pathname } = useLocation();
+	const { pathname, search } = useLocation();
 	const navigate = useNavigate();
 	const [searchParams] = useSearchParams();
 	const { connectionHealthy, chunksLanded } =
@@ -191,6 +231,7 @@ export const ParticipantConversationAudioContent = () => {
 
 	const isExplore = /\/explore\/?$/.test(pathname);
 	const aiUnavailable = projectQuery.data?.is_ai_available === false;
+	const verifyOn = !!projectQuery.data?.is_verify_enabled;
 	const hasAudio =
 		(chunksLanded ?? 0) > 0 || (chunksQuery.data?.length ?? 0) > 0;
 
@@ -300,6 +341,15 @@ export const ParticipantConversationAudioContent = () => {
 			askBlocked={askBlocked}
 			cooldownTime={cooldown.echo.isActive ? cooldown.echo.formattedTime : null}
 			onAsk={ask}
+			onVerify={
+				verifyOn
+					? () =>
+							navigate(
+								{ pathname: "verify", search },
+								{ state: { fresh: true } },
+							)
+					: undefined
+			}
 			bottomRef={exploreBottomRef}
 		/>
 	);

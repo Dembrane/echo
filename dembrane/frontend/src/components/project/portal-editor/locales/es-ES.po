@@ -49,7 +49,7 @@ msgstr "Un título corto para la conversación. Una vez que los participantes lo
 msgid "About"
 msgstr "Datos"
 
-#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:130
+#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:132
 msgid "About the preview"
 msgstr "Sobre la vista previa"
 
@@ -80,6 +80,10 @@ msgstr "Avanzado (consejos y buenas prácticas)"
 #: src/components/project/portal-editor/sections/AnonymiseExample.tsx:29
 msgid "After"
 msgstr "Después"
+
+#: src/components/project/portal-editor/sections/welcome.tsx:95
+msgid "Always shown under the page content"
+msgstr "Siempre visible debajo del contenido de la página"
 
 #: src/components/project/portal-editor/sections/privacy.tsx:97
 msgid "Anonymize transcripts"
@@ -286,7 +290,7 @@ msgstr "Error al cargar el proyecto"
 msgid "Example"
 msgstr "Ejemplo"
 
-#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:144
+#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:146
 msgid "Example: a made-up conversation, to show the shape. Real replies are built from what participants say."
 msgstr "Ejemplo: una conversación inventada, para mostrar la forma. Las respuestas reales salen de lo que dicen los participantes."
 
@@ -359,6 +363,10 @@ msgstr "Soy Maria Jansen, de la calle Tilos 12. Llámame al 612 345 678 por lo d
 msgid "Idea"
 msgstr "Idea"
 
+#: src/components/project/portal-editor/sections/welcome.tsx:96
+msgid "Instructions"
+msgstr "Instrucciones"
+
 #: src/components/project/portal-editor/sections/welcome.tsx:25
 msgid "Italian (only ECHO features, transcription and summaries)"
 msgstr "Italiano (solo funciones de ECHO, transcripción y resúmenes)"
@@ -391,8 +399,8 @@ msgstr "Términos clave"
 msgid "Kinds of popcorns"
 msgstr "Tipos de Popcorns"
 
-#: src/components/project/portal-editor/sections/welcome.tsx:98
-#: src/components/project/portal-editor/sections/welcome.tsx:113
+#: src/components/project/portal-editor/sections/welcome.tsx:107
+#: src/components/project/portal-editor/sections/welcome.tsx:122
 msgid "Language"
 msgstr "Idioma"
 
@@ -404,7 +412,7 @@ msgstr "Base legal"
 msgid "Loading verify topics…"
 msgstr "Cargando temas de verificación…"
 
-#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:156
+#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:158
 msgid "Made by dembrane from a sample conversation, with your settings."
 msgstr "Hecho por dembrane a partir de una conversación de ejemplo, con tus ajustes."
 
@@ -532,10 +540,14 @@ msgstr "Campo opcional en la página de agradecimientos"
 msgid "Page content"
 msgstr "Contenido de la página"
 
-#: src/components/project/portal-editor/sections/welcome.tsx:124
-#: src/components/project/portal-editor/sections/welcome.tsx:138
+#: src/components/project/portal-editor/sections/welcome.tsx:133
+#: src/components/project/portal-editor/sections/welcome.tsx:147
 msgid "Page title"
 msgstr "Título de la página"
+
+#: src/components/project/portal-editor/sections/welcome.tsx:92
+msgid "Participants always see how to record under the page content, including that they keep their screen on: a locked phone stops the recording."
+msgstr "Los participantes siempre ven cómo grabar debajo del contenido de la página, incluido que deben mantener la pantalla encendida: si se bloquea el teléfono, se detiene la grabación."
 
 #: src/components/project/portal-editor/sections/about.tsx:99
 msgid "Participants label their conversation on the start page, for example Table 3 or Room B."
@@ -555,7 +567,7 @@ msgid "Popcorns"
 msgstr "Popcorns"
 
 #. placeholder {0}: screenLabel(message.screen)
-#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:197
+#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:199
 msgid "Portal preview: {0}"
 msgstr "Vista previa del portal: {0}"
 
@@ -563,7 +575,7 @@ msgstr "Vista previa del portal: {0}"
 msgid "Practice"
 msgstr "Práctica"
 
-#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:128
+#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:130
 #: src/components/project/portal-editor/PortalSectionEditor/PortalSectionEditor.tsx:413
 msgid "Preview"
 msgstr "Vista previa"
@@ -583,6 +595,10 @@ msgstr "Resumen del proyecto"
 #: src/components/project/portal-editor/sections/verify.tsx:99
 msgid "Question"
 msgstr "Pregunta"
+
+#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:35
+msgid "Receipt"
+msgstr "Recibo"
 
 #: src/components/project/portal-editor/sections/welcome.tsx:86
 msgid "Recording guidance"
@@ -622,7 +638,7 @@ msgstr "Requiere que «¿Pedir el correo electrónico?» esté activado"
 msgid "Running your settings on a sample conversation…"
 msgstr "Probando tus ajustes en una conversación de ejemplo…"
 
-#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:167
+#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:169
 msgid "Screen"
 msgstr "Pantalla"
 
@@ -638,7 +654,7 @@ msgstr "Mira la pregunta que dan tus ajustes, en una conversación de ejemplo co
 msgid "Select at least one other topic before deleting this one"
 msgstr "Selecciona al menos un otro tema antes de eliminar este"
 
-#: src/components/project/portal-editor/sections/welcome.tsx:159
+#: src/components/project/portal-editor/sections/welcome.tsx:168
 msgid "Select the instructions that will be shown to participants when they start a conversation"
 msgstr "Selecciona las instrucciones que se mostrarán a los participantes cuando inicien una conversación"
 
@@ -646,7 +662,7 @@ msgstr "Selecciona las instrucciones que se mostrarán a los participantes cuand
 msgid "Select the type of feedback or engagement you want to encourage."
 msgstr "Selecciona el tipo de retroalimentación o participación que quieres fomentar."
 
-#: src/components/project/portal-editor/sections/welcome.tsx:149
+#: src/components/project/portal-editor/sections/welcome.tsx:158
 msgid "Select tutorial"
 msgstr "Seleccionar tutorial"
 
@@ -672,7 +688,7 @@ msgstr "Mostrar la invitación"
 msgid "Shown"
 msgstr "Visible"
 
-#: src/components/project/portal-editor/sections/welcome.tsx:129
+#: src/components/project/portal-editor/sections/welcome.tsx:138
 msgid "Shown at the top of the recording screen. Leave it empty to show \"Welcome\"."
 msgstr "Se muestra arriba en la pantalla de grabación. Déjalo vacío para mostrar \"Bienvenido\"."
 
@@ -747,7 +763,7 @@ msgstr "La página de agradecimiento termina con una tarjeta que invita a los pa
 msgid "The thank you page participants see at the end."
 msgstr "La página de agradecimiento que ven los participantes al final."
 
-#: src/components/project/portal-editor/sections/welcome.tsx:103
+#: src/components/project/portal-editor/sections/welcome.tsx:112
 msgid "This language will be used for the participant portal."
 msgstr "Este idioma se usará para el portal de participantes."
 
@@ -798,7 +814,7 @@ msgstr "¿Desactivar la anonimización?"
 msgid "portal.anonymization.disable.warning"
 msgstr "Desactivar la anonimización mientras hay grabaciones en curso puede tener consecuencias no deseadas. Las conversaciones activas también se verán afectadas durante la grabación. Por favor, use esto con precaución."
 
-#: src/components/project/portal-editor/sections/welcome.tsx:171
+#: src/components/project/portal-editor/sections/welcome.tsx:180
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:21
 msgid "Tutorial cards"
 msgstr "Tarjetas del tutorial"
@@ -828,12 +844,12 @@ msgid "Webhooks are not enabled for this environment."
 msgstr "Los webhooks no están habilitados para este entorno."
 
 #: src/components/project/portal-editor/sectionLabels.ts:7
-#: src/components/project/portal-editor/sections/welcome.tsx:130
-#: src/components/project/portal-editor/sections/welcome.tsx:137
+#: src/components/project/portal-editor/sections/welcome.tsx:139
+#: src/components/project/portal-editor/sections/welcome.tsx:146
 msgid "Welcome"
 msgstr "Bienvenido"
 
-#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:133
+#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:135
 msgid "What participants see, with your changes, before they are saved."
 msgstr "Lo que ven los participantes, con tus cambios, antes de que se guarden."
 

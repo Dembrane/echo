@@ -135,39 +135,31 @@ export const ConversationMessages = ({
 
 			{projectQuery.data && (
 				<Stack ref={chatRef} pt="xs" pb="xl">
-					{/* The host's page content replaces the recording guidance; the anonymising
-					    notice stays. StageScroll pads the sides, so the messages do not. */}
+					{/* The host's page content comes first; the recording guidance always follows,
+					    so a participant knows to keep the screen on. StageScroll pads the sides,
+					    so the messages do not. */}
 					<div {...testId("portal-conversation-description")}>
-						{description ? (
-							<>
-								<SystemMessage markdown={description} className="px-0" />
-								{isAnonymized && (
-									<SystemMessage
-										markdown={t`This transcript will be anonymized.`}
-										className="px-0"
-									/>
-								)}
-							</>
-						) : (
-							<SystemMessage
-								markdown={
-									mode === "text"
-										? isAnonymized
-											? t`Please type your response in the box below. You may also choose to record your response by clicking the microphone icon.
+						{description && (
+							<SystemMessage markdown={description} className="px-0" />
+						)}
+						<SystemMessage
+							markdown={
+								mode === "text"
+									? isAnonymized
+										? t`Please type your response in the box below. You may also choose to record your response by clicking the microphone icon.
 This transcript will be anonymized.`
-											: t`Please type your response in the box below. You may also choose to record your response by clicking the microphone icon.`
-										: isAnonymized
-											? t`Please record your response by clicking the "Record" button below. You may also choose to respond in text by clicking the text icon.
+										: t`Please type your response in the box below. You may also choose to record your response by clicking the microphone icon.`
+									: isAnonymized
+										? t`Please record your response by clicking the "Record" button below. You may also choose to respond in text by clicking the text icon.
 **Please keep this screen lit up**
 (locked screen = not recording).
 This transcript will be anonymized and your host will not be able to listen to your recording.`
-											: t`Please record your response by clicking the "Record" button below. You may also choose to respond in text by clicking the text icon.
+										: t`Please record your response by clicking the "Record" button below. You may also choose to respond in text by clicking the text icon.
 **Please keep this screen lit up**
 (locked screen = not recording)`
-								}
-								className="px-0"
-							/>
-						)}
+							}
+							className="px-0"
+						/>
 					</div>
 
 					{children}

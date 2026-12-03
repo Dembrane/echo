@@ -66,6 +66,11 @@ export type DeckEvent =
 	/** The write failed: the card comes back. */
 	| ({ type: "restore"; id: string } & Moment)
 	| ({ type: "reviseStarted"; id: string } & Moment)
+	/**
+	 * The card was covered (the Revise explainer) and is in view again: its time on screen,
+	 * which the tap guard and a rewrite's window read, starts now.
+	 */
+	| ({ type: "reshown" } & Moment)
 	| ({ type: "reviseLanded"; id: string; note: ReceiptItemNote } & Moment);
 
 export const MIN_REVISE_MS = 2500;
@@ -277,6 +282,11 @@ export const deckReducer = (state: DeckState, event: DeckEvent): DeckState => {
 			};
 			return state.current === event.id ? advance(next, event) : next;
 		}
+
+		case "reshown":
+			return isCard(state.current) && state.shownAt !== null
+				? { ...state, shownAt: event.at, speechAtShow: event.speech }
+				: state;
 
 		case "reviseLanded": {
 			const next = {

@@ -31,6 +31,8 @@ export const screenLabel = (screen: PreviewScreen): string => {
 			return t`Cards to check`;
 		case "finish":
 			return t`Thank you page`;
+		case "receipt":
+			return t`Receipt`;
 	}
 };
 

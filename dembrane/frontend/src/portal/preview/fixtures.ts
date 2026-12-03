@@ -44,6 +44,8 @@ export function previewEntry(
 			return `${conversation}/verify`;
 		case "finish":
 			return `${conversation}/finish`;
+		case "receipt":
+			return `${conversation}/finish?step=receipt`;
 	}
 }
 
@@ -117,11 +119,11 @@ export function previewPlan({ project }: PreviewMessage): ReceiptPlanEntry[] {
 /**
  * The receipt the deck shows: the host's cards with example wording, every card already
  * on screen once, none checked. The card the open option changes comes first, so it is the
- * one on screen. On the thank-you screen every card is already checked, in deck order.
+ * one on screen. On the thank-you and receipt screens every card is already checked, in deck order.
  */
 export function previewReceipt(message: PreviewMessage): ReceiptView {
 	const { project, verify, highlight, screen } = message;
-	const checked = screen === "finish";
+	const checked = screen === "finish" || screen === "receipt";
 	const r = project.receipt_template;
 	const plan = previewPlan(message);
 	const at = new Date().toISOString();

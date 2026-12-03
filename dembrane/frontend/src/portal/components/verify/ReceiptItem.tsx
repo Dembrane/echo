@@ -7,6 +7,7 @@ import { Markdown } from "@/components/common/Markdown";
 import type { ReceiptItemView } from "@/lib/api";
 import { testId } from "@/lib/testUtils";
 import {
+	PopcornBody,
 	popcornIcon,
 	popcornKicker,
 } from "@/portal/routes/ParticipantSharedReceipt";
@@ -32,7 +33,7 @@ const Heading = ({
 	);
 };
 
-/** The receipt page's kicker: a popcorn reads "Popcorn · <kind>", the rest as on the deck. */
+/** The receipt page's kicker: a popcorn reads its kind ("Need"), the rest as on the deck. */
 const receiptKicker = (item: ReceiptItemView): string =>
 	item.block === "popcorn" ? popcornKicker(item.kind) : receiptItemLabel(item);
 
@@ -90,19 +91,7 @@ const Wording = ({
 		case "popcorn":
 			return (
 				<Stack gap="xs">
-					<Text size="lg" td={td}>
-						<Box
-							component="span"
-							className="bg-[var(--app-success-tint)] box-decoration-clone px-2"
-						>
-							{item.phrase}
-						</Box>
-					</Text>
-					{item.quote && (
-						<Text size="sm" c="dimmed" td={td}>
-							“{item.quote}”
-						</Text>
-					)}
+					<PopcornBody phrase={item.phrase} quote={item.quote} td={td} />
 				</Stack>
 			);
 	}

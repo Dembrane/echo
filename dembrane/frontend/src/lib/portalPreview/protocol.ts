@@ -35,6 +35,7 @@ export const PREVIEW_SCREENS = [
 	"explore",
 	"verify-deck",
 	"finish",
+	"receipt",
 ] as const;
 export type PreviewScreen = (typeof PREVIEW_SCREENS)[number];
 

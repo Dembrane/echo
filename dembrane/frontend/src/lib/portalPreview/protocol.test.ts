@@ -187,14 +187,10 @@ describe("buildPreviewMessage", () => {
 			topics: undefined,
 			values: { ...values, language: "nl" },
 		});
-		expect(
-			verify.verify?.text.startsWith("Concept om samen te verbeteren."),
-		).toBe(true);
-		expect(
-			verify.verify?.text.endsWith(
-				"Klopt dit? Wat ontbreekt of is te stellig?",
-			),
-		).toBe(true);
+		expect(verify.verify?.source).toBe("example");
+		expect(verify.verify?.text.startsWith("- ")).toBe(true);
+		expect(verify.verify?.text).not.toContain("Concept om samen");
+		expect(verify.verify?.text).not.toContain("Klopt dit?");
 		const real = buildPreviewMessage({
 			highlight: null,
 			legal: null,

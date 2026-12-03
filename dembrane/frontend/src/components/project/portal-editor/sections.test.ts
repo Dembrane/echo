@@ -29,6 +29,7 @@ describe("portal editor sections", () => {
 			"tutorial",
 			"title",
 			"description",
+			"instructions",
 		]);
 		expect(keys("privacy")).toEqual(["legal-basis", "anonymise"]);
 		expect(keys("finish")).toEqual(["text", "event"]);
@@ -123,19 +124,18 @@ describe("preview examples", () => {
 			for (const key of EXAMPLE_TOPIC_KEYS) {
 				const r = exampleResult("verify", key, lang);
 				expect(r.source).toBe("example");
-				expect(r.text.split("\n").length).toBeGreaterThan(3);
+				expect(r.text.startsWith("- ")).toBe(true);
 			}
 			for (const mode of EXAMPLE_EXPLORE_MODES)
 				expect(
 					exampleResult("explore", mode, lang).text.length,
 				).toBeGreaterThan(10);
 		}
-		// The Verify drafts open and close as the prompt asks.
+		// The Verify examples are plain points, no draft framing around them.
 		const en = exampleResult("verify", "agreements", "en").text;
-		expect(en.startsWith("Draft to correct together.")).toBe(true);
-		expect(en.endsWith("Is this right? What is missing or too strong?")).toBe(
-			true,
-		);
+		expect(en.startsWith("- ")).toBe(true);
+		expect(en).not.toContain("Draft to correct together.");
+		expect(en).not.toContain("Is this right?");
 		// A custom topic or mode gets a fitting example, never nothing.
 		expect(exampleResult("verify", "our-own", "en").text).toContain(
 			"Saturdays",

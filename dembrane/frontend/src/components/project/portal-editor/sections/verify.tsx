@@ -432,7 +432,7 @@ export const useVerifyOptions = ({
 				change({ ...r, popcorns: { ...r.popcorns, kinds } });
 			}}
 		>
-			<Stack gap="xs" mt="xs">
+			<div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3">
 				{RECEIPT_KINDS.map((kind) => (
 					<Checkbox
 						key={kind}
@@ -441,7 +441,7 @@ export const useVerifyOptions = ({
 						{...testId(`portal-editor-receipt-kind-${kind}`)}
 					/>
 				))}
-			</Stack>
+			</div>
 		</Checkbox.Group>
 	));
 

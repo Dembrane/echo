@@ -126,6 +126,7 @@ const page = (path: string, chunksLanded = 0) => (
 							<Route index element={null} />
 							<Route path="explore" element={null} />
 						</Route>
+						<Route path="verify" element={null} />
 					</Route>
 				</Routes>
 			</MemoryRouter>
@@ -285,4 +286,36 @@ it("clears the stored token when Explore fails with participant.token_invalid", 
 		new Error(JSON.stringify({ code: "participant.token_invalid" })),
 	);
 	expect(getParticipantToken("c-1")).toBeNull();
+});
+
+it("pairs the next angle with Check receipt on Explore when Verify is on", () => {
+	state.chunks = [{ id: "ch-1" }];
+	state.messages = [aReply];
+	state.project = { is_verify_enabled: true };
+	renderPage("/p-1/conversation/c-1/explore?tag=a");
+	expect(askButton().textContent).toBe("Next angle");
+	const verify = screen.getByTestId("portal-explore-verify-button");
+	expect(verify.textContent).toContain("Check receipt");
+	fireEvent.click(verify);
+	expect(screen.getByTestId("where").textContent).toBe(
+		"/p-1/conversation/c-1/verify?tag=a",
+	);
+});
+
+it("says when the next angle is back, beside Check receipt", () => {
+	state.chunks = [{ id: "ch-1" }];
+	state.messages = [aReply];
+	state.project = { is_verify_enabled: true };
+	localStorage.setItem("cooldown_c-1_echo", String(Date.now()));
+	renderExplore();
+	expect(askButton().disabled).toBe(true);
+	expect(askButton().textContent).toBe("Next angle in 2:00");
+	expect(screen.getByTestId("portal-explore-verify-button")).toBeTruthy();
+});
+
+it("has no Check receipt on Explore when Verify is off", () => {
+	state.chunks = [{ id: "ch-1" }];
+	state.messages = [aReply];
+	renderExplore();
+	expect(screen.queryByTestId("portal-explore-verify-button")).toBeNull();
 });

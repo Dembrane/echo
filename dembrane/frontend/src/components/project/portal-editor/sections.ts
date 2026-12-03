@@ -134,7 +134,8 @@ export const SECTIONS: Record<SectionKey, SectionDef> = {
 				screen: "recording",
 			},
 		],
-		screens: ["verify-deck", "recording"],
+		// The thank-you page, then the receipt the deck builds on its own step.
+		screens: ["verify-deck", "finish", "receipt", "recording"],
 	},
 	welcome: {
 		options: [
@@ -142,6 +143,7 @@ export const SECTIONS: Record<SectionKey, SectionDef> = {
 			{ highlight: "tutorial", key: "tutorial", screen: "tutorial" },
 			{ highlight: "title", key: "title", screen: "recording" },
 			{ highlight: "description", key: "description", screen: "recording" },
+			{ highlight: "description", key: "instructions", screen: "recording" },
 		],
 		screens: ["landing", "tutorial", "recording"],
 	},

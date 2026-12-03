@@ -1,6 +1,9 @@
+import { i18n } from "@lingui/core";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { Box, Divider, Stack, Text, Title } from "@mantine/core";
+import { Box, Group, Stack, Text, Title } from "@mantine/core";
+import { SealCheckIcon } from "@phosphor-icons/react";
+import type { ReactNode } from "react";
 import { toast } from "@/components/common/Toaster";
 import type { ReceiptItemView } from "@/lib/api";
 import { testId } from "@/lib/testUtils";
@@ -11,10 +14,21 @@ import {
 } from "./hooks/receipt";
 import { ReceiptItem } from "./ReceiptItem";
 
+const RULE = { borderColor: "var(--app-rule-color)" };
+
+/** One part of the receipt, ruled off from the one above it. */
+const Part = ({ children, id }: { children: ReactNode; id?: string }) => (
+	<Box className="border-t py-4" style={RULE} {...(id ? testId(id) : {})}>
+		{children}
+	</Box>
+);
+
 /**
  * The receipt on the finish page, under "Your receipt": decided items in deck order
  * (popcorns under their own heading), then every pending one under "Not checked yet".
- * The landscape slot is a read-only seam. Absent when the conversation has no receipt.
+ * It reads as one document: a header with the date of the last check, then each part
+ * between rules. The landscape slot is a read-only seam. Absent when the conversation has
+ * no receipt.
  */
 export const ReceiptSection = ({
 	conversationId,
@@ -67,44 +81,81 @@ export const ReceiptSection = ({
 	const popcorns = decided.filter((i) => i.block === "popcorn");
 	const pending = view.items.filter((i) => i.status === "pending");
 
+	const checkedAt = decided
+		.map((i) => i.decided_at)
+		.filter((d): d is string => !!d)
+		.sort()
+		.at(-1);
+
 	return (
-		<Stack gap="lg" {...testId("portal-receipt-section")}>
-			<Box
-				className="border-t pt-4"
-				style={{ borderColor: "var(--app-rule-color)" }}
+		<Box
+			className="border-b"
+			style={RULE}
+			{...testId("portal-receipt-section")}
+		>
+			<Group
+				justify="space-between"
+				align="center"
+				wrap="nowrap"
+				className="border-t-2 py-4"
+				style={RULE}
 			>
-				<Title order={4}>
+				<Title order={2}>
 					<Trans id="participant.receipt.section.title">Your receipt</Trans>
 				</Title>
-			</Box>
-			{decided.filter((i) => i.block !== "popcorn").map(render)}
+				{checkedAt && (
+					<Group
+						gap="xs"
+						wrap="nowrap"
+						align="center"
+						{...testId("portal-receipt-checked")}
+					>
+						<SealCheckIcon size={16} weight="light" aria-hidden />
+						<Text size="sm" c="dimmed">
+							{new Date(checkedAt).toLocaleDateString(i18n.locale, {
+								day: "numeric",
+								month: "long",
+								year: "numeric",
+							})}
+						</Text>
+					</Group>
+				)}
+			</Group>
+			{decided
+				.filter((i) => i.block !== "popcorn")
+				.map((item) => (
+					<Part key={item.id}>{render(item)}</Part>
+				))}
 			{popcorns.length > 0 && (
-				<Stack gap="md" {...testId("portal-receipt-popcorns")}>
-					<Title order={5}>{t`Popcorns`}</Title>
-					{popcorns.map(render)}
-				</Stack>
+				<Part id="portal-receipt-popcorns">
+					<Stack gap="lg">
+						<Title order={5}>{t`Popcorns`}</Title>
+						{popcorns.map(render)}
+					</Stack>
+				</Part>
 			)}
 			{pending.length > 0 && (
-				<Stack gap="md" {...testId("portal-receipt-not-checked")}>
-					<Stack gap="xs">
-						<Title order={5}>
-							<Trans id="participant.receipt.not_checked.title">
-								Not checked yet
-							</Trans>
-						</Title>
-						<Text size="sm" c="dimmed">
-							<Trans id="participant.receipt.not_checked.hint">
-								These are left out unless you keep them.
-							</Trans>
-						</Text>
+				<Part id="portal-receipt-not-checked">
+					<Stack gap="lg">
+						<Stack gap="xs">
+							<Title order={5}>
+								<Trans id="participant.receipt.not_checked.title">
+									Not checked yet
+								</Trans>
+							</Title>
+							<Text size="sm" c="dimmed">
+								<Trans id="participant.receipt.not_checked.hint">
+									These are left out unless you keep them.
+								</Trans>
+							</Text>
+						</Stack>
+						{pending.map(render)}
 					</Stack>
-					{pending.map(render)}
-				</Stack>
+				</Part>
 			)}
 			{view.landscape_status === "pending" && (
 				<div {...testId("portal-receipt-landscape-slot")} />
 			)}
-			<Divider />
-		</Stack>
+		</Box>
 	);
 };

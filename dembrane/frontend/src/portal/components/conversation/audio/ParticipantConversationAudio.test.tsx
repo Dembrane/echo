@@ -780,8 +780,22 @@ describe("lens rail", () => {
 		expect(screen.queryByTestId("portal-audio-record-button")).toBeNull();
 	});
 
-	it("points Listen's Dock at Verify while recording, and keeps Record while idle", async () => {
+	it("points Listen's Dock at Explore first when Explore and Verify are both on", async () => {
 		project = { id: "p1", is_get_reply_enabled: true, is_verify_enabled: true };
+		renderAudio("/p1/conversation/c1?skipOnboarding=1");
+		await startRecording();
+		const next = screen.getByTestId("portal-listen-next-lens-button");
+		expect(next.textContent).toContain("Explore");
+		expect(next.textContent).not.toContain("Check receipt");
+		fireEvent.click(next);
+		expect(navigate).toHaveBeenLastCalledWith(
+			"/p1/conversation/c1/explore?skipOnboarding=1",
+		);
+		expect(recorder.stopped).not.toHaveBeenCalled();
+	});
+
+	it("points Listen's Dock at Verify while recording when only Verify is on, and keeps Record while idle", async () => {
+		project = { id: "p1", is_verify_enabled: true };
 		renderAudio();
 		expect(screen.getByTestId("portal-audio-record-button")).toBeTruthy();
 		expect(screen.queryByTestId("portal-listen-next-lens-button")).toBeNull();

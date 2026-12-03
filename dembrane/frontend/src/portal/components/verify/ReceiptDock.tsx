@@ -1,7 +1,8 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { Box, Button, Group } from "@mantine/core";
+import { Box, Button, Group, Loader } from "@mantine/core";
 import {
+	ArrowDownIcon,
 	ArrowLeftIcon,
 	ArrowRightIcon,
 	ArrowUpIcon,
@@ -9,9 +10,7 @@ import {
 } from "@phosphor-icons/react";
 import { testId } from "@/lib/testUtils";
 import { Dock } from "../frame/PortalFrame";
-
-/** Slimmer sides on a phone, so the row fits on one line in German at 360 px. */
-const PHONE_PX = { base: "xs", sm: "sm" };
+import classes from "./ReceiptDock.module.css";
 
 /**
  * The compass row: the buttons sit where the card's gestures point. Left is Leave out (a
@@ -32,28 +31,24 @@ export const CompassDock = ({
 	onRevise: () => void;
 	onEdit: () => void;
 	onRight: () => void;
-}) => {
-	// On a phone, Leave out keeps its word, so a bare arrow never reads as Back; to fit
-	// German, the popcorn row drops its arrows instead. Skip, which Undo brings back, keeps
-	// only its arrow.
-	const arrows = popcorn ? { section: "max-sm:hidden" } : undefined;
-	return (
-		<Dock>
-			<Group data-steps wrap="nowrap" gap="xs">
-				<Button
-					variant="subtle"
-					color="gray"
-					size="md"
-					px={PHONE_PX}
-					leftSection={<ArrowLeftIcon size={16} weight="light" />}
-					classNames={arrows}
-					onClick={onLeft}
-					{...testId(
-						popcorn
-							? "portal-receipt-leave-out-button"
-							: "portal-receipt-skip-button",
-					)}
-				>
+}) => (
+	<Dock>
+		<Group data-steps wrap="wrap" gap="xs" className={classes.row}>
+			<Button
+				variant="subtle"
+				color="gray"
+				size="md"
+				onClick={onLeft}
+				{...testId(
+					popcorn
+						? "portal-receipt-leave-out-button"
+						: "portal-receipt-skip-button",
+				)}
+			>
+				{/* On a phone, Skip (which Undo brings back) is its arrow; Leave out keeps its
+				    word, so a bare arrow never reads as Back. */}
+				<Box component="span" className={classes.direction}>
+					<ArrowLeftIcon size={16} weight="light" aria-hidden />
 					<Box
 						component="span"
 						className={popcorn ? undefined : "max-sm:sr-only"}
@@ -64,50 +59,52 @@ export const CompassDock = ({
 							<Trans id="participant.receipt.action.skip">Skip</Trans>
 						)}
 					</Box>
-				</Button>
-				<Button.Group>
-					<Button
-						size="md"
-						px={PHONE_PX}
-						leftSection={<ArrowUpIcon size={16} weight="light" />}
-						classNames={arrows}
-						onClick={onRevise}
-						disabled={!canRevise}
-						{...testId("portal-receipt-revise-button")}
-					>
-						<Trans id="participant.receipt.action.revise">Revise</Trans>
-					</Button>
-					<Button
-						size="md"
-						px={PHONE_PX}
-						aria-label={t`Edit`}
-						onClick={onEdit}
-						{...testId("portal-receipt-edit-button")}
-					>
-						<PencilSimpleIcon size={20} weight="light" />
-					</Button>
-				</Button.Group>
+				</Box>
+			</Button>
+			<Button.Group>
 				<Button
-					variant="filled"
 					size="md"
-					px={PHONE_PX}
-					rightSection={<ArrowRightIcon size={16} weight="light" />}
-					classNames={arrows}
-					onClick={onRight}
-					{...testId("portal-receipt-approve-button")}
+					onClick={onRevise}
+					disabled={!canRevise}
+					{...testId("portal-receipt-revise-button")}
 				>
-					{popcorn ? (
-						<Trans id="participant.receipt.action.keep">Keep</Trans>
-					) : (
-						<Trans id="participant.receipt.action.looks_right">
-							Looks right
-						</Trans>
-					)}
+					<Box component="span" className={classes.direction}>
+						<ArrowUpIcon size={16} weight="light" aria-hidden />
+						<span>
+							<Trans id="participant.receipt.action.revise">Revise</Trans>
+						</span>
+					</Box>
 				</Button>
-			</Group>
-		</Dock>
-	);
-};
+				<Button
+					size="md"
+					aria-label={t`Edit`}
+					onClick={onEdit}
+					{...testId("portal-receipt-edit-button")}
+				>
+					<Box component="span" className={classes.direction}>
+						<ArrowDownIcon size={16} weight="light" aria-hidden />
+						<PencilSimpleIcon size={20} weight="light" aria-hidden />
+					</Box>
+				</Button>
+			</Button.Group>
+			<Button
+				variant="filled"
+				size="md"
+				rightSection={<ArrowRightIcon size={16} weight="light" />}
+				// Keep's longer words (Behalten, Behouden) need the room on a phone.
+				classNames={popcorn ? { section: "max-sm:hidden" } : undefined}
+				onClick={onRight}
+				{...testId("portal-receipt-approve-button")}
+			>
+				{popcorn ? (
+					<Trans id="participant.receipt.action.keep">Keep</Trans>
+				) : (
+					<Trans id="participant.receipt.action.looks_right">Looks right</Trans>
+				)}
+			</Button>
+		</Group>
+	</Dock>
+);
 
 /** While a card is edited: Cancel on the left, Save on the right. */
 export const EditDock = ({
@@ -159,7 +156,28 @@ export const StartDock = ({ onStart }: { onStart: () => void }) => (
 	</Dock>
 );
 
-/** The done card: Finish, alone, on the left (not a row of steps). */
+/** The Revise explainer card's one button: back to the deck. */
+export const ExplainerDock = ({ onDismiss }: { onDismiss: () => void }) => (
+	<Dock>
+		<Button
+			variant="filled"
+			size="md"
+			fullWidth
+			rightSection={<ArrowRightIcon size={16} weight="light" />}
+			onClick={onDismiss}
+			{...testId("portal-receipt-explainer-dismiss")}
+		>
+			<Trans id="participant.receipt.explainer.next_card">
+				Got it, next card
+			</Trans>
+		</Button>
+	</Dock>
+);
+
+/**
+ * The done card's one button. While the recording finishes it says so, with a loader in
+ * place of the arrow; a second tap does nothing.
+ */
 export const FinishDock = ({
 	loading,
 	onFinish,
@@ -168,17 +186,28 @@ export const FinishDock = ({
 	onFinish: () => void;
 }) => (
 	<Dock>
-		<Group gap="sm" wrap="nowrap">
-			<Button
-				variant="filled"
-				size="md"
-				onClick={onFinish}
-				loading={loading}
-				disabled={loading}
-				{...testId("portal-receipt-finish-button")}
-			>
+		<Button
+			variant="filled"
+			size="md"
+			fullWidth
+			aria-busy={loading}
+			rightSection={
+				loading ? (
+					<Loader size="xs" color="currentColor" />
+				) : (
+					<ArrowRightIcon size={16} weight="light" />
+				)
+			}
+			onClick={loading ? undefined : onFinish}
+			{...testId("portal-receipt-finish-button")}
+		>
+			{loading ? (
+				<Trans id="participant.receipt.finishing">
+					Wrapping up your receipt
+				</Trans>
+			) : (
 				<Trans id="participant.receipt.finish">Finish recording</Trans>
-			</Button>
-		</Group>
+			)}
+		</Button>
 	</Dock>
 );

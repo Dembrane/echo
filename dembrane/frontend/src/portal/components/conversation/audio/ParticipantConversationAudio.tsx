@@ -651,15 +651,15 @@ export const ParticipantConversationAudio = () => {
 			label: t({ id: "participant.lens.verify", message: "Verify" }),
 		});
 
-	// While recording, Listen's Dock points at the next lens: Verify, else Explore. Both
-	// need AI, so neither is offered when it is down.
+	// While recording, Listen's Dock points at the next lens in order: Explore, else
+	// Verify. Both need AI, so neither is offered when it is down.
 	const nextLens: LensId | null =
 		project?.is_ai_available === false
 			? null
-			: project?.is_verify_enabled
-				? "verify"
-				: project?.is_get_reply_enabled
-					? "explore"
+			: project?.is_get_reply_enabled
+				? "explore"
+				: project?.is_verify_enabled
+					? "verify"
 					: null;
 
 	const alert =
@@ -740,6 +740,7 @@ export const ParticipantConversationAudio = () => {
 						state={isRecording ? "live" : inRecording ? "held" : "idle"}
 						seconds={displayTime(session, recordingTime)}
 						level={audioRecorder.peekAudioLevel}
+						frequencyData={audioRecorder.getFrequencyData}
 						tone={tone}
 						onStop={handleStopRecording}
 						stopDisabled={!isRecording}

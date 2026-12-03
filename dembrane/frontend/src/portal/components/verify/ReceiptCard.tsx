@@ -9,6 +9,12 @@ import {
 	Textarea,
 	TextInput,
 } from "@mantine/core";
+import {
+	type Icon,
+	ListBulletsIcon,
+	TextTIcon,
+	UsersThreeIcon,
+} from "@phosphor-icons/react";
 import clsx from "clsx";
 import { type ReactNode, useRef, useState } from "react";
 import { Markdown } from "@/components/common/Markdown";
@@ -60,22 +66,22 @@ const previousText = (previous: ReceiptItemView["previous"]): string | null => {
 		.join(", ");
 };
 
+const BLOCK_ICON: Record<"title" | "summary" | "demographics", Icon> = {
+	demographics: UsersThreeIcon,
+	summary: ListBulletsIcon,
+	title: TextTIcon,
+};
+
+/** The card's name with its icon: Title, Summary, Who took part, or Popcorn · its kind. */
 const Kicker = ({ item }: { item: ReceiptItemView }) => {
-	if (item.block !== "popcorn")
-		return (
-			<Text size="sm" c="dimmed">
-				{receiptItemLabel(item)}
-			</Text>
-		);
-	const KindIcon = KIND_ICON[item.kind];
-	const kind = kindLabel(item.kind);
+	const KindIcon =
+		item.block === "popcorn" ? KIND_ICON[item.kind] : BLOCK_ICON[item.block];
+	const kind = item.block === "popcorn" ? kindLabel(item.kind) : "";
 	return (
-		<Group gap="xs" wrap="nowrap" align="center">
-			<KindIcon size={20} weight="light" aria-hidden />
-			<Text size="sm" c="dimmed">
-				{t`Popcorn · ${kind}`}
-			</Text>
-		</Group>
+		<Text size="md" className="inline-flex items-center gap-2">
+			<KindIcon size={20} weight="light" aria-hidden className="flex-none" />
+			{item.block === "popcorn" ? t`Popcorn · ${kind}` : receiptItemLabel(item)}
+		</Text>
 	);
 };
 
@@ -335,13 +341,29 @@ export const ReceiptCard = ({
 	const isPopcorn = item.block === "popcorn";
 	const revised = item.last_source === "voice_revise" && !!item.previous;
 	const before = revised ? previousText(item.previous) : null;
+	// What to do with a Title or Summary, until another line below says it.
+	const guide =
+		(item.block === "title" || item.block === "summary") &&
+		!editing &&
+		canRevise &&
+		!reviseHint &&
+		note === null;
 
 	let body: ReactNode = <Wording item={item} />;
 	if (editing)
 		body = <EditFields item={item} draft={draft} onChange={onDraft} />;
 
 	return (
-		<Stack gap="md" className="flex-1" justify="center">
+		<Stack gap="md" className="flex-1">
+			{guide && (
+				// One wording whatever the stage's height: Revise and a swipe right always work.
+				<Text size="md" c="dimmed" {...testId("portal-receipt-card-guide")}>
+					<Trans id="participant.receipt.card.guide">
+						Read this aloud together. If something should change, say it and tap
+						Revise. If it looks right, swipe right.
+					</Trans>
+				</Text>
+			)}
 			<Box
 				ref={ref}
 				className={clsx(

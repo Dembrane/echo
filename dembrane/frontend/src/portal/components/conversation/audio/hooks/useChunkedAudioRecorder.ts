@@ -53,6 +53,10 @@ type UseAudioRecorderResult = {
 	/** The most recent sampled RMS in [0, 1], without resetting anything.
 	 * Safe for any number of readers: the waveform uses this. */
 	peekAudioLevel: () => number;
+	/** The live spectrum of the voice band (about 80 Hz to 4 kHz), one byte per FFT bin,
+	 * 0 to 255 on a decibel scale. Read into one reused buffer, so the caller must not keep
+	 * it across frames. Null when not actively recording or when the meter is unavailable. */
+	getFrequencyData: () => Uint8Array | null;
 	/** Cuts the running chunk now, through the ordinary stop-and-restart path. True once the
 	 * cut chunk was handed to onChunk; false when nothing was cut (not recording, paused,
 	 * or a chunk under 1 KB). Two calls during one cut share it. */
@@ -113,6 +117,9 @@ const useChunkedAudioRecorder = ({
 	const meterSourceRef = useRef<MediaStreamAudioSourceNode | null>(null);
 	const analyserRef = useRef<AnalyserNode | null>(null);
 	const meterBufferRef = useRef<Uint8Array | null>(null);
+	// The analyser's spectrum, and a view on its voice band that getFrequencyData returns.
+	const frequencyBufferRef = useRef<Uint8Array | null>(null);
+	const voiceBandRef = useRef<Uint8Array | null>(null);
 	const peakLevelRef = useRef(0);
 	// The same sample, kept un-reset so drawing the meter cannot starve the
 	// beacon of the peak it is about to read.
@@ -204,6 +211,8 @@ const useChunkedAudioRecorder = ({
 			meterCtxRef.current = null;
 			analyserRef.current = null;
 			meterBufferRef.current = null;
+			frequencyBufferRef.current = null;
+			voiceBandRef.current = null;
 			// Clean up audio alert element
 			if (audioAlertRef.current) {
 				audioAlertRef.current.pause();
@@ -448,6 +457,13 @@ const useChunkedAudioRecorder = ({
 					meterSourceRef.current = source;
 					analyserRef.current = analyser;
 					meterBufferRef.current = new Uint8Array(analyser.frequencyBinCount);
+					const spectrum = new Uint8Array(analyser.frequencyBinCount);
+					const binHz = meterCtx.sampleRate / analyser.fftSize;
+					frequencyBufferRef.current = spectrum;
+					voiceBandRef.current = spectrum.subarray(
+						Math.max(1, Math.floor(80 / binHz)),
+						Math.min(spectrum.length, Math.ceil(4000 / binHz) + 1),
+					);
 				}
 			} catch (error) {
 				log("VU meter setup failed (non-fatal)", error);
@@ -609,6 +625,24 @@ const useChunkedAudioRecorder = ({
 		return instantLevelRef.current;
 	}, []);
 
+	const getFrequencyData = useCallback((): Uint8Array | null => {
+		const analyser = analyserRef.current;
+		const spectrum = frequencyBufferRef.current;
+		if (
+			!analyser ||
+			!spectrum ||
+			!isRecordingRef.current ||
+			isPausedRef.current
+		)
+			return null;
+		try {
+			analyser.getByteFrequencyData(spectrum);
+		} catch {
+			return null;
+		}
+		return voiceBandRef.current;
+	}, []);
+
 	const speechMs = useCallback(
 		(): number | null => (analyserRef.current ? speechMsRef.current : null),
 		[],
@@ -656,6 +690,7 @@ const useChunkedAudioRecorder = ({
 		flushChunk,
 		getAudioLevel,
 		getChunkHistory: () => chunkHistoryRef.current,
+		getFrequencyData,
 		hadInterruption: hadConsecutiveSuspiciousChunksRef.current,
 		isPaused,
 		isRecording,

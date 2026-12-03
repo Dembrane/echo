@@ -188,6 +188,50 @@ it("ignores startRecording while already recording", async () => {
 	});
 });
 
+it("reads the voice band of the spectrum into one reused buffer, and null once stopped", async () => {
+	const fill = vi.fn((buffer: Uint8Array) => {
+		buffer.forEach((_, i) => {
+			buffer[i] = i;
+		});
+	});
+	class FakeAudioContext {
+		sampleRate = 48000;
+		state = "running";
+		createMediaStreamSource = () => ({ connect: vi.fn(), disconnect: vi.fn() });
+		createAnalyser = () => ({
+			fftSize: 0,
+			frequencyBinCount: 128,
+			getByteFrequencyData: fill,
+			getByteTimeDomainData: vi.fn(),
+		});
+		close = vi.fn();
+	}
+	vi.stubGlobal("AudioContext", FakeAudioContext);
+	getUserMedia.mockResolvedValue(fakeStream);
+	const { result } = renderHook(() =>
+		useChunkedAudioRecorder({ onChunk: vi.fn() }),
+	);
+	expect(result.current.getFrequencyData()).toBeNull();
+
+	await act(async () => {
+		result.current.startRecording();
+	});
+	await waitFor(() => expect(result.current.isRecording).toBe(true));
+
+	// 256-point FFT at 48 kHz: 187.5 Hz bins, so 80 Hz to 4 kHz is bins 1 to 22.
+	const first = result.current.getFrequencyData();
+	expect(first?.length).toBe(22);
+	expect(first?.[0]).toBe(1);
+	expect(first?.[21]).toBe(22);
+	expect(result.current.getFrequencyData()).toBe(first);
+
+	act(() => {
+		result.current.stopRecording();
+	});
+	expect(result.current.getFrequencyData()).toBeNull();
+	Reflect.deleteProperty(globalThis, "AudioContext");
+});
+
 it("clears the latch when the mic is denied so a retry works", async () => {
 	getUserMedia.mockRejectedValueOnce(new Error("denied"));
 	getUserMedia.mockResolvedValueOnce(fakeStream);

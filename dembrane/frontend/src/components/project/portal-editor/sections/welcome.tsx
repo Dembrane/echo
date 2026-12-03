@@ -44,7 +44,7 @@ const tutorialOptions = () => [
 	{ label: t`Advanced (tips and best practices)`, value: "advanced" },
 ];
 
-/** Welcome: the portal's language, the tutorial cards, and the recording screen's title and text. */
+/** Welcome: the portal's language, the tutorial cards, the recording screen's title and text, and its recording instructions. */
 export const useWelcomeOptions = ({
 	page,
 	readOnly,
@@ -85,6 +85,15 @@ export const useWelcomeOptions = ({
 					plainLine(v.default_conversation_description ?? "") ||
 					t`Recording guidance`,
 				title: t`Page content`,
+			},
+			instructions: {
+				body: (
+					<InputDescription {...testId("portal-editor-instructions-note")}>
+						{t`Participants always see how to record under the page content, including that they keep their screen on: a locked phone stops the recording.`}
+					</InputDescription>
+				),
+				summary: t`Always shown under the page content`,
+				title: t`Instructions`,
 			},
 			language: {
 				body: (

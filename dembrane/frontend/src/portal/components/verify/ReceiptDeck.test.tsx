@@ -368,8 +368,46 @@ it("opens on the done card when everything is already checked", async () => {
 	const ctx = outlet();
 	renderDeck(ctx, false);
 	await startChecking();
-	expect(await screen.findByTestId("portal-receipt-done")).toBeTruthy();
-	expect(screen.getByTestId("portal-receipt-finish-button")).toBeTruthy();
+	const done = await screen.findByTestId("portal-receipt-done");
+	expect(done.textContent).toContain("Nice work, your receipt is ready");
+	expect(screen.getByTestId("portal-receipt-done-count").textContent).toBe(
+		"1 card checked",
+	);
+
+	// Finishing says so, and a second tap does not finish twice.
+	let finish = () => {};
+	ctx.finishRecording = vi.fn(
+		() =>
+			new Promise<void>((resolve) => {
+				finish = resolve;
+			}),
+	);
+	const button = screen.getByTestId("portal-receipt-finish-button");
+	expect(button.textContent).toBe("Finish recording");
+	await act(async () => {
+		fireEvent.click(button);
+	});
+	await waitFor(() =>
+		expect(button.textContent).toBe("Wrapping up your receipt"),
+	);
+	await act(async () => {
+		fireEvent.click(button);
+	});
+	await waitFor(() => expect(ctx.finishRecording).toHaveBeenCalledTimes(1));
+	await act(async () => finish());
+	await waitFor(() => expect(button.textContent).toBe("Finish recording"));
+});
+
+it("tells the room what to do with the title, and not while Revise is held back", async () => {
+	renderDeck(outlet(), true);
+	await startChecking();
+	await screen.findByText("Market day");
+	expect(screen.getByTestId("portal-receipt-card-guide").textContent).toMatch(
+		/^Read this aloud together\./,
+	);
+	fireEvent.click(screen.getByTestId("portal-receipt-revise-button"));
+	await screen.findByText("Say out loud what should change, then tap Revise.");
+	expect(screen.queryByTestId("portal-receipt-card-guide")).toBeNull();
 });
 
 it("disables Revise while the recording is paused", async () => {
@@ -490,10 +528,10 @@ it("leaves out a popcorn with the left button", async () => {
 	await waitFor(() => expect(server.s.calls).toContain("decide p1 dropped"));
 });
 
-it("explains a voice rewrite once, until Got it", async () => {
+it("explains a voice rewrite once, on a card of its own, until Got it", async () => {
 	vi.useFakeTimers({ shouldAdvanceTime: true });
 	try {
-		// The rewrite runs until the test ends: the banner also goes when it lands.
+		// The rewrite runs until the test ends.
 		vi.mocked(reviseReceiptItem).mockImplementationOnce(
 			() => new Promise(() => {}),
 		);
@@ -504,10 +542,14 @@ it("explains a voice rewrite once, until Got it", async () => {
 			await vi.advanceTimersByTimeAsync(3000);
 		});
 		fireEvent.click(screen.getByTestId("portal-receipt-revise-button"));
-		const banner = await screen.findByTestId("portal-receipt-revise-explainer");
-		expect(banner.textContent).toContain("Rewriting Title in the background.");
-		fireEvent.click(screen.getByRole("button", { name: "Got it" }));
+		const card = await screen.findByTestId("portal-receipt-revise-explainer");
+		expect(card.textContent).toContain("Rewriting Title in the background");
+		// The explainer has the stage and the Dock: the next card waits behind it.
+		expect(screen.queryByText("We spoke about the market.")).toBeNull();
+		expect(screen.queryByTestId("portal-receipt-approve-button")).toBeNull();
+		fireEvent.click(screen.getByTestId("portal-receipt-explainer-dismiss"));
 		expect(screen.queryByTestId("portal-receipt-revise-explainer")).toBeNull();
+		expect(await screen.findByText("We spoke about the market.")).toBeTruthy();
 		expect(sessionStorage.getItem("portal_verify_revise_explained")).toBe("1");
 	} finally {
 		vi.useRealTimers();
