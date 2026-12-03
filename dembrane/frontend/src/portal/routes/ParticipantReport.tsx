@@ -83,7 +83,7 @@ export const ParticipantReport = () => {
 				{...testId("public-report-not-available")}
 			>
 				<a href="https://dembrane.com">
-					<Logo />
+					<Logo hideEnvBadge />
 				</a>
 
 				<Text size="sm" c="dimmed">

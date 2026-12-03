@@ -17,6 +17,7 @@ import {
 	type PreviewMessage,
 	parsePreviewMessage,
 } from "@/lib/portalPreview/protocol";
+import { DEFAULT_RECEIPT_TEMPLATE, RECEIPT_KINDS } from "@/lib/receiptTemplate";
 import type { SectionKey } from "../portalForm";
 import { PortalSectionEditor } from "./PortalSectionEditor";
 
@@ -296,12 +297,12 @@ describe("portal editor pages: stepping", () => {
 		renderPage("welcome", "language");
 		fireEvent.click(screen.getByTestId("portal-option-next"));
 		expect(navigate).toHaveBeenCalledWith(
-			"/w/w1/projects/p1/portal/welcome/title",
+			"/w/w1/projects/p1/portal/welcome/tutorial",
 			{ replace: true },
 		);
 		expect(tracked).toContainEqual([
 			"portal_editor_option_stepped",
-			{ option: "title", project_id: "p1", section: "welcome", via: "next" },
+			{ option: "tutorial", project_id: "p1", section: "welcome", via: "next" },
 		]);
 		expect(tracked).toContainEqual([
 			"portal_editor_section_viewed",
@@ -310,7 +311,7 @@ describe("portal editor pages: stepping", () => {
 	});
 
 	it("the last option leads to the next page", () => {
-		renderPage("welcome", "tutorial");
+		renderPage("welcome", "description");
 		fireEvent.click(screen.getByTestId("portal-option-next"));
 		expect(navigate).toHaveBeenCalledWith("/w/w1/projects/p1/portal/privacy");
 	});
@@ -383,19 +384,6 @@ describe("portal editor pages: Verify and Explore", () => {
 				.contains(screen.getByTestId("portal-option-anonymise-beta")),
 		).toBe(true);
 		expect(body.textContent).not.toContain("Beta");
-	});
-
-	it("shows the key terms read-only, with a way to the project brief", () => {
-		renderPage("verify", "key-terms", { is_verify_enabled: true });
-		expect(
-			screen.getByTestId("portal-editor-verify-key-terms").textContent,
-		).toContain("Lindenwijk, Kastanjeplein");
-		expect(
-			screen
-				.getByTestId("portal-editor-verify-key-terms-link")
-				.getAttribute("href"),
-		).toContain("/w/w1/projects/p1/brief#key-terms");
-		expect(screen.queryByRole("textbox")).toBeNull();
 	});
 
 	it("shows cross-pollination with its line only when Explore is on", () => {
@@ -481,10 +469,10 @@ describe("portal editor pages: participant email flag", () => {
 	});
 });
 
-// ECHO-1053: the name box's label, under "Ask for name?".
-describe("portal editor pages: name box label", () => {
-	it("shows the label option only while asking for a name, with the default as placeholder", () => {
-		renderPage("about", "name-label", {
+// ECHO-1053: the label box, inside the "Conversation label" option.
+describe("portal editor pages: conversation label", () => {
+	it("shows the label box only while asking for a label, with the default as placeholder", () => {
+		renderPage("about", "ask-name", {
 			conversation_ask_for_participant_name_label: "Table name or number",
 		});
 		const input = screen.getByTestId(
@@ -494,15 +482,16 @@ describe("portal editor pages: name box label", () => {
 		expect(input.placeholder).toBe("Session name");
 		expect(input.maxLength).toBe(80);
 		cleanup();
-		renderPage("about", "name-label", {
+		renderPage("about", "ask-name", {
 			default_conversation_ask_for_participant_name: false,
 		});
-		expect(screen.queryByTestId("portal-option-name-label")).toBeNull();
+		expect(screen.getByTestId("portal-editor-ask-name-checkbox")).toBeTruthy();
+		expect(screen.queryByTestId("portal-editor-name-label-input")).toBeNull();
 	});
 
 	it("saves what the host types", () => {
 		vi.useFakeTimers();
-		renderPage("about", "name-label", {
+		renderPage("about", "ask-name", {
 			conversation_ask_for_participant_name_label: null,
 		});
 		const input = screen.getByTestId("portal-editor-name-label-input");
@@ -566,6 +555,24 @@ describe("portal editor pages: receipt cards", () => {
 			},
 			title: { on: true },
 		});
+	});
+
+	it("offers every kind of popcorn, each by its name", () => {
+		renderPage("verify", "moments", {
+			is_verify_enabled: true,
+			receipt_template: {
+				...DEFAULT_RECEIPT_TEMPLATE,
+				popcorns: { kinds: [...RECEIPT_KINDS], on: true, prompt: null },
+			},
+		});
+		for (const kind of RECEIPT_KINDS) {
+			const box = screen.getByTestId(
+				`portal-editor-receipt-kind-${kind}`,
+			) as HTMLInputElement;
+			const label = document.querySelector(`label[for="${box.id}"]`);
+			expect(label?.textContent).toBeTruthy();
+			expect(label?.textContent).not.toBe(kind);
+		}
 	});
 
 	it("keeps at least one card and one kind of popcorn on", async () => {

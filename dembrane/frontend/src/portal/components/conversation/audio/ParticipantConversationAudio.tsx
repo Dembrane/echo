@@ -3,6 +3,7 @@ import { Trans } from "@lingui/react/macro";
 import { Button, Group } from "@mantine/core";
 import { useDisclosure, useWindowEvent } from "@mantine/hooks";
 import {
+	ArrowRightIcon,
 	ArticleNyTimesIcon,
 	CheckIcon,
 	MicrophoneIcon,
@@ -650,6 +651,17 @@ export const ParticipantConversationAudio = () => {
 			label: t({ id: "participant.lens.verify", message: "Verify" }),
 		});
 
+	// While recording, Listen's Dock points at the next lens: Verify, else Explore. Both
+	// need AI, so neither is offered when it is down.
+	const nextLens: LensId | null =
+		project?.is_ai_available === false
+			? null
+			: project?.is_verify_enabled
+				? "verify"
+				: project?.is_get_reply_enabled
+					? "explore"
+					: null;
+
 	const alert =
 		alertKind === "mic" ? (
 			<ChannelAlert
@@ -803,6 +815,28 @@ export const ParticipantConversationAudio = () => {
 								</Button>
 							)}
 						</Group>
+					</Dock>
+				)}
+
+				{lens === "listen" && inRecording && !errored && nextLens && (
+					<Dock>
+						<Button
+							size="lg"
+							variant="filled"
+							radius="xl"
+							rightSection={<ArrowRightIcon size={20} />}
+							onClick={() => selectLens(nextLens)}
+							className="w-full"
+							{...testId("portal-listen-next-lens-button")}
+						>
+							{nextLens === "verify" ? (
+								<Trans id="participant.button.verify_prompt.check_receipt">
+									Check receipt
+								</Trans>
+							) : (
+								<Trans id="participant.lens.explore">Explore</Trans>
+							)}
+						</Button>
 					</Dock>
 				)}
 			</PortalFrame>

@@ -419,8 +419,12 @@ export function deckOrder(receipt: Receipt): ReceiptItem[] {
 const KIND_LABEL: Record<ReceiptKind, string> = {
   need: "verify.receipt.kind.need",
   observation: "verify.receipt.kind.observation",
+  distinction: "verify.receipt.kind.distinction",
+  practice: "verify.receipt.kind.practice",
   idea: "verify.receipt.kind.idea",
+  objection: "verify.receipt.kind.objection",
   question: "verify.receipt.kind.question",
+  decision: "verify.receipt.kind.decision",
   todo: "verify.receipt.kind.todo",
 };
 

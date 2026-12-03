@@ -304,10 +304,81 @@ it("shows decided items above and pending ones under Not checked yet", async () 
 	).toBeTruthy();
 });
 
+const startEditing = () =>
+	fireEvent.click(screen.getByTestId("portal-finish-edit-button"));
+
+it("reads as a document until Edit, which shows every item's controls until Done", async () => {
+	server.s.exists = true;
+	renderFinish();
+	await screen.findByTestId("portal-receipt-section");
+
+	expect(screen.queryAllByTestId("portal-receipt-edit-button")).toHaveLength(0);
+	expect(
+		screen.queryAllByTestId("portal-receipt-leave-out-button"),
+	).toHaveLength(0);
+	// A pending item still offers Keep.
+	expect(
+		within(item("p2")).getByTestId("portal-receipt-keep-button"),
+	).toBeTruthy();
+	expect(
+		within(item("p1")).queryByTestId("portal-receipt-keep-button"),
+	).toBeNull();
+
+	const edit = screen.getByTestId("portal-finish-edit-button");
+	expect(edit.textContent).toBe("Edit");
+	startEditing();
+	expect(edit.getAttribute("aria-pressed")).toBe("true");
+	expect(edit.textContent).toBe("Done");
+	for (const id of ["title", "summary:gems", "p1", "demographics", "p2"])
+		expect(
+			within(item(id)).getByTestId("portal-receipt-edit-button"),
+		).toBeTruthy();
+	expect(
+		within(item("p1")).getByTestId("portal-receipt-leave-out-button"),
+	).toBeTruthy();
+
+	fireEvent.click(edit);
+	expect(screen.queryAllByTestId("portal-receipt-edit-button")).toHaveLength(0);
+	expect(edit.textContent).toBe("Edit");
+});
+
+it("puts a clear Your receipt heading above the items and keeps the thank-you short", async () => {
+	server.s.exists = true;
+	renderFinish();
+	const section = await screen.findByTestId("portal-receipt-section");
+	expect(
+		within(section).getByRole("heading", { level: 4, name: "Your receipt" }),
+	).toBeTruthy();
+	expect(
+		screen.getByRole("heading", {
+			level: 4,
+			name: "Thank you for participating!",
+		}),
+	).toBeTruthy();
+	expect(screen.getByTestId("portal-finish-recorded").textContent).toBe(
+		"Your response has been recorded.",
+	);
+	expect(screen.queryByText(/share the QR code/)).toBeNull();
+});
+
+it("without a receipt, keeps the full thank-you", async () => {
+	renderFinish();
+	await screen.findByTestId("portal-finish-show-qr-button");
+	expect(
+		screen.getByRole("heading", {
+			level: 2,
+			name: "Thank you for participating!",
+		}),
+	).toBeTruthy();
+	expect(screen.getByText(/share the QR code/)).toBeTruthy();
+	expect(screen.queryByTestId("portal-finish-recorded")).toBeNull();
+});
+
 it("leaves a popcorn out and puts it back", async () => {
 	server.s.exists = true;
 	renderFinish();
 	await screen.findByTestId("portal-receipt-section");
+	startEditing();
 
 	fireEvent.click(
 		within(item("p1")).getByTestId("portal-receipt-leave-out-button"),
@@ -344,6 +415,7 @@ it("edits an item and saves it", async () => {
 	server.s.exists = true;
 	renderFinish();
 	await screen.findByTestId("portal-receipt-section");
+	startEditing();
 
 	fireEvent.click(
 		within(item("title")).getByTestId("portal-receipt-edit-button"),
@@ -370,14 +442,16 @@ it("without a receipt, the bar offers the session QR and record another", async 
 	).toContain("/p-1/start");
 	expect(within(bar).queryByTestId("portal-finish-share-button")).toBeNull();
 	expect(within(bar).queryByTestId("portal-finish-save-button")).toBeNull();
+	expect(within(bar).queryByTestId("portal-finish-edit-button")).toBeNull();
 });
 
-it("with an approved card, the bar offers Share and Save in place of the session QR", async () => {
+it("with an approved card, the bar offers Share, Save and Edit in place of the session QR", async () => {
 	server.s.exists = true;
 	renderFinish();
 	const bar = screen.getByTestId("portal-finish-bar");
 	await within(bar).findByTestId("portal-finish-share-button");
 	expect(within(bar).getByTestId("portal-finish-save-button")).toBeTruthy();
+	expect(within(bar).getByTestId("portal-finish-edit-button")).toBeTruthy();
 	expect(within(bar).queryByTestId("portal-finish-show-qr-button")).toBeNull();
 	expect(
 		within(bar).getByTestId("portal-finish-record-another-button"),
@@ -392,6 +466,7 @@ it("offers neither Share nor Save when nothing is approved", async () => {
 	expect(screen.queryByTestId("portal-finish-share-button")).toBeNull();
 	expect(screen.queryByTestId("portal-finish-save-button")).toBeNull();
 	expect(screen.getByTestId("portal-finish-show-qr-button")).toBeTruthy();
+	expect(screen.getByTestId("portal-finish-edit-button")).toBeTruthy();
 });
 
 it("the share tray's link carries the share token, not the conversation id", async () => {

@@ -2,7 +2,6 @@ import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import {
 	ActionIcon,
-	Anchor,
 	Box,
 	Button,
 	Checkbox,
@@ -19,7 +18,6 @@ import { PencilSimpleIcon, PlusIcon, TrashIcon } from "@phosphor-icons/react";
 import { type ReactElement, useCallback, useMemo, useState } from "react";
 import { Controller } from "react-hook-form";
 import { ConfirmModal } from "@/components/common/ConfirmModal";
-import { I18nLink } from "@/components/common/i18nLink";
 import { toast } from "@/components/common/Toaster";
 import { FormLabel } from "@/components/form/FormLabel";
 import { CustomTopicModal } from "@/components/project/CustomTopicModal";
@@ -28,7 +26,6 @@ import {
 	useDeleteCustomTopicMutation,
 	useUpdateCustomTopicMutation,
 } from "@/components/project/hooks";
-import { KEY_TERMS_HASH } from "@/components/project/KeyTermsInput";
 import { TopicIcon, topicDescription } from "@/components/verify/topics";
 import { useLanguage } from "@/hooks/useLanguage";
 import type { ReceiptKind, VerificationTopicMetadata } from "@/lib/api";
@@ -90,20 +87,20 @@ export const useTopicRows = (
 	);
 };
 
-const kindLabel = (kind: ReceiptKind): string => {
-	switch (kind) {
-		case "need":
-			return t`Need`;
-		case "observation":
-			return t`Observation`;
-		case "idea":
-			return t`Idea`;
-		case "question":
-			return t`Question`;
-		case "todo":
-			return t`To do`;
-	}
+/** Every popcorn kind's name. */
+const KIND_LABELS: Record<ReceiptKind, () => string> = {
+	decision: () => t`Decision`,
+	distinction: () => t`Distinction`,
+	idea: () => t`Idea`,
+	need: () => t`Need`,
+	objection: () => t`Objection`,
+	observation: () => t`Observation`,
+	practice: () => t`Practice`,
+	question: () => t`Question`,
+	todo: () => t`To do`,
 };
+
+const kindLabel = (kind: ReceiptKind): string => KIND_LABELS[kind]();
 
 const blocksOn = (r: ReceiptTemplate) =>
 	[r.title.on, r.summary.on, r.demographics.on, r.popcorns.on].filter(Boolean)
@@ -112,8 +109,7 @@ const blocksOn = (r: ReceiptTemplate) =>
 /**
  * Verify: on or off, and the cards of the receipt participants check: the title, one summary
  * the selected topics steer (with the host's own topics), who took part and the popcorns. Then
- * the reminder at finish, and the key terms the cards spell by (read here, set in the
- * project brief).
+ * the reminder at finish. The key terms the cards spell by are set in the project brief.
  */
 export const useVerifyOptions = ({
 	project,
@@ -206,12 +202,6 @@ export const useVerifyOptions = ({
 			);
 		setDeleteKey(null);
 	};
-
-	const keyTerms = (project.default_conversation_transcript_prompt ?? "")
-		.split(",")
-		.map((term) => term.trim())
-		.filter(Boolean);
-	const briefLink = `/w/${project.workspace_id}/projects/${project.id}/brief#${KEY_TERMS_HASH}`;
 
 	const topicsList = (
 		<Controller
@@ -588,36 +578,6 @@ export const useVerifyOptions = ({
 				),
 				summary: onOff(v.is_verify_enabled, t`On`, t`Off`),
 				title: t({ id: "dashboard.dembrane.verify.title", message: "Verify" }),
-			},
-			"key-terms": {
-				body: (
-					<Stack gap="xs" {...testId("portal-editor-verify-key-terms")}>
-						<Text size="sm">
-							<Trans>
-								The drafts participants check spell names and terms the way your
-								key terms do.
-							</Trans>
-						</Text>
-						<Text
-							size="sm"
-							className={keyTerms.length ? undefined : "app-muted"}
-						>
-							{keyTerms.length ? keyTerms.join(", ") : t`No key terms yet.`}
-						</Text>
-						<Box>
-							<Anchor
-								component={I18nLink}
-								to={briefLink}
-								size="sm"
-								{...testId("portal-editor-verify-key-terms-link")}
-							>
-								<Trans>Change the key terms in the project brief</Trans>
-							</Anchor>
-						</Box>
-					</Stack>
-				),
-				summary: keyTerms.length ? keyTerms.join(", ") : t`No key terms yet.`,
-				title: t`Key terms`,
 			},
 			moments: {
 				body: (

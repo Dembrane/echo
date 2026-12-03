@@ -4,17 +4,39 @@ import { Box, Button, Group, Loader, Stack, Text, Title } from "@mantine/core";
 import {
 	ArrowRightIcon,
 	DownloadSimpleIcon,
+	type Icon,
 	LockIcon,
+	PopcornIcon,
 } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { useParams, useSearchParams } from "react-router";
 import { I18nLink } from "@/components/common/i18nLink";
 import { Markdown } from "@/components/common/Markdown";
 import { toast } from "@/components/common/Toaster";
-import { getSharedReceipt, type SharedReceiptItem } from "@/lib/api";
+import {
+	getSharedReceipt,
+	type ReceiptKind,
+	type SharedReceiptItem,
+} from "@/lib/api";
 import { testId } from "@/lib/testUtils";
 import { KIND_ICON, kindLabel } from "@/portal/components/verify/receiptLabels";
 import { useParticipantProjectById } from "@/portal/hooks/useParticipantProjectById";
+
+/** A popcorn's kind icon; a kind this build does not know yet gets the plain popcorn. */
+export const popcornIcon = (kind: ReceiptKind): Icon =>
+	(KIND_ICON as Partial<Record<string, Icon>>)[kind] ?? PopcornIcon;
+
+/** "Popcorn · <kind>", or "Popcorn" for a kind this build does not know yet. */
+export const popcornKicker = (raw: ReceiptKind): string => {
+	// The catalog's placeholder is {kind}, so the variable keeps that name.
+	const kind = (kindLabel as (k: string) => string | undefined)(raw);
+	return kind
+		? t({
+				id: "participant.receipt.popcorn_kicker",
+				message: `Popcorn · ${kind}`,
+			})
+		: t`Popcorn`;
+};
 
 /** "Checked by table · Read-only", with its lock. On the share tray and the shared page. */
 export const ReadOnlyBadge = () => (
@@ -79,12 +101,8 @@ const Item = ({ item }: { item: SharedReceiptItem }) => {
 				</Stack>
 			);
 		case "popcorn": {
-			const KindIcon = KIND_ICON[item.kind];
-			const kind = kindLabel(item.kind);
-			const kicker = t({
-				id: "participant.receipt.popcorn_kicker",
-				message: `Popcorn · ${kind}`,
-			});
+			const KindIcon = popcornIcon(item.kind);
+			const kicker = popcornKicker(item.kind);
 			return (
 				<Stack gap="xs">
 					<Group gap="xs" wrap="nowrap" align="center">

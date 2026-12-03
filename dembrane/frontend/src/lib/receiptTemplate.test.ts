@@ -25,7 +25,17 @@ describe("DEFAULT_RECEIPT_TEMPLATE", () => {
 		expect(DEFAULT_RECEIPT_TEMPLATE).toEqual({
 			demographics: { fields: [], on: false },
 			popcorns: {
-				kinds: ["need", "observation", "idea", "question", "todo"],
+				kinds: [
+					"need",
+					"observation",
+					"distinction",
+					"practice",
+					"idea",
+					"objection",
+					"question",
+					"decision",
+					"todo",
+				],
 				on: false,
 				prompt: null,
 			},

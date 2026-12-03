@@ -684,10 +684,12 @@ exports[`the receipt popcorns prompt renders, in English, answering in the proje
 Project language: nl
 Your entire response MUST be written in nl. JSON field names and the values of "kind" stay in English.
 
-Task: popcorns from the conversation. A popcorn is one idea, need, observation, question or to-do, as a short phrase people can check at a glance.
+Task: popcorns from the conversation. A popcorn is one point someone made, as a short phrase people can check at a glance.
 - "phrase": at most 21 words, no quotation marks, no full stop at the end. A question keeps its question mark.
 - Each phrase is the thing itself and reads on its own. Never start with who said it or how many people did: no "One person suggests", "Someone proposed", "Everyone wants", "The group thinks", "Participants feel", in any language. Write "Vote across the whole room, not per table", not "One person suggests voting across the whole room".
-- "kind": one of need, idea. need: something people need or lack. observation: something people noticed or described. idea: a proposal or suggestion. question: something people asked or want to find out. todo: something someone will do.
+- "kind": what the speaker was doing, one of:
+  - need: what has to be true or is missing, without saying how
+  - idea: something new to try
 - "quote": the exact words from the transcript the popcorn rests on, copied character for character, or null.
 - "importance": 1 to 5, where 5 matters most to this conversation.
 - "replaces": the id of a draft below that this item improves, or null.
@@ -740,7 +742,10 @@ Audio clips with feedback, in the order they are attached:
 - from 2026-12-01T10:00:30.000Z to 2026-12-01T10:01:30.000Z
 Each clip can start before the card appeared at 2026-12-01T10:00:50.000Z; ignore what was said before then.
 
-Answer with the new "phrase" (at most 21 words, no quotation marks, no full stop at the end) and its "kind", one of need, idea. The phrase is the thing itself; never start with who said it or how many people did.
+Answer with the new "phrase" (at most 21 words, no quotation marks, no full stop at the end) and its "kind", what the speaker was doing, one of:
+  - need: what has to be true or is missing, without saying how
+  - idea: something new to try
+The phrase is the thing itself; never start with who said it or how many people did.
 
 Guidelines:
 

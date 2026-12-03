@@ -19,6 +19,7 @@ import {
   type PlanEntry,
   POPCORN_MAX,
   type PopcornItem,
+  RECEIPT_KINDS,
   type Receipt,
   type ReceiptItem,
   releaseSeen,
@@ -317,9 +318,17 @@ describe("renderReceipt and landscapeTextOf", () => {
   });
 
   test("every kind has a catalog label", () => {
-    expect(
-      ["need", "observation", "idea", "question", "todo"].map((k) => t(`verify.receipt.kind.${k}`)),
-    ).toEqual(["Need", "Observation", "Idea", "Question", "To do"]);
+    expect(RECEIPT_KINDS.map((k) => t(`verify.receipt.kind.${k}`))).toEqual([
+      "Need",
+      "Observation",
+      "Distinction",
+      "Practice",
+      "Idea",
+      "Objection",
+      "Question",
+      "Decision",
+      "To do",
+    ]);
   });
 });
 

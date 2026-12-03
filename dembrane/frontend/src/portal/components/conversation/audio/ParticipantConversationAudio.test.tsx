@@ -779,6 +779,36 @@ describe("lens rail", () => {
 		expect(screen.getByTestId("portal-channel-record-button")).toBeTruthy();
 		expect(screen.queryByTestId("portal-audio-record-button")).toBeNull();
 	});
+
+	it("points Listen's Dock at Verify while recording, and keeps Record while idle", async () => {
+		project = { id: "p1", is_get_reply_enabled: true, is_verify_enabled: true };
+		renderAudio();
+		expect(screen.getByTestId("portal-audio-record-button")).toBeTruthy();
+		expect(screen.queryByTestId("portal-listen-next-lens-button")).toBeNull();
+
+		await startRecording();
+		const next = screen.getByTestId("portal-listen-next-lens-button");
+		expect(next.textContent).toContain("Check receipt");
+		fireEvent.click(next);
+		expect(navigate).toHaveBeenLastCalledWith("/p1/conversation/c1/verify", {
+			state: { fresh: true },
+		});
+		expect(recorder.stopped).not.toHaveBeenCalled();
+	});
+
+	it("points Listen's Dock at Explore when only Explore is on, and at nothing without AI", async () => {
+		project = { id: "p1", is_get_reply_enabled: true };
+		const { unmount } = renderAudio();
+		await startRecording();
+		fireEvent.click(screen.getByTestId("portal-listen-next-lens-button"));
+		expect(navigate).toHaveBeenLastCalledWith("/p1/conversation/c1/explore");
+		unmount();
+
+		project = { id: "p1", is_ai_available: false, is_verify_enabled: true };
+		renderAudio();
+		await startRecording();
+		expect(screen.queryByTestId("portal-listen-next-lens-button")).toBeNull();
+	});
 });
 
 describe("alert strip", () => {

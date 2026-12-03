@@ -54,8 +54,16 @@ export const OnboardingScreen = ({
 
 /** A fixed time on the Channel's clock. */
 const PREVIEW_SECONDS = 4 * 60 + 12;
-/** A slow swell for the live line: nothing records in the preview. */
-const previewLevel = () => 0.03 * (1 + Math.sin(Date.now() / 700));
+/**
+ * A made-up voice for the live line, since nothing records in the preview: three waves at
+ * different speeds, so the line rises and falls unevenly, as speech does.
+ */
+const previewLevel = () => {
+	const s = Date.now() / 1000;
+	const wave =
+		Math.sin(s * 2.1) + 0.6 * Math.sin(s * 5.3) + 0.3 * Math.sin(s * 11.7);
+	return 0.01 + 0.12 * (Math.abs(wave) / 1.9);
+};
 
 /**
  * The recording screen's frame as it stands while recording: the Channel with its time,

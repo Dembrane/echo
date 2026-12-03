@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { DEFAULT_TOPICS, defaultTopicPrompt } from "../src/defaults";
 import { SUPERSEDED_PROMPTS } from "../src/previous-defaults";
-import { newPopcornItem, newSummaryItem } from "../src/receipt/model";
+import { newPopcornItem, newSummaryItem, RECEIPT_KINDS } from "../src/receipt/model";
 import { receiptBlockSystem, receiptBlockText, receiptReviseSystem } from "../src/receipt/service";
 import { audienceOf, generationInput, keyTermList, revisionSystem, selected } from "../src/service";
 
@@ -183,6 +183,13 @@ test("the popcorn prompt lists locked and open popcorns, and says read-aloud is 
   expect(later).toContain('return it with "replaces" set to its id.\n- p2: Bins');
   expect(later).toContain("That speech is not a new popcorn.");
   expect(later).not.toContain("Return at most 8 items");
+});
+
+test("the popcorn prompt defines every kind the template allows, and only those", () => {
+  const all = receiptBlockSystem({ ...blockInput("popcorns"), kinds: [...RECEIPT_KINDS] });
+  for (const kind of RECEIPT_KINDS) expect(all).toMatch(new RegExp(`\\n  - ${kind}: \\S`));
+  const two = receiptBlockSystem({ ...blockInput("popcorns"), kinds: ["need", "idea"] });
+  expect(two).not.toContain("  - decision:");
 });
 
 test("no receipt prompt assumes a group or asks for a line that nobody disagreed", () => {

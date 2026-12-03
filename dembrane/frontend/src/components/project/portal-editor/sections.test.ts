@@ -26,16 +26,17 @@ describe("portal editor sections", () => {
 	it("lists each page's options in order", () => {
 		expect(keys("welcome")).toEqual([
 			"language",
+			"tutorial",
 			"title",
 			"description",
-			"tutorial",
 		]);
 		expect(keys("privacy")).toEqual(["legal-basis", "anonymise"]);
 		expect(keys("finish")).toEqual(["text", "event"]);
 	});
 
 	it("shows a conditional option only while it applies", () => {
-		expect(keys("about")).toEqual(["ask-name", "tags", "auto-titles"]);
+		// The label's box sits inside "ask-name"; titles are set on Verify's title card.
+		expect(keys("about")).toEqual(["ask-name", "tags"]);
 		expect(
 			keys(
 				"about",
@@ -46,14 +47,7 @@ describe("portal editor sections", () => {
 				},
 				{ ...flags, showAskForEmail: true },
 			),
-		).toEqual([
-			"ask-name",
-			"name-label",
-			"tags",
-			"auto-titles",
-			"title-prompt",
-			"ask-email",
-		]);
+		).toEqual(["ask-name", "tags", "ask-email"]);
 		expect(keys("explore")).toEqual(["enabled"]);
 		expect(keys("explore", { ...values, is_get_reply_enabled: true })).toEqual([
 			"enabled",
@@ -76,7 +70,6 @@ describe("portal editor sections", () => {
 			"who",
 			"moments",
 			"remind",
-			"key-terms",
 		]);
 		expect(
 			keys("finish", values, { ...flags, showReportNotifications: true }),

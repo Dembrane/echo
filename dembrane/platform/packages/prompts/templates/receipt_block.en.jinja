@@ -21,11 +21,12 @@ Task: who took part, from what people said about themselves. Give one value per 
 Fields:
 {% for field in fields %}- {{ field.key }}: {{ field.label }}
 {% endfor %}{% elif block == "popcorns" %}
-Task: popcorns from the conversation. A popcorn is one idea, need, observation, question or to-do, as a short phrase people can check at a glance.
+Task: popcorns from the conversation. A popcorn is one point someone made, as a short phrase people can check at a glance.
 - "phrase": at most 21 words, no quotation marks, no full stop at the end. A question keeps its question mark.
 - Each phrase is the thing itself and reads on its own. Never start with who said it or how many people did: no "One person suggests", "Someone proposed", "Everyone wants", "The group thinks", "Participants feel", in any language. Write "Vote across the whole room, not per table", not "One person suggests voting across the whole room".
-- "kind": one of {{ kinds | join(", ") }}. need: something people need or lack. observation: something people noticed or described. idea: a proposal or suggestion. question: something people asked or want to find out. todo: something someone will do.
-- "quote": the exact words from the transcript the popcorn rests on, copied character for character, or null.
+- "kind": what the speaker was doing, one of:
+{% for k in kinds %}  - {{ k }}: {% if k == "need" %}what has to be true or is missing, without saying how{% elif k == "observation" %}how things are, as someone saw or explained it{% elif k == "distinction" %}two things set apart{% elif k == "practice" %}a way of working that already exists somewhere{% elif k == "idea" %}something new to try{% elif k == "objection" %}pushing back on something that was put forward{% elif k == "question" %}something asked and left open{% elif k == "decision" %}something people committed to{% elif k == "todo" %}something someone will do{% endif %}
+{% endfor %}- "quote": the exact words from the transcript the popcorn rests on, copied character for character, or null.
 - "importance": 1 to 5, where 5 matters most to this conversation.
 - "replaces": the id of a draft below that this item improves, or null.
 {% if tier == "fast" %}Return at most {{ popcorn_max }} items, the strongest first.{% else %}Return the popcorns that matter, the strongest first. Look again at the drafts: improve a draft's wording, kind or quote when the conversation supports it, and add what the drafts missed.{% endif %}

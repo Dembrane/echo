@@ -1167,12 +1167,28 @@ msgid "verify.receipt.kind.observation"
 msgstr "Beobachtung"
 
 #. js-lingui-explicit-id
+msgid "verify.receipt.kind.distinction"
+msgstr "Unterscheidung"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.practice"
+msgstr "Praxis"
+
+#. js-lingui-explicit-id
 msgid "verify.receipt.kind.idea"
 msgstr "Idee"
 
 #. js-lingui-explicit-id
+msgid "verify.receipt.kind.objection"
+msgstr "Einwand"
+
+#. js-lingui-explicit-id
 msgid "verify.receipt.kind.question"
 msgstr "Frage"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.decision"
+msgstr "Entscheidung"
 
 #. js-lingui-explicit-id
 msgid "verify.receipt.kind.todo"

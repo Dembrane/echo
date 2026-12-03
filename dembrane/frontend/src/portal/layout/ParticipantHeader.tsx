@@ -65,7 +65,7 @@ export const ParticipantHeader = () => {
 					{...testId("portal-header")}
 				>
 					<Box className="min-w-0">
-						<Logo h="36px" />
+						<Logo h="36px" hideEnvBadge />
 					</Box>
 					{!hideHeaderActions && (
 						<Group gap="lg" wrap="nowrap">

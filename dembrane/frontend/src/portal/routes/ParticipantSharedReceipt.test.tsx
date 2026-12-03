@@ -174,3 +174,27 @@ it("shows the unavailable view, and asks nothing, without a token", async () => 
 	).toBeTruthy();
 	expect(requests).toHaveLength(0);
 });
+
+it("reads a popcorn of a kind this build does not know as a plain popcorn", async () => {
+	answer = {
+		data: {
+			...shared,
+			items: [
+				...shared.items,
+				{
+					block: "popcorn",
+					id: "p2",
+					kind: "worry",
+					phrase: "Too much traffic",
+					quote: null,
+				},
+			],
+		},
+		status: 200,
+	};
+	renderShared();
+	expect(await screen.findByText("Too much traffic")).toBeTruthy();
+	expect(screen.getByText("Popcorn · Need")).toBeTruthy();
+	expect(screen.getByText("Popcorn")).toBeTruthy();
+	expect(screen.queryByText(/undefined/)).toBeNull();
+});

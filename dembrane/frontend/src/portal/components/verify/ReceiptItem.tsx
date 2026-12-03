@@ -6,9 +6,13 @@ import { useState } from "react";
 import { Markdown } from "@/components/common/Markdown";
 import type { ReceiptItemView } from "@/lib/api";
 import { testId } from "@/lib/testUtils";
+import {
+	popcornIcon,
+	popcornKicker,
+} from "@/portal/routes/ParticipantSharedReceipt";
 import { type Draft, draftOf, EditFields, emptyDraft } from "./ReceiptCard";
 import type { ReceiptItemProps } from "./receiptItemTypes";
-import { KIND_ICON, kindLabel, receiptItemLabel } from "./receiptLabels";
+import { receiptItemLabel } from "./receiptLabels";
 
 const Heading = ({
 	item,
@@ -17,7 +21,7 @@ const Heading = ({
 	item: ReceiptItemView;
 	label?: string;
 }) => {
-	const KindIcon = item.block === "popcorn" ? KIND_ICON[item.kind] : null;
+	const KindIcon = item.block === "popcorn" ? popcornIcon(item.kind) : null;
 	return (
 		<Group gap="xs" wrap="nowrap" align="center">
 			{KindIcon && <KindIcon size={20} weight="light" aria-hidden />}
@@ -29,14 +33,8 @@ const Heading = ({
 };
 
 /** The receipt page's kicker: a popcorn reads "Popcorn · <kind>", the rest as on the deck. */
-const receiptKicker = (item: ReceiptItemView): string => {
-	if (item.block !== "popcorn") return receiptItemLabel(item);
-	const kind = kindLabel(item.kind);
-	return t({
-		id: "participant.receipt.popcorn_kicker",
-		message: `Popcorn · ${kind}`,
-	});
-};
+const receiptKicker = (item: ReceiptItemView): string =>
+	item.block === "popcorn" ? popcornKicker(item.kind) : receiptItemLabel(item);
 
 /** The item's wording as it reads. */
 const Wording = ({
@@ -110,15 +108,24 @@ const Wording = ({
 	}
 };
 
-/** One line of the receipt page, with its own small actions. */
+/**
+ * One line of the receipt page. It reads as a finished document: only a pending item
+ * offers Keep. In edit mode every item offers its edit, Leave out and Put back. An edit
+ * opened in edit mode keeps its Save and Cancel after the page leaves edit mode.
+ */
 export const ReceiptItem = ({
 	item,
 	busy = false,
+	editMode = false,
 	onDecide,
 	onSave,
-}: ReceiptItemProps) => {
+}: ReceiptItemProps & {
+	/** The page's Edit is on: show every item's own controls. */
+	editMode?: boolean;
+}) => {
 	const [draft, setDraft] = useState<Draft | null>(null);
 	const isPopcorn = item.block === "popcorn";
+	const pending = item.status === "pending";
 
 	const save = () => {
 		if (!draft || emptyDraft(draft)) return;
@@ -134,83 +141,87 @@ export const ReceiptItem = ({
 			) : (
 				<Wording item={item} struck={item.status === "dropped"} />
 			)}
-			<Group gap="sm" align="center">
-				{draft ? (
-					<>
-						<Button
-							size="sm"
-							variant="filled"
-							onClick={save}
-							disabled={busy || emptyDraft(draft)}
-							{...testId("portal-receipt-save-button")}
-						>
-							<Trans id="participant.receipt.action.save">Save</Trans>
-						</Button>
-						<Button
-							size="sm"
-							variant="subtle"
-							color="gray"
-							onClick={() => setDraft(null)}
-							{...testId("portal-receipt-cancel-button")}
-						>
-							<Trans id="participant.receipt.action.cancel">Cancel</Trans>
-						</Button>
-					</>
-				) : (
-					<>
-						{item.status === "pending" && (
+			{(draft || editMode || pending) && (
+				<Group gap="sm" align="center">
+					{draft ? (
+						<>
 							<Button
 								size="sm"
 								variant="filled"
-								onClick={() => onDecide("approved")}
-								disabled={busy}
-								{...testId("portal-receipt-keep-button")}
+								onClick={save}
+								disabled={busy || emptyDraft(draft)}
+								{...testId("portal-receipt-save-button")}
 							>
-								<Trans id="participant.receipt.action.keep">Keep</Trans>
+								<Trans id="participant.receipt.action.save">Save</Trans>
 							</Button>
-						)}
-						{item.status === "dropped" ? (
 							<Button
 								size="sm"
 								variant="subtle"
 								color="gray"
-								onClick={() => onDecide("approved")}
-								disabled={busy}
-								{...testId("portal-receipt-put-back-button")}
+								onClick={() => setDraft(null)}
+								{...testId("portal-receipt-cancel-button")}
 							>
-								<Trans id="participant.receipt.action.put_back">Put back</Trans>
+								<Trans id="participant.receipt.action.cancel">Cancel</Trans>
 							</Button>
-						) : (
-							(item.status === "pending" || isPopcorn) && (
+						</>
+					) : (
+						<>
+							{pending && (
+								<Button
+									size="sm"
+									variant="filled"
+									onClick={() => onDecide("approved")}
+									disabled={busy}
+									{...testId("portal-receipt-keep-button")}
+								>
+									<Trans id="participant.receipt.action.keep">Keep</Trans>
+								</Button>
+							)}
+							{!editMode ? null : item.status === "dropped" ? (
 								<Button
 									size="sm"
 									variant="subtle"
 									color="gray"
-									onClick={() => onDecide("dropped")}
+									onClick={() => onDecide("approved")}
 									disabled={busy}
-									{...testId("portal-receipt-leave-out-button")}
+									{...testId("portal-receipt-put-back-button")}
 								>
-									<Trans id="participant.receipt.action.leave_out">
-										Leave out
+									<Trans id="participant.receipt.action.put_back">
+										Put back
 									</Trans>
 								</Button>
-							)
-						)}
-						{item.status !== "dropped" && (
-							<ActionIcon
-								variant="subtle"
-								color="gray"
-								onClick={() => setDraft(draftOf(item))}
-								disabled={busy}
-								aria-label={t`Edit`}
-								{...testId("portal-receipt-edit-button")}
-							>
-								<PencilSimpleIcon size={20} weight="light" />
-							</ActionIcon>
-						)}
-					</>
-				)}
-			</Group>
+							) : (
+								(pending || isPopcorn) && (
+									<Button
+										size="sm"
+										variant="subtle"
+										color="gray"
+										onClick={() => onDecide("dropped")}
+										disabled={busy}
+										{...testId("portal-receipt-leave-out-button")}
+									>
+										<Trans id="participant.receipt.action.leave_out">
+											Leave out
+										</Trans>
+									</Button>
+								)
+							)}
+							{editMode && item.status !== "dropped" && (
+								<ActionIcon
+									variant="subtle"
+									color="gray"
+									onClick={() => setDraft(draftOf(item))}
+									disabled={busy}
+									aria-label={t`Edit`}
+									{...testId("portal-receipt-edit-button")}
+								>
+									<PencilSimpleIcon size={20} weight="light" />
+								</ActionIcon>
+							)}
+						</>
+					)}
+				</Group>
+			)}
 		</Stack>
 	);
 };

@@ -1167,12 +1167,28 @@ msgid "verify.receipt.kind.observation"
 msgstr "Спостереження"
 
 #. js-lingui-explicit-id
+msgid "verify.receipt.kind.distinction"
+msgstr "Розрізнення"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.practice"
+msgstr "Практика"
+
+#. js-lingui-explicit-id
 msgid "verify.receipt.kind.idea"
 msgstr "Ідея"
 
 #. js-lingui-explicit-id
+msgid "verify.receipt.kind.objection"
+msgstr "Заперечення"
+
+#. js-lingui-explicit-id
 msgid "verify.receipt.kind.question"
 msgstr "Питання"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.decision"
+msgstr "Рішення"
 
 #. js-lingui-explicit-id
 msgid "verify.receipt.kind.todo"

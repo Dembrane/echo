@@ -26,7 +26,34 @@ describe("DEFAULT_RECEIPT_TEMPLATE", () => {
   });
 });
 
+describe("RECEIPT_KINDS", () => {
+  test("the eight Popcorn room kinds plus todo, in deck order", () => {
+    expect([...RECEIPT_KINDS]).toEqual([
+      "need",
+      "observation",
+      "distinction",
+      "practice",
+      "idea",
+      "objection",
+      "question",
+      "decision",
+      "todo",
+    ]);
+  });
+});
+
 describe("parseReceiptTemplate", () => {
+  test("accepts the Popcorn room kinds, in catalog order", () => {
+    const t = valid();
+    t.popcorns.kinds = ["decision", "objection", "practice", "distinction"];
+    expect(parseReceiptTemplate(t)?.popcorns.kinds).toEqual([
+      "distinction",
+      "practice",
+      "objection",
+      "decision",
+    ]);
+  });
+
   test("accepts a valid template and keeps kinds in catalog order", () => {
     expect(parseReceiptTemplate(valid())).toEqual({
       ...valid(),

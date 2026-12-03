@@ -19,15 +19,23 @@ import {
 	CheckIcon,
 	DownloadSimpleIcon,
 	EnvelopeSimpleIcon,
+	PencilSimpleIcon,
 	QrCodeIcon,
 	ShareNetworkIcon,
 } from "@phosphor-icons/react";
-import { type KeyboardEvent, useEffect, useRef, useState } from "react";
+import {
+	type KeyboardEvent,
+	type ReactNode,
+	useEffect,
+	useRef,
+	useState,
+} from "react";
 import { useParams } from "react-router";
 import { I18nLink } from "@/components/common/i18nLink";
 import { Markdown } from "@/components/common/Markdown";
 import { clearParticipantToken } from "@/lib/participantToken";
 import { testId } from "@/lib/testUtils";
+import { cn } from "@/lib/utils";
 import { DembraneEventCta } from "@/portal/components/finish/DembraneEventCta";
 import { ParticipantShareModal } from "@/portal/components/ParticipantShareModal";
 import { useReceipt } from "@/portal/components/verify/hooks/receipt";
@@ -36,6 +44,25 @@ import { ReceiptShareTray } from "@/portal/components/verify/ReceiptShareTray";
 import { useParticipantProjectById } from "@/portal/hooks/useParticipantProjectById";
 import { saveReceipt } from "@/portal/routes/ParticipantSharedReceipt";
 import { useSubmitNotificationParticipant } from "@/portal/routes/useSubmitNotificationParticipant";
+
+// On a phone the dock's receipt buttons are icons, so Share, Save and Edit fit beside the pill.
+const PHONE_PX = { base: "xs", sm: "sm" };
+
+/** A dock button's icon and label; on a phone the label is for screen readers only. */
+const DockLabel = ({
+	icon,
+	children,
+}: {
+	icon: ReactNode;
+	children: ReactNode;
+}) => (
+	<>
+		{icon}
+		<Box component="span" className="ms-2 max-sm:sr-only">
+			{children}
+		</Box>
+	</>
+);
 
 /** What comes after the receipt. Only "record another" exists today; a map is next. */
 export const receiptNextStep = (
@@ -59,10 +86,12 @@ export const ParticipantPostConversation = () => {
 		useDisclosure(false);
 	const [trayOpened, { open: openTray, close: closeTray }] =
 		useDisclosure(false);
+	const [editMode, { toggle: toggleEdit }] = useDisclosure(false);
 	const inputRef = useRef<HTMLInputElement>(null);
 	const { mutate, isPending } = useSubmitNotificationParticipant();
 	const verifyOn = Boolean(project.data?.is_verify_enabled);
 	const { data: receipt } = useReceipt(conversationId, verifyOn);
+	const hasReceipt = (receipt?.items.length ?? 0) > 0;
 	const approved = receipt?.items.filter((i) => i.status === "approved") ?? [];
 	const titleItem = approved.find((i) => i.block === "title");
 	const receiptTitle = titleItem?.block === "title" ? titleItem.text : null;
@@ -174,28 +203,48 @@ export const ParticipantPostConversation = () => {
 					}}
 				/>
 			)}
-			<Stack className="px-4 pt-8 pb-8">
+			<Stack className={cn("px-4 pb-8", hasReceipt ? "pt-4" : "pt-8")}>
 				{!!text && text !== "" ? (
 					<>
 						<div {...testId("portal-finish-custom-message")}>
-							<Markdown content={text} />
+							{/* The host's headings read at the app's light heading weight. */}
+							<Markdown
+								content={text}
+								className={cn(
+									"prose-headings:[font-weight:var(--app-heading-font-weight)]",
+									hasReceipt &&
+										"prose-headings:my-1 prose-headings:text-lg prose-p:my-1",
+								)}
+							/>
 						</div>
-						<Divider />
+						{!hasReceipt && <Divider />}
 					</>
 				) : (
-					<Title order={2}>
+					<Title order={hasReceipt ? 4 : 2}>
 						<Trans>Thank you for participating!</Trans>
 					</Title>
 				)}
-				<Text size="lg">
-					<Trans>
-						Your response has been recorded. You may now close this tab. You may
-						also share the QR code so others can contribute, or record another
-						conversation.
-					</Trans>
-				</Text>
+				{hasReceipt ? (
+					<Text size="sm" c="dimmed" {...testId("portal-finish-recorded")}>
+						<Trans id="participant.finish.recorded">
+							Your response has been recorded.
+						</Trans>
+					</Text>
+				) : (
+					<Text size="lg">
+						<Trans>
+							Your response has been recorded. You may now close this tab. You
+							may also share the QR code so others can contribute, or record
+							another conversation.
+						</Trans>
+					</Text>
+				)}
 				{conversationId && (
-					<ReceiptSection conversationId={conversationId} enabled={verifyOn} />
+					<ReceiptSection
+						conversationId={conversationId}
+						enabled={verifyOn}
+						editMode={editMode}
+					/>
 				)}
 				<Box className="relative">
 					{project.data?.default_conversation_ask_for_participant_email && (
@@ -321,23 +370,70 @@ export const ParticipantPostConversation = () => {
 				{...testId("portal-finish-bar")}
 			>
 				<Group data-steps wrap="nowrap" gap="sm">
-					{receipt && approved.length > 0 ? (
+					{receipt && hasReceipt ? (
 						<Button.Group>
+							{approved.length > 0 ? (
+								<>
+									<Button
+										size="md"
+										px={PHONE_PX}
+										onClick={openTray}
+										{...testId("portal-finish-share-button")}
+									>
+										<DockLabel
+											icon={<ShareNetworkIcon size={16} weight="light" />}
+										>
+											<Trans id="participant.receipt.share">Share</Trans>
+										</DockLabel>
+									</Button>
+									<Button
+										size="md"
+										px={PHONE_PX}
+										onClick={() =>
+											void saveReceipt(receipt.markdown, receiptTitle)
+										}
+										{...testId("portal-finish-save-button")}
+									>
+										<DockLabel
+											icon={<DownloadSimpleIcon size={16} weight="light" />}
+										>
+											<Trans id="participant.receipt.save">Save</Trans>
+										</DockLabel>
+									</Button>
+								</>
+							) : (
+								<Button
+									size="md"
+									px={PHONE_PX}
+									onClick={openShare}
+									disabled={project.isLoading}
+									{...testId("portal-finish-show-qr-button")}
+								>
+									<DockLabel icon={<QrCodeIcon size={16} weight="light" />}>
+										<Trans id="participant.receipt.share.session_qr">
+											Session QR
+										</Trans>
+									</DockLabel>
+								</Button>
+							)}
 							<Button
 								size="md"
-								leftSection={<ShareNetworkIcon size={16} weight="light" />}
-								onClick={openTray}
-								{...testId("portal-finish-share-button")}
+								px={PHONE_PX}
+								onClick={toggleEdit}
+								aria-pressed={editMode}
+								{...testId("portal-finish-edit-button")}
 							>
-								<Trans id="participant.receipt.share">Share</Trans>
-							</Button>
-							<Button
-								size="md"
-								leftSection={<DownloadSimpleIcon size={16} weight="light" />}
-								onClick={() => void saveReceipt(receipt.markdown, receiptTitle)}
-								{...testId("portal-finish-save-button")}
-							>
-								<Trans id="participant.receipt.save">Save</Trans>
+								<DockLabel
+									icon={
+										editMode ? (
+											<CheckIcon size={16} weight="light" />
+										) : (
+											<PencilSimpleIcon size={16} weight="light" />
+										)
+									}
+								>
+									{editMode ? <Trans>Done</Trans> : <Trans>Edit</Trans>}
+								</DockLabel>
 							</Button>
 						</Button.Group>
 					) : (

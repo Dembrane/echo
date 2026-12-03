@@ -134,7 +134,7 @@ describe("parsePreviewMessage", () => {
 
 	it("carries the receipt template, also one the host is still completing", () => {
 		const built = message();
-		expect(built.project.receipt_template.popcorns.kinds).toHaveLength(5);
+		expect(built.project.receipt_template.popcorns.kinds).toHaveLength(9);
 		const midEdit = {
 			...built,
 			project: {

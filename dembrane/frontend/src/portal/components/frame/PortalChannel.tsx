@@ -88,7 +88,7 @@ export const PortalChannel = ({
 			data-portal-channel
 			data-state={state}
 		>
-			<Logo hideTitle h="24px" className="flex-none" />
+			<Logo hideTitle hideEnvBadge h="24px" className="flex-none" />
 			{recording ? (
 				<>
 					<Box

@@ -61,9 +61,10 @@ const spline = (props: { level: () => number; paused?: boolean }) =>
 		</MantineProvider>,
 	);
 
-it("the path has 27 points across a 130 by 24 box", () => {
+it("the path has 49 points across a 130 by 24 box", () => {
 	const d = splinePath(1, 0.4);
-	expect(ys(d)).toHaveLength(27);
+	expect(ys(d)).toHaveLength(49);
+	expect(ys(d).every((y) => y >= 0 && y <= 24)).toBe(true);
 	expect(d.startsWith("M 0 12")).toBe(true);
 	expect(d.endsWith(" 12.0")).toBe(true);
 });

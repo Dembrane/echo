@@ -44,7 +44,7 @@ const tutorialOptions = () => [
 	{ label: t`Advanced (tips and best practices)`, value: "advanced" },
 ];
 
-/** Welcome: the portal's language, its title and text, and the tutorial cards. */
+/** Welcome: the portal's language, the tutorial cards, and the recording screen's title and text. */
 export const useWelcomeOptions = ({
 	page,
 	readOnly,
@@ -53,7 +53,6 @@ export const useWelcomeOptions = ({
 	const v = page.values;
 	const languages = languageOptions();
 	const tutorials = tutorialOptions();
-	const nothing = t`Nothing yet`;
 	return {
 		options: {
 			description: {
@@ -82,7 +81,9 @@ export const useWelcomeOptions = ({
 						/>
 					</Stack>
 				),
-				summary: plainLine(v.default_conversation_description ?? "") || nothing,
+				summary:
+					plainLine(v.default_conversation_description ?? "") ||
+					t`Recording guidance`,
 				title: t`Page content`,
 			},
 			language: {
@@ -125,14 +126,15 @@ export const useWelcomeOptions = ({
 										error={formState.errors.default_conversation_title?.message}
 									/>
 								}
-								description={t`This title is shown to participants when they start a conversation`}
+								description={t`Shown at the top of the recording screen. Leave it empty to show "Welcome".`}
+								placeholder={t`Welcome`}
 								{...field}
 								{...testId("portal-editor-page-title-input")}
 							/>
 						)}
 					/>
 				),
-				summary: v.default_conversation_title?.trim() || nothing,
+				summary: v.default_conversation_title?.trim() || t`Welcome`,
 				title: t`Page title`,
 			},
 			tutorial: {

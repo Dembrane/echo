@@ -355,7 +355,7 @@ const ParticipantOnboardingCards = ({
 				className="w-full border-b px-4 py-3"
 				style={{ borderColor: "var(--app-rule-color)" }}
 			>
-				<Logo />
+				<Logo hideEnvBadge />
 			</div>
 			{notice}
 

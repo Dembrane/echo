@@ -47,37 +47,50 @@ export function previewEntry(
 	}
 }
 
-const examplePopcorn = (
-	kind: ReceiptKind,
-): { phrase: string; quote: string } => {
-	switch (kind) {
-		case "need":
-			return {
-				phrase: t`A safe crossing near the school`,
-				quote: t`We cross there every morning with the children.`,
-			};
-		case "observation":
-			return {
-				phrase: t`The bus stop has no shelter`,
-				quote: t`You stand in the rain for twenty minutes.`,
-			};
-		case "idea":
-			return {
-				phrase: t`A weekly market on the square`,
-				quote: t`It would bring people out of their houses.`,
-			};
-		case "question":
-			return {
-				phrase: t`Who looks after the new park?`,
-				quote: t`Nobody seems to know who to call.`,
-			};
-		case "todo":
-			return {
-				phrase: t`Ask the council about the bus times`,
-				quote: t`Someone should just write to them.`,
-			};
-	}
+/** An example popcorn of each kind. */
+const EXAMPLE_POPCORNS: Record<
+	string,
+	() => { phrase: string; quote: string }
+> = {
+	decision: () => ({
+		phrase: t`Close the street to cars on Sundays`,
+		quote: t`We all agreed to try it this summer.`,
+	}),
+	distinction: () => ({
+		phrase: t`A quiet park is not an empty park`,
+		quote: t`Quiet does not mean nobody uses it.`,
+	}),
+	idea: () => ({
+		phrase: t`A weekly market on the square`,
+		quote: t`It would bring people out of their houses.`,
+	}),
+	need: () => ({
+		phrase: t`A safe crossing near the school`,
+		quote: t`We cross there every morning with the children.`,
+	}),
+	objection: () => ({
+		phrase: t`More parking takes space from the trees`,
+		quote: t`I do not want to lose the trees for cars.`,
+	}),
+	observation: () => ({
+		phrase: t`The bus stop has no shelter`,
+		quote: t`You stand in the rain for twenty minutes.`,
+	}),
+	practice: () => ({
+		phrase: t`Neighbours share one lawnmower`,
+		quote: t`We keep it in my shed and pass the key around.`,
+	}),
+	question: () => ({
+		phrase: t`Who looks after the new park?`,
+		quote: t`Nobody seems to know who to call.`,
+	}),
+	todo: () => ({
+		phrase: t`Ask the council about the bus times`,
+		quote: t`Someone should just write to them.`,
+	}),
 };
+
+const examplePopcorn = (kind: ReceiptKind) => EXAMPLE_POPCORNS[kind]();
 
 const BLOCK_OF: Partial<Record<PreviewHighlight, ReceiptItemView["block"]>> = {
 	"verify-moments": "popcorn",

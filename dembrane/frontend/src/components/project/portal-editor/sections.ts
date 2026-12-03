@@ -40,20 +40,7 @@ export const SECTIONS: Record<SectionKey, SectionDef> = {
 	about: {
 		options: [
 			{ highlight: "name", key: "ask-name", screen: "form" },
-			{
-				applies: (v) => v.default_conversation_ask_for_participant_name,
-				highlight: "name",
-				key: "name-label",
-				screen: "form",
-			},
 			{ highlight: "tags", key: "tags", screen: "form" },
-			{ highlight: null, key: "auto-titles", screen: "form" },
-			{
-				applies: (v) => v.enable_ai_title_and_tags,
-				highlight: null,
-				key: "title-prompt",
-				screen: "form",
-			},
 			{
 				applies: (_v, f) => f.showAskForEmail,
 				highlight: "notifications",
@@ -146,21 +133,15 @@ export const SECTIONS: Record<SectionKey, SectionDef> = {
 				key: "remind",
 				screen: "recording",
 			},
-			{
-				applies: verifyOn,
-				highlight: "verify-summary",
-				key: "key-terms",
-				screen: "verify-deck",
-			},
 		],
 		screens: ["verify-deck", "recording"],
 	},
 	welcome: {
 		options: [
 			{ highlight: null, key: "language", screen: "landing" },
+			{ highlight: "tutorial", key: "tutorial", screen: "tutorial" },
 			{ highlight: "title", key: "title", screen: "recording" },
 			{ highlight: "description", key: "description", screen: "recording" },
-			{ highlight: "tutorial", key: "tutorial", screen: "tutorial" },
 		],
 		screens: ["landing", "tutorial", "recording"],
 	},

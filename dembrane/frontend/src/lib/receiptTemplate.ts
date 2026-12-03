@@ -16,8 +16,12 @@ export interface ReceiptTemplate {
 export const RECEIPT_KINDS: readonly ReceiptKind[] = [
 	"need",
 	"observation",
+	"distinction",
+	"practice",
 	"idea",
+	"objection",
 	"question",
+	"decision",
 	"todo",
 ];
 export const RECEIPT_PROMPT_MAX = 2000;

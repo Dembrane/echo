@@ -12,26 +12,36 @@ const TONE_COLOR: Record<ChannelTone, string> = {
 
 const WIDTH = 130;
 const MID = 12;
-const POINTS = 26;
+const POINTS = 48;
 
-/** The line for one frame: flat at `amp` 0, a travelling wave as it rises. */
+/**
+ * The line for one frame: flat at `amp` 0, a travelling wave as it rises. A strong
+ * fundamental with four overtones, and a slow swell scaled by `amp` so silence stays flat.
+ * Loud peaks clip to the box.
+ */
 export const splinePath = (amp: number, phase: number): string => {
+	const gain = amp * 13 * (1 + 0.15 * Math.sin(phase * 0.9));
 	let d = `M 0 ${MID}`;
 	for (let i = 1; i <= POINTS; i++) {
 		const t = i / POINTS;
 		const wave =
-			0.62 * Math.sin(t * 14 + phase) +
-			0.28 * Math.sin(t * 25 - phase * 1.4) +
-			0.1 * Math.cos(t * 37 + phase * 0.7);
-		const y = MID + Math.sin(t * Math.PI) * amp * 8.5 * wave;
+			0.55 * Math.sin(t * 9 + phase) +
+			0.25 * Math.sin(t * 16 - phase * 1.3) +
+			0.15 * Math.sin(t * 24 + phase * 0.6) +
+			0.1 * Math.cos(t * 33 - phase * 1.9) +
+			0.07 * Math.sin(t * 43 + phase * 2.4);
+		const y = Math.min(
+			MID * 2 - 1,
+			Math.max(1, MID + Math.sin(t * Math.PI) * gain * wave),
+		);
 		d += ` L ${(t * WIDTH).toFixed(1)} ${y.toFixed(1)}`;
 	}
 	return d;
 };
 
-/** The bar meter's curve and gain: a level of 0.25 fills the line. */
+/** The bar meter's curve, with more gain so a quiet voice shows: 0.11 and up fills the line. */
 const targetOf = (level: number) =>
-	Math.min(1, Math.max(0, Math.sqrt(Math.max(0, level)) * 2));
+	Math.min(1, Math.max(0, Math.sqrt(Math.max(0, level)) * 3));
 
 const FLAT = splinePath(0, 0);
 
@@ -77,8 +87,11 @@ export const LiveSpline = ({
 
 		let frame = 0;
 		const tick = () => {
-			amp.current += (targetOf(levelRef.current()) - amp.current) * 0.18;
-			phase.current += 0.08 + 0.26 * amp.current;
+			// Rises fast and falls slowly, so a quiet voice still shows.
+			const target = targetOf(levelRef.current());
+			amp.current +=
+				(target - amp.current) * (target > amp.current ? 0.4 : 0.12);
+			phase.current += 0.1 + 0.32 * amp.current;
 			draw();
 			frame = requestAnimationFrame(tick);
 		};

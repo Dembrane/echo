@@ -1167,12 +1167,28 @@ msgid "verify.receipt.kind.observation"
 msgstr "Postřeh"
 
 #. js-lingui-explicit-id
+msgid "verify.receipt.kind.distinction"
+msgstr "Rozlišení"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.practice"
+msgstr "Postup"
+
+#. js-lingui-explicit-id
 msgid "verify.receipt.kind.idea"
 msgstr "Nápad"
 
 #. js-lingui-explicit-id
+msgid "verify.receipt.kind.objection"
+msgstr "Námitka"
+
+#. js-lingui-explicit-id
 msgid "verify.receipt.kind.question"
 msgstr "Otázka"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.decision"
+msgstr "Rozhodnutí"
 
 #. js-lingui-explicit-id
 msgid "verify.receipt.kind.todo"

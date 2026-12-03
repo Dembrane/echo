@@ -1431,12 +1431,16 @@ msgstr "Een openbare pagina vraagt om een hoger abonnement. Zet Openbare pagina 
 msgid "A question"
 msgstr "Een vraag"
 
+#: src/portal/preview/fixtures.ts:60
+msgid "A quiet park is not an empty park"
+msgstr "Een rustig park is geen leeg park"
+
 #: src/components/report/UpdateReportModalButton.tsx:237
 #: src/components/report/CreateReportForm.tsx:152
 msgid "A report is already being generated for this project. Please wait for it to complete."
 msgstr "Er wordt al een rapport gegenereerd voor dit project. Wacht tot het klaar is."
 
-#: src/portal/preview/fixtures.ts:56
+#: src/portal/preview/fixtures.ts:68
 msgid "A safe crossing near the school"
 msgstr "Een veilige oversteekplaats bij de school"
 
@@ -1497,7 +1501,7 @@ msgstr "Een titel en ondertitel voor het aftellen."
 msgid "A typo"
 msgstr "Een typfout"
 
-#: src/portal/preview/fixtures.ts:66
+#: src/portal/preview/fixtures.ts:64
 msgid "A weekly market on the square"
 msgstr "Een wekelijkse markt op het plein"
 
@@ -1733,7 +1737,7 @@ msgstr "Activiteit"
 #: src/routes/organisation/OrganisationRoute.tsx:2106
 #: src/routes/organisation/OrganisationRoute.tsx:2119
 #: src/routes/organisation/OrganisationRoute.tsx:2142
-#: src/portal/routes/ParticipantPostConversation.tsx:235
+#: src/portal/routes/ParticipantPostConversation.tsx:284
 #: src/components/chat/TagsUpdateSuggestionCard.tsx:185
 #: src/components/billing/BillingManager.tsx:1392
 msgid "Add"
@@ -1929,7 +1933,7 @@ msgstr "{granted} mensen toegevoegd"
 msgid "Added by a host"
 msgstr "Toegevoegd door een host"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:244
+#: src/portal/routes/ParticipantPostConversation.tsx:293
 msgid "Added emails"
 msgstr "Toegevoegde e-mails"
 
@@ -2763,7 +2767,7 @@ msgstr "Vraag deelnemers om hun naam"
 msgid "ask the assistant"
 msgstr "de assistent iets vragen"
 
-#: src/portal/preview/fixtures.ts:76
+#: src/portal/preview/fixtures.ts:88
 msgid "Ask the council about the bus times"
 msgstr "Vraag de gemeente naar de bustijden"
 
@@ -3227,7 +3231,7 @@ msgstr "Bugfixes"
 msgid "Build custom dashboards with real-time conversation data"
 msgstr "Aangepaste dashboards bouwen met realtime conversatiegegevens"
 
-#: src/portal/preview/fixtures.ts:132
+#: src/portal/preview/fixtures.ts:145
 msgid "Buses for the north"
 msgstr "Bussen naar het noorden"
 
@@ -3330,7 +3334,7 @@ msgid "Cancel"
 msgstr "Annuleren"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptItem.tsx:156
+#: src/portal/components/verify/ReceiptItem.tsx:164
 #: src/portal/components/verify/ReceiptDock.tsx:132
 msgid "participant.receipt.action.cancel"
 msgstr "Annuleren"
@@ -3669,7 +3673,7 @@ msgid "Check failed"
 msgstr "Controle mislukt"
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:661
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:673
 msgid "participant.channel.alert.check_mic"
 msgstr "Microfoon controleren"
 
@@ -3684,6 +3688,7 @@ msgstr "Controleer microfoontoegang"
 
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx:103
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:833
 msgid "participant.button.verify_prompt.check_receipt"
 msgstr "Overzicht controleren"
 
@@ -3722,7 +3727,7 @@ msgid "Checked {checkedAgo}. Nothing new since your last conversation. Updated {
 msgstr "Gecontroleerd {checkedAgo}. Niets nieuws sinds je laatste gesprek. Bijgewerkt {updatedAgo}."
 
 #. js-lingui-explicit-id
-#: src/portal/routes/ParticipantSharedReceipt.tsx:29
+#: src/portal/routes/ParticipantSharedReceipt.tsx:51
 msgid "participant.receipt.read_only"
 msgstr "Gecontroleerd door de tafel · Alleen-lezen"
 
@@ -3929,6 +3934,10 @@ msgstr "Sluiten"
 #: src/components/release/ReleaseVideoModal.tsx:320
 msgid "Close and go to dembrane"
 msgstr "Sluiten en naar dembrane"
+
+#: src/portal/preview/fixtures.ts:56
+msgid "Close the street to cars on Sundays"
+msgstr "Sluit de straat op zondag af voor auto's"
 
 #: src/lib/tiers.ts:106
 msgid "Cloud Act Safe"
@@ -4160,7 +4169,7 @@ msgid "Connection unhealthy"
 msgstr "Verbinding ongezond"
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:677
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:689
 msgid "participant.channel.alert.unstable"
 msgstr "Verbinding instabiel. We blijven opnemen."
 
@@ -4914,6 +4923,10 @@ msgstr "Datumbereik"
 msgid "Dates that work, context, anything else"
 msgstr "Data die passen, context, alles wat verder relevant is"
 
+#: src/portal/components/verify/receiptLabels.ts:51
+msgid "Decision"
+msgstr "Besluit"
+
 #: src/routes/invite/MyInvitesRoute.tsx:80
 #: src/routes/invite/MyInvitesRoute.tsx:236
 #: src/components/workspace/SupportAccessSection.tsx:175
@@ -5291,7 +5304,7 @@ msgid "Discoverable in this organisation"
 msgstr "Vindbaar in deze organisatie"
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:682
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:694
 msgid "participant.channel.alert.dismiss"
 msgstr "Sluiten"
 
@@ -5332,6 +5345,10 @@ msgstr "Ongelijke verbindingen: {0}"
 msgid "Distilling core idea…"
 msgstr "Kernidee wordt gedestilleerd…"
 
+#: src/portal/components/verify/receiptLabels.ts:41
+msgid "Distinction"
+msgstr "Onderscheid"
+
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:816
 msgid "Do I need this?"
 msgstr "Ben ik dit nodig?"
@@ -5340,7 +5357,7 @@ msgstr "Ben ik dit nodig?"
 msgid "Do you plan to use dembrane in health, education, recruitment, critical infrastructure management, law enforcement or justice contexts?"
 msgstr "Ben je van plan dembrane te gebruiken in de zorg, het onderwijs, werving, het beheer van kritieke infrastructuur, rechtshandhaving of de rechtspraak?"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:210
+#: src/portal/routes/ParticipantPostConversation.tsx:259
 msgid "Do you want to stay in the loop?"
 msgstr "Wil je op de hoogte blijven?"
 
@@ -5368,6 +5385,7 @@ msgid "Does not update on its own. Updated {updatedAgo}."
 msgstr "Wordt niet vanzelf bijgewerkt. Bijgewerkt {updatedAgo}."
 
 #: src/routes/onboarding/OnboardingRoute.tsx:674
+#: src/portal/routes/ParticipantPostConversation.tsx:435
 #: src/components/invite/InviteModal.tsx:809
 #: src/components/conversation/ConversationsMiniList.tsx:108
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx:574
@@ -5570,7 +5588,8 @@ msgstr "Makkelijker afspelen"
 msgid "Easier-to-read transcripts"
 msgstr "Beter leesbare transcripten"
 
-#: src/portal/components/verify/ReceiptItem.tsx:205
+#: src/portal/routes/ParticipantPostConversation.tsx:435
+#: src/portal/components/verify/ReceiptItem.tsx:215
 #: src/portal/components/verify/ReceiptDock.tsx:83
 #: src/portal/components/verify/ReceiptCard.tsx:106
 #: src/components/results/curate/RowTools.tsx:290
@@ -5719,7 +5738,7 @@ msgstr "E-mailverificatie | dembrane"
 msgid "error.action.contact_admin"
 msgstr "E-mail je beheerder"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:219
+#: src/portal/routes/ParticipantPostConversation.tsx:268
 msgid "email@work.com"
 msgstr "email@werk.com"
 
@@ -5994,7 +6013,7 @@ msgstr "Bewijs"
 msgid "Evidenced connections"
 msgstr "Onderbouwde verbindingen"
 
-#: src/portal/preview/fixtures.ts:156
+#: src/portal/preview/fixtures.ts:169
 msgid "Example answer"
 msgstr "Voorbeeldantwoord"
 
@@ -6035,8 +6054,9 @@ msgid "Expiring soon"
 msgstr "Verloopt binnenkort"
 
 #. js-lingui-explicit-id
-#: src/portal/preview/PreviewScreens.tsx:84
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:638
+#: src/portal/preview/PreviewScreens.tsx:92
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:639
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:837
 msgid "participant.lens.explore"
 msgstr "Explore"
 
@@ -6180,7 +6200,7 @@ msgid "Failed to delete response"
 msgstr "Fout bij het verwijderen van de reactie"
 
 #: src/portal/components/conversation/text/ParticipantConversationText.tsx:117
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:454
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:455
 msgid "Failed to finish conversation. Please try again."
 msgstr "Fout bij het voltooien van het gesprek. Probeer het opnieuw."
 
@@ -6215,7 +6235,7 @@ msgstr "Fout bij het markeren van de melding als gelezen"
 msgid "Failed to mark announcement as unread"
 msgstr "Aankondiging als ongelezen markeren mislukt"
 
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:518
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:519
 msgid "Failed to reconnect. Please try reloading the page."
 msgstr "Opnieuw verbinden mislukt. Probeer de pagina opnieuw te laden."
 
@@ -6243,7 +6263,7 @@ msgstr "Opnieuw plannen mislukt. Kies een tijdstip verder in de toekomst en prob
 msgid "Failed to retranscribe conversation. Please try again."
 msgstr "Fout bij het hertranscriptie van het gesprek. Probeer het opnieuw."
 
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:309
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:310
 msgid "Failed to stop recording on device change. Please try again."
 msgstr "Fout bij het stoppen van de opname bij wijziging van het apparaat. Probeer het opnieuw."
 
@@ -6409,7 +6429,7 @@ msgid "participant.button.stop.finish"
 msgstr "Afronden"
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:802
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:814
 msgid "participant.button.finish"
 msgstr "Voltooien"
 
@@ -7176,6 +7196,10 @@ msgstr "Ik heb het canvas toegepast."
 msgid "I applied the goal."
 msgstr "Ik heb het doel toegepast."
 
+#: src/portal/preview/fixtures.ts:73
+msgid "I do not want to lose the trees for cars."
+msgstr "Ik wil de bomen niet kwijt voor auto's."
+
 #: src/components/pricing/questions.ts:198
 msgid "I have lots of big events coming up"
 msgstr "Ik heb binnenkort veel grote evenementen"
@@ -7213,7 +7237,7 @@ msgstr "IBAN"
 msgid "ID"
 msgstr "ID"
 
-#: src/portal/components/verify/receiptLabels.ts:32
+#: src/portal/components/verify/receiptLabels.ts:45
 #: src/features/support/parts.tsx:108
 msgid "Idea"
 msgstr "Idee"
@@ -7614,7 +7638,7 @@ msgstr "Misschien is hij verlopen. Je bent hier nog steeds ingelogd met je eigen
 msgid "It will send you back to {0}."
 msgstr "Je wordt teruggestuurd naar {0}."
 
-#: src/portal/preview/fixtures.ts:67
+#: src/portal/preview/fixtures.ts:65
 msgid "It would bring people out of their houses."
 msgstr "Het zou mensen weer buiten de deur brengen."
 
@@ -7778,7 +7802,7 @@ msgid "Just you. Share with specific people."
 msgstr "Alleen jij. Deel met specifieke mensen."
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptItem.tsx:169
+#: src/portal/components/verify/ReceiptItem.tsx:177
 #: src/portal/components/verify/ReceiptDock.tsx:100
 #: src/portal/components/verify/ReceiptCard.tsx:93
 msgid "participant.receipt.action.keep"
@@ -8005,7 +8029,7 @@ msgid "Leave now"
 msgstr "Nu verlaten"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptItem.tsx:193
+#: src/portal/components/verify/ReceiptItem.tsx:203
 #: src/portal/components/verify/ReceiptDock.tsx:62
 #: src/portal/components/verify/ReceiptCard.tsx:99
 msgid "participant.receipt.action.leave_out"
@@ -8151,8 +8175,8 @@ msgid "List the conversations in this project."
 msgstr "Toon de gesprekken in dit project."
 
 #. js-lingui-explicit-id
-#: src/portal/preview/PreviewScreens.tsx:78
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:632
+#: src/portal/preview/PreviewScreens.tsx:86
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:633
 msgid "participant.lens.listen"
 msgstr "Luisteren"
 
@@ -8845,6 +8869,10 @@ msgstr "Betrouwbaarder anonimiseren en opnemen"
 msgid "More options"
 msgstr "Meer opties"
 
+#: src/portal/preview/fixtures.ts:72
+msgid "More parking takes space from the trees"
+msgstr "Meer parkeerplekken gaan ten koste van de bomen"
+
 #: src/components/release/releaseHistory.ts:194
 msgid "More reliable conversation summaries"
 msgstr "Betrouwbaardere gesprekssamenvattingen"
@@ -9056,7 +9084,7 @@ msgstr "Namen op de legenda"
 msgid "Narratives (English)"
 msgstr "Verhaallijnen (Engels)"
 
-#: src/portal/components/verify/receiptLabels.ts:28
+#: src/portal/components/verify/receiptLabels.ts:37
 msgid "Need"
 msgstr "Behoefte"
 
@@ -9090,6 +9118,10 @@ msgstr "Aantrekking buurnodes: {0}"
 #: src/components/map/panels/ArgumentAccordion.tsx:243
 msgid "Neighbours in the tree"
 msgstr "Buren in de boom"
+
+#: src/portal/preview/fixtures.ts:80
+msgid "Neighbours share one lawnmower"
+msgstr "Buren delen één grasmaaier"
 
 #: src/components/map/attributes.ts:347
 #: src/components/map/panels/shared.tsx:40
@@ -9467,7 +9499,7 @@ msgid "No methodologies yet."
 msgstr "Nog geen methodologieën."
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:657
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:669
 msgid "participant.channel.alert.mic_silent"
 msgstr "Geen microfoongeluid gedetecteerd."
 
@@ -9779,7 +9811,7 @@ msgstr "Nr."
 msgid "Nobody by email"
 msgstr "Niemand per e-mail"
 
-#: src/portal/preview/fixtures.ts:72
+#: src/portal/preview/fixtures.ts:85
 msgid "Nobody seems to know who to call."
 msgstr "Niemand lijkt te weten wie je moet bellen."
 
@@ -9833,7 +9865,7 @@ msgid "participant.ai_unavailable"
 msgstr "Nu niet beschikbaar"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptSection.tsx:79
+#: src/portal/components/verify/ReceiptSection.tsx:91
 msgid "participant.receipt.not_checked.title"
 msgstr "Nog niet gecontroleerd"
 
@@ -9897,7 +9929,7 @@ msgid "Not renewing"
 msgstr "Wordt niet verlengd"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptItem.tsx:83
+#: src/portal/components/verify/ReceiptItem.tsx:81
 #: src/portal/components/verify/ReceiptCard.tsx:197
 msgid "participant.receipt.card.not_said"
 msgstr "Nog niet gezegd"
@@ -10028,7 +10060,11 @@ msgstr "Er wacht niets op jou."
 msgid "Number, subject, organisation, email"
 msgstr "Nummer, onderwerp, organisatie, e-mail"
 
-#: src/portal/components/verify/receiptLabels.ts:30
+#: src/portal/components/verify/receiptLabels.ts:47
+msgid "Objection"
+msgstr "Bezwaar"
+
+#: src/portal/components/verify/receiptLabels.ts:39
 msgid "Observation"
 msgstr "Observatie"
 
@@ -11126,7 +11162,7 @@ msgstr "Controleer uw invoer voor fouten."
 msgid "Please enable participation to enable sharing"
 msgstr "Schakel deelneming in om delen mogelijk te maken"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:133
+#: src/portal/routes/ParticipantPostConversation.tsx:162
 msgid "Please enter a valid email."
 msgstr "Voer een geldig e-mailadres in."
 
@@ -11134,7 +11170,7 @@ msgstr "Voer een geldig e-mailadres in."
 msgid "Please log in to continue."
 msgstr "Log in om door te gaan."
 
-#: src/portal/components/conversation/ConversationMessages.tsx:162
+#: src/portal/components/conversation/ConversationMessages.tsx:164
 msgid ""
 "Please record your response by clicking the \"Record\" button below. You may also choose to respond in text by clicking the text icon.\n"
 "**Please keep this screen lit up**\n"
@@ -11144,7 +11180,7 @@ msgstr ""
 "**Houd dit scherm verlicht**\n"
 "(vergrendeld scherm = geen opname)"
 
-#: src/portal/components/conversation/ConversationMessages.tsx:158
+#: src/portal/components/conversation/ConversationMessages.tsx:160
 msgid ""
 "Please record your response by clicking the \"Record\" button below. You may also choose to respond in text by clicking the text icon.\n"
 "**Please keep this screen lit up**\n"
@@ -11156,11 +11192,11 @@ msgstr ""
 "(vergrendeld scherm = geen opname).\n"
 "Je transcriptie wordt geanonimiseerd en je host kan niet naar je opname luisteren."
 
-#: src/portal/components/conversation/ConversationMessages.tsx:156
+#: src/portal/components/conversation/ConversationMessages.tsx:158
 msgid "Please type your response in the box below. You may also choose to record your response by clicking the microphone icon."
 msgstr "Typ je reactie in het vak hieronder. Je kunt je reactie ook opnemen door op het microfoonicoon te klikken."
 
-#: src/portal/components/conversation/ConversationMessages.tsx:154
+#: src/portal/components/conversation/ConversationMessages.tsx:156
 msgid ""
 "Please type your response in the box below. You may also choose to record your response by clicking the microphone icon.\n"
 "This transcript will be anonymized."
@@ -11187,6 +11223,7 @@ msgstr "Slecht antwoord"
 #: src/routes/project/present/blockLabel.ts:7
 #: src/routes/project/library/LibraryRoute.tsx:95
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx:406
+#: src/portal/routes/ParticipantSharedReceipt.tsx:38
 #: src/features/sidebar/views/project/ProjectHomeView.tsx:144
 #: src/components/results/ResultsList.tsx:44
 #: src/components/results/curate/CurateTabs.tsx:11
@@ -11198,8 +11235,7 @@ msgid "Popcorn"
 msgstr "Popcorn"
 
 #. js-lingui-explicit-id
-#: src/portal/routes/ParticipantSharedReceipt.tsx:84
-#: src/portal/components/verify/ReceiptItem.tsx:35
+#: src/portal/routes/ParticipantSharedReceipt.tsx:34
 msgid "participant.receipt.popcorn_kicker"
 msgstr "Popcorn · {kind}"
 
@@ -11231,9 +11267,9 @@ msgstr "Popcorn klaar om {ready}"
 msgid "Popcorn shows a room its own words while it is still talking: live slides from this project's conversations, for a big screen. It is early, and you can turn it off again in the project settings."
 msgstr "Popcorn laat een zaal haar eigen woorden zien terwijl er nog gepraat wordt: live dia's van de gesprekken van dit project, voor een groot scherm. Het is nog vroeg, en je kunt het weer uitschakelen in de projectinstellingen."
 
-#: src/portal/routes/ParticipantSharedReceipt.tsx:190
-#: src/portal/components/verify/receiptLabels.ts:67
-#: src/portal/components/verify/ReceiptSection.tsx:71
+#: src/portal/routes/ParticipantSharedReceipt.tsx:208
+#: src/portal/components/verify/receiptLabels.ts:84
+#: src/portal/components/verify/ReceiptSection.tsx:83
 msgid "Popcorns"
 msgstr "Popcorns"
 
@@ -11295,6 +11331,10 @@ msgstr "Postcode"
 #: src/components/common/Logo.tsx:50
 msgid "PR #{number}"
 msgstr "PR #{number}"
+
+#: src/portal/components/verify/receiptLabels.ts:43
+msgid "Practice"
+msgstr "Gewoonte"
 
 #: src/components/chat/InsightNoteCard.tsx:21
 msgid "praise"
@@ -11388,6 +11428,7 @@ msgstr "Druk op Enter om toe te voegen. Scheid meerdere begrippen met komma's."
 msgid "Preview"
 msgstr "Voorbeeld"
 
+#: src/portal/components/settings/ParticipantSettingsModal.tsx:28
 #: src/components/layout/Footer.tsx:21
 msgid "Preview of PR #{number}"
 msgstr "Voorbeeld van PR #{number}"
@@ -11727,7 +11768,7 @@ msgid "Put {name} on dembrane-managed billing at the {tier} tier? No automatic M
 msgstr "{name} op facturatie beheerd door dembrane zetten, op het {tier}-niveau? Geen automatische afschrijvingen via Mollie en niets dat automatisch verloopt."
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptItem.tsx:181
+#: src/portal/components/verify/ReceiptItem.tsx:189
 msgid "participant.receipt.action.put_back"
 msgstr "Terugzetten"
 
@@ -11736,7 +11777,7 @@ msgstr "Terugzetten"
 msgid "QR code"
 msgstr "QR-code"
 
-#: src/portal/components/verify/receiptLabels.ts:34
+#: src/portal/components/verify/receiptLabels.ts:49
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:171
 msgid "Question"
 msgstr "Vraag"
@@ -11760,6 +11801,10 @@ msgstr "Snelstart is nu het eerste sjabloon: een leeg project dat je zelf inrich
 #: src/components/release/releases.ts:61
 msgid "Quicker ways to start"
 msgstr "Sneller aan de slag"
+
+#: src/portal/preview/fixtures.ts:61
+msgid "Quiet does not mean nobody uses it."
+msgstr "Rustig betekent niet dat niemand er gebruik van maakt."
 
 #: src/components/map/panels/DetailsSheet.tsx:506
 #: src/components/map/panels/ArgumentAccordion.tsx:279
@@ -11922,8 +11967,8 @@ msgid "Ready"
 msgstr "Klaar"
 
 #. js-lingui-explicit-id
-#: src/portal/preview/PreviewScreens.tsx:94
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:647
+#: src/portal/preview/PreviewScreens.tsx:102
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:648
 msgid "participant.lens.ready"
 msgstr "Klaar"
 
@@ -11951,7 +11996,7 @@ msgid "Receipt"
 msgstr "Overzicht"
 
 #. js-lingui-explicit-id
-#: src/portal/routes/ParticipantSharedReceipt.tsx:60
+#: src/portal/routes/ParticipantSharedReceipt.tsx:82
 msgid "participant.receipt.save.copied"
 msgstr "Overzicht gekopieerd"
 
@@ -12008,7 +12053,7 @@ msgstr "Opnieuw verbinden"
 
 #. js-lingui-explicit-id
 #: src/portal/components/frame/PortalChannel.tsx:147
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:778
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:790
 msgid "participant.button.record"
 msgstr "Opname starten"
 
@@ -12019,7 +12064,7 @@ msgid "Record a voice message"
 msgstr "Spraakbericht opnemen"
 
 #. js-lingui-explicit-id
-#: src/portal/routes/ParticipantPostConversation.tsx:366
+#: src/portal/routes/ParticipantPostConversation.tsx:462
 msgid "participant.finish.record_another"
 msgstr "Nog een opnemen"
 
@@ -12032,7 +12077,7 @@ msgid "Record in every project"
 msgstr "Opnemen in elk project"
 
 #. js-lingui-explicit-id
-#: src/portal/routes/ParticipantSharedReceipt.tsx:213
+#: src/portal/routes/ParticipantSharedReceipt.tsx:231
 msgid "participant.receipt.shared.record_own"
 msgstr "Neem je eigen gesprek op"
 
@@ -12292,7 +12337,7 @@ msgstr "Toegang intrekken"
 msgid "Remove avatar"
 msgstr "Avatar verwijderen"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:250
+#: src/portal/routes/ParticipantPostConversation.tsx:299
 msgid "Remove email"
 msgstr "E-mail verwijderen"
 
@@ -13006,13 +13051,13 @@ msgid "Save"
 msgstr "Opslaan"
 
 #. js-lingui-explicit-id
-#: src/portal/routes/ParticipantSharedReceipt.tsx:172
-#: src/portal/routes/ParticipantPostConversation.tsx:340
+#: src/portal/routes/ParticipantSharedReceipt.tsx:190
+#: src/portal/routes/ParticipantPostConversation.tsx:400
 msgid "participant.receipt.save"
 msgstr "Opslaan"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptItem.tsx:147
+#: src/portal/components/verify/ReceiptItem.tsx:155
 #: src/portal/components/verify/ReceiptDock.tsx:141
 msgid "participant.receipt.action.save"
 msgstr "Opslaan"
@@ -13657,13 +13702,14 @@ msgid "Session name"
 msgstr "Sessienaam"
 
 #. js-lingui-explicit-id
-#: src/portal/routes/ParticipantPostConversation.tsx:353
+#: src/portal/routes/ParticipantPostConversation.tsx:413
+#: src/portal/routes/ParticipantPostConversation.tsx:449
 #: src/portal/components/verify/ReceiptShareTray.tsx:138
 msgid "participant.receipt.share.session_qr"
 msgstr "Sessie-QR"
 
 #. js-lingui-explicit-id
-#: src/portal/components/settings/ParticipantSettingsModal.tsx:46
+#: src/portal/components/settings/ParticipantSettingsModal.tsx:64
 msgid "participant.settings.session_qr"
 msgstr "Sessie-QR"
 
@@ -13780,7 +13826,7 @@ msgid "Settings"
 msgstr "Instellingen"
 
 #. js-lingui-explicit-id
-#: src/portal/components/settings/ParticipantSettingsModal.tsx:25
+#: src/portal/components/settings/ParticipantSettingsModal.tsx:43
 msgid "participant.settings.modal.title"
 msgstr "Instellingen"
 
@@ -13810,7 +13856,7 @@ msgid "Shape how participants verify outcomes"
 msgstr "Bepaal hoe deelnemers uitkomsten verifiëren"
 
 #. js-lingui-explicit-id
-#: src/portal/routes/ParticipantPostConversation.tsx:332
+#: src/portal/routes/ParticipantPostConversation.tsx:386
 msgid "participant.receipt.share"
 msgstr "Delen"
 
@@ -13861,7 +13907,7 @@ msgstr "Delen met hele werkruimte"
 msgid "Share with workspace"
 msgstr "Deel met werkruimte"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:213
+#: src/portal/routes/ParticipantPostConversation.tsx:262
 msgid "Share your details here"
 msgstr "Deel je gegevens hier"
 
@@ -14266,7 +14312,7 @@ msgstr "Iemand heeft dit herschreven"
 msgid "Someone reworded this after you did. Their words stand. Open it to read them"
 msgstr "Iemand heeft dit na jou herschreven. Hun woorden blijven staan. Open het om ze te lezen"
 
-#: src/portal/preview/fixtures.ts:77
+#: src/portal/preview/fixtures.ts:89
 msgid "Someone should just write to them."
 msgstr "Iemand zou ze gewoon moeten schrijven."
 
@@ -14331,7 +14377,7 @@ msgstr "Er ging iets mis dat we moeten oplossen. Neem contact op met support, da
 msgid "Something went wrong while transcribing. Try again."
 msgstr "Er ging iets mis tijdens het transcriberen. Probeer het opnieuw."
 
-#: src/portal/components/conversation/ConversationMessages.tsx:127
+#: src/portal/components/conversation/ConversationMessages.tsx:131
 msgid "Something went wrong with the conversation. Please try refreshing the page or contact support if the issue persists"
 msgstr "Er ging iets mis met het gesprek. Probeer het alstublieft opnieuw of neem contact op met de ondersteuning als het probleem blijft bestaan"
 
@@ -14716,7 +14762,7 @@ msgstr "Sterk wachtwoord"
 msgid "Subject"
 msgstr "Onderwerp"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:283
+#: src/portal/routes/ParticipantPostConversation.tsx:332
 msgid "Submit"
 msgstr "Stuur in"
 
@@ -14822,9 +14868,9 @@ msgid "Summarize this interview into a shareable article"
 msgstr "Vat dit interview samen in een artikel dat je kunt delen"
 
 #: src/routes/project/conversation/ProjectConversationRoute.tsx:354
-#: src/portal/preview/fixtures.ts:142
-#: src/portal/components/verify/receiptLabels.ts:49
-#: src/portal/components/verify/receiptLabels.ts:63
+#: src/portal/preview/fixtures.ts:155
+#: src/portal/components/verify/receiptLabels.ts:66
+#: src/portal/components/verify/receiptLabels.ts:80
 #: src/components/conversation/ConversationEdit.tsx:509
 msgid "Summary"
 msgstr "Samenvatting"
@@ -14951,7 +14997,7 @@ msgstr "Overzetten naar self-serve"
 msgid "Switch to self-serve billing"
 msgstr "Overzetten naar self-serve facturering"
 
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:785
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:797
 msgid "Switch to text"
 msgstr "Overschakelen naar tekst"
 
@@ -15151,11 +15197,11 @@ msgstr "Tekst"
 msgid "Text contributions and follow-up forms."
 msgstr "Tekstbijdragen en vervolgformulieren."
 
-#: src/portal/routes/ParticipantPostConversation.tsx:187
+#: src/portal/routes/ParticipantPostConversation.tsx:224
 msgid "Thank you for participating!"
 msgstr "Dank je wel voor je deelname!"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:292
+#: src/portal/routes/ParticipantPostConversation.tsx:341
 msgid "Thank you!"
 msgstr "Bedankt!"
 
@@ -15273,7 +15319,7 @@ msgstr "De audiospeler blijft in beeld terwijl je scrolt, zodat je kunt luistere
 msgid "The budget counted {exact} this period; the cost column covers every call this month."
 msgstr "Het budget telde deze periode {exact} mee; de kostenkolom omvat elke aanroep van deze maand."
 
-#: src/portal/preview/fixtures.ts:61
+#: src/portal/preview/fixtures.ts:76
 msgid "The bus stop has no shelter"
 msgstr "De bushalte heeft geen afdak"
 
@@ -15737,7 +15783,7 @@ msgid "There was no speech in that recording."
 msgstr "Er zat geen spraak in die opname."
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptSection.tsx:84
+#: src/portal/components/verify/ReceiptSection.tsx:96
 msgid "participant.receipt.not_checked.hint"
 msgstr "Deze worden weggelaten, tenzij je ze behoudt."
 
@@ -15867,7 +15913,7 @@ msgstr "Deze implementatie toont maximaal {applied} randen."
 msgid "This deployment shows up to {applied} nodes."
 msgstr "Deze implementatie toont maximaal {applied} knooppunten."
 
-#: src/portal/routes/ParticipantPostConversation.tsx:129
+#: src/portal/routes/ParticipantPostConversation.tsx:158
 msgid "This email is already in the list."
 msgstr "Deze e-mail is al in de lijst."
 
@@ -16128,7 +16174,7 @@ msgid "This puts the account on dembrane-managed billing: no automatic Mollie ch
 msgstr "Hiermee zet je het account op facturering die dembrane beheert: geen automatische Mollie-afschrijvingen en geen automatisch verlopen."
 
 #. js-lingui-explicit-id
-#: src/portal/routes/ParticipantSharedReceipt.tsx:149
+#: src/portal/routes/ParticipantSharedReceipt.tsx:167
 msgid "participant.receipt.shared.unavailable"
 msgstr "Dit overzicht is niet beschikbaar."
 
@@ -16215,6 +16261,10 @@ msgstr "De rol van deze belanghebbende"
 #: src/components/auth/utils/errorUtils.ts:120
 msgid "This took too long. Try again."
 msgstr "Dit duurde te lang. Probeer het opnieuw."
+
+#: src/portal/components/conversation/ConversationMessages.tsx:146
+msgid "This transcript will be anonymized."
+msgstr "Dit transcript wordt geanonimiseerd."
 
 #: src/components/chat/CustomVerificationTopicSuggestionCard.tsx:97
 msgid "This verification prompt is added to your project."
@@ -16351,7 +16401,7 @@ msgstr "Tijdstempel"
 msgid "Timestamps and duration"
 msgstr "Tijdstempels en duur"
 
-#: src/portal/components/conversation/ConversationMessages.tsx:119
+#: src/portal/components/conversation/ConversationMessages.tsx:123
 msgid "Tip"
 msgstr "Tip"
 
@@ -16363,8 +16413,8 @@ msgstr "Tip: Gebruik de afspeelknop (▶) om een testpayload naar je webhook te 
 msgid "Tip: You can also create a template from any chat message you send, or duplicate an existing template."
 msgstr "Tip: U kunt ook een sjabloon maken van elk chatbericht dat u verstuurt, of een bestaand sjabloon dupliceren."
 
-#: src/portal/components/verify/receiptLabels.ts:47
-#: src/portal/components/verify/receiptLabels.ts:61
+#: src/portal/components/verify/receiptLabels.ts:64
+#: src/portal/components/verify/receiptLabels.ts:78
 #: src/components/popcorn/PopcornVoiceSection.tsx:156
 #: src/components/conversation/ConversationEdit.tsx:436
 msgid "Title"
@@ -16399,7 +16449,7 @@ msgstr "Aan"
 msgid "To assign a new tag, please create it first in the portal settings."
 msgstr "Om een nieuwe tag toe te wijzen, maak je deze eerst aan in de portalinstellingen."
 
-#: src/portal/components/verify/receiptLabels.ts:36
+#: src/portal/components/verify/receiptLabels.ts:53
 msgid "To do"
 msgstr "Te doen"
 
@@ -17485,8 +17535,8 @@ msgid "Verified artifacts"
 msgstr "Geverifieerde artefacten"
 
 #. js-lingui-explicit-id
-#: src/portal/preview/PreviewScreens.tsx:96
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:650
+#: src/portal/preview/PreviewScreens.tsx:104
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:651
 msgid "participant.lens.verify"
 msgstr "Verify"
 
@@ -17553,7 +17603,7 @@ msgstr "Recepten bekijken"
 msgid "View results"
 msgstr "Resultaten bekijken"
 
-#: src/portal/components/conversation/ConversationMessages.tsx:219
+#: src/portal/components/conversation/ConversationMessages.tsx:223
 msgid "View your responses"
 msgstr "Bekijk je reacties"
 
@@ -17679,6 +17729,10 @@ msgstr "Volg live opnames, transcriptievoortgang en fouten in dit project terwij
 msgid "Watch the walkthrough for an introduction to organisations, workspaces and projects."
 msgstr "Bekijk de video voor een introductie tot organisaties, workspaces en projecten."
 
+#: src/portal/preview/fixtures.ts:57
+msgid "We all agreed to try it this summer."
+msgstr "We hebben allemaal afgesproken om het deze zomer te proberen."
+
 #: src/features/support/SupportRoute.tsx:179
 msgid "We answer here and email you when we do."
 msgstr "We antwoorden hier en mailen je zodra we dat doen."
@@ -17750,7 +17804,7 @@ msgstr "We konden je openstaande uitnodigingen niet laden. Probeer het zo meteen
 msgid "We couldn't update your payment method. Your old one is still active. Please try again."
 msgstr "We konden je betaalmethode niet bijwerken. Je oude methode is nog actief. Probeer het opnieuw."
 
-#: src/portal/preview/fixtures.ts:57
+#: src/portal/preview/fixtures.ts:69
 msgid "We cross there every morning with the children."
 msgstr "We steken daar elke ochtend over met de kinderen."
 
@@ -17765,6 +17819,10 @@ msgstr "We hebben je eerdere versie van dit antwoord ontvangen. Verstuur opnieuw
 #: src/features/support/AskBox.tsx:319
 msgid "We got your earlier version of this ticket. Send again to send this version as a new ticket."
 msgstr "We hebben je eerdere versie van dit ticket ontvangen. Verstuur opnieuw om deze versie als een nieuw ticket te sturen."
+
+#: src/portal/preview/fixtures.ts:81
+msgid "We keep it in my shed and pass the key around."
+msgstr "We bewaren hem in mijn schuur en geven de sleutel door."
 
 #: src/features/support/labels.ts:14
 msgid "We replied"
@@ -17802,7 +17860,7 @@ msgstr "We zetten samen het project op, draaien op de dag zelf met je mee en hel
 msgid "We still couldn't charge your method. Update it and try again."
 msgstr "We konden je methode nog steeds niet belasten. Werk deze bij en probeer het opnieuw."
 
-#: src/portal/routes/ParticipantPostConversation.tsx:303
+#: src/portal/routes/ParticipantPostConversation.tsx:352
 msgid "We will only send you a message if your host generates a report, we never share your details with anyone. You can opt out at any time."
 msgstr "We sturen u alleen een bericht als uw gastgever een rapport genereert, we delen uw gegevens niet met iemand. U kunt op elk moment afmelden."
 
@@ -17863,7 +17921,7 @@ msgstr "Webhooks zijn beschikbaar met een betaald abonnement."
 
 #: src/routes/onboarding/OnboardingRoute.tsx:181
 #: src/routes/auth/Login.tsx:493
-#: src/portal/components/conversation/ConversationMessages.tsx:112
+#: src/portal/components/conversation/ConversationMessages.tsx:115
 #: src/features/sidebar/views/project/ProjectPortalView.tsx:29
 msgid "Welcome"
 msgstr "Welkom"
@@ -18169,7 +18227,7 @@ msgstr "Wie er belang bij heeft, en hoe ze zich tot elkaar verhouden."
 msgid "Who is hosting this project?"
 msgstr "Wie organiseert dit project?"
 
-#: src/portal/preview/fixtures.ts:71
+#: src/portal/preview/fixtures.ts:84
 msgid "Who looks after the new park?"
 msgstr "Wie onderhoudt het nieuwe park?"
 
@@ -18177,8 +18235,8 @@ msgstr "Wie onderhoudt het nieuwe park?"
 msgid "Who on your team holds a current training license. Book a training from your organisation's Training view."
 msgstr "Wie in je team een actuele trainingslicentie heeft. Boek een training via de Training-weergave van je organisatie."
 
-#: src/portal/components/verify/receiptLabels.ts:51
-#: src/portal/components/verify/receiptLabels.ts:65
+#: src/portal/components/verify/receiptLabels.ts:68
+#: src/portal/components/verify/receiptLabels.ts:82
 msgid "Who took part"
 msgstr "Wie er meedeed"
 
@@ -18471,7 +18529,7 @@ msgid "You are not in an organisation yet."
 msgstr "Je zit nog niet in een organisatie."
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:672
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:684
 msgid "participant.channel.alert.offline"
 msgstr "Je bent offline. We blijven opnemen en versturen het zodra je weer verbinding hebt."
 
@@ -18654,11 +18712,11 @@ msgstr "Je hebt een uitnodiging van een collega nodig"
 msgid "You need support access to this workspace to open it."
 msgstr "Je hebt supporttoegang tot deze werkruimte nodig om deze te openen."
 
-#: src/portal/components/conversation/ConversationMessages.tsx:118
+#: src/portal/components/conversation/ConversationMessages.tsx:122
 msgid "You seem to be offline, please check your internet connection"
 msgstr "Je lijkt offline te zijn, controleer je internetverbinding"
 
-#: src/portal/preview/fixtures.ts:62
+#: src/portal/preview/fixtures.ts:77
 msgid "You stand in the rain for twenty minutes."
 msgstr "Je staat twintig minuten in de regen."
 
@@ -18868,7 +18926,7 @@ msgstr "je browser"
 msgid "Your browser is blocking the microphone. Allow access, then try again."
 msgstr "Je browser blokkeert de microfoon. Geef toegang en probeer het opnieuw."
 
-#: src/portal/components/verify/ReceiptSection.tsx:33
+#: src/portal/components/verify/ReceiptSection.tsx:36
 msgid "Your change was not saved. Try again."
 msgstr "Je wijziging is niet opgeslagen. Probeer het opnieuw."
 
@@ -19057,16 +19115,26 @@ msgstr "Je projectcontext is lang, dus de suggesties lezen de eerste 20.000 teke
 msgid "Your projects will appear here. A project holds everything for one topic: the link participants record on, their conversations, and what dembrane makes of them."
 msgstr "Hier komen je projecten. Een project bevat alles voor één onderwerp: de link waarop deelnemers opnemen, hun gesprekken en wat dembrane ervan maakt."
 
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptSection.tsx:77
+msgid "participant.receipt.section.title"
+msgstr "Je overzicht"
+
 #. placeholder {0}: formatElapsed(pending?.durationMs ?? 0)
 #: src/components/pricing/PricingTextInput.tsx:327
 msgid "Your recording, {0}"
 msgstr "Je opname, {0}"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:191
+#. js-lingui-explicit-id
+#: src/portal/routes/ParticipantPostConversation.tsx:229
+msgid "participant.finish.recorded"
+msgstr "Je reactie is opgeslagen."
+
+#: src/portal/routes/ParticipantPostConversation.tsx:235
 msgid "Your response has been recorded. You may now close this tab. You may also share the QR code so others can contribute, or record another conversation."
 msgstr "Je antwoord is opgeslagen. Je kunt dit tabblad sluiten. Je kunt ook de QR-code delen zodat anderen kunnen bijdragen, of nog een gesprek opnemen."
 
-#: src/portal/components/conversation/ConversationMessages.tsx:228
+#: src/portal/components/conversation/ConversationMessages.tsx:232
 msgid "Your responses"
 msgstr "Je reacties"
 

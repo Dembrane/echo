@@ -1796,7 +1796,16 @@ export const getVerificationArtefactById = async (
 // Every receipt route answers the whole view; the cache keeps the one with the higher
 // `seq` (portal/components/verify/receiptRules.ts).
 
-export type ReceiptKind = "need" | "observation" | "idea" | "question" | "todo";
+export type ReceiptKind =
+	| "need"
+	| "observation"
+	| "distinction"
+	| "practice"
+	| "idea"
+	| "objection"
+	| "question"
+	| "decision"
+	| "todo";
 export type ReceiptItemStatus = "pending" | "approved" | "dropped";
 export type ReceiptVersionSource =
 	| "ai_fast"

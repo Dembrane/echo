@@ -4,7 +4,18 @@
  * each pass. `projects` validates it on save; `verify` reads it.
  */
 
-export const RECEIPT_KINDS = ["need", "observation", "idea", "question", "todo"] as const;
+/** The eight Popcorn room kinds, plus todo. */
+export const RECEIPT_KINDS = [
+  "need",
+  "observation",
+  "distinction",
+  "practice",
+  "idea",
+  "objection",
+  "question",
+  "decision",
+  "todo",
+] as const;
 export type ReceiptKind = (typeof RECEIPT_KINDS)[number];
 
 export interface ReceiptTemplateField {
