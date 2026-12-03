@@ -55,7 +55,6 @@ export const UpdateSettings = p.model({
   // Accepted and ignored: org members no longer inherit workspace access.
   inherit_organisation_members: optBool(),
   allow_support_access: optBool(),
-  members_can_offer_support: optBool(),
   legal_basis: p.optional(
     p.nullable(p.literal("client-managed", "consent", "dembrane-events")),
     null,

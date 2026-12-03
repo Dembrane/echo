@@ -30,7 +30,6 @@ type Ws = {
 	name: string;
 	org_name: string;
 	role: string;
-	members_can_offer_support?: boolean;
 };
 const ws = vi.hoisted(() => ({
 	current: null as string | null,
@@ -153,7 +152,8 @@ it("raises a ticket on the current workspace by default", async () => {
 			client: expect.objectContaining({ locale: "en-US" }),
 			id: expect.stringMatching(UUID),
 			kind: "request",
-			offer_access: false,
+			// Beta's admin: support access is on unless they untick it.
+			offer_access: true,
 			page_url: `${window.location.origin}/en-US/w/ws-b/projects`,
 			subject: "Upload stuck",
 			suggested_category: "problem",
@@ -166,7 +166,7 @@ it("raises a ticket on the current workspace by default", async () => {
 });
 
 const offerBox = () =>
-	screen.queryByRole("checkbox", {
+	screen.queryByRole("switch", {
 		name: "Let dembrane support into this workspace for 24 hours",
 	}) as HTMLInputElement | null;
 
@@ -222,53 +222,67 @@ it("typing a subject drops down up to three similar tickets from it; picking one
 	);
 });
 
-it("the box shows only with a workspace, unticked; ticking sends offer_access: true", async () => {
+it("the box shows only with a workspace, ticked for an admin; unticking sends offer_access: false", async () => {
 	open();
 	expect(offerBox()).toBeNull();
 	cleanup();
-	ws.list = [A, { ...B, members_can_offer_support: false }];
+	ws.list = [A, B];
 	ws.current = B.id;
 	open();
-	expect(offerBox()?.checked).toBe(false);
+	expect(offerBox()?.checked).toBe(true);
 	expect(offerBox()?.disabled).toBe(false);
 	fireEvent.click(offerBox() as HTMLInputElement);
-	expect(offerBox()?.checked).toBe(true);
+	expect(offerBox()?.checked).toBe(false);
 	// The words under the box tick and untick it too.
-	const words = screen.getByText(/We can open the pages and conversations/);
+	const words = screen.getByText(
+		/support staff can join this workspace to help with this ticket/,
+	);
+	fireEvent.click(words);
+	expect(offerBox()?.checked).toBe(true);
 	fireEvent.click(words);
 	expect(offerBox()?.checked).toBe(false);
-	fireEvent.click(words);
-	expect(offerBox()?.checked).toBe(true);
-	// Another workspace starts unticked.
+	// A member's workspace is never ticked; back in Beta it stays as they left it.
 	fireEvent.click(screen.getByRole("textbox", { name: "Workspace" }));
 	fireEvent.click(screen.getByRole("option", { name: "Alpha (Org)" }));
 	expect(offerBox()?.checked).toBe(false);
 	fireEvent.click(screen.getByRole("textbox", { name: "Workspace" }));
-	fireEvent.click(screen.getByRole("option", { name: "Beta (Org)" }));
-	fireEvent.click(offerBox() as HTMLInputElement);
+	fireEvent.click(
+		screen.getByRole("option", { hidden: true, name: "Beta (Org)" }),
+	);
+	expect(offerBox()?.checked).toBe(false);
+	const sent = await raise("Something seems wrong");
+	expect(sent?.body).toMatchObject({ offer_access: false, workspace_id: B.id });
+});
+
+it("an admin who leaves it ticked sends offer_access: true", async () => {
+	ws.list = [B];
+	ws.current = B.id;
+	open();
 	const sent = await raise("Something seems wrong");
 	expect(sent?.body).toMatchObject({ offer_access: true, workspace_id: B.id });
 });
 
-it("a member sees it disabled with 'Ask a workspace admin to turn this on.' when members may not", async () => {
-	ws.list = [{ ...A, members_can_offer_support: false }];
+it("a member sees it disabled, told to ask an admin; an admin can tick it", async () => {
+	const ask = /Only a workspace admin can let us in/;
+	ws.list = [A];
 	ws.current = A.id;
 	open();
 	expect(offerBox()?.disabled).toBe(true);
-	expect(
-		screen.getByText("Ask a workspace admin to turn this on."),
-	).toBeTruthy();
-	fireEvent.click(screen.getByText(/We can open the pages and conversations/));
+	expect(screen.getByText(ask)).toBeTruthy();
+	fireEvent.click(
+		screen.getByText(
+			/support staff can join this workspace to help with this ticket/,
+		),
+	);
 	expect(offerBox()?.checked).toBe(false);
 	const sent = await raise("A question");
 	expect(sent?.body).toMatchObject({ offer_access: false, workspace_id: A.id });
 	cleanup();
-	ws.list = [{ ...A, members_can_offer_support: true }];
+	ws.list = [B];
+	ws.current = B.id;
 	open();
 	expect(offerBox()?.disabled).toBe(false);
-	expect(
-		screen.queryByText("Ask a workspace admin to turn this on."),
-	).toBeNull();
+	expect(screen.queryByText(ask)).toBeNull();
 });
 
 it("names each place by workspace and org, since most workspaces are called Default", async () => {
@@ -789,7 +803,8 @@ describe("About and Sent along", () => {
 
 	it("names what is sent along, only the parts that are there", async () => {
 		open();
-		expect(sentAlong()).toEqual(["your browser"]);
+		// Nothing worth naming: no ⓘ at all.
+		expect(screen.queryByRole("button", { name: "What we send" })).toBeNull();
 		cleanup();
 		visited([TALK], [{ at: NOW - 60_000, code: "boom", path: TALK }]);
 		calls = namesPlaces([CONVERSATION]);
@@ -798,7 +813,6 @@ describe("About and Sent along", () => {
 		expect(sentAlong()).toEqual([
 			"Conversation Wijkavond Noord",
 			"the pages you visited in the last 30 minutes",
-			"your browser",
 			"the last error you saw",
 		]);
 		const sent = await raise("A question");
@@ -813,13 +827,12 @@ describe("About and Sent along", () => {
 		visited([TALK]);
 		calls = namesPlaces([CONVERSATION]);
 		open();
-		expect(sentAlong()).toEqual(["your browser"]);
+		expect(screen.queryByRole("button", { name: "What we send" })).toBeNull();
 		act(() => setTrailUser("u1"));
 		await aboutIs("Conversation Wijkavond Noord");
 		expect(sentAlong()).toEqual([
 			"Conversation Wijkavond Noord",
 			"the pages you visited in the last 30 minutes",
-			"your browser",
 		]);
 		const sent = await raise("A question");
 		expect(sent?.body).toMatchObject({
@@ -1097,7 +1110,6 @@ describe("What we send names the page the ticket came from", () => {
 			"Conversation Wijkavond Noord",
 			"the page you came from (Conversation Wijkavond Noord)",
 			"the pages you visited in the last 30 minutes",
-			"your browser",
 		]);
 		const sent = await raise("A question");
 		expect(sent?.body).toMatchObject({
@@ -1105,24 +1117,25 @@ describe("What we send names the page the ticket came from", () => {
 		});
 	});
 
-	it("as its address otherwise", () => {
+	it("not as its address otherwise, so an unnamed page alone shows no ⓘ", () => {
 		open("/en-US/settings/account");
-		expect(sentAlong()).toEqual([
-			"the address of the page you came from",
-			"your browser",
-		]);
+		expect(screen.queryByRole("button", { name: "What we send" })).toBeNull();
 	});
 
-	it("the ⓘ beside Send lists what goes along on hover and on focus", async () => {
-		open("/en-US/settings/account");
+	it("the ⓘ sits at the far left of the buttons and lists what goes along on hover and on focus", async () => {
+		visited([TALK]);
+		calls = namesPlaces([CONVERSATION]);
+		open(`/en-US${TALK}`);
+		await aboutIs("Conversation Wijkavond Noord");
 		const info = screen.getByRole("button", { name: "What we send" });
-		expect(info.nextElementSibling).toBe(
-			screen.getByRole("button", { name: "Send" }),
-		);
+		expect(info.parentElement?.firstElementChild).toBe(info);
 		expect(screen.queryByTestId("support-sent-along")).toBeNull();
 		fireEvent.mouseEnter(info);
 		expect(screen.getByTestId("support-sent-along").textContent).toContain(
-			"the address of the page you came from",
+			"the page you came from (Conversation Wijkavond Noord)",
+		);
+		expect(screen.getByTestId("support-sent-along").textContent).not.toContain(
+			"your browser",
 		);
 		fireEvent.mouseLeave(info);
 		await waitFor(() =>
@@ -1130,8 +1143,6 @@ describe("What we send names the page the ticket came from", () => {
 		);
 		fireEvent.keyDown(document.body, { key: "Tab" });
 		act(() => info.focus());
-		expect(screen.getByTestId("support-sent-along").textContent).toContain(
-			"your browser",
-		);
+		expect(screen.getByTestId("support-sent-along")).toBeTruthy();
 	});
 });

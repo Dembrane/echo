@@ -74,9 +74,6 @@ export const openedLabel = (ticket: CustomerTicket, date: string): string => {
 };
 
 /** Where a ticket lives as a path: organisation, then workspace. */
-export const placeTrail = (t: CustomerTicket): string[] =>
-	[t.org?.name, t.workspace?.name].filter((x): x is string => !!x);
-
 export const authorLabel = (m: CustomerMessage): string => {
 	if (m.mine) return t`You`;
 	if (m.from === "dembrane") return "dembrane";

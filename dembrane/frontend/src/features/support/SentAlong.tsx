@@ -35,6 +35,8 @@ export type SentAlongParts = {
 	page: string | null;
 	pages: boolean;
 	lastError: boolean;
+	/** Named unless the form leaves it out; the browser goes along either way. */
+	browser?: boolean;
 };
 
 /** Everything that goes with a ticket besides what was typed, each named. */
@@ -43,12 +45,13 @@ export const sentAlongItems = ({
 	page,
 	pages,
 	lastError,
+	browser = true,
 }: SentAlongParts): string[] =>
 	[
 		about,
 		page,
 		pages ? t`the pages you visited in the last 30 minutes` : null,
-		t`your browser`,
+		browser ? t`your browser` : null,
 		lastError ? t`the last error you saw` : null,
 	].filter((x): x is string => !!x);
 

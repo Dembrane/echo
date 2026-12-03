@@ -250,7 +250,6 @@ export function workspaceService(deps: TenancyDeps) {
               Boolean(meEmail) && (ws.data_owner_email ?? "").trim().toLowerCase() === meEmail,
             logo_url: ws.logo_url,
             org_logo_url: orgLogo.get(ws.org_id) ?? null,
-            members_can_offer_support: ws.members_can_offer_support,
             project_count: projectCount,
             member_count: memberRows.length,
             members_preview: previews,

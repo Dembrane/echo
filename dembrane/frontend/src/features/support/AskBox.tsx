@@ -5,11 +5,12 @@ import {
 	Alert,
 	Anchor,
 	Button,
-	Checkbox,
 	Combobox,
 	Group,
 	SegmentedControl,
 	Select,
+	Stack,
+	Switch,
 	Text,
 	Textarea,
 	TextInput,
@@ -48,7 +49,7 @@ import {
 } from "./labels";
 import { type Compose, pageUrl } from "./origin";
 import { DraftFields, LostImages, SentBefore, StatusMark } from "./parts";
-import { SentAlongList } from "./SentAlong";
+import { SentAlongList, sentAlongItems } from "./SentAlong";
 import { similarTickets } from "./similar";
 import classes from "./support.module.css";
 import { useRecentThings, useTrail } from "./trail";
@@ -98,13 +99,15 @@ export function AskBox({
 		picked ??
 		(places.find((w) => w.id === workspaceId) ?? places[0])?.id ??
 		null;
-	// Ticked for one workspace only: picking another starts it unticked.
-	const [offerIn, setOfferIn] = useState<string | null>(null);
-	const offered = !!where && offerIn === where;
 	const whereWs = places.find((w) => w.id === where);
-	const mayOffer =
-		!!whereWs &&
-		(isAdminRole(whereWs.role) || !!whereWs.members_can_offer_support);
+	// Whoever may turn on support access in settings: a workspace admin.
+	const mayOffer = !!whereWs && isAdminRole(whereWs.role);
+	// On by default for an admin; the workspaces they unticked stay unticked.
+	const [declined, setDeclined] = useState<string[]>([]);
+	const offered = mayOffer && !!where && !declined.includes(where);
+	const setOffered = (on: boolean) =>
+		where &&
+		setDeclined((d) => (on ? d.filter((id) => id !== where) : [...d, where]));
 	// An error's draft fills only what is still empty, never what the person wrote.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: follows each new error draft alone
 	useLayoutEffect(() => {
@@ -164,7 +167,7 @@ export function AskBox({
 				files: images.files,
 				id: ask.id,
 				kind: TOPICS[topic].kind,
-				offer_access: offered && mayOffer,
+				offer_access: offered,
 				page_url: from,
 				subject,
 				suggested_category: topic,
@@ -180,6 +183,16 @@ export function AskBox({
 		);
 	};
 
+	// The browser goes along too, but is not worth naming here.
+	const along = {
+		about: about && thingLabel(about),
+		browser: false,
+		lastError: !!(draft?.error_code || recentError()),
+		page: fromThing
+			? t`the page you came from (${thingLabel(fromThing)})`
+			: null,
+		pages: !!trail?.pages.length,
+	};
 	return (
 		<section ref={box} aria-label={t`New ticket`} className={classes.askCard}>
 			<DraftFields ready={ask.ready}>
@@ -288,10 +301,7 @@ export function AskBox({
 								aria-labelledby="support-ask-where"
 								data={places.map(workspaceOption)}
 								value={where}
-								onChange={(v) => {
-									ask.set({ workspace: v ?? "" });
-									setOfferIn(null);
-								}}
+								onChange={(v) => ask.set({ workspace: v ?? "" })}
 								allowDeselect={false}
 								error={needWhere ? t`Pick a workspace` : undefined}
 								errorProps={{ role: "alert" }}
@@ -313,33 +323,34 @@ export function AskBox({
 				{/* Images: the whole area picks or takes dropped images. */}
 				<ImageDropArea drafts={images} className={classes.askImages} />
 				{where && (
-					<Checkbox
-						radius={0}
-						checked={offered && mayOffer}
+					<Switch
+						checked={offered}
 						disabled={!mayOffer}
-						onChange={(e) => setOfferIn(e.currentTarget.checked ? where : null)}
-						label={t`Let dembrane support into this workspace for 24 hours`}
-						classNames={{ description: classes.offerDescription }}
-						description={
-							// The words under the box tick it too, as its label does.
-							// biome-ignore lint/a11y/useKeyWithClickEvents: the checkbox itself takes the keyboard
-							// biome-ignore lint/a11y/noStaticElementInteractions: a mouse shortcut to the checkbox above
-							<span
-								data-disabled={!mayOffer || undefined}
-								onClick={() => mayOffer && setOfferIn(offered ? null : where)}
-							>
+						onChange={(e) => setOffered(e.currentTarget.checked)}
+						aria-label={t`Let dembrane support into this workspace for 24 hours`}
+						label={
+							<Stack gap={0}>
+								<Text size="sm">
+									<Trans>
+										Let dembrane support into this workspace for 24 hours
+									</Trans>
+								</Text>
 								{!mayOffer && (
-									<Text span size="xs" display="block">
-										<Trans>Ask a workspace admin to turn this on.</Trans>
+									<Text size="xs">
+										<Trans>
+											Only a workspace admin can let us in. Ask one to turn on
+											support access so we can help you faster.
+										</Trans>
 									</Text>
 								)}
-								<Trans>
-									We can open the pages and conversations you're asking about
-									and see what you see, so we can usually answer without asking
-									you for screenshots or steps. Access ends automatically after
-									24 hours.
-								</Trans>
-							</span>
+								<Text size="xs">
+									<Trans>
+										When on, dembrane support staff can join this workspace to
+										help with this ticket. Their access ends automatically after
+										24 hours.
+									</Trans>
+								</Text>
+							</Stack>
 						}
 						data-testid="support-offer-access"
 					/>
@@ -372,6 +383,26 @@ export function AskBox({
 					<ErrorNotice error={raise.error} onRetry={send} inSupport />
 				))}
 			<div className={classes.askSend}>
+				{sentAlongItems(along).length > 0 && (
+					<Tooltip
+						label={<SentAlongList {...along} />}
+						multiline
+						w={280}
+						radius={0}
+						position="top-start"
+						events={{ focus: true, hover: true, touch: true }}
+					>
+						<ActionIcon
+							variant="subtle"
+							color="gray"
+							aria-label={t`What we send`}
+							data-testid="support-what-we-send"
+							mr="auto"
+						>
+							<InfoIcon size={16} />
+						</ActionIcon>
+					</Tooltip>
+				)}
 				{cancelTo && (
 					<Anchor
 						component={I18nLink}
@@ -382,34 +413,6 @@ export function AskBox({
 						<Trans>Cancel</Trans>
 					</Anchor>
 				)}
-				<Tooltip
-					label={
-						<SentAlongList
-							about={about && thingLabel(about)}
-							page={
-								fromThing
-									? t`the page you came from (${thingLabel(fromThing)})`
-									: from && t`the address of the page you came from`
-							}
-							pages={!!trail?.pages.length}
-							lastError={!!(draft?.error_code || recentError())}
-						/>
-					}
-					multiline
-					w={280}
-					radius={0}
-					position="top-end"
-					events={{ focus: true, hover: true, touch: true }}
-				>
-					<ActionIcon
-						variant="subtle"
-						color="gray"
-						aria-label={t`What we send`}
-						data-testid="support-what-we-send"
-					>
-						<InfoIcon size={16} />
-					</ActionIcon>
-				</Tooltip>
 				<Button
 					variant="filled"
 					onClick={send}

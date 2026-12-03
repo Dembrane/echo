@@ -88,12 +88,6 @@
 	display: list-item;
 }
 
-/* An open ticket in the side column: its subject, its state at the end of the line. */
-/* The words under the support box tick it, so they point like its label. */
-.offerDescription span:not([data-disabled]) {
-	cursor: pointer;
-}
-
 /* A similar ticket under the subject: its number and subject, its status at the right. */
 .similarTicket {
 	align-items: baseline;
@@ -119,8 +113,7 @@
 .fact {
 	align-items: baseline;
 	display: flex;
-	flex-wrap: wrap;
-	gap: 2px 14px;
+	gap: 14px;
 	justify-content: space-between;
 }
 
@@ -135,8 +128,10 @@
 	font-size: var(--app-font-size-xs);
 	margin: 0;
 	min-width: 0;
-	overflow-wrap: anywhere;
+	overflow: hidden;
 	text-align: right;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 /* A new ticket: one white card of labelled fields. */

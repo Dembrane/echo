@@ -13773,13 +13773,6 @@
           "type": "text",
           "primaryKey": false,
           "notNull": false
-        },
-        "members_can_offer_support": {
-          "name": "members_can_offer_support",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
         }
       },
       "indexes": {},

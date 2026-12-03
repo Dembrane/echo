@@ -20,12 +20,11 @@ import {
   type Conn,
   insertAccessEvent,
   markSeen,
-  membersCanOffer,
   placesById,
   ticketById,
   ticketCandidatesFor,
 } from "./storage";
-import { viewerFacts, workspacesOf } from "./viewer";
+import { viewerFacts } from "./viewer";
 import { canSee, visibleMessages } from "./visibility";
 
 const shown = (v: ViewerFacts, t: Ticket): Ticket => ({
@@ -236,11 +235,9 @@ export async function raiseTicket(
   });
 }
 
-/** Admins always may; members when the workspace lets them; a staff support visit never, or it could renew itself. */
+/** Only who can turn on support access in settings: a workspace admin. A staff support visit never counts, or it could renew itself. */
 async function mayOfferAccess(c: Conn, who: Principal, workspaceId: string): Promise<boolean> {
-  if ((await viewerFacts(c, who)).adminWorkspaceIds.has(workspaceId)) return true;
-  const mine = await workspacesOf(c, who.directusUserId);
-  return mine.some((w) => w.id === workspaceId) && (await membersCanOffer(c, workspaceId));
+  return (await viewerFacts(c, who)).adminWorkspaceIds.has(workspaceId);
 }
 
 const offeredAccess = (tx: Conn, who: Principal, workspaceId: string, t: Ticket) =>

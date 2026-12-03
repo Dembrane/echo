@@ -31,7 +31,7 @@ import { SideCard } from "./cards";
 import { useSupportDates } from "./dates";
 import { useDraft } from "./draft";
 import { GLIDE } from "./glide";
-import { authorLabel, openedLabel, placeTrail, ticketPlace } from "./labels";
+import { authorLabel, openedLabel, ticketPlace } from "./labels";
 import { Linkified } from "./linkify";
 import type { SupportState } from "./origin";
 import {
@@ -127,7 +127,6 @@ function Facts({ ticket }: { ticket: CustomerTicket }) {
 	const ours = fromUs(ticket);
 	const first = ours[0];
 	const last = ours.length > 1 ? ours.at(-1) : undefined;
-	const place = placeTrail(ticket);
 	const lines: Fact[] = [
 		{ name: t`Received`, value: stamp(ticket.created_at) },
 		{
@@ -138,15 +137,23 @@ function Facts({ ticket }: { ticket: CustomerTicket }) {
 		...(ticket.resolved_at
 			? [{ name: t`Resolved`, value: stamp(ticket.resolved_at) }]
 			: []),
-		...(place.length
+		...(ticket.workspace
 			? [
 					{
 						name: t`Workspace`,
 						testId: "support-where",
-						value: place.join(" › "),
+						value: ticket.workspace.name,
 					},
 				]
-			: []),
+			: ticket.org
+				? [
+						{
+							name: t`Organisation`,
+							testId: "support-where",
+							value: ticket.org.name,
+						},
+					]
+				: []),
 	];
 	return (
 		<SideCard title={<Trans>Details</Trans>}>
@@ -154,7 +161,9 @@ function Facts({ ticket }: { ticket: CustomerTicket }) {
 				{lines.map(({ name, value, testId }) => (
 					<div key={name} className={classes.fact}>
 						<dt>{name}</dt>
-						<dd data-testid={testId}>{value}</dd>
+						<dd data-testid={testId} title={value}>
+							{value}
+						</dd>
 					</div>
 				))}
 			</dl>

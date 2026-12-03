@@ -160,7 +160,8 @@ it("no side column: no who-can-see and no open tickets card", async () => {
 	expect(screen.queryByRole("complementary")).toBeNull();
 	expect(screen.queryByText(/Who can see it/)).toBeNull();
 	expect(screen.queryByText(/Upload stuck/)).toBeNull();
-	expect(screen.getByRole("button", { name: "What we send" })).toBeTruthy();
+	// Nothing worth naming goes along from here, so no ⓘ either.
+	expect(screen.queryByRole("button", { name: "What we send" })).toBeNull();
 });
 
 it("each row shows #number, subject, status, place and date, and opens the ticket", async () => {

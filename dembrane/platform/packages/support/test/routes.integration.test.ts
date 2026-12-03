@@ -1786,13 +1786,8 @@ run("support routes", () => {
     await expectHidden(wsAdmin, r, "support_access_until");
   });
 
-  test("a member offers when members may; 403 when they may not; ignored without a workspace", async () => {
+  test("only an admin offers; a member's offer is 403; ignored without a workspace", async () => {
     const { ws, requester, wsAdmin } = await team();
-    // Multipart, as the dashboard sends it.
-    const ok = await raiseWith(requester, ws, [], { offer_access: true });
-    expect(ok.status).toBe(201);
-    expect((await staffTicket(ok.data.id)).support_access_until).not.toBeNull();
-    await sql`update workspace set members_can_offer_support = false where id = ${ws}`;
     const before = await ticketsIn(ws);
     expect(refused(await raise(requester, ws, { offer_access: true }))).toEqual([
       403,
@@ -1801,13 +1796,14 @@ run("support routes", () => {
     expect(await ticketsIn(ws)).toBe(before);
     const plain = await raise(requester, ws);
     expect((await staffTicket(plain.data.id)).support_access_until).toBeNull();
-    const byAdmin = await raise(wsAdmin, ws, { offer_access: true });
+    // Multipart, as the dashboard sends it.
+    const byAdmin = await raiseWith(wsAdmin, ws, [], { offer_access: true });
+    expect(byAdmin.status).toBe(201);
     expect((await staffTicket(byAdmin.data.id)).support_access_until).not.toBeNull();
     const nowhere = await raise(requester, null, { offer_access: true });
     expect(nowhere.status).toBe(201);
     expect((await staffTicket(nowhere.data.id)).support_access_until).toBeNull();
     expect((await offerEvents(ws)).map((e) => [e.event_code, e.actor_user_id])).toEqual([
-      ["ticket_access_offered", requester.appUserId],
       ["ticket_access_offered", wsAdmin.appUserId],
     ]);
   });

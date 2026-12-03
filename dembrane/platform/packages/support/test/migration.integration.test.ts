@@ -465,13 +465,10 @@ run("0067 support access offer", () => {
     await dropDatabase(dbName);
   });
 
-  test("0067 adds both columns and runs twice", async () => {
-    const read = async () => [
-      ...(await sql`select members_can_offer_support as v from workspace where id = ${WS}`),
-      ...(await sql`select support_access_until as v from support_ticket where id = ${T}`),
-    ];
-    expect(await read()).toEqual([{ v: true }, { v: null }]);
+  test("0067 adds the offer column and runs twice", async () => {
+    const read = () => sql`select support_access_until as v from support_ticket where id = ${T}`;
+    expect([...(await read())]).toEqual([{ v: null }]);
     await apply67();
-    expect(await read()).toEqual([{ v: true }, { v: null }]);
+    expect([...(await read())]).toEqual([{ v: null }]);
   });
 });

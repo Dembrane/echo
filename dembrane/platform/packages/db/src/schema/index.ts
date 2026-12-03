@@ -3381,7 +3381,6 @@ export const workspace = pgTable(
     partner_agreement_accepted_at: timestamp({ withTimezone: true, mode: "string" }),
     allow_support_access: boolean().default(false).notNull(),
     context: text(),
-    members_can_offer_support: boolean().default(true).notNull(),
   },
   (table): PgTableExtraConfigValue[] => [
     foreignKey({

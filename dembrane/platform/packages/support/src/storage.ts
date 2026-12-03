@@ -242,15 +242,6 @@ export async function markSeen(c: Conn, id: string, userId: string): Promise<voi
     .where(and(eq(ticket.id, id), raisedBy(userId), unseen));
 }
 
-/** Whether the workspace lets members, not only admins, offer support access on a ticket. */
-export async function membersCanOffer(c: Conn, workspaceId: string): Promise<boolean> {
-  const [w] = await c
-    .select({ on: workspace.members_can_offer_support })
-    .from(workspace)
-    .where(eq(workspace.id, workspaceId));
-  return w?.on ?? false;
-}
-
 /** One row of the workspace's support access audit, as its settings list it. */
 export async function insertAccessEvent(
   c: Conn,

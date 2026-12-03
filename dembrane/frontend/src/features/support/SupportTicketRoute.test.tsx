@@ -263,12 +263,20 @@ it("beside the thread: when it was received and answered, where it lives and who
 	]);
 	expect(screen.queryByText(/Who can see it/)).toBeNull();
 	expect(facts()[1]?.[1]).toMatch(/Nov 24/);
+	// Only the workspace: the customer knows their own org.
 	expect(screen.getByTestId("support-where").textContent).toBe(
-		"Testdorp › Gemeente Testdorp",
+		"Gemeente Testdorp",
 	);
 	expect(
 		screen.getByRole("complementary", { name: "About this ticket" }),
 	).toBeTruthy();
+});
+
+it("a ticket with no workspace names its organisation instead", async () => {
+	show(ticket({ scope: "account", workspace: null }));
+	await screen.findByTestId("support-timeline");
+	expect(facts()).toContainEqual(["Organisation", "Testdorp"]);
+	expect(facts().map(([name]) => name)).not.toContain("Workspace");
 });
 
 it("Details is a card title like every other, and each fact is one line of its own", async () => {
