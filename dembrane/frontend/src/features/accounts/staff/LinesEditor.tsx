@@ -340,7 +340,7 @@ export function LinesEditor({
 						onChange={(v) => update(i, { vatPercent: Number(v) || 0 })}
 						data-testid="line-vat"
 					/>
-					<Stack gap={2} justify="flex-end">
+					<Stack gap="xs" justify="flex-end">
 						<Text size="xs" c="dimmed">
 							{line.kind === "optional" ? (
 								<Trans>Not in the total</Trans>
@@ -382,7 +382,7 @@ export function LinesEditor({
 								error={fields[`items.${block.at[0]}.section`]}
 								data-testid="section-title"
 							/>
-							<Stack gap={2} pb={6}>
+							<Stack gap="xs" pb="sm">
 								<Text size="xs" c="dimmed">
 									<Trans>Subtotal</Trans>
 								</Text>

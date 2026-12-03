@@ -101,12 +101,12 @@ export function WaitClock({ since, now }: { since: string; now: number }) {
 				alignItems: "center",
 				display: "inline-flex",
 				flexShrink: 0,
-				gap: 3,
+				gap: 4,
 				whiteSpace: "nowrap",
 			}}
 			data-testid="support-wait"
 		>
-			<ClockIcon size={12} aria-hidden />
+			<ClockIcon size={16} aria-hidden />
 			{humanDuration(minutes)}
 		</Text>
 	);

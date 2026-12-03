@@ -75,7 +75,7 @@ export function SentAlong(props: SentAlongParts) {
 					c="dimmed"
 					style={{ alignItems: "center", display: "inline-flex", gap: 4 }}
 				>
-					<InfoIcon size={14} aria-hidden />
+					<InfoIcon size={16} aria-hidden />
 					<Trans>What we send</Trans>
 				</UnstyledButton>
 			</Popover.Target>

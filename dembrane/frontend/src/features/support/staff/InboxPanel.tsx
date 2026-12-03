@@ -128,7 +128,7 @@ export function InboxPanel() {
 	if (!me?.is_staff) return <StaffOnlyNotice />;
 	return phone ? (
 		<Stack gap="md">
-			<Title order={3} fw={300}>
+			<Title order={2}>
 				<Trans>Support</Trans>
 			</Title>
 			<Text size="sm" c="dimmed">
@@ -233,7 +233,7 @@ function Inbox() {
 				<Drawer onClose={toggleMetrics} label={t`All metrics`}>
 					<div className={`${classes.drawerHead} ${classes.plainHead}`}>
 						<div className={classes.crumbRow}>
-							<Title order={4} fw={300}>
+							<Title order={4}>
 								<Trans>All metrics</Trans>
 							</Title>
 							<CloseButton onClick={toggleMetrics} aria-label={t`Close`} />
@@ -284,14 +284,14 @@ function PageHead({
 	return (
 		<div className={classes.head}>
 			<div className={classes.headText}>
-				<Title order={2} fw={300}>
+				<Title order={2}>
 					<Trans>Support</Trans>
 				</Title>
 				<Text size="sm" c="dimmed">
 					<Trans>Every customer question, across organisations.</Trans>
 				</Text>
 			</div>
-			<Group gap={6} wrap="nowrap">
+			<Group gap="xs" wrap="nowrap">
 				<Button
 					variant="subtle"
 					leftSection={<ChartBarIcon size={16} />}
@@ -429,7 +429,7 @@ function ListView({
 						classNames={{ input: classes.filterInput }}
 						aria-label={t`Search`}
 						placeholder={t`Number, subject, organisation, email`}
-						leftSection={<MagnifyingGlassIcon size={14} />}
+						leftSection={<MagnifyingGlassIcon size={16} />}
 						value={search}
 						onChange={(e) => {
 							setSearch(e.currentTarget.value);
@@ -526,8 +526,7 @@ function Queues({
 					>
 						{x.value === "resolved" && (
 							<CheckIcon
-								size={13}
-								weight="bold"
+								size={16}
 								className={classes.queueCheck}
 								aria-hidden="true"
 							/>
@@ -646,7 +645,6 @@ function TableRow({ row, now }: { row: InboxListRow; now: number }) {
 					<IdeaBadge kind={row.kind} />
 					<Text
 						size="sm"
-						fw={500}
 						c={row.status === "resolved" ? "dimmed" : undefined}
 						data-testid="support-inbox-subject"
 						className={`${classes.truncate} ${classes.rowSubject}`}

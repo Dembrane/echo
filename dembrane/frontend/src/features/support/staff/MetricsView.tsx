@@ -10,6 +10,7 @@ import {
 	Stack,
 	Table,
 	Text,
+	Title,
 	Tooltip,
 } from "@mantine/core";
 import { type ReactNode, useState } from "react";
@@ -64,7 +65,7 @@ function Tile({
 				<Text size="xs" c="dimmed">
 					{label}
 				</Text>
-				<Text fz={28} lh={1.15}>
+				<Text size="xl" lh={1.15}>
 					{value}
 				</Text>
 				<Text size="xs" c="dimmed" component="div" mih={20}>
@@ -76,7 +77,7 @@ function Tile({
 }
 
 const Key = ({ color, label }: { color: string; label: string }) => (
-	<Group gap={6} wrap="nowrap">
+	<Group gap="xs" wrap="nowrap">
 		<Box w={10} h={10} bg={color} aria-hidden />
 		<Text size="xs">{label}</Text>
 	</Group>
@@ -142,14 +143,12 @@ function MonthChart({
 								key={m.month}
 								events={{ focus: true, hover: true, touch: true }}
 								label={
-									<Stack gap={2}>
+									<Stack gap="xs">
 										<Text size="xs">{monthName(m.month)}</Text>
 										{series.map((s) => (
-											<Group key={s.name} gap={6} wrap="nowrap">
+											<Group key={s.name} gap="xs" wrap="nowrap">
 												<Box w={10} h={2} bg={s.color} aria-hidden />
-												<Text size="xs" fw={600}>
-													{num(s.value)}
-												</Text>
+												<Text size="xs">{num(s.value)}</Text>
 												<Text size="xs">{s.name}</Text>
 											</Group>
 										))}
@@ -170,7 +169,7 @@ function MonthChart({
 										alignItems: "flex-end",
 										display: "flex",
 										flex: 1,
-										gap: 2,
+										gap: 4,
 										justifyContent: "center",
 										outlineOffset: -2,
 									}}
@@ -190,7 +189,7 @@ function MonthChart({
 				</Box>
 			</Box>
 			<span />
-			<Box style={{ display: "flex" }} pt={6} aria-hidden>
+			<Box style={{ display: "flex" }} pt="xs" aria-hidden>
 				{months.map((m) => (
 					<Text
 						key={m.month}
@@ -309,9 +308,9 @@ export function MetricsView() {
 			<Stack gap="sm">
 				<Group justify="space-between" wrap="nowrap" align="flex-start">
 					<Stack gap={4}>
-						<Text size="sm" fw={500}>
+						<Title order={5}>
 							<Trans>Opened and resolved per month</Trans>
-						</Text>
+						</Title>
 						<Group gap="md">
 							<Key color={OPENED} label={t`Opened`} />
 							<Key color={RESOLVED} label={t`Resolved`} />
@@ -333,9 +332,9 @@ export function MetricsView() {
 			</Stack>
 
 			<Stack gap="xs">
-				<Text size="sm" fw={500}>
+				<Title order={5}>
 					<Trans>Top categories this month</Trans>
-				</Text>
+				</Title>
 				{categories.length === 0 ? (
 					<Text size="sm" c="dimmed">
 						<Trans>None</Trans>
@@ -355,7 +354,7 @@ export function MetricsView() {
 								data-testid="support-metrics-category"
 								style={{
 									alignItems: "center",
-									columnGap: 12,
+									columnGap: 16,
 									display: "grid",
 									gridTemplateColumns: "minmax(120px, 200px) 1fr 3em",
 								}}

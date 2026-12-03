@@ -536,7 +536,7 @@ msgstr "{0} Gesamtbetrag steigt auf {1}, wenn {pendingInvites} ausstehende {2} a
 
 #. placeholder {0}: num(open.unassigned)
 #. placeholder {1}: num(open.waiting_on_dembrane)
-#: src/features/support/staff/MetricsView.tsx:290
+#: src/features/support/staff/MetricsView.tsx:289
 msgid "{0} unassigned · {1} waiting on dembrane"
 msgstr "{0} nicht zugewiesen · {1} warten auf dembrane"
 
@@ -633,7 +633,7 @@ msgstr "{argumentCount, plural, one {# Argument} other {# Argumente}}"
 msgid "{argumentCount, plural, one {# argument} other {# arguments}} from {conversationCount, plural, one {# conversation} other {# conversations}}"
 msgstr "{argumentCount, plural, one {# Argument} other {# Argumente}} aus {conversationCount, plural, one {# Gespräch} other {# Gesprächen}}"
 
-#: src/components/auth/SignedInElsewhere.tsx:98
+#: src/components/auth/SignedInElsewhere.tsx:97
 msgid "{browser} on {platform}"
 msgstr "{browser} auf {platform}"
 
@@ -937,7 +937,7 @@ msgstr "{sentCount} Einladungen gesendet."
 msgid "{settings, plural, one {# setting suggested.} other {# settings suggested.}}"
 msgstr "{settings, plural, one {# Einstellung vorgeschlagen.} other {# Einstellungen vorgeschlagen.}}"
 
-#: src/routes/admin/AiCostsPanel.tsx:708
+#: src/routes/admin/AiCostsPanel.tsx:689
 msgid "{share} of the total"
 msgstr "{share} der Gesamtsumme"
 
@@ -1388,7 +1388,7 @@ msgstr "Zugriffsanfrage zurückgezogen"
 msgid "Access requests"
 msgstr "Zugriffsanfragen"
 
-#: src/routes/admin/AiCostsPanel.tsx:742
+#: src/routes/admin/AiCostsPanel.tsx:723
 #: src/routes/admin/AdminSettingsRoute.tsx:482
 #: src/routes/admin/AdminSettingsRoute.tsx:1067
 #: src/routes/admin/AdminSettingsRoute.tsx:1279
@@ -1440,7 +1440,7 @@ msgstr "Konto auf verwaltete Abrechnung umgestellt."
 msgid "Account set to managed."
 msgstr "Konto auf verwaltet gesetzt."
 
-#: src/routes/admin/AiCostsPanel.tsx:686
+#: src/routes/admin/AiCostsPanel.tsx:667
 msgid "Accounts and providers"
 msgstr "Accounts und Provider"
 
@@ -1448,7 +1448,7 @@ msgstr "Accounts und Provider"
 msgid "Accounts billed"
 msgstr "Abgerechnete Konten"
 
-#: src/routes/admin/AiCostsPanel.tsx:688
+#: src/routes/admin/AiCostsPanel.tsx:669
 msgid "Accounts with AI calls"
 msgstr "Accounts mit KI-Aufrufen"
 
@@ -1522,7 +1522,7 @@ msgstr "{0} zu {1} als <0>{2}</0> hinzufügen?"
 msgid "Add a conversation directly to chat context."
 msgstr "Gespräch direkt zum Chat-Kontext hinzufügen."
 
-#: src/features/support/AskBox.tsx:266
+#: src/features/support/AskBox.tsx:265
 msgid "Add a few details"
 msgstr "Ein paar Details hinzufügen"
 
@@ -1551,7 +1551,7 @@ msgstr "Notiz hinzufügen"
 msgid "Add a project goal before saving."
 msgstr "Vor dem Speichern ein Projektziel angeben."
 
-#: src/features/support/AskBox.tsx:247
+#: src/features/support/AskBox.tsx:246
 msgid "Add a subject"
 msgstr "Betreff hinzufügen"
 
@@ -1877,7 +1877,7 @@ msgstr "KI-Budget gespeichert"
 msgid "AI budget used up"
 msgstr "KI-Budget aufgebraucht"
 
-#: src/routes/admin/AiCostsPanel.tsx:607
+#: src/routes/admin/AiCostsPanel.tsx:590
 msgid "AI costs"
 msgstr "KI-Kosten"
 
@@ -2548,7 +2548,7 @@ msgid "Assign"
 msgstr "Zuweisen"
 
 #: src/features/support/staff/TicketPanes.tsx:768
-#: src/features/support/staff/InboxPanel.tsx:585
+#: src/features/support/staff/InboxPanel.tsx:584
 msgid "Assignee"
 msgstr "Zugewiesen an"
 
@@ -2783,7 +2783,7 @@ msgid "Back to live"
 msgstr "Zurück zu Live"
 
 #: src/routes/auth/RequestPasswordReset.tsx:43
-#: src/components/auth/SignedInElsewhere.tsx:163
+#: src/components/auth/SignedInElsewhere.tsx:153
 msgid "Back to log in"
 msgstr "Zurück zur Anmeldung"
 
@@ -2830,7 +2830,7 @@ msgstr "Bevor du einen Agenten verbindest"
 msgid "participant.modal.verify_reminder.title"
 msgstr "Bevor du abschließt"
 
-#: src/features/support/AskBox.tsx:349
+#: src/features/support/AskBox.tsx:348
 msgid "Before you send"
 msgstr "Bevor Sie absenden"
 
@@ -2904,7 +2904,7 @@ msgstr "Wird über den Tarif deiner Organisation abgerechnet, zusammen mit deine
 msgid "Billing"
 msgstr "Abrechnung"
 
-#: src/routes/admin/AiCostsPanel.tsx:690
+#: src/routes/admin/AiCostsPanel.tsx:671
 msgid "Billing accounts that made AI calls"
 msgstr "Abrechnungskonten mit KI-Aufrufen"
 
@@ -2970,7 +2970,7 @@ msgstr "Eigenes LLM nutzen"
 msgid "Browser"
 msgstr "Browser"
 
-#: src/routes/admin/AiCostsPanel.tsx:748
+#: src/routes/admin/AiCostsPanel.tsx:729
 msgid "Budget"
 msgstr "Budget"
 
@@ -2986,7 +2986,7 @@ msgstr "Benutzerdefinierte Dashboards mit realtime Gesprächdaten erstellen"
 msgid "by {by}"
 msgstr "von {by}"
 
-#: src/routes/admin/AiCostsPanel.tsx:717
+#: src/routes/admin/AiCostsPanel.tsx:698
 msgid "By account"
 msgstr "Nach Konto"
 
@@ -2994,11 +2994,11 @@ msgstr "Nach Konto"
 msgid "By deleting this project, you will delete all the data associated with it. This action cannot be undone. Are you absolutely sure?"
 msgstr "Durch das Löschen dieses Projekts werden alle damit verbundenen Daten gelöscht. Diese Aktion kann nicht rückgängig gemacht werden. Bist du absolut sicher?"
 
-#: src/routes/admin/AiCostsPanel.tsx:239
+#: src/routes/admin/AiCostsPanel.tsx:227
 msgid "By feature group"
 msgstr "Nach Funktionsgruppe"
 
-#: src/routes/admin/AiCostsPanel.tsx:247
+#: src/routes/admin/AiCostsPanel.tsx:235
 msgid "By model"
 msgstr "Nach Modell"
 
@@ -3015,7 +3015,7 @@ msgstr "Nach Tag"
 msgid "C_Med: {0}"
 msgstr "C_Med: {0}"
 
-#: src/routes/admin/AiCostsPanel.tsx:675
+#: src/routes/admin/AiCostsPanel.tsx:656
 msgid "Calls no account could be matched to"
 msgstr "Aufrufe, die keinem Account zugeordnet werden konnten"
 
@@ -3041,7 +3041,7 @@ msgstr "Kam von"
 #: src/routes/invite/MyInvitesRoute.tsx:80
 #: src/routes/admin/AdminSettingsRoute.tsx:867
 #: src/lib/openConfirm.tsx:54
-#: src/features/support/AskBox.tsx:336
+#: src/features/support/AskBox.tsx:335
 #: src/components/workspace/SupportRequestNoteModal.tsx:64
 #: src/components/workspace/OrganisationProjectsTable.tsx:164
 #: src/components/training/TrainingRowActions.tsx:199
@@ -3206,7 +3206,7 @@ msgid "Catch up {0}"
 msgstr "Aufgeholt in {0}"
 
 #: src/features/support/staff/TicketPanes.tsx:787
-#: src/features/support/staff/InboxPanel.tsx:576
+#: src/features/support/staff/InboxPanel.tsx:575
 msgid "Category"
 msgstr "Kategorie"
 
@@ -3325,7 +3325,7 @@ msgstr "Das Ändern der Sprache während eines aktiven Chats kann unerwartete Er
 msgid "Charge distance (viewport fraction): {0}"
 msgstr "Ladungsabstand (Viewport-Anteil): {0}"
 
-#: src/routes/admin/AiCostsPanel.tsx:659
+#: src/routes/admin/AiCostsPanel.tsx:640
 msgid "Charged to accounts"
 msgstr "Accounts belastet"
 
@@ -3494,7 +3494,7 @@ msgid "Choose a conversation"
 msgstr "Gespräch auswählen"
 
 #: src/components/auth/SignedInElsewhere.tsx:71
-#: src/components/auth/SignedInElsewhere.tsx:91
+#: src/components/auth/SignedInElsewhere.tsx:90
 msgid "Choose a device to sign out"
 msgstr "Wähle ein Gerät zum Abmelden"
 
@@ -4208,7 +4208,7 @@ msgstr "URL kopieren"
 msgid "Copying…"
 msgstr "Wird kopiert…"
 
-#: src/routes/admin/AiCostsPanel.tsx:745
+#: src/routes/admin/AiCostsPanel.tsx:726
 msgid "Cost"
 msgstr "Kosten"
 
@@ -4254,7 +4254,7 @@ msgstr "Methoden konnten nicht geladen werden."
 msgid "Could not load payments. Check auth and backend logs."
 msgstr "Zahlungen konnten nicht geladen werden. Authentifizierung und Backend-Protokolle prüfen."
 
-#: src/routes/admin/AiCostsPanel.tsx:632
+#: src/routes/admin/AiCostsPanel.tsx:615
 msgid "Could not load the AI costs."
 msgstr "Die KI-Kosten konnten nicht geladen werden."
 
@@ -4800,7 +4800,7 @@ msgstr "Arbeitsbereich löschen"
 msgid "Delete…"
 msgstr "Löschen…"
 
-#: src/routes/admin/AiCostsPanel.tsx:407
+#: src/routes/admin/AiCostsPanel.tsx:386
 msgid "Deleted"
 msgstr "Gelöscht"
 
@@ -4934,7 +4934,7 @@ msgid "Destination workspace"
 msgstr "Ziel-Arbeitsbereich"
 
 #: src/features/support/SupportTicketRoute.tsx:171
-#: src/features/support/AskBox.tsx:252
+#: src/features/support/AskBox.tsx:251
 #: src/features/support/staff/TicketPanes.tsx:181
 msgid "Details"
 msgstr "Details"
@@ -5650,7 +5650,7 @@ msgstr "Alle 5 Minuten"
 msgid "Every 60 minutes"
 msgstr "Alle 60 Minuten"
 
-#: src/routes/admin/AiCostsPanel.tsx:610
+#: src/routes/admin/AiCostsPanel.tsx:593
 msgid "Every AI call on every tier, priced in euros. Free accounts show their budget. Click a row for its breakdown."
 msgstr "Jeder KI-Aufruf in jedem Tarif, in Euro angegeben. Free-Konten zeigen ihr Budget an. Klicke auf eine Zeile für Details."
 
@@ -5671,7 +5671,7 @@ msgstr "Jede Kundenfrage, über alle Organisationen hinweg."
 msgid "Every member's connection that names this organisation."
 msgstr "Jede Verbindung eines Mitglieds, die diese Organisation nennt."
 
-#: src/routes/admin/AiCostsPanel.tsx:655
+#: src/routes/admin/AiCostsPanel.tsx:636
 msgid "Every priced AI call, all tiers"
 msgstr "Alle abgerechneten KI-Aufrufe, alle Tarife"
 
@@ -6325,11 +6325,11 @@ msgstr "Framing-Text"
 msgid "Framing"
 msgstr "Framing"
 
-#: src/routes/admin/AiCostsPanel.tsx:696
+#: src/routes/admin/AiCostsPanel.tsx:677
 msgid "Free accounts at 100% or more"
 msgstr "Free-Konten bei 100 % oder mehr"
 
-#: src/routes/admin/AiCostsPanel.tsx:694
+#: src/routes/admin/AiCostsPanel.tsx:675
 msgid "Free accounts at or over budget"
 msgstr "Free-Konten am oder über dem Budget"
 
@@ -6369,7 +6369,7 @@ msgstr "Aus {quoteCount, plural, one {# Zitat} other {# Zitaten}} in {conversati
 msgid "From dembrane"
 msgstr "Von dembrane"
 
-#: src/features/support/SupportRoute.tsx:447
+#: src/features/support/SupportRoute.tsx:446
 msgid "From my team"
 msgstr "Aus meinem Team"
 
@@ -7043,7 +7043,7 @@ msgstr "Inaktiv"
 msgid "Inbox"
 msgstr "Posteingang"
 
-#: src/routes/admin/AiCostsPanel.tsx:664
+#: src/routes/admin/AiCostsPanel.tsx:645
 msgid "incl. {deleted} from removed accounts"
 msgstr "inkl. {deleted} von entfernten Konten"
 
@@ -7107,7 +7107,7 @@ msgstr "Fehlende Argumente ansehen"
 msgid "Instructions for generating the verification outcome"
 msgstr "Anweisungen für die Generierung des Verifizierungsergebnisses"
 
-#: src/routes/admin/AiCostsPanel.tsx:679
+#: src/routes/admin/AiCostsPanel.tsx:660
 #: src/features/support/staff/labels.ts:17
 #: src/features/support/staff/StaffNewTicketModal.tsx:88
 msgid "Internal"
@@ -7587,7 +7587,7 @@ msgstr "Wissensgraph"
 msgid "Language"
 msgstr "Sprache"
 
-#: src/components/auth/SignedInElsewhere.tsx:117
+#: src/components/auth/SignedInElsewhere.tsx:114
 msgid "Last active {lastActiveAt}"
 msgstr "Zuletzt aktiv: {lastActiveAt}"
 
@@ -7603,13 +7603,13 @@ msgstr "Letzter Tag mit diesem Budget"
 msgid "Last error"
 msgstr "Letzter Fehler"
 
-#: src/routes/admin/AiCostsPanel.tsx:622
+#: src/routes/admin/AiCostsPanel.tsx:605
 #: src/routes/admin/AdminSettingsRoute.tsx:258
 #: src/components/workspace/PeriodSelect.tsx:17
 msgid "Last month"
 msgstr "Letzter Monat"
 
-#: src/features/support/staff/MetricsView.tsx:279
+#: src/features/support/staff/MetricsView.tsx:278
 msgid "Last month {v}"
 msgstr "Letzter Monat {v}"
 
@@ -8295,13 +8295,13 @@ msgstr "MCP-URL"
 msgid "MCP: {client}"
 msgstr "MCP: {client}"
 
-#: src/features/support/staff/MetricsView.tsx:229
-#: src/features/support/staff/MetricsView.tsx:298
+#: src/features/support/staff/MetricsView.tsx:228
+#: src/features/support/staff/MetricsView.tsx:297
 msgid "Median first response"
 msgstr "Median erste Antwort"
 
-#: src/features/support/staff/MetricsView.tsx:232
-#: src/features/support/staff/MetricsView.tsx:303
+#: src/features/support/staff/MetricsView.tsx:231
+#: src/features/support/staff/MetricsView.tsx:302
 msgid "Median time to resolve"
 msgstr "Median Lösungszeit"
 
@@ -8461,7 +8461,7 @@ msgstr "Momente, in denen sich die Sicht der Gruppe verändert hat."
 msgid "Monitor"
 msgstr "Überwachen"
 
-#: src/features/support/staff/MetricsView.tsx:220
+#: src/features/support/staff/MetricsView.tsx:219
 msgid "Month"
 msgstr "Monat"
 
@@ -8789,7 +8789,7 @@ msgstr "Neues Passwort"
 msgid "New projects no longer add dembrane as a default transcription term."
 msgstr "In neuen Projekten wird dembrane nicht mehr als Standard-Transkriptionsbegriff hinzugefügt."
 
-#: src/features/support/parts.tsx:201
+#: src/features/support/parts.tsx:200
 #: src/features/support/SupportRoute.tsx:361
 msgid "New reply:"
 msgstr "Neue Antwort:"
@@ -8797,7 +8797,7 @@ msgstr "Neue Antwort:"
 #: src/features/support/SupportRoute.tsx:166
 #: src/features/support/SupportRoute.tsx:176
 #: src/features/support/SupportRoute.tsx:216
-#: src/features/support/AskBox.tsx:206
+#: src/features/support/AskBox.tsx:205
 #: src/features/support/staff/StaffNewTicketModal.tsx:35
 #: src/features/support/staff/InboxPanel.tsx:309
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:193
@@ -8859,15 +8859,15 @@ msgstr "Nein"
 msgid "No access"
 msgstr "Kein Zugriff"
 
-#: src/routes/admin/AiCostsPanel.tsx:666
+#: src/routes/admin/AiCostsPanel.tsx:647
 msgid "No account was charged"
 msgstr "Es wurde kein Konto belastet"
 
-#: src/routes/admin/AiCostsPanel.tsx:724
+#: src/routes/admin/AiCostsPanel.tsx:705
 msgid "No account was charged in {month}."
 msgstr "Im {month} wurden keinem Konto Kosten berechnet."
 
-#: src/routes/admin/AiCostsPanel.tsx:722
+#: src/routes/admin/AiCostsPanel.tsx:703
 msgid "No account was charged this month."
 msgstr "In diesem Monat wurden keinem Konto Kosten berechnet."
 
@@ -8891,11 +8891,11 @@ msgstr "Noch keine Agenten-Aufrufe."
 msgid "No agents connected yet."
 msgstr "Noch keine Agenten verbunden."
 
-#: src/routes/admin/AiCostsPanel.tsx:644
+#: src/routes/admin/AiCostsPanel.tsx:625
 msgid "No AI costs recorded for {month}."
 msgstr "Keine KI-Kosten für {month} erfasst."
 
-#: src/routes/admin/AiCostsPanel.tsx:642
+#: src/routes/admin/AiCostsPanel.tsx:623
 msgid "No AI costs recorded this month."
 msgstr "Diesen Monat wurden keine KI-Kosten erfasst."
 
@@ -9315,7 +9315,7 @@ msgstr "Noch keine Spannungsfelder gespeichert."
 msgid "No tensions yet. They appear after the first analysis."
 msgstr "Noch keine Spannungsfelder vorhanden. Sie erscheinen nach der ersten Analyse."
 
-#: src/features/support/staff/InboxPanel.tsx:720
+#: src/features/support/staff/InboxPanel.tsx:718
 msgid "No tickets here."
 msgstr "Hier sind keine Tickets."
 
@@ -9397,7 +9397,7 @@ msgid "No workspaces match \"{search}\"."
 msgstr "Keine Arbeitsbereiche entsprechen „{search}“."
 
 #: src/features/support/parts.tsx:140
-#: src/features/support/staff/InboxPanel.tsx:567
+#: src/features/support/staff/InboxPanel.tsx:566
 msgid "No."
 msgstr "Nr."
 
@@ -9410,8 +9410,8 @@ msgid "Nodes"
 msgstr "Knoten"
 
 #: src/features/support/staff/TicketPanes.tsx:816
-#: src/features/support/staff/MetricsView.tsx:30
-#: src/features/support/staff/MetricsView.tsx:341
+#: src/features/support/staff/MetricsView.tsx:31
+#: src/features/support/staff/MetricsView.tsx:340
 #: src/features/support/staff/InboxPanel.tsx:325
 #: src/features/support/staff/InboxPanel.tsx:345
 #: src/components/map/attributes.ts:315
@@ -9518,9 +9518,9 @@ msgid "Not scheduled"
 msgstr "Nicht geplant"
 
 #: src/features/support/staff/TicketPanes.tsx:789
-#: src/features/support/staff/MetricsView.tsx:364
+#: src/features/support/staff/MetricsView.tsx:363
 #: src/features/support/staff/InboxPanel.tsx:451
-#: src/features/support/staff/InboxPanel.tsx:678
+#: src/features/support/staff/InboxPanel.tsx:676
 #: src/components/project/PortalSettingsOverview.tsx:53
 #: src/components/billing/BillingManager.tsx:1397
 msgid "Not set"
@@ -9557,7 +9557,7 @@ msgid "Note from {name}"
 msgstr "Notiz von {name}"
 
 #. placeholder {0}: last.body
-#: src/features/support/staff/InboxPanel.tsx:636
+#: src/features/support/staff/InboxPanel.tsx:635
 msgid "Note: {0}"
 msgstr "Notiz: {0}"
 
@@ -9888,7 +9888,7 @@ msgstr "{0} öffnen"
 msgid "Open {label}"
 msgstr "{label} öffnen"
 
-#: src/routes/admin/AiCostsPanel.tsx:377
+#: src/routes/admin/AiCostsPanel.tsx:362
 #: src/routes/admin/AdminSettingsRoute.tsx:1370
 msgid "Open account actions"
 msgstr "Kontoaktionen öffnen"
@@ -9950,7 +9950,7 @@ msgstr "Menü öffnen"
 msgid "Open Mollie dashboard"
 msgstr "Mollie-Dashboard öffnen"
 
-#: src/features/support/staff/MetricsView.tsx:288
+#: src/features/support/staff/MetricsView.tsx:287
 msgid "Open now"
 msgstr "Jetzt geöffnet"
 
@@ -10046,9 +10046,9 @@ msgstr "Arbeitsbereich-Aktionen öffnen"
 msgid "Open your authenticator app and enter the current six-digit code."
 msgstr "Öffne deine Authentifizierungs-App und gib den aktuellen 6-stelligen Code ein."
 
-#: src/features/support/staff/MetricsView.tsx:137
-#: src/features/support/staff/MetricsView.tsx:223
-#: src/features/support/staff/MetricsView.tsx:316
+#: src/features/support/staff/MetricsView.tsx:138
+#: src/features/support/staff/MetricsView.tsx:222
+#: src/features/support/staff/MetricsView.tsx:315
 msgid "Opened"
 msgstr "Geöffnet"
 
@@ -10065,7 +10065,7 @@ msgstr "Erstellt am {date}"
 msgid "Opened {date} by {name}"
 msgstr "Erstellt am {date} von {name}"
 
-#: src/features/support/staff/MetricsView.tsx:313
+#: src/features/support/staff/MetricsView.tsx:312
 msgid "Opened and resolved per month"
 msgstr "Geöffnet und gelöst pro Monat"
 
@@ -10073,7 +10073,7 @@ msgstr "Geöffnet und gelöst pro Monat"
 msgid "Opened by dembrane"
 msgstr "Von dembrane geöffnet"
 
-#: src/features/support/staff/MetricsView.tsx:293
+#: src/features/support/staff/MetricsView.tsx:292
 msgid "Opened this month"
 msgstr "Diesen Monat geöffnet"
 
@@ -10148,7 +10148,7 @@ msgstr "Nur Organisation"
 #: src/routes/onboarding/OnboardingRoute.tsx:182
 #: src/features/support/staff/InboxPanel.tsx:116
 #: src/features/support/staff/InboxPanel.tsx:470
-#: src/features/support/staff/InboxPanel.tsx:573
+#: src/features/support/staff/InboxPanel.tsx:572
 #: src/features/sidebar/views/org/OrgHomeView.tsx:80
 #: src/features/sidebar/hooks/useSearchHits.ts:136
 #: src/components/training/StaffTrainingPanel.tsx:146
@@ -10603,7 +10603,7 @@ msgstr "Wahle ein Datum"
 msgid "Pick a time"
 msgstr "Uhrzeit wählen"
 
-#: src/features/support/AskBox.tsx:282
+#: src/features/support/AskBox.tsx:281
 #: src/features/support/staff/TicketPanes.tsx:869
 msgid "Pick a workspace"
 msgstr "Arbeitsbereich auswählen"
@@ -10632,7 +10632,7 @@ msgstr "Eine Option auswählen"
 msgid "Pick the approach that fits your question"
 msgstr "Wähl den Ansatz, der zu deiner Frage passt"
 
-#: src/features/support/AskBox.tsx:230
+#: src/features/support/AskBox.tsx:229
 msgid "Pick what it is"
 msgstr "Art des Anliegens auswählen"
 
@@ -11262,7 +11262,7 @@ msgstr "Anmeldung mit Zwei-Faktor-Authentifizierung schützen."
 msgid "Proudly hosted in the EU"
 msgstr "Stolz in der EU gehostet"
 
-#: src/routes/admin/AiCostsPanel.tsx:705
+#: src/routes/admin/AiCostsPanel.tsx:686
 msgid "Provider: {provider}"
 msgstr "Anbieter: {provider}"
 
@@ -12207,14 +12207,14 @@ msgstr "Diesen Monat gelöst"
 
 #: src/features/support/labels.ts:13
 #: src/features/support/SupportTicketRoute.tsx:204
-#: src/features/support/SupportRoute.tsx:443
+#: src/features/support/SupportRoute.tsx:442
 #: src/features/support/staff/labels.ts:13
 #: src/features/support/staff/labels.ts:19
 #: src/features/support/staff/TicketPanes.tsx:419
 #: src/features/support/staff/TicketPanes.tsx:473
-#: src/features/support/staff/MetricsView.tsx:138
-#: src/features/support/staff/MetricsView.tsx:226
-#: src/features/support/staff/MetricsView.tsx:317
+#: src/features/support/staff/MetricsView.tsx:139
+#: src/features/support/staff/MetricsView.tsx:225
+#: src/features/support/staff/MetricsView.tsx:316
 msgid "Resolved"
 msgstr "Gelöst"
 
@@ -12797,8 +12797,8 @@ msgstr "Vorlagen suchen..."
 msgid "select.all.modal.search.text"
 msgstr "Suchtext:"
 
+#: src/features/support/SupportRoute.tsx:451
 #: src/features/support/SupportRoute.tsx:452
-#: src/features/support/SupportRoute.tsx:453
 msgid "Search tickets"
 msgstr "Tickets durchsuchen"
 
@@ -12885,11 +12885,11 @@ msgstr "Tarife ansehen"
 msgid "See the arguments from your conversations and the quotes behind them on the Map."
 msgstr "Sieh die Argumente aus deinen Gesprächen und die Zitate dahinter auf der Karte."
 
-#: src/routes/project/present/MapFreeNotice.tsx:62
-#: src/components/workspace/FreeAllowanceBanner.tsx:88
+#: src/routes/project/present/MapFreeNotice.tsx:61
+#: src/components/workspace/FreeAllowanceBanner.tsx:87
 #: src/components/report/UpdateReportModalButton.tsx:223
 #: src/components/report/CreateReportForm.tsx:182
-#: src/components/popcorn/AiBudgetNotice.tsx:50
+#: src/components/popcorn/AiBudgetNotice.tsx:49
 #: src/components/chat/FreeTierChatGate.tsx:62
 msgid "See upgrade options"
 msgstr "Upgrade-Optionen ansehen"
@@ -13063,7 +13063,7 @@ msgstr "Self-Service"
 #: src/routes/project/chat/ProjectChatRoute.tsx:1001
 #: src/routes/project/chat/NewChatRoute.tsx:656
 #: src/features/support/SupportTicketRoute.tsx:382
-#: src/features/support/AskBox.tsx:345
+#: src/features/support/AskBox.tsx:344
 #: src/components/feedback/ResponseFeedbackControls.tsx:219
 #: src/components/chat/AgenticChatPanel.tsx:2346
 msgid "Send"
@@ -13423,11 +13423,11 @@ msgstr "Alle Gespräche anzeigen"
 msgid "Show audio player"
 msgstr "Audio-Player anzeigen"
 
-#: src/routes/admin/AiCostsPanel.tsx:349
+#: src/routes/admin/AiCostsPanel.tsx:334
 msgid "Show breakdown"
 msgstr "Aufschlüsselung anzeigen"
 
-#: src/features/support/staff/MetricsView.tsx:325
+#: src/features/support/staff/MetricsView.tsx:324
 msgid "Show chart"
 msgstr "Diagramm anzeigen"
 
@@ -13463,7 +13463,7 @@ msgid "Show less"
 msgstr "Weniger anzeigen"
 
 #: src/features/support/SupportRoute.tsx:405
-#: src/features/support/staff/InboxPanel.tsx:615
+#: src/features/support/staff/InboxPanel.tsx:614
 #: src/features/sidebar/views/InboxView.tsx:581
 #: src/components/workspace/SupportAccessSection.tsx:206
 #: src/components/inbox/Inbox.tsx:493
@@ -13514,7 +13514,7 @@ msgstr "Revisionsdaten anzeigen"
 msgid "Show steps"
 msgstr "Schritte anzeigen"
 
-#: src/features/support/staff/MetricsView.tsx:325
+#: src/features/support/staff/MetricsView.tsx:324
 msgid "Show table"
 msgstr "Tabelle anzeigen"
 
@@ -13570,7 +13570,7 @@ msgstr "{drawn} von {available} Verbindungen werden angezeigt"
 msgid "Showing {rangeStart}-{rangeEnd} of {total}"
 msgstr "{rangeStart}-{rangeEnd} von {total}"
 
-#: src/features/support/staff/InboxPanel.tsx:604
+#: src/features/support/staff/InboxPanel.tsx:603
 msgid "Showing {shown} of {total} tickets"
 msgstr "{shown} von {total} Tickets werden angezeigt"
 
@@ -13621,7 +13621,7 @@ msgstr "Nebeneinander"
 msgid "Sidebar couldn't load."
 msgstr "Die Seitenleiste konnte nicht geladen werden."
 
-#: src/components/auth/SignedInElsewhere.tsx:150
+#: src/components/auth/SignedInElsewhere.tsx:140
 msgid "Sign out selected device and continue"
 msgstr "Ausgewähltes Gerät abmelden und fortfahren"
 
@@ -13870,7 +13870,7 @@ msgstr "Konkrete Details – ausgewählte Gespräche"
 msgid "Specific Details chat respects manual conversation selection."
 msgstr "Der Chat für spezifische Details berücksichtigt nun die manuelle Auswahl von Gesprächen."
 
-#: src/routes/admin/AiCostsPanel.tsx:650
+#: src/routes/admin/AiCostsPanel.tsx:631
 msgid "Spend"
 msgstr "Ausgaben"
 
@@ -13885,7 +13885,7 @@ msgstr "Spotlight"
 msgid "Staff"
 msgstr "Mitarbeiter"
 
-#: src/routes/admin/AiCostsPanel.tsx:682
+#: src/routes/admin/AiCostsPanel.tsx:663
 msgid "Staff demos and voice outside projects"
 msgstr "Staff-Demos und Sprache außerhalb von Projekten"
 
@@ -14011,7 +14011,7 @@ msgstr "Aussage"
 #: src/routes/admin/AdminSettingsRoute.tsx:1393
 #: src/routes/admin/AdminSettingsRoute.tsx:2335
 #: src/features/support/parts.tsx:149
-#: src/features/support/staff/InboxPanel.tsx:579
+#: src/features/support/staff/InboxPanel.tsx:578
 #: src/components/workspace/OrganisationUsageRollup.tsx:430
 #: src/components/training/StaffTrainingPanel.tsx:167
 #: src/components/results/ResultsList.tsx:283
@@ -14146,7 +14146,7 @@ msgstr "Strategische Planung"
 msgid "Strong password"
 msgstr "Sicheres Passwort"
 
-#: src/features/support/AskBox.tsx:236
+#: src/features/support/AskBox.tsx:235
 #: src/features/support/staff/StaffNewTicketModal.tsx:121
 msgid "Subject"
 msgstr "Betreff"
@@ -14480,7 +14480,7 @@ msgstr "Teile den Administratoren von {workspaceName} mit, wofür du Zugriff ben
 #~ msgid "Tell the workspace admins what you need access for. This note is optional."
 #~ msgstr "Teile den Administratoren des Arbeitsbereichs mit, wofür du Zugriff benötigst. Diese Notiz ist optional."
 
-#: src/features/support/AskBox.tsx:253
+#: src/features/support/AskBox.tsx:252
 msgid "Tell us more. What did you expect, what happened?"
 msgstr "Erzählen Sie uns mehr. Was haben Sie erwartet und was ist passiert?"
 
@@ -14634,11 +14634,11 @@ msgstr "Die [Hilfedokumentation](https://docs.dembrane.com/) ist neu geschrieben
 msgid "The 15-second skip buttons now sit together, so it is easier to replay a moment."
 msgstr "Die 15-Sekunden-Sprungtasten sitzen jetzt zusammen, damit du leichter zurückspringst."
 
-#: src/routes/admin/AiCostsPanel.tsx:667
+#: src/routes/admin/AiCostsPanel.tsx:648
 msgid "The account rows below"
 msgstr "Die nachfolgenden Account-Zeilen"
 
-#: src/features/support/AskBox.tsx:368
+#: src/features/support/AskBox.tsx:367
 msgid "the address of the page you came from"
 msgstr "die Adresse der Seite, von der Sie kamen"
 
@@ -14917,7 +14917,7 @@ msgstr "Die Organisation, für die diese Einladung bestimmt war, wurde gelöscht
 msgid "The original statements are unavailable for this older result."
 msgstr "Die ursprünglichen Aussagen sind für dieses ältere Ergebnis nicht verfügbar."
 
-#: src/components/auth/SignedInElsewhere.tsx:153
+#: src/components/auth/SignedInElsewhere.tsx:143
 msgid "The other device will stay signed in."
 msgstr "Das andere Gerät bleibt angemeldet."
 
@@ -14940,7 +14940,7 @@ msgid "The page this answer refers to."
 msgstr "Die Seite, auf die sich diese Antwort bezieht."
 
 #. placeholder {0}: thingLabel(fromThing)
-#: src/features/support/AskBox.tsx:367
+#: src/features/support/AskBox.tsx:366
 msgid "the page you came from ({0})"
 msgstr "die Seite, von der Sie kamen ({0})"
 
@@ -15379,7 +15379,7 @@ msgstr "Diese Karte enthält {count} Argumente. Die Darstellung kann dein Gerät
 msgid "This marks the training cancelled. You can reopen it later from the same menu."
 msgstr "Damit wird die Schulung als abgesagt markiert. Du kannst sie später über dasselbe Menü wieder öffnen."
 
-#: src/routes/admin/AiCostsPanel.tsx:621
+#: src/routes/admin/AiCostsPanel.tsx:604
 #: src/routes/admin/AdminSettingsRoute.tsx:257
 #: src/components/workspace/PeriodSelect.tsx:16
 msgid "This month"
@@ -15706,7 +15706,7 @@ msgstr "Hake an, was du möchtest. Der Rest bleibt, wie die Vorlage es einstellt
 #: src/features/support/parts.tsx:143
 #: src/features/support/staff/TicketPanes.tsx:236
 #: src/features/support/staff/InboxPanel.tsx:248
-#: src/features/support/staff/InboxPanel.tsx:570
+#: src/features/support/staff/InboxPanel.tsx:569
 msgid "Ticket"
 msgstr "Ticket"
 
@@ -15885,12 +15885,12 @@ msgstr "Werkzeug"
 msgid "Tools"
 msgstr "Werkzeuge"
 
-#: src/features/support/staff/MetricsView.tsx:337
+#: src/features/support/staff/MetricsView.tsx:336
 msgid "Top categories this month"
 msgstr "Top-Kategorien diesen Monat"
 
-#: src/routes/admin/AiCostsPanel.tsx:530
-#: src/routes/admin/AiCostsPanel.tsx:754
+#: src/routes/admin/AiCostsPanel.tsx:512
+#: src/routes/admin/AiCostsPanel.tsx:735
 msgid "Top feature group"
 msgstr "Häufigste Funktionsgruppe"
 
@@ -15922,7 +15922,7 @@ msgstr "gesamt"
 msgid "Total"
 msgstr "Gesamt"
 
-#: src/routes/admin/AiCostsPanel.tsx:652
+#: src/routes/admin/AiCostsPanel.tsx:633
 msgid "Total cost"
 msgstr "Gesamtkosten"
 
@@ -16147,7 +16147,7 @@ msgstr "Probleme bei der Anmeldung? Wende dich an support@dembrane.com."
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx:466
 #: src/routes/invite/MyInvitesRoute.tsx:225
 #: src/routes/invite/AcceptInviteRoute.tsx:567
-#: src/features/support/AskBox.tsx:312
+#: src/features/support/AskBox.tsx:311
 #: src/features/support/staff/parts.tsx:127
 #: src/components/results/resultEditing.tsx:555
 #: src/components/pricing/PricingTextInput.tsx:346
@@ -16277,7 +16277,7 @@ msgstr "Dieser Teil kann nicht verarbeitet werden"
 msgid "Unassigned"
 msgstr "Nicht zugewiesen"
 
-#: src/routes/admin/AiCostsPanel.tsx:672
+#: src/routes/admin/AiCostsPanel.tsx:653
 msgid "Unattributed"
 msgstr "Nicht zugeordnet"
 
@@ -16315,7 +16315,7 @@ msgstr "Unbekannt"
 msgid "Unknown date"
 msgstr "Unbekanntes Datum"
 
-#: src/components/auth/SignedInElsewhere.tsx:99
+#: src/components/auth/SignedInElsewhere.tsx:98
 msgid "Unknown device"
 msgstr "Unbekanntes Gerät"
 
@@ -16743,7 +16743,7 @@ msgstr "Verwende Ukrainisch für Chat und Antworten von Teilnehmern."
 msgid "use your voice in chat"
 msgstr "Deine Stimme im Chat nutzen"
 
-#: src/routes/admin/AiCostsPanel.tsx:751
+#: src/routes/admin/AiCostsPanel.tsx:732
 msgid "Used"
 msgstr "Verbraucht"
 
@@ -16787,7 +16787,7 @@ msgstr "Testdaten werden verwendet."
 msgid "Using webhooks? We'd love to hear from you"
 msgstr "Webhooks verwenden? Wir würden gerne von dir hören"
 
-#: src/features/support/staff/MetricsView.tsx:383
+#: src/features/support/staff/MetricsView.tsx:382
 msgid "UTC months. Medians count requests only and leave out tickets dembrane opened. Internal tickets are left out of the monthly counts. A reopened ticket leaves the month it was resolved in."
 msgstr "UTC-Monate. Mediane berücksichtigen nur Anfragen und lassen von dembrane erstellte Tickets aus. Interne Tickets fließen nicht in die Monatszählung ein. Ein wiedereröffnetes Ticket fällt aus dem Monat heraus, in dem es gelöst wurde."
 
@@ -17010,7 +17010,7 @@ msgstr "Sprachmemos und flüssigerer Chat"
 msgid "Voiced in a conversation"
 msgstr "In einem Gespräch geäußert"
 
-#: src/features/support/staff/InboxPanel.tsx:582
+#: src/features/support/staff/InboxPanel.tsx:581
 msgid "Waiting"
 msgstr "Wartend"
 
@@ -17076,7 +17076,7 @@ msgstr "Wir kümmern uns darum"
 msgid "participant.alert.microphone.access.issue"
 msgstr "Wir können dich nicht hören. Bitte versuche, dein Mikrofon zu ändern oder ein wenig näher an das Gerät zu kommen."
 
-#: src/features/support/AskBox.tsx:306
+#: src/features/support/AskBox.tsx:305
 msgid "We could not load your workspaces, so this ticket would go without one."
 msgstr "Ihre Arbeitsbereiche konnten nicht geladen werden, daher wird dieses Ticket ohne Arbeitsbereich gesendet."
 
@@ -17137,7 +17137,7 @@ msgstr "Wir haben Ihre frühere Version dieses Feedbacks erhalten. Senden Sie es
 msgid "We got your earlier version of this reply. Send again to send this version as a new message."
 msgstr "Wir haben Ihre frühere Version dieser Antwort erhalten. Senden Sie sie erneut, um diese Version als neue Nachricht zu senden."
 
-#: src/features/support/AskBox.tsx:320
+#: src/features/support/AskBox.tsx:319
 msgid "We got your earlier version of this ticket. Send again to send this version as a new ticket."
 msgstr "Wir haben Ihre frühere Version dieses Tickets erhalten. Senden Sie es erneut, um diese Version als neues Ticket zu senden."
 
@@ -17291,7 +17291,7 @@ msgstr "Welche Daten werden gesendet?"
 msgid "What did you change?"
 msgstr "Was hast du geändert?"
 
-#: src/features/support/AskBox.tsx:237
+#: src/features/support/AskBox.tsx:236
 msgid "What do you need help with?"
 msgstr "Wobei benötigen Sie Hilfe?"
 
@@ -17325,7 +17325,7 @@ msgstr "Worum geht es, wer nimmt teil und wo? Du kannst auch die Tagesordnung od
 msgid "What is it about?"
 msgstr "Worum geht es?"
 
-#: src/features/support/AskBox.tsx:210
+#: src/features/support/AskBox.tsx:209
 msgid "What is it?"
 msgstr "Was ist das?"
 
@@ -17379,7 +17379,7 @@ msgid "What this tension is about"
 msgstr "Worum es bei dieser Spannung geht"
 
 #: src/features/support/SentAlong.tsx:79
-#: src/features/support/AskBox.tsx:75
+#: src/features/support/AskBox.tsx:74
 msgid "What we send"
 msgstr "Was wir mitsenden"
 
@@ -17534,7 +17534,7 @@ msgid "Who can see and collaborate on this project."
 msgstr "Wer dieses Projekt sehen und daran mitwirken kann."
 
 #: src/features/support/SupportTicketRoute.tsx:163
-#: src/features/support/AskBox.tsx:351
+#: src/features/support/AskBox.tsx:350
 msgid "Who can see it"
 msgstr "Wer kann das sehen"
 
@@ -17639,7 +17639,7 @@ msgstr "Antwort wird erstellt..."
 #: src/routes/admin/AdminSettingsRoute.tsx:1936
 #: src/features/support/parts.tsx:146
 #: src/features/support/SupportTicketRoute.tsx:153
-#: src/features/support/AskBox.tsx:273
+#: src/features/support/AskBox.tsx:272
 #: src/features/support/staff/TicketPanes.tsx:814
 #: src/features/support/staff/TicketPanes.tsx:850
 #: src/features/support/staff/TicketPanes.tsx:858
@@ -17810,7 +17810,7 @@ msgstr "Du"
 msgid "You already have access to this workspace."
 msgstr "Du hast bereits Zugriff auf diesen Arbeitsbereich."
 
-#: src/features/support/AskBox.tsx:358
+#: src/features/support/AskBox.tsx:357
 msgid "You and dembrane can see this ticket."
 msgstr "Sie und dembrane können dieses Ticket sehen."
 
@@ -18030,7 +18030,7 @@ msgid "You, the admins of {place} and dembrane can see this ticket."
 msgstr "Sie, die Administratoren von {place} und dembrane können dieses Ticket sehen."
 
 #: src/features/support/labels.ts:90
-#: src/features/support/AskBox.tsx:354
+#: src/features/support/AskBox.tsx:353
 msgid "You, your admins and dembrane can see this ticket."
 msgstr "Sie, Ihre Administratoren und dembrane können dieses Ticket sehen."
 

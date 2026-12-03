@@ -203,7 +203,7 @@ function Reopens({ resolvedAt }: { resolvedAt: string | null }) {
 	return (
 		<Tooltip label={when ? t`Resolved ${when}` : t`Resolved`}>
 			<span className={classes.reopens} data-testid="support-reopens">
-				<ArrowCounterClockwiseIcon size={13} aria-hidden="true" />
+				<ArrowCounterClockwiseIcon size={16} aria-hidden="true" />
 				<Trans>Replying reopens it</Trans>
 			</span>
 		</Tooltip>

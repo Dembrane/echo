@@ -431,8 +431,7 @@ function Desk({
 						value="resolved"
 						leftSection={
 							<CheckIcon
-								size={13}
-								weight="bold"
+								size={16}
 								className={classes.resolvedCheck}
 								aria-hidden="true"
 							/>

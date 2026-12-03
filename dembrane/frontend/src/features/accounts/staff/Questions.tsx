@@ -41,7 +41,6 @@ export function Questions({
 				!asking && (
 					<Button
 						size="xs"
-						variant="light"
 						onClick={() => setAsking(true)}
 						data-testid="ask-question"
 					>
@@ -142,7 +141,7 @@ function TicketItem({ ticket, orgId }: { ticket: TicketT; orgId: string }) {
 										<Linkified text={m.body} />
 									</Text>
 								</Paper>
-								<Text size="xs" c="dimmed" ta={ours ? "right" : "left"} mt={2}>
+								<Text size="xs" c="dimmed" ta={ours ? "right" : "left"} mt="xs">
 									{ours ? "dembrane" : (m.author_name ?? t`Customer`)} ·{" "}
 									{formatDateTime(m.created_at, i18n.locale)}
 								</Text>
@@ -150,7 +149,7 @@ function TicketItem({ ticket, orgId }: { ticket: TicketT; orgId: string }) {
 						);
 					})}
 					{ticket.status !== "resolved" && (
-						<Stack gap={6}>
+						<Stack gap="xs">
 							<Textarea
 								aria-label={t`Reply`}
 								placeholder={t`Write a reply`}
@@ -175,16 +174,7 @@ function TicketItem({ ticket, orgId }: { ticket: TicketT; orgId: string }) {
 										inSupport
 									/>
 								))}
-							<Group justify="flex-end" gap="xs">
-								<Button
-									variant="default"
-									size="xs"
-									disabled={!reply.trim() || pending}
-									loading={busy(true)}
-									onClick={() => send(true)}
-								>
-									<Trans>Reply and resolve</Trans>
-								</Button>
+							<Group gap="xs">
 								<Button
 									size="xs"
 									disabled={!reply.trim() || pending}
@@ -193,6 +183,15 @@ function TicketItem({ ticket, orgId }: { ticket: TicketT; orgId: string }) {
 									data-testid="ticket-reply"
 								>
 									<Trans>Reply</Trans>
+								</Button>
+								<Button
+									variant="default"
+									size="xs"
+									disabled={!reply.trim() || pending}
+									loading={busy(true)}
+									onClick={() => send(true)}
+								>
+									<Trans>Reply and resolve</Trans>
 								</Button>
 							</Group>
 						</Stack>

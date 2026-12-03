@@ -43,7 +43,6 @@ export function AiBudgetNotice({
 				<Group>
 					<Button
 						size="xs"
-						variant="light"
 						onClick={upgradeHandlers.open}
 						{...testId("popcorn-ai-budget-upgrade")}
 					>

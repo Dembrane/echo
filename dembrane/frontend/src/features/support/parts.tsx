@@ -47,7 +47,7 @@ export const LostImages = ({ count }: { count: number }) =>
 	) : null;
 
 export const ResolvedCheck = () => (
-	<CheckIcon size={12} weight="bold" data-testid="support-resolved-check" />
+	<CheckIcon size={16} data-testid="support-resolved-check" />
 );
 
 // Blue is the viewer's move, cyan dembrane's, green done.
@@ -186,7 +186,6 @@ export function TicketRow({
 				<Text
 					size="sm"
 					truncate
-					fw={ticket.unread ? 600 : undefined}
 					c={ticket.status === "resolved" ? "dimmed" : undefined}
 					style={{ viewTransitionName: gliding ? GLIDE : undefined }}
 				>

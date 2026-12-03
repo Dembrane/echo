@@ -225,7 +225,7 @@ export function ImageDropArea({
 					onDrop={drop}
 					data-testid="image-drop-area"
 				>
-					<Paperclip size={18} color="var(--app-action)" aria-hidden />
+					<Paperclip size={20} color="var(--app-action)" aria-hidden />
 					<Text span size="sm" c="var(--app-action)">
 						<Trans>Add images</Trans>
 					</Text>
