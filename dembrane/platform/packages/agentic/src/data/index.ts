@@ -20,6 +20,7 @@ export { monitor } from "./monitor";
 export {
   editProjectTags,
   methodologies,
+  portalAdmission,
   projectGoal,
   projectSettings,
   projectTags,

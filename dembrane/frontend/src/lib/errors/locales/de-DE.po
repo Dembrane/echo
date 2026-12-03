@@ -409,6 +409,11 @@ msgid "error.workspace.data_ownership_admin_only"
 msgstr "Nur ein Organisations-Administrator kann ändern, wem die Daten dieses Arbeitsbereichs gehören."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/share_gate.ts:10
+msgid "error.share_gate.needs_org_admin"
+msgstr "Nur ein Organisationsadministrator oder Eigentümer kann den Namen des Veranstalters festlegen oder ändern."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/organisation.ts:49
 msgid "error.organisation.owner_only"
 msgstr "Dies kann nur ein Eigentümer der Organisation tun."
@@ -1037,6 +1042,11 @@ msgstr "Diese Art von Ergebnis kann nicht bearbeitet werden."
 #: src/lib/errors/messages/participant.ts:13
 msgid "error.participant.token_invalid"
 msgstr "Dieser Link passt nicht zu diesem Gespräch. Öffne den Link, den du erhalten hast, erneut."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/share_gate.ts:5
+msgid "error.share_gate.awaiting_organiser"
+msgstr "Dieser Link ist noch nicht geöffnet. Die Organisator*innen richten ihn noch ein. Bitte versuchen Sie es später erneut."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts:97

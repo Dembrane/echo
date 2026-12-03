@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
+import { Access, DrizzleAccessStore } from "@dembrane/access";
 import { newId } from "@dembrane/core";
 import { createDb } from "@dembrane/db";
 import postgres from "postgres";
@@ -58,7 +59,7 @@ run("a sample project and the free hour cap", () => {
   });
 
   test("the portal refuses the sample even with its toggle on", async () => {
-    const d = { db: database.db } as never;
+    const d = { db: database.db, access: new Access(new DrizzleAccessStore(database.db)) } as never;
     await expect(publicProject(d, sample)).rejects.toMatchObject({ code: "conversation.not_open" });
     await expect(
       initiate(d, sample, {

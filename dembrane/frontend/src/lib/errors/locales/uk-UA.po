@@ -409,6 +409,11 @@ msgid "error.workspace.data_ownership_admin_only"
 msgstr "Лише адміністратор організації може змінювати власника даних цього робочого простору."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/share_gate.ts:10
+msgid "error.share_gate.needs_org_admin"
+msgstr "Лише адміністратор або власник організації може встановити або змінити назву організатора."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/organisation.ts:49
 msgid "error.organisation.owner_only"
 msgstr "Це може зробити лише власник організації."
@@ -1037,6 +1042,11 @@ msgstr "Цей тип результату не можна редагувати.
 #: src/lib/errors/messages/participant.ts:13
 msgid "error.participant.token_invalid"
 msgstr "Це посилання не відповідає цій розмові. Відкрийте надане вам посилання знову."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/share_gate.ts:5
+msgid "error.share_gate.awaiting_organiser"
+msgstr "Це посилання ще не відкрите. Організатор ще налаштовує його. Спробуйте пізніше."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts:97

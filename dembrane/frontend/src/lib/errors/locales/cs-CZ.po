@@ -409,6 +409,11 @@ msgid "error.workspace.data_ownership_admin_only"
 msgstr "Změnit vlastníka dat tohoto pracovního prostoru může pouze správce organizace."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/share_gate.ts:10
+msgid "error.share_gate.needs_org_admin"
+msgstr "Název hostitele může nastavit nebo změnit pouze správce nebo vlastník organizace."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/organisation.ts:49
 msgid "error.organisation.owner_only"
 msgstr "Toto může provést pouze vlastník organizace."
@@ -1037,6 +1042,11 @@ msgstr "Tento typ výsledku nelze upravovat."
 #: src/lib/errors/messages/participant.ts:13
 msgid "error.participant.token_invalid"
 msgstr "Tento odkaz neodpovídá tomuto rozhovoru. Otevřete odkaz, který jste obdrželi, znovu."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/share_gate.ts:5
+msgid "error.share_gate.awaiting_organiser"
+msgstr "Tento odkaz ještě není otevřený. Organizátor ho stále nastavuje. Zkuste to prosím později."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts:97

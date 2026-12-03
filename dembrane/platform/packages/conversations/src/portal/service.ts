@@ -1,8 +1,9 @@
+import type { Principal } from "@dembrane/access";
 import { ForbiddenError, NotFoundError, newId } from "@dembrane/core";
 import { schema } from "@dembrane/db";
 import { directusTime } from "@dembrane/http";
 import { pydanticIso } from "@dembrane/legacy-shape";
-import { effectiveLegalBasis, isExternalClient } from "@dembrane/projects";
+import { admitsParticipants, effectiveLegalBasis, organiserName } from "@dembrane/projects";
 import { enqueueConversationEvent, webhooksStorage } from "@dembrane/webhooks";
 import { and, eq, inArray } from "drizzle-orm";
 import { createChunk, deleteChunk, type NewChunk } from "../chunks";
@@ -16,6 +17,7 @@ import {
   conversationStore,
   type Tx,
   transaction,
+  UPLOAD_SOURCE,
 } from "../storage";
 import { portalStore } from "./storage";
 
@@ -23,7 +25,7 @@ const { conversation, conversation_project_tag, project_tag } = schema;
 
 export type PortalDeps = Pick<
   ConversationsDeps,
-  "db" | "jobs" | "now" | "tokens" | "settings" | "audio" | "audioUrls" | "logger"
+  "db" | "access" | "jobs" | "now" | "tokens" | "settings" | "audio" | "audioUrls" | "logger"
 >;
 
 /** PublicConversationSchema: what a participant may see of their conversation. */
@@ -63,6 +65,7 @@ export interface InitiateInput {
   readonly tagIds: readonly string[];
   readonly source: string | null;
   readonly consent?: InitiateConsentInput | null;
+  readonly principal?: Principal | null;
 }
 
 /**
@@ -85,6 +88,26 @@ export function resolveConsentColumns(
 }
 
 /**
+ * Only a signed-in dashboard upload by someone with `project:update` bypasses the
+ * pre-share organiser gate. A signed-in host testing their own portal QR stays gated.
+ */
+export async function isVerifiedHostUpload(
+  d: Pick<PortalDeps, "access">,
+  projectId: string,
+  source: string | null,
+  principal: Principal | null | undefined,
+): Promise<boolean> {
+  if (source !== UPLOAD_SOURCE || !principal) return false;
+  try {
+    await d.access.project(principal, projectId, "project:update");
+    return true;
+  } catch (err) {
+    if (err instanceof ForbiddenError || err instanceof NotFoundError) return false;
+    throw err;
+  }
+}
+
+/**
  * conversation_service.create for the portal. Tags are attached only when they belong
  * to the project (L-6: the Python attached any tag id it was given); the webhook for
  * conversation.started is queued in the same commit as the row.
@@ -94,7 +117,12 @@ export async function initiate(d: PortalDeps, projectId: string, input: Initiate
   const project = await store.project(projectId);
   // project_service raised ProjectNotFoundException here, which the route did not catch.
   if (!project) throw new Error(`project ${projectId} not found`);
-  if (project.is_conversation_allowed !== true) throw new ForbiddenError("conversation.not_open");
+  const isHostUpload = await isVerifiedHostUpload(d, project.id, input.source, input.principal);
+  if (isHostUpload) {
+    if (project.is_conversation_allowed !== true) throw new ForbiddenError("conversation.not_open");
+  } else if (!admitsParticipants(project)) {
+    throw new ForbiddenError("conversation.not_open");
+  }
   // Anything but typed text may record, so it is a start; typed text only needs AI.
   if (input.source !== "PORTAL_TEXT") await requireAudioStart(d, project.id);
   else await requireTextStart(d, project.id);
@@ -170,7 +198,10 @@ export async function publicProject(d: PortalDeps, projectId: string) {
   const store = conversationStore(d.db);
   const project = await store.project(projectId);
   if (!project) throw new NotFoundError("project.not_found");
-  if (project.is_conversation_allowed !== true) throw new ForbiddenError("conversation.not_open");
+  // A held link is open but waits for the host name; the portal says so instead of "closed".
+  if (project.is_conversation_allowed === true && project.is_share_gate_pending !== false)
+    throw new ForbiddenError("share_gate.awaiting_organiser");
+  if (!admitsParticipants(project)) throw new ForbiddenError("conversation.not_open");
   const portal = portalStore(d.db);
   const [tags, rows, audio] = await Promise.all([
     portal.projectTags(project.id),
@@ -178,10 +209,7 @@ export async function publicProject(d: PortalDeps, projectId: string) {
     audioOpen(d, project.id),
   ]);
   const legal = effectiveLegalBasis({ project, workspace: rows.workspace, owner: rows.owner });
-  let organiser: string | null = null;
-  if (rows.workspace?.data_owner_org_name) organiser = rows.workspace.data_owner_org_name;
-  else if (rows.workspace && isExternalClient(rows.workspace)) organiser = null;
-  else organiser = rows.org?.name ?? null;
+  const organiser = organiserName(rows);
   let logo: string | null = null;
   if (rows.workspace?.logo_url) logo = rows.workspace.logo_url;
   else if (rows.owner?.whitelabel_logo) logo = rows.owner.whitelabel_logo;
@@ -236,7 +264,7 @@ async function ownConversation(d: PortalDeps, projectId: string, conversationId:
   const conv = await store.conversation(conversationId);
   if (!project || !conv || conv.project_id !== project.id)
     throw new NotFoundError("conversation.not_found");
-  if (project.is_conversation_allowed !== true) throw new ForbiddenError("conversation.not_open");
+  if (!admitsParticipants(project)) throw new ForbiddenError("conversation.not_open");
   return conv;
 }
 

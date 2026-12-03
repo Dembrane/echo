@@ -65,10 +65,21 @@ export const ProjectMonitorRoute = () => {
 
 	const projectQuery = useProjectById({
 		projectId: projectId ?? "",
-		query: { fields: ["id", "language"] },
+		query: {
+			fields: [
+				"id",
+				"language",
+				"is_conversation_allowed",
+				"is_share_gate_pending",
+			],
+		},
 	});
+	const project = projectQuery.data as Project | undefined;
+	const isShareGatePending = project?.is_share_gate_pending === true;
 	const sharingLink = useProjectSharingLink(
-		projectQuery.data as Project | undefined,
+		isShareGatePending || project?.is_conversation_allowed === false
+			? undefined
+			: project,
 		"qr_scan",
 	);
 
@@ -93,17 +104,34 @@ export const ProjectMonitorRoute = () => {
 							</Trans>
 						</Text>
 					</Stack>
-					{sharingLink && (
-						<Stack align="flex-end" gap="xs">
-							<ProjectHostGuideLink projectId={projectId} />
-							<Tooltip label={t`Scan to join this project`} withArrow>
-								<Box className="w-[140px] shrink-0">
-									<QRCode value={sharingLink} />
-								</Box>
-							</Tooltip>
+					{isShareGatePending ? (
+						<Stack
+							align="flex-end"
+							gap="xs"
+							data-testid="monitor-share-gate-locked"
+						>
+							<Text size="xs" c="dimmed" maw={220} ta="right">
+								<Trans>
+									Confirm who is hosting this project on Overview to unlock the
+									QR code.
+								</Trans>
+							</Text>
 						</Stack>
+					) : (
+						sharingLink && (
+							<Stack align="flex-end" gap="xs">
+								<ProjectHostGuideLink projectId={projectId} />
+								<Tooltip label={t`Scan to join this project`} withArrow>
+									<Box className="w-[140px] shrink-0">
+										<QRCode value={sharingLink} />
+									</Box>
+								</Tooltip>
+							</Stack>
+						)
 					)}
-					{!sharingLink && <ProjectHostGuideLink projectId={projectId} />}
+					{!sharingLink && !isShareGatePending && (
+						<ProjectHostGuideLink projectId={projectId} />
+					)}
 				</Group>
 
 				{projectId && (

@@ -409,6 +409,11 @@ msgid "error.workspace.data_ownership_admin_only"
 msgstr "Only an organisation admin can change who owns this workspace's data."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/share_gate.ts:10
+msgid "error.share_gate.needs_org_admin"
+msgstr "Only an organisation admin or owner can set or change the host name."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/organisation.ts:49
 msgid "error.organisation.owner_only"
 msgstr "Only an organisation owner can do this."
@@ -1037,6 +1042,11 @@ msgstr "This kind of result cannot be edited."
 #: src/lib/errors/messages/participant.ts:13
 msgid "error.participant.token_invalid"
 msgstr "This link does not match this conversation. Open the link you were given again."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/share_gate.ts:5
+msgid "error.share_gate.awaiting_organiser"
+msgstr "This link is not open yet. The organiser is still setting it up. Please try again later."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts:97

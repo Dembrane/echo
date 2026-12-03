@@ -501,8 +501,20 @@ export const TOOLS: readonly ToolDef[] = [
   }),
 
   def("getPortalLink", "read", empty, async (_a, env) => {
-    const current = await env.data.projectSettings();
+    const [current, admission] = await Promise.all([
+      env.data.projectSettings(),
+      env.data.portalAdmission(),
+    ]);
     const language = normalizePortalLanguage(current.language);
+    if (admission.is_share_gate_pending)
+      return {
+        project_id: env.ctx.projectId,
+        language,
+        portal_link: null,
+        reason:
+          "The participant link is locked until an organisation admin confirms the host name on the Overview page.",
+        dashboard_locations: ["Overview"],
+      };
     const base = withoutTrailingSlashes(env.ctx.portalUrl.trim());
     if (!base)
       return {

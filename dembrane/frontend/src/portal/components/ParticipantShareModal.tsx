@@ -13,7 +13,7 @@ import posthog from "posthog-js";
 import { useMemo } from "react";
 import { useSearchParams } from "react-router";
 import { QRCode } from "@/components/common/QRCode";
-import { useProjectSharingLink } from "@/components/project/ProjectQRCode";
+import { useProjectSharingLink } from "@/components/project/useProjectSharingLink";
 import { buildPortalSessionSharingLink } from "@/lib/portalSharing";
 import { testId } from "@/lib/testUtils";
 

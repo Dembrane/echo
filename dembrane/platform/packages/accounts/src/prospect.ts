@@ -94,6 +94,7 @@ export async function createAccount(
       await store.insertOrg(tx, {
         id: orgId,
         name: input.organisation_name,
+        name_confirmed_at: nowIso,
         account_stage: input.stage,
         origin_pricing_configuration_id: pricing?.id ?? null,
         created_by: staffAppUser,

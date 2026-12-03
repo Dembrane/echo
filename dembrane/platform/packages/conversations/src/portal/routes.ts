@@ -81,6 +81,7 @@ export function portalRoutes(d: ConversationsDeps) {
       tagIds: b.tag_id_list ?? [],
       source: b.source,
       consent: b.consent,
+      principal: c.get("principal") ?? null,
     });
     const live = liveServices(d);
     // The funnel dot this conversation grew out of leaves the monitor's lanes at once.

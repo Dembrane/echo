@@ -885,6 +885,10 @@ msgstr "{pickedCount, plural, one {Zaměřeno na # rozhovor} few {Zaměřeno na 
 msgid "{pickedCount, plural, one {Using # conversation} other {Using # conversations}}"
 msgstr "{pickedCount, plural, one {Využívá se # rozhovor} few {Využívají se # rozhovory} other {Využívá se # rozhovorů}}"
 
+#: src/components/project/ShareGateModal.tsx:235
+#~ msgid "{previewName} is responsible for how your data is used in this project. dembrane processes your conversation on their behalf."
+#~ msgstr "{previewName} odpovídá za to, jak jsou vaše údaje v tomto projektu použity. dembrane zpracovává váš rozhovor jejich jménem."
+
 #: src/components/results/resultContent.ts:262
 msgid "{quotes, plural, one {# quote from {name}} other {# quotes from {name}}}"
 msgstr "{quotes, plural, one {# citace z {name}} few {# citace z {name}} many {# citace z {name}} other {# citací z {name}}}"
@@ -1608,7 +1612,7 @@ msgstr "Přidejte lidi pomocí e-mailu. Každý, kdo ještě není v pracovním 
 msgid "Add people from your organisation"
 msgstr "Přidejte lidi ze své organizace"
 
-#: src/routes/project/HostGuidePage.tsx:1688
+#: src/routes/project/HostGuidePage.tsx:1693
 msgid "Add step"
 msgstr "Přidat krok"
 
@@ -1629,7 +1633,7 @@ msgstr "Přidat štítky"
 msgid "Add the people, places, organisations and jargon you expect to hear."
 msgstr "Přidejte lidi, místa, organizace a žargon, které očekáváte, že uslyšíte."
 
-#: src/routes/project/HostGuidePage.tsx:1725
+#: src/routes/project/HostGuidePage.tsx:1730
 msgid "Add tip"
 msgstr "Přidat tip"
 
@@ -2112,7 +2116,7 @@ msgstr "E-mailové upozornění bude odesláno {participantCount, plural, one {#
 msgid "An email notification will be sent to participants. Do you want to proceed?"
 msgstr "Účastníkům bude odesláno e-mailové upozornění. Chcete pokračovat?"
 
-#: src/portal/routes/ParticipantStart.tsx:90
+#: src/portal/routes/ParticipantStart.tsx:129
 msgid "An error occurred while loading the portal. Please contact the support team."
 msgstr "Při načítání portálu došlo k chybě. Kontaktujte prosím tým podpory."
 
@@ -2834,7 +2838,11 @@ msgstr "Než skončíte"
 msgid "Before you send"
 msgstr "Než odešlete"
 
-#: src/routes/project/ProjectMonitorRoute.tsx:86
+#: src/components/project/ShareGateModal.tsx:80
+msgid "Before you share with participants"
+msgstr "Než odkaz nasdílíte účastníkům"
+
+#: src/routes/project/ProjectMonitorRoute.tsx:97
 #: src/routes/project/popcorn/PopcornRoute.tsx:111
 #: src/routes/project/library/LibraryRoute.tsx:98
 #: src/routes/project/chat/NewChatRoute.tsx:710
@@ -3053,6 +3061,7 @@ msgstr "Odkud přišel"
 #: src/components/results/ResultItem.tsx:432
 #: src/components/results/ReasonPrompt.tsx:180
 #: src/components/results/ReasonPrompt.tsx:236
+#: src/components/project/ShareGateModal.tsx:337
 #: src/components/project/ProjectSharingModal.tsx:319
 #: src/components/project/ProjectSharingModal.tsx:523
 #: src/components/project/ProjectDangerZone.tsx:168
@@ -3601,7 +3610,7 @@ msgstr "Kliknutím na uzel ve stromu nebo mapě shluků ho zde zvýrazníte."
 msgid "Click a sentence to hear it from there."
 msgstr "Klikněte na větu a poslechněte si ji od toho místa."
 
-#: src/routes/project/HostGuidePage.tsx:1596
+#: src/routes/project/HostGuidePage.tsx:1601
 msgid "Click to edit"
 msgstr "Click to edit"
 
@@ -3848,6 +3857,14 @@ msgstr "Confirm password"
 msgid "Confirm reschedule"
 msgstr "Confirm reschedule"
 
+#: src/components/project/ProjectQRCode.tsx:65
+msgid "Confirm who is hosting this project before sharing the participant link."
+msgstr "Před sdílením odkazu pro účastníky potvrďte, kdo tento projekt pořádá."
+
+#: src/routes/project/ProjectMonitorRoute.tsx:114
+msgid "Confirm who is hosting this project on Overview to unlock the QR code."
+msgstr "Potvrďte v Přehledu, kdo tento projekt pořádá, abyste odemkli QR kód."
+
 #: src/routes/auth/Register.tsx:290
 msgid "Confirm your password"
 msgstr "Potvrďte své heslo"
@@ -3855,6 +3872,10 @@ msgstr "Potvrďte své heslo"
 #: src/components/settings/TwoFactorSettingsCard.tsx:167
 msgid "Confirm your password to generate a new secret for your authenticator app."
 msgstr "Confirm your password to generate a new secret for your authenticator app."
+
+#: src/components/project/ShareGateModal.tsx:204
+msgid "Confirms your organisation's name. With this legal basis, participants read \"the organiser\" instead."
+msgstr "Potvrzuje název vaší organizace. S tímto právním základem účastníci místo něj čtou \"the organiser\"."
 
 #: src/components/agent-access/AgentAccessSection.tsx:175
 msgid "Connect"
@@ -4281,6 +4302,10 @@ msgstr "Could not load the rollup. Check auth and backend logs."
 #: src/components/goal/ProjectGoalSection.tsx:108
 msgid "Could not load this project's goal."
 msgstr "Cíl tohoto projektu se nepodařilo načíst."
+
+#: src/components/project/ShareGateModal.tsx:93
+msgid "Could not load this project's host details. Try again."
+msgstr "Údaje o hostiteli tohoto projektu se nepodařilo načíst. Zkuste to znovu."
 
 #: src/routes/project/chat/NewChatRoute.tsx:461
 msgid "Could not open the conversation list. Try again."
@@ -5146,7 +5171,7 @@ msgstr "Stahuj audio a organizuj rozhovory"
 msgid "Download audio from conversations."
 msgstr "Stáhněte si zvuk z rozhovorů."
 
-#: src/routes/project/HostGuidePage.tsx:1562
+#: src/routes/project/HostGuidePage.tsx:1567
 #: src/components/sharing/Share.tsx:252
 msgid "Download event printouts"
 msgstr "Stáhnout tiskoviny k akci"
@@ -5183,7 +5208,7 @@ msgstr "Připravuje se zpráva, kterou můžete poslat týmu dembrane"
 msgid "Drag audio files here or click to select files"
 msgstr "Drag audio files here or click to select files"
 
-#: src/routes/project/HostGuidePage.tsx:1608
+#: src/routes/project/HostGuidePage.tsx:1613
 #: src/components/chat/TemplatesModal.tsx:561
 msgid "Drag to reorder"
 msgstr "Drag to reorder"
@@ -5220,6 +5245,10 @@ msgstr "Elektronická faktura"
 #: src/components/report/ReportFocusSelector.tsx:136
 msgid "e.g. \"Focus on sustainability themes\" or \"What do participants think about the new policy?\""
 msgstr "e.g. \"Focus on sustainability themes\" or \"What do participants think about the new policy?\""
+
+#: src/components/project/ShareGateModal.tsx:207
+msgid "e.g. City of Utrecht or Community Health Team"
+msgstr "např. Město Utrecht nebo Komunitní zdravotní tým"
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:1561
 msgid "e.g. Client Alpha"
@@ -5486,7 +5515,7 @@ msgstr "Povolit"
 msgid "Enable 2FA"
 msgstr "Enable 2FA"
 
-#: src/routes/project/HostGuidePage.tsx:1745
+#: src/routes/project/HostGuidePage.tsx:1759
 msgid "Enable participation"
 msgstr "Enable participation"
 
@@ -5543,6 +5572,10 @@ msgstr "Enter a valid code to turn off two-factor authentication."
 #: src/routes/auth/Register.tsx:208
 msgid "Enter a valid email address"
 msgstr "Enter a valid email address"
+
+#: src/components/project/ShareGateModal.tsx:295
+msgid "Enter a valid link starting with http:// or https:// (up to 255 characters)."
+msgstr "Zadejte platný odkaz začínající http:// nebo https:// (nejvýše 255 znaků)."
 
 #: src/components/settings/ChangePasswordCard.tsx:69
 msgid "Enter current password"
@@ -6554,7 +6587,7 @@ msgstr "Pojmenujte relaci"
 msgid "Go back"
 msgstr "Go back"
 
-#: src/routes/project/HostGuidePage.tsx:1569
+#: src/routes/project/HostGuidePage.tsx:1574
 msgid "Go fullscreen"
 msgstr "Celá obrazovka"
 
@@ -6815,7 +6848,7 @@ msgstr "Hostitel"
 msgid "host guide"
 msgstr "průvodce pro hostitele"
 
-#: src/routes/project/ProjectHomeRoute.tsx:110
+#: src/routes/project/ProjectHomeRoute.tsx:111
 #: src/routes/project/present/PresentRoute.tsx:137
 #: src/components/project/ProjectHostGuideLink.tsx:34
 #: src/components/common/settingChange.tsx:31
@@ -7425,7 +7458,7 @@ msgstr "Připojeno jako správce"
 msgid "Joined the conversation"
 msgstr "Připojil(a) se k rozhovoru"
 
-#: src/routes/project/ProjectHomeRoute.tsx:243
+#: src/routes/project/ProjectHomeRoute.tsx:244
 msgid "Jump to"
 msgstr "Jump to"
 
@@ -7659,7 +7692,7 @@ msgstr "Latest"
 msgid "Latest release"
 msgstr "Nejnovější vydání"
 
-#: src/routes/project/ProjectHomeRoute.tsx:213
+#: src/routes/project/ProjectHomeRoute.tsx:214
 msgid "Latest report"
 msgstr "Latest report"
 
@@ -7698,10 +7731,15 @@ msgid "Left"
 msgstr "Odešel/odešla"
 
 #: src/components/settings/LegalBasisCard.tsx:118
+#: src/components/project/ShareGateModal.tsx:266
 #: src/components/project/ProjectLegalBasisSection.tsx:168
 #: src/components/common/settingChange.tsx:41
 msgid "Legal basis"
 msgstr "Právní základ"
+
+#: src/components/project/ShareGateModal.tsx:255
+msgid "Legal basis and privacy link"
+msgstr "Právní základ a odkaz na zásady soukromí"
 
 #: src/components/workspace/WorkspaceLegalBasisSection.tsx:62
 #: src/components/project/ProjectLegalBasisSection.tsx:158
@@ -7849,7 +7887,7 @@ msgstr "Průchod účastníků naživo"
 msgid "Live participant funnel: scanned, setting up, on recording page, live, and finished counts"
 msgstr "Živý přehled účastníků: načtení kódu, nastavování, na stránce nahrávání, živě a dokončeno"
 
-#: src/routes/project/HostGuidePage.tsx:1592
+#: src/routes/project/HostGuidePage.tsx:1597
 msgid "Live recordings"
 msgstr "Živé nahrávky"
 
@@ -7915,7 +7953,7 @@ msgstr "Loading collections..."
 msgid "Loading draft"
 msgstr "Načítá se koncept"
 
-#: src/routes/project/HostGuidePage.tsx:1477
+#: src/routes/project/HostGuidePage.tsx:1482
 msgid "Loading host guide"
 msgstr "Načítá se průvodce pro hostitele"
 
@@ -8456,7 +8494,7 @@ msgstr "Mollie není v tomto prostředí nakonfigurováno, takže se nezobrazuj�
 msgid "Moments where the group's view changed."
 msgstr "Okamžiky, kdy se pohled skupiny změnil."
 
-#: src/routes/project/ProjectMonitorRoute.tsx:83
+#: src/routes/project/ProjectMonitorRoute.tsx:94
 #: src/features/sidebar/views/project/ProjectHomeView.tsx:113
 msgid "Monitor"
 msgstr "Monitor"
@@ -9806,6 +9844,10 @@ msgstr "Ongoing"
 msgid "conversation.ongoing"
 msgstr "Ongoing"
 
+#: src/components/project/ShareGateModal.tsx:315
+msgid "Only an organisation admin or owner can set or change the host name. Ask an admin to confirm it here or in organisation settings."
+msgstr "Název hostitele může nastavit nebo změnit pouze správce nebo vlastník organizace. Požádejte správce o potvrzení zde nebo v nastavení organizace."
+
 #: src/components/settings/LegalBasisCard.tsx:140
 msgid "Only change this setting in consultation with the responsible person(s) for data protection within your organisation."
 msgstr "Only change this setting in consultation with the responsible person(s) for data protection within your organisation."
@@ -10369,6 +10411,10 @@ msgstr "E-maily účastníků"
 msgid "Participant features"
 msgstr "Funkce pro účastníky"
 
+#: src/components/project/ShareGateModal.tsx:184
+msgid "Participant link unlocked"
+msgstr "Odkaz pro účastníky odemčen"
+
 #: src/components/conversation/ConversationDrilldownModal.tsx:190
 msgid "Participant name"
 msgstr "Participant name"
@@ -10412,6 +10458,10 @@ msgstr "Účastníci mohou ověřovat výstupy a upřesňovat odpovědi."
 #: src/components/release/releaseHistory.ts:402
 msgid "Participants receive a reminder to verify before ending a conversation."
 msgstr "Účastníkům se před ukončením rozhovoru zobrazí připomínka k ověření."
+
+#: src/components/project/ShareGateModal.tsx:203
+msgid "Participants see this exact name before recording starts."
+msgstr "Účastníci uvidí přesně tento název před zahájením nahrávání."
 
 #: src/components/project/ProjectTagsInput.tsx:285
 msgid "Participants will be able to select tags when creating conversations"
@@ -10722,7 +10772,7 @@ msgstr "Please check back later or contact the project owner for more informatio
 msgid "Please check your inputs for errors."
 msgstr "Please check your inputs for errors."
 
-#: src/components/project/ProjectQRCode.tsx:97
+#: src/components/project/ProjectQRCode.tsx:46
 msgid "Please enable participation to enable sharing"
 msgstr "Please enable participation to enable sharing"
 
@@ -11002,6 +11052,10 @@ msgstr "Předchozí požadavek"
 msgid "Privacy"
 msgstr "Soukromí"
 
+#: src/components/project/ShareGateModal.tsx:285
+msgid "Privacy policy link"
+msgstr "Odkaz na zásady ochrany soukromí"
+
 #: src/components/settings/LegalBasisCard.tsx:199
 msgid "Privacy policy URL"
 msgstr "URL zásad ochrany osobních údajů"
@@ -11164,7 +11218,7 @@ msgstr "Project Meta Summary"
 msgid "Project moved"
 msgstr "Projekt byl přesunut"
 
-#: src/routes/project/ProjectHomeRoute.tsx:270
+#: src/routes/project/ProjectHomeRoute.tsx:271
 #: src/routes/project/CreateProjectRoute.tsx:541
 #: src/components/project/ProjectListItem.tsx:403
 #: src/components/project/ProjectDangerZone.tsx:146
@@ -11893,9 +11947,9 @@ msgstr "Rename"
 msgid "Rename chat"
 msgstr "Rename chat"
 
-#: src/routes/project/ProjectHomeRoute.tsx:151
-#: src/routes/project/ProjectHomeRoute.tsx:155
-#: src/routes/project/ProjectHomeRoute.tsx:269
+#: src/routes/project/ProjectHomeRoute.tsx:152
+#: src/routes/project/ProjectHomeRoute.tsx:156
+#: src/routes/project/ProjectHomeRoute.tsx:270
 #: src/components/project/ProjectListItem.tsx:344
 #: src/components/project/ProjectListItem.tsx:402
 msgid "Rename project"
@@ -11953,7 +12007,7 @@ msgstr "Odpovědí se znovu otevře"
 msgid "report"
 msgstr "zpráva"
 
-#: src/routes/project/ProjectHomeRoute.tsx:115
+#: src/routes/project/ProjectHomeRoute.tsx:116
 #: src/routes/project/report/ProjectReportRoute.tsx:174
 #: src/features/sidebar/views/project/ProjectHomeView.tsx:162
 #: src/components/report/ReportRenderer.tsx:65
@@ -12160,7 +12214,7 @@ msgstr "Resend invite email"
 msgid "Resend verification email"
 msgstr "Znovu odeslat ověřovací e-mail"
 
-#: src/routes/project/HostGuidePage.tsx:1585
+#: src/routes/project/HostGuidePage.tsx:1590
 #: src/components/map/renderers/MapChrome.tsx:114
 msgid "Reset"
 msgstr "Reset"
@@ -12171,7 +12225,7 @@ msgstr "Reset"
 msgid "Reset filters"
 msgstr "Reset filters"
 
-#: src/routes/project/HostGuidePage.tsx:1579
+#: src/routes/project/HostGuidePage.tsx:1584
 msgid "Reset guide"
 msgstr "Obnovit průvodce"
 
@@ -12184,7 +12238,7 @@ msgstr "Obnovit heslo"
 msgid "Reset password | dembrane"
 msgstr "Obnovit heslo | dembrane"
 
-#: src/routes/project/HostGuidePage.tsx:1581
+#: src/routes/project/HostGuidePage.tsx:1586
 msgid "Reset the guide?"
 msgstr "Obnovit průvodce?"
 
@@ -12423,7 +12477,7 @@ msgstr "Odebrat toto připojení?"
 msgid "Revoked"
 msgstr "Odebráno"
 
-#: src/routes/project/HostGuidePage.tsx:1602
+#: src/routes/project/HostGuidePage.tsx:1607
 msgid "Right-click to highlight"
 msgstr "Right-click to highlight"
 
@@ -12533,6 +12587,10 @@ msgstr "Uložit přístup"
 msgid "Save AI budget"
 msgstr "Uložit rozpočet na AI"
 
+#: src/components/project/ShareGateModal.tsx:330
+msgid "Save and unlock participant link"
+msgstr "Uložit a odemknout odkaz pro účastníky"
+
 #: src/components/chat/ChatHistoryMessage.tsx:412
 msgid "Save as template"
 msgstr "Save as template"
@@ -12608,7 +12666,7 @@ msgstr "Naskenujte nebo klikněte na QR kód pro otevření portálu pro zpětno
 msgid "Scan the QR code or copy the secret into your app."
 msgstr "Scan the QR code or copy the secret into your app."
 
-#: src/routes/project/ProjectMonitorRoute.tsx:99
+#: src/routes/project/ProjectMonitorRoute.tsx:124
 msgid "Scan to join this project"
 msgstr "Naskenujte pro připojení k tomuto projektu"
 
@@ -12932,7 +12990,7 @@ msgstr "Select a microphone"
 msgid "Select a webhook to clone"
 msgstr "Select a webhook to clone"
 
-#: src/routes/project/HostGuidePage.tsx:1806
+#: src/routes/project/HostGuidePage.tsx:1821
 msgid "Select a word first"
 msgstr "Nejprve vyberte slovo"
 
@@ -13171,7 +13229,19 @@ msgstr "nastaveno vámi {relative}"
 msgid "Set goal"
 msgstr "Nastavit cíl"
 
-#: src/routes/project/ProjectHomeRoute.tsx:120
+#: src/components/project/ProjectQRCode.tsx:74
+msgid "Set host name and unlock link"
+msgstr "Nastavit název hostitele a odemknout odkaz"
+
+#: src/routes/project/HostGuidePage.tsx:1757
+msgid "Set host name on Overview to unlock QR code"
+msgstr "Nastavte název hostitele v Přehledu pro odemknutí QR kódu"
+
+#: src/components/project/ShareGateModal.tsx:201
+msgid "Set in this workspace's data ownership settings. Participants see this exact name before recording starts."
+msgstr "Nastavuje se v nastavení vlastnictví dat tohoto pracovního prostoru. Účastníci uvidí přesně tento název před zahájením nahrávání."
+
+#: src/routes/project/ProjectHomeRoute.tsx:121
 msgid "Set key terms"
 msgstr "Nastavit klíčové pojmy"
 
@@ -13179,7 +13249,7 @@ msgstr "Nastavit klíčové pojmy"
 msgid "Set managed"
 msgstr "Nastavit jako spravované"
 
-#: src/routes/project/ProjectHomeRoute.tsx:127
+#: src/routes/project/ProjectHomeRoute.tsx:128
 msgid "Set project context"
 msgstr "Nastavit kontext projektu"
 
@@ -13294,7 +13364,7 @@ msgstr "Sdílejte zvací odkazy namísto pozvánek e-mailem."
 msgid "Share portal"
 msgstr "Sdílet portál"
 
-#: src/routes/project/ProjectHomeRoute.tsx:168
+#: src/routes/project/ProjectHomeRoute.tsx:169
 msgid "Share the project, watch live activity, and jump into the main tools from one place."
 msgstr "Share the project, watch live activity, and jump into the main tools from one place."
 
@@ -13933,7 +14003,7 @@ msgstr "Standard access. Collaborates in the workspaces they're added to."
 msgid "Standing guidance the assistant gets in every project chat in this workspace. Saves automatically."
 msgstr "Stálé pokyny, které asistent dostává v každém projektovém chatu v tomto pracovním prostoru. Ukládá se automaticky."
 
-#: src/routes/project/ProjectHomeRoute.tsx:99
+#: src/routes/project/ProjectHomeRoute.tsx:100
 msgid "Start a chat"
 msgstr "Start a chat"
 
@@ -14452,7 +14522,7 @@ msgstr "Štítky byly aktualizovány. Kdykoli je můžete upravit v editoru port
 msgid "Take me to {resolvedWorkspaceName}"
 msgstr "Take me to {resolvedWorkspaceName}"
 
-#: src/routes/project/ProjectHomeRoute.tsx:193
+#: src/routes/project/ProjectHomeRoute.tsx:194
 msgid "Take part"
 msgstr "Zapojte se"
 
@@ -14913,6 +14983,10 @@ msgstr "Autor, vaši správci, dembrane"
 msgid "The organisation this invite was for has been deleted. There's nothing to join."
 msgstr "The organisation this invite was for has been deleted. There's nothing to join."
 
+#: src/components/project/ShareGateModal.tsx:149
+#~ msgid "the organiser"
+#~ msgstr "pořadatel"
+
 #: src/components/map/panels/NodeDetailCard.tsx:166
 msgid "The original statements are unavailable for this older result."
 msgstr "Původní tvrzení nejsou pro tento starší výsledek k dispozici."
@@ -15366,6 +15440,10 @@ msgstr "This isn't available to you"
 #: src/routes/auth/VerifyEmail.tsx:153
 msgid "This link is no longer valid"
 msgstr "This link is no longer valid"
+
+#: src/portal/routes/ParticipantStart.tsx:113
+msgid "This link is not open yet. The organiser is still setting it up. Please try again later."
+msgstr "Tento odkaz ještě není otevřený. Organizátor ho stále nastavuje. Zkuste to prosím později."
 
 #: src/components/auth/utils/errorUtils.ts:105
 msgid "This link is not valid or has expired. Request a new one."
@@ -15827,7 +15905,7 @@ msgstr "Napište nám na <0>support@dembrane.com</0> a probereme, co potřebujet
 #~ msgid "To: {name}. The email says there is a reply and links to it."
 #~ msgstr "Komu: {name}. V e-mailu je informace o odpovědi a odkaz na ni."
 
-#: src/routes/project/HostGuidePage.tsx:1802
+#: src/routes/project/HostGuidePage.tsx:1817
 msgid "Toggle highlight \"{contextMenuWord}\""
 msgstr "Přepnout zvýraznění „{contextMenuWord}“"
 
@@ -16575,7 +16653,7 @@ msgstr "Upload"
 msgid "Upload a custom logo to replace the dembrane logo across the portal, dashboard, reports, and host guide. Recommended aspect ratio is 3:1 (e.g. 600×200px horizontal format)."
 msgstr "Nahrajte vlastní logo, které nahradí logo dembrane na portálu, přehledu, ve zprávách a v průvodci pro moderátory. Doporučený poměr stran je 3:1 (např. vodorovný formát 600×200 px)."
 
-#: src/routes/project/ProjectHomeRoute.tsx:105
+#: src/routes/project/ProjectHomeRoute.tsx:106
 msgid "Upload audio"
 msgstr "Nahrát zvuk"
 
@@ -17057,7 +17135,7 @@ msgstr "Čeká se na zahájení"
 msgid "Walks you through setup and suggests next steps."
 msgstr "Provede vás nastavením a navrhne další kroky."
 
-#: src/routes/project/ProjectMonitorRoute.tsx:90
+#: src/routes/project/ProjectMonitorRoute.tsx:101
 msgid "Watch live recordings, transcription progress, and errors across this project as they happen."
 msgstr "Sledujte živé nahrávky, průběh přepisu a chyby v tomto projektu v reálném čase."
 
@@ -17335,6 +17413,10 @@ msgstr "O co jde?"
 #~ msgid "what it is"
 #~ msgstr "o co jde"
 
+#: src/components/project/ShareGateModal.tsx:221
+msgid "What participants will see"
+msgstr "Co uvidí účastníci"
+
 #: src/routes/onboarding/OnboardingRoute.tsx:629
 msgid "What problem are you trying to solve with dembrane?"
 msgstr "Jaký problém chcete s dembrane vyřešit?"
@@ -17548,6 +17630,10 @@ msgstr "Who can see this project?"
 #: src/components/popcorn/PopcornScreenSettings.tsx:97
 msgid "Who holds a stake, and how they relate."
 msgstr "Kdo je zúčastněnou stranou a jaké jsou vzájemné vztahy."
+
+#: src/components/project/ShareGateModal.tsx:198
+msgid "Who is hosting this project?"
+msgstr "Kdo tento projekt pořádá?"
 
 #: src/components/training/WorkspaceTrainingPanel.tsx:46
 msgid "Who on your team holds a current training license. Book a training from your organisation's Training view."
@@ -18257,7 +18343,7 @@ msgstr "Your draft won't be saved."
 msgid "Your earlier message was sent. Send again to add this edit as a new message."
 msgstr "Vaše předchozí zpráva byla odeslána. Chcete-li tuto úpravu přidat jako novou zprávu, odešlete ji znovu."
 
-#: src/routes/project/HostGuidePage.tsx:1577
+#: src/routes/project/HostGuidePage.tsx:1582
 msgid "Your edits to this guide are lost and it goes back to the default text."
 msgstr "Vaše úpravy tohoto průvodce budou ztraceny a vrátí se k výchozímu textu."
 

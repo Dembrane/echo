@@ -578,6 +578,7 @@
         "@dembrane/legacy-shape": "workspace:*",
         "@dembrane/llm": "workspace:*",
         "@dembrane/observability": "workspace:*",
+        "@dembrane/projects": "workspace:*",
         "@dembrane/queue": "workspace:*",
         "@dembrane/ratelimit": "workspace:*",
         "@dembrane/realtime": "workspace:*",

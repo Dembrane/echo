@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { hashMatches, inviteAcceptUrl, inviteHash, urlencode } from "../src/invites/hash";
 import { isOutsider, rank } from "../src/invites/membership";
-import { flagReview, problemFrom } from "../src/onboarding";
+import { flagReview, isPrefilledOrgName, problemFrom } from "../src/onboarding";
 import { passwordProblems } from "../src/password";
 import { fileTitle } from "../src/settings";
 
@@ -97,4 +97,17 @@ test("password length counts code points, so an emoji is one character (the form
 
 test("upload titles read like Directus's", () => {
   expect(fileTitle("my_avatar-2.png")).toBe("My Avatar 2");
+});
+
+test("only names onboarding filled in itself count as prefilled, so typed names confirm the org", () => {
+  const who = { firstName: "Jane", email: "jane@acme.com" };
+  expect(isPrefilledOrgName("Jane's Organisation", who)).toBe(true);
+  expect(isPrefilledOrgName("jane's Organisation", who)).toBe(true);
+  expect(isPrefilledOrgName("My Organisation", who)).toBe(true);
+  expect(isPrefilledOrgName("  Jane's Organisation  ", who)).toBe(true);
+  expect(isPrefilledOrgName("Women's Organisation", who)).toBe(false);
+  expect(isPrefilledOrgName("City of Utrecht", who)).toBe(false);
+  expect(isPrefilledOrgName("Jane's Organisation", { firstName: null, email: "x@y.z" })).toBe(
+    false,
+  );
 });

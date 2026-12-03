@@ -1,5 +1,5 @@
 import { t } from "@lingui/core/macro";
-import { Alert } from "@mantine/core";
+import { Alert, Stack, Text } from "@mantine/core";
 import { WarningCircleIcon } from "@phosphor-icons/react";
 import posthog from "posthog-js";
 import { useEffect, useRef, useState } from "react";
@@ -9,6 +9,7 @@ import DembraneLoadingSpinner from "@/components/common/DembraneLoadingSpinner";
 import { Logo } from "@/components/common/Logo";
 import { ENABLE_MONITOR } from "@/config";
 import { useVisitorBeacon } from "@/hooks/useVisitorBeacon";
+import { errorCode } from "@/lib/errors/read";
 import { clearAllParticipantTokens } from "@/lib/participantToken";
 import { testId } from "@/lib/testUtils";
 import { NotTakingRecordings } from "@/portal/components/NotTakingRecordings";
@@ -16,6 +17,26 @@ import { resolvePortalMode } from "@/portal/components/recordingCap";
 import { InAppBrowserNotice } from "@/portal/components/start/InAppBrowserNotice";
 import ParticipantOnboardingCards from "@/portal/components/start/ParticipantOnboardingCards";
 import { useParticipantProjectById } from "@/portal/hooks/useParticipantProjectById";
+
+/** The start route hides the portal header; this draws its logo row, centred the same way. */
+const PortalNotice = ({ children }: { children: React.ReactNode }) => (
+	<div className="flex h-full flex-col">
+		<header
+			className="border-b"
+			style={{ borderColor: "var(--app-rule-color)" }}
+		>
+			<div
+				className="container relative mx-auto max-w-2xl px-4 py-2"
+				{...testId("portal-header")}
+			>
+				<Logo h="36px" />
+			</div>
+		</header>
+		<div className="flex flex-grow flex-col items-center justify-center p-4">
+			{children}
+		</div>
+	</div>
+);
 
 type FunnelStageReport = {
 	stage: string;
@@ -79,6 +100,24 @@ export const ParticipantStartRoute = () => {
 		}
 	}, [isLoadingProject, setLoadingFinished, projectId]);
 
+	// Held until the organiser confirms the host name on the consent card: not an error.
+	if (
+		loadingFinished &&
+		errorCode(projectError) === "share_gate.awaiting_organiser"
+	) {
+		return (
+			<div className="h-full grow">
+				<PortalNotice>
+					<Stack align="center" p="xl" {...testId("portal-not-open-yet")}>
+						<Text size="lg" ta="center">
+							{t`This link is not open yet. The organiser is still setting it up. Please try again later.`}
+						</Text>
+					</Stack>
+				</PortalNotice>
+			</div>
+		);
+	}
+
 	if (loadingFinished && projectError) {
 		return (
 			<div className="p-4" {...testId("portal-loading-error")}>
@@ -106,25 +145,11 @@ export const ParticipantStartRoute = () => {
 					<DembraneLoadingSpinner isLoading />
 				</div>
 			) : closed ? (
-				// The start route hides the portal header; this draws its logo row, centred the same way.
-				<div className="flex h-full flex-col">
-					<header
-						className="border-b"
-						style={{ borderColor: "var(--app-rule-color)" }}
-					>
-						<div
-							className="container relative mx-auto max-w-2xl px-4 py-2"
-							{...testId("portal-header")}
-						>
-							<Logo h="36px" />
-						</div>
-					</header>
-					<div className="flex flex-grow flex-col items-center justify-center p-4">
-						<NotTakingRecordings
-							text={resolvePortalMode(searchParams) === "text"}
-						/>
-					</div>
-				</div>
+				<PortalNotice>
+					<NotTakingRecordings
+						text={resolvePortalMode(searchParams) === "text"}
+					/>
+				</PortalNotice>
 			) : (
 				<ParticipantOnboardingCards
 					project={project as ParticipantProject}

@@ -409,6 +409,11 @@ msgid "error.workspace.data_ownership_admin_only"
 msgstr "Alleen een organisatiebeheerder kan wijzigen wie de eigenaar is van de gegevens van deze werkruimte."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/share_gate.ts:10
+msgid "error.share_gate.needs_org_admin"
+msgstr "Alleen een organisatiebeheerder of eigenaar kan de naam van de organisator instellen of wijzigen."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/organisation.ts:49
 msgid "error.organisation.owner_only"
 msgstr "Alleen een organisatie-eigenaar kan dit doen."
@@ -1037,6 +1042,11 @@ msgstr "Dit type resultaat kan niet worden bewerkt."
 #: src/lib/errors/messages/participant.ts:13
 msgid "error.participant.token_invalid"
 msgstr "Deze link hoort niet bij dit gesprek. Open de link die je hebt gekregen opnieuw."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/share_gate.ts:5
+msgid "error.share_gate.awaiting_organiser"
+msgstr "Deze link is nog niet open. De organisator is hem nog aan het instellen. Probeer het later opnieuw."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts:97

@@ -409,6 +409,11 @@ msgid "error.workspace.data_ownership_admin_only"
 msgstr "Solo un administrador de la organización puede cambiar quién posee los datos de este espacio de trabajo."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/share_gate.ts:10
+msgid "error.share_gate.needs_org_admin"
+msgstr "Solo un administrador o propietario de la organización puede establecer o cambiar el nombre del anfitrión."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/organisation.ts:49
 msgid "error.organisation.owner_only"
 msgstr "Solo un propietario de la organización puede hacer esto."
@@ -1037,6 +1042,11 @@ msgstr "Este tipo de resultado no se puede editar."
 #: src/lib/errors/messages/participant.ts:13
 msgid "error.participant.token_invalid"
 msgstr "Este enlace no coincide con esta conversación. Vuelve a abrir el enlace que recibiste."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/share_gate.ts:5
+msgid "error.share_gate.awaiting_organiser"
+msgstr "Este enlace aún no está abierto. El organizador todavía lo está configurando. Inténtelo de nuevo más tarde."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts:97

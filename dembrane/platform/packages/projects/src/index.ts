@@ -5,7 +5,15 @@ export {
   parseDigestApply,
 } from "./digest-apply";
 export { generateReport, notifyReportSubscribers, projectJobs } from "./jobs";
-export { effectiveLegalBasis, isExternalClient } from "./legal";
+export {
+  admitsParticipants,
+  effectiveLegalBasis,
+  isExternalClient,
+  type OrganiserCascade,
+  organiserName,
+  refreshShareGates,
+  shareGateHeld,
+} from "./legal";
 export { REPORT_PROGRESS_CHANNEL } from "./progress";
 export {
   applyOverrides,
@@ -24,7 +32,12 @@ export {
   templateHostGuide,
   templateTags,
 } from "./project-templates";
-export { PARTICIPANT_EMAIL_FIELDS, PROJECT_UPDATE_FIELDS, sameMoveContext } from "./projects";
+export {
+  completeShareGate,
+  PARTICIPANT_EMAIL_FIELDS,
+  PROJECT_UPDATE_FIELDS,
+  sameMoveContext,
+} from "./projects";
 export { type ProjectRoutesDeps, projectRoutes } from "./routes";
 export { type ProjectSetupRoutesDeps, projectSetupRoutes } from "./setup/routes";
 export { type ProjectsStorage, projectsStorage } from "./storage";

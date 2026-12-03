@@ -16,14 +16,14 @@ Most namespaces use core, observability, db, http, access, queue, ratelimit, leg
 **Namespaces**
 
 - **webhooks** (in 7, out 7): A project's outbound webhooks: settings, signed delivery, retries. Used by projects, conversations, accounts, reports and 3 more. Uses only the common ones.
-- **projects** (in 6, out 13): Projects, tags, goals, methodologies, prompt templates and the report request. Used by conversations, tenancy, agentic, reports and 2 more. Uses webhooks, i18n, realtime, llm.
+- **projects** (in 7, out 13): Projects, tags, goals, methodologies, prompt templates and the report request. Used by conversations, popcorn, tenancy, agentic and 3 more. Uses webhooks, i18n, realtime, llm.
 - **billing** (in 6, out 10): Plans, seats, Mollie payments, invoices and overage. Used by account, tenancy, staff, training and 2 more. Uses mail, i18n.
 - **notifications** (in 5, out 5): In-app notifications and announcements, and the Notifier other namespaces emit through. Used by account, agentic, reports, api and 1 more. Uses only the common ones.
 - **samples** (in 5, out 5): Sample data: the best-practices sample every workspace gets its own copy of, and the Millbrook (sample) workspace in the Acme Civic (sample) org that every PR preview carries. Used by account, tenancy, api, migrate and 1 more. Uses config, llm.
 - **analysis** (in 5, out 11): The analysis engine: recipes, runs, snapshots and revisions that maps and popcorn build on. Used by popcorn, map, present, api and 1 more. Uses realtime, llm.
 - **account** (in 5, out 16): The signed-in user's own account: profile, onboarding, settings, invites, transactional email. Used by support, accounts, reports, api and 1 more. Uses tenancy, notifications, samples, billing, auth and 4 more.
 - **conversations** (in 5, out 18): Conversations, the participant portal, the audio pipeline, live monitoring and search. Used by agentic, verify, agent-access, api and 1 more. Uses projects, webhooks, prompts, audio, transcription and 4 more.
-- **popcorn** (in 4, out 14): Popcorn: one live deck per project, refreshed on a tick, with demos and translations. Used by accounts, present, api, worker. Uses analysis, analytics, realtime, config, llm.
+- **popcorn** (in 4, out 15): Popcorn: one live deck per project, refreshed on a tick, with demos and translations. Used by accounts, present, api, worker. Uses analysis, projects, analytics, realtime, config and 1 more.
 - **tenancy** (in 3, out 14): Orgs and workspaces: members, settings, access requests, support access, project shares. Used by account, api, worker. Uses samples, billing, projects, mail, i18n and 1 more.
 - **support** (in 3, out 10): Support tickets: lifecycle rules, visibility and notices. Used by accounts, api, worker. Uses account, i18n, storage.
 - **accounts** (in 3, out 17): Customer accounts as sales runs them: offers, contracts, signing, demos, check-ins. Used by api, migrate, worker. Uses support, popcorn, account, webhooks, analytics and 5 more.
@@ -54,8 +54,8 @@ Most namespaces use core, observability, db, http, access, queue, ratelimit, leg
 - **llm** (in 17, out 1): Language model and embedding calls on Vertex, with fallbacks and fakes for tests. Used by i18n, transcription, metering, projects and 13 more. Uses observability.
 - **allowance** (in 15, out 4): The free tier: who is free, the limits, and what each account has used this month. Used by metering, projects, billing, analysis and 11 more. Uses ratelimit, db, observability, core.
 - **config** (in 11, out 0): Typed configuration per environment, and the `bun run config` checks. Used by i18n, samples, account, popcorn and 7 more. Uses nothing.
-- **realtime** (in 10, out 2): Live updates: Postgres LISTEN fanned out to server-sent event streams. Used by projects, analysis, conversations, popcorn and 6 more. Uses observability, core.
 - **i18n** (in 10, out 4): Server-rendered texts in the recipient's language, and the catalog translator. Used by projects, billing, account, tenancy and 6 more. Uses config, llm, db, core.
+- **realtime** (in 10, out 2): Live updates: Postgres LISTEN fanned out to server-sent event streams. Used by projects, analysis, conversations, popcorn and 6 more. Uses observability, core.
 - **storage** (in 10, out 0): Object storage (S3 or local disk) and presigned uploads. Used by account, conversations, tenancy, support and 6 more. Uses nothing.
 - **analytics** (in 8, out 1): Product analytics capture (PostHog). Used by conversations, popcorn, accounts, chats and 4 more. Uses observability.
 - **mail** (in 8, out 0): Sending email (SendGrid, or memory in tests). Used by billing, account, tenancy, accounts and 4 more. Uses nothing.
@@ -85,6 +85,7 @@ Most namespaces use core, observability, db, http, access, queue, ratelimit, leg
 - conversations uses webhooks: Conversation events fire the project's webhooks.
 - map uses analysis: A map is an analysis run and snapshot; the engine lives in analysis.
 - popcorn uses analysis: A deck is an analysis snapshot; popcorn's shared tick helpers still live in analysis.
+- popcorn uses projects: Popcorn checks admitsParticipants before rendering a project's take-part QR.
 - present uses analysis: Reads map snapshots and budgets from the analysis engine.
 - present uses map: Shows a map's assessments and fact-checks to an audience.
 - present uses popcorn: Shows a popcorn deck to an audience: its settings, bundle and pages.
