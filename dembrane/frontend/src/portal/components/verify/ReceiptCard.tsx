@@ -1,5 +1,5 @@
 import { t } from "@lingui/core/macro";
-import { Plural, Trans } from "@lingui/react/macro";
+import { Trans } from "@lingui/react/macro";
 import {
 	Box,
 	Button,
@@ -11,9 +11,11 @@ import {
 } from "@mantine/core";
 import {
 	type Icon,
+	InfoIcon,
 	ListBulletsIcon,
 	TextTIcon,
 	UsersThreeIcon,
+	WarningCircleIcon,
 } from "@phosphor-icons/react";
 import clsx from "clsx";
 import { type ReactNode, useRef, useState } from "react";
@@ -28,7 +30,7 @@ import { testId } from "@/lib/testUtils";
 import classes from "./ReceiptCard.module.css";
 import type { ReceiptItemEdit, ReceiptItemNote } from "./receiptItemTypes";
 import { KIND_ICON, kindLabel, receiptItemLabel } from "./receiptLabels";
-import { diffLines } from "./summaryDiff";
+import { changed, diffRows } from "./summaryDiff";
 import { type CardIntent, useCardGestures } from "./useCardGestures";
 
 const TITLE_MAX = 60;
@@ -56,14 +58,44 @@ export const emptyDraft = (draft: Draft) =>
 			? !draft.phrase.trim()
 			: false;
 
-const previousText = (previous: ReceiptItemView["previous"]): string | null => {
-	if (!previous) return null;
-	if ("text" in previous) return (previous as ReceiptTextSnapshot).text;
-	if ("phrase" in previous) return (previous as ReceiptPopcornSnapshot).phrase;
-	return (previous as ReceiptRowsSnapshot).rows
+type Version =
+	| ReceiptTextSnapshot
+	| ReceiptPopcornSnapshot
+	| ReceiptRowsSnapshot
+	| ReceiptItemView;
+
+/** A version's wording as one line of text: the item now, or its `previous`. */
+const wordingText = (w: Version): string => {
+	if ("text" in w) return w.text;
+	if ("phrase" in w) return w.phrase;
+	return (w as ReceiptRowsSnapshot).rows
 		.filter((r) => r.value)
 		.map((r) => `${r.label}: ${r.value}`)
 		.join(", ");
+};
+
+const squash = (text: string) => text.trim().replace(/\s+/g, " ");
+
+/**
+ * A voice rewrite that came back with the same wording it had before. The server records
+ * every rewrite as a new version, even one that changed nothing.
+ */
+export const reviseChangedNothing = (item: ReceiptItemView): boolean => {
+	if (item.last_source !== "voice_revise" || !item.previous) return false;
+	if (item.block === "popcorn") {
+		// The kind and the quote are on the card too.
+		const p = item.previous as ReceiptPopcornSnapshot;
+		return (
+			squash(p.phrase) === squash(item.phrase) &&
+			p.kind === item.kind &&
+			(p.quote ?? "") === (item.quote ?? "")
+		);
+	}
+	const before = wordingText(item.previous);
+	const after = wordingText(item);
+	return item.block === "summary"
+		? !changed(diffRows(before, after))
+		: squash(before) === squash(after);
 };
 
 const BLOCK_ICON: Record<"title" | "summary" | "demographics", Icon> = {
@@ -114,55 +146,48 @@ const Stamp = ({
 	</Text>
 );
 
-const SummaryDiff = ({ before, after }: { before: string; after: string }) => {
-	const [open, setOpen] = useState(false);
-	const { removed, added } = diffLines(before, after);
-	const n = Math.max(removed.length, added.length);
-	if (n === 0) return null;
-	return (
-		<Stack gap="xs" align="flex-start">
-			<Button
-				variant="subtle"
-				size="compact-sm"
-				className="app-flush"
-				aria-expanded={open}
-				onClick={() => setOpen((o) => !o)}
-				{...testId("portal-receipt-diff-toggle")}
-			>
-				{open ? (
-					<Trans id="participant.receipt.diff.hide">Hide what changed</Trans>
-				) : (
-					<Trans id="participant.receipt.diff.show">
-						Show what changed (
-						<Plural value={n} one="# line" other="# lines" />)
-					</Trans>
-				)}
-			</Button>
-			{open && (
-				<Stack
-					gap="xs"
-					py="sm"
-					className="w-full border-y"
-					style={RULE}
-					{...testId("portal-receipt-diff")}
-				>
-					{removed.map((line, i) => (
-						<Text key={`r${i}-${line}`} size="sm" c="dimmed" td="line-through">
-							{line}
-						</Text>
-					))}
-					{added.map((line, i) => (
-						<Text key={`a${i}-${line}`} size="sm">
-							<Box component="span" className={classes.added}>
-								{line}
-							</Box>
-						</Text>
-					))}
-				</Stack>
-			)}
-		</Stack>
-	);
-};
+/** The Summary with the rewrite's added and removed lines marked in place. */
+const SummaryDiff = ({ before, after }: { before: string; after: string }) => (
+	<Stack gap={4} {...testId("portal-receipt-diff")}>
+		{diffRows(before, after).map(({ kind, line }, i) => {
+			const key = `${i}-${line}`;
+			const content = <Markdown className="prose-md" content={line} />;
+			if (kind === "add")
+				return (
+					<Box key={key} component="ins" className={classes.added}>
+						{content}
+					</Box>
+				);
+			if (kind === "remove")
+				return (
+					<Box key={key} component="del" className={classes.removed}>
+						{content}
+					</Box>
+				);
+			return (
+				<Box key={key} className={classes.same}>
+					{content}
+				</Box>
+			);
+		})}
+	</Stack>
+);
+
+/** A line on the card about the last Revise, with its icon. */
+const CardNote = ({
+	icon: NoteIcon,
+	children,
+	id,
+}: {
+	icon: Icon;
+	children: ReactNode;
+	id: string;
+}) => (
+	<Text size="sm" className="inline-flex items-center gap-2" {...testId(id)}>
+		<NoteIcon size={18} weight="light" aria-hidden className="flex-none" />
+		<span>{children}</span>
+	</Text>
+);
 
 /** The item's wording on the card. */
 const Wording = ({ item }: { item: ReceiptItemView }) => {
@@ -339,8 +364,14 @@ export const ReceiptCard = ({
 		...moves,
 	});
 	const isPopcorn = item.block === "popcorn";
-	const revised = item.last_source === "voice_revise" && !!item.previous;
-	const before = revised ? previousText(item.previous) : null;
+	const revised =
+		item.last_source === "voice_revise" &&
+		!!item.previous &&
+		!reviseChangedNothing(item);
+	const before = revised && item.previous ? wordingText(item.previous) : null;
+	// A revised Summary shows its changes in place until "Clean view".
+	const [clean, setClean] = useState(false);
+	const inlineDiff = before !== null && item.block === "summary" && !editing;
 	// What to do with a Title or Summary, until another line below says it.
 	const guide =
 		(item.block === "title" || item.block === "summary") &&
@@ -350,6 +381,8 @@ export const ReceiptCard = ({
 		note === null;
 
 	let body: ReactNode = <Wording item={item} />;
+	if (inlineDiff && !clean)
+		body = <SummaryDiff before={before} after={item.text} />;
 	if (editing)
 		body = <EditFields item={item} draft={draft} onChange={onDraft} />;
 
@@ -389,21 +422,38 @@ export const ReceiptCard = ({
 						) : (
 							revised &&
 							!editing && (
-								<Text
-									size="xs"
-									className="inline-flex items-center bg-[var(--app-action-tint)] px-1"
-								>
-									<Trans id="participant.receipt.card.updated_tag">
-										Updated
-									</Trans>
-								</Text>
+								<Group gap="xs" wrap="nowrap" align="center">
+									{inlineDiff && (
+										<Button
+											variant="subtle"
+											size="compact-xs"
+											onClick={() => setClean((c) => !c)}
+											{...testId("portal-receipt-diff-toggle")}
+										>
+											{clean ? (
+												<Trans id="participant.receipt.diff.show_changes">
+													Show changes
+												</Trans>
+											) : (
+												<Trans id="participant.receipt.diff.clean_view">
+													Clean view
+												</Trans>
+											)}
+										</Button>
+									)}
+									<Text
+										size="xs"
+										className="inline-flex items-center bg-[var(--app-action-tint)] px-1"
+									>
+										<Trans id="participant.receipt.card.updated_tag">
+											Updated
+										</Trans>
+									</Text>
+								</Group>
 							)
 						)}
 					</Group>
 					{body}
-					{before && !editing && item.block === "summary" && (
-						<SummaryDiff before={before} after={item.text} />
-					)}
 					{before && !editing && item.block !== "summary" && (
 						<Text size="sm" c="dimmed">
 							<Trans id="participant.receipt.card.previously">
@@ -414,24 +464,28 @@ export const ReceiptCard = ({
 							</Box>
 						</Text>
 					)}
+					{note === "no_feedback" && !editing && (
+						<CardNote icon={InfoIcon} id="portal-receipt-note-no-change">
+							<Trans id="participant.receipt.card.no_change_heard">
+								No change heard yet. Say what should change, then tap Revise.
+							</Trans>
+						</CardNote>
+					)}
+					{note === "error" && !editing && (
+						<CardNote
+							icon={WarningCircleIcon}
+							id="portal-receipt-note-revise-failed"
+						>
+							<Trans id="participant.receipt.card.revise_failed_now">
+								Could not update this card just now. Try Revise again, or tap
+								Edit.
+							</Trans>
+						</CardNote>
+					)}
 				</Stack>
 			</Box>
 
 			<Stack gap="xs" aria-live="polite">
-				{note === "no_feedback" && (
-					<Text size="sm" c="dimmed">
-						<Trans id="participant.receipt.card.no_feedback">
-							We could not hear a change. Say it again, then tap Revise.
-						</Trans>
-					</Text>
-				)}
-				{note === "error" && (
-					<Text size="sm" c="dimmed">
-						<Trans id="participant.receipt.card.revise_failed">
-							This card could not be rewritten. Try again, or edit it by typing.
-						</Trans>
-					</Text>
-				)}
 				{reviseHint && (
 					<Text size="sm" c="dimmed">
 						<Trans id="participant.receipt.card.say_it">

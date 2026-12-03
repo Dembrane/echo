@@ -78,19 +78,23 @@ it("live: the time, the line and Stop", () => {
 	expect(screen.queryByTestId("portal-channel-record-button")).toBeNull();
 });
 
-it("live: hands the spectrum to the line, and reads no spectrum while held", () => {
-	const frequencyData = vi.fn(() => new Uint8Array(22));
+it("live: the line reads the level, and reads nothing while held", () => {
+	const level = vi.fn(() => 0.1);
 	const raf = vi.mocked(requestAnimationFrame);
 	raf.mockImplementationOnce((cb) => {
 		cb(0);
 		return 1;
 	});
-	const { unmount } = channel({ frequencyData, state: "live" });
-	expect(frequencyData).toHaveBeenCalled();
+	const { unmount } = channel({
+		frequencyData: () => new Uint8Array(22),
+		level,
+		state: "live",
+	});
+	expect(level).toHaveBeenCalled();
 	unmount();
-	frequencyData.mockClear();
-	channel({ frequencyData, state: "held" });
-	expect(frequencyData).not.toHaveBeenCalled();
+	level.mockClear();
+	channel({ level, state: "held" });
+	expect(level).not.toHaveBeenCalled();
 });
 
 it("Stop takes a tap beside the pill, inside its 44 px box, once", () => {

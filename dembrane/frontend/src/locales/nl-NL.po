@@ -260,6 +260,26 @@ msgstr "Welkom terug"
 #~ msgid "participant.receipt.done"
 #~ msgstr "Dat waren alle kaartjes voor nu."
 
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptCard.tsx:133
+#~ msgid "participant.receipt.diff.hide"
+#~ msgstr "Verberg wat er veranderd is"
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptCard.tsx:135
+#~ msgid "participant.receipt.diff.show"
+#~ msgstr "Toon wat er veranderd is ({n, plural, one {# regel} other {# regels}})"
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptCard.tsx:430
+#~ msgid "participant.receipt.card.revise_failed"
+#~ msgstr "Dit kaartje kon niet worden herschreven. Probeer het opnieuw of bewerk het door te typen."
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptCard.tsx:423
+#~ msgid "participant.receipt.card.no_feedback"
+#~ msgstr "We konden geen wijziging horen. Zeg het nog eens en tik op Aanpassen."
+
 #: src/components/popcorn/PopcornStatus.tsx:49
 msgid " · {heldBack} held back"
 msgstr "· {heldBack} tegengehouden"
@@ -334,7 +354,7 @@ msgstr "{0, plural, one {# audio gestopt} other {# audio gestopt}}"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: rail.total
-#: src/portal/components/verify/ReceiptDeck.tsx:773
+#: src/portal/components/verify/ReceiptDeck.tsx:792
 msgid "participant.receipt.done.all_checked"
 msgstr "{0, plural, one {# kaart gecontroleerd} other {Alle # kaarten gecontroleerd}}"
 
@@ -702,8 +722,8 @@ msgstr "{0} van {1} calls deze maand (Free-abonnement)"
 #. js-lingui-explicit-id
 #. placeholder {0}: rail.checked
 #. placeholder {1}: rail.total
-#: src/portal/components/verify/ReceiptDeck.tsx:782
-#: src/portal/components/verify/ReceiptDeck.tsx:880
+#: src/portal/components/verify/ReceiptDeck.tsx:801
+#: src/portal/components/verify/ReceiptDeck.tsx:899
 msgid "participant.receipt.rail.count"
 msgstr "{0} van {1} gecontroleerd"
 
@@ -772,7 +792,7 @@ msgstr "{0} niet toegewezen · {1} wachten op dembrane"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: receiptItemLabel(rail.status.item)
-#: src/portal/components/verify/ReceiptDeck.tsx:902
+#: src/portal/components/verify/ReceiptDeck.tsx:921
 msgid "participant.receipt.rail.returned"
 msgstr "{0} bijgewerkt, komt zo aan de beurt"
 
@@ -1017,7 +1037,7 @@ msgid "{inviterName} invited you to join {resolvedWorkspaceName}"
 msgstr "{inviterName} heeft je uitgenodigd voor {resolvedWorkspaceName}"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptDeck.tsx:181
+#: src/portal/components/verify/ReceiptDeck.tsx:187
 msgid "participant.receipt.block.failed"
 msgstr "{label} kon niet worden opgeslagen"
 
@@ -1050,7 +1070,7 @@ msgstr "{mod}+Enter verzendt · K volgende · J vorige · Esc lijst"
 #~ msgstr "{mod}+Enter verstuurt. J en K openen het volgende en vorige ticket, Esc gaat terug naar het overzicht."
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptDeck.tsx:798
+#: src/portal/components/verify/ReceiptDeck.tsx:817
 msgid "participant.receipt.done.skipped"
 msgstr "{n} overgeslagen. Tik op Ongedaan maken om terug te gaan naar de vorige."
 
@@ -2285,7 +2305,7 @@ msgid "Allow MCP access in {0}"
 msgstr "MCP-toegang toestaan in {0}"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptDeck.tsx:793
+#: src/portal/components/verify/ReceiptDeck.tsx:812
 msgid "participant.receipt.done.almost"
 msgstr "Bijna klaar"
 
@@ -3035,7 +3055,7 @@ msgid "participant.concrete.artefact.action.button.go.back"
 msgstr "Terug"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptDeck.tsx:611
+#: src/portal/components/verify/ReceiptDeck.tsx:627
 msgid "participant.receipt.back"
 msgstr "Terug"
 
@@ -3844,6 +3864,11 @@ msgstr "Kies je voorkeurstaal voor de interface"
 #: src/components/billing/BillingManager.tsx:486
 msgid "City"
 msgstr "Plaats"
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptCard.tsx:438
+msgid "participant.receipt.diff.clean_view"
+msgstr "Schone weergave"
 
 #: src/routes/admin/AiBudgetEditor.tsx:185
 #: src/components/results/curate/CurateTable.tsx:114
@@ -4660,6 +4685,11 @@ msgstr "Kon live niet stoppen"
 #: src/components/analysis/hooks/index.ts:599
 msgid "Could not stop this run. Try again."
 msgstr "Kon deze run niet stoppen. Probeer het opnieuw."
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptCard.tsx:479
+msgid "participant.receipt.card.revise_failed_now"
+msgstr "Kon deze kaart net niet bijwerken. Probeer Aanpassen opnieuw, of tik op Bewerken."
 
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx:284
 msgid "Couldn't add {failed} members. Add them from workspace settings."
@@ -5630,7 +5660,7 @@ msgstr "Beter leesbare transcripten"
 #: src/portal/routes/ParticipantPostConversation.tsx:581
 #: src/portal/components/verify/ReceiptItem.tsx:204
 #: src/portal/components/verify/ReceiptDock.tsx:80
-#: src/portal/components/verify/ReceiptCard.tsx:112
+#: src/portal/components/verify/ReceiptCard.tsx:144
 #: src/components/results/curate/RowTools.tsx:290
 #: src/components/results/curate/RowTools.tsx:335
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:586
@@ -6483,7 +6513,7 @@ msgstr "Gesprek afronden"
 
 #. js-lingui-explicit-id
 #: src/portal/components/verify/ReceiptDock.tsx:209
-#: src/portal/components/verify/ReceiptDeck.tsx:915
+#: src/portal/components/verify/ReceiptDeck.tsx:934
 msgid "participant.receipt.finish"
 msgstr "Opname afronden"
 
@@ -7115,11 +7145,6 @@ msgstr "Stappen verbergen"
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx:699
 msgid "Hide the changes"
 msgstr "Wijzigingen verbergen"
-
-#. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptCard.tsx:133
-msgid "participant.receipt.diff.hide"
-msgstr "Verberg wat er veranderd is"
 
 #: src/components/workspace/gateWalls.ts:163
 msgid "Hiding the dembrane event invitation comes with a paid plan"
@@ -7848,7 +7873,7 @@ msgstr "Alleen jij. Deel met specifieke mensen."
 #. js-lingui-explicit-id
 #: src/portal/components/verify/ReceiptItem.tsx:166
 #: src/portal/components/verify/ReceiptDock.tsx:100
-#: src/portal/components/verify/ReceiptCard.tsx:99
+#: src/portal/components/verify/ReceiptCard.tsx:131
 msgid "participant.receipt.action.keep"
 msgstr "Behouden"
 
@@ -7865,7 +7890,7 @@ msgid "keep analysing with popcorn"
 msgstr "verder analyseren met Popcorn"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptDeck.tsx:688
+#: src/portal/components/verify/ReceiptDeck.tsx:704
 msgid "participant.receipt.explainer.card"
 msgstr "Blijf de volgende kaarten controleren terwijl dembrane deze bijwerkt op basis van wat je zei. Hij komt terug voor een snelle check zodra hij klaar is."
 
@@ -7901,7 +7926,7 @@ msgid "Keep recordings awake"
 msgstr "Houd opnames wakker"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptDeck.tsx:702
+#: src/portal/components/verify/ReceiptDeck.tsx:718
 msgid "participant.receipt.needs_audio"
 msgstr "Praat nog even verder. Je eerste kaartje verschijnt vanzelf."
 
@@ -8080,7 +8105,7 @@ msgstr "Nu verlaten"
 #. js-lingui-explicit-id
 #: src/portal/components/verify/ReceiptItem.tsx:192
 #: src/portal/components/verify/ReceiptDock.tsx:57
-#: src/portal/components/verify/ReceiptCard.tsx:105
+#: src/portal/components/verify/ReceiptCard.tsx:137
 msgid "participant.receipt.action.leave_out"
 msgstr "Weglaten"
 
@@ -8487,7 +8512,7 @@ msgstr "Gesprekken bekijken…"
 
 #. js-lingui-explicit-id
 #: src/portal/components/verify/ReceiptDock.tsx:102
-#: src/portal/components/verify/ReceiptCard.tsx:101
+#: src/portal/components/verify/ReceiptCard.tsx:133
 msgid "participant.receipt.action.looks_right"
 msgstr "Klopt"
 
@@ -9311,7 +9336,7 @@ msgid "Next ticket"
 msgstr "Volgend ticket"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptDeck.tsx:789
+#: src/portal/components/verify/ReceiptDeck.tsx:808
 msgid "participant.receipt.done.ready"
 msgstr "Goed gedaan, je overzicht is klaar"
 
@@ -9401,6 +9426,11 @@ msgstr "Geen kaart beschikbaar voor de huidige taal en sectie."
 #: src/routes/project/canvas/CanvasRoute.tsx:336
 msgid "No change"
 msgstr "Geen wijziging"
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptCard.tsx:469
+msgid "participant.receipt.card.no_change_heard"
+msgstr "Nog geen wijziging gehoord. Zeg wat er moet veranderen en tik op Aanpassen."
 
 #. js-lingui-explicit-id
 #: src/components/chat/ChatAccordion.tsx:281
@@ -9994,7 +10024,7 @@ msgstr "Wordt niet verlengd"
 
 #. js-lingui-explicit-id
 #: src/portal/components/verify/ReceiptItem.tsx:82
-#: src/portal/components/verify/ReceiptCard.tsx:203
+#: src/portal/components/verify/ReceiptCard.tsx:228
 msgid "participant.receipt.card.not_said"
 msgstr "Nog niet gezegd"
 
@@ -11298,7 +11328,7 @@ msgstr "Slecht antwoord"
 msgid "Popcorn"
 msgstr "Popcorn"
 
-#: src/portal/components/verify/ReceiptCard.tsx:83
+#: src/portal/components/verify/ReceiptCard.tsx:115
 msgid "Popcorn · {kind}"
 msgstr "Popcorn · {kind}"
 
@@ -11514,7 +11544,7 @@ msgid "Previous ticket"
 msgstr "Vorig ticket"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptCard.tsx:409
+#: src/portal/components/verify/ReceiptCard.tsx:459
 msgid "participant.receipt.card.previously"
 msgstr "Eerder:"
 
@@ -11959,7 +11989,7 @@ msgid "Read the troubleshooting guide for transcripts and summaries"
 msgstr "Lees de gids voor problemen met transcripties en samenvattingen"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptCard.tsx:361
+#: src/portal/components/verify/ReceiptCard.tsx:394
 msgid "participant.receipt.card.guide"
 msgstr "Lees dit samen hardop voor. Als er iets moet veranderen, spreek het uit en tik op Herzien. Als het klopt, swipe dan naar rechts."
 
@@ -12116,7 +12146,7 @@ msgid "Reconnecting"
 msgstr "Opnieuw verbinden"
 
 #. js-lingui-explicit-id
-#: src/portal/components/frame/PortalChannel.tsx:155
+#: src/portal/components/frame/PortalChannel.tsx:149
 #: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:791
 msgid "participant.button.record"
 msgstr "Opname starten"
@@ -12186,7 +12216,7 @@ msgid "participant.modal.interruption.title"
 msgstr "Opname onderbroken"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptCard.tsx:444
+#: src/portal/components/verify/ReceiptCard.tsx:498
 msgid "participant.receipt.card.paused"
 msgstr "Opname is gepauzeerd"
 
@@ -12952,8 +12982,8 @@ msgstr "Bekijk, bewerk en open elk gesprek in dit project."
 
 #. js-lingui-explicit-id
 #: src/portal/components/verify/ReceiptDock.tsx:74
-#: src/portal/components/verify/ReceiptDeck.tsx:680
-#: src/portal/components/verify/ReceiptCard.tsx:110
+#: src/portal/components/verify/ReceiptDeck.tsx:696
+#: src/portal/components/verify/ReceiptCard.tsx:142
 msgid "participant.receipt.action.revise"
 msgstr "Aanpassen"
 
@@ -13003,18 +13033,18 @@ msgstr "Ingetrokken"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: receiptItemLabel(rewriting)
-#: src/portal/components/verify/ReceiptDeck.tsx:826
+#: src/portal/components/verify/ReceiptDeck.tsx:845
 msgid "participant.receipt.wait.rewriting"
 msgstr "{0} herschrijven"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: receiptItemLabel(rail.status.item)
-#: src/portal/components/verify/ReceiptDeck.tsx:898
+#: src/portal/components/verify/ReceiptDeck.tsx:917
 msgid "participant.receipt.rail.rewriting"
 msgstr "{0} herschrijven"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptDeck.tsx:683
+#: src/portal/components/verify/ReceiptDeck.tsx:699
 msgid "participant.receipt.explainer.heading"
 msgstr "{label} wordt herschreven op de achtergrond"
 
@@ -13203,7 +13233,7 @@ msgid "Say it in your own words. Type, or press record and talk."
 msgstr "Zeg het in je eigen woorden. Typ, of druk op opnemen en praat."
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptCard.tsx:437
+#: src/portal/components/verify/ReceiptCard.tsx:491
 msgid "participant.receipt.card.say_it"
 msgstr "Zeg hardop wat er moet veranderen en tik op Aanpassen."
 
@@ -13881,8 +13911,8 @@ msgstr "Instellen"
 #: src/routes/project/ProjectsHome.tsx:265
 #: src/portal/layout/ParticipantHeader.tsx:82
 #: src/portal/layout/ParticipantHeader.tsx:83
-#: src/portal/components/frame/PortalChannel.tsx:161
-#: src/portal/components/frame/PortalChannel.tsx:162
+#: src/portal/components/frame/PortalChannel.tsx:155
+#: src/portal/components/frame/PortalChannel.tsx:156
 #: src/features/sidebar/views/workspace/WorkspaceSettingsView.tsx:38
 #: src/features/sidebar/views/workspace/WorkspaceHomeView.tsx:108
 #: src/features/sidebar/views/user/UserSettingsView.tsx:15
@@ -14088,6 +14118,11 @@ msgstr "Toon audiospeler"
 msgid "Show breakdown"
 msgstr "Uitsplitsing weergeven"
 
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptCard.tsx:434
+msgid "participant.receipt.diff.show_changes"
+msgstr "Toon wijzigingen"
+
 #: src/features/support/staff/MetricsView.tsx:324
 msgid "Show chart"
 msgstr "Grafiek tonen"
@@ -14199,11 +14234,6 @@ msgstr "Toon ze"
 msgid "Show to the room"
 msgstr "Laat aan de zaal zien"
 
-#. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptCard.tsx:135
-msgid "participant.receipt.diff.show"
-msgstr "Toon wat er veranderd is ({n, plural, one {# regel} other {# regels}})"
-
 #: src/components/popcorn/PopcornOpeningSettings.tsx:287
 msgid "Show what happens to the data"
 msgstr "Laat zien wat er met de gegevens gebeurt"
@@ -14308,7 +14338,7 @@ msgstr "Overslaan"
 
 #. js-lingui-explicit-id
 #: src/portal/components/verify/ReceiptDock.tsx:59
-#: src/portal/components/verify/ReceiptCard.tsx:107
+#: src/portal/components/verify/ReceiptCard.tsx:139
 msgid "participant.receipt.action.skip"
 msgstr "Overslaan"
 
@@ -14757,7 +14787,7 @@ msgid "Stop"
 msgstr "Stop"
 
 #. js-lingui-explicit-id
-#: src/portal/components/frame/PortalChannel.tsx:143
+#: src/portal/components/frame/PortalChannel.tsx:137
 msgid "participant.button.stop"
 msgstr "Stop"
 
@@ -15177,7 +15207,7 @@ msgid "Tell us more. What did you expect, what happened?"
 msgstr "Vertel ons meer. Wat verwachtte je en wat gebeurde er?"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptCard.tsx:179
+#: src/portal/components/verify/ReceiptCard.tsx:204
 msgid "participant.receipt.card.who_nudge"
 msgstr "Zeg het hardop als je iets wilt toevoegen of aanpassen, en tik dan op Aanpassen."
 
@@ -15928,11 +15958,6 @@ msgstr "Dit kan gebeuren wanneer een VPN of firewall de verbinding blokkeert. Pr
 #: src/components/canvas/CanvasFrame.tsx:113
 msgid "This canvas could not update."
 msgstr "Dit canvas kon niet worden bijgewerkt."
-
-#. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptCard.tsx:430
-msgid "participant.receipt.card.revise_failed"
-msgstr "Dit kaartje kon niet worden herschreven. Probeer het opnieuw of bewerk het door te typen."
 
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx:64
 msgid "This changes how transcripts are stored from here on. Conversations already recorded keep the form they were saved in."
@@ -16882,7 +16907,7 @@ msgid "Try again"
 msgstr "Opnieuw proberen"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptDeck.tsx:186
+#: src/portal/components/verify/ReceiptDeck.tsx:192
 msgid "participant.receipt.block.try_again"
 msgstr "Probeer het opnieuw"
 
@@ -17027,12 +17052,12 @@ msgid "Undo"
 msgstr "Ongedaan maken"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptDeck.tsx:855
+#: src/portal/components/verify/ReceiptDeck.tsx:874
 msgid "participant.receipt.action.undo"
 msgstr "Ongedaan maken"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptDeck.tsx:521
+#: src/portal/components/verify/ReceiptDeck.tsx:534
 msgid "participant.receipt.undo_failed"
 msgstr "Ongedaan maken is niet opgeslagen. Probeer het opnieuw."
 
@@ -17207,7 +17232,7 @@ msgid "Update rhythm"
 msgstr "Updateritme"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptCard.tsx:396
+#: src/portal/components/verify/ReceiptCard.tsx:448
 msgid "participant.receipt.card.updated_tag"
 msgstr "Bijgewerkt"
 
@@ -17814,11 +17839,6 @@ msgstr "We zijn ermee bezig"
 #: src/portal/components/settings/MicrophoneCheck.tsx:398
 msgid "participant.alert.microphone.access.issue"
 msgstr "We kunnen je niet horen. Probeer je microfoon te wisselen of een beetje dichter bij het apparaat te komen."
-
-#. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptCard.tsx:423
-msgid "participant.receipt.card.no_feedback"
-msgstr "We konden geen wijziging horen. Zeg het nog eens en tik op Aanpassen."
 
 #: src/features/support/AskBox.tsx:305
 msgid "We could not load your workspaces, so this ticket would go without one."
@@ -18540,7 +18560,7 @@ msgid "Write the note first."
 msgstr "Schrijf eerst de notitie."
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptDeck.tsx:830
+#: src/portal/components/verify/ReceiptDeck.tsx:849
 msgid "participant.receipt.wait.writing"
 msgstr "De volgende wordt geschreven"
 
@@ -19004,7 +19024,7 @@ msgstr "Je browser blokkeert de microfoon. Geef toegang en probeer het opnieuw."
 msgid "Your change was not saved. Try again."
 msgstr "Je wijziging is niet opgeslagen. Probeer het opnieuw."
 
-#: src/portal/components/verify/ReceiptDeck.tsx:465
+#: src/portal/components/verify/ReceiptDeck.tsx:475
 msgid "Your check was not sent. The card is back."
 msgstr "Je controle is niet verzonden. De kaart is terug."
 

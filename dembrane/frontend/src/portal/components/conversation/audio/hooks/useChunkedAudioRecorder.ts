@@ -5,9 +5,10 @@ import audioAlertSound from "@/assets/audio-alert.mp3";
 const MIN_CHUNK_SIZE_BYTES = 1024; // 1KB
 /** A flush never cuts a chunk younger than this: two slivers in a row read as an interruption. */
 export const MIN_FLUSH_AGE_MS = 2000;
-/** RMS above which a 100 ms sample counts towards speechMs. */
+/** RMS above which a meter sample counts towards speechMs. */
 export const SPEECH_RMS = 0.02;
-const SAMPLE_MS = 100;
+/** Meter cadence: matches the 55 ms LiveSpline scroll so every tick gets a fresh reading. */
+const SAMPLE_MS = 50;
 
 type ChunkInfo = {
 	size: number;

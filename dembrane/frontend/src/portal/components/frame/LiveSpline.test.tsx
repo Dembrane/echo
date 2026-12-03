@@ -3,27 +3,32 @@ import { MantineProvider } from "@mantine/core";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
+	HISTORY,
+	heightOf,
+	historyPath,
 	LiveSpline,
-	sampleSpectrum,
-	spectrumPath,
-	splinePath,
-	targetOf,
+	SAMPLE_MS,
 } from "./LiveSpline";
 
 let reducedMotion = false;
-let frames: FrameRequestCallback[] = [];
+let frames = new Map<number, FrameRequestCallback>();
+let nextFrame = 1;
+let clock = 0;
 const raf = vi.fn((cb: FrameRequestCallback) => {
-	frames.push(cb);
-	return frames.length;
+	frames.set(nextFrame, cb);
+	return nextFrame++;
 });
+const caf = vi.fn((id: number) => frames.delete(id));
 
 beforeEach(() => {
 	vi.useFakeTimers();
 	reducedMotion = false;
-	frames = [];
+	frames = new Map();
+	clock = 1000;
 	raf.mockClear();
+	caf.mockClear();
 	vi.stubGlobal("requestAnimationFrame", raf);
-	vi.stubGlobal("cancelAnimationFrame", vi.fn());
+	vi.stubGlobal("cancelAnimationFrame", caf);
 	vi.stubGlobal("matchMedia", (query: string) => ({
 		addEventListener: () => {},
 		addListener: () => {},
@@ -42,17 +47,24 @@ afterEach(() => {
 	vi.unstubAllGlobals();
 });
 
-const runFrames = (n: number) =>
+/** Runs `n` frames, `dt` ms apart (one sample each by default). */
+const runFrames = (n: number, dt = SAMPLE_MS) =>
 	act(() => {
 		for (let i = 0; i < n; i++) {
-			const pending = frames;
-			frames = [];
-			for (const cb of pending) cb(0);
+			const pending = [...frames.values()];
+			frames.clear();
+			for (const cb of pending) cb(clock);
+			clock += dt;
 		}
 	});
 
-const ys = (d: string) =>
-	[...d.matchAll(/[ML] ([\d.-]+) ([\d.-]+)/g)].map((m) => Number(m[2]));
+/** The curve's on-line points, the start included. */
+const points = (d: string) => {
+	const n = (d.match(/-?[\d.]+/g) ?? []).map(Number);
+	const out: [number, number][] = [[n[0], n[1]]];
+	for (let i = 2; i + 5 < n.length; i += 6) out.push([n[i + 4], n[i + 5]]);
+	return out;
+};
 
 /** Every y in a path, the curve's control points included. */
 const allYs = (d: string) =>
@@ -60,8 +72,13 @@ const allYs = (d: string) =>
 
 const peak = (d: string) => Math.max(...allYs(d).map((y) => Math.abs(y - 12)));
 
-/** A voice band of 22 bins, every one at `byte`. */
-const band = (byte: number) => new Uint8Array(22).fill(byte);
+/** Where the line is furthest from the middle: [x, height]. */
+const loudestPoint = (d: string) =>
+	points(d).reduce(
+		(best, [x, y]) =>
+			Math.abs(y - 12) > best[1] ? [x, Math.abs(y - 12)] : best,
+		[0, 0],
+	);
 
 const pathD = () =>
 	screen
@@ -69,130 +86,160 @@ const pathD = () =>
 		.querySelector("path")
 		?.getAttribute("d") ?? "";
 
-const spline = (props: {
-	level: () => number;
-	frequencyData?: () => Uint8Array | null;
-	paused?: boolean;
-}) =>
+const spline = (level: () => number, paused = false) =>
 	render(
 		<MantineProvider>
-			<LiveSpline
-				level={props.level}
-				frequencyData={props.frequencyData}
-				tone="healthy"
-				paused={!!props.paused}
-			/>
+			<LiveSpline level={level} tone="healthy" paused={paused} />
 		</MantineProvider>,
 	);
 
-it("the path has 49 points across a 130 by 24 box", () => {
-	const d = splinePath(1, 0.4);
-	expect(ys(d)).toHaveLength(49);
-	expect(ys(d).every((y) => y >= 0 && y <= 24)).toBe(true);
-	expect(d.startsWith("M 0 12")).toBe(true);
-	expect(d.endsWith(" 12.0")).toBe(true);
-});
-
-it("stays flat at level 0", () => {
-	spline({ level: () => 0 });
-	runFrames(30);
-	expect(raf).toHaveBeenCalled();
-	expect(ys(pathD()).every((y) => y === 12)).toBe(true);
-});
-
-it("moves with sound", () => {
-	spline({ level: () => 0.25 });
-	runFrames(30);
-	expect(ys(pathD()).some((y) => Math.abs(y - 12) > 1)).toBe(true);
-});
-
-it("runs no loop while paused", () => {
-	spline({ level: () => 0.25, paused: true });
-	runFrames(5);
-	act(() => {
-		vi.advanceTimersByTime(1000);
-	});
-	expect(raf).not.toHaveBeenCalled();
-	expect(ys(pathD()).every((y) => y === 12)).toBe(true);
-});
-
-it("runs no loop under reduced motion, and swells in place every 250 ms", () => {
-	reducedMotion = true;
-	spline({ level: () => 0.25 });
-	act(() => {
-		vi.advanceTimersByTime(300);
-	});
-	expect(raf).not.toHaveBeenCalled();
-	expect(pathD()).toBe(splinePath(targetOf(0.25), 0));
-});
-
-it("the level curve keeps soft and loud apart instead of filling at a whisper", () => {
-	expect(targetOf(0)).toBe(0);
-	expect(targetOf(0.05)).toBeLessThan(0.2);
-	expect(targetOf(0.2)).toBeGreaterThan(targetOf(0.05) * 2);
-	expect(targetOf(0.5)).toBeGreaterThan(targetOf(0.2));
-	expect(targetOf(2)).toBe(1);
-});
-
-it("the spectrum line is flat at zero, pinned at both ends, and inside the box", () => {
-	expect(allYs(spectrumPath(new Float32Array(36))).every((y) => y === 12)).toBe(
-		true,
-	);
-	const loud = spectrumPath(new Float32Array(36).fill(1));
+it("the history line is flat at zero, pinned at both ends, and inside the box", () => {
+	const flat = historyPath(new Float32Array(HISTORY));
+	expect(allYs(flat).every((y) => y === 12)).toBe(true);
+	expect(points(flat)).toHaveLength(HISTORY + 2);
+	const loud = historyPath(new Float32Array(HISTORY).fill(10));
 	expect(loud.startsWith("M 0 12")).toBe(true);
-	expect(loud.endsWith(" 130.0 12.0")).toBe(true);
+	expect(loud.endsWith(" 180.0 12.0")).toBe(true);
 	expect(allYs(loud).every((y) => y >= 1 && y <= 23)).toBe(true);
 	expect(peak(loud)).toBeGreaterThanOrEqual(9.5);
 });
 
-it("reads bytes under the floor as nothing and scales the rest", () => {
-	const out = new Float32Array(36);
-	sampleSpectrum(band(90), out);
-	expect(out.every((v) => v === 0)).toBe(true);
-	sampleSpectrum(band(255), out);
-	expect(out.every((v) => v === 1)).toBe(true);
-	sampleSpectrum(new Uint8Array(0), out);
-	expect(out.every((v) => v === 0)).toBe(true);
-	// Interpolates between bins: halfway from 110 to 255 across the band.
-	sampleSpectrum(new Uint8Array([110, 255]), out);
-	expect(out[0]).toBe(0);
-	expect(out[35]).toBe(1);
-	expect(out[17]).toBeGreaterThan(0.4);
-	expect(out[17]).toBeLessThan(0.6);
+it("a new sample enters flat on the right and grows as it glides in", () => {
+	const h = new Float32Array(HISTORY);
+	h[HISTORY - 1] = 10;
+	expect(allYs(historyPath(h, 0)).every((y) => y === 12)).toBe(true);
+	expect(peak(historyPath(h, 0.5))).toBeGreaterThan(1);
 });
 
-it("draws the spectrum when there is one: soft is a ripple, loud a tall peak", () => {
-	const heights = [90, 150, 200, 250].map((byte) => {
+it("each sample keeps its side of the middle as it moves one step left", () => {
+	const h = new Float32Array(HISTORY);
+	h[30] = 8;
+	const before = loudestPoint(historyPath(h, 0, 0));
+	const y = points(historyPath(h, 0, 0))[31][1];
+	h.copyWithin(0, 1);
+	h[HISTORY - 1] = 0;
+	const after = loudestPoint(historyPath(h, 0, 1));
+	expect(points(historyPath(h, 0, 1))[30][1]).toBe(y);
+	expect(after[0]).toBeLessThan(before[0]);
+	expect(after[1]).toBe(before[1]);
+});
+
+it("the level's height: silence flat, soft a ripple, normal mid, loud tall", () => {
+	expect(heightOf(0)).toBe(0);
+	expect(heightOf(0.008)).toBe(0);
+	for (const soft of [0.02, 0.05]) {
+		expect(heightOf(soft)).toBeGreaterThan(1.5);
+		expect(heightOf(soft)).toBeLessThan(4.5);
+	}
+	for (const normal of [0.06, 0.15]) {
+		expect(heightOf(normal)).toBeGreaterThan(4);
+		expect(heightOf(normal)).toBeLessThan(8);
+	}
+	expect(heightOf(0.25)).toBeGreaterThan(8.5);
+	expect(heightOf(2)).toBe(10);
+});
+
+it("soft and loud speech draw clearly different peaks on screen", () => {
+	const heights = [0, 0.03, 0.1, 0.3].map((level) => {
 		cleanup();
-		spline({ frequencyData: () => band(byte), level: () => 0 });
-		runFrames(30);
+		spline(() => level);
+		runFrames(HISTORY / 2);
 		return peak(pathD());
 	});
 	const [silent, soft, normal, loud] = heights;
 	expect(silent).toBe(0);
 	expect(soft).toBeGreaterThan(1.5);
-	expect(soft).toBeLessThan(4.5);
-	expect(normal).toBeGreaterThan(4.5);
-	expect(normal).toBeLessThan(8.5);
+	expect(soft).toBeLessThan(normal - 1.5);
+	expect(normal).toBeLessThan(loud - 1.5);
 	expect(loud).toBeGreaterThan(8.5);
-	expect(loud).toBeLessThanOrEqual(11);
 });
 
-it("falls back to the level line while the spectrum is null", () => {
-	spline({ frequencyData: () => null, level: () => 0.25 });
-	runFrames(30);
-	expect(pathD().includes(" C ")).toBe(false);
-	expect(ys(pathD()).some((y) => Math.abs(y - 12) > 1)).toBe(true);
+it("speech stays on the line after silence starts, travels left, then leaves", () => {
+	let speaking = true;
+	spline(() => (speaking ? 0.25 : 0));
+	runFrames(2);
+	speaking = false;
+	runFrames(3);
+	const [x1, h1] = loudestPoint(pathD());
+	expect(h1).toBeGreaterThan(5);
+	runFrames(10);
+	const [x2, h2] = loudestPoint(pathD());
+	expect(h2).toBeGreaterThan(5);
+	expect(x2).toBeLessThan(x1 - 15);
+	runFrames(HISTORY);
+	expect(allYs(pathD()).every((y) => y === 12)).toBe(true);
 });
 
-it("under reduced motion the spectrum jumps to its target every 250 ms", () => {
+it("a sound between samples still lands: each sample is the loudest since the last", () => {
+	let reads = 0;
+	spline(() => (++reads === 2 ? 0.25 : 0));
+	// Three frames per sample; the sound is only on the second frame.
+	runFrames(6, SAMPLE_MS / 3);
+	expect(peak(pathD())).toBeGreaterThan(1);
+});
+
+it("glides between samples instead of jumping", () => {
+	spline(() => 0.25);
+	runFrames(20);
+	// A frame on a sample, then one halfway to the next.
+	runFrames(1, SAMPLE_MS / 2);
+	const onSample = points(pathD())[1][0];
+	runFrames(1);
+	const halfway = points(pathD())[1][0];
+	const step = 180 / (HISTORY + 1);
+	expect(onSample).toBeCloseTo(step, 1);
+	expect(halfway).toBeCloseTo(step / 2, 1);
+});
+
+it("runs no loop while paused", () => {
+	spline(() => 0.25, true);
+	runFrames(5);
+	act(() => {
+		vi.advanceTimersByTime(1000);
+	});
+	expect(raf).not.toHaveBeenCalled();
+	expect(allYs(pathD()).every((y) => y === 12)).toBe(true);
+});
+
+it("pausing freezes the line where it is, and unmounting stops the loop", () => {
+	const level = () => 0.25;
+	const { rerender, unmount } = spline(level);
+	runFrames(20);
+	const live = pathD();
+	expect(peak(live)).toBeGreaterThan(5);
+	rerender(
+		<MantineProvider>
+			<LiveSpline level={level} tone="healthy" paused />
+		</MantineProvider>,
+	);
+	expect(caf).toHaveBeenCalled();
+	raf.mockClear();
+	runFrames(10);
+	expect(raf).not.toHaveBeenCalled();
+	expect(pathD()).toBe(live);
+	rerender(
+		<MantineProvider>
+			<LiveSpline level={level} tone="healthy" paused={false} />
+		</MantineProvider>,
+	);
+	caf.mockClear();
+	unmount();
+	expect(caf).toHaveBeenCalled();
+});
+
+it("under reduced motion it runs no loop and steps one sample every 250 ms", () => {
 	reducedMotion = true;
-	spline({ frequencyData: () => band(255), level: () => 0 });
+	const { unmount } = spline(() => 0.25);
 	act(() => {
 		vi.advanceTimersByTime(300);
 	});
 	expect(raf).not.toHaveBeenCalled();
-	expect(pathD()).toBe(spectrumPath(new Float32Array(36).fill(1)));
+	const one = new Float32Array(HISTORY);
+	one[HISTORY - 1] = heightOf(0.25);
+	expect(pathD()).toBe(historyPath(one, 1, 1));
+	const clear = vi.spyOn(globalThis, "clearInterval");
+	unmount();
+	expect(clear).toHaveBeenCalled();
 });
 
 it("colours the line by tone", () => {

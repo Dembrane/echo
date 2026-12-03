@@ -52,7 +52,13 @@ import {
 	useStartReceipt,
 	useUpgradeReceiptPopcorns,
 } from "./hooks/receipt";
-import { type Draft, draftOf, emptyDraft, ReceiptCard } from "./ReceiptCard";
+import {
+	type Draft,
+	draftOf,
+	emptyDraft,
+	ReceiptCard,
+	reviseChangedNothing,
+} from "./ReceiptCard";
 import {
 	CompassDock,
 	EditDock,
@@ -227,6 +233,10 @@ export const ReceiptDeck = () => {
 	const finishingNow = useRef(false);
 	const [seenTick, setSeenTick] = useState(0);
 	const [draft, setDraft] = useState<{ id: string; value: Draft } | null>(null);
+	/** Items whose Revise note is gone: Edit or a decision came after it. */
+	const [quiet, setQuiet] = useState<string[]>([]);
+	const hush = (id: string) =>
+		setQuiet((ids) => (ids.includes(id) ? ids : [...ids, id]));
 	/** The item whose rewrite the explainer names. */
 	const [explainer, setExplainer] = useState<string | null>(null);
 	/** undefined: no demo; null: the next card plays it; an id: that card plays it. */
@@ -471,6 +481,7 @@ export const ReceiptDeck = () => {
 		const m = moment();
 		if (!m) return;
 		const rev = revFor(item);
+		hush(item.id);
 		dispatch({ id: item.id, kind, type: "decided", ...m });
 		enqueue(item.id, () =>
 			decide.mutateAsync({ itemId: item.id, rev: rev(), status: kind }),
@@ -479,7 +490,9 @@ export const ReceiptDeck = () => {
 
 	const onSkip = (item: ReceiptItemView) => {
 		const m = moment();
-		if (m) dispatch({ id: item.id, type: "skipped", ...m });
+		if (!m) return;
+		hush(item.id);
+		dispatch({ id: item.id, type: "skipped", ...m });
 	};
 
 	const onSave = (item: ReceiptItemView) => {
@@ -540,6 +553,7 @@ export const ReceiptDeck = () => {
 		const rev = item.rev;
 		setHintFor(null);
 		setDraft(null);
+		setQuiet((ids) => ids.filter((id) => id !== item.id));
 		if (!sessionFlag.get(EXPLAINED_KEY)) {
 			sessionFlag.set(EXPLAINED_KEY);
 			setExplainer(item.id);
@@ -551,12 +565,14 @@ export const ReceiptDeck = () => {
 			try {
 				const cut = await flushWithin(outletRef.current);
 				if (cut) await Promise.race([cut.landed, sleep(REVISE_LAND_MS)]);
-				await revise.mutateAsync({
+				const after = await revise.mutateAsync({
 					card_shown_at: cardShownAt,
 					itemId: item.id,
 					rev,
 					until: cut?.until ?? tappedAt,
 				});
+				const revised = after.items.find((i) => i.id === item.id);
+				if (revised && reviseChangedNothing(revised)) note = "no_feedback";
 			} catch (error) {
 				note =
 					errorCode(error) === "verify.no_new_feedback"
@@ -711,7 +727,10 @@ export const ReceiptDeck = () => {
 		const popcorn = item.block === "popcorn";
 		const editing = draft?.id === item.id ? draft.value : null;
 		const moves = {
-			onDown: () => setDraft({ id: item.id, value: draftOf(item) }),
+			onDown: () => {
+				hush(item.id);
+				setDraft({ id: item.id, value: draftOf(item) });
+			},
 			onLeft: () => (popcorn ? onDecide(item, "dropped") : onSkip(item)),
 			onRight: () => onDecide(item, "approved"),
 			onUp: () => onRevise(item),
@@ -720,7 +739,7 @@ export const ReceiptDeck = () => {
 			<CardStage key={`card-${item.id}-${item.rev}`}>
 				<ReceiptCard
 					item={item}
-					note={screen.note}
+					note={quiet.includes(item.id) ? null : screen.note}
 					draft={editing}
 					onDraft={(value) => setDraft({ id: item.id, value })}
 					canRevise={outlet.isRecording}

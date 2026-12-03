@@ -16,6 +16,7 @@ import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { reviseReceiptItem } from "@/lib/api";
 import type { AudioOutletContext } from "../conversation/audio/outletContext";
 import { PortalFrame } from "../frame/PortalFrame";
+import { reviseChangedNothing } from "./ReceiptCard";
 import { ReceiptDeck } from "./ReceiptDeck";
 
 /** A fake receipt server: every route answers the whole view, `seq` rises on every write. */
@@ -629,12 +630,26 @@ it("shows a voice rewrite: the Updated tag, what changed, and who took part", as
 	server.s.seq = 5;
 	renderDeck(outlet(), false);
 
-	await screen.findByTestId("portal-receipt-card-summary");
+	const card = await screen.findByTestId("portal-receipt-card-summary");
 	expect(screen.getByText("Updated")).toBeTruthy();
-	fireEvent.click(screen.getByText("Show what changed (1 line)"));
+	// The changes are marked in place on arrival, in reading order.
 	const diff = screen.getByTestId("portal-receipt-diff");
-	expect(diff.textContent).toContain("Market on Sunday");
-	expect(screen.getByText("Hide what changed")).toBeTruthy();
+	expect(diff.textContent?.replace(/\s+/g, " ").trim()).toBe(
+		"Benches Market Market on Sunday",
+	);
+	// Bullets stay bullets, without a raw "- ".
+	expect(diff.querySelectorAll("li")).toHaveLength(3);
+	expect(card.querySelector("del")?.textContent?.trim()).toBe("Market");
+	expect(card.querySelector("ins")?.textContent?.trim()).toBe(
+		"Market on Sunday",
+	);
+	expect(screen.queryByText(/Show what changed/)).toBeNull();
+	fireEvent.click(screen.getByText("Clean view"));
+	expect(screen.queryByTestId("portal-receipt-diff")).toBeNull();
+	expect(card.querySelector("ins, del")).toBeNull();
+	expect(card.textContent).toContain("Market on Sunday");
+	fireEvent.click(screen.getByText("Show changes"));
+	expect(screen.getByTestId("portal-receipt-diff")).toBeTruthy();
 
 	fireEvent.click(screen.getByTestId("portal-receipt-approve-button"));
 	await screen.findByTestId("portal-receipt-card-demographics");
@@ -644,4 +659,85 @@ it("shows a voice rewrite: the Updated tag, what changed, and who took part", as
 			"Tell us out loud if you want to add or change any of these, then tap Revise.",
 		),
 	).toBeTruthy();
+});
+
+/** Revise the title once the tap guard allows it; `answer` is the server's reply. */
+const reviseTitle = async (answer: () => Promise<unknown>) => {
+	sessionStorage.setItem("portal_verify_revise_explained", "1");
+	vi.mocked(reviseReceiptItem).mockImplementationOnce(answer as never);
+	renderDeck(outlet(), true);
+	await startChecking();
+	await screen.findByText("Market day");
+	await act(async () => {
+		await vi.advanceTimersByTimeAsync(3000);
+	});
+	fireEvent.click(screen.getByTestId("portal-receipt-revise-button"));
+	// The summary comes up while the title is away; the title returns after it.
+	await screen.findByText("We spoke about the market.");
+	fireEvent.click(screen.getByTestId("portal-receipt-approve-button"));
+	return screen.findByTestId("portal-receipt-card-title");
+};
+
+it("says no change was heard when a Revise brings back the same wording", async () => {
+	vi.useFakeTimers({ shouldAdvanceTime: true });
+	try {
+		const card = await reviseTitle(async () => {
+			const title = server.s.items.find((i) => i.id === "title");
+			Object.assign(title ?? {}, {
+				last_source: "voice_revise",
+				previous: { text: "Market day " },
+				rev: 2,
+			});
+			return server.bump();
+		});
+		await waitFor(() =>
+			expect(card.textContent).toContain(
+				"No change heard yet. Say what should change, then tap Revise.",
+			),
+		);
+		expect(screen.queryByText("Updated")).toBeNull();
+		expect(screen.queryByText(/Previously/)).toBeNull();
+		expect(screen.getByTestId("portal-receipt-status").textContent).toBe("");
+	} finally {
+		vi.useRealTimers();
+	}
+});
+
+it("says so on the card when a Revise fails", async () => {
+	vi.useFakeTimers({ shouldAdvanceTime: true });
+	try {
+		const card = await reviseTitle(async () => {
+			throw Object.assign(new Error("Network Error"), { code: "ERR_NETWORK" });
+		});
+		await waitFor(() =>
+			expect(card.textContent).toContain(
+				"Could not update this card just now. Try Revise again, or tap Edit.",
+			),
+		);
+		expect(screen.queryByText("Updated")).toBeNull();
+		// Edit clears the note: it does not come back on Cancel.
+		fireEvent.click(screen.getByTestId("portal-receipt-edit-button"));
+		fireEvent.click(screen.getByTestId("portal-receipt-cancel-button"));
+		await screen.findByTestId("portal-receipt-card-title");
+		expect(
+			screen.queryByTestId("portal-receipt-note-revise-failed"),
+		).toBeNull();
+	} finally {
+		vi.useRealTimers();
+	}
+});
+
+it("counts a Revise that changed only a popcorn's kind or quote as a change", () => {
+	const popcorn = {
+		...server.write.popcorns[0],
+		last_source: "voice_revise",
+		previous: { kind: "need", phrase: "More benches", quote: null },
+	} as unknown as Parameters<typeof reviseChangedNothing>[0];
+	expect(reviseChangedNothing(popcorn)).toBe(true);
+	expect(
+		reviseChangedNothing({ ...popcorn, kind: "observation" } as never),
+	).toBe(false);
+	expect(
+		reviseChangedNothing({ ...popcorn, quote: "We need benches" } as never),
+	).toBe(false);
 });

@@ -49,9 +49,32 @@
 	-webkit-box-decoration-break: clone;
 }
 
-/* A line the rewrite added, in "Show what changed". */
+/* A revised Summary's lines, with the rewrite's changes marked in place. The
+ * accent bar and the strike carry the change without the colour. */
+.same,
+.added,
+.removed {
+	display: block;
+	padding-inline-start: var(--mantine-spacing-xs);
+	border-inline-start: 2px solid transparent;
+	text-decoration: none;
+}
 .added {
 	background-color: var(--app-success-tint);
+	border-inline-start-color: var(--app-success);
+}
+.removed {
+	background-color: var(--app-danger-tint);
+	border-inline-start-color: var(--app-danger);
+	color: var(--app-muted);
+}
+.removed p,
+.removed li {
+	text-decoration: line-through;
+}
+/* Each line is its own Markdown block: the rows sit as one list. */
+:is(.same, .added, .removed) :is(ul, ol, p, li) {
+	margin-block: 0;
 }
 
 /* The first card after "Start checking" shows the three moves once. */

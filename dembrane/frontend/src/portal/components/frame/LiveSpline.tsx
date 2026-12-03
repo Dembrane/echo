@@ -10,130 +10,96 @@ const TONE_COLOR: Record<ChannelTone, string> = {
 	warning: "var(--app-warning)",
 };
 
-const WIDTH = 130;
+const WIDTH = 180;
 const MID = 12;
-const POINTS = 48;
-
-/**
- * The line for one frame: flat at `amp` 0, a travelling wave as it rises. A strong
- * fundamental with four overtones, and a slow swell scaled by `amp` so silence stays flat.
- * Loud peaks clip to the box.
- */
-export const splinePath = (amp: number, phase: number): string => {
-	const gain = amp * 13 * (1 + 0.15 * Math.sin(phase * 0.9));
-	let d = `M 0 ${MID}`;
-	for (let i = 1; i <= POINTS; i++) {
-		const t = i / POINTS;
-		const wave =
-			0.55 * Math.sin(t * 9 + phase) +
-			0.25 * Math.sin(t * 16 - phase * 1.3) +
-			0.15 * Math.sin(t * 24 + phase * 0.6) +
-			0.1 * Math.cos(t * 33 - phase * 1.9) +
-			0.07 * Math.sin(t * 43 + phase * 2.4);
-		const y = Math.min(
-			MID * 2 - 1,
-			Math.max(1, MID + Math.sin(t * Math.PI) * gain * wave),
-		);
-		d += ` L ${(t * WIDTH).toFixed(1)} ${y.toFixed(1)}`;
-	}
-	return d;
-};
-
-/**
- * The level's curve: a quiet voice shows as a ripple and only a loud one fills the line.
- * An RMS of 0.05 gives about 0.12, 0.2 about 0.4, and 0.71 and up 1.
- */
-export const targetOf = (level: number) =>
-	Math.min(1, Math.max(0, level * 1.4)) ** 0.75;
-
-const SPECTRUM_POINTS = 36;
-/** How far the loudest bin reaches from the middle, in viewBox units of the 24 high box. */
+/** Samples on screen. At one per SAMPLE_MS, a sound crosses the line in about 3.3 s. */
+export const HISTORY = 60;
+/** One sample every 55 ms, about 18 a second. */
+export const SAMPLE_MS = 55;
+/** Under reduced motion: one sample, and one redraw, every 250 ms. */
+const REDUCED_MS = 250;
+/** RMS at or under this is silence and draws flat. */
+const NOISE_FLOOR = 0.008;
+/** RMS that reaches the full height. */
+const LOUD = 0.3;
+/** The tallest a sample draws from the middle, in viewBox units of the 24 high box. */
 const PEAK = 10;
+const STEP = WIDTH / (HISTORY + 1);
+
 /**
- * The byte that reads as nothing. With the analyser's default -100 to -30 dB range, 110 is
- * about -70 dB, above a quiet room, so silence draws flat. Soft speech lands near 150
- * (about 3 units), ordinary speech near 200 (6) and a loud voice near 250 (10).
+ * A level's height from the middle: 0 at the noise floor, about 2.1 at a soft 0.02, 3.8 at
+ * 0.05, 7 at 0.15, 9.1 at 0.25 and PEAK from 0.3 up.
  */
-const FLOOR = 110;
+export const heightOf = (level: number) =>
+	level <= NOISE_FLOOR
+		? 0
+		: PEAK * Math.min(1, (level - NOISE_FLOOR) / (LOUD - NOISE_FLOOR)) ** 0.5;
 
 const clampY = (y: number) => Math.min(MID * 2 - 1, Math.max(1, y));
 const num = (n: number) => n.toFixed(1);
 
 /**
- * Reads the voice band onto `out`, one point per slot, interpolating between bins, each
- * in [0, 1] above FLOOR. Writes into `out` so a frame allocates nothing.
+ * The line through the history: `heights` oldest first on the left, newest on the right,
+ * every sample shifted `offset` (0 to 1) of a step to the left so it glides between
+ * samples. Samples alternate above and below the middle by `parity` + index, so each keeps
+ * its side as it travels. A new sample enters flat and grows over the rightmost 2 steps and out over the leftmost
+ * 4, both ends pinned to the middle, a Catmull-Rom curve through the points. All zeros is
+ * flat.
  */
-export const sampleSpectrum = (bins: ArrayLike<number>, out: Float32Array) => {
-	const n = bins.length;
-	for (let i = 0; i < out.length; i++) {
-		if (n === 0) {
-			out[i] = 0;
-			continue;
-		}
-		const x = out.length > 1 ? (i / (out.length - 1)) * (n - 1) : 0;
-		const lo = Math.floor(x);
-		const hi = Math.min(n - 1, lo + 1);
-		const byte = bins[lo] + (bins[hi] - bins[lo]) * (x - lo);
-		out[i] = Math.max(0, (byte - FLOOR) / (255 - FLOOR));
+export const historyPath = (
+	heights: ArrayLike<number>,
+	offset = 0,
+	parity = 0,
+): string => {
+	const n = heights.length;
+	const xs = [0];
+	const ys = [MID];
+	for (let i = 0; i < n; i++) {
+		const x = (i + 1 - offset) * STEP;
+		const fade = Math.min(1, x / (5 * STEP), (WIDTH - x - STEP) / (2 * STEP));
+		const sign = (i + parity) % 2 ? -1 : 1;
+		xs.push(x);
+		ys.push(clampY(MID + sign * heights[i] * Math.max(0, fade)));
 	}
-};
-
-/**
- * The line through a spectrum: one point per value in `amps` ([0, 1]), alternately above
- * and below the middle, low frequencies on the left. A Hann window pins both ends to the
- * middle, and a Catmull-Rom curve through the points keeps it smooth. All zeros is flat.
- */
-export const spectrumPath = (amps: ArrayLike<number>): string => {
-	const n = amps.length;
-	const x = (k: number) => (k / (n + 1)) * WIDTH;
-	const y = (k: number) => {
-		if (k <= 0 || k > n) return MID;
-		const sign = k % 2 ? -1 : 1;
-		return clampY(
-			MID + sign * amps[k - 1] * PEAK * Math.sin((k / (n + 1)) * Math.PI),
-		);
-	};
+	xs.push(WIDTH);
+	ys.push(MID);
+	const last = xs.length - 1;
 	let d = `M 0 ${MID}`;
-	for (let k = 0; k <= n; k++) {
+	for (let k = 0; k < last; k++) {
 		const a = Math.max(0, k - 1);
-		const b = Math.min(n + 1, k + 2);
-		d += ` C ${num(x(k) + (x(k + 1) - x(a)) / 6)} ${num(clampY(y(k) + (y(k + 1) - y(a)) / 6))}`;
-		d += ` ${num(x(k + 1) - (x(b) - x(k)) / 6)} ${num(clampY(y(k + 1) - (y(b) - y(k)) / 6))}`;
-		d += ` ${num(x(k + 1))} ${num(y(k + 1))}`;
+		const b = Math.min(last, k + 2);
+		d += ` C ${num(xs[k] + (xs[k + 1] - xs[a]) / 6)} ${num(clampY(ys[k] + (ys[k + 1] - ys[a]) / 6))}`;
+		d += ` ${num(xs[k + 1] - (xs[b] - xs[k]) / 6)} ${num(clampY(ys[k + 1] - (ys[b] - ys[k]) / 6))}`;
+		d += ` ${num(xs[k + 1])} ${num(ys[k + 1])}`;
 	}
 	return d;
 };
 
-const FLAT = splinePath(0, 0);
+const FLAT = historyPath(new Float32Array(HISTORY));
 
 /**
- * The Channel's live microphone line. Given `frequencyData` that returns bins, it draws the
- * voice band's spectrum; otherwise a travelling wave scaled by `level`. A
- * requestAnimationFrame loop writes the path through a ref, so nothing re-renders per frame. Paused, it stops and leaves the line as it is; a
- * hidden tab stops it too. Under reduced motion it swells and flattens every 250 ms but
- * does not travel.
+ * The Channel's live microphone line: the last few seconds of `level`, entering on the
+ * right and travelling left towards the logo, so speech stays visible after it stops. Each
+ * sample is the loudest level read since the previous one. A requestAnimationFrame loop
+ * writes the path through a ref, so nothing re-renders per frame. Paused, it stops and
+ * leaves the line as it is; a hidden tab stops it too. Under reduced motion it takes a
+ * sample and steps every 250 ms without gliding.
  */
 export const LiveSpline = ({
 	level,
-	frequencyData,
 	tone,
 	paused,
 }: {
 	level: () => number;
-	/** The recorder's voice-band spectrum (getFrequencyData). Null or absent: the level line. */
-	frequencyData?: () => Uint8Array | null;
 	tone: ChannelTone;
 	paused: boolean;
 }) => {
 	const path = useRef<SVGPathElement>(null);
 	const levelRef = useRef(level);
 	levelRef.current = level;
-	const frequencyRef = useRef(frequencyData);
-	frequencyRef.current = frequencyData;
-	const target = useRef(new Float32Array(SPECTRUM_POINTS));
-	const bins = useRef(new Float32Array(SPECTRUM_POINTS));
-	const amp = useRef(0);
-	const phase = useRef(0);
+	const history = useRef(new Float32Array(HISTORY));
+	const count = useRef(0);
+	const loudest = useRef(0);
 	// Read at once, not after mount, so a reduced-motion device never starts the loop.
 	const reducedMotion = useReducedMotion(false, {
 		getInitialValueInEffect: false,
@@ -142,42 +108,47 @@ export const LiveSpline = ({
 	useEffect(() => {
 		const el = path.current;
 		if (!el || paused) return;
-		// One frame: the spectrum when there is one, else the level. `ease` false jumps
-		// straight to the target; true rises fast and falls slowly, so a quiet voice shows.
-		const step = (ease: boolean) => {
-			const spectrum = frequencyRef.current?.();
-			if (spectrum) {
-				sampleSpectrum(spectrum, target.current);
-				for (let i = 0; i < SPECTRUM_POINTS; i++) {
-					const to = target.current[i];
-					const from = bins.current[i];
-					bins.current[i] = ease
-						? from + (to - from) * (to > from ? 0.45 : 0.16)
-						: to;
-				}
-				el.setAttribute("d", spectrumPath(bins.current));
-				return;
-			}
-			const to = targetOf(levelRef.current());
-			amp.current = ease
-				? amp.current + (to - amp.current) * (to > amp.current ? 0.4 : 0.12)
-				: to;
-			phase.current = ease ? phase.current + 0.1 + 0.32 * amp.current : 0;
-			el.setAttribute("d", splinePath(amp.current, phase.current));
+		const push = () => {
+			const h = history.current;
+			h.copyWithin(0, 1);
+			h[HISTORY - 1] = heightOf(loudest.current);
+			loudest.current = 0;
+			count.current++;
 		};
+		const draw = (offset: number) =>
+			el.setAttribute(
+				"d",
+				historyPath(history.current, offset, count.current % 2),
+			);
 
 		if (reducedMotion) {
-			const id = setInterval(() => step(false), 250);
+			const id = setInterval(() => {
+				loudest.current = levelRef.current();
+				push();
+				// Offset 1: the newest sample shows at half height and the oldest sits at the edge.
+				draw(1);
+			}, REDUCED_MS);
 			return () => clearInterval(id);
 		}
 
 		let frame = 0;
-		const tick = () => {
-			step(true);
+		let last = -1;
+		const tick = (now: number) => {
+			loudest.current = Math.max(loudest.current, levelRef.current());
+			if (last < 0) last = now;
+			// ponytail: a long-stalled frame pushes once per missed sample, capped at a screenful.
+			for (let i = 0; now - last >= SAMPLE_MS && i < HISTORY; i++) {
+				push();
+				last += SAMPLE_MS;
+			}
+			if (now - last >= SAMPLE_MS) last = now;
+			draw((now - last) / SAMPLE_MS);
 			frame = requestAnimationFrame(tick);
 		};
 		const start = () => {
-			if (!frame && !document.hidden) frame = requestAnimationFrame(tick);
+			if (frame || document.hidden) return;
+			last = -1;
+			frame = requestAnimationFrame(tick);
 		};
 		const stop = () => {
 			cancelAnimationFrame(frame);
