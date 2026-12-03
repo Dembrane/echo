@@ -96,7 +96,9 @@ it.each([
 	expect(screen.queryByText("Not available right now")).toBeNull();
 
 	fireEvent.click(verify);
-	expect(state.navigate).toHaveBeenCalledWith("/p-1/conversation/c-1/verify");
+	expect(state.navigate).toHaveBeenCalledWith("/p-1/conversation/c-1/verify", {
+		state: { fresh: true },
+	});
 });
 
 // ECHO-1052: the choice reads as two buttons, each named by its label and described by

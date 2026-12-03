@@ -27,7 +27,9 @@ export const useRefineActions = ({
 
 	const goVerify = () => {
 		if (verifyLocked) return false;
-		navigate(`/${projectId}/conversation/${conversationId}/verify`);
+		navigate(`/${projectId}/conversation/${conversationId}/verify`, {
+			state: { fresh: true },
+		});
 		return true;
 	};
 

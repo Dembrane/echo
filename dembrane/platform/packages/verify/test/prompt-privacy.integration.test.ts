@@ -215,6 +215,62 @@ run("verify prompt privacy", () => {
     }
   });
 
+  test("the receipt's passes and rewrite send neither the email nor the name", async () => {
+    const base = `/api/verify/receipt/${conversation}`;
+    expect((await send(ok, `${base}/start`, "POST", {})).status).toBe(200);
+    calls.length = 0;
+    for (const block of ["title", "summary:agreements"])
+      expect((await send(ok, `${base}/blocks/${block}/generate`, "POST", {})).status).toBe(200);
+    await sql`insert into conversation_chunk (id, conversation_id, transcript, timestamp)
+      values ('c9300000-0000-4000-8000-000000000003', ${conversation}, ${FEEDBACK}, '2026-11-10T11:30:00Z')`;
+    const revised = await send(ok, `${base}/items/title/revise`, "POST", {
+      card_shown_at: "2026-11-10T11:15:00Z",
+      until: "2026-11-10T11:30:00Z",
+      rev: 1,
+    });
+    expect(revised.status).toBe(200);
+    expect(calls).toHaveLength(3);
+    const payload = JSON.stringify(calls);
+    expect(payload).not.toContain(EMAIL);
+    expect(payload).not.toContain(NAME);
+    expect(payload).toContain(SAID);
+    expect(payload).toContain(FEEDBACK);
+    expect(payload).toContain("<key_terms>\\nLindenpad, Lindenwijk\\n</key_terms>");
+  });
+
+  test("a failed receipt pass logs neither the email, the name nor what was said", async () => {
+    logs.length = 0;
+    const gen = await send(
+      failing,
+      `/api/verify/receipt/${conversation}/blocks/popcorns/generate`,
+      "POST",
+      {},
+    );
+    expect(gen.status).toBe(500);
+    const written = logs.join("");
+    expect(written).toContain("verify completion failed");
+    expect(written).not.toContain(EMAIL);
+    expect(written).not.toContain(NAME);
+    expect(written).not.toContain(SAID);
+  });
+
+  test("a receipt edit on an anonymised project stores the redacted text only", async () => {
+    await sql`update project set anonymize_transcripts = true where id = ${project}`;
+    try {
+      const res = await send(ok, `/api/verify/receipt/${conversation}/items/title`, "PUT", {
+        rev: 2,
+        text: `Benches for ${NAME}`,
+      });
+      expect(res.status).toBe(200);
+      const [row] = await sql`select receipt::text as r, content from conversation_artifact
+        where conversation_id = ${conversation} and key = 'receipt'`;
+      expect(row?.r).not.toContain(NAME);
+      expect(row?.r).toContain("Benches for <redacted_name>");
+    } finally {
+      await sql`update project set anonymize_transcripts = false where id = ${project}`;
+    }
+  });
+
   test("the logs of the whole run never held the email", () => {
     expect(logs.join("")).not.toContain(EMAIL);
   });

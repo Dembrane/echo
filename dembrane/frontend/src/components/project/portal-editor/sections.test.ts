@@ -70,8 +70,11 @@ describe("portal editor sections", () => {
 		expect(keys("verify")).toEqual(["enabled"]);
 		expect(keys("verify", { ...values, is_verify_enabled: true })).toEqual([
 			"enabled",
+			"title",
 			"topics",
 			"custom-topics",
+			"who",
+			"moments",
 			"remind",
 			"key-terms",
 		]);

@@ -1145,3 +1145,31 @@ msgstr "Váš požadavek #{number} je vyřešený"
 #. js-lingui-explicit-id
 msgid "email.support_requester_replied.pointer_unassigned"
 msgstr "Máte novou odpověď zákazníka k požadavku #{number}. Zatím není nikomu přidělen."
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.who_took_part"
+msgstr "Kdo se zúčastnil"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.moments"
+msgstr "Momenty"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.need"
+msgstr "Potřeba"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.observation"
+msgstr "Postřeh"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.idea"
+msgstr "Nápad"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.question"
+msgstr "Otázka"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.todo"
+msgstr "K vyřešení"

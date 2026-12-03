@@ -1,3 +1,4 @@
+import { i18n } from "@lingui/core";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createMemoryRouter, Outlet, RouterProvider } from "react-router";
@@ -8,8 +9,14 @@ import {
 	type PreviewMessage,
 	parsePreviewMessage,
 } from "@/lib/portalPreview/protocol";
+import { ReceiptDeck } from "../components/verify/ReceiptDeck";
 import { ParticipantLayout } from "../layout/ParticipantLayout";
-import { answerRequests, previewEntry, seedPreview } from "./fixtures";
+import {
+	answerRequests,
+	previewEntry,
+	previewPlan,
+	seedPreview,
+} from "./fixtures";
 import { PreviewHighlight } from "./PreviewHighlight";
 import {
 	ExploreReplyContext,
@@ -17,8 +24,8 @@ import {
 	OnboardingScreen,
 	RecordingScreen,
 	RefineScreen,
-	VerifySummaryScreen,
-	VerifyTopicsScreen,
+	VerifyDeckContext,
+	VerifyDeckScreen,
 } from "./PreviewScreens";
 
 /**
@@ -29,7 +36,7 @@ import {
  * It listens to its parent only, and only to the dashboard's origin; it reads only
  * messages parsePreviewMessage accepts. The host can click through the screens (ECHO-1062):
  * every screen reads fixtures seeded into a query client of its own, and the portal's own
- * requests (starting a conversation, a Verify draft, approving it) are answered from those
+ * requests (starting a conversation, checking and editing Verify cards) are answered from those
  * fixtures inside the frame (answerRequests), so nothing is sent. lockDown (see entry.tsx)
  * has already taken away real requests, devices, storage writes and analytics.
  *
@@ -76,6 +83,15 @@ export const PortalPreviewApp = ({ projectId }: { projectId: string }) => {
 		return () => window.removeEventListener("message", onMessage);
 	}, [queryClient, projectId]);
 
+	// The made-up receipt's words are in the portal's language, which the layout loads after
+	// the first message: seed again once it is active.
+	useEffect(() => {
+		if (!message) return;
+		return i18n.on("change", () =>
+			seedPreview(queryClient, projectId, message),
+		);
+	}, [message, queryClient, projectId]);
+
 	const language = message?.project.language;
 	const screen = message?.screen;
 	const reset = message?.reset;
@@ -117,12 +133,9 @@ export const PortalPreviewApp = ({ projectId }: { projectId: string }) => {
 									path: "conversation/:conversationId/refine",
 								},
 								{
-									element: <VerifyTopicsScreen />,
+									children: [{ element: <ReceiptDeck />, index: true }],
+									element: <VerifyDeckScreen />,
 									path: "conversation/:conversationId/verify",
-								},
-								{
-									element: <VerifySummaryScreen />,
-									path: "conversation/:conversationId/verify/approve",
 								},
 								{
 									element: <FinishScreen />,
@@ -152,6 +165,17 @@ export const PortalPreviewApp = ({ projectId }: { projectId: string }) => {
 		setRun((r) => r + 1);
 	}, [reset]);
 
+	const deck = useMemo(
+		() => ({
+			key: [
+				message?.highlight,
+				...(message ? previewPlan(message).map((p) => p.id) : []),
+			].join(","),
+			open: !!message?.highlight?.startsWith("verify-"),
+		}),
+		[message],
+	);
+
 	if (!router || !message) return null;
 	return (
 		<QueryClientProvider client={queryClient}>
@@ -167,11 +191,13 @@ export const PortalPreviewApp = ({ projectId }: { projectId: string }) => {
 				}}
 			>
 				<ExploreReplyContext.Provider value={message.explore}>
-					{/* Keyed: a router provider reads its router's state once. */}
-					<RouterProvider
-						key={`${screen}-${language}-${run}`}
-						router={router}
-					/>
+					<VerifyDeckContext.Provider value={deck}>
+						{/* Keyed: a router provider reads its router's state once. */}
+						<RouterProvider
+							key={`${screen}-${language}-${run}`}
+							router={router}
+						/>
+					</VerifyDeckContext.Provider>
 				</ExploreReplyContext.Provider>
 			</div>
 			<PreviewHighlight

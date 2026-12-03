@@ -6,14 +6,8 @@ import { modelErrorShape } from "@dembrane/llm";
 import { withPayer } from "@dembrane/observability";
 import { EXPLORE_MODES } from "@dembrane/projects";
 import type { Limit } from "@dembrane/ratelimit";
-import {
-  type Ctx,
-  projectOr404,
-  requireUpdate,
-  topicPromptOf,
-  topicsFor,
-  writeDraft,
-} from "../service";
+import { writeSummaryCard } from "../receipt/service";
+import { type Ctx, projectOr404, requireUpdate, topicPromptOf, topicsFor } from "../service";
 import { type SampleLanguage, sampleConversation } from "./samples";
 
 /**
@@ -22,7 +16,7 @@ import { type SampleLanguage, sampleConversation } from "./samples";
  * real model result in place of the hand-written example.
  *
  * The same prompt builders and model calls as the live features (replyPrompt and replyText
- * in conversations, generationInput and writeDraft here). Nothing is stored: no
+ * in conversations; for Verify, the receipt's summary card, writeSummaryCard). Nothing is stored: no
  * conversation, transcript, reply or draft. Gates, in order: may edit the project
  * (observers may not), the per-person limit, then the project's AI budget. The spend is
  * filed under the project (payer) and the route (operation), as every host call is.
@@ -139,13 +133,10 @@ export async function tryPortalSettings(
     const language = sample.language;
     return {
       key,
-      text: await writeDraft(ctx, {
+      text: await writeSummaryCard(ctx, {
         project: { ...project, language },
-        conversationId: "sample",
         topicPrompt: topicPromptOf(topic, language),
-        artifacts: [],
         transcript: sample.transcript,
-        audio: [],
       }),
     };
   };

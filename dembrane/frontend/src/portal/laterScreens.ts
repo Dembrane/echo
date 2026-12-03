@@ -4,10 +4,8 @@
 // network, doesn't wait on a download.
 export const laterScreens = {
 	finish: () => import("./routes/ParticipantPostConversation"),
+	receiptDeck: () => import("./components/verify/ReceiptDeck"),
 	refine: () => import("./components/refine/RefineSelection"),
-	verify: () => import("./components/verify/Verify"),
-	verifyArtefact: () => import("./components/verify/VerifyArtefact"),
-	verifySelection: () => import("./components/verify/VerifySelection"),
 };
 
 type LaterScreen = keyof typeof laterScreens;

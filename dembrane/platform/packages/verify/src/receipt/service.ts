@@ -1,0 +1,1120 @@
+/**
+ * The receipt routes (portal-receipt spec, section 3). Every route checks the conversation
+ * and token as every portal route does (verifiableConversation), answers the whole view,
+ * and changes the receipt only through verifyStorage.mutateReceipt. Model calls, budget
+ * and limit checks run before that transaction, never inside it.
+ */
+import { popcornShared } from "@dembrane/analysis";
+import { requirePortalAi } from "@dembrane/conversations";
+import { BadRequestError, NotFoundError, newId, PlatformError, StatusError } from "@dembrane/core";
+import { translator } from "@dembrane/i18n";
+import { isoTimestamp } from "@dembrane/legacy-shape";
+import { type ModelGroup, modelErrorShape } from "@dembrane/llm";
+import { withPayer } from "@dembrane/observability";
+import { resolveReceiptTemplate } from "@dembrane/projects";
+import { renderPrompt } from "@dembrane/prompts";
+import type { Limit } from "@dembrane/ratelimit";
+import type { FilePart, TextPart } from "ai";
+import { z } from "zod";
+import {
+  audioChunks,
+  audioParts,
+  type Chunk,
+  complete,
+  redactEdit,
+  referenceVars,
+  selected,
+  time,
+  topicPromptOf,
+  topicsFor,
+  transcriptText,
+  type VerifyDeps,
+  type VerifyProject,
+  verifiableConversation,
+} from "../service";
+import type { ArtifactRow, ReceiptChange, VerifyStorage } from "../storage";
+import {
+  applyVersion,
+  cutAtWord,
+  FAST_POPCORN_MAX,
+  isTouched,
+  keptQuote,
+  kindWithin,
+  mergePopcorns,
+  newDemographicsItem,
+  newSummaryItem,
+  newTitleItem,
+  type PlanEntry,
+  POPCORN_MAX,
+  type PopcornItem,
+  REFRESH_MIN_NEW_MS,
+  type Receipt,
+  type ReceiptItem,
+  type ReceiptKind,
+  type ReceiptView,
+  resolvePlan,
+  revisingNow,
+  type Snapshot,
+  sameSnapshot,
+  shapePhrase,
+  shapeReceiptPopcorns,
+  shapeTitle,
+  snapshotOf,
+  TEXT_MIN_CHARS,
+  TITLE_MAX,
+  toView,
+  UPGRADE_STALE_MS,
+  upgradeDue,
+} from "./model";
+
+// ── limits ───────────────────────────────────────────────────────────
+
+const perConversation = (name: string, capacity: number): Limit => ({
+  name,
+  capacity,
+  windowSeconds: 600,
+});
+export const RECEIPT_GENERATE_LIMIT = perConversation("verify.receipt_generate", 40);
+export const RECEIPT_UPGRADE_LIMIT = perConversation("verify.receipt_upgrade", 4);
+export const RECEIPT_REVISE_LIMIT = perConversation("verify.receipt_revise", 40);
+export const RECEIPT_EDIT_REDACTION_LIMIT = perConversation("verify.receipt_edit_redaction", 40);
+
+/** Audio parts are the newest chunks with a path and no transcript, at most this many. */
+const AUDIO_CHUNKS_MAX = 6;
+const PRO_THINKING = 2048;
+
+// ── context ──────────────────────────────────────────────────────────
+
+/** What the receipt routes use; narrower than Ctx so tests can hand in a store of their own. */
+export interface ReceiptCtx {
+  readonly d: Pick<
+    VerifyDeps,
+    "db" | "audio" | "audioUrls" | "models" | "tokens" | "limiter" | "logger" | "now"
+  >;
+  readonly store: Pick<
+    VerifyStorage,
+    "conversation" | "chunks" | "topics" | "receipt" | "createReceipt" | "mutateReceipt"
+  >;
+}
+
+type Opened = Awaited<ReturnType<typeof open>>;
+type Project = Opened["project"];
+type Conversation = Opened["conversation"];
+
+async function open(ctx: ReceiptCtx, conversationId: string, token: string | undefined) {
+  return verifiableConversation(ctx, conversationId, token);
+}
+
+const viewOf = (row: ArtifactRow, conv: Conversation, now: Date): ReceiptView =>
+  toView(
+    row.receipt as Receipt,
+    {
+      artifactId: row.id,
+      conversationId: conv.id,
+      landscapeStatus: conv.landscape_status ?? null,
+    },
+    now,
+  );
+
+async function existing(ctx: ReceiptCtx, conversationId: string) {
+  const row = await ctx.store.receipt(conversationId);
+  if (!row?.receipt) throw new NotFoundError("verify.receipt_not_found");
+  return { row, receipt: row.receipt as Receipt };
+}
+
+/** One write under the row lock; `fn` gets the receipt as it is now and the write's time. */
+async function mutate(
+  ctx: ReceiptCtx,
+  conversationId: string,
+  project: Pick<Project, "language">,
+  fn: (receipt: Receipt, now: Date) => ReceiptChange | null,
+): Promise<ArtifactRow> {
+  const now = ctx.d.now();
+  const res = await ctx.store.mutateReceipt(
+    conversationId,
+    (r) => fn(r, now),
+    now,
+    translator(project.language),
+  );
+  if (!res) throw new NotFoundError("verify.receipt_not_found");
+  return res.row;
+}
+
+const payer = (conversationId: string) => ({ ref: "conversation", id: conversationId }) as const;
+
+const noChunks = () =>
+  new BadRequestError("verify.no_chunks", {
+    details: { code: "NO_CHUNKS", message: "Conversation has no chunks yet" },
+  });
+
+const itemChanged = () => new StatusError(409, "verify.receipt_item_changed");
+
+const generationFailed = (message = "Failed to generate verification artifact") =>
+  new StatusError(500, "verify.generation_failed", { message });
+
+/** A budget or limit refusal: what a refresh answers with the unchanged view. */
+const isRefusal = (err: unknown) =>
+  err instanceof PlatformError && (err.status === 403 || err.status === 429);
+
+function findItem(receipt: Receipt, itemId: string) {
+  const index = receipt.items.findIndex((i) => i.id === itemId);
+  const item = receipt.items[index];
+  if (!item) throw new NotFoundError("verify.receipt_item_not_found");
+  return { item, index };
+}
+
+function withItem(
+  receipt: Receipt,
+  index: number,
+  item: ReceiptItem,
+  title?: string,
+): ReceiptChange {
+  const items = [...receipt.items];
+  items[index] = item;
+  return title === undefined
+    ? { receipt: { ...receipt, items } }
+    : { receipt: { ...receipt, items }, title };
+}
+
+/** The conversation title a write carries: the title item's text while it is approved. */
+const titleOf = (item: ReceiptItem) =>
+  item.block === "title" && item.status === "approved" ? item.text : undefined;
+
+const popcornsOf = (receipt: Receipt) =>
+  receipt.items.filter((i): i is PopcornItem => i.block === "popcorn");
+
+const iso = (v: string | null) => (v ? (isoTimestamp(v) ?? v) : null);
+const collapse = (s: string) => s.replace(/\s+/g, " ").trim();
+
+/**
+ * A stale `revising_at` or a running upgrade older than UPGRADE_STALE_MS, cleared. The view
+ * hides both already, but the portal keeps a view only when its `seq` is higher, so they
+ * are written once (the upgrade as failed, which a retry can claim) and polling ends.
+ * Null when nothing is stale, so repeated reads write nothing.
+ */
+export function settleStale(receipt: Receipt, now: Date): Receipt | null {
+  let changed = false;
+  const items = receipt.items.map((i) => {
+    if (i.revising_at === null || revisingNow(i.revising_at, now)) return i;
+    changed = true;
+    return { ...i, revising_at: null };
+  });
+  let upgrade = receipt.upgrade;
+  if (
+    upgrade?.state === "running" &&
+    now.getTime() - Date.parse(upgrade.started_at) > UPGRADE_STALE_MS
+  ) {
+    upgrade = {
+      ...upgrade,
+      state: "failed",
+      reason: "model_failed",
+      finished_at: now.toISOString(),
+    };
+    changed = true;
+  }
+  return changed ? { ...receipt, items, upgrade } : null;
+}
+
+// ── prompts ──────────────────────────────────────────────────────────
+
+export interface BlockPromptInput {
+  readonly project: VerifyProject;
+  readonly block: PlanEntry["block"];
+  readonly tier: "fast" | "pro";
+  /** The topic's prompt, or the host's title or popcorn prompt, or empty. */
+  readonly prompt: string;
+  readonly kinds: readonly ReceiptKind[];
+  readonly fields: readonly { key: string; label: string }[];
+  /** Popcorns on the receipt: checked or on screen, and drafts the pass may improve. */
+  readonly locked: readonly { id: string; phrase: string }[];
+  readonly open: readonly { id: string; phrase: string }[];
+}
+
+/** The system prompt of one block pass. English only; the answer follows the project language. */
+export function receiptBlockSystem(i: BlockPromptInput): string {
+  return renderPrompt("receipt_block", "en", {
+    ...referenceVars(i.project),
+    block: i.block,
+    tier: i.tier,
+    prompt: i.prompt,
+    kinds: [...i.kinds],
+    fields: i.fields.map((f) => ({ key: f.key, label: f.label })),
+    locked: i.locked.map((p) => ({ id: p.id, phrase: p.phrase })),
+    open: i.open.map((p) => ({ id: p.id, phrase: p.phrase })),
+    popcorn_max: FAST_POPCORN_MAX,
+  });
+}
+
+/** The user text of a block pass: the transcript, then what audio is attached. */
+export function receiptBlockText(
+  transcript: string,
+  audio: readonly { id: string; timestamp: string | null }[],
+): string {
+  return [
+    "Conversation transcript:",
+    transcript || "No transcript available.",
+    "",
+    audio.length
+      ? [
+          "Audio attachments for chunks without a transcript:",
+          ...audio.map((c) => `- chunk_id=${c.id} timestamp=${iso(c.timestamp) ?? "unknown"}`),
+        ].join("\n")
+      : "Audio attachments: None.",
+  ].join("\n");
+}
+
+export interface RevisePromptInput {
+  readonly project: VerifyProject;
+  readonly item: ReceiptItem;
+  readonly transcript: string;
+  /** `[time] text` lines of the transcribed feedback chunks. */
+  readonly feedback: string;
+  readonly clips: readonly { from: string; until: string }[];
+  readonly cardShownAt: string;
+  readonly kinds: readonly ReceiptKind[];
+}
+
+/** An item's wording as the rewrite prompt shows it. */
+export function wordingOf(item: ReceiptItem): string {
+  switch (item.block) {
+    case "title":
+    case "summary":
+      return item.text;
+    case "popcorn":
+      return `${item.kind}: ${item.phrase}`;
+    case "demographics":
+      return item.rows.map((r) => `- ${r.key} (${r.label}): ${r.value || '""'}`).join("\n");
+  }
+}
+
+export function receiptReviseSystem(i: RevisePromptInput): string {
+  return renderPrompt("receipt_revise", "en", {
+    ...referenceVars(i.project),
+    block: i.item.block,
+    current: wordingOf(i.item),
+    transcript: i.transcript || "No transcript available.",
+    feedback: i.feedback || "No transcribed feedback; listen to the clips.",
+    clips: i.clips.map((c) => ({ from: c.from, until: c.until })),
+    card_shown_at: i.cardShownAt,
+    kinds: [...i.kinds],
+  });
+}
+
+// ── model output shapes ──────────────────────────────────────────────
+
+const rowsSchema = z.object({ values: z.array(z.object({ key: z.string(), value: z.string() })) });
+const popcornsSchema = z.object({
+  items: z.array(
+    z.object({
+      phrase: z.string(),
+      kind: z.string(),
+      quote: z.string().nullable(),
+      importance: z.number(),
+      replaces: z.string().nullable(),
+    }),
+  ),
+});
+const popcornSchema = z.object({ phrase: z.string(), kind: z.string() });
+
+/** One value per field; a field the model left out keeps the value it had (a rewrite), or "". */
+function rowsFrom(
+  fields: readonly { key: string; label: string; value?: string }[],
+  answer: z.infer<typeof rowsSchema>,
+) {
+  const said = new Map(answer.values.map((v) => [v.key, collapse(v.value)]));
+  return fields.map((f) => ({
+    key: f.key,
+    label: f.label,
+    value: said.get(f.key) ?? f.value ?? "",
+  }));
+}
+
+/** The model group the input needs: audio attached, the multimodal one. */
+const fastGroup = (audio: readonly unknown[]): ModelGroup =>
+  audio.length ? "multi_modal_fast" : "text_fast";
+
+const newestAudio = (chunks: Chunk[]) => audioChunks(chunks, null).slice(-AUDIO_CHUNKS_MAX);
+
+/**
+ * A summary card on the fast tier. The live pass and the portal editor's "Try it" both
+ * write theirs here, so a host sees what a summary card will say.
+ */
+export async function writeSummaryCard(
+  ctx: { readonly d: Pick<VerifyDeps, "models" | "logger" | "audio" | "audioUrls"> },
+  i: {
+    project: VerifyProject;
+    topicPrompt: string;
+    transcript: string;
+    audio?: Chunk[];
+  },
+): Promise<string> {
+  const audio = i.audio ?? [];
+  const text = await complete(ctx, {
+    system: receiptBlockSystem({
+      project: i.project,
+      block: "summary",
+      tier: "fast",
+      prompt: i.topicPrompt,
+      kinds: [],
+      fields: [],
+      locked: [],
+      open: [],
+    }),
+    content: [
+      { type: "text", text: receiptBlockText(i.transcript, audio) },
+      ...(await audioParts(ctx, audio)),
+    ],
+    failure: "Failed to generate verification artifact",
+    language: i.project.language || "en",
+    group: fastGroup(audio),
+    thinking: 0,
+  });
+  if (!text.trim()) throw generationFailed();
+  return text.trim();
+}
+
+// ── start and read ───────────────────────────────────────────────────
+
+/** POST start: the receipt, created when there is none. Never resets an existing one. */
+export async function startReceipt(ctx: ReceiptCtx, conversationId: string, token?: string) {
+  const { conversation: conv, project } = await open(ctx, conversationId, token);
+  const now = ctx.d.now();
+  const found = await ctx.store.receipt(conversationId);
+  if (found?.receipt) return viewOf(found, conv, now);
+  const chunks = await ctx.store.chunks(conversationId);
+  if (!chunks.length) throw noChunks();
+  await requirePortalAi(ctx.d.db, project.id, now);
+  const template = resolveReceiptTemplate(project.receipt_template);
+  const topics = await topicsFor(ctx, project.id);
+  const plan = resolvePlan(
+    template,
+    topics,
+    selected(project.selected_verification_key_list, topics),
+    project.language,
+  );
+  const receipt: Receipt = {
+    v: 1,
+    seq: 1,
+    started_at: now.toISOString(),
+    plan,
+    blocks: {},
+    upgrade: null,
+    next_popcorn: 1,
+    unlocked_at: null,
+    items: [],
+  };
+  const row = await ctx.store.createReceipt({ id: newId(), conversationId, receipt, now });
+  return viewOf(row, conv, now);
+}
+
+/** GET: the view, or 404. Clears what went stale, once (settleStale). */
+export async function getReceipt(ctx: ReceiptCtx, conversationId: string, token?: string) {
+  const { conversation: conv, project } = await open(ctx, conversationId, token);
+  let { row, receipt } = await existing(ctx, conversationId);
+  if (settleStale(receipt, ctx.d.now())) {
+    row = await mutate(ctx, conversationId, project, (r, now) => {
+      const settled = settleStale(r, now);
+      return settled ? { receipt: settled } : null;
+    });
+    receipt = row.receipt as Receipt;
+  }
+  return viewOf(row, conv, ctx.d.now());
+}
+
+// ── the fast pass ────────────────────────────────────────────────────
+
+type Merge = (receipt: Receipt, now: Date) => Receipt;
+
+/** Whether a pass for this entry would change nothing (3.5, step 2). */
+function nothingToWrite(receipt: Receipt, entry: PlanEntry, newest: number | null): boolean {
+  const prior = receipt.blocks[entry.id];
+  const last = prior ? time(prior.last_chunk_at) : null;
+  if (prior && last !== null && newest !== null && newest - last < REFRESH_MIN_NEW_MS) return true;
+  if (entry.block === "popcorns") {
+    const popcorns = popcornsOf(receipt);
+    return popcorns.length >= POPCORN_MAX && popcorns.every(isTouched);
+  }
+  const item = receipt.items.find((i) => i.id === entry.id);
+  return item !== undefined && isTouched(item);
+}
+
+/** A title, summary or who-took-part item from a pass: created, or rewritten while untouched. */
+function mergeSingle(receipt: Receipt, fresh: ReceiptItem, now: Date): Receipt {
+  const index = receipt.items.findIndex((i) => i.id === fresh.id);
+  const item = receipt.items[index];
+  if (!item) return { ...receipt, items: [...receipt.items, fresh] };
+  const snapshot = snapshotOf(fresh);
+  if (isTouched(item) || sameSnapshot(snapshotOf(item), snapshot)) return receipt;
+  const items = [...receipt.items];
+  items[index] = applyVersion(item, "ai_fast", snapshot as never, now.toISOString());
+  return { ...receipt, items };
+}
+
+/** The model call of one fast pass; answers how to merge its result. */
+async function writeBlock(
+  ctx: ReceiptCtx,
+  project: Project,
+  entry: PlanEntry,
+  receipt: Receipt,
+  chunks: Chunk[],
+): Promise<Merge> {
+  const template = resolveReceiptTemplate(project.receipt_template);
+  const transcript = transcriptText(chunks);
+  const thin = transcript.length < TEXT_MIN_CHARS;
+  const language = project.language || "en";
+  const base = {
+    project,
+    tier: "fast" as const,
+    kinds: template.popcorns.kinds,
+    fields: template.demographics.fields,
+    locked: [] as { id: string; phrase: string }[],
+    open: [] as { id: string; phrase: string }[],
+  };
+  const call = async <T>(
+    block: PlanEntry["block"],
+    prompt: string,
+    audio: Chunk[],
+    extra: Partial<typeof base> = {},
+    schema?: z.ZodType<T>,
+  ) =>
+    complete<T>(ctx, {
+      system: receiptBlockSystem({ ...base, ...extra, block, prompt }),
+      content: [
+        { type: "text", text: receiptBlockText(transcript, audio) },
+        ...(await audioParts(ctx, audio)),
+      ] as (TextPart | FilePart)[],
+      failure: "Failed to generate verification artifact",
+      language,
+      group: fastGroup(audio),
+      thinking: 0,
+      ...(schema && { schema }),
+    });
+
+  switch (entry.block) {
+    case "title": {
+      const text = shapeTitle(
+        await call<string>("title", template.title.prompt ?? "", thin ? newestAudio(chunks) : []),
+      );
+      if (!text) throw generationFailed();
+      return (r, now) => mergeSingle(r, newTitleItem(text, "ai_fast", now.toISOString()), now);
+    }
+    case "summary": {
+      const key = entry.topic_key ?? "";
+      const topic = (await topicsFor(ctx, project.id)).find((t) => t.key === key);
+      const text = await writeSummaryCard(ctx, {
+        project,
+        topicPrompt: topic ? topicPromptOf(topic, project.language) : "",
+        transcript,
+        audio: newestAudio(chunks),
+      });
+      const label = entry.label || key;
+      return (r, now) =>
+        mergeSingle(r, newSummaryItem(key, label, text, "ai_fast", now.toISOString()), now);
+    }
+    case "demographics": {
+      const fields = template.demographics.fields;
+      if (!fields.length) return (r) => r;
+      const answer = await call(
+        "demographics",
+        "",
+        thin ? newestAudio(chunks) : [],
+        {},
+        rowsSchema,
+      );
+      const rows = rowsFrom(fields, answer);
+      return (r, now) =>
+        mergeSingle(r, newDemographicsItem(rows, "ai_fast", now.toISOString()), now);
+    }
+    case "popcorns": {
+      const popcorns = popcornsOf(receipt);
+      const answer = await call(
+        "popcorns",
+        template.popcorns.prompt ?? "",
+        newestAudio(chunks),
+        {
+          locked: popcorns.filter(isTouched),
+          open: popcorns.filter((p) => !isTouched(p)),
+        },
+        popcornsSchema,
+      );
+      const candidates = shapeReceiptPopcorns(
+        answer.items,
+        transcript,
+        template.popcorns.kinds,
+      ).slice(0, FAST_POPCORN_MAX);
+      return (r, now) => mergePopcorns(r, candidates, "ai_fast", now);
+    }
+  }
+}
+
+/**
+ * POST blocks/:block_id/generate: the first writing of a block or its refresh, one path.
+ * A refresh that is refused, or whose model call fails, answers the unchanged view.
+ */
+export async function generateBlock(
+  ctx: ReceiptCtx,
+  conversationId: string,
+  blockId: string,
+  token?: string,
+) {
+  const { conversation: conv, project } = await open(ctx, conversationId, token);
+  const { row, receipt } = await existing(ctx, conversationId);
+  const entry = receipt.plan.find((e) => e.id === blockId);
+  if (!entry) throw new NotFoundError("verify.receipt_block_unknown");
+  const now = ctx.d.now();
+  const unchanged = () => viewOf(row, conv, now);
+
+  const chunks = await ctx.store.chunks(conversationId);
+  const last = chunks.at(-1);
+  const newest = last ? (iso(last.timestamp) as string) : null;
+  const newestMs = newest ? time(newest) : null;
+  if (nothingToWrite(receipt, entry, newestMs)) return unchanged();
+  if (!transcriptText(chunks) && !audioChunks(chunks, null).length) throw noChunks();
+
+  const first = !(entry.id in receipt.blocks);
+  try {
+    await requirePortalAi(ctx.d.db, project.id, now);
+    await ctx.d.limiter.check(RECEIPT_GENERATE_LIMIT, conversationId);
+  } catch (err) {
+    if (first || !isRefusal(err)) throw err;
+    return unchanged();
+  }
+
+  let merge: Merge;
+  try {
+    merge = await withPayer(payer(conversationId), () =>
+      writeBlock(ctx, project, entry, receipt, chunks),
+    );
+  } catch (err) {
+    if (first) throw err;
+    ctx.d.logger.warn({ conversationId, block: entry.id }, "receipt refresh failed");
+    return unchanged();
+  }
+
+  const written = await mutate(ctx, conversationId, project, (r, at) => {
+    const prior = r.blocks[entry.id];
+    const priorMs = prior ? time(prior.last_chunk_at) : null;
+    // A pass that read the same audio or newer landed first: this one is older.
+    if (prior && priorMs !== null && newestMs !== null && priorMs >= newestMs) return null;
+    const merged = merge(r, at);
+    return {
+      receipt: {
+        ...merged,
+        blocks: { ...merged.blocks, [entry.id]: { at: at.toISOString(), last_chunk_at: newest } },
+      },
+    };
+  });
+  return viewOf(written, conv, ctx.d.now());
+}
+
+// ── the popcorn upgrade ──────────────────────────────────────────────
+
+interface Claim {
+  readonly started_at: string;
+  readonly attempts: number;
+  readonly last_chunk_at: string | null;
+}
+
+/** Attempts already made for the fast popcorn pass the receipt has now. */
+function attemptsFor(receipt: Receipt): number {
+  const u = receipt.upgrade;
+  return u && u.last_chunk_at === receipt.blocks.popcorns?.last_chunk_at ? u.attempts : 0;
+}
+
+const ours = (receipt: Receipt, claim: Claim) =>
+  receipt.upgrade?.started_at === claim.started_at && receipt.upgrade.attempts === claim.attempts;
+
+type SkipReason = "ai_unavailable" | "finished" | "nothing_to_upgrade";
+
+/** Checked before the claim; the rate limit is spent only by the call that wins it. */
+async function skipReason(
+  ctx: ReceiptCtx,
+  conv: Conversation,
+  project: Project,
+  receipt: Receipt,
+  now: Date,
+): Promise<SkipReason | null> {
+  if (conv.is_finished) return "finished";
+  try {
+    await requirePortalAi(ctx.d.db, project.id, now);
+  } catch (err) {
+    if (err instanceof PlatformError && err.status === 403) return "ai_unavailable";
+    throw err;
+  }
+  const popcorns = popcornsOf(receipt);
+  if (popcorns.length >= POPCORN_MAX && popcorns.every(isTouched)) return "nothing_to_upgrade";
+  return null;
+}
+
+/**
+ * POST popcorns/upgrade: the stronger popcorn pass. Answers 200 in every case it does not
+ * run: not due, lost the claim, skipped (finished, no AI budget, limit, nothing to do).
+ */
+export async function upgradePopcorns(ctx: ReceiptCtx, conversationId: string, token?: string) {
+  const { conversation: conv, project } = await open(ctx, conversationId, token);
+  const { row, receipt } = await existing(ctx, conversationId);
+  const now = ctx.d.now();
+  if (!upgradeDue(receipt, now)) return viewOf(row, conv, now);
+
+  const reason = await skipReason(ctx, conv, project, receipt, now);
+  if (reason) {
+    const written = await mutate(ctx, conversationId, project, (r, at) => {
+      if (!upgradeDue(r, at)) return null;
+      const stamp = at.toISOString();
+      return {
+        receipt: {
+          ...r,
+          upgrade: {
+            state: "skipped",
+            reason,
+            last_chunk_at: r.blocks.popcorns?.last_chunk_at ?? null,
+            started_at: stamp,
+            finished_at: stamp,
+            attempts: attemptsFor(r),
+          },
+        },
+      };
+    });
+    return viewOf(written, conv, ctx.d.now());
+  }
+
+  const won: { claim?: Claim; receipt?: Receipt } = {};
+  const afterClaim = await mutate(ctx, conversationId, project, (r, at) => {
+    if (!upgradeDue(r, at)) return null;
+    const claim: Claim = {
+      started_at: at.toISOString(),
+      attempts: attemptsFor(r) + 1,
+      last_chunk_at: r.blocks.popcorns?.last_chunk_at ?? null,
+    };
+    const next: Receipt = {
+      ...r,
+      upgrade: { state: "running", ...claim, finished_at: null },
+    };
+    won.claim = claim;
+    won.receipt = next;
+    return { receipt: next };
+  });
+  const claim = won.claim;
+  const claimed = won.receipt;
+  if (!claim || !claimed) return viewOf(afterClaim, conv, ctx.d.now());
+
+  const finish = (fn: (r: Receipt, at: Date) => Receipt) =>
+    mutate(ctx, conversationId, project, (r, at) =>
+      ours(r, claim) ? { receipt: fn(r, at) } : null,
+    );
+  const ended = (
+    r: Receipt,
+    at: Date,
+    state: "done" | "skipped" | "failed",
+    why?: "finished" | "model_failed" | "rate_limited",
+  ): Receipt => ({
+    ...r,
+    upgrade: {
+      state,
+      ...claim,
+      finished_at: at.toISOString(),
+      ...(why && { reason: why }),
+    },
+  });
+
+  try {
+    await ctx.d.limiter.check(RECEIPT_UPGRADE_LIMIT, conv.id);
+  } catch (err) {
+    if (!(err instanceof PlatformError && err.status === 429)) throw err;
+    const written = await finish((r, at) => ended(r, at, "skipped", "rate_limited"));
+    return viewOf(written, conv, ctx.d.now());
+  }
+
+  let candidates: ReturnType<typeof shapeReceiptPopcorns>;
+  try {
+    candidates = await withPayer(payer(conversationId), () =>
+      upgradeCall(ctx, conversationId, project, claimed, claim),
+    );
+  } catch (err) {
+    // Never the error itself: it can carry the transcript (see complete()).
+    ctx.d.logger.warn(
+      { conversationId, error: modelErrorShape(err) },
+      "receipt popcorn upgrade failed",
+    );
+    const written = await finish((r, at) => ended(r, at, "failed", "model_failed"));
+    return viewOf(written, conv, ctx.d.now());
+  }
+
+  // The receipt page must not change under a participant who finished meanwhile.
+  const again = await ctx.store.conversation(conversationId);
+  if (!again || again.conversation.is_finished) {
+    const written = await finish((r, at) => ended(r, at, "skipped", "finished"));
+    return viewOf(written, conv, ctx.d.now());
+  }
+  // isTouched is tested here, on the row as it is now, not on what the model was shown.
+  const written = await finish((r, at) =>
+    ended(mergePopcorns(r, candidates, "ai_pro", at), at, "done"),
+  );
+  return viewOf(written, conv, ctx.d.now());
+}
+
+/** The pro pass reads no chunk newer than the fast pass it belongs to. */
+async function upgradeCall(
+  ctx: ReceiptCtx,
+  conversationId: string,
+  project: Project,
+  receipt: Receipt,
+  claim: Claim,
+) {
+  const template = resolveReceiptTemplate(project.receipt_template);
+  const cutoff = time(claim.last_chunk_at);
+  const chunks = (await ctx.store.chunks(conversationId)).filter((c) => {
+    const t = time(c.timestamp);
+    return cutoff === null || (t !== null && t <= cutoff);
+  });
+  const transcript = transcriptText(chunks);
+  const audio = newestAudio(chunks);
+  const popcorns = popcornsOf(receipt);
+  const answer = await complete(ctx, {
+    system: receiptBlockSystem({
+      project,
+      block: "popcorns",
+      tier: "pro",
+      prompt: template.popcorns.prompt ?? "",
+      kinds: template.popcorns.kinds,
+      fields: [],
+      locked: popcorns.filter(isTouched),
+      open: popcorns.filter((p) => !isTouched(p)),
+    }),
+    content: [
+      { type: "text", text: receiptBlockText(transcript, audio) },
+      ...(await audioParts(ctx, audio)),
+    ],
+    failure: "Failed to generate verification artifact",
+    language: project.language || "en",
+    group: "multi_modal_pro",
+    thinking: PRO_THINKING,
+    schema: popcornsSchema,
+  });
+  return shapeReceiptPopcorns(answer.items, transcript, template.popcorns.kinds);
+}
+
+// ── seen and decisions ───────────────────────────────────────────────
+
+/** POST seen: stamps `shown_at` on each named item that has none. Unknown ids are ignored. */
+export async function markSeen(
+  ctx: ReceiptCtx,
+  conversationId: string,
+  ids: readonly string[],
+  token?: string,
+) {
+  const { conversation: conv, project } = await open(ctx, conversationId, token);
+  const row = await mutate(ctx, conversationId, project, (r, at) => {
+    let changed = false;
+    const items = r.items.map((i) => {
+      if (!ids.includes(i.id) || i.shown_at !== null) return i;
+      changed = true;
+      return { ...i, shown_at: at.toISOString() };
+    });
+    return changed ? { receipt: { ...r, items } } : null;
+  });
+  return viewOf(row, conv, ctx.d.now());
+}
+
+/** POST items/:item_id/decision: approve, drop or put back, on the wording the participant saw. */
+export async function decideItem(
+  ctx: ReceiptCtx,
+  conversationId: string,
+  itemId: string,
+  body: { status: "approved" | "dropped" | "pending"; rev: number },
+  token?: string,
+) {
+  const { conversation: conv, project } = await open(ctx, conversationId, token);
+  const row = await mutate(ctx, conversationId, project, (r, at) => {
+    const { item, index } = findItem(r, itemId);
+    if (item.rev !== body.rev) throw itemChanged();
+    const stamp = at.toISOString();
+    const next: ReceiptItem = {
+      ...item,
+      status: body.status,
+      decided_at: body.status === "pending" ? null : stamp,
+      shown_at: item.shown_at ?? stamp,
+    };
+    return withItem(r, index, next, titleOf(next));
+  });
+  return viewOf(row, conv, ctx.d.now());
+}
+
+// ── typed edit ───────────────────────────────────────────────────────
+
+export interface EditBody {
+  readonly rev: number;
+  readonly text: string | null;
+  readonly phrase: string | null;
+  readonly rows: readonly { key: string; value: string }[] | null;
+  readonly approve: boolean;
+}
+
+const fieldRequired = (field: string) =>
+  new BadRequestError("request.field_required", { params: { field } });
+
+/**
+ * The wording an edit stores: shaped, and on an anonymised project redacted before it is
+ * stored anywhere. Only changed text is redacted; the stored text already is.
+ */
+async function editedSnapshot(
+  ctx: ReceiptCtx,
+  project: Project,
+  conversationId: string,
+  item: ReceiptItem,
+  body: EditBody,
+): Promise<Snapshot> {
+  const anonymised = project.anonymize_transcripts === true;
+  const redact = (text: string) =>
+    redactEdit(ctx, conversationId, text, RECEIPT_EDIT_REDACTION_LIMIT);
+  switch (item.block) {
+    case "title": {
+      if (!body.text?.trim()) throw fieldRequired("text");
+      let text = collapse(body.text);
+      if (anonymised && text !== item.text) text = collapse(await redact(text));
+      // Also when a placeholder made it longer: cut, never refused.
+      return { text: cutAtWord(text, TITLE_MAX) };
+    }
+    case "summary": {
+      if (!body.text?.trim()) throw fieldRequired("text");
+      let text = body.text.trim();
+      if (anonymised && text !== item.text) text = (await redact(text)).trim();
+      return { text };
+    }
+    case "popcorn": {
+      if (!body.phrase?.trim()) throw fieldRequired("phrase");
+      let phrase = collapse(body.phrase);
+      if (anonymised && phrase !== item.phrase) phrase = collapse(await redact(phrase));
+      phrase = cutAtWord(phrase, popcornShared.MAX_POPCORN_PHRASE_CHARS);
+      return { phrase, kind: item.kind, quote: item.quote };
+    }
+    case "demographics": {
+      if (!body.rows) throw fieldRequired("rows");
+      const values = new Map(item.rows.map((r) => [r.key, r.value]));
+      for (const r of body.rows) {
+        if (!values.has(r.key) || /[\r\n]/.test(r.value))
+          throw new BadRequestError("request.invalid");
+        values.set(r.key, r.value.trim());
+      }
+      const changed = item.rows.filter((r) => {
+        const v = values.get(r.key) ?? "";
+        return v !== r.value && v !== "";
+      });
+      if (anonymised && changed.length) {
+        // One call for all changed values, joined by line breaks and split again.
+        const out = (await redact(changed.map((r) => values.get(r.key)).join("\n"))).split("\n");
+        if (out.length !== changed.length)
+          throw generationFailed("Failed to redact the edited verification artifact");
+        changed.forEach((r, i) => {
+          values.set(r.key, collapse(out[i] ?? ""));
+        });
+      }
+      return { rows: item.rows.map((r) => ({ ...r, value: values.get(r.key) ?? "" })) };
+    }
+  }
+}
+
+/** PUT items/:item_id: a typed edit, stored as `manual_edit`, optionally approving too. */
+export async function editItem(
+  ctx: ReceiptCtx,
+  conversationId: string,
+  itemId: string,
+  body: EditBody,
+  token?: string,
+) {
+  const { conversation: conv, project } = await open(ctx, conversationId, token);
+  const { receipt } = await existing(ctx, conversationId);
+  const { item } = findItem(receipt, itemId);
+  if (item.rev !== body.rev) throw itemChanged();
+  const snapshot = await editedSnapshot(ctx, project, conversationId, item, body);
+  const row = await mutate(ctx, conversationId, project, (r, at) => {
+    const { item: current, index } = findItem(r, itemId);
+    if (current.rev !== body.rev) throw itemChanged();
+    const stamp = at.toISOString();
+    let next: ReceiptItem = sameSnapshot(snapshotOf(current), snapshot)
+      ? current
+      : applyVersion(current, "manual_edit", snapshot as never, stamp);
+    next = { ...next, shown_at: next.shown_at ?? stamp };
+    if (body.approve) next = { ...next, status: "approved", decided_at: stamp };
+    return withItem(r, index, next, titleOf(next));
+  });
+  return viewOf(row, conv, ctx.d.now());
+}
+
+// ── voice rewrite ────────────────────────────────────────────────────
+
+export interface ReviseBody {
+  /** When the card appeared on screen, on the portal's clock. */
+  readonly card_shown_at: Date;
+  /** The flushed chunk's timestamp, or the tap time when nothing was cut. */
+  readonly until: Date;
+  readonly rev: number;
+}
+
+/**
+ * The feedback a rewrite reads: chunks with `card_shown_at < timestamp <= until`. A chunk's
+ * timestamp is when the portal cut it, so a clip runs from the previous chunk's timestamp.
+ */
+export function feedbackOf(chunks: Chunk[], from: Date, until: Date) {
+  const lines: string[] = [];
+  const clips: Chunk[] = [];
+  const windows: { from: string; until: string }[] = [];
+  chunks.forEach((c, i) => {
+    const t = time(c.timestamp);
+    if (t === null || t <= from.getTime() || t > until.getTime()) return;
+    const text = (c.transcript ?? "").trim();
+    const end = iso(c.timestamp) as string;
+    if (text) lines.push(`[${end}] ${text}`);
+    else if (c.path) {
+      clips.push(c);
+      const prev = chunks[i - 1];
+      windows.push({
+        from: (prev && iso(prev.timestamp)) || "the start of the recording",
+        until: end,
+      });
+    }
+  });
+  return { feedback: lines.join("\n"), clips, windows };
+}
+
+/** The model call of a rewrite: the item's new wording in its own shape. */
+async function rewrite(
+  ctx: ReceiptCtx,
+  project: Project,
+  item: ReceiptItem,
+  chunks: Chunk[],
+  body: ReviseBody,
+): Promise<Snapshot> {
+  const { feedback, clips, windows } = feedbackOf(chunks, body.card_shown_at, body.until);
+  if (!feedback && !clips.length)
+    throw new BadRequestError("verify.no_new_feedback", {
+      details: {
+        code: "NO_NEW_FEEDBACK",
+        message: "No new feedback found since provided timestamp",
+      },
+    });
+  const template = resolveReceiptTemplate(project.receipt_template);
+  const transcript = transcriptText(chunks);
+  const request = {
+    system: receiptReviseSystem({
+      project,
+      item,
+      transcript,
+      feedback,
+      clips: windows,
+      cardShownAt: body.card_shown_at.toISOString(),
+      kinds: template.popcorns.kinds,
+    }),
+    content: [
+      {
+        type: "text" as const,
+        text: "Rewrite the card using the feedback. Audio clips with feedback are attached in order.",
+      },
+      ...(await audioParts(ctx, clips)),
+    ],
+    failure: "Failed to revise verification artifact",
+    language: project.language || "en",
+    group: fastGroup(clips),
+    thinking: 0,
+  };
+  switch (item.block) {
+    case "title": {
+      const text = shapeTitle(await complete(ctx, request));
+      if (!text) throw generationFailed("Failed to revise verification artifact");
+      return { text };
+    }
+    case "summary": {
+      const text = (await complete(ctx, request)).trim();
+      if (!text) throw generationFailed("Failed to revise verification artifact");
+      return { text };
+    }
+    case "popcorn": {
+      const answer = await complete(ctx, { ...request, schema: popcornSchema });
+      const phrase = shapePhrase(answer.phrase);
+      if (phrase === null) throw generationFailed("Failed to revise verification artifact");
+      return {
+        phrase,
+        kind: kindWithin(answer.kind, template.popcorns.kinds),
+        quote: keptQuote(item.quote, transcript),
+      };
+    }
+    case "demographics": {
+      const answer = await complete(ctx, { ...request, schema: rowsSchema });
+      return { rows: rowsFrom(item.rows, answer) };
+    }
+  }
+}
+
+/**
+ * POST items/:item_id/revise: a voice rewrite of one item. `revising_at` is set under the
+ * lock before the model call, so no pass can change the item meanwhile, and cleared on
+ * every way out.
+ */
+export async function reviseItem(
+  ctx: ReceiptCtx,
+  conversationId: string,
+  itemId: string,
+  body: ReviseBody,
+  token?: string,
+) {
+  const { conversation: conv, project } = await open(ctx, conversationId, token);
+  await requirePortalAi(ctx.d.db, project.id, ctx.d.now());
+  await ctx.d.limiter.check(RECEIPT_REVISE_LIMIT, conversationId);
+
+  const lock: { at?: string; item?: ReceiptItem } = {};
+  const locked = await mutate(ctx, conversationId, project, (r, at) => {
+    const { item, index } = findItem(r, itemId);
+    if (item.rev !== body.rev) throw itemChanged();
+    if (revisingNow(item.revising_at, at)) return null;
+    const stamp = at.toISOString();
+    const next: ReceiptItem = { ...item, revising_at: stamp, shown_at: item.shown_at ?? stamp };
+    lock.at = stamp;
+    lock.item = next;
+    return withItem(r, index, next);
+  });
+  const lockedAt = lock.at;
+  const lockedItem = lock.item;
+  if (!lockedAt || !lockedItem) return viewOf(locked, conv, ctx.d.now());
+
+  const release = () =>
+    mutate(ctx, conversationId, project, (r) => {
+      const { item, index } = findItem(r, itemId);
+      return item.revising_at === lockedAt
+        ? withItem(r, index, { ...item, revising_at: null })
+        : null;
+    });
+
+  let snapshot: Snapshot;
+  try {
+    const chunks = await ctx.store.chunks(conversationId);
+    snapshot = await withPayer(payer(conversationId), () =>
+      rewrite(ctx, project, lockedItem, chunks, body),
+    );
+  } catch (err) {
+    await release();
+    throw err;
+  }
+
+  const outcome: { conflict?: boolean } = {};
+  const row = await mutate(ctx, conversationId, project, (r, at) => {
+    const { item, index } = findItem(r, itemId);
+    if (item.rev !== body.rev || item.revising_at !== lockedAt) {
+      outcome.conflict = true;
+      return item.revising_at === lockedAt
+        ? withItem(r, index, { ...item, revising_at: null })
+        : null;
+    }
+    const next: ReceiptItem = {
+      ...applyVersion(item, "voice_revise", snapshot as never, at.toISOString(), {
+        from: body.card_shown_at.toISOString(),
+        until: body.until.toISOString(),
+      }),
+      status: "pending",
+      decided_at: null,
+      revising_at: null,
+    };
+    return withItem(r, index, next);
+  });
+  if (outcome.conflict) throw itemChanged();
+  return viewOf(row, conv, ctx.d.now());
+}

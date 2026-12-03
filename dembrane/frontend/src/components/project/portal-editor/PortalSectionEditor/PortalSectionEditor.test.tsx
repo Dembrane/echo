@@ -518,6 +518,80 @@ describe("portal editor pages: name box label", () => {
 	});
 });
 
+// Spec 7.1: the receipt's cards, saved whole as receipt_template in the project PATCH.
+describe("portal editor pages: receipt cards", () => {
+	const saved = () =>
+		(
+			updateMutateAsync.mock.calls.at(-1) as unknown as [
+				{ payload: Record<string, unknown> },
+			]
+		)[0].payload;
+	const settle = async () =>
+		act(async () => {
+			await vi.advanceTimersByTimeAsync(2000);
+		});
+
+	it("shows the default cards: title, summary cards and moments on, who took part off", () => {
+		renderPage("verify", "enabled", { is_verify_enabled: true });
+		expect(screen.getByTestId("portal-option-title-summary").textContent).toBe(
+			"On",
+		);
+		expect(screen.getByTestId("portal-option-who-summary").textContent).toBe(
+			"Off",
+		);
+		expect(
+			screen.getByTestId("portal-option-moments-summary").textContent,
+		).toBe("Need, Observation, Idea, Question, To do");
+	});
+
+	it("saves who took part once it has a field, keyed from the label", async () => {
+		vi.useFakeTimers();
+		renderPage("verify", "who", { is_verify_enabled: true });
+		fireEvent.click(screen.getByTestId("portal-editor-receipt-who-switch"));
+		await settle();
+		// On without a field yet: the rest of the page saves, the template waits.
+		expect("receipt_template" in saved()).toBe(false);
+		fireEvent.change(screen.getByTestId("portal-editor-receipt-field-new"), {
+			target: { value: "Age group" },
+		});
+		fireEvent.click(screen.getByTestId("portal-editor-receipt-field-add"));
+		await settle();
+		expect(saved().receipt_template).toMatchObject({
+			demographics: {
+				fields: [{ key: "age_group", label: "Age group" }],
+				on: true,
+			},
+			title: { on: true },
+		});
+	});
+
+	it("keeps at least one card and one kind of moment on", async () => {
+		vi.useFakeTimers();
+		renderPage("verify", "moments", {
+			is_verify_enabled: true,
+			receipt_template: {
+				demographics: { fields: [], on: false },
+				popcorns: { kinds: ["idea"], on: true, prompt: null },
+				summary: { on: false },
+				title: { on: false, prompt: null },
+				v: 1,
+			},
+		});
+		const kind = screen.getByTestId(
+			"portal-editor-receipt-kind-idea",
+		) as HTMLInputElement;
+		fireEvent.click(kind);
+		expect(kind.checked).toBe(true);
+		const moments = screen.getByTestId(
+			"portal-editor-receipt-moments-switch",
+		) as HTMLInputElement;
+		fireEvent.click(moments);
+		expect(moments.checked).toBe(true);
+		await settle();
+		expect(updateMutateAsync).not.toHaveBeenCalled();
+	});
+});
+
 // ECHO-1061: "Try it" runs the page's settings on the sample conversation, through the
 // dashboard's own request, and the frame shows the result in place of the example.
 describe("portal editor pages: Try it", () => {
@@ -625,9 +699,10 @@ describe("portal editor pages: Try it", () => {
 			kind: "verify",
 			topic_key: "our-check",
 		});
-		expect((lastMessage.current as PreviewMessage).screen).toBe(
-			"verify-summary",
-		);
+		expect(lastMessage.current as PreviewMessage).toMatchObject({
+			highlight: "verify-summary",
+			screen: "verify-deck",
+		});
 		expect(
 			tracked
 				.filter(([e]) => e.startsWith("portal_editor_try"))

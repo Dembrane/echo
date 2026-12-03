@@ -38,7 +38,8 @@ import { RefineButtonLabel } from "../../refine/RefineButtonLabel";
 import { refineMode } from "../../refine/refineMode";
 import { useRefineActions } from "../../refine/useRefineActions";
 import { ParticipantSettingsModal } from "../../settings/ParticipantSettingsModal";
-import { useConversationArtefacts } from "../../verify/hooks";
+import { useConversationArtefacts, useReceipt } from "../../verify/hooks";
+import { finishUnlocked } from "../../verify/receiptRules";
 import { ConversationErrorView } from "../ConversationErrorView";
 import { useParticipantConversation } from "../useParticipantConversation";
 import useChunkedAudioRecorder from "./hooks/useChunkedAudioRecorder";
@@ -53,6 +54,7 @@ import {
 } from "./hooks/useRecordingTelemetry";
 import { useRecordingWakeLock } from "./hooks/useRecordingWakeLock";
 import { useS3ConnectivityCheck } from "./hooks/useS3ConnectivityCheck";
+import type { AudioOutletContext } from "./outletContext";
 import type { RecordingMeterStatus } from "./ParticipantRecordingWaveform";
 import { ParticipantRecordingWaveform } from "./ParticipantRecordingWaveform";
 import { PermissionErrorModal } from "./PermissionErrorModal";
@@ -110,10 +112,27 @@ export const ParticipantConversationAudio = () => {
 	// Whether this page kept any chunk; a budget refusal before one means nothing was saved.
 	const keptChunkRef = useRef(false);
 	const [refusedUnsaved, setRefusedUnsaved] = useState(false);
+	// Chunks on their way to the server, by the ISO timestamp the confirm call carries.
+	// A flush hands Verify the last one, to wait until the server has it.
+	const landingsRef = useRef(
+		new Map<string, { resolve: () => void; reject: (error: Error) => void }>(),
+	);
+	const lastChunkRef = useRef<{ until: string; landed: Promise<void> } | null>(
+		null,
+	);
+	const settleLanding = (until: string, kept: boolean) => {
+		const landing = landingsRef.current.get(until);
+		if (!landing) return;
+		landingsRef.current.delete(until);
+		if (kept) landing.resolve();
+		else landing.reject(new Error("The chunk did not reach the server"));
+	};
 	const uploadChunkMutation = useUploadConversationChunk({
-		onChunkAccepted: () => {
+		onChunkAccepted: ({ timestamp }) => {
 			keptChunkRef.current = true;
+			settleLanding(timestamp, true);
 		},
+		onChunkFailed: ({ timestamp }) => settleLanding(timestamp, false),
 		onRecordingStop: (r, accepted) => {
 			if (accepted) keptChunkRef.current = true;
 			else if (r === "ai_budget" && !keptChunkRef.current)
@@ -122,18 +141,30 @@ export const ParticipantConversationAudio = () => {
 		},
 	});
 	const artefactsQuery = useConversationArtefacts(conversationId);
+	const receiptQuery = useReceipt(
+		conversationId,
+		!!projectQuery.data?.is_verify_enabled,
+	);
 	const pendingUploads = usePendingUploads();
 
 	const onChunk = (chunk: Blob) => {
-		pendingUploads.track(
-			uploadChunkMutation.mutateAsync({
-				chunk,
-				conversationId: conversationId ?? "",
-				runFinishHook: false,
-				source: "PORTAL_AUDIO",
-				timestamp: new Date(),
-			}),
-		);
+		const timestamp = new Date();
+		const until = timestamp.toISOString();
+		const landed = new Promise<void>((resolve, reject) => {
+			landingsRef.current.set(until, { reject, resolve });
+		});
+		// Most chunks are never waited on; a refused one must not surface as unhandled.
+		landed.catch(() => {});
+		lastChunkRef.current = { landed, until };
+		const upload = uploadChunkMutation.mutateAsync({
+			chunk,
+			conversationId: conversationId ?? "",
+			runFinishHook: false,
+			source: "PORTAL_AUDIO",
+			timestamp,
+		});
+		upload.catch(() => settleLanding(until, false));
+		pendingUploads.track(upload);
 	};
 
 	// Before leaving the screen. Gives up after 30s rather than strand the
@@ -350,14 +381,16 @@ export const ParticipantConversationAudio = () => {
 		}
 	}, [refineInfoModalOpened, recordingTime, closeRefineInfoModal]);
 
-	const hasApprovedArtefacts = (artefactsQuery.data?.length ?? 0) > 0;
+	const verified =
+		(artefactsQuery.data ?? []).some((a) => a.key !== "receipt") ||
+		finishUnlocked(receiptQuery.data);
 	const effectiveRecordingTime = stoppedRecordingTime ?? recordingTime;
 	const shouldVerifyOnFinish =
 		!!projectQuery.data?.is_verify_on_finish_enabled &&
 		!!projectQuery.data?.is_verify_enabled &&
 		// Verify needs AI; at a used-up budget it would open on "Not available right now".
 		projectQuery.data?.is_ai_available !== false &&
-		!hasApprovedArtefacts &&
+		!verified &&
 		effectiveRecordingTime >= REFINE_BUTTON_THRESHOLD_SECONDS;
 
 	// Handlers
@@ -416,6 +449,24 @@ export const ParticipantConversationAudio = () => {
 		}
 	};
 
+	// Stop then Finish, for Verify's Finish. Idle (after a reload) it opens the confirm
+	// first, so the session still reaches its finishing state; a second tap does nothing.
+	const finishRequestedRef = useRef(false);
+	const finishRecording = async () => {
+		if (finishRequestedRef.current || isStopping) return;
+		finishRequestedRef.current = true;
+		if (isRecording) handleStopRecording();
+		else dispatch({ type: "confirmFinish" });
+		try {
+			await handleConfirmFinish();
+		} finally {
+			finishRequestedRef.current = false;
+		}
+	};
+
+	const flushAudio = async () =>
+		(await audioRecorder.flushChunk()) ? lastChunkRef.current : null;
+
 	const handleSwitchToText = () => {
 		dispatch({ type: "switchToText" });
 		navigate(textModeUrl);
@@ -435,7 +486,9 @@ export const ParticipantConversationAudio = () => {
 	const handleVerify = () => {
 		dispatch({ type: "resume" });
 		handleResumeRecording();
-		navigate(`/${projectId}/conversation/${conversationId}/verify`);
+		navigate(`/${projectId}/conversation/${conversationId}/verify`, {
+			state: { fresh: true },
+		});
 	};
 
 	// Handler for reconnect button - waits for uploads, reports error, then reloads
@@ -610,10 +663,17 @@ export const ParticipantConversationAudio = () => {
 
 			<Box className={clsx("relative flex-grow p-4 transition-all")}>
 				<Outlet
-					context={{
-						connectionHealthy,
-						recordingTime,
-					}}
+					context={
+						{
+							connectionHealthy,
+							finishRecording,
+							flushAudio,
+							isFinishing: isStopping,
+							isRecording,
+							recordingTime,
+							speechMs: audioRecorder.speechMs,
+						} satisfies AudioOutletContext
+					}
 				/>
 				<div ref={scrollTargetRef} />
 			</Box>

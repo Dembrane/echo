@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
+import { i18n } from "@lingui/core";
 import { QueryClient } from "@tanstack/react-query";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { portalDefaults } from "@/components/project/portal-editor/portalForm";
 import { buildPreviewMessage } from "@/components/project/portal-editor/preview/buildPreviewMessage";
-import { apiNoAuth, initiateConversation } from "@/lib/api";
+import { apiNoAuth, initiateConversation, type ReceiptView } from "@/lib/api";
 import {
 	answerRequests,
-	PREVIEW_ARTIFACT_ID,
 	PREVIEW_CONVERSATION_ID,
 	previewEntry,
 	seedPreview,
@@ -16,12 +16,12 @@ vi.mock("@/components/common/Toaster", () => ({
 	toast: { error: vi.fn(), success: vi.fn() },
 }));
 
-const seeded = () => {
+const seeded = (screen: "verify-deck" | "finish" = "verify-deck") => {
 	const client = new QueryClient();
 	const message = buildPreviewMessage({
 		highlight: null,
 		legal: null,
-		screen: "verify-topics",
+		screen,
 		tags: [],
 		topics: {
 			available_topics: [
@@ -30,14 +30,22 @@ const seeded = () => {
 			],
 			selected_topics: ["actions", "agreements"],
 		} as never,
-		values: portalDefaults({ id: "p1", language: "en" } as Project, [
-			"actions",
-			"agreements",
-		]),
+		values: {
+			...portalDefaults({ id: "p1", language: "en" } as Project, [
+				"actions",
+				"agreements",
+			]),
+			is_verify_enabled: true,
+		},
 	});
 	seedPreview(client, "p1", message);
 	return client;
 };
+
+beforeAll(() => {
+	i18n.load("en", {});
+	i18n.activate("en");
+});
 
 let undo: (() => void) | null = null;
 afterEach(() => {
@@ -64,21 +72,61 @@ describe("answerRequests", () => {
 		expect(xhr).not.toHaveBeenCalled();
 	});
 
-	it("makes a Verify draft for the chosen topic, and approves it", async () => {
+	it("shows the thank-you screen's receipt as checked", () => {
+		const view = seeded("finish").getQueryData([
+			"verify",
+			"receipt",
+			PREVIEW_CONVERSATION_ID,
+		]) as ReceiptView;
+		expect(view.items.length).toBeGreaterThan(0);
+		expect(view.items.every((i) => i.status === "approved")).toBe(true);
+		expect(view.finish_unlocked).toBe(true);
+	});
+
+	it("answers the receipt, and keeps a check or an edit in the frame", async () => {
 		undo = answerRequests(seeded(), "p1");
-		const generated = (await apiNoAuth.post("/verify/generate", {
-			conversation_id: PREVIEW_CONVERSATION_ID,
-			topic_list: ["agreements"],
-		})) as { artifact_list: { id: string; key: string }[] };
-		expect(generated.artifact_list[0]).toMatchObject({
-			id: PREVIEW_ARTIFACT_ID,
-			key: "agreements",
+		const path = `/verify/receipt/${PREVIEW_CONVERSATION_ID}`;
+		const view = (await apiNoAuth.get(path)) as ReceiptView;
+		expect(view.seq).toBe(1);
+		const started = (await apiNoAuth.post(`${path}/start`)) as ReceiptView;
+		expect(started.items.map((i) => i.id)).toEqual(view.items.map((i) => i.id));
+		const approved = (await apiNoAuth.post(`${path}/items/title/decision`, {
+			rev: 1,
+			status: "approved",
+		})) as ReceiptView;
+		expect(approved.seq).toBe(2);
+		expect(approved.items.find((i) => i.id === "title")?.status).toBe(
+			"approved",
+		);
+		const edited = (await apiNoAuth.put(`${path}/items/p1`, {
+			approve: true,
+			phrase: "More benches",
+			rev: 1,
+		})) as ReceiptView;
+		expect(edited.items.find((i) => i.id === "p1")).toMatchObject({
+			phrase: "More benches",
+			rev: 2,
+			status: "approved",
 		});
-		const approved = (await apiNoAuth.put(
-			`/verify/artifact/${PREVIEW_ARTIFACT_ID}`,
-			{ approvedAt: "2026-11-12T10:00:00Z" },
-		)) as { approved_at: string };
-		expect(approved.approved_at).toBe("2026-11-12T10:00:00Z");
+		await expect(
+			apiNoAuth.post(`${path}/items/title/revise`, {}),
+		).rejects.toThrow("sends nothing");
+	});
+
+	it("has no receipt while Verify is off", () => {
+		const client = new QueryClient();
+		const message = buildPreviewMessage({
+			highlight: null,
+			legal: null,
+			screen: "finish",
+			tags: [],
+			topics: undefined,
+			values: portalDefaults({ id: "p1", language: "en" } as Project),
+		});
+		seedPreview(client, "p1", message);
+		expect(
+			client.getQueryData(["verify", "receipt", PREVIEW_CONVERSATION_ID]),
+		).toBeUndefined();
 	});
 
 	it("refuses anything it does not answer", async () => {
@@ -89,7 +137,7 @@ describe("answerRequests", () => {
 		await expect(apiNoAuth.get("/participant/projects/p2")).rejects.toThrow(
 			"sends nothing",
 		);
-		await expect(apiNoAuth.delete("/verify/artifact/x")).rejects.toThrow(
+		await expect(apiNoAuth.post("/verify/generate", {})).rejects.toThrow(
 			"sends nothing",
 		);
 	});
@@ -100,7 +148,7 @@ describe("previewEntry", () => {
 		expect(previewEntry("explore", "nl", "p1")).toBe(
 			`/nl-NL/p1/conversation/${PREVIEW_CONVERSATION_ID}?echo=1`,
 		);
-		expect(previewEntry("verify-topics", "en", "p1")).toBe(
+		expect(previewEntry("verify-deck", "en", "p1")).toBe(
 			`/en-US/p1/conversation/${PREVIEW_CONVERSATION_ID}/verify`,
 		);
 	});

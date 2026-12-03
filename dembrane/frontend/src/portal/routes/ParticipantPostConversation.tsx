@@ -28,6 +28,7 @@ import { clearParticipantToken } from "@/lib/participantToken";
 import { testId } from "@/lib/testUtils";
 import { DembraneEventCta } from "@/portal/components/finish/DembraneEventCta";
 import { ParticipantShareModal } from "@/portal/components/ParticipantShareModal";
+import { ReceiptSection } from "@/portal/components/verify/ReceiptSection";
 import { useParticipantProjectById } from "@/portal/hooks/useParticipantProjectById";
 import { useSubmitNotificationParticipant } from "@/portal/routes/useSubmitNotificationParticipant";
 
@@ -48,7 +49,7 @@ export const ParticipantPostConversation = () => {
 
 	const initiateLink = `/${projectId}/start`;
 
-	// The token serves this screen (report sign-up, the landscape choice) and goes when the
+	// The token serves this screen (report sign-up, receipt edits, the landscape choice) and goes when the
 	// participant leaves it, so a shared tablet does not carry it on. Deferred, so
 	// StrictMode's dev remount does not count as leaving.
 	useEffect(() => {
@@ -161,6 +162,12 @@ export const ParticipantPostConversation = () => {
 						conversation.
 					</Trans>
 				</Text>
+				{conversationId && (
+					<ReceiptSection
+						conversationId={conversationId}
+						enabled={Boolean(project.data?.is_verify_enabled)}
+					/>
+				)}
 				<Box className="relative">
 					<Group gap="sm" wrap="wrap">
 						<Button

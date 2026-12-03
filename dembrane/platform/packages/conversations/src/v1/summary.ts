@@ -97,24 +97,25 @@ export async function summarizeAndStore(
     artifacts,
     title,
   );
-  const update: { summary: string; title?: string } = { summary };
   let newTitle: string | null = null;
   let assigned: string[] = [];
 
   if (project?.enable_ai_title_and_tags && summary) {
-    try {
-      const existing = await store.recentTitles(project.id, 10);
-      newTitle = await generateConversationTitle(
-        d.models,
-        summary,
-        language || "en",
-        existing,
-        project.conversation_title_prompt ?? null,
-      );
-      if (newTitle) update.title = newTitle;
-    } catch (err) {
-      d.logger.error({ err, conversationId }, "title generation failed");
-      newTitle = null;
+    // A title the participant verified is not replaced, so the title call is skipped.
+    if (!(await store.hasVerifiedTitle(conversationId))) {
+      try {
+        const existing = await store.recentTitles(project.id, 10);
+        newTitle = await generateConversationTitle(
+          d.models,
+          summary,
+          language || "en",
+          existing,
+          project.conversation_title_prompt ?? null,
+        );
+      } catch (err) {
+        d.logger.error({ err, conversationId }, "title generation failed");
+        newTitle = null;
+      }
     }
     try {
       const tags = (await store.projectTags(project.id))
@@ -129,13 +130,17 @@ export async function summarizeAndStore(
     }
   }
 
-  await store.updateConversation(conversationId, update, d.now());
+  await store.updateConversation(conversationId, { summary }, d.now());
+  // Conditional on the write itself: the participant can approve a title meanwhile.
+  const titled = newTitle
+    ? await store.setGeneratedTitle(conversationId, newTitle, d.now())
+    : false;
   const body: Record<string, unknown> = {
     status: "success",
     message: "Summary generated",
     summary,
   };
-  if (newTitle) body.title = newTitle;
+  if (titled) body.title = newTitle;
   if (assigned.length) body.tag_ids = assigned;
   return body;
 }

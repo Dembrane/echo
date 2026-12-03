@@ -278,7 +278,14 @@
     "task.watch_tutorial.body": "Podívejte se, jak dembrane funguje, od založení projektu po čtení toho, co lidé řekli.",
     "task.watch_tutorial.title": "Podívejte se na návod",
     "task.who_signs.title": "Sdělte nám, kdo podepíše {document_title}",
-    "ticket.invoice_delivery.subject": "Jak přijímáme faktury"
+    "ticket.invoice_delivery.subject": "Jak přijímáme faktury",
+    "verify.receipt.kind.idea": "Nápad",
+    "verify.receipt.kind.need": "Potřeba",
+    "verify.receipt.kind.observation": "Postřeh",
+    "verify.receipt.kind.question": "Otázka",
+    "verify.receipt.kind.todo": "K vyřešení",
+    "verify.receipt.moments": "Momenty",
+    "verify.receipt.who_took_part": "Kdo se zúčastnil"
   },
   "de-DE": {
     "email.account_demo_ready.body": "Wir haben eine Demo zu {demo_name} für dich erstellt. Du findest sie in {org_name} auf dembrane, in einem eigenen Arbeitsbereich.",
@@ -558,7 +565,14 @@
     "task.watch_tutorial.body": "Sieh, wie dembrane funktioniert: vom Einrichten eines Projekts bis zum Lesen dessen, was Menschen gesagt haben.",
     "task.watch_tutorial.title": "Das Tutorial ansehen",
     "task.who_signs.title": "Teile uns mit, wer {document_title} unterschreibt",
-    "ticket.invoice_delivery.subject": "Wie wir Rechnungen erhalten"
+    "ticket.invoice_delivery.subject": "Wie wir Rechnungen erhalten",
+    "verify.receipt.kind.idea": "Idee",
+    "verify.receipt.kind.need": "Bedürfnis",
+    "verify.receipt.kind.observation": "Beobachtung",
+    "verify.receipt.kind.question": "Frage",
+    "verify.receipt.kind.todo": "To-do",
+    "verify.receipt.moments": "Momente",
+    "verify.receipt.who_took_part": "Wer teilgenommen hat"
   },
   "es-ES": {
     "email.account_demo_ready.body": "Hemos preparado una demo sobre {demo_name} para ti. Está en {org_name} en dembrane, en un espacio de trabajo propio.",
@@ -839,7 +853,14 @@
     "task.watch_tutorial.body": "Descubre cómo funciona dembrane, desde crear un proyecto hasta leer lo que dijo la gente.",
     "task.watch_tutorial.title": "Mira el tutorial",
     "task.who_signs.title": "Dinos quién firma {document_title}",
-    "ticket.invoice_delivery.subject": "Cómo recibimos las facturas"
+    "ticket.invoice_delivery.subject": "Cómo recibimos las facturas",
+    "verify.receipt.kind.idea": "Idea",
+    "verify.receipt.kind.need": "Necesidad",
+    "verify.receipt.kind.observation": "Observación",
+    "verify.receipt.kind.question": "Pregunta",
+    "verify.receipt.kind.todo": "Por hacer",
+    "verify.receipt.moments": "Momentos",
+    "verify.receipt.who_took_part": "Quién participó"
   },
   "fr-FR": {
     "email.account_demo_ready.body": "Nous avons préparé une démo sur {demo_name} pour vous. Elle se trouve dans {org_name} sur dembrane, dans un espace de travail qui lui est propre.",
@@ -1120,7 +1141,14 @@
     "task.watch_tutorial.body": "Découvrez comment fonctionne dembrane, de la création d'un projet à la lecture de ce que les gens ont dit.",
     "task.watch_tutorial.title": "Regardez le tutoriel",
     "task.who_signs.title": "Indiquez-nous qui signe {document_title}",
-    "ticket.invoice_delivery.subject": "Comment nous recevons les factures"
+    "ticket.invoice_delivery.subject": "Comment nous recevons les factures",
+    "verify.receipt.kind.idea": "Idée",
+    "verify.receipt.kind.need": "Besoin",
+    "verify.receipt.kind.observation": "Observation",
+    "verify.receipt.kind.question": "Question",
+    "verify.receipt.kind.todo": "À faire",
+    "verify.receipt.moments": "Moments",
+    "verify.receipt.who_took_part": "Qui a participé"
   },
   "it-IT": {
     "email.account_demo_ready.body": "Abbiamo preparato una demo su {demo_name} per te. La trovi in {org_name} su dembrane, in uno spazio di lavoro tutto suo.",
@@ -1401,7 +1429,14 @@
     "task.watch_tutorial.body": "Scopri come funziona dembrane, dalla creazione di un progetto alla lettura di ciò che le persone hanno detto.",
     "task.watch_tutorial.title": "Guarda il tutorial",
     "task.who_signs.title": "Dicci chi firma {document_title}",
-    "ticket.invoice_delivery.subject": "Come riceviamo le fatture"
+    "ticket.invoice_delivery.subject": "Come riceviamo le fatture",
+    "verify.receipt.kind.idea": "Idea",
+    "verify.receipt.kind.need": "Bisogno",
+    "verify.receipt.kind.observation": "Osservazione",
+    "verify.receipt.kind.question": "Domanda",
+    "verify.receipt.kind.todo": "Da fare",
+    "verify.receipt.moments": "Momenti",
+    "verify.receipt.who_took_part": "Chi ha partecipato"
   },
   "nl-NL": {
     "email.account_demo_ready.body": "We hebben een demo over {demo_name} voor je gemaakt. Je vindt hem in {org_name} op dembrane, in een eigen werkruimte.",
@@ -1660,7 +1695,14 @@
     "task.explore_demo.title": "Bekijk de demo die we voor je hebben gemaakt",
     "task.watch_tutorial.body": "Zie hoe dembrane werkt, van een project opzetten tot teruglezen wat mensen zeiden.",
     "task.watch_tutorial.title": "Bekijk de tutorial",
-    "ticket.invoice_delivery.subject": "Hoe wij facturen ontvangen"
+    "ticket.invoice_delivery.subject": "Hoe wij facturen ontvangen",
+    "verify.receipt.kind.idea": "Idee",
+    "verify.receipt.kind.need": "Behoefte",
+    "verify.receipt.kind.observation": "Observatie",
+    "verify.receipt.kind.question": "Vraag",
+    "verify.receipt.kind.todo": "To-do",
+    "verify.receipt.moments": "Momenten",
+    "verify.receipt.who_took_part": "Wie meededen"
   },
   "uk-UA": {
     "email.account_demo_ready.body": "Ми підготували для вас демо на тему {demo_name}. Воно в {org_name} у dembrane, в окремому робочому просторі.",
@@ -1941,6 +1983,13 @@
     "task.watch_tutorial.body": "Дізнайтеся, як працює dembrane: від створення проєкту до читання того, що сказали люди.",
     "task.watch_tutorial.title": "Перегляньте посібник",
     "task.who_signs.title": "Повідомте, хто підписує {document_title}",
-    "ticket.invoice_delivery.subject": "Як ми отримуємо рахунки"
+    "ticket.invoice_delivery.subject": "Як ми отримуємо рахунки",
+    "verify.receipt.kind.idea": "Ідея",
+    "verify.receipt.kind.need": "Потреба",
+    "verify.receipt.kind.observation": "Спостереження",
+    "verify.receipt.kind.question": "Питання",
+    "verify.receipt.kind.todo": "Зробити",
+    "verify.receipt.moments": "Моменти",
+    "verify.receipt.who_took_part": "Хто брав участь"
   }
 }

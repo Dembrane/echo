@@ -6,6 +6,7 @@ import { createDb, migrate } from "@dembrane/db";
 import type { Signed } from "@dembrane/http";
 import postgres from "postgres";
 import { cloneProject, type ProjectDeps } from "../src/projects";
+import { DEFAULT_RECEIPT_TEMPLATE } from "../src/receipt-template";
 import { projectsStorage } from "../src/storage";
 
 // A clone keeps every project setting and the project's own verify topics.
@@ -28,6 +29,11 @@ const SETTINGS = {
   is_dembrane_event_cta_enabled: false,
   legal_basis: "consent",
   privacy_policy_url: "https://example.com/privacy",
+};
+
+const RECEIPT_TEMPLATE = {
+  ...DEFAULT_RECEIPT_TEMPLATE,
+  demographics: { on: true, fields: [{ key: "age", label: "Age" }] },
 };
 
 run("clone project", () => {
@@ -67,6 +73,7 @@ run("clone project", () => {
       is_conversation_allowed: true,
       selected_verification_key_list: `agreements,${topicKey}`,
       host_guide: sql.json([{ title: "Welcome" }]),
+      receipt_template: sql.json(RECEIPT_TEMPLATE),
       ...SETTINGS,
     })}`;
     await sql`insert into languages (code, name) values ('en-US', 'English'), ('nl-NL', 'Dutch') on conflict do nothing`;
@@ -88,7 +95,12 @@ run("clone project", () => {
   test("the clone keeps every setting", async () => {
     const id = await cloneProject(d, owner, src, { name: "Copy", language: null });
     const [row] = await sql`select * from project where id = ${id}`;
-    expect(row).toMatchObject({ ...SETTINGS, name: "Copy", host_guide: [{ title: "Welcome" }] });
+    expect(row).toMatchObject({
+      ...SETTINGS,
+      name: "Copy",
+      host_guide: [{ title: "Welcome" }],
+      receipt_template: RECEIPT_TEMPLATE,
+    });
   });
 
   test("custom verify topics are copied under new keys, and the selection follows them", async () => {

@@ -11,10 +11,15 @@ import {
 	recordingStopOf,
 } from "@/lib/freeTier";
 
+type ConfirmVariables = Parameters<typeof confirmConversationChunkUpload>[0];
+
 type RecordingStopOptions = {
 	/** accepted: the chunk that carried the stop was kept (false when it was refused). */
 	onRecordingStop?: (r: RecordingRefusal, accepted: boolean) => void;
-	onChunkAccepted?: () => void;
+	/** The server kept the chunk. `variables.timestamp` is the chunk's ISO timestamp. */
+	onChunkAccepted?: (variables: ConfirmVariables) => void;
+	/** The confirm failed for good, after its retries, or was refused. */
+	onChunkFailed?: (variables: ConfirmVariables) => void;
 };
 
 // A 402 is a limit; retrying it can only repeat the refusal.
@@ -31,6 +36,7 @@ const uploadFailureStage = (
 export const useConfirmConversationChunkUpload = ({
 	onRecordingStop,
 	onChunkAccepted,
+	onChunkFailed,
 }: RecordingStopOptions = {}) => {
 	const queryClient = useQueryClient();
 
@@ -39,6 +45,7 @@ export const useConfirmConversationChunkUpload = ({
 		onError: (error, variables) => {
 			const refusal = portalRecordingRefusal(error);
 			if (refusal) onRecordingStop?.(refusal, false);
+			onChunkFailed?.(variables);
 			console.error(
 				`[Confirm Upload] Failed to confirm chunk ${variables.chunk_id}:`,
 				error,
@@ -54,7 +61,7 @@ export const useConfirmConversationChunkUpload = ({
 			console.log(
 				`[Confirm Upload] Successfully confirmed chunk ${variables.chunk_id}`,
 			);
-			onChunkAccepted?.();
+			onChunkAccepted?.(variables);
 			const stop = recordingStopOf(data);
 			if (stop) onRecordingStop?.(stop, true);
 			// Invalidate queries after successful confirmation
@@ -86,10 +93,12 @@ export const useConfirmConversationChunkUpload = ({
 export const useUploadConversationChunk = ({
 	onRecordingStop,
 	onChunkAccepted,
+	onChunkFailed,
 }: RecordingStopOptions = {}) => {
 	const queryClient = useQueryClient();
 	const confirmUpload = useConfirmConversationChunkUpload({
 		onChunkAccepted,
+		onChunkFailed,
 		onRecordingStop,
 	});
 

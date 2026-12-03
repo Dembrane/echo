@@ -1145,3 +1145,31 @@ msgstr "Il tuo ticket #{number} è risolto"
 #. js-lingui-explicit-id
 msgid "email.support_requester_replied.pointer_unassigned"
 msgstr "C'è una nuova risposta del cliente al ticket #{number}. Non è ancora assegnato a nessuno."
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.who_took_part"
+msgstr "Chi ha partecipato"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.moments"
+msgstr "Momenti"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.need"
+msgstr "Bisogno"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.observation"
+msgstr "Osservazione"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.idea"
+msgstr "Idea"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.question"
+msgstr "Domanda"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.todo"
+msgstr "Da fare"

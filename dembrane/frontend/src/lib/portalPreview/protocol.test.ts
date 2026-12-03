@@ -65,7 +65,7 @@ describe("parsePreviewMessage", () => {
 			null,
 			"hello",
 			{ ...good, type: "something-else" },
-			{ ...good, version: 1 },
+			{ ...good, version: 2 },
 			{ ...good, reset: -1 },
 			{ ...good, reset: 1.5 },
 			{ ...good, reset: "1" },
@@ -88,6 +88,17 @@ describe("parsePreviewMessage", () => {
 				},
 			},
 			{ ...good, project: { ...good.project, tags: "t1" } },
+			{ ...good, project: { ...good.project, receipt_template: null } },
+			{
+				...good,
+				project: {
+					...good.project,
+					receipt_template: {
+						...good.project.receipt_template,
+						title: { on: "yes", prompt: null },
+					},
+				},
+			},
 			{ ...good, topics: [{ key: "", label: "x" }] },
 			{ ...good, explore: { key: "k", source: "server", text: "x" } },
 			{ ...good, verify: "x" },
@@ -121,6 +132,25 @@ describe("parsePreviewMessage", () => {
 		expect(webUrl(`https://example.org/${"x".repeat(2_000)}`)).toBeNull();
 	});
 
+	it("carries the receipt template, also one the host is still completing", () => {
+		const built = message();
+		expect(built.project.receipt_template.popcorns.kinds).toHaveLength(5);
+		const midEdit = {
+			...built,
+			project: {
+				...built.project,
+				receipt_template: {
+					...built.project.receipt_template,
+					demographics: { fields: [], on: true },
+					popcorns: { kinds: ["idea", "nope"], on: true, prompt: null },
+				},
+			},
+		};
+		const parsed = parsePreviewMessage(midEdit)?.project.receipt_template;
+		expect(parsed?.demographics).toEqual({ fields: [], on: true });
+		expect(parsed?.popcorns.kinds).toEqual(["idea"]);
+	});
+
 	it("keeps a policy link that is http or https or none, and refuses any other", () => {
 		const built = message();
 		const withPolicy = (privacy_policy_url: unknown) =>
@@ -152,7 +182,7 @@ describe("buildPreviewMessage", () => {
 		const verify = buildPreviewMessage({
 			highlight: null,
 			legal: null,
-			screen: "verify-summary",
+			screen: "verify-deck",
 			tags: [],
 			topics: undefined,
 			values: { ...values, language: "nl" },

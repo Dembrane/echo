@@ -3,6 +3,16 @@ import { type Env, requireUser } from "@dembrane/http";
 import { p, type Type } from "@dembrane/legacy-shape";
 import { Hono } from "hono";
 import {
+  decideItem,
+  editItem,
+  generateBlock,
+  getReceipt,
+  markSeen,
+  reviseItem,
+  startReceipt,
+  upgradePopcorns,
+} from "./receipt/service";
+import {
   createCustomTopic,
   deleteCustomTopic,
   generateArtifact,
@@ -16,7 +26,7 @@ import {
 } from "./service";
 import { tryPortalSettings } from "./try-it/service";
 
-const { model, required, optional, nullable, str, list, datetime, nested, literal } = p;
+const { model, required, optional, nullable, str, list, datetime, nested, literal, int, bool } = p;
 
 /** Dict[str, str]: every value a string, reported per key. */
 function strDict(): Type<Record<string, string>> {
@@ -59,6 +69,38 @@ const tryItBody = model({
   get_reply_mode: optional(nullable(str({ max: 32 })), null),
   get_reply_prompt: optional(nullable(str({ max: 20_000 })), null),
   topic_key: optional(nullable(str({ max: 80 })), null),
+});
+
+// The receipt (portal-receipt spec, section 3). `rev` is the item version the participant saw.
+const receiptSeenBody = model({
+  ids: required(list(str({ min: 1, max: 300 }), { min: 1, max: 3 })),
+});
+const receiptDecisionBody = model({
+  status: required(literal("approved", "dropped", "pending")),
+  rev: required(int({ ge: 1 })),
+});
+const receiptEditBody = model({
+  rev: required(int({ ge: 1 })),
+  text: optional(nullable(str({ max: 4_000 })), null),
+  // A transport cap like `text`: a long phrase is cut after redaction, never refused.
+  phrase: optional(nullable(str({ max: 1_000 })), null),
+  rows: optional(
+    nullable(
+      list(
+        nested(
+          model({ key: required(str({ min: 1, max: 40 })), value: required(str({ max: 500 })) }),
+        ),
+        { max: 8 },
+      ),
+    ),
+    null,
+  ),
+  approve: optional(bool(), false),
+});
+const receiptReviseBody = model({
+  card_shown_at: required(datetime()),
+  until: required(datetime()),
+  rev: required(int({ ge: 1 })),
 });
 
 /**
@@ -134,6 +176,42 @@ export function verifyRoutes(d: VerifyDeps) {
   app.put("/api/verify/artifact/:artifact_id", async (c) => {
     const { body } = await p.validate(c.req, { body: updateArtifactBody });
     return c.json(await updateArtifact(ctx, c.req.param("artifact_id"), body.data, token(c)));
+  });
+
+  const receipt = "/api/verify/receipt/:conversation_id";
+  const cid = (c: { req: { param(n: "conversation_id"): string } }) =>
+    c.req.param("conversation_id");
+
+  app.post(`${receipt}/start`, async (c) => c.json(await startReceipt(ctx, cid(c), token(c))));
+
+  app.get(receipt, async (c) => c.json(await getReceipt(ctx, cid(c), token(c))));
+
+  app.post(`${receipt}/blocks/:block_id/generate`, async (c) =>
+    c.json(await generateBlock(ctx, cid(c), c.req.param("block_id"), token(c))),
+  );
+
+  app.post(`${receipt}/popcorns/upgrade`, async (c) =>
+    c.json(await upgradePopcorns(ctx, cid(c), token(c))),
+  );
+
+  app.post(`${receipt}/seen`, async (c) => {
+    const { body } = await p.validate(c.req, { body: receiptSeenBody });
+    return c.json(await markSeen(ctx, cid(c), body.data.ids, token(c)));
+  });
+
+  app.post(`${receipt}/items/:item_id/decision`, async (c) => {
+    const { body } = await p.validate(c.req, { body: receiptDecisionBody });
+    return c.json(await decideItem(ctx, cid(c), c.req.param("item_id"), body.data, token(c)));
+  });
+
+  app.put(`${receipt}/items/:item_id`, async (c) => {
+    const { body } = await p.validate(c.req, { body: receiptEditBody });
+    return c.json(await editItem(ctx, cid(c), c.req.param("item_id"), body.data, token(c)));
+  });
+
+  app.post(`${receipt}/items/:item_id/revise`, async (c) => {
+    const { body } = await p.validate(c.req, { body: receiptReviseBody });
+    return c.json(await reviseItem(ctx, cid(c), c.req.param("item_id"), body.data, token(c)));
   });
 
   // The portal editor's "Try it" (ECHO-1061): Explore or Verify on the sample conversation.

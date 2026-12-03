@@ -1,15 +1,24 @@
+import { t } from "@lingui/core/macro";
 import type { QueryClient } from "@tanstack/react-query";
 import type { AxiosAdapter, InternalAxiosRequestConfig } from "axios";
-import { api, apiNoAuth } from "@/lib/api";
+import {
+	api,
+	apiNoAuth,
+	type ReceiptItemView,
+	type ReceiptKind,
+	type ReceiptPlanEntry,
+	type ReceiptView,
+} from "@/lib/api";
 import { localeForLanguage } from "@/lib/locale";
 import type {
+	PreviewHighlight,
 	PreviewMessage,
 	PreviewScreen,
 } from "@/lib/portalPreview/protocol";
 
-/** The made-up conversation and draft every preview screen reads. */
+/** The made-up conversation every preview screen reads. */
 export const PREVIEW_CONVERSATION_ID = "preview";
-export const PREVIEW_ARTIFACT_ID = "preview-draft";
+const RECEIPT_KEY = ["verify", "receipt", PREVIEW_CONVERSATION_ID];
 
 /** Where a screen opens inside the preview's own router. */
 export function previewEntry(
@@ -31,13 +40,190 @@ export function previewEntry(
 			return conversation;
 		case "explore":
 			return `${conversation}?echo=1`;
-		case "verify-topics":
+		case "verify-deck":
 			return `${conversation}/verify`;
-		case "verify-summary":
-			return `${conversation}/verify/approve?artifact_id=${PREVIEW_ARTIFACT_ID}`;
 		case "finish":
 			return `${conversation}/finish`;
 	}
+}
+
+const examplePopcorn = (
+	kind: ReceiptKind,
+): { phrase: string; quote: string } => {
+	switch (kind) {
+		case "need":
+			return {
+				phrase: t`A safe crossing near the school`,
+				quote: t`We cross there every morning with the children.`,
+			};
+		case "observation":
+			return {
+				phrase: t`The bus stop has no shelter`,
+				quote: t`You stand in the rain for twenty minutes.`,
+			};
+		case "idea":
+			return {
+				phrase: t`A weekly market on the square`,
+				quote: t`It would bring people out of their houses.`,
+			};
+		case "question":
+			return {
+				phrase: t`Who looks after the new park?`,
+				quote: t`Nobody seems to know who to call.`,
+			};
+		case "todo":
+			return {
+				phrase: t`Ask the council about the bus times`,
+				quote: t`Someone should just write to them.`,
+			};
+	}
+};
+
+const BLOCK_OF: Partial<Record<PreviewHighlight, ReceiptItemView["block"]>> = {
+	"verify-moments": "popcorn",
+	"verify-summary": "summary",
+	"verify-title": "title",
+	"verify-who": "demographics",
+};
+
+/** The receipt's plan: the cards the host switched on, a summary per chosen topic. */
+export function previewPlan({
+	project,
+	topics,
+}: PreviewMessage): ReceiptPlanEntry[] {
+	const r = project.receipt_template;
+	return [
+		...(r.title.on ? [{ block: "title" as const, id: "title" }] : []),
+		...(r.summary.on
+			? topics.map((topic) => ({
+					block: "summary" as const,
+					id: `summary:${topic.key}`,
+					label: topic.label,
+					topic_key: topic.key,
+				}))
+			: []),
+		...(r.demographics.on && r.demographics.fields.length
+			? [{ block: "demographics" as const, id: "demographics" }]
+			: []),
+		...(r.popcorns.on && r.popcorns.kinds.length
+			? [{ block: "popcorns" as const, id: "popcorns" }]
+			: []),
+	];
+}
+
+/**
+ * The receipt the deck shows: the host's cards with example wording, every card already
+ * on screen once, none checked. The card the open option changes comes first, so it is the
+ * one on screen. On the thank-you screen every card is already checked, in deck order.
+ */
+export function previewReceipt(message: PreviewMessage): ReceiptView {
+	const { project, topics, verify, highlight, screen } = message;
+	const checked = screen === "finish";
+	const r = project.receipt_template;
+	const plan = previewPlan(message);
+	// The example or tried result goes on its own topic's card, else on the first.
+	const exampleKey = topics.some((topic) => topic.key === verify?.key)
+		? verify?.key
+		: topics[0]?.key;
+	const at = new Date().toISOString();
+	const base = {
+		decided_at: checked ? at : null,
+		last_source: "ai_fast" as const,
+		previous: null,
+		rev: 1,
+		revising_at: null,
+		shown_at: at,
+		status: checked ? ("approved" as const) : ("pending" as const),
+	};
+	const items: ReceiptItemView[] = plan.flatMap((entry): ReceiptItemView[] => {
+		switch (entry.block) {
+			case "title":
+				return [
+					{
+						...base,
+						block: "title",
+						id: "title",
+						text: t`Buses for the north`,
+					},
+				];
+			case "summary": {
+				const key = entry.topic_key ?? "";
+				const label = entry.label ?? key;
+				const text =
+					verify && key === exampleKey
+						? verify.text
+						: t`What the group said about ${label}.`;
+				return [
+					{
+						...base,
+						block: "summary",
+						id: entry.id,
+						label,
+						text,
+						topic_key: key,
+					},
+				];
+			}
+			case "demographics":
+				return [
+					{
+						...base,
+						block: "demographics",
+						id: "demographics",
+						rows: r.demographics.fields.map((f) => ({
+							key: f.key,
+							label: f.label,
+							value: t`Example answer`,
+						})),
+					},
+				];
+			default:
+				return [0, 1, 2].map((n) => {
+					const kind = r.popcorns.kinds[n % r.popcorns.kinds.length];
+					return {
+						...base,
+						...examplePopcorn(kind),
+						block: "popcorn",
+						id: `p${n + 1}`,
+						importance_rank: n + 1,
+						kind,
+					};
+				});
+		}
+	});
+	const first = highlight ? BLOCK_OF[highlight] : undefined;
+	const current = items.findIndex((i) => i.block === first);
+	if (current > 0 && !checked) items.unshift(...items.splice(current, 1));
+	return {
+		artifact_id: "preview-receipt",
+		blocks: plan.map((p) => p.id),
+		conversation_id: PREVIEW_CONVERSATION_ID,
+		finish_unlocked: checked,
+		items,
+		landscape_status: null,
+		plan,
+		seq: 1,
+		title_max: 60,
+		upgrade: { due: false, state: null },
+	};
+}
+
+/** A write to the made-up receipt: the change applied, `seq` one higher, nothing sent. */
+function writeReceipt(
+	view: ReceiptView,
+	itemId: string,
+	change: (item: ReceiptItemView) => ReceiptItemView,
+): ReceiptView {
+	const items = view.items.map((i) => (i.id === itemId ? change(i) : i));
+	const approved = items.filter((i) => i.status === "approved").length;
+	const pending = items.some((i) => i.status === "pending");
+	return {
+		...view,
+		finish_unlocked:
+			view.finish_unlocked || approved >= 3 || (!pending && items.length > 0),
+		items,
+		seq: view.seq + 1,
+	};
 }
 
 /**
@@ -50,7 +236,7 @@ export function seedPreview(
 	projectId: string,
 	message: PreviewMessage,
 ): void {
-	const { project, topics, verify } = message;
+	const { project, topics } = message;
 	const locale = localeForLanguage(project.language);
 	const participantProject = {
 		...project,
@@ -90,15 +276,70 @@ export function seedPreview(
 		})),
 		selected_topics: topics.map((t) => t.key),
 	});
-	client.setQueryData(["verify", "artifact_by_id", PREVIEW_ARTIFACT_ID], {
-		approved_at: null,
-		content: verify?.text ?? "",
-		date_created: new Date().toISOString(),
-		id: PREVIEW_ARTIFACT_ID,
-		// A key outside the chosen topics would send the screen back; none skips that check.
-		key: topics.some((t) => t.key === verify?.key) ? (verify?.key ?? "") : "",
-		read_aloud_stream_url: "",
-	});
+	// No receipt without Verify: the thank-you page then shows none either.
+	if (project.is_verify_enabled)
+		client.setQueryData(RECEIPT_KEY, previewReceipt(message));
+	else client.removeQueries({ exact: true, queryKey: RECEIPT_KEY });
+}
+
+/**
+ * The receipt routes inside the frame: entering answers the made-up receipt as it is, and
+ * a decision or a typed edit changes it in the cache only. A voice rewrite is refused:
+ * nothing records in the preview.
+ */
+function receiptAnswer(
+	view: ReceiptView,
+	method: string,
+	rest: string,
+	body: Record<string, unknown>,
+): ReceiptView | undefined {
+	if (
+		method === "post" &&
+		(rest === "/start" ||
+			rest === "/seen" ||
+			rest === "/popcorns/upgrade" ||
+			/^\/blocks\/[^/]+\/generate$/.test(rest))
+	)
+		return view;
+	const item = /^\/items\/([^/]+)(\/decision)?$/.exec(rest);
+	if (!item) return undefined;
+	const id = decodeURIComponent(item[1]);
+	const now = new Date().toISOString();
+	if (method === "post" && item[2]) {
+		const status = body.status;
+		if (status !== "approved" && status !== "dropped" && status !== "pending")
+			return undefined;
+		return writeReceipt(view, id, (i) => ({
+			...i,
+			decided_at: status === "pending" ? null : now,
+			status,
+		}));
+	}
+	if (method === "put" && !item[2])
+		return writeReceipt(view, id, (i) => {
+			const next = {
+				...i,
+				last_source: "manual_edit" as const,
+				previous: null,
+				rev: i.rev + 1,
+				...(body.approve === true && { decided_at: now, status: "approved" }),
+			} as ReceiptItemView;
+			if (typeof body.text === "string" && "text" in next)
+				next.text = body.text;
+			if (typeof body.phrase === "string" && "phrase" in next)
+				next.phrase = body.phrase;
+			if (Array.isArray(body.rows) && next.block === "demographics")
+				next.rows = next.rows.map((row) => ({
+					...row,
+					value: String(
+						(body.rows as { key: string; value: string }[]).find(
+							(b) => b.key === row.key,
+						)?.value ?? row.value,
+					),
+				}));
+			return next;
+		});
+	return undefined;
 }
 
 const refused = () => new TypeError("The portal preview sends nothing.");
@@ -112,9 +353,8 @@ export function previewAnswer(
 	body: Record<string, unknown>,
 ): unknown {
 	const read = (key: unknown[]) => client.getQueryData(key);
-	const draft = read(["verify", "artifact_by_id", PREVIEW_ARTIFACT_ID]) as
-		| Record<string, unknown>
-		| undefined;
+	const receipt = read(RECEIPT_KEY) as ReceiptView | undefined;
+	const receiptPath = `/verify/receipt/${PREVIEW_CONVERSATION_ID}`;
 	const project = `/participant/projects/${projectId}`;
 	const conversation = `${project}/conversations/${PREVIEW_CONVERSATION_ID}`;
 	if (method === "get") {
@@ -142,11 +382,7 @@ export function previewAnswer(
 				"conversation_artifacts",
 				PREVIEW_CONVERSATION_ID,
 			],
-			[`/verify/artifact/${PREVIEW_ARTIFACT_ID}`]: [
-				"verify",
-				"artifact_by_id",
-				PREVIEW_ARTIFACT_ID,
-			],
+			[receiptPath]: RECEIPT_KEY,
 		};
 		return reads[path] ? read(reads[path]) : undefined;
 	}
@@ -158,15 +394,8 @@ export function previewAnswer(
 			projectId,
 			PREVIEW_CONVERSATION_ID,
 		]);
-	// A Verify draft for the chosen topic: the dashboard's example or tried result.
-	if (method === "post" && path === "/verify/generate" && draft) {
-		const topics = body.topic_list;
-		const key = Array.isArray(topics) ? String(topics[0] ?? "") : "";
-		return { artifact_list: [{ ...draft, key }] };
-	}
-	// Approving or revising the draft: it comes back as sent, saved nowhere.
-	if (method === "put" && path === `/verify/artifact/${PREVIEW_ARTIFACT_ID}`)
-		return draft && { ...draft, approved_at: body.approvedAt ?? null };
+	if (receipt && path.startsWith(receiptPath))
+		return receiptAnswer(receipt, method, path.slice(receiptPath.length), body);
 	// Asking for the report by email on the thank-you page.
 	if (method === "post" && path === "/participant/report/subscribe") return {};
 	return undefined;
@@ -175,7 +404,7 @@ export function previewAnswer(
 /**
  * Answers the portal's own API requests from the preview's fixtures, inside the frame
  * (ECHO-1062): the API client gets an adapter that never sends, so the host can press
- * Continue, start a Verify draft and approve it, and nothing leaves the frame. A request
+ * Continue, check the Verify cards and edit them, and nothing leaves the frame. A request
  * the fixtures do not answer is refused, as lockDown refuses every real one. Returns the
  * undo, for a test or an unmount.
  */

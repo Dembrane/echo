@@ -1,5 +1,7 @@
 import { expect, test } from "bun:test";
 import { DEFAULT_TOPICS, defaultTopicPrompt } from "../src/defaults";
+import { newPopcornItem } from "../src/receipt/model";
+import { receiptBlockSystem, receiptBlockText, receiptReviseSystem } from "../src/receipt/service";
 import { audienceOf, generationInput, keyTermList, revisionSystem, selected } from "../src/service";
 
 // ECHO-1052: the rendered Verify prompts, per built-in topic and language, with the project
@@ -112,4 +114,75 @@ test("nothing selected means the table check alone; a selection is kept", () => 
   expect(selected("", topics)).toEqual(["agreements"]);
   expect(selected("gone-custom-topic", topics)).toEqual(["agreements"]);
   expect(selected("heard, actions", topics)).toEqual(["heard", "actions"]);
+});
+
+// ── the receipt's prompts (portal-receipt spec, 3.6) ──────────────────
+
+const blockInput = (block: "title" | "summary" | "demographics" | "popcorns") => ({
+  project: project("nl"),
+  block,
+  tier: "fast" as const,
+  prompt: block === "summary" ? "List the agreements." : "",
+  kinds: ["need", "idea"] as const,
+  fields: [{ key: "age", label: "Leeftijd" }],
+  locked: [] as { id: string; phrase: string }[],
+  open: [] as { id: string; phrase: string }[],
+});
+
+for (const block of ["title", "summary", "demographics", "popcorns"] as const)
+  test(`the receipt ${block} prompt renders, in English, answering in the project language`, () => {
+    const system = receiptBlockSystem({ ...blockInput(block), kinds: ["need", "idea"] });
+    expect(system).toMatchSnapshot();
+    expect(system).toContain("Project language: nl");
+    expect(system).toContain('JSON field names and the values of "kind" stay in English.');
+    expect(system).toContain("<key_terms>\nLindenpad, Lindenwijk\n</key_terms>");
+    expect(system).not.toContain("Draft for this table to correct.");
+    expect(system).not.toContain("—");
+    expect(system).not.toMatch(/Participant (name|email)/);
+  });
+
+test("the popcorn prompt lists locked and open popcorns, and says read-aloud is not a moment", () => {
+  const first = receiptBlockSystem({ ...blockInput("popcorns"), kinds: ["need"] });
+  expect(first).not.toContain("Already checked or on screen");
+  expect(first).not.toContain("That speech is not a new moment.");
+  expect(first).toContain("Return at most 8 items");
+  const later = receiptBlockSystem({
+    ...blockInput("popcorns"),
+    kinds: ["need"],
+    tier: "pro",
+    locked: [{ id: "p1", phrase: "Shade" }],
+    open: [{ id: "p2", phrase: "Bins" }],
+  });
+  expect(later).toContain(
+    "Already checked or on screen: do not repeat or rephrase these.\n- p1: Shade",
+  );
+  expect(later).toContain('return it with "replaces" set to its id.\n- p2: Bins');
+  expect(later).toContain("That speech is not a new moment.");
+  expect(later).not.toContain("Return at most 8 items");
+});
+
+test("the rewrite prompt names when the card appeared and each clip's window", () => {
+  const system = receiptReviseSystem({
+    project: { ...project("en"), anonymize_transcripts: true },
+    item: newPopcornItem("p1", { phrase: "Shade", kind: "need", quote: null }, 1, "ai_fast", "t"),
+    transcript: "We need more benches along the Lindenpad.",
+    feedback: "[2026-12-01T10:01:00.000Z] Make it trees, not roofs.",
+    clips: [{ from: "2026-12-01T10:00:30.000Z", until: "2026-12-01T10:01:30.000Z" }],
+    cardShownAt: "2026-12-01T10:00:50.000Z",
+    kinds: ["need", "idea"],
+  });
+  expect(system).toMatchSnapshot();
+  expect(system).toContain("The card appeared on screen at 2026-12-01T10:00:50.000Z.");
+  expect(system).toContain("- from 2026-12-01T10:00:30.000Z to 2026-12-01T10:01:30.000Z");
+  expect(system).toContain("need: Shade");
+  expect(system).toContain("PII Redaction (MANDATORY)");
+});
+
+test("the block text says what audio is attached", () => {
+  expect(receiptBlockText("", [])).toBe(
+    "Conversation transcript:\nNo transcript available.\n\nAudio attachments: None.",
+  );
+  expect(receiptBlockText("t", [{ id: "c1", timestamp: "2026-12-01 10:00:00+00" }])).toContain(
+    "- chunk_id=c1 timestamp=2026-12-01T10:00:00.000Z",
+  );
 });

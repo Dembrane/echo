@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /** jsdom has no MediaRecorder and no Audio playback. The hook module reads
  * MediaRecorder at import time, so both fakes have to exist before the import
@@ -8,7 +8,12 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 const { getUserMedia, recorderFailure } = vi.hoisted(() => {
 	// lets a test simulate an unsupported-mimeType constructor throw (Safari)
 	// or a start() that throws after the ref was already assigned
-	const recorderFailure = { failNextConstruct: false, failNextStart: false };
+	// chunkBytes: what each stopped recorder hands over (0: nothing, a suspicious chunk)
+	const recorderFailure = {
+		chunkBytes: 0,
+		failNextConstruct: false,
+		failNextStart: false,
+	};
 
 	class FakeMediaRecorder {
 		static isTypeSupported = () => true;
@@ -37,6 +42,10 @@ const { getUserMedia, recorderFailure } = vi.hoisted(() => {
 				throw new DOMException("recorder is inactive", "InvalidStateError");
 			}
 			this.state = "inactive";
+			if (recorderFailure.chunkBytes > 0)
+				this.ondataavailable?.({
+					data: new Blob([new Uint8Array(recorderFailure.chunkBytes)]),
+				});
 			// browsers fire onstop asynchronously, after the caller has swapped
 			// in the next recorder
 			queueMicrotask(() => this.onstop?.());
@@ -82,6 +91,7 @@ beforeEach(() => {
 	getUserMedia.mockReset();
 	recorderFailure.failNextConstruct = false;
 	recorderFailure.failNextStart = false;
+	recorderFailure.chunkBytes = 0;
 });
 
 afterEach(() => {
@@ -310,4 +320,116 @@ it("reports an interruption when a chunk restart fails", async () => {
 	expect(result.current.isRecording).toBe(false);
 	vi.useRealTimers();
 	consoleError.mockRestore();
+});
+
+describe("flushChunk", () => {
+	// Recording with fake timers, every chunk 2 KB so none reads as an interruption.
+	const startRecorder = async () => {
+		vi.useFakeTimers();
+		recorderFailure.chunkBytes = 2048;
+		getUserMedia.mockResolvedValue(fakeStream);
+		const onChunk = vi.fn();
+		const hook = renderHook(() => useChunkedAudioRecorder({ onChunk }));
+		await act(async () => {
+			await hook.result.current.startRecording();
+		});
+		return { onChunk, result: hook.result };
+	};
+
+	const advance = async (ms: number) => {
+		await act(async () => {
+			await vi.advanceTimersByTimeAsync(ms);
+		});
+	};
+
+	afterEach(() => {
+		vi.useRealTimers();
+	});
+
+	it("cuts one chunk mid-chunk, restarts, and the next timer cut is a full interval later", async () => {
+		const { onChunk, result } = await startRecorder();
+		await advance(10_000);
+
+		let flushed: Promise<boolean> = Promise.resolve(false);
+		act(() => {
+			flushed = result.current.flushChunk();
+		});
+		await advance(0);
+		expect(await flushed).toBe(true);
+		expect(onChunk).toHaveBeenCalledTimes(1);
+
+		// the old timer would have cut at 30 s; the restarted one cuts at 40 s
+		await advance(29_000);
+		expect(onChunk).toHaveBeenCalledTimes(1);
+		await advance(1_000);
+		expect(onChunk).toHaveBeenCalledTimes(2);
+
+		act(() => result.current.stopRecording());
+	});
+
+	it("waits until a chunk is 2 s old before cutting it", async () => {
+		const { onChunk, result } = await startRecorder();
+		await advance(30_000);
+		expect(onChunk).toHaveBeenCalledTimes(1);
+		await advance(500);
+
+		let settled = false;
+		act(() => {
+			result.current.flushChunk().then(() => {
+				settled = true;
+			});
+		});
+		await advance(1_499);
+		expect(onChunk).toHaveBeenCalledTimes(1);
+		expect(settled).toBe(false);
+
+		await advance(1);
+		expect(onChunk).toHaveBeenCalledTimes(2);
+		expect(settled).toBe(true);
+
+		act(() => result.current.stopRecording());
+	});
+
+	it("makes one cut for two flushes in a row, and both resolve true", async () => {
+		const { onChunk, result } = await startRecorder();
+		await advance(10_000);
+
+		let first: Promise<boolean> = Promise.resolve(false);
+		let second: Promise<boolean> = Promise.resolve(false);
+		act(() => {
+			first = result.current.flushChunk();
+			second = result.current.flushChunk();
+		});
+		await advance(0);
+		expect(await first).toBe(true);
+		expect(await second).toBe(true);
+		expect(onChunk).toHaveBeenCalledTimes(1);
+
+		act(() => result.current.stopRecording());
+	});
+
+	it("resolves false and emits nothing while not recording", async () => {
+		const onChunk = vi.fn();
+		const { result } = renderHook(() => useChunkedAudioRecorder({ onChunk }));
+
+		await expect(result.current.flushChunk()).resolves.toBe(false);
+		expect(onChunk).not.toHaveBeenCalled();
+	});
+
+	it("emits one chunk and settles the waiter when stopRecording follows at once", async () => {
+		const { onChunk, result } = await startRecorder();
+		await advance(10_000);
+
+		let flushed: Promise<boolean> = Promise.resolve(false);
+		act(() => {
+			flushed = result.current.flushChunk();
+			result.current.stopRecording();
+		});
+		await advance(0);
+		expect(await flushed).toBe(true);
+		expect(onChunk).toHaveBeenCalledTimes(1);
+
+		await advance(60_000);
+		expect(onChunk).toHaveBeenCalledTimes(1);
+	});
 });

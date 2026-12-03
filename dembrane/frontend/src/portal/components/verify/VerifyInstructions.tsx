@@ -3,111 +3,85 @@ import { Box, Button, Group, Stack, Text } from "@mantine/core";
 import { ArrowRightIcon } from "@phosphor-icons/react";
 import { testId } from "@/lib/testUtils";
 
-type VerifyInstructionsProps = {
-	objectLabel: string;
-	isLoading?: boolean;
-	onNext: () => void;
-	buttonText?: string;
-	canProceed?: boolean;
-};
-
-const INSTRUCTIONS = [
+const RECEIPT_STEPS = [
 	{
-		key: "receive-artefact",
-		render: (objectLabel: string) => (
-			<Trans id="participant.verify.instructions.receive.artefact">
-				You'll soon get {objectLabel} to verify.
+		key: "cards",
+		text: () => (
+			<Trans id="participant.receipt.instructions.cards">
+				You will see what we heard, one card at a time.
 			</Trans>
 		),
 	},
 	{
-		key: "read-aloud",
-		render: (objectLabel: string) => (
-			<Trans id="participant.verify.instructions.read.aloud">
-				Once you receive the {objectLabel}, read it aloud and share out loud
-				what you want to change, if anything.
+		key: "read",
+		text: () => (
+			<Trans id="participant.receipt.instructions.read">
+				Read each card aloud together.
 			</Trans>
 		),
 	},
 	{
-		key: "revise-artefact",
-		render: (objectLabel: string) => (
-			<Trans id="participant.verify.instructions.revise.artefact">
-				Once you have discussed, hit "revise" to see the {objectLabel} change to
-				reflect your discussion.
+		key: "revise",
+		text: () => (
+			<Trans id="participant.receipt.instructions.revise">
+				If something should change, say it out loud, then tap Revise. You can
+				also edit it by typing.
 			</Trans>
 		),
 	},
 	{
-		key: "approve-artefact",
-		render: (objectLabel: string) => (
-			<Trans id="participant.verify.instructions.approve.artefact">
-				If you are happy with the {objectLabel} click "Approve" to show you feel
-				heard.
-			</Trans>
-		),
-	},
-	{
-		key: "approval-helps",
-		render: (_objectLabel: string) => (
-			<Trans id="participant.verify.instructions.approval.helps">
-				Your approval helps us understand what you really think!
+		key: "approve",
+		text: () => (
+			<Trans id="participant.receipt.instructions.approve">
+				If it is right, tap Looks right. Once you have checked enough, you can
+				finish the recording.
 			</Trans>
 		),
 	},
 ];
-export const VerifyInstructions = ({
-	objectLabel,
-	isLoading = false,
-	onNext,
-	canProceed = true,
-}: VerifyInstructionsProps) => {
-	return (
-		<Stack
-			gap="lg"
-			pt="xl"
-			className="h-full"
-			{...testId("portal-verify-instructions-container")}
-		>
-			<Stack gap="lg" className="flex-grow">
-				{INSTRUCTIONS.map((instruction, index) => (
-					<Group
-						key={instruction.key}
-						gap="md"
-						align="flex-start"
-						wrap="nowrap"
-					>
-						<Box
-							className={`flex h-10 w-10 flex-shrink-0 items-center justify-center ${
-								isLoading
-									? "bg-[var(--app-action-tint)] text-[var(--app-action)]"
-									: "bg-[var(--app-rule-color)]"
-							}`}
-						>
-							<Text size="md" c="inherit">
-								{index + 1}
-							</Text>
-						</Box>
-						<Text size="md" className="flex-1">
-							{instruction.render(objectLabel)}
-						</Text>
-					</Group>
-				))}
-			</Stack>
 
-			{/* Next button */}
-			<Button
-				size="lg"
-				variant="filled"
-				onClick={onNext}
-				className="w-full"
-				loading={isLoading}
-				disabled={isLoading || !canProceed}
-				rightSection={<ArrowRightIcon size={20} />}
-				{...testId("portal-verify-instructions-next-button")}
-			>
-				<Trans id="participant.verify.instructions.button.next">Continue</Trans>
-			</Button>
+/**
+ * The deck's first phase: four steps and "Start checking", which opens as soon as the
+ * first card is ready while the other cards are still being written.
+ */
+export const ReceiptInstructions = ({
+	canStart,
+	onStart,
+}: {
+	canStart: boolean;
+	onStart: () => void;
+}) => (
+	<Stack
+		gap="lg"
+		pt="xl"
+		className="h-full"
+		{...testId("portal-receipt-instructions")}
+	>
+		<Stack gap="lg" className="flex-grow">
+			{RECEIPT_STEPS.map((step, index) => (
+				<Group key={step.key} gap="md" align="flex-start" wrap="nowrap">
+					<Box className="flex h-10 w-10 flex-shrink-0 items-center justify-center bg-[var(--app-rule-color)]">
+						<Text size="md" c="inherit">
+							{index + 1}
+						</Text>
+					</Box>
+					<Text size="md" className="flex-1">
+						{step.text()}
+					</Text>
+				</Group>
+			))}
 		</Stack>
-	);
-};
+		<Button
+			size="lg"
+			variant="filled"
+			onClick={onStart}
+			className="sticky bottom-[var(--portal-footer-height,0px)] w-full"
+			loading={!canStart}
+			disabled={!canStart}
+			rightSection={<ArrowRightIcon size={20} weight="light" />}
+			{...testId("portal-receipt-start-button")}
+		>
+			<Trans id="participant.receipt.instructions.start">Start checking</Trans>
+		</Button>
+	</Stack>
+);

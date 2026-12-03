@@ -1792,6 +1792,197 @@ export const getVerificationArtefactById = async (
 	);
 };
 
+// ── The receipt (platform packages/verify/src/receipt/model.ts) ──────────────
+// Every receipt route answers the whole view; the cache keeps the one with the higher
+// `seq` (portal/components/verify/receiptRules.ts).
+
+export type ReceiptKind = "need" | "observation" | "idea" | "question" | "todo";
+export type ReceiptItemStatus = "pending" | "approved" | "dropped";
+export type ReceiptVersionSource =
+	| "ai_fast"
+	| "ai_pro"
+	| "voice_revise"
+	| "manual_edit";
+export type ReceiptDemographicRow = {
+	key: string;
+	label: string;
+	value: string;
+};
+export type ReceiptTextSnapshot = { text: string };
+export type ReceiptPopcornSnapshot = {
+	phrase: string;
+	kind: ReceiptKind;
+	quote: string | null;
+};
+export type ReceiptRowsSnapshot = { rows: ReceiptDemographicRow[] };
+
+type ReceiptItemViewBase = {
+	id: string;
+	status: ReceiptItemStatus;
+	/** Server time of the last approve or drop. */
+	decided_at: string | null;
+	/** Server time the portal took the item for display; a card renders only once set. */
+	shown_at: string | null;
+	/** Set while a voice rewrite runs; null once stale. */
+	revising_at: string | null;
+	/** Sent back with a decision, edit or rewrite; a different rev answers 409. */
+	rev: number;
+	last_source: ReceiptVersionSource;
+	/** The wording before the last change, only when that change was a voice rewrite. */
+	previous:
+		| ReceiptTextSnapshot
+		| ReceiptPopcornSnapshot
+		| ReceiptRowsSnapshot
+		| null;
+};
+
+export type ReceiptItemView =
+	| (ReceiptItemViewBase & { block: "title"; text: string })
+	| (ReceiptItemViewBase & {
+			block: "summary";
+			topic_key: string;
+			label: string;
+			text: string;
+	  })
+	| (ReceiptItemViewBase & {
+			block: "demographics";
+			rows: ReceiptDemographicRow[];
+	  })
+	| (ReceiptItemViewBase & {
+			block: "popcorn";
+			phrase: string;
+			kind: ReceiptKind;
+			quote: string | null;
+			/** 1 is the strongest. */
+			importance_rank: number;
+	  });
+
+export type ReceiptPlanEntry = {
+	/** "title", "summary:<topic_key>", "demographics", "popcorns". */
+	id: string;
+	block: "title" | "summary" | "demographics" | "popcorns";
+	topic_key?: string;
+	/** Summary: the topic's label in the project language. */
+	label?: string;
+};
+
+export type ReceiptUpgradeState = "running" | "done" | "skipped" | "failed";
+
+export type ReceiptView = {
+	artifact_id: string;
+	conversation_id: string;
+	/** +1 on every write: the higher one is newer. */
+	seq: number;
+	plan: ReceiptPlanEntry[];
+	/** Plan ids written at least once. */
+	blocks: string[];
+	/** Deck order. */
+	items: ReceiptItemView[];
+	upgrade: { state: ReceiptUpgradeState | null; due: boolean };
+	finish_unlocked: boolean;
+	title_max: 60;
+	landscape_status: string | null;
+};
+
+export type ReceiptItemEditBody = {
+	rev: number;
+	/** Title or summary. */
+	text?: string;
+	/** Popcorn. */
+	phrase?: string;
+	/** Who took part: the item's own keys. */
+	rows?: { key: string; value: string }[];
+	/** Also approve, in the same write. */
+	approve?: boolean;
+};
+
+const receiptPath = (conversationId: string) =>
+	`/verify/receipt/${conversationId}`;
+const receiptItemPath = (conversationId: string, itemId: string) =>
+	`${receiptPath(conversationId)}/items/${encodeURIComponent(itemId)}`;
+
+/** The receipt, created when there is none. Never resets an existing one. */
+export const startReceipt = (conversationId: string) =>
+	apiNoAuth.post<unknown, ReceiptView>(
+		`${receiptPath(conversationId)}/start`,
+		undefined,
+		participantTokenConfig(conversationId),
+	);
+
+/** 404 verify.receipt_not_found when there is none yet. */
+export const getReceipt = (conversationId: string) =>
+	apiNoAuth.get<unknown, ReceiptView>(
+		receiptPath(conversationId),
+		participantTokenConfig(conversationId),
+	);
+
+/** The fast pass for one plan entry; the server skips it when nothing needs writing. */
+/** A stalled model call fails into the retry UI instead of hanging. */
+const RECEIPT_MODEL_TIMEOUT_MS = 90_000;
+
+export const generateReceiptBlock = (conversationId: string, blockId: string) =>
+	apiNoAuth.post<unknown, ReceiptView>(
+		`${receiptPath(conversationId)}/blocks/${encodeURIComponent(blockId)}/generate`,
+		undefined,
+		{
+			timeout: RECEIPT_MODEL_TIMEOUT_MS,
+			...participantTokenConfig(conversationId),
+		},
+	);
+
+/** The stronger popcorn pass, when the view says `upgrade.due`. */
+export const upgradeReceiptPopcorns = (conversationId: string) =>
+	apiNoAuth.post<unknown, ReceiptView>(
+		`${receiptPath(conversationId)}/popcorns/upgrade`,
+		undefined,
+		participantTokenConfig(conversationId),
+	);
+
+/** Stamps `shown_at` on one to three items. */
+export const markReceiptSeen = (conversationId: string, ids: string[]) =>
+	apiNoAuth.post<unknown, ReceiptView>(
+		`${receiptPath(conversationId)}/seen`,
+		{ ids },
+		participantTokenConfig(conversationId),
+	);
+
+export const decideReceiptItem = (
+	conversationId: string,
+	itemId: string,
+	body: { status: ReceiptItemStatus; rev: number },
+) =>
+	apiNoAuth.post<unknown, ReceiptView>(
+		`${receiptItemPath(conversationId, itemId)}/decision`,
+		body,
+		participantTokenConfig(conversationId),
+	);
+
+export const editReceiptItem = (
+	conversationId: string,
+	itemId: string,
+	body: ReceiptItemEditBody,
+) =>
+	apiNoAuth.put<unknown, ReceiptView>(
+		receiptItemPath(conversationId, itemId),
+		body,
+		participantTokenConfig(conversationId),
+	);
+
+/** A voice rewrite: `card_shown_at` and `until` are on the portal's clock, as ISO strings. */
+export const reviseReceiptItem = (
+	conversationId: string,
+	itemId: string,
+	body: { card_shown_at: string; until: string; rev: number },
+) =>
+	apiNoAuth.post<unknown, ReceiptView>(
+		`${receiptItemPath(conversationId, itemId)}/revise`,
+		body,
+		{
+			timeout: RECEIPT_MODEL_TIMEOUT_MS,
+			...participantTokenConfig(conversationId),
+		},
+	);
+
 export const unsubscribeParticipant = async (
 	projectId: string,
 	token: string,

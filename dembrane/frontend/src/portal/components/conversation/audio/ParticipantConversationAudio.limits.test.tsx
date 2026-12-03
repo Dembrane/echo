@@ -15,7 +15,9 @@ const state = vi.hoisted(() => ({
 	chunks: [] as unknown[],
 	isRecording: false,
 	navigate: vi.fn(),
-	onChunkAccepted: undefined as (() => void) | undefined,
+	onChunkAccepted: undefined as
+		| ((variables: { timestamp: string }) => void)
+		| undefined,
 	onRecordingInterrupted: undefined as (() => void) | undefined,
 	onRecordingStop: undefined as
 		| ((r: string, accepted: boolean) => void)
@@ -55,7 +57,7 @@ vi.mock("@/portal/hooks/useParticipantProjectById", () => ({
 }));
 vi.mock("./hooks/useUploadConversationChunk", () => ({
 	useUploadConversationChunk: (options: {
-		onChunkAccepted?: () => void;
+		onChunkAccepted?: (variables: { timestamp: string }) => void;
 		onRecordingStop?: (r: string, accepted: boolean) => void;
 	}) => {
 		state.onChunkAccepted = options.onChunkAccepted;
@@ -93,6 +95,7 @@ vi.mock("./hooks/useS3ConnectivityCheck", () => ({
 }));
 vi.mock("../../verify/hooks", () => ({
 	useConversationArtefacts: () => ({ data: [] }),
+	useReceipt: () => ({ data: null }),
 }));
 vi.mock("@/components/project/useProjectSharingLink", () => ({
 	useProjectSharingLink: () => "",
@@ -280,7 +283,7 @@ it("keeps the wrap-up when a chunk was kept here before the refusal", async () =
 	state.isRecording = true;
 	renderPage();
 
-	act(() => state.onChunkAccepted?.());
+	act(() => state.onChunkAccepted?.({ timestamp: "2026-12-03T10:00:00.000Z" }));
 	act(() => state.onRecordingStop?.("ai_budget", false));
 
 	expect(
@@ -328,7 +331,9 @@ it("with only Verify on, the button says Verify and goes straight to Verify", ()
 	expect(button?.textContent).toBe("Verify");
 	expect(button?.getAttribute("data-mode")).toBe("verify");
 	act(() => button?.click());
-	expect(state.navigate).toHaveBeenCalledWith("/p-1/conversation/c-1/verify");
+	expect(state.navigate).toHaveBeenCalledWith("/p-1/conversation/c-1/verify", {
+		state: { fresh: true },
+	});
 });
 
 it("with only Explore on, the button says Explore and asks for a question at once", () => {

@@ -24,18 +24,14 @@ import {
 } from "@/portal/components/conversation/queries";
 import { useParticipantProjectById } from "@/portal/hooks/useParticipantProjectById";
 import { AiUnavailableText } from "../../AiUnavailable";
-import { useConversationArtefacts } from "../../verify/hooks";
+import { useConversationArtefacts, useReceipt } from "../../verify/hooks";
+import { finishUnlocked } from "../../verify/receiptRules";
 import { VerifiedArtefactsList } from "../../verify/VerifiedArtefactsList";
 import { ConversationMessages } from "../ConversationMessages";
+import type { AudioOutletContext } from "./outletContext";
 import { ParticipantEchoMessages } from "./ParticipantEchoMessages";
 
 const VERIFICATION_BANNER_THRESHOLD_SECONDS = 60;
-
-type OutletContextType = {
-	/** From the recording screen's liveness ping. */
-	connectionHealthy?: boolean;
-	recordingTime: number;
-};
 
 export const ParticipantConversationAudioContent = () => {
 	const echoRef = useRef(false);
@@ -45,7 +41,7 @@ export const ParticipantConversationAudioContent = () => {
 	const { projectId, conversationId } = useParams();
 	const [searchParams, setSearchParams] = useSearchParams();
 	const { connectionHealthy, recordingTime } =
-		useOutletContext<OutletContextType>();
+		useOutletContext<AudioOutletContext>();
 	const projectQuery = useParticipantProjectById(projectId ?? "");
 	const conversationQuery = useConversationQuery(projectId, conversationId);
 	const [_isRefineDisabled, _setIsRefineDisabled, removeValue] =
@@ -55,11 +51,17 @@ export const ParticipantConversationAudioContent = () => {
 		});
 
 	const artefactsQuery = useConversationArtefacts(conversationId);
-	const hasApprovedArtefacts = (artefactsQuery.data?.length ?? 0) > 0;
+	const receiptQuery = useReceipt(
+		conversationId,
+		!!projectQuery.data?.is_verify_enabled,
+	);
+	const verified =
+		(artefactsQuery.data ?? []).some((a) => a.key !== "receipt") ||
+		finishUnlocked(receiptQuery.data);
 	const showVerificationBanner =
 		!!projectQuery.data?.is_verify_on_finish_enabled &&
 		!!projectQuery.data?.is_verify_enabled &&
-		!hasApprovedArtefacts &&
+		!verified &&
 		recordingTime >= VERIFICATION_BANNER_THRESHOLD_SECONDS;
 
 	const aiUnavailable = projectQuery.data?.is_ai_available === false;
@@ -167,6 +169,7 @@ export const ParticipantConversationAudioContent = () => {
 					<Paper
 						component={Link}
 						to="verify"
+						state={{ fresh: true }}
 						p="md"
 						my="md"
 						style={{ textDecoration: "none" }}

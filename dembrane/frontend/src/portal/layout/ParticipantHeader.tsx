@@ -3,7 +3,7 @@ import { Trans } from "@lingui/react/macro";
 import { ActionIcon, Box, Button, Group } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { ArrowLeftIcon, GearSixIcon, QrCodeIcon } from "@phosphor-icons/react";
-import { useLocation, useParams, useSearchParams } from "react-router";
+import { useLocation, useParams } from "react-router";
 import useSessionStorageState from "use-session-storage-state";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { testId } from "@/lib/testUtils";
@@ -23,18 +23,10 @@ export const ParticipantHeader = () => {
 		useDisclosure(false);
 	const [shareOpened, { open: openShare, close: closeShare }] =
 		useDisclosure(false);
-	const [searchParams] = useSearchParams();
 	const projectQuery = useParticipantProjectById(projectId ?? "");
 
-	const showInstructions = searchParams.get("instructions") === "true";
 	const showBackButton =
-		(pathname.includes("/verify") || pathname.includes("/refine")) &&
-		!pathname.includes("/verify/approve") &&
-		!showInstructions;
-	const showCancelButton =
-		pathname.includes("/verify") &&
-		!pathname.includes("/verify/approve") &&
-		showInstructions;
+		pathname.includes("/verify") || pathname.includes("/refine");
 	const hideHeaderActions =
 		pathname.includes("start") || pathname.includes("finish");
 	const hideHeader = pathname.includes("start");
@@ -44,12 +36,6 @@ export const ParticipantHeader = () => {
 	}
 
 	const handleBack = () => {
-		if (projectId && conversationId) {
-			navigate(`/${projectId}/conversation/${conversationId}`);
-		}
-	};
-
-	const handleCancel = () => {
 		if (projectId && conversationId) {
 			navigate(`/${projectId}/conversation/${conversationId}`);
 		}
@@ -92,19 +78,6 @@ export const ParticipantHeader = () => {
 								{...testId("portal-header-back-button")}
 							>
 								<Trans id="participant.button.back">Back</Trans>
-							</Button>
-						) : showCancelButton ? (
-							<Button
-								size="md"
-								variant="subtle"
-								color="gray"
-								px={0}
-								onClick={handleCancel}
-								{...testId("portal-header-cancel-button")}
-							>
-								<Trans id="participant.concrete.instructions.button.cancel">
-									Cancel
-								</Trans>
 							</Button>
 						) : (
 							<Logo h="36px" />

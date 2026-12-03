@@ -169,7 +169,7 @@ msgid "error.project.participant_email_off"
 msgstr "Запитувати в учасників їхню електронну пошту зараз неможливо."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:142
+#: src/lib/errors/messages/project.ts:147
 msgid "error.project.share_role_cannot_access"
 msgstr "Учасники з доступом до білінгу не можуть відкривати проєкти. Спочатку призначте їм іншу роль."
 
@@ -182,6 +182,11 @@ msgstr "Учасники з доступом до білінгу не можут
 #: src/lib/errors/messages/canvas.ts:18
 msgid "error.canvas.feature_off"
 msgstr "Полотна не ввімкнено для цього проєкту."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/project.ts:119
+msgid "error.project.receipt_template_invalid"
+msgstr "Перевірте налаштування підсумку. Увімкніть хоча б одну частину, додайте поле до «Хто брав участь» і виберіть тип моменту."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/field.ts:5
@@ -259,7 +264,7 @@ msgid "error.document.field_text_invalid"
 msgstr "Введіть текст для «{label}»."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:128
+#: src/lib/errors/messages/project.ts:133
 msgid "error.project.share_needs_private"
 msgstr "Усі в робочому просторі вже бачать цей проєкт. Зробіть його приватним, щоб поділитися з окремими людьми."
 
@@ -494,12 +499,12 @@ msgid "error.project.legal_basis_admin_only"
 msgstr "Лише адміністратори робочого простору можуть змінювати правову основу цього проєкту."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:157
+#: src/lib/errors/messages/project.ts:162
 msgid "error.project.visibility_admin_only"
 msgstr "Лише адміністратори робочого простору можуть змінювати видимість цього проєкту."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:124
+#: src/lib/errors/messages/project.ts:129
 msgid "error.project.share_admin_only"
 msgstr "Лише адміністратори робочого простору можуть ділитися проєктами."
 
@@ -619,7 +624,7 @@ msgid "error.project.move_none_selected"
 msgstr "Виберіть принаймні один проєкт для переміщення."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:147
+#: src/lib/errors/messages/project.ts:152
 msgid "error.project.sharing_tier_required"
 msgstr "Для надання доступу до приватного проєкту потрібен тариф {tier} або вище."
 
@@ -679,7 +684,7 @@ msgid "error.internal.unexpected"
 msgstr "Щось пішло не так із нашого боку. Спробуйте ще раз за мить."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:119
+#: src/lib/errors/messages/project.ts:124
 msgid "error.project.setup_suggestions_unavailable"
 msgstr "Пропозиції зараз недоступні. Ви можете продовжити без них."
 
@@ -704,7 +709,7 @@ msgid "error.account.credentials_invalid"
 msgstr "Цей пароль неправильний. Перевірте його та спробуйте ще раз."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:152
+#: src/lib/errors/messages/project.ts:157
 msgid "error.project.template_unknown"
 msgstr "Такого шаблону проєкту немає. Перезавантажте сторінку й оберіть ще раз."
 
@@ -862,6 +867,11 @@ msgstr "Це полотно більше не оновлюється. Створ
 #: src/lib/errors/messages/canvas.ts:31
 msgid "error.canvas.just_refreshed"
 msgstr "Це полотно щойно оновилося. Зачекайте хвилинку, перш ніж оновлювати його знову."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts:32
+msgid "error.verify.receipt_item_changed"
+msgstr "Ця картка тим часом змінилася. Перевірте її ще раз."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/chat.ts:31
@@ -1114,7 +1124,7 @@ msgid "error.member.not_in_workspace"
 msgstr "Ця людина не є учасником цього робочого простору. Оновіть сторінку, щоб переглянути актуальний список."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:137
+#: src/lib/errors/messages/project.ts:142
 msgid "error.project.share_not_member"
 msgstr "Цієї людини ще немає в робочому просторі. Спочатку запросіть її до нього."
 
@@ -1169,7 +1179,7 @@ msgid "error.project.no_transcripts"
 msgstr "У цьому проєкті ще немає транскриптів."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:133
+#: src/lib/errors/messages/project.ts:138
 msgid "error.project.share_not_found"
 msgstr "Цей проєкт більше не надано у спільний доступ цій людині."
 
@@ -1459,6 +1469,11 @@ msgid "error.canvas.not_found"
 msgstr "Не вдалося знайти це полотно. Можливо, його було видалено."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts:36
+msgid "error.verify.receipt_item_not_found"
+msgstr "Не вдалося знайти цю картку. Можливо, її вже видалено."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent.ts:33
 msgid "error.agent.run_not_found"
 msgstr "Не вдалося знайти цей запуск чату. Оновіть сторінку та спробуйте ще раз."
@@ -1589,12 +1604,12 @@ msgid "error.support.ticket_not_found"
 msgstr "Ми не змогли знайти цей запит. Можливо, його видалили або ви не маєте до нього доступу."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/verify.ts:32
+#: src/lib/errors/messages/verify.ts:48
 msgid "error.verify.topic_unknown"
 msgstr "Не вдалося знайти цю тему. Поверніться назад і виберіть іншу."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/verify.ts:28
+#: src/lib/errors/messages/verify.ts:44
 msgid "error.verify.topic_not_found"
 msgstr "Не вдалося знайти цю тему. Можливо, її було видалено."
 
@@ -1622,6 +1637,11 @@ msgstr "Не вдалося знайти цей робочий простір. �
 #: src/lib/errors/messages/verify.ts:5
 msgid "error.verify.artifact_not_found"
 msgstr "Не вдалося знайти цей елемент. Можливо, його було видалено."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts:40
+msgid "error.verify.receipt_not_found"
+msgstr "Не вдалося знайти те, що ви перевіряли. Поверніться назад і спробуйте ще раз."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/map.ts:13
@@ -1707,6 +1727,11 @@ msgstr "Не вдалося визначити вартість місця. Сп
 #: src/lib/errors/messages/verify.ts:9
 msgid "error.verify.generation_failed"
 msgstr "Не вдалося згенерувати це просто зараз. Спробуйте ще раз."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts:28
+msgid "error.verify.receipt_block_unknown"
+msgstr "Не вдалося записати цю частину. Спробуйте ще раз."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/training.ts:25

@@ -12,14 +12,9 @@ const RefineSelection = createLazyNamedRoute(
 	() => openLaterScreen("refine"),
 	"RefineSelection",
 );
-const Verify = createLazyNamedRoute(() => openLaterScreen("verify"), "Verify");
-const VerifySelection = createLazyNamedRoute(
-	() => openLaterScreen("verifySelection"),
-	"VerifySelection",
-);
-const VerifyArtefact = createLazyNamedRoute(
-	() => openLaterScreen("verifyArtefact"),
-	"VerifyArtefact",
+const ReceiptDeck = createLazyNamedRoute(
+	() => openLaterScreen("receiptDeck"),
+	"ReceiptDeck",
 );
 const ParticipantPostConversation = createLazyNamedRoute(
 	() => openLaterScreen("finish"),
@@ -71,15 +66,15 @@ export const participantRoutes: RouteObject[] = [
 					{
 						children: [
 							{
-								element: <VerifySelection />,
+								element: <ReceiptDeck />,
 								index: true,
 							},
 							{
-								element: <VerifyArtefact />,
+								// The old approve screen's address, from portal bundles still open.
+								element: <Navigate to=".." replace />,
 								path: "approve",
 							},
 						],
-						element: <Verify />,
 						path: "verify",
 					},
 				],

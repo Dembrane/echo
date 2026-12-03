@@ -2,8 +2,8 @@
 import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
 import { MantineProvider } from "@mantine/core";
-import { cleanup, render, screen } from "@testing-library/react";
-import { MemoryRouter, Outlet, Route, Routes } from "react-router";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { MemoryRouter, Outlet, Route, Routes, useLocation } from "react-router";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import {
 	clearAllParticipantTokens,
@@ -14,6 +14,7 @@ import {
 import { ParticipantConversationAudioContent } from "./ParticipantConversationAudioContent";
 
 const state = vi.hoisted(() => ({
+	artefacts: [] as { key: string }[],
 	chatOptions: undefined as
 		| {
 				headers?: Record<string, string>;
@@ -22,6 +23,7 @@ const state = vi.hoisted(() => ({
 		| undefined,
 	echoError: undefined as Error | undefined,
 	project: {} as Record<string, unknown>,
+	receipt: null as { finish_unlocked: boolean } | null,
 }));
 
 vi.mock("@ai-sdk/react", () => ({
@@ -55,7 +57,8 @@ vi.mock("@/portal/hooks/useParticipantProjectById", () => ({
 	}),
 }));
 vi.mock("../../verify/hooks", () => ({
-	useConversationArtefacts: () => ({ data: [] }),
+	useConversationArtefacts: () => ({ data: state.artefacts }),
+	useReceipt: () => ({ data: state.receipt }),
 }));
 vi.mock("../../verify/VerifiedArtefactsList", () => ({
 	VerifiedArtefactsList: () => null,
@@ -91,7 +94,13 @@ afterEach(() => {
 	state.chatOptions = undefined;
 	state.echoError = undefined;
 	state.project = {};
+	state.artefacts = [];
+	state.receipt = null;
 });
+
+const VerifyStub = () => (
+	<div data-testid="verify-state">{JSON.stringify(useLocation().state)}</div>
+);
 
 const renderPage = () =>
 	render(
@@ -106,6 +115,7 @@ const renderPage = () =>
 							}
 						>
 							<Route index element={<ParticipantConversationAudioContent />} />
+							<Route path="verify" element={<VerifyStub />} />
 						</Route>
 					</Routes>
 				</MemoryRouter>
@@ -168,4 +178,32 @@ it("clears the stored token when Explore fails with participant.token_invalid", 
 		new Error(JSON.stringify({ code: "participant.token_invalid" })),
 	);
 	expect(getParticipantToken("c-1")).toBeNull();
+});
+
+it("opens Verify fresh from the banner", () => {
+	renderPage();
+	fireEvent.click(screen.getByText("Verification required"));
+	expect(screen.getByTestId("verify-state").textContent).toBe(
+		JSON.stringify({ fresh: true }),
+	);
+});
+
+it("keeps the banner while the receipt has not unlocked finishing", () => {
+	state.artefacts = [{ key: "receipt" }];
+	state.receipt = { finish_unlocked: false };
+	renderPage();
+	expect(screen.getByText("Verification required")).toBeTruthy();
+});
+
+it("drops the banner once the receipt unlocks finishing", () => {
+	state.artefacts = [{ key: "receipt" }];
+	state.receipt = { finish_unlocked: true };
+	renderPage();
+	expect(screen.queryByText("Verification required")).toBeNull();
+});
+
+it("drops the banner when an approved outcome exists", () => {
+	state.artefacts = [{ key: "topic-1" }];
+	renderPage();
+	expect(screen.queryByText("Verification required")).toBeNull();
 });

@@ -67,21 +67,14 @@ for (const lang of ["en-US", "nl-NL"]) {
 		await shot("choice-both-focus");
 		expect(await noSideScroll(page)).toBe(true);
 
-		await open(page, "picker", lang);
+		// Verify: the deck, one card at a time, opened on a summary card.
+		await open(page, "deck", lang);
+		await expect(page.getByTestId("portal-receipt-card-summary")).toBeVisible();
 		await expect(
-			page.getByTestId("portal-verify-topic-agreements"),
-		).toBeVisible();
-		await page.getByTestId("portal-verify-topic-heard").click();
-		await expect(page.getByTestId("portal-verify-topic-heard")).toHaveAttribute(
-			"aria-pressed",
-			"true",
-		);
-		await expect(
-			page.getByTestId("portal-verify-selection-next-button"),
-		).toBeEnabled();
-		await page.mouse.move(0, 0);
+			page.getByTestId("portal-receipt-card-summary"),
+		).toHaveAttribute("data-item", "summary:agreements");
 		await page.waitForTimeout(300);
-		await shot("picker");
+		await shot("deck");
 		expect(await noSideScroll(page)).toBe(true);
 
 		await open(page, "reminder", lang);

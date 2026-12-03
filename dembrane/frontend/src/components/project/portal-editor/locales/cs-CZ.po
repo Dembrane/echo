@@ -24,6 +24,15 @@ msgstr ""
 #~ msgid "dashboard.dembrane.concrete.beta"
 #~ msgstr "Beta"
 
+#. js-lingui-explicit-id
+#: src/components/project/portal-editor/sections/verify.tsx:194
+#~ msgid "dashboard.dembrane.feature.verify.topic.select"
+#~ msgstr "Select which topics participants can use for \"Verify\"."
+
+#: src/components/project/portal-editor/sections/verify.tsx:372
+msgid "A field needs a name."
+msgstr "Pole musí mít název."
+
 #: src/components/project/portal-editor/sectionLabels.ts:31
 msgid "A question from dembrane, when a group asks for one, to go deeper."
 msgstr "Otázka od dembrane, která pomůže jít do hloubky, když o ni skupina požádá."
@@ -32,11 +41,15 @@ msgstr "Otázka od dembrane, která pomůže jít do hloubky, když o ni skupina
 msgid "A short draft participants check and approve before they finish."
 msgstr "Krátký koncept, který účastníci zkontrolují a schválí, než skončí."
 
+#: src/components/project/portal-editor/sections/verify.tsx:681
+msgid "A short title for the conversation. Once participants approve it, dembrane does not replace it."
+msgstr "Krátký název rozhovoru. Jakmile ho účastníci schválí, dembrane ho už nenahradí."
+
 #: src/components/project/portal-editor/sectionLabels.ts:11
 msgid "About"
 msgstr "Údaje"
 
-#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:132
+#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:130
 msgid "About the preview"
 msgstr "O náhledu"
 
@@ -44,7 +57,15 @@ msgstr "O náhledu"
 msgid "About Try it"
 msgstr "O funkci Vyzkoušet"
 
-#: src/components/project/portal-editor/sections/verify.tsx:330
+#: src/components/project/portal-editor/sections/verify.tsx:396
+msgid "Add at least one field to show this card."
+msgstr "Chcete-li tuto kartu zobrazit, přidejte alespoň jedno pole."
+
+#: src/components/project/portal-editor/sections/verify.tsx:423
+msgid "Add field"
+msgstr "Přidat pole"
+
+#: src/components/project/portal-editor/sections/verify.tsx:544
 msgid "Add topic"
 msgstr "Přidat téma"
 
@@ -64,7 +85,7 @@ msgstr "Potom"
 msgid "Anonymize transcripts"
 msgstr "Anonymizovat přepisy"
 
-#: src/components/project/portal-editor/sections/verify.tsx:261
+#: src/components/project/portal-editor/sections/verify.tsx:475
 msgid "Are you sure you want to delete this custom topic? This cannot be undone."
 msgstr "Are you sure you want to delete this custom topic? This cannot be undone."
 
@@ -78,12 +99,16 @@ msgstr "Požádat o e-mail?"
 msgid "Ask for name?"
 msgstr "Požádat o jméno?"
 
+#: src/components/project/portal-editor/sections/verify.tsx:726
+msgid "Ask who took part, in fields you name. Participants check the answers like any other card."
+msgstr "Zeptejte se, kdo se zúčastnil, pomocí polí, která pojmenujete. Účastníci odpovědi zkontrolují jako kteroukoli jinou kartu."
+
 #: src/components/project/portal-editor/sections/about.tsx:76
 #: src/components/project/portal-editor/sections/about.tsx:111
 msgid "Asked"
 msgstr "Ptáme se"
 
-#: src/components/project/portal-editor/sections/verify.tsx:213
+#: src/components/project/portal-editor/sections/verify.tsx:247
 msgid "At least one topic must be selected to enable Verify"
 msgstr "At least one topic must be selected to enable Verify"
 
@@ -124,11 +149,15 @@ msgstr "Brainstorming nápadů"
 #~ msgid "Brief"
 #~ msgstr "Zadání"
 
+#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:31
+msgid "Cards to check"
+msgstr "Karty ke kontrole"
+
 #: src/components/project/portal-editor/sections/verify.tsx:404
 #~ msgid "Change the key terms in Brief"
 #~ msgstr "Upravit klíčové pojmy v Briefingu"
 
-#: src/components/project/portal-editor/sections/verify.tsx:399
+#: src/components/project/portal-editor/sections/verify.tsx:613
 msgid "Change the key terms in the project brief"
 msgstr "Upravit klíčové pojmy v zadání projektu"
 
@@ -167,15 +196,15 @@ msgstr "Default"
 msgid "Default - no tutorial (only privacy statements)"
 msgstr "Výchozí – bez tutoriálu (pouze prohlášení o ochraně soukromí)"
 
-#: src/components/project/portal-editor/sections/verify.tsx:262
+#: src/components/project/portal-editor/sections/verify.tsx:476
 msgid "Delete"
 msgstr "Delete"
 
-#: src/components/project/portal-editor/sections/verify.tsx:260
+#: src/components/project/portal-editor/sections/verify.tsx:474
 msgid "Delete custom topic"
 msgstr "Delete custom topic"
 
-#: src/components/project/portal-editor/sections/verify.tsx:310
+#: src/components/project/portal-editor/sections/verify.tsx:524
 msgid "Delete topic"
 msgstr "Smazat téma"
 
@@ -185,8 +214,8 @@ msgid "dembrane event invitation"
 msgstr "pozvánka na akci dembrane"
 
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:33
-msgid "Draft to approve"
-msgstr "Koncept ke schválení"
+#~ msgid "Draft to approve"
+#~ msgstr "Koncept ke schválení"
 
 #: src/components/project/portal-editor/sections/welcome.tsx:20
 msgid "Dutch"
@@ -196,7 +225,11 @@ msgstr "Dutch"
 msgid "e.g. \"Use short noun phrases like 'Urban Green Spaces' or 'Youth Employment'. Avoid generic titles.\""
 msgstr "e.g. \"Use short noun phrases like 'Urban Green Spaces' or 'Youth Employment'. Avoid generic titles.\""
 
-#: src/components/project/portal-editor/sections/verify.tsx:296
+#: src/components/project/portal-editor/sections/verify.tsx:228
+msgid "Each topic you select gets a summary card on the receipt."
+msgstr "Každé vybrané téma získá souhrnnou kartu na přehledu."
+
+#: src/components/project/portal-editor/sections/verify.tsx:510
 msgid "Edit topic"
 msgstr "Upravit téma"
 
@@ -213,7 +246,7 @@ msgid "Enable this feature to allow participants to request AI-powered responses
 msgstr "Enable this feature to allow participants to request AI-powered responses during their conversation. Participants can click \"Explore\" after recording their thoughts to receive contextual feedback, encouraging deeper reflection and engagement. A cooldown period applies between requests."
 
 #. js-lingui-explicit-id
-#: src/components/project/portal-editor/sections/verify.tsx:346
+#: src/components/project/portal-editor/sections/verify.tsx:560
 msgid "dashboard.dembrane.feature.verify.description"
 msgstr "Enable this feature to allow participants to verify and approve \"outcomes\" from their submissions. This helps crystallize key ideas, concerns, or summaries. After the conversation, you can filter for discussions with verified outcomes and review them in the overview."
 
@@ -221,7 +254,7 @@ msgstr "Enable this feature to allow participants to verify and approve \"outcom
 msgid "Enable transcript anonymization"
 msgstr "Enable transcript anonymization"
 
-#: src/components/project/portal-editor/sections/verify.tsx:361
+#: src/components/project/portal-editor/sections/verify.tsx:575
 msgid "Enable Verify"
 msgstr "Enable Verify"
 
@@ -239,7 +272,7 @@ msgstr "Error loading project"
 msgid "Example"
 msgstr "Příklad"
 
-#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:146
+#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:144
 msgid "Example: a made-up conversation, to show the shape. Real replies are built from what participants say."
 msgstr "Příklad: vymyšlený rozhovor, aby byl vidět tvar. Skutečné odpovědi vznikají z toho, co účastníci řeknou."
 
@@ -256,9 +289,21 @@ msgstr "Explore může zahrnout, co řekly jiné skupiny v tomto projektu. Vypnu
 msgid "Explore reply"
 msgstr "Odpověď Explore"
 
+#: src/components/project/portal-editor/sections/verify.tsx:369
+msgid "Field name"
+msgstr "Název pole"
+
 #: src/components/project/portal-editor/sectionLabels.ts:17
 msgid "Finish"
 msgstr "Závěr"
+
+#: src/components/project/portal-editor/sections/verify.tsx:404
+msgid "For example: Age group"
+msgstr "Například: Věková skupina"
+
+#: src/components/project/portal-editor/sections/verify.tsx:695
+msgid "For example: name the street or the place discussed."
+msgstr "Například: uveďte ulici nebo probírané místo."
 
 #: src/components/project/portal-editor/sections/welcome.tsx:23
 msgid "French"
@@ -276,13 +321,17 @@ msgstr "Guide how titles are generated. Titles describe the topic of the convers
 msgid "Hidden"
 msgstr "Hidden"
 
-#: src/components/project/portal-editor/PortalSectionEditor/PortalSectionEditor.tsx:397
+#: src/components/project/portal-editor/PortalSectionEditor/PortalSectionEditor.tsx:411
 msgid "Hide preview"
 msgstr "Skrýt náhled"
 
 #: src/components/project/portal-editor/sections/AnonymiseExample.tsx:38
 msgid "Hosts read the after. The recording itself cannot be played or downloaded."
 msgstr "Hostitelé čtou verzi potom. Samotný záznam nejde přehrát ani stáhnout."
+
+#: src/components/project/portal-editor/sections/verify.tsx:694
+msgid "How to write the title (optional)"
+msgstr "Jak název formulovat (volitelné)"
 
 #: src/components/project/portal-editor/sections/AnonymiseExample.tsx:32
 msgid "I'm [name] from [address]. Call me on [phone] about the square."
@@ -292,18 +341,34 @@ msgstr "Jsem [jméno] z [adresa]. Zavolejte mi na [telefon] kvůli náměstí."
 msgid "I'm Maria Jansen from Lindenstraat 12. Call me on 06 1234 5678 about the square."
 msgstr "Jsem Maria Jansen z Lipové 12. Zavolejte mi na 601 234 567 kvůli náměstí."
 
+#: src/components/project/portal-editor/sections/verify.tsx:100
+msgid "Idea"
+msgstr "Nápad"
+
 #: src/components/project/portal-editor/sections/welcome.tsx:25
 msgid "Italian (only ECHO features, transcription and summaries)"
 msgstr "Italština (pouze funkce ECHO, přepis a shrnutí)"
+
+#: src/components/project/portal-editor/sections/verify.tsx:311
+msgid "Keep at least one card on the receipt."
+msgstr "Ponechte na přehledu alespoň jednu kartu."
+
+#: src/components/project/portal-editor/sections/verify.tsx:438
+msgid "Keep at least one kind of moment."
+msgstr "Ponechte alespoň jeden typ momentu."
 
 #: src/components/project/portal-editor/sections/about.tsx:176
 msgid "Keep it to {NAME_LABEL_MAX} characters."
 msgstr "Nejvýše {NAME_LABEL_MAX} znaků."
 
-#: src/components/project/portal-editor/sections/verify.tsx:405
+#: src/components/project/portal-editor/sections/verify.tsx:619
 #: src/components/project/brief/ProjectKeyTermsSection.tsx:81
 msgid "Key terms"
 msgstr "Klíčové výrazy"
+
+#: src/components/project/portal-editor/sections/verify.tsx:433
+msgid "Kinds of moments"
+msgstr "Typy momentů"
 
 #: src/components/project/portal-editor/sections/welcome.tsx:97
 #: src/components/project/portal-editor/sections/welcome.tsx:112
@@ -314,11 +379,11 @@ msgstr "Language"
 msgid "Legal basis"
 msgstr "Právní základ"
 
-#: src/components/project/portal-editor/sections/verify.tsx:200
+#: src/components/project/portal-editor/sections/verify.tsx:234
 msgid "Loading verify topics…"
 msgstr "Loading verify topics…"
 
-#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:158
+#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:156
 msgid "Made by dembrane from a sample conversation, with your settings."
 msgstr "Vytvořeno dembrane z ukázkového rozhovoru, s vaším nastavením."
 
@@ -327,34 +392,51 @@ msgstr "Vytvořeno dembrane z ukázkového rozhovoru, s vaším nastavením."
 msgid "Mode"
 msgstr "Mode"
 
+#: src/components/project/portal-editor/sections/verify.tsx:632
+#: src/components/project/portal-editor/sections/verify.tsx:648
+msgid "Moments"
+msgstr "Momenty"
+
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:25
 msgid "Name and tags"
 msgstr "Jméno a štítky"
+
+#: src/components/project/portal-editor/sections/verify.tsx:96
+msgid "Need"
+msgstr "Potřeba"
+
+#: src/components/project/portal-editor/sections/verify.tsx:403
+msgid "New field"
+msgstr "Nové pole"
 
 #: src/components/project/portal-editor/OptionStepper/OptionStepper.tsx:223
 msgid "Next"
 msgstr "Next"
 
 #. placeholder {0}: sectionTitle(after)
-#: src/components/project/portal-editor/PortalSectionEditor/PortalSectionEditor.tsx:357
+#: src/components/project/portal-editor/PortalSectionEditor/PortalSectionEditor.tsx:371
 msgid "Next: {0}"
 msgstr "Dále: {0}"
 
-#: src/components/project/portal-editor/sections/verify.tsx:390
-#: src/components/project/portal-editor/sections/verify.tsx:404
+#: src/components/project/portal-editor/sections/verify.tsx:741
+msgid "No fields yet"
+msgstr "Zatím žádná pole"
+
+#: src/components/project/portal-editor/sections/verify.tsx:604
+#: src/components/project/portal-editor/sections/verify.tsx:618
 msgid "No key terms yet."
 msgstr "Zatím žádné klíčové pojmy."
 
-#: src/components/project/portal-editor/sections/verify.tsx:276
+#: src/components/project/portal-editor/sections/verify.tsx:490
 msgid "No topics of your own yet. Add one to ask participants to check something the built-in topics do not cover."
 msgstr "Zatím žádná vlastní témata. Přidejte téma, aby účastníci zkontrolovali něco, co vestavěná témata nepokrývají."
 
-#: src/components/project/portal-editor/sections/verify.tsx:204
+#: src/components/project/portal-editor/sections/verify.tsx:238
 msgid "No verify topics available."
 msgstr "No verify topics available."
 
-#: src/components/project/portal-editor/sections/verify.tsx:338
-#: src/components/project/portal-editor/sections/verify.tsx:440
+#: src/components/project/portal-editor/sections/verify.tsx:552
+#: src/components/project/portal-editor/sections/verify.tsx:718
 msgid "None"
 msgstr "Žádné"
 
@@ -373,8 +455,16 @@ msgstr "Zatím nic"
 msgid "Notify participants when a report is published."
 msgstr "Notify participants when a report is published."
 
-#: src/components/project/portal-editor/sections/verify.tsx:374
-#: src/components/project/portal-editor/sections/verify.tsx:431
+#: src/components/project/portal-editor/sections/verify.tsx:98
+msgid "Observation"
+msgstr "Postřeh"
+
+#: src/components/project/portal-editor/sections/verify.tsx:588
+#: src/components/project/portal-editor/sections/verify.tsx:647
+#: src/components/project/portal-editor/sections/verify.tsx:674
+#: src/components/project/portal-editor/sections/verify.tsx:700
+#: src/components/project/portal-editor/sections/verify.tsx:719
+#: src/components/project/portal-editor/sections/verify.tsx:742
 #: src/components/project/portal-editor/sections/privacy.tsx:96
 #: src/components/project/portal-editor/sections/finish.tsx:156
 #: src/components/project/portal-editor/sections/explore.tsx:65
@@ -383,8 +473,9 @@ msgstr "Notify participants when a report is published."
 msgid "Off"
 msgstr "Off"
 
-#: src/components/project/portal-editor/sections/verify.tsx:374
-#: src/components/project/portal-editor/sections/verify.tsx:431
+#: src/components/project/portal-editor/sections/verify.tsx:588
+#: src/components/project/portal-editor/sections/verify.tsx:674
+#: src/components/project/portal-editor/sections/verify.tsx:700
 #: src/components/project/portal-editor/sections/privacy.tsx:96
 #: src/components/project/portal-editor/sections/finish.tsx:156
 #: src/components/project/portal-editor/sections/explore.tsx:65
@@ -429,12 +520,12 @@ msgid "Participants read this above the box, for example \"Table name or number\
 msgstr "Účastníci to čtou nad polem, například „Název nebo číslo stolu“. Nech prázdné pro výchozí text."
 
 #. placeholder {0}: screenLabel(message.screen)
-#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:199
+#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:197
 msgid "Portal preview: {0}"
 msgstr "Náhled portálu: {0}"
 
-#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:130
-#: src/components/project/portal-editor/PortalSectionEditor/PortalSectionEditor.tsx:399
+#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:128
+#: src/components/project/portal-editor/PortalSectionEditor/PortalSectionEditor.tsx:413
 msgid "Preview"
 msgstr "Náhled"
 
@@ -450,17 +541,25 @@ msgstr "Karta soukromí"
 msgid "Project brief"
 msgstr "Zadání projektu"
 
+#: src/components/project/portal-editor/sections/verify.tsx:102
+msgid "Question"
+msgstr "Otázka"
+
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:27
 msgid "Recording screen"
 msgstr "Obrazovka nahrávání"
 
-#: src/components/project/portal-editor/sections/verify.tsx:432
+#: src/components/project/portal-editor/sections/verify.tsx:675
 msgid "Remind at finish"
 msgstr "Připomenout na konci"
 
-#: src/components/project/portal-editor/sections/verify.tsx:416
+#: src/components/project/portal-editor/sections/verify.tsx:659
 msgid "Remind users to verify before finishing"
 msgstr "Remind users to verify before finishing"
+
+#: src/components/project/portal-editor/sections/verify.tsx:386
+msgid "Remove field"
+msgstr "Odebrat pole"
 
 #: src/components/project/portal-editor/sections/explore.tsx:167
 #: src/components/project/portal-editor/sections/explore.tsx:190
@@ -480,7 +579,7 @@ msgstr "Vyžaduje zapnutou možnost „Požádat o e-mail?“"
 msgid "Running your settings on a sample conversation…"
 msgstr "Zkoušíme vaše nastavení na ukázkovém rozhovoru…"
 
-#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:169
+#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:167
 msgid "Screen"
 msgstr "Obrazovka"
 
@@ -492,7 +591,7 @@ msgstr "Podívejte se na koncept, který vaše nastavení dá, na krátkém uká
 msgid "See the question your settings give, on a short sample conversation."
 msgstr "Podívejte se na otázku, kterou vaše nastavení dá, na krátkém ukázkovém rozhovoru."
 
-#: src/components/project/portal-editor/sections/verify.tsx:303
+#: src/components/project/portal-editor/sections/verify.tsx:517
 msgid "Select at least one other topic before deleting this one"
 msgstr "Select at least one other topic before deleting this one"
 
@@ -508,15 +607,14 @@ msgstr "Select the type of feedback or engagement you want to encourage."
 msgid "Select tutorial"
 msgstr "Select tutorial"
 
-#. js-lingui-explicit-id
-#: src/components/project/portal-editor/sections/verify.tsx:194
-msgid "dashboard.dembrane.feature.verify.topic.select"
-msgstr "Select which topics participants can use for \"Verify\"."
-
 #: src/components/project/portal-editor/sections/about.tsx:172
 #: src/components/project/portal-editor/sections/about.tsx:188
 msgid "Session name"
 msgstr "Název setkání"
+
+#: src/components/project/portal-editor/sections/verify.tsx:625
+msgid "Short moments from the conversation, each with a quote: needs, ideas, questions and more."
+msgstr "Krátké momenty z rozhovoru, každý s citací: potřeby, nápady, otázky a další."
 
 #: src/components/project/portal-editor/sections/finish.tsx:81
 #: src/components/project/portal-editor/sections/finish.tsx:99
@@ -535,6 +633,12 @@ msgstr "Spanish"
 msgid "Start screen"
 msgstr "Úvodní obrazovka"
 
+#: src/components/project/portal-editor/sections/verify.tsx:223
+#: src/components/project/portal-editor/sections/verify.tsx:708
+#: src/components/project/portal-editor/sections/verify.tsx:720
+msgid "Summary cards"
+msgstr "Souhrnné karty"
+
 #: src/components/project/portal-editor/sections/finish.tsx:82
 msgid "Switching it off comes with a paid plan."
 msgstr "Vypnutí je součástí placeného plánu."
@@ -543,10 +647,14 @@ msgstr "Vypnutí je součástí placeného plánu."
 msgid "Tags"
 msgstr "Tags"
 
+#: src/components/project/portal-editor/sections/verify.tsx:640
+msgid "Tell dembrane which moments matter most to you."
+msgstr "Řekněte dembrane, které momenty jsou pro vás nejdůležitější."
+
 #~ msgid "Thank you for participating!"
 #~ msgstr "Thank you for participating!"
 
-#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:35
+#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:33
 msgid "Thank you page"
 msgstr "Děkovná stránka"
 
@@ -555,7 +663,7 @@ msgstr "Děkovná stránka"
 msgid "Thank you page content"
 msgstr "Obsah děkovací stránky"
 
-#: src/components/project/portal-editor/sections/verify.tsx:381
+#: src/components/project/portal-editor/sections/verify.tsx:595
 msgid "The drafts participants check spell names and terms the way your key terms do."
 msgstr "Koncepty, které účastníci kontrolují, píšou jména a pojmy stejně jako vaše klíčové pojmy."
 
@@ -595,6 +703,15 @@ msgstr "This prompt guides how the AI responds to participants. Customize it to 
 msgid "This title is shown to participants when they start a conversation"
 msgstr "This title is shown to participants when they start a conversation"
 
+#: src/components/project/portal-editor/sections/verify.tsx:688
+#: src/components/project/portal-editor/sections/verify.tsx:701
+msgid "Title"
+msgstr "Název"
+
+#: src/components/project/portal-editor/sections/verify.tsx:104
+msgid "To do"
+msgstr "K vyřízení"
+
 #: src/components/project/portal-editor/try-it/TryItAction.tsx:76
 msgid "Try again"
 msgstr "Zkusit znovu"
@@ -628,15 +745,15 @@ msgstr "Ukrajinština (pouze funkce ECHO, přepis a shrnutí)"
 
 #. js-lingui-explicit-id
 #: src/components/project/portal-editor/sectionLabels.ts:15
-#: src/components/project/portal-editor/sections/verify.tsx:375
+#: src/components/project/portal-editor/sections/verify.tsx:589
 msgid "dashboard.dembrane.verify.title"
 msgstr "Verify"
 
 #: src/components/project/portal-editor/sections/verify.tsx:189
 #: src/components/project/portal-editor/sections/verify.tsx:441
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:31
-msgid "Verify topics"
-msgstr "Ověřit témata"
+#~ msgid "Verify topics"
+#~ msgstr "Ověřit témata"
 
 #: src/components/project/advanced/ProjectAdvancedRoute.tsx:98
 msgid "Webhooks"
@@ -650,7 +767,7 @@ msgstr "Webhooks are not enabled for this environment."
 msgid "Welcome"
 msgstr "Welcome"
 
-#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:135
+#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:133
 msgid "What participants see, with your changes, before they are saved."
 msgstr "Co účastníci uvidí, i s vašimi změnami, ještě než se uloží."
 
@@ -667,11 +784,15 @@ msgstr "Na co se ptá úvodní obrazovka a jak rozhovory dostávají názvy."
 msgid "What this project is about. dembrane reads it for transcripts, summaries, chats and reports."
 msgstr "O čem tento projekt je. dembrane to čte pro přepisy, shrnutí, chaty a zprávy."
 
+#: src/components/project/portal-editor/sections/verify.tsx:639
+msgid "What to look for (optional)"
+msgstr "Na co se zaměřit (volitelné)"
+
 #: src/components/project/portal-editor/sections/privacy.tsx:61
 msgid "When enabled, all new transcripts will have personal information (names, emails, phone numbers, addresses) replaced with placeholders. Anonymized conversations also disable audio playback, audio download, and retranscription to protect participant privacy. This cannot be undone for already-processed conversations."
 msgstr "When enabled, all new transcripts will have personal information (names, emails, phone numbers, addresses) replaced with placeholders. Anonymized conversations also disable audio playback, audio download, and retranscription to protect participant privacy. This cannot be undone for already-processed conversations."
 
-#: src/components/project/portal-editor/sections/verify.tsx:423
+#: src/components/project/portal-editor/sections/verify.tsx:666
 msgid "When finishing the conversation, participants who haven't verified yet will be prompted to verify or skip"
 msgstr "When finishing the conversation, participants who haven't verified yet will be prompted to verify or skip"
 
@@ -679,11 +800,16 @@ msgstr "When finishing the conversation, participants who haven't verified yet w
 msgid "Who is responsible for the data, and whether transcripts are anonymised."
 msgstr "Kdo odpovídá za data a zda se přepisy anonymizují."
 
+#: src/components/project/portal-editor/sections/verify.tsx:733
+#: src/components/project/portal-editor/sections/verify.tsx:743
+msgid "Who took part"
+msgstr "Kdo se zúčastnil"
+
 #: src/components/project/portal-editor/try-it/TryItAction.tsx:53
 msgid "You have used every try for this hour. Try again later."
 msgstr "Vyčerpali jste všechny pokusy na tuto hodinu. Zkuste to později."
 
-#: src/components/project/portal-editor/sections/verify.tsx:339
+#: src/components/project/portal-editor/sections/verify.tsx:553
 msgid "Your own topics"
 msgstr "Vlastní témata"
 

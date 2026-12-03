@@ -27,10 +27,8 @@ export const screenLabel = (screen: PreviewScreen): string => {
 			return t`Recording screen`;
 		case "explore":
 			return t`Explore reply`;
-		case "verify-topics":
-			return t`Verify topics`;
-		case "verify-summary":
-			return t`Draft to approve`;
+		case "verify-deck":
+			return t`Cards to check`;
 		case "finish":
 			return t`Thank you page`;
 	}
@@ -113,7 +111,7 @@ export const PortalPreviewFrame = ({
 	const source =
 		message.screen === "explore"
 			? message.explore?.source
-			: message.screen === "verify-summary"
+			: message.screen === "verify-deck"
 				? message.verify?.source
 				: undefined;
 

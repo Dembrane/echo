@@ -143,8 +143,17 @@ const PAGES: { section: string; options: string[]; screens?: string[] }[] = [
 		section: "explore",
 	},
 	{
-		options: ["enabled", "topics", "custom-topics", "remind", "key-terms"],
-		screens: ["verify-topics", "verify-summary"],
+		options: [
+			"enabled",
+			"title",
+			"topics",
+			"custom-topics",
+			"who",
+			"moments",
+			"remind",
+			"key-terms",
+		],
+		screens: ["verify-deck"],
 		section: "verify",
 	},
 	{ options: ["text", "notifications", "event"], section: "finish" },
@@ -400,7 +409,7 @@ for (const size of sizes)
 				});
 				await expect(page.getByTestId("portal-preview-phone")).toHaveAttribute(
 					"data-screen",
-					"verify-summary",
+					"verify-deck",
 				);
 				await expect(
 					phoneFrame.getByText(nl ? "zandbak" : "sandpit", { exact: false }),
@@ -527,30 +536,17 @@ for (const size of sizes)
 					.first()
 					.click();
 
-				// Verify and Explore are both on: the choice, then Verify's topics.
+				// Verify and Explore are both on: the choice, then Verify's cards.
 				await phoneFrame.getByTestId("portal-preview-refine-button").click();
 				await phoneFrame.getByTestId("portal-echo-verify-card").click();
-				await phoneFrame.getByTestId("portal-verify-topic-agreements").click();
-				await phoneShot("verify-topics");
-				await phoneFrame
-					.getByTestId("portal-verify-selection-next-button")
-					.click();
-				await phoneFrame
-					.getByTestId("portal-verify-instructions-next-button")
-					.click();
+				await phoneFrame.getByTestId("portal-receipt-start-button").click();
 				await expect(
-					phoneFrame.getByTestId("portal-verify-artefact-content"),
+					phoneFrame.getByTestId("portal-receipt-card-title"),
 				).toBeVisible({ timeout: 15_000 });
-				await phoneShot("verify-draft");
-				await phoneFrame
-					.getByTestId("portal-verify-artefact-approve-button")
-					.click();
-				await expect(
-					phoneFrame.getByTestId("portal-preview-recording-bar"),
-				).toBeVisible({ timeout: 15_000 });
+				await phoneShot("verify-deck");
 
 				// Opening another option brings the phone back to that option's screen, the
-				// start cards, even though the host had clicked on to recording.
+				// start cards, even though the host had clicked on to Verify.
 				await page.getByTestId("portal-option-title-row").click();
 				await expect(
 					phoneFrame.getByTestId("portal-preview-recording-bar"),

@@ -11,6 +11,8 @@ import { createMemoryRouter, RouterProvider } from "react-router";
 import { Toaster } from "@/components/common/Toaster";
 import { I18nProvider } from "@/components/layout/I18nProvider";
 import { PortalSectionEditor } from "@/components/project/portal-editor/PortalSectionEditor/PortalSectionEditor";
+import { portalDefaults } from "@/components/project/portal-editor/portalForm";
+import { buildPreviewMessage } from "@/components/project/portal-editor/preview/buildPreviewMessage";
 import { AppPreferencesProvider } from "@/hooks/useAppPreferences";
 import {
 	WorkspaceContext,
@@ -20,7 +22,16 @@ import { StopRecordingConfirmationModal } from "@/portal/components/conversation
 import { RefineButtonLabel } from "@/portal/components/refine/RefineButtonLabel";
 import { RefineSelection } from "@/portal/components/refine/RefineSelection";
 import { refineMode } from "@/portal/components/refine/refineMode";
-import { VerifySelection } from "@/portal/components/verify/VerifySelection";
+import { ReceiptDeck } from "@/portal/components/verify/ReceiptDeck";
+import {
+	answerRequests,
+	PREVIEW_CONVERSATION_ID,
+	seedPreview,
+} from "@/portal/preview/fixtures";
+import {
+	VerifyDeckContext,
+	VerifyDeckScreen,
+} from "@/portal/preview/PreviewScreens";
 import { cssVariablesResolver, theme } from "@/theme";
 
 // The participant's Verify and Explore states and the portal editor's Verify and Explore
@@ -72,7 +83,7 @@ const projectFor: Record<string, Record<string, unknown>> = {
 	"button-explore": { is_get_reply_enabled: true, is_verify_enabled: false },
 	"button-verify": { is_get_reply_enabled: false, is_verify_enabled: true },
 	"choice-both": both,
-	picker: both,
+	deck: both,
 };
 const participantProject: Record<string, unknown> & {
 	is_get_reply_enabled?: boolean;
@@ -212,9 +223,37 @@ const Reminder = () => (
 	/>
 );
 
+// The Verify deck on a made-up receipt, opened on a summary card, answered in the page as
+// the portal preview answers it: nothing is sent.
+if (view === "deck") {
+	seedPreview(
+		queryClient,
+		"p1",
+		buildPreviewMessage({
+			highlight: "verify-summary",
+			legal: null,
+			screen: "verify-deck",
+			tags: [],
+			topics: {
+				available_topics: allTopics,
+				selected_topics: ["agreements", "actions"],
+			},
+			values: {
+				...portalDefaults(editorProject as never, ["agreements", "actions"]),
+				language: nl ? "nl" : "en",
+			},
+		}),
+	);
+	answerRequests(queryClient, "p1");
+}
+const Deck = () => (
+	<VerifyDeckContext.Provider value={{ key: "deck", open: true }}>
+		<VerifyDeckScreen />
+	</VerifyDeckContext.Provider>
+);
+
 const element = (() => {
 	if (view.startsWith("button-")) return <RecorderFooter />;
-	if (view === "picker") return <VerifySelection />;
 	if (view === "reminder") return <Reminder />;
 	if (view === "editor") return <Editor />;
 	return <RefineSelection />;
@@ -236,9 +275,24 @@ const router = createMemoryRouter(
 			),
 			path: "/:language/:projectId/conversation/:conversationId/*",
 		},
+		{
+			children: [{ element: <ReceiptDeck />, index: true }],
+			element: (
+				<main style={{ margin: "0 auto", maxWidth: 672, padding: "0 16px" }}>
+					<Deck />
+				</main>
+			),
+			path: "/:language/:projectId/conversation/:conversationId/verify",
+		},
 		{ element: <div data-testid="harness-landed" />, path: "*" },
 	],
-	{ initialEntries: [`/${lang}/p1/conversation/c1/refine`] },
+	{
+		initialEntries: [
+			view === "deck"
+				? `/${lang}/p1/conversation/${PREVIEW_CONVERSATION_ID}/verify`
+				: `/${lang}/p1/conversation/c1/refine`,
+		],
+	},
 );
 
 createRoot(document.getElementById("root") as HTMLElement).render(

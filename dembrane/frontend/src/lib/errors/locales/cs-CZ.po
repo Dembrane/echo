@@ -169,7 +169,7 @@ msgid "error.project.participant_email_off"
 msgstr "Žádat účastníky o e-mail teď není možné."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:142
+#: src/lib/errors/messages/project.ts:147
 msgid "error.project.share_role_cannot_access"
 msgstr "Členové s rolí pro fakturaci nemohou otevírat projekty. Nejprve jim přiřaďte jinou roli."
 
@@ -182,6 +182,11 @@ msgstr "Členové s rolí pro fakturaci nemohou otevírat projekty. Pro sdílen�
 #: src/lib/errors/messages/canvas.ts:18
 msgid "error.canvas.feature_off"
 msgstr "Plátna nejsou pro tento projekt zapnutá."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/project.ts:119
+msgid "error.project.receipt_template_invalid"
+msgstr "Zkontrolujte nastavení přehledu. Zapněte alespoň jednu část, přidejte pole do Kdo se zúčastnil a vyberte druh momentu."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/field.ts:5
@@ -259,7 +264,7 @@ msgid "error.document.field_text_invalid"
 msgstr "Zadejte text pro pole {label}."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:128
+#: src/lib/errors/messages/project.ts:133
 msgid "error.project.share_needs_private"
 msgstr "Tento projekt už vidí všichni v pracovním prostoru. Chcete-li ho sdílet jen s konkrétními lidmi, nastavte ho nejprve jako soukromý."
 
@@ -494,12 +499,12 @@ msgid "error.project.legal_basis_admin_only"
 msgstr "Právní základ tohoto projektu mohou změnit pouze správci pracovního prostoru."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:157
+#: src/lib/errors/messages/project.ts:162
 msgid "error.project.visibility_admin_only"
 msgstr "To, kdo tento projekt uvidí, mohou změnit pouze správci pracovního prostoru."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:124
+#: src/lib/errors/messages/project.ts:129
 msgid "error.project.share_admin_only"
 msgstr "Sdílet projekty mohou pouze správci pracovního prostoru."
 
@@ -619,7 +624,7 @@ msgid "error.project.move_none_selected"
 msgstr "Vyberte alespoň jeden projekt k přesunutí."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:147
+#: src/lib/errors/messages/project.ts:152
 msgid "error.project.sharing_tier_required"
 msgstr "Sdílení soukromého projektu s lidmi vyžaduje tarif {tier} nebo vyšší."
 
@@ -679,7 +684,7 @@ msgid "error.internal.unexpected"
 msgstr "Na naší straně došlo k chybě. Zkuste to za chvíli znovu."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:119
+#: src/lib/errors/messages/project.ts:124
 msgid "error.project.setup_suggestions_unavailable"
 msgstr "Návrhy teď nejsou k dispozici. Můžete pokračovat i bez nich."
 
@@ -704,7 +709,7 @@ msgid "error.account.credentials_invalid"
 msgstr "Toto heslo není správné. Zkontrolujte ho a zkuste to znovu."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:152
+#: src/lib/errors/messages/project.ts:157
 msgid "error.project.template_unknown"
 msgstr "Tato šablona projektu neexistuje. Načtěte stránku znovu a vyberte si ji ještě jednou."
 
@@ -862,6 +867,11 @@ msgstr "Toto plátno se přestalo obnovovat. Vytvořte nové plátno, aby zůsta
 #: src/lib/errors/messages/canvas.ts:31
 msgid "error.canvas.just_refreshed"
 msgstr "Toto plátno bylo právě obnoveno. Chvíli počkejte, než ho obnovíte znovu."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts:32
+msgid "error.verify.receipt_item_changed"
+msgstr "Tato karta se mezitím změnila. Zkontrolujte ji znovu."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/chat.ts:31
@@ -1114,7 +1124,7 @@ msgid "error.member.not_in_workspace"
 msgstr "Tato osoba není členem tohoto pracovního prostoru. Obnovte stránku a zobrazí se aktuální seznam."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:137
+#: src/lib/errors/messages/project.ts:142
 msgid "error.project.share_not_member"
 msgstr "Tato osoba v pracovním prostoru ještě není. Nejprve ji do něj pozvěte."
 
@@ -1169,7 +1179,7 @@ msgid "error.project.no_transcripts"
 msgstr "Tento projekt zatím nemá žádné přepisy."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/project.ts:133
+#: src/lib/errors/messages/project.ts:138
 msgid "error.project.share_not_found"
 msgstr "Tento projekt už s touto osobou není sdílen."
 
@@ -1459,6 +1469,11 @@ msgid "error.canvas.not_found"
 msgstr "Toto plátno se nepodařilo najít. Možná bylo smazáno."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts:36
+msgid "error.verify.receipt_item_not_found"
+msgstr "Tuto kartu se nepodařilo najít. Možná byla odstraněna."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent.ts:33
 msgid "error.agent.run_not_found"
 msgstr "Tento běh chatu se nepodařilo najít. Obnovte stránku a zkuste to znovu."
@@ -1589,12 +1604,12 @@ msgid "error.support.ticket_not_found"
 msgstr "Tento požadavek se nepodařilo najít. Možná byl smazán, nebo k němu nemáte přístup."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/verify.ts:32
+#: src/lib/errors/messages/verify.ts:48
 msgid "error.verify.topic_unknown"
 msgstr "Toto téma se nám nepodařilo najít. Vraťte se a vyberte jiné."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/verify.ts:28
+#: src/lib/errors/messages/verify.ts:44
 msgid "error.verify.topic_not_found"
 msgstr "Toto téma se nám nepodařilo najít. Možná bylo odstraněno."
 
@@ -1622,6 +1637,11 @@ msgstr "Tento pracovní prostor se nám nepodařilo najít. Možná byl smazán 
 #: src/lib/errors/messages/verify.ts:5
 msgid "error.verify.artifact_not_found"
 msgstr "Toto se nám nepodařilo najít. Možná to bylo odstraněno."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts:40
+msgid "error.verify.receipt_not_found"
+msgstr "Nepodařilo se najít, co jste kontrolovali. Vraťte se a zkuste to znovu."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/map.ts:13
@@ -1707,6 +1727,11 @@ msgstr "Cenu za uživatele se právě nepodařilo zjistit. Zkuste to za chvíli 
 #: src/lib/errors/messages/verify.ts:9
 msgid "error.verify.generation_failed"
 msgstr "Toto se právě nepodařilo sepsat. Zkuste to znovu."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts:28
+msgid "error.verify.receipt_block_unknown"
+msgstr "Tuto část se nepodařilo zapsat. Zkuste to znovu."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/training.ts:25

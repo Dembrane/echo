@@ -112,15 +112,33 @@ export const SECTIONS: Record<SectionKey, SectionDef> = {
 			{ highlight: null, key: "enabled", screen: "recording" },
 			{
 				applies: verifyOn,
-				highlight: "verify-topics",
-				key: "topics",
-				screen: "verify-topics",
+				highlight: "verify-title",
+				key: "title",
+				screen: "verify-deck",
 			},
 			{
 				applies: verifyOn,
-				highlight: "verify-topics",
+				highlight: "verify-summary",
+				key: "topics",
+				screen: "verify-deck",
+			},
+			{
+				applies: verifyOn,
+				highlight: "verify-summary",
 				key: "custom-topics",
-				screen: "verify-topics",
+				screen: "verify-deck",
+			},
+			{
+				applies: verifyOn,
+				highlight: "verify-who",
+				key: "who",
+				screen: "verify-deck",
+			},
+			{
+				applies: verifyOn,
+				highlight: "verify-moments",
+				key: "moments",
+				screen: "verify-deck",
 			},
 			{
 				applies: verifyOn,
@@ -132,10 +150,10 @@ export const SECTIONS: Record<SectionKey, SectionDef> = {
 				applies: verifyOn,
 				highlight: "verify-summary",
 				key: "key-terms",
-				screen: "verify-summary",
+				screen: "verify-deck",
 			},
 		],
-		screens: ["verify-topics", "verify-summary", "recording"],
+		screens: ["verify-deck", "recording"],
 	},
 	welcome: {
 		options: [

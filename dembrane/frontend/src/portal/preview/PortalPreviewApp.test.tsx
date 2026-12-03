@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+
+import { i18n } from "@lingui/core";
 import {
 	act,
 	cleanup,
@@ -23,6 +25,23 @@ vi.mock("../layout/ParticipantLayout", () => ({
 }));
 // Each mount of a screen, to see when the preview starts one again.
 const mounts = vi.hoisted(() => ({ count: 0 }));
+// The deck as the preview's cache holds the made-up receipt: its title card's words.
+vi.mock("../components/verify/ReceiptDeck", async () => {
+	const { useQuery } = await import("@tanstack/react-query");
+	return {
+		ReceiptDeck: () => {
+			const { data } = useQuery<{ items: { id: string; text?: string }[] }>({
+				enabled: false,
+				queryKey: ["verify", "receipt", "preview"],
+			});
+			return (
+				<div data-testid="screen-deck">
+					{data?.items.find((i) => i.id === "title")?.text}
+				</div>
+			);
+		},
+	};
+});
 vi.mock("./PreviewScreens", async () => {
 	const { createContext, useEffect } = await import("react");
 	const screen = (name: string) => () => {
@@ -39,8 +58,8 @@ vi.mock("./PreviewScreens", async () => {
 		),
 		RecordingScreen: screen("recording"),
 		RefineScreen: screen("refine"),
-		VerifySummaryScreen: screen("verify-summary"),
-		VerifyTopicsScreen: screen("verify-topics"),
+		VerifyDeckContext: createContext({ key: "", open: false }),
+		VerifyDeckScreen: () => <Outlet />,
 	};
 });
 
@@ -89,6 +108,38 @@ describe("PortalPreviewApp", () => {
 		expect(screen.getByTestId("screen-finish")).toBeTruthy();
 		send({ ...message, screen: "privacy" }, dashboard);
 		expect(screen.getByTestId("screen-onboarding-privacy")).toBeTruthy();
+		send({ ...message, screen: "verify-deck" }, dashboard);
+		expect(screen.getByTestId("screen-deck")).toBeTruthy();
+	});
+
+	it("seeds the receipt for a Verify project, again in the language the layout loads", () => {
+		i18n.load({ "en-US": {}, "nl-NL": {} });
+		i18n.activate("en-US");
+		render(<PortalPreviewApp projectId="p1" />);
+		const verifyOn = buildPreviewMessage({
+			highlight: "verify-title",
+			legal: null,
+			screen: "verify-deck",
+			tags: [],
+			topics: undefined,
+			values: {
+				...portalDefaults({ id: "p1", language: "nl" } as Project),
+				is_verify_enabled: true,
+			},
+		});
+		const t = vi.spyOn(i18n, "_");
+		send(verifyOn, dashboard);
+		expect(screen.getByTestId("screen-deck").textContent).toBe(
+			"Buses for the north",
+		);
+		t.mockClear();
+		act(() => i18n.activate("nl-NL"));
+		// Seeded again: its words asked for in the language now active.
+		expect(t).toHaveBeenCalled();
+		expect(screen.getByTestId("screen-deck").textContent).toBe(
+			"Buses for the north",
+		);
+		t.mockRestore();
 	});
 
 	// ECHO-1062: the host edits or opens an option, and the phone is back on its screen.

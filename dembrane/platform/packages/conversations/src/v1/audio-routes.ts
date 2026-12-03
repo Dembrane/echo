@@ -15,6 +15,13 @@ import { processChunk } from "../pipeline/defs";
 import { conversationStore, transaction } from "../storage";
 
 const { conversation, conversation_chunk, conversation_link, conversation_artifact } = schema;
+
+/** Whether a receipt's title item is approved: the participant verified the title. */
+const hasApprovedTitle = (receipt: unknown) =>
+  Array.isArray((receipt as { items?: unknown } | null)?.items) &&
+  (receipt as { items: { id?: unknown; status?: unknown }[] }).items.some(
+    (i) => i?.id === "title" && i.status === "approved",
+  );
 const { model, required, optional, nullable, str, bool } = p;
 
 // Presigned audio links the dashboard plays from: an hour, as get_signed_url signed them.
@@ -158,6 +165,9 @@ async function retranscribe(
     if (!chunks.length) throw new NotFoundError("conversation.not_found");
     const { path: merged, duration } = await mergeNow(d, conversationId);
 
+    // An anonymised clone of a conversation that was not: its title and receipt hold
+    // unredacted words, so neither is copied and the summariser writes a redacted title.
+    const unredacted = pii === true && !original.is_anonymized;
     const newConversationId = newId();
     const chunkId = newId();
     const now = d.now().toISOString();
@@ -195,17 +205,30 @@ async function retranscribe(
               isNotNull(conversation_artifact.approved_at),
             ),
           );
-        for (const a of artifacts)
+        for (const a of artifacts) {
+          if (unredacted && a.key === "receipt") continue;
           await tx.db.insert(conversation_artifact).values({
             id: newId(),
             conversation_id: newConversationId,
             key: a.key,
             topic_label: a.topic_label,
             content: a.content,
+            receipt: a.receipt,
             approved_at: a.approved_at,
             read_aloud_stream_url: a.read_aloud_stream_url || "",
             date_created: now,
           });
+        }
+        // A copied receipt with an approved title keeps the AI title off the clone (the
+        // summariser's guard), so the clone carries that title itself.
+        if (
+          !unredacted &&
+          artifacts.some((a) => a.key === "receipt" && hasApprovedTitle(a.receipt))
+        )
+          await tx.db
+            .update(conversation)
+            .set({ title: original.title })
+            .where(eq(conversation.id, newConversationId));
       }
       await tx.db.insert(conversation_chunk).values({
         id: chunkId,

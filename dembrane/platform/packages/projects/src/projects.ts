@@ -26,6 +26,7 @@ import {
   shareGateHeld,
   workspaceNamesOrganiser,
 } from "./legal";
+import { parseReceiptTemplate } from "./receipt-template";
 import { type ProjectsStorage, projectsStorage, type Row } from "./storage";
 
 export interface ProjectDeps {
@@ -166,6 +167,7 @@ async function writeClone(
     enable_ai_title_and_tags: src.enable_ai_title_and_tags,
     conversation_title_prompt: src.conversation_title_prompt,
     host_guide: src.host_guide,
+    receipt_template: src.receipt_template,
     methodology_version_id: src.methodology_version_id,
     legal_basis: src.legal_basis,
     privacy_policy_url: src.privacy_policy_url,
@@ -673,6 +675,7 @@ export const PROJECT_UPDATE_FIELDS = [
   "image_generation_model",
   "tutorial_slug",
   "host_guide",
+  "receipt_template",
   "methodology_version_id",
   "legal_basis",
   "privacy_policy_url",
@@ -747,6 +750,11 @@ export async function updateProject(
   const payload: Record<string, unknown> = {};
   for (const k of PROJECT_UPDATE_FIELDS) if (fieldsSet.has(k)) payload[k] = body[k];
   if (!Object.keys(payload).length) throw new BadRequestError("request.nothing_to_update");
+  if (payload.receipt_template != null) {
+    const template = parseReceiptTemplate(payload.receipt_template);
+    if (!template) throw new ValidationError("project.receipt_template_invalid");
+    payload.receipt_template = template;
+  }
 
   const emailField = newlyEnabledEmailField(Boolean(d.participantEmail), payload, project);
   if (emailField)

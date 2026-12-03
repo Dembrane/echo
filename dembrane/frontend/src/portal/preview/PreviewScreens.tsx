@@ -2,11 +2,12 @@ import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { Box, Button, Group, Stack } from "@mantine/core";
 import { ArticleNyTimesIcon, MicrophoneIcon } from "@phosphor-icons/react";
-import { createContext, useContext, useEffect, useRef } from "react";
-import { useParams, useSearchParams } from "react-router";
+import { createContext, useContext, useEffect, useMemo, useRef } from "react";
+import { Outlet, useParams, useSearchParams } from "react-router";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import type { PreviewResult } from "@/lib/portalPreview/protocol";
 import { testId } from "@/lib/testUtils";
+import type { AudioOutletContext } from "../components/conversation/audio/outletContext";
 import { ParticipantEchoMessages } from "../components/conversation/audio/ParticipantEchoMessages";
 import { ConversationMessages } from "../components/conversation/ConversationMessages";
 import { RefineButtonLabel } from "../components/refine/RefineButtonLabel";
@@ -14,8 +15,6 @@ import { RefineSelection } from "../components/refine/RefineSelection";
 import { refineMode } from "../components/refine/refineMode";
 import { useRefineActions } from "../components/refine/useRefineActions";
 import ParticipantOnboardingCards from "../components/start/ParticipantOnboardingCards";
-import { VerifyArtefact } from "../components/verify/VerifyArtefact";
-import { VerifySelection } from "../components/verify/VerifySelection";
 import { useParticipantProjectById } from "../hooks/useParticipantProjectById";
 import { ParticipantPostConversation } from "../routes/ParticipantPostConversation";
 import { PREVIEW_CONVERSATION_ID } from "./fixtures";
@@ -154,16 +153,44 @@ export const RefineScreen = () => (
 	</Box>
 );
 
-export const VerifyTopicsScreen = () => (
-	<Box className="h-full px-4">
-		<VerifySelection />
-	</Box>
-);
+/**
+ * Opens the deck on the card the open option changes, past "Start checking"; a key that
+ * changes with the cards (the option, or a card switched on or off) starts the deck again.
+ */
+export const VerifyDeckContext = createContext<{
+	key: string;
+	open: boolean;
+}>({ key: "", open: false });
 
-export const VerifySummaryScreen = () => (
-	<Box className="h-full px-4">
-		<VerifyArtefact />
-	</Box>
-);
+/**
+ * Verify: the real deck (ReceiptDeck, the route's child), checking the made-up receipt
+ * seeded in the preview's fixtures. The recording screen's part of it is drawn here:
+ * nothing records, so there is no audio to send and Revise stays off; Finish goes to the
+ * thank-you page.
+ */
+export const VerifyDeckScreen = () => {
+	const { projectId, conversationId } = useParams();
+	const navigate = useI18nNavigate();
+	const deck = useContext(VerifyDeckContext);
+	const context = useMemo<AudioOutletContext>(
+		() => ({
+			connectionHealthy: true,
+			finishRecording: async () =>
+				navigate(`/${projectId}/conversation/${conversationId}/finish`),
+			flushAudio: async () => null,
+			isFinishing: false,
+			isRecording: false,
+			recordingTime: 0,
+			skipInstructions: deck.open,
+			speechMs: () => null,
+		}),
+		[navigate, projectId, conversationId, deck.open],
+	);
+	return (
+		<Box key={deck.key} className="h-full px-4">
+			<Outlet context={context} />
+		</Box>
+	);
+};
 
 export const FinishScreen = () => <ParticipantPostConversation />;

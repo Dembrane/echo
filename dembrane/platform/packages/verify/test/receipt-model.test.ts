@@ -1,0 +1,720 @@
+import { describe, expect, test } from "bun:test";
+import { popcornShared } from "@dembrane/analysis";
+import { translator } from "@dembrane/i18n";
+import { DEFAULT_RECEIPT_TEMPLATE, type ReceiptTemplate } from "@dembrane/projects";
+import {
+  applyUnlock,
+  applyVersion,
+  cutAtWord,
+  deckOrder,
+  HISTORY_MAX,
+  isTouched,
+  landscapeTextOf,
+  mergePopcorns,
+  newDemographicsItem,
+  newPopcornItem,
+  newSummaryItem,
+  newTitleItem,
+  POPCORN_MAX,
+  type PopcornItem,
+  type Receipt,
+  type ReceiptItem,
+  renderReceipt,
+  resolvePlan,
+  type ShapedPopcorn,
+  shapeReceiptPopcorns,
+  shapeTitle,
+  TITLE_MAX,
+  toView,
+  upgradeDue,
+} from "../src/receipt/model";
+
+const T0 = "2026-12-01T10:00:00.000Z";
+const T1 = "2026-12-01T10:01:00.000Z";
+const T2 = "2026-12-01T10:02:00.000Z";
+const NOW = new Date("2026-12-01T10:05:00.000Z");
+const t = translator("en-US");
+
+const receiptOf = (items: ReceiptItem[], over: Partial<Receipt> = {}): Receipt => ({
+  v: 1,
+  seq: 1,
+  started_at: T0,
+  plan: [
+    { id: "title", block: "title" },
+    { id: "summary:a", block: "summary", topic_key: "a", label: "Agreements" },
+    { id: "summary:b", block: "summary", topic_key: "b", label: "Open questions" },
+    { id: "demographics", block: "demographics" },
+    { id: "popcorns", block: "popcorns" },
+  ],
+  blocks: {},
+  upgrade: null,
+  next_popcorn: items.filter((i) => i.block === "popcorn").length + 1,
+  unlocked_at: null,
+  items,
+  ...over,
+});
+
+const pop = (n: number, phrase: string, over: Partial<PopcornItem> = {}): PopcornItem => ({
+  ...newPopcornItem(`p${n}`, { phrase, kind: "idea", quote: null }, n, "ai_fast", T0),
+  ...over,
+});
+
+const cand = (phrase: string, over: Partial<ShapedPopcorn> = {}): ShapedPopcorn => ({
+  phrase,
+  kind: "need",
+  quote: null,
+  importance: 3,
+  replaces: null,
+  ...over,
+});
+
+const deepFreeze = <V>(v: V): V => {
+  if (typeof v === "object" && v !== null) {
+    for (const x of Object.values(v)) deepFreeze(x);
+    Object.freeze(v);
+  }
+  return v;
+};
+
+describe("applyVersion", () => {
+  test("appends one entry, bumps rev and copies the snapshot onto the item", () => {
+    const item = newTitleItem("First", "ai_fast", T0);
+    expect(item.rev).toBe(1);
+    expect(item.history).toEqual([
+      { rev: 1, at: T0, source: "ai_fast", snapshot: { text: "First" } },
+    ]);
+
+    const next = applyVersion(item, "manual_edit", { text: "Second" }, T1);
+    expect(next.text).toBe("Second");
+    expect(next.rev).toBe(2);
+    expect(next.history).toHaveLength(2);
+    expect(next.history[1]).toEqual({
+      rev: 2,
+      at: T1,
+      source: "manual_edit",
+      snapshot: { text: "Second" },
+    });
+    expect(item.text).toBe("First");
+    expect(item.history).toHaveLength(1);
+  });
+
+  test("a voice rewrite keeps its feedback window", () => {
+    const item = pop(1, "More benches");
+    const next = applyVersion(
+      item,
+      "voice_revise",
+      { phrase: "More benches near the school", kind: "need", quote: null },
+      T1,
+      { from: T0, until: T1 },
+    );
+    expect(next.phrase).toBe("More benches near the school");
+    expect(next.kind).toBe("need");
+    expect(next.history[1]?.feedback_window).toEqual({ from: T0, until: T1 });
+    expect(next.importance_rank).toBe(1);
+  });
+
+  test("keeps rev 1 and the newest versions once the history is full", () => {
+    let item = newTitleItem("v1", "ai_fast", T0);
+    for (let n = 2; n <= HISTORY_MAX + 10; n += 1)
+      item = applyVersion(item, "manual_edit", { text: `v${n}` }, T1);
+    expect(item.rev).toBe(HISTORY_MAX + 10);
+    expect(item.text).toBe(`v${HISTORY_MAX + 10}`);
+    expect(item.history).toHaveLength(HISTORY_MAX);
+    expect(item.history[0]?.rev).toBe(1);
+    expect(item.history[1]?.rev).toBe(12);
+    expect(item.history.at(-1)?.rev).toBe(item.rev);
+    const revs = item.history.map((v) => v.rev);
+    expect(revs).toEqual([...revs].sort((a, b) => a - b));
+  });
+
+  test("rows replace rows", () => {
+    const item = newDemographicsItem([{ key: "age", label: "Age", value: "" }], "ai_fast", T0);
+    const next = applyVersion(
+      item,
+      "ai_fast",
+      { rows: [{ key: "age", label: "Age", value: "30s" }] },
+      T1,
+    );
+    expect(next.rows).toEqual([{ key: "age", label: "Age", value: "30s" }]);
+    expect(next.rev).toBe(2);
+  });
+});
+
+describe("applyVersion keeps the item's own wording", () => {
+  test("extra fields of a shaped candidate are not stored", () => {
+    const shaped = cand("Benches", { importance: 5, replaces: "p1" });
+    const next = applyVersion(pop(1, "Old"), "ai_pro", shaped, T1);
+    expect(next.history[1]?.snapshot).toEqual({ phrase: "Benches", kind: "need", quote: null });
+    expect("importance" in next).toBe(false);
+    expect("replaces" in next).toBe(false);
+  });
+
+  test("a snapshot of another block's shape throws", () => {
+    const anyItem = (): ReceiptItem => newTitleItem("T", "ai_fast", T0);
+    const item = anyItem();
+    expect(() =>
+      applyVersion(item, "ai_fast", { phrase: "x", kind: "idea", quote: null }, T1),
+    ).toThrow();
+  });
+});
+
+describe("isTouched", () => {
+  const fresh = () => newTitleItem("x", "ai_fast", T0);
+  test("a fresh AI item is open", () => expect(isTouched(fresh())).toBe(false));
+  test("shown", () => expect(isTouched({ ...fresh(), shown_at: T1 })).toBe(true));
+  test("decided", () => expect(isTouched({ ...fresh(), status: "dropped" })).toBe(true));
+  test("being rewritten", () => expect(isTouched({ ...fresh(), revising_at: T1 })).toBe(true));
+  test("edited or revised by a person, even when pending again", () => {
+    expect(isTouched(applyVersion(fresh(), "manual_edit", { text: "y" }, T1))).toBe(true);
+    expect(isTouched(applyVersion(fresh(), "voice_revise", { text: "y" }, T1))).toBe(true);
+  });
+  test("an AI rewrite leaves it open", () =>
+    expect(isTouched(applyVersion(fresh(), "ai_pro", { text: "y" }, T1))).toBe(false));
+});
+
+describe("deckOrder", () => {
+  test("title, summaries in plan order, who took part, popcorns", () => {
+    const receipt = receiptOf([
+      pop(1, "One", { importance_rank: 2 }),
+      newSummaryItem("b", "Open questions", "B", "ai_fast", T0),
+      newDemographicsItem([], "ai_fast", T0),
+      pop(2, "Two", { importance_rank: 1 }),
+      newTitleItem("Title", "ai_fast", T0),
+      newSummaryItem("a", "Agreements", "A", "ai_fast", T0),
+    ]);
+    expect(deckOrder(receipt).map((i) => i.id)).toEqual([
+      "title",
+      "summary:a",
+      "summary:b",
+      "demographics",
+      "p2",
+      "p1",
+    ]);
+  });
+
+  test("shown popcorns first by shown_at then numeric id, then the rest by rank", () => {
+    const receipt = receiptOf([
+      pop(2, "a", { importance_rank: 1 }),
+      pop(10, "b", { importance_rank: 9, shown_at: T1 }),
+      pop(3, "c", { importance_rank: 8, shown_at: T1 }),
+      pop(4, "d", { importance_rank: 7, shown_at: T0 }),
+      pop(5, "e", { importance_rank: 2 }),
+    ]);
+    expect(deckOrder(receipt).map((i) => i.id)).toEqual(["p4", "p3", "p10", "p2", "p5"]);
+  });
+});
+
+describe("renderReceipt and landscapeTextOf", () => {
+  const approved = <I extends ReceiptItem>(i: I): I => ({ ...i, status: "approved" });
+  const receipt = receiptOf([
+    approved(newTitleItem("Park plans", "ai_fast", T0)),
+    approved(newSummaryItem("a", "Agreements", "We agree on trees.", "ai_fast", T0)),
+    newSummaryItem("b", "Open questions", "Pending text", "ai_fast", T0),
+    approved(
+      newDemographicsItem(
+        [
+          { key: "age", label: "Age group", value: "30s" },
+          { key: "area", label: "Area", value: "" },
+        ],
+        "ai_fast",
+        T0,
+      ),
+    ),
+    approved(pop(1, "More benches", { kind: "need", importance_rank: 2 })),
+    approved(pop(2, "A weekly market", { importance_rank: 1 })),
+    pop(3, "Pending moment"),
+    pop(4, "Dropped moment", { status: "dropped" }),
+  ]);
+
+  test("approved items only, in deck order, with catalog headings", () => {
+    expect(renderReceipt(receipt, t)).toBe(
+      [
+        "# Park plans",
+        "## Agreements\n\nWe agree on trees.",
+        "## Who took part\n\n- Age group: 30s",
+        "## Moments\n\n- **Idea:** A weekly market\n- **Need:** More benches",
+      ].join("\n\n"),
+    );
+  });
+
+  test("the landscape text leaves out who took part", () => {
+    expect(landscapeTextOf(receipt, t)).toBe(
+      [
+        "# Park plans",
+        "## Agreements\n\nWe agree on trees.",
+        "## Moments\n\n- **Idea:** A weekly market\n- **Need:** More benches",
+      ].join("\n\n"),
+    );
+  });
+
+  test("nothing approved renders empty", () => {
+    expect(renderReceipt(receiptOf([pop(1, "x")]), t)).toBe("");
+  });
+
+  test("every kind has a catalog label", () => {
+    expect(
+      ["need", "observation", "idea", "question", "todo"].map((k) => t(`verify.receipt.kind.${k}`)),
+    ).toEqual(["Need", "Observation", "Idea", "Question", "To do"]);
+  });
+});
+
+describe("resolvePlan", () => {
+  const topics = [
+    {
+      key: "agreements",
+      translations: { "en-US": { label: "Agreements" }, "nl-NL": { label: "Afspraken" } },
+    },
+    { key: "custom-1a2b3c4d", translations: {} },
+  ];
+
+  test("the default template: title, one summary per selected topic, popcorns", () => {
+    expect(
+      resolvePlan(DEFAULT_RECEIPT_TEMPLATE, topics, ["agreements", "custom-1a2b3c4d"], "nl"),
+    ).toEqual([
+      { id: "title", block: "title" },
+      { id: "summary:agreements", block: "summary", topic_key: "agreements", label: "Afspraken" },
+      {
+        id: "summary:custom-1a2b3c4d",
+        block: "summary",
+        topic_key: "custom-1a2b3c4d",
+        label: "custom-1a2b3c4d",
+      },
+      { id: "popcorns", block: "popcorns" },
+    ]);
+  });
+
+  test("falls back to en-US, and leaves out blocks that are off", () => {
+    const template: ReceiptTemplate = {
+      ...DEFAULT_RECEIPT_TEMPLATE,
+      title: { on: false, prompt: null },
+      demographics: { on: true, fields: [{ key: "age", label: "Age" }] },
+      popcorns: { on: false, prompt: null, kinds: ["need"] },
+    };
+    expect(resolvePlan(template, topics, ["agreements"], "de-DE")).toEqual([
+      { id: "summary:agreements", block: "summary", topic_key: "agreements", label: "Agreements" },
+      { id: "demographics", block: "demographics" },
+    ]);
+  });
+});
+
+describe("shapeTitle", () => {
+  test("plain text on one line", () => {
+    expect(shapeTitle('"Park plans\nfor the north"')).toBe("Park plans for the north");
+    expect(shapeTitle("# **Park plans**")).toBe("Park plans");
+  });
+
+  test("cut to TITLE_MAX code points at a word boundary", () => {
+    const long = "Benches and trees for the park near the school and the library on the hill";
+    const shaped = shapeTitle(long);
+    expect([...shaped].length).toBeLessThanOrEqual(TITLE_MAX);
+    expect(long.startsWith(shaped)).toBe(true);
+    expect(long[shaped.length]).toBe(" ");
+  });
+
+  test("cutAtWord counts code points and hard-cuts one long word", () => {
+    expect(cutAtWord("ab cd", 4)).toBe("ab");
+    expect(cutAtWord("ab cd", 5)).toBe("ab cd");
+    expect(cutAtWord("abcdef", 3)).toBe("abc");
+    expect(cutAtWord("😀😀 😀😀", 3)).toBe("😀😀");
+  });
+});
+
+describe("shapeReceiptPopcorns", () => {
+  const transcript = "We said   the Park needs more  BENCHES near the school.";
+  const all = DEFAULT_RECEIPT_TEMPLATE.popcorns.kinds;
+
+  test("cleans phrases and keeps a final question mark", () => {
+    const out = shapeReceiptPopcorns(
+      [
+        { phrase: '  "More   benches."  ', kind: "need", importance: 3 },
+        { phrase: "Who pays for it?", kind: "question", importance: 3 },
+        { phrase: "Plant trees!", kind: "idea", importance: 3 },
+        { phrase: "Fix the lights;", kind: "todo", importance: 3 },
+      ],
+      transcript,
+      all,
+    );
+    expect(out.map((p) => p.phrase)).toEqual([
+      "More benches",
+      "Who pays for it?",
+      "Plant trees",
+      "Fix the lights",
+    ]);
+  });
+
+  test("skips empty, too long, inner quotes and repeats", () => {
+    const longPhrase = "x".repeat(popcornShared.MAX_POPCORN_PHRASE_CHARS + 1);
+    const manyWords = Array.from({ length: 22 }, () => "w").join(" ");
+    const out = shapeReceiptPopcorns(
+      [
+        { phrase: " . ", kind: "idea", importance: 5 },
+        { phrase: longPhrase, kind: "idea", importance: 5 },
+        { phrase: manyWords, kind: "idea", importance: 5 },
+        { phrase: 'They said "no" to it', kind: "idea", importance: 5 },
+        { phrase: "They said “no”", kind: "idea", importance: 5 },
+        { phrase: "Same thing", kind: "idea", importance: 5 },
+        { phrase: "same  THING.", kind: "idea", importance: 5 },
+      ],
+      transcript,
+      all,
+    );
+    expect(out.map((p) => p.phrase)).toEqual(["Same thing"]);
+  });
+
+  test("21 words pass", () => {
+    const words = Array.from({ length: 21 }, () => "w").join(" ");
+    expect(
+      shapeReceiptPopcorns([{ phrase: words, kind: "idea", importance: 1 }], "", all),
+    ).toHaveLength(1);
+  });
+
+  test("keeps a quote only when the transcript holds it", () => {
+    const out = shapeReceiptPopcorns(
+      [
+        { phrase: "Benches", kind: "need", importance: 2, quote: "the park needs more benches" },
+        { phrase: "Lights", kind: "need", importance: 1, quote: "we need lights" },
+      ],
+      transcript,
+      all,
+    );
+    expect(out.map((p) => p.quote)).toEqual(["the park needs more benches", null]);
+    expect(out).toHaveLength(2);
+  });
+
+  test("maps kinds outside the template", () => {
+    const shaped = (kind: string, kinds: ReceiptTemplate["popcorns"]["kinds"]) =>
+      shapeReceiptPopcorns([{ phrase: "x", kind, importance: 1 }], "", kinds)[0]?.kind;
+    expect(shaped("tension", all)).toBe("observation");
+    expect(shaped("todo", ["need", "observation"])).toBe("observation");
+    expect(shaped("todo", ["idea", "need"])).toBe("idea");
+    expect(shaped("idea", ["idea", "need"])).toBe("idea");
+  });
+
+  test("sorts by importance, stable among equals", () => {
+    const out = shapeReceiptPopcorns(
+      [
+        { phrase: "a", kind: "idea", importance: 2 },
+        { phrase: "b", kind: "idea", importance: 5 },
+        { phrase: "c", kind: "idea", importance: 2 },
+        { phrase: "d", kind: "idea", importance: 5, replaces: "p3" },
+      ],
+      "",
+      all,
+    );
+    expect(out.map((p) => p.phrase)).toEqual(["b", "d", "a", "c"]);
+    expect(out[1]?.replaces).toBe("p3");
+    expect(out[0]?.replaces).toBeNull();
+  });
+});
+
+describe("mergePopcorns", () => {
+  const now = new Date(T2);
+  const popcorns = (r: Receipt) => r.items.filter((i): i is PopcornItem => i.block === "popcorn");
+  const byId = (r: Receipt, id: string) => popcorns(r).find((i) => i.id === id);
+
+  test("a locked item is unchanged in every field; the input is not changed", () => {
+    const locked = pop(1, "Shown one", { shown_at: T1, importance_rank: 5, quote: "q one" });
+    const receipt = deepFreeze(
+      receiptOf([newTitleItem("T", "ai_fast", T0), locked, pop(2, "Open one")]),
+    );
+    const before = structuredClone(receipt);
+    const out = mergePopcorns(
+      receipt,
+      [cand("Rewrite", { replaces: "p1" }), cand("shown ONE"), cand("New", { quote: "Q  one" })],
+      "ai_pro",
+      now,
+    );
+    expect(byId(out, "p1")).toEqual(locked);
+    expect(receipt).toEqual(before);
+    expect(popcorns(out).map((i) => i.id)).toEqual(["p1", "p2"]);
+  });
+
+  test("every kind of touched item is locked", () => {
+    const items = [
+      pop(1, "shown", { shown_at: T1 }),
+      pop(2, "approved", { status: "approved" }),
+      pop(3, "dropped", { status: "dropped" }),
+      pop(4, "revising", { revising_at: T1 }),
+      applyVersion(
+        pop(5, "edited"),
+        "manual_edit",
+        { phrase: "edited", kind: "idea", quote: null },
+        T1,
+      ),
+      applyVersion(
+        pop(6, "revised"),
+        "voice_revise",
+        { phrase: "revised", kind: "idea", quote: null },
+        T1,
+      ),
+    ];
+    const receipt = receiptOf(items);
+    const out = mergePopcorns(
+      receipt,
+      items.map((i) => cand(`new for ${i.id}`, { replaces: i.id })),
+      "ai_pro",
+      now,
+    );
+    for (const i of items) expect(byId(out, i.id)).toEqual(i);
+    expect(popcorns(out)).toHaveLength(items.length);
+  });
+
+  test("replaces on an open item rewrites it once, with a new version", () => {
+    const receipt = receiptOf([
+      pop(1, "Old", { importance_rank: 1 }),
+      pop(2, "Other", { importance_rank: 2 }),
+    ]);
+    const out = mergePopcorns(
+      receipt,
+      [cand("Better", { replaces: "p2" }), cand("Also better", { replaces: "p2" })],
+      "ai_pro",
+      now,
+    );
+    const p2 = byId(out, "p2");
+    expect(p2?.phrase).toBe("Better");
+    expect(p2?.rev).toBe(2);
+    expect(p2?.history[1]?.source).toBe("ai_pro");
+    expect(popcorns(out)).toHaveLength(2);
+    expect(p2?.importance_rank).toBe(1);
+    expect(byId(out, "p1")?.importance_rank).toBe(2);
+  });
+
+  test("the same phrase targets the open item; an identical snapshot adds no version", () => {
+    const receipt = receiptOf([
+      pop(1, "Benches", { importance_rank: 1 }),
+      pop(2, "Trees", { importance_rank: 2 }),
+    ]);
+    const out = mergePopcorns(
+      receipt,
+      [cand("trees", { kind: "idea" }), cand("Trees", { kind: "idea" })],
+      "ai_fast",
+      now,
+    );
+    expect(byId(out, "p2")?.phrase).toBe("trees");
+    expect(byId(out, "p2")?.rev).toBe(2);
+
+    const same = mergePopcorns(receipt, [cand("Trees", { kind: "idea" })], "ai_fast", now);
+    expect(byId(same, "p2")?.rev).toBe(1);
+    expect(byId(same, "p2")?.importance_rank).toBe(1);
+    expect(byId(same, "p1")?.importance_rank).toBe(2);
+  });
+
+  test("an unknown replaces falls through to the phrase, then to a new item", () => {
+    const receipt = receiptOf([pop(1, "Benches")]);
+    const out = mergePopcorns(
+      receipt,
+      [cand("Benches", { replaces: "p99", kind: "todo" }), cand("Lights", { replaces: "p98" })],
+      "ai_fast",
+      now,
+    );
+    expect(byId(out, "p1")?.kind).toBe("todo");
+    expect(byId(out, "p2")?.phrase).toBe("Lights");
+  });
+
+  test("duplicate phrase and duplicate quote of a locked item are dropped; null quotes never match", () => {
+    const receipt = receiptOf([
+      pop(1, "Benches", { shown_at: T1, quote: "we need benches" }),
+      pop(2, "Lamps", { shown_at: T1 }),
+    ]);
+    const out = mergePopcorns(
+      receipt,
+      [cand("BENCHES"), cand("Seats", { quote: "We need  benches" }), cand("Lights")],
+      "ai_fast",
+      now,
+    );
+    expect(popcorns(out).map((i) => i.phrase)).toEqual(["Benches", "Lamps", "Lights"]);
+  });
+
+  test("new ids come from the counter, never reused", () => {
+    const receipt = receiptOf([pop(1, "a")], { next_popcorn: 7 });
+    const out = mergePopcorns(receipt, [cand("b"), cand("c")], "ai_fast", now);
+    expect(popcorns(out).map((i) => i.id)).toEqual(["p1", "p7", "p8"]);
+    expect(out.next_popcorn).toBe(9);
+    const added = byId(out, "p7");
+    expect(added?.status).toBe("pending");
+    expect(added?.shown_at).toBeNull();
+    expect(added?.history).toEqual([
+      { rev: 1, at: T2, source: "ai_fast", snapshot: { phrase: "b", kind: "need", quote: null } },
+    ]);
+  });
+
+  test("stops adding at POPCORN_MAX but still rewrites open items", () => {
+    const items = Array.from({ length: POPCORN_MAX }, (_, i) =>
+      pop(i + 1, `phrase ${i + 1}`, { importance_rank: i + 1 }),
+    );
+    const receipt = receiptOf(items);
+    const out = mergePopcorns(
+      receipt,
+      [cand("brand new"), cand("rewritten", { replaces: "p40" })],
+      "ai_fast",
+      now,
+    );
+    expect(popcorns(out)).toHaveLength(POPCORN_MAX);
+    expect(byId(out, "p40")?.phrase).toBe("rewritten");
+    expect(out.next_popcorn).toBe(receipt.next_popcorn);
+  });
+
+  test("open items are ranked after the highest locked rank: named first, then the rest", () => {
+    const receipt = receiptOf([
+      pop(1, "locked low", { shown_at: T1, importance_rank: 4 }),
+      pop(2, "locked high", { status: "approved", importance_rank: 2 }),
+      pop(3, "open a", { importance_rank: 1 }),
+      pop(4, "open b", { importance_rank: 3 }),
+      pop(5, "open c", { importance_rank: 5 }),
+    ]);
+    const out = mergePopcorns(
+      receipt,
+      [cand("new one"), cand("open c better", { replaces: "p5" })],
+      "ai_fast",
+      now,
+    );
+    const rank = (id: string) => byId(out, id)?.importance_rank;
+    expect(rank("p1")).toBe(4);
+    expect(rank("p2")).toBe(2);
+    expect(rank("p6")).toBe(5);
+    expect(rank("p5")).toBe(6);
+    expect(rank("p3")).toBe(7);
+    expect(rank("p4")).toBe(8);
+  });
+
+  test("with no locked items ranks start at 1", () => {
+    const out = mergePopcorns(receiptOf([]), [cand("a"), cand("b")], "ai_fast", now);
+    expect(popcorns(out).map((i) => [i.id, i.importance_rank])).toEqual([
+      ["p1", 1],
+      ["p2", 2],
+    ]);
+  });
+
+  test("other blocks are left alone", () => {
+    const title = newTitleItem("T", "ai_fast", T0);
+    const out = mergePopcorns(receiptOf([title]), [cand("a")], "ai_fast", now);
+    expect(out.items[0]).toBe(title);
+  });
+});
+
+describe("unlock", () => {
+  const approved = (n: number) => pop(n, `p${n}`, { status: "approved" });
+
+  test("three approvals unlock", () => {
+    expect(applyUnlock(receiptOf([approved(1), approved(2)]), NOW).unlocked_at).toBeNull();
+    expect(
+      applyUnlock(receiptOf([approved(1), approved(2), approved(3), pop(4, "x")]), NOW).unlocked_at,
+    ).toBe(NOW.toISOString());
+  });
+
+  test("everything written and decided unlocks", () => {
+    const plan = [{ id: "title", block: "title" as const }];
+    const decided = newTitleItem("T", "ai_fast", T0);
+    const written = { title: { at: T0, last_chunk_at: T0 } };
+    expect(
+      applyUnlock(receiptOf([{ ...decided, status: "dropped" }], { plan, blocks: written }), NOW)
+        .unlocked_at,
+    ).toBe(NOW.toISOString());
+    expect(
+      applyUnlock(receiptOf([decided], { plan, blocks: written }), NOW).unlocked_at,
+    ).toBeNull();
+    expect(applyUnlock(receiptOf([], { plan, blocks: written }), NOW).unlocked_at).toBeNull();
+    expect(
+      applyUnlock(receiptOf([{ ...decided, status: "dropped" }], { plan, blocks: {} }), NOW)
+        .unlocked_at,
+    ).toBeNull();
+  });
+
+  test("once set it stays", () => {
+    const receipt = receiptOf([pop(1, "x")], { unlocked_at: T0 });
+    expect(applyUnlock(receipt, NOW).unlocked_at).toBe(T0);
+  });
+});
+
+describe("upgradeDue", () => {
+  const fast = { popcorns: { at: T1, last_chunk_at: T0 } };
+  const upgrade = (over: Partial<NonNullable<Receipt["upgrade"]>>): Receipt["upgrade"] => ({
+    state: "done",
+    last_chunk_at: T0,
+    started_at: T1,
+    finished_at: T2,
+    attempts: 1,
+    ...over,
+  });
+
+  test("needs popcorns in the plan and a fast pass", () => {
+    expect(upgradeDue(receiptOf([]), NOW)).toBe(false);
+    expect(upgradeDue(receiptOf([], { blocks: fast }), NOW)).toBe(true);
+    expect(
+      upgradeDue(receiptOf([], { blocks: fast, plan: [{ id: "title", block: "title" }] }), NOW),
+    ).toBe(false);
+  });
+
+  test("due for a newer fast pass, a stale run, or a failure with attempts left", () => {
+    const at = (u: Receipt["upgrade"]) =>
+      upgradeDue(receiptOf([], { blocks: fast, upgrade: u }), NOW);
+    expect(at(upgrade({}))).toBe(false);
+    expect(at(upgrade({ last_chunk_at: "2026-12-01T09:00:00.000Z" }))).toBe(true);
+    expect(at(upgrade({ state: "running", started_at: "2026-12-01T10:04:00.000Z" }))).toBe(false);
+    expect(at(upgrade({ state: "running", started_at: "2026-12-01T10:03:00.000Z" }))).toBe(true);
+    expect(at(upgrade({ state: "failed", attempts: 1 }))).toBe(true);
+    expect(at(upgrade({ state: "failed", attempts: 2 }))).toBe(false);
+    expect(at(upgrade({ state: "skipped", reason: "finished" }))).toBe(false);
+  });
+});
+
+describe("toView", () => {
+  test("deck order, no history, previous only after a voice rewrite, stale revising_at nulled", () => {
+    const title = applyVersion(
+      newTitleItem("Old", "ai_fast", T0),
+      "voice_revise",
+      { text: "New" },
+      T1,
+      {
+        from: T0,
+        until: T1,
+      },
+    );
+    const edited = applyVersion(
+      pop(1, "a"),
+      "manual_edit",
+      { phrase: "b", kind: "idea", quote: null },
+      T1,
+    );
+    const revisingStale = pop(2, "c", { revising_at: "2026-12-01T10:00:00.000Z" });
+    const revisingNow = pop(3, "d", {
+      revising_at: "2026-12-01T10:04:30.000Z",
+      importance_rank: 9,
+    });
+    const receipt = receiptOf([edited, revisingStale, revisingNow, title], {
+      seq: 7,
+      blocks: { title: { at: T1, last_chunk_at: T0 } },
+      unlocked_at: T2,
+    });
+    const view = toView(
+      receipt,
+      { artifactId: "a1", conversationId: "c1", landscapeStatus: null },
+      NOW,
+    );
+
+    expect(view.items.map((i) => i.id)).toEqual(["title", "p1", "p2", "p3"]);
+    for (const i of view.items) expect("history" in i).toBe(false);
+    expect(view.items[0]).toMatchObject({
+      text: "New",
+      last_source: "voice_revise",
+      previous: { text: "Old" },
+    });
+    expect(view.items[1]).toMatchObject({
+      phrase: "b",
+      last_source: "manual_edit",
+      previous: null,
+    });
+    expect(view.items[2]?.revising_at).toBeNull();
+    expect(view.items[3]?.revising_at).toBe("2026-12-01T10:04:30.000Z");
+    expect(view).toMatchObject({
+      artifact_id: "a1",
+      conversation_id: "c1",
+      seq: 7,
+      blocks: ["title"],
+      upgrade: { state: null, due: false },
+      finish_unlocked: true,
+      title_max: 60,
+      landscape_status: null,
+    });
+  });
+});

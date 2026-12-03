@@ -99,4 +99,9 @@ run("the assistant's view of email settings", () => {
     expect(s).toHaveProperty("default_conversation_ask_for_participant_email", false);
     expect(s).toHaveProperty("is_project_notification_subscription_allowed", false);
   });
+
+  test("the receipt template is never offered: hosts set it in the portal editor", async () => {
+    for (const flag of [false, true])
+      expect("receipt_template" in (await settings(await project(false), flag))).toBe(false);
+  });
 });
