@@ -1,4 +1,5 @@
 import {
+	infiniteQueryOptions,
 	useInfiniteQuery,
 	useMutation,
 	useQuery,
@@ -101,6 +102,8 @@ export interface StaffTicket extends InboxRow {
 	} | null;
 	page_context: string | null;
 	mcp_client: string | null;
+	/** Until when the customer's offer lets staff join the workspace; absent from an older API. */
+	support_access_until?: string | null;
 	messages: StaffMessage[];
 	/** Bumped by every write; a write naming an older one is refused. */
 	version: number;
@@ -175,13 +178,9 @@ export interface InboxFilter {
 	category: CategoryFilter | "";
 }
 
-/** The list page by page; `data` is every page so far as one list. */
-export const useInbox = (
-	{ queue, q, org, category }: InboxFilter,
-	enabled = true,
-) =>
-	useInfiniteQuery({
-		enabled,
+/** One inbox list, page by page; also fetched outside a component (Copy context). */
+export const inboxQuery = ({ queue, q, org, category }: InboxFilter) =>
+	infiniteQueryOptions({
 		// An older API sends no `next`: the list then ends at its first page.
 		getNextPageParam: (last: InboxList) => last.next ?? null,
 		initialPageParam: "",
@@ -197,6 +196,13 @@ export const useInbox = (
 				{ signal },
 			),
 		queryKey: [...inboxKey, queue, q, org, category],
+	});
+
+/** The list page by page; `data` is every page so far as one list. */
+export const useInbox = (filter: InboxFilter, enabled = true) =>
+	useInfiniteQuery({
+		...inboxQuery(filter),
+		enabled,
 		refetchInterval: LIVE,
 		// A ticket that moved up while paging is on two pages: it shows once, where it is now.
 		select: ({ pages }) => {
@@ -249,15 +255,28 @@ export const usePersonWorkspaces = (userId: string | null) =>
 		select: (d) => d.workspaces,
 	});
 
-export const usePerson = (email: string) =>
+/** Someone staff can open a ticket for, with the workspaces they reach by org. */
+export interface PersonMatch {
+	user_id: string;
+	email: string | null;
+	name: string | null;
+	orgs: {
+		id: string;
+		name: string;
+		workspaces: { id: string; name: string }[];
+	}[];
+}
+
+/** People whose email, name, org or workspace name holds `q`; asks from two characters. */
+export const usePeopleSearch = (q: string) =>
 	useQuery({
-		enabled: email !== "",
+		enabled: q.length >= 2,
 		queryFn: ({ signal }) =>
-			apiJson<{ user_id: string; workspaces: WorkspaceChoice[] }>(
-				`${BASE}/people?${new URLSearchParams({ email })}`,
+			apiJson<{ people: PersonMatch[]; more: boolean }>(
+				`${BASE}/people?${new URLSearchParams({ q })}`,
 				{ signal },
 			),
-		queryKey: ["support", "staff", "people", email],
+		queryKey: ["support", "staff", "people", "search", q],
 		retry: false,
 	});
 
@@ -326,16 +345,6 @@ export const useStaffMessage = (
 			}),
 		id,
 		onSent,
-	);
-
-export const useStaffResolve = (id: string) =>
-	useStaffChange(
-		(_: undefined, version) =>
-			apiJson<StaffTicket>(`${BASE}/tickets/${id}/resolve`, {
-				body: { version },
-				method: "POST",
-			}),
-		id,
 	);
 
 export const useStaffUpdate = (id: string) =>

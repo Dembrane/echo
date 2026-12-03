@@ -1143,5 +1143,53 @@ msgid "email.support_resolved.subject_pointer"
 msgstr "Ваш запит #{number} вирішено"
 
 #. js-lingui-explicit-id
-msgid "email.support_requester_replied.pointer_unassigned"
-msgstr "Є нова відповідь клієнта щодо запиту #{number}. Його ще нікому не призначено."
+msgid "email.support_received.subject"
+msgstr "Ми отримали ваш запит #{number}: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_received.subject_pointer"
+msgstr "Ми отримали ваш запит #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_received.you_wrote"
+msgstr "Ви написали:"
+
+#. js-lingui-explicit-id
+msgid "email.support_received.pointer"
+msgstr "Ми отримали ваш запит #{number}. Ми відповімо на dembrane."
+
+#. js-lingui-explicit-id
+msgid "email.support_reopened.subject"
+msgstr "Запит #{number} відкрито повторно: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_reopened.subject_pointer"
+msgstr "Запит #{number} відкрито повторно"
+
+#. js-lingui-explicit-id
+msgid "email.support_reopened.heading"
+msgstr "Клієнт повторно відкрив запит #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_reopened.pointer"
+msgstr "Клієнт відповів на вирішений запит #{number}, тому його знову відкрито. Його призначено вам."
+
+#. js-lingui-explicit-id
+msgid "email.support_assigned.subject"
+msgstr "Запит #{number} призначено вам: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_assigned.subject_pointer"
+msgstr "Запит #{number} призначено вам"
+
+#. js-lingui-explicit-id
+msgid "email.support_assigned.body"
+msgstr "Колега призначив вам запит #{number}."
+
+#. js-lingui-explicit-id
+msgid "email.support_assigned.cta"
+msgstr "Відкрити запит"
+
+#. js-lingui-explicit-id
+msgid "email.support_assigned.text_cta"
+msgstr "Відкрити запит:"

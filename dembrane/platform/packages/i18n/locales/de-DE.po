@@ -1143,5 +1143,53 @@ msgid "email.support_resolved.subject_pointer"
 msgstr "Ihr Ticket #{number} ist gelöst"
 
 #. js-lingui-explicit-id
-msgid "email.support_requester_replied.pointer_unassigned"
-msgstr "Es gibt eine neue Kundenantwort zu Ticket #{number}. Es ist noch niemandem zugewiesen."
+msgid "email.support_received.subject"
+msgstr "Wir haben Ihr Ticket #{number} erhalten: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_received.subject_pointer"
+msgstr "Wir haben Ihr Ticket #{number} erhalten"
+
+#. js-lingui-explicit-id
+msgid "email.support_received.you_wrote"
+msgstr "Sie haben geschrieben:"
+
+#. js-lingui-explicit-id
+msgid "email.support_received.pointer"
+msgstr "Wir haben Ihr Ticket #{number} erhalten. Wir antworten über dembrane."
+
+#. js-lingui-explicit-id
+msgid "email.support_reopened.subject"
+msgstr "Ticket #{number} wieder geöffnet: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_reopened.subject_pointer"
+msgstr "Ticket #{number} wieder geöffnet"
+
+#. js-lingui-explicit-id
+msgid "email.support_reopened.heading"
+msgstr "Die Kundin oder der Kunde hat Ticket #{number} wieder geöffnet"
+
+#. js-lingui-explicit-id
+msgid "email.support_reopened.pointer"
+msgstr "Auf das gelöste Ticket #{number} wurde geantwortet, daher ist es wieder offen. Es ist Ihnen zugewiesen."
+
+#. js-lingui-explicit-id
+msgid "email.support_assigned.subject"
+msgstr "Ticket #{number} ist Ihnen zugewiesen: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_assigned.subject_pointer"
+msgstr "Ticket #{number} ist Ihnen zugewiesen"
+
+#. js-lingui-explicit-id
+msgid "email.support_assigned.body"
+msgstr "Aus dem Team wurde Ihnen Ticket #{number} zugewiesen."
+
+#. js-lingui-explicit-id
+msgid "email.support_assigned.cta"
+msgstr "Ticket öffnen"
+
+#. js-lingui-explicit-id
+msgid "email.support_assigned.text_cta"
+msgstr "Ticket öffnen:"

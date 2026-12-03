@@ -108,6 +108,8 @@ interface WorkspaceDetail {
 	visibility: "open_to_organisation" | "invite_only" | "private";
 	inherit_organisation_members: boolean;
 	allow_support_access: boolean;
+	/** Members may let support in from a ticket; off, only admins can. */
+	members_can_offer_support?: boolean;
 	description: string | null;
 	context: string | null;
 	logo_url: string | null;
@@ -229,6 +231,7 @@ async function updateWorkspace(
 		visibility?: "open_to_organisation" | "invite_only" | "private";
 		inherit_organisation_members?: boolean;
 		allow_support_access?: boolean;
+		members_can_offer_support?: boolean;
 	},
 ) {
 	const res = await fetch(
@@ -1502,6 +1505,24 @@ function PrivacyAndDefaultsSection({
 		},
 	});
 
+	const [membersCanOffer, setMembersCanOffer] = useState<boolean>(
+		settings.members_can_offer_support ?? true,
+	);
+	const membersOfferMutation = useMutation({
+		mutationFn: (value: boolean) =>
+			updateWorkspace(workspaceId, { members_can_offer_support: value }),
+		onError: (err: Error) => {
+			setMembersCanOffer(settings.members_can_offer_support ?? true);
+			void notifyError(err);
+		},
+		onMutate: (value: boolean) => setMembersCanOffer(value),
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: ["v2", "workspace-settings"] });
+			queryClient.invalidateQueries({ queryKey: ["v2", "workspaces"] });
+			toast.success(t`Saved`);
+		},
+	});
+
 	const logoResetRef = useRef<() => void>(null);
 	const [cropSrc, setCropSrc] = useState<string | null>(null);
 	const [cropOpened, { open: openCrop, close: closeCrop }] =
@@ -2001,6 +2022,26 @@ function PrivacyAndDefaultsSection({
 							<Trans>
 								When on, dembrane support staff can join this workspace to help
 								you. Their access ends automatically after 24 hours.
+							</Trans>
+						</Text>
+					</Stack>
+				}
+			/>
+			<Switch
+				checked={membersCanOffer}
+				disabled={!canEdit || membersOfferMutation.isPending}
+				onChange={(e) => membersOfferMutation.mutate(e.currentTarget.checked)}
+				data-testid="workspace-members-offer-support"
+				label={
+					<Stack gap={0}>
+						<Text size="sm">
+							<Trans>
+								Members can let dembrane support in when they ask for help
+							</Trans>
+						</Text>
+						<Text size="xs">
+							<Trans>
+								When off, only workspace admins can offer access on a ticket.
 							</Trans>
 						</Text>
 					</Stack>

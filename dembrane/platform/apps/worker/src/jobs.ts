@@ -404,7 +404,12 @@ export function registrations(deps: {
       databaseUrl: deps.databaseUrl,
       models: deps.models,
       participantEmail: config.projects.participantEmail,
-      openTicket: limitedAgentTicket(db, new RateLimiter(new PostgresRateCounter(db))),
+      openTicket: limitedAgentTicket(db, new RateLimiter(new PostgresRateCounter(db)), {
+        jobs: deps.accountsJobs,
+        dashboardUrl: deps.dashboardUrl,
+        content: config.support.forwardContent,
+        defaultAssigneeEmail: config.support.defaultAssigneeEmail ?? null,
+      }),
     }),
   ];
 }

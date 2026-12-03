@@ -30,7 +30,7 @@ export const categoryLabel = (c: TicketCategory): string =>
 		account_access: t`Account and access`,
 		billing: t`Billing`,
 		idea: t`An idea`,
-		problem: t`Something's wrong`,
+		problem: t`Something seems wrong`,
 		question: t`A question`,
 	})[c];
 export const CATEGORY_ORDER: TicketCategory[] = [
@@ -49,8 +49,10 @@ export const TOPICS = {
 export type Topic = keyof typeof TOPICS;
 export const TOPIC_ORDER: Topic[] = ["problem", "question", "idea"];
 
-const workspaceLabel = (name: string, org: string | undefined): string =>
-	org ? `${name} (${org})` : name;
+export const workspaceLabel = (
+	name: string,
+	org: string | undefined,
+): string => (org ? `${name} (${org})` : name);
 
 export const workspaceOption = (w: {
 	id: string;
@@ -79,43 +81,6 @@ export const authorLabel = (m: CustomerMessage): string => {
 	if (m.mine) return t`You`;
 	if (m.from === "dembrane") return "dembrane";
 	return m.author_name ?? t`Someone from your team`;
-};
-
-/** Who can read the ticket, per its scope (see the spec's Visibility). */
-export const whoCanSee = (ticket: CustomerTicket): string | null => {
-	const place = ticket.workspace?.name;
-	const org = ticket.org?.name;
-	switch (ticket.scope) {
-		case "workspace":
-			if (!place) return t`You, your admins and dembrane can see this ticket.`;
-			return ticket.mine
-				? t`You, the admins of ${place} and dembrane can see this ticket.`
-				: t`The person who opened it, the admins of ${place} and dembrane can see this ticket.`;
-		case "account":
-			return org
-				? t`The owners, admins and billing members of ${org} and dembrane can see this ticket.`
-				: t`The owners, admins and billing members of your organisation and dembrane can see this ticket.`;
-		case "unplaced":
-			return t`Only you and dembrane can see this ticket.`;
-		default:
-			return null;
-	}
-};
-
-/** The same, in a few words for a narrow card; whoCanSee spells it out. */
-export const whoCanSeeShort = (ticket: CustomerTicket): string | null => {
-	switch (ticket.scope) {
-		case "workspace":
-			return ticket.mine
-				? t`You, your admins, dembrane`
-				: t`The opener, your admins, dembrane`;
-		case "account":
-			return t`Owners, admins, billing, dembrane`;
-		case "unplaced":
-			return t`Only you and dembrane`;
-		default:
-			return null;
-	}
 };
 
 /** A thing someone visited, e.g. "Conversation Wijkavond Noord"; a report is named by its project. */

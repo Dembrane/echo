@@ -440,3 +440,38 @@ run("0063 support_ticket requester_seen_at", () => {
     expect([await seenAt(T_BEFORE), await seenAt(T_AFTER)]).toEqual([before, null]);
   });
 });
+
+run("0067 support access offer", () => {
+  setDefaultTimeout(60_000);
+  const dbName = `support_migration_67_${process.pid}`;
+  const WS = id("0b", 1);
+  const BILLING = id("0c", 1);
+  const T = id("77", 1);
+  let sql: postgres.Sql;
+  let apply67: () => Promise<void>;
+
+  beforeAll(async () => {
+    ({ sql, applyTag: apply67 } = await migrateUpTo(dbName, "0067_expand_support_access_offer"));
+    await sql`insert into org (id, name) values (${ORG}, 'Org')`;
+    await sql`insert into billing_account (id, org_id, tier) values (${BILLING}, ${ORG}, 'free')`;
+    await sql`insert into workspace (id, name, org_id, billing_account_id) values (${WS}, 'Main', ${ORG}, ${BILLING})`;
+    await sql`insert into support_ticket (id, org_id, subject, source, requester_user_id)
+      values (${T}, ${ORG}, 'Before', 'app', ${U})`;
+    await apply67();
+  });
+
+  afterAll(async () => {
+    await sql?.end();
+    await dropDatabase(dbName);
+  });
+
+  test("0067 adds both columns and runs twice", async () => {
+    const read = async () => [
+      ...(await sql`select members_can_offer_support as v from workspace where id = ${WS}`),
+      ...(await sql`select support_access_until as v from support_ticket where id = ${T}`),
+    ];
+    expect(await read()).toEqual([{ v: true }, { v: null }]);
+    await apply67();
+    expect(await read()).toEqual([{ v: true }, { v: null }]);
+  });
+});

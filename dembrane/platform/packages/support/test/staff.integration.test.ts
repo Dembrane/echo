@@ -8,12 +8,12 @@ import {
   inbox,
   myTicket,
   myTickets,
-  personByEmail,
   placeTicket,
   type Queue,
   type ReplyEmail,
   raiseTicket,
   requesterReply,
+  searchPeople,
   setCategory,
   staffMessage,
   staffOpen,
@@ -247,6 +247,7 @@ run("support, staff side", () => {
     const problem = await raise(requester, ws, { now: at(1) });
     await setCategory(db, problem.id, "problem");
     const unset = await raise(requester, ws, { now: at(2) });
+    await setCategory(db, unset.id, null);
     const doneBilling = await raise(requester, ws, { now: at(3) });
     await setCategory(db, doneBilling.id, "billing");
     await staffResolve(db, doneBilling.id, at(4));
@@ -296,7 +297,7 @@ run("support, staff side", () => {
       status: "waiting_on_dembrane",
       kind: "request",
       scope: "unplaced",
-      category: null,
+      category: "problem",
       suggestedCategory: "problem",
       source: "app",
       orgId: null,
@@ -670,7 +671,7 @@ run("support, staff side", () => {
     await sql`delete from support_ticket where subject = ${`Bulk ${tag}`}`;
   });
 
-  test("the place picker lists the workspaces a person reaches; an unknown email is null", async () => {
+  test("the place picker lists the workspaces a person reaches; search finds them by org", async () => {
     const orgId = await newOrg("Acme");
     const p = await person();
     await join(orgId, p, "member");
@@ -686,20 +687,48 @@ run("support, staff side", () => {
     await add(gone, p, "admin");
     await removeWorkspace(gone);
     const reached = [
-      { id: direct, name: "Direct", orgName: "Acme" },
-      { id: inherited, name: "Inherited", orgName: "Acme" },
+      { id: direct, name: "Direct", orgId, orgName: "Acme" },
+      { id: inherited, name: "Inherited", orgId, orgName: "Acme" },
     ];
     expect(await workspacesOf(db, p.directusUserId)).toEqual(reached);
-    expect(await personByEmail(db, p.email.toUpperCase())).toEqual({
-      userId: p.directusUserId,
-      workspaces: reached,
+    expect(await searchPeople(db, p.email.toUpperCase())).toEqual({
+      people: [
+        {
+          userId: p.directusUserId,
+          email: p.email,
+          name: null,
+          orgs: [
+            {
+              id: orgId,
+              name: "Acme",
+              workspaces: [
+                { id: direct, name: "Direct" },
+                { id: inherited, name: "Inherited" },
+              ],
+            },
+          ],
+        },
+      ],
+      more: false,
     });
-    expect(await personByEmail(db, "nobody@example.test")).toBeNull();
+    expect(await searchPeople(db, "nobody@example.test")).toEqual({ people: [], more: false });
     const notOnboarded = newId();
     await sql`insert into directus_users (id, email) values (${notOnboarded}, 'early@example.test')`;
-    expect(await personByEmail(db, "early@example.test")).toEqual({
-      userId: notOnboarded,
-      workspaces: [],
-    });
+    expect((await searchPeople(db, "early@example.test")).people).toEqual([
+      { userId: notOnboarded, email: "early@example.test", name: null, orgs: [] },
+    ]);
+  });
+
+  test("a workspace name finds only the people who reach that workspace", async () => {
+    const name = `Engine ${wordToken()}`;
+    const orgId = await newOrg("Acme");
+    const ws = await newWorkspace(orgId, name, "private");
+    const [inside, owner, outside] = [await person(), await person(), await person()];
+    await join(orgId, inside, "member");
+    await add(ws, inside, "member");
+    await join(orgId, owner, "owner");
+    await join(orgId, outside, "member");
+    const found = (await searchPeople(db, name.toLowerCase())).people.map((p) => p.email);
+    expect(found.sort()).toEqual([inside.email, owner.email].sort());
   });
 });

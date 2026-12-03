@@ -23,8 +23,14 @@ export const FORWARDED_AS: Readonly<Partial<Record<TicketSource, string>>> = {
   feedback: "dashboard",
   assistant: "assistant",
   mcp: "agent_mcp",
+  staff: "staff",
 };
+/** Account-card tickets belong to sales and never reach sam's support channel. */
+export const forwardsToSam = (t: { source: TicketSource; scope: TicketScope }): boolean =>
+  FORWARDED_AS[t.source] !== undefined && t.scope !== "account";
 export type TicketCategory = (typeof TICKET_CATEGORIES)[number];
+/** How long a ticket's offer of workspace access lets staff join, from when it opens. */
+export const SUPPORT_ACCESS_OFFER_MS = 24 * 3_600_000;
 export const MESSAGE_VISIBILITIES = ["public", "internal_note"] as const;
 export type MessageVisibility = (typeof MESSAGE_VISIBILITIES)[number];
 
@@ -64,6 +70,8 @@ export type Ticket = Clock & {
   version: number;
   /** Dembrane's newest public message when the requester last opened it; null if never. */
   requesterSeenAt: string | null;
+  /** Until when the requester's offer lets staff join the workspace; null if none. */
+  supportAccessUntil: string | null;
   messages: TicketMessage[];
 };
 
@@ -123,7 +131,9 @@ export type TicketHead = Omit<Ticket, "messages"> & TicketLabels & Waiting;
 export type MessagePreview = { body: string; visibility: MessageVisibility };
 export type InboxRow = TicketHead & { lastMessage: MessagePreview | null };
 export type StaffMember = { id: string; name: string; avatar: string | null };
-export type WorkspaceChoice = { id: string; name: string; orgName: string };
+export type WorkspaceChoice = { id: string; name: string; orgId: string; orgName: string };
+/** Someone staff can open a ticket for, as a search finds them. */
+export type PersonFound = { userId: string; email: string | null; name: string | null };
 
 export const INBOX_QUEUES = [
   "unassigned",

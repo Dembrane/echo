@@ -8,7 +8,6 @@ import {
 	Textarea,
 	Title,
 	Tooltip,
-	UnstyledButton,
 } from "@mantine/core";
 import { useDocumentTitle } from "@mantine/hooks";
 import { ArrowCounterClockwiseIcon, CheckIcon } from "@phosphor-icons/react";
@@ -32,14 +31,7 @@ import { SideCard } from "./cards";
 import { useSupportDates } from "./dates";
 import { useDraft } from "./draft";
 import { GLIDE } from "./glide";
-import {
-	authorLabel,
-	openedLabel,
-	placeTrail,
-	ticketPlace,
-	whoCanSee,
-	whoCanSeeShort,
-} from "./labels";
+import { authorLabel, openedLabel, placeTrail, ticketPlace } from "./labels";
 import { Linkified } from "./linkify";
 import type { SupportState } from "./origin";
 import {
@@ -126,17 +118,16 @@ function Head({ ticket }: { ticket: CustomerTicket }) {
 const fromUs = (ticket: CustomerTicket) =>
 	ticket.messages.filter((m) => m.from === "dembrane");
 
-/** One fact: its name at the left, the fact at the right edge, the rest of it on hover. */
-type Fact = { name: string; value: string; hint?: string; testId?: string };
+/** One fact: its name at the left, the fact at the right edge. */
+type Fact = { name: string; value: string; testId?: string };
 
-/** When it was received, answered and solved; where it lives; who can read it. */
+/** When it was received, answered and resolved; where it lives. */
 function Facts({ ticket }: { ticket: CustomerTicket }) {
 	const { full: stamp } = useSupportDates();
 	const ours = fromUs(ticket);
 	const first = ours[0];
 	const last = ours.length > 1 ? ours.at(-1) : undefined;
 	const place = placeTrail(ticket);
-	const who = whoCanSeeShort(ticket);
 	const lines: Fact[] = [
 		{ name: t`Received`, value: stamp(ticket.created_at) },
 		{
@@ -145,7 +136,7 @@ function Facts({ ticket }: { ticket: CustomerTicket }) {
 		},
 		...(last ? [{ name: t`Last reply`, value: stamp(last.created_at) }] : []),
 		...(ticket.resolved_at
-			? [{ name: t`Solved`, value: stamp(ticket.resolved_at) }]
+			? [{ name: t`Resolved`, value: stamp(ticket.resolved_at) }]
 			: []),
 		...(place.length
 			? [
@@ -156,39 +147,14 @@ function Facts({ ticket }: { ticket: CustomerTicket }) {
 					},
 				]
 			: []),
-		...(who
-			? [
-					{
-						hint: whoCanSee(ticket) ?? undefined,
-						name: t`Who can see it`,
-						testId: "support-who-can-see",
-						value: who,
-					},
-				]
-			: []),
 	];
 	return (
 		<SideCard title={<Trans>Details</Trans>}>
 			<dl className={classes.facts} data-testid="support-timeline">
-				{lines.map(({ name, value, hint, testId }) => (
+				{lines.map(({ name, value, testId }) => (
 					<div key={name} className={classes.fact}>
 						<dt>{name}</dt>
-						<dd data-testid={testId}>
-							{hint ? (
-								<Tooltip
-									label={hint}
-									multiline
-									w={260}
-									events={{ focus: true, hover: true, touch: true }}
-								>
-									<UnstyledButton className={classes.factHint}>
-										{value}
-									</UnstyledButton>
-								</Tooltip>
-							) : (
-								value
-							)}
-						</dd>
+						<dd data-testid={testId}>{value}</dd>
 					</div>
 				))}
 			</dl>
@@ -306,7 +272,7 @@ function Body({ ticket }: { ticket: CustomerTicket }) {
 				>
 					<ResolvedCheck />
 					<span>
-						<Trans>Marked as solved</Trans>
+						<Trans>Marked as resolved</Trans>
 					</span>
 					{ticket.resolved_at && (
 						<span>
@@ -396,7 +362,7 @@ function Body({ ticket }: { ticket: CustomerTicket }) {
 						title={
 							<span className={classes.solved}>
 								<ResolvedCheck />
-								<Trans>Solved</Trans>
+								<Trans>Resolved</Trans>
 							</span>
 						}
 					>
@@ -417,7 +383,7 @@ function Body({ ticket }: { ticket: CustomerTicket }) {
 								disabled={send.isPending}
 								onClick={markSolved}
 							>
-								<Trans>Mark as solved</Trans>
+								<Trans>Mark as resolved</Trans>
 							</Button>
 						</SideCard>
 					)

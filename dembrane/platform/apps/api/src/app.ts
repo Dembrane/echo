@@ -56,11 +56,11 @@ import { reportRoutes } from "@dembrane/reports";
 import { privacyRoutes, staffRoutes } from "@dembrane/staff";
 import { statsRoutes } from "@dembrane/stats";
 import { FilesystemStorage, localStorageHandler } from "@dembrane/storage";
-import { limitedAgentTicket, supportRoutes } from "@dembrane/support";
+import { limitedAgentTicket, type ReplyEmail, supportRoutes } from "@dembrane/support";
 import { confirmOrgName, queueSink, tenancyRoutes } from "@dembrane/tenancy";
 import { trainingRoutes } from "@dembrane/training";
 import { verifyRoutes } from "@dembrane/verify";
-import { webhookRoutes } from "@dembrane/webhooks";
+import { enqueueSamMessage, webhookRoutes } from "@dembrane/webhooks";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { secureHeaders } from "hono/secure-headers";
@@ -168,7 +168,7 @@ export function buildApp(deps: Deps) {
       samInbox: inboxAll,
       offerMessages: deps.config.accounts.offerMessages,
       ticketContent: deps.config.support.forwardContent,
-      supportTeamEmail: deps.config.support.teamEmail ?? null,
+      supportDefaultAssigneeEmail: deps.config.support.defaultAssigneeEmail ?? null,
       reminderIntervalDays: deps.config.accounts.reminderIntervalDays,
       inviteSecret: deps.config.account.inviteHashSecret,
       demo: {
@@ -277,17 +277,20 @@ export function buildApp(deps: Deps) {
   app.route("/", responseRoutes(deps));
   app.route("/", pricingRoutes({ ...deps, storage: deps.files }));
   app.route("/", statsRoutes(deps));
+  // Every ticket opener and reply takes these: emails, sam's Slack note, the default assignee.
+  const supportNotices: ReplyEmail = {
+    jobs: accounts.jobs,
+    dashboardUrl: deps.config.http.dashboardUrl,
+    content: deps.config.support.forwardContent,
+    defaultAssigneeEmail: deps.config.support.defaultAssigneeEmail ?? null,
+    toSam: deps.config.samInbox.url ? (tx, m) => enqueueSamMessage(accounts.jobs, m, { tx }) : null,
+  };
   app.route(
     "/",
     supportRoutes({
       ...deps,
       now: () => new Date(),
-      replyEmail: {
-        jobs: accounts.jobs,
-        dashboardUrl: deps.config.http.dashboardUrl,
-        content: deps.config.support.forwardContent,
-        teamEmail: deps.config.support.teamEmail ?? null,
-      },
+      replyEmail: supportNotices,
       storage: deps.files,
     }),
   );
@@ -344,7 +347,7 @@ export function buildApp(deps: Deps) {
       app.all(`${store.routePath}/*`, (c) => handle(c.req.raw));
     }
   const capture = posthogCapture(deps.config.http.dashboardUrl, deps.logger);
-  const openTicket = limitedAgentTicket(deps.db, deps.limiter);
+  const openTicket = limitedAgentTicket(deps.db, deps.limiter, supportNotices);
   app.route("/", chatRoutes({ ...deps, capture }));
   app.route(
     "/",

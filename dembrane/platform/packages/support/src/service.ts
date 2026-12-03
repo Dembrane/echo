@@ -2,8 +2,9 @@ import { ConflictError, NotFoundError, newId } from "@dembrane/core";
 import { type Attach, withImages } from "./attachments";
 import {
   type Clock,
-  FORWARDED_AS,
+  forwardsToSam,
   type MessageVisibility,
+  SUPPORT_ACCESS_OFFER_MS,
   type Ticket,
   type TicketCategory,
   type TicketEvent,
@@ -14,8 +15,9 @@ import {
   type ViewerFacts,
   type When,
 } from "./model";
-import { queueResolvedEmail, queueTicketEmail, type ReplyEmail } from "./reply-email";
+import { queueResolvedNotices, queueTicketNotices, type ReplyEmail } from "./reply-email";
 import {
+  activeStaffIdByEmail,
   type Conn,
   displayNames,
   insertMessage,
@@ -131,9 +133,13 @@ export async function openTicket(
     suggestedCategory?: TicketCategory | null;
     context?: Record<string, unknown>;
     now: When;
-    /** Emails the requester a ticket staff opened for them; absent, nobody is emailed. */
+    /** Tells the requester: received when they opened it, opened when staff did. */
     replyEmail?: ReplyEmail;
+    /** The deployment's support settings, such as the default assignee; replyEmail's when absent. */
+    notices?: ReplyEmail | undefined;
     attach?: Attach | undefined;
+    /** Lets staff join the ticket's workspace for SUPPORT_ACCESS_OFFER_MS from now. */
+    offerAccess?: boolean | undefined;
     /** Runs in the same transaction once the ticket is written; a replay skips it. */
     onWritten?: ((tx: Conn, t: Ticket) => Promise<void>) | undefined;
   },
@@ -147,6 +153,8 @@ export async function openTicket(
     return await withImages(i.attach, id, messageId, (attachments) =>
       c.transaction(async (tx) => {
         const now = read(i.now);
+        const notices = i.notices ?? i.replyEmail;
+        const assignee = notices?.defaultAssigneeEmail;
         const first: TicketMessage = {
           id: messageId,
           body: i.body,
@@ -165,17 +173,31 @@ export async function openTicket(
           subject: i.subject,
           requesterUserId: i.requesterUserId,
           openedBy: i.openedBy,
+          assigneeUserId: assignee ? await activeStaffIdByEmail(tx, assignee) : null,
           source: i.source,
+          // The opener's pick starts as the category; staff change it if it is wrong.
+          category: i.suggestedCategory ?? null,
           suggestedCategory: i.suggestedCategory ?? null,
           context: i.context ?? {},
           ...next(null, { type: "opened", by: i.by }, now, requesterHasWritten([first])),
-          forwardedAt: FORWARDED_AS[i.source] ? null : now,
+          forwardedAt: forwardsToSam(i) ? null : now,
+          supportAccessUntil:
+            i.offerAccess && i.workspaceId
+              ? new Date(Date.parse(now) + SUPPORT_ACCESS_OFFER_MS).toISOString()
+              : null,
           createdAt: now,
           updatedAt: now,
         });
         await insertMessage(tx, id, first);
         const t = found(await ticketById(tx, id));
-        if (i.replyEmail) await queueTicketEmail(tx, i.replyEmail, t, first, "opened");
+        if (notices)
+          await queueTicketNotices(
+            tx,
+            notices,
+            t,
+            first,
+            i.by === "requester" ? "received" : "opened",
+          );
         await i.onWritten?.(tx, t);
         return t;
       }),
@@ -202,7 +224,7 @@ export async function postMessage(
     id?: string | undefined;
     /** The version the writer saw; an older one than the ticket's is refused. */
     version?: number | undefined;
-    /** Emails the other side: the requester a staff reply, the assignee a customer one; absent, nobody. */
+    /** Tells the other side: the requester of a staff reply, the assignee of a customer one; absent, nobody. */
     replyEmail?: ReplyEmail | undefined;
     attach?: Attach | undefined;
     /** Runs in the same transaction once the message is written; a replay skips it. */
@@ -247,12 +269,18 @@ export async function postMessage(
       // A note moves only the version.
       else await writeQuietFields(tx, t.id, {});
       if (i.replyEmail)
-        await queueTicketEmail(
+        await queueTicketNotices(
           tx,
           i.replyEmail,
           t,
           m,
-          m.fromStaff ? (i.resolve ? "resolved" : "replied") : "requester_replied",
+          m.fromStaff
+            ? i.resolve
+              ? "resolved"
+              : "replied"
+            : t.status === "resolved"
+              ? "reopened"
+              : "requester_replied",
         );
       const after = found(await ticketById(tx, t.id));
       await i.onWritten?.(tx, after);
@@ -288,7 +316,7 @@ export function resolveTicket(
     if (sameClock(resolved, t)) return t;
     await writeClock(tx, t.id, resolved, i.now);
     const after = found(await ticketById(tx, t.id));
-    if (i.email) await queueResolvedEmail(tx, i.email.email, after, i.email.by);
+    if (i.email) await queueResolvedNotices(tx, i.email.email, after, i.email.by);
     return after;
   });
 }

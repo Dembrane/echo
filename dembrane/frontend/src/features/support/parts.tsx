@@ -65,7 +65,11 @@ const STATUS_DOT = {
 } as const;
 
 /** A ticket's state: a small square and the word for it, a check once resolved. */
-export const StatusMark = ({ ticket }: { ticket: CustomerTicket }) => (
+export const StatusMark = ({
+	ticket,
+}: {
+	ticket: Pick<CustomerTicket, "status">;
+}) => (
 	<span
 		className={classes.statusMark}
 		data-resolved={ticket.status === "resolved" || undefined}

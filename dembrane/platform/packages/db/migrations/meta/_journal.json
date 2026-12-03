@@ -470,6 +470,13 @@
       "when": 1796242787611,
       "tag": "0066_expand_share_gate",
       "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1796311448536,
+      "tag": "0067_expand_support_access_offer",
+      "breakpoints": true
     }
   ]
 }

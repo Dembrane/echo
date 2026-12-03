@@ -27,14 +27,11 @@ Nothing is imported. `support_request` is where the previous release kept report
 
 ## Config to set before the tag
 
-`SUPPORT_TEAM_EMAIL` is new. It is the shared team address that gets an email when a customer replies on a ticket nobody is assigned to. A ticket with an assignee emails only the assignee. With `SUPPORT_FORWARD_CONTENT=pointer`, the email carries no ticket text, like the other support emails.
+`SUPPORT_DEFAULT_ASSIGNEE_EMAIL` is new. Every new ticket goes to the active staff member with that email; unset, or not active staff, new tickets stay unassigned. echo-gitops sets it for the API and the worker in `prod-v3` (`helm/dembrane-web/values-prod.yaml` and `values-eu-prod.yaml`).
 
-Unset, a customer reply on an unassigned ticket emails nobody. The reply still shows in the staff inbox.
+A customer reply on a ticket nobody is assigned to goes to sam as `echo_support_unassigned_reply_v1`, which posts it in Slack. Deploy sam's handler for that code first; otherwise sam refuses it and echo quarantines the message.
 
-The API reads it. In production the address is `support@dembrane.com`:
-
-- Production and EU production. echo-gitops sets it for the API in `prod-v3` (`helm/dembrane-web/values-prod.yaml` and `values-eu-prod.yaml`, PR Dembrane/echo-gitops#104). Merge that before you tag. Images from before this release ignore it. Without it, nobody hears about replies on unassigned tickets after the deploy, and the API logs a warning at every start with the `signal` field `support.team_email_unset`.
-- Staging. `packages/config/environments/staging.ts` sets it to `usama+support@dembrane.com`, so test replies stay out of the real support inbox.
+- Staging. `packages/config/environments/staging.ts` sets it to `anne@dembrane.com`.
 
 No new alert is needed. Forwarding to sam is only a heads-up: every ticket is in the staff inbox either way. When forwarding fails, the worker logs an error line whose `signal` field says why, and it shows in the daily error report like any backend error:
 
@@ -99,7 +96,6 @@ The questions that the rollback step set to `closed` stay `closed`. This release
 
 - `/health` reports the new release.
 - The `migrate` log shows 0060 to 0063 applied.
-- The API start log carries no `support.team_email_unset` warning.
 - When no old pod runs any more, run the backfill at the end of `0060_expand_support_ticket` once more. It is the SQL under [Rolling back](#rolling-back) that starts with `UPDATE "support_ticket" t SET requester_user_id`. Account questions that old pods opened during the rollout then get their requester. Each statement only fills what is still empty, so this is safe to run.
 - After a few minutes, no request waits unforwarded, whatever its age:
 
@@ -124,7 +120,7 @@ The questions that the rollback step set to `closed` stay `closed`. This release
 - Sam forward, with the real inbox. Raise a ticket from Support. Within 2 minutes its `forwarded_at` is set and sam receives `echo_support_manual_escalated_v1`.
 - Reply email delivery. Raise a ticket as a person with a real mailbox. Reply as staff: the email arrives and its link opens the ticket.
 - Resolve email. As staff, press **Resolve** on that ticket without a reply: one email says that the ticket is resolved. **Reply and resolve** sends one email, with the reply. When the person marks a ticket as solved, nobody gets an email.
-- Team address. With `SUPPORT_TEAM_EMAIL` set, reply as the customer on an unassigned ticket: the team address gets one email. Assign the ticket and reply again: only the assignee gets the email.
+- Unassigned reply. Reply as the customer on an unassigned ticket: sam posts one line in Slack. Assign the ticket and reply again: only the assignee gets the email.
 - Round trip, end to end. Every pull request runs this spec already: `22-e2e-support` calls `.github/scripts/e2e-support.sh`, which brings up a stack of its own (a throwaway database, the migrations, two seeded logins, the bun API and the built dashboard), runs the spec against it and tears everything down. The same script, run from the repository root, does the same locally. Staging is worth one more run, because only staging has the real sign-in, email and forwarding. From `dembrane/frontend`, with a customer login and a staff login:
 
   ```bash

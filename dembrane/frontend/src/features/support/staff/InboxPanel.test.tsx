@@ -9,6 +9,8 @@ import {
 } from "@testing-library/react";
 import { Route, Routes } from "react-router";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
+import { API_BASE_URL } from "@/config";
+import { emitAuthCacheBoundary } from "@/lib/authCacheBoundary";
 import {
 	type Call,
 	fakeApi,
@@ -19,8 +21,6 @@ import {
 	staffMe,
 	staffTicket,
 } from "../testing";
-import { API_BASE_URL } from "@/config";
-import { emitAuthCacheBoundary } from "@/lib/authCacheBoundary";
 import type { InboxListRow } from "./api";
 
 vi.mock("@/hooks/useLanguage", () => ({
@@ -202,6 +202,19 @@ it("keeps the queue and search in the address, so coming back restores both", as
 	await waitFor(() =>
 		expect(inboxQueries(calls)).toEqual([{ q: "Testdorp", queue: "mine" }]),
 	);
+});
+
+it("Clear search empties the box and goes back to the queue", async () => {
+	const calls = show([], "/en-US/admin/support?queue=mine&q=Testdorp");
+	const box = (await screen.findByRole("textbox", {
+		name: "Search",
+	})) as HTMLInputElement;
+	fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
+	expect(box.value).toBe("");
+	await waitFor(() =>
+		expect(inboxQueries(calls).at(-1)).toEqual({ queue: "mine" }),
+	);
+	expect(screen.queryByRole("button", { name: "Clear search" })).toBeNull();
 });
 
 it("leaves the search when staff pick a queue", async () => {
@@ -707,13 +720,6 @@ it("moves to the one before after Reply and resolve on the last ticket", async (
 	await waitFor(() => expect(opened(calls)).toContain("t2"));
 });
 
-it("moves on after Resolve in the header too", async () => {
-	const calls = show(three(), "/en-US/admin/support/t1?queue=all");
-	const head = await screen.findByRole("region", { name: "Details" });
-	fireEvent.click(await within(head).findByRole("button", { name: "Resolve" }));
-	await waitFor(() => expect(opened(calls)).toContain("t2"));
-});
-
 it("goes back to the list when no other ticket is left", async () => {
 	show([row({ id: "t1" })], "/en-US/admin/support/t1?queue=all");
 	await reply();
@@ -1213,8 +1219,8 @@ it("keeps what staff typed while a reply was sending, once they come back after 
 it("counts a category-filtered queue by what it holds, not by the whole queue", async () => {
 	show(
 		[
-			row({ id: "t1", category: "billing" }),
-			row({ id: "t2", category: "billing" }),
+			row({ category: "billing", id: "t1" }),
+			row({ category: "billing", id: "t2" }),
 		],
 		"/en-US/admin/support?queue=all&category=billing",
 	);

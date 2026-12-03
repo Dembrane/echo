@@ -1628,6 +1628,7 @@ export async function staffOpenTicket(
         by: "staff",
         requesterUserId: null,
         now: d.now().toISOString(),
+        notices: supportEmail(d),
       });
       await emit(d, tx, {
         orgId: org.id,

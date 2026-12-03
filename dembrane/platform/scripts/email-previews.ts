@@ -215,15 +215,6 @@ const previews: Record<string, Preview> = {
     template: "support_resolved",
     data: { content: "pointer", ticket_number: "42", ticket_url: `${D}/en-US/support/1` },
   }),
-  support_unassigned_reply_pointer: catalog({
-    template: "support_unassigned_reply",
-    data: {
-      content: "pointer",
-      ticket_number: "42",
-      ticket_url: `${D}/en-US/admin/support/1`,
-      resolved: "no",
-    },
-  }),
   support_requester_replied: catalog({
     template: "support_requester_replied",
     data: {
@@ -246,6 +237,66 @@ const previews: Record<string, Preview> = {
       resolved: "no",
       first_name: "Sameer",
     },
+  }),
+  support_received: catalog({
+    template: "support_received",
+    data: {
+      content: "full",
+      ticket_number: "44",
+      ticket_url: `${D}/en-US/support/3`,
+      resolved: "no",
+      first_name: "Anna",
+      subject: "Export to PDF spins forever",
+      message: "The export of the Council survey stops at 80%.",
+      author_name: "Anna",
+    },
+  }),
+  support_received_pointer: catalog({
+    template: "support_received",
+    data: {
+      content: "pointer",
+      ticket_number: "44",
+      ticket_url: `${D}/en-US/support/3`,
+      resolved: "no",
+      first_name: "Anna",
+    },
+  }),
+  support_reopened: catalog({
+    template: "support_reopened",
+    data: {
+      content: "full",
+      ticket_number: "42",
+      ticket_url: `${D}/en-US/admin/support/1`,
+      resolved: "no",
+      first_name: "Sameer",
+      subject: "Export to PDF spins forever",
+      message: "It broke again after the update.",
+      author_name: "Anna",
+    },
+  }),
+  support_reopened_pointer: catalog({
+    template: "support_reopened",
+    data: {
+      content: "pointer",
+      ticket_number: "42",
+      ticket_url: `${D}/en-US/admin/support/1`,
+      resolved: "no",
+      first_name: "Sameer",
+    },
+  }),
+  support_assigned: catalog({
+    template: "support_assigned",
+    data: {
+      content: "full",
+      ticket_number: "42",
+      ticket_url: `${D}/en-US/admin/support/1`,
+      first_name: "Sameer",
+      subject: "Export to PDF spins forever",
+    },
+  }),
+  support_assigned_pointer: catalog({
+    template: "support_assigned",
+    data: { content: "pointer", ticket_number: "42", ticket_url: `${D}/en-US/admin/support/1` },
   }),
   support_request: (l) =>
     supportAccessEmail(

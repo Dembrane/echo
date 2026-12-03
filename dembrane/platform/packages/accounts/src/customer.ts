@@ -1093,6 +1093,7 @@ async function insertQuestion(
     by: "requester",
     requesterUserId: who.directusUserId,
     now: d.now().toISOString(),
+    notices: supportEmail(d),
     // A replayed question is told to nobody again.
     onWritten: (w, ticket) =>
       emit(d, w, {

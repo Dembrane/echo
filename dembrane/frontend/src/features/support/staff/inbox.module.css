@@ -318,9 +318,11 @@
 	flex-shrink: 0;
 }
 /* Assignee, category and workspace, side by side under the subject. */
+/* Assignee, category and, for an unplaced ticket, the place: equal shares of the row. */
 .fields {
 	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
+	grid-auto-columns: minmax(0, 1fr);
+	grid-auto-flow: column;
 	gap: 12px;
 	align-items: start;
 }
@@ -488,12 +490,6 @@
 	color: var(--app-warning);
 	font-size: var(--app-font-size-xs);
 	white-space: nowrap;
-}
-/* A value that cannot be changed here: plain text at a field's height. */
-.plainField {
-	display: flex;
-	align-items: center;
-	min-height: 40px;
 }
 /* The switch between a reply and a note: the one in use takes the tint. */
 .modeList {

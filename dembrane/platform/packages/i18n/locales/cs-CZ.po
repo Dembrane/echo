@@ -1143,5 +1143,53 @@ msgid "email.support_resolved.subject_pointer"
 msgstr "Váš požadavek #{number} je vyřešený"
 
 #. js-lingui-explicit-id
-msgid "email.support_requester_replied.pointer_unassigned"
-msgstr "Máte novou odpověď zákazníka k požadavku #{number}. Zatím není nikomu přidělen."
+msgid "email.support_received.subject"
+msgstr "Přijali jsme váš požadavek #{number}: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_received.subject_pointer"
+msgstr "Přijali jsme váš požadavek #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_received.you_wrote"
+msgstr "Napsali jste:"
+
+#. js-lingui-explicit-id
+msgid "email.support_received.pointer"
+msgstr "Přijali jsme váš požadavek #{number}. Odpovíme vám na dembrane."
+
+#. js-lingui-explicit-id
+msgid "email.support_reopened.subject"
+msgstr "Požadavek #{number} byl znovu otevřen: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_reopened.subject_pointer"
+msgstr "Požadavek #{number} byl znovu otevřen"
+
+#. js-lingui-explicit-id
+msgid "email.support_reopened.heading"
+msgstr "Zákazník znovu otevřel požadavek #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_reopened.pointer"
+msgstr "Zákazník odpověděl na vyřešený požadavek #{number}, takže je znovu otevřený. Je přiřazen vám."
+
+#. js-lingui-explicit-id
+msgid "email.support_assigned.subject"
+msgstr "Byl vám přiřazen požadavek #{number}: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_assigned.subject_pointer"
+msgstr "Byl vám přiřazen požadavek #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_assigned.body"
+msgstr "Kolega vám přiřadil požadavek #{number}."
+
+#. js-lingui-explicit-id
+msgid "email.support_assigned.cta"
+msgstr "Otevřít požadavek"
+
+#. js-lingui-explicit-id
+msgid "email.support_assigned.text_cta"
+msgstr "Otevřít požadavek:"

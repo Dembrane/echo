@@ -1,3 +1,4 @@
+import { newId } from "@dembrane/core";
 import { type Db, schema } from "@dembrane/db";
 import {
   type AnyColumn,
@@ -5,6 +6,7 @@ import {
   asc,
   desc,
   eq,
+  exists,
   ilike,
   inArray,
   isNull,
@@ -24,6 +26,7 @@ import {
   type InboxRow,
   MESSAGE_VISIBILITIES,
   type MessagePreview,
+  type PersonFound,
   type Queue,
   type StaffMember,
   type StaffTicket,
@@ -50,15 +53,17 @@ const {
   conversation,
   project_chat: chat,
   project_report: report,
+  support_access_event: accessEvent,
+  notification,
+  app_user,
+  org_membership,
+  workspace_membership: wm,
 } = schema;
 
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 export type Conn = Db | Tx;
 
-type NewTicket = Omit<
-  Ticket,
-  "number" | "assigneeUserId" | "category" | "messages" | "version" | "requesterSeenAt"
-> & {
+type NewTicket = Omit<Ticket, "number" | "messages" | "version" | "requesterSeenAt"> & {
   context: Record<string, unknown>;
   forwardedAt: string | null;
 };
@@ -78,6 +83,7 @@ export async function insertTicket(c: Conn, t: NewTicket): Promise<void> {
     firstResponseAt: date(t.firstResponseAt),
     resolvedAt: date(t.resolvedAt),
     forwardedAt: date(t.forwardedAt),
+    supportAccessUntil: date(t.supportAccessUntil),
     createdAt: new Date(t.createdAt),
     updatedAt: new Date(t.updatedAt),
   });
@@ -153,6 +159,7 @@ const head = (r: Row): Omit<Ticket, "messages"> => ({
   resolvedAt: iso(r.resolvedAt),
   version: r.version,
   requesterSeenAt: iso(r.requesterSeenAt),
+  supportAccessUntil: iso(r.supportAccessUntil),
 });
 
 async function withMessages(c: Conn, rows: Row[]): Promise<Ticket[]> {
@@ -235,6 +242,30 @@ export async function markSeen(c: Conn, id: string, userId: string): Promise<voi
     .where(and(eq(ticket.id, id), raisedBy(userId), unseen));
 }
 
+/** Whether the workspace lets members, not only admins, offer support access on a ticket. */
+export async function membersCanOffer(c: Conn, workspaceId: string): Promise<boolean> {
+  const [w] = await c
+    .select({ on: workspace.members_can_offer_support })
+    .from(workspace)
+    .where(eq(workspace.id, workspaceId));
+  return w?.on ?? false;
+}
+
+/** One row of the workspace's support access audit, as its settings list it. */
+export async function insertAccessEvent(
+  c: Conn,
+  e: {
+    workspace_id: string;
+    event_code: string;
+    actor_user_id: string | null;
+    staff_user_id: string | null;
+    params: Record<string, unknown>;
+    created_at: string;
+  },
+): Promise<void> {
+  await c.insert(accessEvent).values({ id: newId(), ...e });
+}
+
 /** The person's own tickets: those waiting on their answer, and those with a dembrane message they have not opened. */
 export async function requesterSummary(
   c: Conn,
@@ -249,6 +280,24 @@ export async function requesterSummary(
     .from(ticket)
     .where(and(raisedBy(userId), ne(ticket.kind, "internal"), ne(ticket.scope, "internal")));
   return { waiting: r?.waiting ?? 0, unread: r?.unread ?? 0 };
+}
+
+export const OWN_SUBJECTS_LIMIT = 200;
+
+/** The person's own tickets (never internal), newest first: what the new-ticket form compares a subject with. */
+export async function ownSubjects(c: Conn, userId: string) {
+  const rows = await c
+    .select({
+      id: ticket.id,
+      number: ticket.number,
+      subject: ticket.subject,
+      status: ticket.status,
+    })
+    .from(ticket)
+    .where(and(raisedBy(userId), ne(ticket.kind, "internal"), ne(ticket.scope, "internal")))
+    .orderBy(desc(ticket.createdAt), desc(ticket.id))
+    .limit(OWN_SUBJECTS_LIMIT);
+  return rows.map((r) => ({ ...r, status: normalizeStatus(r.status) }));
 }
 
 /** One page after `before`, open first then newest, so the first page holds every open ticket it can. */
@@ -514,6 +563,71 @@ export async function liveWorkspace(
   return w ?? null;
 }
 
+/** People whose email, name, org or workspace name holds `q`, by email; `more` when past `limit`. */
+export async function peopleMatching(
+  c: Conn,
+  q: string,
+  limit: number,
+): Promise<{ people: (PersonFound & { throughOrgOnly: boolean })[]; more: boolean }> {
+  const like = `%${escapeLike(q.trim())}%`;
+  const one = { one: sql`1` };
+  const inOrg = and(eq(org_membership.user_id, app_user.id), isNull(org_membership.deleted_at));
+  const orgNamed = c
+    .select(one)
+    .from(org_membership)
+    .innerJoin(org, eq(org.id, org_membership.org_id))
+    .where(and(inOrg, isNull(org.deleted_at), ilike(org.name, like)));
+  // A direct member outside the org (an external guest) is found by its name too.
+  const directNamed = c
+    .select(one)
+    .from(wm)
+    .innerJoin(workspace, eq(workspace.id, wm.workspace_id))
+    .innerJoin(org, eq(org.id, workspace.org_id))
+    .where(
+      and(
+        eq(wm.user_id, app_user.id),
+        isNull(wm.deleted_at),
+        ne(wm.source, "staff_support"),
+        isNull(workspace.deleted_at),
+        or(ilike(workspace.name, like), ilike(org.name, like)),
+      ),
+    );
+  const orgWorkspaceNamed = c
+    .select(one)
+    .from(org_membership)
+    .innerJoin(workspace, eq(workspace.org_id, org_membership.org_id))
+    .where(and(inOrg, isNull(workspace.deleted_at), ilike(workspace.name, like)));
+  const sure = or(
+    ilike(directus_users.email, like),
+    sql`concat_ws(' ', ${directus_users.first_name}, ${directus_users.last_name}) ilike ${like}`,
+    exists(orgNamed),
+    exists(directNamed),
+  );
+  const rows = await c
+    .select({
+      id: directus_users.id,
+      email: directus_users.email,
+      first: directus_users.first_name,
+      last: directus_users.last_name,
+      sure: sql<boolean>`coalesce(${sure}, false)`,
+    })
+    .from(directus_users)
+    .leftJoin(app_user, eq(app_user.directus_user_id, directus_users.id))
+    .where(or(sure, exists(orgWorkspaceNamed)))
+    .orderBy(asc(directus_users.email), asc(directus_users.id))
+    .limit(limit + 1);
+  return {
+    people: rows.slice(0, limit).map((u) => ({
+      userId: u.id,
+      email: u.email,
+      name: [u.first, u.last].filter(Boolean).join(" ").trim() || null,
+      // Found only by a workspace of their org, which they may not reach.
+      throughOrgOnly: !u.sure,
+    })),
+    more: rows.length > limit,
+  };
+}
+
 export async function userIdByEmail(c: Conn, email: string): Promise<string | null> {
   const [u] = await c
     .select({ id: directus_users.id })
@@ -534,6 +648,45 @@ const nameOf = (u: { first: string | null; last: string | null; email: string | 
 // As apps/api's principal lookup: staff hold this role and are neither suspended nor archived.
 const STAFF_ROLE = "Administrator";
 const INACTIVE = ["suspended", "archived"];
+
+/** app_user ids by directus id; people without one are left out. */
+export async function appUserIdsOf(
+  c: Conn,
+  directusIds: readonly (string | null)[],
+): Promise<Map<string, string>> {
+  const want = ids(directusIds);
+  if (!want.length) return new Map();
+  const rows = await c
+    .select({ id: app_user.id, directusId: app_user.directus_user_id })
+    .from(app_user)
+    .where(inArray(app_user.directus_user_id, want));
+  return new Map(rows.flatMap((r) => (r.directusId ? [[r.directusId, r.id] as const] : [])));
+}
+
+export async function insertNotification(
+  c: Conn,
+  row: typeof notification.$inferInsert,
+): Promise<void> {
+  await c.insert(notification).values(row);
+}
+
+/** The active staff member with this email, as activeStaff finds them; null when none is. */
+export async function activeStaffIdByEmail(c: Conn, email: string): Promise<string | null> {
+  const [u] = await c
+    .select({ id: directus_users.id })
+    .from(directus_users)
+    .innerJoin(directus_roles, eq(directus_roles.id, directus_users.role))
+    .where(
+      and(
+        sql`lower(${directus_users.email}) = ${email.trim().toLowerCase()}`,
+        eq(directus_roles.name, STAFF_ROLE),
+        or(isNull(directus_users.status), notInArray(directus_users.status, INACTIVE)),
+      ),
+    )
+    .orderBy(asc(directus_users.id))
+    .limit(1);
+  return u?.id ?? null;
+}
 
 /** Active staff by name; with ids, only those of them who are. */
 export async function activeStaff(c: Conn, only?: readonly string[]): Promise<StaffMember[]> {
@@ -586,7 +739,7 @@ export async function displayNames(
   );
 }
 
-type Contact = { email: string | null; firstName: string | null; language: string | null };
+export type Contact = { email: string | null; firstName: string | null; language: string | null };
 
 /** Address, first name and dashboard language by user id; people who are gone are left out. */
 export async function contacts(

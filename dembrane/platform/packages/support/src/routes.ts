@@ -1,5 +1,11 @@
-import { type Access, type Principal, requireStaff, type StaffAudit } from "@dembrane/access";
-import { BadRequestError, NotFoundError, StatusError } from "@dembrane/core";
+import {
+  type Access,
+  hasStaffPolicy,
+  type Principal,
+  requireStaff,
+  type StaffAudit,
+} from "@dembrane/access";
+import { BadRequestError, ForbiddenError, NotFoundError, StatusError } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
 import { type Ctx, type Env, requireUser } from "@dembrane/http";
 import { body, parse } from "@dembrane/http/zod";
@@ -28,6 +34,7 @@ import {
   requesterReply,
   requesterResolve,
 } from "./customer";
+import { staffTicketLink } from "./forward";
 import { supportMetrics } from "./metrics";
 import type {
   InboxRow as InboxRecord,
@@ -43,8 +50,8 @@ import type { ReplyEmail } from "./reply-email";
 import {
   assignStaff,
   inbox,
-  personByEmail,
   placeTicket,
+  searchPeople,
   setCategory,
   staffMessage,
   staffOpen,
@@ -57,6 +64,7 @@ import {
   type Conn,
   displayNames,
   orgName,
+  ownSubjects,
   placeNames,
   placesById,
   requesterSummary,
@@ -265,6 +273,7 @@ async function staffView(
     },
     page_context: t.pageContext,
     mcp_client: t.mcpClient,
+    support_access_until: t.supportAccessUntil,
     messages: t.messages.map((m) => ({
       id: m.id,
       body: m.body,
@@ -323,10 +332,19 @@ export function supportRoutes(d: SupportDeps) {
     const s = await requesterSummary(d.db, who.directusUserId);
     return c.json({ waiting_on_you: s.waiting, unread: s.unread } satisfies K.SupportSummary);
   });
+  app.get("/api/v2/support/subjects", async (c) => {
+    const who = requireUser(c);
+    return c.json({ tickets: await ownSubjects(d.db, who.directusUserId) } satisfies K.OwnSubjects);
+  });
   app.post(C, messageSize, async (c) => {
     const who = requireUser(c);
     await d.limiter.checkUser(RAISE_LIMIT, who.directusUserId);
-    const { b, images } = await messageBody(c, K.RaiseRequest, ["client", "trail", "about_picked"]);
+    const { b, images } = await messageBody(c, K.RaiseRequest, [
+      "client",
+      "trail",
+      "about_picked",
+      "offer_access",
+    ]);
     const t = await raiseTicket(d.db, d.access, who, {
       workspaceId: b.workspace_id,
       kind: b.kind,
@@ -338,10 +356,12 @@ export function supportRoutes(d: SupportDeps) {
       trail: b.trail,
       aboutPath: b.about_path,
       aboutPicked: b.about_picked,
+      offerAccess: b.offer_access,
       id: b.id,
       now,
       attach: attach(c, images),
       log: c.get("logger"),
+      notices: d.replyEmail,
     });
     return c.json(await customerView(d.db, await viewerFacts(d.db, who), t), 201);
   });
@@ -361,6 +381,7 @@ export function supportRoutes(d: SupportDeps) {
       now,
       attach: attach(c, images),
       log: c.get("logger"),
+      notices: d.replyEmail,
     });
     return c.json({ ticket_id: t.id, number: t.number } satisfies K.FeedbackReported, 201);
   });
@@ -407,13 +428,37 @@ export function supportRoutes(d: SupportDeps) {
     return who;
   };
   const ticket = (c: Ctx) => ({ type: "ticket", id: p(c, "id") });
+  // Opening a ticket and adding a note also take sam's narrow policy, answered with a pointer only.
+  const opener = async (c: Ctx, action: string, target?: { type: string; id: string }) => {
+    const who = requireUser(c);
+    const full = hasStaffPolicy(who, "staff:support");
+    await requireStaff(d.staffAudit, who, {
+      permission: full ? "staff:support" : "staff:support_open",
+      action,
+      ...(target && { targetType: target.type, targetId: target.id }),
+      requestId: c.get("requestId"),
+    });
+    return { who, full };
+  };
+  const pointer = (t: { id: string; number: number }): K.TicketPointer => ({
+    id: t.id,
+    number: t.number,
+    link: staffTicketLink(d.replyEmail.dashboardUrl, t.id),
+  });
 
   app.get(`${S}/people`, async (c) => {
     await staff(c, "support.person.find");
-    const q = parse(K.PersonQuery, { email: c.req.query("email") }, "query");
-    const person = await personByEmail(d.db, q.email);
-    if (!person) throw new NotFoundError("support.requester_unknown");
-    return c.json({ user_id: person.userId, workspaces: person.workspaces.map(choice) });
+    const { q } = parse(K.PeopleQuery, { q: c.req.query("q") }, "query");
+    const { people, more } = await searchPeople(d.db, q);
+    return c.json({
+      people: people.map((p) => ({
+        user_id: p.userId,
+        email: p.email,
+        name: p.name,
+        orgs: p.orgs,
+      })),
+      more,
+    } satisfies K.PeopleFound);
   });
   app.get(`${S}/people/:userId/workspaces`, async (c) => {
     await staff(c, "support.person.workspaces", { type: "user", id: p(c, "userId") });
@@ -479,7 +524,7 @@ export function supportRoutes(d: SupportDeps) {
     } satisfies K.InboxList);
   });
   app.post(`${S}/tickets`, async (c) => {
-    const who = await staff(c, "support.ticket.open");
+    const { who, full } = await opener(c, "support.ticket.open");
     const b = await body(c, K.StaffOpenRequest);
     const t = await staffOpen(
       d.db,
@@ -495,6 +540,7 @@ export function supportRoutes(d: SupportDeps) {
       },
       d.replyEmail,
     );
+    if (!full) return c.json(pointer(t), 201);
     return c.json(await staffView(d.db, d.access, who, t, c.get("logger")), 201);
   });
   app.get(`${S}/tickets/:id`, async (c) => {
@@ -503,12 +549,13 @@ export function supportRoutes(d: SupportDeps) {
     return c.json(await staffView(d.db, d.access, who, t, c.get("logger")));
   });
   app.post(`${S}/tickets/:id/messages`, messageSize, async (c) => {
-    const who = await staff(c, "support.ticket.message", ticket(c));
+    const { who, full } = await opener(c, "support.ticket.message", ticket(c));
     const { b, images } = await messageBody(c, K.StaffMessageRequest, [
       "note",
       "resolve",
       "version",
     ]);
+    if (!full && (!b.note || b.resolve)) throw new ForbiddenError("access.staff_only");
     const t = await staffMessage(
       d.db,
       who,
@@ -516,6 +563,7 @@ export function supportRoutes(d: SupportDeps) {
       { ...b, now, attach: attach(c, images) },
       d.replyEmail,
     );
+    if (!full) return c.json(pointer(t));
     return c.json(await staffView(d.db, d.access, who, t, c.get("logger")));
   });
   app.get(`${S}/tickets/:id/messages/:messageId/attachments/:index`, async (c) => {
@@ -536,7 +584,7 @@ export function supportRoutes(d: SupportDeps) {
     const b = await body(c, K.StaffUpdateRequest);
     const t =
       "assignee" in b
-        ? await assignStaff(d.db, who, p(c, "id"), b.assignee, b.version)
+        ? await assignStaff(d.db, who, p(c, "id"), b.assignee, b.version, d.replyEmail)
         : await setCategory(d.db, p(c, "id"), b.category, b.version);
     return c.json(await staffView(d.db, d.access, who, t, c.get("logger")));
   });

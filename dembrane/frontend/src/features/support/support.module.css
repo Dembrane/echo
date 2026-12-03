@@ -89,28 +89,22 @@
 }
 
 /* An open ticket in the side column: its subject, its state at the end of the line. */
-.sideTicket {
+/* The words under the support box tick it, so they point like its label. */
+.offerDescription span:not([data-disabled]) {
+	cursor: pointer;
+}
+
+/* A similar ticket under the subject: its number and subject, its status at the right. */
+.similarTicket {
 	align-items: baseline;
-	color: inherit;
 	display: flex;
-	font-size: var(--app-font-size-xs);
+	font-size: var(--app-font-size-sm);
 	gap: 8px;
 	justify-content: space-between;
-	text-decoration: none;
 }
 
-.sideTicket:hover {
-	color: var(--app-action);
-}
-
-.sideTicket .truncate {
+.similarTicket .truncate {
 	flex: 1 1 auto;
-}
-
-.sideTicketState {
-	color: var(--app-muted);
-	font-size: var(--app-font-size-xs);
-	white-space: nowrap;
 }
 
 /* What the ticket is, line by line: its name at the left, the fact at the right
@@ -145,24 +139,13 @@
 	text-align: right;
 }
 
-/* A fact with more behind it: the dotted line says the rest is on hover. */
-.factHint {
-	color: inherit;
-	font: inherit;
-	text-align: inherit;
-	text-decoration: underline dotted var(--app-control-rule);
-	text-underline-offset: 3px;
-}
-
 /* A new ticket: one white card of labelled fields. */
 .askCard {
 	background: var(--app-surface);
 	border: var(--app-stroke) solid var(--app-quiet);
 	display: flex;
-	flex: 999 1 520px;
 	flex-direction: column;
 	gap: 20px;
-	max-width: 720px;
 	min-width: 0;
 	padding: 26px 28px;
 }
@@ -221,17 +204,6 @@
 .askImages:focus-visible {
 	outline: 2px solid var(--app-action);
 	outline-offset: 2px;
-}
-
-/* Nothing picked yet: no option looks chosen. */
-.askKind[data-unset] :global(.mantine-SegmentedControl-indicator) {
-	display: none;
-}
-
-/* Send pressed with nothing picked: the control's lines turn red, as a field's do. */
-.askKind[data-error],
-.askKind[data-error] :global(.mantine-SegmentedControl-control) {
-	--app-rule-color: var(--app-danger);
 }
 
 /* What it is: the three kinds framed as one control across the card. */
@@ -433,6 +405,11 @@ a.row:hover,
 	color: var(--app-success);
 }
 
+/* The state keeps its words; the subject gives way. */
+.similarTicket .statusMark {
+	flex-shrink: 0;
+}
+
 .dot {
 	flex-shrink: 0;
 	height: 8px;
@@ -550,33 +527,6 @@ a.row:hover,
 	white-space: nowrap;
 }
 
-/* What we send with a ticket: one quiet line that opens onto the list. */
-.disclosure {
-	align-items: center;
-	background: none;
-	border: 0;
-	color: var(--app-muted);
-	cursor: pointer;
-	display: flex;
-	font-size: var(--app-font-size-xs);
-	gap: 6px;
-	padding: 0;
-	text-align: left;
-}
-
-.disclosure:hover {
-	color: var(--app-text);
-}
-
-.disclosureMark {
-	flex-shrink: 0;
-	transition: transform 0.15s ease;
-}
-
-.disclosure[aria-expanded="true"] .disclosureMark {
-	transform: rotate(90deg);
-}
-
 /* The reply box: a card you write in, Add images and the pill along its foot. */
 .replyCard {
 	background: var(--app-surface);
@@ -603,45 +553,6 @@ a.row:hover,
 .replyTop {
 	display: flex;
 	padding: 12px 14px 0;
-}
-
-/* What the ticket is about: a tinted tag to change or clear. */
-.about {
-	align-items: stretch;
-	align-self: flex-start;
-	background: var(--app-action-tint);
-	color: var(--app-action);
-	display: inline-flex;
-	font-size: var(--app-font-size-xs);
-	max-width: 100%;
-}
-
-.aboutPick {
-	align-items: center;
-	color: inherit;
-	display: inline-flex;
-	font-size: inherit;
-	gap: 6px;
-	min-width: 0;
-	padding: 3px 8px;
-}
-
-.aboutText {
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-
-.aboutClear {
-	align-items: center;
-	color: inherit;
-	display: inline-flex;
-	padding: 0 8px;
-}
-
-.aboutPick:hover,
-.aboutClear:hover {
-	background: var(--app-pressed);
 }
 
 /* An address in a message: underlined, and a long one wraps instead of widening the thread. */

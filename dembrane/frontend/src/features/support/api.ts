@@ -10,6 +10,7 @@ import { API_BASE_URL } from "@/config";
 import { apiJson } from "@/lib/apiJson";
 import { errorCode } from "@/lib/errors/read";
 import type { Trail } from "@/lib/trail";
+import type { OwnSubject } from "./similar";
 
 export type { Trail };
 
@@ -132,6 +133,8 @@ export interface RaiseRequest {
 	about_path: string | null;
 	/** Chosen in the picker, not kept as suggested. */
 	about_picked: boolean;
+	/** Lets dembrane support join the workspace for 24 hours. */
+	offer_access: boolean;
 }
 
 export type PlaceKind =
@@ -174,6 +177,7 @@ const TICKETS = "/v2/support/tickets";
 const listKey = ["support", "tickets"] as const;
 const ticketKey = (id: string) => ["support", "tickets", id] as const;
 const summaryKey = ["support", "summary"] as const;
+const subjectsKey = ["support", "subjects"] as const;
 
 /** A page of tickets, newest first; `next` asks for the page after it, null at the end. */
 export interface MyTickets {
@@ -226,6 +230,15 @@ export const useUnreadReplies = () =>
 		select: (d) => d.unread ?? 0,
 	});
 
+/** The person's own tickets, newest first, for the new-ticket form to find similar ones. */
+export const useOwnSubjects = () =>
+	useQuery({
+		queryFn: ({ signal }) =>
+			apiJson<{ tickets: OwnSubject[] }>("/v2/support/subjects", { signal }),
+		queryKey: subjectsKey,
+		select: (d) => d.tickets,
+	});
+
 /** Refetch the person's tickets after one was raised elsewhere (accounts, Give feedback). */
 export const useRefreshMyTickets = () => {
 	const qc = useQueryClient();
@@ -275,6 +288,7 @@ function useTicketChange<V>(
 		onError: (e) => {
 			if (!sentBefore(e)) return;
 			qc.invalidateQueries({ exact: true, queryKey: listKey });
+			qc.invalidateQueries({ exact: true, queryKey: subjectsKey });
 			if (ticketId)
 				qc.invalidateQueries({ exact: true, queryKey: ticketKey(ticketId) });
 		},
@@ -285,6 +299,7 @@ function useTicketChange<V>(
 			onSent?.(v);
 			qc.invalidateQueries({ exact: true, queryKey: listKey });
 			qc.invalidateQueries({ exact: true, queryKey: summaryKey });
+			qc.invalidateQueries({ exact: true, queryKey: subjectsKey });
 		},
 		scope: ticketId ? { id: `support-ticket-${ticketId}` } : undefined,
 	});

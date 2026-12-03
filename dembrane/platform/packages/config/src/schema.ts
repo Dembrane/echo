@@ -529,9 +529,9 @@ export const schema = defineSchema({
       description: "Shared token sent as X-Echo-Support-Token with every forward.",
       secret: true,
     }),
-    teamEmail: key("SUPPORT_TEAM_EMAIL", z.email().optional(), {
+    defaultAssigneeEmail: key("SUPPORT_DEFAULT_ASSIGNEE_EMAIL", z.email().optional(), {
       description:
-        "Shared team address told when a customer replies on a support ticket nobody is assigned to; an assigned ticket emails only its assignee. SUPPORT_FORWARD_CONTENT=pointer keeps the ticket text out of it. Unset sends no email for unassigned tickets.",
+        "Email of the staff member every new support ticket is assigned to, from any source. Must be active staff in this deployment; otherwise, or unset, new tickets stay unassigned.",
     }),
   },
   site: {

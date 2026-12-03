@@ -62,6 +62,7 @@ describe("outboxes to sam", () => {
     orgId: null,
     requesterUserId: null,
     requesterEmail: null,
+    assigneeEmail: null,
     pageUrl: null,
     projectId: null,
     chatId: null,
@@ -177,6 +178,7 @@ describe("outboxes to sam", () => {
       orgId: null,
       requesterUserId: "d1",
       requesterEmail: "host@example.org",
+      assigneeEmail: null,
       pageUrl: null,
       projectId: null,
       chatId: null,
@@ -219,6 +221,30 @@ describe("outboxes to sam", () => {
     expect(q.of(quarantineSamMessage.name)).toHaveLength(0);
   });
 
+  test("a staff ticket queues echo_support_manual_escalated_v1", async () => {
+    const q = new MemorySamQueue();
+    const row = { ...ticketRow("st1", "staff"), assigneeEmail: "anne@dembrane.com" };
+    const o = ticketOutbox([row]);
+    await runForwardTickets({
+      outbox: o.outbox,
+      forwarder: samInboxForwarder(q, supportInboxMessage),
+      environment: "echo-next",
+      dashboardUrl: "https://dashboard.echo-next.dembrane.com",
+      content: "full",
+      logger,
+    });
+    expect(o.stamped).toEqual(["st1"]);
+    const queued = q.of<SamEnvelope>(deliverSamMessage.name);
+    expect(queued.map((e) => [e.code, e.id])).toEqual([
+      ["echo_support_manual_escalated_v1", "st1"],
+    ]);
+    expect(JSON.parse(queued[0]?.body as string).json).toMatchObject({
+      number: 1,
+      subject: "help st1",
+      assignee_email: "anne@dembrane.com",
+    });
+  });
+
   test("assistant and MCP tickets reach sam's inbox under the chat and MCP report codes", async () => {
     const q = new MemorySamQueue();
     const ticket = (id: string, source: TicketRow["source"]) => ({
@@ -232,6 +258,7 @@ describe("outboxes to sam", () => {
       orgId: null,
       requesterUserId: "d1",
       requesterEmail: null,
+      assigneeEmail: null,
       pageUrl: null,
       projectId: null,
       chatId: null,

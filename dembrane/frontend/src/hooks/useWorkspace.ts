@@ -53,6 +53,8 @@ interface WorkspaceSummary {
 	bills_separately?: boolean;
 	logo_url: string | null;
 	org_logo_url: string | null;
+	/** Members may let support in from a ticket; absent from an older API. */
+	members_can_offer_support?: boolean;
 	project_count: number;
 	member_count: number;
 	usage?: WorkspaceUsageSummary;

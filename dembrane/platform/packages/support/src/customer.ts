@@ -16,7 +16,16 @@ import type { ClientContext, Trail } from "./contract";
 import type { Ticket, TicketCategory, TicketKey, TicketSource, ViewerFacts, When } from "./model";
 import type { ReplyEmail } from "./reply-email";
 import { openTicket, postMessage, resolveTicket } from "./service";
-import { type Conn, markSeen, placesById, ticketById, ticketCandidatesFor } from "./storage";
+import {
+  type Conn,
+  insertAccessEvent,
+  markSeen,
+  membersCanOffer,
+  placesById,
+  ticketById,
+  ticketCandidatesFor,
+} from "./storage";
+import { viewerFacts, workspacesOf } from "./viewer";
 import { canSee, visibleMessages } from "./visibility";
 
 const shown = (v: ViewerFacts, t: Ticket): Ticket => ({
@@ -41,6 +50,9 @@ type Raised = {
   context: Record<string, unknown>;
   now: When;
   attach?: Attach | undefined;
+  offerAccess?: boolean | undefined;
+  onWritten?: ((tx: Conn, t: Ticket) => Promise<void>) | undefined;
+  notices?: ReplyEmail | undefined;
 };
 
 const raise = (c: Conn, requester: string, ws: Workspace | null, r: Raised) =>
@@ -180,16 +192,22 @@ export async function raiseTicket(
     aboutPath?: string | null;
     /** Chosen in the picker, not kept as suggested. */
     aboutPicked?: boolean;
+    /** Lets dembrane staff join the workspace for a day; ignored without a workspace. */
+    offerAccess?: boolean;
     /** A client id: a replay answers the first ticket. */
     id?: string | undefined;
     now: When;
     attach?: Attach;
     log?: Logger | undefined;
+    notices?: ReplyEmail | undefined;
   },
 ): Promise<Ticket> {
   const ws = i.workspaceId
     ? (await access.workspace(who, i.workspaceId, RAISE_ON_WORKSPACE)).workspace
     : null;
+  const offeredIn = ws && i.offerAccess ? ws.id : null;
+  if (offeredIn && !(await mayOfferAccess(c, who, offeredIn)))
+    throw new ForbiddenError("access.forbidden");
   const about = await aboutFor(c, access, who, i.aboutPath ?? null, i.aboutPicked ?? false).catch(
     (err) => {
       i.log?.warn({ err, signal: "support.about_dropped" }, "about lookup failed");
@@ -212,8 +230,28 @@ export async function raiseTicket(
     },
     now: i.now,
     attach: i.attach,
+    offerAccess: offeredIn !== null,
+    notices: i.notices,
+    onWritten: offeredIn ? (tx, t) => offeredAccess(tx, who, offeredIn, t) : undefined,
   });
 }
+
+/** Admins always may; members when the workspace lets them; a staff support visit never, or it could renew itself. */
+async function mayOfferAccess(c: Conn, who: Principal, workspaceId: string): Promise<boolean> {
+  if ((await viewerFacts(c, who)).adminWorkspaceIds.has(workspaceId)) return true;
+  const mine = await workspacesOf(c, who.directusUserId);
+  return mine.some((w) => w.id === workspaceId) && (await membersCanOffer(c, workspaceId));
+}
+
+const offeredAccess = (tx: Conn, who: Principal, workspaceId: string, t: Ticket) =>
+  insertAccessEvent(tx, {
+    workspace_id: workspaceId,
+    event_code: "ticket_access_offered",
+    actor_user_id: who.appUserId,
+    staff_user_id: null,
+    params: { ticket_id: t.id, number: t.number, until: t.supportAccessUntil },
+    created_at: t.createdAt,
+  });
 
 /** The message's first line, cut to fit a subject. */
 export function ticketSubject(message: string, fallback: string): string {
@@ -258,6 +296,7 @@ export async function reportFeedback(
     now: When;
     attach?: Attach;
     log?: Logger | undefined;
+    notices?: ReplyEmail | undefined;
   },
 ): Promise<Ticket> {
   const { ws, projectId } = await placeOf(c, access, who, i.workspaceId, i.projectId).catch(
@@ -283,6 +322,7 @@ export async function reportFeedback(
     },
     now: i.now,
     attach: i.attach,
+    notices: i.notices,
   });
 }
 
@@ -313,7 +353,11 @@ function agentTicketId(i: AgentTicket): string | undefined {
 }
 
 /** Caller must have checked the requester's access. */
-export async function openAgentTicket(c: Conn, i: AgentTicket): Promise<Ticket> {
+export async function openAgentTicket(
+  c: Conn,
+  i: AgentTicket,
+  notices?: ReplyEmail,
+): Promise<Ticket> {
   const id = i.workspaceId;
   const org = id
     ? (await placesById(c, [{ kind: "workspace", id }])).workspace?.get(id)?.org
@@ -327,6 +371,7 @@ export async function openAgentTicket(c: Conn, i: AgentTicket): Promise<Ticket> 
     suggestedCategory: i.suggestedCategory,
     context: i.context,
     now: i.now,
+    notices,
   });
 }
 
@@ -339,14 +384,14 @@ export const AGENT_RAISE_LIMIT: Limit = {
 
 /** The assistant's and MCP's ticket port: openAgentTicket behind the per-person limit. */
 export const limitedAgentTicket =
-  (c: Conn, limiter: RateLimiter) =>
+  (c: Conn, limiter: RateLimiter, notices?: ReplyEmail) =>
   async (i: AgentTicket): Promise<Ticket> => {
     // A retry is not a new ticket, so it never spends the limit.
     const id = agentTicketId(i);
     const prior = id ? await ticketById(c, id) : null;
     if (prior) return prior;
     await limiter.checkUser(AGENT_RAISE_LIMIT, i.requesterUserId);
-    return openAgentTicket(c, i);
+    return openAgentTicket(c, i, notices);
   };
 
 /** 100 after `before`, open first then by update, and where the next page starts; never internal tickets or notes. */

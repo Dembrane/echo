@@ -141,6 +141,7 @@ export interface UpdateSettingsInput {
   logo_url: string | null;
   visibility: "open_to_organisation" | "invite_only" | "private" | null;
   allow_support_access: boolean | null;
+  members_can_offer_support: boolean | null;
   legal_basis: string | null;
   privacy_policy_url: string | null;
 }
@@ -250,6 +251,7 @@ export function settingsService(deps: TenancyDeps) {
         visibility: ws.visibility || "open_to_organisation",
         inherit_organisation_members: settings.inherit_organisation_members === true,
         allow_support_access: ws.allow_support_access,
+        members_can_offer_support: ws.members_can_offer_support,
         logo_url: ws.logo_url,
         type_discount: billing?.type_discount ?? null,
         percent_discount: billing?.percent_discount ?? null,
@@ -291,6 +293,10 @@ export function settingsService(deps: TenancyDeps) {
         ctx.requireCustomer();
         supportChanged = body.allow_support_access !== ws.allow_support_access;
         payload.allow_support_access = body.allow_support_access;
+      }
+      if (body.members_can_offer_support !== null) {
+        ctx.requireCustomer();
+        payload.members_can_offer_support = body.members_can_offer_support;
       }
       const legal = legalBasisWrite(sent, body, ws);
       if (legal) {

@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
+import { sendEmail } from "@dembrane/account";
 import { newId } from "@dembrane/core";
 import { createDb, schema } from "@dembrane/db";
 import { initTracing } from "@dembrane/observability";
@@ -299,7 +300,8 @@ run("account events and sam's inbox", () => {
 
       const slack = await ask(false);
       expect(slack.jobs.of(notifySlack.name)).toHaveLength(1);
-      const leaving = JSON.stringify(slack.jobs.jobs);
+      // The asker's own "received" email is addressed to them; only what leaves for sam and Slack counts.
+      const leaving = JSON.stringify(slack.jobs.jobs.filter((j) => j.name !== sendEmail.name));
       expect(leaving).toContain(`#${slack.number}`);
       expect(leaving).not.toContain("Jan");
       expect(leaving).not.toContain(email);
