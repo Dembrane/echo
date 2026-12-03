@@ -409,7 +409,7 @@ msgid "{0} deleted"
 msgstr "Видалено: {0}"
 
 #. placeholder {0}: failed.length
-#: src/lib/api.ts:687
+#: src/lib/api.ts:694
 msgid "{0} file(s) failed to upload. Try those again."
 msgstr "Не вдалося завантажити {0} файл(ів). Спробуйте ще раз."
 
@@ -1555,7 +1555,7 @@ msgstr "Додайте мету проєкту перед збереженням
 msgid "Add a subject"
 msgstr "Додайте тему"
 
-#: src/portal/components/start/ParticipantInitiateForm.tsx:308
+#: src/portal/components/start/ParticipantInitiateForm.tsx:316
 msgid "Add all that apply"
 msgstr "Add all that apply"
 
@@ -1905,7 +1905,7 @@ msgid "All"
 msgstr "All"
 
 #. placeholder {0}: payload.chunks.length
-#: src/lib/api.ts:817
+#: src/lib/api.ts:824
 msgid "All {0} file(s) uploaded successfully"
 msgstr "Усі файли ({0}) успішно завантажено"
 
@@ -2753,7 +2753,7 @@ msgstr "Back"
 
 #. js-lingui-explicit-id
 #: src/portal/layout/ParticipantHeader.tsx:94
-#: src/portal/components/start/ParticipantOnboardingCards.tsx:438
+#: src/portal/components/start/ParticipantOnboardingCards.tsx:463
 msgid "participant.button.back"
 msgstr "Back"
 
@@ -3967,12 +3967,12 @@ msgid "participant.verify.instructions.button.next"
 msgstr "Продовжити"
 
 #. js-lingui-explicit-id
-#: src/portal/components/start/ParticipantOnboardingCards.tsx:456
+#: src/portal/components/start/ParticipantOnboardingCards.tsx:481
 msgid "participant.button.next"
 msgstr "Продовжити"
 
 #. js-lingui-explicit-id
-#: src/portal/components/start/ParticipantInitiateForm.tsx:345
+#: src/portal/components/start/ParticipantInitiateForm.tsx:353
 msgid "participant.ready.to.begin.button.text"
 msgstr "Continue"
 
@@ -6651,7 +6651,7 @@ msgstr "Отримали відповідь?"
 msgid "Grant licenses"
 msgstr "Надати ліцензії"
 
-#: src/portal/components/start/ParticipantInitiateForm.tsx:297
+#: src/portal/components/start/ParticipantInitiateForm.tsx:305
 msgid "Group 1, Table 3, etc."
 msgstr "Група 1, Стіл 3 тощо"
 
@@ -8929,7 +8929,7 @@ msgid "No canvases yet. Ask in chat when you want a live view of the conversatio
 msgstr "Полотен ще немає. Запитайте в чаті, коли захочете переглянути розмови наживо. Перше полотно залишиться тут."
 
 #. js-lingui-explicit-id
-#: src/portal/components/start/ParticipantOnboardingCards.tsx:286
+#: src/portal/components/start/ParticipantOnboardingCards.tsx:301
 msgid "participant.onboarding.no.card"
 msgstr "Для поточної мови та розділу немає картки."
 
@@ -10351,8 +10351,8 @@ msgstr "Платний тариф"
 msgid "partially completed"
 msgstr "завершено частково"
 
-#: src/portal/components/start/ParticipantInitiateForm.tsx:136
-#: src/portal/components/start/ParticipantInitiateForm.tsx:197
+#: src/portal/components/start/ParticipantInitiateForm.tsx:142
+#: src/portal/components/start/ParticipantInitiateForm.tsx:204
 #: src/components/report/ConversationStatusTable.tsx:56
 msgid "Participant"
 msgstr "Participant"
@@ -11485,7 +11485,7 @@ msgid "Ready by"
 msgstr "Готово о"
 
 #. js-lingui-explicit-id
-#: src/portal/components/start/ParticipantOnboardingCards.tsx:346
+#: src/portal/components/start/ParticipantOnboardingCards.tsx:371
 msgid "participant.ready.to.begin"
 msgstr "Готові почати?"
 
@@ -13146,7 +13146,7 @@ msgstr "Окремий (клієнт)"
 msgid "Separate with commas, spaces, or new lines."
 msgstr "Розділяйте комами, пробілами або новими рядками."
 
-#: src/portal/components/start/ParticipantInitiateForm.tsx:291
+#: src/portal/components/start/ParticipantInitiateForm.tsx:299
 msgid "Session name"
 msgstr "Назва сесії"
 
@@ -14419,7 +14419,7 @@ msgstr "Тег {0}"
 msgid "Tag deleted"
 msgstr "Тег видалено"
 
-#: src/portal/components/start/ParticipantInitiateForm.tsx:307
+#: src/portal/components/start/ParticipantInitiateForm.tsx:315
 #: src/components/project/ProjectTagsInput.tsx:281
 #: src/components/map/panels/MapSettingsMenu.tsx:267
 #: src/components/conversation/ProjectConversationsPanel.tsx:732

@@ -1160,6 +1160,10 @@ export const conversation = pgTable(
     landscape_decided_at: timestamp({ withTimezone: true, mode: "string" }),
     landscape_moderation: jsonb(),
     landscape_entered_at: timestamp({ withTimezone: true, mode: "string" }),
+    // Recording consent provenance stamped by the server at conversation initiate.
+    consent_accepted_at: timestamp({ withTimezone: true, mode: "string" }),
+    consent_version: varchar({ length: 32 }),
+    consent_basis: varchar({ length: 32 }),
   },
   (table): PgTableExtraConfigValue[] => [
     foreignKey({

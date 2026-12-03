@@ -409,7 +409,7 @@ msgid "{0} deleted"
 msgstr "{0} supprimé(s)"
 
 #. placeholder {0}: failed.length
-#: src/lib/api.ts:687
+#: src/lib/api.ts:694
 msgid "{0} file(s) failed to upload. Try those again."
 msgstr "Échec de l'importation de {0} fichier(s). Veuillez réessayer."
 
@@ -1555,7 +1555,7 @@ msgstr "Ajoutez un objectif de projet avant d'enregistrer."
 msgid "Add a subject"
 msgstr "Ajoutez un sujet"
 
-#: src/portal/components/start/ParticipantInitiateForm.tsx:308
+#: src/portal/components/start/ParticipantInitiateForm.tsx:316
 msgid "Add all that apply"
 msgstr "Ajouter tout ce qui s'applique"
 
@@ -1905,7 +1905,7 @@ msgid "All"
 msgstr "Tout"
 
 #. placeholder {0}: payload.chunks.length
-#: src/lib/api.ts:817
+#: src/lib/api.ts:824
 msgid "All {0} file(s) uploaded successfully"
 msgstr "Les {0} fichier(s) ont bien été importés"
 
@@ -2753,7 +2753,7 @@ msgstr "Retour"
 
 #. js-lingui-explicit-id
 #: src/portal/layout/ParticipantHeader.tsx:94
-#: src/portal/components/start/ParticipantOnboardingCards.tsx:438
+#: src/portal/components/start/ParticipantOnboardingCards.tsx:463
 msgid "participant.button.back"
 msgstr "Retour"
 
@@ -3967,12 +3967,12 @@ msgid "participant.verify.instructions.button.next"
 msgstr "Continuer"
 
 #. js-lingui-explicit-id
-#: src/portal/components/start/ParticipantOnboardingCards.tsx:456
+#: src/portal/components/start/ParticipantOnboardingCards.tsx:481
 msgid "participant.button.next"
 msgstr "Continuer"
 
 #. js-lingui-explicit-id
-#: src/portal/components/start/ParticipantInitiateForm.tsx:345
+#: src/portal/components/start/ParticipantInitiateForm.tsx:353
 msgid "participant.ready.to.begin.button.text"
 msgstr "Continuer"
 
@@ -6651,7 +6651,7 @@ msgstr "Avez-vous obtenu votre réponse ?"
 msgid "Grant licenses"
 msgstr "Attribuer des licences"
 
-#: src/portal/components/start/ParticipantInitiateForm.tsx:297
+#: src/portal/components/start/ParticipantInitiateForm.tsx:305
 msgid "Group 1, Table 3, etc."
 msgstr "Groupe 1, Table 3, etc."
 
@@ -8929,7 +8929,7 @@ msgid "No canvases yet. Ask in chat when you want a live view of the conversatio
 msgstr "Aucun canevas pour l'instant. Demandez dans le chat lorsque vous souhaitez une vue en direct des conversations. Le premier canevas restera ici."
 
 #. js-lingui-explicit-id
-#: src/portal/components/start/ParticipantOnboardingCards.tsx:286
+#: src/portal/components/start/ParticipantOnboardingCards.tsx:301
 msgid "participant.onboarding.no.card"
 msgstr "Aucune fiche disponible pour la langue et la section actuelles."
 
@@ -10351,8 +10351,8 @@ msgstr "Forfait payant"
 msgid "partially completed"
 msgstr "partiellement terminé"
 
-#: src/portal/components/start/ParticipantInitiateForm.tsx:136
-#: src/portal/components/start/ParticipantInitiateForm.tsx:197
+#: src/portal/components/start/ParticipantInitiateForm.tsx:142
+#: src/portal/components/start/ParticipantInitiateForm.tsx:204
 #: src/components/report/ConversationStatusTable.tsx:56
 msgid "Participant"
 msgstr "Participant"
@@ -11485,7 +11485,7 @@ msgid "Ready by"
 msgstr "Prêt à"
 
 #. js-lingui-explicit-id
-#: src/portal/components/start/ParticipantOnboardingCards.tsx:346
+#: src/portal/components/start/ParticipantOnboardingCards.tsx:371
 msgid "participant.ready.to.begin"
 msgstr "Prêt à commencer ?"
 
@@ -13146,7 +13146,7 @@ msgstr "Séparé (client)"
 msgid "Separate with commas, spaces, or new lines."
 msgstr "Séparez par des virgules, des espaces ou des retours à la ligne."
 
-#: src/portal/components/start/ParticipantInitiateForm.tsx:291
+#: src/portal/components/start/ParticipantInitiateForm.tsx:299
 msgid "Session name"
 msgstr "Nom de la séance"
 
@@ -14419,7 +14419,7 @@ msgstr "Étiquette {0}"
 msgid "Tag deleted"
 msgstr "Étiquette supprimée"
 
-#: src/portal/components/start/ParticipantInitiateForm.tsx:307
+#: src/portal/components/start/ParticipantInitiateForm.tsx:315
 #: src/components/project/ProjectTagsInput.tsx:281
 #: src/components/map/panels/MapSettingsMenu.tsx:267
 #: src/components/conversation/ProjectConversationsPanel.tsx:732

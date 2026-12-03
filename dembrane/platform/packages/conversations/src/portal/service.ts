@@ -51,12 +51,37 @@ export function publicChunk(c: ChunkRow) {
   };
 }
 
+export interface InitiateConsentInput {
+  readonly accepted: boolean;
+  readonly version: string;
+}
+
 export interface InitiateInput {
   readonly name: string;
   readonly email: string | null;
   readonly userAgent: string | null;
   readonly tagIds: readonly string[];
   readonly source: string | null;
+  readonly consent?: InitiateConsentInput | null;
+}
+
+/**
+ * The three recording-consent columns stamped at initiate. The basis is always the server's.
+ * The version is the privacy card the participant saw; only a consent basis has a checkbox,
+ * so accepted is recorded for that basis alone.
+ */
+export function resolveConsentColumns(
+  legalBasis: string,
+  consent: InitiateConsentInput | null | undefined,
+  now: string,
+) {
+  const version = consent ? clip(consent.version, 32) : "";
+  const accepted = legalBasis === "consent" && consent?.accepted === true && Boolean(version);
+  return {
+    consent_basis: clip(legalBasis, 32),
+    consent_accepted_at: accepted ? now : null,
+    consent_version: version || null,
+  };
 }
 
 /**
@@ -73,8 +98,15 @@ export async function initiate(d: PortalDeps, projectId: string, input: Initiate
   // Anything but typed text may record, so it is a start; typed text only needs AI.
   if (input.source !== "PORTAL_TEXT") await requireAudioStart(d, project.id);
   else await requireTextStart(d, project.id);
+  const legal = project.legal_basis
+    ? effectiveLegalBasis({ project })
+    : effectiveLegalBasis({
+        project,
+        ...(await portalStore(d.db).cascade(project.workspace_id, project.directus_user_id)),
+      });
   const id = newId();
   const now = d.now().toISOString();
+  const consentCols = resolveConsentColumns(legal.legal_basis, input.consent, now);
   const row = await transaction(d.db, async (tx) => {
     const [created] = await tx.db
       .insert(conversation)
@@ -87,6 +119,7 @@ export async function initiate(d: PortalDeps, projectId: string, input: Initiate
         participant_user_agent: input.userAgent && clip(input.userAgent, 255),
         source: input.source,
         is_anonymized: Boolean(project.anonymize_transcripts),
+        ...consentCols,
         created_at: now,
         updated_at: now,
       })

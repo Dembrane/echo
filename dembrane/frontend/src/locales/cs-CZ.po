@@ -409,7 +409,7 @@ msgid "{0} deleted"
 msgstr "{0} deleted"
 
 #. placeholder {0}: failed.length
-#: src/lib/api.ts:687
+#: src/lib/api.ts:694
 msgid "{0} file(s) failed to upload. Try those again."
 msgstr "{0} souborů se nepodařilo nahrát. Zkuste to znovu."
 
@@ -1555,7 +1555,7 @@ msgstr "Před uložením přidejte cíl projektu."
 msgid "Add a subject"
 msgstr "Přidejte předmět"
 
-#: src/portal/components/start/ParticipantInitiateForm.tsx:308
+#: src/portal/components/start/ParticipantInitiateForm.tsx:316
 msgid "Add all that apply"
 msgstr "Add all that apply"
 
@@ -1905,7 +1905,7 @@ msgid "All"
 msgstr "All"
 
 #. placeholder {0}: payload.chunks.length
-#: src/lib/api.ts:817
+#: src/lib/api.ts:824
 msgid "All {0} file(s) uploaded successfully"
 msgstr "Všech {0} souborů bylo úspěšně nahráno"
 
@@ -2753,7 +2753,7 @@ msgstr "Back"
 
 #. js-lingui-explicit-id
 #: src/portal/layout/ParticipantHeader.tsx:94
-#: src/portal/components/start/ParticipantOnboardingCards.tsx:438
+#: src/portal/components/start/ParticipantOnboardingCards.tsx:463
 msgid "participant.button.back"
 msgstr "Back"
 
@@ -3967,12 +3967,12 @@ msgid "participant.verify.instructions.button.next"
 msgstr "Pokračovat"
 
 #. js-lingui-explicit-id
-#: src/portal/components/start/ParticipantOnboardingCards.tsx:456
+#: src/portal/components/start/ParticipantOnboardingCards.tsx:481
 msgid "participant.button.next"
 msgstr "Pokračovat"
 
 #. js-lingui-explicit-id
-#: src/portal/components/start/ParticipantInitiateForm.tsx:345
+#: src/portal/components/start/ParticipantInitiateForm.tsx:353
 msgid "participant.ready.to.begin.button.text"
 msgstr "Continue"
 
@@ -6651,7 +6651,7 @@ msgstr "Máte svou odpověď?"
 msgid "Grant licenses"
 msgstr "Udělit licence"
 
-#: src/portal/components/start/ParticipantInitiateForm.tsx:297
+#: src/portal/components/start/ParticipantInitiateForm.tsx:305
 msgid "Group 1, Table 3, etc."
 msgstr "Skupina 1, Stůl 3 atd."
 
@@ -8929,7 +8929,7 @@ msgid "No canvases yet. Ask in chat when you want a live view of the conversatio
 msgstr "Zatím žádná plátna. Až budete chtít živý přehled rozhovorů, požádejte v chatu. První plátno zůstane tady."
 
 #. js-lingui-explicit-id
-#: src/portal/components/start/ParticipantOnboardingCards.tsx:286
+#: src/portal/components/start/ParticipantOnboardingCards.tsx:301
 msgid "participant.onboarding.no.card"
 msgstr "Pro aktuální jazyk a sekci není k dispozici žádná karta."
 
@@ -10351,8 +10351,8 @@ msgstr "Placený tarif"
 msgid "partially completed"
 msgstr "částečně dokončeno"
 
-#: src/portal/components/start/ParticipantInitiateForm.tsx:136
-#: src/portal/components/start/ParticipantInitiateForm.tsx:197
+#: src/portal/components/start/ParticipantInitiateForm.tsx:142
+#: src/portal/components/start/ParticipantInitiateForm.tsx:204
 #: src/components/report/ConversationStatusTable.tsx:56
 msgid "Participant"
 msgstr "Participant"
@@ -11485,7 +11485,7 @@ msgid "Ready by"
 msgstr "Připraveno v"
 
 #. js-lingui-explicit-id
-#: src/portal/components/start/ParticipantOnboardingCards.tsx:346
+#: src/portal/components/start/ParticipantOnboardingCards.tsx:371
 msgid "participant.ready.to.begin"
 msgstr "Připraveni začít?"
 
@@ -13146,7 +13146,7 @@ msgstr "Samostatný (klient)"
 msgid "Separate with commas, spaces, or new lines."
 msgstr "Separate with commas, spaces, or new lines."
 
-#: src/portal/components/start/ParticipantInitiateForm.tsx:291
+#: src/portal/components/start/ParticipantInitiateForm.tsx:299
 msgid "Session name"
 msgstr "Název setkání"
 
@@ -14419,7 +14419,7 @@ msgstr "Štítek {0}"
 msgid "Tag deleted"
 msgstr "Tag deleted"
 
-#: src/portal/components/start/ParticipantInitiateForm.tsx:307
+#: src/portal/components/start/ParticipantInitiateForm.tsx:315
 #: src/components/project/ProjectTagsInput.tsx:281
 #: src/components/map/panels/MapSettingsMenu.tsx:267
 #: src/components/conversation/ProjectConversationsPanel.tsx:732
