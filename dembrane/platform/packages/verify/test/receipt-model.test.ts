@@ -468,6 +468,15 @@ describe("shapeReceiptPopcorns", () => {
     ]);
   });
 
+  test("trims a long run of end marks and quotes", () => {
+    const out = shapeReceiptPopcorns(
+      [{ phrase: `"“Plant trees${"!.".repeat(50_000)}”"`, kind: "idea", importance: 3 }],
+      transcript,
+      all,
+    );
+    expect(out.map((p) => p.phrase)).toEqual(["Plant trees"]);
+  });
+
   test("skips empty, too long, inner quotes and repeats", () => {
     const longPhrase = "x".repeat(popcornShared.MAX_POPCORN_PHRASE_CHARS + 1);
     const manyWords = Array.from({ length: 22 }, () => "w").join(" ");

@@ -466,10 +466,24 @@ export const landscapeTextOf = (receipt: Receipt, t: Translate): string =>
 const DOUBLE_QUOTES = `"“”„«»`;
 const SINGLE_QUOTES = "'‘’";
 
+/** `s` without any run of `chars` at either end. A loop, so model output cannot make it slow. */
+function trimChars(s: string, chars: string): string {
+  let start = 0;
+  let end = s.length;
+  while (start < end && chars.includes(s[start] as string)) start++;
+  while (end > start && chars.includes(s[end - 1] as string)) end--;
+  return s.slice(start, end);
+}
+
+/** `s` without any run of `chars` at its end. */
+function trimEndChars(s: string, chars: string): string {
+  let end = s.length;
+  while (end > 0 && chars.includes(s[end - 1] as string)) end--;
+  return s.slice(0, end);
+}
+
 function stripSurroundingQuotes(s: string): string {
-  let out = s.trim();
-  const edges = new RegExp(`^[${DOUBLE_QUOTES}]+|[${DOUBLE_QUOTES}]+$`, "g");
-  out = out.replace(edges, "").trim();
+  let out = trimChars(s.trim(), DOUBLE_QUOTES).trim();
   const first = out[0] ?? "";
   const last = out[out.length - 1] ?? "";
   if (out.length > 1 && SINGLE_QUOTES.includes(first) && SINGLE_QUOTES.includes(last))
@@ -521,9 +535,7 @@ export function kindWithin(raw: string, kinds: readonly ReceiptKind[]): ReceiptK
 
 /** A popcorn phrase as stored, or null when the gates skip it. */
 export function shapePhrase(raw: string): string | null {
-  const phrase = stripSurroundingQuotes(collapse(raw))
-    .replace(/[.!;:]+$/, "")
-    .trim();
+  const phrase = trimEndChars(stripSurroundingQuotes(collapse(raw)), ".!;:").trim();
   if (!phrase) return null;
   if (codePoints(phrase) > popcornShared.MAX_POPCORN_PHRASE_CHARS) return null;
   if (phrase.split(" ").length > POPCORN_MAX_WORDS) return null;
