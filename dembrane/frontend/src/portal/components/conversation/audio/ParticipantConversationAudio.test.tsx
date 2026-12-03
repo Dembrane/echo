@@ -53,8 +53,11 @@ type RecorderOptions = {
 const recorder = {
 	flushChunk: async (): Promise<boolean> => false,
 	hadInterruption: false,
+	level: 0.5,
 	options: null as RecorderOptions | null,
 	setRecordingTime: (_seconds: number) => {},
+	started: vi.fn(),
+	stopped: vi.fn(),
 };
 
 vi.mock("./hooks/useChunkedAudioRecorder", async () => {
@@ -73,16 +76,18 @@ vi.mock("./hooks/useChunkedAudioRecorder", async () => {
 				hadInterruption: recorder.hadInterruption,
 				isRecording,
 				isStarting: false,
-				peekAudioLevel: () => 0.5,
+				peekAudioLevel: () => recorder.level,
 				permissionError: null,
 				recordingTime,
 				speechMs: () => 1200,
 				startRecording: async (from = 0) => {
+					recorder.started();
 					setRecordingTime(from);
 					setIsRecording(true);
 					return true;
 				},
 				stopRecording: () => {
+					recorder.stopped();
 					setIsRecording(false);
 					setRecordingTime(0);
 				},
@@ -119,7 +124,10 @@ vi.mock("@/hooks/useElementOnScreen", () => ({
 	useElementOnScreen: () => [{ current: null }, true],
 }));
 
-vi.mock("@/hooks/useOnlineStatus", () => ({ useOnlineStatus: () => true }));
+const net = { online: true };
+vi.mock("@/hooks/useOnlineStatus", () => ({
+	useOnlineStatus: () => net.online,
+}));
 vi.mock("@/hooks/useWakeLock", () => ({ useWakeLock: () => wakeLock }));
 vi.mock("@/hooks/useVideoWakeLockFallback", () => ({
 	useVideoWakeLockFallback: () => {},
@@ -138,20 +146,20 @@ vi.mock("./hooks/useS3ConnectivityCheck", () => ({
 }));
 
 // One reportPing for every render, as the real hook's useCallback gives: a new one each
-// render would restart the beacon whenever the screen re-renders (the refine cooldown
-// re-renders it every second).
+// render would restart the beacon whenever the screen re-renders.
 const health = { connectionHealthy: true, reportPing: () => {} };
 vi.mock("./hooks/usePingConnectionHealth", () => ({
 	usePingConnectionHealth: () => health,
 }));
 
-vi.mock("./ParticipantRecordingWaveform", () => ({
-	ParticipantRecordingWaveform: ({ paused }: { paused?: boolean }) => (
-		<div data-testid="meter" data-paused={String(!!paused)} />
+vi.mock("../../frame/LiveSpline", () => ({
+	LiveSpline: ({ paused, tone }: { paused: boolean; tone: string }) => (
+		<div data-testid="meter" data-paused={String(paused)} data-tone={tone} />
 	),
 }));
 vi.mock("../../settings/ParticipantSettingsModal", () => ({
-	ParticipantSettingsModal: () => null,
+	ParticipantSettingsModal: ({ opened }: { opened: boolean }) =>
+		opened ? <div data-testid="settings-open" /> : null,
 }));
 vi.mock("./PermissionErrorModal", () => ({
 	PermissionErrorModal: () => null,
@@ -237,6 +245,9 @@ beforeEach(() => {
 	receipt = null;
 	recorder.flushChunk = async () => false;
 	recorder.hadInterruption = false;
+	recorder.level = 0.5;
+	net.online = true;
+	health.connectionHealthy = true;
 	finish.mockResolvedValue({});
 	ping.mockResolvedValue(true);
 	uploadChunk.mockResolvedValue({});
@@ -654,68 +665,198 @@ describe("interruption", () => {
 	});
 });
 
-describe("refine (ECHO) button", () => {
-	beforeEach(() => {
-		project = { id: "p1", is_get_reply_enabled: true };
-	});
+describe("lens rail", () => {
+	const lensIds = () =>
+		screen.queryAllByRole("tab").map((tab) => tab.getAttribute("data-testid"));
 
-	it("explains the wait before 60 seconds of recording", async () => {
-		renderAudio();
-		await startRecording();
-		act(() => recorder.setRecordingTime(20));
-
-		fireEvent.click(screen.getByTestId("portal-audio-echo-button"));
-
-		expect(
-			await screen.findByTestId("portal-audio-echo-info-modal"),
-		).toBeTruthy();
-		expect(navigate).not.toHaveBeenCalled();
-	});
-
-	// With Explore alone on, the button goes straight to Explore (ECHO-1052), so the
-	// choice screen needs both features on.
-	it("opens refine after 60 seconds", async () => {
+	it("lists the lenses the project has on while recording", async () => {
 		project = { id: "p1", is_get_reply_enabled: true, is_verify_enabled: true };
 		renderAudio();
 		await startRecording();
-		act(() => recorder.setRecordingTime(61));
-
-		fireEvent.click(screen.getByTestId("portal-audio-echo-button"));
-
-		expect(navigate).toHaveBeenCalledWith("/p1/conversation/c1/refine");
+		expect(lensIds()).toEqual([
+			"portal-lens-listen",
+			"portal-lens-explore",
+			"portal-lens-verify",
+		]);
 	});
 
-	it("stays behind the stop modal, as full as the paused time", async () => {
+	it("leaves out a lens the project has off", async () => {
+		project = { id: "p1", is_verify_enabled: true };
 		renderAudio();
 		await startRecording();
-		act(() => recorder.setRecordingTime(75));
+		expect(lensIds()).toEqual(["portal-lens-listen", "portal-lens-verify"]);
+	});
 
-		fireEvent.click(screen.getByTestId("portal-audio-stop-button"));
+	it("has no rail with neither Explore nor Verify on", async () => {
+		renderAudio();
+		await startRecording();
+		expect(screen.queryByTestId("portal-lens-rail")).toBeNull();
+	});
 
-		await screen.findByTestId("portal-audio-stop-modal");
-		expect(screen.getByTestId("portal-audio-echo-button").dataset.variant).toBe(
-			"filled",
+	it("is hidden while idle with nothing recorded, and shown once there is audio", () => {
+		project = { id: "p1", is_get_reply_enabled: true };
+		const { rerender } = renderAudio();
+		expect(screen.queryByTestId("portal-lens-rail")).toBeNull();
+
+		chunks = [{ id: "chunk1" }];
+		rerender(tree());
+		expect(screen.getByTestId("portal-lens-rail")).toBeTruthy();
+	});
+
+	it("marks Verify ready once there is audio, until finishing unlocks", () => {
+		project = { id: "p1", is_verify_enabled: true };
+		chunks = [{ id: "chunk1" }];
+		const { rerender } = renderAudio();
+		expect(screen.getByTestId("portal-lens-verify-chip").textContent).toBe(
+			"Ready",
+		);
+
+		receipt = { finish_unlocked: true };
+		rerender(tree());
+		expect(screen.queryByTestId("portal-lens-verify-chip")).toBeNull();
+	});
+
+	it("does not mark Verify ready on Verify itself or without AI", () => {
+		chunks = [{ id: "chunk1" }];
+		project = { id: "p1", is_verify_enabled: true };
+		const { unmount } = renderAudio("/p1/conversation/c1/verify");
+		expect(screen.queryByTestId("portal-lens-verify-chip")).toBeNull();
+		unmount();
+
+		project = { id: "p1", is_ai_available: false, is_verify_enabled: true };
+		renderAudio();
+		expect(screen.queryByTestId("portal-lens-verify-chip")).toBeNull();
+	});
+
+	it("switches lens without stopping or restarting the recorder", async () => {
+		project = { id: "p1", is_get_reply_enabled: true, is_verify_enabled: true };
+		renderAudio();
+		await startRecording();
+		act(() => recorder.setRecordingTime(12));
+
+		fireEvent.click(screen.getByTestId("portal-lens-explore"));
+		expect(navigate).toHaveBeenLastCalledWith("/p1/conversation/c1/explore");
+		fireEvent.click(screen.getByTestId("portal-lens-verify"));
+		expect(navigate).toHaveBeenLastCalledWith("/p1/conversation/c1/verify", {
+			state: { fresh: true },
+		});
+
+		expect(recorder.started).toHaveBeenCalledTimes(1);
+		expect(recorder.stopped).not.toHaveBeenCalled();
+		expect(screen.getByTestId("portal-audio-stop-button")).toBeTruthy();
+		expect(
+			screen.getByTestId("portal-audio-recording-timer").textContent,
+		).toContain("00:12");
+	});
+
+	it("goes back to Listen from Explore", () => {
+		project = { id: "p1", is_get_reply_enabled: true };
+		chunks = [{ id: "chunk1" }];
+		renderAudio("/p1/conversation/c1/explore");
+		fireEvent.click(screen.getByTestId("portal-lens-listen"));
+		expect(navigate).toHaveBeenCalledWith("/p1/conversation/c1");
+	});
+
+	it("keeps the query string on a lens switch", () => {
+		project = { id: "p1", is_get_reply_enabled: true, is_verify_enabled: true };
+		chunks = [{ id: "chunk1" }];
+		renderAudio("/p1/conversation/c1/explore?skipOnboarding=1");
+		fireEvent.click(screen.getByTestId("portal-lens-listen"));
+		expect(navigate).toHaveBeenLastCalledWith(
+			"/p1/conversation/c1?skipOnboarding=1",
+		);
+		fireEvent.click(screen.getByTestId("portal-lens-verify"));
+		expect(navigate).toHaveBeenLastCalledWith(
+			"/p1/conversation/c1/verify?skipOnboarding=1",
+			{ state: { fresh: true } },
 		);
 	});
 
-	it("stays on the refine and verify screens, disabled", async () => {
-		for (const screenPath of ["refine", "verify"]) {
-			const { unmount } = renderAudio(`/p1/conversation/c1/${screenPath}`);
-			await startRecording();
-
-			act(() => recorder.setRecordingTime(61));
-			const echo = screen.getByTestId("portal-audio-echo-button");
-			expect((echo as HTMLButtonElement).disabled).toBe(true);
-			unmount();
-		}
+	it("puts a compact Record in the Channel on Explore, in place of the Record row", () => {
+		project = { id: "p1", is_get_reply_enabled: true };
+		chunks = [{ id: "chunk1" }];
+		renderAudio("/p1/conversation/c1/explore");
+		expect(screen.getByTestId("portal-channel-record-button")).toBeTruthy();
+		expect(screen.queryByTestId("portal-audio-record-button")).toBeNull();
 	});
+});
 
-	it("is hidden when neither reply nor verify is on", async () => {
-		project = { id: "p1" };
+describe("alert strip", () => {
+	it("is not shown while recording goes well", async () => {
 		renderAudio();
 		await startRecording();
+		expect(screen.queryByTestId("portal-channel-alert")).toBeNull();
+		expect(screen.getByTestId("meter").dataset.tone).toBe("healthy");
+	});
 
-		expect(screen.queryByTestId("portal-audio-echo-button")).toBeNull();
+	it("says so when offline, until dismissed, and again when it comes back", async () => {
+		net.online = false;
+		const { rerender } = renderAudio();
+		expect(screen.queryByTestId("portal-channel-alert")).toBeNull();
+		await startRecording();
+
+		const alert = screen.getByTestId("portal-channel-alert");
+		expect(alert.getAttribute("role")).toBe("status");
+		expect(alert.textContent).toContain("You are offline.");
+		expect(screen.getByTestId("meter").dataset.tone).toBe("warning");
+
+		fireEvent.click(screen.getByTestId("portal-channel-alert-action"));
+		expect(screen.queryByTestId("portal-channel-alert")).toBeNull();
+
+		net.online = true;
+		rerender(tree());
+		net.online = false;
+		rerender(tree());
+		expect(screen.getByTestId("portal-channel-alert").textContent).toContain(
+			"You are offline.",
+		);
+	});
+
+	it("says so when the connection is unstable", async () => {
+		health.connectionHealthy = false;
+		renderAudio();
+		await startRecording();
+		expect(screen.getByTestId("portal-channel-alert").textContent).toContain(
+			"Connection unstable.",
+		);
+	});
+
+	it("keeps a dismissed unstable row hidden through an offline bounce", async () => {
+		health.connectionHealthy = false;
+		const { rerender } = renderAudio();
+		await startRecording();
+		fireEvent.click(screen.getByTestId("portal-channel-alert-action"));
+		expect(screen.queryByTestId("portal-channel-alert")).toBeNull();
+
+		net.online = false;
+		rerender(tree());
+		expect(screen.getByTestId("portal-channel-alert").textContent).toContain(
+			"You are offline.",
+		);
+		fireEvent.click(screen.getByTestId("portal-channel-alert-action"));
+		net.online = true;
+		rerender(tree());
+		expect(screen.queryByTestId("portal-channel-alert")).toBeNull();
+	});
+
+	it("flags a silent microphone, with no dismiss, and opens settings from it", async () => {
+		vi.useFakeTimers({ shouldAdvanceTime: true });
+		recorder.level = 0;
+		renderAudio();
+		await startRecording();
+		expect(screen.queryByTestId("portal-channel-alert")).toBeNull();
+
+		await act(() => vi.advanceTimersByTimeAsync(8_200));
+
+		const alert = screen.getByTestId("portal-channel-alert");
+		expect(alert.getAttribute("role")).toBe("alert");
+		expect(alert.textContent).toContain("No microphone sound detected.");
+		expect(screen.getByTestId("meter").dataset.tone).toBe("danger");
+		// Settings no longer opens by itself.
+		expect(screen.queryByTestId("settings-open")).toBeNull();
+
+		fireEvent.click(screen.getByTestId("portal-channel-alert-action"));
+		expect(screen.getByTestId("settings-open")).toBeTruthy();
 	});
 });
 
@@ -854,6 +995,11 @@ describe("what Verify gets from the recording screen", () => {
 				</MantineProvider>
 			</I18nProvider>,
 		);
+	// On Verify the Record row is the Channel's compact Record.
+	const startRecording = async () => {
+		fireEvent.click(screen.getByTestId("portal-channel-record-button"));
+		await screen.findByTestId("portal-audio-stop-button");
+	};
 	const ctx = () => {
 		if (!context) throw new Error("no outlet context");
 		return context;
@@ -925,6 +1071,17 @@ describe("what Verify gets from the recording screen", () => {
 		await expect(flushed.landed).rejects.toThrow();
 	});
 
+	it("counts the chunks the server accepted", async () => {
+		renderWithVerify();
+		await startRecording();
+		expect(ctx().chunksLanded).toBe(0);
+
+		act(() =>
+			uploadOptions.onChunkAccepted?.({ timestamp: new Date().toISOString() }),
+		);
+		expect(ctx().chunksLanded).toBe(1);
+	});
+
 	it("answers null when the recorder cut nothing", async () => {
 		recorder.flushChunk = async () => false;
 		renderWithVerify();
@@ -967,10 +1124,10 @@ describe("verify on finish", () => {
 		};
 	});
 
-	const stopAfterAMinute = async () => {
+	const stopAfter = async (seconds = 75) => {
 		renderAudio();
 		await startRecording();
-		act(() => recorder.setRecordingTime(75));
+		act(() => recorder.setRecordingTime(seconds));
 		fireEvent.click(screen.getByTestId("portal-audio-stop-button"));
 		fireEvent.click(
 			await screen.findByTestId("portal-audio-stop-finish-button"),
@@ -980,22 +1137,29 @@ describe("verify on finish", () => {
 	it("asks to verify while the receipt has not unlocked finishing", async () => {
 		artefacts = [{ key: "receipt" }];
 		receipt = { finish_unlocked: false };
-		await stopAfterAMinute();
+		await stopAfter();
 		expect(
 			await screen.findByTestId("portal-audio-verify-button"),
 		).toBeTruthy();
 	});
 
+	it("asks after only a few seconds of recording", async () => {
+		await stopAfter(5);
+		expect(
+			(await screen.findByTestId("portal-audio-verify-button")).textContent,
+		).toContain("Check receipt");
+	});
+
 	it("does not ask once the receipt unlocks finishing", async () => {
 		receipt = { finish_unlocked: true };
-		await stopAfterAMinute();
+		await stopAfter();
 		// Finish goes straight on, as with an approved outcome
 		await waitFor(() => expect(finish).toHaveBeenCalled());
 		expect(screen.queryByTestId("portal-audio-verify-button")).toBeNull();
 	});
 
 	it("opens Verify fresh", async () => {
-		await stopAfterAMinute();
+		await stopAfter();
 		fireEvent.click(await screen.findByTestId("portal-audio-verify-button"));
 		expect(navigate).toHaveBeenCalledWith("/p1/conversation/c1/verify", {
 			state: { fresh: true },

@@ -23,7 +23,6 @@ import {
 	FinishScreen,
 	OnboardingScreen,
 	RecordingScreen,
-	RefineScreen,
 	VerifyDeckContext,
 	VerifyDeckScreen,
 } from "./PreviewScreens";
@@ -127,10 +126,6 @@ export const PortalPreviewApp = ({ projectId }: { projectId: string }) => {
 									// one (?echo=1), as on the live portal.
 									element: <RecordingScreen />,
 									path: "conversation/:conversationId",
-								},
-								{
-									element: <RefineScreen />,
-									path: "conversation/:conversationId/refine",
 								},
 								{
 									children: [{ element: <ReceiptDeck />, index: true }],

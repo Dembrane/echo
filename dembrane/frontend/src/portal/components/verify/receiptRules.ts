@@ -5,7 +5,10 @@ import type { ReceiptView } from "@/lib/api";
  * in the first load and must not import the deck.
  */
 
-/** Finish unlocked: three approvals, or everything written has been decided. Never locks again. */
+/**
+ * Finish unlocked: three approvals, or min(3, cards) decided once every block is written.
+ * Never locks again.
+ */
 export const finishUnlocked = (view: ReceiptView | null | undefined): boolean =>
 	view?.finish_unlocked === true;
 

@@ -24,6 +24,7 @@ import {
   takeUnscopedFakeCalls,
 } from "@dembrane/llm";
 import { createLogger } from "@dembrane/observability";
+import { DEFAULT_RECEIPT_TEMPLATE } from "@dembrane/projects";
 import { MemoryRateCounter, RateLimiter } from "@dembrane/ratelimit";
 import { FilesystemStorage } from "@dembrane/storage";
 import { Hono } from "hono";
@@ -97,9 +98,9 @@ function answer(o: LanguageModelV4CallOptions): string {
   if (system.includes("Rewrite the card so it says what they asked for"))
     return typeof script.revise === "string" ? script.revise : JSON.stringify(script.revise);
   if (system.includes("Task: a title")) return script.title;
-  if (system.includes("Task: one summary card")) return script.summary;
+  if (system.includes("Task: one summary")) return script.summary;
   if (system.includes("Task: who took part")) return JSON.stringify({ values: script.rows });
-  if (system.includes("Task: moments"))
+  if (system.includes("Task: popcorns"))
     return JSON.stringify({
       items: system.includes("Return at most 8 items") ? script.fast : script.pro,
     });
@@ -225,6 +226,12 @@ run("the receipt routes", () => {
 
   // ── seeding and calling ──────────────────────────────────────────────
 
+  /** The default template with popcorns on: these tests cover every block. */
+  const POPCORNS_ON = {
+    ...DEFAULT_RECEIPT_TEMPLATE,
+    popcorns: { ...DEFAULT_RECEIPT_TEMPLATE.popcorns, on: true },
+  };
+
   interface Seed {
     anonymize?: boolean;
     template?: object;
@@ -246,7 +253,7 @@ run("the receipt routes", () => {
     await sql`insert into project (id, name, language, workspace_id, is_conversation_allowed,
         is_verify_enabled, anonymize_transcripts, selected_verification_key_list, receipt_template)
       values (${project}, 'Benches', 'en', ${workspace}, true, true, ${o.anonymize ?? false},
-        'agreements', ${o.template ? sql.json(o.template as never) : null})`;
+        'agreements', ${sql.json((o.template ?? POPCORNS_ON) as never)})`;
     await sql`insert into conversation (id, project_id, participant_name) values (${conversation}, ${project}, 'Table 4')`;
     for (const c of o.chunks ?? [{ text: LONG, at: 0 }]) await addChunk(conversation, c);
     if (o.budgetSpent !== undefined) {
@@ -334,7 +341,7 @@ run("the receipt routes", () => {
     const { conversation } = await seed();
     const [a, b] = await Promise.all([start(conversation), start(conversation)]);
     expect(a.artifact_id).toBe(b.artifact_id);
-    expect(a.plan.map((e) => e.id)).toEqual(["title", "summary:agreements", "popcorns"]);
+    expect(a.plan.map((e) => e.id)).toEqual(["title", "summary", "popcorns"]);
     expect(a.items).toEqual([]);
     expect(a.finish_unlocked).toBe(false);
     const [n] = await sql`select count(*)::int as n from conversation_artifact
@@ -383,22 +390,11 @@ run("the receipt routes", () => {
       },
     });
     const v = await start(conversation);
-    expect(v.plan.map((e) => e.id)).toEqual([
-      "title",
-      "summary:agreements",
-      "demographics",
-      "popcorns",
-    ]);
+    expect(v.plan.map((e) => e.id)).toEqual(["title", "summary", "demographics", "popcorns"]);
     await Promise.all(v.plan.map((e) => ok(generate(conversation, e.id))));
     const view = await get(conversation);
-    expect(view.blocks).toEqual(["title", "summary:agreements", "demographics", "popcorns"]);
-    expect(view.items.map((i) => i.id)).toEqual([
-      "title",
-      "summary:agreements",
-      "demographics",
-      "p1",
-      "p2",
-    ]);
+    expect(view.blocks).toEqual(["title", "summary", "demographics", "popcorns"]);
+    expect(view.items.map((i) => i.id)).toEqual(["title", "summary", "demographics", "p1", "p2"]);
     const demo = view.items.find((i) => i.block === "demographics");
     expect(demo && "rows" in demo ? demo.rows : null).toEqual([
       { key: "age", label: "Age", value: "over 60" },
@@ -407,6 +403,41 @@ run("the receipt routes", () => {
     expect(JSON.stringify(view)).not.toContain("history");
     // Every write raised seq: start is 1, then one per block.
     expect(view.seq).toBe(5);
+  });
+
+  test("the summary is one card steered by every selected topic, its fence removed", async () => {
+    const { conversation, project } = await seed();
+    await sql`update project set selected_verification_key_list = 'agreements,actions'
+      where id = ${project}`;
+    await start(conversation);
+    script.summary = "```markdown\n- Six benches.\n- Some want shade.\n```";
+    const v = await ok(generate(conversation, "summary"));
+    const system = systemOf(calls[0] as LanguageModelV4CallOptions);
+    expect(system).toContain("- Table check: ");
+    expect(system).toContain("- Decisions and actions: ");
+    expect(v.items).toHaveLength(1);
+    expect(v.items[0]).toMatchObject({
+      id: "summary",
+      block: "summary",
+      label: "Summary",
+      text: "- Six benches.\n- Some want shade.",
+    });
+  });
+
+  test("a receipt created before v2 writes each topic's summary with that topic alone", async () => {
+    const { conversation } = await seed();
+    await start(conversation);
+    const r = (await stored(conversation)).receipt;
+    const plan = [
+      { id: "summary:actions", block: "summary", topic_key: "actions", label: "Acties" },
+    ];
+    await sql`update conversation_artifact set receipt = ${sql.json({ ...r, plan } as never)}
+      where conversation_id = ${conversation} and key = 'receipt'`;
+    const v = await ok(generate(conversation, "summary:actions"));
+    const system = systemOf(calls[0] as LanguageModelV4CallOptions);
+    expect(system).toContain("- Decisions and actions: ");
+    expect(system).not.toContain("Table check");
+    expect(v.items[0]).toMatchObject({ id: "summary:actions", label: "Acties" });
   });
 
   test("a fast pass is text_fast without audio, thinking off", async () => {
@@ -425,7 +456,7 @@ run("the receipt routes", () => {
       ],
     });
     await start(conversation);
-    await ok(generate(conversation, "summary:agreements"));
+    await ok(generate(conversation, "summary"));
     expect(modelsCalled()).toEqual(["fake/multi_modal_fast"]);
     expect(promptText(calls[0] as LanguageModelV4CallOptions)).toContain('"type":"file"');
   });
@@ -457,32 +488,109 @@ run("the receipt routes", () => {
     const { conversation } = await written();
     const before = await get(conversation);
     await addChunk(conversation, { text: "And a bin.", at: 10 });
-    const after = await ok(generate(conversation, "summary:agreements"));
+    const after = await ok(generate(conversation, "summary"));
     expect(fakeCalls()).toHaveLength(0);
     expect(after.seq).toBe(before.seq);
   });
 
-  test("a refresh rewrites an unseen item and leaves a seen one as it was", async () => {
+  test("a refresh rewrites an undecided item, seen or not, and stamps it again only when shown", async () => {
     const { conversation } = await written();
     await seen(conversation, ["title"]);
-    const titleBefore = await itemOf(conversation, "title");
     await addChunk(conversation, { text: "Also a bin next to each bench.", at: 60 });
     script.title = "Benches and bins";
     script.summary = "- Six benches and bins.";
 
     await ok(generate(conversation, "title"));
-    expect(fakeCalls()).toHaveLength(0);
-    await ok(generate(conversation, "summary:agreements"));
-    expect(fakeCalls()).toHaveLength(1);
+    await ok(generate(conversation, "summary"));
+    expect(fakeCalls()).toHaveLength(2);
 
-    expect(await itemOf(conversation, "title")).toEqual(titleBefore);
-    const summary = await itemOf(conversation, "summary:agreements");
+    const title = await itemOf(conversation, "title");
+    expect(title && "text" in title ? title.text : null).toBe("Benches and bins");
+    expect(title?.rev).toBe(2);
+    expect(title?.shown_at).toBeNull();
+    const summary = await itemOf(conversation, "summary");
     expect(summary?.rev).toBe(2);
     expect(summary?.history.map((h) => h.source)).toEqual(["ai_fast", "ai_fast"]);
     expect(summary && "text" in summary ? summary.text : null).toBe("- Six benches and bins.");
-    expect((await stored(conversation)).receipt.blocks["summary:agreements"]?.last_chunk_at).toBe(
-      at(60),
+    expect(summary?.shown_at).toBeNull();
+    expect((await stored(conversation)).receipt.blocks.summary?.last_chunk_at).toBe(at(60));
+
+    const v = await seen(conversation, ["title"]);
+    expect(v.items.find((i) => i.id === "title")?.shown_at).toBe(clock.toISOString());
+    expect(v.items.find((i) => i.id === "summary")?.shown_at).toBeNull();
+  });
+
+  test("a refresh rewrites an undone card with only AI history, like a skipped one", async () => {
+    const { conversation } = await written();
+    await seen(conversation, ["title"]);
+    await ok(decide(conversation, "title", "approved", 1));
+    await ok(decide(conversation, "title", "pending", 1));
+    await addChunk(conversation, { text: "Also a bin next to each bench.", at: 60 });
+    script.title = "Benches and bins";
+
+    await ok(generate(conversation, "title"));
+    expect(fakeCalls()).toHaveLength(1);
+    const title = await itemOf(conversation, "title");
+    expect(title && "text" in title ? title.text : null).toBe("Benches and bins");
+    expect(title).toMatchObject({ status: "pending", rev: 2, shown_at: null });
+    expect(title?.history.map((h) => h.source)).toEqual(["ai_fast", "ai_fast"]);
+  });
+
+  test("under 20 s of new audio a seen item keeps its shown_at", async () => {
+    const { conversation } = await written();
+    await seen(conversation, ["title"]);
+    const before = await itemOf(conversation, "title");
+    await addChunk(conversation, { text: "And a bin.", at: 10 });
+    await ok(generate(conversation, "title"));
+    expect(fakeCalls()).toHaveLength(0);
+    expect(await itemOf(conversation, "title")).toEqual(before as never);
+  });
+
+  test("a refresh leaves an approved, dropped, hand-edited, voice-revised or revising item as it was", async () => {
+    script.fast = ["one", "two", "three", "four", "five"].map((w, i) => ({
+      phrase: `Popcorn ${w}`,
+      kind: "need",
+      quote: null,
+      importance: 5 - i,
+      replaces: null,
+    }));
+    const { conversation } = await written();
+    await seen(conversation, ["title", "summary", "p1"]);
+    await ok(decide(conversation, "title", "approved", 1));
+    await ok(edit(conversation, "summary", { rev: 1, text: "- Typed summary." }));
+    await ok(decide(conversation, "p1", "approved", 1));
+    await ok(decide(conversation, "p2", "dropped", 1));
+    await addChunk(conversation, { text: "Make it popcorn three b.", at: 125 });
+    script.revise = { phrase: "Popcorn three b", kind: "idea" };
+    await ok(revise(conversation, "p3", { card_shown_at: at(121), until: at(125), rev: 1 }));
+    await ok(edit(conversation, "p4", { rev: 1, phrase: "Popcorn four typed" }));
+    const r = (await stored(conversation)).receipt;
+    const items = r.items.map((i) =>
+      i.id === "p5" ? { ...i, shown_at: clock.toISOString(), revising_at: clock.toISOString() } : i,
     );
+    await sql`update conversation_artifact set receipt = ${sql.json({ ...r, items } as never)}
+      where conversation_id = ${conversation} and key = 'receipt'`;
+    const before = (await stored(conversation)).receipt;
+
+    await addChunk(conversation, { text: "Much later, other words.", at: 300 });
+    script.title = "A new title";
+    script.summary = "- A new summary.";
+    script.fast = ["p1", "p2", "p3", "p4", "p5"].map((id) => ({
+      phrase: `Refreshed ${id}`,
+      kind: "idea",
+      quote: null,
+      importance: 3,
+      replaces: id,
+    }));
+    for (const block of ["title", "summary", "popcorns"]) await ok(generate(conversation, block));
+    const after = (await stored(conversation)).receipt;
+    // The popcorn pass ran and landed; it only left the held ones alone.
+    expect(after.blocks.popcorns?.last_chunk_at).toBe(at(300));
+    for (const id of ["title", "summary", "p1", "p2", "p3", "p4", "p5"])
+      expect([id, after.items.find((i) => i.id === id)]).toEqual([
+        id,
+        before.items.find((i) => i.id === id) as never,
+      ]);
   });
 
   test("an older pass that lands after a newer one is dropped", async () => {
@@ -529,11 +637,73 @@ run("the receipt routes", () => {
     expect(s.content).toBe("# Benches along the Lindenpad");
     expect(s.approved_at).not.toBeNull();
 
-    // Dropped later: the conversation keeps its title; no approved item, no approved_at.
+    // Dropped later: the conversation title follows (2.8); no approved item, no approved_at.
     await ok(decide(conversation, "title", "dropped", 1));
     const [after] = await sql`select title from conversation where id = ${conversation}`;
-    expect(after?.title).toBe("Benches along the Lindenpad");
+    expect(after?.title).toBeNull();
     expect((await stored(conversation)).approved_at).toBeNull();
+  });
+
+  // ── undo and the conversation title ────────────────────────────────
+
+  const conversationRow = async (conversation: string) =>
+    (await sql`select title, participant_name from conversation where id = ${conversation}`)[0];
+
+  test("undoing an approved title clears conversation.title and leaves participant_name", async () => {
+    const { conversation } = await written();
+    await ok(decide(conversation, "title", "approved", 1));
+    const v = await ok(decide(conversation, "title", "pending", 1));
+    const title = v.items.find((i) => i.id === "title");
+    expect(title).toMatchObject({ status: "pending", decided_at: null, rev: 1 });
+    expect(title?.shown_at).not.toBeNull();
+    expect(await conversationRow(conversation)).toEqual({
+      title: null,
+      participant_name: "Table 4",
+    });
+  });
+
+  test("an undo leaves a title a host typed in the meantime", async () => {
+    const { conversation } = await written();
+    await ok(decide(conversation, "title", "approved", 1));
+    await sql`update conversation set title = 'Typed by the host' where id = ${conversation}`;
+    await ok(decide(conversation, "title", "pending", 1));
+    expect(await conversationRow(conversation)).toEqual({
+      title: "Typed by the host",
+      participant_name: "Table 4",
+    });
+  });
+
+  test("approve, undo, approve ends with the receipt title", async () => {
+    const { conversation } = await written();
+    await ok(decide(conversation, "title", "approved", 1));
+    await ok(decide(conversation, "title", "pending", 1));
+    await ok(decide(conversation, "title", "approved", 1));
+    expect((await conversationRow(conversation))?.title).toBe("Benches along the Lindenpad");
+  });
+
+  test("an undo on an older rev is 409 and changes nothing", async () => {
+    const { conversation } = await written();
+    await ok(decide(conversation, "title", "approved", 1));
+    await ok(edit(conversation, "title", { rev: 1, text: "Benches by the library" }));
+    const before = await stored(conversation);
+    const res = await decide(conversation, "title", "pending", 1);
+    expect(res.status).toBe(409);
+    expect((await stored(conversation)).receipt).toEqual(before.receipt);
+    expect(await conversationRow(conversation)).toEqual({
+      title: "Benches by the library",
+      participant_name: "Table 4",
+    });
+  });
+
+  test("a voice rewrite of an approved title clears conversation.title until it is approved again", async () => {
+    const { conversation } = await written();
+    await ok(decide(conversation, "title", "approved", 1));
+    await addChunk(conversation, { text: "Call it benches by the library.", at: 145 });
+    script.revise = "Benches by the library";
+    await ok(revise(conversation, "title", { card_shown_at: at(140), until: at(150), rev: 1 }));
+    expect((await conversationRow(conversation))?.title).toBeNull();
+    await ok(decide(conversation, "title", "approved", 2));
+    expect((await conversationRow(conversation))?.title).toBe("Benches by the library");
   });
 
   test("a decision on an older rev is 409 and changes nothing", async () => {
@@ -550,20 +720,20 @@ run("the receipt routes", () => {
     const { conversation } = await written({ anonymize: true });
     script.spans = [{ text: "Jan de Vries", kind: "name" }];
     const v = await ok(
-      edit(conversation, "summary:agreements", {
+      edit(conversation, "summary", {
         rev: 1,
         text: "Jan de Vries wants six benches. Mail jan@example.nl.",
         approve: true,
       }),
     );
-    const summary = await itemOf(conversation, "summary:agreements");
+    const summary = await itemOf(conversation, "summary");
     const all = JSON.stringify(await stored(conversation));
     expect(all).not.toContain("Jan de Vries");
     expect(all).not.toContain("jan@example.nl");
     expect(summary?.history.at(-1)?.source).toBe("manual_edit");
     expect(JSON.stringify(summary?.history.at(-1)?.snapshot)).toContain("<redacted_name>");
     expect(summary?.status).toBe("approved");
-    expect(v.items.find((i) => i.id === "summary:agreements")?.last_source).toBe("manual_edit");
+    expect(v.items.find((i) => i.id === "summary")?.last_source).toBe("manual_edit");
     expect((await stored(conversation)).content).toContain("<redacted_name> wants six benches");
   });
 
@@ -927,7 +1097,7 @@ run("the receipt routes", () => {
   test("Finish stays unlocked after the upgrade adds pending items", async () => {
     const { conversation } = await written();
     await ok(decide(conversation, "title", "approved", 1));
-    await ok(decide(conversation, "summary:agreements", "approved", 1));
+    await ok(decide(conversation, "summary", "approved", 1));
     expect((await get(conversation)).finish_unlocked).toBe(false);
     const v = await ok(decide(conversation, "p1", "approved", 1));
     expect(v.finish_unlocked).toBe(true);
@@ -976,6 +1146,135 @@ run("the receipt routes", () => {
     await sql`update project set is_verify_enabled = false where id = ${project}`;
     const res = await call("POST", `${base(conversation)}/start`);
     expect(res.status).toBe(403);
+  });
+
+  // ── the read-only share ────────────────────────────────────────────
+
+  const SHARE_HEADER = "x-receipt-share";
+  const shared = (token: string | null, project: string, on: Hono) =>
+    call(
+      "GET",
+      `/api/verify/receipt/shared?project_id=${project}`,
+      undefined,
+      token === null ? {} : { [SHARE_HEADER]: token },
+      on,
+    );
+  const codeOfRes = async (res: Response) => [
+    res.status,
+    ((await res.json()) as { code: string }).code,
+  ];
+  const ALL_ON = {
+    v: 1,
+    title: { on: true, prompt: null },
+    summary: { on: true },
+    demographics: { on: true, fields: [{ key: "age", label: "Age" }] },
+    popcorns: { on: true, prompt: null, kinds: ["need", "question"] },
+  };
+
+  for (const strict of [false, true]) {
+    const label = strict ? "tokens required" : "tokens not required";
+    const reader = () => (strict ? strictApp : app);
+
+    test(`a share shows the approved cards and nothing else (${label})`, async () => {
+      const { conversation, project } = await written({ template: ALL_ON });
+      await ok(decide(conversation, "title", "approved", 1));
+      await ok(decide(conversation, "demographics", "approved", 1));
+      await ok(decide(conversation, "p1", "approved", 1));
+      await ok(decide(conversation, "p2", "dropped", 1));
+      const owner = (await get(conversation)) as ReceiptView & { share_token: string };
+      const res = await shared(owner.share_token, project, reader());
+      expect(res.status).toBe(200);
+      const text = await res.text();
+      const body = JSON.parse(text);
+      expect(Object.keys(body).sort()).toEqual(["checked_at", "items", "language", "markdown"]);
+      expect(body.items).toEqual([
+        { id: "title", block: "title", text: "Benches along the Lindenpad" },
+        { id: "p1", block: "popcorn", phrase: "Benches need shade", kind: "need", quote: null },
+      ]);
+      expect(body.language).toBe("en");
+      expect(body.checked_at).not.toBeNull();
+      expect(body.markdown).toContain("# Benches along the Lindenpad");
+      expect(body.markdown).not.toContain("over 60");
+      expect(text).not.toContain(conversation);
+      expect(text).not.toContain(owner.artifact_id);
+      expect(text).not.toContain("Who keeps them clean?");
+      expect(text).not.toContain("Some want shade");
+    });
+
+    test(`a share is 404 when forged, missing or with nothing approved to show (${label})`, async () => {
+      const { conversation, project } = await written({ template: ALL_ON });
+      const owner = (await get(conversation)) as ReceiptView & { share_token: string };
+      const notFound = [404, "verify.receipt_not_found"];
+      expect(await codeOfRes(await shared(owner.share_token, project, reader()))).toEqual(notFound);
+      expect(await codeOfRes(await shared(null, project, reader()))).toEqual(notFound);
+      const forged = `${owner.share_token.slice(0, -2)}${owner.share_token.endsWith("A") ? "B" : "A"}A`;
+      expect(await codeOfRes(await shared(forged, project, reader()))).toEqual(notFound);
+      const participant = tokens.issue({ conversationId: conversation, projectId: newId() });
+      expect(await codeOfRes(await shared(participant, project, reader()))).toEqual(notFound);
+      // Who took part alone is never shown, so it does not make a share.
+      await ok(decide(conversation, "demographics", "approved", 1));
+      expect(await codeOfRes(await shared(owner.share_token, project, reader()))).toEqual(notFound);
+    });
+
+    test(`a share read under another project is 404 (${label})`, async () => {
+      const { conversation, project } = await written();
+      await ok(decide(conversation, "title", "approved", 1));
+      const { share_token } = (await get(conversation)) as ReceiptView & { share_token: string };
+      expect((await shared(share_token, project, reader())).status).toBe(200);
+      const notFound = [404, "verify.receipt_not_found"];
+      const other = (await seed()).project;
+      expect(await codeOfRes(await shared(share_token, other, reader()))).toEqual(notFound);
+      expect(await codeOfRes(await shared(share_token, "not-a-uuid", reader()))).toEqual(notFound);
+      expect(await codeOfRes(await shared(share_token, "", reader()))).toEqual(notFound);
+    });
+
+    test(`a share of a project with Verify off is 403, and of a deleted conversation 404 (${label})`, async () => {
+      const { conversation, project } = await written();
+      await ok(decide(conversation, "title", "approved", 1));
+      const { share_token } = (await get(conversation)) as ReceiptView & { share_token: string };
+      expect((await shared(share_token, project, reader())).status).toBe(200);
+      await sql`update project set is_verify_enabled = false where id = ${project}`;
+      expect(await codeOfRes(await shared(share_token, project, reader()))).toEqual([
+        403,
+        "verify.not_enabled",
+      ]);
+      await sql`update project set is_verify_enabled = true where id = ${project}`;
+      await sql`update conversation set deleted_at = now() where id = ${conversation}`;
+      expect(await codeOfRes(await shared(share_token, project, reader()))).toEqual([
+        404,
+        "verify.receipt_not_found",
+      ]);
+    });
+
+    test(`a share token opens no write route (${label})`, async () => {
+      const { conversation } = await written();
+      const { share_token } = (await get(conversation)) as ReceiptView & { share_token: string };
+      const res = await call(
+        "POST",
+        `${base(conversation)}/items/title/decision`,
+        { status: "approved", rev: 1 },
+        { [PARTICIPANT_TOKEN_HEADER]: share_token },
+        reader(),
+      );
+      expect(res.status).toBe(403);
+      expect((await itemOf(conversation, "title"))?.status).toBe("pending");
+    });
+  }
+
+  test("the share read has its own rate limit", async () => {
+    const { conversation, project } = await written();
+    await ok(decide(conversation, "title", "approved", 1));
+    const { share_token } = (await get(conversation)) as ReceiptView & { share_token: string };
+    const names: string[] = [];
+    const refusing = Object.assign(Object.create(new RateLimiter(new MemoryRateCounter())), {
+      check: async (limit: { name: string }) => {
+        names.push(limit.name);
+        throw new RateLimitedError("rate_limit.exceeded");
+      },
+    }) as RateLimiter;
+    const res = await shared(share_token, project, appWith(tokens, refusing));
+    expect(res.status).toBe(429);
+    expect(names).toEqual(["verify.receipt_shared_read"]);
   });
 
   test("every model call is billed to the path's conversation", async () => {

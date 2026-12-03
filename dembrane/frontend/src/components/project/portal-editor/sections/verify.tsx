@@ -110,8 +110,8 @@ const blocksOn = (r: ReceiptTemplate) =>
 		.length;
 
 /**
- * Verify: on or off, and the cards of the receipt participants check: the title, a summary
- * card per selected topic (with the host's own topics), who took part and the moments. Then
+ * Verify: on or off, and the cards of the receipt participants check: the title, one summary
+ * the selected topics steer (with the host's own topics), who took part and the popcorns. Then
  * the reminder at finish, and the key terms the cards spell by (read here, set in the
  * project brief).
  */
@@ -220,13 +220,14 @@ export const useVerifyOptions = ({
 			render={({ field }) => (
 				<Stack gap="xs">
 					<FormLabel
-						label={t`Summary cards`}
+						label={t`Summary focus`}
 						isDirty={!!formState.dirtyFields.verification_topics}
 						error={formState.errors.verification_topics?.message}
 					/>
 					<Text size="sm" c="dimmed">
 						<Trans>
-							Each topic you select gets a summary card on the receipt.
+							Pick what the summary should pay attention to. Everything you pick
+							shapes one summary.
 						</Trans>
 					</Text>
 					{isVerificationTopicsLoading ? (
@@ -430,12 +431,12 @@ export const useVerifyOptions = ({
 
 	const momentKinds = receiptControl((r, change) => (
 		<Checkbox.Group
-			label={t`Kinds of moments`}
+			label={t`Kinds of popcorns`}
 			value={r.popcorns.kinds}
 			onChange={(next) => {
 				const kinds = RECEIPT_KINDS.filter((k) => next.includes(k));
 				if (kinds.length === 0) {
-					toast.error(t`Keep at least one kind of moment.`);
+					toast.error(t`Keep at least one kind of popcorn.`);
 					return;
 				}
 				change({ ...r, popcorns: { ...r.popcorns, kinds } });
@@ -623,13 +624,13 @@ export const useVerifyOptions = ({
 					<Stack gap="md">
 						<Text size="sm" c="dimmed">
 							<Trans>
-								Short moments from the conversation, each with a quote: needs,
+								Short phrases from the conversation, each with a quote: needs,
 								ideas, questions and more.
 							</Trans>
 						</Text>
 						{blockSwitch(
 							"popcorns",
-							t`Moments`,
+							t`Popcorns`,
 							"portal-editor-receipt-moments-switch",
 						)}
 						{receipt.popcorns.on && momentKinds}
@@ -637,7 +638,7 @@ export const useVerifyOptions = ({
 							promptBox(
 								"popcorns",
 								t`What to look for (optional)`,
-								t`Tell dembrane which moments matter most to you.`,
+								t`Tell dembrane which popcorns matter most to you.`,
 								"portal-editor-receipt-moments-prompt",
 							)}
 					</Stack>
@@ -645,7 +646,7 @@ export const useVerifyOptions = ({
 				summary: receipt.popcorns.on
 					? receipt.popcorns.kinds.map(kindLabel).join(", ")
 					: t`Off`,
-				title: t`Moments`,
+				title: t`Popcorns`,
 			},
 			remind: {
 				body: (
@@ -705,7 +706,7 @@ export const useVerifyOptions = ({
 					<Stack gap="md">
 						{blockSwitch(
 							"summary",
-							t`Summary cards`,
+							t`Summary`,
 							"portal-editor-receipt-summary-switch",
 						)}
 						{receipt.summary.on && topicsList}
@@ -717,7 +718,7 @@ export const useVerifyOptions = ({
 							.map((r) => r.label)
 							.join(", ") || t`None`
 					: t`Off`,
-				title: t`Summary cards`,
+				title: t`Summary`,
 			},
 			who: {
 				body: (

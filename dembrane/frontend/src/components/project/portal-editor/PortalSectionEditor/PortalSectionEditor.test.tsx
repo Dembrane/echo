@@ -13,7 +13,10 @@ import {
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import type { PreviewMessage } from "@/lib/portalPreview/protocol";
+import {
+	type PreviewMessage,
+	parsePreviewMessage,
+} from "@/lib/portalPreview/protocol";
 import type { SectionKey } from "../portalForm";
 import { PortalSectionEditor } from "./PortalSectionEditor";
 
@@ -335,7 +338,7 @@ describe("portal editor pages: Verify and Explore", () => {
 			},
 		);
 		for (const [key, line] of [
-			["agreements", "What this group mostly agreed on, and what differed."],
+			["agreements", "Key points and any differing views."],
 			["disagreements", "Where views stayed different, each side in one line."],
 			["actions", "Actions and proposals said out loud, and who was named."],
 			["gems", "Ideas mentioned only briefly that could matter."],
@@ -531,7 +534,7 @@ describe("portal editor pages: receipt cards", () => {
 			await vi.advanceTimersByTimeAsync(2000);
 		});
 
-	it("shows the default cards: title, summary cards and moments on, who took part off", () => {
+	it("shows the default cards: title and summary on, popcorns and who took part off", () => {
 		renderPage("verify", "enabled", { is_verify_enabled: true });
 		expect(screen.getByTestId("portal-option-title-summary").textContent).toBe(
 			"On",
@@ -541,7 +544,7 @@ describe("portal editor pages: receipt cards", () => {
 		);
 		expect(
 			screen.getByTestId("portal-option-moments-summary").textContent,
-		).toBe("Need, Observation, Idea, Question, To do");
+		).toBe("Off");
 	});
 
 	it("saves who took part once it has a field, keyed from the label", async () => {
@@ -565,7 +568,7 @@ describe("portal editor pages: receipt cards", () => {
 		});
 	});
 
-	it("keeps at least one card and one kind of moment on", async () => {
+	it("keeps at least one card and one kind of popcorn on", async () => {
 		vi.useFakeTimers();
 		renderPage("verify", "moments", {
 			is_verify_enabled: true,
@@ -679,8 +682,9 @@ describe("portal editor pages: Try it", () => {
 		);
 	});
 
-	it("tries Verify's first chosen topic, naming a host's own topic only as custom", async () => {
-		const fetch = answer(200, result("verify", "our-check"));
+	it("tries Verify's summary with the chosen topics, naming a host's own topic only as custom", async () => {
+		// The server writes the one summary and answers with its key.
+		const fetch = answer(200, result("verify", "summary"));
 		renderPage(
 			"verify",
 			"topics",
@@ -698,10 +702,18 @@ describe("portal editor pages: Try it", () => {
 		expect(JSON.parse(init.body as string)).toMatchObject({
 			kind: "verify",
 			topic_key: "our-check",
+			topic_keys: ["our-check", "agreements"],
 		});
 		expect(lastMessage.current as PreviewMessage).toMatchObject({
 			highlight: "verify-summary",
 			screen: "verify-deck",
+		});
+		// The phone gets the tried text, which it shows as the summary card's text
+		// (VerifyDeckScreen.test.tsx).
+		expect(parsePreviewMessage(lastMessage.current)?.verify).toMatchObject({
+			key: "summary",
+			source: "model",
+			text: "What would make the evening feel safe?",
 		});
 		expect(
 			tracked

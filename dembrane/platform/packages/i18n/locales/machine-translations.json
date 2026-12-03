@@ -284,7 +284,8 @@
     "verify.receipt.kind.observation": "Postřeh",
     "verify.receipt.kind.question": "Otázka",
     "verify.receipt.kind.todo": "K vyřešení",
-    "verify.receipt.moments": "Momenty",
+    "verify.receipt.popcorns": "Popcorns",
+    "verify.receipt.summary": "Shrnutí",
     "verify.receipt.who_took_part": "Kdo se zúčastnil"
   },
   "de-DE": {
@@ -571,7 +572,8 @@
     "verify.receipt.kind.observation": "Beobachtung",
     "verify.receipt.kind.question": "Frage",
     "verify.receipt.kind.todo": "To-do",
-    "verify.receipt.moments": "Momente",
+    "verify.receipt.popcorns": "Popcorns",
+    "verify.receipt.summary": "Zusammenfassung",
     "verify.receipt.who_took_part": "Wer teilgenommen hat"
   },
   "es-ES": {
@@ -859,7 +861,8 @@
     "verify.receipt.kind.observation": "Observación",
     "verify.receipt.kind.question": "Pregunta",
     "verify.receipt.kind.todo": "Por hacer",
-    "verify.receipt.moments": "Momentos",
+    "verify.receipt.popcorns": "Popcorns",
+    "verify.receipt.summary": "Resumen",
     "verify.receipt.who_took_part": "Quién participó"
   },
   "fr-FR": {
@@ -1147,7 +1150,8 @@
     "verify.receipt.kind.observation": "Observation",
     "verify.receipt.kind.question": "Question",
     "verify.receipt.kind.todo": "À faire",
-    "verify.receipt.moments": "Moments",
+    "verify.receipt.popcorns": "Popcorns",
+    "verify.receipt.summary": "Résumé",
     "verify.receipt.who_took_part": "Qui a participé"
   },
   "it-IT": {
@@ -1435,7 +1439,8 @@
     "verify.receipt.kind.observation": "Osservazione",
     "verify.receipt.kind.question": "Domanda",
     "verify.receipt.kind.todo": "Da fare",
-    "verify.receipt.moments": "Momenti",
+    "verify.receipt.popcorns": "Popcorns",
+    "verify.receipt.summary": "Riepilogo",
     "verify.receipt.who_took_part": "Chi ha partecipato"
   },
   "nl-NL": {
@@ -1701,7 +1706,7 @@
     "verify.receipt.kind.observation": "Observatie",
     "verify.receipt.kind.question": "Vraag",
     "verify.receipt.kind.todo": "To-do",
-    "verify.receipt.moments": "Momenten",
+    "verify.receipt.popcorns": "Popcorns",
     "verify.receipt.who_took_part": "Wie meededen"
   },
   "uk-UA": {
@@ -1989,7 +1994,8 @@
     "verify.receipt.kind.observation": "Спостереження",
     "verify.receipt.kind.question": "Питання",
     "verify.receipt.kind.todo": "Зробити",
-    "verify.receipt.moments": "Моменти",
+    "verify.receipt.popcorns": "Popcorns",
+    "verify.receipt.summary": "Підсумок",
     "verify.receipt.who_took_part": "Хто брав участь"
   }
 }

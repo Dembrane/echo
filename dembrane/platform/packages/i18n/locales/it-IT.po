@@ -1151,8 +1151,12 @@ msgid "verify.receipt.who_took_part"
 msgstr "Chi ha partecipato"
 
 #. js-lingui-explicit-id
-msgid "verify.receipt.moments"
-msgstr "Momenti"
+msgid "verify.receipt.popcorns"
+msgstr "Popcorns"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.summary"
+msgstr "Riepilogo"
 
 #. js-lingui-explicit-id
 msgid "verify.receipt.kind.need"

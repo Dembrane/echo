@@ -28,6 +28,15 @@ export interface DeckState {
 	settled: string[];
 	/** Plan ids whose generate call failed. Also settled. */
 	failed: string[];
+	/** Skipped in this visit. Each is also in `seen`. */
+	skipped: string[];
+	/** What Undo walks back, oldest first. This visit only. */
+	acted: Acted[];
+}
+
+export interface Acted {
+	id: string;
+	kind: "approved" | "dropped" | "skipped";
 }
 
 /** The moment an event happens: the view, the portal clock and speechMs(). */
@@ -45,7 +54,15 @@ export type DeckEvent =
 	/** The view changed, or a block settled: fills the waiting card, notes a stamp. */
 	| ({ type: "sync" } & Moment)
 	/** Looks right, Keep, Leave out, Save: the card leaves at once. */
-	| ({ type: "decided"; id: string } & Moment)
+	| ({
+			type: "decided";
+			id: string;
+			kind: "approved" | "dropped";
+	  } & Moment)
+	/** Skip: the card leaves, nothing is sent, it stays pending. */
+	| ({ type: "skipped"; id: string } & Moment)
+	/** Undo: the last card acted on in this visit comes back. */
+	| ({ type: "undo" } & Moment)
 	/** The write failed: the card comes back. */
 	| ({ type: "restore"; id: string } & Moment)
 	| ({ type: "reviseStarted"; id: string } & Moment)
@@ -55,6 +72,7 @@ export const MIN_REVISE_MS = 2500;
 export const MIN_SPEECH_MS = 600;
 
 export const initialDeck: DeckState = {
+	acted: [],
 	current: null,
 	failed: [],
 	notes: {},
@@ -64,16 +82,20 @@ export const initialDeck: DeckState = {
 	seen: [],
 	settled: [],
 	shownAt: null,
+	skipped: [],
 	speechAtShow: null,
 };
 
-/** The plan entry an item belongs to. */
+/**
+ * The plan entry an item belongs to. A summary's id is its plan id: "summary", or
+ * "summary:<topic_key>" on a receipt created before v2.
+ */
 export const planIdOf = (item: ReceiptItemView): string => {
 	switch (item.block) {
 		case "title":
 			return "title";
 		case "summary":
-			return `summary:${item.topic_key}`;
+			return item.id;
 		case "demographics":
 			return "demographics";
 		case "popcorn":
@@ -182,6 +204,7 @@ export const deckReducer = (state: DeckState, event: DeckEvent): DeckState => {
 				settled: without(state.settled, event.id),
 			};
 
+		// Allowed as soon as there is a view: with no card ready it shows the waiting card.
 		case "start":
 			return state.phase === "instructions"
 				? advance({ ...state, phase: "deck" }, event)
@@ -201,14 +224,47 @@ export const deckReducer = (state: DeckState, event: DeckEvent): DeckState => {
 		}
 
 		case "decided": {
-			const next = { ...state, seen: withId(state.seen, event.id) };
+			const next = {
+				...state,
+				acted: [...state.acted, { id: event.id, kind: event.kind }],
+				seen: withId(state.seen, event.id),
+			};
 			return state.current === event.id ? advance(next, event) : next;
+		}
+
+		case "skipped": {
+			const next = {
+				...state,
+				acted: [...state.acted, { id: event.id, kind: "skipped" as const }],
+				seen: withId(state.seen, event.id),
+				skipped: withId(state.skipped, event.id),
+			};
+			return state.current === event.id ? advance(next, event) : next;
+		}
+
+		case "undo": {
+			const target = undoTarget(state, event.view);
+			if (!target) return state;
+			// The entries after it named cards that cannot come back: they go too.
+			const next = {
+				...state,
+				acted: state.acted.slice(0, state.acted.lastIndexOf(target)),
+				returned: without(state.returned, target.id),
+				seen: without(state.seen, target.id),
+				skipped: without(state.skipped, target.id),
+			};
+			return show(next, target.id, event);
 		}
 
 		case "restore": {
 			const next = {
 				...state,
-				returned: withId(state.returned, event.id),
+				acted: state.acted.filter((a) => a.id !== event.id),
+				// Already back on screen (an Undo came first): it need not return again.
+				returned:
+					state.current === event.id
+						? state.returned
+						: withId(state.returned, event.id),
 				seen: without(state.seen, event.id),
 			};
 			return isCard(state.current) ? next : advance(next, event);
@@ -256,11 +312,25 @@ export const screenOf = (state: DeckState, view: ReceiptView): DeckScreen => {
 };
 
 /**
- * "Start checking" opens once the first card can be shown, or once every block has
- * settled with nothing left to check (the done card, with Finish).
+ * What Undo walks back: the last card acted on that is in the view and not being
+ * rewritten. A card sent to Revise is never on the list.
  */
-export const canStart = (state: DeckState, view: ReceiptView): boolean =>
-	nextCard(state, view) !== "wait";
+export const undoTarget = (
+	state: DeckState,
+	view: ReceiptView,
+): Acted | undefined => {
+	const rewriting = rewritingIds(state, view);
+	return [...state.acted]
+		.reverse()
+		.find((a) => !!itemOf(view, a.id) && !rewriting.includes(a.id));
+};
+
+export const canUndo = (state: DeckState, view: ReceiptView): boolean =>
+	undoTarget(state, view) !== undefined;
+
+/** Skipped in this visit and still pending: the done card counts them. */
+export const skippedCount = (state: DeckState, view: ReceiptView): number =>
+	state.skipped.filter((id) => itemOf(view, id)?.status === "pending").length;
 
 /**
  * The cards to stamp: the current card and the one after it, those without `shown_at`.
@@ -300,6 +370,7 @@ export type PipState =
 	| "approved"
 	| "dropped"
 	| "rewriting"
+	| "skipped"
 	| "pending";
 
 export interface Rail {
@@ -319,7 +390,9 @@ export const railOf = (state: DeckState, view: ReceiptView): Rail => {
 			? "rewriting"
 			: item.id === state.current
 				? "current"
-				: item.status) as PipState,
+				: item.status === "pending" && state.skipped.includes(item.id)
+					? "skipped"
+					: item.status) as PipState,
 	}));
 	const rewritingItem = rewriting.map((id) => itemOf(view, id)).find((i) => i);
 	const returnedItem = state.returned

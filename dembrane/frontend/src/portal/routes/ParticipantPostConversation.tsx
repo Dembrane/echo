@@ -15,10 +15,12 @@ import {
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import {
+	ArrowRightIcon,
 	CheckIcon,
+	DownloadSimpleIcon,
 	EnvelopeSimpleIcon,
 	QrCodeIcon,
-	RepeatIcon,
+	ShareNetworkIcon,
 } from "@phosphor-icons/react";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { useParams } from "react-router";
@@ -28,9 +30,20 @@ import { clearParticipantToken } from "@/lib/participantToken";
 import { testId } from "@/lib/testUtils";
 import { DembraneEventCta } from "@/portal/components/finish/DembraneEventCta";
 import { ParticipantShareModal } from "@/portal/components/ParticipantShareModal";
+import { useReceipt } from "@/portal/components/verify/hooks/receipt";
 import { ReceiptSection } from "@/portal/components/verify/ReceiptSection";
+import { ReceiptShareTray } from "@/portal/components/verify/ReceiptShareTray";
 import { useParticipantProjectById } from "@/portal/hooks/useParticipantProjectById";
+import { saveReceipt } from "@/portal/routes/ParticipantSharedReceipt";
 import { useSubmitNotificationParticipant } from "@/portal/routes/useSubmitNotificationParticipant";
+
+/** What comes after the receipt. Only "record another" exists today; a map is next. */
+export const receiptNextStep = (
+	projectId: string,
+): { kind: "record_another"; to: string } => ({
+	kind: "record_another",
+	to: `/${projectId}/start`,
+});
 
 // Pending token clears per conversation, so a remount of the same one cancels only its own.
 const leaving = new Map<string, ReturnType<typeof setTimeout>>();
@@ -44,10 +57,16 @@ export const ParticipantPostConversation = () => {
 	const [isSubmitted, setIsSubmitted] = useState(false);
 	const [shareOpened, { open: openShare, close: closeShare }] =
 		useDisclosure(false);
+	const [trayOpened, { open: openTray, close: closeTray }] =
+		useDisclosure(false);
 	const inputRef = useRef<HTMLInputElement>(null);
 	const { mutate, isPending } = useSubmitNotificationParticipant();
-
-	const initiateLink = `/${projectId}/start`;
+	const verifyOn = Boolean(project.data?.is_verify_enabled);
+	const { data: receipt } = useReceipt(conversationId, verifyOn);
+	const approved = receipt?.items.filter((i) => i.status === "approved") ?? [];
+	const titleItem = approved.find((i) => i.block === "title");
+	const receiptTitle = titleItem?.block === "title" ? titleItem.text : null;
+	const next = receiptNextStep(projectId ?? "");
 
 	// The token serves this screen (report sign-up, receipt edits, the landscape choice) and goes when the
 	// participant leaves it, so a shared tablet does not carry it on. Deferred, so
@@ -142,6 +161,19 @@ export const ParticipantPostConversation = () => {
 				onClose={closeShare}
 				project={project.data}
 			/>
+			{receipt && approved.length > 0 && (
+				<ReceiptShareTray
+					opened={trayOpened}
+					onClose={closeTray}
+					project={project.data}
+					shareToken={receipt.share_token}
+					title={receiptTitle}
+					onSessionQr={() => {
+						closeTray();
+						openShare();
+					}}
+				/>
+			)}
 			<Stack className="px-4 pt-8 pb-8">
 				{!!text && text !== "" ? (
 					<>
@@ -163,36 +195,12 @@ export const ParticipantPostConversation = () => {
 					</Trans>
 				</Text>
 				{conversationId && (
-					<ReceiptSection
-						conversationId={conversationId}
-						enabled={Boolean(project.data?.is_verify_enabled)}
-					/>
+					<ReceiptSection conversationId={conversationId} enabled={verifyOn} />
 				)}
 				<Box className="relative">
-					<Group gap="sm" wrap="wrap">
-						<Button
-							size="md"
-							leftSection={<QrCodeIcon size={20} />}
-							onClick={openShare}
-							disabled={project.isLoading}
-							{...testId("portal-finish-show-qr-button")}
-						>
-							<Trans>Show QR code</Trans>
-						</Button>
-						<I18nLink to={initiateLink}>
-							<Button
-								component="a"
-								size="md"
-								leftSection={<RepeatIcon size={20} />}
-								{...testId("portal-finish-record-another-button")}
-							>
-								<Trans>Record another conversation</Trans>
-							</Button>
-						</I18nLink>
-					</Group>
 					{project.data?.default_conversation_ask_for_participant_email && (
 						<Stack
-							className="mt-20 md:mt-32"
+							className="mt-12 md:mt-20"
 							{...testId("portal-finish-notification-section")}
 						>
 							{!isSubmitted ? (
@@ -306,6 +314,59 @@ export const ParticipantPostConversation = () => {
 			{project.data && project.data.is_dembrane_event_cta_enabled !== false && (
 				<DembraneEventCta projectId={projectId ?? ""} />
 			)}
+			<Box
+				bg="var(--app-background)"
+				className="sticky bottom-0 mt-auto border-t px-4 py-2"
+				style={{ borderColor: "var(--app-rule-color)" }}
+				{...testId("portal-finish-bar")}
+			>
+				<Group data-steps wrap="nowrap" gap="sm">
+					{receipt && approved.length > 0 ? (
+						<Button.Group>
+							<Button
+								size="md"
+								leftSection={<ShareNetworkIcon size={16} weight="light" />}
+								onClick={openTray}
+								{...testId("portal-finish-share-button")}
+							>
+								<Trans id="participant.receipt.share">Share</Trans>
+							</Button>
+							<Button
+								size="md"
+								leftSection={<DownloadSimpleIcon size={16} weight="light" />}
+								onClick={() => void saveReceipt(receipt.markdown, receiptTitle)}
+								{...testId("portal-finish-save-button")}
+							>
+								<Trans id="participant.receipt.save">Save</Trans>
+							</Button>
+						</Button.Group>
+					) : (
+						<Button
+							variant="subtle"
+							color="gray"
+							size="md"
+							leftSection={<QrCodeIcon size={16} weight="light" />}
+							onClick={openShare}
+							disabled={project.isLoading}
+							{...testId("portal-finish-show-qr-button")}
+						>
+							<Trans id="participant.receipt.share.session_qr">
+								Session QR
+							</Trans>
+						</Button>
+					)}
+					<Button
+						component={I18nLink}
+						to={next.to}
+						variant="filled"
+						size="md"
+						rightSection={<ArrowRightIcon size={16} weight="light" />}
+						{...testId("portal-finish-record-another-button")}
+					>
+						<Trans id="participant.finish.record_another">Record another</Trans>
+					</Button>
+				</Group>
+			</Box>
 		</div>
 	);
 };

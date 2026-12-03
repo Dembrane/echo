@@ -8,6 +8,7 @@ import {
   cutAtWord,
   deckOrder,
   HISTORY_MAX,
+  isHeld,
   isTouched,
   landscapeTextOf,
   mergePopcorns,
@@ -15,17 +16,22 @@ import {
   newPopcornItem,
   newSummaryItem,
   newTitleItem,
+  type PlanEntry,
   POPCORN_MAX,
   type PopcornItem,
   type Receipt,
   type ReceiptItem,
+  releaseSeen,
   renderReceipt,
   resolvePlan,
   type ShapedPopcorn,
   shapeReceiptPopcorns,
   shapeTitle,
+  stripFence,
   TITLE_MAX,
+  toSharedView,
   toView,
+  unlocks,
   upgradeDue,
 } from "../src/receipt/model";
 
@@ -158,6 +164,65 @@ describe("applyVersion keeps the item's own wording", () => {
   });
 });
 
+describe("isHeld", () => {
+  const fresh = () => newTitleItem("x", "ai_fast", T0);
+  test("seen but not decided is not held", () =>
+    expect(isHeld({ ...fresh(), shown_at: T1 })).toBe(false));
+  test("decided, being rewritten, or reworded by a person is held", () => {
+    expect(isHeld({ ...fresh(), status: "approved" })).toBe(true);
+    expect(isHeld({ ...fresh(), status: "dropped" })).toBe(true);
+    expect(isHeld({ ...fresh(), revising_at: T1 })).toBe(true);
+    expect(isHeld(applyVersion(fresh(), "manual_edit", { text: "y" }, T1))).toBe(true);
+    expect(isHeld(applyVersion(fresh(), "voice_revise", { text: "y" }, T1))).toBe(true);
+    expect(isHeld(applyVersion(fresh(), "ai_pro", { text: "y" }, T1))).toBe(false);
+  });
+});
+
+describe("releaseSeen", () => {
+  const seen = <I extends ReceiptItem>(i: I): I => ({ ...i, shown_at: T1 });
+  const items = (): ReceiptItem[] => [
+    seen(newTitleItem("T", "ai_fast", T0)),
+    seen(newSummaryItem("summary:a", "a", "Agreements", "A", "ai_fast", T0)),
+    seen(newSummaryItem("summary:b", "b", "Open questions", "B", "ai_fast", T0)),
+    seen(pop(1, "open")),
+    seen(pop(2, "approved", { status: "approved" })),
+    seen(pop(3, "dropped", { status: "dropped" })),
+    seen(pop(4, "revising", { revising_at: T1 })),
+    seen(
+      applyVersion(pop(5, "edited"), "manual_edit", { phrase: "e", kind: "idea", quote: null }, T1),
+    ),
+    seen(
+      applyVersion(
+        pop(6, "voiced"),
+        "voice_revise",
+        { phrase: "v", kind: "idea", quote: null },
+        T1,
+      ),
+    ),
+  ];
+  const shown = (r: Receipt) => r.items.filter((i) => i.shown_at !== null).map((i) => i.id);
+
+  test("clears shown_at only on the named entry's unheld items", () => {
+    const receipt = deepFreeze(receiptOf(items()));
+    expect(shown(releaseSeen(receipt, "title"))).toEqual(
+      shown(receipt).filter((id) => id !== "title"),
+    );
+    expect(shown(releaseSeen(receipt, "summary:a"))).toEqual(
+      shown(receipt).filter((id) => id !== "summary:a"),
+    );
+    expect(shown(releaseSeen(receipt, "popcorns"))).toEqual(
+      shown(receipt).filter((id) => id !== "p1"),
+    );
+  });
+
+  test("a held item keeps shown_at, and nothing to release returns the receipt", () => {
+    const decided = receiptOf([{ ...seen(newTitleItem("T", "ai_fast", T0)), status: "approved" }]);
+    expect(releaseSeen(decided, "title")).toBe(decided);
+    const unseen = receiptOf([newTitleItem("T", "ai_fast", T0)]);
+    expect(releaseSeen(unseen, "title")).toBe(unseen);
+  });
+});
+
 describe("isTouched", () => {
   const fresh = () => newTitleItem("x", "ai_fast", T0);
   test("a fresh AI item is open", () => expect(isTouched(fresh())).toBe(false));
@@ -176,11 +241,11 @@ describe("deckOrder", () => {
   test("title, summaries in plan order, who took part, popcorns", () => {
     const receipt = receiptOf([
       pop(1, "One", { importance_rank: 2 }),
-      newSummaryItem("b", "Open questions", "B", "ai_fast", T0),
+      newSummaryItem("summary:b", "b", "Open questions", "B", "ai_fast", T0),
       newDemographicsItem([], "ai_fast", T0),
       pop(2, "Two", { importance_rank: 1 }),
       newTitleItem("Title", "ai_fast", T0),
-      newSummaryItem("a", "Agreements", "A", "ai_fast", T0),
+      newSummaryItem("summary:a", "a", "Agreements", "A", "ai_fast", T0),
     ]);
     expect(deckOrder(receipt).map((i) => i.id)).toEqual([
       "title",
@@ -208,8 +273,8 @@ describe("renderReceipt and landscapeTextOf", () => {
   const approved = <I extends ReceiptItem>(i: I): I => ({ ...i, status: "approved" });
   const receipt = receiptOf([
     approved(newTitleItem("Park plans", "ai_fast", T0)),
-    approved(newSummaryItem("a", "Agreements", "We agree on trees.", "ai_fast", T0)),
-    newSummaryItem("b", "Open questions", "Pending text", "ai_fast", T0),
+    approved(newSummaryItem("summary:a", "a", "Agreements", "We agree on trees.", "ai_fast", T0)),
+    newSummaryItem("summary:b", "b", "Open questions", "Pending text", "ai_fast", T0),
     approved(
       newDemographicsItem(
         [
@@ -232,7 +297,7 @@ describe("renderReceipt and landscapeTextOf", () => {
         "# Park plans",
         "## Agreements\n\nWe agree on trees.",
         "## Who took part\n\n- Age group: 30s",
-        "## Moments\n\n- **Idea:** A weekly market\n- **Need:** More benches",
+        "## Popcorns\n\n- **Idea:** A weekly market\n- **Need:** More benches",
       ].join("\n\n"),
     );
   });
@@ -242,7 +307,7 @@ describe("renderReceipt and landscapeTextOf", () => {
       [
         "# Park plans",
         "## Agreements\n\nWe agree on trees.",
-        "## Moments\n\n- **Idea:** A weekly market\n- **Need:** More benches",
+        "## Popcorns\n\n- **Idea:** A weekly market\n- **Need:** More benches",
       ].join("\n\n"),
     );
   });
@@ -259,48 +324,109 @@ describe("renderReceipt and landscapeTextOf", () => {
 });
 
 describe("resolvePlan", () => {
-  const topics = [
-    {
-      key: "agreements",
-      translations: { "en-US": { label: "Agreements" }, "nl-NL": { label: "Afspraken" } },
-    },
-    { key: "custom-1a2b3c4d", translations: {} },
-  ];
-
-  test("the default template: title, one summary per selected topic, popcorns", () => {
-    expect(
-      resolvePlan(DEFAULT_RECEIPT_TEMPLATE, topics, ["agreements", "custom-1a2b3c4d"], "nl"),
-    ).toEqual([
+  test("the default template: the title and one summary", () => {
+    expect(resolvePlan(DEFAULT_RECEIPT_TEMPLATE)).toEqual([
       { id: "title", block: "title" },
-      { id: "summary:agreements", block: "summary", topic_key: "agreements", label: "Afspraken" },
-      {
-        id: "summary:custom-1a2b3c4d",
-        block: "summary",
-        topic_key: "custom-1a2b3c4d",
-        label: "custom-1a2b3c4d",
-      },
-      { id: "popcorns", block: "popcorns" },
+      { id: "summary", block: "summary" },
     ]);
   });
 
-  test("falls back to en-US, and leaves out blocks that are off", () => {
-    const template: ReceiptTemplate = {
+  test("every block on, in order; blocks that are off are left out", () => {
+    const all: ReceiptTemplate = {
       ...DEFAULT_RECEIPT_TEMPLATE,
-      title: { on: false, prompt: null },
       demographics: { on: true, fields: [{ key: "age", label: "Age" }] },
-      popcorns: { on: false, prompt: null, kinds: ["need"] },
+      popcorns: { on: true, prompt: null, kinds: ["need"] },
     };
-    expect(resolvePlan(template, topics, ["agreements"], "de-DE")).toEqual([
-      { id: "summary:agreements", block: "summary", topic_key: "agreements", label: "Agreements" },
-      { id: "demographics", block: "demographics" },
+    expect(resolvePlan(all).map((e) => e.id)).toEqual([
+      "title",
+      "summary",
+      "demographics",
+      "popcorns",
+    ]);
+    expect(resolvePlan({ ...all, title: { on: false, prompt: null } }).map((e) => e.id)).toEqual([
+      "summary",
+      "demographics",
+      "popcorns",
     ]);
   });
+});
+
+describe("the composed summary", () => {
+  test("one item with id summary and no topic", () => {
+    const item = newSummaryItem("summary", "", "Summary", "- A\n- B", "ai_fast", T0);
+    expect(item).toMatchObject({
+      id: "summary",
+      block: "summary",
+      topic_key: "",
+      label: "Summary",
+    });
+    const receipt = receiptOf([{ ...item, status: "approved" }], {
+      plan: resolvePlan(DEFAULT_RECEIPT_TEMPLATE),
+    });
+    expect(renderReceipt(receipt, t)).toBe("## Summary\n\n- A\n- B");
+  });
+
+  test("a receipt created before v2 keeps one card per topic, each under its own label", () => {
+    const plan: PlanEntry[] = [
+      { id: "title", block: "title" },
+      { id: "summary:agreements", block: "summary", topic_key: "agreements", label: "Agreements" },
+      { id: "summary:actions", block: "summary", topic_key: "actions", label: "Actions" },
+    ];
+    const approved = <I extends ReceiptItem>(i: I): I => ({ ...i, status: "approved" });
+    const receipt = receiptOf(
+      [
+        approved(newSummaryItem("summary:actions", "actions", "Actions", "Plant", "ai_fast", T0)),
+        approved(newTitleItem("Trees", "ai_fast", T0)),
+        approved(
+          newSummaryItem("summary:agreements", "agreements", "Agreements", "Trees", "ai_fast", T0),
+        ),
+      ],
+      { plan, blocks: { title: { at: T0, last_chunk_at: T0 } } },
+    );
+    expect(deckOrder(receipt).map((i) => i.id)).toEqual([
+      "title",
+      "summary:agreements",
+      "summary:actions",
+    ]);
+    expect(renderReceipt(receipt, t)).toBe(
+      ["# Trees", "## Agreements\n\nTrees", "## Actions\n\nPlant"].join("\n\n"),
+    );
+    const view = toView(
+      receipt,
+      { artifactId: "a1", conversationId: "c1", landscapeStatus: null },
+      NOW,
+    );
+    expect(view.plan).toEqual(plan);
+    expect(view.items.map((i) => [i.id, i.block === "summary" ? i.label : null])).toEqual([
+      ["title", null],
+      ["summary:agreements", "Agreements"],
+      ["summary:actions", "Actions"],
+    ]);
+  });
+});
+
+describe("stripFence", () => {
+  test("a markdown fence around the whole answer", () =>
+    expect(stripFence("```markdown\n- A\n- B\n```")).toBe("- A\n- B"));
+  test("a bare fence", () => expect(stripFence("  ```\n- A\n```\n")).toBe("- A"));
+  test("a fence with trailing spaces after the language", () =>
+    expect(stripFence("```md   \r\n- A\r\n```")).toBe("- A"));
+  test("an inner fenced block with prose around it stays", () => {
+    const text = "Before\n```\ncode\n```\nAfter";
+    expect(stripFence(text)).toBe(text);
+  });
+  test("plain text is trimmed only", () => expect(stripFence("  - A  ")).toBe("- A"));
 });
 
 describe("shapeTitle", () => {
   test("plain text on one line", () => {
     expect(shapeTitle('"Park plans\nfor the north"')).toBe("Park plans for the north");
     expect(shapeTitle("# **Park plans**")).toBe("Park plans");
+  });
+
+  test("a title in a fence", () => {
+    expect(shapeTitle("```\nPark plans\n```")).toBe("Park plans");
+    expect(shapeTitle("```markdown\n# Park plans\n```")).toBe("Park plans");
   });
 
   test("cut to TITLE_MAX code points at a word boundary", () => {
@@ -620,6 +746,48 @@ describe("unlock", () => {
     ).toBeNull();
   });
 
+  describe("min(3, cards) decided once every block is written", () => {
+    const plan = resolvePlan(DEFAULT_RECEIPT_TEMPLATE);
+    const written = {
+      title: { at: T0, last_chunk_at: T0 },
+      summary: { at: T0, last_chunk_at: T0 },
+    };
+    const title = newTitleItem("T", "ai_fast", T0);
+    const summary = newSummaryItem("summary", "", "Summary", "S", "ai_fast", T0);
+    const r = (items: ReceiptItem[], over: Partial<Receipt> = {}) =>
+      unlocks(receiptOf(items, { plan, blocks: written, ...over }));
+
+    test("two cards both decided unlock", () =>
+      expect(
+        r([
+          { ...title, status: "approved" },
+          { ...summary, status: "approved" },
+        ]),
+      ).toBe(true));
+    test("two cards with one pending do not", () =>
+      expect(r([{ ...title, status: "approved" }, summary])).toBe(false));
+    test("one approved and one dropped unlock", () =>
+      expect(
+        r([
+          { ...title, status: "approved" },
+          { ...summary, status: "dropped" },
+        ]),
+      ).toBe(true));
+    test("three decided of ten unlock", () => {
+      const cards = Array.from({ length: 10 }, (_, n) =>
+        pop(n + 1, `p${n + 1}`, n < 3 ? { status: "dropped" } : {}),
+      );
+      const plan10: PlanEntry[] = [{ id: "popcorns", block: "popcorns" }];
+      const fast = { popcorns: { at: T0, last_chunk_at: T0 } };
+      expect(r(cards, { plan: plan10, blocks: fast })).toBe(true);
+      expect(r(cards.slice(1), { plan: plan10, blocks: fast })).toBe(false);
+    });
+    test("title decided while the summary block is unwritten does not", () =>
+      expect(r([{ ...title, status: "approved" }], { blocks: { title: written.title } })).toBe(
+        false,
+      ));
+  });
+
   test("once set it stays", () => {
     const receipt = receiptOf([pop(1, "x")], { unlocked_at: T0 });
     expect(applyUnlock(receipt, NOW).unlocked_at).toBe(T0);
@@ -716,5 +884,47 @@ describe("toView", () => {
       title_max: 60,
       landscape_status: null,
     });
+  });
+});
+
+describe("toSharedView", () => {
+  const approved = <I extends ReceiptItem>(i: I): I => ({ ...i, status: "approved" });
+  const receipt = receiptOf([
+    pop(1, "More benches", { status: "approved", kind: "need", quote: "we need benches" }),
+    approved(newSummaryItem("summary:a", "a", "Agreements", "We agree.", "ai_fast", T0)),
+    newSummaryItem("summary:b", "b", "Open questions", "Pending", "ai_fast", T0),
+    approved(
+      newDemographicsItem([{ key: "age", label: "Age group", value: "30s" }], "ai_fast", T0),
+    ),
+    approved(newTitleItem("Park plans", "ai_fast", T0)),
+    pop(2, "Dropped", { status: "dropped" }),
+    pop(3, "Pending"),
+  ]);
+  const view = toSharedView(receipt, { approvedAt: T2 }, { language: "nl" }, t);
+
+  test("approved items only, deck order, no who took part", () => {
+    expect(view.items).toEqual([
+      { id: "title", block: "title", text: "Park plans" },
+      { id: "summary:a", block: "summary", label: "Agreements", text: "We agree." },
+      {
+        id: "p1",
+        block: "popcorn",
+        phrase: "More benches",
+        kind: "need",
+        quote: "we need benches",
+      },
+    ]);
+  });
+
+  test("the landscape markdown, the checked time and the language; nothing else", () => {
+    expect(view.markdown).toBe(landscapeTextOf(receipt, t));
+    expect(view.markdown).not.toContain("Who took part");
+    expect(view.checked_at).toBe(T2);
+    expect(view.language).toBe("nl");
+    expect(Object.keys(view).sort()).toEqual(["checked_at", "items", "language", "markdown"]);
+    const body = JSON.stringify(view);
+    for (const leak of ["status", "rev", "shown_at", "history", "seq", "30s"])
+      expect(body).not.toContain(`"${leak}"`);
+    expect(body).not.toContain("30s");
   });
 });

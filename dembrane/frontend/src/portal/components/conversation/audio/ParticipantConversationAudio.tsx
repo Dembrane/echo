@@ -1,42 +1,34 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { Box, Button, Group, Stack, Text } from "@mantine/core";
-import { useDisclosure, useLocalStorage, useWindowEvent } from "@mantine/hooks";
+import { Button, Group } from "@mantine/core";
+import { useDisclosure, useWindowEvent } from "@mantine/hooks";
 import {
 	ArticleNyTimesIcon,
 	CheckIcon,
 	MicrophoneIcon,
-	PauseIcon,
-	StopIcon,
 } from "@phosphor-icons/react";
-import clsx from "clsx";
 import Cookies from "js-cookie";
 import posthog from "posthog-js";
-import {
-	type CSSProperties,
-	useEffect,
-	useReducer,
-	useRef,
-	useState,
-} from "react";
+import { type ReactNode, useEffect, useReducer, useRef, useState } from "react";
 import { Outlet, useLocation, useParams } from "react-router";
 import { BeautifulLoading } from "@/components/common/BeautifulLoading";
 import { I18nLink } from "@/components/common/i18nLink";
-import { ScrollToBottomButton } from "@/components/common/ScrollToBottom";
 import { toast } from "@/components/common/Toaster";
 import { useDocumentHidden } from "@/hooks/useDocumentHidden";
-import { useElementOnScreen } from "@/hooks/useElementOnScreen";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import { useVideoWakeLockFallback } from "@/hooks/useVideoWakeLockFallback";
 import type { RecordingRefusal } from "@/lib/freeTier";
 import { testId } from "@/lib/testUtils";
 import { useUploadConversationChunk } from "@/portal/components/conversation/audio/hooks/useUploadConversationChunk";
+import { ChannelAlert } from "../../frame/ChannelAlert";
+import { type Lens, LensRail } from "../../frame/LensRail";
+import { PortalChannel } from "../../frame/PortalChannel";
+import { Dock, PortalFrame, StageScroll } from "../../frame/PortalFrame";
+import { useMicSilence } from "../../frame/useMicSilence";
 import { NotTakingRecordings } from "../../NotTakingRecordings";
+import { ParticipantShareModal } from "../../ParticipantShareModal";
 import { recordingClosed } from "../../recordingCap";
-import { RefineButtonLabel } from "../../refine/RefineButtonLabel";
-import { refineMode } from "../../refine/refineMode";
-import { useRefineActions } from "../../refine/useRefineActions";
 import { ParticipantSettingsModal } from "../../settings/ParticipantSettingsModal";
 import { useConversationArtefacts, useReceipt } from "../../verify/hooks";
 import { finishUnlocked } from "../../verify/receiptRules";
@@ -55,12 +47,9 @@ import {
 import { useRecordingWakeLock } from "./hooks/useRecordingWakeLock";
 import { useS3ConnectivityCheck } from "./hooks/useS3ConnectivityCheck";
 import type { AudioOutletContext } from "./outletContext";
-import type { RecordingMeterStatus } from "./ParticipantRecordingWaveform";
-import { ParticipantRecordingWaveform } from "./ParticipantRecordingWaveform";
 import { PermissionErrorModal } from "./PermissionErrorModal";
 import { deriveParticipantState } from "./participantState";
 import { RecordingInterruptedModal } from "./RecordingInterruptedModal";
-import { RefineInfoModal } from "./RefineInfoModal";
 import {
 	displayTime,
 	initialRecordingSession,
@@ -76,24 +65,32 @@ import { StopRecordingConfirmationModal } from "./StopRecordingConfirmationModal
 import { WrapUpModal } from "./WrapUpModal";
 
 const CONVERSATION_DELETION_STATUS_CODES = [404, 403, 410];
-const REFINE_BUTTON_THRESHOLD_SECONDS = 60;
 
 const wrapUpReasonOf = (r: RecordingRefusal): WrapUpReason =>
 	r === "audio_conversation" ? "conversation" : "account";
 
+type LensId = "listen" | "explore" | "verify";
+const lensOf = (pathname: string): LensId =>
+	/\/verify(\/|$)/.test(pathname)
+		? "verify"
+		: /\/explore\/?$/.test(pathname)
+			? "explore"
+			: "listen";
+
+/** What the strip under the Channel reports, first match wins. */
+type AlertKind = "mic" | "offline" | "unstable";
+
+const silentLevel = () => 0;
+
 export const ParticipantConversationAudio = () => {
 	const { projectId, conversationId } = useParams();
 	const location = useLocation();
-	const [isRefineDisabled] = useLocalStorage({
-		defaultValue: false,
-		key: `refine_disabled_${conversationId}`,
-	});
-	const textModeUrl = `/${projectId}/conversation/${conversationId}/text`;
-	const finishUrl = `/${projectId}/conversation/${conversationId}/finish${location.search}`;
+	const conversationUrl = `/${projectId}/conversation/${conversationId}`;
+	const textModeUrl = `${conversationUrl}/text`;
+	const finishUrl = `${conversationUrl}/finish${location.search}`;
 
-	// Check if we're on the verify or refine route
-	const isOnVerifyRoute = location.pathname.includes("/verify");
-	const isOnRefineRoute = location.pathname.includes("/refine");
+	const lens = lensOf(location.pathname);
+	const isOnVerifyRoute = lens === "verify";
 
 	// Get device ID from cookies for audio recording
 	const savedDeviceId = Cookies.get("micDeviceId");
@@ -112,6 +109,8 @@ export const ParticipantConversationAudio = () => {
 	// Whether this page kept any chunk; a budget refusal before one means nothing was saved.
 	const keptChunkRef = useRef(false);
 	const [refusedUnsaved, setRefusedUnsaved] = useState(false);
+	// Verify and Explore wait on this for their first audio.
+	const [chunksLanded, setChunksLanded] = useState(0);
 	// Chunks on their way to the server, by the ISO timestamp the confirm call carries.
 	// A flush hands Verify the last one, to wait until the server has it.
 	const landingsRef = useRef(
@@ -130,6 +129,7 @@ export const ParticipantConversationAudio = () => {
 	const uploadChunkMutation = useUploadConversationChunk({
 		onChunkAccepted: ({ timestamp }) => {
 			keptChunkRef.current = true;
+			setChunksLanded((n) => n + 1);
 			settleLanding(timestamp, true);
 		},
 		onChunkFailed: ({ timestamp }) => settleLanding(timestamp, false),
@@ -180,12 +180,6 @@ export const ParticipantConversationAudio = () => {
 		});
 	};
 
-	const [scrollTargetRef, isVisible] = useElementOnScreen({
-		root: null,
-		rootMargin: "-83px",
-		threshold: 0.1,
-	});
-
 	const [session, dispatch] = useReducer(
 		recordingSessionReducer,
 		initialRecordingSession,
@@ -193,21 +187,17 @@ export const ParticipantConversationAudio = () => {
 	const isStopping = isFinishing(session);
 	const stoppedRecordingTime = pausedAt(session);
 	const conversationDeletedDuringRecording = session.phase === "deleted";
-	const [
-		refineInfoModalOpened,
-		{ open: openRefineInfoModal, close: closeRefineInfoModal },
-	] = useDisclosure(false);
 
 	// Connection state comes from the liveness ping below, not a stream of its
-	// own. The meter reads it here, and the body reads it through the outlet
+	// own. The Channel reads it here, and the body reads it through the outlet
 	// context.
 	const isOnline = useOnlineStatus();
 	const { connectionHealthy, reportPing } = usePingConnectionHealth();
 
-	const [
-		forcedSettingsOpened,
-		{ close: closeForcedSettings, open: openForcedSettings },
-	] = useDisclosure(false);
+	const [settingsOpened, { close: closeSettings, open: openSettings }] =
+		useDisclosure(false);
+	const [shareOpened, { close: closeShare, open: openShare }] =
+		useDisclosure(false);
 
 	const interruptedAt = session.phase === "interrupted" ? session.at : null;
 
@@ -265,14 +255,45 @@ export const ParticipantConversationAudio = () => {
 		if (isRecording || isStarting) setStartedHere(true);
 	}, [isRecording, isStarting]);
 
-	// What colour the meter runs in. A run that was interrupted is the recording
-	// itself failing, so it outranks a connection that has merely gone quiet.
-	// The meter escalates to `problem` on its own when no sound arrives at all.
-	const meterStatus: RecordingMeterStatus = audioRecorder.hadInterruption
-		? "problem"
-		: !isOnline || !connectionHealthy
-			? "unhealthy"
-			: "healthy";
+	// A pause resets the count and is never silence.
+	const micSilent = useMicSilence(audioRecorder.peekAudioLevel, !isRecording);
+
+	// What colour the live line runs in. A run that was interrupted, or a dead
+	// microphone, is the recording itself failing, so it outranks a connection
+	// that has merely gone quiet.
+	const tone =
+		audioRecorder.hadInterruption || micSilent
+			? "danger"
+			: !isOnline || !connectionHealthy
+				? "warning"
+				: "healthy";
+
+	// The strip under the Channel, only while recording. A dismissed row stays
+	// hidden until its own condition clears and comes back, whatever shows meanwhile.
+	const alertKind: AlertKind | null = !isRecording
+		? null
+		: micSilent
+			? "mic"
+			: !isOnline
+				? "offline"
+				: !connectionHealthy
+					? "unstable"
+					: null;
+	const [dismissed, setDismissed] = useState<ReadonlySet<AlertKind>>(
+		() => new Set(),
+	);
+	useEffect(() => {
+		const cleared = [
+			...(isOnline ? (["offline"] as const) : []),
+			...(connectionHealthy ? (["unstable"] as const) : []),
+		];
+		setDismissed((prev) => {
+			if (!cleared.some((kind) => prev.has(kind))) return prev;
+			const next = new Set(prev);
+			for (const kind of cleared) next.delete(kind);
+			return next;
+		});
+	}, [isOnline, connectionHealthy]);
 
 	// iOS low battery mode fallback: play silent 1-pixel video only when wakelock fails
 	useVideoWakeLockFallback({
@@ -297,7 +318,7 @@ export const ParticipantConversationAudio = () => {
 
 	const participantState = deriveParticipantState({
 		documentHidden,
-		isOnRefineRoute,
+		isOnExploreRoute: lens === "explore",
 		isOnVerifyRoute,
 		isPaused: stoppedRecordingTime !== null,
 		isRecording,
@@ -369,29 +390,15 @@ export const ParticipantConversationAudio = () => {
 		projectId,
 	]);
 
-	// Auto-close refine info modal when threshold is reached. An effect, not a
-	// derived `opened`: the recorder's time drops to 0 on stop, which would
-	// bring the modal back.
-	useEffect(() => {
-		if (
-			refineInfoModalOpened &&
-			recordingTime >= REFINE_BUTTON_THRESHOLD_SECONDS
-		) {
-			closeRefineInfoModal();
-		}
-	}, [refineInfoModalOpened, recordingTime, closeRefineInfoModal]);
-
 	const verified =
 		(artefactsQuery.data ?? []).some((a) => a.key !== "receipt") ||
 		finishUnlocked(receiptQuery.data);
-	const effectiveRecordingTime = stoppedRecordingTime ?? recordingTime;
 	const shouldVerifyOnFinish =
 		!!projectQuery.data?.is_verify_on_finish_enabled &&
 		!!projectQuery.data?.is_verify_enabled &&
 		// Verify needs AI; at a used-up budget it would open on "Not available right now".
 		projectQuery.data?.is_ai_available !== false &&
-		!verified &&
-		effectiveRecordingTime >= REFINE_BUTTON_THRESHOLD_SECONDS;
+		!verified;
 
 	// Handlers
 	const handleStopRecording = () => {
@@ -486,7 +493,7 @@ export const ParticipantConversationAudio = () => {
 	const handleVerify = () => {
 		dispatch({ type: "resume" });
 		handleResumeRecording();
-		navigate(`/${projectId}/conversation/${conversationId}/verify`, {
+		navigate(`${conversationUrl}/verify${location.search}`, {
 			state: { fresh: true },
 		});
 	};
@@ -528,43 +535,60 @@ export const ParticipantConversationAudio = () => {
 		wakeLock.hold();
 	};
 
-	const showVerify = projectQuery.data?.is_verify_enabled;
-	const showEcho = projectQuery.data?.is_get_reply_enabled;
-	const mode = refineMode(projectQuery.data);
-	const refine = useRefineActions({
-		aiUnavailable: projectQuery.data?.is_ai_available === false,
-		conversationId,
-		projectId,
-	});
+	const project = projectQuery.data;
+	const hasAudio = (chunks.data?.length ?? 0) > 0 || chunksLanded > 0;
 
-	// One feature on: straight to it. Both on, or the one on locked: the choice screen,
-	// which says why a locked one cannot open yet.
-	const handleRefineClick = () => {
-		if (effectiveRecordingTime < REFINE_BUTTON_THRESHOLD_SECONDS) {
-			openRefineInfoModal();
-			return;
-		}
-		if (mode === "verify" && refine.goVerify()) return;
-		if (mode === "explore" && refine.goExplore()) return;
-		navigate(`/${projectId}/conversation/${conversationId}/refine`);
+	// Nothing here touches the recorder: it lives on this screen, which stays
+	// mounted across all three lenses.
+	const selectLens = (id: string) => {
+		if (id === lens) return;
+		// The query string carries the session's own parameters; keep it on every lens.
+		const path = id === "listen" ? conversationUrl : `${conversationUrl}/${id}`;
+		if (id === "verify")
+			navigate(`${path}${location.search}`, { state: { fresh: true } });
+		else navigate(`${path}${location.search}`);
 	};
 
-	// Sticky bars in the outlet sit above the footer, which grows while recording.
-	const [footer, setFooter] = useState<HTMLDivElement | null>(null);
-	const [footerHeight, setFooterHeight] = useState(0);
-	useEffect(() => {
-		if (!footer || typeof ResizeObserver === "undefined") {
-			setFooterHeight(0);
-			return;
-		}
-		const observer = new ResizeObserver(() =>
-			setFooterHeight(footer.offsetHeight),
-		);
-		observer.observe(footer);
-		return () => observer.disconnect();
-	}, [footer]);
+	// Settings and the session QR, for the frame's gear.
+	const settingsModals = (
+		<>
+			<ParticipantSettingsModal
+				opened={settingsOpened}
+				onClose={closeSettings}
+				onShare={() => {
+					closeSettings();
+					openShare();
+				}}
+			/>
+			<ParticipantShareModal
+				opened={shareOpened}
+				onClose={closeShare}
+				project={project}
+			/>
+		</>
+	);
 
-	const takingRecordings = projectQuery.data?.is_taking_recordings;
+	// The error and "not taking recordings" views keep the logo and the gear.
+	const bareFrame = (body: ReactNode) => (
+		<>
+			{settingsModals}
+			<PortalFrame
+				channel={
+					<PortalChannel
+						state="idle"
+						seconds={0}
+						level={silentLevel}
+						tone="healthy"
+						onSettings={openSettings}
+					/>
+				}
+			>
+				<StageScroll>{body}</StageScroll>
+			</PortalFrame>
+		</>
+	);
+
+	const takingRecordings = project?.is_taking_recordings;
 	if (
 		loadState === "loading" ||
 		(takingRecordings === false && chunks.isLoading)
@@ -574,11 +598,11 @@ export const ParticipantConversationAudio = () => {
 
 	// Check if conversation is not present or failed to load
 	if (loadState === "failed" || conversationDeletedDuringRecording) {
-		return (
+		return bareFrame(
 			<ConversationErrorView
 				conversationDeletedDuringRecording={conversationDeletedDuringRecording}
 				newConversationLink={newConversationLink}
-			/>
+			/>,
 		);
 	}
 
@@ -590,41 +614,86 @@ export const ParticipantConversationAudio = () => {
 			takingRecordings,
 		})
 	) {
-		return <NotTakingRecordings />;
+		return bareFrame(<NotTakingRecordings />);
 	}
 
 	// The wrap-up's "everything you recorded is saved" would be false here.
-	if (refusedUnsaved) return <NotTakingRecordings />;
+	if (refusedUnsaved) return bareFrame(<NotTakingRecordings />);
 
 	// Recording, or paused partway: behind the stop or interruption modal, or
-	// resuming. The timer and the meter show for all of it.
+	// resuming. The Channel shows the time and the line for all of it.
 	const inRecording = isRecording || isHeld(session);
+	const recordLoading =
+		isStarting || s3Status === "checking" || s3Status === "pending";
 
-	const refineProgress = Math.min(
-		(effectiveRecordingTime / REFINE_BUTTON_THRESHOLD_SECONDS) * 100,
-		100,
-	);
+	const lenses: Lens[] = [
+		{
+			id: "listen",
+			label: t({ id: "participant.lens.listen", message: "Listen" }),
+		},
+	];
+	if (project?.is_get_reply_enabled)
+		lenses.push({
+			id: "explore",
+			label: t({ id: "participant.lens.explore", message: "Explore" }),
+		});
+	if (project?.is_verify_enabled)
+		lenses.push({
+			chip:
+				lens !== "verify" &&
+				hasAudio &&
+				project.is_ai_available !== false &&
+				!finishUnlocked(receiptQuery.data)
+					? t({ id: "participant.lens.ready", message: "Ready" })
+					: undefined,
+			id: "verify",
+			label: t({ id: "participant.lens.verify", message: "Verify" }),
+		});
 
-	const remainingTime = Math.max(
-		0,
-		REFINE_BUTTON_THRESHOLD_SECONDS - Math.floor(effectiveRecordingTime),
-	);
+	const alert =
+		alertKind === "mic" ? (
+			<ChannelAlert
+				tone="danger"
+				message={t({
+					id: "participant.channel.alert.mic_silent",
+					message: "No microphone sound detected.",
+				})}
+				actionLabel={t({
+					id: "participant.channel.alert.check_mic",
+					message: "Check mic",
+				})}
+				onAction={openSettings}
+			/>
+		) : alertKind && !dismissed.has(alertKind) ? (
+			<ChannelAlert
+				tone="warning"
+				message={
+					alertKind === "offline"
+						? t({
+								id: "participant.channel.alert.offline",
+								message:
+									"You are offline. We keep recording and send it when you are back.",
+							})
+						: t({
+								id: "participant.channel.alert.unstable",
+								message: "Connection unstable. We keep recording.",
+							})
+				}
+				actionLabel={t({
+					id: "participant.channel.alert.dismiss",
+					message: "Dismiss",
+				})}
+				onAction={() => setDismissed((prev) => new Set(prev).add(alertKind))}
+			/>
+		) : undefined;
 
 	return (
-		<Box
-			className="container mx-auto flex h-full max-w-2xl flex-col justify-end"
-			style={{ "--portal-footer-height": `${footerHeight}px` } as CSSProperties}
-		>
-			{/* modal for permissions error */}
+		<>
 			<PermissionErrorModal permissionError={permissionError} />
 
 			<S3CheckModal status={s3Status} onReconnect={handleS3Reconnect} />
 
-			{/* modal for stop recording confirmation */}
-			<ParticipantSettingsModal
-				opened={forcedSettingsOpened}
-				onClose={closeForcedSettings}
-			/>
+			{settingsModals}
 
 			<StopRecordingConfirmationModal
 				opened={isConfirmOpen(session)}
@@ -646,14 +715,6 @@ export const ParticipantConversationAudio = () => {
 				isFinishing={isStopping}
 			/>
 
-			<RefineInfoModal
-				opened={refineInfoModalOpened}
-				onClose={closeRefineInfoModal}
-				showVerify={!!showVerify}
-				showEcho={!!showEcho}
-				remainingSeconds={remainingTime}
-			/>
-
 			<RecordingInterruptedModal
 				opened={session.phase === "interrupted"}
 				isUploading={uploadChunkMutation.isPending}
@@ -661,10 +722,35 @@ export const ParticipantConversationAudio = () => {
 				onReconnect={handleReconnect}
 			/>
 
-			<Box className={clsx("relative flex-grow p-4 transition-all")}>
+			<PortalFrame
+				channel={
+					<PortalChannel
+						state={isRecording ? "live" : inRecording ? "held" : "idle"}
+						seconds={displayTime(session, recordingTime)}
+						level={audioRecorder.peekAudioLevel}
+						tone={tone}
+						onStop={handleStopRecording}
+						stopDisabled={!isRecording}
+						stopLoading={isStopping}
+						// Explore and Verify have no Record row of their own.
+						onRecord={
+							lens !== "listen" && !errored ? handleStartRecording : undefined
+						}
+						recordLoading={recordLoading}
+						onSettings={openSettings}
+					/>
+				}
+				alert={alert}
+				lensRail={
+					lenses.length > 1 && (inRecording || hasAudio) ? (
+						<LensRail items={lenses} active={lens} onSelect={selectLens} />
+					) : undefined
+				}
+			>
 				<Outlet
 					context={
 						{
+							chunksLanded,
 							connectionHealthy,
 							finishRecording,
 							flushAudio,
@@ -675,191 +761,51 @@ export const ParticipantConversationAudio = () => {
 						} satisfies AudioOutletContext
 					}
 				/>
-				<div ref={scrollTargetRef} />
-			</Box>
 
-			{!errored && (
-				<Stack
-					ref={setFooter}
-					bg="var(--app-background)"
-					gap="lg"
-					className="sticky bottom-0 z-10 w-full border-t p-4"
-					style={{ borderColor: "var(--app-rule-color)" }}
-				>
-					<Group
-						justify="center"
-						className={`absolute left-1/2 z-50 translate-x-[-50%] bottom-[125%] ${
-							isOnVerifyRoute || isOnRefineRoute ? "hidden" : ""
-						}`}
-					>
-						<ScrollToBottomButton
-							visible={!isVisible}
-							onClick={() =>
-								scrollTargetRef.current?.scrollIntoView({ behavior: "smooth" })
-							}
-						/>
-					</Group>
+				{lens === "listen" && !inRecording && !errored && (
+					<Dock>
+						<Group className="w-full" wrap="nowrap">
+							<Button
+								size="lg"
+								variant="filled"
+								leftSection={<MicrophoneIcon size={20} />}
+								onClick={handleStartRecording}
+								loading={recordLoading}
+								disabled={s3Status !== "passed"}
+								className="flex-grow"
+								{...testId("portal-audio-record-button")}
+							>
+								<Trans id="participant.button.record">Record</Trans>
+							</Button>
 
-					{/* Paused, the meter stays where it was, still. */}
-					{inRecording && (
-						<ParticipantRecordingWaveform
-							onSilence={openForcedSettings}
-							peekAudioLevel={audioRecorder.peekAudioLevel}
-							status={meterStatus}
-							paused={!isRecording}
-						/>
-					)}
-
-					<Group justify="space-between">
-						{/* Recording time indicator - show when recording OR when stop modal is open OR when interruption modal is open OR resuming */}
-						{inRecording && (
-							<div {...testId("portal-audio-recording-timer")}>
-								<Group justify="center" align="center" gap="xs" mih={50}>
-									{/* One slot for either icon, and even digits, so the
-									    time holds still as they swap and as it counts. */}
-									<span className="flex h-5 w-5 items-center justify-center">
-										{isHeld(session) ? (
-											<PauseIcon size={20} />
-										) : (
-											<div
-												className="h-4 w-4 animate-pulse rounded-full"
-												style={{ background: "var(--app-danger)" }}
-											/>
-										)}
-									</span>
-									<Text size="lg" className="tabular-nums">
-										{(() => {
-											const time = displayTime(session, recordingTime);
-											return (
-												<>
-													{Math.floor(time / 3600) > 0 && (
-														<>
-															{Math.floor(time / 3600)
-																.toString()
-																.padStart(2, "0")}
-															:
-														</>
-													)}
-													{Math.floor((time % 3600) / 60)
-														.toString()
-														.padStart(2, "0")}
-													:{(time % 60).toString().padStart(2, "0")}
-												</>
-											);
-										})()}
-									</Text>
-								</Group>
-							</div>
-						)}
-
-						{!isRecording && !isHeld(session) && (
-							<Group className="w-full" wrap="nowrap">
+							<I18nLink to={textModeUrl}>
 								<Button
 									size="lg"
-									variant="filled"
-									leftSection={<MicrophoneIcon size={20} />}
-									onClick={handleStartRecording}
-									loading={
-										isStarting ||
-										s3Status === "checking" ||
-										s3Status === "pending"
-									}
-									disabled={s3Status !== "passed"}
-									className="flex-grow"
-									{...testId("portal-audio-record-button")}
+									px="lg"
+									aria-label={t`Switch to text`}
+									{...testId("portal-audio-switch-to-text-button")}
 								>
-									<Trans id="participant.button.record">Record</Trans>
+									<ArticleNyTimesIcon size={20} />
 								</Button>
+							</I18nLink>
 
-								<I18nLink to={textModeUrl}>
-									<Button
-										size="lg"
-										px="lg"
-										aria-label={t`Switch to text`}
-										{...testId("portal-audio-switch-to-text-button")}
-									>
-										<ArticleNyTimesIcon size={20} />
-									</Button>
-								</I18nLink>
-
-								{!isStopping && chunks?.data && chunks.data.length > 0 && (
-									<Button
-										size="lg"
-										onClick={() => dispatch({ type: "confirmFinish" })}
-										leftSection={
-											<CheckIcon size={20} className="hidden sm:block" />
-										}
-										className="w-auto"
-										{...testId("portal-audio-finish-button")}
-									>
-										<Trans id="participant.button.finish">Finish</Trans>
-									</Button>
-								)}
-							</Group>
-						)}
-
-						{/* ECHO and Stop stay put while paused, behind a modal, and ECHO
-						    over the refine and verify screens too, so the bar doesn't
-						    rearrange. Stop does nothing until recording resumes; ECHO is
-						    disabled on refine and verify, where it would only lead back. */}
-						{inRecording && (
-							<Group gap="lg">
-								{(projectQuery.data?.is_verify_enabled ||
-									projectQuery.data?.is_get_reply_enabled) && (
-									<Button
-										size="lg"
-										onClick={handleRefineClick}
-										disabled={
-											isStopping ||
-											isRefineDisabled ||
-											isOnRefineRoute ||
-											isOnVerifyRoute
-										}
-										className="relative overflow-hidden"
-										variant={
-											effectiveRecordingTime < REFINE_BUTTON_THRESHOLD_SECONDS
-												? undefined
-												: "filled"
-										}
-										data-mode={mode ?? undefined}
-										{...testId("portal-audio-echo-button")}
-									>
-										{effectiveRecordingTime <
-											REFINE_BUTTON_THRESHOLD_SECONDS && (
-											<div
-												className="absolute bottom-0 left-0 top-0 bg-primary-600/20 transition-all duration-1000 ease-linear"
-												style={{ width: `${refineProgress}%` }}
-											/>
-										)}
-										<span className="relative z-10">
-											<RefineButtonLabel mode={mode} />
-										</span>
-									</Button>
-								)}
+							{!isStopping && chunks?.data && chunks.data.length > 0 && (
 								<Button
 									size="lg"
-									color="red"
-									onClick={handleStopRecording}
-									disabled={isStopping}
-									className={
-										!chunks?.data ||
-										chunks.data.length === 0 ||
-										!projectQuery.data?.is_get_reply_enabled
-											? "px-7 md:px-10"
-											: ""
-									}
+									onClick={() => dispatch({ type: "confirmFinish" })}
 									leftSection={
-										<StopIcon size={20} className="hidden md:block" />
+										<CheckIcon size={20} className="hidden sm:block" />
 									}
-									{...testId("portal-audio-stop-button")}
+									className="w-auto"
+									{...testId("portal-audio-finish-button")}
 								>
-									<Trans id="participant.button.stop">Stop</Trans>
+									<Trans id="participant.button.finish">Finish</Trans>
 								</Button>
-							</Group>
-						)}
-					</Group>
-				</Stack>
-			)}
-		</Box>
+							)}
+						</Group>
+					</Dock>
+				)}
+			</PortalFrame>
+		</>
 	);
 };

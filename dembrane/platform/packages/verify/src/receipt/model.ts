@@ -4,7 +4,7 @@
  * receipt/service.ts read the row, run these under the row lock, and write the result.
  */
 import { popcornShared } from "@dembrane/analysis";
-import { resolveLocale, type Translate } from "@dembrane/i18n";
+import type { Translate } from "@dembrane/i18n";
 import {
   isReceiptKind,
   RECEIPT_KINDS,
@@ -38,6 +38,8 @@ export const POPCORN_MAX_WORDS = 21;
 export const UPGRADE_MAX_ATTEMPTS = 2;
 /** Approvals that unlock Finish on their own. */
 export const UNLOCK_APPROVALS = 3;
+/** Decided cards (approved or dropped) that unlock Finish once every block is written. */
+export const UNLOCK_DECIDED = 3;
 
 export const RECEIPT_KEY = "receipt";
 
@@ -114,12 +116,15 @@ export type ReceiptItem = TitleItem | SummaryItem | DemographicsItem | PopcornIt
 type SnapshotOf<T extends ReceiptItem> = T extends ItemBase<infer S> ? S : never;
 
 export interface PlanEntry {
-  /** "title", "summary:<topic_key>", "demographics", "popcorns". */
+  /**
+   * "title", "summary", "demographics", "popcorns". A receipt created before v2 holds one
+   * "summary:<topic_key>" entry per selected topic in place of "summary".
+   */
   id: string;
   block: "title" | "summary" | "demographics" | "popcorns";
-  /** Summary only. */
+  /** Only on a "summary:<topic_key>" entry of a receipt created before v2. */
   topic_key?: string;
-  /** Summary only: the topic's label in the project language. */
+  /** Only on a "summary:<topic_key>" entry: the topic's label in the project language. */
   label?: string;
 }
 
@@ -179,6 +184,24 @@ export interface ReceiptView {
   title_max: typeof TITLE_MAX;
   /** conversation.landscape_status, read only. */
   landscape_status: string | null;
+}
+
+/** One approved card as a read-only share shows it. */
+export type SharedReceiptItem =
+  | { id: string; block: "title"; text: string }
+  | { id: string; block: "summary"; label: string; text: string }
+  | { id: string; block: "popcorn"; phrase: string; kind: ReceiptKind; quote: string | null };
+
+/** What the read-only share route answers. No ids, revisions, statuses or history. */
+export interface SharedReceiptView {
+  /** Approved only, deck order, never "demographics". */
+  items: SharedReceiptItem[];
+  /** The approved markdown without who took part. */
+  markdown: string;
+  /** The row's approved_at. */
+  checked_at: string | null;
+  /** The project's language. */
+  language: string | null;
 }
 
 // ── small helpers ────────────────────────────────────────────────────
@@ -271,14 +294,19 @@ export const newTitleItem = (text: string, source: VersionSource, at: string): T
   ...firstVersion(source, { text }, at),
 });
 
+/**
+ * `id` is the plan entry's: "summary", or "summary:<topic_key>" on a receipt created before
+ * v2. `topicKey` is "" for the composed summary.
+ */
 export const newSummaryItem = (
+  id: string,
   topicKey: string,
   label: string,
   text: string,
   source: VersionSource,
   at: string,
 ): SummaryItem => ({
-  id: `summary:${topicKey}`,
+  id,
   block: "summary",
   topic_key: topicKey,
   label,
@@ -315,36 +343,45 @@ export const newPopcornItem = (
 
 const lastVersion = (item: ReceiptItem) => item.history[item.history.length - 1];
 
-/** Whether a pass may no longer change the item: seen, decided, being rewritten, or reworded by a person. */
-export const isTouched = (item: ReceiptItem): boolean =>
-  item.shown_at !== null ||
+/** A person fixed this item: decided, being rewritten, or reworded by voice or by hand. */
+export const isHeld = (item: ReceiptItem): boolean =>
   item.status !== "pending" ||
   item.revising_at !== null ||
   item.history.some((v) => v.source === "voice_revise" || v.source === "manual_edit");
 
+/** Whether a pass may no longer change the item: held, or seen. */
+export const isTouched = (item: ReceiptItem): boolean => item.shown_at !== null || isHeld(item);
+
+/** The items a plan entry writes: its own id, or every popcorn for "popcorns". */
+const ofEntry = (item: ReceiptItem, planId: string): boolean =>
+  planId === "popcorns" ? item.block === "popcorn" : item.id === planId;
+
+/**
+ * The receipt with `shown_at` cleared on the items of one plan entry that nobody holds, so a
+ * refresh may rewrite a card that was seen but not decided. Returns the input when nothing
+ * changes; the input is never changed.
+ */
+export function releaseSeen(receipt: Receipt, planId: string): Receipt {
+  let changed = false;
+  const items = receipt.items.map((i) => {
+    if (i.shown_at === null || !ofEntry(i, planId) || isHeld(i)) return i;
+    changed = true;
+    return { ...i, shown_at: null };
+  });
+  return changed ? { ...receipt, items } : receipt;
+}
+
 // ── plan and order ───────────────────────────────────────────────────
 
 /**
- * The plan, resolved once when the receipt is created: the title, one summary per selected
- * topic, who took part, popcorns, each when the template has it on. A summary's label is the
- * topic's translation for the project language, then en-US, then the key.
+ * The plan, resolved once when the receipt is created: the title, one summary, who took part,
+ * popcorns, each when the template has it on. The selected topics steer the summary's prompt;
+ * they are not part of the plan.
  */
-export function resolvePlan(
-  template: ReceiptTemplate,
-  topics: readonly { key: string; translations: Record<string, { label: string }> }[],
-  selectedKeys: readonly string[],
-  language: string | null,
-): PlanEntry[] {
+export function resolvePlan(template: ReceiptTemplate): PlanEntry[] {
   const plan: PlanEntry[] = [];
   if (template.title.on) plan.push({ id: "title", block: "title" });
-  if (template.summary.on) {
-    const locale = resolveLocale(language);
-    for (const key of selectedKeys) {
-      const topic = topics.find((t) => t.key === key);
-      const label = topic?.translations[locale]?.label || topic?.translations["en-US"]?.label;
-      plan.push({ id: `summary:${key}`, block: "summary", topic_key: key, label: label || key });
-    }
-  }
+  if (template.summary.on) plan.push({ id: "summary", block: "summary" });
   if (template.demographics.on) plan.push({ id: "demographics", block: "demographics" });
   if (template.popcorns.on) plan.push({ id: "popcorns", block: "popcorns" });
   return plan;
@@ -390,7 +427,7 @@ const KIND_LABEL: Record<ReceiptKind, string> = {
 function render(receipt: Receipt, t: Translate, withWhoTookPart: boolean): string {
   const approved = deckOrder(receipt).filter((i) => i.status === "approved");
   const parts: string[] = [];
-  const moments: string[] = [];
+  const popcorns: string[] = [];
   for (const item of approved) {
     switch (item.block) {
       case "title":
@@ -409,11 +446,11 @@ function render(receipt: Receipt, t: Translate, withWhoTookPart: boolean): strin
         break;
       }
       case "popcorn":
-        moments.push(`- **${t(KIND_LABEL[item.kind])}:** ${item.phrase}`);
+        popcorns.push(`- **${t(KIND_LABEL[item.kind])}:** ${item.phrase}`);
         break;
     }
   }
-  if (moments.length) parts.push(`## ${t("verify.receipt.moments")}\n\n${moments.join("\n")}`);
+  if (popcorns.length) parts.push(`## ${t("verify.receipt.popcorns")}\n\n${popcorns.join("\n")}`);
   return parts.join("\n\n");
 }
 
@@ -440,9 +477,19 @@ function stripSurroundingQuotes(s: string): string {
   return out;
 }
 
+/** The text inside one fence that wraps the whole answer (```markdown ... ``` or ``` ... ```), else the text. */
+export function stripFence(text: string): string {
+  const m = text.trim().match(/^```[a-zA-Z0-9_-]*[ \t]*\r?\n([\s\S]*?)\r?\n?```$/);
+  return (m?.[1] ?? text).trim();
+}
+
 /** A model's title as stored: plain text on one line, at most TITLE_MAX code points. */
 export function shapeTitle(raw: string): string {
-  const plain = collapse(raw.replace(/^\s*#+\s*/, "").replace(/\*\*/g, ""));
+  const plain = collapse(
+    stripFence(raw)
+      .replace(/^\s*#+\s*/, "")
+      .replace(/\*\*/g, ""),
+  );
   const unquoted = stripSurroundingQuotes(plain).replace(/["“”„«»]/g, "");
   return cutAtWord(collapse(unquoted), TITLE_MAX);
 }
@@ -601,15 +648,17 @@ export function mergePopcorns(
 
 /**
  * Whether Finish unlocks: at least UNLOCK_APPROVALS items approved, or every plan entry
- * written, at least one item, and none pending.
+ * written, at least one item, and min(UNLOCK_DECIDED, items) of them decided. A skipped card
+ * stays pending, so it does not count.
  */
 export function unlocks(receipt: Receipt): boolean {
   const approved = receipt.items.filter((i) => i.status === "approved").length;
   if (approved >= UNLOCK_APPROVALS) return true;
+  const decided = receipt.items.filter((i) => i.status !== "pending").length;
   return (
     receipt.plan.every((e) => e.id in receipt.blocks) &&
     receipt.items.length > 0 &&
-    receipt.items.every((i) => i.status !== "pending")
+    decided >= Math.min(UNLOCK_DECIDED, receipt.items.length)
   );
 }
 
@@ -677,5 +726,33 @@ export function toView(
     finish_unlocked: receipt.unlocked_at !== null,
     title_max: TITLE_MAX,
     landscape_status: row.landscapeStatus,
+  };
+}
+
+/**
+ * The read-only view a share link shows: approved cards in deck order, without who took part
+ * (its rows can single out people in a small group). `row.approvedAt` is passed as the
+ * caller wants it answered (an ISO timestamp).
+ */
+export function toSharedView(
+  receipt: Receipt,
+  row: { approvedAt: string | null },
+  project: { language: string | null },
+  t: Translate,
+): SharedReceiptView {
+  const items: SharedReceiptItem[] = [];
+  for (const i of deckOrder(receipt)) {
+    if (i.status !== "approved") continue;
+    if (i.block === "title") items.push({ id: i.id, block: "title", text: i.text });
+    else if (i.block === "summary")
+      items.push({ id: i.id, block: "summary", label: i.label, text: i.text });
+    else if (i.block === "popcorn")
+      items.push({ id: i.id, block: "popcorn", phrase: i.phrase, kind: i.kind, quote: i.quote });
+  }
+  return {
+    items,
+    markdown: landscapeTextOf(receipt, t),
+    checked_at: row.approvedAt,
+    language: project.language,
   };
 }

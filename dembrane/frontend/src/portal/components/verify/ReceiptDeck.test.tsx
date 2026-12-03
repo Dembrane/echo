@@ -13,14 +13,16 @@ import {
 } from "@testing-library/react";
 import { MemoryRouter, Outlet, Route, Routes } from "react-router";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
+import { reviseReceiptItem } from "@/lib/api";
 import type { AudioOutletContext } from "../conversation/audio/outletContext";
+import { PortalFrame } from "../frame/PortalFrame";
 import { ReceiptDeck } from "./ReceiptDeck";
 
 /** A fake receipt server: every route answers the whole view, `seq` rises on every write. */
 const server = vi.hoisted(() => {
 	const PLAN = [
 		{ block: "title", id: "title" },
-		{ block: "summary", id: "summary:gems", label: "Gems", topic_key: "gems" },
+		{ block: "summary", id: "summary" },
 		{ block: "popcorns", id: "popcorns" },
 	];
 	const s = {
@@ -28,9 +30,16 @@ const server = vi.hoisted(() => {
 		calls: [] as string[],
 		exists: false,
 		items: [] as Record<string, unknown>[],
+		/** Until false, start and generate answer verify.no_chunks. */
+		noChunks: false,
+		/** Until false, start fails as a dropped connection does. */
+		offline: false,
 		seq: 0,
 		unlockAfter: 3,
 	};
+	const noChunks = () => ({
+		response: { data: { code: "verify.no_chunks" }, status: 409 },
+	});
 	const base = (id: string) => ({
 		decided_at: null,
 		id,
@@ -52,13 +61,13 @@ const server = vi.hoisted(() => {
 				quote: null,
 			},
 		],
-		"summary:gems": [
+		summary: [
 			{
-				...base("summary:gems"),
+				...base("summary"),
 				block: "summary",
-				label: "Gems",
+				label: "Summary",
 				text: "We spoke about the market.",
-				topic_key: "gems",
+				topic_key: "",
 			},
 		],
 		title: [{ ...base("title"), block: "title", text: "Market day" }],
@@ -77,8 +86,10 @@ const server = vi.hoisted(() => {
 				s.items.filter((i) => i.status === "approved").length >= s.unlockAfter,
 			items: items.map((i) => ({ ...i })),
 			landscape_status: null,
+			markdown: "",
 			plan: PLAN,
 			seq: s.seq,
+			share_token: "share-token",
 			title_max: 60,
 			upgrade: { due: false, state: null },
 		};
@@ -87,7 +98,7 @@ const server = vi.hoisted(() => {
 		s.seq += 1;
 		return view();
 	};
-	return { base, bump, PLAN, s, view, write };
+	return { base, bump, noChunks, PLAN, s, view, write };
 });
 
 vi.mock("@/lib/api", async (importOriginal) => ({
@@ -103,6 +114,7 @@ vi.mock("@/lib/api", async (importOriginal) => ({
 	editReceiptItem: vi.fn(async () => server.bump()),
 	generateReceiptBlock: vi.fn(async (_c: string, id: string) => {
 		server.s.calls.push(`generate ${id}`);
+		if (server.s.noChunks) throw server.noChunks();
 		if (!server.s.blocks.includes(id)) {
 			server.s.blocks.push(id);
 			server.s.items.push(...server.write[id].map((i) => ({ ...i })));
@@ -126,6 +138,9 @@ vi.mock("@/lib/api", async (importOriginal) => ({
 	reviseReceiptItem: vi.fn(async () => server.bump()),
 	startReceipt: vi.fn(async () => {
 		server.s.calls.push("start");
+		if (server.s.offline)
+			throw Object.assign(new Error("Network Error"), { code: "ERR_NETWORK" });
+		if (server.s.noChunks) throw server.noChunks();
 		server.s.exists = true;
 		return server.bump();
 	}),
@@ -138,6 +153,7 @@ vi.mock("@/components/error/notifyError", () => ({ notifyError: vi.fn() }));
 vi.mock("@/hooks/useI18nNavigate", () => ({ useI18nNavigate: () => vi.fn() }));
 
 const outlet = (): AudioOutletContext => ({
+	chunksLanded: 0,
 	connectionHealthy: true,
 	finishRecording: vi.fn(async () => {}),
 	flushAudio: vi.fn(async () => ({
@@ -150,39 +166,50 @@ const outlet = (): AudioOutletContext => ({
 	speechMs: vi.fn(() => null),
 });
 
-const renderDeck = (ctx: AudioOutletContext, fresh: boolean) =>
-	render(
-		<QueryClientProvider
-			client={
-				new QueryClient({ defaultOptions: { queries: { retry: false } } })
-			}
-		>
-			<MantineProvider>
-				<I18nProvider i18n={i18n}>
-					<MemoryRouter
-						initialEntries={[
-							{
-								pathname: "/p1/conversation/c1/verify",
-								state: fresh ? { fresh: true } : null,
-							},
-						]}
-					>
-						<Routes>
-							<Route
-								path="/:projectId/conversation/:conversationId"
-								element={<Outlet context={ctx} />}
-							>
-								{/* As routes.tsx mounts it: the index of an element-less verify. */}
-								<Route path="verify">
-									<Route index element={<ReceiptDeck />} />
-								</Route>
+const tree = (ctx: AudioOutletContext, fresh: boolean, client: QueryClient) => (
+	<QueryClientProvider client={client}>
+		<MantineProvider>
+			<I18nProvider i18n={i18n}>
+				<MemoryRouter
+					initialEntries={[
+						{
+							pathname: "/p1/conversation/c1/verify",
+							state: fresh ? { fresh: true } : null,
+						},
+					]}
+				>
+					<Routes>
+						<Route
+							path="/:projectId/conversation/:conversationId"
+							element={
+								<PortalFrame channel={null}>
+									<Outlet context={ctx} />
+								</PortalFrame>
+							}
+						>
+							{/* As routes.tsx mounts it: the index of an element-less verify. */}
+							<Route path="verify">
+								<Route index element={<ReceiptDeck />} />
 							</Route>
-						</Routes>
-					</MemoryRouter>
-				</I18nProvider>
-			</MantineProvider>
-		</QueryClientProvider>,
-	);
+						</Route>
+					</Routes>
+				</MemoryRouter>
+			</I18nProvider>
+		</MantineProvider>
+	</QueryClientProvider>
+);
+
+const renderDeck = (ctx: AudioOutletContext, fresh: boolean) => {
+	const client = new QueryClient({
+		defaultOptions: { queries: { retry: false } },
+	});
+	const result = render(tree(ctx, fresh, client));
+	return {
+		...result,
+		rerenderWith: (next: AudioOutletContext) =>
+			result.rerender(tree(next, fresh, client)),
+	};
+};
 
 beforeAll(() => {
 	i18n.load("en", {});
@@ -214,9 +241,13 @@ beforeEach(() => {
 		calls: [],
 		exists: false,
 		items: [],
+		noChunks: false,
+		offline: false,
 		seq: 0,
 		unlockAfter: 3,
 	});
+	localStorage.clear();
+	sessionStorage.clear();
 });
 
 afterEach(() => {
@@ -224,12 +255,9 @@ afterEach(() => {
 	vi.clearAllMocks();
 });
 
+/** The onboarding card's button: never locked. */
 const startChecking = async () => {
-	const button = await screen.findByTestId("portal-receipt-start-button");
-	await waitFor(() =>
-		expect((button as HTMLButtonElement).disabled).toBe(false),
-	);
-	fireEvent.click(button);
+	fireEvent.click(await screen.findByTestId("portal-receipt-start-button"));
 };
 
 it("enters fresh: flushes the audio, starts the receipt and writes every block", async () => {
@@ -241,7 +269,7 @@ it("enters fresh: flushes the audio, starts the receipt and writes every block",
 		expect.arrayContaining([
 			"start",
 			"generate title",
-			"generate summary:gems",
+			"generate summary",
 			"generate popcorns",
 		]),
 	);
@@ -281,7 +309,7 @@ it("on a reload reads the receipt and writes only the missing blocks", async () 
 	expect(ctx.flushAudio).not.toHaveBeenCalled();
 	expect(server.s.calls).not.toContain("start");
 	expect(server.s.calls).not.toContain("generate title");
-	expect(server.s.calls).toContain("generate summary:gems");
+	expect(server.s.calls).toContain("generate summary");
 });
 
 it("approves a card, moves on, and shows Finish once the receipt unlocks it", async () => {
@@ -328,7 +356,7 @@ it("holds Revise back when it is tapped as soon as the card appears", async () =
 
 it("opens on the done card when everything is already checked", async () => {
 	server.s.exists = true;
-	server.s.blocks = ["title", "summary:gems", "popcorns"];
+	server.s.blocks = ["title", "summary", "popcorns"];
 	server.s.items = [
 		{
 			...server.write.title[0],
@@ -376,4 +404,202 @@ it("redirects the old approve address to the deck", async () => {
 		(approve?.element as { props: { to: string; replace: boolean } }).props,
 	).toMatchObject({ replace: true, to: ".." });
 	expect(verify?.children?.find((r) => r.index)).toBeTruthy();
+});
+
+it("shows the onboarding card once per device", async () => {
+	renderDeck(outlet(), true);
+	expect(await screen.findByTestId("portal-receipt-instructions")).toBeTruthy();
+	await startChecking();
+	await screen.findByText("Market day");
+	expect(localStorage.getItem("portal_verify_onboarded")).toBe("true");
+	cleanup();
+
+	renderDeck(outlet(), true);
+	expect(await screen.findByText("Market day")).toBeTruthy();
+	expect(screen.queryByTestId("portal-receipt-instructions")).toBeNull();
+});
+
+it("waits for the first audio, then shows card 1 without a tap", async () => {
+	localStorage.setItem("portal_verify_onboarded", "true");
+	server.s.noChunks = true;
+	const ctx = outlet();
+	const { rerenderWith } = renderDeck(ctx, true);
+	expect(await screen.findByTestId("portal-receipt-needs-audio")).toBeTruthy();
+	expect(screen.queryByTestId("portal-receipt-error")).toBeNull();
+
+	server.s.noChunks = false;
+	rerenderWith({ ...ctx, chunksLanded: 1 });
+	expect(await screen.findByText("Market day")).toBeTruthy();
+	expect(screen.queryByTestId("portal-receipt-needs-audio")).toBeNull();
+	// Only the first run cut a chunk.
+	expect(ctx.flushAudio).toHaveBeenCalledTimes(1);
+});
+
+it("skips a card without telling the server, and Undo brings it back", async () => {
+	renderDeck(outlet(), true);
+	await startChecking();
+	await screen.findByText("Market day");
+	const undo = screen.getByTestId("portal-receipt-undo-button");
+	expect((undo as HTMLButtonElement).disabled).toBe(true);
+
+	fireEvent.click(screen.getByTestId("portal-receipt-skip-button"));
+	await screen.findByText("We spoke about the market.");
+	expect(
+		screen
+			.getByTestId("portal-receipt-rail")
+			.querySelector("[data-state=skipped]"),
+	).toBeTruthy();
+
+	fireEvent.click(screen.getByTestId("portal-receipt-undo-button"));
+	expect(await screen.findByText("Market day")).toBeTruthy();
+	expect(server.s.calls.filter((c) => c.startsWith("decide"))).toEqual([]);
+});
+
+it("undoes an approval: the card is back and pending is sent after the approval", async () => {
+	renderDeck(outlet(), true);
+	await startChecking();
+	await screen.findByText("Market day");
+	fireEvent.click(screen.getByTestId("portal-receipt-approve-button"));
+	await screen.findByText("We spoke about the market.");
+
+	fireEvent.click(screen.getByTestId("portal-receipt-undo-button"));
+	expect(await screen.findByText("Market day")).toBeTruthy();
+	await waitFor(() =>
+		expect(server.s.calls.filter((c) => c.startsWith("decide"))).toEqual([
+			"decide title approved",
+			"decide title pending",
+		]),
+	);
+	// The card it displaced comes next.
+	fireEvent.click(screen.getByTestId("portal-receipt-approve-button"));
+	expect(await screen.findByText("We spoke about the market.")).toBeTruthy();
+});
+
+it("leaves out a popcorn with the left button", async () => {
+	server.s.unlockAfter = 99;
+	renderDeck(outlet(), true);
+	await startChecking();
+	await screen.findByText("Market day");
+	fireEvent.click(screen.getByTestId("portal-receipt-approve-button"));
+	await screen.findByText("We spoke about the market.");
+	fireEvent.click(screen.getByTestId("portal-receipt-approve-button"));
+	await screen.findByText("More benches");
+	expect(screen.queryByTestId("portal-receipt-skip-button")).toBeNull();
+	fireEvent.click(screen.getByTestId("portal-receipt-leave-out-button"));
+	expect(await screen.findByTestId("portal-receipt-done")).toBeTruthy();
+	await waitFor(() => expect(server.s.calls).toContain("decide p1 dropped"));
+});
+
+it("explains a voice rewrite once, until Got it", async () => {
+	vi.useFakeTimers({ shouldAdvanceTime: true });
+	try {
+		// The rewrite runs until the test ends: the banner also goes when it lands.
+		vi.mocked(reviseReceiptItem).mockImplementationOnce(
+			() => new Promise(() => {}),
+		);
+		renderDeck(outlet(), true);
+		await startChecking();
+		await screen.findByText("Market day");
+		await act(async () => {
+			await vi.advanceTimersByTimeAsync(3000);
+		});
+		fireEvent.click(screen.getByTestId("portal-receipt-revise-button"));
+		const banner = await screen.findByTestId("portal-receipt-revise-explainer");
+		expect(banner.textContent).toContain("Rewriting Title in the background.");
+		fireEvent.click(screen.getByRole("button", { name: "Got it" }));
+		expect(screen.queryByTestId("portal-receipt-revise-explainer")).toBeNull();
+		expect(sessionStorage.getItem("portal_verify_revise_explained")).toBe("1");
+	} finally {
+		vi.useRealTimers();
+	}
+});
+
+it("keeps waiting for the first audio through a dropped connection", async () => {
+	localStorage.setItem("portal_verify_onboarded", "true");
+	server.s.noChunks = true;
+	const ctx = outlet();
+	const { rerenderWith } = renderDeck(ctx, true);
+	expect(await screen.findByTestId("portal-receipt-needs-audio")).toBeTruthy();
+
+	server.s.offline = true;
+	const tried = server.s.calls.length;
+	rerenderWith({ ...ctx, chunksLanded: 1 });
+	await waitFor(() => expect(server.s.calls.length).toBeGreaterThan(tried));
+	expect(screen.getByTestId("portal-receipt-needs-audio")).toBeTruthy();
+	expect(screen.queryByTestId("portal-receipt-error")).toBeNull();
+
+	server.s.offline = false;
+	server.s.noChunks = false;
+	rerenderWith({ ...ctx, chunksLanded: 2 });
+	expect(await screen.findByText("Market day")).toBeTruthy();
+	expect(screen.queryByTestId("portal-receipt-needs-audio")).toBeNull();
+});
+
+it("tries again every 8 seconds while recording, through a ticking recording time", async () => {
+	vi.useFakeTimers({ shouldAdvanceTime: true });
+	try {
+		localStorage.setItem("portal_verify_onboarded", "true");
+		server.s.noChunks = true;
+		const ctx = outlet();
+		const { rerenderWith } = renderDeck(ctx, true);
+		expect(
+			await screen.findByTestId("portal-receipt-needs-audio"),
+		).toBeTruthy();
+		server.s.noChunks = false;
+		// The recording screen renders once a second; the retry timer must not restart.
+		for (let second = 1; second <= 8; second++) {
+			rerenderWith({ ...ctx, recordingTime: 60 + second });
+			await act(async () => {
+				await vi.advanceTimersByTimeAsync(1000);
+			});
+		}
+		expect(await screen.findByText("Market day")).toBeTruthy();
+		expect(ctx.flushAudio).toHaveBeenCalledTimes(1);
+	} finally {
+		vi.useRealTimers();
+	}
+});
+
+it("shows a voice rewrite: the Updated tag, what changed, and who took part", async () => {
+	localStorage.setItem("portal_verify_onboarded", "true");
+	const stamp = "2026-12-03T10:00:00.000Z";
+	server.s.exists = true;
+	server.s.blocks = ["title", "summary", "popcorns"];
+	server.s.items = [
+		{ ...server.write.title[0], shown_at: stamp, status: "approved" },
+		{
+			...server.write.summary[0],
+			last_source: "voice_revise",
+			previous: { text: "- Benches\n- Market" },
+			shown_at: stamp,
+			text: "- Benches\n- Market on Sunday",
+		},
+		{
+			...server.base("demographics"),
+			block: "demographics",
+			rows: [
+				{ key: "age", label: "Age", value: "40" },
+				{ key: "place", label: "Place", value: "" },
+			],
+			shown_at: stamp,
+		},
+	];
+	server.s.seq = 5;
+	renderDeck(outlet(), false);
+
+	await screen.findByTestId("portal-receipt-card-summary");
+	expect(screen.getByText("Updated")).toBeTruthy();
+	fireEvent.click(screen.getByText("Show what changed (1 line)"));
+	const diff = screen.getByTestId("portal-receipt-diff");
+	expect(diff.textContent).toContain("Market on Sunday");
+	expect(screen.getByText("Hide what changed")).toBeTruthy();
+
+	fireEvent.click(screen.getByTestId("portal-receipt-approve-button"));
+	await screen.findByTestId("portal-receipt-card-demographics");
+	expect(screen.getByText("Not said yet")).toBeTruthy();
+	expect(
+		screen.getByText(
+			"Tell us out loud if you want to add or change any of these, then tap Revise.",
+		),
+	).toBeTruthy();
 });

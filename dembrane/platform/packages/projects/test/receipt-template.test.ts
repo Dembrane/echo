@@ -15,13 +15,13 @@ const valid = () => ({
 });
 
 describe("DEFAULT_RECEIPT_TEMPLATE", () => {
-  test("title, summary and popcorns on with every kind; who took part off", () => {
+  test("title and summary on; popcorns off with every kind listed; who took part off", () => {
     expect(DEFAULT_RECEIPT_TEMPLATE).toEqual({
       v: 1,
       title: { on: true, prompt: null },
       summary: { on: true },
       demographics: { on: false, fields: [] },
-      popcorns: { on: true, prompt: null, kinds: [...RECEIPT_KINDS] },
+      popcorns: { on: false, prompt: null, kinds: [...RECEIPT_KINDS] },
     });
   });
 });

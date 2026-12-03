@@ -18,10 +18,14 @@ export type ArtifactRow = typeof conversation_artifact.$inferSelect;
 export type TopicRow = typeof verification_topic.$inferSelect;
 export type TranslationRow = typeof translations.$inferSelect;
 
-/** What a receipt change asks for: the new receipt and, optionally, a conversation title. */
+/**
+ * What a receipt change asks for: the new receipt and, optionally, a conversation title to
+ * set, or the title to clear (only while the conversation still holds exactly that title).
+ */
 export interface ReceiptChange {
   readonly receipt: Receipt;
   readonly title?: string;
+  readonly untitle?: string;
 }
 
 /**
@@ -268,8 +272,8 @@ export function verifyStorage(db: Db) {
 
     /**
      * The one writer of a receipt. In one transaction: lock the row, run `fn` on its receipt,
-     * and write what it returns (sealReceipt), with a conversation title when it asks for
-     * one. `fn` is synchronous, so no model, budget or limit check runs under the lock. `fn`
+     * and write what it returns (sealReceipt), with a conversation title set or cleared
+     * when it asks for that. `fn` is synchronous, so no model, budget or limit check runs under the lock. `fn`
      * returning null writes nothing; a throw rolls back. Null when there is no receipt.
      */
     async mutateReceipt(
@@ -300,6 +304,14 @@ export function verifyStorage(db: Db) {
             .update(conversation)
             .set({ title: change.title, updated_at: now.toISOString() })
             .where(eq(conversation.id, conversationId));
+        else if (change.untitle !== undefined)
+          // A title a host typed in the meantime is not the receipt's to clear.
+          await tx
+            .update(conversation)
+            .set({ title: null, updated_at: now.toISOString() })
+            .where(
+              and(eq(conversation.id, conversationId), eq(conversation.title, change.untitle)),
+            );
         return { row: written ?? row, changed: true };
       });
     },

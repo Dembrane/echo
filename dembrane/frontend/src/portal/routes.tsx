@@ -8,10 +8,6 @@ import { ParticipantErrorPage } from "./layout/ParticipantErrorPage";
 import { ParticipantLayout } from "./layout/ParticipantLayout";
 import { ParticipantStartRoute } from "./routes/ParticipantStart";
 
-const RefineSelection = createLazyNamedRoute(
-	() => openLaterScreen("refine"),
-	"RefineSelection",
-);
 const ReceiptDeck = createLazyNamedRoute(
 	() => openLaterScreen("receiptDeck"),
 	"ReceiptDeck",
@@ -23,6 +19,10 @@ const ParticipantPostConversation = createLazyNamedRoute(
 const ParticipantReport = createLazyNamedRoute(
 	() => import("./routes/ParticipantReport"),
 	"ParticipantReport",
+);
+const ParticipantSharedReceipt = createLazyNamedRoute(
+	() => import("./routes/ParticipantSharedReceipt"),
+	"ParticipantSharedReceipt",
 );
 const ProjectUnsubscribe = createLazyNamedRoute(
 	() => import("./routes/ProjectUnsubscribe"),
@@ -56,11 +56,17 @@ export const participantRoutes: RouteObject[] = [
 			{
 				children: [
 					{
+						// Pathless: stays mounted across Listen and Explore, so a reply keeps streaming
+						// while the lens changes.
+						children: [
+							{ element: null, index: true },
+							{ element: null, path: "explore" },
+						],
 						element: <ParticipantConversationAudioContent />,
-						index: true,
 					},
 					{
-						element: <RefineSelection />,
+						// The retired refine screen's address, from portal bundles and bookmarks.
+						element: <Navigate to=".." replace />,
 						path: "refine",
 					},
 					{
@@ -92,6 +98,11 @@ export const participantRoutes: RouteObject[] = [
 			{
 				element: <ParticipantReport />,
 				path: "report",
+			},
+			{
+				// A read-only receipt behind a share link; the token is in `?k=`, never the path.
+				element: <ParticipantSharedReceipt />,
+				path: "receipt",
 			},
 			{
 				element: <ProjectUnsubscribe />,

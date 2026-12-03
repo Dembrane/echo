@@ -197,7 +197,7 @@ run("verify and the AI budget", () => {
     await sql`update free_usage set amount = ${LIMIT} where amount = ${LIMIT - 1}`;
     invalidateFreeLimits();
     takeUnscopedFakeCalls();
-    await expectUnavailable(await receipt(conversation, "/blocks/summary:agreements/generate"));
+    await expectUnavailable(await receipt(conversation, "/blocks/summary/generate"));
     await sql`insert into conversation_chunk (id, conversation_id, transcript, timestamp)
       values (${newId()}, ${conversation}, 'And shade.', now())`;
     const refresh = await receipt(conversation, "/blocks/title/generate");

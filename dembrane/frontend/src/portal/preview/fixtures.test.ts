@@ -5,6 +5,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { portalDefaults } from "@/components/project/portal-editor/portalForm";
 import { buildPreviewMessage } from "@/components/project/portal-editor/preview/buildPreviewMessage";
 import { apiNoAuth, initiateConversation, type ReceiptView } from "@/lib/api";
+import { DEFAULT_RECEIPT_TEMPLATE } from "@/lib/receiptTemplate";
 import {
 	answerRequests,
 	PREVIEW_CONVERSATION_ID,
@@ -36,6 +37,11 @@ const seeded = (screen: "verify-deck" | "finish" = "verify-deck") => {
 				"agreements",
 			]),
 			is_verify_enabled: true,
+			// Popcorns are off by default; the edit below is of a popcorn.
+			receipt_template: {
+				...DEFAULT_RECEIPT_TEMPLATE,
+				popcorns: { ...DEFAULT_RECEIPT_TEMPLATE.popcorns, on: true },
+			},
 		},
 	});
 	seedPreview(client, "p1", message);
@@ -111,6 +117,31 @@ describe("answerRequests", () => {
 		await expect(
 			apiNoAuth.post(`${path}/items/title/revise`, {}),
 		).rejects.toThrow("sends nothing");
+	});
+
+	it("unlocks Finish once min(3, cards) are decided, an undo included", async () => {
+		const client = seeded();
+		undo = answerRequests(client, "p1");
+		const path = `/verify/receipt/${PREVIEW_CONVERSATION_ID}`;
+		// The deck keeps each answer in the cache, as here.
+		const decide = async (id: string, status: string) => {
+			const view = (await apiNoAuth.post(`${path}/items/${id}/decision`, {
+				rev: 1,
+				status,
+			})) as ReceiptView;
+			client.setQueryData(["verify", "receipt", PREVIEW_CONVERSATION_ID], view);
+			return view;
+		};
+		await decide("title", "approved");
+		// Undo: back to pending, no wording changed.
+		const undone = await decide("title", "pending");
+		expect(undone.items.find((i) => i.id === "title")).toMatchObject({
+			decided_at: null,
+			status: "pending",
+		});
+		await decide("title", "dropped");
+		expect((await decide("summary", "approved")).finish_unlocked).toBe(false);
+		expect((await decide("p1", "dropped")).finish_unlocked).toBe(true);
 	});
 
 	it("has no receipt while Verify is off", () => {

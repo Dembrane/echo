@@ -86,22 +86,12 @@ const BLOCK_OF: Partial<Record<PreviewHighlight, ReceiptItemView["block"]>> = {
 	"verify-who": "demographics",
 };
 
-/** The receipt's plan: the cards the host switched on, a summary per chosen topic. */
-export function previewPlan({
-	project,
-	topics,
-}: PreviewMessage): ReceiptPlanEntry[] {
+/** The receipt's plan: the cards the host switched on, one summary the chosen topics steer. */
+export function previewPlan({ project }: PreviewMessage): ReceiptPlanEntry[] {
 	const r = project.receipt_template;
 	return [
 		...(r.title.on ? [{ block: "title" as const, id: "title" }] : []),
-		...(r.summary.on
-			? topics.map((topic) => ({
-					block: "summary" as const,
-					id: `summary:${topic.key}`,
-					label: topic.label,
-					topic_key: topic.key,
-				}))
-			: []),
+		...(r.summary.on ? [{ block: "summary" as const, id: "summary" }] : []),
 		...(r.demographics.on && r.demographics.fields.length
 			? [{ block: "demographics" as const, id: "demographics" }]
 			: []),
@@ -117,14 +107,10 @@ export function previewPlan({
  * one on screen. On the thank-you screen every card is already checked, in deck order.
  */
 export function previewReceipt(message: PreviewMessage): ReceiptView {
-	const { project, topics, verify, highlight, screen } = message;
+	const { project, verify, highlight, screen } = message;
 	const checked = screen === "finish";
 	const r = project.receipt_template;
 	const plan = previewPlan(message);
-	// The example or tried result goes on its own topic's card, else on the first.
-	const exampleKey = topics.some((topic) => topic.key === verify?.key)
-		? verify?.key
-		: topics[0]?.key;
 	const at = new Date().toISOString();
 	const base = {
 		decided_at: checked ? at : null,
@@ -146,24 +132,18 @@ export function previewReceipt(message: PreviewMessage): ReceiptView {
 						text: t`Buses for the north`,
 					},
 				];
-			case "summary": {
-				const key = entry.topic_key ?? "";
-				const label = entry.label ?? key;
-				const text =
-					verify && key === exampleKey
-						? verify.text
-						: t`What the group said about ${label}.`;
+			case "summary":
+				// The example or the tried result.
 				return [
 					{
 						...base,
 						block: "summary",
-						id: entry.id,
-						label,
-						text,
-						topic_key: key,
+						id: "summary",
+						label: t`Summary`,
+						text: verify?.text ?? "",
+						topic_key: "",
 					},
 				];
-			}
 			case "demographics":
 				return [
 					{
@@ -201,14 +181,20 @@ export function previewReceipt(message: PreviewMessage): ReceiptView {
 		finish_unlocked: checked,
 		items,
 		landscape_status: null,
+		markdown: "",
 		plan,
 		seq: 1,
+		share_token: "preview",
 		title_max: 60,
 		upgrade: { due: false, state: null },
 	};
 }
 
-/** A write to the made-up receipt: the change applied, `seq` one higher, nothing sent. */
+/**
+ * A write to the made-up receipt: the change applied, `seq` one higher, nothing sent.
+ * Finish unlocks as on the server: three approvals, or min(3, cards) decided (every block
+ * of the made-up receipt is written).
+ */
 function writeReceipt(
 	view: ReceiptView,
 	itemId: string,
@@ -216,11 +202,13 @@ function writeReceipt(
 ): ReceiptView {
 	const items = view.items.map((i) => (i.id === itemId ? change(i) : i));
 	const approved = items.filter((i) => i.status === "approved").length;
-	const pending = items.some((i) => i.status === "pending");
+	const decided = items.filter((i) => i.status !== "pending").length;
 	return {
 		...view,
 		finish_unlocked:
-			view.finish_unlocked || approved >= 3 || (!pending && items.length > 0),
+			view.finish_unlocked ||
+			approved >= 3 ||
+			(items.length > 0 && decided >= Math.min(3, items.length)),
 		items,
 		seq: view.seq + 1,
 	};

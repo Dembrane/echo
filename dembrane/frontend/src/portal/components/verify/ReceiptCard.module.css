@@ -1,0 +1,97 @@
+/* One card on the deck's stage. useCardGestures writes the drag's transform on
+ * it and sets data-dragging and data-intent; this file draws the rest. Tokens
+ * only. */
+
+.card {
+	/* The tint reaches past the text, which keeps the stage's edge. */
+	margin-inline: calc(var(--mantine-spacing-sm) * -1);
+	padding-inline: var(--mantine-spacing-sm);
+	transition:
+		transform 220ms ease-out,
+		background-color 120ms ease-out;
+}
+
+.card[data-dragging] {
+	transition: background-color 120ms ease-out;
+	user-select: none;
+}
+
+.card[data-intent="right"] {
+	background-color: var(--app-success-tint);
+}
+.card[data-intent="left"] {
+	background-color: var(--app-danger-tint);
+}
+.card[data-intent="up"] {
+	background-color: var(--app-action-tint);
+}
+.card[data-intent="down"] {
+	box-shadow: inset 0 0 0 var(--app-stroke, 1px) var(--app-rule-color);
+}
+
+.stamp {
+	color: var(--app-muted);
+}
+.card[data-intent="right"] .stamp {
+	color: var(--app-success);
+}
+.card[data-intent="left"] .stamp {
+	color: var(--app-danger);
+}
+.card[data-intent="up"] .stamp {
+	color: var(--app-action);
+}
+
+/* A popcorn's phrase, marked like a highlighter across its lines. */
+.marker {
+	background-color: var(--app-success-tint);
+	box-decoration-break: clone;
+	-webkit-box-decoration-break: clone;
+}
+
+/* A line the rewrite added, in "Show what changed". */
+.added {
+	background-color: var(--app-success-tint);
+}
+
+/* The first card after "Start checking" shows the three moves once. */
+.demo {
+	animation: compass-demo 3.2s ease-in-out 0.4s 1 both;
+}
+
+@keyframes compass-demo {
+	0%,
+	100% {
+		transform: none;
+	}
+	12% {
+		transform: translateX(28px) rotate(0.84deg);
+	}
+	24%,
+	30% {
+		transform: none;
+	}
+	42% {
+		transform: translateY(-24px);
+	}
+	54%,
+	60% {
+		transform: none;
+	}
+	72% {
+		transform: translateX(-22px) rotate(-0.66deg);
+	}
+	84% {
+		transform: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.card,
+	.card[data-dragging] {
+		transition: none;
+	}
+	.demo {
+		animation: none;
+	}
+}

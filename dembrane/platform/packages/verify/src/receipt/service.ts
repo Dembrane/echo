@@ -6,8 +6,15 @@
  */
 import { popcornShared } from "@dembrane/analysis";
 import { requirePortalAi } from "@dembrane/conversations";
-import { BadRequestError, NotFoundError, newId, PlatformError, StatusError } from "@dembrane/core";
-import { translator } from "@dembrane/i18n";
+import {
+  BadRequestError,
+  ForbiddenError,
+  NotFoundError,
+  newId,
+  PlatformError,
+  StatusError,
+} from "@dembrane/core";
+import { resolveLocale, translator } from "@dembrane/i18n";
 import { isoTimestamp } from "@dembrane/legacy-shape";
 import { type ModelGroup, modelErrorShape } from "@dembrane/llm";
 import { withPayer } from "@dembrane/observability";
@@ -24,6 +31,7 @@ import {
   redactEdit,
   referenceVars,
   selected,
+  type TopicView,
   time,
   topicPromptOf,
   topicsFor,
@@ -52,16 +60,20 @@ import {
   type ReceiptItem,
   type ReceiptKind,
   type ReceiptView,
+  releaseSeen,
   resolvePlan,
   revisingNow,
+  type SharedReceiptView,
   type Snapshot,
   sameSnapshot,
   shapePhrase,
   shapeReceiptPopcorns,
   shapeTitle,
   snapshotOf,
+  stripFence,
   TEXT_MIN_CHARS,
   TITLE_MAX,
+  toSharedView,
   toView,
   UPGRADE_STALE_MS,
   upgradeDue,
@@ -78,6 +90,7 @@ export const RECEIPT_GENERATE_LIMIT = perConversation("verify.receipt_generate",
 export const RECEIPT_UPGRADE_LIMIT = perConversation("verify.receipt_upgrade", 4);
 export const RECEIPT_REVISE_LIMIT = perConversation("verify.receipt_revise", 40);
 export const RECEIPT_EDIT_REDACTION_LIMIT = perConversation("verify.receipt_edit_redaction", 40);
+export const RECEIPT_SHARED_READ_LIMIT = perConversation("verify.receipt_shared_read", 120);
 
 /** Audio parts are the newest chunks with a path and no transcript, at most this many. */
 const AUDIO_CHUNKS_MAX = 6;
@@ -105,8 +118,21 @@ async function open(ctx: ReceiptCtx, conversationId: string, token: string | und
   return verifiableConversation(ctx, conversationId, token);
 }
 
-const viewOf = (row: ArtifactRow, conv: Conversation, now: Date): ReceiptView =>
-  toView(
+/** The view the recording device gets: the receipt, its read-only share token and its markdown. */
+export interface OwnerReceiptView extends ReceiptView {
+  /** Opens GET /api/verify/receipt/shared for anyone it is handed to. */
+  share_token: string;
+  /** The approved markdown, as stored. */
+  markdown: string;
+}
+
+const viewOf = (
+  ctx: Pick<ReceiptCtx, "d">,
+  row: ArtifactRow,
+  conv: Conversation,
+  now: Date,
+): OwnerReceiptView => ({
+  ...toView(
     row.receipt as Receipt,
     {
       artifactId: row.id,
@@ -114,7 +140,10 @@ const viewOf = (row: ArtifactRow, conv: Conversation, now: Date): ReceiptView =>
       landscapeStatus: conv.landscape_status ?? null,
     },
     now,
-  );
+  ),
+  share_token: ctx.d.tokens.issueShare(conv.id),
+  markdown: row.content ?? "",
+});
 
 async function existing(ctx: ReceiptCtx, conversationId: string) {
   const row = await ctx.store.receipt(conversationId);
@@ -163,17 +192,25 @@ function findItem(receipt: Receipt, itemId: string) {
   return { item, index };
 }
 
+/**
+ * The change that puts `next` at `index`. With `previous` (the item before a decision, an
+ * edit or a rewrite), `conversation.title` follows the receipt title: set while the title is
+ * approved, cleared when it stops being approved. Writes without `previous` leave it alone.
+ */
 function withItem(
   receipt: Receipt,
   index: number,
-  item: ReceiptItem,
-  title?: string,
+  next: ReceiptItem,
+  previous?: ReceiptItem,
 ): ReceiptChange {
   const items = [...receipt.items];
-  items[index] = item;
-  return title === undefined
-    ? { receipt: { ...receipt, items } }
-    : { receipt: { ...receipt, items }, title };
+  items[index] = next;
+  const change = { receipt: { ...receipt, items } };
+  if (!previous) return change;
+  const title = titleOf(next);
+  if (title !== undefined) return { ...change, title };
+  const untitle = titleOf(previous);
+  return untitle === undefined ? change : { ...change, untitle };
 }
 
 /** The conversation title a write carries: the title item's text while it is approved. */
@@ -217,12 +254,49 @@ export function settleStale(receipt: Receipt, now: Date): Receipt | null {
 
 // ── prompts ──────────────────────────────────────────────────────────
 
+/** One topic that steers the summary: its label and its prompt in the project language. */
+export interface SummaryFocus {
+  readonly label: string;
+  readonly prompt: string;
+}
+
+/** The named topics as summary focus, in the order named. A key with no topic is left out. */
+export function focusOf(
+  topics: readonly TopicView[],
+  keys: readonly string[],
+  language: string | null,
+): SummaryFocus[] {
+  const locale = resolveLocale(language);
+  return keys.flatMap((key) => {
+    const topic = topics.find((t) => t.key === key);
+    if (!topic) return [];
+    const label = topic.translations[locale]?.label || topic.translations["en-US"]?.label || key;
+    return [{ label, prompt: topicPromptOf(topic, language) }];
+  });
+}
+
+/**
+ * The topics that steer the summary: the project's selection, in selection order, or only
+ * `only` (a "summary:<topic_key>" entry of a receipt created before v2).
+ */
+async function summaryFocus(
+  ctx: ReceiptCtx,
+  project: Pick<Project, "id" | "language" | "selected_verification_key_list">,
+  only?: string,
+): Promise<SummaryFocus[]> {
+  const topics = await topicsFor(ctx, project.id);
+  const keys = only ? [only] : selected(project.selected_verification_key_list, topics);
+  return focusOf(topics, keys, project.language);
+}
+
 export interface BlockPromptInput {
   readonly project: VerifyProject;
   readonly block: PlanEntry["block"];
   readonly tier: "fast" | "pro";
-  /** The topic's prompt, or the host's title or popcorn prompt, or empty. */
+  /** The host's title or popcorn prompt, or empty. */
   readonly prompt: string;
+  /** Summary only: the topics that steer it. */
+  readonly focus?: readonly SummaryFocus[];
   readonly kinds: readonly ReceiptKind[];
   readonly fields: readonly { key: string; label: string }[];
   /** Popcorns on the receipt: checked or on screen, and drafts the pass may improve. */
@@ -237,6 +311,7 @@ export function receiptBlockSystem(i: BlockPromptInput): string {
     block: i.block,
     tier: i.tier,
     prompt: i.prompt,
+    focus: (i.focus ?? []).map((f) => ({ label: f.label, prompt: f.prompt })),
     kinds: [...i.kinds],
     fields: i.fields.map((f) => ({ key: f.key, label: f.label })),
     locked: i.locked.map((p) => ({ id: p.id, phrase: p.phrase })),
@@ -336,41 +411,44 @@ const fastGroup = (audio: readonly unknown[]): ModelGroup =>
 const newestAudio = (chunks: Chunk[]) => audioChunks(chunks, null).slice(-AUDIO_CHUNKS_MAX);
 
 /**
- * A summary card on the fast tier. The live pass and the portal editor's "Try it" both
- * write theirs here, so a host sees what a summary card will say.
+ * The summary card on the fast tier, steered by `focus`. The live pass and the portal
+ * editor's "Try it" both write theirs here, so a host sees what the summary will say.
  */
 export async function writeSummaryCard(
   ctx: { readonly d: Pick<VerifyDeps, "models" | "logger" | "audio" | "audioUrls"> },
   i: {
     project: VerifyProject;
-    topicPrompt: string;
+    focus: readonly SummaryFocus[];
     transcript: string;
     audio?: Chunk[];
   },
 ): Promise<string> {
   const audio = i.audio ?? [];
-  const text = await complete(ctx, {
-    system: receiptBlockSystem({
-      project: i.project,
-      block: "summary",
-      tier: "fast",
-      prompt: i.topicPrompt,
-      kinds: [],
-      fields: [],
-      locked: [],
-      open: [],
+  const text = stripFence(
+    await complete(ctx, {
+      system: receiptBlockSystem({
+        project: i.project,
+        block: "summary",
+        tier: "fast",
+        prompt: "",
+        focus: i.focus,
+        kinds: [],
+        fields: [],
+        locked: [],
+        open: [],
+      }),
+      content: [
+        { type: "text", text: receiptBlockText(i.transcript, audio) },
+        ...(await audioParts(ctx, audio)),
+      ],
+      failure: "Failed to generate verification artifact",
+      language: i.project.language || "en",
+      group: fastGroup(audio),
+      thinking: 0,
     }),
-    content: [
-      { type: "text", text: receiptBlockText(i.transcript, audio) },
-      ...(await audioParts(ctx, audio)),
-    ],
-    failure: "Failed to generate verification artifact",
-    language: i.project.language || "en",
-    group: fastGroup(audio),
-    thinking: 0,
-  });
-  if (!text.trim()) throw generationFailed();
-  return text.trim();
+  );
+  if (!text) throw generationFailed();
+  return text;
 }
 
 // ── start and read ───────────────────────────────────────────────────
@@ -380,18 +458,12 @@ export async function startReceipt(ctx: ReceiptCtx, conversationId: string, toke
   const { conversation: conv, project } = await open(ctx, conversationId, token);
   const now = ctx.d.now();
   const found = await ctx.store.receipt(conversationId);
-  if (found?.receipt) return viewOf(found, conv, now);
+  if (found?.receipt) return viewOf(ctx, found, conv, now);
   const chunks = await ctx.store.chunks(conversationId);
   if (!chunks.length) throw noChunks();
   await requirePortalAi(ctx.d.db, project.id, now);
   const template = resolveReceiptTemplate(project.receipt_template);
-  const topics = await topicsFor(ctx, project.id);
-  const plan = resolvePlan(
-    template,
-    topics,
-    selected(project.selected_verification_key_list, topics),
-    project.language,
-  );
+  const plan = resolvePlan(template);
   const receipt: Receipt = {
     v: 1,
     seq: 1,
@@ -404,7 +476,7 @@ export async function startReceipt(ctx: ReceiptCtx, conversationId: string, toke
     items: [],
   };
   const row = await ctx.store.createReceipt({ id: newId(), conversationId, receipt, now });
-  return viewOf(row, conv, now);
+  return viewOf(ctx, row, conv, now);
 }
 
 /** GET: the view, or 404. Clears what went stale, once (settleStale). */
@@ -418,7 +490,47 @@ export async function getReceipt(ctx: ReceiptCtx, conversationId: string, token?
     });
     receipt = row.receipt as Receipt;
   }
-  return viewOf(row, conv, ctx.d.now());
+  return viewOf(ctx, row, conv, ctx.d.now());
+}
+
+/**
+ * GET shared: the read-only receipt a share token opens, without a participant token.
+ * Approved cards only, no who took part, no ids, revisions or history. The token must
+ * belong to a conversation of `projectId`, the project in the link. Every refusal of the
+ * token, the project, the conversation or the receipt is the same 404, so a token tells
+ * nothing; only a project with Verify off answers 403, and too many reads 429.
+ */
+export async function getSharedReceipt(
+  ctx: ReceiptCtx,
+  token: string | undefined,
+  projectId: string | undefined,
+): Promise<SharedReceiptView> {
+  const notFound = () => new NotFoundError("verify.receipt_not_found");
+  const conversationId = token ? ctx.d.tokens.readShare(token) : null;
+  if (!conversationId) throw notFound();
+  await ctx.d.limiter.check(RECEIPT_SHARED_READ_LIMIT, conversationId);
+  const found = await ctx.store.conversation(conversationId);
+  const project = found?.project;
+  if (
+    !found ||
+    found.conversation.deleted_at ||
+    !project ||
+    project.deleted_at ||
+    !projectId ||
+    found.conversation.project_id !== projectId
+  )
+    throw notFound();
+  if (!project.is_verify_enabled) throw new ForbiddenError("verify.not_enabled");
+  const row = await ctx.store.receipt(conversationId);
+  if (!row?.receipt) throw notFound();
+  const view = toSharedView(
+    row.receipt as Receipt,
+    { approvedAt: iso(row.approved_at) },
+    project,
+    translator(project.language),
+  );
+  if (!view.items.length) throw notFound();
+  return view;
 }
 
 // ── the fast pass ────────────────────────────────────────────────────
@@ -500,16 +612,19 @@ async function writeBlock(
     }
     case "summary": {
       const key = entry.topic_key ?? "";
-      const topic = (await topicsFor(ctx, project.id)).find((t) => t.key === key);
       const text = await writeSummaryCard(ctx, {
         project,
-        topicPrompt: topic ? topicPromptOf(topic, project.language) : "",
+        focus: await summaryFocus(ctx, project, key || undefined),
         transcript,
         audio: newestAudio(chunks),
       });
-      const label = entry.label || key;
+      const label = entry.label || translator(project.language)("verify.receipt.summary");
       return (r, now) =>
-        mergeSingle(r, newSummaryItem(key, label, text, "ai_fast", now.toISOString()), now);
+        mergeSingle(
+          r,
+          newSummaryItem(entry.id, key, label, text, "ai_fast", now.toISOString()),
+          now,
+        );
     }
     case "demographics": {
       const fields = template.demographics.fields;
@@ -558,20 +673,23 @@ export async function generateBlock(
   token?: string,
 ) {
   const { conversation: conv, project } = await open(ctx, conversationId, token);
-  const { row, receipt } = await existing(ctx, conversationId);
-  const entry = receipt.plan.find((e) => e.id === blockId);
+  const { row, receipt: stored } = await existing(ctx, conversationId);
+  const entry = stored.plan.find((e) => e.id === blockId);
   if (!entry) throw new NotFoundError("verify.receipt_block_unknown");
   const now = ctx.d.now();
-  const unchanged = () => viewOf(row, conv, now);
+  const unchanged = () => viewOf(ctx, row, conv, now);
 
   const chunks = await ctx.store.chunks(conversationId);
   const last = chunks.at(-1);
   const newest = last ? (iso(last.timestamp) as string) : null;
   const newestMs = newest ? time(newest) : null;
+  const first = !(entry.id in stored.blocks);
+  // A refresh may rewrite a card that was seen but not decided (2.12). nothingToWrite tests
+  // the 20 s first, so under it nothing is written, released or not.
+  const receipt = first ? stored : releaseSeen(stored, entry.id);
   if (nothingToWrite(receipt, entry, newestMs)) return unchanged();
   if (!transcriptText(chunks) && !audioChunks(chunks, null).length) throw noChunks();
 
-  const first = !(entry.id in receipt.blocks);
   try {
     await requirePortalAi(ctx.d.db, project.id, now);
     await ctx.d.limiter.check(RECEIPT_GENERATE_LIMIT, conversationId);
@@ -596,7 +714,7 @@ export async function generateBlock(
     const priorMs = prior ? time(prior.last_chunk_at) : null;
     // A pass that read the same audio or newer landed first: this one is older.
     if (prior && priorMs !== null && newestMs !== null && priorMs >= newestMs) return null;
-    const merged = merge(r, at);
+    const merged = merge(prior ? releaseSeen(r, entry.id) : r, at);
     return {
       receipt: {
         ...merged,
@@ -604,7 +722,7 @@ export async function generateBlock(
       },
     };
   });
-  return viewOf(written, conv, ctx.d.now());
+  return viewOf(ctx, written, conv, ctx.d.now());
 }
 
 // ── the popcorn upgrade ──────────────────────────────────────────────
@@ -654,7 +772,7 @@ export async function upgradePopcorns(ctx: ReceiptCtx, conversationId: string, t
   const { conversation: conv, project } = await open(ctx, conversationId, token);
   const { row, receipt } = await existing(ctx, conversationId);
   const now = ctx.d.now();
-  if (!upgradeDue(receipt, now)) return viewOf(row, conv, now);
+  if (!upgradeDue(receipt, now)) return viewOf(ctx, row, conv, now);
 
   const reason = await skipReason(ctx, conv, project, receipt, now);
   if (reason) {
@@ -675,7 +793,7 @@ export async function upgradePopcorns(ctx: ReceiptCtx, conversationId: string, t
         },
       };
     });
-    return viewOf(written, conv, ctx.d.now());
+    return viewOf(ctx, written, conv, ctx.d.now());
   }
 
   const won: { claim?: Claim; receipt?: Receipt } = {};
@@ -696,7 +814,7 @@ export async function upgradePopcorns(ctx: ReceiptCtx, conversationId: string, t
   });
   const claim = won.claim;
   const claimed = won.receipt;
-  if (!claim || !claimed) return viewOf(afterClaim, conv, ctx.d.now());
+  if (!claim || !claimed) return viewOf(ctx, afterClaim, conv, ctx.d.now());
 
   const finish = (fn: (r: Receipt, at: Date) => Receipt) =>
     mutate(ctx, conversationId, project, (r, at) =>
@@ -722,7 +840,7 @@ export async function upgradePopcorns(ctx: ReceiptCtx, conversationId: string, t
   } catch (err) {
     if (!(err instanceof PlatformError && err.status === 429)) throw err;
     const written = await finish((r, at) => ended(r, at, "skipped", "rate_limited"));
-    return viewOf(written, conv, ctx.d.now());
+    return viewOf(ctx, written, conv, ctx.d.now());
   }
 
   let candidates: ReturnType<typeof shapeReceiptPopcorns>;
@@ -737,20 +855,20 @@ export async function upgradePopcorns(ctx: ReceiptCtx, conversationId: string, t
       "receipt popcorn upgrade failed",
     );
     const written = await finish((r, at) => ended(r, at, "failed", "model_failed"));
-    return viewOf(written, conv, ctx.d.now());
+    return viewOf(ctx, written, conv, ctx.d.now());
   }
 
   // The receipt page must not change under a participant who finished meanwhile.
   const again = await ctx.store.conversation(conversationId);
   if (!again || again.conversation.is_finished) {
     const written = await finish((r, at) => ended(r, at, "skipped", "finished"));
-    return viewOf(written, conv, ctx.d.now());
+    return viewOf(ctx, written, conv, ctx.d.now());
   }
   // isTouched is tested here, on the row as it is now, not on what the model was shown.
   const written = await finish((r, at) =>
     ended(mergePopcorns(r, candidates, "ai_pro", at), at, "done"),
   );
-  return viewOf(written, conv, ctx.d.now());
+  return viewOf(ctx, written, conv, ctx.d.now());
 }
 
 /** The pro pass reads no chunk newer than the fast pass it belongs to. */
@@ -813,7 +931,7 @@ export async function markSeen(
     });
     return changed ? { receipt: { ...r, items } } : null;
   });
-  return viewOf(row, conv, ctx.d.now());
+  return viewOf(ctx, row, conv, ctx.d.now());
 }
 
 /** POST items/:item_id/decision: approve, drop or put back, on the wording the participant saw. */
@@ -835,9 +953,9 @@ export async function decideItem(
       decided_at: body.status === "pending" ? null : stamp,
       shown_at: item.shown_at ?? stamp,
     };
-    return withItem(r, index, next, titleOf(next));
+    return withItem(r, index, next, item);
   });
-  return viewOf(row, conv, ctx.d.now());
+  return viewOf(ctx, row, conv, ctx.d.now());
 }
 
 // ── typed edit ───────────────────────────────────────────────────────
@@ -936,9 +1054,9 @@ export async function editItem(
       : applyVersion(current, "manual_edit", snapshot as never, stamp);
     next = { ...next, shown_at: next.shown_at ?? stamp };
     if (body.approve) next = { ...next, status: "approved", decided_at: stamp };
-    return withItem(r, index, next, titleOf(next));
+    return withItem(r, index, next, current);
   });
-  return viewOf(row, conv, ctx.d.now());
+  return viewOf(ctx, row, conv, ctx.d.now());
 }
 
 // ── voice rewrite ────────────────────────────────────────────────────
@@ -1024,7 +1142,7 @@ async function rewrite(
       return { text };
     }
     case "summary": {
-      const text = (await complete(ctx, request)).trim();
+      const text = stripFence(await complete(ctx, request));
       if (!text) throw generationFailed("Failed to revise verification artifact");
       return { text };
     }
@@ -1074,7 +1192,7 @@ export async function reviseItem(
   });
   const lockedAt = lock.at;
   const lockedItem = lock.item;
-  if (!lockedAt || !lockedItem) return viewOf(locked, conv, ctx.d.now());
+  if (!lockedAt || !lockedItem) return viewOf(ctx, locked, conv, ctx.d.now());
 
   const release = () =>
     mutate(ctx, conversationId, project, (r) => {
@@ -1113,8 +1231,8 @@ export async function reviseItem(
       decided_at: null,
       revising_at: null,
     };
-    return withItem(r, index, next);
+    return withItem(r, index, next, item);
   });
   if (outcome.conflict) throw itemChanged();
-  return viewOf(row, conv, ctx.d.now());
+  return viewOf(ctx, row, conv, ctx.d.now());
 }

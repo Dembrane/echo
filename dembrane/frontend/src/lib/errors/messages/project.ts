@@ -119,7 +119,7 @@ export const project = {
 	"project.receipt_template_invalid": msg({
 		id: "error.project.receipt_template_invalid",
 		message:
-			"Check the receipt settings. Turn on at least one part, add a field to Who took part, and pick a kind of moment.",
+			"Check the receipt settings. Turn on at least one part, add a field to Who took part, and pick a kind of popcorn.",
 	}),
 	"project.setup_suggestions_unavailable": msg({
 		id: "error.project.setup_suggestions_unavailable",

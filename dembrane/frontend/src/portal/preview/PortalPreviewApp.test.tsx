@@ -57,7 +57,6 @@ vi.mock("./PreviewScreens", async () => {
 			<div data-testid={`screen-onboarding-${card}`} />
 		),
 		RecordingScreen: screen("recording"),
-		RefineScreen: screen("refine"),
 		VerifyDeckContext: createContext({ key: "", open: false }),
 		VerifyDeckScreen: () => <Outlet />,
 	};

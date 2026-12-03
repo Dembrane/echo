@@ -8,11 +8,18 @@ import { AudioUrls, ParticipantTokens } from "@dembrane/conversations";
 import { createDb, migrate } from "@dembrane/db";
 import { fakeModels } from "@dembrane/llm";
 import { createLogger, withPayer } from "@dembrane/observability";
+import { DEFAULT_RECEIPT_TEMPLATE } from "@dembrane/projects";
 import { MemoryRateCounter, RateLimiter } from "@dembrane/ratelimit";
 import { FilesystemStorage } from "@dembrane/storage";
 import postgres from "postgres";
 import { verifyRoutes } from "../src";
 import { seedDefaultTopics } from "../src/defaults";
+
+/** The default receipt template with popcorns on: the failing-pass test asks for popcorns. */
+const POPCORNS_ON = {
+  ...DEFAULT_RECEIPT_TEMPLATE,
+  popcorns: { ...DEFAULT_RECEIPT_TEMPLATE.popcorns, on: true },
+};
 
 /**
  * ECHO-1052: the participant's email (and name) never reach the model in Verify, in
@@ -60,9 +67,10 @@ run("verify prompt privacy", () => {
     await seedDefaultTopics(database.db);
     sql = postgres(url, { max: 1, onnotice: () => {} });
     await sql`insert into project (id, name, language, is_conversation_allowed, is_verify_enabled,
-        context, default_conversation_transcript_prompt, template_key)
+        context, default_conversation_transcript_prompt, template_key, receipt_template)
       values (${project}, 'Benches for Lindenwijk', 'en', true, true,
-        'A neighbourhood session about public seating.', 'Lindenpad, Lindenwijk, Lindenpad', 'event')`;
+        'A neighbourhood session about public seating.', 'Lindenpad, Lindenwijk, Lindenpad', 'event',
+        ${sql.json(POPCORNS_ON as never)})`;
     await sql`insert into conversation (id, project_id, participant_name, participant_email)
       values (${conversation}, ${project}, ${NAME}, ${EMAIL})`;
     await sql`insert into conversation_chunk (id, conversation_id, transcript, timestamp)
@@ -219,7 +227,7 @@ run("verify prompt privacy", () => {
     const base = `/api/verify/receipt/${conversation}`;
     expect((await send(ok, `${base}/start`, "POST", {})).status).toBe(200);
     calls.length = 0;
-    for (const block of ["title", "summary:agreements"])
+    for (const block of ["title", "summary"])
       expect((await send(ok, `${base}/blocks/${block}/generate`, "POST", {})).status).toBe(200);
     await sql`insert into conversation_chunk (id, conversation_id, transcript, timestamp)
       values ('c9300000-0000-4000-8000-000000000003', ${conversation}, ${FEEDBACK}, '2026-11-10T11:30:00Z')`;

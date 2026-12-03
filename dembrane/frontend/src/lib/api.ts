@@ -1840,6 +1840,7 @@ export type ReceiptItemView =
 	| (ReceiptItemViewBase & { block: "title"; text: string })
 	| (ReceiptItemViewBase & {
 			block: "summary";
+			/** "" for the composed summary; read `id`, never this. */
 			topic_key: string;
 			label: string;
 			text: string;
@@ -1858,11 +1859,15 @@ export type ReceiptItemView =
 	  });
 
 export type ReceiptPlanEntry = {
-	/** "title", "summary:<topic_key>", "demographics", "popcorns". */
+	/**
+	 * "title", "summary", "demographics", "popcorns". A receipt created before v2 holds one
+	 * "summary:<topic_key>" entry per topic in place of "summary".
+	 */
 	id: string;
 	block: "title" | "summary" | "demographics" | "popcorns";
+	/** Only on a "summary:<topic_key>" entry. */
 	topic_key?: string;
-	/** Summary: the topic's label in the project language. */
+	/** Only on a "summary:<topic_key>" entry: the topic's label in the project language. */
 	label?: string;
 };
 
@@ -1882,6 +1887,32 @@ export type ReceiptView = {
 	finish_unlocked: boolean;
 	title_max: 60;
 	landscape_status: string | null;
+	/** The read-only share credential for this receipt; the same every time. */
+	share_token: string;
+	/** The approved markdown, as stored. */
+	markdown: string;
+};
+
+/** One approved card as a read-only share shows it. */
+export type SharedReceiptItem =
+	| { id: string; block: "title"; text: string }
+	| { id: string; block: "summary"; label: string; text: string }
+	| {
+			id: string;
+			block: "popcorn";
+			phrase: string;
+			kind: ReceiptKind;
+			quote: string | null;
+	  };
+
+/** What a share link reads: approved cards only, no ids, statuses or who took part. */
+export type SharedReceiptView = {
+	/** Approved only, deck order. */
+	items: SharedReceiptItem[];
+	/** The approved markdown without who took part. */
+	markdown: string;
+	checked_at: string | null;
+	language: string | null;
 };
 
 export type ReceiptItemEditBody = {
@@ -1982,6 +2013,16 @@ export const reviseReceiptItem = (
 			...participantTokenConfig(conversationId),
 		},
 	);
+
+/**
+ * A shared receipt, read with its share token and the project in the link. The token goes
+ * in a header, never in the path or query, and no participant token is sent.
+ */
+export const getSharedReceipt = (token: string, projectId: string) =>
+	apiNoAuth.get<unknown, SharedReceiptView>("/verify/receipt/shared", {
+		headers: { "X-Receipt-Share": token },
+		params: { project_id: projectId },
+	});
 
 export const unsubscribeParticipant = async (
 	projectId: string,

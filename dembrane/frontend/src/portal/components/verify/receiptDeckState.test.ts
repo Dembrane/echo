@@ -2,15 +2,17 @@ import { describe, expect, it } from "vitest";
 import type { ReceiptItemView, ReceiptPlanEntry, ReceiptView } from "@/lib/api";
 import {
 	allFailed,
-	canStart,
+	canUndo,
 	type DeckEvent,
 	type DeckState,
 	initialDeck,
 	nextCard,
+	planIdOf,
 	railOf,
 	deckReducer as reduce,
 	reviseAllowed,
 	screenOf,
+	skippedCount,
 	toStamp,
 } from "./receiptDeckState";
 
@@ -34,14 +36,14 @@ const title = (over: Partial<ReceiptItemView> = {}) =>
 		text: "A title",
 		...over,
 	}) as ReceiptItemView;
-const summary = (key: string, over: Partial<ReceiptItemView> = {}) =>
+const summary = (over: Partial<ReceiptItemView> = {}) =>
 	({
 		...base,
 		block: "summary",
-		id: `summary:${key}`,
-		label: `Label ${key}`,
+		id: "summary",
+		label: "Summary",
 		text: "Text",
-		topic_key: key,
+		topic_key: "",
 		...over,
 	}) as ReceiptItemView;
 const who = (over: Partial<ReceiptItemView> = {}) =>
@@ -66,7 +68,7 @@ const popcorn = (n: number, over: Partial<ReceiptItemView> = {}) =>
 
 const PLAN: ReceiptPlanEntry[] = [
 	{ block: "title", id: "title" },
-	{ block: "summary", id: "summary:gems", label: "Gems", topic_key: "gems" },
+	{ block: "summary", id: "summary" },
 	{ block: "demographics", id: "demographics" },
 	{ block: "popcorns", id: "popcorns" },
 ];
@@ -80,8 +82,10 @@ const view = (items: ReceiptItemView[], over: Partial<ReceiptView> = {}) =>
 		finish_unlocked: false,
 		items,
 		landscape_status: null,
+		markdown: "",
 		plan: PLAN,
 		seq: 1,
+		share_token: "share-token",
 		title_max: 60,
 		upgrade: { due: false, state: null },
 		...over,
@@ -91,13 +95,7 @@ const view = (items: ReceiptItemView[], over: Partial<ReceiptView> = {}) =>
 const stamped = (items: ReceiptItemView[]) =>
 	items.map((i) => ({ ...i, shown_at: STAMP }) as ReceiptItemView);
 
-const ITEMS = stamped([
-	title(),
-	summary("gems"),
-	who(),
-	popcorn(1),
-	popcorn(2),
-]);
+const ITEMS = stamped([title(), summary(), who(), popcorn(1), popcorn(2)]);
 const V = view(ITEMS);
 
 const at = (v: ReceiptView, t = 0, speech: number | null = null) => ({
@@ -118,7 +116,12 @@ const walk = (state: DeckState, v: ReceiptView) => {
 	const shown: (string | null)[] = [state.current];
 	let s = state;
 	while (s.current && s.current !== "done" && s.current !== "wait") {
-		s = reduce(s, { id: s.current, type: "decided", ...at(v) });
+		s = reduce(s, {
+			id: s.current,
+			kind: "approved",
+			type: "decided",
+			...at(v),
+		});
 		shown.push(s.current);
 	}
 	return shown;
@@ -128,7 +131,7 @@ describe("deck order", () => {
 	it("shows the title, the summaries, who took part, then the popcorns", () => {
 		expect(walk(started(), V)).toEqual([
 			"title",
-			"summary:gems",
+			"summary",
 			"demographics",
 			"p1",
 			"p2",
@@ -140,14 +143,14 @@ describe("deck order", () => {
 		const v = view(
 			stamped([
 				title({ status: "approved" }),
-				summary("gems"),
+				summary(),
 				who(),
 				popcorn(1, { status: "dropped" }),
 				popcorn(2),
 			]),
 		);
 		expect(walk(started(v), v)).toEqual([
-			"summary:gems",
+			"summary",
 			"demographics",
 			"p2",
 			"done",
@@ -159,25 +162,29 @@ describe("waiting for blocks", () => {
 	it("waits on a card until its block and every block before it have settled", () => {
 		const s = reduce(initialDeck, { ids: ["title"], type: "settled" });
 		expect(nextCard(s, V)).toBe("title");
-		const afterTitle = reduce(s, { id: "title", type: "decided", ...at(V) });
+		const afterTitle = reduce(s, {
+			id: "title",
+			kind: "approved",
+			type: "decided",
+			...at(V),
+		});
 		// The summary block has not answered in this visit: its card may still be refreshed.
 		expect(nextCard(afterTitle, V)).toBe("wait");
 	});
 
-	it("enables Start checking once the first card can be shown", () => {
-		expect(canStart(initialDeck, V)).toBe(false);
-		expect(canStart(settledAll, V)).toBe(true);
+	it("starts before any block has settled, on the waiting card", () => {
+		const s = reduce(initialDeck, { type: "start", ...at(V) });
+		expect(s.phase).toBe("deck");
+		expect(screenOf(s, V)).toEqual({ kind: "wait" });
 	});
 
-	it("enables Start checking when everything is decided, and opens on the done card", () => {
+	it("opens on the done card when everything is decided", () => {
 		const v = view(
 			stamped([
 				title({ status: "approved" }),
 				popcorn(1, { status: "dropped" }),
 			]),
 		);
-		expect(canStart(initialDeck, v)).toBe(false);
-		expect(canStart(settledAll, v)).toBe(true);
 		expect(started(v).current).toBe("done");
 	});
 
@@ -186,15 +193,15 @@ describe("waiting for blocks", () => {
 		const s = run(
 			titleOnly,
 			{ type: "start", ...at(V) },
-			{ id: "title", type: "decided", ...at(V) },
+			{ id: "title", kind: "approved", type: "decided", ...at(V) },
 		);
 		expect(s.current).toBe("wait");
 		const landed = run(
 			s,
-			{ ids: ["summary:gems"], type: "settled" },
+			{ ids: ["summary"], type: "settled" },
 			{ type: "sync", ...at(V, 500) },
 		);
-		expect(landed.current).toBe("summary:gems");
+		expect(landed.current).toBe("summary");
 		expect(landed.shownAt).toBe(500);
 	});
 
@@ -203,7 +210,12 @@ describe("waiting for blocks", () => {
 			type: "start",
 			...at(V),
 		});
-		const waiting = reduce(s, { id: "title", type: "decided", ...at(V) });
+		const waiting = reduce(s, {
+			id: "title",
+			kind: "approved",
+			type: "decided",
+			...at(V),
+		});
 		expect(reduce(waiting, { type: "sync", ...at(V) })).toBe(waiting);
 	});
 });
@@ -214,7 +226,7 @@ describe("a failed block", () => {
 		const s = run(
 			initialDeck,
 			{ ids: ["title", "popcorns", "demographics"], type: "settled" },
-			{ id: "summary:gems", type: "failed" },
+			{ id: "summary", type: "failed" },
 			{ type: "start", ...at(v) },
 		);
 		expect(walk(s, v)).toEqual(["title", "p1", "done"]);
@@ -243,13 +255,13 @@ describe("a failed block", () => {
 
 describe("the display rule", () => {
 	it("shows the waiting card until the server has stamped the current card", () => {
-		const v = view([title(), summary("gems")]);
+		const v = view([title(), summary()]);
 		const s = started(v, 100);
 		expect(s.current).toBe("title");
 		expect(s.shownAt).toBeNull();
 		expect(screenOf(s, v)).toEqual({ kind: "wait" });
 
-		const confirmed = view(stamped([title()]).concat(summary("gems")), {
+		const confirmed = view(stamped([title()]).concat(summary()), {
 			seq: 2,
 		});
 		const shown = reduce(s, { type: "sync", ...at(confirmed, 900, 40) });
@@ -264,24 +276,24 @@ describe("the display rule", () => {
 
 describe("stamping one ahead", () => {
 	it("asks for the current card and the next one when neither is stamped", () => {
-		const v = view([title(), summary("gems"), who()]);
-		expect(toStamp(started(v), v)).toEqual(["title", "summary:gems"]);
+		const v = view([title(), summary(), who()]);
+		expect(toStamp(started(v), v)).toEqual(["title", "summary"]);
 	});
 
 	it("asks only for what has no stamp", () => {
-		const v = view([...stamped([title()]), summary("gems"), who()]);
-		expect(toStamp(started(v), v)).toEqual(["summary:gems"]);
-		const all = view(stamped([title(), summary("gems")]));
+		const v = view([...stamped([title()]), summary(), who()]);
+		expect(toStamp(started(v), v)).toEqual(["summary"]);
+		const all = view(stamped([title(), summary()]));
 		expect(toStamp(started(all), all)).toEqual([]);
 	});
 
 	it("asks for the first card before Start checking", () => {
-		const v = view([title(), summary("gems")]);
+		const v = view([title(), summary()]);
 		expect(toStamp(settledAll, v)).toEqual(["title"]);
 	});
 
 	it("does not ask ahead into a block that has not settled", () => {
-		const v = view([title(), summary("gems")]);
+		const v = view([title(), summary()]);
 		const s = run(
 			initialDeck,
 			{ ids: ["title"], type: "settled" },
@@ -298,7 +310,7 @@ describe("a voice rewrite", () => {
 			type: "reviseStarted",
 			...at(V, 3000),
 		});
-		expect(s.current).toBe("summary:gems");
+		expect(s.current).toBe("summary");
 		expect(s.rewriting).toEqual(["title"]);
 		expect(railOf(s, V).status).toMatchObject({
 			item: { id: "title" },
@@ -312,7 +324,7 @@ describe("a voice rewrite", () => {
 			{ id: "title", type: "reviseStarted", ...at(V, 3000) },
 			{ id: "title", note: "updated", type: "reviseLanded", ...at(V, 6000) },
 		);
-		expect(s.current).toBe("summary:gems");
+		expect(s.current).toBe("summary");
 		expect(s.returned).toEqual(["title"]);
 		expect(railOf(s, V).status).toMatchObject({
 			item: { id: "title" },
@@ -320,7 +332,8 @@ describe("a voice rewrite", () => {
 		});
 		// It comes up next, with its note.
 		const next = reduce(s, {
-			id: "summary:gems",
+			id: "summary",
+			kind: "approved",
 			type: "decided",
 			...at(V, 7000),
 		});
@@ -407,12 +420,13 @@ describe("a failed decision", () => {
 	it("brings the card back next", () => {
 		const s = run(
 			started(V),
-			{ id: "title", type: "decided", ...at(V) },
+			{ id: "title", kind: "approved", type: "decided", ...at(V) },
 			{ id: "title", type: "restore", ...at(V) },
 		);
-		expect(s.current).toBe("summary:gems");
+		expect(s.current).toBe("summary");
 		expect(
-			reduce(s, { id: "summary:gems", type: "decided", ...at(V) }).current,
+			reduce(s, { id: "summary", kind: "approved", type: "decided", ...at(V) })
+				.current,
 		).toBe("title");
 	});
 
@@ -420,7 +434,7 @@ describe("a failed decision", () => {
 		const v = view(stamped([title()]));
 		const s = run(
 			started(v),
-			{ id: "title", type: "decided", ...at(v) },
+			{ id: "title", kind: "approved", type: "decided", ...at(v) },
 			{ id: "title", type: "restore", ...at(v) },
 		);
 		expect(s.current).toBe("title");
@@ -432,7 +446,7 @@ describe("the rail", () => {
 		const v = view(
 			stamped([
 				title({ status: "approved" }),
-				summary("gems"),
+				summary(),
 				popcorn(1, { status: "dropped" }),
 				popcorn(2),
 			]),
@@ -452,11 +466,112 @@ describe("the rail", () => {
 describe("new cards after the done card", () => {
 	it("shows a popcorn the upgrade added", () => {
 		const v = view(stamped([title()]));
-		const done = run(started(v), { id: "title", type: "decided", ...at(v) });
+		const done = run(started(v), {
+			id: "title",
+			kind: "approved",
+			type: "decided",
+			...at(v),
+		});
 		expect(done.current).toBe("done");
 		const more = view(stamped([title({ status: "approved" }), popcorn(1)]), {
 			seq: 3,
 		});
 		expect(reduce(done, { type: "sync", ...at(more) }).current).toBe("p1");
+	});
+});
+
+describe("skip and undo", () => {
+	const decide = (id: string, kind: "approved" | "dropped" = "approved") =>
+		({ id, kind, type: "decided", ...at(V) }) as DeckEvent;
+	const skip = (id: string) => ({ id, type: "skipped", ...at(V) }) as DeckEvent;
+	const undo = { type: "undo", ...at(V, 50) } as DeckEvent;
+
+	it("skip advances and marks the pip", () => {
+		const s = reduce(started(), skip("title"));
+		expect(s.current).toBe("summary");
+		expect(railOf(s, V).pips[0]).toEqual({ id: "title", state: "skipped" });
+		expect(railOf(s, V).checked).toBe(0);
+	});
+
+	it("undo of an approval shows that card again, and the card it displaced comes next", () => {
+		const s = run(started(), decide("title"), undo);
+		expect(s.current).toBe("title");
+		expect(s.shownAt).toBe(50);
+		expect(s.acted).toEqual([]);
+		expect(reduce(s, decide("title")).current).toBe("summary");
+	});
+
+	it("two undos walk back two cards", () => {
+		const s = run(started(), decide("title"), skip("summary"));
+		const once = reduce(s, undo);
+		expect(once.current).toBe("summary");
+		expect(once.skipped).toEqual([]);
+		const twice = reduce(once, undo);
+		expect(twice.current).toBe("title");
+		expect(canUndo(twice, V)).toBe(false);
+	});
+
+	it("undo with an empty stack does nothing", () => {
+		const s = started();
+		expect(canUndo(s, V)).toBe(false);
+		expect(reduce(s, undo)).toBe(s);
+	});
+
+	it("a failed write of the card Undo already brought back keeps it on screen, once", () => {
+		const s = run(started(), decide("title"), undo, {
+			id: "title",
+			type: "restore",
+			...at(V),
+		});
+		expect(s.current).toBe("title");
+		expect(s.returned).toEqual([]);
+		expect(reduce(s, decide("title")).current).toBe("summary");
+	});
+
+	it("a failed write takes the card off the stack", () => {
+		const s = run(started(), decide("title"), {
+			id: "title",
+			type: "restore",
+			...at(V),
+		});
+		expect(s.acted).toEqual([]);
+		expect(canUndo(s, V)).toBe(false);
+	});
+
+	it("never puts a revised card on the stack; undo reaches the card before it", () => {
+		const s = run(started(), decide("title"), {
+			id: "summary",
+			type: "reviseStarted",
+			...at(V, 3000),
+		});
+		expect(s.acted.map((a) => a.id)).toEqual(["title"]);
+		expect(reduce(s, undo).current).toBe("title");
+	});
+
+	it("passes over a card being rewritten", () => {
+		const s = run(started(), decide("title"), skip("summary"), {
+			id: "summary",
+			type: "reviseStarted",
+			...at(V, 3000),
+		});
+		expect(reduce(s, undo).current).toBe("title");
+	});
+
+	it("counts skipped cards that are still pending", () => {
+		const s = run(started(), skip("title"), skip("summary"));
+		expect(skippedCount(s, V)).toBe(2);
+		const titleApproved = view(
+			stamped([title({ status: "approved" }), summary()]),
+		);
+		expect(skippedCount(s, titleApproved)).toBe(1);
+	});
+});
+
+describe("planIdOf", () => {
+	it("reads a summary's plan id from its own id", () => {
+		expect(planIdOf(summary())).toBe("summary");
+		expect(
+			planIdOf(summary({ id: "summary:agreements", topic_key: "agreements" })),
+		).toBe("summary:agreements");
 	});
 });

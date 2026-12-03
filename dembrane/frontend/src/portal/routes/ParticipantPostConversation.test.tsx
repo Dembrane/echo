@@ -30,6 +30,7 @@ const projectState = vi.hoisted(() => ({
 		is_dembrane_event_cta_enabled: false,
 		is_project_notification_subscription_allowed: false,
 		is_verify_enabled: true as boolean,
+		language: "en",
 	},
 }));
 
@@ -63,6 +64,14 @@ const server = vi.hoisted(() => {
 			quote: null,
 		},
 		{
+			...base("demographics"),
+			block: "demographics",
+			rows: [
+				{ key: "age", label: "Age", value: "" },
+				{ key: "place", label: "Place", value: "Utrecht" },
+			],
+		},
+		{
 			...base("p2", "pending"),
 			block: "popcorn",
 			importance_rank: 2,
@@ -84,8 +93,10 @@ const server = vi.hoisted(() => {
 		finish_unlocked: true,
 		items: s.items.map((i) => ({ ...i })),
 		landscape_status: null,
+		markdown: "# Market day\n\nWe spoke about the market.\n",
 		plan: [],
 		seq: s.seq,
+		share_token: "share-token",
 		title_max: 60,
 		upgrade: { due: false, state: null },
 	});
@@ -159,6 +170,13 @@ vi.mock("@/portal/components/ParticipantShareModal", () => ({
 	ParticipantShareModal: () => null,
 }));
 
+// jsdom has no canvas; the code's value is what matters here.
+vi.mock("@/components/common/QRCode", () => ({
+	QRCode: (props: { value: string; "data-testid"?: string }) => (
+		<div data-testid={props["data-testid"]} data-value={props.value} />
+	),
+}));
+
 vi.mock("@/portal/components/finish/DembraneEventCta", () => ({
 	DembraneEventCta: () => null,
 }));
@@ -192,6 +210,7 @@ afterEach(() => {
 		is_dembrane_event_cta_enabled: false,
 		is_project_notification_subscription_allowed: false,
 		is_verify_enabled: true,
+		language: "en",
 	};
 });
 
@@ -267,7 +286,7 @@ it("shows decided items above and pending ones under Not checked yet", async () 
 
 	expect(screen.getByText("Market day")).toBeTruthy();
 	expect(screen.getByText("Gems")).toBeTruthy();
-	const moments = screen.getByTestId("portal-receipt-moments");
+	const moments = screen.getByTestId("portal-receipt-popcorns");
 	expect(within(moments).getByText("More benches")).toBeTruthy();
 	const notChecked = screen.getByTestId("portal-receipt-not-checked");
 	expect(within(notChecked).getByText("A Sunday market")).toBeTruthy();
@@ -279,13 +298,13 @@ it("shows decided items above and pending ones under Not checked yet", async () 
 	);
 	expect(server.s.calls).toEqual(["decide p2 approved"]);
 	expect(
-		within(screen.getByTestId("portal-receipt-moments")).getByText(
+		within(screen.getByTestId("portal-receipt-popcorns")).getByText(
 			"A Sunday market",
 		),
 	).toBeTruthy();
 });
 
-it("leaves a moment out and puts it back", async () => {
+it("leaves a popcorn out and puts it back", async () => {
 	server.s.exists = true;
 	renderFinish();
 	await screen.findByTestId("portal-receipt-section");
@@ -310,7 +329,7 @@ it("leaves a moment out and puts it back", async () => {
 	);
 	expect(server.s.calls).toEqual(["decide p1 dropped", "decide p1 approved"]);
 	expect(
-		within(screen.getByTestId("portal-receipt-moments")).getByText(
+		within(screen.getByTestId("portal-receipt-popcorns")).getByText(
 			"More benches",
 		),
 	).toBeTruthy();
@@ -338,4 +357,84 @@ it("edits an item and saves it", async () => {
 	);
 	await screen.findByText("Market morning");
 	expect(server.s.calls).toEqual(["edit title Market morning true"]);
+});
+
+it("without a receipt, the bar offers the session QR and record another", async () => {
+	renderFinish();
+	const bar = await screen.findByTestId("portal-finish-bar");
+	expect(within(bar).getByTestId("portal-finish-show-qr-button")).toBeTruthy();
+	expect(
+		within(bar)
+			.getByTestId("portal-finish-record-another-button")
+			.getAttribute("href"),
+	).toContain("/p-1/start");
+	expect(within(bar).queryByTestId("portal-finish-share-button")).toBeNull();
+	expect(within(bar).queryByTestId("portal-finish-save-button")).toBeNull();
+});
+
+it("with an approved card, the bar offers Share and Save in place of the session QR", async () => {
+	server.s.exists = true;
+	renderFinish();
+	const bar = screen.getByTestId("portal-finish-bar");
+	await within(bar).findByTestId("portal-finish-share-button");
+	expect(within(bar).getByTestId("portal-finish-save-button")).toBeTruthy();
+	expect(within(bar).queryByTestId("portal-finish-show-qr-button")).toBeNull();
+	expect(
+		within(bar).getByTestId("portal-finish-record-another-button"),
+	).toBeTruthy();
+});
+
+it("offers neither Share nor Save when nothing is approved", async () => {
+	server.s.exists = true;
+	for (const i of server.s.items) i.status = "pending";
+	renderFinish();
+	await screen.findByTestId("portal-receipt-not-checked");
+	expect(screen.queryByTestId("portal-finish-share-button")).toBeNull();
+	expect(screen.queryByTestId("portal-finish-save-button")).toBeNull();
+	expect(screen.getByTestId("portal-finish-show-qr-button")).toBeTruthy();
+});
+
+it("the share tray's link carries the share token, not the conversation id", async () => {
+	server.s.exists = true;
+	renderFinish();
+	fireEvent.click(await screen.findByTestId("portal-finish-share-button"));
+	expect(
+		await screen.findByTestId("portal-receipt-share-link-button"),
+	).toBeTruthy();
+	const qr = screen.getByTestId("portal-receipt-share-qr");
+	const link = new URL(qr.getAttribute("data-value") ?? "");
+	expect(link.pathname).toBe("/en-US/p-1/receipt");
+	expect(link.searchParams.get("k")).toBe("share-token");
+	expect(link.toString()).not.toContain("c-1");
+	expect(screen.getByTestId("portal-receipt-read-only")).toBeTruthy();
+});
+
+it("Save downloads the receipt's markdown", async () => {
+	server.s.exists = true;
+	let saved: Blob | null = null;
+	const create = vi.fn((blob: Blob) => {
+		saved = blob;
+		return "blob:receipt";
+	});
+	Object.assign(URL, { createObjectURL: create, revokeObjectURL: vi.fn() });
+	const click = vi
+		.spyOn(HTMLAnchorElement.prototype, "click")
+		.mockImplementation(function (this: HTMLAnchorElement) {
+			expect(this.download).toBe("market-day.md");
+		});
+	renderFinish();
+	fireEvent.click(await screen.findByTestId("portal-finish-save-button"));
+	await waitFor(() => expect(click).toHaveBeenCalled());
+	expect(await (saved as unknown as Blob).text()).toBe(server.view().markdown);
+	click.mockRestore();
+});
+
+it("reads an empty who-took-part row as not said yet, and a popcorn's kind under its kicker", async () => {
+	server.s.exists = true;
+	renderFinish();
+	await screen.findByTestId("portal-receipt-section");
+	const who = item("demographics");
+	expect(within(who).getByText("Not said yet")).toBeTruthy();
+	expect(within(who).getByText("Utrecht")).toBeTruthy();
+	expect(within(item("p1")).getByText("Popcorn · Need")).toBeTruthy();
 });

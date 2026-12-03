@@ -5,7 +5,6 @@
 export const laterScreens = {
 	finish: () => import("./routes/ParticipantPostConversation"),
 	receiptDeck: () => import("./components/verify/ReceiptDeck"),
-	refine: () => import("./components/refine/RefineSelection"),
 };
 
 type LaterScreen = keyof typeof laterScreens;
@@ -36,7 +35,7 @@ const reloadOnce = (): boolean => {
 /**
  * Loads a later screen when it opens. Browsers never refetch a failed import, so retry it
  * under a fresh address; if that fails, finish reloads once (the conversation is over),
- * while refine and verify show their error and leave the live recorder alone.
+ * while the receipt deck shows its error and leave the live recorder alone.
  */
 export const openLaterScreen = <K extends LaterScreen>(
 	screen: K,

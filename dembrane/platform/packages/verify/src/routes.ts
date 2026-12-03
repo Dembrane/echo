@@ -7,6 +7,7 @@ import {
   editItem,
   generateBlock,
   getReceipt,
+  getSharedReceipt,
   markSeen,
   reviseItem,
   startReceipt,
@@ -69,7 +70,11 @@ const tryItBody = model({
   get_reply_mode: optional(nullable(str({ max: 32 })), null),
   get_reply_prompt: optional(nullable(str({ max: 20_000 })), null),
   topic_key: optional(nullable(str({ max: 80 })), null),
+  topic_keys: optional(nullable(list(str({ max: 80 }), { max: 20 })), null),
 });
+
+/** The header a read-only receipt share token travels in: never the path or the query. */
+export const RECEIPT_SHARE_HEADER = "x-receipt-share";
 
 // The receipt (portal-receipt spec, section 3). `rev` is the item version the participant saw.
 const receiptSeenBody = model({
@@ -183,6 +188,13 @@ export function verifyRoutes(d: VerifyDeps) {
     c.req.param("conversation_id");
 
   app.post(`${receipt}/start`, async (c) => c.json(await startReceipt(ctx, cid(c), token(c))));
+
+  // Before the `:conversation_id` read, which would take "shared" as an id.
+  app.get("/api/verify/receipt/shared", async (c) =>
+    c.json(
+      await getSharedReceipt(ctx, c.req.header(RECEIPT_SHARE_HEADER), c.req.query("project_id")),
+    ),
+  );
 
   app.get(receipt, async (c) => c.json(await getReceipt(ctx, cid(c), token(c))));
 

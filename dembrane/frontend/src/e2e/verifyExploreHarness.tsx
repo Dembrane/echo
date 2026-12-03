@@ -1,10 +1,9 @@
 import "@mantine/core/styles.css";
 import "@/index.css";
 
-import { Trans } from "@lingui/react/macro";
-import { Box, Button, Group, MantineProvider, Stack } from "@mantine/core";
+import { MantineProvider } from "@mantine/core";
 import { ModalsProvider } from "@mantine/modals";
-import { IconContext, StopIcon } from "@phosphor-icons/react";
+import { IconContext } from "@phosphor-icons/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createRoot } from "react-dom/client";
 import { createMemoryRouter, RouterProvider } from "react-router";
@@ -18,10 +17,8 @@ import {
 	WorkspaceContext,
 	type WorkspaceContextValue,
 } from "@/hooks/useWorkspace";
+import { DEFAULT_RECEIPT_TEMPLATE } from "@/lib/receiptTemplate";
 import { StopRecordingConfirmationModal } from "@/portal/components/conversation/audio/StopRecordingConfirmationModal";
-import { RefineButtonLabel } from "@/portal/components/refine/RefineButtonLabel";
-import { RefineSelection } from "@/portal/components/refine/RefineSelection";
-import { refineMode } from "@/portal/components/refine/refineMode";
 import { ReceiptDeck } from "@/portal/components/verify/ReceiptDeck";
 import {
 	answerRequests,
@@ -29,17 +26,23 @@ import {
 	seedPreview,
 } from "@/portal/preview/fixtures";
 import {
+	RecordingScreen,
 	VerifyDeckContext,
 	VerifyDeckScreen,
 } from "@/portal/preview/PreviewScreens";
 import { cssVariablesResolver, theme } from "@/theme";
 
-// The participant's Verify and Explore states and the portal editor's Verify and Explore
-// sections (ECHO-1052), outside the app shell, for screenshots. ?view= picks the state and
-// ?lang= the language; the data is seeded here, the spec answers anything else.
+// The participant's recording frame, Verify deck and finish reminder, and the portal
+// editor's Verify and Explore sections (ECHO-1052), outside the app shell, for screenshots.
+// ?view= picks the state (frame, deck, reminder, editor), ?modes= the project's Explore and
+// Verify switches for the frame (both, verify, explore, none), ?card=popcorn opens the deck
+// on a popcorn instead of the summary, and ?lang= the language; the data is seeded here,
+// the spec answers anything else.
 const params = new URLSearchParams(window.location.search);
-const view = params.get("view") ?? "choice-both";
+const view = params.get("view") ?? "frame";
+const modes = params.get("modes") ?? "both";
 const lang = params.get("lang") ?? "en-US";
+const popcorn = params.get("card") === "popcorn";
 const nl = lang === "nl-NL";
 
 const LABELS: Record<string, [string, string]> = {
@@ -77,22 +80,9 @@ const allTopics = [
 	"moments",
 ].map(topic);
 
-const both = { is_get_reply_enabled: true, is_verify_enabled: true };
-const projectFor: Record<string, Record<string, unknown>> = {
-	"button-both": both,
-	"button-explore": { is_get_reply_enabled: true, is_verify_enabled: false },
-	"button-verify": { is_get_reply_enabled: false, is_verify_enabled: true },
-	"choice-both": both,
-	deck: both,
-};
-const participantProject: Record<string, unknown> & {
-	is_get_reply_enabled?: boolean;
-	is_verify_enabled?: boolean;
-} = {
-	id: "p1",
-	is_ai_available: true,
-	language: nl ? "nl" : "en",
-	...(projectFor[view] ?? both),
+const switches = {
+	is_get_reply_enabled: modes === "both" || modes === "explore",
+	is_verify_enabled: modes === "both" || modes === "verify",
 };
 
 const queryClient = new QueryClient({
@@ -100,7 +90,6 @@ const queryClient = new QueryClient({
 		queries: { retry: false, staleTime: Number.POSITIVE_INFINITY },
 	},
 });
-queryClient.setQueryData(["participantProject", "p1"], participantProject);
 queryClient.setQueryData(["verify", "topics", "p1"], {
 	available_topics: [...allTopics, custom],
 	selected_topics: ["agreements", "disagreements", "actions", "heard"],
@@ -145,32 +134,6 @@ const context: WorkspaceContextValue = {
 	workspaceName: workspace.name,
 	workspaces: [workspace],
 };
-
-/** The recorder's footer while recording past the first minute, with the real label. */
-const RecorderFooter = () => (
-	<Box className="flex h-dvh flex-col justify-end">
-		<Stack className="border-t border-[var(--app-rule-color)] p-4">
-			{/* As in ParticipantConversationAudio while recording. */}
-			<Group justify="center" gap="lg">
-				<Button
-					size="lg"
-					variant="filled"
-					data-testid="portal-audio-echo-button"
-				>
-					<RefineButtonLabel mode={refineMode(participantProject)} />
-				</Button>
-				<Button
-					size="lg"
-					color="red"
-					leftSection={<StopIcon size={20} className="hidden md:block" />}
-					data-testid="portal-audio-stop-button"
-				>
-					<Trans id="participant.button.stop">Stop</Trans>
-				</Button>
-			</Group>
-		</Stack>
-	</Box>
-);
 
 const editorProject = {
 	default_conversation_ask_for_participant_email: false,
@@ -223,16 +186,18 @@ const Reminder = () => (
 	/>
 );
 
-// The Verify deck on a made-up receipt, opened on a summary card, answered in the page as
-// the portal preview answers it: nothing is sent.
-if (view === "deck") {
+// The recording frame (the host preview's recording screen, built from the frame kit) and
+// the Verify deck in it, on a made-up receipt opened on its summary card, answered in the
+// page as the portal preview answers it: nothing is sent.
+if (view === "frame" || view === "deck") {
 	seedPreview(
 		queryClient,
 		"p1",
 		buildPreviewMessage({
-			highlight: "verify-summary",
+			highlight:
+				view !== "deck" ? null : popcorn ? "verify-moments" : "verify-summary",
 			legal: null,
-			screen: "verify-deck",
+			screen: view === "deck" ? "verify-deck" : "recording",
 			tags: [],
 			topics: {
 				available_topics: allTopics,
@@ -240,6 +205,15 @@ if (view === "deck") {
 			},
 			values: {
 				...portalDefaults(editorProject as never, ["agreements", "actions"]),
+				...(view === "frame" ? switches : {}),
+				...(popcorn
+					? {
+							receipt_template: {
+								...DEFAULT_RECEIPT_TEMPLATE,
+								popcorns: { ...DEFAULT_RECEIPT_TEMPLATE.popcorns, on: true },
+							},
+						}
+					: {}),
 				language: nl ? "nl" : "en",
 			},
 		}),
@@ -253,35 +227,33 @@ const Deck = () => (
 );
 
 const element = (() => {
-	if (view.startsWith("button-")) return <RecorderFooter />;
+	if (view === "frame") return <RecordingScreen />;
 	if (view === "reminder") return <Reminder />;
-	if (view === "editor") return <Editor />;
-	return <RefineSelection />;
+	return <Editor />;
 })();
 
 const router = createMemoryRouter(
 	[
 		{
-			element: (
-				<main
-					style={{
-						margin: "0 auto",
-						maxWidth: view === "editor" ? 1100 : 672,
-						padding: view === "editor" ? 24 : "0 16px",
-					}}
-				>
-					{element}
-				</main>
-			),
+			element:
+				view === "frame" ? (
+					element
+				) : (
+					<main
+						style={{
+							margin: "0 auto",
+							maxWidth: view === "editor" ? 1100 : 672,
+							padding: view === "editor" ? 24 : "0 16px",
+						}}
+					>
+						{element}
+					</main>
+				),
 			path: "/:language/:projectId/conversation/:conversationId/*",
 		},
 		{
 			children: [{ element: <ReceiptDeck />, index: true }],
-			element: (
-				<main style={{ margin: "0 auto", maxWidth: 672, padding: "0 16px" }}>
-					<Deck />
-				</main>
-			),
+			element: <Deck />,
 			path: "/:language/:projectId/conversation/:conversationId/verify",
 		},
 		{ element: <div data-testid="harness-landed" />, path: "*" },
@@ -290,7 +262,7 @@ const router = createMemoryRouter(
 		initialEntries: [
 			view === "deck"
 				? `/${lang}/p1/conversation/${PREVIEW_CONVERSATION_ID}/verify`
-				: `/${lang}/p1/conversation/c1/refine`,
+				: `/${lang}/p1/conversation/${PREVIEW_CONVERSATION_ID}`,
 		],
 	},
 );

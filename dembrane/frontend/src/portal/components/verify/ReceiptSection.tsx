@@ -12,8 +12,9 @@ import {
 import { ReceiptItem } from "./ReceiptItem";
 
 /**
- * The receipt on the finish page: decided items in deck order, then every pending one
- * under "Not checked yet". Absent when the conversation has no receipt.
+ * The receipt on the finish page: decided items in deck order (popcorns under their own
+ * heading), then every pending one under "Not checked yet". The landscape slot is a
+ * read-only seam. Absent when the conversation has no receipt.
  */
 export const ReceiptSection = ({
 	conversationId,
@@ -38,7 +39,6 @@ export const ReceiptSection = ({
 		<ReceiptItem
 			key={item.id}
 			item={item}
-			variant="receipt"
 			busy={busy(item.id)}
 			// mutateAsync, not mutate's callbacks: those fire only for the latest call.
 			onDecide={(status) =>
@@ -60,16 +60,16 @@ export const ReceiptSection = ({
 	);
 
 	const decided = view.items.filter((i) => i.status !== "pending");
-	const moments = decided.filter((i) => i.block === "popcorn");
+	const popcorns = decided.filter((i) => i.block === "popcorn");
 	const pending = view.items.filter((i) => i.status === "pending");
 
 	return (
 		<Stack gap="lg" {...testId("portal-receipt-section")}>
 			{decided.filter((i) => i.block !== "popcorn").map(render)}
-			{moments.length > 0 && (
-				<Stack gap="md" {...testId("portal-receipt-moments")}>
-					<Title order={5}>{t`Moments`}</Title>
-					{moments.map(render)}
+			{popcorns.length > 0 && (
+				<Stack gap="md" {...testId("portal-receipt-popcorns")}>
+					<Title order={5}>{t`Popcorns`}</Title>
+					{popcorns.map(render)}
 				</Stack>
 			)}
 			{pending.length > 0 && (

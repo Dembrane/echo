@@ -14,6 +14,8 @@ export interface AudioOutletContext {
 	speechMs: () => number | null;
 	/** Stop then Finish, the same path as the buttons. */
 	finishRecording: () => Promise<void>;
+	/** Chunks the server accepted since this page loaded. Verify waits on it for its first audio. */
+	chunksLanded: number;
 	/** The deck opens on its first card, past "Start checking" (the host's preview). */
 	skipInstructions?: boolean;
 }

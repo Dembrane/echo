@@ -20,6 +20,23 @@ describe("fieldKey", () => {
 	});
 });
 
+describe("DEFAULT_RECEIPT_TEMPLATE", () => {
+	it("matches the platform: title and summary on, popcorns off with every kind, who took part off", () => {
+		expect(DEFAULT_RECEIPT_TEMPLATE).toEqual({
+			demographics: { fields: [], on: false },
+			popcorns: {
+				kinds: ["need", "observation", "idea", "question", "todo"],
+				on: false,
+				prompt: null,
+			},
+			summary: { on: true },
+			title: { on: true, prompt: null },
+			v: 1,
+		});
+		expect(receiptTemplateProblem(DEFAULT_RECEIPT_TEMPLATE)).toBeNull();
+	});
+});
+
 describe("resolveReceiptTemplate", () => {
 	it("reads null or an invalid template as the default", () => {
 		expect(resolveReceiptTemplate(null)).toEqual(DEFAULT_RECEIPT_TEMPLATE);

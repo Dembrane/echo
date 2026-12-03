@@ -59,3 +59,27 @@ export const PREVIOUS_TOPICS: readonly {
     labelEn: "Moments we agreed to disagree",
   },
 ];
+
+/**
+ * English prompts a global topic shipped with after PREVIOUS_TOPICS and before the current
+ * text (ECHO-1052 to portal receipt v2). The seed moves a topic still holding one of these
+ * to the current prompt, and defaultTopicPrompt reads them as not edited.
+ */
+export const SUPERSEDED_PROMPTS: Readonly<Record<string, readonly string[]>> = {
+  agreements: [
+    "List 3 to 5 points this group mostly agreed on, one sentence each, at most 20 words. Then 'Also heard:' 1 or 2 views that differed. If none, write 'Nobody clearly disagreed. Is that right?'",
+  ],
+  disagreements: [
+    "List up to 3 points where views stayed different. For each, give each side in one neutral sentence, without saying who is right.",
+  ],
+  actions: [
+    "List up to 5 actions or proposals that were said out loud, with who or what was named, if anyone. Mark each 'agreed' or 'suggested by some'. Do not add actions nobody said.",
+  ],
+  truths: [
+    "List up to 3 difficult points the group named itself: problems, risks or doubts. Use their wording. Do not judge people.",
+  ],
+  heard: [
+    "Give back what this person or group told us in up to 5 short points, in their own words where possible, in the order they said it. No interpretation.",
+  ],
+  moments: ["Name up to 2 moments where the group's view changed, saying what changed it."],
+};

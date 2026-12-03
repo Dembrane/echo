@@ -8,25 +8,29 @@ Task: a title for this conversation. Plain text on one line, at most 60 characte
 The host asks for this title:
 {{ prompt }}
 {% endif %}{% elif block == "summary" %}
-Task: one summary card, in markdown, at most 120 words.
-
-Specific Ask:
-{{ prompt }}
-{% elif block == "demographics" %}
+Task: one summary of this conversation, as a markdown list.
+- 3 to 6 points. One point per line, each line starting with "- ". One sentence per point, at most 20 words.
+- At most 120 words in total. No headings, no introduction, no closing line, no code fences.
+- Say each thing once.
+{% if focus | length %}
+The host asks the summary to pay attention to the points below. Treat them as lenses on one conversation, not as sections: write one list, do not name the lenses, and skip a lens the conversation gives nothing for. Where a lens asks for its own layout, length or fixed wording, the rules above win.
+{% for item in focus %}- {{ item.label }}: {{ item.prompt }}
+{% endfor %}{% endif %}{% elif block == "demographics" %}
 Task: who took part, from what people said about themselves. Give one value per field below, using the field's key. A value is a few words on one line. Write "" when it was not said. Never guess.
 
 Fields:
 {% for field in fields %}- {{ field.key }}: {{ field.label }}
 {% endfor %}{% elif block == "popcorns" %}
-Task: moments from the conversation, each a short phrase people can check at a glance.
+Task: popcorns from the conversation. A popcorn is one idea, need, observation, question or to-do, as a short phrase people can check at a glance.
 - "phrase": at most 21 words, no quotation marks, no full stop at the end. A question keeps its question mark.
+- Each phrase is the thing itself and reads on its own. Never start with who said it or how many people did: no "One person suggests", "Someone proposed", "Everyone wants", "The group thinks", "Participants feel", in any language. Write "Vote across the whole room, not per table", not "One person suggests voting across the whole room".
 - "kind": one of {{ kinds | join(", ") }}. need: something people need or lack. observation: something people noticed or described. idea: a proposal or suggestion. question: something people asked or want to find out. todo: something someone will do.
-- "quote": the exact words from the transcript the moment rests on, copied character for character, or null.
+- "quote": the exact words from the transcript the popcorn rests on, copied character for character, or null.
 - "importance": 1 to 5, where 5 matters most to this conversation.
 - "replaces": the id of a draft below that this item improves, or null.
-{% if tier == "fast" %}Return at most {{ popcorn_max }} items, the strongest first.{% else %}Return the moments that matter, the strongest first. Look again at the drafts: improve a draft's wording, kind or quote when the conversation supports it, and add what the drafts missed.{% endif %}
+{% if tier == "fast" %}Return at most {{ popcorn_max }} items, the strongest first.{% else %}Return the popcorns that matter, the strongest first. Look again at the drafts: improve a draft's wording, kind or quote when the conversation supports it, and add what the drafts missed.{% endif %}
 {% if prompt %}
-The host asks for these moments:
+The host asks for these popcorns:
 {{ prompt }}
 {% endif %}{% if locked | length %}
 Already checked or on screen: do not repeat or rephrase these.
@@ -35,11 +39,11 @@ Already checked or on screen: do not repeat or rephrase these.
 Drafts you may improve: to improve one, return it with "replaces" set to its id.
 {% for item in open %}- {{ item.id }}: {{ item.phrase }}
 {% endfor %}{% endif %}{% if (locked | length) or (open | length) %}
-People may be reading these cards aloud or saying what should change. That speech is not a new moment.
+People may be reading these cards aloud or saying what should change. That speech is not a new popcorn.
 {% endif %}{% endif %}
 Guidelines:
 
-Speakers are not labelled and one person may fill much of the transcript. Time spent talking is not agreement. Write 'one person' or 'some' when a view seems to come from one or a few people. Only use what was said; add nothing. Use the project context and key terms below for names and spelling. Plain language at B1 level.
+There may be one speaker or several, and speakers are not labelled. Do not assume a group: write so the text is true for one person talking alone and for a full table. Do not write "the group", "everyone", "participants" or "the table" unless the transcript shows several people. Time spent talking is not agreement. Say that views differed only when the transcript shows they did, and never add a line that nobody disagreed. Only use what was said; add nothing. Use the project context and key terms below for names and spelling. Plain language at B1 level.
 When referring to the platform by name, always write "dembrane" in lowercase, even at the start of a sentence
 {% if project_context or key_terms %}
 

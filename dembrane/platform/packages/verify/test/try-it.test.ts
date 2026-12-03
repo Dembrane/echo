@@ -97,14 +97,15 @@ describe("Verify on the sample", () => {
       project,
       block: "summary",
       tier: "fast",
-      prompt: "List the agreements.",
+      prompt: "",
+      focus: [{ label: "Tafelcheck", prompt: "List the agreements." }],
       kinds: [],
       fields: [],
       locked: [],
       open: [],
     });
     const text = receiptBlockText(sampleConversation("nl").transcript, []);
-    expect(system).toContain("Task: one summary card");
+    expect(system).toContain("Task: one summary of this conversation");
     expect(system).toContain("List the agreements.");
     expect(system).toContain("Project language: nl");
     expect(text).toContain("Audio attachments: None.");

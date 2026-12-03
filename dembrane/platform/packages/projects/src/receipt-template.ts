@@ -15,7 +15,7 @@ export interface ReceiptTemplateField {
 export interface ReceiptTemplate {
   v: 1;
   title: { on: boolean; prompt: string | null };
-  /** One card per selected verification topic. */
+  /** One card; the selected verification topics steer it. */
   summary: { on: boolean };
   demographics: { on: boolean; fields: ReceiptTemplateField[] };
   popcorns: { on: boolean; prompt: string | null; kinds: ReceiptKind[] };
@@ -31,7 +31,7 @@ export const DEFAULT_RECEIPT_TEMPLATE: ReceiptTemplate = {
   title: { on: true, prompt: null },
   summary: { on: true },
   demographics: { on: false, fields: [] },
-  popcorns: { on: true, prompt: null, kinds: [...RECEIPT_KINDS] },
+  popcorns: { on: false, prompt: null, kinds: [...RECEIPT_KINDS] },
 };
 
 export const isReceiptKind = (v: unknown): v is ReceiptKind =>

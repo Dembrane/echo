@@ -114,6 +114,132 @@ msgstr "Bentornato"
 #~ msgid "participant.verify.instructions.approval.helps"
 #~ msgstr "La tua approvazione ci aiuta a capire meglio quello che pensi."
 
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/RefineInfoModal.tsx:20
+#~ msgid "participant.modal.refine.info.title.both"
+#~ msgstr "\"ECHO\" disponibile a breve"
+
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/RefineInfoModal.tsx:34
+#~ msgid "participant.modal.echo.info.title.go.deeper"
+#~ msgstr "\"Esplora\" disponibile a breve"
+
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/RefineInfoModal.tsx:27
+#~ msgid "participant.modal.echo.info.title.concrete"
+#~ msgstr "\"Verifica\" disponibile a breve"
+
+#. js-lingui-explicit-id
+#: src/portal/components/refine/RefineSelection.tsx:46
+#~ msgid "participant.refine.verify.line"
+#~ msgstr "Controllate ciò che abbiamo raccolto insieme"
+
+#. js-lingui-explicit-id
+#: src/portal/components/refine/RefineSelection.tsx:57
+#: src/portal/components/refine/RefineSelection.tsx:82
+#~ msgid "participant.refine.cooling.down"
+#~ msgstr "Attendi un momento. Disponibile tra {0}"
+
+#. js-lingui-explicit-id
+#: src/portal/components/refine/RefineSelection.tsx:69
+#~ msgid "participant.echo.explore"
+#~ msgstr "Esplora"
+
+#. js-lingui-explicit-id
+#: src/portal/components/refine/RefineButtonLabel.tsx:13
+#~ msgid "participant.button.refine.explore"
+#~ msgstr "Esplora"
+
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/RefineInfoModal.tsx:40
+#~ msgid "participant.modal.echo.info.title"
+#~ msgstr "Funzione disponibile a breve"
+
+#. js-lingui-explicit-id
+#: src/portal/components/refine/RefineSelection.tsx:71
+#~ msgid "participant.refine.explore.line"
+#~ msgstr "Ricevete una domanda per approfondire"
+
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/RefineInfoModal.tsx:93
+#~ msgid "participant.button.i.understand"
+#~ msgstr "Ho capito"
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/VerifyInstructions.tsx:35
+#~ msgid "participant.receipt.instructions.approve"
+#~ msgstr "Se va bene, tocca Va bene. Una volta controllato abbastanza, puoi terminare la registrazione."
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/VerifyInstructions.tsx:26
+#~ msgid "participant.receipt.instructions.revise"
+#~ msgstr "Se qualcosa va modificato, dillo a voce alta e tocca Rivedi. Puoi anche modificarlo digitando."
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptDeck.tsx:501
+#~ msgid "participant.receipt.rail.keep_going"
+#~ msgstr "Continua così: ancora {0} da controllare"
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptDeck.tsx:519
+#~ msgid "participant.receipt.rail.offline"
+#~ msgstr "Offline. I tuoi controlli saranno inviati quando tornerai online."
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/VerifyInstructions.tsx:18
+#~ msgid "participant.receipt.instructions.read"
+#~ msgstr "Leggete insieme ogni scheda ad alta voce."
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/VerifyInstructions.tsx:84
+#~ msgid "participant.receipt.instructions.start"
+#~ msgstr "Inizia il controllo"
+
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/RefineInfoModal.tsx:82
+#~ msgid "participant.modal.refine.info.available.in"
+#~ msgstr "Questa funzione sarà disponibile tra {remainingTime} secondi."
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptItem.tsx:408
+#~ msgid "participant.receipt.card.updated"
+#~ msgstr "Aggiornato in base a ciò che hai detto"
+
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx:179
+#~ msgid "participant.banner.verification_required"
+#~ msgstr "Verifica richiesta"
+
+#. js-lingui-explicit-id
+#: src/portal/components/refine/RefineSelection.tsx:44
+#~ msgid "participant.echo.verify"
+#~ msgstr "Verifica"
+
+#. js-lingui-explicit-id
+#: src/portal/components/refine/RefineButtonLabel.tsx:11
+#~ msgid "participant.button.refine.verify"
+#~ msgstr "Verifica"
+
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx:103
+#~ msgid "participant.button.verify_prompt.verify"
+#~ msgstr "Verifica"
+
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/RefineInfoModal.tsx:77
+#~ msgid "participant.modal.refine.info.reason"
+#~ msgstr "Ci serve prima ancora un po' della vostra conversazione. Continuate a registrare."
+
+#. js-lingui-explicit-id
+#: src/portal/components/refine/RefineSelection.tsx:36
+#~ msgid "participant.refine.choice.title"
+#~ msgstr "Cosa vi aiuterebbe adesso?"
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/VerifyInstructions.tsx:10
+#~ msgid "participant.receipt.instructions.cards"
+#~ msgstr "Vedrai ciò che abbiamo ascoltato, una scheda alla volta."
+
 #: src/components/popcorn/PopcornStatus.tsx:49
 msgid " · {heldBack} held back"
 msgstr "· {heldBack} trattenuti"
@@ -126,24 +252,9 @@ msgstr "· non riuscito"
 #~ msgid "· suggested: {suggested}"
 #~ msgstr "· suggerito: {suggested}"
 
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/RefineInfoModal.tsx:20
-msgid "participant.modal.refine.info.title.both"
-msgstr "\"ECHO\" disponibile a breve"
-
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/RefineInfoModal.tsx:34
-msgid "participant.modal.echo.info.title.go.deeper"
-msgstr "\"Esplora\" disponibile a breve"
-
 #: src/components/popcorn/PopcornScreenSettings.tsx:143
 msgid "\"made with dembrane\" stays on the screen."
 msgstr "\"made with dembrane\" rimane sullo schermo."
-
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/RefineInfoModal.tsx:27
-msgid "participant.modal.echo.info.title.concrete"
-msgstr "\"Verifica\" disponibile a breve"
 
 #: src/components/settings/MyAccessCard.tsx:158
 msgid "(direct workspace access)"
@@ -565,7 +676,7 @@ msgstr "{0} di {1} chiamate questo mese (piano Free)"
 #. js-lingui-explicit-id
 #. placeholder {0}: rail.checked
 #. placeholder {1}: rail.total
-#: src/portal/components/verify/ReceiptDeck.tsx:493
+#: src/portal/components/verify/ReceiptDeck.tsx:797
 msgid "participant.receipt.rail.count"
 msgstr "{0} di {1} controllati"
 
@@ -634,7 +745,7 @@ msgstr "{0} non assegnati · {1} in attesa di dembrane"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: receiptItemLabel(rail.status.item)
-#: src/portal/components/verify/ReceiptDeck.tsx:512
+#: src/portal/components/verify/ReceiptDeck.tsx:811
 msgid "participant.receipt.rail.returned"
 msgstr "{0} aggiornato, in arrivo tra poco"
 
@@ -879,7 +990,7 @@ msgid "{inviterName} invited you to join {resolvedWorkspaceName}"
 msgstr "{inviterName} ti ha invitato a unirti a {resolvedWorkspaceName}"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptDeck.tsx:135
+#: src/portal/components/verify/ReceiptDeck.tsx:173
 msgid "participant.receipt.block.failed"
 msgstr "Impossibile scrivere {label}"
 
@@ -910,6 +1021,11 @@ msgstr "{mod}+Invio per inviare · K successivo · J precedente · Esc elenco"
 #: src/features/support/staff/TicketPanes.tsx:472
 #~ msgid "{mod}+Enter sends. J and K open the next and previous ticket, Esc goes back to the list."
 #~ msgstr "{mod}+Invio per inviare. J e K aprono il ticket successivo e precedente, Esc torna all'elenco."
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptDeck.tsx:716
+msgid "participant.receipt.done.skipped"
+msgstr "{n} saltate. Tocca Annulla per tornare all'ultima."
 
 #: src/components/workspace/SupportAccessRequestPrompt.tsx:104
 msgid "{name} from dembrane asks for admin access to <0>{workspaceName}</0> for 24 hours, to help you with support. Access ends automatically."
@@ -1617,7 +1733,7 @@ msgstr "Attività"
 #: src/routes/organisation/OrganisationRoute.tsx:2106
 #: src/routes/organisation/OrganisationRoute.tsx:2119
 #: src/routes/organisation/OrganisationRoute.tsx:2142
-#: src/portal/routes/ParticipantPostConversation.tsx:227
+#: src/portal/routes/ParticipantPostConversation.tsx:235
 #: src/components/chat/TagsUpdateSuggestionCard.tsx:185
 #: src/components/billing/BillingManager.tsx:1392
 msgid "Add"
@@ -1813,7 +1929,7 @@ msgstr "{granted} persone aggiunte"
 msgid "Added by a host"
 msgstr "Aggiunto da un host"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:236
+#: src/portal/routes/ParticipantPostConversation.tsx:244
 msgid "Added emails"
 msgstr "Email aggiunte"
 
@@ -2617,6 +2733,11 @@ msgstr "Fai domande sulle tue conversazioni..."
 msgid "Ask could not answer"
 msgstr "Ask non ha potuto rispondere"
 
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx:151
+msgid "participant.explore.ask_another"
+msgstr "Chiedi un'altra prospettiva"
+
 #: src/components/project/PortalSettingsOverview.tsx:118
 msgid "Ask for email?"
 msgstr "Chiedere l'email?"
@@ -2827,6 +2948,11 @@ msgstr "Seleziona automaticamente le conversazioni rilevanti per la tua domanda.
 msgid "Automatically send conversation data to your other tools and services when events occur."
 msgstr "Automatically send conversation data to your other tools and services when events occur."
 
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx:162
+msgid "participant.explore.available_in"
+msgstr "Disponibile tra {cooldownTime}"
+
 #: src/components/workspace/FeatureGate.tsx:162
 msgid "Available on a paid plan"
 msgstr "Disponibile con un piano a pagamento"
@@ -2866,19 +2992,18 @@ msgid "Back"
 msgstr "Back"
 
 #. js-lingui-explicit-id
-#: src/portal/layout/ParticipantHeader.tsx:80
-#: src/portal/components/start/ParticipantOnboardingCards.tsx:463
-msgid "participant.button.back"
-msgstr "Indietro"
-
-#. js-lingui-explicit-id
 #: src/portal/components/verify/VerifyArtefactError.tsx:39
 msgid "participant.concrete.artefact.action.button.go.back"
 msgstr "Indietro"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptDeck.tsx:413
+#: src/portal/components/verify/ReceiptDeck.tsx:599
 msgid "participant.receipt.back"
+msgstr "Indietro"
+
+#. js-lingui-explicit-id
+#: src/portal/components/start/ParticipantOnboardingCards.tsx:463
+msgid "participant.button.back"
 msgstr "Indietro"
 
 #: src/components/conversation/FinalTranscript.tsx:122
@@ -3105,7 +3230,7 @@ msgstr "Correzioni di bug"
 msgid "Build custom dashboards with real-time conversation data"
 msgstr "Build custom dashboards with real-time conversation data"
 
-#: src/portal/preview/fixtures.ts:146
+#: src/portal/preview/fixtures.ts:132
 msgid "Buses for the north"
 msgstr "Autobus per il nord"
 
@@ -3208,7 +3333,8 @@ msgid "Cancel"
 msgstr "Cancel"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptItem.tsx:316
+#: src/portal/components/verify/ReceiptItem.tsx:156
+#: src/portal/components/verify/ReceiptDock.tsx:132
 msgid "participant.receipt.action.cancel"
 msgstr "Annulla"
 
@@ -3546,6 +3672,11 @@ msgid "Check failed"
 msgstr "Verifica non riuscita"
 
 #. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:661
+msgid "participant.channel.alert.check_mic"
+msgstr "Controlla il microfono"
+
+#. js-lingui-explicit-id
 #: src/portal/components/conversation/audio/PermissionErrorModal.tsx:70
 msgid "participant.button.check.microphone.access"
 msgstr "Controlla l'accesso al microfono"
@@ -3554,18 +3685,18 @@ msgstr "Controlla l'accesso al microfono"
 msgid "Check microphone access"
 msgstr "Check microphone access"
 
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx:103
+msgid "participant.button.verify_prompt.check_receipt"
+msgstr "Controlla il resoconto"
+
 #: src/components/feedback/ReportIssueModal.tsx:137
 msgid "Check the text and images, then try again"
 msgstr "Controlla il testo e le immagini, poi riprova"
 
-#. js-lingui-explicit-id
-#: src/portal/components/refine/RefineSelection.tsx:46
-msgid "participant.refine.verify.line"
-msgstr "Controllate ciò che abbiamo raccolto insieme"
-
 #: src/portal/components/conversation/audio/RefineInfoModal.tsx:46
-msgid "Check what we captured together, or get a question to go deeper."
-msgstr "Controllate ciò che abbiamo raccolto insieme, oppure ricevete una domanda per approfondire."
+#~ msgid "Check what we captured together, or get a question to go deeper."
+#~ msgstr "Controllate ciò che abbiamo raccolto insieme, oppure ricevete una domanda per approfondire."
 
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx:87
@@ -3573,8 +3704,8 @@ msgid "participant.modal.verify_reminder.description"
 msgstr "Vuoi controllare ciò che abbiamo raccolto insieme? Ci vuole circa un minuto."
 
 #: src/portal/components/conversation/audio/RefineInfoModal.tsx:49
-msgid "Check what we captured together."
-msgstr "Controllate ciò che abbiamo raccolto insieme."
+#~ msgid "Check what we captured together."
+#~ msgstr "Controllate ciò che abbiamo raccolto insieme."
 
 #: src/routes/auth/Register.tsx:322
 #: src/routes/auth/CheckYourEmail.tsx:21
@@ -3592,6 +3723,11 @@ msgstr "Verificato {checkedAgo}. Un primo aggiornamento apparirà non appena ci 
 #: src/routes/project/canvas/CanvasRoute.tsx:131
 msgid "Checked {checkedAgo}. Nothing new since your last conversation. Updated {updatedAgo}."
 msgstr "Verificato {checkedAgo}. Nessuna novità dall'ultima conversazione. Aggiornato {updatedAgo}."
+
+#. js-lingui-explicit-id
+#: src/portal/routes/ParticipantSharedReceipt.tsx:29
+msgid "participant.receipt.read_only"
+msgstr "Verificato dal tavolo · Sola lettura"
 
 #: src/components/chat/agenticToolActivity.ts:135
 msgid "Checking live conversations"
@@ -4026,6 +4162,11 @@ msgstr "Connessione revocata"
 msgid "Connection unhealthy"
 msgstr "Connection unhealthy"
 
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:677
+msgid "participant.channel.alert.unstable"
+msgstr "Connessione instabile. La registrazione continua."
+
 #: src/components/map/panels/SpotlightPanel.tsx:239
 #: src/components/map/panels/SpotlightPanel.tsx:429
 #: src/components/map/panels/DetailsSheet.tsx:612
@@ -4246,14 +4387,6 @@ msgstr "Le conversazioni usano la pipeline di trascrizione aggiornata Dembrane-2
 msgid "Conversations: {0}"
 msgstr "Conversazioni: {0}"
 
-#. js-lingui-explicit-id
-#. placeholder {0}: actions.cooldown.verify.formattedTime
-#. placeholder {0}: actions.cooldown.echo.formattedTime
-#: src/portal/components/refine/RefineSelection.tsx:57
-#: src/portal/components/refine/RefineSelection.tsx:82
-msgid "participant.refine.cooling.down"
-msgstr "Attendi un momento. Disponibile tra {0}"
-
 #: src/routes/project/report/ProjectReportRoute.tsx:1041
 #: src/portal/components/ParticipantShareModal.tsx:111
 #: src/portal/components/start/InAppBrowserNotice.tsx:66
@@ -4305,6 +4438,11 @@ msgstr "Copia link di invito"
 #: src/components/sharing/Share.tsx:124
 msgid "Copy link"
 msgstr "Copia il link"
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptShareTray.tsx:121
+msgid "participant.receipt.share.copy_link"
+msgstr "Copia link"
 
 #: src/routes/project/report/ProjectReportRoute.tsx:1043
 msgid "Copy report content"
@@ -5155,6 +5293,11 @@ msgstr "Sconto"
 msgid "Discoverable in this organisation"
 msgstr "Visibile in questa organizzazione"
 
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:682
+msgid "participant.channel.alert.dismiss"
+msgstr "Chiudi"
+
 #: src/components/workspace/DowngradeBanner.tsx:83
 #: src/components/goal/GoalSuggestionCard.tsx:138
 #: src/components/chat/TagsUpdateSuggestionCard.tsx:219
@@ -5200,7 +5343,7 @@ msgstr "Do I need this?"
 msgid "Do you plan to use dembrane in health, education, recruitment, critical infrastructure management, law enforcement or justice contexts?"
 msgstr "Hai intenzione di usare dembrane in contesti sanitari, educativi, di selezione del personale, gestione di infrastrutture critiche, ordine pubblico o giustizia?"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:202
+#: src/portal/routes/ParticipantPostConversation.tsx:210
 msgid "Do you want to stay in the loop?"
 msgstr "Vuoi ricevere aggiornamenti?"
 
@@ -5430,8 +5573,9 @@ msgstr "Riproduzione più semplice"
 msgid "Easier-to-read transcripts"
 msgstr "Trascrizioni più facili da leggere"
 
-#: src/portal/components/verify/ReceiptItem.tsx:290
-#: src/portal/components/verify/ReceiptItem.tsx:383
+#: src/portal/components/verify/ReceiptItem.tsx:205
+#: src/portal/components/verify/ReceiptDock.tsx:83
+#: src/portal/components/verify/ReceiptCard.tsx:106
 #: src/components/results/curate/RowTools.tsx:290
 #: src/components/results/curate/RowTools.tsx:335
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:586
@@ -5578,7 +5722,7 @@ msgstr "Verifica email | dembrane"
 msgid "error.action.contact_admin"
 msgstr "Invia un'email al tuo amministratore"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:211
+#: src/portal/routes/ParticipantPostConversation.tsx:219
 msgid "email@work.com"
 msgstr "email@lavoro.it"
 
@@ -5853,7 +5997,7 @@ msgstr "Evidenza"
 msgid "Evidenced connections"
 msgstr "Collegamenti supportati da evidenze"
 
-#: src/portal/preview/fixtures.ts:176
+#: src/portal/preview/fixtures.ts:156
 msgid "Example answer"
 msgstr "Risposta di esempio"
 
@@ -5894,14 +6038,10 @@ msgid "Expiring soon"
 msgstr "In scadenza a breve"
 
 #. js-lingui-explicit-id
-#: src/portal/components/refine/RefineSelection.tsx:69
-msgid "participant.echo.explore"
-msgstr "Esplora"
-
-#. js-lingui-explicit-id
-#: src/portal/components/refine/RefineButtonLabel.tsx:13
-msgid "participant.button.refine.explore"
-msgstr "Esplora"
+#: src/portal/preview/PreviewScreens.tsx:84
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:638
+msgid "participant.lens.explore"
+msgstr "Explore"
 
 #: src/features/sidebar/views/project/ProjectPortalView.tsx:22
 #: src/components/project/PortalSettingsOverview.tsx:126
@@ -6043,7 +6183,7 @@ msgid "Failed to delete response"
 msgstr "Impossibile eliminare la risposta"
 
 #: src/portal/components/conversation/text/ParticipantConversationText.tsx:117
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:447
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:454
 msgid "Failed to finish conversation. Please try again."
 msgstr "Impossibile terminare la conversazione. Riprova."
 
@@ -6078,7 +6218,7 @@ msgstr "Failed to mark announcement as read"
 msgid "Failed to mark announcement as unread"
 msgstr "Impossibile contrassegnare l'annuncio come non letto"
 
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:511
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:518
 msgid "Failed to reconnect. Please try reloading the page."
 msgstr "Impossibile riconnettersi. Prova a ricaricare la pagina."
 
@@ -6106,7 +6246,7 @@ msgstr "Riprogrammazione non riuscita. Scegli un orario più avanti e riprova."
 msgid "Failed to retranscribe conversation. Please try again."
 msgstr "Failed to retranscribe conversation. Please try again."
 
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:288
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:309
 msgid "Failed to stop recording on device change. Please try again."
 msgstr "Impossibile interrompere la registrazione al cambio di dispositivo. Riprova."
 
@@ -6143,11 +6283,6 @@ msgstr "Password discreta"
 #: src/components/map/renderers/LocalMapGraph.tsx:1311
 msgid "Far pair repulsion: {0}"
 msgstr "Repulsione coppie distanti: {0}"
-
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/RefineInfoModal.tsx:40
-msgid "participant.modal.echo.info.title"
-msgstr "Funzione disponibile a breve"
 
 #: src/components/common/FeedbackPortalModal.tsx:63
 msgid "Feedback portal"
@@ -6277,7 +6412,7 @@ msgid "participant.button.stop.finish"
 msgstr "Termina"
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:795
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:802
 msgid "participant.button.finish"
 msgstr "Termina"
 
@@ -6291,7 +6426,8 @@ msgid "participant.modal.finish.title.text.mode"
 msgstr "Termina conversazione"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptDeck.tsx:470
+#: src/portal/components/verify/ReceiptDock.tsx:180
+#: src/portal/components/verify/ReceiptDeck.tsx:824
 msgid "participant.receipt.finish"
 msgstr "Termina registrazione"
 
@@ -6654,13 +6790,13 @@ msgid "Generating your report..."
 msgstr "Generating your report..."
 
 #. js-lingui-explicit-id
-#: src/portal/components/refine/RefineSelection.tsx:71
-msgid "participant.refine.explore.line"
-msgstr "Ricevete una domanda per approfondire"
+#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx:155
+msgid "participant.explore.ask_first"
+msgstr "Ricevi una domanda per approfondire"
 
 #: src/portal/components/conversation/audio/RefineInfoModal.tsx:52
-msgid "Get a question to go deeper."
-msgstr "Ricevete una domanda per approfondire."
+#~ msgid "Get a question to go deeper."
+#~ msgstr "Ricevete una domanda per approfondire."
 
 #: src/components/release/releaseHistory.ts:792
 msgid "Get a reply during a conversation"
@@ -6785,6 +6921,11 @@ msgstr "Buona intuizione"
 #: src/components/feedback/ResponseFeedbackControls.tsx:148
 msgid "Good response"
 msgstr "Buona risposta"
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptDeck.tsx:859
+msgid "participant.receipt.explainer.dismiss"
+msgstr "Capito"
 
 #: src/components/release/ReleaseVideoModal.tsx:367
 msgid "Got it"
@@ -6914,6 +7055,11 @@ msgstr "Nascondi passaggi"
 msgid "Hide the changes"
 msgstr "Nascondi le modifiche"
 
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptCard.tsx:127
+msgid "participant.receipt.diff.hide"
+msgstr "Nascondi le modifiche"
+
 #: src/components/workspace/gateWalls.ts:163
 msgid "Hiding the dembrane event invitation comes with a paid plan"
 msgstr "Nascondere l'invito agli eventi dembrane è incluso nei piani a pagamento"
@@ -6996,6 +7142,11 @@ msgstr "Ore da adesso"
 msgid "How Ask works and what it can do."
 msgstr "Come funziona Chiedi e cosa può fare."
 
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptOnboarding.tsx:51
+msgid "participant.receipt.onboarding.kicker"
+msgstr "Come funziona la verifica"
+
 #: src/components/conversation/ConversationTranscriptSection.tsx:68
 msgid "How dembrane improves your transcript"
 msgstr "Come dembrane migliora la tua trascrizione"
@@ -7044,11 +7195,6 @@ msgstr "Ho bisogno che sia supportata una lingua specifica"
 msgid "I need strict privacy guarantees"
 msgstr "Ho bisogno di garanzie rigorose sulla privacy"
 
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/RefineInfoModal.tsx:93
-msgid "participant.button.i.understand"
-msgstr "Ho capito"
-
 #: src/components/agent-access/AgentAccessSection.tsx:128
 msgid "I understand"
 msgstr "Ho capito"
@@ -7070,7 +7216,7 @@ msgstr "IBAN"
 msgid "ID"
 msgstr "ID"
 
-#: src/portal/components/verify/ReceiptItem.tsx:53
+#: src/portal/components/verify/receiptLabels.ts:32
 #: src/features/support/parts.tsx:108
 msgid "Idea"
 msgstr "Idea"
@@ -7091,16 +7237,6 @@ msgstr "Inattivo"
 #: src/routes/auth/RequestPasswordReset.tsx:36
 msgid "If an account exists for <0>{0}</0>, we sent it a link to reset your password. Check your inbox and spam folder."
 msgstr "Se esiste un account per <0>{0}</0>, abbiamo inviato un link per reimpostare la password. Controlla la posta in arrivo e lo spam."
-
-#. js-lingui-explicit-id
-#: src/portal/components/verify/VerifyInstructions.tsx:35
-msgid "participant.receipt.instructions.approve"
-msgstr "Se va bene, tocca Va bene. Una volta controllato abbastanza, puoi terminare la registrazione."
-
-#. js-lingui-explicit-id
-#: src/portal/components/verify/VerifyInstructions.tsx:26
-msgid "participant.receipt.instructions.revise"
-msgstr "Se qualcosa va modificato, dillo a voce alta e tocca Rivedi. Puoi anche modificarlo digitando."
 
 #: src/components/common/FeedbackPortalModal.tsx:91
 msgid "If what you've spotted involves data visible to the wrong people, someone having access they shouldn't, or a possible security vulnerability, please use our <0>security reporting form</0> instead. It reaches a different team on a faster track. For anything urgent, email <1>privacy@dembrane.com</1>"
@@ -7645,8 +7781,9 @@ msgid "Just you. Share with specific people."
 msgstr "Solo tu. Condividi con persone specifiche."
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptItem.tsx:345
-#: src/portal/components/verify/ReceiptItem.tsx:472
+#: src/portal/components/verify/ReceiptItem.tsx:169
+#: src/portal/components/verify/ReceiptDock.tsx:100
+#: src/portal/components/verify/ReceiptCard.tsx:93
 msgid "participant.receipt.action.keep"
 msgstr "Tieni"
 
@@ -7667,16 +7804,15 @@ msgstr "continuare ad analizzare con Popcorn"
 msgid "Keep editing"
 msgstr "Continua a modificare"
 
-#. js-lingui-explicit-id
-#. placeholder {0}: rail.total - rail.checked
-#: src/portal/components/verify/ReceiptDeck.tsx:501
-msgid "participant.receipt.rail.keep_going"
-msgstr "Continua così: ancora {0} da controllare"
-
 #: src/components/training/TrainingRowActions.tsx:331
 #: src/components/members/PendingInvitesSection.tsx:229
 msgid "Keep it"
 msgstr "Mantienilo"
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptOnboarding.tsx:73
+msgid "participant.receipt.onboarding.right_line"
+msgstr "Tienilo, oppure conferma che va bene"
 
 #: src/components/training/TrainingRowActions.tsx:352
 msgid "Keep license"
@@ -7694,6 +7830,16 @@ msgstr "Lascia in sospeso"
 msgid "Keep recordings awake"
 msgstr "Mantieni attivi i dispositivi durante la registrazione"
 
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptDeck.tsx:651
+msgid "participant.receipt.needs_audio"
+msgstr "Continua a parlare ancora un po'. La prima scheda apparirà automaticamente."
+
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx:125
+msgid "participant.explore.needs_audio"
+msgstr "Continua a parlare ancora un po'. La prima domanda apparirà automaticamente."
+
 #: src/routes/project/canvas/CanvasRoute.tsx:208
 msgid "Keep this canvas fresh"
 msgstr "Mantieni aggiornato questo canvas"
@@ -7705,6 +7851,10 @@ msgstr "Continua a lavorare mentre l'audio viene caricato in background."
 #: src/routes/admin/AdminSettingsRoute.tsx:843
 msgid "Keeps the tier until the date below, then reverts to Free unless they subscribe."
 msgstr "Mantiene il livello fino alla data indicata sotto, poi torna a Free a meno che non si abbonino."
+
+#: src/components/verify/topics.tsx:55
+msgid "Key points and any differing views."
+msgstr "Punti chiave ed eventuali opinioni contrastanti."
 
 #: src/routes/project/CreateProjectRoute.tsx:628
 #: src/routes/project/CreateProjectRoute.tsx:722
@@ -7848,13 +7998,19 @@ msgstr "Leave empty to keep existing"
 msgid "Leave feedback"
 msgstr "Lascia un feedback"
 
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptOnboarding.tsx:84
+msgid "participant.receipt.onboarding.left_line"
+msgstr "Toglilo, oppure saltalo"
+
 #: src/routes/admin/JoinSupportControl.tsx:97
 msgid "Leave now"
 msgstr "Esci ora"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptItem.tsx:371
-#: src/portal/components/verify/ReceiptItem.tsx:500
+#: src/portal/components/verify/ReceiptItem.tsx:193
+#: src/portal/components/verify/ReceiptDock.tsx:62
+#: src/portal/components/verify/ReceiptCard.tsx:99
 msgid "participant.receipt.action.leave_out"
 msgstr "Escludi"
 
@@ -7971,6 +8127,11 @@ msgstr "Limite salvato"
 msgid "Link"
 msgstr "Link"
 
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptShareTray.tsx:119
+msgid "participant.receipt.share.copied"
+msgstr "Link copiato"
+
 #: src/components/members/PendingInvitesSection.tsx:83
 #: src/components/invite/InviteResultsList.tsx:71
 msgid "Link copied"
@@ -7991,6 +8152,12 @@ msgstr "Elenca le mie conversazioni"
 #: src/components/chat/AgenticChatPanel.tsx:1952
 msgid "List the conversations in this project."
 msgstr "Elenca le conversazioni in questo progetto."
+
+#. js-lingui-explicit-id
+#: src/portal/preview/PreviewScreens.tsx:78
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:632
+msgid "participant.lens.listen"
+msgstr "Ascolta"
 
 #: src/components/chat/agenticToolActivity.ts:133
 msgid "Listing conversations"
@@ -8249,7 +8416,8 @@ msgid "Looking at the conversations…"
 msgstr "Analisi delle conversazioni in corso…"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptItem.tsx:474
+#: src/portal/components/verify/ReceiptDock.tsx:102
+#: src/portal/components/verify/ReceiptCard.tsx:95
 msgid "participant.receipt.action.looks_right"
 msgstr "Va bene"
 
@@ -8623,6 +8791,11 @@ msgstr "Mancano funzionalità di cui ho bisogno"
 msgid "mo"
 msgstr "mese"
 
+#. js-lingui-explicit-id
+#: src/portal/components/frame/LensRail.tsx:28
+msgid "participant.lens.rail_label"
+msgstr "Modalità"
+
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:130
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:347
 msgid "Mode"
@@ -8634,8 +8807,8 @@ msgstr "Mollie non è configurato in questo ambiente, quindi non vengono mostrat
 
 #: src/portal/components/verify/ReceiptSection.tsx:71
 #: src/portal/components/verify/ReceiptItem.tsx:85
-msgid "Moments"
-msgstr "Momenti"
+#~ msgid "Moments"
+#~ msgstr "Momenti"
 
 #: src/components/verify/topics.tsx:67
 msgid "Moments where the group's view changed."
@@ -8723,6 +8896,11 @@ msgstr "Spostare {0} da {1} a {tier}?"
 #: src/routes/admin/AdminSettingsRoute.tsx:825
 msgid "Move {name} off dembrane-managed billing. Choose what happens to their plan."
 msgstr "Rimuovi {name} dalla fatturazione gestita da dembrane. Scegli cosa fare con il loro piano."
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptOnboarding.tsx:56
+msgid "participant.receipt.onboarding.title"
+msgstr "Sposta una scheda in quattro direzioni"
 
 #: src/components/conversation/MoveConversationButton.tsx:147
 msgid "Move conversation"
@@ -8881,9 +9059,14 @@ msgstr "Nomi sulla legenda"
 msgid "Narratives (English)"
 msgstr "Narrative (inglese)"
 
-#: src/portal/components/verify/ReceiptItem.tsx:49
+#: src/portal/components/verify/receiptLabels.ts:28
 msgid "Need"
 msgstr "Bisogno"
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptShareTray.tsx:127
+msgid "participant.receipt.share.blank_table"
+msgstr "Ti serve un tavolo vuoto per registrare?"
 
 #: src/routes/organisation/OrganisationExternalView.tsx:125
 msgid "Need more access? Ask the person who invited you to add you to the organisation or another workspace."
@@ -9285,6 +9468,11 @@ msgstr "Nessun membro per ora."
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx:198
 msgid "No methodologies yet."
 msgstr "Nessuna metodologia per ora."
+
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:657
+msgid "participant.channel.alert.mic_silent"
+msgstr "Nessun suono rilevato dal microfono."
 
 #: src/components/voice/VoiceInputError.tsx:33
 msgid "No microphone was available. Check that one is connected and not in use elsewhere."
@@ -9711,6 +9899,12 @@ msgstr "Non rilevante"
 msgid "Not renewing"
 msgstr "Non si rinnova"
 
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptItem.tsx:83
+#: src/portal/components/verify/ReceiptCard.tsx:197
+msgid "participant.receipt.card.not_said"
+msgstr "Non ancora detto"
+
 #: src/components/training/StaffTrainingPanel.tsx:234
 msgid "Not scheduled"
 msgstr "Non programmato"
@@ -9837,7 +10031,7 @@ msgstr "Nessuna richiesta in attesa da parte tua."
 msgid "Number, subject, organisation, email"
 msgstr "Numero, oggetto, organizzazione, email"
 
-#: src/portal/components/verify/ReceiptItem.tsx:51
+#: src/portal/components/verify/receiptLabels.ts:30
 msgid "Observation"
 msgstr "Osservazione"
 
@@ -9891,11 +10085,6 @@ msgstr "Disattivato: i costi vengono registrati, nessuno viene bloccato"
 #: src/components/conversation/StatePill.tsx:39
 msgid "Offline"
 msgstr "Offline"
-
-#. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptDeck.tsx:519
-msgid "participant.receipt.rail.offline"
-msgstr "Offline. I tuoi controlli saranno inviati quando tornerai online."
 
 #: src/components/conversation/useConversationList.ts:24
 msgid "Oldest first"
@@ -10333,6 +10522,11 @@ msgstr "Oppure scegli un orario"
 #: src/components/common/FeedbackPortalModal.tsx:131
 msgid "Or prefer to chat directly?"
 msgstr "O preferisci chattare direttamente?"
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptOnboarding.tsx:61
+msgid "participant.receipt.onboarding.buttons"
+msgstr "Oppure usa i pulsanti corrispondenti in basso."
 
 #: src/components/report/ReportFocusSelector.tsx:131
 msgid "Or write your own"
@@ -10935,7 +11129,7 @@ msgstr "Please check your inputs for errors."
 msgid "Please enable participation to enable sharing"
 msgstr "Please enable participation to enable sharing"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:114
+#: src/portal/routes/ParticipantPostConversation.tsx:133
 msgid "Please enter a valid email."
 msgstr "Inserisci un indirizzo email valido."
 
@@ -11006,6 +11200,16 @@ msgstr "Risposta scadente"
 msgid "Popcorn"
 msgstr "Popcorn"
 
+#. js-lingui-explicit-id
+#: src/portal/routes/ParticipantSharedReceipt.tsx:84
+#: src/portal/components/verify/ReceiptItem.tsx:35
+msgid "participant.receipt.popcorn_kicker"
+msgstr "Popcorn · {kind}"
+
+#: src/portal/components/verify/ReceiptCard.tsx:76
+msgid "Popcorn · {kind}"
+msgstr "Popcorn · {kind}"
+
 #: src/components/popcorn/PopcornLanguageSettings.tsx:68
 msgid "Popcorn also in"
 msgstr "Popcorn anche in"
@@ -11029,6 +11233,12 @@ msgstr "Popcorn pronto alle {ready}"
 #: src/components/popcorn/PopcornIntroModal.tsx:46
 msgid "Popcorn shows a room its own words while it is still talking: live slides from this project's conversations, for a big screen. It is early, and you can turn it off again in the project settings."
 msgstr "Popcorn mostra a una stanza le sue stesse parole mentre si parla: diapositive in tempo reale dalle conversazioni di questo progetto, per il grande schermo. È ancora agli inizi e puoi disattivarlo nelle impostazioni del progetto."
+
+#: src/portal/routes/ParticipantSharedReceipt.tsx:190
+#: src/portal/components/verify/receiptLabels.ts:67
+#: src/portal/components/verify/ReceiptSection.tsx:71
+msgid "Popcorns"
+msgstr "Popcorns"
 
 #: src/components/workspace/TierStatusBadge.tsx:46
 msgid "Popular"
@@ -11205,6 +11415,11 @@ msgstr "Pagina precedente"
 #: src/features/support/staff/TicketPanes.tsx:204
 msgid "Previous ticket"
 msgstr "Ticket precedente"
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptCard.tsx:387
+msgid "participant.receipt.card.previously"
+msgstr "In precedenza:"
 
 #: src/features/sidebar/views/project/ProjectPortalView.tsx:24
 #: src/components/layout/Footer.tsx:32
@@ -11496,16 +11711,26 @@ msgstr "Pubblica report"
 msgid "Published"
 msgstr "Published"
 
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptOnboarding.tsx:101
+msgid "participant.receipt.onboarding.down"
+msgstr "Scorri verso il basso"
+
 #: src/components/chat/ChatModeSelector.tsx:49
 msgid "Pull out the most impactful quotes from this session"
 msgstr "Pull out the most impactful quotes from this session"
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptOnboarding.tsx:91
+msgid "participant.receipt.onboarding.up"
+msgstr "Scorri verso l'alto"
 
 #: src/routes/admin/AdminSettingsRoute.tsx:882
 msgid "Put {name} on dembrane-managed billing at the {tier} tier? No automatic Mollie charges or auto-expiry."
 msgstr "Passare {name} alla fatturazione gestita da dembrane con il piano {tier}? Nessun addebito automatico Mollie né scadenza automatica."
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptItem.tsx:357
+#: src/portal/components/verify/ReceiptItem.tsx:181
 msgid "participant.receipt.action.put_back"
 msgstr "Ripristina"
 
@@ -11514,7 +11739,7 @@ msgstr "Ripristina"
 msgid "QR code"
 msgstr "Codice QR"
 
-#: src/portal/components/verify/ReceiptItem.tsx:55
+#: src/portal/components/verify/receiptLabels.ts:34
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:171
 msgid "Question"
 msgstr "Domanda"
@@ -11606,11 +11831,6 @@ msgstr "Leggi le risposte dell'assistente man mano che arrivano."
 #: src/components/agent-access/format.ts:25
 msgid "read conversations, transcripts, projects and settings you can see"
 msgstr "leggere conversazioni, trascrizioni, progetti e impostazioni visibili"
-
-#. js-lingui-explicit-id
-#: src/portal/components/verify/VerifyInstructions.tsx:18
-msgid "participant.receipt.instructions.read"
-msgstr "Leggete insieme ogni scheda ad alta voce."
 
 #: src/routes/auth/Register.tsx:394
 msgid "Read less"
@@ -11704,6 +11924,12 @@ msgstr "Leggo quello che hai scritto…"
 msgid "Ready"
 msgstr "Pronto"
 
+#. js-lingui-explicit-id
+#: src/portal/preview/PreviewScreens.tsx:94
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:647
+msgid "participant.lens.ready"
+msgstr "Pronto"
+
 #: src/components/sharing/LiveButton.tsx:106
 msgid "Ready by"
 msgstr "Pronto alle"
@@ -11726,6 +11952,11 @@ msgstr "motivo: {0}"
 #: src/components/conversation/VerifiedArtefactsSection.tsx:119
 msgid "Receipt"
 msgstr "Riepilogo"
+
+#. js-lingui-explicit-id
+#: src/portal/routes/ParticipantSharedReceipt.tsx:60
+msgid "participant.receipt.save.copied"
+msgstr "Resoconto copiato"
 
 #: src/features/support/SupportTicketRoute.tsx:141
 msgid "Received"
@@ -11779,8 +12010,8 @@ msgid "Reconnecting"
 msgstr "Riconnessione in corso"
 
 #. js-lingui-explicit-id
-#: src/portal/preview/PreviewScreens.tsx:102
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:771
+#: src/portal/components/frame/PortalChannel.tsx:147
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:778
 msgid "participant.button.record"
 msgstr "Registra"
 
@@ -11790,13 +12021,23 @@ msgstr "Registra"
 msgid "Record a voice message"
 msgstr "Registra un messaggio vocale"
 
+#. js-lingui-explicit-id
+#: src/portal/routes/ParticipantPostConversation.tsx:366
+msgid "participant.finish.record_another"
+msgstr "Registrane un'altra"
+
 #: src/portal/routes/ParticipantPostConversation.tsx:189
-msgid "Record another conversation"
-msgstr "Registra un'altra conversazione"
+#~ msgid "Record another conversation"
+#~ msgstr "Registra un'altra conversazione"
 
 #: src/components/project/RecordingPausedNotice.tsx:66
 msgid "Record in every project"
 msgstr "Registra in ogni progetto"
+
+#. js-lingui-explicit-id
+#: src/portal/routes/ParticipantSharedReceipt.tsx:213
+msgid "participant.receipt.shared.record_own"
+msgstr "Registra la tua"
 
 #: src/components/voice/VoiceRecordingBar.tsx:38
 #: src/components/conversation/StatePill.tsx:19
@@ -11839,7 +12080,7 @@ msgid "participant.modal.interruption.title"
 msgstr "Registrazione interrotta"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptItem.tsx:446
+#: src/portal/components/verify/ReceiptCard.tsx:422
 msgid "participant.receipt.card.paused"
 msgstr "La registrazione è in pausa"
 
@@ -12054,7 +12295,7 @@ msgstr "Rimuovi accesso"
 msgid "Remove avatar"
 msgstr "Remove avatar"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:242
+#: src/portal/routes/ParticipantPostConversation.tsx:250
 msgid "Remove email"
 msgstr "Rimuovi email"
 
@@ -12604,7 +12845,8 @@ msgid "Review, edit, and open every conversation in this project."
 msgstr "Rivedi, modifica e apri ogni conversazione in questo progetto."
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptItem.tsx:487
+#: src/portal/components/verify/ReceiptDock.tsx:78
+#: src/portal/components/verify/ReceiptCard.tsx:104
 msgid "participant.receipt.action.revise"
 msgstr "Rivedi"
 
@@ -12653,16 +12895,21 @@ msgid "Revoked"
 msgstr "Revocato"
 
 #. js-lingui-explicit-id
+#. placeholder {0}: receiptItemLabel(rewriting)
+#: src/portal/components/verify/ReceiptDeck.tsx:744
+msgid "participant.receipt.wait.rewriting"
+msgstr "Riformulazione di {0}"
+
+#. js-lingui-explicit-id
 #. placeholder {0}: receiptItemLabel(rail.status.item)
-#: src/portal/components/verify/ReceiptDeck.tsx:508
+#: src/portal/components/verify/ReceiptDeck.tsx:807
 msgid "participant.receipt.rail.rewriting"
 msgstr "Riformulazione di {0}"
 
 #. js-lingui-explicit-id
-#. placeholder {0}: receiptItemLabel(rewriting)
-#: src/portal/components/verify/ReceiptDeck.tsx:561
-msgid "participant.receipt.wait.rewriting"
-msgstr "Riformulazione di {0}"
+#: src/portal/components/verify/ReceiptDeck.tsx:849
+msgid "participant.receipt.explainer.body"
+msgstr "Riformulazione di {label} in background. Continua a verificare la scheda successiva mentre lavoriamo."
 
 #: src/routes/project/HostGuidePage.tsx:1607
 msgid "Right-click to highlight"
@@ -12762,7 +13009,14 @@ msgid "Save"
 msgstr "Save"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptItem.tsx:307
+#: src/portal/routes/ParticipantSharedReceipt.tsx:172
+#: src/portal/routes/ParticipantPostConversation.tsx:340
+msgid "participant.receipt.save"
+msgstr "Salva"
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptItem.tsx:147
+#: src/portal/components/verify/ReceiptDock.tsx:141
 msgid "participant.receipt.action.save"
 msgstr "Salva"
 
@@ -12842,9 +13096,14 @@ msgid "Say it in your own words. Type, or press record and talk."
 msgstr "Dillo con parole tue. Scrivi oppure premi registra e parla."
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptItem.tsx:439
+#: src/portal/components/verify/ReceiptCard.tsx:415
 msgid "participant.receipt.card.say_it"
 msgstr "Dì a voce alta cosa dovrebbe cambiare, poi tocca Rivedi."
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptOnboarding.tsx:93
+msgid "participant.receipt.onboarding.up_line"
+msgstr "Di' cosa cambiare, poi scorri verso l'alto. dembrane lo riformulerà"
 
 #: src/components/project/ProjectContextInput.tsx:43
 msgid "Say what the session is about, who takes part and where; you can paste an agenda or invitation. dembrane uses it to keep chat answers, replies to participants and Popcorn on your question, and to suggest key terms."
@@ -13400,6 +13659,17 @@ msgstr "Separa con virgole, spazi o a capo."
 msgid "Session name"
 msgstr "Nome della sessione"
 
+#. js-lingui-explicit-id
+#: src/portal/routes/ParticipantPostConversation.tsx:353
+#: src/portal/components/verify/ReceiptShareTray.tsx:138
+msgid "participant.receipt.share.session_qr"
+msgstr "QR della sessione"
+
+#. js-lingui-explicit-id
+#: src/portal/components/settings/ParticipantSettingsModal.tsx:46
+msgid "participant.settings.session_qr"
+msgstr "QR della sessione"
+
 #: src/components/popcorn/PopcornStart.tsx:77
 msgid "Session title"
 msgstr "Titolo della sessione"
@@ -13497,8 +13767,10 @@ msgstr "Configurazione in corso"
 
 #: src/routes/settings/UserSettingsRoute.tsx:59
 #: src/routes/project/ProjectsHome.tsx:265
-#: src/portal/layout/ParticipantHeader.tsx:98
-#: src/portal/layout/ParticipantHeader.tsx:99
+#: src/portal/layout/ParticipantHeader.tsx:82
+#: src/portal/layout/ParticipantHeader.tsx:83
+#: src/portal/components/frame/PortalChannel.tsx:153
+#: src/portal/components/frame/PortalChannel.tsx:154
 #: src/features/sidebar/views/workspace/WorkspaceSettingsView.tsx:38
 #: src/features/sidebar/views/workspace/WorkspaceHomeView.tsx:108
 #: src/features/sidebar/views/user/UserSettingsView.tsx:15
@@ -13511,7 +13783,7 @@ msgid "Settings"
 msgstr "Impostazioni"
 
 #. js-lingui-explicit-id
-#: src/portal/components/settings/ParticipantSettingsModal.tsx:21
+#: src/portal/components/settings/ParticipantSettingsModal.tsx:25
 msgid "participant.settings.modal.title"
 msgstr "Impostazioni"
 
@@ -13540,6 +13812,11 @@ msgstr "Configurazione"
 msgid "Shape how participants verify outcomes"
 msgstr "Scegli come verificare i risultati"
 
+#. js-lingui-explicit-id
+#: src/portal/routes/ParticipantPostConversation.tsx:332
+msgid "participant.receipt.share"
+msgstr "Condividi"
+
 #: src/components/sharing/Share.tsx:38
 #: src/components/sharing/Share.tsx:43
 #: src/components/project/ProjectSharingModal.tsx:505
@@ -13551,14 +13828,24 @@ msgstr "Condividi"
 msgid "Share invite links as an alternative to email invitations."
 msgstr "Condividi link di invito come alternativa agli inviti via email."
 
-#: src/portal/layout/ParticipantHeader.tsx:90
-#: src/portal/layout/ParticipantHeader.tsx:91
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptShareTray.tsx:115
+msgid "participant.receipt.share.share_link"
+msgstr "Condividi link"
+
+#: src/portal/layout/ParticipantHeader.tsx:74
+#: src/portal/layout/ParticipantHeader.tsx:75
 msgid "Share portal"
 msgstr "Condividi il portale"
 
 #: src/routes/project/ProjectHomeRoute.tsx:169
 msgid "Share the project, watch live activity, and jump into the main tools from one place."
 msgstr "Condividi il progetto, segui l'attività in tempo reale e accedi agli strumenti principali da un unico punto."
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptShareTray.tsx:77
+msgid "participant.receipt.share.title"
+msgstr "Condividi questa ricevuta"
 
 #. placeholder {0}: validChips.length
 #: src/components/project/ProjectSharingModal.tsx:503
@@ -13577,7 +13864,7 @@ msgstr "Condividi con tutto il workspace"
 msgid "Share with workspace"
 msgstr "Condividi con lo spazio di lavoro"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:205
+#: src/portal/routes/ParticipantPostConversation.tsx:213
 msgid "Share your details here"
 msgstr "Lascia qui i tuoi dati"
 
@@ -13760,8 +14047,8 @@ msgid "Show projects"
 msgstr "Mostra progetti"
 
 #: src/portal/routes/ParticipantPostConversation.tsx:180
-msgid "Show QR code"
-msgstr "Mostra il codice QR"
+#~ msgid "Show QR code"
+#~ msgstr "Mostra il codice QR"
 
 #: src/components/common/ReferencesIconButton.tsx:13
 #: src/components/common/ReferencesIconButton.tsx:18
@@ -13799,6 +14086,11 @@ msgstr "Mostrale"
 #: src/components/results/ResultItem.tsx:712
 msgid "Show to the room"
 msgstr "Mostra alla sala"
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptCard.tsx:129
+msgid "participant.receipt.diff.show"
+msgstr "Mostra cosa è cambiato ({n, plural, one {# riga} other {# righe}})"
 
 #: src/components/popcorn/PopcornOpeningSettings.tsx:287
 msgid "Show what happens to the data"
@@ -13901,6 +14193,12 @@ msgstr "Sei fine settimana nell'arco di sette mesi"
 #: src/components/feedback/ResponseFeedbackControls.tsx:227
 msgid "Skip"
 msgstr "Skip"
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptDock.tsx:64
+#: src/portal/components/verify/ReceiptCard.tsx:101
+msgid "participant.receipt.action.skip"
+msgstr "Salta"
 
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx:118
@@ -14213,9 +14511,9 @@ msgid "Start again from your agent. It will open a fresh request here."
 msgstr "Ricomincia dal tuo agent. Aprirà una nuova richiesta qui."
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/VerifyInstructions.tsx:84
-msgid "participant.receipt.instructions.start"
-msgstr "Inizia il controllo"
+#: src/portal/components/verify/ReceiptDock.tsx:157
+msgid "participant.receipt.onboarding.start"
+msgstr "Inizia a verificare"
 
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:298
 msgid "Start fresh"
@@ -14347,8 +14645,7 @@ msgid "Stop"
 msgstr "Stop"
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:856
-#: src/e2e/verifyExploreHarness.tsx:168
+#: src/portal/components/frame/PortalChannel.tsx:135
 msgid "participant.button.stop"
 msgstr "Pausa"
 
@@ -14422,7 +14719,7 @@ msgstr "Password efficace"
 msgid "Subject"
 msgstr "Oggetto"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:275
+#: src/portal/routes/ParticipantPostConversation.tsx:283
 msgid "Submit"
 msgstr "Invia"
 
@@ -14528,7 +14825,9 @@ msgid "Summarize this interview into a shareable article"
 msgstr "Summarize this interview into a shareable article"
 
 #: src/routes/project/conversation/ProjectConversationRoute.tsx:354
-#: src/portal/components/verify/ReceiptItem.tsx:81
+#: src/portal/preview/fixtures.ts:142
+#: src/portal/components/verify/receiptLabels.ts:49
+#: src/portal/components/verify/receiptLabels.ts:63
 #: src/components/conversation/ConversationEdit.tsx:509
 msgid "Summary"
 msgstr "Summary"
@@ -14632,6 +14931,16 @@ msgstr "Supporta il polo A"
 msgid "Supports pole B"
 msgstr "Supporta il polo B"
 
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptOnboarding.tsx:81
+msgid "participant.receipt.onboarding.left"
+msgstr "Scorri a sinistra"
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptOnboarding.tsx:70
+msgid "participant.receipt.onboarding.right"
+msgstr "Scorri a destra"
+
 #: src/portal/components/conversation/text/ParticipantConversationText.tsx:275
 msgid "Switch to audio"
 msgstr "Passa all'audio"
@@ -14645,8 +14954,7 @@ msgstr "Passa alla gestione autonoma"
 msgid "Switch to self-serve billing"
 msgstr "Passa alla fatturazione autonoma"
 
-#: src/portal/preview/PreviewScreens.tsx:104
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:778
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:785
 msgid "Switch to text"
 msgstr "Passa al testo"
 
@@ -14756,6 +15064,11 @@ msgstr "Spiega agli amministratori di {workspaceName} perché ti serve l'accesso
 msgid "Tell us more. What did you expect, what happened?"
 msgstr "Raccontaci di più. Cosa ti aspettavi, cosa è successo?"
 
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptCard.tsx:173
+msgid "participant.receipt.card.who_nudge"
+msgstr "Dillo a voce alta se vuoi aggiungere o modificare qualcosa, poi tocca Modifica."
+
 #: src/components/workspace/FreeAllowanceCard.tsx:174
 #: src/components/workspace/FeatureGatePopover.tsx:115
 #: src/components/billing/BillingManager.tsx:689
@@ -14841,11 +15154,11 @@ msgstr "Text"
 msgid "Text contributions and follow-up forms."
 msgstr "Contributi scritti e moduli dopo la conversazione."
 
-#: src/portal/routes/ParticipantPostConversation.tsx:155
+#: src/portal/routes/ParticipantPostConversation.tsx:187
 msgid "Thank you for participating!"
 msgstr "Grazie per aver partecipato!"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:284
+#: src/portal/routes/ParticipantPostConversation.tsx:292
 msgid "Thank you!"
 msgstr "Grazie!"
 
@@ -14886,7 +15199,7 @@ msgid "That is a lot of voice notes in a short time. Type it instead, or try aga
 msgstr "Sono tante note vocali in poco tempo. Scrivilo invece, oppure riprova più tardi."
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptDeck.tsx:544
+#: src/portal/components/verify/ReceiptDeck.tsx:710
 msgid "participant.receipt.done"
 msgstr "Per ora le schede sono finite."
 
@@ -15510,7 +15823,7 @@ msgid "This canvas could not update."
 msgstr "Impossibile aggiornare questo canvas."
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptItem.tsx:432
+#: src/portal/components/verify/ReceiptCard.tsx:408
 msgid "participant.receipt.card.revise_failed"
 msgstr "Impossibile riformulare questa scheda. Riprova, oppure modificala digitando."
 
@@ -15557,14 +15870,9 @@ msgstr "Questa distribuzione mostra fino a {applied} collegamenti."
 msgid "This deployment shows up to {applied} nodes."
 msgstr "Questa distribuzione mostra fino a {applied} nodi."
 
-#: src/portal/routes/ParticipantPostConversation.tsx:110
+#: src/portal/routes/ParticipantPostConversation.tsx:129
 msgid "This email is already in the list."
 msgstr "Questa email è già nell'elenco."
-
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/RefineInfoModal.tsx:82
-msgid "participant.modal.refine.info.available.in"
-msgstr "Questa funzione sarà disponibile tra {remainingTime} secondi."
 
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx:203
 msgid "This field already holds the proposed value."
@@ -15822,6 +16130,11 @@ msgstr "Questo progetto seguirà l'impostazione ereditata: {0} ({1})."
 msgid "This puts the account on dembrane-managed billing: no automatic Mollie charges or auto-expiry."
 msgstr "Questo imposta la fatturazione dell'account gestita da dembrane: nessun addebito automatico Mollie o scadenza automatica."
 
+#. js-lingui-explicit-id
+#: src/portal/routes/ParticipantSharedReceipt.tsx:149
+msgid "participant.receipt.shared.unavailable"
+msgstr "Questa ricevuta non è disponibile."
+
 #: src/routes/admin/AdminSettingsRoute.tsx:764
 msgid "This record has no billing account."
 msgstr "Questo record non ha un account di fatturazione."
@@ -16053,8 +16366,8 @@ msgstr "Tip: Use the play button (▶) to send a test payload to your webhook an
 msgid "Tip: You can also create a template from any chat message you send, or duplicate an existing template."
 msgstr "Tip: You can also create a template from any chat message you send, or duplicate an existing template."
 
-#: src/portal/components/verify/ReceiptItem.tsx:65
-#: src/portal/components/verify/ReceiptItem.tsx:79
+#: src/portal/components/verify/receiptLabels.ts:47
+#: src/portal/components/verify/receiptLabels.ts:61
 #: src/components/popcorn/PopcornVoiceSection.tsx:156
 #: src/components/conversation/ConversationEdit.tsx:436
 msgid "Title"
@@ -16089,7 +16402,7 @@ msgstr "A"
 msgid "To assign a new tag, please create it first in the portal settings."
 msgstr "Per assegnare un nuovo tag, crealo prima nelle impostazioni del portale."
 
-#: src/portal/components/verify/ReceiptItem.tsx:57
+#: src/portal/components/verify/receiptLabels.ts:36
 msgid "To do"
 msgstr "Da fare"
 
@@ -16460,7 +16773,7 @@ msgid "Try again"
 msgstr "Riprova"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptDeck.tsx:140
+#: src/portal/components/verify/ReceiptDeck.tsx:178
 msgid "participant.receipt.block.try_again"
 msgstr "Riprova"
 
@@ -16551,6 +16864,11 @@ msgstr "Digita <0>{0}</0> per confermare."
 msgid "Type a message or press / for templates..."
 msgstr "Type a message or press / for templates..."
 
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptOnboarding.tsx:104
+msgid "participant.receipt.onboarding.down_line"
+msgstr "Scrivi tu la modifica"
+
 #: src/portal/components/conversation/text/ParticipantConversationText.tsx:249
 msgid "Type your response here"
 msgstr "Scrivi qui la tua risposta"
@@ -16598,6 +16916,16 @@ msgstr "Nella tua organizzazione"
 #: src/components/chat/AgenticChatPanel.tsx:1762
 msgid "Undo"
 msgstr "Undo"
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptDeck.tsx:774
+msgid "participant.receipt.action.undo"
+msgstr "Annulla"
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptDeck.tsx:511
+msgid "participant.receipt.undo_failed"
+msgstr "L'annullamento non è stato salvato. Riprova."
 
 #: src/components/results/ResultItem.tsx:735
 msgid "Undo withdrawal"
@@ -16769,6 +17097,11 @@ msgstr "Aggiorna risultati"
 msgid "Update rhythm"
 msgstr "Frequenza di aggiornamento"
 
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptCard.tsx:374
+msgid "participant.receipt.card.updated_tag"
+msgstr "Aggiornato"
+
 #: src/features/support/parts.tsx:152
 #: src/components/chat/InsightNoteCard.tsx:176
 msgid "Updated"
@@ -16786,11 +17119,6 @@ msgstr "Aggiornato {updatedAgo}."
 #: src/components/release/releaseHistory.ts:437
 msgid "Updated colours, fonts, icons and logo give dembrane a fresh look."
 msgstr "Colori, font, icone e logo rinnovati donano a dembrane un look moderno."
-
-#. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptItem.tsx:408
-msgid "participant.receipt.card.updated"
-msgstr "Aggiornato in base a ciò che hai detto"
 
 #: src/routes/project/canvas/CanvasRoute.tsx:134
 msgid "Updated."
@@ -17127,11 +17455,6 @@ msgstr "I risultati della verifica usano la lingua del progetto."
 msgid "Verification prompts allow 10,000 characters, and verified outcomes have a copy button."
 msgstr "I prompt di verifica consentono 10.000 caratteri e i risultati verificati hanno un pulsante Copia."
 
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx:179
-msgid "participant.banner.verification_required"
-msgstr "Verifica richiesta"
-
 #: src/components/common/settingChange.tsx:43
 msgid "Verification topics"
 msgstr "Argomenti di verifica"
@@ -17167,19 +17490,10 @@ msgid "Verified artifacts"
 msgstr "Elementi verificati"
 
 #. js-lingui-explicit-id
-#: src/portal/components/refine/RefineSelection.tsx:44
-msgid "participant.echo.verify"
-msgstr "Verifica"
-
-#. js-lingui-explicit-id
-#: src/portal/components/refine/RefineButtonLabel.tsx:11
-msgid "participant.button.refine.verify"
-msgstr "Verifica"
-
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx:103
-msgid "participant.button.verify_prompt.verify"
-msgstr "Verifica"
+#: src/portal/preview/PreviewScreens.tsx:96
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:650
+msgid "participant.lens.verify"
+msgstr "Verify"
 
 #. js-lingui-explicit-id
 #: src/features/sidebar/views/project/ProjectPortalView.tsx:27
@@ -17384,7 +17698,7 @@ msgid "participant.alert.microphone.access.issue"
 msgstr "Non riusciamo a sentirti. Prova a cambiare microfono o ad avvicinarti al dispositivo."
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptItem.tsx:425
+#: src/portal/components/verify/ReceiptCard.tsx:401
 msgid "participant.receipt.card.no_feedback"
 msgstr "Non abbiamo sentito modifiche. Dillo di nuovo, poi tocca Modifica."
 
@@ -17457,11 +17771,6 @@ msgstr "Abbiamo ricevuto la versione precedente di questa risposta. Invia di nuo
 msgid "We got your earlier version of this ticket. Send again to send this version as a new ticket."
 msgstr "Abbiamo ricevuto la versione precedente di questo ticket. Invia di nuovo per inviare questa versione come nuovo ticket."
 
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/RefineInfoModal.tsx:77
-msgid "participant.modal.refine.info.reason"
-msgstr "Ci serve prima ancora un po' della vostra conversazione. Continuate a registrare."
-
 #: src/features/support/labels.ts:14
 msgid "We replied"
 msgstr "Abbiamo risposto"
@@ -17498,7 +17807,7 @@ msgstr "Configuriamo il progetto, siamo al tuo fianco il giorno dell'evento e ti
 msgid "We still couldn't charge your method. Update it and try again."
 msgstr "Non siamo ancora riusciti ad addebitare il tuo metodo. Aggiornalo e riprova."
 
-#: src/portal/routes/ParticipantPostConversation.tsx:295
+#: src/portal/routes/ParticipantPostConversation.tsx:303
 msgid "We will only send you a message if your host generates a report, we never share your details with anyone. You can opt out at any time."
 msgstr "Ti scriveremo solo se l'organizzatore genera un report. Non condividiamo mai i tuoi dati con nessuno e puoi annullare l'iscrizione in qualsiasi momento."
 
@@ -17665,8 +17974,8 @@ msgid "What should we know? Paste a screenshot here to attach it"
 msgstr "Cosa dovremmo sapere? Incolla qui uno screenshot per allegarlo"
 
 #: src/portal/preview/fixtures.ts:155
-msgid "What the group said about {label}."
-msgstr "Cosa ha detto il gruppo su {label}."
+#~ msgid "What the group said about {label}."
+#~ msgstr "Cosa ha detto il gruppo su {label}."
 
 #: src/components/common/settingChange.tsx:17
 msgid "What the name box asks for"
@@ -17681,8 +17990,8 @@ msgid "What themes came up?"
 msgstr "Quali temi sono emersi?"
 
 #: src/components/verify/topics.tsx:55
-msgid "What this group mostly agreed on, and what differed."
-msgstr "Su cosa questo gruppo era per lo più d'accordo, e cosa era diverso."
+#~ msgid "What this group mostly agreed on, and what differed."
+#~ msgstr "Su cosa questo gruppo era per lo più d'accordo, e cosa era diverso."
 
 #: src/components/verify/topics.tsx:65
 msgid "What this person or group told us, in their own words."
@@ -17713,11 +18022,6 @@ msgstr "Cosa non ha funzionato?"
 #: src/components/chat/ChatModeSelector.tsx:50
 msgid "What were the key moments in this conversation?"
 msgstr "What were the key moments in this conversation?"
-
-#. js-lingui-explicit-id
-#: src/portal/components/refine/RefineSelection.tsx:36
-msgid "participant.refine.choice.title"
-msgstr "Cosa vi aiuterebbe adesso?"
 
 #: src/components/results/ResultItem.tsx:196
 #: src/components/results/curate/TensionsTab.tsx:146
@@ -17878,8 +18182,8 @@ msgstr "Chi si occupa del nuovo parco?"
 msgid "Who on your team holds a current training license. Book a training from your organisation's Training view."
 msgstr "Chi nel tuo team possiede una licenza di formazione attiva. Prenota una formazione dalla vista Formazione della tua organizzazione."
 
-#: src/portal/components/verify/ReceiptItem.tsx:69
-#: src/portal/components/verify/ReceiptItem.tsx:83
+#: src/portal/components/verify/receiptLabels.ts:51
+#: src/portal/components/verify/receiptLabels.ts:65
 msgid "Who took part"
 msgstr "Chi ha partecipato"
 
@@ -18109,7 +18413,7 @@ msgid "Write the note first."
 msgstr "Scrivi prima la nota."
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptDeck.tsx:565
+#: src/portal/components/verify/ReceiptDeck.tsx:748
 msgid "participant.receipt.wait.writing"
 msgstr "Scrittura del prossimo"
 
@@ -18170,6 +18474,11 @@ msgstr "Non fai parte di alcuna organizzazione, quindi non c'è ancora nulla da 
 #: src/components/agent-access/YourOrganisations.tsx:122
 msgid "You are not in an organisation yet."
 msgstr "Non fai ancora parte di un'organizzazione."
+
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:672
+msgid "participant.channel.alert.offline"
+msgstr "Sei offline. Continuiamo a registrare e invieremo tutto non appena sarai di nuovo online."
 
 #: src/components/billing/BillingManager.tsx:672
 msgid "You are on the free plan. There is no payment to manage yet."
@@ -18365,11 +18674,6 @@ msgstr "Hai interrotto questa esecuzione."
 #: src/components/workspace/gateWalls.ts:227
 msgid "You were trying to {action}."
 msgstr "Stavi cercando di {action}."
-
-#. js-lingui-explicit-id
-#: src/portal/components/verify/VerifyInstructions.tsx:10
-msgid "participant.receipt.instructions.cards"
-msgstr "Vedrai ciò che abbiamo ascoltato, una scheda alla volta."
 
 #: src/features/support/labels.ts:92
 msgid "You, the admins of {place} and dembrane can see this ticket."
@@ -18569,11 +18873,11 @@ msgstr "il tuo browser"
 msgid "Your browser is blocking the microphone. Allow access, then try again."
 msgstr "Il browser sta bloccando il microfono. Consenti l'accesso e riprova."
 
-#: src/portal/components/verify/ReceiptSection.tsx:32
+#: src/portal/components/verify/ReceiptSection.tsx:33
 msgid "Your change was not saved. Try again."
 msgstr "La modifica non è stata salvata. Riprova."
 
-#: src/portal/components/verify/ReceiptDeck.tsx:318
+#: src/portal/components/verify/ReceiptDeck.tsx:455
 msgid "Your check was not sent. The card is back."
 msgstr "La tua verifica non è stata inviata. La scheda è tornata."
 
@@ -18763,7 +19067,7 @@ msgstr "Qui compariranno i tuoi progetti. Un progetto raccoglie tutto su un argo
 msgid "Your recording, {0}"
 msgstr "La tua registrazione, {0}"
 
-#: src/portal/routes/ParticipantPostConversation.tsx:159
+#: src/portal/routes/ParticipantPostConversation.tsx:191
 msgid "Your response has been recorded. You may now close this tab. You may also share the QR code so others can contribute, or record another conversation."
 msgstr "La tua risposta è stata registrata. Ora puoi chiudere questa scheda. Puoi anche condividere il codice QR così che altri possano contribuire, o registrare un'altra conversazione."
 

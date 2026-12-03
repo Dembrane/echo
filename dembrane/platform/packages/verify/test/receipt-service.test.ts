@@ -8,6 +8,7 @@ import { PlatformError } from "@dembrane/core";
 import { createDb } from "@dembrane/db";
 import { fakeModels } from "@dembrane/llm";
 import { createLogger } from "@dembrane/observability";
+import { DEFAULT_RECEIPT_TEMPLATE } from "@dembrane/projects";
 import { MemoryRateCounter, RateLimiter } from "@dembrane/ratelimit";
 import { FilesystemStorage } from "@dembrane/storage";
 import {
@@ -50,12 +51,12 @@ function receiptOf(): Receipt {
     started_at: at,
     plan: [
       { id: "title", block: "title" },
-      { id: "summary:agreements", block: "summary", topic_key: "agreements", label: "Agreements" },
+      { id: "summary", block: "summary" },
       { id: "popcorns", block: "popcorns" },
     ],
     blocks: {
       title: { at, last_chunk_at: at },
-      "summary:agreements": { at, last_chunk_at: at },
+      summary: { at, last_chunk_at: at },
       popcorns: { at, last_chunk_at: at },
     },
     upgrade: null,
@@ -63,7 +64,7 @@ function receiptOf(): Receipt {
     unlocked_at: null,
     items: [
       newTitleItem("Benches", "ai_fast", at),
-      newSummaryItem("agreements", "Agreements", "Six benches.", "ai_fast", at),
+      newSummaryItem("summary", "", "Summary", "Six benches.", "ai_fast", at),
       newPopcornItem("p1", { phrase: "Shade", kind: "need", quote: null }, 1, "ai_fast", at),
       newDemographicsItem(
         [
@@ -88,6 +89,8 @@ function setup(o: { anonymize?: boolean; spans?: { text: string; kind: string }[
     content: "",
   } as unknown as ArtifactRow;
   const titles: string[] = [];
+  /** conversation.title as the Postgres writer leaves it. */
+  let title: string | null = null;
   const ctx: ReceiptCtx = {
     d: {
       db: database.db,
@@ -117,7 +120,10 @@ function setup(o: { anonymize?: boolean; spans?: { text: string; kind: string }[
             is_verify_enabled: true,
             anonymize_transcripts: o.anonymize ?? false,
             language: "en",
-            receipt_template: null,
+            receipt_template: {
+              ...DEFAULT_RECEIPT_TEMPLATE,
+              popcorns: { ...DEFAULT_RECEIPT_TEMPLATE.popcorns, on: true },
+            },
           },
         }) as never,
       chunks: async () => [],
@@ -129,7 +135,10 @@ function setup(o: { anonymize?: boolean; spans?: { text: string; kind: string }[
         const change = fn(row.receipt as Receipt);
         if (!change) return { row, changed: false };
         row = { ...row, ...sealReceipt(change.receipt, row.approved_at, now, t) };
-        if (change.title !== undefined) titles.push(change.title);
+        if (change.title !== undefined) {
+          titles.push(change.title);
+          title = change.title;
+        } else if (change.untitle !== undefined && title === change.untitle) title = null;
         return { row, changed: true };
       },
     },
@@ -137,6 +146,7 @@ function setup(o: { anonymize?: boolean; spans?: { text: string; kind: string }[
   return {
     ctx,
     titles,
+    title: () => title,
     stored: () => row.receipt as Receipt,
     row: () => row,
     tick: (ms: number) => {
@@ -175,14 +185,25 @@ describe("decisions", () => {
     expect(s.row().approved_at).toBe(T0.toISOString());
   });
 
-  test("putting back clears decided_at and approved_at; dropping the title writes no title", async () => {
+  test("putting back clears decided_at, approved_at and the conversation title; dropping writes no title", async () => {
     const s = setup();
     await decideItem(s.ctx, CONVERSATION, "title", { status: "approved", rev: 1 });
+    expect(s.title()).toBe("Benches");
     await decideItem(s.ctx, CONVERSATION, "title", { status: "pending", rev: 1 });
     expect(s.stored().items[0]?.decided_at).toBeNull();
     expect(s.row().approved_at).toBeNull();
+    expect(s.title()).toBeNull();
     await decideItem(s.ctx, CONVERSATION, "title", { status: "dropped", rev: 1 });
     expect(s.titles).toEqual(["Benches"]);
+    expect(s.title()).toBeNull();
+  });
+
+  test("the owner's view carries the share token and the approved markdown", async () => {
+    const s = setup();
+    const v = await decideItem(s.ctx, CONVERSATION, "title", { status: "approved", rev: 1 });
+    expect(v.markdown).toBe("# Benches");
+    expect(s.ctx.d.tokens.readShare(v.share_token)).toBe(CONVERSATION);
+    expect(v.share_token).not.toContain(CONVERSATION);
   });
 
   test("an older rev is 409 and writes nothing; an unknown item is 404", async () => {
@@ -199,7 +220,7 @@ describe("decisions", () => {
 
   test("three approvals unlock Finish, and putting one back keeps it unlocked", async () => {
     const s = setup();
-    for (const id of ["title", "summary:agreements", "p1"])
+    for (const id of ["title", "summary", "p1"])
       await decideItem(s.ctx, CONVERSATION, id, { status: "approved", rev: 1 });
     expect(s.stored().unlocked_at).toBe(T0.toISOString());
     const v = await decideItem(s.ctx, CONVERSATION, "p1", { status: "pending", rev: 1 });
@@ -212,7 +233,7 @@ describe("typed edits", () => {
 
   test("an anonymised edit is redacted before it is stored, in history and content", async () => {
     const s = setup({ anonymize: true, spans: [{ text: "Jan de Vries", kind: "name" }] });
-    await editItem(s.ctx, CONVERSATION, "summary:agreements", {
+    await editItem(s.ctx, CONVERSATION, "summary", {
       ...body,
       text: "Jan de Vries wants six benches.",
       approve: true,

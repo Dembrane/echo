@@ -27,7 +27,9 @@ const FIELD_KEY = /^[a-z0-9_]{1,40}$/;
 
 export const DEFAULT_RECEIPT_TEMPLATE: ReceiptTemplate = {
 	demographics: { fields: [], on: false },
-	popcorns: { kinds: [...RECEIPT_KINDS], on: true, prompt: null },
+	// Off by default; the kinds stay listed so one switch turns popcorns on.
+	popcorns: { kinds: [...RECEIPT_KINDS], on: false, prompt: null },
+	/** One card; the selected verification topics steer it. */
 	summary: { on: true },
 	title: { on: true, prompt: null },
 	v: 1,
