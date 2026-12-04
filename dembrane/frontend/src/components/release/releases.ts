@@ -43,6 +43,12 @@ export interface Release {
 
 export const getReleases = (): Release[] => [
 	{
+		description: t`Open Help in the sidebar, then Support, to ask us anything. You see our replies there too, and you can let our team into your workspace for 24 hours.`,
+		publication: { date: "2026-12-07", tag: "v3.8.0" },
+		title: t`Get help inside dembrane`,
+		version: "v3.8.0",
+	},
+	{
 		changes: [
 			{
 				text: t`Create a project, workspace or organisation from the new Create button.`,

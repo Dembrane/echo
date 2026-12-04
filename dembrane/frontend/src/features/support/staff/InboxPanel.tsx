@@ -334,7 +334,11 @@ function StatStrip() {
 		);
 	return (
 		<div className={classes.stats}>
-			<Stat label={t`Open`} value={data?.open.all} dot="var(--app-action)" />
+			<Stat
+				label={t({ context: "status", message: "Open" })}
+				value={data?.open.all}
+				dot="var(--app-action)"
+			/>
 			<Stat
 				label={t`Unassigned`}
 				value={data?.open.unassigned}
