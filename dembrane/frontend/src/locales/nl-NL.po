@@ -3073,7 +3073,7 @@ msgstr "Kwam van"
 #: src/routes/invite/MyInvitesRoute.tsx:80
 #: src/routes/admin/AdminSettingsRoute.tsx:867
 #: src/lib/openConfirm.tsx:54
-#: src/features/support/AskBox.tsx:413
+#: src/features/support/AskBox.tsx:412
 #: src/components/workspace/SupportRequestNoteModal.tsx:64
 #: src/components/workspace/OrganisationProjectsTable.tsx:164
 #: src/components/training/TrainingRowActions.tsx:199
@@ -7820,8 +7820,13 @@ msgstr "Legenda"
 
 #: src/features/support/AskBox.tsx:330
 #: src/features/support/AskBox.tsx:334
-msgid "Let dembrane support into this workspace for 24 hours"
-msgstr "Geef dembrane-support 24 uur lang toegang tot deze werkruimte"
+msgid "Let dembrane support into this workspace"
+msgstr "dembrane support toegang geven tot deze werkruimte"
+
+#: src/features/support/AskBox.tsx:330
+#: src/features/support/AskBox.tsx:334
+#~ msgid "Let dembrane support into this workspace for 24 hours"
+#~ msgstr "Geef dembrane-support 24 uur lang toegang tot deze werkruimte"
 
 #: src/components/workspace/gateWalls.ts:160
 msgid "Let's find what fits you"
@@ -9943,7 +9948,7 @@ msgstr "Actief"
 msgid "conversation.ongoing"
 msgstr "Actief"
 
-#: src/features/support/AskBox.tsx:340
+#: src/features/support/AskBox.tsx:338
 msgid "Only a workspace admin can let us in. Ask one to turn on support access so we can help you faster."
 msgstr "Alleen een werkruimtebeheerder kan ons binnenlaten. Vraag er een om ondersteuningstoegang in te schakelen, zodat we je sneller kunnen helpen."
 
@@ -13251,7 +13256,7 @@ msgstr "Self-serve"
 #: src/routes/project/chat/ProjectChatRoute.tsx:1001
 #: src/routes/project/chat/NewChatRoute.tsx:656
 #: src/features/support/SupportTicketRoute.tsx:357
-#: src/features/support/AskBox.tsx:422
+#: src/features/support/AskBox.tsx:421
 #: src/components/feedback/ResponseFeedbackControls.tsx:219
 #: src/components/chat/AgenticChatPanel.tsx:2346
 msgid "Send"
@@ -16375,7 +16380,7 @@ msgstr "Problemen met inloggen? Neem contact op via support@dembrane.com."
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx:466
 #: src/routes/invite/MyInvitesRoute.tsx:225
 #: src/routes/invite/AcceptInviteRoute.tsx:567
-#: src/features/support/AskBox.tsx:369
+#: src/features/support/AskBox.tsx:368
 #: src/features/support/staff/parts.tsx:127
 #: src/components/results/resultEditing.tsx:555
 #: src/components/pricing/PricingTextInput.tsx:346
@@ -17309,7 +17314,7 @@ msgstr "We zijn ermee bezig"
 msgid "participant.alert.microphone.access.issue"
 msgstr "We kunnen je niet horen. Probeer je microfoon te wisselen of een beetje dichter bij het apparaat te komen."
 
-#: src/features/support/AskBox.tsx:363
+#: src/features/support/AskBox.tsx:362
 msgid "We could not load your workspaces, so this ticket would go without one."
 msgstr "We konden je werkruimtes niet laden, dus dit ticket wordt zonder werkruimte verstuurd."
 
@@ -17370,7 +17375,7 @@ msgstr "We hebben je eerdere versie van deze feedback ontvangen. Verstuur opnieu
 msgid "We got your earlier version of this reply. Send again to send this version as a new message."
 msgstr "We hebben je eerdere versie van dit antwoord ontvangen. Verstuur opnieuw om deze versie als een nieuw bericht te sturen."
 
-#: src/features/support/AskBox.tsx:377
+#: src/features/support/AskBox.tsx:376
 msgid "We got your earlier version of this ticket. Send again to send this version as a new ticket."
 msgstr "We hebben je eerdere versie van dit ticket ontvangen. Verstuur opnieuw om deze versie als een nieuw ticket te sturen."
 
@@ -17616,7 +17621,7 @@ msgid "What this tension is about"
 msgstr "Waar deze spanning over gaat"
 
 #: src/features/support/SentAlong.tsx:82
-#: src/features/support/AskBox.tsx:398
+#: src/features/support/AskBox.tsx:397
 msgid "What we send"
 msgstr "Wat we meesturen"
 
@@ -17707,9 +17712,13 @@ msgstr "Wanneer heb je dembrane nodig?"
 #~ msgid "When off, only workspace admins can offer access on a ticket."
 #~ msgstr "Indien uitgeschakeld kunnen alleen werkruimtebeheerders toegang verlenen via een ticket."
 
+#: src/features/support/AskBox.tsx:345
+msgid "When on, dembrane support can join this workspace as an admin within 24 hours to help with this ticket, and can make changes while there. Each visit ends automatically after 24 hours."
+msgstr "Als dit aanstaat, kan dembrane support binnen 24 uur als beheerder lid worden van deze werkruimte om te helpen met dit ticket, en tijdens het bezoek wijzigingen aanbrengen. Elk bezoek eindigt automatisch na 24 uur."
+
 #: src/features/support/AskBox.tsx:347
-msgid "When on, dembrane support staff can join this workspace to help with this ticket. Their access ends automatically after 24 hours."
-msgstr "Wanneer ingeschakeld, kunnen supportmedewerkers van dembrane deelnemen aan deze werkruimte om te helpen met dit ticket. Hun toegang verloopt automatisch na 24 uur."
+#~ msgid "When on, dembrane support staff can join this workspace to help with this ticket. Their access ends automatically after 24 hours."
+#~ msgstr "Wanneer ingeschakeld, kunnen supportmedewerkers van dembrane deelnemen aan deze werkruimte om te helpen met dit ticket. Hun toegang verloopt automatisch na 24 uur."
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:2001
 msgid "When on, dembrane support staff can join this workspace to help you. Their access ends automatically after 24 hours."

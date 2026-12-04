@@ -102,12 +102,12 @@ export function AskBox({
 	const whereWs = places.find((w) => w.id === where);
 	// Whoever may turn on support access in settings: a workspace admin.
 	const mayOffer = !!whereWs && isAdminRole(whereWs.role);
-	// On by default for an admin; the workspaces they unticked stay unticked.
-	const [declined, setDeclined] = useState<string[]>([]);
-	const offered = mayOffer && !!where && !declined.includes(where);
+	// Off until an admin turns it on: consent is given, never assumed.
+	const [chosen, setChosen] = useState<string[]>([]);
+	const offered = mayOffer && !!where && chosen.includes(where);
 	const setOffered = (on: boolean) =>
 		where &&
-		setDeclined((d) => (on ? d.filter((id) => id !== where) : [...d, where]));
+		setChosen((d) => (on ? [...d, where] : d.filter((id) => id !== where)));
 	// An error's draft fills only what is still empty, never what the person wrote.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: follows each new error draft alone
 	useLayoutEffect(() => {
@@ -327,13 +327,11 @@ export function AskBox({
 						checked={offered}
 						disabled={!mayOffer}
 						onChange={(e) => setOffered(e.currentTarget.checked)}
-						aria-label={t`Let dembrane support into this workspace for 24 hours`}
+						aria-label={t`Let dembrane support into this workspace`}
 						label={
 							<Stack gap={0}>
 								<Text size="sm">
-									<Trans>
-										Let dembrane support into this workspace for 24 hours
-									</Trans>
+									<Trans>Let dembrane support into this workspace</Trans>
 								</Text>
 								{!mayOffer && (
 									<Text size="xs">
@@ -345,9 +343,10 @@ export function AskBox({
 								)}
 								<Text size="xs">
 									<Trans>
-										When on, dembrane support staff can join this workspace to
-										help with this ticket. Their access ends automatically after
-										24 hours.
+										When on, dembrane support can join this workspace as an
+										admin within 24 hours to help with this ticket, and can make
+										changes while there. Each visit ends automatically after 24
+										hours.
 									</Trans>
 								</Text>
 							</Stack>

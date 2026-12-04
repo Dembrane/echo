@@ -152,8 +152,8 @@ it("raises a ticket on the current workspace by default", async () => {
 			client: expect.objectContaining({ locale: "en-US" }),
 			id: expect.stringMatching(UUID),
 			kind: "request",
-			// Beta's admin: support access is on unless they untick it.
-			offer_access: true,
+			// Off until the admin turns it on.
+			offer_access: false,
 			page_url: `${window.location.origin}/en-US/w/ws-b/projects`,
 			subject: "Upload stuck",
 			suggested_category: "problem",
@@ -167,7 +167,7 @@ it("raises a ticket on the current workspace by default", async () => {
 
 const offerBox = () =>
 	screen.queryByRole("switch", {
-		name: "Let dembrane support into this workspace for 24 hours",
+		name: "Let dembrane support into this workspace",
 	}) as HTMLInputElement | null;
 
 it("typing a subject drops down up to three similar tickets from it; picking one opens it", async () => {
@@ -222,26 +222,24 @@ it("typing a subject drops down up to three similar tickets from it; picking one
 	);
 });
 
-it("the box shows only with a workspace, ticked for an admin; unticking sends offer_access: false", async () => {
+it("the box shows only with a workspace and starts off; an admin turns it on to send offer_access: true", async () => {
 	open();
 	expect(offerBox()).toBeNull();
 	cleanup();
 	ws.list = [A, B];
 	ws.current = B.id;
 	open();
-	expect(offerBox()?.checked).toBe(true);
+	expect(offerBox()?.checked).toBe(false);
 	expect(offerBox()?.disabled).toBe(false);
 	fireEvent.click(offerBox() as HTMLInputElement);
+	expect(offerBox()?.checked).toBe(true);
+	// The words under the box turn it off and on too.
+	const words = screen.getByText(/can join this workspace as an admin/);
+	fireEvent.click(words);
 	expect(offerBox()?.checked).toBe(false);
-	// The words under the box tick and untick it too.
-	const words = screen.getByText(
-		/support staff can join this workspace to help with this ticket/,
-	);
 	fireEvent.click(words);
 	expect(offerBox()?.checked).toBe(true);
-	fireEvent.click(words);
-	expect(offerBox()?.checked).toBe(false);
-	// A member's workspace is never ticked; back in Beta it stays as they left it.
+	// A member's workspace is never on; back in Beta it stays as they left it.
 	fireEvent.click(screen.getByRole("textbox", { name: "Workspace" }));
 	fireEvent.click(screen.getByRole("option", { name: "Alpha (Org)" }));
 	expect(offerBox()?.checked).toBe(false);
@@ -249,17 +247,17 @@ it("the box shows only with a workspace, ticked for an admin; unticking sends of
 	fireEvent.click(
 		screen.getByRole("option", { hidden: true, name: "Beta (Org)" }),
 	);
-	expect(offerBox()?.checked).toBe(false);
+	expect(offerBox()?.checked).toBe(true);
 	const sent = await raise("Something seems wrong");
-	expect(sent?.body).toMatchObject({ offer_access: false, workspace_id: B.id });
+	expect(sent?.body).toMatchObject({ offer_access: true, workspace_id: B.id });
 });
 
-it("an admin who leaves it ticked sends offer_access: true", async () => {
+it("an admin who leaves it off sends offer_access: false", async () => {
 	ws.list = [B];
 	ws.current = B.id;
 	open();
 	const sent = await raise("Something seems wrong");
-	expect(sent?.body).toMatchObject({ offer_access: true, workspace_id: B.id });
+	expect(sent?.body).toMatchObject({ offer_access: false, workspace_id: B.id });
 });
 
 it("a member sees it disabled, told to ask an admin; an admin can tick it", async () => {
@@ -269,11 +267,7 @@ it("a member sees it disabled, told to ask an admin; an admin can tick it", asyn
 	open();
 	expect(offerBox()?.disabled).toBe(true);
 	expect(screen.getByText(ask)).toBeTruthy();
-	fireEvent.click(
-		screen.getByText(
-			/support staff can join this workspace to help with this ticket/,
-		),
-	);
+	fireEvent.click(screen.getByText(/can join this workspace as an admin/));
 	expect(offerBox()?.checked).toBe(false);
 	const sent = await raise("A question");
 	expect(sent?.body).toMatchObject({ offer_access: false, workspace_id: A.id });

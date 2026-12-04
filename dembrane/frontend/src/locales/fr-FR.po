@@ -3076,7 +3076,7 @@ msgstr "Origine"
 #: src/routes/invite/MyInvitesRoute.tsx:80
 #: src/routes/admin/AdminSettingsRoute.tsx:867
 #: src/lib/openConfirm.tsx:54
-#: src/features/support/AskBox.tsx:413
+#: src/features/support/AskBox.tsx:412
 #: src/components/workspace/SupportRequestNoteModal.tsx:64
 #: src/components/workspace/OrganisationProjectsTable.tsx:164
 #: src/components/training/TrainingRowActions.tsx:199
@@ -7823,8 +7823,13 @@ msgstr "Légende"
 
 #: src/features/support/AskBox.tsx:330
 #: src/features/support/AskBox.tsx:334
-msgid "Let dembrane support into this workspace for 24 hours"
-msgstr "Autoriser l'assistance dembrane à accéder à cet espace de travail pendant 24 heures"
+msgid "Let dembrane support into this workspace"
+msgstr "Autoriser l'assistance dembrane dans cet espace de travail"
+
+#: src/features/support/AskBox.tsx:330
+#: src/features/support/AskBox.tsx:334
+#~ msgid "Let dembrane support into this workspace for 24 hours"
+#~ msgstr "Autoriser l'assistance dembrane à accéder à cet espace de travail pendant 24 heures"
 
 #: src/components/workspace/gateWalls.ts:160
 msgid "Let's find what fits you"
@@ -9946,7 +9951,7 @@ msgstr "En cours"
 msgid "conversation.ongoing"
 msgstr "En cours"
 
-#: src/features/support/AskBox.tsx:340
+#: src/features/support/AskBox.tsx:338
 msgid "Only a workspace admin can let us in. Ask one to turn on support access so we can help you faster."
 msgstr "Seul un administrateur de l'espace de travail peut nous donner accès. Demandez-lui d'activer l'accès au support pour que nous puissions vous aider plus rapidement."
 
@@ -13254,7 +13259,7 @@ msgstr "En libre-service"
 #: src/routes/project/chat/ProjectChatRoute.tsx:1001
 #: src/routes/project/chat/NewChatRoute.tsx:656
 #: src/features/support/SupportTicketRoute.tsx:357
-#: src/features/support/AskBox.tsx:422
+#: src/features/support/AskBox.tsx:421
 #: src/components/feedback/ResponseFeedbackControls.tsx:219
 #: src/components/chat/AgenticChatPanel.tsx:2346
 msgid "Send"
@@ -16377,7 +16382,7 @@ msgstr "Des difficultés pour vous connecter ? Contactez support@dembrane.com."
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx:466
 #: src/routes/invite/MyInvitesRoute.tsx:225
 #: src/routes/invite/AcceptInviteRoute.tsx:567
-#: src/features/support/AskBox.tsx:369
+#: src/features/support/AskBox.tsx:368
 #: src/features/support/staff/parts.tsx:127
 #: src/components/results/resultEditing.tsx:555
 #: src/components/pricing/PricingTextInput.tsx:346
@@ -17311,7 +17316,7 @@ msgstr "Nous nous en occupons"
 msgid "participant.alert.microphone.access.issue"
 msgstr "Nous ne pouvons pas vous entendre. Veuillez essayer de changer de microphone ou de vous rapprocher un peu plus de l'appareil."
 
-#: src/features/support/AskBox.tsx:363
+#: src/features/support/AskBox.tsx:362
 msgid "We could not load your workspaces, so this ticket would go without one."
 msgstr "Nous n'avons pas pu charger vos espaces de travail, ce ticket sera donc créé sans espace associé."
 
@@ -17372,7 +17377,7 @@ msgstr "Nous avons bien reçu votre version précédente de ce retour. Envoyez �
 msgid "We got your earlier version of this reply. Send again to send this version as a new message."
 msgstr "Nous avons bien reçu votre version précédente de cette réponse. Envoyez à nouveau pour envoyer cette version comme nouveau message."
 
-#: src/features/support/AskBox.tsx:377
+#: src/features/support/AskBox.tsx:376
 msgid "We got your earlier version of this ticket. Send again to send this version as a new ticket."
 msgstr "Nous avons bien reçu votre version précédente de ce ticket. Envoyez à nouveau pour envoyer cette version comme nouveau ticket."
 
@@ -17618,7 +17623,7 @@ msgid "What this tension is about"
 msgstr "De quoi parle cette tension"
 
 #: src/features/support/SentAlong.tsx:82
-#: src/features/support/AskBox.tsx:398
+#: src/features/support/AskBox.tsx:397
 msgid "What we send"
 msgstr "Ce que nous envoyons"
 
@@ -17709,9 +17714,13 @@ msgstr "Quand avez-vous besoin de dembrane ?"
 #~ msgid "When off, only workspace admins can offer access on a ticket."
 #~ msgstr "Lorsque cette option est désactivée, seuls les administrateurs de l'espace de travail peuvent autoriser l'accès sur un ticket."
 
+#: src/features/support/AskBox.tsx:345
+msgid "When on, dembrane support can join this workspace as an admin within 24 hours to help with this ticket, and can make changes while there. Each visit ends automatically after 24 hours."
+msgstr "Une fois activée, l'assistance dembrane peut rejoindre cet espace de travail en tant qu'administrateur dans les 24 heures pour vous aider avec ce ticket, et peut y effectuer des modifications. Chaque accès prend fin automatiquement après 24 heures."
+
 #: src/features/support/AskBox.tsx:347
-msgid "When on, dembrane support staff can join this workspace to help with this ticket. Their access ends automatically after 24 hours."
-msgstr "Lorsqu'elle est activée, l'équipe d'assistance dembrane peut rejoindre cet espace de travail pour vous aider avec ce ticket. Son accès prend fin automatiquement après 24 heures."
+#~ msgid "When on, dembrane support staff can join this workspace to help with this ticket. Their access ends automatically after 24 hours."
+#~ msgstr "Lorsqu'elle est activée, l'équipe d'assistance dembrane peut rejoindre cet espace de travail pour vous aider avec ce ticket. Son accès prend fin automatiquement après 24 heures."
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx:2001
 msgid "When on, dembrane support staff can join this workspace to help you. Their access ends automatically after 24 hours."
