@@ -1,0 +1,124 @@
+/* A section: its name in a left column, what it holds on the right. The two stack where the
+   page around them is too narrow for both (the container named "area"). */
+.section {
+	display: grid;
+	grid-template-columns: 264px minmax(0, 1fr);
+	gap: 16px 48px;
+	padding: 32px 0 48px;
+	border-top: 1px solid var(--app-quiet);
+}
+
+.section:first-child {
+	border-top: 0;
+	padding-top: 0;
+}
+
+.section:last-child {
+	padding-bottom: 0;
+}
+
+.wide {
+	grid-template-columns: minmax(0, 1fr);
+	row-gap: 20px;
+}
+
+.head :global(.mantine-Title-root) {
+	margin-top: 0;
+}
+
+.head p {
+	margin-top: 8px;
+}
+
+.wide > .head {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: flex-end;
+	gap: 12px 24px;
+}
+
+.body {
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+	min-width: 0;
+}
+
+/* A part of a section with its own small heading. */
+.part {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.part + .part {
+	margin-top: 16px;
+}
+
+.part > :global(.mantine-Title-root) {
+	margin: 0 0 -4px;
+}
+
+/* Rows of one list share one line between them. */
+.rows {
+	border-top: 1px solid var(--app-quiet);
+}
+
+.rows > * {
+	border-bottom: 1px solid var(--app-quiet);
+	padding: 12px 0;
+}
+
+/* Fields that read as one filter: each steps back over its neighbour's side. */
+.joined {
+	display: grid;
+	grid-template-columns: repeat(var(--joined-columns, 3), minmax(0, 1fr));
+	align-items: end;
+	row-gap: 16px;
+	padding-left: 1px;
+}
+
+.joined > * {
+	margin-left: -1px;
+}
+
+.joined > :focus-within {
+	position: relative;
+	z-index: 1;
+}
+
+@container area (max-width: 780px) {
+	.section {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.joined {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 639px) {
+	.section {
+		grid-template-columns: minmax(0, 1fr);
+		padding: 24px 0 32px;
+	}
+
+	.wide > .head {
+		display: block;
+	}
+
+	.wide > .head > * + * {
+		margin-top: 12px;
+	}
+
+	.joined {
+		grid-template-columns: minmax(0, 1fr);
+		row-gap: 12px;
+		padding-left: 0;
+	}
+
+	.joined > * {
+		margin-left: 0;
+	}
+}

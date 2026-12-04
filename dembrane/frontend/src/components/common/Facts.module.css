@@ -1,0 +1,37 @@
+/* Counts set large: a number is something to check. */
+.facts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px 40px;
+	margin: 0;
+}
+
+.facts > div {
+	display: flex;
+	flex-direction: column-reverse;
+	justify-content: flex-end;
+	gap: 4px;
+}
+
+.facts dt {
+	color: var(--app-muted);
+	font-size: var(--app-font-size-xs);
+	font-weight: 240;
+}
+
+.facts dd {
+	margin: 0;
+	font-size: var(--app-font-size-xl);
+	font-variant-numeric: tabular-nums;
+	line-height: 1.1;
+}
+
+@media (max-width: 639px) {
+	.facts {
+		gap: 16px 28px;
+	}
+
+	.facts dd {
+		font-size: var(--app-font-size-lg);
+	}
+}
