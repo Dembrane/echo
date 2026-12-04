@@ -37,7 +37,7 @@ msgstr "Añade este registro TXT donde gestiones el DNS del dominio y, luego, co
 msgid "Another organisation has already verified this domain. Contact support if it is yours."
 msgstr "Otra organización ya ha verificado este dominio. Contacta con soporte si te pertenece."
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:80
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:79
 #: src/components/organisation/microsoft/ConnectionForm.tsx:76
 msgid "Application (client) ID"
 msgstr "ID de aplicación (cliente)"
@@ -50,7 +50,7 @@ msgstr "Cancelar"
 msgid "Check DNS record"
 msgstr "Comprobar registro DNS"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:83
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:82
 msgid "Client secret"
 msgstr "Secreto de cliente"
 
@@ -75,7 +75,7 @@ msgstr "Copiar"
 msgid "Copy {label}"
 msgstr "Copiar {label}"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:77
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:76
 #: src/components/organisation/microsoft/ConnectionForm.tsx:69
 msgid "Directory (tenant) ID"
 msgstr "ID de directorio (inquilino)"
@@ -85,17 +85,17 @@ msgid "Domain"
 msgstr "Dominio"
 
 #: src/components/organisation/microsoft/SignInSettings.tsx:84
-#: src/components/organisation/microsoft/MicrosoftSummary.tsx:31
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:111
+#: src/components/organisation/microsoft/MicrosoftSummary.tsx:30
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:110
 msgid "Edit details"
 msgstr "Editar detalles"
 
-#: src/components/organisation/microsoft/MicrosoftSummary.tsx:66
+#: src/components/organisation/microsoft/MicrosoftSummary.tsx:64
 #: src/components/organisation/microsoft/DomainList.tsx:127
 msgid "Email domains"
 msgstr "Dominios de correo electrónico"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:56
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:55
 msgid "Ends in {lastCharacters}"
 msgstr "Termina en {lastCharacters}"
 
@@ -111,7 +111,7 @@ msgstr "Primero prueba tú el inicio de sesión."
 msgid "First verify a domain."
 msgstr "Primero verifica un dominio."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:190
+#: src/components/organisation/microsoft/Enforcement.tsx:191
 msgid "If the Microsoft setup stops working, nobody on your domains can log in until dembrane support turns the requirement off."
 msgstr "Si la configuración de Microsoft deja de funcionar, nadie en tus dominios podrá iniciar sesión hasta que el equipo de soporte de dembrane desactive el requisito."
 
@@ -154,7 +154,7 @@ msgid "Microsoft sent no email address. Fill in the Email field of the user in M
 msgstr "Microsoft no envió ninguna dirección de correo. Rellena el campo Correo electrónico del usuario en Microsoft Entra."
 
 #: src/components/organisation/microsoft/SignInSettings.tsx:63
-#: src/components/organisation/microsoft/MicrosoftSummary.tsx:52
+#: src/components/organisation/microsoft/MicrosoftSummary.tsx:50
 msgid "Microsoft sign-in"
 msgstr "Inicio de sesión con Microsoft"
 
@@ -178,11 +178,11 @@ msgstr "Se canceló el inicio de sesión con Microsoft."
 msgid "Microsoft sign-in works for email addresses on domains you have verified."
 msgstr "El inicio de sesión con Microsoft funciona para direcciones de correo en dominios que hayas verificado."
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:60
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:59
 msgid "No date entered"
 msgstr "No se introdujo ninguna fecha"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:123
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:122
 msgid "Nobody can log in with Microsoft until you set it up again, and the requirement turns off. Each domain needs verifying again."
 msgstr "Nadie podrá iniciar sesión con Microsoft hasta que lo configures de nuevo, y el requisito se desactivará. Cada dominio deberá verificarse de nuevo."
 
@@ -190,11 +190,11 @@ msgstr "Nadie podrá iniciar sesión con Microsoft hasta que lo configures de nu
 msgid "Not tested"
 msgstr "Sin probar"
 
-#: src/components/organisation/microsoft/MicrosoftSummary.tsx:63
+#: src/components/organisation/microsoft/MicrosoftSummary.tsx:61
 msgid "Off"
 msgstr "Desactivado"
 
-#: src/components/organisation/microsoft/MicrosoftSummary.tsx:63
+#: src/components/organisation/microsoft/MicrosoftSummary.tsx:61
 msgid "On"
 msgstr "Activado"
 
@@ -214,7 +214,7 @@ msgstr "Las personas de este dominio ya no pueden iniciar sesión con Microsoft.
 msgid "People on this domain log in with their password again. Without any verified domain the requirement turns off."
 msgstr "Las personas de este dominio vuelven a iniciar sesión con su contraseña. Sin ningún dominio verificado, el requisito se desactiva."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:176
+#: src/components/organisation/microsoft/Enforcement.tsx:177
 msgid "People on your domains can use their password or an emailed code again. Microsoft sign-in keeps working."
 msgstr "Las personas de tus dominios pueden volver a usar su contraseña o un código por correo. El inicio de sesión con Microsoft sigue funcionando."
 
@@ -243,27 +243,27 @@ msgstr "Eliminar"
 msgid "Remove {removingName}?"
 msgstr "¿Eliminar {removingName}?"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:195
+#: src/components/organisation/microsoft/Enforcement.tsx:196
 msgid "Remove backup"
 msgstr "Eliminar copia de seguridad"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:114
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:128
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:113
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:127
 msgid "Remove connection"
 msgstr "Eliminar conexión"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:121
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:120
 msgid "Remove the Microsoft connection?"
 msgstr "¿Eliminar la conexión con Microsoft?"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:188
+#: src/components/organisation/microsoft/Enforcement.tsx:189
 msgid "Remove the owners' backup?"
 msgstr "¿Eliminar la copia de seguridad de los propietarios?"
 
-#: src/components/organisation/microsoft/MicrosoftSummary.tsx:62
+#: src/components/organisation/microsoft/MicrosoftSummary.tsx:60
 #: src/components/organisation/microsoft/Enforcement.tsx:59
 #: src/components/organisation/microsoft/Enforcement.tsx:122
-#: src/components/organisation/microsoft/Enforcement.tsx:167
+#: src/components/organisation/microsoft/Enforcement.tsx:168
 msgid "Require Microsoft sign-in"
 msgstr "Exigir inicio de sesión con Microsoft"
 
@@ -279,7 +279,7 @@ msgstr "Obligatorio para {domains}. Se han desactivado las contraseñas, los có
 msgid "Save"
 msgstr "Guardar"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:56
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:55
 msgid "Saved"
 msgstr "Guardado"
 
@@ -287,21 +287,21 @@ msgstr "Guardado"
 msgid "Secret expired"
 msgstr "Secreto caducado"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:84
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:83
 #: src/components/organisation/microsoft/ConnectionForm.tsx:94
 msgid "Secret expiry date"
 msgstr "Fecha de caducidad del secreto"
 
 #: src/components/organisation/microsoft/Enforcement.tsx:102
-#: src/components/organisation/microsoft/Enforcement.tsx:181
+#: src/components/organisation/microsoft/Enforcement.tsx:182
 msgid "Stop requiring Microsoft"
 msgstr "Dejar de exigir Microsoft"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:174
+#: src/components/organisation/microsoft/Enforcement.tsx:175
 msgid "Stop requiring Microsoft sign-in?"
 msgstr "¿Dejar de exigir el inicio de sesión con Microsoft?"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:85
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:84
 msgid "Test"
 msgstr "Prueba"
 
@@ -313,12 +313,12 @@ msgstr "Prueba fallida"
 msgid "Test passed"
 msgstr "Prueba superada"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:108
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:107
 msgid "Test sign-in"
 msgstr "Probar inicio de sesión"
 
-#: src/components/organisation/microsoft/MicrosoftSummary.tsx:56
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:89
+#: src/components/organisation/microsoft/MicrosoftSummary.tsx:54
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:88
 msgid "Tested by {tester} on {testedOn}"
 msgstr "Probado por {tester} el {testedOn}"
 
@@ -334,11 +334,11 @@ msgstr "La cuenta no está asignada a la aplicación. Asígnala en Microsoft Ent
 msgid "The app needs consent. Grant admin consent for openid, profile and email in Microsoft Entra."
 msgstr "La aplicación necesita consentimiento. Concede el consentimiento de administrador para openid, profile y email en Microsoft Entra."
 
-#: src/components/organisation/microsoft/SecretAlert.tsx:37
+#: src/components/organisation/microsoft/SecretAlert.tsx:35
 msgid "The client secret expires on {expiresOn}. Add a new one before then."
 msgstr "El secreto de cliente caduca el {expiresOn}. Añade uno nuevo antes de esa fecha."
 
-#: src/components/organisation/microsoft/SecretAlert.tsx:32
+#: src/components/organisation/microsoft/SecretAlert.tsx:30
 msgid "The client secret has expired, so nobody can log in with Microsoft. Add a new one."
 msgstr "El secreto de cliente ha caducado, por lo que nadie puede iniciar sesión con Microsoft. Añade uno nuevo."
 
@@ -383,12 +383,12 @@ msgstr "Esta cuenta no puede iniciar sesión en dembrane."
 msgid "This account is not active."
 msgstr "Esta cuenta no está activa."
 
-#: src/components/organisation/microsoft/MicrosoftSummary.tsx:75
+#: src/components/organisation/microsoft/MicrosoftSummary.tsx:73
 #: src/components/organisation/microsoft/DomainList.tsx:53
 msgid "Verified"
 msgstr "Verificado"
 
-#: src/components/organisation/microsoft/MicrosoftSummary.tsx:77
+#: src/components/organisation/microsoft/MicrosoftSummary.tsx:75
 #: src/components/organisation/microsoft/DomainList.tsx:55
 msgid "Waiting for DNS"
 msgstr "Esperando al DNS"
@@ -414,14 +414,14 @@ msgid "You have not been given access to dembrane in Microsoft. Ask your IT admi
 msgstr "No se te ha dado acceso a dembrane en Microsoft. Consulta con tu administrador de TI."
 
 #: src/components/organisation/microsoft/Enforcement.tsx:158
-msgid "You keep your password and two-step code as a backup."
-msgstr "Conservas tu contraseña y el código en dos pasos como respaldo."
+msgid "You keep your password and two-step verification code as a backup."
+msgstr "Mantienes tu contraseña y el código de verificación en dos pasos como respaldo."
 
 #: src/components/organisation/microsoft/testErrors.ts:8
 msgid "You signed in with an account from another tenant. Use an account from the tenant you entered."
 msgstr "Has iniciado sesión con una cuenta de otro inquilino. Usa una cuenta del inquilino que has indicado."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:162
+#: src/components/organisation/microsoft/Enforcement.tsx:163
 msgid "You will have to log in with Microsoft too."
 msgstr "Tú también tendrás que iniciar sesión con Microsoft."
 

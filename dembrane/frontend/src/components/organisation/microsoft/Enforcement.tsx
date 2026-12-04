@@ -156,7 +156,8 @@ export const Enforcement = ({
 						<Text size="sm">
 							{impact.data?.you_keep_password ? (
 								<Trans>
-									You keep your password and two-step code as a backup.
+									You keep your password and two-step verification code as a
+									backup.
 								</Trans>
 							) : (
 								<Trans>You will have to log in with Microsoft too.</Trans>

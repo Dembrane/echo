@@ -37,7 +37,7 @@ msgstr "Додайте цей TXT-запис там, де ви керуєте DN
 msgid "Another organisation has already verified this domain. Contact support if it is yours."
 msgstr "Інша організація вже підтвердила цей домен. Зверніться до підтримки, якщо він ваш."
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:80
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:79
 #: src/components/organisation/microsoft/ConnectionForm.tsx:76
 msgid "Application (client) ID"
 msgstr "Ідентифікатор програми (клієнта)"
@@ -50,7 +50,7 @@ msgstr "Cancel"
 msgid "Check DNS record"
 msgstr "Перевірити DNS-запис"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:83
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:82
 msgid "Client secret"
 msgstr "Секретний ключ клієнта"
 
@@ -75,7 +75,7 @@ msgstr "Copy"
 msgid "Copy {label}"
 msgstr "Скопіювати {label}"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:77
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:76
 #: src/components/organisation/microsoft/ConnectionForm.tsx:69
 msgid "Directory (tenant) ID"
 msgstr "Ідентифікатор каталогу (клієнта)"
@@ -85,17 +85,17 @@ msgid "Domain"
 msgstr "Домен"
 
 #: src/components/organisation/microsoft/SignInSettings.tsx:84
-#: src/components/organisation/microsoft/MicrosoftSummary.tsx:31
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:111
+#: src/components/organisation/microsoft/MicrosoftSummary.tsx:30
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:110
 msgid "Edit details"
 msgstr "Редагувати дані"
 
-#: src/components/organisation/microsoft/MicrosoftSummary.tsx:66
+#: src/components/organisation/microsoft/MicrosoftSummary.tsx:64
 #: src/components/organisation/microsoft/DomainList.tsx:127
 msgid "Email domains"
 msgstr "Домени електронної пошти"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:56
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:55
 msgid "Ends in {lastCharacters}"
 msgstr "Закінчується на {lastCharacters}"
 
@@ -111,7 +111,7 @@ msgstr "Спочатку перевірте вхід самостійно."
 msgid "First verify a domain."
 msgstr "Спочатку підтвердьте домен."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:190
+#: src/components/organisation/microsoft/Enforcement.tsx:191
 msgid "If the Microsoft setup stops working, nobody on your domains can log in until dembrane support turns the requirement off."
 msgstr "Якщо налаштування Microsoft перестане працювати, ніхто з ваших доменів не зможе увійти, доки підтримка dembrane не скасує цю вимогу."
 
@@ -154,7 +154,7 @@ msgid "Microsoft sent no email address. Fill in the Email field of the user in M
 msgstr "Microsoft не надіслав електронну адресу. Заповніть поле «Електронна пошта» користувача в Microsoft Entra."
 
 #: src/components/organisation/microsoft/SignInSettings.tsx:63
-#: src/components/organisation/microsoft/MicrosoftSummary.tsx:52
+#: src/components/organisation/microsoft/MicrosoftSummary.tsx:50
 msgid "Microsoft sign-in"
 msgstr "Вхід через Microsoft"
 
@@ -178,11 +178,11 @@ msgstr "Вхід через Microsoft скасовано."
 msgid "Microsoft sign-in works for email addresses on domains you have verified."
 msgstr "Вхід через Microsoft працює для електронних адрес на підтверджених доменах."
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:60
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:59
 msgid "No date entered"
 msgstr "Дату не вказано"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:123
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:122
 msgid "Nobody can log in with Microsoft until you set it up again, and the requirement turns off. Each domain needs verifying again."
 msgstr "Ніхто не зможе увійти через Microsoft, доки ви не налаштуєте це знову, а вимогу буде вимкнено. Кожен домен потрібно буде підтвердити повторно."
 
@@ -190,11 +190,11 @@ msgstr "Ніхто не зможе увійти через Microsoft, доки �
 msgid "Not tested"
 msgstr "Не протестовано"
 
-#: src/components/organisation/microsoft/MicrosoftSummary.tsx:63
+#: src/components/organisation/microsoft/MicrosoftSummary.tsx:61
 msgid "Off"
 msgstr "Вимкнено"
 
-#: src/components/organisation/microsoft/MicrosoftSummary.tsx:63
+#: src/components/organisation/microsoft/MicrosoftSummary.tsx:61
 msgid "On"
 msgstr "Увімкнено"
 
@@ -214,7 +214,7 @@ msgstr "Користувачі з цього домену більше не мо
 msgid "People on this domain log in with their password again. Without any verified domain the requirement turns off."
 msgstr "Користувачі з цього домену знову входять за паролем. Без підтверджених доменів ця вимога вимикається."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:176
+#: src/components/organisation/microsoft/Enforcement.tsx:177
 msgid "People on your domains can use their password or an emailed code again. Microsoft sign-in keeps working."
 msgstr "Користувачі з ваших доменів знову можуть використовувати пароль або код з електронного листа. Вхід через Microsoft продовжує працювати."
 
@@ -243,27 +243,27 @@ msgstr "Remove"
 msgid "Remove {removingName}?"
 msgstr "Вилучити {removingName}?"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:195
+#: src/components/organisation/microsoft/Enforcement.tsx:196
 msgid "Remove backup"
 msgstr "Вилучити резервний спосіб"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:114
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:128
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:113
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:127
 msgid "Remove connection"
 msgstr "Вилучити підключення"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:121
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:120
 msgid "Remove the Microsoft connection?"
 msgstr "Вилучити підключення до Microsoft?"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:188
+#: src/components/organisation/microsoft/Enforcement.tsx:189
 msgid "Remove the owners' backup?"
 msgstr "Вилучити резервний спосіб для власників?"
 
-#: src/components/organisation/microsoft/MicrosoftSummary.tsx:62
+#: src/components/organisation/microsoft/MicrosoftSummary.tsx:60
 #: src/components/organisation/microsoft/Enforcement.tsx:59
 #: src/components/organisation/microsoft/Enforcement.tsx:122
-#: src/components/organisation/microsoft/Enforcement.tsx:167
+#: src/components/organisation/microsoft/Enforcement.tsx:168
 msgid "Require Microsoft sign-in"
 msgstr "Вимагати вхід через Microsoft"
 
@@ -279,7 +279,7 @@ msgstr "Обов’язково для {domains}. Паролі, коди з ел
 msgid "Save"
 msgstr "Save"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:56
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:55
 msgid "Saved"
 msgstr "Збережено"
 
@@ -287,21 +287,21 @@ msgstr "Збережено"
 msgid "Secret expired"
 msgstr "Термін дії секретного ключа минув"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:84
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:83
 #: src/components/organisation/microsoft/ConnectionForm.tsx:94
 msgid "Secret expiry date"
 msgstr "Дата завершення дії секретного ключа"
 
 #: src/components/organisation/microsoft/Enforcement.tsx:102
-#: src/components/organisation/microsoft/Enforcement.tsx:181
+#: src/components/organisation/microsoft/Enforcement.tsx:182
 msgid "Stop requiring Microsoft"
 msgstr "Більше не вимагати вхід через Microsoft"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:174
+#: src/components/organisation/microsoft/Enforcement.tsx:175
 msgid "Stop requiring Microsoft sign-in?"
 msgstr "Припинити вимагати вхід через Microsoft?"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:85
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:84
 msgid "Test"
 msgstr "Тест"
 
@@ -313,12 +313,12 @@ msgstr "Перевірка не вдалася"
 msgid "Test passed"
 msgstr "Перевірка успішна"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:108
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:107
 msgid "Test sign-in"
 msgstr "Перевірити вхід"
 
-#: src/components/organisation/microsoft/MicrosoftSummary.tsx:56
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:89
+#: src/components/organisation/microsoft/MicrosoftSummary.tsx:54
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:88
 msgid "Tested by {tester} on {testedOn}"
 msgstr "Перевірено {tester} о {testedOn}"
 
@@ -334,11 +334,11 @@ msgstr "Обліковий запис не призначено застосун
 msgid "The app needs consent. Grant admin consent for openid, profile and email in Microsoft Entra."
 msgstr "Застосунок потребує дозволу. Надайте згоду адміністратора для openid, profile та email у Microsoft Entra."
 
-#: src/components/organisation/microsoft/SecretAlert.tsx:37
+#: src/components/organisation/microsoft/SecretAlert.tsx:35
 msgid "The client secret expires on {expiresOn}. Add a new one before then."
 msgstr "Термін дії секретного ключа клієнта спливає {expiresOn}. Додайте новий до цього часу."
 
-#: src/components/organisation/microsoft/SecretAlert.tsx:32
+#: src/components/organisation/microsoft/SecretAlert.tsx:30
 msgid "The client secret has expired, so nobody can log in with Microsoft. Add a new one."
 msgstr "Термін дії секретного ключа клієнта минув, тому ніхто не може увійти через Microsoft. Додайте новий."
 
@@ -383,12 +383,12 @@ msgstr "Цей обліковий запис не може увійти в dembr
 msgid "This account is not active."
 msgstr "Цей обліковий запис неактивний."
 
-#: src/components/organisation/microsoft/MicrosoftSummary.tsx:75
+#: src/components/organisation/microsoft/MicrosoftSummary.tsx:73
 #: src/components/organisation/microsoft/DomainList.tsx:53
 msgid "Verified"
 msgstr "Перевірено"
 
-#: src/components/organisation/microsoft/MicrosoftSummary.tsx:77
+#: src/components/organisation/microsoft/MicrosoftSummary.tsx:75
 #: src/components/organisation/microsoft/DomainList.tsx:55
 msgid "Waiting for DNS"
 msgstr "Очікування DNS"
@@ -414,14 +414,14 @@ msgid "You have not been given access to dembrane in Microsoft. Ask your IT admi
 msgstr "Вам не надано доступ до dembrane у Microsoft. Зверніться до свого ІТ-адміністратора."
 
 #: src/components/organisation/microsoft/Enforcement.tsx:158
-msgid "You keep your password and two-step code as a backup."
-msgstr "Ви зберігаєте пароль і двоетапний код як резервний варіант."
+msgid "You keep your password and two-step verification code as a backup."
+msgstr "Ви зберігаєте пароль і код двоетапної перевірки для резервного доступу."
 
 #: src/components/organisation/microsoft/testErrors.ts:8
 msgid "You signed in with an account from another tenant. Use an account from the tenant you entered."
 msgstr "Ви увійшли через обліковий запис іншого клієнта (tenant). Скористайтеся обліковим записом із вказаного клієнта."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:162
+#: src/components/organisation/microsoft/Enforcement.tsx:163
 msgid "You will have to log in with Microsoft too."
 msgstr "Вам також доведеться увійти через Microsoft."
 
