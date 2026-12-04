@@ -213,7 +213,7 @@ msgstr "Los elementos eliminados ya no se pueden restaurar."
 
 #: src/components/deletion/DeletionSummary.tsx:40
 #: src/components/deletion/DeletionLog.tsx:124
-#: src/components/deletion/DeletionLog.tsx:290
+#: src/components/deletion/DeletionLog.tsx:292
 msgid "Deleted permanently"
 msgstr "Eliminado definitivamente"
 
@@ -222,7 +222,7 @@ msgid "Deleted workspaces"
 msgstr "Espacios de trabajo eliminados"
 
 #: src/components/deletion/DeletionLog.tsx:254
-#: src/components/deletion/DeletionLog.tsx:274
+#: src/components/deletion/DeletionLog.tsx:276
 msgid "Deletion log"
 msgstr "Registro de eliminaciones"
 
@@ -239,7 +239,7 @@ msgid "From"
 msgstr "Desde"
 
 #: src/components/deletion/DeletionLog.tsx:72
-#: src/components/deletion/DeletionLog.tsx:316
+#: src/components/deletion/DeletionLog.tsx:318
 msgid "In progress"
 msgstr "En curso"
 
@@ -252,7 +252,7 @@ msgid "It is permanently deleted within a day, with its recording and transcript
 msgstr "Se elimina definitivamente en el plazo de un día, con su grabación y transcripción. Sus citas se quitan del análisis."
 
 #: src/components/deletion/DeletionLog.tsx:121
-#: src/components/deletion/DeletionLog.tsx:287
+#: src/components/deletion/DeletionLog.tsx:289
 msgid "Item"
 msgstr "Elemento"
 
@@ -307,7 +307,7 @@ msgid "Reports that used it are deleted too."
 msgstr "Los informes que la usaron también se eliminan."
 
 #: src/components/deletion/DeletionLog.tsx:127
-#: src/components/deletion/DeletionLog.tsx:293
+#: src/components/deletion/DeletionLog.tsx:295
 msgid "Requested by"
 msgstr "Solicitado por"
 
@@ -330,7 +330,7 @@ msgstr "Guardado"
 
 #: src/components/deletion/DeletionLog.tsx:102
 #: src/components/deletion/DeletionLog.tsx:131
-#: src/components/deletion/DeletionLog.tsx:297
+#: src/components/deletion/DeletionLog.tsx:299
 msgctxt "deletion statement"
 msgid "Statement"
 msgstr "Declaración"

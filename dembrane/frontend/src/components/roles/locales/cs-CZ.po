@@ -14,25 +14,25 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. placeholder {0}: role.member_count
-#: src/components/roles/OrganisationRolesPanel.tsx:209
+#: src/components/roles/OrganisationRolesPanel.tsx:208
 msgid "{0, plural, one {# member} other {# members}}"
 msgstr "{0, plural, one {# member} other {# members}}"
 
 #. placeholder {0}: role.policies.length
-#: src/components/roles/OrganisationRolesPanel.tsx:213
+#: src/components/roles/OrganisationRolesPanel.tsx:212
 msgid "{0, plural, one {# permission} other {# permissions}}"
 msgstr "{0, plural, one {# oprávnění} few {# oprávnění} many {# oprávnění} other {# oprávnění}}"
 
 #. placeholder {0}: role.member_count
-#: src/components/roles/OrganisationRolesPanel.tsx:167
+#: src/components/roles/OrganisationRolesPanel.tsx:166
 msgid "{0, plural, one {Saving changes access for # member right away.} other {Saving changes access for # members right away.}}"
 msgstr "{0, plural, one {Uložením se hned změní přístup # člena.} few {Uložením se hned změní přístup # členů.} many {Uložením se hned změní přístup # člena.} other {Uložením se hned změní přístup # členů.}}"
 
-#: src/components/roles/AccessReportPanel.tsx:204
+#: src/components/roles/AccessReportPanel.tsx:201
 msgid "{accessThrough}, given by {giver}. Since {date}"
 msgstr "{accessThrough}, udělil/a {giver}. Od {date}"
 
-#: src/components/roles/AccessReportPanel.tsx:138
+#: src/components/roles/AccessReportPanel.tsx:135
 msgid "Access through"
 msgstr "Přístup přes"
 
@@ -40,7 +40,7 @@ msgstr "Přístup přes"
 msgid "Admin"
 msgstr "Admin"
 
-#: src/components/roles/AccessReportPanel.tsx:168
+#: src/components/roles/AccessReportPanel.tsx:165
 msgid "All projects that are not private"
 msgstr "Všechny projekty, které nejsou soukromé"
 
@@ -49,7 +49,7 @@ msgstr "Všechny projekty, které nejsou soukromé"
 msgid "Billing"
 msgstr "Billing"
 
-#: src/components/roles/AccessReportPanel.tsx:321
+#: src/components/roles/AccessReportPanel.tsx:318
 msgid "Blank fields were not recorded at the time."
 msgstr "Prázdná pole se tehdy nezaznamenávala."
 
@@ -57,7 +57,7 @@ msgstr "Prázdná pole se tehdy nezaznamenávala."
 msgid "Built-in roles"
 msgstr "Vestavěné role"
 
-#: src/components/roles/OrganisationRolesPanel.tsx:182
+#: src/components/roles/OrganisationRolesPanel.tsx:181
 msgid "Cancel"
 msgstr "Zrušit"
 
@@ -85,12 +85,12 @@ msgstr "Vytvářet projekty"
 msgid "Create reports"
 msgstr "Vytvářet zprávy"
 
-#: src/components/roles/OrganisationRolesPanel.tsx:254
+#: src/components/roles/OrganisationRolesPanel.tsx:253
 msgid "Delete"
 msgstr "Delete"
 
 #. placeholder {0}: role.name
-#: src/components/roles/OrganisationRolesPanel.tsx:250
+#: src/components/roles/OrganisationRolesPanel.tsx:249
 msgid "Delete {0}?"
 msgstr "Delete {0}?"
 
@@ -106,36 +106,36 @@ msgstr "Mazat projekty"
 msgid "Delete reports"
 msgstr "Mazat zprávy"
 
-#: src/components/roles/OrganisationRolesPanel.tsx:248
+#: src/components/roles/OrganisationRolesPanel.tsx:247
 msgid "Delete role"
 msgstr "Smazat roli"
 
 #: src/components/roles/AccessSummary.tsx:26
-#: src/components/roles/AccessReportPanel.tsx:109
-#: src/components/roles/AccessReportPanel.tsx:222
+#: src/components/roles/AccessReportPanel.tsx:106
+#: src/components/roles/AccessReportPanel.tsx:219
 msgid "dembrane support"
 msgstr "Podpora dembrane"
 
 #: src/components/roles/AccessSummary.tsx:68
-#: src/components/roles/AccessReportPanel.tsx:43
+#: src/components/roles/AccessReportPanel.tsx:40
 #: src/components/roles/AccessFacts.tsx:29
 msgid "dembrane support visit"
 msgstr "Návštěva podpory dembrane"
 
-#: src/components/roles/OrganisationRolesPanel.tsx:130
+#: src/components/roles/OrganisationRolesPanel.tsx:129
 msgid "Description"
 msgstr "Popis"
 
-#: src/components/roles/AccessReportPanel.tsx:39
+#: src/components/roles/AccessReportPanel.tsx:36
 msgid "Direct membership"
 msgstr "Přímé členství"
 
 #: src/components/roles/RolesAndPermissions.tsx:36
-#: src/components/roles/AccessReportPanel.tsx:362
+#: src/components/roles/AccessReportPanel.tsx:359
 msgid "Download CSV"
 msgstr "Stáhnout CSV"
 
-#: src/components/roles/OrganisationRolesPanel.tsx:231
+#: src/components/roles/OrganisationRolesPanel.tsx:230
 msgid "Edit"
 msgstr "Upravit"
 
@@ -143,12 +143,12 @@ msgstr "Upravit"
 msgid "Edit projects"
 msgstr "Upravovat projekty"
 
-#: src/components/roles/OrganisationRolesPanel.tsx:112
+#: src/components/roles/OrganisationRolesPanel.tsx:111
 msgid "Edit role"
 msgstr "Upravit roli"
 
 #: src/components/roles/AccessSummary.tsx:53
-#: src/components/roles/AccessReportPanel.tsx:71
+#: src/components/roles/AccessReportPanel.tsx:68
 msgid "Ends {ends}"
 msgstr "Končí {ends}"
 
@@ -158,20 +158,20 @@ msgstr "Exportovat data pracovního prostoru"
 
 #: src/components/roles/permissions.ts:89
 #: src/components/roles/AccessSummary.tsx:73
-#: src/components/roles/AccessReportPanel.tsx:102
+#: src/components/roles/AccessReportPanel.tsx:99
 #: src/components/roles/AccessFacts.tsx:24
 msgid "External"
 msgstr "External"
 
-#: src/components/roles/OrganisationRolesPanel.tsx:234
+#: src/components/roles/OrganisationRolesPanel.tsx:233
 msgid "Give its members another role first."
 msgstr "Nejprve jejím členům přidělte jinou roli."
 
-#: src/components/roles/OrganisationRolesPanel.tsx:294
+#: src/components/roles/OrganisationRolesPanel.tsx:293
 msgid "Give someone a role on the workspace's members page."
 msgstr "Roli přidělíte na stránce členů pracovního prostoru."
 
-#: src/components/roles/AccessReportPanel.tsx:69
+#: src/components/roles/AccessReportPanel.tsx:66
 msgid "Given by {giver}"
 msgstr "Udělil(a) {giver}"
 
@@ -179,7 +179,7 @@ msgstr "Udělil(a) {giver}"
 msgid "Handle account tasks"
 msgstr "Vyřizovat úkoly účtu"
 
-#: src/components/roles/AccessReportPanel.tsx:67
+#: src/components/roles/AccessReportPanel.tsx:64
 msgid "Invitation accepted {accepted}"
 msgstr "Pozvánka přijata {accepted}"
 
@@ -187,11 +187,11 @@ msgstr "Pozvánka přijata {accepted}"
 msgid "Invite members"
 msgstr "Zvát členy"
 
-#: src/components/roles/AccessReportPanel.tsx:66
+#: src/components/roles/AccessReportPanel.tsx:63
 msgid "Invited by {inviter}, accepted {accepted}"
 msgstr "Pozval(a) {inviter}, přijato {accepted}"
 
-#: src/components/roles/AccessReportPanel.tsx:84
+#: src/components/roles/AccessReportPanel.tsx:81
 msgid "Last sign-in {date}"
 msgstr "Poslední přihlášení {date}"
 
@@ -231,7 +231,7 @@ msgstr "Členové a nastavení"
 msgid "Move projects"
 msgstr "Přesunout projekty"
 
-#: src/components/roles/OrganisationRolesPanel.tsx:122
+#: src/components/roles/OrganisationRolesPanel.tsx:121
 msgid "Name"
 msgstr "Název"
 
@@ -239,20 +239,20 @@ msgstr "Název"
 msgid "Needs the {plan} plan"
 msgstr "Vyžaduje tarif {plan}"
 
-#: src/components/roles/OrganisationRolesPanel.tsx:112
-#: src/components/roles/OrganisationRolesPanel.tsx:318
+#: src/components/roles/OrganisationRolesPanel.tsx:111
+#: src/components/roles/OrganisationRolesPanel.tsx:317
 msgid "New role"
 msgstr "Nová role"
 
-#: src/components/roles/RoleMatrix.tsx:89
+#: src/components/roles/RoleMatrix.tsx:93
 msgid "No"
 msgstr "Ne"
 
-#: src/components/roles/AccessReportPanel.tsx:310
+#: src/components/roles/AccessReportPanel.tsx:307
 msgid "No one matches that search."
 msgstr "Hledání neodpovídá nikdo."
 
-#: src/components/roles/OrganisationRolesPanel.tsx:299
+#: src/components/roles/OrganisationRolesPanel.tsx:298
 #: src/components/roles/AccessSummary.tsx:90
 msgid "No roles of your own yet."
 msgstr "Zatím žádné vlastní role."
@@ -269,11 +269,11 @@ msgstr "Otevírat projekty"
 msgid "Organisation account"
 msgstr "Účet organizace"
 
-#: src/components/roles/AccessReportPanel.tsx:41
+#: src/components/roles/AccessReportPanel.tsx:38
 msgid "Organisation membership"
 msgstr "Členství v organizaci"
 
-#: src/components/roles/AccessReportPanel.tsx:40
+#: src/components/roles/AccessReportPanel.tsx:37
 msgid "Organisation role"
 msgstr "Role v organizaci"
 
@@ -289,15 +289,15 @@ msgstr "People"
 msgid "Permission"
 msgstr "Oprávnění"
 
-#: src/components/roles/AccessReportPanel.tsx:129
+#: src/components/roles/AccessReportPanel.tsx:126
 msgid "Person"
 msgstr "Osoba"
 
-#: src/components/roles/OrganisationRolesPanel.tsx:322
+#: src/components/roles/OrganisationRolesPanel.tsx:321
 msgid "Private projects open only to admins, owners and the people they are shared with."
 msgstr "Soukromé projekty mohou otevřít jen správci, vlastníci a lidé, se kterými jsou sdílené."
 
-#: src/components/roles/AccessReportPanel.tsx:42
+#: src/components/roles/AccessReportPanel.tsx:39
 msgid "Project share"
 msgstr "Sdílení projektu"
 
@@ -321,16 +321,16 @@ msgstr "Číst zprávy"
 msgid "Request an upgrade"
 msgstr "Žádat o vyšší tarif"
 
-#: src/components/roles/AccessReportPanel.tsx:135
+#: src/components/roles/AccessReportPanel.tsx:132
 msgctxt "access role"
 msgid "Role"
 msgstr "Role"
 
-#: src/components/roles/OrganisationRolesPanel.tsx:206
+#: src/components/roles/OrganisationRolesPanel.tsx:205
 msgid "Role deleted"
 msgstr "Role smazána"
 
-#: src/components/roles/OrganisationRolesPanel.tsx:102
+#: src/components/roles/OrganisationRolesPanel.tsx:101
 msgid "Role saved"
 msgstr "Role uložena"
 
@@ -338,12 +338,12 @@ msgstr "Role uložena"
 msgid "Roles and permissions"
 msgstr "Role a oprávnění"
 
-#: src/components/roles/OrganisationRolesPanel.tsx:179
+#: src/components/roles/OrganisationRolesPanel.tsx:178
 msgid "Save role"
 msgstr "Uložit roli"
 
-#: src/components/roles/AccessReportPanel.tsx:295
-#: src/components/roles/AccessReportPanel.tsx:296
+#: src/components/roles/AccessReportPanel.tsx:292
+#: src/components/roles/AccessReportPanel.tsx:293
 msgid "Search people, workspaces or projects"
 msgstr "Hledat lidi, pracovní prostory nebo projekty"
 
@@ -363,7 +363,7 @@ msgstr "Zobrazit využití"
 msgid "Share private projects"
 msgstr "Sdílet soukromé projekty"
 
-#: src/components/roles/AccessReportPanel.tsx:316
+#: src/components/roles/AccessReportPanel.tsx:313
 msgid "Show more"
 msgstr "Show more"
 
@@ -371,20 +371,20 @@ msgstr "Show more"
 msgid "Sign agreements"
 msgstr "Podepisovat smlouvy"
 
-#: src/components/roles/AccessReportPanel.tsx:141
-#: src/components/roles/AccessReportPanel.tsx:210
+#: src/components/roles/AccessReportPanel.tsx:138
+#: src/components/roles/AccessReportPanel.tsx:207
 msgid "Since"
 msgstr "Od"
 
-#: src/components/roles/OrganisationRolesPanel.tsx:260
+#: src/components/roles/OrganisationRolesPanel.tsx:259
 msgid "This role has permissions you don't have, so you can't change it."
 msgstr "Tato role má oprávnění, která nemáte, a proto ji nemůžete změnit."
 
-#: src/components/roles/AccessReportPanel.tsx:92
+#: src/components/roles/AccessReportPanel.tsx:89
 msgid "Two-step verification off"
 msgstr "Dvoufázové ověření vypnuto"
 
-#: src/components/roles/AccessReportPanel.tsx:90
+#: src/components/roles/AccessReportPanel.tsx:87
 msgid "Two-step verification on"
 msgstr "Dvoufázové ověření zapnuto"
 
@@ -396,12 +396,12 @@ msgstr "Používat chat"
 msgid "Use your own logo"
 msgstr "Používat vlastní logo"
 
-#: src/components/roles/AccessReportPanel.tsx:160
-#: src/components/roles/AccessReportPanel.tsx:232
+#: src/components/roles/AccessReportPanel.tsx:157
+#: src/components/roles/AccessReportPanel.tsx:229
 msgid "Whole organisation"
 msgstr "Celá organizace"
 
-#: src/components/roles/AccessReportPanel.tsx:132
+#: src/components/roles/AccessReportPanel.tsx:129
 msgid "Workspace and project"
 msgstr "Pracovní prostor a projekt"
 
@@ -409,16 +409,16 @@ msgstr "Pracovní prostor a projekt"
 msgid "Workspaces"
 msgstr "Workspaces"
 
-#: src/components/roles/RoleMatrix.tsx:89
+#: src/components/roles/RoleMatrix.tsx:93
 msgid "Yes"
 msgstr "Ano"
 
-#: src/components/roles/OrganisationRolesPanel.tsx:162
+#: src/components/roles/OrganisationRolesPanel.tsx:161
 msgid "You can only give permissions you have yourself."
 msgstr "Můžete udělit jen oprávnění, která sami máte."
 
 #: src/components/roles/RoleMatrix.tsx:45
-#: src/components/roles/OrganisationRolesPanel.tsx:292
+#: src/components/roles/OrganisationRolesPanel.tsx:291
 #: src/components/roles/AccessSummary.tsx:85
 msgid "Your roles"
 msgstr "Vaše role"

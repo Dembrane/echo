@@ -37,7 +37,7 @@ msgstr "Fügen Sie diesen TXT-Eintrag dort hinzu, wo Sie das DNS der Domain verw
 msgid "Another organisation has already verified this domain. Contact support if it is yours."
 msgstr "Eine andere Organisation hat diese Domain bereits verifiziert. Wenden Sie sich an den Support, wenn sie Ihnen gehört."
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:83
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:80
 #: src/components/organisation/microsoft/ConnectionForm.tsx:76
 msgid "Application (client) ID"
 msgstr "Anwendungs-ID (Client-ID)"
@@ -50,7 +50,7 @@ msgstr "Abbrechen"
 msgid "Check DNS record"
 msgstr "DNS-Eintrag prüfen"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:86
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:83
 msgid "Client secret"
 msgstr "Client-Geheimnis"
 
@@ -75,7 +75,7 @@ msgstr "Kopieren"
 msgid "Copy {label}"
 msgstr "{label} kopieren"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:80
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:77
 #: src/components/organisation/microsoft/ConnectionForm.tsx:69
 msgid "Directory (tenant) ID"
 msgstr "Verzeichnis-ID (Mandanten-ID)"
@@ -86,7 +86,7 @@ msgstr "Domain"
 
 #: src/components/organisation/microsoft/SignInSettings.tsx:84
 #: src/components/organisation/microsoft/MicrosoftSummary.tsx:31
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:114
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:111
 msgid "Edit details"
 msgstr "Details bearbeiten"
 
@@ -95,7 +95,7 @@ msgstr "Details bearbeiten"
 msgid "Email domains"
 msgstr "E-Mail-Domains"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:59
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:56
 msgid "Ends in {lastCharacters}"
 msgstr "Endet auf {lastCharacters}"
 
@@ -178,11 +178,11 @@ msgstr "Die Microsoft-Anmeldung wurde abgebrochen."
 msgid "Microsoft sign-in works for email addresses on domains you have verified."
 msgstr "Die Microsoft-Anmeldung funktioniert für E-Mail-Adressen auf Domains, die Sie verifiziert haben."
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:63
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:60
 msgid "No date entered"
 msgstr "Kein Datum eingegeben"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:126
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:123
 msgid "Nobody can log in with Microsoft until you set it up again, and the requirement turns off. Each domain needs verifying again."
 msgstr "Niemand kann sich mit Microsoft anmelden, bis Sie es erneut einrichten, und die Pflicht wird deaktiviert. Jede Domain muss erneut verifiziert werden."
 
@@ -247,12 +247,12 @@ msgstr "{removingName} entfernen?"
 msgid "Remove backup"
 msgstr "Backup entfernen"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:117
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:131
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:114
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:128
 msgid "Remove connection"
 msgstr "Verbindung entfernen"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:124
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:121
 msgid "Remove the Microsoft connection?"
 msgstr "Microsoft-Verbindung entfernen?"
 
@@ -279,7 +279,7 @@ msgstr "Erforderlich für {domains}. Passwörter, per E-Mail gesendete Codes, Re
 msgid "Save"
 msgstr "Speichern"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:59
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:56
 msgid "Saved"
 msgstr "Gespeichert"
 
@@ -287,7 +287,7 @@ msgstr "Gespeichert"
 msgid "Secret expired"
 msgstr "Geheimnis abgelaufen"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:87
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:84
 #: src/components/organisation/microsoft/ConnectionForm.tsx:94
 msgid "Secret expiry date"
 msgstr "Ablaufdatum des Geheimnisses"
@@ -301,7 +301,7 @@ msgstr "Microsoft nicht mehr vorschreiben"
 msgid "Stop requiring Microsoft sign-in?"
 msgstr "Microsoft-Anmeldung nicht mehr vorschreiben?"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:88
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:85
 msgid "Test"
 msgstr "Test"
 
@@ -313,12 +313,12 @@ msgstr "Test fehlgeschlagen"
 msgid "Test passed"
 msgstr "Test bestanden"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:111
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:108
 msgid "Test sign-in"
 msgstr "Anmeldung testen"
 
 #: src/components/organisation/microsoft/MicrosoftSummary.tsx:56
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:92
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:89
 msgid "Tested by {tester} on {testedOn}"
 msgstr "Getestet von {tester} am {testedOn}"
 

@@ -213,7 +213,7 @@ msgstr "Verwijderde items kunnen niet meer worden teruggezet."
 
 #: src/components/deletion/DeletionSummary.tsx:40
 #: src/components/deletion/DeletionLog.tsx:124
-#: src/components/deletion/DeletionLog.tsx:290
+#: src/components/deletion/DeletionLog.tsx:292
 msgid "Deleted permanently"
 msgstr "Definitief verwijderd"
 
@@ -222,7 +222,7 @@ msgid "Deleted workspaces"
 msgstr "Verwijderde werkruimtes"
 
 #: src/components/deletion/DeletionLog.tsx:254
-#: src/components/deletion/DeletionLog.tsx:274
+#: src/components/deletion/DeletionLog.tsx:276
 msgid "Deletion log"
 msgstr "Verwijderlogboek"
 
@@ -239,7 +239,7 @@ msgid "From"
 msgstr "Van"
 
 #: src/components/deletion/DeletionLog.tsx:72
-#: src/components/deletion/DeletionLog.tsx:316
+#: src/components/deletion/DeletionLog.tsx:318
 msgid "In progress"
 msgstr "Bezig"
 
@@ -252,7 +252,7 @@ msgid "It is permanently deleted within a day, with its recording and transcript
 msgstr "Het wordt binnen een dag definitief verwijderd, met de opname en transcriptie. Citaten eruit worden uit de analyse gehaald."
 
 #: src/components/deletion/DeletionLog.tsx:121
-#: src/components/deletion/DeletionLog.tsx:287
+#: src/components/deletion/DeletionLog.tsx:289
 msgid "Item"
 msgstr "Item"
 
@@ -307,7 +307,7 @@ msgid "Reports that used it are deleted too."
 msgstr "Rapporten die het gesprek gebruikten, worden ook verwijderd."
 
 #: src/components/deletion/DeletionLog.tsx:127
-#: src/components/deletion/DeletionLog.tsx:293
+#: src/components/deletion/DeletionLog.tsx:295
 msgid "Requested by"
 msgstr "Aangevraagd door"
 
@@ -330,7 +330,7 @@ msgstr "Opgeslagen"
 
 #: src/components/deletion/DeletionLog.tsx:102
 #: src/components/deletion/DeletionLog.tsx:131
-#: src/components/deletion/DeletionLog.tsx:297
+#: src/components/deletion/DeletionLog.tsx:299
 msgctxt "deletion statement"
 msgid "Statement"
 msgstr "Verklaring"

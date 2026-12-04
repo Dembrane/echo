@@ -37,7 +37,7 @@ msgstr "Add this TXT record where you manage the domain's DNS, then check it."
 msgid "Another organisation has already verified this domain. Contact support if it is yours."
 msgstr "Another organisation has already verified this domain. Contact support if it is yours."
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:83
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:80
 #: src/components/organisation/microsoft/ConnectionForm.tsx:76
 msgid "Application (client) ID"
 msgstr "Application (client) ID"
@@ -50,7 +50,7 @@ msgstr "Cancel"
 msgid "Check DNS record"
 msgstr "Check DNS record"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:86
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:83
 msgid "Client secret"
 msgstr "Client secret"
 
@@ -75,7 +75,7 @@ msgstr "Copy"
 msgid "Copy {label}"
 msgstr "Copy {label}"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:80
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:77
 #: src/components/organisation/microsoft/ConnectionForm.tsx:69
 msgid "Directory (tenant) ID"
 msgstr "Directory (tenant) ID"
@@ -86,7 +86,7 @@ msgstr "Domain"
 
 #: src/components/organisation/microsoft/SignInSettings.tsx:84
 #: src/components/organisation/microsoft/MicrosoftSummary.tsx:31
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:114
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:111
 msgid "Edit details"
 msgstr "Edit details"
 
@@ -95,7 +95,7 @@ msgstr "Edit details"
 msgid "Email domains"
 msgstr "Email domains"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:59
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:56
 msgid "Ends in {lastCharacters}"
 msgstr "Ends in {lastCharacters}"
 
@@ -178,11 +178,11 @@ msgstr "Microsoft sign-in was cancelled."
 msgid "Microsoft sign-in works for email addresses on domains you have verified."
 msgstr "Microsoft sign-in works for email addresses on domains you have verified."
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:63
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:60
 msgid "No date entered"
 msgstr "No date entered"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:126
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:123
 msgid "Nobody can log in with Microsoft until you set it up again, and the requirement turns off. Each domain needs verifying again."
 msgstr "Nobody can log in with Microsoft until you set it up again, and the requirement turns off. Each domain needs verifying again."
 
@@ -247,12 +247,12 @@ msgstr "Remove {removingName}?"
 msgid "Remove backup"
 msgstr "Remove backup"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:117
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:131
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:114
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:128
 msgid "Remove connection"
 msgstr "Remove connection"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:124
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:121
 msgid "Remove the Microsoft connection?"
 msgstr "Remove the Microsoft connection?"
 
@@ -279,7 +279,7 @@ msgstr "Required for {domains}. Passwords, emailed codes, sign-up and password r
 msgid "Save"
 msgstr "Save"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:59
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:56
 msgid "Saved"
 msgstr "Saved"
 
@@ -287,7 +287,7 @@ msgstr "Saved"
 msgid "Secret expired"
 msgstr "Secret expired"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:87
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:84
 #: src/components/organisation/microsoft/ConnectionForm.tsx:94
 msgid "Secret expiry date"
 msgstr "Secret expiry date"
@@ -301,7 +301,7 @@ msgstr "Stop requiring Microsoft"
 msgid "Stop requiring Microsoft sign-in?"
 msgstr "Stop requiring Microsoft sign-in?"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:88
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:85
 msgid "Test"
 msgstr "Test"
 
@@ -313,12 +313,12 @@ msgstr "Test failed"
 msgid "Test passed"
 msgstr "Test passed"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:111
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:108
 msgid "Test sign-in"
 msgstr "Test sign-in"
 
 #: src/components/organisation/microsoft/MicrosoftSummary.tsx:56
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:92
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:89
 msgid "Tested by {tester} on {testedOn}"
 msgstr "Tested by {tester} on {testedOn}"
 

@@ -37,7 +37,7 @@ msgstr "Додайте цей TXT-запис там, де ви керуєте DN
 msgid "Another organisation has already verified this domain. Contact support if it is yours."
 msgstr "Інша організація вже підтвердила цей домен. Зверніться до підтримки, якщо він ваш."
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:83
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:80
 #: src/components/organisation/microsoft/ConnectionForm.tsx:76
 msgid "Application (client) ID"
 msgstr "Ідентифікатор програми (клієнта)"
@@ -50,7 +50,7 @@ msgstr "Cancel"
 msgid "Check DNS record"
 msgstr "Перевірити DNS-запис"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:86
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:83
 msgid "Client secret"
 msgstr "Секретний ключ клієнта"
 
@@ -75,7 +75,7 @@ msgstr "Copy"
 msgid "Copy {label}"
 msgstr "Скопіювати {label}"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:80
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:77
 #: src/components/organisation/microsoft/ConnectionForm.tsx:69
 msgid "Directory (tenant) ID"
 msgstr "Ідентифікатор каталогу (клієнта)"
@@ -86,7 +86,7 @@ msgstr "Домен"
 
 #: src/components/organisation/microsoft/SignInSettings.tsx:84
 #: src/components/organisation/microsoft/MicrosoftSummary.tsx:31
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:114
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:111
 msgid "Edit details"
 msgstr "Редагувати дані"
 
@@ -95,7 +95,7 @@ msgstr "Редагувати дані"
 msgid "Email domains"
 msgstr "Домени електронної пошти"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:59
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:56
 msgid "Ends in {lastCharacters}"
 msgstr "Закінчується на {lastCharacters}"
 
@@ -178,11 +178,11 @@ msgstr "Вхід через Microsoft скасовано."
 msgid "Microsoft sign-in works for email addresses on domains you have verified."
 msgstr "Вхід через Microsoft працює для електронних адрес на підтверджених доменах."
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:63
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:60
 msgid "No date entered"
 msgstr "Дату не вказано"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:126
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:123
 msgid "Nobody can log in with Microsoft until you set it up again, and the requirement turns off. Each domain needs verifying again."
 msgstr "Ніхто не зможе увійти через Microsoft, доки ви не налаштуєте це знову, а вимогу буде вимкнено. Кожен домен потрібно буде підтвердити повторно."
 
@@ -247,12 +247,12 @@ msgstr "Вилучити {removingName}?"
 msgid "Remove backup"
 msgstr "Вилучити резервний спосіб"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:117
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:131
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:114
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:128
 msgid "Remove connection"
 msgstr "Вилучити підключення"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:124
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:121
 msgid "Remove the Microsoft connection?"
 msgstr "Вилучити підключення до Microsoft?"
 
@@ -279,7 +279,7 @@ msgstr "Обов’язково для {domains}. Паролі, коди з ел
 msgid "Save"
 msgstr "Save"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:59
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:56
 msgid "Saved"
 msgstr "Збережено"
 
@@ -287,7 +287,7 @@ msgstr "Збережено"
 msgid "Secret expired"
 msgstr "Термін дії секретного ключа минув"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:87
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:84
 #: src/components/organisation/microsoft/ConnectionForm.tsx:94
 msgid "Secret expiry date"
 msgstr "Дата завершення дії секретного ключа"
@@ -301,7 +301,7 @@ msgstr "Більше не вимагати вхід через Microsoft"
 msgid "Stop requiring Microsoft sign-in?"
 msgstr "Припинити вимагати вхід через Microsoft?"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:88
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:85
 msgid "Test"
 msgstr "Тест"
 
@@ -313,12 +313,12 @@ msgstr "Перевірка не вдалася"
 msgid "Test passed"
 msgstr "Перевірка успішна"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:111
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:108
 msgid "Test sign-in"
 msgstr "Перевірити вхід"
 
 #: src/components/organisation/microsoft/MicrosoftSummary.tsx:56
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:92
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:89
 msgid "Tested by {tester} on {testedOn}"
 msgstr "Перевірено {tester} о {testedOn}"
 
