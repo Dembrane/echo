@@ -1,11 +1,10 @@
 import { t } from "@lingui/core/macro";
-import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
 import { Alert, Badge, Button, Text } from "@mantine/core";
 import { I18nLink } from "@/components/common/i18nLink";
 import { KeyValue } from "@/components/common/KeyValues";
 import { securityPath } from "@/components/security/paths";
-import { formatDay } from "./format";
+import { formatDay } from "@/lib/formatDate";
 import { Intro } from "./Intro";
 import { SecretAlert } from "./SecretAlert";
 import { StatusBadge } from "./StatusBadge";
@@ -40,12 +39,11 @@ export const MicrosoftNextStep = ({
 
 /** Rows of the overview's list: what is set for Microsoft sign-in now. */
 export const MicrosoftRows = ({ state }: { state: SignInState }) => {
-	const { i18n } = useLingui();
 	const { connection, domains } = state;
 	if (!connection) return null;
 	const tester = connection.last_tested_by;
 	const testedOn = connection.last_tested_at
-		? formatDay(connection.last_tested_at, i18n.locale)
+		? formatDay(connection.last_tested_at)
 		: null;
 	return (
 		<>

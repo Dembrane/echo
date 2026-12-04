@@ -2,8 +2,9 @@ import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { Badge, Group, Progress, Text } from "@mantine/core";
 import type { ReactNode } from "react";
+import { formatTimestamp } from "@/lib/formatDate";
 import type { DeletedItem } from "./api";
-import { formatDate, TypeName } from "./format";
+import { TypeName } from "./format";
 import classes from "./RestoreItem.module.css";
 
 /** How much of the time to restore is used, from 0 to 100. */
@@ -22,9 +23,9 @@ export const RestoreItem = ({
 	item: DeletedItem;
 	actions?: ReactNode;
 }) => {
-	const deletedOn = formatDate(item.deleted_at);
+	const deletedOn = formatTimestamp(item.deleted_at, "short");
 	const deletedBy = item.deleted_by_name;
-	const until = formatDate(item.destroy_after);
+	const until = formatTimestamp(item.destroy_after, "short");
 	return (
 		<div data-testid="deleted-item">
 			<div className={classes.top}>

@@ -18,8 +18,9 @@ import { Section, sectionClasses } from "@/components/common/SectionLayout";
 import { toast } from "@/components/common/Toaster";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { notifyError } from "@/components/error/notifyError";
+import { formatTimestamp } from "@/lib/formatDate";
 import { type DeletedItem, deletionApi, type Scope } from "./api";
-import { formatDate, TypeName } from "./format";
+import { TypeName } from "./format";
 import { RestoreItem } from "./RestoreItem";
 import { useRecentlyDeleted } from "./useRecentlyDeleted";
 
@@ -229,9 +230,9 @@ export const DeletedItemsList = ({ scope }: { scope: Scope }) => {
 };
 
 const ItemDates = ({ item }: { item: DeletedItem }) => {
-	const deletedOn = formatDate(item.deleted_at);
+	const deletedOn = formatTimestamp(item.deleted_at, "short");
 	const deletedBy = item.deleted_by_name;
-	const until = formatDate(item.destroy_after);
+	const until = formatTimestamp(item.destroy_after, "short");
 	return (
 		<>
 			<Text size="xs">

@@ -1,10 +1,10 @@
 import { t } from "@lingui/core/macro";
-import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
 import { Skeleton, Text } from "@mantine/core";
 import type { ReactNode } from "react";
 import { KeyValue, KeyValues } from "@/components/common/KeyValues";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
+import { formatDay } from "@/lib/formatDate";
 import { AccessFacts } from "./AccessFacts";
 import { useAccessReport, useOrgRoles } from "./api";
 import { useRolesCatalog } from "./i18n";
@@ -32,7 +32,6 @@ const Named = ({
 
 /** The overview's Access report area: who has access now. */
 export const AccessSummary = ({ orgId }: { orgId: string }) => {
-	const { i18n } = useLingui();
 	const ready = useRolesCatalog();
 	const report = useAccessReport(orgId);
 	const roles = useOrgRoles(orgId);
@@ -41,7 +40,6 @@ export const AccessSummary = ({ orgId }: { orgId: string }) => {
 		return <Skeleton height={120} />;
 
 	const summary = report.data ? accessSummary(report.data.people) : null;
-	const date = (v: string) => i18n.date(new Date(v), { dateStyle: "medium" });
 	const visitEnds = (person: ReportPerson) => {
 		const last = person.rows
 			.map((r) => (r.access === "support" ? r.expires_at : null))
@@ -49,7 +47,7 @@ export const AccessSummary = ({ orgId }: { orgId: string }) => {
 			.sort()
 			.at(-1);
 		if (!last) return null;
-		const ends = date(last);
+		const ends = formatDay(last);
 		return <Trans>Ends {ends}</Trans>;
 	};
 

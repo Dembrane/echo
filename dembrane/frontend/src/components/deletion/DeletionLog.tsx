@@ -12,7 +12,7 @@ import {
 	Text,
 	Title,
 } from "@mantine/core";
-import { DatePickerInput } from "@mantine/dates";
+import { type DateFormatter, DatePickerInput } from "@mantine/dates";
 import { useMediaQuery } from "@mantine/hooks";
 import { DownloadSimpleIcon } from "@phosphor-icons/react";
 import { addDays } from "date-fns";
@@ -20,6 +20,7 @@ import { useState } from "react";
 import { ScrollTable } from "@/components/common/ScrollTable";
 import { Section, sectionClasses } from "@/components/common/SectionLayout";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
+import { formatDay, formatTimestamp } from "@/lib/formatDate";
 import {
 	type DestructionRecord,
 	deletionApi,
@@ -27,11 +28,15 @@ import {
 	type ObjectType,
 	type Scope,
 } from "./api";
-import { formatDate, TypeName } from "./format";
+import { TypeName } from "./format";
 import { useDeletionLog } from "./useDeletionLog";
 
 /** Where the log's four columns no longer fit and each record is a block of its own. */
 const PHONE = "(max-width: 47.99em)";
+
+/** A filter's chosen day, written like every other date on the page. */
+const chosenDay: DateFormatter = ({ date }) =>
+	date instanceof Date ? formatDay(date) : "";
 
 /** The date fields as tall as the select beside them. */
 const FIELD_HEIGHT = { input: { minHeight: 40 } };
@@ -70,7 +75,7 @@ const What = ({ record }: { record: DestructionRecord }) => (
 
 const When = ({ record }: { record: DestructionRecord }) =>
 	record.executed_at ? (
-		formatDate(record.executed_at)
+		formatTimestamp(record.executed_at, "short")
 	) : (
 		<Trans>In progress</Trans>
 	);
@@ -194,6 +199,7 @@ export const DeletionLog = ({ scope }: { scope: Scope }) => {
 					first();
 				}}
 				clearable
+				valueFormatter={chosenDay}
 				w={width(160)}
 				styles={FIELD_HEIGHT}
 			/>
@@ -205,6 +211,7 @@ export const DeletionLog = ({ scope }: { scope: Scope }) => {
 					first();
 				}}
 				clearable
+				valueFormatter={chosenDay}
 				w={width(160)}
 				styles={FIELD_HEIGHT}
 			/>
@@ -320,7 +327,7 @@ export const DeletionLog = ({ scope }: { scope: Scope }) => {
 									<Table.Td>
 										<Text size="sm">
 											{r.executed_at ? (
-												formatDate(r.executed_at)
+												formatTimestamp(r.executed_at, "short")
 											) : (
 												<Trans>In progress</Trans>
 											)}

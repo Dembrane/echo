@@ -1,5 +1,5 @@
 import { t } from "@lingui/core/macro";
-import { Trans, useLingui } from "@lingui/react/macro";
+import { Trans } from "@lingui/react/macro";
 import { Button, Group, Stack, Text } from "@mantine/core";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
@@ -12,7 +12,7 @@ import { KeyValue, KeyValues } from "@/components/common/KeyValues";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { notifyError } from "@/components/error/notifyError";
 import { startOrgSignIn } from "@/lib/auth";
-import { formatDay } from "./format";
+import { formatDay } from "@/lib/formatDate";
 import { StatusBadge } from "./StatusBadge";
 import { testErrorText } from "./testErrors";
 import { type SignInConnection, useRemoveConnection } from "./useSignIn";
@@ -32,7 +32,6 @@ export const ConnectionSummary = ({
 	onEdit: () => void;
 	onRemoved: () => void;
 }) => {
-	const { i18n } = useLingui();
 	const remove = useRemoveConnection(orgId);
 	const [removing, setRemoving] = useState(false);
 	// Leaves for Microsoft and comes back to this page with the result in the address.
@@ -56,7 +55,7 @@ export const ConnectionSummary = ({
 	const secret = lastCharacters ? t`Ends in ${lastCharacters}` : t`Saved`;
 	const tester = connection.last_tested_by;
 	const expiry = connection.secret_expires_on
-		? formatDay(connection.secret_expires_on, i18n.locale)
+		? formatDay(connection.secret_expires_on)
 		: t`No date entered`;
 	// Some failures (a cancelled test) leave the connection as it was, so the one the page
 	// came back with goes before the saved one. An expired secret has its own warning.
@@ -68,7 +67,7 @@ export const ConnectionSummary = ({
 			? null
 			: failure;
 	const testedOn = connection.last_tested_at
-		? formatDay(connection.last_tested_at, i18n.locale)
+		? formatDay(connection.last_tested_at)
 		: null;
 
 	return (

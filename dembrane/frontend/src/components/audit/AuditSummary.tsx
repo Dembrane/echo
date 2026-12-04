@@ -7,9 +7,10 @@ import {
 	useAuditLogsQuery,
 	useAuditRetention,
 } from "@/components/settings/hooks";
+import { formatTimestamp } from "@/lib/formatDate";
 import classes from "./AuditSummary.module.css";
 import { DEFAULT_PAGE_SIZE, NO_FILTERS } from "./defaults";
-import { actorLabel, formatTimestamp } from "./format";
+import { actorLabel } from "./format";
 import { holdNote } from "./hold";
 import { useAuditCatalog } from "./i18n";
 import { Result } from "./Result";

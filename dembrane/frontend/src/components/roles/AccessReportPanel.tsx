@@ -18,6 +18,7 @@ import { type ReactNode, useMemo, useState } from "react";
 import { Section } from "@/components/common/SectionLayout";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { notifyError } from "@/components/error/notifyError";
+import { formatDay } from "@/lib/formatDate";
 import { AccessFacts } from "./AccessFacts";
 import classes from "./AccessReportPanel.module.css";
 import { type AccessRow, downloadReportCsv, useAccessReport } from "./api";
@@ -43,20 +44,15 @@ const accessLabel = (access: AccessRow["access"]) =>
 const rowKey = (r: AccessRow) =>
 	`${r.user_id}:${r.workspace_id}:${r.project_id}`;
 
-const useDate = () => {
-	const { i18n } = useLingui();
-	return (v: string | null) =>
-		v ? i18n.date(new Date(v), { dateStyle: "medium" }) : "";
-};
+const day = (v: string | null) => (v ? formatDay(v) : "");
 
 /** How the grant came about and when it ends, a line each. */
 const useGrantDetails = () => {
-	const date = useDate();
 	return (r: AccessRow) => {
-		const accepted = date(r.invitation_accepted_at);
+		const accepted = day(r.invitation_accepted_at);
 		const inviter = r.invited_by;
 		const giver = r.granted_by;
-		const ends = date(r.expires_at);
+		const ends = day(r.expires_at);
 		return [
 			accepted
 				? inviter
@@ -72,7 +68,7 @@ const useGrantDetails = () => {
 
 /** Beside the name, once: when they last signed in and how. */
 const SignInFacts = ({ person }: { person: ReportPerson }) => {
-	const date = useDate()(person.lastSignIn);
+	const date = day(person.lastSignIn);
 	if (!date && person.twoStep === null) return null;
 	return (
 		<Text size="xs" mt={8}>
@@ -108,7 +104,6 @@ const Under = ({ person }: { person: ReportPerson }) => (
 );
 
 const PeopleTable = ({ people }: { people: ReportPerson[] }) => {
-	const date = useDate();
 	const details = useGrantDetails();
 	return (
 		<Table.ScrollContainer minWidth={760} scrollAreaProps={{ type: "auto" }}>
@@ -185,7 +180,7 @@ const PeopleTable = ({ people }: { people: ReportPerson[] }) => {
 									))}
 								</Table.Td>
 								<Table.Td className="whitespace-nowrap">
-									{date(r.since)}
+									{day(r.since)}
 								</Table.Td>
 							</Table.Tr>
 						))}
@@ -199,12 +194,11 @@ const PeopleTable = ({ people }: { people: ReportPerson[] }) => {
 /** The line under a place on a phone: how it was reached, by whom and since when. */
 const usePlaceLine = () => {
 	const { i18n } = useLingui();
-	const format = useDate();
 	const details = useGrantDetails();
 	return (r: AccessRow) => {
 		const accessThrough = accessLabel(r.access);
 		const giver = r.granted_by;
-		const date = format(r.since);
+		const date = day(r.since);
 		const lines = details(r);
 		if (giver && date && !r.invitation_accepted_at && !r.expires_at)
 			return t`${accessThrough}, given by ${giver}. Since ${date}`;

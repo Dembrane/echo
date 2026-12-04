@@ -1,9 +1,8 @@
-import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
 import { Alert, Stack, Text } from "@mantine/core";
 import { WarningIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
-import { formatDay } from "./format";
+import { formatDay } from "@/lib/formatDate";
 import type { SignInConnection } from "./useSignIn";
 
 /** The client secret is about to end, or has: said with the way to add a new one. */
@@ -14,11 +13,10 @@ export const SecretAlert = ({
 	connection: SignInConnection;
 	action?: ReactNode;
 }) => {
-	const { i18n } = useLingui();
 	if (connection.secret_state === "ok") return null;
 	const expired = connection.secret_state === "expired";
 	const expiresOn = connection.secret_expires_on
-		? formatDay(connection.secret_expires_on, i18n.locale)
+		? formatDay(connection.secret_expires_on)
 		: "";
 	return (
 		<Alert
