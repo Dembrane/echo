@@ -1,6 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Badge, Button, Group, Stack, Text } from "@mantine/core";
+import { Button, Group, Stack, Text } from "@mantine/core";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import {
@@ -8,42 +8,14 @@ import {
 	type SsoError,
 } from "@/components/auth/microsoft/ssoErrors";
 import { ConfirmModal } from "@/components/common/ConfirmModal";
+import { KeyValue, KeyValues } from "@/components/common/KeyValues";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { notifyError } from "@/components/error/notifyError";
 import { startOrgSignIn } from "@/lib/auth";
 import { formatDay } from "./format";
+import { StatusBadge } from "./StatusBadge";
 import { testErrorText } from "./testErrors";
-import {
-	type SignInConnection,
-	type SignInStatus,
-	useRemoveConnection,
-} from "./useSignIn";
-
-const StatusBadge = ({ status }: { status: SignInStatus }) => {
-	const [color, label] = {
-		failed: ["red", t`Test failed`],
-		ok: ["green", t`Test passed`],
-		secret_expired: ["red", t`Secret expired`],
-		untested: ["gray", t`Not tested`],
-	}[status] as [string, string];
-	return (
-		<Badge color={color} variant="light" data-testid="sso-status">
-			{label}
-		</Badge>
-	);
-};
-
-/** Beside each other where they fit, else the value close under its label. */
-const Row = ({ label, value }: { label: string; value: string }) => (
-	<Group gap="var(--mantine-spacing-xs) var(--mantine-spacing-sm)" wrap="wrap">
-		<Text size="sm" w={200}>
-			{label}
-		</Text>
-		<Text size="sm" style={{ overflowWrap: "anywhere" }}>
-			{value}
-		</Text>
-	</Group>
-);
+import { type SignInConnection, useRemoveConnection } from "./useSignIn";
 
 /** The saved connection, whether it works, and what can be done with it. */
 export const ConnectionSummary = ({
@@ -101,23 +73,26 @@ export const ConnectionSummary = ({
 
 	return (
 		<Stack gap="sm" data-testid="sso-connection">
-			{/* Wider between pairs than inside one, where the rows stack. */}
-			<div className="flex flex-col gap-2 lg:gap-1">
-				<Row label={t`Directory (tenant) ID`} value={connection.tenant_id} />
-				<Row label={t`Application (client) ID`} value={connection.client_id} />
-				<Row label={t`Client secret`} value={secret} />
-				<Row label={t`Secret expiry date`} value={expiry} />
-			</div>
-			<Group gap="sm" wrap="wrap">
-				<StatusBadge status={connection.status} />
-				{testedOn && tester && (
-					<Text size="sm">
-						<Trans>
-							Tested by {tester} on {testedOn}
-						</Trans>
-					</Text>
-				)}
-			</Group>
+			<KeyValues>
+				<KeyValue label={t`Directory (tenant) ID`}>
+					{connection.tenant_id}
+				</KeyValue>
+				<KeyValue label={t`Application (client) ID`}>
+					{connection.client_id}
+				</KeyValue>
+				<KeyValue label={t`Client secret`}>{secret}</KeyValue>
+				<KeyValue label={t`Secret expiry date`}>{expiry}</KeyValue>
+				<KeyValue label={t`Test`}>
+					<StatusBadge status={connection.status} />
+					{testedOn && tester && (
+						<Text size="sm" c="dimmed">
+							<Trans>
+								Tested by {tester} on {testedOn}
+							</Trans>
+						</Text>
+					)}
+				</KeyValue>
+			</KeyValues>
 			{error && (
 				<Text size="sm" role="status" data-testid="sso-test-error">
 					{testErrorText(error)}
@@ -132,7 +107,7 @@ export const ConnectionSummary = ({
 				>
 					<Trans>Test sign-in</Trans>
 				</Button>
-				<Button variant="subtle" color="gray" onClick={onEdit}>
+				<Button variant="subtle" onClick={onEdit}>
 					<Trans>Edit details</Trans>
 				</Button>
 				<Button variant="subtle" color="red" onClick={() => setRemoving(true)}>

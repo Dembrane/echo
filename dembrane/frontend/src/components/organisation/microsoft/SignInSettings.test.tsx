@@ -185,9 +185,9 @@ describe("the Microsoft sign-in settings", () => {
 				.getAllByRole("heading")
 				.map((h) => `${h.tagName} ${h.textContent}`),
 		).toEqual([
-			"H5 Microsoft sign-in",
-			"H6 Email domains",
-			"H6 Require Microsoft sign-in",
+			"H2 Microsoft sign-in",
+			"H3 Email domains",
+			"H3 Require Microsoft sign-in",
 		]);
 		expect(text("sso-enforce-blocked")).toBe(
 			"First verify a domain.First test the sign-in yourself.",
@@ -228,7 +228,7 @@ describe("the Microsoft sign-in settings", () => {
 		await screen.findByTestId("sso-connection");
 		expect(text("sso-test-result")).toBe("The test sign-in worked.");
 		expect(text("sso-status")).toBe("Test passed");
-		screen.getByText("Tested by Admin Person on December 1, 2026");
+		screen.getByText("Tested by Admin Person on Dec 1, 2026");
 		expect(requireButton().disabled).toBe(false);
 	});
 
@@ -345,7 +345,7 @@ describe("the Microsoft sign-in settings", () => {
 	});
 
 	it.each([
-		["expiring", "sso-secret-expiring", /expires on January 1, 2031/],
+		["expiring", "sso-secret-expiring", /expires on Jan 1, 2031/],
 		["expired", "sso-secret-expired", /The client secret has expired/],
 	] as const)("say a secret is %s", async (secret_state, id, words) => {
 		show(signIn({ connection: connection({ secret_state }) }));

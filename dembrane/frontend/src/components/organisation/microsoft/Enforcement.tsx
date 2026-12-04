@@ -11,6 +11,7 @@ import {
 } from "@mantine/core";
 import { useEffect, useRef, useState } from "react";
 import { ConfirmModal } from "@/components/common/ConfirmModal";
+import { sectionClasses } from "@/components/common/SectionLayout";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { type SignInState, useImpact, useSetEnforcement } from "./useSignIn";
 
@@ -53,12 +54,12 @@ export const Enforcement = ({
 	}) => set.mutate(body, { onSettled: close });
 
 	return (
-		<Stack gap="sm" ref={section}>
-			<Title order={6}>
+		<div className={sectionClasses.part} ref={section}>
+			<Title order={3} size="h5">
 				<Trans>Require Microsoft sign-in</Trans>
 			</Title>
 			{connection.enforced ? (
-				<Alert color="green" data-testid="sso-enforced">
+				<Alert color="gray" data-testid="sso-enforced">
 					<Trans>
 						Required for {domains}. Passwords, emailed codes, sign-up and
 						password reset are off for these addresses.
@@ -196,6 +197,6 @@ export const Enforcement = ({
 				committing={set.isPending}
 				onConfirm={() => apply({ owners_keep_password: false })}
 			/>
-		</Stack>
+		</div>
 	);
 };

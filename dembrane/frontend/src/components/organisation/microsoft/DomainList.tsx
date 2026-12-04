@@ -12,6 +12,7 @@ import {
 } from "@mantine/core";
 import { type FormEvent, useState } from "react";
 import { ConfirmModal } from "@/components/common/ConfirmModal";
+import { sectionClasses } from "@/components/common/SectionLayout";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { CopyField } from "./CopyField";
 import {
@@ -42,17 +43,17 @@ const DomainRow = ({
 	const result = verify.data?.check.result;
 	return (
 		<Stack gap="sm" data-testid={`sso-domain-${domain.domain}`}>
-			<Group gap="sm" wrap="wrap">
-				<Text size="sm" style={{ overflowWrap: "anywhere" }}>
-					{domain.domain}
-				</Text>
-				<Badge color={domain.verified ? "green" : "gray"} variant="light">
-					{domain.verified ? (
-						<Trans>Verified</Trans>
-					) : (
-						<Trans>Waiting for DNS</Trans>
-					)}
-				</Badge>
+			<Group justify="space-between" gap="sm" wrap="nowrap">
+				<Group gap="sm" wrap="wrap" style={{ minWidth: 0 }}>
+					<Text style={{ overflowWrap: "anywhere" }}>{domain.domain}</Text>
+					<Badge color="gray">
+						{domain.verified ? (
+							<Trans>Verified</Trans>
+						) : (
+							<Trans>Waiting for DNS</Trans>
+						)}
+					</Badge>
+				</Group>
 				<Button size="xs" variant="subtle" color="red" onClick={onRemove}>
 					<Trans>Remove</Trans>
 				</Button>
@@ -111,24 +112,28 @@ export const DomainList = ({
 	};
 
 	return (
-		<Stack gap="sm">
-			<Title order={6}>
+		<div className={sectionClasses.part}>
+			<Title order={3} size="h5">
 				<Trans>Email domains</Trans>
 			</Title>
-			<Text size="sm">
+			<Text c="dimmed">
 				<Trans>
 					Microsoft sign-in works for email addresses on domains you have
 					verified.
 				</Trans>
 			</Text>
-			{domains.map((d) => (
-				<DomainRow
-					key={d.id}
-					orgId={orgId}
-					domain={d}
-					onRemove={() => setRemoving(d)}
-				/>
-			))}
+			{domains.length > 0 && (
+				<div className={sectionClasses.rows}>
+					{domains.map((d) => (
+						<DomainRow
+							key={d.id}
+							orgId={orgId}
+							domain={d}
+							onRemove={() => setRemoving(d)}
+						/>
+					))}
+				</div>
+			)}
 			<form onSubmit={submit}>
 				<Group gap="sm" align="flex-end" wrap="wrap">
 					<TextInput
@@ -139,7 +144,7 @@ export const DomainList = ({
 							setValue(e.currentTarget.value);
 							add.reset();
 						}}
-						w={320}
+						w={280}
 						maw="100%"
 					/>
 					<Button type="submit" loading={add.isPending}>
@@ -173,6 +178,6 @@ export const DomainList = ({
 					remove.mutate(removing.id, { onSettled: () => setRemoving(null) });
 				}}
 			/>
-		</Stack>
+		</div>
 	);
 };

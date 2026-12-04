@@ -1,17 +1,22 @@
-import { Trans, useLingui } from "@lingui/react/macro";
-import { Alert, Anchor, Skeleton, Stack, Text, Title } from "@mantine/core";
+import { Trans } from "@lingui/react/macro";
+import { Alert, Button, Skeleton } from "@mantine/core";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 import { asSsoError } from "@/components/auth/microsoft/ssoErrors";
+import { Section, sectionClasses } from "@/components/common/SectionLayout";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { ConnectionForm } from "./ConnectionForm";
 import { ConnectionSummary } from "./ConnectionSummary";
 import { DomainList } from "./DomainList";
 import { Enforcement } from "./Enforcement";
-import { formatDay, microsoftSignInDocsUrl } from "./format";
+import { Intro } from "./Intro";
+import { SecretAlert } from "./SecretAlert";
 import { BACK_PARAM, useSignInQuery } from "./useSignIn";
 
 const FROM_MICROSOFT = ["sso_test", "sso_error", BACK_PARAM];
+/** The overview's "Edit details" arrives with the details open. */
+const EDIT_PARAM = "edit";
+const READ_ONCE = [...FROM_MICROSOFT, EDIT_PARAM];
 
 /**
  * What the page came back from Microsoft with, taken out of the address once read: a test's
@@ -23,6 +28,7 @@ function useReturn() {
 		const error = asSsoError(params.get("sso_error"));
 		return {
 			afterChange: params.has(BACK_PARAM),
+			edit: params.has(EDIT_PARAM),
 			test:
 				params.get("sso_test") === "ok"
 					? { ok: true as const }
@@ -32,78 +38,57 @@ function useReturn() {
 		};
 	});
 	useEffect(() => {
-		if (!FROM_MICROSOFT.some((name) => params.has(name))) return;
+		if (!READ_ONCE.some((name) => params.has(name))) return;
 		const rest = new URLSearchParams(params);
-		for (const name of FROM_MICROSOFT) rest.delete(name);
+		for (const name of READ_ONCE) rest.delete(name);
 		setParams(rest, { preventScrollReset: true, replace: true });
 	}, [params, setParams]);
 	return came;
 }
 
-/** Organisation settings > Sign-in and security: Microsoft Entra ID. */
+/** Security and privacy > Sign-in: Microsoft Entra ID. */
 export const SignInSettings = ({ orgId }: { orgId: string }) => {
-	const { i18n } = useLingui();
 	const query = useSignInQuery(orgId);
-	const { afterChange, test: testResult } = useReturn();
+	const { afterChange, edit, test: testResult } = useReturn();
 	const [testError, setTestError] = useState(
 		testResult?.ok === false ? testResult.error : null,
 	);
-	const [editing, setEditing] = useState(false);
+	const [editing, setEditing] = useState(edit);
 	const [removed, setRemoved] = useState(false);
 	const state = query.data;
 	const connection = state?.connection ?? null;
-	const expiresOn = connection?.secret_expires_on
-		? formatDay(connection.secret_expires_on, i18n.locale)
-		: "";
 
 	return (
-		<Stack gap="md" data-testid="sso-card">
-			<Stack gap="sm">
-				<Title order={5}>
-					<Trans>Microsoft sign-in</Trans>
-				</Title>
-				<Text size="sm">
-					<Trans>
-						Let people log in with their work account from Microsoft Entra ID.{" "}
-						<Anchor
-							href={microsoftSignInDocsUrl(i18n.locale)}
-							target="_blank"
-							rel="noreferrer"
-							size="sm"
-						>
-							How to set it up
-						</Anchor>
-					</Trans>
-				</Text>
-
+		<Section
+			title={<Trans>Microsoft sign-in</Trans>}
+			description={<Intro />}
+			data-testid="sso-card"
+		>
+			<div className={sectionClasses.part}>
 				{query.isLoading && <Skeleton height={120} maw={560} />}
 				{query.error && (
 					<ErrorNotice error={query.error} onRetry={() => query.refetch()} />
 				)}
 
 				{testResult?.ok === true && (
-					<Alert color="green" data-testid="sso-test-result">
+					<Alert color="gray" data-testid="sso-test-result">
 						<Trans>The test sign-in worked.</Trans>
 					</Alert>
 				)}
-				{connection?.secret_state === "expiring" && (
-					<Alert color="yellow" data-testid="sso-secret-expiring">
-						<Trans>
-							The client secret expires on {expiresOn}. Add a new one before
-							then.
-						</Trans>
-					</Alert>
-				)}
-				{connection?.secret_state === "expired" && (
-					<Alert color="red" data-testid="sso-secret-expired">
-						<Trans>
-							The client secret has expired, so nobody can log in with
-							Microsoft. Add a new one.
-						</Trans>
-					</Alert>
+				{connection && (
+					<SecretAlert
+						connection={connection}
+						action={
+							editing ? null : (
+								<Button variant="outline" onClick={() => setEditing(true)}>
+									<Trans>Edit details</Trans>
+								</Button>
+							)
+						}
+					/>
 				)}
 				{removed && !connection && (
-					<Alert data-testid="sso-removed">
+					<Alert color="gray" data-testid="sso-removed">
 						<Trans>
 							Connection removed. People log in with their password or an
 							emailed code.
@@ -135,7 +120,7 @@ export const SignInSettings = ({ orgId }: { orgId: string }) => {
 							onCancel={connection ? () => setEditing(false) : undefined}
 						/>
 					))}
-			</Stack>
+			</div>
 
 			{state && connection && (
 				<>
@@ -147,6 +132,6 @@ export const SignInSettings = ({ orgId }: { orgId: string }) => {
 					<Enforcement orgId={orgId} state={state} reveal={afterChange} />
 				</>
 			)}
-		</Stack>
+		</Section>
 	);
 };

@@ -10,7 +10,7 @@ export function formatDay(value: string, locale: string): string {
 	if (Number.isNaN(date.getTime())) return value;
 	return date.toLocaleDateString(locale, {
 		day: "numeric",
-		month: "long",
+		month: "short",
 		year: "numeric",
 		...(bare && { timeZone: "UTC" }),
 	});
