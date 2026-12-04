@@ -37,6 +37,7 @@ msgid "Roles"
 msgstr "Ruoli"
 
 #: src/components/security/OrgSecurityRoute.tsx:70
+#: src/components/security/OrgSecurityRoute.tsx:83
 msgid "Security and privacy"
 msgstr "Sicurezza e privacy"
 

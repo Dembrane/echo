@@ -476,7 +476,7 @@ msgstr "{0} not added"
 
 #. placeholder {0}: status.done ?? 0
 #. placeholder {1}: status.total
-#: src/features/sidebar/primitives/NavItem.tsx:277
+#: src/features/sidebar/primitives/NavItem.tsx:291
 #: src/features/processes/copy.ts:44
 msgid "{0} of {1}"
 msgstr "{0} з {1}"
@@ -2981,7 +2981,7 @@ msgstr "Оплачується за тарифом вашої організац
 #: src/routes/organisation/OrganisationRoute.tsx:952
 #: src/routes/organisation/OrganisationRoute.tsx:1004
 #: src/lib/roles.ts:13
-#: src/features/sidebar/views/org/OrgSettingsView.tsx:62
+#: src/features/sidebar/views/org/OrgSettingsView.tsx:63
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:46
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:94
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:105
@@ -6277,7 +6277,7 @@ msgstr "Фактичний статус не застосовується до �
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx:100
 #: src/routes/admin/AdminSettingsRoute.tsx:2416
 #: src/routes/admin/AdminSettingsRoute.tsx:2478
-#: src/features/sidebar/primitives/NavItem.tsx:285
+#: src/features/sidebar/primitives/NavItem.tsx:299
 #: src/components/invite/InviteResultsList.tsx:61
 #: src/components/dropzone/UploadConversationDropzone.tsx:916
 #: src/components/billing/BillingManager.tsx:229
@@ -8934,7 +8934,7 @@ msgstr "макс. {maximum}"
 msgid "Maybe later"
 msgstr "Можливо, пізніше"
 
-#: src/features/sidebar/views/org/OrgSettingsView.tsx:69
+#: src/features/sidebar/views/org/OrgSettingsView.tsx:70
 #: src/components/agent-access/YourOrganisations.tsx:58
 #: src/components/agent-access/OrgAgentAccessPanel.tsx:154
 msgid "MCP access"
@@ -12240,7 +12240,7 @@ msgstr "Читаю, що ви написали…"
 #~ msgstr "Зчитує кожні 2 хвилини. Оновіть, щоб зчитати зараз."
 
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx:103
-#: src/features/sidebar/primitives/NavItem.tsx:285
+#: src/features/sidebar/primitives/NavItem.tsx:299
 msgid "Ready"
 msgstr "Готово"
 
@@ -17576,7 +17576,7 @@ msgid "URL must start with http:// or https://"
 msgstr "URL must start with http:// or https://"
 
 #: src/features/sidebar/views/project/ProjectSettingsView.tsx:36
-#: src/features/sidebar/views/org/OrgSettingsView.tsx:55
+#: src/features/sidebar/views/org/OrgSettingsView.tsx:56
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:73
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:101
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:304
