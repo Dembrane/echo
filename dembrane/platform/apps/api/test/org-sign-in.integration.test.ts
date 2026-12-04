@@ -1052,7 +1052,7 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
         to: o.owner.appUserId,
         event: "SSO_REQUIREMENT_OFF",
         title: "Microsoft sign-in is no longer required",
-        message: "dembrane support changed this under Organisation settings, Sign-in and security.",
+        message: "dembrane support changed this under Organisation settings, Security and privacy.",
       };
       expect(await switchedOff(o.orgId)).toEqual([told]);
       // Nothing was required any more, so nothing more is said.
@@ -1093,10 +1093,10 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
       );
       const said = new Map((await notices()).map((n) => [n.event_code, n.message]));
       expect(said.get("SSO_SECRET_EXPIRING")).toBe(
-        `It expires on ${soon}. Add a new one under Organisation settings, Sign-in and security.`,
+        `It expires on ${soon}. Add a new one under Organisation settings, Security and privacy.`,
       );
       expect(said.get("SSO_SECRET_EXPIRED")).toBe(
-        "Add a new one under Organisation settings, Sign-in and security so people can log in again.",
+        "Add a new one under Organisation settings, Security and privacy so people can log in again.",
       );
     });
 
@@ -1116,7 +1116,7 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
         .where(eq(schema.app_user.id, o.manager.appUserId));
       const clear = () =>
         database.db.delete(schema.notification).where(eq(schema.notification.ref_org_id, o.orgId));
-      const where = "Organisation settings, Sign-in and security";
+      const where = "Organisation settings, Security and privacy";
       const requirement = [
         {
           to: o.owner.appUserId,
@@ -1127,7 +1127,7 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
           to: dutch.appUserId,
           title: "Inloggen met Microsoft is niet meer verplicht",
           message:
-            "Admin Person heeft dit gewijzigd bij Organisatie-instellingen, Inloggen en beveiliging.",
+            "Admin Person heeft dit gewijzigd bij Organisatie-instellingen, Beveiliging en privacy.",
         },
       ].map((n) => ({ ...n, event: "SSO_REQUIREMENT_OFF" }));
       const backup = [

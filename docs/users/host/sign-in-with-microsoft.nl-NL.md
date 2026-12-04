@@ -36,8 +36,8 @@ gebruikersnaam een adres op een van je geverifieerde domeinen is.
 
 ## 1. Registreer een app in Microsoft Entra
 
-Open in dembrane de instellingen van je organisatie en kies "Inloggen en beveiliging". Kopieer
-onder "Inloggen met Microsoft" de "Omleidings-URI".
+Open in dembrane de instellingen van je organisatie, kies "Beveiliging en privacy" en open het
+tabblad "Inloggen". Kopieer onder "Inloggen met Microsoft" de "Omleidings-URI".
 
 In het Microsoft Entra-beheercentrum:
 
@@ -70,7 +70,7 @@ inloggen met Microsoft niet om een eigen tweestapscode.
 
 ## 2. Koppel het in dembrane
 
-1. Vul in "Inloggen en beveiliging" de "Map-id (tenant-id)", de "Toepassings-id (client-id)",
+1. Vul op het tabblad "Inloggen" de "Map-id (tenant-id)", de "Toepassings-id (client-id)",
    de "Waarde van het clientgeheim" en de "Verloopdatum van het geheim" in. Kies "Opslaan".
 2. Vul onder "E-maildomeinen" je domein in, zoals `example.org`, en kies "Domein toevoegen".
 3. Voeg het getoonde TXT-record toe aan de DNS van je domein. De naam is `_dembrane.` gevolgd

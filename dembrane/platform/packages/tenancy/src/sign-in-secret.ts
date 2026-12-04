@@ -35,23 +35,23 @@ const TEXT = {
   expiring: {
     en: (date: string) => ({
       title: "The Microsoft sign-in secret expires soon",
-      message: `It expires on ${date}. Add a new one under Organisation settings, Sign-in and security.`,
+      message: `It expires on ${date}. Add a new one under Organisation settings, Security and privacy.`,
     }),
     nl: (date: string) => ({
       title: "Het geheim voor inloggen met Microsoft verloopt binnenkort",
-      message: `Het verloopt op ${date}. Voeg een nieuw geheim toe bij Organisatie-instellingen, Inloggen en beveiliging.`,
+      message: `Het verloopt op ${date}. Voeg een nieuw geheim toe bij Organisatie-instellingen, Beveiliging en privacy.`,
     }),
   },
   expired: {
     en: () => ({
       title: "The Microsoft sign-in secret has expired",
       message:
-        "Add a new one under Organisation settings, Sign-in and security so people can log in again.",
+        "Add a new one under Organisation settings, Security and privacy so people can log in again.",
     }),
     nl: () => ({
       title: "Het geheim voor inloggen met Microsoft is verlopen",
       message:
-        "Voeg een nieuw geheim toe bij Organisatie-instellingen, Inloggen en beveiliging, zodat mensen weer kunnen inloggen.",
+        "Voeg een nieuw geheim toe bij Organisatie-instellingen, Beveiliging en privacy, zodat mensen weer kunnen inloggen.",
     }),
   },
 } as const;

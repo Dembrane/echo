@@ -35,8 +35,8 @@ address on one of your verified domains.
 
 ## 1. Register an app in Microsoft Entra
 
-In dembrane, open your organisation's settings and choose "Sign-in and security". Under
-"Microsoft sign-in", copy the "Redirect URI".
+In dembrane, open your organisation's settings, choose "Security and privacy" and open the
+"Sign-in" tab. Under "Microsoft sign-in", copy the "Redirect URI".
 
 In the Microsoft Entra admin center:
 
@@ -67,7 +67,7 @@ for its own two-step code after a Microsoft login.
 
 ## 2. Connect it in dembrane
 
-1. In "Sign-in and security", enter the "Directory (tenant) ID", the "Application (client) ID",
+1. On the "Sign-in" tab, enter the "Directory (tenant) ID", the "Application (client) ID",
    the "Client secret value" and the "Secret expiry date". Choose "Save".
 2. Under "Email domains", enter your domain, such as `example.org`, and choose "Add domain".
 3. Add the TXT record shown to your domain's DNS. Its name is `_dembrane.` followed by your

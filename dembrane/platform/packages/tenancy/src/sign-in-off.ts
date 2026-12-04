@@ -22,9 +22,9 @@ const TITLE = {
 } as const;
 
 const MESSAGE = {
-  en: (name: string) => `${name} changed this under Organisation settings, Sign-in and security.`,
+  en: (name: string) => `${name} changed this under Organisation settings, Security and privacy.`,
   nl: (name: string) =>
-    `${name} heeft dit gewijzigd bij Organisatie-instellingen, Inloggen en beveiliging.`,
+    `${name} heeft dit gewijzigd bij Organisatie-instellingen, Beveiliging en privacy.`,
 };
 
 /** Who is named when staff switched it off. */
