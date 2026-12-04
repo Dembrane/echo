@@ -6,11 +6,20 @@ import {
   sendEmail,
   subjectOf,
 } from "@dembrane/account";
-import { withoutTrailingSlashes } from "@dembrane/core";
+import { newId, withoutTrailingSlashes } from "@dembrane/core";
 import { resolveLocale } from "@dembrane/i18n";
+import { type NotificationAction, severityFor } from "@dembrane/notifications";
 import type { Payload } from "@dembrane/queue";
+import { unassignedReplyMessage } from "./forward";
 import { raiserOf, type Ticket, type TicketContent, type TicketMessage } from "./model";
-import { type Conn, contacts } from "./storage";
+import {
+  appUserIdsOf,
+  type Conn,
+  type Contact,
+  contacts,
+  insertNotification,
+  placeNames,
+} from "./storage";
 
 /** Enqueues in the caller's transaction, so the email exists only if the reply committed. */
 export interface ReplyJobs {
@@ -26,51 +35,113 @@ export interface ReplyEmail {
   readonly dashboardUrl: string;
   /** "pointer" keeps ticket text out of the email (EU deployments). */
   readonly content: TicketContent;
-  /** Where a customer reply on an unassigned ticket goes (SUPPORT_TEAM_EMAIL); unset, nowhere. */
-  readonly teamEmail?: string | null | undefined;
+  /** New tickets go to the active staff member with this email (SUPPORT_DEFAULT_ASSIGNEE_EMAIL). */
+  readonly defaultAssigneeEmail?: string | null | undefined;
+  /** Queues a message for sam in the caller's transaction; unset, nothing goes to Slack. */
+  readonly toSam?: ((tx: Conn, m: SamNote) => Promise<void>) | null | undefined;
 }
 
-/** Said once at API start: on prod an unset SUPPORT_TEAM_EMAIL leaves replies on unassigned tickets unheard. */
-export function warnUnsetTeamEmail(
-  env: string,
-  teamEmail: string | null | undefined,
-  log: { warn(fields: object, message: string): void },
-): void {
-  if (env === "prod" && !teamEmail)
-    log.warn(
-      { signal: "support.team_email_unset" },
-      "SUPPORT_TEAM_EMAIL is unset: customer replies on unassigned support tickets email nobody and show only in the staff inbox",
-    );
-}
+/** A sam inbox message (webhooks' SamMessage). */
+export type SamNote = { code: string; id: string; json: Record<string, unknown> };
 
-/** What the message was: a staff reply, resolve or opening tells the requester; a customer reply tells the assignee, else the team. */
-export type TicketEmailEvent = "replied" | "resolved" | "opened" | "requester_replied";
+/** What happened: the requester hears of openings, staff replies and resolves; the assignee of customer replies, else Slack. */
+export type TicketEmailEvent =
+  | "received"
+  | "opened"
+  | "replied"
+  | "resolved"
+  | "requester_replied"
+  | "reopened";
 
 const REPLY = {
   staff: true,
   to: "requester",
+  own: false,
   path: "support",
   workflow: "replied",
   context: "reply",
 } as const;
+const CUSTOMER = { staff: false, to: "assignee", own: false, path: "admin/support" } as const;
 const HEARS = {
-  replied: { ...REPLY, template: "support_reply" },
-  resolved: { ...REPLY, template: "support_reply" },
-  opened: { ...REPLY, template: "support_opened", workflow: "opened", context: "opened" },
-  requester_replied: {
+  // The requester's own opening; they hear it was received.
+  received: {
     staff: false,
-    to: "assignee",
+    to: "requester",
+    own: true,
+    path: "support",
+    template: "support_received",
+    workflow: "received",
+    context: "received",
+    code: "SUPPORT_TICKET_RECEIVED",
+    title: (n: number) => `We got your ticket #${n}`,
+  },
+  opened: {
+    ...REPLY,
+    template: "support_opened",
+    workflow: "opened",
+    context: "opened",
+    code: "SUPPORT_TICKET_OPENED",
+    title: (n: number) => `dembrane opened ticket #${n} for you`,
+  },
+  replied: {
+    ...REPLY,
+    template: "support_reply",
+    code: "SUPPORT_TICKET_REPLIED",
+    title: (n: number) => `dembrane replied on ticket #${n}`,
+  },
+  resolved: {
+    ...REPLY,
+    template: "support_reply",
+    code: "SUPPORT_TICKET_RESOLVED",
+    title: (n: number) => `Ticket #${n} is resolved`,
+  },
+  requester_replied: {
+    ...CUSTOMER,
     template: "support_requester_replied",
-    path: "admin/support",
     workflow: "requester_replied",
     context: "requester replied",
+    code: "SUPPORT_TICKET_CUSTOMER_REPLIED",
+    title: (n: number, name: string) => `${name} replied on ticket #${n}`,
+  },
+  reopened: {
+    ...CUSTOMER,
+    template: "support_reopened",
+    workflow: "reopened",
+    context: "reopened",
+    code: "SUPPORT_TICKET_REOPENED",
+    title: (n: number, name: string) => `${name} reopened ticket #${n}`,
   },
 } as const;
 
-// A customer reply nobody is assigned to goes to the team address in these words.
-const TEAM = { ...HEARS.requester_replied, template: "support_unassigned_reply" } as const;
+const nameOf = (c: Contact | undefined, fallback: string) =>
+  c?.firstName?.trim() || c?.email || fallback;
 
-type Addressee = { email: string | null; firstName: string | null; language: string | null };
+/** One bell row in the caller's transaction; someone without an app user gets none. */
+async function notice(
+  tx: Conn,
+  t: Ticket,
+  n: { to: string; by: string | null; code: string; title: string; staff: boolean; at?: string },
+): Promise<void> {
+  const users = await appUserIdsOf(tx, [n.to, n.by]);
+  const audience = users.get(n.to);
+  if (!audience) return;
+  const { orgs, workspaces } = await placeNames(tx, [t]);
+  const place = [orgs.get(t.orgId ?? ""), workspaces.get(t.workspaceId ?? "")].filter(Boolean);
+  const action: NotificationAction = "NAVIGATE_SUPPORT_TICKET";
+  await insertNotification(tx, {
+    id: newId(),
+    audience_user_id: audience,
+    actor_user_id: n.by && n.by !== n.to ? (users.get(n.by) ?? null) : null,
+    event_code: n.code,
+    severity: severityFor(n.code),
+    action,
+    title: n.title.slice(0, 255),
+    message: t.subject,
+    scope: place.length ? place.join(" › ").slice(0, 255) : null,
+    params: { ticket_id: t.id, staff: n.staff },
+    ...(n.at && { created_at: n.at, updated_at: n.at }),
+  });
+}
 
 const ticketUrl = (d: ReplyEmail, locale: string, path: string, id: string) =>
   `${withoutTrailingSlashes(d.dashboardUrl)}/${locale}/${path}/${id}`;
@@ -80,7 +151,10 @@ async function send(
   d: ReplyEmail,
   to: string,
   locale: string,
-  email: Extract<EmailTemplate, { template: SupportEmail | "support_resolved" }>,
+  email: Extract<
+    EmailTemplate,
+    { template: SupportEmail | "support_resolved" | "support_assigned" }
+  >,
   ids: { context: string; workflowId: string },
 ) {
   await d.jobs.enqueue(
@@ -96,23 +170,34 @@ async function send(
   );
 }
 
-/** One email per public message to the other side; none for notes, internal tickets or the recipient's own. */
-export async function queueTicketEmail(
+/** A bell row and an email per public message to the other side; none for notes, internal tickets or the recipient's own. */
+export async function queueTicketNotices(
   tx: Conn,
   d: ReplyEmail,
   t: Ticket,
   m: TicketMessage,
   event: TicketEmailEvent,
 ): Promise<void> {
-  const recipient = HEARS[event].to === "requester" ? raiserOf(t) : t.assigneeUserId;
-  const toTeam = !recipient && event === "requester_replied" && Boolean(d.teamEmail);
-  const h = toTeam ? TEAM : HEARS[event];
-  if (m.fromStaff !== h.staff || m.visibility !== "public" || !(recipient || toTeam)) return;
-  if (t.kind === "internal" || t.scope === "internal" || m.authorUserId === recipient) return;
+  const h = HEARS[event];
+  const recipient = h.to === "requester" ? raiserOf(t) : t.assigneeUserId;
+  if (m.fromStaff !== h.staff || m.visibility !== "public") return;
+  if (t.kind === "internal" || t.scope === "internal") return;
+  if (!recipient) {
+    if (h.to === "assignee" && t.scope !== "account" && d.toSam)
+      await d.toSam(tx, unassignedReplyMessage(t, m.id, m.createdAt, d));
+    return;
+  }
+  if (m.authorUserId === recipient && !h.own) return;
   const people = await contacts(tx, [recipient, m.authorUserId]);
-  const to: Addressee | undefined = toTeam
-    ? { email: d.teamEmail ?? null, firstName: null, language: null }
-    : people.get(recipient ?? "");
+  await notice(tx, t, {
+    to: recipient,
+    by: m.authorUserId,
+    code: h.code,
+    title: h.title(t.number, nameOf(people.get(m.authorUserId ?? ""), "The customer")),
+    staff: h.to === "assignee",
+    at: m.createdAt,
+  });
+  const to = people.get(recipient);
   if (!to?.email) return;
   const locale = resolveLocale(to.language);
   const first = to.firstName?.trim();
@@ -140,7 +225,7 @@ export async function queueTicketEmail(
 }
 
 /** A staff resolve without a message tells the requester, once per resolve; never internal tickets or their own. */
-export async function queueResolvedEmail(
+export async function queueResolvedNotices(
   tx: Conn,
   d: ReplyEmail,
   t: Ticket,
@@ -148,6 +233,14 @@ export async function queueResolvedEmail(
 ): Promise<void> {
   const recipient = raiserOf(t);
   if (!recipient || recipient === by || t.kind === "internal" || t.scope === "internal") return;
+  await notice(tx, t, {
+    to: recipient,
+    by,
+    code: "SUPPORT_TICKET_RESOLVED",
+    title: HEARS.resolved.title(t.number),
+    staff: false,
+    ...(t.resolvedAt && { at: t.resolvedAt }),
+  });
   const to = (await contacts(tx, [recipient])).get(recipient);
   if (!to?.email) return;
   const locale = resolveLocale(to.language);
@@ -170,6 +263,48 @@ export async function queueResolvedEmail(
     {
       context: `support resolved ${t.id}`,
       workflowId: `support.resolved:${t.id}:${t.version}`,
+    },
+  );
+}
+
+/** A colleague made `to` the assignee: their bell and an email; the caller skips self and default assignment. */
+export async function queueAssignedNotices(
+  tx: Conn,
+  d: ReplyEmail,
+  t: Ticket,
+  to: string,
+  by: string,
+): Promise<void> {
+  const people = await contacts(tx, [to, by]);
+  await notice(tx, t, {
+    to,
+    by,
+    code: "SUPPORT_TICKET_ASSIGNED",
+    title: `${nameOf(people.get(by), "A colleague")} assigned ticket #${t.number} to you`,
+    staff: true,
+  });
+  const c = people.get(to);
+  if (!c?.email) return;
+  const locale = resolveLocale(c.language);
+  const first = c.firstName?.trim();
+  const shared = {
+    ticket_number: String(t.number),
+    ticket_url: ticketUrl(d, locale, "admin/support", t.id),
+    ...(first && { first_name: first }),
+  } as const;
+  const data: SupportResolvedData =
+    d.content === "full"
+      ? { ...shared, content: "full", subject: t.subject }
+      : { ...shared, content: "pointer" };
+  await send(
+    tx,
+    d,
+    c.email,
+    locale,
+    { template: "support_assigned", data },
+    {
+      context: `support assigned ${t.id}`,
+      workflowId: `support.assigned:${t.id}:${t.version}`,
     },
   );
 }

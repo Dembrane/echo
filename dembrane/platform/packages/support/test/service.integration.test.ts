@@ -2,12 +2,16 @@ import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "
 import { mkdtempSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { Access, DrizzleAccessStore } from "@dembrane/access";
 import { newId } from "@dembrane/core";
 import { createDb, migrate } from "@dembrane/db";
+import { MemoryRateCounter, RateLimiter } from "@dembrane/ratelimit";
 import { FilesystemStorage } from "@dembrane/storage";
 import postgres from "postgres";
 import { checkImages } from "../src/attachments";
+import { limitedAgentTicket, raiseTicket, reportFeedback } from "../src/customer";
 import { STAFF_VIEWER, type TicketScope, type ViewerFacts } from "../src/model";
+import type { ReplyEmail } from "../src/reply-email";
 import {
   getTicketUnchecked,
   openTicket,
@@ -15,6 +19,7 @@ import {
   postMessage,
   resolveTicket,
 } from "../src/service";
+import { staffOpen } from "../src/staff";
 
 setDefaultTimeout(60_000);
 
@@ -453,5 +458,125 @@ run("support service", () => {
     expect((outcome as { messages: { id: string }[] }).messages.at(-1)?.id).toBe(kept?.id);
     expect(stored).toHaveLength(1);
     expect(kept?.attachments).toHaveLength(1);
+  });
+
+  // The default assignee: a staff member by email, as the deployment names them.
+  const notices = (email: string | null): ReplyEmail => ({
+    jobs: { enqueue: async () => {} },
+    dashboardUrl: "https://dash.test",
+    content: "full",
+    defaultAssigneeEmail: email,
+  });
+  const userWith = async (o: { email: string; staff?: boolean; status?: string }) => {
+    const id = newId();
+    const [role] = o.staff
+      ? await sql`insert into directus_roles (id, name) values (${newId()}, 'Administrator')
+          returning id`
+      : [null];
+    await sql`insert into directus_users (id, email, role, status)
+      values (${id}, ${o.email}, ${role?.id ?? null}, ${o.status ?? "active"})`;
+    return id;
+  };
+  const tag = () => newId().slice(-12);
+  const opensWith = async (n: ReplyEmail) =>
+    (
+      await openTicket(db, {
+        orgId: await newOrg(),
+        scope: "account",
+        kind: "request",
+        source: "accounts",
+        subject: "Seats",
+        body: "How many?",
+        openedBy: CUSTOMER,
+        by: "requester",
+        requesterUserId: CUSTOMER,
+        now: at(0),
+        notices: n,
+      })
+    ).assigneeUserId;
+
+  test("a ticket opened without an assignee goes to the active staff member with the default email", async () => {
+    const t = tag();
+    const anne = await userWith({ email: `Anne-${t}@Example.test`, staff: true });
+    expect(await opensWith(notices(`anne-${t}@example.test`))).toBe(anne);
+    expect(await opensWith(notices(null))).toBeNull();
+  });
+
+  test("an unknown, suspended or non-staff default email leaves it unassigned", async () => {
+    const t = tag();
+    await userWith({ email: `gone-${t}@example.test`, staff: true, status: "suspended" });
+    await userWith({ email: `cust-${t}@example.test` });
+    for (const email of [
+      `nobody-${t}@example.test`,
+      `gone-${t}@example.test`,
+      `cust-${t}@example.test`,
+    ])
+      expect(await opensWith(notices(email))).toBeNull();
+  });
+
+  test("the default applies to app, feedback, assistant, staff and accounts sources", async () => {
+    const t = tag();
+    const anne = await userWith({ email: `anne-${t}@example.test`, staff: true });
+    const n = notices(`anne-${t}@example.test`);
+    const customerEmail = `ada-${t}@example.test`;
+    const ada = await userWith({ email: customerEmail });
+    const who = { appUserId: null, directusUserId: ada };
+    const access = new Access(new DrizzleAccessStore(db));
+    const opened = [
+      await raiseTicket(db, access, who, {
+        workspaceId: null,
+        kind: "request",
+        subject: "Export fails",
+        body: "It spins",
+        suggestedCategory: null,
+        pageUrl: null,
+        now: at(1),
+        notices: n,
+      }),
+      await reportFeedback(db, access, who, {
+        category: "idea",
+        message: "Dark mode",
+        workspaceId: null,
+        projectId: null,
+        pageUrl: null,
+        client: null,
+        now: at(1),
+        notices: n,
+      }),
+      await limitedAgentTicket(
+        db,
+        new RateLimiter(new MemoryRateCounter()),
+        n,
+      )({
+        source: "assistant",
+        requesterUserId: ada,
+        workspaceId: null,
+        title: "Help",
+        body: "The assistant could not answer",
+        suggestedCategory: null,
+        context: {},
+        now: at(1),
+      }),
+      await staffOpen(
+        db,
+        { appUserId: null, directusUserId: STAFF },
+        {
+          requesterEmail: customerEmail,
+          workspaceId: null,
+          internal: false,
+          subject: "We saw it fail",
+          body: "Want a hand?",
+          now: at(1),
+        },
+        n,
+      ),
+    ];
+    expect(opened.map((x) => [x.source, x.assigneeUserId])).toEqual([
+      ["app", anne],
+      ["feedback", anne],
+      ["assistant", anne],
+      ["staff", anne],
+    ]);
+    expect(await opensWith(n)).toBe(anne);
   });
 });

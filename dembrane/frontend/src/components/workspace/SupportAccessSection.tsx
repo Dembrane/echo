@@ -49,6 +49,8 @@ const eventLabel = (e: SupportAccessEvent): string => {
 			return t`dembrane staff access ended automatically`;
 		case "reminder_sent":
 			return t`Reminder sent: support access still on`;
+		case "ticket_access_offered":
+			return t`Access offered on a support ticket for 24 hours`;
 		default:
 			return e.event_code;
 	}

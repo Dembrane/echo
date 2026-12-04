@@ -1556,32 +1556,22 @@ run("accounts routes against Postgres", () => {
     expect(timeline.map((e) => e.type).sort()).toEqual(["ticket.closed", "ticket.opened"]);
   });
 
-  test("a reply on a question nobody took emails the team address; staff closing it tells the asker once", async () => {
-    const settings = w.deps.settings as { supportTeamEmail?: string | null };
-    settings.supportTeamEmail = "team@dembrane.test";
-    try {
-      const opened = await call(w, "POST", `${C()}/tickets`, "admin", {
-        subject: "Factuur?",
-        body: "Waar?",
-      });
-      const ticket = K.Ticket.parse(opened.data);
-      w.jobs.jobs.length = 0;
-      await call(w, "POST", `${C()}/tickets/${ticket.id}/messages`, "billing", {
-        body: "Nog iets",
-      });
-      for (let i = 0; i < 2; i++)
-        await call(w, "POST", `${S()}/tickets/${ticket.id}/close`, "staff");
-      expect(
-        w.jobs
-          .of(sendEmail.name)
-          .map((m) => [(m as { template: string }).template, (m as { to: string }).to]),
-      ).toEqual([
-        ["support_unassigned_reply", "team@dembrane.test"],
-        ["support_resolved", w.people.admin.email],
-      ]);
-    } finally {
-      settings.supportTeamEmail = null;
-    }
+  test("a reply on a question nobody took emails nobody; staff closing it tells the asker once", async () => {
+    const opened = await call(w, "POST", `${C()}/tickets`, "admin", {
+      subject: "Factuur?",
+      body: "Waar?",
+    });
+    const ticket = K.Ticket.parse(opened.data);
+    w.jobs.jobs.length = 0;
+    await call(w, "POST", `${C()}/tickets/${ticket.id}/messages`, "billing", {
+      body: "Nog iets",
+    });
+    for (let i = 0; i < 2; i++) await call(w, "POST", `${S()}/tickets/${ticket.id}/close`, "staff");
+    expect(
+      w.jobs
+        .of(sendEmail.name)
+        .map((m) => [(m as { template: string }).template, (m as { to: string }).to]),
+    ).toEqual([["support_resolved", w.people.admin.email]]);
   });
 
   test("staff account routes reach account questions only, not the org's support tickets", async () => {

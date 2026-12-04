@@ -24,6 +24,6 @@ export default {
   accounts: { offerMessages: true },
   // The sample project is seeded here, so it can be tried before production turns it on.
   samples: { enabled: true },
-  // Told when a customer replies on a support ticket nobody is assigned to (production sets it in echo-gitops).
-  support: { teamEmail: "usama+support@dembrane.com" },
+  // New tickets go to this staff member (production sets it in echo-gitops).
+  support: { defaultAssigneeEmail: "anne@dembrane.com" },
 } satisfies Environment;

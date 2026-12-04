@@ -1,6 +1,6 @@
 import type { Db } from "@dembrane/db";
 import { schema } from "@dembrane/db";
-import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, gte, inArray, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
 
 const {
   workspace,
@@ -16,6 +16,7 @@ const {
   referral_ledger,
   support_access_request,
   support_access_event,
+  support_ticket,
   free_usage,
 } = schema;
 
@@ -409,6 +410,23 @@ export function staffStorage(db: Db) {
 
     async updateRequest(id: string, patch: Partial<typeof support_access_request.$inferInsert>) {
       await db.update(support_access_request).set(patch).where(eq(support_access_request.id, id));
+    },
+
+    /** The ticket's live offer of access to this workspace, with its requester's app user. */
+    async ticketAccessOffer(workspaceId: string, ticketId: string, now: Date) {
+      const [row] = await db
+        .select({ number: support_ticket.number, requesterAppUserId: app_user.id })
+        .from(support_ticket)
+        .leftJoin(app_user, eq(app_user.directus_user_id, support_ticket.requesterUserId))
+        .where(
+          and(
+            eq(support_ticket.id, ticketId),
+            eq(support_ticket.workspaceId, workspaceId),
+            gt(support_ticket.supportAccessUntil, now),
+          ),
+        )
+        .limit(1);
+      return row ?? null;
     },
 
     async insertEvent(row: typeof support_access_event.$inferInsert) {

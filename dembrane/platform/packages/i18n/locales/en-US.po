@@ -1148,5 +1148,54 @@ msgid "email.support_resolved.subject_pointer"
 msgstr "Your ticket #{number} is solved"
 
 #. js-lingui-explicit-id
-msgid "email.support_requester_replied.pointer_unassigned"
-msgstr "There is a new customer reply on ticket #{number}. Nobody is assigned to it yet."
+msgid "email.support_received.subject"
+msgstr "We got your ticket #{number}: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_received.subject_pointer"
+msgstr "We got your ticket #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_received.you_wrote"
+msgstr "You wrote:"
+
+#. js-lingui-explicit-id
+msgid "email.support_received.pointer"
+msgstr "We got your ticket #{number}. We will reply on dembrane."
+
+#. js-lingui-explicit-id
+msgid "email.support_reopened.subject"
+msgstr "Ticket #{number} reopened: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_reopened.subject_pointer"
+msgstr "Ticket #{number} reopened"
+
+#. js-lingui-explicit-id
+msgid "email.support_reopened.heading"
+msgstr "The customer reopened ticket #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_reopened.pointer"
+msgstr "The customer replied on solved ticket #{number}, so it is open again. It is assigned to you."
+
+#. js-lingui-explicit-id
+msgid "email.support_assigned.subject"
+msgstr "Ticket #{number} is assigned to you: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_assigned.subject_pointer"
+msgstr "Ticket #{number} is assigned to you"
+
+#. js-lingui-explicit-id
+msgid "email.support_assigned.body"
+msgstr "A colleague assigned ticket #{number} to you."
+
+#. js-lingui-explicit-id
+msgid "email.support_assigned.cta"
+msgstr "Open the ticket"
+
+#. js-lingui-explicit-id
+msgid "email.support_assigned.text_cta"
+msgstr "Open the ticket:"
+

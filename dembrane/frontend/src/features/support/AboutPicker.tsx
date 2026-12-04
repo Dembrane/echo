@@ -1,11 +1,14 @@
 import { t } from "@lingui/core/macro";
-import { Menu, UnstyledButton } from "@mantine/core";
-import { CaretDownIcon, CheckIcon, XIcon } from "@phosphor-icons/react";
+import { Trans } from "@lingui/react/macro";
+import { Select, Text } from "@mantine/core";
 import type { OpenPlace } from "./api";
 import { thingLabel } from "./labels";
 import classes from "./support.module.css";
 
-/** What the ticket is about: one thing visited lately, or nothing specific. */
+// A path always starts with "/", so this never names a place.
+const NOTHING = "nothing";
+
+/** What the ticket is about: one thing visited lately, or nothing specific. A field like Workspace beside it. */
 export function AboutPicker({
 	things,
 	chosen,
@@ -16,49 +19,25 @@ export function AboutPicker({
 	onChoose: (path: string | null) => void;
 }) {
 	if (!things.length) return null;
-	const label = chosen ? thingLabel(chosen) : null;
 	return (
-		<div className={classes.about} data-testid="support-about">
-			<Menu position="bottom-start" withinPortal>
-				<Menu.Target>
-					<UnstyledButton className={classes.aboutPick}>
-						<span className={classes.aboutText}>
-							{label ? t`About: ${label}` : t`About: Nothing specific`}
-						</span>
-						<CaretDownIcon size={16} aria-hidden />
-					</UnstyledButton>
-				</Menu.Target>
-				<Menu.Dropdown>
-					<Menu.Label>{t`Visited lately`}</Menu.Label>
-					{things.map((x) => (
-						<Menu.Item
-							key={x.path}
-							onClick={() => onChoose(x.path)}
-							rightSection={
-								x === chosen ? <CheckIcon size={16} aria-hidden /> : null
-							}
-						>
-							{thingLabel(x)}
-						</Menu.Item>
-					))}
-					<Menu.Divider />
-					<Menu.Item
-						onClick={() => onChoose(null)}
-						rightSection={chosen ? null : <CheckIcon size={16} aria-hidden />}
-					>
-						{t`Nothing specific`}
-					</Menu.Item>
-				</Menu.Dropdown>
-			</Menu>
-			{label && (
-				<UnstyledButton
-					className={classes.aboutClear}
-					aria-label={t`Remove ${label}`}
-					onClick={() => onChoose(null)}
-				>
-					<XIcon size={16} aria-hidden />
-				</UnstyledButton>
-			)}
+		<div className={classes.askField} data-testid="support-about">
+			<Text size="xs" c="dimmed" id="support-ask-about">
+				<Trans>About</Trans>
+			</Text>
+			<Select
+				aria-labelledby="support-ask-about"
+				data={[
+					{
+						group: t`Visited lately`,
+						items: things.map((x) => ({ label: thingLabel(x), value: x.path })),
+					},
+					{ label: t`Nothing specific`, value: NOTHING },
+				]}
+				value={chosen?.path ?? NOTHING}
+				onChange={(v) => onChoose(v && v !== NOTHING ? v : null)}
+				allowDeselect={false}
+				classNames={{ input: classes.askField }}
+			/>
 		</div>
 	);
 }

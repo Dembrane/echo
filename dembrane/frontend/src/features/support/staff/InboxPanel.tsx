@@ -430,6 +430,19 @@ function ListView({
 						aria-label={t`Search`}
 						placeholder={t`Number, subject, organisation, email`}
 						leftSection={<MagnifyingGlassIcon size={16} />}
+						rightSectionPointerEvents="auto"
+						rightSection={
+							search ? (
+								<CloseButton
+									size="sm"
+									aria-label={t`Clear search`}
+									onClick={() => {
+										setSearch("");
+										writeSearch("");
+									}}
+								/>
+							) : undefined
+						}
 						value={search}
 						onChange={(e) => {
 							setSearch(e.currentTarget.value);

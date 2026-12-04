@@ -781,6 +781,7 @@
         "@dembrane/db": "workspace:*",
         "@dembrane/http": "workspace:*",
         "@dembrane/i18n": "workspace:*",
+        "@dembrane/notifications": "workspace:*",
         "@dembrane/observability": "workspace:*",
         "@dembrane/queue": "workspace:*",
         "@dembrane/ratelimit": "workspace:*",

@@ -120,6 +120,8 @@ export const RaiseRequest = z.object({
   /** The page the person says it is about; dropped unless they can open it. */
   about_path: dropped(AppPath),
   about_picked: z.boolean().catch(false).default(false),
+  /** Lets dembrane staff join the workspace for 24 hours from the ticket. */
+  offer_access: z.boolean().catch(false).default(false),
 });
 
 const PageId = Id.nullish()
@@ -175,7 +177,7 @@ export const PlaceRequest = z.object({ workspace_id: Id, version: Version });
 export const PlacesRequest = z.object({
   paths: z.array(z.string().max(MAX_PAGE_URL)).max(TRAIL_PAGES),
 });
-export const PersonQuery = z.object({ email: text(255) });
+export const PeopleQuery = z.object({ q: z.string().trim().min(2).max(255) });
 export const UserParam = z.object({ userId: Id });
 
 const From = z.enum(["customer", "dembrane"]);
@@ -234,6 +236,18 @@ export const CustomerTicketList = z.object({
 export const SupportSummary = z.object({
   waiting_on_you: z.number().int(),
   unread: z.number().int(),
+});
+
+/** The viewer's own tickets (never internal), newest first, at most 200. */
+export const OwnSubjects = z.object({
+  tickets: z.array(
+    z.object({
+      id: Id,
+      number: z.number().int(),
+      subject: z.string(),
+      status: z.enum(TICKET_STATUSES),
+    }),
+  ),
 });
 
 export const InboxRow = z.object({
@@ -320,6 +334,8 @@ export const StaffTicket = InboxRow.extend({
   /** The assistant's note on what the host was doing. */
   page_context: z.string().nullable(),
   mcp_client: z.string().nullable(),
+  /** Until when the customer's offer lets staff join the workspace; null if none. */
+  support_access_until: IsoTime.nullable(),
   messages: z.array(StaffMessage),
 });
 
@@ -359,7 +375,22 @@ export const StaffList = z.object({
 
 export const WorkspaceChoice = z.object({ id: Id, name: z.string(), org_name: z.string() });
 export const PersonWorkspaces = z.object({ workspaces: z.array(WorkspaceChoice) });
-export const Person = z.object({ user_id: Id, workspaces: z.array(WorkspaceChoice) });
+export const PersonMatch = z.object({
+  user_id: Id,
+  email: z.string().nullable(),
+  name: z.string().nullable(),
+  orgs: z.array(
+    z.object({
+      id: Id,
+      name: z.string(),
+      workspaces: z.array(z.object({ id: Id, name: z.string() })),
+    }),
+  ),
+});
+/** At most ten people; `more` when others match too. */
+export const PeopleFound = z.object({ people: z.array(PersonMatch), more: z.boolean() });
+/** What an open-only caller gets back: never the thread. */
+export const TicketPointer = z.object({ id: Id, number: z.number().int(), link: z.string() });
 
 export type Attachment = z.infer<typeof Attachment>;
 export type About = z.infer<typeof About>;
@@ -369,6 +400,7 @@ export type Trail = z.infer<typeof Trail>;
 export type CustomerTicket = z.infer<typeof CustomerTicket>;
 export type CustomerTicketList = z.infer<typeof CustomerTicketList>;
 export type SupportSummary = z.infer<typeof SupportSummary>;
+export type OwnSubjects = z.infer<typeof OwnSubjects>;
 export type FeedbackReported = z.infer<typeof FeedbackReported>;
 export type InboxRow = z.infer<typeof InboxRow>;
 export type InboxListRow = z.infer<typeof InboxListRow>;
@@ -377,3 +409,6 @@ export type InboxList = z.infer<typeof InboxList>;
 export type StaffTicket = z.infer<typeof StaffTicket>;
 export type SupportMetrics = z.infer<typeof SupportMetrics>;
 export type WorkspaceChoice = z.infer<typeof WorkspaceChoice>;
+export type PersonMatch = z.infer<typeof PersonMatch>;
+export type PeopleFound = z.infer<typeof PeopleFound>;
+export type TicketPointer = z.infer<typeof TicketPointer>;

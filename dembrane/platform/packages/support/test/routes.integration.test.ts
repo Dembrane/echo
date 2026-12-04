@@ -260,7 +260,7 @@ run("support routes", () => {
       ["POST", F],
       ["POST", PL],
       ["GET", `${S}/tickets`],
-      ["GET", `${S}/people?email=a@example.test`],
+      ["GET", `${S}/people?q=example`],
     ] as const)
       expect(refused(await call(null, method, path))).toEqual([401, "auth.session_expired"]);
   });
@@ -349,7 +349,7 @@ run("support routes", () => {
     };
     expect(await where(`${S}/people/not-a-uuid/workspaces`)).toEqual([422, [["path", "userId"]]]);
     expect(await where(`${S}/tickets?queue=everything`)).toEqual([422, [["query", "queue"]]]);
-    expect(await where(`${S}/people`)).toEqual([422, [["query", "email"]]]);
+    expect(await where(`${S}/people`)).toEqual([422, [["query", "q"]]]);
   });
 
   test("another person's ticket reads for the workspace admin and is 404 to an outsider", async () => {
@@ -460,6 +460,10 @@ run("support routes", () => {
     ]);
     expect(full.first_response_at).not.toBeNull();
     expect(emails.filter((e) => e.data.ticket_url?.endsWith(t.id))).toEqual([
+      {
+        to: requester.email,
+        data: expect.objectContaining({ message: "It spins forever", author_name: "Ada" }),
+      },
       {
         to: requester.email,
         data: expect.objectContaining({ message: "Fixed, try again", author_name: "Sam" }),
@@ -1381,6 +1385,9 @@ run("support routes", () => {
   test("the inbox lists by queue; assign takes me, a colleague or nobody; category is staff's", async () => {
     const { orgId, ws, requester } = await team();
     const t = await raised(requester, ws);
+    // The customer's pick is the category staff see set, until they change it.
+    const opened = K.StaffTicket.parse((await call(staff, "GET", `${S}/tickets/${t.id}`)).data);
+    expect([opened.category, opened.suggested_category]).toEqual(["problem", "problem"]);
     const queue = async (q: string) =>
       K.InboxList.parse((await call(staff, "GET", `${S}/tickets?queue=${q}`)).data)
         .tickets.map((r) => r.id)
@@ -1533,17 +1540,27 @@ run("support routes", () => {
     expect(noted?.last_message?.body).toBe("x".repeat(200));
   });
 
-  test("staff find a person by email, open a ticket on their behalf and place it", async () => {
-    const { orgId, ws, requester } = await team();
-    expect(refused(await call(staff, "GET", `${S}/people?email=nobody@example.test`))).toEqual([
-      404,
-      "support.requester_unknown",
-    ]);
-    const found = K.Person.parse(
-      (await call(staff, "GET", `${S}/people?email=${requester.email.toUpperCase()}`)).data,
+  const find = async (q: string) =>
+    K.PeopleFound.parse(
+      (await call(staff, "GET", `${S}/people?${new URLSearchParams({ q })}`)).data,
     );
+
+  test("staff find a person by part of their email, open a ticket on their behalf and place it", async () => {
+    const { orgId, ws, requester } = await team();
+    expect(await find("nobody-at-all@example.test")).toEqual({ people: [], more: false });
+    const found = await find(requester.email.split("@")[0]?.toUpperCase() ?? "");
+    expect(found).toEqual({
+      people: [
+        {
+          user_id: requester.directusUserId,
+          email: requester.email,
+          name: "Ada Lovelace",
+          orgs: [{ id: orgId, name: "Acme", workspaces: [{ id: ws, name: "Research" }] }],
+        },
+      ],
+      more: false,
+    });
     const workspaces = [{ id: ws, name: "Research", org_name: "Acme" }];
-    expect(found).toEqual({ user_id: requester.directusUserId, workspaces });
     const listed = await call(staff, "GET", `${S}/people/${requester.directusUserId}/workspaces`);
     expect(K.PersonWorkspaces.parse(listed.data)).toEqual({ workspaces });
     const opened = await call(staff, "POST", `${S}/tickets`, {
@@ -1569,6 +1586,243 @@ run("support routes", () => {
     expect(seen.messages.map((m) => [m.from, m.body])).toEqual([["dembrane", "Want a hand?"]]);
     expect(emails.filter((e) => e.data.ticket_url?.endsWith(t.id))).toEqual([
       { to: requester.email, data: expect.objectContaining({ message: "Want a hand?" }) },
+    ]);
+  });
+
+  test("people match part of an email, name, org or workspace name, grouped by org; 10 at most with more", async () => {
+    const tag = wordToken();
+    const orgId = newId();
+    await sql`insert into org (id, name) values (${orgId}, ${`Gemeente ${tag}`})`;
+    const billing = newId();
+    await sql`insert into billing_account (id, org_id, tier) values (${billing}, ${orgId}, 'free')`;
+    const open = newId();
+    const shut = newId();
+    // Org members reach the panel without a membership of their own; the board is private.
+    await sql`insert into workspace (id, name, org_id, billing_account_id, visibility, settings)
+      values (${open}, ${`Panel ${tag}`}, ${orgId}, ${billing}, 'open_to_organisation',
+          '{"inherit_organisation_members": true}'),
+        (${shut}, 'Board', ${orgId}, ${billing}, 'private', '{}')`;
+    const named = await person({ first: "Grace", last: `Hopper${tag}` });
+    const inOrg = await person();
+    const direct = await person();
+    await sql`insert into org_membership (id, org_id, user_id, role)
+      values (${newId()}, ${orgId}, ${inOrg.appUserId}, 'member')`;
+    await sql`insert into workspace_membership (id, workspace_id, user_id, role, source)
+      values (${newId()}, ${shut}, ${direct.appUserId}, 'member', 'direct')`;
+    const visitor = await person();
+    await sql`insert into workspace_membership (id, workspace_id, user_id, role, source)
+      values (${newId()}, ${open}, ${visitor.appUserId}, 'admin', 'staff_support')`;
+    const ids = (f: K.PeopleFound) => f.people.map((x) => x.user_id).sort();
+    // A name, whole or in part.
+    expect(ids(await find(`grace hopper${tag}`))).toEqual([named.directusUserId]);
+    // An org name finds its members and its workspaces' direct members, with what they reach.
+    const byOrg = await find(`gemeente ${tag}`.toUpperCase());
+    expect(ids(byOrg)).toEqual([inOrg.directusUserId, direct.directusUserId].sort());
+    const orgsOf = (who: { directusUserId: string }) =>
+      byOrg.people.find((x) => x.user_id === who.directusUserId)?.orgs;
+    expect(orgsOf(inOrg)).toEqual([
+      { id: orgId, name: `Gemeente ${tag}`, workspaces: [{ id: open, name: `Panel ${tag}` }] },
+    ]);
+    expect(orgsOf(direct)).toEqual([
+      { id: orgId, name: `Gemeente ${tag}`, workspaces: [{ id: shut, name: "Board" }] },
+    ]);
+    // A workspace name finds who reaches it: through the org, or a direct membership; a support visit never counts.
+    expect(ids(await find(`panel ${tag}`))).toEqual([inOrg.directusUserId]);
+    await sql`update workspace set name = ${`Board ${tag}`} where id = ${shut}`;
+    expect(ids(await find(`board ${tag}`))).toEqual([direct.directusUserId]);
+    // Like wildcards are matched as text.
+    expect(await find(`${tag}%_`)).toEqual({ people: [], more: false });
+    for (let i = 0; i < 11; i++) await person({ first: `Many${tag}` });
+    const many = await find(`many${tag}`);
+    expect([many.people.length, many.more]).toEqual([10, true]);
+  });
+
+  test("a q under 2 characters is 422", async () => {
+    for (const q of ["", "a", " b "])
+      expect((await call(staff, "GET", `${S}/people?${new URLSearchParams({ q })}`)).status).toBe(
+        422,
+      );
+    expect((await call(staff, "GET", `${S}/people`)).status).toBe(422);
+    expect((await call(staff, "GET", `${S}/people?q=${"x".repeat(256)}`)).status).toBe(422);
+  });
+
+  // sam's key: open and note only, under its own permission.
+  const openOnly = async () => {
+    const sam = await person({ first: "Sam", last: "Bot", staff: true });
+    const key = { ...sam, isStaff: false, staffPolicies: ["staff:support_open" as const] };
+    people.set(sam.directusUserId, key);
+    return key;
+  };
+
+  test("a support_open key opens a ticket and adds a note, answered with id, number and link only", async () => {
+    const { requester } = await team();
+    const sam = await openOnly();
+    const opened = await call(sam, "POST", `${S}/tickets`, {
+      requester_email: requester.email,
+      workspace_id: null,
+      internal: false,
+      subject: "From WhatsApp",
+      body: "Their export fails",
+    });
+    expect(opened.status).toBe(201);
+    expect(Object.keys(opened.data).sort()).toEqual(["id", "link", "number"]);
+    const id = String(opened.data.id);
+    expect(opened.data.link).toBe(`https://dash.test/en-US/admin/support/${id}`);
+    expect(queued.some((q) => q.workflowId.startsWith("support.opened:"))).toBe(true);
+    expect(
+      queued.filter((q) => q.to === requester.email && q.data.ticket_url?.endsWith(id)),
+    ).toHaveLength(1);
+    const noted = await call(sam, "POST", `${S}/tickets/${id}/messages`, {
+      body: "Follow-up from WhatsApp",
+      note: true,
+      resolve: false,
+    });
+    expect(noted.status).toBe(200);
+    expect(Object.keys(noted.data).sort()).toEqual(["id", "link", "number"]);
+    const t = K.StaffTicket.parse((await call(staff, "GET", `${S}/tickets/${id}`)).data);
+    expect(t.messages.map((m) => [m.visibility, m.body])).toEqual([
+      ["public", "Their export fails"],
+      ["internal_note", "Follow-up from WhatsApp"],
+    ]);
+    const internal = await call(sam, "POST", `${S}/tickets`, {
+      requester_email: null,
+      workspace_id: null,
+      internal: true,
+      subject: "Lead from email",
+      body: "No account yet",
+    });
+    expect([internal.status, Object.keys(internal.data).sort()]).toEqual([
+      201,
+      ["id", "link", "number"],
+    ]);
+  });
+
+  test("a support_open key reads nothing and writes no public reply", async () => {
+    const { ws, requester } = await team();
+    const t = await raised(requester, ws);
+    const sam = await openOnly();
+    const tries = [
+      await call(sam, "GET", `${S}/tickets`),
+      await call(sam, "GET", `${S}/tickets/${t.id}`),
+      await call(sam, "GET", `${S}/people?q=${requester.email}`),
+      await call(sam, "PATCH", `${S}/tickets/${t.id}`, { category: "billing" }),
+      await call(sam, "POST", `${S}/tickets/${t.id}/resolve`, {}),
+      await call(sam, "POST", `${S}/tickets/${t.id}/messages`, {
+        body: "Hi",
+        note: false,
+        resolve: false,
+      }),
+      await call(sam, "POST", `${S}/tickets/${t.id}/messages`, {
+        body: "Hi",
+        note: true,
+        resolve: true,
+      }),
+    ];
+    expect(tries.map(refused)).toEqual(Array(7).fill([403, "access.staff_only"]));
+    const after = K.StaffTicket.parse((await call(staff, "GET", `${S}/tickets/${t.id}`)).data);
+    expect(after.messages).toHaveLength(1);
+    expect(after.status).toBe("waiting_on_dembrane");
+  });
+
+  test("support_open calls are audited under their own permission", async () => {
+    const sam = await openOnly();
+    const opened = await call(sam, "POST", `${S}/tickets`, {
+      requester_email: null,
+      workspace_id: null,
+      internal: true,
+      subject: "Audit me",
+      body: "Note follows",
+    });
+    await call(sam, "POST", `${S}/tickets/${opened.data.id}/messages`, {
+      body: "A note",
+      note: true,
+      resolve: false,
+    });
+    const rows = await sql`select permission, action from staff_audit_event
+      where staff_user_id = ${sam.directusUserId} order by created_at, action`;
+    expect([...rows]).toEqual([
+      { permission: "staff:support_open", action: "support.ticket.open" },
+      { permission: "staff:support_open", action: "support.ticket.message" },
+    ]);
+  });
+
+  test("an unknown requester email is 422 support.requester_unknown for the key too", async () => {
+    const sam = await openOnly();
+    const r = await call(sam, "POST", `${S}/tickets`, {
+      requester_email: "nobody-at-all@example.test",
+      workspace_id: null,
+      internal: false,
+      subject: "Hi",
+      body: "Hello",
+    });
+    expect(refused(r)).toEqual([422, "support.requester_unknown"]);
+  });
+
+  const offerEvents = async (ws: string) => [
+    ...(await sql`select event_code, actor_user_id, staff_user_id, params from support_access_event
+      where workspace_id = ${ws} order by created_at`),
+  ];
+  const ticketsIn = async (ws: string) =>
+    (await sql`select count(*)::int as n from support_ticket where workspace_id = ${ws}`)[0]?.n;
+  const staffTicket = async (id: unknown) =>
+    K.StaffTicket.parse((await call(staff, "GET", `${S}/tickets/${id}`)).data);
+
+  test("an admin's offer sets support_access_until to opened plus 24h and writes ticket_access_offered", async () => {
+    const { ws, wsAdmin } = await team();
+    const r = await raise(wsAdmin, ws, { offer_access: true });
+    expect(r.status).toBe(201);
+    const t = await staffTicket(r.data.id);
+    expect(Date.parse(t.support_access_until ?? "")).toBe(
+      Date.parse(t.created_at) + 24 * 3_600_000,
+    );
+    expect(await offerEvents(ws)).toEqual([
+      {
+        event_code: "ticket_access_offered",
+        actor_user_id: wsAdmin.appUserId,
+        staff_user_id: null,
+        params: { ticket_id: t.id, number: t.number, until: t.support_access_until },
+      },
+    ]);
+    await expectHidden(wsAdmin, r, "support_access_until");
+  });
+
+  test("only an admin offers; a member's offer is 403; ignored without a workspace", async () => {
+    const { ws, requester, wsAdmin } = await team();
+    const before = await ticketsIn(ws);
+    expect(refused(await raise(requester, ws, { offer_access: true }))).toEqual([
+      403,
+      "access.forbidden",
+    ]);
+    expect(await ticketsIn(ws)).toBe(before);
+    const plain = await raise(requester, ws);
+    expect((await staffTicket(plain.data.id)).support_access_until).toBeNull();
+    // Multipart, as the dashboard sends it.
+    const byAdmin = await raiseWith(wsAdmin, ws, [], { offer_access: true });
+    expect(byAdmin.status).toBe(201);
+    expect((await staffTicket(byAdmin.data.id)).support_access_until).not.toBeNull();
+    const nowhere = await raise(requester, null, { offer_access: true });
+    expect(nowhere.status).toBe(201);
+    expect((await staffTicket(nowhere.data.id)).support_access_until).toBeNull();
+    expect((await offerEvents(ws)).map((e) => [e.event_code, e.actor_user_id])).toEqual([
+      ["ticket_access_offered", wsAdmin.appUserId],
+    ]);
+  });
+
+  test("a staff support visit can raise but never offer, so it cannot renew itself", async () => {
+    const { ws } = await team();
+    const visitor = await person({ staff: true });
+    const visit = newId();
+    const until = new Date(Date.now() + 20 * 3_600_000).toISOString();
+    await sql`insert into workspace_membership (id, workspace_id, user_id, role, source, expires_at)
+      values (${visit}, ${ws}, ${visitor.appUserId}, 'admin', 'staff_support', ${until})`;
+    await sql`insert into support_access_request (id, workspace_id, requested_by, status,
+        created_at, expires_at, resolved_at, membership_id)
+      values (${newId()}, ${ws}, ${visitor.appUserId}, 'approved', now(), now() + interval '1 day',
+        now(), ${visit})`;
+    expect((await raise(visitor, ws)).status).toBe(201);
+    expect(refused(await raise(visitor, ws, { offer_access: true }))).toEqual([
+      403,
+      "access.forbidden",
     ]);
   });
 
@@ -1688,6 +1942,7 @@ run("support routes", () => {
     const billed = await raised(requester, ws);
     await call(staff, "PATCH", `${S}/tickets/${billed.id}`, { category: "billing" });
     const unset = await raised(requester, ws);
+    await call(staff, "PATCH", `${S}/tickets/${unset.id}`, { category: null });
     const listed = async (query: string) =>
       K.InboxList.parse((await call(staff, "GET", `${S}/tickets?${query}`)).data).tickets.map(
         (r) => r.id,
@@ -1808,7 +2063,7 @@ run("support routes", () => {
       "resolved",
       1,
       null,
-      null,
+      "problem",
     ]);
     expect([await version(), emails.length, storedUnder(t.id)]).toEqual([seen + 1, mailed, []]);
     let v = seen + 1;
@@ -2144,6 +2399,43 @@ run("support routes", () => {
     const [row] = await sql`select context from support_ticket where id = ${foreign.id}`;
     expect(JSON.stringify(row?.context)).not.toContain(other.project);
     await settle(requester);
+  });
+
+  test("subjects lists only the caller's own non-internal tickets, newest first, at most 200", async () => {
+    const SUBJECTS = "/api/v2/support/subjects";
+    const { ws, requester, wsAdmin } = await team();
+    const first = await raised(requester, ws, { subject: "Export fails" });
+    const second = await raised(requester, null, { subject: "Seats for the team" });
+    await raised(wsAdmin, ws, { subject: "Not hers" });
+    await call(staff, "POST", `${S}/tickets/${first.id}/messages`, { body: "Done", resolve: true });
+    await sql`insert into support_ticket (id, kind, scope, subject, source, status, requester_user_id)
+      values (${newId()}, 'internal', 'internal', 'Ops', 'staff', 'waiting_on_customer', ${requester.directusUserId})`;
+    const r = await call(requester, "GET", SUBJECTS);
+    expect([r.status, K.OwnSubjects.parse(r.data).tickets]).toEqual([
+      200,
+      [
+        {
+          id: second.id,
+          number: second.number,
+          subject: "Seats for the team",
+          status: "waiting_on_dembrane",
+        },
+        { id: first.id, number: first.number, subject: "Export fails", status: "resolved" },
+      ],
+    ]);
+    const many = await person();
+    await sql`insert into support_ticket (id, kind, scope, subject, source, status, requester_user_id, created_at)
+      select gen_random_uuid(), 'request', 'unplaced', 'T' || g, 'app', 'waiting_on_dembrane',
+        ${many.directusUserId}, now() - g * interval '1 minute'
+      from generate_series(1, 205) g`;
+    const capped = K.OwnSubjects.parse((await call(many, "GET", SUBJECTS)).data).tickets;
+    expect([capped.length, capped[0]?.subject, capped.at(-1)?.subject]).toEqual([
+      200,
+      "T1",
+      "T200",
+    ]);
+    expect((await call(null, "GET", SUBJECTS)).status).toBe(401);
+    await settle(requester, wsAdmin, many);
   });
 
   const SUMMARY = "/api/v2/support/summary";

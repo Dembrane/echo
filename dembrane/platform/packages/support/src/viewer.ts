@@ -78,7 +78,7 @@ export async function workspacesOf(
   if (!user) return [];
   const { roles } = await workspaceRoles(c, user.id, now);
   return c
-    .select({ id: workspace.id, name: workspace.name, orgName: org.name })
+    .select({ id: workspace.id, name: workspace.name, orgId: org.id, orgName: org.name })
     .from(workspace)
     .innerJoin(org, eq(org.id, workspace.org_id))
     .where(

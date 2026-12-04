@@ -626,7 +626,7 @@ run("support, customer side", () => {
     expect(await seen(member)).toEqual([]);
   });
 
-  test("the outbox holds tickets customers raised, never accounts or staff ones, oldest first, until each is stamped once", async () => {
+  test("the outbox holds every ticket but account-card ones, oldest first, until each is stamped once", async () => {
     const { orgId, ws, requester } = await team();
     await sql`update directus_users set email = 'host@example.org' where id = ${requester.directusUserId}`;
     const placed = await raise(requester, ws, { now: at(-2) });
@@ -669,12 +669,29 @@ run("support, customer side", () => {
       now: at(-1),
     });
     const stamped = await sql`select forwarded_at = created_at as at_open from support_ticket
-      where id in ${sql([accounts.id, internal.id])}`;
-    expect(stamped.map((r) => r.at_open)).toEqual([true, true]);
+      where id = ${accounts.id}`;
+    expect(stamped.map((r) => r.at_open)).toEqual([true]);
     const outbox = ticketOutbox(db);
     const mine = new Set([placed.id, unplaced.id, accounts.id, internal.id, feedback.id]);
     const pending = async () => (await outbox.unforwarded(1000)).filter((r) => mine.has(r.id));
     expect(await pending()).toEqual([
+      {
+        id: internal.id,
+        number: internal.number,
+        source: "staff",
+        subject: "Renewal risk",
+        body: "They might leave",
+        createdAt: at(-5),
+        workspaceId: null,
+        orgId: null,
+        requesterUserId: null,
+        requesterEmail: null,
+        assigneeEmail: null,
+        pageUrl: null,
+        projectId: null,
+        chatId: null,
+        note: null,
+      },
       {
         id: unplaced.id,
         number: unplaced.number,
@@ -686,6 +703,7 @@ run("support, customer side", () => {
         orgId: null,
         requesterUserId: requester.directusUserId,
         requesterEmail: "host@example.org",
+        assigneeEmail: null,
         pageUrl: null,
         projectId: null,
         chatId: null,
@@ -702,6 +720,7 @@ run("support, customer side", () => {
         orgId,
         requesterUserId: requester.directusUserId,
         requesterEmail: "host@example.org",
+        assigneeEmail: null,
         pageUrl: "https://dash.test/projects",
         projectId: null,
         chatId: null,
@@ -718,6 +737,7 @@ run("support, customer side", () => {
         orgId: null,
         requesterUserId: requester.directusUserId,
         requesterEmail: "host@example.org",
+        assigneeEmail: null,
         pageUrl: null,
         projectId: null,
         chatId: null,
@@ -726,7 +746,7 @@ run("support, customer side", () => {
     ]);
     await outbox.markForwarded(unplaced.id, new Date(at(5)));
     await outbox.markForwarded(unplaced.id, new Date(at(6)));
-    expect((await pending()).map((r) => r.id)).toEqual([placed.id, feedback.id]);
+    expect((await pending()).map((r) => r.id)).toEqual([internal.id, placed.id, feedback.id]);
     const [row] = await sql`select forwarded_at from support_ticket where id = ${unplaced.id}`;
     expect(new Date(row?.forwarded_at).toISOString()).toBe(at(5));
   });

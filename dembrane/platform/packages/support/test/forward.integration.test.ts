@@ -4,7 +4,7 @@ import { newId } from "@dembrane/core";
 import { createDb, migrate } from "@dembrane/db";
 import { createLogger } from "@dembrane/observability";
 import postgres from "postgres";
-import { runForwardTickets, type TicketForwarder, ticketOutbox } from "../src";
+import { openTicket, runForwardTickets, type TicketForwarder, ticketOutbox } from "../src";
 
 setDefaultTimeout(60_000);
 
@@ -199,6 +199,48 @@ run("the ticket outbox on Postgres", () => {
       expect(await forwardedAt("support_request", id)).toEqual(NOW);
     expect(await forwardedAt("support_request", old)).toBeNull();
     expect(await forwardedAt("support_request", handled)).toBeNull();
+  });
+
+  test("staff and internal tickets wait for forwarding; account-card tickets are stamped at open", async () => {
+    const org = newId();
+    await sql`insert into org (id, name) values (${org}, 'Card Org')`;
+    const anne = newId();
+    await sql`insert into directus_users (id, email) values (${anne}, 'anne@dembrane.com')`;
+    const open = (
+      source: "staff" | "accounts",
+      scope: "workspace" | "internal" | "account" | "unplaced",
+    ) =>
+      openTicket(database.db, {
+        orgId: scope === "internal" || scope === "unplaced" ? null : org,
+        scope,
+        kind: scope === "internal" ? "internal" : "request",
+        source,
+        subject: `${source} ${scope}`,
+        body: "Hello",
+        openedBy: anne,
+        by: source === "staff" ? "staff" : "requester",
+        requesterUserId: null,
+        now: NOW.toISOString(),
+      });
+    const staff = await open("staff", "unplaced");
+    const internal = await open("staff", "internal");
+    const staffCard = await open("staff", "account");
+    const customerCard = await open("accounts", "account");
+    await sql`update support_ticket set assignee_user_id = ${anne} where id = ${staff.id}`;
+    expect(await forwardedAt("support_ticket", staff.id)).toBeNull();
+    expect(await forwardedAt("support_ticket", internal.id)).toBeNull();
+    expect(await forwardedAt("support_ticket", staffCard.id)).toEqual(NOW);
+    expect(await forwardedAt("support_ticket", customerCard.id)).toEqual(NOW);
+    const pending = (await ticketOutbox(database.db).unforwarded(1000)).filter((r) =>
+      [staff.id, internal.id, staffCard.id, customerCard.id].includes(r.id),
+    );
+    const rows = pending.map((r) => [r.id, r.source, r.assigneeEmail]);
+    expect(rows.sort((a, b) => String(a[0]).localeCompare(String(b[0])))).toEqual(
+      [
+        [staff.id, "staff", "anne@dembrane.com"],
+        [internal.id, "staff", null],
+      ].sort((a, b) => String(a[0]).localeCompare(String(b[0]))),
+    );
   });
 
   test("one run adopts at most 50 support requests; the next run takes the rest", async () => {

@@ -18,14 +18,14 @@ Most namespaces use core, observability, db, http, access, queue, ratelimit, leg
 - **webhooks** (in 7, out 7): A project's outbound webhooks: settings, signed delivery, retries. Used by projects, conversations, accounts, reports and 3 more. Uses only the common ones.
 - **projects** (in 7, out 13): Projects, tags, goals, methodologies, prompt templates and the report request. Used by conversations, popcorn, tenancy, agentic and 3 more. Uses webhooks, i18n, realtime, llm.
 - **billing** (in 6, out 10): Plans, seats, Mollie payments, invoices and overage. Used by account, tenancy, staff, training and 2 more. Uses mail, i18n.
-- **notifications** (in 5, out 5): In-app notifications and announcements, and the Notifier other namespaces emit through. Used by account, agentic, reports, api and 1 more. Uses only the common ones.
+- **notifications** (in 6, out 5): In-app notifications and announcements, and the Notifier other namespaces emit through. Used by account, support, agentic, reports and 2 more. Uses only the common ones.
 - **samples** (in 5, out 5): Sample data: the best-practices sample every workspace gets its own copy of, and the Millbrook (sample) workspace in the Acme Civic (sample) org that every PR preview carries. Used by account, tenancy, api, migrate and 1 more. Uses config, llm.
 - **analysis** (in 5, out 11): The analysis engine: recipes, runs, snapshots and revisions that maps and popcorn build on. Used by popcorn, map, present, api and 1 more. Uses realtime, llm.
-- **account** (in 5, out 16): The signed-in user's own account: profile, onboarding, settings, invites, transactional email. Used by support, accounts, reports, api and 1 more. Uses tenancy, notifications, samples, billing, auth and 4 more.
+- **account** (in 5, out 16): The signed-in user's own account: profile, onboarding, settings, invites, transactional email. Used by support, accounts, reports, api and 1 more. Uses tenancy, samples, billing, notifications, auth and 4 more.
 - **conversations** (in 5, out 18): Conversations, the participant portal, the audio pipeline, live monitoring and search. Used by agentic, verify, agent-access, api and 1 more. Uses projects, webhooks, prompts, audio, transcription and 4 more.
 - **popcorn** (in 4, out 15): Popcorn: one live deck per project, refreshed on a tick, with demos and translations. Used by accounts, present, api, worker. Uses analysis, projects, analytics, realtime, config and 1 more.
 - **tenancy** (in 3, out 14): Orgs and workspaces: members, settings, access requests, support access, project shares. Used by account, api, worker. Uses samples, billing, projects, mail, i18n and 1 more.
-- **support** (in 3, out 10): Support tickets: lifecycle rules, visibility and notices. Used by accounts, api, worker. Uses account, i18n, storage.
+- **support** (in 3, out 11): Support tickets: lifecycle rules, visibility and notices. Used by accounts, api, worker. Uses account, notifications, i18n, storage.
 - **accounts** (in 3, out 17): Customer accounts as sales runs them: offers, contracts, signing, demos, check-ins. Used by api, migrate, worker. Uses support, popcorn, account, webhooks, analytics and 5 more.
 - **map** (in 3, out 12): Argument maps: saved maps, the graph, generation, titles and fact-checks. Used by present, api, worker. Uses analysis, realtime, llm.
 - **chats** (in 2, out 10): Chat with a project's conversations (the v1 chats and the chat BFF). Used by agentic, api. Uses analytics, llm.
@@ -96,6 +96,7 @@ Most namespaces use core, observability, db, http, access, queue, ratelimit, leg
 - reports uses webhooks: A finished report fires the project's webhooks.
 - staff uses billing: Staff rollups and support tools read and change billing state.
 - support uses account: Emails the requester each staff reply through account's email job and templates.
+- support uses notifications: Tells requesters and assignees about ticket events in the dashboard inbox.
 - tenancy uses billing: Membership changes reconcile the org's paid seats.
 - tenancy uses projects: Creating a project in a workspace applies a template from projects' registry.
 - tenancy uses samples: A new org or workspace queues its copy of the best-practices sample.
