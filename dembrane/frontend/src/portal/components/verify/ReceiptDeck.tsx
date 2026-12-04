@@ -14,7 +14,7 @@ import { useLocalStorage, useReducedMotion } from "@mantine/hooks";
 import {
 	ArrowCounterClockwiseIcon,
 	ArrowLeftIcon,
-	ArrowUpIcon,
+	MicrophoneIcon,
 	SealCheckIcon,
 } from "@phosphor-icons/react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -60,7 +60,7 @@ import {
 	reviseChangedNothing,
 } from "./ReceiptCard";
 import {
-	CompassDock,
+	DecideDock,
 	EditDock,
 	ExplainerDock,
 	FinishDock,
@@ -84,7 +84,6 @@ import {
 import type { ReceiptItemNote } from "./receiptItemTypes";
 import { planEntryLabel, receiptItemLabel } from "./receiptLabels";
 import { finishUnlocked, newerView } from "./receiptRules";
-import { useStageFits } from "./useCardGestures";
 import { VerifyArtefactError } from "./VerifyArtefactError";
 
 /** How long entering waits for the last seconds of audio to reach the server. */
@@ -233,7 +232,7 @@ export const ReceiptDeck = () => {
 	const finishingNow = useRef(false);
 	const [seenTick, setSeenTick] = useState(0);
 	const [draft, setDraft] = useState<{ id: string; value: Draft } | null>(null);
-	/** Items whose Revise note is gone: Edit or a decision came after it. */
+	/** Items whose Rewrite this note is gone: Edit or a decision came after it. */
 	const [quiet, setQuiet] = useState<string[]>([]);
 	const hush = (id: string) =>
 		setQuiet((ids) => (ids.includes(id) ? ids : [...ids, id]));
@@ -273,8 +272,6 @@ export const ReceiptDeck = () => {
 	const rewrites = useRef(new Set<Promise<void>>());
 	/** One queue of decide and edit calls per item: a later call never overtakes. */
 	const writes = useRef(new Map<string, Promise<unknown>>());
-	const [stageBody, setStageBody] = useState<HTMLDivElement | null>(null);
-	const stageFits = useStageFits(stageBody);
 
 	const outletRef = useRef(outlet);
 	outletRef.current = outlet;
@@ -687,13 +684,13 @@ export const ReceiptDeck = () => {
 				<Stack gap="md" {...testId("portal-receipt-revise-explainer")}>
 					{/* Named like the button that brought it here. */}
 					<Text size="md" className="inline-flex items-center gap-2">
-						<ArrowUpIcon
+						<MicrophoneIcon
 							size={20}
 							weight="light"
 							aria-hidden
 							className="flex-none"
 						/>
-						<Trans id="participant.receipt.action.revise">Revise</Trans>
+						<Trans id="participant.receipt.action.rewrite">Rewrite this</Trans>
 					</Text>
 					<Text size="xl">
 						<Trans id="participant.receipt.explainer.heading">
@@ -726,14 +723,13 @@ export const ReceiptDeck = () => {
 		const item = screen.item;
 		const popcorn = item.block === "popcorn";
 		const editing = draft?.id === item.id ? draft.value : null;
+		const onEdit = () => {
+			hush(item.id);
+			setDraft({ id: item.id, value: draftOf(item) });
+		};
 		const moves = {
-			onDown: () => {
-				hush(item.id);
-				setDraft({ id: item.id, value: draftOf(item) });
-			},
 			onLeft: () => (popcorn ? onDecide(item, "dropped") : onSkip(item)),
 			onRight: () => onDecide(item, "approved"),
-			onUp: () => onRevise(item),
 		};
 		body = (
 			<CardStage key={`card-${item.id}-${item.rev}`}>
@@ -744,7 +740,6 @@ export const ReceiptDeck = () => {
 					onDraft={(value) => setDraft({ id: item.id, value })}
 					canRevise={outlet.isRecording}
 					reviseHint={hintFor === item.id}
-					canVertical={stageFits}
 					demo={demoCard === item.id}
 					moves={moves}
 				/>
@@ -757,12 +752,12 @@ export const ReceiptDeck = () => {
 				onSave={() => onSave(item)}
 			/>
 		) : (
-			<CompassDock
+			<DecideDock
 				popcorn={popcorn}
 				canRevise={outlet.isRecording}
 				onLeft={moves.onLeft}
-				onRevise={moves.onUp}
-				onEdit={moves.onDown}
+				onRevise={() => onRevise(item)}
+				onEdit={onEdit}
 				onRight={moves.onRight}
 			/>
 		);
@@ -846,8 +841,8 @@ export const ReceiptDeck = () => {
 								Rewriting {receiptItemLabel(rewriting)}
 							</Trans>
 						) : (
-							<Trans id="participant.receipt.wait.writing">
-								Writing the next one
+							<Trans id="participant.receipt.getting_next">
+								Getting your next card ready...
 							</Trans>
 						)}
 					</Waiting>
@@ -939,7 +934,6 @@ export const ReceiptDeck = () => {
 			)}
 			<StageScroll>
 				<Box
-					ref={setStageBody}
 					className="flex min-h-full flex-col"
 					{...testId("portal-receipt-deck")}
 				>

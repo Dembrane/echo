@@ -6,12 +6,12 @@ import {
 	ArrowLeftIcon,
 	ArrowRightIcon,
 	ChatCircleTextIcon,
-	FastForwardIcon,
 	SparkleIcon,
+	ThumbsDownIcon,
 	ThumbsUpIcon,
 } from "@phosphor-icons/react";
 import posthog from "posthog-js";
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Markdown } from "@/components/common/Markdown";
 import { testId } from "@/lib/testUtils";
 import { AiUnavailableText } from "../../AiUnavailable";
@@ -20,6 +20,14 @@ import { EchoErrorAlert } from "./EchoErrorAlert";
 import classes from "./ExploreQuestionDeck.module.css";
 
 const MAX_STARTERS = 6;
+/** Sideways travel that rates the card on release. */
+const SWIPE_PX = 72;
+/** Sideways travel before the card shows which way it will go. */
+const HINT_PX = 16;
+/** Requests for one next question before the deck stops asking by itself. */
+const MAX_TRIES = 3;
+/** A drag that starts on these is theirs, not the card's. */
+const NO_DRAG = "a, button, input, textarea";
 
 /**
  * The host's open questions in the portal description: each sentence that ends in "?",
@@ -43,13 +51,17 @@ export const extractStarterQuestions = (description?: string | null) => {
 };
 
 type Card = { id: string; source: "starter" | "ai"; text: string };
+type Rating = "good" | "bad";
 
+/** The card shown and the cards already rated. */
 export type ExploreDeckPosition = { index: number; rated: string[] };
 
 /**
  * The Explore lens: a deck of questions to answer out loud. The host's starter questions
- * come first, then each follow-up the AI asks. With Verify on, the Dock also leads on to
- * the receipt.
+ * come first, then each follow-up the AI asks. Rating a card (a swipe or a button) moves
+ * on to the next one, and the next follow-up is asked for while the participant is on the
+ * last card, so there is always one coming. With Verify on, the Dock also leads on to the
+ * receipt.
  */
 export const ExploreQuestionDeck = ({
 	description,
@@ -58,13 +70,11 @@ export const ExploreQuestionDeck = ({
 	error,
 	waiting,
 	aiUnavailable,
-	askBlocked,
+	canAsk,
 	cooldownTime,
-	autoAsk,
 	position,
 	onPosition,
 	onAsk,
-	onAutoAsk,
 	onVerify,
 }: {
 	/** The portal description, read for the host's starter questions. */
@@ -75,16 +85,14 @@ export const ExploreQuestionDeck = ({
 	/** No audio on the server yet, so there is nothing to ask about. */
 	waiting: boolean;
 	aiUnavailable: boolean;
-	askBlocked: boolean;
+	/** A follow-up may be asked for now: audio, AI, no request running, no cooldown. */
+	canAsk: boolean;
 	/** "m:ss" while the cooldown runs. */
 	cooldownTime: string | null;
-	/** The first follow-up may be asked by itself; used only without starter questions. */
-	autoAsk: boolean;
 	/** Kept by the parent, so the deck stays where it was across Listen and Explore. */
 	position: ExploreDeckPosition;
 	onPosition: (position: ExploreDeckPosition) => void;
 	onAsk: () => void;
-	onAutoAsk: () => void;
 	/** Opens Verify; set when Verify is on. */
 	onVerify?: () => void;
 }) => {
@@ -99,45 +107,57 @@ export const ExploreQuestionDeck = ({
 			.filter((m) => m.role === "assistant")
 			.map((m) => ({ id: m.id, source: "ai" as const, text: m.content })),
 	];
-	// While a follow-up is asked for but not yet streaming, the deck holds a slot for it.
 	const pending = status === "submitted";
 	const streaming = status === "streaming";
-	const slots = cards.length + (pending ? 1 : 0);
-	const current = Math.max(0, Math.min(position.index, slots - 1));
+	// One place past the last card holds the next question on its way; without AI there is none.
+	const last = aiUnavailable ? cards.length - 1 : cards.length;
+	const current = Math.max(0, Math.min(position.index, last));
 	const card = cards[current];
-	const good = !!card && position.rated.includes(card.id);
+	const slots = cards.length + (pending || !card ? 1 : 0);
 
-	const noStarters = starters.length === 0;
+	// On the last card, ask for the next one. A request that brings no card (an error) is
+	// asked again once the cooldown is over, up to MAX_TRIES times. `live` holds until the
+	// request has started, so a remount does not ask twice.
+	const asked = useRef({ at: -1, live: false, tries: 0 });
 	// biome-ignore lint/correctness/useExhaustiveDependencies: fires on the condition only
 	useEffect(() => {
-		if (autoAsk && noStarters) onAutoAsk();
-	}, [autoAsk, noStarters]);
-
-	const go = (index: number) => onPosition({ ...position, index });
-	const skip = () => go(current + 1 < cards.length ? current + 1 : 0);
-	const goDeeper = () => {
-		go(cards.length);
+		const a = asked.current;
+		if (!canAsk) {
+			a.live = false;
+			return;
+		}
+		if (a.live || current < cards.length - 1) return;
+		if (a.at !== cards.length) Object.assign(a, { at: cards.length, tries: 0 });
+		if (a.tries >= MAX_TRIES) return;
+		a.tries += 1;
+		a.live = true;
 		onAsk();
-	};
-	const rate = () => {
+	}, [canAsk, current, cards.length]);
+
+	const rate = (rating: Rating) => {
 		if (!card) return;
-		if (!good) {
+		const rated = position.rated.includes(card.id);
+		if (!rated) {
 			posthog.capture("portal_explore_question_rated", {
-				rating: "good",
+				rating,
 				source: card.source,
 			});
 		}
 		onPosition({
-			...position,
-			rated: good
-				? position.rated.filter((id) => id !== card.id)
-				: [...position.rated, card.id],
+			index: current + 1,
+			rated: rated ? position.rated : [...position.rated, card.id],
 		});
 	};
 
-	const deeperLabel = cooldownTime ?? (
-		<Trans id="participant.explore.go_deeper">Go deeper</Trans>
-	);
+	const [drag, setDrag] = useState<{
+		id: number;
+		x: number;
+		y: number;
+		dx: number;
+	}>();
+	const dx = drag?.dx ?? 0;
+	const intent: Rating | undefined =
+		dx > HINT_PX ? "good" : dx < -HINT_PX ? "bad" : undefined;
 
 	return (
 		<>
@@ -156,7 +176,7 @@ export const ExploreQuestionDeck = ({
 							message: "Previous question",
 						})}
 						disabled={current === 0}
-						onClick={() => go(current - 1)}
+						onClick={() => onPosition({ ...position, index: current - 1 })}
 						{...testId("portal-explore-previous-button")}
 					>
 						<ArrowLeftIcon size={20} weight="light" />
@@ -166,15 +186,13 @@ export const ExploreQuestionDeck = ({
 							const id = cards[i]?.id;
 							return (
 								<Box
-									key={id ?? "pending"}
+									key={id ?? "next"}
 									className={`h-1 flex-1 ${
 										i === current
 											? "bg-[var(--app-action)]"
-											: id && position.rated.includes(id)
-												? "bg-[var(--app-success)]"
-												: id
-													? "bg-[var(--app-rule-color)]"
-													: "animate-pulse bg-[var(--app-action-tint)]"
+											: id
+												? "bg-[var(--app-rule-color)]"
+												: "animate-pulse bg-[var(--app-action-tint)]"
 									}`}
 								/>
 							);
@@ -200,7 +218,43 @@ export const ExploreQuestionDeck = ({
 					{...testId("portal-explore-messages-container")}
 				>
 					{card ? (
-						<>
+						<Stack
+							key={card.id}
+							gap="md"
+							className={classes.card}
+							data-intent={intent}
+							data-dragging={drag ? "" : undefined}
+							style={
+								dx
+									? { transform: `translateX(${dx}px) rotate(${dx * 0.03}deg)` }
+									: undefined
+							}
+							onPointerDown={(e) => {
+								if (drag || e.button > 0) return;
+								if ((e.target as Element).closest?.(NO_DRAG)) return;
+								try {
+									e.currentTarget.setPointerCapture(e.pointerId);
+								} catch {}
+								setDrag({ dx: 0, id: e.pointerId, x: e.clientX, y: e.clientY });
+							}}
+							onPointerMove={(e) => {
+								if (drag?.id === e.pointerId)
+									setDrag({ ...drag, dx: e.clientX - drag.x });
+							}}
+							onPointerUp={(e) => {
+								if (drag?.id !== e.pointerId) return;
+								const moved = e.clientX - drag.x;
+								const rose = e.clientY - drag.y;
+								setDrag(undefined);
+								if (
+									Math.abs(moved) > SWIPE_PX &&
+									Math.abs(moved) > Math.abs(rose)
+								)
+									rate(moved > 0 ? "good" : "bad");
+							}}
+							onPointerCancel={() => setDrag(undefined)}
+							{...testId("portal-explore-card")}
+						>
 							<Text
 								size="md"
 								c="dimmed"
@@ -254,7 +308,12 @@ export const ExploreQuestionDeck = ({
 									Talk through your answer out loud while recording.
 								</Trans>
 							</Text>
-						</>
+							<Text size="sm" c="dimmed">
+								<Trans id="participant.explore.swipe_hint">
+									Swipe right for a good question, left if it did not help.
+								</Trans>
+							</Text>
+						</Stack>
 					) : waiting && !aiUnavailable ? (
 						<Text
 							size="md"
@@ -266,7 +325,7 @@ export const ExploreQuestionDeck = ({
 								automatically.
 							</Trans>
 						</Text>
-					) : (pending || streaming) && cards.length === 0 ? (
+					) : aiUnavailable || error ? null : cards.length === 0 ? (
 						<Text
 							size="lg"
 							c="dimmed"
@@ -277,108 +336,84 @@ export const ExploreQuestionDeck = ({
 								Listening for your first question...
 							</Trans>
 						</Text>
-					) : pending ? (
-						<Text
-							size="lg"
-							c="dimmed"
-							className="animate-pulse"
-							{...testId("portal-explore-thinking")}
-						>
-							<Trans id="participant.explore.finding_follow_up">
-								Finding a follow-up question...
-							</Trans>
-						</Text>
-					) : null}
+					) : (
+						<Stack gap="xs">
+							<Text
+								size="lg"
+								c="dimmed"
+								className="animate-pulse"
+								{...testId("portal-explore-thinking")}
+							>
+								<Trans id="participant.explore.finding_next">
+									Finding the next question...
+								</Trans>
+							</Text>
+							{cooldownTime && !pending && !streaming && (
+								<Text
+									size="sm"
+									c="dimmed"
+									{...testId("portal-explore-cooldown")}
+								>
+									<Trans id="participant.explore.next_in">
+										Next question in {cooldownTime}
+									</Trans>
+								</Text>
+							)}
+						</Stack>
+					)}
 					{error && <EchoErrorAlert error={error} />}
 				</Stack>
 			</StageScroll>
 			<Dock>
-				{aiUnavailable ? (
-					<AiUnavailableText />
-				) : (
-					<Group data-steps wrap="wrap" gap="xs" className={classes.row}>
-						<Button.Group>
+				<Stack gap="xs">
+					{aiUnavailable && <AiUnavailableText />}
+					{card && (
+						<Box className={classes.decide}>
 							<Button
 								variant="default"
 								size="md"
-								disabled={cards.length < 2}
-								aria-label={t({
-									id: "participant.explore.skip",
-									message: "Skip",
-								})}
-								onClick={skip}
-								{...testId("portal-explore-skip-button")}
+								className={classes.bad}
+								leftSection={
+									<ThumbsDownIcon size={16} weight="light" aria-hidden />
+								}
+								onClick={() => rate("bad")}
+								{...testId("portal-explore-bad-button")}
 							>
-								<Box component="span" className={classes.direction}>
-									<FastForwardIcon size={16} weight="light" aria-hidden />
-									<span className="max-sm:sr-only">
-										<Trans id="participant.explore.skip">Skip</Trans>
-									</span>
-								</Box>
+								<Trans id="participant.explore.not_helpful">Not helpful</Trans>
 							</Button>
 							<Button
-								variant={good ? "light" : "default"}
-								color={good ? "green" : undefined}
+								variant="default"
 								size="md"
-								disabled={!card}
-								aria-pressed={good}
-								aria-label={t({
-									id: "participant.explore.good_question",
-									message: "Good question",
-								})}
-								onClick={rate}
+								className={classes.good}
+								leftSection={
+									<ThumbsUpIcon size={16} weight="light" aria-hidden />
+								}
+								onClick={() => rate("good")}
 								{...testId("portal-explore-good-button")}
 							>
-								<Box component="span" className={classes.direction}>
-									<ThumbsUpIcon size={16} weight="light" aria-hidden />
-									<span className="max-sm:sr-only">
-										<Trans id="participant.explore.good_question">
-											Good question
-										</Trans>
-									</span>
-								</Box>
-							</Button>
-							{onVerify && (
-								<Button
-									variant="default"
-									size="md"
-									disabled={askBlocked}
-									onClick={goDeeper}
-									{...testId("portal-explore-ask-button")}
-								>
-									<Box component="span" className={classes.direction}>
-										<SparkleIcon size={16} weight="light" aria-hidden />
-										<span>{deeperLabel}</span>
-									</Box>
-								</Button>
-							)}
-						</Button.Group>
-						{onVerify ? (
-							<Button
-								variant="filled"
-								size="md"
-								rightSection={<ArrowRightIcon size={16} weight="light" />}
-								onClick={onVerify}
-								{...testId("portal-explore-verify-button")}
-							>
-								<Trans id="participant.button.verify_prompt.check_receipt">
-									Check receipt
+								<Trans id="participant.explore.good_question">
+									Good question
 								</Trans>
 							</Button>
-						) : (
-							<Button
-								variant="filled"
-								size="md"
-								disabled={askBlocked}
-								leftSection={<SparkleIcon size={16} weight="light" />}
-								onClick={goDeeper}
-								{...testId("portal-explore-ask-button")}
-							>
-								{deeperLabel}
-							</Button>
-						)}
-					</Group>
-				)}
+						</Box>
+					)}
+					{onVerify && (
+						<Button
+							variant="filled"
+							size="md"
+							fullWidth
+							rightSection={
+								<ArrowRightIcon size={16} weight="light" aria-hidden />
+							}
+							onClick={onVerify}
+							{...testId("portal-explore-check-receipt-button")}
+						>
+							<Trans id="participant.button.verify_prompt.check_receipt">
+								Check receipt
+							</Trans>
+						</Button>
+					)}
+				</Stack>
 			</Dock>
 		</>
 	);

@@ -155,52 +155,64 @@ const renderExplore = async (
 	await screen.findByTestId("portal-explore-messages-container");
 	return view;
 };
-const askButton = () =>
-	screen.getByTestId("portal-explore-ask-button") as HTMLButtonElement;
+const deckButton = (id: string) =>
+	screen.getByTestId(`portal-explore-${id}-button`) as HTMLButtonElement;
 const aReply = { content: "A question", id: "1", role: "assistant" };
 
 it("shows what was said on Listen, with no Explore button", () => {
 	renderPage();
 	expect(screen.getByTestId("verified-list")).toBeTruthy();
-	expect(screen.queryByTestId("portal-explore-ask-button")).toBeNull();
+	expect(screen.queryByTestId("portal-explore-good-button")).toBeNull();
 	expect(screen.queryByTestId("portal-explore-messages-container")).toBeNull();
 });
 
-it("shows the follow-up question and Go deeper on Explore", async () => {
+it("shows the follow-up question on Explore, rated in words", async () => {
 	state.chunks = [{ id: "ch-1" }];
 	state.messages = [aReply];
+	state.status = "streaming";
 	await renderExplore();
 	expect(screen.getByTestId("portal-explore-question").textContent).toBe(
 		"A question",
 	);
 	expect(screen.queryByTestId("verified-list")).toBeNull();
-	expect(askButton().textContent).toBe("Go deeper");
+	expect(deckButton("bad").textContent).toBe("Not helpful");
+	expect(deckButton("good").textContent).toBe("Good question");
+	expect(document.body.textContent).not.toContain("Go deeper");
 });
 
-it("asks for another follow-up and starts the cooldown", async () => {
+it("queues the next follow-up behind the last card and starts the 10-second cooldown", async () => {
 	state.chunks = [{ id: "ch-1" }];
 	state.messages = [aReply];
 	await renderExplore();
-	fireEvent.click(askButton());
-	expect(state.handleSubmit).toHaveBeenCalledTimes(1);
+	await waitFor(() => expect(state.handleSubmit).toHaveBeenCalledTimes(1));
 	expect(localStorage.getItem("cooldown_c-1_echo")).not.toBeNull();
+	fireEvent.click(deckButton("good"));
+	expect(screen.getByTestId("portal-explore-thinking").textContent).toBe(
+		"Finding the next question...",
+	);
+	expect(screen.getByTestId("portal-explore-cooldown").textContent).toBe(
+		"Next question in 0:10",
+	);
+	expect(state.handleSubmit).toHaveBeenCalledTimes(1);
 });
 
-it("holds Go deeper while a follow-up streams", async () => {
+it("does not queue another follow-up while one streams", async () => {
 	state.chunks = [{ id: "ch-1" }];
 	state.messages = [aReply];
 	state.status = "streaming";
 	await renderExplore();
-	expect(askButton().disabled).toBe(true);
+	expect(state.handleSubmit).not.toHaveBeenCalled();
 });
 
-it("holds Go deeper during the cooldown and shows when it is back", async () => {
+it("queues the next follow-up once the 10-second cooldown is over", async () => {
 	state.chunks = [{ id: "ch-1" }];
 	state.messages = [aReply];
-	localStorage.setItem("cooldown_c-1_echo", String(Date.now()));
+	localStorage.setItem("cooldown_c-1_echo", String(Date.now() - 9_000));
 	await renderExplore();
-	expect(askButton().disabled).toBe(true);
-	expect(askButton().textContent).toBe("2:00");
+	expect(state.handleSubmit).not.toHaveBeenCalled();
+	await waitFor(() => expect(state.handleSubmit).toHaveBeenCalledTimes(1), {
+		timeout: 3000,
+	});
 });
 
 it("asks for the first follow-up by itself on opening Explore with audio on the server", async () => {
@@ -212,10 +224,11 @@ it("asks for the first follow-up by itself on opening Explore with audio on the 
 	expect(state.handleSubmit).toHaveBeenCalledTimes(1);
 });
 
-it("opens on the host's starter questions without asking by itself", async () => {
+it("opens on the host's starter questions, and asks for a follow-up on the last one", async () => {
 	state.chunks = [{ id: "ch-1" }];
 	state.project = {
-		default_conversation_description: "Welcome.\n1. What brought you here?",
+		default_conversation_description:
+			"Welcome.\n1. What brought you here?\n2. What would you change?",
 	};
 	await renderExplore();
 	expect(screen.getByTestId("portal-explore-question").textContent).toBe(
@@ -223,6 +236,11 @@ it("opens on the host's starter questions without asking by itself", async () =>
 	);
 	expect(state.handleSubmit).not.toHaveBeenCalled();
 	expect(localStorage.getItem("cooldown_c-1_echo")).toBeNull();
+	fireEvent.click(deckButton("bad"));
+	expect(screen.getByTestId("portal-explore-question").textContent).toBe(
+		"What would you change?",
+	);
+	await waitFor(() => expect(state.handleSubmit).toHaveBeenCalledTimes(1));
 });
 
 it("does not ask by itself before the project, and its starter questions, have loaded", async () => {
@@ -235,8 +253,6 @@ it("does not ask by itself before the project, and its starter questions, have l
 it("waits for the first audio, then asks by itself", async () => {
 	const { rerender } = await renderExplore(0);
 	expect(screen.getByTestId("portal-explore-needs-audio")).toBeTruthy();
-	expect(askButton().textContent).toBe("Go deeper");
-	expect(askButton().disabled).toBe(true);
 	expect(state.handleSubmit).not.toHaveBeenCalled();
 
 	rerender(page("/p-1/conversation/c-1/explore", 1));
@@ -246,16 +262,6 @@ it("waits for the first audio, then asks by itself", async () => {
 it("does not ask by itself while the stored replies are being fetched again", async () => {
 	state.chunks = [{ id: "ch-1" }];
 	state.replies = { data: [], isFetching: true };
-	await renderExplore();
-	expect(state.handleSubmit).not.toHaveBeenCalled();
-});
-
-it("does not ask by itself when a reply is already stored", async () => {
-	state.chunks = [{ id: "ch-1" }];
-	state.replies = {
-		data: [{ content_text: "Saved", id: 1, type: "assistant_reply" }],
-		isFetching: false,
-	};
 	await renderExplore();
 	expect(state.handleSubmit).not.toHaveBeenCalled();
 });
@@ -270,7 +276,7 @@ it("shows the line in the Dock in place of the button when AI is not available",
 	state.chunks = [{ id: "ch-1" }];
 	state.project = { is_ai_available: false };
 	await renderExplore();
-	expect(screen.queryByTestId("portal-explore-ask-button")).toBeNull();
+	expect(screen.queryByTestId("portal-explore-good-button")).toBeNull();
 	expect(screen.getByText("Not available right now")).toBeTruthy();
 	expect(state.handleSubmit).not.toHaveBeenCalled();
 });
@@ -327,37 +333,26 @@ it("clears the stored token when Explore fails with participant.token_invalid", 
 	expect(getParticipantToken("c-1")).toBeNull();
 });
 
-it("pairs Go deeper with Check receipt on Explore when Verify is on", async () => {
+it("keeps Check receipt one tap away on Explore when Verify is on", async () => {
 	state.chunks = [{ id: "ch-1" }];
 	state.messages = [aReply];
 	state.project = { is_verify_enabled: true };
+	localStorage.setItem("cooldown_c-1_echo", String(Date.now()));
 	await renderExplore(0, "/p-1/conversation/c-1/explore?tag=a");
-	expect(askButton().textContent).toBe("Go deeper");
-	const verify = screen.getByTestId("portal-explore-verify-button");
+	const verify = deckButton("check-receipt");
 	expect(verify.textContent).toContain("Check receipt");
+	expect(verify.disabled).toBe(false);
 	fireEvent.click(verify);
 	expect(screen.getByTestId("where").textContent).toBe(
 		"/p-1/conversation/c-1/verify?tag=a",
 	);
 });
 
-it("keeps Check receipt live while Go deeper waits out the cooldown", async () => {
-	state.chunks = [{ id: "ch-1" }];
-	state.messages = [aReply];
-	state.project = { is_verify_enabled: true };
-	localStorage.setItem("cooldown_c-1_echo", String(Date.now()));
-	await renderExplore();
-	expect(askButton().disabled).toBe(true);
-	expect(askButton().textContent).toBe("2:00");
-	expect(
-		(screen.getByTestId("portal-explore-verify-button") as HTMLButtonElement)
-			.disabled,
-	).toBe(false);
-});
-
 it("has no Check receipt on Explore when Verify is off", async () => {
 	state.chunks = [{ id: "ch-1" }];
 	state.messages = [aReply];
 	await renderExplore();
-	expect(screen.queryByTestId("portal-explore-verify-button")).toBeNull();
+	expect(
+		screen.queryByTestId("portal-explore-check-receipt-button"),
+	).toBeNull();
 });

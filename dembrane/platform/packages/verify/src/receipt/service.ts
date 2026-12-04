@@ -58,6 +58,7 @@ import {
   isTouched,
   keptQuote,
   kindWithin,
+  LEFT_OUT_MARK,
   mergePopcorns,
   newDemographicsItem,
   newSummaryItem,
@@ -65,6 +66,7 @@ import {
   type PlanEntry,
   POPCORN_MAX,
   type PopcornItem,
+  parseSummaryOutput,
   REFRESH_MIN_NEW_MS,
   type Receipt,
   type ReceiptItem,
@@ -80,7 +82,6 @@ import {
   shapeReceiptPopcorns,
   shapeTitle,
   snapshotOf,
-  stripFence,
   TEXT_MIN_CHARS,
   TITLE_MAX,
   toSharedView,
@@ -369,8 +370,11 @@ export interface RevisePromptInput {
 export function wordingOf(item: ReceiptItem): string {
   switch (item.block) {
     case "title":
-    case "summary":
       return item.text;
+    case "summary":
+      return item.left_out?.length
+        ? `${item.text}\n${LEFT_OUT_MARK}\n${item.left_out.map((p) => `- ${p}`).join("\n")}`
+        : item.text;
     case "popcorn":
       return `${item.kind}: ${item.phrase}`;
     case "demographics":
@@ -431,6 +435,14 @@ const newestAudio = (chunks: Chunk[]) => audioChunks(chunks, null).slice(-AUDIO_
  * editor's "Try it" both write theirs here, so a host sees what the summary will say.
  */
 export async function writeSummaryCard(
+  ctx: Parameters<typeof writeSummaryParts>[0],
+  i: Parameters<typeof writeSummaryParts>[1],
+): Promise<string> {
+  return (await writeSummaryParts(ctx, i)).text;
+}
+
+/** writeSummaryCard with the points the model left out of the summary. */
+async function writeSummaryParts(
   ctx: { readonly d: Pick<VerifyDeps, "models" | "logger" | "audio" | "audioUrls"> },
   i: {
     project: VerifyProject;
@@ -438,9 +450,9 @@ export async function writeSummaryCard(
     transcript: string;
     audio?: Chunk[];
   },
-): Promise<string> {
+): Promise<{ text: string; leftOut: string[] }> {
   const audio = i.audio ?? [];
-  const text = stripFence(
+  const parts = parseSummaryOutput(
     await complete(ctx, {
       system: receiptBlockSystem({
         project: i.project,
@@ -463,8 +475,8 @@ export async function writeSummaryCard(
       thinking: 0,
     }),
   );
-  if (!text) throw generationFailed();
-  return text;
+  if (!parts.text) throw generationFailed();
+  return parts;
 }
 
 // ── start and read ───────────────────────────────────────────────────
@@ -777,7 +789,7 @@ async function writeBlock(
     }
     case "summary": {
       const key = entry.topic_key ?? "";
-      const text = await writeSummaryCard(ctx, {
+      const { text, leftOut } = await writeSummaryParts(ctx, {
         project,
         focus: await summaryFocus(ctx, project, key || undefined),
         transcript,
@@ -787,7 +799,7 @@ async function writeBlock(
       return (r, now) =>
         mergeSingle(
           r,
-          newSummaryItem(entry.id, key, label, text, "ai_fast", now.toISOString()),
+          newSummaryItem(entry.id, key, label, text, "ai_fast", now.toISOString(), leftOut),
           now,
         );
     }
@@ -1162,7 +1174,8 @@ async function editedSnapshot(
       if (!body.text?.trim()) throw fieldRequired("text");
       let text = body.text.trim();
       if (anonymised && text !== item.text) text = (await redact(text)).trim();
-      return { text };
+      // A typed edit keeps the left-out points; only a voice rewrite moves them.
+      return item.left_out?.length ? { text, left_out: item.left_out } : { text };
     }
     case "popcorn": {
       if (!body.phrase?.trim()) throw fieldRequired("phrase");
@@ -1307,9 +1320,9 @@ async function rewrite(
       return { text };
     }
     case "summary": {
-      const text = stripFence(await complete(ctx, request));
+      const { text, leftOut } = parseSummaryOutput(await complete(ctx, request));
       if (!text) throw generationFailed("Failed to revise verification artifact");
-      return { text };
+      return leftOut.length ? { text, left_out: leftOut } : { text };
     }
     case "popcorn": {
       const answer = await complete(ctx, { ...request, schema: popcornSchema });

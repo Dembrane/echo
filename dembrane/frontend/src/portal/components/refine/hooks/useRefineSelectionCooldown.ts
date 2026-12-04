@@ -1,8 +1,12 @@
 import { useEffect, useState } from "react";
 
-const COOLDOWN_DURATION = 2 * 60 * 1000; // 2 minutes in milliseconds
-
 type CooldownType = "verify" | "echo";
+
+// Explore asks for its next question in the background, so its wait is short.
+const COOLDOWN_DURATION: Record<CooldownType, number> = {
+	echo: 10_000,
+	verify: 2 * 60 * 1000,
+};
 
 type CooldownState = {
 	isActive: boolean;
@@ -24,14 +28,14 @@ const getCooldownState = (
 	const lastClick = Number.parseInt(timestamp, 10);
 	const now = Date.now();
 	const elapsed = now - lastClick;
-	const remaining = COOLDOWN_DURATION - elapsed;
+	const remaining = COOLDOWN_DURATION[type] - elapsed;
 
 	if (remaining <= 0) {
 		localStorage.removeItem(key);
 		return { isActive: false, progress: 0, remaining: 0 };
 	}
 
-	const progress = (elapsed / COOLDOWN_DURATION) * 100;
+	const progress = (elapsed / COOLDOWN_DURATION[type]) * 100;
 	return { isActive: true, progress, remaining };
 };
 
@@ -79,6 +83,8 @@ export const useRefineSelectionCooldown = (
 		startEchoCooldown: () => {
 			if (conversationId) {
 				startCooldown(conversationId, "echo");
+				// Now, not on the next tick, so nothing asks twice in between.
+				setEchoCooldown(getCooldownState(conversationId, "echo"));
 			}
 		},
 		verify: {

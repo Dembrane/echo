@@ -1,7 +1,7 @@
 import { useChat } from "@ai-sdk/react";
 import { Trans } from "@lingui/react/macro";
 import { Box, Group, Text } from "@mantine/core";
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import {
 	useLocation,
 	useNavigate,
@@ -162,7 +162,6 @@ export const ParticipantConversationAudioContent = () => {
 	});
 
 	const busy = echoStatus === "submitted" || echoStatus === "streaming";
-	const askBlocked = busy || cooldown.echo.isActive || !hasAudio;
 
 	const ask = () => {
 		cooldown.startEchoCooldown();
@@ -182,30 +181,22 @@ export const ParticipantConversationAudioContent = () => {
 		);
 	}, [searchParams, navigate]);
 
-	// Opening Explore with no reply yet asks for the first one, once there is audio to ask
-	// about; the deck does so only when the host wrote no starter questions. The cooldown's
-	// state trails its start by up to a second, so a ref keeps this to one request. The
-	// stored replies must be fresh: coming back from Verify, the cache can still say none
-	// while a reply from before is already saved.
-	const askedRef = useRef(false);
 	useEffect(() => {
 		loadExploreDeck().catch(() => {});
 	}, []);
-	const autoAsk =
+	// The deck asks for the next follow-up by itself while the participant is on its last
+	// card. It may once there is audio to ask about and the project (with its starter
+	// questions) and the stored replies have loaded fresh: coming back from Verify, the
+	// cache can still say none while a reply from before is already saved.
+	const canAsk =
 		isExplore &&
 		!!projectQuery.data &&
 		hasAudio &&
 		!aiUnavailable &&
 		!busy &&
 		!cooldown.echo.isActive &&
-		repliesQuery.data?.length === 0 &&
-		!repliesQuery.isFetching &&
-		echoMessages.length === 0;
-	const autoAskOnce = () => {
-		if (askedRef.current) return;
-		askedRef.current = true;
-		ask();
-	};
+		!!repliesQuery.data &&
+		!repliesQuery.isFetching;
 
 	if (!isExplore) {
 		return (
@@ -237,15 +228,13 @@ export const ParticipantConversationAudioContent = () => {
 					error={echoError}
 					waiting={!hasAudio}
 					aiUnavailable={aiUnavailable}
-					askBlocked={askBlocked}
+					canAsk={canAsk}
 					cooldownTime={
 						cooldown.echo.isActive ? cooldown.echo.formattedTime : null
 					}
-					autoAsk={autoAsk}
 					position={deckPosition}
 					onPosition={setDeckPosition}
 					onAsk={ask}
-					onAutoAsk={autoAskOnce}
 					onVerify={
 						verifyOn
 							? () =>
