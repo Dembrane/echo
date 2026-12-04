@@ -16,6 +16,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { SignInState } from "@/components/organisation/microsoft/useSignIn";
 import type { AccessRow } from "@/components/roles/api";
 import { OrgSecurityRoute } from "./OrgSecurityRoute";
+import { SECURITY_TABS, type SecurityTab } from "./paths";
 
 vi.mock("@posthog/react", () => ({ usePostHog: () => null }));
 vi.mock("@/hooks/useLanguage", () => ({
@@ -65,6 +66,7 @@ beforeAll(() => {
 
 afterEach(() => {
 	cleanup();
+	vi.restoreAllMocks();
 	vi.unstubAllGlobals();
 });
 
@@ -157,6 +159,21 @@ const DELETED = {
 	type: "workspace",
 };
 
+const DESTROYED = {
+	backup_expires_at: null,
+	batch_id: "b1",
+	executed_at: "2026-12-02T12:00:00Z",
+	executed_by_name: "Ada Owner",
+	executor: "user",
+	id: "d1",
+	metadata: null,
+	object_id: "p1",
+	object_type: "project",
+	requested_by_name: "Ada Owner",
+	status: "destroyed",
+	workspace_name: "Quay",
+};
+
 const Where = () => {
 	const { pathname, search } = useLocation();
 	return <div data-testid="where">{`${pathname}${search}`}</div>;
@@ -166,6 +183,8 @@ const show = ({
 	state = signIn(),
 	deleted = [DELETED] as (typeof DELETED)[],
 	destroyed = 8,
+	records = [] as (typeof DESTROYED)[],
+	tab = "overview" as SecurityTab,
 } = {}) => {
 	const asked: string[] = [];
 	vi.stubGlobal(
@@ -181,7 +200,7 @@ const show = ({
 				"deletion/log": {
 					page: 1,
 					page_size: 50,
-					records: [],
+					records,
 					total: destroyed,
 				},
 				"deletion/settings": { grace_days: 7, mode: "execute" },
@@ -208,9 +227,9 @@ const show = ({
 		>
 			<I18nProvider i18n={i18n}>
 				<MantineProvider>
-					<MemoryRouter initialEntries={["/o/o1/settings/security/overview"]}>
+					<MemoryRouter initialEntries={[`/o/o1/settings/security/${tab}`]}>
 						<Where />
-						<OrgSecurityRoute orgId="o1" orgName="Harbour" tab="overview" />
+						<OrgSecurityRoute orgId="o1" orgName="Harbour" tab={tab} />
 					</MemoryRouter>
 				</MantineProvider>
 			</I18nProvider>
@@ -361,5 +380,98 @@ describe("the Security and privacy overview", () => {
 				"sign-in",
 			]),
 		);
+	});
+});
+
+const NAMES: Record<SecurityTab, string> = {
+	access: "Access report",
+	"audit-log": "Audit log",
+	"deleted-data": "Deleted data",
+	overview: "Overview",
+	roles: "Roles",
+	"sign-in": "Sign-in",
+};
+
+describe("what a screen reader is told about where it is", () => {
+	it.each(SECURITY_TABS)(
+		"has %s as the one selected tab of the area's tab list",
+		async (tab) => {
+			show({ tab });
+			const list = await screen.findByRole("tablist", {
+				name: "Security and privacy",
+			});
+			const tabs = within(list).getAllByRole("tab");
+			const selected = tabs.filter(
+				(one) => one.getAttribute("aria-selected") === "true",
+			);
+			expect(selected.map((one) => one.textContent)).toEqual([NAMES[tab]]);
+			for (const one of tabs) {
+				const controls = one.getAttribute("aria-controls") ?? "";
+				expect(document.getElementById(controls)).not.toBeNull();
+			}
+			expect(screen.getByRole("tabpanel").getAttribute("aria-labelledby")).toBe(
+				selected[0].id,
+			);
+		},
+	);
+});
+
+/**
+ * A browser set to British English under the app's English: a date written any other way
+ * than the audit log's comes out as "Dec 30, 2026" and gives itself away.
+ */
+const britishBrowser = () => {
+	const Real = Intl.DateTimeFormat;
+	// A class, because the formatter is called with `new`.
+	class British {
+		constructor(
+			locales?: Intl.LocalesArgument,
+			options?: Intl.DateTimeFormatOptions,
+		) {
+			// biome-ignore lint/correctness/noConstructorReturn: stands in for the real one
+			return new Real(locales ?? "en-GB", options);
+		}
+	}
+	vi.spyOn(Intl, "DateTimeFormat").mockImplementation(
+		British as unknown as typeof Intl.DateTimeFormat,
+	);
+};
+
+const AMERICAN =
+	/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}, \d{4}/;
+
+describe("dates in the area", () => {
+	it.each([
+		[
+			"overview",
+			["expires on 30 Dec 2026", "on 1 Dec 2026", "Ends 31 Dec 2026"],
+		],
+		["sign-in", ["30 Dec 2026", "1 Dec 2026"]],
+		["access", ["Ends 31 Dec 2026"]],
+		["audit-log", ["1 Dec 2026"]],
+		["deleted-data", ["1 Dec 2026", "8 Dec 2026", "2 Dec 2026"]],
+	] as const)("are all written one way on %s", async (tab, dates) => {
+		britishBrowser();
+		show({ records: [DESTROYED], state: signIn("expiring"), tab });
+		await waitFor(() => {
+			for (const date of dates)
+				expect(document.body.textContent).toContain(date);
+		});
+		expect(document.body.textContent).not.toMatch(AMERICAN);
+	});
+
+	it("follow the interface language", async () => {
+		i18n.load("nl-NL", {});
+		i18n.activate("nl-NL");
+		try {
+			show({ state: signIn("expiring") });
+			await waitFor(() => {
+				for (const date of ["30 dec 2026", "31 dec 2026", "1 dec 2026"])
+					expect(document.body.textContent).toContain(date);
+			});
+			expect(document.body.textContent).not.toMatch(AMERICAN);
+		} finally {
+			i18n.activate("en-US");
+		}
 	});
 });

@@ -77,16 +77,24 @@ const Page = ({
 				}}
 				keepMounted={false}
 			>
-				<Tabs.List ref={list} className={classes.tabs}>
+				<Tabs.List
+					ref={list}
+					className={classes.tabs}
+					aria-label={t`Security and privacy`}
+				>
 					{SECURITY_TABS.map((key) => (
 						<Tabs.Tab key={key} value={key} data-tab={key}>
 							{labels[key]}
 						</Tabs.Tab>
 					))}
 				</Tabs.List>
-				<Tabs.Panel value={tab} className={classes.panel}>
-					{panels[tab]()}
-				</Tabs.Panel>
+				{/* A panel for every tab, so each tab controls one that exists. Only the
+				    selected one draws its content. */}
+				{SECURITY_TABS.map((key) => (
+					<Tabs.Panel key={key} value={key} className={classes.panel}>
+						{key === tab && panels[key]()}
+					</Tabs.Panel>
+				))}
 			</Tabs>
 		</div>
 	);

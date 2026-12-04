@@ -47,6 +47,7 @@ export const OrgSettingsView = () => {
 					label={<Trans>Security and privacy</Trans>}
 					icon={ShieldCheckIcon}
 					active={inSecurity}
+					area
 				/>
 			)}
 			{canSeeFinancials && (
