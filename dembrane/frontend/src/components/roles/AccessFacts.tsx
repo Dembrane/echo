@@ -4,10 +4,13 @@ import type { accessSummary } from "./people";
 
 export const AccessFacts = ({
 	summary,
+	oneRow,
 }: {
 	summary: ReturnType<typeof accessSummary>;
+	oneRow?: boolean;
 }) => (
 	<Facts
+		oneRow={oneRow}
 		items={[
 			{
 				key: "people",

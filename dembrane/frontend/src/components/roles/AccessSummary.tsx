@@ -59,7 +59,7 @@ export const AccessSummary = ({ orgId }: { orgId: string }) => {
 			{roles.error && (
 				<ErrorNotice error={roles.error} onRetry={() => roles.refetch()} />
 			)}
-			{summary && <AccessFacts summary={summary} />}
+			{summary && <AccessFacts summary={summary} oneRow />}
 			{(summary || roles.data) && (
 				<KeyValues keyWidth={196}>
 					{summary && summary.support.length > 0 && (
