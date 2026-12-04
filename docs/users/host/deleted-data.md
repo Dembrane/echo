@@ -11,7 +11,8 @@ number of days (7 unless your organisation changed it). After that dembrane perm
 deletes it, where permanent deletion is switched on. The page says so when it is not.
 
 Workspace admins find "Deleted data" in the workspace settings. Organisation admins find it in
-the organisation settings, with the deleted workspaces.
+the organisation settings, under "Security and privacy", on the "Deleted data" tab, with the
+deleted workspaces.
 
 ## Restore or delete now
 

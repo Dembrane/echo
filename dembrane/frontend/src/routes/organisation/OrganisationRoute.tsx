@@ -477,14 +477,6 @@ export const OrganisationRoute = () => {
 		queryKey: ["v2", "organisation", organisationId],
 		staleTime: 30_000,
 	});
-	useDocumentTitle(
-		// Security and privacy names the tab itself, from its own words.
-		security
-			? ""
-			: organisation
-				? `${organisation.name} | dembrane`
-				: t`Organisation | dembrane`,
-	);
 	// The org's row in the account tasks summary: present when it has account content
 	// (an offer, a task, a document) the caller may see, with what waits on them.
 	const { data: tasksSummary } = useTasksSummary();
@@ -545,6 +537,15 @@ export const OrganisationRoute = () => {
 		(!isAdmin && (viewRaw === "agents" || viewRaw === "security"))
 			? "members"
 			: viewRaw;
+	useDocumentTitle(
+		// Security and privacy names the tab itself, from its own words. Keyed on the
+		// view after the role check, so a redirected non-admin gets the organisation title.
+		view === "security"
+			? ""
+			: organisation
+				? `${organisation.name} | dembrane`
+				: t`Organisation | dembrane`,
+	);
 
 	const { data: orgRoles } = useOrgRoles(organisationId ?? "", isAdmin);
 	const customRoleOptions = useMemo(

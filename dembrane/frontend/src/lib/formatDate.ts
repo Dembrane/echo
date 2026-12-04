@@ -1,8 +1,13 @@
 import { i18n } from "@lingui/core";
 
-/** Dates follow the interface language; English keeps the browser's own regional order. */
-const dateLocale = () =>
-	!i18n.locale || i18n.locale.startsWith("en") ? undefined : i18n.locale;
+/** Dates follow the interface language. English keeps the browser's own regional order
+ * only when the browser is English too, so month names never switch language mid-page. */
+const dateLocale = () => {
+	if (!i18n.locale) return undefined;
+	if (!i18n.locale.startsWith("en")) return i18n.locale;
+	const browser = typeof navigator === "undefined" ? "" : navigator.language;
+	return browser.startsWith("en") ? undefined : i18n.locale;
+};
 
 const format = (
 	value: string | Date,

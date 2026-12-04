@@ -1,5 +1,5 @@
 import { i18n } from "@lingui/core";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { formatDay, formatTimestamp } from "./formatDate";
 
 const speak = (locale: string) => {
@@ -7,7 +7,10 @@ const speak = (locale: string) => {
 	i18n.activate(locale);
 };
 
-afterEach(() => speak("en-US"));
+afterEach(() => {
+	speak("en-US");
+	vi.unstubAllGlobals();
+});
 
 describe("a date", () => {
 	it("is written in the interface language", () => {
@@ -25,6 +28,12 @@ describe("a date", () => {
 				new Date(2026, 11, 30),
 			),
 		);
+	});
+
+	it("stays English when the interface is English and the browser is not", () => {
+		vi.stubGlobal("navigator", { language: "nl-NL" });
+		speak("en-US");
+		expect(formatDay("2026-12-30")).toBe("Dec 30, 2026");
 	});
 
 	it("is shown as it came when it cannot be read", () => {

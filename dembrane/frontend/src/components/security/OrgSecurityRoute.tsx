@@ -76,6 +76,9 @@ const Page = ({
 					if (next) navigate(securityPath(orgId, next as SecurityTab));
 				}}
 				keepMounted={false}
+				// Arrow keys move focus only; Enter or Space opens a tab, so arrowing
+				// across the row does not push a history entry and load every tab.
+				activateTabWithKeyboard={false}
 			>
 				<Tabs.List
 					ref={list}
