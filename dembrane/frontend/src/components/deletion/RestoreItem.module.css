@@ -1,0 +1,20 @@
+.name {
+	overflow-wrap: anywhere;
+}
+
+.bar {
+	margin-top: 12px;
+}
+
+.top {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: flex-start;
+	gap: 8px 16px;
+}
+
+.words {
+	flex: 1 1 16rem;
+	min-width: 0;
+}

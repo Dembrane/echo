@@ -9,10 +9,10 @@ import {
 	NumberInput,
 	Radio,
 	Stack,
-	Title,
 } from "@mantine/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { Section } from "@/components/common/SectionLayout";
 import { toast } from "@/components/common/Toaster";
 import { notifyError } from "@/components/error/notifyError";
 import {
@@ -156,10 +156,7 @@ export const GraceSetting = ({ orgId }: { orgId: string }) => {
 	});
 	if (!data) return null;
 	return (
-		<Stack gap="sm" maw={420}>
-			<Title order={5}>
-				<Trans>Time to restore</Trans>
-			</Title>
+		<Section title={<Trans>Time to restore</Trans>}>
 			<NumberInput
 				label={<Trans>Days before a deleted item is deleted permanently</Trans>}
 				description={t`0 to 30 days.`}
@@ -170,13 +167,14 @@ export const GraceSetting = ({ orgId }: { orgId: string }) => {
 				clampBehavior="none"
 				value={value}
 				onChange={setEdited}
+				styles={{ wrapper: { width: 120 } }}
 			/>
 			{typeof value === "number" && valid && value < data.grace_days && (
 				<ShorterWindow days={value} mode={data.mode} />
 			)}
 			<Group>
 				<Button
-					size="sm"
+					variant="filled"
 					disabled={!valid || value === data.grace_days}
 					loading={save.isPending}
 					onClick={() => save.mutate(value as number)}
@@ -184,20 +182,19 @@ export const GraceSetting = ({ orgId }: { orgId: string }) => {
 					<Trans>Save</Trans>
 				</Button>
 			</Group>
-		</Stack>
+		</Section>
 	);
 };
 
+/** Security and privacy > Deleted data: what can come back, the setting, then the log. */
 export const OrgDeletionPanel = ({ orgId }: { orgId: string }) => {
 	const ready = useDeletionCatalog();
 	if (!ready) return <Loader size="sm" />;
 	return (
-		<Stack gap={24}>
-			<GraceSetting orgId={orgId} />
-			<Divider />
+		<div>
 			<DeletedItemsList scope={{ orgId }} />
-			<Divider />
+			<GraceSetting orgId={orgId} />
 			<DeletionLog scope={{ orgId }} />
-		</Stack>
+		</div>
 	);
 };

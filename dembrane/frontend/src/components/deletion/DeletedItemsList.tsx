@@ -11,37 +11,26 @@ import {
 	Text,
 	Title,
 } from "@mantine/core";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { ConfirmModal } from "@/components/common/ConfirmModal";
+import { Section, sectionClasses } from "@/components/common/SectionLayout";
 import { toast } from "@/components/common/Toaster";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { notifyError } from "@/components/error/notifyError";
-import { type DeletedItem, deletionApi, deletionKey, type Scope } from "./api";
+import { type DeletedItem, deletionApi, type Scope } from "./api";
 import { formatDate, TypeName } from "./format";
+import { RestoreItem } from "./RestoreItem";
+import { useRecentlyDeleted } from "./useRecentlyDeleted";
 
 /** Recently deleted items of a workspace, or an organisation's deleted workspaces. */
 export const DeletedItemsList = ({ scope }: { scope: Scope }) => {
 	const queryClient = useQueryClient();
 	const [page, setPage] = useState(1);
 	const [destroying, setDestroying] = useState<DeletedItem | null>(null);
-	const { data, error, isLoading } = useQuery({
-		queryFn: async () => {
-			if ("workspaceId" in scope)
-				return deletionApi.recentlyDeleted(scope.workspaceId, page);
-			const found = await deletionApi.deletedWorkspaces(scope.orgId);
-			return {
-				...found,
-				page: 1,
-				page_size: found.items.length || 1,
-				total: found.items.length,
-			};
-		},
-		queryKey: deletionKey(scope, "recently-deleted", page),
-		// A running deletion finishes on its own; look again until it has.
-		refetchInterval: (q) =>
-			q.state.data?.items.some((i) => i.destroying) ? 5000 : false,
-	});
+	const { data, error, isLoading } = useRecentlyDeleted(scope, page);
+	// An organisation's are in its Security and privacy area, each with its time left.
+	const organisation = "orgId" in scope;
 
 	const refresh = () => {
 		// What was restored comes back in the lists it was removed from.
@@ -85,24 +74,49 @@ export const DeletedItemsList = ({ scope }: { scope: Scope }) => {
 		if (item.batch_id && !item.destroying && !undoRows.has(item.batch_id))
 			undoRows.set(item.batch_id, item.id);
 
-	return (
-		<Stack gap="sm" data-testid="recently-deleted">
-			<Stack gap={4}>
-				<Title order={5}>
-					{"orgId" in scope ? (
-						<Trans>Deleted workspaces</Trans>
-					) : (
-						<Trans>Recently deleted</Trans>
-					)}
-				</Title>
-				{data?.mode === "report" && (
-					<Text size="sm">
-						<Trans>
-							Deleted items are kept until permanent deletion is switched on.
-						</Trans>
-					</Text>
+	const itemActions = (item: DeletedItem, mode: "report" | "execute") =>
+		!item.destroying && (
+			<Group gap="xs">
+				{item.batch_id && undoRows.get(item.batch_id) === item.id && (
+					<Button
+						size="xs"
+						variant="subtle"
+						onClick={() => restoreBatch.mutate(item.batch_id as string)}
+						loading={restoreBatch.isPending}
+					>
+						<Trans>Undo bulk delete</Trans>
+					</Button>
 				)}
-			</Stack>
+				<Button
+					size="xs"
+					variant="outline"
+					onClick={() => restore.mutate(item)}
+					loading={restore.isPending && restore.variables?.id === item.id}
+				>
+					<Trans>Restore</Trans>
+				</Button>
+				{mode === "execute" && (
+					<Button
+						size="xs"
+						variant="subtle"
+						color="red"
+						onClick={() => setDestroying(item)}
+					>
+						<Trans>Delete permanently</Trans>
+					</Button>
+				)}
+			</Group>
+		);
+
+	const state = (
+		<>
+			{data?.mode === "report" && (
+				<Text size="sm">
+					<Trans>
+						Deleted items are kept until permanent deletion is switched on.
+					</Trans>
+				</Text>
+			)}
 			{isLoading && <Loader size="sm" />}
 			{error && (
 				<ErrorNotice error={error} title={t`Could not load deleted items`} />
@@ -112,6 +126,24 @@ export const DeletedItemsList = ({ scope }: { scope: Scope }) => {
 					<Trans>Nothing to restore.</Trans>
 				</Text>
 			)}
+		</>
+	);
+
+	const list = organisation ? (
+		data &&
+		data.items.length > 0 && (
+			<div className={sectionClasses.rows}>
+				{data.items.map((item) => (
+					<RestoreItem
+						key={item.id}
+						item={item}
+						actions={itemActions(item, data.mode)}
+					/>
+				))}
+			</div>
+		)
+	) : (
+		<>
 			{data?.items.map((item) => (
 				<Paper withBorder p="sm" key={item.id} data-testid="deleted-item">
 					<Group justify="space-between" align="center" gap="sm">
@@ -127,77 +159,70 @@ export const DeletedItemsList = ({ scope }: { scope: Scope }) => {
 							</Group>
 							<ItemDates item={item} />
 						</Stack>
-						{!item.destroying && (
-							<Group gap="xs">
-								{item.batch_id && undoRows.get(item.batch_id) === item.id && (
-									<Button
-										size="xs"
-										variant="subtle"
-										onClick={() => restoreBatch.mutate(item.batch_id as string)}
-										loading={restoreBatch.isPending}
-									>
-										<Trans>Undo bulk delete</Trans>
-									</Button>
-								)}
-								<Button
-									size="xs"
-									variant="outline"
-									onClick={() => restore.mutate(item)}
-									loading={
-										restore.isPending && restore.variables?.id === item.id
-									}
-								>
-									<Trans>Restore</Trans>
-								</Button>
-								{data.mode === "execute" && (
-									<Button
-										size="xs"
-										variant="subtle"
-										color="red"
-										onClick={() => setDestroying(item)}
-									>
-										<Trans>Delete permanently</Trans>
-									</Button>
-								)}
-							</Group>
-						)}
+						{itemActions(item, data.mode)}
 					</Group>
 				</Paper>
 			))}
 			{pages > 1 && (
 				<Pagination total={pages} value={page} onChange={setPage} />
 			)}
-			<ConfirmModal
-				opened={destroying !== null}
-				onClose={() => setDestroying(null)}
-				title={t`Delete permanently`}
-				message={
-					destroying?.type === "conversation" ? (
-						<>
-							<Trans>
-								{name}, its recording and its transcript will be deleted for
-								good. This cannot be undone.
-							</Trans>
-							{destroying.with_reports && (
-								<>
-									{" "}
-									<Trans>Reports that used it are deleted too.</Trans>
-								</>
-							)}
-						</>
-					) : (
+		</>
+	);
+
+	const confirm = (
+		<ConfirmModal
+			opened={destroying !== null}
+			onClose={() => setDestroying(null)}
+			title={t`Delete permanently`}
+			message={
+				destroying?.type === "conversation" ? (
+					<>
 						<Trans>
-							{name} and everything in it will be deleted for good. This cannot
-							be undone.
+							{name}, its recording and its transcript will be deleted for good.
+							This cannot be undone.
 						</Trans>
-					)
-				}
-				confirmLabel={<Trans>Delete permanently</Trans>}
-				confirmColor="red"
-				loading={destroy.isPending}
-				onConfirm={() => destroying && destroy.mutate(destroying)}
-				data-testid="destroy-now-modal"
-			/>
+						{destroying.with_reports && (
+							<>
+								{" "}
+								<Trans>Reports that used it are deleted too.</Trans>
+							</>
+						)}
+					</>
+				) : (
+					<Trans>
+						{name} and everything in it will be deleted for good. This cannot be
+						undone.
+					</Trans>
+				)
+			}
+			confirmLabel={<Trans>Delete permanently</Trans>}
+			confirmColor="red"
+			loading={destroy.isPending}
+			onConfirm={() => destroying && destroy.mutate(destroying)}
+			data-testid="destroy-now-modal"
+		/>
+	);
+
+	if (organisation)
+		return (
+			<Section
+				title={<Trans>Deleted workspaces</Trans>}
+				data-testid="recently-deleted"
+			>
+				{state}
+				{list}
+				{confirm}
+			</Section>
+		);
+
+	return (
+		<Stack gap="sm" data-testid="recently-deleted">
+			<Title order={5}>
+				<Trans>Recently deleted</Trans>
+			</Title>
+			{state}
+			{list}
+			{confirm}
 		</Stack>
 	);
 };

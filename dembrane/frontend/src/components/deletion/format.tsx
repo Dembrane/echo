@@ -1,8 +1,13 @@
+import { i18n } from "@lingui/core";
 import { Trans } from "@lingui/react/macro";
-import { format } from "date-fns";
 import type { ObjectType } from "./api";
 
-export const formatDate = (iso: string) => format(new Date(iso), "PPp");
+/** A moment in the interface language. */
+export const formatDate = (iso: string) =>
+	new Intl.DateTimeFormat(i18n.locale || undefined, {
+		dateStyle: "medium",
+		timeStyle: "short",
+	}).format(new Date(iso));
 
 export const TypeName = ({ type }: { type: ObjectType }) =>
 	type === "conversation" ? (
