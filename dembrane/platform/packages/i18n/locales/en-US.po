@@ -1688,7 +1688,7 @@ msgstr "Start sign-in"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.sign_in_second_step_needed"
-msgstr "Sign in, waiting for two-step code"
+msgstr "Sign in, waiting for two-step verification code"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.sign_out"
@@ -1736,23 +1736,23 @@ msgstr "Request confirmation email"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.two_factor_setup"
-msgstr "Set up two-step sign-in"
+msgstr "Set up two-step verification"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.two_factor_enable"
-msgstr "Turn on two-step sign-in"
+msgstr "Turn on two-step verification"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.two_factor_disable"
-msgstr "Turn off two-step sign-in"
+msgstr "Turn off two-step verification"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.two_factor_check"
-msgstr "Enter two-step sign-in code"
+msgstr "Enter two-step verification code"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.two_factor_code_request"
-msgstr "Request two-step sign-in code"
+msgstr "Request two-step verification code"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.backup_codes_create"

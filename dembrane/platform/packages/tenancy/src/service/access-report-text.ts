@@ -18,7 +18,7 @@ const en = {
     "Invited by",
     "Ends",
     "Last sign-in",
-    "Two-step sign-in",
+    "Two-step verification",
   ],
   permissionColumns: {
     permission: "Permission",

@@ -32,7 +32,7 @@ test("English and Dutch have words for all of them, and no two actions share any
 });
 
 test("actions and objects are said in the reader's language", () => {
-  expect(actionLabels("nl-NL")("audit.export")).toBe("Auditlog exporteren");
+  expect(actionLabels("nl-NL")("audit.export")).toBe("Auditlogboek exporteren");
   expect(actionLabels(null)("transcript.view")).toBe("View transcript");
   expect(actionLabels(null)("POST /api/none")).toBe("POST /api/none");
   expect(objectLabels("nl")("conversation")).toBe("Gesprek");

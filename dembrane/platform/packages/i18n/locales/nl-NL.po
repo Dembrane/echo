@@ -1548,19 +1548,19 @@ msgstr "Token van agent intrekken"
 
 #. js-lingui-explicit-id
 msgid "audit.action.audit.retention_change"
-msgstr "Bewaartermijn van auditlog wijzigen"
+msgstr "Bewaartermijn van auditlogboek wijzigen"
 
 #. js-lingui-explicit-id
 msgid "audit.action.audit.hold_change"
-msgstr "Juridische bewaring van auditlog wijzigen"
+msgstr "Juridische bewaring van auditlogboek wijzigen"
 
 #. js-lingui-explicit-id
 msgid "audit.action.audit.export"
-msgstr "Auditlog exporteren"
+msgstr "Auditlogboek exporteren"
 
 #. js-lingui-explicit-id
 msgid "audit.action.audit.purge"
-msgstr "Verlopen regels uit auditlog verwijderen"
+msgstr "Verlopen regels uit auditlogboek verwijderen"
 
 #. js-lingui-explicit-id
 msgid "audit.action.workspace.create"
