@@ -117,6 +117,7 @@ run("demos made in echo", () => {
         // The popcorn run's request id lands in a uuid column.
         expect(runId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
         extracted.push(loopId);
+        if (extractStatus === "ok") await readPhrases(loopId);
         return extractStatus;
       },
       demo: w.deps.settings.demo as DemoBuildDeps["demo"],
@@ -126,6 +127,34 @@ run("demos made in echo", () => {
     await w?.close();
     await dropDatabase(DB);
   });
+
+  /** What the popcorn read leaves: one phrase of a receipt kind per conversation. */
+  const readPhrases = async (loopId: string) => {
+    const [loop] = await w.db
+      .select()
+      .from(schema.agent_loop)
+      .where(eq(schema.agent_loop.id, loopId));
+    const convs = await w.db
+      .select({ id: schema.conversation.id })
+      .from(schema.conversation)
+      .where(eq(schema.conversation.project_id, loop?.project_id as string));
+    const state = (loop?.popcorn_state ?? {}) as Record<string, unknown>;
+    await w.db
+      .update(schema.agent_loop)
+      .set({
+        popcorn_state: {
+          ...state,
+          quotes: convs.map((c, i) => ({ id: `q${i + 1}`, transcript: c.id, text: "Een zin." })),
+          conversations: Object.fromEntries(
+            convs.map((c, i) => [
+              c.id,
+              { items: [{ id: "1", phrase: "Meer bankjes", kind: "need", quoteId: `q${i + 1}` }] },
+            ]),
+          ),
+        },
+      })
+      .where(eq(schema.agent_loop.id, loopId));
+  };
 
   const start = async (over: Record<string, unknown> = {}) => {
     const r = await call(w, "POST", "/api/v2/admin/accounts/demos", "staff", {
@@ -300,6 +329,24 @@ run("demos made in echo", () => {
     expect((demo as Record<string, unknown>).continue_url).toBeUndefined();
     // Extract: the normal popcorn read ran for the session.
     expect(extracted).toContain(loop?.id as string);
+    // Its phrases are approved receipts, and Verify and the shared map are on: the project's
+    // Popcorn map shows them.
+    expect(proj?.is_verify_enabled).toBe(true);
+    expect(proj?.is_get_reply_cross_pollination_enabled).toBe(true);
+    expect(proj?.receipt_template).toMatchObject({ popcorns: { on: true } });
+    const receipts = await w.db
+      .select()
+      .from(schema.conversation_artifact)
+      .where(
+        and(
+          eq(schema.conversation_artifact.key, "receipt"),
+          isNotNull(schema.conversation_artifact.approved_at),
+        ),
+      );
+    expect(
+      receipts.filter((r) => conversations.some((c) => c.id === r.conversation_id)),
+    ).toHaveLength(8);
+    expect(receipts[0]?.content).toContain("- **Behoefte:** Meer bankjes");
     // A draft: the public link exists and is not live.
     expect(view.links.public[0]?.live).toBe(false);
     const [config] = await w.db

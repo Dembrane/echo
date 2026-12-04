@@ -5,6 +5,7 @@ const selfServe = {
 	createdWorkspaceId: "w1",
 	hasLegacyProjects: false,
 	isInvited: false,
+	receiptPending: false,
 	startedWithInvites: false,
 };
 
@@ -30,5 +31,28 @@ describe("where onboarding ends", () => {
 		expect(postOnboardingPath({ ...selfServe, hasLegacyProjects: true })).toBe(
 			"/o",
 		);
+	});
+
+	describe("with a receipt waiting", () => {
+		it("goes to Create project in the workspace just made", () => {
+			expect(
+				postOnboardingPath({
+					...selfServe,
+					hasLegacyProjects: true,
+					receiptPending: true,
+				}),
+			).toBe("/w/w1/projects/new");
+		});
+
+		it("goes to Create project in the person's own workspace when none was made", () => {
+			expect(
+				postOnboardingPath({
+					...selfServe,
+					createdWorkspaceId: null,
+					isInvited: true,
+					receiptPending: true,
+				}),
+			).toBe("/projects/new");
+		});
 	});
 });

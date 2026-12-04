@@ -405,6 +405,10 @@ msgstr "Eén gesprek"
 msgid "One recording at a time"
 msgstr "Eén opname tegelijk"
 
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx:63
+msgid "Open the receipt"
+msgstr "Open het overzicht"
+
 #: src/components/project/templates/projectTemplates.ts:341
 #~ msgid "Opens on the upload page"
 #~ msgstr "Opent op de uploadpagina"
@@ -416,6 +420,10 @@ msgstr "Eén opname tegelijk"
 #: src/components/project/templates/projectTemplates.ts:156
 msgid "Parallel sessions"
 msgstr "Parallelle sessies"
+
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx:47
+msgid "Pick a template; the receipt goes into the project context."
+msgstr "Kies een sjabloon; het overzicht komt in de projectcontext."
 
 #: src/components/project/templates/TemplateChooser/TemplateChooser.tsx:52
 msgid "Pick the closest fit and dembrane sets the project up for it, with a host script for the room. You can change every setting later."
@@ -501,6 +509,22 @@ msgstr "Sessienaam"
 msgid "Start from a template"
 msgstr "Begin met een sjabloon"
 
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx:72
+msgid "Start without it"
+msgstr "Start zonder overzicht"
+
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx:7
+msgid "Started from this receipt"
+msgstr "Gestart vanuit dit overzicht"
+
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx:42
+msgid "Starting from your receipt: {title}."
+msgstr "Je start vanuit je overzicht: {title}."
+
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx:44
+msgid "Starting from your receipt."
+msgstr "Je start vanuit je overzicht."
+
 #: src/components/project/templates/FlowProgress/FlowProgress.tsx:21
 #~ msgid "Step {shown} of {total}"
 #~ msgstr "Stap {shown} van {total}"
@@ -532,6 +556,14 @@ msgstr "De basis"
 #: src/components/project/templates/projectTemplates.ts:312
 #~ msgid "The group checks the summary together"
 #~ msgstr "De groep checkt de samenvatting samen"
+
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx:34
+msgid "The receipt could not be loaded. You can still create the project."
+msgstr "Het overzicht kon niet worden geladen. Je kunt het project toch aanmaken."
+
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx:51
+msgid "The receipt is in the project context."
+msgstr "Het overzicht staat in de projectcontext."
 
 #: src/components/project/templates/TemplateChooser/TemplateChooser.tsx:72
 #~ msgid "The templates did not load. You can still start blank and set it up yourself."

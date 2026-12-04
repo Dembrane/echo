@@ -132,16 +132,10 @@ const Stamp = ({
 			) : (
 				<Trans id="participant.receipt.action.looks_right">Looks right</Trans>
 			)
-		) : intent === "left" ? (
-			popcorn ? (
-				<Trans id="participant.receipt.action.leave_out">Leave out</Trans>
-			) : (
-				<Trans id="participant.receipt.action.skip">Skip</Trans>
-			)
-		) : intent === "up" ? (
-			<Trans id="participant.receipt.action.revise">Revise</Trans>
+		) : popcorn ? (
+			<Trans id="participant.receipt.action.leave_out">Leave out</Trans>
 		) : (
-			t`Edit`
+			<Trans id="participant.receipt.action.skip">Skip</Trans>
 		)}
 	</Text>
 );
@@ -173,7 +167,7 @@ const SummaryDiff = ({ before, after }: { before: string; after: string }) => (
 	</Stack>
 );
 
-/** A line on the card about the last Revise, with its icon. */
+/** A line on the card about the last Rewrite this, with its icon. */
 const CardNote = ({
 	icon: NoteIcon,
 	children,
@@ -201,9 +195,9 @@ const Wording = ({ item }: { item: ReceiptItemView }) => {
 				<Stack gap="sm">
 					{item.rows.some((row) => !row.value) && (
 						<Text size="md">
-							<Trans id="participant.receipt.card.who_nudge">
+							<Trans id="participant.receipt.card.who_nudge_rewrite">
 								Tell us out loud if you want to add or change any of these, then
-								tap Revise.
+								tap Rewrite this.
 							</Trans>
 						</Text>
 					)}
@@ -321,14 +315,42 @@ export const EditFields = ({
 export interface CardMoves {
 	onLeft: () => void;
 	onRight: () => void;
-	onUp: () => void;
-	onDown: () => void;
 }
 
 /**
+ * What the Summary left out of what was said, under it: anyone who wants one of these in
+ * can say so and rewrite the card.
+ */
+const LeftOut = ({ items }: { items: string[] }) => (
+	<Stack
+		gap="xs"
+		className={classes.leftOut}
+		{...testId("portal-receipt-left-out")}
+	>
+		<Text size="sm">
+			<Trans id="participant.receipt.card.left_out_label">
+				Also heard, not in the summary
+			</Trans>
+		</Text>
+		<Box component="ul" className={classes.leftOutList}>
+			{items.map((line, i) => (
+				<Text key={`${i}-${line}`} component="li" size="sm" c="dimmed">
+					{line}
+				</Text>
+			))}
+		</Box>
+		<Text size="sm" c="dimmed">
+			<Trans id="participant.receipt.card.left_out_hint">
+				Want any of these kept? Say it out loud and tap Rewrite this.
+			</Trans>
+		</Text>
+	</Stack>
+);
+
+/**
  * One card on the deck's stage: the open card, its inline editor while a draft is open,
- * and the four gestures. The actions themselves are in the Dock (ReceiptDock.tsx); the
- * gestures call the same handlers.
+ * and the swipes left and right. The actions themselves are in the Dock (ReceiptDock.tsx);
+ * the swipes call the same handlers.
  */
 export const ReceiptCard = ({
 	item,
@@ -337,7 +359,6 @@ export const ReceiptCard = ({
 	onDraft,
 	canRevise,
 	reviseHint,
-	canVertical,
 	demo,
 	moves,
 }: {
@@ -348,21 +369,15 @@ export const ReceiptCard = ({
 	onDraft: (draft: Draft) => void;
 	/** False shows "Recording is paused". */
 	canRevise: boolean;
-	/** The tap guard held Revise back. */
+	/** The tap guard held Rewrite this back. */
 	reviseHint: boolean;
-	/** The stage does not scroll: vertical gestures are the card's. */
-	canVertical: boolean;
-	/** Play the four-way demo once. */
+	/** Play the swipe demo once. */
 	demo: boolean;
 	moves: CardMoves;
 }) => {
 	const ref = useRef<HTMLDivElement>(null);
 	const editing = draft !== null;
-	const intent = useCardGestures(ref, {
-		canVertical,
-		enabled: !editing,
-		...moves,
-	});
+	const intent = useCardGestures(ref, { enabled: !editing, ...moves });
 	const isPopcorn = item.block === "popcorn";
 	const revised =
 		item.last_source === "voice_revise" &&
@@ -379,6 +394,13 @@ export const ReceiptCard = ({
 		canRevise &&
 		!reviseHint &&
 		note === null;
+	// Track 1 adds left_out to the Summary; read it safely until then.
+	const leftOut: string[] =
+		item.block === "summary" &&
+		"left_out" in item &&
+		Array.isArray(item.left_out)
+			? item.left_out.filter((l): l is string => typeof l === "string" && !!l)
+			: [];
 
 	let body: ReactNode = <Wording item={item} />;
 	if (inlineDiff && !clean)
@@ -389,11 +411,10 @@ export const ReceiptCard = ({
 	return (
 		<Stack gap="md" className="flex-1">
 			{guide && (
-				// One wording whatever the stage's height: Revise and a swipe right always work.
 				<Text size="md" c="dimmed" {...testId("portal-receipt-card-guide")}>
-					<Trans id="participant.receipt.card.guide">
+					<Trans id="participant.receipt.card.guide_rewrite">
 						Read this aloud together. If something should change, say it and tap
-						Revise. If it looks right, swipe right.
+						Rewrite this. If it looks right, swipe right.
 					</Trans>
 				</Text>
 			)}
@@ -407,7 +428,8 @@ export const ReceiptCard = ({
 				py={isPopcorn ? "lg" : "sm"}
 				style={{
 					...RULE,
-					touchAction: editing ? "auto" : canVertical ? "none" : "pan-y",
+					// The stage scrolls; only a sideways drag is the card's.
+					touchAction: editing ? "auto" : "pan-y",
 				}}
 				// The demo stops the moment the card is touched.
 				onPointerDown={(e) => e.currentTarget.classList.remove(classes.demo)}
@@ -454,6 +476,7 @@ export const ReceiptCard = ({
 						)}
 					</Group>
 					{body}
+					{leftOut.length > 0 && !editing && <LeftOut items={leftOut} />}
 					{before && !editing && item.block !== "summary" && (
 						<Text size="sm" c="dimmed">
 							<Trans id="participant.receipt.card.previously">
@@ -466,8 +489,9 @@ export const ReceiptCard = ({
 					)}
 					{note === "no_feedback" && !editing && (
 						<CardNote icon={InfoIcon} id="portal-receipt-note-no-change">
-							<Trans id="participant.receipt.card.no_change_heard">
-								No change heard yet. Say what should change, then tap Revise.
+							<Trans id="participant.receipt.card.no_change_heard_rewrite">
+								No change heard yet. Say what should change, then tap Rewrite
+								this.
 							</Trans>
 						</CardNote>
 					)}
@@ -476,9 +500,9 @@ export const ReceiptCard = ({
 							icon={WarningCircleIcon}
 							id="portal-receipt-note-revise-failed"
 						>
-							<Trans id="participant.receipt.card.revise_failed_now">
-								Could not update this card just now. Try Revise again, or tap
-								Edit.
+							<Trans id="participant.receipt.card.rewrite_failed_now">
+								Could not update this card just now. Tap Rewrite this again, or
+								tap Edit.
 							</Trans>
 						</CardNote>
 					)}
@@ -488,8 +512,8 @@ export const ReceiptCard = ({
 			<Stack gap="xs" aria-live="polite">
 				{reviseHint && (
 					<Text size="sm" c="dimmed">
-						<Trans id="participant.receipt.card.say_it">
-							Say out loud what should change, then tap Revise.
+						<Trans id="participant.receipt.card.say_it_rewrite">
+							Say out loud what should change, then tap Rewrite this.
 						</Trans>
 					</Text>
 				)}

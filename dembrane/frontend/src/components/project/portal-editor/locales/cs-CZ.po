@@ -168,7 +168,7 @@ msgstr "Karty ke kontrole"
 #~ msgid "Change the key terms in the project brief"
 #~ msgstr "Upravit klíčové pojmy v zadání projektu"
 
-#: src/components/project/brief/ProjectBriefRoute.tsx:74
+#: src/components/project/brief/ProjectBriefRoute.tsx:76
 msgid "Change the privacy settings in the portal editor"
 msgstr "Upravit nastavení soukromí v editoru portálu"
 
@@ -281,7 +281,7 @@ msgid "English"
 msgstr "English"
 
 #: src/components/project/portal-editor/PortalEditorRoute.tsx:59
-#: src/components/project/brief/ProjectBriefRoute.tsx:83
+#: src/components/project/brief/ProjectBriefRoute.tsx:89
 #: src/components/project/advanced/ProjectAdvancedRoute.tsx:74
 msgid "Error loading project"
 msgstr "Error loading project"
@@ -527,6 +527,10 @@ msgstr "Jedna ukázka nemůže ukázat, co Explore bere z jiných rozhovorů."
 msgid "Only workspace admins can manage project automation."
 msgstr "Automatizaci projektů mohou spravovat pouze správci pracovního prostoru."
 
+#: src/components/project/brief/ReceiptOriginLink.tsx:39
+msgid "Open the receipt"
+msgstr "Otevřít stvrzenku"
+
 #: src/components/project/portal-editor/sections/about.tsx:101
 #~ msgid "Optional field on the start page"
 #~ msgstr "Optional field on the start page"
@@ -588,7 +592,7 @@ msgstr "Soukromí"
 msgid "Privacy card"
 msgstr "Karta soukromí"
 
-#: src/components/project/brief/ProjectBriefRoute.tsx:60
+#: src/components/project/brief/ProjectBriefRoute.tsx:62
 msgid "Project brief"
 msgstr "Zadání projektu"
 
@@ -775,6 +779,10 @@ msgstr "This page is shown after the participant has completed the conversation.
 msgid "This page is shown to participants when they start a conversation after they successfully complete the tutorial."
 msgstr "This page is shown to participants when they start a conversation after they successfully complete the tutorial."
 
+#: src/components/project/brief/ReceiptOriginLink.tsx:30
+msgid "This project started from a receipt."
+msgstr "Tento projekt vznikl ze stvrzenky."
+
 #: src/components/project/portal-editor/sections/explore.tsx:174
 msgid "This prompt guides how the AI responds to participants. Customize it to shape the type of feedback or engagement you want to encourage."
 msgstr "This prompt guides how the AI responds to participants. Customize it to shape the type of feedback or engagement you want to encourage."
@@ -866,7 +874,7 @@ msgstr "Na co se pole ptá"
 msgid "What the start screen asks, and how conversations get their titles."
 msgstr "Na co se ptá úvodní obrazovka a jak rozhovory dostávají názvy."
 
-#: src/components/project/brief/ProjectBriefRoute.tsx:63
+#: src/components/project/brief/ProjectBriefRoute.tsx:65
 msgid "What this project is about. dembrane reads it for transcripts, summaries, chats and reports."
 msgstr "O čem tento projekt je. dembrane to čte pro přepisy, shrnutí, chaty a zprávy."
 

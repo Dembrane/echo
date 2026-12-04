@@ -1,0 +1,121 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-03 20:08+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: uk-UA\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Plural-Forms: \n"
+
+#: src/portal/components/map/PopcornMap.tsx:563
+#~ msgid "Back"
+#~ msgstr "Назад"
+
+#: src/portal/components/map/PopcornMap.tsx:89
+msgid "Back to receipt"
+msgstr "Назад до квитанції"
+
+#: src/portal/components/map/PopcornMap.tsx:257
+msgid "Here you can see this receipt's contributions and how they relate to others."
+msgstr "Тут ви можете бачити внески з цієї квитанції та їхній зв'язок з іншими."
+
+#: src/portal/components/map/PopcornMap.tsx:242
+msgid "Here you can see your contributions and how they relate to each other."
+msgstr "Тут ви можете бачити ваші внески та їхній зв'язок між собою."
+
+#: src/portal/components/map/PopcornMap.tsx:253
+msgid "Here you can see your contributions and how they relate to others."
+msgstr "Тут ви можете бачити ваші внески та їхній зв'язок з іншими."
+
+#: src/portal/components/map/PopcornMap.tsx:557
+msgid "Next"
+msgstr "Далі"
+
+#: src/portal/components/map/PopcornMap.tsx:218
+msgid "No Popcorns on this map yet."
+msgstr "На цій мапі ще немає Popcorns."
+
+#: src/portal/components/map/PopcornMap.tsx:406
+#~ msgid "Pinch to zoom and drag to look around. Zoom in on a Popcorn to read its quote."
+#~ msgstr "Зведіть пальці для масштабування та перетягуйте для огляду. Наблизьте Popcorn, щоб прочитати цитату."
+
+#: src/portal/components/map/PopcornMap.tsx:431
+msgid "Popcorn map"
+msgstr "Мапа Popcorn"
+
+#: src/portal/components/map/PopcornMap.tsx:141
+msgid "Record another"
+msgstr "Записати ще"
+
+#: src/portal/components/map/PopcornMap.tsx:141
+msgid "Record your own"
+msgstr "Записати власний"
+
+#: src/portal/components/map/PopcornMap.tsx:567
+msgid "See everyone"
+msgstr "Побачити всіх"
+
+#: src/portal/components/map/MapEntry.tsx:35
+msgid "See the map"
+msgstr "Переглянути мапу"
+
+#: src/portal/components/map/PopcornMap.tsx:530
+msgid "Show the whole map"
+msgstr "Показати всю мапу"
+
+#: src/portal/components/map/PopcornMap.tsx:421
+msgid "Showing the 300 newest Popcorns."
+msgstr "Показано 300 найновіших Popcorns."
+
+#: src/portal/components/map/PopcornMap.tsx:128
+#: src/portal/components/map/MapEntry.tsx:82
+#~ msgid "Start a dembrane project from this receipt"
+#~ msgstr "Створити проєкт dembrane на основі цієї квитанції"
+
+#: src/portal/components/map/PopcornMap.tsx:126
+#~ msgid "Start a dembrane project from your contribution"
+#~ msgstr "Створити проєкт dembrane на основі вашого внеску"
+
+#: src/portal/components/map/MapEntry.tsx:80
+#~ msgid "Start a dembrane project from your receipt"
+#~ msgstr "Створити проєкт dembrane на основі вашої квитанції"
+
+#. js-lingui-explicit-id
+#: src/portal/components/map/PopcornMap.tsx:128
+#: src/portal/components/map/MapEntry.tsx:79
+msgid "portal.map.start_own_project"
+msgstr "Розпочати власний проєкт"
+
+#: src/portal/components/map/PopcornMap.tsx:413
+msgid "This is everyone in the room so far. Pinch and pan to explore, or start your own."
+msgstr "Ось усі, хто зараз у кімнаті. Зведіть пальці та гортайте, щоб досліджувати, або розпочніть власний."
+
+#: src/portal/components/map/PopcornMap.tsx:202
+msgid "This map is not available."
+msgstr "Ця мапа недоступна."
+
+#: src/portal/components/map/PopcornMap.tsx:248
+msgid "You are the first on this map. Others appear here as they add theirs."
+msgstr "Ви перші на цій мапі. Інші з'являться тут, коли додадуть свої внески."
+
+#: src/portal/components/map/PopcornMap.tsx:542
+msgid "yours"
+msgstr "ваші"
+
+#: src/portal/components/map/PopcornMap.tsx:512
+msgid "Zoom in"
+msgstr "Наблизити"
+
+#: src/portal/components/map/PopcornMap.tsx:408
+msgid "Zoom in further for the quote and date, or pan around your neighbours."
+msgstr "Наблизьте ще більше, щоб побачити цитату й дату, або роздивіться довкола сусідів."
+
+#: src/portal/components/map/PopcornMap.tsx:521
+msgid "Zoom out"
+msgstr "Віддалити"

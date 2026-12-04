@@ -405,6 +405,10 @@ msgstr "Ein Gespräch"
 msgid "One recording at a time"
 msgstr "Jeweils eine Aufnahme"
 
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx:63
+msgid "Open the receipt"
+msgstr "Beleg öffnen"
+
 #: src/components/project/templates/projectTemplates.ts:341
 #~ msgid "Opens on the upload page"
 #~ msgstr "Öffnet sich auf der Upload-Seite"
@@ -416,6 +420,10 @@ msgstr "Jeweils eine Aufnahme"
 #: src/components/project/templates/projectTemplates.ts:156
 msgid "Parallel sessions"
 msgstr "Parallele Sessions"
+
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx:47
+msgid "Pick a template; the receipt goes into the project context."
+msgstr "Wählen Sie eine Vorlage; der Beleg wird in den Projektkontext übernommen."
 
 #: src/components/project/templates/TemplateChooser/TemplateChooser.tsx:52
 msgid "Pick the closest fit and dembrane sets the project up for it, with a host script for the room. You can change every setting later."
@@ -501,6 +509,22 @@ msgstr "Sitzungsname"
 msgid "Start from a template"
 msgstr "Starte mit einer Vorlage"
 
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx:72
+msgid "Start without it"
+msgstr "Ohne Beleg starten"
+
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx:7
+msgid "Started from this receipt"
+msgstr "Von diesem Beleg gestartet"
+
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx:42
+msgid "Starting from your receipt: {title}."
+msgstr "Start mit Ihrem Beleg: {title}."
+
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx:44
+msgid "Starting from your receipt."
+msgstr "Start mit Ihrem Beleg."
+
 #: src/components/project/templates/FlowProgress/FlowProgress.tsx:21
 #~ msgid "Step {shown} of {total}"
 #~ msgstr "Schritt {shown} von {total}"
@@ -532,6 +556,14 @@ msgstr "Das Wichtigste"
 #: src/components/project/templates/projectTemplates.ts:312
 #~ msgid "The group checks the summary together"
 #~ msgstr "Die Gruppe prüft die Zusammenfassung gemeinsam"
+
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx:34
+msgid "The receipt could not be loaded. You can still create the project."
+msgstr "Der Beleg konnte nicht geladen werden. Sie können das Projekt trotzdem erstellen."
+
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx:51
+msgid "The receipt is in the project context."
+msgstr "Der Beleg befindet sich im Projektkontext."
 
 #: src/components/project/templates/TemplateChooser/TemplateChooser.tsx:72
 #~ msgid "The templates did not load. You can still start blank and set it up yourself."

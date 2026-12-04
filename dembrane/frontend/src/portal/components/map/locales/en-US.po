@@ -1,0 +1,121 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-03 20:08+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en-US\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Plural-Forms: \n"
+
+#: src/portal/components/map/PopcornMap.tsx:563
+#~ msgid "Back"
+#~ msgstr "Back"
+
+#: src/portal/components/map/PopcornMap.tsx:89
+msgid "Back to receipt"
+msgstr "Back to receipt"
+
+#: src/portal/components/map/PopcornMap.tsx:257
+msgid "Here you can see this receipt's contributions and how they relate to others."
+msgstr "Here you can see this receipt's contributions and how they relate to others."
+
+#: src/portal/components/map/PopcornMap.tsx:242
+msgid "Here you can see your contributions and how they relate to each other."
+msgstr "Here you can see your contributions and how they relate to each other."
+
+#: src/portal/components/map/PopcornMap.tsx:253
+msgid "Here you can see your contributions and how they relate to others."
+msgstr "Here you can see your contributions and how they relate to others."
+
+#: src/portal/components/map/PopcornMap.tsx:557
+msgid "Next"
+msgstr "Next"
+
+#: src/portal/components/map/PopcornMap.tsx:218
+msgid "No Popcorns on this map yet."
+msgstr "No Popcorns on this map yet."
+
+#: src/portal/components/map/PopcornMap.tsx:406
+#~ msgid "Pinch to zoom and drag to look around. Zoom in on a Popcorn to read its quote."
+#~ msgstr "Pinch to zoom and drag to look around. Zoom in on a Popcorn to read its quote."
+
+#: src/portal/components/map/PopcornMap.tsx:431
+msgid "Popcorn map"
+msgstr "Popcorn map"
+
+#: src/portal/components/map/PopcornMap.tsx:141
+msgid "Record another"
+msgstr "Record another"
+
+#: src/portal/components/map/PopcornMap.tsx:141
+msgid "Record your own"
+msgstr "Record your own"
+
+#: src/portal/components/map/PopcornMap.tsx:567
+msgid "See everyone"
+msgstr "See everyone"
+
+#: src/portal/components/map/MapEntry.tsx:35
+msgid "See the map"
+msgstr "See the map"
+
+#: src/portal/components/map/PopcornMap.tsx:530
+msgid "Show the whole map"
+msgstr "Show the whole map"
+
+#: src/portal/components/map/PopcornMap.tsx:421
+msgid "Showing the 300 newest Popcorns."
+msgstr "Showing the 300 newest Popcorns."
+
+#: src/portal/components/map/PopcornMap.tsx:128
+#: src/portal/components/map/MapEntry.tsx:82
+#~ msgid "Start a dembrane project from this receipt"
+#~ msgstr "Start a dembrane project from this receipt"
+
+#: src/portal/components/map/PopcornMap.tsx:126
+#~ msgid "Start a dembrane project from your contribution"
+#~ msgstr "Start a dembrane project from your contribution"
+
+#: src/portal/components/map/MapEntry.tsx:80
+#~ msgid "Start a dembrane project from your receipt"
+#~ msgstr "Start a dembrane project from your receipt"
+
+#. js-lingui-explicit-id
+#: src/portal/components/map/PopcornMap.tsx:128
+#: src/portal/components/map/MapEntry.tsx:79
+msgid "portal.map.start_own_project"
+msgstr "Start your own project"
+
+#: src/portal/components/map/PopcornMap.tsx:413
+msgid "This is everyone in the room so far. Pinch and pan to explore, or start your own."
+msgstr "This is everyone in the room so far. Pinch and pan to explore, or start your own."
+
+#: src/portal/components/map/PopcornMap.tsx:202
+msgid "This map is not available."
+msgstr "This map is not available."
+
+#: src/portal/components/map/PopcornMap.tsx:248
+msgid "You are the first on this map. Others appear here as they add theirs."
+msgstr "You are the first on this map. Others appear here as they add theirs."
+
+#: src/portal/components/map/PopcornMap.tsx:542
+msgid "yours"
+msgstr "yours"
+
+#: src/portal/components/map/PopcornMap.tsx:512
+msgid "Zoom in"
+msgstr "Zoom in"
+
+#: src/portal/components/map/PopcornMap.tsx:408
+msgid "Zoom in further for the quote and date, or pan around your neighbours."
+msgstr "Zoom in further for the quote and date, or pan around your neighbours."
+
+#: src/portal/components/map/PopcornMap.tsx:521
+msgid "Zoom out"
+msgstr "Zoom out"

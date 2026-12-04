@@ -247,6 +247,21 @@ describe("typed edits", () => {
     expect(JSON.stringify(s.row())).not.toContain("Jan");
   });
 
+  test("a typed summary edit keeps the left-out points", async () => {
+    const s = setup();
+    s.stored().items[1] = newSummaryItem(
+      "summary",
+      "",
+      "Summary",
+      "Six benches.",
+      "ai_fast",
+      T0.toISOString(),
+      ["Parking"],
+    );
+    await editItem(s.ctx, CONVERSATION, "summary", { ...body, text: "Seven benches." });
+    expect(s.stored().items[1]).toMatchObject({ text: "Seven benches.", left_out: ["Parking"] });
+  });
+
   test("a popcorn phrase is collapsed and cut, never refused for length", async () => {
     const s = setup();
     const long = `Shade   ${"and more words ".repeat(20)}`;

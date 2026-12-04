@@ -19,6 +19,7 @@ import {
   type PlanEntry,
   POPCORN_MAX,
   type PopcornItem,
+  parseSummaryOutput,
   RECEIPT_KINDS,
   type Receipt,
   type ReceiptItem,
@@ -411,6 +412,59 @@ describe("the composed summary", () => {
       ["summary:agreements", "Agreements"],
       ["summary:actions", "Actions"],
     ]);
+  });
+});
+
+describe("left-out points on the summary", () => {
+  test("parseSummaryOutput splits the list from the points below the mark", () => {
+    expect(
+      parseSummaryOutput(
+        "```markdown\n- A\n- B\n---LEFT_OUT---\n- Parking\n* parking\n1. Dogs  on  leads\n\n```",
+      ),
+    ).toEqual({ text: "- A\n- B", leftOut: ["Parking", "Dogs on leads"] });
+  });
+
+  test("without the mark the whole answer is the list", () =>
+    expect(parseSummaryOutput("```\n- A\n```")).toEqual({ text: "- A", leftOut: [] }));
+
+  test("a mark with nothing below it leaves nothing out; at most five points", () => {
+    expect(parseSummaryOutput("- A\n--- LEFT_OUT ---")).toEqual({ text: "- A", leftOut: [] });
+    const many = ["1", "2", "3", "4", "5", "6"].map((n) => `- P${n}`).join("\n");
+    expect(parseSummaryOutput(`- A\n---LEFT_OUT---\n${many}`).leftOut).toHaveLength(5);
+  });
+
+  test("they are in the view but never in the approved markdown or a share", () => {
+    const item = newSummaryItem("summary", "", "Summary", "- A", "ai_fast", T0, ["Parking"]);
+    expect(item.left_out).toEqual(["Parking"]);
+    expect(item.history[0]?.snapshot).toEqual({ text: "- A", left_out: ["Parking"] });
+    const receipt = receiptOf([{ ...item, status: "approved" }], {
+      plan: resolvePlan(DEFAULT_RECEIPT_TEMPLATE),
+    });
+    expect(renderReceipt(receipt, t)).toBe("## Summary\n\n- A");
+    const view = toView(
+      receipt,
+      { artifactId: "a", conversationId: "c", landscapeStatus: null },
+      NOW,
+    );
+    expect(view.items[0]).toMatchObject({ left_out: ["Parking"] });
+    const shared = toSharedView(receipt, { approvedAt: null }, { language: "en" }, t);
+    expect(JSON.stringify(shared)).not.toContain("Parking");
+  });
+
+  test("a version without them clears them; one with other points replaces them", () => {
+    const item = newSummaryItem("summary", "", "Summary", "- A", "ai_fast", T0, ["Parking"]);
+    const moved = applyVersion(item, "voice_revise", { text: "- A\n- Parking" }, T1);
+    expect("left_out" in moved).toBe(false);
+    const other = applyVersion(item, "ai_fast", { text: "- A", left_out: ["Dogs"] }, T1);
+    expect(other.left_out).toEqual(["Dogs"]);
+    // Only the points changed: still a new version.
+    expect(other.rev).toBe(2);
+  });
+
+  test("a summary without them is stored as before", () => {
+    const item = newSummaryItem("summary", "", "Summary", "- A", "ai_fast", T0);
+    expect("left_out" in item).toBe(false);
+    expect(item.history[0]?.snapshot).toEqual({ text: "- A" });
   });
 });
 

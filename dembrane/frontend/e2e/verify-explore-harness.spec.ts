@@ -109,8 +109,9 @@ for (const lang of ["en-US", "nl-NL"]) {
 	});
 }
 
-// The deck's compass row (Skip or Leave out, Revise and Edit, Looks right or Keep) stays on
-// one line, with no label cut off, on a phone in the languages with the longest words.
+// The deck's dock has two rows (Rewrite this and Edit; Skip or Leave out and Looks right or
+// Keep). Each row stays on one line, with no label cut off, on a phone in the languages with
+// the longest words.
 for (const lang of ["en-US", "nl-NL", "de-DE"]) {
 	for (const width of [360, 390, 430]) {
 		test(`compass row on one line at ${width}px, ${lang}`, async ({ page }) => {
@@ -120,25 +121,26 @@ for (const lang of ["en-US", "nl-NL", "de-DE"]) {
 				page.getByTestId("portal-receipt-card-summary"),
 			).toBeVisible();
 			const row = async (left: string, card: string) => {
-				const tops: number[] = [];
-				for (const id of [
-					left,
-					"portal-receipt-revise-button",
-					"portal-receipt-edit-button",
-					"portal-receipt-approve-button",
+				for (const ids of [
+					["portal-receipt-revise-button", "portal-receipt-edit-button"],
+					[left, "portal-receipt-approve-button"],
 				]) {
-					const button = page.getByTestId(id);
-					await expect(button).toBeVisible();
-					tops.push((await button.boundingBox())?.y ?? -1);
-					const clipped = await button.evaluate((b) =>
-						[b, ...b.querySelectorAll("*")].some(
-							// A visually hidden label is a 1px box on purpose.
-							(el) => el.clientWidth > 1 && el.scrollWidth > el.clientWidth + 1,
-						),
-					);
-					expect(clipped, `${id} is cut off`).toBe(false);
+					const tops: number[] = [];
+					for (const id of ids) {
+						const button = page.getByTestId(id);
+						await expect(button).toBeVisible();
+						tops.push((await button.boundingBox())?.y ?? -1);
+						const clipped = await button.evaluate((b) =>
+							[b, ...b.querySelectorAll("*")].some(
+								// A visually hidden label is a 1px box on purpose.
+								(el) =>
+									el.clientWidth > 1 && el.scrollWidth > el.clientWidth + 1,
+							),
+						);
+						expect(clipped, `${id} is cut off`).toBe(false);
+					}
+					expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(2);
 				}
-				expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(2);
 				expect(await noSideScroll(page)).toBe(true);
 				if (shots)
 					await page.screenshot({

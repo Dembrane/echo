@@ -424,6 +424,31 @@ run("the receipt routes", () => {
     });
   });
 
+  test("left-out points show on the summary card, stay out of content, and a rewrite moves one in", async () => {
+    const { conversation } = await seed();
+    await start(conversation);
+    script.summary = "- Six benches.\n---LEFT_OUT---\n- Parking near the school\n- Dogs on leads";
+    const v = await ok(generate(conversation, "summary"));
+    expect(v.items[0]).toMatchObject({
+      text: "- Six benches.",
+      left_out: ["Parking near the school", "Dogs on leads"],
+    });
+    await addChunk(conversation, { text: "Please add the parking point.", at: 160 });
+    script.revise = "- Six benches.\n- Parking near the school.\n---LEFT_OUT---\n- Dogs on leads";
+    const r = await ok(
+      revise(conversation, "summary", { card_shown_at: at(140), until: at(160), rev: 1 }),
+    );
+    const system = systemOf(calls.at(-1) as LanguageModelV4CallOptions);
+    expect(system).toContain("- Six benches.\n---LEFT_OUT---\n- Parking near the school");
+    expect(r.items[0]).toMatchObject({
+      text: "- Six benches.\n- Parking near the school.",
+      left_out: ["Dogs on leads"],
+      last_source: "voice_revise",
+    });
+    await ok(decide(conversation, "summary", "approved", 2));
+    expect((await stored(conversation)).content).not.toContain("Dogs");
+  });
+
   test("a receipt created before v2 writes each topic's summary with that topic alone", async () => {
     const { conversation } = await seed();
     await start(conversation);

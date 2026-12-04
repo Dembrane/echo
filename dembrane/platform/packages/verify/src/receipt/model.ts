@@ -36,6 +36,10 @@ export const HISTORY_MAX = 50;
 export const POPCORN_MAX_WORDS = 21;
 /** A failed upgrade is tried again until this many attempts were made for one fast pass. */
 export const UPGRADE_MAX_ATTEMPTS = 2;
+/** The line that ends a summary answer's list and starts its left-out points. */
+export const LEFT_OUT_MARK = "---LEFT_OUT---";
+/** Left-out points kept on a summary. */
+export const LEFT_OUT_MAX = 5;
 /** Approvals that unlock Finish on their own. */
 export const UNLOCK_APPROVALS = 3;
 /** Decided cards (approved or dropped) that unlock Finish once every block is written. */
@@ -56,6 +60,13 @@ export interface DemographicRow {
 export interface TextSnapshot {
   text: string;
 }
+/**
+ * A summary's wording. `left_out`: points heard but not in the summary, shown on the card
+ * for reference only; never rendered into the approved markdown. Absent when there are none.
+ */
+export interface SummarySnapshot extends TextSnapshot {
+  left_out?: string[];
+}
 export interface PopcornSnapshot {
   phrase: string;
   kind: ReceiptKind;
@@ -64,7 +75,7 @@ export interface PopcornSnapshot {
 export interface RowsSnapshot {
   rows: DemographicRow[];
 }
-export type Snapshot = TextSnapshot | PopcornSnapshot | RowsSnapshot;
+export type Snapshot = TextSnapshot | SummarySnapshot | PopcornSnapshot | RowsSnapshot;
 
 /** One version of an item. `history` is append-only, kept to HISTORY_MAX entries. */
 export interface ItemVersion<S> {
@@ -93,11 +104,12 @@ interface ItemBase<S> {
 }
 
 export type TitleItem = ItemBase<TextSnapshot> & { block: "title"; text: string };
-export type SummaryItem = ItemBase<TextSnapshot> & {
+export type SummaryItem = ItemBase<SummarySnapshot> & {
   block: "summary";
   topic_key: string;
   label: string;
   text: string;
+  left_out?: string[];
 };
 export type DemographicsItem = ItemBase<RowsSnapshot> & {
   block: "demographics";
@@ -229,8 +241,9 @@ export function cutAtWord(s: string, max: number): string {
 export function snapshotOf(item: ReceiptItem): Snapshot {
   switch (item.block) {
     case "title":
-    case "summary":
       return { text: item.text };
+    case "summary":
+      return summarySnapshot(item.text, item.left_out);
     case "demographics":
       return { rows: item.rows.map((r) => ({ key: r.key, label: r.label, value: r.value })) };
     case "popcorn":
@@ -238,8 +251,13 @@ export function snapshotOf(item: ReceiptItem): Snapshot {
   }
 }
 
+/** `{ text }`, with `left_out` only when it holds a point. */
+const summarySnapshot = (text: string, leftOut?: readonly string[]): SummarySnapshot =>
+  leftOut?.length ? { text, left_out: [...leftOut] } : { text };
+
 const canonical = (s: Snapshot): string => {
-  if ("text" in s) return JSON.stringify([s.text]);
+  if ("text" in s)
+    return JSON.stringify("left_out" in s && s.left_out?.length ? [s.text, s.left_out] : [s.text]);
   if ("rows" in s) return JSON.stringify(s.rows.map((r) => [r.key, r.label, r.value]));
   return JSON.stringify([s.phrase, s.kind, s.quote]);
 };
@@ -265,12 +283,17 @@ export function applyVersion<T extends ReceiptItem>(
   const history = [...item.history, entry];
   // The first version and the newest ones: typed edits never stop, the row stays bounded.
   if (history.length > HISTORY_MAX) history.splice(1, history.length - HISTORY_MAX);
-  return { ...item, ...clean, rev, history };
+  const next = { ...item, ...clean, rev, history };
+  // A summary version without left-out points clears the item's.
+  if (next.block === "summary" && !("left_out" in clean)) delete next.left_out;
+  return next;
 }
 
 /** Only the wording fields of the item's block; a snapshot of another block's shape throws. */
 function ownSnapshot(block: ReceiptItem["block"], s: Snapshot): Snapshot {
-  if ((block === "title" || block === "summary") && "text" in s) return { text: s.text };
+  if (block === "title" && "text" in s) return { text: s.text };
+  if (block === "summary" && "text" in s)
+    return summarySnapshot(s.text, "left_out" in s ? s.left_out : undefined);
   if (block === "demographics" && "rows" in s)
     return { rows: s.rows.map((r) => ({ key: r.key, label: r.label, value: r.value })) };
   if (block === "popcorn" && "phrase" in s)
@@ -305,14 +328,18 @@ export const newSummaryItem = (
   text: string,
   source: VersionSource,
   at: string,
-): SummaryItem => ({
-  id,
-  block: "summary",
-  topic_key: topicKey,
-  label,
-  text,
-  ...firstVersion(source, { text }, at),
-});
+  leftOut: readonly string[] = [],
+): SummaryItem => {
+  const snapshot = summarySnapshot(text, leftOut);
+  return {
+    id,
+    block: "summary",
+    topic_key: topicKey,
+    label,
+    ...snapshot,
+    ...firstVersion(source, snapshot, at),
+  };
+};
 
 export const newDemographicsItem = (
   rows: DemographicRow[],
@@ -499,6 +526,26 @@ function stripSurroundingQuotes(s: string): string {
 export function stripFence(text: string): string {
   const m = text.trim().match(/^```[a-zA-Z0-9_-]*[ \t]*\r?\n([\s\S]*?)\r?\n?```$/);
   return (m?.[1] ?? text).trim();
+}
+
+/**
+ * A summary answer split at its LEFT_OUT_MARK line: the list above it, and the points below
+ * it (bullets stripped, whitespace collapsed, repeats and fences skipped, at most
+ * LEFT_OUT_MAX). Without the mark, the whole answer is the list and nothing was left out.
+ */
+export function parseSummaryOutput(raw: string): { text: string; leftOut: string[] } {
+  const clean = stripFence(raw);
+  const mark = clean.match(/^[ \t]*-{3}[ \t]*LEFT[_ ]OUT[ \t]*-{3}[ \t]*$/im);
+  if (mark?.index === undefined) return { text: clean, leftOut: [] };
+  const seen = new Set<string>();
+  const leftOut: string[] = [];
+  for (const line of clean.slice(mark.index + mark[0].length).split("\n")) {
+    const point = collapse(line.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, ""));
+    if (!point || point.startsWith("```") || seen.has(point.toLowerCase())) continue;
+    seen.add(point.toLowerCase());
+    leftOut.push(point);
+  }
+  return { text: stripFence(clean.slice(0, mark.index)), leftOut: leftOut.slice(0, LEFT_OUT_MAX) };
 }
 
 /** A model's title as stored: plain text on one line, at most TITLE_MAX code points. */

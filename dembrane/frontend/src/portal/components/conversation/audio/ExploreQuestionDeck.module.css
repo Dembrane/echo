@@ -1,0 +1,54 @@
+/* The Explore deck. The question card follows a sideways drag and tints toward
+ * the rating it will give; vertical drags stay with the page scroll. The Dock's
+ * two rating buttons share one row and keep their words on one line. Tokens
+ * only. */
+
+.card {
+	margin-inline: calc(var(--mantine-spacing-sm) * -1);
+	padding-inline: var(--mantine-spacing-sm);
+	touch-action: pan-y;
+	transition:
+		transform 220ms ease-out,
+		background-color 120ms ease-out,
+		box-shadow 120ms ease-out;
+}
+
+.card[data-dragging] {
+	transition:
+		background-color 120ms ease-out,
+		box-shadow 120ms ease-out;
+	user-select: none;
+}
+
+.card[data-intent="good"] {
+	background-color: var(--app-success-tint);
+	box-shadow: inset -3px 0 0 var(--app-success);
+}
+
+.card[data-intent="bad"] {
+	background-color: var(--app-danger-tint);
+	box-shadow: inset 3px 0 0 var(--app-danger);
+}
+
+.decide {
+	display: grid;
+	gap: var(--mantine-spacing-xs);
+	grid-template-columns: 1fr 1fr;
+}
+
+.decide :global(.mantine-Button-root) {
+	padding-inline: 10px;
+	white-space: nowrap;
+}
+
+.decide :global(.mantine-Button-label) {
+	overflow: visible;
+}
+
+.bad :global(.mantine-Button-section) {
+	color: var(--app-danger);
+}
+
+.good :global(.mantine-Button-section) {
+	color: var(--app-success);
+}

@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { createModels, FakeCompleter, vertexCompleter } from "@dembrane/llm";
 import { withPayer } from "@dembrane/observability";
 import { author, research, researchMarkdown, withDisclosure } from "../src/demo/author";
-import { demoSlug } from "../src/demo/build";
+import { demoReceipts, demoSlug } from "../src/demo/build";
 import { fetchSite, type HttpGet, httpGet, pageText, siteLinks } from "../src/demo/fetch";
 import { demoBuild } from "../src/demo/job";
 import { PUBLISH_PROBLEM, publishRefusal } from "../src/demo/placement";
@@ -241,5 +241,58 @@ describe("publishing with the email on, refused", () => {
       "organisation_deleted",
       "organisation_missing",
     ]);
+  });
+});
+
+describe("a demo's receipts", () => {
+  const now = new Date("2026-12-04T10:00:00Z");
+  const state = {
+    quotes: [{ id: "q1", transcript: "c1", text: "We need more benches." }],
+    conversations: {
+      c1: {
+        items: [
+          { id: "1", phrase: "More benches along the river", kind: "need", quoteId: "q1" },
+          { id: "2", phrase: "Not classified yet" },
+          { id: "3", phrase: "Close the square on Sundays", kind: "idea", quoteId: "q9" },
+        ],
+      },
+      c2: { items: [] },
+    },
+  };
+
+  test("the read's phrases of a receipt kind, approved, titled by the conversation", () => {
+    const rows = demoReceipts(
+      state,
+      new Map([
+        ["c1", "Resident (synthetic)"],
+        ["c2", "Shop owner (synthetic)"],
+      ]),
+      "en",
+      now,
+    );
+    expect(rows).toHaveLength(1);
+    const [row] = rows;
+    expect(row?.conversation_id).toBe("c1");
+    expect(row?.approved_at).toBe(now.toISOString());
+    expect(row?.receipt.items.map((i) => [i.id, i.status])).toEqual([
+      ["title", "approved"],
+      ["p1", "approved"],
+      ["p2", "approved"],
+    ]);
+    expect(row?.receipt.items[1]).toMatchObject({
+      block: "popcorn",
+      kind: "need",
+      quote: "We need more benches.",
+      rev: 1,
+    });
+    expect(row?.receipt.items[2]).toMatchObject({ kind: "idea", quote: null });
+    expect(row?.receipt.next_popcorn).toBe(3);
+    expect(row?.content).toBe(
+      "# Resident (synthetic)\n\n## Popcorns\n\n- **Need:** More benches along the river\n- **Idea:** Close the square on Sundays",
+    );
+  });
+
+  test("an unread project gets none", () => {
+    expect(demoReceipts({}, new Map([["c1", "Resident"]]), "en", now)).toEqual([]);
   });
 });

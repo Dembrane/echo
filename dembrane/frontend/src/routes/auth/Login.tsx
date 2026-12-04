@@ -57,6 +57,7 @@ import {
 	sendSignInCode,
 	signOut,
 } from "@/lib/auth";
+import { takeReceiptRedirect } from "@/lib/receiptHandoff";
 import { testId } from "@/lib/testUtils";
 
 // const LoginWithProvider = ({
@@ -246,6 +247,12 @@ export const LoginRoute = () => {
 		const resolvedNext = resolveNextPath(next, wsList);
 		if (resolvedNext) {
 			navigate(resolvedNext);
+			return;
+		}
+
+		// A receipt handed over from the portal (/start/receipt) steers one sign-in.
+		if (takeReceiptRedirect()) {
+			navigate("/projects/new");
 			return;
 		}
 

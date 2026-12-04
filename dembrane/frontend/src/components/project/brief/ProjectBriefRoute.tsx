@@ -17,12 +17,14 @@ import { useWorkspace } from "@/hooks/useWorkspace";
 import { canUseChat, isReadOnlyRole } from "@/lib/roles";
 import { testId } from "@/lib/testUtils";
 import { ProjectKeyTermsSection } from "./ProjectKeyTermsSection";
+import { ReceiptOriginLink } from "./ReceiptOriginLink";
 
 /**
  * Project brief (ECHO-1060): what the project is about, on one calm page. Name and context,
  * goal, key terms, the analysis methodology and memory, each section saving itself as it
  * did on the old General page and in the portal editor. A line under the title leads to the
- * portal editor's Privacy page (ECHO-1062).
+ * portal editor's Privacy page (ECHO-1062), and, for a project started from a portal receipt,
+ * a button that opens that receipt.
  */
 export const ProjectBriefRoute = () => {
 	const { workspaceId, projectId } = useParams();
@@ -74,6 +76,10 @@ export const ProjectBriefRoute = () => {
 									{t`Change the privacy settings in the portal editor`}
 								</Anchor>
 							</Box>
+						)}
+						{/* The live context, not the memoised project: it follows an edit. */}
+						{ready && (
+							<ReceiptOriginLink context={projectQuery.data?.context} />
 						)}
 					</Stack>
 					{(projectQuery.isLoading || !ready) && <BeautifulLoading />}

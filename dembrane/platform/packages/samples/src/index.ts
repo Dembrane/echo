@@ -9,6 +9,12 @@ export {
   sampleOwner,
   seedBestPractices,
 } from "./best-practices";
+export {
+  FRONT_DOOR,
+  FRONT_DOOR_IDS,
+  type FrontDoorSummary,
+  seedFrontDoor,
+} from "./front-door";
 export { backfillBestPracticesJob, samplesApiJobs, seedBestPracticesJob } from "./jobs";
 export {
   MILLBROOK,

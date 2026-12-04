@@ -405,6 +405,10 @@ msgstr "Одна розмова"
 msgid "One recording at a time"
 msgstr "Один запис за раз"
 
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx:63
+msgid "Open the receipt"
+msgstr "Відкрити квитанцію"
+
 #: src/components/project/templates/projectTemplates.ts:341
 #~ msgid "Opens on the upload page"
 #~ msgstr "Відкривається на сторінці завантаження"
@@ -416,6 +420,10 @@ msgstr "Один запис за раз"
 #: src/components/project/templates/projectTemplates.ts:156
 msgid "Parallel sessions"
 msgstr "Паралельні сесії"
+
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx:47
+msgid "Pick a template; the receipt goes into the project context."
+msgstr "Виберіть шаблон; квитанція додається до контексту проєкту."
 
 #: src/components/project/templates/TemplateChooser/TemplateChooser.tsx:52
 msgid "Pick the closest fit and dembrane sets the project up for it, with a host script for the room. You can change every setting later."
@@ -501,6 +509,22 @@ msgstr "Назва сесії"
 msgid "Start from a template"
 msgstr "Почни з шаблону"
 
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx:72
+msgid "Start without it"
+msgstr "Почати без цього"
+
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx:7
+msgid "Started from this receipt"
+msgstr "Розпочато з цієї квитанції"
+
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx:42
+msgid "Starting from your receipt: {title}."
+msgstr "Початок із вашої квитанції: {title}."
+
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx:44
+msgid "Starting from your receipt."
+msgstr "Початок із вашої квитанції."
+
 #: src/components/project/templates/FlowProgress/FlowProgress.tsx:21
 #~ msgid "Step {shown} of {total}"
 #~ msgstr "Крок {shown} з {total}"
@@ -532,6 +556,14 @@ msgstr "Основне"
 #: src/components/project/templates/projectTemplates.ts:312
 #~ msgid "The group checks the summary together"
 #~ msgstr "Група разом перевіряє підсумок"
+
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx:34
+msgid "The receipt could not be loaded. You can still create the project."
+msgstr "Не вдалося завантажити квитанцію. Ви все одно можете створити проєкт."
+
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx:51
+msgid "The receipt is in the project context."
+msgstr "Квитанція міститься в контексті проєкту."
 
 #: src/components/project/templates/TemplateChooser/TemplateChooser.tsx:72
 #~ msgid "The templates did not load. You can still start blank and set it up yourself."

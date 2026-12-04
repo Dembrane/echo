@@ -10,12 +10,12 @@ The card ({% if block == "title" %}the conversation's title{% elif block == "sum
 {{ current }}
 </current_card>
 
-Transcript, for context only:
+Transcript, {% if block == "demographics" %}a source for the values on this card{% else %}for context only{% endif %}:
 <transcript>
 {{ transcript }}
 </transcript>
 
-The card appeared on screen at {{ card_shown_at }}. Only speech after that moment is feedback on this card; anything said before it is not.
+The card appeared on screen at {{ card_shown_at }}. Only speech after that moment is feedback on this card; anything said before it is not.{% if block == "demographics" %} What people said about themselves before it still fills the values.{% endif %}
 
 Feedback, each line starting with the time it ended:
 <spoken_feedback>
@@ -26,13 +26,16 @@ Audio clips with feedback, in the order they are attached:
 {% for clip in clips %}- from {{ clip.from }} to {{ clip.until }}
 {% endfor %}Each clip can start before the card appeared at {{ card_shown_at }}; ignore what was said before then.
 {% endif %}
-{% if block == "title" %}Answer with the new title only: plain text on one line, at most 60 characters, no quotation marks, no markdown.{% elif block == "summary" %}Answer with the new card only: the same markdown list (one point per line, each starting with "- ", at most 120 words, no code fences). Keep every line the feedback does not touch exactly as it is, character for character.{% elif block == "demographics" %}Answer with one value per field, using the field keys shown in the card. A value is a few words on one line; write "" when it was not said.{% else %}Answer with the new "phrase" (at most 21 words, no quotation marks, no full stop at the end) and its "kind", what the speaker was doing, one of:
+{% if block == "title" %}Answer with the new title only: plain text on one line, at most 60 characters, no quotation marks, no markdown.{% elif block == "summary" %}Answer with the new card only: the same markdown list (one point per line, each starting with "- ", at most 120 words, no code fences). Keep every line the feedback does not touch exactly as it is, character for character.
+The card can end with a line ---LEFT_OUT--- and points that were said but left out of the list. When the feedback asks to add one of them, or anything else from the transcript, add it to the list and take it out of the left-out points. After the list, repeat the line ---LEFT_OUT--- and the left-out points that remain, one per line starting with "- ", unchanged; leave out the line when none remain.{% elif block == "demographics" %}Answer with one value per field, using the field keys shown in the card. A value is a few words on one line.
+For this card the transcript counts too, not only the feedback: fill every field that the feedback or the transcript answers, wherever it was said, also when the card has it empty. Keep a filled value unless the feedback corrects or clears it.
+A short spoken answer counts. Write it as said, in a few words: for example "Startup", "Online", "No budget", "Not sure yet" or "Something else". Write "" only when nobody said anything about that field.{% else %}Answer with the new "phrase" (at most 21 words, no quotation marks, no full stop at the end) and its "kind", what the speaker was doing, one of:
 {% for k in kinds %}  - {{ k }}: {% if k == "need" %}what has to be true or is missing, without saying how{% elif k == "observation" %}how things are, as someone saw or explained it{% elif k == "distinction" %}two things set apart{% elif k == "practice" %}a way of working that already exists somewhere{% elif k == "idea" %}something new to try{% elif k == "objection" %}pushing back on something that was put forward{% elif k == "question" %}something asked and left open{% elif k == "decision" %}something people committed to{% elif k == "todo" %}something someone will do{% endif %}
 {% endfor %}The phrase is the thing itself; never start with who said it or how many people did.{% endif %}
 
 Guidelines:
 
-Change what the feedback asks for and keep the rest. Do not mention the feedback or this rewrite.
+{% if block == "demographics" %}Change what the feedback asks for, fill what the transcript answers, and keep the rest.{% else %}Change what the feedback asks for and keep the rest.{% endif %} Do not mention the feedback or this rewrite.
 Do not assume a group: write so the text is true for one person talking alone and for a full table. Do not write "the group", "everyone", "participants" or "the table" unless the transcript shows several people. Time spent talking is not agreement. Say that views differed only when the transcript shows they did, and never add a line that nobody disagreed.
 Only use what was said or what the feedback says; add nothing. Plain language at B1 level.
 When referring to the platform by name, always write "dembrane" in lowercase, even at the start of a sentence

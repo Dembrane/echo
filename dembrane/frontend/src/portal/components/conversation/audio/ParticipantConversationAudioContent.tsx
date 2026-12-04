@@ -1,8 +1,7 @@
-import { type Message, useChat } from "@ai-sdk/react";
+import { useChat } from "@ai-sdk/react";
 import { Trans } from "@lingui/react/macro";
-import { Box, Button, Group, Text } from "@mantine/core";
-import { ArrowRightIcon } from "@phosphor-icons/react";
-import { type RefObject, useEffect, useRef } from "react";
+import { Box, Group, Text } from "@mantine/core";
+import { lazy, Suspense, useEffect, useState } from "react";
 import {
 	useLocation,
 	useNavigate,
@@ -11,6 +10,7 @@ import {
 	useSearchParams,
 } from "react-router";
 import { ScrollToBottomButton } from "@/components/common/ScrollToBottom";
+import { ErrorBoundary } from "@/components/error/ErrorBoundary";
 import { API_BASE_URL } from "@/config";
 import { useElementOnScreen } from "@/hooks/useElementOnScreen";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -20,20 +20,18 @@ import {
 	isParticipantTokenRejection,
 	participantTokenHeaders,
 } from "@/lib/participantToken";
-import { testId } from "@/lib/testUtils";
 import {
 	useConversationChunksQuery,
 	useConversationQuery,
 	useConversationRepliesQuery,
 } from "@/portal/components/conversation/queries";
 import { useParticipantProjectById } from "@/portal/hooks/useParticipantProjectById";
-import { AiUnavailableText } from "../../AiUnavailable";
-import { Dock, StageScroll } from "../../frame/PortalFrame";
+import { StageScroll } from "../../frame/PortalFrame";
 import { useRefineSelectionCooldown } from "../../refine/hooks/useRefineSelectionCooldown";
 import { VerifiedArtefactsList } from "../../verify/VerifiedArtefactsList";
 import { ConversationMessages } from "../ConversationMessages";
+import type { ExploreDeckPosition } from "./ExploreQuestionDeck";
 import type { AudioOutletContext } from "./outletContext";
-import { ParticipantEchoMessages } from "./ParticipantEchoMessages";
 
 // Stable, so the observer is not rebuilt on every render.
 const BOTTOM_IN_VIEW: IntersectionObserverInit = { root: null, threshold: 0.1 };
@@ -88,128 +86,13 @@ const ListenStage = ({
 	);
 };
 
-/**
- * The Explore lens: the replies, and a Dock that asks for the next one. With Verify on,
- * the Dock also leads on to the receipt. The body and its Dock are one component, so a
- * later build can swap this alone.
- */
-const ExploreStage = ({
-	messages,
-	isLoading,
-	status,
-	error,
-	waiting,
-	aiUnavailable,
-	askBlocked,
-	cooldownTime,
-	onAsk,
-	onVerify,
-	bottomRef,
-}: {
-	messages: Message[];
-	isLoading: boolean;
-	status: string;
-	error: Error | undefined;
-	/** No audio on the server yet, so there is nothing to ask about. */
-	waiting: boolean;
-	aiUnavailable: boolean;
-	askBlocked: boolean;
-	/** "m:ss" while the cooldown runs. */
-	cooldownTime: string | null;
-	onAsk: () => void;
-	/** Opens Verify; set when Verify is on. */
-	onVerify?: () => void;
-	bottomRef: RefObject<HTMLDivElement | null>;
-}) => {
-	const hasReply = messages.some((m) => m.role === "assistant");
-	return (
-		<>
-			<StageScroll>
-				{waiting && !hasReply && !aiUnavailable && (
-					<Text size="md" c="dimmed" {...testId("portal-explore-needs-audio")}>
-						<Trans id="participant.explore.needs_audio">
-							Keep talking a little longer. Your first question will appear
-							automatically.
-						</Trans>
-					</Text>
-				)}
-				<ParticipantEchoMessages
-					echoMessages={messages}
-					isLoading={isLoading}
-					status={status}
-					error={error}
-				/>
-				<div ref={bottomRef} />
-			</StageScroll>
-			<Dock>
-				{aiUnavailable ? (
-					<AiUnavailableText />
-				) : onVerify ? (
-					<Group data-steps wrap="nowrap" gap="sm">
-						<Button
-							variant="subtle"
-							color="gray"
-							size="md"
-							className="app-flush"
-							disabled={askBlocked}
-							onClick={onAsk}
-							{...testId("portal-explore-ask-button")}
-						>
-							{cooldownTime ? (
-								<Trans id="participant.explore.next_angle_in">
-									Next angle in {cooldownTime}
-								</Trans>
-							) : hasReply ? (
-								<Trans id="participant.explore.next_angle">Next angle</Trans>
-							) : (
-								<Trans id="participant.explore.get_question">
-									Get a question
-								</Trans>
-							)}
-						</Button>
-						<Button
-							variant="filled"
-							size="md"
-							rightSection={<ArrowRightIcon size={16} />}
-							onClick={onVerify}
-							{...testId("portal-explore-verify-button")}
-						>
-							<Trans id="participant.button.verify_prompt.check_receipt">
-								Check receipt
-							</Trans>
-						</Button>
-					</Group>
-				) : (
-					<Group gap="sm" wrap="nowrap" align="center">
-						<Button
-							size="md"
-							disabled={askBlocked}
-							onClick={onAsk}
-							{...testId("portal-explore-ask-button")}
-						>
-							{hasReply ? (
-								<Trans id="participant.explore.ask_another">
-									Ask for another angle
-								</Trans>
-							) : (
-								<Trans id="participant.explore.ask_first">
-									Get a question to go deeper
-								</Trans>
-							)}
-						</Button>
-						{cooldownTime && (
-							<Text size="sm" c="dimmed">
-								<Trans id="participant.explore.available_in">
-									Available in {cooldownTime}
-								</Trans>
-							</Text>
-						)}
-					</Group>
-				)}
-			</Dock>
-		</>
-	);
-};
+// The Explore lens is its own chunk, so the recording screen's first load stays small. It
+// is fetched once the recording screen is up; if it cannot load, Explore says so and the
+// recording carries on.
+const loadExploreDeck = () => import("./ExploreQuestionDeck");
+const ExploreStage = lazy(() =>
+	loadExploreDeck().then((m) => ({ default: m.ExploreQuestionDeck })),
+);
 
 /**
  * The parent of the Listen and Explore lenses. It holds the Explore chat, so a reply keeps
@@ -227,7 +110,10 @@ export const ParticipantConversationAudioContent = () => {
 	const chunksQuery = useConversationChunksQuery(projectId, conversationId);
 	const repliesQuery = useConversationRepliesQuery(projectId, conversationId);
 	const cooldown = useRefineSelectionCooldown(conversationId);
-	const exploreBottomRef = useRef<HTMLDivElement>(null);
+	const [deckPosition, setDeckPosition] = useState<ExploreDeckPosition>({
+		index: 0,
+		rated: [],
+	});
 
 	const isExplore = /\/explore\/?$/.test(pathname);
 	const aiUnavailable = projectQuery.data?.is_ai_available === false;
@@ -276,13 +162,9 @@ export const ParticipantConversationAudioContent = () => {
 	});
 
 	const busy = echoStatus === "submitted" || echoStatus === "streaming";
-	const askBlocked = busy || cooldown.echo.isActive || !hasAudio;
 
 	const ask = () => {
 		cooldown.startEchoCooldown();
-		setTimeout(() => {
-			exploreBottomRef.current?.scrollIntoView({ behavior: "smooth" });
-		}, 0);
 		handleSubmit(undefined, { allowEmptySubmit: true });
 	};
 
@@ -299,26 +181,22 @@ export const ParticipantConversationAudioContent = () => {
 		);
 	}, [searchParams, navigate]);
 
-	// Opening Explore with no reply yet asks for the first one, once there is audio to ask
-	// about. The cooldown's state trails its start by up to a second, so a ref keeps this to
-	// one request. The stored replies must be fresh: coming back from Verify, the cache can
-	// still say none while a reply from before is already saved.
-	const askedRef = useRef(false);
-	const autoAsk =
+	useEffect(() => {
+		loadExploreDeck().catch(() => {});
+	}, []);
+	// The deck asks for the next follow-up by itself while the participant is on its last
+	// card. It may once there is audio to ask about and the project (with its starter
+	// questions) and the stored replies have loaded fresh: coming back from Verify, the
+	// cache can still say none while a reply from before is already saved.
+	const canAsk =
 		isExplore &&
+		!!projectQuery.data &&
 		hasAudio &&
 		!aiUnavailable &&
 		!busy &&
 		!cooldown.echo.isActive &&
-		repliesQuery.data?.length === 0 &&
-		!repliesQuery.isFetching &&
-		echoMessages.length === 0;
-	// biome-ignore lint/correctness/useExhaustiveDependencies: fires on the condition only
-	useEffect(() => {
-		if (!autoAsk || askedRef.current) return;
-		askedRef.current = true;
-		ask();
-	}, [autoAsk]);
+		!!repliesQuery.data &&
+		!repliesQuery.isFetching;
 
 	if (!isExplore) {
 		return (
@@ -331,26 +209,43 @@ export const ParticipantConversationAudioContent = () => {
 	}
 
 	return (
-		<ExploreStage
-			messages={echoMessages}
-			isLoading={echoIsLoading}
-			status={echoStatus}
-			error={echoError}
-			waiting={!hasAudio}
-			aiUnavailable={aiUnavailable}
-			askBlocked={askBlocked}
-			cooldownTime={cooldown.echo.isActive ? cooldown.echo.formattedTime : null}
-			onAsk={ask}
-			onVerify={
-				verifyOn
-					? () =>
-							navigate(
-								{ pathname: "verify", search },
-								{ state: { fresh: true } },
-							)
-					: undefined
+		<ErrorBoundary
+			fallback={
+				<StageScroll>
+					<Text size="md" c="dimmed">
+						<Trans id="participant.explore.load_failed">
+							Questions could not load. Your recording carries on.
+						</Trans>
+					</Text>
+				</StageScroll>
 			}
-			bottomRef={exploreBottomRef}
-		/>
+		>
+			<Suspense fallback={null}>
+				<ExploreStage
+					description={projectQuery.data?.default_conversation_description}
+					messages={echoMessages}
+					status={echoStatus}
+					error={echoError}
+					waiting={!hasAudio}
+					aiUnavailable={aiUnavailable}
+					canAsk={canAsk}
+					cooldownTime={
+						cooldown.echo.isActive ? cooldown.echo.formattedTime : null
+					}
+					position={deckPosition}
+					onPosition={setDeckPosition}
+					onAsk={ask}
+					onVerify={
+						verifyOn
+							? () =>
+									navigate(
+										{ pathname: "verify", search },
+										{ state: { fresh: true } },
+									)
+							: undefined
+					}
+				/>
+			</Suspense>
+		</ErrorBoundary>
 	);
 };

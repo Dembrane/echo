@@ -405,6 +405,10 @@ msgstr "One conversation"
 msgid "One recording at a time"
 msgstr "One recording at a time"
 
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx:63
+msgid "Open the receipt"
+msgstr "Open the receipt"
+
 #: src/components/project/templates/projectTemplates.ts:341
 #~ msgid "Opens on the upload page"
 #~ msgstr "Opens on the upload page"
@@ -416,6 +420,10 @@ msgstr "One recording at a time"
 #: src/components/project/templates/projectTemplates.ts:156
 msgid "Parallel sessions"
 msgstr "Parallel sessions"
+
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx:47
+msgid "Pick a template; the receipt goes into the project context."
+msgstr "Pick a template; the receipt goes into the project context."
 
 #: src/components/project/templates/TemplateChooser/TemplateChooser.tsx:52
 msgid "Pick the closest fit and dembrane sets the project up for it, with a host script for the room. You can change every setting later."
@@ -501,6 +509,22 @@ msgstr "Session name"
 msgid "Start from a template"
 msgstr "Start from a template"
 
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx:72
+msgid "Start without it"
+msgstr "Start without it"
+
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx:7
+msgid "Started from this receipt"
+msgstr "Started from this receipt"
+
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx:42
+msgid "Starting from your receipt: {title}."
+msgstr "Starting from your receipt: {title}."
+
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx:44
+msgid "Starting from your receipt."
+msgstr "Starting from your receipt."
+
 #: src/components/project/templates/FlowProgress/FlowProgress.tsx:21
 #~ msgid "Step {shown} of {total}"
 #~ msgstr "Step {shown} of {total}"
@@ -532,6 +556,14 @@ msgstr "The essentials"
 #: src/components/project/templates/projectTemplates.ts:312
 #~ msgid "The group checks the summary together"
 #~ msgstr "The group checks the summary together"
+
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx:34
+msgid "The receipt could not be loaded. You can still create the project."
+msgstr "The receipt could not be loaded. You can still create the project."
+
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx:51
+msgid "The receipt is in the project context."
+msgstr "The receipt is in the project context."
 
 #: src/components/project/templates/TemplateChooser/TemplateChooser.tsx:72
 #~ msgid "The templates did not load. You can still start blank and set it up yourself."
