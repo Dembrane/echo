@@ -181,8 +181,8 @@ describe("playerBridgeUrl", () => {
 
 it("keeps publication dates ordered and dismissal keys independent of tags", () => {
 	const history = getReleases();
-	expect(history[0].version).toBe("v3.7.0");
-	expect(history[0].publication).toEqual({ date: "2026-11-26", tag: "v3.7.0" });
+	expect(history[0].version).toBe("v3.8.0");
+	expect(history[0].publication).toEqual({ date: "2026-12-07", tag: "v3.8.0" });
 	expect(
 		history.find((release) => release.publication?.tag === "v3.6.0")?.version,
 	).toBe("2026-11");
