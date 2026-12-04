@@ -385,7 +385,7 @@ function Desk({
 				<Tabs.List className={classes.tabs}>
 					<Tabs.Tab value="open" rightSection={count("open")}>
 						{mark("open")}
-						<Trans>Open</Trans>
+						<Trans context="status">Open</Trans>
 					</Tabs.Tab>
 					<Tabs.Tab value="answered" rightSection={count("answered", true)}>
 						{mark("answered")}

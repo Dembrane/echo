@@ -1123,7 +1123,7 @@ msgstr "Від 6 до 15."
 msgid "8 hours"
 msgstr "8 годин"
 
-#: src/components/release/releases.ts:155
+#: src/components/release/releases.ts:161
 msgid "A banner tells you when this month's free hours are used up."
 msgstr "Банер повідомляє, коли безкоштовні години на цей місяць вичерпано."
 
@@ -1131,7 +1131,7 @@ msgstr "Банер повідомляє, коли безкоштовні год�
 msgid "A blue bar across the top of every tab, with your text and a link back to the opening."
 msgstr "Синя смужка вгорі кожної вкладки з вашим текстом і посиланням назад на початок."
 
-#: src/components/release/releases.ts:221
+#: src/components/release/releases.ts:227
 msgid "A cleaner, more accessible dashboard and portal."
 msgstr "Чистіша й доступніша панель керування та портал."
 
@@ -1188,7 +1188,7 @@ msgstr "Надійніше завантаження аудіо"
 msgid "A new assistant and a live monitor"
 msgstr "Новий помічник і монітор наживо"
 
-#: src/components/release/releases.ts:160
+#: src/components/release/releases.ts:166
 msgid "A new free plan"
 msgstr "Новий безкоштовний тариф"
 
@@ -2007,7 +2007,7 @@ msgstr "Усі місця зайняті"
 msgid "All templates"
 msgstr "Усі шаблони"
 
-#: src/features/support/staff/InboxPanel.tsx:501
+#: src/features/support/staff/InboxPanel.tsx:505
 msgid "All tickets of this organisation, open and resolved."
 msgstr "Усі тікети цієї організації, відкриті та вирішені."
 
@@ -2024,7 +2024,7 @@ msgstr "Вибрано всі видимі розмови"
 msgid "All workspaces"
 msgstr "Усі робочі простори"
 
-#: src/components/release/releases.ts:201
+#: src/components/release/releases.ts:207
 msgid "All-new Present features: show live results on a big screen during your session."
 msgstr "Нові функції презентації: показуйте результати наживо на великому екрані під час сесії."
 
@@ -2289,7 +2289,7 @@ msgstr "інша причина"
 msgid "Answered"
 msgstr "З відповіддю"
 
-#: src/features/support/staff/InboxPanel.tsx:459
+#: src/features/support/staff/InboxPanel.tsx:463
 msgid "Any category"
 msgstr "Будь-яка категорія"
 
@@ -2386,7 +2386,7 @@ msgstr "Схвалити"
 msgid "Approve for 24 hours"
 msgstr "Схвалити на 24 години"
 
-#: src/components/release/releases.ts:56
+#: src/components/release/releases.ts:62
 msgid "Approve or decline dembrane support's access requests right in the app. Access ends after 24 hours."
 msgstr "Схвалюйте або відхиляйте запити підтримки dembrane на доступ просто в застосунку. Доступ завершується через 24 години."
 
@@ -2576,7 +2576,7 @@ msgstr "Призначити"
 
 #: src/features/support/staff/copyContext.ts:39
 #: src/features/support/staff/TicketPanes.tsx:805
-#: src/features/support/staff/InboxPanel.tsx:597
+#: src/features/support/staff/InboxPanel.tsx:601
 msgid "Assignee"
 msgstr "Виконавець"
 
@@ -3243,7 +3243,7 @@ msgstr "Наздоганяння {0}"
 
 #: src/features/support/staff/copyContext.ts:36
 #: src/features/support/staff/TicketPanes.tsx:834
-#: src/features/support/staff/InboxPanel.tsx:588
+#: src/features/support/staff/InboxPanel.tsx:592
 msgid "Category"
 msgstr "Категорія"
 
@@ -3396,7 +3396,7 @@ msgstr "Чат створено"
 msgid "Chat deleted"
 msgstr "Чат видалено"
 
-#: src/components/release/releases.ts:228
+#: src/components/release/releases.ts:234
 msgid "Chat is more reliable."
 msgstr "Чат працює надійніше."
 
@@ -3413,7 +3413,7 @@ msgstr "Chat name"
 msgid "Chat no longer sends duplicate messages accidentally."
 msgstr "Чат більше не надсилає дублікати повідомлень випадково."
 
-#: src/components/release/releases.ts:114
+#: src/components/release/releases.ts:120
 msgid "Chat suggestions no longer get stuck loading."
 msgstr "Підказки в чаті більше не зависають під час завантаження."
 
@@ -3567,7 +3567,7 @@ msgstr "Вибирайте режими відповідей: «Підсумув
 msgid "Choose the outcomes your audience can explore."
 msgstr "Виберіть результати, доступні для вашої аудиторії."
 
-#: src/components/release/releases.ts:205
+#: src/components/release/releases.ts:211
 msgid "Choose what the room sees: Popcorn, Tensions, Map and Stakeholders."
 msgstr "Обирайте, що бачить зала: Popcorn, Напруження, Карта та Зацікавлені."
 
@@ -3599,7 +3599,7 @@ msgstr "Очистити все"
 msgid "Clear filters"
 msgstr "Скинути фільтри"
 
-#: src/features/support/staff/InboxPanel.tsx:488
+#: src/features/support/staff/InboxPanel.tsx:492
 msgid "Clear organisation"
 msgstr "Очистити організацію"
 
@@ -3607,7 +3607,7 @@ msgstr "Очистити організацію"
 #: src/routes/project/ProjectsHome.tsx:365
 #: src/routes/project/chat/NewChatRoute.tsx:175
 #: src/features/support/SupportRoute.tsx:423
-#: src/features/support/staff/InboxPanel.tsx:438
+#: src/features/support/staff/InboxPanel.tsx:442
 #: src/features/sidebar/blocks/SearchBlock.tsx:168
 #: src/components/invite/WorkspaceSelectList.tsx:98
 #: src/components/conversation/ProjectConversationsPanel.tsx:709
@@ -4468,7 +4468,7 @@ msgstr "Створити"
 msgid "Create"
 msgstr "Create"
 
-#: src/components/release/releases.ts:48
+#: src/components/release/releases.ts:54
 msgid "Create a project, workspace or organisation from the new Create button."
 msgstr "Створюйте проєкт, робочий простір або організацію новою кнопкою «Створити»."
 
@@ -4966,7 +4966,7 @@ msgstr "Команда dembrane надіслала запит на доступ"
 msgid "dembrane uses AI and can make mistakes. Please double-check responses with participants."
 msgstr "dembrane використовує ШІ й може припускатися помилок. Будь ласка, перевіряйте відповіді з учасниками."
 
-#: src/components/release/releases.ts:238
+#: src/components/release/releases.ts:244
 msgid "dembrane v3"
 msgstr "dembrane v3"
 
@@ -5259,7 +5259,7 @@ msgstr "Drag audio files here or click to select files"
 msgid "Drag to reorder"
 msgstr "Drag to reorder"
 
-#: src/components/release/releases.ts:76
+#: src/components/release/releases.ts:82
 msgid "Drop in an agenda or invitation and dembrane configures the project for you."
 msgstr "Перетягни порядок денний або запрошення, і dembrane налаштує проєкт за тебе."
 
@@ -5360,15 +5360,15 @@ msgstr "Попередні запуски"
 msgid "Early features you can try on this project before they are ready for everyone."
 msgstr "Експериментальні функції, які можна випробувати в цьому проєкті до офіційного релізу."
 
-#: src/components/release/releases.ts:101
+#: src/components/release/releases.ts:107
 msgid "Easier onboarding"
 msgstr "Простіший старт"
 
-#: src/components/release/releases.ts:171
+#: src/components/release/releases.ts:177
 msgid "Easier playback"
 msgstr "Зручніше відтворення"
 
-#: src/components/release/releases.ts:190
+#: src/components/release/releases.ts:196
 msgid "Easier-to-read transcripts"
 msgstr "Транскрипти, які легше читати"
 
@@ -5848,7 +5848,7 @@ msgstr "Explore"
 msgid "Explore"
 msgstr "Explore"
 
-#: src/components/release/releases.ts:92
+#: src/components/release/releases.ts:98
 msgid "Explore can draw on other groups in the project. Turn it off under Cross-pollination."
 msgstr "Explore може враховувати інші групи в проєкті. Вимкни це в розділі «Перехресне запилення»."
 
@@ -5856,7 +5856,7 @@ msgstr "Explore може враховувати інші групи в проє�
 msgid "Explore recurring themes in the Library"
 msgstr "Досліджуйте повторювані теми в Library"
 
-#: src/components/release/releases.ts:256
+#: src/components/release/releases.ts:262
 msgid "Explore stories and perspectives with the Narratives chat template, in English and Dutch."
 msgstr "Досліджуй історії та погляди за допомогою шаблону чату Narratives англійською та нідерландською."
 
@@ -6168,7 +6168,7 @@ msgstr "Filter audit logs by collection"
 msgid "Filter by action"
 msgstr "Filter by action"
 
-#: src/features/support/staff/InboxPanel.tsx:457
+#: src/features/support/staff/InboxPanel.tsx:461
 msgid "Filter by category"
 msgstr "Фільтрувати за категорією"
 
@@ -6257,7 +6257,7 @@ msgstr "Перша відповідь"
 #~ msgid "First reply from us"
 #~ msgstr "Перша відповідь від нас"
 
-#: src/features/support/staff/InboxPanel.tsx:351
+#: src/features/support/staff/InboxPanel.tsx:355
 msgid "First reply this month"
 msgstr "Перша відповідь цього місяця"
 
@@ -6600,6 +6600,10 @@ msgstr "Отримайте запитання, щоб піти глибше."
 #: src/components/release/releaseHistory.ts:792
 msgid "Get a reply during a conversation"
 msgstr "Отримуйте відповідь під час розмови"
+
+#: src/components/release/releases.ts:48
+msgid "Get help inside dembrane"
+msgstr "Отримайте допомогу в dembrane"
 
 #: src/routes/onboarding/OnboardingRoute.tsx:836
 #: src/features/sidebar/views/user/UserHomeView.tsx:83
@@ -7092,9 +7096,9 @@ msgstr "Покращена"
 msgid "Improvements"
 msgstr "Покращення"
 
-#: src/components/release/releases.ts:66
-#: src/components/release/releases.ts:145
-#: src/components/release/releases.ts:195
+#: src/components/release/releases.ts:72
+#: src/components/release/releases.ts:151
+#: src/components/release/releases.ts:201
 msgid "Improvements and bug fixes"
 msgstr "Покращення та виправлення помилок"
 
@@ -7224,7 +7228,7 @@ msgstr "інтерв'ю"
 msgid "Intro"
 msgstr "Вступ"
 
-#: src/components/release/releases.ts:274
+#: src/components/release/releases.ts:280
 msgid "Introducing Popcorn"
 msgstr "Представляємо Popcorn"
 
@@ -8172,7 +8176,7 @@ msgstr "Logo removed"
 msgid "Logo updated"
 msgstr "Logo updated"
 
-#: src/components/release/releases.ts:185
+#: src/components/release/releases.ts:191
 msgid "Long uploads in any audio format are transcribed reliably instead of timing out."
 msgstr "Довгі завантаження в будь-якому аудіоформаті надійно транскрибуються, а не обриваються через тайм-аут."
 
@@ -8406,7 +8410,7 @@ msgstr "Доступ через MCP для {0} увімкнено"
 msgid "MCP client"
 msgstr "Клієнт MCP"
 
-#: src/components/release/releases.ts:248
+#: src/components/release/releases.ts:254
 msgid "MCP connections let your agent find projects, search conversations, read transcripts and consult documentation, with organisation controls and explicit consent."
 msgstr "З’єднання MCP дають твоєму агенту змогу знаходити проєкти, шукати розмови, читати транскрипти та переглядати документацію з контролем організації та явною згодою."
 
@@ -8629,7 +8633,7 @@ msgstr "Більше параметрів"
 msgid "More reliable conversation summaries"
 msgstr "Надійніші підсумки розмов"
 
-#: src/components/release/releases.ts:140
+#: src/components/release/releases.ts:146
 msgid "More reliable uploads"
 msgstr "Надійніші завантаження"
 
@@ -9455,7 +9459,7 @@ msgstr "Протиріч ще не збережено."
 msgid "No tensions yet. They appear after the first analysis."
 msgstr "Напружень ще немає. Вони з'являться після першого аналізу."
 
-#: src/features/support/staff/InboxPanel.tsx:731
+#: src/features/support/staff/InboxPanel.tsx:735
 msgid "No tickets here."
 msgstr "Тут немає тікетів."
 
@@ -9541,7 +9545,7 @@ msgid "No workspaces match \"{search}\"."
 msgstr "Жоден робочий простір не відповідає запиту «{search}»."
 
 #: src/features/support/parts.tsx:144
-#: src/features/support/staff/InboxPanel.tsx:579
+#: src/features/support/staff/InboxPanel.tsx:583
 msgid "No."
 msgstr "№"
 
@@ -9556,7 +9560,7 @@ msgstr "Вузли"
 #: src/features/support/staff/MetricsView.tsx:31
 #: src/features/support/staff/MetricsView.tsx:340
 #: src/features/support/staff/InboxPanel.tsx:325
-#: src/features/support/staff/InboxPanel.tsx:345
+#: src/features/support/staff/InboxPanel.tsx:349
 #: src/components/map/attributes.ts:315
 msgid "None"
 msgstr "Немає"
@@ -9663,8 +9667,8 @@ msgstr "Не заплановано"
 #: src/features/support/staff/copyContext.ts:37
 #: src/features/support/staff/TicketPanes.tsx:836
 #: src/features/support/staff/MetricsView.tsx:363
-#: src/features/support/staff/InboxPanel.tsx:464
-#: src/features/support/staff/InboxPanel.tsx:689
+#: src/features/support/staff/InboxPanel.tsx:468
+#: src/features/support/staff/InboxPanel.tsx:693
 #: src/components/project/PortalSettingsOverview.tsx:53
 #: src/components/billing/BillingManager.tsx:1397
 msgid "Not set"
@@ -9701,7 +9705,7 @@ msgid "Note from {name}"
 msgstr "Примітка від {name}"
 
 #. placeholder {0}: last.body
-#: src/features/support/staff/InboxPanel.tsx:648
+#: src/features/support/staff/InboxPanel.tsx:652
 msgid "Note: {0}"
 msgstr "Нотатка: {0}"
 
@@ -9780,7 +9784,7 @@ msgstr "Від вас нічого не очікується."
 #~ msgid "Number, subject, organisation or email"
 #~ msgstr "Номер, тема, організація або пошта"
 
-#: src/features/support/staff/InboxPanel.tsx:431
+#: src/features/support/staff/InboxPanel.tsx:435
 msgid "Number, subject, organisation, email"
 msgstr "Номер, тема, організація, ел. пошта"
 
@@ -9843,7 +9847,7 @@ msgstr "Спочатку старі"
 msgid "Oldest First"
 msgstr "Oldest First"
 
-#: src/features/support/staff/InboxPanel.tsx:344
+#: src/features/support/staff/InboxPanel.tsx:348
 msgid "Oldest waiting"
 msgstr "Найдавніші в очікуванні"
 
@@ -10024,13 +10028,17 @@ msgstr "Oops! It looks like microphone access was denied. No worries, though! We
 #: src/routes/organisation/OrganisationExternalView.tsx:116
 #: src/routes/admin/AdminSettingsRoute.tsx:2379
 #: src/routes/admin/AdminSettingsRoute.tsx:2419
-#: src/features/support/SupportRoute.tsx:388
-#: src/features/support/staff/InboxPanel.tsx:337
 #: src/components/results/ResultRow.tsx:432
 #: src/components/results/ResultRow.tsx:435
 #: src/components/popcorn/PopcornHistory.tsx:68
 msgid "Open"
 msgstr "Open"
+
+#: src/features/support/SupportRoute.tsx:388
+#: src/features/support/staff/InboxPanel.tsx:338
+msgctxt "status"
+msgid "Open"
+msgstr "Відкриті"
 
 #. placeholder {0}: a.filename
 #: src/features/support/ImageViewer.tsx:33
@@ -10072,6 +10080,10 @@ msgstr "Відкривайте розмови за прямими посилан
 #: src/components/chat/ChatHistoryMessage.tsx:243
 msgid "Open documentation"
 msgstr "Відкрити документацію"
+
+#: src/components/release/releases.ts:46
+msgid "Open Help in the sidebar, then Support, to ask us anything. You see our replies there too, and you can let our team into your workspace for 24 hours."
+msgstr "Відкрийте «Довідка» на бічній панелі, а потім «Підтримка», щоб запитати нас про що завгодно. Там ви також побачите наші відповіді й зможете впустити нашу команду у свій робочий простір на 24 години."
 
 #: src/routes/project/present/PresentRoute.tsx:929
 #: src/components/results/ResultItem.tsx:846
@@ -10303,8 +10315,8 @@ msgstr "Лише орг."
 #: src/features/support/SupportTicketRoute.tsx:151
 #: src/features/support/staff/copyContext.ts:51
 #: src/features/support/staff/InboxPanel.tsx:116
-#: src/features/support/staff/InboxPanel.tsx:483
-#: src/features/support/staff/InboxPanel.tsx:585
+#: src/features/support/staff/InboxPanel.tsx:487
+#: src/features/support/staff/InboxPanel.tsx:589
 #: src/features/sidebar/views/org/OrgHomeView.tsx:80
 #: src/features/sidebar/hooks/useSearchHits.ts:136
 #: src/components/training/StaffTrainingPanel.tsx:146
@@ -10369,7 +10381,7 @@ msgstr "Використання в організації"
 #~ msgstr "Організація: {0}"
 
 #: src/features/support/staff/InboxPanel.tsx:116
-#: src/features/support/staff/InboxPanel.tsx:481
+#: src/features/support/staff/InboxPanel.tsx:485
 msgid "Organisation: {orgName}"
 msgstr "Організація: {orgName}"
 
@@ -10561,7 +10573,7 @@ msgstr "Верифікація учасника"
 msgid "Participants"
 msgstr "Учасники"
 
-#: src/components/release/releases.ts:111
+#: src/components/release/releases.ts:117
 msgid "Participants are told when their microphone drops, so they can fix it."
 msgstr "Учасники дізнаються, коли їхній мікрофон вимикається, щоб вони могли це виправити."
 
@@ -10569,7 +10581,7 @@ msgstr "Учасники дізнаються, коли їхній мікроф�
 msgid "Participants can request a reply during a recording."
 msgstr "Учасники можуть запросити відповідь під час запису."
 
-#: src/components/release/releases.ts:252
+#: src/components/release/releases.ts:258
 msgid "Participants can share the portal from the header or the thank you page: a QR code, a copyable link, WhatsApp, email or the device's own share sheet."
 msgstr "Учасники можуть поділитися порталом із шапки або зі сторінки подяки: через QR-код, посилання, WhatsApp, електронну пошту або стандартне меню поширення пристрою."
 
@@ -11492,11 +11504,11 @@ msgstr "У черзі"
 msgid "Quick project"
 msgstr "Швидкий проєкт"
 
-#: src/components/release/releases.ts:52
+#: src/components/release/releases.ts:58
 msgid "Quick start is now the first template: a plain project to set up your way."
 msgstr "Швидкий старт тепер перший шаблон: порожній проєкт, який ви налаштовуєте по-своєму."
 
-#: src/components/release/releases.ts:61
+#: src/components/release/releases.ts:67
 msgid "Quicker ways to start"
 msgstr "Швидший старт"
 
@@ -12234,7 +12246,7 @@ msgstr "Звіт оновлено · {0}"
 msgid "Reports"
 msgstr "Reports"
 
-#: src/components/release/releases.ts:231
+#: src/components/release/releases.ts:237
 msgid "Reports publish, schedule and notify as expected."
 msgstr "Звіти публікуються, плануються й надсилають сповіщення як слід."
 
@@ -12385,7 +12397,7 @@ msgstr "Оновлюється {resets}"
 #~ msgid "Resolve"
 #~ msgstr "Вирішити"
 
-#: src/features/support/staff/InboxPanel.tsx:356
+#: src/features/support/staff/InboxPanel.tsx:360
 msgid "Resolve this month"
 msgstr "Вирішити цього місяця"
 
@@ -12452,7 +12464,7 @@ msgstr "Результати"
 msgid "Results could not be loaded."
 msgstr "Не вдалося завантажити результати."
 
-#: src/features/support/staff/InboxPanel.tsx:496
+#: src/features/support/staff/InboxPanel.tsx:500
 msgid "Results in all tickets, open and resolved."
 msgstr "Результати за всіма тікетами, відкритими й вирішеними."
 
@@ -12870,11 +12882,11 @@ msgstr "Мова екрана"
 msgid "Scroll to bottom"
 msgstr "Scroll to bottom"
 
-#: src/components/release/releases.ts:120
+#: src/components/release/releases.ts:126
 msgid "Scrolling to the bottom of a transcript now reaches the very end."
 msgstr "Прокручування транскрипту вниз тепер доходить до самого кінця."
 
-#: src/features/support/staff/InboxPanel.tsx:430
+#: src/features/support/staff/InboxPanel.tsx:434
 #: src/features/sidebar/blocks/SearchBlock.tsx:95
 #: src/features/sidebar/blocks/SearchBlock.tsx:106
 #: src/features/sidebar/blocks/SearchBlock.tsx:116
@@ -13077,7 +13089,7 @@ msgstr "Переглядайте індикатори якості звуку: �
 msgid "error.action.upgrade"
 msgstr "Переглянути тарифи"
 
-#: src/components/release/releases.ts:209
+#: src/components/release/releases.ts:215
 msgid "See the arguments from your conversations and the quotes behind them on the Map."
 msgstr "Переглядайте на Карті аргументи з ваших розмов і цитати, на яких вони ґрунтуються."
 
@@ -13421,7 +13433,7 @@ msgstr "Налаштуйте свою першу організацію"
 msgid "Set up your organisation"
 msgstr "Налаштуйте вашу організацію"
 
-#: src/components/release/releases.ts:80
+#: src/components/release/releases.ts:86
 msgid "Set up your portal page by page, with a live preview of what participants see."
 msgstr "Налаштовуй портал сторінка за сторінкою з живим переглядом того, що бачать учасники."
 
@@ -13556,7 +13568,7 @@ msgstr "Надано доступ для {0}"
 msgid "Shared with {0} and {overflow} others"
 msgstr "Надано доступ для {0} та ще {overflow}"
 
-#: src/components/release/releases.ts:264
+#: src/components/release/releases.ts:270
 msgid "Sharing a private project with a non-member now offers an invitation instead of an error, granting access when they join the workspace."
 msgstr "Коли ти ділишся приватним проєктом із людиною, яка ще не є учасником, тепер можна надіслати запрошення замість отримання помилки. Доступ надається після приєднання до робочого простору."
 
@@ -13671,7 +13683,7 @@ msgid "Show less"
 msgstr "Show less"
 
 #: src/features/support/SupportRoute.tsx:369
-#: src/features/support/staff/InboxPanel.tsx:627
+#: src/features/support/staff/InboxPanel.tsx:631
 #: src/features/sidebar/views/InboxView.tsx:602
 #: src/components/workspace/SupportAccessSection.tsx:208
 #: src/components/inbox/Inbox.tsx:510
@@ -13697,7 +13709,7 @@ msgstr "Показувати лише розмови з будь-яким із �
 msgid "Show only what changed"
 msgstr "Показати лише зміни"
 
-#: src/components/release/releases.ts:213
+#: src/components/release/releases.ts:219
 msgid "Show popcorn in up to three extra languages at once."
 msgstr "Показуйте popcorn одночасно ще до трьох мовами."
 
@@ -13778,7 +13790,7 @@ msgstr "Показано {drawn} із {available} зв’язків"
 msgid "Showing {rangeStart}-{rangeEnd} of {total}"
 msgstr "{rangeStart}-{rangeEnd} з {total}"
 
-#: src/features/support/staff/InboxPanel.tsx:616
+#: src/features/support/staff/InboxPanel.tsx:620
 msgid "Showing {shown} of {total} tickets"
 msgstr "Показано {shown} із {total} звернень"
 
@@ -14167,7 +14179,7 @@ msgstr "Почніть знову зі свого агента. Він ство�
 msgid "Start fresh"
 msgstr "Start fresh"
 
-#: src/components/release/releases.ts:72
+#: src/components/release/releases.ts:78
 msgid "Start from a template, like a focus group or citizens' assembly, already set up for you."
 msgstr "Почни з шаблону, як-от фокус-група чи громадянська асамблея, уже налаштованого за тебе."
 
@@ -14193,7 +14205,7 @@ msgstr "Start over"
 msgid "Start recording without an extra ready-to-record confirmation."
 msgstr "Починайте запис без додаткового підтвердження готовності."
 
-#: src/components/release/releases.ts:151
+#: src/components/release/releases.ts:157
 msgid "Start using dembrane for free, with recording hours included every month."
 msgstr "Користуйся dembrane безкоштовно, з годинами запису щомісяця."
 
@@ -14229,7 +14241,7 @@ msgstr "Твердження"
 #: src/routes/admin/AdminSettingsRoute.tsx:2335
 #: src/features/support/parts.tsx:153
 #: src/features/support/staff/copyContext.ts:34
-#: src/features/support/staff/InboxPanel.tsx:591
+#: src/features/support/staff/InboxPanel.tsx:595
 #: src/components/workspace/OrganisationUsageRollup.tsx:430
 #: src/components/training/StaffTrainingPanel.tsx:167
 #: src/components/results/ResultsList.tsx:283
@@ -14246,7 +14258,7 @@ msgstr "Status"
 msgid "Stay live for"
 msgstr "Залишатися в ефірі на"
 
-#: src/components/release/releases.ts:217
+#: src/components/release/releases.ts:223
 msgid "Stay signed in on two devices, such as your phone and laptop."
 msgstr "Залишайтеся в системі на двох пристроях, наприклад на телефоні й ноутбуці."
 
@@ -14653,7 +14665,7 @@ msgstr "Tags"
 msgid "Tags are the vocabulary participants can pick from in the portal. Nothing changes until you apply."
 msgstr "Теги: це словник, з якого учасники можуть вибирати на порталі. Нічого не зміниться, доки ви не застосуєте їх."
 
-#: src/components/release/releases.ts:116
+#: src/components/release/releases.ts:122
 msgid "Tags stay where you drop them when you drag them into a new order."
 msgstr "Теги залишаються там, де ти їх відпускаєш, коли перетягуєш їх у новий порядок."
 
@@ -14767,7 +14779,7 @@ msgstr "Тест"
 msgid "Test and select your microphone before recording."
 msgstr "Перевірте та виберіть мікрофон перед початком запису."
 
-#: src/components/release/releases.ts:84
+#: src/components/release/releases.ts:90
 msgid "Test Explore and Verify on a sample conversation before participants use them."
 msgstr "Перевір Explore і Verify на прикладі розмови, перш ніж ними скористаються учасники."
 
@@ -14844,11 +14856,11 @@ msgstr "Запис закороткий для транскрибування. �
 msgid "participant.modal.wrap_up.title"
 msgstr "На цьому все"
 
-#: src/components/release/releases.ts:235
+#: src/components/release/releases.ts:241
 msgid "The [help docs](https://docs.dembrane.com/) are rewritten and up to date."
 msgstr "[Довідку](https://docs.dembrane.com/) переписано й оновлено."
 
-#: src/components/release/releases.ts:166
+#: src/components/release/releases.ts:172
 msgid "The 15-second skip buttons now sit together, so it is easier to replay a moment."
 msgstr "Кнопки перемотування на 15 секунд тепер разом, тож легше переслухати момент."
 
@@ -14880,7 +14892,7 @@ msgstr "Агент і компанія, що ним керує, отримают
 msgid "The AI couldn't answer this question. Try rewording it."
 msgstr "ШІ не зміг відповісти на це запитання. Спробуйте перефразувати його."
 
-#: src/components/release/releases.ts:225
+#: src/components/release/releases.ts:231
 msgid "The app feels much faster overall."
 msgstr "Застосунок загалом працює значно швидше."
 
@@ -14896,7 +14908,7 @@ msgstr "Асистент забуде це для всіх майбутніх ч
 msgid "The assistant suggests updating {headlineFields}. Waiting on you."
 msgstr "Асистент пропонує оновити {headlineFields}. Очікуємо на ваше рішення."
 
-#: src/components/release/releases.ts:181
+#: src/components/release/releases.ts:187
 msgid "The audio player stays in view while you scroll, so you can listen and read along."
 msgstr "Аудіоплеєр залишається на виду під час прокручування, тож можна слухати й читати водночас."
 
@@ -14930,7 +14942,7 @@ msgstr "Клієнт надав доступ службі підтримки dem
 msgid "The customer saw an error"
 msgstr "У клієнта виникла помилка"
 
-#: src/components/release/releases.ts:260
+#: src/components/release/releases.ts:266
 msgid "The default host guide now reminds hosts to turn on focus mode so notifications stay off the screen while recording."
 msgstr "Стандартний посібник ведучого тепер нагадує вмикати режим зосередження, щоб сповіщення не з'являлися на екрані під час запису."
 
@@ -15006,7 +15018,7 @@ msgstr "Тариф Free містить одну організацію"
 msgid "The free plan includes one organisation."
 msgstr "Тариф Free містить одну організацію."
 
-#: src/components/release/releases.ts:88
+#: src/components/release/releases.ts:94
 msgid "The free plan now includes a monthly AI allowance for chat, reports and more."
 msgstr "Безкоштовний тариф тепер включає щомісячний ліміт ШІ для чату, звітів тощо."
 
@@ -15247,7 +15259,7 @@ msgstr "Другий рядок цього висновку"
 msgid "the selected conversation"
 msgstr "вибрана розмова"
 
-#: src/components/release/releases.ts:268
+#: src/components/release/releases.ts:274
 msgid "The sidebar fits mobile screens more reliably, with corrected French navigation labels."
 msgstr "Бічна панель тепер краще підлаштовується під мобільні екрани, а також виправлено підписи французькою мовою."
 
@@ -15255,7 +15267,7 @@ msgstr "Бічна панель тепер краще підлаштовуєть
 msgid "The sidebar scrolls on short screens while keeping its header and footer available."
 msgstr "Бічна панель прокручується на невеликих екранах, зберігаючи видимими верхній і нижній колонтитули."
 
-#: src/components/release/releases.ts:124
+#: src/components/release/releases.ts:130
 msgid "The sign-up form tells you which fields are missing."
 msgstr "Форма реєстрації показує, яких полів бракує."
 
@@ -15941,7 +15953,7 @@ msgstr "Позначте ті, які хочете. Решта залишить�
 #: src/features/support/staff/copyContext.ts:32
 #: src/features/support/staff/TicketPanes.tsx:231
 #: src/features/support/staff/InboxPanel.tsx:248
-#: src/features/support/staff/InboxPanel.tsx:582
+#: src/features/support/staff/InboxPanel.tsx:586
 msgid "Ticket"
 msgstr "Тікет"
 
@@ -16269,7 +16281,7 @@ msgstr "Помилка транскрипції"
 msgid "Transcription failed"
 msgstr "Не вдалося транскрибувати"
 
-#: src/components/release/releases.ts:177
+#: src/components/release/releases.ts:183
 msgid "Transcripts are split into paragraphs, so long conversations are easier to read."
 msgstr "Транскрипти поділено на абзаци, тож довгі розмови легше читати."
 
@@ -16425,7 +16437,7 @@ msgstr "Повторна спроба…"
 msgid "Trying to join an existing organisation?"
 msgstr "Хочете приєднатися до наявної організації?"
 
-#: src/components/release/releases.ts:244
+#: src/components/release/releases.ts:250
 msgid "Turn conversations into live slides. Run a live session or an on-demand analysis, present to the room and trace insights to their sources."
 msgstr "Перетворюй розмови на слайди наживо. Запускай живу сесію або аналіз на запит, презентуй групі та перевіряй джерела висновків."
 
@@ -16512,7 +16524,7 @@ msgstr "Unable to process this chunk"
 #: src/features/support/staff/labels.ts:8
 #: src/features/support/staff/copyContext.ts:39
 #: src/features/support/staff/TicketPanes.tsx:776
-#: src/features/support/staff/InboxPanel.tsx:339
+#: src/features/support/staff/InboxPanel.tsx:343
 msgid "Unassigned"
 msgstr "Не призначено"
 
@@ -16873,11 +16885,11 @@ msgstr "Завантаження записів доступне в платни
 msgid "Uploading recordings comes with a paid plan."
 msgstr "Завантаження записів доступне на платному тарифі."
 
-#: src/components/release/releases.ts:135
+#: src/components/release/releases.ts:141
 msgid "Uploads no longer fail because of how a file is named."
 msgstr "Завантаження більше не зриваються через назву файлу."
 
-#: src/components/release/releases.ts:229
+#: src/components/release/releases.ts:235
 msgid "Uploads show clearly when they fail."
 msgstr "Завантаження чітко показують, коли вони не вдалися."
 
@@ -17185,7 +17197,7 @@ msgstr "View your responses"
 msgid "Viewing {0}"
 msgstr "Перегляд {0}"
 
-#: src/features/support/staff/InboxPanel.tsx:528
+#: src/features/support/staff/InboxPanel.tsx:532
 #: src/components/report/ReportTimeline.tsx:305
 msgid "Views"
 msgstr "Перегляди"
@@ -17241,7 +17253,7 @@ msgstr "Зміни тональності застосуються наступ�
 msgid "Voice input respects the free plan's recording limit."
 msgstr "Голосове введення враховує ліміт запису тарифу Free."
 
-#: src/components/release/releases.ts:129
+#: src/components/release/releases.ts:135
 msgid "Voice memos and smoother chat"
 msgstr "Голосові нотатки та плавніший чат"
 
@@ -17249,7 +17261,7 @@ msgstr "Голосові нотатки та плавніший чат"
 msgid "Voiced in a conversation"
 msgstr "Озвучено в розмові"
 
-#: src/features/support/staff/InboxPanel.tsx:594
+#: src/features/support/staff/InboxPanel.tsx:598
 msgid "Waiting"
 msgstr "Очікує"
 
@@ -17754,7 +17766,7 @@ msgstr "When the summary is ready (includes both transcript and summary)"
 #~ msgid "When ticked, dembrane support staff can join this workspace to help with this ticket. Their access ends automatically after 24 hours."
 #~ msgstr "Якщо позначено, служба підтримки dembrane зможе приєднатися до цього робочого простору, щоб допомогти із цим запитом. Доступ автоматично припиниться через 24 години."
 
-#: src/components/release/releases.ts:96
+#: src/components/release/releases.ts:102
 msgid "When you upgrade, the pricing calculator on dembrane.com helps you pick a plan."
 msgstr "Під час оновлення тарифу калькулятор цін на dembrane.com допоможе вибрати план."
 
@@ -18133,7 +18145,7 @@ msgstr "Ви можете закрити цю сторінку. Ми повід�
 msgid "You can navigate away and come back later. Your report will continue generating in the background."
 msgstr "You can navigate away and come back later. Your report will continue generating in the background."
 
-#: src/components/release/releases.ts:107
+#: src/components/release/releases.ts:113
 msgid "You can now upload Apple Voice Memos (.qta and .m4a files)."
 msgstr "Тепер можна завантажувати записи з Диктофона Apple (файли .qta і .m4a)."
 

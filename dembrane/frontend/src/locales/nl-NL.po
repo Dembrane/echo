@@ -1123,7 +1123,7 @@ msgstr "6 tot 15."
 msgid "8 hours"
 msgstr "8 uur"
 
-#: src/components/release/releases.ts:155
+#: src/components/release/releases.ts:161
 msgid "A banner tells you when this month's free hours are used up."
 msgstr "Een banner laat zien wanneer de gratis uren van deze maand op zijn."
 
@@ -1131,7 +1131,7 @@ msgstr "Een banner laat zien wanneer de gratis uren van deze maand op zijn."
 msgid "A blue bar across the top of every tab, with your text and a link back to the opening."
 msgstr "Een blauwe balk boven aan elk tabblad, met jouw tekst en een link terug naar de opening."
 
-#: src/components/release/releases.ts:221
+#: src/components/release/releases.ts:227
 msgid "A cleaner, more accessible dashboard and portal."
 msgstr "Een overzichtelijker, toegankelijker dashboard en portaal."
 
@@ -1188,7 +1188,7 @@ msgstr "Betrouwbaarder audio uploaden"
 msgid "A new assistant and a live monitor"
 msgstr "Een nieuwe assistent en een live monitor"
 
-#: src/components/release/releases.ts:160
+#: src/components/release/releases.ts:166
 msgid "A new free plan"
 msgstr "Een nieuw gratis abonnement"
 
@@ -2007,7 +2007,7 @@ msgstr "Alle plekken bezet"
 msgid "All templates"
 msgstr "Alle sjablonen"
 
-#: src/features/support/staff/InboxPanel.tsx:501
+#: src/features/support/staff/InboxPanel.tsx:505
 msgid "All tickets of this organisation, open and resolved."
 msgstr "Alle tickets van deze organisatie, open en opgelost."
 
@@ -2024,7 +2024,7 @@ msgstr "Alle zichtbare gesprekken geselecteerd"
 msgid "All workspaces"
 msgstr "Alle werkruimtes"
 
-#: src/components/release/releases.ts:201
+#: src/components/release/releases.ts:207
 msgid "All-new Present features: show live results on a big screen during your session."
 msgstr "Helemaal nieuwe functies in Presenteren: toon live resultaten op een groot scherm tijdens je sessie."
 
@@ -2286,7 +2286,7 @@ msgstr "een andere reden"
 msgid "Answered"
 msgstr "Beantwoord"
 
-#: src/features/support/staff/InboxPanel.tsx:459
+#: src/features/support/staff/InboxPanel.tsx:463
 msgid "Any category"
 msgstr "Elke categorie"
 
@@ -2383,7 +2383,7 @@ msgstr "Goedkeuren"
 msgid "Approve for 24 hours"
 msgstr "Goedkeuren voor 24 uur"
 
-#: src/components/release/releases.ts:56
+#: src/components/release/releases.ts:62
 msgid "Approve or decline dembrane support's access requests right in the app. Access ends after 24 hours."
 msgstr "Keur toegangsverzoeken van dembrane-support direct in de app goed of wijs ze af. De toegang stopt na 24 uur."
 
@@ -2573,7 +2573,7 @@ msgstr "Toewijzen"
 
 #: src/features/support/staff/copyContext.ts:39
 #: src/features/support/staff/TicketPanes.tsx:805
-#: src/features/support/staff/InboxPanel.tsx:597
+#: src/features/support/staff/InboxPanel.tsx:601
 msgid "Assignee"
 msgstr "Toegewezen aan"
 
@@ -3240,7 +3240,7 @@ msgstr "Ingehaald in {0}"
 
 #: src/features/support/staff/copyContext.ts:36
 #: src/features/support/staff/TicketPanes.tsx:834
-#: src/features/support/staff/InboxPanel.tsx:588
+#: src/features/support/staff/InboxPanel.tsx:592
 msgid "Category"
 msgstr "Categorie"
 
@@ -3393,7 +3393,7 @@ msgstr "Chat aangemaakt"
 msgid "Chat deleted"
 msgstr "Chat verwijderd"
 
-#: src/components/release/releases.ts:228
+#: src/components/release/releases.ts:234
 msgid "Chat is more reliable."
 msgstr "Chat werkt betrouwbaarder."
 
@@ -3410,7 +3410,7 @@ msgstr "Chatnaam"
 msgid "Chat no longer sends duplicate messages accidentally."
 msgstr "Chat verstuurt niet meer per ongeluk dubbele berichten."
 
-#: src/components/release/releases.ts:114
+#: src/components/release/releases.ts:120
 msgid "Chat suggestions no longer get stuck loading."
 msgstr "Chatsuggesties blijven niet meer hangen bij het laden."
 
@@ -3564,7 +3564,7 @@ msgstr "Kies de antwoordmodus Samenvatten, Ideeën brainstormen of Aangepast."
 msgid "Choose the outcomes your audience can explore."
 msgstr "Kies de resultaten die je publiek kan ontdekken."
 
-#: src/components/release/releases.ts:205
+#: src/components/release/releases.ts:211
 msgid "Choose what the room sees: Popcorn, Tensions, Map and Stakeholders."
 msgstr "Kies wat de zaal ziet: Popcorn, Spanningen, Map en Belanghebbenden."
 
@@ -3596,7 +3596,7 @@ msgstr "Alles wissen"
 msgid "Clear filters"
 msgstr "Filters wissen"
 
-#: src/features/support/staff/InboxPanel.tsx:488
+#: src/features/support/staff/InboxPanel.tsx:492
 msgid "Clear organisation"
 msgstr "Organisatie wissen"
 
@@ -3604,7 +3604,7 @@ msgstr "Organisatie wissen"
 #: src/routes/project/ProjectsHome.tsx:365
 #: src/routes/project/chat/NewChatRoute.tsx:175
 #: src/features/support/SupportRoute.tsx:423
-#: src/features/support/staff/InboxPanel.tsx:438
+#: src/features/support/staff/InboxPanel.tsx:442
 #: src/features/sidebar/blocks/SearchBlock.tsx:168
 #: src/components/invite/WorkspaceSelectList.tsx:98
 #: src/components/conversation/ProjectConversationsPanel.tsx:709
@@ -4465,7 +4465,7 @@ msgstr "Aanmaken"
 msgid "Create"
 msgstr "Maak"
 
-#: src/components/release/releases.ts:48
+#: src/components/release/releases.ts:54
 msgid "Create a project, workspace or organisation from the new Create button."
 msgstr "Maak een project, werkruimte of organisatie met de nieuwe knop Aanmaken."
 
@@ -4963,7 +4963,7 @@ msgstr "dembrane-medewerker heeft toegang aangevraagd"
 msgid "dembrane uses AI and can make mistakes. Please double-check responses with participants."
 msgstr "dembrane gebruikt AI en kan fouten maken. Controleer antwoorden altijd even bij deelnemers."
 
-#: src/components/release/releases.ts:238
+#: src/components/release/releases.ts:244
 msgid "dembrane v3"
 msgstr "dembrane v3"
 
@@ -5256,7 +5256,7 @@ msgstr "Sleep audio bestanden hierheen of klik om bestanden te selecteren"
 msgid "Drag to reorder"
 msgstr "Sleep om te herordenen"
 
-#: src/components/release/releases.ts:76
+#: src/components/release/releases.ts:82
 msgid "Drop in an agenda or invitation and dembrane configures the project for you."
 msgstr "Sleep een agenda of uitnodiging erin en dembrane richt het project voor je in."
 
@@ -5357,15 +5357,15 @@ msgstr "Eerdere runs"
 msgid "Early features you can try on this project before they are ready for everyone."
 msgstr "Nieuwe functies die je in dit project kunt proberen voordat ze klaar zijn voor iedereen."
 
-#: src/components/release/releases.ts:101
+#: src/components/release/releases.ts:107
 msgid "Easier onboarding"
 msgstr "Makkelijker starten"
 
-#: src/components/release/releases.ts:171
+#: src/components/release/releases.ts:177
 msgid "Easier playback"
 msgstr "Makkelijker afspelen"
 
-#: src/components/release/releases.ts:190
+#: src/components/release/releases.ts:196
 msgid "Easier-to-read transcripts"
 msgstr "Beter leesbare transcripten"
 
@@ -5845,7 +5845,7 @@ msgstr "Verkennen"
 msgid "Explore"
 msgstr "Verkennen"
 
-#: src/components/release/releases.ts:92
+#: src/components/release/releases.ts:98
 msgid "Explore can draw on other groups in the project. Turn it off under Cross-pollination."
 msgstr "Verkennen kan putten uit andere groepen in het project. Zet het uit onder Kruisbestuiving."
 
@@ -5853,7 +5853,7 @@ msgstr "Verkennen kan putten uit andere groepen in het project. Zet het uit onde
 msgid "Explore recurring themes in the Library"
 msgstr "Verken terugkerende thema’s in de Library"
 
-#: src/components/release/releases.ts:256
+#: src/components/release/releases.ts:262
 msgid "Explore stories and perspectives with the Narratives chat template, in English and Dutch."
 msgstr "Verken verhalen en perspectieven met de chattemplate Narratives, in het Engels en Nederlands."
 
@@ -6165,7 +6165,7 @@ msgstr "Filter auditlogboeken op collectie"
 msgid "Filter by action"
 msgstr "Filter op actie"
 
-#: src/features/support/staff/InboxPanel.tsx:457
+#: src/features/support/staff/InboxPanel.tsx:461
 msgid "Filter by category"
 msgstr "Filter op categorie"
 
@@ -6254,7 +6254,7 @@ msgstr "Eerste reactie"
 #~ msgid "First reply from us"
 #~ msgstr "Eerste reactie van ons"
 
-#: src/features/support/staff/InboxPanel.tsx:351
+#: src/features/support/staff/InboxPanel.tsx:355
 msgid "First reply this month"
 msgstr "Eerste reactie deze maand"
 
@@ -6597,6 +6597,10 @@ msgstr "Krijg een vraag om dieper te gaan."
 #: src/components/release/releaseHistory.ts:792
 msgid "Get a reply during a conversation"
 msgstr "Krijg een antwoord tijdens een gesprek"
+
+#: src/components/release/releases.ts:48
+msgid "Get help inside dembrane"
+msgstr "Hulp vragen in dembrane"
 
 #: src/routes/onboarding/OnboardingRoute.tsx:836
 #: src/features/sidebar/views/user/UserHomeView.tsx:83
@@ -7089,9 +7093,9 @@ msgstr "Verbeterd"
 msgid "Improvements"
 msgstr "Verbeteringen"
 
-#: src/components/release/releases.ts:66
-#: src/components/release/releases.ts:145
-#: src/components/release/releases.ts:195
+#: src/components/release/releases.ts:72
+#: src/components/release/releases.ts:151
+#: src/components/release/releases.ts:201
 msgid "Improvements and bug fixes"
 msgstr "Verbeteringen en bugfixes"
 
@@ -7221,7 +7225,7 @@ msgstr "interview"
 msgid "Intro"
 msgstr "Intro"
 
-#: src/components/release/releases.ts:274
+#: src/components/release/releases.ts:280
 msgid "Introducing Popcorn"
 msgstr "Nieuw: Popcorn"
 
@@ -8169,7 +8173,7 @@ msgstr "Logo verwijderd"
 msgid "Logo updated"
 msgstr "Logo bijgewerkt"
 
-#: src/components/release/releases.ts:185
+#: src/components/release/releases.ts:191
 msgid "Long uploads in any audio format are transcribed reliably instead of timing out."
 msgstr "Lange uploads in elk audioformaat worden betrouwbaar getranscribeerd in plaats van vast te lopen."
 
@@ -8403,7 +8407,7 @@ msgstr "MCP-toegang voor {0} staat aan"
 msgid "MCP client"
 msgstr "MCP-client"
 
-#: src/components/release/releases.ts:248
+#: src/components/release/releases.ts:254
 msgid "MCP connections let your agent find projects, search conversations, read transcripts and consult documentation, with organisation controls and explicit consent."
 msgstr "Met MCP-verbindingen kan je agent projecten vinden, gesprekken doorzoeken, transcripties lezen en documentatie raadplegen, met organisatie-instellingen en expliciete toestemming."
 
@@ -8626,7 +8630,7 @@ msgstr "Meer opties"
 msgid "More reliable conversation summaries"
 msgstr "Betrouwbaardere gesprekssamenvattingen"
 
-#: src/components/release/releases.ts:140
+#: src/components/release/releases.ts:146
 msgid "More reliable uploads"
 msgstr "Betrouwbaardere uploads"
 
@@ -9452,7 +9456,7 @@ msgstr "Nog geen spanningen opgeslagen."
 msgid "No tensions yet. They appear after the first analysis."
 msgstr "Nog geen spanningen. Die verschijnen na de eerste analyse."
 
-#: src/features/support/staff/InboxPanel.tsx:731
+#: src/features/support/staff/InboxPanel.tsx:735
 msgid "No tickets here."
 msgstr "Geen tickets hier."
 
@@ -9538,7 +9542,7 @@ msgid "No workspaces match \"{search}\"."
 msgstr "Geen werkruimtes komen overeen met \"{search}\"."
 
 #: src/features/support/parts.tsx:144
-#: src/features/support/staff/InboxPanel.tsx:579
+#: src/features/support/staff/InboxPanel.tsx:583
 msgid "No."
 msgstr "Nr."
 
@@ -9553,7 +9557,7 @@ msgstr "Knooppunten"
 #: src/features/support/staff/MetricsView.tsx:31
 #: src/features/support/staff/MetricsView.tsx:340
 #: src/features/support/staff/InboxPanel.tsx:325
-#: src/features/support/staff/InboxPanel.tsx:345
+#: src/features/support/staff/InboxPanel.tsx:349
 #: src/components/map/attributes.ts:315
 msgid "None"
 msgstr "Geen"
@@ -9660,8 +9664,8 @@ msgstr "Niet ingepland"
 #: src/features/support/staff/copyContext.ts:37
 #: src/features/support/staff/TicketPanes.tsx:836
 #: src/features/support/staff/MetricsView.tsx:363
-#: src/features/support/staff/InboxPanel.tsx:464
-#: src/features/support/staff/InboxPanel.tsx:689
+#: src/features/support/staff/InboxPanel.tsx:468
+#: src/features/support/staff/InboxPanel.tsx:693
 #: src/components/project/PortalSettingsOverview.tsx:53
 #: src/components/billing/BillingManager.tsx:1397
 msgid "Not set"
@@ -9698,7 +9702,7 @@ msgid "Note from {name}"
 msgstr "Notitie van {name}"
 
 #. placeholder {0}: last.body
-#: src/features/support/staff/InboxPanel.tsx:648
+#: src/features/support/staff/InboxPanel.tsx:652
 msgid "Note: {0}"
 msgstr "Notitie: {0}"
 
@@ -9777,7 +9781,7 @@ msgstr "Er wacht niets op jou."
 #~ msgid "Number, subject, organisation or email"
 #~ msgstr "Nummer, onderwerp, organisatie of e-mailadres"
 
-#: src/features/support/staff/InboxPanel.tsx:431
+#: src/features/support/staff/InboxPanel.tsx:435
 msgid "Number, subject, organisation, email"
 msgstr "Nummer, onderwerp, organisatie, e-mail"
 
@@ -9840,7 +9844,7 @@ msgstr "Oudste eerst"
 msgid "Oldest First"
 msgstr "Oudste eerst"
 
-#: src/features/support/staff/InboxPanel.tsx:344
+#: src/features/support/staff/InboxPanel.tsx:348
 msgid "Oldest waiting"
 msgstr "Langst wachtend"
 
@@ -10021,13 +10025,17 @@ msgstr "Het lijkt erop dat toegang tot de microfoon geweigerd is. Geen zorgen, w
 #: src/routes/organisation/OrganisationExternalView.tsx:116
 #: src/routes/admin/AdminSettingsRoute.tsx:2379
 #: src/routes/admin/AdminSettingsRoute.tsx:2419
-#: src/features/support/SupportRoute.tsx:388
-#: src/features/support/staff/InboxPanel.tsx:337
 #: src/components/results/ResultRow.tsx:432
 #: src/components/results/ResultRow.tsx:435
 #: src/components/popcorn/PopcornHistory.tsx:68
 msgid "Open"
 msgstr "Openen"
+
+#: src/features/support/SupportRoute.tsx:388
+#: src/features/support/staff/InboxPanel.tsx:338
+msgctxt "status"
+msgid "Open"
+msgstr "Open"
 
 #. placeholder {0}: a.filename
 #: src/features/support/ImageViewer.tsx:33
@@ -10069,6 +10077,10 @@ msgstr "Open gesprekken via directe links."
 #: src/components/chat/ChatHistoryMessage.tsx:243
 msgid "Open documentation"
 msgstr "Open documentatie"
+
+#: src/components/release/releases.ts:46
+msgid "Open Help in the sidebar, then Support, to ask us anything. You see our replies there too, and you can let our team into your workspace for 24 hours."
+msgstr "Open Help in de zijbalk en dan Ondersteuning om ons iets te vragen. Daar zie je ook onze antwoorden, en je kunt ons team 24 uur toegang geven tot je werkruimte."
 
 #: src/routes/project/present/PresentRoute.tsx:929
 #: src/components/results/ResultItem.tsx:846
@@ -10300,8 +10312,8 @@ msgstr "Alleen organisatie"
 #: src/features/support/SupportTicketRoute.tsx:151
 #: src/features/support/staff/copyContext.ts:51
 #: src/features/support/staff/InboxPanel.tsx:116
-#: src/features/support/staff/InboxPanel.tsx:483
-#: src/features/support/staff/InboxPanel.tsx:585
+#: src/features/support/staff/InboxPanel.tsx:487
+#: src/features/support/staff/InboxPanel.tsx:589
 #: src/features/sidebar/views/org/OrgHomeView.tsx:80
 #: src/features/sidebar/hooks/useSearchHits.ts:136
 #: src/components/training/StaffTrainingPanel.tsx:146
@@ -10366,7 +10378,7 @@ msgstr "Organisatiegebruik"
 #~ msgstr "Organisatie: {0}"
 
 #: src/features/support/staff/InboxPanel.tsx:116
-#: src/features/support/staff/InboxPanel.tsx:481
+#: src/features/support/staff/InboxPanel.tsx:485
 msgid "Organisation: {orgName}"
 msgstr "Organisatie: {orgName}"
 
@@ -10558,7 +10570,7 @@ msgstr "Verificatie van deelnemers"
 msgid "Participants"
 msgstr "Deelnemers"
 
-#: src/components/release/releases.ts:111
+#: src/components/release/releases.ts:117
 msgid "Participants are told when their microphone drops, so they can fix it."
 msgstr "Deelnemers horen het wanneer hun microfoon wegvalt, zodat ze het kunnen oplossen."
 
@@ -10566,7 +10578,7 @@ msgstr "Deelnemers horen het wanneer hun microfoon wegvalt, zodat ze het kunnen 
 msgid "Participants can request a reply during a recording."
 msgstr "Deelnemers kunnen tijdens een opname om een antwoord vragen."
 
-#: src/components/release/releases.ts:252
+#: src/components/release/releases.ts:258
 msgid "Participants can share the portal from the header or the thank you page: a QR code, a copyable link, WhatsApp, email or the device's own share sheet."
 msgstr "Deelnemers kunnen de portal delen vanuit de header of de bedankpagina: via een QR-code, een kopieerbare link, WhatsApp, e-mail of het deelmenu van het apparaat."
 
@@ -11489,11 +11501,11 @@ msgstr "In de wachtrij"
 msgid "Quick project"
 msgstr "Snel project"
 
-#: src/components/release/releases.ts:52
+#: src/components/release/releases.ts:58
 msgid "Quick start is now the first template: a plain project to set up your way."
 msgstr "Snelstart is nu het eerste sjabloon: een leeg project dat je zelf inricht."
 
-#: src/components/release/releases.ts:61
+#: src/components/release/releases.ts:67
 msgid "Quicker ways to start"
 msgstr "Sneller aan de slag"
 
@@ -12231,7 +12243,7 @@ msgstr "Rapport bijgewerkt · {0}"
 msgid "Reports"
 msgstr "Rapporten"
 
-#: src/components/release/releases.ts:231
+#: src/components/release/releases.ts:237
 msgid "Reports publish, schedule and notify as expected."
 msgstr "Rapporten worden gepubliceerd, ingepland en gemeld zoals verwacht."
 
@@ -12382,7 +12394,7 @@ msgstr "Wordt gereset op {resets}"
 #~ msgid "Resolve"
 #~ msgstr "Oplossen"
 
-#: src/features/support/staff/InboxPanel.tsx:356
+#: src/features/support/staff/InboxPanel.tsx:360
 msgid "Resolve this month"
 msgstr "Opgelost deze maand"
 
@@ -12449,7 +12461,7 @@ msgstr "Resultaten"
 msgid "Results could not be loaded."
 msgstr "De resultaten konden niet worden geladen."
 
-#: src/features/support/staff/InboxPanel.tsx:496
+#: src/features/support/staff/InboxPanel.tsx:500
 msgid "Results in all tickets, open and resolved."
 msgstr "Resultaten uit alle tickets, open en opgelost."
 
@@ -12867,11 +12879,11 @@ msgstr "Taal van het scherm"
 msgid "Scroll to bottom"
 msgstr "Scroll naar beneden"
 
-#: src/components/release/releases.ts:120
+#: src/components/release/releases.ts:126
 msgid "Scrolling to the bottom of a transcript now reaches the very end."
 msgstr "Naar beneden scrollen in een transcript brengt je nu helemaal tot het einde."
 
-#: src/features/support/staff/InboxPanel.tsx:430
+#: src/features/support/staff/InboxPanel.tsx:434
 #: src/features/sidebar/blocks/SearchBlock.tsx:95
 #: src/features/sidebar/blocks/SearchBlock.tsx:106
 #: src/features/sidebar/blocks/SearchBlock.tsx:116
@@ -13074,7 +13086,7 @@ msgstr "Bekijk audiokwaliteitsindicatoren voor ruis, stilte en overlappende spra
 msgid "error.action.upgrade"
 msgstr "Abonnementen bekijken"
 
-#: src/components/release/releases.ts:209
+#: src/components/release/releases.ts:215
 msgid "See the arguments from your conversations and the quotes behind them on the Map."
 msgstr "Bekijk de argumenten uit je gesprekken en de citaten erachter op de Map."
 
@@ -13418,7 +13430,7 @@ msgstr "Stel je eerste organisatie in"
 msgid "Set up your organisation"
 msgstr "Stel je organisatie in"
 
-#: src/components/release/releases.ts:80
+#: src/components/release/releases.ts:86
 msgid "Set up your portal page by page, with a live preview of what participants see."
 msgstr "Richt je portaal pagina voor pagina in, met een live voorbeeld van wat deelnemers zien."
 
@@ -13553,7 +13565,7 @@ msgstr "Gedeeld met {0}"
 msgid "Shared with {0} and {overflow} others"
 msgstr "Gedeeld met {0} en {overflow} anderen"
 
-#: src/components/release/releases.ts:264
+#: src/components/release/releases.ts:270
 msgid "Sharing a private project with a non-member now offers an invitation instead of an error, granting access when they join the workspace."
 msgstr "Als je een privéproject deelt met iemand die nog geen lid is, kun je diegene nu uitnodigen in plaats van een foutmelding te krijgen. De toegang wordt verleend zodra diegene lid wordt van de werkruimte."
 
@@ -13668,7 +13680,7 @@ msgid "Show less"
 msgstr "Minder tonen"
 
 #: src/features/support/SupportRoute.tsx:369
-#: src/features/support/staff/InboxPanel.tsx:627
+#: src/features/support/staff/InboxPanel.tsx:631
 #: src/features/sidebar/views/InboxView.tsx:602
 #: src/components/workspace/SupportAccessSection.tsx:208
 #: src/components/inbox/Inbox.tsx:510
@@ -13694,7 +13706,7 @@ msgstr "Toon alleen gesprekken met een van de aangevinkte tags."
 msgid "Show only what changed"
 msgstr "Alleen wijzigingen tonen"
 
-#: src/components/release/releases.ts:213
+#: src/components/release/releases.ts:219
 msgid "Show popcorn in up to three extra languages at once."
 msgstr "Toon popcorn in maximaal drie extra talen tegelijk."
 
@@ -13775,7 +13787,7 @@ msgstr "{drawn} van {available} verbindingen getoond"
 msgid "Showing {rangeStart}-{rangeEnd} of {total}"
 msgstr "{rangeStart}-{rangeEnd} van {total}"
 
-#: src/features/support/staff/InboxPanel.tsx:616
+#: src/features/support/staff/InboxPanel.tsx:620
 msgid "Showing {shown} of {total} tickets"
 msgstr "{shown} van {total} tickets weergegeven"
 
@@ -14164,7 +14176,7 @@ msgstr "Begin opnieuw vanuit je agent. Het zal hier een nieuw verzoek openen."
 msgid "Start fresh"
 msgstr "Beginnen vanaf nul"
 
-#: src/components/release/releases.ts:72
+#: src/components/release/releases.ts:78
 msgid "Start from a template, like a focus group or citizens' assembly, already set up for you."
 msgstr "Begin met een sjabloon, zoals een focusgroep of burgerberaad, al voor je ingericht."
 
@@ -14190,7 +14202,7 @@ msgstr "Opnieuw beginnen"
 msgid "Start recording without an extra ready-to-record confirmation."
 msgstr "Begin met opnemen zonder een extra bevestigingsstap."
 
-#: src/components/release/releases.ts:151
+#: src/components/release/releases.ts:157
 msgid "Start using dembrane for free, with recording hours included every month."
 msgstr "Gebruik dembrane gratis, met elke maand opname-uren inbegrepen."
 
@@ -14226,7 +14238,7 @@ msgstr "Uitspraak"
 #: src/routes/admin/AdminSettingsRoute.tsx:2335
 #: src/features/support/parts.tsx:153
 #: src/features/support/staff/copyContext.ts:34
-#: src/features/support/staff/InboxPanel.tsx:591
+#: src/features/support/staff/InboxPanel.tsx:595
 #: src/components/workspace/OrganisationUsageRollup.tsx:430
 #: src/components/training/StaffTrainingPanel.tsx:167
 #: src/components/results/ResultsList.tsx:283
@@ -14243,7 +14255,7 @@ msgstr "Status"
 msgid "Stay live for"
 msgstr "Blijft live gedurende"
 
-#: src/components/release/releases.ts:217
+#: src/components/release/releases.ts:223
 msgid "Stay signed in on two devices, such as your phone and laptop."
 msgstr "Blijf ingelogd op twee apparaten, zoals je telefoon en laptop."
 
@@ -14650,7 +14662,7 @@ msgstr "Tags"
 msgid "Tags are the vocabulary participants can pick from in the portal. Nothing changes until you apply."
 msgstr "Tags zijn de woorden waaruit deelnemers in de portal kunnen kiezen. Er verandert niets tot je ze toepast."
 
-#: src/components/release/releases.ts:116
+#: src/components/release/releases.ts:122
 msgid "Tags stay where you drop them when you drag them into a new order."
 msgstr "Tags blijven staan waar je ze neerzet als je ze in een nieuwe volgorde sleept."
 
@@ -14764,7 +14776,7 @@ msgstr "Test"
 msgid "Test and select your microphone before recording."
 msgstr "Test en selecteer je microfoon voordat je opneemt."
 
-#: src/components/release/releases.ts:84
+#: src/components/release/releases.ts:90
 msgid "Test Explore and Verify on a sample conversation before participants use them."
 msgstr "Test Verkennen en Verifiëren op een voorbeeldgesprek voordat deelnemers ze gebruiken."
 
@@ -14841,11 +14853,11 @@ msgstr "Dat was te kort om te transcriberen. Houd de opname iets langer vast."
 msgid "participant.modal.wrap_up.title"
 msgstr "Dat was het"
 
-#: src/components/release/releases.ts:235
+#: src/components/release/releases.ts:241
 msgid "The [help docs](https://docs.dembrane.com/) are rewritten and up to date."
 msgstr "De [helpdocumentatie](https://docs.dembrane.com/) is herschreven en up-to-date."
 
-#: src/components/release/releases.ts:166
+#: src/components/release/releases.ts:172
 msgid "The 15-second skip buttons now sit together, so it is easier to replay a moment."
 msgstr "De knoppen om 15 seconden te verspringen staan nu samen, zodat je makkelijker terugluistert."
 
@@ -14877,7 +14889,7 @@ msgstr "De agent en het bedrijf erachter ontvangen de gespreksinhoud die jij toe
 msgid "The AI couldn't answer this question. Try rewording it."
 msgstr "De AI kon deze vraag niet beantwoorden. Probeer hem anders te formuleren."
 
-#: src/components/release/releases.ts:225
+#: src/components/release/releases.ts:231
 msgid "The app feels much faster overall."
 msgstr "De app voelt over het geheel veel sneller aan."
 
@@ -14893,7 +14905,7 @@ msgstr "De assistent vergeet dit in elke toekomstige chat."
 msgid "The assistant suggests updating {headlineFields}. Waiting on you."
 msgstr "De assistent stelt voor om {headlineFields} bij te werken. Wacht op jou."
 
-#: src/components/release/releases.ts:181
+#: src/components/release/releases.ts:187
 msgid "The audio player stays in view while you scroll, so you can listen and read along."
 msgstr "De audiospeler blijft in beeld terwijl je scrolt, zodat je kunt luisteren en meelezen."
 
@@ -14927,7 +14939,7 @@ msgstr "De klant heeft dembrane-support toegang gegeven tot {offeredAt}."
 msgid "The customer saw an error"
 msgstr "De klant zag een foutmelding"
 
-#: src/components/release/releases.ts:260
+#: src/components/release/releases.ts:266
 msgid "The default host guide now reminds hosts to turn on focus mode so notifications stay off the screen while recording."
 msgstr "De standaard hostgids herinnert hosts er nu aan om de focusmodus in te schakelen, zodat meldingen tijdens het opnemen niet op het scherm verschijnen."
 
@@ -15003,7 +15015,7 @@ msgstr "Het gratis abonnement heeft één organisatie"
 msgid "The free plan includes one organisation."
 msgstr "Het Free-abonnement bevat één organisatie."
 
-#: src/components/release/releases.ts:88
+#: src/components/release/releases.ts:94
 msgid "The free plan now includes a monthly AI allowance for chat, reports and more."
 msgstr "Het gratis abonnement bevat nu een maandelijks AI-budget voor chat, rapporten en meer."
 
@@ -15244,7 +15256,7 @@ msgstr "De tweede regel van deze bevinding"
 msgid "the selected conversation"
 msgstr "het geselecteerde gesprek"
 
-#: src/components/release/releases.ts:268
+#: src/components/release/releases.ts:274
 msgid "The sidebar fits mobile screens more reliably, with corrected French navigation labels."
 msgstr "De zijbalk past beter op mobiele schermen en heeft verbeterde Franse navigatieteksten."
 
@@ -15252,7 +15264,7 @@ msgstr "De zijbalk past beter op mobiele schermen en heeft verbeterde Franse nav
 msgid "The sidebar scrolls on short screens while keeping its header and footer available."
 msgstr "De zijbalk scrolt op lage schermen terwijl de kop en voettekst beschikbaar blijven."
 
-#: src/components/release/releases.ts:124
+#: src/components/release/releases.ts:130
 msgid "The sign-up form tells you which fields are missing."
 msgstr "Het aanmeldformulier laat zien welke velden ontbreken."
 
@@ -15938,7 +15950,7 @@ msgstr "Vink aan wat je wilt. De rest blijft zoals het sjabloon het instelt."
 #: src/features/support/staff/copyContext.ts:32
 #: src/features/support/staff/TicketPanes.tsx:231
 #: src/features/support/staff/InboxPanel.tsx:248
-#: src/features/support/staff/InboxPanel.tsx:582
+#: src/features/support/staff/InboxPanel.tsx:586
 msgid "Ticket"
 msgstr "Ticket"
 
@@ -16266,7 +16278,7 @@ msgstr "Transcriptiefout"
 msgid "Transcription failed"
 msgstr "Transcriptie mislukt"
 
-#: src/components/release/releases.ts:177
+#: src/components/release/releases.ts:183
 msgid "Transcripts are split into paragraphs, so long conversations are easier to read."
 msgstr "Transcripten zijn opgedeeld in alinea's, zodat lange gesprekken makkelijker te lezen zijn."
 
@@ -16420,7 +16432,7 @@ msgstr "Opnieuw proberen…"
 msgid "Trying to join an existing organisation?"
 msgstr "Wil je je aansluiten bij een bestaande organisatie?"
 
-#: src/components/release/releases.ts:244
+#: src/components/release/releases.ts:250
 msgid "Turn conversations into live slides. Run a live session or an on-demand analysis, present to the room and trace insights to their sources."
 msgstr "Zet gesprekken om in live slides. Start een live sessie of een analyse op aanvraag, presenteer aan de groep en bekijk de bronnen achter inzichten."
 
@@ -16507,7 +16519,7 @@ msgstr "Kan dit fragment niet verwerken"
 #: src/features/support/staff/labels.ts:8
 #: src/features/support/staff/copyContext.ts:39
 #: src/features/support/staff/TicketPanes.tsx:776
-#: src/features/support/staff/InboxPanel.tsx:339
+#: src/features/support/staff/InboxPanel.tsx:343
 msgid "Unassigned"
 msgstr "Niet toegewezen"
 
@@ -16868,11 +16880,11 @@ msgstr "Opnames uploaden hoort bij een betaald abonnement"
 msgid "Uploading recordings comes with a paid plan."
 msgstr "Opnames uploaden is beschikbaar met een betaald abonnement."
 
-#: src/components/release/releases.ts:135
+#: src/components/release/releases.ts:141
 msgid "Uploads no longer fail because of how a file is named."
 msgstr "Uploads mislukken niet meer door de naam van een bestand."
 
-#: src/components/release/releases.ts:229
+#: src/components/release/releases.ts:235
 msgid "Uploads show clearly when they fail."
 msgstr "Uploads laten duidelijk zien wanneer ze mislukken."
 
@@ -17180,7 +17192,7 @@ msgstr "Bekijk je reacties"
 msgid "Viewing {0}"
 msgstr "Je bekijkt {0}"
 
-#: src/features/support/staff/InboxPanel.tsx:528
+#: src/features/support/staff/InboxPanel.tsx:532
 #: src/components/report/ReportTimeline.tsx:305
 msgid "Views"
 msgstr "Weergaven"
@@ -17236,7 +17248,7 @@ msgstr "Stemwijzigingen worden toegepast wanneer je de Popcorn-resultaten voorbe
 msgid "Voice input respects the free plan's recording limit."
 msgstr "Spraakinvoer houdt rekening met de opnamelimiet van het gratis abonnement."
 
-#: src/components/release/releases.ts:129
+#: src/components/release/releases.ts:135
 msgid "Voice memos and smoother chat"
 msgstr "Spraakmemo's en soepelere chat"
 
@@ -17244,7 +17256,7 @@ msgstr "Spraakmemo's en soepelere chat"
 msgid "Voiced in a conversation"
 msgstr "Genoemd in een gesprek"
 
-#: src/features/support/staff/InboxPanel.tsx:594
+#: src/features/support/staff/InboxPanel.tsx:598
 msgid "Waiting"
 msgstr "Wachten"
 
@@ -17749,7 +17761,7 @@ msgstr "Wanneer de samenvatting klaar is (bevat zowel transcript als samenvattin
 #~ msgid "When ticked, dembrane support staff can join this workspace to help with this ticket. Their access ends automatically after 24 hours."
 #~ msgstr "Indien aangevinkt, kunnen medewerkers van dembrane ondersteuning toegang krijgen tot deze werkruimte om te helpen met dit ticket. Hun toegang verloopt automatisch na 24 uur."
 
-#: src/components/release/releases.ts:96
+#: src/components/release/releases.ts:102
 msgid "When you upgrade, the pricing calculator on dembrane.com helps you pick a plan."
 msgstr "Bij het upgraden helpt de prijscalculator op dembrane.com je een abonnement te kiezen."
 
@@ -18128,7 +18140,7 @@ msgstr "Je kunt deze pagina sluiten. We laten het je weten als het klaar is."
 msgid "You can navigate away and come back later. Your report will continue generating in the background."
 msgstr "Je kunt wegnavigeren en later terugkomen. Je rapport wordt op de achtergrond verder gegenereerd."
 
-#: src/components/release/releases.ts:107
+#: src/components/release/releases.ts:113
 msgid "You can now upload Apple Voice Memos (.qta and .m4a files)."
 msgstr "Je kunt nu opnames uit Apple Dictafoon uploaden (.qta- en .m4a-bestanden)."
 
