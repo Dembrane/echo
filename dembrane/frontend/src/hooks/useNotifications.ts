@@ -171,7 +171,7 @@ export function resolveNotificationHref(
 		case "NAVIGATE_ORGANISATION_SETTINGS":
 			if (!refs.org_id) return null;
 			return event_code?.startsWith("SSO_")
-				? `/o/${refs.org_id}/settings/security`
+				? `/o/${refs.org_id}/settings/security/sign-in`
 				: `/o/${refs.org_id}/overview`;
 		case "NAVIGATE_WORKSPACE_SETTINGS":
 			if (!refs.workspace_id) return null;

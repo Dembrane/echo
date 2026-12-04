@@ -3,13 +3,11 @@ import {
 	ChartLineIcon,
 	CreditCardIcon,
 	GearIcon,
-	ListChecksIcon,
-	LockKeyIcon,
 	PlugsConnectedIcon,
 	ShieldCheckIcon,
-	TrashIcon,
 } from "@phosphor-icons/react";
-import { useParams } from "react-router";
+import { useMatch, useParams } from "react-router";
+import { securityPath } from "@/components/security/paths";
 import { useV2Me } from "@/hooks/useV2Me";
 import { BackButton } from "../../primitives/BackButton";
 import { NavItem } from "../../primitives/NavItem";
@@ -21,6 +19,9 @@ export const OrgSettingsView = () => {
 	}>();
 	const orgId = routeOrgId ?? organisationId;
 	const { data: me } = useV2Me();
+	// One item for the area, lit on each of its tabs.
+	const inSecurity =
+		useMatch("/:language?/o/:orgId/settings/security/*") !== null;
 	// Mirror OrganisationRoute's `canSeeFinancials`; others get bounced off
 	// Usage/Billing to the Members panel, so don't offer those items.
 	const role = me?.orgs.find((o) => o.id === orgId)?.role;
@@ -42,16 +43,10 @@ export const OrgSettingsView = () => {
 			/>
 			{isAdmin && (
 				<NavItem
-					to={`/o/${orgId}/settings/roles`}
-					label={<Trans>Roles</Trans>}
+					to={securityPath(orgId, "overview")}
+					label={<Trans>Security and privacy</Trans>}
 					icon={ShieldCheckIcon}
-				/>
-			)}
-			{isAdmin && (
-				<NavItem
-					to={`/o/${orgId}/settings/access-report`}
-					label={<Trans>Access report</Trans>}
-					icon={ListChecksIcon}
+					active={inSecurity}
 				/>
 			)}
 			{canSeeFinancials && (
@@ -73,20 +68,6 @@ export const OrgSettingsView = () => {
 					to={`/o/${orgId}/settings/agents`}
 					label={<Trans>MCP access</Trans>}
 					icon={PlugsConnectedIcon}
-				/>
-			)}
-			{isAdmin && (
-				<NavItem
-					to={`/o/${orgId}/settings/deletion`}
-					label={<Trans>Deleted data</Trans>}
-					icon={TrashIcon}
-				/>
-			)}
-			{isAdmin && (
-				<NavItem
-					to={`/o/${orgId}/settings/security`}
-					label={<Trans>Sign-in and security</Trans>}
-					icon={LockKeyIcon}
 				/>
 			)}
 		</nav>

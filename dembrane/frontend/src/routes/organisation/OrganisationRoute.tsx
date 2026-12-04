@@ -40,12 +40,10 @@ import { AvatarBubbles, pressable } from "@/components/common/AvatarBubbles";
 import { BeautifulLoading } from "@/components/common/BeautifulLoading";
 import { FetchErrorPanel } from "@/components/common/FetchErrorPanel";
 import { toast } from "@/components/common/Toaster";
-import { OrgDeletionPanel } from "@/components/deletion/DeletionPanels";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { notifyError } from "@/components/error/notifyError";
 import { InviteModal } from "@/components/invite/InviteModal";
 import { PageContainer } from "@/components/layout/PageContainer";
-import { OrgSecurityPanel } from "@/components/organisation/OrgSecurityPanel";
 import {
 	InviteMemberCard,
 	MembersToolbar,
@@ -53,6 +51,7 @@ import {
 } from "@/components/members";
 import { useOrgRoles } from "@/components/roles/api";
 import { customRoleValue, roleChange } from "@/components/roles/memberRole";
+import { securityAddress, securityPath } from "@/components/security/paths";
 import { OrgTrainingPanel } from "@/components/training";
 import { DiscoverableWorkspaces } from "@/components/workspace/DiscoverableWorkspaces";
 import { UpgradeModal } from "@/components/workspace/FeatureGate";
@@ -99,14 +98,9 @@ const AccountOverviewContact = lazy(() =>
 );
 
 // Opened by few people and rarely, so they load when asked for.
-const OrganisationRolesPanel = lazy(() =>
-	import("@/components/roles/OrganisationRolesPanel").then((m) => ({
-		default: m.OrganisationRolesPanel,
-	})),
-);
-const AccessReportPanel = lazy(() =>
-	import("@/components/roles/AccessReportPanel").then((m) => ({
-		default: m.AccessReportPanel,
+const OrgSecurityRoute = lazy(() =>
+	import("@/components/security/OrgSecurityRoute").then((m) => ({
+		default: m.OrgSecurityRoute,
 	})),
 );
 
@@ -384,7 +378,7 @@ export const OrganisationRoute = () => {
 		"*": string;
 	}>();
 	const navigate = useI18nNavigate();
-	const { search: urlSearch } = useLocation();
+	const { search: urlSearch, hash } = useLocation();
 	const [search, setSearch] = useUrlSearch();
 	const [roleFilter, setRoleFilter] = useState<RoleFilter>("all");
 	const [inviteOpen, setInviteOpen] = useState(false);
@@ -402,9 +396,6 @@ export const OrganisationRoute = () => {
 		...(ENABLE_TRAINING ? (["training"] as const) : []),
 		"billing",
 		"agents",
-		"roles",
-		"access-report",
-		"deletion",
 		"security",
 	] as const;
 	type TabValue = (typeof allowedTabs)[number];
@@ -412,31 +403,39 @@ export const OrganisationRoute = () => {
 	const segment = segments[0] ?? "";
 
 	const isSettingsPath = segment === "settings";
+	// Security and privacy, or one of the addresses of the pages it gathers.
+	const security = securityAddress(segments);
+	const securityRedirect = security?.redirect ? security.tab : null;
 
-	const viewRaw: TabValue = isSettingsPath
-		? (() => {
-				const section = segments[1] ?? "general";
-				if (section === "usage") return "usage";
-				if (section === "members") return "members";
-				if (section === "training" && ENABLE_TRAINING) return "training";
-				if (section === "billing") return "billing";
-				if (section === "agents") return "agents";
-				if (section === "roles") return "roles";
-				if (section === "access-report") return "access-report";
-				if (section === "deletion") return "deletion";
-				if (section === "security") return "security";
-				// general / anything else → overview (general settings).
-				return "overview";
-			})()
-		: segment === "people"
-			? "members"
-			: (allowedTabs as readonly string[]).includes(segment)
-				? (segment as TabValue)
-				: "overview";
+	const viewRaw: TabValue = security
+		? "security"
+		: isSettingsPath
+			? (() => {
+					const section = segments[1] ?? "general";
+					if (section === "usage") return "usage";
+					if (section === "members") return "members";
+					if (section === "training" && ENABLE_TRAINING) return "training";
+					if (section === "billing") return "billing";
+					if (section === "agents") return "agents";
+					// general / anything else → overview (general settings).
+					return "overview";
+				})()
+			: segment === "people"
+				? "members"
+				: (allowedTabs as readonly string[]).includes(segment)
+					? (segment as TabValue)
+					: "overview";
 
 	useEffect(() => {
 		// Bounce bare /o/:id to /o/:id/overview. Don't bounce /settings/*; those are canonical sidebar URLs.
 		if (!organisationId) return;
+		if (securityRedirect) {
+			navigate(
+				`${securityPath(organisationId, securityRedirect)}${urlSearch}${hash}`,
+				{ replace: true },
+			);
+			return;
+		}
 		if (isSettingsPath) return;
 		// Billing lives under settings in the sidebar, so the naked /o/:id/billing
 		// route leaves the sidebar inactive. Redirect it to the canonical
@@ -452,7 +451,16 @@ export const OrganisationRoute = () => {
 				replace: true,
 			});
 		}
-	}, [organisationId, viewRaw, segment, isSettingsPath, navigate, urlSearch]);
+	}, [
+		organisationId,
+		viewRaw,
+		segment,
+		isSettingsPath,
+		navigate,
+		urlSearch,
+		hash,
+		securityRedirect,
+	]);
 
 	const setView = (value: string | null) => {
 		if (!value || !organisationId) return;
@@ -470,9 +478,12 @@ export const OrganisationRoute = () => {
 		staleTime: 30_000,
 	});
 	useDocumentTitle(
-		organisation
-			? `${organisation.name} | dembrane`
-			: t`Organisation | dembrane`,
+		// Security and privacy names the tab itself, from its own words.
+		security
+			? ""
+			: organisation
+				? `${organisation.name} | dembrane`
+				: t`Organisation | dembrane`,
 	);
 	// The org's row in the account tasks summary: present when it has account content
 	// (an offer, a task, a document) the caller may see, with what waits on them.
@@ -531,12 +542,7 @@ export const OrganisationRoute = () => {
 	// never an empty panel for them.
 	const view: TabValue =
 		(!canSeeFinancials && (viewRaw === "usage" || viewRaw === "billing")) ||
-		(!isAdmin &&
-			(viewRaw === "agents" ||
-				viewRaw === "roles" ||
-				viewRaw === "access-report" ||
-				viewRaw === "deletion" ||
-				viewRaw === "security"))
+		(!isAdmin && (viewRaw === "agents" || viewRaw === "security"))
 			? "members"
 			: viewRaw;
 
@@ -794,6 +800,19 @@ export const OrganisationRoute = () => {
 		);
 	}
 
+	// Its own page: its heading and tabs, none of the organisation's header.
+	if (view === "security" && security && organisationId) {
+		return (
+			<Suspense fallback={<BeautifulLoading />}>
+				<OrgSecurityRoute
+					orgId={organisationId}
+					orgName={organisation.name}
+					tab={security.tab}
+				/>
+			</Suspense>
+		);
+	}
+
 	const peopleCount = orgPeopleCount(organisation);
 	// Under the name, only what there is: open tasks, workspaces, and the people once
 	// there is more than the one looking.
@@ -968,38 +987,6 @@ export const OrganisationRoute = () => {
 									orgName={organisation.name}
 								/>
 							)}
-						</Tabs.Panel>
-					)}
-
-					{isAdmin && (
-						<Tabs.Panel value="roles" pt="md">
-							{organisationId && (
-								<Suspense fallback={null}>
-									<OrganisationRolesPanel orgId={organisationId} />
-								</Suspense>
-							)}
-						</Tabs.Panel>
-					)}
-
-					{isAdmin && (
-						<Tabs.Panel value="access-report" pt="md">
-							{organisationId && (
-								<Suspense fallback={null}>
-									<AccessReportPanel orgId={organisationId} />
-								</Suspense>
-							)}
-						</Tabs.Panel>
-					)}
-
-					{isAdmin && (
-						<Tabs.Panel value="deletion" pt="md">
-							{organisationId && <OrgDeletionPanel orgId={organisationId} />}
-						</Tabs.Panel>
-					)}
-
-					{isAdmin && (
-						<Tabs.Panel value="security" pt="md">
-							{organisationId && <OrgSecurityPanel orgId={organisationId} />}
 						</Tabs.Panel>
 					)}
 

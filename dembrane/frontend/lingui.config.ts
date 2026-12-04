@@ -13,6 +13,7 @@ const config: LinguiConfig = {
 				"<rootDir>/src/components/project/portal-editor/**",
 				"<rootDir>/src/components/project/brief/**",
 				"<rootDir>/src/components/project/advanced/**",
+				"<rootDir>/src/components/security/**",
 				"<rootDir>/src/components/roles/**",
 				"<rootDir>/src/components/deletion/**",
 				"<rootDir>/src/components/audit/**",
@@ -52,6 +53,12 @@ const config: LinguiConfig = {
 				"<rootDir>/src/components/project/advanced",
 			],
 			path: "<rootDir>/src/components/project/portal-editor/locales/{locale}",
+		},
+		{
+			// Organisation settings > Security and privacy: the page, its tabs and the
+			// overview's headings (src/components/security/i18n.ts).
+			include: ["<rootDir>/src/components/security"],
+			path: "<rootDir>/src/components/security/locales/{locale}",
 		},
 		{
 			// The roles screens' own catalog, loaded when Roles or the access report opens
