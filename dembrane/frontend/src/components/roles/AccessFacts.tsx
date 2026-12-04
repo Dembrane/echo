@@ -1,0 +1,34 @@
+import { Trans } from "@lingui/react/macro";
+import { Facts } from "@/components/common/Facts";
+import type { accessSummary } from "./people";
+
+export const AccessFacts = ({
+	summary,
+}: {
+	summary: ReturnType<typeof accessSummary>;
+}) => (
+	<Facts
+		items={[
+			{
+				key: "people",
+				label: <Trans>People</Trans>,
+				value: summary.people.length,
+			},
+			{
+				key: "workspaces",
+				label: <Trans>Workspaces</Trans>,
+				value: summary.workspaces,
+			},
+			{
+				key: "external",
+				label: <Trans>External</Trans>,
+				value: summary.external.length,
+			},
+			{
+				key: "support",
+				label: <Trans>dembrane support visit</Trans>,
+				value: summary.support.length,
+			},
+		]}
+	/>
+);

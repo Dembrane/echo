@@ -12,12 +12,12 @@ import {
 	Stack,
 	Text,
 	TextInput,
-	Title,
 	Tooltip,
 } from "@mantine/core";
 import { PlusIcon } from "@phosphor-icons/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { Section } from "@/components/common/SectionLayout";
 import { toast } from "@/components/common/Toaster";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { notifyError } from "@/components/error/notifyError";
@@ -32,11 +32,11 @@ import {
 } from "./api";
 import { useRolesCatalog } from "./i18n";
 import {
-	builtInRoleName,
 	permissionGroups,
 	withoutPermission,
 	withPermission,
 } from "./permissions";
+import { RolesAndPermissions } from "./RolesAndPermissions";
 
 /** What a role allows, group by group. */
 const PermissionList = ({ policies }: { policies: string[] }) => {
@@ -216,8 +216,8 @@ const CustomRoleRow = ({
 	return (
 		<Accordion.Item value={role.id}>
 			<Accordion.Control>
-				<Text>{role.name}</Text>
-				<Text size="sm" c="dimmed">
+				<Text size="md">{role.name}</Text>
+				<Text c="dimmed">
 					{[role.description, permissions, members].filter(Boolean).join(" · ")}
 				</Text>
 			</Accordion.Control>
@@ -268,7 +268,7 @@ const CustomRoleRow = ({
 	);
 };
 
-/** Organisation settings > Roles. Owners and admins only; the route gates it. */
+/** Security and privacy > Roles. Owners and admins only; the route gates it. */
 export const OrganisationRolesPanel = ({ orgId }: { orgId: string }) => {
 	const ready = useRolesCatalog();
 	const { data, isLoading, error, refetch } = useOrgRoles(orgId);
@@ -286,35 +286,15 @@ export const OrganisationRolesPanel = ({ orgId }: { orgId: string }) => {
 		return <ErrorNotice error={error} onRetry={() => void refetch()} />;
 
 	return (
-		<Stack gap="xl">
-			<Stack gap="xs">
-				<Title order={4}>
-					<Trans>Roles</Trans>
-				</Title>
-				<Text size="sm">
+		<div>
+			<Section
+				title={<Trans>Your roles</Trans>}
+				description={
 					<Trans>Give someone a role on the workspace's members page.</Trans>
-				</Text>
-				<Text size="sm" c="dimmed">
-					<Trans>
-						Private projects open only to admins, owners and the people they are
-						shared with.
-					</Trans>
-				</Text>
-			</Stack>
-			<Stack gap="sm">
-				<Group justify="space-between" gap="sm">
-					<Title order={5}>
-						<Trans>Your roles</Trans>
-					</Title>
-					<Button
-						leftSection={<PlusIcon size={16} />}
-						onClick={() => setEditing(null)}
-					>
-						<Trans>New role</Trans>
-					</Button>
-				</Group>
+				}
+			>
 				{data.roles.length === 0 ? (
-					<Text size="sm" c="dimmed">
+					<Text c="dimmed">
 						<Trans>No roles of your own yet.</Trans>
 					</Text>
 				) : (
@@ -329,24 +309,22 @@ export const OrganisationRolesPanel = ({ orgId }: { orgId: string }) => {
 						))}
 					</Accordion>
 				)}
-			</Stack>
-			<Stack gap="sm">
-				<Title order={5}>
-					<Trans>Built-in roles</Trans>
-				</Title>
-				<Accordion>
-					{data.built_in.map((r) => (
-						<Accordion.Item key={r.role} value={r.role}>
-							<Accordion.Control>
-								<Text>{builtInRoleName(r.role)}</Text>
-							</Accordion.Control>
-							<Accordion.Panel>
-								<PermissionList policies={r.policies} />
-							</Accordion.Panel>
-						</Accordion.Item>
-					))}
-				</Accordion>
-			</Stack>
+				<Group>
+					<Button
+						leftSection={<PlusIcon size={16} />}
+						onClick={() => setEditing(null)}
+					>
+						<Trans>New role</Trans>
+					</Button>
+				</Group>
+				<Text size="sm" c="dimmed">
+					<Trans>
+						Private projects open only to admins, owners and the people they are
+						shared with.
+					</Trans>
+				</Text>
+			</Section>
+			<RolesAndPermissions orgId={orgId} />
 			{editing !== undefined && (
 				<RoleEditor
 					orgId={orgId}
@@ -355,6 +333,6 @@ export const OrganisationRolesPanel = ({ orgId }: { orgId: string }) => {
 					onClose={() => setEditing(undefined)}
 				/>
 			)}
-		</Stack>
+		</div>
 	);
 };
