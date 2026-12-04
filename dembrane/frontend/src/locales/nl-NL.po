@@ -280,6 +280,36 @@ msgstr "Welkom terug"
 #~ msgid "participant.receipt.card.no_feedback"
 #~ msgstr "We konden geen wijziging horen. Zeg het nog eens en tik op Aanpassen."
 
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx:191
+#~ msgid "participant.explore.ask_another"
+#~ msgstr "Vraag om een andere invalshoek"
+
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx:202
+#~ msgid "participant.explore.available_in"
+#~ msgstr "Beschikbaar over {cooldownTime}"
+
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx:165
+#~ msgid "participant.explore.get_question"
+#~ msgstr "Krijg een vraag"
+
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx:195
+#~ msgid "participant.explore.ask_first"
+#~ msgstr "Krijg een vraag om dieper te gaan"
+
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx:163
+#~ msgid "participant.explore.next_angle"
+#~ msgstr "Volgende invalshoek"
+
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx:159
+#~ msgid "participant.explore.next_angle_in"
+#~ msgstr "Volgende invalshoek over {cooldownTime}"
+
 #: src/components/popcorn/PopcornStatus.tsx:49
 msgid " · {heldBack} held back"
 msgstr "· {heldBack} tegengehouden"
@@ -2786,11 +2816,6 @@ msgstr "Vraag iets over je gesprekken..."
 msgid "Ask could not answer"
 msgstr "Ask kon geen antwoord geven"
 
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx:191
-msgid "participant.explore.ask_another"
-msgstr "Vraag om een andere invalshoek"
-
 #: src/components/project/PortalSettingsOverview.tsx:118
 msgid "Ask for email?"
 msgstr "Vraag om e-mail?"
@@ -3000,11 +3025,6 @@ msgstr "Selecteer automatisch relevante gesprekken voor je vraag."
 #: src/components/project/webhooks/WebhookSettingsCard.tsx:887
 msgid "Automatically send conversation data to your other tools and services when events occur."
 msgstr "Conversatiegegevens automatisch verzenden naar je andere tools en services wanneer gebeurtenissen plaatsvinden."
-
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx:202
-msgid "participant.explore.available_in"
-msgstr "Beschikbaar over {cooldownTime}"
 
 #: src/components/workspace/FeatureGate.tsx:162
 msgid "Available on a paid plan"
@@ -3746,8 +3766,8 @@ msgstr "Controleer microfoontoegang"
 
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx:103
-#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx:177
 #: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:834
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:364
 msgid "participant.button.verify_prompt.check_receipt"
 msgstr "Overzicht controleren"
 
@@ -6479,6 +6499,11 @@ msgid "Find your place in chat"
 msgstr "Vind je plek in chat"
 
 #. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:287
+msgid "participant.explore.finding_follow_up"
+msgstr "Vervolgvraag zoeken..."
+
+#. js-lingui-explicit-id
 #: src/portal/components/conversation/text/ParticipantConversationText.tsx:166
 msgid "participant.button.finish.confirm.text.mode"
 msgstr "Afronden"
@@ -6581,6 +6606,11 @@ msgstr "Projecttaal volgen"
 #: src/components/release/releaseHistory.ts:706
 msgid "Follow source citations from chat answers."
 msgstr "Volg bronverwijzingen vanuit chatantwoorden."
+
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:230
+msgid "participant.explore.kicker.follow_up"
+msgstr "Vervolgvraag"
 
 #: src/components/popcorn/PopcornOpeningSettings.tsx:228
 msgid "Follow-up text"
@@ -6876,16 +6906,6 @@ msgstr "Samenvatting wordt gemaakt. Even wachten..."
 msgid "Generating your report..."
 msgstr "Je rapport wordt gegenereerd..."
 
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx:165
-msgid "participant.explore.get_question"
-msgstr "Krijg een vraag"
-
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx:195
-msgid "participant.explore.ask_first"
-msgstr "Krijg een vraag om dieper te gaan"
-
 #: src/portal/components/conversation/audio/RefineInfoModal.tsx:52
 #~ msgid "Get a question to go deeper."
 #~ msgstr "Krijg een vraag om dieper te gaan."
@@ -6928,6 +6948,11 @@ msgstr "Geef de sessie een titel"
 #: src/components/agent-access/AgentAccessSection.tsx:120
 msgid "Go back"
 msgstr "Ga terug"
+
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:139
+msgid "participant.explore.go_deeper"
+msgstr "Dieper ingaan"
 
 #: src/routes/project/HostGuidePage.tsx:1574
 msgid "Go fullscreen"
@@ -7009,6 +7034,12 @@ msgstr "Doel opgeslagen"
 #: src/components/results/curate/RowTools.tsx:227
 msgid "Good finding"
 msgstr "Goede bevinding"
+
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:325
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:335
+msgid "participant.explore.good_question"
+msgstr "Goede vraag"
 
 #: src/components/feedback/ResponseFeedbackControls.tsx:148
 msgid "Good response"
@@ -7932,7 +7963,7 @@ msgid "participant.receipt.needs_audio"
 msgstr "Praat nog even verder. Je eerste kaartje verschijnt vanzelf."
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx:130
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:264
 msgid "participant.explore.needs_audio"
 msgstr "Praat nog even verder. Je eerste vraag verschijnt vanzelf."
 
@@ -8254,6 +8285,11 @@ msgstr "Toon de gesprekken in dit project."
 #: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:633
 msgid "participant.lens.listen"
 msgstr "Luisteren"
+
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:276
+msgid "participant.explore.listening_first"
+msgstr "Luisteren naar je eerste vraag..."
 
 #: src/components/chat/agenticToolActivity.ts:133
 msgid "Listing conversations"
@@ -9305,16 +9341,6 @@ msgstr "Nieuwste eerst"
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:314
 msgid "Next"
 msgstr "Volgende"
-
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx:163
-msgid "participant.explore.next_angle"
-msgstr "Volgende invalshoek"
-
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx:159
-msgid "participant.explore.next_angle_in"
-msgstr "Volgende invalshoek over {cooldownTime}"
 
 #: src/components/map/panels/ShowcasePanel.tsx:142
 msgid "Next change in <0>{remainingSeconds}s</0>"
@@ -11540,6 +11566,11 @@ msgstr "Vorige afbeelding"
 msgid "Previous page"
 msgstr "Vorige pagina"
 
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:154
+msgid "participant.explore.previous"
+msgstr "Vorige vraag"
+
 #: src/features/support/staff/TicketPanes.tsx:204
 msgid "Previous ticket"
 msgstr "Vorig ticket"
@@ -11872,9 +11903,20 @@ msgstr "QR-code"
 msgid "Question"
 msgstr "Vraag"
 
+#. js-lingui-explicit-id
+#. placeholder {0}: current + 1
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:189
+msgid "participant.explore.count"
+msgstr "Vraag {0} van {slots}"
+
 #: src/components/chat/AgenticIntroModal.tsx:68
 msgid "Questions about how dembrane works, not only about your data."
 msgstr "Vragen over hoe dembrane werkt, niet alleen over je data."
+
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx:225
+msgid "participant.explore.load_failed"
+msgstr "Vragen konden niet worden geladen. Je opname loopt door."
 
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx:101
 msgid "Queued"
@@ -14349,6 +14391,12 @@ msgid "participant.button.verify_prompt.skip"
 msgstr "Overslaan"
 
 #. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:305
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:315
+msgid "participant.explore.skip"
+msgstr "Overslaan"
+
+#. js-lingui-explicit-id
 #: src/components/conversation/SelectAllConfirmationModal.tsx:525
 msgid "select.all.modal.context.limit.reached.description"
 msgstr "Overgeslagen omdat de selectie te groot was."
@@ -14695,6 +14743,11 @@ msgstr "Gebruik dembrane gratis, met elke maand opname-uren inbegrepen."
 #: src/components/conversation/ConversationDrilldownModal.tsx:55
 msgid "Started recording"
 msgstr "Opname gestart"
+
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:218
+msgid "participant.explore.kicker.starter"
+msgstr "Startvraag"
 
 #: src/routes/project/CreateProjectRoute.tsx:632
 msgid "Starting from: {templateLabel}"
@@ -15178,6 +15231,11 @@ msgstr "Breng me naar {resolvedWorkspaceName}"
 #: src/routes/project/ProjectHomeRoute.tsx:194
 msgid "Take part"
 msgstr "Doe mee"
+
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:253
+msgid "participant.explore.prompt"
+msgstr "Bespreek je antwoord hardop terwijl je opneemt."
 
 #: src/features/support/labels.ts:20
 msgid "Talk to us"

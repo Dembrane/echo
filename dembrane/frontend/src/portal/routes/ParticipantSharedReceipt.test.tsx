@@ -293,7 +293,7 @@ it("without a Popcorn, the bar is as before and the quiet start link reads from 
 	const link = await screen.findByTestId("portal-start-project-link");
 	expect(link.tagName).toBe("BUTTON");
 	expect(link.getAttribute("href")).toBeNull();
-	expect(link.textContent).toBe("Start a dembrane project from this receipt");
+	expect(link.textContent).toBe("Start your own project");
 	expect(
 		screen.getByTestId("portal-receipt-shared-record-button").dataset.variant,
 	).toBe("filled");

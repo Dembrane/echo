@@ -706,7 +706,7 @@ it("without a Popcorn, the receipt step keeps Record another and offers the quie
 	const bar = await screen.findByTestId("portal-finish-bar");
 	const link = await within(bar).findByTestId("portal-start-project-link");
 	expect(link.tagName).toBe("BUTTON");
-	expect(link.textContent).toBe("Start a dembrane project from your receipt");
+	expect(link.textContent).toBe("Start your own project");
 	expect(within(bar).getByTestId("portal-finish-event-cta")).toBeTruthy();
 	expect(
 		within(bar).getByTestId("portal-finish-record-another-button").dataset

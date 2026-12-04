@@ -118,18 +118,18 @@ it("See the map from a shared receipt is not the reader's own", async () => {
 	expect((await screen.findByTestId("probe")).dataset.own).toBe("false");
 });
 
-it("the start link names the participant's receipt, or this receipt for a reader", async () => {
+it("the start link reads Start your own project, for a participant and a reader alike", async () => {
 	const own = renderAt(
 		<StartProjectLink projectId={PROJECT} token={TOKEN} own />,
 	);
 	expect(
 		(await screen.findByTestId("portal-start-project-link")).textContent,
-	).toBe("Start a dembrane project from your receipt");
+	).toBe("Start your own project");
 	own.unmount();
 	renderAt(<StartProjectLink projectId={PROJECT} token={TOKEN} />);
 	expect(
 		(await screen.findByTestId("portal-start-project-link")).textContent,
-	).toBe("Start a dembrane project from this receipt");
+	).toBe("Start your own project");
 });
 
 it("the start link is a button to the dashboard's /start/receipt, never an href", async () => {

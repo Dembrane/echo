@@ -14,90 +14,108 @@ msgstr ""
 "Plural-Forms: \n"
 
 #: src/portal/components/map/PopcornMap.tsx:563
-msgid "Back"
-msgstr "Indietro"
+#~ msgid "Back"
+#~ msgstr "Indietro"
 
-#: src/portal/components/map/PopcornMap.tsx:86
+#: src/portal/components/map/PopcornMap.tsx:89
 msgid "Back to receipt"
 msgstr "Torna alla ricevuta"
 
-#: src/portal/components/map/PopcornMap.tsx:258
+#: src/portal/components/map/PopcornMap.tsx:257
 msgid "Here you can see this receipt's contributions and how they relate to others."
 msgstr "Qui puoi vedere i contributi di questa ricevuta e come si collegano agli altri."
 
-#: src/portal/components/map/PopcornMap.tsx:243
+#: src/portal/components/map/PopcornMap.tsx:242
 msgid "Here you can see your contributions and how they relate to each other."
 msgstr "Qui puoi vedere i tuoi contributi e come si collegano tra loro."
 
-#: src/portal/components/map/PopcornMap.tsx:254
+#: src/portal/components/map/PopcornMap.tsx:253
 msgid "Here you can see your contributions and how they relate to others."
 msgstr "Qui puoi vedere i tuoi contributi e come si collegano a quelli degli altri."
 
-#: src/portal/components/map/PopcornMap.tsx:551
+#: src/portal/components/map/PopcornMap.tsx:557
 msgid "Next"
 msgstr "Avanti"
 
-#: src/portal/components/map/PopcornMap.tsx:219
+#: src/portal/components/map/PopcornMap.tsx:218
 msgid "No Popcorns on this map yet."
 msgstr "Non ci sono ancora Popcorns su questa mappa."
 
 #: src/portal/components/map/PopcornMap.tsx:406
-msgid "Pinch to zoom and drag to look around. Zoom in on a Popcorn to read its quote."
-msgstr "Pizzica per ingrandire e trascina per esplorare. Ingrandisci su un Popcorn per leggerne la citazione."
+#~ msgid "Pinch to zoom and drag to look around. Zoom in on a Popcorn to read its quote."
+#~ msgstr "Pizzica per ingrandire e trascina per esplorare. Ingrandisci su un Popcorn per leggerne la citazione."
 
-#: src/portal/components/map/PopcornMap.tsx:424
+#: src/portal/components/map/PopcornMap.tsx:431
 msgid "Popcorn map"
 msgstr "Mappa Popcorn"
 
-#: src/portal/components/map/PopcornMap.tsx:142
+#: src/portal/components/map/PopcornMap.tsx:141
 msgid "Record another"
 msgstr "Registrane un altro"
 
-#: src/portal/components/map/PopcornMap.tsx:142
+#: src/portal/components/map/PopcornMap.tsx:141
 msgid "Record your own"
 msgstr "Registra il tuo"
+
+#: src/portal/components/map/PopcornMap.tsx:567
+msgid "See everyone"
+msgstr "Vedi tutti"
 
 #: src/portal/components/map/MapEntry.tsx:35
 msgid "See the map"
 msgstr "Vedi la mappa"
 
-#: src/portal/components/map/PopcornMap.tsx:523
+#: src/portal/components/map/PopcornMap.tsx:530
 msgid "Show the whole map"
 msgstr "Mostra l'intera mappa"
 
-#: src/portal/components/map/PopcornMap.tsx:414
+#: src/portal/components/map/PopcornMap.tsx:421
 msgid "Showing the 300 newest Popcorns."
 msgstr "Vengono mostrati i 300 Popcorns più recenti."
 
 #: src/portal/components/map/PopcornMap.tsx:128
 #: src/portal/components/map/MapEntry.tsx:82
-msgid "Start a dembrane project from this receipt"
-msgstr "Avvia un progetto dembrane da questa ricevuta"
+#~ msgid "Start a dembrane project from this receipt"
+#~ msgstr "Avvia un progetto dembrane da questa ricevuta"
 
 #: src/portal/components/map/PopcornMap.tsx:126
-msgid "Start a dembrane project from your contribution"
-msgstr "Avvia un progetto dembrane dal tuo contributo"
+#~ msgid "Start a dembrane project from your contribution"
+#~ msgstr "Avvia un progetto dembrane dal tuo contributo"
 
 #: src/portal/components/map/MapEntry.tsx:80
-msgid "Start a dembrane project from your receipt"
-msgstr "Avvia un progetto dembrane dalla tua ricevuta"
+#~ msgid "Start a dembrane project from your receipt"
+#~ msgstr "Avvia un progetto dembrane dalla tua ricevuta"
 
-#: src/portal/components/map/PopcornMap.tsx:203
+#. js-lingui-explicit-id
+#: src/portal/components/map/PopcornMap.tsx:128
+#: src/portal/components/map/MapEntry.tsx:79
+msgid "portal.map.start_own_project"
+msgstr "Avvia il tuo progetto"
+
+#: src/portal/components/map/PopcornMap.tsx:413
+msgid "This is everyone in the room so far. Pinch and pan to explore, or start your own."
+msgstr "Ecco tutte le persone nella stanza finora. Pizzica e scorri per esplorare, o avviane uno tuo."
+
+#: src/portal/components/map/PopcornMap.tsx:202
 msgid "This map is not available."
 msgstr "Questa mappa non è disponibile."
 
-#: src/portal/components/map/PopcornMap.tsx:249
+#: src/portal/components/map/PopcornMap.tsx:248
 msgid "You are the first on this map. Others appear here as they add theirs."
 msgstr "Sei il primo su questa mappa. Gli altri appariranno qui man mano che aggiungono il loro."
 
-#: src/portal/components/map/PopcornMap.tsx:535
+#: src/portal/components/map/PopcornMap.tsx:542
 msgid "yours"
 msgstr "tuo"
 
-#: src/portal/components/map/PopcornMap.tsx:505
+#: src/portal/components/map/PopcornMap.tsx:512
 msgid "Zoom in"
 msgstr "Ingrandisci"
 
-#: src/portal/components/map/PopcornMap.tsx:514
+#: src/portal/components/map/PopcornMap.tsx:408
+msgid "Zoom in further for the quote and date, or pan around your neighbours."
+msgstr "Ingrandisci per vedere citazione e data, oppure spostati tra i vicini."
+
+#: src/portal/components/map/PopcornMap.tsx:521
 msgid "Zoom out"
 msgstr "Rimpicciolisci"

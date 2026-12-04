@@ -38,16 +38,16 @@ export function MapEntryButton({
 }
 
 /**
- * The quiet "Start a dembrane project from your/this receipt" link, for a receipt without a
- * map. Hidden when the host switched dembrane's offers off; does nothing in the host's preview.
+ * The quiet "Start your own project" link, for a receipt without a map. Hidden when the
+ * host switched dembrane's offers off; does nothing in the host's preview.
  */
 export function StartProjectLink({
 	projectId,
 	token,
-	own = false,
 }: {
 	projectId: string;
 	token: string;
+	/** Kept for callers; the label is the same for a participant and a reader. */
 	own?: boolean;
 }) {
 	const ready = usePortalMapCatalog();
@@ -76,11 +76,7 @@ export function StartProjectLink({
 			}
 			{...testId("portal-start-project-link")}
 		>
-			{own ? (
-				<Trans>Start a dembrane project from your receipt</Trans>
-			) : (
-				<Trans>Start a dembrane project from this receipt</Trans>
-			)}
+			<Trans id="portal.map.start_own_project">Start your own project</Trans>
 			<ArrowRightIcon size={16} weight="light" aria-hidden />
 		</Anchor>
 	);

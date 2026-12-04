@@ -53,7 +53,8 @@ import { startProjectFromReceipt } from "./paths";
 import type { PopcornMapView } from "./types";
 import { usePanZoom } from "./usePanZoom";
 
-type Step = 1 | 2;
+/** The walkthrough: the whole map, one of yours up close, then everyone lit up. */
+type Step = "overview" | "focus" | "everyone";
 
 const kindIcon = (kind: ReceiptKind): Icon =>
 	(KIND_ICON as Partial<Record<string, Icon>>)[kind] ?? PopcornIcon;
@@ -79,7 +80,9 @@ const BackToReceipt = ({ onClick }: { onClick: () => void }) => (
 	<Button
 		variant="subtle"
 		color="gray"
-		size="md"
+		size="sm"
+		px="xs"
+		className="shrink-0"
 		onClick={onClick}
 		{...testId("portal-map-back-to-receipt")}
 	>
@@ -88,8 +91,8 @@ const BackToReceipt = ({ onClick }: { onClick: () => void }) => (
 );
 
 /**
- * The map's last pill: start a dembrane project from this receipt, or, where the host
- * turned dembrane's offers off, record another conversation.
+ * The map's last pill: start your own dembrane project, or, where the host turned
+ * dembrane's offers off, record another conversation.
  */
 const FinishPill = ({
 	projectId,
@@ -122,11 +125,7 @@ const FinishPill = ({
 				}
 				{...testId("portal-map-start-project")}
 			>
-				{own ? (
-					<Trans>Start a dembrane project from your contribution</Trans>
-				) : (
-					<Trans>Start a dembrane project from this receipt</Trans>
-				)}
+				<Trans id="portal.map.start_own_project">Start your own project</Trans>
 			</Button>
 		);
 	if (project.data.is_conversation_allowed === false) return null;
@@ -277,8 +276,8 @@ const MapView = ({
 	const nav = useMapNav(projectId, token);
 	const stageRef = useRef<HTMLElement>(null);
 	const worldRef = useRef<HTMLDivElement>(null);
-	const [step, setStep] = useState<Step>(1);
-	const stepRef = useRef<Step>(1);
+	const [step, setStep] = useState<Step>("overview");
+	const stepRef = useRef<Step>("overview");
 	stepRef.current = step;
 	const tierRef = useRef<Tier>("icon");
 	const [size, setSize] = useState<Size>({ h: 0, w: 0 });
@@ -311,7 +310,7 @@ const MapView = ({
 			String(Math.max(1, Math.floor((132 * cam.k - 48) / 20))),
 		);
 		const tier =
-			stepRef.current === 1 ? "icon" : tierOf(cam.k, tierRef.current);
+			stepRef.current === "overview" ? "icon" : tierOf(cam.k, tierRef.current);
 		tierRef.current = tier;
 		el.dataset.tier = tier;
 	}, []);
@@ -327,7 +326,7 @@ const MapView = ({
 	};
 
 	const pz = usePanZoom(stageRef, {
-		enabled: step === 2,
+		enabled: step !== "overview",
 		max: range.max,
 		min: range.min,
 		onChange: write,
@@ -350,16 +349,16 @@ const MapView = ({
 		return () => observer.disconnect();
 	}, []);
 
-	// Step 1 shows the whole map, re-fitted when the stage changes size. In step 2 a
-	// resize leaves the camera where the person put it.
+	// The overview shows the whole map, re-fitted when the stage changes size. Later steps
+	// leave the camera where the person put it.
 	useLayoutEffect(() => {
-		if (size.w === 0 || size.h === 0 || stepRef.current !== 1) return;
+		if (size.w === 0 || size.h === 0 || stepRef.current !== "overview") return;
 		pz.set(fit);
 	}, [fit, pz, size.w, size.h]);
 
-	// A step change moves the camera: back to the whole map, or to the caller's Popcorn
-	// and its tree neighbours. The stage is read now; the size state can be a resize behind.
-	const shownStep = useRef<Step>(1);
+	// A step change moves the camera: out to the whole map, or to the caller's Popcorn and
+	// its tree neighbours. The stage is read now; the size state can be a resize behind.
+	const shownStep = useRef<Step>("overview");
 	// biome-ignore lint/correctness/useExhaustiveDependencies: only a step change moves the camera
 	useLayoutEffect(() => {
 		if (shownStep.current === step) return;
@@ -368,7 +367,7 @@ const MapView = ({
 			h: stageRef.current?.clientHeight ?? 0,
 			w: stageRef.current?.clientWidth ?? 0,
 		};
-		if (step === 1) {
+		if (step !== "focus") {
 			pz.animateTo(fitTransform(positions.values(), stage, 24));
 			return;
 		}
@@ -395,17 +394,25 @@ const MapView = ({
 	}, [step]);
 
 	const mine = new Set(view.nodes.filter((n) => n.mine).map((n) => n.id));
+	// Nobody else on the map: the focus step goes straight to the last pill.
+	const onlyMine = view.scope === "own" || mine.size === view.nodes.length;
+	const gestures = step !== "overview";
 
 	return (
 		<Page>
 			<Stack gap={4} className="px-4 py-2" aria-live="polite">
 				<Text size="md" {...testId("portal-map-copy")}>
-					{step === 1 ? (
+					{step === "overview" ? (
 						<OverviewCopy view={view} own={own} />
+					) : step === "focus" ? (
+						<Trans>
+							Zoom in further for the quote and date, or pan around your
+							neighbours.
+						</Trans>
 					) : (
 						<Trans>
-							Pinch to zoom and drag to look around. Zoom in on a Popcorn to
-							read its quote.
+							This is everyone in the room so far. Pinch and pan to explore, or
+							start your own.
 						</Trans>
 					)}
 				</Text>
@@ -419,8 +426,8 @@ const MapView = ({
 				<section
 					ref={stageRef}
 					className={classes.stage}
-					data-gestures={step === 2 ? "on" : "off"}
-					tabIndex={step === 2 ? 0 : -1}
+					data-gestures={gestures ? "on" : "off"}
+					tabIndex={gestures ? 0 : -1}
 					aria-label={t`Popcorn map`}
 					{...testId("portal-map-stage")}
 				>
@@ -497,7 +504,7 @@ const MapView = ({
 						})}
 					</div>
 				</section>
-				{step === 2 && (
+				{gestures && (
 					<div className={classes.controls}>
 						<ActionIcon
 							variant="subtle"
@@ -538,32 +545,29 @@ const MapView = ({
 				</ul>
 			</div>
 			<Bar>
-				{step === 1 ? (
-					<>
-						<BackToReceipt onClick={nav.receipt} />
-						<Button
-							variant="filled"
-							size="md"
-							rightSection={<ArrowRightIcon size={16} weight="light" />}
-							onClick={() => setStep(2)}
-							{...testId("portal-map-next")}
-						>
-							<Trans>Next</Trans>
-						</Button>
-					</>
+				<BackToReceipt onClick={nav.receipt} />
+				{step === "overview" ? (
+					<Button
+						variant="filled"
+						size="md"
+						rightSection={<ArrowRightIcon size={16} weight="light" />}
+						onClick={() => setStep("focus")}
+						{...testId("portal-map-next")}
+					>
+						<Trans>Next</Trans>
+					</Button>
+				) : step === "focus" && !onlyMine ? (
+					<Button
+						variant="filled"
+						size="md"
+						rightSection={<ArrowRightIcon size={16} weight="light" />}
+						onClick={() => setStep("everyone")}
+						{...testId("portal-map-see-everyone")}
+					>
+						<Trans>See everyone</Trans>
+					</Button>
 				) : (
-					<>
-						<Button
-							variant="subtle"
-							color="gray"
-							size="md"
-							onClick={() => setStep(1)}
-							{...testId("portal-map-back")}
-						>
-							<Trans>Back</Trans>
-						</Button>
-						<FinishPill projectId={projectId} token={token} own={own} />
-					</>
+					<FinishPill projectId={projectId} token={token} own={own} />
 				)}
 			</Bar>
 		</Page>

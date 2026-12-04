@@ -1,0 +1,38 @@
+/* The Explore Dock. Labels never shrink or clip: a button keeps its words on one
+ * line, and a row too narrow for every button wraps rather than cutting a label.
+ * On a phone Skip and Good question are their icons, and Go deeper's icon sits
+ * above its words. */
+
+.row {
+	row-gap: var(--mantine-spacing-xs);
+}
+
+.row :global(.mantine-Button-root) {
+	flex-shrink: 0;
+	padding-inline: 10px;
+	white-space: nowrap;
+}
+
+.row :global(.mantine-Button-label) {
+	overflow: visible;
+}
+
+.direction {
+	align-items: center;
+	display: inline-flex;
+	gap: 6px;
+}
+
+@media (max-width: 639px) {
+	.direction {
+		flex-direction: column;
+		gap: 0;
+		line-height: 1.15;
+	}
+}
+
+@media (max-width: 359px) {
+	.row > :last-child {
+		flex-basis: 100%;
+	}
+}
