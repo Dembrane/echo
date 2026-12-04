@@ -33,6 +33,9 @@ import { useDeletionLog } from "./useDeletionLog";
 /** Where the log's four columns no longer fit and each record is a block of its own. */
 const PHONE = "(max-width: 47.99em)";
 
+/** The date fields as tall as the select beside them. */
+const FIELD_HEIGHT = { input: { minHeight: 40 } };
+
 const STATEMENT_LANGUAGES = [
 	["en", "English"],
 	["nl", "Nederlands"],
@@ -86,18 +89,18 @@ const Records = ({
 			<div className={sectionClasses.rows}>
 				{records.map((r) => (
 					<div key={r.id}>
-						<Text>
+						<Text size="sm">
 							<What record={r} />
 						</Text>
-						<Text size="sm" c="dimmed" style={{ overflowWrap: "anywhere" }}>
+						<Text size="xs" c="dimmed" style={{ overflowWrap: "anywhere" }}>
 							{r.object_id}
 						</Text>
-						<Text size="sm" mt={4}>
+						<Text size="xs" mt={4}>
 							<When record={r} />
 							{r.requested_by_name ? ` · ${r.requested_by_name}` : ""}
 						</Text>
 						{r.status === "destroyed" && (
-							<Group gap="xs" mt={4} className="text-sm">
+							<Group gap="xs" mt={4} className="text-xs">
 								<span>
 									<Trans context="deletion statement">Statement</Trans>:
 								</span>
@@ -111,7 +114,9 @@ const Records = ({
 	return (
 		<Table.ScrollContainer minWidth={640}>
 			<Table
-				verticalSpacing="xs"
+				className={sectionClasses.flush}
+				verticalSpacing={10}
+				horizontalSpacing={12}
 				highlightOnHover
 				highlightOnHoverColor="var(--app-surface)"
 			>
@@ -136,10 +141,10 @@ const Records = ({
 					{records.map((r) => (
 						<Table.Tr key={r.id}>
 							<Table.Td>
-								<Text>
+								<Text size="sm">
 									<What record={r} />
 								</Text>
-								<Text size="sm" c="dimmed">
+								<Text size="xs" c="dimmed">
 									{r.object_id}
 								</Text>
 							</Table.Td>
@@ -190,6 +195,7 @@ export const DeletionLog = ({ scope }: { scope: Scope }) => {
 				}}
 				clearable
 				w={width(160)}
+				styles={FIELD_HEIGHT}
 			/>
 			<DatePickerInput
 				label={<Trans context="deletion log filter">To</Trans>}
@@ -200,6 +206,7 @@ export const DeletionLog = ({ scope }: { scope: Scope }) => {
 				}}
 				clearable
 				w={width(160)}
+				styles={FIELD_HEIGHT}
 			/>
 			<Select
 				label={<Trans context="deletion log filter">Type</Trans>}

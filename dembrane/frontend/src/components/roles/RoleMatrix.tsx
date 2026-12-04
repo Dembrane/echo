@@ -24,10 +24,11 @@ export const RoleMatrix = ({
 	const own = roles.filter((r) => r.kind === "custom");
 	const builtIn = roles.filter((r) => r.kind !== "custom");
 	const columns = [...builtIn, ...own];
+	// As narrow as a phone's columns: wider screens stretch it to their own width.
 	return (
-		<ScrollTable minWidth={240 + columns.length * 80}>
+		<ScrollTable minWidth={136 + columns.length * 76}>
 			<Table
-				verticalSpacing="xs"
+				verticalSpacing={10}
 				className={classes.matrix}
 				data-testid={testId}
 			>
@@ -68,9 +69,9 @@ export const RoleMatrix = ({
 							return (
 								<Table.Tr key={p.key}>
 									<Table.Td>
-										<Text>{p.label}</Text>
+										<Text size="sm">{p.label}</Text>
 										{plan && (
-											<Text size="sm" c="dimmed">
+											<Text size="xs" c="dimmed">
 												<Trans>Needs the {plan} plan</Trans>
 											</Text>
 										)}

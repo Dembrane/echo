@@ -70,6 +70,15 @@
 	padding: 12px 0;
 }
 
+/* A table in a section starts and ends where the section does. */
+.flush :global(tr > :first-child) {
+	padding-inline-start: 0;
+}
+
+.flush :global(tr > :last-child) {
+	padding-inline-end: 0;
+}
+
 /* Fields that read as one filter: each steps back over its neighbour's side. */
 .joined {
 	display: grid;

@@ -41,7 +41,7 @@ export const Section = ({
 							</Title>
 						)}
 						{description && (
-							<Text component="div" c="dimmed" mt={8}>
+							<Text component="div" size="sm" c="dimmed" mt={8}>
 								{description}
 							</Text>
 						)}

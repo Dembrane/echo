@@ -37,7 +37,7 @@ export const RestoreItem = ({
 							<TypeName type={item.type} />
 						</Badge>
 					</Group>
-					<Text size="sm" c="dimmed" mt={4}>
+					<Text size="xs" c="dimmed" mt={4}>
 						{deletedBy ? (
 							<Trans>
 								Deleted {deletedOn} by {deletedBy}
@@ -58,7 +58,7 @@ export const RestoreItem = ({
 					aria-label={t`Can be restored until ${until}`}
 				/>
 			)}
-			<Text size="sm" mt={4}>
+			<Text size="xs" mt={4}>
 				{item.destroying ? (
 					<Trans>Being deleted permanently</Trans>
 				) : (

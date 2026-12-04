@@ -24,7 +24,7 @@ const Named = ({
 	people.slice(0, LISTED).map((p) => (
 		<span key={p.id} className="flex w-full flex-wrap items-baseline gap-x-3">
 			<span>{p.name || p.email || <Trans>dembrane support</Trans>}</span>
-			<Text component="span" size="sm" c="dimmed">
+			<Text component="span" size="xs" c="dimmed">
 				{detail(p)}
 			</Text>
 		</span>
@@ -86,7 +86,7 @@ export const AccessSummary = ({ orgId }: { orgId: string }) => {
 							{roles.data.roles.length > 0 ? (
 								roles.data.roles.map((r) => r.name).join(", ")
 							) : (
-								<Text c="dimmed">
+								<Text size="sm" c="dimmed">
 									<Trans>No roles of your own yet.</Trans>
 								</Text>
 							)}

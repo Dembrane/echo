@@ -72,7 +72,7 @@ export const ConnectionSummary = ({
 		: null;
 
 	return (
-		<Stack gap="sm" data-testid="sso-connection">
+		<Stack gap="md" data-testid="sso-connection">
 			<KeyValues>
 				<KeyValue label={t`Directory (tenant) ID`}>
 					{connection.tenant_id}
@@ -85,7 +85,7 @@ export const ConnectionSummary = ({
 				<KeyValue label={t`Test`}>
 					<StatusBadge status={connection.status} />
 					{testedOn && tester && (
-						<Text size="sm" c="dimmed">
+						<Text size="xs" c="dimmed">
 							<Trans>
 								Tested by {tester} on {testedOn}
 							</Trans>

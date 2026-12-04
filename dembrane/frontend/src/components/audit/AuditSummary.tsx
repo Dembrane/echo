@@ -60,12 +60,12 @@ export const AuditSummary = ({ orgId }: { orgId: string }) => {
 				<div className={classes.feed} data-testid="audit-latest">
 					{entries.map((entry) => (
 						<div key={entry.id} className={classes.entry}>
-							<Text size="sm" c="dimmed" className={classes.time}>
+							<Text size="xs" c="dimmed" className={classes.time}>
 								{formatTimestamp(entry.timestamp, "short")}
 							</Text>
 							<div className={classes.what}>
 								{entry.action_label}
-								<Text component="span" size="sm" c="dimmed">
+								<Text component="span" size="xs" c="dimmed">
 									{" · "}
 									{actorLabel(entry)}
 								</Text>
@@ -76,7 +76,7 @@ export const AuditSummary = ({ orgId }: { orgId: string }) => {
 				</div>
 			)}
 			{log.data && entries.length === 0 && (
-				<Text c="dimmed">
+				<Text size="sm" c="dimmed">
 					<Trans>No results</Trans>
 				</Text>
 			)}

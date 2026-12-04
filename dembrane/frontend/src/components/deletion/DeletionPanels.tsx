@@ -164,6 +164,7 @@ export const GraceSetting = ({ orgId }: { orgId: string }) => {
 				max={30}
 				allowDecimal={false}
 				allowNegative={false}
+				hideControls
 				clampBehavior="none"
 				value={value}
 				onChange={setEdited}

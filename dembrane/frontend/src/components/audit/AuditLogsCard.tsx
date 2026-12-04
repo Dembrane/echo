@@ -122,7 +122,7 @@ const Person = ({
 			    keep only who they are with. A phone shows all of either. */}
 			{phone || name ? (
 				<Text
-					size={phone ? undefined : "sm"}
+					size="sm"
 					className={
 						name ? "min-w-[140px] sm:max-w-[220px]" : "min-w-0 break-words"
 					}
@@ -294,7 +294,11 @@ const EntryList = ({
 							wrap="nowrap"
 							gap="xs"
 						>
-							<Text className="min-w-0 break-words" title={entry.action}>
+							<Text
+								size="sm"
+								className="min-w-0 break-words"
+								title={entry.action}
+							>
 								<WholeWords text={entry.action_label} />
 							</Text>
 							<Result entry={entry} />
@@ -331,7 +335,13 @@ const EntryTable = ({
 	...sort
 }: EntriesProps) => (
 	<ScrollArea>
-		<Table highlightOnHover highlightOnHoverColor="var(--app-surface)">
+		<Table
+			className={sectionClasses.flush}
+			verticalSpacing={10}
+			horizontalSpacing={12}
+			highlightOnHover
+			highlightOnHoverColor="var(--app-surface)"
+		>
 			<Table.Thead>
 				<Table.Tr>
 					<Table.Th>
@@ -447,7 +457,7 @@ const RetentionSetting = ({ orgId }: { orgId: string }) => {
 				}}
 				allowDeselect={false}
 				disabled={save.isPending}
-				className="w-[280px] max-w-full"
+				w={{ base: "100%", sm: 280 }}
 			/>
 			{hold ? <Text size="sm">{hold}</Text> : null}
 		</Stack>
@@ -616,6 +626,8 @@ const AuditLog = ({ orgId }: { orgId: string | null }) => {
 						onChange={(person) => filter({ person })}
 						searchable
 						clearable
+						// Six to a row: the words get the room.
+						rightSectionWidth={28}
 					/>
 				) : null}
 				<MultiSelect
@@ -628,7 +640,13 @@ const AuditLog = ({ orgId }: { orgId: string | null }) => {
 					onChange={(actions) => filter({ actions })}
 					searchable
 					clearable
+					rightSectionWidth={28}
 					nothingFoundMessage={t`No actions found`}
+					// Set like the selects it sits between.
+					rightSection={<CaretDownIcon size={16} />}
+					styles={{
+						input: { alignItems: "center", display: "flex", minHeight: 40 },
+					}}
 				/>
 				<Select
 					label={t`Workspace`}
@@ -638,6 +656,7 @@ const AuditLog = ({ orgId }: { orgId: string | null }) => {
 					onChange={(workspaceId) => filter({ workspaceId })}
 					searchable
 					clearable
+					rightSectionWidth={28}
 				/>
 				<Select
 					label={t`Project`}
@@ -647,14 +666,18 @@ const AuditLog = ({ orgId }: { orgId: string | null }) => {
 					onChange={(projectId) => filter({ projectId })}
 					searchable
 					clearable
+					rightSectionWidth={28}
 				/>
 			</Box>
-			<Switch
-				label={t`Show IP addresses`}
-				checked={showIps}
-				onChange={(event) => setShowIps(event.currentTarget.checked)}
-				size="sm"
-			/>
+			{/* A phone folds it away with the filters. */}
+			<Box visibleFrom={filtersOpen ? undefined : "sm"}>
+				<Switch
+					label={t`Show IP addresses`}
+					checked={showIps}
+					onChange={(event) => setShowIps(event.currentTarget.checked)}
+					size="sm"
+				/>
+			</Box>
 
 			{isError ? <ErrorNotice error={error} /> : null}
 
@@ -670,8 +693,8 @@ const AuditLog = ({ orgId }: { orgId: string | null }) => {
 				}}
 			/>
 
-			<Group justify="space-between" align="center">
-				<Group gap="sm" align="center">
+			<Group justify="space-between" align="flex-end">
+				<Group gap="sm" align="flex-end">
 					<Select
 						label={t`Rows per page`}
 						data={PAGE_SIZE_OPTIONS}
@@ -685,7 +708,8 @@ const AuditLog = ({ orgId }: { orgId: string | null }) => {
 						className="w-[140px]"
 					/>
 
-					<Text size="sm" c="dimmed">
+					{/* Level with the middle of the field beside it. */}
+					<Text size="xs" c="dimmed" lh="40px">
 						{rows.length === 0 && pageIndex === 0 ? (
 							<Trans>No results</Trans>
 						) : (

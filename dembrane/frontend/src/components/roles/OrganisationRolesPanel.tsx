@@ -217,7 +217,7 @@ const CustomRoleRow = ({
 		<Accordion.Item value={role.id}>
 			<Accordion.Control>
 				<Text size="md">{role.name}</Text>
-				<Text c="dimmed">
+				<Text size="sm" c="dimmed">
 					{[role.description, permissions, members].filter(Boolean).join(" · ")}
 				</Text>
 			</Accordion.Control>
@@ -294,7 +294,7 @@ export const OrganisationRolesPanel = ({ orgId }: { orgId: string }) => {
 				}
 			>
 				{data.roles.length === 0 ? (
-					<Text c="dimmed">
+					<Text size="sm" c="dimmed">
 						<Trans>No roles of your own yet.</Trans>
 					</Text>
 				) : (
@@ -317,7 +317,7 @@ export const OrganisationRolesPanel = ({ orgId }: { orgId: string }) => {
 						<Trans>New role</Trans>
 					</Button>
 				</Group>
-				<Text size="sm" c="dimmed">
+				<Text size="xs" c="dimmed">
 					<Trans>
 						Private projects open only to admins, owners and the people they are
 						shared with.

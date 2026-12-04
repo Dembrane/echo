@@ -48,8 +48,7 @@ const LimitSelect = ({
 			onChange={(next) =>
 				onChange(next === null || next === OFF ? null : Number(next))
 			}
-			w={280}
-			maw="100%"
+			w={{ base: "100%", sm: 280 }}
 			data-testid={testId}
 		/>
 	);
@@ -89,7 +88,7 @@ const PolicyForm = ({
 
 	return (
 		<Stack gap="md" align="flex-start">
-			<Group gap="md var(--mantine-spacing-lg)" align="flex-end">
+			<Group gap="lg" align="flex-end">
 				<LimitSelect
 					label={t`Sign out after inactivity`}
 					value={value.idle_minutes}

@@ -74,12 +74,13 @@ export const DeletedItemsList = ({ scope }: { scope: Scope }) => {
 		if (item.batch_id && !item.destroying && !undoRows.has(item.batch_id))
 			undoRows.set(item.batch_id, item.id);
 
+	const buttonSize = organisation ? "sm" : "xs";
 	const itemActions = (item: DeletedItem, mode: "report" | "execute") =>
 		!item.destroying && (
 			<Group gap="xs">
 				{item.batch_id && undoRows.get(item.batch_id) === item.id && (
 					<Button
-						size="xs"
+						size={buttonSize}
 						variant="subtle"
 						onClick={() => restoreBatch.mutate(item.batch_id as string)}
 						loading={restoreBatch.isPending}
@@ -88,7 +89,7 @@ export const DeletedItemsList = ({ scope }: { scope: Scope }) => {
 					</Button>
 				)}
 				<Button
-					size="xs"
+					size={buttonSize}
 					variant="outline"
 					onClick={() => restore.mutate(item)}
 					loading={restore.isPending && restore.variables?.id === item.id}
@@ -97,7 +98,7 @@ export const DeletedItemsList = ({ scope }: { scope: Scope }) => {
 				</Button>
 				{mode === "execute" && (
 					<Button
-						size="xs"
+						size={buttonSize}
 						variant="subtle"
 						color="red"
 						onClick={() => setDestroying(item)}

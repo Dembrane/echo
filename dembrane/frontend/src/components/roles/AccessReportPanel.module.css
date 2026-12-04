@@ -11,6 +11,13 @@
 	max-width: 420px;
 }
 
+@media (max-width: 639px) {
+	.search {
+		flex-basis: 100%;
+		max-width: none;
+	}
+}
+
 /* One group per person: their name once, every place they reach under it. */
 .people {
 	table-layout: fixed;
@@ -36,7 +43,7 @@
 }
 
 .people :global(tbody tr:last-child .mantine-Table-td),
-.people :global(.mantine-Table-td[rowspan]) {
+.people :global(tbody .mantine-Table-td[rowspan]) {
 	padding-bottom: 16px;
 }
 
@@ -48,17 +55,12 @@
 	border-top: 1px solid var(--app-quiet);
 }
 
-.people :global(tr > :first-child) {
+.people .who {
 	padding-inline-start: 0;
 }
 
-.people :global(tr > :last-child:not(:first-child)) {
+.people :global(tr > :last-child) {
 	padding-inline-end: 0;
-}
-
-/* The person's cell spans their rows, so the next row's first cell is not the first column. */
-.people :global(tbody tr + tr > :first-child) {
-	padding-inline-start: var(--table-horizontal-spacing);
 }
 
 .stack {

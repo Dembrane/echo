@@ -75,7 +75,7 @@ const SignInFacts = ({ person }: { person: ReportPerson }) => {
 	const date = useDate()(person.lastSignIn);
 	if (!date && person.twoStep === null) return null;
 	return (
-		<Text size="sm" mt={8}>
+		<Text size="xs" mt={8}>
 			{date && (
 				<span className="block">
 					<Trans>Last sign-in {date}</Trans>
@@ -102,7 +102,7 @@ const ExternalTag = () => (
 
 /** Under the name: the address, or who the person is with. */
 const Under = ({ person }: { person: ReportPerson }) => (
-	<Text size="sm" c="dimmed" style={{ overflowWrap: "anywhere" }}>
+	<Text size="xs" c="dimmed" style={{ overflowWrap: "anywhere" }}>
 		{person.support ? <Trans>dembrane support</Trans> : person.email}
 	</Text>
 );
@@ -112,7 +112,11 @@ const PeopleTable = ({ people }: { people: ReportPerson[] }) => {
 	const details = useGrantDetails();
 	return (
 		<Table.ScrollContainer minWidth={760} scrollAreaProps={{ type: "auto" }}>
-			<Table className={classes.people} data-testid="access-people-table">
+			<Table
+				className={classes.people}
+				horizontalSpacing={12}
+				data-testid="access-people-table"
+			>
 				<colgroup>
 					<col style={{ width: "30%" }} />
 					<col style={{ width: "22%" }} />
@@ -122,7 +126,7 @@ const PeopleTable = ({ people }: { people: ReportPerson[] }) => {
 				</colgroup>
 				<Table.Thead>
 					<Table.Tr>
-						<Table.Th>
+						<Table.Th className={classes.who}>
 							<Trans>Person</Trans>
 						</Table.Th>
 						<Table.Th>
@@ -144,7 +148,10 @@ const PeopleTable = ({ people }: { people: ReportPerson[] }) => {
 						{person.rows.map((r, i) => (
 							<Table.Tr key={rowKey(r)}>
 								{i === 0 && (
-									<Table.Td rowSpan={person.rows.length}>
+									<Table.Td
+										className={classes.who}
+										rowSpan={person.rows.length}
+									>
 										<Group gap="xs">
 											{person.name && <span>{person.name}</span>}
 											{person.external && <ExternalTag />}
@@ -154,23 +161,25 @@ const PeopleTable = ({ people }: { people: ReportPerson[] }) => {
 									</Table.Td>
 								)}
 								<Table.Td>
-									<Text>{r.workspace_name ?? t`Whole organisation`}</Text>
+									<Text size="sm">
+										{r.workspace_name ?? t`Whole organisation`}
+									</Text>
 									{r.project_name !== null && (
-										<Text size="sm" c="dimmed">
+										<Text size="xs" c="dimmed">
 											{r.project_name}
 										</Text>
 									)}
 									{r.covers_open_projects && (
-										<Text size="sm" c="dimmed">
+										<Text size="xs" c="dimmed">
 											<Trans>All projects that are not private</Trans>
 										</Text>
 									)}
 								</Table.Td>
 								<Table.Td>{r.custom_role ?? builtInRoleName(r.role)}</Table.Td>
 								<Table.Td>
-									<Text>{accessLabel(r.access)}</Text>
+									<Text size="sm">{accessLabel(r.access)}</Text>
 									{details(r).map((line) => (
-										<Text key={line} size="sm" c="dimmed">
+										<Text key={line} size="xs" c="dimmed">
 											{line}
 										</Text>
 									))}
@@ -225,15 +234,15 @@ const PeopleList = ({ people }: { people: ReportPerson[] }) => {
 					<div className={classes.places}>
 						{person.rows.map((r) => (
 							<div key={rowKey(r)}>
-								<Text>
+								<Text size="sm">
 									{r.workspace_name ?? t`Whole organisation`}
 									{" · "}
 									{r.custom_role ?? builtInRoleName(r.role)}
 								</Text>
 								{r.project_name !== null && (
-									<Text size="sm">{r.project_name}</Text>
+									<Text size="xs">{r.project_name}</Text>
 								)}
-								<Text size="sm" c="dimmed">
+								<Text size="xs" c="dimmed">
 									{line(r)}
 								</Text>
 							</div>
@@ -303,7 +312,7 @@ const People = ({
 			<Stack gap="sm">
 				{found.length > 0 && <List people={page} />}
 				{found.length === 0 && (
-					<Text c="dimmed">
+					<Text size="sm" c="dimmed">
 						<Trans>No one matches that search.</Trans>
 					</Text>
 				)}
@@ -314,7 +323,7 @@ const People = ({
 						</Button>
 					</Group>
 				)}
-				<Text size="sm" c="dimmed">
+				<Text size="xs" c="dimmed">
 					<Trans>Blank fields were not recorded at the time.</Trans>
 				</Text>
 			</Stack>

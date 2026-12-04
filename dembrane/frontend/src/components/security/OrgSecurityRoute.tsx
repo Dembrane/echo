@@ -59,7 +59,7 @@ const Page = ({
 
 	return (
 		<div className={classes.page}>
-			<Text c="dimmed" data-testid="security-org">
+			<Text size="sm" c="dimmed" data-testid="security-org">
 				{orgName}
 			</Text>
 			<div className={classes.titleRow}>

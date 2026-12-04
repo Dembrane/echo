@@ -197,6 +197,14 @@ describe("the Microsoft sign-in settings", () => {
 		expect(screen.queryByText(/A backup in case/)).toBeNull();
 	});
 
+	it("open on the details when the overview's Edit details led here", async () => {
+		show(ready({ secret_state: "expiring" }), undefined, "?edit=connection");
+		await screen.findByTestId("sso-connection-form");
+		expect(screen.queryByTestId("sso-connection")).toBeNull();
+		// The way to the details is not offered where they are already open.
+		expect(screen.queryByRole("button", { name: "Edit details" })).toBeNull();
+	});
+
 	it("show the record a waiting domain needs", async () => {
 		show(signIn({ domains: [domain()] }));
 		await screen.findByText("Waiting for DNS");

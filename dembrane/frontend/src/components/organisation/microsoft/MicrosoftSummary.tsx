@@ -52,7 +52,7 @@ export const MicrosoftRows = ({ state }: { state: SignInState }) => {
 			<KeyValue label={t`Microsoft sign-in`}>
 				<StatusBadge status={connection.status} />
 				{tester && testedOn && (
-					<Text size="sm" c="dimmed">
+					<Text size="xs" c="dimmed">
 						<Trans>
 							Tested by {tester} on {testedOn}
 						</Trans>
@@ -65,7 +65,10 @@ export const MicrosoftRows = ({ state }: { state: SignInState }) => {
 			{domains.length > 0 && (
 				<KeyValue label={t`Email domains`}>
 					{domains.map((d) => (
-						<span key={d.id} className="flex flex-wrap items-center gap-3">
+						<span
+							key={d.id}
+							className="flex flex-wrap items-center gap-x-3 gap-y-1"
+						>
 							{d.domain}
 							<Badge color="gray">
 								{d.verified ? (

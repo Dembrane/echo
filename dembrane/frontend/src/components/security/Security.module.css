@@ -1,9 +1,13 @@
+/* The app's interface size, which the layout is set in. */
 .page {
 	max-width: 1240px;
 	padding: 40px 40px 96px;
+	font-size: var(--app-font-size-sm);
+	line-height: var(--app-line-height-sm);
 }
 
-.page :global(.mantine-Title-root) {
+/* Spacing here is the layout's: headings bring none of their own. */
+:global(:root) .page :is(h1, h2, h3):global(.mantine-Title-root) {
 	margin-top: 0;
 }
 

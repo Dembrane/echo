@@ -14,9 +14,14 @@
 	vertical-align: bottom;
 }
 
+.matrix :global(thead .mantine-Table-th) {
+	vertical-align: bottom;
+}
+
+/* The mark sits level with the first line of the permission's name. */
 .matrix :global(tbody) .role {
 	vertical-align: top;
-	padding-top: 14px;
+	padding-top: 13px;
 }
 
 /* What the columns under it are: built into dembrane, or the organisation's own. */
@@ -48,6 +53,8 @@
 		width: 136px;
 		min-width: 136px;
 		max-width: 136px;
+		-webkit-hyphens: auto;
+		hyphens: auto;
 	}
 
 	.matrix .role {

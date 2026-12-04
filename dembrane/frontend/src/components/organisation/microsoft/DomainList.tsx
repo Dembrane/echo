@@ -45,7 +45,9 @@ const DomainRow = ({
 		<Stack gap="sm" data-testid={`sso-domain-${domain.domain}`}>
 			<Group justify="space-between" gap="sm" wrap="nowrap">
 				<Group gap="sm" wrap="wrap" style={{ minWidth: 0 }}>
-					<Text style={{ overflowWrap: "anywhere" }}>{domain.domain}</Text>
+					<Text size="sm" style={{ overflowWrap: "anywhere" }}>
+						{domain.domain}
+					</Text>
 					<Badge color="gray">
 						{domain.verified ? (
 							<Trans>Verified</Trans>
@@ -54,7 +56,15 @@ const DomainRow = ({
 						)}
 					</Badge>
 				</Group>
-				<Button size="xs" variant="subtle" color="red" onClick={onRemove}>
+				<Button
+					className="shrink-0"
+					h={28}
+					// A phone keeps the domain whole beside the longer Dutch word.
+					px="xs"
+					variant="subtle"
+					color="red"
+					onClick={onRemove}
+				>
 					<Trans>Remove</Trans>
 				</Button>
 			</Group>
@@ -116,7 +126,7 @@ export const DomainList = ({
 			<Title order={3} size="h5">
 				<Trans>Email domains</Trans>
 			</Title>
-			<Text c="dimmed">
+			<Text size="sm" c="dimmed">
 				<Trans>
 					Microsoft sign-in works for email addresses on domains you have
 					verified.
@@ -135,7 +145,7 @@ export const DomainList = ({
 				</div>
 			)}
 			<form onSubmit={submit}>
-				<Group gap="sm" align="flex-end" wrap="wrap">
+				<Group gap="lg" align="flex-end" wrap="wrap">
 					<TextInput
 						label={t`Domain`}
 						placeholder="example.org"
@@ -144,10 +154,10 @@ export const DomainList = ({
 							setValue(e.currentTarget.value);
 							add.reset();
 						}}
-						w={280}
-						maw="100%"
+						w={{ base: "100%", sm: 280 }}
 					/>
-					<Button type="submit" loading={add.isPending}>
+					{/* As tall as the field it sits beside. */}
+					<Button type="submit" h={40} loading={add.isPending}>
 						<Trans>Add domain</Trans>
 					</Button>
 				</Group>
