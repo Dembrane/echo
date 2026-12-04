@@ -13,180 +13,175 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#: src/components/audit/AuditLogsCard.tsx:485
+#: src/components/audit/AuditSummary.tsx:54
+#: src/components/audit/AuditLogsCard.tsx:434
 msgid "{n} months"
 msgstr "{n} měs."
 
-#: src/components/audit/AuditLogsCard.tsx:385
-#: src/components/audit/AuditLogsCard.tsx:722
+#: src/components/audit/AuditLogsCard.tsx:342
+#: src/components/audit/AuditLogsCard.tsx:620
 msgid "Action"
 msgstr "Akce"
 
-#: src/components/audit/AuditLogsCard.tsx:654
-msgid "Activity of"
-msgstr "Aktivita"
-
-#: src/components/audit/AuditLogsCard.tsx:190
+#: src/components/audit/AuditLogsCard.tsx:154
 msgid "Agent"
 msgstr "Agent"
 
-#: src/components/audit/AuditLogsCard.tsx:723
+#: src/components/audit/AuditLogsCard.tsx:621
 msgid "All actions"
 msgstr "All actions"
 
-#: src/components/audit/AuditLogsCard.tsx:746
+#: src/components/audit/AuditLogsCard.tsx:642
 msgid "All projects"
 msgstr "All projects"
 
-#: src/components/audit/AuditLogsCard.tsx:736
+#: src/components/audit/AuditLogsCard.tsx:633
 msgid "All workspaces"
 msgstr "All workspaces"
 
-#: src/components/audit/AuditLogsCard.tsx:602
+#: src/components/audit/AuditLogsCard.tsx:750
 msgid "Audit log"
 msgstr "Auditní protokol"
 
-#: src/components/audit/AuditLogsCard.tsx:584
+#: src/components/audit/AuditLogsCard.tsx:519
 msgid "Audit log exported to CSV"
 msgstr "Auditní protokol exportován do CSV"
 
-#: src/components/audit/AuditLogsCard.tsx:585
+#: src/components/audit/AuditLogsCard.tsx:520
 msgid "Audit log exported to JSON"
 msgstr "Auditní protokol exportován do JSON"
 
-#: src/components/audit/AuditLogsCard.tsx:185
+#: src/components/audit/AuditLogsCard.tsx:149
 msgid "dembrane staff"
 msgstr "Tým dembrane"
 
-#: src/components/audit/AuditLogsCard.tsx:632
+#: src/components/audit/AuditLogsCard.tsx:550
 msgid "Download as"
 msgstr "Download as"
 
-#: src/components/audit/AuditLogsCard.tsx:712
+#: src/components/audit/AuditLogsCard.tsx:611
 msgid "Everyone"
 msgstr "Všichni"
 
-#: src/components/audit/AuditLogsCard.tsx:627
+#: src/components/audit/AuditLogsCard.tsx:545
 msgid "Export"
 msgstr "Export"
 
-#: src/components/audit/AuditLogsCard.tsx:82
+#: src/components/audit/format.ts:23
 msgid "Failed"
 msgstr "Failed"
 
-#: src/components/audit/AuditLogsCard.tsx:688
+#: src/components/audit/AuditLogsCard.tsx:588
 msgid "Filters"
 msgstr "Filtry"
 
-#: src/components/audit/AuditLogsCard.tsx:699
+#: src/components/audit/AuditLogsCard.tsx:598
 msgid "First day"
 msgstr "První den"
 
-#: src/components/audit/AuditLogsCard.tsx:395
+#: src/components/audit/AuditLogsCard.tsx:352
 msgid "IP address"
 msgstr "IP adresa"
 
-#: src/components/audit/AuditLogsCard.tsx:484
+#: src/components/audit/AuditSummary.tsx:53
+#: src/components/audit/AuditLogsCard.tsx:433
 msgid "Keep entries for"
 msgstr "Uchovávat záznamy po dobu"
 
-#: src/components/audit/AuditLogsCard.tsx:705
+#: src/components/audit/AuditLogsCard.tsx:604
 msgid "Last day"
 msgstr "Poslední den"
 
-#: src/components/audit/AuditLogsCard.tsx:818
+#: src/components/audit/AuditLogsCard.tsx:710
 msgid "Next"
 msgstr "Next"
 
-#: src/components/audit/AuditLogsCard.tsx:731
+#: src/components/audit/AuditLogsCard.tsx:629
 msgid "No actions found"
 msgstr "No actions found"
 
-#: src/components/audit/AuditLogsCard.tsx:273
+#: src/components/audit/AuditLogsCard.tsx:233
 msgid "No entries match these filters."
 msgstr "Těmto filtrům neodpovídá žádný záznam."
 
-#: src/components/audit/AuditLogsCard.tsx:794
+#: src/components/audit/AuditSummary.tsx:80
+#: src/components/audit/AuditLogsCard.tsx:688
 msgid "No results"
 msgstr "No results"
 
-#: src/components/audit/AuditLogsCard.tsx:388
+#: src/components/audit/AuditLogsCard.tsx:345
 msgid "Object"
 msgstr "Objekt"
 
-#: src/components/audit/AuditLogsCard.tsx:503
+#: src/components/audit/hold.ts:15
 msgid "On hold until {holdUntil}: entries are kept for {holdMonths} months."
 msgstr "Pozastaveno do {holdUntil}: záznamy se uchovávají {holdMonths} měsíců."
 
-#: src/components/audit/AuditLogsCard.tsx:657
-msgid "Only me"
-msgstr "Jen já"
-
-#: src/components/audit/AuditLogsCard.tsx:88
+#: src/components/audit/format.ts:29
 msgid "Participant"
 msgstr "Participant"
 
-#: src/components/audit/AuditLogsCard.tsx:382
-#: src/components/audit/AuditLogsCard.tsx:711
+#: src/components/audit/AuditLogsCard.tsx:339
+#: src/components/audit/AuditLogsCard.tsx:610
 msgid "Person"
 msgstr "Osoba"
 
-#: src/components/audit/AuditLogsCard.tsx:810
+#: src/components/audit/AuditLogsCard.tsx:703
 msgid "Previous"
 msgstr "Předchozí"
 
-#: src/components/audit/AuditLogsCard.tsx:745
+#: src/components/audit/AuditLogsCard.tsx:641
 msgid "Project"
 msgstr "Project"
 
-#: src/components/audit/AuditLogsCard.tsx:613
+#: src/components/audit/AuditLogsCard.tsx:531
 msgid "Refresh audit log"
 msgstr "Obnovit auditní protokol"
 
-#: src/components/audit/AuditLogsCard.tsx:82
+#: src/components/audit/format.ts:23
 msgid "Refused"
 msgstr "Odmítnuto"
 
-#: src/components/audit/AuditLogsCard.tsx:391
+#: src/components/audit/AuditLogsCard.tsx:348
 msgid "Result"
 msgstr "Výsledek"
 
-#: src/components/audit/AuditLogsCard.tsx:780
+#: src/components/audit/AuditLogsCard.tsx:674
 msgid "Rows per page"
 msgstr "Rows per page"
 
-#: src/components/audit/AuditLogsCard.tsx:493
+#: src/components/audit/AuditLogsCard.tsx:442
 msgid "Saved"
 msgstr "Uloženo"
 
-#: src/components/audit/AuditLogsCard.tsx:755
+#: src/components/audit/AuditLogsCard.tsx:651
 msgid "Show IP addresses"
 msgstr "Show IP addresses"
 
-#: src/components/audit/AuditLogsCard.tsx:796
+#: src/components/audit/AuditLogsCard.tsx:690
 msgid "Showing {displayFrom}–{displayTo}"
 msgstr "Zobrazeno {displayFrom}–{displayTo}"
 
-#: src/components/audit/AuditLogsCard.tsx:82
+#: src/components/audit/format.ts:23
 msgid "Succeeded"
 msgstr "Úspěšné"
 
-#: src/components/audit/AuditLogsCard.tsx:89
+#: src/components/audit/format.ts:30
 msgid "System"
 msgstr "Systém"
 
-#: src/components/audit/AuditLogsCard.tsx:293
+#: src/components/audit/AuditLogsCard.tsx:253
 msgid "Time"
 msgstr "Time"
 
-#: src/components/audit/AuditLogsCard.tsx:90
+#: src/components/audit/format.ts:31
 msgid "Unknown"
 msgstr "Unknown"
 
-#: src/components/audit/AuditLogsCard.tsx:606
+#: src/components/audit/AuditLogsCard.tsx:725
 msgid "What people in this organisation did in dembrane."
 msgstr "Co lidé z této organizace dělali v dembrane."
 
-#: src/components/audit/AuditLogsCard.tsx:735
+#: src/components/audit/AuditLogsCard.tsx:632
 msgid "Workspace"
 msgstr "Pracovní prostor"

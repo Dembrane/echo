@@ -13,11 +13,11 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:134
+#: src/components/organisation/microsoft/Enforcement.tsx:135
 msgid "{accounts, plural, one {# account on your verified domains will have to log in with Microsoft.} other {# accounts on your verified domains will have to log in with Microsoft.}}"
 msgstr "{accounts, plural, one {# account op je geverifieerde domeinen moet voortaan met Microsoft inloggen.} other {# accounts op je geverifieerde domeinen moeten voortaan met Microsoft inloggen.}}"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:143
+#: src/components/organisation/microsoft/Enforcement.tsx:144
 msgid "{outside, plural, one {# of them is not in this organisation.} other {# of them are not in this organisation.}}"
 msgstr "{outside, plural, one {# daarvan zit niet in deze organisatie.} other {# daarvan zitten niet in deze organisatie.}}"
 
@@ -25,19 +25,19 @@ msgstr "{outside, plural, one {# daarvan zit niet in deze organisatie.} other {#
 msgid "A new tenant ID turns the requirement off, and each domain needs verifying again with a new DNS record."
 msgstr "Met een nieuwe tenant-id gaat de verplichting uit en moet je elk domein opnieuw verifiëren met een nieuw DNS-record."
 
-#: src/components/organisation/microsoft/DomainList.tsx:146
+#: src/components/organisation/microsoft/DomainList.tsx:151
 msgid "Add domain"
 msgstr "Domein toevoegen"
 
-#: src/components/organisation/microsoft/DomainList.tsx:63
+#: src/components/organisation/microsoft/DomainList.tsx:64
 msgid "Add this TXT record where you manage the domain's DNS, then check it."
 msgstr "Voeg dit TXT-record toe waar je de DNS van het domein beheert en controleer het daarna."
 
-#: src/components/organisation/microsoft/DomainList.tsx:27
+#: src/components/organisation/microsoft/DomainList.tsx:28
 msgid "Another organisation has already verified this domain. Contact support if it is yours."
 msgstr "Een andere organisatie heeft dit domein al geverifieerd. Neem contact op met support als het van jou is."
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:107
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:83
 #: src/components/organisation/microsoft/ConnectionForm.tsx:76
 msgid "Application (client) ID"
 msgstr "Toepassings-id (client-id)"
@@ -46,11 +46,11 @@ msgstr "Toepassings-id (client-id)"
 msgid "Cancel"
 msgstr "Annuleren"
 
-#: src/components/organisation/microsoft/DomainList.tsx:76
+#: src/components/organisation/microsoft/DomainList.tsx:77
 msgid "Check DNS record"
 msgstr "DNS-record controleren"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:108
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:86
 msgid "Client secret"
 msgstr "Clientgeheim"
 
@@ -58,7 +58,7 @@ msgstr "Clientgeheim"
 msgid "Client secret value"
 msgstr "Waarde van het clientgeheim"
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:107
+#: src/components/organisation/microsoft/SignInSettings.tsx:92
 msgid "Connection removed. People log in with their password or an emailed code."
 msgstr "Koppeling verwijderd. Mensen loggen in met hun wachtwoord of een code per e-mail."
 
@@ -75,24 +75,27 @@ msgstr "Kopieer"
 msgid "Copy {label}"
 msgstr "{label} kopiëren"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:106
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:80
 #: src/components/organisation/microsoft/ConnectionForm.tsx:69
 msgid "Directory (tenant) ID"
 msgstr "Map-id (tenant-id)"
 
-#: src/components/organisation/microsoft/DomainList.tsx:135
+#: src/components/organisation/microsoft/DomainList.tsx:140
 msgid "Domain"
 msgstr "Domein"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:136
+#: src/components/organisation/microsoft/SignInSettings.tsx:84
+#: src/components/organisation/microsoft/MicrosoftSummary.tsx:31
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:114
 msgid "Edit details"
 msgstr "Gegevens bewerken"
 
-#: src/components/organisation/microsoft/DomainList.tsx:116
+#: src/components/organisation/microsoft/MicrosoftSummary.tsx:66
+#: src/components/organisation/microsoft/DomainList.tsx:117
 msgid "Email domains"
 msgstr "E-maildomeinen"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:84
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:59
 msgid "Ends in {lastCharacters}"
 msgstr "Eindigt op {lastCharacters}"
 
@@ -100,15 +103,15 @@ msgstr "Eindigt op {lastCharacters}"
 msgid "Enter your work email above, then choose Log in with Microsoft."
 msgstr "Vul hierboven je werk-e-mailadres in en kies daarna Inloggen met Microsoft."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:93
+#: src/components/organisation/microsoft/Enforcement.tsx:94
 msgid "First test the sign-in yourself."
 msgstr "Test eerst zelf het inloggen."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:88
+#: src/components/organisation/microsoft/Enforcement.tsx:89
 msgid "First verify a domain."
 msgstr "Verifieer eerst een domein."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:189
+#: src/components/organisation/microsoft/Enforcement.tsx:190
 msgid "If the Microsoft setup stops working, nobody on your domains can log in until dembrane support turns the requirement off."
 msgstr "Als de Microsoft-instelling niet meer werkt, kan niemand op jouw domeinen inloggen tot dembrane support de verplichting uitzet."
 
@@ -116,7 +119,7 @@ msgstr "Als de Microsoft-instelling niet meer werkt, kan niemand op jouw domeine
 msgid "Leave empty to keep the saved secret."
 msgstr "Laat leeg om het opgeslagen geheim te houden."
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:66
+#: src/components/organisation/microsoft/Intro.tsx:10
 msgid "Let people log in with their work account from Microsoft Entra ID. <0>How to set it up</0>"
 msgstr "Laat mensen inloggen met hun werkaccount uit Microsoft Entra ID. <0>Zo stel je het in</0>"
 
@@ -151,6 +154,7 @@ msgid "Microsoft sent no email address. Fill in the Email field of the user in M
 msgstr "Microsoft stuurde geen e-mailadres. Vul in Microsoft Entra het veld E-mail van de gebruiker in."
 
 #: src/components/organisation/microsoft/SignInSettings.tsx:63
+#: src/components/organisation/microsoft/MicrosoftSummary.tsx:52
 msgid "Microsoft sign-in"
 msgstr "Inloggen met Microsoft"
 
@@ -170,51 +174,59 @@ msgstr "Inloggen met Microsoft is niet ingesteld voor dit e-mailadres."
 msgid "Microsoft sign-in was cancelled."
 msgstr "Inloggen met Microsoft is geannuleerd."
 
-#: src/components/organisation/microsoft/DomainList.tsx:119
+#: src/components/organisation/microsoft/DomainList.tsx:120
 msgid "Microsoft sign-in works for email addresses on domains you have verified."
 msgstr "Inloggen met Microsoft werkt voor e-mailadressen op domeinen die je hebt geverifieerd."
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:88
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:63
 msgid "No date entered"
 msgstr "Geen datum ingevuld"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:148
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:126
 msgid "Nobody can log in with Microsoft until you set it up again, and the requirement turns off. Each domain needs verifying again."
 msgstr "Niemand kan met Microsoft inloggen tot je het opnieuw instelt, en de verplichting gaat uit. Elk domein moet opnieuw geverifieerd worden."
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:27
+#: src/components/organisation/microsoft/StatusBadge.tsx:11
 msgid "Not tested"
 msgstr "Niet getest"
+
+#: src/components/organisation/microsoft/MicrosoftSummary.tsx:63
+msgid "Off"
+msgstr "Uit"
+
+#: src/components/organisation/microsoft/MicrosoftSummary.tsx:63
+msgid "On"
+msgstr "Aan"
 
 #: src/components/auth/microsoft/LoginParts.tsx:72
 msgid "Organisation owner? Use your password"
 msgstr "Eigenaar van de organisatie? Gebruik je wachtwoord"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:76
+#: src/components/organisation/microsoft/Enforcement.tsx:77
 msgid "Owners with two-step verification can still use their password"
 msgstr "Eigenaren met tweestapsverificatie kunnen hun wachtwoord blijven gebruiken"
 
-#: src/components/organisation/microsoft/DomainList.tsx:163
+#: src/components/organisation/microsoft/DomainList.tsx:168
 msgid "People on this domain can no longer log in with Microsoft."
 msgstr "Mensen op dit domein kunnen niet meer met Microsoft inloggen."
 
-#: src/components/organisation/microsoft/DomainList.tsx:158
+#: src/components/organisation/microsoft/DomainList.tsx:163
 msgid "People on this domain log in with their password again. Without any verified domain the requirement turns off."
 msgstr "Mensen op dit domein loggen weer in met hun wachtwoord. Zonder geverifieerd domein gaat de verplichting uit."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:175
+#: src/components/organisation/microsoft/Enforcement.tsx:176
 msgid "People on your domains can use their password or an emailed code again. Microsoft sign-in keeps working."
 msgstr "Mensen op jouw domeinen kunnen weer hun wachtwoord of een code per e-mail gebruiken. Inloggen met Microsoft blijft werken."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:69
+#: src/components/organisation/microsoft/Enforcement.tsx:70
 msgid "People with an email address on your verified domains will only be able to log in with Microsoft."
 msgstr "Mensen met een e-mailadres op je geverifieerde domeinen kunnen dan alleen nog met Microsoft inloggen."
 
-#: src/components/organisation/microsoft/DomainList.tsx:68
+#: src/components/organisation/microsoft/DomainList.tsx:69
 msgid "Record name"
 msgstr "Recordnaam"
 
-#: src/components/organisation/microsoft/DomainList.tsx:69
+#: src/components/organisation/microsoft/DomainList.tsx:70
 msgid "Record value"
 msgstr "Recordwaarde"
 
@@ -222,43 +234,44 @@ msgstr "Recordwaarde"
 msgid "Redirect URI (add it as a Web platform)"
 msgstr "Omleidings-URI (voeg toe als webplatform)"
 
-#: src/components/organisation/microsoft/DomainList.tsx:57
-#: src/components/organisation/microsoft/DomainList.tsx:168
+#: src/components/organisation/microsoft/DomainList.tsx:58
+#: src/components/organisation/microsoft/DomainList.tsx:173
 msgid "Remove"
 msgstr "Verwijderen"
 
-#: src/components/organisation/microsoft/DomainList.tsx:155
+#: src/components/organisation/microsoft/DomainList.tsx:160
 msgid "Remove {removingName}?"
 msgstr "{removingName} verwijderen?"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:194
+#: src/components/organisation/microsoft/Enforcement.tsx:195
 msgid "Remove backup"
 msgstr "Vangnet verwijderen"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:139
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:153
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:117
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:131
 msgid "Remove connection"
 msgstr "Koppeling verwijderen"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:146
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:124
 msgid "Remove the Microsoft connection?"
 msgstr "De Microsoft-koppeling verwijderen?"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:187
+#: src/components/organisation/microsoft/Enforcement.tsx:188
 msgid "Remove the owners' backup?"
 msgstr "Het vangnet voor eigenaren verwijderen?"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:58
-#: src/components/organisation/microsoft/Enforcement.tsx:121
-#: src/components/organisation/microsoft/Enforcement.tsx:166
+#: src/components/organisation/microsoft/MicrosoftSummary.tsx:62
+#: src/components/organisation/microsoft/Enforcement.tsx:59
+#: src/components/organisation/microsoft/Enforcement.tsx:122
+#: src/components/organisation/microsoft/Enforcement.tsx:167
 msgid "Require Microsoft sign-in"
 msgstr "Inloggen met Microsoft verplichten"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:131
+#: src/components/organisation/microsoft/Enforcement.tsx:132
 msgid "Require Microsoft sign-in?"
 msgstr "Inloggen met Microsoft verplichten?"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:62
+#: src/components/organisation/microsoft/Enforcement.tsx:63
 msgid "Required for {domains}. Passwords, emailed codes, sign-up and password reset are off for these addresses."
 msgstr "Verplicht voor {domains}. Wachtwoorden, codes per e-mail, registreren en wachtwoordherstel staan uit voor deze adressen."
 
@@ -266,41 +279,46 @@ msgstr "Verplicht voor {domains}. Wachtwoorden, codes per e-mail, registreren en
 msgid "Save"
 msgstr "Opslaan"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:84
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:59
 msgid "Saved"
 msgstr "Opgeslagen"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:26
+#: src/components/organisation/microsoft/StatusBadge.tsx:10
 msgid "Secret expired"
 msgstr "Geheim verlopen"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:109
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:87
 #: src/components/organisation/microsoft/ConnectionForm.tsx:94
 msgid "Secret expiry date"
 msgstr "Verloopdatum van het geheim"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:101
-#: src/components/organisation/microsoft/Enforcement.tsx:180
+#: src/components/organisation/microsoft/Enforcement.tsx:102
+#: src/components/organisation/microsoft/Enforcement.tsx:181
 msgid "Stop requiring Microsoft"
 msgstr "Verplichting stoppen"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:173
+#: src/components/organisation/microsoft/Enforcement.tsx:174
 msgid "Stop requiring Microsoft sign-in?"
 msgstr "Stoppen met verplicht inloggen via Microsoft?"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:24
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:88
+msgid "Test"
+msgstr "Test"
+
+#: src/components/organisation/microsoft/StatusBadge.tsx:8
 msgid "Test failed"
 msgstr "Test mislukt"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:25
+#: src/components/organisation/microsoft/StatusBadge.tsx:9
 msgid "Test passed"
 msgstr "Test geslaagd"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:133
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:111
 msgid "Test sign-in"
 msgstr "Inloggen testen"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:115
+#: src/components/organisation/microsoft/MicrosoftSummary.tsx:56
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:92
 msgid "Tested by {tester} on {testedOn}"
 msgstr "Getest door {tester} op {testedOn}"
 
@@ -316,11 +334,11 @@ msgstr "Het account is niet aan de app toegewezen. Wijs het toe in Microsoft Ent
 msgid "The app needs consent. Grant admin consent for openid, profile and email in Microsoft Entra."
 msgstr "De app heeft toestemming nodig. Verleen in Microsoft Entra beheerderstoestemming voor openid, profile en email."
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:91
+#: src/components/organisation/microsoft/SecretAlert.tsx:37
 msgid "The client secret expires on {expiresOn}. Add a new one before then."
 msgstr "Het clientgeheim verloopt op {expiresOn}. Voeg vóór die tijd een nieuw geheim toe."
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:99
+#: src/components/organisation/microsoft/SecretAlert.tsx:32
 msgid "The client secret has expired, so nobody can log in with Microsoft. Add a new one."
 msgstr "Het clientgeheim is verlopen, dus niemand kan met Microsoft inloggen. Voeg een nieuw geheim toe."
 
@@ -328,7 +346,7 @@ msgstr "Het clientgeheim is verlopen, dus niemand kan met Microsoft inloggen. Vo
 msgid "The client secret has expired. Add a new secret."
 msgstr "Het clientgeheim is verlopen. Voeg een nieuw geheim toe."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:150
+#: src/components/organisation/microsoft/Enforcement.tsx:151
 msgid "The dembrane mobile app logs in with a password, so these people cannot log in there."
 msgstr "De mobiele app van dembrane logt in met een wachtwoord, dus deze mensen kunnen daar niet inloggen."
 
@@ -340,7 +358,7 @@ msgstr "Het e-mailadres van het account dat je gebruikte staat niet op een gever
 msgid "The login took too long or was already used. Start again."
 msgstr "Het inloggen duurde te lang of was al gebruikt. Begin opnieuw."
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:86
+#: src/components/organisation/microsoft/SignInSettings.tsx:75
 msgid "The test sign-in worked."
 msgstr "Het testen van het inloggen is gelukt."
 
@@ -365,15 +383,17 @@ msgstr "Dit account kan niet inloggen bij dembrane."
 msgid "This account is not active."
 msgstr "Dit account is niet actief."
 
+#: src/components/organisation/microsoft/MicrosoftSummary.tsx:72
 #: src/components/organisation/microsoft/DomainList.tsx:51
 msgid "Verified"
 msgstr "Geverifieerd"
 
+#: src/components/organisation/microsoft/MicrosoftSummary.tsx:74
 #: src/components/organisation/microsoft/DomainList.tsx:53
 msgid "Waiting for DNS"
 msgstr "Wacht op DNS"
 
-#: src/components/organisation/microsoft/DomainList.tsx:29
+#: src/components/organisation/microsoft/DomainList.tsx:30
 msgid "We could not find the record yet. DNS changes can take up to an hour."
 msgstr "We vinden het record nog niet. DNS-wijzigingen kunnen tot een uur duren."
 
@@ -381,7 +401,7 @@ msgstr "We vinden het record nog niet. DNS-wijzigingen kunnen tot een uur duren.
 msgid "We could not log you in. Choose Log in with Microsoft to try again."
 msgstr "We konden je niet inloggen. Kies Inloggen met Microsoft om het opnieuw te proberen."
 
-#: src/components/organisation/microsoft/DomainList.tsx:28
+#: src/components/organisation/microsoft/DomainList.tsx:29
 msgid "We could not look up the domain's DNS. Try again in a minute."
 msgstr "We konden de DNS van het domein niet opvragen. Probeer het over een minuut opnieuw."
 
@@ -393,7 +413,7 @@ msgstr "We herinneren eigenaren en beheerders er 30 dagen van tevoren aan."
 msgid "You have not been given access to dembrane in Microsoft. Ask your IT admin."
 msgstr "Je hebt in Microsoft geen toegang tot dembrane gekregen. Vraag je IT-beheerder."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:157
+#: src/components/organisation/microsoft/Enforcement.tsx:158
 msgid "You keep your password and two-step code as a backup."
 msgstr "Je houdt je wachtwoord en tweestapscode als vangnet."
 
@@ -401,7 +421,7 @@ msgstr "Je houdt je wachtwoord en tweestapscode als vangnet."
 msgid "You signed in with an account from another tenant. Use an account from the tenant you entered."
 msgstr "Je logde in met een account uit een andere tenant. Gebruik een account uit de tenant die je invulde."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:161
+#: src/components/organisation/microsoft/Enforcement.tsx:162
 msgid "You will have to log in with Microsoft too."
 msgstr "Ook jij moet dan met Microsoft inloggen."
 

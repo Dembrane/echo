@@ -25,19 +25,21 @@ msgstr "{hours, plural, one {# година} few {# години} many {# год
 msgid "{minutes, plural, one {# minute} other {# minutes}}"
 msgstr "{minutes, plural, one {# хвилина} few {# хвилини} many {# хвилин} other {# хвилини}}"
 
-#: src/components/timeouts/SessionPolicySettings.tsx:129
+#: src/components/timeouts/SessionPolicySettings.tsx:110
 msgid "Anyone already past a new limit is signed out at once, including you."
 msgstr "Усіх, хто вже перевищив нове обмеження, буде одразу виведено з системи, зокрема й Вас."
 
-#: src/components/timeouts/SessionPolicySettings.tsx:171
+#: src/components/timeouts/SessionPolicySettings.tsx:145
 msgid "Applies to everyone in this organisation and its workspaces, also when they work in another organisation. The strictest limit applies."
 msgstr "Застосовується до всіх у цій організації та її робочих просторах, зокрема під час роботи в іншій організації. Діє найсуворіше обмеження."
 
-#: src/components/timeouts/SessionPolicySettings.tsx:121
+#: src/components/timeouts/SessionPolicySettings.tsx:101
+#: src/components/timeouts/SessionPolicyRows.tsx:15
 msgid "Longest time signed in"
 msgstr "Найдовший час у системі"
 
-#: src/components/timeouts/SessionPolicySettings.tsx:67
+#: src/components/timeouts/SessionPolicySettings.tsx:45
+#: src/components/timeouts/SessionPolicyRows.tsx:9
 msgid "Off"
 msgstr "Вимкнено"
 
@@ -45,11 +47,11 @@ msgstr "Вимкнено"
 msgid "OK"
 msgstr "Гаразд"
 
-#: src/components/timeouts/SessionPolicySettings.tsx:143
+#: src/components/timeouts/SessionPolicySettings.tsx:124
 msgid "Save"
 msgstr "Save"
 
-#: src/components/timeouts/SessionPolicySettings.tsx:147
+#: src/components/timeouts/SessionPolicySettings.tsx:128
 msgid "Saved"
 msgstr "Збережено"
 
@@ -61,7 +63,8 @@ msgstr "Встановлено організацією {orgName}."
 msgid "Set by your organisations. The strictest limit applies."
 msgstr "Встановлено Вашими організаціями. Діє найсуворіше обмеження."
 
-#: src/components/timeouts/SessionPolicySettings.tsx:114
+#: src/components/timeouts/SessionPolicySettings.tsx:94
+#: src/components/timeouts/SessionPolicyRows.tsx:12
 msgid "Sign out after inactivity"
 msgstr "Вихід після бездіяльності"
 
@@ -81,7 +84,7 @@ msgstr "Залишитися в системі"
 msgid "Still there?"
 msgstr "Ви ще тут?"
 
-#: src/components/timeouts/SessionPolicySettings.tsx:168
+#: src/components/timeouts/SessionPolicySettings.tsx:143
 #: src/components/timeouts/SessionLimits.tsx:30
 msgid "Time-outs"
 msgstr "Обмеження часу"

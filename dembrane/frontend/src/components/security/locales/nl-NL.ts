@@ -1,0 +1,1 @@
+/*eslint-disable*/import type{Messages}from"@lingui/core";export const messages=JSON.parse("{\"ibBthd\":[\"Toegangsrapport\"],\"wTcjQo\":[\"Auditlogboek\"],\"/zGEz3\":[\"Verwijderde gegevens\"],\"6/dCYd\":[\"Overzicht\"],\"5dJK4M\":[\"Rollen\"],\"YjzMmr\":[\"Beveiliging en privacy\"],\"OHYY1y\":[\"Beveiliging en privacy | dembrane\"],\"ZrFpIg\":[\"Inloggen\"]}")as Messages;

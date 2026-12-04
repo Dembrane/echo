@@ -1,7 +1,6 @@
 {
   "cs-CZ": {
     "Action": "Akce",
-    "Activity of": "Aktivita",
     "Agent": "Agent",
     "Audit log": "Auditní protokol",
     "Audit log exported to CSV": "Auditní protokol exportován do CSV",
@@ -14,7 +13,6 @@
     "No entries match these filters.": "Těmto filtrům neodpovídá žádný záznam.",
     "Object": "Objekt",
     "On hold until {holdUntil}: entries are kept for {holdMonths} months.": "Pozastaveno do {holdUntil}: záznamy se uchovávají {holdMonths} měsíců.",
-    "Only me": "Jen já",
     "Person": "Osoba",
     "Previous": "Předchozí",
     "Refresh audit log": "Obnovit auditní protokol",
@@ -30,7 +28,6 @@
   },
   "de-DE": {
     "Action": "Aktion",
-    "Activity of": "Aktivität von",
     "Agent": "Agent",
     "All projects": "Alle Projekte",
     "All workspaces": "Alle Arbeitsbereiche",
@@ -46,7 +43,6 @@
     "No entries match these filters.": "Keine Einträge passen zu diesen Filtern.",
     "Object": "Objekt",
     "On hold until {holdUntil}: entries are kept for {holdMonths} months.": "Gesperrt bis {holdUntil}: Einträge werden {holdMonths} Monate aufbewahrt.",
-    "Only me": "Nur ich",
     "Person": "Person",
     "Project": "Projekt",
     "Refresh audit log": "Audit-Protokoll aktualisieren",
@@ -63,7 +59,6 @@
   },
   "es-ES": {
     "Action": "Acción",
-    "Activity of": "Actividad de",
     "Agent": "Agente",
     "All projects": "Todos los proyectos",
     "All workspaces": "Todos los espacios de trabajo",
@@ -79,7 +74,6 @@
     "No entries match these filters.": "Ninguna entrada coincide con estos filtros.",
     "Object": "Objeto",
     "On hold until {holdUntil}: entries are kept for {holdMonths} months.": "Retenido hasta {holdUntil}: las entradas se conservan {holdMonths} meses.",
-    "Only me": "Solo yo",
     "Person": "Persona",
     "Project": "Proyecto",
     "Refresh audit log": "Actualizar el registro de auditoría",
@@ -96,7 +90,6 @@
   },
   "fr-FR": {
     "Action": "Action",
-    "Activity of": "Activité de",
     "Agent": "Agent",
     "All projects": "Tous les projets",
     "All workspaces": "Tous les espaces de travail",
@@ -112,7 +105,6 @@
     "No entries match these filters.": "Aucune entrée ne correspond à ces filtres.",
     "Object": "Objet",
     "On hold until {holdUntil}: entries are kept for {holdMonths} months.": "Gel jusqu'au {holdUntil} : les entrées sont conservées {holdMonths} mois.",
-    "Only me": "Moi uniquement",
     "Person": "Personne",
     "Refresh audit log": "Actualiser le journal d’audit",
     "Refused": "Refusé",
@@ -128,7 +120,6 @@
   },
   "it-IT": {
     "Action": "Azione",
-    "Activity of": "Attività di",
     "Agent": "Agente",
     "All projects": "Tutti i progetti",
     "All workspaces": "Tutti gli spazi di lavoro",
@@ -143,7 +134,6 @@
     "No entries match these filters.": "Nessuna voce corrisponde a questi filtri.",
     "Object": "Oggetto",
     "On hold until {holdUntil}: entries are kept for {holdMonths} months.": "Blocco fino al {holdUntil}: le voci sono conservate per {holdMonths} mesi.",
-    "Only me": "Solo io",
     "Person": "Persona",
     "Project": "Progetto",
     "Refresh audit log": "Aggiorna il registro di controllo",
@@ -160,7 +150,6 @@
   },
   "nl-NL": {
     "Action": "Actie",
-    "Activity of": "Activiteit van",
     "Agent": "Agent",
     "Audit log": "Auditlogboek",
     "Audit log exported to CSV": "Auditlogboek geëxporteerd naar CSV",
@@ -172,7 +161,6 @@
     "No entries match these filters.": "Geen regels voldoen aan deze filters.",
     "Object": "Object",
     "On hold until {holdUntil}: entries are kept for {holdMonths} months.": "Vastgezet tot {holdUntil}: regels worden {holdMonths} maanden bewaard.",
-    "Only me": "Alleen ik",
     "Person": "Persoon",
     "Refresh audit log": "Auditlogboek vernieuwen",
     "Refused": "Geweigerd",
@@ -186,7 +174,6 @@
   },
   "uk-UA": {
     "Action": "Дія",
-    "Activity of": "Дії користувача",
     "Agent": "Агент",
     "All projects": "Усі проєкти",
     "All workspaces": "Усі робочі простори",
@@ -201,7 +188,6 @@
     "No entries match these filters.": "Жоден запис не відповідає цим фільтрам.",
     "Object": "Об'єкт",
     "On hold until {holdUntil}: entries are kept for {holdMonths} months.": "Утримання до {holdUntil}: записи зберігаються {holdMonths} міс.",
-    "Only me": "Лише мої",
     "Person": "Особа",
     "Project": "Проєкт",
     "Refresh audit log": "Оновити журнал аудиту",

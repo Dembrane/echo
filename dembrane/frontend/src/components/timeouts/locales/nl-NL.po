@@ -25,19 +25,21 @@ msgstr "{hours, plural, one {# uur} other {# uur}}"
 msgid "{minutes, plural, one {# minute} other {# minutes}}"
 msgstr "{minutes, plural, one {# minuut} other {# minuten}}"
 
-#: src/components/timeouts/SessionPolicySettings.tsx:129
+#: src/components/timeouts/SessionPolicySettings.tsx:110
 msgid "Anyone already past a new limit is signed out at once, including you."
 msgstr "Wie al over een nieuwe limiet heen is, wordt meteen uitgelogd, jij ook."
 
-#: src/components/timeouts/SessionPolicySettings.tsx:171
+#: src/components/timeouts/SessionPolicySettings.tsx:145
 msgid "Applies to everyone in this organisation and its workspaces, also when they work in another organisation. The strictest limit applies."
 msgstr "Geldt voor iedereen in deze organisatie en haar werkruimtes, ook als ze in een andere organisatie werken. De strengste limiet geldt."
 
-#: src/components/timeouts/SessionPolicySettings.tsx:121
+#: src/components/timeouts/SessionPolicySettings.tsx:101
+#: src/components/timeouts/SessionPolicyRows.tsx:15
 msgid "Longest time signed in"
 msgstr "Langste tijd ingelogd"
 
-#: src/components/timeouts/SessionPolicySettings.tsx:67
+#: src/components/timeouts/SessionPolicySettings.tsx:45
+#: src/components/timeouts/SessionPolicyRows.tsx:9
 msgid "Off"
 msgstr "Uit"
 
@@ -45,11 +47,11 @@ msgstr "Uit"
 msgid "OK"
 msgstr "OK"
 
-#: src/components/timeouts/SessionPolicySettings.tsx:143
+#: src/components/timeouts/SessionPolicySettings.tsx:124
 msgid "Save"
 msgstr "Opslaan"
 
-#: src/components/timeouts/SessionPolicySettings.tsx:147
+#: src/components/timeouts/SessionPolicySettings.tsx:128
 msgid "Saved"
 msgstr "Opgeslagen"
 
@@ -61,7 +63,8 @@ msgstr "Ingesteld door {orgName}."
 msgid "Set by your organisations. The strictest limit applies."
 msgstr "Ingesteld door je organisaties. De strengste limiet geldt."
 
-#: src/components/timeouts/SessionPolicySettings.tsx:114
+#: src/components/timeouts/SessionPolicySettings.tsx:94
+#: src/components/timeouts/SessionPolicyRows.tsx:12
 msgid "Sign out after inactivity"
 msgstr "Uitloggen na inactiviteit"
 
@@ -81,7 +84,7 @@ msgstr "Ingelogd blijven"
 msgid "Still there?"
 msgstr "Ben je er nog?"
 
-#: src/components/timeouts/SessionPolicySettings.tsx:168
+#: src/components/timeouts/SessionPolicySettings.tsx:143
 #: src/components/timeouts/SessionLimits.tsx:30
 msgid "Time-outs"
 msgstr "Time-outs"

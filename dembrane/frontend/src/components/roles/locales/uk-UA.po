@@ -14,25 +14,25 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. placeholder {0}: role.member_count
-#: src/components/roles/OrganisationRolesPanel.tsx:208
+#: src/components/roles/OrganisationRolesPanel.tsx:209
 msgid "{0, plural, one {# member} other {# members}}"
 msgstr "{0, plural, one {# учасник} few {# учасники} many {# учасників} other {# учасників}}"
 
 #. placeholder {0}: role.policies.length
-#: src/components/roles/OrganisationRolesPanel.tsx:212
+#: src/components/roles/OrganisationRolesPanel.tsx:213
 msgid "{0, plural, one {# permission} other {# permissions}}"
 msgstr "{0, plural, one {# дозвіл} few {# дозволи} many {# дозволів} other {# дозволу}}"
 
 #. placeholder {0}: role.member_count
-#: src/components/roles/OrganisationRolesPanel.tsx:166
+#: src/components/roles/OrganisationRolesPanel.tsx:167
 msgid "{0, plural, one {Saving changes access for # member right away.} other {Saving changes access for # members right away.}}"
 msgstr "{0, plural, one {Збереження одразу змінить доступ # учасника.} few {Збереження одразу змінить доступ # учасників.} many {Збереження одразу змінить доступ # учасників.} other {Збереження одразу змінить доступ # учасника.}}"
 
-#: src/components/roles/AccessReportPanel.tsx:336
-msgid "Access report"
-msgstr "Звіт про доступ"
+#: src/components/roles/AccessReportPanel.tsx:204
+msgid "{accessThrough}, given by {giver}. Since {date}"
+msgstr "{accessThrough}, надано {giver}. З {date}"
 
-#: src/components/roles/AccessReportPanel.tsx:126
+#: src/components/roles/AccessReportPanel.tsx:138
 msgid "Access through"
 msgstr "Доступ через"
 
@@ -40,7 +40,7 @@ msgstr "Доступ через"
 msgid "Admin"
 msgstr "Адміністратор"
 
-#: src/components/roles/AccessReportPanel.tsx:173
+#: src/components/roles/AccessReportPanel.tsx:168
 msgid "All projects that are not private"
 msgstr "Усі проєкти, крім приватних"
 
@@ -49,15 +49,15 @@ msgstr "Усі проєкти, крім приватних"
 msgid "Billing"
 msgstr "Оплата"
 
-#: src/components/roles/AccessReportPanel.tsx:339
+#: src/components/roles/AccessReportPanel.tsx:321
 msgid "Blank fields were not recorded at the time."
 msgstr "Порожні поля свого часу не записувалися."
 
-#: src/components/roles/OrganisationRolesPanel.tsx:335
+#: src/components/roles/RoleMatrix.tsx:38
 msgid "Built-in roles"
 msgstr "Вбудовані ролі"
 
-#: src/components/roles/OrganisationRolesPanel.tsx:181
+#: src/components/roles/OrganisationRolesPanel.tsx:182
 msgid "Cancel"
 msgstr "Скасувати"
 
@@ -85,12 +85,12 @@ msgstr "Створювати проєкти"
 msgid "Create reports"
 msgstr "Створювати звіти"
 
-#: src/components/roles/OrganisationRolesPanel.tsx:253
+#: src/components/roles/OrganisationRolesPanel.tsx:254
 msgid "Delete"
 msgstr "Delete"
 
 #. placeholder {0}: role.name
-#: src/components/roles/OrganisationRolesPanel.tsx:249
+#: src/components/roles/OrganisationRolesPanel.tsx:250
 msgid "Delete {0}?"
 msgstr "Видалити {0}?"
 
@@ -106,31 +106,36 @@ msgstr "Видаляти проєкти"
 msgid "Delete reports"
 msgstr "Видаляти звіти"
 
-#: src/components/roles/OrganisationRolesPanel.tsx:247
+#: src/components/roles/OrganisationRolesPanel.tsx:248
 msgid "Delete role"
 msgstr "Видалити роль"
 
-#: src/components/roles/AccessReportPanel.tsx:149
+#: src/components/roles/AccessSummary.tsx:26
+#: src/components/roles/AccessReportPanel.tsx:109
+#: src/components/roles/AccessReportPanel.tsx:222
 msgid "dembrane support"
 msgstr "Підтримка dembrane"
 
-#: src/components/roles/AccessReportPanel.tsx:46
+#: src/components/roles/AccessSummary.tsx:68
+#: src/components/roles/AccessReportPanel.tsx:43
+#: src/components/roles/AccessFacts.tsx:29
 msgid "dembrane support visit"
 msgstr "Візит підтримки dembrane"
 
-#: src/components/roles/OrganisationRolesPanel.tsx:129
+#: src/components/roles/OrganisationRolesPanel.tsx:130
 msgid "Description"
 msgstr "Опис"
 
-#: src/components/roles/AccessReportPanel.tsx:42
+#: src/components/roles/AccessReportPanel.tsx:39
 msgid "Direct membership"
 msgstr "Пряме членство"
 
-#: src/components/roles/AccessReportPanel.tsx:356
+#: src/components/roles/RolesAndPermissions.tsx:36
+#: src/components/roles/AccessReportPanel.tsx:362
 msgid "Download CSV"
 msgstr "Завантажити CSV"
 
-#: src/components/roles/OrganisationRolesPanel.tsx:230
+#: src/components/roles/OrganisationRolesPanel.tsx:231
 msgid "Edit"
 msgstr "Редагувати"
 
@@ -138,11 +143,12 @@ msgstr "Редагувати"
 msgid "Edit projects"
 msgstr "Редагувати проєкти"
 
-#: src/components/roles/OrganisationRolesPanel.tsx:111
+#: src/components/roles/OrganisationRolesPanel.tsx:112
 msgid "Edit role"
 msgstr "Редагувати роль"
 
-#: src/components/roles/AccessReportPanel.tsx:203
+#: src/components/roles/AccessSummary.tsx:53
+#: src/components/roles/AccessReportPanel.tsx:71
 msgid "Ends {ends}"
 msgstr "Закінчується {ends}"
 
@@ -151,18 +157,21 @@ msgid "Export workspace data"
 msgstr "Експортувати дані робочого простору"
 
 #: src/components/roles/permissions.ts:89
+#: src/components/roles/AccessSummary.tsx:73
+#: src/components/roles/AccessReportPanel.tsx:102
+#: src/components/roles/AccessFacts.tsx:24
 msgid "External"
 msgstr "Зовнішній"
 
-#: src/components/roles/OrganisationRolesPanel.tsx:233
+#: src/components/roles/OrganisationRolesPanel.tsx:234
 msgid "Give its members another role first."
 msgstr "Спочатку надайте її учасникам іншу роль."
 
-#: src/components/roles/OrganisationRolesPanel.tsx:295
+#: src/components/roles/OrganisationRolesPanel.tsx:294
 msgid "Give someone a role on the workspace's members page."
 msgstr "Надайте роль на сторінці учасників робочого простору."
 
-#: src/components/roles/AccessReportPanel.tsx:197
+#: src/components/roles/AccessReportPanel.tsx:69
 msgid "Given by {giver}"
 msgstr "Надано: {giver}"
 
@@ -170,7 +179,7 @@ msgstr "Надано: {giver}"
 msgid "Handle account tasks"
 msgstr "Виконувати завдання облікового запису"
 
-#: src/components/roles/AccessReportPanel.tsx:191
+#: src/components/roles/AccessReportPanel.tsx:67
 msgid "Invitation accepted {accepted}"
 msgstr "Запрошення прийнято {accepted}"
 
@@ -178,13 +187,13 @@ msgstr "Запрошення прийнято {accepted}"
 msgid "Invite members"
 msgstr "Запрошувати учасників"
 
-#: src/components/roles/AccessReportPanel.tsx:187
+#: src/components/roles/AccessReportPanel.tsx:66
 msgid "Invited by {inviter}, accepted {accepted}"
 msgstr "Запросив(ла) {inviter}, прийнято {accepted}"
 
-#: src/components/roles/AccessReportPanel.tsx:132
-msgid "Last sign-in"
-msgstr "Останній вхід"
+#: src/components/roles/AccessReportPanel.tsx:84
+msgid "Last sign-in {date}"
+msgstr "Останній вхід: {date}"
 
 #: src/components/roles/permissions.ts:22
 msgid "Make projects private"
@@ -222,42 +231,35 @@ msgstr "Учасники та налаштування"
 msgid "Move projects"
 msgstr "Перемістити проєкти"
 
-#: src/components/roles/OrganisationRolesPanel.tsx:121
+#: src/components/roles/OrganisationRolesPanel.tsx:122
 msgid "Name"
 msgstr "Назва"
 
-#: src/components/roles/AccessReportPanel.tsx:282
+#: src/components/roles/RoleMatrix.tsx:74
 msgid "Needs the {plan} plan"
 msgstr "Потрібен тариф {plan}"
 
-#: src/components/roles/OrganisationRolesPanel.tsx:111
-#: src/components/roles/OrganisationRolesPanel.tsx:313
+#: src/components/roles/OrganisationRolesPanel.tsx:112
+#: src/components/roles/OrganisationRolesPanel.tsx:318
 msgid "New role"
 msgstr "Нова роль"
 
-#: src/components/roles/AccessReportPanel.tsx:294
+#: src/components/roles/RoleMatrix.tsx:89
 msgid "No"
 msgstr "Ні"
 
-#: src/components/roles/AccessReportPanel.tsx:230
+#: src/components/roles/AccessReportPanel.tsx:310
 msgid "No one matches that search."
 msgstr "За цим пошуком нікого не знайдено."
 
-#: src/components/roles/OrganisationRolesPanel.tsx:318
+#: src/components/roles/OrganisationRolesPanel.tsx:299
+#: src/components/roles/AccessSummary.tsx:90
 msgid "No roles of your own yet."
 msgstr "Власних ролей ще немає."
 
 #: src/components/roles/permissions.ts:91
 msgid "Observer"
 msgstr "Спостерігач"
-
-#: src/components/roles/AccessReportPanel.tsx:219
-msgid "Off"
-msgstr "Вимкнено"
-
-#: src/components/roles/AccessReportPanel.tsx:218
-msgid "On"
-msgstr "Увімкнено"
 
 #: src/components/roles/permissions.ts:17
 msgid "Open projects"
@@ -267,11 +269,11 @@ msgstr "Відкривати проєкти"
 msgid "Organisation account"
 msgstr "Обліковий запис організації"
 
-#: src/components/roles/AccessReportPanel.tsx:44
+#: src/components/roles/AccessReportPanel.tsx:41
 msgid "Organisation membership"
 msgstr "Членство в організації"
 
-#: src/components/roles/AccessReportPanel.tsx:43
+#: src/components/roles/AccessReportPanel.tsx:40
 msgid "Organisation role"
 msgstr "Роль в організації"
 
@@ -279,23 +281,23 @@ msgstr "Роль в організації"
 msgid "Owner"
 msgstr "Власник"
 
-#: src/components/roles/AccessReportPanel.tsx:347
+#: src/components/roles/AccessFacts.tsx:14
 msgid "People"
 msgstr "Люди"
 
-#: src/components/roles/AccessReportPanel.tsx:259
+#: src/components/roles/RoleMatrix.tsx:51
 msgid "Permission"
 msgstr "Дозвіл"
 
-#: src/components/roles/AccessReportPanel.tsx:117
+#: src/components/roles/AccessReportPanel.tsx:129
 msgid "Person"
 msgstr "Особа"
 
-#: src/components/roles/OrganisationRolesPanel.tsx:298
+#: src/components/roles/OrganisationRolesPanel.tsx:322
 msgid "Private projects open only to admins, owners and the people they are shared with."
 msgstr "Приватні проєкти відкриваються лише адміністраторам, власникам і тим, з ким ними поділилися."
 
-#: src/components/roles/AccessReportPanel.tsx:45
+#: src/components/roles/AccessReportPanel.tsx:42
 msgid "Project share"
 msgstr "Спільний доступ до проєкту"
 
@@ -319,33 +321,29 @@ msgstr "Читати звіти"
 msgid "Request an upgrade"
 msgstr "Надсилати запит на покращення тарифу"
 
-#: src/components/roles/AccessReportPanel.tsx:123
+#: src/components/roles/AccessReportPanel.tsx:135
 msgctxt "access role"
 msgid "Role"
 msgstr "Роль"
 
-#: src/components/roles/OrganisationRolesPanel.tsx:205
+#: src/components/roles/OrganisationRolesPanel.tsx:206
 msgid "Role deleted"
 msgstr "Роль видалено"
 
-#: src/components/roles/OrganisationRolesPanel.tsx:101
+#: src/components/roles/OrganisationRolesPanel.tsx:102
 msgid "Role saved"
 msgstr "Роль збережено"
 
-#: src/components/roles/OrganisationRolesPanel.tsx:292
-msgid "Roles"
-msgstr "Ролі"
-
-#: src/components/roles/AccessReportPanel.tsx:348
+#: src/components/roles/RolesAndPermissions.tsx:28
 msgid "Roles and permissions"
 msgstr "Ролі та дозволи"
 
-#: src/components/roles/OrganisationRolesPanel.tsx:178
+#: src/components/roles/OrganisationRolesPanel.tsx:179
 msgid "Save role"
 msgstr "Зберегти роль"
 
-#: src/components/roles/AccessReportPanel.tsx:103
-#: src/components/roles/AccessReportPanel.tsx:104
+#: src/components/roles/AccessReportPanel.tsx:295
+#: src/components/roles/AccessReportPanel.tsx:296
 msgid "Search people, workspaces or projects"
 msgstr "Пошук людей, робочих просторів або проєктів"
 
@@ -365,7 +363,7 @@ msgstr "Переглядати використання"
 msgid "Share private projects"
 msgstr "Ділитися приватними проєктами"
 
-#: src/components/roles/AccessReportPanel.tsx:236
+#: src/components/roles/AccessReportPanel.tsx:316
 msgid "Show more"
 msgstr "Show more"
 
@@ -373,17 +371,22 @@ msgstr "Show more"
 msgid "Sign agreements"
 msgstr "Підписувати угоди"
 
-#: src/components/roles/AccessReportPanel.tsx:129
+#: src/components/roles/AccessReportPanel.tsx:141
+#: src/components/roles/AccessReportPanel.tsx:210
 msgid "Since"
 msgstr "З"
 
-#: src/components/roles/OrganisationRolesPanel.tsx:259
+#: src/components/roles/OrganisationRolesPanel.tsx:260
 msgid "This role has permissions you don't have, so you can't change it."
 msgstr "Ця роль має дозволи, яких у Вас немає, тому Ви не можете її змінити."
 
-#: src/components/roles/AccessReportPanel.tsx:135
-msgid "Two-step sign-in"
-msgstr "Двоетапний вхід"
+#: src/components/roles/AccessReportPanel.tsx:92
+msgid "Two-step verification off"
+msgstr "Двоетапна перевірка вимкнена"
+
+#: src/components/roles/AccessReportPanel.tsx:90
+msgid "Two-step verification on"
+msgstr "Двоетапна перевірка увімкнена"
 
 #: src/components/roles/permissions.ts:38
 msgid "Use chat"
@@ -393,22 +396,29 @@ msgstr "Користуватися чатом"
 msgid "Use your own logo"
 msgstr "Використовувати власний логотип"
 
-#: src/components/roles/AccessReportPanel.tsx:164
+#: src/components/roles/AccessReportPanel.tsx:160
+#: src/components/roles/AccessReportPanel.tsx:232
 msgid "Whole organisation"
 msgstr "Уся організація"
 
-#: src/components/roles/AccessReportPanel.tsx:120
+#: src/components/roles/AccessReportPanel.tsx:132
 msgid "Workspace and project"
 msgstr "Робочий простір і проєкт"
 
-#: src/components/roles/AccessReportPanel.tsx:294
+#: src/components/roles/AccessFacts.tsx:19
+msgid "Workspaces"
+msgstr "Робочі простори"
+
+#: src/components/roles/RoleMatrix.tsx:89
 msgid "Yes"
 msgstr "Так"
 
-#: src/components/roles/OrganisationRolesPanel.tsx:161
+#: src/components/roles/OrganisationRolesPanel.tsx:162
 msgid "You can only give permissions you have yourself."
 msgstr "Ви можете надавати лише ті дозволи, які маєте самі."
 
-#: src/components/roles/OrganisationRolesPanel.tsx:307
+#: src/components/roles/RoleMatrix.tsx:45
+#: src/components/roles/OrganisationRolesPanel.tsx:292
+#: src/components/roles/AccessSummary.tsx:85
 msgid "Your roles"
 msgstr "Ваші ролі"
