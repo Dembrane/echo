@@ -31,6 +31,10 @@ Nothing is imported. `support_request` is where the previous release kept report
 
 A customer reply on a ticket nobody is assigned to goes to sam as `echo_support_unassigned_reply_v1`, which posts it in Slack. Deploy sam's handler for that code first; otherwise sam refuses it and echo quarantines the message.
 
+Sam posts ticket notices in #team-customer_support, so invite the sam bot to that channel first. It can only post where it is a member.
+
+Sam's ticket command (open a ticket, add an internal note) calls the staff API with sam's staff key, which needs `staff:support_open` in its scope. A key's scope is fixed when it is minted, so re-mint sam's key for each environment: `DATABASE_URL=... bun run accounts:staff-key mint <sam staff email> <label> 365 staff:accounts,staff:support_open`. EU needs its own key, `DEMBRANE_STAFF_KEY_EU`, added to sam's secrets once it exists. Until then the command answers 403 and stops; notices still post.
+
 - Staging. `packages/config/environments/staging.ts` sets it to `anne@dembrane.com`.
 
 No new alert is needed. Forwarding to sam is only a heads-up: every ticket is in the staff inbox either way. When forwarding fails, the worker logs an error line whose `signal` field says why, and it shows in the daily error report like any backend error:
