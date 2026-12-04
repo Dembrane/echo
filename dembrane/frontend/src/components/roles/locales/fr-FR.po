@@ -118,7 +118,7 @@ msgstr "Support dembrane"
 
 #: src/components/roles/AccessSummary.tsx:66
 #: src/components/roles/AccessReportPanel.tsx:41
-#: src/components/roles/AccessFacts.tsx:29
+#: src/components/roles/AccessFacts.tsx:32
 msgid "dembrane support visit"
 msgstr "Visite du support dembrane"
 
@@ -159,7 +159,7 @@ msgstr "Exporter les données de l'espace de travail"
 #: src/components/roles/permissions.ts:89
 #: src/components/roles/AccessSummary.tsx:71
 #: src/components/roles/AccessReportPanel.tsx:95
-#: src/components/roles/AccessFacts.tsx:24
+#: src/components/roles/AccessFacts.tsx:27
 msgid "External"
 msgstr "Externe"
 
@@ -281,7 +281,7 @@ msgstr "Rôle dans l'organisation"
 msgid "Owner"
 msgstr "Propriétaire"
 
-#: src/components/roles/AccessFacts.tsx:14
+#: src/components/roles/AccessFacts.tsx:17
 msgid "People"
 msgstr "Personnes"
 
@@ -405,7 +405,7 @@ msgstr "Toute l'organisation"
 msgid "Workspace and project"
 msgstr "Espace de travail et projet"
 
-#: src/components/roles/AccessFacts.tsx:19
+#: src/components/roles/AccessFacts.tsx:22
 msgid "Workspaces"
 msgstr "Espaces de travail"
 

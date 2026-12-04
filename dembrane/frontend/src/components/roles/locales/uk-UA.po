@@ -118,7 +118,7 @@ msgstr "Підтримка dembrane"
 
 #: src/components/roles/AccessSummary.tsx:66
 #: src/components/roles/AccessReportPanel.tsx:41
-#: src/components/roles/AccessFacts.tsx:29
+#: src/components/roles/AccessFacts.tsx:32
 msgid "dembrane support visit"
 msgstr "Візит підтримки dembrane"
 
@@ -159,7 +159,7 @@ msgstr "Експортувати дані робочого простору"
 #: src/components/roles/permissions.ts:89
 #: src/components/roles/AccessSummary.tsx:71
 #: src/components/roles/AccessReportPanel.tsx:95
-#: src/components/roles/AccessFacts.tsx:24
+#: src/components/roles/AccessFacts.tsx:27
 msgid "External"
 msgstr "Зовнішній"
 
@@ -281,7 +281,7 @@ msgstr "Роль в організації"
 msgid "Owner"
 msgstr "Власник"
 
-#: src/components/roles/AccessFacts.tsx:14
+#: src/components/roles/AccessFacts.tsx:17
 msgid "People"
 msgstr "Люди"
 
@@ -405,7 +405,7 @@ msgstr "Уся організація"
 msgid "Workspace and project"
 msgstr "Робочий простір і проєкт"
 
-#: src/components/roles/AccessFacts.tsx:19
+#: src/components/roles/AccessFacts.tsx:22
 msgid "Workspaces"
 msgstr "Робочі простори"
 
