@@ -25,15 +25,15 @@ msgstr "{hours, plural, one {# година} few {# години} many {# год
 msgid "{minutes, plural, one {# minute} other {# minutes}}"
 msgstr "{minutes, plural, one {# хвилина} few {# хвилини} many {# хвилин} other {# хвилини}}"
 
-#: src/components/timeouts/SessionPolicySettings.tsx:110
+#: src/components/timeouts/SessionPolicySettings.tsx:109
 msgid "Anyone already past a new limit is signed out at once, including you."
 msgstr "Усіх, хто вже перевищив нове обмеження, буде одразу виведено з системи, зокрема й Вас."
 
-#: src/components/timeouts/SessionPolicySettings.tsx:145
+#: src/components/timeouts/SessionPolicySettings.tsx:144
 msgid "Applies to everyone in this organisation and its workspaces, also when they work in another organisation. The strictest limit applies."
 msgstr "Застосовується до всіх у цій організації та її робочих просторах, зокрема під час роботи в іншій організації. Діє найсуворіше обмеження."
 
-#: src/components/timeouts/SessionPolicySettings.tsx:101
+#: src/components/timeouts/SessionPolicySettings.tsx:100
 #: src/components/timeouts/SessionPolicyRows.tsx:15
 msgid "Longest time signed in"
 msgstr "Найдовший час у системі"
@@ -47,11 +47,11 @@ msgstr "Вимкнено"
 msgid "OK"
 msgstr "Гаразд"
 
-#: src/components/timeouts/SessionPolicySettings.tsx:124
+#: src/components/timeouts/SessionPolicySettings.tsx:123
 msgid "Save"
 msgstr "Save"
 
-#: src/components/timeouts/SessionPolicySettings.tsx:128
+#: src/components/timeouts/SessionPolicySettings.tsx:127
 msgid "Saved"
 msgstr "Збережено"
 
@@ -63,7 +63,7 @@ msgstr "Встановлено організацією {orgName}."
 msgid "Set by your organisations. The strictest limit applies."
 msgstr "Встановлено Вашими організаціями. Діє найсуворіше обмеження."
 
-#: src/components/timeouts/SessionPolicySettings.tsx:94
+#: src/components/timeouts/SessionPolicySettings.tsx:93
 #: src/components/timeouts/SessionPolicyRows.tsx:12
 msgid "Sign out after inactivity"
 msgstr "Вихід після бездіяльності"
@@ -84,7 +84,7 @@ msgstr "Залишитися в системі"
 msgid "Still there?"
 msgstr "Ви ще тут?"
 
-#: src/components/timeouts/SessionPolicySettings.tsx:143
+#: src/components/timeouts/SessionPolicySettings.tsx:142
 #: src/components/timeouts/SessionLimits.tsx:30
 msgid "Time-outs"
 msgstr "Обмеження часу"

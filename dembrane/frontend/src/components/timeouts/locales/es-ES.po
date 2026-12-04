@@ -25,15 +25,15 @@ msgstr "{hours, plural, one {# hora} other {# horas}}"
 msgid "{minutes, plural, one {# minute} other {# minutes}}"
 msgstr "{minutes, plural, one {# minuto} other {# minutos}}"
 
-#: src/components/timeouts/SessionPolicySettings.tsx:110
+#: src/components/timeouts/SessionPolicySettings.tsx:109
 msgid "Anyone already past a new limit is signed out at once, including you."
 msgstr "Quien ya haya superado un límite nuevo cierra sesión al instante, tú incluido."
 
-#: src/components/timeouts/SessionPolicySettings.tsx:145
+#: src/components/timeouts/SessionPolicySettings.tsx:144
 msgid "Applies to everyone in this organisation and its workspaces, also when they work in another organisation. The strictest limit applies."
 msgstr "Se aplica a todas las personas de esta organización y sus espacios de trabajo, incluso cuando trabajan en otra organización. Se aplica el límite más estricto."
 
-#: src/components/timeouts/SessionPolicySettings.tsx:101
+#: src/components/timeouts/SessionPolicySettings.tsx:100
 #: src/components/timeouts/SessionPolicyRows.tsx:15
 msgid "Longest time signed in"
 msgstr "Tiempo máximo con la sesión iniciada"
@@ -47,11 +47,11 @@ msgstr "Desactivado"
 msgid "OK"
 msgstr "Aceptar"
 
-#: src/components/timeouts/SessionPolicySettings.tsx:124
+#: src/components/timeouts/SessionPolicySettings.tsx:123
 msgid "Save"
 msgstr "Guardar"
 
-#: src/components/timeouts/SessionPolicySettings.tsx:128
+#: src/components/timeouts/SessionPolicySettings.tsx:127
 msgid "Saved"
 msgstr "Guardado"
 
@@ -63,7 +63,7 @@ msgstr "Definido por {orgName}."
 msgid "Set by your organisations. The strictest limit applies."
 msgstr "Definido por tus organizaciones. Se aplica el límite más estricto."
 
-#: src/components/timeouts/SessionPolicySettings.tsx:94
+#: src/components/timeouts/SessionPolicySettings.tsx:93
 #: src/components/timeouts/SessionPolicyRows.tsx:12
 msgid "Sign out after inactivity"
 msgstr "Cerrar sesión tras inactividad"
@@ -84,7 +84,7 @@ msgstr "Seguir conectado"
 msgid "Still there?"
 msgstr "¿Sigues ahí?"
 
-#: src/components/timeouts/SessionPolicySettings.tsx:143
+#: src/components/timeouts/SessionPolicySettings.tsx:142
 #: src/components/timeouts/SessionLimits.tsx:30
 msgid "Time-outs"
 msgstr "Límites de tiempo"

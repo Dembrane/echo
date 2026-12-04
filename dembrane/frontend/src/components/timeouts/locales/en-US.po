@@ -25,15 +25,15 @@ msgstr "{hours, plural, one {# hour} other {# hours}}"
 msgid "{minutes, plural, one {# minute} other {# minutes}}"
 msgstr "{minutes, plural, one {# minute} other {# minutes}}"
 
-#: src/components/timeouts/SessionPolicySettings.tsx:110
+#: src/components/timeouts/SessionPolicySettings.tsx:109
 msgid "Anyone already past a new limit is signed out at once, including you."
 msgstr "Anyone already past a new limit is signed out at once, including you."
 
-#: src/components/timeouts/SessionPolicySettings.tsx:145
+#: src/components/timeouts/SessionPolicySettings.tsx:144
 msgid "Applies to everyone in this organisation and its workspaces, also when they work in another organisation. The strictest limit applies."
 msgstr "Applies to everyone in this organisation and its workspaces, also when they work in another organisation. The strictest limit applies."
 
-#: src/components/timeouts/SessionPolicySettings.tsx:101
+#: src/components/timeouts/SessionPolicySettings.tsx:100
 #: src/components/timeouts/SessionPolicyRows.tsx:15
 msgid "Longest time signed in"
 msgstr "Longest time signed in"
@@ -47,11 +47,11 @@ msgstr "Off"
 msgid "OK"
 msgstr "OK"
 
-#: src/components/timeouts/SessionPolicySettings.tsx:124
+#: src/components/timeouts/SessionPolicySettings.tsx:123
 msgid "Save"
 msgstr "Save"
 
-#: src/components/timeouts/SessionPolicySettings.tsx:128
+#: src/components/timeouts/SessionPolicySettings.tsx:127
 msgid "Saved"
 msgstr "Saved"
 
@@ -63,7 +63,7 @@ msgstr "Set by {orgName}."
 msgid "Set by your organisations. The strictest limit applies."
 msgstr "Set by your organisations. The strictest limit applies."
 
-#: src/components/timeouts/SessionPolicySettings.tsx:94
+#: src/components/timeouts/SessionPolicySettings.tsx:93
 #: src/components/timeouts/SessionPolicyRows.tsx:12
 msgid "Sign out after inactivity"
 msgstr "Sign out after inactivity"
@@ -84,7 +84,7 @@ msgstr "Stay signed in"
 msgid "Still there?"
 msgstr "Still there?"
 
-#: src/components/timeouts/SessionPolicySettings.tsx:143
+#: src/components/timeouts/SessionPolicySettings.tsx:142
 #: src/components/timeouts/SessionLimits.tsx:30
 msgid "Time-outs"
 msgstr "Time-outs"

@@ -25,11 +25,11 @@ msgstr "{outside, plural, one {# de ellas no está en esta organización.} other
 msgid "A new tenant ID turns the requirement off, and each domain needs verifying again with a new DNS record."
 msgstr "Un nuevo ID de inquilino desactiva el requisito, y cada dominio deberá verificarse de nuevo con un nuevo registro DNS."
 
-#: src/components/organisation/microsoft/DomainList.tsx:151
+#: src/components/organisation/microsoft/DomainList.tsx:161
 msgid "Add domain"
 msgstr "Añadir dominio"
 
-#: src/components/organisation/microsoft/DomainList.tsx:64
+#: src/components/organisation/microsoft/DomainList.tsx:74
 msgid "Add this TXT record where you manage the domain's DNS, then check it."
 msgstr "Añade este registro TXT donde gestiones el DNS del dominio y, luego, compruébalo."
 
@@ -46,7 +46,7 @@ msgstr "ID de aplicación (cliente)"
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: src/components/organisation/microsoft/DomainList.tsx:77
+#: src/components/organisation/microsoft/DomainList.tsx:87
 msgid "Check DNS record"
 msgstr "Comprobar registro DNS"
 
@@ -80,7 +80,7 @@ msgstr "Copiar {label}"
 msgid "Directory (tenant) ID"
 msgstr "ID de directorio (inquilino)"
 
-#: src/components/organisation/microsoft/DomainList.tsx:140
+#: src/components/organisation/microsoft/DomainList.tsx:150
 msgid "Domain"
 msgstr "Dominio"
 
@@ -91,7 +91,7 @@ msgid "Edit details"
 msgstr "Editar detalles"
 
 #: src/components/organisation/microsoft/MicrosoftSummary.tsx:66
-#: src/components/organisation/microsoft/DomainList.tsx:117
+#: src/components/organisation/microsoft/DomainList.tsx:127
 msgid "Email domains"
 msgstr "Dominios de correo electrónico"
 
@@ -174,7 +174,7 @@ msgstr "El inicio de sesión con Microsoft no está configurado para esta direcc
 msgid "Microsoft sign-in was cancelled."
 msgstr "Se canceló el inicio de sesión con Microsoft."
 
-#: src/components/organisation/microsoft/DomainList.tsx:120
+#: src/components/organisation/microsoft/DomainList.tsx:130
 msgid "Microsoft sign-in works for email addresses on domains you have verified."
 msgstr "El inicio de sesión con Microsoft funciona para direcciones de correo en dominios que hayas verificado."
 
@@ -206,11 +206,11 @@ msgstr "¿Eres propietario de la organización? Usa tu contraseña"
 msgid "Owners with two-step verification can still use their password"
 msgstr "Los propietarios con verificación en dos pasos aún pueden usar su contraseña"
 
-#: src/components/organisation/microsoft/DomainList.tsx:168
+#: src/components/organisation/microsoft/DomainList.tsx:178
 msgid "People on this domain can no longer log in with Microsoft."
 msgstr "Las personas de este dominio ya no pueden iniciar sesión con Microsoft."
 
-#: src/components/organisation/microsoft/DomainList.tsx:163
+#: src/components/organisation/microsoft/DomainList.tsx:173
 msgid "People on this domain log in with their password again. Without any verified domain the requirement turns off."
 msgstr "Las personas de este dominio vuelven a iniciar sesión con su contraseña. Sin ningún dominio verificado, el requisito se desactiva."
 
@@ -222,11 +222,11 @@ msgstr "Las personas de tus dominios pueden volver a usar su contraseña o un c�
 msgid "People with an email address on your verified domains will only be able to log in with Microsoft."
 msgstr "Las personas con una dirección de correo en tus dominios verificados solo podrán iniciar sesión con Microsoft."
 
-#: src/components/organisation/microsoft/DomainList.tsx:69
+#: src/components/organisation/microsoft/DomainList.tsx:79
 msgid "Record name"
 msgstr "Nombre del registro"
 
-#: src/components/organisation/microsoft/DomainList.tsx:70
+#: src/components/organisation/microsoft/DomainList.tsx:80
 msgid "Record value"
 msgstr "Valor del registro"
 
@@ -234,12 +234,12 @@ msgstr "Valor del registro"
 msgid "Redirect URI (add it as a Web platform)"
 msgstr "URI de redirección (añádela como plataforma Web)"
 
-#: src/components/organisation/microsoft/DomainList.tsx:58
-#: src/components/organisation/microsoft/DomainList.tsx:173
+#: src/components/organisation/microsoft/DomainList.tsx:68
+#: src/components/organisation/microsoft/DomainList.tsx:183
 msgid "Remove"
 msgstr "Eliminar"
 
-#: src/components/organisation/microsoft/DomainList.tsx:160
+#: src/components/organisation/microsoft/DomainList.tsx:170
 msgid "Remove {removingName}?"
 msgstr "¿Eliminar {removingName}?"
 
@@ -383,13 +383,13 @@ msgstr "Esta cuenta no puede iniciar sesión en dembrane."
 msgid "This account is not active."
 msgstr "Esta cuenta no está activa."
 
-#: src/components/organisation/microsoft/MicrosoftSummary.tsx:72
-#: src/components/organisation/microsoft/DomainList.tsx:51
+#: src/components/organisation/microsoft/MicrosoftSummary.tsx:75
+#: src/components/organisation/microsoft/DomainList.tsx:53
 msgid "Verified"
 msgstr "Verificado"
 
-#: src/components/organisation/microsoft/MicrosoftSummary.tsx:74
-#: src/components/organisation/microsoft/DomainList.tsx:53
+#: src/components/organisation/microsoft/MicrosoftSummary.tsx:77
+#: src/components/organisation/microsoft/DomainList.tsx:55
 msgid "Waiting for DNS"
 msgstr "Esperando al DNS"
 

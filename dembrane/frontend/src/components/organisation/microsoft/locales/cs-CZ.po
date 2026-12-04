@@ -25,11 +25,11 @@ msgstr "{outside, plural, one {# z nich není v této organizaci.} few {# z nich
 msgid "A new tenant ID turns the requirement off, and each domain needs verifying again with a new DNS record."
 msgstr "Nové ID tenanta požadavek vypne a každou doménu bude nutné znovu ověřit novým DNS záznamem."
 
-#: src/components/organisation/microsoft/DomainList.tsx:151
+#: src/components/organisation/microsoft/DomainList.tsx:161
 msgid "Add domain"
 msgstr "Přidat doménu"
 
-#: src/components/organisation/microsoft/DomainList.tsx:64
+#: src/components/organisation/microsoft/DomainList.tsx:74
 msgid "Add this TXT record where you manage the domain's DNS, then check it."
 msgstr "Přidejte tento TXT záznam do správy DNS své domény a poté ho zkontrolujte."
 
@@ -46,7 +46,7 @@ msgstr "ID aplikace (klienta)"
 msgid "Cancel"
 msgstr "Cancel"
 
-#: src/components/organisation/microsoft/DomainList.tsx:77
+#: src/components/organisation/microsoft/DomainList.tsx:87
 msgid "Check DNS record"
 msgstr "Zkontrolovat DNS záznam"
 
@@ -80,7 +80,7 @@ msgstr "Zkopírovat {label}"
 msgid "Directory (tenant) ID"
 msgstr "ID adresáře (tenanta)"
 
-#: src/components/organisation/microsoft/DomainList.tsx:140
+#: src/components/organisation/microsoft/DomainList.tsx:150
 msgid "Domain"
 msgstr "Doména"
 
@@ -91,7 +91,7 @@ msgid "Edit details"
 msgstr "Upravit údaje"
 
 #: src/components/organisation/microsoft/MicrosoftSummary.tsx:66
-#: src/components/organisation/microsoft/DomainList.tsx:117
+#: src/components/organisation/microsoft/DomainList.tsx:127
 msgid "Email domains"
 msgstr "E-mailové domény"
 
@@ -174,7 +174,7 @@ msgstr "Přihlášení přes Microsoft není pro tuto e-mailovou adresu nastaven
 msgid "Microsoft sign-in was cancelled."
 msgstr "Přihlášení přes Microsoft bylo zrušeno."
 
-#: src/components/organisation/microsoft/DomainList.tsx:120
+#: src/components/organisation/microsoft/DomainList.tsx:130
 msgid "Microsoft sign-in works for email addresses on domains you have verified."
 msgstr "Přihlášení přes Microsoft funguje pro e-mailové adresy na vámi ověřených doménách."
 
@@ -206,11 +206,11 @@ msgstr "Jste vlastník organizace? Použijte heslo"
 msgid "Owners with two-step verification can still use their password"
 msgstr "Vlastníci s dvoufázovým ověřením mohou stále používat své heslo"
 
-#: src/components/organisation/microsoft/DomainList.tsx:168
+#: src/components/organisation/microsoft/DomainList.tsx:178
 msgid "People on this domain can no longer log in with Microsoft."
 msgstr "Lidé na této doméně se již nemohou přihlašovat přes Microsoft."
 
-#: src/components/organisation/microsoft/DomainList.tsx:163
+#: src/components/organisation/microsoft/DomainList.tsx:173
 msgid "People on this domain log in with their password again. Without any verified domain the requirement turns off."
 msgstr "Lidé na této doméně se znovu přihlašují heslem. Bez ověřené domény se tento požadavek vypne."
 
@@ -222,11 +222,11 @@ msgstr "Lidé na vašich doménách mohou znovu používat heslo nebo kód z e-m
 msgid "People with an email address on your verified domains will only be able to log in with Microsoft."
 msgstr "Lidé s e-mailovou adresou na vašich ověřených doménách se budou moci přihlásit pouze přes Microsoft."
 
-#: src/components/organisation/microsoft/DomainList.tsx:69
+#: src/components/organisation/microsoft/DomainList.tsx:79
 msgid "Record name"
 msgstr "Název záznamu"
 
-#: src/components/organisation/microsoft/DomainList.tsx:70
+#: src/components/organisation/microsoft/DomainList.tsx:80
 msgid "Record value"
 msgstr "Hodnota záznamu"
 
@@ -234,12 +234,12 @@ msgstr "Hodnota záznamu"
 msgid "Redirect URI (add it as a Web platform)"
 msgstr "Identifikátor URI pro přesměrování (přidejte jako webovou platformu)"
 
-#: src/components/organisation/microsoft/DomainList.tsx:58
-#: src/components/organisation/microsoft/DomainList.tsx:173
+#: src/components/organisation/microsoft/DomainList.tsx:68
+#: src/components/organisation/microsoft/DomainList.tsx:183
 msgid "Remove"
 msgstr "Remove"
 
-#: src/components/organisation/microsoft/DomainList.tsx:160
+#: src/components/organisation/microsoft/DomainList.tsx:170
 msgid "Remove {removingName}?"
 msgstr "Odebrat {removingName}?"
 
@@ -383,13 +383,13 @@ msgstr "K tomuto účtu se v dembrane nelze přihlásit."
 msgid "This account is not active."
 msgstr "Tento účet není aktivní."
 
-#: src/components/organisation/microsoft/MicrosoftSummary.tsx:72
-#: src/components/organisation/microsoft/DomainList.tsx:51
+#: src/components/organisation/microsoft/MicrosoftSummary.tsx:75
+#: src/components/organisation/microsoft/DomainList.tsx:53
 msgid "Verified"
 msgstr "Verified"
 
-#: src/components/organisation/microsoft/MicrosoftSummary.tsx:74
-#: src/components/organisation/microsoft/DomainList.tsx:53
+#: src/components/organisation/microsoft/MicrosoftSummary.tsx:77
+#: src/components/organisation/microsoft/DomainList.tsx:55
 msgid "Waiting for DNS"
 msgstr "Čeká se na DNS"
 

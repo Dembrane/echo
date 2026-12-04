@@ -25,11 +25,11 @@ msgstr "{outside, plural, one {# з них не належить до цієї �
 msgid "A new tenant ID turns the requirement off, and each domain needs verifying again with a new DNS record."
 msgstr "Новий ідентифікатор клієнта (tenant ID) вимикає цю вимогу, і кожен домен потрібно буде підтвердити знову через новий DNS-запис."
 
-#: src/components/organisation/microsoft/DomainList.tsx:151
+#: src/components/organisation/microsoft/DomainList.tsx:161
 msgid "Add domain"
 msgstr "Додати домен"
 
-#: src/components/organisation/microsoft/DomainList.tsx:64
+#: src/components/organisation/microsoft/DomainList.tsx:74
 msgid "Add this TXT record where you manage the domain's DNS, then check it."
 msgstr "Додайте цей TXT-запис там, де ви керуєте DNS домену, а потім перевірте його."
 
@@ -46,7 +46,7 @@ msgstr "Ідентифікатор програми (клієнта)"
 msgid "Cancel"
 msgstr "Cancel"
 
-#: src/components/organisation/microsoft/DomainList.tsx:77
+#: src/components/organisation/microsoft/DomainList.tsx:87
 msgid "Check DNS record"
 msgstr "Перевірити DNS-запис"
 
@@ -80,7 +80,7 @@ msgstr "Скопіювати {label}"
 msgid "Directory (tenant) ID"
 msgstr "Ідентифікатор каталогу (клієнта)"
 
-#: src/components/organisation/microsoft/DomainList.tsx:140
+#: src/components/organisation/microsoft/DomainList.tsx:150
 msgid "Domain"
 msgstr "Домен"
 
@@ -91,7 +91,7 @@ msgid "Edit details"
 msgstr "Редагувати дані"
 
 #: src/components/organisation/microsoft/MicrosoftSummary.tsx:66
-#: src/components/organisation/microsoft/DomainList.tsx:117
+#: src/components/organisation/microsoft/DomainList.tsx:127
 msgid "Email domains"
 msgstr "Домени електронної пошти"
 
@@ -174,7 +174,7 @@ msgstr "Вхід через Microsoft не налаштовано для ціє�
 msgid "Microsoft sign-in was cancelled."
 msgstr "Вхід через Microsoft скасовано."
 
-#: src/components/organisation/microsoft/DomainList.tsx:120
+#: src/components/organisation/microsoft/DomainList.tsx:130
 msgid "Microsoft sign-in works for email addresses on domains you have verified."
 msgstr "Вхід через Microsoft працює для електронних адрес на підтверджених доменах."
 
@@ -206,11 +206,11 @@ msgstr "Власник організації? Використайте свій
 msgid "Owners with two-step verification can still use their password"
 msgstr "Власники з двоетапною перевіркою все ще можуть використовувати свій пароль"
 
-#: src/components/organisation/microsoft/DomainList.tsx:168
+#: src/components/organisation/microsoft/DomainList.tsx:178
 msgid "People on this domain can no longer log in with Microsoft."
 msgstr "Користувачі з цього домену більше не можуть увійти через Microsoft."
 
-#: src/components/organisation/microsoft/DomainList.tsx:163
+#: src/components/organisation/microsoft/DomainList.tsx:173
 msgid "People on this domain log in with their password again. Without any verified domain the requirement turns off."
 msgstr "Користувачі з цього домену знову входять за паролем. Без підтверджених доменів ця вимога вимикається."
 
@@ -222,11 +222,11 @@ msgstr "Користувачі з ваших доменів знову можу�
 msgid "People with an email address on your verified domains will only be able to log in with Microsoft."
 msgstr "Користувачі з електронною адресою на ваших підтверджених доменах зможуть входити лише через Microsoft."
 
-#: src/components/organisation/microsoft/DomainList.tsx:69
+#: src/components/organisation/microsoft/DomainList.tsx:79
 msgid "Record name"
 msgstr "Назва запису"
 
-#: src/components/organisation/microsoft/DomainList.tsx:70
+#: src/components/organisation/microsoft/DomainList.tsx:80
 msgid "Record value"
 msgstr "Значення запису"
 
@@ -234,12 +234,12 @@ msgstr "Значення запису"
 msgid "Redirect URI (add it as a Web platform)"
 msgstr "URI переспрямування (додайте як вебплатформу)"
 
-#: src/components/organisation/microsoft/DomainList.tsx:58
-#: src/components/organisation/microsoft/DomainList.tsx:173
+#: src/components/organisation/microsoft/DomainList.tsx:68
+#: src/components/organisation/microsoft/DomainList.tsx:183
 msgid "Remove"
 msgstr "Remove"
 
-#: src/components/organisation/microsoft/DomainList.tsx:160
+#: src/components/organisation/microsoft/DomainList.tsx:170
 msgid "Remove {removingName}?"
 msgstr "Вилучити {removingName}?"
 
@@ -383,13 +383,13 @@ msgstr "Цей обліковий запис не може увійти в dembr
 msgid "This account is not active."
 msgstr "Цей обліковий запис неактивний."
 
-#: src/components/organisation/microsoft/MicrosoftSummary.tsx:72
-#: src/components/organisation/microsoft/DomainList.tsx:51
+#: src/components/organisation/microsoft/MicrosoftSummary.tsx:75
+#: src/components/organisation/microsoft/DomainList.tsx:53
 msgid "Verified"
 msgstr "Перевірено"
 
-#: src/components/organisation/microsoft/MicrosoftSummary.tsx:74
-#: src/components/organisation/microsoft/DomainList.tsx:53
+#: src/components/organisation/microsoft/MicrosoftSummary.tsx:77
+#: src/components/organisation/microsoft/DomainList.tsx:55
 msgid "Waiting for DNS"
 msgstr "Очікування DNS"
 

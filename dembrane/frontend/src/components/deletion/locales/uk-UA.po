@@ -57,7 +57,7 @@ msgstr "{days, plural, one {Елементи, видалені понад # де
 msgid "{deleted, plural, one {# conversation deleted} other {# conversations deleted}}"
 msgstr "{deleted, plural, one {Видалено # розмову} few {Видалено # розмови} many {Видалено # розмов} other {Видалено # розмови}}"
 
-#: src/components/deletion/DeletedItemsList.tsx:192
+#: src/components/deletion/DeletedItemsList.tsx:193
 msgid "{name} and everything in it will be deleted for good. This cannot be undone."
 msgstr "{name} і весь вміст буде видалено назавжди. Цю дію не можна скасувати."
 
@@ -65,7 +65,7 @@ msgstr "{name} і весь вміст буде видалено назавжди
 #~ msgid "{name} and the reports and analysis made from it will be deleted for good. This cannot be undone."
 #~ msgstr "{name}, а також звіти й аналізи, створені з неї, буде видалено назавжди. Цю дію не можна скасувати."
 
-#: src/components/deletion/DeletedItemsList.tsx:180
+#: src/components/deletion/DeletedItemsList.tsx:181
 msgid "{name}, its recording and its transcript will be deleted for good. This cannot be undone."
 msgstr "{name}, запис і транскрипт буде видалено назавжди. Цю дію не можна скасувати."
 
@@ -101,7 +101,7 @@ msgstr "Після цього її буде остаточно видалено 
 msgid "All deleted items will be deleted permanently within a day."
 msgstr "Усі видалені елементи буде остаточно видалено протягом доби."
 
-#: src/components/deletion/DeletionLog.tsx:206
+#: src/components/deletion/DeletionLog.tsx:213
 msgid "All types"
 msgstr "Усі типи"
 
@@ -122,7 +122,7 @@ msgid "Also the title, which can contain a name"
 msgstr "Також назва, яка може містити ім'я"
 
 #: src/components/deletion/RestoreItem.tsx:63
-#: src/components/deletion/DeletedItemsList.tsx:248
+#: src/components/deletion/DeletedItemsList.tsx:249
 msgid "Being deleted permanently"
 msgstr "Видаляється назавжди"
 
@@ -136,12 +136,12 @@ msgstr "Масове видалення скасовано"
 
 #: src/components/deletion/RestoreItem.tsx:58
 #: src/components/deletion/RestoreItem.tsx:65
-#: src/components/deletion/DeletedItemsList.tsx:250
+#: src/components/deletion/DeletedItemsList.tsx:251
 msgid "Can be restored until {until}"
 msgstr "Можна повернути до {until}"
 
 #: src/components/deletion/format.tsx:14
-#: src/components/deletion/DeletionLog.tsx:208
+#: src/components/deletion/DeletionLog.tsx:215
 msgid "Conversation"
 msgstr "Розмова"
 
@@ -154,12 +154,12 @@ msgid "Could not delete conversations"
 msgstr "Не вдалося видалити розмови"
 
 #: src/components/deletion/DeletionSummary.tsx:50
-#: src/components/deletion/DeletedItemsList.tsx:122
+#: src/components/deletion/DeletedItemsList.tsx:123
 msgid "Could not load deleted items"
 msgstr "Не вдалося завантажити видалені елементи"
 
 #: src/components/deletion/DeletionSummary.tsx:57
-#: src/components/deletion/DeletionLog.tsx:237
+#: src/components/deletion/DeletionLog.tsx:244
 msgid "Could not load the deletion log"
 msgstr "Не вдалося завантажити журнал видалень"
 
@@ -175,9 +175,9 @@ msgstr "Днів до остаточного видалення видалено
 msgid "Delete conversations in bulk"
 msgstr "Масове видалення розмов"
 
-#: src/components/deletion/DeletedItemsList.tsx:105
-#: src/components/deletion/DeletedItemsList.tsx:176
-#: src/components/deletion/DeletedItemsList.tsx:198
+#: src/components/deletion/DeletedItemsList.tsx:106
+#: src/components/deletion/DeletedItemsList.tsx:177
+#: src/components/deletion/DeletedItemsList.tsx:199
 msgid "Delete permanently"
 msgstr "Видалити назавжди"
 
@@ -194,16 +194,16 @@ msgid "Delete this workspace?"
 msgstr "Видалити цей робочий простір?"
 
 #: src/components/deletion/RestoreItem.tsx:46
-#: src/components/deletion/DeletedItemsList.tsx:243
+#: src/components/deletion/DeletedItemsList.tsx:244
 msgid "Deleted {deletedOn}"
 msgstr "Видалено {deletedOn}"
 
 #: src/components/deletion/RestoreItem.tsx:42
-#: src/components/deletion/DeletedItemsList.tsx:239
+#: src/components/deletion/DeletedItemsList.tsx:240
 msgid "Deleted {deletedOn} by {deletedBy}"
 msgstr "Видалено {deletedOn}, {deletedBy}"
 
-#: src/components/deletion/DeletedItemsList.tsx:115
+#: src/components/deletion/DeletedItemsList.tsx:116
 msgid "Deleted items are kept until permanent deletion is switched on."
 msgstr "Видалені елементи зберігаються, доки не ввімкнено остаточне видалення."
 
@@ -212,21 +212,21 @@ msgid "Deleted items can no longer be restored."
 msgstr "Видалені елементи більше не можна повернути."
 
 #: src/components/deletion/DeletionSummary.tsx:40
-#: src/components/deletion/DeletionLog.tsx:124
-#: src/components/deletion/DeletionLog.tsx:292
+#: src/components/deletion/DeletionLog.tsx:129
+#: src/components/deletion/DeletionLog.tsx:299
 msgid "Deleted permanently"
 msgstr "Видалено назавжди"
 
-#: src/components/deletion/DeletedItemsList.tsx:209
+#: src/components/deletion/DeletedItemsList.tsx:210
 msgid "Deleted workspaces"
 msgstr "Видалені робочі простори"
 
-#: src/components/deletion/DeletionLog.tsx:254
-#: src/components/deletion/DeletionLog.tsx:276
+#: src/components/deletion/DeletionLog.tsx:261
+#: src/components/deletion/DeletionLog.tsx:283
 msgid "Deletion log"
 msgstr "Журнал видалень"
 
-#: src/components/deletion/DeletionLog.tsx:230
+#: src/components/deletion/DeletionLog.tsx:237
 msgid "Download CSV"
 msgstr "Завантажити CSV"
 
@@ -234,12 +234,12 @@ msgstr "Завантажити CSV"
 #~ msgid "Each statement lists everything removed by the same deletion."
 #~ msgstr "Кожне підтвердження перелічує все, що прибрано тим самим видаленням."
 
-#: src/components/deletion/DeletionLog.tsx:185
+#: src/components/deletion/DeletionLog.tsx:190
 msgid "From"
 msgstr "Від"
 
-#: src/components/deletion/DeletionLog.tsx:72
-#: src/components/deletion/DeletionLog.tsx:318
+#: src/components/deletion/DeletionLog.tsx:75
+#: src/components/deletion/DeletionLog.tsx:325
 msgid "In progress"
 msgstr "У процесі"
 
@@ -251,8 +251,8 @@ msgstr "Протягом доби все буде видалено назавж�
 msgid "It is permanently deleted within a day, with its recording and transcript. Its quotes are removed from analysis."
 msgstr "Її буде остаточно видалено протягом доби разом із записом і транскрипцією. Цитати з неї прибираються з аналізу."
 
-#: src/components/deletion/DeletionLog.tsx:121
-#: src/components/deletion/DeletionLog.tsx:289
+#: src/components/deletion/DeletionLog.tsx:126
+#: src/components/deletion/DeletionLog.tsx:296
 msgid "Item"
 msgstr "Елемент"
 
@@ -260,11 +260,11 @@ msgstr "Елемент"
 msgid "Members lose access at once."
 msgstr "Учасники одразу втрачають доступ."
 
-#: src/components/deletion/DeletionLog.tsx:241
+#: src/components/deletion/DeletionLog.tsx:248
 msgid "Nothing has been permanently deleted."
 msgstr "Нічого не видалено назавжди."
 
-#: src/components/deletion/DeletedItemsList.tsx:126
+#: src/components/deletion/DeletedItemsList.tsx:127
 msgid "Nothing to restore."
 msgstr "Немає чого повертати."
 
@@ -289,7 +289,7 @@ msgid "Permanent deletion started"
 msgstr "Остаточне видалення розпочато"
 
 #: src/components/deletion/format.tsx:16
-#: src/components/deletion/DeletionLog.tsx:209
+#: src/components/deletion/DeletionLog.tsx:216
 msgid "Project"
 msgstr "Проєкт"
 
@@ -298,20 +298,20 @@ msgid "Projects"
 msgstr "Проєкти"
 
 #: src/components/deletion/DeletionSummary.tsx:35
-#: src/components/deletion/DeletedItemsList.tsx:221
+#: src/components/deletion/DeletedItemsList.tsx:222
 msgid "Recently deleted"
 msgstr "Нещодавно видалені"
 
-#: src/components/deletion/DeletedItemsList.tsx:187
+#: src/components/deletion/DeletedItemsList.tsx:188
 msgid "Reports that used it are deleted too."
 msgstr "Звіти, що її використали, також буде видалено."
 
-#: src/components/deletion/DeletionLog.tsx:127
-#: src/components/deletion/DeletionLog.tsx:295
+#: src/components/deletion/DeletionLog.tsx:132
+#: src/components/deletion/DeletionLog.tsx:302
 msgid "Requested by"
 msgstr "Хто запросив"
 
-#: src/components/deletion/DeletedItemsList.tsx:96
+#: src/components/deletion/DeletedItemsList.tsx:97
 msgid "Restore"
 msgstr "Повернути"
 
@@ -319,7 +319,7 @@ msgstr "Повернути"
 msgid "Restored"
 msgstr "Повернуто"
 
-#: src/components/deletion/DeletionPanels.tsx:182
+#: src/components/deletion/DeletionPanels.tsx:183
 msgid "Save"
 msgstr "Зберегти"
 
@@ -328,9 +328,9 @@ msgstr "Зберегти"
 msgid "Saved"
 msgstr "Збережено"
 
-#: src/components/deletion/DeletionLog.tsx:102
-#: src/components/deletion/DeletionLog.tsx:131
-#: src/components/deletion/DeletionLog.tsx:299
+#: src/components/deletion/DeletionLog.tsx:105
+#: src/components/deletion/DeletionLog.tsx:136
+#: src/components/deletion/DeletionLog.tsx:306
 msgctxt "deletion statement"
 msgid "Statement"
 msgstr "Довідка"
@@ -352,7 +352,7 @@ msgstr "Цю дію не можна скасувати."
 msgid "Time to restore"
 msgstr "Час на повернення"
 
-#: src/components/deletion/DeletionLog.tsx:195
+#: src/components/deletion/DeletionLog.tsx:201
 msgctxt "deletion log filter"
 msgid "To"
 msgstr "До"
@@ -361,7 +361,7 @@ msgstr "До"
 #~ msgid "To"
 #~ msgstr "До"
 
-#: src/components/deletion/DeletionLog.tsx:205
+#: src/components/deletion/DeletionLog.tsx:212
 msgctxt "deletion log filter"
 msgid "Type"
 msgstr "Тип"
@@ -374,7 +374,7 @@ msgstr "Тип"
 msgid "Type {count} to confirm"
 msgstr "Введіть {count} для підтвердження"
 
-#: src/components/deletion/DeletedItemsList.tsx:87
+#: src/components/deletion/DeletedItemsList.tsx:88
 msgid "Undo bulk delete"
 msgstr "Скасувати масове видалення"
 
@@ -383,6 +383,6 @@ msgid "What the deletion log keeps"
 msgstr "Що зберігає журнал видалень"
 
 #: src/components/deletion/format.tsx:18
-#: src/components/deletion/DeletionLog.tsx:210
+#: src/components/deletion/DeletionLog.tsx:217
 msgid "Workspace"
 msgstr "Робочий простір"

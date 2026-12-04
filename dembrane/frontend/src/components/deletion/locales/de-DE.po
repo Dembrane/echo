@@ -57,7 +57,7 @@ msgstr "{days, plural, one {Elemente, die vor mehr als # Tag gelöscht wurden, w
 msgid "{deleted, plural, one {# conversation deleted} other {# conversations deleted}}"
 msgstr "{deleted, plural, one {# Gespräch gelöscht} other {# Gespräche gelöscht}}"
 
-#: src/components/deletion/DeletedItemsList.tsx:192
+#: src/components/deletion/DeletedItemsList.tsx:193
 msgid "{name} and everything in it will be deleted for good. This cannot be undone."
 msgstr "{name} und alles darin wird endgültig gelöscht. Das kann nicht rückgängig gemacht werden."
 
@@ -65,7 +65,7 @@ msgstr "{name} und alles darin wird endgültig gelöscht. Das kann nicht rückg�
 #~ msgid "{name} and the reports and analysis made from it will be deleted for good. This cannot be undone."
 #~ msgstr "{name} und die daraus erstellten Berichte und Analysen werden endgültig gelöscht. Das kann nicht rückgängig gemacht werden."
 
-#: src/components/deletion/DeletedItemsList.tsx:180
+#: src/components/deletion/DeletedItemsList.tsx:181
 msgid "{name}, its recording and its transcript will be deleted for good. This cannot be undone."
 msgstr "{name}, die Aufnahme und das Transkript werden endgültig gelöscht. Das kann nicht rückgängig gemacht werden."
 
@@ -101,7 +101,7 @@ msgstr "Danach wird es mit Aufnahme und Transkript endgültig gelöscht. Zitate 
 msgid "All deleted items will be deleted permanently within a day."
 msgstr "Alle gelöschten Elemente werden innerhalb eines Tages endgültig gelöscht."
 
-#: src/components/deletion/DeletionLog.tsx:206
+#: src/components/deletion/DeletionLog.tsx:213
 msgid "All types"
 msgstr "Alle Typen"
 
@@ -122,7 +122,7 @@ msgid "Also the title, which can contain a name"
 msgstr "Auch der Titel, der einen Namen enthalten kann"
 
 #: src/components/deletion/RestoreItem.tsx:63
-#: src/components/deletion/DeletedItemsList.tsx:248
+#: src/components/deletion/DeletedItemsList.tsx:249
 msgid "Being deleted permanently"
 msgstr "Wird endgültig gelöscht"
 
@@ -136,12 +136,12 @@ msgstr "Massenlöschung rückgängig gemacht"
 
 #: src/components/deletion/RestoreItem.tsx:58
 #: src/components/deletion/RestoreItem.tsx:65
-#: src/components/deletion/DeletedItemsList.tsx:250
+#: src/components/deletion/DeletedItemsList.tsx:251
 msgid "Can be restored until {until}"
 msgstr "Zurückholbar bis {until}"
 
 #: src/components/deletion/format.tsx:14
-#: src/components/deletion/DeletionLog.tsx:208
+#: src/components/deletion/DeletionLog.tsx:215
 msgid "Conversation"
 msgstr "Gespräch"
 
@@ -154,12 +154,12 @@ msgid "Could not delete conversations"
 msgstr "Gespräche konnten nicht gelöscht werden"
 
 #: src/components/deletion/DeletionSummary.tsx:50
-#: src/components/deletion/DeletedItemsList.tsx:122
+#: src/components/deletion/DeletedItemsList.tsx:123
 msgid "Could not load deleted items"
 msgstr "Gelöschte Elemente konnten nicht geladen werden"
 
 #: src/components/deletion/DeletionSummary.tsx:57
-#: src/components/deletion/DeletionLog.tsx:237
+#: src/components/deletion/DeletionLog.tsx:244
 msgid "Could not load the deletion log"
 msgstr "Das Löschprotokoll konnte nicht geladen werden"
 
@@ -175,9 +175,9 @@ msgstr "Tage, bis ein gelöschtes Element endgültig gelöscht wird"
 msgid "Delete conversations in bulk"
 msgstr "Gespräche gesammelt löschen"
 
-#: src/components/deletion/DeletedItemsList.tsx:105
-#: src/components/deletion/DeletedItemsList.tsx:176
-#: src/components/deletion/DeletedItemsList.tsx:198
+#: src/components/deletion/DeletedItemsList.tsx:106
+#: src/components/deletion/DeletedItemsList.tsx:177
+#: src/components/deletion/DeletedItemsList.tsx:199
 msgid "Delete permanently"
 msgstr "Endgültig löschen"
 
@@ -194,16 +194,16 @@ msgid "Delete this workspace?"
 msgstr "Diesen Arbeitsbereich löschen?"
 
 #: src/components/deletion/RestoreItem.tsx:46
-#: src/components/deletion/DeletedItemsList.tsx:243
+#: src/components/deletion/DeletedItemsList.tsx:244
 msgid "Deleted {deletedOn}"
 msgstr "Gelöscht am {deletedOn}"
 
 #: src/components/deletion/RestoreItem.tsx:42
-#: src/components/deletion/DeletedItemsList.tsx:239
+#: src/components/deletion/DeletedItemsList.tsx:240
 msgid "Deleted {deletedOn} by {deletedBy}"
 msgstr "Gelöscht am {deletedOn} von {deletedBy}"
 
-#: src/components/deletion/DeletedItemsList.tsx:115
+#: src/components/deletion/DeletedItemsList.tsx:116
 msgid "Deleted items are kept until permanent deletion is switched on."
 msgstr "Gelöschte Elemente bleiben erhalten, bis das endgültige Löschen eingeschaltet ist."
 
@@ -212,21 +212,21 @@ msgid "Deleted items can no longer be restored."
 msgstr "Gelöschte Elemente können nicht mehr zurückgeholt werden."
 
 #: src/components/deletion/DeletionSummary.tsx:40
-#: src/components/deletion/DeletionLog.tsx:124
-#: src/components/deletion/DeletionLog.tsx:292
+#: src/components/deletion/DeletionLog.tsx:129
+#: src/components/deletion/DeletionLog.tsx:299
 msgid "Deleted permanently"
 msgstr "Endgültig gelöscht"
 
-#: src/components/deletion/DeletedItemsList.tsx:209
+#: src/components/deletion/DeletedItemsList.tsx:210
 msgid "Deleted workspaces"
 msgstr "Gelöschte Arbeitsbereiche"
 
-#: src/components/deletion/DeletionLog.tsx:254
-#: src/components/deletion/DeletionLog.tsx:276
+#: src/components/deletion/DeletionLog.tsx:261
+#: src/components/deletion/DeletionLog.tsx:283
 msgid "Deletion log"
 msgstr "Löschprotokoll"
 
-#: src/components/deletion/DeletionLog.tsx:230
+#: src/components/deletion/DeletionLog.tsx:237
 msgid "Download CSV"
 msgstr "CSV herunterladen"
 
@@ -234,12 +234,12 @@ msgstr "CSV herunterladen"
 #~ msgid "Each statement lists everything removed by the same deletion."
 #~ msgstr "Jede Bescheinigung listet alles auf, was bei derselben Löschung entfernt wurde."
 
-#: src/components/deletion/DeletionLog.tsx:185
+#: src/components/deletion/DeletionLog.tsx:190
 msgid "From"
 msgstr "Von"
 
-#: src/components/deletion/DeletionLog.tsx:72
-#: src/components/deletion/DeletionLog.tsx:318
+#: src/components/deletion/DeletionLog.tsx:75
+#: src/components/deletion/DeletionLog.tsx:325
 msgid "In progress"
 msgstr "In Bearbeitung"
 
@@ -251,8 +251,8 @@ msgstr "Innerhalb eines Tages wird alles endgültig gelöscht, samt Inhalt."
 msgid "It is permanently deleted within a day, with its recording and transcript. Its quotes are removed from analysis."
 msgstr "Es wird innerhalb eines Tages mit Aufnahme und Transkript endgültig gelöscht. Zitate daraus werden aus der Analyse entfernt."
 
-#: src/components/deletion/DeletionLog.tsx:121
-#: src/components/deletion/DeletionLog.tsx:289
+#: src/components/deletion/DeletionLog.tsx:126
+#: src/components/deletion/DeletionLog.tsx:296
 msgid "Item"
 msgstr "Element"
 
@@ -260,11 +260,11 @@ msgstr "Element"
 msgid "Members lose access at once."
 msgstr "Mitglieder verlieren sofort den Zugriff."
 
-#: src/components/deletion/DeletionLog.tsx:241
+#: src/components/deletion/DeletionLog.tsx:248
 msgid "Nothing has been permanently deleted."
 msgstr "Es wurde noch nichts endgültig gelöscht."
 
-#: src/components/deletion/DeletedItemsList.tsx:126
+#: src/components/deletion/DeletedItemsList.tsx:127
 msgid "Nothing to restore."
 msgstr "Nichts zum Zurückholen."
 
@@ -289,7 +289,7 @@ msgid "Permanent deletion started"
 msgstr "Endgültiges Löschen gestartet"
 
 #: src/components/deletion/format.tsx:16
-#: src/components/deletion/DeletionLog.tsx:209
+#: src/components/deletion/DeletionLog.tsx:216
 msgid "Project"
 msgstr "Projekt"
 
@@ -298,20 +298,20 @@ msgid "Projects"
 msgstr "Projekte"
 
 #: src/components/deletion/DeletionSummary.tsx:35
-#: src/components/deletion/DeletedItemsList.tsx:221
+#: src/components/deletion/DeletedItemsList.tsx:222
 msgid "Recently deleted"
 msgstr "Kürzlich gelöscht"
 
-#: src/components/deletion/DeletedItemsList.tsx:187
+#: src/components/deletion/DeletedItemsList.tsx:188
 msgid "Reports that used it are deleted too."
 msgstr "Berichte, die es verwendet haben, werden ebenfalls gelöscht."
 
-#: src/components/deletion/DeletionLog.tsx:127
-#: src/components/deletion/DeletionLog.tsx:295
+#: src/components/deletion/DeletionLog.tsx:132
+#: src/components/deletion/DeletionLog.tsx:302
 msgid "Requested by"
 msgstr "Angefordert von"
 
-#: src/components/deletion/DeletedItemsList.tsx:96
+#: src/components/deletion/DeletedItemsList.tsx:97
 msgid "Restore"
 msgstr "Zurückholen"
 
@@ -319,7 +319,7 @@ msgstr "Zurückholen"
 msgid "Restored"
 msgstr "Zurückgeholt"
 
-#: src/components/deletion/DeletionPanels.tsx:182
+#: src/components/deletion/DeletionPanels.tsx:183
 msgid "Save"
 msgstr "Speichern"
 
@@ -328,9 +328,9 @@ msgstr "Speichern"
 msgid "Saved"
 msgstr "Gespeichert"
 
-#: src/components/deletion/DeletionLog.tsx:102
-#: src/components/deletion/DeletionLog.tsx:131
-#: src/components/deletion/DeletionLog.tsx:299
+#: src/components/deletion/DeletionLog.tsx:105
+#: src/components/deletion/DeletionLog.tsx:136
+#: src/components/deletion/DeletionLog.tsx:306
 msgctxt "deletion statement"
 msgid "Statement"
 msgstr "Erklärung"
@@ -352,7 +352,7 @@ msgstr "Das kann nicht rückgängig gemacht werden."
 msgid "Time to restore"
 msgstr "Zeit zum Zurückholen"
 
-#: src/components/deletion/DeletionLog.tsx:195
+#: src/components/deletion/DeletionLog.tsx:201
 msgctxt "deletion log filter"
 msgid "To"
 msgstr "Bis"
@@ -361,7 +361,7 @@ msgstr "Bis"
 #~ msgid "To"
 #~ msgstr "Bis"
 
-#: src/components/deletion/DeletionLog.tsx:205
+#: src/components/deletion/DeletionLog.tsx:212
 msgctxt "deletion log filter"
 msgid "Type"
 msgstr "Typ"
@@ -374,7 +374,7 @@ msgstr "Typ"
 msgid "Type {count} to confirm"
 msgstr "Gib zur Bestätigung {count} ein"
 
-#: src/components/deletion/DeletedItemsList.tsx:87
+#: src/components/deletion/DeletedItemsList.tsx:88
 msgid "Undo bulk delete"
 msgstr "Massenlöschung rückgängig machen"
 
@@ -383,6 +383,6 @@ msgid "What the deletion log keeps"
 msgstr "Was das Löschprotokoll speichert"
 
 #: src/components/deletion/format.tsx:18
-#: src/components/deletion/DeletionLog.tsx:210
+#: src/components/deletion/DeletionLog.tsx:217
 msgid "Workspace"
 msgstr "Arbeitsbereich"
