@@ -1,4 +1,3 @@
-import { i18n } from "@lingui/core";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import {
@@ -27,12 +26,13 @@ import {
 	ArrowClockwiseIcon,
 	ArrowDownIcon,
 	ArrowUpIcon,
+	CaretDownIcon,
 	DownloadSimpleIcon,
 	FileCsvIcon,
 	FileJsIcon,
-	FunnelIcon,
 } from "@phosphor-icons/react";
-import { Fragment, useState } from "react";
+import { type CSSProperties, Fragment, useState } from "react";
+import { Section, sectionClasses } from "@/components/common/SectionLayout";
 import { toast } from "@/components/common/Toaster";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { notifyError } from "@/components/error/notifyError";
@@ -47,48 +47,13 @@ import {
 	useAuditRetention,
 	useSetAuditRetention,
 } from "@/components/settings/hooks";
+import { DEFAULT_PAGE_SIZE, NO_FILTERS } from "./defaults";
+import { actorLabel, formatTimestamp } from "./format";
+import { holdNote } from "./hold";
 import { useAuditCatalog } from "./i18n";
+import { Result } from "./Result";
 
 const PAGE_SIZE_OPTIONS = ["10", "25", "50"];
-const DEFAULT_PAGE_SIZE = 25;
-/** The Select's value for your own actions; organisations use their id. */
-const OWN = "own";
-
-const NO_FILTERS = {
-	actions: [] as string[],
-	from: "",
-	person: null,
-	projectId: null,
-	to: "",
-	workspaceId: null,
-} satisfies Omit<AuditLogFilters, "orgId">;
-
-const RESULT_COLORS = { denied: "orange", failed: "red", ok: "gray" } as const;
-
-/** Dates follow the interface language; English keeps the browser's own regional order. */
-const dateLocale = () =>
-	i18n.locale.startsWith("en") ? undefined : i18n.locale;
-
-const formatTimestamp = (value: string) => {
-	const date = new Date(value);
-	if (Number.isNaN(date.getTime())) return value;
-	return new Intl.DateTimeFormat(dateLocale(), {
-		dateStyle: "medium",
-		timeStyle: "medium",
-	}).format(date);
-};
-
-const resultLabel = (result: AuditLogEntry["result"]) =>
-	result === "ok" ? t`Succeeded` : result === "denied" ? t`Refused` : t`Failed`;
-
-/** Who acted: the address or name given, otherwise what kind of caller it was. */
-const actorLabel = ({ actor }: AuditLogEntry) => {
-	if (actor.email) return actor.email;
-	if (actor.name) return actor.name;
-	if (actor.kind === "participant") return t`Participant`;
-	if (actor.kind === "system") return t`System`;
-	return t`Unknown`;
-};
 
 /** Below Mantine's "sm", where six columns no longer fit the screen. */
 const PHONE = "(max-width: 47.99em)";
@@ -157,8 +122,7 @@ const Person = ({
 			    keep only who they are with. A phone shows all of either. */}
 			{phone || name ? (
 				<Text
-					size={phone ? "xs" : "sm"}
-					c={phone ? "dimmed" : undefined}
+					size={phone ? undefined : "sm"}
 					className={
 						name ? "min-w-[140px] sm:max-w-[220px]" : "min-w-0 break-words"
 					}
@@ -198,6 +162,20 @@ const Person = ({
  * What an entry acted on, by name, and below it what kind of thing that is and where. An
  * object without a name, or gone without leaving one, is told apart by its id.
  */
+/** What an entry acted on, and what that is: its name, or the end of its id. */
+const objectText = (entry: AuditLogEntry) => {
+	const { object_id: id, object_name: name } = entry;
+	if (!id) return null;
+	// The end of an id: items made close together share its start. A setting the
+	// organisation has one of carries its id and needs no telling apart.
+	return (
+		name ??
+		(id === entry.org_id
+			? entry.object_label
+			: `${entry.object_label} ${id.slice(-8)}`)
+	);
+};
+
 const ActedOn = ({
 	entry,
 	muted = false,
@@ -230,14 +208,7 @@ const ActedOn = ({
 					className="break-words"
 					title={id}
 				>
-					{/* The end of an id: items made close together share its start. A setting
-					    the organisation has one of carries its id and needs no telling apart. */}
-					{words(
-						name ??
-							(id === entry.org_id
-								? entry.object_label
-								: `${entry.object_label} ${id.slice(-8)}`),
-					)}
+					{words(objectText(entry))}
 				</Text>
 			) : null}
 			{below ? (
@@ -248,17 +219,6 @@ const ActedOn = ({
 		</>
 	);
 };
-
-const Result = ({ entry }: { entry: AuditLogEntry }) => (
-	<Badge
-		variant="light"
-		color={RESULT_COLORS[entry.result]}
-		size="sm"
-		miw="max-content"
-	>
-		{resultLabel(entry.result)}
-	</Badge>
-);
 
 const Loading = () => (
 	<Stack gap="xs" py="xs">
@@ -318,48 +278,47 @@ const EntryList = ({
 		) : null}
 		{loading ? <Loading /> : null}
 		{!loading &&
-			rows.map((entry) => (
-				<Stack
-					key={entry.id}
-					component="article"
-					gap={4}
-					py="sm"
-					style={{
-						borderTop: "1px solid var(--mantine-color-default-border)",
-					}}
-				>
-					<Group
-						justify="space-between"
-						align="flex-start"
-						wrap="nowrap"
-						gap="xs"
+			rows.map((entry) => {
+				const object = objectText(entry);
+				return (
+					<Stack
+						key={entry.id}
+						component="article"
+						gap={2}
+						py="sm"
+						style={{ borderTop: "1px solid var(--app-quiet)" }}
 					>
-						<Text
-							size="sm"
-							fw={500}
-							className="min-w-0 break-words"
-							title={entry.action}
+						<Group
+							justify="space-between"
+							align="flex-start"
+							wrap="nowrap"
+							gap="xs"
 						>
-							<WholeWords text={entry.action_label} />
+							<Text className="min-w-0 break-words" title={entry.action}>
+								<WholeWords text={entry.action_label} />
+							</Text>
+							<Result entry={entry} />
+						</Group>
+						<Person entry={entry} phone />
+						<Text size="sm" c="dimmed" className="break-words">
+							{formatTimestamp(entry.timestamp)}
+							{object ? (
+								<>
+									{" · "}
+									<span title={entry.object_id ?? undefined}>
+										<WholeWords text={object} />
+									</span>
+								</>
+							) : null}
 						</Text>
-						<Result entry={entry} />
-					</Group>
-					<Person entry={entry} phone />
-					{entry.object_id || entry.workspace_name || entry.project_name ? (
-						<div>
-							<ActedOn entry={entry} muted />
-						</div>
-					) : null}
-					<Text size="xs" c="dimmed">
-						{formatTimestamp(entry.timestamp)}
-					</Text>
-					{showIps && entry.ip ? (
-						<Text size="xs" c="dimmed" className="break-all font-mono">
-							{entry.ip}
-						</Text>
-					) : null}
-				</Stack>
-			))}
+						{showIps && entry.ip ? (
+							<Text size="sm" c="dimmed" className="break-all font-mono">
+								{entry.ip}
+							</Text>
+						) : null}
+					</Stack>
+				);
+			})}
 		{empty ? <NoEntries /> : null}
 	</Stack>
 );
@@ -372,7 +331,7 @@ const EntryTable = ({
 	...sort
 }: EntriesProps) => (
 	<ScrollArea>
-		<Table striped highlightOnHover>
+		<Table highlightOnHover highlightOnHoverColor="var(--app-surface)">
 			<Table.Thead>
 				<Table.Tr>
 					<Table.Th>
@@ -468,15 +427,7 @@ const RetentionSetting = ({ orgId }: { orgId: string }) => {
 		{ length: data.max_months - data.min_months + 1 },
 		(_, i) => data.min_months + i,
 	);
-	const today = new Date().toISOString().slice(0, 10);
-	const held = data.hold_until !== null && data.hold_until >= today;
-	// A calendar day, read as one in the reader's own time zone.
-	const holdUntil = data.hold_until
-		? new Intl.DateTimeFormat(dateLocale(), { dateStyle: "medium" }).format(
-				new Date(`${data.hold_until}T00:00:00`),
-			)
-		: null;
-	const holdMonths = data.hold_months;
+	const hold = holdNote(data);
 
 	return (
 		<Stack gap={4} className="max-w-full">
@@ -496,22 +447,14 @@ const RetentionSetting = ({ orgId }: { orgId: string }) => {
 				}}
 				allowDeselect={false}
 				disabled={save.isPending}
-				className="w-[260px] max-w-full"
+				className="w-[280px] max-w-full"
 			/>
-			{held ? (
-				<Text size="sm">
-					<Trans>
-						On hold until {holdUntil}: entries are kept for {holdMonths} months.
-					</Trans>
-				</Text>
-			) : null}
+			{hold ? <Text size="sm">{hold}</Text> : null}
 		</Stack>
 	);
 };
 
-const AuditLog = () => {
-	// Null until chosen: someone who runs an organisation starts on its trail.
-	const [chosen, setChosen] = useState<string | null>(null);
+const AuditLog = ({ orgId }: { orgId: string | null }) => {
 	const [filters, setFilters] =
 		useState<Omit<AuditLogFilters, "orgId">>(NO_FILTERS);
 	const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
@@ -525,13 +468,7 @@ const AuditLog = () => {
 	const phone = useMediaQuery(PHONE) ?? false;
 	const Entries = phone ? EntryList : EntryTable;
 
-	const own = useAuditLogMetadata(null);
-	const organisations = own.data?.organisations ?? [];
-	const view = chosen ?? organisations[0]?.id ?? OWN;
-	const orgId = view === OWN ? null : view;
-	// Which view to open on is known once the organisations are.
-	const ready = chosen !== null || !own.isLoading;
-	const metadata = useAuditLogMetadata(orgId, ready);
+	const metadata = useAuditLogMetadata(orgId);
 	const current: AuditLogFilters = { ...filters, orgId };
 	const activeFilters = [
 		filters.from,
@@ -545,7 +482,7 @@ const AuditLog = () => {
 	const { data, error, isError, isFetching, isLoading, refetch } =
 		useAuditLogsQuery({
 			cursor: cursors[pageIndex] ?? null,
-			enabled: ready,
+			enabled: true,
 			filters: current,
 			pageSize,
 			sortDirection,
@@ -555,7 +492,7 @@ const AuditLog = () => {
 	const rows = data?.items ?? [];
 	const hasMore = data?.has_more ?? false;
 	const nextCursor = data?.next_cursor ?? null;
-	const loading = !ready || isLoading;
+	const loading = isLoading;
 	const displayFrom = rows.length === 0 ? 0 : pageIndex * pageSize + 1;
 	const displayTo = pageIndex * pageSize + rows.length;
 
@@ -589,243 +526,248 @@ const AuditLog = () => {
 		}
 	};
 
+	const actions = (
+		<Group gap="xs" wrap="nowrap">
+			<ActionIcon
+				variant="subtle"
+				aria-label={t`Refresh audit log`}
+				onClick={() => refetch()}
+				loading={isFetching && !isLoading}
+				disabled={isFetching && !isLoading}
+			>
+				<ArrowClockwiseIcon size={20} />
+			</ActionIcon>
+
+			<Menu withinPortal position="bottom-end">
+				<Menu.Target>
+					<Button
+						leftSection={<DownloadSimpleIcon size={20} />}
+						loading={exportMutation.isPending}
+					>
+						<Trans>Export</Trans>
+					</Button>
+				</Menu.Target>
+				<Menu.Dropdown>
+					<Menu.Label>
+						<Trans>Download as</Trans>
+					</Menu.Label>
+					<Menu.Item
+						leftSection={<FileCsvIcon size={16} />}
+						onClick={() => handleExport("csv")}
+					>
+						CSV
+					</Menu.Item>
+					<Menu.Item
+						leftSection={<FileJsIcon size={16} />}
+						onClick={() => handleExport("json")}
+					>
+						JSON
+					</Menu.Item>
+				</Menu.Dropdown>
+			</Menu>
+		</Group>
+	);
+
+	const log = (
+		<>
+			<Button
+				variant="default"
+				hiddenFrom="sm"
+				className="self-start"
+				rightSection={
+					<Group gap="xs" wrap="nowrap">
+						{activeFilters > 0 ? (
+							<Badge size="sm" circle>
+								{activeFilters}
+							</Badge>
+						) : null}
+						<CaretDownIcon size={16} />
+					</Group>
+				}
+				aria-expanded={filtersOpen}
+				onClick={() => setFiltersOpen((open) => !open)}
+			>
+				<Trans>Filters</Trans>
+			</Button>
+
+			<Box
+				className={sectionClasses.joined}
+				style={{ "--joined-columns": orgId ? 6 : 5 } as CSSProperties}
+				visibleFrom={filtersOpen ? undefined : "sm"}
+			>
+				<TextInput
+					type="date"
+					label={t`First day`}
+					value={filters.from}
+					onChange={(event) => filter({ from: event.currentTarget.value })}
+				/>
+				<TextInput
+					type="date"
+					label={t`Last day`}
+					value={filters.to}
+					onChange={(event) => filter({ to: event.currentTarget.value })}
+				/>
+				{orgId ? (
+					<Select
+						label={t`Person`}
+						placeholder={t`Everyone`}
+						data={toSelectData(metadata.data?.people)}
+						value={filters.person}
+						onChange={(person) => filter({ person })}
+						searchable
+						clearable
+					/>
+				) : null}
+				<MultiSelect
+					label={t`Action`}
+					placeholder={filters.actions.length ? undefined : t`All actions`}
+					data={toSelectData(metadata.data?.actions).sort((a, b) =>
+						a.label.localeCompare(b.label),
+					)}
+					value={filters.actions}
+					onChange={(actions) => filter({ actions })}
+					searchable
+					clearable
+					nothingFoundMessage={t`No actions found`}
+				/>
+				<Select
+					label={t`Workspace`}
+					placeholder={t`All workspaces`}
+					data={toSelectData(metadata.data?.workspaces)}
+					value={filters.workspaceId}
+					onChange={(workspaceId) => filter({ workspaceId })}
+					searchable
+					clearable
+				/>
+				<Select
+					label={t`Project`}
+					placeholder={t`All projects`}
+					data={toSelectData(metadata.data?.projects)}
+					value={filters.projectId}
+					onChange={(projectId) => filter({ projectId })}
+					searchable
+					clearable
+				/>
+			</Box>
+			<Switch
+				label={t`Show IP addresses`}
+				checked={showIps}
+				onChange={(event) => setShowIps(event.currentTarget.checked)}
+				size="sm"
+			/>
+
+			{isError ? <ErrorNotice error={error} /> : null}
+
+			<Entries
+				rows={rows}
+				loading={loading}
+				empty={!loading && !isError && rows.length === 0}
+				showIps={showIps}
+				sortDirection={sortDirection}
+				onSort={() => {
+					setSortDirection((d) => (d === "desc" ? "asc" : "desc"));
+					goToFirstPage();
+				}}
+			/>
+
+			<Group justify="space-between" align="center">
+				<Group gap="sm" align="center">
+					<Select
+						label={t`Rows per page`}
+						data={PAGE_SIZE_OPTIONS}
+						value={pageSize.toString()}
+						onChange={(value) => {
+							if (!value) return;
+							setPageSize(Number(value));
+							goToFirstPage();
+						}}
+						allowDeselect={false}
+						className="w-[140px]"
+					/>
+
+					<Text size="sm" c="dimmed">
+						{rows.length === 0 && pageIndex === 0 ? (
+							<Trans>No results</Trans>
+						) : (
+							<Trans>
+								Showing {displayFrom}–{displayTo}
+							</Trans>
+						)}
+					</Text>
+				</Group>
+
+				<Group gap="xs">
+					<Button
+						variant="default"
+						disabled={pageIndex === 0}
+						onClick={() => setCursors((prev) => prev.slice(0, -1))}
+					>
+						<Trans>Previous</Trans>
+					</Button>
+					<Button
+						variant="default"
+						disabled={!hasMore || nextCursor === null || isFetching}
+						onClick={() => setCursors((prev) => [...prev, nextCursor])}
+					>
+						<Trans>Next</Trans>
+					</Button>
+				</Group>
+			</Group>
+		</>
+	);
+
+	// In an organisation's Security and privacy area, which names the page and the log.
+	if (orgId)
+		return (
+			<>
+				<Section
+					wide
+					head={
+						<Text size="md">
+							<Trans>What people in this organisation did in dembrane.</Trans>
+						</Text>
+					}
+					action={actions}
+				>
+					<RetentionSetting key={orgId} orgId={orgId} />
+				</Section>
+				<Section wide>{log}</Section>
+			</>
+		);
+
+	// In a person's own settings: what they did themselves.
 	return (
 		<Paper
 			withBorder
 			p={{ base: "sm", sm: "lg" }}
-			style={{ backgroundColor: "var(--app-background)" }}
+			style={{
+				backgroundColor: "var(--app-background)",
+				// The filter row folds by the room this card has.
+				container: "area / inline-size",
+			}}
 		>
 			<Stack gap="xl">
 				<Group justify="space-between" align="flex-start">
-					<Stack gap={4}>
-						<Title order={4}>
-							<Trans>Audit log</Trans>
-						</Title>
-						{orgId ? (
-							<Text size="sm" c="dimmed" className="max-w-[520px]">
-								<Trans>What people in this organisation did in dembrane.</Trans>
-							</Text>
-						) : null}
-					</Stack>
-					<Group gap="xs">
-						<ActionIcon
-							variant="subtle"
-							aria-label={t`Refresh audit log`}
-							onClick={() => refetch()}
-							loading={isFetching && !isLoading}
-							disabled={isFetching && !isLoading}
-						>
-							<ArrowClockwiseIcon size={20} />
-						</ActionIcon>
-
-						<Menu withinPortal position="bottom-end">
-							<Menu.Target>
-								<Button
-									leftSection={<DownloadSimpleIcon size={20} />}
-									loading={exportMutation.isPending}
-								>
-									<Trans>Export</Trans>
-								</Button>
-							</Menu.Target>
-							<Menu.Dropdown>
-								<Menu.Label>
-									<Trans>Download as</Trans>
-								</Menu.Label>
-								<Menu.Item
-									leftSection={<FileCsvIcon size={16} />}
-									onClick={() => handleExport("csv")}
-								>
-									CSV
-								</Menu.Item>
-								<Menu.Item
-									leftSection={<FileJsIcon size={16} />}
-									onClick={() => handleExport("json")}
-								>
-									JSON
-								</Menu.Item>
-							</Menu.Dropdown>
-						</Menu>
-					</Group>
+					<Title order={4}>
+						<Trans>Audit log</Trans>
+					</Title>
+					{actions}
 				</Group>
-
-				{organisations.length > 0 ? (
-					<Group align="flex-start" gap="md" wrap="wrap">
-						<Select
-							label={t`Activity of`}
-							data={[
-								...organisations.map((o) => ({ label: o.name, value: o.id })),
-								{ label: t`Only me`, value: OWN },
-							]}
-							value={view}
-							onChange={(value) => {
-								if (!value) return;
-								setChosen(value);
-								setFilters(NO_FILTERS);
-								goToFirstPage();
-							}}
-							allowDeselect={false}
-							className="w-[260px] max-w-full"
-						/>
-						{orgId ? <RetentionSetting key={orgId} orgId={orgId} /> : null}
-					</Group>
-				) : null}
-
-				<Button
-					variant="default"
-					hiddenFrom="sm"
-					className="self-start"
-					leftSection={<FunnelIcon size={16} />}
-					rightSection={
-						activeFilters > 0 ? (
-							<Badge size="sm" circle>
-								{activeFilters}
-							</Badge>
-						) : null
-					}
-					aria-expanded={filtersOpen}
-					onClick={() => setFiltersOpen((open) => !open)}
-				>
-					<Trans>Filters</Trans>
-				</Button>
-
-				<Group
-					align="flex-end"
-					gap="md"
-					wrap="wrap"
-					visibleFrom={filtersOpen ? undefined : "sm"}
-				>
-					<TextInput
-						type="date"
-						label={t`First day`}
-						value={filters.from}
-						onChange={(event) => filter({ from: event.currentTarget.value })}
-					/>
-					<TextInput
-						type="date"
-						label={t`Last day`}
-						value={filters.to}
-						onChange={(event) => filter({ to: event.currentTarget.value })}
-					/>
-					{orgId ? (
-						<Select
-							label={t`Person`}
-							placeholder={t`Everyone`}
-							data={toSelectData(metadata.data?.people)}
-							value={filters.person}
-							onChange={(person) => filter({ person })}
-							searchable
-							clearable
-							className="min-w-[220px]"
-						/>
-					) : null}
-					<MultiSelect
-						label={t`Action`}
-						placeholder={filters.actions.length ? undefined : t`All actions`}
-						data={toSelectData(metadata.data?.actions).sort((a, b) =>
-							a.label.localeCompare(b.label),
-						)}
-						value={filters.actions}
-						onChange={(actions) => filter({ actions })}
-						searchable
-						clearable
-						nothingFoundMessage={t`No actions found`}
-						className="min-w-[220px]"
-					/>
-					<Select
-						label={t`Workspace`}
-						placeholder={t`All workspaces`}
-						data={toSelectData(metadata.data?.workspaces)}
-						value={filters.workspaceId}
-						onChange={(workspaceId) => filter({ workspaceId })}
-						searchable
-						clearable
-						className="min-w-[220px]"
-					/>
-					<Select
-						label={t`Project`}
-						placeholder={t`All projects`}
-						data={toSelectData(metadata.data?.projects)}
-						value={filters.projectId}
-						onChange={(projectId) => filter({ projectId })}
-						searchable
-						clearable
-						className="min-w-[220px]"
-					/>
-					<Switch
-						label={t`Show IP addresses`}
-						checked={showIps}
-						onChange={(event) => setShowIps(event.currentTarget.checked)}
-						labelPosition="left"
-						size="sm"
-					/>
-				</Group>
-
-				{isError ? <ErrorNotice error={error} /> : null}
-
-				<Entries
-					rows={rows}
-					loading={loading}
-					empty={!loading && !isError && rows.length === 0}
-					showIps={showIps}
-					sortDirection={sortDirection}
-					onSort={() => {
-						setSortDirection((d) => (d === "desc" ? "asc" : "desc"));
-						goToFirstPage();
-					}}
-				/>
-
-				<Group justify="space-between" align="center">
-					<Group gap="sm" align="center">
-						<Select
-							label={t`Rows per page`}
-							data={PAGE_SIZE_OPTIONS}
-							value={pageSize.toString()}
-							onChange={(value) => {
-								if (!value) return;
-								setPageSize(Number(value));
-								goToFirstPage();
-							}}
-							allowDeselect={false}
-							className="w-[140px]"
-						/>
-
-						<Text size="sm" c="dimmed">
-							{rows.length === 0 && pageIndex === 0 ? (
-								<Trans>No results</Trans>
-							) : (
-								<Trans>
-									Showing {displayFrom}–{displayTo}
-								</Trans>
-							)}
-						</Text>
-					</Group>
-
-					<Group gap="xs">
-						<Button
-							variant="default"
-							size="xs"
-							disabled={pageIndex === 0}
-							onClick={() => setCursors((prev) => prev.slice(0, -1))}
-						>
-							<Trans>Previous</Trans>
-						</Button>
-						<Button
-							variant="default"
-							size="xs"
-							disabled={!hasMore || nextCursor === null || isFetching}
-							onClick={() => setCursors((prev) => [...prev, nextCursor])}
-						>
-							<Trans>Next</Trans>
-						</Button>
-					</Group>
-				</Group>
+				{log}
 			</Stack>
 		</Paper>
 	);
 };
 
-/** The log's strings are its own catalog, so it waits for them before it draws. */
-export const AuditLogsCard = () =>
-	useAuditCatalog() ? <AuditLog /> : <Skeleton height={120} />;
+/**
+ * The log of an organisation, for its owners and admins, or without one what the signed-in
+ * person did. Its strings are its own catalog, so it waits for them before it draws.
+ */
+export const AuditLogsCard = ({ orgId }: { orgId?: string }) =>
+	useAuditCatalog() ? (
+		<AuditLog key={orgId ?? "own"} orgId={orgId ?? null} />
+	) : (
+		<Skeleton height={120} />
+	);
 
 export default AuditLogsCard;

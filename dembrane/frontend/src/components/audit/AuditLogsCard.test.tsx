@@ -207,9 +207,9 @@ describe("AuditLogsCard", () => {
 		renderCard();
 		const [first] = await screen.findAllByRole("article");
 		expect(screen.queryByRole("table")).toBeNull();
-		// The action leads; who, what it was done to and when follow it.
+		// The action leads; who follows, then when and what it was done to.
 		expect(first?.textContent).toMatch(
-			/^Change project.*ada@harbour\.example.*Quay plans.*2026/,
+			/^Change project.*ada@harbour\.example.*2026.*Quay plans/,
 		);
 		const row = within(first as HTMLElement);
 		expect(row.getByText("ada@harbour.example")).toBeDefined();

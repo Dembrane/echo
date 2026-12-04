@@ -1,0 +1,32 @@
+.feed {
+	border-top: 1px solid var(--app-quiet);
+}
+
+.entry {
+	display: grid;
+	grid-template-columns: 136px minmax(0, 1fr) auto;
+	align-items: baseline;
+	gap: 4px 16px;
+	padding: 10px 0;
+	border-bottom: 1px solid var(--app-quiet);
+}
+
+.time {
+	white-space: nowrap;
+}
+
+.what {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+@media (max-width: 639px) {
+	.entry {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+
+	.time {
+		grid-column: 1 / -1;
+		order: 3;
+	}
+}
