@@ -238,6 +238,7 @@ A Royal Blue outline with Royal Blue text can be used on anything pressable that
 ### Navigation
 
 - Keep it flat when possible
+- One page is one thing: no tabs inside a page; an area's parts are sidebar items
 - Clear current-state indication
 - Breadcrumbs for deep nesting only
 
