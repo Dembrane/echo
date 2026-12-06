@@ -29,10 +29,6 @@
 	color: #2d2d2c;
 }
 
-.tabs {
-	margin-top: 32px;
-}
-
 .panel {
 	container: area / inline-size;
 	padding-top: 40px;
@@ -94,18 +90,6 @@
 		font-size: var(--app-font-size-lg);
 		line-height: 1.25;
 		margin-top: 4px;
-	}
-
-	/* The tabs run to both edges of the screen and scroll sideways. */
-	.tabs {
-		margin: 24px -16px 0;
-	}
-
-	.tabs :global(.mantine-Tabs-list)::before {
-		display: block;
-		content: "";
-		flex: 0 0 16px;
-		border-bottom: 1px solid var(--app-rule-color);
 	}
 
 	.panel {

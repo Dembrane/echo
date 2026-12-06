@@ -5,7 +5,6 @@ import { MantineProvider } from "@mantine/core";
 import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { SECURITY_TABS } from "@/components/security/paths";
 import { RailProvider } from "../../shell/rail";
 import { OrgSettingsView } from "./OrgSettingsView";
 
@@ -64,17 +63,18 @@ describe("an organisation's settings menu", () => {
 		["open", false],
 		["as a rail", true],
 	])("%s", (_, inRail) => {
-		it.each(SECURITY_TABS)(
-			"marks Security and privacy as the current page on %s",
-			(tab) => {
-				open(`security/${tab}`, inRail);
-				expect(current()).toEqual(["Security and privacy"]);
-			},
-		);
-
-		it("does not mark it on another page", () => {
+		it("marks the page that is open", () => {
 			open("general", inRail);
 			expect(current()).toEqual(["General"]);
+		});
+
+		it("offers Security and privacy as a way in, never as the page", () => {
+			open("general", inRail);
+			const link = screen.getByRole("link", { name: "Security and privacy" });
+			expect(link.getAttribute("href")).toBe(
+				"/en-US/o/o1/settings/security/overview",
+			);
+			expect(link.getAttribute("aria-current")).toBeNull();
 		});
 	});
 });

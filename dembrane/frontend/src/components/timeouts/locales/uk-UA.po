@@ -33,10 +33,20 @@ msgstr "Усіх, хто вже перевищив нове обмеження, 
 msgid "Applies to everyone in this organisation and its workspaces, also when they work in another organisation. The strictest limit applies."
 msgstr "Застосовується до всіх у цій організації та її робочих просторах, зокрема під час роботи в іншій організації. Діє найсуворіше обмеження."
 
+#: src/components/timeouts/SessionPolicySettings.tsx:93
+#: src/components/timeouts/SessionPolicyRows.tsx:12
+msgid "Idle timeout"
+msgstr "Час очікування бездіяльності"
+
 #: src/components/timeouts/SessionPolicySettings.tsx:100
 #: src/components/timeouts/SessionPolicyRows.tsx:15
-msgid "Longest time signed in"
-msgstr "Найдовший час у системі"
+#~ msgid "Longest time signed in"
+#~ msgstr "Найдовший час у системі"
+
+#: src/components/timeouts/SessionPolicySettings.tsx:100
+#: src/components/timeouts/SessionPolicyRows.tsx:13
+msgid "Maximum session length"
+msgstr "Максимальна тривалість сесії"
 
 #: src/components/timeouts/SessionPolicySettings.tsx:45
 #: src/components/timeouts/SessionPolicyRows.tsx:9
@@ -55,6 +65,11 @@ msgstr "Save"
 msgid "Saved"
 msgstr "Збережено"
 
+#: src/components/timeouts/SessionPolicySettings.tsx:142
+#: src/components/timeouts/SessionLimits.tsx:30
+msgid "Session timeout"
+msgstr "Час очікування сесії"
+
 #: src/components/timeouts/SessionLimits.tsx:44
 msgid "Set by {orgName}."
 msgstr "Встановлено організацією {orgName}."
@@ -65,8 +80,8 @@ msgstr "Встановлено Вашими організаціями. Діє �
 
 #: src/components/timeouts/SessionPolicySettings.tsx:93
 #: src/components/timeouts/SessionPolicyRows.tsx:12
-msgid "Sign out after inactivity"
-msgstr "Вихід після бездіяльності"
+#~ msgid "Sign out after inactivity"
+#~ msgstr "Вихід після бездіяльності"
 
 #: src/components/timeouts/SessionLimits.tsx:39
 msgid "Signed out {absolute} after logging in."
@@ -86,8 +101,8 @@ msgstr "Ви ще тут?"
 
 #: src/components/timeouts/SessionPolicySettings.tsx:142
 #: src/components/timeouts/SessionLimits.tsx:30
-msgid "Time-outs"
-msgstr "Обмеження часу"
+#~ msgid "Time-outs"
+#~ msgstr "Обмеження часу"
 
 #: src/components/timeouts/SessionTimeoutNotice.tsx:19
 msgid "You were signed out because there was no activity."

@@ -9,10 +9,8 @@ export const SessionPolicyRows = ({ policy }: { policy: SessionPolicy }) => {
 		minutes === null ? t`Off` : sessionDuration(minutes);
 	return (
 		<>
-			<KeyValue label={t`Sign out after inactivity`}>
-				{length(policy.idle_minutes)}
-			</KeyValue>
-			<KeyValue label={t`Longest time signed in`}>
+			<KeyValue label={t`Idle timeout`}>{length(policy.idle_minutes)}</KeyValue>
+			<KeyValue label={t`Maximum session length`}>
 				{length(policy.absolute_minutes)}
 			</KeyValue>
 		</>

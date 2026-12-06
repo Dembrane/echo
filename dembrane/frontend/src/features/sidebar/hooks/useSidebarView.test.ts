@@ -50,3 +50,32 @@ describe("project navigation groups", () => {
 		});
 	});
 });
+
+describe("an organisation's Security and privacy", () => {
+	it.each([
+		"overview",
+		"sign-in",
+		"access",
+		"roles",
+		"audit-log",
+		"deleted-data",
+	])(
+		"opens %s in its own menu, pushed from the organisation's settings",
+		(section) => {
+			expect(
+				resolveSidebarView(`/en-US/o/org/settings/security/${section}`),
+			).toMatchObject({
+				backTo: "/o/org/settings/general",
+				params: { orgId: "org", section },
+				scope: "org",
+				view: "org-security",
+			});
+		},
+	);
+
+	it("leaves the organisation's other settings pages in its settings menu", () => {
+		expect(resolveSidebarView("/en-US/o/org/settings/usage")).toMatchObject({
+			view: "org-settings",
+		});
+	});
+});

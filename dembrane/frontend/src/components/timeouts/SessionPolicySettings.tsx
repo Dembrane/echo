@@ -90,14 +90,14 @@ const PolicyForm = ({
 		<Stack gap="md" align="flex-start">
 			<Group gap="lg" align="flex-end">
 				<LimitSelect
-					label={t`Sign out after inactivity`}
+					label={t`Idle timeout`}
 					value={value.idle_minutes}
 					choices={IDLE_CHOICES}
 					onChange={(idle_minutes) => change({ idle_minutes })}
 					testId="session-policy-idle"
 				/>
 				<LimitSelect
-					label={t`Longest time signed in`}
+					label={t`Maximum session length`}
 					value={value.absolute_minutes}
 					choices={ABSOLUTE_CHOICES}
 					onChange={(absolute_minutes) => change({ absolute_minutes })}
@@ -139,7 +139,7 @@ export const SessionPolicySettings = ({ orgId }: { orgId: string }) => {
 
 	return (
 		<Section
-			title={<Trans>Time-outs</Trans>}
+			title={<Trans>Session timeout</Trans>}
 			description={
 				<Trans>
 					Applies to everyone in this organisation and its workspaces, also when

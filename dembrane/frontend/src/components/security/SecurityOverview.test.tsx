@@ -246,7 +246,7 @@ const value = (tab: string, name: string) =>
 
 const drawn = async () => {
 	await within(await screen.findByTestId("security-area-sign-in")).findByText(
-		"Longest time signed in",
+		"Maximum session length",
 	);
 	await within(area("access")).findByText("Your roles");
 	await within(area("deleted-data")).findByText("Time to restore");
@@ -254,34 +254,26 @@ const drawn = async () => {
 };
 
 describe("the Security and privacy overview", () => {
-	it("names the page and its six tabs, in order", async () => {
+	it("names the area, with no tab row to split it", async () => {
 		show();
-		expect(
-			(await screen.findAllByRole("tab")).map((tab) => tab.textContent),
-		).toEqual([
-			"Overview",
-			"Sign-in",
-			"Access report",
-			"Roles",
-			"Audit log",
-			"Deleted data",
-		]);
-		expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
+		expect((await screen.findByRole("heading", { level: 1 })).textContent).toBe(
 			"Security and privacy",
 		);
+		expect(screen.queryByRole("tablist")).toBeNull();
 		expect(screen.getByTestId("security-org").textContent).toBe("Harbour");
 		expect(document.title).toBe("Security and privacy | dembrane");
 	});
 
-	it("moves to the tab that is pressed, and from an area's heading", async () => {
+	it("moves to a page from its area's heading", async () => {
 		show();
-		fireEvent.click(await screen.findByRole("tab", { name: "Roles" }));
-		expect(screen.getByTestId("where").textContent).toBe(
-			"/en-US/o/o1/settings/security/roles",
+		const link = await screen.findByRole("link", { name: "Deleted data" });
+		expect(link.getAttribute("href")).toBe(
+			"/en-US/o/o1/settings/security/deleted-data",
 		);
-		expect(
-			screen.getByRole("link", { name: "Deleted data" }).getAttribute("href"),
-		).toBe("/en-US/o/o1/settings/security/deleted-data");
+		fireEvent.click(link);
+		expect(screen.getByTestId("where").textContent).toBe(
+			"/en-US/o/o1/settings/security/deleted-data",
+		);
 	});
 
 	it("says what is set, with nothing to do when all is set up", async () => {
@@ -293,8 +285,8 @@ describe("the Security and privacy overview", () => {
 		);
 		expect(value("sign-in", "Require Microsoft sign-in")).toBe("On");
 		expect(value("sign-in", "Email domains")).toBe("harbour.exampleVerified");
-		expect(value("sign-in", "Sign out after inactivity")).toBe("30 minutes");
-		expect(value("sign-in", "Longest time signed in")).toBe("12 hours");
+		expect(value("sign-in", "Idle timeout")).toBe("30 minutes");
+		expect(value("sign-in", "Maximum session length")).toBe("12 hours");
 
 		const fact = (key: string) => screen.getByTestId(`fact-${key}`).textContent;
 		expect(fact("people")).toBe("People3");
@@ -363,7 +355,7 @@ describe("the Security and privacy overview", () => {
 		expect(
 			within(area("sign-in")).queryByText("Require Microsoft sign-in"),
 		).toBeNull();
-		expect(value("sign-in", "Sign out after inactivity")).toBe("30 minutes");
+		expect(value("sign-in", "Idle timeout")).toBe("30 minutes");
 	});
 
 	it("reads only what the tabs read", async () => {
@@ -387,31 +379,21 @@ const NAMES: Record<SecurityTab, string> = {
 	access: "Access report",
 	"audit-log": "Audit log",
 	"deleted-data": "Deleted data",
-	overview: "Overview",
+	overview: "Security and privacy",
 	roles: "Roles",
 	"sign-in": "Sign-in",
 };
 
-describe("what a screen reader is told about where it is", () => {
+describe("what each page is called", () => {
 	it.each(SECURITY_TABS)(
-		"has %s as the one selected tab of the area's tab list",
+		"names %s by its own heading and browser tab",
 		async (tab) => {
 			show({ tab });
-			const list = await screen.findByRole("tablist", {
-				name: "Security and privacy",
-			});
-			const tabs = within(list).getAllByRole("tab");
-			const selected = tabs.filter(
-				(one) => one.getAttribute("aria-selected") === "true",
-			);
-			expect(selected.map((one) => one.textContent)).toEqual([NAMES[tab]]);
-			for (const one of tabs) {
-				const controls = one.getAttribute("aria-controls") ?? "";
-				expect(document.getElementById(controls)).not.toBeNull();
-			}
-			expect(screen.getByRole("tabpanel").getAttribute("aria-labelledby")).toBe(
-				selected[0].id,
-			);
+			expect(
+				(await screen.findByRole("heading", { level: 1 })).textContent,
+			).toBe(NAMES[tab]);
+			expect(document.title).toBe(`${NAMES[tab]} | dembrane`);
+			expect(screen.queryByRole("tablist")).toBeNull();
 		},
 	);
 });

@@ -2,13 +2,7 @@ import { t } from "@lingui/core/macro";
 import { CaretRight, type Icon } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import type { MouseEventHandler, ReactNode } from "react";
-import {
-	Link,
-	NavLink,
-	useMatch,
-	useParams,
-	useResolvedPath,
-} from "react-router";
+import { NavLink, useMatch, useParams, useResolvedPath } from "react-router";
 import { brandColors, roles } from "@/colors";
 import { SUPPORTED_LANGUAGES } from "@/config";
 import { finishedTitle, runningSummary } from "@/features/processes/copy";
@@ -29,8 +23,6 @@ interface NavItemProps {
 	badge?: ReactNode;
 	badgeTone?: "muted" | "notification" | "pending";
 	active?: boolean;
-	/** The row stands for several pages: `active` says one of them is open. */
-	area?: boolean;
 	muted?: boolean;
 	accent?: string;
 	/** Render as a non-navigable, greyed-out row (e.g. a planned page). */
@@ -98,7 +90,6 @@ export const NavItem = ({
 	badge,
 	badgeTone = "muted",
 	active: forcedActive,
-	area,
 	muted,
 	accent,
 	disabled,
@@ -117,11 +108,6 @@ export const NavItem = ({
 	const status = process?.status;
 	const running = !!status?.running;
 	const chit = status?.chit;
-	// NavLink marks only its own address as the current page, so an area's row does it itself.
-	const Row = area ? Link : NavLink;
-	const rowProps = area
-		? { "aria-current": active ? ("page" as const) : undefined }
-		: { end };
 
 	if (inRail) {
 		// The rail is icons only; a row without one (an inset sub-row) stays in
@@ -187,9 +173,9 @@ export const NavItem = ({
 
 		return (
 			<RailTip label={name} forceOpen={status?.popout}>
-				<Row
+				<NavLink
 					to={localePath}
-					{...rowProps}
+					end={end}
 					onClick={onClick}
 					className={cn(
 						RAIL_ITEM_CLASS,
@@ -215,7 +201,7 @@ export const NavItem = ({
 					<Icon size={20} className="relative" aria-hidden="true" />
 					<span className="sr-only">{name}</span>
 					{dot}
-				</Row>
+				</NavLink>
 			</RailTip>
 		);
 	}
@@ -244,9 +230,9 @@ export const NavItem = ({
 	}
 
 	return (
-		<Row
+		<NavLink
 			to={localePath}
-			{...rowProps}
+			end={end}
 			onClick={onClick}
 			className={cn(
 				"relative flex h-[30px] items-center gap-2 text-sm leading-tight transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--app-action)]",
@@ -317,6 +303,6 @@ export const NavItem = ({
 					aria-hidden="true"
 				/>
 			)}
-		</Row>
+		</NavLink>
 	);
 };

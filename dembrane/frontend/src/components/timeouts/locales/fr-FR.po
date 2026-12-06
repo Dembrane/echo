@@ -33,10 +33,20 @@ msgstr "Toute personne ayant déjà dépassé une nouvelle limite est déconnect
 msgid "Applies to everyone in this organisation and its workspaces, also when they work in another organisation. The strictest limit applies."
 msgstr "S'applique à tous les membres de cette organisation et de ses espaces de travail, y compris lorsqu'ils travaillent dans une autre organisation. La limite la plus stricte s'applique."
 
+#: src/components/timeouts/SessionPolicySettings.tsx:93
+#: src/components/timeouts/SessionPolicyRows.tsx:12
+msgid "Idle timeout"
+msgstr "Délai d'inactivité"
+
 #: src/components/timeouts/SessionPolicySettings.tsx:100
 #: src/components/timeouts/SessionPolicyRows.tsx:15
-msgid "Longest time signed in"
-msgstr "Durée maximale de connexion"
+#~ msgid "Longest time signed in"
+#~ msgstr "Durée maximale de connexion"
+
+#: src/components/timeouts/SessionPolicySettings.tsx:100
+#: src/components/timeouts/SessionPolicyRows.tsx:13
+msgid "Maximum session length"
+msgstr "Durée maximale de la session"
 
 #: src/components/timeouts/SessionPolicySettings.tsx:45
 #: src/components/timeouts/SessionPolicyRows.tsx:9
@@ -55,6 +65,11 @@ msgstr "Enregistrer"
 msgid "Saved"
 msgstr "Enregistré"
 
+#: src/components/timeouts/SessionPolicySettings.tsx:142
+#: src/components/timeouts/SessionLimits.tsx:30
+msgid "Session timeout"
+msgstr "Expiration de la session"
+
 #: src/components/timeouts/SessionLimits.tsx:44
 msgid "Set by {orgName}."
 msgstr "Défini par {orgName}."
@@ -65,8 +80,8 @@ msgstr "Défini par vos organisations. La limite la plus stricte s'applique."
 
 #: src/components/timeouts/SessionPolicySettings.tsx:93
 #: src/components/timeouts/SessionPolicyRows.tsx:12
-msgid "Sign out after inactivity"
-msgstr "Déconnexion après inactivité"
+#~ msgid "Sign out after inactivity"
+#~ msgstr "Déconnexion après inactivité"
 
 #: src/components/timeouts/SessionLimits.tsx:39
 msgid "Signed out {absolute} after logging in."
@@ -86,8 +101,8 @@ msgstr "Toujours là ?"
 
 #: src/components/timeouts/SessionPolicySettings.tsx:142
 #: src/components/timeouts/SessionLimits.tsx:30
-msgid "Time-outs"
-msgstr "Délais d'expiration"
+#~ msgid "Time-outs"
+#~ msgstr "Délais d'expiration"
 
 #: src/components/timeouts/SessionTimeoutNotice.tsx:19
 msgid "You were signed out because there was no activity."

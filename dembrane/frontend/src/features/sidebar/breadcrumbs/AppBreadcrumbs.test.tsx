@@ -4,7 +4,7 @@ import { I18nProvider } from "@lingui/react";
 import { MantineProvider } from "@mantine/core";
 import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { resolveSidebarView } from "../hooks/useSidebarView";
 import { AppBreadcrumbs } from "./AppBreadcrumbs";
 
@@ -78,17 +78,34 @@ it("labels /w/new as Create workspace, matching the page heading", () => {
 	expect(screen.queryByText("Request workspace")).toBeNull();
 });
 
-it("names Security and privacy in an organisation's settings, on any of its tabs", () => {
+const trail = (path: string) => {
 	render(
 		<MantineProvider>
 			<I18nProvider i18n={i18n}>
-				<MemoryRouter
-					initialEntries={["/en-US/o/org-1/settings/security/access"]}
-				>
+				<MemoryRouter initialEntries={[path]}>
 					<AppBreadcrumbs />
 				</MemoryRouter>
 			</I18nProvider>
 		</MantineProvider>,
 	);
-	expect(screen.getByText("Security and privacy")).toBeTruthy();
+	return screen.getByRole("navigation").textContent;
+};
+
+describe("the trail through Security and privacy", () => {
+	it("ends at the area on its overview", () => {
+		const text = trail("/en-US/o/org-1/settings/security/overview") ?? "";
+		expect(text.endsWith("SettingsSecurity and privacy")).toBe(true);
+		expect(screen.queryByText("Overview")).toBeNull();
+	});
+
+	it.each([
+		["sign-in", "Sign-in"],
+		["access", "Access report"],
+		["roles", "Roles"],
+		["audit-log", "Audit log"],
+		["deleted-data", "Deleted data"],
+	])("ends at the page's own name on %s", (section, name) => {
+		const text = trail(`/en-US/o/org-1/settings/security/${section}`) ?? "";
+		expect(text.endsWith(`Security and privacy${name}`)).toBe(true);
+	});
 });

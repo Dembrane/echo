@@ -33,10 +33,20 @@ msgstr "Quien ya haya superado un límite nuevo cierra sesión al instante, tú 
 msgid "Applies to everyone in this organisation and its workspaces, also when they work in another organisation. The strictest limit applies."
 msgstr "Se aplica a todas las personas de esta organización y sus espacios de trabajo, incluso cuando trabajan en otra organización. Se aplica el límite más estricto."
 
+#: src/components/timeouts/SessionPolicySettings.tsx:93
+#: src/components/timeouts/SessionPolicyRows.tsx:12
+msgid "Idle timeout"
+msgstr "Tiempo de inactividad"
+
 #: src/components/timeouts/SessionPolicySettings.tsx:100
 #: src/components/timeouts/SessionPolicyRows.tsx:15
-msgid "Longest time signed in"
-msgstr "Tiempo máximo con la sesión iniciada"
+#~ msgid "Longest time signed in"
+#~ msgstr "Tiempo máximo con la sesión iniciada"
+
+#: src/components/timeouts/SessionPolicySettings.tsx:100
+#: src/components/timeouts/SessionPolicyRows.tsx:13
+msgid "Maximum session length"
+msgstr "Duración máxima de la sesión"
 
 #: src/components/timeouts/SessionPolicySettings.tsx:45
 #: src/components/timeouts/SessionPolicyRows.tsx:9
@@ -55,6 +65,11 @@ msgstr "Guardar"
 msgid "Saved"
 msgstr "Guardado"
 
+#: src/components/timeouts/SessionPolicySettings.tsx:142
+#: src/components/timeouts/SessionLimits.tsx:30
+msgid "Session timeout"
+msgstr "Tiempo de espera de la sesión"
+
 #: src/components/timeouts/SessionLimits.tsx:44
 msgid "Set by {orgName}."
 msgstr "Definido por {orgName}."
@@ -65,8 +80,8 @@ msgstr "Definido por tus organizaciones. Se aplica el límite más estricto."
 
 #: src/components/timeouts/SessionPolicySettings.tsx:93
 #: src/components/timeouts/SessionPolicyRows.tsx:12
-msgid "Sign out after inactivity"
-msgstr "Cerrar sesión tras inactividad"
+#~ msgid "Sign out after inactivity"
+#~ msgstr "Cerrar sesión tras inactividad"
 
 #: src/components/timeouts/SessionLimits.tsx:39
 msgid "Signed out {absolute} after logging in."
@@ -86,8 +101,8 @@ msgstr "¿Sigues ahí?"
 
 #: src/components/timeouts/SessionPolicySettings.tsx:142
 #: src/components/timeouts/SessionLimits.tsx:30
-msgid "Time-outs"
-msgstr "Límites de tiempo"
+#~ msgid "Time-outs"
+#~ msgstr "Límites de tiempo"
 
 #: src/components/timeouts/SessionTimeoutNotice.tsx:19
 msgid "You were signed out because there was no activity."

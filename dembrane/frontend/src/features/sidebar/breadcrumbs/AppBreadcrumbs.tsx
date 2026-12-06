@@ -105,8 +105,15 @@ const ORG_SETTINGS_LABELS: Record<string, MessageDescriptor> = {
 	billing: msg`Billing`,
 	general: msg`General`,
 	members: msg`Members`,
-	security: msg`Security and privacy`,
 	usage: msg`Usage and tier`,
+};
+
+const SECURITY_SECTION_LABELS: Record<string, MessageDescriptor> = {
+	access: msg`Access report`,
+	"audit-log": msg`Audit log`,
+	"deleted-data": msg`Deleted data`,
+	roles: msg`Roles`,
+	"sign-in": msg`Sign-in`,
 };
 
 // Render when there is at least 1 meaningful crumb to show.
@@ -203,6 +210,29 @@ export const AppBreadcrumbs = () => {
 				const section = params.section;
 				if (section && ORG_SETTINGS_LABELS[section]) {
 					out.push({ label: i18n._(ORG_SETTINGS_LABELS[section]) });
+				}
+				return out;
+			}
+			case "org-security": {
+				out.push({
+					href: `/o/${params.orgId}/overview`,
+					label: orgNameForId ?? t`Organisation`,
+				});
+				out.push({
+					href: `/o/${params.orgId}/settings/general`,
+					label: t`Settings`,
+				});
+				// The overview is the area itself; every other page adds its own name.
+				const section = params.section;
+				const own = section ? SECURITY_SECTION_LABELS[section] : undefined;
+				if (own && section !== "overview") {
+					out.push({
+						href: `/o/${params.orgId}/settings/security/overview`,
+						label: t`Security and privacy`,
+					});
+					out.push({ label: i18n._(own) });
+				} else {
+					out.push({ label: t`Security and privacy` });
 				}
 				return out;
 			}

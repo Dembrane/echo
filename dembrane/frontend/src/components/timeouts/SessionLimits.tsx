@@ -27,7 +27,7 @@ export const SessionLimits = () => {
 		>
 			<Stack gap={4}>
 				<Title order={4}>
-					<Trans>Time-outs</Trans>
+					<Trans>Session timeout</Trans>
 				</Title>
 				{idle && (
 					<Text size="sm">

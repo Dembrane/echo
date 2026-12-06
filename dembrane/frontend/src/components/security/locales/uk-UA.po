@@ -14,38 +14,37 @@ msgstr ""
 "Plural-Forms: \n"
 
 #: src/components/security/SecurityOverview.tsx:44
-#: src/components/security/OrgSecurityRoute.tsx:44
+#: src/components/security/OrgSecurityRoute.tsx:27
 msgid "Access report"
 msgstr "Звіт про доступ"
 
 #: src/components/security/SecurityOverview.tsx:47
-#: src/components/security/OrgSecurityRoute.tsx:45
+#: src/components/security/OrgSecurityRoute.tsx:28
 msgid "Audit log"
 msgstr "Журнал аудиту"
 
 #: src/components/security/SecurityOverview.tsx:50
-#: src/components/security/OrgSecurityRoute.tsx:46
+#: src/components/security/OrgSecurityRoute.tsx:29
 msgid "Deleted data"
 msgstr "Видалені дані"
 
 #: src/components/security/OrgSecurityRoute.tsx:47
-msgid "Overview"
-msgstr "Overview"
+#~ msgid "Overview"
+#~ msgstr "Overview"
 
-#: src/components/security/OrgSecurityRoute.tsx:48
+#: src/components/security/OrgSecurityRoute.tsx:31
 msgid "Roles"
 msgstr "Ролі"
 
-#: src/components/security/OrgSecurityRoute.tsx:70
-#: src/components/security/OrgSecurityRoute.tsx:83
+#: src/components/security/OrgSecurityRoute.tsx:30
 msgid "Security and privacy"
 msgstr "Безпека та конфіденційність"
 
 #: src/components/security/OrgSecurityRoute.tsx:42
-msgid "Security and privacy | dembrane"
-msgstr "Безпека та конфіденційність | dembrane"
+#~ msgid "Security and privacy | dembrane"
+#~ msgstr "Безпека та конфіденційність | dembrane"
 
 #: src/components/security/SecurityOverview.tsx:41
-#: src/components/security/OrgSecurityRoute.tsx:49
+#: src/components/security/OrgSecurityRoute.tsx:32
 msgid "Sign-in"
 msgstr "Вхід"

@@ -6,7 +6,7 @@ import {
 	PlugsConnectedIcon,
 	ShieldCheckIcon,
 } from "@phosphor-icons/react";
-import { useMatch, useParams } from "react-router";
+import { useParams } from "react-router";
 import { securityPath } from "@/components/security/paths";
 import { useV2Me } from "@/hooks/useV2Me";
 import { BackButton } from "../../primitives/BackButton";
@@ -19,9 +19,6 @@ export const OrgSettingsView = () => {
 	}>();
 	const orgId = routeOrgId ?? organisationId;
 	const { data: me } = useV2Me();
-	// One item for the area, lit on each of its tabs.
-	const inSecurity =
-		useMatch("/:language?/o/:orgId/settings/security/*") !== null;
 	// Mirror OrganisationRoute's `canSeeFinancials`; others get bounced off
 	// Usage/Billing to the Members panel, so don't offer those items.
 	const role = me?.orgs.find((o) => o.id === orgId)?.role;
@@ -46,8 +43,6 @@ export const OrgSettingsView = () => {
 					to={securityPath(orgId, "overview")}
 					label={<Trans>Security and privacy</Trans>}
 					icon={ShieldCheckIcon}
-					active={inSecurity}
-					area
 				/>
 			)}
 			{canSeeFinancials && (
