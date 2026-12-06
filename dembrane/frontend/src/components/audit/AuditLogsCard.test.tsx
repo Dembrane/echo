@@ -53,10 +53,11 @@ const items = [
 	}),
 	entry({
 		action: "session_policy.change",
-		action_label: "Change session timeout",
+		// Dutch, for the hyphenated word the table keeps whole.
+		action_label: "Sessietime-out wijzigen",
 		id: 3,
 		object_id: "o1",
-		object_label: "Session timeout",
+		object_label: "Sessietime-out",
 		object_name: null,
 		object_type: "session_policy",
 		project_id: null,
@@ -196,9 +197,12 @@ describe("AuditLogsCard", () => {
 			phone = onPhone;
 			renderCard();
 			const third = (await screen.findAllByRole(role))[at] as HTMLElement;
-			const word = within(third).getByText("time-outs");
-			expect(word.className).toContain("inline-block");
-			expect(third.textContent).toContain("Change session timeout");
+			// The action's word; the object's name stands alone and needs no wrapper.
+			const words = within(third).getAllByText("Sessietime-out");
+			expect(words.some((w) => w.className.includes("inline-block"))).toBe(
+				true,
+			);
+			expect(third.textContent).toContain("Sessietime-out wijzigen");
 		},
 	);
 
