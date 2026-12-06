@@ -53,10 +53,10 @@ const items = [
 	}),
 	entry({
 		action: "session_policy.change",
-		action_label: "Change time-outs",
+		action_label: "Change session timeout",
 		id: 3,
 		object_id: "o1",
-		object_label: "Time-outs",
+		object_label: "Session timeout",
 		object_name: null,
 		object_type: "session_policy",
 		project_id: null,
@@ -138,10 +138,10 @@ describe("AuditLogsCard", () => {
 		items.push(
 			entry({
 				action: "session_policy.update",
-				action_label: "Change time-outs",
+				action_label: "Change session timeout",
 				id: 4,
 				object_id: "o1",
-				object_label: "Time-outs",
+				object_label: "Session timeout",
 				object_name: null,
 				object_type: "session_policy",
 				project_id: null,
@@ -153,7 +153,7 @@ describe("AuditLogsCard", () => {
 		renderCard();
 		const rows = await screen.findAllByRole("row");
 		const row = within(rows.at(-1) as HTMLElement);
-		expect(row.getByText("Time-outs")).toBeDefined();
+		expect(row.getByText("Session timeout")).toBeDefined();
 		items.pop();
 	});
 
@@ -198,7 +198,7 @@ describe("AuditLogsCard", () => {
 			const third = (await screen.findAllByRole(role))[at] as HTMLElement;
 			const word = within(third).getByText("time-outs");
 			expect(word.className).toContain("inline-block");
-			expect(third.textContent).toContain("Change time-outs");
+			expect(third.textContent).toContain("Change session timeout");
 		},
 	);
 

@@ -2328,7 +2328,7 @@ msgstr "Request permanent deletion of workspace"
 
 #. js-lingui-explicit-id
 msgid "audit.action.session_policy.update"
-msgstr "Change time-outs"
+msgstr "Change session timeout"
 
 #. js-lingui-explicit-id
 msgid "audit.action.auth.session_timeout"
@@ -2560,7 +2560,7 @@ msgstr "Bulk deletion"
 
 #. js-lingui-explicit-id
 msgid "audit.object.session_policy"
-msgstr "Time-outs"
+msgstr "Session timeout"
 
 #. js-lingui-explicit-id
 msgid "audit.object.sso_connection"
