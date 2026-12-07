@@ -87,6 +87,14 @@ Accents are decorative and categorical, never semantic. Green does not mean succ
 - Each part has its own address, heading and browser title, so a link lands on it and the sidebar shows where you are.
 - A task with steps (setting something up, importing) may be its own page with its steps on it; it ends on the page it set up.
 
+### Risky actions
+
+Guard each action by what a slip costs. Guarding more than this trains people to click through the ones that matter.
+
+- Everyday (save, rename, add): no confirmation; the result shows where the click happened.
+- Weighty (remove a member, delete a role, delete with a restore window): one dialog naming what happens and to whom; the button repeats the verb.
+- Risky (stop requiring Microsoft sign-in, remove a connection or its last domain, remove the owners' backup, delete permanently, shorten audit retention): its own section at the end of the page, a dialog naming who is affected, typing the name or domain, signing in again after 10 minutes, a red button, an audit entry, and an email to every owner.
+
 ## Working with named people
 
 When output will be published under a real person's name (a comment, a reply, a post), keep it to 2 to 4 sentences in their voice and strip any AI scaffolding. Longer drafts go to the person to edit and paste themselves. And spell-check everything before it propagates into filenames, titles, and links.
