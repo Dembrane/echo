@@ -1,0 +1,33 @@
+/* One card of a deck on the stage: a surface with a rule and the float shadow.
+ * With a next card, its edge shows under the open one; it stays put while the
+ * open card is dragged. Tokens only. */
+
+.stack {
+	position: relative;
+	/* Room under the card for the float shadow at the foot of the stage. */
+	margin-bottom: var(--mantine-spacing-lg);
+}
+
+.stack[data-has-next] {
+	padding-bottom: var(--mantine-spacing-sm);
+}
+
+.next {
+	position: absolute;
+	top: var(--mantine-spacing-sm);
+	bottom: 0;
+	inset-inline: 0.625rem;
+	background-color: var(--app-surface);
+	border: var(--app-stroke) solid var(--app-rule-color);
+	border-top: none;
+	opacity: 0.72;
+}
+
+.card {
+	position: relative;
+	min-height: 220px;
+	padding: var(--mantine-spacing-lg);
+	background-color: var(--app-surface);
+	border: var(--app-stroke) solid var(--app-rule-color);
+	box-shadow: var(--app-float);
+}

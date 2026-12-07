@@ -27,6 +27,7 @@ import type {
 	ReceiptTextSnapshot,
 } from "@/lib/api";
 import { testId } from "@/lib/testUtils";
+import { DeckCard } from "../frame/DeckCard";
 import classes from "./ReceiptCard.module.css";
 import type { ReceiptItemEdit, ReceiptItemNote } from "./receiptItemTypes";
 import { KIND_ICON, kindLabel, receiptItemLabel } from "./receiptLabels";
@@ -418,16 +419,12 @@ export const ReceiptCard = ({
 					</Trans>
 				</Text>
 			)}
-			<Box
+			<DeckCard
 				ref={ref}
-				className={clsx(
-					classes.card,
-					demo && classes.demo,
-					isPopcorn && "border-y",
-				)}
-				py={isPopcorn ? "lg" : "sm"}
+				// A summary screen always follows the last card.
+				hasNext
+				className={clsx(classes.card, demo && classes.demo)}
 				style={{
-					...RULE,
 					// The stage scrolls; only a sideways drag is the card's.
 					touchAction: editing ? "auto" : "pan-y",
 				}}
@@ -507,7 +504,7 @@ export const ReceiptCard = ({
 						</CardNote>
 					)}
 				</Stack>
-			</Box>
+			</DeckCard>
 
 			<Stack gap="xs" aria-live="polite">
 				{reviseHint && (

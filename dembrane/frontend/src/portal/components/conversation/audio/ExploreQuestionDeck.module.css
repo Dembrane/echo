@@ -2,9 +2,8 @@
  * the rating it will give; vertical drags stay with the page scroll. Tokens
  * only. */
 
+/* DeckCard draws the card; this adds the drag. */
 .card {
-	margin-inline: calc(var(--mantine-spacing-sm) * -1);
-	padding-inline: var(--mantine-spacing-sm);
 	touch-action: pan-y;
 	transition:
 		transform 220ms ease-out,
@@ -21,10 +20,14 @@
 
 .card[data-intent="good"] {
 	background-color: var(--app-success-tint);
-	box-shadow: inset -3px 0 0 var(--app-success);
+	box-shadow:
+		var(--app-float),
+		inset -3px 0 0 var(--app-success);
 }
 
 .card[data-intent="bad"] {
 	background-color: var(--app-danger-tint);
-	box-shadow: inset 3px 0 0 var(--app-danger);
+	box-shadow:
+		var(--app-float),
+		inset 3px 0 0 var(--app-danger);
 }

@@ -1,11 +1,9 @@
 /* One card on the deck's stage. useCardGestures writes the drag's transform on
- * it and sets data-dragging and data-intent; this file draws the rest. Tokens
+ * it and sets data-dragging and data-intent; this file draws the tints. Tokens
  * only. */
 
+/* DeckCard draws the card; this adds the drag. */
 .card {
-	/* The tint reaches past the text, which keeps the stage's edge. */
-	margin-inline: calc(var(--mantine-spacing-sm) * -1);
-	padding-inline: var(--mantine-spacing-sm);
 	transition:
 		transform 220ms ease-out,
 		background-color 120ms ease-out;

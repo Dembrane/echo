@@ -8,6 +8,7 @@ import { Markdown } from "@/components/common/Markdown";
 import type { TalkCard } from "@/lib/talkCards";
 import { testId } from "@/lib/testUtils";
 import { AiUnavailableText } from "../../AiUnavailable";
+import { DeckCard } from "../../frame/DeckCard";
 import { DeckRail } from "../../frame/DeckRail";
 import { StageScroll } from "../../frame/PortalFrame";
 import { EchoErrorAlert } from "./EchoErrorAlert";
@@ -209,9 +210,9 @@ export const ExploreQuestionDeck = ({
 					{...testId("portal-explore-messages-container")}
 				>
 					{card ? (
-						<Stack
+						<DeckCard
 							key={card.id}
-							gap="md"
+							hasNext={current < slots - 1}
 							className={classes.card}
 							data-intent={intent}
 							data-dragging={drag ? "" : undefined}
@@ -248,76 +249,78 @@ export const ExploreQuestionDeck = ({
 							onPointerCancel={() => setDrag(undefined)}
 							{...testId("portal-explore-card")}
 						>
-							{card.source === "welcome" ? (
-								welcome
-							) : (
-								<>
-									<Text
-										size="md"
-										c="dimmed"
-										className="inline-flex items-center gap-2"
-										{...testId("portal-explore-kicker")}
-									>
-										{card.source === "ai" ? (
-											<>
-												<SparkleIcon
-													size={20}
-													weight="light"
-													aria-hidden
-													className="flex-none"
-												/>
-												<Trans id="participant.explore.kicker.follow_up">
-													Follow-up question
-												</Trans>
-											</>
-										) : (
-											<>
-												<ChatCircleTextIcon
-													size={20}
-													weight="light"
-													aria-hidden
-													className="flex-none"
-												/>
-												{card.question ? (
-													<Trans id="participant.explore.kicker.starter">
-														Starter question
+							<Stack gap="md">
+								{card.source === "welcome" ? (
+									welcome
+								) : (
+									<>
+										<Text
+											size="md"
+											c="dimmed"
+											className="inline-flex items-center gap-2"
+											{...testId("portal-explore-kicker")}
+										>
+											{card.source === "ai" ? (
+												<>
+													<SparkleIcon
+														size={20}
+														weight="light"
+														aria-hidden
+														className="flex-none"
+													/>
+													<Trans id="participant.explore.kicker.follow_up">
+														Follow-up question
 													</Trans>
-												) : (
-													<Trans id="participant.talk.kicker.host">
-														From your host
-													</Trans>
-												)}
-											</>
-										)}
-									</Text>
-									<Box
-										fz="lg"
-										lh={1.3}
-										className={
-											streaming && current === cards.length - 1
-												? "animate-pulse"
-												: undefined
-										}
-										{...testId("portal-explore-question")}
-									>
-										<Markdown content={card.text} />
-									</Box>
-									<Text size="md" c="dimmed">
-										<Trans id="participant.explore.prompt">
-											Talk through your answer out loud while recording.
-										</Trans>
-									</Text>
-									{card.question && (
-										<Text size="sm" c="dimmed">
-											<Trans id="participant.explore.swipe_hint">
-												Swipe right for a good question, left if it did not
-												help.
+												</>
+											) : (
+												<>
+													<ChatCircleTextIcon
+														size={20}
+														weight="light"
+														aria-hidden
+														className="flex-none"
+													/>
+													{card.question ? (
+														<Trans id="participant.explore.kicker.starter">
+															Starter question
+														</Trans>
+													) : (
+														<Trans id="participant.talk.kicker.host">
+															From your host
+														</Trans>
+													)}
+												</>
+											)}
+										</Text>
+										<Box
+											fz="lg"
+											lh={1.3}
+											className={
+												streaming && current === cards.length - 1
+													? "animate-pulse"
+													: undefined
+											}
+											{...testId("portal-explore-question")}
+										>
+											<Markdown content={card.text} />
+										</Box>
+										<Text size="md" c="dimmed">
+											<Trans id="participant.explore.prompt">
+												Talk through your answer out loud while recording.
 											</Trans>
 										</Text>
-									)}
-								</>
-							)}
-						</Stack>
+										{card.question && (
+											<Text size="sm" c="dimmed">
+												<Trans id="participant.explore.swipe_hint">
+													Swipe right for a good question, left if it did not
+													help.
+												</Trans>
+											</Text>
+										)}
+									</>
+								)}
+							</Stack>
+						</DeckCard>
 					) : waiting ? (
 						<Text
 							size="md"
@@ -330,29 +333,31 @@ export const ExploreQuestionDeck = ({
 							</Trans>
 						</Text>
 					) : aiUnavailable || error ? null : (
-						<Stack gap="xs">
-							<Text
-								size="lg"
-								c="dimmed"
-								className="animate-pulse"
-								{...testId("portal-explore-thinking")}
-							>
-								<Trans id="participant.explore.finding_next">
-									Finding the next question...
-								</Trans>
-							</Text>
-							{cooldownTime && !pending && !streaming && (
+						<DeckCard>
+							<Stack gap="xs">
 								<Text
-									size="sm"
+									size="lg"
 									c="dimmed"
-									{...testId("portal-explore-cooldown")}
+									className="animate-pulse"
+									{...testId("portal-explore-thinking")}
 								>
-									<Trans id="participant.explore.next_in">
-										Next question in {cooldownTime}
+									<Trans id="participant.explore.finding_next">
+										Finding the next question...
 									</Trans>
 								</Text>
-							)}
-						</Stack>
+								{cooldownTime && !pending && !streaming && (
+									<Text
+										size="sm"
+										c="dimmed"
+										{...testId("portal-explore-cooldown")}
+									>
+										<Trans id="participant.explore.next_in">
+											Next question in {cooldownTime}
+										</Trans>
+									</Text>
+								)}
+							</Stack>
+						</DeckCard>
 					)}
 					{error && <EchoErrorAlert error={error} />}
 				</Stack>

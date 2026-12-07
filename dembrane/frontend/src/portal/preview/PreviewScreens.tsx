@@ -21,6 +21,7 @@ import { ParticipantEchoMessages } from "../components/conversation/audio/Partic
 import { StopRecordingConfirmationModal } from "../components/conversation/audio/StopRecordingConfirmationModal";
 import { TalkDock } from "../components/conversation/audio/TalkDock";
 import SystemMessage from "../components/conversation/SystemMessage";
+import { DeckCard } from "../components/frame/DeckCard";
 import { DeckRail } from "../components/frame/DeckRail";
 import { type Lens, LensRail } from "../components/frame/LensRail";
 import { PortalChannel } from "../components/frame/PortalChannel";
@@ -208,7 +209,10 @@ export const RecordingScreen = () => {
 			)}
 			<StageScroll>
 				<Stack gap="md">
-					<div {...testId("portal-conversation-description")}>
+					<DeckCard
+						hasNext={current < slots - 1}
+						{...testId("portal-conversation-description")}
+					>
 						{card ? (
 							<Stack gap="md" {...testId("portal-talk-card")}>
 								<Text
@@ -271,7 +275,7 @@ This transcript will be anonymized and your host will not be able to listen to y
 								/>
 							</div>
 						)}
-					</div>
+					</DeckCard>
 					{explore && <ExploreReply />}
 				</Stack>
 			</StageScroll>
