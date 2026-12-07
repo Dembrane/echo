@@ -22,6 +22,10 @@ msgid "A live event"
 msgstr "Живий захід"
 
 #: src/components/project/templates/projectTemplates.ts
+msgid "A plain project. Nothing is set up for you, and you can change every setting later."
+msgstr "Простий проєкт. Нічого не налаштовано за тебе, і будь-яке налаштування можна змінити пізніше."
+
+#: src/components/project/templates/projectTemplates.ts
 msgid "A series of sessions"
 msgstr "Серія сесій"
 
@@ -46,8 +50,8 @@ msgstr "Проаналізуй аудіофайли, які в тебе вже �
 #~ msgstr "Спершу просить «{label}»"
 
 #: src/components/project/templates/projectTemplates.ts
-msgid "Blank project"
-msgstr "Порожній проєкт"
+#~ msgid "Blank project"
+#~ msgstr "Порожній проєкт"
 
 #: src/components/project/templates/projectTemplates.ts
 msgid "Brainstorm"
@@ -98,8 +102,12 @@ msgstr "Кожна розмова отримує назву"
 #~ msgstr "Кожен стіл перевіряє власний підсумок"
 
 #: src/components/project/templates/TemplateRow/TemplateRow.tsx
-msgid "Earlier formats"
-msgstr "Попередні формати"
+#~ msgid "Earlier formats"
+#~ msgstr "Попередні формати"
+
+#: src/components/project/templates/TemplateRow/TemplateRow.tsx
+msgid "Earlier templates"
+msgstr "Попередні шаблони"
 
 #: src/components/project/templates/projectTemplates.ts
 #~ msgid "Ends with decisions and actions"
@@ -323,12 +331,16 @@ msgstr "Багато груп одночасно"
 #~ msgstr "Позначає переломні моменти"
 
 #: src/components/project/templates/TemplateRow/TemplateRow.tsx
-msgid "More formats"
-msgstr "Більше форматів"
+#~ msgid "More formats"
+#~ msgstr "Більше форматів"
+
+#: src/components/project/templates/TemplateRow/TemplateRow.tsx
+msgid "More templates"
+msgstr "Більше шаблонів"
 
 #: src/components/project/templates/TemplateFilters/TemplateFilters.tsx
-msgid "Most used. Filter to find more."
-msgstr "Найпопулярніші. Фільтруй, щоб знайти більше."
+#~ msgid "Most used. Filter to find more."
+#~ msgstr "Найпопулярніші. Фільтруй, щоб знайти більше."
 
 #: src/components/project/templates/TemplateSetupSummary/TemplateSetupSummary.tsx
 msgid "Name box"
@@ -339,8 +351,12 @@ msgstr "Поле імені"
 #~ msgstr "Називає складні моменти"
 
 #: src/components/project/templates/TemplateChooser/TemplateChooser.tsx
-msgid "No template fits both. Clear a filter, or start blank."
-msgstr "Жоден шаблон не підходить під обидва. Зніми фільтр або почни з нуля."
+#~ msgid "No template fits both. Clear a filter, or start blank."
+#~ msgstr "Жоден шаблон не підходить під обидва. Зніми фільтр або почни з нуля."
+
+#: src/components/project/templates/TemplateChooser/TemplateChooser.tsx
+msgid "No template fits both. Clear a filter, or use Quick start."
+msgstr "Жоден шаблон не підходить під обидва. Зніми фільтр або обери «Швидкий старт»."
 
 #: src/components/project/templates/TemplateSetupSummary/TemplateSetupSummary.tsx
 #: src/components/project/templates/TemplateSetupSummary/TemplateSetupSummary.tsx
@@ -352,8 +368,8 @@ msgid "None: nothing to fill in"
 msgstr "Немає: нічого заповнювати"
 
 #: src/components/project/templates/projectTemplates.ts
-msgid "Nothing set up. Choose every setting yourself."
-msgstr "Нічого не налаштовано. Ви обираєте кожен параметр самі."
+#~ msgid "Nothing set up. Choose every setting yourself."
+#~ msgstr "Нічого не налаштовано. Ви обираєте кожен параметр самі."
 
 #: src/components/project/templates/projectTemplates.ts
 #~ msgid "Nothing to fill in before recording"
@@ -394,8 +410,8 @@ msgstr "Один запис за раз"
 #~ msgstr "Відкривається на сторінці завантаження"
 
 #: src/components/project/templates/TemplateRow/TemplateRow.tsx
-msgid "Or start from a format"
-msgstr "Або почни з формату"
+#~ msgid "Or start from a format"
+#~ msgstr "Або почни з формату"
 
 #: src/components/project/templates/projectTemplates.ts
 msgid "Parallel sessions"
@@ -404,6 +420,10 @@ msgstr "Паралельні сесії"
 #: src/components/project/templates/TemplateChooser/TemplateChooser.tsx
 msgid "Pick the closest fit and dembrane sets the project up for it, with a host script for the room. You can change every setting later."
 msgstr "Вибери найближчий варіант, і dembrane налаштує проєкт під нього, зі сценарієм для зали. Будь-яке налаштування можна змінити пізніше."
+
+#: src/components/project/templates/projectTemplates.ts
+msgid "Quick start"
+msgstr "Швидкий старт"
 
 #: src/components/project/templates/projectTemplates.ts
 #~ msgid "Reads back what was heard"
@@ -454,24 +474,32 @@ msgid "Scenario session"
 msgstr "Сесія сценаріїв"
 
 #: src/components/project/templates/TemplateRow/TemplateRow.tsx
-msgid "See all formats"
-msgstr "Переглянути всі формати"
+#~ msgid "See all formats"
+#~ msgstr "Переглянути всі формати"
+
+#: src/components/project/templates/TemplateRow/TemplateRow.tsx
+msgid "See all templates"
+msgstr "Переглянути всі шаблони"
 
 #: src/components/project/templates/TemplateSetupSummary/TemplateSetupSummary.tsx
 msgid "Session name"
 msgstr "Назва сесії"
 
 #: src/components/project/templates/TemplateFilters/TemplateFilters.tsx
-msgid "Show all"
-msgstr "Показати всі"
+#~ msgid "Show all"
+#~ msgstr "Показати всі"
 
 #: src/components/project/templates/projectTemplates.ts
 #~ msgid "Stakeholder round table"
 #~ msgstr "Круглий стіл"
 
 #: src/components/project/templates/projectTemplates.ts
-msgid "Start blank"
-msgstr "Почати з нуля"
+#~ msgid "Start blank"
+#~ msgstr "Почати з нуля"
+
+#: src/components/project/templates/TemplateRow/TemplateRow.tsx
+msgid "Start from a template"
+msgstr "Почни з шаблону"
 
 #: src/components/project/templates/FlowProgress/FlowProgress.tsx
 #~ msgid "Step {shown} of {total}"
@@ -506,8 +534,12 @@ msgstr "Основне"
 #~ msgstr "Група разом перевіряє підсумок"
 
 #: src/components/project/templates/TemplateChooser/TemplateChooser.tsx
-msgid "The templates did not load. You can still start blank and set it up yourself."
-msgstr "Шаблони не завантажилися. Ви все одно можете почати з нуля й налаштувати все самі."
+#~ msgid "The templates did not load. You can still start blank and set it up yourself."
+#~ msgstr "Шаблони не завантажилися. Ви все одно можете почати з нуля й налаштувати все самі."
+
+#: src/components/project/templates/TemplateChooser/TemplateChooser.tsx
+msgid "The templates did not load. You can still use Quick start and set the project up yourself."
+msgstr "Шаблони не завантажилися. Ти все одно можеш обрати «Швидкий старт» і налаштувати проєкт самостійно."
 
 #: src/components/project/templates/TemplateSetupSummary/TemplateSetupSummary.tsx
 msgid "Tips and best practices"

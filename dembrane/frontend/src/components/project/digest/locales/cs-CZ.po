@@ -74,8 +74,12 @@ msgstr "Změnit: {part}"
 #~ msgstr "Projdi každou část, uprav, co nesedí, a vypni, co nechceš. Nic se neuloží, dokud projekt nevytvoříš."
 
 #: src/components/project/digest/DigestConnected.tsx
-msgid "Choose a format below to continue."
-msgstr "Pokračuj výběrem formátu níže."
+#~ msgid "Choose a format below to continue."
+#~ msgstr "Pokračuj výběrem formátu níže."
+
+#: src/components/project/digest/DigestConnected.tsx
+msgid "Choose a template above to continue."
+msgstr "Pokračuj výběrem šablony výše."
 
 #: src/components/project/digest/DigestConnected.tsx
 #~ msgid "Choose a template below to continue."
@@ -429,8 +433,12 @@ msgid "Your material was long, so dembrane read its start and a condensed versio
 msgstr "Tvůj materiál byl dlouhý, takže dembrane přečetl začátek a zhuštěnou verzi. Zkontroluj, že nic důležitého nechybí."
 
 #: src/components/project/digest/DigestConnected.tsx
-msgid "Your text is in the project context: choose a format below to continue."
-msgstr "Tvůj text je v kontextu projektu: pokračuj výběrem formátu níže."
+#~ msgid "Your text is in the project context: choose a format below to continue."
+#~ msgstr "Tvůj text je v kontextu projektu: pokračuj výběrem formátu níže."
+
+#: src/components/project/digest/DigestConnected.tsx
+msgid "Your text is in the project context: choose a template above to continue."
+msgstr "Tvůj text je v kontextu projektu: pokračuj výběrem šablony výše."
 
 #: src/components/project/digest/DigestConnected.tsx
 #~ msgid "Your text is in the project context: choose a template below to continue."

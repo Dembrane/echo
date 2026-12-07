@@ -17,7 +17,10 @@ import { useSearchParams } from "react-router";
 import { z } from "zod";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
-import { initiateConversation as requestConversation } from "@/lib/api";
+import {
+	type InitiateConsentPayload,
+	initiateConversation as requestConversation,
+} from "@/lib/api";
 import { portalRecordingRefusal } from "@/lib/freeTier";
 import { testId } from "@/lib/testUtils";
 import { getVisitorId } from "@/lib/visitorId";
@@ -54,9 +57,11 @@ const autoStartedConversations = new Map<
 
 export const ParticipantInitiateForm = ({
 	project,
+	consent,
 	onRefusedChange,
 }: {
 	project: Project;
+	consent?: InitiateConsentPayload;
 	onRefusedChange?: (refused: boolean) => void;
 }) => {
 	const navigate = useI18nNavigate();
@@ -130,6 +135,7 @@ export const ParticipantInitiateForm = ({
 			});
 			initiateConversation(
 				{
+					consent,
 					email: data.email || undefined,
 					// `??` not `||`: an empty name is intentional when the project does
 					// not ask for one, and keeps the dashboard's auto-title fallback
@@ -147,7 +153,7 @@ export const ParticipantInitiateForm = ({
 				},
 			);
 		},
-		[project.id, initiateConversation, portalSource],
+		[consent, project.id, initiateConversation, portalSource],
 	);
 
 	const nothingToAsk = portalHasNothingToAsk(project);
@@ -193,6 +199,7 @@ export const ParticipantInitiateForm = ({
 				source: portalSource,
 			});
 			pending = requestConversation({
+				consent,
 				email: defaultEmail || undefined,
 				name: defaultName || t`Participant`,
 				pin: "",
@@ -223,6 +230,7 @@ export const ParticipantInitiateForm = ({
 			cancelled = true;
 		};
 	}, [
+		consent,
 		project.default_conversation_ask_for_participant_name,
 		project.id,
 		nothingToAsk,

@@ -23,7 +23,7 @@ import {
   PARTICIPANT_TOKEN_HEADER,
   ParticipantTokens,
 } from "@dembrane/conversations";
-import { reportRoutes as feedbackReportRoutes, responseRoutes } from "@dembrane/feedback";
+import { reportAttachmentRoutes, responseRoutes } from "@dembrane/feedback";
 import {
   completerConfigOf,
   embedderConfigOf,
@@ -56,10 +56,11 @@ import { reportRoutes } from "@dembrane/reports";
 import { privacyRoutes, staffRoutes } from "@dembrane/staff";
 import { statsRoutes } from "@dembrane/stats";
 import { FilesystemStorage, localStorageHandler } from "@dembrane/storage";
-import { queueSink, tenancyRoutes } from "@dembrane/tenancy";
+import { limitedAgentTicket, type ReplyEmail, supportRoutes } from "@dembrane/support";
+import { confirmOrgName, queueSink, tenancyRoutes } from "@dembrane/tenancy";
 import { trainingRoutes } from "@dembrane/training";
 import { verifyRoutes } from "@dembrane/verify";
-import { webhookRoutes } from "@dembrane/webhooks";
+import { enqueueSamMessage, webhookRoutes } from "@dembrane/webhooks";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { secureHeaders } from "hono/secure-headers";
@@ -166,6 +167,8 @@ export function buildApp(deps: Deps) {
       // The config check sets SAM_INBOX_* together, so the URL stands for all three.
       samInbox: inboxAll,
       offerMessages: deps.config.accounts.offerMessages,
+      ticketContent: deps.config.support.forwardContent,
+      supportDefaultAssigneeEmail: deps.config.support.defaultAssigneeEmail ?? null,
       reminderIntervalDays: deps.config.accounts.reminderIntervalDays,
       inviteSecret: deps.config.account.inviteHashSecret,
       demo: {
@@ -186,6 +189,7 @@ export function buildApp(deps: Deps) {
       onProjectOpened: onboarding.projectOpened,
       onProjectCreated: onboarding.projectCreated,
       participantEmail: deps.config.projects.participantEmail,
+      renameOrg: confirmOrgName,
     }),
   );
   app.route(
@@ -269,13 +273,27 @@ export function buildApp(deps: Deps) {
   app.route("/", mollieWebhookRoutes(deps));
   app.route("/", staffRoutes(deps));
   app.route("/", trainingRoutes(deps));
-  app.route(
-    "/",
-    feedbackReportRoutes({ ...deps, storage: deps.files, apiBaseUrl: deps.config.http.publicUrl }),
-  );
+  app.route("/", reportAttachmentRoutes({ ...deps, storage: deps.files }));
   app.route("/", responseRoutes(deps));
   app.route("/", pricingRoutes({ ...deps, storage: deps.files }));
   app.route("/", statsRoutes(deps));
+  // Every ticket opener and reply takes these: emails, sam's Slack note, the default assignee.
+  const supportNotices: ReplyEmail = {
+    jobs: accounts.jobs,
+    dashboardUrl: deps.config.http.dashboardUrl,
+    content: deps.config.support.forwardContent,
+    defaultAssigneeEmail: deps.config.support.defaultAssigneeEmail ?? null,
+    toSam: deps.config.samInbox.url ? (tx, m) => enqueueSamMessage(accounts.jobs, m, { tx }) : null,
+  };
+  app.route(
+    "/",
+    supportRoutes({
+      ...deps,
+      now: () => new Date(),
+      replyEmail: supportNotices,
+      storage: deps.files,
+    }),
+  );
   const conversations: ConversationsDeps = {
     db: deps.db,
     access: deps.access,
@@ -329,10 +347,16 @@ export function buildApp(deps: Deps) {
       app.all(`${store.routePath}/*`, (c) => handle(c.req.raw));
     }
   const capture = posthogCapture(deps.config.http.dashboardUrl, deps.logger);
+  const openTicket = limitedAgentTicket(deps.db, deps.limiter, supportNotices);
   app.route("/", chatRoutes({ ...deps, capture }));
   app.route(
     "/",
-    agenticRoutes({ ...deps, capture, participantEmail: deps.config.projects.participantEmail }),
+    agenticRoutes({
+      ...deps,
+      capture,
+      participantEmail: deps.config.projects.participantEmail,
+      openTicket,
+    }),
   );
   const sql = clientOf(deps.db);
   // Popcorn and Present read the deck and the map from the analysis store, and a deck
@@ -404,6 +428,7 @@ export function buildApp(deps: Deps) {
       samInbox: inboxAll
         ? { sink: deps.queue, environment: environmentName(deps.config.http.dashboardUrl) }
         : null,
+      openTicket,
     }),
   );
   app.onError(onError);

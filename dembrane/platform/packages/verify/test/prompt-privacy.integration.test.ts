@@ -84,7 +84,11 @@ run("verify prompt privacy", () => {
     ok = verifyRoutes({
       ...base,
       models: fakeModels({
-        text: "Draft for this table to correct.\n- Benches.\nIs this right?",
+        // The edit redaction call gets the spans it asks for; every other call a draft.
+        text: (prompt) =>
+          JSON.stringify(prompt).includes("You find personal details")
+            ? JSON.stringify({ spans: [{ text: NAME, kind: "name" }] })
+            : "Draft for this table to correct.\n- Benches.\nIs this right?",
         calls: calls as never,
       }),
     });
@@ -175,6 +179,40 @@ run("verify prompt privacy", () => {
     expect(written).not.toContain(EMAIL);
     expect(written).not.toContain(NAME);
     expect(written).not.toContain(SAID);
+  });
+
+  test("manual edits redact PII when anonymize_transcripts is true and keep text when false", async () => {
+    const [artifact] = await sql<{ id: string }[]>`
+      select id from conversation_artifact where conversation_id = ${conversation} limit 1`;
+    const input = `I am ${NAME}.\n\n- Mail jan@example.nl or call 06-12345678, postcode 1234 AB.`;
+    const redacted =
+      "I am <redacted_name>.\n\n- Mail <redacted_email> or call <redacted_phone>, postcode <redacted_postcode>.";
+
+    await sql`update project set anonymize_transcripts = true where id = ${project}`;
+    try {
+      const resOn = await send(ok, `/api/verify/artifact/${artifact?.id}`, "PUT", {
+        content: input,
+      });
+      expect(resOn.status).toBe(200);
+      const bodyOn = (await resOn.json()) as { content: string };
+      expect(bodyOn.content).toBe(redacted);
+      const [rowOn] = await sql<{ content: string | null }[]>`
+        select content from conversation_artifact where id = ${artifact?.id ?? ""}`;
+      expect(rowOn?.content).toBe(redacted);
+
+      await sql`update project set anonymize_transcripts = false where id = ${project}`;
+      const resOff = await send(ok, `/api/verify/artifact/${artifact?.id}`, "PUT", {
+        content: input,
+      });
+      expect(resOff.status).toBe(200);
+      const bodyOff = (await resOff.json()) as { content: string };
+      expect(bodyOff.content).toBe(input);
+      const [rowOff] = await sql<{ content: string | null }[]>`
+        select content from conversation_artifact where id = ${artifact?.id ?? ""}`;
+      expect(rowOff?.content).toBe(input);
+    } finally {
+      await sql`update project set anonymize_transcripts = false where id = ${project}`;
+    }
   });
 
   test("the logs of the whole run never held the email", () => {

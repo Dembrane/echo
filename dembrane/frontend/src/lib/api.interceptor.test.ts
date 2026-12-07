@@ -1,7 +1,12 @@
 // @vitest-environment jsdom
 import type { AxiosAdapter } from "axios";
 import { afterEach, expect, it, vi } from "vitest";
-import { api, apiNoAuth, initiateAndUploadConversationChunk } from "./api";
+import {
+	api,
+	apiNoAuth,
+	initiateAndUploadConversationChunk,
+	initiateConversation,
+} from "./api";
 
 vi.mock("@/components/common/Toaster", () => ({
 	toast: Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn() }),
@@ -52,4 +57,24 @@ it("an upload without a prefix is named after the file alone", async () => {
 	const [url, body] = post.mock.calls[0];
 	expect(url).toBe("/participant/projects/p1/conversations/initiate");
 	expect((body as { name: string }).name).toBe("sofia.mp3");
+});
+
+it("initiateConversation includes consent in the request body when provided", async () => {
+	const post = vi
+		.spyOn(apiNoAuth, "post")
+		.mockResolvedValue({ id: "c1" } as never);
+	await initiateConversation({
+		consent: { accepted: true, version: "2026-11-30" },
+		name: "Table 1",
+		pin: "",
+		projectId: "p1",
+		source: "PORTAL_AUDIO",
+		tagIdList: [],
+	});
+	expect(post).toHaveBeenCalledWith(
+		"/participant/projects/p1/conversations/initiate",
+		expect.objectContaining({
+			consent: { accepted: true, version: "2026-11-30" },
+		}),
+	);
 });

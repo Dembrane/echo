@@ -22,6 +22,10 @@ msgid "A live event"
 msgstr "Živá akce"
 
 #: src/components/project/templates/projectTemplates.ts
+msgid "A plain project. Nothing is set up for you, and you can change every setting later."
+msgstr "Jednoduchý projekt. Nic se za tebe nenastaví a každé nastavení můžeš později změnit."
+
+#: src/components/project/templates/projectTemplates.ts
 msgid "A series of sessions"
 msgstr "Série setkání"
 
@@ -46,8 +50,8 @@ msgstr "Analyzuj zvukové soubory, které už máš."
 #~ msgstr "Nejdřív se ptá na „{label}“"
 
 #: src/components/project/templates/projectTemplates.ts
-msgid "Blank project"
-msgstr "Prázdný projekt"
+#~ msgid "Blank project"
+#~ msgstr "Prázdný projekt"
 
 #: src/components/project/templates/projectTemplates.ts
 msgid "Brainstorm"
@@ -98,8 +102,12 @@ msgstr "Každý rozhovor dostane název"
 #~ msgstr "Každý stůl si ověří vlastní shrnutí"
 
 #: src/components/project/templates/TemplateRow/TemplateRow.tsx
-msgid "Earlier formats"
-msgstr "Předchozí formáty"
+#~ msgid "Earlier formats"
+#~ msgstr "Předchozí formáty"
+
+#: src/components/project/templates/TemplateRow/TemplateRow.tsx
+msgid "Earlier templates"
+msgstr "Předchozí šablony"
 
 #: src/components/project/templates/projectTemplates.ts
 #~ msgid "Ends with decisions and actions"
@@ -323,12 +331,16 @@ msgstr "Mnoho skupin najednou"
 #~ msgstr "Označí body zlomu"
 
 #: src/components/project/templates/TemplateRow/TemplateRow.tsx
-msgid "More formats"
-msgstr "Další formáty"
+#~ msgid "More formats"
+#~ msgstr "Další formáty"
+
+#: src/components/project/templates/TemplateRow/TemplateRow.tsx
+msgid "More templates"
+msgstr "Další šablony"
 
 #: src/components/project/templates/TemplateFilters/TemplateFilters.tsx
-msgid "Most used. Filter to find more."
-msgstr "Nejpoužívanější. Filtruj a najdi další."
+#~ msgid "Most used. Filter to find more."
+#~ msgstr "Nejpoužívanější. Filtruj a najdi další."
 
 #: src/components/project/templates/TemplateSetupSummary/TemplateSetupSummary.tsx
 msgid "Name box"
@@ -339,8 +351,12 @@ msgstr "Pole pro jméno"
 #~ msgstr "Pojmenuje těžké body"
 
 #: src/components/project/templates/TemplateChooser/TemplateChooser.tsx
-msgid "No template fits both. Clear a filter, or start blank."
-msgstr "Žádná šablona neodpovídá obojímu. Zruš filtr, nebo začni od nuly."
+#~ msgid "No template fits both. Clear a filter, or start blank."
+#~ msgstr "Žádná šablona neodpovídá obojímu. Zruš filtr, nebo začni od nuly."
+
+#: src/components/project/templates/TemplateChooser/TemplateChooser.tsx
+msgid "No template fits both. Clear a filter, or use Quick start."
+msgstr "Žádná šablona neodpovídá obojímu. Zruš filtr, nebo použij Rychlý start."
 
 #: src/components/project/templates/TemplateSetupSummary/TemplateSetupSummary.tsx
 #: src/components/project/templates/TemplateSetupSummary/TemplateSetupSummary.tsx
@@ -352,8 +368,8 @@ msgid "None: nothing to fill in"
 msgstr "Žádné: nic k vyplnění"
 
 #: src/components/project/templates/projectTemplates.ts
-msgid "Nothing set up. Choose every setting yourself."
-msgstr "Nic není nastaveno. Každé nastavení si zvolíte sami."
+#~ msgid "Nothing set up. Choose every setting yourself."
+#~ msgstr "Nic není nastaveno. Každé nastavení si zvolíte sami."
 
 #: src/components/project/templates/projectTemplates.ts
 #~ msgid "Nothing to fill in before recording"
@@ -394,8 +410,8 @@ msgstr "Po jedné nahrávce"
 #~ msgstr "Otevře se na stránce nahrávání souborů"
 
 #: src/components/project/templates/TemplateRow/TemplateRow.tsx
-msgid "Or start from a format"
-msgstr "Nebo začni s formátem"
+#~ msgid "Or start from a format"
+#~ msgstr "Nebo začni s formátem"
 
 #: src/components/project/templates/projectTemplates.ts
 msgid "Parallel sessions"
@@ -404,6 +420,10 @@ msgstr "Paralelní sekce"
 #: src/components/project/templates/TemplateChooser/TemplateChooser.tsx
 msgid "Pick the closest fit and dembrane sets the project up for it, with a host script for the room. You can change every setting later."
 msgstr "Vyber, co sedí nejlépe, a dembrane projekt nastaví, včetně scénáře pro sál. Každé nastavení můžeš později změnit."
+
+#: src/components/project/templates/projectTemplates.ts
+msgid "Quick start"
+msgstr "Rychlý start"
 
 #: src/components/project/templates/projectTemplates.ts
 #~ msgid "Reads back what was heard"
@@ -454,24 +474,32 @@ msgid "Scenario session"
 msgstr "Setkání nad scénáři"
 
 #: src/components/project/templates/TemplateRow/TemplateRow.tsx
-msgid "See all formats"
-msgstr "Zobrazit všechny formáty"
+#~ msgid "See all formats"
+#~ msgstr "Zobrazit všechny formáty"
+
+#: src/components/project/templates/TemplateRow/TemplateRow.tsx
+msgid "See all templates"
+msgstr "Zobrazit všechny šablony"
 
 #: src/components/project/templates/TemplateSetupSummary/TemplateSetupSummary.tsx
 msgid "Session name"
 msgstr "Název setkání"
 
 #: src/components/project/templates/TemplateFilters/TemplateFilters.tsx
-msgid "Show all"
-msgstr "Zobrazit vše"
+#~ msgid "Show all"
+#~ msgstr "Zobrazit vše"
 
 #: src/components/project/templates/projectTemplates.ts
 #~ msgid "Stakeholder round table"
 #~ msgstr "Kulatý stůl"
 
 #: src/components/project/templates/projectTemplates.ts
-msgid "Start blank"
-msgstr "Začít od nuly"
+#~ msgid "Start blank"
+#~ msgstr "Začít od nuly"
+
+#: src/components/project/templates/TemplateRow/TemplateRow.tsx
+msgid "Start from a template"
+msgstr "Začni se šablonou"
 
 #: src/components/project/templates/FlowProgress/FlowProgress.tsx
 #~ msgid "Step {shown} of {total}"
@@ -506,8 +534,12 @@ msgstr "To podstatné"
 #~ msgstr "Skupina si shrnutí ověří společně"
 
 #: src/components/project/templates/TemplateChooser/TemplateChooser.tsx
-msgid "The templates did not load. You can still start blank and set it up yourself."
-msgstr "Šablony se nenačetly. Přesto můžete začít od nuly a vše nastavit sami."
+#~ msgid "The templates did not load. You can still start blank and set it up yourself."
+#~ msgstr "Šablony se nenačetly. Přesto můžete začít od nuly a vše nastavit sami."
+
+#: src/components/project/templates/TemplateChooser/TemplateChooser.tsx
+msgid "The templates did not load. You can still use Quick start and set the project up yourself."
+msgstr "Šablony se nenačetly. Přesto můžeš použít Rychlý start a projekt si nastavit po svém."
 
 #: src/components/project/templates/TemplateSetupSummary/TemplateSetupSummary.tsx
 msgid "Tips and best practices"

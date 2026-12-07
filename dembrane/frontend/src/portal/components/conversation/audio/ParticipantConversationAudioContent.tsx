@@ -14,6 +14,11 @@ import { API_BASE_URL } from "@/config";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useLoadNotification } from "@/hooks/useLoadNotification";
 import {
+	clearParticipantToken,
+	isParticipantTokenRejection,
+	participantTokenHeaders,
+} from "@/lib/participantToken";
+import {
 	useConversationQuery,
 	useConversationRepliesQuery,
 } from "@/portal/components/conversation/queries";
@@ -78,6 +83,7 @@ export const ParticipantConversationAudioContent = () => {
 				language: iso639_1,
 			};
 		},
+		headers: participantTokenHeaders(conversationId),
 		initialMessages:
 			repliesQuery.data?.map((msg) => ({
 				content: msg.content_text ?? "",
@@ -85,6 +91,9 @@ export const ParticipantConversationAudioContent = () => {
 				role: msg.type === "assistant_reply" ? "assistant" : "user",
 			})) ?? [],
 		onError: (error) => {
+			if (isParticipantTokenRejection(error)) {
+				clearParticipantToken(conversationId);
+			}
 			console.error("onError", error);
 			removeValue();
 		},

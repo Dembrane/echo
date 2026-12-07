@@ -19,6 +19,31 @@ msgstr ""
 #~ msgstr "Введіть принаймні один із номерів: VAT, KvK або KBO."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts
+#~ msgid "error.support.only_requester"
+#~ msgstr "Лише автор цього звернення може змінювати, хто його бачить."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts
+#~ msgid "error.feedback.save_failed"
+#~ msgstr "Не вдалося надіслати ваш звіт. Спробуйте ще раз."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts
+#~ msgid "error.feedback.message_required"
+#~ msgstr "Опишіть проблему в короткому повідомленні."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts
+#~ msgid "error.feedback.too_many_attachments"
+#~ msgstr "Можна додати щонайбільше {max} знімків екрана."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts
+#~ msgid "error.feedback.message_too_long"
+#~ msgstr "Ваше повідомлення задовге. Скоротіть його та надішліть знову."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/request.ts
 msgid "error.request.field_empty"
 msgstr "Поле «{field}» не може бути порожнім. Заповніть його або видаліть."
@@ -374,9 +399,19 @@ msgid "error.workspace.handoff_accept_target_admin_only"
 msgstr "Лише адміністратори організації-отримувача можуть прийняти цю передачу."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts
+msgid "error.support.assignee_not_staff"
+msgstr "Призначити можна лише активного співробітника. Оберіть когось іншого."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts
 msgid "error.workspace.data_ownership_admin_only"
 msgstr "Лише адміністратор організації може змінювати власника даних цього робочого простору."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/share_gate.ts
+msgid "error.share_gate.needs_org_admin"
+msgstr "Лише адміністратор або власник організації може встановити або змінити назву організатора."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/organisation.ts
@@ -729,6 +764,11 @@ msgid "error.map.selection_other_snapshot"
 msgstr "Карту було оновлено після вашого вибору. Оновіть карту та зробіть вибір знову."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/demo.ts
+msgid "error.demo.organisation_deleted"
+msgstr "Організацію цього демо видалено, тому нічого не зроблено. Відновіть її та спробуйте ще раз або опублікуйте з вимкненим листом."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts
 msgid "error.offer.invoice_shares_total"
 msgstr "Частини разом становлять {total}. Вони мають становити 100%."
@@ -787,6 +827,11 @@ msgstr "Ще немає способу оплати для оновлення. �
 #: src/lib/errors/messages/room.ts
 msgid "error.room.no_labels_question"
 msgstr "Тут нема на що відповідати."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/demo.ts
+msgid "error.demo.contact_not_in_organisation"
+msgstr "Ця людина більше не в цій організації, тому демо не опубліковано. Додайте її знову або опублікуйте з вимкненим листом."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/billing.ts
@@ -999,6 +1044,11 @@ msgid "error.participant.token_invalid"
 msgstr "Це посилання не відповідає цій розмові. Відкрийте надане вам посилання знову."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/share_gate.ts
+msgid "error.share_gate.awaiting_organiser"
+msgstr "Це посилання ще не відкрите. Організатор ще налаштовує його. Спробуйте пізніше."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts
 msgid "error.workspace.logo_url_too_long"
 msgstr "Це посилання на логотип задовге. Скористайтеся коротшим посиланням."
@@ -1184,6 +1234,16 @@ msgid "error.template.quick_access_duplicate"
 msgstr "Цей шаблон уже є у швидкому доступі."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts
+msgid "error.support.ticket_changed"
+msgstr "Цей запит змінився, поки ви писали. Перевірте останні зміни та надішліть знову."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts
+msgid "error.support.only_unplaced"
+msgstr "Цей тікет уже розміщено. У робочий простір можна розмістити лише нерозміщений тікет."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/training.ts
 msgid "error.training.no_license"
 msgstr "Цей тренінг не передбачає ліцензії."
@@ -1212,6 +1272,11 @@ msgstr "Це значення неправильного типу. Переві�
 #: src/lib/errors/messages/analysis.ts
 msgid "error.analysis.revision_not_found"
 msgstr "Ця версія результату більше не існує. Оновіть сторінку, щоб побачити останню."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts
+msgid "error.support.duplicate_id"
+msgstr "Це вже надіслано."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/popcorn.ts
@@ -1419,6 +1484,11 @@ msgid "error.upload.file_not_found"
 msgstr "Не вдалося знайти цей файл. Можливо, його було вилучено."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts
+msgid "error.support.attachment_not_found"
+msgstr "Не вдалося знайти це зображення. Можливо, його видалили або у вас немає доступу."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent.ts
 msgid "error.agent.insight_not_found"
 msgstr "Не вдалося знайти цей інсайт. Можливо, його було вилучено."
@@ -1514,6 +1584,11 @@ msgid "error.template.not_found"
 msgstr "Не вдалося знайти цей шаблон. Можливо, його було видалено."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts
+msgid "error.support.ticket_not_found"
+msgstr "Ми не змогли знайти цей запит. Можливо, його видалили або ви не маєте до нього доступу."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/verify.ts
 msgid "error.verify.topic_unknown"
 msgstr "Не вдалося знайти цю тему. Поверніться назад і виберіть іншу."
@@ -1594,11 +1669,6 @@ msgid "error.pricing.reference_unavailable"
 msgstr "Не вдалося зберегти ваші відповіді. Спробуйте ще раз за мить."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts
-msgid "error.feedback.save_failed"
-msgstr "Не вдалося надіслати ваш звіт. Спробуйте ще раз."
-
-#. js-lingui-explicit-id
 #: src/lib/errors/messages/participant.ts
 msgid "error.participant.subscribe_failed"
 msgstr "Не вдалося зареєструвати всі адреси електронної пошти. Спробуйте ще раз."
@@ -1649,11 +1719,6 @@ msgid "error.participant.token_required"
 msgstr "Ми втратили зв'язок із вашою розмовою. Оновіть сторінку, щоб продовжити."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts
-msgid "error.feedback.message_required"
-msgstr "Опишіть проблему в короткому повідомленні."
-
-#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent.ts
 msgid "error.agent.insight_content_required"
 msgstr "Напишіть щось для інсайту."
@@ -1689,9 +1754,9 @@ msgid "error.member.sole_admin_leave"
 msgstr "Ви єдиний адміністратор. Призначте іншого адміністратора перед тим, як вийти."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts
-msgid "error.feedback.too_many_attachments"
-msgstr "Можна додати щонайбільше {max} знімків екрана."
+#: src/lib/errors/messages/support.ts
+msgid "error.support.too_many_attachments"
+msgstr "Можна додати щонайбільше {max} зображень."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/chat.ts
@@ -1794,6 +1859,11 @@ msgid "error.workspace.removed_from"
 msgstr "Вас видалили з цього робочого простору. Попросіть адміністратора робочого простору запросити вас знову."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/access.ts
+msgid "error.access.support_session_limited"
+msgstr "Ви тут для підтримки, тож це залишається за адміністраторами робочого простору."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/account.ts
 msgid "error.account.email_missing"
 msgstr "У вашому акаунті ще немає адреси електронної пошти. Зверніться до підтримки, щоб додати її."
@@ -1807,11 +1877,6 @@ msgstr "Поточний пароль неправильний. Перевірт
 #: src/lib/errors/messages/upload.ts
 msgid "error.upload.confirm_failed"
 msgstr "Ваш файл надійшов, але нам не вдалося його зберегти. Спробуйте знову."
-
-#. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts
-msgid "error.feedback.message_too_long"
-msgstr "Ваше повідомлення задовге. Скоротіть його та надішліть знову."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/organisation.ts

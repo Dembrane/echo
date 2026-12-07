@@ -22,6 +22,10 @@ msgid "A live event"
 msgstr "Een live-evenement"
 
 #: src/components/project/templates/projectTemplates.ts
+msgid "A plain project. Nothing is set up for you, and you can change every setting later."
+msgstr "Een gewoon project. Er is niets voor je ingesteld en je kunt elke instelling later nog aanpassen."
+
+#: src/components/project/templates/projectTemplates.ts
 msgid "A series of sessions"
 msgstr "Een reeks sessies"
 
@@ -46,8 +50,8 @@ msgstr "Analyseer audiobestanden die je al hebt."
 #~ msgstr "Vraagt eerst om “{label}”"
 
 #: src/components/project/templates/projectTemplates.ts
-msgid "Blank project"
-msgstr "Leeg project"
+#~ msgid "Blank project"
+#~ msgstr "Leeg project"
 
 #: src/components/project/templates/projectTemplates.ts
 msgid "Brainstorm"
@@ -98,8 +102,12 @@ msgstr "Elk gesprek krijgt een titel"
 #~ msgstr "Elke tafel checkt zijn eigen samenvatting"
 
 #: src/components/project/templates/TemplateRow/TemplateRow.tsx
-msgid "Earlier formats"
-msgstr "Vorige werkvormen"
+#~ msgid "Earlier formats"
+#~ msgstr "Vorige werkvormen"
+
+#: src/components/project/templates/TemplateRow/TemplateRow.tsx
+msgid "Earlier templates"
+msgstr "Vorige sjablonen"
 
 #: src/components/project/templates/projectTemplates.ts
 #~ msgid "Ends with decisions and actions"
@@ -323,12 +331,16 @@ msgstr "Veel groepen tegelijk"
 #~ msgstr "Markeert de kantelpunten"
 
 #: src/components/project/templates/TemplateRow/TemplateRow.tsx
-msgid "More formats"
-msgstr "Meer werkvormen"
+#~ msgid "More formats"
+#~ msgstr "Meer werkvormen"
+
+#: src/components/project/templates/TemplateRow/TemplateRow.tsx
+msgid "More templates"
+msgstr "Meer sjablonen"
 
 #: src/components/project/templates/TemplateFilters/TemplateFilters.tsx
-msgid "Most used. Filter to find more."
-msgstr "Meest gebruikt. Filter om meer te vinden."
+#~ msgid "Most used. Filter to find more."
+#~ msgstr "Meest gebruikt. Filter om meer te vinden."
 
 #: src/components/project/templates/TemplateSetupSummary/TemplateSetupSummary.tsx
 msgid "Name box"
@@ -339,8 +351,12 @@ msgstr "Naamveld"
 #~ msgstr "Benoemt de lastige punten"
 
 #: src/components/project/templates/TemplateChooser/TemplateChooser.tsx
-msgid "No template fits both. Clear a filter, or start blank."
-msgstr "Geen sjabloon past bij allebei. Zet een filter uit, of begin leeg."
+#~ msgid "No template fits both. Clear a filter, or start blank."
+#~ msgstr "Geen sjabloon past bij allebei. Zet een filter uit, of begin leeg."
+
+#: src/components/project/templates/TemplateChooser/TemplateChooser.tsx
+msgid "No template fits both. Clear a filter, or use Quick start."
+msgstr "Geen sjabloon past bij allebei. Zet een filter uit, of gebruik Snelstart."
 
 #: src/components/project/templates/TemplateSetupSummary/TemplateSetupSummary.tsx
 #: src/components/project/templates/TemplateSetupSummary/TemplateSetupSummary.tsx
@@ -352,8 +368,8 @@ msgid "None: nothing to fill in"
 msgstr "Geen: niets in te vullen"
 
 #: src/components/project/templates/projectTemplates.ts
-msgid "Nothing set up. Choose every setting yourself."
-msgstr "Niets ingesteld. Je kiest elke instelling zelf."
+#~ msgid "Nothing set up. Choose every setting yourself."
+#~ msgstr "Niets ingesteld. Je kiest elke instelling zelf."
 
 #: src/components/project/templates/projectTemplates.ts
 #~ msgid "Nothing to fill in before recording"
@@ -394,8 +410,8 @@ msgstr "Eén opname tegelijk"
 #~ msgstr "Opent op de uploadpagina"
 
 #: src/components/project/templates/TemplateRow/TemplateRow.tsx
-msgid "Or start from a format"
-msgstr "Of begin met een werkvorm"
+#~ msgid "Or start from a format"
+#~ msgstr "Of begin met een werkvorm"
 
 #: src/components/project/templates/projectTemplates.ts
 msgid "Parallel sessions"
@@ -404,6 +420,10 @@ msgstr "Parallelle sessies"
 #: src/components/project/templates/TemplateChooser/TemplateChooser.tsx
 msgid "Pick the closest fit and dembrane sets the project up for it, with a host script for the room. You can change every setting later."
 msgstr "Kies wat het best past en dembrane zet het project ervoor klaar, met een draaiboek voor in de zaal. Je kunt elke instelling later nog aanpassen."
+
+#: src/components/project/templates/projectTemplates.ts
+msgid "Quick start"
+msgstr "Snelstart"
 
 #: src/components/project/templates/projectTemplates.ts
 #~ msgid "Reads back what was heard"
@@ -454,24 +474,32 @@ msgid "Scenario session"
 msgstr "Scenariosessie"
 
 #: src/components/project/templates/TemplateRow/TemplateRow.tsx
-msgid "See all formats"
-msgstr "Bekijk alle werkvormen"
+#~ msgid "See all formats"
+#~ msgstr "Bekijk alle werkvormen"
+
+#: src/components/project/templates/TemplateRow/TemplateRow.tsx
+msgid "See all templates"
+msgstr "Bekijk alle sjablonen"
 
 #: src/components/project/templates/TemplateSetupSummary/TemplateSetupSummary.tsx
 msgid "Session name"
 msgstr "Sessienaam"
 
 #: src/components/project/templates/TemplateFilters/TemplateFilters.tsx
-msgid "Show all"
-msgstr "Toon alles"
+#~ msgid "Show all"
+#~ msgstr "Toon alles"
 
 #: src/components/project/templates/projectTemplates.ts
 #~ msgid "Stakeholder round table"
 #~ msgstr "Rondetafelgesprek"
 
 #: src/components/project/templates/projectTemplates.ts
-msgid "Start blank"
-msgstr "Leeg beginnen"
+#~ msgid "Start blank"
+#~ msgstr "Leeg beginnen"
+
+#: src/components/project/templates/TemplateRow/TemplateRow.tsx
+msgid "Start from a template"
+msgstr "Begin met een sjabloon"
 
 #: src/components/project/templates/FlowProgress/FlowProgress.tsx
 #~ msgid "Step {shown} of {total}"
@@ -506,8 +534,12 @@ msgstr "De basis"
 #~ msgstr "De groep checkt de samenvatting samen"
 
 #: src/components/project/templates/TemplateChooser/TemplateChooser.tsx
-msgid "The templates did not load. You can still start blank and set it up yourself."
-msgstr "De sjablonen zijn niet geladen. Je kunt nog steeds leeg beginnen en het zelf instellen."
+#~ msgid "The templates did not load. You can still start blank and set it up yourself."
+#~ msgstr "De sjablonen zijn niet geladen. Je kunt nog steeds leeg beginnen en het zelf instellen."
+
+#: src/components/project/templates/TemplateChooser/TemplateChooser.tsx
+msgid "The templates did not load. You can still use Quick start and set the project up yourself."
+msgstr "De sjablonen zijn niet geladen. Je kunt nog steeds Snelstart gebruiken en het project zelf instellen."
 
 #: src/components/project/templates/TemplateSetupSummary/TemplateSetupSummary.tsx
 msgid "Tips and best practices"

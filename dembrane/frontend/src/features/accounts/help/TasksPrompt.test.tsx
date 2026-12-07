@@ -72,6 +72,10 @@ vi.mock("@/hooks/useWorkspace", () => ({
 	useWorkspace: () => ({ workspaces: [] }),
 }));
 vi.mock("@/hooks/useV2Me", () => ({ useV2Me: () => ({ data: undefined }) }));
+vi.mock("@/features/support/api", async (original) => ({
+	...(await original<typeof import("@/features/support/api")>()),
+	useUnreadReplies: () => ({ data: 0 }),
+}));
 vi.mock("@/features/sidebar/hooks/useSidebarView", () => ({
 	useSidebarView: () => ({ params: {} }),
 }));

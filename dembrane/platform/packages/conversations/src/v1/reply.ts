@@ -1,4 +1,5 @@
 import { contextForPrompt } from "@dembrane/core";
+import { usesAcceptedText } from "@dembrane/db";
 import { isoTimestamp } from "@dembrane/legacy-shape";
 import { type Models, modelErrorShape, speechHint } from "@dembrane/llm";
 import { renderPrompt } from "@dembrane/prompts";
@@ -64,7 +65,7 @@ export const CURRENT_CONVERSATION_NAME = "this conversation";
 export const OTHER_CONVERSATION_NAME = "another group";
 
 /** The project's other conversations, as Explore may read them when cross-pollination is on. */
-async function adjacentConversations(
+export async function adjacentConversations(
   store: V1Store,
   projectId: string,
   excludeId: string,
@@ -75,6 +76,26 @@ async function adjacentConversations(
   const tagsOf = (id: string) => (tags.get(id) ?? []).filter((t): t is string => t !== null);
   const candidates: [string, number][] = [];
   for (const row of rows) {
+    if (usesAcceptedText(row)) {
+      const text = row.landscape_text?.trim();
+      if (!text) continue;
+      const c: Conv = {
+        name: OTHER_CONVERSATION_NAME,
+        tags: tagsOf(row.id),
+        transcript: text,
+      };
+      let f = formatConversation(c);
+      let tokens = countTokens(f);
+      if (!useSummaries && tokens > TARGET_TOKENS_PER_CONV) {
+        const ratio = TARGET_TOKENS_PER_CONV / tokens;
+        const chars = [...c.transcript];
+        c.transcript = `${chars.slice(0, Math.trunc(chars.length * ratio)).join("")}\n[Truncated for brevity...]`;
+        f = formatConversation(c);
+        tokens = countTokens(f);
+      }
+      candidates.push([f, tokens]);
+      continue;
+    }
     if (useSummaries) {
       if (row.summary === null) continue;
       const f = formatConversation({

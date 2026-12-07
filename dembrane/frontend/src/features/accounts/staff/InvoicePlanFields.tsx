@@ -167,7 +167,7 @@ export function InvoicePlanFields({
 							wrap="nowrap"
 							data-testid="invoice-plan-row"
 						>
-							<Stack gap={6} w={170}>
+							<Stack gap="xs" w={170}>
 								{i === 0 && (
 									<Select
 										label={t`When`}

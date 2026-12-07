@@ -19,6 +19,31 @@ msgstr ""
 #~ msgstr "Voer minimaal één van je VAT-, KvK- of KBO-nummers in."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts
+#~ msgid "error.support.only_requester"
+#~ msgstr "Alleen de persoon die dit ticket heeft ingediend, kan aanpassen wie het ziet."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts
+#~ msgid "error.feedback.save_failed"
+#~ msgstr "We konden je melding niet verzenden. Probeer het opnieuw."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts
+#~ msgid "error.feedback.message_required"
+#~ msgstr "Schrijf een kort bericht over het probleem."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts
+#~ msgid "error.feedback.too_many_attachments"
+#~ msgstr "Je kunt maximaal {max} screenshots toevoegen."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts
+#~ msgid "error.feedback.message_too_long"
+#~ msgstr "Je bericht is te lang. Maak het korter en verstuur het opnieuw."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/request.ts
 msgid "error.request.field_empty"
 msgstr "{field} kan niet leeg zijn. Vul het in of verwijder het."
@@ -374,9 +399,19 @@ msgid "error.workspace.handoff_accept_target_admin_only"
 msgstr "Alleen beheerders van de ontvangende organisatie kunnen deze overdracht accepteren."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts
+msgid "error.support.assignee_not_staff"
+msgstr "Alleen een actief teamlid kan worden toegewezen. Kies iemand anders."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts
 msgid "error.workspace.data_ownership_admin_only"
 msgstr "Alleen een organisatiebeheerder kan wijzigen wie de eigenaar is van de gegevens van deze werkruimte."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/share_gate.ts
+msgid "error.share_gate.needs_org_admin"
+msgstr "Alleen een organisatiebeheerder of eigenaar kan de naam van de organisator instellen of wijzigen."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/organisation.ts
@@ -729,6 +764,11 @@ msgid "error.map.selection_other_snapshot"
 msgstr "De kaart is bijgewerkt sinds je deze selectie maakte. Vernieuw de kaart en selecteer opnieuw."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/demo.ts
+msgid "error.demo.organisation_deleted"
+msgstr "De organisatie van deze demo is verwijderd, dus er is niets gedaan. Zet haar terug en probeer het opnieuw, of publiceer met de mail uit."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts
 msgid "error.offer.invoice_shares_total"
 msgstr "De delen tellen op tot {total}. Laat ze optellen tot 100%."
@@ -787,6 +827,11 @@ msgstr "Er is nog geen betaalmethode om bij te werken. Kies eerst een abonnement
 #: src/lib/errors/messages/room.ts
 msgid "error.room.no_labels_question"
 msgstr "Hier valt niets te beantwoorden."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/demo.ts
+msgid "error.demo.contact_not_in_organisation"
+msgstr "Ze zitten niet meer in deze organisatie, dus de demo is niet gepubliceerd. Voeg ze weer toe, of publiceer met de mail uit."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/billing.ts
@@ -999,6 +1044,11 @@ msgid "error.participant.token_invalid"
 msgstr "Deze link hoort niet bij dit gesprek. Open de link die je hebt gekregen opnieuw."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/share_gate.ts
+msgid "error.share_gate.awaiting_organiser"
+msgstr "Deze link is nog niet open. De organisator is hem nog aan het instellen. Probeer het later opnieuw."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts
 msgid "error.workspace.logo_url_too_long"
 msgstr "Deze logolink is te lang. Gebruik een kortere link."
@@ -1184,6 +1234,16 @@ msgid "error.template.quick_access_duplicate"
 msgstr "Deze sjabloon staat al in snelle toegang."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts
+msgid "error.support.ticket_changed"
+msgstr "Dit ticket is gewijzigd terwijl je aan het schrijven was. Bekijk de nieuwste versie en verstuur opnieuw."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts
+msgid "error.support.only_unplaced"
+msgstr "Dit ticket is al geplaatst. Alleen een niet-geplaatst ticket kan in een werkruimte worden geplaatst."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/training.ts
 msgid "error.training.no_license"
 msgstr "Bij deze training zit geen licentie inbegrepen."
@@ -1212,6 +1272,11 @@ msgstr "Deze waarde is niet van het juiste type. Controleer het en probeer het o
 #: src/lib/errors/messages/analysis.ts
 msgid "error.analysis.revision_not_found"
 msgstr "Deze versie van het resultaat bestaat niet meer. Vernieuw de pagina om de nieuwste te zien."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts
+msgid "error.support.duplicate_id"
+msgstr "Dit is al verstuurd."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/popcorn.ts
@@ -1419,6 +1484,11 @@ msgid "error.upload.file_not_found"
 msgstr "We konden dit bestand niet vinden. Mogelijk is het verwijderd."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts
+msgid "error.support.attachment_not_found"
+msgstr "We konden deze afbeelding niet vinden. Mogelijk is deze verwijderd of heb je geen toegang."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent.ts
 msgid "error.agent.insight_not_found"
 msgstr "We konden dit inzicht niet vinden. Mogelijk is het verwijderd."
@@ -1514,6 +1584,11 @@ msgid "error.template.not_found"
 msgstr "We konden deze template niet vinden. Mogelijk is deze verwijderd."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts
+msgid "error.support.ticket_not_found"
+msgstr "We konden dit ticket niet vinden. Het is mogelijk verwijderd of je hebt er geen toegang toe."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/verify.ts
 msgid "error.verify.topic_unknown"
 msgstr "We konden dit onderwerp niet vinden. Ga terug en kies een ander onderwerp."
@@ -1594,11 +1669,6 @@ msgid "error.pricing.reference_unavailable"
 msgstr "We konden je antwoorden op dit moment niet opslaan. Probeer het zo opnieuw."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts
-msgid "error.feedback.save_failed"
-msgstr "We konden je melding niet verzenden. Probeer het opnieuw."
-
-#. js-lingui-explicit-id
 #: src/lib/errors/messages/participant.ts
 msgid "error.participant.subscribe_failed"
 msgstr "We konden niet elk e-mailadres aanmelden. Probeer het opnieuw."
@@ -1649,11 +1719,6 @@ msgid "error.participant.token_required"
 msgstr "We zijn de verbinding met je gesprek kwijtgeraakt. Vernieuw de pagina om verder te gaan."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts
-msgid "error.feedback.message_required"
-msgstr "Schrijf een kort bericht over het probleem."
-
-#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent.ts
 msgid "error.agent.insight_content_required"
 msgstr "Schrijf iets voor het inzicht."
@@ -1689,9 +1754,9 @@ msgid "error.member.sole_admin_leave"
 msgstr "Je bent de enige beheerder. Maak iemand anders beheerder voordat je vertrekt."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts
-msgid "error.feedback.too_many_attachments"
-msgstr "Je kunt maximaal {max} screenshots toevoegen."
+#: src/lib/errors/messages/support.ts
+msgid "error.support.too_many_attachments"
+msgstr "Je kunt maximaal {max} afbeeldingen toevoegen."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/chat.ts
@@ -1794,6 +1859,11 @@ msgid "error.workspace.removed_from"
 msgstr "Je bent verwijderd uit deze werkruimte. Vraag een beheerder van de werkruimte om je opnieuw uit te nodigen."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/access.ts
+msgid "error.access.support_session_limited"
+msgstr "Je bent hier voor support, dus dit laat je aan de beheerders van de werkruimte."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/account.ts
 msgid "error.account.email_missing"
 msgstr "Er is nog geen e-mailadres gekoppeld aan je account. Neem contact op met support om er een toe te voegen."
@@ -1807,11 +1877,6 @@ msgstr "Je huidige wachtwoord klopt niet. Controleer het en probeer het opnieuw.
 #: src/lib/errors/messages/upload.ts
 msgid "error.upload.confirm_failed"
 msgstr "Je bestand is binnengekomen, maar we konden het niet opslaan. Probeer het opnieuw."
-
-#. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts
-msgid "error.feedback.message_too_long"
-msgstr "Je bericht is te lang. Maak het korter en verstuur het opnieuw."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/organisation.ts

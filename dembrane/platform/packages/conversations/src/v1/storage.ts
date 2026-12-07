@@ -1,6 +1,5 @@
 import { newId } from "@dembrane/core";
-import type { Db } from "@dembrane/db";
-import { schema } from "@dembrane/db";
+import { type Db, inRoomSql, schema, usesAcceptedText } from "@dembrane/db";
 import { and, asc, desc, eq, inArray, isNotNull, isNull, ne, sql } from "drizzle-orm";
 import { isUuid } from "../storage";
 
@@ -221,8 +220,14 @@ export function v1Store(db: Db) {
       return db
         .select({
           id: conversation.id,
-          participant_name: conversation.participant_name,
-          summary: conversation.summary,
+          participant_name: sql<
+            string | null
+          >`CASE WHEN ${conversation.landscape_status} IS NULL THEN ${conversation.participant_name} ELSE NULL END`,
+          summary: sql<
+            string | null
+          >`CASE WHEN ${conversation.landscape_status} IS NULL THEN ${conversation.summary} ELSE ${conversation.landscape_text} END`,
+          landscape_status: conversation.landscape_status,
+          landscape_text: conversation.landscape_text,
         })
         .from(conversation)
         .where(
@@ -230,6 +235,7 @@ export function v1Store(db: Db) {
             eq(conversation.project_id, projectId),
             ne(conversation.id, excludeId),
             isNull(conversation.deleted_at),
+            sql.raw(inRoomSql("conversation")),
           ),
         )
         .orderBy(asc(conversation.id))
@@ -238,6 +244,29 @@ export function v1Store(db: Db) {
 
     /** Latest chunks and replies of adjacent conversations, newest first (deep sort). */
     async adjacentContent(conversationId: string) {
+      const [conv] = await db
+        .select({
+          created_at: conversation.created_at,
+          landscape_status: conversation.landscape_status,
+          landscape_text: conversation.landscape_text,
+        })
+        .from(conversation)
+        .where(
+          and(
+            eq(conversation.id, conversationId),
+            isNull(conversation.deleted_at),
+            sql.raw(inRoomSql("conversation")),
+          ),
+        )
+        .limit(1);
+      if (!conv) return { chunks: [], replies: [] };
+      if (usesAcceptedText(conv)) {
+        const text = conv.landscape_text?.trim() ? conv.landscape_text : null;
+        return {
+          chunks: text !== null ? [{ timestamp: conv.created_at, transcript: text }] : [],
+          replies: [],
+        };
+      }
       const [chunks, replies] = await Promise.all([
         db
           .select({

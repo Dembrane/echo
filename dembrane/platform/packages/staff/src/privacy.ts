@@ -44,7 +44,10 @@ manifest.json.
 - transcripts/: the transcript of each of those conversations, one file each.
 - chats.json: the chats you started, with every message.
 - documents.json and documents/: documents you signed or were asked to sign, your signatures
-  and the signed PDFs.
+  and the signed PDFs, the support tickets you raised, and the messages you wrote on any
+  ticket. A ticket you raised includes its context (the page, browser, the pages you visited
+  just before, what you said it was about and what the assistant noted) and, when it came
+  from an older support request, that request as it was stored.
 - activity.json: the notifications sent to you and the record of actions on your account.
 - assistant.json: assistants you connected, what they remembered, and feedback and support
   requests you sent.
@@ -80,6 +83,7 @@ export async function exportPerson(d: PrivacyDeps, p: Person, exportId: string, 
   const conversations = await s.conversations([...projectIds], p.email);
   const chats = await s.chats(p.id);
   const docs = await s.documents(p);
+  const support = await s.supportTickets(p);
   const audit = await s.audit(p);
   const other = await s.other(p);
 
@@ -128,7 +132,8 @@ export async function exportPerson(d: PrivacyDeps, p: Person, exportId: string, 
   add("documents.json", {
     documents: docs.documents,
     signatures: docs.signatures.map((x) => omit(x, STORAGE_KEY_FIELDS)),
-    account_ticket_messages: docs.tickets,
+    support_tickets: support.tickets,
+    support_ticket_messages: support.publicMessages,
   });
   for (const sig of docs.signatures) {
     const pdf = await d.files.get(sig.signedPdfKey);
@@ -197,6 +202,8 @@ export async function erasurePlan(store: PrivacyStorage, p: Person) {
       memberships: counts.memberships,
       private_chats: counts.private_chats,
       connected_assistants: counts.agent_grants,
+      support_tickets: counts.support_tickets,
+      support_ticket_messages: counts.support_ticket_messages,
     },
     keeps: {
       signatures: counts.signatures,

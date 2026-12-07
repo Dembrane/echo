@@ -6,7 +6,8 @@
   "dembrane": {
     "layer": "namespace",
     "allow": {
-      "analysis": "A deck is an analysis snapshot; popcorn's shared tick helpers still live in analysis."
+      "analysis": "A deck is an analysis snapshot; popcorn's shared tick helpers still live in analysis.",
+      "projects": "Popcorn checks admitsParticipants before rendering a project's take-part QR."
     }
   },
   "exports": {
@@ -27,6 +28,7 @@
     "@dembrane/legacy-shape": "workspace:*",
     "@dembrane/llm": "workspace:*",
     "@dembrane/observability": "workspace:*",
+    "@dembrane/projects": "workspace:*",
     "@dembrane/queue": "workspace:*",
     "@dembrane/ratelimit": "workspace:*",
     "@dembrane/realtime": "workspace:*",

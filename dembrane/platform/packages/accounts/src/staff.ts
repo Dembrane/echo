@@ -8,13 +8,30 @@ import {
 } from "@dembrane/core";
 import { schema } from "@dembrane/db";
 import type { Signed } from "@dembrane/http";
+import {
+  customerAuthorNames,
+  openTicket,
+  orgTickets,
+  postMessage,
+  resolveTicket,
+  STAFF_VIEWER,
+  type Ticket,
+  type ViewerFacts,
+} from "@dembrane/support";
 import { and, eq, gt, isNull } from "drizzle-orm";
 import { assertPersonSends, staffOrg } from "./access";
 import { renderOffer } from "./annex";
 import { type BillToInput, checkBillTo } from "./bill-to";
-import { documentDetail, fileBytes, signedBytes, ticketOf } from "./customer";
+import {
+  documentDetail,
+  fileBytes,
+  type Person,
+  setSigner,
+  signedBytes,
+  visibleTicket,
+} from "./customer";
 import { type DealStage, dealMilestones, dealStage } from "./deal-stage";
-import { type AccountsDeps, type Conn, isStaffEmail, isUuid } from "./deps";
+import { type AccountsDeps, type Conn, isStaffEmail, isUuid, supportEmail } from "./deps";
 import { fieldProblems, sha256Hex, storePdf, storeRendered, writeFields } from "./documents";
 import { accountManagerPayload, documentPayload, emit, orgPayload } from "./events";
 import { customerSignUrl, invoiceWaits, staffDocumentUrl, uninvoicedOffers } from "./invoice";
@@ -116,23 +133,21 @@ export async function listAccounts(
 }
 
 /** The organisation card: everything staff and sam need about one account. */
-export async function accountCard(d: AccountsDeps, orgId: string) {
+export async function accountCard(d: AccountsDeps, who: Signed, orgId: string) {
   const org = await staffOrg(d, orgId);
-  const [docs, sigs, tasks, tickets, billing, members, usage, events] = await Promise.all([
-    store.documents(d.db, org.id),
-    store.signatures(d.db, org.id),
-    store.tasks(d.db, org.id),
-    store.tickets(d.db, org.id),
-    store.billing(d.db, org.id),
-    store.members(d.db, org.id),
-    store.usage(d.db, org.id),
-    store.events(d.db, org.id, 200),
-  ]);
+  const [docs, sigs, tasks, tickets, ticketCounts, billing, members, usage, events] =
+    await Promise.all([
+      store.documents(d.db, org.id),
+      store.signatures(d.db, org.id),
+      store.tasks(d.db, org.id),
+      orgTickets(d.db, org.id, STAFF_VIEWER(who.directusUserId), "account"),
+      store.ticketCounts(d.db, org.id),
+      store.billing(d.db, org.id),
+      store.members(d.db, org.id),
+      store.usage(d.db, org.id),
+      store.events(d.db, org.id, 200),
+    ]);
   const asked = await store.eventSubjects(d.db, org.id, "invoice.requested");
-  const messages = await store.messages(
-    d.db,
-    tickets.map((t) => t.id),
-  );
   const pricing = org.origin_pricing_configuration_id
     ? await store.pricingById(d.db, org.origin_pricing_configuration_id)
     : null;
@@ -154,6 +169,7 @@ export async function accountCard(d: AccountsDeps, orgId: string) {
         gt(schema.org_invite.expires_at, d.now().toISOString()),
       ),
     );
+  const authors = await customerAuthorNames(d.db, tickets);
   const demo = events.find((e) => e.type === "demo.seeded");
   const staffNames = await store.userNames(
     d.db,
@@ -224,7 +240,9 @@ export async function accountCard(d: AccountsDeps, orgId: string) {
         })
       : [],
     tasks: tasks.map((t) => taskView(t, docs)),
-    tickets: tickets.map((t) => ticketView(t, messages)),
+    tickets: tickets.map((t) => ticketView(t, asCard(who), authors)),
+    open_tickets: ticketCounts.open,
+    total_tickets: ticketCounts.total,
     timeline: events.map((e) => eventView(e, staffNames)),
     dembrane_signer: await defaultSigner(d),
   };
@@ -272,7 +290,7 @@ export async function enableAccount(
       detail: { stage: input.stage, previous: org.account_stage },
     });
   });
-  return accountCard(d, org.id);
+  return accountCard(d, who, org.id);
 }
 
 export async function updateAccount(
@@ -326,7 +344,7 @@ export async function updateAccount(
       detail: patch as Record<string, unknown>,
     });
   });
-  return accountCard(d, org.id);
+  return accountCard(d, who, org.id);
 }
 
 // ── documents ───────────────────────────────────────────────────────────
@@ -370,6 +388,11 @@ export interface PushOfferInput {
   readonly dembrane_signer?: DembraneSigner | null | undefined;
   /** dembrane signs the offer itself when it is sent; on a change absent keeps the draft's. */
   readonly dembrane_signs_offer?: boolean | undefined;
+  /**
+   * Who signs for the customer: named when the offer is sent, as the customer names them.
+   * On a change absent keeps the draft's, null drops it.
+   */
+  readonly customer_signer?: Person | null | undefined;
   readonly external_ref: string | null;
   readonly supersedes_id: string | null;
   /** False keeps a draft; staff send it later. */
@@ -615,8 +638,9 @@ export async function pushOffer(
    */
   ids: { document?: string; task?: string; email?: boolean } = {},
 ) {
-  // Before anything is written: a refused push changes nothing.
-  if (input.send !== false && input.notify) assertPersonSends(who);
+  // Before anything is written: a refused push changes nothing. Naming the customer's
+  // signer emails them, so on a send that is a person's to do too.
+  if (input.send !== false && (input.notify || input.customer_signer)) assertPersonSends(who);
   const org = await staffOrg(d, orgId);
   const pinned = await legalForPush({
     db: d.db,
@@ -667,6 +691,8 @@ export async function pushOffer(
       ...file,
       requiresSignature: true,
       status: "draft",
+      // Kept on the draft; the send names them, with the invitation and the email.
+      ...draftSigner(input.customer_signer),
       // A new version belongs to the same deal unless it names another.
       externalRef: input.external_ref ?? prev?.externalRef ?? null,
       createdBy: who.directusUserId,
@@ -692,6 +718,20 @@ export async function pushOffer(
     task: task ? taskView(task, await store.documents(d.db, org.id)) : null,
   };
 }
+
+/**
+ * The customer's signer as a draft keeps it: named, not yet invited (no `signerInvitedAt`),
+ * so no link exists and no code goes to them until the send names them.
+ */
+const draftSigner = (s: Person | null | undefined) => ({
+  signerEmail: s ? s.email.trim().toLowerCase() : null,
+  signerName: s?.name ?? null,
+  signerRole: s?.role ?? null,
+  signerInvitedAt: null,
+});
+
+/** Whether sending this draft names its customer signer, which emails them. */
+const namesOnSend = (doc: DocumentRow) => Boolean(doc.signerEmail && !doc.signerInvitedAt);
 
 export type UpdateOfferInput = Omit<PushOfferInput, "supersedes_id" | "send" | "currency"> & {
   /** Absent keeps the draft's. */
@@ -770,6 +810,7 @@ export async function updateOffer(
       ...offerColumns(content, pinned),
       ...file,
       externalRef: input.external_ref ?? doc.externalRef,
+      ...(input.customer_signer !== undefined && draftSigner(input.customer_signer)),
       updatedAt: d.now(),
     });
     await writeFields(tx, doc.id, rendered.fields);
@@ -804,9 +845,9 @@ async function sendOfferIn(
   notify: boolean,
   taskId?: string,
 ): Promise<string> {
-  if (notify) assertPersonSends(who);
   const now = d.now();
   const doc = (await store.document(tx, orgId, docId)) as DocumentRow;
+  if (notify || namesOnSend(doc)) assertPersonSends(who);
   // A revision drafted earlier replaces its offer now. One signed meanwhile stops the send,
   // and so does another version sent first: two live versions of one offer never exist.
   if (doc.supersedesId) {
@@ -886,6 +927,16 @@ async function sendOfferIn(
     },
     webhook: await sentPayload(d, tx, who, orgId, docId),
   });
+  // The signer staff gave is named now, as the customer would name them: invited, emailed.
+  if (namesOnSend(doc))
+    await setSigner(
+      d,
+      who,
+      (await store.org(tx, orgId)) as OrgRow,
+      docId,
+      { email: doc.signerEmail as string, name: doc.signerName ?? "", role: doc.signerRole },
+      { actor: actorOf(who), tx },
+    );
   if (notify) await tellCustomerOfOffer(d, tx, orgId, doc);
   return task.id;
 }
@@ -1205,7 +1256,7 @@ export async function sendDocument(
   if (doc.status !== "draft") throw new ConflictError("document.already_sent");
   if (doc.kind === "offer") {
     // Before the draft is drawn again: a refused send changes nothing.
-    if (notify) assertPersonSends(who);
+    if (notify || namesOnSend(doc)) assertPersonSends(who);
     await freshenDraftOffer(d, doc);
     doc = await staffDocument(d, orgId, docId);
     await d.db.transaction((tx) => sendOfferIn(d, tx, who, doc.orgId, doc.id, notify));
@@ -1276,6 +1327,24 @@ export async function voidDocument(
     "staff",
     who,
   );
+}
+
+/**
+ * Staff name who signs for the customer on an offer or a DPA still waiting, or change who
+ * it is: the same naming as the customer's (setSigner), recorded as staff's. It does not
+ * count against the organisation's own namings: that limit keeps a customer account from
+ * sending invitations in bulk, and a staff call is a person of ours, audited per call. The
+ * route refuses a staff key before this (naming emails the signer).
+ */
+export async function staffNameSigner(
+  d: AccountsDeps,
+  who: Signed,
+  orgId: string,
+  docId: string,
+  signer: Person,
+) {
+  const org = await staffOrg(d, orgId);
+  return setSigner(d, who, org, docId, signer, { actor: actorOf(who) });
 }
 
 export async function staffDocument(d: AccountsDeps, orgId: string, docId: string) {
@@ -1529,6 +1598,14 @@ export async function reviewTask(
 
 // ── questions ───────────────────────────────────────────────────────────
 
+// The card's contract has no visibility field yet, so it shows only what the customer sees.
+const asCard = (who: Signed): ViewerFacts => ({
+  ...STAFF_VIEWER(who.directusUserId),
+  staff: false,
+});
+const cardTicket = async (d: AccountsDeps, who: Signed, t: Ticket) =>
+  ticketView(t, asCard(who), await customerAuthorNames(d.db, [t]));
+
 export async function staffOpenTicket(
   d: AccountsDeps,
   who: Signed,
@@ -1536,34 +1613,39 @@ export async function staffOpenTicket(
   input: { subject: string; body: string },
 ) {
   const org = await staffOrg(d, orgId);
-  const now = d.now();
-  const id = newId();
-  await d.db.transaction(async (tx) => {
-    await store.insertTicket(tx, {
-      id,
-      orgId: org.id,
-      subject: input.subject,
-      status: "waiting_on_customer",
-      openedBy: who.directusUserId,
-      createdAt: now,
-      updatedAt: now,
-    });
-    await store.insertMessage(tx, {
-      id: newId(),
-      ticketId: id,
-      authorUserId: who.directusUserId,
-      fromStaff: true,
-      body: input.body,
-      createdAt: now,
-    });
-    await emit(d, tx, {
-      orgId: org.id,
-      actor: actorOf(who),
-      type: "ticket.opened",
-      subject: { type: "ticket", id },
-    });
-  });
-  return ticketOf(d, org.id, id);
+  return cardTicket(
+    d,
+    who,
+    await d.db.transaction(async (tx) => {
+      const opened = await openTicket(tx, {
+        orgId: org.id,
+        scope: "account",
+        kind: "request",
+        source: "staff",
+        subject: input.subject,
+        body: input.body,
+        openedBy: who.directusUserId,
+        by: "staff",
+        requesterUserId: null,
+        now: d.now().toISOString(),
+        notices: supportEmail(d),
+      });
+      await emit(d, tx, {
+        orgId: org.id,
+        actor: actorOf(who),
+        type: "ticket.opened",
+        subject: { type: "ticket", id: opened.id },
+      });
+      return opened;
+    }),
+  );
+}
+
+/** The account card answers account questions; support tickets are the inbox's. */
+async function accountQuestion(d: AccountsDeps, orgId: string, ticketId: string, who: Signed) {
+  const ticket = await visibleTicket(d, orgId, ticketId, STAFF_VIEWER(who.directusUserId));
+  if (ticket.scope !== "account") throw new NotFoundError("question.not_found");
+  return ticket;
 }
 
 export async function staffReply(
@@ -1571,49 +1653,50 @@ export async function staffReply(
   who: Signed,
   orgId: string,
   ticketId: string,
-  input: { body: string; close: boolean },
+  input: { body: string; close: boolean; id?: string | undefined },
 ) {
   const org = await staffOrg(d, orgId);
-  const ticket = isUuid(ticketId) ? await store.ticket(d.db, org.id, ticketId) : null;
-  if (!ticket) throw new NotFoundError("question.not_found");
-  const now = d.now();
-  await d.db.transaction(async (tx) => {
-    await store.insertMessage(tx, {
-      id: newId(),
-      ticketId: ticket.id,
-      authorUserId: who.directusUserId,
-      fromStaff: true,
-      body: input.body,
-      createdAt: now,
-    });
-    await store.updateTicket(tx, ticket.id, {
-      status: input.close ? "closed" : "waiting_on_customer",
-      closedAt: input.close ? now : null,
-      updatedAt: now,
-    });
-    await emit(d, tx, {
-      orgId: org.id,
-      actor: actorOf(who),
-      type: input.close ? "ticket.closed" : "ticket.replied",
-      subject: { type: "ticket", id: ticket.id },
-    });
+  const ticket = await accountQuestion(d, org.id, ticketId, who);
+  const replied = await postMessage(d.db, {
+    ticketId: ticket.id,
+    authorUserId: who.directusUserId,
+    fromStaff: true,
+    body: input.body,
+    resolve: input.close,
+    id: input.id,
+    now: d.now().toISOString(),
+    replyEmail: supportEmail(d),
+    // A replayed reply is told to nobody again.
+    onWritten: (tx) =>
+      emit(d, tx, {
+        orgId: org.id,
+        actor: actorOf(who),
+        type: input.close ? "ticket.closed" : "ticket.replied",
+        subject: { type: "ticket", id: ticket.id },
+      }),
   });
-  return ticketOf(d, org.id, ticket.id);
+  return cardTicket(d, who, replied);
 }
 
 export async function closeTicket(d: AccountsDeps, who: Signed, orgId: string, ticketId: string) {
   const org = await staffOrg(d, orgId);
-  const ticket = isUuid(ticketId) ? await store.ticket(d.db, org.id, ticketId) : null;
-  if (!ticket) throw new NotFoundError("question.not_found");
-  const now = d.now();
-  await d.db.transaction(async (tx) => {
-    await store.updateTicket(tx, ticket.id, { status: "closed", closedAt: now, updatedAt: now });
-    await emit(d, tx, {
-      orgId: org.id,
-      actor: actorOf(who),
-      type: "ticket.closed",
-      subject: { type: "ticket", id: ticket.id },
-    });
-  });
-  return ticketOf(d, org.id, ticket.id);
+  const ticket = await accountQuestion(d, org.id, ticketId, who);
+  return cardTicket(
+    d,
+    who,
+    await d.db.transaction(async (tx) => {
+      const resolved = await resolveTicket(tx, {
+        ticketId: ticket.id,
+        now: d.now().toISOString(),
+        email: { email: supportEmail(d), by: who.directusUserId },
+      });
+      await emit(d, tx, {
+        orgId: org.id,
+        actor: actorOf(who),
+        type: "ticket.closed",
+        subject: { type: "ticket", id: ticket.id },
+      });
+      return resolved;
+    }),
+  );
 }

@@ -74,8 +74,12 @@ msgstr "Змінити: {part}"
 #~ msgstr "Перевір кожну частину, зміни те, що не так, і вимкни те, що не потрібно. Нічого не зберігається, доки ти не створиш проєкт."
 
 #: src/components/project/digest/DigestConnected.tsx
-msgid "Choose a format below to continue."
-msgstr "Обери формат нижче, щоб продовжити."
+#~ msgid "Choose a format below to continue."
+#~ msgstr "Обери формат нижче, щоб продовжити."
+
+#: src/components/project/digest/DigestConnected.tsx
+msgid "Choose a template above to continue."
+msgstr "Обери шаблон вище, щоб продовжити."
 
 #: src/components/project/digest/DigestConnected.tsx
 #~ msgid "Choose a template below to continue."
@@ -429,8 +433,12 @@ msgid "Your material was long, so dembrane read its start and a condensed versio
 msgstr "Твій матеріал був довгим, тож dembrane прочитала початок і стислу версію. Перевір, чи нічого важливого не бракує."
 
 #: src/components/project/digest/DigestConnected.tsx
-msgid "Your text is in the project context: choose a format below to continue."
-msgstr "Твій текст у контексті проєкту: обери формат нижче, щоб продовжити."
+#~ msgid "Your text is in the project context: choose a format below to continue."
+#~ msgstr "Твій текст у контексті проєкту: обери формат нижче, щоб продовжити."
+
+#: src/components/project/digest/DigestConnected.tsx
+msgid "Your text is in the project context: choose a template above to continue."
+msgstr "Твій текст у контексті проєкту: обери шаблон вище, щоб продовжити."
 
 #: src/components/project/digest/DigestConnected.tsx
 #~ msgid "Your text is in the project context: choose a template below to continue."

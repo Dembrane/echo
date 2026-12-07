@@ -74,8 +74,12 @@ msgstr "Wijzig: {part}"
 #~ msgstr "Kijk elk onderdeel na, pas aan wat niet klopt en zet uit wat je niet wilt. Er wordt niets opgeslagen tot je het project aanmaakt."
 
 #: src/components/project/digest/DigestConnected.tsx
-msgid "Choose a format below to continue."
-msgstr "Kies hieronder een werkvorm om verder te gaan."
+#~ msgid "Choose a format below to continue."
+#~ msgstr "Kies hieronder een werkvorm om verder te gaan."
+
+#: src/components/project/digest/DigestConnected.tsx
+msgid "Choose a template above to continue."
+msgstr "Kies hierboven een sjabloon om verder te gaan."
 
 #: src/components/project/digest/DigestConnected.tsx
 #~ msgid "Choose a template below to continue."
@@ -429,8 +433,12 @@ msgid "Your material was long, so dembrane read its start and a condensed versio
 msgstr "Je materiaal was lang, dus dembrane las het begin en een ingekorte versie. Kijk of er niets belangrijks ontbreekt."
 
 #: src/components/project/digest/DigestConnected.tsx
-msgid "Your text is in the project context: choose a format below to continue."
-msgstr "Je tekst staat in de projectcontext: kies hieronder een werkvorm om verder te gaan."
+#~ msgid "Your text is in the project context: choose a format below to continue."
+#~ msgstr "Je tekst staat in de projectcontext: kies hieronder een werkvorm om verder te gaan."
+
+#: src/components/project/digest/DigestConnected.tsx
+msgid "Your text is in the project context: choose a template above to continue."
+msgstr "Je tekst staat in de projectcontext: kies hierboven een sjabloon om verder te gaan."
 
 #: src/components/project/digest/DigestConnected.tsx
 #~ msgid "Your text is in the project context: choose a template below to continue."

@@ -4,6 +4,7 @@ import type { Db } from "@dembrane/db";
 import type { Logger } from "@dembrane/observability";
 import type { RateLimiter } from "@dembrane/ratelimit";
 import type { ObjectStorage } from "@dembrane/storage";
+import type { ReplyEmail, TicketContent } from "@dembrane/support";
 import type { AccountsJobs } from "./sink";
 
 /** A Drizzle transaction handle; storage functions accept it or the pool. */
@@ -51,6 +52,9 @@ export interface AccountsSettings {
    * customer. Off, they are not made, so nothing sam would refuse is queued.
    */
   readonly offerMessages: boolean;
+  readonly ticketContent: TicketContent;
+  /** SUPPORT_DEFAULT_ASSIGNEE_EMAIL: new questions go to this active staff member. */
+  readonly supportDefaultAssigneeEmail?: string | null;
   readonly reminderIntervalDays: number;
   /** Signs invite links like every other invite (account.inviteHashSecret). */
   readonly inviteSecret: string;
@@ -96,3 +100,11 @@ export async function httpFetchText(url: string): Promise<string> {
   if (!res.ok) throw new Error(`GET ${url} answered ${res.status}`);
   return res.text();
 }
+
+/** How a question's emails go out, as the Support page sends them. */
+export const supportEmail = (d: AccountsDeps): ReplyEmail => ({
+  jobs: d.jobs,
+  dashboardUrl: d.settings.dashboardUrl,
+  content: d.settings.ticketContent,
+  defaultAssigneeEmail: d.settings.supportDefaultAssigneeEmail ?? null,
+});

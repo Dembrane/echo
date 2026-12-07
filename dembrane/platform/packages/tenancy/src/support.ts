@@ -1,3 +1,4 @@
+import { endSupportApprovals } from "@dembrane/access";
 import { ConflictError, newId } from "@dembrane/core";
 import { localesOfAppUsers } from "@dembrane/i18n";
 import { type Conn, iso } from "./db";
@@ -286,6 +287,8 @@ export async function grantSupportMembership(
     status = "extended";
   } else if (deleted) {
     membershipId = deleted.id;
+    // A new visit on the old row: whatever ended the last one, its approvals end here.
+    await endSupportApprovals(tx, membershipId);
     await updateMembership(tx, membershipId, {
       deleted_at: null,
       role: "admin",
@@ -374,6 +377,7 @@ export async function maybeAutoDisable(
 export async function revokeAllSupport(d: SupportDeps, tx: Conn, now: Date, workspaceId: string) {
   for (const row of await supportMemberships(tx, workspaceId)) {
     await updateMembership(tx, row.id, { deleted_at: iso(now), updated_at: iso(now) });
+    await endSupportApprovals(tx, row.id);
     await cancelPendingTasks(tx, iso(now), "revoke_staff_support", { membership_id: row.id });
     const m = await membershipById(tx, row.id);
     await recordSupportEvent(d, tx, now, {

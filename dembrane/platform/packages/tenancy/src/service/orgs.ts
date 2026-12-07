@@ -4,6 +4,7 @@ import {
   ROLE_RANK,
   resolveWorkspace,
   type WorkspaceRole,
+  workspaceReach,
 } from "@dembrane/access";
 import {
   allowanceForWorkspace,
@@ -31,7 +32,7 @@ import { orgInviteEmail } from "../emails";
 import { emailJob } from "../jobs";
 import { inviteAcceptUrl, inviteHash } from "../links";
 import { checkLogoFile, deleteLogo, isOwnedFile, saveLogo } from "../logos";
-import { derivationView, effectiveMembers, followsOrgAdmins, seatState } from "../members";
+import { effectiveMembers, followsOrgAdmins, seatState } from "../members";
 import { emit, emitToAll, staffAppUsers } from "../notify";
 import { pyInt, pyRound } from "../numbers";
 import {
@@ -53,6 +54,7 @@ import {
   partnerOrgNamesExternalOf,
   pinnedProjects,
   referralLedger,
+  releaseShareGates,
   softDeleteMembershipsInOrg,
   updateOrg,
   updateOrgMembership,
@@ -92,6 +94,21 @@ import { oneLine } from "./workspaces";
 
 const ORG_ROLES = new Set(["member", "admin", "billing", "owner"]);
 const MANAGERS = ORG_MANAGERS;
+
+/**
+ * Renames an organisation, stamps `name_confirmed_at` and opens its projects held by the
+ * pre-share gate. Shared by Org General settings and the share-gate unlock flow so future
+ * org rename side effects (such as activity logging) stay in one place.
+ */
+export async function confirmOrgName(db: Conn, orgId: string, rawName: string, now: Date) {
+  const nowIso = iso(now);
+  await updateOrg(db, orgId, {
+    name: oneLine(rawName),
+    name_confirmed_at: nowIso,
+    updated_at: nowIso,
+  });
+  await releaseShareGates(db, orgId, nowIso);
+}
 
 export function orgService(deps: TenancyDeps) {
   const { db } = deps;
@@ -156,7 +173,7 @@ export function orgService(deps: TenancyDeps) {
       ).map((m) => `${m.workspace_id}:${m.user_id}`),
     );
     for (const w of workspaces) {
-      const view = derivationView(w);
+      const view = workspaceReach(w);
       for (const uid of userIds)
         if (pairs.has(`${w.id}:${uid}`) || deriveWorkspaceRole(view, roles.get(uid) ?? null, uid))
           counts.set(uid, (counts.get(uid) ?? 0) + 1);
@@ -256,6 +273,7 @@ export function orgService(deps: TenancyDeps) {
         await insertOrg(tx, {
           id: orgId,
           name,
+          name_confirmed_at: iso(now),
           created_by: member.appUserId,
           created_at: iso(now),
           updated_at: iso(now),
@@ -319,13 +337,18 @@ export function orgService(deps: TenancyDeps) {
     ) {
       const member = requireOnboarded(who);
       const role = await requireOrgRole(orgId, member, "admin");
+      const nowDate = clock(deps);
+      const now = iso(nowDate);
       const patch: Record<string, string | null> = {};
-      if (body.name !== null) patch.name = oneLine(body.name);
       if (body.description !== null) patch.description = body.description.trim() || null;
       if (body.logo_url !== null) patch.logo_url = validLogoUrl(body.logo_url) || null;
-      if (!Object.keys(patch).length)
+      if (body.name === null && !Object.keys(patch).length)
         throw new BadRequestError("request.nothing_to_update", { message: "Nothing to update" });
-      await updateOrg(db, orgId, { ...patch, updated_at: iso(clock(deps)) });
+      // The rename and the projects it opens commit together.
+      await db.transaction(async (tx) => {
+        if (body.name !== null) await confirmOrgName(tx, orgId, body.name, nowDate);
+        if (Object.keys(patch).length) await updateOrg(tx, orgId, { ...patch, updated_at: now });
+      });
       return detail(orgId, role);
     },
 
@@ -602,12 +625,17 @@ export function orgService(deps: TenancyDeps) {
       let isMember = callerRole !== null;
       if (isMember && !isManager && (await isOrgExternalOnly(db, orgId, member.appUserId)))
         isMember = false;
+      // The caller's own rows: a guest sees only those, and a workspace held for a demo
+      // they are a direct member of (the staff member who made it) is not left out. The
+      // private-workspace rule below still applies: a plain member of the organisation
+      // gets no card for a private workspace, held or not, even with a direct row.
+      const mine = (await membershipsOfUser(db, member.appUserId)).map((m) => m.workspace_id);
       let accessible: string[] | null = null;
       if (!isMember) {
-        accessible = (await membershipsOfUser(db, member.appUserId)).map((m) => m.workspace_id);
+        accessible = mine;
         if (!accessible.length) throw new ForbiddenError("organisation.no_access");
       }
-      const rows = await orgWorkspacesForCards(db, orgId, accessible);
+      const rows = await orgWorkspacesForCards(db, orgId, accessible, mine);
       if (!rows.length) return [];
       const accounts = await billingAccountsByIds(
         db,

@@ -1,6 +1,8 @@
+import { StatusError } from "@dembrane/core";
 import { type Env, requireUser } from "@dembrane/http";
 import { p } from "@dembrane/legacy-shape";
 import { Hono } from "hono";
+import { bodyLimit } from "hono/body-limit";
 import type { AgenticRoutesDeps } from "../routes";
 import * as chats from "./chats";
 import * as convs from "./conversations";
@@ -19,9 +21,19 @@ export const dataDeps = (deps: AgenticRoutesDeps): DataDeps => ({
   logger: deps.logger,
   now: deps.now ?? (() => new Date()),
   participantEmail: deps.participantEmail ?? false,
+  openTicket: deps.openTicket,
 });
 
 const projectPath = { project_id: required(str()) };
+// As agent_insight.message_id holds them: a chat message's uuid or the agent's own step id.
+const messageId = optional(nullable(str({ max: 255 })), null);
+// Far above anything the assistant writes; past it a body is refused before it is parsed.
+const writeSize = bodyLimit({
+  maxSize: 256 * 1024,
+  onError: () => {
+    throw new StatusError(413, "request.too_large");
+  },
+});
 const kind = literal(...INSIGHT_KINDS);
 
 /**
@@ -40,7 +52,7 @@ export function dataRoutes(deps: AgenticRoutesDeps) {
     return c.json(await project.projectSettings(d, who, c.req.param("project_id")));
   });
 
-  app.post(`${A}/projects/:project_id/tags`, async (c) => {
+  app.post(`${A}/projects/:project_id/tags`, writeSize, async (c) => {
     const who = requireUser(c);
     const { body } = await p.validate(c.req, {
       path: projectPath,
@@ -127,7 +139,7 @@ export function dataRoutes(deps: AgenticRoutesDeps) {
     return c.json(await chats.chatMessages(d, who, c.req.param("chat_id"), query.limit));
   });
 
-  app.post(`${A}/projects/:project_id/support-request`, async (c) => {
+  app.post(`${A}/projects/:project_id/support-request`, writeSize, async (c) => {
     const who = requireUser(c);
     const { body } = await p.validate(c.req, {
       body: model({
@@ -135,14 +147,14 @@ export function dataRoutes(deps: AgenticRoutesDeps) {
         page_context: optional(nullable(str()), null),
         chat_id: optional(nullable(str()), null),
         app_user_id: optional(nullable(str()), null),
-        message_id: optional(nullable(str()), null),
+        message_id: messageId,
       }),
     });
     // app_user_id comes from the session (spec L-3); the body's is accepted and ignored.
     return c.json(await insights.supportRequest(d, who, c.req.param("project_id"), body.data), 201);
   });
 
-  app.post(`${A}/projects/:project_id/insight`, async (c) => {
+  app.post(`${A}/projects/:project_id/insight`, writeSize, async (c) => {
     const who = requireUser(c);
     const { body } = await p.validate(c.req, {
       body: model({
@@ -150,13 +162,13 @@ export function dataRoutes(deps: AgenticRoutesDeps) {
         content: required(str({ min: 1 })),
         suggested_capability: optional(nullable(str()), null),
         chat_id: optional(nullable(str()), null),
-        message_id: optional(nullable(str()), null),
+        message_id: messageId,
       }),
     });
     return c.json(await insights.noteInsight(d, who, c.req.param("project_id"), body.data), 201);
   });
 
-  app.patch(`${A}/insights/:insight_id`, async (c) => {
+  app.patch(`${A}/insights/:insight_id`, writeSize, async (c) => {
     const who = requireUser(c);
     const { body } = await p.validate(c.req, {
       body: model({
@@ -168,7 +180,7 @@ export function dataRoutes(deps: AgenticRoutesDeps) {
     return c.json(await insights.editInsight(d, who, c.req.param("insight_id"), body.data));
   });
 
-  app.post(`${A}/insights/:insight_id/retract`, async (c) => {
+  app.post(`${A}/insights/:insight_id/retract`, writeSize, async (c) => {
     const who = requireUser(c);
     const { body } = await p.validate(c.req, {
       body: model({ reason: required(str({ min: 1 })) }),
@@ -178,7 +190,7 @@ export function dataRoutes(deps: AgenticRoutesDeps) {
     );
   });
 
-  app.post(`${A}/insights/:insight_id/dismiss`, async (c) => {
+  app.post(`${A}/insights/:insight_id/dismiss`, writeSize, async (c) => {
     const who = requireUser(c);
     return c.json(await insights.dismissInsight(d, who, c.req.param("insight_id")));
   });
@@ -225,7 +237,7 @@ export function dataRoutes(deps: AgenticRoutesDeps) {
     return c.json(await project.methodologies(d, who, c.req.param("project_id")));
   });
 
-  app.post(`${A}/projects/:project_id/memory`, async (c) => {
+  app.post(`${A}/projects/:project_id/memory`, writeSize, async (c) => {
     const who = requireUser(c);
     const { body } = await p.validate(c.req, {
       body: model({
@@ -237,7 +249,7 @@ export function dataRoutes(deps: AgenticRoutesDeps) {
     return c.json(await memory.writeMemory(d, who, c.req.param("project_id"), body.data));
   });
 
-  app.patch(`${A}/memories/:memory_id`, async (c) => {
+  app.patch(`${A}/memories/:memory_id`, writeSize, async (c) => {
     const who = requireUser(c);
     const { body } = await p.validate(c.req, {
       body: model({ content: required(str({ min: 1 })) }),

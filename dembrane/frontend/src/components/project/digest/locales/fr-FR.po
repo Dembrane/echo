@@ -74,8 +74,12 @@ msgstr "Modifier : {part}"
 #~ msgstr "Vérifie chaque partie, corrige ce qui ne va pas et désactive ce que tu ne veux pas. Rien n'est enregistré avant que tu crées le projet."
 
 #: src/components/project/digest/DigestConnected.tsx
-msgid "Choose a format below to continue."
-msgstr "Choisis un format ci-dessous pour continuer."
+#~ msgid "Choose a format below to continue."
+#~ msgstr "Choisis un format ci-dessous pour continuer."
+
+#: src/components/project/digest/DigestConnected.tsx
+msgid "Choose a template above to continue."
+msgstr "Choisis un modèle ci-dessus pour continuer."
 
 #: src/components/project/digest/DigestConnected.tsx
 #~ msgid "Choose a template below to continue."
@@ -429,8 +433,12 @@ msgid "Your material was long, so dembrane read its start and a condensed versio
 msgstr "Ton contenu était long, dembrane en a donc lu le début et une version condensée. Vérifie que rien d'important ne manque."
 
 #: src/components/project/digest/DigestConnected.tsx
-msgid "Your text is in the project context: choose a format below to continue."
-msgstr "Ton texte est dans le contexte du projet : choisis un format ci-dessous pour continuer."
+#~ msgid "Your text is in the project context: choose a format below to continue."
+#~ msgstr "Ton texte est dans le contexte du projet : choisis un format ci-dessous pour continuer."
+
+#: src/components/project/digest/DigestConnected.tsx
+msgid "Your text is in the project context: choose a template above to continue."
+msgstr "Ton texte est dans le contexte du projet : choisis un modèle ci-dessus pour continuer."
 
 #: src/components/project/digest/DigestConnected.tsx
 #~ msgid "Your text is in the project context: choose a template below to continue."

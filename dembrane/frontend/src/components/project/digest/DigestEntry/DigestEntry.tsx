@@ -93,7 +93,8 @@ export const DigestEntry = ({
 			)}
 		>
 			{!compact && (
-				<Text size="lg" id={`${privacyId}-lead`}>
+				// A heading of its own, a peer of "Start from a template" above it.
+				<Text component="h3" size="lg" m={0} id={`${privacyId}-lead`}>
 					<Trans>
 						Have an agenda, invitation or run sheet? Drop it here and dembrane
 						sets the project up.
@@ -141,6 +142,7 @@ export const DigestEntry = ({
 				<Button
 					variant="subtle"
 					size="xs"
+					className="app-flush"
 					leftSection={
 						pasteOpen ? (
 							<CaretDownIcon size={16} aria-hidden />

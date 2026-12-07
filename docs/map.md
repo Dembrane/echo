@@ -127,4 +127,5 @@ works.
 - [The free tier in code](./users/developer-internal/free-tier.md)
 - [Local development](./users/developer-internal/local-development.md)
 - [Deployment and releases](./users/developer-internal/deployment-and-releases.md)
+- [Releasing support ticketing](./users/developer-internal/support-ticketing-release.md)
 - [Maintaining the docs](./users/developer-internal/maintaining-docs.md)

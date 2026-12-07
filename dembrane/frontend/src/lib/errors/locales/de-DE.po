@@ -19,6 +19,31 @@ msgstr ""
 #~ msgstr "Geben Sie mindestens eine Ihrer VAT-, KvK- oder KBO-Nummern ein."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts
+#~ msgid "error.support.only_requester"
+#~ msgstr "Nur die Person, die dieses Ticket erstellt hat, kann die Sichtbarkeit ändern."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts
+#~ msgid "error.feedback.save_failed"
+#~ msgstr "Wir konnten deinen Bericht nicht senden. Versuche es noch einmal."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts
+#~ msgid "error.feedback.message_required"
+#~ msgstr "Schreibe eine kurze Nachricht über das Problem."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts
+#~ msgid "error.feedback.too_many_attachments"
+#~ msgstr "Du kannst höchstens {max} Screenshots hinzufügen."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/feedback.ts
+#~ msgid "error.feedback.message_too_long"
+#~ msgstr "Deine Nachricht ist zu lang. Kürze sie und sende sie erneut ab."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/request.ts
 msgid "error.request.field_empty"
 msgstr "{field} darf nicht leer sein. Fülle es aus oder entferne es."
@@ -374,9 +399,19 @@ msgid "error.workspace.handoff_accept_target_admin_only"
 msgstr "Nur Administratoren der empfangenden Organisation können diese Übergabe annehmen."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts
+msgid "error.support.assignee_not_staff"
+msgstr "Nur ein aktives Teammitglied kann zugewiesen werden. Bitte wählen Sie jemand anderen aus."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts
 msgid "error.workspace.data_ownership_admin_only"
 msgstr "Nur ein Organisations-Administrator kann ändern, wem die Daten dieses Arbeitsbereichs gehören."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/share_gate.ts
+msgid "error.share_gate.needs_org_admin"
+msgstr "Nur ein Organisationsadministrator oder Eigentümer kann den Namen des Veranstalters festlegen oder ändern."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/organisation.ts
@@ -729,6 +764,11 @@ msgid "error.map.selection_other_snapshot"
 msgstr "Die Map wurde seit deiner Auswahl aktualisiert. Lade die Map neu und wähle erneut aus."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/demo.ts
+msgid "error.demo.organisation_deleted"
+msgstr "Die Organisation dieser Demo wurde gelöscht, daher ist nichts passiert. Stelle sie wieder her und versuche es erneut, oder veröffentliche mit ausgeschalteter E-Mail."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts
 msgid "error.offer.invoice_shares_total"
 msgstr "Die Teile ergeben {total}. Sie müssen 100% ergeben."
@@ -787,6 +827,11 @@ msgstr "Es gibt noch keine Zahlungsmethode zum Aktualisieren. Wähle zuerst eine
 #: src/lib/errors/messages/room.ts
 msgid "error.room.no_labels_question"
 msgstr "Hier gibt es nichts zu beantworten."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/demo.ts
+msgid "error.demo.contact_not_in_organisation"
+msgstr "Diese Person ist nicht mehr in dieser Organisation, daher wurde die Demo nicht veröffentlicht. Füge sie wieder hinzu oder veröffentliche mit ausgeschalteter E-Mail."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/billing.ts
@@ -999,6 +1044,11 @@ msgid "error.participant.token_invalid"
 msgstr "Dieser Link passt nicht zu diesem Gespräch. Öffne den Link, den du erhalten hast, erneut."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/share_gate.ts
+msgid "error.share_gate.awaiting_organiser"
+msgstr "Dieser Link ist noch nicht geöffnet. Die Organisator*innen richten ihn noch ein. Bitte versuchen Sie es später erneut."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts
 msgid "error.workspace.logo_url_too_long"
 msgstr "Dieser Logo-Link ist zu lang. Verwende einen kürzeren Link."
@@ -1184,6 +1234,16 @@ msgid "error.template.quick_access_duplicate"
 msgstr "Diese Vorlage befindet sich bereits im Schnellzugriff."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts
+msgid "error.support.ticket_changed"
+msgstr "Dieses Ticket wurde geändert, während Sie geschrieben haben. Prüfen Sie den aktuellen Stand und senden Sie es dann erneut."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts
+msgid "error.support.only_unplaced"
+msgstr "Dieses Ticket ist bereits zugewiesen. Nur ein nicht zugewiesenes Ticket kann in einem Arbeitsbereich platziert werden."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/training.ts
 msgid "error.training.no_license"
 msgstr "Diese Schulung beinhaltet keine Lizenz."
@@ -1212,6 +1272,11 @@ msgstr "Dieser Wert hat nicht das richtige Format. Überprüfe ihn und versuche 
 #: src/lib/errors/messages/analysis.ts
 msgid "error.analysis.revision_not_found"
 msgstr "Diese Version des Ergebnisses existiert nicht mehr. Lade die Seite neu, um die neueste Version zu sehen."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts
+msgid "error.support.duplicate_id"
+msgstr "Dies wurde bereits gesendet."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/popcorn.ts
@@ -1419,6 +1484,11 @@ msgid "error.upload.file_not_found"
 msgstr "Diese Datei konnte nicht gefunden werden. Sie wurde möglicherweise entfernt."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts
+msgid "error.support.attachment_not_found"
+msgstr "Wir konnten dieses Bild nicht finden. Es wurde möglicherweise entfernt oder Sie haben keinen Zugriff darauf."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent.ts
 msgid "error.agent.insight_not_found"
 msgstr "Diese Erkenntnis konnte nicht gefunden werden. Sie wurde möglicherweise entfernt."
@@ -1514,6 +1584,11 @@ msgid "error.template.not_found"
 msgstr "Wir konnten diese Vorlage nicht finden. Sie wurde möglicherweise gelöscht."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/support.ts
+msgid "error.support.ticket_not_found"
+msgstr "Wir konnten dieses Ticket nicht finden. Möglicherweise wurde es entfernt oder Sie haben keinen Zugriff darauf."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/verify.ts
 msgid "error.verify.topic_unknown"
 msgstr "Wir konnten dieses Thema nicht finden. Gehe zurück und wähle ein anderes aus."
@@ -1594,11 +1669,6 @@ msgid "error.pricing.reference_unavailable"
 msgstr "Wir konnten deine Antworten gerade nicht speichern. Versuche es gleich noch einmal."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts
-msgid "error.feedback.save_failed"
-msgstr "Wir konnten deinen Bericht nicht senden. Versuche es noch einmal."
-
-#. js-lingui-explicit-id
 #: src/lib/errors/messages/participant.ts
 msgid "error.participant.subscribe_failed"
 msgstr "Wir konnten nicht jede E-Mail-Adresse anmelden. Versuche es noch einmal."
@@ -1649,11 +1719,6 @@ msgid "error.participant.token_required"
 msgstr "Wir haben die Verbindung zu deinem Gespräch verloren. Lade die Seite neu, um fortzufahren."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts
-msgid "error.feedback.message_required"
-msgstr "Schreibe eine kurze Nachricht über das Problem."
-
-#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent.ts
 msgid "error.agent.insight_content_required"
 msgstr "Schreibe etwas für die Erkenntnis."
@@ -1689,9 +1754,9 @@ msgid "error.member.sole_admin_leave"
 msgstr "Du bist der einzige Administrator. Ernenne jemand anderen zum Administrator, bevor du die Organisation verlässt."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts
-msgid "error.feedback.too_many_attachments"
-msgstr "Du kannst höchstens {max} Screenshots hinzufügen."
+#: src/lib/errors/messages/support.ts
+msgid "error.support.too_many_attachments"
+msgstr "Sie können maximal {max} Bilder hinzufügen."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/chat.ts
@@ -1794,6 +1859,11 @@ msgid "error.workspace.removed_from"
 msgstr "Du wurdest aus diesem Arbeitsbereich entfernt. Bitte einen Arbeitsbereich-Administrator, dich erneut einzuladen."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/access.ts
+msgid "error.access.support_session_limited"
+msgstr "Du bist für den Support hier, deshalb bleibt das den Admins des Workspace überlassen."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/account.ts
 msgid "error.account.email_missing"
 msgstr "Für dein Konto ist noch keine E-Mail-Adresse hinterlegt. Kontaktiere den Support, um eine hinzuzufügen."
@@ -1807,11 +1877,6 @@ msgstr "Dein aktuelles Passwort ist nicht korrekt. Prüfe es und versuche es ern
 #: src/lib/errors/messages/upload.ts
 msgid "error.upload.confirm_failed"
 msgstr "Deine Datei ist angekommen, konnte aber nicht gespeichert werden. Versuche es erneut."
-
-#. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts
-msgid "error.feedback.message_too_long"
-msgstr "Deine Nachricht ist zu lang. Kürze sie und sende sie erneut ab."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/organisation.ts

@@ -22,6 +22,10 @@ msgid "A live event"
 msgstr "Un evento en directo"
 
 #: src/components/project/templates/projectTemplates.ts
+msgid "A plain project. Nothing is set up for you, and you can change every setting later."
+msgstr "Un proyecto sencillo. No se configura nada por ti y puedes cambiar cada ajuste más adelante."
+
+#: src/components/project/templates/projectTemplates.ts
 msgid "A series of sessions"
 msgstr "Una serie de sesiones"
 
@@ -46,8 +50,8 @@ msgstr "Analiza archivos de audio que ya tienes."
 #~ msgstr "Pide primero «{label}»"
 
 #: src/components/project/templates/projectTemplates.ts
-msgid "Blank project"
-msgstr "Proyecto en blanco"
+#~ msgid "Blank project"
+#~ msgstr "Proyecto en blanco"
 
 #: src/components/project/templates/projectTemplates.ts
 msgid "Brainstorm"
@@ -98,8 +102,12 @@ msgstr "Cada conversación recibe un título"
 #~ msgstr "Cada mesa revisa su propio resumen"
 
 #: src/components/project/templates/TemplateRow/TemplateRow.tsx
-msgid "Earlier formats"
-msgstr "Formatos anteriores"
+#~ msgid "Earlier formats"
+#~ msgstr "Formatos anteriores"
+
+#: src/components/project/templates/TemplateRow/TemplateRow.tsx
+msgid "Earlier templates"
+msgstr "Plantillas anteriores"
 
 #: src/components/project/templates/projectTemplates.ts
 #~ msgid "Ends with decisions and actions"
@@ -323,12 +331,16 @@ msgstr "Muchos grupos a la vez"
 #~ msgstr "Señala los puntos de inflexión"
 
 #: src/components/project/templates/TemplateRow/TemplateRow.tsx
-msgid "More formats"
-msgstr "Más formatos"
+#~ msgid "More formats"
+#~ msgstr "Más formatos"
+
+#: src/components/project/templates/TemplateRow/TemplateRow.tsx
+msgid "More templates"
+msgstr "Más plantillas"
 
 #: src/components/project/templates/TemplateFilters/TemplateFilters.tsx
-msgid "Most used. Filter to find more."
-msgstr "Los más usados. Filtra para encontrar más."
+#~ msgid "Most used. Filter to find more."
+#~ msgstr "Los más usados. Filtra para encontrar más."
 
 #: src/components/project/templates/TemplateSetupSummary/TemplateSetupSummary.tsx
 msgid "Name box"
@@ -339,8 +351,12 @@ msgstr "Campo del nombre"
 #~ msgstr "Nombra los puntos difíciles"
 
 #: src/components/project/templates/TemplateChooser/TemplateChooser.tsx
-msgid "No template fits both. Clear a filter, or start blank."
-msgstr "Ninguna plantilla encaja con ambos. Quita un filtro o empieza en blanco."
+#~ msgid "No template fits both. Clear a filter, or start blank."
+#~ msgstr "Ninguna plantilla encaja con ambos. Quita un filtro o empieza en blanco."
+
+#: src/components/project/templates/TemplateChooser/TemplateChooser.tsx
+msgid "No template fits both. Clear a filter, or use Quick start."
+msgstr "Ninguna plantilla encaja con ambos. Quita un filtro o usa Inicio rápido."
 
 #: src/components/project/templates/TemplateSetupSummary/TemplateSetupSummary.tsx
 #: src/components/project/templates/TemplateSetupSummary/TemplateSetupSummary.tsx
@@ -352,8 +368,8 @@ msgid "None: nothing to fill in"
 msgstr "Ninguno: nada que rellenar"
 
 #: src/components/project/templates/projectTemplates.ts
-msgid "Nothing set up. Choose every setting yourself."
-msgstr "Nada configurado. Eliges tú cada ajuste."
+#~ msgid "Nothing set up. Choose every setting yourself."
+#~ msgstr "Nada configurado. Eliges tú cada ajuste."
 
 #: src/components/project/templates/projectTemplates.ts
 #~ msgid "Nothing to fill in before recording"
@@ -394,8 +410,8 @@ msgstr "Una grabación a la vez"
 #~ msgstr "Se abre en la página de subida"
 
 #: src/components/project/templates/TemplateRow/TemplateRow.tsx
-msgid "Or start from a format"
-msgstr "O empieza con un formato"
+#~ msgid "Or start from a format"
+#~ msgstr "O empieza con un formato"
 
 #: src/components/project/templates/projectTemplates.ts
 msgid "Parallel sessions"
@@ -404,6 +420,10 @@ msgstr "Sesiones paralelas"
 #: src/components/project/templates/TemplateChooser/TemplateChooser.tsx
 msgid "Pick the closest fit and dembrane sets the project up for it, with a host script for the room. You can change every setting later."
 msgstr "Elige lo que mejor encaje y dembrane prepara el proyecto, con un guion para la sala. Puedes cambiar cada ajuste más tarde."
+
+#: src/components/project/templates/projectTemplates.ts
+msgid "Quick start"
+msgstr "Inicio rápido"
 
 #: src/components/project/templates/projectTemplates.ts
 #~ msgid "Reads back what was heard"
@@ -454,24 +474,32 @@ msgid "Scenario session"
 msgstr "Sesión de escenarios"
 
 #: src/components/project/templates/TemplateRow/TemplateRow.tsx
-msgid "See all formats"
-msgstr "Ver todos los formatos"
+#~ msgid "See all formats"
+#~ msgstr "Ver todos los formatos"
+
+#: src/components/project/templates/TemplateRow/TemplateRow.tsx
+msgid "See all templates"
+msgstr "Ver todas las plantillas"
 
 #: src/components/project/templates/TemplateSetupSummary/TemplateSetupSummary.tsx
 msgid "Session name"
 msgstr "Nombre de la sesión"
 
 #: src/components/project/templates/TemplateFilters/TemplateFilters.tsx
-msgid "Show all"
-msgstr "Mostrar todo"
+#~ msgid "Show all"
+#~ msgstr "Mostrar todo"
 
 #: src/components/project/templates/projectTemplates.ts
 #~ msgid "Stakeholder round table"
 #~ msgstr "Mesa redonda"
 
 #: src/components/project/templates/projectTemplates.ts
-msgid "Start blank"
-msgstr "Empezar en blanco"
+#~ msgid "Start blank"
+#~ msgstr "Empezar en blanco"
+
+#: src/components/project/templates/TemplateRow/TemplateRow.tsx
+msgid "Start from a template"
+msgstr "Empieza con una plantilla"
 
 #: src/components/project/templates/FlowProgress/FlowProgress.tsx
 #~ msgid "Step {shown} of {total}"
@@ -506,8 +534,12 @@ msgstr "Lo esencial"
 #~ msgstr "El grupo revisa el resumen en conjunto"
 
 #: src/components/project/templates/TemplateChooser/TemplateChooser.tsx
-msgid "The templates did not load. You can still start blank and set it up yourself."
-msgstr "Las plantillas no se han cargado. Aun así puedes empezar en blanco y configurarlo tú."
+#~ msgid "The templates did not load. You can still start blank and set it up yourself."
+#~ msgstr "Las plantillas no se han cargado. Aun así puedes empezar en blanco y configurarlo tú."
+
+#: src/components/project/templates/TemplateChooser/TemplateChooser.tsx
+msgid "The templates did not load. You can still use Quick start and set the project up yourself."
+msgstr "Las plantillas no se han cargado. Aun así puedes usar Inicio rápido y configurar el proyecto por tu cuenta."
 
 #: src/components/project/templates/TemplateSetupSummary/TemplateSetupSummary.tsx
 msgid "Tips and best practices"
