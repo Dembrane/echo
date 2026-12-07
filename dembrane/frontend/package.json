@@ -118,7 +118,7 @@
     "@lingui/format-po": "^5.3.3",
     "@lingui/swc-plugin": "^5.5.1",
     "@lingui/vite-plugin": "^5.3.3",
-    "@playwright/test": "^1.61.0",
+    "@playwright/test": "^1.65.1",
     "@tailwindcss/typography": "^0.5.16",
     "@testing-library/react": "^16.3.2",
     "@types/d3-array": "^3.2.2",
