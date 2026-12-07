@@ -379,6 +379,58 @@ describe("AgenticChatPanel, tool groups and the live indicator", () => {
 		expect(group.textContent).toContain("Worked through 3 steps");
 	});
 
+	it("links a logged support request to its ticket, alone or among other steps", async () => {
+		const logged = {
+			...toolEvent(3, "end", "call-s", "reachOutToDembraneSupport"),
+			payload: {
+				data: {
+					output: {
+						kwargs: {
+							content: JSON.stringify({
+								sent: true,
+								ticket_number: 12,
+								ticket_url: "/support/t1",
+							}),
+						},
+					},
+				},
+				name: "reachOutToDembraneSupport",
+				run_id: "call-s",
+			},
+		};
+		const asked = messageEvent(1, "user", "the export is broken");
+		const answered = messageEvent(9, "assistant", "logged it.");
+		const start = toolEvent(2, "start", "call-s", "reachOutToDembraneSupport");
+		runState.events = [asked, start, logged, answered];
+		runState.status = "completed";
+		renderPanel();
+		const link = await screen.findByRole("link", {
+			name: "Logged as ticket #12",
+		});
+		expect(link.getAttribute("href")).toMatch(/\/support\/t1$/);
+		cleanup();
+
+		runState.events = [
+			asked,
+			toolEvent(4, "start", "call-a"),
+			toolEvent(5, "end", "call-a"),
+			start,
+			logged,
+			answered,
+		];
+		renderPanel();
+		const collapsed = await screen.findByRole("link", {
+			name: "Logged as ticket #12",
+		});
+		expect(collapsed.getAttribute("href")).toMatch(/\/support\/t1$/);
+		fireEvent.click(screen.getByRole("button", { name: "Show steps" }));
+		await waitFor(() =>
+			expect(
+				screen.getAllByRole("link", { name: "Logged as ticket #12" }),
+			).toHaveLength(1),
+		);
+	});
+
 	it("still shows a group as running while one of its own steps is running", async () => {
 		// The other direction: a group must not go quiet when a step really is in
 		// progress. This is what #938 was originally protecting.

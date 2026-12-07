@@ -1151,6 +1151,19 @@ export const conversation = pgTable(
     recording_started_at: timestamp({ withTimezone: true, mode: "string" }),
     // When a live recording first got the AI budget stop; its grace runs from here.
     ai_stopped_at: timestamp({ withTimezone: true, mode: "string" }),
+    // Landscape gate: null landscape_status means a legacy or ungated conversation.
+    landscape_status: varchar({ length: 16 }),
+    landscape_review: varchar({ length: 16 }),
+    landscape_text: text(),
+    landscape_text_hash: varchar({ length: 64 }),
+    landscape_consent_version: varchar({ length: 32 }),
+    landscape_decided_at: timestamp({ withTimezone: true, mode: "string" }),
+    landscape_moderation: jsonb(),
+    landscape_entered_at: timestamp({ withTimezone: true, mode: "string" }),
+    // Recording consent provenance stamped by the server at conversation initiate.
+    consent_accepted_at: timestamp({ withTimezone: true, mode: "string" }),
+    consent_version: varchar({ length: 32 }),
+    consent_basis: varchar({ length: 32 }),
   },
   (table): PgTableExtraConfigValue[] => [
     foreignKey({
@@ -1158,6 +1171,18 @@ export const conversation = pgTable(
       foreignColumns: [project.id],
       name: "conversation_project_id_foreign",
     }).onDelete("cascade"),
+    check(
+      "conversation_landscape_status",
+      sql`${table.landscape_status} in ('pending', 'accepted', 'rejected')`,
+    ),
+    check(
+      "conversation_landscape_review",
+      sql`${table.landscape_review} in ('auto_approved', 'held', 'host_approved', 'host_rejected')`,
+    ),
+    check(
+      "conversation_landscape_entry",
+      sql`${table.landscape_entered_at} is null or (coalesce(${table.landscape_status}, '') = 'accepted' and coalesce(${table.landscape_review}, '') in ('auto_approved', 'host_approved') and ${table.landscape_text} is not null)`,
+    ),
   ],
 );
 
@@ -2069,6 +2094,8 @@ export const org = pgTable(
     // Customer accounts: null for organisations dembrane does not manage as an account.
     account_stage: varchar({ length: 32 }),
     origin_pricing_configuration_id: uuid(),
+    /** When an admin confirmed the organisation name shown to participants; null for unconfirmed defaults. */
+    name_confirmed_at: timestamp({ withTimezone: true, mode: "string" }),
   },
   (table): PgTableExtraConfigValue[] => [
     foreignKey({
@@ -2780,6 +2807,8 @@ export const project = pgTable(
      */
     template_key: varchar({ length: 64 }),
     template_version: integer(),
+    /** Held true until an unconfirmed organisation confirms its host name via the share gate. */
+    is_share_gate_pending: boolean().default(false).notNull(),
   },
   (table): PgTableExtraConfigValue[] => [
     foreignKey({
@@ -3063,6 +3092,7 @@ export const training_license = pgTable(
   ],
 );
 
+// Legacy: support_ticket replaced it; the next release's contract migration drops it.
 export const support_request = pgTable("support_request", {
   created_at: timestamp({ withTimezone: true, mode: "string" }),
   directus_user_id: varchar({ length: 255 }).default(sql`NULL`),
@@ -3582,3 +3612,4 @@ export * from "./accounts";
 export * from "./auth";
 export * from "./platform";
 export * from "./staff";
+export * from "./support";

@@ -10,6 +10,7 @@ export const ORG_POLICIES = [
   "account:billing",
   "account:tasks",
   "account:support",
+  "org:manage",
 ] as const;
 
 export type OrgPolicy = (typeof ORG_POLICIES)[number];
@@ -17,13 +18,21 @@ export type OrgPolicy = (typeof ORG_POLICIES)[number];
 export const ORG_ROLES = ["member", "billing", "admin", "owner"] as const;
 export type OrgRole = (typeof ORG_ROLES)[number];
 
-const ACCOUNT: ReadonlySet<OrgPolicy> = new Set(ORG_POLICIES);
+const ACCOUNT: ReadonlySet<OrgPolicy> = new Set([
+  "account:read",
+  "account:sign",
+  "account:billing",
+  "account:tasks",
+  "account:support",
+]);
+
+const ACCOUNT_AND_MANAGE: ReadonlySet<OrgPolicy> = new Set([...ACCOUNT, "org:manage"]);
 
 export const ORG_ROLE_POLICIES: Record<OrgRole, ReadonlySet<OrgPolicy>> = {
   member: new Set(),
   billing: ACCOUNT,
-  admin: ACCOUNT,
-  owner: ACCOUNT,
+  admin: ACCOUNT_AND_MANAGE,
+  owner: ACCOUNT_AND_MANAGE,
 };
 
 /**

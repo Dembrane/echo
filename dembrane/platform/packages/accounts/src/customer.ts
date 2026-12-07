@@ -1,3 +1,4 @@
+import { orgRoleHas } from "@dembrane/access";
 import { sendEmail } from "@dembrane/account";
 import {
   ConflictError,
@@ -7,7 +8,19 @@ import {
   ValidationError,
 } from "@dembrane/core";
 import type { Signed } from "@dembrane/http";
+import { fieldErrors } from "@dembrane/http/zod";
 import { localeOfEmail, resolveLocale, translator } from "@dembrane/i18n";
+import {
+  canSee,
+  getTicketUnchecked,
+  openTicket as openSupportTicket,
+  orgTickets,
+  postMessage,
+  type Ticket,
+  ticketSlackLine,
+  ticketWebhookTicket,
+  type ViewerFacts,
+} from "@dembrane/support";
 import {
   ACCOUNT_ROLES,
   assertMayNameSigner,
@@ -21,10 +34,10 @@ import {
 } from "./access";
 import { checkBilling, countryCodeOf, countryName, type Delivery } from "./billing-rules";
 import { customerEmailFor } from "./customer-email";
-import type { AccountsDeps, Tx } from "./deps";
-import { billingPayload, emit, orgPayload, taskPayload, ticketPayload } from "./events";
+import { type AccountsDeps, type Conn, isUuid, supportEmail, type Tx } from "./deps";
+import { type Actor, billingPayload, emit, orgPayload, taskPayload } from "./events";
 import { signerInviteUrl } from "./invite";
-import { customerSignUrl, requestInvoices, staffDocumentUrl } from "./invoice";
+import { customerSignUrl, requestInvoices, staffAccountUrl, staffDocumentUrl } from "./invoice";
 import { legalTextPage } from "./legal/page";
 import type { PricedLine } from "./money";
 import type { OfferContent } from "./offer";
@@ -35,7 +48,6 @@ import { awaitingSlots, customerSlot, fieldsOf, type Slot, slotsOf } from "./sig
 import { type BillingRow, type DocumentRow, store } from "./storage";
 import { isTaskCode } from "./task-text";
 import { settleTask } from "./tasks";
-import { fieldErrors } from "./validate";
 import {
   billingView,
   confirmationText,
@@ -59,12 +71,14 @@ import {
 export async function accountPage(d: AccountsDeps, who: Signed, orgId: string) {
   const { org, via, role } = await roomOrg(d, who, orgId);
   const room = via === "room";
+  // Questions follow account:support, as their own routes do, not the page's account:read.
+  const support = !room && orgRoleHas(role, "account:support");
   const mayNameSigner = bringsInNewPeople(role);
-  const [allDocs, sigs, allTasks, allTickets, billing, reminded] = await Promise.all([
+  const [allDocs, sigs, allTasks, tickets, billing, reminded] = await Promise.all([
     store.documents(d.db, org.id),
     store.signatures(d.db, org.id),
     store.tasks(d.db, org.id),
-    room ? [] : store.tickets(d.db, org.id),
+    support ? orgTickets(d.db, org.id, asCustomer(who, org.id), "account") : [],
     room ? null : store.billing(d.db, org.id),
     store.lastReminders(d.db, org.id),
   ]);
@@ -74,11 +88,6 @@ export async function accountPage(d: AccountsDeps, who: Signed, orgId: string) {
         (t) => t.kind !== "billing_details" && docs.some((x) => x.id === t.documentId),
       )
     : allTasks;
-  const tickets = room ? [] : allTickets;
-  const messages = await store.messages(
-    d.db,
-    tickets.map((t) => t.id),
-  );
   const pricing =
     !room && org.origin_pricing_configuration_id
       ? await store.pricingById(d.db, org.origin_pricing_configuration_id)
@@ -105,7 +114,7 @@ export async function accountPage(d: AccountsDeps, who: Signed, orgId: string) {
         ),
       ),
     billing: billingView(billing),
-    tickets: tickets.map((t) => ticketView(t, messages)),
+    tickets: tickets.map((t) => ticketView(t, asCustomer(who, org.id))),
     needs_form_reference: pricing?.reference ?? null,
   };
 }
@@ -365,23 +374,63 @@ export async function nameSigner(
   who: Signed,
   orgId: string,
   docId: string,
-  signer: { name: string; email: string; role: string | null },
+  signer: Person,
 ) {
   const { org, role } = await customerOrgAs(d, who, orgId, "account:sign");
   // Before anything else, so a refusal costs none of the organisation's namings.
   assertMayNameSigner(role);
-  const doc = await store.document(d.db, org.id, docId);
-  if (!doc || doc.status === "draft") throw new NotFoundError("document.not_found");
-  if (!doc.requiresSignature || !["sent", "viewed"].includes(doc.status))
-    throw new ConflictError("document.not_awaiting_signature");
-  await d.limiter.check(SIGNER_LIMIT, org.id);
+  return setSigner(d, who, org, docId, signer, {
+    actor: { kind: "customer", userId: who.directusUserId },
+    counted: true,
+  });
+}
+
+/**
+ * Names who signs a document that waits for a signature, or changes who it is: the one
+ * function behind every way a signer is named (the customer's route, their answer to "who
+ * signs", the staff route, an offer sent with its signer). Whoever calls it has decided
+ * that the caller may; this checks the document. The person gets the signing email with a
+ * link bound to them and this moment, so an earlier signer's link stops working; they are
+ * invited into the organisation, so the sign-in step sends them a code. One signer per
+ * document, and none once it is signed (409).
+ *
+ * `counted`: the naming counts against the organisation's own namings (SIGNER_LIMIT), as
+ * the customer's do. `tx`: within a transaction already open, as a send is.
+ */
+export async function setSigner(
+  d: AccountsDeps,
+  who: Signed,
+  org: { id: string; name: string },
+  docId: string,
+  signer: Person,
+  how: { actor: Actor; counted?: boolean; tx?: Conn },
+) {
+  const doc = await awaitingSigner(how.tx ?? d.db, org.id, docId);
   const email = signer.email.trim().toLowerCase();
-  const replaced =
-    doc.signerEmail && doc.signerEmail.toLowerCase() !== email
-      ? { previous_email: doc.signerEmail, previous_name: doc.signerName }
-      : null;
+  // The person already named: their link stands and nobody is emailed again.
+  const named = (x: DocumentRow) => Boolean(x.signerInvitedAt && isNamedSigner(x, email));
+  // After the checks, so a refused naming costs the organisation none of its namings.
+  if (how.counted && !named(doc)) await d.limiter.check(SIGNER_LIMIT, org.id);
   const now = d.now();
-  await d.db.transaction(async (tx) => {
+  let kept: DocumentRow | null = null;
+  const write = async (tx: Conn) => {
+    // Locked and read again, so a signature or another naming at the same moment either
+    // lands first or waits, and who is named is decided on the row as it is now.
+    const current = await lockAwaiting(tx, org.id, doc.id);
+    if (named(current)) {
+      kept = current;
+      if (current.signerName !== signer.name || current.signerRole !== signer.role)
+        await store.updateDocument(tx, doc.id, {
+          signerName: signer.name,
+          signerRole: signer.role,
+          updatedAt: now,
+        });
+      return;
+    }
+    const replaced =
+      current.signerEmail && current.signerEmail.toLowerCase() !== email
+        ? { previous_email: current.signerEmail, previous_name: current.signerName }
+        : null;
     await store.updateDocument(tx, doc.id, {
       signerEmail: email,
       signerName: signer.name,
@@ -389,31 +438,126 @@ export async function nameSigner(
       signerInvitedAt: now,
       updatedAt: now,
     });
-    await store.inviteSigner(tx, {
+    // Kept on the event, so taking them off later withdraws only what this naming made.
+    const inviteId = await store.inviteToOrg(tx, {
       id: newId(),
       orgId: org.id,
       email,
+      role: "billing",
       invitedBy: who.appUserId ?? null,
       now,
     });
-    await emailSigner(d, tx, who, org, { ...doc, signerEmail: email, signerInvitedAt: now });
+    await emailSigner(d, tx, who, org, { ...current, signerEmail: email, signerInvitedAt: now });
+    const withdrawn = replaced
+      ? {
+          withdrawn_invite_ids: await releaseSignerInvite(tx, org.id, replaced.previous_email, now),
+        }
+      : null;
     await emit(d, tx, {
       orgId: org.id,
-      actor: { kind: "customer", userId: who.directusUserId },
+      actor: how.actor,
       type: replaced ? "document.signer_replaced" : "document.signer_named",
       subject: { type: "document", id: doc.id },
-      detail: { email, name: signer.name, ...replaced },
+      detail: { email, name: signer.name, ...replaced, invite_id: inviteId, ...withdrawn },
     });
-  });
+  };
+  if (how.tx) await write(how.tx);
+  else await d.db.transaction(write);
+  const was = kept as DocumentRow | null;
   return {
     signer: {
       email,
       name: signer.name,
-      named_at: now.toISOString(),
+      named_at: (was?.signerInvitedAt ?? now).toISOString(),
       reminded_at: null,
       role: signer.role,
     },
   };
+}
+
+/**
+ * Someone no longer named to sign, or taken out of the room: the invitations their namings
+ * made (each naming keeps its invitation's id on its event) are withdrawn, unless a document
+ * of the organisation still waits on them or the room still gives them access. Invitations
+ * made another way (the Members page, the room) were never on a naming's event, so they
+ * stay, and one already taken up stays a membership. Returns the ids withdrawn, for the
+ * event that records the change. The one place that decides it: setSigner, unsetSigner and
+ * removeRoomPerson call it.
+ */
+export async function releaseSignerInvite(
+  tx: Conn,
+  orgId: string,
+  email: string,
+  now: Date,
+): Promise<string[]> {
+  if ((await store.waitingForSigner(tx, email)).some((x) => x.orgId === orgId)) return [];
+  if ((await store.roomPersonByEmail(tx, orgId, email))?.accessGrantedAt) return [];
+  const withdrawn: string[] = [];
+  for (const id of await store.signerInviteIds(tx, orgId, email))
+    if (await store.withdrawOrgInvite(tx, id, now)) withdrawn.push(id);
+  return withdrawn;
+}
+
+/**
+ * Takes the naming off a document that waits for a signature: nobody is named, so whoever
+ * runs the account signs it, and the link sent to the person named stops working (it is
+ * bound to the naming). The other half of setSigner, and like it, the caller has decided
+ * that the caller may. Nobody named: nothing changes.
+ */
+export async function unsetSigner(
+  d: AccountsDeps,
+  org: { id: string },
+  docId: string,
+  how: { actor: Actor; tx?: Conn },
+) {
+  const doc = await awaitingSigner(how.tx ?? d.db, org.id, docId);
+  if (!doc.signerEmail) return;
+  const now = d.now();
+  const write = async (tx: Conn) => {
+    await lockAwaiting(tx, org.id, doc.id);
+    await store.updateDocument(tx, doc.id, {
+      signerEmail: null,
+      signerName: null,
+      signerRole: null,
+      signerInvitedAt: null,
+      updatedAt: now,
+    });
+    const withdrawn = await releaseSignerInvite(tx, org.id, doc.signerEmail as string, now);
+    await emit(d, tx, {
+      orgId: org.id,
+      actor: how.actor,
+      type: "document.signer_removed",
+      subject: { type: "document", id: doc.id },
+      detail: {
+        previous_email: doc.signerEmail,
+        previous_name: doc.signerName,
+        withdrawn_invite_ids: withdrawn,
+      },
+    });
+  };
+  if (how.tx) await write(how.tx);
+  else await d.db.transaction(write);
+}
+
+/** Whether `email` is the person named to sign `doc`. */
+export const isNamedSigner = (doc: Pick<DocumentRow, "signerEmail">, email: string | null) =>
+  Boolean(email && doc.signerEmail?.toLowerCase() === email.trim().toLowerCase());
+
+/** A document a signer may be named on or taken off: sent, waiting for a signature. */
+async function awaitingSigner(c: Conn, orgId: string, docId: string) {
+  const doc = isUuid(docId) ? await store.document(c, orgId, docId) : null;
+  if (!doc || doc.status === "draft") throw new NotFoundError("document.not_found");
+  if (!doc.requiresSignature || !["sent", "viewed"].includes(doc.status))
+    throw new ConflictError("document.not_awaiting_signature");
+  return doc;
+}
+
+/** Locks it as it is written, so a signature at the same moment lands first or waits. */
+async function lockAwaiting(tx: Conn, orgId: string, docId: string) {
+  const locked = await store.documentForUpdate(tx, orgId, docId);
+  if (!locked?.requiresSignature || !["sent", "viewed"].includes(locked.status))
+    throw new ConflictError("document.not_awaiting_signature");
+  return locked;
 }
 
 /**
@@ -459,16 +603,16 @@ export async function remindSigner(d: AccountsDeps, who: Signed, orgId: string, 
 /** The invitation to sign, with the link for the person and naming the document carries. */
 async function emailSigner(
   d: AccountsDeps,
-  tx: Tx,
+  tx: Conn,
   who: Signed,
   org: { name: string },
   doc: DocumentRow,
 ) {
   const email = doc.signerEmail ?? "";
-  const me = await store.identity(d.db, who.directusUserId);
+  const me = await store.identity(tx, who.directusUserId);
   // The signer's own language when they have an account, else the document's.
   const language =
-    (await localeOfEmail(d.db, email).catch(() => null)) ?? resolveLocale(doc.language);
+    (await localeOfEmail(tx, email).catch(() => null)) ?? resolveLocale(doc.language);
   await d.jobs.enqueue(
     sendEmail,
     {
@@ -489,7 +633,8 @@ async function emailSigner(
   );
 }
 
-type Person = { name: string; email: string; role: string | null };
+/** Someone named to sign, as staff and customers give them. */
+export type Person = { name: string; email: string; role: string | null };
 
 /** The DPA an offer went out with: the one pinning the same DPA text, in one of `statuses`. */
 export function dpaOf(
@@ -509,9 +654,13 @@ export function dpaOf(
  * same person signs the DPA, else who does (null: the person answering), and whether they
  * want their own DPIA. The DPA is its own document, sent with the offer (openDpa); the
  * answers only say whose each signature is. Asked once per offer, before signing; changing
- * it later goes through a question to us. An answer that names anyone is for owners and
- * admins: from Billing it is refused whole, before anything is applied, and "I sign" (no
- * one named) is theirs to give.
+ * it later goes through a question to us.
+ *
+ * The answer is made true: someone else is named, or, for "I sign" while someone else is
+ * named (staff may name the signer when sending), that naming is taken off. An answer that
+ * changes who signs is for owners and admins: from Billing it is refused whole, before
+ * anything is applied. Answering with the person named already, or "I sign" with nobody
+ * named, changes nothing, so Billing may give it, and nobody is emailed again.
  */
 export async function answerWhoSigns(
   d: AccountsDeps,
@@ -527,9 +676,10 @@ export async function answerWhoSigns(
 ) {
   const { org, role } = await customerOrgAs(d, who, orgId, "account:sign");
   const dpaSigner = input.dpa_same ? input.offer_signer : input.dpa_signer;
-  // Refused whole, before anything is applied: also when the DPA no longer waits, and the
-  // person would only be named in the answer.
-  if (input.offer_signer || dpaSigner) assertMayNameSigner(role);
+  // Naming someone in an answer is for owners and admins, as before; naming the person
+  // named already changes nothing and is checked below, with the documents.
+  const names = (doc: DocumentRow | null, p: Person | null) =>
+    p && !(doc && isNamedSigner(doc, p.email));
   const task = await store.task(d.db, org.id, taskId);
   if (task?.code !== "who_signs") throw new NotFoundError("task.not_found");
   if (!["open", "changes_requested"].includes(task.status))
@@ -540,20 +690,45 @@ export async function answerWhoSigns(
   // The DPA the offer went out with, while it still waits on a signature.
   const dpa = dpaOf(await store.documents(d.db, org.id), offer, ["sent", "viewed"]);
   const me = await store.identity(d.db, who.directusUserId);
+  const myEmail = me?.email ?? null;
+  // "I sign" while someone else is named takes their naming off.
+  const unnames = (doc: DocumentRow | null, p: Person | null) =>
+    !p && doc !== null && doc.signerEmail !== null && !isNamedSigner(doc, myEmail);
+  // Refused whole, before anything is applied: also when the DPA no longer waits, and the
+  // person would only be named in the answer.
+  if (
+    names(offer, input.offer_signer) ||
+    names(dpa, dpaSigner) ||
+    unnames(offer, input.offer_signer) ||
+    unnames(dpa, dpaSigner)
+  )
+    assertMayNameSigner(role);
   const self = me?.name ? `${me.name} (${me.email})` : (me?.email ?? "the person answering");
   const person = (p: Person | null) =>
     p ? `${p.name} (${p.email}${p.role ? `, ${p.role}` : ""})` : self;
+  /** Whom the answer replaces on a document, for the stored answer. */
+  const replaces = (doc: DocumentRow | null, p: Person | null) =>
+    doc?.signerEmail && (names(doc, p) || unnames(doc, p))
+      ? `, in place of ${doc.signerName ? `${doc.signerName} (${doc.signerEmail})` : doc.signerEmail}`
+      : "";
+  const offerWas = replaces(offer, input.offer_signer);
+  const dpaWas = replaces(dpa, dpaSigner);
 
-  // Each naming stands on its own, so answering again after a failure picks up where it
-  // stopped: naming the same signer again changes nothing.
-  if (input.offer_signer) await nameSigner(d, who, org.id, offer.id, input.offer_signer);
-  if (dpa && dpaSigner) await nameSigner(d, who, org.id, dpa.id, dpaSigner);
+  // Each change stands on its own, so answering again after a failure picks up where it
+  // stopped: the person named already is not named, or emailed, again.
+  const actor = { kind: "customer" as const, userId: who.directusUserId };
+  if (input.offer_signer && names(offer, input.offer_signer))
+    await nameSigner(d, who, org.id, offer.id, input.offer_signer);
+  else if (unnames(offer, input.offer_signer)) await unsetSigner(d, org, offer.id, { actor });
+  if (dpa && dpaSigner && names(dpa, dpaSigner))
+    await nameSigner(d, who, org.id, dpa.id, dpaSigner);
+  else if (dpa && unnames(dpa, dpaSigner)) await unsetSigner(d, org, dpa.id, { actor });
 
   const summary = [
-    `Offer: signed by ${person(input.offer_signer)}.`,
+    `Offer: signed by ${person(input.offer_signer)}${offerWas}.`,
     `Data processing agreement: signed by ${
       input.dpa_same ? "the same person" : person(input.dpa_signer)
-    }.`,
+    }${dpaWas}.`,
     input.dpia
       ? "They want their own data protection impact assessment (DPIA)."
       : "No DPIA of their own.",
@@ -860,18 +1035,36 @@ export async function submitTask(
 
 // ── questions ───────────────────────────────────────────────────────────
 
+const asCustomer = (who: Signed, orgId: string): ViewerFacts => ({
+  userId: who.directusUserId,
+  staff: false,
+  accountOrgIds: new Set([orgId]),
+  adminWorkspaceIds: new Set(),
+});
+
+export async function visibleTicket(
+  d: AccountsDeps,
+  orgId: string,
+  ticketId: string,
+  v: ViewerFacts,
+): Promise<Ticket> {
+  const t = isUuid(ticketId) ? await getTicketUnchecked(d.db, ticketId) : null;
+  if (!t || t.orgId !== orgId || !canSee(v, t)) throw new NotFoundError("question.not_found");
+  return t;
+}
+
 export async function openTicket(
   d: AccountsDeps,
   who: Signed,
   orgId: string,
-  input: { subject: string; body: string },
+  input: { subject: string; body: string; id?: string | undefined },
 ) {
   const org = await customerOrg(d, who, orgId, "account:support");
   const me = await store.identity(d.db, who.directusUserId);
-  const id = await d.db.transaction((tx) =>
-    insertQuestion(d, tx, org, who, me?.email ?? null, input),
+  return ticketView(
+    await d.db.transaction((tx) => insertQuestion(d, tx, org, who, me?.email ?? null, input)),
+    asCustomer(who, org.id),
   );
-  return ticketOf(d, org.id, id);
 }
 
 /**
@@ -884,44 +1077,45 @@ async function insertQuestion(
   org: Awaited<ReturnType<typeof customerOrg>>,
   who: Signed,
   email: string | null,
-  input: { subject: string; body: string },
-): Promise<string> {
-  const now = d.now();
-  const id = newId();
-  await store.insertTicket(tx, {
-    id,
+  input: { subject: string; body: string; id?: string | undefined },
+): Promise<Ticket> {
+  const content = d.settings.ticketContent;
+  const link = staffAccountUrl(d.settings.dashboardUrl, org.id);
+  return openSupportTicket(tx, {
+    id: input.id,
     orgId: org.id,
+    scope: "account",
+    kind: "request",
+    source: "accounts",
     subject: input.subject,
-    status: "waiting_on_dembrane",
-    openedBy: who.directusUserId,
-    createdAt: now,
-    updatedAt: now,
-  });
-  await store.insertMessage(tx, {
-    id: newId(),
-    ticketId: id,
-    authorUserId: who.directusUserId,
-    fromStaff: false,
     body: input.body,
-    createdAt: now,
+    openedBy: who.directusUserId,
+    by: "requester",
+    requesterUserId: who.directusUserId,
+    now: d.now().toISOString(),
+    notices: supportEmail(d),
+    // A replayed question is told to nobody again.
+    onWritten: (w, ticket) =>
+      emit(d, w, {
+        orgId: org.id,
+        actor: { kind: "customer", userId: who.directusUserId },
+        type: "ticket.opened",
+        subject: { type: "ticket", id: ticket.id },
+        webhook: {
+          event: "account.ticket.opened",
+          org: orgPayload(org),
+          ticket: ticketWebhookTicket(content, ticket, input.body, link),
+          opened_by: content === "full" ? email : null,
+        },
+        slack: ticketSlackLine(content, {
+          orgName: org.name,
+          number: ticket.number,
+          subject: ticket.subject,
+          email,
+          link,
+        }),
+      }),
   });
-  const ticket = (await store.ticket(tx, org.id, id)) as NonNullable<
-    Awaited<ReturnType<typeof store.ticket>>
-  >;
-  await emit(d, tx, {
-    orgId: org.id,
-    actor: { kind: "customer", userId: who.directusUserId },
-    type: "ticket.opened",
-    subject: { type: "ticket", id },
-    webhook: {
-      event: "account.ticket.opened",
-      org: orgPayload(org),
-      ticket: ticketPayload(ticket, input.body),
-      opened_by: email,
-    },
-    slack: `:speech_balloon: New question from ${org.name} (${email ?? "a member"}): ${input.subject}`,
-  });
-  return id;
 }
 
 export async function customerReply(
@@ -929,40 +1123,27 @@ export async function customerReply(
   who: Signed,
   orgId: string,
   ticketId: string,
-  body: string,
+  input: { body: string; id?: string | undefined },
 ) {
   const org = await customerOrg(d, who, orgId, "account:support");
-  const ticket = await store.ticket(d.db, org.id, ticketId);
-  if (!ticket) throw new NotFoundError("question.not_found");
-  const now = d.now();
-  await d.db.transaction(async (tx) => {
-    await store.insertMessage(tx, {
-      id: newId(),
-      ticketId: ticket.id,
-      authorUserId: who.directusUserId,
-      fromStaff: false,
-      body,
-      createdAt: now,
-    });
-    await store.updateTicket(tx, ticket.id, {
-      status: "waiting_on_dembrane",
-      closedAt: null,
-      updatedAt: now,
-    });
-    await emit(d, tx, {
-      orgId: org.id,
-      actor: { kind: "customer", userId: who.directusUserId },
-      type: "ticket.replied",
-      subject: { type: "ticket", id: ticket.id },
-    });
+  const ticket = await visibleTicket(d, org.id, ticketId, asCustomer(who, org.id));
+  const replied = await postMessage(d.db, {
+    ticketId: ticket.id,
+    authorUserId: who.directusUserId,
+    fromStaff: false,
+    body: input.body,
+    id: input.id,
+    now: d.now().toISOString(),
+    replyEmail: supportEmail(d),
+    onWritten: (tx) =>
+      emit(d, tx, {
+        orgId: org.id,
+        actor: { kind: "customer", userId: who.directusUserId },
+        type: "ticket.replied",
+        subject: { type: "ticket", id: ticket.id },
+      }),
   });
-  return ticketOf(d, org.id, ticket.id);
-}
-
-export async function ticketOf(d: AccountsDeps, orgId: string, ticketId: string) {
-  const ticket = await store.ticket(d.db, orgId, ticketId);
-  if (!ticket) throw new NotFoundError("question.not_found");
-  return ticketView(ticket, await store.messages(d.db, [ticket.id]));
+  return ticketView(replied, asCustomer(who, org.id));
 }
 
 /** A call booked through the cal.com step, on the timeline and on the staff card. */

@@ -1,3 +1,4 @@
+import { admitsParticipants } from "@dembrane/projects";
 import { DATA_COPY, type DataCopy, SYNTHETIC_COPY } from "./copy";
 import { asId, dict, isRecord, type Json, list, orStr, parseDt, pyStr, strip, truthy } from "./py";
 import { qrSvgMarkup } from "./qr";
@@ -38,7 +39,14 @@ function withoutTrailingSlashes(url: string): string {
 /** The portal start link, tagged so PostHog can tell a popcorn scan apart. */
 export function participantUrl(project: Json, participantBaseUrl: string): string | null {
   const projectId = asId(project.id);
-  if (!projectId || !truthy(project.is_conversation_allowed)) return null;
+  if (
+    !projectId ||
+    !admitsParticipants({
+      is_conversation_allowed: truthy(project.is_conversation_allowed),
+      is_share_gate_pending: truthy(project.is_share_gate_pending),
+    })
+  )
+    return null;
   const language = orStr(project.language, "en");
   const code = PARTICIPANT_LANGUAGE_CODES[language.split("-")[0] ?? ""] ?? "en-US";
   return `${withoutTrailingSlashes(participantBaseUrl)}/${code}/${projectId}/start?utm_source=popcorn_qr`;

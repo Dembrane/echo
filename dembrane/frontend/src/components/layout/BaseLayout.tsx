@@ -9,6 +9,8 @@ import { BeautifulLoading } from "@/components/common/BeautifulLoading";
 import { AppSidebar, useSidebarView } from "@/features/sidebar";
 import { AppBreadcrumbs } from "@/features/sidebar/breadcrumbs/AppBreadcrumbs";
 import { InboxView } from "@/features/sidebar/views/InboxView";
+import { useProvideContactSupport } from "@/features/support/origin";
+import { useTrailRecorder } from "@/features/support/trail";
 import { Toaster } from "../common/Toaster";
 import { ErrorBoundary } from "../error/ErrorBoundary";
 import { TransitionCurtainProvider } from "./TransitionCurtainProvider";
@@ -17,6 +19,10 @@ import { TransitionCurtainProvider } from "./TransitionCurtainProvider";
 // summary, which the portal never needs.
 const SignPromptBanner = lazy(
 	() => import("@/features/accounts/help/TasksPrompt"),
+);
+// The consent dialog for a support access request, in its own chunk as well.
+const SupportAccessRequestPrompt = lazy(
+	() => import("@/components/workspace/SupportAccessRequestPrompt"),
 );
 
 const SidebarFailure = () => (
@@ -43,6 +49,8 @@ const SidebarFailure = () => (
 
 export const BaseLayout = ({ children }: PropsWithChildren) => {
 	const { isAuthenticated } = useAuthenticated();
+	useProvideContactSupport(isAuthenticated);
+	useTrailRecorder(isAuthenticated);
 	const { overlay } = useSidebarView();
 	// `?loading` holds the page in its loading state, to look at the loader.
 	const [searchParams] = useSearchParams();
@@ -63,6 +71,13 @@ export const BaseLayout = ({ children }: PropsWithChildren) => {
 							<ErrorBoundary fallback={null}>
 								<Suspense fallback={null}>
 									<SignPromptBanner />
+								</Suspense>
+							</ErrorBoundary>
+						) : null}
+						{isAuthenticated ? (
+							<ErrorBoundary fallback={null}>
+								<Suspense fallback={null}>
+									<SupportAccessRequestPrompt />
 								</Suspense>
 							</ErrorBoundary>
 						) : null}

@@ -20,6 +20,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { BeautifulLoading } from "@/components/common/BeautifulLoading";
 import { FlowProgress } from "@/components/common/FlowProgress/FlowProgress";
+import { FieldWithInfo, InfoTip } from "@/components/common/InfoTip";
 import { toast } from "@/components/common/Toaster";
 import { notifyError } from "@/components/error/notifyError";
 import type { DigestFallback } from "@/components/project/digest/DigestConnected";
@@ -29,7 +30,10 @@ import {
 } from "@/components/project/digest/lazy";
 import type { DigestCreateBody } from "@/components/project/digest/review";
 import { useUpdateProjectByIdMutation } from "@/components/project/hooks";
-import { KeyTermsInput } from "@/components/project/KeyTermsInput";
+import {
+	KeyTermsExplanation,
+	KeyTermsInput,
+} from "@/components/project/KeyTermsInput";
 import { ProjectContextInput } from "@/components/project/ProjectContextInput";
 import { projectLanguageForLocale } from "@/components/project/projectLanguage";
 import { LazySessionBrief } from "@/components/project/setup-suggestions/lazy";
@@ -45,11 +49,11 @@ import {
 } from "@/components/project/templates/lazy";
 import {
 	isTemplateKey,
+	type TemplateChoiceContext,
 	type TemplateKey,
 	templateName,
 	useProjectTemplates,
 } from "@/components/project/templates/projectTemplates";
-import type { TemplateChoiceContext } from "@/components/project/templates/TemplatePicker/TemplatePicker";
 import { TemplateSetupSummary } from "@/components/project/templates/TemplateSetupSummary/TemplateSetupSummary";
 import { UpgradeModal } from "@/components/workspace/FeatureGate";
 import { AGENTIC_CHAT_IS_DEFAULT, ENABLE_AGENTIC_CHAT } from "@/config";
@@ -92,14 +96,15 @@ const setVisibility = (projectId: string, visibility: Access) =>
  * Creating a project, one thing at a time (ECHO-1058). The template's preset is applied by
  * the server in the creating transaction.
  *
- * Start: the offer to set up from what the host already has (the context digest,
- * ECHO-1055: drop an agenda, invitation or run sheet, paste text or add a link). dembrane
- * reads it and proposes the setup, reviewed one part per screen; Create there makes the
- * project with what they kept. If the digest fails, the row takes over with the material's
- * text in the project context. Under it, every format in one row of drawn cards: pressing
- * one chooses it and goes to the name. "See all formats" leads to the full list with its
- * filters (verbs and setup), and the quiet "Upload recordings" and "Start blank". A
- * ?template=<key> link (workspace home's picker) arrives on the name with it chosen.
+ * Start: "Start from a template", Quick start (a plain project) and every format in one
+ * row of drawn cards: pressing one chooses it and goes to the name. "See all templates" leads
+ * to the full list with its filters (verbs and setup), Quick start first again, and the
+ * quiet "Upload recordings". Under the row, the offer to set up from what the host already
+ * has (the context digest, ECHO-1055: drop an agenda, invitation or run sheet, paste text
+ * or add a link). dembrane reads it and proposes the setup, reviewed one part per screen;
+ * Create there makes the project with what they kept. If the digest fails, the row above
+ * takes over with the material's text in the project context. A ?template=<key> link (the
+ * Create menu on Home and on workspace home) arrives on the name with it chosen.
  *
  * Step 2 "Name": name and the optional project context, with "Suggest key terms" under it
  * (setup suggestions from the context: key terms and settings to accept), and "What this
@@ -122,6 +127,11 @@ export const CreateProjectRoute = () => {
 	const [screen, setScreen] = useState<Screen>(
 		linkedTemplate ? "name" : "start",
 	);
+	// Where the page opened: a ?template= link opens on the name with it chosen.
+	const openedOn = useRef({
+		screen: linkedTemplate ? "name" : "start",
+		template: linkedTemplate,
+	});
 	// Where Back on the name goes: the screen the card was pressed on.
 	const [chosenOn, setChosenOn] = useState<Screen>("start");
 	const [template, setTemplate] = useState<TemplateKey | null>(linkedTemplate);
@@ -179,10 +189,14 @@ export const CreateProjectRoute = () => {
 
 	const tier = workspace?.tier ?? "pilot";
 	// Deep-link fallback, decided once per visit; the create buttons open the wall in place.
+	// Started means moved on from where the page opened, so a ?template= link at the cap
+	// meets the wall at once, as a plain visit does.
 	const cap = useProjectCapStatus(workspace);
 	const capDecided = useRef(false);
 	const wizardStarted =
-		screen !== "start" || template !== null || name.trim() !== "";
+		screen !== openedOn.current.screen ||
+		template !== openedOn.current.template ||
+		name.trim() !== "";
 	const [atProjectCap, setAtProjectCap] = useState(false);
 	// Opened after mount: the configurator mounted already open closes itself under StrictMode.
 	useEffect(() => {
@@ -217,7 +231,8 @@ export const CreateProjectRoute = () => {
 			featured: ctx?.featured ?? tpl?.card.featured ?? false,
 			filters_active: ctx?.filtersActive ?? [],
 			...(ctx?.list && { list: ctx.list }),
-			setup: ctx?.setup ?? tpl?.card.setup ?? null,
+			// A card says its setup, Quick start says none; only a link falls back to the list.
+			setup: ctx ? ctx.setup : (tpl?.card.setup ?? null),
 			surface: "create",
 			template_key: key,
 			verbs: ctx?.verbs ?? tpl?.card.verbs ?? [],
@@ -418,7 +433,8 @@ export const CreateProjectRoute = () => {
 	const templateLabel = templateName(template ?? "blank");
 
 	return (
-		<Container size="md" py="xl" px="lg">
+		// The container every page uses (the projects home, settings): one width, one gutter.
+		<Container size="xl" py="xl" px="lg">
 			<Stack gap="xl">
 				{/* The review after an upload shows its own progress, one part per screen. */}
 				{!digestActive && (
@@ -443,6 +459,16 @@ export const CreateProjectRoute = () => {
 
 				{screen === "start" && (
 					<Stack gap="xl" data-testid="create-project-start">
+						{/* A template first, the drop area under it: most hosts start from a
+						    format. While a drop is read the drop area has the page to itself. */}
+						{!digestActive && (
+							<LazyTemplateRow
+								templates={templates.data}
+								failed={templates.isError}
+								onChoose={chooseTemplate}
+								onSeeAll={() => setScreen("formats")}
+							/>
+						)}
 						<LazyDigest
 							workspaceId={workspaceId ?? null}
 							language={projectLanguage}
@@ -461,24 +487,17 @@ export const CreateProjectRoute = () => {
 							pageDrop
 						/>
 						{!digestActive && (
-							<>
-								<LazyTemplateRow
-									templates={templates.data}
-									failed={templates.isError}
-									onChoose={chooseTemplate}
-									onSeeAll={() => setScreen("formats")}
-								/>
-								<Group gap="sm">
-									<Button
-										variant="subtle"
-										color="gray"
-										size="sm"
-										onClick={handleCancel}
-									>
-										<Trans>Cancel</Trans>
-									</Button>
-								</Group>
-							</>
+							<Group gap="sm">
+								<Button
+									variant="subtle"
+									color="gray"
+									size="sm"
+									className="app-flush"
+									onClick={handleCancel}
+								>
+									<Trans>Cancel</Trans>
+								</Button>
+							</Group>
 						)}
 					</Stack>
 				)}
@@ -496,13 +515,13 @@ export const CreateProjectRoute = () => {
 								})
 							}
 							onUpload={() => chooseTemplate("upload")}
-							onStartBlank={() => chooseTemplate("blank")}
 						/>
 						<Group gap="sm">
 							<Button
 								variant="subtle"
 								color="gray"
 								size="sm"
+								className="app-flush"
 								onClick={() => setScreen("start")}
 								data-testid="create-project-formats-back"
 							>
@@ -517,20 +536,27 @@ export const CreateProjectRoute = () => {
 						<Text size="sm" data-testid="create-project-chosen-template">
 							<Trans>Starting from: {templateLabel}</Trans>
 						</Text>
-						<TextInput
-							autoFocus
-							label={t`Project name`}
-							description={t`Name it after the topic, engagement, or question you're exploring.`}
-							placeholder={t`e.g. Climate Listening, Q1 Research`}
-							value={name}
-							onChange={(e) => setName(e.currentTarget.value)}
-							onKeyDown={(e) => {
-								if (e.key === "Enter" && canCreate && !submit.isPending) {
-									e.preventDefault();
-									submit.mutate();
-								}
-							}}
-						/>
+						<FieldWithInfo
+							htmlFor="create-project-name"
+							title={t`Project name`}
+							about={t`About the project name`}
+							info={t`Name it after the topic, engagement, or question you're exploring.`}
+							testId="create-project-name-info"
+						>
+							<TextInput
+								autoFocus
+								id="create-project-name"
+								placeholder={t`e.g. Climate Listening, Q1 Research`}
+								value={name}
+								onChange={(e) => setName(e.currentTarget.value)}
+								onKeyDown={(e) => {
+									if (e.key === "Enter" && canCreate && !submit.isPending) {
+										e.preventDefault();
+										submit.mutate();
+									}
+								}}
+							/>
+						</FieldWithInfo>
 
 						{/* One field: the context is saved with the project and is what
 							    "Suggest key terms" reads. Optional and never in the way: Create
@@ -575,6 +601,7 @@ export const CreateProjectRoute = () => {
 								variant="subtle"
 								size="sm"
 								w="fit-content"
+								className="app-flush"
 								leftSection={
 									moreOpened ? (
 										<CaretDownIcon size={16} />
@@ -596,13 +623,22 @@ export const CreateProjectRoute = () => {
 									data-testid="create-project-more-options"
 								>
 									<Stack gap="xs">
-										<Text size="md" component="h3" m={0}>
-											<Trans>Key terms</Trans>
-										</Text>
+										<Group gap={4} wrap="nowrap">
+											<Text size="md" component="h3" m={0}>
+												<Trans>Key terms</Trans>
+											</Text>
+											<InfoTip
+												label={t`About key terms`}
+												testId="create-project-key-terms-info"
+											>
+												<KeyTermsExplanation inTip />
+											</InfoTip>
+										</Group>
 										<KeyTermsInput
 											value={keyTerms}
 											onChange={setKeyTerms}
 											inputTestId="create-project-key-terms-input"
+											explained={false}
 										/>
 									</Stack>
 
@@ -669,7 +705,9 @@ export const CreateProjectRoute = () => {
 										/>
 									) : null}
 
-									<Paper withBorder p="md">
+									{/* The rule above and below, and no inset: its rows start on the
+									    page's left line, as the fields and "What this sets up" do. */}
+									<Paper px={0} py="md">
 										<Stack gap="sm" data-testid="create-project-review">
 											<ReviewRow label={t`Template`}>{templateLabel}</ReviewRow>
 											<ReviewRow label={t`Name`}>
@@ -722,6 +760,7 @@ export const CreateProjectRoute = () => {
 								variant="subtle"
 								color="gray"
 								size="sm"
+								className="app-flush"
 								onClick={() => setScreen(chosenOn)}
 								data-testid="create-project-name-back"
 							>
@@ -765,7 +804,7 @@ const ReviewRow = ({
 	children: ReactNode;
 }) => (
 	<Group gap="md" align="flex-start" wrap="nowrap">
-		<Text size="xs" c="dimmed" w={100} style={{ flexShrink: 0 }}>
+		<Text size="xs" c="dimmed" w={96} style={{ flexShrink: 0 }}>
 			{label}
 		</Text>
 		<Text

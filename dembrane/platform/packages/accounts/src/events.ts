@@ -3,7 +3,7 @@ import { enqueueSamMessage } from "@dembrane/webhooks";
 import { DELIVERIES, type Delivery } from "./billing-rules";
 import type { AccountsDeps, AccountsSettings, Conn } from "./deps";
 import { deliverEvent, notifySlack } from "./jobs";
-import type { BillingRow, DocumentRow, OrgRow, SignatureRow, TaskRow, TicketRow } from "./storage";
+import type { BillingRow, DocumentRow, OrgRow, SignatureRow, TaskRow } from "./storage";
 import { store } from "./storage";
 import { taskTitle } from "./task-text";
 
@@ -295,8 +295,4 @@ export function waitingTaskPayload(t: TaskRow, now: Date, timesAsked: number) {
     days_waiting: Math.max(0, Math.floor((now.getTime() - since.getTime()) / DAY_MS)),
     times_asked: timesAsked,
   };
-}
-
-export function ticketPayload(t: TicketRow, firstMessage: string) {
-  return { id: t.id, subject: t.subject, message: firstMessage };
 }
