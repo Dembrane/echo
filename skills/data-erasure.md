@@ -5,7 +5,7 @@ description: Erase a person's account and personal data. Use for GDPR/AVG erasur
 
 # Data erasure
 
-Irreversible. A person confirms the final call; an agent runs the dry run and prepares everything up to it. Needs a staff API key (see `data-export.md`).
+Irreversible. A person confirms the final call; an agent runs the dry run and prepares everything up to it. The steps up to the erase use a staff API key (see `data-export.md`); the erase itself needs a person's fresh staff sign-in.
 
 ```sh
 API=https://api.dembrane.com
@@ -38,9 +38,15 @@ It changes nothing and returns `blockers`, `sole_admin_orgs`, what `removes` and
 
 ## 4. Erase
 
-```sh
-curl -sf "${H[@]}" -X POST "$API/api/v2/admin/people/erase" \
-  -d "{\"email\":\"$EMAIL\",\"dry_run\":false,\"confirm_email\":\"$EMAIL\"}" | jq
+A person makes this call, not an agent: the API refuses staff API keys here and needs a staff sign-in to the dashboard from the last 10 minutes. Sign in to the dashboard as staff, open the browser console on a dashboard page, and run:
+
+```js
+await fetch("/api/v2/admin/people/erase", {
+  method: "POST",
+  credentials: "include",
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify({ email: "EMAIL", dry_run: false, confirm_email: "EMAIL" }),
+}).then((r) => r.json());
 ```
 
 Removed, in one transaction: the sign-in identity, sessions, sign-in methods and 2FA; the profile and every membership; notifications, private chats, connected assistants and what they remembered; invites, pricing requests, support requests and report subscriptions for the address; the avatar and logo files; every earlier export zip.
