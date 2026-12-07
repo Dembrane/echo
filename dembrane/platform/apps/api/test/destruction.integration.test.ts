@@ -1290,4 +1290,18 @@ run("permanent deletion", () => {
     });
     expect(await exists("conversation", c.id)).toBe(true);
   });
+
+  // Last, because it takes the table away from the rest of the file.
+  test("deletion with chats still finishes once the old support table is dropped", async () => {
+    const one = await seeded("Na het contract");
+    const whole = await seeded("Hele project");
+    await deleteConversation(one.c.id, 8);
+    expect((await call(anne, "DELETE", `/api/projects/${whole.projectId}`)).status).toBe(200);
+    await backdate("project", whole.projectId, 8);
+    await sql`drop table support_request`;
+    expect((await daily()).failed).toBe(0);
+    expect(await exists("conversation", one.c.id)).toBe(false);
+    expect(await exists("project_chat", one.d.chatOnly)).toBe(false);
+    expect(await exists("project", whole.projectId)).toBe(false);
+  });
 });

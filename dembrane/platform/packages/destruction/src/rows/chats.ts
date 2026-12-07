@@ -1,5 +1,5 @@
 import { mentions, mentionsAny, type Sql } from "../sql";
-import { removeLooseRecords, scrub } from "./scrub";
+import { hasLegacyRequests, removeLooseRecords, scrub } from "./scrub";
 
 /** The two junctions a message's conversations are kept in. */
 const MESSAGE_LINKS = [
@@ -29,7 +29,8 @@ export async function removeChats(tx: Sql, chatIds: readonly string[]): Promise<
     where target_id = any(${[...chats, ...messages]}::text[])`;
   await removeLooseRecords(tx, "chat", chats);
   // Dembrane's own correspondence stays; it only stops pointing at a message that is gone.
-  for (const table of ["support_request", "usage_insight"])
+  const legacy = (await hasLegacyRequests(tx)) ? ["support_request"] : [];
+  for (const table of [...legacy, "usage_insight"])
     await tx`update ${tx(table)} set message_id = null
       where message_id = any(${messages}::text[])`;
   await tx`delete from project_chat where id = any(${chats}::uuid[])`;

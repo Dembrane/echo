@@ -89,7 +89,7 @@ const SCRUBBED: readonly (readonly [string, readonly (readonly [string, string])
 const GONE = "deleted";
 
 /** support_request goes in the next release's contract migration (@dembrane/db). */
-const hasLegacyRequests = async (tx: Sql) =>
+export const hasLegacyRequests = async (tx: Sql) =>
   (await tx<{ v: boolean }[]>`select to_regclass('public.support_request') is not null as v`)[0]
     ?.v === true;
 
