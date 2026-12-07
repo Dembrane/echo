@@ -2367,6 +2367,18 @@ msgid "audit.action.sso.require_stop"
 msgstr "Verplicht inloggen met Microsoft stoppen"
 
 #. js-lingui-explicit-id
+msgid "audit.action.sso.setup_link_make"
+msgstr "Instellingslink maken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.sso.setup_link_use"
+msgstr "Instellingslink gebruiken"
+
+#. js-lingui-explicit-id
+msgid "audit.action.sso.setup_link_revoke"
+msgstr "Instellingslink intrekken"
+
+#. js-lingui-explicit-id
 msgid "audit.action.sso.owner_backup_change"
 msgstr "Vangnet voor eigenaren wijzigen"
 

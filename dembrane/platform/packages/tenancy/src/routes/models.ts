@@ -140,6 +140,20 @@ export const SaveSignIn = p.model({
 
 export const AddSignInDomain = p.model({ domain: p.required(p.str({ min: 1, max: 253 })) });
 
+export const StartSignInSetup = p.model({
+  domain: p.required(p.str({ min: 1, max: 253 })),
+  tenant_id: p.required(p.str({ min: 1, max: 100 })),
+});
+
+export const OpenSetupLink = p.model({ token: p.required(p.str({ min: 1, max: 100 })) });
+
+export const UseSetupLink = p.model({
+  token: p.required(p.str({ min: 1, max: 100 })),
+  client_id: p.required(p.str({ min: 1, max: 100 })),
+  client_secret: p.required(p.str({ min: 1, max: 500 })),
+  secret_expires_on: p.required(p.str({ min: 1, max: 10 })),
+});
+
 export const SetSignInEnforcement = p.model({
   enforced: optBool(),
   owners_keep_password: optBool(),

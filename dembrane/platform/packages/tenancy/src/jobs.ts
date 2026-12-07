@@ -1,3 +1,4 @@
+import { dnsTxtRecords } from "@dembrane/auth";
 import type { Mailer } from "@dembrane/mail";
 import type { Logger } from "@dembrane/observability";
 import { defineJob, type JobDefinition, type Payload, type Queue } from "@dembrane/queue";
@@ -6,6 +7,7 @@ import { z } from "zod";
 import type { Conn } from "./db";
 import type { TenancyDeps } from "./deps";
 import { expireOverdueSupportMemberships, runDueScheduledTasks } from "./scheduled";
+import { checkPendingDomains, type TxtRecords } from "./sign-in-domains";
 import { warnExpiringSecrets } from "./sign-in-secret";
 
 /** One rendered email. Retried by the queue until SendGrid accepts it. */
@@ -40,6 +42,13 @@ export const signInSecretsJob = defineJob("tenancy.sign-in-secrets", z.object({}
   policy: "singleton",
   retryLimit: 0,
   expireInSeconds: 5 * 60,
+});
+
+/** Every 15 minutes: look for the DNS records of domains added in the last week. */
+export const signInDomainsJob = defineJob("tenancy.sign-in-domains", z.object({}), {
+  policy: "singleton",
+  retryLimit: 0,
+  expireInSeconds: 10 * 60,
 });
 
 /** The jobs the API enqueues; its queue client creates exactly these. */
@@ -87,10 +96,18 @@ export interface TenancyWorkerDeps extends Pick<TenancyDeps, "db" | "jobs" | "da
   readonly mailer: Mailer;
   readonly logger: Logger;
   readonly now?: () => Date;
+  /** Tests answer for DNS. */
+  readonly txtRecords?: TxtRecords;
 }
 
 export function tenancyWorker(deps: TenancyWorkerDeps) {
-  const jobs: JobDefinition[] = [emailJob, scheduledTasksJob, expireSupportJob, signInSecretsJob];
+  const jobs: JobDefinition[] = [
+    emailJob,
+    scheduledTasksJob,
+    expireSupportJob,
+    signInSecretsJob,
+    signInDomainsJob,
+  ];
   return {
     jobs,
     async register(queue: Queue) {
@@ -115,7 +132,17 @@ export function tenancyWorker(deps: TenancyWorkerDeps) {
         const n = await warnExpiringSecrets(deps.db, deps.now?.() ?? new Date());
         if (n) deps.logger.info({ organisations: n }, "sign-in secret notices sent");
       });
+      await queue.work(signInDomainsJob, { concurrency: 1 }, async () => {
+        const done = await checkPendingDomains({
+          db: deps.db,
+          logger: deps.logger,
+          now: deps.now?.() ?? new Date(),
+          txtRecords: deps.txtRecords ?? dnsTxtRecords,
+        });
+        if (done.verified || done.stopped) deps.logger.info(done, "sign-in domains checked");
+      });
       await queue.schedule(scheduledTasksJob, "* * * * *", {});
+      await queue.schedule(signInDomainsJob, "*/15 * * * *", {});
       await queue.schedule(signInSecretsJob, "0 7 * * *", {});
       await queue.schedule(expireSupportJob, "*/15 * * * *", {});
     },

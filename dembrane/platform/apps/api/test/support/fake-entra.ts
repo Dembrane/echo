@@ -2,8 +2,8 @@ import { exportJWK, generateKeyPair, type JWTPayload, SignJWT } from "jose";
 
 /**
  * A stand-in for Microsoft Entra ID: each known tenant's discovery document, signing keys
- * and token endpoint. `authorize` plays the person at Microsoft's page and returns the code
- * the browser would bring back.
+ * and token endpoint, and the discovery document of an email domain. `authorize` plays the
+ * person at Microsoft's page and returns the code the browser would bring back.
  */
 export interface Grant {
   /** Claims laid over the ones a good sign-in carries; undefined removes one. */
@@ -18,8 +18,13 @@ export interface Grant {
 }
 
 export async function fakeEntra(tenants: readonly string[]) {
-  /** Paths that answer 503 while listed: "keys", "discovery". */
-  const down = new Set<"keys" | "discovery">();
+  /** Paths that answer 503 while listed: "keys", "discovery", "token". */
+  const down = new Set<"keys" | "discovery" | "token">();
+  /** Email domains and the tenant Microsoft names for each; "hang" never answers. */
+  const domains = new Map<string, string>();
+  /** The tenants an app is registered in; one not listed here is in every tenant. */
+  const homes = new Map<string, readonly string[]>();
+  const expired = new Set<string>();
   const published = await generateKeyPair("RS256", { extractable: true });
   const other = await generateKeyPair("RS256", { extractable: true });
   const jwk = { ...(await exportJWK(published.publicKey)), kid: "k1", alg: "RS256", use: "sig" };
@@ -34,20 +39,38 @@ export async function fakeEntra(tenants: readonly string[]) {
       const url = new URL(req.url);
       const [, tenant = "", ...rest] = url.pathname.split("/");
       const path = rest.join("/");
-      if (!tenants.includes(tenant)) return new Response("unknown tenant", { status: 400 });
-      const issuer = `${url.origin}/${tenant}/v2.0`;
+      const refuse = (error: string, error_description: string, status = 400) =>
+        Response.json({ error, error_description }, { status });
       const unavailable =
         (path.startsWith("v2.0/.well-known") && down.has("discovery")) ||
-        (path === "discovery/v2.0/keys" && down.has("keys"));
+        (path === "discovery/v2.0/keys" && down.has("keys")) ||
+        (path === "oauth2/v2.0/token" && down.has("token"));
       if (unavailable) return new Response("unavailable", { status: 503 });
+      if (!tenants.includes(tenant)) {
+        const named = domains.get(tenant);
+        if (named === "hang") await Bun.sleep(30_000);
+        else if (named && path === "v2.0/.well-known/openid-configuration")
+          return Response.json({ issuer: `${url.origin}/${named}/v2.0` });
+        return refuse("invalid_tenant", "AADSTS90002: Tenant not found.");
+      }
+      const issuer = `${url.origin}/${tenant}/v2.0`;
       if (path === "v2.0/.well-known/openid-configuration") return Response.json({ issuer });
       if (path === "discovery/v2.0/keys") return Response.json({ keys: [jwk] });
       if (path !== "oauth2/v2.0/token") return new Response("not found", { status: 404 });
       const body = new URLSearchParams(await req.text());
       requests.push(body);
+      if (body.get("grant_type") === "client_credentials") {
+        const client = body.get("client_id") ?? "";
+        const home = homes.get(client);
+        if (!secrets.has(client) || (home && !home.includes(tenant)))
+          return refuse("unauthorized_client", "AADSTS700016: Application not found.");
+        if (body.get("client_secret") !== secrets.get(client))
+          return refuse("invalid_client", "AADSTS7000215: Invalid client secret provided.", 401);
+        if (expired.has(client))
+          return refuse("invalid_client", "AADSTS7000222: The client secret has expired.", 401);
+        return Response.json({ access_token: "never-kept", token_type: "Bearer" });
+      }
       const grant = grants.get(body.get("code") ?? "");
-      const refuse = (error: string, error_description: string, status = 400) =>
-        Response.json({ error, error_description }, { status });
       if (!grant) return refuse("invalid_grant", "AADSTS70008: The code has expired.");
       grants.delete(body.get("code") as string);
       if (grant.status) return new Response("unavailable", { status: grant.status });
@@ -80,8 +103,11 @@ export async function fakeEntra(tenants: readonly string[]) {
     /** The token request bodies, oldest first. */
     requests,
     down,
-    register(clientId: string, secret: string) {
+    domains,
+    expired,
+    register(clientId: string, secret: string, only?: readonly string[]) {
       secrets.set(clientId, secret);
+      if (only) homes.set(clientId, only);
     },
     /** What the browser is sent back with after the person signs in at the authorize URL. */
     authorize(authorizeUrl: string, grant: Grant = {}) {

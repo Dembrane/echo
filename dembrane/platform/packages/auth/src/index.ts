@@ -17,7 +17,7 @@ export {
   type TimeoutReason,
   verdict,
 } from "./session-policy";
-export { type SignInSetup, signInSetup } from "./sso/admin";
+export { dnsTxtRecords, type SignInSetup, signInSetup } from "./sso/admin";
 export { type BackupLoss, endLapsedBackup } from "./sso/backup";
 export {
   connectionOfOrg,
@@ -28,6 +28,11 @@ export {
   type SsoConnection,
   verifiedDomainsOf,
 } from "./sso/domains";
-export type { SsoError } from "./sso/entra";
+export {
+  type CredentialCheck,
+  type DomainTenant,
+  PERSONAL_TENANT,
+  type SsoError,
+} from "./sso/entra";
 export { revokeAccessOfUsers } from "./sso/revoke-agents";
 export { syncIdentitiesFromDirectus } from "./sync";

@@ -1,5 +1,6 @@
 import { ORG_MANAGERS } from "@dembrane/access";
-import { normalizeDomain, revokeAccessOfUsers } from "@dembrane/auth";
+import { noteSetupLink } from "@dembrane/audit";
+import { normalizeDomain } from "@dembrane/auth";
 import {
   BadRequestError,
   ConflictError,
@@ -15,25 +16,40 @@ import type { Conn } from "../db";
 import { isUuid } from "../db";
 import { clock, type TenancyDeps } from "../deps";
 import { isPublicMailDomain } from "../public-mail-domains";
+import {
+  newToken,
+  parseClient,
+  parseExpiry,
+  parseTenant,
+  sealCredentials,
+  writeConnection,
+} from "../sign-in-app";
+import {
+  checkDomain,
+  checkWindow,
+  endOtherAccess as endAccess,
+  RECORD_PREFIX,
+} from "../sign-in-domains";
 import { type SwitchedOff, tellOwners } from "../sign-in-off";
 import { secretState } from "../sign-in-secret";
+import { setupView } from "../sign-in-setup-view";
 import { appUser } from "../storage/people";
 import {
-  accountsHeldToMicrosoft,
   accountsOnDomains,
   type ConnectionRow,
   connectionRow,
   type DomainRow,
   deleteConnection,
   deleteDomain,
+  deleteSetup,
   domainClaimed,
   domainsOf,
-  endSessionsNotThrough,
-  insertConnection,
   insertDomain,
   lockConnection,
-  markDomainVerified,
-  releaseDeletedOrgDomains,
+  lockSetup,
+  revokeSetupLinks,
+  setupLinkUsedSince,
+  setupRow,
   twoStepOn,
   updateConnection,
   updateDomain,
@@ -41,9 +57,6 @@ import {
 import { activeOrgMembership, orgById } from "../storage/tenancy";
 
 const MAX_DOMAINS = 20;
-/** The tenant every personal Microsoft account belongs to: it speaks for no organisation. */
-const PERSONAL_TENANT = "9188040d-6c67-4c5b-b112-36a304b66dad";
-const RECORD_PREFIX = "dembrane-verification=";
 
 export interface ConnectionInput {
   readonly tenant_id: string;
@@ -53,9 +66,6 @@ export interface ConnectionInput {
   readonly secret_expires_on: string | null;
 }
 
-export type DomainCheck = "verified" | "record_not_found" | "dns_unavailable" | "claimed";
-
-const newToken = () => crypto.randomUUID().replaceAll("-", "");
 const stamp = (d: Date | null) => (d ? isoTimestamp(d.toISOString()) : null);
 
 export function signInService(deps: TenancyDeps) {
@@ -88,20 +98,20 @@ export function signInService(deps: TenancyDeps) {
     return { appUserId: member.appUserId, name: who?.display_name || who?.email || "" };
   }
 
-  /**
-   * What requiring Microsoft ends, for the accounts it now holds: every session that did not
-   * come through the organisation's tenant, and outside agents' access.
-   */
-  async function endOtherAccess(tx: Conn, c: ConnectionRow) {
-    const domains = (await domainsOf(tx, c.orgId)).filter((d) => d.verifiedAt);
-    const users = await accountsHeldToMicrosoft(
-      tx,
-      c.orgId,
-      domains.map((d) => d.domain),
-      c.ownersKeepPassword,
-    );
-    await endSessionsNotThrough(tx, users, c.tenantId);
-    await revokeAccessOfUsers(tx, users, clock(deps));
+  const endOtherAccess = (tx: Conn, c: ConnectionRow) => endAccess(tx, c, clock(deps));
+
+  const nameOf = async (appUserId: string | null) => {
+    const who = appUserId ? await appUser(db, appUserId) : null;
+    return who?.display_name || who?.email || null;
+  };
+
+  /** A domain an organisation may add: well formed, its own, and not another's. */
+  async function usableDomain(orgId: string, input: string): Promise<string> {
+    const domain = normalizeDomain(input);
+    if (!domain) throw new BadRequestError("sso.domain_invalid");
+    if (isPublicMailDomain(domain)) throw new BadRequestError("sso.domain_public");
+    if (await domainClaimed(db, domain, orgId)) throw new ConflictError("sso.domain_claimed");
+    return domain;
   }
 
   const domainView = (d: DomainRow) => ({
@@ -110,6 +120,12 @@ export function signInService(deps: TenancyDeps) {
     verified: d.verifiedAt !== null,
     verified_at: stamp(d.verifiedAt),
     last_checked_at: stamp(d.lastCheckedAt),
+    check_until: stamp(d.checkUntil),
+    /** The week of automatic checks ran out without the record. */
+    check_stopped:
+      d.verifiedAt === null &&
+      d.checkUntil !== null &&
+      (d.checkStoppedAt !== null || d.checkUntil <= clock(deps)),
     record_name: `_dembrane.${d.domain}`,
     record_value: `${RECORD_PREFIX}${d.token}`,
   });
@@ -120,8 +136,10 @@ export function signInService(deps: TenancyDeps) {
     const needsDomain = !domains.some((d) => d.verifiedAt);
     const needsTest = !c || !testedBy(c, member.appUserId);
     const tester = c?.lastTestedBy ? await appUser(db, c.lastTestedBy) : null;
+    const underWay = await setupRow(db, orgId);
     return {
       redirect_uri: await setup().redirectUri(),
+      setup: underWay && (await setupView(db, underWay, clock(deps), nameOf)),
       connection: c && {
         tenant_id: c.tenantId,
         client_id: c.clientId,
@@ -136,6 +154,7 @@ export function signInService(deps: TenancyDeps) {
         last_tested_at:
           c.lastTestedAt && c.lastTestedAt >= c.updatedAt ? stamp(c.lastTestedAt) : null,
         last_tested_by: tester?.display_name || tester?.email || null,
+        entered_by_link_at: stamp(await setupLinkUsedSince(db, orgId, c.updatedAt)),
       },
       domains: domains.map(domainView),
       enforce: {
@@ -154,72 +173,63 @@ export function signInService(deps: TenancyDeps) {
     return row;
   }
 
+  /** Adds a domain, or starts its week of checks again when that ran out. */
+  async function addTo(member: Member, orgId: string, domain: string) {
+    const now = clock(deps);
+    const mine = await domainsOf(db, orgId);
+    const known = mine.find((d) => d.domain === domain);
+    let id = known?.id;
+    if (!id) {
+      if (mine.length >= MAX_DOMAINS) throw new ConflictError("sso.domain_limit");
+      id = newId();
+      await insertDomain(db, {
+        id,
+        orgId,
+        domain,
+        token: newToken(),
+        createdBy: member.appUserId,
+        createdAt: now,
+        ...checkWindow(now),
+      });
+    } else if (!known?.verifiedAt) await updateDomain(db, id, checkWindow(now));
+    // The domain's own id, for the audit trail to name it by.
+    return { ...(await view(orgId, member)), id };
+  }
+
   return {
+    /** What setting up shares with this service. */
+    shared: { setup, manager, nameOf, usableDomain, view },
+
     async get(who: Signed, orgId: string) {
       return view(orgId, await manager(who, orgId));
     },
 
     /**
-     * Saves the app registration. A new tenant or client turns enforcement off until it is
-     * tested again; a new tenant also asks every domain to be proven again, so that only
-     * someone who controls the domain's DNS can say which directory speaks for it.
+     * Saves the app registration an admin entered. A new secret is checked with Microsoft
+     * first, and ends any setup link: the details it was for are here.
      */
     async save(who: Signed, orgId: string, input: ConnectionInput) {
       const member = await manager(who, orgId);
-      const tenantId = input.tenant_id.trim().toLowerCase();
-      const clientId = input.client_id.trim().toLowerCase();
-      if (!isUuid(tenantId)) throw new BadRequestError("sso.tenant_id_invalid");
-      if (tenantId === PERSONAL_TENANT) throw new BadRequestError("sso.tenant_id_personal");
-      if (!isUuid(clientId)) throw new BadRequestError("sso.client_id_invalid");
+      const tenantId = parseTenant(input.tenant_id);
+      const clientId = parseClient(input.client_id);
       const secret = input.client_secret?.trim() || null;
-      const expiresOn = input.secret_expires_on?.trim() || null;
-      if (expiresOn && !isDay(expiresOn)) throw new BadRequestError("sso.expiry_invalid");
+      const expiresOn = parseExpiry(input.secret_expires_on);
       const before = await connectionRow(db, orgId);
       const moved = before?.tenantId !== tenantId || before?.clientId !== clientId;
       if (moved && !secret) throw new BadRequestError("sso.secret_required");
-      if (before?.tenantId !== tenantId) {
-        const tenant = await setup().tenant(tenantId);
-        if (tenant === "not_found") throw new BadRequestError("sso.tenant_not_found");
-        if (tenant === "unreachable") throw new UnavailableError("sso.microsoft_unreachable");
-      }
       const sealed = secret
-        ? { clientSecretEnc: await setup().seal(secret), secretLast4: lastFour(secret) }
+        ? await sealCredentials(setup(), { tenantId, clientId, clientSecret: secret })
         : null;
       const now = clock(deps);
       const by = await named(member);
-      await db.transaction(async (tx) => {
-        const current = await lockConnection(tx, orgId);
-        if (!current) {
-          if (!sealed) throw new BadRequestError("sso.secret_required");
-          await insertConnection(tx, {
-            orgId,
-            tenantId,
-            clientId,
-            ...sealed,
-            secretExpiresOn: expiresOn,
-            createdAt: now,
-            updatedAt: now,
-            createdBy: member.appUserId,
-            updatedBy: member.appUserId,
-          });
-          return;
-        }
-        const changed = current.tenantId !== tenantId || current.clientId !== clientId;
-        if (changed && !sealed) throw new BadRequestError("sso.secret_required");
-        await updateConnection(tx, orgId, {
-          tenantId,
-          clientId,
-          secretExpiresOn: expiresOn,
-          updatedBy: member.appUserId,
-          // Only a new tenant, client or secret is a change a test must see again.
-          ...(sealed && { ...sealed, status: "untested", lastError: null, updatedAt: now }),
-          ...(changed && { enforced: false }),
-        });
-        if (current.tenantId !== tenantId)
-          for (const d of await domainsOf(tx, orgId))
-            await updateDomain(tx, d.id, { verifiedAt: null, token: newToken() });
-        if (changed && current.enforced) await tellOwners(tx, now, orgId, ["requirement"], by);
+      const revoked = await db.transaction(async (tx) => {
+        const ended = sealed ? await revokeSetupLinks(tx, orgId, now) : false;
+        const app = { tenantId, clientId, expiresOn, sealed };
+        const { requirementEnded } = await writeConnection(tx, now, orgId, app, member.appUserId);
+        if (requirementEnded) await tellOwners(tx, now, orgId, ["requirement"], by);
+        return ended;
       });
+      if (revoked) noteSetupLink({ orgId, action: "sso.setup_link_revoke" });
       return view(orgId, member);
     },
 
@@ -240,33 +250,18 @@ export function signInService(deps: TenancyDeps) {
     async addDomain(who: Signed, orgId: string, input: string) {
       const member = await manager(who, orgId);
       if (!(await connectionRow(db, orgId))) throw new BadRequestError("sso.not_configured");
-      const domain = normalizeDomain(input);
-      if (!domain) throw new BadRequestError("sso.domain_invalid");
-      if (isPublicMailDomain(domain)) throw new BadRequestError("sso.domain_public");
-      if (await domainClaimed(db, domain, orgId)) throw new ConflictError("sso.domain_claimed");
-      const mine = await domainsOf(db, orgId);
-      let id = mine.find((d) => d.domain === domain)?.id;
-      if (!id) {
-        if (mine.length >= MAX_DOMAINS) throw new ConflictError("sso.domain_limit");
-        id = newId();
-        await insertDomain(db, {
-          id,
-          orgId,
-          domain,
-          token: newToken(),
-          createdBy: member.appUserId,
-          createdAt: clock(deps),
-        });
-      }
-      // The domain's own id, for the audit trail to name it by.
-      return { ...(await view(orgId, member)), id };
+      return addTo(member, orgId, await usableDomain(orgId, input));
     },
 
     /** Looks for the domain's TXT record now and says what it found. */
     async verifyDomain(who: Signed, orgId: string, domainId: string) {
       const member = await manager(who, orgId);
       const row = await ownDomain(orgId, domainId);
-      const result = await checkDomain(orgId, row);
+      const now = clock(deps);
+      // Checking by hand after the automatic week ran out starts another one.
+      if (!row.verifiedAt && (!row.checkUntil || row.checkUntil <= now || row.checkStoppedAt))
+        await updateDomain(db, row.id, checkWindow(now));
+      const { result } = await checkDomain(db, now, (name) => setup().txtRecords(name), row);
       return { ...(await view(orgId, member)), check: { domain_id: row.id, result } };
     },
 
@@ -294,7 +289,11 @@ export function signInService(deps: TenancyDeps) {
     ) {
       const member = await manager(who, orgId);
       const by = await named(member);
-      await db.transaction(async (tx) => {
+      const revoked = await db.transaction(async (tx) => {
+        // Requiring finishes a set-up still under way, so its link ends with it.
+        const finishing = input.enforced === true;
+        const ended = finishing ? await revokeSetupLinks(tx, orgId, clock(deps)) : false;
+        if (finishing) await lockSetup(tx, orgId);
         const c = await lockConnection(tx, orgId);
         if (!c) throw new BadRequestError("sso.not_configured");
         // Switching on needs proof; switching off never does.
@@ -323,7 +322,10 @@ export function signInService(deps: TenancyDeps) {
         // backup away from owners while it is on.
         if (next.enforced && (!c.enforced || backupOff)) await endOtherAccess(tx, next);
         await tellOwners(tx, clock(deps), orgId, switched, by);
+        if (finishing) await deleteSetup(tx, orgId);
+        return ended;
       });
+      if (revoked) noteSetupLink({ orgId, action: "sso.setup_link_revoke" });
       return view(orgId, member);
     },
 
@@ -351,56 +353,4 @@ export function signInService(deps: TenancyDeps) {
       };
     },
   };
-
-  async function checkDomain(orgId: string, row: DomainRow): Promise<DomainCheck> {
-    if (row.verifiedAt) return "verified";
-    const now = clock(deps);
-    let records: string[];
-    try {
-      records = await setup().txtRecords(`_dembrane.${row.domain}`);
-    } catch {
-      return "dns_unavailable";
-    }
-    const found = records.some((r) => r.trim() === `${RECORD_PREFIX}${row.token}`);
-    if (!found) {
-      await updateDomain(db, row.id, { lastCheckedAt: now });
-      return "record_not_found";
-    }
-    if (await domainClaimed(db, row.domain, orgId)) {
-      await updateDomain(db, row.id, { lastCheckedAt: now });
-      return "claimed";
-    }
-    try {
-      const written = await db.transaction(async (tx) => {
-        // The lock a tenant change takes, so the two happen in turn.
-        const c = await lockConnection(tx, orgId);
-        await releaseDeletedOrgDomains(tx, row.domain);
-        if (!(await markDomainVerified(tx, row, now))) return false;
-        // A domain verified while the requirement is on brings its accounts under it.
-        if (c?.enforced) await endOtherAccess(tx, c);
-        return true;
-      });
-      if (written) return "verified";
-    } catch (err) {
-      // Another organisation verified it between the look and the write.
-      if (uniqueViolation(err)) return "claimed";
-      throw err;
-    }
-    // Nothing written: verified meanwhile, or the record looked for is no longer the one.
-    const current = (await domainsOf(db, orgId)).find((d) => d.id === row.id);
-    return current?.verifiedAt ? "verified" : "record_not_found";
-  }
-}
-
-/** A real day: Date rolls 2026-02-30 over into March. */
-const isDay = (v: string) =>
-  /^\d{4}-\d{2}-\d{2}$/.test(v) && new Date(`${v}T00:00:00Z`).toJSON()?.slice(0, 10) === v;
-
-/** A short secret shows nothing: its last four characters would be most of it. */
-const lastFour = (secret: string) => (secret.length >= 12 ? secret.slice(-4) : "");
-
-function uniqueViolation(err: unknown): boolean {
-  for (let e = err as { code?: string; cause?: unknown } | undefined; e; e = e.cause as typeof e)
-    if (e.code === "23505") return true;
-  return false;
 }

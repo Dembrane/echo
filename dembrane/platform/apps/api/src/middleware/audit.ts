@@ -14,6 +14,7 @@ import {
   bodyObject,
   CREATES,
   collectAgentCalls,
+  collectSetupLinks,
   EXCLUDED_ROUTES,
   FAILED_ANSWERS,
   fieldRefs,
@@ -32,6 +33,7 @@ import {
   resultOf,
   type Scope,
   SETTING_OBJECTS,
+  type SetupLinkNote,
   SYSTEM_ROUTES,
 } from "@dembrane/audit";
 import { newId } from "@dembrane/core";
@@ -358,7 +360,10 @@ export function auditMiddleware(deps: Deps): MiddlewareHandler<Env> {
     // Before a change runs, which may remove the object and its name with it.
     const before = mutating ? await nameOf(c, object) : null;
 
-    const calls = await collectAgentCalls(next);
+    let links: SetupLinkNote[] = [];
+    const calls = await collectAgentCalls(async () => {
+      ({ links } = await collectSetupLinks(next));
+    });
     const status = c.res.status;
     const principal = c.get("principal") as Signed | null | undefined;
     const context = {
@@ -445,6 +450,35 @@ export function auditMiddleware(deps: Deps): MiddlewareHandler<Env> {
         : null;
       let places: readonly Target[] = anonymousRefusal ? [null] : targets;
       let named = object;
+      // A setup link's own route says which organisation only here; a link ended by another
+      // change gets an entry of its own beside that change's.
+      const own = links.find((l) => l.action === action);
+      if (own) {
+        places = [{ orgId: own.orgId, workspaceId: null, projectId: null }];
+        named = { type: "sso_connection", id: own.orgId };
+      }
+      const also = (
+        await Promise.all(
+          links
+            .filter((l) => l !== own)
+            .map((l) =>
+              entries(
+                c,
+                at,
+                who,
+                kind,
+                [{ orgId: l.orgId, workspaceId: null, projectId: null }],
+                {
+                  action: l.action,
+                  object: { type: "sso_connection", id: l.orgId },
+                  status,
+                  result: "ok",
+                },
+                application,
+              ),
+            ),
+        )
+      ).flat();
       let name = action;
       let called: KeptName = before;
       let result = resultOf(status);
@@ -466,7 +500,7 @@ export function auditMiddleware(deps: Deps): MiddlewareHandler<Env> {
       }
       // A new object, or one a read returned, is named once the answer has said which.
       if (!called && !anonymousRefusal) called = await nameOf(c, named);
-      return entries(
+      const main = await entries(
         c,
         at,
         who,
@@ -475,6 +509,7 @@ export function auditMiddleware(deps: Deps): MiddlewareHandler<Env> {
         { action: name, object: named, name: called, status, result },
         application,
       );
+      return [...main, ...also];
     });
   };
 }

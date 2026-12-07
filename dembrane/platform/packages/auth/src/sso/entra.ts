@@ -56,6 +56,102 @@ export async function lookUpTenant(
   }
 }
 
+/** The tenant every personal Microsoft account belongs to: it speaks for no organisation. */
+export const PERSONAL_TENANT = "9188040d-6c67-4c5b-b112-36a304b66dad";
+/** Microsoft's own tenants, answered for domains that have no directory of their own. */
+const MICROSOFT_RUN_TENANTS = new Set(["9cd80435-793b-4f48-844b-6b3f37d1c1f3"]);
+
+export type DomainTenant =
+  | { readonly status: "found" | "personal"; readonly tenantId: string }
+  | { readonly status: "none" | "unreachable" };
+
+const ISSUER_TENANT = /\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/v2\.0$/i;
+
+/**
+ * The tenant Microsoft names for an email domain. It is a guess the admin confirms: a domain
+ * can be added to a directory its organisation does not use. The domain is a normalised host
+ * name, so it is safe in a path.
+ */
+export async function discoverTenant(authority: string, domain: string): Promise<DomainTenant> {
+  try {
+    const res = await fetch(entraEndpoints(authority, domain).discovery, {
+      redirect: "manual",
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (res.status >= 500 || res.status === 429) return { status: "unreachable" };
+    if (res.status !== 200) return { status: "none" };
+    const { issuer } = (await res.json()) as { issuer?: unknown };
+    const found =
+      typeof issuer === "string" && issuer.startsWith(`${authority}/`)
+        ? ISSUER_TENANT.exec(issuer)?.[1]?.toLowerCase()
+        : undefined;
+    if (!found || MICROSOFT_RUN_TENANTS.has(found)) return { status: "none" };
+    return { status: found === PERSONAL_TENANT ? "personal" : "found", tenantId: found };
+  } catch {
+    return { status: "unreachable" };
+  }
+}
+
+export type CredentialCheck =
+  | "ok"
+  | "wrong_tenant"
+  | "wrong_secret"
+  | "secret_expired"
+  | "tenant_not_found"
+  | "unreachable";
+
+const CREDENTIAL_CODES: Readonly<Record<string, CredentialCheck>> = {
+  // The application is not in this directory.
+  "700016": "wrong_tenant",
+  "7000215": "wrong_secret",
+  "7000222": "secret_expired",
+  "90002": "tenant_not_found",
+  "900023": "tenant_not_found",
+};
+
+/**
+ * Asks the tenant for an app-only token, which proves the client ID and secret belong to it.
+ * The token is dropped unread. Only an answer that names the credentials refuses them: any
+ * other error comes after Microsoft accepted the app, and the test sign-in reports it.
+ */
+export async function checkCredentials(input: {
+  authority: string;
+  tenantId: string;
+  clientId: string;
+  clientSecret: string;
+}): Promise<CredentialCheck> {
+  let status: number;
+  let body: { error?: unknown; error_description?: unknown };
+  try {
+    const res = await fetch(entraEndpoints(input.authority, input.tenantId).token, {
+      method: "POST",
+      body: new URLSearchParams({
+        grant_type: "client_credentials",
+        client_id: input.clientId,
+        client_secret: input.clientSecret,
+        scope: "https://graph.microsoft.com/.default",
+      }),
+      redirect: "manual",
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    status = res.status;
+    if (status >= 500 || status === 429) return "unreachable";
+    body = (await res.json()) as typeof body;
+  } catch {
+    return "unreachable";
+  }
+  if (typeof body.error !== "string") return status === 200 ? "ok" : "unreachable";
+  const description = typeof body.error_description === "string" ? body.error_description : "";
+  for (const [, code] of description.matchAll(/AADSTS(\d+)/g)) {
+    const known = CREDENTIAL_CODES[code as string];
+    if (known) return known;
+  }
+  if (body.error === "invalid_client") return "wrong_secret";
+  if (body.error === "temporarily_unavailable" || body.error === "server_error")
+    return "unreachable";
+  return "ok";
+}
+
 const BY_CODE: Readonly<Record<string, SsoError>> = {
   // Signed in, but not assigned to the application.
   "50105": "not_assigned",

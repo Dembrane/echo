@@ -1,6 +1,7 @@
 import type { AccessStore } from "@dembrane/access";
 import type { SignInSetup } from "@dembrane/auth";
 import type { Db } from "@dembrane/db";
+import type { RateLimiter } from "@dembrane/ratelimit";
 import type { JobSink } from "./jobs";
 import type { LogoStore } from "./logos";
 
@@ -19,6 +20,8 @@ export interface TenancyDeps {
   readonly now?: () => Date;
   /** Managing an organisation's Microsoft sign-in. Without it, those routes answer 503. */
   readonly signIn?: SignInSetup;
+  /** The app's rate limiter; without it the setup link routes count in this process alone. */
+  readonly limiter?: RateLimiter;
   /**
    * Called once a project is created in a workspace: customer accounts mark "Create a
    * project" done. It must never throw; the project exists.

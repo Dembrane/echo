@@ -1,5 +1,8 @@
 {
   "cs-CZ": {
+    "audit.action.sso.setup_link_make": "Vytvořit odkaz pro nastavení",
+    "audit.action.sso.setup_link_revoke": "Zrušit odkaz pro nastavení",
+    "audit.action.sso.setup_link_use": "Použít odkaz pro nastavení",
     "email.account_demo_ready.body": "Připravili jsme pro vás ukázku na téma {demo_name}. Najdete ji v organizaci {org_name} v dembrane, ve vlastním pracovním prostoru.",
     "email.account_demo_ready.cta": "Otevřít ukázku",
     "email.account_demo_ready.footer": "Tento e-mail dostáváte, protože pro vás někdo z dembrane připravil ukázku v organizaci {org_name}.",
@@ -252,6 +255,9 @@
     "ticket.invoice_delivery.subject": "Jak přijímáme faktury"
   },
   "de-DE": {
+    "audit.action.sso.setup_link_make": "Einrichtungslink erstellen",
+    "audit.action.sso.setup_link_revoke": "Einrichtungslink widerrufen",
+    "audit.action.sso.setup_link_use": "Einrichtungslink verwenden",
     "email.account_demo_ready.body": "Wir haben eine Demo zu {demo_name} für dich erstellt. Du findest sie in {org_name} auf dembrane, in einem eigenen Arbeitsbereich.",
     "email.account_demo_ready.cta": "Demo öffnen",
     "email.account_demo_ready.footer": "Du erhältst diese E-Mail, weil jemand von dembrane in {org_name} eine Demo für dich erstellt hat.",
@@ -503,6 +509,9 @@
     "ticket.invoice_delivery.subject": "Wie wir Rechnungen erhalten"
   },
   "es-ES": {
+    "audit.action.sso.setup_link_make": "Crear enlace de configuración",
+    "audit.action.sso.setup_link_revoke": "Revocar enlace de configuración",
+    "audit.action.sso.setup_link_use": "Usar enlace de configuración",
     "email.account_demo_ready.body": "Hemos preparado una demo sobre {demo_name} para ti. Está en {org_name} en dembrane, en un espacio de trabajo propio.",
     "email.account_demo_ready.cta": "Abrir la demo",
     "email.account_demo_ready.footer": "Recibes este correo porque alguien de dembrane preparó una demo para ti en {org_name}.",
@@ -755,6 +764,9 @@
     "ticket.invoice_delivery.subject": "Cómo recibimos las facturas"
   },
   "fr-FR": {
+    "audit.action.sso.setup_link_make": "Créer le lien de configuration",
+    "audit.action.sso.setup_link_revoke": "Révoquer le lien de configuration",
+    "audit.action.sso.setup_link_use": "Utiliser le lien de configuration",
     "email.account_demo_ready.body": "Nous avons préparé une démo sur {demo_name} pour vous. Elle se trouve dans {org_name} sur dembrane, dans un espace de travail qui lui est propre.",
     "email.account_demo_ready.cta": "Ouvrir la démo",
     "email.account_demo_ready.footer": "Vous recevez cet e-mail parce que quelqu'un chez dembrane a préparé une démo pour vous dans {org_name}.",
@@ -1007,6 +1019,9 @@
     "ticket.invoice_delivery.subject": "Comment nous recevons les factures"
   },
   "it-IT": {
+    "audit.action.sso.setup_link_make": "Crea link di configurazione",
+    "audit.action.sso.setup_link_revoke": "Revoca link di configurazione",
+    "audit.action.sso.setup_link_use": "Usa link di configurazione",
     "email.account_demo_ready.body": "Abbiamo preparato una demo su {demo_name} per te. La trovi in {org_name} su dembrane, in uno spazio di lavoro tutto suo.",
     "email.account_demo_ready.cta": "Apri la demo",
     "email.account_demo_ready.footer": "Ricevi questa email perché qualcuno di dembrane ha preparato una demo per te in {org_name}.",
@@ -1853,6 +1868,9 @@
     "ticket.invoice_delivery.subject": "Hoe wij facturen ontvangen"
   },
   "uk-UA": {
+    "audit.action.sso.setup_link_make": "Створити посилання для налаштування",
+    "audit.action.sso.setup_link_revoke": "Відкликати посилання для налаштування",
+    "audit.action.sso.setup_link_use": "Використати посилання для налаштування",
     "email.account_demo_ready.body": "Ми підготували для вас демо на тему {demo_name}. Воно в {org_name} у dembrane, в окремому робочому просторі.",
     "email.account_demo_ready.cta": "Відкрити демо",
     "email.account_demo_ready.footer": "Ви отримали цей лист, бо хтось із dembrane підготував для вас демо в {org_name}.",

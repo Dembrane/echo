@@ -20,6 +20,7 @@
   "dependencies": {
     "@dembrane/access": "workspace:*",
     "@dembrane/allowance": "workspace:*",
+    "@dembrane/audit": "workspace:*",
     "@dembrane/auth": "workspace:*",
     "@dembrane/billing": "workspace:*",
     "@dembrane/core": "workspace:*",
@@ -31,6 +32,7 @@
     "@dembrane/observability": "workspace:*",
     "@dembrane/projects": "workspace:*",
     "@dembrane/queue": "workspace:*",
+    "@dembrane/ratelimit": "workspace:*",
     "@dembrane/realtime": "workspace:*",
     "@dembrane/samples": "workspace:*",
     "@dembrane/storage": "workspace:*",

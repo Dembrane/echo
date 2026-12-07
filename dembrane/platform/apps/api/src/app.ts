@@ -274,6 +274,7 @@ export function buildApp(deps: Deps) {
       logos: { objects: deps.files, location: deps.config.files.directusLocation },
       onProjectCreated: onboarding.projectCreated,
       signIn: signInSetup(deps.auth, { callbackOrigin: signInCallbackOrigin(deps.config) }),
+      limiter: deps.limiter,
     }),
   );
   app.route(

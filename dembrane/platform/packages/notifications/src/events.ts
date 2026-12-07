@@ -44,6 +44,8 @@ const SEVERITY: Record<string, NotificationSeverity> = {
   SSO_SECRET_EXPIRED: "destructive",
   SSO_REQUIREMENT_OFF: "action_required",
   SSO_BACKUP_REMOVED: "action_required",
+  SSO_SETUP_DOMAIN_STOPPED: "action_required",
+  SSO_DOMAIN_STOPPED: "action_required",
 };
 
 export function severityFor(eventCode: string): NotificationSeverity {
