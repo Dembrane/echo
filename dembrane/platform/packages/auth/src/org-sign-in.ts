@@ -51,7 +51,7 @@ export const ORG_SIGN_IN_CALLBACK_PATH = "/org-sign-in/callback";
 const TWO_STEP_OFF_PATH = "/two-factor/disable";
 /** Carries the callback's tenant to the new session. Read on the callback only, which sets it. */
 const TENANT_HEADER = "x-sso-tenant";
-/** The same for when Microsoft says the person last signed in there, in seconds. */
+/** The same for when the person last signed in there, in seconds. */
 const AUTH_TIME_HEADER = "x-sso-auth-time";
 /** Sign-ins through a provider whose proof of the person we never see the age of. */
 const SOCIAL_PATHS = new Set(["/callback/:id", "/sign-in/social"]);
@@ -332,8 +332,7 @@ export function orgSignIn(
             ...(email && { loginHint: email.trim() }),
             // An admin testing may be signed in to Microsoft with another account.
             ...(test && { prompt: "select_account" }),
-            // The address bar is the person's to edit, so the callback's auth_time, not
-            // these, decides whether the sign-in counts as new.
+            // Kept in the flow's state too: the callback counts this sign-in as new.
             ...(again && !test && { prompt: "login", additionalParams: { max_age: "0" } }),
           });
           return ctx.json({ url: url.toString(), redirect: true });
@@ -502,8 +501,11 @@ export function orgSignIn(
           // The browser that started the sign-in, so the limit on browsers per account counts it.
           if (deviceId) ctx.headers?.set(DEVICE_ID_HEADER, deviceId);
           ctx.headers?.set(TENANT_HEADER, connection.tenantId);
-          // Always set, so nothing the request itself carried is read back.
-          ctx.headers?.set(AUTH_TIME_HEADER, String(read.claims.authTime ?? 0));
+          // Entra sends auth_time only where the app registration asks for it, so without it
+          // a log-in-again counts from when its token was made, and any other sign-in never
+          // counts as new. Always set, so nothing the request itself carried is read back.
+          const provedAt = read.claims.authTime ?? (flow.data.again ? read.claims.issuedAt : 0);
+          ctx.headers?.set(AUTH_TIME_HEADER, String(provedAt));
           const result = await handleOAuthUserInfo(ctx, {
             userInfo: { id: accountId, email, name: read.claims.name, emailVerified: true },
             account: { providerId: ENTRA_PROVIDER_ID, accountId },
@@ -640,7 +642,7 @@ export function sessionTenant(
 
 /**
  * When the person behind a new session last proved who they are, where a provider did the
- * proving: its auth_time, or the epoch when it says none. Null where dembrane checked a
+ * proving: the time the callback took from its token, or the epoch. Null where dembrane checked a
  * password or a code itself, and the session's own createdAt says when. A session that
  * replaces another (a changed password or two-step setting) is no newer than the one before.
  */

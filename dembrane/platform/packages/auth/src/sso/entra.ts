@@ -250,6 +250,8 @@ export interface EntraClaims {
   readonly name: string;
   /** When the person last proved who they are to Microsoft, in seconds; null when not said. */
   readonly authTime: number | null;
+  /** When Microsoft made the token, in seconds. */
+  readonly issuedAt: number;
 }
 
 /** Each tenant's signing keys, fetched once and again when Microsoft rotates them. */
@@ -320,6 +322,7 @@ export async function readIdToken(input: {
       preferredUsername: text("preferred_username")?.toLowerCase() ?? null,
       name: text("name") ?? "",
       authTime: typeof payload.auth_time === "number" ? payload.auth_time : null,
+      issuedAt: payload.iat as number,
     },
   };
 }

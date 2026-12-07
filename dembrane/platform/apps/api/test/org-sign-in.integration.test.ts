@@ -556,11 +556,11 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
     test("a sign-in Microsoft answered by itself is not a recent one", async () => {
       const o = await configured("silent");
       await requireMicrosoft(o);
-      // No auth_time at all, one from this morning, and one sent by the browser itself.
+      // No auth_time on an ordinary sign-in, an old one, and one sent by the browser itself.
       for (const sign of [
         await trip(o, false),
         await trip(o, false, { auth_time: seconds() - 3600 }),
-        // The person stripped prompt and max_age from the address after asking to log in.
+        // An auth_time that is there decides, whatever was asked.
         await trip(o, true, { auth_time: seconds() - 11 * 60 }),
         await trip(o, false, {}, { "x-sso-auth-time": String(seconds()) }),
       ]) {
@@ -571,11 +571,69 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
       expect((await connectionRow(o.orgId))?.enforced).toBe(true);
     });
 
-    test("a sign-in the person just made at Microsoft is", async () => {
-      const o = await configured("asked");
+    test.each([
+      ["a log-in-again", true],
+      ["an ordinary sign-in", false],
+    ])("a recent auth_time counts on %s", async (_, again) => {
+      const o = await configured(again ? "asked" : "typed");
       await requireMicrosoft(o);
-      const sign = await trip(o, true);
+      const sign = await trip(o, again, { auth_time: seconds() - 60 });
       expect(await risky(o, sign.browser)).toBe("done");
+    });
+
+    // Entra's default: the token carries no auth_time.
+    test("without auth_time a log-in-again counts", async () => {
+      const o = await configured("unsaid");
+      await requireMicrosoft(o);
+      const sign = await trip(o, true, { auth_time: undefined });
+      expect(sign.error).toBeNull();
+      expect(await risky(o, sign.browser)).toBe("done");
+    });
+
+    test("without auth_time a token made before the window does not", async () => {
+      const o = await configured("aged");
+      await requireMicrosoft(o);
+      const sign = await trip(o, true, { auth_time: undefined, iat: seconds() - 11 * 60 });
+      expect(sign.error).toBeNull();
+      expect(await risky(o, sign.browser)).toBe("auth.sign_in_again");
+    });
+
+    test.each(["nonce", "state"])(
+      "without auth_time a log-in-again whose %s differs signs nobody in",
+      async (wrong) => {
+        const o = await configured(`other-${wrong}`);
+        await requireMicrosoft(o);
+        const browser = new Browser();
+        const url = await start(browser, { email: o.manager.email, again: true });
+        const at = entra.authorize(url, {
+          claims: {
+            oid: `oid-${o.manager.email}`,
+            email: o.manager.email,
+            auth_time: undefined,
+            ...(wrong === "nonce" && { nonce: "another" }),
+          },
+        });
+        const to = await back(browser, wrong === "state" ? { ...at, state: "another" } : at);
+        expect(to.searchParams.get("sso_error")).toBe("link_expired");
+        expect(await signedInAs(browser)).toBeNull();
+      },
+    );
+
+    test("the session of a forced sign-in is as long as any other", async () => {
+      const o = await configured("lasting");
+      await requireMicrosoft(o);
+      // max_age=0: Entra's token is over as soon as it is made.
+      const sign = await trip(o, true, { auth_time: undefined, exp: seconds() });
+      expect(sign.error).toBeNull();
+      const [row] = await database.db
+        .select({ expiresAt: schema.auth_session.expiresAt })
+        .from(schema.auth_session)
+        .where(eq(schema.auth_session.userId, o.manager.id))
+        .orderBy(desc(schema.auth_session.createdAt))
+        .limit(1);
+      const days = ((row?.expiresAt.getTime() ?? 0) - Date.now()) / 86_400_000;
+      expect(Math.round(days)).toBe(7);
+      expect(await signedInAs(sign.browser)).toBe(o.manager.email);
     });
 
     test("the short-lived token of a forced sign-in may arrive late", async () => {
