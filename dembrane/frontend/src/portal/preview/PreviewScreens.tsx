@@ -1,7 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { Box, Stack, Text, Title } from "@mantine/core";
-import { ChatCircleTextIcon } from "@phosphor-icons/react";
 import {
 	createContext,
 	type ReactNode,
@@ -17,6 +16,10 @@ import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import type { PreviewResult } from "@/lib/portalPreview/protocol";
 import { parseTalkCards } from "@/lib/talkCards";
 import { testId } from "@/lib/testUtils";
+import {
+	TalkSource,
+	talkSourceClass,
+} from "../components/conversation/audio/ExploreQuestionDeck";
 import type { AudioOutletContext } from "../components/conversation/audio/outletContext";
 import { ParticipantEchoMessages } from "../components/conversation/audio/ParticipantEchoMessages";
 import { StopRecordingConfirmationModal } from "../components/conversation/audio/StopRecordingConfirmationModal";
@@ -166,15 +169,25 @@ const PreviewFrame = ({
  * The recording screen while recording: the Talk lens, a deck of cards. Card 1 says how to
  * record; the host's own cards follow it (`default_conversation_description`, split on
  * `---`). While recording the deck opens on the host's first card, so an edit to the cards
- * shows at once. With ?echo=1 an Explore reply follows the card. The frame is drawn here,
- * not by the recorder, which would ask for the microphone and start its liveness ping.
+ * shows at once. `followUp` adds a sample AI follow-up after the host's cards. With ?echo=1
+ * an Explore reply follows the card. The frame is drawn here, not by the recorder, which
+ * would ask for the microphone and start its liveness ping.
  */
-export const RecordingScreen = () => {
+export const RecordingScreen = ({ followUp }: { followUp?: string }) => {
 	const { project, projectId } = useProject();
 	const { conversationId } = useParams();
 	const [searchParams] = useSearchParams();
 	const navigate = useI18nNavigate();
-	const cards = parseTalkCards(project?.default_conversation_description);
+	const cards = [
+		...parseTalkCards(project?.default_conversation_description).map((c) => ({
+			body: c.body,
+			question: c.isQuestion,
+			source: "starter" as const,
+		})),
+		...(followUp
+			? [{ body: followUp, question: true, source: "ai" as const }]
+			: []),
+	];
 	const onWelcome = useContext(OpenOnWelcomeContext);
 	const [index, setIndex] = useState<number | null>(null);
 	const [paused, setPaused] = useState(false);
@@ -220,34 +233,15 @@ export const RecordingScreen = () => {
 						hasNext={current < slots - 1}
 						enter={enter}
 						footer={
-							card?.isQuestion && (
-								<TalkRate name="portal-talk" onRate={toNext} />
-							)
+							card?.question && <TalkRate name="portal-talk" onRate={toNext} />
 						}
+						className={card && talkSourceClass}
+						data-source={card?.source}
 						{...testId("portal-conversation-description")}
 					>
 						{card ? (
 							<Stack gap="md" {...testId("portal-talk-card")}>
-								<Text
-									size="md"
-									c="dimmed"
-									className="inline-flex items-center gap-2"
-									{...testId("portal-talk-kicker")}
-								>
-									<ChatCircleTextIcon
-										size={20}
-										weight="light"
-										aria-hidden
-										className="flex-none"
-									/>
-									{card.isQuestion ? (
-										<Trans id="participant.talk.kicker.question">
-											Question
-										</Trans>
-									) : (
-										<Trans id="participant.talk.kicker.prompt">Prompt</Trans>
-									)}
-								</Text>
+								<TalkSource source={card.source} name="portal-talk" />
 								<Box
 									fz="lg"
 									lh={1.3}
@@ -304,7 +298,7 @@ This transcript will be anonymized and your host will not be able to listen to y
 				next={
 					current >= slots - 1
 						? null
-						: cards[current].isQuestion
+						: cards[current].question
 							? "question"
 							: "card"
 				}

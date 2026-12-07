@@ -125,7 +125,7 @@ it("opens on Card 1 with the welcome and a Next question that leads to the host'
 	fireEvent.click(button("next"));
 	expect(question()).toBe("What brought you here?");
 	expect(screen.getByTestId("portal-explore-kicker").textContent).toBe(
-		"Starter question",
+		"From your host",
 	);
 	expect(count()).toBe("Card 2 of 3");
 	expect(capture).not.toHaveBeenCalled();
@@ -179,6 +179,50 @@ it("does not ask on Card 1 while host cards follow it", () => {
 	expect(onAsk).not.toHaveBeenCalled();
 });
 
+it("does not ask for a follow-up while host cards remain, then asks on the last one", () => {
+	const onAsk = vi.fn();
+	render(
+		page({
+			canAsk: true,
+			hostCards: parseTalkCards("One?\n---\nTwo?\n---\nThree?"),
+			onAsk,
+		}),
+	);
+	expect(question()).toBe("One?");
+	expect(onAsk).not.toHaveBeenCalled();
+	fireEvent.click(button("next"));
+	expect(question()).toBe("Two?");
+	expect(onAsk).not.toHaveBeenCalled();
+	fireEvent.click(button("next"));
+	expect(question()).toBe("Three?");
+	expect(onAsk).toHaveBeenCalledTimes(1);
+});
+
+it("keeps the host's cards first with saved follow-ups, and marks who each card is from", () => {
+	render(
+		page({
+			messages: [
+				{ content: "What did you say?", id: "u1", role: "user" },
+				ai("a1", "And why is that?"),
+			],
+		}),
+	);
+	const kicker = () => screen.getByTestId("portal-explore-kicker");
+	const card = () => screen.getByTestId("portal-explore-card");
+	for (const text of ["What brought you here?", "What would you change?"]) {
+		expect(question()).toBe(text);
+		expect(kicker().textContent).toBe("From your host");
+		expect(kicker().getAttribute("data-source")).toBe("starter");
+		expect(card().getAttribute("data-source")).toBe("starter");
+		fireEvent.click(button("next"));
+	}
+	expect(question()).toBe("And why is that?");
+	expect(kicker().textContent).toBe("AI follow-upSuggested from what you said");
+	expect(kicker().getAttribute("data-source")).toBe("ai");
+	expect(card().getAttribute("data-source")).toBe("ai");
+	expect(count()).toBe("Card 4 of 4");
+});
+
 it("has no follow-up slot with Explore off: the last host card is the end", () => {
 	render(page({ exploreOn: false, start: 2 }));
 	expect(question()).toBe("What would you change?");
@@ -203,8 +247,8 @@ it("rates with the buttons, reports only the source and rating, and moves on", (
 		source: "starter",
 	});
 	expect(question()).toBe("And why is that?");
-	expect(screen.getByTestId("portal-explore-kicker").textContent).toBe(
-		"Follow-up question",
+	expect(screen.getByTestId("portal-explore-kicker").textContent).toContain(
+		"AI follow-up",
 	);
 	fireEvent.click(button("previous"));
 	expect(question()).toBe("What would you change?");

@@ -87,6 +87,13 @@ const switches = {
 	is_verify_enabled: modes === "both" || modes === "verify",
 };
 
+// With Explore on, a sample AI follow-up comes after the host's three cards (Card 5).
+const followUp = switches.is_get_reply_enabled
+	? nl
+		? "Je noemde het Kastanjeplein. Wat zou daar het eerst moeten veranderen?"
+		: "You mentioned Kastanjeplein. What should change there first?"
+	: undefined;
+
 const queryClient = new QueryClient({
 	defaultOptions: {
 		queries: { retry: false, staleTime: Number.POSITIVE_INFINITY },
@@ -243,7 +250,8 @@ const Deck = () => (
 
 const element = (() => {
 	// The deck's Talk lens leads back to the recording frame.
-	if (view === "frame" || view === "deck") return <RecordingScreen />;
+	if (view === "frame" || view === "deck")
+		return <RecordingScreen followUp={followUp} />;
 	if (view === "reminder") return <Reminder />;
 	return <Editor />;
 })();

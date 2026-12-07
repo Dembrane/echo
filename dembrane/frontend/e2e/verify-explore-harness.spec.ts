@@ -89,6 +89,24 @@ for (const lang of ["en-US", "nl-NL"]) {
 		await page.getByTestId("portal-lens-talk").click();
 		await expect(page.getByTestId("portal-talk-question")).toBeVisible();
 
+		// The host's three cards come first (Cards 2 to 4), then an AI follow-up (Card 5).
+		await open(page, "frame&modes=both", lang);
+		const kicker = page.getByTestId("portal-talk-kicker");
+		for (const card of [2, 3, 4]) {
+			await expect(page.getByTestId("portal-talk-count")).toContainText(
+				String(card),
+			);
+			await expect(kicker).toHaveAttribute("data-source", "starter");
+			if (!nl) await expect(kicker).toHaveText("From your host");
+			await page.getByTestId("portal-talk-next-button").click();
+		}
+		await expect(kicker).toHaveAttribute("data-source", "ai");
+		await expect(
+			page.getByTestId("portal-conversation-description"),
+		).toHaveAttribute("data-source", "ai");
+		if (!nl) await expect(kicker).toContainText("AI follow-up");
+		await shot("talk-ai-follow-up");
+
 		// Verify: the deck in the frame, one card at a time, opened on the summary.
 		await open(page, "deck", lang);
 		const summary = page.getByTestId("portal-receipt-card-summary");

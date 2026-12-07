@@ -1,7 +1,8 @@
 import type { Message } from "@ai-sdk/react";
 import { Trans } from "@lingui/react/macro";
 import { Box, Stack, Text } from "@mantine/core";
-import { ChatCircleTextIcon, SparkleIcon } from "@phosphor-icons/react";
+import { SparkleIcon, UserIcon } from "@phosphor-icons/react";
+import clsx from "clsx";
 import posthog from "posthog-js";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Markdown } from "@/components/common/Markdown";
@@ -40,12 +41,56 @@ export type ExploreDeckPosition = {
 	rated: Record<string, Rating>;
 };
 
+/** The Talk card's top stripe: set with `data-source` on the card, it marks an AI follow-up. */
+export const talkSourceClass = classes.source;
+
+/**
+ * Who a Talk card comes from, above its text: the host, or an AI follow-up in an action
+ * tag with a caption. The live deck and the host's preview both show it.
+ */
+export const TalkSource = ({
+	source,
+	name,
+}: {
+	source: "starter" | "ai";
+	name: string;
+}) =>
+	source === "ai" ? (
+		<Stack gap={4} data-source="ai" {...testId(`${name}-kicker`)}>
+			<span className={classes.aiTag}>
+				<SparkleIcon
+					size={20}
+					weight="light"
+					aria-hidden
+					className="flex-none"
+				/>
+				<Trans id="participant.talk.source.ai">AI follow-up</Trans>
+			</span>
+			<Text size="sm" c="dimmed">
+				<Trans id="participant.talk.ai_caption">
+					Suggested from what you said
+				</Trans>
+			</Text>
+		</Stack>
+	) : (
+		<Text
+			size="md"
+			className={classes.host}
+			data-source="starter"
+			{...testId(`${name}-kicker`)}
+		>
+			<UserIcon size={20} weight="light" aria-hidden className="flex-none" />
+			<Trans id="participant.talk.source.host">From your host</Trans>
+		</Text>
+	);
+
 /**
  * The Talk lens: a deck of cards to answer out loud. Card 1 is the welcome and the
- * recording instructions, then the host's cards, then each follow-up the AI asks when
- * Explore is on. A question card is rated (a swipe or a button) and a prompt card moves on;
- * either way the next card shows. With Explore on, the next follow-up is asked for while
- * the participant is on the last card, so there is always one coming. While recording, the
+ * recording instructions, then the host's cards in their order, then each follow-up the AI
+ * asks when Explore is on: the host's cards always come first. A question card is rated (a
+ * swipe or a button) and a prompt card moves on; either way the next card shows. With
+ * Explore on, the next follow-up is asked for while the participant is on the last card, so
+ * never before the last host card, and there is always one coming. While recording, the
  * stage holds the ratings and the Dock Back and Next question (Check receipt past the end).
  */
 export const ExploreQuestionDeck = ({
@@ -228,7 +273,8 @@ export const ExploreQuestionDeck = ({
 										<TalkRate name="portal-explore" onRate={rate} />
 									)
 								}
-								className={classes.card}
+								className={clsx(classes.card, talkSourceClass)}
+								data-source={card.source}
 								data-intent={intent}
 								data-dragging={drag ? "" : undefined}
 								style={
@@ -276,44 +322,7 @@ export const ExploreQuestionDeck = ({
 										welcome
 									) : (
 										<>
-											<Text
-												size="md"
-												c="dimmed"
-												className="inline-flex items-center gap-2"
-												{...testId("portal-explore-kicker")}
-											>
-												{card.source === "ai" ? (
-													<>
-														<SparkleIcon
-															size={20}
-															weight="light"
-															aria-hidden
-															className="flex-none"
-														/>
-														<Trans id="participant.explore.kicker.follow_up">
-															Follow-up question
-														</Trans>
-													</>
-												) : (
-													<>
-														<ChatCircleTextIcon
-															size={20}
-															weight="light"
-															aria-hidden
-															className="flex-none"
-														/>
-														{card.question ? (
-															<Trans id="participant.explore.kicker.starter">
-																Starter question
-															</Trans>
-														) : (
-															<Trans id="participant.talk.kicker.host">
-																From your host
-															</Trans>
-														)}
-													</>
-												)}
-											</Text>
+											<TalkSource source={card.source} name="portal-explore" />
 											<Box
 												fz="lg"
 												lh={1.3}

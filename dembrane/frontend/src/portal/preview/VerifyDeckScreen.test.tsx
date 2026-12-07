@@ -208,7 +208,11 @@ it("draws the recording screen's frame on the Verify lens", async () => {
 });
 
 // Talk: Card 1 says how to record, the host's own cards follow; Talk › Verify in the rail.
-const renderTalk = (description: string, verify: boolean) => {
+const renderTalk = (
+	description: string,
+	verify: boolean,
+	followUp?: string,
+) => {
 	const client = new QueryClient({
 		defaultOptions: {
 			queries: { retry: false, staleTime: Number.POSITIVE_INFINITY },
@@ -241,7 +245,7 @@ const renderTalk = (description: string, verify: boolean) => {
 						<Routes>
 							<Route
 								path="/:language/:projectId/conversation/:conversationId"
-								element={<RecordingScreen />}
+								element={<RecordingScreen followUp={followUp} />}
 							/>
 							<Route
 								path="/:language/:projectId/conversation/:conversationId/verify"
@@ -270,14 +274,18 @@ it("shows Talk › Verify, opens on the host's first card, and leads to the rece
 	expect(screen.getByTestId("portal-talk-count").textContent).toBe(
 		"Card 2 of 3",
 	);
-	expect(screen.getByTestId("portal-talk-kicker").textContent).toBe("Question");
+	expect(screen.getByTestId("portal-talk-kicker").textContent).toBe(
+		"From your host",
+	);
 
 	// Rating moves on to the next card; back goes to Card 1, how to record.
 	fireEvent.click(screen.getByTestId("portal-talk-good-button"));
 	expect(screen.getByTestId("portal-talk-question").textContent).toBe(
 		"Think of a place you like.",
 	);
-	expect(screen.getByTestId("portal-talk-kicker").textContent).toBe("Prompt");
+	expect(screen.getByTestId("portal-talk-kicker").textContent).toBe(
+		"From your host",
+	);
 	fireEvent.click(screen.getByTestId("portal-talk-previous-button"));
 	fireEvent.click(screen.getByTestId("portal-talk-previous-button"));
 	expect(screen.getByTestId("portal-talk-instructions").textContent).toContain(
@@ -312,4 +320,32 @@ it("without Verify or host cards: no rail, only Card 1", async () => {
 	expect(screen.queryByTestId("portal-lens-rail")).toBeNull();
 	expect(screen.queryByTestId("portal-talk-rail")).toBeNull();
 	expect(screen.queryByTestId("portal-talk-check-receipt-button")).toBeNull();
+});
+
+it("shows a sample AI follow-up after the host's cards, marked apart from them", async () => {
+	renderTalk(
+		"What works well?\n\n---\n\nThink of a place you like.",
+		true,
+		"Why there?",
+	);
+	expect(await screen.findByTestId("portal-talk-count")).toBeTruthy();
+	const kicker = () => screen.getByTestId("portal-talk-kicker");
+	const card = () => screen.getByTestId("portal-conversation-description");
+	expect(kicker().textContent).toBe("From your host");
+	expect(card().getAttribute("data-source")).toBe("starter");
+	fireEvent.click(screen.getByTestId("portal-talk-next-button"));
+	expect(kicker().textContent).toBe("From your host");
+	expect(screen.getByTestId("portal-talk-next-button").textContent).toBe(
+		"Next question",
+	);
+	fireEvent.click(screen.getByTestId("portal-talk-next-button"));
+	expect(screen.getByTestId("portal-talk-question").textContent).toBe(
+		"Why there?",
+	);
+	expect(screen.getByTestId("portal-talk-count").textContent).toBe(
+		"Card 4 of 4",
+	);
+	expect(kicker().textContent).toBe("AI follow-upSuggested from what you said");
+	expect(kicker().getAttribute("data-source")).toBe("ai");
+	expect(card().getAttribute("data-source")).toBe("ai");
 });
