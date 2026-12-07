@@ -3,8 +3,8 @@ import { ApiRequestError, ensureOk } from "@/lib/errors/read";
 
 /**
  * A JSON call to the API outside the bff (`${API_BASE_URL}${path}`), with the session
- * cookie. A non-2xx answer throws an ApiRequestError (ensureOk), which the error presenter
- * reads; callers map it to their own screens and analytics.
+ * cookie; a FormData body goes as multipart. A non-2xx answer throws an ApiRequestError
+ * (ensureOk), which the error presenter reads; callers map it to their own screens and analytics.
  */
 export async function apiJson<T>(
 	path: string,
@@ -14,13 +14,13 @@ export async function apiJson<T>(
 		signal?: AbortSignal;
 	} = {},
 ): Promise<T> {
+	const form = init.body instanceof FormData ? init.body : undefined;
+	const json = form ? undefined : init.body;
 	const res = await fetch(`${API_BASE_URL}${path}`, {
-		body: init.body === undefined ? undefined : JSON.stringify(init.body),
+		body: form ?? (json === undefined ? undefined : JSON.stringify(json)),
 		credentials: "include",
 		headers:
-			init.body === undefined
-				? undefined
-				: { "Content-Type": "application/json" },
+			json === undefined ? undefined : { "Content-Type": "application/json" },
 		method: init.method ?? "GET",
 		signal: init.signal,
 	});

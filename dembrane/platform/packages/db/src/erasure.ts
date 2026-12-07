@@ -59,6 +59,12 @@ export const LOOSE_RECORDS = [
   },
 ] as const;
 
+/** support_request lives until the next release's contract drops it; its rows count until then. */
+export async function hasLegacySupportRequests(db: Pick<Conn, "execute">): Promise<boolean> {
+  const rows = await db.execute(sql`select to_regclass('public.support_request') is not null as v`);
+  return (rows as unknown as { v: boolean }[])[0]?.v === true;
+}
+
 export type DestroyableType = "conversation" | "project" | "workspace";
 
 export const AGGREGATION_LEVEL = {

@@ -8,7 +8,7 @@ import {
   SUPPORT_READ_ONLY,
   type WorkspaceRole,
 } from "./policies";
-import type { AccessStore, ProjectRow, WorkspaceRow } from "./store";
+import { type AccessStore, isStaffSupport, type ProjectRow, type WorkspaceRow } from "./store";
 
 export interface Principal {
   /** Null until onboarding creates the app_user row; such users reach only legacy projects. */
@@ -82,7 +82,7 @@ export async function resolveWorkspace(
   if (direct) {
     const role = normaliseRole(direct.role);
     if (!role) return null;
-    if (direct.source === "staff_support")
+    if (isStaffSupport(direct))
       return {
         workspace,
         role,

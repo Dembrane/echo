@@ -9,7 +9,8 @@ export type NotificationAction =
   | "NAVIGATE_ORGANISATION_SETTINGS"
   | "NAVIGATE_WORKSPACE_SETTINGS"
   | "NAVIGATE_BILLING"
-  | "NAVIGATE_TRAINING";
+  | "NAVIGATE_TRAINING"
+  | "NAVIGATE_SUPPORT_TICKET";
 
 export type NotificationSeverity = "info" | "action_required" | "destructive";
 
@@ -53,6 +54,13 @@ const SEVERITY: Record<string, NotificationSeverity> = {
   SESSION_TIMEOUT_LOOSENED: "action_required",
   SSO_SETUP_DOMAIN_STOPPED: "action_required",
   SSO_DOMAIN_STOPPED: "action_required",
+  SUPPORT_TICKET_RECEIVED: "action_required",
+  SUPPORT_TICKET_OPENED: "action_required",
+  SUPPORT_TICKET_REPLIED: "action_required",
+  SUPPORT_TICKET_RESOLVED: "action_required",
+  SUPPORT_TICKET_CUSTOMER_REPLIED: "action_required",
+  SUPPORT_TICKET_REOPENED: "action_required",
+  SUPPORT_TICKET_ASSIGNED: "action_required",
 };
 
 export function severityFor(eventCode: string): NotificationSeverity {

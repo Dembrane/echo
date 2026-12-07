@@ -261,6 +261,8 @@ interface Project {
 	// A sample copy dembrane seeds in every workspace: invented conversations,
 	// shown with a notice, closed to participants. Never set by the dashboard.
 	is_sample?: boolean | null;
+	// True until an unconfirmed organisation confirms its host name via the share gate.
+	is_share_gate_pending?: boolean;
 	selected_verification_key_list: string | null;
 	conversations: string[] | Conversation[];
 	tags: string[] | ProjectTag[];

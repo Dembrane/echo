@@ -13,195 +13,195 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#: src/components/audit/AuditLogsCard.tsx:502
+#: src/components/audit/AuditLogsCard.tsx
 #~ msgid "{0, plural, one {# entry from before {date} will be deleted for good.} other {# entries from before {date} will be deleted for good.}}"
 #~ msgstr ""
 
-#: src/components/audit/AuditLogsCard.tsx:505
+#: src/components/audit/AuditLogsCard.tsx
 #~ msgid "{count} entries from before {date} will be deleted for good."
 #~ msgstr "{count} regels van vóór {date} worden definitief verwijderd."
 
-#: src/components/audit/AuditLogsCard.tsx:503
+#: src/components/audit/AuditLogsCard.tsx
 msgid "{entries, plural, one {# entry from before {date} will be deleted for good.} other {# entries from before {date} will be deleted for good.}}"
 msgstr "{entries, plural, one {# regel van vóór {date} wordt definitief verwijderd.} other {# regels van vóór {date} worden definitief verwijderd.}}"
 
-#: src/components/audit/AuditSummary.tsx:55
-#: src/components/audit/AuditLogsCard.tsx:461
+#: src/components/audit/AuditSummary.tsx
+#: src/components/audit/AuditLogsCard.tsx
 msgid "{n} months"
 msgstr "{n} maanden"
 
-#: src/components/audit/AuditLogsCard.tsx:358
-#: src/components/audit/AuditLogsCard.tsx:686
+#: src/components/audit/AuditLogsCard.tsx
+#: src/components/audit/AuditLogsCard.tsx
 msgid "Action"
 msgstr "Actie"
 
-#: src/components/audit/AuditLogsCard.tsx:158
+#: src/components/audit/AuditLogsCard.tsx
 msgid "Agent"
 msgstr "Agent"
 
-#: src/components/audit/AuditLogsCard.tsx:687
+#: src/components/audit/AuditLogsCard.tsx
 msgid "All actions"
 msgstr "Alle acties"
 
-#: src/components/audit/AuditLogsCard.tsx:715
+#: src/components/audit/AuditLogsCard.tsx
 msgid "All projects"
 msgstr "Alle projecten"
 
-#: src/components/audit/AuditLogsCard.tsx:705
+#: src/components/audit/AuditLogsCard.tsx
 msgid "All workspaces"
 msgstr "Alle werkruimtes"
 
-#: src/components/audit/AuditLogsCard.tsx:828
+#: src/components/audit/AuditLogsCard.tsx
 msgid "Audit log"
 msgstr "Auditlogboek"
 
-#: src/components/audit/AuditLogsCard.tsx:583
+#: src/components/audit/AuditLogsCard.tsx
 msgid "Audit log exported to CSV"
 msgstr "Auditlogboek geëxporteerd naar CSV"
 
-#: src/components/audit/AuditLogsCard.tsx:584
+#: src/components/audit/AuditLogsCard.tsx
 msgid "Audit log exported to JSON"
 msgstr "Auditlogboek geëxporteerd naar JSON"
 
-#: src/components/audit/AuditLogsCard.tsx:153
+#: src/components/audit/AuditLogsCard.tsx
 msgid "dembrane staff"
 msgstr "dembrane-medewerker"
 
-#: src/components/audit/AuditLogsCard.tsx:614
+#: src/components/audit/AuditLogsCard.tsx
 msgid "Download as"
 msgstr "Downloaden als"
 
-#: src/components/audit/AuditLogsCard.tsx:675
+#: src/components/audit/AuditLogsCard.tsx
 msgid "Everyone"
 msgstr "Iedereen"
 
-#: src/components/audit/AuditLogsCard.tsx:609
+#: src/components/audit/AuditLogsCard.tsx
 msgid "Export"
 msgstr "Exporteer"
 
-#: src/components/audit/format.ts:5
+#: src/components/audit/format.ts
 msgid "Failed"
 msgstr "Mislukt"
 
-#: src/components/audit/AuditLogsCard.tsx:652
+#: src/components/audit/AuditLogsCard.tsx
 msgid "Filters"
 msgstr "Filters"
 
-#: src/components/audit/AuditLogsCard.tsx:662
+#: src/components/audit/AuditLogsCard.tsx
 msgid "First day"
 msgstr "Eerste dag"
 
-#: src/components/audit/AuditLogsCard.tsx:368
+#: src/components/audit/AuditLogsCard.tsx
 msgid "IP address"
 msgstr "IP-adres"
 
-#: src/components/audit/AuditSummary.tsx:54
-#: src/components/audit/AuditLogsCard.tsx:460
+#: src/components/audit/AuditSummary.tsx
+#: src/components/audit/AuditLogsCard.tsx
 msgid "Keep entries for"
 msgstr "Regels bewaren voor"
 
-#: src/components/audit/AuditLogsCard.tsx:668
+#: src/components/audit/AuditLogsCard.tsx
 msgid "Last day"
 msgstr "Laatste dag"
 
-#: src/components/audit/AuditLogsCard.tsx:788
+#: src/components/audit/AuditLogsCard.tsx
 msgid "Next"
 msgstr "Volgende"
 
-#: src/components/audit/AuditLogsCard.tsx:696
+#: src/components/audit/AuditLogsCard.tsx
 msgid "No actions found"
 msgstr "Geen acties gevonden"
 
-#: src/components/audit/AuditLogsCard.tsx:237
+#: src/components/audit/AuditLogsCard.tsx
 msgid "No entries match these filters."
 msgstr "Geen regels voldoen aan deze filters."
 
-#: src/components/audit/AuditSummary.tsx:81
-#: src/components/audit/AuditLogsCard.tsx:766
+#: src/components/audit/AuditSummary.tsx
+#: src/components/audit/AuditLogsCard.tsx
 msgid "No results"
 msgstr "Geen resultaten"
 
-#: src/components/audit/AuditLogsCard.tsx:361
+#: src/components/audit/AuditLogsCard.tsx
 msgid "Object"
 msgstr "Object"
 
-#: src/components/audit/hold.ts:12
+#: src/components/audit/hold.ts
 msgid "On hold until {holdUntil}: entries are kept for {holdMonths} months."
 msgstr "Vastgezet tot {holdUntil}: regels worden {holdMonths} maanden bewaard."
 
-#: src/components/audit/format.ts:11
+#: src/components/audit/format.ts
 msgid "Participant"
 msgstr "Deelnemer"
 
-#: src/components/audit/AuditLogsCard.tsx:355
-#: src/components/audit/AuditLogsCard.tsx:674
+#: src/components/audit/AuditLogsCard.tsx
+#: src/components/audit/AuditLogsCard.tsx
 msgid "Person"
 msgstr "Persoon"
 
-#: src/components/audit/AuditLogsCard.tsx:781
+#: src/components/audit/AuditLogsCard.tsx
 msgid "Previous"
 msgstr "Vorige"
 
-#: src/components/audit/AuditLogsCard.tsx:714
+#: src/components/audit/AuditLogsCard.tsx
 msgid "Project"
 msgstr "Project"
 
-#: src/components/audit/AuditLogsCard.tsx:595
+#: src/components/audit/AuditLogsCard.tsx
 msgid "Refresh audit log"
 msgstr "Auditlogboek vernieuwen"
 
-#: src/components/audit/format.ts:5
+#: src/components/audit/format.ts
 msgid "Refused"
 msgstr "Geweigerd"
 
-#: src/components/audit/AuditLogsCard.tsx:364
+#: src/components/audit/AuditLogsCard.tsx
 msgid "Result"
 msgstr "Resultaat"
 
-#: src/components/audit/AuditLogsCard.tsx:751
+#: src/components/audit/AuditLogsCard.tsx
 msgid "Rows per page"
 msgstr "Rijen per pagina"
 
-#: src/components/audit/AuditLogsCard.tsx:453
+#: src/components/audit/AuditLogsCard.tsx
 msgid "Saved"
 msgstr "Opgeslagen"
 
-#: src/components/audit/AuditLogsCard.tsx:485
+#: src/components/audit/AuditLogsCard.tsx
 msgid "Shorten to {shortening} months"
 msgstr "Inkorten tot {shortening} maanden"
 
-#: src/components/audit/AuditLogsCard.tsx:483
+#: src/components/audit/AuditLogsCard.tsx
 msgid "Shorten to {shortening} months?"
 msgstr "Inkorten tot {shortening} maanden?"
 
-#: src/components/audit/AuditLogsCard.tsx:727
+#: src/components/audit/AuditLogsCard.tsx
 msgid "Show IP addresses"
 msgstr "IP-adressen tonen"
 
-#: src/components/audit/AuditLogsCard.tsx:768
+#: src/components/audit/AuditLogsCard.tsx
 msgid "Showing {displayFrom}–{displayTo}"
 msgstr "Toont {displayFrom}–{displayTo}"
 
-#: src/components/audit/format.ts:5
+#: src/components/audit/format.ts
 msgid "Succeeded"
 msgstr "Gelukt"
 
-#: src/components/audit/format.ts:12
+#: src/components/audit/format.ts
 msgid "System"
 msgstr "Systeem"
 
-#: src/components/audit/AuditLogsCard.tsx:257
+#: src/components/audit/AuditLogsCard.tsx
 msgid "Time"
 msgstr "Tijd"
 
-#: src/components/audit/format.ts:13
+#: src/components/audit/format.ts
 msgid "Unknown"
 msgstr "Onbekend"
 
-#: src/components/audit/AuditLogsCard.tsx:803
+#: src/components/audit/AuditLogsCard.tsx
 msgid "What people in this organisation did in dembrane."
 msgstr "Wat mensen in deze organisatie in dembrane hebben gedaan."
 
-#: src/components/audit/AuditLogsCard.tsx:704
+#: src/components/audit/AuditLogsCard.tsx
 msgid "Workspace"
 msgstr "Werkruimte"

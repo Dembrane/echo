@@ -2,6 +2,7 @@ import { t } from "@lingui/core/macro";
 import { Plural, Trans } from "@lingui/react/macro";
 import {
 	Alert,
+	Anchor,
 	Box,
 	Button,
 	Collapse,
@@ -49,6 +50,7 @@ import {
 	useUpdateChatMutation,
 } from "@/components/chat/hooks";
 import { consumeChatPrefill } from "@/components/chat/prefill";
+import { I18nLink } from "@/components/common/i18nLink";
 import { useStickToBottom } from "@/components/common/useStickToBottom";
 import { ConversationLinks } from "@/components/conversation/ConversationLinks";
 import {
@@ -555,6 +557,15 @@ const tryParseTimelineSuggestion = (
 
 type ToolActivityItem = Extract<TimelineItem, { kind: "tool" }>;
 
+const StepHeadline = ({ item }: { item: ToolActivityItem }) =>
+	item.link ? (
+		<Anchor component={I18nLink} to={item.link} inherit>
+			{item.headline}
+		</Anchor>
+	) : (
+		item.headline
+	);
+
 /** A single humane tool-activity line: status dot, plain-language headline,
  * and a timestamp. Raw tool input/output is intentionally NOT shown here — it
  * is internal machinery and lives on the /debug page, not in the host chat. */
@@ -574,7 +585,7 @@ const ToolActivityRow = ({ item }: { item: ToolActivityItem }) => {
 					style={{ backgroundColor: statusMeta.dotColor }}
 				/>
 				<Text size="xs" className="min-w-0 flex-1 truncate">
-					{item.headline}
+					<StepHeadline item={item} />
 				</Text>
 			</Group>
 		</Group>
@@ -602,6 +613,7 @@ const ToolActivityGroup = ({
 	const running = runningItem !== undefined;
 	const errored = items.some((i) => i.status === "error");
 	const isSingle = items.length === 1;
+	const linked = items.filter((item) => item.link);
 	// Steps whose start/end ranges overlap ran at the same time; say so
 	// instead of pretending they were sequential.
 	const ranAllAtOnce =
@@ -613,13 +625,15 @@ const ToolActivityGroup = ({
 					(item.startSeq < other.endSeq && other.startSeq < item.endSeq),
 			),
 		);
-	const summary = runningItem
-		? runningItem.headline
-		: isSingle
-			? items[0].headline
-			: ranAllAtOnce
-				? t`Ran ${items.length} steps at once`
-				: t`Worked through ${items.length} steps`;
+	const summary = runningItem ? (
+		runningItem.headline
+	) : isSingle ? (
+		<StepHeadline item={items[0]} />
+	) : ranAllAtOnce ? (
+		t`Ran ${items.length} steps at once`
+	) : (
+		t`Worked through ${items.length} steps`
+	);
 	const dotColor = errored
 		? "var(--agentic-tool-status-error-dot)"
 		: running
@@ -638,10 +652,11 @@ const ToolActivityGroup = ({
 				{...testId("agentic-tool-group")}
 			>
 				{/* The whole summary row is the toggle (keyboard included); the
-				    chevron is decoration. Time shows once here, not per row. */}
+				    chevron is decoration. Time shows once here, not per row. A
+				    lone step is no toggle: a div, so its link takes clicks. */}
 				<UnstyledButton
+					component={isSingle ? "div" : "button"}
 					className="w-full"
-					disabled={isSingle}
 					aria-expanded={isSingle ? undefined : expanded}
 					aria-label={
 						isSingle ? undefined : expanded ? t`Hide steps` : t`Show steps`
@@ -674,6 +689,13 @@ const ToolActivityGroup = ({
 						</Group>
 					</Group>
 				</UnstyledButton>
+				{!isSingle && !expanded && linked.length > 0 && (
+					<Stack gap="sm" className="mt-2 pl-3.5">
+						{linked.map((item) => (
+							<ToolActivityRow key={item.id} item={item} />
+						))}
+					</Stack>
+				)}
 				{!isSingle && (
 					<Collapse in={expanded}>
 						{/* pl-3.5 = dot width (6px) + gap (8px): sub-step dots line up

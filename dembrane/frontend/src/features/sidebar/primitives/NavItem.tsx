@@ -148,7 +148,7 @@ export const NavItem = ({
 			<span
 				data-testid={chit ? "rail-process-chit" : "rail-badge-dot"}
 				aria-hidden="true"
-				className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full ring-2 ring-[var(--app-background)]"
+				className="absolute right-1.5 top-1.5 h-2 w-2 ring-2 ring-[var(--app-background)]"
 				style={{ backgroundColor: dotColor }}
 			/>
 		) : null;

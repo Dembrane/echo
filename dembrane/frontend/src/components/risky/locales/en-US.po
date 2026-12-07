@@ -13,25 +13,25 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#: src/components/risky/RiskyDialog.tsx:151
-#: src/components/risky/RiskyDialog.tsx:254
+#: src/components/risky/RiskyDialog.tsx
+#: src/components/risky/RiskyDialog.tsx
 msgid "Cancel"
 msgstr "Cancel"
 
-#: src/components/risky/RiskyDialog.tsx:159
-#: src/components/risky/RiskyDialog.tsx:258
+#: src/components/risky/RiskyDialog.tsx
+#: src/components/risky/RiskyDialog.tsx
 msgid "Log in again"
 msgstr "Log in again"
 
-#: src/components/risky/RiskyDialog.tsx:102
+#: src/components/risky/RiskyDialog.tsx
 msgid "This needs a login from the last 10 minutes."
 msgstr "This needs a login from the last 10 minutes."
 
 #. placeholder {0}: target.word
-#: src/components/risky/RiskyDialog.tsx:231
+#: src/components/risky/RiskyDialog.tsx
 msgid "Type <0>{0}</0> to confirm."
 msgstr "Type <0>{0}</0> to confirm."
 
-#: src/components/risky/RiskyDialog.tsx:96
+#: src/components/risky/RiskyDialog.tsx
 msgid "You logged in as {email}. Log in again as {asked}."
 msgstr "You logged in as {email}. Log in again as {asked}."

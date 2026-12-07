@@ -47,6 +47,14 @@ const SCRUBBED: readonly (readonly [string, readonly (readonly [string, string])
     ],
   ],
   [
+    "support_ticket",
+    [
+      ["subject", "text"],
+      ["context", "jsonb"],
+    ],
+  ],
+  ["support_ticket_message", [["body", "text"]]],
+  [
     "pricing_configuration",
     [
       ["project_id", "text"],
@@ -80,12 +88,19 @@ const SCRUBBED: readonly (readonly [string, readonly (readonly [string, string])
 
 const GONE = "deleted";
 
+/** support_request goes in the next release's contract migration (@dembrane/db). */
+const hasLegacyRequests = async (tx: Sql) =>
+  (await tx<{ v: boolean }[]>`select to_regclass('public.support_request') is not null as v`)[0]
+    ?.v === true;
+
 /** How many ids one replacement pattern holds: a longer one is too much for the regex. */
 const PATTERN = 100;
 
 export async function scrub(tx: Sql, ids: readonly string[]): Promise<void> {
   if (!ids.length) return;
+  const legacy = await hasLegacyRequests(tx);
   for (const [table, columns] of SCRUBBED) {
+    if (table === "support_request" && !legacy) continue;
     const names = columns.map(([c]) => c);
     // One read of the table says which of the ids it names at all.
     const found = await tx<{ id: string }[]>`
@@ -121,7 +136,9 @@ export async function removeLooseRecords(
   ids: readonly string[],
 ): Promise<void> {
   if (!ids.length) return;
+  const legacy = await hasLegacyRequests(tx);
   for (const r of LOOSE_RECORDS) {
+    if (r.table === "support_request" && !legacy) continue;
     const column = r[by];
     if (!column) continue;
     if (r.derived)

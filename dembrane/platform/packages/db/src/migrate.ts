@@ -253,7 +253,7 @@ async function one<T>(query: postgres.PendingQuery<postgres.Row[]>): Promise<T> 
 /**
  * Tables the runtime login may only read and add to, with their identity sequences. The
  * schema-wide grant below gives more, so it is taken back each time grants run; triggers on
- * each table refuse the same for every role (migration 0060), which also covers the moment
+ * each table refuse the same for every role (migration 0068), which also covers the moment
  * between a migration and this grant.
  */
 export const APPEND_ONLY_TABLES: readonly { table: string; sequence: string }[] = [

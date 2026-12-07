@@ -38,8 +38,10 @@ import { request } from "./request";
 import { role } from "./role";
 import { room } from "./room";
 import { session } from "./session";
+import { share_gate } from "./share_gate";
 import { sso } from "./sso";
 import { staff } from "./staff";
+import { support } from "./support";
 import { tag } from "./tag";
 import { task } from "./task";
 import { template } from "./template";
@@ -94,7 +96,9 @@ export const ERROR_MESSAGES: Partial<Record<ErrorCode, MessageDescriptor>> = {
 	...role,
 	...room,
 	...sso,
+	...share_gate,
 	...staff,
+	...support,
 	...tag,
 	...task,
 	...template,

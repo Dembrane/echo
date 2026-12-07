@@ -3,7 +3,6 @@ import { schema } from "@dembrane/db";
 import { and, asc, count, desc, eq, gt, gte, inArray, lte, type SQL } from "drizzle-orm";
 
 const {
-  support_request,
   model_response_feedback: mrf,
   project_chat_message,
   project_chat,
@@ -26,22 +25,6 @@ export interface AdminFilter {
 
 export function feedbackStorage(db: Db) {
   return {
-    async directusProfile(directusUserId: string) {
-      const [row] = await db
-        .select({
-          email: directus_users.email,
-          first: directus_users.first_name,
-          last: directus_users.last_name,
-        })
-        .from(directus_users)
-        .where(eq(directus_users.id, directusUserId));
-      return row ?? null;
-    },
-
-    async insertSupportRequest(row: typeof support_request.$inferInsert) {
-      await db.insert(support_request).values(row);
-    },
-
     async chatMessage(id: string) {
       const [row] = await db
         .select()

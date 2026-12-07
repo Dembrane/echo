@@ -13,421 +13,421 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#: src/components/deletion/DeletedItemsList.tsx:189
+#: src/components/deletion/DeletedItemsList.tsx
 #~ msgid "{backupDays, plural, one {Copies in backups expire # day later.} other {Copies in backups expire # days later.}}"
 #~ msgstr "{backupDays, plural, one {Kopie v zálohách vyprší o # den později.} few {Kopie v zálohách vyprší o # dny později.} many {Kopie v zálohách vyprší o # dne později.} other {Kopie v zálohách vyprší o # dní později.}}"
 
-#: src/components/deletion/DeletedItemsList.tsx:261
+#: src/components/deletion/DeletedItemsList.tsx
 msgid "{conversations, plural, one {# conversation} other {# conversations}} and {reports, plural, one {# report} other {# reports}}"
 msgstr "{conversations, plural, one {# rozhovor} few {# rozhovory} other {# rozhovorů}} a {reports, plural, one {# zpráva} few {# zprávy} other {# zpráv}}"
 
-#: src/components/deletion/BulkDelete.tsx:153
+#: src/components/deletion/BulkDelete.tsx
 msgid "{count, plural, =0 {No conversation matches.} one {# conversation matches.} other {# conversations match.}}"
 msgstr "{count, plural, =0 {Žádný rozhovor neodpovídá.} one {Odpovídá # rozhovor.} few {Odpovídají # rozhovory.} many {Odpovídá # rozhovoru.} other {Odpovídá # rozhovorů.}}"
 
-#: src/components/deletion/BulkDelete.tsx:183
+#: src/components/deletion/BulkDelete.tsx
 msgid "{count, plural, one {Delete # conversation} other {Delete # conversations}}"
 msgstr "{count, plural, one {Smazat # rozhovor} few {Smazat # rozhovory} many {Smazat # rozhovoru} other {Smazat # rozhovorů}}"
 
-#: src/components/deletion/DeletionSummary.tsx:71
-#: src/components/deletion/DeletionPanels.tsx:112
+#: src/components/deletion/DeletionSummary.tsx
+#: src/components/deletion/DeletionPanels.tsx
 msgid "{days, plural, one {# day} other {# days}}"
 msgstr "{days, plural, one {# den} few {# dny} many {# dne} other {# dní}}"
 
-#: src/components/deletion/DeletionPanels.tsx:131
+#: src/components/deletion/DeletionPanels.tsx
 #~ msgid "{days, plural, one {A shorter window also applies to items that are already deleted. Those deleted more than # day ago can no longer be restored.} other {A shorter window also applies to items that are already deleted. Those deleted more than # days ago can no longer be restored.}}"
 #~ msgstr "{days, plural, one {Kratší lhůta platí i pro již smazané položky. Co bylo smazáno před více než # dnem, už nelze vrátit.} few {Kratší lhůta platí i pro již smazané položky. Co bylo smazáno před více než # dny, už nelze vrátit.} many {Kratší lhůta platí i pro již smazané položky. Co bylo smazáno před více než # dne, už nelze vrátit.} other {Kratší lhůta platí i pro již smazané položky. Co bylo smazáno před více než # dny, už nelze vrátit.}}"
 
-#: src/components/deletion/DeletionPanels.tsx:119
+#: src/components/deletion/DeletionPanels.tsx
 #~ msgid "{days, plural, one {A shorter window also applies to items that are already deleted. Those deleted more than # day ago will be permanently deleted within a day.} other {A shorter window also applies to items that are already deleted. Those deleted more than # days ago will be permanently deleted within a day.}}"
 #~ msgstr "{days, plural, one {Kratší lhůta platí i pro již smazané položky. Co bylo smazáno před více než # dnem, se do jednoho dne trvale smaže.} few {Kratší lhůta platí i pro již smazané položky. Co bylo smazáno před více než # dny, se do jednoho dne trvale smaže.} many {Kratší lhůta platí i pro již smazané položky. Co bylo smazáno před více než # dne, se do jednoho dne trvale smaže.} other {Kratší lhůta platí i pro již smazané položky. Co bylo smazáno před více než # dny, se do jednoho dne trvale smaže.}}"
 
-#: src/components/deletion/DeletionNotice.tsx:97
+#: src/components/deletion/DeletionNotice.tsx
 msgid "{days, plural, one {A workspace admin can restore it for # day.} other {A workspace admin can restore it for # days.}}"
 msgstr "{days, plural, one {Správce pracovního prostoru to může # den vrátit.} few {Správce pracovního prostoru to může # dny vrátit.} many {Správce pracovního prostoru to může # dne vrátit.} other {Správce pracovního prostoru to může # dní vrátit.}}"
 
-#: src/components/deletion/DeletionNotice.tsx:91
+#: src/components/deletion/DeletionNotice.tsx
 msgid "{days, plural, one {An organisation admin can restore it for # day.} other {An organisation admin can restore it for # days.}}"
 msgstr "{days, plural, one {Správce organizace ho může # den vrátit.} few {Správce organizace ho může # dny vrátit.} many {Správce organizace ho může # dne vrátit.} other {Správce organizace ho může # dní vrátit.}}"
 
-#: src/components/deletion/DeletionPanels.tsx:126
+#: src/components/deletion/DeletionPanels.tsx
 #~ msgid "{days, plural, one {Items deleted more than # day ago can no longer be restored.} other {Items deleted more than # days ago can no longer be restored.}}"
 #~ msgstr "{days, plural, one {Položky smazané před více než # dnem už nelze vrátit.} few {Položky smazané před více než # dny už nelze vrátit.} many {Položky smazané před více než # dne už nelze vrátit.} other {Položky smazané před více než # dny už nelze vrátit.}}"
 
-#: src/components/deletion/DeletionPanels.tsx:117
+#: src/components/deletion/DeletionPanels.tsx
 #~ msgid "{days, plural, one {Items deleted more than # day ago will be deleted permanently within a day.} other {Items deleted more than # days ago will be deleted permanently within a day.}}"
 #~ msgstr "{days, plural, one {Položky smazané před více než # dnem se do jednoho dne trvale smažou.} few {Položky smazané před více než # dny se do jednoho dne trvale smažou.} many {Položky smazané před více než # dne se do jednoho dne trvale smažou.} other {Položky smazané před více než # dny se do jednoho dne trvale smažou.}}"
 
-#: src/components/deletion/BulkDelete.tsx:59
+#: src/components/deletion/BulkDelete.tsx
 msgid "{deleted, plural, one {# conversation deleted} other {# conversations deleted}}"
 msgstr "{deleted, plural, one {Smazán # rozhovor} few {Smazány # rozhovory} many {Smazáno # rozhovoru} other {Smazáno # rozhovorů}}"
 
-#: src/components/deletion/DeletionPanels.tsx:106
+#: src/components/deletion/DeletionPanels.tsx
 msgid "{items, plural, one {# deleted item can no longer be restored.} other {# deleted items can no longer be restored.}}"
 msgstr "{items, plural, one {# smazanou položku již nelze obnovit.} few {# smazané položky již nelze obnovit.} other {# smazaných položek již nelze obnovit.}}"
 
-#: src/components/deletion/DeletionPanels.tsx:106
+#: src/components/deletion/DeletionPanels.tsx
 #~ msgid "{items, plural, one {# deleted item is deleted for good at the next daily run.} other {# deleted items are deleted for good at the next daily run.}}"
 #~ msgstr "{items, plural, one {# smazaná položka bude trvale odstraněna při příštím denním spuštění.} few {# smazané položky budou trvale odstraněny při příštím denním spuštění.} other {# smazaných položek bude trvale odstraněno při příštím denním spuštění.}}"
 
-#: src/components/deletion/DeletionPanels.tsx:114
+#: src/components/deletion/DeletionPanels.tsx
 msgid "{items, plural, one {# deleted item older than {age} can no longer be restored.} other {# deleted items older than {age} can no longer be restored.}}"
 msgstr "{items, plural, one {# smazanou položku starší než {age} již nelze obnovit.} few {# smazané položky starší než {age} již nelze obnovit.} other {# smazaných položek starší než {age} již nelze obnovit.}}"
 
-#: src/components/deletion/DeletionPanels.tsx:114
+#: src/components/deletion/DeletionPanels.tsx
 #~ msgid "{items, plural, one {# deleted item older than {age} is deleted for good at the next daily run.} other {# deleted items older than {age} are deleted for good at the next daily run.}}"
 #~ msgstr "{items, plural, one {# smazaná položka starší než {age} bude trvale odstraněna při příštím denním spuštění.} few {# smazané položky starší než {age} budou trvale odstraněny při příštím denním spuštění.} other {# smazaných položek starších než {age} bude trvale odstraněno při příštím denním spuštění.}}"
 
-#: src/components/deletion/DeletedItemsList.tsx:248
+#: src/components/deletion/DeletedItemsList.tsx
 msgid "{name} and everything in it will be deleted for good: {items}."
 msgstr "{name} a vše v něm bude trvale smazáno: {items}."
 
-#: src/components/deletion/DeletedItemsList.tsx:241
+#: src/components/deletion/DeletedItemsList.tsx
 msgid "{name} and everything in it will be deleted for good. This cannot be undone."
 msgstr "{name} a vše uvnitř bude trvale smazáno. Tuto akci nelze vrátit."
 
-#: src/components/deletion/DeletedItemsList.tsx:176
+#: src/components/deletion/DeletedItemsList.tsx
 #~ msgid "{name} and the reports and analysis made from it will be deleted for good. This cannot be undone."
 #~ msgstr "{name} a z něj vytvořené zprávy a analýzy budou trvale smazány. Tuto akci nelze vrátit."
 
-#: src/components/deletion/DeletedItemsList.tsx:228
+#: src/components/deletion/DeletedItemsList.tsx
 msgid "{name} will be deleted for good, with its audio and transcript."
 msgstr "{name} se trvale smaže včetně audia a přepisu."
 
-#: src/components/deletion/DeletedItemsList.tsx:228
+#: src/components/deletion/DeletedItemsList.tsx
 #~ msgid "{name}, its recording and its transcript will be deleted for good. This cannot be undone."
 #~ msgstr "{name}, nahrávka a přepis budou trvale smazány. Tuto akci nelze vrátit."
 
-#: src/components/deletion/DeletedItemsList.tsx:262
+#: src/components/deletion/DeletedItemsList.tsx
 msgid "{projects, plural, one {# project} other {# projects}}, {conversations, plural, one {# conversation} other {# conversations}} and {reports, plural, one {# report} other {# reports}}"
 msgstr "{projects, plural, one {# projekt} few {# projekty} other {# projektů}}, {conversations, plural, one {# rozhovor} few {# rozhovory} other {# rozhovorů}} a {reports, plural, one {# zpráva} few {# zprávy} other {# zpráv}}"
 
-#: src/components/deletion/DeletedItemsList.tsx:248
+#: src/components/deletion/DeletedItemsList.tsx
 #~ msgid "{projects} projects, {conversations} conversations and {reports} reports"
 #~ msgstr "{projects} projektů, {conversations} rozhovorů a {reports} zpráv"
 
-#: src/components/deletion/DeletionPanels.tsx:172
+#: src/components/deletion/DeletionPanels.tsx
 msgid "0 to 30 days."
 msgstr "0 až 30 dní."
 
-#: src/components/deletion/DeletionPanels.tsx:170
+#: src/components/deletion/DeletionPanels.tsx
 #~ msgid "0 to 30. With 0 nothing can be restored."
 #~ msgstr "0 až 30. Při 0 nelze nic vrátit."
 
-#: src/components/deletion/DeletionPanels.tsx:183
+#: src/components/deletion/DeletionPanels.tsx
 #~ msgid "A change also applies to items that are already deleted."
 #~ msgstr "Změna platí i pro již smazané položky."
 
-#: src/components/deletion/DeletionPanels.tsx:114
+#: src/components/deletion/DeletionPanels.tsx
 #~ msgid "A shorter window also applies to items that are already deleted. All of them will be permanently deleted within a day."
 #~ msgstr "Kratší lhůta platí i pro již smazané položky. Všechny se do jednoho dne trvale smažou."
 
-#: src/components/deletion/DeletionPanels.tsx:126
+#: src/components/deletion/DeletionPanels.tsx
 #~ msgid "A shorter window also applies to items that are already deleted. None of them can be restored."
 #~ msgstr "Kratší lhůta platí i pro již smazané položky. Žádnou z nich nelze vrátit."
 
-#: src/components/deletion/DeletionNotice.tsx:123
+#: src/components/deletion/DeletionNotice.tsx
 msgid "After that it is permanently deleted, with everything in it."
 msgstr "Poté se trvale smaže se vším, co obsahuje."
 
-#: src/components/deletion/DeletionNotice.tsx:113
+#: src/components/deletion/DeletionNotice.tsx
 msgid "After that it is permanently deleted, with its recording and transcript. Its quotes are removed from analysis."
 msgstr "Poté se trvale smaže i s nahrávkou a přepisem. Citace z něj se odstraní z analýzy."
 
-#: src/components/deletion/DeletionPanels.tsx:113
+#: src/components/deletion/DeletionPanels.tsx
 #~ msgid "All deleted items will be deleted permanently within a day."
 #~ msgstr "Všechny smazané položky se do jednoho dne trvale smažou."
 
-#: src/components/deletion/DeletionLog.tsx:220
+#: src/components/deletion/DeletionLog.tsx
 msgid "All types"
 msgstr "Všechny typy"
 
-#: src/components/deletion/DeletionPanels.tsx:68
+#: src/components/deletion/DeletionPanels.tsx
 msgid "Also creation date, length, language and project ID"
 msgstr "Také datum vytvoření, délka, jazyk a ID projektu"
 
-#: src/components/deletion/DeletionNotice.tsx:70
+#: src/components/deletion/DeletionNotice.tsx
 msgid "Also delete reports that used it"
 msgstr "Smazat také zprávy, které z něj vycházely"
 
-#: src/components/deletion/DeletionNotice.tsx:68
+#: src/components/deletion/DeletionNotice.tsx
 msgid "Also delete reports that used them"
 msgstr "Smazat také zprávy, které z nich vycházely"
 
-#: src/components/deletion/DeletionPanels.tsx:73
+#: src/components/deletion/DeletionPanels.tsx
 msgid "Also the title, which can contain a name"
 msgstr "Také název, který může obsahovat jméno"
 
-#: src/components/deletion/RestoreItem.tsx:64
-#: src/components/deletion/DeletedItemsList.tsx:282
+#: src/components/deletion/RestoreItem.tsx
+#: src/components/deletion/DeletedItemsList.tsx
 msgid "Being deleted permanently"
 msgstr "Probíhá trvalé smazání"
 
-#: src/components/deletion/DeletedDataNotice.tsx:30
+#: src/components/deletion/DeletedDataNotice.tsx
 #~ msgid "Built partly on data that has since been deleted."
 #~ msgstr "Zčásti vychází z dat, která byla mezitím smazána."
 
-#: src/components/deletion/DeletedItemsList.tsx:59
+#: src/components/deletion/DeletedItemsList.tsx
 msgid "Bulk delete undone"
 msgstr "Hromadné smazání vráceno"
 
-#: src/components/deletion/RestoreItem.tsx:59
-#: src/components/deletion/RestoreItem.tsx:66
-#: src/components/deletion/DeletedItemsList.tsx:284
+#: src/components/deletion/RestoreItem.tsx
+#: src/components/deletion/RestoreItem.tsx
+#: src/components/deletion/DeletedItemsList.tsx
 msgid "Can be restored until {until}"
 msgstr "Lze vrátit do {until}"
 
-#: src/components/deletion/format.tsx:6
-#: src/components/deletion/DeletionLog.tsx:222
+#: src/components/deletion/format.tsx
+#: src/components/deletion/DeletionLog.tsx
 msgid "Conversation"
 msgstr "Rozhovor"
 
-#: src/components/deletion/BulkDelete.tsx:121
+#: src/components/deletion/BulkDelete.tsx
 msgid "Conversation ended before"
 msgstr "Rozhovor skončil před"
 
-#: src/components/deletion/BulkDelete.tsx:147
+#: src/components/deletion/BulkDelete.tsx
 msgid "Could not delete conversations"
 msgstr "Rozhovory se nepodařilo smazat"
 
-#: src/components/deletion/DeletionSummary.tsx:50
-#: src/components/deletion/DeletedItemsList.tsx:133
+#: src/components/deletion/DeletionSummary.tsx
+#: src/components/deletion/DeletedItemsList.tsx
 msgid "Could not load deleted items"
 msgstr "Smazané položky se nepodařilo načíst"
 
-#: src/components/deletion/DeletionSummary.tsx:57
-#: src/components/deletion/DeletionLog.tsx:251
+#: src/components/deletion/DeletionSummary.tsx
+#: src/components/deletion/DeletionLog.tsx
 msgid "Could not load the deletion log"
 msgstr "Protokol mazání se nepodařilo načíst"
 
-#: src/components/deletion/BulkDelete.tsx:141
+#: src/components/deletion/BulkDelete.tsx
 msgid "Count conversations"
 msgstr "Spočítat rozhovory"
 
-#: src/components/deletion/DeletionPanels.tsx:171
+#: src/components/deletion/DeletionPanels.tsx
 msgid "Days before a deleted item is deleted permanently"
 msgstr "Počet dní, než se smazaná položka smaže trvale"
 
-#: src/components/deletion/BulkDelete.tsx:85
+#: src/components/deletion/BulkDelete.tsx
 msgid "Delete conversations in bulk"
 msgstr "Hromadné mazání rozhovorů"
 
-#: src/components/deletion/DeletedItemsList.tsx:116
-#: src/components/deletion/DeletedItemsList.tsx:186
-#: src/components/deletion/DeletedItemsList.tsx:188
+#: src/components/deletion/DeletedItemsList.tsx
+#: src/components/deletion/DeletedItemsList.tsx
+#: src/components/deletion/DeletedItemsList.tsx
 msgid "Delete permanently"
 msgstr "Trvale smazat"
 
-#: src/components/deletion/DeletionNotice.tsx:81
+#: src/components/deletion/DeletionNotice.tsx
 msgid "Delete this conversation?"
 msgstr "Smazat tento rozhovor?"
 
-#: src/components/deletion/DeletionNotice.tsx:83
+#: src/components/deletion/DeletionNotice.tsx
 msgid "Delete this project?"
 msgstr "Smazat tento projekt?"
 
-#: src/components/deletion/DeletionNotice.tsx:85
+#: src/components/deletion/DeletionNotice.tsx
 msgid "Delete this workspace?"
 msgstr "Smazat tento pracovní prostor?"
 
-#: src/components/deletion/RestoreItem.tsx:47
-#: src/components/deletion/DeletedItemsList.tsx:277
+#: src/components/deletion/RestoreItem.tsx
+#: src/components/deletion/DeletedItemsList.tsx
 msgid "Deleted {deletedOn}"
 msgstr "Smazáno {deletedOn}"
 
-#: src/components/deletion/RestoreItem.tsx:43
-#: src/components/deletion/DeletedItemsList.tsx:273
+#: src/components/deletion/RestoreItem.tsx
+#: src/components/deletion/DeletedItemsList.tsx
 msgid "Deleted {deletedOn} by {deletedBy}"
 msgstr "Smazáno {deletedOn} uživatelem {deletedBy}"
 
-#: src/components/deletion/DeletedItemsList.tsx:126
+#: src/components/deletion/DeletedItemsList.tsx
 msgid "Deleted items are kept until permanent deletion is switched on."
 msgstr "Smazané položky se uchovávají, dokud nebude zapnuté trvalé mazání."
 
-#: src/components/deletion/DeletionPanels.tsx:124
+#: src/components/deletion/DeletionPanels.tsx
 #~ msgid "Deleted items can no longer be restored."
 #~ msgstr "Smazané položky už nelze vrátit."
 
-#: src/components/deletion/DeletionSummary.tsx:40
-#: src/components/deletion/DeletionLog.tsx:134
-#: src/components/deletion/DeletionLog.tsx:306
+#: src/components/deletion/DeletionSummary.tsx
+#: src/components/deletion/DeletionLog.tsx
+#: src/components/deletion/DeletionLog.tsx
 msgid "Deleted permanently"
 msgstr "Trvale smazáno"
 
-#: src/components/deletion/DeletedItemsList.tsx:202
+#: src/components/deletion/DeletedItemsList.tsx
 msgid "Deleted workspaces"
 msgstr "Smazané pracovní prostory"
 
-#: src/components/deletion/DeletionLog.tsx:268
-#: src/components/deletion/DeletionLog.tsx:290
+#: src/components/deletion/DeletionLog.tsx
+#: src/components/deletion/DeletionLog.tsx
 msgid "Deletion log"
 msgstr "Protokol mazání"
 
-#: src/components/deletion/DeletionLog.tsx:244
+#: src/components/deletion/DeletionLog.tsx
 msgid "Download CSV"
 msgstr "Stáhnout CSV"
 
-#: src/components/deletion/DeletionLog.tsx:54
+#: src/components/deletion/DeletionLog.tsx
 #~ msgid "Each statement lists everything removed by the same deletion."
 #~ msgstr "Každé potvrzení uvádí vše, co bylo odstraněno stejným smazáním."
 
-#: src/components/deletion/DeletionLog.tsx:195
+#: src/components/deletion/DeletionLog.tsx
 msgid "From"
 msgstr "Od"
 
-#: src/components/deletion/DeletionLog.tsx:80
-#: src/components/deletion/DeletionLog.tsx:332
+#: src/components/deletion/DeletionLog.tsx
+#: src/components/deletion/DeletionLog.tsx
 msgid "In progress"
 msgstr "Probíhá"
 
-#: src/components/deletion/DeletionNotice.tsx:119
+#: src/components/deletion/DeletionNotice.tsx
 msgid "It is permanently deleted within a day, with everything in it."
 msgstr "Do jednoho dne se trvale smaže se vším, co obsahuje."
 
-#: src/components/deletion/DeletionNotice.tsx:108
+#: src/components/deletion/DeletionNotice.tsx
 msgid "It is permanently deleted within a day, with its recording and transcript. Its quotes are removed from analysis."
 msgstr "Do jednoho dne se trvale smaže i s nahrávkou a přepisem. Citace z něj se odstraní z analýzy."
 
-#: src/components/deletion/DeletionLog.tsx:131
-#: src/components/deletion/DeletionLog.tsx:303
+#: src/components/deletion/DeletionLog.tsx
+#: src/components/deletion/DeletionLog.tsx
 msgid "Item"
 msgstr "Položka"
 
-#: src/components/deletion/DeletionNotice.tsx:27
+#: src/components/deletion/DeletionNotice.tsx
 msgid "Members lose access at once."
 msgstr "Členové okamžitě ztratí přístup."
 
-#: src/components/deletion/DeletionLog.tsx:255
+#: src/components/deletion/DeletionLog.tsx
 msgid "Nothing has been permanently deleted."
 msgstr "Nic nebylo trvale smazáno."
 
-#: src/components/deletion/DeletedItemsList.tsx:137
+#: src/components/deletion/DeletedItemsList.tsx
 msgid "Nothing to restore."
 msgstr "Není co vrátit."
 
-#: src/components/deletion/BulkDelete.tsx:88
+#: src/components/deletion/BulkDelete.tsx
 msgid "Only conversations that match every filter are deleted."
 msgstr "Smažou se jen rozhovory, které odpovídají všem filtrům."
 
-#: src/components/deletion/DeletionPanels.tsx:63
+#: src/components/deletion/DeletionPanels.tsx
 msgid "Only ID, type, dates and who deleted it"
 msgstr "Jen ID, typ, data a kdo smazal"
 
-#: src/components/deletion/DeletedDataNotice.tsx:30
+#: src/components/deletion/DeletedDataNotice.tsx
 msgid "Partly built on data that has since been deleted."
 msgstr "Zčásti vychází z dat, která byla mezitím smazána."
 
-#: src/components/deletion/DeletedItemsList.tsx:101
+#: src/components/deletion/DeletedItemsList.tsx
 #~ msgid "Permanent deletion is not switched on yet. Deleted items are kept."
 #~ msgstr "Trvalé mazání zatím není zapnuté. Smazané položky zůstávají."
 
-#: src/components/deletion/DeletedItemsList.tsx:70
+#: src/components/deletion/DeletedItemsList.tsx
 msgid "Permanent deletion started"
 msgstr "Trvalé mazání spuštěno"
 
-#: src/components/deletion/format.tsx:8
-#: src/components/deletion/DeletionLog.tsx:223
+#: src/components/deletion/format.tsx
+#: src/components/deletion/DeletionLog.tsx
 msgid "Project"
 msgstr "Projekt"
 
-#: src/components/deletion/BulkDelete.tsx:92
+#: src/components/deletion/BulkDelete.tsx
 msgid "Projects"
 msgstr "Projekty"
 
-#: src/components/deletion/DeletionSummary.tsx:35
-#: src/components/deletion/DeletedItemsList.tsx:214
+#: src/components/deletion/DeletionSummary.tsx
+#: src/components/deletion/DeletedItemsList.tsx
 msgid "Recently deleted"
 msgstr "Nedávno smazané"
 
-#: src/components/deletion/DeletedItemsList.tsx:234
+#: src/components/deletion/DeletedItemsList.tsx
 msgid "Reports that used it are deleted too."
 msgstr "Smažou se i zprávy, které z něj vycházely."
 
-#: src/components/deletion/DeletionLog.tsx:137
-#: src/components/deletion/DeletionLog.tsx:309
+#: src/components/deletion/DeletionLog.tsx
+#: src/components/deletion/DeletionLog.tsx
 msgid "Requested by"
 msgstr "Vyžádal(a)"
 
-#: src/components/deletion/DeletedItemsList.tsx:104
+#: src/components/deletion/DeletedItemsList.tsx
 msgid "Restore"
 msgstr "Vrátit"
 
-#: src/components/deletion/DeletedItemsList.tsx:47
+#: src/components/deletion/DeletedItemsList.tsx
 msgid "Restored"
 msgstr "Vráceno"
 
-#: src/components/deletion/DeletionPanels.tsx:190
+#: src/components/deletion/DeletionPanels.tsx
 msgid "Save"
 msgstr "Uložit"
 
-#: src/components/deletion/DeletionPanels.tsx:46
-#: src/components/deletion/DeletionPanels.tsx:156
+#: src/components/deletion/DeletionPanels.tsx
+#: src/components/deletion/DeletionPanels.tsx
 msgid "Saved"
 msgstr "Uloženo"
 
-#: src/components/deletion/DeletionPanels.tsx:196
+#: src/components/deletion/DeletionPanels.tsx
 msgid "Shorten the time to restore?"
 msgstr "Zkrátit dobu pro obnovení?"
 
-#: src/components/deletion/DeletionPanels.tsx:198
+#: src/components/deletion/DeletionPanels.tsx
 msgid "Shorten time to restore"
 msgstr "Zkrátit dobu pro obnovení"
 
-#: src/components/deletion/DeletionLog.tsx:110
-#: src/components/deletion/DeletionLog.tsx:141
-#: src/components/deletion/DeletionLog.tsx:313
+#: src/components/deletion/DeletionLog.tsx
+#: src/components/deletion/DeletionLog.tsx
+#: src/components/deletion/DeletionLog.tsx
 msgctxt "deletion statement"
 msgid "Statement"
 msgstr "Prohlášení"
 
-#: src/components/deletion/DeletionLog.tsx:129
+#: src/components/deletion/DeletionLog.tsx
 #~ msgid "Statement"
 #~ msgstr "Tvrzení"
 
-#: src/components/deletion/BulkDelete.tsx:107
+#: src/components/deletion/BulkDelete.tsx
 msgid "Tags"
 msgstr "Štítky"
 
-#: src/components/deletion/DeletionNotice.tsx:89
+#: src/components/deletion/DeletionNotice.tsx
 msgid "This cannot be undone."
 msgstr "Tuto akci nelze vrátit."
 
-#: src/components/deletion/DeletionSummary.tsx:70
-#: src/components/deletion/DeletionPanels.tsx:169
+#: src/components/deletion/DeletionSummary.tsx
+#: src/components/deletion/DeletionPanels.tsx
 msgid "Time to restore"
 msgstr "Doba na vrácení"
 
-#: src/components/deletion/DeletionLog.tsx:207
+#: src/components/deletion/DeletionLog.tsx
 msgctxt "deletion log filter"
 msgid "To"
 msgstr "Do"
 
-#: src/components/deletion/DeletionLog.tsx:65
+#: src/components/deletion/DeletionLog.tsx
 #~ msgid "To"
 #~ msgstr "Do"
 
-#: src/components/deletion/DeletionLog.tsx:219
+#: src/components/deletion/DeletionLog.tsx
 msgctxt "deletion log filter"
 msgid "Type"
 msgstr "Typ"
 
-#: src/components/deletion/DeletionLog.tsx:75
+#: src/components/deletion/DeletionLog.tsx
 #~ msgid "Type"
 #~ msgstr "Type"
 
-#: src/components/deletion/BulkDelete.tsx:169
+#: src/components/deletion/BulkDelete.tsx
 msgid "Type {count} to confirm"
 msgstr "Pro potvrzení napište {count}"
 
-#: src/components/deletion/DeletedItemsList.tsx:95
+#: src/components/deletion/DeletedItemsList.tsx
 msgid "Undo bulk delete"
 msgstr "Vrátit hromadné smazání"
 
-#: src/components/deletion/DeletionPanels.tsx:55
+#: src/components/deletion/DeletionPanels.tsx
 msgid "What the deletion log keeps"
 msgstr "Co uchovává protokol mazání"
 
-#: src/components/deletion/format.tsx:10
-#: src/components/deletion/DeletionLog.tsx:224
+#: src/components/deletion/format.tsx
+#: src/components/deletion/DeletionLog.tsx
 msgid "Workspace"
 msgstr "Pracovní prostor"

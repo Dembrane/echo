@@ -13,6 +13,7 @@ import { API_BASE_URL } from "@/config";
 import { resetPromptSeen } from "@/features/accounts/help/tasksPromptState";
 import { clearAllDrafts } from "@/features/accounts/signing/signingDraft";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
+import { fetchV2Me, V2_ME_KEY } from "@/hooks/useV2Me";
 import {
 	AuthError,
 	hasSession,
@@ -205,7 +206,11 @@ export const resetForNewSignIn = async (queryClient: QueryClient) => {
 		resetSupportRequestSeen();
 		clearAllDrafts();
 	}
-	emitAuthCacheBoundary();
+	// Who signed in keeps their support drafts; anyone else's go.
+	const me = await queryClient
+		.fetchQuery({ queryFn: fetchV2Me, queryKey: V2_ME_KEY })
+		.catch(() => null);
+	emitAuthCacheBoundary({ signedIn: me?.directus_user_id ?? null });
 	await queryClient.invalidateQueries({ queryKey: ["auth", "session"] });
 };
 
@@ -221,6 +226,8 @@ export const useLogoutMutation = () => {
 			next?: string;
 			reason?: string;
 			doRedirect: boolean;
+			/** The session ran out: drafts stay for when their writer signs in again. */
+			expired?: boolean;
 		}) => {
 			try {
 				await signOut();
@@ -238,7 +245,7 @@ export const useLogoutMutation = () => {
 				navigate(`/login${buildLoginQuery({ next, reason })}`);
 			}
 		},
-		onMutate: async () => {
+		onMutate: async ({ expired }) => {
 			await queryClient.cancelQueries();
 			// Wipe cache before re-setting session=false — prevents the next user
 			// from briefly seeing the previous user's workspaces/projects.
@@ -250,7 +257,7 @@ export const useLogoutMutation = () => {
 				} catch {}
 				clearAllDrafts();
 			}
-			emitAuthCacheBoundary();
+			emitAuthCacheBoundary(expired ? "expired" : "signedOut");
 		},
 		onSettled: () => {
 			queryClient.invalidateQueries({ queryKey: ["auth", "session"] });
@@ -296,6 +303,7 @@ export const useAuthenticated = (doRedirect = false, enabled = true) => {
 			const timedOut = timedOutReason();
 			logoutMutation.mutate({
 				doRedirect,
+				expired: true,
 				next: nextUrl,
 				reason: timedOut
 					? `${timedOut}_timeout`

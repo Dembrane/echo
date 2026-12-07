@@ -1,3 +1,4 @@
+import { parse } from "@dembrane/http/zod";
 import type { DraftDeckDeps, Json, ProspectHook } from "@dembrane/popcorn";
 import { demoIdentity } from "@dembrane/popcorn";
 import { ProspectBlock } from "./contract";
@@ -5,7 +6,6 @@ import { demoDeck } from "./demo/service";
 import type { AccountsDeps } from "./deps";
 import { emit } from "./events";
 import { createAccount } from "./prospect";
-import { parse } from "./validate";
 
 /**
  * The `prospect` block of POST /api/v2/admin/popcorn/demos. Every demo for a prospect

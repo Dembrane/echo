@@ -15,6 +15,7 @@ import {
 } from "@dembrane/popcorn";
 import { MemoryRateCounter, RateLimiter } from "@dembrane/ratelimit";
 import type { ObjectStorage } from "@dembrane/storage";
+import { getTicketUnchecked, openTicket, postMessage } from "@dembrane/support";
 import { and, eq } from "drizzle-orm";
 import type { AccountsDeps, Company } from "./deps";
 import { emit } from "./events";
@@ -202,6 +203,7 @@ export async function seedAccountsDemo(o: SeedOptions): Promise<SeedSummary> {
       slackEnabled: false,
       samInbox: false,
       offerMessages: false,
+      ticketContent: "full",
       reminderIntervalDays: 7,
       // The API's secret when given, so a seeded signer's invitation link opens.
       inviteSecret: o.inviteSecret ?? "unused",
@@ -391,16 +393,22 @@ export async function seedAccountsDemo(o: SeedOptions): Promise<SeedSummary> {
         body: w.logo.body,
         responseText: w.logo.reply,
       });
-    if (await store.ticket(tx, account.org_id, DEMO_IDS.ticket)) {
-      await store.updateTicket(tx, DEMO_IDS.ticket, { subject: w.ticket.subject });
+    const seeded = await getTicketUnchecked(tx, DEMO_IDS.ticket);
+    if (seeded) {
       await tx
-        .update(schema.account_ticket_message)
-        .set({ body: w.ticket.ask })
-        .where(eq(schema.account_ticket_message.id, id("ticket-message-1")));
-      await tx
-        .update(schema.account_ticket_message)
-        .set({ body: w.ticket.answer })
-        .where(eq(schema.account_ticket_message.id, id("ticket-message-2")));
+        .update(schema.support_ticket)
+        .set({ subject: w.ticket.subject })
+        .where(eq(schema.support_ticket.id, seeded.id));
+      const [ask, answer] = seeded.messages;
+      for (const [m, body] of [
+        [ask, w.ticket.ask],
+        [answer, w.ticket.answer],
+      ] as const)
+        if (m)
+          await tx
+            .update(schema.support_ticket_message)
+            .set({ body })
+            .where(eq(schema.support_ticket_message.id, m.id));
     }
     if (!tasks.some((t) => t.id === DEMO_IDS.poTask))
       await createTask(d, tx, {
@@ -434,31 +442,26 @@ export async function seedAccountsDemo(o: SeedOptions): Promise<SeedSummary> {
         submittedBy: customer.id,
       });
     }
-    if (!(await store.ticket(tx, account.org_id, DEMO_IDS.ticket))) {
-      await store.insertTicket(tx, {
+    if (!seeded) {
+      await openTicket(tx, {
         id: DEMO_IDS.ticket,
         orgId: account.org_id,
+        scope: "account",
+        kind: "request",
+        source: "accounts",
         subject: w.ticket.subject,
-        status: "waiting_on_customer",
-        openedBy: customer.id,
-        createdAt: o.now,
-        updatedAt: o.now,
-      });
-      await store.insertMessage(tx, {
-        id: id("ticket-message-1"),
-        ticketId: DEMO_IDS.ticket,
-        authorUserId: customer.id,
-        fromStaff: false,
         body: w.ticket.ask,
-        createdAt: o.now,
+        openedBy: customer.id,
+        by: "requester",
+        requesterUserId: customer.id,
+        now: nowIso,
       });
-      await store.insertMessage(tx, {
-        id: id("ticket-message-2"),
+      await postMessage(tx, {
         ticketId: DEMO_IDS.ticket,
         authorUserId: staff.directusUserId,
         fromStaff: true,
         body: w.ticket.answer,
-        createdAt: new Date(o.now.getTime() + 60_000),
+        now: new Date(o.now.getTime() + 60_000).toISOString(),
       });
       await emit(d, tx, {
         orgId: account.org_id,

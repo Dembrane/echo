@@ -2581,3 +2581,167 @@ msgstr ""
 #. js-lingui-explicit-id
 msgid "audit.object.email_domain"
 msgstr ""
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.subject"
+msgstr "Odpověděli jsme na váš požadavek #{number}: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.subject_pointer"
+msgstr "Máte novou odpověď na požadavek #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.heading"
+msgstr "Odpověděli jsme na váš požadavek #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.greeting"
+msgstr "Dobrý den, {first_name},"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.greeting_anonymous"
+msgstr "Dobrý den,"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.replied"
+msgstr "{name} z dembrane odpovídá:"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.team_replied"
+msgstr "Tým dembrane odpovídá:"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.pointer"
+msgstr "Máte novou odpověď od dembrane k požadavku #{number}."
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.read_rest"
+msgstr "Přečíst si zbytek na dembrane"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.read_rest_text"
+msgstr "Přečíst si zbytek na dembrane:"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.resolved"
+msgstr "Tento požadavek jsme označili jako vyřešený. Pokud stále potřebujete pomoc, odpovězte přes dembrane."
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.cta"
+msgstr "Zobrazit a odpovědět"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.text_cta"
+msgstr "Zobrazit a odpovědět:"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.no_reply"
+msgstr "Odpovědi na tento e-mail nečteme. Odpovězte prosím přes dembrane."
+
+#. js-lingui-explicit-id
+msgid "email.support_opened.subject"
+msgstr "Otevřeli jsme pro vás požadavek #{number}: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_opened.subject_pointer"
+msgstr "dembrane pro vás otevírá požadavek: #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_opened.heading"
+msgstr "Otevřeli jsme pro vás požadavek: #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_opened.wrote"
+msgstr "{name} z dembrane píše:"
+
+#. js-lingui-explicit-id
+msgid "email.support_opened.team_wrote"
+msgstr "Tým dembrane píše:"
+
+#. js-lingui-explicit-id
+msgid "email.support_opened.pointer"
+msgstr "Máte novou zprávu od dembrane k požadavku #{number}."
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.subject"
+msgstr "Odpověď zákazníka k požadavku #{number}: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.subject_pointer"
+msgstr "Odpověď zákazníka k požadavku #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.heading"
+msgstr "Zákazník odpověděl k požadavku #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.wrote"
+msgstr "{name} píše:"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.someone_wrote"
+msgstr "Zákazník píše:"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.pointer"
+msgstr "Máte novou odpověď zákazníka k požadavku #{number}, který je přidělen vám."
+
+#. js-lingui-explicit-id
+msgid "email.support_resolved.subject"
+msgstr "Váš požadavek #{number} je vyřešený: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_resolved.subject_pointer"
+msgstr "Váš požadavek #{number} je vyřešený"
+
+#. js-lingui-explicit-id
+msgid "email.support_received.subject"
+msgstr "Přijali jsme váš požadavek #{number}: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_received.subject_pointer"
+msgstr "Přijali jsme váš požadavek #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_received.you_wrote"
+msgstr "Napsali jste:"
+
+#. js-lingui-explicit-id
+msgid "email.support_received.pointer"
+msgstr "Přijali jsme váš požadavek #{number}. Odpovíme vám na dembrane."
+
+#. js-lingui-explicit-id
+msgid "email.support_reopened.subject"
+msgstr "Požadavek #{number} byl znovu otevřen: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_reopened.subject_pointer"
+msgstr "Požadavek #{number} byl znovu otevřen"
+
+#. js-lingui-explicit-id
+msgid "email.support_reopened.heading"
+msgstr "Zákazník znovu otevřel požadavek #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_reopened.pointer"
+msgstr "Zákazník odpověděl na vyřešený požadavek #{number}, takže je znovu otevřený. Je přiřazen vám."
+
+#. js-lingui-explicit-id
+msgid "email.support_assigned.subject"
+msgstr "Byl vám přiřazen požadavek #{number}: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_assigned.subject_pointer"
+msgstr "Byl vám přiřazen požadavek #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_assigned.body"
+msgstr "Kolega vám přiřadil požadavek #{number}."
+
+#. js-lingui-explicit-id
+msgid "email.support_assigned.cta"
+msgstr "Otevřít požadavek"
+
+#. js-lingui-explicit-id
+msgid "email.support_assigned.text_cta"
+msgstr "Otevřít požadavek:"

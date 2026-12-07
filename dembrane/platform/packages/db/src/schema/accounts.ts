@@ -426,52 +426,6 @@ export const account_task = pgTable(
   ],
 );
 
-export const account_ticket = pgTable(
-  "account_ticket",
-  {
-    id: uuid("id").primaryKey(),
-    orgId: uuid("org_id").notNull(),
-    subject: text("subject").notNull(),
-    status: text("status").notNull().default("waiting_on_dembrane"),
-    openedBy: uuid("opened_by"),
-    closedAt: timestamp("closed_at", { withTimezone: true }),
-    createdAt: created(),
-    updatedAt: updated(),
-  },
-  (t) => [
-    index("account_ticket_org_id_index").on(t.orgId),
-    foreignKey({
-      columns: [t.orgId],
-      foreignColumns: [org.id],
-      name: "account_ticket_org_id_foreign",
-    }).onDelete("cascade"),
-    check(
-      "account_ticket_status_check",
-      sql`${t.status} in ('open', 'waiting_on_customer', 'waiting_on_dembrane', 'closed')`,
-    ),
-  ],
-);
-
-export const account_ticket_message = pgTable(
-  "account_ticket_message",
-  {
-    id: uuid("id").primaryKey(),
-    ticketId: uuid("ticket_id").notNull(),
-    authorUserId: uuid("author_user_id"),
-    fromStaff: boolean("from_staff").notNull().default(false),
-    body: text("body").notNull(),
-    createdAt: created(),
-  },
-  (t) => [
-    index("account_ticket_message_ticket_id_index").on(t.ticketId),
-    foreignKey({
-      columns: [t.ticketId],
-      foreignColumns: [account_ticket.id],
-      name: "account_ticket_message_ticket_id_foreign",
-    }).onDelete("cascade"),
-  ],
-);
-
 /** The organisation's timeline: who did what, when. Shown on the staff card. */
 export const account_event = pgTable(
   "account_event",

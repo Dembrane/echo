@@ -530,26 +530,19 @@ export const schema = defineSchema({
   support: {
     forwardWebhookUrl: key("SUPPORT_WEBHOOK_URL", z.url().optional(), {
       description:
-        "Where support requests and pricing bookings are forwarded to reach the team. Unset turns forwarding off.",
+        "Where support tickets and pricing bookings are forwarded to reach the team. Unset turns forwarding off.",
     }),
     forwardContent: key("SUPPORT_FORWARD_CONTENT", z.enum(["full", "pointer"]).default("full"), {
       description:
-        "What sam is told about a support request. full sends the message and page context. pointer sends only the id, environment, source, time and a link where the request is read, never the message or page context, so customer text stays in this deployment.",
+        "What sam is told about a support ticket, and what the Slack line about a new one says. full sends its subject, first message, the requester's email and page. pointer sends only ids, the environment, source, time, its number and a link to the staff inbox, never the subject, message, email or page, so customer text stays in this deployment; the pointer Slack line still names the organisation.",
     }),
-    readUrl: key(
-      "SUPPORT_READ_URL",
-      z
-        .url()
-        .refine((u) => u.includes("{id}"), "a URL containing {id}")
-        .optional(),
-      {
-        description:
-          "Where a support request is read, with {id} standing for the request id, e.g. https://grafana.eu.dembrane.com/d/eu-support/support?var-id={id}. Required when SUPPORT_FORWARD_CONTENT is pointer; unused otherwise.",
-      },
-    ),
     forwardWebhookToken: key("ECHO_SUPPORT_WEBHOOK_TOKEN", z.string().optional(), {
       description: "Shared token sent as X-Echo-Support-Token with every forward.",
       secret: true,
+    }),
+    defaultAssigneeEmail: key("SUPPORT_DEFAULT_ASSIGNEE_EMAIL", z.email().optional(), {
+      description:
+        "Email of the staff member every new support ticket is assigned to, from any source. Must be active staff in this deployment; otherwise, or unset, new tickets stay unassigned.",
     }),
   },
   site: {

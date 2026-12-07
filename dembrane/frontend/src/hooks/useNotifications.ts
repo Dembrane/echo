@@ -36,7 +36,8 @@ export type NotificationAction =
 	| "NAVIGATE_ORGANISATION_SETTINGS"
 	| "NAVIGATE_WORKSPACE_SETTINGS"
 	| "NAVIGATE_BILLING"
-	| "NAVIGATE_TRAINING";
+	| "NAVIGATE_TRAINING"
+	| "NAVIGATE_SUPPORT_TICKET";
 
 export type NotificationSeverity = "info" | "action_required" | "destructive";
 
@@ -75,12 +76,28 @@ async function fetchUnreadCount(): Promise<number> {
 	return typeof body.unread === "number" ? body.unread : 0;
 }
 
+/** An unread notice about a support ticket: it sits first and says Important. */
+export const isUrgentSupport = (
+	row: Pick<NotificationRow, "event_code" | "read">,
+) => !row.read && row.event_code.startsWith("SUPPORT_TICKET_");
+
+/** Unread support ticket notices first; everything else keeps its order. */
+export const supportFirst = <
+	R extends Pick<NotificationRow, "event_code" | "read">,
+>(
+	rows: R[],
+): R[] => [
+	...rows.filter(isUrgentSupport),
+	...rows.filter((r) => !isUrgentSupport(r)),
+];
+
 export const useNotifications = () =>
 	useQuery({
 		queryFn: fetchNotifications,
 		queryKey: ["v2", "notifications"],
 		// Light polling so the badge stays honest without a websocket.
 		refetchInterval: 60_000,
+		select: supportFirst,
 		staleTime: 30_000,
 	});
 
@@ -144,9 +161,9 @@ export const useMarkAllNotificationsRead = () => {
  * server side.
  */
 export function resolveNotificationHref(
-	row: Pick<NotificationRow, "action" | "refs" | "event_code">,
+	row: Pick<NotificationRow, "action" | "refs" | "event_code" | "params">,
 ): string | null {
-	const { action, refs, event_code } = row;
+	const { action, refs, event_code, params } = row;
 	switch (action) {
 		case "NAVIGATE_WS":
 			return refs.workspace_id ? `/w/${refs.workspace_id}/home` : null;
@@ -205,6 +222,11 @@ export function resolveNotificationHref(
 			return ENABLE_TRAINING && refs.org_id
 				? `/o/${refs.org_id}/training`
 				: null;
+		case "NAVIGATE_SUPPORT_TICKET": {
+			const id = params?.ticket_id;
+			if (typeof id !== "string") return null;
+			return params?.staff === true ? `/admin/support/${id}` : `/support/${id}`;
+		}
 		default:
 			return null;
 	}

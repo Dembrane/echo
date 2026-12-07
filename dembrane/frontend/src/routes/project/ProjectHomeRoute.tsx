@@ -72,6 +72,7 @@ export const ProjectHomeRoute = () => {
 				"language",
 				"visibility",
 				"is_conversation_allowed",
+				"is_share_gate_pending",
 				"default_conversation_title",
 				"anonymize_transcripts",
 				"is_get_reply_enabled",

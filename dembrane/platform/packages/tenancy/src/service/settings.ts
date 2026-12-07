@@ -13,8 +13,9 @@ import {
   roleUnderCustom,
 } from "@dembrane/access";
 import { BadRequestError, ConflictError, ForbiddenError, NotFoundError } from "@dembrane/core";
-import type { schema } from "@dembrane/db";
+import type { Db, schema } from "@dembrane/db";
 import { isoTimestamp, pythonIso } from "@dembrane/legacy-shape";
+import { projectsStorage, refreshShareGates } from "@dembrane/projects";
 import {
   blocksNewWorkspace,
   commercial,
@@ -362,6 +363,12 @@ export function settingsService(deps: TenancyDeps) {
 
       await db.transaction(async (tx) => {
         await updateWorkspace(tx, ws.id, { ...payload, updated_at: iso(now) });
+        if (legal)
+          await refreshShareGates(
+            projectsStorage(tx as unknown as Db),
+            { workspaceId: ws.id },
+            iso(now),
+          );
         if (!supportChanged) return;
         const actor = ctx.who.appUserId;
         const support = { jobs: deps.jobs, dashboardUrl: deps.dashboardUrl };
@@ -480,6 +487,12 @@ export function settingsService(deps: TenancyDeps) {
           payload.partner_agreement_accepted_at = null;
         }
         await updateWorkspace(tx, ws.id, { ...payload, updated_at: iso(now) });
+        // Naming the organiser here opens the workspace's held links; clearing it may hold them.
+        await refreshShareGates(
+          projectsStorage(tx as unknown as Db),
+          { workspaceId: ws.id },
+          iso(now),
+        );
         if (targetExternal && email && email !== (ws.data_owner_email ?? "").trim().toLowerCase())
           await workspaces.inviteDataOwner(tx, now, {
             workspaceId: ws.id,

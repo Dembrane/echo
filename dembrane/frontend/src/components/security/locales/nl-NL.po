@@ -13,38 +13,38 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#: src/components/security/SecurityOverview.tsx:44
-#: src/components/security/OrgSecurityRoute.tsx:34
+#: src/components/security/SecurityOverview.tsx
+#: src/components/security/OrgSecurityRoute.tsx
 msgid "Access report"
 msgstr "Toegangsrapport"
 
-#: src/components/security/SecurityOverview.tsx:47
-#: src/components/security/OrgSecurityRoute.tsx:35
+#: src/components/security/SecurityOverview.tsx
+#: src/components/security/OrgSecurityRoute.tsx
 msgid "Audit log"
 msgstr "Auditlogboek"
 
-#: src/components/security/SecurityOverview.tsx:50
-#: src/components/security/OrgSecurityRoute.tsx:36
+#: src/components/security/SecurityOverview.tsx
+#: src/components/security/OrgSecurityRoute.tsx
 msgid "Deleted data"
 msgstr "Verwijderde gegevens"
 
-#: src/components/security/OrgSecurityRoute.tsx:47
+#: src/components/security/OrgSecurityRoute.tsx
 #~ msgid "Overview"
 #~ msgstr "Overzicht"
 
-#: src/components/security/OrgSecurityRoute.tsx:38
+#: src/components/security/OrgSecurityRoute.tsx
 msgid "Roles"
 msgstr "Rollen"
 
-#: src/components/security/OrgSecurityRoute.tsx:37
+#: src/components/security/OrgSecurityRoute.tsx
 msgid "Security and privacy"
 msgstr "Beveiliging en privacy"
 
-#: src/components/security/OrgSecurityRoute.tsx:42
+#: src/components/security/OrgSecurityRoute.tsx
 #~ msgid "Security and privacy | dembrane"
 #~ msgstr "Beveiliging en privacy | dembrane"
 
-#: src/components/security/SecurityOverview.tsx:41
-#: src/components/security/OrgSecurityRoute.tsx:39
+#: src/components/security/SecurityOverview.tsx
+#: src/components/security/OrgSecurityRoute.tsx
 msgid "Sign-in"
 msgstr "Inloggen"

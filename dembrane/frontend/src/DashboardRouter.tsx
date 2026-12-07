@@ -145,6 +145,10 @@ const ReleaseNotesRoute = createLazyNamedRoute(
 	() => import("./routes/ReleaseNotesRoute"),
 	"ReleaseNotesRoute",
 );
+const SupportRoute = createLazyNamedRoute(
+	() => import("./features/support/SupportRoute"),
+	"SupportRoute",
+);
 
 const ConnectAgentRoute = createLazyNamedRoute(
 	() => import("./routes/agent-access/ConnectAgentRoute"),
@@ -759,12 +763,35 @@ export const mainRouter = createBrowserRouter([
 				path: "settings",
 			},
 			{
+				children: [
+					{
+						// The list keeps its place behind New ticket and an open ticket.
+						children: [
+							{ index: true },
+							// Before :ticketId, so "new" is a page of its own and never read as an id.
+							{ path: "new" },
+							// SupportRoute draws the ticket itself, so its first open never waits on a lazy chunk.
+							{ path: ":ticketId" },
+						],
+						element: <SupportRoute />,
+					},
+				],
+				element: (
+					<Protected>
+						<BaseLayout />
+					</Protected>
+				),
+				path: "support",
+			},
+			{
 				// Staff-only — billing rollup, at-risk watch, partners, upgrades.
 				// Client-side guard lives inside AdminSettingsRoute (reads
 				// meV2.is_staff); backend /v2/admin/* also gates on is_admin.
 				children: [
 					{ element: <Navigate to="usage-and-billing" replace />, index: true },
 					{ element: <AdminSettingsRoute />, path: ":tab" },
+					// The support inbox with a ticket open, inside the same admin page.
+					{ element: <AdminSettingsRoute />, path: "support/:ticketId" },
 					{ element: <NewDemoRoute />, path: "accounts/new-demo" },
 					{ element: <DemoRoute />, path: "accounts/demos/:demoId" },
 					{

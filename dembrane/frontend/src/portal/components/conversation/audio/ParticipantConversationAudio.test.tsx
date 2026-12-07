@@ -125,7 +125,7 @@ vi.mock("@/components/common/Toaster", () => ({
 	toast: { error: (...args: unknown[]) => toastError(...args) },
 }));
 
-vi.mock("@/components/project/ProjectQRCode", () => ({
+vi.mock("@/components/project/useProjectSharingLink", () => ({
 	useProjectSharingLink: () => null,
 }));
 

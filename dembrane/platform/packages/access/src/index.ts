@@ -4,6 +4,7 @@ export {
   endSupportApprovals,
   HELD_FOR_DEMO,
   heldForDemo,
+  liveWorkspaceMembership,
   MADE_FOR_DEMO,
   madeForDemo,
   shownToOrganisation,
@@ -46,10 +47,11 @@ export {
   staffPoliciesOf,
   supportName,
 } from "./staff";
-export type {
-  AccessStore,
-  CustomRoleRow,
-  MembershipRow,
-  ProjectRow,
-  WorkspaceRow,
+export {
+  type AccessStore,
+  type CustomRoleRow,
+  isStaffSupport,
+  type MembershipRow,
+  type ProjectRow,
+  type WorkspaceRow,
 } from "./store";

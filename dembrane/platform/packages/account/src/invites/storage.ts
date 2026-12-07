@@ -108,7 +108,7 @@ export function inviteStorage(db: Conn) {
         .limit(1);
       if (!row) return null;
       const display = `${row.first ?? ""} ${row.last ?? ""}`.trim() || (row.email ?? "");
-      return { email: row.email ?? "", displayName: display };
+      return { email: row.email ?? "", displayName: display, firstName: row.first?.trim() || null };
     },
 
     async directusUserByEmail(email: string) {
@@ -562,12 +562,16 @@ export function inviteStorage(db: Conn) {
         .where(eq(project.id, id));
     },
 
-    async createOrg(row: { name: string; createdBy: string }, now: Date) {
+    async createOrg(
+      row: { name: string; createdBy: string; nameConfirmedAt?: Date | null },
+      now: Date,
+    ) {
       const id = newId();
       const iso = now.toISOString();
       await db.insert(org).values({
         id,
         name: row.name,
+        name_confirmed_at: row.nameConfirmedAt ? row.nameConfirmedAt.toISOString() : null,
         created_by: row.createdBy,
         created_at: iso,
         updated_at: iso,

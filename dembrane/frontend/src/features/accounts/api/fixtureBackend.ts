@@ -92,7 +92,7 @@ const ROOM_MEMBER_ROUTES = new Set<RouteName>([
 	"answerRoomLabels",
 ]);
 
-const KEY = "echo.accounts.fixtures.v2";
+const KEY = "echo.accounts.fixtures.v3";
 const DEMO = fx.accountPage.organisation.id;
 const now = () => new Date().toISOString();
 const uuid = () => crypto.randomUUID();
@@ -846,7 +846,7 @@ function listItem(s: Store): Out<typeof AccountListItem> {
 		open_tasks: s.tasks.filter(
 			(t) => t.status === "open" || t.status === "changes_requested",
 		).length,
-		open_tickets: s.tickets.filter((t) => t.status !== "closed").length,
+		open_tickets: s.tickets.filter((t) => t.status !== "resolved").length,
 		overdue_invoices: s.docs.filter((d) => d.invoice?.status === "overdue")
 			.length,
 		stage: s.stage,
@@ -870,6 +870,7 @@ function card(s: Store) {
 		invoice_waits: [],
 		members: s.members,
 		needs_form: s.needs_form,
+		open_tickets: s.tickets.filter((t) => t.status !== "resolved").length,
 		organisation: {
 			account_stage: s.stage,
 			created_at: s.created_at,
@@ -882,6 +883,7 @@ function card(s: Store) {
 		tasks: s.tasks.map(publicTask),
 		tickets: s.tickets,
 		timeline: s.timeline,
+		total_tickets: s.tickets.length,
 		usage: {
 			projects: s.id === DEMO ? 2 : 0,
 			workspaces: s.id === DEMO ? 1 : 0,
@@ -1875,12 +1877,18 @@ export async function handle(
 					)
 				) {
 					const t: TicketT = {
-						closed_at: null,
 						created_at: now(),
 						id: uuid(),
 						messages: [
-							{ body: wrote, created_at: now(), from: "customer", id: uuid() },
+							{
+								author_name: null,
+								body: wrote,
+								created_at: now(),
+								from: "customer",
+								id: uuid(),
+							},
 						],
+						resolved_at: null,
 						status: "waiting_on_dembrane",
 						subject: "How we receive invoices",
 						updated_at: now(),
@@ -1990,12 +1998,18 @@ export async function handle(
 			case "staffOpenTicket": {
 				const from = name === "openTicket" ? "customer" : "dembrane";
 				const t: TicketT = {
-					closed_at: null,
 					created_at: now(),
 					id: uuid(),
 					messages: [
-						{ body: String(body.body), created_at: now(), from, id: uuid() },
+						{
+							author_name: null,
+							body: String(body.body),
+							created_at: now(),
+							from,
+							id: uuid(),
+						},
 					],
+					resolved_at: null,
 					status:
 						from === "customer" ? "waiting_on_dembrane" : "waiting_on_customer",
 					subject: String(body.subject),
@@ -2013,6 +2027,7 @@ export async function handle(
 				const t = ticket();
 				const from = name === "replyTicket" ? "customer" : "dembrane";
 				t.messages.push({
+					author_name: null,
 					body: String(body.body),
 					created_at: now(),
 					from,
@@ -2022,15 +2037,15 @@ export async function handle(
 				t.status =
 					from === "customer" ? "waiting_on_dembrane" : "waiting_on_customer";
 				if (body.close === true) {
-					t.status = "closed";
-					t.closed_at = now();
+					t.status = "resolved";
+					t.resolved_at = now();
 				}
 				return t;
 			}
 			case "closeTicket": {
 				const t = ticket();
-				t.status = "closed";
-				t.closed_at = now();
+				t.status = "resolved";
+				t.resolved_at = now();
 				return t;
 			}
 			case "recordBooking":

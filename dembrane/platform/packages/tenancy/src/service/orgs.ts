@@ -60,6 +60,7 @@ import {
   partnerOrgNamesExternalOf,
   pinnedProjects,
   referralLedger,
+  releaseShareGates,
   saveOrgSessionPolicy,
   softDeleteMembershipsInOrg,
   updateOrg,
@@ -107,6 +108,21 @@ async function endOwnerBackup(tx: Conn, orgId: string, appUserId: string, now: D
   const person = await appUser(tx, appUserId);
   if (person?.directus_user_id)
     await endLapsedBackup(tx, person.directus_user_id, { ownerOf: orgId }, now);
+}
+
+/**
+ * Renames an organisation, stamps `name_confirmed_at` and opens its projects held by the
+ * pre-share gate. Shared by Org General settings and the share-gate unlock flow so future
+ * org rename side effects (such as activity logging) stay in one place.
+ */
+export async function confirmOrgName(db: Conn, orgId: string, rawName: string, now: Date) {
+  const nowIso = iso(now);
+  await updateOrg(db, orgId, {
+    name: oneLine(rawName),
+    name_confirmed_at: nowIso,
+    updated_at: nowIso,
+  });
+  await releaseShareGates(db, orgId, nowIso);
 }
 
 export function orgService(deps: TenancyDeps) {
@@ -283,6 +299,7 @@ export function orgService(deps: TenancyDeps) {
         await insertOrg(tx, {
           id: orgId,
           name,
+          name_confirmed_at: iso(now),
           created_by: member.appUserId,
           created_at: iso(now),
           updated_at: iso(now),
@@ -350,13 +367,18 @@ export function orgService(deps: TenancyDeps) {
     ) {
       const member = requireOnboarded(who);
       const role = await requireOrgRole(orgId, member, "admin");
+      const nowDate = clock(deps);
+      const now = iso(nowDate);
       const patch: Record<string, string | null> = {};
-      if (body.name !== null) patch.name = oneLine(body.name);
       if (body.description !== null) patch.description = body.description.trim() || null;
       if (body.logo_url !== null) patch.logo_url = validLogoUrl(body.logo_url) || null;
-      if (!Object.keys(patch).length)
+      if (body.name === null && !Object.keys(patch).length)
         throw new BadRequestError("request.nothing_to_update", { message: "Nothing to update" });
-      await updateOrg(db, orgId, { ...patch, updated_at: iso(clock(deps)) });
+      // The rename and the projects it opens commit together.
+      await db.transaction(async (tx) => {
+        if (body.name !== null) await confirmOrgName(tx, orgId, body.name, nowDate);
+        if (Object.keys(patch).length) await updateOrg(tx, orgId, { ...patch, updated_at: now });
+      });
       return detail(orgId, role);
     },
 

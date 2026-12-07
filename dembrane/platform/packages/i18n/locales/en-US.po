@@ -254,6 +254,7 @@ msgstr "Your sign-in code is {code}."
 msgid "email.sign_in_code.heading"
 msgstr "Your sign-in code."
 
+
 #. js-lingui-explicit-id
 msgid "email.sign_in_code.text_body"
 msgstr "Your sign-in code is {code}. It expires in 10 minutes."
@@ -265,6 +266,7 @@ msgstr "If you didn't try to sign in, you can safely ignore this email."
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.subject"
 msgstr "{inviter_name} asked you to sign {document_title}"
+
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.preview"
@@ -574,6 +576,7 @@ msgstr "Open workspace"
 msgid "email.payment_failed.subject"
 msgstr "Your payment to dembrane didn't go through"
 
+
 #. js-lingui-explicit-id
 msgid "email.payment_failed.preview"
 msgstr "Your plan stays active. Update your payment method to settle the balance."
@@ -602,6 +605,7 @@ msgstr "Update your payment method:"
 msgid "email.tier_expired.subject"
 msgstr "{workspace_name} is now on the free plan"
 
+
 #. js-lingui-explicit-id
 msgid "email.tier_expired.preview"
 msgstr "Your {from_tier} plan has ended. Everything you've made stays."
@@ -629,6 +633,7 @@ msgstr "Request an upgrade"
 #. js-lingui-explicit-id
 msgid "email.tier_expiring.subject"
 msgstr "{workspace_name} moves to the free plan on {date}"
+
 
 #. js-lingui-explicit-id
 msgid "email.tier_expiring.preview"
@@ -2769,3 +2774,167 @@ msgstr "language"
 #. js-lingui-explicit-id
 msgid "pdf.deletion_statement.meta.project_id"
 msgstr "project"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.subject"
+msgstr "We replied to your ticket #{number}: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.subject_pointer"
+msgstr "You have a reply on your ticket #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.heading"
+msgstr "We replied to your ticket #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.greeting"
+msgstr "Hi {first_name},"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.greeting_anonymous"
+msgstr "Hi,"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.replied"
+msgstr "{name} from dembrane replied:"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.team_replied"
+msgstr "The dembrane team replied:"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.pointer"
+msgstr "You have a new reply from dembrane on ticket #{number}."
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.read_rest"
+msgstr "Read the rest on dembrane"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.read_rest_text"
+msgstr "Read the rest on dembrane:"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.resolved"
+msgstr "We marked this ticket as solved. Reply on dembrane if you still need help."
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.cta"
+msgstr "View and reply"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.text_cta"
+msgstr "View and reply:"
+
+#. js-lingui-explicit-id
+msgid "email.support_reply.no_reply"
+msgstr "Replies to this email are not read. Reply on dembrane instead."
+
+#. js-lingui-explicit-id
+msgid "email.support_opened.subject"
+msgstr "We opened ticket #{number} for you: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_opened.subject_pointer"
+msgstr "dembrane opened a ticket for you: #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_opened.heading"
+msgstr "We opened a ticket for you: #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_opened.wrote"
+msgstr "{name} from dembrane wrote:"
+
+#. js-lingui-explicit-id
+msgid "email.support_opened.team_wrote"
+msgstr "The dembrane team wrote:"
+
+#. js-lingui-explicit-id
+msgid "email.support_opened.pointer"
+msgstr "You have a new message from dembrane on ticket #{number}."
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.subject"
+msgstr "Customer reply on ticket #{number}: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.subject_pointer"
+msgstr "Customer reply on ticket #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.heading"
+msgstr "The customer replied on ticket #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.wrote"
+msgstr "{name} wrote:"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.someone_wrote"
+msgstr "The customer wrote:"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.pointer"
+msgstr "There is a new customer reply on ticket #{number}, which is assigned to you."
+
+#. js-lingui-explicit-id
+msgid "email.support_resolved.subject"
+msgstr "Your ticket #{number} is solved: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_resolved.subject_pointer"
+msgstr "Your ticket #{number} is solved"
+
+#. js-lingui-explicit-id
+msgid "email.support_received.subject"
+msgstr "We got your ticket #{number}: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_received.subject_pointer"
+msgstr "We got your ticket #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_received.you_wrote"
+msgstr "You wrote:"
+
+#. js-lingui-explicit-id
+msgid "email.support_received.pointer"
+msgstr "We got your ticket #{number}. We will reply on dembrane."
+
+#. js-lingui-explicit-id
+msgid "email.support_reopened.subject"
+msgstr "Ticket #{number} reopened: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_reopened.subject_pointer"
+msgstr "Ticket #{number} reopened"
+
+#. js-lingui-explicit-id
+msgid "email.support_reopened.heading"
+msgstr "The customer reopened ticket #{number}"
+
+#. js-lingui-explicit-id
+msgid "email.support_reopened.pointer"
+msgstr "The customer replied on solved ticket #{number}, so it is open again. It is assigned to you."
+
+#. js-lingui-explicit-id
+msgid "email.support_assigned.subject"
+msgstr "Ticket #{number} is assigned to you: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_assigned.subject_pointer"
+msgstr "Ticket #{number} is assigned to you"
+
+#. js-lingui-explicit-id
+msgid "email.support_assigned.body"
+msgstr "A colleague assigned ticket #{number} to you."
+
+#. js-lingui-explicit-id
+msgid "email.support_assigned.cta"
+msgstr "Open the ticket"
+
+#. js-lingui-explicit-id
+msgid "email.support_assigned.text_cta"
+msgstr "Open the ticket:"

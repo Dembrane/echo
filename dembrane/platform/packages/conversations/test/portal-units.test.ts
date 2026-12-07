@@ -1,7 +1,10 @@
 import { expect, test } from "bun:test";
 import { ForbiddenError, UnauthenticatedError } from "@dembrane/core";
+import type { Issue } from "@dembrane/legacy-shape";
 import { AudioUrls, sanitizeFilenameComponent, uploadKeyName } from "../src/audio-urls";
 import { ParticipantTokens } from "../src/participant-token";
+import { InitiateBody } from "../src/portal/routes";
+import { resolveConsentColumns } from "../src/portal/service";
 
 const C = "c1000000-0000-4000-8000-000000000001";
 const P = "f0000000-0000-4000-8000-000000000001";
@@ -22,6 +25,23 @@ test("without a token the conversation id still works, until tokens are required
   expect(() => new ParticipantTokens("s".repeat(48), true).check(undefined, C)).toThrow(
     UnauthenticatedError,
   );
+});
+
+test("require rejects missing, wrong, and forged tokens even when PARTICIPANT_TOKEN_REQUIRED is false", () => {
+  const t = new ParticipantTokens("s".repeat(48), false);
+  const token = t.issue({ conversationId: C, projectId: P });
+
+  expect(() => t.require(undefined, C, P)).toThrow(UnauthenticatedError);
+  expect(() => t.require("", C, P)).toThrow(UnauthenticatedError);
+  expect(() => t.require(token, "other", P)).toThrow(ForbiddenError);
+  expect(() => t.require(token, C, "other")).toThrow(ForbiddenError);
+  expect(() => t.require(`${token}x`, C, P)).toThrow(ForbiddenError);
+  expect(() => new ParticipantTokens("x".repeat(48), false).require(token, C, P)).toThrow(
+    ForbiddenError,
+  );
+
+  expect(t.require(token, C, P)).toEqual({ conversationId: C, projectId: P });
+  expect(t.require(token, C)).toEqual({ conversationId: C, projectId: P });
 });
 
 test("stored audio paths round-trip to keys the way get_sanitized_s3_key parsed them", () => {
@@ -57,4 +77,69 @@ test("an upload's key name is short and safe and keeps the extension", () => {
   const long = uploadKeyName(`${"ab ".repeat(200)}.m4a`);
   expect(long.length).toBeLessThanOrEqual(84);
   expect(long.endsWith("ab.m4a")).toBe(true);
+});
+
+test("InitiateBody accepts optional consent and enforces max 32 chars on consent.version", () => {
+  const withoutIssues: Issue[] = [];
+  const without = InitiateBody.parse({ name: "P", pin: "" }, ["body"], withoutIssues);
+  expect(withoutIssues).toEqual([]);
+  expect(without).toMatchObject({ data: { consent: null } });
+
+  const withIssues: Issue[] = [];
+  const accepted = InitiateBody.parse(
+    { name: "P", pin: "", consent: { accepted: true, version: "2026-11-30" } },
+    ["body"],
+    withIssues,
+  );
+  expect(withIssues).toEqual([]);
+  expect(accepted).toMatchObject({
+    data: { consent: { accepted: true, version: "2026-11-30" } },
+  });
+
+  const tooLongIssues: Issue[] = [];
+  InitiateBody.parse(
+    { name: "P", pin: "", consent: { accepted: true, version: "v".repeat(33) } },
+    ["body"],
+    tooLongIssues,
+  );
+  expect(tooLongIssues).toHaveLength(1);
+  expect(tooLongIssues[0]?.type).toBe("string_too_long");
+
+  const emptyIssues: Issue[] = [];
+  InitiateBody.parse(
+    { name: "P", pin: "", consent: { accepted: true, version: "" } },
+    ["body"],
+    emptyIssues,
+  );
+  expect(emptyIssues).toHaveLength(1);
+  expect(emptyIssues[0]?.type).toBe("string_too_short");
+});
+
+test("resolveConsentColumns: basis from the server, version when a card was shown, accepted only on a consent basis", () => {
+  const now = "2026-11-30T12:00:00.000Z";
+  const v = "2026-11-30";
+  expect(resolveConsentColumns("consent", { accepted: true, version: v }, now)).toEqual({
+    consent_basis: "consent",
+    consent_accepted_at: now,
+    consent_version: v,
+  });
+  // Older clients send nothing: only the basis.
+  for (const basis of ["client-managed", "dembrane-events", "consent"])
+    expect(resolveConsentColumns(basis, null, now)).toEqual({
+      consent_basis: basis,
+      consent_accepted_at: null,
+      consent_version: null,
+    });
+  // Notice-only cards have no checkbox, so a claimed acceptance is not recorded.
+  for (const basis of ["client-managed", "dembrane-events"])
+    expect(resolveConsentColumns(basis, { accepted: true, version: v }, now)).toEqual({
+      consent_basis: basis,
+      consent_accepted_at: null,
+      consent_version: v,
+    });
+  expect(resolveConsentColumns("consent", { accepted: false, version: v }, now)).toEqual({
+    consent_basis: "consent",
+    consent_accepted_at: null,
+    consent_version: v,
+  });
 });

@@ -148,3 +148,11 @@ export function mayUseChat(holder: RoleHolder | null | undefined): boolean {
 	if (holder.policies) return holder.policies.includes("chat:use");
 	return canUseChat(holder.role);
 }
+
+// Mirrors backend `chat:use`, which raising a support ticket on a workspace needs.
+const RAISES_SUPPORT = new Set(["external", "member", "admin", "owner"]);
+export function canRaiseSupport(
+	holder: RoleHolder | null | undefined,
+): boolean {
+	return offers(holder, "chat:use", (role) => RAISES_SUPPORT.has(role ?? ""));
+}

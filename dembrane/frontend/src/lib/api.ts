@@ -2,12 +2,26 @@
 
 import { i18n } from "@lingui/core";
 import { t } from "@lingui/core/macro";
-import axios, { type AxiosError, type CreateAxiosDefaults } from "axios";
+import axios, {
+	type AxiosError,
+	type CreateAxiosDefaults,
+	type InternalAxiosRequestConfig,
+} from "axios";
 import { toast } from "@/components/common/Toaster";
 import { VOICE_TRANSCRIBE_TIMEOUT_MS } from "@/components/voice/voiceInput";
 import { API_BASE_URL } from "@/config";
 import { bff } from "./bff";
 import { loadErrorMessages } from "./errors/present";
+import {
+	clearParticipantToken,
+	clearParticipantTokenValue,
+	isParticipantTokenRejection,
+	PARTICIPANT_TOKEN_HEADER,
+	participantTokenConfig,
+	participantTokenHeaders,
+	readResponseHeader,
+	setParticipantToken,
+} from "./participantToken";
 import { sessionEnd } from "./sessionEnd";
 
 export const apiCommonConfig: CreateAxiosDefaults = {
@@ -18,8 +32,44 @@ export const apiCommonConfig: CreateAxiosDefaults = {
 export const apiNoAuth = axios.create(apiCommonConfig);
 
 apiNoAuth.interceptors.response.use(
-	(response) => response.data,
+	(response) => {
+		const token = readResponseHeader(
+			response.headers,
+			PARTICIPANT_TOKEN_HEADER,
+		);
+		const conversationId =
+			response.data &&
+			typeof response.data === "object" &&
+			"id" in response.data &&
+			typeof (response.data as { id?: unknown }).id === "string"
+				? (response.data as { id: string }).id
+				: null;
+		if (token && conversationId) {
+			setParticipantToken(conversationId, token);
+		}
+		return response.data;
+	},
 	(error) => {
+		const config = (error as AxiosError)?.config as
+			| (InternalAxiosRequestConfig & { tokenRetried?: boolean })
+			| undefined;
+		const sentToken = readResponseHeader(
+			config?.headers,
+			PARTICIPANT_TOKEN_HEADER,
+		);
+		if (sentToken && isParticipantTokenRejection(error)) {
+			clearParticipantTokenValue(sentToken);
+			// The server checks the token before it does anything, so the rejected call did
+			// nothing: once more without it keeps a recording's chunk instead of losing it.
+			if (config && !config.tokenRetried) {
+				console.warn(
+					`[participant token] rejected on ${config.method?.toUpperCase()} ${config.url}; retrying without it`,
+				);
+				config.headers.delete(PARTICIPANT_TOKEN_HEADER);
+				const retry: typeof config = { ...config, tokenRetried: true };
+				return apiNoAuth.request(retry);
+			}
+		}
 		// Start loading the error messages now, so the screen that shows this error has
 		// them by the time it renders (see lib/errors/present.ts).
 		void loadErrorMessages(i18n);
@@ -41,6 +91,7 @@ export const getParticipantConversationById = async (
 ) => {
 	return apiNoAuth.get<unknown, Conversation>(
 		`/participant/projects/${projectId}/conversations/${conversationId}`,
+		participantTokenConfig(conversationId),
 	);
 };
 
@@ -50,6 +101,7 @@ export const getParticipantConversationChunks = async (
 ) => {
 	return apiNoAuth.get<unknown, TConversationChunk[]>(
 		`participant/projects/${projectId}/conversations/${conversationId}/chunks`,
+		participantTokenConfig(conversationId),
 	);
 };
 
@@ -64,6 +116,7 @@ export const getParticipantConversationReplies = async (
 ) => {
 	return apiNoAuth.get<unknown, ParticipantConversationReply[]>(
 		`/participant/projects/${projectId}/conversations/${conversationId}/replies`,
+		participantTokenConfig(conversationId),
 	);
 };
 
@@ -74,6 +127,7 @@ export const deleteParticipantConversationChunk = async (
 ) => {
 	return apiNoAuth.delete(
 		`/participant/projects/${projectId}/conversations/${conversationId}/chunks/${chunkId}`,
+		participantTokenConfig(conversationId),
 	);
 };
 
@@ -114,6 +168,11 @@ export const cloneProjectById = async ({
 	});
 };
 
+export type InitiateConsentPayload = {
+	accepted: boolean;
+	version: string;
+};
+
 export const initiateConversation = async (payload: {
 	projectId: string;
 	email?: string;
@@ -122,10 +181,12 @@ export const initiateConversation = async (payload: {
 	source: string;
 	tagIdList: string[];
 	visitorId?: string;
+	consent?: InitiateConsentPayload;
 }) => {
 	return apiNoAuth.post<unknown, TConversation>(
 		`/participant/projects/${payload.projectId}/conversations/initiate`,
 		{
+			consent: payload.consent,
 			email: payload.email ?? undefined,
 			name: payload.name,
 			pin: payload.pin,
@@ -280,6 +341,8 @@ export const checkS3Connectivity = async (
 	try {
 		const { probe_url } = await apiNoAuth.post<unknown, { probe_url: string }>(
 			`/participant/conversations/${conversationId}/check-s3`,
+			undefined,
+			participantTokenConfig(conversationId),
 		);
 
 		await fetch(probe_url, {
@@ -381,7 +444,7 @@ export const pingConversation = async (
 		await apiNoAuth.post(
 			`/participant/conversations/${conversationId}/ping`,
 			telemetry ?? undefined,
-			{ timeout: PING_TIMEOUT_MS },
+			{ timeout: PING_TIMEOUT_MS, ...participantTokenConfig(conversationId) },
 		);
 		return true;
 	} catch {
@@ -414,7 +477,10 @@ export const pingConversationLeft = (
 					state: "left",
 				}),
 				credentials: "include",
-				headers: { "Content-Type": "application/json" },
+				headers: {
+					"Content-Type": "application/json",
+					...participantTokenHeaders(conversationId),
+				},
 				keepalive: true,
 				method: "POST",
 			},
@@ -471,11 +537,15 @@ export const uploadConversationChunkWithPresignedUrl = async (payload: {
 				fields: Record<string, string>;
 				file_url: string;
 			}
-		>(`/participant/conversations/${payload.conversationId}/get-upload-url`, {
-			content_type: payload.chunk.type,
-			conversation_id: payload.conversationId,
-			filename: fileName,
-		});
+		>(
+			`/participant/conversations/${payload.conversationId}/get-upload-url`,
+			{
+				content_type: payload.chunk.type,
+				conversation_id: payload.conversationId,
+				filename: fileName,
+			},
+			participantTokenConfig(payload.conversationId),
+		);
 	} catch (error) {
 		console.error("[Upload] Failed to get presigned URL:", error);
 		if (axios.isAxiosError(error)) {
@@ -586,6 +656,7 @@ export const confirmConversationChunkUpload = async (payload: {
 			source: payload.source,
 			timestamp: payload.timestamp,
 		},
+		participantTokenConfig(payload.conversationId),
 	);
 
 	// Report 100% after successful confirmation
@@ -610,6 +681,7 @@ export const uploadConversationText = async (payload: {
 			source: payload.source,
 			timestamp: payload.timestamp.toISOString(),
 		},
+		participantTokenConfig(payload.conversationId),
 	);
 };
 
@@ -784,6 +856,8 @@ export const initiateAndUploadConversationChunk = async (payload: {
 					`[Upload] Failed to finish conversation ${conversationId}:`,
 					error,
 				);
+			} finally {
+				clearParticipantToken(conversationId);
 			}
 		}),
 	);
@@ -1532,6 +1606,8 @@ export const getProjectParticipantCount = async (projectId: string) => {
 export const finishConversation = async (conversationId: string) => {
 	return apiNoAuth.post<unknown>(
 		`/participant/conversations/${conversationId}/finish`,
+		undefined,
+		participantTokenConfig(conversationId),
 	);
 };
 
@@ -1539,7 +1615,11 @@ export const generateConversationSummary = async (conversationId: string) => {
 	return apiNoAuth.post<
 		unknown,
 		{ status: string; summary: string } | { status: string; message: string }
-	>(`/conversations/${conversationId}/summarize`);
+	>(
+		`/conversations/${conversationId}/summarize`,
+		undefined,
+		participantTokenConfig(conversationId),
+	);
 };
 
 export const generateConversationTitle = async (conversationId: string) => {
@@ -1654,6 +1734,7 @@ export const generateVerificationArtefact = async (payload: {
 			topic_list: payload.topicList,
 		},
 		{
+			...participantTokenConfig(payload.conversationId),
 			signal: payload.signal,
 		},
 	);
@@ -1663,6 +1744,7 @@ export const generateVerificationArtefact = async (payload: {
 
 export type UpdateVerificationArtefactPayload = {
 	artifactId: string;
+	conversationId: string;
 	useConversation?: {
 		conversationId: string;
 		timestamp: string;
@@ -1673,6 +1755,7 @@ export type UpdateVerificationArtefactPayload = {
 
 export const updateVerificationArtefact = async ({
 	artifactId,
+	conversationId,
 	useConversation,
 	content,
 	approvedAt,
@@ -1689,6 +1772,7 @@ export const updateVerificationArtefact = async ({
 					}
 				: undefined,
 		},
+		participantTokenConfig(conversationId),
 	);
 	return response;
 };
@@ -1696,12 +1780,17 @@ export const updateVerificationArtefact = async ({
 export const getVerificationArtefacts = async (conversationId: string) => {
 	return apiNoAuth.get<unknown, VerificationArtifact[]>(
 		`/verify/artifacts/${conversationId}`,
+		participantTokenConfig(conversationId),
 	);
 };
 
-export const getVerificationArtefactById = async (artifactId: string) => {
+export const getVerificationArtefactById = async (
+	artifactId: string,
+	conversationId: string,
+) => {
 	return apiNoAuth.get<unknown, VerificationArtifactDetail>(
 		`/verify/artifact/${artifactId}`,
+		participantTokenConfig(conversationId),
 	);
 };
 
@@ -1723,11 +1812,15 @@ export const submitNotificationParticipant = async (
 	conversationId: string,
 ) => {
 	try {
-		const response = await apiNoAuth.post("/participant/report/subscribe", {
-			conversation_id: conversationId,
-			emails,
-			project_id: projectId,
-		});
+		const response = await apiNoAuth.post(
+			"/participant/report/subscribe",
+			{
+				conversation_id: conversationId,
+				emails,
+				project_id: projectId,
+			},
+			participantTokenConfig(conversationId),
+		);
 		return response;
 	} catch (_error) {
 		throw new Error("Failed to subscribe to notifications");

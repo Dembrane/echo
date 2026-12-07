@@ -41,6 +41,16 @@ export async function projectSettings(d: DataDeps, who: Signed, projectId: strin
   );
 }
 
+/** Read-only participant admission state for getPortalLink; kept separate from projectSettings. */
+export async function portalAdmission(d: DataDeps, who: Signed, projectId: string) {
+  const project = await existingProject(d, projectId);
+  await agentProject(d.access, who, projectId);
+  return {
+    is_conversation_allowed: project.is_conversation_allowed === true,
+    is_share_gate_pending: project.is_share_gate_pending === true,
+  };
+}
+
 /** GET /v2/bff/tags?project_id=: the tag vocabulary participants pick from. */
 export async function projectTags(d: DataDeps, who: Signed, projectId: string) {
   await projectFor(d.access, who, projectId, "project:read");

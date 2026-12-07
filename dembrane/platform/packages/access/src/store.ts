@@ -48,6 +48,8 @@ export interface ProjectRow {
   readonly isSample?: boolean;
 }
 
+export const isStaffSupport = (m: Pick<MembershipRow, "source">) => m.source === "staff_support";
+
 export interface AccessStore {
   workspace(id: string): Promise<WorkspaceRow | null>;
   /** Active direct membership: not deleted, not expired at `now`. */

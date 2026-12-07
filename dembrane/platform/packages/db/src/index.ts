@@ -14,9 +14,20 @@ export {
   AGGREGATION_LEVEL,
   type DeletionNote,
   type DestroyableType,
+  hasLegacySupportRequests,
   LOOSE_RECORDS,
   noteDeletion,
 } from "./erasure";
+export {
+  inLandscapeRoom,
+  inRoomSql,
+  LANDSCAPE_REVIEWS,
+  LANDSCAPE_STATUSES,
+  type LandscapeGateRow,
+  type LandscapeReview,
+  type LandscapeStatus,
+  usesAcceptedText,
+} from "./landscape";
 export { membershipColumns, standingRole } from "./membership";
 export {
   APPEND_ONLY_TABLES,

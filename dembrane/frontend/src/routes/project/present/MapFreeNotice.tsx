@@ -55,7 +55,6 @@ export function MapFreeNotice({
 				<Group>
 					<Button
 						size="xs"
-						variant="light"
 						onClick={upgradeHandlers.open}
 						{...testId("map-free-upgrade")}
 					>

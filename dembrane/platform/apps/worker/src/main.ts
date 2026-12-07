@@ -252,6 +252,8 @@ const media = config.media.url
 
 const completer = vertexCompleter(models, completerConfigOf(config.llm));
 const embedder = vertexEmbedder(models, embedderConfigOf(config.llm));
+// Schedules of jobs no release runs any more; feedback.forward-support became support's ticket outbox.
+const RETIRED_SCHEDULES = ["feedback.forward-support"];
 const regs = registrations({
   logger,
   db: database.db,
@@ -342,6 +344,7 @@ try {
   await queue.start(regs.flatMap((r) => r.jobs));
   markQueueStarted();
   for (const r of regs) await r.register(queue);
+  queue.retireSchedules(RETIRED_SCHEDULES);
   await queue.run();
 } catch (err) {
   const db = describeDbFailure(err, databaseUrl);

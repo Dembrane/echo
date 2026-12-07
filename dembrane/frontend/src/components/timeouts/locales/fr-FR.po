@@ -13,130 +13,130 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#: src/components/timeouts/sessionDuration.ts:7
+#: src/components/timeouts/sessionDuration.ts
 msgid "{days, plural, one {# day} other {# days}}"
 msgstr "{days, plural, one {# jour} other {# jours}}"
 
-#: src/components/timeouts/sessionDuration.ts:11
+#: src/components/timeouts/sessionDuration.ts
 msgid "{hours, plural, one {# hour} other {# hours}}"
 msgstr "{hours, plural, one {# heure} other {# heures}}"
 
-#: src/components/timeouts/sessionDuration.ts:13
+#: src/components/timeouts/sessionDuration.ts
 msgid "{minutes, plural, one {# minute} other {# minutes}}"
 msgstr "{minutes, plural, one {# minute} other {# minutes}}"
 
-#: src/components/timeouts/SessionPolicySettings.tsx:161
+#: src/components/timeouts/SessionPolicySettings.tsx
 msgid "Anyone already past a new limit is signed out at once, including you."
 msgstr "Toute personne ayant déjà dépassé une nouvelle limite est déconnectée immédiatement, vous compris."
 
-#: src/components/timeouts/SessionPolicySettings.tsx:225
+#: src/components/timeouts/SessionPolicySettings.tsx
 msgid "Applies to everyone in this organisation and its workspaces, also when they work in another organisation. The strictest limit applies."
 msgstr "S'applique à tous les membres de cette organisation et de ses espaces de travail, y compris lorsqu'ils travaillent dans une autre organisation. La limite la plus stricte s'applique."
 
-#: src/components/timeouts/SessionPolicySettings.tsx:205
+#: src/components/timeouts/SessionPolicySettings.tsx
 msgid "Everyone in this organisation and its workspaces stays logged in longer."
 msgstr "Tous les membres de cette organisation et de ses espaces de travail restent connectés plus longtemps."
 
-#: src/components/timeouts/SessionPolicySettings.tsx:200
+#: src/components/timeouts/SessionPolicySettings.tsx
 msgid "Everyone in this organisation and its workspaces stays logged in until they log out."
 msgstr "Tous les membres de cette organisation et de ses espaces de travail restent connectés jusqu'à ce qu'ils se déconnectent."
 
-#: src/components/timeouts/SessionPolicySettings.tsx:145
-#: src/components/timeouts/SessionPolicyRows.tsx:12
+#: src/components/timeouts/SessionPolicySettings.tsx
+#: src/components/timeouts/SessionPolicyRows.tsx
 msgid "Idle timeout"
 msgstr "Délai d'inactivité"
 
-#: src/components/timeouts/SessionPolicySettings.tsx:190
+#: src/components/timeouts/SessionPolicySettings.tsx
 msgid "Lengthen the session timeout?"
 msgstr "Prolonger le délai d'expiration de la session ?"
 
-#: src/components/timeouts/SessionPolicySettings.tsx:100
-#: src/components/timeouts/SessionPolicyRows.tsx:15
+#: src/components/timeouts/SessionPolicySettings.tsx
+#: src/components/timeouts/SessionPolicyRows.tsx
 #~ msgid "Longest time signed in"
 #~ msgstr "Durée maximale de connexion"
 
-#: src/components/timeouts/SessionPolicySettings.tsx:152
-#: src/components/timeouts/SessionPolicyRows.tsx:13
+#: src/components/timeouts/SessionPolicySettings.tsx
+#: src/components/timeouts/SessionPolicyRows.tsx
 msgid "Maximum session length"
 msgstr "Durée maximale de la session"
 
-#: src/components/timeouts/SessionPolicySettings.tsx:47
-#: src/components/timeouts/SessionPolicyRows.tsx:9
+#: src/components/timeouts/SessionPolicySettings.tsx
+#: src/components/timeouts/SessionPolicyRows.tsx
 msgid "Off"
 msgstr "Désactivé"
 
-#: src/components/timeouts/SessionTimeoutWarnings.tsx:56
+#: src/components/timeouts/SessionTimeoutWarnings.tsx
 msgid "OK"
 msgstr "OK"
 
-#: src/components/timeouts/SessionPolicySettings.tsx:175
-#: src/components/timeouts/SessionPolicySettings.tsx:193
+#: src/components/timeouts/SessionPolicySettings.tsx
+#: src/components/timeouts/SessionPolicySettings.tsx
 msgid "Save"
 msgstr "Enregistrer"
 
-#: src/components/timeouts/SessionPolicySettings.tsx:179
+#: src/components/timeouts/SessionPolicySettings.tsx
 msgid "Saved"
 msgstr "Enregistré"
 
-#: src/components/timeouts/SessionPolicySettings.tsx:223
-#: src/components/timeouts/SessionLimits.tsx:30
+#: src/components/timeouts/SessionPolicySettings.tsx
+#: src/components/timeouts/SessionLimits.tsx
 msgid "Session timeout"
 msgstr "Expiration de la session"
 
-#: src/components/timeouts/SessionLimits.tsx:44
+#: src/components/timeouts/SessionLimits.tsx
 msgid "Set by {orgName}."
 msgstr "Défini par {orgName}."
 
-#: src/components/timeouts/SessionLimits.tsx:46
+#: src/components/timeouts/SessionLimits.tsx
 msgid "Set by your organisations. The strictest limit applies."
 msgstr "Défini par vos organisations. La limite la plus stricte s'applique."
 
-#: src/components/timeouts/SessionPolicySettings.tsx:93
-#: src/components/timeouts/SessionPolicyRows.tsx:12
+#: src/components/timeouts/SessionPolicySettings.tsx
+#: src/components/timeouts/SessionPolicyRows.tsx
 #~ msgid "Sign out after inactivity"
 #~ msgstr "Déconnexion après inactivité"
 
-#: src/components/timeouts/SessionLimits.tsx:39
+#: src/components/timeouts/SessionLimits.tsx
 msgid "Signed out {absolute} after logging in."
 msgstr "Déconnexion {absolute} après la connexion."
 
-#: src/components/timeouts/SessionLimits.tsx:34
+#: src/components/timeouts/SessionLimits.tsx
 msgid "Signed out after {idle} without activity."
 msgstr "Déconnexion après {idle} sans activité."
 
-#: src/components/timeouts/SessionTimeoutWarnings.tsx:27
+#: src/components/timeouts/SessionTimeoutWarnings.tsx
 msgid "Stay signed in"
 msgstr "Rester connecté"
 
-#: src/components/timeouts/SessionTimeoutWarnings.tsx:17
+#: src/components/timeouts/SessionTimeoutWarnings.tsx
 msgid "Still there?"
 msgstr "Toujours là ?"
 
-#: src/components/timeouts/SessionPolicySettings.tsx:142
-#: src/components/timeouts/SessionLimits.tsx:30
+#: src/components/timeouts/SessionPolicySettings.tsx
+#: src/components/timeouts/SessionLimits.tsx
 #~ msgid "Time-outs"
 #~ msgstr "Délais d'expiration"
 
-#: src/components/timeouts/SessionPolicySettings.tsx:189
+#: src/components/timeouts/SessionPolicySettings.tsx
 msgid "Turn off the session timeout?"
 msgstr "Désactiver le délai d'expiration de la session ?"
 
-#: src/components/timeouts/SessionTimeoutNotice.tsx:19
+#: src/components/timeouts/SessionTimeoutNotice.tsx
 msgid "You were signed out because there was no activity."
 msgstr "Vous avez été déconnecté en raison de votre inactivité."
 
-#: src/components/timeouts/SessionTimeoutNotice.tsx:21
+#: src/components/timeouts/SessionTimeoutNotice.tsx
 msgid "You were signed out because your session reached its time limit."
 msgstr "Vous avez été déconnecté car votre session a atteint sa limite de temps."
 
-#: src/components/timeouts/SessionTimeoutWarnings.tsx:23
+#: src/components/timeouts/SessionTimeoutWarnings.tsx
 msgid "You will be signed out in {left} without activity."
 msgstr "Sans activité, vous serez déconnecté dans {left}."
 
-#: src/components/timeouts/SessionTimeoutWarnings.tsx:46
+#: src/components/timeouts/SessionTimeoutWarnings.tsx
 msgid "You will be signed out soon"
 msgstr "Vous allez bientôt être déconnecté"
 
-#: src/components/timeouts/SessionTimeoutWarnings.tsx:52
+#: src/components/timeouts/SessionTimeoutWarnings.tsx
 msgid "Your session ends in {left}. Save your work."
 msgstr "Votre session se termine dans {left}. Enregistrez votre travail."

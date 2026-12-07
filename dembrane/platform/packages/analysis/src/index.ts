@@ -24,6 +24,7 @@ export * as popcornShared from "./popcorn-shared";
 export {
   ASSESSMENT_RECIPE_ID,
   countConversationsWithTranscripts,
+  loadTranscripts,
   POPCORN_SOURCES_KEY,
   POPCORN_TENSIONS_SOURCES_KEY,
   type PopcornSources,
