@@ -1,10 +1,16 @@
 import {
+  customPolicies,
   endSupportApprovals,
+  isWorkspaceRole,
+  mayChangeMember,
+  mayGrantCustomRole,
+  mayGrantRole,
+  membershipPolicies,
+  normaliseRole,
   POLICIES,
   type Policy,
   ROLE_POLICIES,
-  ROLE_RANK,
-  type WorkspaceRole,
+  roleUnderCustom,
 } from "@dembrane/access";
 import { BadRequestError, ConflictError, ForbiddenError, NotFoundError } from "@dembrane/core";
 import type { Db, schema } from "@dembrane/db";
@@ -28,11 +34,13 @@ import { checkLogoFile, deleteLogo, isOwnedFile, saveLogo } from "../logos";
 import { emit } from "../notify";
 import { pendingWorkspaceInvites } from "../storage/invites";
 import { appUser, appUsersByIds, avatars } from "../storage/people";
+import { liveRole, liveRoles } from "../storage/roles";
 import { cancelPendingTasks, pendingSupportRequests, scheduleTask } from "../storage/support";
 import {
   activeOrgMembership,
   billingAccountById,
   countManagers,
+  lockWorkspace,
   membershipById,
   orgById,
   updateMembership,
@@ -41,6 +49,7 @@ import {
   workspaceMembers,
 } from "../storage/tenancy";
 import {
+  maybeAutoDisable,
   REMINDER_INTERVAL_MS,
   recordSupportEvent,
   revokeAllSupport,
@@ -87,10 +96,13 @@ export function myPolicies(ctx: WorkspaceContext): string[] {
   const limit = ctx.access.limitedTo;
   const within = (ps: readonly string[]) =>
     limit ? ps.filter((p) => limit.has(p as Policy)) : [...ps];
+  // A custom role lists exactly what it holds: its stored role says nothing about that.
+  if (ctx.access.customRole) return within(DISPLAY_ORDER.filter((p) => ctx.access.policies.has(p)));
   if (ctx.role === "owner") return within([...POLICIES].sort());
   // The role's preset, then extra policies granted on the membership, as the old API listed them.
   const preset = DISPLAY_ORDER.filter((p) => ROLE_POLICIES[ctx.role].has(p));
-  return within([...preset, ...ctx.access.extra]);
+  const extra = [...ctx.access.policies].filter((p) => !ROLE_POLICIES[ctx.role].has(p));
+  return within([...preset, ...extra]);
 }
 
 const LEGAL_BASIS = ["client-managed", "consent", "dembrane-events"] as const;
@@ -166,6 +178,34 @@ export function settingsService(deps: TenancyDeps) {
     return m;
   }
 
+  /** What a stored membership holds today, for deciding who may change it. */
+  async function heldBy(
+    orgId: string,
+    m: { role: string; custom_policies: unknown; custom_role_id: string | null },
+  ) {
+    const role = normaliseRole(m.role) ?? "observer";
+    if (!m.custom_role_id) return { role, policies: membershipPolicies(role, m.custom_policies) };
+    const custom = await liveRole(db, orgId, m.custom_role_id);
+    return {
+      role,
+      policies: membershipPolicies(role, [], { policies: custom?.policies }),
+      customRole: { id: m.custom_role_id },
+    };
+  }
+
+  /**
+   * Nobody changes or removes a member beyond their own permissions once a custom role is
+   * involved on either side.
+   */
+  async function requireMayChange(
+    ctx: WorkspaceContext,
+    orgId: string,
+    m: Parameters<typeof heldBy>[1],
+  ) {
+    if (!mayChangeMember(ctx.access, await heldBy(orgId, m)))
+      throw new ForbiddenError("member.beyond_own_permissions");
+  }
+
   /** Only an owner touches an owner (spec H-12). */
   function guardOwnerTarget(ctx: WorkspaceContext, targetRole: string) {
     if (targetRole === "owner" && ctx.role !== "owner")
@@ -194,6 +234,9 @@ export function settingsService(deps: TenancyDeps) {
         db,
         [...users.values()].map((u) => u.directus_user_id),
       );
+      const roles = await liveRoles(db, ws.org_id);
+      const roleName = new Map(roles.map((r) => [r.id, r.name]));
+      const customOf = (id: string | null) => (id ? { id, name: roleName.get(id) ?? "" } : null);
       const members = rows.flatMap((m) => {
         const u = users.get(m.user_id);
         if (!u) return [];
@@ -206,6 +249,7 @@ export function settingsService(deps: TenancyDeps) {
             email: showEmail ? (u.email ?? "") : "",
             avatar: av.get(u.directus_user_id ?? "") ?? null,
             role: m.role,
+            custom_role: customOf(m.custom_role_id),
             source: m.source,
           },
         ];
@@ -246,7 +290,22 @@ export function settingsService(deps: TenancyDeps) {
           expires_at: isoTimestamp(i.expires_at),
         })),
         my_role: ctx.role,
+        my_custom_role: ctx.access.customRole ?? null,
         my_policies: myPolicies(ctx),
+        // The organisation's own roles, for whoever manages members: which ones they may
+        // hand out here.
+        custom_roles: canManage
+          ? roles.map((r) => {
+              const policies = customPolicies(r.policies);
+              return {
+                id: r.id,
+                name: r.name,
+                description: r.description,
+                assignable: mayGrantCustomRole(ctx.access, policies),
+                for_externals: policies.every((p) => ROLE_POLICIES.member.has(p)),
+              };
+            })
+          : [],
         visibility: ws.visibility || "open_to_organisation",
         inherit_organisation_members: settings.inherit_organisation_members === true,
         allow_support_access: ws.allow_support_access,
@@ -312,7 +371,9 @@ export function settingsService(deps: TenancyDeps) {
             { workspaceId: ws.id },
             iso(now),
           );
-        if (!supportChanged) return;
+        // Off is honoured however the switch stood: an offer or a visit can exist while it is off.
+        const supportOff = body.allow_support_access === false;
+        if (!supportChanged && !supportOff) return;
         const actor = ctx.who.appUserId;
         const support = { jobs: deps.jobs, dashboardUrl: deps.dashboardUrl };
         if (body.allow_support_access) {
@@ -340,11 +401,12 @@ export function settingsService(deps: TenancyDeps) {
           await cancelPendingTasks(tx, iso(now), "support_toggle_reminder", {
             workspace_id: ws.id,
           });
-          await recordSupportEvent(support, tx, now, {
-            workspaceId: ws.id,
-            event: "toggle_disabled",
-            actor,
-          });
+          if (supportChanged)
+            await recordSupportEvent(support, tx, now, {
+              workspaceId: ws.id,
+              event: "toggle_disabled",
+              actor,
+            });
           // Turning consent off ends live staff sessions now, not up to 24 hours later (H-13).
           await revokeAllSupport(support, tx, now, ws.id);
         }
@@ -377,6 +439,12 @@ export function settingsService(deps: TenancyDeps) {
           (body.data_owner_org_name !== null ? body.data_owner_org_name : ws.data_owner_org_name) ??
           ""
         ).trim() || null;
+
+      // A new data owner is invited as an observer, which a custom role must hold itself.
+      const invitesOwner =
+        targetExternal && email && email !== (ws.data_owner_email ?? "").trim().toLowerCase();
+      if (invitesOwner && ctx.access.customRole && !mayGrantRole(ctx.access, "observer"))
+        throw new ForbiddenError("member.role_above_own");
 
       if (targetExternal) {
         if (!email || !orgName) throw new BadRequestError("workspace.external_needs_owner");
@@ -482,6 +550,10 @@ export function settingsService(deps: TenancyDeps) {
         ctx.require("member:manage");
         ctx.requireCustomer();
         guardOwnerTarget(ctx, m.role);
+        if (m.source !== "staff_support") {
+          const ws = await workspaceById(db, ctx.workspaceId);
+          if (ws) await requireMayChange(ctx, ws.org_id, m);
+        }
       }
       // Support rows are not managers: they neither count toward nor are held by the last-manager rule.
       const realManager = m.source !== "staff_support";
@@ -504,8 +576,19 @@ export function settingsService(deps: TenancyDeps) {
       const now = clock(deps);
       const ws = await workspaceById(db, ctx.workspaceId);
       await db.transaction(async (tx) => {
+        // A join in flight finishes first, or finds the offers already withdrawn.
+        if (m.source === "staff_support") await lockWorkspace(tx, ctx.workspaceId);
         await updateMembership(tx, m.id, { deleted_at: iso(now), updated_at: iso(now) });
-        if (m.source === "staff_support") await endSupportApprovals(tx, m.id);
+        if (m.source === "staff_support") {
+          await endSupportApprovals(tx, m.id);
+          // Removing a visitor takes support access back as a whole: every other visit, the
+          // open offers and the switch. Leaving by oneself does not.
+          if (!selfLeave) {
+            const support = { jobs: deps.jobs, dashboardUrl: deps.dashboardUrl };
+            await revokeAllSupport(support, tx, now, ctx.workspaceId);
+            await maybeAutoDisable(support, tx, now, ctx.workspaceId);
+          }
+        }
         await reconcileSeats(deps.jobs, tx, ws?.billing_account_id);
         if (m.user_id !== ctx.who.appUserId)
           await emit(tx, now, m.user_id, {
@@ -541,17 +624,47 @@ export function settingsService(deps: TenancyDeps) {
       return { status: "success" };
     },
 
-    /** Changes a member's role, never above the caller's own and never across the insider line. */
-    async changeRole(ctx: WorkspaceContext, membershipId: string, role: string) {
+    /**
+     * Gives a member a built-in role or one of the organisation's own. Nobody grants more
+     * than they hold (@dembrane/access grants), and nobody crosses the insider line.
+     */
+    async changeRole(
+      ctx: WorkspaceContext,
+      membershipId: string,
+      requested: string | null,
+      customRoleId: string | null = null,
+    ) {
       ctx.require("member:manage");
-      if (!["member", "billing", "admin", "owner"].includes(role))
-        throw new BadRequestError("member.invalid_role");
-      if (ROLE_RANK[role as WorkspaceRole] > ROLE_RANK[ctx.role])
-        throw new ForbiddenError("member.role_above_own");
+      const ws = await workspaceById(db, ctx.workspaceId);
+      if (!ws) throw new NotFoundError("workspace.not_found");
+      if (customRoleId !== null) {
+        if (requested !== null) throw new BadRequestError("member.invalid_role");
+        // Another organisation's role is not there, whoever asks.
+        if (!(await liveRole(db, ws.org_id, customRoleId)))
+          throw new NotFoundError("role.not_found");
+      } else {
+        // "external" only returns an external from a custom role to the plain one.
+        if (
+          requested === null ||
+          !["member", "billing", "admin", "owner", "external"].includes(requested)
+        )
+          throw new BadRequestError("member.invalid_role");
+        if (!isWorkspaceRole(requested) || !mayGrantRole(ctx.access, requested))
+          throw new ForbiddenError("member.role_above_own");
+      }
       const m = await loadMembership(ctx, membershipId);
       ctx.requireCustomer();
       guardOwnerTarget(ctx, m.role);
-      if (OUTSIDERS.has(m.role) !== OUTSIDERS.has(role))
+      if (requested === "external" && !(m.role === "external" && m.custom_role_id))
+        throw new BadRequestError("member.invalid_role");
+      if (m.source !== "staff_support") await requireMayChange(ctx, ws.org_id, m);
+      // A custom role is held as member or external: seats, billing and the last admin
+      // rule read that standing, and no check on the name admin or owner ever matches it.
+      const role = requested ?? (m.role === "external" ? "external" : "member");
+      if (customRoleId !== null) {
+        if (m.source === "staff_support") throw new BadRequestError("member.invalid_role");
+        if (m.role === "observer") throw new BadRequestError("role.not_for_observers");
+      } else if (OUTSIDERS.has(m.role) !== OUTSIDERS.has(role))
         throw new BadRequestError("member.outsider_role_switch");
       if (
         m.role === "owner" &&
@@ -568,16 +681,44 @@ export function settingsService(deps: TenancyDeps) {
           message: "Cannot demote the last admin. Promote someone else first.",
         });
       const now = clock(deps);
-      const ws = await workspaceById(db, ctx.workspaceId);
       await db.transaction(async (tx) => {
-        await updateMembership(tx, m.id, { role, updated_at: iso(now) });
-        await reconcileSeats(deps.jobs, tx, ws?.billing_account_id);
+        let shown: string = role;
+        let held: Pick<Parameters<typeof updateMembership>[2], "role" | "custom_role_standing"> = {
+          role,
+          custom_role_standing: null,
+        };
+        if (customRoleId !== null) {
+          // Held until the write lands, so the role cannot change or go between the check
+          // and the assignment.
+          const custom = await liveRole(tx, ws.org_id, customRoleId, "share");
+          if (!custom) throw new NotFoundError("role.not_found");
+          const policies = customPolicies(custom.policies);
+          if (!mayGrantCustomRole(ctx.access, policies))
+            throw new ForbiddenError("role.permission_not_held", {
+              params: { permissions: policies.filter((p) => !ctx.access.policies.has(p)) },
+            });
+          if (role === "external" && !policies.every((p) => ROLE_POLICIES.member.has(p)))
+            throw new BadRequestError("role.not_for_externals");
+          shown = custom.name;
+          const standing = role === "external" ? "external" : "member";
+          held = { role: roleUnderCustom(standing, policies), custom_role_standing: standing };
+        }
+        await updateMembership(tx, m.id, {
+          ...held,
+          custom_role_id: customRoleId,
+          // A custom role is the whole of what its holder may do.
+          ...(customRoleId !== null && { custom_policies: [] }),
+          granted_by: ctx.who.appUserId,
+          granted_at: iso(now),
+          updated_at: iso(now),
+        });
+        await reconcileSeats(deps.jobs, tx, ws.billing_account_id);
         if (m.user_id !== ctx.who.appUserId)
           await emit(tx, now, m.user_id, {
             actor: ctx.who.appUserId,
             event: "WORKSPACE_ROLE_CHANGED",
-            title: `Your role changed in ${ws?.name ?? "a workspace"}`,
-            message: `You're now a **${role}** here.`,
+            title: `Your role changed in ${ws.name ?? "a workspace"}`,
+            message: `You're now a **${shown}** here.`,
             action: "NAVIGATE_WS",
             workspaceId: ctx.workspaceId,
           });

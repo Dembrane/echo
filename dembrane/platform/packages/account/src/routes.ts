@@ -1,4 +1,6 @@
+import type { StaffAudit } from "@dembrane/access";
 import type { Config } from "@dembrane/config";
+import type { Db } from "@dembrane/db";
 import { clientIp, type Env, requireUser, v } from "@dembrane/http";
 import { audiences } from "@dembrane/notifications";
 import { Hono } from "hono";
@@ -20,11 +22,26 @@ import { completeOnboarding, submitOnboardingAnswers } from "./onboarding";
 import { passwordProblems } from "./password";
 import { publicInviteStatus, register } from "./registration";
 import { getMe, updateMe } from "./service";
+import { sessionRoutes } from "./session";
 import { settingsRoutes } from "./settings";
 import { accountStorage } from "./storage";
 
 /** The API's dependencies this area reads; its settings come from config. */
-export type AccountApiDeps = Omit<AccountDeps, "settings"> & { readonly config: Config };
+export type AccountApiDeps = Omit<AccountDeps, "settings"> & {
+  readonly config: Config;
+  /** Records staff changing how long an organisation keeps its audit trail. */
+  readonly staffAudit: StaffAudit;
+  /**
+   * Every owner of the organisation hears that audit entries are now kept for less long.
+   * Called inside the change's transaction, so there is no change without the notice.
+   */
+  readonly onRetentionShortened: (
+    tx: Parameters<Parameters<Db["transaction"]>[0]>[0],
+    orgId: string,
+    months: number,
+    appUserId: string,
+  ) => Promise<void>;
+};
 
 export function accountDeps(d: AccountApiDeps): AccountDeps {
   return {
@@ -40,7 +57,7 @@ export function accountDeps(d: AccountApiDeps): AccountDeps {
 
 /**
  * The signed-in user's own account (/api/v2/me, onboarding, user settings), invites in
- * both directions, public registration, the caller's audit log, and the avatar and logo
+ * both directions, public registration, the audit trail, and the avatar and logo
  * files Directus used to serve.
  */
 export function accountRoutes(api: AccountApiDeps) {
@@ -130,8 +147,17 @@ export function accountRoutes(api: AccountApiDeps) {
       await register(ctx(), clientIp(c), body);
       return c.body(null, 204);
     })
+    .route("/", sessionRoutes(deps.db))
     .route("/", settingsRoutes(deps))
-    .route("/", auditRoutes(deps))
+    .route(
+      "/",
+      auditRoutes({
+        db: deps.db,
+        staffAudit: api.staffAudit,
+        dashboardUrl: deps.settings.dashboardUrl,
+        onRetentionShortened: api.onRetentionShortened,
+      }),
+    )
     .route("/", assetRoutes(deps));
 }
 

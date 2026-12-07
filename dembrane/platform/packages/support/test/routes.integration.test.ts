@@ -1746,16 +1746,101 @@ run("support routes", () => {
     ]);
   });
 
-  test("an unknown requester email is 422 support.requester_unknown for the key too", async () => {
-    const sam = await openOnly();
-    const r = await call(sam, "POST", `${S}/tickets`, {
-      requester_email: "nobody-at-all@example.test",
-      workspace_id: null,
+  const openFor = (as: Signed, email: string | null, workspaceId: string | null = null) =>
+    call(as, "POST", `${S}/tickets`, {
+      requester_email: email,
+      workspace_id: workspaceId,
       internal: false,
       subject: "Hi",
       body: "Hello",
     });
-    expect(refused(r)).toEqual([422, "support.requester_unknown"]);
+
+  test("the key is answered the same whether or not the address has an account or reaches the workspace", async () => {
+    const { ws, requester } = await team();
+    const other = await team();
+    const sam = await openOnly();
+    const nobody = "nobody-at-all@example.test";
+    const answers = [
+      await openFor(sam, requester.email, ws),
+      await openFor(sam, requester.email, other.ws),
+      await openFor(sam, requester.email, newId()),
+      await openFor(sam, nobody),
+      await openFor(sam, nobody, ws),
+      await openFor(sam, nobody, newId()),
+    ];
+    expect(answers.map((a) => [a.status, Object.keys(a.data).sort()])).toEqual(
+      Array(6).fill([201, ["id", "link", "number"]]),
+    );
+    const read = async (a: { data: Record<string, unknown> }) =>
+      K.StaffTicket.parse((await call(staff, "GET", `${S}/tickets/${a.data.id}`)).data);
+    expect(await read(answers[0] as (typeof answers)[number])).toMatchObject({
+      scope: "workspace",
+      workspace_id: ws,
+    });
+    for (const a of answers.slice(1, 3))
+      expect(await read(a)).toMatchObject({ scope: "unplaced", workspace_id: null });
+    for (const a of answers.slice(3)) {
+      const t = await read(a);
+      expect(t).toMatchObject({ scope: "internal", workspace_id: null });
+      expect(t.messages[0]?.body).toBe(`For ${nobody}, who has no account.\n\nHello`);
+    }
+    expect(emails.filter((e) => e.to === nobody)).toEqual([]);
+    // Staff themselves are still told.
+    expect(refused(await openFor(staff, nobody))).toEqual([422, "support.requester_unknown"]);
+    expect((await openFor(staff, requester.email, other.ws)).status).toBe(422);
+    // No address at all says nothing about anyone.
+    expect(refused(await openFor(sam, null))).toEqual([422, "support.requester_unknown"]);
+  });
+
+  test("the key opens at most 20 tickets an hour; staff are not counted", async () => {
+    const { requester } = await team();
+    const sam = await openOnly();
+    for (let i = 0; i < 20; i++) expect((await openFor(sam, requester.email)).status).toBe(201);
+    expect(refused(await openFor(sam, requester.email))).toEqual([429, "rate_limit.exceeded"]);
+    expect(refused(await openFor(sam, "nobody-at-all@example.test"))).toEqual([
+      429,
+      "rate_limit.exceeded",
+    ]);
+    for (let i = 0; i < 21; i++) expect((await openFor(staff, requester.email)).status).toBe(201);
+  });
+
+  test("a custom role that manages settings sees the workspace's tickets and may offer access, like an admin", async () => {
+    const { orgId, ws, requester } = await team();
+    const holder = async (policies: string[]) => {
+      const who = await person();
+      const role = newId();
+      await sql`insert into org_custom_role (id, org_id, name, policies)
+        values (${role}, ${orgId}, ${`Role ${role}`}, ${JSON.stringify(policies)}::json)`;
+      await sql`insert into org_membership (id, org_id, user_id, role)
+        values (${newId()}, ${orgId}, ${who.appUserId}, 'member')`;
+      await sql`insert into workspace_membership
+        (id, workspace_id, user_id, role, source, custom_role_id, custom_role_standing)
+        values (${newId()}, ${ws}, ${who.appUserId}, 'member', 'direct', ${role}, 'member')`;
+      return { who, role };
+    };
+    const t = await raised(requester, ws);
+    const manager = await holder([
+      "settings:manage",
+      "project:read",
+      "conversation:read",
+      "chat:use",
+    ]);
+    const chatter = await holder(["project:read", "conversation:read", "chat:use"]);
+
+    expect((await call(manager.who, "GET", `${T}/${t.id}`)).status).toBe(200);
+    const listed = (await call(manager.who, "GET", T)).data.tickets as { id: string }[];
+    expect(listed.map((x) => x.id)).toContain(t.id);
+    expect((await raise(manager.who, ws, { offer_access: true })).status).toBe(201);
+
+    expect((await call(chatter.who, "GET", `${T}/${t.id}`)).status).toBe(404);
+    expect(refused(await raise(chatter.who, ws, { offer_access: true }))).toEqual([
+      403,
+      "access.forbidden",
+    ]);
+
+    // A deleted role grants nothing.
+    await sql`update org_custom_role set deleted_at = now() where id = ${manager.role}`;
+    expect((await call(manager.who, "GET", `${T}/${t.id}`)).status).toBe(404);
   });
 
   const offerEvents = async (ws: string) => [
@@ -1806,6 +1891,28 @@ run("support routes", () => {
     expect((await offerEvents(ws)).map((e) => [e.event_code, e.actor_user_id])).toEqual([
       ["ticket_access_offered", wsAdmin.appUserId],
     ]);
+  });
+
+  test("resolving by either side takes the offer back, and reopening does not return it", async () => {
+    const { ws, wsAdmin } = await team();
+    const resolvers = [
+      (id: unknown) => call(wsAdmin, "POST", `${T}/${id}/resolve`),
+      (id: unknown) => call(staff, "POST", `${S}/tickets/${id}/resolve`, {}),
+      (id: unknown) =>
+        call(staff, "POST", `${S}/tickets/${id}/messages`, { body: "Fixed", resolve: true }),
+    ];
+    for (const resolve of resolvers) {
+      const { id } = (await raise(wsAdmin, ws, { offer_access: true })).data;
+      // A reply on the way leaves the offer open.
+      await call(staff, "POST", `${S}/tickets/${id}/messages`, { body: "Looking" });
+      expect((await staffTicket(id)).support_access_until).not.toBeNull();
+      expect((await resolve(id)).status).toBeLessThan(300);
+      expect((await staffTicket(id)).support_access_until).toBeNull();
+      await call(wsAdmin, "POST", `${T}/${id}/messages`, { body: "Still broken" });
+      const reopened = await staffTicket(id);
+      expect(reopened.status).toBe("waiting_on_dembrane");
+      expect(reopened.support_access_until).toBeNull();
+    }
   });
 
   test("a staff support visit can raise but never offer, so it cannot renew itself", async () => {

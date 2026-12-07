@@ -1,0 +1,65 @@
+.matrix :global(.mantine-Table-td) {
+	vertical-align: top;
+}
+
+.matrix :global(tr > :first-child) {
+	min-width: 240px;
+	padding-inline-start: 0;
+}
+
+.matrix .role {
+	width: 84px;
+	padding-inline: 4px;
+	text-align: center;
+	vertical-align: bottom;
+}
+
+.matrix :global(thead .mantine-Table-th) {
+	vertical-align: bottom;
+}
+
+/* The mark sits level with the first line of the permission's name. */
+.matrix :global(tbody) .role {
+	vertical-align: top;
+	padding-top: 13px;
+}
+
+/* What the columns under it are: built into dembrane, or the organisation's own. */
+.matrix .over {
+	color: var(--app-muted);
+	font-size: var(--app-font-size-xs);
+	font-weight: 240;
+	text-align: left;
+	border-bottom: 0;
+	padding-bottom: 0;
+}
+
+.matrix .own {
+	border-bottom: 1px solid var(--app-quiet);
+	padding-inline-start: 12px;
+}
+
+.matrix .group :global(.mantine-Table-th),
+.matrix .group :global(.mantine-Table-td) {
+	color: var(--app-muted);
+	font-size: var(--app-font-size-xs);
+	font-weight: 240;
+	text-align: left;
+	padding-top: 24px;
+}
+
+@media (max-width: 639px) {
+	.matrix :global(tr > :first-child) {
+		width: 136px;
+		min-width: 136px;
+		max-width: 136px;
+		-webkit-hyphens: auto;
+		hyphens: auto;
+	}
+
+	.matrix .role {
+		width: 76px;
+		min-width: 76px;
+		font-size: var(--app-font-size-xs);
+	}
+}

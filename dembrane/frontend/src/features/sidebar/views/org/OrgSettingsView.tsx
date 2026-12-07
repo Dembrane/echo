@@ -4,8 +4,10 @@ import {
 	CreditCardIcon,
 	GearIcon,
 	PlugsConnectedIcon,
+	ShieldCheckIcon,
 } from "@phosphor-icons/react";
 import { useParams } from "react-router";
+import { securityPath } from "@/components/security/paths";
 import { useV2Me } from "@/hooks/useV2Me";
 import { BackButton } from "../../primitives/BackButton";
 import { NavItem } from "../../primitives/NavItem";
@@ -36,6 +38,13 @@ export const OrgSettingsView = () => {
 				label={<Trans>General</Trans>}
 				icon={GearIcon}
 			/>
+			{isAdmin && (
+				<NavItem
+					to={securityPath(orgId, "overview")}
+					label={<Trans>Security and privacy</Trans>}
+					icon={ShieldCheckIcon}
+				/>
+			)}
 			{canSeeFinancials && (
 				<NavItem
 					to={`/o/${orgId}/settings/usage`}

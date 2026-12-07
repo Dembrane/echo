@@ -2,10 +2,10 @@
 import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
 import { MantineProvider } from "@mantine/core";
-import { cleanup, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { resolveSidebarView } from "../hooks/useSidebarView";
 import { AppBreadcrumbs } from "./AppBreadcrumbs";
 
@@ -86,6 +86,30 @@ it("labels /w/new as Create workspace, matching the page heading", () => {
 	show("/en-US/w/new?organisationId=org-1");
 	expect(screen.getByText("Create workspace")).toBeTruthy();
 	expect(screen.queryByText("Request workspace")).toBeNull();
+});
+
+const trail = (path: string) => {
+	show(path);
+	return screen.getByRole("navigation").textContent;
+};
+
+describe("the trail through Security and privacy", () => {
+	it("ends at the area on its overview", () => {
+		const text = trail("/en-US/o/org-1/settings/security/overview") ?? "";
+		expect(text.endsWith("SettingsSecurity and privacy")).toBe(true);
+		expect(screen.queryByText("Overview")).toBeNull();
+	});
+
+	it.each([
+		["sign-in", "Sign-in"],
+		["access", "Access report"],
+		["roles", "Roles"],
+		["audit-log", "Audit log"],
+		["deleted-data", "Deleted data"],
+	])("ends at the page's own name on %s", (section, name) => {
+		const text = trail(`/en-US/o/org-1/settings/security/${section}`) ?? "";
+		expect(text.endsWith(`Security and privacy${name}`)).toBe(true);
+	});
 });
 
 it("names where in Support the page is, the open ticket by its number", () => {

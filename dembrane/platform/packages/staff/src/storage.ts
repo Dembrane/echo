@@ -1,5 +1,5 @@
 import type { Db } from "@dembrane/db";
-import { schema } from "@dembrane/db";
+import { membershipColumns, schema, standingRole } from "@dembrane/db";
 import { and, asc, desc, eq, gt, gte, inArray, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
 
 const {
@@ -108,7 +108,7 @@ export function staffStorage(db: Db) {
           id: workspace_membership.id,
           workspace_id: workspace_membership.workspace_id,
           user_id: workspace_membership.user_id,
-          role: workspace_membership.role,
+          role: standingRole,
           source: workspace_membership.source,
         })
         .from(workspace_membership)
@@ -225,9 +225,7 @@ export function staffStorage(db: Db) {
           workspace_id: workspace_membership.workspace_id,
         })
         .from(workspace_membership)
-        .where(
-          and(eq(workspace_membership.role, "external"), isNull(workspace_membership.deleted_at)),
-        )
+        .where(and(eq(standingRole, "external"), isNull(workspace_membership.deleted_at)))
         .orderBy(asc(workspace_membership.id));
     },
 
@@ -256,6 +254,16 @@ export function staffStorage(db: Db) {
 
     async workspace(id: string) {
       const [row] = await db.select().from(workspace).where(eq(workspace.id, id));
+      return row ?? null;
+    },
+
+    /** Held to the end of the transaction: support joins and withdrawals take turns on it. */
+    async lockWorkspace(id: string) {
+      const [row] = await db
+        .select({ allow_support_access: workspace.allow_support_access })
+        .from(workspace)
+        .where(eq(workspace.id, id))
+        .for("no key update");
       return row ?? null;
     },
 
@@ -294,7 +302,7 @@ export function staffStorage(db: Db) {
 
     async membership(id: string) {
       const [row] = await db
-        .select()
+        .select(membershipColumns)
         .from(workspace_membership)
         .where(eq(workspace_membership.id, id));
       return row ?? null;
@@ -305,7 +313,7 @@ export function staffStorage(db: Db) {
         .select({
           id: workspace_membership.id,
           user_id: workspace_membership.user_id,
-          role: workspace_membership.role,
+          role: standingRole,
         })
         .from(workspace_membership)
         .where(
@@ -337,7 +345,7 @@ export function staffStorage(db: Db) {
       return db
         .select({
           id: workspace_membership.id,
-          role: workspace_membership.role,
+          role: standingRole,
           source: workspace_membership.source,
           deleted_at: workspace_membership.deleted_at,
         })

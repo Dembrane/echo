@@ -12,10 +12,11 @@ import { agentAccessRoutes } from "@dembrane/agent-access";
 import { agenticRoutes } from "@dembrane/agentic";
 import { analysisRoutes, analysisRuntime, clientOf } from "@dembrane/analysis";
 import { posthogCapture } from "@dembrane/analytics";
-import { AUTH_CLIENT_IP_HEADER } from "@dembrane/auth";
-import { billingRoutes, mollieWebhookRoutes } from "@dembrane/billing";
+import { AUTH_CLIENT_IP_HEADER, signInSetup } from "@dembrane/auth";
+import { billingRoutes, mollieWebhookRoutes, reconcileAccountSeats } from "@dembrane/billing";
 import { canvasRoutes } from "@dembrane/canvas";
 import { chatRoutes } from "@dembrane/chats";
+import { REPORT_BACKUP_RETENTION_DAYS } from "@dembrane/config";
 import {
   AudioUrls,
   type ConversationsDeps,
@@ -23,6 +24,7 @@ import {
   PARTICIPANT_TOKEN_HEADER,
   ParticipantTokens,
 } from "@dembrane/conversations";
+import { destructionRoutes } from "@dembrane/destruction";
 import { reportAttachmentRoutes, responseRoutes } from "@dembrane/feedback";
 import {
   completerConfigOf,
@@ -57,7 +59,14 @@ import { privacyRoutes, staffRoutes } from "@dembrane/staff";
 import { statsRoutes } from "@dembrane/stats";
 import { FilesystemStorage, localStorageHandler } from "@dembrane/storage";
 import { limitedAgentTicket, type ReplyEmail, supportRoutes } from "@dembrane/support";
-import { confirmOrgName, queueSink, tenancyRoutes } from "@dembrane/tenancy";
+import {
+  confirmOrgName,
+  type OwnerNotice,
+  queueSink,
+  stopRequiringSignIn,
+  tellOwnersOf,
+  tenancyRoutes,
+} from "@dembrane/tenancy";
 import { trainingRoutes } from "@dembrane/training";
 import { verifyRoutes } from "@dembrane/verify";
 import { enqueueSamMessage, webhookRoutes } from "@dembrane/webhooks";
@@ -65,12 +74,15 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { secureHeaders } from "hono/secure-headers";
 import type { Deps, Env } from "./deps";
+import { auditMiddleware } from "./middleware/audit";
 import { clientAddress } from "./middleware/client-ip";
 import { correlation } from "./middleware/correlation";
 import { notFound, onError } from "./middleware/errors";
 import { payerMiddleware } from "./middleware/payer";
 import { session } from "./middleware/session";
+import { sessionTimeout, signedInStreams } from "./middleware/session-timeout";
 import { systemRoutes } from "./routes/system";
+import { signInCallbackOrigin } from "./sign-in-origin";
 
 const EMAIL_CODE_LIMIT = { name: "email_code", capacity: 1, windowSeconds: 60 };
 
@@ -111,6 +123,8 @@ export function buildApp(deps: Deps) {
       exposeHeaders: ["x-request-id", PARTICIPANT_TOKEN_HEADER, "X-Retry-After", "Retry-After"],
     }),
   );
+  // Before sign-in and the session, so sign-ins, refusals and rate limits are recorded.
+  app.use("/api/*", auditMiddleware(deps));
   // One emailed code per address a minute, checked here: Better Auth replaces the stored code
   // before its send hook runs, so a refusal there would void the code already in the inbox.
   app.post("/api/auth/email-otp/send-verification-otp", async (c, next) => {
@@ -122,6 +136,8 @@ export function buildApp(deps: Deps) {
     await deps.limiter.check(EMAIL_CODE_LIMIT, email);
     await next();
   });
+  // Before sign-in's own routes, so asking who is signed in is held to the time-outs too.
+  app.use("/api/*", sessionTimeout(deps));
   // Sign-in keys its rate limits on the address the API resolved, never on a header the
   // caller sent.
   app.on(["GET", "POST"], "/api/auth/*", (c) => {
@@ -130,6 +146,7 @@ export function buildApp(deps: Deps) {
     return deps.auth.handler(new Request(c.req.raw, { headers }));
   });
   app.use("/api/*", session(deps));
+  app.use("/api/*", signedInStreams(deps));
   // Account events, project webhooks and MCP tool requests take sam's inbox only when it is
   // set and SAM_INBOX_SCOPE is all; support requests go there from the worker either way.
   const inboxAll = Boolean(deps.config.samInbox.url) && deps.config.samInbox.scope === "all";
@@ -180,8 +197,19 @@ export function buildApp(deps: Deps) {
   };
   // Customer accounts hear when a prospect takes an onboarding step elsewhere in the product.
   const onboarding = onboardingSignals(accounts);
+  // Called inside another area's transaction: a notice that cannot be written undoes the change.
+  type Change = Parameters<Parameters<Deps["db"]["transaction"]>[0]>[0];
+  const tellOwners = (tx: Change, orgId: string, notice: OwnerNotice, appUserId: string) =>
+    tellOwnersOf(tx, queueSink(deps.queue), orgId, notice, appUserId);
   app.route("/", systemRoutes(deps));
-  app.route("/", accountRoutes(deps));
+  app.route(
+    "/",
+    accountRoutes({
+      ...deps,
+      onRetentionShortened: (tx, orgId, months, appUserId) =>
+        tellOwners(tx, orgId, { what: "retention", months }, appUserId),
+    }),
+  );
   app.route(
     "/",
     projectRoutes({
@@ -267,11 +295,43 @@ export function buildApp(deps: Deps) {
       inviteSecret: deps.config.account.inviteHashSecret,
       logos: { objects: deps.files, location: deps.config.files.directusLocation },
       onProjectCreated: onboarding.projectCreated,
+      signIn: signInSetup(deps.auth, { callbackOrigin: signInCallbackOrigin(deps.config) }),
+      limiter: deps.limiter,
+    }),
+  );
+  app.route(
+    "/",
+    destructionRoutes({
+      dashboardUrl: deps.config.http.dashboardUrl,
+      db: deps.db,
+      access: deps.access,
+      accessStore: new DrizzleAccessStore(deps.db),
+      jobs: deps.queue,
+      mode: deps.config.destruction.mode,
+      backupRetentionDays:
+        deps.config.destruction.backupRetentionDays ?? REPORT_BACKUP_RETENTION_DAYS,
+      onWorkspaceRestored: async (accountId) => {
+        await deps.queue.enqueue(reconcileAccountSeats, { accountId });
+      },
+      onDestroyedByHand: (tx, orgId, name, appUserId) =>
+        tellOwners(tx, orgId, { what: "deleted", name }, appUserId),
+      onGraceShortened: (tx, orgId, days, appUserId) =>
+        tellOwners(tx, orgId, { what: "grace", days }, appUserId),
+      now: () => new Date(),
     }),
   );
   app.route("/", billingRoutes(deps));
   app.route("/", mollieWebhookRoutes(deps));
-  app.route("/", staffRoutes(deps));
+  app.route(
+    "/",
+    staffRoutes({
+      ...deps,
+      signIn: {
+        stopRequiring: (orgId, now) =>
+          stopRequiringSignIn(deps.db, queueSink(deps.queue), orgId, now),
+      },
+    }),
+  );
   app.route("/", trainingRoutes(deps));
   app.route("/", reportAttachmentRoutes({ ...deps, storage: deps.files }));
   app.route("/", responseRoutes(deps));

@@ -1,10 +1,16 @@
 import { Access, DrizzleAccessStore, DrizzleStaffAudit } from "@dembrane/access";
 import { render, sendEmail, subjectOf } from "@dembrane/account";
-import { accountsApiJobs, codeSignInGate } from "@dembrane/accounts";
+import { accountsApiJobs, codeSignInGate, invitationGate } from "@dembrane/accounts";
 import { analysisJobs } from "@dembrane/analysis";
 import { posthogCapture } from "@dembrane/analytics";
 import { HttpMedia, LocalMedia, mediaAuth } from "@dembrane/audio";
-import { createAuth, identityAccount } from "@dembrane/auth";
+import { auditTrail, noteOrgSignIn } from "@dembrane/audit";
+import {
+  createAuth,
+  followSessionPolicyChanges,
+  identityAccount,
+  type OrgSignInEvent,
+} from "@dembrane/auth";
 import { billingApiJobs, createBilling, HttpMollie, UnconfiguredMollie } from "@dembrane/billing";
 import { canvasApiJobs } from "@dembrane/canvas";
 import {
@@ -15,8 +21,9 @@ import {
   publicValues,
 } from "@dembrane/config";
 import { conversationApiJobs } from "@dembrane/conversations";
-import { bootAssets } from "@dembrane/core";
+import { bootAssets, withoutTrailingSlashes } from "@dembrane/core";
 import { connect, createDb, withDatabase } from "@dembrane/db";
+import { destroyNow } from "@dembrane/destruction";
 import { localeOfEmail } from "@dembrane/i18n";
 import {
   checkProfileModels,
@@ -45,12 +52,13 @@ import { PostgresRateCounter, RateLimiter } from "@dembrane/ratelimit";
 import { Hub } from "@dembrane/realtime";
 import { samplesApiJobs } from "@dembrane/samples/jobs";
 import { FilesystemStorage, requireBucket, S3Storage } from "@dembrane/storage";
-import { tenancyApiJobs } from "@dembrane/tenancy";
+import { notifySecretExpired, tenancyApiJobs } from "@dembrane/tenancy";
 import { GeminiTranscriber } from "@dembrane/transcription";
 import { httpDeliver, samInboxAll, webhookJobs } from "@dembrane/webhooks";
 import { buildApp } from "./app";
 import { API_ASSETS } from "./assets";
 import { principalLookup } from "./principals";
+import { signInCallbackOrigin } from "./sign-in-origin";
 import { overlapReporter } from "./sign-in-overlap";
 
 // Before anything else, and before the configuration that needs secrets: an image that
@@ -135,9 +143,26 @@ const auth = createAuth({
       tags: ["reset_password"],
     });
   },
+  onResetNotSent: (err) => logger.warn({ err }, "password reset link not sent"),
   defaultDirectusRoleId: null,
   onOverlap: (overlap) => void reportOverlap(overlap),
+  orgSignIn: {
+    loginURL: `${withoutTrailingSlashes(config.http.dashboardUrl)}/login`,
+    callbackOrigin: signInCallbackOrigin(config),
+    mayJoin: invitationGate({ db: database.db, now: () => new Date() }),
+    onEvent: (event) => onSignInEvent(event),
+  },
 });
+
+/** What happens beside a Microsoft sign-in. It never fails the sign-in. */
+async function onSignInEvent(event: OrgSignInEvent): Promise<void> {
+  logger.info({ signal: "auth.org_sign_in", ...event }, "organisation sign-in");
+  // A sign-in or a test is on the audit trail of the request it happened in.
+  if (event.type !== "secret_expired") return noteOrgSignIn(event);
+  await notifySecretExpired(database.db, event.orgId).catch((err: unknown) =>
+    logger.warn({ err, orgId: event.orgId }, "secret expiry notice not written"),
+  );
+}
 
 const reportOverlap = overlapReporter(
   database.db,
@@ -158,6 +183,7 @@ const queueReady = (async () => {
         ...webhookJobs,
         ...tenancyApiJobs,
         ...billingApiJobs,
+        destroyNow,
         ...conversationApiJobs,
         ...analysisJobs,
         ...mapJobs,
@@ -238,6 +264,8 @@ const media = config.media.url
 // One LISTEN connection per instance feeds every open live stream.
 const listener = connect(databaseUrl, { max: FIXED_CONNECTIONS.apiListener, onnotice: () => {} });
 const hub = new Hub(listener, logger);
+// An organisation's new time-outs apply here too, whichever process saved them.
+followSessionPolicyChanges(database.db, hub);
 // postgres.js re-listens after a dropped connection; the first connect is retried here so a
 // database that is briefly away at boot does not leave live streams silent until a restart.
 void (async () => {
@@ -323,6 +351,8 @@ const liveModels =
     ? models
     : createModels(modelsConfigOf(liveSettings, profile), modelHooks);
 
+const audit = auditTrail(database.db, logger);
+
 const app = buildApp({
   config,
   publicConfig: publicValues(loaded),
@@ -351,6 +381,7 @@ const app = buildApp({
   ),
   jobs: enqueuer,
   files,
+  audit,
   staffAudit: new DrizzleStaffAudit(database.db),
   mailer,
   billing,
@@ -377,7 +408,8 @@ async function shutdown(signal: string) {
   stopping = true;
   logger.info({ signal }, "shutting down");
   await server.stop();
-  // Held rows and spend land before the pool closes.
+  // Audit entries, held rows and spend land before the pool closes.
+  await audit.writer.flush();
   await metering.flush().catch((err) => logger.warn({ err }, "metering flush at shutdown failed"));
   await Promise.allSettled([
     queue.stop(),

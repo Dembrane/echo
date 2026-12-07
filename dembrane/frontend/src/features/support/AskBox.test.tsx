@@ -30,6 +30,7 @@ type Ws = {
 	name: string;
 	org_name: string;
 	role: string;
+	policies?: string[];
 };
 const ws = vi.hoisted(() => ({
 	current: null as string | null,
@@ -277,6 +278,17 @@ it("a member sees it disabled, told to ask an admin; an admin can tick it", asyn
 	open();
 	expect(offerBox()?.disabled).toBe(false);
 	expect(screen.queryByText(ask)).toBeNull();
+});
+
+it("a custom role is offered the switch by its permission to manage settings", () => {
+	ws.list = [{ ...A, policies: ["chat:use", "settings:manage"] }];
+	ws.current = A.id;
+	open();
+	expect(offerBox()?.disabled).toBe(false);
+	cleanup();
+	ws.list = [{ ...A, policies: ["chat:use"] }];
+	open();
+	expect(offerBox()?.disabled).toBe(true);
 });
 
 it("names each place by workspace and org, since most workspaces are called Default", async () => {
@@ -970,7 +982,7 @@ describe("a draft and the person writing it", () => {
 	const subject = () =>
 		(screen.getByLabelText("Subject") as HTMLInputElement).value;
 
-	it("comes back after the session runs out and the same person signs in again", () => {
+	it("comes back when the same person signs in again without having signed out", () => {
 		const view = open();
 		fireEvent.change(screen.getByLabelText("Subject"), {
 			target: { value: "Exports fail" },
@@ -979,7 +991,6 @@ describe("a draft and the person writing it", () => {
 			clipboardData: { files: [png("shot.png")] },
 		});
 		view.unmount();
-		emitAuthCacheBoundary("expired");
 		emitAuthCacheBoundary({ signedIn: ANNA });
 		open();
 		expect(subject()).toBe("Exports fail");

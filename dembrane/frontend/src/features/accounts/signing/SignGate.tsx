@@ -18,6 +18,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useParams, useSearchParams } from "react-router";
 import { useAuthenticated } from "@/components/auth/hooks";
+import { MicrosoftRequiredNotice } from "@/components/auth/microsoft/MicrosoftRequiredNotice";
 import { SignedInElsewhere } from "@/components/auth/SignedInElsewhere";
 import { useResendCooldown } from "@/components/auth/useResendCooldown";
 import {
@@ -116,12 +117,19 @@ const useInvite = (token: string) => {
 function SignedInWithInvite({ token }: { token: string }) {
 	const invite = useInvite(token);
 	const me = useV2Me();
+	// Reading and signing is behind sign-in like the plain sign route: it reports activity
+	// and leaves for the login page once the session has ended.
+	const signing = (
+		<Protected>
+			<SignRoute />
+		</Protected>
+	);
 	// A link that no longer opens says nothing about who is signed in; the document's own
 	// access check decides.
-	if (invite.isError) return <SignRoute />;
+	if (invite.isError) return signing;
 	if (!invite.data || !me.data) return <BeautifulLoading />;
 	const invitee = invite.data.signer.email.toLowerCase();
-	if (me.data.email.toLowerCase() === invitee) return <SignRoute />;
+	if (me.data.email.toLowerCase() === invitee) return signing;
 	return <NotYou invitee={invitee} email={me.data.email} />;
 }
 
@@ -309,6 +317,8 @@ function OpenInvite({
 	);
 	const [replacementError, setReplacementError] = useState("");
 	const resendCooldown = useResendCooldown();
+	// The address's organisation signs in with Microsoft, so no code can be sent to it.
+	const [needsMicrosoft, setNeedsMicrosoft] = useState(false);
 
 	const sendCode = async () => {
 		if (!hasAccount && !first.trim()) {
@@ -326,7 +336,8 @@ function OpenInvite({
 			resendCooldown.start();
 			if (resend) toast.success(t`We sent a new code to ${email}.`);
 		} catch (e) {
-			setError(describeAuthError(e));
+			if (authErrorCode(e) === "SSO_REQUIRED") setNeedsMicrosoft(true);
+			else setError(describeAuthError(e));
 		} finally {
 			setBusy(false);
 		}
@@ -411,7 +422,12 @@ function OpenInvite({
 
 				{error && <Alert color="red">{error}</Alert>}
 
-				{step === "details" ? (
+				{needsMicrosoft ? (
+					<MicrosoftRequiredNotice
+						email={email}
+						next={`${window.location.pathname}${window.location.search}`}
+					/>
+				) : step === "details" ? (
 					<Stack gap="md">
 						{hasAccount ? (
 							<Text>

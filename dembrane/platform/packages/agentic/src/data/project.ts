@@ -74,6 +74,8 @@ export async function editProjectTags(
   remove: readonly string[],
 ) {
   await agentProject(d.access, who, projectId);
+  // Chatting does not change the project: a custom role may hold one without the other.
+  await projectFor(d.access, who, projectId, "project:update");
   const sql = sqlOf(d);
   const existing = await tagRows(d, projectId);
   const byLower = new Map<string, Row>();
@@ -172,6 +174,7 @@ export function reportTitle(content: unknown): string | null {
 /** GET /agentic/projects/{p}/reports: newest 20, without content, which would crowd the turn. */
 export async function reports(d: DataDeps, who: Signed, projectId: string) {
   await agentProject(d.access, who, projectId);
+  await projectFor(d.access, who, projectId, "report:view");
   const rows = isUuid(projectId)
     ? await sqlOf(d)`
         select id, status, date_created, language, user_instructions from project_report
@@ -185,6 +188,7 @@ export async function reports(d: DataDeps, who: Signed, projectId: string) {
 /** GET /agentic/projects/{p}/reports/{id}: one report with content and its title. */
 export async function report(d: DataDeps, who: Signed, projectId: string, reportId: string) {
   await agentProject(d.access, who, projectId);
+  await projectFor(d.access, who, projectId, "report:view");
   const [r] =
     /^\d+$/.test(reportId.trim()) && isUuid(projectId)
       ? await sqlOf(d)`

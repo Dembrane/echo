@@ -6,6 +6,11 @@ export const member = {
 		id: "error.member.already_removed",
 		message: "This person was already removed.",
 	}),
+	"member.beyond_own_permissions": msg({
+		id: "error.member.beyond_own_permissions",
+		message:
+			"This person has permissions you don't have, so you can't change their access.",
+	}),
 	"member.changed_concurrently": msg({
 		id: "error.member.changed_concurrently",
 		message: "Someone changed this membership at the same time. Try again.",

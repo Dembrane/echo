@@ -114,6 +114,11 @@ msgid "error.report.already_generating"
 msgstr "Er wordt al een rapport gemaakt voor dit project. Wacht tot het klaar is en probeer het dan opnieuw."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts
+msgid "error.role.name_taken"
+msgstr "Er bestaat al een rol met deze naam. Kies een andere naam."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent_access.ts
 msgid "error.agent_access.risk_not_accepted"
 msgstr "Accepteer de melding over gegevensrisico's om je agent te koppelen."
@@ -159,6 +164,11 @@ msgid "error.offer.no_charge_invoiced"
 msgstr "Een kosteloze offerte heeft geen factuurplan en geen betalende partij."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.domain_claimed"
+msgstr "Een andere organisatie heeft dit domein al geverifieerd. Neem contact op met support als het van jou is."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts
 msgid "error.workspace.admin_joins_directly"
 msgstr "Als organisatiebeheerder kun je direct lid worden van deze werkruimte, zonder verzoek."
@@ -187,6 +197,11 @@ msgstr "Canvassen staan niet ingeschakeld voor dit project."
 #: src/lib/errors/messages/field.ts
 msgid "error.field.invalid"
 msgstr "Controleer dit veld en probeer het opnieuw."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts
+msgid "error.destruction.filter_required"
+msgstr "Kies minstens één project, tag of datum."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts
@@ -229,6 +244,11 @@ msgid "error.analysis.feature_disabled"
 msgstr "Het bewerken van resultaten is hier niet beschikbaar."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.domain_invalid"
+msgstr "Vul een domein in zoals example.org."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/project.ts
 msgid "error.project.privacy_policy_invalid_url"
 msgstr "Voer een link naar het privacybeleid in die begint met http:// of https://."
@@ -242,6 +262,11 @@ msgstr "Voer een geldige datum in."
 #: src/lib/errors/messages/field.ts
 msgid "error.field.invalid_email"
 msgstr "Voer een geldig e-mailadres in."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.expiry_invalid"
+msgstr "Vul een geldige verloopdatum in."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/webhook.ts
@@ -259,9 +284,19 @@ msgid "error.document.field_text_invalid"
 msgstr "Voer tekst in voor {label}."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.secret_required"
+msgstr "Vul de waarde van het clientgeheim in."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/project.ts
 msgid "error.project.share_needs_private"
 msgstr "Iedereen in de werkruimte kan dit project al zien. Maak het eerst privé om het met individuele personen te delen."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts
+msgid "error.role.not_for_externals"
+msgstr "Externen kunnen geen rol krijgen die de werkruimte of de facturatie beheert."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/request.ts
@@ -284,9 +319,39 @@ msgid "error.access.not_onboarded"
 msgstr "Voltooi het instellen van je account om door te gaan."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.setup_not_started"
+msgstr "Voeg eerst je e-maildomein toe."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.not_configured"
+msgstr "Sla eerst de Microsoft-koppeling op."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.enforce_needs_test"
+msgstr "Test eerst zelf het inloggen."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.setup_not_ready"
+msgstr "Verifieer eerst een domein en sla de app-gegevens op."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.enforce_needs_domain"
+msgstr "Verifieer eerst een domein."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts
 msgid "error.offer.invoice_part_share"
 msgstr "Geef deel {part} een aandeel boven nul."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts
+msgid "error.role.name_required"
+msgstr "Geef de rol een naam."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/organisation.ts
@@ -329,6 +394,26 @@ msgid "error.conversation.no_summary"
 msgstr "Maak eerst een samenvatting van dit gesprek en probeer het dan opnieuw."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts
+msgid "error.role.in_use"
+msgstr "Leden hebben deze rol nog. Geef ze eerst een andere rol en verwijder hem dan."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.microsoft_unreachable"
+msgstr "Microsoft reageerde niet. Probeer het over een paar minuten opnieuw."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.tenant_not_found"
+msgstr "Microsoft kent deze tenant-id niet. Controleer de Map-id (tenant-id)."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.secret_refused"
+msgstr "Microsoft weigerde dit geheim. Kopieer de Waarde van het geheim, niet de Geheime id."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts
 msgid "error.offer.no_charge_total"
 msgstr "Kosteloos betekent een totaal van nul. Zet de prijzen op 0, of kies een andere manier van factureren."
@@ -344,14 +429,29 @@ msgid "error.portal.ai_unavailable"
 msgstr "Nu niet beschikbaar."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts
+msgid "error.destruction.statement_not_ready"
+msgstr "Uit deze batch is nog niets definitief verwijderd."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/invite.ts
 msgid "error.invite.observer_internal_workspace"
 msgstr "Waarnemers kunnen alleen deelnemen aan werkruimtes voor een externe klant. Kies een andere rol."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts
+msgid "error.role.not_for_observers"
+msgstr "Waarnemers houden de rol van waarnemer. Verwijder ze en nodig ze opnieuw uit om meer toegang te geven."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/webhook.ts
 msgid "error.webhook.invalid_event"
 msgstr "Een van de gekozen gebeurtenissen is niet beschikbaar. Kies de gebeurtenissen opnieuw."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts
+msgid "error.role.unknown_permission"
+msgstr "Een van deze rechten bestaat niet meer. Vernieuw de pagina en probeer het opnieuw."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/template.ts
@@ -524,6 +624,16 @@ msgid "error.map.selection_not_in_map"
 msgstr "Een deel van je selectie staat niet meer op de kaart. Vernieuw de kaart en selecteer opnieuw."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts
+msgid "error.destruction.disabled"
+msgstr "Definitief verwijderen staat nog niet aan."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.tenant_id_personal"
+msgstr "Persoonlijke Microsoft-accounts kun je niet gebruiken. Vul de Map-id (tenant-id) van je organisatie in."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/webhook.ts
 msgid "error.webhook.invalid_status"
 msgstr "Kies een status voor deze webhook: gepubliceerd, concept of gearchiveerd."
@@ -547,6 +657,11 @@ msgstr "Kies een einddatum in de toekomst."
 #: src/lib/errors/messages/canvas.ts
 msgid "error.canvas.expiry_too_far"
 msgstr "Kies een einddatum binnen de komende 7 dagen."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts
+msgid "error.role.permissions_required"
+msgstr "Kies minstens één recht."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/project.ts
@@ -584,6 +699,11 @@ msgid "error.project.move_context_mismatch"
 msgstr "Projecten kunnen alleen worden verplaatst tussen werkruimtes met dezelfde facturatie- en data-eigenaar. Kies een andere werkruimte."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.domain_public"
+msgstr "Openbare e-maildiensten kun je niet gebruiken. Vul je eigen domein in."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/template.ts
 msgid "error.template.quick_access_too_many"
 msgstr "Snelle toegang biedt plaats aan maximaal {max} sjablonen. Verwijder er eerst een."
@@ -592,6 +712,11 @@ msgstr "Snelle toegang biedt plaats aan maximaal {max} sjablonen. Verwijder er e
 #: src/lib/errors/messages/popcorn.ts
 msgid "error.popcorn.branding_tier"
 msgstr "Het dembrane-watermerk verwijderen is onderdeel van het Changemaker-abonnement. Upgrade om dit te gebruiken."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts
+msgid "error.destruction.parent_deleted"
+msgstr "Zet eerst het project terug."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts
@@ -637,6 +762,11 @@ msgstr "Een deel van je invoer kon niet op het canvas worden gebruikt. Controlee
 #: src/lib/errors/messages/analysis.ts
 msgid "error.analysis.invalid_request"
 msgstr "Een deel van je invoer kon niet worden gebruikt. Controleer het en probeer het opnieuw."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts
+msgid "error.role.missing_prerequisite"
+msgstr "Sommige rechten hebben andere nodig die je niet hebt aangevinkt. Vink die ook aan en sla opnieuw op."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts
@@ -699,6 +829,21 @@ msgid "error.report.schedule_invalid"
 msgstr "Die datum en tijd konden niet worden gelezen. Kies de tijd opnieuw."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.domain_not_found"
+msgstr "Dat domein was al verwijderd."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.client_id_invalid"
+msgstr "Dat is geen client-id. Kopieer de Toepassings-id (client-id) uit de app-registratie."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.tenant_id_invalid"
+msgstr "Dat is geen tenant-id. Kopieer de Map-id (tenant-id) uit de app-registratie."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/account.ts
 msgid "error.account.credentials_invalid"
 msgstr "Dat wachtwoord klopt niet. Controleer het en probeer het opnieuw."
@@ -717,6 +862,11 @@ msgstr "Die rol is hier niet beschikbaar. Kies er een uit de lijst."
 #: src/lib/errors/messages/rate_limit.ts
 msgid "error.rate_limit.exceeded"
 msgstr "Dat waren veel verzoeken in korte tijd. Wacht heel even en probeer het opnieuw."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.secret_expired"
+msgstr "Het clientgeheim is verlopen. Voeg een nieuw geheim toe."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/document.ts
@@ -784,6 +934,16 @@ msgid "error.billing.invoice_pdf_missing"
 msgstr "De pdf van deze factuur is nog niet klaar. Probeer het over een tijdje opnieuw."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts
+msgid "error.destruction.selection_changed"
+msgstr "De selectie bevat nu {count, plural, one {# gesprek} other {# gesprekken}}. Controleer het aantal en typ het opnieuw."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts
+msgid "error.destruction.window_closed"
+msgstr "De tijd om dit item terug te zetten is voorbij."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts
 msgid "error.offer.zero_total"
 msgstr "Het totaal is nul. Kies voor een gratis offerte Kosteloos onder Zo factureren we."
@@ -847,6 +1007,11 @@ msgstr "Deze activiteit maakt geen deel meer uit van de presentatie. Vernieuw de
 #: src/lib/errors/messages/announcement.ts
 msgid "error.announcement.not_found"
 msgstr "Deze aankondiging is niet meer beschikbaar."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.app_not_in_tenant"
+msgstr "Deze app staat niet in tenant {tenant}. Registreer hem daar, of wijzig de Map-id (tenant-id)."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/canvas.ts
@@ -1034,6 +1199,11 @@ msgid "error.request.too_large"
 msgstr "Dit is te groot om te verzenden. Probeer iets kleiners."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts
+msgid "error.destruction.in_progress"
+msgstr "Dit item wordt definitief verwijderd en kan niet meer worden teruggezet."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/analysis.ts
 msgid "error.analysis.read_only_type"
 msgstr "Dit type resultaat kan niet worden bewerkt."
@@ -1052,6 +1222,11 @@ msgstr "Deze link is nog niet open. De organisator is hem nog aan het instellen.
 #: src/lib/errors/messages/workspace.ts
 msgid "error.workspace.logo_url_too_long"
 msgstr "Deze logolink is te lang. Gebruik een kortere link."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/auth.ts
+msgid "error.auth.sign_in_again"
+msgstr "Hiervoor moet je in de afgelopen 10 minuten zijn ingelogd."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/billing.ts
@@ -1087,6 +1262,11 @@ msgstr "Dit wachtwoord is niet sterk genoeg. Kies een langer wachtwoord met een 
 #: src/lib/errors/messages/invite.ts
 msgid "error.invite.outsider_is_admin"
 msgstr "Deze persoon heeft de rol beheerder, eigenaar of facturering binnen je organisatie en kan niet als externe samenwerker meedoen. Wijzig eerst de rol."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/member.ts
+msgid "error.member.beyond_own_permissions"
+msgstr "Deze persoon heeft rechten die jij niet hebt, dus je kunt hun toegang niet wijzigen."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/invite.ts
@@ -1194,9 +1374,24 @@ msgid "error.report.not_scheduled"
 msgstr "Dit rapport is niet ingepland, dus er valt niets eerder te publiceren."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts
+msgid "error.role.permission_not_held"
+msgstr "Deze rol heeft rechten die je zelf niet hebt."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts
+msgid "error.role.not_found"
+msgstr "Deze rol bestaat niet meer. Vernieuw de pagina om de lijst te zien."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/project.ts
 msgid "error.project.events_dembrane_only"
 msgstr "Deze instelling is alleen bedoeld voor accounts van dembrane zelf."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.setup_link_closed"
+msgstr "Deze instellingslink werkt niet meer"
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/verify.ts
@@ -1472,6 +1667,11 @@ msgstr "We konden deze chat niet vinden. Mogelijk is deze verwijderd."
 #: src/lib/errors/messages/conversation.ts
 msgid "error.conversation.not_found"
 msgstr "We konden dit gesprek niet vinden. Mogelijk is het verwijderd."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts
+msgid "error.destruction.not_found"
+msgstr "We konden dit verwijderde item niet vinden. Laad de pagina opnieuw."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/document.ts
@@ -1779,6 +1979,11 @@ msgid "error.template.read_only_collaborator"
 msgstr "Je kunt deze werkruimte bekijken, maar er geen sjablonen aan toevoegen. Vraag een beheerder van de werkruimte om bewerkrechten."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/project.ts
+msgid "error.project.move_beyond_role"
+msgstr "Je kunt dit project daar niet heen verplaatsen: je zou er dan meer mee mogen dan je rol hier toestaat."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/member.ts
 msgid "error.member.role_above_own"
 msgstr "Je kunt iemand geen hogere rol geven dan die van jezelf."
@@ -1824,6 +2029,11 @@ msgid "error.access.forbidden"
 msgstr "Je hebt geen toestemming om dit te doen."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.domain_limit"
+msgstr "Je hebt het maximale aantal domeinen toegevoegd. Neem contact op met support als je er meer nodig hebt."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/verify.ts
 msgid "error.verify.no_new_feedback"
 msgstr "Je hebt nog niets nieuws toegevoegd. Geef aan wat je zou veranderen en probeer het opnieuw."
@@ -1859,6 +2069,11 @@ msgid "error.workspace.removed_from"
 msgstr "Je bent verwijderd uit deze werkruimte. Vraag een beheerder van de werkruimte om je opnieuw uit te nodigen."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/session.ts
+msgid "error.session.timed_out"
+msgstr "Je bent uitgelogd na een time-out. Log in om verder te gaan."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/access.ts
 msgid "error.access.support_session_limited"
 msgstr "Je bent hier voor support, dus dit laat je aan de beheerders van de werkruimte."
@@ -1882,6 +2097,11 @@ msgstr "Je bestand is binnengekomen, maar we konden het niet opslaan. Probeer he
 #: src/lib/errors/messages/organisation.ts
 msgid "error.organisation.no_billing_account"
 msgstr "Er zijn nog geen factuurgegevens ingesteld voor je organisatie, dus je kunt nog geen werkruimte toevoegen. Neem contact op met support, dan lossen we het op."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.required"
+msgstr "Je organisatie logt in met Microsoft."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/organisation.ts

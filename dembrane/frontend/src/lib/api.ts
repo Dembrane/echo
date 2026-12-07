@@ -22,6 +22,7 @@ import {
 	readResponseHeader,
 	setParticipantToken,
 } from "./participantToken";
+import { sessionEnd } from "./sessionEnd";
 
 export const apiCommonConfig: CreateAxiosDefaults = {
 	baseURL: API_BASE_URL,
@@ -135,6 +136,7 @@ api.interceptors.response.use(
 	(response) => response.data,
 	(error: AxiosError) => {
 		void loadErrorMessages(i18n);
+		sessionEnd.refused?.(error.response?.data);
 		throw error;
 	},
 );
@@ -1839,9 +1841,15 @@ export const deleteProjectById = async (projectId: string) => {
 	return api.delete(`/projects/${projectId}`);
 };
 
-export const deleteConversationById = async (conversationId: string) => {
+export const deleteConversationById = async (
+	conversationId: string,
+	options: { deleteReports?: boolean } = {},
+) => {
 	// Callers present the error with the error presenter (lib/errors).
-	return api.delete(`/conversations/${conversationId}`);
+	const path = `/conversations/${conversationId}`;
+	return options.deleteReports
+		? api.delete(path, { params: { delete_reports: true } })
+		: api.delete(path);
 };
 
 // check if the participant is eligible to unsubscribe

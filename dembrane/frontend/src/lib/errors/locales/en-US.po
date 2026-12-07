@@ -114,6 +114,11 @@ msgid "error.report.already_generating"
 msgstr "A report for this project is already being made. Wait for it to finish, then try again."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts
+msgid "error.role.name_taken"
+msgstr "A role with this name already exists. Choose another name."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent_access.ts
 msgid "error.agent_access.risk_not_accepted"
 msgstr "Accept the data risk notice to connect your agent."
@@ -159,6 +164,11 @@ msgid "error.offer.no_charge_invoiced"
 msgstr "An offer of no charge has no invoice plan and no paying party."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.domain_claimed"
+msgstr "Another organisation has already verified this domain. Contact support if it is yours."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts
 msgid "error.workspace.admin_joins_directly"
 msgstr "As an organisation admin you can join this workspace directly, no request needed."
@@ -187,6 +197,11 @@ msgstr "Canvases are not switched on for this project."
 #: src/lib/errors/messages/field.ts
 msgid "error.field.invalid"
 msgstr "Check this field and try again."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts
+msgid "error.destruction.filter_required"
+msgstr "Choose at least one project, tag or date."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts
@@ -229,6 +244,11 @@ msgid "error.analysis.feature_disabled"
 msgstr "Editing results is not available here."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.domain_invalid"
+msgstr "Enter a domain like example.org."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/project.ts
 msgid "error.project.privacy_policy_invalid_url"
 msgstr "Enter a privacy policy link that starts with http:// or https://."
@@ -242,6 +262,11 @@ msgstr "Enter a valid date."
 #: src/lib/errors/messages/field.ts
 msgid "error.field.invalid_email"
 msgstr "Enter a valid email address."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.expiry_invalid"
+msgstr "Enter a valid expiry date."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/webhook.ts
@@ -259,9 +284,19 @@ msgid "error.document.field_text_invalid"
 msgstr "Enter text for {label}."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.secret_required"
+msgstr "Enter the client secret value."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/project.ts
 msgid "error.project.share_needs_private"
 msgstr "Everyone in the workspace can already see this project. Make it private first to share it with individual people."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts
+msgid "error.role.not_for_externals"
+msgstr "Externals cannot have a role that manages the workspace or its billing."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/request.ts
@@ -284,9 +319,39 @@ msgid "error.access.not_onboarded"
 msgstr "Finish setting up your account to continue."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.setup_not_started"
+msgstr "First add your email domain."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.not_configured"
+msgstr "First save the Microsoft connection."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.enforce_needs_test"
+msgstr "First test the sign-in yourself."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.setup_not_ready"
+msgstr "First verify a domain and save the app details."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.enforce_needs_domain"
+msgstr "First verify a domain."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts
 msgid "error.offer.invoice_part_share"
 msgstr "Give part {part} a share above zero."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts
+msgid "error.role.name_required"
+msgstr "Give the role a name."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/organisation.ts
@@ -329,6 +394,26 @@ msgid "error.conversation.no_summary"
 msgstr "Make a summary of this conversation first, then try again."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts
+msgid "error.role.in_use"
+msgstr "Members still have this role. Give them another role first, then delete it."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.microsoft_unreachable"
+msgstr "Microsoft did not respond. Try again in a few minutes."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.tenant_not_found"
+msgstr "Microsoft does not know this tenant ID. Check the Directory (tenant) ID."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.secret_refused"
+msgstr "Microsoft refused this secret. Copy the secret's Value, not its Secret ID."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts
 msgid "error.offer.no_charge_total"
 msgstr "No charge means a total of zero. Set the prices to 0, or choose another way to invoice."
@@ -344,14 +429,29 @@ msgid "error.portal.ai_unavailable"
 msgstr "Not available right now."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts
+msgid "error.destruction.statement_not_ready"
+msgstr "Nothing in this batch has been permanently deleted yet."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/invite.ts
 msgid "error.invite.observer_internal_workspace"
 msgstr "Observers can only join workspaces for an external client. Pick another role."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts
+msgid "error.role.not_for_observers"
+msgstr "Observers keep the observer role. Remove them and invite them again to give more access."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/webhook.ts
 msgid "error.webhook.invalid_event"
 msgstr "One of the chosen events is not available. Pick the events again."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts
+msgid "error.role.unknown_permission"
+msgstr "One of these permissions no longer exists. Refresh the page and try again."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/template.ts
@@ -524,6 +624,16 @@ msgid "error.map.selection_not_in_map"
 msgstr "Part of your selection is no longer on the map. Reload the map and select again."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts
+msgid "error.destruction.disabled"
+msgstr "Permanent deletion is not switched on yet."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.tenant_id_personal"
+msgstr "Personal Microsoft accounts cannot be used. Enter your organisation's Directory (tenant) ID."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/webhook.ts
 msgid "error.webhook.invalid_status"
 msgstr "Pick a status for this webhook: published, draft or archived."
@@ -547,6 +657,11 @@ msgstr "Pick an end date in the future."
 #: src/lib/errors/messages/canvas.ts
 msgid "error.canvas.expiry_too_far"
 msgstr "Pick an end date within the next 7 days."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts
+msgid "error.role.permissions_required"
+msgstr "Pick at least one permission."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/project.ts
@@ -584,6 +699,11 @@ msgid "error.project.move_context_mismatch"
 msgstr "Projects can only move between workspaces with the same billing and data owner. Pick another workspace."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.domain_public"
+msgstr "Public email services cannot be used. Enter your own domain."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/template.ts
 msgid "error.template.quick_access_too_many"
 msgstr "Quick access holds up to {max} templates. Remove one first."
@@ -592,6 +712,11 @@ msgstr "Quick access holds up to {max} templates. Remove one first."
 #: src/lib/errors/messages/popcorn.ts
 msgid "error.popcorn.branding_tier"
 msgstr "Removing the dembrane mark is part of the Changemaker plan. Upgrade to use it."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts
+msgid "error.destruction.parent_deleted"
+msgstr "Restore the project first."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts
@@ -637,6 +762,11 @@ msgstr "Some of what you entered could not be used on the canvas. Check it and t
 #: src/lib/errors/messages/analysis.ts
 msgid "error.analysis.invalid_request"
 msgstr "Some of what you entered could not be used. Check it and try again."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts
+msgid "error.role.missing_prerequisite"
+msgstr "Some permissions need others you left out. Tick those too and save again."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts
@@ -699,6 +829,21 @@ msgid "error.report.schedule_invalid"
 msgstr "That date and time could not be read. Pick the time again."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.domain_not_found"
+msgstr "That domain was already removed."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.client_id_invalid"
+msgstr "That is not a client ID. Copy the Application (client) ID from the app registration."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.tenant_id_invalid"
+msgstr "That is not a tenant ID. Copy the Directory (tenant) ID from the app registration."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/account.ts
 msgid "error.account.credentials_invalid"
 msgstr "That password is not right. Check it and try again."
@@ -717,6 +862,11 @@ msgstr "That role is not available here. Pick one from the list."
 #: src/lib/errors/messages/rate_limit.ts
 msgid "error.rate_limit.exceeded"
 msgstr "That was a lot of requests in a short time. Wait a moment and try again."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.secret_expired"
+msgstr "The client secret has expired. Add a new secret."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/document.ts
@@ -784,6 +934,16 @@ msgid "error.billing.invoice_pdf_missing"
 msgstr "The PDF of this invoice is not ready yet. Try again in a little while."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts
+msgid "error.destruction.selection_changed"
+msgstr "The selection now holds {count, plural, one {# conversation} other {# conversations}}. Check the number and type it again."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts
+msgid "error.destruction.window_closed"
+msgstr "The time to restore this item has passed."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts
 msgid "error.offer.zero_total"
 msgstr "The total is zero. For a free offer, choose No charge under How we invoice."
@@ -847,6 +1007,11 @@ msgstr "This activity is not part of the presentation anymore. Reload the page."
 #: src/lib/errors/messages/announcement.ts
 msgid "error.announcement.not_found"
 msgstr "This announcement is no longer available."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.app_not_in_tenant"
+msgstr "This app is not in tenant {tenant}. Register it there, or change the Directory (tenant) ID."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/canvas.ts
@@ -1034,6 +1199,11 @@ msgid "error.request.too_large"
 msgstr "This is too large to send. Try something smaller."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts
+msgid "error.destruction.in_progress"
+msgstr "This item is being deleted permanently and can no longer be restored."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/analysis.ts
 msgid "error.analysis.read_only_type"
 msgstr "This kind of result cannot be edited."
@@ -1052,6 +1222,11 @@ msgstr "This link is not open yet. The organiser is still setting it up. Please 
 #: src/lib/errors/messages/workspace.ts
 msgid "error.workspace.logo_url_too_long"
 msgstr "This logo link is too long. Use a shorter link."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/auth.ts
+msgid "error.auth.sign_in_again"
+msgstr "This needs a login from the last 10 minutes."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/billing.ts
@@ -1087,6 +1262,11 @@ msgstr "This password is not strong enough. Try a longer one with a mix of lette
 #: src/lib/errors/messages/invite.ts
 msgid "error.invite.outsider_is_admin"
 msgstr "This person has an admin, owner or billing role in your organisation, so they cannot join as an outside collaborator. Change their role first."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/member.ts
+msgid "error.member.beyond_own_permissions"
+msgstr "This person has permissions you don't have, so you can't change their access."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/invite.ts
@@ -1194,9 +1374,24 @@ msgid "error.report.not_scheduled"
 msgstr "This report is not scheduled, so there is nothing to publish early."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts
+msgid "error.role.permission_not_held"
+msgstr "This role has permissions you don't have yourself."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts
+msgid "error.role.not_found"
+msgstr "This role no longer exists. Refresh the page to see the list."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/project.ts
 msgid "error.project.events_dembrane_only"
 msgstr "This setting is only for dembrane's own accounts."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.setup_link_closed"
+msgstr "This setup link no longer works"
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/verify.ts
@@ -1472,6 +1667,11 @@ msgstr "We could not find this chat. It may have been deleted."
 #: src/lib/errors/messages/conversation.ts
 msgid "error.conversation.not_found"
 msgstr "We could not find this conversation. It may have been deleted."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts
+msgid "error.destruction.not_found"
+msgstr "We could not find this deleted item. Reload the page."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/document.ts
@@ -1779,6 +1979,11 @@ msgid "error.template.read_only_collaborator"
 msgstr "You can view this workspace, but not add templates to it. Ask a workspace admin for edit access."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/project.ts
+msgid "error.project.move_beyond_role"
+msgstr "You can't move this project there: you would get more permissions over it than your role gives you here."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/member.ts
 msgid "error.member.role_above_own"
 msgstr "You cannot give someone a higher role than your own."
@@ -1824,6 +2029,11 @@ msgid "error.access.forbidden"
 msgstr "You do not have permission to do this."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.domain_limit"
+msgstr "You have added the most domains possible. Contact support if you need more."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/verify.ts
 msgid "error.verify.no_new_feedback"
 msgstr "You have not added anything new yet. Say what you would change, then try again."
@@ -1859,6 +2069,11 @@ msgid "error.workspace.removed_from"
 msgstr "You were removed from this workspace. Ask a workspace admin to invite you back."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/session.ts
+msgid "error.session.timed_out"
+msgstr "You were signed out after a time-out. Log in to continue."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/access.ts
 msgid "error.access.support_session_limited"
 msgstr "You're here for support, so this is left to the workspace's admins."
@@ -1882,6 +2097,11 @@ msgstr "Your file arrived, but we could not save it. Try again."
 #: src/lib/errors/messages/organisation.ts
 msgid "error.organisation.no_billing_account"
 msgstr "Your organisation has no billing set up, so you cannot add a workspace yet. Contact support and we will sort it out."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.required"
+msgstr "Your organisation logs in with Microsoft."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/organisation.ts

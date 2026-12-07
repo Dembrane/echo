@@ -1,4 +1,4 @@
-import { heldForDemo, isWorkspaceRole, roleHas } from "@dembrane/access";
+import { heldForDemo, isWorkspaceRole, membershipPolicies, roleHas } from "@dembrane/access";
 import type { Db } from "@dembrane/db";
 import { notificationStorage } from "./storage";
 
@@ -12,11 +12,19 @@ import { notificationStorage } from "./storage";
 export function audiences(db: Db) {
   const store = notificationStorage(db);
 
-  async function effectiveMembers(workspaceId: string) {
+  /** `custom` collects whether each custom role holder's own role opens projects. */
+  async function effectiveMembers(workspaceId: string, custom = new Map<string, boolean>()) {
     const ws = await store.workspaceForMembers(workspaceId);
     if (!ws || ws.deletedAt) return [];
     const out = new Map<string, string>();
-    for (const r of await store.directMembers(workspaceId)) out.set(r.userId, r.role);
+    for (const r of await store.directMembers(workspaceId)) {
+      out.set(r.userId, r.role);
+      if (r.customRoleId)
+        custom.set(
+          r.userId,
+          membershipPolicies("member", [], { policies: r.customPolicies }).has("project:read"),
+        );
+    }
     // A workspace held back for a demo derives nothing from its organisation yet.
     if (!ws.orgId || heldForDemo(ws.settings))
       return [...out].map(([userId, role]) => ({ userId, role }));
@@ -58,14 +66,16 @@ export function audiences(db: Db) {
     ): Promise<{ workspaceId: string | null; userIds: string[] }> {
       const p = await store.projectForAudience(projectId);
       if (!p || p.deletedAt || !p.workspaceId) return { workspaceId: null, userIds: [] };
-      const members = await effectiveMembers(p.workspaceId);
+      const custom = new Map<string, boolean>();
+      const members = await effectiveMembers(p.workspaceId, custom);
       const isPrivate = p.visibility === "private";
       const out = new Set(
         members
           .filter((m) =>
             isPrivate
               ? m.role === "admin" || m.role === "owner"
-              : isWorkspaceRole(m.role) && roleHas(m.role, "project:read"),
+              : (custom.get(m.userId) ??
+                (isWorkspaceRole(m.role) && roleHas(m.role, "project:read"))),
           )
           .map((m) => m.userId),
       );

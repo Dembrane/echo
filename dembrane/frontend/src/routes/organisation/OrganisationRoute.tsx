@@ -7,6 +7,7 @@ import {
 	Badge,
 	Button,
 	Center,
+	Divider,
 	Group,
 	Image,
 	Menu,
@@ -48,6 +49,9 @@ import {
 	MembersToolbar,
 	PendingInvitesSection,
 } from "@/components/members";
+import { useOrgRoles } from "@/components/roles/api";
+import { customRoleValue, roleChange } from "@/components/roles/memberRole";
+import { securityAddress, securityPath } from "@/components/security/paths";
 import { OrgTrainingPanel } from "@/components/training";
 import { DiscoverableWorkspaces } from "@/components/workspace/DiscoverableWorkspaces";
 import { UpgradeModal } from "@/components/workspace/FeatureGate";
@@ -90,6 +94,13 @@ const AccountOverviewRoom = lazy(() =>
 const AccountOverviewContact = lazy(() =>
 	import("@/features/accounts/customer/AccountRoute").then((m) => ({
 		default: m.AccountOverviewContact,
+	})),
+);
+
+// Opened by few people and rarely, so they load when asked for.
+const OrgSecurityRoute = lazy(() =>
+	import("@/components/security/OrgSecurityRoute").then((m) => ({
+		default: m.OrgSecurityRoute,
 	})),
 );
 
@@ -147,6 +158,8 @@ interface OrganisationMember {
 	// workspace_id → membership_id for direct rows — enables in-row
 	// role changes without a second lookup.
 	direct_workspace_membership_ids?: Record<string, string>;
+	// workspace_id → the organisation's own role held there, if any.
+	direct_workspace_custom_roles?: Record<string, { id: string; name: string }>;
 }
 
 interface OrganisationWorkspace {
@@ -238,6 +251,9 @@ const WS_ROLE_OPTIONS = ["member", "billing", "admin"] as const;
 interface RoleBadgeMenuProps {
 	currentRole: string;
 	options: readonly string[];
+	// The organisation's own roles on offer, and the name of the one held now.
+	customOptions?: readonly { value: string; label: string }[];
+	customName?: string;
 	onChange: (next: string) => void;
 	disabled?: boolean;
 	size?: "xs" | "sm" | "md";
@@ -246,39 +262,69 @@ interface RoleBadgeMenuProps {
 function RoleBadgeMenu({
 	currentRole,
 	options,
+	customOptions = [],
+	customName,
 	onChange,
 	disabled,
 	size = "sm",
 }: RoleBadgeMenuProps) {
+	const color = customName ? "gray" : roleColor(currentRole);
+	const label = customName ?? displayRole(currentRole);
 	if (disabled) {
 		return (
-			<Badge size={size} variant="light" color={roleColor(currentRole)}>
-				{displayRole(currentRole)}
+			<Badge size={size} variant="light" color={color}>
+				{label}
 			</Badge>
 		);
 	}
 	return (
-		<Menu shadow="md" width={140} position="bottom-start">
+		<Menu
+			shadow="md"
+			// Role names an organisation made itself need the room to stay on one line.
+			width={customOptions.length > 0 ? 200 : 140}
+			position="bottom-start"
+		>
 			<Menu.Target>
 				<Badge
 					component="button"
 					type="button"
 					size={size}
 					variant="light"
-					color={roleColor(currentRole)}
+					color={color}
 					rightSection={<CaretDownIcon size={10} />}
 				>
-					{displayRole(currentRole)}
+					{label}
 				</Badge>
 			</Menu.Target>
 			<Menu.Dropdown>
 				{options.map((role) => (
 					<Menu.Item
 						key={role}
-						disabled={role === currentRole}
+						disabled={!customName && role === currentRole}
 						onClick={() => onChange(role)}
 					>
 						{displayRole(role)}
+					</Menu.Item>
+				))}
+				{customOptions.length > 0 && (
+					<Divider
+						labelPosition="left"
+						my={4}
+						px="xs"
+						label={
+							<Text span size="xs" fw={600}>
+								<Trans>Your roles</Trans>
+							</Text>
+						}
+					/>
+				)}
+				{customOptions.map((o) => (
+					<Menu.Item
+						key={o.value}
+						disabled={o.label === customName}
+						onClick={() => onChange(o.value)}
+					>
+						{o.label}
 					</Menu.Item>
 				))}
 			</Menu.Dropdown>
@@ -314,7 +360,7 @@ async function changeWorkspaceMemberRole(
 	const res = await fetch(
 		`${API_BASE_URL}/v2/workspaces/${workspaceId}/members/${membershipId}`,
 		{
-			body: JSON.stringify({ role }),
+			body: JSON.stringify(roleChange(role)),
 			credentials: "include",
 			headers: { "Content-Type": "application/json" },
 			method: "PATCH",
@@ -332,7 +378,7 @@ export const OrganisationRoute = () => {
 		"*": string;
 	}>();
 	const navigate = useI18nNavigate();
-	const { search: urlSearch } = useLocation();
+	const { search: urlSearch, hash } = useLocation();
 	const [search, setSearch] = useUrlSearch();
 	const [roleFilter, setRoleFilter] = useState<RoleFilter>("all");
 	const [inviteOpen, setInviteOpen] = useState(false);
@@ -350,33 +396,46 @@ export const OrganisationRoute = () => {
 		...(ENABLE_TRAINING ? (["training"] as const) : []),
 		"billing",
 		"agents",
+		"security",
 	] as const;
 	type TabValue = (typeof allowedTabs)[number];
 	const segments = (splat ?? "").split("/").filter(Boolean);
 	const segment = segments[0] ?? "";
 
 	const isSettingsPath = segment === "settings";
+	// Security and privacy, or one of the addresses of the pages it gathers.
+	const security = securityAddress(segments);
+	const securityRedirect = security?.redirect ? security.tab : null;
 
-	const viewRaw: TabValue = isSettingsPath
-		? (() => {
-				const section = segments[1] ?? "general";
-				if (section === "usage") return "usage";
-				if (section === "members") return "members";
-				if (section === "training" && ENABLE_TRAINING) return "training";
-				if (section === "billing") return "billing";
-				if (section === "agents") return "agents";
-				// general / anything else → overview (general settings).
-				return "overview";
-			})()
-		: segment === "people"
-			? "members"
-			: (allowedTabs as readonly string[]).includes(segment)
-				? (segment as TabValue)
-				: "overview";
+	const viewRaw: TabValue = security
+		? "security"
+		: isSettingsPath
+			? (() => {
+					const section = segments[1] ?? "general";
+					if (section === "usage") return "usage";
+					if (section === "members") return "members";
+					if (section === "training" && ENABLE_TRAINING) return "training";
+					if (section === "billing") return "billing";
+					if (section === "agents") return "agents";
+					// general / anything else → overview (general settings).
+					return "overview";
+				})()
+			: segment === "people"
+				? "members"
+				: (allowedTabs as readonly string[]).includes(segment)
+					? (segment as TabValue)
+					: "overview";
 
 	useEffect(() => {
 		// Bounce bare /o/:id to /o/:id/overview. Don't bounce /settings/*; those are canonical sidebar URLs.
 		if (!organisationId) return;
+		if (securityRedirect) {
+			navigate(
+				`${securityPath(organisationId, securityRedirect)}${urlSearch}${hash}`,
+				{ replace: true },
+			);
+			return;
+		}
 		if (isSettingsPath) return;
 		// Billing lives under settings in the sidebar, so the naked /o/:id/billing
 		// route leaves the sidebar inactive. Redirect it to the canonical
@@ -392,7 +451,16 @@ export const OrganisationRoute = () => {
 				replace: true,
 			});
 		}
-	}, [organisationId, viewRaw, segment, isSettingsPath, navigate, urlSearch]);
+	}, [
+		organisationId,
+		viewRaw,
+		segment,
+		isSettingsPath,
+		navigate,
+		urlSearch,
+		hash,
+		securityRedirect,
+	]);
 
 	const setView = (value: string | null) => {
 		if (!value || !organisationId) return;
@@ -409,11 +477,6 @@ export const OrganisationRoute = () => {
 		queryKey: ["v2", "organisation", organisationId],
 		staleTime: 30_000,
 	});
-	useDocumentTitle(
-		organisation
-			? `${organisation.name} | dembrane`
-			: t`Organisation | dembrane`,
-	);
 	// The org's row in the account tasks summary: present when it has account content
 	// (an offer, a task, a document) the caller may see, with what waits on them.
 	const { data: tasksSummary } = useTasksSummary();
@@ -471,9 +534,27 @@ export const OrganisationRoute = () => {
 	// never an empty panel for them.
 	const view: TabValue =
 		(!canSeeFinancials && (viewRaw === "usage" || viewRaw === "billing")) ||
-		(!isAdmin && viewRaw === "agents")
+		(!isAdmin && (viewRaw === "agents" || viewRaw === "security"))
 			? "members"
 			: viewRaw;
+	useDocumentTitle(
+		// Security and privacy names the tab itself, from its own words. Keyed on the
+		// view after the role check, so a redirected non-admin gets the organisation title.
+		view === "security"
+			? ""
+			: organisation
+				? `${organisation.name} | dembrane`
+				: t`Organisation | dembrane`,
+	);
+
+	const { data: orgRoles } = useOrgRoles(organisationId ?? "", isAdmin);
+	const customRoleOptions = useMemo(
+		() =>
+			(orgRoles?.roles ?? [])
+				.filter((r) => r.can_manage)
+				.map((r) => ({ label: r.name, value: customRoleValue(r.id) })),
+		[orgRoles],
+	);
 
 	// Organisation-level role change — admin + owner can edit; owner-only offers
 	// the "owner" option (only owners can grant owner).
@@ -717,6 +798,20 @@ export const OrganisationRoute = () => {
 					</Button>
 				</Stack>
 			</Center>
+		);
+	}
+
+	// Its own page: its heading and tabs, none of the organisation's header.
+	if (view === "security" && security && organisationId) {
+		return (
+			<Suspense fallback={<BeautifulLoading />}>
+				<OrgSecurityRoute
+					orgId={organisationId}
+					orgName={organisation.name}
+					tab={security.tab}
+					setup={security.setup}
+				/>
+			</Suspense>
 		);
 	}
 
@@ -989,6 +1084,7 @@ export const OrganisationRoute = () => {
 													key={m.user_id}
 													member={m}
 													workspaces={workspaces}
+													customRoleOptions={customRoleOptions}
 													isAdmin={isAdmin}
 													isSelf={m.app_user_id === myAppUserId}
 													onOrganisationRoleChange={(next) =>
@@ -1719,6 +1815,7 @@ export default OrganisationRoute;
 function OrganisationPersonCard({
 	member,
 	workspaces,
+	customRoleOptions,
 	isAdmin,
 	isSelf,
 	onOrganisationRoleChange,
@@ -1729,6 +1826,7 @@ function OrganisationPersonCard({
 }: {
 	member: OrganisationMember;
 	workspaces: OrganisationWorkspace[];
+	customRoleOptions: { value: string; label: string }[];
 	isAdmin: boolean;
 	isSelf: boolean;
 	onOrganisationRoleChange: (next: string) => void;
@@ -1782,8 +1880,12 @@ function OrganisationPersonCard({
 				: derivedAdmin
 					? "admin"
 					: null;
+			const custom = member.direct_workspace_custom_roles?.[ws.id];
 			return {
+				customName: custom?.name,
 				isDirect: Boolean(directRole),
+				// What the person reads: a custom role's name over the role stored under it.
+				label: custom?.name ?? (role ? displayRole(role) : null),
 				membershipId: membershipId ?? null,
 				role,
 				ws,
@@ -1798,6 +1900,7 @@ function OrganisationPersonCard({
 		workspaces,
 		member.direct_workspace_roles,
 		member.direct_workspace_membership_ids,
+		member.direct_workspace_custom_roles,
 		member.role,
 		isAdmin,
 		myWorkspaceIds,
@@ -1808,19 +1911,22 @@ function OrganisationPersonCard({
 	const reached = perWorkspace.filter((w) => w.role !== null);
 	const summary = useMemo(() => {
 		if (reached.length === 0) return t`No workspace access yet`;
-		const roleSet = new Set(reached.map((w) => w.role as string));
+		const roleSet = new Set(reached.map((w) => w.label as string));
 		if (reached.length === perWorkspace.length && roleSet.size === 1) {
-			return t`${displayRole(reached[0].role as string)} across all`;
+			return t`${reached[0].label as string} across all`;
 		}
 		// Mixed state — "Admin on 3 · Member on 2"
 		const counts = new Map<string, number>();
 		for (const w of reached) {
-			const key = w.role as string;
+			const key = w.label as string;
 			counts.set(key, (counts.get(key) ?? 0) + 1);
 		}
-		return Array.from(counts.entries())
-			.map(([r, n]) => `${displayRole(r)} on ${n}`)
-			.join(" · ");
+		return (
+			Array.from(counts.entries())
+				// The role, and the number of workspaces it is held on.
+				.map(([r, n]) => t`${r} on ${n}`)
+				.join(" · ")
+		);
 	}, [reached, perWorkspace.length]);
 
 	const handleOrganisationRoleChange = (next: string) => {
@@ -1844,16 +1950,19 @@ function OrganisationPersonCard({
 		wsId: string,
 		wsName: string,
 		membershipId: string,
-		currentRole: string,
+		currentLabel: string,
 		next: string,
 	) => {
 		const person = member.display_name || member.email || t`this person`;
+		const nextLabel =
+			customRoleOptions.find((o) => o.value === next)?.label ??
+			displayRole(next);
 		openConfirm({
 			children: (
 				<Text size="sm">
 					<Trans>
-						Change {person}'s role on {wsName} from{" "}
-						<em>{displayRole(currentRole)}</em> to <em>{displayRole(next)}</em>?
+						Change {person}'s role on {wsName} from <em>{currentLabel}</em> to{" "}
+						<em>{nextLabel}</em>?
 					</Trans>
 				</Text>
 			),
@@ -1958,7 +2067,7 @@ function OrganisationPersonCard({
 				</Group>
 
 				{open && (
-					<Stack gap="sm" pl={56}>
+					<Stack gap="sm" pl={{ base: 0, sm: 56 }}>
 						<Title order={5}>
 							<Trans>Per-workspace access</Trans>
 						</Title>
@@ -1966,204 +2075,209 @@ function OrganisationPersonCard({
 						    and its control (right) read as one row instead of drifting
 						    apart across a wide card. */}
 						<Stack gap="xs" maw={560}>
-							{perWorkspace.map(({ ws, role, isDirect, membershipId }) => (
-								<Group
-									key={ws.id}
-									justify="space-between"
-									wrap="nowrap"
-									gap="sm"
-									className="app-stack-narrow px-2 py-1 hover:bg-[var(--mantine-color-default-hover)]"
-								>
-									<Group gap="xs" wrap="nowrap" style={{ minWidth: 0 }}>
-										<WorkspaceVisibilityIcon
-											visibility={ws.visibility}
-											size={12}
-										/>
-										<Text size="sm" truncate>
-											{ws.name}
-										</Text>
-									</Group>
-									{role ? (
-										// External rows can't be flipped to/from a non-external
-										// role from this dropdown (ADR-0003). Promotion goes
-										// through the explicit add-to-org + re-invite flow.
-										role === "external" ? (
-											<Tooltip
-												label={t`No workspace role change. Add this person to the organisation, then re-invite from the workspace.`}
-												multiline
-												w={260}
-											>
-												<Badge
-													size="xs"
-													variant="light"
-													color={roleColor(role)}
-												>
-													{displayRole(role)}
-												</Badge>
-											</Tooltip>
-										) : isAdmin && isDirect && membershipId ? (
-											<RoleBadgeMenu
-												currentRole={role}
-												options={WS_ROLE_OPTIONS}
-												size="xs"
-												onChange={(next) =>
-													handleWorkspaceRoleChange(
-														ws.id,
-														ws.name,
-														membershipId,
-														role,
-														next,
-													)
-												}
+							{perWorkspace.map(
+								({ ws, role, isDirect, membershipId, customName, label }) => (
+									<Group
+										key={ws.id}
+										justify="space-between"
+										wrap="nowrap"
+										gap="sm"
+										className="app-stack-narrow px-2 py-1 hover:bg-[var(--mantine-color-default-hover)]"
+									>
+										<Group gap="xs" wrap="nowrap" style={{ minWidth: 0 }}>
+											<WorkspaceVisibilityIcon
+												visibility={ws.visibility}
+												size={12}
 											/>
-										) : (
-											<Tooltip
-												label={
-													isDirect
-														? t`Change in workspace settings`
-														: t`Admin here via organisation role`
-												}
-											>
-												<Badge
-													size="xs"
-													variant="light"
-													color={roleColor(role)}
+											<Text size="sm" truncate>
+												{ws.name}
+											</Text>
+										</Group>
+										{role ? (
+											// External rows can't be flipped to/from a non-external
+											// role from this dropdown (ADR-0003). Promotion goes
+											// through the explicit add-to-org + re-invite flow.
+											role === "external" ? (
+												<Tooltip
+													label={t`No workspace role change. Add this person to the organisation, then re-invite from the workspace.`}
+													multiline
+													w={260}
 												>
-													{displayRole(role)}
-												</Badge>
-											</Tooltip>
-										)
-									) : isAdmin && member.email ? (
-										// Admin can add this person to a workspace they
-										// don't currently have a role on. Reuses the
-										// workspace invite endpoint with a non-external role
-										// so the server sees this as a direct grant,
-										// not a fresh invitation.
-										isSelf ? (
-											// Self-join uses /join (authorized on org role). /invite would
-											// 403 here — an org admin isn't a member of a private
-											// workspace yet. Always grants admin.
-											<Button
-												size="compact-xs"
-												leftSection={<PlusIcon size={12} />}
-												onClick={() =>
-													openConfirm({
-														children: (
-															<Text size="sm">
-																<Trans>
-																	Join {ws.name} as <em>admin</em>? It'll show
-																	in your sidebar right after.
-																</Trans>
-															</Text>
-														),
-														labels: { cancel: t`Cancel`, confirm: t`Join` },
-														onConfirm: () => onJoinWorkspace(ws.id),
-														title: t`Join ${ws.name}?`,
-													})
-												}
-											>
-												<Trans>Join</Trans>
-											</Button>
-										) : ws.is_private && !myInvitableWorkspaceIds.has(ws.id) ? (
-											// Can't invite others into a private workspace the viewer
-											// isn't an admin of — say so instead of a button that 403s.
-											<Tooltip
-												label={t`Join ${ws.name} as an admin first to add others.`}
-												multiline
-												w={240}
-											>
-												<Text size="xs" c="dimmed" fs="italic">
-													<Trans>Join first</Trans>
-												</Text>
-											</Tooltip>
-										) : member.is_external ? (
-											// External members can only be added back as external
-											// (ADR-0003), so no role choice here.
-											<Button
-												size="compact-xs"
-												leftSection={<PlusIcon size={12} />}
-												onClick={() =>
-													openConfirm({
-														children: (
-															<Text size="sm">
-																<Trans>
-																	Add{" "}
-																	{member.display_name ||
-																		member.email ||
-																		t`this person`}{" "}
-																	to {ws.name} as{" "}
-																	<em>{displayRole("external")}</em>?
-																</Trans>
-															</Text>
-														),
-														labels: { cancel: t`Cancel`, confirm: t`Add` },
-														onConfirm: () =>
-															onAddToWorkspace(ws.id, "external"),
-														title: t`Add to ${ws.name}?`,
-													})
-												}
-											>
-												<Trans>Add</Trans>
-											</Button>
-										) : (
-											// No role on this workspace yet: pick the role to grant.
-											// Default state shows "+ Add"; choosing a role creates a
-											// direct grant via onAddToWorkspace.
-											<Menu shadow="md" width={150} position="bottom-end">
-												<Menu.Target>
-													<Button
-														size="compact-xs"
-														leftSection={<PlusIcon size={12} />}
-														rightSection={<CaretDownIcon size={10} />}
+													<Badge
+														size="xs"
+														variant="light"
+														color={roleColor(role)}
 													>
-														<Trans>Add</Trans>
-													</Button>
-												</Menu.Target>
-												<Menu.Dropdown>
-													{WS_ROLE_OPTIONS.map((roleOpt) => (
-														<Menu.Item
-															key={roleOpt}
-															onClick={() =>
-																openConfirm({
-																	children: (
-																		<Text size="sm">
-																			<Trans>
-																				Add{" "}
-																				{member.display_name ||
-																					member.email ||
-																					t`this person`}{" "}
-																				to {ws.name} as{" "}
-																				<em>{displayRole(roleOpt)}</em>?
-																			</Trans>
-																		</Text>
-																	),
-																	labels: {
-																		cancel: t`Cancel`,
-																		confirm: t`Add`,
-																	},
-																	onConfirm: () =>
-																		onAddToWorkspace(ws.id, roleOpt),
-																	title: t`Add to ${ws.name}?`,
-																})
-															}
+														{label}
+													</Badge>
+												</Tooltip>
+											) : isAdmin && isDirect && membershipId ? (
+												<RoleBadgeMenu
+													currentRole={role}
+													options={WS_ROLE_OPTIONS}
+													customOptions={customRoleOptions}
+													customName={customName}
+													size="xs"
+													onChange={(next) =>
+														handleWorkspaceRoleChange(
+															ws.id,
+															ws.name,
+															membershipId,
+															label ?? displayRole(role),
+															next,
+														)
+													}
+												/>
+											) : (
+												<Tooltip
+													label={
+														isDirect
+															? t`Change in workspace settings`
+															: t`Admin here via organisation role`
+													}
+												>
+													<Badge
+														size="xs"
+														variant="light"
+														color={roleColor(role)}
+													>
+														{label}
+													</Badge>
+												</Tooltip>
+											)
+										) : isAdmin && member.email ? (
+											// Admin can add this person to a workspace they
+											// don't currently have a role on. Reuses the
+											// workspace invite endpoint with a non-external role
+											// so the server sees this as a direct grant,
+											// not a fresh invitation.
+											isSelf ? (
+												// Self-join uses /join (authorized on org role). /invite would
+												// 403 here — an org admin isn't a member of a private
+												// workspace yet. Always grants admin.
+												<Button
+													size="compact-xs"
+													leftSection={<PlusIcon size={12} />}
+													onClick={() =>
+														openConfirm({
+															children: (
+																<Text size="sm">
+																	<Trans>
+																		Join {ws.name} as <em>admin</em>? It'll show
+																		in your sidebar right after.
+																	</Trans>
+																</Text>
+															),
+															labels: { cancel: t`Cancel`, confirm: t`Join` },
+															onConfirm: () => onJoinWorkspace(ws.id),
+															title: t`Join ${ws.name}?`,
+														})
+													}
+												>
+													<Trans>Join</Trans>
+												</Button>
+											) : ws.is_private &&
+												!myInvitableWorkspaceIds.has(ws.id) ? (
+												// Can't invite others into a private workspace the viewer
+												// isn't an admin of — say so instead of a button that 403s.
+												<Tooltip
+													label={t`Join ${ws.name} as an admin first to add others.`}
+													multiline
+													w={240}
+												>
+													<Text size="xs" c="dimmed" fs="italic">
+														<Trans>Join first</Trans>
+													</Text>
+												</Tooltip>
+											) : member.is_external ? (
+												// External members can only be added back as external
+												// (ADR-0003), so no role choice here.
+												<Button
+													size="compact-xs"
+													leftSection={<PlusIcon size={12} />}
+													onClick={() =>
+														openConfirm({
+															children: (
+																<Text size="sm">
+																	<Trans>
+																		Add{" "}
+																		{member.display_name ||
+																			member.email ||
+																			t`this person`}{" "}
+																		to {ws.name} as{" "}
+																		<em>{displayRole("external")}</em>?
+																	</Trans>
+																</Text>
+															),
+															labels: { cancel: t`Cancel`, confirm: t`Add` },
+															onConfirm: () =>
+																onAddToWorkspace(ws.id, "external"),
+															title: t`Add to ${ws.name}?`,
+														})
+													}
+												>
+													<Trans>Add</Trans>
+												</Button>
+											) : (
+												// No role on this workspace yet: pick the role to grant.
+												// Default state shows "+ Add"; choosing a role creates a
+												// direct grant via onAddToWorkspace.
+												<Menu shadow="md" width={150} position="bottom-end">
+													<Menu.Target>
+														<Button
+															size="compact-xs"
+															leftSection={<PlusIcon size={12} />}
+															rightSection={<CaretDownIcon size={10} />}
 														>
-															{displayRole(roleOpt)}
-														</Menu.Item>
-													))}
-												</Menu.Dropdown>
-											</Menu>
-										)
-									) : ws.is_private ? (
-										<Text size="xs" c="dimmed">
-											<Trans>No access</Trans>
-										</Text>
-									) : (
-										<Text size="xs" c="dimmed">
-											—
-										</Text>
-									)}
-								</Group>
-							))}
+															<Trans>Add</Trans>
+														</Button>
+													</Menu.Target>
+													<Menu.Dropdown>
+														{WS_ROLE_OPTIONS.map((roleOpt) => (
+															<Menu.Item
+																key={roleOpt}
+																onClick={() =>
+																	openConfirm({
+																		children: (
+																			<Text size="sm">
+																				<Trans>
+																					Add{" "}
+																					{member.display_name ||
+																						member.email ||
+																						t`this person`}{" "}
+																					to {ws.name} as{" "}
+																					<em>{displayRole(roleOpt)}</em>?
+																				</Trans>
+																			</Text>
+																		),
+																		labels: {
+																			cancel: t`Cancel`,
+																			confirm: t`Add`,
+																		},
+																		onConfirm: () =>
+																			onAddToWorkspace(ws.id, roleOpt),
+																		title: t`Add to ${ws.name}?`,
+																	})
+																}
+															>
+																{displayRole(roleOpt)}
+															</Menu.Item>
+														))}
+													</Menu.Dropdown>
+												</Menu>
+											)
+										) : ws.is_private ? (
+											<Text size="xs" c="dimmed">
+												<Trans>No access</Trans>
+											</Text>
+										) : (
+											<Text size="xs" c="dimmed">
+												—
+											</Text>
+										)}
+									</Group>
+								),
+							)}
 						</Stack>
 						{isAdmin && !isSelf && (
 							<Group justify="flex-start" mt={4}>

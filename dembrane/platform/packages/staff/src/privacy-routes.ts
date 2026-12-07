@@ -1,7 +1,7 @@
 import { hasStaffPolicy, requireStaff, type StaffAudit } from "@dembrane/access";
-import { BadRequestError, ForbiddenError, newId } from "@dembrane/core";
+import { ForbiddenError, newId } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
-import { type Ctx, type Env, requireUser, v } from "@dembrane/http";
+import { type Ctx, type Env, requireUser, riskGuard, v } from "@dembrane/http";
 import type { Logger } from "@dembrane/observability";
 import type { ObjectStorage } from "@dembrane/storage";
 import { Hono } from "hono";
@@ -15,6 +15,7 @@ export interface PrivacyRouteDeps {
   readonly audio: ObjectStorage;
   readonly audioKeyOf: (path: string) => string;
   readonly logger: Logger;
+  readonly config: { readonly http: { readonly dashboardUrl: string } };
   readonly now?: () => Date;
 }
 
@@ -84,8 +85,13 @@ export function privacyRoutes(deps: PrivacyRouteDeps) {
       await audit(c, "person.erase.plan", person.id, {});
       return c.json({ status: "dry_run", ...(await erasurePlan(store, person)) });
     }
-    if ((body.confirm_email ?? "").trim().toLowerCase() !== person.email)
-      throw new BadRequestError("privacy.confirm_email_mismatch");
+    // Nothing brings the person back, so no key does this: a person at the dashboard, signed
+    // in anew, types the address. The plan above stays open to a key.
+    const guard = await riskGuard(c, deps.config.http.dashboardUrl, {
+      field: "confirm_email",
+      mismatch: "privacy.confirm_email_mismatch",
+    });
+    guard(person.email, "address");
     await audit(c, "person.erase", person.id, { allow_orphan_orgs: body.allow_orphan_orgs });
     return c.json(
       await erasePerson({ store, files: deps.files, logger: deps.logger }, person, {

@@ -12,6 +12,7 @@ import { canvas } from "./canvas";
 import { chat } from "./chat";
 import { conversation } from "./conversation";
 import { demo } from "./demo";
+import { destruction } from "./destruction";
 import { document } from "./document";
 import { feedback } from "./feedback";
 import { field } from "./field";
@@ -34,8 +35,11 @@ import { question } from "./question";
 import { rate_limit } from "./rate_limit";
 import { report } from "./report";
 import { request } from "./request";
+import { role } from "./role";
 import { room } from "./room";
+import { session } from "./session";
 import { share_gate } from "./share_gate";
+import { sso } from "./sso";
 import { staff } from "./staff";
 import { support } from "./support";
 import { tag } from "./tag";
@@ -60,11 +64,13 @@ export const ERROR_MESSAGES: Partial<Record<ErrorCode, MessageDescriptor>> = {
 	...analysis,
 	...announcement,
 	...auth,
+	...session,
 	...billing,
 	...canvas,
 	...chat,
 	...conversation,
 	...demo,
+	...destruction,
 	...document,
 	...feedback,
 	...field,
@@ -87,7 +93,9 @@ export const ERROR_MESSAGES: Partial<Record<ErrorCode, MessageDescriptor>> = {
 	...rate_limit,
 	...report,
 	...request,
+	...role,
 	...room,
+	...sso,
 	...share_gate,
 	...staff,
 	...support,

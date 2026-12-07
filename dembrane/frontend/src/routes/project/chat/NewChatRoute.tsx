@@ -75,7 +75,7 @@ import { useLanguage } from "@/hooks/useLanguage";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { track } from "@/lib/analytics/events";
 import type { ChatMode } from "@/lib/api";
-import { isReadOnlyRole } from "@/lib/roles";
+import { mayUseChat } from "@/lib/roles";
 import { testId } from "@/lib/testUtils";
 
 const CHATS_PAGE_SIZE = 10;
@@ -266,7 +266,8 @@ export const NewChatRoute = () => {
 	const { workspace } = useWorkspace();
 	// Observers can't chat; gate before the chat-list section mounts, since its
 	// queries 403 and otherwise surface as "Something went wrong".
-	const isObserver = isReadOnlyRole(workspace?.role);
+	// Observers and custom roles without chat see the same wall.
+	const isObserver = !!workspace && !mayUseChat(workspace);
 	const { language } = useLanguage();
 	const createChatMutation = useCreateChatMutation();
 	const attachConversationsMutation = useAttachChatConversationsMutation();

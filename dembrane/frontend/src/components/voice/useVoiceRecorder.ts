@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useKeepActive } from "@/lib/sessionActivity";
 import {
 	captureErrorKind,
 	VOICE_AUDIO_BITS_PER_SECOND,
@@ -299,6 +300,9 @@ export const useVoiceRecorder = ({
 		cancelledRef.current = true;
 		stopRecorder();
 	}, [stopRecorder]);
+
+	// Speaking is not input, so a recording says the person is there.
+	useKeepActive(isRecording);
 
 	return { cancel, elapsedMs, isRecording, isStarting, levels, start, stop };
 };

@@ -16,6 +16,7 @@ import { TrashIcon } from "@phosphor-icons/react";
 import { formatDistanceToNow } from "date-fns";
 import posthog from "posthog-js";
 import { useEffect, useMemo, useState } from "react";
+import { useParams } from "react-router";
 
 import { ConfirmModal } from "@/components/common/ConfirmModal";
 import { I18nLink } from "@/components/common/i18nLink";
@@ -25,11 +26,17 @@ import {
 	useUpdateConversationByIdMutation,
 	useUpdateConversationTagsMutation,
 } from "@/components/conversation/hooks";
+import {
+	DeleteReportsChoice,
+	DeletionNotice,
+} from "@/components/deletion/DeletionNotice";
 import { useProjectById } from "@/components/project/hooks";
 import type {
 	MonitorConversation,
 	MonitorTimelineStep,
 } from "@/hooks/useConversationMonitor";
+import { useWorkspace } from "@/hooks/useWorkspace";
+import { mayDeleteConversations, maySee } from "@/lib/roles";
 import { isProblemState, StatePill } from "./StatePill";
 
 const relativeTime = (stamp: string): string => {
@@ -100,10 +107,14 @@ const ConversationDrilldown = ({
 	const [name, setName] = useState(conversation.label ?? "");
 	const [tagIds, setTagIds] = useState<string[]>(conversation.tag_ids);
 	const [confirmOpened, confirm] = useDisclosure(false);
+	const [deleteReports, setDeleteReports] = useState(false);
+	const { workspaceId } = useParams();
 
 	const update = useUpdateConversationByIdMutation();
 	const updateTags = useUpdateConversationTagsMutation();
 	const del = useDeleteConversationByIdMutation();
+	const { workspace } = useWorkspace();
+	const canEdit = maySee(workspace, "project:update");
 
 	// Project tags for the editor (minimal payload: id + text + sort).
 	const { data: project } = useProjectById({
@@ -172,16 +183,19 @@ const ConversationDrilldown = ({
 	};
 
 	const handleDelete = () => {
-		del.mutate(conversation.id, {
-			onSuccess: () => {
-				posthog.capture("monitor_conversation_deleted", {
-					conversation_id: conversation.id,
-					project_id: projectId,
-				});
-				confirm.close();
-				onClose();
+		del.mutate(
+			{ conversationId: conversation.id, deleteReports },
+			{
+				onSuccess: () => {
+					posthog.capture("monitor_conversation_deleted", {
+						conversation_id: conversation.id,
+						project_id: projectId,
+					});
+					confirm.close();
+					onClose();
+				},
 			},
-		});
+		);
 	};
 
 	return (
@@ -189,6 +203,7 @@ const ConversationDrilldown = ({
 			<TextInput
 				label={t`Participant name`}
 				value={name}
+				readOnly={!canEdit}
 				onChange={(event) => setName(event.currentTarget.value)}
 				onBlur={() => {
 					if (name.trim() !== (conversation.label ?? "").trim()) saveName();
@@ -202,8 +217,9 @@ const ConversationDrilldown = ({
 					data={tagOptions}
 					value={tagIds}
 					onChange={saveTags}
+					readOnly={!canEdit}
 					searchable
-					clearable
+					clearable={canEdit}
 				/>
 			)}
 
@@ -238,15 +254,20 @@ const ConversationDrilldown = ({
 						<Trans>Open conversation</Trans>
 					</Button>
 				)}
-				<Button
-					variant="subtle"
-					color="red"
-					size="xs"
-					leftSection={<TrashIcon size={20} />}
-					onClick={confirm.open}
-				>
-					<Trans>Delete</Trans>
-				</Button>
+				{mayDeleteConversations(workspace) && (
+					<Button
+						variant="subtle"
+						color="red"
+						size="xs"
+						leftSection={<TrashIcon size={20} />}
+						onClick={() => {
+							setDeleteReports(false);
+							confirm.open();
+						}}
+					>
+						<Trans>Delete</Trans>
+					</Button>
+				)}
 			</Group>
 
 			<ConfirmModal
@@ -255,10 +276,14 @@ const ConversationDrilldown = ({
 				onConfirm={handleDelete}
 				title={t`Delete conversation`}
 				message={
-					<Trans>
-						This removes the conversation from the project. This can't be
-						undone.
-					</Trans>
+					<DeletionNotice kind="conversation" workspaceId={workspaceId} />
+				}
+				detail={
+					<DeleteReportsChoice
+						workspaceId={workspaceId}
+						checked={deleteReports}
+						onChange={setDeleteReports}
+					/>
 				}
 				confirmLabel={<Trans>Delete</Trans>}
 				confirmColor="red"

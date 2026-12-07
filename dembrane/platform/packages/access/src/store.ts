@@ -14,9 +14,19 @@ export interface WorkspaceRow {
   readonly tier: string | null;
 }
 
+/** An organisation's own role, as a membership carries it. */
+export interface CustomRoleRow {
+  readonly id: string;
+  readonly name: string;
+  /** Empty when the role is gone or belongs to another organisation. */
+  readonly policies: unknown;
+}
+
 export interface MembershipRow {
   readonly role: string;
   readonly customPolicies: unknown;
+  /** Present when the membership points at one of the organisation's own roles. */
+  readonly customRole?: CustomRoleRow;
   readonly source: string;
   /**
    * Staff support rows only: a workspace admin approved this session in the last 24

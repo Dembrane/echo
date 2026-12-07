@@ -1,0 +1,428 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-01 06:50+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: es-ES\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Plural-Forms: \n"
+
+#. placeholder {0}: role.member_count
+#: src/components/roles/OrganisationRolesPanel.tsx
+msgid "{0, plural, one {# member} other {# members}}"
+msgstr "{0, plural, one {# miembro} other {# miembros}}"
+
+#. placeholder {0}: role.policies.length
+#: src/components/roles/OrganisationRolesPanel.tsx
+msgid "{0, plural, one {# permission} other {# permissions}}"
+msgstr "{0, plural, one {# permiso} other {# permisos}}"
+
+#. placeholder {0}: role.member_count
+#: src/components/roles/OrganisationRolesPanel.tsx
+msgid "{0, plural, one {Saving changes access for # member right away.} other {Saving changes access for # members right away.}}"
+msgstr "{0, plural, one {Al guardar cambia al instante el acceso de # miembro.} other {Al guardar cambia al instante el acceso de # miembros.}}"
+
+#: src/components/roles/AccessReportPanel.tsx
+msgid "{accessThrough}, given by {giver}. Since {date}"
+msgstr "{accessThrough}, otorgado por {giver}. Desde el {date}"
+
+#: src/components/roles/AccessReportPanel.tsx
+msgid "Access through"
+msgstr "Acceso mediante"
+
+#: src/components/roles/permissions.ts
+msgid "Admin"
+msgstr "Administrador"
+
+#: src/components/roles/AccessReportPanel.tsx
+msgid "All projects that are not private"
+msgstr "Todos los proyectos que no son privados"
+
+#: src/components/roles/permissions.ts
+#: src/components/roles/permissions.ts
+msgid "Billing"
+msgstr "Facturación"
+
+#: src/components/roles/AccessReportPanel.tsx
+msgid "Blank fields were not recorded at the time."
+msgstr "Los campos vacíos no se registraron en su momento."
+
+#: src/components/roles/RoleMatrix.tsx
+msgid "Built-in roles"
+msgstr "Roles predefinidos"
+
+#: src/components/roles/OrganisationRolesPanel.tsx
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: src/components/roles/permissions.ts
+msgid "Change payment details"
+msgstr "Cambiar los datos de pago"
+
+#: src/components/roles/permissions.ts
+msgid "Chat and reports"
+msgstr "Chat e informes"
+
+#: src/components/roles/permissions.ts
+msgid "Contact account support"
+msgstr "Contactar con el soporte de la cuenta"
+
+#: src/components/roles/permissions.ts
+msgid "Conversations"
+msgstr "Conversaciones"
+
+#: src/components/roles/permissions.ts
+msgid "Create projects"
+msgstr "Crear proyectos"
+
+#: src/components/roles/permissions.ts
+msgid "Create reports"
+msgstr "Crear informes"
+
+#: src/components/roles/OrganisationRolesPanel.tsx
+msgid "Delete"
+msgstr "Eliminar"
+
+#. placeholder {0}: role.name
+#: src/components/roles/OrganisationRolesPanel.tsx
+msgid "Delete {0}?"
+msgstr "¿Eliminar {0}?"
+
+#: src/components/roles/permissions.ts
+msgid "Delete conversations"
+msgstr "Eliminar conversaciones"
+
+#: src/components/roles/permissions.ts
+msgid "Delete projects"
+msgstr "Eliminar proyectos"
+
+#: src/components/roles/permissions.ts
+msgid "Delete reports"
+msgstr "Eliminar informes"
+
+#: src/components/roles/OrganisationRolesPanel.tsx
+msgid "Delete role"
+msgstr "Eliminar rol"
+
+#: src/components/roles/AccessSummary.tsx
+#: src/components/roles/AccessReportPanel.tsx
+#: src/components/roles/AccessReportPanel.tsx
+msgid "dembrane support"
+msgstr "Soporte de dembrane"
+
+#: src/components/roles/AccessSummary.tsx
+#: src/components/roles/AccessReportPanel.tsx
+#: src/components/roles/AccessFacts.tsx
+msgid "dembrane support visit"
+msgstr "Visita de soporte de dembrane"
+
+#: src/components/roles/OrganisationRolesPanel.tsx
+msgid "Description"
+msgstr "Descripción"
+
+#: src/components/roles/AccessReportPanel.tsx
+msgid "Direct membership"
+msgstr "Pertenencia directa"
+
+#: src/components/roles/RolesAndPermissions.tsx
+#: src/components/roles/AccessReportPanel.tsx
+msgid "Download CSV"
+msgstr "Descargar CSV"
+
+#: src/components/roles/OrganisationRolesPanel.tsx
+msgid "Edit"
+msgstr "Editar"
+
+#: src/components/roles/permissions.ts
+msgid "Edit projects"
+msgstr "Editar proyectos"
+
+#: src/components/roles/OrganisationRolesPanel.tsx
+msgid "Edit role"
+msgstr "Editar rol"
+
+#: src/components/roles/AccessSummary.tsx
+#: src/components/roles/AccessReportPanel.tsx
+msgid "Ends {ends}"
+msgstr "Termina el {ends}"
+
+#: src/components/roles/permissions.ts
+msgid "Export workspace data"
+msgstr "Exportar datos del espacio de trabajo"
+
+#: src/components/roles/permissions.ts
+#: src/components/roles/AccessSummary.tsx
+#: src/components/roles/AccessReportPanel.tsx
+#: src/components/roles/AccessFacts.tsx
+msgid "External"
+msgstr "Externo"
+
+#: src/components/roles/OrganisationRolesPanel.tsx
+msgid "Give its members another role first."
+msgstr "Primero asigna otro rol a sus miembros."
+
+#: src/components/roles/OrganisationRolesPanel.tsx
+msgid "Give someone a role on the workspace's members page."
+msgstr "Asigna un rol en la página de miembros del espacio de trabajo."
+
+#: src/components/roles/AccessReportPanel.tsx
+msgid "Given by {giver}"
+msgstr "Concedido por {giver}"
+
+#: src/components/roles/permissions.ts
+msgid "Handle account tasks"
+msgstr "Gestionar las tareas de la cuenta"
+
+#: src/components/roles/AccessReportPanel.tsx
+msgid "Invitation accepted {accepted}"
+msgstr "Invitación aceptada el {accepted}"
+
+#: src/components/roles/permissions.ts
+msgid "Invite members"
+msgstr "Invitar miembros"
+
+#: src/components/roles/AccessReportPanel.tsx
+msgid "Invited by {inviter}, accepted {accepted}"
+msgstr "Invitación de {inviter}, aceptada el {accepted}"
+
+#: src/components/roles/AccessReportPanel.tsx
+msgid "Last sign-in {date}"
+msgstr "Último inicio de sesión: {date}"
+
+#: src/components/roles/permissions.ts
+msgid "Make projects private"
+msgstr "Hacer privados los proyectos"
+
+#: src/components/roles/permissions.ts
+msgid "Make the workspace private"
+msgstr "Hacer privado el espacio de trabajo"
+
+#: src/components/roles/permissions.ts
+msgid "Manage billing details"
+msgstr "Gestionar los datos de facturación"
+
+#: src/components/roles/permissions.ts
+msgid "Manage members"
+msgstr "Gestionar miembros"
+
+#: src/components/roles/permissions.ts
+msgid "Manage organisation settings"
+msgstr "Gestionar la configuración de la organización"
+
+#: src/components/roles/permissions.ts
+msgid "Manage webhooks"
+msgstr "Gestionar webhooks"
+
+#: src/components/roles/permissions.ts
+msgid "Manage workspace settings"
+msgstr "Gestionar la configuración del espacio de trabajo"
+
+#: src/components/roles/permissions.ts
+msgid "Member"
+msgstr "Miembro"
+
+#: src/components/roles/permissions.ts
+msgid "Members and settings"
+msgstr "Miembros y configuración"
+
+#: src/components/roles/permissions.ts
+msgid "Move projects"
+msgstr "Mover proyectos"
+
+#: src/components/roles/OrganisationRolesPanel.tsx
+msgid "Name"
+msgstr "Nombre"
+
+#: src/components/roles/RoleMatrix.tsx
+msgid "Needs the {plan} plan"
+msgstr "Requiere el plan {plan}"
+
+#: src/components/roles/OrganisationRolesPanel.tsx
+#: src/components/roles/OrganisationRolesPanel.tsx
+msgid "New role"
+msgstr "Nuevo rol"
+
+#: src/components/roles/RoleMatrix.tsx
+msgid "No"
+msgstr "No"
+
+#: src/components/roles/AccessReportPanel.tsx
+msgid "No one matches that search."
+msgstr "Nadie coincide con esa búsqueda."
+
+#: src/components/roles/OrganisationRolesPanel.tsx
+#: src/components/roles/AccessSummary.tsx
+msgid "No roles of your own yet."
+msgstr "Aún no tienes roles propios."
+
+#: src/components/roles/permissions.ts
+msgid "Observer"
+msgstr "Observador"
+
+#: src/components/roles/permissions.ts
+msgid "Open projects"
+msgstr "Abrir proyectos"
+
+#: src/components/roles/permissions.ts
+msgid "Organisation account"
+msgstr "Cuenta de la organización"
+
+#: src/components/roles/AccessReportPanel.tsx
+msgid "Organisation membership"
+msgstr "Pertenencia a la organización"
+
+#: src/components/roles/AccessReportPanel.tsx
+msgid "Organisation role"
+msgstr "Rol en la organización"
+
+#: src/components/roles/permissions.ts
+msgid "Owner"
+msgstr "Propietario"
+
+#: src/components/roles/AccessFacts.tsx
+msgid "People"
+msgstr "Personas"
+
+#: src/components/roles/RoleMatrix.tsx
+msgid "Permission"
+msgstr "Permiso"
+
+#: src/components/roles/AccessReportPanel.tsx
+msgid "Person"
+msgstr "Persona"
+
+#: src/components/roles/OrganisationRolesPanel.tsx
+msgid "Private projects open only to admins, owners and the people they are shared with."
+msgstr "Los proyectos privados solo pueden abrirlos administradores, propietarios y las personas con quienes se comparten."
+
+#: src/components/roles/AccessReportPanel.tsx
+msgid "Project share"
+msgstr "Proyecto compartido"
+
+#: src/components/roles/permissions.ts
+msgid "Projects"
+msgstr "Proyectos"
+
+#: src/components/roles/permissions.ts
+msgid "Publish reports"
+msgstr "Publicar informes"
+
+#: src/components/roles/permissions.ts
+msgid "Read conversations"
+msgstr "Leer conversaciones"
+
+#: src/components/roles/permissions.ts
+msgid "Read reports"
+msgstr "Leer informes"
+
+#: src/components/roles/permissions.ts
+msgid "Request an upgrade"
+msgstr "Solicitar una mejora"
+
+#: src/components/roles/AccessReportPanel.tsx
+msgctxt "access role"
+msgid "Role"
+msgstr "Rol"
+
+#: src/components/roles/OrganisationRolesPanel.tsx
+msgid "Role deleted"
+msgstr "Rol eliminado"
+
+#: src/components/roles/OrganisationRolesPanel.tsx
+msgid "Role saved"
+msgstr "Rol guardado"
+
+#: src/components/roles/RolesAndPermissions.tsx
+msgid "Roles and permissions"
+msgstr "Roles y permisos"
+
+#: src/components/roles/OrganisationRolesPanel.tsx
+msgid "Save role"
+msgstr "Guardar rol"
+
+#: src/components/roles/AccessReportPanel.tsx
+#: src/components/roles/AccessReportPanel.tsx
+msgid "Search people, workspaces or projects"
+msgstr "Buscar personas, espacios de trabajo o proyectos"
+
+#: src/components/roles/permissions.ts
+msgid "See invoices"
+msgstr "Ver facturas"
+
+#: src/components/roles/permissions.ts
+msgid "See the organisation account"
+msgstr "Ver la cuenta de la organización"
+
+#: src/components/roles/permissions.ts
+msgid "See usage"
+msgstr "Ver el uso"
+
+#: src/components/roles/permissions.ts
+msgid "Share private projects"
+msgstr "Compartir proyectos privados"
+
+#: src/components/roles/AccessReportPanel.tsx
+msgid "Show more"
+msgstr "Mostrar más"
+
+#: src/components/roles/permissions.ts
+msgid "Sign agreements"
+msgstr "Firmar acuerdos"
+
+#: src/components/roles/AccessReportPanel.tsx
+#: src/components/roles/AccessReportPanel.tsx
+msgid "Since"
+msgstr "Desde"
+
+#: src/components/roles/OrganisationRolesPanel.tsx
+msgid "This role has permissions you don't have, so you can't change it."
+msgstr "Este rol tiene permisos que tú no tienes, así que no puedes cambiarlo."
+
+#: src/components/roles/AccessReportPanel.tsx
+msgid "Two-step verification off"
+msgstr "Verificación en dos pasos desactivada"
+
+#: src/components/roles/AccessReportPanel.tsx
+msgid "Two-step verification on"
+msgstr "Verificación en dos pasos activada"
+
+#: src/components/roles/permissions.ts
+msgid "Use chat"
+msgstr "Usar el chat"
+
+#: src/components/roles/permissions.ts
+msgid "Use your own logo"
+msgstr "Usar tu propio logo"
+
+#: src/components/roles/AccessReportPanel.tsx
+#: src/components/roles/AccessReportPanel.tsx
+msgid "Whole organisation"
+msgstr "Toda la organización"
+
+#: src/components/roles/AccessReportPanel.tsx
+msgid "Workspace and project"
+msgstr "Espacio de trabajo y proyecto"
+
+#: src/components/roles/AccessFacts.tsx
+msgid "Workspaces"
+msgstr "Espacios de trabajo"
+
+#: src/components/roles/RoleMatrix.tsx
+msgid "Yes"
+msgstr "Sí"
+
+#: src/components/roles/OrganisationRolesPanel.tsx
+msgid "You can only give permissions you have yourself."
+msgstr "Solo puedes dar permisos que tú tengas."
+
+#: src/components/roles/RoleMatrix.tsx
+#: src/components/roles/OrganisationRolesPanel.tsx
+#: src/components/roles/AccessSummary.tsx
+msgid "Your roles"
+msgstr "Tus roles"

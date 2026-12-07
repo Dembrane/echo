@@ -113,3 +113,55 @@ export function sseResponse(
     { ...opts.bounds, signal: c.req.raw.signal },
   );
 }
+
+/**
+ * Ends a streaming response once `stillAllowed` stops saying yes, whatever produces it: for
+ * an access check that every stream owes, including ones that are not events built here, so
+ * it adds no frames of its own. Errors count as no. Ending cancels the producer.
+ */
+export function recheckedResponse(
+  res: Response,
+  stillAllowed: () => Promise<boolean>,
+  opts: { everyMs?: number; signal?: AbortSignal } = {},
+): Response {
+  if (!res.body) return res;
+  const source = res.body.getReader();
+  let ended = false;
+  let timer: ReturnType<typeof setInterval> | undefined;
+  const end = () => {
+    if (ended) return false;
+    ended = true;
+    clearInterval(timer);
+    return true;
+  };
+  const body = new ReadableStream<Uint8Array>({
+    start(controller) {
+      const stop = () => {
+        if (!end()) return;
+        void source.cancel().catch(() => {});
+        controller.close();
+      };
+      if (opts.signal?.aborted) return stop();
+      opts.signal?.addEventListener("abort", stop, { once: true });
+      // On its own clock: a producer that never pauses is still asked on time.
+      timer = setInterval(async () => {
+        if (!(await stillAllowed().catch(() => false))) stop();
+      }, opts.everyMs ?? RECHECK_MS);
+    },
+    async pull(controller) {
+      try {
+        const { done, value } = await source.read();
+        if (ended) return;
+        if (!done) controller.enqueue(value);
+        else if (end()) controller.close();
+      } catch (err) {
+        if (end()) controller.error(err);
+      }
+    },
+    cancel(reason) {
+      end();
+      return source.cancel(reason);
+    },
+  });
+  return new Response(body, { status: res.status, headers: res.headers });
+}

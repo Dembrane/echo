@@ -14,6 +14,14 @@ const config: LinguiConfig = {
 				"<rootDir>/src/components/project/portal-editor/**",
 				"<rootDir>/src/components/project/brief/**",
 				"<rootDir>/src/components/project/advanced/**",
+				"<rootDir>/src/components/security/**",
+				"<rootDir>/src/components/roles/**",
+				"<rootDir>/src/components/deletion/**",
+				"<rootDir>/src/components/audit/**",
+				"<rootDir>/src/components/timeouts/**",
+				"<rootDir>/src/components/organisation/microsoft/**",
+				"<rootDir>/src/components/auth/microsoft/**",
+				"<rootDir>/src/components/risky/**",
 			],
 			include: ["src"],
 			path: "<rootDir>/src/locales/{locale}",
@@ -47,6 +55,52 @@ const config: LinguiConfig = {
 				"<rootDir>/src/components/project/advanced",
 			],
 			path: "<rootDir>/src/components/project/portal-editor/locales/{locale}",
+		},
+		{
+			// Organisation settings > Security and privacy: the page, its tabs and the
+			// overview's headings (src/components/security/i18n.ts).
+			include: ["<rootDir>/src/components/security"],
+			path: "<rootDir>/src/components/security/locales/{locale}",
+		},
+		{
+			// The roles screens' own catalog, loaded when Roles or the access report opens
+			// (src/components/roles/i18n.ts).
+			include: ["<rootDir>/src/components/roles"],
+			path: "<rootDir>/src/components/roles/locales/{locale}",
+		},
+		{
+			// Permanent deletion's own catalog: the "Deleted data" screens and the words of
+			// the delete dialogs (src/components/deletion/i18n.ts).
+			include: ["<rootDir>/src/components/deletion"],
+			path: "<rootDir>/src/components/deletion/locales/{locale}",
+		},
+		{
+			// The audit log's own catalog, loaded when the log shows
+			// (src/components/audit/i18n.ts).
+			include: ["<rootDir>/src/components/audit"],
+			path: "<rootDir>/src/components/audit/locales/{locale}",
+		},
+		{
+			// The time-outs an organisation sets, the ones that apply to a person and the
+			// warnings before one, loaded when signed in or when a section shows
+			// (src/components/timeouts/i18n.ts).
+			include: ["<rootDir>/src/components/timeouts"],
+			path: "<rootDir>/src/components/timeouts/locales/{locale}",
+		},
+		{
+			// Microsoft sign-in: organisation settings' card and what the log in pages add,
+			// loaded when either shows (src/components/organisation/microsoft/i18n.ts).
+			include: [
+				"<rootDir>/src/components/organisation/microsoft",
+				"<rootDir>/src/components/auth/microsoft",
+			],
+			path: "<rootDir>/src/components/organisation/microsoft/locales/{locale}",
+		},
+		{
+			// The dialog that guards risky actions, loaded when one opens
+			// (src/components/risky/i18n.ts).
+			include: ["<rootDir>/src/components/risky"],
+			path: "<rootDir>/src/components/risky/locales/{locale}",
 		},
 		{
 			// The friendly message for every error code, loaded with the first error a

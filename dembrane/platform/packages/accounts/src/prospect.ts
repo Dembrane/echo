@@ -1,4 +1,5 @@
 import { HELD_FOR_DEMO, heldForDemo } from "@dembrane/access";
+import { requiresOrgSignIn } from "@dembrane/auth";
 import { NotFoundError, newId, ValidationError, withoutTrailingSlashes } from "@dembrane/core";
 import { schema } from "@dembrane/db";
 import type { Signed } from "@dembrane/http";
@@ -57,8 +58,7 @@ export async function createAccount(
   opts: { password?: string; hold?: boolean } = {},
 ): Promise<CreateAccountResult> {
   const email = input.contact_email.trim().toLowerCase();
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))
-    throw new ValidationError("demo.contact_email_invalid");
+  if (!plausibleEmail(email)) throw new ValidationError("demo.contact_email_invalid");
   const now = d.now();
   const nowIso = now.toISOString();
   const pricing = input.pricing_configuration_reference
@@ -339,9 +339,21 @@ export async function ensureUser(
   return { userId, appUserId: (app as { id: string }).id, created };
 }
 
-/** Whether a sign-in code may go to this address (Better Auth's email OTP gate). */
-export function codeSignInGate(d: Pick<AccountsDeps, "db" | "now">) {
+/**
+ * Whether this address may come in: an account in good standing, a pending invitation or a
+ * document waiting for it. Microsoft sign-in asks this before it makes an account.
+ */
+export function invitationGate(d: Pick<AccountsDeps, "db" | "now">) {
   return (email: string) => store.mayReceiveCode(d.db, email, d.now());
+}
+
+/**
+ * Whether a sign-in code may go to this address (Better Auth's email OTP gate): never to
+ * one whose organisation requires Microsoft sign-in.
+ */
+export function codeSignInGate(d: Pick<AccountsDeps, "db" | "now">) {
+  const invited = invitationGate(d);
+  return async (email: string) => !(await requiresOrgSignIn(d.db, email)) && (await invited(email));
 }
 
 /**
@@ -423,4 +435,16 @@ export async function releaseHeldContacts(c: Conn, orgId: string, now: Date): Pr
     .where(
       and(eq(schema.directus_users.status, "draft"), inArray(schema.directus_users.id, members)),
     );
+}
+
+/** One @, no spaces, and a dot inside the domain: checked by hand, not by a backtracking pattern. */
+function plausibleEmail(email: string): boolean {
+  const [local, domain, ...more] = email.split("@");
+  return (
+    more.length === 0 &&
+    Boolean(local) &&
+    Boolean(domain) &&
+    !/\s/.test(email) &&
+    (domain as string).slice(1, -1).includes(".")
+  );
 }

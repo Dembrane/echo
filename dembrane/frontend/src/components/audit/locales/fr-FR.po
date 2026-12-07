@@ -1,0 +1,207 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-01 17:19+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: fr-FR\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Plural-Forms: \n"
+
+#: src/components/audit/AuditLogsCard.tsx
+#~ msgid "{0, plural, one {# entry from before {date} will be deleted for good.} other {# entries from before {date} will be deleted for good.}}"
+#~ msgstr ""
+
+#: src/components/audit/AuditLogsCard.tsx
+#~ msgid "{count} entries from before {date} will be deleted for good."
+#~ msgstr "{count} entrées antérieures au {date} seront définitivement supprimées."
+
+#: src/components/audit/AuditLogsCard.tsx
+msgid "{entries, plural, one {# entry from before {date} will be deleted for good.} other {# entries from before {date} will be deleted for good.}}"
+msgstr "{entries, plural, one {# entrée antérieure au {date} sera définitivement supprimée.} other {# entrées antérieures au {date} seront définitivement supprimées.}}"
+
+#: src/components/audit/AuditSummary.tsx
+#: src/components/audit/AuditLogsCard.tsx
+msgid "{n} months"
+msgstr "{n} mois"
+
+#: src/components/audit/AuditLogsCard.tsx
+#: src/components/audit/AuditLogsCard.tsx
+msgid "Action"
+msgstr "Action"
+
+#: src/components/audit/AuditLogsCard.tsx
+msgid "Agent"
+msgstr "Agent"
+
+#: src/components/audit/AuditLogsCard.tsx
+msgid "All actions"
+msgstr "Toutes les actions"
+
+#: src/components/audit/AuditLogsCard.tsx
+msgid "All projects"
+msgstr "Tous les projets"
+
+#: src/components/audit/AuditLogsCard.tsx
+msgid "All workspaces"
+msgstr "Tous les espaces de travail"
+
+#: src/components/audit/AuditLogsCard.tsx
+msgid "Audit log"
+msgstr "Journal d’audit"
+
+#: src/components/audit/AuditLogsCard.tsx
+msgid "Audit log exported to CSV"
+msgstr "Journal d’audit exporté en CSV"
+
+#: src/components/audit/AuditLogsCard.tsx
+msgid "Audit log exported to JSON"
+msgstr "Journal d’audit exporté en JSON"
+
+#: src/components/audit/AuditLogsCard.tsx
+msgid "dembrane staff"
+msgstr "Équipe dembrane"
+
+#: src/components/audit/AuditLogsCard.tsx
+msgid "Download as"
+msgstr "Download as"
+
+#: src/components/audit/AuditLogsCard.tsx
+msgid "Everyone"
+msgstr "Tout le monde"
+
+#: src/components/audit/AuditLogsCard.tsx
+msgid "Export"
+msgstr "Exporter"
+
+#: src/components/audit/format.ts
+msgid "Failed"
+msgstr "Échec"
+
+#: src/components/audit/AuditLogsCard.tsx
+msgid "Filters"
+msgstr "Filtres"
+
+#: src/components/audit/AuditLogsCard.tsx
+msgid "First day"
+msgstr "Premier jour"
+
+#: src/components/audit/AuditLogsCard.tsx
+msgid "IP address"
+msgstr "Adresse IP"
+
+#: src/components/audit/AuditSummary.tsx
+#: src/components/audit/AuditLogsCard.tsx
+msgid "Keep entries for"
+msgstr "Conserver les entrées pendant"
+
+#: src/components/audit/AuditLogsCard.tsx
+msgid "Last day"
+msgstr "Dernier jour"
+
+#: src/components/audit/AuditLogsCard.tsx
+msgid "Next"
+msgstr "Suivant"
+
+#: src/components/audit/AuditLogsCard.tsx
+msgid "No actions found"
+msgstr "Aucune action trouvée"
+
+#: src/components/audit/AuditLogsCard.tsx
+msgid "No entries match these filters."
+msgstr "Aucune entrée ne correspond à ces filtres."
+
+#: src/components/audit/AuditSummary.tsx
+#: src/components/audit/AuditLogsCard.tsx
+msgid "No results"
+msgstr "Aucun résultat"
+
+#: src/components/audit/AuditLogsCard.tsx
+msgid "Object"
+msgstr "Objet"
+
+#: src/components/audit/hold.ts
+msgid "On hold until {holdUntil}: entries are kept for {holdMonths} months."
+msgstr "Gel jusqu'au {holdUntil} : les entrées sont conservées {holdMonths} mois."
+
+#: src/components/audit/format.ts
+msgid "Participant"
+msgstr "Participant"
+
+#: src/components/audit/AuditLogsCard.tsx
+#: src/components/audit/AuditLogsCard.tsx
+msgid "Person"
+msgstr "Personne"
+
+#: src/components/audit/AuditLogsCard.tsx
+msgid "Previous"
+msgstr "Précédent"
+
+#: src/components/audit/AuditLogsCard.tsx
+msgid "Project"
+msgstr "Projet"
+
+#: src/components/audit/AuditLogsCard.tsx
+msgid "Refresh audit log"
+msgstr "Actualiser le journal d’audit"
+
+#: src/components/audit/format.ts
+msgid "Refused"
+msgstr "Refusé"
+
+#: src/components/audit/AuditLogsCard.tsx
+msgid "Result"
+msgstr "Résultat"
+
+#: src/components/audit/AuditLogsCard.tsx
+msgid "Rows per page"
+msgstr "Lignes par page"
+
+#: src/components/audit/AuditLogsCard.tsx
+msgid "Saved"
+msgstr "Enregistré"
+
+#: src/components/audit/AuditLogsCard.tsx
+msgid "Shorten to {shortening} months"
+msgstr "Réduire à {shortening} mois"
+
+#: src/components/audit/AuditLogsCard.tsx
+msgid "Shorten to {shortening} months?"
+msgstr "Réduire à {shortening} mois ?"
+
+#: src/components/audit/AuditLogsCard.tsx
+msgid "Show IP addresses"
+msgstr "Afficher les adresses IP"
+
+#: src/components/audit/AuditLogsCard.tsx
+msgid "Showing {displayFrom}–{displayTo}"
+msgstr "Affichage de {displayFrom} à {displayTo}"
+
+#: src/components/audit/format.ts
+msgid "Succeeded"
+msgstr "Réussi"
+
+#: src/components/audit/format.ts
+msgid "System"
+msgstr "Système"
+
+#: src/components/audit/AuditLogsCard.tsx
+msgid "Time"
+msgstr "Heure"
+
+#: src/components/audit/format.ts
+msgid "Unknown"
+msgstr "Inconnu"
+
+#: src/components/audit/AuditLogsCard.tsx
+msgid "What people in this organisation did in dembrane."
+msgstr "Ce que les personnes de cette organisation ont fait dans dembrane."
+
+#: src/components/audit/AuditLogsCard.tsx
+msgid "Workspace"
+msgstr "Espace de travail"

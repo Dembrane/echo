@@ -1,4 +1,4 @@
-import type { Env } from "@dembrane/http";
+import { type Env, riskGuard } from "@dembrane/http";
 import { p } from "@dembrane/legacy-shape";
 import { Hono } from "hono";
 import type { TenancyDeps } from "../deps";
@@ -9,6 +9,7 @@ import {
   CreateOrg,
   InviteToOrg,
   PendingInvitesQuery,
+  SessionPolicyBody,
   UpdateOrg,
   UsageQuery,
 } from "./models";
@@ -65,5 +66,12 @@ export function orgRoutes(deps: TenancyDeps) {
       return c.json(await svc.usage(who, id(c), query.month_offset));
     })
     .get(`${org}/projects`, async (c) => c.json(await svc.projects(h.user(c), id(c))))
+    .get(`${org}/session-policy`, async (c) => c.json(await svc.sessionPolicy(h.user(c), id(c))))
+    .put(`${org}/session-policy`, async (c) => {
+      const who = h.user(c);
+      const { body } = await p.validate(c.req, { body: SessionPolicyBody });
+      const guard = await riskGuard(c, deps.dashboardUrl);
+      return c.json(await svc.setSessionPolicy(who, id(c), body.data, guard));
+    })
     .get(`${org}/referral-ledger`, async (c) => c.json(await svc.referralLedger(h.user(c), id(c))));
 }

@@ -114,6 +114,11 @@ msgid "error.report.already_generating"
 msgstr "Zpráva pro tento projekt se už vytváří. Počkejte na dokončení a zkuste to znovu."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts
+msgid "error.role.name_taken"
+msgstr "Role s tímto názvem už existuje. Zvolte jiný název."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent_access.ts
 msgid "error.agent_access.risk_not_accepted"
 msgstr "Pro připojení agenta potvrďte upozornění na datová rizika."
@@ -159,6 +164,11 @@ msgid "error.offer.no_charge_invoiced"
 msgstr "Nabídka zdarma nemá plán fakturace ani plátce."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.domain_claimed"
+msgstr "Tuto doménu již ověřila jiná organizace. Pokud patří vám, kontaktujte podporu."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts
 msgid "error.workspace.admin_joins_directly"
 msgstr "Jako správce organizace se můžete k tomuto pracovnímu prostoru připojit přímo, bez žádosti."
@@ -187,6 +197,11 @@ msgstr "Plátna nejsou pro tento projekt zapnutá."
 #: src/lib/errors/messages/field.ts
 msgid "error.field.invalid"
 msgstr "Zkontrolujte toto pole a zkuste to znovu."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts
+msgid "error.destruction.filter_required"
+msgstr "Vyberte alespoň projekt, štítek nebo datum."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts
@@ -229,6 +244,11 @@ msgid "error.analysis.feature_disabled"
 msgstr "Úprava výsledků zde není dostupná."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.domain_invalid"
+msgstr "Zadejte doménu ve tvaru např. example.org."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/project.ts
 msgid "error.project.privacy_policy_invalid_url"
 msgstr "Zadejte odkaz na zásady ochrany osobních údajů začínající na http:// nebo https://."
@@ -242,6 +262,11 @@ msgstr "Zadejte platné datum."
 #: src/lib/errors/messages/field.ts
 msgid "error.field.invalid_email"
 msgstr "Zadejte platnou e-mailovou adresu."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.expiry_invalid"
+msgstr "Zadejte platné datum vypršení platnosti."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/webhook.ts
@@ -259,9 +284,19 @@ msgid "error.document.field_text_invalid"
 msgstr "Zadejte text pro pole {label}."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.secret_required"
+msgstr "Zadejte hodnotu tajného klíče klienta (client secret)."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/project.ts
 msgid "error.project.share_needs_private"
 msgstr "Tento projekt už vidí všichni v pracovním prostoru. Chcete-li ho sdílet jen s konkrétními lidmi, nastavte ho nejprve jako soukromý."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts
+msgid "error.role.not_for_externals"
+msgstr "Externisté nemohou mít roli, která spravuje pracovní prostor nebo jeho fakturaci."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/request.ts
@@ -284,9 +319,39 @@ msgid "error.access.not_onboarded"
 msgstr "Chcete-li pokračovat, dokončete nastavení svého účtu."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.setup_not_started"
+msgstr "Nejprve přidejte svou e-mailovou doménu."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.not_configured"
+msgstr "Nejprve uložte připojení k Microsoftu."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.enforce_needs_test"
+msgstr "Nejprve si přihlášení sami vyzkoušejte."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.setup_not_ready"
+msgstr "Nejprve ověřte doménu a uložte údaje o aplikaci."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.enforce_needs_domain"
+msgstr "Nejprve ověřte doménu."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts
 msgid "error.offer.invoice_part_share"
 msgstr "Dejte splátce {part} podíl větší než nula."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts
+msgid "error.role.name_required"
+msgstr "Pojmenujte roli."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/organisation.ts
@@ -329,6 +394,26 @@ msgid "error.conversation.no_summary"
 msgstr "Nejprve vytvořte shrnutí tohoto rozhovoru a pak to zkuste znovu."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts
+msgid "error.role.in_use"
+msgstr "Tuto roli ještě mají někteří členové. Nejprve jim přidělte jinou a pak ji smažte."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.microsoft_unreachable"
+msgstr "Microsoft neodpověděl. Zkuste to znovu za pár minut."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.tenant_not_found"
+msgstr "Microsoft toto ID tenanta nezná. Zkontrolujte ID adresáře (tenanta)."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.secret_refused"
+msgstr "Microsoft tento tajný klíč odmítl. Zkopírujte hodnotu tajného klíče (Value), nikoli ID tajného klíče (Secret ID)."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts
 msgid "error.offer.no_charge_total"
 msgstr "Zdarma znamená celkem nula. Nastavte ceny na 0, nebo zvolte jiný způsob fakturace."
@@ -344,14 +429,29 @@ msgid "error.portal.ai_unavailable"
 msgstr "Právě teď není k dispozici."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts
+msgid "error.destruction.statement_not_ready"
+msgstr "Z této dávky zatím nebylo nic trvale smazáno."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/invite.ts
 msgid "error.invite.observer_internal_workspace"
 msgstr "Pozorovatelé se mohou připojit pouze k pracovním prostorům pro externí klienty. Vyberte jinou roli."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts
+msgid "error.role.not_for_observers"
+msgstr "Pozorovatelům zůstává role pozorovatele. Chcete-li jim dát větší přístup, odeberte je a pozvěte znovu."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/webhook.ts
 msgid "error.webhook.invalid_event"
 msgstr "Jedna z vybraných událostí není dostupná. Vyberte události znovu."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts
+msgid "error.role.unknown_permission"
+msgstr "Jedno z těchto oprávnění už neexistuje. Obnovte stránku a zkuste to znovu."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/template.ts
@@ -524,6 +624,16 @@ msgid "error.map.selection_not_in_map"
 msgstr "Část vašeho výběru už na mapě není. Načtěte mapu znovu a proveďte výběr."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts
+msgid "error.destruction.disabled"
+msgstr "Trvalé mazání zatím není zapnuté."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.tenant_id_personal"
+msgstr "Osobní účty Microsoft nelze použít. Zadejte ID adresáře (tenanta) vaší organizace."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/webhook.ts
 msgid "error.webhook.invalid_status"
 msgstr "Vyberte pro tento webhook stav: publikováno, koncept nebo archivováno."
@@ -547,6 +657,11 @@ msgstr "Vyberte datum ukončení v budoucnosti."
 #: src/lib/errors/messages/canvas.ts
 msgid "error.canvas.expiry_too_far"
 msgstr "Vyberte datum ukončení během následujících 7 dnů."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts
+msgid "error.role.permissions_required"
+msgstr "Vyberte alespoň jedno oprávnění."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/project.ts
@@ -584,6 +699,11 @@ msgid "error.project.move_context_mismatch"
 msgstr "Projekty lze přesouvat pouze mezi pracovními prostory se stejným plátcem a vlastníkem dat. Vyberte jiný pracovní prostor."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.domain_public"
+msgstr "Veřejné e-mailové služby nelze použít. Zadejte vlastní doménu."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/template.ts
 msgid "error.template.quick_access_too_many"
 msgstr "Rychlý přístup pojme maximálně {max} šablon. Nejprve jednu odeberte."
@@ -592,6 +712,11 @@ msgstr "Rychlý přístup pojme maximálně {max} šablon. Nejprve jednu odebert
 #: src/lib/errors/messages/popcorn.ts
 msgid "error.popcorn.branding_tier"
 msgstr "Odstranění značky dembrane je součástí tarifu Changemaker. Pro využití této možnosti přejděte na vyšší tarif."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts
+msgid "error.destruction.parent_deleted"
+msgstr "Nejprve vraťte projekt."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts
@@ -637,6 +762,11 @@ msgstr "Některé zadané údaje nelze na plátně použít. Zkontrolujte je a z
 #: src/lib/errors/messages/analysis.ts
 msgid "error.analysis.invalid_request"
 msgstr "Některé ze zadaných údajů nelze použít. Zkontrolujte je a zkuste to znovu."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts
+msgid "error.role.missing_prerequisite"
+msgstr "Některá oprávnění vyžadují další, která nemáte zaškrtnutá. Zaškrtněte je také a uložte znovu."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/workspace.ts
@@ -699,6 +829,21 @@ msgid "error.report.schedule_invalid"
 msgstr "Toto datum a čas se nepodařilo načíst. Zvolte čas znovu."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.domain_not_found"
+msgstr "Tato doména již byla odebrána."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.client_id_invalid"
+msgstr "Toto není ID klienta. Zkopírujte ID aplikace (klienta) z registrace aplikace."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.tenant_id_invalid"
+msgstr "Toto není ID tenanta. Zkopírujte ID adresáře (tenanta) z registrace aplikace."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/account.ts
 msgid "error.account.credentials_invalid"
 msgstr "Toto heslo není správné. Zkontrolujte ho a zkuste to znovu."
@@ -717,6 +862,11 @@ msgstr "Tato role zde není k dispozici. Vyberte jednu ze seznamu."
 #: src/lib/errors/messages/rate_limit.ts
 msgid "error.rate_limit.exceeded"
 msgstr "Příliš mnoho požadavků za krátký čas. Chvíli počkejte a zkuste to znovu."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.secret_expired"
+msgstr "Platnost tajného klíče klienta vypršela. Přidejte nový tajný klíč."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/document.ts
@@ -784,6 +934,16 @@ msgid "error.billing.invoice_pdf_missing"
 msgstr "PDF této faktury ještě není připraveno. Zkuste to za chvíli znovu."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts
+msgid "error.destruction.selection_changed"
+msgstr "Výběr nyní obsahuje {count, plural, one {# rozhovor} few {# rozhovory} many {# rozhovoru} other {# rozhovorů}}. Zkontrolujte číslo a zadejte ho znovu."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts
+msgid "error.destruction.window_closed"
+msgstr "Doba na vrácení této položky uplynula."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts
 msgid "error.offer.zero_total"
 msgstr "Celkem je nula. Pro nabídku zdarma zvolte Zdarma v části Jak fakturujeme."
@@ -847,6 +1007,11 @@ msgstr "Tato aktivita už není součástí prezentace. Obnovte stránku."
 #: src/lib/errors/messages/announcement.ts
 msgid "error.announcement.not_found"
 msgstr "Toto oznámení již není k dispozici."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.app_not_in_tenant"
+msgstr "Tato aplikace není v tenantu {tenant}. Zaregistrujte ji tam, nebo změňte ID adresáře (tenanta)."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/canvas.ts
@@ -1034,6 +1199,11 @@ msgid "error.request.too_large"
 msgstr "Tato položka je k odeslání příliš velká. Zkuste něco menšího."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts
+msgid "error.destruction.in_progress"
+msgstr "Tato položka se trvale maže a už ji nelze vrátit."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/analysis.ts
 msgid "error.analysis.read_only_type"
 msgstr "Tento typ výsledku nelze upravovat."
@@ -1052,6 +1222,11 @@ msgstr "Tento odkaz ještě není otevřený. Organizátor ho stále nastavuje. 
 #: src/lib/errors/messages/workspace.ts
 msgid "error.workspace.logo_url_too_long"
 msgstr "Tento odkaz na logo je příliš dlouhý. Použijte kratší odkaz."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/auth.ts
+msgid "error.auth.sign_in_again"
+msgstr "K tomu je potřeba přihlášení z posledních 10 minut."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/billing.ts
@@ -1087,6 +1262,11 @@ msgstr "Heslo není dostatečně silné. Zkuste delší heslo a zkombinujte pís
 #: src/lib/errors/messages/invite.ts
 msgid "error.invite.outsider_is_admin"
 msgstr "Tato osoba má ve vaší organizaci roli správce, vlastníka nebo fakturace, takže se nemůže připojit jako externí spolupracovník. Nejprve změňte její roli."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/member.ts
+msgid "error.member.beyond_own_permissions"
+msgstr "Tento člověk má oprávnění, která nemáte, a proto jeho přístup nemůžete změnit."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/invite.ts
@@ -1194,9 +1374,24 @@ msgid "error.report.not_scheduled"
 msgstr "Tato zpráva není naplánována, takže není co předčasně zveřejnit."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts
+msgid "error.role.permission_not_held"
+msgstr "Tato role má oprávnění, která sami nemáte."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/role.ts
+msgid "error.role.not_found"
+msgstr "Tato role už neexistuje. Obnovte stránku a zobrazí se seznam."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/project.ts
 msgid "error.project.events_dembrane_only"
 msgstr "Toto nastavení je určeno pouze pro interní účty dembrane."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.setup_link_closed"
+msgstr "Tento odkaz pro nastavení již nefunguje"
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/verify.ts
@@ -1472,6 +1667,11 @@ msgstr "Tento chat se nepodařilo najít. Možná byl smazán."
 #: src/lib/errors/messages/conversation.ts
 msgid "error.conversation.not_found"
 msgstr "Tento rozhovor se nepodařilo najít. Možná byl smazán."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/destruction.ts
+msgid "error.destruction.not_found"
+msgstr "Smazanou položku jsme nenašli. Načtěte stránku znovu."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/document.ts
@@ -1779,6 +1979,11 @@ msgid "error.template.read_only_collaborator"
 msgstr "Tento pracovní prostor si můžete prohlížet, ale nemůžete do něj přidávat šablony. Požádejte správce pracovního prostoru o přístup k úpravám."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/project.ts
+msgid "error.project.move_beyond_role"
+msgstr "Tento projekt tam přesunout nemůžete: získali byste k němu víc oprávnění, než vám tady dává vaše role."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/member.ts
 msgid "error.member.role_above_own"
 msgstr "Nemůžete nikomu udělit vyšší roli, než máte sami."
@@ -1824,6 +2029,11 @@ msgid "error.access.forbidden"
 msgstr "K této akci nemáte oprávnění."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.domain_limit"
+msgstr "Přidali jste maximální možný počet domén. Pokud jich potřebujete více, kontaktujte podporu."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/verify.ts
 msgid "error.verify.no_new_feedback"
 msgstr "Zatím jste nepřidali nic nového. Popište, co byste změnili, a zkuste to znovu."
@@ -1859,6 +2069,11 @@ msgid "error.workspace.removed_from"
 msgstr "Byli jste odebráni z tohoto pracovního prostoru. Požádejte správce pracovního prostoru o opětovné pozvání."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/session.ts
+msgid "error.session.timed_out"
+msgstr "Byli jste odhlášeni po vypršení časového limitu. Pro pokračování se přihlaste."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/access.ts
 msgid "error.access.support_session_limited"
 msgstr "Jste tu kvůli podpoře, takže tohle zůstává na správcích pracovního prostoru."
@@ -1882,6 +2097,11 @@ msgstr "Váš soubor dorazil, ale nepodařilo se nám ho uložit. Zkuste to znov
 #: src/lib/errors/messages/organisation.ts
 msgid "error.organisation.no_billing_account"
 msgstr "Vaše organizace nemá nastavenou fakturaci, takže zatím nemůžete přidat pracovní prostor. Kontaktujte podporu a my to vyřešíme."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts
+msgid "error.sso.required"
+msgstr "Vaše organizace se přihlašuje přes Microsoft."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/organisation.ts

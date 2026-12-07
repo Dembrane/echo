@@ -75,6 +75,8 @@ const N_PROBLEM = n("d6", 2);
 const N_OTHER = n("d6", 3);
 const N_BOB_PROBLEM = n("d6", 4);
 
+const DASHBOARD = "http://dashboard.test";
+
 const logger = createLogger(
   { service: "t", release: "r", env: "test", level: "error" },
   new Writable({ write: (_c, _e, cb) => cb() }),
@@ -91,7 +93,7 @@ run("data subject export and erasure against Postgres", () => {
   const call = (path: string, body: unknown) =>
     app.request(path, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { "content-type": "application/json", origin: DASHBOARD },
       body: JSON.stringify(body),
     });
 
@@ -112,6 +114,8 @@ run("data subject export and erasure against Postgres", () => {
     app.use(async (c, next) => {
       c.set("principal", as);
       c.set("requestId", "req-1");
+      // Erasing asks for a sign-in made just now; apps/api's guard tests cover the refusals.
+      c.set("session", { createdAt: new Date(), authenticatedAt: null } as never);
       await next();
     });
     app.route(
@@ -123,6 +127,7 @@ run("data subject export and erasure against Postgres", () => {
         audio,
         audioKeyOf: (path) => path.replace("https://audio.test/bucket/", ""),
         logger,
+        config: { http: { dashboardUrl: DASHBOARD } },
       }),
     );
     app.onError((err, c) =>

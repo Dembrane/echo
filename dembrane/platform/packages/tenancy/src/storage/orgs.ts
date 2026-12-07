@@ -1,4 +1,4 @@
-import { schema } from "@dembrane/db";
+import { schema, standingRole } from "@dembrane/db";
 import {
   and,
   asc,
@@ -20,6 +20,7 @@ import { notSample } from "./usage";
 const {
   org,
   org_membership,
+  org_session_policy,
   workspace,
   workspace_membership,
   project,
@@ -33,6 +34,40 @@ export async function insertOrg(db: Conn, row: typeof org.$inferInsert) {
 
 export async function updateOrg(db: Conn, id: string, patch: Partial<typeof org.$inferInsert>) {
   await db.update(org).set(patch).where(eq(org.id, id));
+}
+
+export async function orgSessionPolicy(db: Conn, orgId: string) {
+  const [row] = await db
+    .select()
+    .from(org_session_policy)
+    .where(eq(org_session_policy.org_id, orgId))
+    .limit(1);
+  return row ?? null;
+}
+
+/**
+ * The limits, held until the transaction ends, so a change is compared with what it replaces.
+ * A row is made first: there is nothing to hold without one.
+ */
+export async function lockOrgSessionPolicy(db: Conn, orgId: string) {
+  await db.insert(org_session_policy).values({ org_id: orgId }).onConflictDoNothing();
+  const [row] = await db
+    .select()
+    .from(org_session_policy)
+    .where(eq(org_session_policy.org_id, orgId))
+    .for("update");
+  return row as typeof org_session_policy.$inferSelect;
+}
+
+export async function saveOrgSessionPolicy(
+  db: Conn,
+  orgId: string,
+  values: Omit<typeof org_session_policy.$inferInsert, "org_id">,
+) {
+  await db
+    .insert(org_session_policy)
+    .values({ org_id: orgId, ...values })
+    .onConflictDoUpdate({ target: org_session_policy.org_id, set: values });
 }
 
 /** Opens every project still behind the pre-share gate in an org, once its name is confirmed. */
@@ -73,7 +108,7 @@ export async function countExternals(db: Conn, orgId: string) {
       and(
         eq(workspace.org_id, orgId),
         isNull(workspace.deleted_at),
-        eq(workspace_membership.role, "external"),
+        eq(standingRole, "external"),
         isNull(workspace_membership.deleted_at),
         sql`not exists (select 1 from "org_membership" om where om.org_id = ${orgId} and om.user_id = "workspace_membership"."user_id" and om.deleted_at is null)`,
       ),
@@ -182,7 +217,7 @@ export async function partnerOrgNamesExternalOf(db: Conn, userId: string): Promi
     .where(
       and(
         eq(workspace_membership.user_id, userId),
-        eq(workspace_membership.role, "external"),
+        eq(standingRole, "external"),
         isNull(workspace_membership.deleted_at),
         eq(org.is_partner, true),
       ),
@@ -216,7 +251,7 @@ export async function softDeleteMembershipsInOrg(
         isNull(workspace.deleted_at),
         eq(workspace_membership.user_id, userId),
         isNull(workspace_membership.deleted_at),
-        roles ? inArray(workspace_membership.role, [...roles]) : undefined,
+        roles ? inArray(standingRole, [...roles]) : undefined,
       ),
     )
     .orderBy(asc(workspace_membership.id));

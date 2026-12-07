@@ -44,6 +44,10 @@
             "path": "users/host/troubleshooting-transcripts-and-summaries.md"
           },
           {
+            "path": "users/host/deleted-data.md",
+            "title": "Deleted data"
+          },
+          {
             "path": "users/host/chat-and-ask.md",
             "title": "Chat & Ask"
           },
@@ -60,6 +64,9 @@
           },
           {
             "path": "users/host/tiers-billing-and-usage.md"
+          },
+          {
+            "path": "users/host/sign-in-with-microsoft.md"
           },
           {
             "path": "users/host/account-and-settings.md"

@@ -1,0 +1,142 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-01 14:06+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: nl-NL\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Plural-Forms: \n"
+
+#: src/components/timeouts/sessionDuration.ts
+msgid "{days, plural, one {# day} other {# days}}"
+msgstr "{days, plural, one {# dag} other {# dagen}}"
+
+#: src/components/timeouts/sessionDuration.ts
+msgid "{hours, plural, one {# hour} other {# hours}}"
+msgstr "{hours, plural, one {# uur} other {# uur}}"
+
+#: src/components/timeouts/sessionDuration.ts
+msgid "{minutes, plural, one {# minute} other {# minutes}}"
+msgstr "{minutes, plural, one {# minuut} other {# minuten}}"
+
+#: src/components/timeouts/SessionPolicySettings.tsx
+msgid "Anyone already past a new limit is signed out at once, including you."
+msgstr "Wie al over een nieuwe limiet heen is, wordt meteen uitgelogd, jij ook."
+
+#: src/components/timeouts/SessionPolicySettings.tsx
+msgid "Applies to everyone in this organisation and its workspaces, also when they work in another organisation. The strictest limit applies."
+msgstr "Geldt voor iedereen in deze organisatie en haar werkruimtes, ook als ze in een andere organisatie werken. De strengste limiet geldt."
+
+#: src/components/timeouts/SessionPolicySettings.tsx
+msgid "Everyone in this organisation and its workspaces stays logged in longer."
+msgstr "Iedereen in deze organisatie en haar werkruimtes blijft langer ingelogd."
+
+#: src/components/timeouts/SessionPolicySettings.tsx
+msgid "Everyone in this organisation and its workspaces stays logged in until they log out."
+msgstr "Iedereen in deze organisatie en haar werkruimtes blijft ingelogd tot ze uitloggen."
+
+#: src/components/timeouts/SessionPolicySettings.tsx
+#: src/components/timeouts/SessionPolicyRows.tsx
+msgid "Idle timeout"
+msgstr "Time-out bij inactiviteit"
+
+#: src/components/timeouts/SessionPolicySettings.tsx
+msgid "Lengthen the session timeout?"
+msgstr "Sessietime-out verlengen?"
+
+#: src/components/timeouts/SessionPolicySettings.tsx
+#: src/components/timeouts/SessionPolicyRows.tsx
+#~ msgid "Longest time signed in"
+#~ msgstr "Langste tijd ingelogd"
+
+#: src/components/timeouts/SessionPolicySettings.tsx
+#: src/components/timeouts/SessionPolicyRows.tsx
+msgid "Maximum session length"
+msgstr "Maximale sessieduur"
+
+#: src/components/timeouts/SessionPolicySettings.tsx
+#: src/components/timeouts/SessionPolicyRows.tsx
+msgid "Off"
+msgstr "Uit"
+
+#: src/components/timeouts/SessionTimeoutWarnings.tsx
+msgid "OK"
+msgstr "OK"
+
+#: src/components/timeouts/SessionPolicySettings.tsx
+#: src/components/timeouts/SessionPolicySettings.tsx
+msgid "Save"
+msgstr "Opslaan"
+
+#: src/components/timeouts/SessionPolicySettings.tsx
+msgid "Saved"
+msgstr "Opgeslagen"
+
+#: src/components/timeouts/SessionPolicySettings.tsx
+#: src/components/timeouts/SessionLimits.tsx
+msgid "Session timeout"
+msgstr "Sessietime-out"
+
+#: src/components/timeouts/SessionLimits.tsx
+msgid "Set by {orgName}."
+msgstr "Ingesteld door {orgName}."
+
+#: src/components/timeouts/SessionLimits.tsx
+msgid "Set by your organisations. The strictest limit applies."
+msgstr "Ingesteld door je organisaties. De strengste limiet geldt."
+
+#: src/components/timeouts/SessionPolicySettings.tsx
+#: src/components/timeouts/SessionPolicyRows.tsx
+#~ msgid "Sign out after inactivity"
+#~ msgstr "Uitloggen na inactiviteit"
+
+#: src/components/timeouts/SessionLimits.tsx
+msgid "Signed out {absolute} after logging in."
+msgstr "Uitgelogd {absolute} na het inloggen."
+
+#: src/components/timeouts/SessionLimits.tsx
+msgid "Signed out after {idle} without activity."
+msgstr "Uitgelogd na {idle} zonder activiteit."
+
+#: src/components/timeouts/SessionTimeoutWarnings.tsx
+msgid "Stay signed in"
+msgstr "Ingelogd blijven"
+
+#: src/components/timeouts/SessionTimeoutWarnings.tsx
+msgid "Still there?"
+msgstr "Ben je er nog?"
+
+#: src/components/timeouts/SessionPolicySettings.tsx
+#: src/components/timeouts/SessionLimits.tsx
+#~ msgid "Time-outs"
+#~ msgstr "Time-outs"
+
+#: src/components/timeouts/SessionPolicySettings.tsx
+msgid "Turn off the session timeout?"
+msgstr "Sessietime-out uitzetten?"
+
+#: src/components/timeouts/SessionTimeoutNotice.tsx
+msgid "You were signed out because there was no activity."
+msgstr "Je bent uitgelogd omdat er geen activiteit was."
+
+#: src/components/timeouts/SessionTimeoutNotice.tsx
+msgid "You were signed out because your session reached its time limit."
+msgstr "Je bent uitgelogd omdat je sessie de tijdslimiet heeft bereikt."
+
+#: src/components/timeouts/SessionTimeoutWarnings.tsx
+msgid "You will be signed out in {left} without activity."
+msgstr "Zonder activiteit word je over {left} uitgelogd."
+
+#: src/components/timeouts/SessionTimeoutWarnings.tsx
+msgid "You will be signed out soon"
+msgstr "Je wordt zo uitgelogd"
+
+#: src/components/timeouts/SessionTimeoutWarnings.tsx
+msgid "Your session ends in {left}. Save your work."
+msgstr "Je sessie stopt over {left}. Sla je werk op."

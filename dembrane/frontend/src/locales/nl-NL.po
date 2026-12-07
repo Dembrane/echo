@@ -372,7 +372,7 @@ msgstr "{0} / plek × {1}. Wordt na deze periode niet meer in rekening gebracht.
 msgid "{0} accounts, {1} workspaces, {2} active"
 msgstr "{0} accounts, {1} werkruimtes, {2} actief"
 
-#. placeholder {0}: displayRole(reached[0].role as string)
+#. placeholder {0}: reached[0].label
 #: src/routes/organisation/OrganisationRoute.tsx
 msgid "{0} across all"
 msgstr "{0} over alles"
@@ -911,6 +911,10 @@ msgstr "{quotes, plural, one {# citaat uit {name}} other {# citaten uit {name}}}
 msgid "{quotes, plural, one {# quote} other {# quotes}}"
 msgstr "{quotes, plural, one {# citaat} other {# citaten}}"
 
+#: src/routes/organisation/OrganisationRoute.tsx
+msgid "{r} on {n}"
+msgstr "{r} in {n}"
+
 #: src/components/report/ReportRenderer.tsx
 msgid "{readingNow} reading now"
 msgstr "{readingNow} leest nu"
@@ -1296,6 +1300,7 @@ msgstr "een werkruimte"
 #: src/features/support/staff/copyContext.ts
 #: src/features/support/staff/TicketPanes.tsx
 #: src/features/sidebar/views/project/ProjectPortalView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 msgid "About"
 msgstr "Over"
 
@@ -1363,6 +1368,8 @@ msgstr "Voorwaarden geaccepteerd"
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx
 #: src/routes/project/CreateProjectRoute.tsx
 #: src/features/sidebar/views/project/ProjectSettingsView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/project/ProjectUsageAndSharing.tsx
 msgid "Access"
 msgstr "Toegang"
@@ -1390,6 +1397,11 @@ msgstr "Toegangsgeschiedenis"
 #: src/components/workspace/SupportAccessSection.tsx
 msgid "Access offered on a support ticket for 24 hours"
 msgstr "Toegang aangeboden via een supportticket voor 24 uur"
+
+#: src/features/sidebar/views/org/OrgSecurityView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+msgid "Access report"
+msgstr "Toegangsrapport"
 
 #: src/components/workspace/SupportAccessSection.tsx
 msgid "Access request approved"
@@ -1426,6 +1438,7 @@ msgstr "Account"
 #: src/routes/settings/UserSettingsRoute.tsx
 #: src/features/sidebar/views/user/UserSettingsView.tsx
 #: src/features/sidebar/hooks/useSearchHits.ts
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 msgid "Account & security"
 msgstr "Account en beveiliging"
 
@@ -1463,6 +1476,10 @@ msgstr "Account overgezet naar facturatie via dembrane."
 msgid "Account set to managed."
 msgstr "Account op beheerd gezet."
 
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+msgid "Accounts"
+msgstr "Accounts"
+
 #: src/routes/admin/AiCostsPanel.tsx
 msgid "Accounts and providers"
 msgstr "Accounts en providers"
@@ -1476,8 +1493,8 @@ msgid "Accounts with AI calls"
 msgstr "Accounts met AI-aanroepen"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Action by"
-msgstr "Actie door"
+#~ msgid "Action by"
+#~ msgstr "Actie door"
 
 #: src/features/sidebar/views/InboxView.tsx
 #: src/components/inbox/Inbox.tsx
@@ -1485,8 +1502,8 @@ msgid "Action needed"
 msgstr "Actie nodig"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Action on"
-msgstr "Actie op"
+#~ msgid "Action on"
+#~ msgstr "Actie op"
 
 #: src/components/project/ProjectDangerZone.tsx
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
@@ -1801,6 +1818,7 @@ msgid "Admin"
 msgstr "Beheerder"
 
 #: src/features/sidebar/views/user/UserHomeView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 msgid "Admin dashboard"
 msgstr "Beheerdersdashboard"
 
@@ -1823,6 +1841,7 @@ msgid "Admins can reach every workspace in this organisation. Members and extern
 msgstr "Beheerders hebben toegang tot elke werkruimte in deze organisatie. Leden en externen zien alleen de werkruimtes waartoe ze toegang hebben gekregen."
 
 #: src/features/sidebar/views/project/ProjectSettingsView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
 msgid "Advanced"
 msgstr "Geavanceerd"
@@ -1901,6 +1920,7 @@ msgid "AI budget used up"
 msgstr "AI-budget is op"
 
 #: src/routes/admin/AiCostsPanel.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 msgid "AI costs"
 msgstr "AI-kosten"
 
@@ -1941,12 +1961,12 @@ msgid "All {total} texts translated into {language}"
 msgstr "Alle {total} teksten vertaald naar het {language}"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "All actions"
-msgstr "Alle acties"
+#~ msgid "All actions"
+#~ msgstr "Alle acties"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "All collections"
-msgstr "Alle collecties"
+#~ msgid "All collections"
+#~ msgstr "Alle collecties"
 
 #: src/components/results/curate/ArgumentsTab.tsx
 #: src/components/conversation/ConversationLinks.tsx
@@ -2332,6 +2352,7 @@ msgstr "Wil je nog iets toevoegen"
 #: src/routes/project/present/PresentRoute.tsx
 #: src/features/sidebar/views/user/UserSettingsView.tsx
 #: src/features/sidebar/hooks/useSearchHits.ts
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 msgid "Appearance"
 msgstr "Weergave"
 
@@ -2410,12 +2431,12 @@ msgid "Are you sure you want to delete this chat? This action cannot be undone."
 msgstr "Weet je zeker dat je deze chat wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt."
 
 #: src/components/conversation/ConversationDangerZone.tsx
-msgid "Are you sure you want to delete this conversation? This action cannot be undone."
-msgstr "Weet je zeker dat je dit gesprek wilt verwijderen? Dit kan niet ongedaan worden gemaakt."
+#~ msgid "Are you sure you want to delete this conversation? This action cannot be undone."
+#~ msgstr "Weet je zeker dat je dit gesprek wilt verwijderen? Dit kan niet ongedaan worden gemaakt."
 
 #: src/components/project/ProjectDangerZone.tsx
-msgid "Are you sure you want to delete this project? This action cannot be undone."
-msgstr "Weet je zeker dat je dit project wilt verwijderen? Dit kan niet ongedaan worden gemaakt."
+#~ msgid "Are you sure you want to delete this project? This action cannot be undone."
+#~ msgstr "Weet je zeker dat je dit project wilt verwijderen? Dit kan niet ongedaan worden gemaakt."
 
 #: src/routes/project/report/ProjectReportRoute.tsx
 msgid "Are you sure you want to delete this report? This action cannot be undone."
@@ -2487,6 +2508,7 @@ msgid "Arranged with dembrane"
 msgstr "Geregeld met dembrane"
 
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 msgid "Ask"
 msgstr "Stel vraag"
 
@@ -2581,6 +2603,7 @@ msgstr "Toegewezen aan"
 #: src/features/support/labels.ts
 #: src/features/support/labels.ts
 #: src/features/sidebar/views/user/UserSettingsView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 msgid "Assistant"
 msgstr "Assistent"
 
@@ -2681,17 +2704,22 @@ msgstr "Na het uploaden van audio keer je terug naar de gesprekslijst."
 msgid "Audio was coming in but stopped. They may have lost connection or locked their phone."
 msgstr "Er kwam audio binnen, maar dat is gestopt. De verbinding is misschien weggevallen of de telefoon is vergrendeld."
 
-#: src/components/settings/AuditLogsCard.tsx
-msgid "Audit logs"
-msgstr "Auditlogboeken"
+#: src/features/sidebar/views/org/OrgSecurityView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+msgid "Audit log"
+msgstr "Auditlogboek"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Audit logs exported to CSV"
-msgstr "Auditlogboeken geëxporteerd naar CSV"
+#~ msgid "Audit logs"
+#~ msgstr "Auditlogboeken"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Audit logs exported to JSON"
-msgstr "Auditlogboeken geëxporteerd naar JSON"
+#~ msgid "Audit logs exported to CSV"
+#~ msgstr "Auditlogboeken geëxporteerd naar CSV"
+
+#: src/components/settings/AuditLogsCard.tsx
+#~ msgid "Audit logs exported to JSON"
+#~ msgstr "Auditlogboeken geëxporteerd naar JSON"
 
 #: src/routes/auth/Login.tsx
 #: src/components/settings/TwoFactorSettingsCard.tsx
@@ -2738,6 +2766,10 @@ msgstr "Selecteer automatisch relevante gesprekken voor je vraag."
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
 msgid "Automatically send conversation data to your other tools and services when events occur."
 msgstr "Conversatiegegevens automatisch verzenden naar je andere tools en services wanneer gebeurtenissen plaatsvinden."
+
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+msgid "Automation"
+msgstr "Automatisering"
 
 #: src/components/workspace/FeatureGate.tsx
 msgid "Available on a paid plan"
@@ -2930,6 +2962,9 @@ msgstr "Gefactureerd onder het abonnement van je organisatie, samen met je ander
 #: src/lib/roles.ts
 #: src/features/support/labels.ts
 #: src/features/sidebar/views/org/OrgSettingsView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/invite/RoleSelect.tsx
 msgid "Billing"
 msgstr "Facturering"
@@ -3022,8 +3057,8 @@ msgid "By account"
 msgstr "Per account"
 
 #: src/components/project/ProjectDangerZone.tsx
-msgid "By deleting this project, you will delete all the data associated with it. This action cannot be undone. Are you absolutely sure?"
-msgstr "Door dit project te verwijderen, verwijder je alle bijbehorende gegevens. Deze actie kan niet ongedaan worden gemaakt. Weet je het absoluut zeker?"
+#~ msgid "By deleting this project, you will delete all the data associated with it. This action cannot be undone. Are you absolutely sure?"
+#~ msgstr "Door dit project te verwijderen, verwijder je alle bijbehorende gegevens. Deze actie kan niet ongedaan worden gemaakt. Weet je het absoluut zeker?"
 
 #: src/routes/admin/AiCostsPanel.tsx
 msgid "By feature group"
@@ -3202,6 +3237,7 @@ msgstr "Kan niet opnieuw plannen binnen 10 minuten voor het geplande tijdstip"
 #: src/routes/project/canvas/CanvasRoute.tsx
 #: src/routes/project/canvas/CanvasRoute.tsx
 #: src/routes/project/canvas/CanvasRoute.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 msgid "Canvas"
 msgstr "Canvas"
 
@@ -3262,11 +3298,13 @@ msgstr "Wijzigen"
 msgid "Change {person}'s organisation role from <0>{0}</0> to <1>{1}</1>?"
 msgstr "De organisatierol van {person} wijzigen van <0>{0}</0> naar <1>{1}</1>?"
 
-#. placeholder {0}: displayRole(currentRole)
-#. placeholder {1}: displayRole(next)
 #: src/routes/organisation/OrganisationRoute.tsx
-msgid "Change {person}'s role on {wsName} from <0>{0}</0> to <1>{1}</1>?"
-msgstr "De rol van {person} op {wsName} wijzigen van <0>{0}</0> naar <1>{1}</1>?"
+#~ msgid "Change {person}'s role on {wsName} from <0>{0}</0> to <1>{1}</1>?"
+#~ msgstr "De rol van {person} op {wsName} wijzigen van <0>{0}</0> naar <1>{1}</1>?"
+
+#: src/routes/organisation/OrganisationRoute.tsx
+msgid "Change {person}'s role on {wsName} from <0>{currentLabel}</0> to <1>{nextLabel}</1>?"
+msgstr "De rol van {person} in {wsName} wijzigen van <0>{currentLabel}</0> naar <1>{nextLabel}</1>?"
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
 msgid "Change anyway"
@@ -3751,8 +3789,8 @@ msgid "Collecting people's stories without you being there, like an audio-based 
 msgstr "Verhalen van mensen verzamelen zonder dat je erbij bent, zoals met een gesproken enquête."
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Collection"
-msgstr "Collectie"
+#~ msgid "Collection"
+#~ msgstr "Collectie"
 
 #. placeholder {0}: collisionRadius.toFixed(1)
 #: src/components/map/renderers/LocalMapGraph.tsx
@@ -4048,6 +4086,7 @@ msgstr "gesprek"
 #: src/features/support/staff/TicketPanes.tsx
 #: src/features/support/staff/TicketPanes.tsx
 #: src/features/sidebar/hooks/useSearchHits.ts
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/results/curate/ArgumentsTab.tsx
 #: src/components/map/attributes.ts
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
@@ -4143,6 +4182,7 @@ msgid "conversations"
 msgstr "gesprekken"
 
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/workspace/OrganisationProjectsTable.tsx
 #: src/components/report/ReportTimeline.tsx
 #: src/components/project/ProjectUsageAndSharing.tsx
@@ -4544,6 +4584,7 @@ msgstr "Steminstellingen maken"
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx
 #: src/routes/organisation/OrganisationRoute.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 msgid "Create workspace"
 msgstr "Werkruimte aanmaken"
 
@@ -4666,6 +4707,7 @@ msgid "Danger"
 msgstr "Gevaar"
 
 #: src/features/sidebar/views/workspace/WorkspaceSettingsView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 msgid "Danger zone"
 msgstr "Gevarenzone"
 
@@ -4853,8 +4895,8 @@ msgid "Delete this workspace"
 msgstr "Deze werkruimte verwijderen"
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
-msgid "Delete this workspace. Members lose access immediately and all conversations and data are permanently removed."
-msgstr "Deze werkruimte verwijderen. Leden verliezen direct toegang en alle gesprekken en gegevens worden definitief verwijderd."
+#~ msgid "Delete this workspace. Members lose access immediately and all conversations and data are permanently removed."
+#~ msgstr "Deze werkruimte verwijderen. Leden verliezen direct toegang en alle gesprekken en gegevens worden definitief verwijderd."
 
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
 msgid "Delete webhook"
@@ -4877,6 +4919,13 @@ msgstr "Verwijderd"
 #: src/components/project/ProjectUsageAndSharing.tsx
 msgid "Deleted · {0}"
 msgstr "Verwijderd · {0}"
+
+#: src/features/sidebar/views/workspace/WorkspaceSettingsView.tsx
+#: src/features/sidebar/views/org/OrgSecurityView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+msgid "Deleted data"
+msgstr "Verwijderde gegevens"
 
 #: src/portal/components/conversation/UserChunkMessage.tsx
 msgid "Deleted successfully"
@@ -5150,6 +5199,7 @@ msgid "Documentation"
 msgstr "Documentatie"
 
 #: src/features/sidebar/views/org/OrgHomeView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 msgid "Documents"
 msgstr "Documenten"
 
@@ -5193,8 +5243,8 @@ msgid "Download all transcripts"
 msgstr "Alle transcripties downloaden"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Download as"
-msgstr "Downloaden als"
+#~ msgid "Download as"
+#~ msgstr "Downloaden als"
 
 #: src/routes/project/report/ProjectReportRoute.tsx
 msgid "Download as PDF"
@@ -5841,6 +5891,7 @@ msgid "participant.button.refine.explore"
 msgstr "Verkennen"
 
 #: src/features/sidebar/views/project/ProjectPortalView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/project/PortalSettingsOverview.tsx
 msgid "Explore"
 msgstr "Verkennen"
@@ -5866,7 +5917,8 @@ msgid "Exploring"
 msgstr "Verkennen"
 
 #: src/features/sidebar/views/project/ProjectSettingsView.tsx
-#: src/components/settings/AuditLogsCard.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/project/ProjectExportSection.tsx
 msgid "Export"
 msgstr "Exporteer"
@@ -5879,6 +5931,7 @@ msgstr "CSV exporteren"
 msgid "Extend 24h"
 msgstr "24 uur verlengen"
 
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
@@ -6154,24 +6207,24 @@ msgid "Filter and sort"
 msgstr "Filteren en sorteren"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Filter audit logs by action"
-msgstr "Filter auditlogboeken op actie"
+#~ msgid "Filter audit logs by action"
+#~ msgstr "Filter auditlogboeken op actie"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Filter audit logs by collection"
-msgstr "Filter auditlogboeken op collectie"
+#~ msgid "Filter audit logs by collection"
+#~ msgstr "Filter auditlogboeken op collectie"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Filter by action"
-msgstr "Filter op actie"
+#~ msgid "Filter by action"
+#~ msgstr "Filter op actie"
 
 #: src/features/support/staff/InboxPanel.tsx
 msgid "Filter by category"
 msgstr "Filter op categorie"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Filter by collection"
-msgstr "Filter op collectie"
+#~ msgid "Filter by collection"
+#~ msgstr "Filter op collectie"
 
 #: src/components/training/StaffTrainingPanel.tsx
 msgid "Filter by name or id"
@@ -6219,6 +6272,7 @@ msgid "participant.button.finish"
 msgstr "Voltooien"
 
 #: src/features/sidebar/views/project/ProjectPortalView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 msgid "Finish"
 msgstr "Afronden"
 
@@ -6428,6 +6482,10 @@ msgstr "Het gratis plan staat 1 werkruimte per organisatie toe"
 msgid "Free plan limits"
 msgstr "Limieten Free-abonnement"
 
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+msgid "Free tier limits"
+msgstr "Limieten van gratis abonnement"
+
 #: src/components/release/releaseHistory.ts
 msgid "Free-plan limits and upgrade options are clearer."
 msgstr "De limieten van het gratis abonnement en upgradeopties zijn duidelijker."
@@ -6479,6 +6537,8 @@ msgstr "Volledig scherm is niet beschikbaar in deze browser."
 
 #: src/features/sidebar/views/workspace/WorkspaceSettingsView.tsx
 #: src/features/sidebar/views/org/OrgSettingsView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 msgid "General"
 msgstr "Algemeen"
 
@@ -6785,8 +6845,8 @@ msgid "Hi {firstName}"
 msgstr "Hoi {firstName}"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Hidden"
-msgstr "Verborgen"
+#~ msgid "Hidden"
+#~ msgstr "Verborgen"
 
 #: src/components/map/panels/NodeDetailCard.tsx
 msgid "Hidden by the Objects filter"
@@ -6815,8 +6875,8 @@ msgid "Hide"
 msgstr "Verbergen"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Hide data"
-msgstr "Gegevens verbergen"
+#~ msgid "Hide data"
+#~ msgstr "Gegevens verbergen"
 
 #: src/routes/organisation/OrganisationRoute.tsx
 msgid "Hide detail"
@@ -6835,8 +6895,8 @@ msgid "Hide projects"
 msgstr "Projecten verbergen"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Hide revision data"
-msgstr "Revisiegegevens verbergen"
+#~ msgid "Hide revision data"
+#~ msgstr "Revisiegegevens verbergen"
 
 #: src/components/chat/AgenticChatPanel.tsx
 msgid "Hide steps"
@@ -6883,6 +6943,7 @@ msgid "Holds position"
 msgstr "Behoudt positie"
 
 #: src/features/sidebar/views/user/UserHomeView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 msgid "Home"
 msgstr "Home"
 
@@ -6896,6 +6957,7 @@ msgstr "hostgids"
 
 #: src/routes/project/ProjectHomeRoute.tsx
 #: src/routes/project/present/PresentRoute.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/project/ProjectHostGuideLink.tsx
 #: src/components/common/settingChange.tsx
 msgid "Host guide"
@@ -7359,8 +7421,8 @@ msgid "Invoicing"
 msgstr "Facturatie"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "IP address"
-msgstr "IP-adres"
+#~ msgid "IP address"
+#~ msgstr "IP-adres"
 
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx
 msgid "Is this for your organisation's internal use, or for an external organisation?"
@@ -7852,6 +7914,8 @@ msgstr "bibliotheek"
 
 #: src/routes/project/library/LibraryRoute.tsx
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 msgid "Library"
 msgstr "Bibliotheek"
 
@@ -8011,8 +8075,8 @@ msgid "Loading"
 msgstr "Bezig met laden"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Loading actions..."
-msgstr "Acties worden geladen..."
+#~ msgid "Loading actions..."
+#~ msgstr "Acties worden geladen..."
 
 #. js-lingui-explicit-id
 #: src/portal/components/verify/VerifyArtefactLoading.tsx
@@ -8020,8 +8084,8 @@ msgid "participant.concrete.loading.artefact"
 msgstr "Tekst aan het laden…"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Loading collections..."
-msgstr "Collecties worden geladen..."
+#~ msgid "Loading collections..."
+#~ msgstr "Collecties worden geladen..."
 
 #: src/routes/project/present/PresentRoute.tsx
 msgid "Loading draft"
@@ -8205,6 +8269,8 @@ msgstr "Privé maken"
 
 #: src/features/sidebar/views/project/ProjectSettingsView.tsx
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/training/StaffTrainingPanel.tsx
 #: src/components/project/ProjectSharingStrip.tsx
 #: src/components/conversation/ProjectConversationsPanel.tsx
@@ -8274,6 +8340,7 @@ msgstr "Er zijn zojuist veel kaarten gestart. Probeer het zo meteen nog eens."
 
 #: src/routes/project/present/blockLabel.ts
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/map/MapPage.tsx
 #: src/components/map/panels/MapSettingsMenu.tsx
 msgid "Map"
@@ -8470,6 +8537,11 @@ msgstr "leden"
 #: src/routes/organisation/OrganisationRoute.tsx
 #: src/features/sidebar/views/workspace/WorkspaceHomeView.tsx
 #: src/features/sidebar/views/org/OrgHomeView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/workspace/UsageCard.tsx
 #: src/components/project/ProjectUsageAndSharing.tsx
 #: src/components/project/ProjectUsageAndSharing.tsx
@@ -8586,6 +8658,7 @@ msgstr "Momenten waarop het beeld van de groep veranderde."
 
 #: src/routes/project/ProjectMonitorRoute.tsx
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 msgid "Monitor"
 msgstr "Monitoren"
 
@@ -8738,6 +8811,7 @@ msgstr "Moet minstens 10 minuten in de toekomst zijn"
 #: src/routes/settings/UserSettingsRoute.tsx
 #: src/features/sidebar/views/user/UserSettingsView.tsx
 #: src/features/sidebar/hooks/useSearchHits.ts
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 msgid "My access"
 msgstr "Mijn toegang"
 
@@ -8957,7 +9031,6 @@ msgstr "Nieuwste eerst"
 msgid "Newest First"
 msgstr "Nieuwste eerst"
 
-#: src/components/settings/AuditLogsCard.tsx
 #: src/components/release/ReleaseTimeline.tsx
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 msgid "Next"
@@ -9009,8 +9082,8 @@ msgid "No accounts"
 msgstr "Geen accounts"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "No actions found"
-msgstr "Geen acties gevonden"
+#~ msgid "No actions found"
+#~ msgstr "Geen acties gevonden"
 
 #: src/components/present/AudienceScreen.tsx
 msgid "No activities are selected for this presentation."
@@ -9046,8 +9119,8 @@ msgid "No arguments yet. They appear after the first analysis."
 msgstr "Nog geen argumenten. Ze verschijnen na de eerste analyse."
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "No audit logs match the current filters."
-msgstr "Geen auditlogboeken komen overeen met de huidige filters."
+#~ msgid "No audit logs match the current filters."
+#~ msgstr "Geen auditlogboeken komen overeen met de huidige filters."
 
 #: src/components/billing/BillingManager.tsx
 msgid "No billing account yet. Email <0>support@dembrane.com</0> and we'll set one up."
@@ -9088,8 +9161,8 @@ msgid "No code after a minute? Check the address above and your spam folder. If 
 msgstr "Geen code na een minuut? Controleer het adres hierboven en kijk in je spam. Heeft iemand een dembrane-pagina met je gedeeld? Vraag diegene dan om je toe te voegen."
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "No collections found"
-msgstr "Geen collecties gevonden"
+#~ msgid "No collections found"
+#~ msgstr "Geen collecties gevonden"
 
 #: src/components/map/attributes.ts
 msgid "No colour"
@@ -9397,6 +9470,7 @@ msgid "No report found"
 msgstr "Geen rapport gevonden"
 
 #: src/routes/project/report/ProjectReportRoute.tsx
+#: src/routes/project/report/ProjectReportRoute.tsx
 msgid "No reports yet"
 msgstr "Nog geen rapporten"
 
@@ -9405,8 +9479,8 @@ msgid "No resolved tickets yet."
 msgstr "Nog geen opgeloste tickets."
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "No results"
-msgstr "Geen resultaten"
+#~ msgid "No results"
+#~ msgstr "Geen resultaten"
 
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx
 msgid "No runs yet. Preparation and updates will appear here."
@@ -10304,6 +10378,9 @@ msgstr "Alleen organisatie"
 #: src/features/support/staff/InboxPanel.tsx
 #: src/features/sidebar/views/org/OrgHomeView.tsx
 #: src/features/sidebar/hooks/useSearchHits.ts
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/training/StaffTrainingPanel.tsx
 #: src/components/organisation/CreateOrganisationModal.tsx
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
@@ -10463,7 +10540,10 @@ msgstr "Overschrijven voor dit project"
 
 #: src/features/sidebar/views/workspace/WorkspaceHomeView.tsx
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
+#: src/features/sidebar/views/org/OrgSecurityView.tsx
 #: src/features/sidebar/views/org/OrgHomeView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 msgid "Overview"
 msgstr "Overzicht"
@@ -10607,6 +10687,10 @@ msgstr "Partnerwerkruimte, apart gefactureerd en geen onderdeel van het plan van
 #: src/components/invite/WorkspaceSelectList.tsx
 msgid "Partner workspace, billed separately from the organisation."
 msgstr "Partnerwerkruimte, apart gefactureerd van de organisatie."
+
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+msgid "Partners"
+msgstr "Partners"
 
 #: src/routes/auth/Register.tsx
 #: src/routes/auth/Login.tsx
@@ -10961,6 +11045,7 @@ msgstr "Slecht antwoord"
 #: src/routes/project/library/LibraryRoute.tsx
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/results/ResultsList.tsx
 #: src/components/results/curate/CurateTabs.tsx
 #: src/components/popcorn/PopcornStart.tsx
@@ -11008,6 +11093,9 @@ msgstr "portal-editor"
 
 #: src/features/sidebar/views/project/ProjectPortalView.tsx
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/project/PortalSettingsOverview.tsx
 msgid "Portal editor"
 msgstr "Portaalbewerker"
@@ -11153,7 +11241,6 @@ msgstr "Voorbeeld van PR #{number}"
 msgid "Preview: The quick brown fox jumps over the lazy dog."
 msgstr "Voorbeeld: De snelle bruine vos springt over de luiende hond."
 
-#: src/components/settings/AuditLogsCard.tsx
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 msgid "Previous"
 msgstr "Vorige"
@@ -11171,6 +11258,7 @@ msgid "Previous ticket"
 msgstr "Vorig ticket"
 
 #: src/features/sidebar/views/project/ProjectPortalView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/layout/Footer.tsx
 msgid "Privacy"
 msgstr "Privacy"
@@ -11275,6 +11363,7 @@ msgid "Project and conversation search, with branded QR codes."
 msgstr "Zoeken in projecten en gesprekken, met QR-codes in eigen huisstijl."
 
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 msgid "Project brief"
 msgstr "Projectbriefing"
 
@@ -11845,8 +11934,8 @@ msgid "Refresh"
 msgstr "Vernieuwen"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Refresh audit logs"
-msgstr "Auditlogboeken vernieuwen"
+#~ msgid "Refresh audit logs"
+#~ msgstr "Auditlogboeken vernieuwen"
 
 #: src/components/canvas/hooks/index.ts
 msgid "Refresh started"
@@ -12137,6 +12226,7 @@ msgstr "rapport"
 #: src/routes/project/ProjectHomeRoute.tsx
 #: src/routes/project/report/ProjectReportRoute.tsx
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/report/ReportRenderer.tsx
 msgid "Report"
 msgstr "Rapport"
@@ -12522,8 +12612,8 @@ msgid "Review"
 msgstr "Controleren"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Review activity for your workspace. Filter by collection or action, and export the current view for further investigation."
-msgstr "Bekijk de activiteiten van je werkruimte. Filter op collectie of actie en exporteer de huidige weergave voor verder onderzoek."
+#~ msgid "Review activity for your workspace. Filter by collection or action, and export the current view for further investigation."
+#~ msgstr "Bekijk de activiteiten van je werkruimte. Filter op collectie of actie en exporteer de huidige weergave voor verder onderzoek."
 
 #: src/components/goal/GoalSuggestionCard.tsx
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx
@@ -12563,8 +12653,8 @@ msgid "participant.concrete.action.button.revise"
 msgstr "Aanpassen"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Revision #{revisionNumber}"
-msgstr "Revisie #{revisionNumber}"
+#~ msgid "Revision #{revisionNumber}"
+#~ msgstr "Revisie #{revisionNumber}"
 
 #: src/components/goal/ProjectGoalSection.tsx
 msgid "Revision history"
@@ -12610,6 +12700,12 @@ msgstr "Ingetrokken"
 msgid "Right-click to highlight"
 msgstr "Rechtsklikken om te markeren"
 
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx
+msgctxt "access role"
+msgid "Role"
+msgstr "Rol"
+
 #: src/components/results/curate/StakeholdersTab.tsx
 #: src/components/invite/RoleSelect.tsx
 msgid "Role"
@@ -12624,13 +12720,18 @@ msgstr "Rol gewijzigd"
 msgid "Role updated"
 msgstr "Rol bijgewerkt"
 
+#: src/features/sidebar/views/org/OrgSecurityView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+msgid "Roles"
+msgstr "Rollen"
+
 #: src/components/conversation/LiveMonitorSection.tsx
 msgid "Rough estimate to finish transcribing the backlog"
 msgstr "Ruwe schatting om de achterstand aan transcripties weg te werken"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Rows per page"
-msgstr "Rijen per pagina"
+#~ msgid "Rows per page"
+#~ msgstr "Rijen per pagina"
 
 #: src/components/popcorn/PopcornStart.tsx
 msgid "Run"
@@ -13065,6 +13166,13 @@ msgstr "Geheim"
 msgid "Secret copied"
 msgstr "Geheim gekopieerd"
 
+#: src/features/sidebar/views/org/OrgSettingsView.tsx
+#: src/features/sidebar/views/org/OrgSecurityView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+msgid "Security and privacy"
+msgstr "Beveiliging en privacy"
+
 #: src/components/release/releaseHistory.ts
 msgid "See audio quality indicators for noise, silence and overlapping speech."
 msgstr "Bekijk audiokwaliteitsindicatoren voor ruis, stilte en overlappende spraak."
@@ -13401,6 +13509,10 @@ msgstr "Zet op beheerde facturatie"
 msgid "Set up a new webhook from scratch"
 msgstr "Een nieuwe webhook vanaf nul instellen"
 
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+msgid "Set up Microsoft sign-in"
+msgstr "Inloggen met Microsoft instellen"
+
 #: src/routes/project/CreateProjectRoute.tsx
 msgid "Set up with the assistant after creating"
 msgstr "Na het aanmaken instellen met de assistent"
@@ -13447,6 +13559,9 @@ msgstr "Instellen"
 #: src/features/sidebar/views/user/UserSettingsView.tsx
 #: src/features/sidebar/views/org/OrgSettingsView.tsx
 #: src/features/sidebar/views/org/OrgHomeView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/present/RoomMapRail.tsx
 #: src/components/map/panels/MapSettingsMenu.tsx
 #: src/components/map/panels/MapSettingsMenu.tsx
@@ -13641,8 +13756,8 @@ msgid "Show current arguments"
 msgstr "Huidige argumenten tonen"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Show data"
-msgstr "Gegevens tonen"
+#~ msgid "Show data"
+#~ msgstr "Gegevens tonen"
 
 #: src/routes/organisation/OrganisationRoute.tsx
 msgid "Show detail"
@@ -13657,8 +13772,8 @@ msgid "Show introduction"
 msgstr "Toon introductie"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Show IP addresses"
-msgstr "IP-adressen tonen"
+#~ msgid "Show IP addresses"
+#~ msgstr "IP-adressen tonen"
 
 #: src/features/sidebar/views/InboxView.tsx
 #: src/components/inbox/Inbox.tsx
@@ -13712,8 +13827,8 @@ msgid "Show references"
 msgstr "Toon referenties"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Show revision data"
-msgstr "Revisiegegevens tonen"
+#~ msgid "Show revision data"
+#~ msgstr "Revisiegegevens tonen"
 
 #: src/components/chat/AgenticChatPanel.tsx
 msgid "Show steps"
@@ -13764,8 +13879,8 @@ msgid "Showing {0} of {1}"
 msgstr "{0} van {1} weergegeven"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Showing {displayFrom}–{displayTo}"
-msgstr "Toont {displayFrom}–{displayTo}"
+#~ msgid "Showing {displayFrom}–{displayTo}"
+#~ msgstr "Toont {displayFrom}–{displayTo}"
 
 #: src/components/map/MapExperience.tsx
 msgid "Showing {drawn} of {available} connections"
@@ -13829,6 +13944,11 @@ msgstr "De zijbalk kon niet worden geladen."
 #: src/components/auth/SignedInElsewhere.tsx
 msgid "Sign out selected device and continue"
 msgstr "Geselecteerd apparaat uitloggen en doorgaan"
+
+#: src/features/sidebar/views/org/OrgSecurityView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+msgid "Sign-in"
+msgstr "Inloggen"
 
 #: src/components/release/releaseHistory.ts
 msgid "Sign-in links check your access before opening an organisation or project."
@@ -14504,6 +14624,7 @@ msgstr "Vervangen"
 #: src/features/sidebar/views/HelpView.tsx
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/features/sidebar/blocks/HelpBlock.tsx
 msgid "Support"
 msgstr "Ondersteuning"
@@ -14603,7 +14724,6 @@ msgid "Switching to another tool"
 msgstr "Ik stap over op een andere tool"
 
 #: src/components/settings/ColorSchemeSettingsCard.tsx
-#: src/components/settings/AuditLogsCard.tsx
 msgid "System"
 msgstr "Systeem"
 
@@ -14680,6 +14800,7 @@ msgid "Tapping Record twice no longer creates duplicate conversations."
 msgstr "Twee keer op Opnemen tikken maakt geen dubbele gesprekken meer aan."
 
 #: src/features/sidebar/views/org/OrgHomeView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 msgid "Tasks"
 msgstr "Taken"
 
@@ -15024,6 +15145,8 @@ msgid "The host guide screen shows the code to take part. Turn on participation 
 msgstr "Het hostgidsscherm toont de code om mee te doen. Zet deelname aan in de portaaleditor om het te gebruiken."
 
 #: src/routes/project/present/PresentRoute.tsx
+#: src/routes/project/popcorn/PopcornRoute.tsx
+#: src/routes/project/popcorn/PopcornRoute.tsx
 msgid "The host hasn’t prepared a presentation yet."
 msgstr "De host heeft nog geen presentatie voorbereid."
 
@@ -15473,6 +15596,10 @@ msgstr "Dit gesprek is niet meer beschikbaar"
 msgid "This conversation is text only, so there is no audio to download"
 msgstr "Dit gesprek bevat alleen tekst, dus er is geen audio om te downloaden"
 
+#: src/components/project/ProjectDangerZone.tsx
+msgid "This deletes the project and all the data in it."
+msgstr "Hiermee verwijder je het project en alle gegevens erin."
+
 #: src/components/map/panels/BudgetStates.tsx
 msgid "This deployment can open maps with up to {maximumCount} arguments."
 msgstr "Deze omgeving kan kaarten met maximaal {maximumCount} argumenten openen."
@@ -15759,8 +15886,8 @@ msgid "This record has no billing account."
 msgstr "Dit record heeft geen factureringsaccount."
 
 #: src/components/conversation/ConversationDrilldownModal.tsx
-msgid "This removes the conversation from the project. This can't be undone."
-msgstr "Hiermee verwijder je het gesprek uit het project. Dit kun je niet terugdraaien."
+#~ msgid "This removes the conversation from the project. This can't be undone."
+#~ msgstr "Hiermee verwijder je het gesprek uit het project. Dit kun je niet terugdraaien."
 
 #. placeholder {0}: revokeTarget?.app_user_name ?? "this person"
 #: src/components/training/TrainingRowActions.tsx
@@ -15977,8 +16104,8 @@ msgid "Timeline"
 msgstr "Tijdlijn"
 
 #: src/components/settings/AuditLogsCard.tsx
-msgid "Timestamp"
-msgstr "Tijdstempel"
+#~ msgid "Timestamp"
+#~ msgstr "Tijdstempel"
 
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
 msgid "Timestamps and duration"
@@ -16468,7 +16595,6 @@ msgstr "Tweestapsverificatie aangezet"
 #: src/routes/admin/AdminSettingsRoute.tsx
 #: src/routes/admin/AdminSettingsRoute.tsx
 #: src/components/training/StaffTrainingPanel.tsx
-#: src/components/settings/AuditLogsCard.tsx
 #: src/components/map/attributes.ts
 msgid "Type"
 msgstr "Type"
@@ -16536,7 +16662,6 @@ msgid "Undo withdrawal"
 msgstr "Intrekken ongedaan maken"
 
 #: src/routes/admin/aiCostBreakdown.ts
-#: src/components/settings/AuditLogsCard.tsx
 #: src/components/project/ProjectSharingModal.tsx
 #: src/components/project/ProjectListItem.tsx
 #: src/components/project/ProjectListItem.tsx
@@ -16792,6 +16917,11 @@ msgstr "Upgrade je werkruimte om dit gesprek te bekijken"
 msgid "Upgrade your workspace to view transcripts for new conversations."
 msgstr "Upgrade je werkruimte om transcripties van nieuwe gesprekken te bekijken."
 
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+msgid "Upgrades"
+msgstr "Upgrades"
+
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/project/RecordingPausedNotice.tsx
 #: src/components/project/ProjectUploadSection.tsx
 #: src/components/project/ProjectUploadSection.tsx
@@ -16890,6 +17020,9 @@ msgstr "URL moet beginnen met http:// of https://"
 
 #: src/features/sidebar/views/project/ProjectSettingsView.tsx
 #: src/features/sidebar/views/org/OrgSettingsView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/project/ProjectUsageAndSharing.tsx
 msgid "Usage"
 msgstr "Gebruik"
@@ -16900,6 +17033,7 @@ msgid "Usage · {0}"
 msgstr "Gebruik · {0}"
 
 #: src/features/sidebar/views/workspace/WorkspaceSettingsView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 msgid "Usage and billing"
 msgstr "Gebruik en facturering"
 
@@ -16910,6 +17044,10 @@ msgstr "Gebruik en facturering, {cycleLabel}"
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Usage and billing, payments, partner ledger. Any Directus admin has access."
 msgstr "Gebruik en facturering, betalingen, partnergrootboek. Elke Directus-beheerder heeft toegang."
+
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
+msgid "Usage and tier"
+msgstr "Gebruik en abonnement"
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
 msgid "Usage is tracked for your organisation. View it in organisation settings."
@@ -16994,6 +17132,7 @@ msgid "Used the wrong address? <0>Register again</0>."
 msgstr "Verkeerd adres gebruikt? <0>Registreer opnieuw</0>."
 
 #: src/features/sidebar/shell/UserMenu.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 msgid "User settings"
 msgstr "Gebruikersinstellingen"
 
@@ -17113,6 +17252,7 @@ msgstr "Verifiëren"
 msgid "dashboard.dembrane.verify.title"
 msgstr "Verifiëren"
 
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 #: src/components/project/PortalSettingsOverview.tsx
 msgid "Verify"
 msgstr "Verifiëren"
@@ -17483,6 +17623,7 @@ msgstr "Webhooks zijn beschikbaar met een betaald abonnement."
 #: src/routes/auth/Login.tsx
 #: src/portal/components/conversation/ConversationMessages.tsx
 #: src/features/sidebar/views/project/ProjectPortalView.tsx
+#: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx
 msgid "Welcome"
 msgstr "Welkom"
 
@@ -18336,7 +18477,7 @@ msgstr "Je ontvangt zo meteen {objectLabel} om te verifiëren."
 msgid "You'll verify your new payment method on the next screen. You won't be charged, it just confirms the new card."
 msgstr "Je bevestigt je nieuwe betaalmethode op het volgende scherm. Er wordt niets in rekening gebracht, het bevestigt alleen de nieuwe kaart."
 
-#. placeholder {0}: displayRole(v)
+#. placeholder {0}: roleName(v)
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
 msgid "You're about to change your own role to <0>{0}</0>. You'll immediately lose access to workspace settings, invites, and member management."
 msgstr "Je staat op het punt je eigen rol te wijzigen naar <0>{0}</0>. Je verliest direct toegang tot de instellingen van de werkruimte, uitnodigingen en ledenbeheer."
@@ -18686,6 +18827,11 @@ msgstr "Je antwoord is opgeslagen. Je kunt dit tabblad sluiten. Je kunt ook de Q
 #: src/portal/components/conversation/ConversationMessages.tsx
 msgid "Your responses"
 msgstr "Je reacties"
+
+#: src/routes/workspaces/WorkspaceSettingsRoute.tsx
+#: src/routes/organisation/OrganisationRoute.tsx
+msgid "Your roles"
+msgstr "Eigen rollen"
 
 #. js-lingui-explicit-id
 #: src/lib/errors/present.ts

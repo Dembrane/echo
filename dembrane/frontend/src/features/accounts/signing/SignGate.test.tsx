@@ -21,6 +21,7 @@ const auth = vi.hoisted(() => ({
 	hasSession: vi.fn(),
 	sendSignInCode: vi.fn(),
 	signInWithCode: vi.fn(),
+	startOrgSignIn: vi.fn(),
 }));
 
 vi.mock("@/lib/auth", () => ({
@@ -35,6 +36,7 @@ vi.mock("@/lib/auth", () => ({
 	signIn: async () => {},
 	signInWithCode: auth.signInWithCode,
 	signOut: async () => {},
+	startOrgSignIn: auth.startOrgSignIn,
 	verifyEmail: async () => {},
 }));
 vi.mock("@posthog/react", () => ({ usePostHog: () => undefined }));
@@ -243,5 +245,41 @@ describe("the code step, when no code arrives", () => {
 		});
 		expect(known).toBe(NO_CODE);
 		expect(unknown).toBe(NO_CODE);
+	});
+});
+
+describe("an invitation to an address that must use Microsoft", () => {
+	it("offers Microsoft in place of the code, and comes back to the document", async () => {
+		window.history.pushState(
+			{},
+			"",
+			"/o/org-1/account/documents/doc-1/sign?invite=tok",
+		);
+		auth.hasSession.mockResolvedValue(false);
+		auth.sendSignInCode.mockRejectedValue({
+			errors: [{ extensions: { code: "SSO_REQUIRED" } }],
+		});
+		auth.startOrgSignIn.mockResolvedValue("#microsoft");
+		renderGate();
+		fireEvent.click(await screen.findByTestId("invite-send-code"));
+
+		const notice = await screen.findByTestId("auth-microsoft-required");
+		expect(notice.textContent).toContain(
+			"Your organisation logs in with Microsoft.",
+		);
+		expect(screen.queryByTestId("invite-send-code")).toBeNull();
+		expect(screen.queryByTestId("invite-code")).toBeNull();
+
+		fireEvent.click(screen.getByTestId("auth-microsoft-required-start"));
+		await waitFor(() => expect(auth.startOrgSignIn).toHaveBeenCalled());
+		const [asked] = auth.startOrgSignIn.mock.calls[0] as [
+			{ email: string; callbackURL: string },
+		];
+		expect(asked.email).toBe(KNOWN.email);
+		const back = new URL(asked.callbackURL);
+		expect(back.pathname.endsWith("/login")).toBe(true);
+		expect(back.searchParams.get("next")).toBe(
+			"/o/org-1/account/documents/doc-1/sign?invite=tok",
+		);
 	});
 });

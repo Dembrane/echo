@@ -15,7 +15,8 @@ import { isUuid, type PopcornStore, type Row } from "./storage";
  * Popcorn access in the order the BFF checked it: the report must exist, the caller must be
  * onboarded and reach its project (404 otherwise, never confirming it exists), report:view,
  * then the feature flags (404 "Not found", hiding the beta), then project:read and the
- * report's kind. Every decision comes from @dembrane/access; only the wording is local.
+ * report's kind. A deck shows what was said, so every entry point also needs
+ * conversation:read. Every decision comes from @dembrane/access; only the wording is local.
  */
 
 export interface AccessDeps {
@@ -93,7 +94,7 @@ export async function popcornProject(
 ): Promise<Reached> {
   const reached = await reachProject(d, who, projectId);
   requireProjectPopcornEnabled(d.flags, reached.project);
-  let access = reached.access;
+  let access = await requirePolicy(d, who, projectId, "conversation:read");
   for (const p of policies) access = await requirePolicy(d, who, projectId, p);
   return { project: reached.project, access };
 }
@@ -106,7 +107,7 @@ export async function projectWith(
   ...policies: Policy[]
 ): Promise<Reached> {
   const reached = await reachProject(d, who, projectId);
-  let access = reached.access;
+  let access = await requirePolicy(d, who, projectId, "conversation:read");
   for (const p of policies) access = await requirePolicy(d, who, projectId, p);
   return { project: reached.project, access };
 }
@@ -135,6 +136,7 @@ export async function popcornReport(
   requireProjectPopcornEnabled(d.flags, project);
   let access = await requirePolicy(d, who, projectId, "project:read");
   if (report.kind !== REPORT_KIND) throw new NotFoundError("popcorn.not_found");
+  access = await requirePolicy(d, who, projectId, "conversation:read");
   for (const p of policies) access = await requirePolicy(d, who, projectId, p);
   return { project, access, report };
 }

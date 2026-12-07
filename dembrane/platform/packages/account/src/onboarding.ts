@@ -72,13 +72,23 @@ export async function completeOnboarding(
     try {
       if (!outsider && ws.org_id) {
         if (!hadOrgRow)
-          await store.createMembership("org", { orgId: ws.org_id, userId, role: "member" }, now);
+          await store.createMembership(
+            "org",
+            { orgId: ws.org_id, userId, role: "member", grantedBy: invite.invited_by },
+            now,
+          );
         joinedAnOrg = true;
       }
       if (!hadWsRow)
         await store.createMembership(
           "workspace",
-          { workspaceId: ws.id, userId, role, source: "direct" },
+          {
+            workspaceId: ws.id,
+            userId,
+            role,
+            source: "direct",
+            grantedBy: invite.invited_by,
+          },
           now,
         );
       await grantInviteProjectShare(store, invite, userId, now, deps.logger);
@@ -117,7 +127,7 @@ export async function completeOnboarding(
       if (!rows.length)
         await store.createMembership(
           "org",
-          { orgId: inv.org_id, userId, role: inv.role || "member" },
+          { orgId: inv.org_id, userId, role: inv.role || "member", grantedBy: inv.invited_by },
           now,
         );
       await store.updateOrgInvite(inv.id, { accepted_at: iso });
@@ -158,7 +168,11 @@ export async function completeOnboarding(
           });
         const nameConfirmedAt = typed ? now : null;
         id = await tx.createOrg({ name, createdBy: userId, nameConfirmedAt }, now);
-        await tx.createMembership("org", { orgId: id, userId, role: "owner" }, now);
+        await tx.createMembership(
+          "org",
+          { orgId: id, userId, role: "owner", grantedBy: userId },
+          now,
+        );
       }
       let personal = (await tx.defaultWorkspace(id))?.id ?? null;
       const fresh = !personal;
@@ -185,7 +199,7 @@ export async function completeOnboarding(
       if (!(await tx.workspaceMemberships(personal, userId, { activeOnly: true })).length)
         await tx.createMembership(
           "workspace",
-          { workspaceId: personal, userId, role: "owner", source: "direct" },
+          { workspaceId: personal, userId, role: "owner", source: "direct", grantedBy: userId },
           now,
         );
       return { orgId: id, personal, fresh };

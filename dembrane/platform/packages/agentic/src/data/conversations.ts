@@ -327,7 +327,7 @@ export async function searchHome(d: DataDeps, who: Signed, query: string, limit:
     if (!tiers.has(id))
       tiers.set(
         id,
-        await d.access.project(who, id, "project:read").then(
+        await d.access.project(who, id, "conversation:read").then(
           (a) => a.tier,
           () => false as const,
         ),

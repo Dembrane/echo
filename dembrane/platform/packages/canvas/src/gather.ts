@@ -63,7 +63,8 @@ export async function readerContext(d: GatherDeps, actingUser: string, projectId
     { appUserId: String(appUser.id), directusUserId: actingUser },
     new Date(),
   );
-  if (!access) throw new ReaderAccessDenied("Project access denied");
+  if (!access?.policies.has("conversation:read"))
+    throw new ReaderAccessDenied("Project access denied");
   return project;
 }
 

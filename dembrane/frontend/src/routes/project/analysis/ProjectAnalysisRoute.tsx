@@ -23,6 +23,7 @@ import { useDocumentTitle } from "@mantine/hooks";
 import { WarningCircleIcon } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
 import { useParams, useSearchParams } from "react-router";
+import { DeletedDataNotice } from "@/components/deletion/DeletedDataNotice";
 import {
 	type AnalysisObject,
 	type AnalysisRecipe,
@@ -911,6 +912,7 @@ export function ProjectAnalysisRoute() {
 						</Button>
 					)}
 				</Stack>
+				<DeletedDataNotice projectId={projectId} />
 				<Tabs
 					value={tab}
 					onChange={(value) => {

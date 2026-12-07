@@ -72,6 +72,15 @@ export function resolveSidebarView(
 	// /o/:orgId/...
 	if (segs[0] === "o" && segs[1]) {
 		const orgId = segs[1];
+		// Security and privacy pushes its own menu from the organisation's settings.
+		if (segs[2] === "settings" && segs[3] === "security") {
+			return {
+				backTo: `/o/${orgId}/settings/general`,
+				params: { orgId, section: segs[4] },
+				scope: "org",
+				view: "org-security",
+			};
+		}
 		if (segs[2] === "settings") {
 			return {
 				backTo: `/o/${orgId}/overview`,
@@ -204,6 +213,7 @@ export const VIEW_IDS: readonly SidebarViewId[] = [
 	"user-settings",
 	"org-home",
 	"org-settings",
+	"org-security",
 	"workspace-home",
 	"workspace-settings",
 	"project-home",
@@ -217,6 +227,7 @@ const VIEW_DEPTH: Record<SidebarViewId, number> = {
 	help: 9,
 	inbox: 9,
 	"org-home": 1,
+	"org-security": 3,
 	"org-settings": 2,
 	"project-home": 4,
 	"project-portal": 5,

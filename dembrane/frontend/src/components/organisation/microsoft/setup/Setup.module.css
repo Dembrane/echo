@@ -1,0 +1,94 @@
+/* One section per step: the line over it says where the step stands. Every step keeps its
+   line, the first one too, since the page's heading sits above it. */
+.step.step.step {
+	border-top: 1px solid var(--app-quiet);
+	padding: 32px 0 48px;
+}
+
+.step.step.step[data-state="current"] {
+	border-top-color: var(--app-action);
+}
+
+.step.step.step[data-state="done"] {
+	border-top-color: var(--app-text);
+}
+
+.step.step.step[data-collapsed] {
+	padding-bottom: 32px;
+}
+
+.titleLine {
+	display: flex;
+	align-items: baseline;
+	gap: 12px;
+}
+
+.number {
+	min-width: 14px;
+	color: var(--app-muted);
+	font-weight: 240;
+}
+
+.step[data-state="current"] .number {
+	color: var(--app-action);
+}
+
+.step[data-state="todo"] .title {
+	color: var(--app-muted);
+}
+
+.who,
+.tag {
+	padding-left: 26px;
+}
+
+.who {
+	margin-top: 6px;
+}
+
+.tag {
+	margin-top: 12px;
+}
+
+/* Forms and their words keep one readable column. */
+.stack {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	gap: 16px;
+	max-width: 560px;
+}
+
+.divider {
+	border-top: 1px solid var(--app-quiet);
+}
+
+.head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 8px 16px;
+	margin-top: 8px;
+}
+
+.foot {
+	border-top: 1px solid var(--app-quiet);
+	padding-top: 20px;
+}
+
+/* A text button at the start of a line begins where the text does. */
+.flushStart {
+	margin-left: calc(-1 * var(--button-padding-x-sm, 18px));
+}
+
+@media (max-width: 639px) {
+	.step.step.step {
+		padding: 28px 0 36px;
+	}
+
+	.who,
+	.tag {
+		padding-left: 24px;
+	}
+}

@@ -1,0 +1,37 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-07 15:06+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: uk-UA\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Plural-Forms: \n"
+
+#: src/components/risky/RiskyDialog.tsx
+#: src/components/risky/RiskyDialog.tsx
+msgid "Cancel"
+msgstr "Скасувати"
+
+#: src/components/risky/RiskyDialog.tsx
+#: src/components/risky/RiskyDialog.tsx
+msgid "Log in again"
+msgstr "Увійти знову"
+
+#: src/components/risky/RiskyDialog.tsx
+msgid "This needs a login from the last 10 minutes."
+msgstr "Для цього потрібно увійти протягом останніх 10 хвилин."
+
+#. placeholder {0}: target.word
+#: src/components/risky/RiskyDialog.tsx
+msgid "Type <0>{0}</0> to confirm."
+msgstr "Введіть <0>{0}</0> для підтвердження."
+
+#: src/components/risky/RiskyDialog.tsx
+msgid "You logged in as {email}. Log in again as {asked}."
+msgstr "Ви увійшли як {email}. Увійдіть знову як {asked}."

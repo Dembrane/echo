@@ -1,0 +1,49 @@
+/* A name and its value, read: hairlines between, a rule above and below. */
+.list {
+	display: grid;
+	grid-template-columns: var(--key-width, 232px) minmax(0, 1fr);
+	border-top: 1px solid var(--app-quiet);
+	margin: 0;
+}
+
+.list > div {
+	display: contents;
+}
+
+.list dt,
+.list dd {
+	margin: 0;
+	padding: 10px 0;
+	border-bottom: 1px solid var(--app-quiet);
+}
+
+.list dt {
+	color: var(--app-muted);
+	font-weight: 240;
+	padding-right: 16px;
+}
+
+.list dd {
+	display: flex;
+	flex-wrap: wrap;
+	align-content: flex-start;
+	align-items: baseline;
+	gap: 4px 12px;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+@media (max-width: 639px) {
+	.list {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.list dt {
+		border-bottom: 0;
+		padding-bottom: 0;
+	}
+
+	.list dd {
+		padding-top: 2px;
+	}
+}

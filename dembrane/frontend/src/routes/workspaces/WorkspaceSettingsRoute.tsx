@@ -39,6 +39,8 @@ import { ConfirmModal } from "@/components/common/ConfirmModal";
 import { FetchErrorPanel } from "@/components/common/FetchErrorPanel";
 import { ImageCropModal } from "@/components/common/ImageCropModal";
 import { toast } from "@/components/common/Toaster";
+import { DeletionNotice } from "@/components/deletion/DeletionNotice";
+import { WorkspaceDeletionPanel } from "@/components/deletion/DeletionPanels";
 import { notifyError } from "@/components/error/notifyError";
 import { InviteModal } from "@/components/invite/InviteModal";
 import {
@@ -49,6 +51,11 @@ import {
 import { usePendingInvites } from "@/components/members/hooks";
 import { WorkspaceMemorySection } from "@/components/memory/WorkspaceMemorySection";
 import { WorkspaceMethodologiesSection } from "@/components/methodology/WorkspaceMethodologiesSection";
+import {
+	customRoleValue,
+	memberRoleValue,
+	roleChange,
+} from "@/components/roles/memberRole";
 import { WorkspaceTrainingPanel } from "@/components/training";
 import { AccessRequestsList } from "@/components/workspace/AccessRequestsList";
 import { UpgradeModal } from "@/components/workspace/FeatureGate";
@@ -79,6 +86,7 @@ interface WorkspaceMember {
 	email: string;
 	avatar: string | null;
 	role: string;
+	custom_role?: { id: string; name: string } | null;
 	source: string;
 }
 
@@ -105,6 +113,13 @@ interface WorkspaceDetail {
 	}>;
 	my_role: string;
 	my_policies: string[];
+	// The organisation's own roles; filled for whoever manages members.
+	custom_roles?: {
+		id: string;
+		name: string;
+		assignable: boolean;
+		for_externals: boolean;
+	}[];
 	visibility: "open_to_organisation" | "invite_only" | "private";
 	inherit_organisation_members: boolean;
 	allow_support_access: boolean;
@@ -176,7 +191,7 @@ async function changeRole(
 	const res = await fetch(
 		`${API_BASE_URL}/v2/workspaces/${workspaceId}/members/${membershipId}`,
 		{
-			body: JSON.stringify({ role }),
+			body: JSON.stringify(roleChange(role)),
 			credentials: "include",
 			headers: { "Content-Type": "application/json" },
 			method: "PATCH",
@@ -282,6 +297,7 @@ export const WorkspaceSettingsRoute = () => {
 		"members",
 		...(ENABLE_TRAINING ? (["training"] as const) : []),
 		"billing",
+		"deletion",
 		"danger",
 	] as const;
 	type TabValue = (typeof allowedTabs)[number];
@@ -379,6 +395,28 @@ export const WorkspaceSettingsRoute = () => {
 			toast.success(t`Role updated`);
 		},
 	});
+
+	// The role pickers: the built-in roles, then the organisation's own. A role the
+	// viewer may not hand out stays listed, greyed, so a member who holds it reads right.
+	const customRoles = settings?.custom_roles ?? [];
+	const customOptions = customRoles.map((r) => ({
+		disabled: !r.assignable,
+		label: r.name,
+		value: customRoleValue(r.id),
+	}));
+	const builtInOptions = [
+		{ label: t`Member`, value: "member" },
+		{ label: t`Billing`, value: "billing" },
+		{ label: t`Admin`, value: "admin" },
+	];
+	const roleOptions = customOptions.length
+		? [...builtInOptions, { group: t`Your roles`, items: customOptions }]
+		: builtInOptions;
+	const externalRoles = customOptions.filter(
+		(_, i) => customRoles[i]?.for_externals,
+	);
+	const roleName = (value: string) =>
+		customOptions.find((o) => o.value === value)?.label ?? displayRole(value);
 
 	const removeMutation = useMutation({
 		mutationFn: (membershipId: string) => {
@@ -602,6 +640,7 @@ export const WorkspaceSettingsRoute = () => {
 	}
 
 	const canManage = callerCanManage;
+	const canInvite = settings.my_policies?.includes("member:invite") ?? false;
 	const myAppUserId = meV2?.id ?? null;
 	const seesFinancials =
 		settings.my_policies?.includes("workspace:view_invoices") ?? false;
@@ -782,7 +821,10 @@ export const WorkspaceSettingsRoute = () => {
 									<Divider />
 									{/* Read by the chat's policy: a read-only support visit has no chat. */}
 									{settings.my_policies?.includes("chat:use") && (
-										<WorkspaceMemorySection workspaceId={workspaceId} />
+										<WorkspaceMemorySection
+											workspaceId={workspaceId}
+											canRemove={canEditSettings}
+										/>
 									)}
 									<WorkspaceMethodologiesSection
 										workspaceId={workspaceId}
@@ -792,6 +834,16 @@ export const WorkspaceSettingsRoute = () => {
 									/>
 								</Stack>
 							</Tabs.Panel>
+
+							{workspaceId &&
+								settings.my_policies?.includes("project:delete") && (
+									<Tabs.Panel value="deletion" pt="md">
+										<WorkspaceDeletionPanel
+											workspaceId={workspaceId}
+											canEditSettings={canEditSettings}
+										/>
+									</Tabs.Panel>
+								)}
 
 							<Tabs.Panel value="members" pt="md">
 								<Stack gap={16}>
@@ -832,7 +884,7 @@ export const WorkspaceSettingsRoute = () => {
 									/>
 
 									<Stack gap="xs">
-										{canManage && (
+										{canInvite && (
 											<InviteMemberCard
 												label={
 													seatInviteBlocked ? (
@@ -1015,6 +1067,31 @@ export const WorkspaceSettingsRoute = () => {
 																			<Trans>Admin</Trans>
 																		</Badge>
 																	</Tooltip>
+																) : canManage &&
+																	isExternalMember(member) &&
+																	(member.custom_role ||
+																		externalRoles.length > 0) ? (
+																	<Select
+																		aria-label={t({
+																			context: "access role",
+																			message: "Role",
+																		})}
+																		data={[
+																			{ label: t`External`, value: "external" },
+																			...externalRoles,
+																		]}
+																		size="xs"
+																		value={memberRoleValue(member)}
+																		w={160}
+																		onChange={(v) => {
+																			if (!v || v === memberRoleValue(member))
+																				return;
+																			changeRoleMutation.mutate({
+																				membershipId: member.id,
+																				role: v,
+																			});
+																		}}
+																	/>
 																) : canManage && isExternalMember(member) ? (
 																	// External row: dropdown locked to "External".
 																	// Promotion to a member role goes through the
@@ -1058,16 +1135,17 @@ export const WorkspaceSettingsRoute = () => {
 																		// "External" is never an option for a non-external
 																		// row (ADR-0003): the dropdown is not a
 																		// cross-boundary lever.
-																		data={[
-																			{ label: t`Member`, value: "member" },
-																			{ label: t`Billing`, value: "billing" },
-																			{ label: t`Admin`, value: "admin" },
-																		]}
+																		aria-label={t({
+																			context: "access role",
+																			message: "Role",
+																		})}
+																		data={roleOptions}
 																		size="xs"
-																		value={member.role}
-																		w={100}
+																		value={memberRoleValue(member)}
+																		w={160}
 																		onChange={(v) => {
-																			if (!v || v === member.role) return;
+																			if (!v || v === memberRoleValue(member))
+																				return;
 																			// Footgun guard: demoting yourself out of
 																			// admin/owner is a one-way street without a
 																			// member's help. Confirm first.
@@ -1086,11 +1164,10 @@ export const WorkspaceSettingsRoute = () => {
 																								<Trans>
 																									You're about to change your
 																									own role to{" "}
-																									<em>{displayRole(v)}</em>.
-																									You'll immediately lose access
-																									to workspace settings,
-																									invites, and member
-																									management.
+																									<em>{roleName(v)}</em>. You'll
+																									immediately lose access to
+																									workspace settings, invites,
+																									and member management.
 																								</Trans>
 																							</Text>
 																							<Text size="sm" c="dimmed">
@@ -1123,7 +1200,8 @@ export const WorkspaceSettingsRoute = () => {
 																	/>
 																) : (
 																	<Badge size="sm" variant="light" color="gray">
-																		{displayRole(member.role)}
+																		{member.custom_role?.name ??
+																			displayRole(member.role)}
 																	</Badge>
 																)}
 																{member.user_id === myAppUserId ? (
@@ -1243,11 +1321,10 @@ export const WorkspaceSettingsRoute = () => {
 													<Trans>Delete this workspace</Trans>
 												</Title>
 												<Text size="sm" c="dimmed">
-													<Trans>
-														Delete this workspace. Members lose access
-														immediately and all conversations and data are
-														permanently removed.
-													</Trans>
+													<DeletionNotice
+														kind="workspace"
+														workspaceId={workspaceId}
+													/>
 												</Text>
 											</Stack>
 

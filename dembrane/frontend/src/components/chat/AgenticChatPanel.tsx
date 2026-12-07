@@ -99,6 +99,7 @@ import {
 } from "@/lib/api";
 import { isFreeTierLimitError, sampleTurnCap } from "@/lib/freeTier";
 import { emitFrozenFeatureAttempt } from "@/lib/frozenFeatureAttempt";
+import { maySee } from "@/lib/roles";
 import { testId } from "@/lib/testUtils";
 import { CopyRichTextIconButton } from "../common/CopyRichTextIconButton";
 import { ScrollToBottomButton } from "../common/ScrollToBottom";
@@ -1789,6 +1790,7 @@ export const AgenticChatPanel = ({
 
 	const chatTitle = chatQuery.data?.name ?? t`Chat`;
 	const updateChatMutation = useUpdateChatMutation();
+	const canRename = maySee(workspace, "project:update");
 	const [isEditingTitle, setIsEditingTitle] = useState(false);
 	const [titleDraft, setTitleDraft] = useState("");
 	const commitTitle = () => {
@@ -1850,11 +1852,16 @@ export const AgenticChatPanel = ({
 								{...testId("chat-title-input")}
 							/>
 						) : (
-							<Tooltip label={t`Rename chat`} openDelay={400}>
+							<Tooltip
+								label={t`Rename chat`}
+								openDelay={400}
+								disabled={!canRename}
+							>
 								<Title
 									order={2}
-									className="cursor-text truncate"
+									className={canRename ? "cursor-text truncate" : "truncate"}
 									onClick={() => {
+										if (!canRename) return;
 										setTitleDraft(chatTitle);
 										setIsEditingTitle(true);
 									}}

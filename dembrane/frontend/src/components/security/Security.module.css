@@ -1,0 +1,102 @@
+/* The app's interface size, which the layout is set in. */
+.page {
+	max-width: 1240px;
+	padding: 40px 40px 96px;
+	font-size: var(--app-font-size-sm);
+	line-height: var(--app-line-height-sm);
+}
+
+/* Spacing here is the layout's: headings bring none of their own. */
+:global(:root) .page :is(h1, h2, h3):global(.mantine-Title-root) {
+	margin-top: 0;
+}
+
+.titleRow {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	margin-top: 8px;
+}
+
+/* The administration category's accent: the brand's lime in both schemes. */
+.tile {
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 40px;
+	height: 40px;
+	background: #f4ff81;
+	color: #2d2d2c;
+}
+
+.panel {
+	container: area / inline-size;
+	padding-top: 40px;
+}
+
+/* One area per question, four areas on a grid. */
+.overview {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 56px;
+}
+
+.area {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+	min-width: 0;
+	border-top: 1px solid var(--app-text);
+	padding-top: 16px;
+}
+
+.areaHead {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 16px;
+	color: var(--app-text);
+	text-decoration: none;
+}
+
+.areaHead:hover :is(h2, svg) {
+	color: var(--app-action);
+}
+
+.areaHead:hover h2 {
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 4px;
+}
+
+@container area (max-width: 580px) {
+	.overview {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 48px;
+	}
+}
+
+@media (max-width: 639px) {
+	.page {
+		padding: 24px 16px 64px;
+	}
+
+	.titleRow {
+		align-items: flex-start;
+		gap: 12px;
+	}
+
+	.title {
+		font-size: var(--app-font-size-lg);
+		line-height: 1.25;
+		margin-top: 4px;
+	}
+
+	.panel {
+		padding-top: 32px;
+	}
+
+	.overview {
+		gap: 40px;
+	}
+}

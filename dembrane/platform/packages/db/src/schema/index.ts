@@ -36,6 +36,7 @@ const vector = customType<{ data: number[]; driverData: string }>({
 });
 
 import { sql } from "drizzle-orm";
+import { org_custom_role } from "./roles";
 
 export const analysis_last_opened = pgTable(
   "analysis_last_opened",
@@ -2357,8 +2358,17 @@ export const org_membership = pgTable(
     role: varchar({ length: 255 }).default(sql`NULL`).notNull(),
     updated_at: timestamp({ withTimezone: true, mode: "string" }).default(sql`CURRENT_TIMESTAMP`),
     user_id: uuid().notNull(),
+    // Who gave the person their current role and when. Null for roles from before these
+    // columns, which the access report shows as unknown.
+    granted_by: uuid(),
+    granted_at: timestamp({ withTimezone: true, mode: "string" }),
   },
   (table): PgTableExtraConfigValue[] => [
+    foreignKey({
+      columns: [table.granted_by],
+      foreignColumns: [app_user.id],
+      name: "org_membership_granted_by_foreign",
+    }).onDelete("set null"),
     // Who belongs where, read on every dashboard load (the accounts tasks summary).
     index("org_membership_user_id_index").using("btree", table.user_id.asc().nullsLast()),
     foreignKey({
@@ -3302,9 +3312,31 @@ export const workspace_membership = pgTable(
     user_id: uuid().notNull(),
     workspace_id: uuid().notNull(),
     expires_at: timestamp({ withTimezone: true, mode: "string" }),
+    // One of the organisation's own roles. When set, the person may do exactly what it
+    // lists, `custom_role_standing` says whether they hold it as member or external, and
+    // `role` holds the narrowest built-in role within it, for releases that ignore it.
+    // Read the standing through `standingRole`, never `role` alone.
+    custom_role_id: uuid(),
+    custom_role_standing: text(),
+    // Who gave the person their current role and when. Null for roles from before these
+    // columns, which the access report shows as unknown.
+    granted_by: uuid(),
+    granted_at: timestamp({ withTimezone: true, mode: "string" }),
   },
   (table): PgTableExtraConfigValue[] => [
     index().using("btree", table.expires_at.asc().nullsLast()),
+    index("workspace_membership_custom_role_id_index").on(table.custom_role_id),
+    // No delete action: clearing the column would widen the member to their stored role.
+    foreignKey({
+      columns: [table.custom_role_id],
+      foreignColumns: [org_custom_role.id],
+      name: "workspace_membership_custom_role_id_foreign",
+    }),
+    foreignKey({
+      columns: [table.granted_by],
+      foreignColumns: [app_user.id],
+      name: "workspace_membership_granted_by_foreign",
+    }).onDelete("set null"),
     foreignKey({
       columns: [table.user_id],
       foreignColumns: [app_user.id],
@@ -3609,7 +3641,11 @@ export const verification_topic = pgTable(
   ],
 );
 export * from "./accounts";
+export * from "./audit";
 export * from "./auth";
+export * from "./destruction";
 export * from "./platform";
+export * from "./roles";
+export * from "./sso";
 export * from "./staff";
 export * from "./support";

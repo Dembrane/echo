@@ -71,6 +71,23 @@ export const DataOwnership = p.model({
 
 export const ChangeRole = p.model({ role: p.required(p.str()) });
 
+/** A built-in role, or one of the organisation's own by id. */
+export const ChangeWorkspaceRole = p.model({ role: optStr(), custom_role_id: optStr() });
+
+export const SaveRole = p.model({
+  name: p.required(p.str({ max: 80 })),
+  description: optStr({ max: 500 }),
+  policies: p.required(p.list(p.str(), { max: 100 })),
+});
+
+export const AccessReportQuery = { language: optStr({ max: 10 }) };
+
+/** Both always sent; null leaves that limit off. The bounds are the table's checks. */
+export const SessionPolicyBody = p.model({
+  idle_minutes: p.required(p.nullable(p.int({ ge: 5, le: 1440 }))),
+  absolute_minutes: p.required(p.nullable(p.int({ ge: 60, le: 10080 }))),
+});
+
 export const ProjectListQuery = {
   search: optStr(),
   offset: p.optional(p.int({ ge: 0 }), 0),
@@ -112,4 +129,32 @@ export const PendingInvitesQuery = { workspace_id: optStr() };
 export const InviteToOrg = p.model({
   email: p.required(p.email()),
   role: p.optional(p.literal("member", "admin", "billing", "owner"), "member"),
+});
+
+export const SaveSignIn = p.model({
+  tenant_id: p.required(p.str({ min: 1, max: 100 })),
+  client_id: p.required(p.str({ min: 1, max: 100 })),
+  client_secret: optStr({ max: 500 }),
+  secret_expires_on: optStr({ max: 10 }),
+});
+
+export const AddSignInDomain = p.model({ domain: p.required(p.str({ min: 1, max: 253 })) });
+
+export const StartSignInSetup = p.model({
+  domain: p.required(p.str({ min: 1, max: 253 })),
+  tenant_id: p.required(p.str({ min: 1, max: 100 })),
+});
+
+export const OpenSetupLink = p.model({ token: p.required(p.str({ min: 1, max: 100 })) });
+
+export const UseSetupLink = p.model({
+  token: p.required(p.str({ min: 1, max: 100 })),
+  client_id: p.required(p.str({ min: 1, max: 100 })),
+  client_secret: p.required(p.str({ min: 1, max: 500 })),
+  secret_expires_on: p.required(p.str({ min: 1, max: 10 })),
+});
+
+export const SetSignInEnforcement = p.model({
+  enforced: optBool(),
+  owners_keep_password: optBool(),
 });

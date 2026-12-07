@@ -1,6 +1,7 @@
 import type { Access, StaffAudit } from "@dembrane/access";
 import type { Jobs } from "@dembrane/account";
 import type { Media } from "@dembrane/audio";
+import type { AuditTrail } from "@dembrane/audit";
 import type { Auth, IdentityAccount } from "@dembrane/auth";
 import type { Billing } from "@dembrane/billing";
 import type { Config } from "@dembrane/config";
@@ -27,7 +28,7 @@ export interface Deps {
   readonly pingDb: () => Promise<unknown>;
   /** How recently a worker (of the given release) heartbeat and finished a job; /ready/worker. */
   readonly workerFreshness: (release?: string) => Promise<WorkerFreshness>;
-  readonly auth: Pick<Auth, "handler" | "api">;
+  readonly auth: Pick<Auth, "handler" | "api" | "$context">;
   /** Maps a signed-in user to the ids memberships use; null when the user has no app_user row. */
   readonly principalFor: (userId: string) => Promise<Signed | null>;
   readonly access: Access;
@@ -45,6 +46,8 @@ export interface Deps {
   readonly jobs: Jobs;
   /** The object store (the bucket Directus serves from until cutover) for every upload. */
   readonly files: ObjectStorage;
+  /** The organisations' audit trail; null only where there is no database (tests). */
+  readonly audit: AuditTrail | null;
   /** Durable trail of every staff permission use. */
   readonly staffAudit: StaffAudit;
   readonly mailer: Mailer;
@@ -58,6 +61,8 @@ export interface Deps {
   readonly transcriber: Transcriber;
   /** Live events from Postgres NOTIFY; null where nothing listens (tests). */
   readonly hub: Hub | null;
+  /** How often a signed-in event stream checks its sign-in; a test shortens it. */
+  readonly streamRecheckMs?: number;
   /** GETs dembrane.com's legal pages when an offer is pushed; a fake in tests. */
   readonly fetchText?: (url: string) => Promise<string>;
 }

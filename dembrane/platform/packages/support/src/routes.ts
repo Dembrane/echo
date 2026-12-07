@@ -5,6 +5,7 @@ import {
   requireStaff,
   type StaffAudit,
 } from "@dembrane/access";
+import { noteAction } from "@dembrane/audit";
 import { BadRequestError, ForbiddenError, NotFoundError, StatusError } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
 import { type Ctx, type Env, requireUser } from "@dembrane/http";
@@ -12,7 +13,7 @@ import { body, parse } from "@dembrane/http/zod";
 import type { Logger } from "@dembrane/observability";
 import type { Limit, RateLimiter } from "@dembrane/ratelimit";
 import type { ObjectStorage } from "@dembrane/storage";
-import { Hono } from "hono";
+import { Hono, type MiddlewareHandler } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import type { z } from "zod";
 import {
@@ -87,6 +88,12 @@ export interface SupportDeps {
 export const RAISE_LIMIT: Limit = { name: "support.raise", capacity: 10, windowSeconds: 3600 };
 export const REPLY_LIMIT: Limit = { name: "support.reply", capacity: 60, windowSeconds: 3600 };
 export const FEEDBACK_LIMIT: Limit = { name: "feedback.report", capacity: 5, windowSeconds: 600 };
+/** Each ticket a narrow key opens can email someone. */
+export const KEY_OPEN_LIMIT: Limit = {
+  name: "support.key_open",
+  capacity: 20,
+  windowSeconds: 3600,
+};
 /** Naming the pages in the ask box: once per visit to Support, with room to spare. */
 export const PLACES_LIMIT: Limit = { name: "support.places", capacity: 120, windowSeconds: 3600 };
 
@@ -363,6 +370,8 @@ export function supportRoutes(d: SupportDeps) {
       log: c.get("logger"),
       notices: d.replyEmail,
     });
+    // Letting dembrane's staff into the workspace is what an organisation looks for.
+    if (b.offer_access && t.supportAccessUntil) noteAction("support.access_offer");
     return c.json(await customerView(d.db, await viewerFacts(d.db, who), t), 201);
   });
   app.post("/api/v2/feedback/reports", messageSize, async (c) => {
@@ -525,6 +534,7 @@ export function supportRoutes(d: SupportDeps) {
   });
   app.post(`${S}/tickets`, async (c) => {
     const { who, full } = await opener(c, "support.ticket.open");
+    if (!full) await d.limiter.checkUser(KEY_OPEN_LIMIT, who.directusUserId);
     const b = await body(c, K.StaffOpenRequest);
     const t = await staffOpen(
       d.db,
@@ -537,6 +547,7 @@ export function supportRoutes(d: SupportDeps) {
         subject: b.subject,
         body: b.body,
         now,
+        limited: !full,
       },
       d.replyEmail,
     );
@@ -548,13 +559,29 @@ export function supportRoutes(d: SupportDeps) {
     const t = await staffTicket(d.db, p(c, "id"));
     return c.json(await staffView(d.db, d.access, who, t, c.get("logger")));
   });
-  app.post(`${S}/tickets/:id/messages`, messageSize, async (c) => {
+  // Staff's message counts as a note until its body says it is a reply, so one refused
+  // before it is read reaches no organisation's audit trail.
+  const noteUntilRead: MiddlewareHandler<Env> = async (c, next) => {
+    const who = c.get("principal");
+    if (hasStaffPolicy(who, "staff:support") || hasStaffPolicy(who, "staff:support_open"))
+      noteAction("support.ticket_note");
+    await next();
+  };
+  app.post(`${S}/tickets/:id/messages`, noteUntilRead, messageSize, async (c) => {
     const { who, full } = await opener(c, "support.ticket.message", ticket(c));
     const { b, images } = await messageBody(c, K.StaffMessageRequest, [
       "note",
       "resolve",
       "version",
     ]);
+    // A note that also resolves the ticket changes what the customer sees.
+    noteAction(
+      !b.note
+        ? "support.ticket_reply"
+        : b.resolve
+          ? "support.ticket_resolve"
+          : "support.ticket_note",
+    );
     if (!full && (!b.note || b.resolve)) throw new ForbiddenError("access.staff_only");
     const t = await staffMessage(
       d.db,

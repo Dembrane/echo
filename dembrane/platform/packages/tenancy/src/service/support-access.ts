@@ -11,6 +11,7 @@ import {
   supportRequest,
   updateSupportRequest,
 } from "../storage/support";
+import { lockWorkspace } from "../storage/tenancy";
 import { grantSupportMembership, recordSupportEvent } from "../support";
 
 /** The customer's side of staff support access: the audit trail, and approving or denying requests. */
@@ -97,6 +98,7 @@ export function supportAccessService(deps: TenancyDeps) {
       const now = clock(deps);
       const ws = ctx.access.workspace;
       const grant = await db.transaction(async (tx) => {
+        await lockWorkspace(tx, ctx.workspaceId);
         const g = await grantSupportMembership(tx, now, {
           workspaceId: ctx.workspaceId,
           appUserId: req.requested_by,

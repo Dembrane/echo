@@ -26,17 +26,23 @@ export async function ensureActiveOrgMembership(
   userId: string,
   role: string,
   now: Date,
+  grantedBy: string | null,
 ): Promise<EnsureStatus> {
   const rows = await store.orgMemberships(orgId, userId, { activeOnly: false });
   const active = rows.find((r) => r.deleted_at === null);
   if (active) return "already_active";
   const deleted = rows.find((r) => r.deleted_at !== null);
   if (deleted) {
-    return (await store.updateMembership("org", deleted.id, { deleted_at: null, role }, now))
+    return (await store.updateMembership(
+      "org",
+      deleted.id,
+      { deleted_at: null, role, grantedBy },
+      now,
+    ))
       ? "reactivated"
       : "already_active";
   }
-  return (await store.createMembership("org", { orgId, userId, role }, now))
+  return (await store.createMembership("org", { orgId, userId, role, grantedBy }, now))
     ? "created"
     : "already_active";
 }

@@ -15,13 +15,14 @@ import { useParams } from "react-router";
 import { useCurrentUser } from "@/components/auth/hooks";
 import { AccountSettingsCard } from "@/components/settings/AccountSettingsCard";
 import { AssistantMemoryCard } from "@/components/settings/AssistantMemoryCard";
-import { AuditLogsCard } from "@/components/settings/AuditLogsCard";
+import { AuditLogsCard } from "@/components/audit/AuditLogsCard";
 import { BetaFeaturesCard } from "@/components/settings/BetaFeaturesCard";
 import { ChangePasswordCard } from "@/components/settings/ChangePasswordCard";
 import { ColorSchemeSettingsCard } from "@/components/settings/ColorSchemeSettingsCard";
 import { FontSizeSettingsCard } from "@/components/settings/FontSizeSettingsCard";
 import { LanguageSettingsCard } from "@/components/settings/LanguageSettingsCard";
 import { MyAccessCard } from "@/components/settings/MyAccessCard";
+import { SessionLimitsNote } from "@/components/settings/SessionLimitsNote";
 import { TwoFactorSettingsCard } from "@/components/settings/TwoFactorSettingsCard";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 
@@ -78,6 +79,8 @@ export const UserSettingsRoute = () => {
 									isLoading={isLoading}
 									isTwoFactorEnabled={isTwoFactorEnabled}
 								/>
+
+								<SessionLimitsNote />
 
 								<AuditLogsCard />
 							</Stack>

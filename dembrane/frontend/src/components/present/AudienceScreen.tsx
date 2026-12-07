@@ -15,11 +15,13 @@ import {
 } from "@phosphor-icons/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router";
+import { SessionTimeoutWatcher } from "@/components/auth/SessionTimeoutWatcher";
 import { QRCode } from "@/components/common/QRCode";
 import type { PopcornSettingsPatch } from "@/components/popcorn/hooks";
 import { SUPPORTED_LANGUAGES } from "@/config";
 import { activateLanguage } from "@/hooks/useLanguage";
 import { useServerEvents } from "@/hooks/useServerEvents";
+import { noteActivity } from "@/lib/sessionActivity";
 import { cn } from "@/lib/utils";
 import { AudienceMapAdapter } from "./AudienceMapAdapter";
 import classes from "./AudienceScreen.module.css";
@@ -865,8 +867,11 @@ export const AudienceScreen = ({
 					presentationId: audience.id,
 					source: iframeRef.current?.contentWindow ?? null,
 				})
-			)
+			) {
+				// A key or swipe inside the deck's frame is the host at work.
+				noteActivity();
 				goRef.current(event.data.to);
+			}
 		};
 		globalThis.addEventListener("message", handleNavigate);
 		return () => globalThis.removeEventListener("message", handleNavigate);
@@ -1333,11 +1338,16 @@ export const AudienceScreenRoute = () => {
 	// reworded in the dashboard's preview on the Present page, never on the
 	// projector. Without `onEditOpening` the deck never gets the editing command.
 	return (
-		<AudienceScreen
-			presentationId={presentationId}
-			publicToken={token}
-			onLanguage={followLanguage}
-			className="h-dvh min-h-dvh"
-		/>
+		<>
+			{/* A host's own screen: moving the slides is activity, and the host is warned
+			    before the session ends. A public link has no sign-in to time out. */}
+			{presentationId && <SessionTimeoutWatcher />}
+			<AudienceScreen
+				presentationId={presentationId}
+				publicToken={token}
+				onLanguage={followLanguage}
+				className="h-dvh min-h-dvh"
+			/>
+		</>
 	);
 };

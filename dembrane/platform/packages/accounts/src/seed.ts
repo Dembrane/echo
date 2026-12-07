@@ -559,7 +559,13 @@ async function ensureWorkspaceOwner(db: Db, appUserId: string, nowIso: string) {
         eq(schema.workspace_membership.user_id, appUserId),
       ),
     );
-  const live = { role: "owner", source: "direct", deleted_at: null, expires_at: null };
+  const live = {
+    role: "owner",
+    custom_role_id: null,
+    source: "direct",
+    deleted_at: null,
+    expires_at: null,
+  };
   if (rows.length) {
     await db
       .update(schema.workspace_membership)

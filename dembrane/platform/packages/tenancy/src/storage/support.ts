@@ -1,10 +1,25 @@
 import { newId } from "@dembrane/core";
 import { schema } from "@dembrane/db";
-import { and, asc, desc, eq, inArray, isNotNull, isNull, lt, lte } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, isNotNull, isNull, lt, lte, sql } from "drizzle-orm";
 import { type Conn, isUuid } from "../db";
 
-const { support_access_event, support_access_request, scheduled_task, workspace_membership } =
-  schema;
+const {
+  support_access_event,
+  support_access_request,
+  support_ticket,
+  scheduled_task,
+  workspace_membership,
+} = schema;
+
+/** The version moves on, so a staff tab opened before sees the offer is gone. */
+export async function withdrawTicketOffers(db: Conn, workspaceId: string, now: Date) {
+  await db
+    .update(support_ticket)
+    .set({ supportAccessUntil: null, version: sql`${support_ticket.version} + 1` })
+    .where(
+      and(eq(support_ticket.workspaceId, workspaceId), gt(support_ticket.supportAccessUntil, now)),
+    );
+}
 
 export async function insertSupportEvent(
   db: Conn,

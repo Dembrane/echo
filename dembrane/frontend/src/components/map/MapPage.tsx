@@ -20,6 +20,7 @@ import {
 	useRef,
 	useState,
 } from "react";
+import { DeletedDataNotice } from "@/components/deletion/DeletedDataNotice";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import {
 	AiBudgetWall,
@@ -28,7 +29,7 @@ import {
 import { FreeAllowanceBanner } from "@/components/workspace/FreeAllowanceBanner";
 import { useAllowanceApplies } from "@/hooks/useAllowanceApplies";
 import { useWorkspace } from "@/hooks/useWorkspace";
-import { isReadOnlyRole } from "@/lib/roles";
+import { mayEditProjects } from "@/lib/roles";
 import {
 	budgetState,
 	budgetsToAdmit,
@@ -235,7 +236,7 @@ export type MapPageProps = {
 export const MapPage = ({ projectId, workspaceId, fixture }: MapPageProps) => {
 	const offline = Boolean(fixture);
 	const { workspace, workspaceId: contextWorkspaceId } = useWorkspace();
-	const readOnly = isReadOnlyRole(workspace?.role);
+	const readOnly = !!workspace && !mayEditProjects(workspace);
 	const [settings, updateSettings] = useMapSettings();
 	const [urlState, setUrlState] = useMapUrlState();
 	const [admission, setAdmission] = useState<MapAdmission | null>(null);
@@ -741,6 +742,11 @@ export const MapPage = ({ projectId, workspaceId, fixture }: MapPageProps) => {
 				</Group>
 			</Group>
 
+			{!offline && graph && (
+				<div className="px-4 pb-2 empty:hidden md:px-6">
+					<DeletedDataNotice projectId={projectId} />
+				</div>
+			)}
 			{!offline && allowanceApplies && linkWorkspaceId && (
 				<div className="px-4 pb-2 empty:hidden md:px-6">
 					<FreeAllowanceBanner

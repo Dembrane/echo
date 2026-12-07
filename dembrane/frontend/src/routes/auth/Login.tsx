@@ -18,9 +18,21 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useSearchParams } from "react-router";
-import { useLoginMutation } from "@/components/auth/hooks";
+import { resetForNewSignIn, useLoginMutation } from "@/components/auth/hooks";
 import { LoginBlockedNotice } from "@/components/auth/LoginBlockedNotice";
 import { LoginRateLimitNotice } from "@/components/auth/LoginRateLimitNotice";
+import {
+	FinishingSignIn,
+	LogInWithMicrosoft,
+	MicrosoftButton,
+	MicrosoftOnlyNotice,
+	OwnerPasswordButton,
+	ReturnFailedAlert,
+	refusedPasswordText,
+	SsoErrorAlert,
+} from "@/components/auth/microsoft/LoginParts";
+import { asSsoError } from "@/components/auth/microsoft/ssoErrors";
+import { useMicrosoftSignIn } from "@/components/auth/microsoft/useMicrosoftSignIn";
 import { ResendVerificationEmail } from "@/components/auth/ResendVerificationEmail";
 import { SignedInElsewhere } from "@/components/auth/SignedInElsewhere";
 import { SignedInRecoveryNotice } from "@/components/auth/SignedInRecoveryNotice";
@@ -41,6 +53,10 @@ import {
 import { I18nLink } from "@/components/common/i18nLink";
 import { toast } from "@/components/common/Toaster";
 import { useTransitionCurtain } from "@/components/layout/TransitionCurtainProvider";
+import {
+	isTimeoutReason,
+	SessionTimeoutNotice,
+} from "@/components/timeouts/SessionTimeoutNotice";
 import { API_BASE_URL } from "@/config";
 import { promptFor } from "@/features/accounts/help/tasksPromptState";
 import {
@@ -51,12 +67,16 @@ import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { track } from "@/lib/analytics/events";
 import { identifyHost } from "@/lib/analytics/identity";
 import {
+	discoverOrgSignIn,
 	type OtherDevice,
 	otherSessions,
 	replaceOtherDevice,
 	sendSignInCode,
+	sessionEmail,
 	signOut,
 } from "@/lib/auth";
+import { isValidEmail } from "@/lib/emailRule";
+import { clearTimedOut, timedOutReason } from "@/lib/sessionTimeout";
 import { testId } from "@/lib/testUtils";
 
 // const LoginWithProvider = ({
@@ -92,7 +112,7 @@ export const LOGIN_RETRY_FALLBACK_SECONDS = 30;
 
 export const LoginRoute = () => {
 	useDocumentTitle(t`Log in | dembrane`);
-	const [searchParams, _setSearchParams] = useSearchParams();
+	const [searchParams, setSearchParams] = useSearchParams();
 
 	// When we arrive from /register with ?email=..., pre-seed the email
 	// and lock the input. Prevents Chrome's password manager from quietly
@@ -100,8 +120,12 @@ export const LoginRoute = () => {
 	// 2026-04-23 QA audit where a fresh signup ended up logged in as a
 	// different seeded user.
 	const lockedEmail = searchParams.get("email");
+	const reason = searchParams.get("reason");
+	const timedOut = isTimeoutReason(reason) ? reason : null;
+	// The reason is in the address now; a later sign-out starts with a clean slate.
+	useEffect(() => clearTimedOut(), []);
 
-	const { register, handleSubmit, setValue, getValues } = useForm<{
+	const { register, handleSubmit, setValue, getValues, setFocus } = useForm<{
 		email: string;
 		password: string;
 		otp: string;
@@ -148,6 +172,24 @@ export const LoginRoute = () => {
 	} | null>(null);
 	const [replacing, setReplacing] = useState(false);
 	const [replacementError, setReplacementError] = useState("");
+	const microsoft = useMicrosoftSignIn();
+	// The typed address when its organisation signs in with Microsoft: the password gives
+	// way to the Microsoft button. Owners may ask for the password back.
+	const [requiredFor, setRequiredFor] = useState<string | null>(null);
+	const [ownerPassword, setOwnerPassword] = useState(false);
+	// "Sign in with Microsoft" pressed before an address was typed.
+	const [emailWanted, setEmailWanted] = useState(false);
+	const ssoError = asSsoError(searchParams.get("sso_error"));
+	// Back from Microsoft with a session: this page finishes the sign-in.
+	const returning = searchParams.get("sso") === "complete";
+	const [finishing, setFinishing] = useState(returning);
+	const [returnFailed, setReturnFailed] = useState(false);
+	const finished = useRef(false);
+	const microsoftOnly =
+		requiredFor !== null && !ownerPassword && !otpRequired && !codeMode;
+	// The domain requires Microsoft and the password is an owner's backup: no emailed code
+	// and no new account for it, and Microsoft comes first.
+	const ownerBackup = requiredFor !== null && ownerPassword && !codeMode;
 
 	// Where a signed-in person goes: onboarding if unfinished, else ?next when it is safe,
 	// else the home list. Shared by the password and the emailed-code sign-in.
@@ -223,6 +265,17 @@ export const LoginRoute = () => {
 
 		await transitionPromise;
 
+		// Logged in anew before a risky action: back to the page that asked, which checks
+		// for itself what this account may see, and refuses another account.
+		if (
+			searchParams.get("again") &&
+			isSafeNextPath(next) &&
+			!isAuthPath(next)
+		) {
+			navigate(next);
+			return;
+		}
+
 		// A signing or account link goes straight to its page: the person may be a named
 		// signer with no workspace to set up, and onboarding would drop the link.
 		if (isSafeNextPath(next) && !isAuthPath(next) && isAccountPath(next)) {
@@ -277,6 +330,23 @@ export const LoginRoute = () => {
 			await queryClient.invalidateQueries({ queryKey: ["v2", "me"] });
 			await afterSignIn(elsewhere.email, false);
 		} catch (error) {
+			// The wait for a choice counts towards the time-outs: back to the form,
+			// which says so.
+			const timedOut = timedOutReason();
+			if (timedOut) {
+				clearTimedOut();
+				setElsewhere(null);
+				setOtpRequired(false);
+				setCode("");
+				setSearchParams(
+					(params) => {
+						params.set("reason", `${timedOut}_timeout`);
+						return params;
+					},
+					{ replace: true },
+				);
+				return;
+			}
 			const state = await otherSessions().catch(() => null);
 			if (state?.held) setElsewhere({ ...elsewhere, devices: state.devices });
 			const code = authErrorCode(error);
@@ -334,6 +404,38 @@ export const LoginRoute = () => {
 		}
 	};
 
+	const checkDomain = async (value: string) => {
+		const email = value.trim();
+		if (!isValidEmail(email)) return;
+		// A failed look-up changes nothing: the server refuses what it must anyway.
+		const found = await discoverOrgSignIn(email).catch(() => null);
+		if (found && getValues("email").trim() === email)
+			setRequiredFor(found.required ? email : null);
+	};
+
+	const requireMicrosoft = (email: string) => {
+		clearNotices();
+		setValue("email", email);
+		setRequiredFor(email);
+		setCodeMode(false);
+		setCodeSent(false);
+		setOwnerPassword(false);
+	};
+
+	const signInWithMicrosoft = () => {
+		const email = getValues("email").trim();
+		if (!isValidEmail(email)) {
+			setEmailWanted(true);
+			setFocus("email");
+			return;
+		}
+		setEmailWanted(false);
+		// Above an owner's password field the button sits under the notice, which stays so
+		// that the button does not move from under the pointer.
+		if (!ownerPassword) clearNotices();
+		void microsoft.start(email, searchParams);
+	};
+
 	const submitLogin = async (data: {
 		email: string;
 		password: string;
@@ -376,6 +478,22 @@ export const LoginRoute = () => {
 				return;
 			}
 
+			// Not a failed login: this address signs in another way.
+			if (code === "SSO_REQUIRED") {
+				setOtpRequired(false);
+				setValue("otp", "");
+				setOtpValue("");
+				requireMicrosoft(data.email.trim());
+				// A refused password may be an owner's typo, and the answer cannot say whose
+				// it was: the field stays, with the same words for everyone. After a code the
+				// password was right, so only Microsoft is left.
+				if (!(otpRequired && trimmedOtp)) {
+					setOwnerPassword(true);
+					setError(refusedPasswordText());
+				}
+				return;
+			}
+
 			const cause = loginFailureCause(error);
 			track("user_login_failed", {
 				cause,
@@ -403,7 +521,11 @@ export const LoginRoute = () => {
 		await continueSignedIn(data.email);
 	};
 
-	const onSubmit = handleSubmit((formData) => submitLogin(formData));
+	const onSubmit = handleSubmit((formData) => {
+		if (!microsoftOnly) return submitLogin(formData);
+		clearNotices();
+		return microsoft.start(formData.email, searchParams);
+	});
 
 	// The code sign-in keeps its own wording ("request a new code").
 	const showCodeFailure = (e: unknown) => {
@@ -428,7 +550,9 @@ export const LoginRoute = () => {
 			resendCooldown.start();
 			if (resend) toast.success(t`We sent a new code to ${codeEmail}.`);
 		} catch (e) {
-			showCodeFailure(e);
+			if (authErrorCode(e) === "SSO_REQUIRED")
+				requireMicrosoft(codeEmail.trim());
+			else showCodeFailure(e);
 		} finally {
 			setCodeSending(false);
 		}
@@ -441,8 +565,10 @@ export const LoginRoute = () => {
 		try {
 			await loginMutation.mutateAsync({ code: value, email: codeEmail.trim() });
 		} catch (e) {
-			showCodeFailure(e);
 			setCode("");
+			if (authErrorCode(e) === "SSO_REQUIRED")
+				requireMicrosoft(codeEmail.trim());
+			else showCodeFailure(e);
 			return;
 		}
 		await continueSignedIn(codeEmail.trim());
@@ -467,6 +593,27 @@ export const LoginRoute = () => {
 		}
 	}, [searchParams]);
 
+	// An address the page arrived with (an invite, a registration) is checked at once.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: only the address changes it
+	useEffect(() => {
+		if (lockedEmail) void checkDomain(lockedEmail);
+	}, [lockedEmail]);
+
+	// Once, when Microsoft sends the browser back: the same steps as after a password.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: runs once per return
+	useEffect(() => {
+		if (!returning || finished.current) return;
+		finished.current = true;
+		void (async () => {
+			const email = await sessionEmail().catch(() => null);
+			if (email) {
+				await resetForNewSignIn(queryClient);
+				await continueSignedIn(email);
+			} else setReturnFailed(true);
+			setFinishing(false);
+		})();
+	}, [returning]);
+
 	useEffect(() => {
 		if (otpRequired) {
 			const input = pinInputRef.current?.querySelector("input");
@@ -475,6 +622,15 @@ export const LoginRoute = () => {
 			}
 		}
 	}, [otpRequired]);
+
+	const microsoftButton = (
+		<MicrosoftButton
+			loading={microsoft.leaving}
+			onClick={signInWithMicrosoft}
+			emailWanted={emailWanted}
+			error={microsoft.error}
+		/>
+	);
 
 	return (
 		<div className="h-full w-full">
@@ -499,12 +655,21 @@ export const LoginRoute = () => {
 						</Alert>
 					)}
 
-					{(searchParams.get("new") === "true" ||
-						!!searchParams.get("next")) && (
-						<Text>
-							<Trans>Please log in to continue.</Trans>
-						</Text>
-					)}
+					{timedOut && <SessionTimeoutNotice reason={timedOut} />}
+
+					{!timedOut &&
+						(searchParams.get("new") === "true" ||
+							!!searchParams.get("next")) && (
+							<Text>
+								<Trans>Please log in to continue.</Trans>
+							</Text>
+						)}
+
+					{ssoError && !finishing && <SsoErrorAlert error={ssoError} />}
+
+					{returnFailed && <ReturnFailedAlert />}
+
+					{finishing && !elsewhere && <FinishingSignIn />}
 
 					{signedInEmail && (
 						<SignedInRecoveryNotice
@@ -522,11 +687,11 @@ export const LoginRoute = () => {
 
 					{blocked && (
 						<LoginBlockedNotice
-							onUseCode={codeMode ? undefined : switchToCode}
+							onUseCode={codeMode || ownerBackup ? undefined : switchToCode}
 						/>
 					)}
 
-					{codeMode ? (
+					{finishing ? null : codeMode ? (
 						<Stack gap="md">
 							{error && <Alert color="red">{error}</Alert>}
 							{!codeSent ? (
@@ -595,6 +760,7 @@ export const LoginRoute = () => {
 								{unverifiedEmail && !otpRequired && (
 									<ResendVerificationEmail email={unverifiedEmail} />
 								)}
+								{ownerBackup && !otpRequired && microsoftButton}
 
 								{otpRequired ? (
 									<Stack gap="xs">
@@ -638,7 +804,15 @@ export const LoginRoute = () => {
 										<TextInput
 											label={<Trans>Email</Trans>}
 											size="md"
-											{...register("email")}
+											{...register("email", {
+												onBlur: (e) => void checkDomain(e.target.value),
+												onChange: () => {
+													setRequiredFor(null);
+													setOwnerPassword(false);
+													setEmailWanted(false);
+													microsoft.clearError();
+												},
+											})}
 											{...testId("auth-login-email-input")}
 											placeholder={t`Email`}
 											required
@@ -654,19 +828,23 @@ export const LoginRoute = () => {
 											readOnly={Boolean(lockedEmail)}
 											autoComplete={lockedEmail ? "off" : "username"}
 										/>
-										<PasswordInput
-											label={<Trans>Password</Trans>}
-											size="md"
-											{...register("password")}
-											{...testId("auth-login-password-input")}
-											placeholder={t`Password`}
-											required
-											// See the email field: new-password only for a
-											// locked address.
-											autoComplete={
-												lockedEmail ? "new-password" : "current-password"
-											}
-										/>
+										{microsoftOnly ? (
+											<MicrosoftOnlyNotice />
+										) : (
+											<PasswordInput
+												label={<Trans>Password</Trans>}
+												size="md"
+												{...register("password")}
+												{...testId("auth-login-password-input")}
+												placeholder={t`Password`}
+												required
+												// See the email field: new-password only for a
+												// locked address.
+												autoComplete={
+													lockedEmail ? "new-password" : "current-password"
+												}
+											/>
+										)}
 									</>
 								)}
 								{/* The submit belongs to the whole form, not the last field:
@@ -678,22 +856,31 @@ export const LoginRoute = () => {
 										size="md"
 										type="submit"
 										fullWidth
-										loading={loginMutation.isPending || continuing}
-										disabled={loginWait.wait > 0}
+										loading={
+											loginMutation.isPending ||
+											continuing ||
+											(microsoftOnly && microsoft.leaving)
+										}
+										disabled={!microsoftOnly && loginWait.wait > 0}
 										{...testId("auth-login-submit-button")}
 									>
 										{otpRequired ? (
 											<Trans>Verify code</Trans>
+										) : microsoftOnly ? (
+											<LogInWithMicrosoft />
 										) : (
 											<Trans>Log in</Trans>
 										)}
 									</Button>
 								</div>
+								{microsoftOnly && microsoft.error && (
+									<Alert color="red">{microsoft.error}</Alert>
+								)}
 							</Stack>
 						</form>
 					)}
 					{/* Tertiary ways in, centred under the primary button. */}
-					{codeMode ? (
+					{finishing ? null : codeMode ? (
 						<Stack gap="xs" align="center">
 							{codeSent && (
 								<>
@@ -750,12 +937,21 @@ export const LoginRoute = () => {
 								<Trans>Use my password instead</Trans>
 							</Button>
 						</Stack>
+					) : microsoftOnly ? (
+						<Stack gap="xs" align="center">
+							<OwnerPasswordButton
+								onClick={() => {
+									setOwnerPassword(true);
+									clearNotices();
+								}}
+							/>
+						</Stack>
 					) : (
 						!otpRequired && (
 							<Stack gap="xs" align="center">
 								{/* The blocked notice offers the code itself, as every notice
 								    carries its own way out; one offer on the page is enough. */}
-								{!blocked && (
+								{!blocked && !ownerBackup && (
 									<Button
 										variant="subtle"
 										color="gray"
@@ -778,17 +974,24 @@ export const LoginRoute = () => {
 						)
 					)}
 
-					<Divider variant="dashed" label={t`or`} labelPosition="center" />
+					{!finishing && !microsoftOnly && !ownerBackup && (
+						<>
+							<Divider variant="dashed" label={t`or`} labelPosition="center" />
 
-					<Button
-						component={I18nLink}
-						to="/register"
-						size="md"
-						fullWidth
-						{...testId("auth-login-register-button")}
-					>
-						<Trans>Create an account</Trans>
-					</Button>
+							<Stack gap="sm">
+								{!codeMode && !otpRequired && microsoftButton}
+								<Button
+									component={I18nLink}
+									to="/register"
+									size="md"
+									fullWidth
+									{...testId("auth-login-register-button")}
+								>
+									<Trans>Create an account</Trans>
+								</Button>
+							</Stack>
+						</>
+					)}
 
 					{/* <Box>
 						{providerQuery.data?.find(
