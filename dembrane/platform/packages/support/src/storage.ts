@@ -129,6 +129,9 @@ export async function writeClock(c: Conn, id: string, k: Clock, now: string): Pr
       status: k.status,
       firstResponseAt: date(k.firstResponseAt),
       resolvedAt: date(k.resolvedAt),
+      // The access offered was for this ticket: resolving it takes the offer back, and a
+      // reopened ticket does not bring it back.
+      ...(k.status === "resolved" && { supportAccessUntil: null }),
       updatedAt: new Date(now),
       ...bumped,
     })

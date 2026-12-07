@@ -10,6 +10,7 @@ import { MemoryMailer } from "@dembrane/mail";
 import { createLogger } from "@dembrane/observability";
 import { projectRoutes } from "@dembrane/projects";
 import { staffRoutes } from "@dembrane/staff";
+import { resolveTicket } from "@dembrane/support";
 import { MemoryJobSink, tenancyRoutes } from "@dembrane/tenancy";
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
@@ -29,7 +30,7 @@ run("staff ask to make changes while support access is on", () => {
   let db: ReturnType<typeof createDb>["db"];
   let app: Hono<Env>;
   const byId = new Map<string, Signed>();
-  const people = {} as Record<"staff" | "customer", Signed>;
+  const people = {} as Record<"staff" | "colleague" | "customer", Signed>;
   const ws = { org: newId(), workspace: newId(), billing: newId(), project: newId() };
 
   const call = async (who: Signed, method: string, path: string, body?: unknown) => {
@@ -80,6 +81,7 @@ run("staff ask to make changes while support access is on", () => {
       return p;
     };
     people.staff = await person("staff@dembrane.example", "Sam Support", role);
+    people.colleague = await person("noor@dembrane.example", "Noor Support", role);
     people.customer = await person("pat@riverbend.example", "Pat Rivers");
 
     await db.insert(schema.org).values({ id: ws.org, name: "Riverbend Housing" });
@@ -424,7 +426,8 @@ run("staff ask to make changes while support access is on", () => {
     });
     return id;
   };
-  const joinOn = (ticket: string) => call(people.staff, "POST", joinPath, { ticket_id: ticket });
+  const joinOn = (ticket: string, who = people.staff) =>
+    call(who, "POST", joinPath, { ticket_id: ticket });
   const switchOff = () =>
     call(people.customer, "PATCH", `/api/v2/workspaces/${ws.workspace}/settings`, {
       allow_support_access: false,
@@ -459,20 +462,41 @@ run("staff ask to make changes while support access is on", () => {
     expect((await visit()).data).toMatchObject({ active: false });
   });
 
-  test("an offer lets in one visit", async () => {
+  const leave = (who = people.staff) => call(who, "DELETE", joinPath);
+  const visitOf = (who: Signed) => call(who, "GET", joinPath);
+  /** Neither the staff member who was in nor a colleague gets in on the ticket. */
+  const refusesEveryone = async (ticket: string) => {
+    for (const who of [people.staff, people.colleague])
+      expect((await joinOn(ticket, who)).status).toBe(403);
+  };
+
+  test("an open offer lets staff leave and come back, and lets a colleague in", async () => {
+    expect((await switchOff()).status).toBe(200);
     const ticket = await offer();
+    const until = await offeredUntil(ticket);
     expect((await joinOn(ticket)).status).toBe(200);
-    expect(await offeredUntil(ticket)).toBeNull();
-    expect((await joinOn(ticket)).status).toBe(403);
-    expect((await call(people.staff, "DELETE", joinPath)).status).toBe(200);
-    expect((await joinOn(ticket)).status).toBe(403);
+    expect((await leave()).status).toBe(200);
+    expect((await visit()).data).toMatchObject({ active: false });
+    expect((await joinOn(ticket)).status).toBe(200);
+    expect((await visit()).data).toMatchObject({ active: true, can_change: true });
+    expect((await joinOn(ticket, people.colleague)).status).toBe(200);
+    expect((await visitOf(people.colleague)).data).toMatchObject({
+      active: true,
+      can_change: true,
+    });
+    expect(await offeredUntil(ticket)).toEqual(until);
   });
 
-  test("the customer removing the visitor withdraws the open offers too", async () => {
-    const used = await offer();
-    const joined = await joinOn(used);
+  test("the customer removing one visitor ends every visit and the offers, switch included", async () => {
+    expect((await switchOff()).status).toBe(200);
+    const on = await call(people.customer, "PATCH", `/api/v2/workspaces/${ws.workspace}/settings`, {
+      allow_support_access: true,
+    });
+    expect(on.status).toBe(200);
+    const ticket = await offer();
+    const joined = await joinOn(ticket);
     expect(joined.status).toBe(200);
-    const unused = await offer();
+    expect((await joinOn(ticket, people.colleague)).status).toBe(200);
     const removed = await call(
       people.customer,
       "DELETE",
@@ -480,7 +504,43 @@ run("staff ask to make changes while support access is on", () => {
     );
     expect(removed.status).toBe(200);
     expect((await visit()).data).toMatchObject({ active: false });
-    expect(await offeredUntil(unused)).toBeNull();
-    expect((await joinOn(unused)).status).toBe(403);
+    expect((await visitOf(people.colleague)).data).toMatchObject({ active: false });
+    expect(await offeredUntil(ticket)).toBeNull();
+    await refusesEveryone(ticket);
+    // Not on the switch either.
+    expect((await call(people.staff, "POST", joinPath)).status).toBe(403);
+  });
+
+  test("after the switch goes off, nobody gets back in on the offer", async () => {
+    const ticket = await offer();
+    expect((await joinOn(ticket)).status).toBe(200);
+    expect((await joinOn(ticket, people.colleague)).status).toBe(200);
+    expect((await switchOff()).status).toBe(200);
+    expect((await visit()).data).toMatchObject({ active: false });
+    expect((await visitOf(people.colleague)).data).toMatchObject({ active: false });
+    await refusesEveryone(ticket);
+  });
+
+  test("resolving the ticket cancels its offer; a visit under way runs out its time", async () => {
+    expect((await switchOff()).status).toBe(200);
+    const ticket = await offer();
+    expect((await joinOn(ticket)).status).toBe(200);
+    await resolveTicket(db, { ticketId: ticket, now: new Date().toISOString() });
+    expect(await offeredUntil(ticket)).toBeNull();
+    expect((await visit()).data).toMatchObject({ active: true });
+    expect((await leave()).status).toBe(200);
+    await refusesEveryone(ticket);
+  });
+
+  test("an offer past its time lets nobody in", async () => {
+    expect((await switchOff()).status).toBe(200);
+    const ticket = await offer();
+    expect((await joinOn(ticket)).status).toBe(200);
+    expect((await leave()).status).toBe(200);
+    await db
+      .update(schema.support_ticket)
+      .set({ supportAccessUntil: new Date(Date.now() - 1000) })
+      .where(eq(schema.support_ticket.id, ticket));
+    await refusesEveryone(ticket);
   });
 });

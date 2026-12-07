@@ -35,12 +35,7 @@ import { emit } from "../notify";
 import { pendingWorkspaceInvites } from "../storage/invites";
 import { appUser, appUsersByIds, avatars } from "../storage/people";
 import { liveRole, liveRoles } from "../storage/roles";
-import {
-  cancelPendingTasks,
-  pendingSupportRequests,
-  scheduleTask,
-  withdrawTicketOffers,
-} from "../storage/support";
+import { cancelPendingTasks, pendingSupportRequests, scheduleTask } from "../storage/support";
 import {
   activeOrgMembership,
   billingAccountById,
@@ -54,6 +49,7 @@ import {
   workspaceMembers,
 } from "../storage/tenancy";
 import {
+  maybeAutoDisable,
   REMINDER_INTERVAL_MS,
   recordSupportEvent,
   revokeAllSupport,
@@ -585,8 +581,13 @@ export function settingsService(deps: TenancyDeps) {
         await updateMembership(tx, m.id, { deleted_at: iso(now), updated_at: iso(now) });
         if (m.source === "staff_support") {
           await endSupportApprovals(tx, m.id);
-          // Removing a visitor takes back what was offered too; leaving by oneself does not.
-          if (!selfLeave) await withdrawTicketOffers(tx, ctx.workspaceId, now);
+          // Removing a visitor takes support access back as a whole: every other visit, the
+          // open offers and the switch. Leaving by oneself does not.
+          if (!selfLeave) {
+            const support = { jobs: deps.jobs, dashboardUrl: deps.dashboardUrl };
+            await revokeAllSupport(support, tx, now, ctx.workspaceId);
+            await maybeAutoDisable(support, tx, now, ctx.workspaceId);
+          }
         }
         await reconcileSeats(deps.jobs, tx, ws?.billing_account_id);
         if (m.user_id !== ctx.who.appUserId)

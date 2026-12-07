@@ -752,14 +752,14 @@ export function staffRoutes(deps: StaffRouteDeps) {
     const { g, offer } = await deps.db.transaction(async (tx) => {
       const store = staffStorage(tx as unknown as Db);
       const locked = await store.lockWorkspace(id);
-      // A ticket that offered access lets staff in as if a request had been approved.
+      // A ticket that offered access lets staff in as if a request had been approved. The offer
+      // stays open until it expires or is withdrawn, for any staff member and for coming back.
       const offer =
         ticketId && isUuid(ticketId) ? await store.ticketAccessOffer(id, ticketId, now) : null;
       if (!locked?.allow_support_access && !offer)
         throw new ForbiddenError("staff.support_access_disabled");
       const g = await supportOn(tx as unknown as Db, store).grant(id, me.id, ws.org_id);
-      if (offer && g.status !== "already_member") {
-        await store.useTicketOffer(ticketId as string);
+      if (offer && g.status !== "already_member")
         await store.insertRequest({
           id: newId(),
           workspace_id: id,
@@ -771,7 +771,6 @@ export function staffRoutes(deps: StaffRouteDeps) {
           resolved_by: offer.requesterAppUserId,
           membership_id: g.membershipId,
         });
-      }
       return { g, offer };
     });
     if (g.status !== "already_member")

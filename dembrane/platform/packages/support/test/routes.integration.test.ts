@@ -1893,6 +1893,28 @@ run("support routes", () => {
     ]);
   });
 
+  test("resolving by either side takes the offer back, and reopening does not return it", async () => {
+    const { ws, wsAdmin } = await team();
+    const resolvers = [
+      (id: unknown) => call(wsAdmin, "POST", `${T}/${id}/resolve`),
+      (id: unknown) => call(staff, "POST", `${S}/tickets/${id}/resolve`, {}),
+      (id: unknown) =>
+        call(staff, "POST", `${S}/tickets/${id}/messages`, { body: "Fixed", resolve: true }),
+    ];
+    for (const resolve of resolvers) {
+      const { id } = (await raise(wsAdmin, ws, { offer_access: true })).data;
+      // A reply on the way leaves the offer open.
+      await call(staff, "POST", `${S}/tickets/${id}/messages`, { body: "Looking" });
+      expect((await staffTicket(id)).support_access_until).not.toBeNull();
+      expect((await resolve(id)).status).toBeLessThan(300);
+      expect((await staffTicket(id)).support_access_until).toBeNull();
+      await call(wsAdmin, "POST", `${T}/${id}/messages`, { body: "Still broken" });
+      const reopened = await staffTicket(id);
+      expect(reopened.status).toBe("waiting_on_dembrane");
+      expect(reopened.support_access_until).toBeNull();
+    }
+  });
+
   test("a staff support visit can raise but never offer, so it cannot renew itself", async () => {
     const { ws } = await team();
     const visitor = await person({ staff: true });

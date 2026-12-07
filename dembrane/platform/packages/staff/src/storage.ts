@@ -437,14 +437,6 @@ export function staffStorage(db: Db) {
       return row ?? null;
     },
 
-    /** An offer lets in one visit. The version moves on, so other staff tabs see it is gone. */
-    async useTicketOffer(ticketId: string) {
-      await db
-        .update(support_ticket)
-        .set({ supportAccessUntil: null, version: sql`${support_ticket.version} + 1` })
-        .where(eq(support_ticket.id, ticketId));
-    },
-
     async insertEvent(row: typeof support_access_event.$inferInsert) {
       await db.insert(support_access_event).values(row);
     },

@@ -373,7 +373,7 @@ export async function maybeAutoDisable(
 }
 
 /**
- * Ends every live staff support grant on a workspace: the customer turned consent off, so
+ * Ends every live staff support grant on a workspace: the customer took consent back, so
  * access stops now instead of lasting up to 24 more hours (spec H-13). Offers made on
  * support tickets end with it, or staff could walk back in on one.
  */

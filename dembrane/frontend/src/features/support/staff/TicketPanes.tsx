@@ -1141,15 +1141,13 @@ function JoinToOpen({
 	offeredUntil: string | null;
 }) {
 	const qc = useQueryClient();
-	const { active, expiresAt } = useSupportVisit(workspaceId);
-	// Extending counts too: a join on an offer uses it up, which the ticket has to show.
-	const visit = active ? expiresAt : null;
-	const seen = useRef(visit);
+	const { active } = useSupportVisit(workspaceId);
+	const seen = useRef(active);
 	useEffect(() => {
-		if (seen.current === visit) return;
-		seen.current = visit;
+		if (seen.current === active) return;
+		seen.current = active;
 		qc.invalidateQueries({ queryKey: ["support", "staff", "ticket"] });
-	}, [visit, qc]);
+	}, [active, qc]);
 	return (
 		<JoinSupportControl
 			workspaceId={workspaceId}
