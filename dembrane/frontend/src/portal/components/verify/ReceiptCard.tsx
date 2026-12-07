@@ -28,6 +28,7 @@ import type {
 } from "@/lib/api";
 import { testId } from "@/lib/testUtils";
 import { DeckCard } from "../frame/DeckCard";
+import { StageTip } from "../frame/StageTip";
 import classes from "./ReceiptCard.module.css";
 import type { ReceiptItemEdit, ReceiptItemNote } from "./receiptItemTypes";
 import { KIND_ICON, kindLabel, receiptItemLabel } from "./receiptLabels";
@@ -417,14 +418,6 @@ export const ReceiptCard = ({
 
 	return (
 		<Stack gap="md" className="flex-1">
-			{guide && (
-				<Text size="md" c="dimmed" {...testId("portal-receipt-card-guide")}>
-					<Trans id="participant.receipt.card.guide_rewrite">
-						Read this aloud together. If something should change, say it and tap
-						Rewrite this. If it looks right, swipe right.
-					</Trans>
-				</Text>
-			)}
 			<DeckCard
 				ref={ref}
 				// A summary screen always follows the last card.
@@ -514,6 +507,17 @@ export const ReceiptCard = ({
 					)}
 				</Stack>
 			</DeckCard>
+			{guide && (
+				<StageTip
+					storageKey="dembrane:tip:verify-guide"
+					name="portal-receipt-card-guide"
+				>
+					<Trans id="participant.receipt.card.guide_rewrite">
+						Read this aloud together. If something should change, say it and tap
+						Rewrite this. If it looks right, swipe right.
+					</Trans>
+				</StageTip>
+			)}
 
 			<Stack gap="xs" aria-live="polite">
 				{reviseHint && (

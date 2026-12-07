@@ -11,6 +11,7 @@ import { AiUnavailableText } from "../../AiUnavailable";
 import { DeckCard } from "../../frame/DeckCard";
 import { DeckRail } from "../../frame/DeckRail";
 import { StageScroll } from "../../frame/PortalFrame";
+import { StageTip } from "../../frame/StageTip";
 import { EchoErrorAlert } from "./EchoErrorAlert";
 import classes from "./ExploreQuestionDeck.module.css";
 import { TalkDock, TalkRate } from "./TalkDock";
@@ -216,124 +217,135 @@ export const ExploreQuestionDeck = ({
 					{...testId("portal-explore-messages-container")}
 				>
 					{card ? (
-						<DeckCard
-							key={card.id}
-							hasNext={current < slots - 1}
-							enter={current < shown.current ? "prev" : "next"}
-							footer={
-								isRecording &&
-								card.question && (
-									<TalkRate name="portal-explore" onRate={rate} />
-								)
-							}
-							className={classes.card}
-							data-intent={intent}
-							data-dragging={drag ? "" : undefined}
-							style={
-								dx
-									? { transform: `translateX(${dx}px) rotate(${dx * 0.03}deg)` }
-									: undefined
-							}
-							onPointerDown={(e) => {
-								if (drag || e.button > 0) return;
-								if ((e.target as Element).closest?.(NO_DRAG)) return;
-								try {
-									e.currentTarget.setPointerCapture(e.pointerId);
-								} catch {}
-								setDrag({ dx: 0, id: e.pointerId, x: e.clientX, y: e.clientY });
-							}}
-							onPointerMove={(e) => {
-								if (drag?.id === e.pointerId)
-									setDrag({ ...drag, dx: e.clientX - drag.x });
-							}}
-							onPointerUp={(e) => {
-								if (drag?.id !== e.pointerId) return;
-								const moved = e.clientX - drag.x;
-								const rose = e.clientY - drag.y;
-								setDrag(undefined);
-								if (
-									Math.abs(moved) <= SWIPE_PX ||
-									Math.abs(moved) <= Math.abs(rose)
-								)
-									return;
-								if (card.question) rate(moved > 0 ? "good" : "bad");
-								else next();
-							}}
-							onPointerCancel={() => setDrag(undefined)}
-							{...testId("portal-explore-card")}
-						>
-							<Stack gap="md">
-								{card.source === "welcome" ? (
-									welcome
-								) : (
-									<>
-										<Text
-											size="md"
-											c="dimmed"
-											className="inline-flex items-center gap-2"
-											{...testId("portal-explore-kicker")}
-										>
-											{card.source === "ai" ? (
-												<>
-													<SparkleIcon
-														size={20}
-														weight="light"
-														aria-hidden
-														className="flex-none"
-													/>
-													<Trans id="participant.explore.kicker.follow_up">
-														Follow-up question
-													</Trans>
-												</>
-											) : (
-												<>
-													<ChatCircleTextIcon
-														size={20}
-														weight="light"
-														aria-hidden
-														className="flex-none"
-													/>
-													{card.question ? (
-														<Trans id="participant.explore.kicker.starter">
-															Starter question
-														</Trans>
-													) : (
-														<Trans id="participant.talk.kicker.host">
-															From your host
-														</Trans>
-													)}
-												</>
-											)}
-										</Text>
-										<Box
-											fz="lg"
-											lh={1.3}
-											className={
-												streaming && current === cards.length - 1
-													? "animate-pulse"
-													: undefined
+						<>
+							<DeckCard
+								key={card.id}
+								hasNext={current < slots - 1}
+								enter={current < shown.current ? "prev" : "next"}
+								footer={
+									isRecording &&
+									card.question && (
+										<TalkRate name="portal-explore" onRate={rate} />
+									)
+								}
+								className={classes.card}
+								data-intent={intent}
+								data-dragging={drag ? "" : undefined}
+								style={
+									dx
+										? {
+												transform: `translateX(${dx}px) rotate(${dx * 0.03}deg)`,
 											}
-											{...testId("portal-explore-question")}
-										>
-											<Markdown content={card.text} />
-										</Box>
-										<Text size="md" c="dimmed">
-											<Trans id="participant.explore.prompt">
-												Talk through your answer out loud while recording.
-											</Trans>
-										</Text>
-										{card.question && (
-											<Text size="sm" c="dimmed">
-												<Trans id="participant.explore.swipe_hint">
-													Swipe right for a good question, left if it did not
-													help.
-												</Trans>
+										: undefined
+								}
+								onPointerDown={(e) => {
+									if (drag || e.button > 0) return;
+									if ((e.target as Element).closest?.(NO_DRAG)) return;
+									try {
+										e.currentTarget.setPointerCapture(e.pointerId);
+									} catch {}
+									setDrag({
+										dx: 0,
+										id: e.pointerId,
+										x: e.clientX,
+										y: e.clientY,
+									});
+								}}
+								onPointerMove={(e) => {
+									if (drag?.id === e.pointerId)
+										setDrag({ ...drag, dx: e.clientX - drag.x });
+								}}
+								onPointerUp={(e) => {
+									if (drag?.id !== e.pointerId) return;
+									const moved = e.clientX - drag.x;
+									const rose = e.clientY - drag.y;
+									setDrag(undefined);
+									if (
+										Math.abs(moved) <= SWIPE_PX ||
+										Math.abs(moved) <= Math.abs(rose)
+									)
+										return;
+									if (card.question) rate(moved > 0 ? "good" : "bad");
+									else next();
+								}}
+								onPointerCancel={() => setDrag(undefined)}
+								{...testId("portal-explore-card")}
+							>
+								<Stack gap="md">
+									{card.source === "welcome" ? (
+										welcome
+									) : (
+										<>
+											<Text
+												size="md"
+												c="dimmed"
+												className="inline-flex items-center gap-2"
+												{...testId("portal-explore-kicker")}
+											>
+												{card.source === "ai" ? (
+													<>
+														<SparkleIcon
+															size={20}
+															weight="light"
+															aria-hidden
+															className="flex-none"
+														/>
+														<Trans id="participant.explore.kicker.follow_up">
+															Follow-up question
+														</Trans>
+													</>
+												) : (
+													<>
+														<ChatCircleTextIcon
+															size={20}
+															weight="light"
+															aria-hidden
+															className="flex-none"
+														/>
+														{card.question ? (
+															<Trans id="participant.explore.kicker.starter">
+																Starter question
+															</Trans>
+														) : (
+															<Trans id="participant.talk.kicker.host">
+																From your host
+															</Trans>
+														)}
+													</>
+												)}
 											</Text>
-										)}
-									</>
-								)}
-							</Stack>
-						</DeckCard>
+											<Box
+												fz="lg"
+												lh={1.3}
+												className={
+													streaming && current === cards.length - 1
+														? "animate-pulse"
+														: undefined
+												}
+												{...testId("portal-explore-question")}
+											>
+												<Markdown content={card.text} />
+											</Box>
+											{card.question && (
+												<Text size="sm" c="dimmed">
+													<Trans id="participant.explore.swipe_hint">
+														Swipe right for a good question, left if it did not
+														help.
+													</Trans>
+												</Text>
+											)}
+										</>
+									)}
+								</Stack>
+							</DeckCard>
+							{card.source !== "welcome" && (
+								<StageTip storageKey="dembrane:tip:talk-answer">
+									<Trans id="participant.explore.prompt">
+										Talk through your answer out loud while recording.
+									</Trans>
+								</StageTip>
+							)}
+						</>
 					) : waiting ? (
 						<Text
 							size="md"

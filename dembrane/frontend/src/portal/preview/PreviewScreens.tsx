@@ -26,6 +26,7 @@ import { DeckRail } from "../components/frame/DeckRail";
 import { type Lens, LensRail } from "../components/frame/LensRail";
 import { PortalChannel } from "../components/frame/PortalChannel";
 import { PortalFrame, StageScroll } from "../components/frame/PortalFrame";
+import { StageTip } from "../components/frame/StageTip";
 import ParticipantOnboardingCards from "../components/start/ParticipantOnboardingCards";
 import { useParticipantProjectById } from "../hooks/useParticipantProjectById";
 import { ParticipantPostConversation } from "../routes/ParticipantPostConversation";
@@ -255,11 +256,6 @@ export const RecordingScreen = () => {
 								>
 									{card.body}
 								</Box>
-								<Text size="md" c="dimmed">
-									<Trans id="participant.explore.prompt">
-										Talk through your answer out loud while recording.
-									</Trans>
-								</Text>
 							</Stack>
 						) : (
 							<div {...testId("portal-talk-instructions")}>
@@ -288,6 +284,13 @@ This transcript will be anonymized and your host will not be able to listen to y
 							</div>
 						)}
 					</DeckCard>
+					{card && (
+						<StageTip storageKey="dembrane:tip:talk-answer">
+							<Trans id="participant.explore.prompt">
+								Talk through your answer out loud while recording.
+							</Trans>
+						</StageTip>
+					)}
 					{explore && <ExploreReply />}
 				</Stack>
 			</StageScroll>
