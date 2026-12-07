@@ -937,7 +937,6 @@ run("the organisation audit trail, through the whole API", () => {
     const path = `/api/v2/admin/support/tickets/${ticket}`;
     for (const [method, url, body, action] of [
       ["POST", `${path}/messages`, { body: "PRIVATE-REPLY" }, "support.ticket_reply"],
-      ["POST", `${path}/messages`, { body: "PRIVATE-NOTE", note: true }, "support.ticket_note"],
       ["PATCH", path, { category: "question" }, "support.ticket_update"],
       ["POST", `${path}/resolve`, {}, "support.ticket_resolve"],
     ] as const) {
@@ -951,6 +950,38 @@ run("the organisation audit trail, through the whole API", () => {
         actor_kind: "staff",
       });
     }
+
+    // A note touches nothing of the organisation's: it is kept, in no organisation's trail,
+    // as is one refused for an older version or an unreadable body.
+    for (const [body, status] of [
+      [{ body: "PRIVATE-NOTE", note: true }, 200],
+      [{ body: "PRIVATE-NOTE", note: true, version: 0 }, 409],
+      [{ note: true }, 422],
+    ] as const) {
+      const noted = await send("POST", `${path}/messages`, { as: staff, body });
+      expect(noted.res.status).toBe(status);
+      expect(only(noted.entries)).toMatchObject({
+        action: "support.ticket_note",
+        org_id: null,
+        workspace_id: null,
+        object_type: "ticket",
+        object_id: ticket,
+        object_name: null,
+        actor_kind: "staff",
+      });
+    }
+    const [logged] = await sql`select count(*)::int as n from staff_audit_event
+      where action = 'support.ticket.message' and target_id = ${ticket}`;
+    expect(logged?.n).toBe(4);
+    // A note that also resolves the ticket is seen by the customer.
+    const resolving = await send("POST", `${path}/messages`, {
+      as: staff,
+      body: { body: "PRIVATE-NOTE", note: true, resolve: true },
+    });
+    expect(only(resolving.entries)).toMatchObject({
+      action: "support.ticket_resolve",
+      org_id: harbour.org,
+    });
 
     const internal = await send("POST", "/api/v2/admin/support/tickets", {
       as: staff,

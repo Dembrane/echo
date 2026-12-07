@@ -650,6 +650,12 @@ export const AGENT_READ_ACTIONS: ReadonlySet<string> = new Set([
 ]);
 
 /**
+ * What dembrane's staff do that touches nothing of an organisation's. It is kept, but in no
+ * organisation's trail: an entry about something they can never open only raises a question.
+ */
+export const STAFF_ONLY_ACTIONS: ReadonlySet<string> = new Set(["support.ticket_note"]);
+
+/**
  * Changes to a person's own settings and inbox. No organisation is concerned, so each is
  * one entry that only the person sees. Sign-in, password and two-step changes are not
  * here: the person's organisations need those.

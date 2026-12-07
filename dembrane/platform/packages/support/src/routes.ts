@@ -13,7 +13,7 @@ import { body, parse } from "@dembrane/http/zod";
 import type { Logger } from "@dembrane/observability";
 import type { Limit, RateLimiter } from "@dembrane/ratelimit";
 import type { ObjectStorage } from "@dembrane/storage";
-import { Hono } from "hono";
+import { Hono, type MiddlewareHandler } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import type { z } from "zod";
 import {
@@ -551,13 +551,29 @@ export function supportRoutes(d: SupportDeps) {
     const t = await staffTicket(d.db, p(c, "id"));
     return c.json(await staffView(d.db, d.access, who, t, c.get("logger")));
   });
-  app.post(`${S}/tickets/:id/messages`, messageSize, async (c) => {
+  // Staff's message counts as a note until its body says it is a reply, so one refused
+  // before it is read reaches no organisation's audit trail.
+  const noteUntilRead: MiddlewareHandler<Env> = async (c, next) => {
+    const who = c.get("principal");
+    if (hasStaffPolicy(who, "staff:support") || hasStaffPolicy(who, "staff:support_open"))
+      noteAction("support.ticket_note");
+    await next();
+  };
+  app.post(`${S}/tickets/:id/messages`, noteUntilRead, messageSize, async (c) => {
     const { who, full } = await opener(c, "support.ticket.message", ticket(c));
     const { b, images } = await messageBody(c, K.StaffMessageRequest, [
       "note",
       "resolve",
       "version",
     ]);
+    // A note that also resolves the ticket changes what the customer sees.
+    noteAction(
+      !b.note
+        ? "support.ticket_reply"
+        : b.resolve
+          ? "support.ticket_resolve"
+          : "support.ticket_note",
+    );
     if (!full && (!b.note || b.resolve)) throw new ForbiddenError("access.staff_only");
     const t = await staffMessage(
       d.db,
@@ -566,7 +582,6 @@ export function supportRoutes(d: SupportDeps) {
       { ...b, now, attach: attach(c, images) },
       d.replyEmail,
     );
-    if (b.note) noteAction("support.ticket_note");
     if (!full) return c.json(pointer(t));
     return c.json(await staffView(d.db, d.access, who, t, c.get("logger")));
   });

@@ -35,6 +35,7 @@ import {
   type Scope,
   SETTING_OBJECTS,
   type SetupLinkNote,
+  STAFF_ONLY_ACTIONS,
   SYSTEM_ROUTES,
 } from "@dembrane/audit";
 import { newId } from "@dembrane/core";
@@ -452,7 +453,8 @@ export function auditMiddleware(deps: Deps): MiddlewareHandler<Env> {
             isStaff: kind === "staff",
           }
         : null;
-      let places: readonly Target[] = anonymousRefusal ? [null] : targets;
+      let places: readonly Target[] =
+        anonymousRefusal || STAFF_ONLY_ACTIONS.has(action) ? [null] : targets;
       let named = object;
       // A setup link's own route says which organisation only here; a link ended by another
       // change gets an entry of its own beside that change's.

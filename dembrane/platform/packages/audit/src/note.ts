@@ -86,7 +86,9 @@ export type NotedAction =
   | "sso.owner_backup_change"
   | "sso.connection_change"
   | "support.access_offer"
-  | "support.ticket_note";
+  | "support.ticket_note"
+  | "support.ticket_reply"
+  | "support.ticket_resolve";
 
 const names = new AsyncLocalStorage<{ action?: string }>();
 
