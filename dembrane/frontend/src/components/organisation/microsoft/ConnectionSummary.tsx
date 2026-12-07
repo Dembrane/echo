@@ -7,12 +7,12 @@ import {
 	asSsoError,
 	type SsoError,
 } from "@/components/auth/microsoft/ssoErrors";
-import { ConfirmModal } from "@/components/common/ConfirmModal";
 import { KeyValue, KeyValues } from "@/components/common/KeyValues";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { notifyError } from "@/components/error/notifyError";
 import { startOrgSignIn } from "@/lib/auth";
 import { formatDay } from "@/lib/formatDate";
+import { ConfirmRemoveConnection } from "./RemovalDialogs";
 import { StatusBadge } from "./StatusBadge";
 import { testErrorText } from "./testErrors";
 import { type SignInConnection, useRemoveConnection } from "./useSignIn";
@@ -28,7 +28,7 @@ export const ConnectionSummary = ({
 }: {
 	orgId: string;
 	connection: SignInConnection;
-	/** A set-up connection is removed at the end of the page, behind its guard. */
+	/** A set-up connection is removed at the end of the page. */
 	setUp: boolean;
 	/** What the test this page just came back from failed on. */
 	testError: SsoError | null;
@@ -123,18 +123,9 @@ export const ConnectionSummary = ({
 				)}
 			</Group>
 			{remove.error && <ErrorNotice error={remove.error} />}
-			<ConfirmModal
+			<ConfirmRemoveConnection
 				opened={removing}
 				onClose={() => setRemoving(false)}
-				title={t`Remove the Microsoft connection?`}
-				message={
-					<Trans>
-						Nobody can log in with Microsoft until you set it up again, and the
-						requirement turns off. Each domain needs verifying again.
-					</Trans>
-				}
-				confirmLabel={<Trans>Remove connection</Trans>}
-				confirmColor="red"
 				loading={remove.isPending}
 				onConfirm={() =>
 					remove.mutate(undefined, {

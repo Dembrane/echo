@@ -1,4 +1,4 @@
-import { t } from "@lingui/core/macro";
+import { plural, t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import {
 	Badge,
@@ -226,8 +226,7 @@ const WhatGoes = ({ item, name }: { item: DeletedItem; name: string }) => {
 		return (
 			<>
 				<Trans>
-					{name}, its recording and its transcript will be deleted for good.
-					This cannot be undone.
+					{name} will be deleted for good, with its audio and transcript.
 				</Trans>
 				{item.with_reports && (
 					<>
@@ -244,14 +243,23 @@ const WhatGoes = ({ item, name }: { item: DeletedItem; name: string }) => {
 				undone.
 			</Trans>
 		);
-	const { projects, conversations, reports } = item.contents;
-	const items = t`${projects} projects, ${conversations} conversations and ${reports} reports`;
+	const items = contentsText(item.contents);
 	return (
 		<Trans>
 			{name} and everything in it will be deleted for good: {items}.
 		</Trans>
 	);
 };
+
+/** The numbers inside a workspace, or inside a project, which holds no projects. */
+const contentsText = ({
+	projects,
+	conversations,
+	reports,
+}: NonNullable<DeletedItem["contents"]>) =>
+	projects === undefined
+		? t`${plural(conversations, { one: "# conversation", other: "# conversations" })} and ${plural(reports, { one: "# report", other: "# reports" })}`
+		: t`${plural(projects, { one: "# project", other: "# projects" })}, ${plural(conversations, { one: "# conversation", other: "# conversations" })} and ${plural(reports, { one: "# report", other: "# reports" })}`;
 
 const ItemDates = ({ item }: { item: DeletedItem }) => {
 	const deletedOn = formatTimestamp(item.deleted_at, "short");

@@ -12,6 +12,8 @@ export interface Risk {
 	page: number;
 	/** The account that asked, once it has left to log in again. */
 	as: string | null;
+	/** What was typed into a form behind the dialog. Kept in the tab: nothing secret. */
+	draft?: Record<string, string>;
 }
 
 interface Left extends Risk {
@@ -37,7 +39,8 @@ function cameBack(scope: string, path: string): Risk | null {
 	const found = left();
 	if (found?.scope !== scope || found.path !== path) return null;
 	if (Date.now() - found.at > LOGIN_MAY_TAKE_MS) return null;
-	return { action: found.action, as: found.as, id: found.id, page: found.page };
+	const { action, as, draft, id, page } = found;
+	return { action, as, draft, id, page };
 }
 
 /**
@@ -51,8 +54,20 @@ export function useRisky(scope: string) {
 	const [risk, setRisk] = useState<Risk | null>(() => cameBack(scope, path));
 
 	return {
-		ask: (action: string, id: string | null = null, page = 1) =>
-			setRisk({ action, as: null, id, page }),
+		ask: (
+			action: string,
+			id: string | null = null,
+			page = 1,
+			draft?: Record<string, string>,
+		) =>
+			setRisk((open) => ({
+				action,
+				// Asked again after logging in anew, it still expects the same account.
+				as: open?.action === action && open.id === id ? open.as : null,
+				draft,
+				id,
+				page,
+			})),
 		close: () => {
 			if (left()?.scope === scope) sessionStorage.removeItem(KEY);
 			setRisk(null);

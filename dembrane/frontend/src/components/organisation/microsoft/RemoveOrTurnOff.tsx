@@ -1,11 +1,13 @@
 import { t } from "@lingui/core/macro";
-import { Trans } from "@lingui/react/macro";
+import { Plural, Trans } from "@lingui/react/macro";
 import { Alert, Button, Skeleton, Text } from "@mantine/core";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { Section, sectionClasses } from "@/components/common/SectionLayout";
+import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { RiskyDialog } from "@/components/risky/RiskyDialog";
 import { useRisky } from "@/components/risky/useRisky";
+import { ConfirmRemoveConnection, ConfirmRemoveDomain } from "./RemovalDialogs";
 import classes from "./RemoveOrTurnOff.module.css";
 import {
 	type SignInImpact,
@@ -46,18 +48,19 @@ const Row = ({
 
 /** What the dialog says for each action, once the counts are in. */
 function words(action: Action, domain: string, impact?: SignInImpact) {
-	const accounts = impact?.accounts;
-	const owners = impact?.owners_with_backup;
+	const accounts = impact?.accounts ?? 0;
+	const owners = impact?.owners_with_backup ?? 0;
 	const removingName = domain;
 	switch (action) {
 		case "stop":
 			return {
 				body: (
 					<Text size="sm">
-						<Trans>
-							{accounts} accounts on your domains can use their password or an
-							emailed code again. Microsoft sign-in keeps working.
-						</Trans>
+						<Plural
+							value={accounts}
+							one="# account on your domains can use their password or an emailed code again. Microsoft sign-in keeps working."
+							other="# accounts on your domains can use their password or an emailed code again. Microsoft sign-in keeps working."
+						/>
 					</Text>
 				),
 				confirm: <Trans>Stop requiring Microsoft</Trans>,
@@ -68,7 +71,11 @@ function words(action: Action, domain: string, impact?: SignInImpact) {
 				body: (
 					<>
 						<Text size="sm">
-							<Trans>{owners} owners can no longer use their password.</Trans>
+							<Plural
+								value={owners}
+								one="# owner can no longer use their password."
+								other="# owners can no longer use their password."
+							/>
 						</Text>
 						<Text size="sm">
 							<Trans>
@@ -85,10 +92,11 @@ function words(action: Action, domain: string, impact?: SignInImpact) {
 			return {
 				body: (
 					<Text size="sm">
-						<Trans>
-							{accounts} accounts on this domain log in with their password
-							again. Without any verified domain the requirement turns off.
-						</Trans>
+						<Plural
+							value={accounts}
+							one="# account on this domain logs in with their password again. Without any verified domain the requirement turns off."
+							other="# accounts on this domain log in with their password again. Without any verified domain the requirement turns off."
+						/>
 					</Text>
 				),
 				confirm: <Trans>Remove</Trans>,
@@ -98,11 +106,11 @@ function words(action: Action, domain: string, impact?: SignInImpact) {
 			return {
 				body: (
 					<Text size="sm">
-						<Trans>
-							{accounts} accounts can no longer log in with Microsoft until you
-							set it up again. The requirement turns off and each domain needs
-							verifying again.
-						</Trans>
+						<Plural
+							value={accounts}
+							one="# account can no longer log in with Microsoft until you set it up again. The requirement turns off and each domain needs verifying again."
+							other="# accounts can no longer log in with Microsoft until you set it up again. The requirement turns off and each domain needs verifying again."
+						/>
 					</Text>
 				),
 				confirm: <Trans>Remove connection</Trans>,
@@ -113,7 +121,8 @@ function words(action: Action, domain: string, impact?: SignInImpact) {
 
 /**
  * The last section of Sign-in: everything that takes the setup's protection or the setup
- * itself away, apart from the everyday controls and each behind the same guard.
+ * itself away, apart from the everyday controls. Whatever ends the requirement for everyone
+ * waits behind the guard; while nothing is required, a removal is asked once.
  */
 export const RemoveOrTurnOff = ({ orgId }: { orgId: string }) => {
 	const state = useSignInQuery(orgId).data;
@@ -123,6 +132,7 @@ export const RemoveOrTurnOff = ({ orgId }: { orgId: string }) => {
 	const set = useSetEnforcement(orgId);
 	const removeDomain = useRemoveDomain(orgId);
 	const removeConnection = useRemoveConnection(orgId);
+	const [asking, setAsking] = useState<"domain" | "connection" | null>(null);
 	// What just happened, said where it was asked for.
 	const [done, setDone] = useState<"stopped" | "removed" | null>(null);
 
@@ -138,7 +148,9 @@ export const RemoveOrTurnOff = ({ orgId }: { orgId: string }) => {
 		removeDomain.reset();
 		removeConnection.reset();
 		setDone(null);
-		risky.ask(next);
+		if (!connection?.enforced && (next === "domain" || next === "connection"))
+			setAsking(next);
+		else risky.ask(next);
 	};
 	const confirm = (typed: string) => {
 		const close = (said: typeof done) => ({
@@ -156,6 +168,8 @@ export const RemoveOrTurnOff = ({ orgId }: { orgId: string }) => {
 		else if (action === "connection")
 			removeConnection.mutate({ confirm: typed }, close("removed"));
 	};
+	const stopAsking = () => setAsking(null);
+	const failed = removeDomain.error ?? removeConnection.error;
 	// The domain is typed out for its own removal; the rest use the connection's.
 	const typedWord = action === "domain" ? (last?.domain ?? null) : word;
 	const said = action && words(action, typedWord ?? "", impact.data);
@@ -209,6 +223,28 @@ export const RemoveOrTurnOff = ({ orgId }: { orgId: string }) => {
 					/>
 				</div>
 			)}
+			{!action && failed && <ErrorNotice error={failed} />}
+			<ConfirmRemoveDomain
+				domain={asking === "domain" ? (last?.domain ?? null) : null}
+				enforced={false}
+				onClose={stopAsking}
+				loading={removeDomain.isPending}
+				onConfirm={() => {
+					if (last)
+						removeDomain.mutate({ id: last.id }, { onSettled: stopAsking });
+				}}
+			/>
+			<ConfirmRemoveConnection
+				opened={asking === "connection"}
+				onClose={stopAsking}
+				loading={removeConnection.isPending}
+				onConfirm={() =>
+					removeConnection.mutate(undefined, {
+						onSettled: stopAsking,
+						onSuccess: () => setDone("removed"),
+					})
+				}
+			/>
 			{said && word && (
 				<RiskyDialog
 					risky={risky}

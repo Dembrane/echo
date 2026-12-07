@@ -304,27 +304,42 @@ describe("recently deleted", () => {
 		);
 	});
 
-	it.each([
-		[false, "will be deleted for good. This cannot be undone."],
-		[true, "This cannot be undone. Reports that used it are deleted too."],
-	])("confirms what goes, reports ticked: %s", async (with_reports, words) => {
+	const openDelete = async (shown: object) => {
 		api.recentlyDeleted.mockResolvedValue({
 			...page("execute"),
-			items: [{ ...item, with_reports }],
+			items: [shown],
 		});
 		show(<DeletedItemsList scope={{ workspaceId: "w1" }} />);
 		fireEvent.click(
 			await screen.findByRole("button", { name: "Delete permanently" }),
 		);
-		const dialog = await screen.findByRole("dialog");
+		return screen.findByRole("dialog");
+	};
+
+	it.each([false, true])(
+		"confirms what goes, reports ticked: %s",
+		async (with_reports) => {
+			const dialog = await openDelete({ ...item, with_reports });
+			expect(dialog.textContent).toContain(
+				"Over de kade will be deleted for good, with its audio and transcript.",
+			);
+			expect(dialog.textContent?.includes("Reports that used it")).toBe(
+				with_reports,
+			);
+			expect(dialog.textContent).not.toContain("analysis");
+		},
+	);
+
+	it("counts what a project holds, in the singular where there is one", async () => {
+		const dialog = await openDelete({
+			...item,
+			contents: { conversations: 1, reports: 2 },
+			name: "Kade",
+			type: "project",
+		});
 		expect(dialog.textContent).toContain(
-			"Over de kade, its recording and its transcript will be deleted for good.",
+			"Kade and everything in it will be deleted for good: 1 conversation and 2 reports.",
 		);
-		expect(dialog.textContent).toContain(words);
-		expect(dialog.textContent?.includes("Reports that used it")).toBe(
-			with_reports,
-		);
-		expect(dialog.textContent).not.toContain("analysis");
 	});
 
 	it("counts what a workspace holds, and deletes it once its name is typed", async () => {

@@ -26,7 +26,7 @@
     "What people in this organisation did in dembrane.": "Co lidé z této organizace dělali v dembrane.",
     "Workspace": "Pracovní prostor",
     "dembrane staff": "Tým dembrane",
-    "{count} entries from before {date} will be deleted for good.": "{count} záznamů starších než {date} bude trvale smazáno.",
+    "{entries, plural, one {# entry from before {date} will be deleted for good.} other {# entries from before {date} will be deleted for good.}}": "{entries, plural, one {# záznam starší než {date} bude trvale smazán.} few {# záznamy starší než {date} budou trvale smazány.} other {# záznamů starších než {date} bude trvale smazáno.}}",
     "{n} months": "{n} měs."
   },
   "de-DE": {
@@ -58,6 +58,7 @@
     "What people in this organisation did in dembrane.": "Was Personen in dieser Organisation in dembrane getan haben.",
     "Workspace": "Arbeitsbereich",
     "dembrane staff": "dembrane-Team",
+    "{entries, plural, one {# entry from before {date} will be deleted for good.} other {# entries from before {date} will be deleted for good.}}": "{entries, plural, one {# Eintrag von vor dem {date} wird endgültig gelöscht.} other {# Einträge von vor dem {date} werden endgültig gelöscht.}}",
     "{n} months": "{n} Monate"
   },
   "es-ES": {
@@ -91,7 +92,7 @@
     "What people in this organisation did in dembrane.": "Lo que las personas de esta organización han hecho en dembrane.",
     "Workspace": "Espacio de trabajo",
     "dembrane staff": "Equipo de dembrane",
-    "{count} entries from before {date} will be deleted for good.": "Se eliminarán para siempre {count} entradas anteriores al {date}.",
+    "{entries, plural, one {# entry from before {date} will be deleted for good.} other {# entries from before {date} will be deleted for good.}}": "{entries, plural, one {Se eliminará definitivamente # entrada anterior al {date}.} other {Se eliminarán definitivamente # entradas anteriores al {date}.}}",
     "{n} months": "{n} meses"
   },
   "fr-FR": {
@@ -124,7 +125,7 @@
     "What people in this organisation did in dembrane.": "Ce que les personnes de cette organisation ont fait dans dembrane.",
     "Workspace": "Espace de travail",
     "dembrane staff": "Équipe dembrane",
-    "{count} entries from before {date} will be deleted for good.": "{count} entrées antérieures au {date} seront définitivement supprimées.",
+    "{entries, plural, one {# entry from before {date} will be deleted for good.} other {# entries from before {date} will be deleted for good.}}": "{entries, plural, one {# entrée antérieure au {date} sera définitivement supprimée.} other {# entrées antérieures au {date} seront définitivement supprimées.}}",
     "{n} months": "{n} mois"
   },
   "it-IT": {
@@ -155,6 +156,7 @@
     "What people in this organisation did in dembrane.": "Cosa hanno fatto in dembrane le persone di questa organizzazione.",
     "Workspace": "Spazio di lavoro",
     "dembrane staff": "Staff di dembrane",
+    "{entries, plural, one {# entry from before {date} will be deleted for good.} other {# entries from before {date} will be deleted for good.}}": "{entries, plural, one {# voce precedente al {date} verrà eliminata definitivamente.} other {# voci precedenti al {date} verranno eliminate definitivamente.}}",
     "{n} months": "{n} mesi"
   },
   "nl-NL": {
@@ -211,7 +213,7 @@
     "What people in this organisation did in dembrane.": "Що люди з цієї організації робили в dembrane.",
     "Workspace": "Робочий простір",
     "dembrane staff": "Команда dembrane",
-    "{count} entries from before {date} will be deleted for good.": "{count} записів до {date} буде видалено назавжди.",
+    "{entries, plural, one {# entry from before {date} will be deleted for good.} other {# entries from before {date} will be deleted for good.}}": "{entries, plural, one {# запис, створений раніше {date}, буде видалено назавжди.} few {# записи, створені раніше {date}, буде видалено назавжди.} many {# записів, створених раніше {date}, буде видалено назавжди.} other {# записів, створених раніше {date}, буде видалено назавжди.}}",
     "{n} months": "{n} міс."
   }
 }

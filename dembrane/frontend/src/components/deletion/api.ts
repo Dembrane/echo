@@ -29,8 +29,8 @@ export interface DeletedItem {
 	/** A conversation deleted with "Also delete reports that used it" ticked. */
 	with_reports?: boolean;
 	destroying: boolean;
-	/** A deleted workspace only: what goes with it. */
-	contents?: { projects: number; conversations: number; reports: number };
+	/** What goes with a deleted workspace or project. */
+	contents?: { projects?: number; conversations: number; reports: number };
 }
 
 export interface RecentlyDeletedPage extends DeletionSettings {

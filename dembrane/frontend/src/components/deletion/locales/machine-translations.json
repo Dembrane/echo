@@ -61,6 +61,7 @@
     "deletion log filter\u0004To": "Do",
     "deletion log filter\u0004Type": "Typ",
     "deletion statement\u0004Statement": "Prohlášení",
+    "{conversations, plural, one {# conversation} other {# conversations}} and {reports, plural, one {# report} other {# reports}}": "{conversations, plural, one {# rozhovor} few {# rozhovory} other {# rozhovorů}} a {reports, plural, one {# zpráva} few {# zprávy} other {# zpráv}}",
     "{count, plural, =0 {No conversation matches.} one {# conversation matches.} other {# conversations match.}}": "{count, plural, =0 {Žádný rozhovor neodpovídá.} one {Odpovídá # rozhovor.} few {Odpovídají # rozhovory.} many {Odpovídá # rozhovoru.} other {Odpovídá # rozhovorů.}}",
     "{count, plural, one {Delete # conversation} other {Delete # conversations}}": "{count, plural, one {Smazat # rozhovor} few {Smazat # rozhovory} many {Smazat # rozhovoru} other {Smazat # rozhovorů}}",
     "{days, plural, one {A workspace admin can restore it for # day.} other {A workspace admin can restore it for # days.}}": "{days, plural, one {Správce pracovního prostoru to může # den vrátit.} few {Správce pracovního prostoru to může # dny vrátit.} many {Správce pracovního prostoru to může # dne vrátit.} other {Správce pracovního prostoru to může # dní vrátit.}}",
@@ -70,8 +71,8 @@
     "{deleted, plural, one {# conversation deleted} other {# conversations deleted}}": "{deleted, plural, one {Smazán # rozhovor} few {Smazány # rozhovory} many {Smazáno # rozhovoru} other {Smazáno # rozhovorů}}",
     "{name} and everything in it will be deleted for good. This cannot be undone.": "{name} a vše uvnitř bude trvale smazáno. Tuto akci nelze vrátit.",
     "{name} and everything in it will be deleted for good: {items}.": "{name} a vše v něm bude trvale smazáno: {items}.",
-    "{name}, its recording and its transcript will be deleted for good. This cannot be undone.": "{name}, nahrávka a přepis budou trvale smazány. Tuto akci nelze vrátit.",
-    "{projects} projects, {conversations} conversations and {reports} reports": "{projects} projektů, {conversations} rozhovorů a {reports} zpráv"
+    "{name} will be deleted for good, with its audio and transcript.": "{name} se trvale smaže včetně audia a přepisu.",
+    "{projects, plural, one {# project} other {# projects}}, {conversations, plural, one {# conversation} other {# conversations}} and {reports, plural, one {# report} other {# reports}}": "{projects, plural, one {# projekt} few {# projekty} other {# projektů}}, {conversations, plural, one {# rozhovor} few {# rozhovory} other {# rozhovorů}} a {reports, plural, one {# zpráva} few {# zprávy} other {# zpráv}}"
   },
   "de-DE": {
     "0 to 30 days.": "0 bis 30 Tage.",
@@ -135,6 +136,7 @@
     "deletion log filter\u0004To": "Bis",
     "deletion log filter\u0004Type": "Typ",
     "deletion statement\u0004Statement": "Erklärung",
+    "{conversations, plural, one {# conversation} other {# conversations}} and {reports, plural, one {# report} other {# reports}}": "{conversations, plural, one {# Gespräch} other {# Gespräche}} und {reports, plural, one {# Bericht} other {# Berichte}}",
     "{count, plural, =0 {No conversation matches.} one {# conversation matches.} other {# conversations match.}}": "{count, plural, =0 {Kein Gespräch passt.} one {# Gespräch passt.} other {# Gespräche passen.}}",
     "{count, plural, one {Delete # conversation} other {Delete # conversations}}": "{count, plural, one {# Gespräch löschen} other {# Gespräche löschen}}",
     "{days, plural, one {A workspace admin can restore it for # day.} other {A workspace admin can restore it for # days.}}": "{days, plural, one {Ein Admin des Arbeitsbereichs kann es # Tag lang zurückholen.} other {Ein Admin des Arbeitsbereichs kann es # Tage lang zurückholen.}}",
@@ -144,8 +146,8 @@
     "{deleted, plural, one {# conversation deleted} other {# conversations deleted}}": "{deleted, plural, one {# Gespräch gelöscht} other {# Gespräche gelöscht}}",
     "{name} and everything in it will be deleted for good. This cannot be undone.": "{name} und alles darin wird endgültig gelöscht. Das kann nicht rückgängig gemacht werden.",
     "{name} and everything in it will be deleted for good: {items}.": "{name} und alles darin wird unwiderruflich gelöscht: {items}.",
-    "{name}, its recording and its transcript will be deleted for good. This cannot be undone.": "{name}, die Aufnahme und das Transkript werden endgültig gelöscht. Das kann nicht rückgängig gemacht werden.",
-    "{projects} projects, {conversations} conversations and {reports} reports": "{projects} Projekte, {conversations} Gespräche und {reports} Berichte"
+    "{name} will be deleted for good, with its audio and transcript.": "{name} wird endgültig gelöscht, zusammen mit den zugehörigen Audioaufnahmen und Transkripten.",
+    "{projects, plural, one {# project} other {# projects}}, {conversations, plural, one {# conversation} other {# conversations}} and {reports, plural, one {# report} other {# reports}}": "{projects, plural, one {# Projekt} other {# Projekte}}, {conversations, plural, one {# Gespräch} other {# Gespräche}} und {reports, plural, one {# Bericht} other {# Berichte}}"
   },
   "es-ES": {
     "0 to 30 days.": "De 0 a 30 días.",
@@ -209,6 +211,7 @@
     "deletion log filter\u0004To": "Hasta",
     "deletion log filter\u0004Type": "Tipo",
     "deletion statement\u0004Statement": "Declaración",
+    "{conversations, plural, one {# conversation} other {# conversations}} and {reports, plural, one {# report} other {# reports}}": "{conversations, plural, one {# conversación} other {# conversaciones}} y {reports, plural, one {# informe} other {# informes}}",
     "{count, plural, =0 {No conversation matches.} one {# conversation matches.} other {# conversations match.}}": "{count, plural, =0 {Ninguna conversación coincide.} one {# conversación coincide.} other {# conversaciones coinciden.}}",
     "{count, plural, one {Delete # conversation} other {Delete # conversations}}": "{count, plural, one {Eliminar # conversación} other {Eliminar # conversaciones}}",
     "{days, plural, one {A workspace admin can restore it for # day.} other {A workspace admin can restore it for # days.}}": "{days, plural, one {Un administrador del espacio de trabajo puede restaurarlo durante # día.} other {Un administrador del espacio de trabajo puede restaurarlo durante # días.}}",
@@ -218,8 +221,8 @@
     "{deleted, plural, one {# conversation deleted} other {# conversations deleted}}": "{deleted, plural, one {# conversación eliminada} other {# conversaciones eliminadas}}",
     "{name} and everything in it will be deleted for good. This cannot be undone.": "{name} y todo su contenido se eliminarán definitivamente. Esta acción no se puede deshacer.",
     "{name} and everything in it will be deleted for good: {items}.": "{name} y todo lo que contiene se eliminarán para siempre: {items}.",
-    "{name}, its recording and its transcript will be deleted for good. This cannot be undone.": "{name}, su grabación y su transcripción se eliminarán definitivamente. Esta acción no se puede deshacer.",
-    "{projects} projects, {conversations} conversations and {reports} reports": "{projects} proyectos, {conversations} conversaciones y {reports} informes"
+    "{name} will be deleted for good, with its audio and transcript.": "{name} se eliminará definitivamente, junto con su audio y transcripción.",
+    "{projects, plural, one {# project} other {# projects}}, {conversations, plural, one {# conversation} other {# conversations}} and {reports, plural, one {# report} other {# reports}}": "{projects, plural, one {# proyecto} other {# proyectos}}, {conversations, plural, one {# conversación} other {# conversaciones}} y {reports, plural, one {# informe} other {# informes}}"
   },
   "fr-FR": {
     "0 to 30 days.": "De 0 à 30 jours.",
@@ -283,6 +286,7 @@
     "deletion log filter\u0004To": "Au",
     "deletion log filter\u0004Type": "Type",
     "deletion statement\u0004Statement": "Attestation",
+    "{conversations, plural, one {# conversation} other {# conversations}} and {reports, plural, one {# report} other {# reports}}": "{conversations, plural, one {# conversation} other {# conversations}} et {reports, plural, one {# rapport} other {# rapports}}",
     "{count, plural, =0 {No conversation matches.} one {# conversation matches.} other {# conversations match.}}": "{count, plural, =0 {Aucune conversation ne correspond.} one {# conversation correspond.} other {# conversations correspondent.}}",
     "{count, plural, one {Delete # conversation} other {Delete # conversations}}": "{count, plural, one {Supprimer # conversation} other {Supprimer # conversations}}",
     "{days, plural, one {A workspace admin can restore it for # day.} other {A workspace admin can restore it for # days.}}": "{days, plural, one {Un administrateur de l'espace de travail peut le rétablir pendant # jour.} other {Un administrateur de l'espace de travail peut le rétablir pendant # jours.}}",
@@ -292,8 +296,8 @@
     "{deleted, plural, one {# conversation deleted} other {# conversations deleted}}": "{deleted, plural, one {# conversation supprimée} other {# conversations supprimées}}",
     "{name} and everything in it will be deleted for good. This cannot be undone.": "{name} et tout son contenu seront supprimés définitivement. Cette action est irréversible.",
     "{name} and everything in it will be deleted for good: {items}.": "{name} et tout ce qu'il contient seront définitivement supprimés : {items}.",
-    "{name}, its recording and its transcript will be deleted for good. This cannot be undone.": "{name}, son enregistrement et sa transcription seront supprimés définitivement. Cette action est irréversible.",
-    "{projects} projects, {conversations} conversations and {reports} reports": "{projects} projets, {conversations} conversations et {reports} rapports"
+    "{name} will be deleted for good, with its audio and transcript.": "{name} sera définitivement supprimé, ainsi que son audio et sa transcription.",
+    "{projects, plural, one {# project} other {# projects}}, {conversations, plural, one {# conversation} other {# conversations}} and {reports, plural, one {# report} other {# reports}}": "{projects, plural, one {# projet} other {# projets}}, {conversations, plural, one {# conversation} other {# conversations}} et {reports, plural, one {# rapport} other {# rapports}}"
   },
   "it-IT": {
     "0 to 30 days.": "Da 0 a 30 giorni.",
@@ -357,6 +361,7 @@
     "deletion log filter\u0004To": "Al",
     "deletion log filter\u0004Type": "Tipo",
     "deletion statement\u0004Statement": "Dichiarazione",
+    "{conversations, plural, one {# conversation} other {# conversations}} and {reports, plural, one {# report} other {# reports}}": "{conversations, plural, one {# conversazione} other {# conversazioni}} e {reports, plural, one {# report} other {# report}}",
     "{count, plural, =0 {No conversation matches.} one {# conversation matches.} other {# conversations match.}}": "{count, plural, =0 {Nessuna conversazione corrisponde.} one {# conversazione corrisponde.} other {# conversazioni corrispondono.}}",
     "{count, plural, one {Delete # conversation} other {Delete # conversations}}": "{count, plural, one {Elimina # conversazione} other {Elimina # conversazioni}}",
     "{days, plural, one {A workspace admin can restore it for # day.} other {A workspace admin can restore it for # days.}}": "{days, plural, one {Un amministratore dello spazio di lavoro può ripristinarlo per # giorno.} other {Un amministratore dello spazio di lavoro può ripristinarlo per # giorni.}}",
@@ -366,8 +371,8 @@
     "{deleted, plural, one {# conversation deleted} other {# conversations deleted}}": "{deleted, plural, one {# conversazione eliminata} other {# conversazioni eliminate}}",
     "{name} and everything in it will be deleted for good. This cannot be undone.": "{name} e tutto il suo contenuto verranno eliminati definitivamente. L'azione è irreversibile.",
     "{name} and everything in it will be deleted for good: {items}.": "{name} e tutto ciò che contiene verranno eliminati per sempre: {items}.",
-    "{name}, its recording and its transcript will be deleted for good. This cannot be undone.": "{name}, la sua registrazione e la sua trascrizione verranno eliminate definitivamente. L'azione è irreversibile.",
-    "{projects} projects, {conversations} conversations and {reports} reports": "{projects} progetti, {conversations} conversazioni e {reports} report"
+    "{name} will be deleted for good, with its audio and transcript.": "{name} verrà eliminato definitivamente, insieme al relativo audio e alla trascrizione.",
+    "{projects, plural, one {# project} other {# projects}}, {conversations, plural, one {# conversation} other {# conversations}} and {reports, plural, one {# report} other {# reports}}": "{projects, plural, one {# progetto} other {# progetti}}, {conversations, plural, one {# conversazione} other {# conversazioni}} e {reports, plural, one {# report} other {# report}}"
   },
   "nl-NL": {
     "0 to 30 days.": "0 tot en met 30 dagen.",
@@ -438,8 +443,7 @@
     "{days, plural, one {Items deleted more than # day ago can no longer be restored.} other {Items deleted more than # days ago can no longer be restored.}}": "{days, plural, one {Items die meer dan # dag geleden zijn verwijderd, kunnen niet meer worden teruggezet.} other {Items die meer dan # dagen geleden zijn verwijderd, kunnen niet meer worden teruggezet.}}",
     "{days, plural, one {Items deleted more than # day ago will be deleted permanently within a day.} other {Items deleted more than # days ago will be deleted permanently within a day.}}": "{days, plural, one {Items die meer dan # dag geleden zijn verwijderd, worden binnen een dag definitief verwijderd.} other {Items die meer dan # dagen geleden zijn verwijderd, worden binnen een dag definitief verwijderd.}}",
     "{deleted, plural, one {# conversation deleted} other {# conversations deleted}}": "{deleted, plural, one {# gesprek verwijderd} other {# gesprekken verwijderd}}",
-    "{name} and everything in it will be deleted for good. This cannot be undone.": "{name} en alles erin wordt definitief verwijderd. Dit kan niet ongedaan worden gemaakt.",
-    "{name}, its recording and its transcript will be deleted for good. This cannot be undone.": "{name}, de opname en de transcriptie worden definitief verwijderd. Dit kan niet ongedaan worden gemaakt."
+    "{name} and everything in it will be deleted for good. This cannot be undone.": "{name} en alles erin wordt definitief verwijderd. Dit kan niet ongedaan worden gemaakt."
   },
   "uk-UA": {
     "0 to 30 days.": "Від 0 до 30 днів.",
@@ -503,6 +507,7 @@
     "deletion log filter\u0004To": "До",
     "deletion log filter\u0004Type": "Тип",
     "deletion statement\u0004Statement": "Довідка",
+    "{conversations, plural, one {# conversation} other {# conversations}} and {reports, plural, one {# report} other {# reports}}": "{conversations, plural, one {# розмова} few {# розмови} many {# розмов} other {# розмови}} і {reports, plural, one {# звіт} few {# звіти} many {# звітів} other {# звіту}}",
     "{count, plural, =0 {No conversation matches.} one {# conversation matches.} other {# conversations match.}}": "{count, plural, =0 {Жодна розмова не відповідає.} one {Відповідає # розмова.} few {Відповідають # розмови.} many {Відповідають # розмов.} other {Відповідають # розмови.}}",
     "{count, plural, one {Delete # conversation} other {Delete # conversations}}": "{count, plural, one {Видалити # розмову} few {Видалити # розмови} many {Видалити # розмов} other {Видалити # розмови}}",
     "{days, plural, one {A workspace admin can restore it for # day.} other {A workspace admin can restore it for # days.}}": "{days, plural, one {Адміністратор робочого простору може повернути це протягом # дня.} few {Адміністратор робочого простору може повернути це протягом # днів.} many {Адміністратор робочого простору може повернути це протягом # днів.} other {Адміністратор робочого простору може повернути це протягом # дня.}}",
@@ -512,7 +517,7 @@
     "{deleted, plural, one {# conversation deleted} other {# conversations deleted}}": "{deleted, plural, one {Видалено # розмову} few {Видалено # розмови} many {Видалено # розмов} other {Видалено # розмови}}",
     "{name} and everything in it will be deleted for good. This cannot be undone.": "{name} і весь вміст буде видалено назавжди. Цю дію не можна скасувати.",
     "{name} and everything in it will be deleted for good: {items}.": "{name} та все, що в ньому міститься, буде видалено назавжди: {items}.",
-    "{name}, its recording and its transcript will be deleted for good. This cannot be undone.": "{name}, запис і транскрипт буде видалено назавжди. Цю дію не можна скасувати.",
-    "{projects} projects, {conversations} conversations and {reports} reports": "{projects} проєктів, {conversations} розмов і {reports} звітів"
+    "{name} will be deleted for good, with its audio and transcript.": "{name} буде остаточно видалено разом із аудіозаписом і розшифровкою.",
+    "{projects, plural, one {# project} other {# projects}}, {conversations, plural, one {# conversation} other {# conversations}} and {reports, plural, one {# report} other {# reports}}": "{projects, plural, one {# проєкт} few {# проєкти} many {# проєктів} other {# проєкту}}, {conversations, plural, one {# розмова} few {# розмови} many {# розмов} other {# розмови}} і {reports, plural, one {# звіт} few {# звіти} many {# звітів} other {# звіту}}"
   }
 }

@@ -11,10 +11,10 @@ import {
 	Title,
 } from "@mantine/core";
 import { type FormEvent, useState } from "react";
-import { ConfirmModal } from "@/components/common/ConfirmModal";
 import { sectionClasses } from "@/components/common/SectionLayout";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { CopyField } from "./CopyField";
+import { ConfirmRemoveDomain } from "./RemovalDialogs";
 import {
 	type DomainCheck,
 	type SignInDomain,
@@ -114,7 +114,6 @@ export const DomainList = ({
 }) => {
 	const [value, setValue] = useState("");
 	const [removing, setRemoving] = useState<SignInDomain | null>(null);
-	const removingName = removing?.domain ?? "";
 	const add = useAddDomain(orgId);
 	const remove = useRemoveDomain(orgId);
 	const verified = domains.filter((d) => d.verified);
@@ -169,24 +168,10 @@ export const DomainList = ({
 			</form>
 			{add.error && <ErrorNotice error={add.error} />}
 			{remove.error && <ErrorNotice error={remove.error} />}
-			<ConfirmModal
-				opened={removing !== null}
+			<ConfirmRemoveDomain
+				domain={removing?.domain ?? null}
+				enforced={enforced}
 				onClose={() => setRemoving(null)}
-				title={t`Remove ${removingName}?`}
-				message={
-					enforced ? (
-						<Trans>
-							People on this domain log in with their password again. Without
-							any verified domain the requirement turns off.
-						</Trans>
-					) : (
-						<Trans>
-							People on this domain can no longer log in with Microsoft.
-						</Trans>
-					)
-				}
-				confirmLabel={<Trans>Remove</Trans>}
-				confirmColor="red"
 				loading={remove.isPending}
 				onConfirm={() => {
 					if (!removing) return;

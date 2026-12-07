@@ -1,4 +1,4 @@
-import { t } from "@lingui/core/macro";
+import { plural, t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
 	ActionIcon,
@@ -435,7 +435,7 @@ const toSelectData = (options: AuditLogOption[] | undefined) =>
  * removes entries for good, so it waits behind the guard.
  */
 const RetentionSetting = ({ orgId }: { orgId: string }) => {
-	const { i18n } = useLingui();
+	const { t } = useLingui();
 	const { data, error, isError } = useAuditRetention(orgId);
 	const save = useSetAuditRetention();
 	const risky = useRisky(`retention:${orgId}`);
@@ -451,10 +451,8 @@ const RetentionSetting = ({ orgId }: { orgId: string }) => {
 	);
 	const hold = holdNote(data);
 	const saved = () => toast.success(t`Saved`);
-	const count = preview.data
-		? new Intl.NumberFormat(i18n.locale).format(preview.data.entries)
-		: "";
 	const date = preview.data ? formatDay(preview.data.before) : "";
+	const entries = preview.data?.entries ?? 0;
 
 	return (
 		<Stack gap={4} className="max-w-full">
@@ -502,9 +500,10 @@ const RetentionSetting = ({ orgId }: { orgId: string }) => {
 					{preview.data ? (
 						<>
 							<Text size="sm">
-								<Trans>
-									{count} entries from before {date} will be deleted for good.
-								</Trans>
+								{plural(entries, {
+									one: `# entry from before ${date} will be deleted for good.`,
+									other: `# entries from before ${date} will be deleted for good.`,
+								})}
 							</Text>
 							{hold ? <Text size="sm">{hold}</Text> : null}
 						</>

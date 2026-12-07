@@ -9,6 +9,7 @@ import {
 	render,
 	screen,
 	waitFor,
+	within,
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -63,7 +64,8 @@ const state = (
 ): SignInState => {
 	const domains = over.domains ?? ["example.org"];
 	return {
-		confirm_word: domains[0] ?? null,
+		confirm_word:
+			domains.length > 1 ? "Gemeente Voorbeeldstad" : (domains[0] ?? null),
 		connection: {
 			client_id: "c",
 			enforced: over.enforced ?? true,
@@ -90,7 +92,11 @@ const json = (body: unknown) =>
 
 type Call = { method: string; path: string; body: unknown };
 
-const show = (before: SignInState, after: SignInState = before) => {
+const show = (
+	before: SignInState,
+	after: SignInState = before,
+	accounts = 214,
+) => {
 	const calls: Call[] = [];
 	vi.stubGlobal(
 		"fetch",
@@ -107,7 +113,7 @@ const show = (before: SignInState, after: SignInState = before) => {
 			if (path.endsWith("/auth/get-session"))
 				return json({ session: {}, user: { email: "ada@example.org" } });
 			if (call.path === "/impact")
-				return json({ accounts: 214, owners_with_backup: 3 });
+				return json({ accounts, owners_with_backup: 3 });
 			return json(call.method === "GET" ? before : after);
 		}),
 	);
@@ -177,12 +183,16 @@ describe("remove or turn off", () => {
 		[
 			"Remove",
 			"214 accounts on this domain log in with their password again.",
-			{ body: { confirm: "example.org" }, path: "/domains/example.org" },
+			{
+				body: { confirm: "example.org" },
+				method: "POST",
+				path: "/domains/example.org/remove",
+			},
 		],
 		[
 			"Remove connection",
 			"214 accounts can no longer log in with Microsoft",
-			{ body: { confirm: "example.org" }, path: "" },
+			{ body: { confirm: "example.org" }, method: "POST", path: "/remove" },
 		],
 	] as const)(
 		"%s counts who it affects and sends what was typed",
@@ -207,4 +217,41 @@ describe("remove or turn off", () => {
 		await confirmWith("Stop requiring Microsoft", "example.org");
 		await screen.findByText("Microsoft sign-in is no longer required.");
 	});
+
+	it("counts one account in the singular", async () => {
+		show(state(), state(), 1);
+		fireEvent.click(await screen.findByText("Stop requiring Microsoft"));
+		await waitFor(() =>
+			expect(screen.getByRole("dialog").textContent).toContain(
+				"1 account on your domains can use their password",
+			),
+		);
+	});
+
+	it("asks for the organisation's name where several domains are verified", async () => {
+		show(state({ domains: ["example.org", "second.org"] }));
+		await confirmWith("Remove connection", "Gemeente Voorbeeldstad");
+	});
+
+	it.each([
+		["Remove", "/domains/example.org"],
+		["Remove connection", ""],
+	] as const)(
+		"%s is asked once, with nothing typed, while nothing is required",
+		async (opener, path) => {
+			const calls = show(state({ enforced: false }));
+			fireEvent.click(await screen.findByText(opener));
+			const dialog = await screen.findByRole("dialog");
+			expect(screen.queryByRole("textbox")).toBeNull();
+			fireEvent.click(within(dialog).getByRole("button", { name: opener }));
+			await waitFor(() =>
+				expect(calls.find((c) => c.method !== "GET")).toEqual({
+					body: undefined,
+					method: "DELETE",
+					path,
+				}),
+			);
+			expect(calls.some((c) => c.path.endsWith("/me/session"))).toBe(false);
+		},
+	);
 });

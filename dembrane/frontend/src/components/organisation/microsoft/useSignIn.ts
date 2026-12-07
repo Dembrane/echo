@@ -37,8 +37,9 @@ export interface SignInState {
 	connection: SignInConnection | null;
 	domains: SignInDomain[];
 	/**
-	 * What is typed to confirm a change to the whole connection: a verified domain. Null
-	 * until one is verified, when the setup holds nobody yet.
+	 * What is typed to confirm a change to the whole connection: the verified domain, or the
+	 * organisation's name where several are. Null until one is verified, when the setup
+	 * holds nobody yet.
 	 */
 	confirm_word: string | null;
 	enforce: { allowed: boolean; needs_domain: boolean; needs_test: boolean };
@@ -128,13 +129,25 @@ function useSignInChange<Input, Result extends SignInState = SignInState>(
 }
 
 export const useSaveConnection = (orgId: string) =>
-	useSignInChange(orgId, (body: ConnectionInput) =>
+	useSignInChange(orgId, (body: ConnectionInput & { confirm?: string }) =>
 		apiJson<SignInState>(base(orgId), { body, method: "PUT" }),
 	);
 
+/**
+ * A removal. With the typed confirmation it is a POST to the removal's own address, as a
+ * DELETE's body is not sure to arrive.
+ */
+const removeAt = (path: string, confirm: string | undefined) =>
+	confirm
+		? apiJson<SignInState>(`${path}/remove`, {
+				body: { confirm },
+				method: "POST",
+			})
+		: apiJson<SignInState>(path, { method: "DELETE" });
+
 export const useRemoveConnection = (orgId: string) =>
-	useSignInChange(orgId, (body: { confirm: string } | undefined) =>
-		apiJson<SignInState>(base(orgId), { body, method: "DELETE" }),
+	useSignInChange(orgId, (input: { confirm: string } | undefined) =>
+		removeAt(base(orgId), input?.confirm),
 	);
 
 export const useAddDomain = (orgId: string) =>
@@ -157,10 +170,7 @@ export const useVerifyDomain = (orgId: string) =>
 
 export const useRemoveDomain = (orgId: string) =>
 	useSignInChange(orgId, (input: { id: string; confirm?: string }) =>
-		apiJson<SignInState>(`${base(orgId)}/domains/${input.id}`, {
-			body: input.confirm ? { confirm: input.confirm } : undefined,
-			method: "DELETE",
-		}),
+		removeAt(`${base(orgId)}/domains/${input.id}`, input.confirm),
 	);
 
 export const useSetEnforcement = (orgId: string) =>

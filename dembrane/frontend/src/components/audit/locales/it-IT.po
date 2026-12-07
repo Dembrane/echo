@@ -13,17 +13,25 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
+#: src/components/audit/AuditLogsCard.tsx:502
+#~ msgid "{0, plural, one {# entry from before {date} will be deleted for good.} other {# entries from before {date} will be deleted for good.}}"
+#~ msgstr ""
+
 #: src/components/audit/AuditLogsCard.tsx:505
-msgid "{count} entries from before {date} will be deleted for good."
-msgstr "{count} voci precedenti al {date} verranno eliminate definitivamente."
+#~ msgid "{count} entries from before {date} will be deleted for good."
+#~ msgstr "{count} voci precedenti al {date} verranno eliminate definitivamente."
+
+#: src/components/audit/AuditLogsCard.tsx:503
+msgid "{entries, plural, one {# entry from before {date} will be deleted for good.} other {# entries from before {date} will be deleted for good.}}"
+msgstr "{entries, plural, one {# voce precedente al {date} verrà eliminata definitivamente.} other {# voci precedenti al {date} verranno eliminate definitivamente.}}"
 
 #: src/components/audit/AuditSummary.tsx:55
-#: src/components/audit/AuditLogsCard.tsx:463
+#: src/components/audit/AuditLogsCard.tsx:461
 msgid "{n} months"
 msgstr "{n} mesi"
 
 #: src/components/audit/AuditLogsCard.tsx:358
-#: src/components/audit/AuditLogsCard.tsx:687
+#: src/components/audit/AuditLogsCard.tsx:686
 msgid "Action"
 msgstr "Azione"
 
@@ -31,27 +39,27 @@ msgstr "Azione"
 msgid "Agent"
 msgstr "Agente"
 
-#: src/components/audit/AuditLogsCard.tsx:688
+#: src/components/audit/AuditLogsCard.tsx:687
 msgid "All actions"
 msgstr "All actions"
 
-#: src/components/audit/AuditLogsCard.tsx:716
+#: src/components/audit/AuditLogsCard.tsx:715
 msgid "All projects"
 msgstr "Tutti i progetti"
 
-#: src/components/audit/AuditLogsCard.tsx:706
+#: src/components/audit/AuditLogsCard.tsx:705
 msgid "All workspaces"
 msgstr "Tutti gli spazi di lavoro"
 
-#: src/components/audit/AuditLogsCard.tsx:829
+#: src/components/audit/AuditLogsCard.tsx:828
 msgid "Audit log"
 msgstr "Registro di controllo"
 
-#: src/components/audit/AuditLogsCard.tsx:584
+#: src/components/audit/AuditLogsCard.tsx:583
 msgid "Audit log exported to CSV"
 msgstr "Registro di controllo esportato in CSV"
 
-#: src/components/audit/AuditLogsCard.tsx:585
+#: src/components/audit/AuditLogsCard.tsx:584
 msgid "Audit log exported to JSON"
 msgstr "Registro di controllo esportato in JSON"
 
@@ -59,15 +67,15 @@ msgstr "Registro di controllo esportato in JSON"
 msgid "dembrane staff"
 msgstr "Staff di dembrane"
 
-#: src/components/audit/AuditLogsCard.tsx:615
+#: src/components/audit/AuditLogsCard.tsx:614
 msgid "Download as"
 msgstr "Download as"
 
-#: src/components/audit/AuditLogsCard.tsx:676
+#: src/components/audit/AuditLogsCard.tsx:675
 msgid "Everyone"
 msgstr "Tutti"
 
-#: src/components/audit/AuditLogsCard.tsx:610
+#: src/components/audit/AuditLogsCard.tsx:609
 msgid "Export"
 msgstr "Export"
 
@@ -75,11 +83,11 @@ msgstr "Export"
 msgid "Failed"
 msgstr "Failed"
 
-#: src/components/audit/AuditLogsCard.tsx:653
+#: src/components/audit/AuditLogsCard.tsx:652
 msgid "Filters"
 msgstr "Filtri"
 
-#: src/components/audit/AuditLogsCard.tsx:663
+#: src/components/audit/AuditLogsCard.tsx:662
 msgid "First day"
 msgstr "Primo giorno"
 
@@ -88,19 +96,19 @@ msgid "IP address"
 msgstr "Indirizzo IP"
 
 #: src/components/audit/AuditSummary.tsx:54
-#: src/components/audit/AuditLogsCard.tsx:462
+#: src/components/audit/AuditLogsCard.tsx:460
 msgid "Keep entries for"
 msgstr "Conserva le voci per"
 
-#: src/components/audit/AuditLogsCard.tsx:669
+#: src/components/audit/AuditLogsCard.tsx:668
 msgid "Last day"
 msgstr "Ultimo giorno"
 
-#: src/components/audit/AuditLogsCard.tsx:789
+#: src/components/audit/AuditLogsCard.tsx:788
 msgid "Next"
 msgstr "Next"
 
-#: src/components/audit/AuditLogsCard.tsx:697
+#: src/components/audit/AuditLogsCard.tsx:696
 msgid "No actions found"
 msgstr "No actions found"
 
@@ -109,7 +117,7 @@ msgid "No entries match these filters."
 msgstr "Nessuna voce corrisponde a questi filtri."
 
 #: src/components/audit/AuditSummary.tsx:81
-#: src/components/audit/AuditLogsCard.tsx:767
+#: src/components/audit/AuditLogsCard.tsx:766
 msgid "No results"
 msgstr "No results"
 
@@ -126,19 +134,19 @@ msgid "Participant"
 msgstr "Participant"
 
 #: src/components/audit/AuditLogsCard.tsx:355
-#: src/components/audit/AuditLogsCard.tsx:675
+#: src/components/audit/AuditLogsCard.tsx:674
 msgid "Person"
 msgstr "Persona"
 
-#: src/components/audit/AuditLogsCard.tsx:782
+#: src/components/audit/AuditLogsCard.tsx:781
 msgid "Previous"
 msgstr "Precedente"
 
-#: src/components/audit/AuditLogsCard.tsx:715
+#: src/components/audit/AuditLogsCard.tsx:714
 msgid "Project"
 msgstr "Progetto"
 
-#: src/components/audit/AuditLogsCard.tsx:596
+#: src/components/audit/AuditLogsCard.tsx:595
 msgid "Refresh audit log"
 msgstr "Aggiorna il registro di controllo"
 
@@ -150,7 +158,7 @@ msgstr "Rifiutato"
 msgid "Result"
 msgstr "Risultato"
 
-#: src/components/audit/AuditLogsCard.tsx:752
+#: src/components/audit/AuditLogsCard.tsx:751
 msgid "Rows per page"
 msgstr "Rows per page"
 
@@ -158,19 +166,19 @@ msgstr "Rows per page"
 msgid "Saved"
 msgstr "Salvato"
 
-#: src/components/audit/AuditLogsCard.tsx:487
+#: src/components/audit/AuditLogsCard.tsx:485
 msgid "Shorten to {shortening} months"
 msgstr "Riduci a {shortening} mesi"
 
-#: src/components/audit/AuditLogsCard.tsx:485
+#: src/components/audit/AuditLogsCard.tsx:483
 msgid "Shorten to {shortening} months?"
 msgstr "Riduci a {shortening} mesi?"
 
-#: src/components/audit/AuditLogsCard.tsx:728
+#: src/components/audit/AuditLogsCard.tsx:727
 msgid "Show IP addresses"
 msgstr "Show IP addresses"
 
-#: src/components/audit/AuditLogsCard.tsx:769
+#: src/components/audit/AuditLogsCard.tsx:768
 msgid "Showing {displayFrom}–{displayTo}"
 msgstr "Mostrati {displayFrom}–{displayTo}"
 
@@ -190,10 +198,10 @@ msgstr "Ora"
 msgid "Unknown"
 msgstr "Unknown"
 
-#: src/components/audit/AuditLogsCard.tsx:804
+#: src/components/audit/AuditLogsCard.tsx:803
 msgid "What people in this organisation did in dembrane."
 msgstr "Cosa hanno fatto in dembrane le persone di questa organizzazione."
 
-#: src/components/audit/AuditLogsCard.tsx:705
+#: src/components/audit/AuditLogsCard.tsx:704
 msgid "Workspace"
 msgstr "Spazio di lavoro"

@@ -13,35 +13,59 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:109
+msgid "{accounts, plural, one {# account can no longer log in with Microsoft until you set it up again. The requirement turns off and each domain needs verifying again.} other {# accounts can no longer log in with Microsoft until you set it up again. The requirement turns off and each domain needs verifying again.}}"
+msgstr "{accounts, plural, one {# account non può più accedere con Microsoft finché non lo riconfiguri. Il requisito viene disattivato e ogni dominio dovrà essere verificato di nuovo.} other {# account non possono più accedere con Microsoft finché non li riconfiguri. Il requisito viene disattivato e ogni dominio dovrà essere verificato di nuovo.}}"
+
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:95
+msgid "{accounts, plural, one {# account on this domain logs in with their password again. Without any verified domain the requirement turns off.} other {# accounts on this domain log in with their password again. Without any verified domain the requirement turns off.}}"
+msgstr "{accounts, plural, one {# account su questo dominio accederà di nuovo con la propria password. Senza alcun dominio verificato, il requisito viene disattivato.} other {# account su questo dominio accederanno di nuovo con la propria password. Senza alcun dominio verificato, il requisito viene disattivato.}}"
+
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:59
+msgid "{accounts, plural, one {# account on your domains can use their password or an emailed code again. Microsoft sign-in keeps working.} other {# accounts on your domains can use their password or an emailed code again. Microsoft sign-in keeps working.}}"
+msgstr "{accounts, plural, one {# account sui tuoi domini può usare di nuovo la propria password o un codice inviato via email. L'accesso con Microsoft continua a funzionare.} other {# account sui tuoi domini possono usare di nuovo la propria password o un codice inviato via email. L'accesso con Microsoft continua a funzionare.}}"
+
 #: src/components/organisation/microsoft/Enforcement.tsx:146
 msgid "{accounts, plural, one {# account on your verified domains will have to log in with Microsoft.} other {# accounts on your verified domains will have to log in with Microsoft.}}"
 msgstr "{accounts, plural, one {# account sui tuoi domini verificati dovrà accedere con Microsoft.} other {# account sui tuoi domini verificati dovranno accedere con Microsoft.}}"
 
+#: src/components/organisation/microsoft/ConnectionForm.tsx:100
+msgid "{accounts, plural, one {Microsoft sign-in stops being required and each domain needs verifying again. # account on your domains can use their password or an emailed code again.} other {Microsoft sign-in stops being required and each domain needs verifying again. # accounts on your domains can use their password or an emailed code again.}}"
+msgstr "{accounts, plural, one {L'accesso con Microsoft non è più obbligatorio e ogni dominio dovrà essere verificato di nuovo. # account sui tuoi domini può usare di nuovo la propria password o un codice inviato via email.} other {L'accesso con Microsoft non è più obbligatorio e ogni dominio dovrà essere verificato di nuovo. # account sui tuoi domini possono usare di nuovo la propria password o un codice inviato via email.}}"
+
+#: src/components/organisation/microsoft/ConnectionForm.tsx:105
+msgid "{accounts, plural, one {Microsoft sign-in stops being required until you test the new app. # account on your domains can use their password or an emailed code until then.} other {Microsoft sign-in stops being required until you test the new app. # accounts on your domains can use their password or an emailed code until then.}}"
+msgstr "{accounts, plural, one {L'accesso con Microsoft non è più obbligatorio finché non provi la nuova app. Fino ad allora, # account sui tuoi domini può usare la propria password o un codice inviato via email.} other {L'accesso con Microsoft non è più obbligatorio finché non provi la nuova app. Fino ad allora, # account sui tuoi domini possono usare la propria password o un codice inviato via email.}}"
+
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:101
-msgid "{accounts} accounts can no longer log in with Microsoft until you set it up again. The requirement turns off and each domain needs verifying again."
-msgstr "{accounts} account non potranno più accedere con Microsoft finché non lo riconfiguri. L'obbligo viene disattivato e ogni dominio dovrà essere verificato di nuovo."
+#~ msgid "{accounts} accounts can no longer log in with Microsoft until you set it up again. The requirement turns off and each domain needs verifying again."
+#~ msgstr "{accounts} account non potranno più accedere con Microsoft finché non lo riconfiguri. L'obbligo viene disattivato e ogni dominio dovrà essere verificato di nuovo."
 
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:88
-msgid "{accounts} accounts on this domain log in with their password again. Without any verified domain the requirement turns off."
-msgstr "{accounts} account su questo dominio accederanno di nuovo con la password. Senza alcun dominio verificato, l'obbligo viene disattivato."
+#~ msgid "{accounts} accounts on this domain log in with their password again. Without any verified domain the requirement turns off."
+#~ msgstr "{accounts} account su questo dominio accederanno di nuovo con la password. Senza alcun dominio verificato, l'obbligo viene disattivato."
 
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:57
-msgid "{accounts} accounts on your domains can use their password or an emailed code again. Microsoft sign-in keeps working."
-msgstr "{accounts} account sui tuoi domini potranno usare di nuovo la password o un codice via email. L'accesso con Microsoft continuerà a funzionare."
+#~ msgid "{accounts} accounts on your domains can use their password or an emailed code again. Microsoft sign-in keeps working."
+#~ msgstr "{accounts} account sui tuoi domini potranno usare di nuovo la password o un codice via email. L'accesso con Microsoft continuerà a funzionare."
 
 #: src/components/organisation/microsoft/Enforcement.tsx:155
 msgid "{outside, plural, one {# of them is not in this organisation.} other {# of them are not in this organisation.}}"
 msgstr "{outside, plural, one {# di questi non fa parte di questa organizzazione.} other {# di questi non fanno parte di questa organizzazione.}}"
 
-#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:71
-msgid "{owners} owners can no longer use their password."
-msgstr "{owners} proprietari non potranno più usare la propria password."
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:74
+msgid "{owners, plural, one {# owner can no longer use their password.} other {# owners can no longer use their password.}}"
+msgstr "{owners, plural, one {# proprietario non può più usare la propria password.} other {# proprietari non possono più usare la propria password.}}"
 
-#: src/components/organisation/microsoft/ConnectionForm.tsx:101
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:71
+#~ msgid "{owners} owners can no longer use their password."
+#~ msgstr "{owners} proprietari non potranno più usare la propria password."
+
+#: src/components/organisation/microsoft/ConnectionForm.tsx:152
 msgid "A new tenant ID turns the requirement off, and each domain needs verifying again with a new DNS record."
 msgstr "Un nuovo ID tenant disattiva il requisito, e ogni dominio dovrà essere verificato di nuovo con un nuovo record DNS."
 
-#: src/components/organisation/microsoft/DomainList.tsx:166
+#: src/components/organisation/microsoft/DomainList.tsx:165
 msgid "Add domain"
 msgstr "Aggiungi dominio"
 
@@ -54,11 +78,11 @@ msgid "Another organisation has already verified this domain. Contact support if
 msgstr "Un'altra organizzazione ha già verificato questo dominio. Contatta l'assistenza se appartiene a te."
 
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:82
-#: src/components/organisation/microsoft/ConnectionForm.tsx:76
+#: src/components/organisation/microsoft/ConnectionForm.tsx:127
 msgid "Application (client) ID"
 msgstr "ID applicazione (client)"
 
-#: src/components/organisation/microsoft/ConnectionForm.tsx:114
+#: src/components/organisation/microsoft/ConnectionForm.tsx:172
 msgid "Cancel"
 msgstr "Cancel"
 
@@ -70,12 +94,12 @@ msgstr "Controlla record DNS"
 msgid "Client secret"
 msgstr "Segreto client"
 
-#: src/components/organisation/microsoft/ConnectionForm.tsx:83
+#: src/components/organisation/microsoft/ConnectionForm.tsx:134
 msgid "Client secret value"
 msgstr "Valore del segreto client"
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:92
-#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:175
+#: src/components/organisation/microsoft/SignInSettings.tsx:95
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:189
 msgid "Connection removed. People log in with their password or an emailed code."
 msgstr "Connessione rimossa. Le persone accedono con la password o un codice inviato via email."
 
@@ -93,22 +117,22 @@ msgid "Copy {label}"
 msgstr "Copia {label}"
 
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:79
-#: src/components/organisation/microsoft/ConnectionForm.tsx:69
+#: src/components/organisation/microsoft/ConnectionForm.tsx:120
 msgid "Directory (tenant) ID"
 msgstr "ID directory (tenant)"
 
-#: src/components/organisation/microsoft/DomainList.tsx:155
+#: src/components/organisation/microsoft/DomainList.tsx:154
 msgid "Domain"
 msgstr "Dominio"
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:84
+#: src/components/organisation/microsoft/SignInSettings.tsx:87
 #: src/components/organisation/microsoft/MicrosoftSummary.tsx:30
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:113
 msgid "Edit details"
 msgstr "Modifica dettagli"
 
 #: src/components/organisation/microsoft/MicrosoftSummary.tsx:64
-#: src/components/organisation/microsoft/DomainList.tsx:132
+#: src/components/organisation/microsoft/DomainList.tsx:131
 msgid "Email domains"
 msgstr "Domini email"
 
@@ -128,15 +152,15 @@ msgstr "Prima prova tu stesso l'accesso."
 msgid "First verify a domain."
 msgstr "Prima verifica un dominio."
 
-#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:74
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:81
 msgid "If the Microsoft setup stops working, nobody on your domains can log in until dembrane support turns the requirement off."
 msgstr "Se la configurazione di Microsoft smette di funzionare, nessuno sui tuoi domini potrà accedere finché l'assistenza di dembrane non disattiverà il requisito."
 
-#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:200
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:214
 msgid "Last verified domain"
 msgstr "Ultimo dominio verificato"
 
-#: src/components/organisation/microsoft/ConnectionForm.tsx:85
+#: src/components/organisation/microsoft/ConnectionForm.tsx:136
 msgid "Leave empty to keep the saved secret."
 msgstr "Lascia vuoto per mantenere il segreto salvato."
 
@@ -154,7 +178,7 @@ msgstr "Accedi con Microsoft"
 msgid "Logging you in"
 msgstr "Accesso in corso"
 
-#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:206
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:220
 msgid "Microsoft connection"
 msgstr "Connessione Microsoft"
 
@@ -178,7 +202,7 @@ msgstr "Microsoft ha rifiutato la connessione. Controlla l'ID client, il valore 
 msgid "Microsoft sent no email address. Fill in the Email field of the user in Microsoft Entra."
 msgstr "Microsoft non ha inviato alcun indirizzo email. Compila il campo Email dell'utente in Microsoft Entra."
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:63
+#: src/components/organisation/microsoft/SignInSettings.tsx:66
 #: src/components/organisation/microsoft/MicrosoftSummary.tsx:50
 msgid "Microsoft sign-in"
 msgstr "Accesso con Microsoft"
@@ -187,7 +211,7 @@ msgstr "Accesso con Microsoft"
 msgid "Microsoft sign-in has expired for your organisation. Ask your organisation admin."
 msgstr "L'accesso con Microsoft è scaduto per la tua organizzazione. Chiedi all'amministratore della tua organizzazione."
 
-#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:170
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:184
 msgid "Microsoft sign-in is no longer required."
 msgstr "L'accesso con Microsoft non è più obbligatorio."
 
@@ -203,7 +227,7 @@ msgstr "L'accesso con Microsoft non è configurato per questo indirizzo email."
 msgid "Microsoft sign-in was cancelled."
 msgstr "L'accesso con Microsoft è stato annullato."
 
-#: src/components/organisation/microsoft/DomainList.tsx:135
+#: src/components/organisation/microsoft/DomainList.tsx:134
 msgid "Microsoft sign-in works for email addresses on domains you have verified."
 msgstr "L'accesso con Microsoft funziona per gli indirizzi email sui domini che hai verificato."
 
@@ -211,7 +235,7 @@ msgstr "L'accesso con Microsoft funziona per gli indirizzi email sui domini che 
 msgid "No date entered"
 msgstr "Nessuna data inserita"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:131
+#: src/components/organisation/microsoft/RemovalDialogs.tsx:22
 msgid "Nobody can log in with Microsoft until you set it up again, and the requirement turns off. Each domain needs verifying again."
 msgstr "Nessuno potrà accedere con Microsoft finché non lo configurerai di nuovo, e il requisito verrà disattivato. Ogni dominio dovrà essere verificato di nuovo."
 
@@ -236,15 +260,15 @@ msgstr "Proprietario dell'organizzazione? Usa la tua password"
 msgid "Owners with two-step verification can still use their password"
 msgstr "I proprietari con verifica in due passaggi possono ancora usare la loro password"
 
-#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:192
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:206
 msgid "Owners' backup"
 msgstr "Backup dei proprietari"
 
-#: src/components/organisation/microsoft/DomainList.tsx:183
+#: src/components/organisation/microsoft/RemovalDialogs.tsx:50
 msgid "People on this domain can no longer log in with Microsoft."
 msgstr "Gli utenti di questo dominio non possono più accedere con Microsoft."
 
-#: src/components/organisation/microsoft/DomainList.tsx:178
+#: src/components/organisation/microsoft/RemovalDialogs.tsx:45
 msgid "People on this domain log in with their password again. Without any verified domain the requirement turns off."
 msgstr "Gli utenti di questo dominio accedono di nuovo con la password. Senza alcun dominio verificato il requisito viene disattivato."
 
@@ -264,44 +288,44 @@ msgstr "Nome del record"
 msgid "Record value"
 msgstr "Valore del record"
 
-#: src/components/organisation/microsoft/ConnectionForm.tsx:65
+#: src/components/organisation/microsoft/ConnectionForm.tsx:116
 msgid "Redirect URI (add it as a Web platform)"
 msgstr "URI di reindirizzamento (aggiungilo come piattaforma Web)"
 
-#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:94
-#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:201
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:102
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:215
+#: src/components/organisation/microsoft/RemovalDialogs.tsx:55
 #: src/components/organisation/microsoft/DomainList.tsx:70
-#: src/components/organisation/microsoft/DomainList.tsx:188
 msgid "Remove"
 msgstr "Remove"
 
-#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:95
-#: src/components/organisation/microsoft/DomainList.tsx:175
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:103
+#: src/components/organisation/microsoft/RemovalDialogs.tsx:42
 msgid "Remove {removingName}?"
 msgstr "Rimuovere {removingName}?"
 
-#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:81
-#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:193
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:88
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:207
 msgid "Remove backup"
 msgstr "Rimuovi backup"
 
-#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:108
-#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:207
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:116
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:221
+#: src/components/organisation/microsoft/RemovalDialogs.tsx:27
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:121
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:136
 msgid "Remove connection"
 msgstr "Rimuovi connessione"
 
-#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:165
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:179
 msgid "Remove or turn off"
 msgstr "Rimuovi o disattiva"
 
-#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:109
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:129
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:117
+#: src/components/organisation/microsoft/RemovalDialogs.tsx:20
 msgid "Remove the Microsoft connection?"
 msgstr "Rimuovere la connessione Microsoft?"
 
-#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:82
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:89
 msgid "Remove the owners' backup?"
 msgstr "Rimuovere il backup dei proprietari?"
 
@@ -320,13 +344,21 @@ msgstr "Richiedere l'accesso con Microsoft?"
 msgid "Required for {domains}. Passwords, emailed codes, sign-up and password reset are off for these addresses."
 msgstr "Obbligatorio per {domains}. Password, codici via email, registrazione e reimpostazione della password sono disattivati per questi indirizzi."
 
-#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:185
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:199
 msgid "Requirement"
 msgstr "Requisito"
 
-#: src/components/organisation/microsoft/ConnectionForm.tsx:110
+#: src/components/organisation/microsoft/ConnectionForm.tsx:161
 msgid "Save"
 msgstr "Save"
+
+#: src/components/organisation/microsoft/ConnectionForm.tsx:190
+msgid "Save app details"
+msgstr "Salva dettagli dell'app"
+
+#: src/components/organisation/microsoft/ConnectionForm.tsx:188
+msgid "Save new app details?"
+msgstr "Salvare i nuovi dettagli dell'app?"
 
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:58
 msgid "Saved"
@@ -337,16 +369,16 @@ msgid "Secret expired"
 msgstr "Segreto scaduto"
 
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:86
-#: src/components/organisation/microsoft/ConnectionForm.tsx:94
+#: src/components/organisation/microsoft/ConnectionForm.tsx:145
 msgid "Secret expiry date"
 msgstr "Data di scadenza del segreto"
 
-#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:63
-#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:186
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:66
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:200
 msgid "Stop requiring Microsoft"
 msgstr "Non richiedere più Microsoft"
 
-#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:64
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:67
 msgid "Stop requiring Microsoft sign-in?"
 msgstr "Non richiedere più l'accesso con Microsoft?"
 
@@ -407,7 +439,7 @@ msgstr "L'indirizzo email dell'account utilizzato non appartiene a un dominio ve
 msgid "The login took too long or was already used. Start again."
 msgstr "L'accesso ha richiesto troppo tempo o è già stato utilizzato. Ricomincia."
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:75
+#: src/components/organisation/microsoft/SignInSettings.tsx:78
 msgid "The test sign-in worked."
 msgstr "Il test di accesso è riuscito."
 
@@ -454,7 +486,7 @@ msgstr "Non è stato possibile accedere. Scegli Accedi con Microsoft per riprova
 msgid "We could not look up the domain's DNS. Try again in a minute."
 msgstr "Impossibile verificare il DNS del dominio. Riprova tra un minuto."
 
-#: src/components/organisation/microsoft/ConnectionForm.tsx:95
+#: src/components/organisation/microsoft/ConnectionForm.tsx:146
 msgid "We remind owners and admins 30 days before."
 msgstr "Inviamo un promemoria a proprietari e amministratori 30 giorni prima."
 
