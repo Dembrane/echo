@@ -6,6 +6,7 @@ import {
   NotFoundError,
   newId,
   UnavailableError,
+  withoutTrailingSlashes,
 } from "@dembrane/core";
 import type { Signed } from "@dembrane/http";
 import { localesOfAppUsers } from "@dembrane/i18n";
@@ -204,7 +205,7 @@ export function signInSetupService(deps: TenancyDeps, limiter: RateLimiter) {
         ...(await view(orgId, member)),
         // The token rides in the fragment, which a browser never sends: no web server, proxy
         // or mail scanner on the way learns it.
-        link_url: `${deps.dashboardUrl.replace(/\/+$/, "")}/setup#${token}`,
+        link_url: `${withoutTrailingSlashes(deps.dashboardUrl)}/setup#${token}`,
       };
     },
 

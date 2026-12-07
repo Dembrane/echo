@@ -1,3 +1,4 @@
+import { withoutTrailingSlashes } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
 import { schema } from "@dembrane/db";
 import type { BetterAuthPlugin, GenericEndpointContext } from "better-auth";
@@ -134,7 +135,7 @@ export function ssoRequired(): APIError {
 
 /** The redirect URI every app registration lists. */
 export const orgSignInRedirectUri = (origin: string) =>
-  `${origin.replace(/\/+$/, "")}/api/auth${ORG_SIGN_IN_CALLBACK_PATH}`;
+  `${withoutTrailingSlashes(origin)}/api/auth${ORG_SIGN_IN_CALLBACK_PATH}`;
 
 const withParams = (url: string, params: Record<string, string>) => {
   const out = new URL(url);
