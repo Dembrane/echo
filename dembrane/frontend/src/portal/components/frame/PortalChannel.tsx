@@ -85,12 +85,12 @@ export const PortalChannel = ({
 			gap="sm"
 			wrap="nowrap"
 			align="center"
-			className="h-14 flex-none border-b px-3.5 py-2"
+			className="h-14 flex-none border-b py-2 pr-0 pl-4"
 			style={{ borderColor: "var(--app-rule-color)" }}
 			data-portal-channel
 			data-state={state}
 		>
-			<Logo hideTitle hideEnvBadge h="28px" className="flex-none" />
+			<Logo hideTitle hideEnvBadge h="36px" className="flex-none" />
 			{recording ? (
 				<>
 					<Box
@@ -127,7 +127,7 @@ export const PortalChannel = ({
 				<TouchTarget onTap={onStop} disabled={!!(stopDisabled || stopLoading)}>
 					<Button
 						size="sm"
-						px="sm"
+						px="md"
 						variant="filled"
 						color="red"
 						leftSection={<StopIcon size={16} weight="light" />}
@@ -143,7 +143,7 @@ export const PortalChannel = ({
 				<TouchTarget onTap={onRecord} disabled={!!recordLoading}>
 					<Button
 						size="sm"
-						px="sm"
+						px="md"
 						leftSection={<MicrophoneIcon size={16} weight="light" />}
 						loading={recordLoading}
 						{...testId("portal-channel-record-button")}
@@ -157,7 +157,7 @@ export const PortalChannel = ({
 				title={t`Settings`}
 				aria-label={t`Settings`}
 				size={44}
-				ml={8}
+				ml={4}
 				className="flex-none"
 				{...testId("portal-header-settings-button")}
 			>
