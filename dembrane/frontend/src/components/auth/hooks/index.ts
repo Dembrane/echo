@@ -226,8 +226,6 @@ export const useLogoutMutation = () => {
 			next?: string;
 			reason?: string;
 			doRedirect: boolean;
-			/** The session ran out: drafts stay for when their writer signs in again. */
-			expired?: boolean;
 		}) => {
 			try {
 				await signOut();
@@ -245,7 +243,7 @@ export const useLogoutMutation = () => {
 				navigate(`/login${buildLoginQuery({ next, reason })}`);
 			}
 		},
-		onMutate: async ({ expired }) => {
+		onMutate: async () => {
 			await queryClient.cancelQueries();
 			// Wipe cache before re-setting session=false — prevents the next user
 			// from briefly seeing the previous user's workspaces/projects.
@@ -257,7 +255,7 @@ export const useLogoutMutation = () => {
 				} catch {}
 				clearAllDrafts();
 			}
-			emitAuthCacheBoundary(expired ? "expired" : "signedOut");
+			emitAuthCacheBoundary();
 		},
 		onSettled: () => {
 			queryClient.invalidateQueries({ queryKey: ["auth", "session"] });
@@ -303,7 +301,6 @@ export const useAuthenticated = (doRedirect = false, enabled = true) => {
 			const timedOut = timedOutReason();
 			logoutMutation.mutate({
 				doRedirect,
-				expired: true,
 				next: nextUrl,
 				reason: timedOut
 					? `${timedOut}_timeout`

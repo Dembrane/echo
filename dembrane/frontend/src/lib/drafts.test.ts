@@ -1,11 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from "vitest";
-import {
-	DRAFT_GRACE_MS,
-	emitAuthCacheBoundary,
-	holdDraftsAtStart,
-	noteSignedIn,
-} from "./authCacheBoundary";
+import { emitAuthCacheBoundary, noteSignedIn } from "./authCacheBoundary";
 import {
 	DRAFTS_KEY,
 	imagesOf,
@@ -152,103 +147,12 @@ it("signing in as someone unknown keeps nobody's drafts", () => {
 	expect(readDraft(ANNA, "ask")).toBeNull();
 });
 
-it("a session that runs out keeps every draft for when its writer signs in again", () => {
+it("a sign-in seen outside the login form (another tab, a redirect) drops everyone else's drafts", () => {
 	keepDraft(ANNA, "ask", draft("Anna's question"));
-	keepImages(ANNA, "ask", [png("a.png")]);
-	emitAuthCacheBoundary("expired");
+	keepDraft(BEN, "ask", draft("Ben's question"));
+	keepImages(BEN, "ask", [png("b.png")]);
+	noteSignedIn(ANNA);
 	expect(readDraft(ANNA, "ask")?.fields.body).toBe("Anna's question");
-	expect(imagesOf(ANNA, "ask")).toHaveLength(1);
-	emitAuthCacheBoundary({ signedIn: ANNA });
-	expect(readDraft(ANNA, "ask")?.fields.body).toBe("Anna's question");
-	emitAuthCacheBoundary("expired");
-	emitAuthCacheBoundary({ signedIn: BEN });
-	expect(readDraft(ANNA, "ask")).toBeNull();
-});
-
-it("a run-out session keeps drafts only for the grace, even with nobody signing in", () => {
-	vi.useFakeTimers();
-	try {
-		keepDraft(ANNA, "ask", draft("Anna's question"));
-		keepImages(ANNA, "ask", [png("a.png")]);
-		emitAuthCacheBoundary("expired");
-		vi.advanceTimersByTime(DRAFT_GRACE_MS - 1000);
-		expect(readDraft(ANNA, "ask")?.fields.body).toBe("Anna's question");
-		vi.advanceTimersByTime(1000);
-		expect(readDraft(ANNA, "ask")).toBeNull();
-		expect(imagesOf(ANNA, "ask")).toEqual([]);
-		expect(sessionStorage.length).toBe(0);
-	} finally {
-		vi.useRealTimers();
-	}
-});
-
-it("a reload after the grace ran out finds no drafts; within it, the writer gets them back", () => {
-	const T0 = 1_800_000_000_000;
-	vi.useFakeTimers({ now: T0 });
-	try {
-		keepDraft(ANNA, "ask", draft("Anna's question"));
-		emitAuthCacheBoundary("expired");
-		// The page is gone while the grace runs: no timer survives a reload.
-		vi.clearAllTimers();
-		vi.setSystemTime(T0 + DRAFT_GRACE_MS - 1000);
-		holdDraftsAtStart();
-		emitAuthCacheBoundary({ signedIn: ANNA });
-		expect(readDraft(ANNA, "ask")?.fields.body).toBe("Anna's question");
-
-		const T1 = T0 + DRAFT_GRACE_MS;
-		vi.setSystemTime(T1);
-		emitAuthCacheBoundary("expired");
-		vi.clearAllTimers();
-		vi.setSystemTime(T1 + DRAFT_GRACE_MS + 1);
-		holdDraftsAtStart();
-		expect(readDraft(ANNA, "ask")).toBeNull();
-	} finally {
-		vi.useRealTimers();
-	}
-});
-
-it("signing in after the grace ran out, before its timer fired, keeps nothing", () => {
-	const T0 = 1_800_000_000_000;
-	vi.useFakeTimers({ now: T0 });
-	try {
-		keepDraft(ANNA, "ask", draft("Anna's question"));
-		emitAuthCacheBoundary("expired");
-		vi.clearAllTimers();
-		vi.setSystemTime(T0 + DRAFT_GRACE_MS + 1);
-		emitAuthCacheBoundary({ signedIn: ANNA });
-		expect(readDraft(ANNA, "ask")).toBeNull();
-	} finally {
-		vi.useRealTimers();
-	}
-});
-
-it("a sign-in seen outside the login form (another tab, a redirect) ends the grace for that person", () => {
-	const T0 = 1_800_000_000_000;
-	vi.useFakeTimers({ now: T0 });
-	try {
-		keepDraft(ANNA, "ask", draft("Anna's question"));
-		keepDraft(BEN, "ask", draft("Ben's question"));
-		emitAuthCacheBoundary("expired");
-		noteSignedIn(ANNA);
-		vi.advanceTimersByTime(DRAFT_GRACE_MS * 2);
-		expect(readDraft(ANNA, "ask")?.fields.body).toBe("Anna's question");
-		expect(readDraft(BEN, "ask")).toBeNull();
-
-		// Seen only after the grace ran out: nothing is kept.
-		const T1 = T0 + DRAFT_GRACE_MS * 2;
-		vi.setSystemTime(T1);
-		emitAuthCacheBoundary("expired");
-		vi.clearAllTimers();
-		vi.setSystemTime(T1 + DRAFT_GRACE_MS + 1);
-		noteSignedIn(ANNA);
-		expect(readDraft(ANNA, "ask")).toBeNull();
-	} finally {
-		vi.useRealTimers();
-	}
-});
-
-it("seeing who is signed in with no grace running leaves every draft alone", () => {
-	keepDraft(ANNA, "ask", draft("Anna's question"));
-	noteSignedIn(BEN);
-	expect(readDraft(ANNA, "ask")?.fields.body).toBe("Anna's question");
+	expect(readDraft(BEN, "ask")).toBeNull();
+	expect(imagesOf(BEN, "ask")).toEqual([]);
 });
