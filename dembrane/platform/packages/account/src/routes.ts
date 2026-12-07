@@ -30,6 +30,12 @@ export type AccountApiDeps = Omit<AccountDeps, "settings"> & {
   readonly config: Config;
   /** Records staff changing how long an organisation keeps its audit trail. */
   readonly staffAudit: StaffAudit;
+  /** Every owner of the organisation hears that audit entries are now kept for less long. */
+  readonly onRetentionShortened: (
+    orgId: string,
+    months: number,
+    appUserId: string,
+  ) => Promise<void>;
 };
 
 export function accountDeps(d: AccountApiDeps): AccountDeps {
@@ -138,7 +144,15 @@ export function accountRoutes(api: AccountApiDeps) {
     })
     .route("/", sessionRoutes(deps.db))
     .route("/", settingsRoutes(deps))
-    .route("/", auditRoutes({ db: deps.db, staffAudit: api.staffAudit }))
+    .route(
+      "/",
+      auditRoutes({
+        db: deps.db,
+        staffAudit: api.staffAudit,
+        dashboardUrl: deps.settings.dashboardUrl,
+        onRetentionShortened: api.onRetentionShortened,
+      }),
+    )
     .route("/", assetRoutes(deps));
 }
 

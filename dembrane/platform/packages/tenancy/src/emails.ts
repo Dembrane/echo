@@ -211,3 +211,21 @@ export function supportAccessEmail(
       };
   }
 }
+
+/** An owner's copy of an inbox notice about a risky change: the same two sentences. */
+export function ownerNoticeEmail(
+  d: { title: string; message: string },
+  locale?: string | null,
+): RenderedEmail {
+  const tr = translator(locale);
+  return {
+    subject: d.title,
+    html: layout(tr, locale, {
+      title: d.title,
+      preview: d.message,
+      heading: d.title,
+      body: e.p(esc(d.message)),
+    }),
+    text: emailText([d.message, tr("email.common.signoff")]),
+  };
+}

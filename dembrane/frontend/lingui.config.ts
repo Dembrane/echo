@@ -20,6 +20,7 @@ const config: LinguiConfig = {
 				"<rootDir>/src/components/timeouts/**",
 				"<rootDir>/src/components/organisation/microsoft/**",
 				"<rootDir>/src/components/auth/microsoft/**",
+				"<rootDir>/src/components/risky/**",
 			],
 			include: ["src"],
 			path: "<rootDir>/src/locales/{locale}",
@@ -93,6 +94,12 @@ const config: LinguiConfig = {
 				"<rootDir>/src/components/auth/microsoft",
 			],
 			path: "<rootDir>/src/components/organisation/microsoft/locales/{locale}",
+		},
+		{
+			// The dialog that guards risky actions, loaded when one opens
+			// (src/components/risky/i18n.ts).
+			include: ["<rootDir>/src/components/risky"],
+			path: "<rootDir>/src/components/risky/locales/{locale}",
 		},
 		{
 			// The friendly message for every error code, loaded with the first error a

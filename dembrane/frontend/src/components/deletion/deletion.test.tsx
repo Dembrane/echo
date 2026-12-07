@@ -11,6 +11,7 @@ import {
 	waitFor,
 } from "@testing-library/react";
 import type { ReactNode } from "react";
+import { MemoryRouter } from "react-router";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { BulkDelete } from "./BulkDelete";
 import { DeletedDataNotice } from "./DeletedDataNotice";
@@ -18,10 +19,15 @@ import { DeletedItemsList } from "./DeletedItemsList";
 import { DeleteReportsChoice, DeletionNotice } from "./DeletionNotice";
 import { GraceSetting } from "./DeletionPanels";
 
+vi.mock("@/hooks/useLanguage", () => ({
+	useLanguage: () => ({ language: "" }),
+}));
+
 const api = vi.hoisted(() => ({
 	bulk: vi.fn(),
 	bulkOptions: vi.fn(),
 	bulkPreview: vi.fn(),
+	deletedWorkspaces: vi.fn(),
 	destroy: vi.fn(),
 	notices: vi.fn(),
 	orgSettings: vi.fn(),
@@ -100,7 +106,9 @@ const show = (node: ReactNode) =>
 			}
 		>
 			<I18nProvider i18n={i18n}>
-				<MantineProvider>{node}</MantineProvider>
+				<MantineProvider>
+					<MemoryRouter>{node}</MemoryRouter>
+				</MantineProvider>
 			</I18nProvider>
 		</QueryClientProvider>,
 	);
@@ -296,27 +304,85 @@ describe("recently deleted", () => {
 		);
 	});
 
-	it.each([
-		[false, "will be deleted for good. This cannot be undone."],
-		[true, "This cannot be undone. Reports that used it are deleted too."],
-	])("confirms what goes, reports ticked: %s", async (with_reports, words) => {
+	const openDelete = async (shown: object) => {
 		api.recentlyDeleted.mockResolvedValue({
 			...page("execute"),
-			items: [{ ...item, with_reports }],
+			items: [shown],
 		});
 		show(<DeletedItemsList scope={{ workspaceId: "w1" }} />);
 		fireEvent.click(
 			await screen.findByRole("button", { name: "Delete permanently" }),
 		);
-		const dialog = await screen.findByRole("dialog");
+		return screen.findByRole("dialog");
+	};
+
+	it.each([false, true])(
+		"confirms what goes, reports ticked: %s",
+		async (with_reports) => {
+			const dialog = await openDelete({ ...item, with_reports });
+			expect(dialog.textContent).toContain(
+				"Over de kade will be deleted for good, with its audio and transcript.",
+			);
+			expect(dialog.textContent?.includes("Reports that used it")).toBe(
+				with_reports,
+			);
+			expect(dialog.textContent).not.toContain("analysis");
+		},
+	);
+
+	it("counts what a project holds, in the singular where there is one", async () => {
+		const dialog = await openDelete({
+			...item,
+			contents: { conversations: 1, reports: 2 },
+			name: "Kade",
+			type: "project",
+		});
 		expect(dialog.textContent).toContain(
-			"Over de kade, its recording and its transcript will be deleted for good.",
+			"Kade and everything in it will be deleted for good: 1 conversation and 2 reports.",
 		);
-		expect(dialog.textContent).toContain(words);
-		expect(dialog.textContent?.includes("Reports that used it")).toBe(
-			with_reports,
+	});
+
+	it("counts what a workspace holds, and deletes it once its name is typed", async () => {
+		const workspace = {
+			...item,
+			contents: { conversations: 61, projects: 4, reports: 9 },
+			id: "w9",
+			name: "Pilot 2025",
+			type: "workspace" as const,
+		};
+		api.deletedWorkspaces.mockResolvedValue({
+			...page("execute"),
+			items: [workspace],
+		});
+		api.destroy.mockResolvedValue({});
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(
+				async () =>
+					new Response(
+						JSON.stringify({ email: "a@b.nl", recent_sign_in: true }),
+						{ headers: { "Content-Type": "application/json" } },
+					),
+			),
 		);
-		expect(dialog.textContent).not.toContain("analysis");
+		show(<DeletedItemsList scope={{ orgId: "o1" }} />);
+		fireEvent.click(
+			await screen.findByRole("button", { name: "Delete permanently" }),
+		);
+		const typed = await screen.findByRole("textbox");
+		expect(screen.getByRole("dialog").textContent).toContain(
+			"Pilot 2025 and everything in it will be deleted for good: 4 projects, 61 conversations and 9 reports.",
+		);
+		fireEvent.change(typed, { target: { value: "Pilot 2025" } });
+		fireEvent.click(screen.getByTestId("risky-confirm"));
+		await waitFor(() =>
+			expect(api.destroy).toHaveBeenCalledWith(
+				{ orgId: "o1" },
+				workspace,
+				"Pilot 2025",
+			),
+		);
+		vi.unstubAllGlobals();
 	});
 
 	it("offers no permanent delete where it is not switched on", async () => {

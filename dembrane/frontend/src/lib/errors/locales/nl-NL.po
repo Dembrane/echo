@@ -1159,6 +1159,11 @@ msgid "error.workspace.logo_url_too_long"
 msgstr "Deze logolink is te lang. Gebruik een kortere link."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/auth.ts:9
+msgid "error.auth.sign_in_again"
+msgstr "Hiervoor moet je in de afgelopen 10 minuten zijn ingelogd."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/billing.ts:59
 msgid "error.billing.tier_required"
 msgstr "Hiervoor is het {required}-abonnement nodig. Upgrade om het te gebruiken."
@@ -1959,7 +1964,7 @@ msgid "error.rate_limit.too_many_streams"
 msgstr "Je hebt te veel liveweergaven openstaan. Sluit een paar tabbladen en probeer het zo opnieuw."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/auth.ts:9
+#: src/lib/errors/messages/auth.ts:13
 msgid "error.auth.user_required"
 msgstr "Hier moet je voor ingelogd zijn. Log in en probeer het opnieuw."
 

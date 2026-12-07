@@ -9,6 +9,7 @@ import {
 	Text,
 	Title,
 } from "@mantine/core";
+import { CheckIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 import { ConfirmModal } from "@/components/common/ConfirmModal";
 import { sectionClasses } from "@/components/common/SectionLayout";
@@ -36,9 +37,7 @@ export const Enforcement = ({
 	}, [reveal]);
 	const set = useSetEnforcement(orgId);
 	const impact = useImpact(orgId);
-	const [asking, setAsking] = useState<"require" | "stop" | "owners" | null>(
-		null,
-	);
+	const [asking, setAsking] = useState(false);
 	const connection = state.connection;
 	if (!connection) return null;
 	const domains = state.domains
@@ -47,7 +46,7 @@ export const Enforcement = ({
 		.join(", ");
 	const accounts = impact.data?.accounts ?? 0;
 	const outside = impact.data?.outside_organisation ?? 0;
-	const close = () => setAsking(null);
+	const close = () => setAsking(false);
 	const apply = (body: {
 		enforced?: boolean;
 		owners_keep_password?: boolean;
@@ -73,15 +72,31 @@ export const Enforcement = ({
 					</Trans>
 				</Text>
 			)}
-			<Checkbox
-				label={t`Owners with two-step verification can still use their password`}
-				checked={connection.owners_keep_password}
-				disabled={set.isPending}
-				onChange={(e) => {
-					if (e.currentTarget.checked) apply({ owners_keep_password: true });
-					else setAsking("owners");
-				}}
-			/>
+			{connection.enforced && connection.owners_keep_password ? (
+				<Group gap="xs" wrap="nowrap" align="flex-start">
+					<CheckIcon
+						size={16}
+						aria-hidden
+						style={{ flex: "none", marginTop: 3 }}
+					/>
+					<Text size="sm">
+						<Trans>
+							Owners with two-step verification can still use their password
+						</Trans>
+					</Text>
+				</Group>
+			) : (
+				// While Microsoft is required, only turning the backup on happens here. With
+				// the requirement off it decides nothing yet, so both ways are one step.
+				<Checkbox
+					label={t`Owners with two-step verification can still use their password`}
+					checked={connection.owners_keep_password}
+					disabled={set.isPending}
+					onChange={(e) =>
+						apply({ owners_keep_password: e.currentTarget.checked })
+					}
+				/>
+			)}
 			{!connection.enforced && !state.enforce.allowed && (
 				<Stack gap={4} data-testid="sso-enforce-blocked">
 					{state.enforce.needs_domain && (
@@ -96,12 +111,8 @@ export const Enforcement = ({
 					)}
 				</Stack>
 			)}
-			<Group gap="sm">
-				{connection.enforced ? (
-					<Button onClick={() => setAsking("stop")}>
-						<Trans>Stop requiring Microsoft</Trans>
-					</Button>
-				) : (
+			{!connection.enforced && (
+				<Group gap="sm">
 					<Button
 						// Blocked, it takes the box every other disabled button has.
 						variant={state.enforce.allowed ? "filled" : "outline"}
@@ -109,7 +120,7 @@ export const Enforcement = ({
 						loading={impact.isPending}
 						onClick={() =>
 							impact.mutate(undefined, {
-								onSuccess: () => setAsking("require"),
+								onSuccess: () => setAsking(true),
 							})
 						}
 						data-testid="sso-require"
@@ -121,13 +132,13 @@ export const Enforcement = ({
 					>
 						<Trans>Require Microsoft sign-in</Trans>
 					</Button>
-				)}
-			</Group>
+				</Group>
+			)}
 			{impact.error && <ErrorNotice error={impact.error} />}
 			{set.error && <ErrorNotice error={set.error} />}
 
 			<ConfirmModal
-				opened={asking === "require" && impact.data !== undefined}
+				opened={asking && impact.data !== undefined}
 				onClose={close}
 				title={t`Require Microsoft sign-in?`}
 				data-testid="sso-impact"
@@ -168,35 +179,6 @@ export const Enforcement = ({
 				confirmLabel={<Trans>Require Microsoft sign-in</Trans>}
 				committing={set.isPending}
 				onConfirm={() => apply({ enforced: true })}
-			/>
-			<ConfirmModal
-				opened={asking === "stop"}
-				onClose={close}
-				title={t`Stop requiring Microsoft sign-in?`}
-				message={
-					<Trans>
-						People on your domains can use their password or an emailed code
-						again. Microsoft sign-in keeps working.
-					</Trans>
-				}
-				confirmLabel={<Trans>Stop requiring Microsoft</Trans>}
-				loading={set.isPending}
-				onConfirm={() => apply({ enforced: false })}
-			/>
-			<ConfirmModal
-				opened={asking === "owners"}
-				onClose={close}
-				title={t`Remove the owners' backup?`}
-				message={
-					<Trans>
-						If the Microsoft setup stops working, nobody on your domains can log
-						in until dembrane support turns the requirement off.
-					</Trans>
-				}
-				confirmLabel={<Trans>Remove backup</Trans>}
-				confirmColor="red"
-				committing={set.isPending}
-				onConfirm={() => apply({ owners_keep_password: false })}
 			/>
 		</div>
 	);

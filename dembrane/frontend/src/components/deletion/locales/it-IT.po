@@ -17,6 +17,10 @@ msgstr ""
 #~ msgid "{backupDays, plural, one {Copies in backups expire # day later.} other {Copies in backups expire # days later.}}"
 #~ msgstr "{backupDays, plural, one {Le copie nei backup scadono # giorno dopo.} other {Le copie nei backup scadono # giorni dopo.}}"
 
+#: src/components/deletion/DeletedItemsList.tsx:261
+msgid "{conversations, plural, one {# conversation} other {# conversations}} and {reports, plural, one {# report} other {# reports}}"
+msgstr "{conversations, plural, one {# conversazione} other {# conversazioni}} e {reports, plural, one {# report} other {# report}}"
+
 #: src/components/deletion/BulkDelete.tsx:153
 msgid "{count, plural, =0 {No conversation matches.} one {# conversation matches.} other {# conversations match.}}"
 msgstr "{count, plural, =0 {Nessuna conversazione corrisponde.} one {# conversazione corrisponde.} other {# conversazioni corrispondono.}}"
@@ -57,7 +61,11 @@ msgstr "{days, plural, one {Gli elementi eliminati da più di # giorno verranno 
 msgid "{deleted, plural, one {# conversation deleted} other {# conversations deleted}}"
 msgstr "{deleted, plural, one {# conversazione eliminata} other {# conversazioni eliminate}}"
 
-#: src/components/deletion/DeletedItemsList.tsx:194
+#: src/components/deletion/DeletedItemsList.tsx:248
+msgid "{name} and everything in it will be deleted for good: {items}."
+msgstr "{name} e tutto ciò che contiene verranno eliminati per sempre: {items}."
+
+#: src/components/deletion/DeletedItemsList.tsx:241
 msgid "{name} and everything in it will be deleted for good. This cannot be undone."
 msgstr "{name} e tutto il suo contenuto verranno eliminati definitivamente. L'azione è irreversibile."
 
@@ -65,9 +73,21 @@ msgstr "{name} e tutto il suo contenuto verranno eliminati definitivamente. L'az
 #~ msgid "{name} and the reports and analysis made from it will be deleted for good. This cannot be undone."
 #~ msgstr "{name} e i report e le analisi che ne derivano verranno eliminati definitivamente. L'azione è irreversibile."
 
-#: src/components/deletion/DeletedItemsList.tsx:182
-msgid "{name}, its recording and its transcript will be deleted for good. This cannot be undone."
-msgstr "{name}, la sua registrazione e la sua trascrizione verranno eliminate definitivamente. L'azione è irreversibile."
+#: src/components/deletion/DeletedItemsList.tsx:228
+msgid "{name} will be deleted for good, with its audio and transcript."
+msgstr "{name} verrà eliminato definitivamente, insieme al relativo audio e alla trascrizione."
+
+#: src/components/deletion/DeletedItemsList.tsx:228
+#~ msgid "{name}, its recording and its transcript will be deleted for good. This cannot be undone."
+#~ msgstr "{name}, la sua registrazione e la sua trascrizione verranno eliminate definitivamente. L'azione è irreversibile."
+
+#: src/components/deletion/DeletedItemsList.tsx:262
+msgid "{projects, plural, one {# project} other {# projects}}, {conversations, plural, one {# conversation} other {# conversations}} and {reports, plural, one {# report} other {# reports}}"
+msgstr "{projects, plural, one {# progetto} other {# progetti}}, {conversations, plural, one {# conversazione} other {# conversazioni}} e {reports, plural, one {# report} other {# report}}"
+
+#: src/components/deletion/DeletedItemsList.tsx:248
+#~ msgid "{projects} projects, {conversations} conversations and {reports} reports"
+#~ msgstr "{projects} progetti, {conversations} conversazioni e {reports} report"
 
 #: src/components/deletion/DeletionPanels.tsx:162
 msgid "0 to 30 days."
@@ -122,7 +142,7 @@ msgid "Also the title, which can contain a name"
 msgstr "Anche il titolo, che può contenere un nome"
 
 #: src/components/deletion/RestoreItem.tsx:64
-#: src/components/deletion/DeletedItemsList.tsx:250
+#: src/components/deletion/DeletedItemsList.tsx:282
 msgid "Being deleted permanently"
 msgstr "Eliminazione definitiva in corso"
 
@@ -130,13 +150,13 @@ msgstr "Eliminazione definitiva in corso"
 #~ msgid "Built partly on data that has since been deleted."
 #~ msgstr "Basato in parte su dati che nel frattempo sono stati eliminati."
 
-#: src/components/deletion/DeletedItemsList.tsx:56
+#: src/components/deletion/DeletedItemsList.tsx:59
 msgid "Bulk delete undone"
 msgstr "Eliminazione multipla annullata"
 
 #: src/components/deletion/RestoreItem.tsx:59
 #: src/components/deletion/RestoreItem.tsx:66
-#: src/components/deletion/DeletedItemsList.tsx:252
+#: src/components/deletion/DeletedItemsList.tsx:284
 msgid "Can be restored until {until}"
 msgstr "Ripristinabile fino a {until}"
 
@@ -154,7 +174,7 @@ msgid "Could not delete conversations"
 msgstr "Impossibile eliminare le conversazioni"
 
 #: src/components/deletion/DeletionSummary.tsx:50
-#: src/components/deletion/DeletedItemsList.tsx:124
+#: src/components/deletion/DeletedItemsList.tsx:133
 msgid "Could not load deleted items"
 msgstr "Impossibile caricare gli elementi eliminati"
 
@@ -175,9 +195,9 @@ msgstr "Giorni prima che un elemento eliminato venga rimosso definitivamente"
 msgid "Delete conversations in bulk"
 msgstr "Elimina conversazioni in blocco"
 
-#: src/components/deletion/DeletedItemsList.tsx:107
-#: src/components/deletion/DeletedItemsList.tsx:178
-#: src/components/deletion/DeletedItemsList.tsx:200
+#: src/components/deletion/DeletedItemsList.tsx:116
+#: src/components/deletion/DeletedItemsList.tsx:186
+#: src/components/deletion/DeletedItemsList.tsx:188
 msgid "Delete permanently"
 msgstr "Elimina definitivamente"
 
@@ -194,16 +214,16 @@ msgid "Delete this workspace?"
 msgstr "Eliminare questo spazio di lavoro?"
 
 #: src/components/deletion/RestoreItem.tsx:47
-#: src/components/deletion/DeletedItemsList.tsx:245
+#: src/components/deletion/DeletedItemsList.tsx:277
 msgid "Deleted {deletedOn}"
 msgstr "Eliminato il {deletedOn}"
 
 #: src/components/deletion/RestoreItem.tsx:43
-#: src/components/deletion/DeletedItemsList.tsx:241
+#: src/components/deletion/DeletedItemsList.tsx:273
 msgid "Deleted {deletedOn} by {deletedBy}"
 msgstr "Eliminato il {deletedOn} da {deletedBy}"
 
-#: src/components/deletion/DeletedItemsList.tsx:117
+#: src/components/deletion/DeletedItemsList.tsx:126
 msgid "Deleted items are kept until permanent deletion is switched on."
 msgstr "Gli elementi eliminati vengono conservati finché l’eliminazione definitiva non è attivata."
 
@@ -217,7 +237,7 @@ msgstr "Gli elementi eliminati non si possono più ripristinare."
 msgid "Deleted permanently"
 msgstr "Eliminato definitivamente"
 
-#: src/components/deletion/DeletedItemsList.tsx:211
+#: src/components/deletion/DeletedItemsList.tsx:202
 msgid "Deleted workspaces"
 msgstr "Spazi di lavoro eliminati"
 
@@ -264,7 +284,7 @@ msgstr "I membri perdono subito l'accesso."
 msgid "Nothing has been permanently deleted."
 msgstr "Non è stato eliminato nulla definitivamente."
 
-#: src/components/deletion/DeletedItemsList.tsx:128
+#: src/components/deletion/DeletedItemsList.tsx:137
 msgid "Nothing to restore."
 msgstr "Niente da ripristinare."
 
@@ -284,7 +304,7 @@ msgstr "Basato in parte su dati che nel frattempo sono stati eliminati."
 #~ msgid "Permanent deletion is not switched on yet. Deleted items are kept."
 #~ msgstr "L'eliminazione definitiva non è ancora attiva. Gli elementi eliminati vengono conservati."
 
-#: src/components/deletion/DeletedItemsList.tsx:65
+#: src/components/deletion/DeletedItemsList.tsx:70
 msgid "Permanent deletion started"
 msgstr "Eliminazione definitiva avviata"
 
@@ -298,11 +318,11 @@ msgid "Projects"
 msgstr "Progetti"
 
 #: src/components/deletion/DeletionSummary.tsx:35
-#: src/components/deletion/DeletedItemsList.tsx:223
+#: src/components/deletion/DeletedItemsList.tsx:214
 msgid "Recently deleted"
 msgstr "Eliminati di recente"
 
-#: src/components/deletion/DeletedItemsList.tsx:189
+#: src/components/deletion/DeletedItemsList.tsx:234
 msgid "Reports that used it are deleted too."
 msgstr "Vengono eliminati anche i report che l’hanno usata."
 
@@ -311,11 +331,11 @@ msgstr "Vengono eliminati anche i report che l’hanno usata."
 msgid "Requested by"
 msgstr "Richiesto da"
 
-#: src/components/deletion/DeletedItemsList.tsx:98
+#: src/components/deletion/DeletedItemsList.tsx:104
 msgid "Restore"
 msgstr "Ripristina"
 
-#: src/components/deletion/DeletedItemsList.tsx:44
+#: src/components/deletion/DeletedItemsList.tsx:47
 msgid "Restored"
 msgstr "Ripristinato"
 
@@ -374,7 +394,7 @@ msgstr "Tipo"
 msgid "Type {count} to confirm"
 msgstr "Digita {count} per confermare"
 
-#: src/components/deletion/DeletedItemsList.tsx:89
+#: src/components/deletion/DeletedItemsList.tsx:95
 msgid "Undo bulk delete"
 msgstr "Annulla eliminazione multipla"
 

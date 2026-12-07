@@ -17,6 +17,10 @@ msgstr ""
 #~ msgid "{backupDays, plural, one {Copies in backups expire # day later.} other {Copies in backups expire # days later.}}"
 #~ msgstr "{backupDays, plural, one {Copies in backups expire # day later.} other {Copies in backups expire # days later.}}"
 
+#: src/components/deletion/DeletedItemsList.tsx:261
+msgid "{conversations, plural, one {# conversation} other {# conversations}} and {reports, plural, one {# report} other {# reports}}"
+msgstr "{conversations, plural, one {# conversation} other {# conversations}} and {reports, plural, one {# report} other {# reports}}"
+
 #: src/components/deletion/BulkDelete.tsx:153
 msgid "{count, plural, =0 {No conversation matches.} one {# conversation matches.} other {# conversations match.}}"
 msgstr "{count, plural, =0 {No conversation matches.} one {# conversation matches.} other {# conversations match.}}"
@@ -57,7 +61,11 @@ msgstr "{days, plural, one {Items deleted more than # day ago will be deleted pe
 msgid "{deleted, plural, one {# conversation deleted} other {# conversations deleted}}"
 msgstr "{deleted, plural, one {# conversation deleted} other {# conversations deleted}}"
 
-#: src/components/deletion/DeletedItemsList.tsx:194
+#: src/components/deletion/DeletedItemsList.tsx:248
+msgid "{name} and everything in it will be deleted for good: {items}."
+msgstr "{name} and everything in it will be deleted for good: {items}."
+
+#: src/components/deletion/DeletedItemsList.tsx:241
 msgid "{name} and everything in it will be deleted for good. This cannot be undone."
 msgstr "{name} and everything in it will be deleted for good. This cannot be undone."
 
@@ -65,9 +73,21 @@ msgstr "{name} and everything in it will be deleted for good. This cannot be und
 #~ msgid "{name} and the reports and analysis made from it will be deleted for good. This cannot be undone."
 #~ msgstr "{name} and the reports and analysis made from it will be deleted for good. This cannot be undone."
 
-#: src/components/deletion/DeletedItemsList.tsx:182
-msgid "{name}, its recording and its transcript will be deleted for good. This cannot be undone."
-msgstr "{name}, its recording and its transcript will be deleted for good. This cannot be undone."
+#: src/components/deletion/DeletedItemsList.tsx:228
+msgid "{name} will be deleted for good, with its audio and transcript."
+msgstr "{name} will be deleted for good, with its audio and transcript."
+
+#: src/components/deletion/DeletedItemsList.tsx:228
+#~ msgid "{name}, its recording and its transcript will be deleted for good. This cannot be undone."
+#~ msgstr "{name}, its recording and its transcript will be deleted for good. This cannot be undone."
+
+#: src/components/deletion/DeletedItemsList.tsx:262
+msgid "{projects, plural, one {# project} other {# projects}}, {conversations, plural, one {# conversation} other {# conversations}} and {reports, plural, one {# report} other {# reports}}"
+msgstr "{projects, plural, one {# project} other {# projects}}, {conversations, plural, one {# conversation} other {# conversations}} and {reports, plural, one {# report} other {# reports}}"
+
+#: src/components/deletion/DeletedItemsList.tsx:248
+#~ msgid "{projects} projects, {conversations} conversations and {reports} reports"
+#~ msgstr "{projects} projects, {conversations} conversations and {reports} reports"
 
 #: src/components/deletion/DeletionPanels.tsx:162
 msgid "0 to 30 days."
@@ -122,7 +142,7 @@ msgid "Also the title, which can contain a name"
 msgstr "Also the title, which can contain a name"
 
 #: src/components/deletion/RestoreItem.tsx:64
-#: src/components/deletion/DeletedItemsList.tsx:250
+#: src/components/deletion/DeletedItemsList.tsx:282
 msgid "Being deleted permanently"
 msgstr "Being deleted permanently"
 
@@ -130,13 +150,13 @@ msgstr "Being deleted permanently"
 #~ msgid "Built partly on data that has since been deleted."
 #~ msgstr "Built partly on data that has since been deleted."
 
-#: src/components/deletion/DeletedItemsList.tsx:56
+#: src/components/deletion/DeletedItemsList.tsx:59
 msgid "Bulk delete undone"
 msgstr "Bulk delete undone"
 
 #: src/components/deletion/RestoreItem.tsx:59
 #: src/components/deletion/RestoreItem.tsx:66
-#: src/components/deletion/DeletedItemsList.tsx:252
+#: src/components/deletion/DeletedItemsList.tsx:284
 msgid "Can be restored until {until}"
 msgstr "Can be restored until {until}"
 
@@ -154,7 +174,7 @@ msgid "Could not delete conversations"
 msgstr "Could not delete conversations"
 
 #: src/components/deletion/DeletionSummary.tsx:50
-#: src/components/deletion/DeletedItemsList.tsx:124
+#: src/components/deletion/DeletedItemsList.tsx:133
 msgid "Could not load deleted items"
 msgstr "Could not load deleted items"
 
@@ -175,9 +195,9 @@ msgstr "Days before a deleted item is deleted permanently"
 msgid "Delete conversations in bulk"
 msgstr "Delete conversations in bulk"
 
-#: src/components/deletion/DeletedItemsList.tsx:107
-#: src/components/deletion/DeletedItemsList.tsx:178
-#: src/components/deletion/DeletedItemsList.tsx:200
+#: src/components/deletion/DeletedItemsList.tsx:116
+#: src/components/deletion/DeletedItemsList.tsx:186
+#: src/components/deletion/DeletedItemsList.tsx:188
 msgid "Delete permanently"
 msgstr "Delete permanently"
 
@@ -194,16 +214,16 @@ msgid "Delete this workspace?"
 msgstr "Delete this workspace?"
 
 #: src/components/deletion/RestoreItem.tsx:47
-#: src/components/deletion/DeletedItemsList.tsx:245
+#: src/components/deletion/DeletedItemsList.tsx:277
 msgid "Deleted {deletedOn}"
 msgstr "Deleted {deletedOn}"
 
 #: src/components/deletion/RestoreItem.tsx:43
-#: src/components/deletion/DeletedItemsList.tsx:241
+#: src/components/deletion/DeletedItemsList.tsx:273
 msgid "Deleted {deletedOn} by {deletedBy}"
 msgstr "Deleted {deletedOn} by {deletedBy}"
 
-#: src/components/deletion/DeletedItemsList.tsx:117
+#: src/components/deletion/DeletedItemsList.tsx:126
 msgid "Deleted items are kept until permanent deletion is switched on."
 msgstr "Deleted items are kept until permanent deletion is switched on."
 
@@ -217,7 +237,7 @@ msgstr "Deleted items can no longer be restored."
 msgid "Deleted permanently"
 msgstr "Deleted permanently"
 
-#: src/components/deletion/DeletedItemsList.tsx:211
+#: src/components/deletion/DeletedItemsList.tsx:202
 msgid "Deleted workspaces"
 msgstr "Deleted workspaces"
 
@@ -264,7 +284,7 @@ msgstr "Members lose access at once."
 msgid "Nothing has been permanently deleted."
 msgstr "Nothing has been permanently deleted."
 
-#: src/components/deletion/DeletedItemsList.tsx:128
+#: src/components/deletion/DeletedItemsList.tsx:137
 msgid "Nothing to restore."
 msgstr "Nothing to restore."
 
@@ -284,7 +304,7 @@ msgstr "Partly built on data that has since been deleted."
 #~ msgid "Permanent deletion is not switched on yet. Deleted items are kept."
 #~ msgstr "Permanent deletion is not switched on yet. Deleted items are kept."
 
-#: src/components/deletion/DeletedItemsList.tsx:65
+#: src/components/deletion/DeletedItemsList.tsx:70
 msgid "Permanent deletion started"
 msgstr "Permanent deletion started"
 
@@ -298,11 +318,11 @@ msgid "Projects"
 msgstr "Projects"
 
 #: src/components/deletion/DeletionSummary.tsx:35
-#: src/components/deletion/DeletedItemsList.tsx:223
+#: src/components/deletion/DeletedItemsList.tsx:214
 msgid "Recently deleted"
 msgstr "Recently deleted"
 
-#: src/components/deletion/DeletedItemsList.tsx:189
+#: src/components/deletion/DeletedItemsList.tsx:234
 msgid "Reports that used it are deleted too."
 msgstr "Reports that used it are deleted too."
 
@@ -311,11 +331,11 @@ msgstr "Reports that used it are deleted too."
 msgid "Requested by"
 msgstr "Requested by"
 
-#: src/components/deletion/DeletedItemsList.tsx:98
+#: src/components/deletion/DeletedItemsList.tsx:104
 msgid "Restore"
 msgstr "Restore"
 
-#: src/components/deletion/DeletedItemsList.tsx:44
+#: src/components/deletion/DeletedItemsList.tsx:47
 msgid "Restored"
 msgstr "Restored"
 
@@ -374,7 +394,7 @@ msgstr "Type"
 msgid "Type {count} to confirm"
 msgstr "Type {count} to confirm"
 
-#: src/components/deletion/DeletedItemsList.tsx:89
+#: src/components/deletion/DeletedItemsList.tsx:95
 msgid "Undo bulk delete"
 msgstr "Undo bulk delete"
 

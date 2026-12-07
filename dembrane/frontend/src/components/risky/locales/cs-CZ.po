@@ -1,0 +1,35 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-07 15:06+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: cs-CZ\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Plural-Forms: \n"
+
+#: src/components/risky/RiskyDialog.tsx:167
+msgid "Cancel"
+msgstr "Zrušit"
+
+#: src/components/risky/RiskyDialog.tsx:171
+msgid "Log in again"
+msgstr "Přihlásit se znovu"
+
+#: src/components/risky/RiskyDialog.tsx:138
+msgid "This needs a login from the last 10 minutes."
+msgstr "K této akci je potřeba přihlášení v posledních 10 minutách."
+
+#. placeholder {0}: target.word
+#: src/components/risky/RiskyDialog.tsx:144
+msgid "Type <0>{0}</0> to confirm."
+msgstr "Pro potvrzení napište <0>{0}</0>."
+
+#: src/components/risky/RiskyDialog.tsx:132
+msgid "You logged in as {email}. Log in again as {asked}."
+msgstr "Jste přihlášeni jako {email}. Přihlaste se znovu jako {asked}."

@@ -22,7 +22,7 @@ import {
 } from "@dembrane/audit";
 import { ForbiddenError, NotFoundError } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
-import { type Env, requireUser, type Signed, v } from "@dembrane/http";
+import { type Env, requireUser, riskGuard, type Signed, v } from "@dembrane/http";
 import { Hono } from "hono";
 
 const EXPORT_BATCH = 1_000;
@@ -40,9 +40,13 @@ const managed = async (store: AuditStore, who: Signed) =>
   who.appUserId ? store.managedOrganisations(who.appUserId, ORG_MANAGERS) : [];
 
 async function requireManager(store: AuditStore, who: Signed, orgId: string) {
-  if (!(await managed(store, who)).some((o) => o.id === orgId))
-    throw new ForbiddenError("access.forbidden");
+  const found = (await managed(store, who)).find((o) => o.id === orgId);
+  if (!found) throw new ForbiddenError("access.forbidden");
+  return found;
 }
+
+/** What the person types to shorten retention: the organisation's name as pages show it. */
+const typedName = (org: { id: string; name: string | null }) => org.name?.trim() || org.id;
 
 /**
  * Without an organisation, everyone reads their own actions, staff included. With one, its
@@ -240,7 +244,12 @@ const filterOf = (q: {
  * The audit trail on the settings page (/api/user-settings/audit-logs: list, filter
  * options, export) and how long an organisation keeps it.
  */
-export function auditRoutes(deps: { db: Db; staffAudit: StaffAudit }) {
+export function auditRoutes(deps: {
+  db: Db;
+  staffAudit: StaffAudit;
+  dashboardUrl: string;
+  onRetentionShortened: (orgId: string, months: number, appUserId: string) => Promise<void>;
+}) {
   const store = auditStore(deps.db);
   const actors = actorLookup(deps.db);
   const base = "/api/user-settings/audit-logs";
@@ -256,6 +265,8 @@ export function auditRoutes(deps: { db: Db; staffAudit: StaffAudit }) {
       hold_months: HOLD_RETENTION_MONTHS,
     };
   };
+
+  const months = v.int({ ge: MIN_RETENTION_MONTHS, le: MAX_RETENTION_MONTHS });
 
   return new Hono<Env>()
     .get(base, async (c) => {
@@ -342,14 +353,25 @@ export function auditRoutes(deps: { db: Db; staffAudit: StaffAudit }) {
       await requireManager(store, who, orgId);
       return c.json(await retentionOf(orgId));
     })
+    .get(`${retention}/preview`, async (c) => {
+      const who = requireUser(c);
+      const orgId = c.req.param("org_id");
+      const org = await requireManager(store, who, orgId);
+      const { query } = await v.validate(c, { query: { months } });
+      const { before, entries } = await store.olderThan(orgId, query.months);
+      return c.json({ entries, before: before.toISOString(), confirm_word: typedName(org) });
+    })
     .put(retention, async (c) => {
       const who = requireUser(c);
       const orgId = c.req.param("org_id");
-      await requireManager(store, who, orgId);
-      const { body } = await v.validate(c, {
-        body: { months: v.int({ ge: MIN_RETENTION_MONTHS, le: MAX_RETENTION_MONTHS }) },
-      });
+      const org = await requireManager(store, who, orgId);
+      const { body } = await v.validate(c, { body: { months } });
+      // Keeping longer takes nothing away; keeping shorter removes entries for good.
+      const shorter = body.months < (await store.retention(orgId)).months;
+      if (shorter) (await riskGuard(c, deps.dashboardUrl))(typedName(org));
       await store.setRetentionMonths(orgId, body.months);
+      // Only a manager gets this far, so the caller has an app user.
+      if (shorter) await deps.onRetentionShortened(orgId, body.months, who.appUserId as string);
       return c.json(await retentionOf(orgId));
     })
     .put("/api/v2/admin/orgs/:org_id/audit-hold", async (c) => {

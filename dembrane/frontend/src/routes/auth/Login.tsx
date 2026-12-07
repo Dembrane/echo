@@ -265,6 +265,17 @@ export const LoginRoute = () => {
 
 		await transitionPromise;
 
+		// Logged in anew before a risky action: back to the page that asked, which checks
+		// for itself what this account may see, and refuses another account.
+		if (
+			searchParams.get("again") &&
+			isSafeNextPath(next) &&
+			!isAuthPath(next)
+		) {
+			navigate(next);
+			return;
+		}
+
 		// A signing or account link goes straight to its page: the person may be a named
 		// signer with no workspace to set up, and onboarding would drop the link.
 		if (isSafeNextPath(next) && !isAuthPath(next) && isAccountPath(next)) {

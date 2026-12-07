@@ -7,6 +7,7 @@ export {
   tenancyApiJobs,
   tenancyWorker,
 } from "./jobs";
+export { type OwnerNotice, tellOwnersOf } from "./owner-notices";
 export { tenancyRoutes } from "./routes";
 export { stopRequiringSignIn } from "./sign-in-off";
 export { notifySecretExpired } from "./sign-in-secret";

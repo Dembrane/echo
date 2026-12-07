@@ -1,5 +1,5 @@
 import { ForbiddenError, isUuid } from "@dembrane/core";
-import { type Ctx, type Env, requireUser, v } from "@dembrane/http";
+import { type Ctx, type Env, requireUser, riskGuard, v } from "@dembrane/http";
 import { Hono } from "hono";
 import type { BulkFilters } from "./bulk";
 import type { RecordFilters } from "./records";
@@ -116,7 +116,9 @@ export function destructionRoutes(deps: DestructionDeps) {
   });
   app.post(`${ws}/destroy`, async (c) => {
     const who = caller(c);
-    return c.json(await svc.destroyNow(who, wid(c), await item(c, WORKSPACE_TYPES)), 202);
+    const target = await item(c, WORKSPACE_TYPES);
+    const guard = await riskGuard(c, deps.dashboardUrl);
+    return c.json(await svc.destroyNow(who, wid(c), target, guard), 202);
   });
   app.get(`${ws}/bulk/options`, async (c) => c.json(await svc.bulkOptions(caller(c), wid(c))));
   app.post(`${ws}/bulk/preview`, async (c) => {
@@ -168,9 +170,11 @@ export function destructionRoutes(deps: DestructionDeps) {
   app.post(`${org}/workspaces/:workspace_id/restore`, async (c) =>
     c.json(await svc.restoreWorkspace(caller(c), oid(c), wid(c))),
   );
-  app.post(`${org}/workspaces/:workspace_id/destroy`, async (c) =>
-    c.json(await svc.destroyWorkspaceNow(caller(c), oid(c), wid(c)), 202),
-  );
+  app.post(`${org}/workspaces/:workspace_id/destroy`, async (c) => {
+    const who = caller(c);
+    const guard = await riskGuard(c, deps.dashboardUrl);
+    return c.json(await svc.destroyWorkspaceNow(who, oid(c), wid(c), guard), 202);
+  });
   app.get(`${org}/log`, async (c) => {
     const who = caller(c);
     const q = await query(c);

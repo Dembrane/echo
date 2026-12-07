@@ -1,7 +1,14 @@
 import { deadlines, markActive, NO_SESSION_POLICY, policyFor } from "@dembrane/auth";
 import { UnauthenticatedError } from "@dembrane/core";
 import { type Db, schema } from "@dembrane/db";
-import { type Ctx, type Env, type RequestSession, requireUser, v } from "@dembrane/http";
+import {
+  type Ctx,
+  type Env,
+  FRESH_SIGN_IN_MS,
+  type RequestSession,
+  requireUser,
+  v,
+} from "@dembrane/http";
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 
@@ -37,6 +44,10 @@ export function sessionRoutes(db: Db) {
       idle_expires_at: idleAt?.toISOString() ?? null,
       absolute_expires_at: absoluteAt?.toISOString() ?? null,
       strictest_org_name: named?.name ?? null,
+      // Whose sign-in this is, and whether it is recent enough for a risky action, by the
+      // rule that action is checked against (riskGuard).
+      email: session.email,
+      recent_sign_in: !exempt && Date.now() - session.createdAt.getTime() <= FRESH_SIGN_IN_MS,
       // The dashboard counts down against this clock, not the computer's.
       server_time: new Date().toISOString(),
     };

@@ -11,10 +11,10 @@ import {
 	Title,
 } from "@mantine/core";
 import { type FormEvent, useState } from "react";
-import { ConfirmModal } from "@/components/common/ConfirmModal";
 import { sectionClasses } from "@/components/common/SectionLayout";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { CopyField } from "./CopyField";
+import { ConfirmRemoveDomain } from "./RemovalDialogs";
 import {
 	type DomainCheck,
 	type SignInDomain,
@@ -37,7 +37,8 @@ const DomainRow = ({
 }: {
 	orgId: string;
 	domain: SignInDomain;
-	onRemove: () => void;
+	/** Null for the last verified domain, which is removed at the end of the page. */
+	onRemove: (() => void) | null;
 }) => {
 	const verify = useVerifyDomain(orgId);
 	const result = verify.data?.check.result;
@@ -56,17 +57,19 @@ const DomainRow = ({
 						)}
 					</Badge>
 				</Group>
-				<Button
-					className="shrink-0"
-					h={28}
-					// A phone keeps the domain whole beside the longer Dutch word.
-					px="xs"
-					variant="subtle"
-					color="red"
-					onClick={onRemove}
-				>
-					<Trans>Remove</Trans>
-				</Button>
+				{onRemove && (
+					<Button
+						className="shrink-0"
+						h={28}
+						// A phone keeps the domain whole beside the longer Dutch word.
+						px="xs"
+						variant="subtle"
+						color="red"
+						onClick={onRemove}
+					>
+						<Trans>Remove</Trans>
+					</Button>
+				)}
 			</Group>
 			{!domain.verified && (
 				<Stack gap="sm" maw={560}>
@@ -111,9 +114,10 @@ export const DomainList = ({
 }) => {
 	const [value, setValue] = useState("");
 	const [removing, setRemoving] = useState<SignInDomain | null>(null);
-	const removingName = removing?.domain ?? "";
 	const add = useAddDomain(orgId);
 	const remove = useRemoveDomain(orgId);
+	const verified = domains.filter((d) => d.verified);
+	const lastVerified = verified.length === 1 ? verified[0]?.id : null;
 
 	const submit = (e: FormEvent) => {
 		e.preventDefault();
@@ -139,7 +143,7 @@ export const DomainList = ({
 							key={d.id}
 							orgId={orgId}
 							domain={d}
-							onRemove={() => setRemoving(d)}
+							onRemove={d.id === lastVerified ? null : () => setRemoving(d)}
 						/>
 					))}
 				</div>
@@ -164,28 +168,17 @@ export const DomainList = ({
 			</form>
 			{add.error && <ErrorNotice error={add.error} />}
 			{remove.error && <ErrorNotice error={remove.error} />}
-			<ConfirmModal
-				opened={removing !== null}
+			<ConfirmRemoveDomain
+				domain={removing?.domain ?? null}
+				enforced={enforced}
 				onClose={() => setRemoving(null)}
-				title={t`Remove ${removingName}?`}
-				message={
-					enforced ? (
-						<Trans>
-							People on this domain log in with their password again. Without
-							any verified domain the requirement turns off.
-						</Trans>
-					) : (
-						<Trans>
-							People on this domain can no longer log in with Microsoft.
-						</Trans>
-					)
-				}
-				confirmLabel={<Trans>Remove</Trans>}
-				confirmColor="red"
 				loading={remove.isPending}
 				onConfirm={() => {
 					if (!removing) return;
-					remove.mutate(removing.id, { onSettled: () => setRemoving(null) });
+					remove.mutate(
+						{ id: removing.id },
+						{ onSettled: () => setRemoving(null) },
+					);
 				}}
 			/>
 		</div>

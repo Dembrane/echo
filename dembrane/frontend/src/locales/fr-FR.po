@@ -2738,7 +2738,7 @@ msgstr "Le son arrivait mais s'est interrompu. La personne a peut-être perdu la
 msgid "Audit log"
 msgstr "Journal d'audit"
 
-#: src/routes/auth/Login.tsx:757
+#: src/routes/auth/Login.tsx:768
 #: src/components/settings/TwoFactorSettingsCard.tsx:224
 #: src/components/settings/TwoFactorSettingsCard.tsx:349
 msgid "Authenticator code"
@@ -4680,7 +4680,7 @@ msgid "Create account"
 msgstr "Créer un compte"
 
 #: src/routes/auth/Register.tsx:180
-#: src/routes/auth/Login.tsx:979
+#: src/routes/auth/Login.tsx:990
 msgid "Create an account"
 msgstr "Créer un compte"
 
@@ -5775,9 +5775,9 @@ msgstr "Section de l’éditeur"
 
 #: src/routes/auth/RequestPasswordReset.tsx:69
 #: src/routes/auth/RequestPasswordReset.tsx:72
-#: src/routes/auth/Login.tsx:689
-#: src/routes/auth/Login.tsx:794
-#: src/routes/auth/Login.tsx:806
+#: src/routes/auth/Login.tsx:700
+#: src/routes/auth/Login.tsx:805
+#: src/routes/auth/Login.tsx:817
 #: src/portal/components/ParticipantShareModal.tsx:135
 #: src/components/settings/AccountSettingsCard.tsx:182
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:351
@@ -5794,11 +5794,11 @@ msgstr "Envoyer un e-mail à {name}"
 msgid "Email address"
 msgstr "Adresse e-mail"
 
-#: src/routes/auth/Login.tsx:707
+#: src/routes/auth/Login.tsx:718
 msgid "Email me a code"
 msgstr "M'envoyer un code par e-mail"
 
-#: src/routes/auth/Login.tsx:950
+#: src/routes/auth/Login.tsx:961
 #: src/components/auth/LoginBlockedNotice.tsx:37
 msgid "Email me a sign-in code instead"
 msgstr "M'envoyer plutôt un code de connexion par e-mail"
@@ -5940,7 +5940,7 @@ msgstr "Entrez le nom du fichier (sans extension)"
 msgid "Enter new password"
 msgstr "Saisir le nouveau mot de passe"
 
-#: src/routes/auth/Login.tsx:439
+#: src/routes/auth/Login.tsx:450
 msgid "Enter the 6-digit code from your authenticator app."
 msgstr "Entrez le code à 6 chiffres de votre application d'authentification."
 
@@ -6768,7 +6768,7 @@ msgstr "Prévisions"
 msgid "Forgetting a saved memory"
 msgstr "Oubli d'un souvenir enregistré"
 
-#: src/routes/auth/Login.tsx:960
+#: src/routes/auth/Login.tsx:971
 msgid "Forgot your password?"
 msgstr "Mot de passe oublié ?"
 
@@ -7675,7 +7675,7 @@ msgstr "Titre de l’introduction"
 msgid "Invalid code. Please request a new one."
 msgstr "Code invalide. Veuillez en demander un nouveau."
 
-#: src/routes/auth/Login.tsx:575
+#: src/routes/auth/Login.tsx:586
 msgid "Invalid credentials."
 msgstr "Identifiants invalides."
 
@@ -8671,8 +8671,8 @@ msgstr "Verrouillé pour correspondre à l'invitation. Pour utiliser une autre a
 
 #: src/routes/invite/AcceptInviteRoute.tsx:285
 #: src/routes/auth/VerifyEmail.tsx:187
-#: src/routes/auth/Login.tsx:738
-#: src/routes/auth/Login.tsx:861
+#: src/routes/auth/Login.tsx:749
+#: src/routes/auth/Login.tsx:872
 msgid "Log in"
 msgstr "Se connecter"
 
@@ -9621,7 +9621,7 @@ msgstr "Aucune discussion ne correspond à votre recherche."
 msgid "No chats yet."
 msgstr "Aucune discussion pour le moment."
 
-#: src/routes/auth/Login.tsx:898
+#: src/routes/auth/Login.tsx:909
 msgid "No code after a minute? Check the address above and your spam folder. If someone shared a dembrane page with you, ask them to add you."
 msgstr "Pas de code après une minute ? Vérifie l’adresse ci-dessus et regarde dans tes spams. Si quelqu’un a partagé une page dembrane avec toi, demande-lui de t’ajouter."
 
@@ -10664,7 +10664,7 @@ msgstr "Ouvrir l'espace de travail"
 msgid "Open workspace actions"
 msgstr "Ouvrir les actions de l'espace de travail"
 
-#: src/routes/auth/Login.tsx:785
+#: src/routes/auth/Login.tsx:796
 msgid "Open your authenticator app and enter the current six-digit code."
 msgstr "Ouvrez votre application d'authentification et entrez le code actuel à six chiffres."
 
@@ -10715,7 +10715,7 @@ msgid "Options"
 msgstr "Options"
 
 #: src/routes/auth/Register.tsx:405
-#: src/routes/auth/Login.tsx:968
+#: src/routes/auth/Login.tsx:979
 msgid "or"
 msgstr "ou"
 
@@ -11102,8 +11102,8 @@ msgid "Partners"
 msgstr "Partenaires"
 
 #: src/routes/auth/Register.tsx:312
-#: src/routes/auth/Login.tsx:824
-#: src/routes/auth/Login.tsx:828
+#: src/routes/auth/Login.tsx:835
+#: src/routes/auth/Login.tsx:839
 msgid "Password"
 msgstr "Mot de passe"
 
@@ -11401,7 +11401,7 @@ msgstr "Veuillez activer la participation pour activer le partage"
 msgid "Please enter a valid email."
 msgstr "Veuillez entrer une adresse e-mail valide."
 
-#: src/routes/auth/Login.tsx:653
+#: src/routes/auth/Login.tsx:664
 msgid "Please log in to continue."
 msgstr "Veuillez vous connecter pour continuer."
 
@@ -13971,12 +13971,12 @@ msgstr "Envoyer"
 msgid "Send {0} invites"
 msgstr "Envoyer {0} invitations"
 
-#: src/routes/auth/Login.tsx:887
+#: src/routes/auth/Login.tsx:898
 msgid "Send a new code"
 msgstr "Envoyer un nouveau code"
 
 #. placeholder {0}: resendCooldown.wait
-#: src/routes/auth/Login.tsx:885
+#: src/routes/auth/Login.tsx:896
 msgid "Send a new code in {0}s"
 msgstr "Envoyer un nouveau code dans {0} s"
 
@@ -14619,7 +14619,7 @@ msgid "participant.modal.s3check.message"
 msgstr "Quelque chose bloque votre connexion. Votre audio ne sera pas sauvegardé tant que ce problème ne sera pas résolu."
 
 #: src/routes/project/conversation/ProjectConversationRoute.tsx:243
-#: src/routes/auth/Login.tsx:345
+#: src/routes/auth/Login.tsx:356
 #: src/components/report/reportError.ts:22
 #: src/components/project/ProjectAccessGuard.tsx:109
 #: src/components/error/ErrorPageContent.tsx:23
@@ -15477,7 +15477,7 @@ msgstr "Merci ! Cela nous aide beaucoup."
 msgid "That code did not work. Try again with a new code."
 msgstr "Ce code n'a pas fonctionné. Réessayez avec un nouveau code."
 
-#: src/routes/auth/Login.tsx:461
+#: src/routes/auth/Login.tsx:472
 msgid "That code didn't work. Try again with a fresh code from your authenticator app."
 msgstr "Ce code n'a pas fonctionné. Réessayez avec un nouveau code de votre application d'authentification."
 
@@ -17638,7 +17638,7 @@ msgstr "L'utilisation est suivie pour votre organisation. Consultez-la dans les 
 msgid "Usage this cycle"
 msgstr "Utilisation ce cycle"
 
-#: src/routes/auth/Login.tsx:914
+#: src/routes/auth/Login.tsx:925
 msgid "Use a different email"
 msgstr "Utiliser une autre adresse e-mail"
 
@@ -17665,7 +17665,7 @@ msgstr "Utilisez l'italien pour le chat, les rapports, la transcription et les f
 msgid "Use latest results"
 msgstr "Utiliser les derniers résultats"
 
-#: src/routes/auth/Login.tsx:926
+#: src/routes/auth/Login.tsx:937
 msgid "Use my password instead"
 msgstr "Utiliser plutôt mon mot de passe"
 
@@ -17840,7 +17840,7 @@ msgstr "Vérifier"
 msgid "Verify"
 msgstr "Verify"
 
-#: src/routes/auth/Login.tsx:857
+#: src/routes/auth/Login.tsx:868
 msgid "Verify code"
 msgstr "Vérifier le code"
 
@@ -18098,7 +18098,7 @@ msgstr "Impossible de mettre à jour votre moyen de paiement. L'ancien reste act
 msgid "participant.modal.refine.info.reason"
 msgstr "Il nous faut d'abord un peu plus de votre conversation. Continuez à enregistrer."
 
-#: src/routes/auth/Login.tsx:540
+#: src/routes/auth/Login.tsx:551
 msgid "We sent a new code to {codeEmail}."
 msgstr "Nous avons envoyé un nouveau code à {codeEmail}."
 
@@ -18110,7 +18110,7 @@ msgstr "Nous avons envoyé un nouveau lien de vérification."
 msgid "We sent a new verification link. You can send another in {wait} seconds."
 msgstr "Nous avons envoyé un nouveau lien de vérification. Vous pourrez en envoyer un autre dans {wait} secondes."
 
-#: src/routes/auth/Login.tsx:715
+#: src/routes/auth/Login.tsx:726
 msgid "We sent a six-digit code to {codeEmail}."
 msgstr "Nous avons envoyé un code à six chiffres à {codeEmail}."
 
@@ -18196,7 +18196,7 @@ msgid "Webhooks come with a paid plan."
 msgstr "Les webhooks sont inclus avec un forfait payant."
 
 #: src/routes/onboarding/OnboardingRoute.tsx:181
-#: src/routes/auth/Login.tsx:638
+#: src/routes/auth/Login.tsx:649
 #: src/portal/components/conversation/ConversationMessages.tsx:112
 #: src/features/sidebar/views/project/ProjectPortalView.tsx:29
 #: src/features/sidebar/breadcrumbs/AppBreadcrumbs.tsx:83
@@ -18204,7 +18204,7 @@ msgid "Welcome"
 msgstr "Bienvenue"
 
 #: src/routes/auth/Login.tsx:208
-#: src/routes/auth/Login.tsx:303
+#: src/routes/auth/Login.tsx:314
 msgid "Welcome back"
 msgstr "Bon retour"
 
@@ -18989,7 +18989,7 @@ msgstr "Vous n'avez encore rejoint aucun espace de travail dans cette organisati
 msgid "You left the workspace"
 msgstr "Vous avez quitté l'espace de travail"
 
-#: src/routes/auth/Login.tsx:580
+#: src/routes/auth/Login.tsx:591
 msgid "You must login with the same provider you used to sign up. If you face any issues, please contact support."
 msgstr "Vous devez vous connecter avec le même fournisseur que vous avez utilisé pour vous inscrire. Si vous rencontrez des problèmes, veuillez contacter le support."
 
@@ -19173,7 +19173,7 @@ msgstr "Votre accès à {0} a pris fin le {1}."
 msgid "Your account can be signed in on up to two devices. Choose one to sign out so you can continue here."
 msgstr "Votre compte peut être connecté sur deux appareils au maximum. Choisissez un appareil à déconnecter pour continuer ici."
 
-#: src/routes/auth/Login.tsx:344
+#: src/routes/auth/Login.tsx:355
 msgid "Your active devices changed. Choose a device again."
 msgstr "Vos appareils actifs ont changé. Choisissez à nouveau un appareil."
 
@@ -19234,7 +19234,7 @@ msgstr "Vos modifications de ce guide seront perdues et il reviendra au texte pa
 msgid "Your email is not verified yet. Check your inbox for the verification link."
 msgstr "Votre adresse e-mail n'est pas encore vérifiée. Consultez votre boîte de réception pour trouver le lien de vérification."
 
-#: src/routes/auth/Login.tsx:643
+#: src/routes/auth/Login.tsx:654
 msgid "Your email is verified. Log in to continue."
 msgstr "Votre adresse e-mail est vérifiée. Connectez-vous pour continuer."
 

@@ -77,6 +77,7 @@ vi.mock("@/components/settings/hooks", () => ({
 		data: { has_more: false, items, next_cursor: null },
 	}),
 	useAuditRetention: () => ({}),
+	useAuditRetentionPreview: () => ({}),
 	useSetAuditRetention: () => ({}),
 }));
 

@@ -36,6 +36,12 @@ export interface SignInState {
 	redirect_uri: string;
 	connection: SignInConnection | null;
 	domains: SignInDomain[];
+	/**
+	 * What is typed to confirm a change to the whole connection: the verified domain, or the
+	 * organisation's name where several are. Null until one is verified, when the setup
+	 * holds nobody yet.
+	 */
+	confirm_word: string | null;
 	enforce: { allowed: boolean; needs_domain: boolean; needs_test: boolean };
 }
 
@@ -49,6 +55,8 @@ export interface SignInImpact {
 	domains: string[];
 	accounts: number;
 	outside_organisation: number;
+	/** Owners whose password still works while Microsoft is required. */
+	owners_with_backup: number;
 	you_keep_password: boolean;
 }
 
@@ -121,13 +129,25 @@ function useSignInChange<Input, Result extends SignInState = SignInState>(
 }
 
 export const useSaveConnection = (orgId: string) =>
-	useSignInChange(orgId, (body: ConnectionInput) =>
+	useSignInChange(orgId, (body: ConnectionInput & { confirm?: string }) =>
 		apiJson<SignInState>(base(orgId), { body, method: "PUT" }),
 	);
 
+/**
+ * A removal. With the typed confirmation it is a POST to the removal's own address, as a
+ * DELETE's body is not sure to arrive.
+ */
+const removeAt = (path: string, confirm: string | undefined) =>
+	confirm
+		? apiJson<SignInState>(`${path}/remove`, {
+				body: { confirm },
+				method: "POST",
+			})
+		: apiJson<SignInState>(path, { method: "DELETE" });
+
 export const useRemoveConnection = (orgId: string) =>
-	useSignInChange(orgId, (_: undefined) =>
-		apiJson<SignInState>(base(orgId), { method: "DELETE" }),
+	useSignInChange(orgId, (input: { confirm: string } | undefined) =>
+		removeAt(base(orgId), input?.confirm),
 	);
 
 export const useAddDomain = (orgId: string) =>
@@ -149,16 +169,18 @@ export const useVerifyDomain = (orgId: string) =>
 	);
 
 export const useRemoveDomain = (orgId: string) =>
-	useSignInChange(orgId, (domainId: string) =>
-		apiJson<SignInState>(`${base(orgId)}/domains/${domainId}`, {
-			method: "DELETE",
-		}),
+	useSignInChange(orgId, (input: { id: string; confirm?: string }) =>
+		removeAt(`${base(orgId)}/domains/${input.id}`, input.confirm),
 	);
 
 export const useSetEnforcement = (orgId: string) =>
 	useSignInChange(
 		orgId,
-		(body: { enforced?: boolean; owners_keep_password?: boolean }) =>
+		(body: {
+			enforced?: boolean;
+			owners_keep_password?: boolean;
+			confirm?: string;
+		}) =>
 			endingOwnSession(orgId, () =>
 				apiJson<SignInState>(`${base(orgId)}/enforce`, {
 					body,
@@ -166,6 +188,17 @@ export const useSetEnforcement = (orgId: string) =>
 				}),
 			),
 	);
+
+/** Who a risky change to the connection reaches, read when its dialog opens. */
+export const useImpactNow = (orgId: string, enabled: boolean) =>
+	useQuery({
+		enabled,
+		gcTime: 0,
+		meta: { errorToast: false },
+		queryFn: () => apiJson<SignInImpact>(`${base(orgId)}/impact`),
+		queryKey: [...signInKey(orgId), "impact"],
+		staleTime: 0,
+	});
 
 /** Read when the admin asks to require Microsoft, so the count is today's. */
 export const useImpact = (orgId: string) =>

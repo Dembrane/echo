@@ -5,6 +5,7 @@ import { useSearchParams } from "react-router";
 import { asSsoError } from "@/components/auth/microsoft/ssoErrors";
 import { Section, sectionClasses } from "@/components/common/SectionLayout";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
+import { useRisky } from "@/components/risky/useRisky";
 import { ConnectionForm } from "./ConnectionForm";
 import { ConnectionSummary } from "./ConnectionSummary";
 import { DomainList } from "./DomainList";
@@ -53,7 +54,9 @@ export const SignInSettings = ({ orgId }: { orgId: string }) => {
 	const [testError, setTestError] = useState(
 		testResult?.ok === false ? testResult.error : null,
 	);
-	const [editing, setEditing] = useState(edit);
+	// Left to log in again over new app details: the form they were typed in comes back open.
+	const appRisky = useRisky(`app:${orgId}`);
+	const [editing, setEditing] = useState(edit || appRisky.risk !== null);
 	const [removed, setRemoved] = useState(false);
 	const state = query.data;
 	const connection = state?.connection ?? null;
@@ -101,6 +104,7 @@ export const SignInSettings = ({ orgId }: { orgId: string }) => {
 						<ConnectionSummary
 							orgId={orgId}
 							connection={connection}
+							setUp={state.confirm_word !== null}
 							testError={testError}
 							onEdit={() => setEditing(true)}
 							onRemoved={() => setRemoved(true)}
@@ -111,6 +115,7 @@ export const SignInSettings = ({ orgId }: { orgId: string }) => {
 							key={connection ? "edit" : "new"}
 							orgId={orgId}
 							state={state}
+							risky={appRisky}
 							onDone={() => {
 								// The last test says nothing about the details just saved.
 								setTestError(null);
