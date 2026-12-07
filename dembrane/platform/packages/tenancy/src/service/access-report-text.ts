@@ -74,6 +74,7 @@ const en = {
     "account:billing": "Manage billing details",
     "account:tasks": "Handle account tasks",
     "account:support": "Contact account support",
+    "org:manage": "Manage organisation settings",
   },
 };
 
@@ -154,6 +155,7 @@ const nl: Text = {
     "account:billing": "Factuurgegevens beheren",
     "account:tasks": "Accounttaken afhandelen",
     "account:support": "Contact opnemen met accountsupport",
+    "org:manage": "Organisatie-instellingen beheren",
   },
 };
 

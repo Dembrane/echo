@@ -84,6 +84,7 @@ const SCREENS: readonly (readonly [string, Leaf?])[] = [
   ["connect-agent", page("Connect an agent")],
   ["invites", page("Invites")],
   ["onboarding", page("Onboarding")],
+  ["setup", page("Microsoft sign-in setup")],
 ];
 
 const LANGUAGE = /^[a-z]{2}-[A-Z]{2}$/;

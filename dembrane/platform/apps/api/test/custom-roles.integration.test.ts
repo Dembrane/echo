@@ -769,7 +769,7 @@ run("custom roles and the access report", () => {
           roles: { name: string; kind: string; permissions: string[] }[];
         };
       };
-      expect(matrix.permissions).toHaveLength(30);
+      expect(matrix.permissions).toHaveLength(31);
       expect(matrix.roles.filter((r) => r.kind === "workspace")).toHaveLength(6);
       expect(matrix.roles.filter((r) => r.kind === "organisation")).toHaveLength(4);
       expect(matrix.roles.find((r) => r.name === "Report reader")).toEqual({

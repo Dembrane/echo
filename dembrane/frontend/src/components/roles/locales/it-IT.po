@@ -212,6 +212,10 @@ msgid "Manage members"
 msgstr "Gestisci membri"
 
 #: src/components/roles/permissions.ts
+msgid "Manage organisation settings"
+msgstr "Gestire le impostazioni dell'organizzazione"
+
+#: src/components/roles/permissions.ts
 msgid "Manage webhooks"
 msgstr "Gestire i webhook"
 

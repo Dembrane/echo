@@ -77,6 +77,7 @@ export const organisationPermissions = (): PermissionGroup => ({
 		{ key: "account:billing", label: t`Manage billing details` },
 		{ key: "account:tasks", label: t`Handle account tasks` },
 		{ key: "account:support", label: t`Contact account support` },
+		{ key: "org:manage", label: t`Manage organisation settings` },
 	],
 	title: t`Organisation account`,
 });

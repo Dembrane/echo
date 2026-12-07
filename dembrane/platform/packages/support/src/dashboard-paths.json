@@ -36,6 +36,7 @@
   "/settings",
   "/settings/:section",
   "/settings/agents/authorize",
+  "/setup",
   "/support",
   "/support/:ticketId",
   "/support/new",
