@@ -1,14 +1,11 @@
 import type { Message } from "@ai-sdk/react";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { ActionIcon, Box, Button, Group, Stack, Text } from "@mantine/core";
+import { Box, Stack, Text } from "@mantine/core";
 import {
 	ArrowLeftIcon,
-	ArrowRightIcon,
 	ChatCircleTextIcon,
 	SparkleIcon,
-	ThumbsDownIcon,
-	ThumbsUpIcon,
 } from "@phosphor-icons/react";
 import posthog from "posthog-js";
 import { type ReactNode, useEffect, useRef, useState } from "react";
@@ -16,9 +13,11 @@ import { Markdown } from "@/components/common/Markdown";
 import type { TalkCard } from "@/lib/talkCards";
 import { testId } from "@/lib/testUtils";
 import { AiUnavailableText } from "../../AiUnavailable";
-import { Dock, StageScroll } from "../../frame/PortalFrame";
+import { DeckRail } from "../../frame/DeckRail";
+import { StageScroll } from "../../frame/PortalFrame";
 import { EchoErrorAlert } from "./EchoErrorAlert";
 import classes from "./ExploreQuestionDeck.module.css";
+import { TalkDock } from "./TalkDock";
 
 /** Sideways travel that rates the card on release. */
 const SWIPE_PX = 72;
@@ -38,8 +37,11 @@ type Card = {
 };
 type Rating = "good" | "bad";
 
-/** The card shown and the cards already rated. */
-export type ExploreDeckPosition = { index: number; rated: string[] };
+/** The card shown and the cards already rated, with their rating. */
+export type ExploreDeckPosition = {
+	index: number;
+	rated: Record<string, Rating>;
+};
 
 /**
  * The Talk lens: a deck of cards to answer out loud. Card 1 is the welcome and the
@@ -47,7 +49,7 @@ export type ExploreDeckPosition = { index: number; rated: string[] };
  * Explore is on. A question card is rated (a swipe or a button) and a prompt card moves on;
  * either way the next card shows. With Explore on, the next follow-up is asked for while
  * the participant is on the last card, so there is always one coming. While recording, the
- * Dock holds the card's controls and, with Verify on, the way to the receipt.
+ * Dock holds the ratings, Next question and, with Verify on, the way to the receipt.
  */
 export const ExploreQuestionDeck = ({
 	welcome,
@@ -142,7 +144,7 @@ export const ExploreQuestionDeck = ({
 
 	const rate = (rating: Rating) => {
 		if (!card) return;
-		const rated = position.rated.includes(card.id);
+		const rated = card.id in position.rated;
 		if (!rated) {
 			posthog.capture("portal_explore_question_rated", {
 				rating,
@@ -151,7 +153,7 @@ export const ExploreQuestionDeck = ({
 		}
 		onPosition({
 			index: current + 1,
-			rated: rated ? position.rated : [...position.rated, card.id],
+			rated: rated ? position.rated : { ...position.rated, [card.id]: rating },
 		});
 	};
 
@@ -173,53 +175,43 @@ export const ExploreQuestionDeck = ({
 	return (
 		<>
 			{slots > 1 && (
-				<Box
-					px="md"
-					py="xs"
-					className="grid flex-none grid-cols-[auto_1fr_auto] items-center gap-x-3 border-b"
-					style={{ borderColor: "var(--app-rule-color)" }}
-					{...testId("portal-explore-rail")}
-				>
-					<ActionIcon
-						variant="default"
-						aria-label={t({
+				<DeckRail
+					back={{
+						disabled: current === 0,
+						icon: <ArrowLeftIcon size={20} weight="light" />,
+						label: t({
 							id: "participant.talk.previous",
 							message: "Previous card",
-						})}
-						disabled={current === 0}
-						onClick={() => onPosition({ ...position, index: current - 1 })}
-						{...testId("portal-explore-previous-button")}
-					>
-						<ArrowLeftIcon size={20} weight="light" />
-					</ActionIcon>
-					<Group gap={4} wrap="nowrap" aria-hidden>
-						{Array.from({ length: slots }, (_, i) => {
-							const id = cards[i]?.id;
-							return (
-								<Box
-									key={id ?? "next"}
-									className={`h-1 flex-1 ${
-										i === current
-											? "bg-[var(--app-action)]"
-											: id
-												? "bg-[var(--app-rule-color)]"
-												: "animate-pulse bg-[var(--app-action-tint)]"
-									}`}
-								/>
-							);
-						})}
-					</Group>
-					<Text
-						size="sm"
-						c="dimmed"
-						className="whitespace-nowrap"
-						{...testId("portal-explore-count")}
-					>
+						}),
+						onClick: () => onPosition({ ...position, index: current - 1 }),
+					}}
+					pips={Array.from({ length: slots }, (_, i) => {
+						const id = cards[i]?.id;
+						return {
+							id: id ?? "next",
+							state:
+								i === current
+									? "current"
+									: !id
+										? "waiting"
+										: position.rated[id] === "good"
+											? "approved"
+											: position.rated[id] === "bad"
+												? "dropped"
+												: "pending",
+						};
+					})}
+					count={
 						<Trans id="participant.talk.count">
 							Card {current + 1} of {slots}
 						</Trans>
-					</Text>
-				</Box>
+					}
+					name={{
+						back: "portal-explore-previous-button",
+						count: "portal-explore-count",
+						rail: "portal-explore-rail",
+					}}
+				/>
 			)}
 			<StageScroll>
 				<Stack
@@ -378,76 +370,22 @@ export const ExploreQuestionDeck = ({
 				</Stack>
 			</StageScroll>
 			{isRecording && (
-				<Dock>
-					<Stack gap="xs">
-						{aiUnavailable && <AiUnavailableText />}
-						{card?.question ? (
-							<Box className={classes.decide}>
-								<Button
-									variant="default"
-									size="md"
-									className={classes.bad}
-									leftSection={
-										<ThumbsDownIcon size={16} weight="light" aria-hidden />
-									}
-									onClick={() => rate("bad")}
-									{...testId("portal-explore-bad-button")}
-								>
-									<Trans id="participant.explore.not_helpful">
-										Not helpful
-									</Trans>
-								</Button>
-								<Button
-									variant="default"
-									size="md"
-									className={classes.good}
-									leftSection={
-										<ThumbsUpIcon size={16} weight="light" aria-hidden />
-									}
-									onClick={() => rate("good")}
-									{...testId("portal-explore-good-button")}
-								>
-									<Trans id="participant.explore.good_question">
-										Good question
-									</Trans>
-								</Button>
-							</Box>
-						) : (
-							card &&
-							current < last && (
-								<Button
-									variant="default"
-									size="md"
-									fullWidth
-									rightSection={
-										<ArrowRightIcon size={16} weight="light" aria-hidden />
-									}
-									onClick={next}
-									{...testId("portal-explore-next-button")}
-								>
-									<Trans id="participant.talk.next">Next card</Trans>
-								</Button>
-							)
-						)}
-						{onVerify && (
-							<Button
-								variant="filled"
-								size="md"
-								radius="xl"
-								fullWidth
-								rightSection={
-									<ArrowRightIcon size={16} weight="light" aria-hidden />
-								}
-								onClick={onVerify}
-								{...testId("portal-explore-check-receipt-button")}
-							>
-								<Trans id="participant.button.verify_prompt.check_receipt">
-									Check receipt
-								</Trans>
-							</Button>
-						)}
-					</Stack>
-				</Dock>
+				<TalkDock
+					name="portal-explore"
+					notice={aiUnavailable && <AiUnavailableText />}
+					onRate={card?.question ? rate : undefined}
+					next={
+						!card
+							? "waiting"
+							: current >= last
+								? null
+								: cards[current + 1]?.question === false
+									? "card"
+									: "question"
+					}
+					onNext={next}
+					onVerify={onVerify}
+				/>
 			)}
 		</>
 	);

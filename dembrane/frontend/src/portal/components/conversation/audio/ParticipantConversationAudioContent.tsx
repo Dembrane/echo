@@ -69,7 +69,7 @@ export const ParticipantConversationAudioContent = () => {
 	const cooldown = useRefineSelectionCooldown(conversationId);
 	const [deckPosition, setDeckPosition] = useState<ExploreDeckPosition>({
 		index: 0,
-		rated: [],
+		rated: {},
 	});
 
 	const project = projectQuery.data;

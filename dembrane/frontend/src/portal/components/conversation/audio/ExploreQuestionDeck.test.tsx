@@ -62,7 +62,7 @@ type Props = Partial<ComponentProps<typeof ExploreQuestionDeck>> & {
 const Deck = ({ start = 1, ...props }: Props) => {
 	const [position, setPosition] = useState<ExploreDeckPosition>({
 		index: start,
-		rated: [],
+		rated: {},
 	});
 	return (
 		<ExploreQuestionDeck
@@ -115,12 +115,13 @@ const swipe = (dx: number) => {
 	pointer("pointerup", 200 + dx);
 };
 
-it("opens on Card 1 with the welcome and a Next card that leads to the host's first question", () => {
+it("opens on Card 1 with the welcome and a Next question that leads to the host's first question", () => {
 	render(page({ start: 0 }));
 	expect(screen.getByTestId("welcome")).toBeTruthy();
 	expect(count()).toBe("Card 1 of 3");
 	expect(button("previous").disabled).toBe(true);
 	expect(screen.queryByTestId("portal-explore-good-button")).toBeNull();
+	expect(button("next").textContent).toBe("Next question");
 	fireEvent.click(button("next"));
 	expect(question()).toBe("What brought you here?");
 	expect(screen.getByTestId("portal-explore-kicker").textContent).toBe(
@@ -182,6 +183,7 @@ it("has no follow-up slot with Explore off: the last host card is the end", () =
 	render(page({ exploreOn: false, start: 2 }));
 	expect(question()).toBe("What would you change?");
 	expect(count()).toBe("Card 3 of 3");
+	expect(button("next").disabled).toBe(true);
 	fireEvent.click(button("good"));
 	expect(question()).toBe("What would you change?");
 	expect(count()).toBe("Card 3 of 3");
@@ -284,13 +286,64 @@ it("shows the cooldown while the next question waits for it", () => {
 	);
 });
 
-it("labels both ratings in words and keeps Check receipt one tap away", () => {
+it("labels both ratings in words and keeps Check receipt one tap away, beside the Next question pill", () => {
 	const onVerify = vi.fn();
 	render(page({ onVerify }));
 	expect(button("bad").textContent).toBe("Not helpful");
 	expect(button("good").textContent).toBe("Good question");
+	const steps = button("next").parentElement as HTMLElement;
+	expect(steps.hasAttribute("data-steps")).toBe(true);
+	expect(button("check-receipt").parentElement).toBe(steps);
+	expect(button("check-receipt").getAttribute("data-variant")).toBe("subtle");
+	expect(button("next").getAttribute("data-variant")).toBe("filled");
 	fireEvent.click(button("check-receipt"));
 	expect(onVerify).toHaveBeenCalledTimes(1);
+});
+
+it("moves on with Next question without rating, and the rail shows each rating", () => {
+	render(page({ messages: [ai("a1", "And why is that?")] }));
+	fireEvent.click(button("next"));
+	expect(question()).toBe("What would you change?");
+	expect(capture).not.toHaveBeenCalled();
+	fireEvent.click(button("previous"));
+	fireEvent.click(button("bad"));
+	fireEvent.click(button("good"));
+	expect(question()).toBe("And why is that?");
+	const states = [
+		...screen
+			.getByTestId("portal-explore-rail")
+			.querySelectorAll("[data-state]"),
+	].map((pip) => pip.getAttribute("data-state"));
+	expect(states).toEqual(["pending", "dropped", "approved", "current"]);
+	// The rail has one button: back. The way forward is the Dock's pill.
+	expect(
+		screen.getByTestId("portal-explore-rail").querySelectorAll("button"),
+	).toHaveLength(1);
+});
+
+it("labels the pill Next card when a host prompt is next", () => {
+	render(page({ hostCards: [...STARTERS, ...PROMPT], start: 2 }));
+	expect(button("next").textContent).toBe("Next card");
+	fireEvent.click(button("next"));
+	expect(question()).toBe("Tell us about your street.");
+});
+
+it("makes the pill Check receipt past the last card with Explore off", () => {
+	const onVerify = vi.fn();
+	render(page({ exploreOn: false, onVerify, start: 2 }));
+	expect(screen.queryByTestId("portal-explore-next-button")).toBeNull();
+	expect(
+		screen.getAllByTestId("portal-explore-check-receipt-button"),
+	).toHaveLength(1);
+	expect(button("check-receipt").getAttribute("data-variant")).toBe("filled");
+	fireEvent.click(button("check-receipt"));
+	expect(onVerify).toHaveBeenCalledTimes(1);
+});
+
+it("keeps Next question waiting while the next follow-up is on its way", () => {
+	render(page({ hostCards: [], status: "submitted" }));
+	expect(screen.getByTestId("portal-explore-thinking")).toBeTruthy();
+	expect(button("next").disabled).toBe(true);
 });
 
 it("keeps Check receipt on Card 1 when it is the only card", () => {

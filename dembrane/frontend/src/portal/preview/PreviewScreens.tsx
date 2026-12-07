@@ -1,13 +1,7 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { ActionIcon, Box, Button, Stack, Text, Title } from "@mantine/core";
-import {
-	ArrowLeftIcon,
-	ArrowRightIcon,
-	ChatCircleTextIcon,
-	ThumbsDownIcon,
-	ThumbsUpIcon,
-} from "@phosphor-icons/react";
+import { Box, Stack, Text, Title } from "@mantine/core";
+import { ArrowLeftIcon, ChatCircleTextIcon } from "@phosphor-icons/react";
 import {
 	createContext,
 	type ReactNode,
@@ -24,14 +18,12 @@ import { parseTalkCards } from "@/lib/talkCards";
 import { testId } from "@/lib/testUtils";
 import type { AudioOutletContext } from "../components/conversation/audio/outletContext";
 import { ParticipantEchoMessages } from "../components/conversation/audio/ParticipantEchoMessages";
+import { TalkDock } from "../components/conversation/audio/TalkDock";
 import SystemMessage from "../components/conversation/SystemMessage";
+import { DeckRail } from "../components/frame/DeckRail";
 import { type Lens, LensRail } from "../components/frame/LensRail";
 import { PortalChannel } from "../components/frame/PortalChannel";
-import {
-	Dock,
-	PortalFrame,
-	StageScroll,
-} from "../components/frame/PortalFrame";
+import { PortalFrame, StageScroll } from "../components/frame/PortalFrame";
 import ParticipantOnboardingCards from "../components/start/ParticipantOnboardingCards";
 import { useParticipantProjectById } from "../hooks/useParticipantProjectById";
 import { ParticipantPostConversation } from "../routes/ParticipantPostConversation";
@@ -166,51 +158,35 @@ export const RecordingScreen = () => {
 	const current = Math.min(index ?? (cards.length > 0 ? 1 : 0), slots - 1);
 	const card = current > 0 ? cards[current - 1] : undefined;
 	const anonymized = project.anonymize_transcripts ?? false;
+	const toNext = () => setIndex(Math.min(current + 1, slots - 1));
 	return (
 		<PreviewFrame lens="talk">
 			{slots > 1 && (
-				<Box
-					px="md"
-					py="xs"
-					className="grid flex-none grid-cols-[auto_1fr_auto] items-center gap-x-3 border-b"
-					style={{ borderColor: "var(--app-rule-color)" }}
-					{...testId("portal-talk-rail")}
-				>
-					<ActionIcon
-						variant="default"
-						aria-label={t({
+				<DeckRail
+					back={{
+						disabled: current === 0,
+						icon: <ArrowLeftIcon size={20} weight="light" />,
+						label: t({
 							id: "participant.talk.previous",
 							message: "Previous card",
-						})}
-						disabled={current === 0}
-						onClick={() => setIndex(current - 1)}
-						{...testId("portal-talk-previous-button")}
-					>
-						<ArrowLeftIcon size={20} weight="light" />
-					</ActionIcon>
-					<Text
-						size="sm"
-						c="dimmed"
-						className="whitespace-nowrap"
-						{...testId("portal-talk-count")}
-					>
+						}),
+						onClick: () => setIndex(current - 1),
+					}}
+					pips={Array.from({ length: slots }, (_, i) => ({
+						id: String(i),
+						state: i === current ? "current" : "pending",
+					}))}
+					count={
 						<Trans id="participant.talk.count">
 							Card {current + 1} of {slots}
 						</Trans>
-					</Text>
-					<ActionIcon
-						variant="default"
-						aria-label={t({
-							id: "participant.talk.next",
-							message: "Next card",
-						})}
-						disabled={current === slots - 1}
-						onClick={() => setIndex(current + 1)}
-						{...testId("portal-talk-next-button")}
-					>
-						<ArrowRightIcon size={20} weight="light" />
-					</ActionIcon>
-				</Box>
+					}
+					name={{
+						back: "portal-talk-previous-button",
+						count: "portal-talk-count",
+						rail: "portal-talk-rail",
+					}}
+				/>
 			)}
 			<StageScroll>
 				<Stack gap="md">
@@ -277,56 +253,24 @@ This transcript will be anonymized and your host will not be able to listen to y
 					{explore && <ExploreReply />}
 				</Stack>
 			</StageScroll>
-			<Dock>
-				<Stack gap="xs">
-					{card && (
-						<div className="grid grid-cols-2 gap-2">
-							<Button
-								variant="default"
-								size="md"
-								leftSection={
-									<ThumbsDownIcon size={16} weight="light" aria-hidden />
-								}
-								onClick={() => setIndex(Math.min(current + 1, slots - 1))}
-								{...testId("portal-talk-bad-button")}
-							>
-								<Trans id="participant.explore.not_helpful">Not helpful</Trans>
-							</Button>
-							<Button
-								variant="default"
-								size="md"
-								leftSection={
-									<ThumbsUpIcon size={16} weight="light" aria-hidden />
-								}
-								onClick={() => setIndex(Math.min(current + 1, slots - 1))}
-								{...testId("portal-talk-good-button")}
-							>
-								<Trans id="participant.explore.good_question">
-									Good question
-								</Trans>
-							</Button>
-						</div>
-					)}
-					{project.is_verify_enabled && (
-						<Button
-							variant="filled"
-							size="md"
-							fullWidth
-							rightSection={
-								<ArrowRightIcon size={16} weight="light" aria-hidden />
-							}
-							onClick={() =>
+			<TalkDock
+				name="portal-talk"
+				onRate={card?.isQuestion ? toNext : undefined}
+				next={
+					current >= slots - 1
+						? null
+						: cards[current].isQuestion
+							? "question"
+							: "card"
+				}
+				onNext={toNext}
+				onVerify={
+					project.is_verify_enabled
+						? () =>
 								navigate(`/${projectId}/conversation/${conversationId}/verify`)
-							}
-							{...testId("portal-talk-check-receipt-button")}
-						>
-							<Trans id="participant.button.verify_prompt.check_receipt">
-								Check receipt
-							</Trans>
-						</Button>
-					)}
-				</Stack>
-			</Dock>
+						: undefined
+				}
+			/>
 		</PreviewFrame>
 	);
 };

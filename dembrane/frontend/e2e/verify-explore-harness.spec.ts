@@ -73,6 +73,11 @@ for (const lang of ["en-US", "nl-NL"]) {
 		await page.getByTestId("portal-talk-previous-button").click();
 		await page.getByTestId("portal-talk-previous-button").click();
 		await expect(page.getByTestId("portal-talk-instructions")).toBeVisible();
+		// The rail's one button is back; the Dock's pill, Next question, leads on.
+		await expect(
+			page.getByTestId("portal-talk-rail").getByRole("button"),
+		).toHaveCount(1);
+		await expect(page.getByTestId("portal-talk-next-button")).toBeVisible();
 		await shot("talk-card-1");
 		await page.getByTestId("portal-talk-check-receipt-button").click();
 		await expect(page.getByTestId("portal-lens-verify")).toHaveAttribute(

@@ -1,7 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { Plural, Trans } from "@lingui/react/macro";
 import {
-	ActionIcon,
 	Box,
 	Button,
 	Group,
@@ -40,6 +39,7 @@ import { errorCode, readApiError } from "@/lib/errors/read";
 import { testId } from "@/lib/testUtils";
 import { AiUnavailableText, isAiUnavailableError } from "../AiUnavailable";
 import type { AudioOutletContext } from "../conversation/audio/outletContext";
+import { DeckRail } from "../frame/DeckRail";
 import { StageScroll } from "../frame/PortalFrame";
 import {
 	receiptQueryKey,
@@ -72,7 +72,6 @@ import {
 	canUndo,
 	deckReducer,
 	initialDeck,
-	type PipState,
 	railOf,
 	reviseAllowed,
 	rewritingIds,
@@ -136,15 +135,6 @@ const sessionFlag = {
 			sessionStorage.setItem(key, "1");
 		} catch {}
 	},
-};
-
-const PIP_CLASS: Record<PipState, string> = {
-	approved: "bg-[var(--app-success)]",
-	current: "bg-[var(--app-action)]",
-	dropped: "bg-[var(--app-muted)]",
-	pending: "bg-[var(--app-rule-color)]",
-	rewriting: "bg-[var(--app-action-tint)]",
-	skipped: "bg-[var(--app-muted)] opacity-40",
 };
 
 /** One screen at a time, faded in; no motion when the participant asks for less. */
@@ -857,51 +847,35 @@ export const ReceiptDeck = () => {
 	return (
 		<>
 			{rail && (
-				<Box
-					px="md"
-					py="xs"
-					className="grid flex-none grid-cols-[auto_1fr_auto] items-center gap-x-3 border-b"
-					style={{ borderColor: "var(--app-rule-color)" }}
-					{...testId("portal-receipt-rail")}
-				>
-					<ActionIcon
-						variant="default"
-						aria-label={t({
+				<DeckRail
+					back={{
+						disabled: !undoable,
+						icon: <ArrowCounterClockwiseIcon size={20} weight="light" />,
+						label: t({
 							id: "participant.receipt.action.undo",
 							message: "Undo",
-						})}
-						disabled={!undoable}
-						onClick={onUndo}
-						{...testId("portal-receipt-undo-button")}
-					>
-						<ArrowCounterClockwiseIcon size={20} weight="light" />
-					</ActionIcon>
-					<Group gap={4} wrap="nowrap" aria-hidden>
-						{rail.pips.map((pip) => (
-							<Box
-								key={pip.id}
-								className={`h-1 flex-1 ${PIP_CLASS[pip.state]}`}
-								data-state={pip.state}
-							/>
-						))}
-					</Group>
-					<Text
-						size="sm"
-						c="dimmed"
-						className="whitespace-nowrap"
-						{...testId("portal-receipt-count")}
-					>
+						}),
+						onClick: onUndo,
+					}}
+					pips={rail.pips}
+					count={
 						<Trans id="participant.receipt.rail.count">
 							{rail.checked} of {rail.total} checked
 						</Trans>
-					</Text>
+					}
+					name={{
+						back: "portal-receipt-undo-button",
+						count: "portal-receipt-count",
+						rail: "portal-receipt-rail",
+					}}
+				>
 					{/* A second line only while there is something to say or Finish to offer. */}
 					<Group
 						gap="sm"
 						justify="space-between"
 						wrap="nowrap"
 						align="center"
-						className={`col-span-2 col-start-2 ${rail.status || finishLink ? "mt-1" : ""}`}
+						className={rail.status || finishLink ? "mt-1" : undefined}
 					>
 						<Text
 							size="sm"
@@ -930,7 +904,7 @@ export const ReceiptDeck = () => {
 							</Button>
 						)}
 					</Group>
-				</Box>
+				</DeckRail>
 			)}
 			<StageScroll>
 				<Box

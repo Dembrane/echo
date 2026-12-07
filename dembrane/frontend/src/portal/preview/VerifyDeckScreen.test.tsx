@@ -283,6 +283,18 @@ it("shows Talk › Verify, opens on the host's first card, and leads to the rece
 		"Please record your response",
 	);
 	expect(screen.queryByTestId("portal-talk-good-button")).toBeNull();
+	// The Dock's pill leads on; Check receipt stays one tap away beside it.
+	expect(screen.getByTestId("portal-talk-next-button").textContent).toBe(
+		"Next question",
+	);
+	expect(
+		screen.getByTestId("portal-talk-rail").querySelectorAll("button"),
+	).toHaveLength(1);
+	fireEvent.click(screen.getByTestId("portal-talk-next-button"));
+	expect(screen.getByTestId("portal-talk-question").textContent).toBe(
+		"What works well?",
+	);
+	fireEvent.click(screen.getByTestId("portal-talk-previous-button"));
 
 	fireEvent.click(screen.getByTestId("portal-talk-check-receipt-button"));
 	expect(await screen.findByTestId("landed-verify")).toBeTruthy();
