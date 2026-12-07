@@ -156,18 +156,22 @@ Once Microsoft sign-in is set up, the end of the "Sign-in" page has "Remove or t
 
 - "Stop requiring Microsoft", while it is required.
 - "Remove backup", while it is required and the backup for owners is on.
-- "Remove" for your domain, when only one is verified. With more, each domain has its own
-  "Remove" under "Email domains".
+- "Remove" for each verified domain while it is required. While it is not, only the last
+  verified domain is here, and the others have "Remove" under "Email domains".
 - "Remove connection".
 
 While Microsoft is required, each of these:
 
 - shows who it affects;
-- asks you to type your domain, or your organisation's name when several domains are verified;
+- asks you to type the domain you are removing; for the others your verified domain, or your
+  organisation's name when several are verified;
 - needs a login from the last 10 minutes, and otherwise offers "Log in again";
 - sends every owner an email and a notice in their inbox.
 
 While it is not required, removing a domain or the connection asks you to confirm once.
+
+Adding a domain while Microsoft is required also asks you to confirm once: when its DNS record
+is found, people on it are logged out and can only log in with Microsoft.
 
 Removing the connection means each domain needs verifying again, with a new DNS record.
 

@@ -164,18 +164,24 @@ Is inloggen met Microsoft ingesteld, dan staat onderaan de pagina "Inloggen" het
 
 - "Verplichting stoppen", zolang het verplicht is.
 - "Vangnet verwijderen", zolang het verplicht is en het vangnet voor eigenaren aanstaat.
-- "Verwijderen" bij je domein, als er maar één geverifieerd is. Zijn het er meer, dan heeft elk
-  domein zijn eigen "Verwijderen" onder "E-maildomeinen".
+- "Verwijderen" bij elk geverifieerd domein, zolang het verplicht is. Is het niet verplicht, dan
+  staat alleen het laatste geverifieerde domein hier en hebben de andere "Verwijderen" onder
+  "E-maildomeinen".
 - "Koppeling verwijderen".
 
 Zolang Microsoft verplicht is, geldt voor elk hiervan:
 
 - je ziet voor wie het gevolgen heeft;
-- je typt je domein, of de naam van je organisatie als er meer domeinen geverifieerd zijn;
+- je typt het domein dat je verwijdert; bij de andere je geverifieerde domein, of de naam van
+  je organisatie als er meer geverifieerd zijn;
 - je moet in de afgelopen 10 minuten zijn ingelogd, anders kies je "Opnieuw inloggen";
 - alle eigenaren krijgen een e-mail en een melding in hun inbox.
 
 Is het niet verplicht, dan bevestig je het verwijderen van een domein of de koppeling één keer.
+
+Ook een domein toevoegen terwijl Microsoft verplicht is, bevestig je één keer: is het DNS-record
+gevonden, dan worden mensen op dat domein uitgelogd en kunnen ze alleen nog met Microsoft
+inloggen.
 
 Na het verwijderen van de koppeling moet je elk domein opnieuw verifiëren, met een nieuw
 DNS-record.

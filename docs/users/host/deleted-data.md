@@ -54,7 +54,9 @@ audio until you delete it too.
 
 An organisation admin sets 0 to 30 days. With 0 nothing can be restored, and items are
 permanently deleted within a day. A change also applies to items that are already deleted: a
-shorter time can end the time to restore of items at once. The page says so before you save.
+shorter time can end the time to restore of items at once. Shortening it shows how many items
+that deletes, asks you to type your organisation's name, needs a login from the last 10 minutes
+and emails every owner.
 
 ## Deletion log and statement
 
