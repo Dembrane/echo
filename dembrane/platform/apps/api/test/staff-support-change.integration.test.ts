@@ -385,4 +385,27 @@ run("staff ask to make changes while support access is on", () => {
       true,
     );
   });
+
+  test("turning support access off also ends an offer made on a ticket", async () => {
+    const join = `/api/v2/admin/workspaces/${ws.workspace}/join-support`;
+    const ticket = newId();
+    await db.insert(schema.support_ticket).values({
+      id: ticket,
+      scope: "workspace",
+      orgId: ws.org,
+      workspaceId: ws.workspace,
+      subject: "Export fails",
+      requesterUserId: people.customer.directusUserId,
+      source: "app",
+      supportAccessUntil: new Date(Date.now() + 3_600_000),
+    });
+    const settings = (on: boolean) =>
+      call(people.customer, "PATCH", `/api/v2/workspaces/${ws.workspace}/settings`, {
+        allow_support_access: on,
+      });
+    expect((await settings(true)).status).toBe(200);
+    expect((await settings(false)).status).toBe(200);
+    expect((await call(people.staff, "POST", join, { ticket_id: ticket })).status).toBe(403);
+    expect((await visit()).data).toMatchObject({ active: false });
+  });
 });

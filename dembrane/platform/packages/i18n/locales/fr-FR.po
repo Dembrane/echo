@@ -1123,6 +1123,10 @@ msgid "audit.action.project.recording_change"
 msgstr ""
 
 #. js-lingui-explicit-id
+msgid "audit.action.project.share_gate_confirm"
+msgstr ""
+
+#. js-lingui-explicit-id
 msgid "audit.action.project.pin_change"
 msgstr ""
 
@@ -1660,6 +1664,34 @@ msgstr ""
 
 #. js-lingui-explicit-id
 msgid "audit.action.support.help_request"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.ticket_open"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.ticket_reply"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.ticket_note"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.ticket_resolve"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.ticket_update"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.ticket_place"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.access_offer"
 msgstr ""
 
 #. js-lingui-explicit-id

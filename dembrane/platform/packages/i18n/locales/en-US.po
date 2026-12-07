@@ -1128,6 +1128,10 @@ msgid "audit.action.project.recording_change"
 msgstr "Change project recording setup"
 
 #. js-lingui-explicit-id
+msgid "audit.action.project.share_gate_confirm"
+msgstr "Confirm who is hosting a project"
+
+#. js-lingui-explicit-id
 msgid "audit.action.project.pin_change"
 msgstr "Change pinned projects"
 
@@ -1666,6 +1670,34 @@ msgstr "Refuse support access"
 #. js-lingui-explicit-id
 msgid "audit.action.support.help_request"
 msgstr "Ask support for help"
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.ticket_open"
+msgstr "Open support ticket"
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.ticket_reply"
+msgstr "Reply to support ticket"
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.ticket_note"
+msgstr "Add internal note to support ticket"
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.ticket_resolve"
+msgstr "Resolve support ticket"
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.ticket_update"
+msgstr "Change support ticket"
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.ticket_place"
+msgstr "Move support ticket to a workspace"
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.access_offer"
+msgstr "Offer support access on a ticket"
 
 #. js-lingui-explicit-id
 msgid "audit.action.person.data_export"

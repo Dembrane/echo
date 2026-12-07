@@ -15,6 +15,8 @@ const OTHER_ACTIONS = [
   "audit.purge",
   "deletion.destroy",
   "sso.test",
+  "support.access_offer",
+  "support.ticket_note",
   "agent.whoami",
   "agent.find_projects",
   "agent.get_project",

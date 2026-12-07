@@ -1123,6 +1123,10 @@ msgid "audit.action.project.recording_change"
 msgstr "Opname-instellingen van project wijzigen"
 
 #. js-lingui-explicit-id
+msgid "audit.action.project.share_gate_confirm"
+msgstr "Bevestigen wie een project organiseert"
+
+#. js-lingui-explicit-id
 msgid "audit.action.project.pin_change"
 msgstr "Vastgepinde projecten wijzigen"
 
@@ -1661,6 +1665,34 @@ msgstr "Supporttoegang weigeren"
 #. js-lingui-explicit-id
 msgid "audit.action.support.help_request"
 msgstr "Support om hulp vragen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.ticket_open"
+msgstr "Supportticket openen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.ticket_reply"
+msgstr "Op supportticket reageren"
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.ticket_note"
+msgstr "Interne notitie bij supportticket zetten"
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.ticket_resolve"
+msgstr "Supportticket afhandelen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.ticket_update"
+msgstr "Supportticket wijzigen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.ticket_place"
+msgstr "Supportticket aan een werkruimte koppelen"
+
+#. js-lingui-explicit-id
+msgid "audit.action.support.access_offer"
+msgstr "Supporttoegang aanbieden bij een ticket"
 
 #. js-lingui-explicit-id
 msgid "audit.action.person.data_export"

@@ -885,6 +885,81 @@ run("the organisation audit trail, through the whole API", () => {
     expect(only(removed.entries)).toMatchObject({ action: "role.delete", object_id: id });
   });
 
+  test("a support ticket is in the trail of the organisation it is about, staff's side as staff", async () => {
+    const nowIso = new Date().toISOString();
+    const role = newId();
+    await sql`insert into directus_roles (id, name) values (${role}, 'Administrator')`;
+    const email = "sam@dembrane.example";
+    const u = await database.db.transaction((tx) =>
+      ensureUser(tx, {
+        email,
+        name: "Sam Support",
+        passwordHash: null,
+        nowIso,
+        directusRoleId: role,
+      }),
+    );
+    const staff = { userId: u.userId, appUserId: u.appUserId, email, token: "" };
+    staff.token = newId();
+    await sql`insert into auth_session (id, token, user_id, expires_at, created_at, updated_at)
+      values (${newId()}, ${staff.token}, ${u.userId}, now() + interval '1 day', now(), now())`;
+
+    // A form, as the screen sends one with pictures: its workspace is not in a JSON body.
+    const form = new FormData();
+    for (const [k, v] of Object.entries({
+      id: newId(),
+      workspace_id: harbour.workspace,
+      kind: "request",
+      subject: "PRIVATE-SUBJECT",
+      body: "PRIVATE-BODY",
+      offer_access: "true",
+    }))
+      form.set(k, v);
+    const [before] = await sql`select coalesce(max(seq), 0)::int as seq from audit_event`;
+    const raised = await app.request("/api/v2/support/tickets", {
+      method: "POST",
+      headers: { origin: DASHBOARD, authorization: `Bearer ${people.owner.token}` },
+      body: form,
+    });
+    expect(raised.status).toBe(201);
+    const ticket = ((await raised.json()) as { id: string }).id;
+    await trail.writer.flush();
+    const offered = (await sql`select * from audit_event
+      where seq > ${before?.seq ?? 0}`) as unknown as Entry[];
+    expect(only(offered)).toMatchObject({
+      action: "support.access_offer",
+      org_id: harbour.org,
+      object_type: "ticket",
+      object_id: ticket,
+      actor_kind: "user",
+    });
+
+    const path = `/api/v2/admin/support/tickets/${ticket}`;
+    for (const [method, url, body, action] of [
+      ["POST", `${path}/messages`, { body: "PRIVATE-REPLY" }, "support.ticket_reply"],
+      ["POST", `${path}/messages`, { body: "PRIVATE-NOTE", note: true }, "support.ticket_note"],
+      ["PATCH", path, { category: "question" }, "support.ticket_update"],
+      ["POST", `${path}/resolve`, {}, "support.ticket_resolve"],
+    ] as const) {
+      const done = await send(method, url, { as: staff, body });
+      expect([action, done.res.status]).toEqual([action, 200]);
+      expect(only(done.entries)).toMatchObject({
+        action,
+        org_id: harbour.org,
+        workspace_id: harbour.workspace,
+        object_type: "ticket",
+        actor_kind: "staff",
+      });
+    }
+
+    const internal = await send("POST", "/api/v2/admin/support/tickets", {
+      as: staff,
+      body: { internal: true, subject: "PRIVATE-SUBJECT", body: "PRIVATE-BODY" },
+    });
+    expect(internal.res.status).toBe(201);
+    expect(internal.entries.map((e) => e.org_id)).toEqual([null]);
+  });
+
   test("what an admin does with deleted data is named; counting a selection is not recorded", async () => {
     const owner = people.owner;
     const ws = `/api/v2/workspaces/${harbour.workspace}/deletion`;

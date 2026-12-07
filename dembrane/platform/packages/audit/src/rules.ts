@@ -25,6 +25,7 @@ export const EXCLUDED_ROUTES: Readonly<Record<string, string>> = {
   "POST /api/agentic/runs/:run_id/stream": "event stream of a run already recorded",
   "DELETE /api/mcp": "stateless protocol housekeeping",
   "POST /api/v2/me/activity": "a sign-in's activity ping",
+  "POST /api/v2/support/places": "names the open pages a new ticket may point at",
   "POST /api/v2/orgs/:org_id/sign-in/lookup": "asks Microsoft which tenant a domain is in",
   "POST /api/v2/orgs/:org_id/sign-in/setup/finish":
     "closes the setup page; sign-in itself does not change",
@@ -58,6 +59,7 @@ export const ACTIONS: Readonly<Record<string, string>> = {
 
   "POST /api/v2/workspaces/:workspace_id/projects": "project.create",
   "PATCH /api/v2/bff/projects/:project_id": "project.update",
+  "POST /api/v2/projects/:project_id/share-gate": "project.share_gate_confirm",
   "PATCH /api/v2/agent/projects/:id": "project.update",
   "DELETE /api/projects/:project_id": "project.delete",
   "POST /api/projects/:project_id/clone": "project.clone",
@@ -163,6 +165,15 @@ export const ACTIONS: Readonly<Record<string, string>> = {
     "support.access_approve",
   "POST /api/v2/workspaces/:workspace_id/support-access/requests/:request_id/deny":
     "support.access_deny",
+  // Support tickets, the customer's and dembrane's side of one thread.
+  "POST /api/v2/support/tickets": "support.ticket_open",
+  "POST /api/v2/support/tickets/:id/messages": "support.ticket_reply",
+  "POST /api/v2/support/tickets/:id/resolve": "support.ticket_resolve",
+  "POST /api/v2/admin/support/tickets": "support.ticket_open",
+  "POST /api/v2/admin/support/tickets/:id/messages": "support.ticket_reply",
+  "POST /api/v2/admin/support/tickets/:id/resolve": "support.ticket_resolve",
+  "PATCH /api/v2/admin/support/tickets/:id": "support.ticket_update",
+  "POST /api/v2/admin/support/tickets/:id/place": "support.ticket_place",
   "POST /api/v2/admin/workspaces/:workspace_id/change-admin": "member.role_change",
   "POST /api/v2/admin/people/export": "person.data_export",
   "POST /api/v2/admin/people/erase": "person.erase",
@@ -663,6 +674,8 @@ export const PERSONAL_ROUTES: ReadonlySet<string> = new Set([
 
 /** Successful creations whose new object's id is read from the response. */
 export const CREATES: Readonly<Record<string, string>> = {
+  "POST /api/v2/support/tickets": "ticket",
+  "POST /api/v2/admin/support/tickets": "ticket",
   "POST /api/participant/projects/:project_id/conversations/initiate": "conversation",
   "POST /api/v2/workspaces/:workspace_id/projects": "project",
   "POST /api/projects/:project_id/clone": "project",
@@ -684,6 +697,9 @@ export const CREATES: Readonly<Record<string, string>> = {
  * added to any other request cannot move its entry to another organisation's trail.
  */
 export const ROUTE_REFS: Readonly<Record<string, readonly string[]>> = {
+  "POST /api/v2/support/tickets": ["workspace_id"],
+  "POST /api/v2/admin/support/tickets": ["workspace_id"],
+  "POST /api/v2/admin/support/tickets/:id/place": ["workspace_id"],
   "POST /api/v2/bff/chats": ["project_id"],
   "POST /api/v2/bff/chat-messages": ["project_chat_id"],
   "POST /api/v2/bff/tags": ["project_id"],

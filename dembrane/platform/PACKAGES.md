@@ -26,7 +26,7 @@ Most namespaces use core, observability, db, http, access, queue, ratelimit, leg
 - **popcorn** (in 4, out 15): Popcorn: one live deck per project, refreshed on a tick, with demos and translations. Used by accounts, present, api, worker. Uses analysis, projects, analytics, config, realtime and 1 more.
 - **accounts** (in 4, out 18): Customer accounts as sales runs them: offers, contracts, signing, demos, check-ins. Used by destruction, api, migrate, worker. Uses support, popcorn, account, webhooks, auth and 6 more.
 - **tenancy** (in 3, out 18): Orgs and workspaces: members, settings, access requests, support access, project shares. Used by account, api, worker. Uses samples, billing, projects, auth, audit and 4 more.
-- **support** (in 3, out 11): Support tickets: lifecycle rules, visibility and notices. Used by accounts, api, worker. Uses account, notifications, storage, i18n.
+- **support** (in 3, out 12): Support tickets: lifecycle rules, visibility and notices. Used by accounts, api, worker. Uses account, notifications, audit, storage, i18n.
 - **map** (in 3, out 12): Argument maps: saved maps, the graph, generation, titles and fact-checks. Used by present, api, worker. Uses analysis, realtime, llm.
 - **chats** (in 2, out 10): Chat with a project's conversations (the v1 chats and the chat BFF). Used by agentic, api. Uses analytics, llm.
 - **agentic** (in 2, out 16): The assistant: agent runs, their event streams, memory, and its own canvas tools. Used by api, worker. Uses chats, conversations, notifications, projects, analytics and 3 more.
@@ -60,7 +60,7 @@ Most namespaces use core, observability, db, http, access, queue, ratelimit, leg
 - **storage** (in 11, out 0): Object storage (S3 or local disk) and presigned uploads. Used by account, conversations, accounts, tenancy and 7 more. Uses nothing.
 - **analytics** (in 8, out 1): Product analytics capture (PostHog). Used by conversations, popcorn, accounts, chats and 4 more. Uses observability.
 - **mail** (in 8, out 0): Sending email (SendGrid, or memory in tests). Used by billing, account, accounts, tenancy and 4 more. Uses nothing.
-- **audit** (in 6, out 6): The append-only audit trail: what is recorded, where it belongs, writing, reading and retention. Used by account, tenancy, destruction, agent-access and 2 more. Uses i18n, legacy-shape, queue, db, observability and 1 more.
+- **audit** (in 7, out 6): The append-only audit trail: what is recorded, where it belongs, writing, reading and retention. Used by account, tenancy, support, destruction and 3 more. Uses i18n, legacy-shape, queue, db, observability and 1 more.
 - **auth** (in 5, out 2): Sign-in and sessions (Better Auth) and the identity sync from Directus. Used by account, accounts, tenancy, api and 1 more. Uses db, core.
 - **audio** (in 4, out 0): ffmpeg and ffprobe wrappers, audio formats, and the client for the media app. Used by conversations, api, media, worker. Uses nothing.
 - **transcription** (in 4, out 3): Speech to text with Gemini, plus PII redaction and a fake for tests. Used by conversations, verify, api, worker. Uses prompts, llm, observability.

@@ -495,8 +495,12 @@ export function auditMiddleware(deps: Deps): MiddlewareHandler<Env> {
           named = { type: created, id };
           // The name read before the route ran belongs to the object it acted in.
           called = null;
-          // A new organisation or workspace is where its own creation belongs.
-          if (created === "org" || (created === "workspace" && !places.length)) {
+          // A new organisation or workspace is where its own creation belongs, and so is
+          // a ticket whose workspace the request did not say (a form with pictures).
+          if (
+            created === "org" ||
+            ((created === "workspace" || created === "ticket") && !places.length)
+          ) {
             const r = await trail.resolve({ kind: created, id });
             if (r && r !== "personal") places = [...r];
           }

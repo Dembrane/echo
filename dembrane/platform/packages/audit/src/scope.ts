@@ -30,6 +30,7 @@ export const KINDS = [
   "grant",
   "prompt_template",
   "methodology",
+  "ticket",
 ] as const;
 
 export type Kind = (typeof KINDS)[number];
@@ -78,6 +79,7 @@ export function paramKind(pattern: string, param: string): Kind | null {
     if (pattern.startsWith("/api/v2/agent/projects/")) return "project";
     if (pattern.startsWith("/api/v2/agent/conversations/")) return "conversation";
     if (pattern.startsWith("/api/v2/agent-access/grants/")) return "grant";
+    if (/^\/api\/v2\/(admin\/)?support\/tickets\//.test(pattern)) return "ticket";
     return null;
   }
   return PARAM_KINDS[param] ?? null;
@@ -242,6 +244,13 @@ function query(kind: Kind, id: string): SQL | null {
       return viaEither(sql`agent_insight`, id);
     case "memory":
       return viaEither(sql`agent_memory`, id);
+    // An internal ticket, or one not placed yet, is no organisation's.
+    case "ticket":
+      return sql`
+        select case when t.kind <> 'internal' then coalesce(w.org_id, t.org_id)::text end as org_id,
+          w.id::text as workspace_id, null as project_id
+        from support_ticket t left join workspace w on w.id = t.workspace_id
+        where t.id = ${id}::uuid`;
     case "billing_account":
       return sql`select coalesce(b.org_id, w.org_id)::text as org_id,
           b.workspace_id::text as workspace_id, null as project_id

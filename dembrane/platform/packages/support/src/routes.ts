@@ -5,6 +5,7 @@ import {
   requireStaff,
   type StaffAudit,
 } from "@dembrane/access";
+import { noteAction } from "@dembrane/audit";
 import { BadRequestError, ForbiddenError, NotFoundError, StatusError } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
 import { type Ctx, type Env, requireUser } from "@dembrane/http";
@@ -363,6 +364,8 @@ export function supportRoutes(d: SupportDeps) {
       log: c.get("logger"),
       notices: d.replyEmail,
     });
+    // Letting dembrane's staff into the workspace is what an organisation looks for.
+    if (b.offer_access && t.supportAccessUntil) noteAction("support.access_offer");
     return c.json(await customerView(d.db, await viewerFacts(d.db, who), t), 201);
   });
   app.post("/api/v2/feedback/reports", messageSize, async (c) => {
@@ -563,6 +566,7 @@ export function supportRoutes(d: SupportDeps) {
       { ...b, now, attach: attach(c, images) },
       d.replyEmail,
     );
+    if (b.note) noteAction("support.ticket_note");
     if (!full) return c.json(pointer(t));
     return c.json(await staffView(d.db, d.access, who, t, c.get("logger")));
   });
