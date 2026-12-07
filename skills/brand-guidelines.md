@@ -93,7 +93,8 @@ Guard each action by what a slip costs. Guarding more than this trains people to
 
 - Everyday (save, rename, add): no confirmation; the result shows where the click happened.
 - Weighty (remove a member, delete a role, delete with a restore window): one dialog naming what happens and to whom; the button repeats the verb.
-- Risky (stop requiring Microsoft sign-in, remove a connection or its last domain, remove the owners' backup, delete permanently, shorten audit retention): its own section at the end of the page, a dialog naming who is affected, typing the name or domain, signing in again after 10 minutes, a red button, an audit entry, and an email to every owner.
+- Risky (stop requiring Microsoft sign-in; while it is required, remove the connection or any verified domain, or change the tenant or app; remove the owners' backup; turn off or lengthen the session timeout; delete permanently; shorten audit retention or the time to restore): its own section at the end of the page, a dialog naming who is affected, typing the name or domain, signing in again after 10 minutes, a red button, an audit entry, and an email to every owner. A control on one item or one value keeps its place and its dialog carries the guard.
+- The guard is enforced by the server on every route to the same outcome, including support's, which needs a fresh sign-in too and never an API key.
 
 ## Working with named people
 
