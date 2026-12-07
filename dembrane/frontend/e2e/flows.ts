@@ -158,7 +158,6 @@ export const flows: Record<string, Flow> = {
 	"/projects/new": REDIRECT,
 	"/register": { auth: false },
 	"/release-notes": {},
-	"/setup/:token": TOKEN("Microsoft sign-in setup link"),
 	"/request-password-reset": { auth: false },
 	"/settings": {},
 	"/settings/:section": {
@@ -167,6 +166,7 @@ export const flows: Record<string, Flow> = {
 	"/settings/agents/authorize": {
 		skip: "an OAuth consent step: needs a pending agent authorisation request",
 	},
+	"/setup/:token": TOKEN("Microsoft sign-in setup link"),
 	"/verify-email": TOKEN("email-verification"),
 
 	"/w/:workspaceId": REDIRECT,
