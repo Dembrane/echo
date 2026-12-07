@@ -12,13 +12,15 @@ e-maildomeinen.
 
 Je hebt twee dingen nodig:
 
-- Iemand die een app kan registreren in je Microsoft Entra-tenant en een record kan toevoegen
-  aan de DNS van je domein.
+- Iemand die een app kan registreren in Microsoft Entra, en iemand die een DNS-record kan
+  toevoegen voor je e-maildomein.
 - De rol van eigenaar of beheerder van je organisatie in dembrane.
 
 ## Wat dembrane leest en wat het bewaart
 
-dembrane vraagt Microsoft wie er inlogt, en niets anders.
+Als iemand inlogt, vraagt dembrane Microsoft wie dat is, en niets anders. Tijdens het
+instellen vraagt het Microsoft ook bij welke tenant je domein hoort, en controleert het of je
+client-id en geheim werken.
 
 - Het vraagt de scopes `openid`, `profile` en `email`.
 - Het leest deze claims uit het ID-token: `oid`, `tid`, `email`, `preferred_username`, `name`
@@ -34,10 +36,45 @@ tenant-id en object-ID die het Microsoft-account aanwijst.
 `preferred_username` wordt alleen gebruikt als het token geen claim `email` heeft en de
 gebruikersnaam een adres op een van je geverifieerde domeinen is.
 
-## 1. Registreer een app in Microsoft Entra
+## Instellen
 
 Open in dembrane de instellingen van je organisatie, kies "Beveiliging en privacy" en open
-"Inloggen" in het menu. Kopieer onder "Inloggen met Microsoft" de "Omleidings-URI".
+"Inloggen" in het menu. Kies "Inloggen met Microsoft instellen". Het instellen heeft een eigen
+pagina met vier stappen. Je kunt weggaan en terugkomen met "Verder met instellen".
+
+"Instellen stoppen" verwijdert het domein en de app-gegevens die je invulde, en beëindigt een
+instellingslink.
+
+## 1. E-maildomein
+
+1. Vul je domein in, zoals `example.org`, en kies "Domein toevoegen".
+2. dembrane vraagt Microsoft welke tenant bij het domein hoort. Vergelijk die met "Tenant-id"
+   op de pagina "Overzicht" van Microsoft Entra ID en kies nog eens "Domein toevoegen". Heeft
+   Microsoft geen organisatie voor het domein, vul dan zelf de "Map-id (tenant-id)" in.
+3. Voeg het getoonde TXT-record toe aan de DNS van je domein. De naam is `_dembrane.` gevolgd
+   door je domein, en de waarde begint met `dembrane-verification=`.
+
+dembrane zoekt 7 dagen lang elke 15 minuten naar het record en stuurt een melding in je inbox
+als het gevonden is. "DNS-record controleren" kijkt meteen, en start na 7 dagen de controles
+opnieuw. Je kunt ondertussen verder met stap 2.
+
+Een domein hoort in dembrane bij één organisatie. Openbare e-maildiensten kun je niet
+toevoegen. Subdomeinen tellen apart: voeg elk domein toe dat mensen gebruiken.
+
+## 2. App in Microsoft Entra
+
+Je Microsoft Entra-beheerder registreert een app voor dembrane. De gegevens komen op twee
+manieren in dembrane:
+
+- "Instellingslink maken": stuur de link naar je Entra-beheerder. Die heeft geen
+  dembrane-account nodig. De link toont de stappen hieronder, je omleidings-URI en je
+  tenant-id, en vraagt om de client-id, het clientgeheim en de verloopdatum. Hij werkt één
+  keer, 7 dagen lang, en wordt je één keer getoond. Je krijgt een melding als hij gebruikt is.
+  "Link intrekken" beëindigt hem.
+- "Zelf de gegevens invullen": registreer de app, vul daarna de "Toepassings-id (client-id)",
+  de "Waarde van het clientgeheim" en de "Verloopdatum van het geheim" in en kies "Opslaan".
+
+Bij het opslaan controleert dembrane de client-id en het geheim bij Microsoft.
 
 In het Microsoft Entra-beheercentrum:
 
@@ -47,7 +84,8 @@ In het Microsoft Entra-beheercentrum:
    tenant).
 4. Kies onder "Omleidings-URI" het platform "Web" en plak de omleidings-URI uit dembrane. Kies
    "Registreren".
-5. Kopieer op "Overzicht" de "Toepassings-id (client-id)" en de "Map-id (tenant-id)".
+5. Controleer op "Overzicht" dat de "Map-id (tenant-id)" overeenkomt met die van stap 1, en
+   kopieer de "Toepassings-id (client-id)".
 6. Open "Certificaten en geheimen", kies "Nieuw clientgeheim", kies hoe lang het geldig is en
    kopieer meteen de "Waarde". Microsoft toont die één keer. De "Geheime id" is niet de waarde.
 7. Open "Tokenconfiguratie", kies "Optionele claim toevoegen", tokentype "Id", en voeg `email`
@@ -68,32 +106,20 @@ groepen". Alle anderen weigert Microsoft.
 Tweestapsverificatie gebeurt in Microsoft, volgens jullie eigen beleid. dembrane vraagt na het
 inloggen met Microsoft niet om een eigen tweestapscode.
 
-## 2. Koppel het in dembrane
+## 3. Zelf testen
 
-1. Vul op de pagina "Inloggen" de "Map-id (tenant-id)", de "Toepassings-id (client-id)",
-   de "Waarde van het clientgeheim" en de "Verloopdatum van het geheim" in. Kies "Opslaan".
-2. Vul onder "E-maildomeinen" je domein in, zoals `example.org`, en kies "Domein toevoegen".
-3. Voeg het getoonde TXT-record toe aan de DNS van je domein. De naam is `_dembrane.` gevolgd
-   door je domein, en de waarde begint met `dembrane-verification=`. Kies "DNS-record
-   controleren". Een DNS-wijziging kan tot een uur duren.
-4. Kies "Inloggen testen" en log bij Microsoft in met een account waarvan het e-mailadres op
-   een geverifieerd domein staat. De test verandert geen account en je blijft ingelogd zoals je
-   was.
+Kies "Inloggen testen" en log bij Microsoft in met een account waarvan het e-mailadres op een
+geverifieerd domein staat. De test verandert geen account en je blijft ingelogd zoals je was.
 
-Een domein hoort in dembrane bij één organisatie. Openbare e-maildiensten kun je niet
-toevoegen. Subdomeinen tellen apart: voeg elk domein toe dat mensen gebruiken.
+## 4. Verplicht maken (optioneel)
 
-## Wie kan inloggen
+Kies "Inloggen met Microsoft verplichten", of "Afronden zonder verplichten" om mensen op je
+domein Microsoft naast hun wachtwoord te laten gebruiken. Verplichten kan later ook op de
+pagina "Inloggen", waar je ook meer domeinen toevoegt.
 
-Inloggen met Microsoft werkt voor iemand die al een dembrane-account met hetzelfde e-mailadres
-heeft, of een openstaande uitnodiging. Het maakt voor niemand anders een account en voegt
-niemand vanzelf toe aan je organisatie: nodig mensen uit zoals je gewend bent.
-
-## 3. Inloggen met Microsoft verplichten (optioneel)
-
-Kies "Inloggen met Microsoft verplichten". Dat kan zodra een domein geverifieerd is en je eigen
-test is geslaagd sinds de laatste wijziging van de koppeling. dembrane laat eerst zien om
-hoeveel accounts het gaat, ook accounts die niet in je organisatie zitten.
+Verplichten kan zodra een domein geverifieerd is en je eigen test is geslaagd sinds de laatste
+wijziging van de koppeling. dembrane laat eerst zien om hoeveel accounts het gaat, ook accounts
+die niet in je organisatie zitten.
 
 Vanaf dan, voor elk adres op je geverifieerde domeinen:
 
@@ -122,9 +148,37 @@ Zorg dat minstens één eigenaar tweestapsverificatie aan heeft voordat je Micro
 Zet je het vangnet uit en werkt de Microsoft-instelling niet meer, dan kan alleen
 dembrane support de verplichting voor je uitzetten.
 
-Alle eigenaren krijgen in dembrane een melding als de verplichting of het vangnet wordt
-uitgezet. Een eigenaar die tweestapsverificatie uitzet of geen eigenaar meer is, wordt
-uitgelogd uit sessies met een wachtwoord, en de gekoppelde agents verliezen hun toegang.
+Een eigenaar die tweestapsverificatie uitzet of geen eigenaar meer is, wordt uitgelogd uit
+sessies met een wachtwoord, en de gekoppelde agents verliezen hun toegang.
+
+## Wie kan inloggen
+
+Inloggen met Microsoft werkt voor iemand die al een dembrane-account met hetzelfde e-mailadres
+heeft, of een openstaande uitnodiging. Het maakt voor niemand anders een account en voegt
+niemand vanzelf toe aan je organisatie: nodig mensen uit zoals je gewend bent.
+
+## Verwijderen of uitzetten
+
+Is inloggen met Microsoft ingesteld, dan staat onderaan de pagina "Inloggen" het deel
+"Verwijderen of uitzetten":
+
+- "Verplichting stoppen", zolang het verplicht is.
+- "Vangnet verwijderen", zolang het verplicht is en het vangnet voor eigenaren aanstaat.
+- "Verwijderen" bij je domein, als er maar één geverifieerd is. Zijn het er meer, dan heeft elk
+  domein zijn eigen "Verwijderen" onder "E-maildomeinen".
+- "Koppeling verwijderen".
+
+Zolang Microsoft verplicht is, geldt voor elk hiervan:
+
+- je ziet voor wie het gevolgen heeft;
+- je typt je domein, of de naam van je organisatie als er meer domeinen geverifieerd zijn;
+- je moet in de afgelopen 10 minuten zijn ingelogd, anders kies je "Opnieuw inloggen";
+- alle eigenaren krijgen een e-mail en een melding in hun inbox.
+
+Is het niet verplicht, dan bevestig je het verwijderen van een domein of de koppeling één keer.
+
+Na het verwijderen van de koppeling moet je elk domein opnieuw verifiëren, met een nieuw
+DNS-record.
 
 ## Het clientgeheim verloopt
 
@@ -135,11 +189,13 @@ als het is verlopen.
 
 Vervangen: maak in Microsoft een nieuw geheim, kies in dembrane "Gegevens bewerken", plak de
 nieuwe waarde met de verloopdatum en kies "Opslaan". Test daarna opnieuw. Een verplichting die
-aanstaat, blijft aan.
+aanstaat, blijft aan. Zolang Microsoft verplicht is, moet je voor "Gegevens bewerken" in de
+afgelopen 10 minuten zijn ingelogd.
 
 Verander je de client-id, dan gaat de verplichting uit tot je opnieuw hebt getest. Verander je
-de tenant-id, dan moet je ook elk domein opnieuw verifiëren, met een nieuw DNS-record. Hetzelfde
-geldt als je de koppeling verwijdert.
+de tenant-id, dan moet je ook elk domein opnieuw verifiëren. Zolang Microsoft verplicht is,
+bevestig je het opslaan van zo'n wijziging op dezelfde manier als onder
+[Verwijderen of uitzetten](#verwijderen-of-uitzetten).
 
 Uitloggen bij dembrane logt je niet uit bij Microsoft.
 
