@@ -189,9 +189,12 @@ const Dialog = ({
 		if (stale) void refetch();
 	}, [stale, refetch]);
 
-	// As the server compares them: spaces around the word are nobody's meaning.
+	// As the server compares them: spaces around the word are nobody's meaning, and phones
+	// curl quotes as they are typed.
 	const fold = (text: string) =>
-		domain ? text.trim().toLowerCase() : text.trim();
+		domain
+			? text.trim().toLowerCase()
+			: text.trim().replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
 	const matches = word !== null && fold(typed) === fold(word);
 	// A member, not a bare variable, so the sentence is the one the catalogs already hold.
 	const target = { word };

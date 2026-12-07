@@ -550,6 +550,18 @@ run("the guard on risky actions", () => {
     expect((await put(` ${ORG}  `)).status).toBe(200);
   });
 
+  test.each([
+    ["'s-Hertogenbosch “Zuid”", '’s-Hertogenbosch "Zuid"'],
+    ["’s-Hertogenbosch ‘Zuid’", "'s-Hertogenbosch 'Zuid'"],
+    ['Wijk "Noord"', "Wijk “Noord”"],
+  ])("a name saved as %s is confirmed by typing %s", async (name, confirm) => {
+    await connect({ enforced: true, domains: [DOMAIN, "later.example"] });
+    await sql`update org set name = ${name} where id = ${orgId}`;
+    const res = await send("PUT", `${base}/enforce`, { enforced: false, confirm });
+    await sql`update org set name = ${ORG} where id = ${orgId}`;
+    expect(res.status).toBe(200);
+  });
+
   test("stop and another tenant are refused while Microsoft is required", async () => {
     await connect({ enforced: true });
     const before = await state();

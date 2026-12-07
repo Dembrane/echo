@@ -53,7 +53,13 @@ afterEach(() => {
 const PAGE = "/o/o1/settings/security";
 const confirmed = vi.fn();
 
-const Page = ({ error }: { error?: unknown }) => {
+const Page = ({
+	error,
+	word = "example.org",
+}: {
+	error?: unknown;
+	word?: string;
+}) => {
 	const risky = useRisky("sign-in:o1");
 	const at = useLocation();
 	return (
@@ -66,7 +72,7 @@ const Page = ({ error }: { error?: unknown }) => {
 				<RiskyDialog
 					risky={risky}
 					title="Stop requiring Microsoft sign-in?"
-					word="example.org"
+					word={word}
 					confirmLabel="Stop requiring Microsoft"
 					onConfirm={confirmed}
 					error={error}
@@ -81,7 +87,11 @@ const Page = ({ error }: { error?: unknown }) => {
 /** The page, for a session as the server reports it. */
 const show = (
 	session: () => { email: string; recent_sign_in: boolean },
-	{ error, at = PAGE }: { error?: unknown; at?: string } = {},
+	{
+		error,
+		at = PAGE,
+		word,
+	}: { error?: unknown; at?: string; word?: string } = {},
 ) => {
 	confirmed.mockClear();
 	vi.stubGlobal(
@@ -101,7 +111,7 @@ const show = (
 			<I18nProvider i18n={i18n}>
 				<MantineProvider>
 					<MemoryRouter initialEntries={[at]}>
-						<Page error={failure} />
+						<Page error={failure} word={word} />
 					</MemoryRouter>
 				</MantineProvider>
 			</I18nProvider>
@@ -142,6 +152,23 @@ describe("the guard dialog", () => {
 		await screen.findByRole("textbox");
 		type("  example.org ");
 		expect(confirmButton().disabled).toBe(false);
+	});
+
+	it.each([
+		["'s-Hertogenbosch", "’s-Hertogenbosch"],
+		["’s-Hertogenbosch", "'s-Hertogenbosch"],
+		["‘s-Hertogenbosch", "’s-Hertogenbosch"],
+		['Wijk "Noord"', "Wijk “Noord”"],
+		["Wijk “Noord”", 'Wijk "Noord"'],
+	])("takes %s typed as %s", async (word, typed) => {
+		show(recent, { word });
+		open();
+		await screen.findByRole("textbox");
+		type(typed);
+		expect(confirmButton().disabled).toBe(false);
+		// The server compares them the same way, so what was typed is what it gets.
+		fireEvent.click(confirmButton());
+		expect(confirmed).toHaveBeenCalledWith(typed);
 	});
 
 	it("asks for a new login first when the last one is old, and goes there", async () => {

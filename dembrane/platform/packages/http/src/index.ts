@@ -37,8 +37,8 @@ export interface RequestSession {
   readonly userAgent: string | null;
   readonly createdAt: Date;
   /**
-   * When an outside provider says the person last proved who they are; the epoch when it did
-   * not say. Null for a sign-in dembrane checked itself.
+   * When the person last proved who they are to an outside provider; the epoch when that is
+   * not known. Null for a sign-in dembrane checked itself.
    */
   readonly authenticatedAt: Date | null;
   readonly lastSeenAt: Date | null;
@@ -109,7 +109,7 @@ export const FRESH_SIGN_IN_MS = 10 * 60_000;
  * Whether the person proved who they are recently enough. A password or emailed code counts
  * from the session's createdAt: only signing in makes a session, and keeping one alive moves
  * its expiry, never createdAt. Microsoft and Google answer from their own session without
- * asking anything, so their sign-ins count from the time they say the person last did.
+ * asking anything, so their sign-ins count from the time the callback could vouch for.
  */
 export function signedInRecently(
   session: Pick<RequestSession, "createdAt" | "authenticatedAt">,
@@ -123,6 +123,9 @@ export type RiskGuard = (word: string, as?: "domain") => void;
 
 /** What the person types to confirm a change to an organisation: its name as pages show it. */
 export const typedName = (org: { id: string; name: string | null }) => org.name?.trim() || org.id;
+
+/** Phones curl quotes as they are typed, in names such as 's-Hertogenbosch. */
+const straightQuotes = (text: string) => text.replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
 
 /**
  * The guard on actions that lower security for everyone or destroy data for good: a person
@@ -145,7 +148,7 @@ export async function riskGuard(c: Ctx, dashboardUrl: string): Promise<RiskGuard
     const session = c.get("session");
     if (!session || !signedInRecently(session)) throw new ForbiddenError("auth.sign_in_again");
     // A domain means the same however it is cased; a name is what was written.
-    const fold = (text: string) => (as === "domain" ? text.toLowerCase() : text);
+    const fold = (text: string) => (as === "domain" ? text.toLowerCase() : straightQuotes(text));
     if (typed === null || fold(typed) !== fold(word.trim()))
       throw new BadRequestError("request.confirmation_mismatch");
   };
