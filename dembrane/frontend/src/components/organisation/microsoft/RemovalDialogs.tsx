@@ -5,8 +5,8 @@ import { ConfirmModal } from "@/components/common/ConfirmModal";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { useImpactNow } from "./useSignIn";
 
-// The one-step confirmations for removals that end no requirement. Where one does, the page
-// asks through the guard instead (RemoveOrTurnOff).
+// The one-step confirmations for removals that free nobody from a requirement. Where one
+// does, the page asks through the guard instead (RemoveOrTurnOff).
 
 interface Confirming {
 	onClose: () => void;
@@ -50,27 +50,20 @@ export const ConfirmRemoveConnection = ({
 	);
 };
 
+/** A domain whose removal lets nobody back to a password: not verified, or nothing required. */
 export const ConfirmRemoveDomain = ({
 	domain,
-	enforced,
 	...confirming
-}: Confirming & { domain: string | null; enforced: boolean }) => {
+}: Confirming & { domain: string | null }) => {
 	const removingName = domain ?? "";
 	return (
 		<ConfirmModal
 			opened={domain !== null}
 			title={t`Remove ${removingName}?`}
 			message={
-				enforced ? (
-					<Trans>
-						People on this domain log in with their password again. Without any
-						verified domain the requirement turns off.
-					</Trans>
-				) : (
-					<Trans>
-						People on this domain can no longer log in with Microsoft.
-					</Trans>
-				)
+				<Trans>
+					People on this domain can no longer log in with Microsoft.
+				</Trans>
 			}
 			confirmLabel={<Trans>Remove</Trans>}
 			confirmColor="red"

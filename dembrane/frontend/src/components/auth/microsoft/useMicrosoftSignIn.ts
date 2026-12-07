@@ -39,6 +39,7 @@ export function useMicrosoftSignIn() {
 		track("login_microsoft_started");
 		try {
 			const url = await startOrgSignIn({
+				...(search.get("again") && { again: true }),
 				callbackURL: loginReturnUrl(search, { sso: "complete" }),
 				email: email.trim(),
 				errorCallbackURL: loginReturnUrl(search),

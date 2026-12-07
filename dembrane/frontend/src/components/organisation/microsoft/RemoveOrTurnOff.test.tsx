@@ -116,7 +116,7 @@ const show = (
 				return json({ email: "ada@example.org", recent_sign_in: true });
 			if (path.endsWith("/auth/get-session"))
 				return json({ session: {}, user: { email: "ada@example.org" } });
-			if (call.path === "/impact")
+			if (call.path.startsWith("/impact"))
 				return json({ accounts, owners_with_backup: 3 });
 			return json(call.method === "GET" ? before : after);
 		}),
@@ -215,6 +215,50 @@ describe("remove or turn off", () => {
 			);
 		},
 	);
+
+	it("holds every verified domain's Remove while required", async () => {
+		show(state({ domains: ["example.org", "second.org"] }));
+		await screen.findByText("Remove or turn off");
+		expect(rows()).toEqual([
+			"Stop requiring Microsoft",
+			"Remove backup",
+			"Remove",
+			"Remove",
+			"Remove connection",
+		]);
+		expect(screen.queryByText("Last verified domain")).toBeNull();
+	});
+
+	it("guards removing one of several domains, by that domain and its accounts", async () => {
+		const calls = show(state({ domains: ["example.org", "second.org"] }));
+		fireEvent.click((await screen.findAllByText("Remove"))[1] as HTMLElement);
+		await waitFor(() =>
+			expect(screen.getByRole("dialog").textContent).toContain(
+				"214 accounts on second.org can use their password or an emailed code again.",
+			),
+		);
+		expect(screen.getByRole("dialog").textContent).not.toContain(
+			"requirement turns off",
+		);
+		expect(calls.some((c) => c.path === "/impact?domain_id=second.org")).toBe(
+			true,
+		);
+		// The domain, however it is cased; never the organisation's name.
+		const typed = await screen.findByRole("textbox");
+		fireEvent.change(typed, { target: { value: "Gemeente Voorbeeldstad" } });
+		expect(
+			(screen.getByTestId("risky-confirm") as HTMLButtonElement).disabled,
+		).toBe(true);
+		fireEvent.change(typed, { target: { value: " Second.ORG " } });
+		fireEvent.click(screen.getByTestId("risky-confirm"));
+		await waitFor(() =>
+			expect(calls.find((c) => c.method !== "GET")).toMatchObject({
+				body: { confirm: " Second.ORG " },
+				method: "POST",
+				path: "/domains/second.org/remove",
+			}),
+		);
+	});
 
 	it("stays away while setting up, which has its own Stop setup", async () => {
 		const calls = show({

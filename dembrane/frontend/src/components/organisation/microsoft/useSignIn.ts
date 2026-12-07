@@ -225,14 +225,24 @@ export const useSetEnforcement = (orgId: string, backTo?: string) =>
 			),
 	);
 
-/** Who a risky change to the connection reaches, read when its dialog opens. */
-export const useImpactNow = (orgId: string, enabled: boolean) =>
+/**
+ * Who a risky change reaches, read when its dialog opens: everyone the connection holds, or
+ * those on one domain.
+ */
+export const useImpactNow = (
+	orgId: string,
+	enabled: boolean,
+	domainId: string | null = null,
+) =>
 	useQuery({
 		enabled,
 		gcTime: 0,
 		meta: { errorToast: false },
-		queryFn: () => apiJson<SignInImpact>(`${base(orgId)}/impact`),
-		queryKey: [...signInKey(orgId), "impact"],
+		queryFn: () =>
+			apiJson<SignInImpact>(
+				`${base(orgId)}/impact${domainId ? `?domain_id=${domainId}` : ""}`,
+			),
+		queryKey: [...signInKey(orgId), "impact", domainId],
 		staleTime: 0,
 	});
 

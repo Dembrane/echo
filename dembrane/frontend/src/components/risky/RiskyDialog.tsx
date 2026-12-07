@@ -46,6 +46,8 @@ export interface RiskyDialogProps {
 	children: ReactNode;
 	/** What the person types: the domain or name the action acts on. */
 	word: string | null;
+	/** The word is a domain, which means the same however it is cased. */
+	domain?: boolean;
 	confirmLabel: ReactNode;
 	onConfirm: (typed: string) => void;
 	pending?: boolean;
@@ -168,6 +170,7 @@ const Dialog = ({
 	title,
 	children,
 	word,
+	domain = false,
 	confirmLabel,
 	onConfirm,
 	pending = false,
@@ -186,7 +189,10 @@ const Dialog = ({
 		if (stale) void refetch();
 	}, [stale, refetch]);
 
-	const matches = word !== null && typed === word;
+	// As the server compares them: spaces around the word are nobody's meaning.
+	const fold = (text: string) =>
+		domain ? text.trim().toLowerCase() : text.trim();
+	const matches = word !== null && fold(typed) === fold(word);
 	// A member, not a bare variable, so the sentence is the one the catalogs already hold.
 	const target = { word };
 

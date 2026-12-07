@@ -47,7 +47,13 @@ const Row = ({
 );
 
 /** What the dialog says for each action, once the counts are in. */
-function words(action: Action, domain: string, impact?: SignInImpact) {
+function words(
+	action: Action,
+	domain: string,
+	/** The domain being removed is the only verified one. */
+	last: boolean,
+	impact?: SignInImpact,
+) {
 	const accounts = impact?.accounts ?? 0;
 	const owners = impact?.owners_with_backup ?? 0;
 	const removingName = domain;
@@ -92,11 +98,19 @@ function words(action: Action, domain: string, impact?: SignInImpact) {
 			return {
 				body: (
 					<Text size="sm">
-						<Plural
-							value={accounts}
-							one="# account on this domain logs in with their password again. Without any verified domain the requirement turns off."
-							other="# accounts on this domain log in with their password again. Without any verified domain the requirement turns off."
-						/>
+						{last ? (
+							<Plural
+								value={accounts}
+								one="# account on this domain logs in with their password again. Without any verified domain the requirement turns off."
+								other="# accounts on this domain log in with their password again. Without any verified domain the requirement turns off."
+							/>
+						) : (
+							<Plural
+								value={accounts}
+								one={`# account on ${removingName} can use their password or an emailed code again.`}
+								other={`# accounts on ${removingName} can use their password or an emailed code again.`}
+							/>
+						)}
 					</Text>
 				),
 				confirm: <Trans>Remove</Trans>,
@@ -121,14 +135,17 @@ function words(action: Action, domain: string, impact?: SignInImpact) {
 
 /**
  * The last section of Sign-in: everything that takes the setup's protection or the setup
- * itself away, apart from the everyday controls. Whatever ends the requirement for everyone
- * waits behind the guard; while nothing is required, a removal is asked once.
+ * itself away, apart from the everyday controls. Whatever lets people the requirement holds
+ * use a password again waits behind the guard; while nothing is required, a removal is
+ * asked once.
  */
 export const RemoveOrTurnOff = ({ orgId }: { orgId: string }) => {
 	const state = useSignInQuery(orgId).data;
 	const risky = useRisky(`sign-in:${orgId}`);
 	const action = (risky.risk?.action ?? null) as Action | null;
-	const impact = useImpactNow(orgId, action !== null);
+	// Which domain is asked about, kept across logging in again.
+	const domainId = action === "domain" ? (risky.risk?.id ?? null) : null;
+	const impact = useImpactNow(orgId, action !== null, domainId);
 	const set = useSetEnforcement(orgId);
 	const removeDomain = useRemoveDomain(orgId);
 	const removeConnection = useRemoveConnection(orgId);
@@ -142,17 +159,21 @@ export const RemoveOrTurnOff = ({ orgId }: { orgId: string }) => {
 		connection && !state?.setup ? (state?.confirm_word ?? null) : null;
 	const verified = state?.domains.filter((d) => d.verified) ?? [];
 	const last = verified.length === 1 ? verified[0] : null;
+	// While Microsoft is required, removing any verified domain frees the people on it, so
+	// each is removed from here; otherwise only the last one is.
+	const removable = connection?.enforced ? verified : last ? [last] : [];
+	const removing = verified.find((d) => d.id === domainId) ?? null;
 	const removed = done === "removed" && !connection;
 	if (!word && !removed) return null;
 
-	const ask = (next: Action) => {
+	const ask = (next: Action, id: string | null = null) => {
 		set.reset();
 		removeDomain.reset();
 		removeConnection.reset();
 		setDone(null);
 		if (!connection?.enforced && (next === "domain" || next === "connection"))
 			setAsking(next);
-		else risky.ask(next);
+		else risky.ask(next, id);
 	};
 	const confirm = (typed: string) => {
 		const close = (said: typeof done) => ({
@@ -165,16 +186,19 @@ export const RemoveOrTurnOff = ({ orgId }: { orgId: string }) => {
 			set.mutate({ confirm: typed, enforced: false }, close("stopped"));
 		else if (action === "backup")
 			set.mutate({ confirm: typed, owners_keep_password: false }, close(null));
-		else if (action === "domain" && last)
-			removeDomain.mutate({ confirm: typed, id: last.id }, close(null));
+		else if (action === "domain" && removing)
+			removeDomain.mutate({ confirm: typed, id: removing.id }, close(null));
 		else if (action === "connection")
 			removeConnection.mutate({ confirm: typed }, close("removed"));
 	};
 	const stopAsking = () => setAsking(null);
 	const failed = removeDomain.error ?? removeConnection.error;
 	// The domain is typed out for its own removal; the rest use the connection's.
-	const typedWord = action === "domain" ? (last?.domain ?? null) : word;
-	const said = action && words(action, typedWord ?? "", impact.data);
+	const typedWord = action === "domain" ? (removing?.domain ?? null) : word;
+	const said =
+		action &&
+		(action !== "domain" || removing) &&
+		words(action, typedWord ?? "", verified.length === 1, impact.data);
 
 	return (
 		<Section
@@ -210,14 +234,19 @@ export const RemoveOrTurnOff = ({ orgId }: { orgId: string }) => {
 							onClick={() => ask("backup")}
 						/>
 					)}
-					{last && (
+					{removable.map((d) => (
 						<Row
-							name={last.domain}
-							note={<Trans>Last verified domain</Trans>}
+							key={d.id}
+							name={d.domain}
+							note={
+								d.id === last?.id ? (
+									<Trans>Last verified domain</Trans>
+								) : undefined
+							}
 							label={<Trans>Remove</Trans>}
-							onClick={() => ask("domain")}
+							onClick={() => ask("domain", d.id)}
 						/>
-					)}
+					))}
 					<Row
 						name={<Trans>Microsoft connection</Trans>}
 						label={<Trans>Remove connection</Trans>}
@@ -228,7 +257,6 @@ export const RemoveOrTurnOff = ({ orgId }: { orgId: string }) => {
 			{!action && failed && <ErrorNotice error={failed} />}
 			<ConfirmRemoveDomain
 				domain={asking === "domain" ? (last?.domain ?? null) : null}
-				enforced={false}
 				onClose={stopAsking}
 				loading={removeDomain.isPending}
 				onConfirm={() => {
@@ -253,6 +281,8 @@ export const RemoveOrTurnOff = ({ orgId }: { orgId: string }) => {
 					risky={risky}
 					title={said.title}
 					word={impact.data ? typedWord : null}
+					// One verified domain stands for the connection; several do not.
+					domain={action === "domain" || verified.length === 1}
 					confirmLabel={said.confirm}
 					onConfirm={confirm}
 					pending={

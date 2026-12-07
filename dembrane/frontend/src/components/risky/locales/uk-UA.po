@@ -13,25 +13,25 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#: src/components/risky/RiskyDialog.tsx:149
-#: src/components/risky/RiskyDialog.tsx:248
+#: src/components/risky/RiskyDialog.tsx:151
+#: src/components/risky/RiskyDialog.tsx:254
 msgid "Cancel"
 msgstr "Скасувати"
 
-#: src/components/risky/RiskyDialog.tsx:157
-#: src/components/risky/RiskyDialog.tsx:252
+#: src/components/risky/RiskyDialog.tsx:159
+#: src/components/risky/RiskyDialog.tsx:258
 msgid "Log in again"
 msgstr "Увійти знову"
 
-#: src/components/risky/RiskyDialog.tsx:100
+#: src/components/risky/RiskyDialog.tsx:102
 msgid "This needs a login from the last 10 minutes."
 msgstr "Для цього потрібно увійти протягом останніх 10 хвилин."
 
 #. placeholder {0}: target.word
-#: src/components/risky/RiskyDialog.tsx:225
+#: src/components/risky/RiskyDialog.tsx:231
 msgid "Type <0>{0}</0> to confirm."
 msgstr "Введіть <0>{0}</0> для підтвердження."
 
-#: src/components/risky/RiskyDialog.tsx:94
+#: src/components/risky/RiskyDialog.tsx:96
 msgid "You logged in as {email}. Log in again as {asked}."
 msgstr "Ви увійшли як {email}. Увійдіть знову як {asked}."

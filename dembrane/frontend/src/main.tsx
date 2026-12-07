@@ -20,7 +20,7 @@ import { errorFilter } from "./lib/errorFilter";
 import { loadMainRouter, participantRouter } from "./Router";
 
 // A setup link's address is a credential, and PostHog would keep it with the visit.
-const IS_SETUP_LINK = /^(\/[a-z]{2}-[A-Z]{2})?\/setup\//.test(
+const IS_SETUP_LINK = /^(\/[a-z]{2}-[A-Z]{2})?\/setup\/?$/.test(
 	window.location.pathname,
 );
 

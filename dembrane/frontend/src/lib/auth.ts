@@ -173,6 +173,8 @@ export async function startOrgSignIn(body: {
 	email?: string;
 	orgId?: string;
 	test?: boolean;
+	/** Logging in again before a risky action: Microsoft asks the person. */
+	again?: boolean;
 	callbackURL: string;
 	errorCallbackURL: string;
 }): Promise<string> {

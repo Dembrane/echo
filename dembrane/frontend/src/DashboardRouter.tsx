@@ -538,10 +538,10 @@ export const mainRouter = createBrowserRouter([
 				path: "onboarding",
 			},
 			{
-				// The Microsoft sign-in setup link — public: its token is what the server
-				// checks, and the person opening it may have no account.
+				// The Microsoft sign-in setup link — public: the token in its fragment is what
+				// the server checks, and the person opening it may have no account.
 				element: <SetupLinkRoute />,
-				path: "setup/:token",
+				path: "setup",
 			},
 			{
 				// Accept invite — public (email link target). Handles logged-out,

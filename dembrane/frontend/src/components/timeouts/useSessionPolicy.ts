@@ -5,6 +5,8 @@ import { ensureOk } from "@/lib/errors/read";
 export interface SessionPolicy {
 	idle_minutes: number | null;
 	absolute_minutes: number | null;
+	/** The organisation's name, typed to lengthen a limit or turn it off. */
+	confirm_word?: string;
 }
 
 const url = (orgId: string) =>
@@ -19,10 +21,11 @@ export const sessionPolicyKey = (orgId: string) => [
 
 export async function savePolicy(
 	orgId: string,
-	policy: SessionPolicy,
+	{ idle_minutes, absolute_minutes }: SessionPolicy,
+	confirm?: string,
 ): Promise<SessionPolicy> {
 	const res = await fetch(url(orgId), {
-		body: JSON.stringify(policy),
+		body: JSON.stringify({ absolute_minutes, confirm, idle_minutes }),
 		credentials: "include",
 		headers: { "Content-Type": "application/json" },
 		method: "PUT",

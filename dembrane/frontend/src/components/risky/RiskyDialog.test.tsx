@@ -124,7 +124,7 @@ describe("the guard dialog", () => {
 		show(recent);
 		open();
 		await screen.findByRole("textbox");
-		for (const wrong of ["", "example", "Example.org", "example.org "]) {
+		for (const wrong of ["", "example", "Example.org", "example .org"]) {
 			type(wrong);
 			expect(confirmButton().disabled).toBe(true);
 		}
@@ -134,6 +134,14 @@ describe("the guard dialog", () => {
 		expect(confirmButton().disabled).toBe(false);
 		fireEvent.click(confirmButton());
 		expect(confirmed).toHaveBeenCalledWith("example.org");
+	});
+
+	it("forgives spaces around the name", async () => {
+		show(recent);
+		open();
+		await screen.findByRole("textbox");
+		type("  example.org ");
+		expect(confirmButton().disabled).toBe(false);
 	});
 
 	it("asks for a new login first when the last one is old, and goes there", async () => {

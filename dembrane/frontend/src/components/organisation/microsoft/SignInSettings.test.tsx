@@ -384,6 +384,59 @@ describe("the Microsoft sign-in settings", () => {
 		expect(screen.getAllByText("Remove")).toHaveLength(2);
 	});
 
+	const addDomain = async (domain: string) => {
+		fireEvent.change(await screen.findByLabelText("Domain"), {
+			target: { value: domain },
+		});
+		fireEvent.click(screen.getByRole("button", { name: "Add domain" }));
+	};
+	const posted = (calls: Call[]) =>
+		calls.filter((c) => c.method === "POST" && c.path === "/domains");
+
+	it("ask once before adding a domain while Microsoft is required", async () => {
+		const calls = show(ready({ enforced: true }), (call) =>
+			call.method === "POST" ? json(200, ready({ enforced: true })) : undefined,
+		);
+		await addDomain("@Second.org");
+		const dialog = await screen.findByRole("dialog");
+		expect(dialog.textContent).toContain("Add second.org?");
+		expect(dialog.textContent).toContain(
+			"Once its DNS record is found, people on second.org are logged out and can only log in with Microsoft.",
+		);
+		expect(screen.queryByTestId("risky-typed")).toBeNull();
+		expect(posted(calls)).toEqual([]);
+		fireEvent.click(screen.getByTestId("sso-add-domain-confirm"));
+		await waitFor(() =>
+			expect(posted(calls)).toMatchObject([
+				{ body: { domain: "@Second.org" } },
+			]),
+		);
+	});
+
+	it("add a domain in one step while nothing is required", async () => {
+		const calls = show(ready(), (call) =>
+			call.method === "POST" ? json(200, ready()) : undefined,
+		);
+		await addDomain("second.org");
+		await waitFor(() => expect(posted(calls)).toHaveLength(1));
+		expect(screen.queryByRole("dialog")).toBeNull();
+	});
+
+	it("leave removing a verified domain to the end of the page while required", async () => {
+		show({
+			...ready({ enforced: true }),
+			confirm_word: "Gemeente Voorbeeldstad",
+			domains: [
+				domain({ verified: true }),
+				domain({ domain: "second.org", id: "d2", verified: true }),
+				domain({ domain: "third.org", id: "d3" }),
+			],
+		});
+		const listed = await screen.findByTestId("sso-domain-second.org");
+		expect(within(listed).queryByText("Remove")).toBeNull();
+		within(screen.getByTestId("sso-domain-third.org")).getByText("Remove");
+	});
+
 	it("warn that a new tenant ID turns the requirement off", async () => {
 		show(ready());
 		fireEvent.click(await screen.findByText("Edit details"));

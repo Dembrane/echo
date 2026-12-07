@@ -29,6 +29,7 @@ const api = vi.hoisted(() => ({
 	bulkPreview: vi.fn(),
 	deletedWorkspaces: vi.fn(),
 	destroy: vi.fn(),
+	gracePreview: vi.fn(),
 	notices: vi.fn(),
 	orgSettings: vi.fn(),
 	recentlyDeleted: vi.fn(),
@@ -235,21 +236,82 @@ describe("the reports tick box", () => {
 });
 
 describe("the undo window", () => {
-	it("says before saving that a shorter one reaches deleted items", async () => {
+	const field = () =>
+		screen.findByLabelText("Days before a deleted item is deleted permanently");
+	const setTo = async (days: string) => {
+		fireEvent.change(await field(), { target: { value: days } });
+		fireEvent.click(screen.getByRole("button", { name: "Save" }));
+	};
+	const signedIn = () =>
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(
+				async () =>
+					new Response(
+						JSON.stringify({ email: "a@b.nl", recent_sign_in: true }),
+						{ headers: { "Content-Type": "application/json" } },
+					),
+			),
+		);
+	const open = () => {
 		api.orgSettings.mockResolvedValue({ grace_days: 7, mode: "execute" });
-		api.recentlyDeleted.mockResolvedValue({ items: [] });
+		api.setGraceDays.mockResolvedValue({ grace_days: 2, mode: "execute" });
+		signedIn();
 		show(<GraceSetting orgId="o1" />);
-		const field = await screen.findByLabelText(
-			"Days before a deleted item is deleted permanently",
+	};
+	afterEach(() => {
+		sessionStorage.clear();
+		vi.unstubAllGlobals();
+	});
+
+	it.each([
+		[
+			"2",
+			3,
+			"3 deleted items older than 2 days are deleted for good at the next daily run.",
+		],
+		[
+			"1",
+			1,
+			"1 deleted item older than 1 day is deleted for good at the next daily run.",
+		],
+		["0", 5, "5 deleted items are deleted for good at the next daily run."],
+	])(
+		"shortened to %s days, counts what goes and asks for the name",
+		async (days, items, said) => {
+			api.gracePreview.mockResolvedValue({
+				confirm_word: "Gemeente Voorbeeldstad",
+				items,
+			});
+			open();
+			await setTo(days);
+			const typed = await screen.findByRole("textbox", {
+				name: /Gemeente Voorbeeldstad/,
+			});
+			const dialog = screen.getByRole("dialog");
+			expect(dialog.textContent).toContain("Shorten the time to restore?");
+			expect(dialog.textContent).toContain(said);
+			expect(api.setGraceDays).not.toHaveBeenCalled();
+			fireEvent.change(typed, { target: { value: "Gemeente Voorbeeldstad" } });
+			fireEvent.click(screen.getByTestId("risky-confirm"));
+			await waitFor(() =>
+				expect(api.setGraceDays).toHaveBeenCalledWith(
+					"o1",
+					Number(days),
+					"Gemeente Voorbeeldstad",
+				),
+			);
+		},
+	);
+
+	it("lengthens in one step", async () => {
+		open();
+		await setTo("30");
+		await waitFor(() =>
+			expect(api.setGraceDays).toHaveBeenCalledWith("o1", 30, undefined),
 		);
-		expect(screen.queryByRole("alert")).toBeNull();
-		fireEvent.change(field, { target: { value: "2" } });
-		expect(screen.getByRole("alert").textContent).toContain(
-			"Items deleted more than 2 days ago will be deleted permanently within a day.",
-		);
-		fireEvent.change(field, { target: { value: "30" } });
-		expect(screen.queryByRole("alert")).toBeNull();
-		expect(api.setGraceDays).not.toHaveBeenCalled();
+		expect(screen.queryByRole("dialog")).toBeNull();
+		expect(api.gracePreview).not.toHaveBeenCalled();
 	});
 });
 

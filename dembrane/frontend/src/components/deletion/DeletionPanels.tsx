@@ -1,20 +1,23 @@
-import { t } from "@lingui/core/macro";
+import { plural, t } from "@lingui/core/macro";
 import { Plural, Trans } from "@lingui/react/macro";
 import {
-	Alert,
 	Button,
 	Divider,
 	Group,
 	Loader,
 	NumberInput,
 	Radio,
+	Skeleton,
 	Stack,
+	Text,
 } from "@mantine/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Section } from "@/components/common/SectionLayout";
 import { toast } from "@/components/common/Toaster";
 import { notifyError } from "@/components/error/notifyError";
+import { RiskyDialog } from "@/components/risky/RiskyDialog";
+import { useRisky } from "@/components/risky/useRisky";
 import {
 	deletionApi,
 	deletionKey,
@@ -96,41 +99,25 @@ export const WorkspaceDeletionPanel = ({
 	);
 };
 
-/**
- * Said while the shorter window is typed, before it is saved: what is already deleted for
- * longer than that cannot come back.
- */
-const ShorterWindow = ({
-	days,
-	mode,
-}: {
-	days: number;
-	mode: "report" | "execute";
-}) => (
-	<Alert color="red" role="alert">
-		{mode === "execute" ? (
-			days === 0 ? (
-				<Trans>
-					All deleted items will be deleted permanently within a day.
-				</Trans>
-			) : (
-				<Plural
-					value={days}
-					one="Items deleted more than # day ago will be deleted permanently within a day."
-					other="Items deleted more than # days ago will be deleted permanently within a day."
-				/>
-			)
-		) : days === 0 ? (
-			<Trans>Deleted items can no longer be restored.</Trans>
-		) : (
+/** What a shorter time to restore destroys: how many deleted items, older than what. */
+const Destroyed = ({ items, days }: { items: number; days: number }) => {
+	if (days === 0)
+		return (
 			<Plural
-				value={days}
-				one="Items deleted more than # day ago can no longer be restored."
-				other="Items deleted more than # days ago can no longer be restored."
+				value={items}
+				one="# deleted item is deleted for good at the next daily run."
+				other="# deleted items are deleted for good at the next daily run."
 			/>
-		)}
-	</Alert>
-);
+		);
+	const age = plural(days, { one: "# day", other: "# days" });
+	return (
+		<Plural
+			value={items}
+			one={`# deleted item older than ${age} is deleted for good at the next daily run.`}
+			other={`# deleted items older than ${age} are deleted for good at the next daily run.`}
+		/>
+	);
+};
 
 export const GraceSetting = ({ orgId }: { orgId: string }) => {
 	const queryClient = useQueryClient();
@@ -138,23 +125,46 @@ export const GraceSetting = ({ orgId }: { orgId: string }) => {
 		queryFn: () => deletionApi.orgSettings(orgId),
 		queryKey: deletionKey({ orgId }, "settings"),
 	});
+	const risky = useRisky(`grace:${orgId}`);
+	const shortening = risky.risk ? Number(risky.risk.id) : null;
+	const preview = useQuery({
+		enabled: shortening !== null,
+		gcTime: 0,
+		meta: { errorToast: false },
+		queryFn: () => deletionApi.gracePreview(orgId, shortening as number),
+		queryKey: deletionKey({ orgId }, "grace-preview", shortening),
+		staleTime: 0,
+	});
 	const [edited, setEdited] = useState<number | string | null>(null);
-	const value = edited ?? data?.grace_days ?? "";
+	// Back from logging in again, the field still holds what was asked for.
+	const value = edited ?? shortening ?? data?.grace_days ?? "";
 	const valid =
 		typeof value === "number" &&
 		Number.isInteger(value) &&
 		value >= 0 &&
 		value <= 30;
 	const save = useMutation({
-		mutationFn: (days: number) => deletionApi.setGraceDays(orgId, days),
-		onError: (e: Error) => void notifyError(e),
+		// The dialog shows its failure in place; the one-step save toasts it.
+		meta: { errorToast: false },
+		mutationFn: ({ days, confirm }: { days: number; confirm?: string }) =>
+			deletionApi.setGraceDays(orgId, days, confirm),
+		onError: (e: Error, { confirm }) => {
+			if (confirm === undefined) void notifyError(e);
+		},
 		onSuccess: () => {
+			risky.close();
 			toast.success(t`Saved`);
 			setEdited(null);
 			queryClient.invalidateQueries({ queryKey: ["v2", "deletion"] });
 		},
 	});
 	if (!data) return null;
+	const submit = () => {
+		const days = value as number;
+		save.reset();
+		if (days < data.grace_days) risky.ask("shorten", String(days));
+		else save.mutate({ days });
+	};
 	return (
 		<Section title={<Trans>Time to restore</Trans>}>
 			<NumberInput
@@ -170,19 +180,35 @@ export const GraceSetting = ({ orgId }: { orgId: string }) => {
 				onChange={setEdited}
 				styles={{ wrapper: { width: 120 } }}
 			/>
-			{typeof value === "number" && valid && value < data.grace_days && (
-				<ShorterWindow days={value} mode={data.mode} />
-			)}
 			<Group>
 				<Button
 					variant="filled"
 					disabled={!valid || value === data.grace_days}
 					loading={save.isPending}
-					onClick={() => save.mutate(value as number)}
+					onClick={submit}
 				>
 					<Trans>Save</Trans>
 				</Button>
 			</Group>
+			{shortening !== null && (
+				<RiskyDialog
+					risky={risky}
+					title={t`Shorten the time to restore?`}
+					word={preview.data?.confirm_word ?? null}
+					confirmLabel={<Trans>Shorten time to restore</Trans>}
+					onConfirm={(confirm) => save.mutate({ confirm, days: shortening })}
+					pending={save.isPending}
+					error={preview.error ?? save.error}
+				>
+					{preview.data ? (
+						<Text size="sm">
+							<Destroyed items={preview.data.items} days={shortening} />
+						</Text>
+					) : (
+						<Skeleton height={20} />
+					)}
+				</RiskyDialog>
+			)}
 		</Section>
 	);
 };

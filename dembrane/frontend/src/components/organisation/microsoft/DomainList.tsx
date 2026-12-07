@@ -11,6 +11,7 @@ import {
 	Title,
 } from "@mantine/core";
 import { type FormEvent, useState } from "react";
+import { ConfirmModal } from "@/components/common/ConfirmModal";
 import { sectionClasses } from "@/components/common/SectionLayout";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { CopyField } from "./CopyField";
@@ -37,7 +38,7 @@ const DomainRow = ({
 }: {
 	orgId: string;
 	domain: SignInDomain;
-	/** Null for the last verified domain, which is removed at the end of the page. */
+	/** Null for a verified domain that is removed at the end of the page. */
 	onRemove: (() => void) | null;
 }) => {
 	const verify = useVerifyDomain(orgId);
@@ -114,16 +115,27 @@ export const DomainList = ({
 }) => {
 	const [value, setValue] = useState("");
 	const [removing, setRemoving] = useState<SignInDomain | null>(null);
+	const [adding, setAdding] = useState<string | null>(null);
 	const add = useAddDomain(orgId);
 	const remove = useRemoveDomain(orgId);
 	const verified = domains.filter((d) => d.verified);
 	const lastVerified = verified.length === 1 ? verified[0]?.id : null;
 
+	const send = (domain: string) =>
+		add.mutate(domain, {
+			onSettled: () => setAdding(null),
+			onSuccess: () => setValue(""),
+		});
 	const submit = (e: FormEvent) => {
 		e.preventDefault();
 		if (!value.trim()) return;
-		add.mutate(value.trim(), { onSuccess: () => setValue("") });
+		// While Microsoft is required, verifying the domain later signs people out with
+		// nobody at the screen, so it is said now.
+		if (enforced) setAdding(value.trim());
+		else send(value.trim());
 	};
+	// As the server will keep it.
+	const addingName = (adding ?? "").replace(/^@/, "").toLowerCase();
 
 	return (
 		<div className={sectionClasses.part}>
@@ -143,7 +155,11 @@ export const DomainList = ({
 							key={d.id}
 							orgId={orgId}
 							domain={d}
-							onRemove={d.id === lastVerified ? null : () => setRemoving(d)}
+							onRemove={
+								d.verified && (enforced || d.id === lastVerified)
+									? null
+									: () => setRemoving(d)
+							}
 						/>
 					))}
 				</div>
@@ -168,9 +184,25 @@ export const DomainList = ({
 			</form>
 			{add.error && <ErrorNotice error={add.error} />}
 			{remove.error && <ErrorNotice error={remove.error} />}
+			<ConfirmModal
+				opened={adding !== null}
+				title={t`Add ${addingName}?`}
+				message={
+					<Trans>
+						Once its DNS record is found, people on {addingName} are logged out
+						and can only log in with Microsoft.
+					</Trans>
+				}
+				confirmLabel={<Trans>Add domain</Trans>}
+				loading={add.isPending}
+				onClose={() => setAdding(null)}
+				onConfirm={() => {
+					if (adding !== null) send(adding);
+				}}
+				data-testid="sso-add-domain"
+			/>
 			<ConfirmRemoveDomain
 				domain={removing?.domain ?? null}
-				enforced={enforced}
 				onClose={() => setRemoving(null)}
 				loading={remove.isPending}
 				onConfirm={() => {

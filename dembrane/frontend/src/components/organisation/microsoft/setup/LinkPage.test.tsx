@@ -63,12 +63,15 @@ const json = (status: number, body: unknown) =>
 const refused = (code: string, status = 400) =>
 	json(status, { action: "fix_input", code, params: { tenant: TENANT } });
 
-const Where = () => <div data-testid="where">{useLocation().pathname}</div>;
+const Where = () => {
+	const { pathname, hash } = useLocation();
+	return <div data-testid="where">{`${pathname}${hash}`}</div>;
+};
 
 const show = (
 	page: object,
 	save: () => Response = () => json(200, { state: "saved" }),
-	at = "/en-US/setup/tok",
+	at = "/en-US/setup#tok",
 ) => {
 	const calls: { path: string; init: RequestInit; body: unknown }[] = [];
 	vi.stubGlobal(
@@ -95,7 +98,7 @@ const show = (
 					<MemoryRouter initialEntries={[at]}>
 						<Routes>
 							<Route
-								path="/:language?/setup/:token"
+								path="/:language?/setup"
 								element={
 									<>
 										<SetupLinkRoute />
@@ -187,11 +190,21 @@ describe("the page a setup link opens", () => {
 		await screen.findByText("This setup link no longer works");
 	});
 
+	it("posts the token from the fragment in the body, never in an address", async () => {
+		const calls = show(OPEN);
+		await fill();
+		await screen.findByText("The app details are saved");
+		for (const call of calls) {
+			expect(call.path).toMatch(/^(open|save)$/);
+			expect(call.body).toMatchObject({ token: "tok" });
+		}
+	});
+
 	it("opens in the browser's language", async () => {
 		vi.stubGlobal("navigator", { ...navigator, language: "nl-BE" });
-		show(OPEN, undefined, "/setup/tok");
+		show(OPEN, undefined, "/setup#tok");
 		await waitFor(() =>
-			expect(screen.getByTestId("where").textContent).toBe("/nl-NL/setup/tok"),
+			expect(screen.getByTestId("where").textContent).toBe("/nl-NL/setup#tok"),
 		);
 	});
 });

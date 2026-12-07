@@ -140,6 +140,11 @@ export const deletionApi = {
 					id: item.id,
 					type: item.type,
 				}),
+	/** What a shorter time to restore destroys, and the name typed to confirm it. */
+	gracePreview: (orgId: string, days: number) =>
+		apiJson<{ items: number; confirm_word: string }>(
+			`${scopePath({ orgId })}/settings/preview?grace_days=${days}`,
+		),
 	log: (scope: Scope, filters: LogFilters, page: number) =>
 		apiJson<LogPage>(`${scopePath(scope)}/log${query({ ...filters, page })}`),
 	notices: (projectId: string) =>
@@ -162,9 +167,9 @@ export const deletionApi = {
 			`${scopePath({ workspaceId })}/restore-batch`,
 			{ batch_id: batchId },
 		),
-	setGraceDays: (orgId: string, days: number) =>
+	setGraceDays: (orgId: string, days: number, confirm?: string) =>
 		apiJson<DeletionSettings>(`${scopePath({ orgId })}/settings`, {
-			body: { grace_days: days },
+			body: { confirm, grace_days: days },
 			method: "PATCH",
 		}),
 	setMetadataMode: (workspaceId: string, mode: MetadataMode) =>

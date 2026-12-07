@@ -5,6 +5,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Section } from "@/components/common/SectionLayout";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
+import { RiskyDialog } from "@/components/risky/RiskyDialog";
+import { useRisky } from "@/components/risky/useRisky";
 import { sessionStateKey } from "@/lib/sessionTimeout";
 import { sessionDuration } from "./sessionDuration";
 import {
@@ -54,6 +56,35 @@ const LimitSelect = ({
 	);
 };
 
+/** Whether a limit that holds now would hold less: longer, or gone. */
+const loosens = (saved: SessionPolicy, next: SessionPolicy) =>
+	(["idle_minutes", "absolute_minutes"] as const).some((key) => {
+		const was = saved[key];
+		const to = next[key];
+		return was !== null && (to === null || to > was);
+	});
+
+/** Whether a limit would hold more, which can sign someone out at once. */
+const tightens = (saved: SessionPolicy, next: SessionPolicy) =>
+	loosens(next, saved) ||
+	(["idle_minutes", "absolute_minutes"] as const).some(
+		(key) => saved[key] === null && next[key] !== null,
+	);
+
+/** The limits asked for, as they wait in the tab while the person logs in again. */
+const asDraft = (policy: SessionPolicy): Record<string, string> => ({
+	absolute: String(policy.absolute_minutes ?? OFF),
+	idle: String(policy.idle_minutes ?? OFF),
+});
+const fromDraft = (draft: Record<string, string>): SessionPolicy => {
+	const minutes = (text?: string) =>
+		text === undefined || text === OFF ? null : Number(text);
+	return {
+		absolute_minutes: minutes(draft.absolute),
+		idle_minutes: minutes(draft.idle),
+	};
+};
+
 const PolicyForm = ({
 	orgId,
 	saved,
@@ -62,9 +93,12 @@ const PolicyForm = ({
 	saved: SessionPolicy;
 }) => {
 	const queryClient = useQueryClient();
+	const risky = useRisky(`session-timeout:${orgId}`);
+	// What the dialog is asking about, kept across logging in again.
+	const asked = risky.risk?.draft ? fromDraft(risky.risk.draft) : null;
 	// Null until the person changes something, so the form follows what is saved.
 	const [draft, setDraft] = useState<SessionPolicy | null>(null);
-	const value = draft ?? saved;
+	const value = draft ?? asked ?? saved;
 	const changed =
 		value.idle_minutes !== saved.idle_minutes ||
 		value.absolute_minutes !== saved.absolute_minutes;
@@ -72,9 +106,19 @@ const PolicyForm = ({
 	const mutation = useMutation({
 		// Shown next to the button.
 		meta: { errorToast: false },
-		mutationFn: (policy: SessionPolicy) => savePolicy(orgId, policy),
+		mutationFn: ({
+			policy,
+			confirm,
+		}: {
+			policy: SessionPolicy;
+			confirm?: string;
+		}) => savePolicy(orgId, policy, confirm),
 		onSuccess: (policy) => {
-			queryClient.setQueryData(sessionPolicyKey(orgId), policy);
+			risky.close();
+			queryClient.setQueryData(sessionPolicyKey(orgId), {
+				...saved,
+				...policy,
+			});
 			setDraft(null);
 			// The admin's own limits may have changed with these.
 			void queryClient.invalidateQueries({ queryKey: sessionStateKey });
@@ -85,6 +129,14 @@ const PolicyForm = ({
 		mutation.reset();
 		setDraft({ ...value, ...patch });
 	};
+
+	const submit = () => {
+		mutation.reset();
+		if (loosens(saved, value)) risky.ask("loosen", null, 1, asDraft(value));
+		else mutation.mutate({ policy: value });
+	};
+	// Off altogether, or only some limit longer: the dialog says which.
+	const off = asked?.idle_minutes === null && asked?.absolute_minutes === null;
 
 	return (
 		<Stack gap="md" align="flex-start">
@@ -104,7 +156,7 @@ const PolicyForm = ({
 					testId="session-policy-absolute"
 				/>
 			</Group>
-			{changed && (
+			{changed && tightens(saved, value) && (
 				<Text size="sm">
 					<Trans>
 						Anyone already past a new limit is signed out at once, including
@@ -117,7 +169,7 @@ const PolicyForm = ({
 					variant="filled"
 					disabled={!changed}
 					loading={mutation.isPending}
-					onClick={() => mutation.mutate(value)}
+					onClick={submit}
 					data-testid="session-policy-save"
 				>
 					<Trans>Save</Trans>
@@ -128,7 +180,36 @@ const PolicyForm = ({
 					</Text>
 				)}
 			</Group>
-			{mutation.error && <ErrorNotice error={mutation.error} />}
+			{mutation.error && !asked && <ErrorNotice error={mutation.error} />}
+			{asked && (
+				<RiskyDialog
+					risky={risky}
+					title={
+						off
+							? t`Turn off the session timeout?`
+							: t`Lengthen the session timeout?`
+					}
+					word={saved.confirm_word ?? null}
+					confirmLabel={<Trans>Save</Trans>}
+					onConfirm={(confirm) => mutation.mutate({ confirm, policy: asked })}
+					pending={mutation.isPending}
+					error={mutation.error}
+				>
+					<Text size="sm">
+						{off ? (
+							<Trans>
+								Everyone in this organisation and its workspaces stays logged in
+								until they log out.
+							</Trans>
+						) : (
+							<Trans>
+								Everyone in this organisation and its workspaces stays logged in
+								longer.
+							</Trans>
+						)}
+					</Text>
+				</RiskyDialog>
+			)}
 		</Stack>
 	);
 };

@@ -4,7 +4,7 @@ import { Skeleton, Text, Title } from "@mantine/core";
 import { useDocumentTitle } from "@mantine/hooks";
 import { CheckCircleIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
-import { Navigate, useParams } from "react-router";
+import { Navigate, useLocation, useParams } from "react-router";
 import { LogoDembrane } from "@/components/common/Logo";
 import { Section } from "@/components/common/SectionLayout";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
@@ -195,8 +195,6 @@ const Page = ({ token }: { token: string }) => {
 	useDocumentTitle(`${t`Connect dembrane to Microsoft Entra`} | dembrane`);
 	return (
 		<>
-			{/* The address holds the token, so no request names more than the site. */}
-			<meta name="referrer" content="origin" />
 			<header className={classes.bar}>
 				<LogoDembrane alwaysDembrane />
 			</header>
@@ -221,15 +219,19 @@ const Page = ({ token }: { token: string }) => {
  * who asks, for which organisation, and what to do in Microsoft.
  */
 export const SetupLinkRoute = () => {
-	const { token = "", language } = useParams();
+	const { language } = useParams();
+	// The token is in the fragment, which the browser sends to no server; the page posts it.
+	const { hash } = useLocation();
+	const token = hash.slice(1);
 	const ready = useSignInCatalog();
 	// A link carries no language, so the visitor gets their browser's.
 	if (!language) {
 		const own =
 			readStoredLanguage() ??
 			localeForLanguage(navigator.language.split("-")[0]);
-		return <Navigate to={`/${own}/setup/${token}`} replace />;
+		return <Navigate to={{ hash, pathname: `/${own}/setup` }} replace />;
 	}
 	if (!ready) return <Skeleton height={160} maw={560} m="xl" />;
-	return <Page token={token} />;
+	// Keyed: another link pasted over this one starts its own page.
+	return <Page key={token} token={token} />;
 };
