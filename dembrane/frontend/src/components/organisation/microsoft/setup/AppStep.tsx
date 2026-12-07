@@ -123,10 +123,15 @@ export const AppStep = ({
 							},
 						)
 					}
-					onCancel={() => {
-						save.reset();
-						onEdit(false);
-					}}
+					// A way back to the saved details; before any, the link above is the other way.
+					onCancel={
+						connection
+							? () => {
+									save.reset();
+									onEdit(false);
+								}
+							: undefined
+					}
 				/>
 			</Step>
 		);

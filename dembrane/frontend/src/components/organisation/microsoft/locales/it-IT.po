@@ -31,7 +31,7 @@ msgstr "{outside, plural, one {# di questi non fa parte di questa organizzazione
 msgid "A new tenant ID turns the requirement off, and each domain needs verifying again with a new DNS record."
 msgstr "Un nuovo ID tenant disattiva il requisito, e ogni dominio dovrà essere verificato di nuovo con un nuovo record DNS."
 
-#: src/components/organisation/microsoft/setup/AppStep.tsx:235
+#: src/components/organisation/microsoft/setup/AppStep.tsx:240
 msgid "A setup link lets them enter its details without a dembrane account. It works once, for 7 days."
 msgstr "Un link di configurazione permette loro di inserire i dettagli senza un account dembrane. Funziona una volta sola, per 7 giorni."
 
@@ -80,7 +80,7 @@ msgid "Cancel"
 msgstr "Cancel"
 
 #: src/components/organisation/microsoft/setup/DomainStep.tsx:242
-#: src/components/organisation/microsoft/setup/AppStep.tsx:216
+#: src/components/organisation/microsoft/setup/AppStep.tsx:221
 msgid "Change"
 msgstr "Modifica"
 
@@ -93,7 +93,7 @@ msgstr "Controlla record DNS"
 msgid "Client secret"
 msgstr "Segreto client"
 
-#: src/components/organisation/microsoft/setup/AppStep.tsx:200
+#: src/components/organisation/microsoft/setup/AppStep.tsx:205
 msgid "Client secret ends in {last4}, expires {date}"
 msgstr "Il client secret termina con {last4}, scade il {date}"
 
@@ -133,7 +133,7 @@ msgstr "Copia {label}"
 msgid "Copy instructions"
 msgstr "Copia le istruzioni"
 
-#: src/components/organisation/microsoft/setup/AppStep.tsx:143
+#: src/components/organisation/microsoft/setup/AppStep.tsx:148
 msgid "Copy it now. It is not shown again."
 msgstr "Copialo ora. Non verrà mostrato di nuovo."
 
@@ -193,11 +193,11 @@ msgstr "Inserisci tu i dettagli"
 msgid "Enter your work email above, then choose Log in with Microsoft."
 msgstr "Inserisci la tua email di lavoro qui sopra, poi scegli Accedi con Microsoft."
 
-#: src/components/organisation/microsoft/setup/AppStep.tsx:207
+#: src/components/organisation/microsoft/setup/AppStep.tsx:212
 msgid "Entered through the setup link on {used}"
 msgstr "Inserito tramite il link di configurazione il {used}"
 
-#: src/components/organisation/microsoft/setup/AppStep.tsx:146
+#: src/components/organisation/microsoft/setup/AppStep.tsx:151
 msgid "Expires {date}"
 msgstr "Scade il {date}"
 
@@ -270,7 +270,7 @@ msgstr "Accedi con Microsoft"
 msgid "Logging you in"
 msgstr "Accesso in corso"
 
-#: src/components/organisation/microsoft/setup/AppStep.tsx:244
+#: src/components/organisation/microsoft/setup/AppStep.tsx:249
 msgid "Make a new link"
 msgstr "Crea un nuovo link"
 
@@ -279,7 +279,7 @@ msgid "Make it required"
 msgstr "Rendilo obbligatorio"
 
 #: src/components/organisation/microsoft/setup/AppStep.tsx:89
-#: src/components/organisation/microsoft/setup/AppStep.tsx:246
+#: src/components/organisation/microsoft/setup/AppStep.tsx:251
 msgid "Make setup link"
 msgstr "Crea link di configurazione"
 
@@ -525,7 +525,7 @@ msgstr "Save"
 
 #: src/components/organisation/microsoft/SetupEntry.tsx:77
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:55
-#: src/components/organisation/microsoft/setup/AppStep.tsx:194
+#: src/components/organisation/microsoft/setup/AppStep.tsx:199
 msgid "Saved"
 msgstr "Salvato"
 
@@ -545,15 +545,15 @@ msgstr "Data di scadenza del segreto"
 msgid "Set up Microsoft sign-in"
 msgstr "Configura l'accesso con Microsoft"
 
-#: src/components/organisation/microsoft/setup/AppStep.tsx:140
+#: src/components/organisation/microsoft/setup/AppStep.tsx:145
 msgid "Setup link"
 msgstr "Link di configurazione"
 
-#: src/components/organisation/microsoft/setup/AppStep.tsx:166
+#: src/components/organisation/microsoft/setup/AppStep.tsx:171
 msgid "Setup link made by {name} on {date}, expires {until}."
 msgstr "Link di configurazione creato da {name} il {date}, scade il {until}."
 
-#: src/components/organisation/microsoft/setup/AppStep.tsx:251
+#: src/components/organisation/microsoft/setup/AppStep.tsx:256
 msgid "Setup link revoked."
 msgstr "Link di configurazione revocato."
 
@@ -676,7 +676,7 @@ msgstr "L'indirizzo email dell'account utilizzato non appartiene a un dominio ve
 msgid "The login took too long or was already used. Start again."
 msgstr "L'accesso ha richiesto troppo tempo o è già stato utilizzato. Ricomincia."
 
-#: src/components/organisation/microsoft/setup/AppStep.tsx:231
+#: src/components/organisation/microsoft/setup/AppStep.tsx:236
 msgid "The setup link expired on {expired}."
 msgstr "Il link di configurazione è scaduto il {expired}."
 

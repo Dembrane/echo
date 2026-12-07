@@ -158,6 +158,7 @@ export const flows: Record<string, Flow> = {
 	"/projects/new": REDIRECT,
 	"/register": { auth: false },
 	"/release-notes": {},
+	"/setup/:token": TOKEN("Microsoft sign-in setup link"),
 	"/request-password-reset": { auth: false },
 	"/settings": {},
 	"/settings/:section": {

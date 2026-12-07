@@ -31,7 +31,7 @@ msgstr "{outside, plural, one {# з них не належить до цієї �
 msgid "A new tenant ID turns the requirement off, and each domain needs verifying again with a new DNS record."
 msgstr "Новий ідентифікатор клієнта (tenant ID) вимикає цю вимогу, і кожен домен потрібно буде підтвердити знову через новий DNS-запис."
 
-#: src/components/organisation/microsoft/setup/AppStep.tsx:235
+#: src/components/organisation/microsoft/setup/AppStep.tsx:240
 msgid "A setup link lets them enter its details without a dembrane account. It works once, for 7 days."
 msgstr "Посилання для налаштування дозволяє ввести дані без акаунта dembrane. Воно діє один раз упродовж 7 днів."
 
@@ -80,7 +80,7 @@ msgid "Cancel"
 msgstr "Cancel"
 
 #: src/components/organisation/microsoft/setup/DomainStep.tsx:242
-#: src/components/organisation/microsoft/setup/AppStep.tsx:216
+#: src/components/organisation/microsoft/setup/AppStep.tsx:221
 msgid "Change"
 msgstr "Змінити"
 
@@ -93,7 +93,7 @@ msgstr "Перевірити DNS-запис"
 msgid "Client secret"
 msgstr "Секретний ключ клієнта"
 
-#: src/components/organisation/microsoft/setup/AppStep.tsx:200
+#: src/components/organisation/microsoft/setup/AppStep.tsx:205
 msgid "Client secret ends in {last4}, expires {date}"
 msgstr "Секретний ключ клієнта закінчується на {last4}, діє до {date}"
 
@@ -133,7 +133,7 @@ msgstr "Скопіювати {label}"
 msgid "Copy instructions"
 msgstr "Скопіювати інструкції"
 
-#: src/components/organisation/microsoft/setup/AppStep.tsx:143
+#: src/components/organisation/microsoft/setup/AppStep.tsx:148
 msgid "Copy it now. It is not shown again."
 msgstr "Скопіюйте його зараз. Більше він не відображатиметься."
 
@@ -193,11 +193,11 @@ msgstr "Ввести дані самостійно"
 msgid "Enter your work email above, then choose Log in with Microsoft."
 msgstr "Введіть вище робочу електронну адресу, а потім виберіть «Увійти через Microsoft»."
 
-#: src/components/organisation/microsoft/setup/AppStep.tsx:207
+#: src/components/organisation/microsoft/setup/AppStep.tsx:212
 msgid "Entered through the setup link on {used}"
 msgstr "Введено через посилання для налаштування {used}"
 
-#: src/components/organisation/microsoft/setup/AppStep.tsx:146
+#: src/components/organisation/microsoft/setup/AppStep.tsx:151
 msgid "Expires {date}"
 msgstr "Діє до {date}"
 
@@ -270,7 +270,7 @@ msgstr "Увійти через Microsoft"
 msgid "Logging you in"
 msgstr "Виконується вхід"
 
-#: src/components/organisation/microsoft/setup/AppStep.tsx:244
+#: src/components/organisation/microsoft/setup/AppStep.tsx:249
 msgid "Make a new link"
 msgstr "Створити нове посилання"
 
@@ -279,7 +279,7 @@ msgid "Make it required"
 msgstr "Зробити обов'язковим"
 
 #: src/components/organisation/microsoft/setup/AppStep.tsx:89
-#: src/components/organisation/microsoft/setup/AppStep.tsx:246
+#: src/components/organisation/microsoft/setup/AppStep.tsx:251
 msgid "Make setup link"
 msgstr "Створити посилання для налаштування"
 
@@ -525,7 +525,7 @@ msgstr "Save"
 
 #: src/components/organisation/microsoft/SetupEntry.tsx:77
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:55
-#: src/components/organisation/microsoft/setup/AppStep.tsx:194
+#: src/components/organisation/microsoft/setup/AppStep.tsx:199
 msgid "Saved"
 msgstr "Збережено"
 
@@ -545,15 +545,15 @@ msgstr "Дата завершення дії секретного ключа"
 msgid "Set up Microsoft sign-in"
 msgstr "Налаштувати вхід через Microsoft"
 
-#: src/components/organisation/microsoft/setup/AppStep.tsx:140
+#: src/components/organisation/microsoft/setup/AppStep.tsx:145
 msgid "Setup link"
 msgstr "Посилання для налаштування"
 
-#: src/components/organisation/microsoft/setup/AppStep.tsx:166
+#: src/components/organisation/microsoft/setup/AppStep.tsx:171
 msgid "Setup link made by {name} on {date}, expires {until}."
 msgstr "Посилання для налаштування створив(-ла) {name} {date}, дійсне до {until}."
 
-#: src/components/organisation/microsoft/setup/AppStep.tsx:251
+#: src/components/organisation/microsoft/setup/AppStep.tsx:256
 msgid "Setup link revoked."
 msgstr "Посилання для налаштування відкликано."
 
@@ -676,7 +676,7 @@ msgstr "Електронна адреса використаного облік�
 msgid "The login took too long or was already used. Start again."
 msgstr "Вхід тривав занадто довго або вже був використаний. Спробуйте знову."
 
-#: src/components/organisation/microsoft/setup/AppStep.tsx:231
+#: src/components/organisation/microsoft/setup/AppStep.tsx:236
 msgid "The setup link expired on {expired}."
 msgstr "Термін дії посилання для налаштування минув {expired}."
 

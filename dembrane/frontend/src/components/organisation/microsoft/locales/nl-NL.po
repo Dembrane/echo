@@ -31,7 +31,7 @@ msgstr "{outside, plural, one {# daarvan zit niet in deze organisatie.} other {#
 msgid "A new tenant ID turns the requirement off, and each domain needs verifying again with a new DNS record."
 msgstr "Met een nieuwe tenant-id gaat de verplichting uit en moet je elk domein opnieuw verifiëren met een nieuw DNS-record."
 
-#: src/components/organisation/microsoft/setup/AppStep.tsx:235
+#: src/components/organisation/microsoft/setup/AppStep.tsx:240
 msgid "A setup link lets them enter its details without a dembrane account. It works once, for 7 days."
 msgstr "Met een instellingslink vullen ze de gegevens in zonder dembrane-account. De link werkt één keer, 7 dagen lang."
 
@@ -80,7 +80,7 @@ msgid "Cancel"
 msgstr "Annuleren"
 
 #: src/components/organisation/microsoft/setup/DomainStep.tsx:242
-#: src/components/organisation/microsoft/setup/AppStep.tsx:216
+#: src/components/organisation/microsoft/setup/AppStep.tsx:221
 msgid "Change"
 msgstr "Wijzigen"
 
@@ -93,7 +93,7 @@ msgstr "DNS-record controleren"
 msgid "Client secret"
 msgstr "Clientgeheim"
 
-#: src/components/organisation/microsoft/setup/AppStep.tsx:200
+#: src/components/organisation/microsoft/setup/AppStep.tsx:205
 msgid "Client secret ends in {last4}, expires {date}"
 msgstr "Clientgeheim eindigt op {last4}, verloopt op {date}"
 
@@ -133,7 +133,7 @@ msgstr "{label} kopiëren"
 msgid "Copy instructions"
 msgstr "Instructies kopiëren"
 
-#: src/components/organisation/microsoft/setup/AppStep.tsx:143
+#: src/components/organisation/microsoft/setup/AppStep.tsx:148
 msgid "Copy it now. It is not shown again."
 msgstr "Kopieer hem nu. Hij wordt niet opnieuw getoond."
 
@@ -193,11 +193,11 @@ msgstr "Zelf de gegevens invullen"
 msgid "Enter your work email above, then choose Log in with Microsoft."
 msgstr "Vul hierboven je werk-e-mailadres in en kies daarna Inloggen met Microsoft."
 
-#: src/components/organisation/microsoft/setup/AppStep.tsx:207
+#: src/components/organisation/microsoft/setup/AppStep.tsx:212
 msgid "Entered through the setup link on {used}"
 msgstr "Ingevuld via de instellingslink op {used}"
 
-#: src/components/organisation/microsoft/setup/AppStep.tsx:146
+#: src/components/organisation/microsoft/setup/AppStep.tsx:151
 msgid "Expires {date}"
 msgstr "Verloopt op {date}"
 
@@ -270,7 +270,7 @@ msgstr "Inloggen met Microsoft"
 msgid "Logging you in"
 msgstr "Je wordt ingelogd"
 
-#: src/components/organisation/microsoft/setup/AppStep.tsx:244
+#: src/components/organisation/microsoft/setup/AppStep.tsx:249
 msgid "Make a new link"
 msgstr "Nieuwe link maken"
 
@@ -279,7 +279,7 @@ msgid "Make it required"
 msgstr "Verplicht maken"
 
 #: src/components/organisation/microsoft/setup/AppStep.tsx:89
-#: src/components/organisation/microsoft/setup/AppStep.tsx:246
+#: src/components/organisation/microsoft/setup/AppStep.tsx:251
 msgid "Make setup link"
 msgstr "Instellingslink maken"
 
@@ -525,7 +525,7 @@ msgstr "Opslaan"
 
 #: src/components/organisation/microsoft/SetupEntry.tsx:77
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:55
-#: src/components/organisation/microsoft/setup/AppStep.tsx:194
+#: src/components/organisation/microsoft/setup/AppStep.tsx:199
 msgid "Saved"
 msgstr "Opgeslagen"
 
@@ -545,15 +545,15 @@ msgstr "Verloopdatum van het geheim"
 msgid "Set up Microsoft sign-in"
 msgstr "Inloggen met Microsoft instellen"
 
-#: src/components/organisation/microsoft/setup/AppStep.tsx:140
+#: src/components/organisation/microsoft/setup/AppStep.tsx:145
 msgid "Setup link"
 msgstr "Instellingslink"
 
-#: src/components/organisation/microsoft/setup/AppStep.tsx:166
+#: src/components/organisation/microsoft/setup/AppStep.tsx:171
 msgid "Setup link made by {name} on {date}, expires {until}."
 msgstr "Instellingslink gemaakt door {name} op {date}, verloopt op {until}."
 
-#: src/components/organisation/microsoft/setup/AppStep.tsx:251
+#: src/components/organisation/microsoft/setup/AppStep.tsx:256
 msgid "Setup link revoked."
 msgstr "Instellingslink ingetrokken."
 
@@ -676,7 +676,7 @@ msgstr "Het e-mailadres van het account dat je gebruikte staat niet op een gever
 msgid "The login took too long or was already used. Start again."
 msgstr "Het inloggen duurde te lang of was al gebruikt. Begin opnieuw."
 
-#: src/components/organisation/microsoft/setup/AppStep.tsx:231
+#: src/components/organisation/microsoft/setup/AppStep.tsx:236
 msgid "The setup link expired on {expired}."
 msgstr "De instellingslink is verlopen op {expired}."
 
