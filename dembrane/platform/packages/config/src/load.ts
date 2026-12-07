@@ -139,6 +139,8 @@ function get(obj: unknown, path: string): unknown {
 
 function set(obj: Record<string, unknown>, path: string, value: unknown): void {
   const parts = path.split(".");
+  // A key from the environment must never reach Object.prototype.
+  if (parts.some((p) => p === "__proto__" || p === "constructor" || p === "prototype")) return;
   let cur = obj;
   for (const part of parts.slice(0, -1)) {
     cur[part] ??= {};

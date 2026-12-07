@@ -118,6 +118,25 @@ export interface TableShape {
   readonly columns?: readonly number[];
 }
 
+/**
+ * A line that ends in an address glued to the text before it ("Hosting:https://x.eu"): the
+ * text and the address, split where the last such address starts. Scanned by hand, because
+ * a regular expression for it backtracks badly on long lines.
+ */
+function gluedLink(l: string): [string, string] | null {
+  let lastSpace = -1;
+  for (let j = l.length - 1; j >= 0; j--)
+    if (/\s/.test(l[j] as string)) {
+      lastSpace = j;
+      break;
+    }
+  for (let i = l.lastIndexOf("http"); i >= lastSpace + 2; i = l.lastIndexOf("http", i - 1)) {
+    const scheme = l.startsWith("https://", i) ? 8 : l.startsWith("http://", i) ? 7 : 0;
+    if (scheme && l.length > i + scheme) return [l.slice(0, i), l.slice(i)];
+  }
+  return null;
+}
+
 class Writer {
   page: PDFPage;
   y: number;
@@ -458,9 +477,10 @@ export function legalBlocks(body: string): LegalBlock[] {
   let listOpen = false;
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i] as string;
-    const md = /^(#{1,3})\s+(.*)$/.exec(line);
+    const md = /^(#{1,3})\s(.*)$/.exec(line);
     if (md) {
-      out.push({ kind: "heading", level: md[1] === "#" ? 1 : 2, text: md[2] as string });
+      const text = (md[2] as string).trimStart();
+      out.push({ kind: "heading", level: md[1] === "#" ? 1 : 2, text });
       listOpen = false;
       continue;
     }
@@ -487,8 +507,8 @@ export function legalBlocks(body: string): LegalBlock[] {
       for (; j < lines.length; j++) {
         const l = lines[j] as string;
         if (j >= i + labels && /^(Article \d+|Annex [IVX]+)\.\s|^#/.test(l)) break;
-        const link = /^(.*\S)(https?:\/\/\S+)$/.exec(l);
-        if (link) run.push(link[1] as string, link[2] as string);
+        const link = gluedLink(l);
+        if (link) run.push(link[0], link[1]);
         else run.push(l);
       }
       // The header is as many labels as make the cells after it fill whole rows; a short
@@ -503,7 +523,8 @@ export function legalBlocks(body: string): LegalBlock[] {
       listOpen = false;
       continue;
     }
-    const clause = /^(\d+\.\d+\.?)\s+(.*)$/.exec(line);
+    const numbered = /^(\d+\.\d+\.?)\s(.*)$/.exec(line);
+    const clause = numbered && [numbered[0], numbered[1], (numbered[2] as string).trimStart()];
     if (listOpen && !clause && !isLabel(line)) {
       out.push({ kind: "item", text: line });
       listOpen = /;$/.test(line) || isDefinition(line);

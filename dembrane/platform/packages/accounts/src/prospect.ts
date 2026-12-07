@@ -58,8 +58,7 @@ export async function createAccount(
   opts: { password?: string; hold?: boolean } = {},
 ): Promise<CreateAccountResult> {
   const email = input.contact_email.trim().toLowerCase();
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))
-    throw new ValidationError("demo.contact_email_invalid");
+  if (!plausibleEmail(email)) throw new ValidationError("demo.contact_email_invalid");
   const now = d.now();
   const nowIso = now.toISOString();
   const pricing = input.pricing_configuration_reference
@@ -436,4 +435,16 @@ export async function releaseHeldContacts(c: Conn, orgId: string, now: Date): Pr
     .where(
       and(eq(schema.directus_users.status, "draft"), inArray(schema.directus_users.id, members)),
     );
+}
+
+/** One @, no spaces, and a dot inside the domain: checked by hand, not by a backtracking pattern. */
+function plausibleEmail(email: string): boolean {
+  const [local, domain, ...more] = email.split("@");
+  return (
+    more.length === 0 &&
+    Boolean(local) &&
+    Boolean(domain) &&
+    !/\s/.test(email) &&
+    (domain as string).slice(1, -1).includes(".")
+  );
 }
