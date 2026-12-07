@@ -468,8 +468,8 @@ msgid "Open “Certificates & secrets”, choose “New client secret” and cop
 msgstr "Ouvrez « Certificats et secrets », choisissez « Nouveau secret client » et copiez immédiatement sa « Valeur ». Microsoft ne l'affiche qu'une seule fois."
 
 #: src/components/organisation/microsoft/setup/LinkPage.tsx:153
-msgid "Open “Token configuration”, choose “Add optional claim”, token type “ID”, and add email."
-msgstr "Ouvrez « Configuration de jeton », choisissez « Ajouter une revendication facultative », type de jeton « ID », et ajoutez email."
+msgid "Open “Token configuration”, choose “Add optional claim”, token type “ID”, and add email and auth_time."
+msgstr "Ouvrez « Configuration de jeton », choisissez « Ajouter une revendication facultative », type de jeton « ID », et ajoutez email et auth_time."
 
 #: src/components/organisation/microsoft/setup/RequireStep.tsx:43
 msgid "Optional"

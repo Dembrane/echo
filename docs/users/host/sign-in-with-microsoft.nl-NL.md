@@ -89,7 +89,7 @@ In het Microsoft Entra-beheercentrum:
 6. Open "Certificaten en geheimen", kies "Nieuw clientgeheim", kies hoe lang het geldig is en
    kopieer meteen de "Waarde". Microsoft toont die één keer. De "Geheime id" is niet de waarde.
 7. Open "Tokenconfiguratie", kies "Optionele claim toevoegen", tokentype "Id", en voeg `email`
-   toe.
+   en `auth_time` toe.
 8. Open "API-machtigingen". Verwijder de standaardmachtiging `User.Read`. Voeg de
    gedelegeerde machtigingen `openid`, `profile` en `email` toe en verleen daarna
    beheerderstoestemming voor je organisatie.

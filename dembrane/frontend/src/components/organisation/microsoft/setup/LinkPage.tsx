@@ -152,7 +152,7 @@ const Open = ({
 					<li>
 						<Trans>
 							Open “Token configuration”, choose “Add optional claim”, token
-							type “ID”, and add email.
+							type “ID”, and add email and auth_time.
 						</Trans>
 					</li>
 					<li>

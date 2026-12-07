@@ -85,7 +85,8 @@ In the Microsoft Entra admin center:
    the "Application (client) ID".
 6. Open "Certificates & secrets", choose "New client secret", pick how long it lasts and copy
    its "Value" straight away. Microsoft shows it once. The "Secret ID" is not the value.
-7. Open "Token configuration", choose "Add optional claim", token type "ID", and add `email`.
+7. Open "Token configuration", choose "Add optional claim", token type "ID", and add `email` and
+   `auth_time`.
 8. Open "API permissions". Remove the default `User.Read`. Add the delegated permissions
    `openid`, `profile` and `email`, then grant admin consent for your organisation.
 

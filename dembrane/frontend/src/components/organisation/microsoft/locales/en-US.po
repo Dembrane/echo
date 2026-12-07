@@ -468,8 +468,8 @@ msgid "Open “Certificates & secrets”, choose “New client secret” and cop
 msgstr "Open “Certificates & secrets”, choose “New client secret” and copy its “Value” straight away. Microsoft shows it once."
 
 #: src/components/organisation/microsoft/setup/LinkPage.tsx:153
-msgid "Open “Token configuration”, choose “Add optional claim”, token type “ID”, and add email."
-msgstr "Open “Token configuration”, choose “Add optional claim”, token type “ID”, and add email."
+msgid "Open “Token configuration”, choose “Add optional claim”, token type “ID”, and add email and auth_time."
+msgstr "Open “Token configuration”, choose “Add optional claim”, token type “ID”, and add email and auth_time."
 
 #: src/components/organisation/microsoft/setup/RequireStep.tsx:43
 msgid "Optional"
