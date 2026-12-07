@@ -14,10 +14,16 @@ msgstr ""
 "Plural-Forms: \n"
 
 #: src/components/organisation/microsoft/Enforcement.tsx:135
+#: src/components/organisation/microsoft/setup/ImpactDialog.tsx:30
 msgid "{accounts, plural, one {# account on your verified domains will have to log in with Microsoft.} other {# accounts on your verified domains will have to log in with Microsoft.}}"
 msgstr "{accounts, plural, one {# účet na vašich ověřených doménách se bude muset přihlašovat přes Microsoft.} few {# účty na vašich ověřených doménách se budou muset přihlašovat přes Microsoft.} other {# účtů na vašich ověřených doménách se bude muset přihlašovat přes Microsoft.}}"
 
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:96
+msgid "{name} asks you to register an app for dembrane, so people at {org} can log in with Microsoft."
+msgstr "{name} vás žádá o registraci aplikace pro dembrane, aby se lidé z organizace {org} mohli přihlašovat přes Microsoft."
+
 #: src/components/organisation/microsoft/Enforcement.tsx:144
+#: src/components/organisation/microsoft/setup/ImpactDialog.tsx:39
 msgid "{outside, plural, one {# of them is not in this organisation.} other {# of them are not in this organisation.}}"
 msgstr "{outside, plural, one {# z nich není v této organizaci.} few {# z nich nejsou v této organizaci.} other {# z nich není v této organizaci.}}"
 
@@ -25,28 +31,61 @@ msgstr "{outside, plural, one {# z nich není v této organizaci.} few {# z nich
 msgid "A new tenant ID turns the requirement off, and each domain needs verifying again with a new DNS record."
 msgstr "Nové ID tenanta požadavek vypne a každou doménu bude nutné znovu ověřit novým DNS záznamem."
 
+#: src/components/organisation/microsoft/setup/AppStep.tsx:235
+msgid "A setup link lets them enter its details without a dembrane account. It works once, for 7 days."
+msgstr "Odkaz pro nastavení jim umožní zadat údaje i bez účtu dembrane. Funguje jednou, po dobu 7 dní."
+
 #: src/components/organisation/microsoft/DomainList.tsx:161
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:180
 msgid "Add domain"
 msgstr "Přidat doménu"
 
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:144
+msgid "Add the secret and permissions"
+msgstr "Přidejte tajný klíč a oprávnění"
+
 #: src/components/organisation/microsoft/DomainList.tsx:74
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:329
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:356
 msgid "Add this TXT record where you manage the domain's DNS, then check it."
 msgstr "Přidejte tento TXT záznam do správy DNS své domény a poté ho zkontrolujte."
+
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:30
+msgid "Another organisation has already verified this domain. <0>Contact support</0> if it is yours."
+msgstr "Tuto doménu už ověřila jiná organizace. Pokud je vaše, <0>kontaktujte podporu</0>."
 
 #: src/components/organisation/microsoft/DomainList.tsx:28
 msgid "Another organisation has already verified this domain. Contact support if it is yours."
 msgstr "Tuto doménu již ověřila jiná organizace. Pokud patří vám, kontaktujte podporu."
 
+#: src/components/organisation/microsoft/SetupEntry.tsx:72
+#: src/components/organisation/microsoft/setup/AppStep.tsx:35
+msgid "App in Microsoft Entra"
+msgstr "Aplikace v Microsoft Entra"
+
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:79
 #: src/components/organisation/microsoft/ConnectionForm.tsx:76
+#: src/components/organisation/microsoft/setup/AppFields.tsx:84
 msgid "Application (client) ID"
 msgstr "ID aplikace (klienta)"
 
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:57
+msgid "Ask {name} for a new one."
+msgstr "Požádejte uživatele {name} o nový."
+
 #: src/components/organisation/microsoft/ConnectionForm.tsx:114
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:184
+#: src/components/organisation/microsoft/setup/AppFields.tsx:127
 msgid "Cancel"
 msgstr "Cancel"
 
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:242
+#: src/components/organisation/microsoft/setup/AppStep.tsx:216
+msgid "Change"
+msgstr "Změnit"
+
 #: src/components/organisation/microsoft/DomainList.tsx:87
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:292
 msgid "Check DNS record"
 msgstr "Zkontrolovat DNS záznam"
 
@@ -54,16 +93,31 @@ msgstr "Zkontrolovat DNS záznam"
 msgid "Client secret"
 msgstr "Tajný klíč klienta"
 
+#: src/components/organisation/microsoft/setup/AppStep.tsx:200
+msgid "Client secret ends in {last4}, expires {date}"
+msgstr "Tajný klíč klienta končí na {last4}, platnost vyprší {date}"
+
 #: src/components/organisation/microsoft/ConnectionForm.tsx:83
+#: src/components/organisation/microsoft/setup/AppFields.tsx:93
 msgid "Client secret value"
 msgstr "Hodnota tajného klíče klienta"
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:92
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:93
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:195
+msgid "Connect dembrane to Microsoft Entra"
+msgstr "Propojit dembrane s Microsoft Entra"
+
+#: src/components/organisation/microsoft/SignInSettings.tsx:98
 msgid "Connection removed. People log in with their password or an emailed code."
 msgstr "Propojení bylo odebráno. Uživatelé se přihlašují heslem nebo kódem z e-mailu."
 
+#: src/components/organisation/microsoft/SetupEntry.tsx:97
+msgid "Continue setup"
+msgstr "Pokračovat v nastavení"
+
 #: src/components/organisation/microsoft/CopyField.tsx:21
 #: src/components/organisation/microsoft/CopyField.tsx:26
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:362
 msgid "Copied"
 msgstr "Zkopírováno"
 
@@ -75,8 +129,18 @@ msgstr "Copy"
 msgid "Copy {label}"
 msgstr "Zkopírovat {label}"
 
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:364
+msgid "Copy instructions"
+msgstr "Zkopírovat pokyny"
+
+#: src/components/organisation/microsoft/setup/AppStep.tsx:143
+msgid "Copy it now. It is not shown again."
+msgstr "Zkopírujte ho teď. Znovu se už nezobrazí."
+
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:76
 #: src/components/organisation/microsoft/ConnectionForm.tsx:69
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:136
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:146
 msgid "Directory (tenant) ID"
 msgstr "ID adresáře (tenanta)"
 
@@ -84,11 +148,21 @@ msgstr "ID adresáře (tenanta)"
 msgid "Domain"
 msgstr "Doména"
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:84
+#: src/components/organisation/microsoft/setup/TestStep.tsx:163
+msgid "Edit app details"
+msgstr "Upravit údaje o aplikaci"
+
+#: src/components/organisation/microsoft/SignInSettings.tsx:90
 #: src/components/organisation/microsoft/MicrosoftSummary.tsx:30
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:110
 msgid "Edit details"
 msgstr "Upravit údaje"
+
+#: src/components/organisation/microsoft/SetupEntry.tsx:56
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:125
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:237
+msgid "Email domain"
+msgstr "E-mailová doména"
 
 #: src/components/organisation/microsoft/MicrosoftSummary.tsx:64
 #: src/components/organisation/microsoft/DomainList.tsx:127
@@ -99,21 +173,80 @@ msgstr "E-mailové domény"
 msgid "Ends in {lastCharacters}"
 msgstr "Končí na {lastCharacters}"
 
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:44
+msgid "Enter a domain like example.org."
+msgstr "Zadejte doménu ve tvaru např. example.org."
+
+#: src/components/organisation/microsoft/setup/AppFields.tsx:56
+msgid "Enter a valid expiry date."
+msgstr "Zadejte platné datum vypršení platnosti."
+
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:167
+msgid "Enter the details"
+msgstr "Zadejte údaje"
+
+#: src/components/organisation/microsoft/setup/AppStep.tsx:73
+msgid "Enter the details yourself"
+msgstr "Zadat údaje sami"
+
 #: src/components/auth/microsoft/LoginParts.tsx:38
 msgid "Enter your work email above, then choose Log in with Microsoft."
 msgstr "Zadejte výše svůj pracovní e-mail a zvolte Přihlásit se přes Microsoft."
 
+#: src/components/organisation/microsoft/setup/AppStep.tsx:207
+msgid "Entered through the setup link on {used}"
+msgstr "Zadáno přes odkaz pro nastavení dne {used}"
+
+#: src/components/organisation/microsoft/setup/AppStep.tsx:146
+msgid "Expires {date}"
+msgstr "Platnost vyprší {date}"
+
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:98
+msgid "Finish without requiring"
+msgstr "Dokončit bez vynucení"
+
+#: src/components/organisation/microsoft/setup/AppStep.tsx:43
+msgid "First add your email domain."
+msgstr "Nejprve přidejte svou e-mailovou doménu."
+
+#: src/components/organisation/microsoft/setup/TestStep.tsx:61
+msgid "First save the app details."
+msgstr "Nejprve uložte údaje o aplikaci."
+
 #: src/components/organisation/microsoft/Enforcement.tsx:94
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:47
 msgid "First test the sign-in yourself."
 msgstr "Nejprve si přihlášení sami vyzkoušejte."
 
+#: src/components/organisation/microsoft/setup/TestStep.tsx:59
+msgid "First verify a domain and save the app details."
+msgstr "Nejprve ověřte doménu a uložte údaje o aplikaci."
+
 #: src/components/organisation/microsoft/Enforcement.tsx:89
+#: src/components/organisation/microsoft/setup/TestStep.tsx:63
 msgid "First verify a domain."
 msgstr "Nejprve ověřte doménu."
 
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:156
+msgid "Found at Microsoft for {found}. Check it against Tenant ID on the Overview page of Microsoft Entra ID."
+msgstr "Nalezeno u Microsoftu pro {found}. Zkontrolujte shodu s ID tenanta na stránce Přehled v Microsoft Entra ID."
+
+#: src/components/organisation/microsoft/setup/SetupPage.tsx:145
+msgid "How to set it up"
+msgstr "Jak to nastavit"
+
 #: src/components/organisation/microsoft/Enforcement.tsx:191
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:122
 msgid "If the Microsoft setup stops working, nobody on your domains can log in until dembrane support turns the requirement off."
 msgstr "Pokud nastavení Microsoftu přestane fungovat, nikdo z vašich domén se nepřihlásí, dokud požadavek nevypne podpora dembrane."
+
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:109
+msgid "In the Microsoft Entra admin center, open “App registrations” and choose “New registration”."
+msgstr "V centru pro správu Microsoft Entra otevřete „Registrace aplikací“ a zvolte „Nová registrace“."
+
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:206
+msgid "Last checked at {time}"
+msgstr "Naposledy zkontrolováno v {time}"
 
 #: src/components/organisation/microsoft/ConnectionForm.tsx:85
 msgid "Leave empty to keep the saved secret."
@@ -122,6 +255,10 @@ msgstr "Ponechte prázdné pro zachování uloženého klíče."
 #: src/components/organisation/microsoft/Intro.tsx:10
 msgid "Let people log in with their work account from Microsoft Entra ID. <0>How to set it up</0>"
 msgstr "Umožněte uživatelům přihlašovat se pracovním účtem z Microsoft Entra ID. <0>Jak to nastavit</0>"
+
+#: src/components/organisation/microsoft/setup/TestStep.tsx:112
+msgid "Log in at Microsoft with your account on {domain}. Nothing changes for anyone yet."
+msgstr "Přihlaste se u Microsoftu svým účtem na doméně {domain}. Pro nikoho jiného se zatím nic nemění."
 
 #: src/components/auth/microsoft/MicrosoftRequiredNotice.tsx:45
 #: src/components/auth/microsoft/LoginParts.tsx:33
@@ -133,10 +270,24 @@ msgstr "Přihlásit se přes Microsoft"
 msgid "Logging you in"
 msgstr "Přihlašujeme vás"
 
+#: src/components/organisation/microsoft/setup/AppStep.tsx:244
+msgid "Make a new link"
+msgstr "Vytvořit nový odkaz"
+
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:39
+msgid "Make it required"
+msgstr "Nastavit jako povinné"
+
+#: src/components/organisation/microsoft/setup/AppStep.tsx:89
+#: src/components/organisation/microsoft/setup/AppStep.tsx:246
+msgid "Make setup link"
+msgstr "Vytvořit odkaz pro nastavení"
+
 #: src/components/organisation/microsoft/testErrors.ts:22
 msgid "Microsoft did not respond. Test again in a few minutes."
 msgstr "Microsoft neodpověděl. Vyzkoušejte to znovu za několik minut."
 
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:168
 #: src/components/auth/microsoft/ssoErrors.ts:46
 msgid "Microsoft did not respond. Try again in a few minutes."
 msgstr "Microsoft neodpověděl. Zkuste to znovu za několik minut."
@@ -145,15 +296,27 @@ msgstr "Microsoft neodpověděl. Zkuste to znovu za několik minut."
 msgid "Microsoft did not share your email address. Ask your IT admin to add it to your account."
 msgstr "Microsoft neposkytl vaši e-mailovou adresu. Požádejte svého IT správce, aby ji přidal k vašemu účtu."
 
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:56
+msgid "Microsoft does not know this tenant ID. Check the Directory (tenant) ID."
+msgstr "Microsoft toto ID tenanta nezná. Zkontrolujte ID adresáře (tenanta)."
+
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:138
+msgid "Microsoft has no organisation for this domain. Enter your organisation's Directory (tenant) ID."
+msgstr "Microsoft pro tuto doménu neeviduje žádnou organizaci. Zadejte ID adresáře (tenanta) vaší organizace."
+
 #: src/components/organisation/microsoft/testErrors.ts:24
 msgid "Microsoft refused the connection. Check the client ID, the client secret value and the redirect URI."
 msgstr "Microsoft připojení odmítl. Zkontrolujte ID klienta, hodnotu tajného klíče klienta a identifikátor URI pro přesměrování."
+
+#: src/components/organisation/microsoft/setup/AppFields.tsx:51
+msgid "Microsoft refused this secret. Copy the secret's Value, not its Secret ID."
+msgstr "Microsoft tento tajný klíč odmítl. Zkopírujte Hodnotu tajného klíče, nikoli jeho ID."
 
 #: src/components/organisation/microsoft/testErrors.ts:14
 msgid "Microsoft sent no email address. Fill in the Email field of the user in Microsoft Entra."
 msgstr "Microsoft neodeslal žádnou e-mailovou adresu. Vyplňte pole E-mail u uživatele v Microsoft Entra."
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:63
+#: src/components/organisation/microsoft/SignInSettings.tsx:68
 #: src/components/organisation/microsoft/MicrosoftSummary.tsx:50
 msgid "Microsoft sign-in"
 msgstr "Přihlášení přes Microsoft"
@@ -170,6 +333,14 @@ msgstr "Přihlášení přes Microsoft není správně nastavené. Obraťte se n
 msgid "Microsoft sign-in is not set up for this email address."
 msgstr "Přihlášení přes Microsoft není pro tuto e-mailovou adresu nastavené."
 
+#: src/components/organisation/microsoft/SetupEntry.tsx:115
+msgid "Microsoft sign-in is set up and required."
+msgstr "Přihlašování přes Microsoft je nastavené a vyžadované."
+
+#: src/components/organisation/microsoft/SetupEntry.tsx:117
+msgid "Microsoft sign-in is set up. People on {domains} can use it."
+msgstr "Přihlašování přes Microsoft je nastavené. Lidé na {domains} ho mohou používat."
+
 #: src/components/auth/microsoft/ssoErrors.ts:44
 msgid "Microsoft sign-in was cancelled."
 msgstr "Přihlášení přes Microsoft bylo zrušeno."
@@ -177,6 +348,10 @@ msgstr "Přihlášení přes Microsoft bylo zrušeno."
 #: src/components/organisation/microsoft/DomainList.tsx:130
 msgid "Microsoft sign-in works for email addresses on domains you have verified."
 msgstr "Přihlášení přes Microsoft funguje pro e-mailové adresy na vámi ověřených doménách."
+
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:115
+msgid "Name it “dembrane”. Under “Supported account types”, choose “Accounts in this organizational directory only”."
+msgstr "Pojmenujte ji „dembrane“. V části „Podporované typy účtů“ zvolte „Pouze účty v tomto organizačním adresáři“."
 
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:59
 msgid "No date entered"
@@ -186,7 +361,18 @@ msgstr "Nebylo zadáno datum"
 msgid "Nobody can log in with Microsoft until you set it up again, and the requirement turns off. Each domain needs verifying again."
 msgstr "Dokud nastavení znovu nedokončíte, nikdo se přes Microsoft nepřihlásí a požadavek se vypne. Každou doménu bude nutné znovu ověřit."
 
+#: src/components/organisation/microsoft/SetupEntry.tsx:69
+#: src/components/organisation/microsoft/SetupEntry.tsx:78
+msgid "Not added yet"
+msgstr "Zatím nepřidáno"
+
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:338
+msgid "Not found in 7 days of checking. Once the record is in place, check it again."
+msgstr "Nenalezeno ani po 7 dnech kontrol. Jakmile záznam nastavíte, zkontrolujte jej znovu."
+
 #: src/components/organisation/microsoft/StatusBadge.tsx:11
+#: src/components/organisation/microsoft/SetupEntry.tsx:93
+#: src/components/organisation/microsoft/setup/TestStep.tsx:143
 msgid "Not tested"
 msgstr "Netestováno"
 
@@ -198,11 +384,32 @@ msgstr "Off"
 msgid "On"
 msgstr "On"
 
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:130
+msgid "On “Overview”, check that the “Directory (tenant) ID” matches this one. If it does not, ask {name} before you go on."
+msgstr "V části „Overview“ zkontrolujte, zda se „Directory (tenant) ID“ shoduje s tímto. Pokud ne, obraťte se na uživatele {name}, než budete pokračovat."
+
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:159
+msgid "Open “API permissions”. Remove User.Read, add the delegated permissions openid, profile and email, and grant admin consent."
+msgstr "Otevřete „API permissions“. Odeberte User.Read, přidejte delegovaná oprávnění openid, profile a email a udělte souhlas správce."
+
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:147
+msgid "Open “Certificates & secrets”, choose “New client secret” and copy its “Value” straight away. Microsoft shows it once."
+msgstr "Otevřete „Certificates & secrets“, zvolte „New client secret“ a rovnou zkopírujte pole „Value“. Microsoft jej zobrazí pouze jednou."
+
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:153
+msgid "Open “Token configuration”, choose “Add optional claim”, token type “ID”, and add email."
+msgstr "Otevřete „Token configuration“, zvolte „Add optional claim“, typ tokenu „ID“ a přidejte email."
+
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:36
+msgid "Optional"
+msgstr "Volitelné"
+
 #: src/components/auth/microsoft/LoginParts.tsx:72
 msgid "Organisation owner? Use your password"
 msgstr "Jste vlastník organizace? Použijte heslo"
 
 #: src/components/organisation/microsoft/Enforcement.tsx:77
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:62
 msgid "Owners with two-step verification can still use their password"
 msgstr "Vlastníci s dvoufázovým ověřením mohou stále používat své heslo"
 
@@ -219,20 +426,47 @@ msgid "People on your domains can use their password or an emailed code again. M
 msgstr "Lidé na vašich doménách mohou znovu používat heslo nebo kód z e-mailu. Přihlášení přes Microsoft funguje dál."
 
 #: src/components/organisation/microsoft/Enforcement.tsx:70
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:56
 msgid "People with an email address on your verified domains will only be able to log in with Microsoft."
 msgstr "Lidé s e-mailovou adresou na vašich ověřených doménách se budou moci přihlásit pouze přes Microsoft."
 
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:49
+msgid "Personal Microsoft accounts cannot be used. Enter your organisation's Directory (tenant) ID."
+msgstr "Osobní účty Microsoft nelze použít. Zadejte Directory (tenant) ID vaší organizace."
+
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:42
+msgid "Public email services cannot be used. Enter your own domain."
+msgstr "Veřejné e-mailové služby nelze použít. Zadejte vlastní doménu."
+
 #: src/components/organisation/microsoft/DomainList.tsx:79
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:334
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:356
 msgid "Record name"
 msgstr "Název záznamu"
 
+#: src/components/organisation/microsoft/SetupEntry.tsx:64
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:306
+msgid "Record not found"
+msgstr "Záznam nenalezen"
+
 #: src/components/organisation/microsoft/DomainList.tsx:80
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:335
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:356
 msgid "Record value"
 msgstr "Hodnota záznamu"
 
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:126
+msgid "Redirect URI"
+msgstr "Identifikátor URI pro přesměrování"
+
 #: src/components/organisation/microsoft/ConnectionForm.tsx:65
+#: src/components/organisation/microsoft/setup/AppStep.tsx:99
 msgid "Redirect URI (add it as a Web platform)"
 msgstr "Identifikátor URI pro přesměrování (přidejte jako webovou platformu)"
+
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:106
+msgid "Register the app"
+msgstr "Zaregistrovat aplikaci"
 
 #: src/components/organisation/microsoft/DomainList.tsx:68
 #: src/components/organisation/microsoft/DomainList.tsx:183
@@ -244,6 +478,7 @@ msgid "Remove {removingName}?"
 msgstr "Odebrat {removingName}?"
 
 #: src/components/organisation/microsoft/Enforcement.tsx:196
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:127
 msgid "Remove backup"
 msgstr "Odebrat zálohu"
 
@@ -257,6 +492,7 @@ msgid "Remove the Microsoft connection?"
 msgstr "Odebrat připojení k Microsoftu?"
 
 #: src/components/organisation/microsoft/Enforcement.tsx:189
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:120
 msgid "Remove the owners' backup?"
 msgstr "Odebrat zálohu vlastníků?"
 
@@ -264,10 +500,13 @@ msgstr "Odebrat zálohu vlastníků?"
 #: src/components/organisation/microsoft/Enforcement.tsx:59
 #: src/components/organisation/microsoft/Enforcement.tsx:122
 #: src/components/organisation/microsoft/Enforcement.tsx:168
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:87
+#: src/components/organisation/microsoft/setup/ImpactDialog.tsx:63
 msgid "Require Microsoft sign-in"
 msgstr "Vyžadovat přihlášení přes Microsoft"
 
 #: src/components/organisation/microsoft/Enforcement.tsx:132
+#: src/components/organisation/microsoft/setup/ImpactDialog.tsx:27
 msgid "Require Microsoft sign-in?"
 msgstr "Vyžadovat přihlášení přes Microsoft?"
 
@@ -275,11 +514,18 @@ msgstr "Vyžadovat přihlášení přes Microsoft?"
 msgid "Required for {domains}. Passwords, emailed codes, sign-up and password reset are off for these addresses."
 msgstr "Vyžadováno pro {domains}. Hesla, kódy z e-mailu, registrace a obnovení hesla jsou pro tyto adresy vypnuté."
 
+#: src/components/organisation/microsoft/setup/AppStep.tsx:78
+msgid "Revoke link"
+msgstr "Zneplatnit odkaz"
+
 #: src/components/organisation/microsoft/ConnectionForm.tsx:110
+#: src/components/organisation/microsoft/setup/AppFields.tsx:123
 msgid "Save"
 msgstr "Save"
 
+#: src/components/organisation/microsoft/SetupEntry.tsx:77
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:55
+#: src/components/organisation/microsoft/setup/AppStep.tsx:194
 msgid "Saved"
 msgstr "Saved"
 
@@ -289,8 +535,39 @@ msgstr "Platnost tajného klíče vypršela"
 
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:83
 #: src/components/organisation/microsoft/ConnectionForm.tsx:94
+#: src/components/organisation/microsoft/setup/AppFields.tsx:103
 msgid "Secret expiry date"
 msgstr "Datum vypršení platnosti tajného klíče"
+
+#: src/components/organisation/microsoft/SetupEntry.tsx:41
+#: src/components/organisation/microsoft/setup/SetupPage.tsx:126
+#: src/components/organisation/microsoft/setup/SetupPage.tsx:135
+msgid "Set up Microsoft sign-in"
+msgstr "Nastavit přihlašování přes Microsoft"
+
+#: src/components/organisation/microsoft/setup/AppStep.tsx:140
+msgid "Setup link"
+msgstr "Odkaz pro nastavení"
+
+#: src/components/organisation/microsoft/setup/AppStep.tsx:166
+msgid "Setup link made by {name} on {date}, expires {until}."
+msgstr "Odkaz pro nastavení vytvořil(a) {name} dne {date}, platí do {until}."
+
+#: src/components/organisation/microsoft/setup/AppStep.tsx:251
+msgid "Setup link revoked."
+msgstr "Odkaz pro nastavení byl zneplatněn."
+
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:320
+msgid "Show record"
+msgstr "Zobrazit záznam"
+
+#: src/components/organisation/microsoft/setup/SetupPage.tsx:131
+msgid "Sign-in"
+msgstr "Přihlášení"
+
+#: src/components/organisation/microsoft/SetupEntry.tsx:51
+msgid "Started by {name} on {date}"
+msgstr "Zahájil(a) {name} dne {date}"
 
 #: src/components/organisation/microsoft/Enforcement.tsx:102
 #: src/components/organisation/microsoft/Enforcement.tsx:182
@@ -301,26 +578,57 @@ msgstr "Přestat vyžadovat Microsoft"
 msgid "Stop requiring Microsoft sign-in?"
 msgstr "Přestat vyžadovat přihlášení přes Microsoft?"
 
+#: src/components/organisation/microsoft/setup/SetupPage.tsx:92
+msgid "Stop setting up Microsoft sign-in?"
+msgstr "Ukončit nastavování přihlašování přes Microsoft?"
+
+#: src/components/organisation/microsoft/setup/SetupPage.tsx:84
+#: src/components/organisation/microsoft/setup/SetupPage.tsx:96
+msgid "Stop setup"
+msgstr "Ukončit nastavení"
+
+#: src/components/organisation/microsoft/SetupEntry.tsx:81
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:84
 msgid "Test"
 msgstr "Test"
 
 #: src/components/organisation/microsoft/StatusBadge.tsx:8
+#: src/components/organisation/microsoft/SetupEntry.tsx:92
+#: src/components/organisation/microsoft/setup/TestStep.tsx:139
 msgid "Test failed"
 msgstr "Test selhal"
 
+#: src/components/organisation/microsoft/setup/TestStep.tsx:50
+msgid "Test it yourself"
+msgstr "Otestovat samostatně"
+
 #: src/components/organisation/microsoft/StatusBadge.tsx:9
+#: src/components/organisation/microsoft/SetupEntry.tsx:89
+#: src/components/organisation/microsoft/setup/TestStep.tsx:89
 msgid "Test passed"
 msgstr "Test proběhl úspěšně"
 
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:107
+#: src/components/organisation/microsoft/setup/TestStep.tsx:107
 msgid "Test sign-in"
 msgstr "Otestovat přihlášení"
+
+#: src/components/organisation/microsoft/setup/TestStep.tsx:81
+msgid "Tested by {tester} on {date}"
+msgstr "Otestoval(a) {tester} dne {date}"
 
 #: src/components/organisation/microsoft/MicrosoftSummary.tsx:54
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:88
 msgid "Tested by {tester} on {testedOn}"
 msgstr "Otestoval/a {tester} dne {testedOn}"
+
+#: src/components/organisation/microsoft/setup/AppFields.tsx:47
+msgid "That is not a client ID. Copy the Application (client) ID from the app registration."
+msgstr "Toto není ID klienta. Zkopírujte Application (client) ID z registrace aplikace."
+
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:54
+msgid "That is not a tenant ID. Copy the Directory (tenant) ID from the app registration."
+msgstr "Toto není ID tenanta. Zkopírujte Directory (tenant) ID z registrace aplikace."
 
 #: src/components/auth/microsoft/ssoErrors.ts:32
 msgid "That Microsoft account is from another organisation or is a personal account. Log in with your work account."
@@ -329,6 +637,10 @@ msgstr "Tento účet Microsoft je z jiné organizace nebo je to osobní účet. 
 #: src/components/organisation/microsoft/testErrors.ts:16
 msgid "The account is not assigned to the app. Assign it in Microsoft Entra, under Enterprise applications."
 msgstr "Účet není k aplikaci přiřazen. Přiřaďte jej v Microsoft Entra pod položkou Podnikové aplikace."
+
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:82
+msgid "The app details are saved"
+msgstr "Údaje o aplikaci jsou uloženy"
 
 #: src/components/organisation/microsoft/testErrors.ts:18
 msgid "The app needs consent. Grant admin consent for openid, profile and email in Microsoft Entra."
@@ -343,12 +655,18 @@ msgid "The client secret has expired, so nobody can log in with Microsoft. Add a
 msgstr "Platnost tajného klíče klienta vypršela, takže se nikdo nemůže přihlásit přes Microsoft. Přidejte nový."
 
 #: src/components/organisation/microsoft/testErrors.ts:26
+#: src/components/organisation/microsoft/setup/AppFields.tsx:53
 msgid "The client secret has expired. Add a new secret."
 msgstr "Platnost tajného klíče klienta vypršela. Přidejte nový tajný klíč."
 
 #: src/components/organisation/microsoft/Enforcement.tsx:151
+#: src/components/organisation/microsoft/setup/ImpactDialog.tsx:46
 msgid "The dembrane mobile app logs in with a password, so these people cannot log in there."
 msgstr "Do mobilní aplikace dembrane se přihlašuje heslem, takže se tito lidé do ní nemohou přihlásit."
+
+#: src/components/organisation/microsoft/setup/SetupPage.tsx:94
+msgid "The domain and the app details you entered are removed."
+msgstr "Zadaná doména i údaje o aplikaci byly odstraněny."
 
 #: src/components/organisation/microsoft/testErrors.ts:12
 msgid "The email address of the account you used is not on a verified domain. Verify the domain, then test again."
@@ -358,7 +676,11 @@ msgstr "E-mailová adresa použitého účtu není na ověřené doméně. Ově�
 msgid "The login took too long or was already used. Start again."
 msgstr "Přihlášení trvalo příliš dlouho nebo již bylo použito. Začněte znovu."
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:75
+#: src/components/organisation/microsoft/setup/AppStep.tsx:231
+msgid "The setup link expired on {expired}."
+msgstr "Platnost odkazu pro nastavení vypršela dne {expired}."
+
+#: src/components/organisation/microsoft/SignInSettings.tsx:81
 msgid "The test sign-in worked."
 msgstr "Zkušební přihlášení proběhlo úspěšně."
 
@@ -383,17 +705,55 @@ msgstr "K tomuto účtu se v dembrane nelze přihlásit."
 msgid "This account is not active."
 msgstr "Tento účet není aktivní."
 
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:170
+msgid "This app is not in tenant {tenant}. Register it there, or ask {name} to change the tenant."
+msgstr "Tato aplikace není v tenantu {tenant}. Zaregistrujte ji tam, nebo požádejte {name} o změnu tenanta."
+
+#: src/components/organisation/microsoft/setup/AppStep.tsx:107
+msgid "This app is not in tenant {tenant}. Register it there, or change the tenant in step 1."
+msgstr "Tato aplikace není v tenantu {tenant}. Zaregistrujte ji tam, nebo změňte tenant v kroku 1."
+
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:102
+msgid "This link works until {date}."
+msgstr "Tento odkaz funguje do {date}."
+
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:53
+msgid "This setup link no longer works"
+msgstr "Tento odkaz pro nastavení již nefunguje"
+
+#: src/components/organisation/microsoft/setup/TestStep.tsx:125
+msgid "To make it required, test it yourself too."
+msgstr "Pokud ho chcete nastavit jako povinné, otestujte ho také vy sami."
+
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:121
+msgid "Under “Redirect URI”, choose the platform “Web”, paste this address and choose “Register”."
+msgstr "V části „Redirect URI“ zvolte platformu „Web“, vložte tuto adresu a zvolte „Register“."
+
+#: src/components/organisation/microsoft/SetupEntry.tsx:62
 #: src/components/organisation/microsoft/MicrosoftSummary.tsx:73
 #: src/components/organisation/microsoft/DomainList.tsx:53
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:271
 msgid "Verified"
 msgstr "Verified"
 
+#: src/components/organisation/microsoft/SetupEntry.tsx:65
 #: src/components/organisation/microsoft/MicrosoftSummary.tsx:75
 #: src/components/organisation/microsoft/DomainList.tsx:55
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:308
 msgid "Waiting for DNS"
 msgstr "Čeká se na DNS"
 
+#: src/components/organisation/microsoft/SetupEntry.tsx:75
+#: src/components/organisation/microsoft/setup/AppStep.tsx:57
+msgid "Waiting for Entra admin"
+msgstr "Čeká se na správce Entra"
+
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:201
+msgid "We check every 15 minutes until {date}."
+msgstr "Kontrolujeme každých 15 minut do {date}."
+
 #: src/components/organisation/microsoft/DomainList.tsx:30
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:215
 msgid "We could not find the record yet. DNS changes can take up to an hour."
 msgstr "Záznam se zatím nepodařilo najít. Změny DNS mohou trvat až hodinu."
 
@@ -402,26 +762,43 @@ msgid "We could not log you in. Choose Log in with Microsoft to try again."
 msgstr "Nepodařilo se vás přihlásit. Zkuste to znovu volbou Přihlásit se přes Microsoft."
 
 #: src/components/organisation/microsoft/DomainList.tsx:29
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:217
 msgid "We could not look up the domain's DNS. Try again in a minute."
 msgstr "Nepodařilo se vyhledat DNS domény. Zkuste to za chvíli znovu."
 
 #: src/components/organisation/microsoft/ConnectionForm.tsx:95
+#: src/components/organisation/microsoft/setup/AppStep.tsx:104
 msgid "We remind owners and admins 30 days before."
 msgstr "Vlastníky a správce upozorníme 30 dní předem."
+
+#: src/components/organisation/microsoft/setup/TestStep.tsx:51
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:40
+msgid "You"
+msgstr "Vy"
+
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:238
+msgid "You and whoever manages your DNS"
+msgstr "Vy a správce vašich DNS záznamů"
 
 #: src/components/auth/microsoft/ssoErrors.ts:40
 msgid "You have not been given access to dembrane in Microsoft. Ask your IT admin."
 msgstr "K dembrane vám v Microsoftu nebyl udělen přístup. Obraťte se na svého IT správce."
 
 #: src/components/organisation/microsoft/Enforcement.tsx:158
+#: src/components/organisation/microsoft/setup/ImpactDialog.tsx:53
 msgid "You keep your password and two-step verification code as a backup."
 msgstr "Heslo a kód pro dvoufázové ověření si ponecháte jako zálohu."
+
+#: src/components/organisation/microsoft/SetupEntry.tsx:36
+msgid "You need someone who can register an app in Microsoft Entra, and someone who can add a DNS record for your email domain."
+msgstr "Budete potřebovat někoho, kdo může zaregistrovat aplikaci v Microsoft Entra, a někoho, kdo může přidat DNS záznam pro vaši e-mailovou doménu."
 
 #: src/components/organisation/microsoft/testErrors.ts:8
 msgid "You signed in with an account from another tenant. Use an account from the tenant you entered."
 msgstr "Přihlásili jste se účtem z jiného tenanta. Použijte účet z tenanta, kterého jste zadali."
 
 #: src/components/organisation/microsoft/Enforcement.tsx:163
+#: src/components/organisation/microsoft/setup/ImpactDialog.tsx:58
 msgid "You will have to log in with Microsoft too."
 msgstr "Budete se muset také přihlásit přes Microsoft."
 
@@ -432,6 +809,14 @@ msgstr "Vaše e-mailová doména není nastavena pro přihlášení přes Micros
 #: src/components/auth/microsoft/ssoErrors.ts:42
 msgid "Your IT admin still needs to approve dembrane in Microsoft."
 msgstr "Váš IT správce musí dembrane v Microsoftu ještě schválit."
+
+#: src/components/organisation/microsoft/setup/AppStep.tsx:36
+msgid "Your Microsoft Entra admin"
+msgstr "Váš správce Microsoft Entra"
+
+#: src/components/organisation/microsoft/setup/AppStep.tsx:52
+msgid "Your Microsoft Entra admin registers an app for dembrane."
+msgstr "Váš správce Microsoft Entra zaregistruje aplikaci pro dembrane."
 
 #: src/components/auth/microsoft/MicrosoftRequiredNotice.tsx:32
 #: src/components/auth/microsoft/LoginParts.tsx:54

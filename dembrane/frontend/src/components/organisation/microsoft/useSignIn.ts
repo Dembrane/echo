@@ -21,6 +21,8 @@ export interface SignInConnection {
 	last_error: string | null;
 	last_tested_at: string | null;
 	last_tested_by: string | null;
+	/** Set when the saved details came in through a setup link. */
+	entered_by_link_at: string | null;
 }
 
 export interface SignInDomain {
@@ -28,12 +30,30 @@ export interface SignInDomain {
 	domain: string;
 	verified: boolean;
 	last_checked_at: string | null;
+	/** Until when dembrane looks for the record by itself. */
+	check_until: string | null;
+	check_stopped: boolean;
 	record_name: string;
 	record_value: string;
 }
 
+/** A set-up under way. Its link's address is only ever in the answer that made it. */
+export interface SignInSetup {
+	tenant_id: string;
+	started_at: string;
+	started_by: string | null;
+	link: {
+		state: "open" | "used" | "revoked" | "expired";
+		made_by: string | null;
+		made_at: string;
+		expires_at: string;
+	} | null;
+}
+
 export interface SignInState {
 	redirect_uri: string;
+	/** Null before setting up starts and once it is finished. */
+	setup: SignInSetup | null;
 	connection: SignInConnection | null;
 	domains: SignInDomain[];
 	enforce: { allowed: boolean; needs_domain: boolean; needs_test: boolean };
@@ -59,14 +79,22 @@ export interface ConnectionInput {
 	secret_expires_on: string | null;
 }
 
-const base = (orgId: string) => `/v2/orgs/${orgId}/sign-in`;
+export const base = (orgId: string) => `/v2/orgs/${orgId}/sign-in`;
 export const signInKey = (orgId: string) => ["v2", "orgs", orgId, "sign-in"];
+
+/** How often a set-up under way is read again: DNS and the setup link change it. */
+const SETUP_POLL_MS = 30_000;
 
 export const useSignInQuery = (orgId: string) =>
 	useQuery({
 		queryFn: () => apiJson<SignInState>(base(orgId)),
 		queryKey: signInKey(orgId),
+		refetchInterval: (query) =>
+			query.state.data?.setup ? SETUP_POLL_MS : false,
 	});
+
+/** Marks the Sign-in page the admin lands on once set-up is finished. */
+export const DONE_PARAM = "done";
 
 /** Marks the address Microsoft sends the admin back to after such a change. */
 export const BACK_PARAM = "sso_back";
@@ -80,6 +108,8 @@ export const BACK_PARAM = "sso_back";
 async function endingOwnSession<Result>(
 	orgId: string,
 	change: () => Promise<Result>,
+	/** The page to come back to, when it is not the one the change was made on. */
+	to?: string,
 ): Promise<Result> {
 	const email = await sessionEmail().catch(() => null);
 	const result = await change();
@@ -91,9 +121,10 @@ async function endingOwnSession<Result>(
 		pathname.length - stripLanguagePrefix(pathname).length,
 	);
 	const login = new URL(`${language}/login`, origin);
-	login.searchParams.set("next", pathname);
+	const back = to ? `${language}${to}` : pathname;
+	login.searchParams.set("next", back);
 	const microsoft = await startOrgSignIn({
-		callbackURL: `${origin}${pathname}?${BACK_PARAM}=1`,
+		callbackURL: `${origin}${back}?${BACK_PARAM}=1`,
 		errorCallbackURL: login.toString(),
 		orgId,
 		...(email && { email }),
@@ -108,10 +139,10 @@ async function endingOwnSession<Result>(
 }
 
 /** A change to the connection or its domains. The card shows its failure in place. */
-function useSignInChange<Input, Result extends SignInState = SignInState>(
-	orgId: string,
-	send: (input: Input) => Promise<Result>,
-) {
+export function useSignInChange<
+	Input,
+	Result extends SignInState = SignInState,
+>(orgId: string, send: (input: Input) => Promise<Result>) {
 	const queryClient = useQueryClient();
 	return useMutation({
 		meta: { errorToast: false },
@@ -155,15 +186,18 @@ export const useRemoveDomain = (orgId: string) =>
 		}),
 	);
 
-export const useSetEnforcement = (orgId: string) =>
+export const useSetEnforcement = (orgId: string, backTo?: string) =>
 	useSignInChange(
 		orgId,
 		(body: { enforced?: boolean; owners_keep_password?: boolean }) =>
-			endingOwnSession(orgId, () =>
-				apiJson<SignInState>(`${base(orgId)}/enforce`, {
-					body,
-					method: "PUT",
-				}),
+			endingOwnSession(
+				orgId,
+				() =>
+					apiJson<SignInState>(`${base(orgId)}/enforce`, {
+						body,
+						method: "PUT",
+					}),
+				backTo,
 			),
 	);
 

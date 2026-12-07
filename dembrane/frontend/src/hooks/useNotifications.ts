@@ -170,6 +170,9 @@ export function resolveNotificationHref(
 			return "/invites";
 		case "NAVIGATE_ORGANISATION_SETTINGS":
 			if (!refs.org_id) return null;
+			// A set-up under way is continued on its own page.
+			if (event_code?.startsWith("SSO_SETUP_"))
+				return `/o/${refs.org_id}/settings/security/sign-in/setup`;
 			return event_code?.startsWith("SSO_")
 				? `/o/${refs.org_id}/settings/security/sign-in`
 				: `/o/${refs.org_id}/overview`;

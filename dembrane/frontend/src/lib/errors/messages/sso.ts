@@ -2,6 +2,11 @@ import { msg } from "@lingui/core/macro";
 import type { Messages } from "./types";
 
 export const sso = {
+	"sso.app_not_in_tenant": msg({
+		id: "error.sso.app_not_in_tenant",
+		message:
+			"This app is not in tenant {tenant}. Register it there, or change the tenant in step 1.",
+	}),
 	"sso.client_id_invalid": msg({
 		id: "error.sso.client_id_invalid",
 		message:
@@ -53,9 +58,30 @@ export const sso = {
 		id: "error.sso.required",
 		message: "Your organisation logs in with Microsoft.",
 	}),
+	"sso.secret_expired": msg({
+		id: "error.sso.secret_expired",
+		message: "The client secret has expired. Add a new secret.",
+	}),
+	"sso.secret_refused": msg({
+		id: "error.sso.secret_refused",
+		message:
+			"Microsoft refused this secret. Copy the secret's Value, not its Secret ID.",
+	}),
 	"sso.secret_required": msg({
 		id: "error.sso.secret_required",
 		message: "Enter the client secret value.",
+	}),
+	"sso.setup_link_closed": msg({
+		id: "error.sso.setup_link_closed",
+		message: "This setup link no longer works",
+	}),
+	"sso.setup_not_ready": msg({
+		id: "error.sso.setup_not_ready",
+		message: "First verify a domain and save the app details.",
+	}),
+	"sso.setup_not_started": msg({
+		id: "error.sso.setup_not_started",
+		message: "First add your email domain.",
 	}),
 	"sso.tenant_id_invalid": msg({
 		id: "error.sso.tenant_id_invalid",

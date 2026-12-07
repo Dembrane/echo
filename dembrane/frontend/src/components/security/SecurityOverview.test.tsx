@@ -74,6 +74,7 @@ const signIn = (secret_state: "ok" | "expiring" = "ok"): SignInState => ({
 	connection: {
 		client_id: "c1",
 		enforced: true,
+		entered_by_link_at: null,
 		last_error: null,
 		last_tested_at: "2026-12-01T09:00:00.000Z",
 		last_tested_by: "Ada Owner",
@@ -86,6 +87,8 @@ const signIn = (secret_state: "ok" | "expiring" = "ok"): SignInState => ({
 	},
 	domains: [
 		{
+			check_stopped: false,
+			check_until: null,
 			domain: "harbour.example",
 			id: "d1",
 			last_checked_at: null,
@@ -96,6 +99,7 @@ const signIn = (secret_state: "ok" | "expiring" = "ok"): SignInState => ({
 	],
 	enforce: { allowed: true, needs_domain: false, needs_test: false },
 	redirect_uri: "",
+	setup: null,
 });
 
 const NOT_SET_UP: SignInState = {
@@ -103,6 +107,7 @@ const NOT_SET_UP: SignInState = {
 	domains: [],
 	enforce: { allowed: false, needs_domain: true, needs_test: true },
 	redirect_uri: "",
+	setup: null,
 };
 
 const row = (over: Partial<AccessRow>): AccessRow => ({

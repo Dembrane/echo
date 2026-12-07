@@ -52,6 +52,7 @@ const connection = (
 ): SignInConnection => ({
 	client_id: "33333333-3333-4333-8333-333333333333",
 	enforced: false,
+	entered_by_link_at: null,
 	last_error: null,
 	last_tested_at: null,
 	last_tested_by: null,
@@ -65,6 +66,8 @@ const connection = (
 });
 
 const domain = (over: Partial<SignInDomain> = {}): SignInDomain => ({
+	check_stopped: false,
+	check_until: null,
 	domain: "example.org",
 	id: "d1",
 	last_checked_at: null,
@@ -79,6 +82,7 @@ const signIn = (over: Partial<SignInState> = {}): SignInState => ({
 	domains: [],
 	enforce: { allowed: false, needs_domain: true, needs_test: true },
 	redirect_uri: "https://api.example.org/api/auth/org-sign-in/callback",
+	setup: null,
 	...over,
 });
 
@@ -149,32 +153,51 @@ const requireButton = () =>
 const text = (id: string) => screen.getByTestId(id).textContent;
 
 describe("the Microsoft sign-in settings", () => {
-	it("start with an empty form and the redirect URI to copy", async () => {
+	it("before setting up, lead to the setup page with one button", async () => {
 		show(signIn({ connection: null }));
-		const form = await screen.findByTestId("sso-connection-form");
-		const uri = within(form).getByLabelText(
-			"Redirect URI (add it as a Web platform)",
-		) as HTMLInputElement;
-		expect(uri.value).toContain("/api/auth/org-sign-in/callback");
+		await screen.findByTestId("sso-setup-start");
+		const link = screen.getByRole("link", { name: "Set up Microsoft sign-in" });
+		expect(link.getAttribute("href")).toMatch(
+			/\/o\/o1\/settings\/security\/sign-in\/setup$/,
+		);
 		expect(screen.queryByText("Email domains")).toBeNull();
 		expect(screen.queryByTestId("sso-require")).toBeNull();
 	});
 
-	it("say what a personal tenant ID is refused for", async () => {
-		show(signIn({ connection: null }), (call) =>
-			call.method === "PUT"
-				? json(400, { action: "fix_input", code: "sso.tenant_id_personal" })
-				: undefined,
+	it("while setting up, say where it stands and who started it", async () => {
+		show(
+			signIn({
+				connection: null,
+				domains: [domain()],
+				setup: {
+					link: {
+						expires_at: "2026-12-14T10:00:00.000Z",
+						made_at: "2026-12-07T10:00:00.000Z",
+						made_by: "Sanne de Wit",
+						state: "open",
+					},
+					started_at: "2026-12-04T10:00:00.000Z",
+					started_by: "Sanne de Wit",
+					tenant_id: "11111111-1111-4111-8111-111111111111",
+				},
+			}),
 		);
-		const form = await screen.findByTestId("sso-connection-form");
-		fireEvent.submit(form);
-		await screen.findByText(
-			"Personal Microsoft accounts cannot be used. Enter your organisation's Directory (tenant) ID.",
-			undefined,
-			// The error messages load with the first error a screen shows.
-			{ timeout: 10_000 },
-		);
-	}, 20_000);
+		const box = await screen.findByTestId("sso-setup-progress");
+		expect(box.textContent).toContain("Started by Sanne de Wit on Dec 4, 2026");
+		expect(box.textContent).toContain("example.orgWaiting for DNS");
+		expect(box.textContent).toContain("Waiting for Entra admin");
+		expect(box.textContent).toContain("Not tested");
+		screen.getByRole("link", { name: "Continue setup" });
+	});
+
+	it.each([
+		[false, "Microsoft sign-in is set up. People on example.org can use it."],
+		[true, "Microsoft sign-in is set up and required."],
+	])("say how set-up ended, required: %s", async (enforced, words) => {
+		show(ready({ enforced }), undefined, "?done=1");
+		await screen.findByTestId("sso-connection");
+		expect(text("sso-set-up")).toBe(words);
+	});
 
 	it("show a saved connection as not tested, with the requirement blocked", async () => {
 		show(signIn({ domains: [domain()] }));
@@ -371,7 +394,7 @@ describe("the Microsoft sign-in settings", () => {
 		const dialog = await screen.findByRole("dialog");
 		fireEvent.click(within(dialog).getByText("Remove connection"));
 		await screen.findByTestId("sso-removed");
-		screen.getByTestId("sso-connection-form");
+		screen.getByTestId("sso-setup-start");
 	});
 
 	it.each([
