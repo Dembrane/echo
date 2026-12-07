@@ -123,8 +123,10 @@ async function endingOwnSession<Result>(
 	const login = new URL(`${language}/login`, origin);
 	const back = to ? `${language}${to}` : pathname;
 	login.searchParams.set("next", back);
+	const returning = new URL(back, origin);
+	returning.searchParams.set(BACK_PARAM, "1");
 	const microsoft = await startOrgSignIn({
-		callbackURL: `${origin}${back}?${BACK_PARAM}=1`,
+		callbackURL: returning.toString(),
 		errorCallbackURL: login.toString(),
 		orgId,
 		...(email && { email }),

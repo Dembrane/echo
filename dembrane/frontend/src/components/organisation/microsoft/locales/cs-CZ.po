@@ -201,7 +201,7 @@ msgstr "Zadáno přes odkaz pro nastavení dne {used}"
 msgid "Expires {date}"
 msgstr "Platnost vyprší {date}"
 
-#: src/components/organisation/microsoft/setup/RequireStep.tsx:98
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:105
 msgid "Finish without requiring"
 msgstr "Dokončit bez vynucení"
 
@@ -214,7 +214,7 @@ msgid "First save the app details."
 msgstr "Nejprve uložte údaje o aplikaci."
 
 #: src/components/organisation/microsoft/Enforcement.tsx:94
-#: src/components/organisation/microsoft/setup/RequireStep.tsx:47
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:54
 msgid "First test the sign-in yourself."
 msgstr "Nejprve si přihlášení sami vyzkoušejte."
 
@@ -236,7 +236,7 @@ msgid "How to set it up"
 msgstr "Jak to nastavit"
 
 #: src/components/organisation/microsoft/Enforcement.tsx:191
-#: src/components/organisation/microsoft/setup/RequireStep.tsx:122
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:129
 msgid "If the Microsoft setup stops working, nobody on your domains can log in until dembrane support turns the requirement off."
 msgstr "Pokud nastavení Microsoftu přestane fungovat, nikdo z vašich domén se nepřihlásí, dokud požadavek nevypne podpora dembrane."
 
@@ -274,7 +274,7 @@ msgstr "Přihlašujeme vás"
 msgid "Make a new link"
 msgstr "Vytvořit nový odkaz"
 
-#: src/components/organisation/microsoft/setup/RequireStep.tsx:39
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:46
 msgid "Make it required"
 msgstr "Nastavit jako povinné"
 
@@ -400,7 +400,7 @@ msgstr "Otevřete „Certificates & secrets“, zvolte „New client secret“ a
 msgid "Open “Token configuration”, choose “Add optional claim”, token type “ID”, and add email."
 msgstr "Otevřete „Token configuration“, zvolte „Add optional claim“, typ tokenu „ID“ a přidejte email."
 
-#: src/components/organisation/microsoft/setup/RequireStep.tsx:36
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:43
 msgid "Optional"
 msgstr "Volitelné"
 
@@ -409,7 +409,7 @@ msgid "Organisation owner? Use your password"
 msgstr "Jste vlastník organizace? Použijte heslo"
 
 #: src/components/organisation/microsoft/Enforcement.tsx:77
-#: src/components/organisation/microsoft/setup/RequireStep.tsx:62
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:69
 msgid "Owners with two-step verification can still use their password"
 msgstr "Vlastníci s dvoufázovým ověřením mohou stále používat své heslo"
 
@@ -426,7 +426,7 @@ msgid "People on your domains can use their password or an emailed code again. M
 msgstr "Lidé na vašich doménách mohou znovu používat heslo nebo kód z e-mailu. Přihlášení přes Microsoft funguje dál."
 
 #: src/components/organisation/microsoft/Enforcement.tsx:70
-#: src/components/organisation/microsoft/setup/RequireStep.tsx:56
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:63
 msgid "People with an email address on your verified domains will only be able to log in with Microsoft."
 msgstr "Lidé s e-mailovou adresou na vašich ověřených doménách se budou moci přihlásit pouze přes Microsoft."
 
@@ -478,7 +478,7 @@ msgid "Remove {removingName}?"
 msgstr "Odebrat {removingName}?"
 
 #: src/components/organisation/microsoft/Enforcement.tsx:196
-#: src/components/organisation/microsoft/setup/RequireStep.tsx:127
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:134
 msgid "Remove backup"
 msgstr "Odebrat zálohu"
 
@@ -492,7 +492,7 @@ msgid "Remove the Microsoft connection?"
 msgstr "Odebrat připojení k Microsoftu?"
 
 #: src/components/organisation/microsoft/Enforcement.tsx:189
-#: src/components/organisation/microsoft/setup/RequireStep.tsx:120
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:127
 msgid "Remove the owners' backup?"
 msgstr "Odebrat zálohu vlastníků?"
 
@@ -500,7 +500,7 @@ msgstr "Odebrat zálohu vlastníků?"
 #: src/components/organisation/microsoft/Enforcement.tsx:59
 #: src/components/organisation/microsoft/Enforcement.tsx:122
 #: src/components/organisation/microsoft/Enforcement.tsx:168
-#: src/components/organisation/microsoft/setup/RequireStep.tsx:87
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:94
 #: src/components/organisation/microsoft/setup/ImpactDialog.tsx:63
 msgid "Require Microsoft sign-in"
 msgstr "Vyžadovat přihlášení přes Microsoft"
@@ -772,7 +772,7 @@ msgid "We remind owners and admins 30 days before."
 msgstr "Vlastníky a správce upozorníme 30 dní předem."
 
 #: src/components/organisation/microsoft/setup/TestStep.tsx:51
-#: src/components/organisation/microsoft/setup/RequireStep.tsx:40
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:47
 msgid "You"
 msgstr "Vy"
 

@@ -201,7 +201,7 @@ msgstr "Ingevuld via de instellingslink op {used}"
 msgid "Expires {date}"
 msgstr "Verloopt op {date}"
 
-#: src/components/organisation/microsoft/setup/RequireStep.tsx:98
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:105
 msgid "Finish without requiring"
 msgstr "Afronden zonder verplichten"
 
@@ -214,7 +214,7 @@ msgid "First save the app details."
 msgstr "Sla eerst de app-gegevens op."
 
 #: src/components/organisation/microsoft/Enforcement.tsx:94
-#: src/components/organisation/microsoft/setup/RequireStep.tsx:47
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:54
 msgid "First test the sign-in yourself."
 msgstr "Test eerst zelf het inloggen."
 
@@ -236,7 +236,7 @@ msgid "How to set it up"
 msgstr "Zo stel je het in"
 
 #: src/components/organisation/microsoft/Enforcement.tsx:191
-#: src/components/organisation/microsoft/setup/RequireStep.tsx:122
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:129
 msgid "If the Microsoft setup stops working, nobody on your domains can log in until dembrane support turns the requirement off."
 msgstr "Als de Microsoft-instelling niet meer werkt, kan niemand op jouw domeinen inloggen tot dembrane support de verplichting uitzet."
 
@@ -274,7 +274,7 @@ msgstr "Je wordt ingelogd"
 msgid "Make a new link"
 msgstr "Nieuwe link maken"
 
-#: src/components/organisation/microsoft/setup/RequireStep.tsx:39
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:46
 msgid "Make it required"
 msgstr "Verplicht maken"
 
@@ -400,7 +400,7 @@ msgstr "Open “Certificaten en geheimen”, kies “Nieuw clientgeheim” en ko
 msgid "Open “Token configuration”, choose “Add optional claim”, token type “ID”, and add email."
 msgstr "Open “Tokenconfiguratie”, kies “Optionele claim toevoegen”, tokentype “Id”, en voeg email toe."
 
-#: src/components/organisation/microsoft/setup/RequireStep.tsx:36
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:43
 msgid "Optional"
 msgstr "Optioneel"
 
@@ -409,7 +409,7 @@ msgid "Organisation owner? Use your password"
 msgstr "Eigenaar van de organisatie? Gebruik je wachtwoord"
 
 #: src/components/organisation/microsoft/Enforcement.tsx:77
-#: src/components/organisation/microsoft/setup/RequireStep.tsx:62
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:69
 msgid "Owners with two-step verification can still use their password"
 msgstr "Eigenaren met tweestapsverificatie kunnen hun wachtwoord blijven gebruiken"
 
@@ -426,7 +426,7 @@ msgid "People on your domains can use their password or an emailed code again. M
 msgstr "Mensen op jouw domeinen kunnen weer hun wachtwoord of een code per e-mail gebruiken. Inloggen met Microsoft blijft werken."
 
 #: src/components/organisation/microsoft/Enforcement.tsx:70
-#: src/components/organisation/microsoft/setup/RequireStep.tsx:56
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:63
 msgid "People with an email address on your verified domains will only be able to log in with Microsoft."
 msgstr "Mensen met een e-mailadres op je geverifieerde domeinen kunnen dan alleen nog met Microsoft inloggen."
 
@@ -478,7 +478,7 @@ msgid "Remove {removingName}?"
 msgstr "{removingName} verwijderen?"
 
 #: src/components/organisation/microsoft/Enforcement.tsx:196
-#: src/components/organisation/microsoft/setup/RequireStep.tsx:127
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:134
 msgid "Remove backup"
 msgstr "Vangnet verwijderen"
 
@@ -492,7 +492,7 @@ msgid "Remove the Microsoft connection?"
 msgstr "De Microsoft-koppeling verwijderen?"
 
 #: src/components/organisation/microsoft/Enforcement.tsx:189
-#: src/components/organisation/microsoft/setup/RequireStep.tsx:120
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:127
 msgid "Remove the owners' backup?"
 msgstr "Het vangnet voor eigenaren verwijderen?"
 
@@ -500,7 +500,7 @@ msgstr "Het vangnet voor eigenaren verwijderen?"
 #: src/components/organisation/microsoft/Enforcement.tsx:59
 #: src/components/organisation/microsoft/Enforcement.tsx:122
 #: src/components/organisation/microsoft/Enforcement.tsx:168
-#: src/components/organisation/microsoft/setup/RequireStep.tsx:87
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:94
 #: src/components/organisation/microsoft/setup/ImpactDialog.tsx:63
 msgid "Require Microsoft sign-in"
 msgstr "Inloggen met Microsoft verplichten"
@@ -772,7 +772,7 @@ msgid "We remind owners and admins 30 days before."
 msgstr "We herinneren eigenaren en beheerders er 30 dagen van tevoren aan."
 
 #: src/components/organisation/microsoft/setup/TestStep.tsx:51
-#: src/components/organisation/microsoft/setup/RequireStep.tsx:40
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:47
 msgid "You"
 msgstr "Jij"
 

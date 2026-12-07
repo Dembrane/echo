@@ -5,7 +5,12 @@ import { useState } from "react";
 import { ConfirmModal } from "@/components/common/ConfirmModal";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { securityPath } from "@/components/security/paths";
-import { type SignInState, useImpact, useSetEnforcement } from "../useSignIn";
+import {
+	DONE_PARAM,
+	type SignInState,
+	useImpact,
+	useSetEnforcement,
+} from "../useSignIn";
 import { ImpactDialog } from "./ImpactDialog";
 import classes from "./Setup.module.css";
 import { Step } from "./Step";
@@ -21,9 +26,11 @@ export const RequireStep = ({
 	state: SignInState;
 	onFinished: (how: "required" | "optional") => void;
 }) => {
-	const signIn = securityPath(orgId, "sign-in");
 	// Requiring can end the admin's own session; they come back to the page it set up.
-	const set = useSetEnforcement(orgId, signIn);
+	const set = useSetEnforcement(
+		orgId,
+		`${securityPath(orgId, "sign-in")}?${DONE_PARAM}=required`,
+	);
 	const finish = useFinishSetup(orgId);
 	const impact = useImpact(orgId);
 	const [asking, setAsking] = useState<"require" | "owners" | null>(null);

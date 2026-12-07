@@ -201,7 +201,7 @@ msgstr "Entered through the setup link on {used}"
 msgid "Expires {date}"
 msgstr "Expires {date}"
 
-#: src/components/organisation/microsoft/setup/RequireStep.tsx:98
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:105
 msgid "Finish without requiring"
 msgstr "Finish without requiring"
 
@@ -214,7 +214,7 @@ msgid "First save the app details."
 msgstr "First save the app details."
 
 #: src/components/organisation/microsoft/Enforcement.tsx:94
-#: src/components/organisation/microsoft/setup/RequireStep.tsx:47
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:54
 msgid "First test the sign-in yourself."
 msgstr "First test the sign-in yourself."
 
@@ -236,7 +236,7 @@ msgid "How to set it up"
 msgstr "How to set it up"
 
 #: src/components/organisation/microsoft/Enforcement.tsx:191
-#: src/components/organisation/microsoft/setup/RequireStep.tsx:122
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:129
 msgid "If the Microsoft setup stops working, nobody on your domains can log in until dembrane support turns the requirement off."
 msgstr "If the Microsoft setup stops working, nobody on your domains can log in until dembrane support turns the requirement off."
 
@@ -274,7 +274,7 @@ msgstr "Logging you in"
 msgid "Make a new link"
 msgstr "Make a new link"
 
-#: src/components/organisation/microsoft/setup/RequireStep.tsx:39
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:46
 msgid "Make it required"
 msgstr "Make it required"
 
@@ -400,7 +400,7 @@ msgstr "Open “Certificates & secrets”, choose “New client secret” and co
 msgid "Open “Token configuration”, choose “Add optional claim”, token type “ID”, and add email."
 msgstr "Open “Token configuration”, choose “Add optional claim”, token type “ID”, and add email."
 
-#: src/components/organisation/microsoft/setup/RequireStep.tsx:36
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:43
 msgid "Optional"
 msgstr "Optional"
 
@@ -409,7 +409,7 @@ msgid "Organisation owner? Use your password"
 msgstr "Organisation owner? Use your password"
 
 #: src/components/organisation/microsoft/Enforcement.tsx:77
-#: src/components/organisation/microsoft/setup/RequireStep.tsx:62
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:69
 msgid "Owners with two-step verification can still use their password"
 msgstr "Owners with two-step verification can still use their password"
 
@@ -426,7 +426,7 @@ msgid "People on your domains can use their password or an emailed code again. M
 msgstr "People on your domains can use their password or an emailed code again. Microsoft sign-in keeps working."
 
 #: src/components/organisation/microsoft/Enforcement.tsx:70
-#: src/components/organisation/microsoft/setup/RequireStep.tsx:56
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:63
 msgid "People with an email address on your verified domains will only be able to log in with Microsoft."
 msgstr "People with an email address on your verified domains will only be able to log in with Microsoft."
 
@@ -478,7 +478,7 @@ msgid "Remove {removingName}?"
 msgstr "Remove {removingName}?"
 
 #: src/components/organisation/microsoft/Enforcement.tsx:196
-#: src/components/organisation/microsoft/setup/RequireStep.tsx:127
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:134
 msgid "Remove backup"
 msgstr "Remove backup"
 
@@ -492,7 +492,7 @@ msgid "Remove the Microsoft connection?"
 msgstr "Remove the Microsoft connection?"
 
 #: src/components/organisation/microsoft/Enforcement.tsx:189
-#: src/components/organisation/microsoft/setup/RequireStep.tsx:120
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:127
 msgid "Remove the owners' backup?"
 msgstr "Remove the owners' backup?"
 
@@ -500,7 +500,7 @@ msgstr "Remove the owners' backup?"
 #: src/components/organisation/microsoft/Enforcement.tsx:59
 #: src/components/organisation/microsoft/Enforcement.tsx:122
 #: src/components/organisation/microsoft/Enforcement.tsx:168
-#: src/components/organisation/microsoft/setup/RequireStep.tsx:87
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:94
 #: src/components/organisation/microsoft/setup/ImpactDialog.tsx:63
 msgid "Require Microsoft sign-in"
 msgstr "Require Microsoft sign-in"
@@ -772,7 +772,7 @@ msgid "We remind owners and admins 30 days before."
 msgstr "We remind owners and admins 30 days before."
 
 #: src/components/organisation/microsoft/setup/TestStep.tsx:51
-#: src/components/organisation/microsoft/setup/RequireStep.tsx:40
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:47
 msgid "You"
 msgstr "You"
 

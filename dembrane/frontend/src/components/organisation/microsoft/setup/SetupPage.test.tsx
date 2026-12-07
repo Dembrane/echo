@@ -521,6 +521,47 @@ describe("steps 3 and 4, testing and requiring", () => {
 		});
 	});
 
+	it("comes back from Microsoft to Sign-in when requiring ends the session", async () => {
+		const assign = vi.fn();
+		vi.stubGlobal("location", {
+			assign,
+			origin: "http://localhost:3000",
+			pathname: "/nl-NL/o/o1/settings/security/sign-in/setup",
+		});
+		let required = false;
+		const calls = show(tested(), (call) => {
+			if (call.path.endsWith("/auth/get-session"))
+				return json(
+					200,
+					required ? null : { user: { email: "a@example.org" } },
+				);
+			if (call.path.endsWith("/auth/org-sign-in/start"))
+				return json(200, { url: "https://login.microsoftonline.com/x" });
+			if (call.path === "/impact")
+				return json(200, {
+					accounts: 1,
+					domains: ["example.org"],
+					outside_organisation: 0,
+					you_keep_password: false,
+				});
+			if (call.path === "/enforce") {
+				required = true;
+				return json(200, tested());
+			}
+			return undefined;
+		});
+		await step(4);
+		fireEvent.click(screen.getByTestId("sso-require"));
+		fireEvent.click(await screen.findByTestId("sso-impact-confirm"));
+		await waitFor(() => expect(assign).toHaveBeenCalled());
+		const started = calls.find((c) =>
+			c.path.endsWith("/auth/org-sign-in/start"),
+		)?.body as { callbackURL: string };
+		expect(started.callbackURL).toBe(
+			"http://localhost:3000/nl-NL/o/o1/settings/security/sign-in?done=required&sso_back=1",
+		);
+	});
+
 	it("finishes without requiring", async () => {
 		const done = { ...tested(), setup: null };
 		let finished = false;

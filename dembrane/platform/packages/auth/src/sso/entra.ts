@@ -58,8 +58,14 @@ export async function lookUpTenant(
 
 /** The tenant every personal Microsoft account belongs to: it speaks for no organisation. */
 export const PERSONAL_TENANT = "9188040d-6c67-4c5b-b112-36a304b66dad";
-/** Microsoft's own tenants, answered for domains that have no directory of their own. */
-const MICROSOFT_RUN_TENANTS = new Set(["9cd80435-793b-4f48-844b-6b3f37d1c1f3"]);
+/**
+ * Microsoft's own tenants, answered for domains that have no directory of their own (what
+ * gmail.com gets) and for Microsoft's services (what outlook.com gets).
+ */
+const MICROSOFT_RUN_TENANTS = new Set([
+  "9cd80435-793b-4f48-844b-6b3f37d1c1f3",
+  "f8cdef31-a31e-4b4a-93e4-5f571e91255a",
+]);
 
 export type DomainTenant =
   | { readonly status: "found" | "personal"; readonly tenantId: string }
