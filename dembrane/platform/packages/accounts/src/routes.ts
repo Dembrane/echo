@@ -1,5 +1,6 @@
 import { UnavailableError, ValidationError } from "@dembrane/core";
 import { type Ctx, clientIp, type Env, requireUser } from "@dembrane/http";
+import { body, parse } from "@dembrane/http/zod";
 import { Hono } from "hono";
 import { assertPersonSends, staffCan } from "./access";
 import { addAnnex, removeAnnex } from "./annex";
@@ -70,6 +71,7 @@ import {
   staffCreateTask,
   staffDocument,
   staffFile,
+  staffNameSigner,
   staffOpenTicket,
   staffReply,
   updateAccount,
@@ -77,7 +79,6 @@ import {
   upsertInvoice,
   voidDocument,
 } from "./staff";
-import { body, parse } from "./validate";
 
 /** A base64 PDF from a JSON body, checked to be one. */
 function pdfBytes(b64: string | null): Uint8Array | null {
@@ -226,7 +227,7 @@ export function accountsRoutes(d: AccountsDeps) {
   app.post(R.replyTicket.path, async (c) => {
     const who = requireUser(c);
     const b = await body(c, K.TicketReplyRequest);
-    return c.json(await customerReply(d, who, p(c, "orgId"), p(c, "ticketId"), b.body));
+    return c.json(await customerReply(d, who, p(c, "orgId"), p(c, "ticketId"), b));
   });
   app.post(R.recordBooking.path, async (c) => {
     const who = requireUser(c);
@@ -369,8 +370,8 @@ export function accountsRoutes(d: AccountsDeps) {
     return c.json(await staffRoom(d, p(c, "orgId")));
   });
   app.get(R.accountCard.path, async (c) => {
-    await staff(c, "accounts.card");
-    return c.json(await accountCard(d, p(c, "orgId")));
+    const who = await staff(c, "accounts.card");
+    return c.json(await accountCard(d, who, p(c, "orgId")));
   });
   app.patch(R.updateAccount.path, async (c) => {
     const who = await staff(c, "accounts.update");
@@ -428,6 +429,13 @@ export function accountsRoutes(d: AccountsDeps) {
     const who = await staff(c, "accounts.document.send");
     const b = await body(c, K.SendDocumentRequest);
     return c.json(await sendDocument(d, who, p(c, "orgId"), p(c, "docId"), b.task, b.notify));
+  });
+  app.post(R.staffNameSigner.path, async (c) => {
+    const who = await staff(c, "accounts.document.signer.set");
+    // Before the body is read: naming emails the signer, and a staff key never emails.
+    assertPersonSends(who);
+    const b = await body(c, K.NameSignerRequest);
+    return c.json(await staffNameSigner(d, who, p(c, "orgId"), p(c, "docId"), b));
   });
   app.post(R.voidDocument.path, async (c) => {
     const who = await staff(c, "accounts.document.void");

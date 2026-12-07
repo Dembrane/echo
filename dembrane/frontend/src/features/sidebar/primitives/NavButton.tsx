@@ -6,7 +6,7 @@ import {
 import type { ReactNode } from "react";
 import { roles } from "@/colors";
 import { cn } from "@/lib/utils";
-import { RAIL_ITEM_CLASS, RailTip, useInRail } from "../shell/rail";
+import { RAIL_ITEM_CLASS, RailDot, RailTip, useInRail } from "../shell/rail";
 import { BADGE_TONES } from "./NavItem";
 
 interface NavButtonProps {
@@ -61,6 +61,7 @@ export const NavButton = ({
 					style={{ color: destructive ? roles.danger : roles.text }}
 				>
 					<Icon size={20} color={iconColor} aria-hidden="true" />
+					{badge != null && badgeTone === "notification" && <RailDot />}
 					<span className="sr-only">{name}</span>
 				</button>
 			</RailTip>

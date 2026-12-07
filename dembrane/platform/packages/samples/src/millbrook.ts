@@ -63,10 +63,16 @@ export async function seedMillbrook(db: Db, owner: SampleOwner, now: Date): Prom
   return db.transaction(async (tx) => {
     await tx
       .insert(schema.org)
-      .values({ id: I.org, name: MILLBROOK.org, created_by: owner.appUserId, created_at: nowIso })
+      .values({
+        id: I.org,
+        name: MILLBROOK.org,
+        name_confirmed_at: nowIso,
+        created_by: owner.appUserId,
+        created_at: nowIso,
+      })
       .onConflictDoUpdate({
         target: schema.org.id,
-        set: { name: MILLBROOK.org, deleted_at: null },
+        set: { name: MILLBROOK.org, name_confirmed_at: nowIso, deleted_at: null },
       });
     // A paid tier without a subscription: nothing is capped or locked, and billing has
     // nothing to charge or downgrade.

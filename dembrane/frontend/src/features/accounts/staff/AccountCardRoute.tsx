@@ -40,7 +40,6 @@ import type {
 	TaskT,
 } from "../contract/contract.gen";
 import { deliveryFor, InvoiceDelivery } from "../customer/InvoiceDelivery";
-import { Questions } from "../customer/Questions";
 import {
 	dealStageLabel,
 	documentKindLabel,
@@ -62,6 +61,7 @@ import {
 } from "./AcceptedOutsideModals";
 import { EmailCustomerModal, type EmailSubject } from "./EmailCustomerModal";
 import { PushOfferModal } from "./PushOfferModal";
+import { Questions } from "./Questions";
 import { SupportAccess } from "./SupportAccess";
 import { NewTaskModal, SendBackModal } from "./TaskModals";
 import { UploadPdfModal } from "./UploadPdfModal";
@@ -140,6 +140,7 @@ function Card() {
 						</Group>
 						<UpgradeAccount card={data} />
 					</Group>
+					<TicketCounts card={data} />
 				</Stack>
 				<Milestones card={data} />
 				{/* Flex, not Grid: Grid would join the shared Mantine chunk the portal loads. */}
@@ -155,7 +156,7 @@ function Card() {
 						<Stack gap={32}>
 							<Documents orgId={orgId} card={data} />
 							<Tasks orgId={orgId} card={data} />
-							<Questions orgId={orgId} tickets={data.tickets} side="staff" />
+							<Questions orgId={orgId} tickets={data.tickets} />
 							<SupportAccess orgId={orgId} />
 						</Stack>
 					</Box>
@@ -175,6 +176,24 @@ function Card() {
 				</Flex>
 			</Stack>
 		</Container>
+	);
+}
+
+function TicketCounts({ card }: { card: AccountCardT }) {
+	const q = new URLSearchParams({ org: card.organisation.id });
+	return (
+		<Anchor
+			component={I18nLink}
+			to={`/admin/support?${q}`}
+			size="sm"
+			w="fit-content"
+			data-testid="account-ticket-counts"
+		>
+			<Trans>
+				All support tickets: {card.open_tickets} open · {card.total_tickets}{" "}
+				total
+			</Trans>
+		</Anchor>
 	);
 }
 
@@ -932,6 +951,7 @@ const eventLabel = (type: string): string =>
 		"document.signed_outside": t`Signed outside dembrane`,
 		"document.signer_named": t`Signer named`,
 		"document.signer_reminded": t`Signer reminded`,
+		"document.signer_removed": t`Signer taken off`,
 		"document.signer_replaced": t`Signer replaced`,
 		"document.updated": t`Draft changed`,
 		"document.viewed": t`Document viewed`,

@@ -75,6 +75,7 @@ export const useUpdateVerificationArtefact = () => {
 	return useMutation({
 		mutationFn: async ({
 			artifactId,
+			conversationId,
 			useConversation,
 			content,
 			approvedAt,
@@ -83,6 +84,7 @@ export const useUpdateVerificationArtefact = () => {
 				approvedAt,
 				artifactId,
 				content,
+				conversationId,
 				useConversation,
 			};
 			return updateVerificationArtefact(payload);
@@ -113,7 +115,10 @@ export const useVerificationArtefactById = (
 				return cachedArtifact;
 			}
 
-			const artefact = await getVerificationArtefactById(artifactId);
+			const artefact = await getVerificationArtefactById(
+				artifactId,
+				conversationId,
+			);
 
 			queryClient.setQueryData(
 				["verify", "artifact_by_id", artifactId],

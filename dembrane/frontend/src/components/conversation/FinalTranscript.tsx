@@ -1,6 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { ActionIcon, Group, Stack, Text, Tooltip } from "@mantine/core";
-import { ArrowClockwise, ArrowCounterClockwise } from "@phosphor-icons/react";
+import { ClockClockwise, ClockCounterClockwise } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { RedactedText } from "../common/RedactedText";
@@ -90,7 +90,7 @@ export const FinalTranscript = ({
 										}
 									}}
 									className={cn(
-										"cursor-pointer rounded-sm transition-colors hover:bg-[var(--app-action-tint)]",
+										"cursor-pointer transition-colors hover:bg-[var(--app-action-tint)]",
 										i === active && "bg-[var(--app-action-tint)]",
 									)}
 									data-active={i === active}
@@ -122,13 +122,13 @@ export const FinalTranscript = ({
 						label={t`Back 15 seconds`}
 						onClick={() => skip(-SKIP_SECONDS)}
 					>
-						<ArrowCounterClockwise size={18} />
+						<ClockCounterClockwise size={20} />
 					</SkipButton>
 					<SkipButton
 						label={t`Forward 15 seconds`}
 						onClick={() => skip(SKIP_SECONDS)}
 					>
-						<ArrowClockwise size={18} />
+						<ClockClockwise size={20} />
 					</SkipButton>
 				</Group>
 			</div>
@@ -138,7 +138,7 @@ export const FinalTranscript = ({
 
 const SKIP_SECONDS = 15;
 
-/** A round button with the number of seconds under the arrow, as players show it. */
+/** A clock arrow, unlike the plain arrow of Retranscribe; its name and tooltip say how many seconds it skips. */
 function SkipButton({
 	label,
 	onClick,
@@ -158,22 +158,7 @@ function SkipButton({
 				onClick={onClick}
 				style={{ flexShrink: 0 }}
 			>
-				<span style={{ display: "inline-flex", position: "relative" }}>
-					{children}
-					<span
-						style={{
-							display: "grid",
-							fontSize: 7,
-							fontWeight: 600,
-							inset: 0,
-							paddingTop: 1,
-							placeItems: "center",
-							position: "absolute",
-						}}
-					>
-						{SKIP_SECONDS}
-					</span>
-				</span>
+				{children}
 			</ActionIcon>
 		</Tooltip>
 	);

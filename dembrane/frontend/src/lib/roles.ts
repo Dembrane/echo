@@ -62,3 +62,9 @@ export function isReadOnlyRole(role: string | null | undefined): boolean {
 export function canUseChat(role: string | null | undefined): boolean {
 	return role !== "observer";
 }
+
+// Mirrors backend `chat:use`, which raising a support ticket on a workspace needs.
+const RAISES_SUPPORT = new Set(["external", "member", "admin", "owner"]);
+export function canRaiseSupport(role: string | null | undefined): boolean {
+	return RAISES_SUPPORT.has(role ?? "");
+}

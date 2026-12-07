@@ -3,10 +3,12 @@ import { createHash } from "node:crypto";
 import { sendEmail } from "@dembrane/account";
 import { newId } from "@dembrane/core";
 import { schema } from "@dembrane/db";
+import { postMessage } from "@dembrane/support";
 import { deliverSamMessage } from "@dembrane/webhooks";
 import { and, eq, sql } from "drizzle-orm";
 import { PDFDocument } from "pdf-lib";
 import postgres from "postgres";
+import { z } from "zod";
 import * as K from "../src/contract";
 import { runRemindersTick, runTaskReminder } from "../src/jobs";
 import { accountsRoutes } from "../src/routes";
@@ -749,12 +751,9 @@ run("accounts routes against Postgres", () => {
         (e) => e.subjectId === id && e.type.startsWith("document.signer_"),
       );
     expect((await call(w, "POST", path, "admin", first)).status).toBe(200);
-    // The same person again is a new invitation, not a replacement.
+    // The same person again changes nothing: no new invitation, nothing on the timeline.
     expect((await call(w, "POST", path, "admin", first)).status).toBe(200);
-    expect((await mine()).map((e) => e.type)).toEqual([
-      "document.signer_named",
-      "document.signer_named",
-    ]);
+    expect((await mine()).map((e) => e.type)).toEqual(["document.signer_named"]);
     // Naming and changing the signer is for owners and admins (signer-naming tests).
     const r = await call(w, "POST", path, "admin", second);
     expect(K.NameSignerResponse.parse(r.data).signer.email).toBe("second@example.test");
@@ -774,17 +773,19 @@ run("accounts routes against Postgres", () => {
     expect(card.timeline.some((e) => e.type === "document.signer_replaced")).toBe(true);
 
     // Ten an hour for the organisation, the namings above included; that owners and admins
-    // share it is in the signer-naming tests.
+    // share it is in the signer-naming tests. Each naming changes who signs: naming the one
+    // already named costs nothing.
     const named = async () =>
       (await store.events(w.db, w.orgId)).filter((e) => e.type.startsWith("document.signer_"))
         .length;
     let status = 200;
     for (let i = 0; i < 10 && status === 200; i++)
-      status = (await call(w, "POST", path, "admin", first)).status;
+      status = (await call(w, "POST", path, "admin", i % 2 ? second : first)).status;
     expect(status).toBe(429);
     expect(await named()).toBe(10);
     const signer = (await store.document(w.db, w.orgId, id))?.signerEmail;
-    expect((await call(w, "POST", path, "admin", second)).status).toBe(429);
+    const third = { name: "Third Person", email: "third@example.test", role: null };
+    expect((await call(w, "POST", path, "admin", third)).status).toBe(429);
     expect((await store.document(w.db, w.orgId, id))?.signerEmail).toBe(signer as string);
   });
 
@@ -1389,10 +1390,20 @@ run("accounts routes against Postgres", () => {
         .data,
     );
     expect(replied.status).toBe("waiting_on_dembrane");
+    // Staff see who wrote each customer message, as the support inbox names them.
+    const authors = (t: K.TicketT | undefined) => t?.messages.map((m) => m.author_name);
+    const card = K.AccountCard.parse((await call(w, "GET", S(), "staff")).data);
+    expect(authors(card.tickets.find((t) => t.id === ticket.id))).toEqual([
+      "admin",
+      null,
+      "billing",
+    ]);
+    const page = K.AccountPage.parse((await call(w, "GET", C(), "admin")).data);
+    expect(authors(page.tickets.find((t) => t.id === ticket.id))).toEqual([null, null, null]);
     expect(
       K.Ticket.parse((await call(w, "POST", `${S()}/tickets/${ticket.id}/close`, "staff")).data)
         .status,
-    ).toBe("closed");
+    ).toBe("resolved");
     const staffOpened = await call(w, "POST", `${S()}/tickets`, "staff", {
       subject: "Logo?",
       body: "Welke kleur?",
@@ -1402,6 +1413,243 @@ run("accounts routes against Postgres", () => {
       (await call(w, "POST", `${C()}/tickets/${ticket.id}/messages`, "outsider", { body: "x" }))
         .status,
     ).toBe(404);
+  });
+
+  test("a customer reply on a question someone took emails its assignee", async () => {
+    const opened = await call(w, "POST", `${C()}/tickets`, "admin", {
+      subject: "BTW?",
+      body: "Hoe?",
+    });
+    const ticket = K.Ticket.parse(opened.data);
+    await w.db.execute(
+      sql`update support_ticket set assignee_user_id = ${w.people.staff.directusUserId} where id = ${ticket.id}`,
+    );
+    w.jobs.jobs.length = 0;
+    await call(w, "POST", `${C()}/tickets/${ticket.id}/messages`, "billing", { body: "Nog iets" });
+    expect(
+      w.jobs
+        .of(sendEmail.name)
+        .map((m) => [(m as { template: string }).template, (m as { to: string }).to]),
+    ).toEqual([["support_requester_replied", w.people.staff.email]]);
+  });
+
+  // main's frontend/src/features/accounts/contract/contract.gen.ts, which tabs opened before this release run.
+  const MainTicket = z.object({
+    id: z.uuid(),
+    subject: z.string(),
+    status: z.enum(["open", "waiting_on_customer", "waiting_on_dembrane", "closed"]),
+    created_at: z.iso.datetime({ offset: true }),
+    updated_at: z.iso.datetime({ offset: true }),
+    closed_at: z.iso.datetime({ offset: true }).nullable(),
+    messages: z.array(
+      z.object({
+        id: z.uuid(),
+        body: z.string(),
+        from: z.enum(["customer", "dembrane"]),
+        created_at: z.iso.datetime({ offset: true }),
+      }),
+    ),
+  });
+
+  test("a tab still on the previous release reads every question answer, resolved ones included", async () => {
+    const opened = await call(w, "POST", `${C()}/tickets`, "admin", {
+      subject: "Oud tabblad?",
+      body: "Werkt dit nog?",
+    });
+    const id = K.Ticket.parse(opened.data).id;
+    const answered = await call(w, "POST", `${S()}/tickets/${id}/messages`, "staff", {
+      body: "Ja.",
+    });
+    const replied = await call(w, "POST", `${C()}/tickets/${id}/messages`, "billing", {
+      body: "Dank",
+    });
+    const closed = await call(w, "POST", `${S()}/tickets/${id}/close`, "staff");
+    const staffOpened = await call(w, "POST", `${S()}/tickets`, "staff", {
+      subject: "Logo?",
+      body: "Welke kleur?",
+    });
+    const page = (await call(w, "GET", C(), "admin")).data as { tickets: unknown[] };
+    const card = (await call(w, "GET", S(), "staff")).data as { tickets: unknown[] };
+    const answers = [opened, answered, replied, closed, staffOpened].map((r) => r.data);
+    for (const a of [...answers, ...page.tickets, ...card.tickets]) {
+      expect(MainTicket.safeParse(a).error?.issues ?? []).toEqual([]);
+      expect(K.Ticket.safeParse(a).error?.issues ?? []).toEqual([]);
+    }
+    expect(MainTicket.parse(closed.data)).toMatchObject({
+      status: "closed",
+      closed_at: expect.any(String),
+    });
+    expect(K.Ticket.parse(closed.data)).toMatchObject({
+      status: "resolved",
+      resolved_at: expect.any(String),
+    });
+  });
+
+  test("a question or reply sent twice under one id is written once and answers as the first did", async () => {
+    w.jobs.jobs.length = 0;
+    const id = newId();
+    const ask = (as: "admin" | "billing", body = "Kan dat?") =>
+      call(w, "POST", `${C()}/tickets`, as, { id, subject: "Dubbel?", body });
+    const first = await ask("admin");
+    const again = await ask("admin");
+    expect([first.status, again.status]).toEqual([201, 201]);
+    expect(K.Ticket.parse(again.data)).toEqual(K.Ticket.parse(first.data));
+    const code = (r: { status: number; data: unknown }) => [
+      r.status,
+      (r.data as { code?: string }).code,
+    ];
+    expect(code(await ask("billing"))).toEqual([409, "support.duplicate_id"]);
+    expect(code(await ask("admin", "Toch anders"))).toEqual([409, "support.duplicate_id"]);
+    const told = w.jobs
+      .of("accounts.deliver-event")
+      .filter((j) => (j.payload as { ticket?: { id: string } }).ticket?.id === id);
+    expect([told.length, w.jobs.of("accounts.notify-slack").length]).toEqual([1, 1]);
+
+    const rid = newId();
+    const reply = (as: "admin" | "billing", body = "Nog iets") =>
+      call(w, "POST", `${C()}/tickets/${id}/messages`, as, { id: rid, body });
+    const replied = await reply("billing");
+    const replayed = await reply("billing");
+    expect([replied.status, replayed.status]).toEqual([200, 200]);
+    expect(K.Ticket.parse(replayed.data).messages.map((m) => m.id)).toEqual(
+      K.Ticket.parse(replied.data).messages.map((m) => m.id),
+    );
+    expect(code(await reply("admin"))).toEqual([409, "support.duplicate_id"]);
+    const timeline = await w.db
+      .select({ type: schema.account_event.type })
+      .from(schema.account_event)
+      .where(eq(schema.account_event.subjectId, id));
+    expect(timeline.map((e) => e.type).sort()).toEqual(["ticket.opened", "ticket.replied"]);
+  });
+
+  test("a staff reply sent twice under one id is written, told and emailed once", async () => {
+    const opened = await call(w, "POST", `${C()}/tickets`, "admin", {
+      subject: "Twee keer?",
+      body: "Hallo",
+    });
+    const ticket = K.Ticket.parse(opened.data);
+    w.jobs.jobs.length = 0;
+    const id = newId();
+    const reply = (body = "Opgelost") =>
+      call(w, "POST", `${S()}/tickets/${ticket.id}/messages`, "staff", { id, body, close: true });
+    const first = await reply();
+    const again = await reply();
+    expect([first.status, again.status]).toEqual([200, 200]);
+    expect(K.Ticket.parse(again.data)).toEqual(K.Ticket.parse(first.data));
+    expect(K.Ticket.parse(first.data).messages.map((m) => m.id)).toContain(id);
+    const code = (r: { status: number; data: unknown }) => [
+      r.status,
+      (r.data as { code?: string }).code,
+    ];
+    expect(code(await reply("Toch anders"))).toEqual([409, "support.duplicate_id"]);
+    const asCustomer = await call(w, "POST", `${C()}/tickets/${ticket.id}/messages`, "admin", {
+      id,
+      body: "Opgelost",
+    });
+    expect(code(asCustomer)).toEqual([409, "support.duplicate_id"]);
+    const mailed = w.jobs.of(sendEmail.name).map((m) => (m as { to: string }).to);
+    expect(mailed).toEqual([w.people.admin.email]);
+    const timeline = await w.db
+      .select({ type: schema.account_event.type })
+      .from(schema.account_event)
+      .where(eq(schema.account_event.subjectId, ticket.id));
+    expect(timeline.map((e) => e.type).sort()).toEqual(["ticket.closed", "ticket.opened"]);
+  });
+
+  test("a reply on a question nobody took emails nobody; staff closing it tells the asker once", async () => {
+    const opened = await call(w, "POST", `${C()}/tickets`, "admin", {
+      subject: "Factuur?",
+      body: "Waar?",
+    });
+    const ticket = K.Ticket.parse(opened.data);
+    w.jobs.jobs.length = 0;
+    await call(w, "POST", `${C()}/tickets/${ticket.id}/messages`, "billing", {
+      body: "Nog iets",
+    });
+    for (let i = 0; i < 2; i++) await call(w, "POST", `${S()}/tickets/${ticket.id}/close`, "staff");
+    expect(
+      w.jobs
+        .of(sendEmail.name)
+        .map((m) => [(m as { template: string }).template, (m as { to: string }).to]),
+    ).toEqual([["support_resolved", w.people.admin.email]]);
+  });
+
+  test("staff account routes reach account questions only, not the org's support tickets", async () => {
+    const id = newId();
+    await w.db.execute(sql`insert into support_ticket (id, org_id, scope, subject, status)
+      values (${id}, ${w.orgId}, 'workspace', 'Workspace help', 'waiting_on_dembrane')`);
+    w.jobs.jobs.length = 0;
+    expect(
+      (await call(w, "POST", `${S()}/tickets/${id}/messages`, "staff", { body: "x" })).status,
+    ).toBe(404);
+    expect((await call(w, "POST", `${S()}/tickets/${id}/close`, "staff")).status).toBe(404);
+    const [row] = await w.db.execute(sql`select status from support_ticket where id = ${id}`);
+    expect(row).toMatchObject({ status: "waiting_on_dembrane" });
+    expect(w.jobs.of(sendEmail.name)).toHaveLength(0);
+  });
+
+  test("a staff answer on a question emails the customer who asked, and only them", async () => {
+    const ticket = K.Ticket.parse(
+      (await call(w, "POST", `${C()}/tickets`, "admin", { subject: "Logo?", body: "Kleur?" })).data,
+    );
+    w.jobs.jobs.length = 0;
+    await call(w, "POST", `${C()}/tickets/${ticket.id}/messages`, "billing", { body: "Ook?" });
+    const answered = K.Ticket.parse(
+      (
+        await call(w, "POST", `${S()}/tickets/${ticket.id}/messages`, "staff", {
+          body: "Blauw.",
+          close: true,
+        })
+      ).data,
+    );
+    const reply = answered.messages.at(-1);
+    expect(w.jobs.jobs.filter((j) => j.name === sendEmail.name)).toEqual([
+      {
+        name: sendEmail.name,
+        workflowId: `support.replied:${reply?.id}`,
+        payload: expect.objectContaining({
+          to: w.people.admin.email,
+          template: "support_reply",
+          data: expect.objectContaining({
+            content: "full",
+            message: "Blauw.",
+            resolved: "yes",
+            ticket_url: `https://dash.test/en-US/support/${ticket.id}`,
+          }),
+        }),
+      },
+    ]);
+  });
+
+  test("an internal note shows in no ticket response, customer or staff", async () => {
+    const note = "Internal: their contract renews in March";
+    const ticket = K.Ticket.parse(
+      (await call(w, "POST", `${C()}/tickets`, "admin", { subject: "Renewal?", body: "When?" }))
+        .data,
+    );
+    await postMessage(w.db, {
+      ticketId: ticket.id,
+      authorUserId: w.people.staff.directusUserId,
+      fromStaff: true,
+      body: note,
+      visibility: "internal_note",
+      now: w.clock.now.toISOString(),
+    });
+    const bodies = (t: { messages: { body: string }[] }) => t.messages.map((m) => m.body);
+    const replied = K.Ticket.parse(
+      (await call(w, "POST", `${C()}/tickets/${ticket.id}/messages`, "admin", { body: "And?" }))
+        .data,
+    );
+    expect(bodies(replied)).toEqual(["When?", "And?"]);
+    const answered = K.Ticket.parse(
+      (await call(w, "POST", `${S()}/tickets/${ticket.id}/messages`, "staff", { body: "March." }))
+        .data,
+    );
+    expect(bodies(answered)).not.toContain(note);
+    const page = K.AccountPage.parse((await call(w, "GET", C(), "admin")).data);
+    const card = K.AccountCard.parse((await call(w, "GET", S(), "staff")).data);
+    for (const listed of [page.tickets, card.tickets])
+      expect(listed.flatMap(bodies)).not.toContain(note);
   });
 
   test("a booked call lands on the timeline", async () => {

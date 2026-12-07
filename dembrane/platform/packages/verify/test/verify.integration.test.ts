@@ -157,6 +157,15 @@ run("verify generation against the seed", () => {
     });
   });
 
+  test("an edit longer than 20,000 characters is refused before anything runs", async () => {
+    const [artifact] =
+      await sql`select id from conversation_artifact where conversation_id = ${c1} limit 1`;
+    const asked = prompts.length;
+    const res = await post(`/api/verify/artifact/${artifact?.id}`, { content: "x".repeat(20_001) });
+    expect(res.status).toBe(422);
+    expect(prompts.length).toBe(asked);
+  });
+
   test("revision uses feedback after the timestamp, only on the artifact's own conversation", async () => {
     const [artifact] =
       await sql`select id from conversation_artifact where conversation_id = ${c1} limit 1`;

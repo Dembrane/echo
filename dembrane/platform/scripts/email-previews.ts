@@ -163,6 +163,141 @@ const previews: Record<string, Preview> = {
       conversation_name: "Wijkgesprek Overvecht",
     },
   }),
+  support_reply: catalog({
+    template: "support_reply",
+    data: {
+      content: "full",
+      ticket_number: "42",
+      ticket_url: `${D}/en-US/support/1`,
+      resolved: "no",
+      first_name: "Anna",
+      subject: "Export to PDF spins forever",
+      message:
+        "Thanks for the details.\n\nWe found the cause and shipped a fix. Could you try again?",
+      author_name: "Sameer",
+    },
+  }),
+  support_opened: catalog({
+    template: "support_opened",
+    data: {
+      content: "full",
+      ticket_number: "43",
+      ticket_url: `${D}/en-US/support/2`,
+      resolved: "no",
+      first_name: "Anna",
+      subject: "Your export did not finish",
+      message:
+        "We saw your PDF export stop halfway this morning. We restarted it and it finished; the file is in your downloads now.",
+      author_name: "Sameer",
+    },
+  }),
+  support_reply_pointer: catalog({
+    template: "support_reply",
+    data: {
+      content: "pointer",
+      ticket_number: "42",
+      ticket_url: `${D}/en-US/support/1`,
+      resolved: "yes",
+      first_name: "Anna",
+    },
+  }),
+  support_resolved: catalog({
+    template: "support_resolved",
+    data: {
+      content: "full",
+      ticket_number: "42",
+      ticket_url: `${D}/en-US/support/1`,
+      first_name: "Anna",
+      subject: "Export to PDF spins forever",
+    },
+  }),
+  support_resolved_pointer: catalog({
+    template: "support_resolved",
+    data: { content: "pointer", ticket_number: "42", ticket_url: `${D}/en-US/support/1` },
+  }),
+  support_requester_replied: catalog({
+    template: "support_requester_replied",
+    data: {
+      content: "full",
+      ticket_number: "42",
+      ticket_url: `${D}/en-US/admin/support/1`,
+      resolved: "no",
+      first_name: "Sameer",
+      subject: "Export to PDF spins forever",
+      message: "I tried again this morning and it still stops at 80%.",
+      author_name: "Anna",
+    },
+  }),
+  support_requester_replied_pointer: catalog({
+    template: "support_requester_replied",
+    data: {
+      content: "pointer",
+      ticket_number: "42",
+      ticket_url: `${D}/en-US/admin/support/1`,
+      resolved: "no",
+      first_name: "Sameer",
+    },
+  }),
+  support_received: catalog({
+    template: "support_received",
+    data: {
+      content: "full",
+      ticket_number: "44",
+      ticket_url: `${D}/en-US/support/3`,
+      resolved: "no",
+      first_name: "Anna",
+      subject: "Export to PDF spins forever",
+      message: "The export of the Council survey stops at 80%.",
+      author_name: "Anna",
+    },
+  }),
+  support_received_pointer: catalog({
+    template: "support_received",
+    data: {
+      content: "pointer",
+      ticket_number: "44",
+      ticket_url: `${D}/en-US/support/3`,
+      resolved: "no",
+      first_name: "Anna",
+    },
+  }),
+  support_reopened: catalog({
+    template: "support_reopened",
+    data: {
+      content: "full",
+      ticket_number: "42",
+      ticket_url: `${D}/en-US/admin/support/1`,
+      resolved: "no",
+      first_name: "Sameer",
+      subject: "Export to PDF spins forever",
+      message: "It broke again after the update.",
+      author_name: "Anna",
+    },
+  }),
+  support_reopened_pointer: catalog({
+    template: "support_reopened",
+    data: {
+      content: "pointer",
+      ticket_number: "42",
+      ticket_url: `${D}/en-US/admin/support/1`,
+      resolved: "no",
+      first_name: "Sameer",
+    },
+  }),
+  support_assigned: catalog({
+    template: "support_assigned",
+    data: {
+      content: "full",
+      ticket_number: "42",
+      ticket_url: `${D}/en-US/admin/support/1`,
+      first_name: "Sameer",
+      subject: "Export to PDF spins forever",
+    },
+  }),
+  support_assigned_pointer: catalog({
+    template: "support_assigned",
+    data: { content: "pointer", ticket_number: "42", ticket_url: `${D}/en-US/admin/support/1` },
+  }),
   support_request: (l) =>
     supportAccessEmail(
       "Participatie 2027",

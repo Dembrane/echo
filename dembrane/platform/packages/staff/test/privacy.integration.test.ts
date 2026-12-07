@@ -41,6 +41,39 @@ const DOC = n("d1", 1);
 const SIG = n("d2", 1);
 const AVATAR = n("d3", 1);
 const ANN = n("d4", 1);
+const T_ALICE = n("e1", 1);
+// The page, browser, pages visited before and what the ticket is about: all hers.
+const ALICE_CONTEXT = {
+  page_url: "https://dashboard.test/en-US/settings",
+  client: { locale: "en-US" },
+  trail: {
+    pages: [{ path: "/settings/account", at: "2026-09-05T09:58:00.000Z" }],
+    errors: [{ code: "auth.invite_failed", at: "2026-09-05T09:59:00.000Z", path: "/settings" }],
+  },
+  about: { kind: "project", id: "0199a1bd-0000-7000-8000-0000000000e1", path: "/w/x/projects/y" },
+};
+const T_BOB = n("e1", 2);
+// A question Alice raised before tickets named a requester: no requester, opened by her.
+const T_ALICE_ALONE = n("e1", 3);
+const shot = (ticket: string, message: string, name: string) => ({
+  key: `support/${ticket}/${message}/0-${name}`,
+  filename: name,
+  content_type: "image/png",
+  size: 3,
+});
+// Alice's own, staff's on her ticket, hers on Bob's ticket: erased. Bob's own: kept.
+const SHOTS = {
+  aliceOwn: shot(T_ALICE, n("e2", 1), "invite.png"),
+  staffOnAlice: shot(T_ALICE, n("e2", 2), "resent.png"),
+  aliceOnBob: shot(T_BOB, n("e2", 5), "same.png"),
+  bobOwn: shot(T_BOB, n("e2", 4), "slow.png"),
+  staffOnAliceAlone: shot(T_ALICE_ALONE, n("e2", 7), "answer.png"),
+};
+// Staff notices with Alice as actor: the two onboarding ones quote her answers.
+const N_FOLLOWUP = n("d6", 1);
+const N_PROBLEM = n("d6", 2);
+const N_OTHER = n("d6", 3);
+const N_BOB_PROBLEM = n("d6", 4);
 
 const logger = createLogger(
   { service: "t", release: "r", env: "test", level: "error" },
@@ -176,6 +209,46 @@ run("data subject export and erasure against Postgres", () => {
     expect(documents.signatures[0].typedName).toBe("Alice Owner");
     expect(documents.signatures[0].signedPdfKey).toBeUndefined();
     expect(entries.get(`documents/${DOC}-signed.pdf`)).toBe("%PDF-signed");
+    expect(documents.support_tickets).toEqual([
+      {
+        number: 101,
+        subject: "Invites never arrive",
+        status: "waiting_on_customer",
+        created_at: "2026-09-05T10:00:00.000Z",
+        context: ALICE_CONTEXT,
+      },
+      {
+        number: 103,
+        subject: "Old question from Alice",
+        status: "waiting_on_customer",
+        created_at: "2026-09-07T10:00:00.000Z",
+        context: {},
+      },
+    ]);
+    expect(documents.support_ticket_messages).toEqual([
+      {
+        id: n("e2", 1),
+        ticket_number: 101,
+        body: "The invite never arrives.",
+        created_at: "2026-09-05T10:00:00.000Z",
+        attachments: [{ filename: "invite.png", content_type: "image/png", size: 3 }],
+      },
+      {
+        id: n("e2", 5),
+        ticket_number: 102,
+        body: "Same here.",
+        created_at: "2026-09-06T11:00:00.000Z",
+        attachments: [{ filename: "same.png", content_type: "image/png", size: 3 }],
+      },
+      {
+        id: n("e2", 12),
+        ticket_number: 103,
+        body: "How do I add a seat?",
+        created_at: "2026-09-07T10:00:00.000Z",
+        attachments: [],
+      },
+    ]);
+    expect(documents.account_ticket_messages).toBeUndefined();
     const chats = JSON.parse(entries.get("chats.json") as string);
     expect(chats.map((c: { messages: unknown[] }) => c.messages.length)).toEqual([1, 1]);
     expect(out.counts.signatures).toBe(1);
@@ -191,9 +264,16 @@ run("data subject export and erasure against Postgres", () => {
   test("erase: a dry run by default; refuses staff and the last admin of an organisation", async () => {
     const plan = (await (
       await call("/api/v2/admin/people/erase", { email: ALICE.email })
-    ).json()) as { status: string; keeps: { signatures: number }; sole_admin_orgs: unknown[] };
+    ).json()) as {
+      status: string;
+      removes: { support_tickets: number; support_ticket_messages: number };
+      keeps: { signatures: number };
+      sole_admin_orgs: unknown[];
+    };
     expect(plan.status).toBe("dry_run");
     expect(plan.keeps.signatures).toBe(1);
+    expect(plan.removes.support_tickets).toBe(2);
+    expect(plan.removes.support_ticket_messages).toBe(7);
     expect(plan.sole_admin_orgs).toEqual([]);
     expect(
       await db().select().from(schema.auth_user).where(eq(schema.auth_user.id, ALICE.id)),
@@ -232,7 +312,7 @@ run("data subject export and erasure against Postgres", () => {
       confirm_email: ALICE.email.toUpperCase(),
     });
     expect(res.status).toBe(200);
-    expect(((await res.json()) as { files_deleted: number }).files_deleted).toBe(2);
+    expect(((await res.json()) as { files_deleted: number }).files_deleted).toBe(6);
 
     const count = async (q: string) =>
       Number(([...(await db().execute<{ n: number }>(sql.raw(q)))][0] as { n: number }).n);
@@ -248,6 +328,14 @@ run("data subject export and erasure against Postgres", () => {
       `select count(*) n from announcement_activity where user_id = '${ALICE.id}'`,
       `select count(*) n from directus_files where id = '${AVATAR}'`,
       `select count(*) n from org_invite where email = '${ALICE.email}'`,
+      `select count(*) n from support_ticket where requester_user_id = '${ALICE.id}'`,
+      `select count(*) n from support_ticket where '${ALICE.id}' in (opened_by, assignee_user_id)`,
+      `select count(*) n from support_ticket_message where author_user_id = '${ALICE.id}'`,
+      `select count(*) n from support_ticket_message where id = '${n("e2", 6)}'`,
+      `select count(*) n from support_ticket_message where ticket_id = '${T_ALICE}'`,
+      `select count(*) n from support_ticket where id = '${T_ALICE_ALONE}'`,
+      `select count(*) n from support_ticket where subject like '%Alice%'`,
+      `select count(*) n from support_ticket_message where ticket_id = '${T_ALICE_ALONE}'`,
     ];
     for (const q of gone) expect([q, await count(q)]).toEqual([q, 0]);
     const kept = [
@@ -258,11 +346,150 @@ run("data subject export and erasure against Postgres", () => {
       `select count(*) n from conversation where id = '${C_PART}'`,
       `select count(*) n from announcement where id = '${ANN}' and user_created is null`,
       `select count(*) n from staff_audit_event where target_id = '${ALICE.id}'`,
+      `select count(*) n from support_ticket where id = '${T_BOB}' and requester_user_id = '${BOB.id}'`,
+      `select count(*) n from support_ticket_message where ticket_id = '${T_BOB}' and author_user_id = '${BOB.id}'`,
+      // A ticket the erase changed moves on, so a staff tab opened before cannot write over it.
+      `select count(*) n from support_ticket where id = '${T_BOB}' and version > 0`,
     ];
     for (const q of kept) expect([q, (await count(q)) > 0]).toEqual([q, true]);
     expect(await files.exists(exportKey.key)).toBe(false);
     expect(await files.exists("avatar.png")).toBe(false);
     expect(await files.exists("signed/doc.pdf")).toBe(true);
+    for (const [who, a] of Object.entries(SHOTS))
+      expect([who, await files.exists(a.key)]).toEqual([who, who === "bobOwn"]);
+  });
+
+  test("erase: a former staff member's questions to customers and internal tickets stay; only their messages go", async () => {
+    const former = { id: n("d0", 7), email: "former@dembrane.com" };
+    const toBob = n("e1", 4);
+    const internal = n("e1", 5);
+    await db()
+      .insert(schema.directus_users)
+      .values({ id: former.id, email: former.email, role: ROLE_BASIC });
+    await db()
+      .insert(schema.support_ticket)
+      .values([
+        {
+          id: toBob,
+          orgId: ORG_B,
+          subject: "About your invoice",
+          source: "staff",
+          openedBy: former.id,
+        },
+        {
+          id: internal,
+          kind: "internal",
+          scope: "internal",
+          subject: "Check the exports",
+          source: "staff",
+          openedBy: former.id,
+        },
+      ]);
+    const mine = { authorUserId: former.id, fromStaff: true };
+    await db()
+      .insert(schema.support_ticket_message)
+      .values([
+        { id: n("e2", 8), ticketId: toBob, ...mine, body: "We noticed your invoice." },
+        { id: n("e2", 9), ticketId: toBob, authorUserId: BOB.id, body: "Here are my details." },
+        { id: n("e2", 10), ticketId: internal, ...mine, body: "The exports look stuck." },
+        {
+          id: n("e2", 11),
+          ticketId: internal,
+          authorUserId: STAFF.id,
+          fromStaff: true,
+          body: "On it.",
+        },
+      ]);
+    const exported = (await (
+      await call("/api/v2/admin/people/export", { email: former.email })
+    ).json()) as { key: string };
+    const zip = unzip(
+      new Uint8Array(await ((await files.get(exported.key)) as Blob).arrayBuffer()),
+    );
+    const documents = JSON.parse(
+      new TextDecoder().decode(zip.find((e) => e.name === "documents.json")?.data),
+    );
+    expect(documents.support_tickets).toEqual([]);
+    const plan = (await (
+      await call("/api/v2/admin/people/erase", { email: former.email })
+    ).json()) as {
+      removes: { support_tickets: number; support_ticket_messages: number };
+    };
+    expect(plan.removes).toMatchObject({ support_tickets: 0, support_ticket_messages: 2 });
+    const res = await call("/api/v2/admin/people/erase", {
+      email: former.email,
+      dry_run: false,
+      confirm_email: former.email,
+    });
+    expect(res.status).toBe(200);
+    const db0 = database.client;
+    const tickets =
+      await db0`select id, opened_by from support_ticket where id in ${db0([toBob, internal])} order by id`;
+    expect(tickets.map((t) => [t.id, t.opened_by])).toEqual([
+      [toBob, null],
+      [internal, null],
+    ]);
+    const left =
+      await db0`select id from support_ticket_message where ticket_id in ${db0([toBob, internal])} order by id`;
+    expect(left.map((m) => m.id)).toEqual([n("e2", 9), n("e2", 11)]);
+  });
+
+  test("while support_request lives, a person's rows there are exported and erased", async () => {
+    const eve = { id: n("d0", 6), app: n("a0", 6), email: "eve@example.com" };
+    await db()
+      .insert(schema.directus_users)
+      .values({ id: eve.id, email: eve.email, role: ROLE_BASIC });
+    await db().insert(schema.auth_user).values({ id: eve.id, name: "Eve", email: eve.email });
+    await db()
+      .insert(schema.app_user)
+      .values({ id: eve.app, directus_user_id: eve.id, email: eve.email });
+    const db0 = database.client;
+    try {
+      await db0`insert into support_request (id, directus_user_id, app_user_id, message, created_at) values
+        (${n("5e", 1)}, ${eve.id}, null, 'by directus id', '2026-08-01T10:00:00Z'),
+        (${n("5e", 2)}, null, ${eve.app}, 'by app id', '2026-08-02T10:00:00Z'),
+        (${n("5e", 3)}, ${BOB.id}, null, 'someone else', '2026-08-03T10:00:00Z')`;
+      const exported = (await (
+        await call("/api/v2/admin/people/export", { email: eve.email })
+      ).json()) as { key: string };
+      const zip = unzip(
+        new Uint8Array(await ((await files.get(exported.key)) as Blob).arrayBuffer()),
+      );
+      const assistant = JSON.parse(
+        new TextDecoder().decode(zip.find((e) => e.name === "assistant.json")?.data),
+      );
+      expect(assistant.support_requests.map((r: { message: string }) => r.message)).toEqual([
+        "by directus id",
+        "by app id",
+      ]);
+      const res = await call("/api/v2/admin/people/erase", {
+        email: eve.email,
+        dry_run: false,
+        confirm_email: eve.email,
+      });
+      expect(res.status).toBe(200);
+      expect((await db0`select message from support_request`).map((r) => r.message)).toEqual([
+        "someone else",
+      ]);
+    } finally {
+      await db0`delete from support_request`;
+    }
+  });
+
+  test("erase: staff notices quoting the person's onboarding answers go, other notices stay", async () => {
+    // Runs after the erase above.
+    const rows = await db()
+      .select({ id: schema.notification.id, actor: schema.notification.actor_user_id })
+      .from(schema.notification)
+      .where(eq(schema.notification.audience_user_id, STAFF.app));
+    const byId = new Map(rows.map((r) => [r.id, r.actor]));
+    expect(byId.has(N_FOLLOWUP)).toBe(false);
+    expect(byId.has(N_PROBLEM)).toBe(false);
+    // Other codes keep today's behaviour: the row stays, the actor link is cleared.
+    expect(byId.has(N_OTHER)).toBe(true);
+    expect(byId.get(N_OTHER)).toBeNull();
+    // Someone else's answer is not touched.
+    expect(byId.get(N_BOB_PROBLEM)).toBe(BOB.app);
   });
 
   test("staff grants: dembrane addresses only, audited, and revoke returns the signup role", async () => {
@@ -317,6 +544,7 @@ async function seed(
   });
   await files.put("avatar.png", "png", "image/png");
   await files.put("signed/doc.pdf", "%PDF-signed", "application/pdf");
+  for (const a of Object.values(SHOTS)) await files.put(a.key, "png", "image/png");
   await audio.put("audio-conversations/own.mp3", "mp3", "audio/mpeg");
   await db.insert(s.directus_users).values([
     { id: STAFF.id, email: STAFF.email, role: ROLE_ADMIN },
@@ -508,4 +736,124 @@ async function seed(
     signedPdfKey: "signed/doc.pdf",
     signedPdfSha256: "ghi",
   });
+  await db.insert(s.support_ticket).values([
+    {
+      id: T_ALICE,
+      number: 101,
+      orgId: ORG_A,
+      subject: "Invites never arrive",
+      status: "waiting_on_customer",
+      context: ALICE_CONTEXT,
+      openedBy: ALICE.id,
+      requesterUserId: ALICE.id,
+      createdAt: new Date("2026-09-05T10:00:00Z"),
+    },
+    {
+      id: T_BOB,
+      number: 102,
+      orgId: ORG_B,
+      subject: "Exports are slow",
+      openedBy: ALICE.id,
+      requesterUserId: BOB.id,
+      assigneeUserId: ALICE.id,
+      createdAt: new Date("2026-09-06T10:00:00Z"),
+    },
+    {
+      id: T_ALICE_ALONE,
+      number: 103,
+      orgId: ORG_A,
+      subject: "Old question from Alice",
+      status: "waiting_on_customer",
+      openedBy: ALICE.id,
+      requesterUserId: null,
+      createdAt: new Date("2026-09-07T10:00:00Z"),
+    },
+  ]);
+  await db.insert(s.support_ticket_message).values([
+    {
+      id: n("e2", 1),
+      ticketId: T_ALICE,
+      authorUserId: ALICE.id,
+      body: "The invite never arrives.",
+      attachments: [SHOTS.aliceOwn],
+      createdAt: new Date("2026-09-05T10:00:00Z"),
+    },
+    {
+      id: n("e2", 2),
+      ticketId: T_ALICE,
+      authorUserId: STAFF.id,
+      fromStaff: true,
+      body: "Resent it.",
+      attachments: [SHOTS.staffOnAlice],
+      createdAt: new Date("2026-09-05T11:00:00Z"),
+    },
+    {
+      id: n("e2", 3),
+      ticketId: T_ALICE,
+      authorUserId: STAFF.id,
+      fromStaff: true,
+      visibility: "internal_note",
+      body: "Alice is on the free tier.",
+      createdAt: new Date("2026-09-05T12:00:00Z"),
+    },
+    {
+      id: n("e2", 4),
+      ticketId: T_BOB,
+      authorUserId: BOB.id,
+      body: "Exports take an hour.",
+      attachments: [SHOTS.bobOwn],
+      createdAt: new Date("2026-09-06T10:00:00Z"),
+    },
+    {
+      id: n("e2", 5),
+      ticketId: T_BOB,
+      authorUserId: ALICE.id,
+      body: "Same here.",
+      attachments: [SHOTS.aliceOnBob],
+      createdAt: new Date("2026-09-06T11:00:00Z"),
+    },
+    {
+      id: n("e2", 6),
+      ticketId: T_BOB,
+      authorUserId: ALICE.id,
+      fromStaff: true,
+      visibility: "internal_note",
+      body: "Bob is on the old plan.",
+      createdAt: new Date("2026-09-06T12:00:00Z"),
+    },
+    {
+      id: n("e2", 12),
+      ticketId: T_ALICE_ALONE,
+      authorUserId: ALICE.id,
+      body: "How do I add a seat?",
+      createdAt: new Date("2026-09-07T10:00:00Z"),
+    },
+    {
+      id: n("e2", 7),
+      ticketId: T_ALICE_ALONE,
+      authorUserId: STAFF.id,
+      fromStaff: true,
+      body: "Here is how.",
+      attachments: [SHOTS.staffOnAliceAlone],
+      createdAt: new Date("2026-09-07T11:00:00Z"),
+    },
+  ]);
+  const notice = (id: string, actor: string, code: string, title: string) => ({
+    id,
+    audience_user_id: STAFF.app,
+    actor_user_id: actor,
+    event_code: code,
+    title,
+    message: `${code} message`,
+    action: "NONE",
+    severity: "info",
+  });
+  await db
+    .insert(s.notification)
+    .values([
+      notice(N_FOLLOWUP, ALICE.app, "ONBOARDING_FOLLOWUP", "Onboarding follow-up: Alice"),
+      notice(N_PROBLEM, ALICE.app, "ONBOARDING_PROBLEM_SHARED", "Problem to solve: Alice"),
+      notice(N_OTHER, ALICE.app, "WORKSPACE_MEMBER_JOINED", "Alice joined"),
+      notice(N_BOB_PROBLEM, BOB.app, "ONBOARDING_PROBLEM_SHARED", "Problem to solve: Bob"),
+    ]);
 }

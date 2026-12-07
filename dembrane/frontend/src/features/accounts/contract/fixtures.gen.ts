@@ -108,6 +108,7 @@ export const pushOfferRequest: Out<typeof PushOfferRequest> = {
   amendments: [],
   external_ref: "attio-deal-8f2c",
   supersedes_id: null,
+  customer_signer: { name: "Robin de Vries", email: "robin@example.org", role: "Wethouder" },
   send: true,
   notify: false,
 };
@@ -530,18 +531,20 @@ export const ticket: Out<typeof Ticket> = {
   status: "waiting_on_customer",
   created_at: "2026-09-28T09:15:00.000Z",
   updated_at: "2026-09-28T09:16:00.000Z",
-  closed_at: null,
+  resolved_at: null,
   messages: [
     {
       id: "0199a1ba-0000-7000-8000-000000000001",
       body: "Onze afdeling financien vraagt of de jaarlicentie ook per kwartaal gefactureerd kan worden.",
       from: "customer",
+      author_name: null,
       created_at: "2026-09-28T09:15:00.000Z",
     },
     {
       id: "0199a1ba-0000-7000-8000-000000000002",
       body: "Dat kan. Na ondertekening zetten we de facturatie op vier kwartaalfacturen; het totaal blijft gelijk.",
       from: "dembrane",
+      author_name: null,
       created_at: "2026-09-28T09:16:00.000Z",
     },
   ],
@@ -843,6 +846,8 @@ export const accountCard: Out<typeof AccountCard> = {
   invoice_waits: [],
   tasks: [signTask, billingTask, poTask, logoTask],
   tickets: [ticket],
+  open_tickets: 1,
+  total_tickets: 1,
   timeline: [
     {
       id: "0199a1bc-0000-7000-8000-000000000003",

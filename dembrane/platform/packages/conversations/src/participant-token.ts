@@ -53,6 +53,24 @@ export class ParticipantTokens {
       if (this.required) throw new UnauthenticatedError("participant.token_required");
       return false;
     }
+    this.verify(header, conversationId, projectId);
+    return true;
+  }
+
+  /**
+   * Strict check for routes that always require a valid participant token regardless
+   * of PARTICIPANT_TOKEN_REQUIRED (landscape, handoff, public-intake).
+   */
+  require(
+    header: string | undefined,
+    conversationId: string,
+    projectId?: string,
+  ): ParticipantClaims {
+    if (!header) throw new UnauthenticatedError("participant.token_required");
+    return this.verify(header, conversationId, projectId);
+  }
+
+  private verify(header: string, conversationId: string, projectId?: string): ParticipantClaims {
     const claims = this.read(header);
     if (
       !claims ||
@@ -60,7 +78,7 @@ export class ParticipantTokens {
       (projectId !== undefined && claims.projectId !== projectId)
     )
       throw new ForbiddenError("participant.token_invalid");
-    return true;
+    return claims;
   }
 
   private sign(body: string): string {

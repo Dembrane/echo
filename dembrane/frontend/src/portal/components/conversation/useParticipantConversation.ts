@@ -1,5 +1,5 @@
 import posthog from "posthog-js";
-import { useProjectSharingLink } from "@/components/project/ProjectQRCode";
+import { useProjectSharingLink } from "@/components/project/useProjectSharingLink";
 import { finishConversation } from "@/lib/api";
 import {
 	useConversationChunksQuery,

@@ -7,8 +7,9 @@ import {
   type WorkspaceRole,
 } from "@dembrane/access";
 import { BadRequestError, ConflictError, ForbiddenError, NotFoundError } from "@dembrane/core";
-import type { schema } from "@dembrane/db";
+import type { Db, schema } from "@dembrane/db";
 import { isoTimestamp, pythonIso } from "@dembrane/legacy-shape";
+import { projectsStorage, refreshShareGates } from "@dembrane/projects";
 import {
   blocksNewWorkspace,
   commercial,
@@ -82,10 +83,14 @@ const DISPLAY_ORDER: readonly Policy[] = [
 ];
 
 export function myPolicies(ctx: WorkspaceContext): string[] {
-  if (ctx.role === "owner") return [...POLICIES].sort();
+  // A support visit lists only what it may do, so the dashboard offers nothing the API refuses.
+  const limit = ctx.access.limitedTo;
+  const within = (ps: readonly string[]) =>
+    limit ? ps.filter((p) => limit.has(p as Policy)) : [...ps];
+  if (ctx.role === "owner") return within([...POLICIES].sort());
   // The role's preset, then extra policies granted on the membership, as the old API listed them.
   const preset = DISPLAY_ORDER.filter((p) => ROLE_POLICIES[ctx.role].has(p));
-  return [...preset, ...ctx.access.extra];
+  return within([...preset, ...ctx.access.extra]);
 }
 
 const LEGAL_BASIS = ["client-managed", "consent", "dembrane-events"] as const;
@@ -301,6 +306,12 @@ export function settingsService(deps: TenancyDeps) {
 
       await db.transaction(async (tx) => {
         await updateWorkspace(tx, ws.id, { ...payload, updated_at: iso(now) });
+        if (legal)
+          await refreshShareGates(
+            projectsStorage(tx as unknown as Db),
+            { workspaceId: ws.id },
+            iso(now),
+          );
         if (!supportChanged) return;
         const actor = ctx.who.appUserId;
         const support = { jobs: deps.jobs, dashboardUrl: deps.dashboardUrl };
@@ -413,6 +424,12 @@ export function settingsService(deps: TenancyDeps) {
           payload.partner_agreement_accepted_at = null;
         }
         await updateWorkspace(tx, ws.id, { ...payload, updated_at: iso(now) });
+        // Naming the organiser here opens the workspace's held links; clearing it may hold them.
+        await refreshShareGates(
+          projectsStorage(tx as unknown as Db),
+          { workspaceId: ws.id },
+          iso(now),
+        );
         if (targetExternal && email && email !== (ws.data_owner_email ?? "").trim().toLowerCase())
           await workspaces.inviteDataOwner(tx, now, {
             workspaceId: ws.id,

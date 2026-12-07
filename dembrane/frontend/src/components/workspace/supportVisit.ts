@@ -90,12 +90,14 @@ export function useSupportVisitActions(workspaceId: string) {
 		},
 	});
 
+	// A ticket that offered access lets the join make changes, whatever the switch says.
 	const join = useMutation({
-		mutationFn: () =>
+		mutationFn: (ticketId?: string) =>
 			send<{
 				status: "joined" | "extended" | "already_member";
 				expires_at: string | null;
 			}>(`${base}/join-support`, {
+				...(ticketId && { body: JSON.stringify({ ticket_id: ticketId }) }),
 				headers: { "Content-Type": "application/json" },
 				method: "POST",
 			}),

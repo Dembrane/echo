@@ -68,6 +68,16 @@ const video = (s: number) => ["-f", "lavfi", "-i", `testsrc=duration=${s}:size=1
     ["voice-memo.m4a", "m4a", [...sine(20), "-ac", "1", "-c:a", "aac", "-b:a", "64k", "-f", "mov"]],
   ];
 
+  // A local ffmpeg can lack an encoder that CI's static build has (Homebrew's ffmpeg 8 has
+  // no libvorbis). A format it cannot make is left out locally and still measured in CI.
+  const encoders = has
+    ? Bun.spawnSync(["ffmpeg", "-hide_banner", "-encoders"]).stdout.toString()
+    : "";
+  const makeable = formats.filter(([, , args]) => {
+    const i = args.indexOf("-c:a");
+    return i < 0 || encoders.includes(` ${args[i + 1]} `);
+  });
+
   beforeAll(async () => {
     server = Bun.serve({
       port: 0,
@@ -81,7 +91,7 @@ const video = (s: number) => ["-f", "lavfi", "-i", `testsrc=duration=${s}:size=1
         return (await f.exists()) ? new Response(f) : new Response("missing", { status: 404 });
       },
     });
-    await Promise.all(formats.map(([name, , args]) => ffmpeg([...args, at(name)])));
+    await Promise.all(makeable.map(([name, , args]) => ffmpeg([...args, at(name)])));
     // As MediaRecorder writes it: streamed, so the header carries no Duration.
     await ffmpeg([...sine(20), "-c:a", "libopus", "-f", "webm", "pipe:1"], at("streamed.webm"));
     // A WAV whose RIFF and data sizes claim hours.
@@ -136,7 +146,8 @@ const video = (s: number) => ["-f", "lavfi", "-i", `testsrc=duration=${s}:size=1
   });
 
   test("measures every upload format by decoding it", async () => {
-    for (const [name, format] of formats) {
+    if (process.env.CI) expect(makeable.map(([n]) => n)).toEqual(formats.map(([n]) => n));
+    for (const [name, format] of makeable) {
       const m = await measure(name, format);
       expect({ name, how: "how" in m ? m.how : m }).toEqual({ name, how: "decoded" });
       expect("seconds" in m && Math.abs(m.seconds - 20) < 0.5).toBe(true);
@@ -148,7 +159,9 @@ const video = (s: number) => ["-f", "lavfi", "-i", `testsrc=duration=${s}:size=1
     expect(head).toBe("ftypqt  ");
     const probe = await media.probe(src("voice-memo.m4a", "m4a"));
     expect(probe.streams?.map((s) => s.codec_type)).toEqual(["audio"]);
-    for (const out of ["mp3", "ogg"] as const) {
+    // ogg is written with libvorbis (src/ffmpeg.ts); see `makeable` for why it may be missing.
+    const vorbis = encoders.includes(" libvorbis ") || Boolean(process.env.CI);
+    for (const out of vorbis ? (["mp3", "ogg"] as const) : (["mp3"] as const)) {
       const dest = at(`voice-memo.${out}`);
       await convertFile(at("voice-memo.m4a"), "m4a", dest, out);
       expect(Math.abs((durationOf(await probePlain(dest)) ?? 0) - 20)).toBeLessThan(0.5);

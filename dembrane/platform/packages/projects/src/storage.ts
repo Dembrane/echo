@@ -101,6 +101,7 @@ async function projectAliases(db: Db, id: string): Promise<Row> {
 
 /** A database handle plus the raw transaction, so jobs can be enqueued in the same commit. */
 export interface Tx {
+  readonly db: Db;
   readonly store: ProjectsStorage;
   readonly sql: postgres.TransactionSql;
 }
@@ -115,7 +116,7 @@ export function projectsStorage(db: Db) {
         // its own, so it borrows the pool's (already set up for string timestamps).
         const bound = Object.assign(txSql, { options: client.options }) as unknown as postgres.Sql;
         const txDb = drizzle(bound, { schema }) as unknown as Db;
-        return fn({ store: projectsStorage(txDb), sql: txSql });
+        return fn({ db: txDb, store: projectsStorage(txDb), sql: txSql });
       })) as T;
     },
 
@@ -852,6 +853,41 @@ export function projectsStorage(db: Db) {
 
     async insertNotifications(rows: (typeof notification.$inferInsert)[]) {
       if (rows.length) await db.insert(notification).values(rows);
+    },
+
+    async updateOrg(id: string, values: Partial<typeof org.$inferInsert>) {
+      await db.update(org).set(values).where(eq(org.id, id));
+    },
+
+    /** Live projects whose share gate may change, with the fields the gate reads. */
+    async shareGateProjects(scope: { projectIds: string[] } | { workspaceId: string }) {
+      if ("projectIds" in scope && !scope.projectIds.length) return [];
+      return db
+        .select({
+          id: project.id,
+          workspace_id: project.workspace_id,
+          directus_user_id: project.directus_user_id,
+          legal_basis: project.legal_basis,
+          privacy_policy_url: project.privacy_policy_url,
+          is_share_gate_pending: project.is_share_gate_pending,
+        })
+        .from(project)
+        .where(
+          and(
+            isNull(project.deleted_at),
+            "projectIds" in scope
+              ? inArray(project.id, scope.projectIds)
+              : eq(project.workspace_id, scope.workspaceId),
+          ),
+        );
+    },
+
+    async setShareGatePending(ids: string[], held: boolean, nowIso: string) {
+      if (!ids.length) return;
+      await db
+        .update(project)
+        .set({ is_share_gate_pending: held, updated_at: nowIso })
+        .where(inArray(project.id, ids));
     },
 
     /** Directus rows for a project's workspace and org, for the legal basis cascade. */

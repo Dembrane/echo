@@ -36,6 +36,7 @@ import {
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { useLanguage } from "@/hooks/useLanguage";
 import {
+	isUrgentSupport,
 	type NotificationRow,
 	resolveNotificationHref,
 	useMarkAllNotificationsRead,
@@ -406,6 +407,7 @@ const NotificationRowItem = ({
 	const isDestructive = row.severity === "destructive";
 	// A settled invite is marked read, so it no longer asks for action.
 	const isActionRequired = row.severity === "action_required" && !row.read;
+	const important = isUrgentSupport(row);
 
 	// Status lives on the dot and the badge; the row itself stays unfilled.
 	const dotColor = isDestructive ? roles.danger : roles.action;
@@ -416,11 +418,17 @@ const NotificationRowItem = ({
 				type="button"
 				onClick={onClick}
 				className="app-do w-full px-2 py-2"
+				// An unread support notice: the whole card takes the peach tint until it is read.
+				style={
+					important
+						? { background: roles.warningTint, borderColor: roles.warning }
+						: undefined
+				}
 			>
 				{!row.read && (
 					<span
 						aria-hidden="true"
-						className="absolute right-2 top-2 inline-block h-1.5 w-1.5 rounded-full"
+						className="absolute right-2 top-2 inline-block h-1.5 w-1.5"
 						style={{ backgroundColor: dotColor }}
 					/>
 				)}
@@ -481,10 +489,23 @@ const NotificationRowItem = ({
 									{createdLabel}
 								</span>
 							)}
-							{isActionRequired && (
-								<Badge size="sm" color="primary" className="shrink-0">
-									<Trans>Action needed</Trans>
+							{important ? (
+								<Badge
+									size="sm"
+									className="shrink-0"
+									style={{
+										background: "var(--app-surface)",
+										color: roles.warning,
+									}}
+								>
+									<Trans>Important</Trans>
 								</Badge>
+							) : (
+								isActionRequired && (
+									<Badge size="sm" color="primary" className="shrink-0">
+										<Trans>Action needed</Trans>
+									</Badge>
+								)
 							)}
 						</div>
 					</div>
@@ -545,7 +566,7 @@ const AnnouncementRowItem = ({
 			{!isRead && (
 				<span
 					aria-hidden="true"
-					className="absolute right-2 top-2 inline-block h-1.5 w-1.5 rounded-full"
+					className="absolute right-2 top-2 inline-block h-1.5 w-1.5"
 					style={{ backgroundColor: accent }}
 				/>
 			)}

@@ -58,6 +58,7 @@ import { Fragment, lazy, Suspense, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { ConfirmModal } from "@/components/common/ConfirmModal";
 import { I18nLink } from "@/components/common/i18nLink";
+import { StaffOnlyNotice } from "@/components/common/StaffOnlyNotice";
 import { toast } from "@/components/common/Toaster";
 import { UsageFreshness } from "@/components/common/UsageFreshness";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
@@ -2839,6 +2840,12 @@ const AccountsPanel = lazy(() =>
 	})),
 );
 
+const InboxPanel = lazy(() =>
+	import("@/features/support/staff/InboxPanel").then((m) => ({
+		default: m.InboxPanel,
+	})),
+);
+
 const FreeLimitsPanel = lazy(() =>
 	import("./FreeLimitsPanel").then((m) => ({
 		default: m.FreeLimitsPanel,
@@ -2890,35 +2897,25 @@ function AiCostsTab() {
 }
 
 export const AdminSettingsRoute = () => {
-	useDocumentTitle(t`Admin, dembrane`);
 	const { data: me } = useV2Me();
-	const { tab } = useParams();
+	const { tab, ticketId } = useParams();
 	const navigate = useNavigate();
+	const active = tab || (ticketId ? "support" : "usage-and-billing");
+	// The support inbox titles the page itself, after the ticket it shows.
+	useDocumentTitle(active === "support" ? "" : t`Admin, dembrane`);
 
-	if (me && me.is_staff !== true) {
-		return (
-			<Container size="sm" py="xl">
-				<Stack align="center" gap="sm" mt="15vh">
-					<Title order={2}>
-						<Trans>Staff only</Trans>
-					</Title>
-					<Text c="dimmed" size="sm" ta="center">
-						<Trans>
-							This area is for dembrane staff. If you think you should have
-							access, email support@dembrane.com.
-						</Trans>
-					</Text>
-				</Stack>
-			</Container>
-		);
-	}
-
-	const active = (tab as string) || "usage-and-billing";
+	if (me && me.is_staff !== true) return <StaffOnlyNotice />;
+	// The support inbox is a workbench: no page header, so the work starts at the top.
+	const support = active === "support";
 
 	return (
-		<Container size="xl" py="xl" px="lg">
+		<Container size="xl" py={support ? "md" : "xl"} px="lg">
 			<Stack gap="md">
-				<Group justify="space-between" align="flex-end">
+				<Group
+					justify="space-between"
+					align="flex-end"
+					display={support ? "none" : undefined}
+				>
 					<Stack gap="xs">
 						<Group gap="xs" align="center">
 							<Title order={2}>
@@ -2960,6 +2957,11 @@ export const AdminSettingsRoute = () => {
 					<Tabs.Panel value="accounts" pt="md">
 						<Suspense fallback={<Skeleton h={240} />}>
 							<AccountsPanel />
+						</Suspense>
+					</Tabs.Panel>
+					<Tabs.Panel value="support">
+						<Suspense fallback={<Skeleton h={240} />}>
+							<InboxPanel />
 						</Suspense>
 					</Tabs.Panel>
 					<Tabs.Panel value="partners" pt="md">

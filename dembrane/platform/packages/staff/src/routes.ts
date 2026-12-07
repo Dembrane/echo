@@ -694,17 +694,42 @@ export function staffRoutes(deps: StaffRouteDeps) {
   app.post(`${A}/workspaces/:workspace_id/join-support`, async (c) => {
     const id = c.req.param("workspace_id");
     const who = await staff(c, "staff:support_join", "workspace.support.join", ["workspace", id]);
+    const raw = await v.rawRequest(c.req);
+    const ticketId = raw.body
+      ? v.validateRaw(raw, { body: { ticket_id: v.optional(v.str()) } }).body.ticket_id
+      : null;
     const ws = await liveWorkspace(id);
-    if (!ws.allow_support_access) throw new ForbiddenError("staff.support_access_disabled");
+    const now = clock();
+    // A ticket that offered access lets staff in as if a request had been approved.
+    const offer =
+      ticketId && isUuid(ticketId) ? await s.ticketAccessOffer(id, ticketId, now) : null;
+    if (!ws.allow_support_access && !offer)
+      throw new ForbiddenError("staff.support_access_disabled");
     const me = await appUser(who.directusUserId);
     const g = await support.grant(id, me.id, ws.org_id);
+    if (offer && g.status !== "already_member")
+      await s.insertRequest({
+        id: newId(),
+        workspace_id: id,
+        requested_by: me.id,
+        status: "approved",
+        message: `Offered on support ticket #${offer.number}`,
+        created_at: pyIso(now),
+        resolved_at: pyIso(now),
+        resolved_by: offer.requesterAppUserId,
+        membership_id: g.membershipId,
+      });
     if (g.status !== "already_member")
       await support.record({
         workspaceId: id,
         eventCode: g.status === "joined" ? EVENTS.staffJoined : EVENTS.staffExtended,
         actorUserId: me.id,
         staffUserId: me.id,
-        params: { membership_id: g.membershipId, expires_at: g.expiresIso },
+        params: {
+          membership_id: g.membershipId,
+          expires_at: g.expiresIso,
+          ...(offer && { ticket_id: ticketId }),
+        },
       });
     let role = "admin";
     if (g.status === "already_member") role = (await s.membership(g.membershipId))?.role ?? "";
