@@ -104,7 +104,7 @@ for (const lang of ["en-US", "nl-NL"]) {
 		await expect(
 			page.getByTestId("portal-conversation-description"),
 		).toHaveAttribute("data-source", "ai");
-		if (!nl) await expect(kicker).toContainText("AI follow-up");
+		if (!nl) await expect(kicker).toContainText("Generated");
 		await shot("talk-ai-follow-up");
 
 		// Verify: the deck in the frame, one card at a time, opened on the summary.

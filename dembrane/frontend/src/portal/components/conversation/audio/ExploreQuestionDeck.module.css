@@ -1,50 +1,7 @@
-/* The Talk deck. The card follows a sideways drag and tints toward
- * the rating it will give; vertical drags stay with the page scroll. Tokens
- * only. */
+/* The Talk deck: who a card comes from. DeckCard.module.css draws the card and
+ * its drag. Tokens only. */
 
-/* DeckCard draws the card; this adds the drag. */
-.card {
-	touch-action: pan-y;
-	transition:
-		transform 220ms ease-out,
-		background-color 120ms ease-out,
-		box-shadow 120ms ease-out;
-}
-
-.card[data-dragging] {
-	transition:
-		background-color 120ms ease-out,
-		box-shadow 120ms ease-out;
-	user-select: none;
-}
-
-.card[data-intent="good"] {
-	background-color: var(--app-success-tint);
-	box-shadow:
-		var(--app-float),
-		inset -3px 0 0 var(--app-success);
-}
-
-.card[data-intent="bad"] {
-	background-color: var(--app-danger-tint);
-	box-shadow:
-		var(--app-float),
-		inset 3px 0 0 var(--app-danger);
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.card,
-	.card[data-dragging] {
-		transition: none;
-	}
-}
-
-/* Who the card comes from. The host's card reads as plain graphite text; an AI
- * follow-up has an action stripe across the top and an action tag. */
-.source[data-source="ai"] {
-	border-top: 2px solid var(--app-action);
-}
-
+/* The host's card reads as plain graphite text. */
 .host {
 	display: inline-flex;
 	align-items: center;
@@ -52,14 +9,22 @@
 	color: var(--mantine-color-text);
 }
 
-.aiTag {
+/* A generated follow-up: the same line in muted text. */
+.suggested {
 	display: inline-flex;
 	align-items: center;
-	align-self: flex-start;
 	gap: var(--mantine-spacing-xs);
-	padding: 2px 10px 2px 8px;
-	background-color: var(--app-action-tint);
-	color: var(--app-action);
-	font-size: var(--mantine-font-size-md);
-	font-weight: 600;
+	min-width: 0;
+	color: var(--app-muted);
+}
+
+/* The transparency mark in the card's top corner, quiet and outlined. */
+.generated {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	gap: 4px;
+	padding: 2px var(--mantine-spacing-xs);
+	border: var(--app-stroke) solid var(--app-rule-color);
+	color: var(--app-muted);
 }

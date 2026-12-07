@@ -345,7 +345,7 @@ it("shows a sample AI follow-up after the host's cards, marked apart from them",
 	expect(screen.getByTestId("portal-talk-count").textContent).toBe(
 		"Card 4 of 4",
 	);
-	expect(kicker().textContent).toBe("AI follow-upSuggested from what you said");
+	expect(kicker().textContent).toBe("Suggested from what you saidGenerated");
 	expect(kicker().getAttribute("data-source")).toBe("ai");
 	expect(card().getAttribute("data-source")).toBe("ai");
 });

@@ -16,15 +16,12 @@ import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import type { PreviewResult } from "@/lib/portalPreview/protocol";
 import { parseTalkCards } from "@/lib/talkCards";
 import { testId } from "@/lib/testUtils";
-import {
-	TalkSource,
-	talkSourceClass,
-} from "../components/conversation/audio/ExploreQuestionDeck";
+import { TalkSource } from "../components/conversation/audio/ExploreQuestionDeck";
 import type { AudioOutletContext } from "../components/conversation/audio/outletContext";
 import { ParticipantEchoMessages } from "../components/conversation/audio/ParticipantEchoMessages";
 import { StopRecordingConfirmationModal } from "../components/conversation/audio/StopRecordingConfirmationModal";
 import { TalkDock, TalkRate } from "../components/conversation/audio/TalkDock";
-import { DeckCard } from "../components/frame/DeckCard";
+import { DeckCard, type DeckExit, dealOff } from "../components/frame/DeckCard";
 import { DeckRail } from "../components/frame/DeckRail";
 import { type Lens, LensRail } from "../components/frame/LensRail";
 import { PortalChannel } from "../components/frame/PortalChannel";
@@ -191,8 +188,9 @@ export const RecordingScreen = ({ followUp }: { followUp?: string }) => {
 	const onWelcome = useContext(OpenOnWelcomeContext);
 	const [index, setIndex] = useState<number | null>(null);
 	const [paused, setPaused] = useState(false);
-	// Back brings the last card in from the left; every other move lifts the next one.
-	const [enter, setEnter] = useState<"next" | "prev">("next");
+	const cardRef = useRef<HTMLDivElement>(null);
+	// Back sets the last card back down; every other move lifts the next one off the stack.
+	const [enter, setEnter] = useState<"next" | "up">("next");
 	if (!project || !projectId) return null;
 	const explore = searchParams.get("echo") === "1";
 	const slots = cards.length + 1;
@@ -203,9 +201,11 @@ export const RecordingScreen = ({ followUp }: { followUp?: string }) => {
 	);
 	const card = current > 0 ? cards[current - 1] : undefined;
 	const anonymized = project.anonymize_transcripts ?? false;
-	const toNext = () => {
+	const toNext = (exit: DeckExit = "up") => {
+		if (current >= slots - 1) return;
+		dealOff(cardRef.current, exit);
 		setEnter("next");
-		setIndex(Math.min(current + 1, slots - 1));
+		setIndex(current + 1);
 	};
 	return (
 		<PreviewFrame lens="talk" paused={paused} setPaused={setPaused}>
@@ -230,12 +230,19 @@ export const RecordingScreen = ({ followUp }: { followUp?: string }) => {
 				<Stack gap="md">
 					<DeckCard
 						key={current}
+						ref={cardRef}
 						hasNext={current < slots - 1}
 						enter={enter}
 						footer={
-							card?.question && <TalkRate name="portal-talk" onRate={toNext} />
+							card?.question && (
+								<TalkRate
+									name="portal-talk"
+									onRate={(rating) =>
+										toNext(rating === "good" ? "right" : "left")
+									}
+								/>
+							)
 						}
-						className={card && talkSourceClass}
 						data-source={card?.source}
 						{...testId("portal-conversation-description")}
 					>
@@ -290,7 +297,8 @@ This transcript will be anonymized and your host will not be able to listen to y
 				onBack={
 					current > 0
 						? () => {
-								setEnter("prev");
+								dealOff(cardRef.current, "under");
+								setEnter("up");
 								setIndex(current - 1);
 							}
 						: () => setPaused(true)
@@ -302,7 +310,7 @@ This transcript will be anonymized and your host will not be able to listen to y
 							? "question"
 							: "card"
 				}
-				onNext={toNext}
+				onNext={() => toNext()}
 				onVerify={
 					project.is_verify_enabled
 						? () =>

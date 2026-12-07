@@ -217,7 +217,7 @@ it("keeps the host's cards first with saved follow-ups, and marks who each card 
 		fireEvent.click(button("next"));
 	}
 	expect(question()).toBe("And why is that?");
-	expect(kicker().textContent).toBe("AI follow-upSuggested from what you said");
+	expect(kicker().textContent).toBe("Suggested from what you saidGenerated");
 	expect(kicker().getAttribute("data-source")).toBe("ai");
 	expect(card().getAttribute("data-source")).toBe("ai");
 	expect(count()).toBe("Card 4 of 4");
@@ -248,13 +248,33 @@ it("rates with the buttons, reports only the source and rating, and moves on", (
 	});
 	expect(question()).toBe("And why is that?");
 	expect(screen.getByTestId("portal-explore-kicker").textContent).toContain(
-		"AI follow-up",
+		"Generated",
 	);
 	fireEvent.click(button("previous"));
 	expect(question()).toBe("What would you change?");
 	fireEvent.click(button("good"));
 	expect(question()).toBe("And why is that?");
 	expect(capture).toHaveBeenCalledTimes(2);
+});
+
+it("brings a card back from the side it left on, and sets a passed card back down", () => {
+	render(page({ messages: [ai("a1", "And why is that?")] }));
+	const enter = () =>
+		screen.getByTestId("portal-explore-card").parentElement?.dataset.enter;
+	expect(enter()).toBe("next");
+	fireEvent.click(button("good"));
+	expect(enter()).toBe("next");
+	fireEvent.click(button("bad"));
+	fireEvent.click(button("next"));
+	fireEvent.click(button("previous"));
+	expect(question()).toBe("And why is that?");
+	expect(enter()).toBe("up");
+	fireEvent.click(button("previous"));
+	expect(question()).toBe("What would you change?");
+	expect(enter()).toBe("left");
+	fireEvent.click(button("previous"));
+	expect(question()).toBe("What brought you here?");
+	expect(enter()).toBe("right");
 });
 
 it("rates with a swipe: right is good, left is not helpful, a short drag is neither", () => {

@@ -1,33 +1,13 @@
-/* One card on the deck's stage. useCardGestures writes the drag's transform on
- * it and sets data-dragging and data-intent; this file draws the tints. Tokens
- * only. */
-
-/* DeckCard draws the card; this adds the drag. */
-.card {
-	transition:
-		transform 220ms ease-out,
-		background-color 120ms ease-out;
-}
-
-.card[data-dragging] {
-	transition: background-color 120ms ease-out;
-	user-select: none;
-}
-
-.card[data-intent="right"] {
-	background-color: var(--app-success-tint);
-}
-.card[data-intent="left"] {
-	background-color: var(--app-danger-tint);
-}
+/* One card on the deck's stage. DeckCard.module.css draws the card and its drag;
+ * this file draws what is on it. Tokens only. */
 
 .stamp {
 	color: var(--app-muted);
 }
-.card[data-intent="right"] .stamp {
+.card[data-ready][data-intent="right"] .stamp {
 	color: var(--app-success);
 }
-.card[data-intent="left"] .stamp {
+.card[data-ready][data-intent="left"] .stamp {
 	color: var(--app-danger);
 }
 
@@ -66,33 +46,6 @@
 	margin-block: 0;
 }
 
-/* The first card after "Start checking" shows the two swipes once, in place of
- * the card's entrance. */
-.demo,
-.card.demo[data-enter] {
-	animation: swipe-demo 3.2s ease-in-out 0.4s 1 both;
-}
-
-@keyframes swipe-demo {
-	0%,
-	100% {
-		transform: none;
-	}
-	12% {
-		transform: translateX(28px) rotate(0.84deg);
-	}
-	24%,
-	40% {
-		transform: none;
-	}
-	52% {
-		transform: translateX(-22px) rotate(-0.66deg);
-	}
-	64% {
-		transform: none;
-	}
-}
-
 /* What the Summary left out: a quiet reference under it, set off by a dashed
  * rule. */
 .leftOut {
@@ -103,15 +56,4 @@
 	margin: 0;
 	list-style: disc;
 	padding-inline-start: var(--mantine-spacing-md);
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.card,
-	.card[data-dragging] {
-		transition: none;
-	}
-	.demo,
-	.card.demo[data-enter] {
-		animation: none;
-	}
 }

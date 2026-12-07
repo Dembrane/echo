@@ -153,12 +153,12 @@ const editorProject = {
 			? [
 					"Wat gaat er goed in Lindenwijk?",
 					"Wat zou je morgen veranderen aan het Kastanjeplein?",
-					"Denk aan een plek in de wijk waar je graag komt.",
+					"Op welke plek in de buurt blijf je terugkomen, en wat maakt die plek anders dan de rest?",
 				]
 			: [
 					"What works well in Lindenwijk today?",
 					"What would you change on Kastanjeplein tomorrow?",
-					"Think of a place in the neighbourhood you like to go to.",
+					"Which spot in the neighbourhood do you keep coming back to, and what makes it feel different from the rest?",
 				],
 	),
 	default_conversation_finish_text: "",

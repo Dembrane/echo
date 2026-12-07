@@ -485,6 +485,15 @@ it("waits for the first audio, then shows card 1 without a tap", async () => {
 	expect(ctx.flushAudio).toHaveBeenCalledTimes(1);
 });
 
+/** How the open card came in: DeckCard's stack holds it. */
+const entered = (block: string) =>
+	screen.getByTestId(`portal-receipt-card-${block}`).parentElement?.dataset
+		.enter;
+/** The first card shows the two swipes once. */
+const hinted = (block: string) =>
+	screen.getByTestId(`portal-receipt-card-${block}`).parentElement?.dataset
+		.hint !== undefined;
+
 it("skips a card without telling the server, and Undo brings it back", async () => {
 	renderDeck(outlet(), true);
 	await startChecking();
@@ -500,6 +509,8 @@ it("skips a card without telling the server, and Undo brings it back", async () 
 
 	fireEvent.click(screen.getByTestId("portal-receipt-undo-button"));
 	expect(await screen.findByText("Market day")).toBeTruthy();
+	// It comes back from the left, the side a skip sends it to.
+	expect(entered("title")).toBe("left");
 	expect(server.s.calls.filter((c) => c.startsWith("decide"))).toEqual([]);
 });
 
@@ -517,10 +528,17 @@ it("undoes an approval: the card is back and pending is sent after the approval"
 	renderDeck(outlet(), true);
 	await startChecking();
 	await screen.findByText("Market day");
+	expect(entered("title")).toBe("next");
+	expect(hinted("title")).toBe(true);
 	fireEvent.click(screen.getByTestId("portal-receipt-approve-button"));
 	await screen.findByText("We spoke about the market.");
+	expect(entered("summary")).toBe("next");
 
 	fireEvent.click(screen.getByTestId("portal-receipt-undo-button"));
+	// It comes back from the right, the side Looks right sends it to.
+	expect(entered("title")).toBe("right");
+	// The first card does not show the swipes again.
+	expect(hinted("title")).toBe(false);
 	expect(await screen.findByText("Market day")).toBeTruthy();
 	await waitFor(() =>
 		expect(server.s.calls.filter((c) => c.startsWith("decide"))).toEqual([
@@ -586,6 +604,10 @@ it("leaves out a popcorn with the left button", async () => {
 	fireEvent.click(screen.getByTestId("portal-receipt-leave-out-button"));
 	expect(await screen.findByTestId("portal-receipt-done")).toBeTruthy();
 	await waitFor(() => expect(server.s.calls).toContain("decide p1 dropped"));
+	// Undo from the summary brings it back from the left, where Leave out sent it.
+	fireEvent.click(screen.getByTestId("portal-receipt-undo-button"));
+	expect(await screen.findByText("More benches")).toBeTruthy();
+	expect(entered("popcorn")).toBe("left");
 });
 
 it("explains a voice rewrite once, on a card of its own, until Got it", async () => {

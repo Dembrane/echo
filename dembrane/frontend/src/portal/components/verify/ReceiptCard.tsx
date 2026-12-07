@@ -18,7 +18,7 @@ import {
 	WarningCircleIcon,
 } from "@phosphor-icons/react";
 import clsx from "clsx";
-import { type ReactNode, useRef, useState } from "react";
+import { type ReactNode, type RefObject, useEffect, useState } from "react";
 import { Markdown } from "@/components/common/Markdown";
 import type {
 	ReceiptItemView,
@@ -361,6 +361,8 @@ export const ReceiptCard = ({
 	onDraft,
 	canRevise,
 	reviseHint,
+	cardRef,
+	onShown,
 	demo,
 	enter,
 	footer,
@@ -375,17 +377,22 @@ export const ReceiptCard = ({
 	canRevise: boolean;
 	/** The tap guard held Rewrite this back. */
 	reviseHint: boolean;
+	/** The card's element, held by the deck so its buttons can say how the card leaves. */
+	cardRef: RefObject<HTMLDivElement | null>;
+	/** Called once the card is on the page, which can be a frame after the deck rendered it. */
+	onShown: () => void;
 	/** Play the swipe demo once. */
 	demo: boolean;
-	/** How the card comes in: lifted off the stack, or back from the left after Back. */
-	enter: "next" | "prev";
+	/** How the card comes in: lifted off the stack, or back from the side it left on. Not set: it is the same card again. */
+	enter?: "next" | "left" | "right";
 	/** The card's own buttons; hidden while editing. */
 	footer?: ReactNode;
 	moves: CardMoves;
 }) => {
-	const ref = useRef<HTMLDivElement>(null);
+	// Once, when the card mounts.
+	useEffect(onShown, []);
 	const editing = draft !== null;
-	const intent = useCardGestures(ref, { enabled: !editing, ...moves });
+	const intent = useCardGestures(cardRef, { enabled: !editing, ...moves });
 	const isPopcorn = item.block === "popcorn";
 	const revised =
 		item.last_source === "voice_revise" &&
@@ -419,19 +426,18 @@ export const ReceiptCard = ({
 	return (
 		<Stack gap="md" className="flex-1">
 			<DeckCard
-				ref={ref}
+				ref={cardRef}
 				// A summary screen always follows the last card.
 				hasNext
-				// The swipe demo plays in place of the entrance.
-				enter={demo ? undefined : enter}
+				enter={enter}
+				// The swipe demo plays once the card has landed.
+				hint={demo}
 				footer={editing ? undefined : footer}
-				className={clsx(classes.card, demo && classes.demo)}
+				className={classes.card}
 				style={{
 					// The stage scrolls; only a sideways drag is the card's.
 					touchAction: editing ? "auto" : "pan-y",
 				}}
-				// The demo stops the moment the card is touched.
-				onPointerDown={(e) => e.currentTarget.classList.remove(classes.demo)}
 				{...testId(`portal-receipt-card-${item.block}`)}
 				data-item={item.id}
 			>

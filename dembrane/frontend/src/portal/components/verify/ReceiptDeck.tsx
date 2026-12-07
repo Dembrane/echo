@@ -38,6 +38,7 @@ import { errorCode, readApiError } from "@/lib/errors/read";
 import { testId } from "@/lib/testUtils";
 import { AiUnavailableText, isAiUnavailableError } from "../AiUnavailable";
 import type { AudioOutletContext } from "../conversation/audio/outletContext";
+import { dealOff } from "../frame/DeckCard";
 import { DeckRail } from "../frame/DeckRail";
 import { StageScroll } from "../frame/PortalFrame";
 import {
@@ -447,15 +448,26 @@ export const ReceiptDeck = () => {
 
 	const screen = view && deck.phase === "deck" ? screenOf(deck, view) : null;
 	const cardId = screen?.kind === "card" ? screen.item.id : null;
-	// Set by Back, so the card it brings back comes in from the left; the next card resets it.
-	const backed = useRef(false);
+	const cardRef = useRef<HTMLDivElement>(null);
+	// Set by Back and by a check that was not sent: the card that returns, and from which side.
+	const returning = useRef<{ id: string; from: "left" | "right" } | null>(null);
+	// The card on screen. The same card again (its wording changed) does not come in twice.
+	// Set when the card mounts, not when the deck renders it: the stage can mount it a
+	// frame later, and its entrance must be read before then.
+	const shownId = useRef<string | null>(null);
+	const onShown = (id: string) => {
+		if (shownId.current !== id) returning.current = null;
+		shownId.current = id;
+	};
 	useEffect(() => {
-		if (cardId) backed.current = false;
+		if (!cardId) shownId.current = null;
 	}, [cardId]);
 
 	// The demo plays on the first card shown after "Start checking".
 	useEffect(() => {
 		if (demoCard === null && cardId) setDemoCard(cardId);
+		// Another card is open: the demo has been shown.
+		else if (demoCard && cardId && cardId !== demoCard) setDemoCard(undefined);
 	}, [demoCard, cardId]);
 
 	const backToRecording = () =>
@@ -463,10 +475,12 @@ export const ReceiptDeck = () => {
 			replace: true,
 		});
 
-	const restore = (id: string) => {
+	const restore = (id: string, from: "left" | "right") => {
 		toast.error(t`Your check was not sent. The card is back.`);
 		const m = moment();
-		if (m) dispatch({ id, type: "restore", ...m });
+		if (!m) return;
+		returning.current = { from, id };
+		dispatch({ id, type: "restore", ...m });
 	};
 
 	const onDecide = (item: ReceiptItemView, kind: "approved" | "dropped") => {
@@ -477,7 +491,7 @@ export const ReceiptDeck = () => {
 		dispatch({ id: item.id, kind, type: "decided", ...m });
 		enqueue(item.id, () =>
 			decide.mutateAsync({ itemId: item.id, rev: rev(), status: kind }),
-		).catch(() => restore(item.id));
+		).catch(() => restore(item.id, kind === "approved" ? "right" : "left"));
 	};
 
 	const onSkip = (item: ReceiptItemView) => {
@@ -493,6 +507,7 @@ export const ReceiptDeck = () => {
 		const change = draft.value;
 		const rev = revFor(item);
 		setDraft(null);
+		dealOff(cardRef.current, "right");
 		dispatch({ id: item.id, kind: "approved", type: "decided", ...m });
 		enqueue(item.id, () =>
 			edit.mutateAsync({
@@ -501,14 +516,18 @@ export const ReceiptDeck = () => {
 				rev: rev(),
 				...change,
 			}),
-		).catch(() => restore(item.id));
+		).catch(() => restore(item.id, "right"));
 	};
 
 	const onUndo = () => {
 		const m = moment();
 		const target = m && undoTarget(deck, m.view);
 		if (!m || !target) return;
-		backed.current = true;
+		dealOff(cardRef.current, "under");
+		returning.current = {
+			from: target.kind === "approved" ? "right" : "left",
+			id: target.id,
+		};
 		setDraft(null);
 		dispatch({ type: "undo", ...m });
 		// A skip was never sent. Otherwise reset the decision, not the wording, with the
@@ -726,12 +745,22 @@ export const ReceiptDeck = () => {
 			setDraft({ id: item.id, value: draftOf(item) });
 		};
 		const moves = {
-			onLeft: () => (popcorn ? onDecide(item, "dropped") : onSkip(item)),
-			onRight: () => onDecide(item, "approved"),
+			onLeft: () => {
+				dealOff(cardRef.current, "left");
+				if (popcorn) onDecide(item, "dropped");
+				else onSkip(item);
+			},
+			onRight: () => {
+				dealOff(cardRef.current, "right");
+				onDecide(item, "approved");
+			},
 		};
 		body = (
-			<CardStage key={`card-${item.id}-${item.rev}`}>
+			<CardStage key="card">
 				<ReceiptCard
+					key={`${item.id}-${item.rev}`}
+					cardRef={cardRef}
+					onShown={() => onShown(item.id)}
 					item={item}
 					note={quiet.includes(item.id) ? null : screen.note}
 					draft={editing}
@@ -739,7 +768,13 @@ export const ReceiptDeck = () => {
 					canRevise={outlet.isRecording}
 					reviseHint={hintFor === item.id}
 					demo={demoCard === item.id}
-					enter={backed.current ? "prev" : "next"}
+					enter={
+						shownId.current === item.id
+							? undefined
+							: returning.current?.id === item.id
+								? returning.current.from
+								: "next"
+					}
 					footer={
 						<CardActions
 							popcorn={popcorn}

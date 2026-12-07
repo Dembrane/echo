@@ -507,6 +507,11 @@ msgstr "Vítejte zpět"
 #~ msgid "participant.explore.kicker.starter"
 #~ msgstr "Úvodní otázka"
 
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:67
+#~ msgid "participant.talk.source.ai"
+#~ msgstr "Doplňující otázka od AI"
+
 #: src/components/popcorn/PopcornStatus.tsx:49
 msgid " · {heldBack} held back"
 msgstr "· {heldBack} pozastaveno"
@@ -581,7 +586,7 @@ msgstr "{0, plural, one {# zastavené audio} few {# zastavená audia} other {# z
 
 #. js-lingui-explicit-id
 #. placeholder {0}: rail.total
-#: src/portal/components/verify/ReceiptDeck.tsx:788
+#: src/portal/components/verify/ReceiptDeck.tsx:823
 msgid "participant.receipt.done.all_checked"
 msgstr "{0, plural, one {# karta zkontrolována} few {Všechny # karty zkontrolovány} other {Všech # karet zkontrolováno}}"
 
@@ -949,8 +954,8 @@ msgstr "{0} z {1} volání tento měsíc (Free tarif)"
 #. js-lingui-explicit-id
 #. placeholder {0}: rail.checked
 #. placeholder {1}: rail.total
-#: src/portal/components/verify/ReceiptDeck.tsx:797
-#: src/portal/components/verify/ReceiptDeck.tsx:866
+#: src/portal/components/verify/ReceiptDeck.tsx:832
+#: src/portal/components/verify/ReceiptDeck.tsx:901
 msgid "participant.receipt.rail.count"
 msgstr "Zkontrolováno {0} z {1}"
 
@@ -1019,7 +1024,7 @@ msgstr "{0} nepřiřazeno · {1} čeká na dembrane"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: receiptItemLabel(rail.status.item)
-#: src/portal/components/verify/ReceiptDeck.tsx:893
+#: src/portal/components/verify/ReceiptDeck.tsx:928
 msgid "participant.receipt.rail.returned"
 msgstr "Položka {0} byla upravena, brzy se zobrazí"
 
@@ -1264,7 +1269,7 @@ msgid "{inviterName} invited you to join {resolvedWorkspaceName}"
 msgstr "{inviterName} invited you to join {resolvedWorkspaceName}"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptDeck.tsx:176
+#: src/portal/components/verify/ReceiptDeck.tsx:177
 msgid "participant.receipt.block.failed"
 msgstr "{label} se nepodařilo zapsat"
 
@@ -1297,7 +1302,7 @@ msgstr "{mod}+Enter odeslat · K další · J předchozí · Esc seznam"
 #~ msgstr "{mod}+Enter odešle. Klávesy J a K otevřou další a předchozí požadavek, klávesa Esc se vrátí na seznam."
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptDeck.tsx:813
+#: src/portal/components/verify/ReceiptDeck.tsx:848
 msgid "participant.receipt.done.skipped_back"
 msgstr "{n} přeskočeno. Klepnutím na Zpět zobrazíte poslední znovu."
 
@@ -2398,11 +2403,6 @@ msgstr "Funkce AI a nové nahrávky jsou pozastaveny do {resetDay}."
 msgid "AI features and new recordings are paused until next month."
 msgstr "Funkce AI a nové nahrávky jsou pozastaveny do příštího měsíce."
 
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:67
-msgid "participant.talk.source.ai"
-msgstr "Doplňující otázka od AI"
-
 #: src/components/workspace/FreeAllowanceCard.tsx:89
 msgid "AI this month"
 msgstr "AI tento měsíc"
@@ -2537,7 +2537,7 @@ msgid "Allow MCP access in {0}"
 msgstr "Povolit přístup k MCP v {0}"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptDeck.tsx:808
+#: src/portal/components/verify/ReceiptDeck.tsx:843
 msgid "participant.receipt.done.almost"
 msgstr "Už skoro hotovo"
 
@@ -3293,7 +3293,7 @@ msgid "participant.button.back"
 msgstr "Back"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptDeck.tsx:620
+#: src/portal/components/verify/ReceiptDeck.tsx:639
 msgid "participant.receipt.back"
 msgstr "Zpět"
 
@@ -3738,7 +3738,7 @@ msgstr "Card"
 #. js-lingui-explicit-id
 #. placeholder {0}: current + 1
 #: src/portal/preview/PreviewScreens.tsx:219
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:247
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:280
 msgid "participant.talk.count"
 msgstr "Karta {0} z {slots}"
 
@@ -4095,7 +4095,7 @@ msgid "City"
 msgstr "Město"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptCard.tsx:459
+#: src/portal/components/verify/ReceiptCard.tsx:465
 msgid "participant.receipt.diff.clean_view"
 msgstr "Čistý náhled"
 
@@ -4916,7 +4916,7 @@ msgid "Could not stop this run. Try again."
 msgstr "Tento běh se nepodařilo zastavit. Zkuste to znovu."
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptCard.tsx:502
+#: src/portal/components/verify/ReceiptCard.tsx:508
 msgid "participant.receipt.card.rewrite_failed_now"
 msgstr "Tuto kartu se teď nepodařilo aktualizovat. Klepněte znovu na Přepsat, nebo klepněte na Upravit."
 
@@ -6700,7 +6700,7 @@ msgid "Find your place in chat"
 msgstr "Najdi své místo v chatu"
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:378
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:372
 msgid "participant.explore.finding_next"
 msgstr "Hledáme další otázku..."
 
@@ -6740,7 +6740,7 @@ msgstr "Dokončit rozhovor"
 
 #. js-lingui-explicit-id
 #: src/portal/components/verify/ReceiptDock.tsx:221
-#: src/portal/components/verify/ReceiptDeck.tsx:906
+#: src/portal/components/verify/ReceiptDeck.tsx:941
 msgid "participant.receipt.finish"
 msgstr "Ukončit nahrávání"
 
@@ -6978,7 +6978,7 @@ msgid "From the transcript"
 msgstr "Z přepisu"
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:83
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:90
 msgid "participant.talk.source.host"
 msgstr "Od vašeho hostitele"
 
@@ -7079,6 +7079,11 @@ msgstr "Vygenerovat shrnutí"
 msgid "Generate tensions"
 msgstr "Vygenerovat třecí plochy"
 
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:79
+msgid "participant.talk.source.generated"
+msgstr "Vygenerováno"
+
 #: src/components/map/panels/shared.tsx:127
 msgid "Generated"
 msgstr "Vygenerováno"
@@ -7125,7 +7130,7 @@ msgid "get started."
 msgstr "get started."
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptDeck.tsx:847
+#: src/portal/components/verify/ReceiptDeck.tsx:882
 msgid "participant.receipt.getting_next"
 msgstr "Připravujeme další kartu..."
 
@@ -8122,7 +8127,7 @@ msgid "keep analysing with popcorn"
 msgstr "pokračovat v analýze pomocí popcornu"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptDeck.tsx:699
+#: src/portal/components/verify/ReceiptDeck.tsx:718
 msgid "participant.receipt.explainer.card"
 msgstr "Pokračujte v kontrole dalších karet, zatímco je dembrane upravuje podle toho, co jste řekli. Jakmile bude hotovo, karta se vrátí k rychlé kontrole."
 
@@ -8158,12 +8163,12 @@ msgid "participant.button.now_paused.keep_talking"
 msgstr "Pokračovat v mluvení"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptDeck.tsx:713
+#: src/portal/components/verify/ReceiptDeck.tsx:732
 msgid "participant.receipt.needs_audio"
 msgstr "Pokračujte v rozhovoru ještě chvíli. Vaše první karta se objeví automaticky."
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:364
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:358
 msgid "participant.explore.needs_audio"
 msgstr "Pokračujte v rozhovoru ještě chvíli. Vaše první otázka se objeví automaticky."
 
@@ -9548,7 +9553,7 @@ msgid "participant.talk.next_question"
 msgstr "Další otázka"
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:388
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:382
 msgid "participant.explore.next_in"
 msgstr "Další otázka za {cooldownTime}"
 
@@ -9557,7 +9562,7 @@ msgid "Next ticket"
 msgstr "Další požadavek"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptDeck.tsx:804
+#: src/portal/components/verify/ReceiptDeck.tsx:839
 msgid "participant.receipt.done.ready"
 msgstr "Skvělá práce, váš přehled je hotový"
 
@@ -9649,7 +9654,7 @@ msgid "No change"
 msgstr "Beze změny"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptCard.tsx:491
+#: src/portal/components/verify/ReceiptCard.tsx:497
 msgid "participant.receipt.card.no_change_heard_rewrite"
 msgstr "Zatím jsme nezaznamenali žádnou změnu. Řekněte, co se má změnit, a pak klepněte na Přepsat."
 
@@ -11495,7 +11500,7 @@ msgstr "Please enter a valid email."
 msgid "Please log in to continue."
 msgstr "Please log in to continue."
 
-#: src/portal/preview/PreviewScreens.tsx:269
+#: src/portal/preview/PreviewScreens.tsx:276
 #: src/portal/components/conversation/ConversationMessages.tsx:157
 #: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx:189
 msgid ""
@@ -11507,7 +11512,7 @@ msgstr ""
 "**Please keep this screen lit up**\n"
 "(zamčená obrazovka = nenahrává se)"
 
-#: src/portal/preview/PreviewScreens.tsx:265
+#: src/portal/preview/PreviewScreens.tsx:272
 #: src/portal/components/conversation/ConversationMessages.tsx:153
 #: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx:185
 msgid ""
@@ -11779,7 +11784,7 @@ msgid "Previous ticket"
 msgstr "Předchozí požadavek"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptCard.tsx:481
+#: src/portal/components/verify/ReceiptCard.tsx:487
 msgid "participant.receipt.card.previously"
 msgstr "Dříve:"
 
@@ -12219,7 +12224,7 @@ msgid "Read the troubleshooting guide for transcripts and summaries"
 msgstr "Přečtěte si průvodce řešením problémů s přepisy a shrnutími"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptCard.tsx:515
+#: src/portal/components/verify/ReceiptCard.tsx:521
 msgid "participant.receipt.card.guide_rewrite"
 msgstr "Přečtěte si to společně nahlas. Pokud se má něco změnit, řekněte to a klepněte na Přepsat. Pokud je to v pořádku, přejeďte doprava."
 
@@ -12291,7 +12296,7 @@ msgid "Ready"
 msgstr "Připraveno"
 
 #. js-lingui-explicit-id
-#: src/portal/preview/PreviewScreens.tsx:116
+#: src/portal/preview/PreviewScreens.tsx:113
 #: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:638
 msgid "participant.lens.ready"
 msgstr "Připraveno"
@@ -12446,7 +12451,7 @@ msgid "participant.modal.interruption.title"
 msgstr "Recording interrupted"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptCard.tsx:532
+#: src/portal/components/verify/ReceiptCard.tsx:538
 msgid "participant.receipt.card.paused"
 msgstr "Nahrávání je pozastaveno"
 
@@ -13251,24 +13256,24 @@ msgstr "Odebráno"
 
 #. js-lingui-explicit-id
 #: src/portal/components/verify/ReceiptDock.tsx:41
-#: src/portal/components/verify/ReceiptDeck.tsx:691
+#: src/portal/components/verify/ReceiptDeck.tsx:710
 msgid "participant.receipt.action.rewrite"
 msgstr "Přepsat"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: receiptItemLabel(rewriting)
-#: src/portal/components/verify/ReceiptDeck.tsx:843
+#: src/portal/components/verify/ReceiptDeck.tsx:878
 msgid "participant.receipt.wait.rewriting"
 msgstr "Přepisuje se {0}"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: receiptItemLabel(rail.status.item)
-#: src/portal/components/verify/ReceiptDeck.tsx:889
+#: src/portal/components/verify/ReceiptDeck.tsx:924
 msgid "participant.receipt.rail.rewriting"
 msgstr "Přepisuje se {0}"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptDeck.tsx:694
+#: src/portal/components/verify/ReceiptDeck.tsx:713
 msgid "participant.receipt.explainer.heading"
 msgstr "Přepisování {label} na pozadí"
 
@@ -13457,7 +13462,7 @@ msgid "Say it in your own words. Type, or press record and talk."
 msgstr "Řekněte to vlastními slovy. Napište to, nebo stiskněte nahrávání a mluvte."
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptCard.tsx:525
+#: src/portal/components/verify/ReceiptCard.tsx:531
 msgid "participant.receipt.card.say_it_rewrite"
 msgstr "Řekněte nahlas, co se má změnit, a pak klepněte na Přepsat."
 
@@ -14338,7 +14343,7 @@ msgid "Show breakdown"
 msgstr "Zobrazit rozpis"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptCard.tsx:455
+#: src/portal/components/verify/ReceiptCard.tsx:461
 msgid "participant.receipt.diff.show_changes"
 msgstr "Zobrazit změny"
 
@@ -15122,7 +15127,7 @@ msgid "Suggested from their last page, kept by the customer"
 msgstr "Navrženo z jejich poslední stránky, ponecháno zákazníkem"
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:70
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:68
 msgid "participant.talk.ai_caption"
 msgstr "Navrženo na základě toho, co jste řekli"
 
@@ -15308,7 +15313,7 @@ msgid "participant.receipt.onboarding.left_two_way"
 msgstr "Přejetím doleva kartu přeskočíte nebo vynecháte."
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:340
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:334
 msgid "participant.explore.swipe_hint"
 msgstr "Přejeďte doprava pro dobrou otázku, doleva, pokud nepomohla."
 
@@ -15413,14 +15418,14 @@ msgid "Take part"
 msgstr "Zapojte se"
 
 #. js-lingui-explicit-id
-#: src/portal/preview/PreviewScreens.tsx:108
+#: src/portal/preview/PreviewScreens.tsx:105
 #: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:628
 msgid "participant.lens.talk"
 msgstr "Mluvit"
 
 #. js-lingui-explicit-id
-#: src/portal/preview/PreviewScreens.tsx:280
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:352
+#: src/portal/preview/PreviewScreens.tsx:287
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:346
 msgid "participant.explore.prompt"
 msgstr "Odpovídejte nahlas během nahrávání."
 
@@ -17156,7 +17161,7 @@ msgid "Try again"
 msgstr "Try again"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptDeck.tsx:181
+#: src/portal/components/verify/ReceiptDeck.tsx:182
 msgid "participant.receipt.block.try_again"
 msgstr "Zkusit znovu"
 
@@ -17296,7 +17301,7 @@ msgid "Undo"
 msgstr "Undo"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptDeck.tsx:527
+#: src/portal/components/verify/ReceiptDeck.tsx:546
 msgid "participant.receipt.undo_failed"
 msgstr "Vrácení zpět se neuložilo. Zkuste to znovu."
 
@@ -17471,7 +17476,7 @@ msgid "Update rhythm"
 msgstr "Interval aktualizace"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptCard.tsx:469
+#: src/portal/components/verify/ReceiptCard.tsx:475
 msgid "participant.receipt.card.updated_tag"
 msgstr "Aktualizováno"
 
@@ -17863,7 +17868,7 @@ msgid "Verified artifacts"
 msgstr "Verified artifacts"
 
 #. js-lingui-explicit-id
-#: src/portal/preview/PreviewScreens.tsx:118
+#: src/portal/preview/PreviewScreens.tsx:115
 #: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:641
 msgid "participant.lens.verify"
 msgstr "Verify"
@@ -18259,7 +18264,7 @@ msgstr "Webhooky jsou součástí placeného tarifu."
 
 #: src/routes/onboarding/OnboardingRoute.tsx:182
 #: src/routes/auth/Login.tsx:500
-#: src/portal/preview/PreviewScreens.tsx:258
+#: src/portal/preview/PreviewScreens.tsx:265
 #: src/portal/components/conversation/ConversationMessages.tsx:115
 #: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx:179
 #: src/features/sidebar/views/project/ProjectPortalView.tsx:29
@@ -19275,7 +19280,7 @@ msgstr "Váš prohlížeč blokuje mikrofon. Povolte k němu přístup a zkuste 
 msgid "Your change was not saved. Try again."
 msgstr "Vaše změna se neuložila. Zkuste to znovu."
 
-#: src/portal/components/verify/ReceiptDeck.tsx:467
+#: src/portal/components/verify/ReceiptDeck.tsx:479
 msgid "Your check was not sent. The card is back."
 msgstr "Vaše kontrola nebyla odeslána. Karta je zpět."
 

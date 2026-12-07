@@ -1,30 +1,28 @@
 import type { Message } from "@ai-sdk/react";
 import { Trans } from "@lingui/react/macro";
-import { Box, Stack, Text } from "@mantine/core";
-import { SparkleIcon, UserIcon } from "@phosphor-icons/react";
-import clsx from "clsx";
+import { Box, Group, Stack, Text } from "@mantine/core";
+import {
+	ChatCircleDotsIcon,
+	SparkleIcon,
+	UserIcon,
+} from "@phosphor-icons/react";
 import posthog from "posthog-js";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 import { Markdown } from "@/components/common/Markdown";
 import type { TalkCard } from "@/lib/talkCards";
 import { testId } from "@/lib/testUtils";
 import { AiUnavailableText } from "../../AiUnavailable";
-import { DeckCard } from "../../frame/DeckCard";
+import { DeckCard, type DeckExit, dealOff } from "../../frame/DeckCard";
 import { DeckRail } from "../../frame/DeckRail";
 import { StageScroll } from "../../frame/PortalFrame";
 import { StageTip } from "../../frame/StageTip";
+import { useCardGestures } from "../../verify/useCardGestures";
 import { EchoErrorAlert } from "./EchoErrorAlert";
 import classes from "./ExploreQuestionDeck.module.css";
 import { TalkDock, TalkRate } from "./TalkDock";
 
-/** Sideways travel that rates the card on release. */
-const SWIPE_PX = 72;
-/** Sideways travel before the card shows which way it will go. */
-const HINT_PX = 16;
 /** Requests for one next question before the deck stops asking by itself. */
 const MAX_TRIES = 3;
-/** A drag that starts on these is theirs, not the card's. */
-const NO_DRAG = "a, button, input, textarea";
 
 type Card = {
 	id: string;
@@ -41,12 +39,9 @@ export type ExploreDeckPosition = {
 	rated: Record<string, Rating>;
 };
 
-/** The Talk card's top stripe: set with `data-source` on the card, it marks an AI follow-up. */
-export const talkSourceClass = classes.source;
-
 /**
- * Who a Talk card comes from, above its text: the host, or an AI follow-up in an action
- * tag with a caption. The live deck and the host's preview both show it.
+ * Who a Talk card comes from, above its text: the host, or a generated follow-up, with a
+ * quiet Generated mark in the corner. The live deck and the host's preview both show it.
  */
 export const TalkSource = ({
 	source,
@@ -56,22 +51,34 @@ export const TalkSource = ({
 	name: string;
 }) =>
 	source === "ai" ? (
-		<Stack gap={4} data-source="ai" {...testId(`${name}-kicker`)}>
-			<span className={classes.aiTag}>
-				<SparkleIcon
+		<Group
+			justify="space-between"
+			align="center"
+			wrap="nowrap"
+			data-source="ai"
+			{...testId(`${name}-kicker`)}
+		>
+			<Text size="md" className={classes.suggested}>
+				<ChatCircleDotsIcon
 					size={20}
 					weight="light"
 					aria-hidden
 					className="flex-none"
 				/>
-				<Trans id="participant.talk.source.ai">AI follow-up</Trans>
-			</span>
-			<Text size="sm" c="dimmed">
 				<Trans id="participant.talk.ai_caption">
 					Suggested from what you said
 				</Trans>
 			</Text>
-		</Stack>
+			<Text size="sm" className={classes.generated}>
+				<SparkleIcon
+					size={16}
+					weight="light"
+					aria-hidden
+					className="flex-none"
+				/>
+				<Trans id="participant.talk.source.generated">Generated</Trans>
+			</Text>
+		</Group>
 	) : (
 		<Text
 			size="md"
@@ -183,12 +190,19 @@ export const ExploreQuestionDeck = ({
 		onAsk();
 	}, [canAsk, current, cards.length]);
 
-	const next = () => {
-		if (current < last) onPosition({ ...position, index: current + 1 });
+	const cardRef = useRef<HTMLDivElement>(null);
+
+	const next = (exit: DeckExit = "up") => {
+		if (current >= last) return;
+		dealOff(cardRef.current, exit);
+		onPosition({ ...position, index: current + 1 });
 	};
 
 	const rate = (rating: Rating) => {
 		if (!card) return;
+		// On the last card with Explore off the deck stays where it is.
+		if (current < last)
+			dealOff(cardRef.current, rating === "good" ? "right" : "left");
 		const rated = card.id in position.rated;
 		if (!rated) {
 			posthog.capture("portal_explore_question_rated", {
@@ -202,26 +216,45 @@ export const ExploreQuestionDeck = ({
 		});
 	};
 
+	const back = () => {
+		dealOff(cardRef.current, "under");
+		onPosition({ ...position, index: current - 1 });
+	};
+
+	// A question is rated by its swipe; any other card moves on the way it was sent.
+	useCardGestures(cardRef, {
+		card: card?.id,
+		enabled: !!card,
+		onLeft: () => (card?.question ? rate("bad") : next("left")),
+		onRight: () => (card?.question ? rate("good") : next("right")),
+	});
+
+	// Recording starts on the welcome card and the parent moves the deck on: the card is
+	// lifted off. Set directly: dealOff forgets by the next frame, and the move can come later.
+	const recorded = useRef(isRecording);
+	// biome-ignore lint/correctness/useExhaustiveDependencies: fires when recording starts only
+	useEffect(() => {
+		if (isRecording && !recorded.current && card?.source === "welcome")
+			cardRef.current?.setAttribute("data-exit", "up");
+		recorded.current = isRecording;
+	}, [isRecording]);
+
 	// The card shown last: a lower index came back with Back.
 	const shown = useRef(current);
 	useEffect(() => {
 		shown.current = current;
 	}, [current]);
-
-	const [drag, setDrag] = useState<{
-		id: number;
-		x: number;
-		y: number;
-		dx: number;
-	}>();
-	const dx = drag?.dx ?? 0;
-	const intent: Rating | undefined = !card?.question
-		? undefined
-		: dx > HINT_PX
-			? "good"
-			: dx < -HINT_PX
-				? "bad"
-				: undefined;
+	// A card that comes back returns from where it went: the right if it was a good
+	// question, the left if it was not helpful, set back down if it was passed with Next.
+	const was = card ? position.rated[card.id] : undefined;
+	const enter =
+		current >= shown.current
+			? "next"
+			: was === "good"
+				? "right"
+				: was === "bad"
+					? "left"
+					: "up";
 
 	return (
 		<>
@@ -265,56 +298,17 @@ export const ExploreQuestionDeck = ({
 						<>
 							<DeckCard
 								key={card.id}
+								ref={cardRef}
 								hasNext={current < slots - 1}
-								enter={current < shown.current ? "prev" : "next"}
+								enter={enter}
 								footer={
 									isRecording &&
 									card.question && (
 										<TalkRate name="portal-explore" onRate={rate} />
 									)
 								}
-								className={clsx(classes.card, talkSourceClass)}
 								data-source={card.source}
-								data-intent={intent}
-								data-dragging={drag ? "" : undefined}
-								style={
-									dx
-										? {
-												transform: `translateX(${dx}px) rotate(${dx * 0.03}deg)`,
-											}
-										: undefined
-								}
-								onPointerDown={(e) => {
-									if (drag || e.button > 0) return;
-									if ((e.target as Element).closest?.(NO_DRAG)) return;
-									try {
-										e.currentTarget.setPointerCapture(e.pointerId);
-									} catch {}
-									setDrag({
-										dx: 0,
-										id: e.pointerId,
-										x: e.clientX,
-										y: e.clientY,
-									});
-								}}
-								onPointerMove={(e) => {
-									if (drag?.id === e.pointerId)
-										setDrag({ ...drag, dx: e.clientX - drag.x });
-								}}
-								onPointerUp={(e) => {
-									if (drag?.id !== e.pointerId) return;
-									const moved = e.clientX - drag.x;
-									const rose = e.clientY - drag.y;
-									setDrag(undefined);
-									if (
-										Math.abs(moved) <= SWIPE_PX ||
-										Math.abs(moved) <= Math.abs(rose)
-									)
-										return;
-									if (card.question) rate(moved > 0 ? "good" : "bad");
-									else next();
-								}}
-								onPointerCancel={() => setDrag(undefined)}
+								data-plain={card.question ? undefined : ""}
 								{...testId("portal-explore-card")}
 							>
 								<Stack gap="md">
@@ -367,7 +361,7 @@ export const ExploreQuestionDeck = ({
 							</Trans>
 						</Text>
 					) : aiUnavailable || error ? null : (
-						<DeckCard>
+						<DeckCard enter="next" data-exit="under">
 							<Stack gap="xs">
 								<Text
 									size="lg"
@@ -400,11 +394,7 @@ export const ExploreQuestionDeck = ({
 			{isRecording && (
 				<TalkDock
 					name="portal-explore"
-					onBack={
-						current > 0
-							? () => onPosition({ ...position, index: current - 1 })
-							: onPause
-					}
+					onBack={current > 0 ? back : onPause}
 					next={
 						!card
 							? "waiting"
@@ -414,7 +404,7 @@ export const ExploreQuestionDeck = ({
 									? "card"
 									: "question"
 					}
-					onNext={next}
+					onNext={() => next()}
 					onVerify={onVerify}
 				/>
 			)}
