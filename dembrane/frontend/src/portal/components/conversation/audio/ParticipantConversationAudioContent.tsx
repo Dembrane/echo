@@ -12,6 +12,7 @@ import {
 	useParams,
 	useSearchParams,
 } from "react-router";
+import { Markdown } from "@/components/common/Markdown";
 import { ErrorBoundary } from "@/components/error/ErrorBoundary";
 import { API_BASE_URL } from "@/config";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -32,7 +33,6 @@ import { useParticipantProjectById } from "@/portal/hooks/useParticipantProjectB
 import { Dock, StageScroll } from "../../frame/PortalFrame";
 import { useRefineSelectionCooldown } from "../../refine/hooks/useRefineSelectionCooldown";
 import { VerifiedArtefactsList } from "../../verify/VerifiedArtefactsList";
-import SystemMessage from "../SystemMessage";
 import type { ExploreDeckPosition } from "./ExploreQuestionDeck";
 import type { AudioOutletContext } from "./outletContext";
 
@@ -178,19 +178,20 @@ export const ParticipantConversationAudioContent = () => {
 				/>
 				{project?.default_conversation_title?.trim() || <Trans>Welcome</Trans>}
 			</Title>
-			<SystemMessage
-				markdown={
-					isAnonymized
-						? t`Please record your response by clicking the "Record" button below. You may also choose to respond in text by clicking the text icon.
+			<Text component="div" className="prose text-sm">
+				<Markdown
+					content={
+						isAnonymized
+							? t`Please record your response by clicking the "Record" button below. You may also choose to respond in text by clicking the text icon.
 **Please keep this screen lit up**
 (locked screen = not recording).
 This transcript will be anonymized and your host will not be able to listen to your recording.`
-						: t`Please record your response by clicking the "Record" button below. You may also choose to respond in text by clicking the text icon.
+							: t`Please record your response by clicking the "Record" button below. You may also choose to respond in text by clicking the text icon.
 **Please keep this screen lit up**
 (locked screen = not recording)`
-				}
-				className="px-0"
-			/>
+					}
+				/>
+			</Text>
 			{project && (
 				<VerifiedArtefactsList
 					conversationId={conversationId ?? ""}

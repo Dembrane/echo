@@ -12,6 +12,7 @@ import {
 	useState,
 } from "react";
 import { Outlet, useParams, useSearchParams } from "react-router";
+import { Markdown } from "@/components/common/Markdown";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import type { PreviewResult } from "@/lib/portalPreview/protocol";
 import { parseTalkCards } from "@/lib/talkCards";
@@ -20,7 +21,6 @@ import type { AudioOutletContext } from "../components/conversation/audio/outlet
 import { ParticipantEchoMessages } from "../components/conversation/audio/ParticipantEchoMessages";
 import { StopRecordingConfirmationModal } from "../components/conversation/audio/StopRecordingConfirmationModal";
 import { TalkDock, TalkRate } from "../components/conversation/audio/TalkDock";
-import SystemMessage from "../components/conversation/SystemMessage";
 import { DeckCard } from "../components/frame/DeckCard";
 import { DeckRail } from "../components/frame/DeckRail";
 import { type Lens, LensRail } from "../components/frame/LensRail";
@@ -258,30 +258,27 @@ export const RecordingScreen = () => {
 								</Box>
 							</Stack>
 						) : (
-							<div {...testId("portal-talk-instructions")}>
-								<Title
-									order={2}
-									mt="sm"
-									{...testId("portal-conversation-title")}
-								>
+							<Stack gap="md" {...testId("portal-talk-instructions")}>
+								<Title order={2} {...testId("portal-conversation-title")}>
 									{project.default_conversation_title?.trim() || (
 										<Trans>Welcome</Trans>
 									)}
 								</Title>
-								<SystemMessage
-									className="px-0"
-									markdown={
-										anonymized
-											? t`Please record your response by clicking the "Record" button below. You may also choose to respond in text by clicking the text icon.
+								<Text component="div" className="prose text-sm">
+									<Markdown
+										content={
+											anonymized
+												? t`Please record your response by clicking the "Record" button below. You may also choose to respond in text by clicking the text icon.
 **Please keep this screen lit up**
 (locked screen = not recording).
 This transcript will be anonymized and your host will not be able to listen to your recording.`
-											: t`Please record your response by clicking the "Record" button below. You may also choose to respond in text by clicking the text icon.
+												: t`Please record your response by clicking the "Record" button below. You may also choose to respond in text by clicking the text icon.
 **Please keep this screen lit up**
 (locked screen = not recording)`
-									}
-								/>
-							</div>
+										}
+									/>
+								</Text>
+							</Stack>
 						)}
 					</DeckCard>
 					{card && (

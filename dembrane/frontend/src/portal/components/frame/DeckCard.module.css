@@ -22,14 +22,16 @@
 	border: var(--app-stroke) solid var(--app-rule-color);
 	border-top: none;
 	opacity: 0.72;
+	transform: scale(0.985);
+	transform-origin: center bottom;
 	transition:
-		transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-		opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+		transform 280ms cubic-bezier(0.22, 1.2, 0.36, 1),
+		opacity 220ms ease-out;
 }
 
 .stack:has(> .card[data-dragging]) .next {
-	transform: translateY(-3px);
-	opacity: 0.9;
+	transform: translateY(-4px) scale(1);
+	opacity: 0.94;
 }
 
 .card {
@@ -38,48 +40,55 @@
 	flex-direction: column;
 	gap: var(--mantine-spacing-lg);
 	min-height: 220px;
-	padding: var(--mantine-spacing-lg);
+	padding: var(--mantine-spacing-lg) var(--mantine-spacing-md);
 	background-color: var(--app-surface);
 	border: var(--app-stroke) solid var(--app-rule-color);
 	box-shadow: var(--app-float);
+	transform-origin: center 75%;
 }
 
 .card[data-enter="next"] {
-	animation: deck-enter 220ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+	animation: deck-enter 360ms cubic-bezier(0.22, 1.2, 0.36, 1) backwards;
 }
 
 .card[data-enter="prev"] {
-	animation: deck-enter-prev 220ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+	animation: deck-enter-prev 360ms cubic-bezier(0.22, 1.2, 0.36, 1) backwards;
 }
 
-/* The card's own buttons, under a rule across its foot. The row runs wider
- * than the card's text, so German labels keep one line on a 360px phone. */
+/* The card's own buttons share the exact inner margin of the card's text. */
 .footer {
 	margin-top: auto;
-	margin-inline: calc(var(--mantine-spacing-lg) * -1);
-	padding: var(--mantine-spacing-md) var(--mantine-spacing-sm) 0;
+	padding-top: var(--mantine-spacing-md);
 	border-top: var(--app-stroke) solid var(--app-rule-color);
 }
 
 @keyframes deck-enter {
-	from {
+	0% {
 		opacity: 0;
-		transform: translateY(10px) scale(0.985);
+		transform: translateY(18px) scale(0.94) rotate(1.4deg);
 	}
-	to {
+	65% {
 		opacity: 1;
-		transform: translateY(0) scale(1);
+		transform: translateY(-3px) scale(1.01) rotate(-0.35deg);
+	}
+	100% {
+		opacity: 1;
+		transform: translateY(0) scale(1) rotate(0deg);
 	}
 }
 
 @keyframes deck-enter-prev {
-	from {
+	0% {
 		opacity: 0;
-		transform: translateX(-16px) scale(0.99);
+		transform: translateX(-30px) scale(0.95) rotate(-2.2deg);
 	}
-	to {
+	68% {
 		opacity: 1;
-		transform: translateX(0) scale(1);
+		transform: translateX(4px) scale(1.008) rotate(0.35deg);
+	}
+	100% {
+		opacity: 1;
+		transform: translateX(0) scale(1) rotate(0deg);
 	}
 }
 

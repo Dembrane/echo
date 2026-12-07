@@ -1,14 +1,12 @@
 import { Trans } from "@lingui/react/macro";
+import { Button, Group, Loader, Modal, Stack, Text } from "@mantine/core";
 import {
-	Anchor,
-	Button,
-	Group,
-	Loader,
-	Modal,
-	Stack,
-	Text,
-} from "@mantine/core";
-import { SealCheckIcon } from "@phosphor-icons/react";
+	CheckCircleIcon,
+	FastForwardIcon,
+	KeyboardIcon,
+	MicrophoneIcon,
+	SealCheckIcon,
+} from "@phosphor-icons/react";
 import { testId } from "@/lib/testUtils";
 
 type StopRecordingConfirmationModalProps = {
@@ -25,8 +23,9 @@ type StopRecordingConfirmationModalProps = {
 };
 
 /**
- * Stop's one menu. With Verify offered: Review what you shared, Skip to the results, Keep
- * talking. Without: Keep talking, Finish and see results. Switch to text input under them.
+ * Stop's one menu: Keep talking (primary), Review what you shared (when Verify is offered),
+ * then tertiary actions at the bottom (Skip to the results / Finish and see results, and
+ * Switch to text input), each with its icon.
  */
 export const StopRecordingConfirmationModal = ({
 	opened,
@@ -47,22 +46,6 @@ export const StopRecordingConfirmationModal = ({
 		handleResume();
 		close();
 	};
-
-	const keepTalking = (
-		<Button
-			variant={verify ? "subtle" : "filled"}
-			color={verify ? "gray" : undefined}
-			size="md"
-			fullWidth
-			onClick={handleKeepTalking}
-			disabled={isStopping}
-			{...testId("portal-audio-stop-resume-button")}
-		>
-			<Trans id="participant.button.now_paused.keep_talking">
-				Keep talking
-			</Trans>
-		</Button>
-	);
 
 	return (
 		<Modal
@@ -95,66 +78,95 @@ export const StopRecordingConfirmationModal = ({
 				)}
 
 				<Stack gap="sm">
-					{verify ? (
-						<>
-							<Button
-								variant="filled"
-								size="md"
-								fullWidth
-								onClick={handleVerify}
-								disabled={isStopping}
-								leftSection={<SealCheckIcon size={20} aria-hidden />}
-								{...testId("portal-audio-verify-button")}
-							>
-								<Trans id="participant.button.now_paused.review">
-									Review what you shared
-								</Trans>
-							</Button>
-							<Button
-								variant="default"
-								size="md"
-								fullWidth
-								onClick={handleSkipVerification ?? handleConfirmFinish}
-								loading={isStopping}
-								disabled={isFinishDisabled}
-								{...testId("portal-audio-verify-skip-button")}
-							>
-								<Trans id="participant.button.now_paused.skip">
-									Skip to the results
-								</Trans>
-							</Button>
-							{keepTalking}
-						</>
-					) : (
-						<>
-							{keepTalking}
-							<Button
-								variant="default"
-								size="md"
-								fullWidth
-								onClick={handleConfirmFinish}
-								loading={isStopping}
-								disabled={isFinishDisabled}
-								{...testId("portal-audio-stop-finish-button")}
-							>
-								<Trans id="participant.button.now_paused.finish">
-									Finish and see results
-								</Trans>
-							</Button>
-						</>
+					<Button
+						variant="filled"
+						size="md"
+						fullWidth
+						onClick={handleKeepTalking}
+						disabled={isStopping}
+						leftSection={
+							<MicrophoneIcon size={20} weight="light" aria-hidden />
+						}
+						{...testId("portal-audio-stop-resume-button")}
+					>
+						<Trans id="participant.button.now_paused.keep_talking">
+							Keep talking
+						</Trans>
+					</Button>
+
+					{verify && (
+						<Button
+							variant="default"
+							size="md"
+							fullWidth
+							onClick={handleVerify}
+							disabled={isStopping}
+							leftSection={
+								<SealCheckIcon size={20} weight="light" aria-hidden />
+							}
+							{...testId("portal-audio-verify-button")}
+						>
+							<Trans id="participant.button.now_paused.review">
+								Review what you shared
+							</Trans>
+						</Button>
 					)}
 				</Stack>
 
-				<Anchor
-					component="button"
-					onClick={handleSwitchToText}
-					size="sm"
-					ta="left"
-					disabled={isStopping}
-					{...testId("portal-audio-stop-switch-to-text-link")}
-				>
-					<Trans id="participant.link.switch.text">Switch to text input</Trans>
-				</Anchor>
+				<Stack gap="xs">
+					{verify ? (
+						<Button
+							variant="subtle"
+							color="gray"
+							size="md"
+							fullWidth
+							onClick={handleSkipVerification ?? handleConfirmFinish}
+							loading={isStopping}
+							disabled={isFinishDisabled}
+							leftSection={
+								<FastForwardIcon size={20} weight="light" aria-hidden />
+							}
+							{...testId("portal-audio-verify-skip-button")}
+						>
+							<Trans id="participant.button.now_paused.skip">
+								Skip to the results
+							</Trans>
+						</Button>
+					) : (
+						<Button
+							variant="subtle"
+							color="gray"
+							size="md"
+							fullWidth
+							onClick={handleConfirmFinish}
+							loading={isStopping}
+							disabled={isFinishDisabled}
+							leftSection={
+								<CheckCircleIcon size={20} weight="light" aria-hidden />
+							}
+							{...testId("portal-audio-stop-finish-button")}
+						>
+							<Trans id="participant.button.now_paused.finish">
+								Finish and see results
+							</Trans>
+						</Button>
+					)}
+
+					<Button
+						variant="subtle"
+						color="gray"
+						size="md"
+						fullWidth
+						onClick={handleSwitchToText}
+						disabled={isStopping}
+						leftSection={<KeyboardIcon size={20} weight="light" aria-hidden />}
+						{...testId("portal-audio-stop-switch-to-text-link")}
+					>
+						<Trans id="participant.link.switch.text">
+							Switch to text input
+						</Trans>
+					</Button>
+				</Stack>
 			</Stack>
 		</Modal>
 	);
