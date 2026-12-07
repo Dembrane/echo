@@ -63,12 +63,20 @@ msgid "{deleted, plural, one {# conversation deleted} other {# conversations del
 msgstr "{deleted, plural, one {Видалено # розмову} few {Видалено # розмови} many {Видалено # розмов} other {Видалено # розмови}}"
 
 #: src/components/deletion/DeletionPanels.tsx:106
-msgid "{items, plural, one {# deleted item is deleted for good at the next daily run.} other {# deleted items are deleted for good at the next daily run.}}"
-msgstr "{items, plural, one {# видалений об'єкт буде остаточно видалено під час наступного щоденного запуску.} few {# видалені об'єкти будуть остаточно видалені під час наступного щоденного запуску.} many {# видалених об'єктів буде остаточно видалено під час наступного щоденного запуску.} other {# видаленого об'єкта буде остаточно видалено під час наступного щоденного запуску.}}"
+msgid "{items, plural, one {# deleted item can no longer be restored.} other {# deleted items can no longer be restored.}}"
+msgstr "{items, plural, one {# видалений елемент більше не можна відновити.} few {# видалені елементи більше не можна відновити.} many {# видалених елементів більше не можна відновити.} other {# видалених елементів більше не можна відновити.}}"
+
+#: src/components/deletion/DeletionPanels.tsx:106
+#~ msgid "{items, plural, one {# deleted item is deleted for good at the next daily run.} other {# deleted items are deleted for good at the next daily run.}}"
+#~ msgstr "{items, plural, one {# видалений об'єкт буде остаточно видалено під час наступного щоденного запуску.} few {# видалені об'єкти будуть остаточно видалені під час наступного щоденного запуску.} many {# видалених об'єктів буде остаточно видалено під час наступного щоденного запуску.} other {# видаленого об'єкта буде остаточно видалено під час наступного щоденного запуску.}}"
 
 #: src/components/deletion/DeletionPanels.tsx:114
-msgid "{items, plural, one {# deleted item older than {age} is deleted for good at the next daily run.} other {# deleted items older than {age} are deleted for good at the next daily run.}}"
-msgstr "{items, plural, one {# видалений об'єкт, старіший за {age}, буде остаточно видалено під час наступного щоденного запуску.} few {# видалені об'єкти, старіші за {age}, будуть остаточно видалені під час наступного щоденного запуску.} many {# видалених об'єктів, старіших за {age}, буде остаточно видалено під час наступного щоденного запуску.} other {# видаленого об'єкта, старішого за {age}, буде остаточно видалено під час наступного щоденного запуску.}}"
+msgid "{items, plural, one {# deleted item older than {age} can no longer be restored.} other {# deleted items older than {age} can no longer be restored.}}"
+msgstr "{items, plural, one {# видалений елемент, старший за {age}, більше не можна відновити.} few {# видалені елементи, старші за {age}, більше не можна відновити.} many {# видалених елементів, старших за {age}, більше не можна відновити.} other {# видалених елементів, старших за {age}, більше не можна відновити.}}"
+
+#: src/components/deletion/DeletionPanels.tsx:114
+#~ msgid "{items, plural, one {# deleted item older than {age} is deleted for good at the next daily run.} other {# deleted items older than {age} are deleted for good at the next daily run.}}"
+#~ msgstr "{items, plural, one {# видалений об'єкт, старіший за {age}, буде остаточно видалено під час наступного щоденного запуску.} few {# видалені об'єкти, старіші за {age}, будуть остаточно видалені під час наступного щоденного запуску.} many {# видалених об'єктів, старіших за {age}, буде остаточно видалено під час наступного щоденного запуску.} other {# видаленого об'єкта, старішого за {age}, буде остаточно видалено під час наступного щоденного запуску.}}"
 
 #: src/components/deletion/DeletedItemsList.tsx:248
 msgid "{name} and everything in it will be deleted for good: {items}."

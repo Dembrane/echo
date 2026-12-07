@@ -265,17 +265,9 @@ describe("the undo window", () => {
 	});
 
 	it.each([
-		[
-			"2",
-			3,
-			"3 deleted items older than 2 days are deleted for good at the next daily run.",
-		],
-		[
-			"1",
-			1,
-			"1 deleted item older than 1 day is deleted for good at the next daily run.",
-		],
-		["0", 5, "5 deleted items are deleted for good at the next daily run."],
+		["2", 3, "3 deleted items older than 2 days can no longer be restored."],
+		["1", 1, "1 deleted item older than 1 day can no longer be restored."],
+		["0", 5, "5 deleted items can no longer be restored."],
 	])(
 		"shortened to %s days, counts what goes and asks for the name",
 		async (days, items, said) => {

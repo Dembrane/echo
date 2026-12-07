@@ -99,22 +99,22 @@ export const WorkspaceDeletionPanel = ({
 	);
 };
 
-/** What a shorter time to restore destroys: how many deleted items, older than what. */
+/** What a shorter time to restore ends: how many deleted items, older than what. */
 const Destroyed = ({ items, days }: { items: number; days: number }) => {
 	if (days === 0)
 		return (
 			<Plural
 				value={items}
-				one="# deleted item is deleted for good at the next daily run."
-				other="# deleted items are deleted for good at the next daily run."
+				one="# deleted item can no longer be restored."
+				other="# deleted items can no longer be restored."
 			/>
 		);
 	const age = plural(days, { one: "# day", other: "# days" });
 	return (
 		<Plural
 			value={items}
-			one={`# deleted item older than ${age} is deleted for good at the next daily run.`}
-			other={`# deleted items older than ${age} are deleted for good at the next daily run.`}
+			one={`# deleted item older than ${age} can no longer be restored.`}
+			other={`# deleted items older than ${age} can no longer be restored.`}
 		/>
 	);
 };

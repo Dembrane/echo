@@ -63,12 +63,20 @@ msgid "{deleted, plural, one {# conversation deleted} other {# conversations del
 msgstr "{deleted, plural, one {# gesprek verwijderd} other {# gesprekken verwijderd}}"
 
 #: src/components/deletion/DeletionPanels.tsx:106
-msgid "{items, plural, one {# deleted item is deleted for good at the next daily run.} other {# deleted items are deleted for good at the next daily run.}}"
-msgstr "{items, plural, one {# verwijderd item wordt bij de volgende dagelijkse ronde definitief verwijderd.} other {# verwijderde items worden bij de volgende dagelijkse ronde definitief verwijderd.}}"
+msgid "{items, plural, one {# deleted item can no longer be restored.} other {# deleted items can no longer be restored.}}"
+msgstr "{items, plural, one {# verwijderd item kan niet meer worden teruggezet.} other {# verwijderde items kunnen niet meer worden teruggezet.}}"
+
+#: src/components/deletion/DeletionPanels.tsx:106
+#~ msgid "{items, plural, one {# deleted item is deleted for good at the next daily run.} other {# deleted items are deleted for good at the next daily run.}}"
+#~ msgstr "{items, plural, one {# verwijderd item wordt bij de volgende dagelijkse ronde definitief verwijderd.} other {# verwijderde items worden bij de volgende dagelijkse ronde definitief verwijderd.}}"
 
 #: src/components/deletion/DeletionPanels.tsx:114
-msgid "{items, plural, one {# deleted item older than {age} is deleted for good at the next daily run.} other {# deleted items older than {age} are deleted for good at the next daily run.}}"
-msgstr "{items, plural, one {# verwijderd item ouder dan {age} wordt bij de volgende dagelijkse ronde definitief verwijderd.} other {# verwijderde items ouder dan {age} worden bij de volgende dagelijkse ronde definitief verwijderd.}}"
+msgid "{items, plural, one {# deleted item older than {age} can no longer be restored.} other {# deleted items older than {age} can no longer be restored.}}"
+msgstr "{items, plural, one {# verwijderd item ouder dan {age} kan niet meer worden teruggezet.} other {# verwijderde items ouder dan {age} kunnen niet meer worden teruggezet.}}"
+
+#: src/components/deletion/DeletionPanels.tsx:114
+#~ msgid "{items, plural, one {# deleted item older than {age} is deleted for good at the next daily run.} other {# deleted items older than {age} are deleted for good at the next daily run.}}"
+#~ msgstr "{items, plural, one {# verwijderd item ouder dan {age} wordt bij de volgende dagelijkse ronde definitief verwijderd.} other {# verwijderde items ouder dan {age} worden bij de volgende dagelijkse ronde definitief verwijderd.}}"
 
 #: src/components/deletion/DeletedItemsList.tsx:248
 msgid "{name} and everything in it will be deleted for good: {items}."

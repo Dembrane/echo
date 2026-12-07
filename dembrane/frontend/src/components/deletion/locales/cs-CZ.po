@@ -63,12 +63,20 @@ msgid "{deleted, plural, one {# conversation deleted} other {# conversations del
 msgstr "{deleted, plural, one {Smazán # rozhovor} few {Smazány # rozhovory} many {Smazáno # rozhovoru} other {Smazáno # rozhovorů}}"
 
 #: src/components/deletion/DeletionPanels.tsx:106
-msgid "{items, plural, one {# deleted item is deleted for good at the next daily run.} other {# deleted items are deleted for good at the next daily run.}}"
-msgstr "{items, plural, one {# smazaná položka bude trvale odstraněna při příštím denním spuštění.} few {# smazané položky budou trvale odstraněny při příštím denním spuštění.} other {# smazaných položek bude trvale odstraněno při příštím denním spuštění.}}"
+msgid "{items, plural, one {# deleted item can no longer be restored.} other {# deleted items can no longer be restored.}}"
+msgstr "{items, plural, one {# smazanou položku již nelze obnovit.} few {# smazané položky již nelze obnovit.} other {# smazaných položek již nelze obnovit.}}"
+
+#: src/components/deletion/DeletionPanels.tsx:106
+#~ msgid "{items, plural, one {# deleted item is deleted for good at the next daily run.} other {# deleted items are deleted for good at the next daily run.}}"
+#~ msgstr "{items, plural, one {# smazaná položka bude trvale odstraněna při příštím denním spuštění.} few {# smazané položky budou trvale odstraněny při příštím denním spuštění.} other {# smazaných položek bude trvale odstraněno při příštím denním spuštění.}}"
 
 #: src/components/deletion/DeletionPanels.tsx:114
-msgid "{items, plural, one {# deleted item older than {age} is deleted for good at the next daily run.} other {# deleted items older than {age} are deleted for good at the next daily run.}}"
-msgstr "{items, plural, one {# smazaná položka starší než {age} bude trvale odstraněna při příštím denním spuštění.} few {# smazané položky starší než {age} budou trvale odstraněny při příštím denním spuštění.} other {# smazaných položek starších než {age} bude trvale odstraněno při příštím denním spuštění.}}"
+msgid "{items, plural, one {# deleted item older than {age} can no longer be restored.} other {# deleted items older than {age} can no longer be restored.}}"
+msgstr "{items, plural, one {# smazanou položku starší než {age} již nelze obnovit.} few {# smazané položky starší než {age} již nelze obnovit.} other {# smazaných položek starší než {age} již nelze obnovit.}}"
+
+#: src/components/deletion/DeletionPanels.tsx:114
+#~ msgid "{items, plural, one {# deleted item older than {age} is deleted for good at the next daily run.} other {# deleted items older than {age} are deleted for good at the next daily run.}}"
+#~ msgstr "{items, plural, one {# smazaná položka starší než {age} bude trvale odstraněna při příštím denním spuštění.} few {# smazané položky starší než {age} budou trvale odstraněny při příštím denním spuštění.} other {# smazaných položek starších než {age} bude trvale odstraněno při příštím denním spuštění.}}"
 
 #: src/components/deletion/DeletedItemsList.tsx:248
 msgid "{name} and everything in it will be deleted for good: {items}."
