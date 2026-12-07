@@ -6,12 +6,16 @@ import { ModalsProvider } from "@mantine/modals";
 import { IconContext } from "@phosphor-icons/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createRoot } from "react-dom/client";
-import { createMemoryRouter, RouterProvider } from "react-router";
+import { createMemoryRouter, RouterProvider, useParams } from "react-router";
 import { Toaster } from "@/components/common/Toaster";
 import { I18nProvider } from "@/components/layout/I18nProvider";
 import { PortalSectionEditor } from "@/components/project/portal-editor/PortalSectionEditor/PortalSectionEditor";
-import { portalDefaults } from "@/components/project/portal-editor/portalForm";
+import {
+	isSectionKey,
+	portalDefaults,
+} from "@/components/project/portal-editor/portalForm";
 import { buildPreviewMessage } from "@/components/project/portal-editor/preview/buildPreviewMessage";
+import { ADMIN_BASE_URL } from "@/config";
 import { AppPreferencesProvider } from "@/hooks/useAppPreferences";
 import {
 	WorkspaceContext,
@@ -36,7 +40,8 @@ import { cssVariablesResolver, theme } from "@/theme";
 // The participant's recording frame (Talk › Verify), Verify deck and Now paused menu, and
 // the portal editor's Verify and Explore sections (ECHO-1052), outside the app shell, for
 // screenshots and for clicking through with HMR. ?view= picks the state (frame, deck,
-// reminder, editor), ?section= the editor's page (verify, explore), ?modes=
+// reminder, editor), ?section= the editor's page (welcome, privacy, about, explore, verify,
+// finish; verify by default) and ?option= its open option, ?modes=
 // the project's Explore and Verify switches for the frame (both, verify, explore, none),
 // ?card=popcorn opens the deck on a popcorn instead of the summary, and ?lang= the
 // language; the data is seeded here, the spec answers anything else.
@@ -179,20 +184,79 @@ const editorProject = {
 	updated_at: "2026-11-10T09:00:00Z",
 };
 
-// ECHO-1060: the editor's Explore and Verify pages; ?section= picks one, ?option= its option.
-const Editor = () => (
-	<PortalSectionEditor
-		section={params.get("section") === "explore" ? "explore" : "verify"}
-		option={params.get("option") ?? undefined}
-		readOnly={false}
-		tags={[]}
-		project={{ ...editorProject, workspace_id: "w1" } as never}
-		verificationTopics={{
-			available_topics: [...allTopics, custom],
-			selected_topics: ["agreements", "actions"],
-		}}
-	/>
-);
+// ECHO-1060: the editor's pages at their own address, as in the app, so stepping through
+// the options moves the address and the editor follows it. Saves answer here with the
+// saved values, so the page works without the API.
+const Editor = () => {
+	const { section, option } = useParams();
+	if (!isSectionKey(section)) return null;
+	return (
+		<PortalSectionEditor
+			key={section}
+			section={section}
+			option={option}
+			readOnly={false}
+			tags={[]}
+			project={{ ...editorProject, workspace_id: "w1" } as never}
+			verificationTopics={{
+				available_topics: [...allTopics, custom],
+				selected_topics: ["agreements", "actions"],
+			}}
+		/>
+	);
+};
+// The live preview frame takes messages only from the dashboard's origin (ADMIN_BASE_URL,
+// :5173 locally) and answers only to it. Here the harness and the frame share one origin,
+// so the harness carries both ways itself, as the dashboard would: what the frame sends
+// the dashboard arrives here from the frame, and what this page sends the frame arrives
+// from the dashboard. Only on this page; the portal's own checks stay as they are.
+const relayPreview = () => {
+	const dashboard = new URL(ADMIN_BASE_URL).origin;
+	const post = window.postMessage.bind(window);
+	window.postMessage = ((
+		data: unknown,
+		target?: string | WindowPostMessageOptions,
+	) => {
+		const frame = document.querySelector("iframe")?.contentWindow;
+		if (target !== dashboard || !frame) return post(data, target as string);
+		frame.postMessage = ((message: unknown) =>
+			frame.dispatchEvent(
+				new MessageEvent("message", {
+					data: message,
+					origin: dashboard,
+					source: window,
+				}),
+			)) as typeof frame.postMessage;
+		window.dispatchEvent(
+			new MessageEvent("message", {
+				data,
+				origin: window.location.origin,
+				source: frame,
+			}),
+		);
+	}) as typeof window.postMessage;
+};
+
+if (view === "editor") {
+	relayPreview();
+	const fetchApi = window.fetch.bind(window);
+	// A save answers with the saved project; the refetch after it reads the seeded legal basis.
+	window.fetch = (input, init) => {
+		const url = String(input);
+		if (init?.method === "PATCH" && url.includes("/v2/bff/projects/"))
+			return Promise.resolve(
+				Response.json({
+					...editorProject,
+					...JSON.parse(String(init.body ?? "{}")),
+				}),
+			);
+		if (url.includes("/v2/projects/p1/bff"))
+			return Promise.resolve(
+				Response.json(queryClient.getQueryData(["projects", "p1", "legal"])),
+			);
+		return fetchApi(input, init);
+	};
+}
 
 const Reminder = () => (
 	<StopRecordingConfirmationModal
@@ -252,8 +316,7 @@ const element = (() => {
 	// The deck's Talk lens leads back to the recording frame.
 	if (view === "frame" || view === "deck")
 		return <RecordingScreen followUp={followUp} />;
-	if (view === "reminder") return <Reminder />;
-	return <Editor />;
+	return <Reminder />;
 })();
 
 const router = createMemoryRouter(
@@ -266,8 +329,8 @@ const router = createMemoryRouter(
 					<main
 						style={{
 							margin: "0 auto",
-							maxWidth: view === "editor" ? 1100 : 672,
-							padding: view === "editor" ? 24 : "0 16px",
+							maxWidth: 672,
+							padding: "0 16px",
 						}}
 					>
 						{element}
@@ -280,13 +343,23 @@ const router = createMemoryRouter(
 			element: <Deck />,
 			path: "/:language/:projectId/conversation/:conversationId/verify",
 		},
+		{
+			element: (
+				<main style={{ margin: "0 auto", maxWidth: 1280, padding: 24 }}>
+					<Editor />
+				</main>
+			),
+			path: "/:language/w/:workspaceId/projects/:projectId/portal/:section/:option?",
+		},
 		{ element: <div data-testid="harness-landed" />, path: "*" },
 	],
 	{
 		initialEntries: [
-			view === "deck"
-				? `/${lang}/p1/conversation/${PREVIEW_CONVERSATION_ID}/verify`
-				: `/${lang}/p1/conversation/${PREVIEW_CONVERSATION_ID}`,
+			view === "editor"
+				? `/${lang}/w/w1/projects/p1/portal/${params.get("section") ?? "verify"}/${params.get("option") ?? ""}`
+				: view === "deck"
+					? `/${lang}/p1/conversation/${PREVIEW_CONVERSATION_ID}/verify`
+					: `/${lang}/p1/conversation/${PREVIEW_CONVERSATION_ID}`,
 		],
 	},
 );

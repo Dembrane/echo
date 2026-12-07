@@ -5,7 +5,6 @@ import {
 	createContext,
 	type ReactNode,
 	useContext,
-	useEffect,
 	useMemo,
 	useRef,
 	useState,
@@ -18,7 +17,6 @@ import { parseTalkCards } from "@/lib/talkCards";
 import { testId } from "@/lib/testUtils";
 import { TalkSource } from "../components/conversation/audio/ExploreQuestionDeck";
 import type { AudioOutletContext } from "../components/conversation/audio/outletContext";
-import { ParticipantEchoMessages } from "../components/conversation/audio/ParticipantEchoMessages";
 import { StopRecordingConfirmationModal } from "../components/conversation/audio/StopRecordingConfirmationModal";
 import { TalkDock, TalkRate } from "../components/conversation/audio/TalkDock";
 import { DeckCard, type DeckExit, dealOff } from "../components/frame/DeckCard";
@@ -32,7 +30,6 @@ import ParticipantOnboardingCards from "../components/start/ParticipantOnboardin
 import { useCardGestures } from "../components/verify/useCardGestures";
 import { useParticipantProjectById } from "../hooks/useParticipantProjectById";
 import { ParticipantPostConversation } from "../routes/ParticipantPostConversation";
-import { scrollParent } from "./PreviewHighlight";
 
 /** The Explore reply the recording screen shows: the dashboard's example or a tried result. */
 export const ExploreReplyContext = createContext<PreviewResult | null>(null);
@@ -170,8 +167,8 @@ const PreviewFrame = ({
  * The recording screen while recording: the Talk lens, a deck of cards. Card 1 says how to
  * record; the host's own cards follow it (`default_conversation_description`, split on
  * `---`). While recording the deck opens on the host's first card, so an edit to the cards
- * shows at once. `followUp` adds a sample AI follow-up after the host's cards. With ?echo=1
- * an Explore reply follows the card. The frame is drawn here, not by the recorder, which
+ * shows at once. `followUp` adds a sample generated follow-up after the host's cards; with
+ * ?echo=1 the Explore reply is that card, and the deck opens on it. The frame is drawn here, not by the recorder, which
  * would ask for the microphone and start its liveness ping.
  */
 export const RecordingScreen = ({ followUp }: { followUp?: string }) => {
@@ -179,14 +176,19 @@ export const RecordingScreen = ({ followUp }: { followUp?: string }) => {
 	const { conversationId } = useParams();
 	const [searchParams] = useSearchParams();
 	const navigate = useI18nNavigate();
+	// With ?echo=1 (the Explore page) the dashboard's example or tried reply is the
+	// generated card after the host's, and the deck opens on it.
+	const explore = searchParams.get("echo") === "1";
+	const reply = useContext(ExploreReplyContext)?.text;
+	const generated = followUp ?? (explore ? reply : undefined);
 	const cards = [
 		...parseTalkCards(project?.default_conversation_description).map((c) => ({
 			body: c.body,
 			question: c.isQuestion,
 			source: "starter" as const,
 		})),
-		...(followUp
-			? [{ body: followUp, question: true, source: "ai" as const }]
+		...(generated
+			? [{ body: generated, question: true, source: "ai" as const }]
 			: []),
 	];
 	const onWelcome = useContext(OpenOnWelcomeContext);
@@ -199,7 +201,12 @@ export const RecordingScreen = ({ followUp }: { followUp?: string }) => {
 	const slots = cards.length + 1;
 	// Card 1 is index 0; the host's cards follow.
 	const current = Math.min(
-		index ?? (cards.length > 0 && !onWelcome ? 1 : 0),
+		index ??
+			(explore && generated
+				? cards.length
+				: cards.length > 0 && !onWelcome
+					? 1
+					: 0),
 		slots - 1,
 	);
 	const card = current > 0 ? cards[current - 1] : undefined;
@@ -217,7 +224,6 @@ export const RecordingScreen = ({ followUp }: { followUp?: string }) => {
 		onRight: () => toNext("right", card?.question ? "good" : undefined),
 	});
 	if (!project || !projectId) return null;
-	const explore = searchParams.get("echo") === "1";
 	const anonymized = project.anonymize_transcripts ?? false;
 	return (
 		<PreviewFrame lens="talk" paused={paused} setPaused={setPaused}>
@@ -308,7 +314,6 @@ This transcript will be anonymized and your host will not be able to listen to y
 							</Trans>
 						</StageTip>
 					)}
-					{explore && <ExploreReply />}
 				</Stack>
 			</StageScroll>
 			<TalkDock
@@ -341,32 +346,6 @@ This transcript will be anonymized and your host will not be able to listen to y
 				}
 			/>
 		</PreviewFrame>
-	);
-};
-
-/** An Explore reply under the conversation: the dashboard's example or a tried result. */
-const ExploreReply = () => {
-	const text = useContext(ExploreReplyContext)?.text ?? "";
-	const end = useRef<HTMLDivElement>(null);
-	// The reply comes in under the conversation; show it, as the live screen scrolls to it.
-	useEffect(() => {
-		const el = end.current;
-		const box = el ? scrollParent(el) : null;
-		if (box) box.scrollTop = box.scrollHeight;
-	}, []);
-	return (
-		<>
-			<ParticipantEchoMessages
-				echoMessages={[
-					{ content: "", id: "1", role: "user" },
-					{ content: text, id: "2", role: "assistant" },
-				]}
-				isLoading={false}
-				status="ready"
-				error={undefined}
-			/>
-			<div ref={end} />
-		</>
 	);
 };
 

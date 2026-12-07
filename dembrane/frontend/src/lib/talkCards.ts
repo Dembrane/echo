@@ -5,8 +5,9 @@ export interface TalkCard {
 	isQuestion: boolean;
 }
 
-const CARD_SEPARATOR = /\r?\n[ \t]*---[ \t]*\r?\n/;
-const MAX_CARDS = 12;
+// A `---` line between cards; one at the very end marks a single card, so its lines stay together.
+const CARD_SEPARATOR = /\r?\n[ \t]*---[ \t]*(?=\r?\n|$)/;
+export const MAX_TALK_CARDS = 12;
 
 function cleanCardBody(raw: string): string {
 	return raw.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, "").trim();
@@ -22,8 +23,8 @@ function isQuestionText(text: string): boolean {
  *
  * - Explicit `---` separators split the text into custom host cards directly.
  * - Legacy descriptions without `---` fall back cleanly: numbered or bulleted
- *   questions (lines ending in `?`) become individual question cards, and any
- *   non-question prose becomes a single card so existing projects keep all copy.
+ *   questions (lines ending in `?`) become individual question cards, and the prose
+ *   between them becomes cards of its own, in order, so existing projects keep all copy.
  */
 export function parseTalkCards(
 	description: string | null | undefined,
@@ -47,7 +48,7 @@ export function parseTalkCards(
 				id: `host-${cards.length + 1}`,
 				isQuestion: isQuestionText(body),
 			});
-			if (cards.length >= MAX_CARDS) break;
+			if (cards.length >= MAX_TALK_CARDS) break;
 		}
 		return cards;
 	}
@@ -57,22 +58,13 @@ export function parseTalkCards(
 		.map((l) => l.trim())
 		.filter(Boolean);
 
-	const questionLines: string[] = [];
-	const proseLines: string[] = [];
-	for (const line of lines) {
-		const cleaned = cleanCardBody(line);
-		if (cleaned.length >= 8 && isQuestionText(cleaned)) {
-			questionLines.push(cleaned);
-		} else if (cleaned.length > 0) {
-			proseLines.push(line);
-		}
-	}
-
+	// Questions become a card each; the prose around them stays, in order, as cards of
+	// its own, so loading a legacy description into the builder loses no text.
 	const cards: TalkCard[] = [];
 	const seen = new Set<string>();
 	const push = (body: string) => {
 		const key = body.toLowerCase();
-		if (!body || seen.has(key) || cards.length >= MAX_CARDS) return;
+		if (!body || seen.has(key) || cards.length >= MAX_TALK_CARDS) return;
 		seen.add(key);
 		cards.push({
 			body,
@@ -80,12 +72,21 @@ export function parseTalkCards(
 			isQuestion: isQuestionText(body),
 		});
 	};
-
-	if (questionLines.length > 0) {
-		for (const q of questionLines) push(q);
-	} else if (proseLines.length > 0) {
-		push(proseLines.join("\n\n"));
+	let prose: string[] = [];
+	const flushProse = () => {
+		push(prose.join("\n\n"));
+		prose = [];
+	};
+	for (const line of lines) {
+		const cleaned = cleanCardBody(line);
+		if (cleaned.length >= 8 && isQuestionText(cleaned)) {
+			flushProse();
+			push(cleaned);
+		} else if (cleaned.length > 0) {
+			prose.push(line);
+		}
 	}
+	flushProse();
 
 	return cards;
 }
@@ -95,8 +96,7 @@ export function parseTalkCards(
  * standard Markdown `---` separators so no database migration is needed.
  */
 export function serializeTalkCards(bodies: readonly string[]): string {
-	return bodies
-		.map((body) => body.trim())
-		.filter(Boolean)
-		.join("\n\n---\n\n");
+	const kept = bodies.map((body) => body.trim()).filter(Boolean);
+	// One card ends on `---` too, or its lines would be read back as separate cards.
+	return kept.length === 1 ? `${kept[0]}\n\n---` : kept.join("\n\n---\n\n");
 }

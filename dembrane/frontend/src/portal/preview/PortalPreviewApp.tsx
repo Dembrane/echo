@@ -194,7 +194,12 @@ export const PortalPreviewApp = ({ projectId }: { projectId: string }) => {
 				}}
 			>
 				<ExploreReplyContext.Provider value={message.explore}>
-					<OpenOnWelcomeContext.Provider value={message.highlight === "title"}>
+					<OpenOnWelcomeContext.Provider
+						value={
+							message.highlight === "title" ||
+							message.highlight === "instructions"
+						}
+					>
 						<VerifyDeckContext.Provider value={deck}>
 							{/* Keyed: a router provider reads its router's state once. */}
 							<RouterProvider

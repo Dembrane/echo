@@ -512,6 +512,23 @@ msgstr "Bentornato"
 #~ msgid "participant.talk.source.ai"
 #~ msgstr "Approfondimento dell'IA"
 
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/TalkDock.tsx:100
+#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx:220
+#~ msgid "participant.button.verify_prompt.check_receipt"
+#~ msgstr "Controlla il resoconto"
+
+#. js-lingui-explicit-id
+#: src/portal/preview/PreviewScreens.tsx:113
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:638
+#~ msgid "participant.lens.ready"
+#~ msgstr "Pronto"
+
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:68
+#~ msgid "participant.talk.ai_caption"
+#~ msgstr "Suggerito in base a quanto hai detto"
+
 #: src/components/popcorn/PopcornStatus.tsx:49
 msgid " · {heldBack} held back"
 msgstr "· {heldBack} trattenuti"
@@ -3737,8 +3754,8 @@ msgstr "Card"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: current + 1
-#: src/portal/preview/PreviewScreens.tsx:219
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:280
+#: src/portal/preview/PreviewScreens.tsx:244
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:285
 msgid "participant.talk.count"
 msgstr "Scheda {0} di {slots}"
 
@@ -3965,7 +3982,7 @@ msgid "Check failed"
 msgstr "Verifica non riuscita"
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:652
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:645
 msgid "participant.channel.alert.check_mic"
 msgstr "Controlla il microfono"
 
@@ -3977,12 +3994,6 @@ msgstr "Controlla l'accesso al microfono"
 #: src/components/voice/VoiceInputError.tsx:105
 msgid "Check microphone access"
 msgstr "Check microphone access"
-
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/TalkDock.tsx:100
-#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx:220
-msgid "participant.button.verify_prompt.check_receipt"
-msgstr "Controlla il resoconto"
 
 #: src/components/feedback/ReportIssueModal.tsx:137
 msgid "Check the text and images, then try again"
@@ -4461,7 +4472,7 @@ msgid "Connection unhealthy"
 msgstr "Connection unhealthy"
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:668
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:661
 msgid "participant.channel.alert.unstable"
 msgstr "Connessione instabile. La registrazione continua."
 
@@ -5548,6 +5559,12 @@ msgstr ""
 "\n"
 "Note: Focus on strategies that create sustainable competitive advantages, not just incremental improvements."
 
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/TalkDock.tsx:100
+#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx:238
+msgid "participant.talk.did_we_hear_right"
+msgstr "Abbiamo capito bene?"
+
 #: src/routes/invite/AcceptInviteRoute.tsx:610
 msgid "Didn't expect this? You can safely ignore this page."
 msgstr "Non te lo aspettavi? Puoi ignorare questa pagina in tutta sicurezza."
@@ -5603,7 +5620,7 @@ msgstr "Visibile in questa organizzazione"
 
 #. js-lingui-explicit-id
 #: src/portal/components/frame/StageTip.tsx:52
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:673
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:666
 msgid "participant.channel.alert.dismiss"
 msgstr "Chiudi"
 
@@ -6700,7 +6717,7 @@ msgid "Find your place in chat"
 msgstr "Ritrova il tuo posto nella chat"
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:372
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:377
 msgid "participant.explore.finding_next"
 msgstr "Cerco la prossima domanda..."
 
@@ -6720,7 +6737,7 @@ msgid "participant.modal.wrap_up.finish"
 msgstr "Termina"
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:797
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:790
 msgid "participant.button.finish"
 msgstr "Termina"
 
@@ -6978,7 +6995,7 @@ msgid "From the transcript"
 msgstr "Dalla trascrizione"
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:90
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:93
 msgid "participant.talk.source.host"
 msgstr "Dal tuo host"
 
@@ -7080,7 +7097,7 @@ msgid "Generate tensions"
 msgstr "Genera tensioni"
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:79
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:77
 msgid "participant.talk.source.generated"
 msgstr "Generata"
 
@@ -8168,7 +8185,7 @@ msgid "participant.receipt.needs_audio"
 msgstr "Continua a parlare ancora un po'. La prima scheda apparirà automaticamente."
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:358
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:363
 msgid "participant.explore.needs_audio"
 msgstr "Continua a parlare ancora un po'. La prima domanda apparirà automaticamente."
 
@@ -9553,7 +9570,7 @@ msgid "participant.talk.next_question"
 msgstr "Domanda successiva"
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:382
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:387
 msgid "participant.explore.next_in"
 msgstr "Prossima domanda tra {cooldownTime}"
 
@@ -9819,7 +9836,7 @@ msgid "No methodologies yet."
 msgstr "Nessuna metodologia per ora."
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:648
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:641
 msgid "participant.channel.alert.mic_silent"
 msgstr "Nessun suono rilevato dal microfono."
 
@@ -11500,9 +11517,9 @@ msgstr "Inserisci un indirizzo email valido."
 msgid "Please log in to continue."
 msgstr "Accedi per continuare."
 
-#: src/portal/preview/PreviewScreens.tsx:276
-#: src/portal/components/conversation/ConversationMessages.tsx:157
-#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx:189
+#: src/portal/preview/PreviewScreens.tsx:301
+#: src/portal/components/conversation/ConversationMessages.tsx:162
+#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx:207
 msgid ""
 "Please record your response by clicking the \"Record\" button below. You may also choose to respond in text by clicking the text icon.\n"
 "**Please keep this screen lit up**\n"
@@ -11512,9 +11529,9 @@ msgstr ""
 "**Assicurati che lo schermo rimanga acceso**\n"
 "(schermo bloccato = nessuna registrazione)"
 
-#: src/portal/preview/PreviewScreens.tsx:272
-#: src/portal/components/conversation/ConversationMessages.tsx:153
-#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx:185
+#: src/portal/preview/PreviewScreens.tsx:297
+#: src/portal/components/conversation/ConversationMessages.tsx:158
+#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx:203
 msgid ""
 "Please record your response by clicking the \"Record\" button below. You may also choose to respond in text by clicking the text icon.\n"
 "**Please keep this screen lit up**\n"
@@ -11526,11 +11543,11 @@ msgstr ""
 "(schermo bloccato = nessuna registrazione).\n"
 "La trascrizione sarà anonimizzata e l'organizzatore non potrà ascoltare la tua registrazione."
 
-#: src/portal/components/conversation/ConversationMessages.tsx:151
+#: src/portal/components/conversation/ConversationMessages.tsx:156
 msgid "Please type your response in the box below. You may also choose to record your response by clicking the microphone icon."
 msgstr "Scrivi la tua risposta nel riquadro qui sotto. Puoi anche registrarla toccando l'icona del microfono."
 
-#: src/portal/components/conversation/ConversationMessages.tsx:149
+#: src/portal/components/conversation/ConversationMessages.tsx:154
 msgid ""
 "Please type your response in the box below. You may also choose to record your response by clicking the microphone icon.\n"
 "This transcript will be anonymized."
@@ -12106,7 +12123,7 @@ msgid "Questions about how dembrane works, not only about your data."
 msgstr "Domande su come funziona dembrane, non solo sui tuoi dati."
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx:235
+#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx:253
 msgid "participant.explore.load_failed"
 msgstr "Impossibile caricare le domande. La tua registrazione continua."
 
@@ -12295,12 +12312,6 @@ msgstr "Leggo quello che hai scritto…"
 msgid "Ready"
 msgstr "Pronto"
 
-#. js-lingui-explicit-id
-#: src/portal/preview/PreviewScreens.tsx:113
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:638
-msgid "participant.lens.ready"
-msgstr "Pronto"
-
 #: src/components/sharing/LiveButton.tsx:106
 msgid "Ready by"
 msgstr "Pronto alle"
@@ -12382,7 +12393,7 @@ msgstr "Riconnessione in corso"
 
 #. js-lingui-explicit-id
 #: src/portal/components/frame/PortalChannel.tsx:151
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:773
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:766
 msgid "participant.button.record"
 msgstr "Registra"
 
@@ -14700,7 +14711,7 @@ msgstr "Si è verificato un errore che dobbiamo risolvere. Contatta il supporto 
 msgid "Something went wrong while transcribing. Try again."
 msgstr "Si è verificato un errore durante la trascrizione. Riprova."
 
-#: src/portal/components/conversation/ConversationMessages.tsx:131
+#: src/portal/components/conversation/ConversationMessages.tsx:136
 msgid "Something went wrong with the conversation. Please try refreshing the page or contact support if the issue persists"
 msgstr "Si è verificato un problema con la conversazione. Prova ad aggiornare la pagina o contatta l'assistenza se il problema persiste"
 
@@ -15118,6 +15129,11 @@ msgstr "Suggest dynamic suggestions based on your conversation."
 msgid "Suggest key terms"
 msgstr "Suggerisci termini chiave"
 
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:68
+msgid "participant.talk.suggested"
+msgstr "Suggerito"
+
 #: src/features/support/staff/TicketPanes.tsx:804
 msgid "Suggested"
 msgstr "Suggeriti"
@@ -15125,11 +15141,6 @@ msgstr "Suggeriti"
 #: src/features/support/staff/TicketPanes.tsx:1222
 msgid "Suggested from their last page, kept by the customer"
 msgstr "Suggerito dalla sua ultima pagina, confermato dal cliente"
-
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:68
-msgid "participant.talk.ai_caption"
-msgstr "Suggerito in base a quanto hai detto"
 
 #: src/components/project/setup-suggestions/SessionBrief/SessionBrief.tsx:88
 msgid "Suggested key terms"
@@ -15313,7 +15324,7 @@ msgid "participant.receipt.onboarding.left_two_way"
 msgstr "Scorri a sinistra per saltare o escludere."
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:334
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:339
 msgid "participant.explore.swipe_hint"
 msgstr "Scorri a destra se la domanda è valida, a sinistra se non è stata utile."
 
@@ -15335,7 +15346,7 @@ msgstr "Passa alla gestione autonoma"
 msgid "Switch to self-serve billing"
 msgstr "Passa alla fatturazione autonoma"
 
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:780
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:773
 msgid "Switch to text"
 msgstr "Passa al testo"
 
@@ -15424,8 +15435,8 @@ msgid "participant.lens.talk"
 msgstr "Parla"
 
 #. js-lingui-explicit-id
-#: src/portal/preview/PreviewScreens.tsx:287
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:346
+#: src/portal/preview/PreviewScreens.tsx:312
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:351
 msgid "participant.explore.prompt"
 msgstr "Rispondi a voce alta mentre registri."
 
@@ -16742,7 +16753,7 @@ msgstr "Timestamp"
 msgid "Timestamps and duration"
 msgstr "Timestamps and duration"
 
-#: src/portal/components/conversation/ConversationMessages.tsx:123
+#: src/portal/components/conversation/ConversationMessages.tsx:128
 msgid "Tip"
 msgstr "Suggerimento"
 
@@ -17868,8 +17879,8 @@ msgid "Verified artifacts"
 msgstr "Elementi verificati"
 
 #. js-lingui-explicit-id
-#: src/portal/preview/PreviewScreens.tsx:115
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:641
+#: src/portal/preview/PreviewScreens.tsx:111
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:634
 msgid "participant.lens.verify"
 msgstr "Verify"
 
@@ -17941,7 +17952,7 @@ msgstr "Vedi risultati"
 msgid "participant.finish.view_receipt"
 msgstr "Vedi la tua ricevuta"
 
-#: src/portal/components/conversation/ConversationMessages.tsx:215
+#: src/portal/components/conversation/ConversationMessages.tsx:220
 msgid "View your responses"
 msgstr "Visualizza le tue risposte"
 
@@ -18264,9 +18275,9 @@ msgstr "I webhook sono inclusi in un piano a pagamento."
 
 #: src/routes/onboarding/OnboardingRoute.tsx:182
 #: src/routes/auth/Login.tsx:500
-#: src/portal/preview/PreviewScreens.tsx:265
-#: src/portal/components/conversation/ConversationMessages.tsx:115
-#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx:179
+#: src/portal/preview/PreviewScreens.tsx:290
+#: src/portal/components/conversation/ConversationMessages.tsx:120
+#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx:197
 #: src/features/sidebar/views/project/ProjectPortalView.tsx:29
 msgid "Welcome"
 msgstr "Benvenuto"
@@ -18879,7 +18890,7 @@ msgid "You are not in an organisation yet."
 msgstr "Non fai ancora parte di un'organizzazione."
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:663
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:656
 msgid "participant.channel.alert.offline"
 msgstr "Sei offline. Continuiamo a registrare e invieremo tutto non appena sarai di nuovo online."
 
@@ -19062,7 +19073,7 @@ msgstr "Hai bisogno di un invito da parte di un collega"
 msgid "You need support access to this workspace to open it."
 msgstr "Ti serve l'accesso di supporto a questo spazio di lavoro per aprirlo."
 
-#: src/portal/components/conversation/ConversationMessages.tsx:122
+#: src/portal/components/conversation/ConversationMessages.tsx:127
 msgid "You seem to be offline, please check your internet connection"
 msgstr "Sembra che tu sia offline, controlla la connessione a internet"
 
@@ -19484,7 +19495,7 @@ msgstr "La tua risposta è stata registrata."
 msgid "Your response has been recorded. You may now close this tab. You may also share the QR code so others can contribute, or record another conversation."
 msgstr "La tua risposta è stata registrata. Ora puoi chiudere questa scheda. Puoi anche condividere il codice QR così che altri possano contribuire, o registrare un'altra conversazione."
 
-#: src/portal/components/conversation/ConversationMessages.tsx:224
+#: src/portal/components/conversation/ConversationMessages.tsx:229
 msgid "Your responses"
 msgstr "Le tue risposte"
 

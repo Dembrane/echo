@@ -28,7 +28,7 @@ export const sectionDescription = (section: SectionKey): string => {
 		case "about":
 			return t`What the start screen asks, and how conversations get their titles.`;
 		case "explore":
-			return t`A question from dembrane, when a group asks for one, to go deeper.`;
+			return t`Generated follow-up questions that appear after your own cards, shaped by what the group just said.`;
 		case "verify":
 			return t`A short draft participants check and approve before they finish.`;
 		case "finish":

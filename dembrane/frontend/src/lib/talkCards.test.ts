@@ -34,8 +34,13 @@ describe("talkCards", () => {
 			"2. What gets lost in workshops?",
 		].join("\n\n");
 		expect(parseTalkCards(legacy)).toEqual([
-			{ body: "What is hard to hear today?", id: "host-1", isQuestion: true },
-			{ body: "What gets lost in workshops?", id: "host-2", isQuestion: true },
+			{
+				body: "Share your honest experience.",
+				id: "host-1",
+				isQuestion: false,
+			},
+			{ body: "What is hard to hear today?", id: "host-2", isQuestion: true },
+			{ body: "What gets lost in workshops?", id: "host-3", isQuestion: true },
 		]);
 	});
 
@@ -59,5 +64,25 @@ describe("talkCards", () => {
 			"First question?\n\n---\n\nSecond prompt for the room.",
 		);
 		expect(parseTalkCards(serialized)).toHaveLength(2);
+	});
+
+	it("keeps a single card's lines together after a round trip", () => {
+		const one = "Think of a place you love.\nWhat makes it special?";
+		expect(serializeTalkCards([one])).toBe(`${one}\n\n---`);
+		expect(parseTalkCards(serializeTalkCards([one]))).toEqual([
+			{ body: one, id: "host-1", isQuestion: true },
+		]);
+	});
+
+	it("is stable through parse, serialize and parse again", () => {
+		for (const description of [
+			"Intro for the table.\n\n1. First question here?\n\nSome closing words.",
+			"Only prose here.",
+			"A?\n\n---\n\nSecond card, a prompt.",
+		]) {
+			const once = parseTalkCards(description);
+			const again = parseTalkCards(serializeTalkCards(once.map((c) => c.body)));
+			expect(again).toEqual(once);
+		}
 	});
 });

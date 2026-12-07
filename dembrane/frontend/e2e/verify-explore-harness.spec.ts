@@ -157,27 +157,74 @@ for (const lang of ["en-US", "nl-NL"]) {
 		const errors: string[] = [];
 		page.on("pageerror", (e) => errors.push(e.message));
 		await page.setViewportSize({ height: 900, width: 1280 });
+		// The bare address opens the Verify page.
 		await open(page, "editor", lang);
-		const cross = page.getByTestId("portal-editor-cross-pollination-switch");
-		await expect(cross).toBeAttached();
+		await expect(page.getByTestId("portal-editor-page-verify")).toBeVisible();
+		// The stepper shows one option at a time, so each check opens its own.
+		await open(page, "editor&section=explore&option=enabled", lang);
+		const explore = page.getByTestId("portal-editor-go-deeper-switch");
+		await expect(explore).toBeAttached();
+		await open(page, "editor&section=explore&option=other-conversations", lang);
+		await expect(
+			page.getByTestId("portal-editor-cross-pollination-switch"),
+		).toBeAttached();
+		// The phone opens the Talk deck on the generated follow-up card.
+		const phone = page.frameLocator("iframe");
+		const generated = phone.locator(
+			'[data-testid="portal-conversation-description"][data-source="ai"]',
+		);
+		await expect(generated).toBeVisible();
+		await expect(
+			generated.getByText(nl ? "Gegenereerd" : "Generated"),
+		).toBeVisible();
+		await open(page, "editor&section=verify&option=topics", lang);
 		await expect(
 			page.getByTestId("portal-editor-verify-topic-heard"),
 		).toBeAttached();
 		await expect(
 			page.getByTestId("portal-editor-ask-email-checkbox"),
 		).toHaveCount(0);
-		const explore = page.getByTestId("portal-editor-go-deeper-switch");
-		await explore.scrollIntoViewIfNeeded();
 		if (shots) {
 			const section = page.locator("form").first();
 			await section.screenshot({ path: `${shots}/editor-${lang}-full.png` });
-			await page
-				.getByTestId("portal-editor-go-deeper-switch")
-				.locator(
-					"xpath=ancestor::div[contains(@class,'mantine-Stack-root')][2]",
-				)
-				.screenshot({ path: `${shots}/editor-${lang}-explore-verify.png` });
 		}
+		expect(errors).toEqual([]);
+	});
+
+	test(`portal editor Talk cards at 1280px, ${lang}`, async ({ page }) => {
+		const errors: string[] = [];
+		page.on("pageerror", (e) => errors.push(e.message));
+		await page.setViewportSize({ height: 900, width: 1280 });
+		await open(page, "editor&section=welcome&option=description", lang);
+		const input = (i: number) =>
+			page.getByTestId(`portal-editor-talk-card-input-${i}`);
+		const question = page
+			.frameLocator("iframe")
+			.getByTestId("portal-talk-question");
+		await expect(input(2)).toBeVisible();
+		// The phone shows the host's first card, Card 2, and follows each edit.
+		await expect(question).toHaveText(await input(0).inputValue());
+		await input(0).fill("Think of a place you love");
+		await expect(
+			page.getByTestId("portal-editor-talk-card-tip-0"),
+		).toBeVisible();
+		await expect(question).toHaveText("Think of a place you love");
+		await input(0).fill("Which place do you love?");
+		await expect(page.getByTestId("portal-editor-talk-card-tip-0")).toHaveCount(
+			0,
+		);
+		// Move it down: the next card is now first on the phone.
+		const second = await input(1).inputValue();
+		await page.getByTestId("portal-editor-talk-card-down-0").click();
+		await expect(input(0)).toHaveValue(second);
+		await expect(question).toHaveText(second);
+		await page.getByTestId("portal-editor-talk-card-up-1").click();
+		await expect(question).toHaveText("Which place do you love?");
+		// Add a card, then remove it again.
+		await page.getByTestId("portal-editor-talk-card-add").click();
+		await expect(input(3)).toBeVisible();
+		await page.getByTestId("portal-editor-talk-card-remove-3").click();
+		await expect(input(3)).toHaveCount(0);
 		expect(errors).toEqual([]);
 	});
 }
