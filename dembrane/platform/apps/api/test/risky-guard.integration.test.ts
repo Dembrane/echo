@@ -7,6 +7,9 @@ import {
   setDefaultTimeout,
   test,
 } from "bun:test";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { Access, DrizzleAccessStore, DrizzleStaffAudit } from "@dembrane/access";
 import { accountRoutes } from "@dembrane/account";
 import { mintStaffKey } from "@dembrane/accounts";
@@ -18,7 +21,8 @@ import { destructionRoutes } from "@dembrane/destruction";
 import { MemoryMailer } from "@dembrane/mail";
 import { createLogger } from "@dembrane/observability";
 import { MemoryRateCounter, RateLimiter } from "@dembrane/ratelimit";
-import { staffRoutes } from "@dembrane/staff";
+import { privacyRoutes, staffRoutes } from "@dembrane/staff";
+import { FilesystemStorage } from "@dembrane/storage";
 import { MemoryJobSink, stopRequiringSignIn, tellOwnersOf, tenancyRoutes } from "@dembrane/tenancy";
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
@@ -73,6 +77,8 @@ run("the guard on risky actions", () => {
   const support = { id: newId(), email: "support@dembrane.example" };
   let supportCookie = "";
   let supportKey = "";
+  /** Sam's key, which opens tickets and has nothing to do with data subject requests. */
+  let samKey = "";
   /** The signed-in dashboard's cookie, and the same session as a bearer token. */
   let cookie = "";
   let token = "";
@@ -158,6 +164,22 @@ run("the guard on risky actions", () => {
         logger,
         config: { http: { dashboardUrl: DASHBOARD } },
         signIn: { stopRequiring: (org, now) => stopRequiringSignIn(db, jobs, org, now) },
+      }),
+    );
+    const files = new FilesystemStorage(
+      mkdtempSync(join(tmpdir(), "risky-guard-")),
+      "http://files.test",
+    );
+    app.route(
+      "/",
+      privacyRoutes({
+        db,
+        staffAudit: new DrizzleStaffAudit(db),
+        files,
+        audio: files,
+        audioKeyOf: (path) => path,
+        logger,
+        config: { http: { dashboardUrl: DASHBOARD } },
       }),
     );
     app.route(
@@ -252,6 +274,11 @@ run("the guard on risky actions", () => {
     expect(token).toBeTruthy();
     supportCookie = (await logIn(support.email)).jar;
     supportKey = (await mintStaffKey(db, support.email, "guard-test")).key;
+    samKey = (
+      await mintStaffKey(db, support.email, "guard-test-sam", {
+        scope: ["staff:accounts", "staff:support_open"],
+      })
+    ).key;
   });
 
   afterAll(async () => {
@@ -635,6 +662,62 @@ run("the guard on risky actions", () => {
     const [audited] = await sql`select count(*)::int as n from staff_audit_event
       where action = 'org.sign_in.stop_requiring'`;
     expect(audited?.n).toBeGreaterThan(0);
+  });
+
+  test("support erases a person only at the dashboard, signed in anew, address typed", async () => {
+    const person = { id: newId(), appUserId: newId(), email: "o'neil@leaver.example" };
+    await database.db.insert(schema.directus_users).values({
+      id: person.id,
+      email: person.email,
+      status: "active",
+      provider: "default",
+    });
+    await database.db
+      .insert(schema.auth_user)
+      .values({ id: person.id, email: person.email, name: "O'Neil", emailVerified: true });
+    await database.db
+      .insert(schema.app_user)
+      .values({ id: person.appUserId, directus_user_id: person.id, email: person.email });
+    const path = "/api/v2/admin/people/erase";
+    const there = async () =>
+      (await sql`select 1 from auth_user where id = ${person.id}`).length === 1;
+    const audited = async () =>
+      (
+        await sql`select count(*)::int as n from staff_audit_event
+          where action = 'person.erase' and target_id = ${person.id}`
+      )[0]?.n;
+    const body = { email: person.email, dry_run: false, confirm_email: person.email };
+    // A key still reads the plan, and carries none of it out.
+    const bearer = { authorization: `Bearer ${supportKey}` };
+    expect((await send("POST", path, { email: person.email }, bearer)).status).toBe(200);
+    for (const headers of [bearer, { ...bearer, ...asSupport() }]) {
+      const res = await send("POST", path, body, headers);
+      expect([res.status, res.body.code]).toEqual([403, "auth.browser_only"]);
+    }
+    const sam = await send("POST", path, body, { authorization: `Bearer ${samKey}` });
+    expect([sam.status, sam.body.code]).toEqual([403, "access.staff_only"]);
+    const elsewhere = { ...asSupport(), origin: "https://elsewhere.example" };
+    expect((await send("POST", path, body, elsewhere)).status).toBe(403);
+    await age(11);
+    expect((await send("POST", path, body, asSupport())).body.code).toBe("auth.sign_in_again");
+    await age(9);
+    for (const confirm_email of [undefined, "", `${person.email}x`, "oneil@leaver.example"])
+      expect((await send("POST", path, { ...body, confirm_email }, asSupport())).body.code).toBe(
+        "privacy.confirm_email_mismatch",
+      );
+    // The other guards' field is not the address typed here.
+    const other = { email: person.email, dry_run: false, confirm: person.email };
+    expect((await send("POST", path, other, asSupport())).body.code).toBe(
+      "privacy.confirm_email_mismatch",
+    );
+    expect(await there()).toBe(true);
+    expect(await audited()).toBe(0);
+
+    // As a phone types it: spaces around, a capital, a curled apostrophe.
+    const typed = { ...body, confirm_email: "  O\u2019Neil@leaver.example " };
+    expect((await send("POST", path, typed, asSupport())).status).toBe(200);
+    expect(await there()).toBe(false);
+    expect(await audited()).toBe(1);
   });
 
   test("support ends an audit hold, or brings it closer, under the same guard", async () => {

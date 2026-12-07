@@ -119,7 +119,7 @@ export function signedInRecently(
 }
 
 /** Called by a service once it knows the request is risky, with the name it acts on. */
-export type RiskGuard = (word: string, as?: "domain") => void;
+export type RiskGuard = (word: string, as?: "domain" | "address") => void;
 
 /** What the person types to confirm a change to an organisation: its name as pages show it. */
 export const typedName = (org: { id: string; name: string | null }) => org.name?.trim() || org.id;
@@ -133,13 +133,25 @@ const straightQuotes = (text: string) => text.replace(/[‘’]/g, "'").replace(
  * A bearer header is refused whatever else came with it, because sign-in reads it before the
  * cookie.
  */
-export async function riskGuard(c: Ctx, dashboardUrl: string): Promise<RiskGuard> {
+export async function riskGuard(
+  c: Ctx,
+  dashboardUrl: string,
+  confirmation: {
+    field: "confirm" | "confirm_email";
+    mismatch: "request.confirmation_mismatch" | "privacy.confirm_email_mismatch";
+  } = {
+    field: "confirm",
+    mismatch: "request.confirmation_mismatch",
+  },
+): Promise<RiskGuard> {
   // The body may be absent: the same request is a one-step change when it risks nothing. A
   // DELETE never carries the confirmation, because not every proxy passes its body on.
-  const body = (c.req.method === "DELETE" ? null : await c.req.json().catch(() => null)) as {
-    confirm?: unknown;
-  } | null;
-  const typed = typeof body?.confirm === "string" ? body.confirm.trim() : null;
+  const body = (c.req.method === "DELETE" ? null : await c.req.json().catch(() => null)) as Record<
+    string,
+    unknown
+  > | null;
+  const sent = body?.[confirmation.field];
+  const typed = typeof sent === "string" ? sent.trim() : null;
   return (word, as) => {
     const who = requireUser(c);
     if (who.staffPolicies || /^bearer\s/i.test(c.req.header("authorization") ?? ""))
@@ -147,10 +159,10 @@ export async function riskGuard(c: Ctx, dashboardUrl: string): Promise<RiskGuard
     requireOrigin(c, dashboardUrl);
     const session = c.get("session");
     if (!session || !signedInRecently(session)) throw new ForbiddenError("auth.sign_in_again");
-    // A domain means the same however it is cased; a name is what was written.
-    const fold = (text: string) => (as === "domain" ? text.toLowerCase() : straightQuotes(text));
+    // A domain or an address means the same however it is cased; a name is what was written.
+    const fold = (text: string) => (as ? straightQuotes(text).toLowerCase() : straightQuotes(text));
     if (typed === null || fold(typed) !== fold(word.trim()))
-      throw new BadRequestError("request.confirmation_mismatch");
+      throw new BadRequestError(confirmation.mismatch);
   };
 }
 

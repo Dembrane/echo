@@ -11,7 +11,8 @@ export const KEY_AGENT = "staff-api-key:";
 /**
  * What a key may do when minted without a scope: the operational skills (customer
  * accounts, data subject requests, demos, announcements). Never support sessions,
- * billing, tiers or staff grants: a leaked key must not open customer data.
+ * billing, tiers or staff grants: a leaked key must not open customer data. Nor does any
+ * key erase a person; it can only plan that.
  */
 export const KEY_DEFAULT_SCOPE: readonly StaffPolicy[] = [
   "staff:accounts",
