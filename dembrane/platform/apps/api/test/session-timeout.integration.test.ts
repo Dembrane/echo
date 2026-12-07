@@ -540,6 +540,43 @@ run("session time-outs", () => {
     }
   });
 
+  test("a host upload into a held project after a time-out says to sign in again", async () => {
+    const who = await person({ idle: 15 });
+    const workspaceId = newId();
+    const projectId = newId();
+    const billingId = newId();
+    await database.db
+      .insert(schema.billing_account)
+      .values({ id: billingId, org_id: who.orgId, tier: "free" });
+    await database.db.insert(schema.workspace).values({
+      id: workspaceId,
+      name: "Default",
+      org_id: who.orgId,
+      billing_account_id: billingId,
+    });
+    await database.db.insert(schema.project).values({
+      id: projectId,
+      name: "Held",
+      workspace_id: workspaceId,
+      is_conversation_allowed: true,
+      is_share_gate_pending: true,
+    });
+    const { token, headers } = await signIn(who.email);
+    await age(token, { lastActiveAt: ago(16) });
+    const upload = () =>
+      request(`/api/participant/projects/${projectId}/conversations/initiate`, {
+        method: "POST",
+        headers: { ...headers, "content-type": "application/json" },
+        body: JSON.stringify({ name: "evening.mp3", pin: "", source: "DASHBOARD_UPLOAD" }),
+      });
+    // The request that meets the ended session, and the one after it.
+    for (const res of [await upload(), await upload()]) {
+      expect(res.status).toBe(401);
+      expect(((await res.json()) as Refusal).code).toBe("auth.session_expired");
+    }
+    expect(await sessionRow(token)).toBeUndefined();
+  });
+
   test("an admin sets the limits and they apply on the next request", async () => {
     const who = await person(null, "admin");
     const { token, headers } = await signIn(who.email);

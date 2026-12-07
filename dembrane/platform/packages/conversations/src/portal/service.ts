@@ -1,5 +1,5 @@
 import type { Principal } from "@dembrane/access";
-import { ForbiddenError, NotFoundError, newId } from "@dembrane/core";
+import { ForbiddenError, NotFoundError, newId, UnauthenticatedError } from "@dembrane/core";
 import { schema } from "@dembrane/db";
 import { directusTime } from "@dembrane/http";
 import { pydanticIso } from "@dembrane/legacy-shape";
@@ -121,6 +121,10 @@ export async function initiate(d: PortalDeps, projectId: string, input: Initiate
   if (isHostUpload) {
     if (project.is_conversation_allowed !== true) throw new ForbiddenError("conversation.not_open");
   } else if (!admitsParticipants(project)) {
+    // Only the dashboard sends an upload, so nobody signed in means a host whose session ran
+    // out; this route goes on signed out after a time-out, so it has to say so itself.
+    if (input.source === UPLOAD_SOURCE && !input.principal)
+      throw new UnauthenticatedError("auth.session_expired");
     throw new ForbiddenError("conversation.not_open");
   }
   // Anything but typed text may record, so it is a start; typed text only needs AI.
