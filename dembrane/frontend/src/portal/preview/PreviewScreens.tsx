@@ -19,7 +19,7 @@ import { testId } from "@/lib/testUtils";
 import type { AudioOutletContext } from "../components/conversation/audio/outletContext";
 import { ParticipantEchoMessages } from "../components/conversation/audio/ParticipantEchoMessages";
 import { StopRecordingConfirmationModal } from "../components/conversation/audio/StopRecordingConfirmationModal";
-import { TalkDock } from "../components/conversation/audio/TalkDock";
+import { TalkDock, TalkRate } from "../components/conversation/audio/TalkDock";
 import SystemMessage from "../components/conversation/SystemMessage";
 import { DeckCard } from "../components/frame/DeckCard";
 import { DeckRail } from "../components/frame/DeckRail";
@@ -177,6 +177,8 @@ export const RecordingScreen = () => {
 	const onWelcome = useContext(OpenOnWelcomeContext);
 	const [index, setIndex] = useState<number | null>(null);
 	const [paused, setPaused] = useState(false);
+	// Back brings the last card in from the left; every other move lifts the next one.
+	const [enter, setEnter] = useState<"next" | "prev">("next");
 	if (!project || !projectId) return null;
 	const explore = searchParams.get("echo") === "1";
 	const slots = cards.length + 1;
@@ -187,7 +189,10 @@ export const RecordingScreen = () => {
 	);
 	const card = current > 0 ? cards[current - 1] : undefined;
 	const anonymized = project.anonymize_transcripts ?? false;
-	const toNext = () => setIndex(Math.min(current + 1, slots - 1));
+	const toNext = () => {
+		setEnter("next");
+		setIndex(Math.min(current + 1, slots - 1));
+	};
 	return (
 		<PreviewFrame lens="talk" paused={paused} setPaused={setPaused}>
 			{slots > 1 && (
@@ -210,7 +215,14 @@ export const RecordingScreen = () => {
 			<StageScroll>
 				<Stack gap="md">
 					<DeckCard
+						key={current}
 						hasNext={current < slots - 1}
+						enter={enter}
+						footer={
+							card?.isQuestion && (
+								<TalkRate name="portal-talk" onRate={toNext} />
+							)
+						}
 						{...testId("portal-conversation-description")}
 					>
 						{card ? (
@@ -281,9 +293,13 @@ This transcript will be anonymized and your host will not be able to listen to y
 			</StageScroll>
 			<TalkDock
 				name="portal-talk"
-				onRate={card?.isQuestion ? toNext : undefined}
 				onBack={
-					current > 0 ? () => setIndex(current - 1) : () => setPaused(true)
+					current > 0
+						? () => {
+								setEnter("prev");
+								setIndex(current - 1);
+							}
+						: () => setPaused(true)
 				}
 				next={
 					current >= slots - 1

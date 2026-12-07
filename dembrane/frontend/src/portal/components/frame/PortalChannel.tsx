@@ -85,7 +85,7 @@ export const PortalChannel = ({
 			gap="sm"
 			wrap="nowrap"
 			align="center"
-			className="h-14 flex-none border-b py-2 pr-0 pl-4"
+			className="h-14 flex-none border-b py-2 pr-1 pl-4"
 			style={{ borderColor: "var(--app-rule-color)" }}
 			data-portal-channel
 			data-state={state}

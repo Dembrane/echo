@@ -13,7 +13,7 @@ import { DeckRail } from "../../frame/DeckRail";
 import { StageScroll } from "../../frame/PortalFrame";
 import { EchoErrorAlert } from "./EchoErrorAlert";
 import classes from "./ExploreQuestionDeck.module.css";
-import { TalkDock } from "./TalkDock";
+import { TalkDock, TalkRate } from "./TalkDock";
 
 /** Sideways travel that rates the card on release. */
 const SWIPE_PX = 72;
@@ -156,6 +156,12 @@ export const ExploreQuestionDeck = ({
 		});
 	};
 
+	// The card shown last: a lower index came back with Back.
+	const shown = useRef(current);
+	useEffect(() => {
+		shown.current = current;
+	}, [current]);
+
 	const [drag, setDrag] = useState<{
 		id: number;
 		x: number;
@@ -213,6 +219,13 @@ export const ExploreQuestionDeck = ({
 						<DeckCard
 							key={card.id}
 							hasNext={current < slots - 1}
+							enter={current < shown.current ? "prev" : "next"}
+							footer={
+								isRecording &&
+								card.question && (
+									<TalkRate name="portal-explore" onRate={rate} />
+								)
+							}
 							className={classes.card}
 							data-intent={intent}
 							data-dragging={drag ? "" : undefined}
@@ -360,13 +373,12 @@ export const ExploreQuestionDeck = ({
 						</DeckCard>
 					)}
 					{error && <EchoErrorAlert error={error} />}
+					{isRecording && aiUnavailable && <AiUnavailableText />}
 				</Stack>
 			</StageScroll>
 			{isRecording && (
 				<TalkDock
 					name="portal-explore"
-					notice={aiUnavailable && <AiUnavailableText />}
-					onRate={card?.question ? rate : undefined}
 					onBack={
 						current > 0
 							? () => onPosition({ ...position, index: current - 1 })

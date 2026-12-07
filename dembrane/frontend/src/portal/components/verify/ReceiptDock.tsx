@@ -7,23 +7,19 @@ import {
 	PencilSimpleIcon,
 } from "@phosphor-icons/react";
 import { testId } from "@/lib/testUtils";
-import { Dock, StageControls } from "../frame/PortalFrame";
+import { Dock } from "../frame/PortalFrame";
 import classes from "./ReceiptDock.module.css";
 
 /**
- * A card's buttons, every one with its word. On the stage, what to do with the card: Rewrite
- * this (from what was said out loud), Edit (type it), and Skip or Leave out (swipe left).
- * In the Dock, Back to the last card on the left and Looks right or Keep (swipe right) on
- * the right.
+ * A card's own buttons, in its footer, every one with its word: Rewrite this (from what was
+ * said out loud), Edit (type it), and Skip or Leave out (swipe left).
  */
-export const DecideDock = ({
+export const CardActions = ({
 	popcorn,
 	canRevise,
 	onLeft,
 	onRevise,
 	onEdit,
-	onRight,
-	onBack,
 }: {
 	popcorn: boolean;
 	/** False while the recording is paused; Edit still works. */
@@ -31,76 +27,78 @@ export const DecideDock = ({
 	onLeft: () => void;
 	onRevise: () => void;
 	onEdit: () => void;
+}) => (
+	<Group wrap="wrap" gap="xs" className={classes.row}>
+		<Button
+			variant="outline"
+			size="md"
+			className={classes.grow}
+			leftSection={<MicrophoneIcon size={20} weight="light" aria-hidden />}
+			onClick={onRevise}
+			disabled={!canRevise}
+			{...testId("portal-receipt-revise-button")}
+		>
+			<Trans id="participant.receipt.action.rewrite">Rewrite this</Trans>
+		</Button>
+		<Button
+			variant="outline"
+			size="md"
+			className={classes.grow}
+			leftSection={<PencilSimpleIcon size={20} weight="light" aria-hidden />}
+			onClick={onEdit}
+			{...testId("portal-receipt-edit-button")}
+		>
+			{t`Edit`}
+		</Button>
+		<Button
+			variant="outline"
+			size="md"
+			className={classes.grow}
+			onClick={onLeft}
+			{...testId(
+				popcorn
+					? "portal-receipt-leave-out-button"
+					: "portal-receipt-skip-button",
+			)}
+		>
+			{popcorn ? (
+				<Trans id="participant.receipt.action.leave_out">Leave out</Trans>
+			) : (
+				<Trans id="participant.receipt.action.skip">Skip</Trans>
+			)}
+		</Button>
+	</Group>
+);
+
+/** A card's Dock: Back to the last card on the left, Looks right or Keep (swipe right) on the right. */
+export const DecideDock = ({
+	popcorn,
+	onRight,
+	onBack,
+}: {
+	popcorn: boolean;
 	onRight: () => void;
 	/** Undoes the last step: the last decision, or else coming to Verify. */
 	onBack?: () => void;
 }) => (
-	<>
-		<StageControls>
-			<Group wrap="wrap" gap="xs" className={classes.row}>
-				<Button
-					variant="outline"
-					size="md"
-					className={classes.grow}
-					leftSection={<MicrophoneIcon size={20} weight="light" aria-hidden />}
-					onClick={onRevise}
-					disabled={!canRevise}
-					{...testId("portal-receipt-revise-button")}
-				>
-					<Trans id="participant.receipt.action.rewrite">Rewrite this</Trans>
-				</Button>
-				<Button
-					variant="outline"
-					size="md"
-					className={classes.grow}
-					leftSection={
-						<PencilSimpleIcon size={20} weight="light" aria-hidden />
-					}
-					onClick={onEdit}
-					{...testId("portal-receipt-edit-button")}
-				>
-					{t`Edit`}
-				</Button>
-				<Button
-					variant="outline"
-					size="md"
-					className={classes.grow}
-					onClick={onLeft}
-					{...testId(
-						popcorn
-							? "portal-receipt-leave-out-button"
-							: "portal-receipt-skip-button",
-					)}
-				>
-					{popcorn ? (
-						<Trans id="participant.receipt.action.leave_out">Leave out</Trans>
-					) : (
-						<Trans id="participant.receipt.action.skip">Skip</Trans>
-					)}
-				</Button>
-			</Group>
-		</StageControls>
-		<Dock>
-			<Group data-steps wrap="wrap" gap="xs" className={classes.row}>
-				<BackButton onBack={onBack} />
-				<Button
-					variant="filled"
-					size="md"
-					rightSection={<ArrowRightIcon size={16} weight="light" />}
-					onClick={onRight}
-					{...testId("portal-receipt-approve-button")}
-				>
-					{popcorn ? (
-						<Trans id="participant.receipt.action.keep">Keep</Trans>
-					) : (
-						<Trans id="participant.receipt.action.looks_right">
-							Looks right
-						</Trans>
-					)}
-				</Button>
-			</Group>
-		</Dock>
-	</>
+	<Dock>
+		<Group data-steps wrap="wrap" gap="xs" className={classes.row}>
+			<BackButton onBack={onBack} />
+			<Button
+				variant="filled"
+				size="md"
+				rightSection={<ArrowRightIcon size={16} weight="light" />}
+				onClick={onRight}
+				{...testId("portal-receipt-approve-button")}
+			>
+				{popcorn ? (
+					<Trans id="participant.receipt.action.keep">Keep</Trans>
+				) : (
+					<Trans id="participant.receipt.action.looks_right">Looks right</Trans>
+				)}
+			</Button>
+		</Group>
+	</Dock>
 );
 
 /** Back in the Dock: undoes the last step. */

@@ -164,8 +164,8 @@ for (const lang of ["en-US", "nl-NL"]) {
 	});
 }
 
-// A card's buttons: Rewrite this, Edit and Skip or Leave out on the stage, above the Dock's
-// rule; Back and Looks right or Keep in the Dock. Rewrite this and Edit share a line, as do
+// A card's buttons: Rewrite this, Edit and Skip or Leave out in the card's footer, above the
+// Dock's rule; Back and Looks right or Keep in the Dock. Rewrite this and Edit share a line, as do
 // Back and the pill, with no label cut off, on a phone in the languages with the longest
 // words.
 for (const lang of ["en-US", "nl-NL", "de-DE"]) {
@@ -177,6 +177,18 @@ for (const lang of ["en-US", "nl-NL", "de-DE"]) {
 				page.getByTestId("portal-receipt-card-summary"),
 			).toBeVisible();
 			const row = async (left: string, card: string) => {
+				// Measure once the card has come in: its entrance moves every button.
+				await page.evaluate(() =>
+					Promise.allSettled(
+						document
+							.getAnimations()
+							.filter(
+								(a) =>
+									a.effect?.getTiming().iterations !== Number.POSITIVE_INFINITY,
+							)
+							.map((a) => a.finished),
+					),
+				);
 				for (const ids of [
 					["portal-receipt-revise-button", "portal-receipt-edit-button"],
 					["portal-receipt-undo-button", "portal-receipt-approve-button"],
@@ -198,7 +210,7 @@ for (const lang of ["en-US", "nl-NL", "de-DE"]) {
 					}
 					expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(2);
 				}
-				const stage = await page.locator("[data-stage-controls]").boundingBox();
+				const stage = await page.locator("[data-card-footer]").boundingBox();
 				const dock = await page.locator("[data-portal-dock]").boundingBox();
 				expect((stage?.y ?? 0) + (stage?.height ?? 0)).toBeLessThanOrEqual(
 					dock?.y ?? 0,

@@ -350,8 +350,8 @@ const LeftOut = ({ items }: { items: string[] }) => (
 
 /**
  * One card on the deck's stage: the open card, its inline editor while a draft is open,
- * and the swipes left and right. The actions themselves are in the Dock (ReceiptDock.tsx);
- * the swipes call the same handlers.
+ * and the swipes left and right. Its buttons (ReceiptDock.tsx) sit in its footer and the
+ * Dock; the swipes call the same handlers.
  */
 export const ReceiptCard = ({
 	item,
@@ -361,6 +361,8 @@ export const ReceiptCard = ({
 	canRevise,
 	reviseHint,
 	demo,
+	enter,
+	footer,
 	moves,
 }: {
 	item: ReceiptItemView;
@@ -374,6 +376,10 @@ export const ReceiptCard = ({
 	reviseHint: boolean;
 	/** Play the swipe demo once. */
 	demo: boolean;
+	/** How the card comes in: lifted off the stack, or back from the left after Back. */
+	enter: "next" | "prev";
+	/** The card's own buttons; hidden while editing. */
+	footer?: ReactNode;
 	moves: CardMoves;
 }) => {
 	const ref = useRef<HTMLDivElement>(null);
@@ -423,6 +429,9 @@ export const ReceiptCard = ({
 				ref={ref}
 				// A summary screen always follows the last card.
 				hasNext
+				// The swipe demo plays in place of the entrance.
+				enter={demo ? undefined : enter}
+				footer={editing ? undefined : footer}
 				className={clsx(classes.card, demo && classes.demo)}
 				style={{
 					// The stage scrolls; only a sideways drag is the card's.

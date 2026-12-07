@@ -59,6 +59,7 @@ import {
 	reviseChangedNothing,
 } from "./ReceiptCard";
 import {
+	CardActions,
 	DecideDock,
 	EditDock,
 	ExplainerDock,
@@ -446,6 +447,11 @@ export const ReceiptDeck = () => {
 
 	const screen = view && deck.phase === "deck" ? screenOf(deck, view) : null;
 	const cardId = screen?.kind === "card" ? screen.item.id : null;
+	// Set by Back, so the card it brings back comes in from the left; the next card resets it.
+	const backed = useRef(false);
+	useEffect(() => {
+		if (cardId) backed.current = false;
+	}, [cardId]);
 
 	// The demo plays on the first card shown after "Start checking".
 	useEffect(() => {
@@ -502,6 +508,7 @@ export const ReceiptDeck = () => {
 		const m = moment();
 		const target = m && undoTarget(deck, m.view);
 		if (!m || !target) return;
+		backed.current = true;
 		setDraft(null);
 		dispatch({ type: "undo", ...m });
 		// A skip was never sent. Otherwise reset the decision, not the wording, with the
@@ -732,6 +739,16 @@ export const ReceiptDeck = () => {
 					canRevise={outlet.isRecording}
 					reviseHint={hintFor === item.id}
 					demo={demoCard === item.id}
+					enter={backed.current ? "prev" : "next"}
+					footer={
+						<CardActions
+							popcorn={popcorn}
+							canRevise={outlet.isRecording}
+							onLeft={moves.onLeft}
+							onRevise={() => onRevise(item)}
+							onEdit={onEdit}
+						/>
+					}
 					moves={moves}
 				/>
 			</CardStage>
@@ -743,15 +760,7 @@ export const ReceiptDeck = () => {
 				onSave={() => onSave(item)}
 			/>
 		) : (
-			<DecideDock
-				popcorn={popcorn}
-				canRevise={outlet.isRecording}
-				onLeft={moves.onLeft}
-				onRevise={() => onRevise(item)}
-				onEdit={onEdit}
-				onRight={moves.onRight}
-				onBack={back}
-			/>
+			<DecideDock popcorn={popcorn} onRight={moves.onRight} onBack={back} />
 		);
 	} else if (screen?.kind === "done" && view && rail) {
 		const n = skippedCount(deck, view);

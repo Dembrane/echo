@@ -53,16 +53,6 @@ export const Dock = ({ children }: { children: ReactNode }) => {
 };
 
 /**
- * The card's own buttons, at the foot of the stage, clear of the Dock's rule: they act on
- * the card, the Dock moves through the deck.
- */
-export const StageControls = ({ children }: { children: ReactNode }) => (
-	<Box data-stage-controls className="flex-none px-4 pt-2 pb-4">
-		{children}
-	</Box>
-);
-
-/**
  * The scrolling body of a stage. overscroll-y-contain also stops pull-to-refresh from
  * reloading the page in the middle of a recording.
  */
