@@ -9,7 +9,7 @@ import {
   newId,
 } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
-import { projectFor, type RiskGuard, type Signed } from "@dembrane/http";
+import { projectFor, type RiskGuard, type Signed, typedName } from "@dembrane/http";
 import type { JobSink } from "@dembrane/queue";
 import { type BulkFilters, bulkSoftDelete, selected } from "./bulk";
 import { recordIntent } from "./intent";
@@ -24,7 +24,15 @@ import {
   toCsv,
 } from "./records";
 import { destructionSettings } from "./settings";
-import { clientOf, inTransaction, type Row, type Sql } from "./sql";
+import {
+  allowLongStatements,
+  clientOf,
+  inTransaction,
+  type Row,
+  type Sql,
+  sqlOf,
+  type Tx,
+} from "./sql";
 import { type StatementLanguage, statementPdf } from "./statement";
 import {
   type DestroyableType,
@@ -49,11 +57,20 @@ export interface DestructionDeps {
   readonly dashboardUrl: string;
   /**
    * Every owner of the organisation hears of a deletion someone made permanent by hand. A
-   * conversation's name is often a participant's, so one is told of without it.
+   * conversation's name is often a participant's, so one is told of without it. Like the one
+   * below, called inside the change's transaction: there is no change without the notice.
    */
   readonly onDestroyedByHand: (
+    tx: Tx,
     orgId: string,
     name: string | null,
+    appUserId: string,
+  ) => Promise<void>;
+  /** Every owner hears that deleted items can now be restored for fewer days. */
+  readonly onGraceShortened: (
+    tx: Tx,
+    orgId: string,
+    days: number,
     appUserId: string,
   ) => Promise<void>;
 }
@@ -81,6 +98,11 @@ export function destructionService(d: DestructionDeps) {
     const role = isUuid(orgId) ? await d.accessStore.orgRole(orgId, who.appUserId) : null;
     if (!role) throw new NotFoundError("organisation.not_found");
     if (!ORG_MANAGERS.includes(role)) throw new ForbiddenError("access.forbidden");
+  }
+
+  async function orgName(orgId: string): Promise<string> {
+    const [org] = await sql<{ name: string | null }[]>`select name from org where id = ${orgId}`;
+    return typedName({ id: orgId, name: org?.name ?? null });
   }
 
   const info = (graceDays: number) => ({
@@ -146,9 +168,11 @@ export function destructionService(d: DestructionDeps) {
   ) {
     if (d.mode !== "execute") throw new ConflictError("destruction.disabled");
     const batchId = newId();
-    const { recordId, name } = await inTransaction(sql, async (tx) => {
+    const recordId = await d.db.transaction(async (change) => {
+      const tx = sqlOf(change);
+      await allowLongStatements(tx);
       const row = await lockRestorable(tx, target, scope, graceDays);
-      const name = typedName(target, row);
+      const name = itemName(target, row);
       guard(name);
       const actor = { executor: "user" as const, userId: who.appUserId, batchId };
       // From this commit on the item cannot be restored; the worker does the removing.
@@ -159,12 +183,12 @@ export function destructionService(d: DestructionDeps) {
         });
       const [record] = await tx<{ id: string }[]>`select id from destruction_record
         where object_type = ${target.type} and object_id = ${target.id}`;
-      return { recordId: (record as { id: string }).id, name };
+      const told = target.type === "conversation" ? null : name;
+      if (orgId) await d.onDestroyedByHand(change, orgId, told, who.appUserId);
+      return (record as { id: string }).id;
     });
     // If this fails the daily run finishes it: the record already says it is being destroyed.
     await d.jobs.enqueue(destroyNow, { recordId }, { workflowId: `destruction.now:${batchId}` });
-    const told = target.type === "conversation" ? null : name;
-    if (orgId) await d.onDestroyedByHand(orgId, told, who.appUserId);
     return { status: "destroying" as const };
   }
 
@@ -207,10 +231,51 @@ export function destructionService(d: DestructionDeps) {
       return info(await settings.graceDays(orgId));
     },
 
-    async setGraceDays(who: Caller, orgId: string, days: number) {
+    /**
+     * What a shorter time to restore destroys at the next run: the deleted items that can be
+     * restored today and would not be, counted as the Deleted data lists show them.
+     */
+    async gracePreview(who: Caller, orgId: string, days: number) {
+      await manager(who, orgId);
+      const current = await settings.graceDays(orgId);
+      const now = iso();
+      const lost = (column: string) => sql`
+        ${sql(column)} <= ${now}::timestamptz - make_interval(days => ${days}::int)
+        and ${sql(column)} > ${now}::timestamptz - make_interval(days => ${current}::int)`;
+      const open = (type: string, column: string) => sql`not exists (
+        select 1 from destruction_record r where r.object_type = ${type}
+          and r.object_id = ${sql(column)} and r.status <> 'scheduled')`;
+      const [row] = await sql<{ items: number }[]>`
+        select (
+          (select count(*) from workspace w where w.org_id = ${orgId}
+            and ${lost("w.deleted_at")} and ${open("workspace", "w.id")})
+          + (select count(*) from project p join workspace w on w.id = p.workspace_id
+            where w.org_id = ${orgId} and w.deleted_at is null and not p.is_sample
+              and ${lost("p.deleted_at")} and ${open("project", "p.id")})
+          + (select count(*) from conversation c join project p on p.id = c.project_id
+            join workspace w on w.id = p.workspace_id
+            where w.org_id = ${orgId} and w.deleted_at is null and p.deleted_at is null
+              and not p.is_sample and c.source is distinct from ${METERING_SOURCE}
+              and ${lost("c.deleted_at")} and ${open("conversation", "c.id")})
+        )::int as items`;
+      return { items: row?.items ?? 0, confirm_word: await orgName(orgId) };
+    },
+
+    /**
+     * A longer time to restore takes nothing away. A shorter one destroys for good what is
+     * already older than it, so it is guarded and every owner hears.
+     */
+    async setGraceDays(who: Caller, orgId: string, days: number, guard: RiskGuard) {
       await manager(who, orgId);
       const clamped = Math.min(Math.max(days, 0), MAX_GRACE_DAYS);
-      await settings.setGraceDays(orgId, clamped, who.appUserId, iso());
+      const word = await orgName(orgId);
+      await d.db.transaction(async (change) => {
+        const held = destructionSettings(sqlOf(change));
+        const shorter = clamped < (await held.lockGraceDays(orgId, who.appUserId, iso()));
+        if (shorter) guard(word);
+        await held.setGraceDays(orgId, clamped, who.appUserId, iso());
+        if (shorter) await d.onGraceShortened(change, orgId, clamped, who.appUserId);
+      });
       return info(clamped);
     },
 
@@ -516,7 +581,7 @@ function requireFilter(f: BulkFilters) {
 export type DestructionService = ReturnType<typeof destructionService>;
 
 /** What the person types to delete an item for good: its name as the lists show it. */
-function typedName(target: Target, row: Row): string {
+function itemName(target: Target, row: Row): string {
   const name =
     target.type === "conversation"
       ? (row.title as string | null) || (row.participant_name as string | null)

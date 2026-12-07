@@ -51,6 +51,10 @@ export const ORG_SIGN_IN_CALLBACK_PATH = "/org-sign-in/callback";
 const TWO_STEP_OFF_PATH = "/two-factor/disable";
 /** Carries the callback's tenant to the new session. Read on the callback only, which sets it. */
 const TENANT_HEADER = "x-sso-tenant";
+/** The same for when Microsoft says the person last signed in there, in seconds. */
+const AUTH_TIME_HEADER = "x-sso-auth-time";
+/** Sign-ins through a provider whose proof of the person we never see the age of. */
+const SOCIAL_PATHS = new Set(["/callback/:id", "/sign-in/social"]);
 
 const SCOPES = ["openid", "profile", "email"];
 const MANAGERS = ["owner", "admin"];
@@ -103,6 +107,8 @@ const flowSchema = z.object({
   deviceId: z.string().nullable(),
   /** The signed-in admin testing the connection; null for a sign-in. */
   testUserId: z.string().nullable(),
+  /** The person was asked to log in again before an action that cannot be taken back. */
+  again: z.boolean().optional(),
 });
 
 /**
@@ -261,10 +267,12 @@ export function orgSignIn(
             errorCallbackURL: z.string().optional(),
             /** An owner or admin trying the connection; nobody is signed in or created. */
             test: z.boolean().optional(),
+            /** Logging in again: Microsoft asks the person rather than answering by itself. */
+            again: z.boolean().optional(),
           }),
         },
         async (ctx) => {
-          const { email, orgId, test, callbackURL, errorCallbackURL } = ctx.body;
+          const { email, orgId, test, again, callbackURL, errorCallbackURL } = ctx.body;
           // Both are redirected to from here, so both must be one of ours. Checked here as
           // well as by Better Auth, whose check is off outside production builds.
           for (const url of [callbackURL, errorCallbackURL])
@@ -308,6 +316,7 @@ export function orgSignIn(
               ).toString(),
               deviceId: deviceIdFrom(ctx.headers),
               testUserId,
+              again: Boolean(again && !test),
             } satisfies z.infer<typeof flowSchema>,
           });
           const { state, codeVerifier } = await generateState(ctx, { idTokenNonce: nonce });
@@ -323,6 +332,9 @@ export function orgSignIn(
             ...(email && { loginHint: email.trim() }),
             // An admin testing may be signed in to Microsoft with another account.
             ...(test && { prompt: "select_account" }),
+            // The address bar is the person's to edit, so the callback's auth_time, not
+            // these, decides whether the sign-in counts as new.
+            ...(again && !test && { prompt: "login", additionalParams: { max_age: "0" } }),
           });
           return ctx.json({ url: url.toString(), redirect: true });
         },
@@ -420,6 +432,7 @@ export function orgSignIn(
             tenantId: connection.tenantId,
             clientId: connection.clientId,
             nonce: state.idTokenNonce,
+            forced: Boolean(flow.data.again),
           });
           if ("error" in read) throw await fail(read.error, read.detail);
 
@@ -489,6 +502,8 @@ export function orgSignIn(
           // The browser that started the sign-in, so the limit on browsers per account counts it.
           if (deviceId) ctx.headers?.set(DEVICE_ID_HEADER, deviceId);
           ctx.headers?.set(TENANT_HEADER, connection.tenantId);
+          // Always set, so nothing the request itself carried is read back.
+          ctx.headers?.set(AUTH_TIME_HEADER, String(read.claims.authTime ?? 0));
           const result = await handleOAuthUserInfo(ctx, {
             userInfo: { id: accountId, email, name: read.claims.name, emailVerified: true },
             account: { providerId: ENTRA_PROVIDER_ID, accountId },
@@ -585,7 +600,7 @@ export async function refuseOtherProviders(
   path: string | undefined,
   email: () => Promise<string | undefined>,
 ): Promise<void> {
-  if (path !== "/callback/:id" && path !== "/sign-in/social") return;
+  if (!SOCIAL_PATHS.has(path ?? "")) return;
   const address = await email();
   if (address && (await requiresOrgSignIn(db, address))) throw ssoRequired();
 }
@@ -621,6 +636,32 @@ export function sessionTenant(
       ? (current.session.ssoTenantId ?? session.ssoTenantId)
       : session.ssoTenantId;
   return typeof kept === "string" ? kept : null;
+}
+
+/**
+ * When the person behind a new session last proved who they are, where a provider did the
+ * proving: its auth_time, or the epoch when it says none. Null where dembrane checked a
+ * password or a code itself, and the session's own createdAt says when. A session that
+ * replaces another (a changed password or two-step setting) is no newer than the one before.
+ */
+export function sessionAuthenticatedAt(
+  ctx: GenericEndpointContext | null | undefined,
+  session: { userId: string; authenticatedAt?: unknown },
+): Date | null {
+  const path = ctx?.path ?? "";
+  if (path === ORG_SIGN_IN_CALLBACK_PATH) {
+    const said = Number(ctx?.headers?.get(AUTH_TIME_HEADER) ?? 0) * 1000;
+    // A time ahead of ours is the clocks differing, never a sign-in still to come.
+    return new Date(Number.isFinite(said) ? Math.min(Math.max(said, 0), Date.now()) : 0);
+  }
+  if (SOCIAL_PATHS.has(path)) return new Date(0);
+  if (path.startsWith("/sign-in/")) return null;
+  const current = ctx?.context.session;
+  const kept =
+    current?.user.id === session.userId
+      ? (current.session.authenticatedAt ?? session.authenticatedAt)
+      : session.authenticatedAt;
+  return kept ? new Date(kept as string | number | Date) : null;
 }
 
 /**

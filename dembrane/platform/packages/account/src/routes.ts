@@ -1,5 +1,6 @@
 import type { StaffAudit } from "@dembrane/access";
 import type { Config } from "@dembrane/config";
+import type { Db } from "@dembrane/db";
 import { clientIp, type Env, requireUser, v } from "@dembrane/http";
 import { audiences } from "@dembrane/notifications";
 import { Hono } from "hono";
@@ -30,8 +31,12 @@ export type AccountApiDeps = Omit<AccountDeps, "settings"> & {
   readonly config: Config;
   /** Records staff changing how long an organisation keeps its audit trail. */
   readonly staffAudit: StaffAudit;
-  /** Every owner of the organisation hears that audit entries are now kept for less long. */
+  /**
+   * Every owner of the organisation hears that audit entries are now kept for less long.
+   * Called inside the change's transaction, so there is no change without the notice.
+   */
   readonly onRetentionShortened: (
+    tx: Parameters<Parameters<Db["transaction"]>[0]>[0],
     orgId: string,
     months: number,
     appUserId: string,

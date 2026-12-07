@@ -9,14 +9,17 @@ import {
 } from "bun:test";
 import { Access, DrizzleAccessStore, DrizzleStaffAudit } from "@dembrane/access";
 import { accountRoutes } from "@dembrane/account";
+import { mintStaffKey } from "@dembrane/accounts";
 import { auditTrail } from "@dembrane/audit";
 import { type CredentialCheck, createAuth, signInSetup } from "@dembrane/auth";
 import { newId } from "@dembrane/core";
 import { createDb, migrate, schema } from "@dembrane/db";
 import { destructionRoutes } from "@dembrane/destruction";
+import { MemoryMailer } from "@dembrane/mail";
 import { createLogger } from "@dembrane/observability";
 import { MemoryRateCounter, RateLimiter } from "@dembrane/ratelimit";
-import { MemoryJobSink, tellOwnersOf, tenancyRoutes } from "@dembrane/tenancy";
+import { staffRoutes } from "@dembrane/staff";
+import { MemoryJobSink, stopRequiringSignIn, tellOwnersOf, tenancyRoutes } from "@dembrane/tenancy";
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 import postgres from "postgres";
@@ -49,6 +52,15 @@ run("the guard on risky actions", () => {
   let app: Hono<Env>;
   let sql: postgres.Sql;
   const jobs = new MemoryJobSink();
+  /** Set while the mail queue refuses everything. */
+  let queueDown = false;
+  /** What the notices about deleting and keeping data go through. */
+  const sink: typeof jobs = Object.assign(Object.create(jobs), {
+    enqueue: async (...args: Parameters<typeof jobs.enqueue>) => {
+      if (queueDown) throw new Error("queue down");
+      await jobs.enqueue(...args);
+    },
+  });
   const logger = createLogger({ level: "silent", service: "test", release: "test", env: "test" });
 
   const orgId = newId();
@@ -57,6 +69,10 @@ run("the guard on risky actions", () => {
   const owner = { id: newId(), appUserId: newId(), email: `owner@${DOMAIN}` };
   const second = { id: newId(), appUserId: newId(), email: `second@${DOMAIN}` };
   const manager = { id: newId(), appUserId: newId(), email: "admin@elsewhere.example" };
+  /** Dembrane support, in no organisation here; their browser and an API key of theirs. */
+  const support = { id: newId(), email: "support@dembrane.example" };
+  let supportCookie = "";
+  let supportKey = "";
   /** The signed-in dashboard's cookie, and the same session as a bearer token. */
   let cookie = "";
   let token = "";
@@ -126,8 +142,22 @@ run("the guard on risky actions", () => {
         onWorkspaceRestored: async () => {},
         now: () => new Date(),
         dashboardUrl: DASHBOARD,
-        onDestroyedByHand: (org, name, by) =>
-          tellOwnersOf(db, jobs, org, { what: "deleted", name }, by),
+        onDestroyedByHand: (tx, org, name, by) =>
+          tellOwnersOf(tx, sink, org, { what: "deleted", name }, by),
+        onGraceShortened: (tx, org, days, by) =>
+          tellOwnersOf(tx, sink, org, { what: "grace", days }, by),
+      }),
+    );
+    app.route(
+      "/",
+      staffRoutes({
+        db,
+        staffAudit: new DrizzleStaffAudit(db),
+        billing: {} as never,
+        mailer: new MemoryMailer(),
+        logger,
+        config: { http: { dashboardUrl: DASHBOARD } },
+        signIn: { stopRequiring: (org, now) => stopRequiringSignIn(db, jobs, org, now) },
       }),
     );
     app.route(
@@ -135,8 +165,8 @@ run("the guard on risky actions", () => {
       accountRoutes({
         db,
         staffAudit: new DrizzleStaffAudit(db),
-        onRetentionShortened: (org: string, months: number, by: string) =>
-          tellOwnersOf(db, jobs, org, { what: "retention", months }, by),
+        onRetentionShortened: (tx: never, org: string, months: number, by: string) =>
+          tellOwnersOf(tx, sink, org, { what: "retention", months }, by),
         config: {
           http: { dashboardUrl: DASHBOARD },
           account: {},
@@ -181,18 +211,47 @@ run("the guard on risky actions", () => {
         .insert(schema.org_membership)
         .values({ id: newId(), org_id: orgId, user_id: who.appUserId, role });
     }
-    const signedIn = await app.request(`${API}/api/auth/sign-in/email`, {
-      method: "POST",
-      headers: { "content-type": "application/json", origin: DASHBOARD },
-      body: JSON.stringify({ email: manager.email, password: PASSWORD }),
+    const [role] = await db
+      .insert(schema.directus_roles)
+      .values({ id: newId(), name: "Administrator" })
+      .returning();
+    await db.insert(schema.directus_users).values({
+      id: support.id,
+      email: support.email,
+      status: "active",
+      provider: "default",
+      role: role?.id,
     });
-    expect(signedIn.status).toBe(200);
-    cookie = signedIn.headers
-      .getSetCookie()
-      .map((line) => line.split(";")[0])
-      .join("; ");
-    token = signedIn.headers.get("set-auth-token") as string;
+    await db.insert(schema.auth_user).values({
+      id: support.id,
+      email: support.email,
+      name: support.email,
+      emailVerified: true,
+    });
+    await db.insert(schema.auth_account).values({
+      id: newId(),
+      userId: support.id,
+      accountId: support.id,
+      providerId: "credential",
+      password: hash,
+    });
+    const logIn = async (email: string) => {
+      const res = await app.request(`${API}/api/auth/sign-in/email`, {
+        method: "POST",
+        headers: { "content-type": "application/json", origin: DASHBOARD },
+        body: JSON.stringify({ email, password: PASSWORD }),
+      });
+      expect(res.status).toBe(200);
+      const jar = res.headers
+        .getSetCookie()
+        .map((line) => line.split(";")[0])
+        .join("; ");
+      return { jar, token: res.headers.get("set-auth-token") as string };
+    };
+    ({ jar: cookie, token } = await logIn(manager.email));
     expect(token).toBeTruthy();
+    supportCookie = (await logIn(support.email)).jar;
+    supportKey = (await mintStaffKey(db, support.email, "guard-test")).key;
   });
 
   afterAll(async () => {
@@ -203,11 +262,13 @@ run("the guard on risky actions", () => {
   beforeEach(async () => {
     await age(0);
     jobs.jobs.length = 0;
+    queueDown = false;
   });
 
   /** Moves the sign-in of every session back by this many minutes. */
   const age = (minutes: number) =>
-    sql`update auth_session set created_at = now() - make_interval(mins => ${minutes}::int)`;
+    sql`update auth_session set created_at = now() - make_interval(mins => ${minutes}::int)
+      where user_agent is null or user_agent not like 'staff-api-key:%'`;
 
   const send = async (
     method: string,
@@ -239,7 +300,10 @@ run("the guard on risky actions", () => {
     await age(11);
     expect((await send(method, path, right)).body.code).toBe("auth.sign_in_again");
     await age(9);
-    for (const confirm of [undefined, "", word.toUpperCase(), `${word} `, "something else"])
+    // Spaces around the word are forgiven; so is the case of a domain, and only of a domain.
+    const wrong = [undefined, "", `${word}x`, "something else"];
+    if (!/^[a-z0-9.-]+\.[a-z]+$/.test(word)) wrong.push(word.toUpperCase());
+    for (const confirm of wrong)
       expect((await send(method, path, { ...body, confirm })).body.code).toBe(
         "request.confirmation_mismatch",
       );
@@ -438,13 +502,152 @@ run("the guard on risky actions", () => {
     expect(emailed()).toEqual([]);
   });
 
-  test("with two verified domains, removing one stays one step", async () => {
-    const [first] = await connect({ enforced: true, domains: [DOMAIN, "later.example"] });
+  test("a second verified domain does not open a one-step way out of the first", async () => {
+    // The review's two steps: verify a domain of one's own, then drop the one with people.
+    const [first] = await connect({ enforced: true, domains: [DOMAIN, "own.example"] });
     await age(60);
-    const res = await send("DELETE", `${base}/domains/${first}`);
-    expect(res.status).toBe(200);
-    expect(res.body.confirm_word).toBe("later.example");
+    for (const [method, path] of [
+      ["DELETE", `${base}/domains/${first}`],
+      ["POST", `${base}/domains/${first}/remove`],
+    ] as const)
+      expect((await send(method, path)).status).toBeGreaterThanOrEqual(400);
+    expect((await state()).domains).toHaveLength(2);
+    // The organisation's name is for the whole connection; one domain is typed as itself.
+    await age(0);
+    const named = await send("POST", `${base}/domains/${first}/remove`, { confirm: ORG });
+    expect(named.body.code).toBe("request.confirmation_mismatch");
+    await guarded("POST", `${base}/domains/${first}/remove`, {}, DOMAIN, state);
+    expect((await state()).connection[0]?.enforced).toBe(true);
+    expect(emailed()).toEqual(bothOwners(`${DOMAIN} was removed from Microsoft sign-in`));
+  });
+
+  test("a domain that is not verified goes in one step while required", async () => {
+    await connect({ enforced: true });
+    const id = newId();
+    await database.db.insert(schema.org_sso_domain).values({
+      id,
+      orgId,
+      domain: "waiting.example",
+      token: newId(),
+      createdBy: manager.appUserId,
+    });
+    await age(60);
+    expect((await send("DELETE", `${base}/domains/${id}`)).status).toBe(200);
     expect(emailed()).toEqual([]);
+  });
+
+  test("the typed domain is read without its case and surrounding spaces", async () => {
+    await connect({ enforced: true });
+    const confirm = `  ${DOMAIN.toUpperCase()} `;
+    const res = await send("PUT", `${base}/enforce`, { enforced: false, confirm });
+    expect(res.status).toBe(200);
+  });
+
+  test("a typed name is read without surrounding spaces, but with its case", async () => {
+    await connect({ enforced: true, domains: [DOMAIN, "later.example"] });
+    const put = (confirm: string) => send("PUT", `${base}/enforce`, { enforced: false, confirm });
+    expect((await put(ORG.toLowerCase())).body.code).toBe("request.confirmation_mismatch");
+    expect((await put(` ${ORG}  `)).status).toBe(200);
+  });
+
+  test("stop and another tenant are refused while Microsoft is required", async () => {
+    await connect({ enforced: true });
+    const before = await state();
+    const stopped = await send("DELETE", `${base}/setup`);
+    expect([stopped.status, stopped.body.code]).toEqual([409, "sso.requirement_on"]);
+    const moved = await send("PUT", `${base}/setup`, { domain: DOMAIN, tenant_id: newId() });
+    expect([moved.status, moved.body.code]).toEqual([409, "sso.requirement_on"]);
+    // Even where a set-up row got beside the required connection.
+    await sql`insert into org_sso_setup (org_id, tenant_id) values (${orgId}, ${newId()})`;
+    expect((await send("DELETE", `${base}/setup`)).body.code).toBe("sso.requirement_on");
+    const again = await send("PUT", `${base}/setup`, { domain: DOMAIN, tenant_id: newId() });
+    expect(again.body.code).toBe("sso.requirement_on");
+    expect(await state()).toEqual(before);
+    await sql`delete from org_sso_setup where org_id = ${orgId}`;
+  });
+
+  test("the backup removed beside enforced: true is recorded as the backup's change", async () => {
+    await connect({ enforced: true });
+    await sql`alter table audit_event disable trigger audit_event_guard_rows`;
+    await sql`delete from audit_event where org_id = ${orgId}`;
+    await sql`alter table audit_event enable trigger audit_event_guard_rows`;
+    const body = { enforced: true, owners_keep_password: false, confirm: DOMAIN };
+    expect((await send("PUT", `${base}/enforce`, body)).status).toBe(200);
+    const entries = await sql`select action from audit_event where org_id = ${orgId}`;
+    expect(entries.map((e) => e.action)).toEqual(["sso.owner_backup_change"]);
+  });
+
+  // ---- support's way out of a lockout ----
+
+  const asSupport = () => ({ cookie: supportCookie });
+
+  test("support stops a requirement only at the dashboard, signed in anew, name typed", async () => {
+    await connect({ enforced: true });
+    const path = `/api/v2/admin/orgs/${orgId}/sign-in/stop-requiring`;
+    const before = await state();
+    // The review's bypass: a staff key with the dashboard's Origin set by hand.
+    for (const headers of [
+      { authorization: `Bearer ${supportKey}` },
+      { authorization: `Bearer ${supportKey}`, ...asSupport() },
+    ]) {
+      const res = await send("POST", path, { confirm: ORG }, headers);
+      expect([res.status, res.body.code]).toEqual([403, "auth.browser_only"]);
+    }
+    // And the key sent as a cookie is still a key.
+    const [signed] =
+      await sql`select token from auth_session where user_agent like 'staff-api-key:%'`;
+    const asCookie = await send(
+      "POST",
+      path,
+      { confirm: ORG },
+      {
+        cookie: `dembrane.session_token=${signed?.token}`,
+      },
+    );
+    expect(asCookie.status).toBeGreaterThanOrEqual(401);
+    await age(11);
+    expect((await send("POST", path, { confirm: ORG }, asSupport())).body.code).toBe(
+      "auth.sign_in_again",
+    );
+    await age(0);
+    for (const body of [undefined, {}, { confirm: DOMAIN }])
+      expect((await send("POST", path, body, asSupport())).body.code).toBe(
+        "request.confirmation_mismatch",
+      );
+    expect(await state()).toEqual(before);
+    expect(emailed()).toEqual([]);
+
+    const done = await send("POST", path, { confirm: ORG }, asSupport());
+    expect(done.body).toMatchObject({ enforced: false });
+    expect(emailed()).toEqual(bothOwners(NOT_REQUIRED));
+    const [audited] = await sql`select count(*)::int as n from staff_audit_event
+      where action = 'org.sign_in.stop_requiring'`;
+    expect(audited?.n).toBeGreaterThan(0);
+  });
+
+  test("support ends an audit hold, or brings it closer, under the same guard", async () => {
+    const path = `/api/v2/admin/orgs/${orgId}/audit-hold`;
+    const hold = async () =>
+      (await sql`select hold_until::text from audit_retention where org_id = ${orgId}`)[0]
+        ?.hold_until ?? null;
+    // Placing and extending a hold protects more: no guard, a key may do it.
+    await age(60);
+    for (const hold_until of ["2098-01-31", "2099-01-31"])
+      expect((await send("PUT", path, { hold_until }, asSupport())).status).toBe(200);
+    for (const hold_until of [null, "2020-01-01", "2098-06-30"]) {
+      const body = { hold_until, confirm: ORG };
+      const key = await send("PUT", path, body, { authorization: `Bearer ${supportKey}` });
+      expect(key.status).toBe(403);
+      await age(11);
+      expect((await send("PUT", path, body, asSupport())).body.code).toBe("auth.sign_in_again");
+      await age(0);
+      const unnamed = await send("PUT", path, { hold_until }, asSupport());
+      expect(unnamed.body.code).toBe("request.confirmation_mismatch");
+    }
+    expect(await hold()).toBe("2099-01-31");
+    const ended = await send("PUT", path, { hold_until: null, confirm: ORG }, asSupport());
+    expect(ended.status).toBe(200);
+    expect(await hold()).toBeNull();
   });
 
   test("removing the connection while required", async () => {
@@ -468,6 +671,13 @@ run("the guard on risky actions", () => {
     await sql`update auth_user set two_factor_enabled = true where id = ${owner.id}`;
     const res = await send("GET", `${base}/impact`);
     expect(res.body).toMatchObject({ accounts: 2, owners_with_backup: 1 });
+  });
+
+  test("the impact of removing one domain counts the accounts on it", async () => {
+    const [first, second] = await connect({ enforced: true, domains: [DOMAIN, "own.example"] });
+    const of = async (id?: string) =>
+      (await send("GET", `${base}/impact${id ? `?domain_id=${id}` : ""}`)).body.accounts;
+    expect([await of(), await of(first), await of(second)]).toEqual([2, 2, 0]);
   });
 
   // ---- permanent deletion ----
@@ -545,6 +755,120 @@ run("the guard on risky actions", () => {
     const notices = await sql`select title, message, params from notification
       where event_code = 'DATA_DESTROYED'`;
     expect(JSON.stringify([jobs.jobs, notices])).not.toContain("Piet");
+  });
+
+  // ---- time to restore ----
+
+  const settings = `/api/v2/orgs/${orgId}/deletion/settings`;
+  const graceDays = async () =>
+    (await sql`select grace_days from org_destruction_setting where org_id = ${orgId}`)[0]
+      ?.grace_days ?? null;
+
+  test("a shorter time to restore is guarded; a longer one stays one step", async () => {
+    await sql`delete from org_destruction_setting where org_id = ${orgId}`;
+    const ws = newId();
+    await workspace(ws, "Restore window", null);
+    const projectId = newId();
+    await sql`insert into project (id, name, workspace_id, directus_user_id,
+        is_conversation_allowed, language)
+      values (${projectId}, 'Haven', ${ws}, ${manager.id}, true, 'nl')`;
+    for (const days of [1, 10, 20])
+      await sql`insert into conversation (id, project_id, deleted_at)
+        values (${newId()}, ${projectId}, now() - make_interval(days => ${days}::int))`;
+    const preview = async (days: number) =>
+      (await send("GET", `${settings}/preview?grace_days=${days}`)).body;
+    // Under the 7 days an organisation starts with, only the newest can still be restored.
+    expect((await preview(5)).items).toBe(0);
+    expect((await send("PATCH", settings, { grace_days: 30 })).status).toBe(200);
+    expect(await preview(5)).toEqual({ items: 2, confirm_word: ORG });
+    expect((await preview(15)).items).toBe(1);
+
+    // The review's sequence: an old session, no name, straight to 0.
+    await age(60);
+    const stale = await send("PATCH", settings, { grace_days: 0 });
+    expect(stale.body.code).toBe("auth.sign_in_again");
+    const bearer = { authorization: `Bearer ${token}` };
+    const keyed = await send("PATCH", settings, { grace_days: 0, confirm: ORG }, bearer);
+    expect([keyed.status, keyed.body.code]).toEqual([403, "auth.browser_only"]);
+    expect(await graceDays()).toBe(30);
+
+    await age(0);
+    await guarded("PATCH", settings, { grace_days: 5 }, ORG, graceDays);
+    expect(emailed()).toEqual(bothOwners("Deleted items can now be restored for 5 days"));
+
+    jobs.jobs.length = 0;
+    await age(60);
+    const longer = await send("PATCH", settings, { grace_days: 30 });
+    expect([longer.status, longer.body.grace_days]).toEqual([200, 30]);
+    expect(emailed()).toEqual([]);
+
+    await age(0);
+    await guarded("PATCH", settings, { grace_days: 0 }, ORG, graceDays);
+    expect(emailed()).toEqual(bothOwners("Deleted items can no longer be restored"));
+  });
+
+  test("no change that destroys or forgets happens without the owners' email queued", async () => {
+    queueDown = true;
+    await sql`insert into org_destruction_setting (org_id, grace_days, updated_at)
+      values (${orgId}, 20, now()) on conflict (org_id) do update set grace_days = 20`;
+    const window = await send("PATCH", settings, { grace_days: 10, confirm: ORG });
+    expect(window.status).toBe(500);
+    expect(await graceDays()).toBe(20);
+
+    await sql`insert into audit_retention (org_id, months) values (${orgId}, 24)
+      on conflict (org_id) do update set months = 24`;
+    const retention = await send("PUT", `/api/v2/orgs/${orgId}/audit-retention`, {
+      months: 12,
+      confirm: ORG,
+    });
+    expect(retention.status).toBe(500);
+    const [kept] = await sql`select months from audit_retention where org_id = ${orgId}`;
+    expect(kept?.months).toBe(24);
+
+    const ws = newId();
+    await workspace(ws, "Kept after all", new Date());
+    const destroy = await send("POST", `/api/v2/orgs/${orgId}/deletion/workspaces/${ws}/destroy`, {
+      confirm: "Kept after all",
+    });
+    expect(destroy.status).toBe(500);
+    expect(await record("workspace", ws)).toBeNull();
+    const [notices] = await sql`select count(*)::int as n from notification
+      where title like '%Kept after all%' or event_code = 'DELETION_WINDOW_SHORTENED'
+        and title like '%10 days%'`;
+    expect(notices?.n).toBe(0);
+    await sql`delete from audit_retention where org_id = ${orgId}`;
+  });
+
+  // ---- session timeout ----
+
+  test("lengthening or turning off the session timeout is guarded; shortening is not", async () => {
+    const path = `/api/v2/orgs/${orgId}/session-policy`;
+    const limits = async () =>
+      (
+        await sql`select idle_minutes, absolute_minutes from org_session_policy
+          where org_id = ${orgId}`
+      )[0] ?? null;
+    const set = (idle_minutes: number | null, absolute_minutes: number | null) => ({
+      idle_minutes,
+      absolute_minutes,
+    });
+    // The policy holds the test's own sessions too, so ages stay inside it.
+    expect((await send("PUT", path, set(60, 600))).status).toBe(200);
+    expect((await send("PUT", path, set(30, 300))).status).toBe(200);
+    expect(emailed()).toEqual([]);
+    expect((await send("GET", path)).body.confirm_word).toBe(ORG);
+
+    for (const body of [set(60, 300), set(30, 600), set(null, 300)]) {
+      const before = await limits();
+      expect((await send("PUT", path, body)).body.code).toBe("request.confirmation_mismatch");
+      expect(await limits()).toEqual(before);
+    }
+    await guarded("PUT", path, set(60, 300), ORG, limits);
+    expect(emailed()).toEqual(bothOwners("The session timeout was lengthened"));
+    jobs.jobs.length = 0;
+    await guarded("PUT", path, set(null, null), ORG, limits);
+    expect(emailed()).toEqual(bothOwners("The session timeout was turned off"));
+    await sql`delete from org_session_policy where org_id = ${orgId}`;
   });
 
   // ---- audit log retention ----

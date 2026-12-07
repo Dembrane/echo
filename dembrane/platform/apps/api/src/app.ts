@@ -193,19 +193,17 @@ export function buildApp(deps: Deps) {
   };
   // Customer accounts hear when a prospect takes an onboarding step elsewhere in the product.
   const onboarding = onboardingSignals(accounts);
-  // The change these follow is already made, so a notice that fails must not answer as if
-  // the change had not happened.
-  const tellOwners = (orgId: string, notice: OwnerNotice, appUserId: string) =>
-    tellOwnersOf(deps.db, queueSink(deps.queue), orgId, notice, appUserId).catch((err) => {
-      deps.logger.error({ err, orgId, what: notice.what }, "owners not told");
-    });
+  // Called inside another area's transaction: a notice that cannot be written undoes the change.
+  type Change = Parameters<Parameters<Deps["db"]["transaction"]>[0]>[0];
+  const tellOwners = (tx: Change, orgId: string, notice: OwnerNotice, appUserId: string) =>
+    tellOwnersOf(tx, queueSink(deps.queue), orgId, notice, appUserId);
   app.route("/", systemRoutes(deps));
   app.route(
     "/",
     accountRoutes({
       ...deps,
-      onRetentionShortened: (orgId, months, appUserId) =>
-        tellOwners(orgId, { what: "retention", months }, appUserId),
+      onRetentionShortened: (tx, orgId, months, appUserId) =>
+        tellOwners(tx, orgId, { what: "retention", months }, appUserId),
     }),
   );
   app.route(
@@ -310,8 +308,10 @@ export function buildApp(deps: Deps) {
       onWorkspaceRestored: async (accountId) => {
         await deps.queue.enqueue(reconcileAccountSeats, { accountId });
       },
-      onDestroyedByHand: (orgId, name, appUserId) =>
-        tellOwners(orgId, { what: "deleted", name }, appUserId),
+      onDestroyedByHand: (tx, orgId, name, appUserId) =>
+        tellOwners(tx, orgId, { what: "deleted", name }, appUserId),
+      onGraceShortened: (tx, orgId, days, appUserId) =>
+        tellOwners(tx, orgId, { what: "grace", days }, appUserId),
       now: () => new Date(),
     }),
   );

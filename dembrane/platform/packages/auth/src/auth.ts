@@ -11,6 +11,7 @@ import {
   orgSignIn,
   refuseOtherProviders,
   refuseSecondStep,
+  sessionAuthenticatedAt,
   sessionTenant,
 } from "./org-sign-in";
 import {
@@ -186,10 +187,11 @@ export function createAuth(opts: AuthOptions) {
       // Set by the server only (overlap.ts): the browser, whether the session is still
       // Set by the server only (overlap.ts): the browser, whether the session is still
       // waiting for the person to sign out another device, when it was last used, when the
-      // person last did something (session-policy.ts), and the Microsoft tenant it came
-      // through (org-sign-in.ts).
+      // person last did something (session-policy.ts), the Microsoft tenant it came through
+      // and when a provider says they last signed in there (org-sign-in.ts).
       additionalFields: {
         ssoTenantId: { type: "string", required: false, input: false },
+        authenticatedAt: { type: "date", required: false, input: false },
         deviceId: { type: "string", required: false, input: false },
         held: { type: "boolean", required: false, defaultValue: false, input: false },
         lastSeenAt: { type: "date", required: false, input: false },
@@ -286,7 +288,14 @@ export function createAuth(opts: AuthOptions) {
             );
             const now = new Date();
             return {
-              data: { ...session, ...hold, ssoTenantId, lastSeenAt: now, lastActiveAt: now },
+              data: {
+                ...session,
+                ...hold,
+                ssoTenantId,
+                authenticatedAt: sessionAuthenticatedAt(ctx, session),
+                lastSeenAt: now,
+                lastActiveAt: now,
+              },
             };
           },
           after: async (session) => {

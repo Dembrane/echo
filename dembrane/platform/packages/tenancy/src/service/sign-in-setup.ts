@@ -1,9 +1,17 @@
 import { createHash, randomBytes } from "node:crypto";
-import { noteSetupLink } from "@dembrane/audit";
-import { BadRequestError, NotFoundError, newId, UnavailableError } from "@dembrane/core";
+import { noteAction, noteSetupLink } from "@dembrane/audit";
+import {
+  BadRequestError,
+  ConflictError,
+  NotFoundError,
+  newId,
+  UnavailableError,
+} from "@dembrane/core";
 import type { Signed } from "@dembrane/http";
 import { localesOfAppUsers } from "@dembrane/i18n";
 import { isoTimestamp } from "@dembrane/legacy-shape";
+import type { RateLimiter } from "@dembrane/ratelimit";
+import type { Conn } from "../db";
 import { clock, type TenancyDeps } from "../deps";
 import { emit, orgAdmins } from "../notify";
 import {
@@ -28,6 +36,7 @@ import {
   insertSetupLink,
   lockConnection,
   lockSetup,
+  lockSignIn,
   revokeSetupLinks,
   setupLinkByHash,
   setupRow,
@@ -60,7 +69,10 @@ export interface LinkInput {
   readonly secret_expires_on: string;
 }
 
-export function signInSetupService(deps: TenancyDeps) {
+/** Per organisation: setting up asks about a domain or two. */
+const TENANT_LOOKUPS = { name: "sso_tenant_lookup", capacity: 20, windowSeconds: 600 };
+
+export function signInSetupService(deps: TenancyDeps, limiter: RateLimiter) {
   const { db } = deps;
   const connections = signInService(deps);
   const { setup, manager, nameOf, usableDomain, view } = connections.shared;
@@ -91,6 +103,9 @@ export function signInSetupService(deps: TenancyDeps) {
     /** Asks Microsoft which tenant the domain is in, for the admin to confirm. */
     async lookup(who: Signed, orgId: string, input: string) {
       await manager(who, orgId);
+      // The answer says whether another organisation has the domain, so it cannot be asked
+      // about domain after domain. Counted once the caller is known to manage this one.
+      await limiter.check(TENANT_LOOKUPS, orgId);
       const domain = await usableDomain(orgId, input);
       const tenant = await setup().domainTenant(domain);
       if (tenant.status === "unreachable") throw new UnavailableError("sso.microsoft_unreachable");
@@ -104,30 +119,43 @@ export function signInSetupService(deps: TenancyDeps) {
     /**
      * The first step, and a change to it: one domain and the tenant the app goes in. Another
      * tenant drops the app details, which were registered elsewhere, and asks for the domain
-     * to be proven again.
+     * to be proven again. Once set up, a domain is added the way it is on the Sign-in page,
+     * and a required connection takes no other tenant here.
      */
     async start(who: Signed, orgId: string, input: { domain: string; tenant_id: string }) {
       const member = await manager(who, orgId);
+      /** A set-up is over once its row is gone and its connection is not. */
+      const finished = async (conn: Conn, underWay: unknown) => {
+        const connection = underWay ? null : await connectionRow(conn, orgId);
+        if (connection?.enforced && connection.tenantId !== parseTenant(input.tenant_id))
+          throw new ConflictError("sso.requirement_on");
+        return connection !== null;
+      };
       const before = await setupRow(db, orgId);
-      // Already set up: a domain is added the way it is on the Sign-in page.
-      if (!before && (await connectionRow(db, orgId)))
-        return connections.addDomain(who, orgId, input.domain);
+      if (await finished(db, before)) return connections.addDomain(who, orgId, input.domain);
       const domain = await usableDomain(orgId, input.domain);
       const tenantId = parseTenant(input.tenant_id);
       if (before?.tenantId !== tenantId) await requireTenant(setup(), tenantId);
       const now = clock(deps);
       const id = await db.transaction(async (tx) => {
+        await lockSignIn(tx, orgId);
+        const existing = await lockSetup(tx, orgId);
+        const connection = await lockConnection(tx, orgId);
+        // Decided again under the locks: another admin may have finished or required it
+        // while Microsoft was being asked.
+        if (await finished(tx, existing)) return null;
+        if (connection?.enforced) throw new ConflictError("sso.requirement_on");
         await insertSetup(tx, { orgId, tenantId, startedBy: member.appUserId, startedAt: now });
-        const underWay = await lockSetup(tx, orgId);
-        const moved = underWay !== null && underWay.tenantId !== tenantId;
+        const moved = existing !== null && existing.tenantId !== tenantId;
+        const all = await domainsOf(tx, orgId);
+        const mine = all.find((d) => d.domain === domain);
         if (moved) {
           await updateSetupTenant(tx, orgId, tenantId);
-          await lockConnection(tx, orgId);
+          // More than a domain goes when the tenant does, so the entry says as much.
+          if (connection || all.some((d) => d !== mine)) noteAction("sso.connection_change");
           await deleteConnection(tx, orgId);
         }
-        const all = await domainsOf(tx, orgId);
         for (const d of all) if (d.domain !== domain) await deleteDomain(tx, d.id);
-        const mine = all.find((d) => d.domain === domain);
         if (!mine) {
           const id = newId();
           await insertDomain(tx, {
@@ -150,6 +178,7 @@ export function signInSetupService(deps: TenancyDeps) {
         else if (!mine.verifiedAt) await updateDomain(tx, mine.id, checkWindow(now));
         return mine.id;
       });
+      if (id === null) return connections.addDomain(who, orgId, input.domain);
       return { ...(await view(orgId, member)), id };
     },
 
@@ -159,6 +188,7 @@ export function signInSetupService(deps: TenancyDeps) {
       const token = randomBytes(32).toString("base64url");
       const now = clock(deps);
       await db.transaction(async (tx) => {
+        await lockSignIn(tx, orgId);
         await revokeSetupLinks(tx, orgId, now);
         if (!(await lockSetup(tx, orgId))) throw new BadRequestError("sso.setup_not_started");
         await insertSetupLink(tx, {
@@ -172,7 +202,9 @@ export function signInSetupService(deps: TenancyDeps) {
       });
       return {
         ...(await view(orgId, member)),
-        link_url: `${deps.dashboardUrl.replace(/\/+$/, "")}/setup/${token}`,
+        // The token rides in the fragment, which a browser never sends: no web server, proxy
+        // or mail scanner on the way learns it.
+        link_url: `${deps.dashboardUrl.replace(/\/+$/, "")}/setup#${token}`,
       };
     },
 
@@ -186,6 +218,7 @@ export function signInSetupService(deps: TenancyDeps) {
     async finish(who: Signed, orgId: string) {
       const member = await manager(who, orgId);
       const revoked = await db.transaction(async (tx) => {
+        await lockSignIn(tx, orgId);
         const ended = await revokeSetupLinks(tx, orgId, clock(deps));
         if (!(await lockSetup(tx, orgId))) return ended;
         const usable =
@@ -203,10 +236,14 @@ export function signInSetupService(deps: TenancyDeps) {
     async stop(who: Signed, orgId: string) {
       const member = await manager(who, orgId);
       const revoked = await db.transaction(async (tx) => {
+        await lockSignIn(tx, orgId);
         const ended = await revokeSetupLinks(tx, orgId, clock(deps));
+        const underWay = await lockSetup(tx, orgId);
+        // Removing a required connection is guarded, and this route is not.
+        if ((await lockConnection(tx, orgId))?.enforced)
+          throw new ConflictError("sso.requirement_on");
         // A finished connection is not stopped from here.
-        if (!(await lockSetup(tx, orgId))) return ended;
-        await lockConnection(tx, orgId);
+        if (!underWay) return ended;
         await deleteConnection(tx, orgId);
         for (const d of await domainsOf(tx, orgId)) await deleteDomain(tx, d.id);
         await deleteSetup(tx, orgId);
@@ -249,6 +286,7 @@ export function signInSetupService(deps: TenancyDeps) {
       const now = clock(deps);
       const maker = link.createdBy as string;
       await db.transaction(async (tx) => {
+        await lockSignIn(tx, orgId);
         if (!(await claimSetupLink(tx, link.id, now)))
           throw new NotFoundError("sso.setup_link_closed");
         const current = await lockSetup(tx, orgId);

@@ -4,9 +4,9 @@ import { type Db, schema } from "@dembrane/db";
 import {
   type Ctx,
   type Env,
-  FRESH_SIGN_IN_MS,
   type RequestSession,
   requireUser,
+  signedInRecently,
   v,
 } from "@dembrane/http";
 import { eq } from "drizzle-orm";
@@ -47,7 +47,7 @@ export function sessionRoutes(db: Db) {
       // Whose sign-in this is, and whether it is recent enough for a risky action, by the
       // rule that action is checked against (riskGuard).
       email: session.email,
-      recent_sign_in: !exempt && Date.now() - session.createdAt.getTime() <= FRESH_SIGN_IN_MS,
+      recent_sign_in: !exempt && signedInRecently(session),
       // The dashboard counts down against this clock, not the computer's.
       server_time: new Date().toISOString(),
     };

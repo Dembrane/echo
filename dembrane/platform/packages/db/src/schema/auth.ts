@@ -53,6 +53,9 @@ export const auth_session = pgTable(
     lastActiveAt: timestamp("last_active_at", { withTimezone: true }),
     // The Microsoft tenant the sign-in came through; null for every other way in.
     ssoTenantId: text("sso_tenant_id"),
+    // When Microsoft or Google says the person last signed in there; the epoch when it did
+    // not say. Null for a password or an emailed code, where createdAt says.
+    authenticatedAt: timestamp("authenticated_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },

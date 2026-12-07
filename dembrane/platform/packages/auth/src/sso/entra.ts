@@ -248,6 +248,8 @@ export interface EntraClaims {
   readonly email: string | null;
   readonly preferredUsername: string | null;
   readonly name: string;
+  /** When the person last proved who they are to Microsoft, in seconds; null when not said. */
+  readonly authTime: number | null;
 }
 
 /** Each tenant's signing keys, fetched once and again when Microsoft rotates them. */
@@ -265,6 +267,9 @@ export function entraKeys(authority: string) {
   };
 }
 
+/** How late the token of a forced sign-in may arrive: the guard's own window. */
+const FORCED_TOLERANCE_S = 10 * 60;
+
 /** Checks signature, expiry, audience, issuer, tenant and nonce. */
 export async function readIdToken(input: {
   idToken: string;
@@ -273,6 +278,11 @@ export async function readIdToken(input: {
   tenantId: string;
   clientId: string;
   nonce: string;
+  /**
+   * The sign-in was asked with max_age=0, for which Entra ends the token at the moment the
+   * person signed in. Whatever they were still asked after that makes it late, so it may be.
+   */
+  forced?: boolean;
 }): Promise<{ claims: EntraClaims } | { error: SsoError; detail: string }> {
   let payload: JWTPayload;
   try {
@@ -280,7 +290,7 @@ export async function readIdToken(input: {
       audience: input.clientId,
       algorithms: ["RS256"],
       requiredClaims: ["exp", "iat", "iss", "aud"],
-      clockTolerance: 60,
+      clockTolerance: input.forced ? FORCED_TOLERANCE_S : 60,
     }));
   } catch (err) {
     const detail = (err as Error).message;
@@ -309,6 +319,7 @@ export async function readIdToken(input: {
       email: text("email")?.toLowerCase() ?? null,
       preferredUsername: text("preferred_username")?.toLowerCase() ?? null,
       name: text("name") ?? "",
+      authTime: typeof payload.auth_time === "number" ? payload.auth_time : null,
     },
   };
 }

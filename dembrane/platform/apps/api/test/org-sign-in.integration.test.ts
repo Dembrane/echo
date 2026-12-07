@@ -30,7 +30,7 @@ import {
   stopRequiringSignIn,
   tenancyRoutes,
 } from "@dembrane/tenancy";
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import postgres from "postgres";
 import { register } from "../../../packages/account/src/registration";
@@ -398,10 +398,14 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
     expect(res.body.connection.enforced).toBe(true);
   };
 
+  /** A sign-in the person just typed their password for at Microsoft, as the token says. */
+  const freshMicrosoft = async (email: string) =>
+    (await microsoft(email, { claims: { auth_time: Math.floor(Date.now() / 1000) } })).browser;
+
   /** Requires it; the admin, signed out of their password session, comes back through Microsoft. */
   const enforce = async (o: Configured) => {
     await requireMicrosoft(o);
-    o.adminBrowser = (await microsoft(o.manager.email)).browser;
+    o.adminBrowser = await freshMicrosoft(o.manager.email);
   };
 
   const owners = (o: Configured, body: Record<string, unknown>) =>
@@ -503,6 +507,105 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
 
   const userByEmail = async (email: string) =>
     (await database.db.select().from(schema.auth_user).where(eq(schema.auth_user.email, email)))[0];
+
+  // ---- logging in again before a risky action ----
+
+  describe("logging in again", () => {
+    const seconds = () => Math.floor(Date.now() / 1000);
+
+    /** One trip to Microsoft for the organisation's admin. */
+    const trip = async (
+      o: Configured,
+      again: boolean,
+      claims: Record<string, unknown> = {},
+      headers: Record<string, string> = {},
+    ) => {
+      const browser = new Browser(headers);
+      const url = await start(browser, { email: o.manager.email, ...(again && { again }) });
+      const at = entra.authorize(url, {
+        claims: { oid: `oid-${o.manager.email}`, email: o.manager.email, ...claims },
+      });
+      const to = await back(browser, at);
+      return { browser, url: new URL(url), error: to.searchParams.get("sso_error") };
+    };
+
+    /** Whether this browser may do something that cannot be taken back. */
+    const risky = async (o: Configured, browser: Browser) =>
+      (
+        await call(browser, "PUT", `${base(o.orgId)}/enforce`, {
+          enforced: false,
+          confirm: o.domain,
+        })
+      ).body.code ?? "done";
+
+    test("asks Microsoft to ask the person, only then", async () => {
+      const o = await configured("prompted");
+      await requireMicrosoft(o);
+      const plain = (await trip(o, false)).url;
+      expect([plain.searchParams.get("prompt"), plain.searchParams.get("max_age")]).toEqual([
+        null,
+        null,
+      ]);
+      const forced = (await trip(o, true)).url;
+      expect([forced.searchParams.get("prompt"), forced.searchParams.get("max_age")]).toEqual([
+        "login",
+        "0",
+      ]);
+    });
+
+    test("a sign-in Microsoft answered by itself is not a recent one", async () => {
+      const o = await configured("silent");
+      await requireMicrosoft(o);
+      // No auth_time at all, one from this morning, and one sent by the browser itself.
+      for (const sign of [
+        await trip(o, false),
+        await trip(o, false, { auth_time: seconds() - 3600 }),
+        // The person stripped prompt and max_age from the address after asking to log in.
+        await trip(o, true, { auth_time: seconds() - 11 * 60 }),
+        await trip(o, false, {}, { "x-sso-auth-time": String(seconds()) }),
+      ]) {
+        expect(sign.error).toBeNull();
+        expect(await signedInAs(sign.browser)).toBe(o.manager.email);
+        expect(await risky(o, sign.browser)).toBe("auth.sign_in_again");
+      }
+      expect((await connectionRow(o.orgId))?.enforced).toBe(true);
+    });
+
+    test("a sign-in the person just made at Microsoft is", async () => {
+      const o = await configured("asked");
+      await requireMicrosoft(o);
+      const sign = await trip(o, true);
+      expect(await risky(o, sign.browser)).toBe("done");
+    });
+
+    test("the short-lived token of a forced sign-in may arrive late", async () => {
+      const o = await configured("late");
+      await requireMicrosoft(o);
+      // Entra ends it at the moment of signing in; the person read a prompt for two minutes.
+      const claims = { auth_time: seconds() - 120, iat: seconds() - 420, exp: seconds() - 119 };
+      expect((await trip(o, false, claims)).error).toBe("link_expired");
+      const sign = await trip(o, true, claims);
+      expect(sign.error).toBeNull();
+      expect(await risky(o, sign.browser)).toBe("done");
+    });
+
+    test("a password sign-in in the same browser counts for itself", async () => {
+      const o = await configured("switched");
+      const { browser } = await microsoft(o.member.email);
+      const res = await authPost(browser, "/sign-in/email", {
+        email: o.manager.email,
+        password: PASSWORD,
+      });
+      expect(res.status).toBe(200);
+      const [row] = await database.db
+        .select({ at: schema.auth_session.authenticatedAt })
+        .from(schema.auth_session)
+        .where(eq(schema.auth_session.userId, o.manager.id))
+        .orderBy(desc(schema.auth_session.createdAt))
+        .limit(1);
+      expect(row?.at).toBeNull();
+    });
+  });
 
   // ---- managing the connection ----
 
@@ -1057,7 +1160,13 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
       }
       expect((await connectionRow(o.orgId))?.enforced).toBe(true);
       delete browser.headers.origin;
-      expect((await call(browser, "POST", path)).body.enforced).toBe(false);
+      const [named] = await database.db
+        .select({ name: schema.org.name })
+        .from(schema.org)
+        .where(eq(schema.org.id, o.orgId));
+      expect((await call(browser, "POST", path, { confirm: named?.name })).body.enforced).toBe(
+        false,
+      );
       expect((await passwordSignIn(o.member.email)).status).toBe(200);
       const recorded = await database.db
         .select()
@@ -1984,7 +2093,7 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
       });
       expect(changed.status).toBe(200);
       expect((await sessionsOf(o.member)).map((s) => s.ssoTenantId)).toEqual([TENANT]);
-      o.adminBrowser = (await microsoft(o.manager.email)).browser;
+      o.adminBrowser = await freshMicrosoft(o.manager.email);
 
       // Taking the owners' backup away holds them to it too.
       await owners(o, { owners_keep_password: false });

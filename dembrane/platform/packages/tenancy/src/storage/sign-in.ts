@@ -38,6 +38,15 @@ export type DomainRow = typeof org_sso_domain.$inferSelect;
 export type SetupRow = typeof org_sso_setup.$inferSelect;
 export type SetupLinkRow = typeof org_sso_setup_link.$inferSelect;
 
+/**
+ * One change to an organisation's sign-in at a time, until the transaction ends. The rows
+ * below cannot be held before they exist, and a set-up must never appear beside a connection
+ * that is required: stopping one removes both without asking. Taken before any row.
+ */
+export async function lockSignIn(db: Conn, orgId: string) {
+  await db.execute(sql`select pg_advisory_xact_lock(hashtextextended(${`sso:${orgId}`}, 0))`);
+}
+
 export async function connectionRow(db: Conn, orgId: string): Promise<ConnectionRow | null> {
   const [row] = await db
     .select()
@@ -79,6 +88,11 @@ export async function domainsOf(db: Conn, orgId: string): Promise<DomainRow[]> {
     .from(org_sso_domain)
     .where(eq(org_sso_domain.orgId, orgId))
     .orderBy(asc(org_sso_domain.createdAt), asc(org_sso_domain.domain));
+}
+
+/** The same rows, held until the transaction ends, so none is verified while it is judged. */
+export async function lockDomains(db: Conn, orgId: string): Promise<DomainRow[]> {
+  return db.select().from(org_sso_domain).where(eq(org_sso_domain.orgId, orgId)).for("update");
 }
 
 export async function insertDomain(db: Conn, row: typeof org_sso_domain.$inferInsert) {
@@ -414,7 +428,7 @@ export async function revokeSetupLinks(db: Conn, orgId: string, now: Date): Prom
 }
 
 /** Domains of live organisations whose record the worker still looks for. */
-export async function domainsBeingChecked(db: Conn): Promise<DomainRow[]> {
+export async function domainsBeingChecked(db: Conn, limit: number): Promise<DomainRow[]> {
   const rows = await db
     .select({ domain: org_sso_domain })
     .from(org_sso_domain)
@@ -427,7 +441,9 @@ export async function domainsBeingChecked(db: Conn): Promise<DomainRow[]> {
         isNull(org.deleted_at),
       ),
     )
-    .orderBy(asc(org_sso_domain.createdAt));
+    // Never looked for first, then the longest ago.
+    .orderBy(sql`${org_sso_domain.lastCheckedAt} asc nulls first`, asc(org_sso_domain.createdAt))
+    .limit(limit);
   return rows.map((r) => r.domain);
 }
 

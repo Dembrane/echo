@@ -188,9 +188,13 @@ export function auditStore(db: Db) {
         .orderBy(asc(org.name));
     },
 
-    async organisationExists(orgId: string): Promise<boolean> {
-      const [row] = await db.select({ id: org.id }).from(org).where(eq(org.id, orgId)).limit(1);
-      return Boolean(row);
+    async organisation(orgId: string) {
+      const [row] = await db
+        .select({ id: org.id, name: org.name })
+        .from(org)
+        .where(eq(org.id, orgId))
+        .limit(1);
+      return row ?? null;
     },
 
     async retention(orgId: string) {
@@ -216,6 +220,20 @@ export function auditStore(db: Db) {
           where a.org_id = ${orgId}::uuid and a.recorded_at < c.before) as entries
         from c`)) as unknown as { before: string; entries: number }[];
       return { before: new Date(row?.before as string), entries: row?.entries ?? 0 };
+    },
+
+    /**
+     * The settings, held until the transaction ends, so what a change is compared with is
+     * what it replaces. A row is made first: there is nothing to hold without one.
+     */
+    async lockRetention(orgId: string) {
+      await db.insert(audit_retention).values({ orgId }).onConflictDoNothing();
+      const [row] = await db
+        .select({ months: audit_retention.months, holdUntil: audit_retention.holdUntil })
+        .from(audit_retention)
+        .where(eq(audit_retention.orgId, orgId))
+        .for("update");
+      return row as { months: number; holdUntil: string | null };
     },
 
     async setRetentionMonths(orgId: string, months: number) {

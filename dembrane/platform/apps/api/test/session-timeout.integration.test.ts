@@ -548,6 +548,7 @@ run("session time-outs", () => {
     expect(await (await request(path, { headers })).json()).toEqual({
       idle_minutes: null,
       absolute_minutes: null,
+      confirm_word: "Example org",
     });
     const put = (body: unknown) =>
       request(path, {
@@ -575,7 +576,7 @@ run("session time-outs", () => {
     const state = (await (await request("/api/v2/me/session", { headers })).json()) as SessionState;
     expect(state.idle_minutes).toBe(30);
     // Tightened below the session's age: the next request ends it.
-    expect((await put({ idle_minutes: null, absolute_minutes: 60 })).status).toBe(200);
+    expect((await put({ idle_minutes: 30, absolute_minutes: 60 })).status).toBe(200);
     await timedOut(await request("/api/v2/me", { headers }), "absolute");
   });
 

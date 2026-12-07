@@ -13,7 +13,9 @@ export type OwnerNotice =
   | { readonly what: "domain"; readonly domain: string }
   /** Null for a conversation, whose name does not travel. */
   | { readonly what: "deleted"; readonly name: string | null }
-  | { readonly what: "retention"; readonly months: number };
+  | { readonly what: "retention"; readonly months: number }
+  | { readonly what: "grace"; readonly days: number }
+  | { readonly what: "session"; readonly off: boolean };
 
 type Language = "en" | "nl";
 
@@ -25,6 +27,8 @@ const EVENT = {
   app: "SSO_APP_CHANGED",
   deleted: "DATA_DESTROYED",
   retention: "AUDIT_RETENTION_SHORTENED",
+  grace: "DELETION_WINDOW_SHORTENED",
+  session: "SESSION_TIMEOUT_LOOSENED",
 } as const;
 
 function titleOf(n: OwnerNotice, language: Language): string {
@@ -64,6 +68,19 @@ function titleOf(n: OwnerNotice, language: Language): string {
         `Audit log entries are now kept for ${n.months} months`,
         `Auditlogboekregels worden nu ${n.months} maanden bewaard`,
       );
+    case "grace":
+      if (n.days === 0)
+        return say(
+          "Deleted items can no longer be restored",
+          "Verwijderde items kunnen niet meer worden teruggezet",
+        );
+      return say(
+        `Deleted items can now be restored for ${n.days} ${n.days === 1 ? "day" : "days"}`,
+        `Verwijderde items kunnen nu ${n.days} ${n.days === 1 ? "dag" : "dagen"} worden teruggezet`,
+      );
+    case "session":
+      if (n.off) return say("The session timeout was turned off", "De sessietime-out is uitgezet");
+      return say("The session timeout was lengthened", "De sessietime-out is verlengd");
   }
 }
 
@@ -115,7 +132,10 @@ export async function tellOwners(
     }
 }
 
-/** The same notice for a change another area made, naming the person who made it. */
+/**
+ * The same notice for a change another area made, naming the person who made it. `db` is that
+ * change's transaction.
+ */
 export async function tellOwnersOf(
   db: Conn,
   jobs: JobSink,
@@ -126,5 +146,5 @@ export async function tellOwnersOf(
 ): Promise<void> {
   const [who] = await appUsersByIds(db, [appUserId]);
   const by = { appUserId, name: who?.display_name || who?.email || "" };
-  await db.transaction((tx) => tellOwners(tx, jobs, now, orgId, [notice], by));
+  await tellOwners(db, jobs, now, orgId, [notice], by);
 }

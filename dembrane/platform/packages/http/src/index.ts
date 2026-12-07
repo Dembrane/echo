@@ -36,6 +36,11 @@ export interface RequestSession {
   readonly held: boolean;
   readonly userAgent: string | null;
   readonly createdAt: Date;
+  /**
+   * When an outside provider says the person last proved who they are; the epoch when it did
+   * not say. Null for a sign-in dembrane checked itself.
+   */
+  readonly authenticatedAt: Date | null;
   readonly lastSeenAt: Date | null;
   readonly lastActiveAt: Date | null;
 }
@@ -100,15 +105,30 @@ export function requireOrigin(c: Ctx, url: string): void {
 /** How recent a sign-in must be for an action that cannot be taken back. */
 export const FRESH_SIGN_IN_MS = 10 * 60_000;
 
+/**
+ * Whether the person proved who they are recently enough. A password or emailed code counts
+ * from the session's createdAt: only signing in makes a session, and keeping one alive moves
+ * its expiry, never createdAt. Microsoft and Google answer from their own session without
+ * asking anything, so their sign-ins count from the time they say the person last did.
+ */
+export function signedInRecently(
+  session: Pick<RequestSession, "createdAt" | "authenticatedAt">,
+): boolean {
+  const since = session.authenticatedAt ?? session.createdAt;
+  return Date.now() - since.getTime() <= FRESH_SIGN_IN_MS;
+}
+
 /** Called by a service once it knows the request is risky, with the name it acts on. */
-export type RiskGuard = (word: string) => void;
+export type RiskGuard = (word: string, as?: "domain") => void;
+
+/** What the person types to confirm a change to an organisation: its name as pages show it. */
+export const typedName = (org: { id: string; name: string | null }) => org.name?.trim() || org.id;
 
 /**
  * The guard on actions that lower security for everyone or destroy data for good: a person
  * at the dashboard, signed in within the last 10 minutes, who typed what the action acts on.
  * A bearer header is refused whatever else came with it, because sign-in reads it before the
- * cookie. Age is the session's createdAt: only signing in makes a session, and keeping one
- * alive moves its expiry, never createdAt.
+ * cookie.
  */
 export async function riskGuard(c: Ctx, dashboardUrl: string): Promise<RiskGuard> {
   // The body may be absent: the same request is a one-step change when it risks nothing. A
@@ -116,16 +136,18 @@ export async function riskGuard(c: Ctx, dashboardUrl: string): Promise<RiskGuard
   const body = (c.req.method === "DELETE" ? null : await c.req.json().catch(() => null)) as {
     confirm?: unknown;
   } | null;
-  const typed = typeof body?.confirm === "string" ? body.confirm : null;
-  return (word) => {
+  const typed = typeof body?.confirm === "string" ? body.confirm.trim() : null;
+  return (word, as) => {
     const who = requireUser(c);
     if (who.staffPolicies || /^bearer\s/i.test(c.req.header("authorization") ?? ""))
       throw new ForbiddenError("auth.browser_only");
     requireOrigin(c, dashboardUrl);
-    const since = c.get("session")?.createdAt;
-    if (!since || Date.now() - since.getTime() > FRESH_SIGN_IN_MS)
-      throw new ForbiddenError("auth.sign_in_again");
-    if (typed !== word) throw new BadRequestError("request.confirmation_mismatch");
+    const session = c.get("session");
+    if (!session || !signedInRecently(session)) throw new ForbiddenError("auth.sign_in_again");
+    // A domain means the same however it is cased; a name is what was written.
+    const fold = (text: string) => (as === "domain" ? text.toLowerCase() : text);
+    if (typed === null || fold(typed) !== fold(word.trim()))
+      throw new BadRequestError("request.confirmation_mismatch");
   };
 }
 

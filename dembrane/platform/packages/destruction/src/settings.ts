@@ -9,6 +9,17 @@ export function destructionSettings(sql: Sql) {
         where org_id = ${orgId}`;
       return (r?.grace_days as number | undefined) ?? DEFAULT_GRACE_DAYS;
     },
+    /**
+     * The window, held until the transaction ends, so a change is compared with what it
+     * replaces. A row is made first: there is nothing to hold without one.
+     */
+    async lockGraceDays(orgId: string, by: string, now: string): Promise<number> {
+      await sql`insert into org_destruction_setting (org_id, grace_days, updated_by, updated_at)
+        values (${orgId}, ${DEFAULT_GRACE_DAYS}, ${by}, ${now}) on conflict (org_id) do nothing`;
+      const [r] = await sql`select grace_days from org_destruction_setting
+        where org_id = ${orgId} for update`;
+      return r?.grace_days as number;
+    },
     async setGraceDays(orgId: string, days: number, by: string, now: string) {
       await sql`insert into org_destruction_setting (org_id, grace_days, updated_by, updated_at)
         values (${orgId}, ${days}, ${by}, ${now})

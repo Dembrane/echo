@@ -13,6 +13,7 @@ import {
   bodyAction,
   bodyObject,
   CREATES,
+  collectAction,
   collectAgentCalls,
   collectSetupLinks,
   EXCLUDED_ROUTES,
@@ -361,13 +362,16 @@ export function auditMiddleware(deps: Deps): MiddlewareHandler<Env> {
     const before = mutating ? await nameOf(c, object) : null;
 
     let links: SetupLinkNote[] = [];
+    let noted: string | undefined;
     const calls = await collectAgentCalls(async () => {
-      ({ links } = await collectSetupLinks(next));
+      ({ action: noted } = await collectAction(async () => {
+        ({ links } = await collectSetupLinks(next));
+      }));
     });
     const status = c.res.status;
     const principal = c.get("principal") as Signed | null | undefined;
     const context = {
-      action: own ?? actionOf(method, pattern),
+      action: noted ?? own ?? actionOf(method, pattern),
       requestId: c.get("requestId"),
       status,
     };

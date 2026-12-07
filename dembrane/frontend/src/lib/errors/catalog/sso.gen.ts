@@ -101,6 +101,13 @@ export const sso = {
     detail: "The client secret has expired",
     description: "Microsoft refused the client secret as expired when saving the app details.",
   },
+  "sso.requirement_on": {
+    action: "none",
+    detail: "Microsoft sign-in is required",
+    audience: "developer",
+    description:
+      "Stopping a set-up, or setting up another tenant, was asked while Microsoft sign-in is required.",
+  },
   "sso.setup_not_started": {
     action: "fix_input",
     detail: "Add your email domain first",

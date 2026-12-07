@@ -21,7 +21,7 @@ import {
   NotFoundError,
   newId,
 } from "@dembrane/core";
-import type { Signed } from "@dembrane/http";
+import { type RiskGuard, type Signed, typedName } from "@dembrane/http";
 import { localeOfEmail, localesOfAppUsers } from "@dembrane/i18n";
 import { isoTimestamp } from "@dembrane/legacy-shape";
 import { publish } from "@dembrane/realtime";
@@ -38,6 +38,7 @@ import { checkLogoFile, deleteLogo, isOwnedFile, saveLogo } from "../logos";
 import { effectiveMembers, followsOrgAdmins, seatState } from "../members";
 import { emit, emitToAll, staffAppUsers } from "../notify";
 import { pyInt, pyRound } from "../numbers";
+import { tellOwners } from "../owner-notices";
 import {
   countPendingInvites,
   insertOrgInvite,
@@ -53,6 +54,7 @@ import {
   liveConversationDurations,
   liveProjectsIn,
   lockOrgCreate,
+  lockOrgSessionPolicy,
   managedOrgTiers,
   orgSessionPolicy,
   partnerOrgNamesExternalOf,
@@ -967,16 +969,24 @@ export function orgService(deps: TenancyDeps) {
       const member = requireOnboarded(who);
       await requireOrgRole(orgId, member, "admin");
       const row = await orgSessionPolicy(db, orgId);
+      const org = await orgById(db, orgId);
       return {
         idle_minutes: row?.idle_minutes ?? null,
         absolute_minutes: row?.absolute_minutes ?? null,
+        // What is typed to confirm lengthening a limit or turning it off.
+        confirm_word: typedName({ id: orgId, name: org?.name ?? null }),
       };
     },
 
+    /**
+     * Shortening a limit protects more. Lengthening one or removing it protects everyone
+     * less, so that is guarded and every owner hears.
+     */
     async setSessionPolicy(
       who: Signed,
       orgId: string,
       body: { idle_minutes: number | null; absolute_minutes: number | null },
+      guard: RiskGuard,
     ) {
       const member = requireOnboarded(who);
       await requireOrgRole(orgId, member, "admin");
@@ -984,10 +994,27 @@ export function orgService(deps: TenancyDeps) {
         idle_minutes: body.idle_minutes,
         absolute_minutes: body.absolute_minutes,
       };
-      await saveOrgSessionPolicy(db, orgId, {
-        ...limits,
-        updated_by: member.appUserId,
-        updated_at: clock(deps),
+      const org = await orgById(db, orgId);
+      const user = await appUser(db, member.appUserId);
+      const by = { appUserId: member.appUserId, name: user?.display_name || user?.email || "" };
+      await db.transaction(async (tx) => {
+        const before = await lockOrgSessionPolicy(tx, orgId);
+        const longer = (was: number | null, next: number | null) =>
+          was !== null && (next === null || next > was);
+        const loosened =
+          longer(before.idle_minutes, limits.idle_minutes) ||
+          longer(before.absolute_minutes, limits.absolute_minutes);
+        if (loosened) guard(typedName({ id: orgId, name: org?.name ?? null }));
+        await saveOrgSessionPolicy(tx, orgId, {
+          ...limits,
+          updated_by: member.appUserId,
+          updated_at: clock(deps),
+        });
+        if (loosened) {
+          const off = limits.idle_minutes === null && limits.absolute_minutes === null;
+          const notice = { what: "session" as const, off };
+          await tellOwners(tx, deps.jobs, clock(deps), orgId, [notice], by);
+        }
       });
       // Applies on the next request here, and in every other process once it hears.
       forgetSessionPolicies(db);

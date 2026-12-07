@@ -25,8 +25,8 @@ const SETUP_LINK = { name: "sso_setup_link", capacity: 30, windowSeconds: 600 };
  */
 export function signInRoutes(deps: TenancyDeps) {
   const svc = signInService(deps);
-  const flow = signInSetupService(deps);
   const limiter = deps.limiter ?? new RateLimiter(new MemoryRateCounter());
+  const flow = signInSetupService(deps, limiter);
   const limited: MiddlewareHandler<Env> = async (c, next) => {
     await limiter.check(SETUP_LINK, clientIp(c));
     await next();
@@ -78,7 +78,9 @@ export function signInRoutes(deps: TenancyDeps) {
       const guard = await riskGuard(c, deps.dashboardUrl);
       return c.json(await svc.enforce(who, id(c), body.data, guard));
     })
-    .get(`${base}/impact`, async (c) => c.json(await svc.impact(h.user(c), id(c))))
+    .get(`${base}/impact`, async (c) =>
+      c.json(await svc.impact(h.user(c), id(c), c.req.query("domain_id") ?? null)),
+    )
     .post(`${base}/lookup`, fromDashboard, async (c) => {
       const who = h.user(c);
       const { body } = await p.validate(c.req, { body: AddSignInDomain });

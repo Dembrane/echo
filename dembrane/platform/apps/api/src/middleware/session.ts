@@ -23,6 +23,7 @@ export async function readSession(
     held: s.held === true,
     userAgent: s.userAgent ?? null,
     createdAt: new Date(s.createdAt),
+    authenticatedAt: s.authenticatedAt ? new Date(s.authenticatedAt) : null,
     lastSeenAt: s.lastSeenAt ? new Date(s.lastSeenAt) : null,
     lastActiveAt: s.lastActiveAt ? new Date(s.lastActiveAt) : null,
   };

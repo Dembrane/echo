@@ -18,6 +18,7 @@ import { MemoryRateCounter, RateLimiter } from "@dembrane/ratelimit";
 import {
   checkPendingDomains,
   MemoryJobSink,
+  PER_PASS,
   tenancyRoutes,
   tenancyWorker,
 } from "@dembrane/tenancy";
@@ -26,6 +27,7 @@ import { Hono } from "hono";
 import postgres from "postgres";
 import type { Deps, Env } from "../src/deps";
 import { auditMiddleware } from "../src/middleware/audit";
+import { clientAddress } from "../src/middleware/client-ip";
 import { onError } from "../src/middleware/errors";
 import { session } from "../src/middleware/session";
 import { principalLookup } from "../src/principals";
@@ -91,6 +93,8 @@ run("setting up Microsoft sign-in", () => {
   const now = () => new Date(Date.now() + ahead);
   let visitors = 0;
   const logger = createLogger({ level: "silent", service: "test", release: "test", env: "test" });
+  /** What happens elsewhere while Microsoft is being asked about a tenant. */
+  let duringTenantCheck: (() => Promise<void>) | undefined;
 
   const txtRecords = async (name: string) => {
     looked.push(name);
@@ -146,7 +150,16 @@ run("setting up Microsoft sign-in", () => {
         jobs: new MemoryJobSink(),
         dashboardUrl: DASHBOARD,
         inviteSecret: "invite-secret-for-tests",
-        signIn: signInSetup(auth, { authority: entra.url, txtRecords }),
+        signIn: (() => {
+          const real = signInSetup(auth, { authority: entra.url, txtRecords });
+          return {
+            ...real,
+            tenant: async (id: string) => {
+              await duringTenantCheck?.();
+              return real.tenant(id);
+            },
+          };
+        })(),
         limiter,
         now,
       }),
@@ -166,6 +179,7 @@ run("setting up Microsoft sign-in", () => {
     ahead = 0;
     looked.length = 0;
     entra.down.clear();
+    duringTenantCheck = undefined;
   });
 
   // ---- people, organisations and calls ----
@@ -255,7 +269,7 @@ run("setting up Microsoft sign-in", () => {
     expect(res.status).toBe(200);
     return {
       body: res.body,
-      token: new URL(res.body.link_url).pathname.split("/").at(-1) as string,
+      token: new URL(res.body.link_url).hash.slice(1),
     };
   };
 
@@ -409,6 +423,64 @@ run("setting up Microsoft sign-in", () => {
       expect(changed.domains[0].record_value).not.toBe(first.domains[0].record_value);
       const other = await begin(o, "other-moved.example", OTHER_TENANT);
       expect(other.domains.map((d: Json) => d.domain)).toEqual(["other-moved.example"]);
+    });
+
+    test("a tenant change that drops the details is recorded as a connection change", async () => {
+      const o = await organisation("relabel");
+      await begin(o);
+      await save(o);
+      await begin(o, o.domain, OTHER_TENANT);
+      expect(await trail(o.orgId, "sso.domain_add")).toHaveLength(1);
+      // The save, and the change of tenant that undid it.
+      expect(await trail(o.orgId, "sso.connection_change")).toHaveLength(2);
+    });
+
+    /** What another admin's Require does while this request waits on Microsoft. */
+    const otherAdminFinishes = (o: Org, enforced: boolean) => async () => {
+      duringTenantCheck = undefined;
+      await database.db
+        .update(schema.org_sso_connection)
+        .set({ enforced })
+        .where(eq(schema.org_sso_connection.orgId, o.orgId));
+      await database.db.delete(schema.org_sso_setup).where(eq(schema.org_sso_setup.orgId, o.orgId));
+    };
+
+    const setupRows = (o: Org) =>
+      database.db
+        .select()
+        .from(schema.org_sso_setup)
+        .where(eq(schema.org_sso_setup.orgId, o.orgId));
+
+    test.each([true, false])(
+      "never starts again beside a connection finished meanwhile (required: %p)",
+      async (enforced) => {
+        const o = await organisation(`race-${enforced}`);
+        await begin(o);
+        await save(o);
+        await verifyByDns(o);
+        await check();
+        duringTenantCheck = otherAdminFinishes(o, enforced);
+        const res = await call(o.browser, "PUT", `${base(o.orgId)}/setup`, {
+          domain: `second-${o.domain}`,
+          tenant_id: OTHER_TENANT,
+        });
+        // Required, another tenant is refused; otherwise the domain is only added.
+        expect(res.body.code ?? "added").toBe(enforced ? "sso.requirement_on" : "added");
+        expect(await setupRows(o)).toEqual([]);
+        const after = await state(o);
+        expect(after.connection).toMatchObject({ tenant_id: TENANT, enforced });
+        expect(after.domains.find((d: Json) => d.domain === o.domain)?.verified).toBe(true);
+      },
+    );
+
+    test("tenant lookups are limited per organisation", async () => {
+      const o = await organisation("many");
+      const other = await organisation("few");
+      const lookUp = (who: Org) =>
+        call(who.browser, "POST", `${base(who.orgId)}/lookup`, { domain: "nobody.example" });
+      for (let i = 0; i < 20; i++) expect((await lookUp(o)).status).toBe(200);
+      expect((await lookUp(o)).status).toBe(429);
+      expect((await lookUp(other)).status).toBe(200);
     });
 
     test("is for owners and admins, asked from the dashboard", async () => {
@@ -603,6 +675,74 @@ run("setting up Microsoft sign-in", () => {
     });
   });
 
+  // ---- one pass of the checks ----
+
+  test("one pass looks up only so many domains, the longest waiting first", async () => {
+    const orgId = newId();
+    await database.db.insert(schema.org).values({ id: orgId, name: "Org many domains" });
+    await database.db.update(schema.org_sso_domain).set({ checkUntil: null });
+    const hour = 3_600_000;
+    const rows = Array.from({ length: PER_PASS + 5 }, (_, i) => ({
+      id: newId(),
+      orgId,
+      domain: `d${i}.many.example`,
+      token: "t",
+      checkUntil: new Date(Date.now() + 7 * DAY),
+      // The last five were never looked for; the rest an hour ago.
+      lastCheckedAt: i < PER_PASS ? new Date(Date.now() - hour) : null,
+    }));
+    await database.db.insert(schema.org_sso_domain).values(rows);
+    dnsDown = true;
+    expect((await check()).checked).toBe(PER_PASS);
+    expect(looked).toHaveLength(PER_PASS);
+    expect(looked).toContain(`_dembrane.d${PER_PASS + 4}.many.example`);
+    const left = new Set(rows.map((r) => `_dembrane.${r.domain}`));
+    for (const name of looked) left.delete(name);
+    looked.length = 0;
+    await check(new Date(Date.now() + 1000));
+    // The five left over lead the next pass, though no DNS server answers.
+    for (const name of left) expect(looked).toContain(name);
+    await database.db.delete(schema.org_sso_domain).where(eq(schema.org_sso_domain.orgId, orgId));
+  });
+
+  test("the setup link's limit follows the caller's address through our proxies", async () => {
+    const proxied = new Hono<Env>();
+    proxied.onError(onError);
+    proxied.use("*", (c, next) => {
+      c.set("logger", logger);
+      return next();
+    });
+    proxied.use(
+      "*",
+      clientAddress({ config: { http: { trustedProxies: ["10.0.0.0/8"] } } } as unknown as Deps),
+    );
+    proxied.route(
+      "/",
+      tenancyRoutes({
+        db: database.db,
+        accessStore: new DrizzleAccessStore(database.db),
+        jobs: new MemoryJobSink(),
+        dashboardUrl: DASHBOARD,
+        inviteSecret: "invite-secret-for-tests",
+        signIn: signInSetup(auth, { authority: entra.url, txtRecords }),
+        limiter: new RateLimiter(new MemoryRateCounter()),
+      }),
+    );
+    const open = async (chain: string) =>
+      (
+        await proxied.request(`${API}/api/v2/sign-in-setup/open`, {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-forwarded-for": chain },
+          body: JSON.stringify({ token: "nothing" }),
+        })
+      ).status;
+    for (let i = 0; i < 30; i++) expect(await open("203.0.113.5, 10.1.2.3")).toBe(200);
+    expect(await open("203.0.113.5, 10.1.2.3")).toBe(429);
+    // Whatever the caller writes in front changes nothing; another caller is unaffected.
+    expect(await open("192.0.2.9, 203.0.113.5, 10.1.2.3")).toBe(429);
+    expect(await open("203.0.113.6, 10.1.2.3")).toBe(200);
+  });
+
   // ---- the setup link ----
 
   describe("the setup link", () => {
@@ -613,7 +753,10 @@ run("setting up Microsoft sign-in", () => {
       );
       await begin(o);
       const { body, token } = await makeLink(o);
-      expect(body.link_url).toBe(`${DASHBOARD}/setup/${token}`);
+      expect(body.link_url).toBe(`${DASHBOARD}/setup#${token}`);
+      // What a browser asks the web server for holds nothing of it.
+      const sent = new URL(body.link_url);
+      expect(`${sent.pathname}${sent.search}`).toBe("/setup");
       expect(token).toHaveLength(43);
       const [row] = await linkRows(o.orgId);
       expect(row?.tokenHash).toBe(createHash("sha256").update(token).digest("hex"));

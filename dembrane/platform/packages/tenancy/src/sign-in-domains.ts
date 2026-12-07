@@ -28,6 +28,11 @@ export const RECORD_PREFIX = "dembrane-verification=";
 /** How long the record is looked for after the domain is added, or checked again by hand. */
 const CHECK_DAYS = 7;
 const AT_ONCE = 10;
+/**
+ * The most one pass looks up, so it ends well within its job's time even when no DNS server
+ * answers. The ones waiting longest go first, so the rest come round in later passes.
+ */
+export const PER_PASS = 200;
 
 export type DomainCheck = "verified" | "record_not_found" | "dns_unavailable" | "claimed";
 export type TxtRecords = (name: string) => Promise<string[]>;
@@ -160,10 +165,12 @@ export async function checkPendingDomains(d: {
   now: Date;
   txtRecords: TxtRecords;
 }): Promise<{ checked: number; verified: number; stopped: number }> {
-  const rows = await domainsBeingChecked(d.db);
+  const rows = await domainsBeingChecked(d.db, PER_PASS);
   const counts = { checked: rows.length, verified: 0, stopped: 0 };
   const one = async (row: DomainRow) => {
     const { result, written } = await checkDomain(d.db, d.now, d.txtRecords, row);
+    // A look that failed counts too, or the same domains would head every pass.
+    if (result === "dns_unavailable") await updateDomain(d.db, row.id, { lastCheckedAt: d.now });
     if (written) {
       counts.verified++;
       await recordSystem(d, {

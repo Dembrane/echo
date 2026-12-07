@@ -49,6 +49,8 @@ const SEVERITY: Record<string, NotificationSeverity> = {
   SSO_APP_CHANGED: "action_required",
   DATA_DESTROYED: "destructive",
   AUDIT_RETENTION_SHORTENED: "action_required",
+  DELETION_WINDOW_SHORTENED: "action_required",
+  SESSION_TIMEOUT_LOOSENED: "action_required",
   SSO_SETUP_DOMAIN_STOPPED: "action_required",
   SSO_DOMAIN_STOPPED: "action_required",
 };

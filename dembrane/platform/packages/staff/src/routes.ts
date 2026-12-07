@@ -38,7 +38,15 @@ import {
   UnavailableError,
 } from "@dembrane/core";
 import { type Db, schema } from "@dembrane/db";
-import { type Ctx, type Env, requireOrigin, requireUser, v } from "@dembrane/http";
+import {
+  type Ctx,
+  type Env,
+  requireOrigin,
+  requireUser,
+  riskGuard,
+  typedName,
+  v,
+} from "@dembrane/http";
 import { directusTime } from "@dembrane/legacy-shape";
 import type { Mailer } from "@dembrane/mail";
 import type { Logger } from "@dembrane/observability";
@@ -446,14 +454,19 @@ export function staffRoutes(deps: StaffRouteDeps) {
     return c.json({ status: "ok", org_id: id, is_partner: body.is_partner });
   });
 
-  // The way out when an organisation's Microsoft setup locks its people out.
+  // The way out when an organisation's Microsoft setup locks its people out. It lowers
+  // security for all of them, so a person does it: a fresh sign-in and the name typed.
   app.post(`${A}/orgs/:org_id/sign-in/stop-requiring`, async (c) => {
     // The staff console is part of the dashboard.
     requireOrigin(c, deps.config.http.dashboardUrl);
     const id = c.req.param("org_id");
     await staff(c, "staff:workspaces", "org.sign_in.stop_requiring", ["org", id]);
     if (!deps.signIn) throw new UnavailableError("internal.unavailable");
-    if (!isUuid(id) || !(await deps.signIn.stopRequiring(id, clock())))
+    const guard = await riskGuard(c, deps.config.http.dashboardUrl);
+    const org = isUuid(id) ? await s.org(id) : null;
+    if (!org) throw new NotFoundError("sso.not_configured");
+    guard(typedName({ id, name: org.name }));
+    if (!(await deps.signIn.stopRequiring(id, clock())))
       throw new NotFoundError("sso.not_configured");
     return c.json({ status: "ok", org_id: id, enforced: false });
   });

@@ -22,8 +22,9 @@ import {
 } from "@dembrane/audit";
 import { ForbiddenError, NotFoundError } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
-import { type Env, requireUser, riskGuard, type Signed, v } from "@dembrane/http";
+import { type Env, requireUser, riskGuard, type Signed, typedName, v } from "@dembrane/http";
 import { Hono } from "hono";
+import type { AccountApiDeps } from "./routes";
 
 const EXPORT_BATCH = 1_000;
 
@@ -44,9 +45,6 @@ async function requireManager(store: AuditStore, who: Signed, orgId: string) {
   if (!found) throw new ForbiddenError("access.forbidden");
   return found;
 }
-
-/** What the person types to shorten retention: the organisation's name as pages show it. */
-const typedName = (org: { id: string; name: string | null }) => org.name?.trim() || org.id;
 
 /**
  * Without an organisation, everyone reads their own actions, staff included. With one, its
@@ -248,7 +246,7 @@ export function auditRoutes(deps: {
   db: Db;
   staffAudit: StaffAudit;
   dashboardUrl: string;
-  onRetentionShortened: (orgId: string, months: number, appUserId: string) => Promise<void>;
+  onRetentionShortened: AccountApiDeps["onRetentionShortened"];
 }) {
   const store = auditStore(deps.db);
   const actors = actorLookup(deps.db);
@@ -366,12 +364,17 @@ export function auditRoutes(deps: {
       const orgId = c.req.param("org_id");
       const org = await requireManager(store, who, orgId);
       const { body } = await v.validate(c, { body: { months } });
-      // Keeping longer takes nothing away; keeping shorter removes entries for good.
-      const shorter = body.months < (await store.retention(orgId)).months;
-      if (shorter) (await riskGuard(c, deps.dashboardUrl))(typedName(org));
-      await store.setRetentionMonths(orgId, body.months);
-      // Only a manager gets this far, so the caller has an app user.
-      if (shorter) await deps.onRetentionShortened(orgId, body.months, who.appUserId as string);
+      const guard = await riskGuard(c, deps.dashboardUrl);
+      await deps.db.transaction(async (tx) => {
+        const held = auditStore(tx as unknown as Db);
+        // Keeping longer takes nothing away; keeping shorter removes entries for good.
+        const shorter = body.months < (await held.lockRetention(orgId)).months;
+        if (shorter) guard(typedName(org));
+        await held.setRetentionMonths(orgId, body.months);
+        // Only a manager gets this far, so the caller has an app user.
+        if (shorter)
+          await deps.onRetentionShortened(tx, orgId, body.months, who.appUserId as string);
+      });
       return c.json(await retentionOf(orgId));
     })
     .put("/api/v2/admin/orgs/:org_id/audit-hold", async (c) => {
@@ -386,9 +389,21 @@ export function auditRoutes(deps: {
       });
       // Null ends the hold.
       const { body } = await v.validate(c, { body: { hold_until: v.optional(day) } });
-      if (!isUuidText(orgId) || !(await store.organisationExists(orgId)))
-        throw new NotFoundError("organisation.not_found");
-      await store.setHold(orgId, body.hold_until);
+      const org = isUuidText(orgId) ? await store.organisation(orgId) : null;
+      if (!org) throw new NotFoundError("organisation.not_found");
+      const guard = await riskGuard(c, deps.dashboardUrl);
+      await deps.db.transaction(async (tx) => {
+        const held = auditStore(tx as unknown as Db);
+        const { holdUntil } = await held.lockRetention(orgId);
+        // A hold that ends, or ends sooner, lets entries it kept be removed.
+        const today = new Date().toISOString().slice(0, 10);
+        const loosened =
+          holdUntil !== null &&
+          holdUntil >= today &&
+          (body.hold_until === null || body.hold_until < holdUntil);
+        if (loosened) guard(typedName(org));
+        await held.setHold(orgId, body.hold_until);
+      });
       return c.json(await retentionOf(orgId));
     });
 }

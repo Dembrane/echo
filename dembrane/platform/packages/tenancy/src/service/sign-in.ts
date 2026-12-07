@@ -1,5 +1,5 @@
 import { ORG_MANAGERS } from "@dembrane/access";
-import { noteSetupLink } from "@dembrane/audit";
+import { noteAction, noteSetupLink } from "@dembrane/audit";
 import { normalizeDomain } from "@dembrane/auth";
 import {
   BadRequestError,
@@ -9,7 +9,7 @@ import {
   newId,
   UnavailableError,
 } from "@dembrane/core";
-import type { RiskGuard, Signed } from "@dembrane/http";
+import { type RiskGuard, type Signed, typedName } from "@dembrane/http";
 import { isoTimestamp } from "@dembrane/legacy-shape";
 import { type Member, requireOnboarded } from "../context";
 import type { Conn } from "../db";
@@ -46,7 +46,9 @@ import {
   domainsOf,
   insertDomain,
   lockConnection,
+  lockDomains,
   lockSetup,
+  lockSignIn,
   ownersWithBackup,
   revokeSetupLinks,
   setupLinkUsedSince,
@@ -123,12 +125,14 @@ export function signInService(deps: TenancyDeps) {
   async function confirmWord(conn: Conn, orgId: string, domains: readonly DomainRow[]) {
     const verified = domains.filter((d) => d.verifiedAt);
     if (verified.length < 2) return verified[0]?.domain ?? null;
-    return (await orgById(conn, orgId))?.name?.trim() || orgId;
+    return typedName({ id: orgId, name: (await orgById(conn, orgId))?.name ?? null });
   }
 
   /** The guard on a change that ends the requirement for everyone the connection holds. */
   async function guardConnection(tx: Conn, orgId: string, guard: RiskGuard) {
-    guard((await confirmWord(tx, orgId, await domainsOf(tx, orgId))) ?? orgId);
+    const domains = await domainsOf(tx, orgId);
+    const one = domains.filter((d) => d.verifiedAt).length === 1;
+    guard((await confirmWord(tx, orgId, domains)) ?? orgId, one ? "domain" : undefined);
   }
 
   const domainView = (d: DomainRow) => ({
@@ -246,6 +250,7 @@ export function signInService(deps: TenancyDeps) {
       const now = clock(deps);
       const by = await named(member);
       const revoked = await db.transaction(async (tx) => {
+        await lockSignIn(tx, orgId);
         const ended = sealed ? await revokeSetupLinks(tx, orgId, now) : false;
         // Asked again under the locks: the requirement may have come on while Microsoft was
         // being asked.
@@ -267,6 +272,7 @@ export function signInService(deps: TenancyDeps) {
       const member = await manager(who, orgId);
       const by = await named(member);
       await db.transaction(async (tx) => {
+        await lockSignIn(tx, orgId);
         const current = await lockConnection(tx, orgId);
         const domains = await domainsOf(tx, orgId);
         if (current?.enforced) await guardConnection(tx, orgId, guard);
@@ -298,27 +304,29 @@ export function signInService(deps: TenancyDeps) {
     },
 
     /**
-     * Removing the last verified domain while Microsoft is required ends the requirement, so
-     * it is guarded; every other removal goes in one step.
+     * Removing a verified domain while Microsoft is required lets the accounts on it use a
+     * password again, and the last one ends the requirement: guarded, and every owner hears.
+     * Not only the last one: another domain can be verified first, leaving a requirement
+     * that holds nobody. Every other removal goes in one step.
      */
     async removeDomain(who: Signed, orgId: string, domainId: string, guard: RiskGuard) {
       const member = await manager(who, orgId);
       const row = await ownDomain(orgId, domainId);
       const by = await named(member);
       await db.transaction(async (tx) => {
+        await lockSignIn(tx, orgId);
         const current = await lockConnection(tx, orgId);
-        const verified = (await domainsOf(tx, orgId)).filter((d) => d.verifiedAt);
-        const last = verified.length === 1 && verified[0]?.id === row.id;
-        if (last && current?.enforced) guard(row.domain);
+        const verified = (await lockDomains(tx, orgId)).filter((d) => d.verifiedAt);
+        const frees = Boolean(current?.enforced) && verified.some((d) => d.id === row.id);
+        if (frees) guard(row.domain, "domain");
         await deleteDomain(tx, row.id);
         // With no verified domain left nothing is enforced, and adding one back must not
         // start enforcing without anyone saying so.
-        if (!(await domainsOf(tx, orgId)).some((d) => d.verifiedAt)) {
+        if (!verified.some((d) => d.id !== row.id))
           await updateConnection(tx, orgId, { enforced: false });
-          if (current?.enforced) {
-            const notice = { what: "domain" as const, domain: row.domain };
-            await tellOwners(tx, deps.jobs, clock(deps), orgId, [notice], by);
-          }
+        if (frees) {
+          const notice = { what: "domain" as const, domain: row.domain };
+          await tellOwners(tx, deps.jobs, clock(deps), orgId, [notice], by);
         }
       });
       return view(orgId, member);
@@ -333,6 +341,7 @@ export function signInService(deps: TenancyDeps) {
       const member = await manager(who, orgId);
       const by = await named(member);
       const revoked = await db.transaction(async (tx) => {
+        await lockSignIn(tx, orgId);
         // Requiring finishes a set-up still under way, so its link ends with it.
         const finishing = input.enforced === true;
         const ended = finishing ? await revokeSetupLinks(tx, orgId, clock(deps)) : false;
@@ -345,6 +354,13 @@ export function signInService(deps: TenancyDeps) {
             throw new BadRequestError("sso.enforce_needs_domain");
           if (!testedBy(c, member.appUserId)) throw new BadRequestError("sso.enforce_needs_test");
         }
+        // The body names two settings: the entry says which one this request changed, so
+        // removing the backup is not recorded as requiring what was required already.
+        const backupChanges =
+          input.owners_keep_password !== null &&
+          input.owners_keep_password !== c.ownersKeepPassword;
+        if (backupChanges && (input.enforced ?? c.enforced) === c.enforced)
+          noteAction("sso.owner_backup_change");
         // Stopping the requirement, or taking the backup away while it holds, is risky. With
         // the requirement off the backup decides nothing yet.
         if (c.enforced && (input.enforced === false || input.owners_keep_password === false)) {
@@ -378,10 +394,15 @@ export function signInService(deps: TenancyDeps) {
       return view(orgId, member);
     },
 
-    /** Who requiring Microsoft sign-in would reach, shown before the admin confirms. */
-    async impact(who: Signed, orgId: string) {
+    /**
+     * Who requiring Microsoft sign-in would reach, shown before the admin confirms. With a
+     * domain, only those on it: who removing that one concerns.
+     */
+    async impact(who: Signed, orgId: string, domainId: string | null) {
       const member = await manager(who, orgId);
-      const domains = (await domainsOf(db, orgId)).filter((d) => d.verifiedAt);
+      const domains = (await domainsOf(db, orgId)).filter(
+        (d) => d.verifiedAt && (domainId === null || d.id === domainId),
+      );
       const counted = await accountsOnDomains(
         db,
         orgId,

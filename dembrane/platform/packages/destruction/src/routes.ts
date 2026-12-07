@@ -159,12 +159,17 @@ export function destructionRoutes(deps: DestructionDeps) {
   );
 
   app.get(`${org}/settings`, async (c) => c.json(await svc.orgSettings(caller(c), oid(c))));
+  const graceDays = v.int({ ge: 0, le: MAX_GRACE_DAYS });
+  app.get(`${org}/settings/preview`, async (c) => {
+    const who = caller(c);
+    const { query: q } = await v.validate(c, { query: { grace_days: graceDays } });
+    return c.json(await svc.gracePreview(who, oid(c), q.grace_days));
+  });
   app.patch(`${org}/settings`, async (c) => {
     const who = caller(c);
-    const { body } = await v.validate(c, {
-      body: { grace_days: v.int({ ge: 0, le: MAX_GRACE_DAYS }) },
-    });
-    return c.json(await svc.setGraceDays(who, oid(c), body.grace_days));
+    const { body } = await v.validate(c, { body: { grace_days: graceDays } });
+    const guard = await riskGuard(c, deps.dashboardUrl);
+    return c.json(await svc.setGraceDays(who, oid(c), body.grace_days, guard));
   });
   app.get(`${org}/workspaces`, async (c) => c.json(await svc.deletedWorkspaces(caller(c), oid(c))));
   app.post(`${org}/workspaces/:workspace_id/restore`, async (c) =>

@@ -5,6 +5,7 @@ import { type ConversationsDeps, conversationRoutes } from "@dembrane/conversati
 import { newId, PlatformError } from "@dembrane/core";
 import { createDb, migrate } from "@dembrane/db";
 import {
+  type DestructionDeps,
   type DestructionMode,
   destructionEngine,
   destructionRoutes,
@@ -17,7 +18,13 @@ import { createLogger, initTracing } from "@dembrane/observability";
 import { projectRoutes, projectsStorage } from "@dembrane/projects";
 import { installQueueSchema, type JobDefinition, Queue } from "@dembrane/queue";
 import type { ObjectStorage } from "@dembrane/storage";
-import { MemoryJobSink, tenancyRoutes } from "@dembrane/tenancy";
+import {
+  MemoryJobSink,
+  queueSink,
+  tellOwnersOf,
+  tenancyApiJobs,
+  tenancyRoutes,
+} from "@dembrane/tenancy";
 import { Hono } from "hono";
 import { PDFDocument } from "pdf-lib";
 import postgres from "postgres";
@@ -106,6 +113,9 @@ run("permanent deletion", () => {
   const daily = (mode: DestructionMode = "execute") =>
     runDue({ db: database.db, engine: engine(mode), logger, now });
 
+  /** What the owners hear about a shorter window; silent unless a test listens. */
+  let graceNotice: DestructionDeps["onGraceShortened"] = async () => {};
+
   const app = (mode: DestructionMode = "execute") => {
     const access = new Access(new DrizzleAccessStore(database.db));
     const jobs = {
@@ -132,6 +142,7 @@ run("permanent deletion", () => {
       "/",
       destructionRoutes({
         onDestroyedByHand: async () => {},
+        onGraceShortened: (tx, org, days, by) => graceNotice(tx, org, days, by),
         db: database.db,
         access,
         accessStore: new DrizzleAccessStore(database.db),
@@ -618,6 +629,44 @@ run("permanent deletion", () => {
     return rows;
   };
 
+  test("the owners' email is queued in the change's own transaction, or not at all", async () => {
+    const queue = new Queue(
+      url,
+      logger,
+      initTracing({ service: "t", release: "r", env: "test", sampleRatio: 0 }).tracer,
+    );
+    await queue.start([...tenancyApiJobs]);
+    const emails = async () =>
+      (
+        await sql`select count(*)::int as n from dbos.workflow_status where name = 'tenancy.email'`
+      )[0]?.n as number;
+    const days = async () => (await call(anne, "GET", `${orgBase()}/settings`)).data.grace_days;
+    const shorten = (grace_days: number) =>
+      call(anne, "PATCH", `${orgBase()}/settings`, {
+        grace_days,
+        confirm: "Gemeente Voorbeeldstad",
+      });
+    const tell: DestructionDeps["onGraceShortened"] = (tx, org, n, by) =>
+      tellOwnersOf(tx, queueSink(queue), org, { what: "grace", days: n }, by);
+    try {
+      const before = await emails();
+      // The email is enqueued and then the change fails: neither is kept.
+      graceNotice = async (...args) => {
+        await tell(...args);
+        throw new Error("after the email was queued");
+      };
+      await expect(shorten(3)).rejects.toThrow("after the email was queued");
+      expect([await days(), await emails()]).toEqual([7, before]);
+      graceNotice = tell;
+      expect((await shorten(3)).status).toBe(200);
+      expect([await days(), await emails()]).toEqual([3, before + 1]);
+    } finally {
+      graceNotice = async () => {};
+      await call(anne, "PATCH", `${orgBase()}/settings`, { grace_days: 7 });
+      await queue.stop();
+    }
+  });
+
   test("on the real queue both jobs run, keep no id in it and put each batch on the trail", async () => {
     const { c } = await seeded();
     await deleteConversation(c.id);
@@ -839,7 +888,9 @@ run("permanent deletion", () => {
     expect(
       (await call(anne, "POST", `${base()}/restore`, { type: "conversation", id: c.id })).status,
     ).toBe(200);
-    await call(anne, "PATCH", `${orgBase()}/settings`, { grace_days: 0 });
+    // Shortening is guarded (risky-guard.integration.test.ts), so the name goes with it.
+    const confirm = "Gemeente Voorbeeldstad";
+    await call(anne, "PATCH", `${orgBase()}/settings`, { grace_days: 0, confirm });
     await deleteConversation(c.id);
     const res = await call(anne, "POST", `${base()}/restore`, { type: "conversation", id: c.id });
     expect(res.data.code).toBe("destruction.window_closed");

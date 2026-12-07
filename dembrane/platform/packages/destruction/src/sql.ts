@@ -6,13 +6,25 @@ export type Row = Record<string, unknown>;
 
 export const clientOf = (db: Db): Sql => db.$client as unknown as Sql;
 
+/** A Drizzle transaction, for a change another area adds its own writes to. */
+export type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
+
+/** The same transaction's connection, for this area's own SQL. */
+export const sqlOf = (tx: Tx): Sql =>
+  (tx as unknown as { session: { client: Sql } }).session.client;
+
 /**
- * One transaction with room for the scans a destruction makes: the app's 30 second statement
- * limit protects requests, and would only stop a large destruction halfway.
+ * Room for the scans a destruction makes: the app's 30 second statement limit protects
+ * requests, and would only stop a large destruction halfway.
  */
+export async function allowLongStatements(tx: Sql): Promise<void> {
+  await tx.unsafe("set local statement_timeout = '15min'");
+}
+
+/** One transaction of this area's own with that room. */
 export function inTransaction<T>(sql: Sql, fn: (tx: Sql) => Promise<T>): Promise<T> {
   return sql.begin(async (tx) => {
-    await tx.unsafe("set local statement_timeout = '15min'");
+    await allowLongStatements(tx as unknown as Sql);
     return fn(tx as unknown as Sql);
   }) as Promise<T>;
 }

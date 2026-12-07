@@ -80,3 +80,23 @@ export async function collectSetupLinks<T>(
 export function noteSetupLink(note: SetupLinkNote): void {
   setupLinks.getStore()?.push(note);
 }
+
+const names = new AsyncLocalStorage<{ action?: string }>();
+
+/** Runs a request and returns the name its change gave itself, if it gave one. */
+export async function collectAction<T>(
+  run: () => Promise<T>,
+): Promise<{ action: string | undefined; value: T }> {
+  const noted: { action?: string } = {};
+  const value = await names.run(noted, run);
+  return { action: noted.action, value };
+}
+
+/**
+ * Names what a request did where its route and body cannot say: what it changed depends on
+ * how things stood. Outside a request there is nothing to note it on.
+ */
+export function noteAction(action: "sso.owner_backup_change" | "sso.connection_change"): void {
+  const noted = names.getStore();
+  if (noted) noted.action = action;
+}

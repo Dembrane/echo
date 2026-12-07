@@ -45,6 +45,20 @@ export async function orgSessionPolicy(db: Conn, orgId: string) {
   return row ?? null;
 }
 
+/**
+ * The limits, held until the transaction ends, so a change is compared with what it replaces.
+ * A row is made first: there is nothing to hold without one.
+ */
+export async function lockOrgSessionPolicy(db: Conn, orgId: string) {
+  await db.insert(org_session_policy).values({ org_id: orgId }).onConflictDoNothing();
+  const [row] = await db
+    .select()
+    .from(org_session_policy)
+    .where(eq(org_session_policy.org_id, orgId))
+    .for("update");
+  return row as typeof org_session_policy.$inferSelect;
+}
+
 export async function saveOrgSessionPolicy(
   db: Conn,
   orgId: string,

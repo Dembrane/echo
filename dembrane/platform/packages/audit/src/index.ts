@@ -12,9 +12,11 @@ export {
 } from "./names";
 export {
   type AgentCall,
+  collectAction,
   collectAgentCalls,
   collectOrgSignIns,
   collectSetupLinks,
+  noteAction,
   noteAgentCall,
   noteOrgSignIn,
   noteSetupLink,

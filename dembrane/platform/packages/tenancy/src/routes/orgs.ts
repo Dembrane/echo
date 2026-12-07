@@ -1,4 +1,4 @@
-import type { Env } from "@dembrane/http";
+import { type Env, riskGuard } from "@dembrane/http";
 import { p } from "@dembrane/legacy-shape";
 import { Hono } from "hono";
 import type { TenancyDeps } from "../deps";
@@ -70,7 +70,8 @@ export function orgRoutes(deps: TenancyDeps) {
     .put(`${org}/session-policy`, async (c) => {
       const who = h.user(c);
       const { body } = await p.validate(c.req, { body: SessionPolicyBody });
-      return c.json(await svc.setSessionPolicy(who, id(c), body.data));
+      const guard = await riskGuard(c, deps.dashboardUrl);
+      return c.json(await svc.setSessionPolicy(who, id(c), body.data, guard));
     })
     .get(`${org}/referral-ledger`, async (c) => c.json(await svc.referralLedger(h.user(c), id(c))));
 }

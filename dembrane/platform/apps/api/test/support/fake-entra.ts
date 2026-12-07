@@ -29,7 +29,10 @@ export async function fakeEntra(tenants: readonly string[]) {
   const other = await generateKeyPair("RS256", { extractable: true });
   const jwk = { ...(await exportJWK(published.publicKey)), kid: "k1", alg: "RS256", use: "sig" };
   const secrets = new Map<string, string>();
-  const grants = new Map<string, Grant & { challenge: string; nonce: string; client: string }>();
+  const grants = new Map<
+    string,
+    Grant & { challenge: string; nonce: string; client: string; maxAge: string | null }
+  >();
   const requests: URLSearchParams[] = [];
 
   const server = Bun.serve({
@@ -89,6 +92,8 @@ export async function fakeEntra(tenants: readonly string[]) {
         nonce: grant.nonce,
         iat: grant.expired ? now - 7200 : now,
         exp: grant.expired ? now - 3600 : now + 3600,
+        // Asked for a max_age, the person has just signed in and the token says when.
+        ...(grant.maxAge !== null && { auth_time: now }),
         ...grant.claims,
       };
       const id_token = await new SignJWT(claims)
@@ -118,6 +123,7 @@ export async function fakeEntra(tenants: readonly string[]) {
         challenge: at.searchParams.get("code_challenge") as string,
         nonce: at.searchParams.get("nonce") as string,
         client: at.searchParams.get("client_id") as string,
+        maxAge: at.searchParams.get("max_age"),
       });
       return { code, state: at.searchParams.get("state") as string };
     },
