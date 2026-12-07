@@ -408,4 +408,79 @@ run("staff ask to make changes while support access is on", () => {
     expect((await call(people.staff, "POST", join, { ticket_id: ticket })).status).toBe(403);
     expect((await visit()).data).toMatchObject({ active: false });
   });
+
+  const joinPath = `/api/v2/admin/workspaces/${ws.workspace}/join-support`;
+  const offer = async () => {
+    const id = newId();
+    await db.insert(schema.support_ticket).values({
+      id,
+      scope: "workspace",
+      orgId: ws.org,
+      workspaceId: ws.workspace,
+      subject: "Export fails",
+      requesterUserId: people.customer.directusUserId,
+      source: "app",
+      supportAccessUntil: new Date(Date.now() + 3_600_000),
+    });
+    return id;
+  };
+  const joinOn = (ticket: string) => call(people.staff, "POST", joinPath, { ticket_id: ticket });
+  const switchOff = () =>
+    call(people.customer, "PATCH", `/api/v2/workspaces/${ws.workspace}/settings`, {
+      allow_support_access: false,
+    });
+  const offeredUntil = async (id: string) => {
+    const [t] = await db
+      .select({ until: schema.support_ticket.supportAccessUntil })
+      .from(schema.support_ticket)
+      .where(eq(schema.support_ticket.id, id));
+    return t?.until ?? null;
+  };
+
+  test("with the switch already off, sending off ends the visit made on an offer", async () => {
+    // The state a workspace starts in.
+    const [before] = await db
+      .select({ on: schema.workspace.allow_support_access })
+      .from(schema.workspace)
+      .where(eq(schema.workspace.id, ws.workspace));
+    expect(before?.on).toBe(false);
+    const used = await offer();
+    const unused = await offer();
+    expect((await joinOn(used)).status).toBe(200);
+    expect((await visit()).data).toMatchObject({ active: true, can_change: true });
+    expect((await rename("During the visit")).status).toBe(200);
+
+    expect((await switchOff()).status).toBe(200);
+    expect((await visit()).data).toMatchObject({ active: false, can_change: false });
+    expect((await rename("After off")).status).not.toBe(200);
+    expect((await joinOn(used)).status).toBe(403);
+    expect((await joinOn(unused)).status).toBe(403);
+    expect(await offeredUntil(unused)).toBeNull();
+    expect((await visit()).data).toMatchObject({ active: false });
+  });
+
+  test("an offer lets in one visit", async () => {
+    const ticket = await offer();
+    expect((await joinOn(ticket)).status).toBe(200);
+    expect(await offeredUntil(ticket)).toBeNull();
+    expect((await joinOn(ticket)).status).toBe(403);
+    expect((await call(people.staff, "DELETE", joinPath)).status).toBe(200);
+    expect((await joinOn(ticket)).status).toBe(403);
+  });
+
+  test("the customer removing the visitor withdraws the open offers too", async () => {
+    const used = await offer();
+    const joined = await joinOn(used);
+    expect(joined.status).toBe(200);
+    const unused = await offer();
+    const removed = await call(
+      people.customer,
+      "DELETE",
+      `/api/v2/workspaces/${ws.workspace}/members/${joined.data.membership_id}`,
+    );
+    expect(removed.status).toBe(200);
+    expect((await visit()).data).toMatchObject({ active: false });
+    expect(await offeredUntil(unused)).toBeNull();
+    expect((await joinOn(unused)).status).toBe(403);
+  });
 });

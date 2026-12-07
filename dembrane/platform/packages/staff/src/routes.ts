@@ -150,16 +150,18 @@ export function staffRoutes(deps: StaffRouteDeps) {
   }
 
   const accessStore: AccessStore = new DrizzleAccessStore(deps.db);
-  const support = new SupportAccess({
-    db: deps.db,
-    storage: s,
-    billingStore,
-    notifier,
-    mailer: deps.mailer,
-    logger: deps.logger,
-    dashboardUrl: deps.config.http.dashboardUrl,
-    clock,
-  });
+  const supportOn = (db: Db, storage = staffStorage(db)) =>
+    new SupportAccess({
+      db,
+      storage,
+      billingStore,
+      notifier,
+      mailer: deps.mailer,
+      logger: deps.logger,
+      dashboardUrl: deps.config.http.dashboardUrl,
+      clock,
+    });
+  const support = supportOn(deps.db, s);
 
   async function staff(
     c: Ctx,
@@ -743,26 +745,35 @@ export function staffRoutes(deps: StaffRouteDeps) {
       ? v.validateRaw(raw, { body: { ticket_id: v.optional(v.str()) } }).body.ticket_id
       : null;
     const ws = await liveWorkspace(id);
-    const now = clock();
-    // A ticket that offered access lets staff in as if a request had been approved.
-    const offer =
-      ticketId && isUuid(ticketId) ? await s.ticketAccessOffer(id, ticketId, now) : null;
-    if (!ws.allow_support_access && !offer)
-      throw new ForbiddenError("staff.support_access_disabled");
     const me = await appUser(who.directusUserId);
-    const g = await support.grant(id, me.id, ws.org_id);
-    if (offer && g.status !== "already_member")
-      await s.insertRequest({
-        id: newId(),
-        workspace_id: id,
-        requested_by: me.id,
-        status: "approved",
-        message: `Offered on support ticket #${offer.number}`,
-        created_at: pyIso(now),
-        resolved_at: pyIso(now),
-        resolved_by: offer.requesterAppUserId,
-        membership_id: g.membershipId,
-      });
+    const now = clock();
+    // The switch and the offer are read, and the visit written, under the workspace's lock:
+    // a customer taking access back either refuses this join or ends the visit it made.
+    const { g, offer } = await deps.db.transaction(async (tx) => {
+      const store = staffStorage(tx as unknown as Db);
+      const locked = await store.lockWorkspace(id);
+      // A ticket that offered access lets staff in as if a request had been approved.
+      const offer =
+        ticketId && isUuid(ticketId) ? await store.ticketAccessOffer(id, ticketId, now) : null;
+      if (!locked?.allow_support_access && !offer)
+        throw new ForbiddenError("staff.support_access_disabled");
+      const g = await supportOn(tx as unknown as Db, store).grant(id, me.id, ws.org_id);
+      if (offer && g.status !== "already_member") {
+        await store.useTicketOffer(ticketId as string);
+        await store.insertRequest({
+          id: newId(),
+          workspace_id: id,
+          requested_by: me.id,
+          status: "approved",
+          message: `Offered on support ticket #${offer.number}`,
+          created_at: pyIso(now),
+          resolved_at: pyIso(now),
+          resolved_by: offer.requesterAppUserId,
+          membership_id: g.membershipId,
+        });
+      }
+      return { g, offer };
+    });
     if (g.status !== "already_member")
       await support.record({
         workspaceId: id,

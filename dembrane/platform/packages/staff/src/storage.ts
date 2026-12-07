@@ -257,6 +257,16 @@ export function staffStorage(db: Db) {
       return row ?? null;
     },
 
+    /** Held to the end of the transaction: support joins and withdrawals take turns on it. */
+    async lockWorkspace(id: string) {
+      const [row] = await db
+        .select({ allow_support_access: workspace.allow_support_access })
+        .from(workspace)
+        .where(eq(workspace.id, id))
+        .for("no key update");
+      return row ?? null;
+    },
+
     /** An organisation's live workspaces by name, for the account page's support access. */
     async orgWorkspaces(orgId: string) {
       return db
@@ -425,6 +435,14 @@ export function staffStorage(db: Db) {
         )
         .limit(1);
       return row ?? null;
+    },
+
+    /** An offer lets in one visit. The version moves on, so other staff tabs see it is gone. */
+    async useTicketOffer(ticketId: string) {
+      await db
+        .update(support_ticket)
+        .set({ supportAccessUntil: null, version: sql`${support_ticket.version} + 1` })
+        .where(eq(support_ticket.id, ticketId));
     },
 
     async insertEvent(row: typeof support_access_event.$inferInsert) {

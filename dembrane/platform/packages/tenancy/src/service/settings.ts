@@ -35,11 +35,17 @@ import { emit } from "../notify";
 import { pendingWorkspaceInvites } from "../storage/invites";
 import { appUser, appUsersByIds, avatars } from "../storage/people";
 import { liveRole, liveRoles } from "../storage/roles";
-import { cancelPendingTasks, pendingSupportRequests, scheduleTask } from "../storage/support";
+import {
+  cancelPendingTasks,
+  pendingSupportRequests,
+  scheduleTask,
+  withdrawTicketOffers,
+} from "../storage/support";
 import {
   activeOrgMembership,
   billingAccountById,
   countManagers,
+  lockWorkspace,
   membershipById,
   orgById,
   updateMembership,
@@ -369,7 +375,9 @@ export function settingsService(deps: TenancyDeps) {
             { workspaceId: ws.id },
             iso(now),
           );
-        if (!supportChanged) return;
+        // Off is honoured however the switch stood: an offer or a visit can exist while it is off.
+        const supportOff = body.allow_support_access === false;
+        if (!supportChanged && !supportOff) return;
         const actor = ctx.who.appUserId;
         const support = { jobs: deps.jobs, dashboardUrl: deps.dashboardUrl };
         if (body.allow_support_access) {
@@ -397,11 +405,12 @@ export function settingsService(deps: TenancyDeps) {
           await cancelPendingTasks(tx, iso(now), "support_toggle_reminder", {
             workspace_id: ws.id,
           });
-          await recordSupportEvent(support, tx, now, {
-            workspaceId: ws.id,
-            event: "toggle_disabled",
-            actor,
-          });
+          if (supportChanged)
+            await recordSupportEvent(support, tx, now, {
+              workspaceId: ws.id,
+              event: "toggle_disabled",
+              actor,
+            });
           // Turning consent off ends live staff sessions now, not up to 24 hours later (H-13).
           await revokeAllSupport(support, tx, now, ws.id);
         }
@@ -571,8 +580,14 @@ export function settingsService(deps: TenancyDeps) {
       const now = clock(deps);
       const ws = await workspaceById(db, ctx.workspaceId);
       await db.transaction(async (tx) => {
+        // A join in flight finishes first, or finds the offers already withdrawn.
+        if (m.source === "staff_support") await lockWorkspace(tx, ctx.workspaceId);
         await updateMembership(tx, m.id, { deleted_at: iso(now), updated_at: iso(now) });
-        if (m.source === "staff_support") await endSupportApprovals(tx, m.id);
+        if (m.source === "staff_support") {
+          await endSupportApprovals(tx, m.id);
+          // Removing a visitor takes back what was offered too; leaving by oneself does not.
+          if (!selfLeave) await withdrawTicketOffers(tx, ctx.workspaceId, now);
+        }
         await reconcileSeats(deps.jobs, tx, ws?.billing_account_id);
         if (m.user_id !== ctx.who.appUserId)
           await emit(tx, now, m.user_id, {

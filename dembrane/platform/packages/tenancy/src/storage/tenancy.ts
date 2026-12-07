@@ -121,6 +121,15 @@ export async function workspaceById(db: Conn, id: string): Promise<WorkspaceRowF
   return row ?? null;
 }
 
+/** Held to the end of the transaction: support joins and withdrawals take turns on it. */
+export async function lockWorkspace(db: Conn, id: string) {
+  await db
+    .select({ id: workspace.id })
+    .from(workspace)
+    .where(eq(workspace.id, id))
+    .for("no key update");
+}
+
 /**
  * Live workspaces of an org as its people may see them, in primary key order or ordered as
  * the caller asks. A workspace held back for a demo staff have not handed over yet is left
